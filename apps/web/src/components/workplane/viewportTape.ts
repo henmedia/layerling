@@ -8,7 +8,7 @@ import * as THREE from "three";
 import type { MeasurementAccuracy } from "@/types/layerling";
 import { pointerReach } from "@/lib/pointerReach";
 import { outwardFaceNormal } from "@/lib/layFlat";
-import { axisLockedPoint, axisPointsOnPlane, axisPointsOnSegment, circleOfEdgePoints, TAPE_AXIS_TOLERANCE, closedRoundEdge, cornerOnRoundEdge, perpendicularFootOnPlane, perpendicularFootOnSegment, perpendicularPointsOnCircle, pointAcrossCircle, regularPolygonLoops, roundEdgeMeasure } from "@/lib/tapeCircle";
+import { axisLockedPoint, axisPointsOnPlane, axisPointsOnSegment, circleOfEdgePoints, TAPE_AXIS_TOLERANCE, closedRoundEdge, cornerOnRoundEdge, perpendicularFootOnPlane, perpendicularFootOnSegment, perpendicularPointsOnCircle, pointAcrossCircle, regularPolygonLoops, roundArcsOfEdgePath, roundEdgeMeasure } from "@/lib/tapeCircle";
 import { planarFaces } from "@/lib/faceCentre";
 import { wallThicknessAt } from "@/lib/tapeThickness";
 import { aimPickRay, RENDER_LAYER_SHAPES } from "@/components/workplane/viewportPicking";
@@ -292,6 +292,49 @@ function tapePathRims(paths: THREE.Vector3[][]) {
   regularPolygonLoops(paths).forEach((loop) => rims.push({ center: loop.center, radius: loop.radius, normal: loop.normal, inner: loop.inner }));
   tapeRimCache.set(paths, rims);
   return rims;
+}
+
+const tapeArcCache = new WeakMap<THREE.Vector3[][], Array<{ center: THREE.Vector3; radius: number; normal: THREE.Vector3 }>>();
+
+/**
+ * The centres of the round stretches of the bodies' edges that are no whole circle (Discussion #2497): the ends of a
+ * capsule, a rounded corner. "Point to point" offers them, so the end of a capsule can be put over the end of another
+ * or over the tip of a cone. Only those within `reach` pixels of the pointer, and none a body hides or the section view
+ * cuts away. The arcs are kept with the edge paths, which stay while the line and its matrix do.
+ */
+export function tapeArcCentres(state: ThreeState, shapeIds: readonly string[], clientX: number, clientY: number, reach: number) {
+  const found: Array<{ shapeId: string; point: THREE.Vector3 }> = [];
+  const rect = state.renderer.domElement.getBoundingClientRect();
+  state.camera.updateMatrixWorld();
+  const projected = new THREE.Vector3();
+  // Only the centres near the pointer are looked at further: whether a body hides one takes a ray each.
+  const nearPointer = (point: THREE.Vector3) => {
+    projected.copy(point).project(state.camera);
+    if (!Number.isFinite(projected.x) || !Number.isFinite(projected.y) || projected.z < -1 || projected.z > 1) return false;
+    return Math.hypot(((projected.x + 1) / 2) * rect.width - (clientX - rect.left), ((1 - projected.y) / 2) * rect.height - (clientY - rect.top)) <= reach;
+  };
+  shapeIds.forEach((shapeId) => {
+    const object = findShapeObject(state, shapeId);
+    if (!object || !object.visible) return;
+    object.updateWorldMatrix(true, true);
+    object.traverse((child) => {
+      if (!(child instanceof THREE.Line) || !child.visible) return;
+      const position = child.geometry.getAttribute("position");
+      if (!position || position.count < 4) return;
+      const paths = tapeWorldPaths(child, position);
+      let arcs = tapeArcCache.get(paths);
+      if (!arcs) {
+        arcs = paths.flatMap((points) => (roundEdgeMeasure(points)?.full ? [] : roundArcsOfEdgePath(points)));
+        tapeArcCache.set(paths, arcs);
+      }
+      arcs.forEach((arc) => {
+        if (!nearPointer(arc.center)) return;
+        if (state.sectionPlane && state.sectionPlane.distanceToPoint(arc.center) < -0.001) return;
+        if (!worldPointHidden(arc.center, state)) found.push({ shapeId, point: arc.center });
+      });
+    });
+  });
+  return found;
 }
 
 /**

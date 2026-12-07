@@ -2,6 +2,7 @@ import * as THREE from "three";
 import { describe, expect, it } from "vitest";
 import { concentricMotion } from "@/lib/mateFaces";
 import { roundFaceNear, roundFaceTriangles } from "@/lib/roundFaceAxis";
+import { createSlotGeometry } from "@/lib/slotGeometry";
 
 type Profile = [radius: number, along: number][];
 
@@ -136,6 +137,72 @@ describe("finding the axis of a round face", () => {
     expect(axis!.point.z).toBeCloseTo(30, 6);
     // A point out on the flat plate belongs to no round face, even with the hole a few millimetres off.
     expect(roundFaceNear({ vertices, faces }, { x: 47, y: 1, z: 30 })).toBeNull();
+  });
+});
+
+describe("the round end of a capsule (Discussion #2497)", () => {
+  /** World-space triangles of a capsule, turned about the upright axis and moved. */
+  const capsule = (width: number, depth: number, turn: number, at: THREE.Vector3, slotEndRatio?: number) => {
+    const geometry = createSlotGeometry({ width, depth, height: 10, sides: 48, slotEndRatio }).toNonIndexed();
+    geometry.applyMatrix4(new THREE.Matrix4().makeRotationY(turn).setPosition(at));
+    return geometry.getAttribute("position").array as Float32Array;
+  };
+  /** The upright wall triangle whose middle lies nearest a point, at half height. */
+  const wallNear = (positions: ArrayLike<number>, x: number, z: number) => {
+    let best = -1;
+    let bestDistance = Infinity;
+    for (let triangle = 0; triangle < positions.length / 9; triangle += 1) {
+      const o = triangle * 9;
+      const ys = [positions[o + 1], positions[o + 4], positions[o + 7]];
+      if (Math.max(...ys) - Math.min(...ys) < 1) continue;
+      const distance = Math.hypot((positions[o] + positions[o + 3] + positions[o + 6]) / 3 - x, (positions[o + 2] + positions[o + 5] + positions[o + 8]) / 3 - z);
+      if (distance < bestDistance) { best = triangle; bestDistance = distance; }
+    }
+    return best;
+  };
+
+  it("finds the axis of each end, not of the straight sides beside it", () => {
+    const positions = capsule(40, 20, 0, new THREE.Vector3());
+    const right = roundFaceTriangles(positions, wallNear(positions, 20, 0));
+    expect(right).not.toBeNull();
+    expectSameLine(right!.axis.direction, new THREE.Vector3(0, 1, 0));
+    expect(right!.axis.radius).toBeCloseTo(10, 3);
+    expect(right!.axis.point.x).toBeCloseTo(10, 3);
+    expect(right!.axis.point.z).toBeCloseTo(0, 3);
+    const left = roundFaceTriangles(positions, wallNear(positions, -20, 0));
+    expect(left!.axis.point.x).toBeCloseTo(-10, 3);
+    // A straight side is no round face.
+    expect(roundFaceTriangles(positions, wallNear(positions, 0, 10))).toBeNull();
+  });
+
+  it("finds the end of a turned capsule far from the origin, and both ends of one with unequal ends", () => {
+    const turn = 0.6;
+    const at = new THREE.Vector3(30, 0, -12);
+    const positions = capsule(40, 20, turn, at);
+    const end = new THREE.Vector3(10, 0, 0).applyAxisAngle(new THREE.Vector3(0, 1, 0), turn).add(at);
+    const tip = new THREE.Vector3(20, 0, 0).applyAxisAngle(new THREE.Vector3(0, 1, 0), turn).add(at);
+    const found = roundFaceTriangles(positions, wallNear(positions, tip.x, tip.z));
+    expect(found!.axis.point.x).toBeCloseTo(end.x, 3);
+    expect(found!.axis.point.z).toBeCloseTo(end.z, 3);
+    expect(found!.axis.radius).toBeCloseTo(10, 3);
+
+    const tapered = capsule(40, 20, 0, new THREE.Vector3(), 0.5);
+    const ends = [roundFaceTriangles(tapered, wallNear(tapered, 20, 0)), roundFaceTriangles(tapered, wallNear(tapered, -20, 0))];
+    expect(ends.every(Boolean)).toBe(true);
+    const radii = ends.map((entry) => entry!.axis.radius).sort((a, b) => a - b);
+    expect(radii[1] / radii[0]).toBeCloseTo(2, 1);
+  });
+
+  it("finds a capsule's end by a point, as the MCP action names it", () => {
+    const positions = capsule(40, 20, 0, new THREE.Vector3());
+    const vertices: number[][] = [];
+    const faces: number[][] = [];
+    for (let index = 0; index < positions.length; index += 3) {
+      vertices.push([positions[index], positions[index + 1], positions[index + 2]]);
+      if (index % 9 === 0) faces.push([index / 3, index / 3 + 1, index / 3 + 2]);
+    }
+    const found = roundFaceNear({ vertices, faces }, { x: 19.9, y: 5, z: 0 });
+    expect(found?.point.x).toBeCloseTo(10, 3);
   });
 });
 

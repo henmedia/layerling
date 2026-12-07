@@ -167,6 +167,55 @@ function roundFaceFromGraph(graph: RoundFaceGraph, positions: ArrayLike<number>,
     return region;
   };
 
+  const asRound = (triangles: number[], axis: Vec) => {
+    const circle = fitCircle(positions, triangles, axis);
+    if (!circle) return null;
+    if (widestFacetSpan(positions, normals, triangles, circle) > MAX_FACET_SPAN) return null;
+    // Two flat strips give only three corners across the axis, and any three corners lie on a circle: a flat face beside a
+    // chamfer, or a squashed four- to six-sided prism, was taken for a round wall (Discussion #2338).
+    if (distinctFacets(normals, triangles) < 3) return null;
+    return { triangles, axis: circle };
+  };
+
+  /**
+   * The round part the click is on, without the flat faces that run on from it without a bend: the straight sides of a
+   * capsule, the faces of a box beside a rounded edge (Discussion #2497). They stand square to the axis as the round
+   * part does and were grown into it, so its corners lay on no circle. A flat strip far wider across the axis than the
+   * facet clicked on ends the round part; of what is left only the part joined to the click counts, so the far end of
+   * a capsule is not taken along.
+   */
+  const withoutWideStrips = (triangles: number[], axis: Vec) => {
+    const strips = facetStrips(positions, normals, triangles, axis);
+    const own = strips.stripOf.get(hitTriangle);
+    if (own === undefined) return null;
+    const limit = Math.max(strips.widths[own] * WIDE_STRIP, 1e-9);
+    if (!strips.widths.some((width) => width > limit)) return null;
+    const kept = (triangle: number) => {
+      const strip = strips.stripOf.get(triangle);
+      return strip !== undefined && strips.widths[strip] <= limit;
+    };
+    stamp = seen.stamp += 1;
+    const part = [hitTriangle];
+    mark[hitTriangle] = stamp;
+    const queue = [hitTriangle];
+    while (queue.length) {
+      const triangle = queue.pop() as number;
+      for (let corner = 0; corner < 3; corner += 1) {
+        const id = cornerId[triangle * 3 + corner];
+        for (let at = start[id]; at < start[id + 1]; at += 1) {
+          const other = around[at];
+          if (mark[other] === stamp || !kept(other)) continue;
+          mark[other] = stamp;
+          part.push(other);
+          queue.push(other);
+        }
+      }
+    }
+    if (part.length >= triangles.length) return null;
+    const refined = leastNormalDirection(normals, areas, part, axis);
+    return refined ? asRound(part, refined) : null;
+  };
+
   const fromSeed = (first: number) => {
     let axis = normalize(cross(normalAt(normals, hitTriangle), normalAt(normals, first)));
     if (!axis) return null;
@@ -178,13 +227,7 @@ function roundFaceFromGraph(graph: RoundFaceGraph, positions: ArrayLike<number>,
       axis = refined;
       triangles = grow(axis);
     }
-    const circle = fitCircle(positions, triangles, axis);
-    if (!circle) return null;
-    if (widestFacetSpan(positions, normals, triangles, circle) > MAX_FACET_SPAN) return null;
-    // Two flat strips give only three corners across the axis, and any three corners lie on a circle: a flat face beside a
-    // chamfer, or a squashed four- to six-sided prism, was taken for a round wall (Discussion #2338).
-    if (distinctFacets(normals, triangles) < 3) return null;
-    return { triangles, axis: circle };
+    return asRound(triangles, axis) ?? withoutWideStrips(triangles, axis);
   };
 
   const found = fromSeed(seed);
@@ -249,6 +292,39 @@ function widestFacetSpan(positions: ArrayLike<number>, normals: Float64Array, tr
     }
   }
   return strips.reduce((widest, strip) => Math.max(widest, strip.high - strip.low), 0);
+}
+
+/** A flat strip this many times wider across the axis than the facet clicked on is no facet of the same round face. */
+const WIDE_STRIP = 3;
+
+/**
+ * The triangles sorted into flat strips - neighbours or not, those of one direction are one - and how wide each strip
+ * is across the axis, in the face's own plane.
+ */
+function facetStrips(positions: ArrayLike<number>, normals: Float64Array, triangles: number[], axis: Vec) {
+  const directions: Vec[] = [];
+  const low: number[] = [];
+  const high: number[] = [];
+  const stripOf = new Map<number, number>();
+  for (const triangle of triangles) {
+    const normal = normalAt(normals, triangle);
+    let strip = directions.findIndex((entry) => entry.x * normal.x + entry.y * normal.y + entry.z * normal.z >= SAME_FACET);
+    if (strip < 0) {
+      strip = directions.length;
+      directions.push(normal);
+      low.push(Infinity);
+      high.push(-Infinity);
+    }
+    stripOf.set(triangle, strip);
+    const side = cross(axis, directions[strip]);
+    for (let corner = 0; corner < 9; corner += 3) {
+      const o = triangle * 9 + corner;
+      const across = positions[o] * side.x + positions[o + 1] * side.y + positions[o + 2] * side.z;
+      low[strip] = Math.min(low[strip], across);
+      high[strip] = Math.max(high[strip], across);
+    }
+  }
+  return { stripOf, widths: low.map((value, strip) => high[strip] - value) };
 }
 
 /** How many flat strips of different direction the triangles make up. */

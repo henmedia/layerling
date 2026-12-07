@@ -21,6 +21,26 @@
   },
   {
     "topic": {
+      "en": "Align faces",
+      "de": "Flächen ausrichten",
+      "ar": "محاذاة الأوجه"
+    },
+    "title": {
+      "en": "Align faces: the ends of capsules and rounded corners",
+      "de": "Flächen ausrichten: Kapselenden und abgerundete Ecken",
+      "ar": "محاذاة الأوجه: أطراف الكبسولات والزوايا المستديرة"
+    },
+    "body": {
+      "en": "Putting the round end of one capsule exactly over the end of another, even a turned one, now takes two clicks.\n\n– Same axis takes the round end of a capsule and a rounded corner as a round face. Before, the straight sides next to it got in the way and nothing was found.\n– Point to point also offers the middle of a round stretch of an edge, such as the middle of a capsule's end. Point near it and the dot shows it. So the tip or base of a cone goes onto the end of a capsule, even when its two ends differ in size.",
+      "de": "Das runde Ende einer Kapsel genau über das Ende einer anderen zu setzen, auch einer gedrehten, geht jetzt mit zwei Klicks.\n\n– Gleiche Achse nimmt das runde Ende einer Kapsel und eine abgerundete Ecke als runde Fläche. Bisher störten die geraden Seiten daneben, und es wurde nichts gefunden.\n– Punkt auf Punkt bietet auch die Mitte eines runden Stücks einer Kante an, etwa die Mitte eines Kapselendes. Zeige in ihre Nähe, dann zeigt der Punkt sie an. So kommt die Spitze oder der Fuß eines Kegels auf das Ende einer Kapsel, auch wenn ihre Enden verschieden groß sind.",
+      "ar": "صار وضع الطرف المستدير لكبسولة فوق طرف كبسولة أخرى تمامًا، حتى لو كانت مُدارة، يتمّ بنقرتين.\n\n– المحور نفسه يعدّ الطرف المستدير للكبسولة والزاوية المستديرة وجهًا مستديرًا. في السابق كانت الجوانب المستقيمة المجاورة تعيق ذلك فلم يُعثر على شيء.\n– نقطة إلى نقطة تعرض أيضًا منتصف الجزء المستدير من الحافة، مثل منتصف طرف الكبسولة. أشر بالقرب منه فتُظهره النقطة. هكذا يوضع رأس المخروط أو قاعدته على طرف الكبسولة، حتى لو اختلف حجم طرفيها."
+    },
+    "guide": {
+      "section": "layFlat"
+    }
+  },
+  {
+    "topic": {
       "ar": "لوحة المفاتيح",
       "de": "Tastatur",
       "en": "Keyboard"

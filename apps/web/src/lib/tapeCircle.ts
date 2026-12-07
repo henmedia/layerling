@@ -253,6 +253,55 @@ export function closedRoundEdge(points: readonly THREE.Vector3[]) {
   return round?.full ? { points, tolerance: Math.max(1e-6, round.radius * 1e-4) } : null;
 }
 
+/** How far one side of an arc may turn round its centre: a rectangle's or a hexagon's corners lie on a circle too. */
+const ARC_MAX_STEP = (46 * Math.PI) / 180;
+/** How far round an arc must reach, all its sides together, to count. */
+const ARC_MIN_TURN = (20 * Math.PI) / 180;
+/** How much further round one side of an arc may turn than another. */
+const ARC_STEP_SPREAD = 1.5;
+
+/**
+ * The round stretches of an edge that is not round all along (Discussion #2497): the arcs at the ends of a capsule's
+ * outline, between its straight sides, or a rounded corner of a box. A stretch is at least three sides in a row whose
+ * corners lie on one circle, none of them turning further round it than ARC_MAX_STEP. Each comes with the centre,
+ * radius and plane of its circle.
+ */
+export function roundArcsOfEdgePath(points: readonly THREE.Vector3[]) {
+  const arcs: Array<{ center: THREE.Vector3; radius: number; normal: THREE.Vector3 }> = [];
+  const fits = (run: readonly THREE.Vector3[]) => {
+    const circle = circleOfEdgePoints(run);
+    if (!circle) return null;
+    let turn = 0;
+    let shortest = Infinity;
+    let longest = 0;
+    for (let index = 0; index + 1 < run.length; index += 1) {
+      const step = run[index].clone().sub(circle.center).angleTo(run[index + 1].clone().sub(circle.center));
+      if (step > ARC_MAX_STEP) return null;
+      turn += step;
+      shortest = Math.min(shortest, step);
+      longest = Math.max(longest, step);
+    }
+    // The sides of an arc turn alike. Two corners of one arc, the straight side and two of the next arc lie on a circle
+    // too, as every isosceles trapezoid does, but the straight side turns far further round it.
+    if (longest > shortest * ARC_STEP_SPREAD) return null;
+    return { circle, turn };
+  };
+  let from = 0;
+  while (from + 3 < points.length) {
+    if (!fits(points.slice(from, from + 4))) {
+      from += 1;
+      continue;
+    }
+    let to = from + 4;
+    while (to < points.length && fits(points.slice(from, to + 1))) to += 1;
+    const found = fits(points.slice(from, to));
+    if (found && found.turn >= ARC_MIN_TURN) arcs.push(found.circle);
+    // The last corner of one arc may be the first of the next, where two arcs meet without a straight side between.
+    from = to - 1;
+  }
+  return arcs;
+}
+
 /**
  * Whether a corner only sits on a closed round edge: where the side lines of a faceted cylinder end on its rim, each
  * end is a corner of its line, but on the rim it is just one of its points. A click there means the rim, so its
