@@ -4896,7 +4896,7 @@ function getShapePropertiesWithAppLimits(shape: WorkplaneShape, onUpdate: ShapeI
         threadDriveDepth: patch.driveDepth ?? (headChanged ? undefined : shape.threadDriveDepth),
       }, headSize);
       Object.assign(next, threadDriveSettings({ ...gripInput, ...driveFields }, headSize));
-      const gripHead = { ...headSize, headDiameter: next.headDiameter, clearance: next.clearance, chamfer: next.chamfer };
+      const gripHead = { ...headSize, headDiameter: next.headDiameter, clearance: next.clearance, chamfer: next.chamfer, chamferLow: next.chamferLow };
       const gripFields = threadGripFields(gripInput, gripHead);
       Object.assign(next, threadGripSettings(gripFields, gripHead));
       // The collar (#1152) keeps its height on another head and stays within the head's width.

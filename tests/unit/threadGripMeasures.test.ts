@@ -1,4 +1,9 @@
 import { describe, expect, it } from "vitest";
+import { editorHistoryEntry } from "@/lib/editorHistory";
+import { exportLylProject, importLylProject } from "@/lib/lylProject";
+import { makeShapeFromAsset, toolbarShapeAssets } from "@/lib/shapeCatalog";
+import { DEFAULT_SNAP_GRID, DEFAULT_WORKPLANE_WORKSPACE, normalizeShapeCustomizations } from "@/lib/workplaneSettings";
+import { canonicalizeShape } from "@/lib/workplaneShapes";
 import { createThreadGeometry, threadFootprintPatch, threadGripFields, threadNaturalFootprint, threadNaturalHeight, threadSettings, threadSizeById, type ThreadShapeFields } from "@/lib/threadGeometry";
 
 /* Wing and star knob with measures of their own (Discussion #2498): the thread stays, the grip changes. */
@@ -93,5 +98,40 @@ describe("measures of wings and star knobs", () => {
     expect(pulled.threadNutSize).toBeCloseTo(36);
     expect(pulled.threadKnobNotch).toBeCloseTo(10);
     expect(pulled.width).toBeCloseTo(natural.width * 2, 3);
+  });
+
+  it("keep the notches outside a wider chamfer at the bottom of the bore", () => {
+    for (const diameter of [2, 3, 6, 12]) {
+      for (const threadTaper of [false, true]) {
+        for (const low of [0.8, 1.5, 100]) {
+          for (const threadNutSize of [0, 1e4]) {
+            const fields = { threadRole: "nut" as const, threadHead: "knob" as const, threadDiameter: diameter, threadChamfer: 0, threadChamferBottom: low, threadTaper, threadNutSize, threadKnobNotch: 1e4 };
+            expect({ fields, ...faults(fields) }).toEqual({ fields, open: 0, turned: 0 });
+          }
+        }
+      }
+    }
+  }, 120_000);
+
+  it("keep a collar within the notches of a very small star knob screw", () => {
+    for (const diameter of [1, 1.4, 1.6, 1.66, 1.7, 2]) {
+      const fields = { threadRole: "screw" as const, threadHead: "knob" as const, threadDiameter: diameter, threadHeadDiameter: 1e-3, threadKnobLobes: 3, threadKnobNotch: 1e4, threadCollarHeight: 2 };
+      expect({ fields, ...faults(fields) }).toEqual({ fields, open: 0, turned: 0 });
+    }
+  });
+
+  it("open again from a project file at their largest", async () => {
+    const asset = toolbarShapeAssets.find((entry) => entry.kind === "thread")!;
+    const largest = { threadRole: "nut" as const, threadHead: "knob" as const, threadDiameter: 160, threadNutSize: 1280, threadCollarHeight: 640, threadCollarDiameter: 900 };
+    // With the body's own footprint, or the thread would be read as pulled down to the box of a fresh one.
+    const settings = threadSettings(largest);
+    const natural = { ...threadNaturalFootprint(settings), height: threadNaturalHeight(settings) };
+    const shape = canonicalizeShape({ ...makeShapeFromAsset(asset), ...largest, width: natural.width, depth: natural.depth, height: natural.height });
+    const exported = await exportLylProject({
+      projectId: "grips", projectName: "Grips", createdAt: 1, modifiedAt: 2, shapes: [shape], history: [editorHistoryEntry([shape], [])],
+      historyIndex: 0, assets: [], workspace: DEFAULT_WORKPLANE_WORKSPACE, snapGrid: DEFAULT_SNAP_GRID, placementElevation: 0,
+    });
+    expect((await importLylProject(exported)).shapes[0]).toMatchObject(largest);
+    expect(normalizeShapeCustomizations({ thread: largest }).thread).toMatchObject({ threadNutSize: 1280, threadCollarDiameter: 900 });
   });
 });

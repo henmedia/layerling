@@ -596,18 +596,18 @@ export function defaultThreadWingWidth(settings: Pick<ThreadSettings, "role" | "
   return settings.diameter * (settings.role === "nut" ? 1.1 : 1.4);
 }
 
-type GripShape = Pick<ThreadSettings, "role" | "head" | "diameter" | "pitch"> & { headDiameter: number; clearance?: number; chamfer?: number };
+type GripShape = Pick<ThreadSettings, "role" | "head" | "diameter" | "pitch"> & { headDiameter: number; clearance?: number; chamfer?: number; chamferLow?: number };
 
-/** From a star knob nut's axis to the wall round its bore: the thread, its play, the chamfer of the mouth and 0.4 mm. */
-function nutBoreReach(settings: Pick<ThreadSettings, "diameter"> & { clearance?: number; chamfer?: number }) {
-  return settings.diameter / 2 + (settings.clearance ?? 0) / 2 + (settings.chamfer ?? 0) + 0.4;
+/** From a star knob nut's axis to the wall round its bore: the thread, its play, the wider chamfer of its two mouths and 0.4 mm. */
+function nutBoreReach(settings: Pick<ThreadSettings, "diameter"> & { clearance?: number; chamfer?: number; chamferLow?: number }) {
+  return settings.diameter / 2 + (settings.clearance ?? 0) / 2 + Math.max(settings.chamfer ?? 0, settings.chamferLow ?? 0) + 0.4;
 }
 
 /**
  * A wing nut's span clears its hub by a quarter of the hexagon's width; a star knob nut's notches stay outside the wall
  * round its bore. Both go up to eight times the thread, as a head does.
  */
-export function threadNutSizeLimits(settings: Pick<ThreadSettings, "head" | "diameter" | "pitch"> & { clearance?: number; chamfer?: number }) {
+export function threadNutSizeLimits(settings: Pick<ThreadSettings, "head" | "diameter" | "pitch"> & { clearance?: number; chamfer?: number; chamferLow?: number }) {
   const d = settings.diameter;
   const wanted = threadNutShape(settings.head) === "knob"
     ? (2 * nutBoreReach(settings)) / (KNOB_SCALLOP_CENTER - KNOB_SCALLOP_RADIUS)
@@ -931,7 +931,7 @@ export function threadSettings(shape: ThreadShapeFields): ThreadSettings {
   // Without a value of its own the bottom end has what the top has, as it always did.
   const chamferLow = normalizeThreadChamfer(shape.threadChamferBottom ?? shape.threadChamfer, chamferShape);
   const drive = threadDriveSettings(shape, { ...head, headHeight });
-  const grip = threadGripSettings(shape, { ...head, headDiameter: drive.headDiameter, clearance, chamfer });
+  const grip = threadGripSettings(shape, { ...head, headDiameter: drive.headDiameter, clearance, chamfer, chamferLow });
   const collar = threadCollarSettings(shape, { ...head, headHeight, headDiameter: drive.headDiameter, clearance, chamfer, ...grip });
   return {
     ...head,
@@ -1128,7 +1128,8 @@ export function threadCollarDiameterLimits(settings: CollarShape) {
     const min = Math.max(walled < widest ? walled : widest - 0.05, Math.min(widest, mouth + 0.1));
     return { min, max: Math.max(min, widest - 0.4) };
   }
-  const min = settings.diameter + 0.4;
+  // A small star knob's notches come closer to the shaft than that (Discussion #2498): the collar stays within them.
+  const min = settings.diameter + 0.4 <= widest ? settings.diameter + 0.4 : widest - 0.05;
   return { min, max: Math.max(min, widest - 0.4) };
 }
 
@@ -2092,7 +2093,7 @@ export function threadFootprintPatch(shape: ThreadShapeFields & { width?: number
       threadDriveSize: settings.driveSize * factor,
       threadDriveDepth: settings.driveDepth * factor,
     }, { ...head, headHeight });
-    const grip = threadGripSettings(gripFields, { ...head, headDiameter: drive.headDiameter, clearance: settings.clearance, chamfer });
+    const grip = threadGripSettings(gripFields, { ...head, headDiameter: drive.headDiameter, clearance: settings.clearance, chamfer, chamferLow });
     const collar = threadCollarSettings({
       threadCollarHeight: settings.collarHeight * factor,
       threadCollarDiameter: settings.collarDiameter * factor,

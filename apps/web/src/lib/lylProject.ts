@@ -1927,7 +1927,8 @@ function validateShapeDefinition(definition: Record<string, unknown>, label: str
     for (const field of ["threadHeadDiameter", "threadNutSize", "threadWingWidth", "threadKnobNotch", "threadDriveSize", "threadDriveDepth", "threadCollarHeight", "threadCollarDiameter"] as const) {
       if (definition[field] === undefined) continue;
       const value = finiteNumber(definition[field], `${label}.${field}`);
-      if (value < 0 || value > 640) throw new Error(`${label}.${field} is outside the supported range`);
+      // Grips and collars go up to eight times the largest thread.
+      if (value < 0 || value > 1280) throw new Error(`${label}.${field} is outside the supported range`);
     }
     if (definition.threadKnobLobes !== undefined) {
       const lobes = finiteNumber(definition.threadKnobLobes, `${label}.threadKnobLobes`);
