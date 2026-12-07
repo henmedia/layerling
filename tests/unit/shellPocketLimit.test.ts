@@ -71,4 +71,19 @@ describe("shaped pockets: how many, and how many corners (#2466)", () => {
     const [holed] = shellPocketOutlines(runtime, [wavy, ...holes], 0.3, room);
     expect(holed.length).toBe(alone.length);
   });
+
+  it("keeps the outer outline where growing closes a narrow slit (a split ring)", async () => {
+    const runtime = await getManifoldRuntime();
+    const arc = (radius: number, steps: number) => {
+      const half = Math.asin(0.4 / radius);
+      return Array.from({ length: steps + 1 }, (_entry, index) => {
+        const angle = half + ((2 * Math.PI - 2 * half) * index) / steps;
+        return { x: 100 + radius * Math.cos(angle), z: 60 + radius * Math.sin(angle) };
+      });
+    };
+    const ring = [...arc(45, 16), ...arc(35, 600).reverse()];
+    const [pocket] = shellPocketOutlines(runtime, [ring], 0.3, room, SHELL_POCKET_POINT_BUDGET);
+    const loop = (points: { x: number; z: number }[]) => new runtime.CrossSection([points.map((point): [number, number] => [point.x, point.z])], "NonZero");
+    expect(loop(ring).subtract(loop(pocket)).area()).toBeLessThan(0.05);
+  });
 });

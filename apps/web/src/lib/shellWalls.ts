@@ -383,9 +383,13 @@ function thinnedPocketOutline(runtime: ManifoldToplevel, keep: <T extends { dele
   let points = outline;
   for (let tolerance = 0.05; tolerance <= 7; tolerance *= 2) {
     const base = tolerance > clearance / 2 ? keep(source.offset(tolerance, "Miter", 2)) : source;
-    const largest = keep(base.simplify(tolerance)).toPolygons().sort((a, b) => b.length - a.length)[0];
-    if (!largest) continue;
-    points = largest.map(([x, z]) => ({ x, z }));
+    // The outer outline, the largest area running its way: growing can close a slit and leave an inner loop of more points.
+    const outer = keep(base.simplify(tolerance)).toPolygons()
+      .map((polygon) => polygon.map(([x, z]) => ({ x, z })))
+      .filter((loop) => signedArea(loop) > 0)
+      .sort((a, b) => signedArea(b) - signedArea(a))[0];
+    if (!outer) continue;
+    points = outer;
     if (points.length <= target) return points;
     if (!storable && points.length <= MAX_SHELL_POCKET_POINTS) storable = points;
     if (storable && tolerance >= POCKET_BUDGET_TOLERANCE) break;
