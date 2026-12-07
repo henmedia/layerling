@@ -18,10 +18,13 @@ export function orderedPaths(profile: SketchProfile): DisplayPath[] {
     return true;
   });
   const unvisited = new Set(valid.map((segment) => segment.id));
+  // The first segment of each id, as valid.find gave it, without walking the list for every path.
+  const validById = new Map<string, SketchSegment>();
+  valid.forEach((segment) => { if (!validById.has(segment.id)) validById.set(segment.id, segment); });
   const paths: DisplayPath[] = [];
   while (unvisited.size > 0) {
     const seedId = unvisited.values().next().value as string;
-    const seed = valid.find((segment) => segment.id === seedId);
+    const seed = validById.get(seedId);
     if (!seed) break;
     const component = new Set<string>();
     const queue = [seed.startId, seed.endId];

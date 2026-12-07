@@ -211,29 +211,42 @@ export function orderedCadSketchPaths(drawn: SketchProfile): OrderedCadSketchPat
   // does not lead the walk astray; whatever is left is walked as before.
   const { loops } = sketchJunctions(sides);
   const inLoop = new Set(loops.flat());
+  // Each ring is walked on its own; the points are looked up once for all of them, not again for every ring.
+  const pointById = sketchPointsById(profile);
   const rings = loops.flatMap((loop) => {
     const own = new Set(loop);
-    return walkSketchPaths(profile, profile.segments.filter((segment) => own.has(segment.id)));
+    return walkSketchPaths(profile, profile.segments.filter((segment) => own.has(segment.id)), pointById);
   });
-  return [...rings, ...walkSketchPaths(profile, profile.segments.filter((segment) => !inLoop.has(segment.id)))];
+  return [...rings, ...walkSketchPaths(profile, profile.segments.filter((segment) => !inLoop.has(segment.id)), pointById)];
 }
 
-function walkSketchPaths(profile: SketchProfile, segments: readonly SketchSegment[]): OrderedCadSketchPath[] {
-  const pointById = new Map(profile.points.map((point) => [point.id, point]));
+function sketchPointsById(profile: SketchProfile) {
+  return new Map(profile.points.map((point) => [point.id, point]));
+}
+
+function walkSketchPaths(profile: SketchProfile, segments: readonly SketchSegment[], pointById = sketchPointsById(profile)): OrderedCadSketchPath[] {
+  // Only the points the segments meet get a list of neighbours; a point no segment reaches is never walked to.
   const adjacency = new Map<string, Array<{ pointId: string; segment: SketchSegment }>>();
-  profile.points.forEach((point) => adjacency.set(point.id, []));
+  const neighbours = (id: string) => {
+    let list = adjacency.get(id);
+    if (!list) adjacency.set(id, (list = []));
+    return list;
+  };
   const valid = segments.filter((segment) => {
     if (isConstructionSegment(segment) || segment.startId === segment.endId || !pointById.has(segment.startId) || !pointById.has(segment.endId)) return false;
-    adjacency.get(segment.startId)?.push({ pointId: segment.endId, segment });
-    adjacency.get(segment.endId)?.push({ pointId: segment.startId, segment });
+    neighbours(segment.startId).push({ pointId: segment.endId, segment });
+    neighbours(segment.endId).push({ pointId: segment.startId, segment });
     return true;
   });
   const unvisited = new Set(valid.map((segment) => segment.id));
+  // The first segment of each id, as valid.find gave it, without walking the list for every path.
+  const validById = new Map<string, SketchSegment>();
+  valid.forEach((segment) => { if (!validById.has(segment.id)) validById.set(segment.id, segment); });
   const paths: OrderedCadSketchPath[] = [];
 
   while (unvisited.size > 0) {
     const seedId = unvisited.values().next().value as string;
-    const seed = valid.find((segment) => segment.id === seedId);
+    const seed = validById.get(seedId);
     if (!seed) break;
     const component = new Set<string>();
     const queue = [seed.startId, seed.endId];
