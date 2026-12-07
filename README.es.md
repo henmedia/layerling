@@ -536,6 +536,17 @@ la razón de que este exista.
 
 Tinkercad es una marca comercial de Autodesk, Inc. layerling es un proyecto independiente: no está afiliado a Autodesk ni cuenta con su respaldo ni su patrocinio.
 
+### El nombre layerling y el sitio oficial
+
+El código es software libre bajo la AGPL: puedes copiarlo, modificarlo y ejecutarlo siempre que cumplas la licencia. La
+licencia no te da derecho a usar el nombre "layerling", su logotipo ni su aspecto para otro producto (consulta la sección
+7e de la licencia, que permite esta reserva). Si publicas un fork o una copia, dale por favor un nombre y un logotipo
+propios y di con claridad que es una versión independiente, no la oficial.
+
+El único sitio oficial es **https://layerling.com**. Otros sitios que usan el nombre o incrustan el editor no los gestiona
+este proyecto, y no podemos responder de lo que hacen. layerling no necesita cuenta y no tiene cuentas en redes sociales:
+un perfil que se llame "layerling official" no somos nosotros.
+
 ## Licencia
 
 Copyright (C) 2026 layerling contributors.

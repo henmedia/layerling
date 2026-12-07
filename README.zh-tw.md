@@ -543,6 +543,15 @@ layerling 是 Formsmith746 和 SketchForge 貢獻者所開發的 [SketchForge-3D
 
 Tinkercad 是 Autodesk, Inc. 的商標。layerling 是一個獨立專案，與 Autodesk 沒有關聯，也未獲其認可或贊助。
 
+### layerling 這個名稱與官方網站
+
+程式碼是依 AGPL 授權的自由軟體：只要遵守授權條款，你就可以複製、修改和執行它。但授權條款並未賦予你將「layerling」
+這個名稱、它的標誌或外觀用於其他產品的權利（參見授權條款第 7e 條，該條允許此一保留）。如果你發布分支（fork）或副本，
+請為它取一個自己的名稱、使用自己的標誌，並清楚說明這是一個獨立版本，而不是官方版本。
+
+唯一的官方網站是 **https://layerling.com**。其他使用這個名稱或嵌入編輯器的網站並非由本專案營運，我們無法為它們的
+行為擔保。layerling 不需要帳號，也沒有任何社群媒體帳號：自稱「layerling official」的帳號不是我們。
+
 ## 授權條款
 
 著作權所有 (C) 2026 layerling 貢獻者。

@@ -464,6 +464,17 @@ layerling은 Formsmith746 및 SketchForge 기여자들이 만든 [SketchForge-3D
 
 Tinkercad는 Autodesk, Inc.의 상표입니다. layerling은 독립적인 프로젝트이며 Autodesk와 제휴하거나 그 보증 또는 후원을 받지 않습니다.
 
+### layerling라는 이름과 공식 사이트
+
+코드는 AGPL에 따른 자유 소프트웨어입니다. 라이선스를 지키는 한 복사, 수정, 실행할 수 있습니다. 하지만 라이선스는
+"layerling"이라는 이름, 로고, 외관을 다른 제품에 사용할 권리를 주지 않습니다(이 유보를 허용하는 라이선스 7e항
+참조). 포크나 사본을 공개한다면 고유한 이름과 로고를 붙이고, 공식판이 아니라 독립된 버전이라는 점을 분명히
+밝혀 주세요.
+
+공식 사이트는 **https://layerling.com** 하나뿐입니다. 이 이름을 쓰거나 에디터를 삽입한 다른 사이트는 이 프로젝트가
+운영하지 않으며, 그 사이트들이 하는 일을 보증할 수 없습니다. layerling은 계정이 필요 없고 소셜 미디어 계정도
+없습니다. "layerling official"이라고 자칭하는 프로필은 저희가 아닙니다.
+
 ## 라이선스
 
 Copyright (C) 2026 layerling contributors.

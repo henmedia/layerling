@@ -458,6 +458,17 @@ layerling är en fork av [SketchForge-3D](https://github.com/Formsmith746/Sketch
 
 Tinkercad är ett varumärke som tillhör Autodesk, Inc. layerling är ett fristående projekt och har ingen koppling till, rekommenderas inte av och sponsras inte av Autodesk.
 
+### Namnet layerling och den officiella webbplatsen
+
+Koden är fri programvara under AGPL: du får kopiera, ändra och köra den så länge du följer licensen. Licensen ger dig
+inte rätt att använda namnet "layerling", dess logotyp eller dess utseende för en annan produkt (se avsnitt 7e i
+licensen, som tillåter detta förbehåll). Om du publicerar en fork eller en kopia, ge den gärna ett eget namn och en egen
+logotyp och säg tydligt att det är en fristående version, inte den officiella.
+
+Den enda officiella webbplatsen är **https://layerling.com**. Andra webbplatser som använder namnet eller bäddar in
+redigeraren drivs inte av det här projektet, och vi kan inte gå i god för vad de gör. layerling kräver inget konto och har
+inga konton i sociala medier: en profil som kallar sig "layerling official" är inte vi.
+
 ## Licens
 
 Copyright (C) 2026 layerling contributors.
