@@ -1323,9 +1323,9 @@ export default function Home() {
   useEffect(() => setLastFolderBackup(readLastFolderBackup()), []);
   // Whether the last try to write into the folder in this visit failed: only then the start page calls it stale.
   const [folderBackupFailed, setFolderBackupFailed] = useState(false);
-  // Why the folder backup is held back (a design without content, #2411), and how many designs there were then.
+  // Why the folder backup is held back (a design without content, #2411), and which designs there were then.
   const [folderBackupHeld, setFolderBackupHeld] = useState("");
-  const folderBackupHeldCountRef = useRef(0);
+  const folderBackupHeldIdsRef = useRef<string[]>([]);
   // The automatic backups' settings, for how loud the notice over the designs grows; they belong to the browser.
   const [fileBackupSettings, setFileBackupSettings] = useState(DEFAULT_FILE_BACKUP_SETTINGS);
   useEffect(() => {
@@ -1351,7 +1351,7 @@ export default function Home() {
             autoBackupTriedRef.current = 0;
             setFolderBackupFailed(false);
             setFolderBackupHeld("");
-            folderBackupHeldCountRef.current = 0;
+            folderBackupHeldIdsRef.current = [];
           }
           folderName = name;
           setLastFolderBackup(readLastFolderBackup());
@@ -1364,7 +1364,7 @@ export default function Home() {
       if (event.key !== LAST_FOLDER_BACKUP_KEY) return;
       setFolderBackupFailed(false);
       setFolderBackupHeld("");
-      folderBackupHeldCountRef.current = 0;
+      folderBackupHeldIdsRef.current = [];
       read();
     };
     read();
@@ -3283,10 +3283,14 @@ export default function Home() {
     // A try that wrote nothing waits an hour before the next, but what changed is counted from the last ZIP written:
     // a try held back for a design without content (#2411) must not hide the changes made before it (Antigravity).
     const now = Date.now();
-    // A design deleted while the backup was held back for one: tried again at once.
-    const heldDesignGone = designs.length < folderBackupHeldCountRef.current;
+    // A design deleted while the backup was held back for one: tried again at once, changed or not.
+    const heldDesignGone = folderBackupHeldIdsRef.current.some((id) => !designs.some((design) => design.id === id));
+    if (heldDesignGone && designs.length === 0) {
+      folderBackupHeldIdsRef.current = [];
+      setFolderBackupHeld("");
+    }
     if (!heldDesignGone && autoBackupTriedRef.current && now - autoBackupTriedRef.current < FULL_BACKUP_INTERVAL_MS) return;
-    if (!fullBackupDue({ lastFullBackup: readLastFolderBackup(), designs, now })) return;
+    if (!heldDesignGone && !fullBackupDue({ lastFullBackup: readLastFolderBackup(), designs, now })) return;
     autoBackupEnteredRef.current = true;
     try {
       if (!(await backupFolderWritable())) {
@@ -3319,7 +3323,7 @@ export default function Home() {
         setFolderBackupFailed(true);
         return;
       }
-      folderBackupHeldCountRef.current = lost.length > 0 ? current.length : 0;
+      folderBackupHeldIdsRef.current = lost.length > 0 ? current.map((project) => project.id) : [];
       setFolderBackupHeld(lost.length > 0 ? t("notice.folderBackupHeldLost", { count: lost.length, names: lost.join("; ") }) : "");
       if (lost.length > 0) return;
       const outcome = await writeFullBackupIntoFolder(zip, new Date(startedAt));
@@ -3356,7 +3360,7 @@ export default function Home() {
         setLastFolderBackup(null);
         setFolderBackupFailed(false);
         setFolderBackupHeld("");
-        folderBackupHeldCountRef.current = 0;
+        folderBackupHeldIdsRef.current = [];
         autoBackupTriedRef.current = 0;
       }
     } catch (error) {
