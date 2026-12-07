@@ -46,6 +46,9 @@ describe("exact Gridfinity tray with the stacking rim", () => {
       rim({ gridfinityOpenFront: true, gridfinityFloorHeight: 2.605 }),
       rim({ gridfinityOpenFront: true, gridfinityFloorHeight: 4.745 }),
       rim({ gridfinityFloorHeight: 6 }),
+      // A notch corner ending just off the foot's outer bend at 2.6 mm (Antigravity).
+      rim({ gridfinityOpenFront: true, gridfinityOpenings: [{ side: "front", width: 30, depth: 18.8 }], gridfinityOpeningCorner: "round", gridfinityOpeningCornerSize: 1.39 }),
+      rim({ gridfinityOpenFront: true, gridfinityOpenings: [{ side: "front", width: 30, depth: 18.8 }], gridfinityOpeningCorner: "chamfer", gridfinityOpeningCornerSize: 1.39 }),
     ]) expectBuilt(part);
     // The smallest tray, its thickest wall: the mesh's polygon corners are 0.39 % of so small a body.
     expectBuilt(rim({ width: 10, depth: 10, gridfinityWallThickness: 1.4 }), 0.005);

@@ -3685,7 +3685,8 @@ export function gridfinityDividerBound(plan: GridfinityPlan, pieces: GridfinityC
     + inner.filter(([a, b]) => !onWall[a] && !onWall[b]).length * corner, 4 * (hx - lean) * (hz - lean));
   // In a rim's foot the inside narrows: counted from the foot's top.
   const from = gridfinityFloorInRimFoot(plan) ? rimFootTop(plan.wallThickness) : plan.floor;
-  return area * (Math.min(pieces.top, support) - from) + clear * lean;
+  // Dividers that end inside the foot add nothing to the bound.
+  return area * Math.max(0, Math.min(pieces.top, support) - from) + clear * lean;
 }
 
 /**
@@ -4067,7 +4068,9 @@ export function gridfinityOpeningCorners(plan: GridfinityPlan, notch: Gridfinity
   const reach = depth - (bottom < plan.floor + inside.rounding ? inside.rounding : 0);
   const round = plan.openingCorner !== "chamfer";
   // A crease that close to the notch's bottom or top leaves a sliver with square corners as well, so it is not counted.
-  const creases = gridfinityWallProfile(plan, inside.rounding).map(([, y]) => y).filter((y) => y - bottom > OPENING_CORNER_CLEAR && top - y > OPENING_CORNER_CLEAR);
+  // A rim foot also bends outside, under where the wall's section starts.
+  const creases = [...gridfinityWallProfile(plan, inside.rounding).map(([, y]) => y), ...(plan.rim ? rimFootCreases(plan.wallThickness) : [])]
+    .filter((y) => y - bottom > OPENING_CORNER_CLEAR && top - y > OPENING_CORNER_CLEAR);
   const ends = [
     { at: notch.from, out: -1, wall: start, room: notch.from + half - (plan.open[start] ? 0 : corner) },
     { at: notch.to, out: 1, wall: end, room: half - (plan.open[end] ? 0 : corner) - notch.to },
