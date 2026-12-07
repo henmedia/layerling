@@ -287,7 +287,7 @@ describe("the round end of a capsule (Discussion #2497)", () => {
     };
     // Stretched cylinders only: a squashed prism of six or seven sides is taken for round as it was before the round part
     // was looked for, by the whole face, not by a part of it.
-    for (const [segments, stretch] of [[32, 1.5], [48, 1.5], [64, 2], [20, 2], [24, 2], [32, 2.5], [48, 3], [64, 4]] as const) {
+    for (const [segments, stretch] of [[32, 1.5], [48, 1.5], [64, 2], [20, 2], [24, 2], [32, 2.5], [48, 3], [64, 4], [80, 1.8], [96, 1.5], [96, 4], [128, 3.5]] as const) {
       const { positions, sides } = walls(new THREE.CylinderGeometry(10, 10, 10, segments).rotateY(Math.PI / 6).scale(stretch, 1, 1));
       const hits = sides.filter((triangle) => roundFaceTriangles(positions, triangle));
       expect(hits, `${segments} sides stretched ${stretch}`).toEqual([]);

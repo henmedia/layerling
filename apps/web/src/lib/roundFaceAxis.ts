@@ -227,23 +227,28 @@ function roundFaceFromGraph(graph: RoundFaceGraph, positions: ArrayLike<number>,
     if (members.length < 3) return null;
     // The seams between strips, with the radius the face has there.
     const seams = members.map(() => new Map<number, number>());
-    // A corner the two strips of a seam share, by where its numbers start in `positions`.
-    const seamCorners = members.map(() => new Map<number, number>());
+    // The corners the two strips of a seam share, by where their numbers start in `positions`.
+    const seamCorners = members.map(() => new Map<number, number[]>());
     members.forEach((list, strip) => {
       for (const triangle of list) {
         for (let corner = 0; corner < 3; corner += 1) {
           const id = cornerId[triangle * 3 + corner];
           for (let at = start[id]; at < start[id + 1]; at += 1) {
             const other = stripOf.get(around[at]);
-            if (other === undefined || other === strip || seams[strip].has(other)) continue;
+            if (other === undefined || other === strip) continue;
+            const shared = seamCorners[strip].get(other);
+            if (shared) {
+              if (shared.length < MAX_SEAM_CORNERS) shared.push(triangle * 9 + corner * 3);
+              continue;
+            }
+            seamCorners[strip].set(other, [triangle * 9 + corner * 3]);
+            if (seams[strip].has(other)) continue;
             const a = stripNormals[strip];
             const b = stripNormals[other];
             const turn = Math.acos(Math.min(1, Math.max(-1, a.x * b.x + a.y * b.y + a.z * b.z)));
             const radius = turn > 1e-9 ? (widths[strip] + widths[other]) / (4 * Math.sin(turn / 2)) : Infinity;
             seams[strip].set(other, radius);
             seams[other].set(strip, radius);
-            seamCorners[strip].set(other, triangle * 9 + corner * 3);
-            seamCorners[other].set(strip, triangle * 9 + corner * 3);
           }
         }
       }
@@ -268,31 +273,64 @@ function roundFaceFromGraph(graph: RoundFaceGraph, positions: ArrayLike<number>,
       });
     }
     if (taken.size === members.length) return null;
-    const part = [...taken].flatMap((strip) => members[strip]);
-    const refined = leastNormalDirection(normals, areas, part, axis);
-    const found = refined ? asRound(part, refined) : null;
+    const fit = () => {
+      const part = [...taken].flatMap((strip) => members[strip]);
+      const refined = leastNormalDirection(normals, areas, part, axis);
+      return refined ? asRound(part, refined) : null;
+    };
+    let found = fit();
     if (!found) return null;
+    // A facet of the same round part may have been left out, its seam narrowed by a notch or a cut: one whose corners
+    // all lie on the circle found belongs to it (Antigravity on #2497).
+    for (let pass = 0; pass < members.length; pass += 1) {
+      const circle = found.axis;
+      const tolerance = Math.max(ON_CIRCLE_FLOOR, circle.radius * ON_CIRCLE_SHARE);
+      const onCircle = (strip: number) => members[strip].every((triangle) => {
+        for (let corner = 0; corner < 9; corner += 3) {
+          const o = triangle * 9 + corner;
+          if (Math.abs(distanceToAxis(circle, { x: positions[o], y: positions[o + 1], z: positions[o + 2] }) - circle.radius) > tolerance) return false;
+        }
+        return true;
+      });
+      const joining = new Set<number>();
+      for (const strip of taken) for (const other of seamCorners[strip].keys()) if (!taken.has(other) && onCircle(other)) joining.add(other);
+      if (joining.size === 0 || taken.size + joining.size === members.length) break;
+      joining.forEach((strip) => taken.add(strip));
+      found = fit();
+      if (!found) return null;
+    }
     // What is left out must run on from the round part as a tangent, as a straight side touches the end of a capsule:
-    // at the corner the two share, its normal points straight away from the axis. Beside a piece of an ellipse the next
-    // facet is a chord of a flatter curve and leans off by a part of a facet's turn; a chamfer at another angle leans
-    // off further (Antigravity on #2497).
+    // at a corner the two share, its normal points straight away from the axis; the corner on the line where they touch
+    // counts, not one a sliver beside it has (Antigravity on #2497). Beside a piece of an ellipse the next facet is a
+    // chord of a flatter curve and leans off by a part of a facet's turn; a chamfer at another angle leans off further.
     const { point: centre, direction, radius } = found.axis;
     for (const strip of taken) {
-      for (const [other, at] of seamCorners[strip]) {
+      for (const [other, corners] of seamCorners[strip]) {
         if (taken.has(other)) continue;
-        const dx = positions[at] - centre.x;
-        const dy = positions[at + 1] - centre.y;
-        const dz = positions[at + 2] - centre.z;
-        const along = dx * direction.x + dy * direction.y + dz * direction.z;
-        const out = normalize({ x: dx - along * direction.x, y: dy - along * direction.y, z: dz - along * direction.z });
         const normal = stripNormals[other];
         const lean = normal.x * direction.x + normal.y * direction.y + normal.z * direction.z;
         const across = normalize({ x: normal.x - lean * direction.x, y: normal.y - lean * direction.y, z: normal.z - lean * direction.z });
-        if (!out || !across) return null;
-        const off = Math.acos(Math.min(1, Math.abs(out.x * across.x + out.y * across.y + out.z * across.z)));
+        if (!across) return null;
+        let off = Infinity;
+        for (const at of corners) {
+          const dx = positions[at] - centre.x;
+          const dy = positions[at + 1] - centre.y;
+          const dz = positions[at + 2] - centre.z;
+          const along = dx * direction.x + dy * direction.y + dz * direction.z;
+          const out = normalize({ x: dx - along * direction.x, y: dy - along * direction.y, z: dz - along * direction.z });
+          if (out) off = Math.min(off, Math.acos(Math.min(1, Math.abs(out.x * across.x + out.y * across.y + out.z * across.z))));
+        }
         // Half the turn of the facet beside it, on the circle found: how far a chord leans off a tangent.
         const halfFacet = Math.asin(Math.min(1, widths[strip] / (2 * radius)));
-        if (off > Math.max(TANGENT_FLOOR, Math.min(halfFacet * TANGENT_SLACK, TANGENT_CAP))) return null;
+        if (!(off <= Math.max(TANGENT_FLOOR, Math.min(halfFacet * TANGENT_SLACK, TANGENT_CAP)))) return null;
+        // A face no wider than a facet that bends on beyond it at about the same radius is the next facet of a curve
+        // that flattens, as round an ellipse, which may happen to touch the circle found; a straight side is wider, or
+        // runs on into a face of a far larger radius (Antigravity on #2497).
+        if (widths[other] <= widths[strip] * FACET_LIKE) {
+          for (const [beyond, seam] of seams[other]) {
+            if (!taken.has(beyond) && seam <= radius * CURVES_ON) return null;
+          }
+        }
       }
     }
     return found;
@@ -392,6 +430,20 @@ const SEAM_RADIUS_SPREAD = 1.3;
 const TANGENT_SLACK = 0.15;
 const TANGENT_CAP = (0.1 * Math.PI) / 180;
 const TANGENT_FLOOR = (0.02 * Math.PI) / 180;
+
+/** At most this many corners are kept of a seam, to find the one on the line where two strips touch. */
+const MAX_SEAM_CORNERS = 16;
+
+/** How far a corner may lie off the circle found to count as on it: a share of its radius, at least ON_CIRCLE_FLOOR. */
+const ON_CIRCLE_SHARE = 2e-3;
+const ON_CIRCLE_FLOOR = 1e-3;
+
+/**
+ * A face left out beside a round part at most this many times as wide as the facet beside it, that bends on beyond at
+ * no more than CURVES_ON times the radius found, is a facet of a flattening curve, not a straight side.
+ */
+const FACET_LIKE = 1.5;
+const CURVES_ON = 3;
 
 /**
  * Triangles turned less than this from each other are one strip when the round part is looked for. Tighter than
