@@ -24,7 +24,7 @@ import {
   type FileBackupMeta,
   type FileBackupSettings,
 } from "@/lib/fileBackupRules";
-import { LYL_MEDIA_TYPE, LYL_THUMBNAIL_FILE } from "@/lib/lylProject";
+import { LYL_MEDIA_TYPE, LYL_THUMBNAIL_FILE } from "@/lib/lylConstants";
 import { FILE_STUCK_MS, fileStuckMs, isPickerCancelled, withinTime, type LylFileHandle } from "@/lib/lylFileAccess";
 import { rememberFolderBackup } from "@/lib/backupState";
 import { designContentOffThread } from "@/lib/designContentOffThread";

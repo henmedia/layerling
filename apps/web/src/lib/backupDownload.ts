@@ -1,6 +1,5 @@
 import { listServerCustomShapes, readServerCustomShape } from "@/lib/customShapesServer";
 import { isAppleTouchDevice } from "@/lib/fileAccept";
-import { importLylProject } from "@/lib/lylProject";
 import { packCustomShapesBackup, type CustomShapeBackupItem } from "@/lib/myShapes";
 import { backupEntryPaths, backupFolderPaths, backupThumbnailPath, createBackupWriter, type BackupEntry } from "@/lib/projectBackup";
 import { SHARED_PROJECTS_ENDPOINT } from "@/lib/sharedProjectsEndpoint";
@@ -244,6 +243,7 @@ export async function serverCustomShapesBackupEntries() {
   const shapes: CustomShapeBackupItem[] = [];
   for (const shape of listed.shapes) {
     const bytes = await readServerCustomShape(shape);
+    const { importLylProject } = await import("@/lib/lylProject");
     const bodies = (await importLylProject(bytes)).shapes;
     const thumbnail = await projectThumbnailPngBytes(shape.thumbnailUrl);
     shapes.push({

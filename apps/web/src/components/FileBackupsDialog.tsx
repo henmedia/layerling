@@ -17,7 +17,7 @@ import {
   listFileBackups,
   readFileBackupBytes,
 } from "@/lib/fileBackups";
-import { LYL_MEDIA_TYPE } from "@/lib/lylProject";
+import { LYL_MEDIA_TYPE } from "@/lib/lylConstants";
 import type { LylFileHandle } from "@/lib/lylFileAccess";
 
 /** The design whose backups are shown; without one, every backup of this browser. */

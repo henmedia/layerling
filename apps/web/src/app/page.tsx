@@ -39,7 +39,6 @@ import {
   type DesignFolder,
 } from "@/lib/designFolders";
 import dynamic from "next/dynamic";
-import { importFailureReason, importFailureSummary, importModelFiles } from "@/lib/modelImport";
 import { loadTextFonts } from "@/lib/textFonts";
 import { loadStoredCustomFonts } from "@/lib/customFontStore";
 import { fetchServerDefaults, type NewDesignsOnServerSetting } from "@/lib/serverDefaults";
@@ -94,7 +93,7 @@ import { loadServerDescription, saveServerDescription, type ServerDescription } 
 import { useFileAccept } from "@/lib/fileAccept";
 import { deleteSketchDraft } from "@/lib/sketchDraftStore";
 import { dropBackupTarget, forgetExportFile, forgetLylFile, linkedLylFile, lylFileAccessSupported, lylFileStamp, onLylFilesLaunched, pickBackupTarget, pickFilesToImport, rememberLylFile, writeBackupTarget, type LylFileHandle } from "@/lib/lylFileAccess";
-import { exportLylProject, forgetProjectPackingCaches, importLylProject, inspectLylProjectPackage, LYL_CREATED_WITH_VERSION, LYL_MEDIA_TYPE, withLylProjectName, withLylThumbnail } from "@/lib/lylProject";
+import { LYL_CREATED_WITH_VERSION, LYL_MEDIA_TYPE } from "@/lib/lylConstants";
 import { relieveOverFineCadMeshes, type RemeshCadBrep } from "@/lib/cadMeshRelief";
 import { backupDesignAlreadyThere, backupDifference, designsWithoutStoredContent, backupRefillsDesign, backupEntryPaths, backupFileName, backupFolderPaths, backupNamePrefix, backupThumbnailPath, unpackBackupFolders, isBackupFileName, createBackupWriter, listBackupDesigns, readBackupDesign, unpackBackupSettingsText, SETTINGS_BACKUP_FILE, zipHoldsDesigns, type BackupDiffersChoice } from "@/lib/projectBackup";
 import { BackupDiffersDialog } from "@/components/BackupDiffersDialog";
@@ -449,6 +448,23 @@ function designContentFingerprint(entry: { shapes: WorkplaneShape[]; history?: P
   return projectSceneFingerprint(hydrated.shapes, notesForHistoryIndex(hydrated.history, hydrated.historyIndex));
 }
 
+let lylProjectModulePromise: Promise<typeof import("@/lib/lylProject")> | null = null;
+let lylProjectModuleLoaded: typeof import("@/lib/lylProject") | null = null;
+
+function loadLylProject() {
+  lylProjectModulePromise ??= import("@/lib/lylProject").then(
+    (mod) => {
+      lylProjectModuleLoaded = mod;
+      return mod;
+    },
+    (error) => {
+      lylProjectModulePromise = null;
+      throw error;
+    },
+  );
+  return lylProjectModulePromise;
+}
+
 /**
  * Keeps the stored version of a design among its earlier versions before a restore replaces it, whatever the settings
  * say about states while working. False when it could not be kept; the design is then not replaced.
@@ -457,6 +473,7 @@ async function keepBeforeReplacing(project: Pick<DashboardProject, "id" | "name"
   try {
     const stored = await loadProjectPackage(project.id);
     if (!stored) return false;
+    const { withLylProjectName } = await loadLylProject();
     const bytes = await withLylProjectName(stored, project.name, readDesignDescription(project.id));
     // One larger than this goes into a backup folder only, never into the browser.
     if (bytes.byteLength > BACKUP_STORE_LIMIT_BYTES / 2) return false;
@@ -577,6 +594,7 @@ async function loadProjectShapes(projectId: string, options: { currentStateOnly?
   const storedPackage = record.lylPackage ?? record.skfPackage;
   if (storedPackage) {
     database.close();
+    const { importLylProject } = await loadLylProject();
     const { project: restored, relieved } = await relieveOverFineCadMeshes(await importLylProject(storedPackage, options), remeshCadBrepLater);
     return {
       ...record,
@@ -645,13 +663,14 @@ async function loadProjectShapes(projectId: string, options: { currentStateOnly?
 }
 
 /** A design's state packed as a .lyl, as the browser keeps it. */
-function packProjectEntry(
+async function packProjectEntry(
   projectId: string,
   entry: Pick<ProjectShapeCacheEntry, "revision" | "shapes" | "assets" | "attachments">,
   context: ProjectShapeSaveContext,
   history: ProjectShapeCacheEntry["history"],
   historyIndex: number,
 ) {
+  const { exportLylProject } = await loadLylProject();
   return exportLylProject({
     projectId,
     projectName: context.projectName,
@@ -681,7 +700,10 @@ async function projectPackageBytes(project: DashboardProject): Promise<{ bytes: 
   const stored = await loadProjectPackage(project.id);
   // Under the card's name: a rename on the start page leaves the old one in the saved package (#689).
   // The description written on the start page goes in the same way (Discussion #2278).
-  if (stored) return { bytes: await withLylProjectName(stored, project.name, readDesignDescription(project.id)), missing: false };
+  if (stored) {
+    const { withLylProjectName } = await loadLylProject();
+    return { bytes: await withLylProjectName(stored, project.name, readDesignDescription(project.id)), missing: false };
+  }
   // A record written before designs were kept as packages has its shapes beside it; packing nothing lost them.
   const record = await loadProjectShapes(project.id);
   const entry = projectShapeCacheEntry(project.updatedAt, record?.shapes ?? [], record?.history, record?.historyIndex, record?.assets, record?.attachments);
@@ -758,7 +780,7 @@ async function saveProjectShapes(projectId: string, entry: ProjectShapeCacheEntr
   );
 }
 
-async function writeProjectPackage(projectId: string, revision: number, lylPackage: Awaited<ReturnType<typeof exportLylProject>>): Promise<void> {
+async function writeProjectPackage(projectId: string, revision: number, lylPackage: Awaited<ReturnType<typeof import("@/lib/lylProject").exportLylProject>>): Promise<void> {
   const database = await openProjectShapesDb();
   // A transaction the browser refuses outright throws: the database is closed then as well (Antigravity, 04.12.2026).
   return closingOnFailure(database, new Promise<void>((resolve, reject) => {
@@ -910,6 +932,7 @@ async function recoverOrphanedProjects(listed: DashboardProject[]): Promise<Dash
   const recovered: DashboardProject[] = [];
   for (const { id: projectId, record, bytes } of designsToRecover(listed, candidates)) {
     try {
+      const { importLylProject } = await loadLylProject();
       const restored = await importLylProject(bytes);
       const updatedAt = Number.isFinite(restored.modifiedAt) ? restored.modifiedAt : (record.updatedAt ?? Date.now());
       recovered.push({
@@ -953,6 +976,7 @@ async function orphanedProjectRecords(listedIds: string[]) {
       const stored = record?.lylPackage ?? record?.skfPackage;
       if (!record || !stored) continue;
       const bytes = new Uint8Array(stored);
+      const { inspectLylProjectPackage } = await loadLylProject();
       const summary = await inspectLylProjectPackage(bytes);
       candidates.push({ id: projectId, name: summary.projectName, createdAt: summary.createdAt, revision: record.revision, record, bytes });
     } catch {
@@ -2004,7 +2028,7 @@ export default function Home() {
   useEffect(() => {
     releaseIdleProjectShapes();
     // What packing the last design kept ready is of no use to the next one.
-    forgetProjectPackingCaches();
+    lylProjectModuleLoaded?.forgetProjectPackingCaches();
   }, [activeProjectId, releaseIdleProjectShapes]);
 
   const updateProjectShapes = useCallback((snapshot: {
@@ -2210,6 +2234,7 @@ export default function Home() {
     try {
       const bytes = await file.arrayBuffer();
       step = 2;
+      const { importLylProject } = await loadLylProject();
       const restored = (await relieveOverFineCadMeshes(await importLylProject(bytes), remeshCadBrepLater)).project;
       step = 3;
       const now = Date.now();
@@ -2531,6 +2556,7 @@ export default function Home() {
         throw new Error(payload.error ?? t("notice.openSharedFailed"));
       }
       const revision = response.headers.get("etag")?.replace(/^W\//, "").replace(/^"|"$/g, "") || sharedProject.revision;
+      const { importLylProject } = await loadLylProject();
       const restored = (await relieveOverFineCadMeshes(await importLylProject(await response.arrayBuffer()), remeshCadBrepLater)).project;
       // The picture lives beside the file on the server and goes with it, so this browser keeps a copy of its own.
       const kept = existing?.thumbnailUrl;
@@ -2663,6 +2689,7 @@ export default function Home() {
     const packed = await projectPackageBytes(project);
     // A design whose content the browser lost goes up empty and its card is bound to that empty file (#2411).
     if (packed.missing && project.shapes > 0) throw new Error(t("notice.designContentMissing", { name: project.name }));
+    const { withLylThumbnail } = await loadLylProject();
     const bytes = await withLylThumbnail(packed.bytes, await projectThumbnailPngBytes(project.thumbnailUrl).catch(() => null));
     const { fileName } = sharedProjectSaveTarget({ projectName: project.name, exportName: project.name, binding: undefined });
     const body = bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength) as ArrayBuffer;
@@ -3336,6 +3363,7 @@ export default function Home() {
       setDashboardNotice(t("notice.restoringBackup", { index: index + 1, total: entries.length }));
       try {
         const design = readBackupDesign(bytes, entries[index]);
+        const { importLylProject } = await loadLylProject();
         const restored = await importLylProject(design.bytes);
         // A restore keeps the creation time of a design, so the same name and creation time means it is already here (#407).
         const restoredName = restored.projectName || projectNameFromFileName(entries[index].name);
@@ -3446,6 +3474,7 @@ export default function Home() {
       for (const { index, card, name } of choice === "skip" ? [] : differing) {
         try {
           const design = readBackupDesign(bytes, entries[index]);
+          const { importLylProject } = await loadLylProject();
           const restored = await importLylProject(design.bytes);
           if (choice === "replace" && !(await keepBeforeReplacing(card))) {
             notKept += 1;
@@ -3565,6 +3594,7 @@ export default function Home() {
         await openLylProjectFromFile(projectFiles[0], undefined, fileHandle);
         return;
       }
+      const { importFailureReason, importFailureSummary, importModelFiles } = await import("@/lib/modelImport");
       const result = await importModelFiles(files, {
         onProgress: (index, total, file) => setDashboardNotice(t("notice.importing", { index: index + 1, total, name: file.name })),
         askHeightColours,

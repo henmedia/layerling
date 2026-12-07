@@ -5,7 +5,7 @@ import { useEffect, useMemo, useState } from "react";
 import { GuideHelpLink } from "@/components/GuideHelpLink";
 import { WhatsNewList, WhatsNewNote } from "@/components/WhatsNewCard";
 import { t } from "@/lib/i18n";
-import { LYL_CREATED_WITH_VERSION } from "@/lib/lylProject";
+import { LYL_CREATED_WITH_VERSION } from "@/lib/lylConstants";
 import { useLanguage } from "@/lib/useLanguage";
 import { useMovablePanel } from "@/lib/useMovablePanel";
 import { useWhatsNewEntries } from "@/lib/useWhatsNew";

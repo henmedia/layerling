@@ -1,3 +1,5 @@
+import { LYL_CREATED_WITH_VERSION, LYL_MEDIA_TYPE, LYL_THUMBNAIL_FILE } from "@/lib/lylConstants";
+export { LYL_CREATED_WITH_VERSION, LYL_MEDIA_TYPE, LYL_THUMBNAIL_FILE };
 import { checkedTypefaceData, customFontName, isCustomFontId, repairedTypefaceData, textCharacters, typefaceSubset } from "@/lib/customFonts";
 import { normalizeFlushLayer } from "@/lib/flushLayers";
 import { customFontEntry, registerCustomFont } from "@/lib/textFonts";
@@ -82,8 +84,7 @@ export const LYL_FILE_TYPES_FORMAT_VERSION = 4;
 export const LYL_SETTING_PICTURES_FORMAT_VERSION = 5;
 export const LYL_NEWEST_READABLE_FORMAT_VERSION = LYL_SETTING_PICTURES_FORMAT_VERSION;
 export const LYL_OLDEST_READABLE_FORMAT_VERSION = 1;
-export const LYL_CREATED_WITH_VERSION = "1.194.0";
-export const LYL_MEDIA_TYPE = "application/vnd.layerling.project+zip";
+// Exported via lylConstants.ts so lightweight start-page UI does not pull the full packer.
 
 export const LYL_LIMITS = {
   archiveBytes: 512 * 1024 * 1024,
@@ -3217,7 +3218,7 @@ export async function withLylProjectName(input: ArrayBuffer | Uint8Array, projec
  * Where a package carries the picture of its design, the one on the design's card: other programs, a file manager or a
  * library of models, show it without building the design (Discussion #1226). layerling itself does not read it.
  */
-export const LYL_THUMBNAIL_FILE = "thumbnail.png";
+// LYL_THUMBNAIL_FILE is re-exported from lylConstants.ts at top of file.
 
 /** The picture as an extra file of the package (`extraFiles`), or nothing when there is none. */
 export function lylThumbnailFiles(png: Uint8Array | null | undefined): Record<string, Uint8Array> | undefined {

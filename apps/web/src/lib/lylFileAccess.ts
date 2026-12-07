@@ -5,7 +5,7 @@
  * download, as before.
  */
 
-import { LYL_MEDIA_TYPE } from "@/lib/lylProject";
+import { LYL_MEDIA_TYPE } from "@/lib/lylConstants";
 
 /** What of a file handle is used here - the browser's type is not in the TypeScript library yet. */
 export interface LylFileHandle {
