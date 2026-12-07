@@ -267,6 +267,12 @@ Tablica ma szczeliny 5 × 15 mm w kolumnach co 20 mm, co druga kolumna 20 mm wy�
 
 {{ui:shape.skadisRailPeg}} ma jeden rozmiar, 20 mm średnicy i 4,8 mm wysokości, z otworem pod łeb stożkowy dla wkrętu 4 mm: przykręć go do ściany lub deski albo użyj kołków takiej ściany. Drukuj tył leżący na przodzie, rowkami do góry, a kołek stojący na szyjce; żaden nie potrzebuje podpór.
 
+### openGrid
+
+{{ui:shape.skadisOpenGrid}} i {{ui:shape.skadisOpenGridSnap}} to openGrid, otwarty system ścienny autorstwa David D (CC BY 4.0, opengrid.world), zbudowane według wymiarów z jego opublikowanych plików, więc płyty, snapy i części openGrid z innych źródeł do nich pasują. Płyta to siatka komórek co 28 mm; szerokość i wysokość idą w całych komórkach, a wiersz pod szerokością je liczy. {{ui:prop.skadisOpenGridType}} Pełna ma 6,8 mm i przyjmuje snapy z obu stron; Lite ma 4 mm, leży płasko na ścianie i ma otwór z pogłębieniem na wkręt tam, gdzie żebra krzyżują się przy każdym rogu. Kieszenie w krawędziach przyjmują łączniki openGrid, które spinają dwie płyty. Drukuj płytę na płasko.
+
+{{ui:shape.skadisOpenGridSnap}} wciska się w komórkę od przodu i zatrzaskuje się za wąską częścią żeber; jego przód jest równo z płytą. Przyłóż do jego przodu to, co ma trzymać, i zgrupuj oba, jak przy haku. Pełny (6,8 mm) wypełnia komórkę pełnej płyty, Lite (3,4 mm) pasuje do obu płyt. Drukuj snap leżący na przodzie; jeśli wchodzi za ciasno, lekko go przeszlifuj albo wydrukuj w skali 99,5 %.
+
 ## Zawias
 
 {{ui:shape.hinge}} drukuje się w jednym kawałku i potem się porusza (print-in-place): dwa skrzydełka leżące płasko na płycie, otwarte, z naprzemiennymi tulejami na jednej osi między nimi. Sworzeń należy do tylnego skrzydełka i przechodzi z luzem przez tuleje przedniego. Ustawiasz {{ui:prop.hingeLength}}, {{ui:prop.hingeOpenWidth}} i {{ui:prop.hingeKnuckleDiameter}}, a do tego liczbę: {{ui:prop.hingeKnuckles}} (nieparzystą, żeby sworzeń był trzymany na obu końcach), {{ui:prop.hingePinDiameter}} i {{ui:prop.hingeLeafThickness}}.

@@ -267,6 +267,12 @@ De {{ui:shape.skadisRail}} en de {{ui:shape.skadisRailPeg}} zijn voor het andere
 
 De {{ui:shape.skadisRailPeg}} heeft één maat, 20 mm breed en 4,8 mm hoog, met een verzonken gat voor een schroef van 4 mm: schroef hem aan een muur of plank, of gebruik de knoppen van zo'n wand. Print de rug liggend op zijn voorkant, gleuven naar boven, en de knop staand op zijn hals; geen van beide heeft steun nodig.
 
+### openGrid
+
+De {{ui:shape.skadisOpenGrid}} en de {{ui:shape.skadisOpenGridSnap}} zijn openGrid, het open wandsysteem van David D (CC BY 4.0, opengrid.world), gebouwd naar de maten van de gepubliceerde bestanden, zodat platen, snaps en openGrid-onderdelen van elders erop passen. De plaat is een raster van cellen op 28 mm; breedte en hoogte gaan in hele cellen, en de regel onder de breedte telt ze. {{ui:prop.skadisOpenGridType}} Vol is 6,8 mm dik en neemt snaps aan beide kanten; Lite is 4 mm, ligt plat tegen de muur en heeft naast elke hoek, waar de ribben kruisen, een verzonken schroefgat. De uitsparingen in de randen nemen de openGrid-verbinders op die twee platen samenhouden. Print de plaat liggend.
+
+De {{ui:shape.skadisOpenGridSnap}} wordt van voren in een cel gedrukt en klikt vast achter het smalle deel van de ribben; zijn voorkant ligt gelijk met de plaat. Zet wat hij moet houden tegen zijn voorkant en groepeer beide, zoals bij de haak. Vol (6,8 mm) vult de cel van een volle plaat, Lite (3,4 mm) past in beide platen. Print de snap liggend op zijn voorkant; gaat hij te strak, schuur hem iets of print hem op 99,5 %.
+
 ## Scharnier
 
 Het {{ui:shape.hinge}} print in één stuk en beweegt daarna (print-in-place): twee bladen die open plat op de plaat liggen, met afwisselende knokkels op één as ertussen. De pen hoort bij het achterste blad en loopt met speling door de knokkels van het voorste. Je stelt de {{ui:prop.hingeLength}}, de {{ui:prop.hingeOpenWidth}} en de {{ui:prop.hingeKnuckleDiameter}} in, plus het aantal {{ui:prop.hingeKnuckles}} (oneven, zodat de pen aan beide uiteinden vastzit), de {{ui:prop.hingePinDiameter}} en de {{ui:prop.hingeLeafThickness}}.

@@ -35,9 +35,9 @@ export const SHAPE_LIBRARY_SECTIONS: readonly { id: Exclude<ShapeLibrarySectionI
   { id: "enclosure", shapes: ["screwBoss", "snapFit", "latch", "rib"] },
   { id: "mechanics", shapes: ["spring", "gear", "hirth", "pulley"] },
   { id: "systems", shapes: ["gridfinity", "toolInsert", "sbcBoard", "fan"] },
-  // The hook, the box, the cup and the board for pegboards with 5 × 15 mm slots, and the slot back with its peg for
-  // walls on a 25 mm grid: one kind (`skadis`), one section.
-  { id: "wallSystem", shapes: ["skadis", "skadisBin", "skadisCup", "skadisBoard", "skadisRail", "skadisRailPeg"] },
+  // The hook, the box, the cup and the board for pegboards with 5 × 15 mm slots, the slot back with its peg for walls
+  // on a 25 mm grid, and openGrid's board and snap: one kind (`skadis`), one section.
+  { id: "wallSystem", shapes: ["skadis", "skadisBin", "skadisCup", "skadisBoard", "skadisRail", "skadisRailPeg", "skadisOpenGrid", "skadisOpenGridSnap"] },
   { id: "lettering", shapes: ["text", "nameTag", "iconTag", "qrCode"] },
   { id: "decorative", shapes: ["star", "heart", "crescent", "knurl", "patties", "pictureFrame"] },
   { id: "helpers", shapes: ["ruler"] },

@@ -267,6 +267,12 @@ Tavlan har slitsar på 5 × 15 mm i kolumner med 20 mm mellanrum, varannan kolum
 
 {{ui:shape.skadisRailPeg}} har en storlek, 20 mm bred och 4,8 mm hög, med ett försänkt hål för en 4 mm-skruv: skruva fast den på en vägg eller en planka, eller använd knapparna på en sådan vägg. Skriv ut baksidan liggande på framsidan med spåren uppåt och knappen stående på halsen; ingen av dem behöver stöd.
 
+### openGrid
+
+{{ui:shape.skadisOpenGrid}} och {{ui:shape.skadisOpenGridSnap}} är openGrid, det öppna väggsystemet av David D (CC BY 4.0, opengrid.world), byggda efter måtten i de publicerade filerna, så att plattor, snaps och openGrid-delar från annat håll passar. Plattan är ett rutnät av celler 28 mm isär; bredd och höjd går i hela celler, och raden under bredden räknar dem. {{ui:prop.skadisOpenGridType}} Full är 6,8 mm tjock och tar snaps från båda sidor; Lite är 4 mm, ligger plant mot väggen och har ett försänkt skruvhål där ribborna korsas vid varje hörn. Fickorna i kanterna tar openGrids kopplingar som håller ihop två plattor. Skriv ut plattan liggande.
+
+{{ui:shape.skadisOpenGridSnap}} trycks in i en cell framifrån och klickar fast bakom den smala delen av ribborna; framsidan ligger jäms med plattan. Sätt det den ska hålla mot framsidan och gruppera de två, som med kroken. Full (6,8 mm) fyller cellen i en full platta, Lite (3,4 mm) passar i båda plattorna. Skriv ut snappen liggande på framsidan; sitter den för hårt, slipa den lite eller skriv ut den i 99,5 %.
+
 ## Gångjärn
 
 {{ui:shape.hinge}} skrivs ut i ett stycke och går att röra efteråt (print-in-place): två blad som ligger utbredda plant på plattan, med varannat ledstycke (knoge) på en gemensam axel däremellan. Sprinten hör till det bakre bladet och löper med spel genom det främres leder. Du ställer in {{ui:prop.hingeLength}}, {{ui:prop.hingeOpenWidth}} och {{ui:prop.hingeKnuckleDiameter}}, samt antalet {{ui:prop.hingeKnuckles}} (udda, så att sprinten hålls i båda ändar), {{ui:prop.hingePinDiameter}} och {{ui:prop.hingeLeafThickness}}.

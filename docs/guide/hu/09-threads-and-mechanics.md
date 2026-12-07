@@ -267,6 +267,12 @@ A {{ui:shape.skadisRail}} és a {{ui:shape.skadisRailPeg}} a másik elterjedt fa
 
 A {{ui:shape.skadisRailPeg}} egyetlen méretű, 20 mm átmérőjű és 4,8 mm magas, süllyesztett furattal egy 4 mm-es csavarhoz: csavarozd falra vagy deszkára, vagy használd egy ilyen fal gombjait. A hátlapot az elején fekve nyomtasd, hornyokkal felfelé, a gombot a nyakán állva; egyiknek sem kell támasz.
 
+### openGrid
+
+A {{ui:shape.skadisOpenGrid}} és a {{ui:shape.skadisOpenGridSnap}} az openGrid, David D nyílt falrendszere (CC BY 4.0, opengrid.world), a közzétett fájljai méretei szerint, így a máshonnan származó lapok, snapek és openGrid alkatrészek illenek hozzájuk. A lap 28 mm-enként sorakozó cellák rácsa; a szélesség és a magasság egész cellákban megy, a szélesség alatti sor megszámolja őket. {{ui:prop.skadisOpenGridType}} A teljes 6,8 mm vastag, és mindkét oldalról fogad snapet; a Lite 4 mm, laposan fekszik a falon, és minden sarok mellett, ahol a bordák keresztezik egymást, süllyesztett csavarlyuka van. A szélek zsebei fogadják az openGrid összekötőit, amelyek két lapot kapcsolnak össze. A lapot fekve nyomtassa.
+
+A {{ui:shape.skadisOpenGridSnap}} elölről nyomható egy cellába, és a bordák keskeny része mögött bepattan; az eleje egy síkban van a lappal. Tegye az elejéhez, amit tartania kell, és csoportosítsa a kettőt, mint a kampónál. A teljes (6,8 mm) kitölti egy teljes lap celláját, a Lite (3,4 mm) mindkét lapba illik. A snapet az elején fekve nyomtassa; ha túl szorosan megy be, csiszolja meg kicsit, vagy nyomtassa 99,5 %-on.
+
 ## Zsanér
 
 A {{ui:shape.hinge}} egy darabban nyomtatódik, és utána mozog (print-in-place): két, laposan nyitva a tárgyasztalon fekvő szárny, köztük egy tengelyen váltakozó csuklókkal. A csap a hátsó szárnyhoz tartozik, és játékkal fut át az elülső szárny csuklóin. Beállítod a {{ui:prop.hingeLength}}, a {{ui:prop.hingeOpenWidth}} és a {{ui:prop.hingeKnuckleDiameter}} értékét, valamint a {{ui:prop.hingeKnuckles}} számát (páratlan, hogy a csapot mindkét végén tartsa), a {{ui:prop.hingePinDiameter}} és a {{ui:prop.hingeLeafThickness}} értékét.

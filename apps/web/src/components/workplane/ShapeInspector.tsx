@@ -302,6 +302,15 @@ import {
   normalizeSkadisRailDepth,
   skadisPartWithoutHooks,
   skadisRailSlots,
+  MAX_OPEN_GRID_CELLS,
+  OPEN_GRID_FULL,
+  OPEN_GRID_LITE,
+  OPEN_GRID_PITCH,
+  OPEN_GRID_SNAP_FULL,
+  OPEN_GRID_SNAP_LITE,
+  openGridCells,
+  openGridIsLite,
+  openGridScrewNodes,
 } from "@/lib/skadisGeometry";
 import { MAX_DOVETAIL_CLEARANCE, maxDovetailNeckWidth, normalizeDovetailClearance, normalizeDovetailNeckWidth } from "@/lib/dovetailGeometry";
 import { DEFAULT_SKETCH_STROKE, MAX_SKETCH_STROKE_WIDTH, MIN_SKETCH_STROKE_EDGE, MIN_SKETCH_STROKE_WIDTH, normalizeSketchStroke, SKETCH_STROKE_JOINS } from "@/lib/sketchStroke";
@@ -1529,12 +1538,12 @@ const MOTIF_CHOICE = "motif:";
  */
 function skadisPartChoice(shape: WorkplaneShape, onUpdate: ShapeInspectorUpdate): ShapePropertyConfig {
   const part = normalizeSkadisPart(shape.skadisPart);
-  const labels: Record<SkadisPart, MessageKey> = { hook: "skadis.partHook", bin: "skadis.partBin", cup: "skadis.partCup", board: "skadis.partBoard", label: "skadis.partLabel", rail: "skadis.partRail", railPeg: "skadis.partRailPeg" };
+  const labels: Record<SkadisPart, MessageKey> = { hook: "skadis.partHook", bin: "skadis.partBin", cup: "skadis.partCup", board: "skadis.partBoard", label: "skadis.partLabel", rail: "skadis.partRail", railPeg: "skadis.partRailPeg", openGrid: "skadis.partOpenGrid", openGridSnap: "skadis.partOpenGridSnap" };
   return {
     type: "select",
     id: "skadisPart",
     label: t("prop.skadisPart"),
-    hint: t(part === "rail" || part === "railPeg" ? "skadis.railFitsHint" : "skadis.fitsHint"),
+    hint: t(part === "rail" || part === "railPeg" ? "skadis.railFitsHint" : part === "openGrid" || part === "openGridSnap" ? "skadis.openGridFitsHint" : "skadis.fitsHint"),
     value: part,
     options: (Object.keys(labels) as SkadisPart[]).map((value) => ({ value, label: t(labels[value]) })),
     onChange: (value) => {
@@ -1653,6 +1662,37 @@ function skadisPartProperties(
   if (part === "railPeg") {
     // The peg has one size, the slots' own; only the part can be chosen.
     return [skadisPartChoice(shape, onUpdate)];
+  }
+
+  if (part === "openGrid" || part === "openGridSnap") {
+    // openGrid's board and snap: full or lite, which sets the thickness, and for the board its whole cells.
+    const lite = openGridIsLite(part, depth);
+    const snap = part === "openGridSnap";
+    const typeRow: ShapePropertyConfig = {
+      type: "select",
+      id: "skadisOpenGridType",
+      label: t("prop.skadisOpenGridType"),
+      hint: t(snap ? "skadis.openGridSnapTypeHint" : "skadis.openGridTypeHint"),
+      value: lite ? "lite" : "full",
+      options: [
+        { value: "full", label: t(snap ? "skadis.openGridSnapFull" : "skadis.openGridFull") },
+        { value: "lite", label: t(snap ? "skadis.openGridSnapLite" : "skadis.openGridLite") },
+      ],
+      onChange: (value) => {
+        const next = value === "lite" ? (snap ? OPEN_GRID_SNAP_LITE : OPEN_GRID_LITE) : snap ? OPEN_GRID_SNAP_FULL : OPEN_GRID_FULL;
+        onUpdate({ depth: next }, { resizeAxis: "depth" });
+      },
+    };
+    if (snap) return [skadisPartChoice(shape, onUpdate), typeRow];
+    const columns = openGridCells(width);
+    const rows = openGridCells(shape.height);
+    const cells = (value: number) => openGridCells(value) * OPEN_GRID_PITCH;
+    return [
+      skadisPartChoice(shape, onUpdate),
+      typeRow,
+      { id: "width", label: t("prop.width"), value: columns * OPEN_GRID_PITCH, min: OPEN_GRID_PITCH, max: MAX_OPEN_GRID_CELLS * OPEN_GRID_PITCH, step: OPEN_GRID_PITCH, hint: t("skadis.openGridLayoutHint", { columns, rows, screws: lite ? openGridScrewNodes(columns, rows).length : 0 }), onChange: (value) => setWidth(cells(value)) },
+      { id: "height", label: t("prop.height"), value: rows * OPEN_GRID_PITCH, min: OPEN_GRID_PITCH, max: MAX_OPEN_GRID_CELLS * OPEN_GRID_PITCH, step: OPEN_GRID_PITCH, onChange: (value) => setHeight(cells(value)) },
+    ];
   }
 
   if (part === "rail") {

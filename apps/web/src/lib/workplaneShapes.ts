@@ -1,4 +1,4 @@
-import { SKADIS_RAIL_PEG_DIAMETER, SKADIS_RAIL_PEG_HEIGHT } from "@/lib/skadisGeometry";
+import { skadisFixedSize } from "@/lib/skadisGeometry";
 import { createLocalId } from "@/lib/localIds";
 import { repairClampedMeshBase } from "@/lib/importedMeshBase";
 import { fieldFormulasEqual } from "@/lib/fieldFormulas";
@@ -620,7 +620,7 @@ export function keepsRoundFootprint(shape: Pick<WorkplaneShape, "kind" | "gearTy
 
 /** A part whose size its geometry sets alone: no size handles, and another size does not stick. */
 export function hasFixedSize(shape: Pick<WorkplaneShape, "kind" | "skadisPart"> | null | undefined) {
-  return shape?.kind === "skadis" && shape.skadisPart === "railPeg";
+  return shape?.kind === "skadis" && (shape.skadisPart === "railPeg" || shape.skadisPart === "openGridSnap");
 }
 
 export function canonicalizeShape(unrepaired: WorkplaneShape): WorkplaneShape {
@@ -661,10 +661,10 @@ export function canonicalizeShape(unrepaired: WorkplaneShape): WorkplaneShape {
     Object.assign(next, footprint);
     next.size = resizedShapeSize(footprint.width, footprint.depth);
   }
-  // The Wall-System's Slot Peg has one size, the slots' own, whatever asks for another.
-  if (hasFixedSize(shape)) {
-    Object.assign(next, { width: SKADIS_RAIL_PEG_DIAMETER, depth: SKADIS_RAIL_PEG_DIAMETER, height: SKADIS_RAIL_PEG_HEIGHT, size: SKADIS_RAIL_PEG_DIAMETER });
-  }
+  // The Wall-System's Slot Peg and openGrid Snap have one size each, whatever asks for another, and an openGrid Board
+  // is as large as its whole cells and as thick as its kind (Discussion #2492).
+  const fixedSize = shape.kind === "skadis" ? skadisFixedSize(next) : null;
+  if (fixedSize) Object.assign(next, { ...fixedSize, size: resizedShapeSize(fixedSize.width, fixedSize.depth) });
   // A GT2 pulley (Discussion #1319): the teeth, the belt width, the flanges and the hub set its box.
   if (shape.kind === "pulley") Object.assign(next, pulleyFootprint(next));
   // A cylinder's cross-section must always stay circular - width is

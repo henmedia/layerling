@@ -267,6 +267,12 @@ Taulussa on 5 × 15 mm:n aukkoja sarakkeissa 20 mm:n välein, joka toinen sarake
 
 {{ui:shape.skadisRailPeg}} on yhtä kokoa, halkaisija 20 mm ja korkeus 4,8 mm, ja siinä on upotettu reikä 4 mm:n ruuville: ruuvaa se seinään tai lautaan tai käytä tällaisen seinän nuppeja. Tulosta taka etupinnallaan makaamassa urat ylöspäin ja nuppi kaulallaan seisomassa; kumpikaan ei tarvitse tukia.
 
+### openGrid
+
+{{ui:shape.skadisOpenGrid}} ja {{ui:shape.skadisOpenGridSnap}} ovat openGrid, David D:n avoin seinäjärjestelmä (CC BY 4.0, opengrid.world), tehty sen julkaistujen tiedostojen mitoin, joten muualta tulevat levyt, snapit ja openGrid-osat sopivat niihin. Levy on 28 mm:n välein olevien solujen ruudukko; leveys ja korkeus menevät kokonaisina soluina, ja leveyden alla oleva rivi laskee ne. {{ui:prop.skadisOpenGridType}} Täysi on 6,8 mm paksu ja ottaa snapit molemmilta puolilta; Lite on 4 mm, on litteänä seinää vasten ja siinä on upotettu ruuvinreikä ripojen risteyksessä jokaisen kulman vieressä. Reunojen taskuihin menevät openGridin liittimet, jotka yhdistävät kaksi levyä. Tulosta levy makuullaan.
+
+{{ui:shape.skadisOpenGridSnap}} painetaan soluun edestä, ja se napsahtaa paikalleen ripojen kapean kohdan taakse; sen etupuoli on levyn tasalla. Aseta pidettävä esine sen etupuolelle ja ryhmitä ne, kuten koukun kanssa. Täysi (6,8 mm) täyttää täyden levyn solun, Lite (3,4 mm) sopii molempiin levyihin. Tulosta snap etupuoli alaspäin; jos se menee liian tiukasti, hio sitä hieman tai tulosta se 99,5 %:n koossa.
+
 ## Sarana
 
 {{ui:shape.hinge}} tulostuu yhtenä kappaleena ja liikkuu sen jälkeen (paikoillaan tulostuva): kaksi tulostusalustalla litteänä auki lepäävää lehteä ja niiden välissä samalla akselilla vuorottelevat sarananivelet. Tappi kuuluu takalehteen ja kulkee välyksellä etulehden nivelten läpi. Asetat arvot {{ui:prop.hingeLength}}, {{ui:prop.hingeOpenWidth}} ja {{ui:prop.hingeKnuckleDiameter}} sekä nivelten määrän {{ui:prop.hingeKnuckles}} (pariton, jotta tappi on kiinni molemmissa päissä), arvon {{ui:prop.hingePinDiameter}} ja arvon {{ui:prop.hingeLeafThickness}}.

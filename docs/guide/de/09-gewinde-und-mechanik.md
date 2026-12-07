@@ -267,6 +267,12 @@ Die {{ui:shape.skadisRail}} und der {{ui:shape.skadisRailPeg}} sind für die and
 
 Der {{ui:shape.skadisRailPeg}} hat eine Größe, 20 mm breit und 4,8 mm hoch, mit einem Senkloch für eine 4-mm-Schraube: an eine Wand oder ein Brett schrauben oder die Knöpfe einer solchen Wand nutzen. Die Rückwand liegend auf ihrer Vorderseite drucken, die Schlitze nach oben, den Knopf stehend auf seinem Hals; beide brauchen keine Stützen.
 
+### openGrid
+
+{{ui:shape.skadisOpenGrid}} und {{ui:shape.skadisOpenGridSnap}} sind openGrid, das offene Wandsystem von David D (CC BY 4.0, opengrid.world), gebaut nach den Maßen seiner veröffentlichten Dateien, sodass Platten, Snaps und openGrid-Teile von anderswo dazu passen. Die Platte ist ein Raster aus Zellen im Abstand von 28 mm; Breite und Höhe gehen in ganzen Zellen, und die Zeile unter der Breite zählt sie. {{ui:prop.skadisOpenGridType}} Voll ist 6,8 mm dick und nimmt Snaps von beiden Seiten; Lite ist 4 mm dick, liegt flach an der Wand und hat neben jeder Ecke, wo sich die Stege kreuzen, ein Senkloch für eine Schraube. Die Taschen in den Kanten nehmen die openGrid-Verbinder auf, die zwei Platten zusammenhalten. Die Platte liegend drucken.
+
+Der {{ui:shape.skadisOpenGridSnap}} wird von vorn in eine Zelle gedrückt und rastet hinter der schmalen Stelle der Stege ein; seine Vorderseite liegt bündig mit der Platte. Das, was er halten soll, vorn an ihn setzen und beide gruppieren, wie beim Haken. Voll (6,8 mm) füllt die Zelle einer vollen Platte, Lite (3,4 mm) passt in beide Platten. Den Snap auf seiner Vorderseite liegend drucken; geht er zu stramm hinein, etwas abschleifen oder mit 99,5 % drucken.
+
 ## Scharnier
 
 Das {{ui:shape.hinge}} wird in einem Stück gedruckt und bewegt sich danach (print-in-place): zwei Blätter, die aufgeklappt flach auf der Platte liegen, dazwischen abwechselnde Knöchel auf einer Achse. Der Stift gehört zum hinteren Blatt und läuft mit Spiel durch die Knöchel des vorderen. Du stellst die {{ui:prop.hingeLength}}, die {{ui:prop.hingeOpenWidth}} und den {{ui:prop.hingeKnuckleDiameter}} ein, dazu die Zahl der {{ui:prop.hingeKnuckles}} (ungerade, damit der Stift an beiden Enden hält), den {{ui:prop.hingePinDiameter}} und die {{ui:prop.hingeLeafThickness}}.

@@ -267,6 +267,12 @@ Tavlen har spor på 5 × 15 mm i kolonner med 20 mm mellomrom, annenhver kolonne
 
 {{ui:shape.skadisRailPeg}} har én størrelse, 20 mm bred og 4,8 mm høy, med et forsenket hull for en 4 mm-skrue: skru den fast på en vegg eller en planke, eller bruk knappene på en slik vegg. Skriv ut baksiden liggende på forsiden med sporene opp og knappen stående på halsen; ingen av dem trenger støtte.
 
+### openGrid
+
+{{ui:shape.skadisOpenGrid}} og {{ui:shape.skadisOpenGridSnap}} er openGrid, det åpne veggsystemet av David D (CC BY 4.0, opengrid.world), bygget etter målene i de publiserte filene, så plater, snaps og openGrid-deler fra andre steder passer. Platen er et rutenett av celler 28 mm fra hverandre; bredde og høyde går i hele celler, og linjen under bredden teller dem. {{ui:prop.skadisOpenGridType}} Full er 6,8 mm tykk og tar snaps fra begge sider; Lite er 4 mm, ligger flatt mot veggen og har et senket skruehull der ribbene krysser ved hvert hjørne. Lommene i kantene tar openGrids koblinger, som holder to plater sammen. Skriv ut platen liggende.
+
+{{ui:shape.skadisOpenGridSnap}} trykkes inn i en celle forfra og klikker fast bak den smale delen av ribbene; forsiden ligger kant i kant med platen. Sett det den skal holde mot forsiden, og grupper de to, som med kroken. Full (6,8 mm) fyller cellen i en full plate, Lite (3,4 mm) passer i begge platene. Skriv ut snappen liggende på forsiden; sitter den for stramt, slip den litt eller skriv den ut i 99,5 %.
+
 ## Hengsel
 
 Formen {{ui:shape.hinge}} skrives ut i ett stykke og kan beveges etterpå (print-in-place): to blader som ligger åpne og flatt på utskriftsplaten, med vekslende hengselledd på én akse mellom seg. Pinnen hører til det bakre bladet og går med spillerom gjennom hengselleddene på det fremre. Du stiller inn {{ui:prop.hingeLength}}, {{ui:prop.hingeOpenWidth}} og {{ui:prop.hingeKnuckleDiameter}}, i tillegg til antall {{ui:prop.hingeKnuckles}} (oddetall, slik at pinnen holdes i begge ender), {{ui:prop.hingePinDiameter}} og {{ui:prop.hingeLeafThickness}}.

@@ -267,6 +267,12 @@ A {{ui:shape.skadisRail}} e o {{ui:shape.skadisRailPeg}} são para o outro tipo 
 
 O {{ui:shape.skadisRailPeg}} tem um só tamanho, 20 mm de diâmetro e 4,8 mm de altura, com um furo escareado para um parafuso de 4 mm: parafuse-o numa parede ou tábua, ou use os pinos de uma parede assim. Imprima a traseira deitada sobre a frente, ranhuras para cima, e o pino em pé sobre o pescoço; nenhum precisa de suportes.
 
+### openGrid
+
+A {{ui:shape.skadisOpenGrid}} e o {{ui:shape.skadisOpenGridSnap}} são o openGrid, o sistema de parede aberto de David D (CC BY 4.0, opengrid.world), feitos com as medidas dos seus arquivos publicados, então placas, snaps e peças openGrid de outros lugares encaixam. A placa é uma grade de células a 28 mm; largura e altura vão em células inteiras, e a linha abaixo da largura as conta. {{ui:prop.skadisOpenGridType}} Completa tem 6,8 mm e aceita snaps dos dois lados; Lite tem 4 mm, fica plana na parede e tem um furo escareado para parafuso onde as nervuras se cruzam junto a cada canto. Os encaixes nas bordas recebem os conectores do openGrid que unem duas placas. Imprima a placa deitada.
+
+O {{ui:shape.skadisOpenGridSnap}} é empurrado numa célula pela frente e trava atrás da parte estreita das nervuras; sua frente fica rente à placa. Coloque o que ele deve segurar contra a frente e agrupe os dois, como no gancho. Completo (6,8 mm) preenche a célula de uma placa completa, Lite (3,4 mm) serve nas duas placas. Imprima o snap deitado sobre a frente; se entrar apertado demais, lixe um pouco ou imprima a 99,5 %.
+
 ## Dobradiça
 
 A {{ui:shape.hinge}} imprime em uma peça só e se move depois (print-in-place): duas abas abertas e deitadas na mesa, com nós alternados em um único eixo entre elas. O pino pertence à aba de trás e passa com folga pelos nós da aba da frente. Você define {{ui:prop.hingeLength}}, {{ui:prop.hingeOpenWidth}} e {{ui:prop.hingeKnuckleDiameter}}, além do número de {{ui:prop.hingeKnuckles}} (ímpar, para que o pino fique preso nas duas pontas), o {{ui:prop.hingePinDiameter}} e a {{ui:prop.hingeLeafThickness}}.

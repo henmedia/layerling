@@ -267,6 +267,12 @@ El {{ui:shape.skadisRail}} y el {{ui:shape.skadisRailPeg}} son para el otro tipo
 
 El {{ui:shape.skadisRailPeg}} tiene un solo tamaño, 20 mm de ancho y 4,8 mm de alto, con un agujero avellanado para un tornillo de 4 mm: atorníllalo a una pared o una tabla, o usa los botones de una pared así. Imprime el respaldo tumbado sobre su frente, con las ranuras hacia arriba, y el botón de pie sobre su cuello; ninguno necesita soportes.
 
+### openGrid
+
+La {{ui:shape.skadisOpenGrid}} y el {{ui:shape.skadisOpenGridSnap}} son openGrid, el sistema de pared abierto de David D (CC BY 4.0, opengrid.world), hechos con las medidas de sus archivos publicados, así que placas, snaps y piezas openGrid de otros sitios encajan. La placa es una rejilla de celdas a 28 mm; el ancho y el alto van en celdas enteras, y la línea bajo el ancho las cuenta. {{ui:prop.skadisOpenGridType}} Completa mide 6,8 mm y admite snaps por ambas caras; Lite mide 4 mm, queda plana contra la pared y tiene un agujero avellanado para tornillo donde se cruzan los nervios junto a cada esquina. Los huecos de los bordes alojan los conectores de openGrid que unen dos placas. Imprime la placa tumbada.
+
+El {{ui:shape.skadisOpenGridSnap}} se empuja en una celda desde delante y encaja detrás de la parte estrecha de los nervios; su frente queda a ras de la placa. Coloca lo que debe sujetar contra su frente y agrupa ambos, como con el gancho. Completo (6,8 mm) llena la celda de una placa completa, Lite (3,4 mm) sirve para ambas placas. Imprime el snap apoyado sobre su frente; si entra demasiado justo, líjalo un poco o imprímelo al 99,5 %.
+
 ## Bisagra
 
 La {{ui:shape.hinge}} se imprime de una pieza y después se mueve (*print-in-place*): dos hojas abiertas y planas sobre la placa, con nudillos alternos sobre un mismo eje entre ellas. El pasador pertenece a la hoja trasera y pasa con holgura por los nudillos de la delantera. Ajustas {{ui:prop.hingeLength}}, {{ui:prop.hingeOpenWidth}} y {{ui:prop.hingeKnuckleDiameter}}, además del número de {{ui:prop.hingeKnuckles}} (impar, para que el pasador quede sujeto por los dos extremos), {{ui:prop.hingePinDiameter}} y {{ui:prop.hingeLeafThickness}}.

@@ -267,6 +267,12 @@ The {{ui:shape.skadisRail}} and the {{ui:shape.skadisRailPeg}} are for the other
 
 The {{ui:shape.skadisRailPeg}} has one size, 20 mm across and 4.8 mm tall, with a countersunk hole for a 4 mm screw: screw it to a wall or a plank, or use the pegs of such a wall. Print the back lying on its front, the slots facing up, and the peg standing on its neck; neither needs supports.
 
+### openGrid
+
+The {{ui:shape.skadisOpenGrid}} and the {{ui:shape.skadisOpenGridSnap}} are openGrid, the open wall system by David D (CC BY 4.0, opengrid.world), built to the measures of its published files, so boards, snaps and openGrid parts from elsewhere fit them. The board is a grid of cells 28 mm apart; width and height go in whole cells, and the line under the width counts them. {{ui:prop.skadisOpenGridType}} Full is 6.8 mm thick and takes snaps from both faces; Lite is 4 mm, lies flat on the wall and has a countersunk screw hole where the ribs cross next to each corner. The pockets in the edges take openGrid's connectors, which join two boards. Print the board lying flat.
+
+The {{ui:shape.skadisOpenGridSnap}} pushes into a cell from the front and clicks in behind the narrow part of the ribs; its front lies flush with the board. Put what it should hold against its front and group the two, as with the hook. Full (6.8 mm) fills a full board's cell, Lite (3.4 mm) fits both boards. Print the snap lying on its front; if it goes in too tightly, sand it a little or print it at 99.5 %.
+
 ## Hinge
 
 The {{ui:shape.hinge}} prints in one piece and moves afterwards (print-in-place): two leaves lying open flat on the plate, with alternating knuckles on one axis between them. The pin belongs to the back leaf and runs with play through the knuckles of the front one. You set the {{ui:prop.hingeLength}}, the {{ui:prop.hingeOpenWidth}} and the {{ui:prop.hingeKnuckleDiameter}}, plus the number of {{ui:prop.hingeKnuckles}} (odd, so the pin is held at both ends), the {{ui:prop.hingePinDiameter}} and the {{ui:prop.hingeLeafThickness}}.

@@ -267,6 +267,12 @@ Plošča ima reže 5 × 15 mm v stolpcih na 20 mm, vsak drugi stolpec 20 mm viš
 
 {{ui:shape.skadisRailPeg}} ima eno velikost, 20 mm premera in 4,8 mm višine, s pogreznjeno luknjo za vijak 4 mm: privijte ga na steno ali desko ali uporabite gumbe takšne stene. Hrbet tiskajte ležeč na sprednji strani z utori navzgor, gumb pa stoječ na vratu; nobeden ne potrebuje podpor.
 
+### openGrid
+
+{{ui:shape.skadisOpenGrid}} in {{ui:shape.skadisOpenGridSnap}} sta openGrid, odprt stenski sistem avtorja David D (CC BY 4.0, opengrid.world), narejena po merah njegovih objavljenih datotek, zato se jima prilegajo plošče, snapi in deli openGrid od drugod. Plošča je mreža celic na 28 mm; širina in višina gresta v celih celicah, vrstica pod širino pa jih prešteje. {{ui:prop.skadisOpenGridType}} Polna je debela 6,8 mm in sprejme snape z obeh strani; Lite je 4 mm, leži ravno ob steni in ima ob vsakem vogalu, kjer se križajo rebra, ugreznjeno luknjo za vijak. Žepi v robovih sprejmejo spojnike openGrid, ki držijo dve plošči skupaj. Ploščo natisnite ležečo.
+
+{{ui:shape.skadisOpenGridSnap}} se potisne v celico od spredaj in se zaskoči za ozkim delom reber; njegova sprednja stran je poravnana s ploščo. Ob njegovo sprednjo stran postavite, kar naj drži, in oboje združite v skupino, kot pri kavlju. Poln (6,8 mm) zapolni celico polne plošče, Lite (3,4 mm) se prilega obema ploščama. Snap natisnite ležeč na sprednji strani; če gre pretesno, ga malo pobrusite ali natisnite pri 99,5 %.
+
 ## Tečaj
 
 {{ui:shape.hinge}} se natisne v enem kosu in se potem premika (print-in-place): dva lista, ki odprta ležita ravno na plošči, vmes izmenični členi na osi. Zatič spada k zadnjemu listu in teče z zračnostjo skozi člene sprednjega. Nastaviš {{ui:prop.hingeLength}}, {{ui:prop.hingeOpenWidth}} in {{ui:prop.hingeKnuckleDiameter}}, poleg tega število {{ui:prop.hingeKnuckles}} (liho, da zatič drži na obeh koncih), {{ui:prop.hingePinDiameter}} in {{ui:prop.hingeLeafThickness}}.
