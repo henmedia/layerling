@@ -177,4 +177,23 @@ describe("large meshes in old steps of the history", () => {
     const relievedAgain = hydrateEditorHistoryState(read.entries[7].shapes, read.entries, 7);
     relievedAgain.entries.forEach((entry, index) => expect(entry.shapes).toBe(read.entries[index].shapes));
   }, 60_000);
+
+  it("give the step the design stands at plain meshes when a history is read after Undo far back", () => {
+    const meshes = Array.from({ length: 8 }, (_, step) => meshShape(LARGE, step + 31));
+    const history = historyOf(meshes.map((shape) => [shape]));
+    packRelievedHistoryMeshesNow();
+    expect(isHistoryMeshStandIn(history.entries[0].shapes[0].importedMesh)).toBe(true);
+    const live = historyStateAt(history.entries, 0)!.shapes;
+    const read = hydrateEditorHistoryState(live, history.entries, 0, "unlimited", []);
+    expect(read.entries).toHaveLength(8);
+    expect(read.index).toBe(0);
+    expect(isHistoryMeshStandIn(read.entries[0].shapes[0].importedMesh)).toBe(false);
+    expect(read.entries[0].shapes[0].importedMesh).toBe(live[0].importedMesh);
+    expect(read.entries[0].fingerprint).toBe(history.entries[0].fingerprint);
+    // The same history read again gives the same entry, and a history that holds it stays as it is.
+    expect(hydrateEditorHistoryState(live, history.entries, 0, "unlimited", []).entries[0]).toBe(read.entries[0]);
+    expect(hydrateEditorHistoryState(live, read.entries, 0, "unlimited", []).entries[0].shapes).toBe(read.entries[0].shapes);
+    // Steps far from it keep their stand-ins.
+    expect(isHistoryMeshStandIn(read.entries[7].shapes[0].importedMesh)).toBe(true);
+  }, 60_000);
 });

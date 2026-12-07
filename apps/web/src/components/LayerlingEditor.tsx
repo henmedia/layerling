@@ -23217,12 +23217,14 @@ export function LayerlingEditor({
       const href = guideHref(getLanguage(), undefined, "largeMeshes");
       const guide = { label: t("status.largeMeshesGuide"), run: () => window.open(href, "_blank", "noopener") };
       // "Simplify now" opens Simplify mesh on the heaviest body the tool takes; the way to the guide stays beside it.
-      const heaviest = largestMeshToSimplify(designAfter, (shape) => offersMeshSimplify(shape) && !shape.locked);
+      const heaviest = largestMeshToSimplify(designAfter, (shape) => offersMeshSimplify(shape) && !bodyLocked(shape));
       setNotice(`${importMessage} ${warning}`, "stay", heaviest
         ? {
           label: t("status.largeMeshesSimplify"),
           run: () => {
-            if (!shapesRef.current.some((shape) => shape.id === heaviest.id)) return;
+            // The body as it is by now: gone, locked or too small since, or the History view is open, and nothing opens.
+            const current = shapesRef.current.find((shape) => shape.id === heaviest.id);
+            if (!current || !offersMeshSimplify(current) || bodyLocked(current) || historyViewStateRef.current) return;
             selectedIdsRef.current = [heaviest.id];
             setSelectedIds([heaviest.id]);
             setSimplifyToolId(heaviest.id);

@@ -360,6 +360,30 @@ export function historyEntryShapes(entry: Pick<EditorHistoryEntry, "shapes"> | u
   return plainHistoryShapes(entry?.shapes ?? [], historyReliefAdoption.mesh);
 }
 
+/**
+ * The history with plain meshes in the step the design stands at. After Undo far back that step still holds a
+ * stand-in, and who takes the design's shapes from the history (the start page's cache, for a copy of the design)
+ * would put the stand-in into the design in use. The entry made for it is kept weakly, so the same history gives the
+ * same entry while someone holds it, and the plain mesh goes when nobody does.
+ */
+const plainCurrentEntries = new WeakMap<object, WeakRef<EditorHistoryEntry>>();
+function withPlainCurrentEntry(state: EditorHistoryState): EditorHistoryState {
+  const entry = state.entries[state.index];
+  if (!entry) return state;
+  const known = plainCurrentEntries.get(entry)?.deref();
+  let plain = known;
+  if (!plain) {
+    const shapes = historyEntryShapes(entry);
+    if (shapes === entry.shapes) return state;
+    historyReliefAdoption.shapes(entry.shapes, shapes);
+    plain = { ...entry, shapes };
+    plainCurrentEntries.set(entry, new WeakRef(plain));
+  }
+  const entries = state.entries.slice();
+  entries[state.index] = plain;
+  return { entries, index: state.index };
+}
+
 export function projectShapesFingerprint(shapes: WorkplaneShape[]) {
   return sceneSignature(shapes).fingerprint;
 }
@@ -706,7 +730,7 @@ export function hydrateEditorHistoryState(
 
     const bounded = boundedEditorHistoryState(normalized, index, limit);
     const relieved = relievedHistoryEntries(bounded.entries, bounded.index, historyReliefAdoption);
-    return relieved === bounded.entries ? bounded : { entries: relieved, index: bounded.index };
+    return withPlainCurrentEntry(relieved === bounded.entries ? bounded : { entries: relieved, index: bounded.index });
   } catch {
     return { entries: [fallback], index: 0 };
   }
