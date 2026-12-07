@@ -178,13 +178,12 @@ export function shellInsertForSolids(runtime: ManifoldToplevel, divided: Manifol
       atRim = openingAt(rim);
     } else if (plain) {
       // A rounded box open at the top and a side keeps a strip across the top of that side, so its walls close round at
-      // the rim. Under the strip they stand as a U: less wall than at the rim, with far more open between than they take.
-      // A solid floor, where the walls stop closing round as well, takes more than the rim does.
-      const atTop = cutAt(rim).area();
+      // the rim. Under the strip they stand as a U, with far more open between than they take and most of what is open at
+      // the rim still open. A solid floor, where the walls stop closing round as well, fills that.
       for (let height = rim - 1; height > bottom; height -= 2) {
         const across = cutAt(height);
         if (keep(filled(across).subtract(across)).area() >= MIN_AREA) continue;
-        if (across.area() < atTop && keep(keep(across.hull()).subtract(across)).area() > across.area()) {
+        if (keep(across.intersect(atRim)).area() < atRim.area() / 2 && keep(keep(across.hull()).subtract(across)).area() > across.area()) {
           sideOpen = true;
           atRim = openingAt(rim);
         }
@@ -279,7 +278,8 @@ export function shellInsertForSolids(runtime: ManifoldToplevel, divided: Manifol
       for (const z of [floor + high / 2, floor + 0.1, floor + high / 4, floor + (3 * high) / 4]) {
         const cut = cutAt(z);
         const opening = openingAt(z);
-        let most = -1;
+        // A side that lets nothing out is no mouth: where a strip closes the mouth here, look at another height.
+        let most = MIN_AREA;
         for (const polygon of keep(cut.hull()).toPolygons()) {
           polygon.forEach(([x, y], index) => {
             const [nx, ny] = polygon[(index + 1) % polygon.length];

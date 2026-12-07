@@ -135,6 +135,32 @@ describe("a drawer's way out, cases from the review (Discussion #2256)", () => {
     expect(inTheWay(tray, body)).toBeLessThan(0.01);
   });
 
+  it("finds the mouth under a deep strip although a closed wall has a hollow outside", async () => {
+    const kernel = await runtime();
+    const recess = kernel.Manifold.cube([1, HEIGHT * 2, DEPTH - 3 * RADIUS], true).translate([-WIDTH / 2, HEIGHT / 2, 0]);
+    for (const closed of [true, false]) {
+      const body = roundedBox(kernel, closed).add(strip(kernel, 24)).subtract(recess);
+      const { side, tray } = trayOf(kernel, body);
+      expect(side).toBe("front");
+      expect(inTheWay(tray, body)).toBeLessThan(0.01);
+    }
+  });
+
+  it("is a drawer under a strip where the rim is thinner than the wall below it", async () => {
+    const kernel = await runtime();
+    // The top 3 mm rebated for a lid: only 2 mm of the 4 mm wall are left at the rim.
+    const outer = kernel.Manifold.cube([100, 40, 70], true).translate([0, 20, 0]);
+    const inner = kernel.Manifold.cube([92, 40, 62], true).translate([0, 24, 0]);
+    const mouth = kernel.Manifold.cube([92, 40, 12], true).translate([0, 24, 35]);
+    const rebate = kernel.Manifold.cube([96, 6, 66], true).translate([0, 40, 0]);
+    const bar = kernel.Manifold.cube([92, 6, 2], true).translate([0, 37, 34]);
+    const body = outer.subtract(inner).subtract(mouth).add(bar).subtract(rebate);
+    const { side, tray } = trayOf(kernel, body);
+    expect(side).toBe("front");
+    expect(inTheWay(tray, body)).toBeLessThan(0.01);
+    expect(tray.boundingBox().min[1]).toBeCloseTo(4, 1);
+  });
+
   it("goes out at the mouth, not at a long hollow in a closed wall's outside", async () => {
     const kernel = await runtime();
     const outer = kernel.Manifold.cube([80, 40, 100], true).translate([0, 20, 0]);
