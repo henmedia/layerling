@@ -221,9 +221,12 @@ export function pointedCellTop(faces: Face[], part: Face[], wallNormal: Vec3): F
   const along = cross(UP, wallNormal);
   const run = length(along);
   if (run < 0.25 || faces.length === 0) return faces;
-  // Across the wall (horizontal) and up: the cell as seen face on.
+  // The cell as seen face on: across the wall (horizontal) and up along the wall. Up is taken along the wall, not
+  // straight up: the block reaches through the wall along its normal, and measured straight up a wall leaning inward
+  // had its inner end so much lower than its outer one that the roof closed whole cells.
   const side = scaled(along, 1 / run);
-  const flat = (part.length > 0 ? part : faces).flat().map((p) => [dot(side, p), p[1]] as const);
+  const rise = cross(wallNormal, side);
+  const flat = (part.length > 0 ? part : faces).flat().map((p) => [dot(side, p), dot(rise, p)] as const);
   let rightRoof = -Infinity, leftRoof = -Infinity;
   for (const [across, up] of flat) {
     rightRoof = Math.max(rightRoof, up + across);
@@ -248,8 +251,9 @@ export function pointedCellTop(faces: Face[], part: Face[], wallNormal: Vec3): F
     if (top > -Infinity) peak = Math.min(peak, top);
   }
   if (!Number.isFinite(peak)) return faces;
-  const rising: Vec3 = scaled([-side[0], 1 - side[1], -side[2]], Math.SQRT1_2);
-  const falling: Vec3 = scaled([side[0], 1 + side[1], side[2]], Math.SQRT1_2);
+  // The roof planes run through the wall: the ceiling they leave is nowhere flatter than 45 degrees, however it leans.
+  const rising: Vec3 = scaled(sub(rise, side), Math.SQRT1_2);
+  const falling: Vec3 = scaled([rise[0] + side[0], rise[1] + side[1], rise[2] + side[2]], Math.SQRT1_2);
   const cut = clipConvex(faces, rising, (peak - peakAcross) * Math.SQRT1_2);
   return cut.length === 0 ? cut : clipConvex(cut, falling, (peak + peakAcross) * Math.SQRT1_2);
 }

@@ -13114,8 +13114,13 @@ export function LayerlingEditor({
     if (threadInsertTool) {
       // The other of the two tools takes over the spot already picked.
       if (threadInsertTool.kind !== kind && !threadInsertTool.busy) {
-        setThreadInsertTool({ ...threadInsertTool, kind });
-        if (!threadInsertTool.face) setNotice(t(kind === "magnet" ? "magnetPocket.status.pick" : "threadInsert.status.pick"));
+        // What was counted as made belongs to the other tool.
+        setThreadInsertTool({ ...threadInsertTool, kind, made: undefined });
+        if (!threadInsertTool.face) {
+          setNotice(t(threadInsertTool.sourceId
+            ? kind === "magnet" ? "magnetPocket.status.pick" : "threadInsert.status.pick"
+            : kind === "magnet" ? "magnetPocket.status.pickPart" : "threadInsert.status.pickPart"));
+        }
         return;
       }
       closeThreadInsert();
@@ -13405,6 +13410,10 @@ export function LayerlingEditor({
     })();
     return () => controller.abort();
   }, [threadInsertCurrentFingerprint, threadInsertTool?.sourceId]);
+
+  // Another build plate or project: the tool is put down, so one still waiting for its part does not take the first
+  // part clicked there.
+  useEffect(() => closeThreadInsert, [projectId, buildPlates.active, closeThreadInsert]);
 
   // The tool belongs to the body it was started for. Opened with nothing selected, the first part clicked becomes it.
   useEffect(() => {
@@ -24505,6 +24514,7 @@ export function LayerlingEditor({
     setPivotPickMode(false);
     setLayFlatPickMode(false);
     setMateTool(null);
+    closeThreadInsert();
     holePatternPickRunRef.current += 1;
     setHolePatternTool(null);
     faceToolPickRunRef.current += 1;
@@ -24521,7 +24531,7 @@ export function LayerlingEditor({
       splitRunRef.current += 1;
       setSplitSession(null);
     }
-  }, [edgeModifier, invalidateCadModifierSession, selectedShapes, selectionLocked, splitSession]);
+  }, [closeThreadInsert, edgeModifier, invalidateCadModifierSession, selectedShapes, selectionLocked, splitSession]);
 
   // Select multiple: a tap on a body adds it to the selection or takes it out, for a tablet without Shift.
   const startMultiSelect = () => {

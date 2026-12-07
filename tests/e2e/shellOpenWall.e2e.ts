@@ -123,4 +123,21 @@ describe("an open Voronoi wall on a hollowed body", () => {
     expect(pointed.cells).toBe(plain.cells);
     expect(result.genus()).toBeGreaterThan(pointed.cells * 0.7);
   });
+
+  // Antigravity, review of #2513: on a wall leaning inward the roof closed whole cells.
+  it("loses no cell on a wall leaning inward when printable without supports", async () => {
+    const outer = runtime.Manifold.cylinder(30, 30, 8.2, 96);
+    const cavity = runtime.Manifold.cylinder(30, 26.5, 4.7, 96).translate([0, 0, 2]);
+    const turn = (solid: InstanceType<typeof runtime.Manifold>) => solid.rotate([-90, 0, 0]);
+    const outerShape = meshShape(turn(outer), "outer");
+    const hollowedShape = meshShape(turn(outer.subtract(cavity)), "hollowed");
+    for (const seed of [1, 2, 3]) {
+      const settings = { cell: 6, web: 1.5, seed };
+      const plain = await openWallPositions(outerShape, hollowedShape, settings, 3, ["top"], runtime);
+      const pointed = await openWallPositions(outerShape, hollowedShape, { ...settings, supportFree: true }, 3, ["top"], runtime);
+      if (!("positions" in plain) || !("positions" in pointed)) throw new Error("no open wall");
+      expect(pointed.cells).toBe(plain.cells);
+      expect(solidOf(pointed.positions).genus()).toBeGreaterThanOrEqual(solidOf(plain.positions).genus() * 0.95);
+    }
+  });
 });

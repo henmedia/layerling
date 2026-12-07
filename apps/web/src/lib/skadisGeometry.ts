@@ -812,25 +812,35 @@ export function skadisBoardPieces(width: number, height: number, bed: number, cl
   ];
   const reach = SKADIS_JOINT_DEPTH + SKADIS_JOINT_PLAY;
   const halfHead = SKADIS_JOINT_HEAD / 2 + SKADIS_JOINT_PLAY;
-  const fits = (joint: SkadisBoardJoint) => {
+  const fits = (joint: SkadisBoardJoint, margin: number) => {
     const box = joint.axis === "x"
-      ? { x0: joint.at - JOINT_MARGIN, x1: joint.at + reach + JOINT_MARGIN, y0: joint.along - halfHead - JOINT_MARGIN, y1: joint.along + halfHead + JOINT_MARGIN }
-      : { x0: joint.along - halfHead - JOINT_MARGIN, x1: joint.along + halfHead + JOINT_MARGIN, y0: joint.at - JOINT_MARGIN, y1: joint.at + reach + JOINT_MARGIN };
+      ? { x0: joint.at - margin, x1: joint.at + reach + margin, y0: joint.along - halfHead - margin, y1: joint.along + halfHead + margin }
+      : { x0: joint.along - halfHead - margin, x1: joint.along + halfHead + margin, y0: joint.at - margin, y1: joint.at + reach + margin };
     return !keepOut.some((other) => other.x0 < box.x1 && other.x1 > box.x0 && other.y0 < box.y1 && other.y1 > box.y0);
   };
   // A cut is split into stretches by the cuts across it; each stretch gets its own joints.
   const jointsAlong = (axis: "x" | "y", at: number, from: number, to: number, crossing: number[]) => {
     const edges = [from, ...crossing, to];
     const joints: SkadisBoardJoint[] = [];
+    // The rounded corners are only in the way of a cut that runs close to a side of the board.
+    const [side0, side1] = axis === "x" ? [-width / 2, width / 2] : [0, height];
+    const byCorner = at < side0 + corner || at + reach > side1 - corner;
     for (let index = 0; index + 1 < edges.length; index += 1) {
-      const atEdge = (edge: number) => (edge === from || edge === to ? Math.max(JOINT_MARGIN, corner) : reach + JOINT_MARGIN);
-      const low = edges[index] + atEdge(edges[index]) + halfHead;
-      const high = edges[index + 1] - atEdge(edges[index + 1]) - halfHead;
-      if (high < low) continue;
-      // Candidates every 2.5 mm, the grid's places and half places among them.
+      let low = 0;
+      let high = 0;
       const free: number[] = [];
-      for (let along = Math.ceil(low / 2.5) * 2.5; along <= high + 1e-9; along += 2.5) {
-        if (fits({ axis, at, along })) free.push(along);
+      // A short stretch of a cut can be so full of slots that no joint keeps the full distance; two pieces side by side
+      // are still not left without one, so it then comes a little closer.
+      for (const margin of [JOINT_MARGIN, JOINT_MARGIN / 2, JOINT_MARGIN / 4]) {
+        const atEdge = (edge: number) => (edge === from || edge === to ? Math.max(margin, byCorner ? corner : 0) : reach + margin);
+        low = edges[index] + atEdge(edges[index]) + halfHead;
+        high = edges[index + 1] - atEdge(edges[index + 1]) - halfHead;
+        // Candidates every 2.5 mm, the grid's places and half places among them, finer when they are crowded out.
+        const step = margin === JOINT_MARGIN ? 2.5 : 0.5;
+        for (let along = Math.ceil(low / step) * step; along <= high + 1e-9; along += step) {
+          if (fits({ axis, at, along }, margin)) free.push(along);
+        }
+        if (free.length > 0) break;
       }
       if (free.length === 0) continue;
       const count = Math.max(1, Math.min(free.length, Math.round((high - low) / JOINT_SPACING)));
