@@ -62,6 +62,12 @@ Zmiany w oknie ustawień dotyczą otwartego projektu. Aby każdy nowy projekt i 
 
 Więcej: [Okno ustawień](chapter:view-and-workplane#okno-ustawien)
 
+### Jak użyć części ponownie w innych projektach?
+
+Część, która ma trafiać do wielu projektów, zapisz w sekcji {{ui:myShapes.title}}: zaznacz ją, otwórz bibliotekę kształtów i kliknij {{ui:myShapes.saveSelection}}. Potem wstawisz ją do dowolnego projektu kliknięciem lub przeciągnięciem. Jeśli zaznaczone części mają raczej stać się osobnym projektem, od którego zaczniesz coś nowego, użyj {{ui:newFromSelection.command}}; otwarty projekt zostaje bez zmian.
+
+Więcej: [Własne kształty](chapter:shapes#wlasne-ksztalty), [Nowy projekt z zaznaczenia](chapter:shapes#nowy-projekt-z-zaznaczenia)
+
 ### Jak wrócić do wcześniejszego stanu?
 
 Cofanie idzie krok po kroku. Widok historii pokazuje suwakiem każdy krok bez zmieniania projektu i z każdego z nich potrafi zrobić nowy projekt. Gdy potrzebujesz stanu z dzisiejszego poranka albo z zeszłego tygodnia, lista wcześniejszych wersji otwiera starą wersję jako nowy projekt, a obecny zostawia bez zmian.

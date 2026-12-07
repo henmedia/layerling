@@ -62,6 +62,12 @@ Los cambios en la ventana de ajustes se aplican al diseño abierto. Para que cad
 
 Más información: [La ventana de ajustes](chapter:view-and-workplane#la-ventana-de-ajustes)
 
+### ¿Cómo reutilizo piezas en otros diseños?
+
+Una pieza que quieras usar en muchos diseños va a {{ui:myShapes.title}}: selecciónala, abre la biblioteca de formas y haz clic en {{ui:myShapes.saveSelection}}. Después la insertas en cualquier diseño con un clic o arrastrándola. Si las piezas seleccionadas deben ser más bien un diseño propio del que partir, usa {{ui:newFromSelection.command}}; el diseño abierto queda como está.
+
+Más información: [Formas personalizadas](chapter:shapes#formas-personalizadas), [Nuevo diseño desde la selección](chapter:shapes#nuevo-diseno-desde-la-seleccion)
+
 ### ¿Cómo vuelvo a un estado anterior?
 
 Deshacer retrocede paso a paso. La vista del historial muestra cada paso con un control deslizante sin cambiar el diseño, y puede crear un diseño nuevo a partir de cualquiera de ellos. Para un estado de hace unas horas o de la semana pasada, la lista de versiones anteriores abre una versión antigua como diseño nuevo y deja el actual tal como está.

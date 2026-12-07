@@ -62,6 +62,12 @@ Mere: [Dine designs, din sikkerhedskopi](chapter:files-and-saving#dine-designs-d
 
 Mere: [Indstillingsvinduet](chapter:view-and-workplane#indstillingsvinduet)
 
+### Hvordan genbruger jeg dele i andre designs?
+
+En del, du vil sætte ind i mange designs, gemmer du under {{ui:myShapes.title}}: markér den, åbn formbiblioteket og klik på {{ui:myShapes.saveSelection}}. I ethvert design sætter du den ind med et klik eller ved at trække. Skal de markerede dele hellere blive deres eget design, som du bygger videre på, så brug {{ui:newFromSelection.command}}; det åbne design forbliver, som det er.
+
+Mere: [Egne former](chapter:shapes#egne-former), [Nyt design fra markering](chapter:shapes#nyt-design-fra-markering)
+
 ### Hvordan kommer jeg tilbage til en tidligere tilstand?
 
 Fortryd går tilbage trin for trin. Historikvisningen viser hvert trin med en skyder uden at ændre designet og kan lave et nyt design ud fra et hvilket som helst af dem. Til en tilstand fra tidligere i dag eller sidste uge åbner listen over tidligere versioner en gammel version som et nyt design og lader det nuværende være, som det er.

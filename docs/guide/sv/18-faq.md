@@ -62,6 +62,12 @@ Mer: [Dina designer, din säkerhetskopia](chapter:files-and-saving#dina-designer
 
 Mer: [Inställningsfönstret](chapter:view-and-workplane#instaellningsfoenstret)
 
+### Hur återanvänder jag delar i andra designer?
+
+En del som ska in i många designer sparar du under {{ui:myShapes.title}}: markera den, öppna formbiblioteket och klicka på {{ui:myShapes.saveSelection}}. Sedan sätter du in den i vilken design som helst med ett klick eller genom att dra. Ska de markerade delarna hellre bli en egen design att bygga vidare på, använd {{ui:newFromSelection.command}}; den öppna designen förblir som den är.
+
+Mer: [Egna former](chapter:shapes#egna-former), [Ny design från markering](chapter:shapes#ny-design-fran-markering)
+
 ### Hur kommer jag tillbaka till ett tidigare läge?
 
 Ångra går bakåt steg för steg. Historikvyn visar varje steg med ett skjutreglage utan att ändra designen, och kan göra en ny design av vilket som helst av dem. För ett läge från tidigare i dag eller förra veckan öppnar listan över tidigare versioner en gammal version som en ny design och lämnar den nuvarande som den är.

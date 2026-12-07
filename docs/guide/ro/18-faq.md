@@ -62,6 +62,12 @@ Modificările din fereastra de setări se aplică proiectului deschis. Ca fiecar
 
 Mai mult: [Fereastra de setări](chapter:view-and-workplane#fereastra-de-setari)
 
+### Cum refolosesc piese în alte proiecte?
+
+O piesă pe care o vrei în multe proiecte se păstrează la {{ui:myShapes.title}}: selecteaz-o, deschide biblioteca de forme și apasă {{ui:myShapes.saveSelection}}. Apoi o pui în orice proiect cu un clic sau prin tragere. Dacă piesele selectate trebuie mai degrabă să devină un proiect separat, de la care pornești ceva nou, folosește {{ui:newFromSelection.command}}; proiectul deschis rămâne cum este.
+
+Mai mult: [Forme proprii](chapter:shapes#forme-proprii), [Proiect nou din selecție](chapter:shapes#proiect-nou-din-selectie)
+
 ### Cum mă întorc la o stare anterioară?
 
 Anularea merge înapoi pas cu pas. Vederea istoricului arată fiecare pas cu un cursor, fără să modifice proiectul, și poate crea un proiect nou din oricare dintre ei. Pentru o stare de mai devreme azi sau de săptămâna trecută, lista versiunilor anterioare deschide o versiune veche ca proiect nou și lasă proiectul curent neschimbat.

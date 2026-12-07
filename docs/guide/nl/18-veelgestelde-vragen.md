@@ -62,6 +62,12 @@ Wijzigingen in het instellingenvenster gelden voor het ontwerp dat open is. Om e
 
 Meer: [Het instellingenvenster](chapter:weergave-en-werkvlak#het-instellingenvenster)
 
+### Hoe gebruik ik onderdelen opnieuw in andere ontwerpen?
+
+Een onderdeel dat in veel ontwerpen moet komen, bewaar je bij {{ui:myShapes.title}}: selecteer het, open de vormenbibliotheek en klik op {{ui:myShapes.saveSelection}}. Daarna zet je het in elk ontwerp met een klik of door te slepen. Moeten de geselecteerde onderdelen liever een eigen ontwerp worden om iets nieuws mee te beginnen, gebruik dan {{ui:newFromSelection.command}}; het open ontwerp blijft zoals het is.
+
+Meer: [Eigen vormen](chapter:vormen#eigen-vormen), [Nieuw ontwerp uit selectie](chapter:vormen#nieuw-ontwerp-uit-selectie)
+
 ### Hoe kom ik terug bij een eerdere stand?
 
 Ongedaan maken gaat stap voor stap terug. De geschiedenisweergave toont met een schuifregelaar elke stap zonder het ontwerp te veranderen, en kan van elke stap een nieuw ontwerp maken. Voor een stand van eerder vandaag of van vorige week opent de lijst met eerdere versies een oude versie als nieuw ontwerp; het huidige blijft zoals het is.

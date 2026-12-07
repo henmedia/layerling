@@ -62,6 +62,12 @@ As alterações na janela de definições aplicam-se ao projeto aberto. Para que
 
 Mais informações: [A janela de definições](chapter:view-and-workplane#a-janela-de-definicoes)
 
+### Como reutilizo peças noutros desenhos?
+
+Uma peça que vai entrar em muitos desenhos guarda-se em {{ui:myShapes.title}}: selecione-a, abra a biblioteca de formas e clique em {{ui:myShapes.saveSelection}}. Depois pode inseri-la em qualquer desenho com um clique ou arrastando-a. Se as peças selecionadas devem antes passar a ser um desenho próprio, para começar algo novo a partir delas, use {{ui:newFromSelection.command}}; o desenho aberto fica como está.
+
+Mais informações: [Formas personalizadas](chapter:shapes#formas-personalizadas), [Novo desenho a partir da seleção](chapter:shapes#novo-desenho-a-partir-da-selecao)
+
 ### Como volto a um estado anterior?
 
 Anular recua passo a passo. A vista do histórico mostra cada passo com um controlo deslizante sem alterar o projeto, e pode criar um projeto novo a partir de qualquer um deles. Para um estado de há umas horas ou da semana passada, a lista de versões anteriores abre uma versão antiga como projeto novo e deixa o atual como está.

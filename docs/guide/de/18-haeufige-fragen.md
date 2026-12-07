@@ -62,6 +62,12 @@ Mehr dazu: [Deine Daten, deine Sicherung](chapter:dateien-und-speichern#deine-da
 
 Mehr dazu: [Das Einstellungsfenster](chapter:ansicht-und-arbeitsebene#das-einstellungsfenster)
 
+### Wie verwende ich Teile in anderen Entwürfen wieder?
+
+Ein Teil, das in viele Entwürfe soll, gehört in die {{ui:myShapes.title}}: markieren, die Formenliste öffnen und auf {{ui:myShapes.saveSelection}} klicken. In jedem Entwurf setzt du es dann mit einem Klick oder durch Ziehen ein. Sollen die ausgewählten Teile lieber ein eigener Entwurf werden, um darauf Neues aufzubauen, nimm {{ui:newFromSelection.command}}; der offene Entwurf bleibt, wie er ist.
+
+Mehr dazu: [Eigene Formen](chapter:formen#eigene-formen), [Neuer Entwurf aus der Auswahl](chapter:formen#neuer-entwurf-aus-der-auswahl)
+
 ### Wie komme ich zu einem früheren Stand zurück?
 
 Rückgängig geht Schritt für Schritt zurück. Die Verlaufsansicht zeigt jeden Schritt mit einem Schieberegler, ohne den Entwurf zu ändern, und macht aus jedem Stand einen neuen Entwurf. Für einen Stand von heute früh oder letzter Woche öffnet die Liste der früheren Fassungen eine alte Fassung als neuen Entwurf; der aktuelle bleibt, wie er ist.
