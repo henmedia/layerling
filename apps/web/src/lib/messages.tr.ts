@@ -5979,6 +5979,8 @@ export const MESSAGES_TR: Partial<Record<MessageKey, string>> = {
   "workspace.dimensionAxisColors": "Eksen renklerinde ölçü kutuları",
   "workspace.dimensionAxisColorsHint": "Seçimin yanındaki her değer kutusu kendi ekseninin rengini alır: kırmızı X, yeşil Y, mavi Z.",
   "workspace.showRotationAngles": "Döndürülmüş gövdelerin açılarını göster",
+  "workspace.rotationArrowsOnPlate": "Döndürme okları tablaya göre",
+  "workspace.rotationArrowsOnPlateHint": "Eğri oklar tablanın veya yerleştirilen bir çalışma düzleminin eksenleri etrafında döndürür; eğik bir şekilde de yukarı yine yukarıdır. Yazılan açı şekli o kadar döndürür. Boyut tutamaçları şekilde kalır.",
   "workspace.showSlideArrows": "Kırmızı ve yeşil taşıma oklarını göster",
   "workspace.showSlideArrowsHint": "Seçimin üstünde, onu yalnızca X veya Y boyunca taşıyan oklar. Engel olduklarında kapatın; döndürme okları ve kaldırma oku kalır.",
   "workspace.showHoverHints": "Üzerine gelme ipuçları",

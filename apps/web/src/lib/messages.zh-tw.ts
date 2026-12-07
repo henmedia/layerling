@@ -5987,6 +5987,8 @@ export const MESSAGES_ZH_TW: Partial<Record<MessageKey, string>> = {
   "workspace.dimensionAxisColors": "尺寸框使用座標軸顏色",
   "workspace.dimensionAxisColorsHint": "選取範圍旁的每個數值框使用其座標軸的顏色：X 紅色、Y 綠色、Z 藍色。",
   "workspace.showRotationAngles": "顯示旋轉後實體的角度",
+  "workspace.rotationArrowsOnPlate": "旋轉箭頭對齊列印板",
+  "workspace.rotationArrowsOnPlateHint": "彎箭頭繞列印板或所放置工作平面的軸旋轉，因此即使形狀傾斜，上方仍然是上方。輸入的角度會讓形狀再轉這麼多。尺寸控點仍跟隨形狀。",
   "workspace.showSlideArrows": "顯示紅色和綠色移動箭頭",
   "workspace.showSlideArrowsHint": "選取範圍頂部那兩個只沿 X 或 Y 移動它的箭頭。礙事時可關閉；旋轉箭頭和抬升箭頭仍會保留。",
   "workspace.showHoverHints": "懸停提示",

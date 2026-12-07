@@ -1128,6 +1128,12 @@ export function WorkspaceSettingsModal({
                     onChange={(showRotationAngles) => patchWorkspace({ showRotationAngles })}
                   />
                   <WorkspaceToggle
+                    label={t("workspace.rotationArrowsOnPlate")}
+                    description={t("workspace.rotationArrowsOnPlateHint")}
+                    checked={workspace.rotationArrowsOnPlate}
+                    onChange={(rotationArrowsOnPlate) => patchWorkspace({ rotationArrowsOnPlate })}
+                  />
+                  <WorkspaceToggle
                     label={t("workspace.showSlideArrows")}
                     description={t("workspace.showSlideArrowsHint")}
                     checked={workspace.showSlideArrows}

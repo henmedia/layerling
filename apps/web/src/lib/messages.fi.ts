@@ -5979,6 +5979,8 @@ export const MESSAGES_FI: Partial<Record<MessageKey, string>> = {
   "workspace.dimensionAxisColors": "Mittakentät akselien väreissä",
   "workspace.dimensionAxisColorsHint": "Jokainen valinnan vieressä oleva arvokenttä saa akselinsa värin: punainen X, vihreä Y, sininen Z.",
   "workspace.showRotationAngles": "Näytä käännettyjen kappaleiden kulmat",
+  "workspace.rotationArrowsOnPlate": "Kiertonuolet alustan mukaan",
+  "workspace.rotationArrowsOnPlateHint": "Kaarevat nuolet kiertävät alustan tai sijoitetun työtason akselien ympäri, joten ylös pysyy ylhäällä myös kallistetulla kappaleella. Kirjoitettu kulma kiertää kappaletta sen verran. Kokokahvat pysyvät kappaleessa.",
   "workspace.showSlideArrows": "Näytä punaiset ja vihreät siirtonuolet",
   "workspace.showSlideArrowsHint": "Valinnan yläreunan ympärillä olevat nuolet, jotka siirtävät sitä vain X- tai Y-suunnassa. Kytke pois päältä, jos ne ovat tiellä; kiertonuolet ja nostonuoli jäävät näkyviin.",
   "workspace.showHoverHints": "Vihjeet osoitettaessa",

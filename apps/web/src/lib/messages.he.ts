@@ -5995,6 +5995,8 @@ export const MESSAGES_HE: Partial<Record<MessageKey, string>> = {
   "workspace.dimensionAxisColors": "תיבות מידה בצבעי הצירים",
   "workspace.dimensionAxisColorsHint": "כל תיבת ערך ליד בחירה מקבלת את צבע הציר שלה: X אדום, Y ירוק, Z כחול.",
   "workspace.showRotationAngles": "הצגת הזוויות של גופים מסובבים",
+  "workspace.rotationArrowsOnPlate": "חיצי הסיבוב נשארים עם המשטח",
+  "workspace.rotationArrowsOnPlateHint": "החיצים המעוקלים מסובבים סביב צירי המשטח או מישור עבודה שהוצב, כך שלמעלה נשאר למעלה גם בצורה נטויה. זווית שמוקלדת מסובבת את הצורה בשיעור הזה. ידיות הגודל נשארות עם הצורה.",
   "workspace.showSlideArrows": "הצגת חיצי ההזזה האדום והירוק",
   "workspace.showSlideArrowsHint": "החיצים סביב ראש הבחירה שמזיזים אותה רק לאורך X או Y. כיבוי כשהם מפריעים; חיצי הסיבוב וחץ ההרמה נשארים.",
   "workspace.showHoverHints": "רמזים בריחוף",

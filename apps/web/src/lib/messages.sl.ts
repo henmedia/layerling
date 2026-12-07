@@ -5440,6 +5440,8 @@ export const MESSAGES_SL: Partial<Record<MessageKey, string>> = {
   "prop.rotateY": "Okoli Y",
   "prop.rotateZ": "Okoli Z (višina)",
   "workspace.showRotationAngles": "Prikaži kote zasukanih teles",
+  "workspace.rotationArrowsOnPlate": "Puščice za vrtenje po plošči",
+  "workspace.rotationArrowsOnPlateHint": "Ukrivljene puščice vrtijo okoli osi plošče ali postavljene delovne ravnine, zato zgoraj ostane zgoraj tudi pri nagnjeni obliki. Vpisani kot obliko zavrti za toliko. Ročaji za velikost ostanejo pri obliki.",
   "workspace.showSlideArrows": "Prikaži rdečo in zeleno puščico za premik",
   "workspace.showSlideArrowsHint": "Puščici na vrhu izbire, ki jo premikata samo vzdolž X ali Y. Izklopi ju, če sta v napoto; puščice za vrtenje in puščica za dvig ostanejo.",
   "workspace.showHoverHints": "Namigi ob prehodu",

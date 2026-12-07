@@ -6060,6 +6060,8 @@ export const MESSAGES_IT: Partial<Record<MessageKey, string>> = {
   "workspace.dimensionAxisColors": "Caselle delle quote nei colori degli assi",
   "workspace.dimensionAxisColorsHint": "Ogni casella di valore accanto alla selezione prende il colore del suo asse: X rosso, Y verde, Z blu.",
   "workspace.showRotationAngles": "Mostra gli angoli di rotazione dei corpi",
+  "workspace.rotationArrowsOnPlate": "Frecce di rotazione allineate al piatto",
+  "workspace.rotationArrowsOnPlateHint": "Le frecce curve ruotano attorno agli assi del piatto o di un piano di lavoro posizionato: l'alto resta in alto anche su una forma inclinata. Un angolo digitato ruota la forma di quel tanto. Le maniglie di dimensione restano sulla forma.",
   "workspace.showSlideArrows": "Mostra le frecce di spostamento rossa e verde",
   "workspace.showSlideArrowsHint": "Le frecce sopra la selezione che la spostano solo lungo X o Y. Disattivale se danno fastidio; le frecce di rotazione e quella di sollevamento restano.",
   "workspace.showHoverHints": "Suggerimenti al passaggio",

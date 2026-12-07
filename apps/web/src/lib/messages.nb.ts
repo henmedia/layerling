@@ -5979,6 +5979,8 @@ export const MESSAGES_NB: Partial<Record<MessageKey, string>> = {
   "workspace.dimensionAxisColors": "Målfelt i aksefarger",
   "workspace.dimensionAxisColorsHint": "Hvert verdifelt ved siden av et utvalg får fargen til sin akse: rød X, grønn Y, blå Z.",
   "workspace.showRotationAngles": "Vis vinklene på roterte legemer",
+  "workspace.rotationArrowsOnPlate": "Rotasjonspiler følger platen",
+  "workspace.rotationArrowsOnPlateHint": "De buede pilene dreier om aksene til platen eller et plassert arbeidsplan, så opp forblir opp også på en skrå form. En inntastet vinkel dreier formen så mye. Størrelseshåndtakene blir på formen.",
   "workspace.showSlideArrows": "Vis de røde og grønne flyttepilene",
   "workspace.showSlideArrowsHint": "Pilene rundt toppen av et utvalg som bare flytter det langs X eller Y. Slå av hvis de er i veien; dreiepilene og løftepilen blir værende.",
   "workspace.showHoverHints": "Hint ved sveving",

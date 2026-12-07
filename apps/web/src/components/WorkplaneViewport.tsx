@@ -3910,6 +3910,7 @@ export function WorkplaneViewport({
     const state = threeRef.current;
     if (!state) return;
     state.rotationPivot = pivotVector(rotationPivot);
+    state.rotationArrowsOnPlate = workspace.rotationArrowsOnPlate;
     syncTransformOverlay(
       state,
       shapesRef.current,
@@ -3925,7 +3926,7 @@ export function WorkplaneViewport({
       handleMoveWorkplane(workspaceRef.current, placementWorkplaneRef.current, selectedIdsRef.current, shapesRef.current, runningMoveAlongShape(dragRef.current, transformRef.current)),
     );
     state.needsRender = true;
-  }, [renderSelectionIds, rotationPivot, carryActive]);
+  }, [renderSelectionIds, rotationPivot, carryActive, workspace.rotationArrowsOnPlate]);
 
   // J pressed or let go: the slide and up/down arrows turn to the axes the next move will take, before anything moves.
   useEffect(() => {
@@ -4204,6 +4205,7 @@ export function WorkplaneViewport({
 
     const state = createThreeScene(host);
     state.palette = themePaletteRef.current;
+    state.rotationArrowsOnPlate = workspaceRef.current.rotationArrowsOnPlate;
     threeRef.current = state;
     rebuildWorkplane(state, workspaceAtDetail(workspaceRef.current, detailRef.current), resolvedThemeRef.current, drawnWorkplane(), projectNameRef.current, (index) => plateLabel(workspaceRef.current, index));
     showWorkplanePlates(state.workplaneLayer, !workplaneLayerHiddenRef.current);
@@ -5529,7 +5531,8 @@ export function WorkplaneViewport({
       const rect = state?.renderer.domElement.getBoundingClientRect();
       const localClientX = rect ? event.clientX - rect.left : event.clientX;
       const localClientY = rect ? event.clientY - rect.top : event.clientY;
-      const axisVector = rotationAxisVectorForFrame(handleKey, frame);
+      const turnFrame = (workspaceRef.current.rotationArrowsOnPlate ? selectionFrameForShapes(shapesRef.current, ids, activeWorkplane, true) : null) ?? frame;
+      const axisVector = rotationAxisVectorForFrame(handleKey, turnFrame);
       const pivot = pivotVector(rotationPivotRef.current) ?? frame.center.clone();
       const rotationCenter = kind === "rotate" ? wheel ?? (state ? projectToScreen(pivot, state) : { x: localClientX, y: localClientY }) : undefined;
       const rotationStartPoint = kind === "rotate" && state ? rayPointOnRotationPlane(state, event.clientX, event.clientY, rotationPlaneCenter, axisVector) : null;
@@ -5681,7 +5684,7 @@ export function WorkplaneViewport({
         setRotationReadout({
           x: event.clientX - renderRect.left + 18,
           y: event.clientY - renderRect.top - 18,
-          text: `${Math.round(rotationValueForAxis(shape, rotationAxis))}°`,
+          text: `${workspaceRef.current.rotationArrowsOnPlate ? 0 : Math.round(rotationValueForAxis(shape, rotationAxis))}°`,
           angle: 0,
           // The needle starts on the zero, wherever the arrow was grabbed (#1672).
           pointerAngle: rotationNeedleAngle(0),
@@ -6915,7 +6918,8 @@ export function WorkplaneViewport({
     }
     const axis = rotationAxisForHandle(handleKey);
     const shape = selectedIdsRef.current.length === 1 ? shapesRef.current.find((entry) => entry.id === selectedIdsRef.current[0]) : null;
-    const currentValue = shape ? rotationValueForAxis(shape, axis) : 0;
+    // About an axis of the plate a body has no angle of its own: the field starts at 0 and turns it by what is typed.
+    const currentValue = shape && !workspaceRef.current.rotationArrowsOnPlate ? rotationValueForAxis(shape, axis) : 0;
     setPinnedMeasureKey(handleKey);
     setActiveRotationWheel(true);
     setRotationWheelAxis(axis);
@@ -6938,10 +6942,20 @@ export function WorkplaneViewport({
     if (Number.isFinite(value)) {
       const pivot = pivotVector(rotationPivotRef.current);
       // One change for all bodies, as for a typed size (#259), or each update would start from the shapes as they were.
+      const plate = workspaceRef.current.rotationArrowsOnPlate
+        ? selectionFrameForShapes(shapesRef.current, selectedIdsRef.current, placementWorkplaneRef.current, true)
+        : null;
       onInteractionActiveChange?.(true);
       selectedIdsRef.current.forEach((id) => {
         const shape = shapesRef.current.find((entry) => entry.id === id);
         const rotationPatch = rotationPatchForAxis(edit.axis, value);
+        if (plate && shape) {
+          const delta = new THREE.Quaternion().setFromAxisAngle(rotationAxisVectorForFrame(edit.handleKey, plate), THREE.MathUtils.degToRad(value));
+          // Several bodies turn as one, round the middle of their box, as at a drag of the arrow.
+          const centre = pivot ?? (selectedIdsRef.current.length > 1 ? plate.center : null);
+          if (value !== 0) onUpdateShape(id, { ...rotatedGeometryShapePatch(shape, delta, centre), bakeTransform: true });
+          return;
+        }
         if (!pivot || !shape) {
           onUpdateShape(id, { ...rotationPatch, bakeTransform: true });
           return;
@@ -8440,7 +8454,8 @@ export function WorkplaneViewport({
           : frame.center.clone();
         const localClientX = event.clientX - rect.left;
         const localClientY = event.clientY - rect.top;
-        const axisVector = rotationAxisVectorForFrame(handle.handleKey, frame);
+        const turnFrame = (workspaceRef.current.rotationArrowsOnPlate ? selectionFrameForShapes(shapesRef.current, selectedIdsRef.current, activeWorkplane, true) : null) ?? frame;
+        const axisVector = rotationAxisVectorForFrame(handle.handleKey, turnFrame);
         const pivot = pivotVector(rotationPivotRef.current) ?? frame.center.clone();
         const rotationCenter = handle.kind === "rotate" ? wheel ?? projectToScreen(pivot, state) : undefined;
         const rotationStartPoint = handle.kind === "rotate" ? rayPointOnRotationPlane(state, event.clientX, event.clientY, rotationPlaneCenter, axisVector) : null;
@@ -8532,7 +8547,7 @@ export function WorkplaneViewport({
           setRotationReadout({
             x: event.clientX - rect.left + 18,
             y: event.clientY - rect.top - 18,
-            text: `${Math.round(rotationValueForAxis(shape, rotationAxis))}°`,
+            text: `${workspaceRef.current.rotationArrowsOnPlate ? 0 : Math.round(rotationValueForAxis(shape, rotationAxis))}°`,
             angle: 0,
             // The needle starts on the zero, wherever the arrow was grabbed (#1672).
           pointerAngle: rotationNeedleAngle(0),

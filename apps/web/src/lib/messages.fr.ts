@@ -5982,6 +5982,8 @@ export const MESSAGES_FR: Partial<Record<MessageKey, string>> = {
   "workspace.dimensionAxisColors": "Cases de cotes aux couleurs des axes",
   "workspace.dimensionAxisColorsHint": "Chaque case de valeur près de la sélection prend la couleur de son axe : X rouge, Y vert, Z bleu.",
   "workspace.showRotationAngles": "Afficher les angles des corps tournés",
+  "workspace.rotationArrowsOnPlate": "Flèches de rotation alignées sur le plateau",
+  "workspace.rotationArrowsOnPlateHint": "Les flèches courbes tournent autour des axes du plateau ou d'un plan de travail posé : le haut reste en haut, même sur une forme inclinée. Un angle saisi tourne la forme d'autant. Les poignées de taille restent sur la forme.",
   "workspace.showSlideArrows": "Afficher les flèches de déplacement rouge et verte",
   "workspace.showSlideArrowsHint": "Les flèches en haut de la sélection qui la déplacent uniquement le long de X ou Y. Désactivez-les si elles gênent ; les flèches de rotation et la flèche de levée restent.",
   "workspace.showHoverHints": "Info-bulles au survol",

@@ -5979,6 +5979,8 @@ export const MESSAGES_RO: Partial<Record<MessageKey, string>> = {
   "workspace.dimensionAxisColors": "Casetele de dimensiuni în culorile axelor",
   "workspace.dimensionAxisColorsHint": "Fiecare casetă cu valoare de lângă o selecție preia culoarea axei sale: X roșu, Y verde, Z albastru.",
   "workspace.showRotationAngles": "Arată unghiurile corpurilor rotite",
+  "workspace.rotationArrowsOnPlate": "Săgețile de rotire urmează placa",
+  "workspace.rotationArrowsOnPlateHint": "Săgețile curbate rotesc în jurul axelor plăcii sau ale unui plan de lucru așezat, astfel că sus rămâne sus și la o formă înclinată. Un unghi scris rotește forma cu atât. Mânerele de dimensiune rămân la formă.",
   "workspace.showSlideArrows": "Arată săgețile roșii și verzi de mutare",
   "workspace.showSlideArrowsHint": "Săgețile din jurul părții de sus a unei selecții, care o mută doar pe X sau pe Y. Oprește-le când te incomodează; săgețile de rotire și săgeata de ridicare rămân.",
   "workspace.showHoverHints": "Sugestii la survol",

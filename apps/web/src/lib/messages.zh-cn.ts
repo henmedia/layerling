@@ -5987,6 +5987,8 @@ export const MESSAGES_ZH_CN: Partial<Record<MessageKey, string>> = {
   "workspace.dimensionAxisColors": "尺寸框使用坐标轴颜色",
   "workspace.dimensionAxisColorsHint": "选区旁的每个数值框使用其坐标轴的颜色：X 红色、Y 绿色、Z 蓝色。",
   "workspace.showRotationAngles": "显示旋转后实体的角度",
+  "workspace.rotationArrowsOnPlate": "旋转箭头对齐打印板",
+  "workspace.rotationArrowsOnPlateHint": "弯箭头绕打印板或所放置工作平面的轴旋转，因此即使形状倾斜，上方仍然是上方。输入的角度会让形状再转这么多。尺寸手柄仍跟随形状。",
   "workspace.showSlideArrows": "显示红色和绿色移动箭头",
   "workspace.showSlideArrowsHint": "选中项顶部那两个只沿 X 或 Y 移动它的箭头。碍事时可关闭；旋转箭头和抬升箭头仍会保留。",
   "workspace.showHoverHints": "悬停提示",

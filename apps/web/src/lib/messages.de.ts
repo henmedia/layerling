@@ -5997,6 +5997,8 @@ export const MESSAGES_DE: Record<MessageKey, string> = {
   "workspace.dimensionAxisColors": "Maßkästchen in Achsenfarben",
   "workspace.dimensionAxisColorsHint": "Jedes Maßkästchen neben der Auswahl bekommt die Farbe seiner Achse: X rot, Y grün, Z blau.",
   "workspace.showRotationAngles": "Drehwinkel gedrehter Körper anzeigen",
+  "workspace.rotationArrowsOnPlate": "Drehpfeile an der Platte ausrichten",
+  "workspace.rotationArrowsOnPlateHint": "Die Drehpfeile drehen um die Achsen der Platte oder einer gesetzten Arbeitsebene: oben bleibt oben, auch bei einem gekippten Körper. Ein eingegebener Winkel dreht den Körper um so viel weiter. Die Maß-Anfasser bleiben am Körper.",
   "workspace.showSlideArrows": "Rote und grüne Verschiebepfeile anzeigen",
   "workspace.showSlideArrowsHint": "Die Pfeile oben an der Auswahl, die sie nur entlang X oder Y verschieben. Ausschalten, wenn sie stören; die Drehpfeile und der Hebepfeil bleiben.",
   "workspace.showHoverHints": "Hinweise beim Überfahren",

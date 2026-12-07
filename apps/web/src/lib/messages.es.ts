@@ -6077,6 +6077,8 @@ export const MESSAGES_ES: Partial<Record<MessageKey, string>> = {
   "workspace.dimensionAxisColors": "Casillas de medidas con los colores de los ejes",
   "workspace.dimensionAxisColorsHint": "Cada casilla de valor junto a la selección toma el color de su eje: X rojo, Y verde, Z azul.",
   "workspace.showRotationAngles": "Mostrar los ángulos de los cuerpos girados",
+  "workspace.rotationArrowsOnPlate": "Flechas de giro alineadas con la placa",
+  "workspace.rotationArrowsOnPlateHint": "Las flechas curvas giran sobre los ejes de la placa o de un plano de trabajo colocado: arriba sigue siendo arriba, también en una forma inclinada. Un ángulo escrito gira la forma esa cantidad. Los tiradores de tamaño siguen en la forma.",
   "workspace.showSlideArrows": "Mostrar las flechas de mover roja y verde",
   "workspace.showSlideArrowsHint": "Las flechas en la parte superior de la selección que la mueven solo a lo largo de X o Y. Desactívalas si estorban; las flechas de girar y la de elevar se quedan.",
   "workspace.showHoverHints": "Avisos al pasar el ratón",

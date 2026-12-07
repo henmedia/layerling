@@ -5979,6 +5979,8 @@ export const MESSAGES_MS: Partial<Record<MessageKey, string>> = {
   "workspace.dimensionAxisColors": "Kotak dimensi mengikut warna paksi",
   "workspace.dimensionAxisColorsHint": "Setiap kotak nilai di sebelah pilihan menggunakan warna paksi: X merah, Y hijau, Z biru.",
   "workspace.showRotationAngles": "Paparkan sudut putaran badan",
+  "workspace.rotationArrowsOnPlate": "Anak panah putaran ikut plat",
+  "workspace.rotationArrowsOnPlateHint": "Anak panah melengkung berputar pada paksi plat atau satah kerja yang diletakkan, jadi atas kekal di atas walaupun bentuk condong. Sudut yang ditaip memutar bentuk sebanyak itu. Pemegang saiz kekal pada bentuk.",
   "workspace.showSlideArrows": "Paparkan anak panah gerakan merah dan hijau",
   "workspace.showSlideArrowsHint": "Anak panah di sekitar bahagian atas pilihan yang menggerakkannya sepanjang X atau Y sahaja. Matikan jika mengganggu; anak panah putaran dan anak panah angkat kekal.",
   "workspace.showHoverHints": "Petua tuding",

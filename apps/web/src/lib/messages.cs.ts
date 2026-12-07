@@ -5983,6 +5983,8 @@ export const MESSAGES_CS: Record<MessageKey, string> = {
   "workspace.dimensionAxisColors": "Políčka rozměrů v barvách os",
   "workspace.dimensionAxisColorsHint": "Každé políčko s hodnotou u výběru dostane barvu své osy: X červeně, Y zeleně, Z modře.",
   "workspace.showRotationAngles": "Zobrazit úhly natočených těles",
+  "workspace.rotationArrowsOnPlate": "Šipky otáčení podle desky",
+  "workspace.rotationArrowsOnPlateHint": "Zahnuté šipky otáčejí kolem os desky nebo umístěné pracovní roviny, takže nahoře zůstává nahoře i u nakloněného tělesa. Zadaný úhel těleso o tolik pootočí. Úchyty rozměrů zůstávají u tělesa.",
   "workspace.showSlideArrows": "Zobrazit červenou a zelenou šipku posunu",
   "workspace.showSlideArrowsHint": "Šipky nahoře u výběru, které ho posouvají jen ve směru X nebo Y. Vypněte je, když překážejí; šipky otáčení a šipka zvednutí zůstanou.",
   "workspace.showHoverHints": "Nápovědy při najetí",

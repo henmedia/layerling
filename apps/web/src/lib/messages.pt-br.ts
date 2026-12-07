@@ -5985,6 +5985,8 @@ export const MESSAGES_PT_BR: Partial<Record<MessageKey, string>> = {
   "workspace.dimensionAxisColors": "Caixas de medidas nas cores dos eixos",
   "workspace.dimensionAxisColorsHint": "Cada caixa de medida ao lado de uma seleção usa a cor do eixo correspondente: vermelho para X, verde para Y e azul para Z.",
   "workspace.showRotationAngles": "Mostrar os ângulos de sólidos girados",
+  "workspace.rotationArrowsOnPlate": "Setas de rotação alinhadas à placa",
+  "workspace.rotationArrowsOnPlateHint": "As setas curvas giram em torno dos eixos da placa ou de um plano de trabalho colocado: para cima continua sendo para cima, mesmo numa forma inclinada. Um ângulo digitado gira a forma esse tanto. As alças de tamanho continuam na forma.",
   "workspace.showSlideArrows": "Mostrar as setas de mover vermelha e verde",
   "workspace.showSlideArrowsHint": "As setas no topo da seleção que a movem só ao longo de X ou Y. Desligue quando atrapalharem; as setas de girar e a seta de levantar continuam.",
   "workspace.showHoverHints": "Dicas ao passar o mouse",

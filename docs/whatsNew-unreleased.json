@@ -160,5 +160,22 @@
       "de": "Wo Körper sich überlappen, vereint eine STL, 3MF oder OBJ die einer Farbe, und bei zwei Farben macht der frühere dem späteren Platz, damit keine Stelle zwei Körpern gehört. Für den Druck ist das richtig, es schneidet aber in einen Körper, den du ganz brauchst: für ein anderes Programm oder als Teile, die sich durchdringen.\n\nDas Exportfenster hat jetzt das Häkchen „Überlappende Körper unverändert lassen“: Jeder Körper wird ganz geschrieben, so wie er steht, in seiner Farbe. Bohrungen schneiden weiterhin. Slicer können vor der Überlappung warnen; das Häkchen ist aus, bis du es setzt.",
       "ar": "حيث تتداخل الأجسام، يدمج ملف STL أو 3MF أو OBJ الأجسام ذات اللون الواحد، ومع لونين يُفسح الجسم الأسبق مكانًا للّاحق، حتى لا ينتمي موضع إلى جسمين. هذا صحيح للطباعة، لكنه يقطع جسمًا تريده كاملًا، لبرنامج آخر أو كأجزاء يخترق بعضها بعضًا.\n\nفي نافذة التصدير الآن خانة «إبقاء الأجسام المتداخلة كما هي»: يُكتب كل جسم كاملًا كما هو وبلونه. الثقوب ما زالت تقطع. قد تحذّر برامج التقطيع من التداخل؛ الخانة غير مفعّلة ما لم تفعّلها."
     }
+  },
+  {
+    "topic": {
+      "en": "Rotating",
+      "de": "Drehen",
+      "ar": "الدوران"
+    },
+    "title": {
+      "en": "Up stays up: rotation arrows with the plate",
+      "de": "Oben bleibt oben: Drehpfeile an der Platte",
+      "ar": "الأعلى يبقى أعلى: أسهم الدوران مع اللوح"
+    },
+    "body": {
+      "en": "The curved arrows turn with the shape, so on a tilted body they no longer point the way the plate does.\n\nThe settings now have \"Rotation arrows stay with the plate\": the arrows turn about the plate's axes, and a number typed at an arrow turns the shape by that much. The size handles stay with the shape. It is off unless you set it.",
+      "de": "Die Drehpfeile drehen sich mit dem Körper, bei einem gekippten zeigen sie nicht mehr so wie die Platte.\n\nIn den Einstellungen gibt es jetzt „Drehpfeile an der Platte ausrichten“: Die Pfeile drehen um die Achsen der Platte, und eine an einem Pfeil eingegebene Zahl dreht den Körper um so viel weiter. Die Maß-Anfasser bleiben am Körper. Aus, bis du es einschaltest.",
+      "ar": "تدور الأسهم المنحنية مع الشكل، فعلى جسم مائل لا تعود تشير كما يشير اللوح.\n\nفي الإعدادات الآن «أسهم الدوران تبقى مع اللوح»: تدور الأسهم حول محاور اللوح، والرقم المكتوب عند سهم يدير الشكل بهذا المقدار. مقابض القياس تبقى مع الشكل. معطّل ما لم تفعّله."
+    }
   }
 ]

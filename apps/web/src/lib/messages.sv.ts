@@ -6069,6 +6069,8 @@ export const MESSAGES_SV: Partial<Record<MessageKey, string>> = {
   "workspace.dimensionAxisColors": "Måttrutor i axlarnas färger",
   "workspace.dimensionAxisColorsHint": "Varje måttruta bredvid en markering får sin axels färg: röd X, grön Y, blå Z.",
   "workspace.showRotationAngles": "Visa vinklar för roterade kroppar",
+  "workspace.rotationArrowsOnPlate": "Rotationspilar följer plattan",
+  "workspace.rotationArrowsOnPlateHint": "De böjda pilarna vrider kring plattans eller ett placerat arbetsplans axlar, så upp förblir upp även på en lutad form. En inskriven vinkel vrider formen så mycket. Storlekshandtagen stannar vid formen.",
   "workspace.showSlideArrows": "Visa de röda och gröna flyttpilarna",
   "workspace.showSlideArrowsHint": "Pilarna runt ovansidan av en markering som bara flyttar den längs X eller Y. Stäng av om de är i vägen; vridpilarna och lyftpilen finns kvar.",
   "workspace.showHoverHints": "Hjälptexter vid hovring",

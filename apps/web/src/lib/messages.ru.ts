@@ -5991,6 +5991,8 @@ export const MESSAGES_RU: Partial<Record<MessageKey, string>> = {
   "workspace.dimensionAxisColors": "Поля размеров в цветах осей",
   "workspace.dimensionAxisColorsHint": "Каждое поле значения рядом с выделением получает цвет своей оси: X красный, Y зелёный, Z синий.",
   "workspace.showRotationAngles": "Показывать углы повёрнутых тел",
+  "workspace.rotationArrowsOnPlate": "Стрелки поворота по плите",
+  "workspace.rotationArrowsOnPlateHint": "Изогнутые стрелки вращают вокруг осей плиты или установленной рабочей плоскости, поэтому верх остаётся верхом и у наклонённой фигуры. Введённый угол поворачивает фигуру на эту величину. Маркеры размера остаются у фигуры.",
   "workspace.showSlideArrows": "Показывать красную и зелёную стрелки перемещения",
   "workspace.showSlideArrowsHint": "Стрелки сверху выделения, которые двигают его только по X или Y. Выключите, если мешают; стрелки поворота и стрелка подъёма остаются.",
   "workspace.showHoverHints": "Подсказки при наведении",

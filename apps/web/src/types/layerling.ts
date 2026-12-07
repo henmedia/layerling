@@ -772,6 +772,8 @@ export type WorkplaneWorkspaceSettings = {
   dimensionAxisColors: boolean;
   /** A turned body shows its angles about X, Y and Z beside it while it is selected. */
   showRotationAngles: boolean;
+  /** The curved arrows turn about the axes of the plate (or the placed workplane), not about the shape's own. */
+  rotationArrowsOnPlate: boolean;
   /** The red X and green Y arrows round the top of a selection that move it along one axis (Discussion #1434); on by default. */
   showSlideArrows: boolean;
   /** The browser's own hover hints on buttons and handles (Discussion #2400); on by default, off removes them everywhere. */

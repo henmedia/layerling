@@ -6003,6 +6003,8 @@ export const MESSAGES_PL: Partial<Record<MessageKey, string>> = {
   "workspace.dimensionAxisColors": "Pola wymiarów w kolorach osi",
   "workspace.dimensionAxisColorsHint": "Każde pole z wartością przy zaznaczeniu ma kolor swojej osi: X czerwony, Y zielony, Z niebieski.",
   "workspace.showRotationAngles": "Pokazuj kąty obróconych brył",
+  "workspace.rotationArrowsOnPlate": "Strzałki obrotu zgodne z płytą",
+  "workspace.rotationArrowsOnPlateHint": "Zakrzywione strzałki obracają wokół osi płyty lub ustawionej płaszczyzny roboczej, więc góra zostaje górą także przy pochylonym kształcie. Wpisany kąt obraca kształt o tyle. Uchwyty wymiarów zostają przy kształcie.",
   "workspace.showSlideArrows": "Pokazuj czerwoną i zieloną strzałkę przesuwania",
   "workspace.showSlideArrowsHint": "Strzałki u góry zaznaczenia, które przesuwają je tylko wzdłuż X lub Y. Wyłącz je, gdy przeszkadzają; strzałki obrotu i strzałka podnoszenia zostają.",
   "workspace.showHoverHints": "Podpowiedzi po najechaniu",

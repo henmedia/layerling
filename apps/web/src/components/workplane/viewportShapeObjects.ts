@@ -1400,6 +1400,8 @@ export function selectionFrameForShapes(
   shapes: WorkplaneShape[],
   selectedIds: string[],
   workplane?: PlacementWorkplane,
+  /** The box along the workplane's own axes, however the shapes are turned: for rotation arrows that stay with the plate. */
+  onWorkplaneAxes = false,
 ): SelectionFrame | null {
   const selected = selectedIds.map((id) => shapes.find((shape) => shape.id === id)).filter((shape): shape is WorkplaneShape => Boolean(shape && !shape.hidden));
   if (selected.length === 0) {
@@ -1424,8 +1426,8 @@ export function selectionFrameForShapes(
       const dimensions = boxDimensionsAlongWorkplane(singleShape!, workplane!);
       return Boolean(dimensions) && dimensions!.y !== "height";
     })();
-  const useWorkplane = Boolean(workplane) && !placementWorkplaneIsBase(workplane!)
-    && (!singleShape || (alongWorkplane(new THREE.Vector3(0, 1, 0), workplane!.normal) && alongWorkplane(new THREE.Vector3(1, 0, 0), workplane!.xAxis)) || onSideFace);
+  const useWorkplane = Boolean(workplane) && (onWorkplaneAxes || !placementWorkplaneIsBase(workplane!)
+    && (!singleShape || (alongWorkplane(new THREE.Vector3(0, 1, 0), workplane!.normal) && alongWorkplane(new THREE.Vector3(1, 0, 0), workplane!.xAxis)) || onSideFace));
   // A body lying on its side on a level workplane (Discussion #1838): the handles stand upright on the workplane.
   // Only where a workplane is passed, for the handles and their marks: without one the frame stays the body's own.
   const lying = singleShape && workplane && !useWorkplane ? lyingFrameAxes(singleShape, workplane) : null;

@@ -5979,6 +5979,8 @@ export const MESSAGES_KO: Partial<Record<MessageKey, string>> = {
   "workspace.dimensionAxisColors": "치수 입력란에 축 색상 적용",
   "workspace.dimensionAxisColorsHint": "선택 영역 옆의 각 수치 입력란이 해당 축의 색상을 띱니다: 빨강 X, 초록 Y, 파랑 Z.",
   "workspace.showRotationAngles": "회전한 바디의 각도 표시",
+  "workspace.rotationArrowsOnPlate": "회전 화살표를 판에 맞추기",
+  "workspace.rotationArrowsOnPlateHint": "곡선 화살표가 판이나 배치한 작업 평면의 축을 중심으로 회전하므로, 기울어진 도형에서도 위는 항상 위입니다. 입력한 각도만큼 도형이 더 돌아갑니다. 크기 손잡이는 도형에 남습니다.",
   "workspace.showSlideArrows": "빨강 및 초록 이동 화살표 표시",
   "workspace.showSlideArrowsHint": "선택 영역 상단 주변에서 X 또는 Y축으로만 이동시키는 화살표입니다. 작업에 방해가 되면 끌 수 있으며, 회전 화살표와 높이 조절 화살표는 유지됩니다.",
   "workspace.showHoverHints": "호버 힌트",

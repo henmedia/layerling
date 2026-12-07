@@ -5985,6 +5985,8 @@ export const MESSAGES_HU: Partial<Record<MessageKey, string>> = {
   "workspace.dimensionAxisColors": "Méretdobozok a tengelyek színében",
   "workspace.dimensionAxisColorsHint": "A kijelölés melletti minden értékdoboz a tengelye színét kapja: piros X, zöld Y, kék Z.",
   "workspace.showRotationAngles": "Elforgatott testek szögeinek mutatása",
+  "workspace.rotationArrowsOnPlate": "A forgatónyilak a lemezhez igazodnak",
+  "workspace.rotationArrowsOnPlateHint": "Az ívelt nyilak a lemez vagy egy lehelyezett munkasík tengelyei körül forgatnak, így a fent döntött alakzatnál is fent marad. A beírt szög ennyivel forgatja tovább az alakzatot. A méretfogantyúk az alakzaton maradnak.",
   "workspace.showSlideArrows": "Piros és zöld mozgató nyilak mutatása",
   "workspace.showSlideArrowsHint": "A kijelölés tetején lévő nyilak, amelyek csak X vagy Y mentén mozgatják. Kapcsold ki, ha útban vannak; a forgató nyilak és az emelő nyíl megmaradnak.",
   "workspace.showHoverHints": "Tippek rámutatáskor",

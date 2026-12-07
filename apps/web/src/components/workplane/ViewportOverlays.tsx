@@ -95,6 +95,8 @@ export type ThreeState = {
   shapeRecords: Map<string, ShapeRenderRecord>;
   /** The pivot the user set for rotating; the rotation wheels sit on its axes. */
   rotationPivot?: THREE.Vector3 | null;
+  /** The setting that keeps the rotation arrows with the plate. */
+  rotationArrowsOnPlate?: boolean;
   officialShapeLayerActive: boolean;
   /**
    * The bodies drawn while the edge tools show them anew (officialShapeLayerActive): shapeRecords is empty then, and

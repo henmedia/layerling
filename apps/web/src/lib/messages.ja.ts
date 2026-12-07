@@ -5987,6 +5987,8 @@ export const MESSAGES_JA: Partial<Record<MessageKey, string>> = {
   "workspace.dimensionAxisColors": "寸法の入力欄を軸の色にする",
   "workspace.dimensionAxisColorsHint": "選んだものの横にある値の入力欄が、軸の色になります。Xは赤、Yは緑、Zは青です。",
   "workspace.showRotationAngles": "回転したボディの角度を表示",
+  "workspace.rotationArrowsOnPlate": "回転矢印をプレートに合わせる",
+  "workspace.rotationArrowsOnPlateHint": "曲がった矢印はプレート（または配置した作業平面）の軸を中心に回転するので、傾いた形状でも上は上のままです。入力した角度の分だけ形状が回ります。サイズのハンドルは形状に付いたままです。",
   "workspace.showSlideArrows": "赤と緑の移動矢印を表示",
   "workspace.showSlideArrowsHint": "選択範囲の上にある、X または Y 方向にだけ移動させる矢印です。邪魔なときはオフにします。回転矢印と持ち上げ矢印は残ります。",
   "workspace.showHoverHints": "ホバーヒント",

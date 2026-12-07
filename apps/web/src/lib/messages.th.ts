@@ -5979,6 +5979,8 @@ export const MESSAGES_TH: Partial<Record<MessageKey, string>> = {
   "workspace.dimensionAxisColors": "ช่องขนาดสีตามแกน",
   "workspace.dimensionAxisColorsHint": "ช่องค่าแต่ละช่องข้างสิ่งที่เลือกจะใช้สีของแกนนั้น: แดง X, เขียว Y, น้ำเงิน Z",
   "workspace.showRotationAngles": "แสดงมุมของชิ้นงานที่หมุน",
+  "workspace.rotationArrowsOnPlate": "ลูกศรหมุนยึดตามแท่นพิมพ์",
+  "workspace.rotationArrowsOnPlateHint": "ลูกศรโค้งหมุนรอบแกนของแท่นหรือระนาบทำงานที่วางไว้ ด้านบนจึงยังเป็นด้านบนแม้รูปทรงจะเอียง มุมที่พิมพ์จะหมุนรูปทรงเพิ่มตามนั้น ตัวจับปรับขนาดยังอยู่กับรูปทรง",
   "workspace.showSlideArrows": "แสดงลูกศรย้ายสีแดงและสีเขียว",
   "workspace.showSlideArrowsHint": "ลูกศรรอบด้านบนของสิ่งที่เลือกที่ย้ายได้เฉพาะตามแกน X หรือ Y ปิดเมื่อมันกีดขวาง ลูกศรหมุนและลูกศรยกจะยังอยู่",
   "workspace.showHoverHints": "คำแนะนำเมื่อชี้เมาส์",

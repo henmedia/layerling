@@ -5998,6 +5998,8 @@ export const MESSAGES_EN = {
   "workspace.dimensionAxisColors": "Dimension boxes in axis colours",
   "workspace.dimensionAxisColorsHint": "Each value box beside a selection takes the colour of its axis: red X, green Y, blue Z.",
   "workspace.showRotationAngles": "Show the angles of turned bodies",
+  "workspace.rotationArrowsOnPlate": "Rotation arrows stay with the plate",
+  "workspace.rotationArrowsOnPlateHint": "The curved arrows turn about the axes of the plate, or of a placed workplane, so up stays up on a tilted shape too. A typed angle turns the shape by that much. The size handles stay with the shape.",
   "workspace.showSlideArrows": "Show the red and green move arrows",
   "workspace.showSlideArrowsHint": "The arrows round the top of a selection that move it along X or Y only. Switch off when they get in the way; the turn arrows and the lift arrow stay.",
   "workspace.showHoverHints": "Hover hints",

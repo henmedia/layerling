@@ -6,6 +6,10 @@ code still carries it - so a lower number further down is older, not newer.
 
 ## Unreleased
 
+### Rotating
+
+- **Rotation arrows that stay with the plate:** The curved arrows turn with the shape, so on a tilted body "up" was no longer up, which is hard to follow for someone used to other editors (a post in the Facebook group). A new setting **Rotation arrows stay with the plate**, off unless set, lets them turn about the axes of the plate or of a placed workplane, round the box the selection takes there; a number typed at an arrow then turns by that many degrees. The size handles stay with the shape, so a slanted body is not distorted. Texts and guide in every language.
+
 ### Object list
 
 - **Folders in the object list (Discussion #2311, @caspanatola-ghub):** With 50 to 100 objects on a plate the list grew hard to keep in order, and a bundle was no folder: its parts are only reached by editing it. Objects can now be put into folders (the folder button in the list's title bar, **New folder from selection** in the right-click menu and the command search). A folder only orders the list; every object in it is selected and edited as before. A click on the folder selects all it holds, its eye and padlock hide or lock them together, objects are dragged in and out, and a folder is renamed, moved or removed (the objects stay). Copies, the parts of an ungrouped group and the pieces of a split stay in the folder. Folders are saved with the design and in the .lyl file; the MCP tools report them and `layerling_update_object` takes `folder`. Folders cannot be nested.

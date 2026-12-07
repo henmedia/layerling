@@ -5998,6 +5998,8 @@ export const MESSAGES_NL: Record<MessageKey, string> = {
   "workspace.dimensionAxisColors": "Maatvakjes in askleuren",
   "workspace.dimensionAxisColorsHint": "Elk waardevakje naast de selectie krijgt de kleur van zijn as: X rood, Y groen, Z blauw.",
   "workspace.showRotationAngles": "Hoeken van gedraaide lichamen tonen",
+  "workspace.rotationArrowsOnPlate": "Draaipijlen volgen de plaat",
+  "workspace.rotationArrowsOnPlateHint": "De gebogen pijlen draaien om de assen van de plaat of van een geplaatst werkvlak, zodat boven boven blijft, ook bij een gekantelde vorm. Een ingetypte hoek draait de vorm zoveel verder. De maatgrepen blijven bij de vorm.",
   "workspace.showSlideArrows": "Rode en groene verplaatspijlen tonen",
   "workspace.showSlideArrowsHint": "De pijlen boven aan de selectie die haar alleen langs X of Y verplaatsen. Zet ze uit als ze in de weg zitten; de draaipijlen en de optilpijl blijven.",
   "workspace.showHoverHints": "Hints bij aanwijzen",

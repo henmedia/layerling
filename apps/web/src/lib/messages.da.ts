@@ -5748,6 +5748,8 @@ export const MESSAGES_DA: Partial<Record<MessageKey, string>> = {
   "workspace.dimensionAxisColors": "Målfelter i aksefarver",
   "workspace.dimensionAxisColorsHint": "Hvert værdifelt ved markeringen får farven på sin akse: X rød, Y grøn, Z blå.",
   "workspace.showRotationAngles": "Vis vinkler på vendte former",
+  "workspace.rotationArrowsOnPlate": "Rotationspile følger pladen",
+  "workspace.rotationArrowsOnPlateHint": "De buede pile drejer om pladens akser eller en placeret arbejdsplans, så op forbliver op, også på en skrå form. En indtastet vinkel drejer formen så meget. Størrelsesgrebene bliver ved formen.",
   "workspace.showSlideArrows": "Vis de røde og grønne flyttepile",
   "workspace.showSlideArrowsHint": "Pilene øverst ved markeringen, der kun flytter den langs X eller Y. Slå dem fra, når de er i vejen; drejepilene og løftepilen bliver.",
   "workspace.showHoverHints": "Hjælpetekster ved berøring",
