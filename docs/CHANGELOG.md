@@ -6,6 +6,8 @@ code still carries it - so a lower number further down is older, not newer.
 
 ## Unreleased
 
+## 1.195.0
+
 ### Memory and speed
 
 - **STL export of imported meshes with far less memory:** Bodies that are all imported meshes standing apart, with no hole among them, are written to the STL straight off their numbers. The file is byte for byte the same. Before, an array was made for every corner and every triangle on the way: measured in Node with 500,000 triangles, the export took 498 ms and half a gigabyte (peak +525 MB), now 117 ms and +186 MB; with a million triangles 752 ms and +1019 MB, now 215 ms and +279 MB. Everything else (a hole, bodies that touch, a taper or twist) goes the way it did.

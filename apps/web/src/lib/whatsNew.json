@@ -1,5 +1,437 @@
 [
   {
+    "version": "1.195.0",
+    "items": [
+      {
+        "topic": {
+          "en": "Memory and speed",
+          "de": "Speicher und Tempo",
+          "ar": "الذاكرة والسرعة"
+        },
+        "title": {
+          "en": "Large meshes need far less memory",
+          "de": "Große Netze brauchen viel weniger Speicher",
+          "ar": "الشبكات الكبيرة تحتاج إلى ذاكرة أقل بكثير"
+        },
+        "body": {
+          "en": "If you work with large imported meshes, you will notice this most. Measured with 500,000 triangles per mesh:\n\n– After saving, with eleven such meshes in the history: 79 MB stay in use instead of 455 MB.\n– STL export: about a third of the memory (186 MB instead of 525 MB). With a million triangles 0.3 GB instead of 1 GB.\n– STL import: less than half (121 MB instead of 270 MB).\n– OBJ export: 226 MB instead of 588 MB. 3MF export: 324 MB instead of 612 MB.\n– History: an older step keeps a large mesh in a third of the memory (11.5 MB instead of 34 MB).\n\nIt is quicker too: STL export 4 times, STL import 2.5 times. The files are the same as before. The short way for export holds for meshes that stand apart with no hole among them.\n\nAfter importing very large meshes, the button Simplify now opens Simplify mesh on the heaviest one.",
+          "de": "Wer mit großen importierten Netzen arbeitet, merkt das am meisten. Gemessen mit 500.000 Dreiecken je Netz:\n\n– Nach dem Speichern, mit elf solchen Netzen im Verlauf: 79 MB bleiben belegt statt 455 MB.\n– STL-Export: rund ein Drittel des Speichers (186 MB statt 525 MB). Bei einer Million Dreiecken 0,3 GB statt 1 GB.\n– STL-Import: weniger als die Hälfte (121 MB statt 270 MB).\n– OBJ-Export: 226 MB statt 588 MB. 3MF-Export: 324 MB statt 612 MB.\n– Verlauf: Ein älterer Schritt hält ein großes Netz in einem Drittel des Speichers (11,5 MB statt 34 MB).\n\nSchneller ist es auch: STL-Export 4-mal, STL-Import 2,5-mal. Die Dateien sind dieselben wie bisher. Der kurze Weg beim Export gilt für Netze, die einzeln stehen und kein Loch dabei haben.\n\nNach dem Import sehr großer Netze öffnet der Knopf „Jetzt vereinfachen“ gleich „Netz vereinfachen“ für das schwerste.",
+          "ar": "إن كنت تعمل مع شبكات مستوردة كبيرة فستلاحظ هذا أكثر من غيرك. القياسات مع 500,000 مثلث لكل شبكة:\n\n– بعد الحفظ، مع إحدى عشرة شبكة كهذه في السجل: تبقى 79 ميغابايت محجوزة بدل 455.\n– تصدير STL: نحو ثلث الذاكرة (186 ميغابايت بدل 525). ومع مليون مثلث 0.3 غيغابايت بدل 1.\n– استيراد STL: أقل من النصف (121 ميغابايت بدل 270).\n– تصدير OBJ: 226 ميغابايت بدل 588. تصدير 3MF: 324 ميغابايت بدل 612.\n– السجل: الخطوة الأقدم تحتفظ بالشبكة الكبيرة في ثلث الذاكرة (11.5 ميغابايت بدل 34).\n\nوهو أسرع أيضًا: تصدير STL أسرع 4 مرات واستيراده 2.5 مرة. الملفات هي نفسها كما كانت. الطريق القصير في التصدير ينطبق على الشبكات المنفصلة التي لا ثقب بينها.\n\nبعد استيراد شبكات كبيرة جدًا يفتح زر «بسّط الآن» أداة «تبسيط الشبكة» لأثقلها."
+        }
+      },
+      {
+        "topic": {
+          "en": "Memory and speed",
+          "de": "Speicher und Tempo",
+          "ar": "الذاكرة والسرعة"
+        },
+        "title": {
+          "en": "Quicker: start page, sketches, scenes and updates",
+          "de": "Schneller: Startseite, Skizzen, Szenen und Updates",
+          "ar": "أسرع: صفحة البداية والرسومات والمشاهد والتحديثات"
+        },
+        "body": {
+          "en": "These are single steps that got faster, not layerling as a whole.\n\n– The start page loads about half as much: 2.1 MB of program code instead of 4.4 MB.\n– Large sketches follow the mouse: dragging beside many construction lines takes 25 ms per step instead of 1.5 s.\n– Moving one body among 500 takes 0.2 ms instead of 7 ms.\n– An update downloads only what has changed, no longer the whole offline copy of up to 129 MB.\n\nThe editor also loads less when it opens.",
+          "de": "Einzelne Schritte sind schneller geworden, nicht layerling insgesamt.\n\n– Die Startseite lädt nur noch etwa halb so viel: 2,1 MB Programmcode statt 4,4 MB.\n– Große Skizzen folgen der Maus: Ziehen neben vielen Hilfslinien braucht 25 ms je Schritt statt 1,5 s.\n– Einen Körper unter 500 zu verschieben, dauert 0,2 ms statt 7 ms.\n– Ein Update lädt nur noch, was sich geändert hat, nicht mehr die ganze Offline-Kopie von bis zu 129 MB.\n\nAuch der Editor lädt beim Öffnen weniger.",
+          "ar": "هذه خطوات منفردة صارت أسرع، وليس layerling ككل.\n\n– صفحة البداية تحمّل نحو النصف: 2.1 ميغابايت من الشيفرة بدل 4.4.\n– الرسومات الكبيرة تتبع المؤشر: السحب بجوار خطوط إنشاء كثيرة يستغرق 25 مللي ثانية لكل خطوة بدل 1.5 ثانية.\n– تحريك جسم واحد بين 500 يستغرق 0.2 مللي ثانية بدل 7.\n– التحديث ينزّل ما تغيّر فقط، لا النسخة غير المتصلة كلها التي تصل إلى 129 ميغابايت.\n\nالمحرر أيضًا يحمّل أقل عند فتحه."
+        }
+      },
+      {
+        "topic": {
+          "en": "Designs and object list",
+          "de": "Entwürfe und Objektliste",
+          "ar": "التصاميم وقائمة الأجسام"
+        },
+        "title": {
+          "en": "New design from selection",
+          "de": "Neuer Entwurf aus der Auswahl",
+          "ar": "تصميم جديد من التحديد"
+        },
+        "body": {
+          "en": "Turn selected parts into a design of their own without copying and pasting or duplicating and deleting the rest.\n\n– Choose New design from selection in the right-click menu, the title bar of the object list or the command search (Ctrl+K), and give it a name.\n– The new design keeps only the selected bodies as they stand, with their groups, folders, workspace settings and snap grid, and starts with a fresh history without attachments, notes or reference points.\n– The open design stays unchanged, and the new one lands where new designs go.",
+          "de": "Ausgewählte Teile lassen sich jetzt direkt als eigener Entwurf anlegen, ohne Kopieren und Einfügen oder Duplizieren und Löschen.\n\n– Wähle Neuer Entwurf aus der Auswahl im Rechtsklickmenü, in der Titelzeile der Objektliste oder in der Befehlssuche (Strg+K) und vergib einen Namen.\n– Der neue Entwurf übernimmt nur die gewählten Körper genau wie sie stehen, samt Gruppen, Ordnern, Arbeitsflächeneinstellungen und Raster, und startet mit leerem Verlauf ohne Anhänge, Notizen und Bezugspunkte.\n– Der offene Entwurf bleibt unverändert, und der neue landet dort, wo neue Entwürfe angelegt werden.",
+          "ar": "حوّل الأجزاء المحددة إلى تصميم مستقل مباشرةً دون نسخ ولصق أو تكرار وحذف الباقي.\n\n– اختر «تصميم جديد من التحديد» من قائمة النقر الأيمن أو شريط عنوان قائمة الأجسام أو البحث عن الأوامر (Ctrl+K)، ثم أعطه اسمًا.\n– يحتفظ التصميم الجديد بالأجسام المحددة فقط كما هي، مع مجموعاتها ومجلداتها وإعدادات مساحة العمل والشبكة، ويبدأ بسجل جديد دون مرفقات أو ملاحظات أو نقاط مرجعية.\n– يبقى التصميم المفتوح دون تغيير، ويُحفظ الجديد حيث تُحفظ التصاميم الجديدة."
+        },
+        "guide": {
+          "chapter": "shapes"
+        }
+      },
+      {
+        "topic": {
+          "en": "Designs and object list",
+          "de": "Entwürfe und Objektliste",
+          "ar": "التصاميم وقائمة الأجسام"
+        },
+        "title": {
+          "en": "Folders in the object list",
+          "de": "Ordner in der Objektliste",
+          "ar": "مجلدات في قائمة الأجسام"
+        },
+        "body": {
+          "en": "With many objects the list is easier to keep in order now. Select some and click the folder button in its title bar, or choose New folder from selection with a right click.\n\n– A folder only orders the list. Nothing is joined, and every object in it is selected and edited as before.\n– A click on the folder selects all it holds; its eye and padlock hide or lock them together.\n– Drag objects in and out, rename the folder, or remove it while the objects stay.\n\nCopies stay in the same folder, and folders are saved with the design.",
+          "de": "Mit vielen Objekten lässt sich die Liste jetzt besser ordnen. Wähle einige aus und klicke auf den Ordnerknopf in ihrer Titelzeile, oder wähle mit Rechtsklick Neuer Ordner aus der Auswahl.\n\n– Ein Ordner ordnet nur die Liste. Nichts wird verbunden, und jedes Objekt darin wählst und bearbeitest du wie bisher.\n– Ein Klick auf den Ordner wählt alles darin; sein Auge und Schloss blenden es gemeinsam aus oder sperren es.\n– Objekte ziehst du hinein und heraus, den Ordner kannst du umbenennen oder entfernen, die Objekte bleiben.\n\nKopien bleiben im selben Ordner, und Ordner werden mit dem Entwurf gespeichert.",
+          "ar": "صار ترتيب القائمة أسهل مع كثرة الأجسام. حدد بعضها وانقر زر المجلد في شريط عنوانها، أو اختر «مجلد جديد من التحديد» بالنقر الأيمن.\n\n– المجلد يرتب القائمة فقط. لا يُدمج شيء، وكل جسم فيه يُحدد ويُحرر كالمعتاد.\n– النقر على المجلد يحدد كل ما فيه، وتخفيها عينه أو يقفلها قفله معًا.\n– اسحب الأجسام إليه ومنه، وأعد تسميته، أو أزله مع بقاء الأجسام.\n\nتبقى النسخ في المجلد نفسه، وتُحفظ المجلدات مع التصميم."
+        },
+        "guide": {
+          "section": "objectList"
+        }
+      },
+      {
+        "topic": {
+          "en": "Designs and object list",
+          "de": "Entwürfe und Objektliste",
+          "ar": "التصاميم وقائمة الأجسام"
+        },
+        "title": {
+          "en": "A new folder right where you move a design",
+          "de": "Neuer Ordner direkt beim Verschieben",
+          "ar": "مجلد جديد مباشرة عند نقل التصميم"
+        },
+        "body": {
+          "en": "Choose \"Move to\" for a design, and the folder you want is not there yet: \"New folder\" at the bottom of the window makes it and puts the design straight into it.",
+          "de": "Du wählst bei einem Entwurf „Verschieben nach“, und den passenden Ordner gibt es noch nicht: „Neuer Ordner“ unten im Fenster legt ihn an und schiebt den Entwurf gleich hinein.",
+          "ar": "تختار «نقل إلى» لتصميم والمجلد المطلوب غير موجود بعد: «مجلد جديد» في أسفل النافذة ينشئه وينقل التصميم إليه مباشرة."
+        }
+      },
+      {
+        "topic": {
+          "en": "Sizes and measuring",
+          "de": "Maße und Messen",
+          "ar": "المقاسات والقياس"
+        },
+        "title": {
+          "en": "Pin more sizes: holes in groups, bores and selections",
+          "de": "Mehr Maße anheften: Löcher in Gruppen, Innendurchmesser, Auswahl",
+          "ar": "ثبّت مقاسات أكثر: الثقوب في المجموعات والقطر الداخلي والتحديد"
+        },
+        "body": {
+          "en": "– A pinned size of a part inside a group, such as a hole's diameter, stays on screen when the group is closed. A click on the number opens the group at that part.\n– The inner diameter of a round tube or ring can be pinned.\n– With several bodies selected, you can pin the overall size around them.",
+          "de": "– Ein angeheftetes Maß eines Teils in einer Gruppe, etwa der Durchmesser eines Lochs, bleibt auch bei geschlossener Gruppe stehen. Ein Klick auf die Zahl öffnet die Gruppe bei diesem Teil.\n– Der Innendurchmesser eines runden Rohrs oder Rings lässt sich anheften.\n– Bei mehreren gewählten Körpern kannst du das Gesamtmaß um sie herum anheften.",
+          "ar": "– المقاس المثبّت لجزء داخل مجموعة، مثل قطر ثقب، يبقى ظاهرًا حين تكون المجموعة مغلقة، والنقر على الرقم يفتح المجموعة عند ذلك الجزء.\n– يمكن تثبيت القطر الداخلي لأنبوب أو حلقة مستديرة.\n– عند تحديد عدة أجسام يمكنك تثبيت المقاس الكلي المحيط بها."
+        }
+      },
+      {
+        "topic": {
+          "en": "Sizes and measuring",
+          "de": "Maße und Messen",
+          "ar": "المقاسات والقياس"
+        },
+        "title": {
+          "en": "Tape measure: holes are easier to catch",
+          "de": "Maßband: Löcher lassen sich besser fassen",
+          "ar": "شريط القياس: التقاط الثقوب أسهل"
+        },
+        "body": {
+          "en": "On parts full of holes, such as a filament spool, the tape measure now ignores corners hidden behind the part and offers the centre of hexagon and other regular holes too.\n\nMeasurements are drawn slim, like pinned sizes.",
+          "de": "An Teilen voller Löcher, etwa einer Filamentspule, übergeht das Maßband jetzt verdeckte Ecken und bietet auch die Mitte von Sechskant- und anderen regelmäßigen Löchern an.\n\nMessungen werden schlank gezeichnet, wie angeheftete Maße.",
+          "ar": "في القطع المليئة بالثقوب، مثل بكرة الخيط، يتجاهل شريط القياس الآن الزوايا المخفية خلف القطعة ويعرض أيضًا مركز الثقوب السداسية وغيرها من الأشكال المنتظمة.\n\nتُرسم القياسات رفيعة مثل المقاسات المثبّتة."
+        },
+        "guide": {
+          "section": "tapeMeasure"
+        }
+      },
+      {
+        "topic": {
+          "en": "Stretch",
+          "de": "Strecken",
+          "ar": "المطّ"
+        },
+        "title": {
+          "en": "Stretch repeats a pattern, or takes a texture away",
+          "de": "Strecken wiederholt ein Muster oder nimmt eine Struktur weg",
+          "ar": "المطّ يكرّر النقش أو يزيل الملمس"
+        },
+        "body": {
+          "en": "Stretch has a new choice, Fill with, under Split.\n\n– Pattern: made longer through a honeycomb grip, knurling or ribs, a body no longer gets long stripes. layerling finds how far apart the pattern repeats behind the plane, staggered rows of cells included, and lays it in as often as fits, each copy drawn out a little so the length comes out exactly. If it is not found, set the spacing by hand.\n– Replace: keeps the length and takes a texture away. Place the plane on a plain ring and point the arrow at the texture: over the length you set, the body is replaced by the plain cut at the plane, so the wall comes back smooth with the same outline, ready for a new texture.\n\nCut, the drawn-out cut, stays the default.",
+          "de": "Strecken hat unter Teilen eine neue Wahl, Füllen mit.\n\n– Muster: Durch einen Wabengriff, eine Rändelung oder Rippen verlängert, bekommt ein Körper keine langen Streifen mehr. layerling findet, in welchem Abstand sich das Muster hinter der Ebene wiederholt, auch bei versetzten Zellreihen, und setzt es so oft ein, wie es passt, jede Kopie ein wenig gezogen, damit die Länge genau aufgeht. Wird der Abstand nicht gefunden, gibst du ihn von Hand ein.\n– Ersetzen: lässt die Länge, wie sie ist, und nimmt eine Struktur weg. Lege die Ebene auf einen glatten Ring und richte den Pfeil auf die Struktur: Auf der eingestellten Länge wird der Körper durch den glatten Schnitt an der Ebene ersetzt, die Wand ist wieder glatt, mit demselben Umriss, bereit für eine neue Struktur.\n\nSchnitt, der gezogene Schnitt, bleibt die Voreinstellung.",
+          "ar": "للمطّ خيار جديد ضمن التقسيم: الملء بـ.\n\n– النقش: عند إطالة جسم عبر مقبض سداسي أو تخريش أو أضلاع، لا تظهر بعد الآن خطوط طويلة. يجد layerling المسافة التي يتكرّر بها النقش خلف المستوى، حتى مع صفوف الخلايا المتداخلة، ويضعه بقدر ما يتّسع، مع مدّ كل نسخة قليلًا ليأتي الطول دقيقًا. إن لم يُعثر عليها، أدخل المسافة يدويًا.\n– الاستبدال: يحافظ على الطول ويزيل الملمس. ضع المستوى على حلقة ملساء ووجّه السهم نحو الملمس: على الطول الذي تحدّده يُستبدل الجسم بالمقطع الأملس عند المستوى، فيعود الجدار أملس بالمحيط نفسه، جاهزًا لملمس جديد.\n\nيبقى القطع، أي المقطع الممدود، هو الافتراضي."
+        },
+        "guide": {
+          "section": "splitting"
+        }
+      },
+      {
+        "topic": {
+          "en": "Hollow and lid",
+          "de": "Aushöhlen und Deckel",
+          "ar": "التجويف والغطاء"
+        },
+        "title": {
+          "en": "Hollow: a floor of its own and 48 shaped pockets",
+          "de": "Aushöhlen: eigener Boden und 48 Formfächer",
+          "ar": "التجويف: أرضية مستقلة و48 جيبًا مشكّلًا"
+        },
+        "body": {
+          "en": "– Own floor thickness makes the floor thicker or thinner than the walls.\n– A box takes up to 48 shaped pockets instead of 12.\n– A loose tray now fits through the mouth of a rounded box.",
+          "de": "– Mit „Eigene Bodenstärke“ wird der Boden dicker oder dünner als die Wände.\n– Eine Kiste nimmt bis zu 48 Formfächer statt 12.\n– Eine lose Schale passt jetzt durch die Öffnung einer abgerundeten Kiste.",
+          "ar": "– سماكة أرضية مستقلة تجعل الأرضية أسمك أو أرق من الجدران.\n– يتّسع الصندوق لما يصل إلى 48 جيبًا مشكّلًا بدل 12.\n– الصينية المنفصلة تمر الآن من فتحة الصندوق المستدير."
+        },
+        "guide": {
+          "section": "hollowing"
+        }
+      },
+      {
+        "topic": {
+          "en": "Hollow and lid",
+          "de": "Aushöhlen und Deckel",
+          "ar": "التجويف والغطاء"
+        },
+        "title": {
+          "en": "Lid: click bumps stay beside finger notches",
+          "de": "Deckel: Rastnasen bleiben neben Fingerkerben",
+          "ar": "الغطاء: نتوءات التثبيت تبقى بجوار فتحات الأصابع"
+        },
+        "body": {
+          "en": "A bump whose spot lies behind a finger notch now moves along its side instead of being left out.",
+          "de": "Eine Rastnase, deren Platz hinter einer Fingerkerbe liegt, rückt jetzt an ihrer Seite weiter, statt wegzufallen.",
+          "ar": "النتوء الذي يقع مكانه خلف فتحة الإصبع ينتقل الآن على جانبه بدل أن يُحذف."
+        },
+        "guide": {
+          "section": "lid"
+        }
+      },
+      {
+        "topic": {
+          "en": "Building parts and Wall-System",
+          "de": "Bauteile und Wall-System",
+          "ar": "قطع البناء ونظام الحائط"
+        },
+        "title": {
+          "en": "Building parts come apart, signs read from both sides",
+          "de": "Bauteile zerlegen, Schilder beidseitig beschriften",
+          "ar": "تفكيك قطع البناء ولافتات تُقرأ من الجانبين"
+        },
+        "body": {
+          "en": "– Separate Parts takes a door, window, shop front or sign apart into one body per colour, to recolour, texture or print on its own.\n– Hanging signs can carry their text on both sides.\n– The bay window's muntin rows reach all three windows.",
+          "de": "– „Teile trennen“ zerlegt Tür, Fenster, Ladenfront oder Schild in einen Körper je Farbe, zum Umfärben, Strukturieren oder einzeln Drucken.\n– Hängeschilder können ihren Text auf beiden Seiten tragen.\n– Die Sprossen des Erkerfensters reichen über alle drei Fenster.",
+          "ar": "– «فصل الأجزاء» يفكّك الباب أو النافذة أو واجهة المتجر أو اللافتة إلى جسم لكل لون، لإعادة تلوينه أو إضافة ملمس أو طباعته وحده.\n– يمكن للافتات المعلّقة أن تحمل نصها على الجانبين.\n– قضبان النافذة البارزة تمتد الآن على نوافذها الثلاث."
+        }
+      },
+      {
+        "topic": {
+          "en": "Building parts and Wall-System",
+          "de": "Bauteile und Wall-System",
+          "ar": "قطع البناء ونظام الحائط"
+        },
+        "title": {
+          "en": "Wall-System: Slot Back and Slot Peg",
+          "de": "Wall-System: Slot Back und Slot Peg",
+          "ar": "نظام الحائط: ظهر بشقوق ووتد للشقوق"
+        },
+        "body": {
+          "en": "For walls with a 25 mm grid whose parts slide down onto round pegs: draw your holder on the Slot Back and screw the matching Slot Peg to the wall. A test print against a real wall is still to be made.",
+          "de": "Für Wände im 25-mm-Raster, deren Teile von oben auf runde Zapfen rutschen: Zeichne deinen Halter auf den Slot Back und schraube den passenden Slot Peg an die Wand. Ein Probedruck an einer echten Wand steht noch aus.",
+          "ar": "للجدران ذات شبكة 25 ملم التي تنزلق قطعها على أوتاد مستديرة: ارسم حاملك على الظهر ذي الشقوق وثبّت الوتد المطابق بالبراغي على الحائط. لم تُجرَّب بعد بطباعة على جدار حقيقي."
+        },
+        "guide": {
+          "section": "skadis"
+        }
+      },
+      {
+        "topic": {
+          "en": "Surfaces and plant pot",
+          "de": "Oberflächen und Blumentopf",
+          "ar": "الأسطح وأصيص النبات"
+        },
+        "title": {
+          "en": "Copy a texture with Alt+C and Alt+V",
+          "de": "Struktur kopieren mit Alt+C und Alt+V",
+          "ar": "انسخ الملمس بـ Alt+C وAlt+V"
+        },
+        "body": {
+          "en": "Alt+C copies the texture of the selected body, Alt+V puts it onto every selected body, with one Undo for all. Grooves and knurling now also go onto a pointed cone.",
+          "de": "Alt+C kopiert die Struktur des gewählten Körpers, Alt+V bringt sie auf alle gewählten Körper, mit einem einzigen Rückgängig. Rillen und Rändelung gehen jetzt auch auf einen spitzen Kegel.",
+          "ar": "ينسخ Alt+C ملمس الجسم المحدد، ويضعه Alt+V على كل الأجسام المحددة مع تراجع واحد للجميع. الأخاديد والتخريش تعمل الآن على المخروط المدبّب أيضًا."
+        },
+        "guide": {
+          "section": "surfaceTexture"
+        }
+      },
+      {
+        "topic": {
+          "en": "Surfaces and plant pot",
+          "de": "Oberflächen und Blumentopf",
+          "ar": "الأسطح وأصيص النبات"
+        },
+        "title": {
+          "en": "Plant pot: place the recesses for feet",
+          "de": "Blumentopf: Mulden für Füße genau setzen",
+          "ar": "أصيص النبات: حدّد موضع تجاويف الأرجل"
+        },
+        "body": {
+          "en": "Foot circle diameter and start angle put the recesses where you want them, like the drain holes, from 2 mm across.",
+          "de": "Fußkreis-Durchmesser und Startwinkel setzen die Mulden dorthin, wo du sie willst, wie die Ablauflöcher, ab 2 mm Durchmesser.",
+          "ar": "قطر دائرة الأرجل وزاوية البداية يضعان التجاويف حيث تريد، مثل ثقوب التصريف، ابتداءً من قطر 2 ملم."
+        },
+        "guide": {
+          "section": "vase"
+        }
+      },
+      {
+        "topic": {
+          "en": "Shapes and tools",
+          "de": "Formen und Werkzeuge",
+          "ar": "الأشكال والأدوات"
+        },
+        "title": {
+          "en": "Align faces: the ends of capsules and rounded corners",
+          "de": "Flächen ausrichten: Kapselenden und abgerundete Ecken",
+          "ar": "محاذاة الأوجه: أطراف الكبسولات والزوايا المستديرة"
+        },
+        "body": {
+          "en": "Putting the round end of one capsule exactly over the end of another, even a turned one, now takes two clicks.\n\n– Same axis takes the round end of a capsule and a rounded corner as a round face. Before, the straight sides next to it got in the way and nothing was found.\n– Point to point also offers the middle of a round stretch of an edge, such as the middle of a capsule's end. Point near it and the dot shows it. So the tip or base of a cone goes onto the end of a capsule, even when its two ends differ in size.",
+          "de": "Das runde Ende einer Kapsel genau über das Ende einer anderen zu setzen, auch einer gedrehten, geht jetzt mit zwei Klicks.\n\n– Gleiche Achse nimmt das runde Ende einer Kapsel und eine abgerundete Ecke als runde Fläche. Bisher störten die geraden Seiten daneben, und es wurde nichts gefunden.\n– Punkt auf Punkt bietet auch die Mitte eines runden Stücks einer Kante an, etwa die Mitte eines Kapselendes. Zeige in ihre Nähe, dann zeigt der Punkt sie an. So kommt die Spitze oder der Fuß eines Kegels auf das Ende einer Kapsel, auch wenn ihre Enden verschieden groß sind.",
+          "ar": "صار وضع الطرف المستدير لكبسولة فوق طرف كبسولة أخرى تمامًا، حتى لو كانت مُدارة، يتمّ بنقرتين.\n\n– المحور نفسه يعدّ الطرف المستدير للكبسولة والزاوية المستديرة وجهًا مستديرًا. في السابق كانت الجوانب المستقيمة المجاورة تعيق ذلك فلم يُعثر على شيء.\n– نقطة إلى نقطة تعرض أيضًا منتصف الجزء المستدير من الحافة، مثل منتصف طرف الكبسولة. أشر بالقرب منه فتُظهره النقطة. هكذا يوضع رأس المخروط أو قاعدته على طرف الكبسولة، حتى لو اختلف حجم طرفيها."
+        },
+        "guide": {
+          "section": "layFlat"
+        }
+      },
+      {
+        "topic": {
+          "en": "Shapes and tools",
+          "de": "Formen und Werkzeuge",
+          "ar": "الأشكال والأدوات"
+        },
+        "title": {
+          "en": "Wing nuts and star knobs in your own size",
+          "de": "Flügelmuttern und Sterngriffe in deiner Größe",
+          "ar": "صواميل بجناحين ومقابض نجمية بالمقاس الذي تريده"
+        },
+        "body": {
+          "en": "The grip of a wing or star knob nut was always five times as wide as the thread. Now you shape it, and the thread stays as it is.\n\n– Wing nut: span and wing width.\n– Star knob nut: knob diameter, points (3 to 12) and notch width.\n– Screws with a wing head or star knob: width, points and notches too, and the head can be smaller than before.",
+          "de": "Der Griff einer Flügel- oder Sterngriffmutter war immer fünfmal so breit wie das Gewinde. Jetzt formst du ihn selbst, und das Gewinde bleibt, wie es ist.\n\n– Flügelmutter: Spannweite und Flügelbreite.\n– Sterngriffmutter: Griffdurchmesser, Zacken (3 bis 12) und Kerbenbreite.\n– Schrauben mit Flügelkopf oder Sterngriff: ebenso Breite, Zacken und Kerben, und der Kopf darf kleiner sein als bisher.",
+          "ar": "كان مقبض الصامولة بجناحين أو بالمقبض النجمي دائمًا بعرض خمسة أضعاف اللولب. أنت الآن تشكّله، ويبقى اللولب كما هو.\n\n– الصامولة بجناحين: المسافة بين الطرفين وعرض الجناحين.\n– صامولة المقبض النجمي: قطر المقبض وعدد الرؤوس (من 3 إلى 12) وعرض الحزوز.\n– البراغي برأس بجناحين أو مقبض نجمي: العرض والرؤوس والحزوز أيضًا، ويمكن أن يكون الرأس أصغر من قبل."
+        }
+      },
+      {
+        "topic": {
+          "en": "Shapes and tools",
+          "de": "Formen und Werkzeuge",
+          "ar": "الأشكال والأدوات"
+        },
+        "title": {
+          "en": "Up stays up: rotation arrows with the plate",
+          "de": "Oben bleibt oben: Drehpfeile an der Platte",
+          "ar": "الأعلى يبقى أعلى: أسهم الدوران مع اللوح"
+        },
+        "body": {
+          "en": "The curved arrows turn with the shape, so on a tilted body they no longer point the way the plate does.\n\nThe settings now have \"Rotation arrows stay with the plate\": the arrows turn about the plate's axes, and a number typed at an arrow turns the shape by that much. The size handles stay with the shape. It is off unless you set it.",
+          "de": "Die Drehpfeile drehen sich mit dem Körper, bei einem gekippten zeigen sie nicht mehr so wie die Platte.\n\nIn den Einstellungen gibt es jetzt „Drehpfeile an der Platte ausrichten“: Die Pfeile drehen um die Achsen der Platte, und eine an einem Pfeil eingegebene Zahl dreht den Körper um so viel weiter. Die Maß-Anfasser bleiben am Körper. Aus, bis du es einschaltest.",
+          "ar": "تدور الأسهم المنحنية مع الشكل، فعلى جسم مائل لا تعود تشير كما يشير اللوح.\n\nفي الإعدادات الآن «أسهم الدوران تبقى مع اللوح»: تدور الأسهم حول محاور اللوح، والرقم المكتوب عند سهم يدير الشكل بهذا المقدار. مقابض القياس تبقى مع الشكل. معطّل ما لم تفعّله."
+        }
+      },
+      {
+        "topic": {
+          "en": "Shapes and tools",
+          "de": "Formen und Werkzeuge",
+          "ar": "الأشكال والأدوات"
+        },
+        "title": {
+          "de": "Gridfinity: Schalen zum Stapeln",
+          "en": "Gridfinity: trays that stack",
+          "ar": "Gridfinity: صوانٍ قابلة للتكديس"
+        },
+        "body": {
+          "de": "Unter der Höhe einer Schale gibt es jetzt den Schalter „Stapelbar“. Damit bekommt sie den Stapelrand eines Behälters und einen hohlen Fuß, sodass eine Schale oder ein Behälter gleicher Größe in ihrem Rand steht und nicht rutscht.\n\nDer Fuß ist nur so dick wie die Wand, und er läuft auch unter einer offenen Seite weiter, sodass eine vorne offene Schale auf einer geschlossenen steht.",
+          "en": "Below a tray's height there is a switch, \"Stacking rim\". It gives the tray a bin's stacking lip and a hollow foot, so a tray or bin of its size stands in its lip and does not slide.\n\nThe foot is only as thick as the wall, and it runs on under an open side, so a tray open at the front stands on a closed one.",
+          "ar": "تحت ارتفاع الصينية يوجد الآن مفتاح «قابلة للتكديس». يمنح الصينية حافة التكديس الخاصة بالصندوق وقدمًا مجوفة، فتقف صينية أو صندوق بالمقاس نفسه داخل حافتها ولا ينزلق. المفتاح معطّل ما لم تفعّله."
+        },
+        "guide": {
+          "section": "gridfinity"
+        }
+      },
+      {
+        "topic": {
+          "en": "Shapes and tools",
+          "de": "Formen und Werkzeuge",
+          "ar": "الأشكال والأدوات"
+        },
+        "title": {
+          "en": "Cable channel goes round loose holes",
+          "de": "Kabelkanal weicht losen Aussparungen aus",
+          "ar": "قناة الكابل تلتف حول الثقوب غير المجمّعة"
+        },
+        "body": {
+          "en": "A hole placed over a body but not yet grouped with it is now kept clear of the channel.",
+          "de": "Eine Aussparung, die über dem Körper liegt, aber noch nicht gruppiert ist, umgeht der Kanal jetzt.",
+          "ar": "الثقب الموضوع فوق الجسم دون تجميعه معه تتجنّبه القناة الآن."
+        },
+        "guide": {
+          "section": "cableChannel"
+        }
+      },
+      {
+        "topic": {
+          "en": "Import and export",
+          "de": "Import und Export",
+          "ar": "الاستيراد والتصدير"
+        },
+        "title": {
+          "en": "Export: keep overlapping bodies as they are",
+          "de": "Export: überlappende Körper unverändert lassen",
+          "ar": "التصدير: إبقاء الأجسام المتداخلة كما هي"
+        },
+        "body": {
+          "en": "Where bodies overlap, an STL, 3MF or OBJ joins those of one colour, and of two colours the earlier one leaves room for the later, so that no place belongs to two bodies. That is right for printing, but it cuts into a body you want whole, for another program or as parts that pass through each other.\n\nThe export window now has the tick box \"Keep overlapping bodies as they are\": every body is written whole, as it stands, in its own colour. Holes still cut. Slicers may warn about the overlap; the box is off unless you set it.",
+          "de": "Wo Körper sich überlappen, vereint eine STL, 3MF oder OBJ die einer Farbe, und bei zwei Farben macht der frühere dem späteren Platz, damit keine Stelle zwei Körpern gehört. Für den Druck ist das richtig, es schneidet aber in einen Körper, den du ganz brauchst: für ein anderes Programm oder als Teile, die sich durchdringen.\n\nDas Exportfenster hat jetzt das Häkchen „Überlappende Körper unverändert lassen“: Jeder Körper wird ganz geschrieben, so wie er steht, in seiner Farbe. Bohrungen schneiden weiterhin. Slicer können vor der Überlappung warnen; das Häkchen ist aus, bis du es setzt.",
+          "ar": "حيث تتداخل الأجسام، يدمج ملف STL أو 3MF أو OBJ الأجسام ذات اللون الواحد، ومع لونين يُفسح الجسم الأسبق مكانًا للّاحق، حتى لا ينتمي موضع إلى جسمين. هذا صحيح للطباعة، لكنه يقطع جسمًا تريده كاملًا، لبرنامج آخر أو كأجزاء يخترق بعضها بعضًا.\n\nفي نافذة التصدير الآن خانة «إبقاء الأجسام المتداخلة كما هي»: يُكتب كل جسم كاملًا كما هو وبلونه. الثقوب ما زالت تقطع. قد تحذّر برامج التقطيع من التداخل؛ الخانة غير مفعّلة ما لم تفعّلها."
+        }
+      },
+      {
+        "topic": {
+          "en": "Import and export",
+          "de": "Import und Export",
+          "ar": "الاستيراد والتصدير"
+        },
+        "title": {
+          "en": "Scanned pictures come in at their real size",
+          "de": "Gescannte Bilder kommen in Originalgröße",
+          "ar": "الصور الممسوحة تُستورد بحجمها الحقيقي"
+        },
+        "body": {
+          "en": "Leave the width empty on import, and a PNG or JPG with a scan resolution is as wide as on paper. You can also drag files from your computer onto the 3D view.",
+          "de": "Lass beim Import die Breite leer, dann ist ein PNG oder JPG mit Scan-Auflösung so breit wie auf dem Papier. Dateien kannst du auch vom Computer auf die 3D-Ansicht ziehen.",
+          "ar": "اترك العرض فارغًا عند الاستيراد، فتأتي صورة PNG أو JPG التي تحمل دقة المسح بعرضها على الورق. ويمكنك أيضًا سحب الملفات من حاسوبك إلى العرض ثلاثي الأبعاد."
+        }
+      },
+      {
+        "topic": {
+          "en": "Keyboard and fixes",
+          "de": "Tasten und Korrekturen",
+          "ar": "لوحة المفاتيح والإصلاحات"
+        },
+        "title": {
+          "ar": "المفاتيح في الصفحة الرئيسية لا تغيّر التصميم بعد الآن",
+          "de": "Tasten auf der Startseite ändern keinen Entwurf mehr",
+          "en": "Keys on the start page no longer change a design"
+        },
+        "body": {
+          "en": "On the start page, Delete, Ctrl+Z or a tool's letter still reached the design last open behind it and changed it unseen. Now the editor's keys act only while the editor is in front.\n\nEscape puts down the tape measure, the section view or a tool window and keeps your selection, Ctrl+S saves from the guide and the other windows, and [ and ] set the brush size with AltGr too.",
+          "de": "Auf der Startseite erreichten Entf, Strg+Z oder der Buchstabe eines Werkzeugs noch den zuletzt geöffneten Entwurf dahinter und änderten ihn unbemerkt. Jetzt wirken die Tasten des Editors nur, solange er vorne ist.\n\nEscape legt Maßband, Schnittansicht oder ein Werkzeugfenster weg und lässt die Auswahl stehen, Strg+S speichert auch aus der Anleitung und den anderen Fenstern, und [ und ] stellen die Pinselgröße auch mit AltGr ein.",
+          "ar": "في الصفحة الرئيسية كانت مفاتيح Delete وCtrl+Z وحرف الأداة تصل إلى آخر تصميم مفتوح خلفها وتغيّره دون أن تراه. الآن تعمل مفاتيح المحرر فقط حين يكون في الأمام.\n\nيُغلق Escape شريط القياس أو عرض المقطع أو نافذة أداة ويُبقي تحديدك، ويحفظ Ctrl+S من الدليل والنوافذ الأخرى أيضًا، ويضبط [ و ] حجم الفرشاة مع AltGr كذلك."
+        }
+      },
+      {
+        "topic": {
+          "en": "Keyboard and fixes",
+          "de": "Tasten und Korrekturen",
+          "ar": "لوحة المفاتيح والإصلاحات"
+        },
+        "title": {
+          "en": "Smaller fixes",
+          "de": "Kleinere Korrekturen",
+          "ar": "إصلاحات أصغر"
+        },
+        "body": {
+          "en": "– A locked group now says why it cannot be ungrouped.\n– A twist on a round body, which cannot be seen, is explained.\n– The 3D mouse moves the view only while layerling is in front.\n– Earlier versions scrolls again.\n– A group inside a group no longer draws a line across a flat top.",
+          "de": "– Eine gesperrte Gruppe sagt jetzt, warum sie sich nicht auflösen lässt.\n– Eine Verdrehung an einem runden Körper, die man nicht sieht, wird erklärt.\n– Die 3D-Maus bewegt die Ansicht nur, solange layerling vorne ist.\n– „Frühere Versionen“ lässt sich wieder scrollen.\n– Eine Gruppe in einer Gruppe zeichnet keine Linie mehr quer über eine ebene Oberseite.",
+          "ar": "– المجموعة المقفلة تقول الآن لماذا لا يمكن فك تجميعها.\n– يُشرح الآن سبب عدم ظهور اللفّ على جسم مستدير.\n– الفأرة ثلاثية الأبعاد تحرّك العرض فقط حين يكون layerling في الأمام.\n– نافذة «النسخ السابقة» تقبل التمرير من جديد.\n– المجموعة داخل مجموعة لم تعد ترسم خطًا فوق سطح علوي مستوٍ."
+        }
+      }
+    ]
+  },
+  {
     "version": "1.194.0",
     "items": [
       {
