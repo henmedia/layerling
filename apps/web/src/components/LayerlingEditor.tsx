@@ -4148,10 +4148,11 @@ export function LayerlingEditor({
   const [exportKeepOverlaps, setExportKeepOverlaps] = useState(false);
   const exportKeepOverlapsRef = useRef(exportKeepOverlaps);
   exportKeepOverlapsRef.current = exportKeepOverlaps;
-  // The editor stays mounted behind the start page, so the next design would inherit the tick (Antigravity on #2489).
+  // The editor stays mounted behind the start page, so a design opened from there again would still have the tick
+  // (Antigravity on #2489).
   useEffect(() => {
     setExportKeepOverlaps(false);
-  }, [projectId]);
+  }, [projectId, editorOpen]);
   /** The window for fonts of one's own (#customFonts), opened from a text's font select. */
   const [fontManagerOpen, setFontManagerOpen] = useState(false);
   // A font that came or went changes the font select and maybe the letters drawn: draw again.
