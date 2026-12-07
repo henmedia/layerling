@@ -5073,6 +5073,7 @@ export const MESSAGES_SL: Partial<Record<MessageKey, string>> = {
   "error.objBroken": "Datoteka OBJ vsebuje napačno geometrijo (neveljavna oglišča, ploskve ali indeksi).",
   "error.stlEmpty": "Datoteka STL ne vsebuje berljive geometrije.",
   "error.threemfUnzip": "Datoteke 3MF ni bilo mogoče razpakirati. Je poškodovana?",
+  "error.threemfZeroBytes": "Datoteka 3MF je prazna (0 bajtov). Tako ostane datoteka izvoza, ki se ni končal: izvozi jo znova.",
   "error.threemfEmpty": "Datoteka 3MF ne vsebuje berljivega modela 3D.",
   "error.threemfBroken": "Datoteka 3MF vsebuje napačne podatke.",
   "error.stepRead": "Datoteke STEP ni bilo mogoče prebrati.",

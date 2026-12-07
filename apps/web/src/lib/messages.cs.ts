@@ -6590,6 +6590,7 @@ export const MESSAGES_CS: Record<MessageKey, string> = {
   "error.objBroken": "OBJ obsahuje chybnou geometrii (neplatné vrcholy, plochy nebo indexy).",
   "error.stlEmpty": "STL neobsahuje čitelnou geometrii.",
   "error.threemfUnzip": "3MF se nepodařilo rozbalit. Není soubor poškozený?",
+  "error.threemfZeroBytes": "Soubor 3MF je prázdný (0 bajtů). Takový zůstane po exportu, který nedoběhl: exportuj ho znovu.",
   "error.threemfEmpty": "3MF neobsahuje čitelný 3D model.",
   "error.threemfBroken": "3MF obsahuje chybná data.",
   "error.stepRead": "STEP se nepodařilo přečíst.",

@@ -6773,6 +6773,7 @@ export const MESSAGES_RU: Partial<Record<MessageKey, string>> = {
   "error.objBroken": "В файле OBJ повреждённая геометрия (недопустимые вершины, грани или индексы).",
   "error.stlEmpty": "В файле STL нет читаемой геометрии.",
   "error.threemfUnzip": "Файл 3MF не удалось распаковать. Возможно, он повреждён?",
+  "error.threemfZeroBytes": "Файл 3MF пуст (0 байт). Таким остаётся файл экспорта, который не завершился: экспортируй его ещё раз.",
   "error.threemfEmpty": "В файле 3MF нет читаемой 3D-модели.",
   "error.threemfBroken": "В файле 3MF повреждённые данные.",
   "error.stepRead": "Файл STEP не удалось прочитать.",

@@ -580,7 +580,9 @@ function combineTransforms(outer: Matrix4x3, inner: Matrix4x3): Matrix4x3 {
 }
 
 function readPackage(buffer: ArrayBuffer, options: ThreeMfReadOptions = {}) {
-  // 1. Unzip
+  // 1. Unzip. A file of 0 bytes is not damaged but empty: Chrome and Edge make the file when it is picked, and an export
+  // that gave up after that left it so (#2510).
+  if (buffer.byteLength === 0) throw new Error("3MF file is empty (0 bytes)");
   let files: ReturnType<typeof unzipSync>;
   try {
     files = unzipSync(new Uint8Array(buffer));

@@ -139,6 +139,7 @@ export const ERROR_RULES: ErrorRule[] = [
   { pattern: /^OBJ /i, key: "error.objBroken" },
   { pattern: /^STL (has no readable geometry|geometry is empty)/i, key: "error.stlEmpty" },
   { pattern: /3MF file could not be unzipped/i, key: "error.threemfUnzip" },
+  { pattern: /3MF file is empty \(0 bytes\)/i, key: "error.threemfZeroBytes" },
   { pattern: /3MF file (does not contain|contains no readable)/i, key: "error.threemfEmpty" },
   { pattern: /^3MF /i, key: "error.threemfBroken" },
   { pattern: /Could not read STEP/i, key: "error.stepRead" },

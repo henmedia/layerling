@@ -57,13 +57,19 @@ function invertedManifold(runtime: ManifoldToplevel, source: ManifoldSolid) {
  * apart into its outer skin and an inward-facing cavity; a union would fill
  * that cavity, so only the outward-facing bodies are united and the cavities
  * are cut back out afterwards.
+ *
+ * Skins without thickness left in an imported mesh (#2510: a painted roof of 111,000 triangles with nine flat pieces
+ * thinner than a micrometre beside it) are neither bodies nor cavities: united with the body they held the kernel
+ * for more than ten minutes, and the export of the roof with six pin holes gave up after three. They stay in the
+ * mesh as they were, and a cut through it takes a quarter of a second.
  */
 export function unionSplitManifoldComponents(runtime: ManifoldToplevel, source: ManifoldSolid) {
   const components = source.decompose();
   const created: ManifoldSolid[] = [...components];
   try {
-    const bodies = components.filter((component) => component.volume() > 0);
-    const cavities = components.filter((component) => component.volume() < 0);
+    const solidPieces = components.filter((component) => Math.abs(component.volume()) * 2 > component.surfaceArea() * UNION_SKIN_THICKNESS);
+    const bodies = solidPieces.filter((component) => component.volume() > 0);
+    const cavities = solidPieces.filter((component) => component.volume() < 0);
     if (bodies.length <= 1) {
       return { solid: source, created: components };
     }
@@ -161,6 +167,8 @@ export function splitByPlaneClearOfFaces(solid: ManifoldSolid, normal: [number, 
 
 /** Thinner than this (in mm, roughly volume over half the surface) a piece is a skin, not a body. */
 const SLIVER_THICKNESS = 1e-5;
+/** The same for the pieces a union joins (#2510): the skins there were up to a tenth of a micrometre thick. */
+const UNION_SKIN_THICKNESS = 1e-3;
 
 /**
  * Drops the zero-thickness skins a cut leaves behind. A plane lying exactly on

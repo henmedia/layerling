@@ -6619,6 +6619,7 @@ export const MESSAGES_EN = {
   "error.objBroken": "The OBJ file contains faulty geometry (invalid vertices, faces or indices).",
   "error.stlEmpty": "The STL file contains no readable geometry.",
   "error.threemfUnzip": "The 3MF file could not be unzipped. Is it damaged?",
+  "error.threemfZeroBytes": "The 3MF file is empty (0 bytes). An export that did not finish leaves its file like this: export it again.",
   "error.threemfEmpty": "The 3MF file contains no readable 3D model.",
   "error.threemfBroken": "The 3MF file contains faulty data.",
   "error.stepRead": "The STEP file could not be read.",

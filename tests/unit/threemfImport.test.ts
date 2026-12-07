@@ -80,6 +80,10 @@ const BAMBU_TWO_OBJECTS = package3mf({
 });
 
 describe("importedShapesFrom3mf", () => {
+  it("calls a file of 0 bytes empty, not damaged (#2510)", () => {
+    expect(() => importedShapesFrom3mf("roof.3mf", new ArrayBuffer(0))).toThrow("3MF file is empty (0 bytes)");
+  });
+
   it("brings each object of the build in as its own body, even in one colour", () => {
     const result = importedShapesFrom3mf("trays.3mf", BAMBU_TWO_OBJECTS);
     expect(result.split).toBe(true);

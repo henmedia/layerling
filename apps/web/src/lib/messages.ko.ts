@@ -6595,6 +6595,7 @@ export const MESSAGES_KO: Partial<Record<MessageKey, string>> = {
   "error.objBroken": "OBJ 파일에 잘못된 형상(유효하지 않은 꼭짓점, 면 또는 인덱스)이 포함되어 있습니다.",
   "error.stlEmpty": "STL 파일에 읽을 수 있는 형상이 없습니다.",
   "error.threemfUnzip": "3MF 파일의 압축을 풀 수 없습니다. 파일이 손상되었는지 확인하세요.",
+  "error.threemfZeroBytes": "3MF 파일이 비어 있습니다(0바이트). 끝나지 않은 내보내기는 이런 파일을 남깁니다. 다시 내보내세요.",
   "error.threemfEmpty": "3MF 파일에 읽을 수 있는 3D 모델이 없습니다.",
   "error.threemfBroken": "3MF 파일에 손상된 데이터가 포함되어 있습니다.",
   "error.stepRead": "STEP 파일을 읽을 수 없습니다.",

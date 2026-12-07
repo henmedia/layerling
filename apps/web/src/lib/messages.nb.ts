@@ -6595,6 +6595,7 @@ export const MESSAGES_NB: Partial<Record<MessageKey, string>> = {
   "error.objBroken": "OBJ-filen inneholder feilaktig geometri (ugyldige hjørnepunkter, flater eller indekser).",
   "error.stlEmpty": "STL-filen inneholder ingen lesbar geometri.",
   "error.threemfUnzip": "3MF-filen kunne ikke pakkes ut. Er den skadet?",
+  "error.threemfZeroBytes": "3MF-filen er tom (0 byte). Slik blir filen etter en eksport som ikke ble ferdig: eksporter den på nytt.",
   "error.threemfEmpty": "3MF-filen inneholder ingen lesbar 3D-modell.",
   "error.threemfBroken": "3MF-filen inneholder feilaktige data.",
   "error.stepRead": "STEP-filen kunne ikke leses.",

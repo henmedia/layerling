@@ -6676,6 +6676,7 @@ export const MESSAGES_IT: Partial<Record<MessageKey, string>> = {
   "error.objBroken": "Il file OBJ contiene geometrie difettose (vertici, facce o indici non validi).",
   "error.stlEmpty": "Il file STL non contiene geometrie leggibili.",
   "error.threemfUnzip": "Impossibile estrarre il file 3MF. Potrebbe essere danneggiato.",
+  "error.threemfZeroBytes": "Il file 3MF è vuoto (0 byte). Un'esportazione non portata a termine lascia così il suo file: esportalo di nuovo.",
   "error.threemfEmpty": "Il file 3MF non contiene un modello 3D leggibile.",
   "error.threemfBroken": "Il file 3MF contiene dati difettosi.",
   "error.stepRead": "Impossibile leggere il file STEP.",

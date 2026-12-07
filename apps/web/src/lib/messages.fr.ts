@@ -6598,6 +6598,7 @@ export const MESSAGES_FR: Partial<Record<MessageKey, string>> = {
   "error.objBroken": "Le fichier OBJ contient une géométrie défectueuse (sommets, faces ou indices invalides).",
   "error.stlEmpty": "Le fichier STL ne contient aucune géométrie lisible.",
   "error.threemfUnzip": "Le fichier 3MF n'a pas pu être décompressé. Est-il endommagé ?",
+  "error.threemfZeroBytes": "Le fichier 3MF est vide (0 octet). Une exportation qui n'a pas abouti laisse son fichier ainsi : exporte-le à nouveau.",
   "error.threemfEmpty": "Le fichier 3MF ne contient aucun modèle 3D lisible.",
   "error.threemfBroken": "Le fichier 3MF contient des données erronées.",
   "error.stepRead": "Le fichier STEP n'a pas pu être lu.",

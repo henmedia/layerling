@@ -15,6 +15,12 @@ describe("error messages for people", () => {
     expect(localizedError("OBJ contains a degenerate face")).toBe(MESSAGES_DE["error.objBroken"]);
   });
 
+  it("says a 3MF of 0 bytes is empty, not damaged (#2510)", () => {
+    setLanguage("de");
+    expect(localizedError("3MF file is empty (0 bytes)")).toBe(MESSAGES_DE["error.threemfZeroBytes"]);
+    expect(localizedError("3MF file could not be unzipped — is the file corrupt?")).toBe(MESSAGES_DE["error.threemfUnzip"]);
+  });
+
   it("shows the kernel's errors for Hirth joints, Gridfinity, STEP bodies, profiles, lofts and flat exports in German", () => {
     setLanguage("de");
     const cases: Array<[string, keyof typeof MESSAGES_DE]> = [

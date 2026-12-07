@@ -6595,6 +6595,7 @@ export const MESSAGES_FI: Partial<Record<MessageKey, string>> = {
   "error.objBroken": "OBJ-tiedosto sisältää virheellistä geometriaa (virheellisiä kärkiä, pintoja tai indeksejä).",
   "error.stlEmpty": "STL-tiedosto ei sisällä luettavaa geometriaa.",
   "error.threemfUnzip": "3MF-tiedostoa ei voitu purkaa. Onko se vioittunut?",
+  "error.threemfZeroBytes": "3MF-tiedosto on tyhjä (0 tavua). Tällaisen tiedoston jättää vienti, joka ei valmistunut: vie se uudelleen.",
   "error.threemfEmpty": "3MF-tiedosto ei sisällä luettavaa 3D-mallia.",
   "error.threemfBroken": "3MF-tiedosto sisältää virheellistä tietoa.",
   "error.stepRead": "STEP-tiedostoa ei voitu lukea.",

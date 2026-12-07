@@ -6595,6 +6595,7 @@ export const MESSAGES_MS: Partial<Record<MessageKey, string>> = {
   "error.objBroken": "Fail OBJ mengandungi geometri yang rosak (bucu, permukaan atau indeks tidak sah).",
   "error.stlEmpty": "Fail STL tidak mengandungi geometri yang boleh dibaca.",
   "error.threemfUnzip": "Fail 3MF tidak dapat diekstrak. Adakah fail itu rosak?",
+  "error.threemfZeroBytes": "Fail 3MF kosong (0 bait). Eksport yang tidak selesai meninggalkan failnya begini: eksport semula.",
   "error.threemfEmpty": "Fail 3MF tidak mengandungi model 3D yang boleh dibaca.",
   "error.threemfBroken": "Fail 3MF mengandungi data yang rosak.",
   "error.stepRead": "Fail STEP tidak dapat dibaca.",

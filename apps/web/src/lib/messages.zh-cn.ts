@@ -6603,6 +6603,7 @@ export const MESSAGES_ZH_CN: Partial<Record<MessageKey, string>> = {
   "error.objBroken": "OBJ 文件包含有问题的几何体（顶点、面或索引无效）。",
   "error.stlEmpty": "STL 文件不包含可读取的几何体。",
   "error.threemfUnzip": "无法解压 3MF 文件。文件是否已损坏？",
+  "error.threemfZeroBytes": "3MF 文件是空的（0 字节）。导出未完成时会留下这样的文件：请重新导出。",
   "error.threemfEmpty": "3MF 文件不包含可读取的 3D 模型。",
   "error.threemfBroken": "3MF 文件包含有问题的数据。",
   "error.stepRead": "无法读取 STEP 文件。",

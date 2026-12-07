@@ -6618,6 +6618,7 @@ export const MESSAGES_DE: Record<MessageKey, string> = {
   "error.objBroken": "Die OBJ-Datei enthält fehlerhafte Geometrie (ungültige Punkte, Flächen oder Indizes).",
   "error.stlEmpty": "Die STL-Datei enthält keine lesbare Geometrie.",
   "error.threemfUnzip": "Die 3MF-Datei ließ sich nicht entpacken. Ist sie beschädigt?",
+  "error.threemfZeroBytes": "Die 3MF-Datei ist leer (0 Bytes). So bleibt die Datei eines Exports zurück, der nicht fertig wurde: Exportiere sie noch einmal.",
   "error.threemfEmpty": "Die 3MF-Datei enthält kein lesbares 3D-Modell.",
   "error.threemfBroken": "Die 3MF-Datei enthält fehlerhafte Daten.",
   "error.stepRead": "Die STEP-Datei ließ sich nicht lesen.",
