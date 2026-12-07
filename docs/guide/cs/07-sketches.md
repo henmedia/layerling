@@ -64,7 +64,7 @@ Posun bodu mění úhel v něm i ve dvou sousedních rozích. Zobrazují se prot
 
 ## Zaoblení a zkosení rohů
 
-Vyberte rohový bod a {{ui:sketch.filletCorner}} nebo {{ui:sketch.chamferCorner}}. Zadejte {{ui:sketch.filletRadius}} či {{ui:sketch.chamferDistance}} a potvrďte zaškrtnutím. Funguje pro rohy mezi dvěma úsečkami.
+Vyberte rohový bod a {{ui:sketch.filletCorner}} nebo {{ui:sketch.chamferCorner}}. Zadejte {{ui:sketch.filletRadius}} či {{ui:sketch.chamferDistance}} a potvrďte zaškrtnutím. Funguje pro rohy mezi dvěma úsečkami. Pole začíná naposledy použitou hodnotou, zvlášť pro zaoblení a zkosení, takže další roh dostane totéž kliknutím a klávesou [[Enter]].
 
 Více rohů vyberte pomocí [[Shift]]+klik nebo rámečkem a zvolte {{ui:sketch.filletCorner}} či {{ui:sketch.chamferCorner}} v liště. Všechny dostanou stejnou hodnotu. Sdílejí-li dva vybrané rohy stranu, každý použije nejvýše 45 % její délky, aby například celý obdélník měl stejná zaoblení. Nevhodné body se vynechají a hlášení uvede jejich počet. Výběr celého tvaru rámečkem nebo kliknutím dovnitř zahrne body i čáry; vedle úprav rohů pak lišta nabízí {{ui:sketch.curveLine}} a {{ui:sketch.straightenLine}} pro všechny vybrané čáry.
 

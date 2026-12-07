@@ -234,7 +234,7 @@ Bir eğrinin birleştiği veya ikiden fazla çizginin buluştuğu bir köşede a
 
 ## Köşeleri yuvarlama veya pah kırma
 
-Bir köşe noktasına tıklayın ve {{ui:sketch.filletCorner}} veya {{ui:sketch.chamferCorner}} seçeneğini seçin. {{ui:sketch.filletRadius}} veya {{ui:sketch.chamferDistance}} için küçük bir alan belirir. Boyutu girin ve onay işaretiyle onaylayın. Bu, iki düz çizgi arasındaki köşeler için çalışır.
+Bir köşe noktasına tıklayın ve {{ui:sketch.filletCorner}} veya {{ui:sketch.chamferCorner}} seçeneğini seçin. {{ui:sketch.filletRadius}} veya {{ui:sketch.chamferDistance}} için küçük bir alan belirir. Boyutu girin ve onay işaretiyle onaylayın. Bu, iki düz çizgi arasındaki köşeler için çalışır. Alan, yuvarlatma ve pah için ayrı ayrı, en son kullandığınız ölçüyle başlar; böylece sonraki köşe bir tık ve [[Enter]] ile aynısını alır.
 
 Aynı anda birden fazla köşe de yapılabilir: bunları [[Shift]] ile tek tek tıklayarak veya etraflarına bir çerçeve çekerek seçin ve beliren çubuktan {{ui:sketch.filletCorner}} veya {{ui:sketch.chamferCorner}} seçeneğini seçin. Hepsi aynı yarıçapı veya mesafeyi alır. İki seçili köşe bir kenarı paylaştığında her biri kenarın en fazla %45'ini alır; böylece her tarafı yuvarlatılan bir dikdörtgenin her köşesi eşit çıkar. İki düz çizgi arasındaki bir köşe olmayan noktalar hariç tutulur ve mesaj kaç tane olduğunu bildirir. Tüm şeklin etrafına çekilen bir çerçeve veya içine yapılan bir tıklama, şeklin köşelerini ve çizgilerini birlikte seçer ve çubuk o zaman köşe araçlarının yanında tüm seçili çizgiler için {{ui:sketch.curveLine}} ve {{ui:sketch.straightenLine}} seçeneklerini sunar.
 

@@ -9,7 +9,7 @@ import { bezierClickPreviewPath, displayedHandle, handleAtOffset, handleOffset, 
 import { curveStretches } from "@/lib/sketchCurveThroughPoints";
 import { markEscapeHandled } from "@/lib/escapeHandled";
 import { editorKeysHeld } from "@/lib/editorKeyTargets";
-import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type Dispatch, type SetStateAction, type FocusEvent as ReactFocusEvent, type KeyboardEvent as ReactKeyboardEvent, type MouseEvent as ReactMouseEvent, type PointerEvent as ReactPointerEvent, type WheelEvent as ReactWheelEvent } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type Dispatch, type SetStateAction, type FocusEvent as ReactFocusEvent, type KeyboardEvent as ReactKeyboardEvent, type MouseEvent as ReactMouseEvent, type PointerEvent as ReactPointerEvent, type WheelEvent as ReactWheelEvent } from "react";
 import { SnapGridControl } from "@/components/workplane/ShapeInspector";
 import { SnapGridPointerMenu } from "@/components/workplane/SnapGridMenu";
 import { SketchRevolvePreview } from "@/components/SketchRevolvePreview";
@@ -31,6 +31,7 @@ import { constructionCrossings } from "@/lib/sketchConstruction";
 import { movingSelectionCentre, outlineSideMiddles, selectionSnapTargets, sketchSnapPoints, snappedSelectionTarget } from "@/lib/sketchSnapPoints";
 import { movingPointSnap, movingPointSnapTargets } from "@/lib/sketchMovingPointSnap";
 import { canApplySketchCornerTreatment } from "@/lib/sketchFilletChamfer";
+import { readSketchCornerSize, rememberSketchCornerSize } from "@/lib/sketchCornerMemory";
 import { t } from "@/lib/i18n";
 import { useLanguage } from "@/lib/useLanguage";
 import { useMovablePanel, type MovablePanelOptions } from "@/lib/useMovablePanel";
@@ -336,10 +337,6 @@ function formatPlainNumber(value: number, accuracy: 1 | 2 | 3) {
 
 function formatWholeNumber(value: number) {
   return String(Math.round(value));
-}
-
-function defaultCornerText() {
-  return formatLengthMm(2, 2);
 }
 
 function dimensionPillSize(label: string, screenUnit: number, extra = 24) {
@@ -1296,7 +1293,10 @@ export function SketchWorkspace({
     setLocalCornerDialog(dialog);
     onCornerDialogChange?.(dialog);
   }, [onCornerDialogChange]);
-  const [cornerValue, setCornerValue] = useState(defaultCornerText);
+  const [cornerValue, setCornerValue] = useState("");
+  // The field as it was filled in: left like that, the remembered millimetres are applied as they are, not as the
+  // rounded text reads in the workspace unit.
+  const cornerStart = useRef({ text: "", mm: 0 });
   // Mirror (#512): the bar with the choice of axis, and the step where a line is picked as the axis.
   const [mirrorOpen, setMirrorOpen] = useState(false);
   const [mirrorPicking, setMirrorPicking] = useState(false);
@@ -1345,8 +1345,15 @@ export function SketchWorkspace({
 
   useEffect(() => {
     setCornerDialog(null);
-    setCornerValue(defaultCornerText());
   }, [selectedPoint?.id, setCornerDialog]);
+  // Filled in where the dialog opens, whether from the bar at the point or from the toolbar (#2505).
+  useLayoutEffect(() => {
+    if (!activeCornerDialog) return;
+    const mm = readSketchCornerSize(activeCornerDialog);
+    const text = formatLengthMm(mm, 2);
+    cornerStart.current = { text, mm };
+    setCornerValue(text);
+  }, [activeCornerDialog]);
 
   // One corner, or several selected ones that get the same radius or distance at once (#269).
   const selectedCornerIds = sketchSelectedPointIds(selected);
@@ -1361,8 +1368,9 @@ export function SketchWorkspace({
   const canCurveThroughPoints = selected?.kind === "multiple" && Boolean(onCurveThroughPoints) && selectedCornerIds.length >= 3 && curveStretches(displayProfile, selectedCornerIds).length > 0;
   const handleApplyCorner = () => {
     if (selectedCornerIds.length === 0 || !activeCornerDialog) return;
-    const val = parseLengthMm(cornerValue);
+    const val = cornerValue === cornerStart.current.text ? cornerStart.current.mm : parseLengthMm(cornerValue);
     if (!Number.isFinite(val) || val <= 0) return;
+    rememberSketchCornerSize(activeCornerDialog, val);
     if (activeCornerDialog === "fillet") {
       onApplyFillet?.(selectedCornerIds, val);
     } else if (activeCornerDialog === "chamfer") {
@@ -4030,10 +4038,7 @@ export function SketchWorkspace({
                   <button
                     type="button"
                     title={t("sketch.filletCorner")}
-                    onClick={() => {
-                      setCornerDialog("fillet");
-                      setCornerValue(defaultCornerText());
-                    }}
+                    onClick={() => setCornerDialog("fillet")}
                   >
                     <Spline />
                     <span>{t("sketch.fillet")}</span>
@@ -4041,10 +4046,7 @@ export function SketchWorkspace({
                   <button
                     type="button"
                     title={t("sketch.chamferCorner")}
-                    onClick={() => {
-                      setCornerDialog("chamfer");
-                      setCornerValue(defaultCornerText());
-                    }}
+                    onClick={() => setCornerDialog("chamfer")}
                   >
                     <Slash />
                     <span>{t("sketch.chamfer")}</span>
@@ -4069,10 +4071,7 @@ export function SketchWorkspace({
               <button
                 type="button"
                 title={t("sketch.filletCorners", { count: selectedCornerIds.length })}
-                onClick={() => {
-                  setCornerDialog("fillet");
-                  setCornerValue(defaultCornerText());
-                }}
+                onClick={() => setCornerDialog("fillet")}
               >
                 <Spline />
                 <span>{t("sketch.fillet")}</span>
@@ -4080,10 +4079,7 @@ export function SketchWorkspace({
               <button
                 type="button"
                 title={t("sketch.chamferCorners", { count: selectedCornerIds.length })}
-                onClick={() => {
-                  setCornerDialog("chamfer");
-                  setCornerValue(defaultCornerText());
-                }}
+                onClick={() => setCornerDialog("chamfer")}
               >
                 <Slash />
                 <span>{t("sketch.chamfer")}</span>

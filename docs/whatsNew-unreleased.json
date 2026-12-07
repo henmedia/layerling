@@ -18,5 +18,25 @@
     "guide": {
       "chapter": "shapes"
     }
+  },
+  {
+    "topic": {
+      "de": "Skizzen",
+      "en": "Sketches",
+      "ar": "الرسومات التخطيطية"
+    },
+    "title": {
+      "de": "Skizze: Fase und Rundung merken sich das Maß",
+      "en": "Sketch: chamfer and fillet remember the size",
+      "ar": "الرسم التخطيطي: الشطف والتدوير يتذكران القياس"
+    },
+    "body": {
+      "de": "Das Feld beginnt mit dem Maß, das du zuletzt benutzt hast. Dieselbe Fase auf der nächsten Ecke: Ecke anklicken, „Fasen“ wählen, Eingabetaste.",
+      "en": "The field starts with the size you used last. The same chamfer on the next corner: click it, choose Chamfer, press Enter.",
+      "ar": "يبدأ الحقل بآخر قياس استخدمته. للشطف نفسه على الزاوية التالية: انقرها، واختر الشطف، ثم اضغط Enter."
+    },
+    "guide": {
+      "section": "sketchCorners"
+    }
   }
 ]

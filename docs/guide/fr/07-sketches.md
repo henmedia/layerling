@@ -64,7 +64,7 @@ Un coin ne montre aucun angle à l'endroit où une courbe le rencontre, ni à l'
 
 ## Arrondir ou chanfreiner les coins
 
-Cliquez sur un point d'angle et choisissez {{ui:sketch.filletCorner}} ou {{ui:sketch.chamferCorner}}. Un petit champ apparaît pour le {{ui:sketch.filletRadius}} ou le {{ui:sketch.chamferDistance}}. Saisissez la taille et confirmez avec la coche. Cela fonctionne pour les coins entre deux lignes droites.
+Cliquez sur un point d'angle et choisissez {{ui:sketch.filletCorner}} ou {{ui:sketch.chamferCorner}}. Un petit champ apparaît pour le {{ui:sketch.filletRadius}} ou le {{ui:sketch.chamferDistance}}. Saisissez la taille et confirmez avec la coche. Cela fonctionne pour les coins entre deux lignes droites. Le champ reprend la dernière valeur utilisée, séparément pour l'arrondi et le chanfrein : le coin suivant reçoit la même chose d'un clic puis [[Enter]].
 
 Plusieurs coins fonctionnent également : sélectionnez-les avec [[Shift]] et cliquez sur chacun, ou tracez un cadre autour d'eux et choisissez {{ui:sketch.filletCorner}} ou {{ui:sketch.chamferCorner}} dans la barre qui apparaît. Tous ont le même rayon ou distance. Lorsque deux coins sélectionnés partagent un côté, chacun en occupe au maximum 45 %, de sorte qu'un rectangle arrondi sur tout son pourtour ressort pareil à chaque coin. Les points qui ne constituent pas un coin entre deux lignes droites sont laissés de côté et le message indique leur nombre. Un cadre autour d'une forme entière, ou un clic à l'intérieur de celle-ci, sélectionne ses coins et ses lignes ensemble, et la barre propose alors {{ui:sketch.curveLine}} et {{ui:sketch.straightenLine}} pour toutes les lignes sélectionnées à côté des outils de coin.
 

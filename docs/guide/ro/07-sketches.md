@@ -234,7 +234,7 @@ Un colț nu arată unghi acolo unde se întâlnește cu o curbă sau unde se în
 
 ## Rotunjirea sau teșirea colțurilor
 
-Fă clic pe un punct de colț și alege {{ui:sketch.filletCorner}} sau {{ui:sketch.chamferCorner}}. Apare un mic câmp pentru {{ui:sketch.filletRadius}} sau {{ui:sketch.chamferDistance}}. Introdu dimensiunea și confirmă cu bifa. Funcționează pentru colțuri dintre două linii drepte.
+Fă clic pe un punct de colț și alege {{ui:sketch.filletCorner}} sau {{ui:sketch.chamferCorner}}. Apare un mic câmp pentru {{ui:sketch.filletRadius}} sau {{ui:sketch.chamferDistance}}. Introdu dimensiunea și confirmă cu bifa. Funcționează pentru colțuri dintre două linii drepte. Câmpul pornește cu ultima mărime folosită, separat pentru rotunjire și teșire, așa că următorul colț primește la fel cu un clic și [[Enter]].
 
 Merg și mai multe colțuri deodată: selectează-le cu [[Shift]] și un clic pe fiecare sau trage un chenar în jurul lor, apoi alege {{ui:sketch.filletCorner}} sau {{ui:sketch.chamferCorner}} din bara care apare. Toate primesc aceeași rază sau distanță. Unde două colțuri selectate au o latură comună, fiecare ia cel mult 45 % din ea, așa că un dreptunghi rotunjit peste tot iese la fel în fiecare colț. Punctele care nu sunt un colț între două linii drepte sunt lăsate deoparte, iar mesajul spune câte. Un chenar în jurul unei forme întregi sau un clic în interiorul ei îi selectează colțurile și liniile împreună, iar bara oferă atunci {{ui:sketch.curveLine}} și {{ui:sketch.straightenLine}} pentru toate liniile selectate, alături de uneltele pentru colțuri.
 

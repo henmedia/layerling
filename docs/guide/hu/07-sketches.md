@@ -60,7 +60,7 @@ Egy sarok nem mutat szöget, ha egy görbe találkozik vele, vagy ha kettőnél 
 
 ## Sarkok lekerekítése vagy letörése
 
-Kattints egy sarokpontra, és válaszd a {{ui:sketch.filletCorner}} vagy a {{ui:sketch.chamferCorner}} lehetőséget. Egy kis mező jelenik meg a {{ui:sketch.filletRadius}} vagy a {{ui:sketch.chamferDistance}} számára. Add meg a méretet, és erősítsd meg a pipával. Ez két egyenes vonal közötti sarkoknál működik.
+Kattints egy sarokpontra, és válaszd a {{ui:sketch.filletCorner}} vagy a {{ui:sketch.chamferCorner}} lehetőséget. Egy kis mező jelenik meg a {{ui:sketch.filletRadius}} vagy a {{ui:sketch.chamferDistance}} számára. Add meg a méretet, és erősítsd meg a pipával. Ez két egyenes vonal közötti sarkoknál működik. A mező a legutóbb használt mérettel indul, külön a lekerekítéshez és a letöréshez, így a következő sarok egy kattintással és [[Enter]] billentyűvel ugyanazt kapja.
 
 Egyszerre több sarok is megy: jelöld ki őket [[Shift]] billentyűvel és egy-egy kattintással, vagy húzz köréjük keretet, és válaszd a megjelenő sávon a {{ui:sketch.filletCorner}} vagy a {{ui:sketch.chamferCorner}} lehetőséget. Mindegyik ugyanazt a sugarat vagy távolságot kapja. Ahol két kijelölt saroknak közös oldala van, mindegyik legfeljebb 45%-ot vehet el belőle, így egy körben lekerekített téglalap minden sarkán egyforma lesz. Azok a pontok, amelyek nem két egyenes vonal közötti sarkok, kimaradnak, és az üzenet megmondja, hány. Egy egész alakzat köré húzott keret vagy egy kattintás a belsejébe a sarkait és a vonalait együtt jelöli ki, és a sáv ilyenkor a saroklehetőségek mellett az összes kijelölt vonalhoz kínálja a {{ui:sketch.curveLine}} és az {{ui:sketch.straightenLine}} parancsot.
 

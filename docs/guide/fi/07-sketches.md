@@ -234,7 +234,7 @@ Kulmassa ei näy astelukua, jos siihen liittyy kaari tai jos siinä kohtaa useam
 
 ## Kulmien pyöristäminen ja viistäminen
 
-Napsauta kulmapistettä ja valitse {{ui:sketch.filletCorner}} tai {{ui:sketch.chamferCorner}}. Näkyviin tulee pieni kenttä arvolle {{ui:sketch.filletRadius}} tai {{ui:sketch.chamferDistance}}. Syötä mitta ja vahvista valintamerkillä. Tämä toimii kahden suoran viivan välisissä kulmissa.
+Napsauta kulmapistettä ja valitse {{ui:sketch.filletCorner}} tai {{ui:sketch.chamferCorner}}. Näkyviin tulee pieni kenttä arvolle {{ui:sketch.filletRadius}} tai {{ui:sketch.chamferDistance}}. Syötä mitta ja vahvista valintamerkillä. Tämä toimii kahden suoran viivan välisissä kulmissa. Kentässä on valmiina viimeksi käytetty mitta, pyöristykselle ja viisteelle erikseen, joten seuraava kulma saa saman napsautuksella ja [[Enter]]-näppäimellä.
 
 Useamman kulman käsittely kerralla onnistuu myös: valitse ne pitämällä [[Shift]] painettuna ja napsauttamalla jokaista, tai vedä kehys niiden ympärille, ja valitse esiin tulevasta palkista {{ui:sketch.filletCorner}} tai {{ui:sketch.chamferCorner}}. Kaikki saavat saman säteen tai etäisyyden. Jos kahdella valitulla kulmalla on yhteinen sivu, kumpikin käyttää siitä enintään 45 %, joten joka kulmasta pyöristetty suorakulmio tulee tasainen kaikista kulmistaan. Pisteet, jotka eivät ole kahden suoran välinen kulma, jätetään väliin, ja ilmoitus kertoo kuinka monta. Koko muodon ympärille vedetty kehys – tai napsautus sen sisäpuolella – valitsee sen kulmat ja viivat yhdessä, ja palkki tarjoaa tällöin kulmatyökalujen rinnalla kaikille valituille viivoille toiminnot {{ui:sketch.curveLine}} ja {{ui:sketch.straightenLine}}.
 

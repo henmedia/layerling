@@ -234,7 +234,7 @@ Et hjørne viser ingen vinkel der en kurve møter det, eller der mer enn to linj
 
 ## Avrunde eller fase hjørner
 
-Klikk på et hjørnepunkt og velg {{ui:sketch.filletCorner}} eller {{ui:sketch.chamferCorner}}. Et lite felt dukker opp for {{ui:sketch.filletRadius}} eller {{ui:sketch.chamferDistance}}. Skriv inn størrelsen og bekreft med haken. Dette fungerer for hjørner mellom to rette linjer.
+Klikk på et hjørnepunkt og velg {{ui:sketch.filletCorner}} eller {{ui:sketch.chamferCorner}}. Et lite felt dukker opp for {{ui:sketch.filletRadius}} eller {{ui:sketch.chamferDistance}}. Skriv inn størrelsen og bekreft med haken. Dette fungerer for hjørner mellom to rette linjer. Feltet starter med størrelsen du brukte sist, hver for seg for avrunding og fas, så neste hjørne får det samme med et klikk og [[Enter]].
 
 Flere hjørner på én gang fungerer også: velg dem med [[Shift]] og et klikk på hvert, eller dra en ramme rundt dem, og velg {{ui:sketch.filletCorner}} eller {{ui:sketch.chamferCorner}} fra linjen som dukker opp. Alle får samme radius eller avstand. Der to valgte hjørner deler en side, tar hvert av dem høyst 45 % av den, slik at et rektangel som avrundes hele veien rundt, blir likt i alle hjørner. Punkter som ikke er et hjørne mellom to rette linjer, blir utelatt, og meldingen sier hvor mange. En ramme rundt en hel form, eller et klikk inni den, velger hjørnene og linjene sammen, og linjen tilbyr da {{ui:sketch.curveLine}} og {{ui:sketch.straightenLine}} for alle de valgte linjene ved siden av hjørneverktøyene.
 
