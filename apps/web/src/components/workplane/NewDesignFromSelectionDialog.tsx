@@ -3,6 +3,7 @@
 import { X } from "lucide-react";
 import { useEffect, useId, useRef, useState } from "react";
 import { createPortal } from "react-dom";
+import { GuideHelpLink } from "@/components/GuideHelpLink";
 import { t } from "@/lib/i18n";
 import { NEW_DESIGN_NAME_LIMIT } from "@/lib/newDesignFromSelection";
 import { useLanguage } from "@/lib/useLanguage";
@@ -79,6 +80,7 @@ export function NewDesignFromSelectionDialog({
       >
         <header className="movable" title={t("panel.moveHint")} {...movable.handleProps}>
           <strong id={titleId}>{t("newFromSelection.title")}</strong>
+          <GuideHelpLink section="newFromSelection" iconSize={16} />
           <button
             type="button"
             aria-label={t("confirm.cancel")}
