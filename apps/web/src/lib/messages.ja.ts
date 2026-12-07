@@ -2450,6 +2450,7 @@ export const MESSAGES_JA: Partial<Record<MessageKey, string>> = {
   "status.importedFiles": "{total}個中{count}個のファイルを読みこみました。",
   "status.largeMeshes": "このデザインには、読みこんだメッシュの三角形が{count}個あります。layerling はおもに正確な CAD ボディのために作られています。こんなに大きいメッシュがあると、動きがおそくなり、メモリーをたくさん使い、保存もおそくなります。「メッシュを簡略化」（ボディを右クリック）で軽くできます。",
   "status.largeMeshesGuide": "くわしく読む",
+  "status.largeMeshesSimplify": "今すぐ簡略化",
   "status.importFailedList": "読みこめませんでした: {details}{more}。",
   "status.importFailedMore": "、他{count}個",
   "status.importColoredParts": "{name}には{count}色あるため、{count}個のボディとして読みこみます。それぞれ元の位置に置かれ、まとめて選択されます。",

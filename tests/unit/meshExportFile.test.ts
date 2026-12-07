@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { importedMeshesStlFile, joinedMeshExportFile, meshExportFile } from "@/lib/meshExportFile";
+import { unzipSync } from "fflate";
+import { importedMeshesExportFile, importedMeshesStlFile, joinedMeshExportFile, meshExportFile } from "@/lib/meshExportFile";
 import { importedShapeFromTriangleSoup } from "@/lib/stlImport";
 import { canonicalizeShape } from "@/lib/workplaneShapes";
 import type { WorkplaneShape } from "@/types/layerling";
@@ -87,5 +88,80 @@ describe("the short way to an STL of imported meshes", () => {
     // A mesh whose numbers do not make whole triangles.
     const odd = mesh();
     expect(importedMeshesStlFile([{ ...odd, importedMesh: { ...odd.importedMesh!, positions: odd.importedMesh!.positions.slice(0, -3) } }])).toBeNull();
+  });
+});
+
+/** A 3MF's parts by name: the packed file carries the time it was packed, its parts do not. */
+function parts(bytes: Uint8Array) {
+  return Object.fromEntries(Object.entries(unzipSync(bytes)).map(([name, part]) => [name, Buffer.from(part).toString("latin1")]));
+}
+
+async function bothColourWays(shapes: WorkplaneShape[], format: "3mf" | "obj", thumbnail?: Uint8Array) {
+  const short = await importedMeshesExportFile(shapes, format, "A <test> & more", thumbnail);
+  const long = await joinedMeshExportFile(shapes, format, "A <test> & more", thumbnail);
+  expect(short).not.toBeNull();
+  expect({ ...short!, bytes: null }).toEqual({ ...long, bytes: null });
+  if (format === "obj") expect(Buffer.from(short!.bytes).equals(Buffer.from(long.bytes))).toBe(true);
+  else expect(parts(short!.bytes)).toEqual(parts(long.bytes));
+  return short!;
+}
+
+describe("the short way to a 3MF or an OBJ of imported meshes", () => {
+  for (const format of ["3mf", "obj"] as const) {
+    it(`writes the long way's ${format} for a mesh as it was imported, moved, turned, stretched and mirrored`, async () => {
+      const base = mesh({ name: "Größe 5 <a&b>", color: "#3fa7d6" });
+      await bothColourWays([base], format);
+      await bothColourWays([canonicalizeShape({ ...base, x: -37.25, z: 12.5, elevation: 4.75, rotation: 33, rotationX: 12.5, rotationZ: -71, width: base.width * 1.7, depth: base.depth * 0.6, height: base.height * 2.3 })], format);
+      for (const mirror of [{ mirrorX: true }, { mirrorX: true, mirrorY: true }, { mirrorX: true, mirrorY: true, mirrorZ: true }]) {
+        await bothColourWays([mesh({ ...mirror, rotation: 20, name: "" } as Partial<WorkplaneShape>)], format);
+      }
+    });
+
+    it(`writes several bodies of several colours to the ${format} in the long way's order, colour by colour`, async () => {
+      const ruler = { ...mesh({}, 4, 5), id: "ruler", kind: "ruler" } as WorkplaneShape;
+      const shapes = [
+        mesh({ x: -300, color: "#ff0000", name: "one" }),
+        ruler,
+        mesh({ x: 0, color: "#00ff00", name: "two" }, 120, 7),
+        mesh({ x: 300, color: "#FF0000", name: "three" }, 90, 11),
+        mesh({ x: 600, color: "not a colour", name: "four" }, 60, 13),
+      ];
+      const file = await bothColourWays(shapes, format, format === "3mf" ? new Uint8Array([137, 80, 78, 71, 1, 2, 3]) : undefined);
+      expect(file.bodies).toBe(4);
+      // One colour for all of them: nothing is put in another order.
+      await bothColourWays(shapes.map((shape) => ({ ...shape, color: "#123456" })), format);
+    });
+
+    it(`welds the corners of the ${format} as the long way does: triangles without a face drop out`, async () => {
+      const base = mesh({}, 40, 3);
+      const positions = base.importedMesh!.positions.slice();
+      // A triangle with two corners in one place, and one whose corners lie within the weld's reach of another's.
+      positions[9 + 3] = positions[9]; positions[9 + 4] = positions[9 + 1]; positions[9 + 5] = positions[9 + 2];
+      positions[18] = positions[0] + 0.000004;
+      const file = await bothColourWays([{ ...base, importedMesh: { ...base.importedMesh!, positions } }], format);
+      expect(file.triangles).toBe(40);
+    });
+
+    it(`is the way meshExportFile takes for a ${format}, and leaves everything else to the long way`, async () => {
+      const shapes = [mesh({ x: 5, rotation: 45, color: "#abcdef" })];
+      const file = await meshExportFile(shapes, format, "test");
+      const short = await importedMeshesExportFile(shapes, format, "test");
+      if (format === "obj") expect(Buffer.from(file.bytes).equals(Buffer.from(short!.bytes))).toBe(true);
+      else expect(parts(file.bytes)).toEqual(parts(short!.bytes));
+      const box = canonicalizeShape({ ...mesh(), id: "box", kind: "box", importedMesh: undefined });
+      expect(await importedMeshesExportFile([], format, "test")).toBeNull();
+      expect(await importedMeshesExportFile([mesh(), box], format, "test")).toBeNull();
+      expect(await importedMeshesExportFile([mesh(), mesh({ x: 500, hole: true }, 50, 3)], format, "test")).toBeNull();
+      expect(await importedMeshesExportFile([mesh(), mesh({}, 300, 2)], format, "test")).toBeNull();
+      expect(await importedMeshesExportFile([mesh({ extrudeTwist: 30 })], format, "test")).toBeNull();
+      // A painted body and a group have colours per face, which the long way knows.
+      expect(await importedMeshesExportFile([mesh({ paint: [{ color: "#ff0000" }] } as unknown as Partial<WorkplaneShape>)], format, "test")).toBeNull();
+      expect(await importedMeshesExportFile([mesh({ groupedShapes: [mesh({}, 20, 9)] })], format, "test")).toBeNull();
+    });
+  }
+
+  it("is importedMeshesStlFile for an STL", async () => {
+    const shapes = [mesh({ x: 5 })];
+    expect(Buffer.from((await importedMeshesExportFile(shapes, "stl", "test"))!.bytes).equals(Buffer.from(importedMeshesStlFile(shapes)!.bytes))).toBe(true);
   });
 });

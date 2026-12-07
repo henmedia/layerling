@@ -20,7 +20,7 @@ import type { AppThemePreference, ResolvedAppTheme } from "@/lib/appTheme";
 import { detailFlags, detailItems, detailSnapshot, isDetailLevel, isOwnDetail, setDetail, setDetailLevel, type DetailItem } from "@/lib/detailLevel";
 import { getLanguage, numberLocale, t, type MessageKey } from "@/lib/i18n";
 import { guideHref } from "@/lib/guideLinks";
-import { largeMeshWarningTriangles } from "@/lib/largeMeshes";
+import { largeMeshWarningTriangles, largestMeshToSimplify } from "@/lib/largeMeshes";
 import { exactOfferFitsOffThread, exactResultIsLighter, inExactOfferRange } from "@/lib/makeExactOffer";
 import { isObjectListOrder, moveShapeBefore, sortObjectList } from "@/lib/objectListSearch";
 import { shapesOfSameColor } from "@/lib/selectSameColor";
@@ -242,7 +242,7 @@ import { HISTORY_PAGE_STEPS } from "@/lib/historyStepping";
 import { historyViewMcpCommand } from "./workplane/historyViewMcp";
 import { attachmentsFingerprint } from "@/lib/projectAttachments";
 import { ATTACHMENT_MCP_READ_ACTIONS, attachmentMcpCommand, attachmentMcpList } from "@/lib/projectAttachmentsMcp";
-import { appendEditorHistorySnapshot, boundedEditorHistoryState, canonicalShapeList, continuesKeyRun, type KeyRun, editorHistoryBranch, editorHistoryEntry, editorHistoryForExport, historyStateAt, historyWithUnfinishedState, hydrateEditorHistoryState, notesForHistoryIndex, projectSceneFingerprint, projectShapesFingerprint, workplaneForHistoryIndex, type EditorHistoryEntry, type EditorHistoryState } from "@/lib/editorHistory";
+import { appendEditorHistorySnapshot, boundedEditorHistoryState, canonicalShapeList, continuesKeyRun, type KeyRun, editorHistoryBranch, editorHistoryEntry, editorHistoryForExport, historyEntryShapes, historyStateAt, historyWithUnfinishedState, hydrateEditorHistoryState, notesForHistoryIndex, projectSceneFingerprint, projectShapesFingerprint, workplaneForHistoryIndex, type EditorHistoryEntry, type EditorHistoryState } from "@/lib/editorHistory";
 import { deleteHistoryEntries, formatHistoryBytes, historyFreedBytes, historyIndexAfterDelete, historyStepSizes, largeHistoryNotice } from "@/lib/historyStepSizes";
 import { snapShapeFootprintToVisibleGrid, visibleGridStep } from "@/lib/gridSnap";
 import { composedShapeRotation, geometryRotationDegreesForShortcut, geometryRotationDelta, rotatedGeometryShapePatch } from "@/lib/geometryRotation";
@@ -8233,7 +8233,7 @@ export function LayerlingEditor({
     const nextIndex = currentIndex - 1;
     const entry = currentHistory[nextIndex];
     const undoneStep = modifierCancelled ? null : describeHistoryStep(entry, currentHistory[currentIndex], openGroupCount);
-    const nextShapes = (entry?.shapes ?? []).map(canonicalizeShape);
+    const nextShapes = historyEntryShapes(entry).map(canonicalizeShape);
     const nextSelection = (entry?.selectedIds ?? []).filter((id) => nextShapes.some((shape) => shape.id === id));
     const nextNotes = normalizeNotes(entry?.notes);
     const nextWorkplane = normalizePlacementWorkplane(entry?.placementWorkplane);
@@ -8280,7 +8280,7 @@ export function LayerlingEditor({
     const nextIndex = currentIndex + 1;
     const entry = currentHistory[nextIndex];
     const redoneStep = modifierCancelled ? null : describeHistoryStep(currentHistory[currentIndex], entry, openGroupCount);
-    const nextShapes = (entry?.shapes ?? []).map(canonicalizeShape);
+    const nextShapes = historyEntryShapes(entry).map(canonicalizeShape);
     const nextSelection = (entry?.selectedIds ?? []).filter((id) => nextShapes.some((shape) => shape.id === id));
     const nextNotes = normalizeNotes(entry?.notes);
     const nextWorkplane = normalizePlacementWorkplane(entry?.placementWorkplane);
@@ -23215,7 +23215,21 @@ export function LayerlingEditor({
     const warning = largeTriangles === null ? undefined : t("status.largeMeshes", { count: formatTriangleCount(largeTriangles) });
     if (warning) {
       const href = guideHref(getLanguage(), undefined, "largeMeshes");
-      setNotice(`${importMessage} ${warning}`, "stay", { label: t("status.largeMeshesGuide"), run: () => window.open(href, "_blank", "noopener") });
+      const guide = { label: t("status.largeMeshesGuide"), run: () => window.open(href, "_blank", "noopener") };
+      // "Simplify now" opens Simplify mesh on the heaviest body the tool takes; the way to the guide stays beside it.
+      const heaviest = largestMeshToSimplify(designAfter, (shape) => offersMeshSimplify(shape) && !shape.locked);
+      setNotice(`${importMessage} ${warning}`, "stay", heaviest
+        ? {
+          label: t("status.largeMeshesSimplify"),
+          run: () => {
+            if (!shapesRef.current.some((shape) => shape.id === heaviest.id)) return;
+            selectedIdsRef.current = [heaviest.id];
+            setSelectedIds([heaviest.id]);
+            setSimplifyToolId(heaviest.id);
+          },
+          also: guide,
+        }
+        : guide);
     } else if (importedShapes.length === 1 && !failures.length) {
       const committed = shapesRef.current.find((shape) => shape.id === importedShapes[0].id);
       if (committed) void offerExactAfterImport(committed);
@@ -25896,6 +25910,19 @@ export function LayerlingEditor({
               }}
             >
               {noticeAction.label}
+            </button>
+          ) : null}
+          {noticeAction?.also ? (
+            <button
+              className="editor-status-action"
+              type="button"
+              onClick={() => {
+                const run = noticeAction.also?.run;
+                dismissNotice();
+                run?.();
+              }}
+            >
+              {noticeAction.also.label}
             </button>
           ) : null}
           <button className="editor-status-close" type="button" aria-label={t("status.dismiss")} title={t("status.dismiss")} onClick={dismissNotice}>

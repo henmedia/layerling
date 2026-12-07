@@ -30,3 +30,20 @@ export function largeMeshWarningTriangles(imported: readonly WorkplaneShape[], d
   if (importedTriangles.some((count) => count >= LARGE_MESH_TRIANGLES) || total >= LARGE_DESIGN_MESH_TRIANGLES) return total;
   return null;
 }
+
+/**
+ * The body the warning's "Simplify now" opens Simplify mesh on: the one with the most triangles among those the
+ * tool takes (`offers`), or null when it takes none of them.
+ */
+export function largestMeshToSimplify(design: readonly WorkplaneShape[], offers: (shape: WorkplaneShape) => boolean): WorkplaneShape | null {
+  let largest: WorkplaneShape | null = null;
+  let most = 0;
+  for (const shape of design) {
+    const count = importedMeshTriangles(shape);
+    if (count > most && offers(shape)) {
+      largest = shape;
+      most = count;
+    }
+  }
+  return largest;
+}

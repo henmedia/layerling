@@ -2442,6 +2442,7 @@ export const MESSAGES_KO: Partial<Record<MessageKey, string>> = {
   "status.importedFiles": "{total}개 중 {count}개 파일을 가져왔습니다.",
   "status.largeMeshes": "현재 이 디자인의 가져온 메시에 삼각형 {count}개가 포함되어 있습니다. layerling은 기본적으로 정밀 CAD 바디를 위해 설계되었으므로 이처럼 큰 메시는 속도와 저장을 느리게 하고 메모리를 많이 차지할 수 있습니다. 바디를 우클릭하고 메시 단순화를 사용하면 가벼워집니다.",
   "status.largeMeshesGuide": "자세히 보기",
+  "status.largeMeshesSimplify": "지금 단순화",
   "status.importFailedList": "가져오지 못했습니다: {details}{more}.",
   "status.importFailedMore": " 외 {count}개",
   "status.importColoredParts": "{name} 파일에는 {count}가지 색상이 있어 {count}개의 바디로 불러왔습니다. 각 바디는 제자리에 배치되며 모두 선택된 상태입니다.",

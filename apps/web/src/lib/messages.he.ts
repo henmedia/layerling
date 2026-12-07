@@ -2458,6 +2458,7 @@ export const MESSAGES_HE: Partial<Record<MessageKey, string>> = {
   "status.importedFiles": "יובאו {count} מתוך {total} קבצים.",
   "status.largeMeshes": "העיצוב הזה מכיל עכשיו {count} משולשים ברשתות מיובאות. layerling נועד קודם כל לגופי CAD מדויקים: רשתות גדולות כאלה יכולות להאט אותו, לצרוך הרבה זיכרון ולהאט את השמירה. «פישוט רשת» (לחיצה ימנית על הגוף) הופך אותן לקלות יותר.",
   "status.largeMeshesGuide": "מידע נוסף",
+  "status.largeMeshesSimplify": "פשט עכשיו",
   "status.importFailedList": "לא יובאו: {details}{more}.",
   "status.importFailedMore": " ועוד {count}",
   "status.importColoredParts": "ל-{name} יש {count} צבעים והוא נכנס כ-{count} גופים, כל אחד במקומו ונבחרים יחד.",

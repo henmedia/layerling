@@ -2,10 +2,10 @@ import * as THREE from "three";
 import { disposeBoundsTree } from "three-mesh-bvh";
 import { colorSeparatedExportMeshes, exportBodiesWithLooseHoles, exportColorOrder, exportFaceColors, multicolorExportSolids, resolvedExportColor, unionOverlappingExportMeshes } from "@/lib/editorBooleans";
 import { importedMeshWorldPositions, type MeshData } from "@/lib/editorMeshCore";
-import { overlappingExportClusters, type ExportBounds } from "@/lib/exportUnion";
-import { exportMeshesToObjBytes } from "@/lib/objExport";
+import { exportColorGroups, overlappingExportClusters, type ExportBounds } from "@/lib/exportUnion";
+import { exportMeshesToObjBytes, type ExportSoup } from "@/lib/objExport";
 import { paintedExportFaceColors } from "@/lib/paintMesh";
-import { exportMeshesToStl, exportTriangleSoupsToStl, type StlExportSoup } from "@/lib/stlExport";
+import { exportMeshesToStl, exportTriangleSoupsToStl } from "@/lib/stlExport";
 import { exportMeshesTo3mfAsync } from "@/lib/threemfExport";
 import { isNonSolidShape, mirroredAxisCount } from "@/lib/workplaneShapes";
 import type { WorkplaneShape } from "@/types/layerling";
@@ -35,7 +35,7 @@ export type MeshExportFile = {
  * (meshExportFileOffThread in lib/geometryWorker.ts): on the page it held the editor for seconds on a large design.
  */
 export async function meshExportFile(shapes: readonly WorkplaneShape[], format: MeshExportFormat, title: string, thumbnail?: Uint8Array): Promise<MeshExportFile> {
-  return (format === "stl" ? importedMeshesStlFile(shapes) : null) ?? joinedMeshExportFile(shapes, format, title, thumbnail);
+  return (await importedMeshesExportFile(shapes, format, title, thumbnail)) ?? joinedMeshExportFile(shapes, format, title, thumbnail);
 }
 
 /** As meshBounds reads them off a mesh's corners: a corner that is not a number is left out, none at all gives null. */
@@ -57,30 +57,76 @@ function soupBounds(positions: Float64Array): ExportBounds | null {
 }
 
 /**
- * The STL of bodies that are all imported meshes standing apart, with no hole among them: nothing is cut and
- * nothing joined, so the file is their triangles as they stand in the world. Written straight off their numbers,
- * it is byte for byte the file the long way writes (meshExportFile.test.ts holds the two together), without that
- * way's array for every corner and every triangle: for a mesh of half a million triangles those took half a
- * gigabyte while the file was made. Null for anything else: a hole, a body that is no plain imported mesh (or one
- * with a taper, a twist or a slope, which move its corners first), or bodies that touch.
+ * The bodies of a design that is nothing but imported meshes standing apart, with no hole among them, as their
+ * triangles stand in the world; null for anything else: a hole, a body that is no plain imported mesh (or one with
+ * a taper, a twist or a slope, which move its corners first), or bodies that touch. Nothing is cut and nothing
+ * joined then, so a file is these triangles.
  */
-export function importedMeshesStlFile(shapes: readonly WorkplaneShape[]): MeshExportFile | null {
+function standaloneImportedMeshes(shapes: readonly WorkplaneShape[]): Array<{ shape: WorkplaneShape; positions: Float64Array; reversed: boolean }> | null {
   const bodies = shapes.filter((shape) => !isNonSolidShape(shape));
   if (bodies.length === 0 || bodies.some((shape) => shape.hole)) return null;
-  const soups: StlExportSoup[] = [];
+  const soups: Array<{ shape: WorkplaneShape; positions: Float64Array; reversed: boolean }> = [];
   const bounds: Array<ExportBounds | null> = [];
   for (const shape of bodies) {
     if ((shape.importedMesh?.positions.length ?? 0) % 9 !== 0) return null;
     const positions = importedMeshWorldPositions(shape);
     if (!positions) return null;
-    soups.push({ positions, reversed: mirroredAxisCount(shape) % 2 === 1 });
+    soups.push({ shape, positions, reversed: mirroredAxisCount(shape) % 2 === 1 });
     bounds.push(soupBounds(positions));
   }
   if (overlappingExportClusters(bounds).some((cluster) => cluster.length > 1)) return null;
+  return soups;
+}
+
+/**
+ * The STL of bodies that are all imported meshes standing apart, with no hole among them. Written straight off
+ * their numbers, it is byte for byte the file the long way writes (meshExportFile.test.ts holds the two together),
+ * without that way's array for every corner and every triangle: for a mesh of half a million triangles those took
+ * half a gigabyte while the file was made. Null for anything else (standaloneImportedMeshes).
+ */
+export function importedMeshesStlFile(shapes: readonly WorkplaneShape[]): MeshExportFile | null {
+  const soups = standaloneImportedMeshes(shapes);
+  if (!soups) return null;
   return {
     bytes: new Uint8Array(exportTriangleSoupsToStl(soups)),
     bodies: soups.length,
     triangles: soups.reduce((total, soup) => total + soup.positions.length / 9, 0),
+    merged: 0,
+    failed: 0,
+    splinters: 0,
+  };
+}
+
+/**
+ * The short way for all three formats: importedMeshesStlFile for an STL, and the same for a 3MF or an OBJ of such
+ * bodies when each goes in the one colour it has. A painted body and a group (which may show its parts' colours)
+ * take the long way, which knows their colours per face. The writers weld the corners themselves, so what comes out
+ * is the long way's file: its 3MF model and its OBJ, text for text.
+ *
+ * The long way writes bodies of several colours colour by colour, in the order the colours first come; so does this.
+ */
+export async function importedMeshesExportFile(shapes: readonly WorkplaneShape[], format: MeshExportFormat, title: string, thumbnail?: Uint8Array): Promise<MeshExportFile | null> {
+  if (format === "stl") return importedMeshesStlFile(shapes);
+  const solids = shapes.filter((shape) => !isNonSolidShape(shape));
+  if (solids.some((shape) => shape.paint?.length || shape.groupedShapes?.length)) return null;
+  const soups = standaloneImportedMeshes(shapes);
+  if (!soups) return null;
+  const colours = exportColorGroups(soups.map(({ shape }) => resolvedExportColor(shape)));
+  const ordered = colours.length > 1 ? colours.flat().map((index) => soups[index]) : soups;
+  const bodies = ordered.map(({ shape, positions, reversed }): ExportSoup => ({
+    // The name the long way's mesh carries (meshForShape), which a 3MF replaces by the body's own where it has one.
+    name: format === "3mf" && shape.name ? shape.name : shape.name.replace(/[^a-z0-9_-]+/gi, "_") || "shape",
+    color: resolvedExportColor(shape),
+    positions,
+    reversed,
+  }));
+  const bytes = format === "3mf"
+    ? await exportMeshesTo3mfAsync(bodies, { title, colorOrder: exportColorOrder(shapes), thumbnail })
+    : exportMeshesToObjBytes(bodies);
+  return {
+    bytes,
+    bodies: bodies.length,
+    triangles: bodies.reduce((total, body) => total + body.positions.length / 9, 0),
     merged: 0,
     failed: 0,
     splinters: 0,

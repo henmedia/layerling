@@ -2442,6 +2442,7 @@ export const MESSAGES_TR: Partial<Record<MessageKey, string>> = {
   "status.importedFiles": "{total} dosyadan {count} tanesi içe aktarıldı.",
   "status.largeMeshes": "Bu tasarım artık içe aktarılmış ağlarda {count} üçgen içeriyor. layerling öncelikle kesin CAD gövdeleri için tasarlanmıştır: bu kadar büyük ağlar çalışmayı yavaşlatabilir, çok bellek tüketebilir ve kaydetmeyi yavaşlatabilir. Ağı sadeleştir (gövdeye sağ tıklayın) ağları hafifletir.",
   "status.largeMeshesGuide": "Devamını oku",
+  "status.largeMeshesSimplify": "Şimdi sadeleştir",
   "status.importFailedList": "İçe aktarılmayanlar: {details}{more}.",
   "status.importFailedMore": " ve {count} tane daha",
   "status.importColoredParts": "{name} {count} renge sahip ve {count} gövde olarak geliyor; her biri yerinde ve birlikte seçili.",

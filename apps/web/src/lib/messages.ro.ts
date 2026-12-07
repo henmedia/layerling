@@ -2442,6 +2442,7 @@ export const MESSAGES_RO: Partial<Record<MessageKey, string>> = {
   "status.importedFiles": "Au fost importate {count} din {total} fișiere.",
   "status.largeMeshes": "Acest proiect conține acum {count} de triunghiuri în plase importate. layerling este făcut în primul rând pentru corpuri CAD exacte: plasele atât de mari îl pot încetini, pot consuma multă memorie și pot face salvarea lentă. Simplifică plasa (clic dreapta pe corp) le face mai ușoare.",
   "status.largeMeshesGuide": "Citește mai mult",
+  "status.largeMeshesSimplify": "Simplifică acum",
   "status.importFailedList": "Neimportate: {details}{more}.",
   "status.importFailedMore": " și încă {count}",
   "status.importColoredParts": "{name} are {count} culori și intră ca {count} corpuri, fiecare la locul lui și selectate împreună.",

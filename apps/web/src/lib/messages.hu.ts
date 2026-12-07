@@ -2448,6 +2448,7 @@ export const MESSAGES_HU: Partial<Record<MessageKey, string>> = {
   "status.importedFiles": "Importálva {total} fájlból {count}.",
   "status.largeMeshes": "Ebben a tervben az importált hálók háromszögeinek száma most: {count}. A layerling elsősorban pontos CAD-testekhez készült: ilyen nagy hálók lelassíthatják, sok memóriát foglalnak, és lassítják a mentést. A Háló egyszerűsítése (jobb kattintás a testen) könnyít rajtuk.",
   "status.largeMeshesGuide": "Bővebben",
+  "status.largeMeshesSimplify": "Egyszerűsítés most",
   "status.importFailedList": "Nem importált: {details}{more}.",
   "status.importFailedMore": " és még {count}",
   "status.importColoredParts": "{name}: {count} színt tartalmaz, ezért {count} testként érkezik, mindegyik a helyén, együtt kijelölve.",

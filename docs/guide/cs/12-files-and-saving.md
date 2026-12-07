@@ -167,7 +167,7 @@ Obrázkové podklady se přidávají v režimu náčrtu, viz [Náčrty](chapter:
 
 ## Velké sítě
 
-layerling je určen především ke stavbě přesných CAD těles: válec se ukládá jako kružnice a výška, zaoblení jako jedna zakřivená plocha. Importovaná síť je naproti tomu přiblížení z trojúhelníků, čím jemnější, tím víc jich je, a každý z nich je v paměti, kreslí se a ukládá. Menší díly jako sítě nevadí. Velmi velké sítě, třeba skeny, sochy nebo modely z Blenderu se stovkami tisíc či miliony trojúhelníků, editor zpomalí, zaberou hodně paměti a zpomalí ukládání, a řezání s nimi nemusí fungovat vůbec. Když import takové sítě přinese, layerling na to jednou upozorní. Takovou síť nejdřív zjednodušte (viz níže), importujte jen díly, které potřebujete, nebo jednoduché díly postavte z vlastních tvarů layerlingu.
+layerling je určen především ke stavbě přesných CAD těles: válec se ukládá jako kružnice a výška, zaoblení jako jedna zakřivená plocha. Importovaná síť je naproti tomu přiblížení z trojúhelníků, čím jemnější, tím víc jich je, a každý z nich je v paměti, kreslí se a ukládá. Menší díly jako sítě nevadí. Velmi velké sítě, třeba skeny, sochy nebo modely z Blenderu se stovkami tisíc či miliony trojúhelníků, editor zpomalí, zaberou hodně paměti a zpomalí ukládání, a řezání s nimi nemusí fungovat vůbec. Když import takové sítě přinese, layerling na to jednou upozorní. Takovou síť nejdřív zjednodušte (viz níže), importujte jen díly, které potřebujete, nebo jednoduché díly postavte z vlastních tvarů layerlingu. Zpráva má tlačítko {{ui:status.largeMeshesSimplify}}: otevře {{ui:simplify.title}} pro nejtěžší síť.
 
 ## Zjednodušení importované sítě
 

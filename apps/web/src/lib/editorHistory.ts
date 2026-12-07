@@ -1,5 +1,6 @@
 import type { WorkplaneNote, WorkplaneShape } from "@/types/layerling";
 import { canonicalizeShape } from "@/lib/workplaneShapes";
+import { plainHistoryShapes, relievedHistoryEntries, type HistoryReliefAdoption } from "@/lib/historyMeshRelief";
 import { normalizeNotes, notesSignature } from "@/lib/workplaneNotes";
 import {
   horizontalPlacementWorkplane,
@@ -334,6 +335,31 @@ function sceneSignature(shapes: WorkplaneShape[]) {
   return signature;
 }
 
+/**
+ * What lets a stand-in of the history (historyMeshRelief.ts) count as the mesh it stands for: the same fingerprint
+ * without reading its numbers, and a list of shapes holding stand-ins as canonical as the one it was made of.
+ */
+const historyReliefAdoption: HistoryReliefAdoption = {
+  mesh: (from, to) => {
+    if (!resourceSignatureCache.has(to)) resourceSignatureCache.set(to, objectResourceSignature(from));
+  },
+  shapes: (from, to) => {
+    if (canonicalShapeLists.has(from)) canonicalShapeLists.add(to);
+    const known = sceneSignatures.get(from);
+    if (known && known.shapes.length === from.length && known.shapes.every((shape, index) => shape === from[index])) {
+      sceneSignatures.set(to, { shapes: [...to], signature: known.signature });
+    }
+  },
+};
+
+/**
+ * The shapes of a history entry as the design works on them: a large mesh that an old step keeps smaller
+ * (historyMeshRelief.ts) comes back as the plain mesh. Undo, Redo and the History view read an entry this way.
+ */
+export function historyEntryShapes(entry: Pick<EditorHistoryEntry, "shapes"> | undefined): WorkplaneShape[] {
+  return plainHistoryShapes(entry?.shapes ?? [], historyReliefAdoption.mesh);
+}
+
 export function projectShapesFingerprint(shapes: WorkplaneShape[]) {
   return sceneSignature(shapes).fingerprint;
 }
@@ -411,7 +437,7 @@ export function historyStateAt(entries: EditorHistoryEntry[], requestedIndex: nu
   if (entries.length === 0) return null;
   const index = Math.min(Math.max(0, Math.round(requestedIndex)), entries.length - 1);
   const entry = entries[index];
-  const shapes = (entry?.shapes ?? []).map(canonicalizeShape);
+  const shapes = historyEntryShapes(entry).map(canonicalizeShape);
   const selectedIds = (entry?.selectedIds ?? []).filter((id) => shapes.some((shape) => shape.id === id));
   const placementWorkplane = normalizePlacementWorkplane(entry?.placementWorkplane);
   const horizontal = Math.abs(placementWorkplane.normal.x) < 1e-6
@@ -541,7 +567,9 @@ export function appendEditorHistorySnapshot(
       : [...entries.slice(0, index), stamped];
     return { entries: nextEntries, index: nextEntries.length - 1, changed: true };
   }
-  const nextEntries = boundedEditorHistory([...entries.slice(0, index + 1), stamped], limit);
+  const bounded = boundedEditorHistory([...entries.slice(0, index + 1), stamped], limit);
+  // Large meshes that only steps well behind this one still hold are kept smaller from here on (historyMeshRelief.ts).
+  const nextEntries = relievedHistoryEntries(bounded, bounded.length - 1, historyReliefAdoption);
   return { entries: nextEntries, index: nextEntries.length - 1, changed: true };
 }
 
@@ -676,7 +704,9 @@ export function hydrateEditorHistoryState(
       return { entries: [fallback], index: 0 };
     }
 
-    return boundedEditorHistoryState(normalized, index, limit);
+    const bounded = boundedEditorHistoryState(normalized, index, limit);
+    const relieved = relievedHistoryEntries(bounded.entries, bounded.index, historyReliefAdoption);
+    return relieved === bounded.entries ? bounded : { entries: relieved, index: bounded.index };
   } catch {
     return { entries: [fallback], index: 0 };
   }

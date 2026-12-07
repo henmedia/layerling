@@ -2442,6 +2442,7 @@ export const MESSAGES_PT_PT: Partial<Record<MessageKey, string>> = {
   "status.importedFiles": "{count} de {total} ficheiros importados.",
   "status.largeMeshes": "Este projeto contém agora {count} triângulos em malhas importadas. O layerling foi concebido sobretudo para sólidos CAD exatos: malhas desta dimensão podem torná-lo lento, consumir muita memória e demorar a guardar. Simplificar malha (clique com o botão direito no sólido) torna-as mais leves.",
   "status.largeMeshesGuide": "Saber mais",
+  "status.largeMeshesSimplify": "Simplificar agora",
   "status.importFailedList": "Não importados: {details}{more}.",
   "status.importFailedMore": " e mais {count}",
   "status.importColoredParts": "{name} tem {count} cores e é importado como {count} sólidos, cada um na sua posição e todos selecionados em conjunto.",

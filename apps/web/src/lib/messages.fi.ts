@@ -2442,6 +2442,7 @@ export const MESSAGES_FI: Partial<Record<MessageKey, string>> = {
   "status.importedFiles": "Tuotu {count} / {total} tiedostoa.",
   "status.largeMeshes": "Tämä suunnitelma sisältää nyt {count} kolmiota tuoduissa verkoissa. layerling on suunniteltu ensisijaisesti tarkoille CAD-kappaleille: näin suuret verkot voivat hidastaa sitä, kuluttaa paljon muistia ja hidastaa tallennusta. ”Yksinkertaista verkko” (kappaleen hiiren oikea painike) keventää niitä.",
   "status.largeMeshesGuide": "Lue lisää",
+  "status.largeMeshesSimplify": "Yksinkertaista nyt",
   "status.importFailedList": "Ei tuotu: {details}{more}.",
   "status.importFailedMore": " ja {count} muuta",
   "status.importColoredParts": "{name} sisältää {count} väriä ja tuodaan {count} kappaleena, kukin paikallaan ja yhdessä valittuina.",

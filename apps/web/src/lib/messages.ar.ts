@@ -2542,6 +2542,7 @@ export const MESSAGES_AR: Partial<Record<MessageKey, string>> = {
   "status.importedFiles": "تم استيراد {count} من أصل {total} ملفًا.",
   "status.largeMeshes": "عدد المثلثات في الشبكات المستوردة في هذا التصميم الآن: {count}. صُمّم layerling أساسًا لأجسام CAD الدقيقة: الشبكات بهذا الحجم قد تبطئه وتستهلك ذاكرة كبيرة وتبطئ الحفظ. «تبسيط الشبكة» (نقرة يمنى على الجسم) يجعلها أخف.",
   "status.largeMeshesGuide": "اقرأ المزيد",
+  "status.largeMeshesSimplify": "بسّط الآن",
   "status.importFailedList": "لم يتم استيراد: {details}{more}.",
   "status.importFailedMore": " و{count} غيرها",
   "status.importColoredParts": "{name} فيه ألوان عددها {count}، ويدخل كأجسام عددها {count}، كل منها في مكانه، ومحددة معًا.",

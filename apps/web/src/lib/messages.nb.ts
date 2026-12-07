@@ -2442,6 +2442,7 @@ export const MESSAGES_NB: Partial<Record<MessageKey, string>> = {
   "status.importedFiles": "Importerte {count} av {total} filer.",
   "status.largeMeshes": "Dette designet har nå {count} trekanter i importerte nett. layerling er først og fremst laget for eksakte CAD-legemer: så store nett kan gjøre programmet tregt, bruke mye minne og gjøre lagring treg. «Forenkle nett» (høyreklikk på legemet) gjør dem lettere.",
   "status.largeMeshesGuide": "Les mer",
+  "status.largeMeshesSimplify": "Forenkle nå",
   "status.importFailedList": "Ikke importert: {details}{more}.",
   "status.importFailedMore": " og {count} til",
   "status.importColoredParts": "{name} har {count} farger og kommer inn som {count} legemer, hvert på sin plass og valgt sammen.",

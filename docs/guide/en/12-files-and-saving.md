@@ -176,7 +176,7 @@ Template pictures are added in sketch mode, see [Sketches](chapter:sketches).
 
 ## Large meshes
 
-layerling is made first of all for building exact CAD bodies: a cylinder is stored as a circle and a height, a rounding as one curved face. An imported mesh is an approximation made of triangles, the finer the more of them, and every one of them is held in memory, drawn and saved. Smaller parts as meshes are no problem. Very large meshes, such as scans, sculpts or models from Blender with hundreds of thousands or millions of triangles, make the editor slower, take a lot of memory and make saving slow, and cutting them may not work at all. After an import that brings such meshes in, layerling says so once. Simplify such a mesh first (see below), import only the parts you need, or build simple parts from layerling's own shapes.
+layerling is made first of all for building exact CAD bodies: a cylinder is stored as a circle and a height, a rounding as one curved face. An imported mesh is an approximation made of triangles, the finer the more of them, and every one of them is held in memory, drawn and saved. Smaller parts as meshes are no problem. Very large meshes, such as scans, sculpts or models from Blender with hundreds of thousands or millions of triangles, make the editor slower, take a lot of memory and make saving slow, and cutting them may not work at all. After an import that brings such meshes in, layerling says so once. Simplify such a mesh first (see below), import only the parts you need, or build simple parts from layerling's own shapes. The message has the button {{ui:status.largeMeshesSimplify}}: it opens {{ui:simplify.title}} on the heaviest mesh.
 
 ## Simplifying an imported mesh
 

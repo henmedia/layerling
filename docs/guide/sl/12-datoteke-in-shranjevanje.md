@@ -175,7 +175,7 @@ Slike kot predlogo vstaviš v skicirnem načinu, glej [Skice](chapter:skice).
 
 ## Velike mreže
 
-layerling je narejen predvsem za gradnjo natančnih CAD teles: valj se shrani kot krog in višina, zaokrožitev kot ena ukrivljena ploskev. Uvožena mreža pa je približek iz trikotnikov, čim bolj fina, tem več jih je, in vsak od njih je v pomnilniku, se riše in shranjuje. Manjši deli kot mreže niso težava. Zelo velike mreže, na primer skeni, skulpture ali modeli iz Blenderja s stotisoči ali milijoni trikotnikov, upočasnijo urejevalnik, zasedejo veliko pomnilnika in upočasnijo shranjevanje, rezanje pa morda sploh ne uspe. Po uvozu, ki prinese take mreže, layerling na to enkrat opozori. Tako mrežo najprej poenostavi (glej spodaj), uvozi samo dele, ki jih potrebuješ, ali preproste dele zgradi iz layerlingovih lastnih oblik.
+layerling je narejen predvsem za gradnjo natančnih CAD teles: valj se shrani kot krog in višina, zaokrožitev kot ena ukrivljena ploskev. Uvožena mreža pa je približek iz trikotnikov, čim bolj fina, tem več jih je, in vsak od njih je v pomnilniku, se riše in shranjuje. Manjši deli kot mreže niso težava. Zelo velike mreže, na primer skeni, skulpture ali modeli iz Blenderja s stotisoči ali milijoni trikotnikov, upočasnijo urejevalnik, zasedejo veliko pomnilnika in upočasnijo shranjevanje, rezanje pa morda sploh ne uspe. Po uvozu, ki prinese take mreže, layerling na to enkrat opozori. Tako mrežo najprej poenostavi (glej spodaj), uvozi samo dele, ki jih potrebuješ, ali preproste dele zgradi iz layerlingovih lastnih oblik. Sporočilo ima gumb {{ui:status.largeMeshesSimplify}}: odpre {{ui:simplify.title}} za najtežjo mrežo.
 
 ## Poenostavitev uvožene mreže
 

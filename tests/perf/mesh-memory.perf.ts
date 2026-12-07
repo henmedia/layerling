@@ -6,7 +6,7 @@
  *   MESH_SCN=export MESH_TRIS=500000 MESH_OUT=out.jsonl NODE_OPTIONS=--expose-gc  *     npx vitest run --config tests/vitest.perf.config.ts tests/perf/mesh-memory.perf.ts --pool forks
  *
  * Scenarios: idle, modules, repr-push | repr-push3 | repr-prealloc | repr-pushslice | repr-f64 | repr-f32 | repr-unpack,
- * import, transfer, history, fp, simplify, export (MESH_FORMAT=stl|3mf), export-old (the long way), index, display.
+ * import, transfer, history, fp, simplify, export (MESH_FORMAT=stl|3mf|obj), export-old (the long way, same formats), index, display.
  * Without MESH_SCN it does nothing. "kept" is what is still held after a collection, "peakRise" how far the step
  * pushed the process's peak. Loading the modules alone keeps some 45 MB in a test run (their source), see "modules".
  */
@@ -181,6 +181,20 @@ it(`mesh memory: ${scenario}`, async () => {
       state = { entries: next.entries, index: next.index };
     }
     report("history: 10 steps, each a new mesh", afterMoves, mem(), performance.now() - t0, { entries: state.entries.length });
+    // What the old steps keep once their meshes have been packed (historyMeshRelief.ts), which the page does when idle.
+    const { packRelievedHistoryMeshesNow, isHistoryMeshStandIn } = await import("@/lib/historyMeshRelief");
+    t0 = performance.now();
+    packRelievedHistoryMeshesNow();
+    const packMs = performance.now() - t0;
+    // A weak reference keeps its target until the running task ends: measured in the next one.
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    const standIns = new Set(state.entries.map((entry) => entry.shapes[0].importedMesh!).filter((mesh) => isHistoryMeshStandIn(mesh)));
+    report("history: the same 20 steps, old meshes packed", afterMoves, mem(), packMs, { entries: state.entries.length, packedMeshes: standIns.size });
+    t0 = performance.now();
+    const back = state.entries[11].shapes[0].importedMesh!.positions.length;
+    const readMs = performance.now() - t0;
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    report("history: after reading one packed mesh back", afterMoves, mem(), readMs, { numbers: back });
     return;
   }
 
@@ -199,7 +213,7 @@ it(`mesh memory: ${scenario}`, async () => {
 
   if (scenario === "export") {
     const { meshExportFile } = await import("@/lib/meshExportFile");
-    for (const format of [process.env.MESH_FORMAT ?? "stl"] as Array<"stl" | "3mf">) {
+    for (const format of [process.env.MESH_FORMAT ?? "stl"] as Array<"stl" | "3mf" | "obj">) {
       const before = mem();
       const t0 = performance.now();
       const file = await meshExportFile([shape], format, "ball");
@@ -214,9 +228,10 @@ it(`mesh memory: ${scenario}`, async () => {
     const { joinedMeshExportFile } = await import("@/lib/meshExportFile");
     const before = mem();
     const t0 = performance.now();
-    const file = await joinedMeshExportFile([shape], "stl", "ball");
+    const format = (process.env.MESH_FORMAT ?? "stl") as "stl" | "3mf" | "obj";
+    const file = await joinedMeshExportFile([shape], format, "ball");
     const ms = performance.now() - t0;
-    report("export stl, the long way", before, mem(), ms, { fileMb: round(file.bytes.byteLength / MB), triangles: file.triangles });
+    report(`export ${format}, the long way`, before, mem(), ms, { fileMb: round(file.bytes.byteLength / MB), triangles: file.triangles });
     return;
   }
 

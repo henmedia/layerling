@@ -175,7 +175,7 @@ Mallbilder läggs till i skissläget, se [Skisser](chapter:sketches).
 
 ## Stora mesh
 
-layerling är framför allt gjort för att bygga exakta CAD-kroppar: en cylinder sparas som en cirkel och en höjd, en avrundning som en enda krökt yta. Ett importerat mesh är däremot en approximation av trianglar, ju finare, desto fler, och var och en av dem ligger i minnet, ritas och sparas. Mindre delar som mesh är inget problem. Mycket stora mesh, som skanningar, skulpturer eller modeller från Blender med hundratusentals eller miljontals trianglar, gör redigeraren långsammare, tar mycket minne och gör sparandet långsamt, och att skära i dem kanske inte går alls. Efter en import som tar in sådana mesh säger layerling det en gång. Förenkla ett sådant mesh först (se nedan), importera bara de delar du behöver, eller bygg enkla delar av layerlings egna former.
+layerling är framför allt gjort för att bygga exakta CAD-kroppar: en cylinder sparas som en cirkel och en höjd, en avrundning som en enda krökt yta. Ett importerat mesh är däremot en approximation av trianglar, ju finare, desto fler, och var och en av dem ligger i minnet, ritas och sparas. Mindre delar som mesh är inget problem. Mycket stora mesh, som skanningar, skulpturer eller modeller från Blender med hundratusentals eller miljontals trianglar, gör redigeraren långsammare, tar mycket minne och gör sparandet långsamt, och att skära i dem kanske inte går alls. Efter en import som tar in sådana mesh säger layerling det en gång. Förenkla ett sådant mesh först (se nedan), importera bara de delar du behöver, eller bygg enkla delar av layerlings egna former. Meddelandet har knappen {{ui:status.largeMeshesSimplify}}: den öppnar {{ui:simplify.title}} för det tyngsta nätet.
 
 ## Förenkla en importerad mesh
 

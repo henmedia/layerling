@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { importedMeshTriangles, largeMeshWarningTriangles, LARGE_DESIGN_MESH_TRIANGLES, LARGE_MESH_TRIANGLES } from "@/lib/largeMeshes";
+import { importedMeshTriangles, largestMeshToSimplify, largeMeshWarningTriangles, LARGE_DESIGN_MESH_TRIANGLES, LARGE_MESH_TRIANGLES } from "@/lib/largeMeshes";
 import { guideHref } from "@/lib/guideLinks";
 import { MESSAGES_EN as en } from "@/lib/messages.en";
 import type { WorkplaneShape } from "@/types/layerling";
@@ -56,5 +56,15 @@ describe("large meshes", () => {
     expect(en["status.largeMeshes"]).toMatch(/exact CAD bodies/);
     expect(guideHref("en", undefined, "largeMeshes")).toBe("/guide/files-and-saving.html#large-meshes");
     expect(guideHref("de", undefined, "largeMeshes")).toBe("/anleitung/dateien-und-speichern.html#grosse-netze");
+  });
+
+  it("picks the heaviest body Simplify mesh takes for the warning's \"Simplify now\", and none when it takes none", () => {
+    const design = [box("a"), mesh("small", 5_000), mesh("heavy", 600_000), mesh("heavier but locked", 900_000, "stl", { locked: true }), mesh("step", 2_000_000, "step")];
+    const offers = (shape: WorkplaneShape) => !shape.locked;
+    expect(largestMeshToSimplify(design, offers)?.id).toBe("heavy");
+    expect(largestMeshToSimplify(design, () => true)?.id).toBe("heavier but locked");
+    expect(largestMeshToSimplify(design, () => false)).toBeNull();
+    expect(largestMeshToSimplify([box("a")], () => true)).toBeNull();
+    expect(en["status.largeMeshesSimplify"]).toBe("Simplify now");
   });
 });

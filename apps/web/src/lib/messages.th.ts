@@ -2442,6 +2442,7 @@ export const MESSAGES_TH: Partial<Record<MessageKey, string>> = {
   "status.importedFiles": "นำเข้าแล้ว {count} จาก {total} ไฟล์",
   "status.largeMeshes": "ตอนนี้ดีไซน์นี้มี {count} สามเหลี่ยมในเมชที่นำเข้า layerling สร้างมาเพื่อชิ้นงาน CAD ที่แม่นยำเป็นหลัก เมชขนาดใหญ่ขนาดนี้อาจทำให้ช้า ใช้หน่วยความจำมาก และบันทึกช้า การลดความซับซ้อนของเมช (คลิกขวาที่ชิ้นงาน) ช่วยให้เบาลง",
   "status.largeMeshesGuide": "อ่านเพิ่มเติม",
+  "status.largeMeshesSimplify": "ลดความซับซ้อนตอนนี้",
   "status.importFailedList": "ไม่ได้นำเข้า: {details}{more}",
   "status.importFailedMore": " และอีก {count} ไฟล์",
   "status.importColoredParts": "{name} มี {count} สี และจะเข้ามาเป็น {count} ชิ้นงาน แต่ละชิ้นอยู่ในตำแหน่งของตัวเองและเลือกไว้พร้อมกัน",

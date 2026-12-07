@@ -1,6 +1,6 @@
 import { strToU8, zip, zipSync } from "fflate";
 import { layerlingToZUp, type MeshPoint } from "@/lib/meshCoordinates";
-import { weldMeshVertices } from "@/lib/objExport";
+import { weldExportBody, type ExportSoup } from "@/lib/objExport";
 import { TextChunks } from "@/lib/textChunks";
 
 // ---------------------------------------------------------------------------
@@ -24,6 +24,9 @@ export type ThreeMfExportMesh = {
   vertices: readonly MeshPoint[];
   faces: readonly (readonly [number, number, number])[];
 };
+
+/** A body of a mesh's points and faces, or an imported mesh as its triangles stand (ExportSoup in objExport.ts). */
+export type ThreeMfExportBody = ThreeMfExportMesh | ExportSoup;
 
 export const THREE_MF_MEDIA_TYPE = "model/3mf";
 const MODEL_PATH = "3D/3dmodel.model";
@@ -104,7 +107,7 @@ function coordinate(value: number) {
  * bodies. The filament of its object gives it its colour (#2314), and that one
  * the slicer lets you change.
  */
-export function exportMeshesTo3mf(meshes: readonly ThreeMfExportMesh[], metadata: ThreeMfMetadata = {}): Uint8Array {
+export function exportMeshesTo3mf(meshes: readonly ThreeMfExportBody[], metadata: ThreeMfMetadata = {}): Uint8Array {
   return zipSync(threeMfPackageFiles(meshes, metadata), THREE_MF_ZIP_OPTIONS);
 }
 
@@ -112,7 +115,7 @@ export function exportMeshesTo3mf(meshes: readonly ThreeMfExportMesh[], metadata
  * The same file, packed by fflate's workers: for a 300,000-triangle export packing took 1.3 s of
  * the page's main thread. Where those workers cannot start, it is packed here as before.
  */
-export async function exportMeshesTo3mfAsync(meshes: readonly ThreeMfExportMesh[], metadata: ThreeMfMetadata = {}): Promise<Uint8Array> {
+export async function exportMeshesTo3mfAsync(meshes: readonly ThreeMfExportBody[], metadata: ThreeMfMetadata = {}): Promise<Uint8Array> {
   const files = threeMfPackageFiles(meshes, metadata);
   try {
     return await new Promise<Uint8Array>((resolve, reject) => {
@@ -131,18 +134,20 @@ const THREE_MF_ZIP_OPTIONS = { level: 6 } as const;
  */
 export type ThreeMfMetadata = { title?: string; colorOrder?: readonly string[]; /** PNG bytes of the design's picture. */ thumbnail?: Uint8Array };
 
-function threeMfPackageFiles(meshes: readonly ThreeMfExportMesh[], metadata: ThreeMfMetadata) {
-  const bodies = meshes.map((mesh) => ({ mesh, welded: weldMeshVertices(mesh) })).filter(({ welded }) => welded.faces.length > 0);
+function threeMfPackageFiles(meshes: readonly ThreeMfExportBody[], metadata: ThreeMfMetadata) {
+  const bodies = meshes
+    .map((mesh) => ({ mesh, faceColors: "faceColors" in mesh ? mesh.faceColors : undefined, welded: weldExportBody(mesh) }))
+    .filter(({ welded }) => welded.faceCount > 0);
   if (bodies.length === 0) {
     throw new Error("3MF export needs at least one body with triangles");
   }
   // A body's own colour counts only where a face of it shows it: a Multicolor group colours every face with its parts'
   // colours, and its own, hidden one became a filament of its own that nothing printed with.
-  const found = [...new Set(bodies.flatMap(({ mesh, welded }) => {
+  const found = [...new Set(bodies.flatMap(({ mesh, faceColors, welded }) => {
     const base = displayColor(mesh.color);
-    if (!mesh.faceColors?.length) return [base];
+    if (!faceColors?.length) return [base];
     // Each colour once before it is normalised: a body of a million faces has a handful of colours.
-    const used = [...new Set(welded.kept.map((face) => mesh.faceColors![face] || mesh.color))].map(displayColor);
+    const used = [...new Set(Array.from(welded.kept, (face) => faceColors[face] || mesh.color))].map(displayColor);
     return used.includes(base) ? [base, ...used] : used;
   }))];
   const ordered = [...new Set((metadata.colorOrder ?? []).map((color) => displayColor(color)))].filter((color) => found.includes(color));
@@ -166,14 +171,14 @@ ${title}  <metadata name="Application">layerling</metadata>
   <basematerials id="1">${materials}</basematerials>
 ${colorGroups}`);
 
-  bodies.forEach(({ mesh, welded }, index) => {
+  bodies.forEach(({ mesh, faceColors, welded }, index) => {
     const id = index + 2; // 1 is the material group
     // A body whose own colour is on none of its faces points at the colour of its first face.
     const ownIndex = colors.indexOf(displayColor(mesh.color));
-    const colorIndex = ownIndex >= 0 ? ownIndex : colors.indexOf(displayColor(mesh.faceColors?.[welded.kept[0]]));
+    const colorIndex = ownIndex >= 0 ? ownIndex : colors.indexOf(displayColor(faceColors?.[welded.kept[0]]));
     const name = escapeXml(mesh.name || `Body ${index + 1}`);
-    const triangleColors = welded.faces.map((_, face) => {
-      const faceColor = mesh.faceColors?.[welded.kept[face]];
+    const triangleColors = Array.from(welded.kept, (sourceFace) => {
+      const faceColor = faceColors?.[sourceFace];
       return faceColor ? colors.indexOf(displayColor(faceColor)) : colorIndex;
     });
     // Only a body of several colours is painted (#2332). One that is not prints in its object's filament: the colour its
@@ -182,16 +187,16 @@ ${colorGroups}`);
     // A body of several colours keeps its own colour for the object only where a face of it shows that colour.
     const objectColor = triangleColors.includes(ownIndex) ? ownIndex : triangleColors[0];
     model.write(`${items.length ? "\n" : ""}  <object id="${id}" type="model" name="${name}" pid="${colorGroupId(objectColor)}" pindex="0"><mesh><vertices>`);
-    for (const vertex of welded.vertices) {
-      const [x, y, z] = layerlingToZUp(vertex);
+    for (let at = 0; at < welded.vertexCount * 3; at += 3) {
+      const [x, y, z] = layerlingToZUp([welded.vertices[at], welded.vertices[at + 1], welded.vertices[at + 2]]);
       model.write(`<vertex x="${coordinate(x)}" y="${coordinate(y)}" z="${coordinate(z)}"/>`);
     }
     model.write("</vertices><triangles>");
-    welded.faces.forEach(([a, b, c], face) => {
+    for (let face = 0; face < welded.faceCount; face += 1) {
       const triangleColor = triangleColors[face];
       const paint = painted ? paints[triangleColor] : undefined;
-      model.write(`<triangle v1="${a}" v2="${b}" v3="${c}" pid="${colorGroupId(triangleColor)}" p1="0"${paint ? ` paint_color="${paint}"` : ""}/>`);
-    });
+      model.write(`<triangle v1="${welded.faces[face * 3]}" v2="${welded.faces[face * 3 + 1]}" v3="${welded.faces[face * 3 + 2]}" pid="${colorGroupId(triangleColor)}" p1="0"${paint ? ` paint_color="${paint}"` : ""}/>`);
+    }
     model.write("</triangles></mesh></object>");
     items.push(`  <item objectid="${id}"/>`);
   });

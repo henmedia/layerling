@@ -2442,6 +2442,7 @@ export const MESSAGES_MS: Partial<Record<MessageKey, string>> = {
   "status.importedFiles": "{count} daripada {total} fail diimport.",
   "status.largeMeshes": "Reka bentuk ini kini mengandungi {count} segi tiga dalam jaringan yang diimport. Layerling direka terutamanya untuk badan CAD yang tepat; jaringan sebesar ini boleh memperlahankan aplikasi, menggunakan banyak memori dan melambatkan proses simpan. Simplify mesh (klik kanan badan) boleh meringankannya.",
   "status.largeMeshesGuide": "Baca selanjutnya",
+  "status.largeMeshesSimplify": "Permudahkan sekarang",
   "status.importFailedList": "Tidak diimport: {details}{more}.",
   "status.importFailedMore": " dan {count} lagi",
   "status.importColoredParts": "{name} mempunyai {count} warna dan diimport sebagai {count} badan, setiap satunya pada kedudukan asal serta dipilih bersama.",
