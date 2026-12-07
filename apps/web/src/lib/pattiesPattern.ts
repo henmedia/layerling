@@ -1409,7 +1409,7 @@ function motifFigures(context: Context): PattiesLoop[] {
   const reachY = Math.max(1e-9, ...outlines.flat().map((p) => Math.abs(p.y)), ...others.flat().map((p) => Math.abs(p.y)));
   // One's own figure may be of any proportion, so its rows follow it. The ready figures keep the honeycomb's rows.
   const own = flat && settings.motif === "custom" && settings.motifLoops?.length
-    ? motifOwnFit(outlines, others, context.pitch, settings.gap, Math.max((context.pitch - settings.gap) / 2, Math.min((context.pitch - settings.gap) / 2 / reachX, room / 2 / reachY)), reachY)
+    ? motifOwnFit(outlines, others, context.pitch, settings.gap, Math.max((context.pitch - settings.gap) / 2, Math.min((context.pitch - settings.gap) / 2 / reachX, room / 2 / reachY)))
     : null;
   const fitted = (bar: number) => {
     const circle = (context.pitch - bar) / 2;
@@ -1437,6 +1437,8 @@ function motifFigures(context: Context): PattiesLoop[] {
     if (!settings.cutEdge && !whole) continue;
     figures.push(...parts);
     for (const part of parts) MOTIF_PARTS.set(part, parts);
+    // Such a plate is not built, so nothing more is drawn: a flat figure has tens of thousands of places.
+    if (figures.length > PATTIES_MAX_FIGURES) break;
   }
   return figures;
 }
@@ -1450,11 +1452,56 @@ function motifKey(own: readonly PattiesLoop[], other: readonly PattiesLoop[], pi
 }
 
 /**
+ * The highest `y` at which `second`, moved by `x` across and `y` up, comes closer than `near` to `first`; 0 where it
+ * never does above 0. Two edges are that near where the move lies within `near` of the parallelogram of their
+ * differences, so the highest such place on the line across at `x` is on one of its four sides.
+ */
+function highestNear(first: readonly PattiesLoop[], second: readonly PattiesLoop[], x: number, near: number) {
+  let highest = 0;
+  // The top, on the line at x, of everything within `near` of the stretch from p to q.
+  const side = (px: number, py: number, qx: number, qy: number) => {
+    const dp = x - px, dq = x - qx;
+    if (Math.abs(dp) < near) highest = Math.max(highest, py + Math.sqrt(near * near - dp * dp));
+    if (Math.abs(dq) < near) highest = Math.max(highest, qy + Math.sqrt(near * near - dq * dq));
+    const length = Math.hypot(qx - px, qy - py);
+    if (length < 1e-9) return;
+    // The normal of the stretch that points up carries its upper edge.
+    let nx = -(qy - py) / length, ny = (qx - px) / length;
+    if (ny < 0) {
+      nx = -nx;
+      ny = -ny;
+    }
+    const from = px + nx * near, to = qx + nx * near;
+    if (Math.abs(to - from) < 1e-9) return;
+    const t = (x - from) / (to - from);
+    if (t >= 0 && t <= 1) highest = Math.max(highest, py + (qy - py) * t + ny * near);
+  };
+  for (const one of first) {
+    for (const two of second) {
+      for (let i = 0; i < one.length; i += 1) {
+        const a = one[i], b = one[(i + 1) % one.length];
+        for (let j = 0; j < two.length; j += 1) {
+          const c = two[j], d = two[(j + 1) % two.length];
+          // Out of reach across, or no higher than what is already found.
+          if (x < Math.min(a.x, b.x) - Math.max(c.x, d.x) - near || x > Math.max(a.x, b.x) - Math.min(c.x, d.x) + near) continue;
+          if (Math.max(a.y, b.y) - Math.min(c.y, d.y) + near <= highest) continue;
+          side(a.x - c.x, a.y - c.y, b.x - c.x, b.y - c.y);
+          side(b.x - c.x, b.y - c.y, b.x - d.x, b.y - d.y);
+          side(b.x - d.x, b.y - d.y, a.x - d.x, a.y - d.y);
+          side(a.x - d.x, a.y - d.y, a.x - c.x, a.y - c.y);
+        }
+      }
+    }
+  }
+  return highest;
+}
+
+/**
  * One's own figure on a flat plate (#2506): first as large as lets it stand `bar` from its neighbours in the row,
  * then the rows as close as lets every figure keep the bar to the rows above and below. `other` is the figure of every
  * second row.
  */
-function motifOwnFit(own: readonly PattiesLoop[], other: readonly PattiesLoop[], pitch: number, bar: number, cap: number, reachY: number) {
+function motifOwnFit(own: readonly PattiesLoop[], other: readonly PattiesLoop[], pitch: number, bar: number, cap: number) {
   const key = motifKey(own, other, pitch, bar, cap);
   const known = MOTIF_OWN_FITS.get(key);
   if (known) return known;
@@ -1478,25 +1525,19 @@ function motifOwnFit(own: readonly PattiesLoop[], other: readonly PattiesLoop[],
       else high = middle;
     }
   }
-  // A row of `other` has `own` above and below it, which is not the same distance once it is turned on its head.
-  const sides = other === own ? [1] : [1, -1];
-  const rowsClear = (dy: number) => {
-    const here = scaled(own, radius, 0, 0);
-    const clear = (loops: readonly PattiesLoop[], dx: number, rows: number) => groupsApart(here, scaled(loops, radius, dx, rows * dy), bar - 1e-9);
-    return sides.every((side) => [-1.5, -0.5, 0.5, 1.5].every((x) => clear(other, x * pitch, side)))
-      && [-1, 0, 1].every((x) => clear(own, x * pitch, 2))
-      && sides.every((side) => [-0.5, 0.5].every((x) => clear(other, x * pitch, 3 * side)));
-  };
-  // A whole figure and a bar apart is clear; walk down to the first step that is not, so no row slips past another.
-  let rowStep = 2 * radius * reachY + bar;
-  const stepSize = rowStep / 48;
-  while (rowStep - stepSize > bar && rowsClear(rowStep - stepSize)) rowStep -= stepSize;
-  let low = Math.max(bar, rowStep - stepSize);
-  for (let i = 0; i < 14; i += 1) {
-    const middle = (low + rowStep) / 2;
-    if (rowsClear(middle)) rowStep = middle;
-    else low = middle;
+  // The rows as close as the highest place where a figure of a row above would come too near, worked out from the
+  // edges. Odd rows stand half a step along, and a row of `other` has `own` above and below it, which is not the same
+  // once it is turned on its head. Rows further up are further off than the first two, so this holds for them too.
+  const mine = scaled(own, radius, 0, 0);
+  const theirs = other === own ? mine : scaled(other, radius, 0, 0);
+  // A hair under the bar: figures side by side stand exactly that far apart and must not count.
+  const near = bar - 5e-7;
+  let rowStep = MIN_FIGURE;
+  for (const x of [-1.5, -0.5, 0.5, 1.5]) {
+    rowStep = Math.max(rowStep, highestNear(mine, theirs, x * pitch, near));
+    if (theirs !== mine) rowStep = Math.max(rowStep, highestNear(theirs, mine, x * pitch, near));
   }
+  for (const x of [-1, 0, 1]) rowStep = Math.max(rowStep, highestNear(mine, mine, x * pitch, near) / 2);
   const result = { radius, rowStep };
   if (MOTIF_OWN_FITS.size > 200) MOTIF_OWN_FITS.clear();
   MOTIF_OWN_FITS.set(key, result);
@@ -2194,7 +2235,7 @@ export function pattiesPlan(input: Partial<PattiesSettings> | null | undefined, 
     for (let attempt = 0; attempt < 3; attempt += 1) {
       figures = patternFigures(settings, region, chord);
       const points = figures.reduce((sum, loop) => sum + loop.length, 0);
-      if (points <= POINT_BUDGET) break;
+      if (points <= POINT_BUDGET || figures.length > PATTIES_MAX_FIGURES) break;
       // Half as many points take an arc four times as coarse.
       chord = Math.min(0.4, chord * Math.max(2, (points / POINT_BUDGET) ** 2));
     }

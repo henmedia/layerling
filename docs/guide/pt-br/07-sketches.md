@@ -234,7 +234,7 @@ Um canto não mostra ângulo onde encontra uma curva, nem onde mais de duas linh
 
 ## Arredondando ou chanfrando cantos
 
-Clique em um ponto de canto e escolha {{ui:sketch.filletCorner}} ou {{ui:sketch.chamferCorner}}. Aparece um pequeno campo para o {{ui:sketch.filletRadius}} ou a {{ui:sketch.chamferDistance}}. Digite a medida e confirme com o sinal de visto. Isso funciona em cantos entre dois trechos retos.
+Clique em um ponto de canto e escolha {{ui:sketch.filletCorner}} ou {{ui:sketch.chamferCorner}}. Aparece um pequeno campo para o {{ui:sketch.filletRadius}} ou a {{ui:sketch.chamferDistance}}. Digite a medida e confirme com o sinal de visto. Isso funciona em cantos entre dois trechos retos. O campo começa com a última medida usada, separada para arredondamento e chanfro, então o próximo canto recebe o mesmo com um clique e [[Enter]].
 
 Vários cantos de uma vez também funcionam: selecione-os com [[Shift]] e um clique em cada, ou puxe uma moldura em volta deles, e escolha {{ui:sketch.filletCorner}} ou {{ui:sketch.chamferCorner}} na barra que aparece. Todos recebem o mesmo raio ou distância. Onde dois cantos selecionados compartilham um lado, cada um usa no máximo 45 % dele, para que um retângulo arredondado em toda a volta saia igual em todos os cantos. Pontos que não são um canto entre duas linhas retas ficam de fora, e a mensagem informa quantos. Uma moldura em volta de uma forma inteira, ou um clique dentro dela, seleciona os cantos e as linhas juntos, e a barra passa a oferecer {{ui:sketch.curveLine}} e {{ui:sketch.straightenLine}} para todas as linhas selecionadas ao lado das ferramentas de canto.
 

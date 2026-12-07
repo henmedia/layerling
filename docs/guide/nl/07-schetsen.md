@@ -64,7 +64,7 @@ Een hoek toont geen waarde waar een curve erop aansluit, of waar meer dan twee l
 
 ## Hoeken afronden of afschuinen
 
-Klik op een hoekpunt en kies {{ui:sketch.filletCorner}} of {{ui:sketch.chamferCorner}}. Er verschijnt een klein veld voor de {{ui:sketch.filletRadius}} of de {{ui:sketch.chamferDistance}}. Vul de maat in en bevestig met het vinkje. Dit werkt voor hoeken tussen twee rechte lijnen.
+Klik op een hoekpunt en kies {{ui:sketch.filletCorner}} of {{ui:sketch.chamferCorner}}. Er verschijnt een klein veld voor de {{ui:sketch.filletRadius}} of de {{ui:sketch.chamferDistance}}. Vul de maat in en bevestig met het vinkje. Dit werkt voor hoeken tussen twee rechte lijnen. Het veld begint met de laatst gebruikte maat, voor afronden en afschuinen apart, zodat de volgende hoek met een klik en [[Enter]] hetzelfde krijgt.
 
 Meerdere hoeken tegelijk kan ook: selecteer ze met [[Shift]] en telkens een klik, of trek er een kader omheen, en kies {{ui:sketch.filletCorner}} of {{ui:sketch.chamferCorner}} in de balk die verschijnt. Ze krijgen allemaal dezelfde straal of afstand. Waar twee geselecteerde hoeken een zijde delen, neemt elk er hoogstens 45 % van, zodat een rechthoek die rondom wordt afgerond bij elke hoek gelijk uitkomt. Punten die geen hoek tussen twee rechte lijnen zijn, worden overgeslagen, en de melding zegt hoeveel. Een kader om een hele vorm, of een klik erbinnen, selecteert de hoeken en de lijnen samen, en de balk biedt dan naast de hoekgereedschappen ook {{ui:sketch.curveLine}} en {{ui:sketch.straightenLine}} voor alle geselecteerde lijnen.
 

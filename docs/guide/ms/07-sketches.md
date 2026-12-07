@@ -234,7 +234,7 @@ Bucu tidak menunjukkan sudut di tempat lengkung bertemu dengannya, atau di tempa
 
 ## Membulatkan atau menyerongkan bucu
 
-Klik titik bucu dan pilih {{ui:sketch.filletCorner}} atau {{ui:sketch.chamferCorner}}. Medan kecil muncul untuk {{ui:sketch.filletRadius}} atau {{ui:sketch.chamferDistance}}. Masukkan saiz dan sahkan dengan tanda semak. Ini berfungsi untuk bucu di antara dua garis lurus.
+Klik titik bucu dan pilih {{ui:sketch.filletCorner}} atau {{ui:sketch.chamferCorner}}. Medan kecil muncul untuk {{ui:sketch.filletRadius}} atau {{ui:sketch.chamferDistance}}. Masukkan saiz dan sahkan dengan tanda semak. Ini berfungsi untuk bucu di antara dua garis lurus. Medan itu bermula dengan saiz yang terakhir anda gunakan, berasingan untuk pembundaran dan chamfer, jadi bucu seterusnya mendapat yang sama dengan satu klik dan [[Enter]].
 
 Beberapa bucu serentak juga berfungsi: pilihnya dengan [[Shift]] dan satu klik setiap satu, atau tarik bingkai di sekelilingnya, dan pilih {{ui:sketch.filletCorner}} atau {{ui:sketch.chamferCorner}} daripada bar yang muncul. Kesemuanya mendapat jejari atau jarak yang sama. Apabila dua bucu yang dipilih berkongsi satu sisi, setiap satu mengambil paling banyak 45 % daripadanya, jadi segi empat tepat yang dibulatkan sekelilingnya terhasil sama pada setiap bucu. Titik yang bukan bucu di antara dua garis lurus dikecualikan, dan mesej menyatakan bilangannya. Bingkai di sekeliling keseluruhan bentuk, atau klik di dalamnya, memilih bucu dan garisnya bersama-sama, dan bar kemudian menawarkan {{ui:sketch.curveLine}} dan {{ui:sketch.straightenLine}} untuk semua garis yang dipilih di sebelah alat bucu.
 

@@ -232,7 +232,7 @@ Narożnik nie pokazuje kąta tam, gdzie dochodzi do niego krzywa albo gdzie spot
 
 ## Zaokrąglanie lub fazowanie narożników
 
-Kliknij punkt narożny i wybierz {{ui:sketch.filletCorner}} albo {{ui:sketch.chamferCorner}}. Pojawi się małe pole na {{ui:sketch.filletRadius}} albo {{ui:sketch.chamferDistance}}. Wpisz rozmiar i potwierdź znaczkiem ptaszka. Działa to dla narożników między dwiema prostymi liniami.
+Kliknij punkt narożny i wybierz {{ui:sketch.filletCorner}} albo {{ui:sketch.chamferCorner}}. Pojawi się małe pole na {{ui:sketch.filletRadius}} albo {{ui:sketch.chamferDistance}}. Wpisz rozmiar i potwierdź znaczkiem ptaszka. Działa to dla narożników między dwiema prostymi liniami. Pole zaczyna się od ostatnio użytej wartości, osobno dla zaokrąglenia i fazy, więc kolejny narożnik dostaje to samo po kliknięciu i [[Enter]].
 
 Kilka narożników naraz też działa: zaznacz je przez [[Shift]] i kliknięcie każdego albo obejmij je ramką i wybierz {{ui:sketch.filletCorner}} albo {{ui:sketch.chamferCorner}} z paska, który się pojawi. Wszystkie dostaną ten sam promień albo odległość. Gdy dwa zaznaczone narożniki mają wspólny bok, każdy bierze najwyżej 45 % jego długości, więc prostokąt zaokrąglony dookoła wychodzi jednakowo w każdym narożniku. Punkty, które nie są narożnikiem między dwiema prostymi liniami, są pomijane, a komunikat mówi, ile ich jest. Ramka wokół całego kształtu albo kliknięcie w jego wnętrzu zaznacza jego narożniki i linie razem, a pasek oferuje wtedy obok narzędzi narożników także {{ui:sketch.curveLine}} i {{ui:sketch.straightenLine}} dla wszystkich zaznaczonych linii.
 

@@ -72,4 +72,19 @@ describe("Patties: the rows of one's own figure keep the bar too (#2506)", () =>
       }
     }
   }
+
+  it("keeps rows far apart off each other where a figure of thin parts could slot into itself", () => {
+    const line = (y: number) => [{ x: -100, y }, { x: 100, y }, { x: 100, y: y + 1 }, { x: -100, y: y + 1 }];
+    const motifLoops = pattiesMotifFromRings([line(-100), line(99)], false)!;
+    for (const [width, depth, count] of [[80, 160, 1], [160, 320, 2]]) {
+      const settings = normalizePatties({ ...DEFAULT_PATTIES, ...PATTIES_PRESETS.motif, pattern: "motif", motif: "custom", motifLoops, mode: "pieces", count, gap: 0.4, frame: 3 });
+      const figures = pattiesPlan(settings, width, depth).figures as PattiesLoop[];
+      expect(figures.length).toBeGreaterThan(1);
+      let closest = Infinity;
+      for (let i = 0; i < figures.length; i += 1) {
+        for (let j = i + 1; j < figures.length; j += 1) closest = Math.min(closest, loopDistance(figures[i], figures[j]));
+      }
+      expect(closest).toBeGreaterThan(0.4 - 1e-4);
+    }
+  });
 });

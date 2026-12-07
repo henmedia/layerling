@@ -81,7 +81,7 @@ summary: 画出平面轮廓，给角点做圆角或倒角，再把它拉伸或�
 
 ## 圆角与倒角
 
-点击一个角点，选择 {{ui:sketch.filletCorner}} 或 {{ui:sketch.chamferCorner}}。会出现一个小字段，用于 {{ui:sketch.filletRadius}} 或 {{ui:sketch.chamferDistance}}。输入尺寸并用对勾确认。这适用于两条直线之间的角。
+点击一个角点，选择 {{ui:sketch.filletCorner}} 或 {{ui:sketch.chamferCorner}}。会出现一个小字段，用于 {{ui:sketch.filletRadius}} 或 {{ui:sketch.chamferDistance}}。输入尺寸并用对勾确认。这适用于两条直线之间的角。该字段以上次使用的尺寸开始（圆角和倒角分别记忆），因此下一个角点击一下再按 [[Enter]] 即可得到相同效果。
 
 也可以一次处理多个角：按住 [[Shift]] 逐个点击选中，或框选它们，然后从出现的栏里选择 {{ui:sketch.filletCorner}} 或 {{ui:sketch.chamferCorner}}。它们都得到相同的半径或距离。若两个选中的角共用一条边，每个角最多占这条边的 45%，这样四角都做圆角的长方形每个角看起来都一样。不是两条直线之间夹角的点会被略过，提示信息会说明略过了多少个。框住整个形状，或在形状内部点击，会同时选中它的角点和线条，此时栏里在角工具旁边会为所有选中的线提供 {{ui:sketch.curveLine}} 和 {{ui:sketch.straightenLine}}。
 
