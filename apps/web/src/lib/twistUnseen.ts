@@ -20,9 +20,10 @@ function cornersAround(shape: WorkplaneShape, width: number, depth: number) {
     case "ellipse":
     case "tube":
     case "ring":
-    // A slot as wide as it is long is a circle.
-    case "slot":
       return roundSideCount(shape.sides, width, depth);
+    // A slot as wide as it is long is a circle of two half ends, each cut as slotGeometry cuts them.
+    case "slot":
+      return Math.max(4, Math.round(roundSideCount(shape.sides, width, depth) / 2)) * 2;
     case "polygon":
       return shape.sides ?? 6;
     case "sector":

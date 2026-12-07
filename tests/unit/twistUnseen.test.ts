@@ -34,6 +34,8 @@ describe("a twist that cannot be seen (#2495)", () => {
     expect(twistUnseen(shape({ kind: "torus", torusAngle: 180 }))).toBe(true);
     expect(twistUnseen(shape({ kind: "sector", sectorAngle: 180 }))).toBe(false);
     expect(twistUnseen(shape({ kind: "slot", depth: 40 }))).toBe(false);
+    expect(twistUnseen(shape({ kind: "slot", sides: 23 }))).toBe(true);
+    expect(twistUnseen(shape({ kind: "slot", sides: 22 }))).toBe(false);
     expect(twistUnseen(shape({ kind: "polygon" }))).toBe(false);
     expect(twistUnseen(shape({ kind: "polygon", sides: 24 }))).toBe(true);
     expect(twistUnseen(shape({ kind: "box" }))).toBe(false);
