@@ -5,6 +5,7 @@ import { beforeAll, describe, expect, it } from "vitest";
 import { splitShapesByPlane, stretchShapeByPlane } from "@/lib/editorBooleans";
 import { meshForShape, setManifoldAssetBase } from "@/lib/editorMeshCore";
 import { splitShapeFromWorldPositions } from "@/lib/modelSplit";
+import { createHoneycombGeometry } from "@/lib/honeycombGeometry";
 import { patternCopies } from "@/lib/stretchPattern";
 import type { WorkplaneShape } from "@/types/layerling";
 
@@ -154,6 +155,20 @@ describe("stretch repeats a pattern (Discussion #2493)", () => {
       const result = await stretchShapeByPlane(grooved, { ...plane, position: 40 }, pitch, { fill: "pattern" });
       expect("error" in result ? result.error : null).toBeNull();
       expect(result.pattern?.period).toBeCloseTo(pitch, 2);
+    }
+  });
+
+  it("finds a honeycomb's spacing, which lies between the search's steps, wherever the plane is (Antigravity, round 4)", async () => {
+    for (const [cell, wall] of [[6, 1.2], [3, 0.6]]) {
+      const geometry = createHoneycombGeometry({ width: 60, depth: 60, height: 3, honeycombCellSize: cell, honeycombWallThickness: wall, honeycombFrameWidth: 0 });
+      const flat = geometry.index ? geometry.toNonIndexed() : geometry;
+      const honeycomb = splitShapeFromWorldPositions(source, Array.from(flat.getAttribute("position").array as ArrayLike<number>), "comb", "Comb")!;
+      const spacing = (cell + wall) * Math.sqrt(3);
+      for (const position of [25, 24.8, 25.2]) {
+        const result = await stretchShapeByPlane(honeycomb, { axis: "z", normal: [0, 0, 1], position }, spacing, { fill: "pattern" });
+        expect("error" in result ? result.error : null).toBeNull();
+        expect(result.pattern?.period).toBeCloseTo(spacing, 2);
+      }
     }
   });
 

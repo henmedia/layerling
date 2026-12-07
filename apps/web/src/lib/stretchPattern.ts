@@ -32,6 +32,12 @@ const PATTERN_PROBES = 6;
 const PATTERN_CHECK_SPAN = 6;
 /** The part of the cut's area that may differ where the pattern repeats, at most; a little more for curves made of facets. */
 const PATTERN_MATCH = 0.02;
+/**
+ * The same while spacings are tried a tenth of a millimetre apart: a pattern whose spacing lies between two of them, as a
+ * honeycomb's (cell plus wall times the root of 3), differs more there, and only the spacing found finer must match
+ * within `PATTERN_MATCH` (Antigravity, round 4).
+ */
+const PATTERN_COARSE_MATCH = 0.08;
 /** Where the pattern repeats, the difference falls to at most this part of the highest seen at shorter spacings. */
 const PATTERN_DIP = 0.2;
 /** Under this much difference anywhere, the body has no pattern along the normal to repeat (a plain wall). */
@@ -93,14 +99,61 @@ export function findPatternPeriod(turned: ManifoldSolid, plane: number, bottom: 
       // The areas first, cheaply: they differ by no more than the shapes do, so where they already differ too much the
       // shapes are not compared, and the areas' difference stands for theirs (Antigravity, round 1).
       const gap = samples.reduce((sum, sample, index) => sum + Math.abs(onGrid(sample).area() - others[index].area()), 0) / total;
-      if (gap > PATTERN_MATCH && !exact) return gap;
+      if (gap > PATTERN_COARSE_MATCH && !exact) return gap;
       return samples.reduce((sum, sample, index) => sum + differ(onGrid(sample), others[index]), 0) / total;
     };
     const onGridAt = (step: number) => (sample: number) => onGrid(sample + step);
-    const matches = (value: number, highest: number) => highest >= PATTERN_PLAIN && value <= PATTERN_MATCH && value <= highest * PATTERN_DIP;
+    const matches = (value: number, highest: number) => highest >= PATTERN_PLAIN && value <= PATTERN_COARSE_MATCH && value <= highest * PATTERN_DIP;
+    /**
+     * The spacing near grid step `found`, to a thousandth, with the dense cuts `checked` it was found with, or null when
+     * even there the cuts differ by more than `PATTERN_MATCH`.
+     */
+    const refine = (found: number, checked: readonly number[]): number | null => {
+      // Then finer round it, with cuts taken where they are needed: the difference between sharp edges stays the same over
+      // a little range of spacings, so the middle of the range where it is least is taken.
+      // At most 120 cuts, spread over the stretch the dense check took, so a long spacing is not cut thousands of times.
+      const stride = Math.ceil(checked.length / 120);
+      const refining = checked.filter((_, index) => index % stride === 0);
+      const differAt = (period: number) => {
+        const far: Section[] = [];
+        try {
+          return mismatchAt(refining, (sample) => {
+            const section = at(plane - 1e-3 - sample * PATTERN_GRID - period);
+            far.push(section);
+            return section;
+          });
+        } finally {
+          far.forEach((section) => section.delete());
+        }
+      };
+      const roomMm = (room - checked[checked.length - 1]) * PATTERN_GRID;
+      // Coarse and then fine round the grid's spacing; the middle of the range where the difference is least.
+      const scan = (centre: number, fine: number, count: number) => {
+        const tried: Array<{ period: number; value: number }> = [];
+        for (let index = -count; index <= count; index += 1) {
+          const period = centre + index * fine;
+          if (period < PATTERN_PERIOD_MIN || period > roomMm) continue;
+          tried.push({ period, value: differAt(period) });
+        }
+        if (!tried.length) return { middle: centre, least: Number.POSITIVE_INFINITY };
+        const least = Math.min(...tried.map((entry) => entry.value));
+        const lowest = tried.findIndex((entry) => entry.value === least);
+        let first = lowest;
+        while (first > 0 && tried[first - 1].value <= least + 1e-9) first -= 1;
+        let last = lowest;
+        while (last + 1 < tried.length && tried[last + 1].value <= least + 1e-9) last += 1;
+        return { middle: (tried[first].period + tried[last].period) / 2, least };
+      };
+      const rough = scan(found * PATTERN_GRID, PATTERN_GRID / 4, 6);
+      const { middle, least } = scan(rough.middle, PATTERN_GRID / 20, 5);
+      // The corners' spacing only where the cuts agree with it as well as with the middle, so a stray pair of heights
+      // does not move a spacing the cuts found.
+      const levelled = byLevels(turned, plane, refining[refining.length - 1] * PATTERN_GRID, middle);
+      const best = levelled !== null && levelled >= PATTERN_PERIOD_MIN && levelled <= roomMm && differAt(levelled) <= least + 1e-6 ? levelled : middle;
+      const bestValue = least;
+      return bestValue <= PATTERN_MATCH ? Math.round(best * 1000) / 1000 : null;
+    };
     let highest = 0;
-    let found = -1;
-    let checked: number[] = [];
     for (let step = 1; step <= steps; step += 1) {
       const value = mismatchAt(probes(step), onGridAt(step));
       if (step >= firstStep && matches(value, highest)) {
@@ -121,58 +174,15 @@ export function findPatternPeriod(turned: ManifoldSolid, plane: number, bottom: 
         // nearly the same area half a spacing on (Antigravity, round 3).
         const baseline = mismatchAt(samples, onGridAt(Math.max(1, Math.floor(bottomStep / 2))), true);
         if (matches(bottomValue, highest) && baseline >= PATTERN_PLAIN && bottomValue <= baseline * PATTERN_DIP) {
-          found = bottomStep;
-          checked = samples;
-          break;
+          // A dip that does not hold when found finer is passed over, and the search goes on (Antigravity, round 4).
+          const period = refine(bottomStep, samples);
+          if (period !== null) return period;
         }
         step = bottomStep;
       }
       highest = Math.max(highest, value);
     }
-    if (found < 0) return null;
-    // Then finer round it, with cuts taken where they are needed: the difference between sharp edges stays the same over
-    // a little range of spacings, so the middle of the range where it is least is taken.
-    // At most 120 cuts, spread over the stretch the dense check took, so a long spacing is not cut thousands of times.
-    const stride = Math.ceil(checked.length / 120);
-    const refining = checked.filter((_, index) => index % stride === 0);
-    const differAt = (period: number) => {
-      const far: Section[] = [];
-      try {
-        return mismatchAt(refining, (sample) => {
-          const section = at(plane - 1e-3 - sample * PATTERN_GRID - period);
-          far.push(section);
-          return section;
-        });
-      } finally {
-        far.forEach((section) => section.delete());
-      }
-    };
-    const roomMm = (room - checked[checked.length - 1]) * PATTERN_GRID;
-    // Coarse and then fine round the grid's spacing; the middle of the range where the difference is least.
-    const scan = (centre: number, fine: number, count: number) => {
-      const tried: Array<{ period: number; value: number }> = [];
-      for (let index = -count; index <= count; index += 1) {
-        const period = centre + index * fine;
-        if (period < PATTERN_PERIOD_MIN || period > roomMm) continue;
-        tried.push({ period, value: differAt(period) });
-      }
-      if (!tried.length) return { middle: centre, least: Number.POSITIVE_INFINITY };
-      const least = Math.min(...tried.map((entry) => entry.value));
-      const lowest = tried.findIndex((entry) => entry.value === least);
-      let first = lowest;
-      while (first > 0 && tried[first - 1].value <= least + 1e-9) first -= 1;
-      let last = lowest;
-      while (last + 1 < tried.length && tried[last + 1].value <= least + 1e-9) last += 1;
-      return { middle: (tried[first].period + tried[last].period) / 2, least };
-    };
-    const rough = scan(found * PATTERN_GRID, PATTERN_GRID / 4, 6);
-    const { middle, least } = scan(rough.middle, PATTERN_GRID / 20, 5);
-    // The corners' spacing only where the cuts agree with it as well as with the middle, so a stray pair of heights
-    // does not move a spacing the cuts found.
-    const levelled = byLevels(turned, plane, refining[refining.length - 1] * PATTERN_GRID, middle);
-    const best = levelled !== null && levelled >= PATTERN_PERIOD_MIN && levelled <= roomMm && differAt(levelled) <= least + 1e-6 ? levelled : middle;
-    const bestValue = least;
-    return bestValue <= PATTERN_MATCH ? Math.round(best * 1000) / 1000 : null;
+    return null;
   } finally {
     sections.forEach((section) => section.delete());
   }
