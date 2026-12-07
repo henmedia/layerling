@@ -82,10 +82,11 @@ export interface ObjectListPanelProps {
 }
 
 /** Where a dragged row would land: in front of a shape (null: last), into an expanded group, or into a folder. */
-type DropTarget = { before: string | null; folder?: string } | { into: string } | { intoFolder: string };
+/** `after` names the last object of a folder, below whose middle the dragged one goes to the folder's end. */
+type DropTarget = { before: string | null; folder?: string; after?: string } | { into: string } | { intoFolder: string };
 
 export function sameDropTarget(a: DropTarget, b: DropTarget): boolean {
-  if ("before" in a) return "before" in b && a.before === b.before && a.folder === b.folder;
+  if ("before" in a) return "before" in b && a.before === b.before && a.folder === b.folder && a.after === b.after;
   if ("into" in a) return "into" in b && a.into === b.into;
   return "intoFolder" in b && a.intoFolder === b.intoFolder;
 }
@@ -100,6 +101,8 @@ interface RowBounds {
   folder?: string;
   /** A folder's own row: below its middle the dragged shape goes into the folder. */
   isFolder?: string;
+  /** The bottom of the last object in a folder. */
+  folderEnd?: number;
 }
 
 /** Measures the rows of shapes and folders once; the upper half of a row's own line (not of its expanded parts) counts as in front of it. */
@@ -117,6 +120,7 @@ export function measureRows(list: HTMLElement): RowBounds[] {
       takesParts,
       folder: row.dataset.inFolder,
       isFolder,
+      folderEnd: row.dataset.inFolder !== undefined && !row.nextElementSibling ? line.bottom - top : undefined,
     };
   });
 }
@@ -467,7 +471,7 @@ export function ObjectListPanel({
    * The upper half of a row's own line puts the dragged shape in front of it; below that, an expanded group
    * takes it in, down to its last part (Discussion #1338).
    */
-  const dropTargetAt = (clientY: number): DropTarget => {
+  const dropTargetAt = (clientY: number, dragged: { id: string; folder?: string }): DropTarget => {
     const list = listRef.current;
     if (!list) return { before: null };
     // The rows are measured once and kept as offsets from the top of the list, so a long list is not measured row by
@@ -476,8 +480,13 @@ export function ObjectListPanel({
     const y = clientY - list.getBoundingClientRect().top;
     for (const row of rows) {
       if (y < row.middle) return { before: row.id, folder: row.folder };
+      // A whole folder goes in front of a row it is over, never into a folder or a group.
+      if (dragged.folder !== undefined && (row.isFolder !== undefined || row.takesParts) && y < row.bottom) return { before: row.id, folder: row.folder };
       if (row.isFolder !== undefined && y < row.bottom) return { intoFolder: row.isFolder };
       if (row.takesParts && y < row.bottom) return { into: row.id ?? "" };
+      if (row.folderEnd !== undefined && row.folder !== undefined && row.id !== dragged.id && y < row.folderEnd) {
+        return { before: afterListFolder(shapes, row.folder, [dragged.id]), folder: row.folder, after: row.id ?? undefined };
+      }
     }
     return { before: null };
   };
@@ -495,7 +504,7 @@ export function ObjectListPanel({
 
   const moveDrag = (e: PointerEvent<HTMLElement>) => {
     if (!draggedRef.current) return;
-    const next = dropTargetAt(e.clientY);
+    const next = dropTargetAt(e.clientY, draggedRef.current);
     // The same place as before keeps the list as it is: no render on every move of the pointer.
     setDropTarget((previous) => (previous && sameDropTarget(previous, next) ? previous : next));
   };
@@ -507,7 +516,7 @@ export function ObjectListPanel({
     setDraggedFrom(undefined);
     setDropTarget(undefined);
     if (!dragged || !drop) return;
-    const target = dropTargetAt(e.clientY);
+    const target = dropTargetAt(e.clientY, dragged);
     const { id, fromGroup, folder } = dragged;
     if (folder !== undefined) {
       moveFolder(folder, target);
@@ -538,7 +547,9 @@ export function ObjectListPanel({
       const groupFolder = shapes.find((shape) => shape.id === fromGroup)?.listFolder;
       void onTakeOutOfGroup(fromGroup, id, before).then((outcome) => {
         const loose = outcome.ok ? outcome.partIds?.[0] : undefined;
-        if (loose && (folderTo || groupFolder)) folders?.onArrange([loose], before, folderTo, true);
+        // A group left with one part is that part now: in front of the group is in front of it.
+        const place = before === fromGroup ? (outcome.ok ? outcome.partIds?.[1] : undefined) ?? before : before;
+        if (loose && (folderTo || groupFolder)) folders?.onArrange([loose], place, folderTo, true);
       });
       return;
     }
@@ -554,19 +565,12 @@ export function ObjectListPanel({
   /** A whole folder moved: it goes between the other rows, never into a folder or a group. */
   const moveFolder = (folder: string, target: DropTarget) => {
     const members = shapes.filter((shape) => shape.listFolder === folder).map((shape) => shape.id);
-    let before: string | null;
-    if ("before" in target) {
-      // In front of an object in another folder is in front of that folder.
-      before = target.folder && target.folder !== folder
-        ? (shapes.find((shape) => shape.listFolder === target.folder)?.id ?? null)
-        : target.before;
-      if (target.folder === folder) return;
-    } else if ("intoFolder" in target) {
-      if (target.intoFolder === folder) return;
-      before = shapes.find((shape) => shape.listFolder === target.intoFolder)?.id ?? null;
-    } else {
-      before = target.into;
-    }
+    // Over a row a folder is only ever put in front of it (see dropTargetAt).
+    if (!("before" in target) || target.folder === folder) return;
+    // In front of an object in another folder is in front of that folder; behind its last one is behind it.
+    const before = target.folder && !target.after
+      ? (shapes.find((shape) => shape.listFolder === target.folder)?.id ?? null)
+      : target.before;
     folders?.onArrange(members, before, folder);
   };
 
@@ -667,6 +671,7 @@ export function ObjectListPanel({
   /** The mark showing where the dragged row would land, in front of this one or behind the last. */
   function dropMark(id: string, folder: string | undefined) {
     if (!draggedId || !dropTarget || !("before" in dropTarget)) return "";
+    if (dropTarget.after !== undefined) return dropTarget.after === id ? "drop-after" : "";
     if (dropTarget.before === id && dropTarget.folder === folder) return "drop-before";
     const lastEntry = entries[entries.length - 1];
     const lastId = lastEntry?.folder === undefined ? lastEntry?.shape.id : lastEntry.shapes[lastEntry.shapes.length - 1].id;
@@ -727,7 +732,8 @@ export function ObjectListPanel({
                 e.preventDefault();
                 const neighbours = entryIds();
                 const ids = members.map((shape) => shape.id);
-                stepInList(neighbours.findIndex((row) => row[0] === ids[0]), e.key === "ArrowUp", ids, neighbours, undefined);
+                // The rows beside it are its neighbours, and its objects keep their folder.
+                stepInList(neighbours.findIndex((row) => row[0] === ids[0]), e.key === "ArrowUp", ids, neighbours, folder);
               }}
             >
               <GripVertical size={14} />

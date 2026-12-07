@@ -27,6 +27,36 @@ export function withListFolder<T extends WorkplaneShape>(shape: T, folder: strin
   return next;
 }
 
+/**
+ * Bodies whose folder the tool that made them has already set, none included: where one change makes several bodies
+ * from several sources (a split, a cut, ungrouping), each goes where its own source was.
+ */
+const filedByTool = new WeakSet<WorkplaneShape>();
+
+export function filedAs<T extends WorkplaneShape>(shape: T, folder: string | undefined): T {
+  const filed = withListFolder(shape, folder);
+  filedByTool.add(filed);
+  return filed;
+}
+
+/** The list with each cut object replaced by its pieces, every piece in the folder of the object it came from. */
+export function replaceInFolders(shapes: readonly WorkplaneShape[], replacements: ReadonlyMap<string, WorkplaneShape[]>): WorkplaneShape[] {
+  return shapes.flatMap((shape) => replacements.get(shape.id)?.map((piece) => filedAs(piece, shape.listFolder)) ?? [shape]);
+}
+
+/** A folder renamed or removed also in what a group remembers of its parts, so ungrouping does not bring the old name back. */
+export function renamedListFolder<T extends WorkplaneShape>(shape: T, from: string, to: string | undefined): T {
+  const parts = shape.groupedShapes;
+  const nextParts = parts?.map((part) => renamedListFolder(part, from, to));
+  const partsChanged = Boolean(nextParts && nextParts.some((part, index) => part !== parts![index]));
+  const hit = shape.listFolder === from;
+  if (!hit && !partsChanged) return shape;
+  const next = { ...shape, ...(partsChanged ? { groupedShapes: nextParts } : {}) };
+  if (hit && to) next.listFolder = to;
+  else if (hit) delete next.listFolder;
+  return next;
+}
+
 /** The folder a body made of these parts belongs in: theirs when all have the same one. */
 export function commonListFolder(shapes: readonly Pick<WorkplaneShape, "listFolder">[]): string | undefined {
   const folder = shapes[0]?.listFolder;
@@ -59,7 +89,7 @@ export function keepListFolders(before: readonly WorkplaneShape[], after: Workpl
     const old = known.get(shape.id);
     // One filed anew (by the AI bridge, say) takes its parts along.
     if (old) return old !== shape && old.listFolder !== shape.listFolder ? withListFolder(shape, shape.listFolder) : shape;
-    return folder && !shape.listFolder ? withListFolder(shape, folder) : shape;
+    return folder && !shape.listFolder && !filedByTool.has(shape) ? withListFolder(shape, folder) : shape;
   });
 }
 

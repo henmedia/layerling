@@ -3,7 +3,7 @@ import { act, createElement } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, describe, expect, it } from "vitest";
 import { ObjectListPanel, type ObjectListPanelProps } from "@/components/workplane/ObjectListPanel";
-import { afterListFolder, arrangeInList, freeListFolderName, inListOrder, keepListFolders, listEntries, withListFolder } from "@/lib/listFolders";
+import { afterListFolder, arrangeInList, freeListFolderName, inListOrder, keepListFolders, listEntries, renamedListFolder, replaceInFolders, withListFolder } from "@/lib/listFolders";
 import { placeCustomShape } from "@/lib/customShapePackage";
 import { editorHistoryEntry } from "@/lib/editorHistory";
 import { sameShapeApartFromPlacement } from "@/lib/editorMeshCore";
@@ -141,5 +141,44 @@ describe("folders and saving", () => {
     const group = box("g", undefined, [box("p"), box("q", undefined, [box("r")])]);
     expect(sameShapeApartFromPlacement(group, withListFolder(group, "F"))).toBe(true);
     expect(sameShapeApartFromPlacement(group, { ...group, groupedShapes: [box("p"), { ...box("q"), width: 5 }] })).toBe(false);
+  });
+});
+
+describe("folders where one change makes several bodies (AG review of #2311)", () => {
+  it("keeps each piece of a split of several objects with its own source", () => {
+    const before = [box("a", "F"), box("b")];
+    const after = replaceInFolders(before, new Map([["a", [box("a1"), box("a2")]], ["b", [box("b1")]]]));
+    expect(keepListFolders(before, after).map((shape) => shape.listFolder)).toEqual(["F", "F", undefined]);
+  });
+
+  it("renames and removes the name a group remembers of its parts", () => {
+    const group = box("g", undefined, [box("p", "F"), box("q", "G")]);
+    expect(renamedListFolder(group, "F", "H").groupedShapes?.map((part) => part.listFolder)).toEqual(["H", "G"]);
+    expect(renamedListFolder(group, "G", undefined).groupedShapes?.map((part) => part.listFolder)).toEqual(["F", undefined]);
+    expect(renamedListFolder(group, "X", "Y")).toBe(group);
+  });
+
+  it("moves a folder with the arrow keys and leaves it a folder", () => {
+    const { list, calls } = render([box("a"), box("b", "F"), box("c", "F")]);
+    const handle = list.querySelector('li[data-folder="F"] > .outliner-row-main > .outliner-drag-handle')!;
+    act(() => { handle.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowUp", bubbles: true })); });
+    expect(calls).toEqual([["arrange", ["b", "c"], "a", "F"]]);
+  });
+});
+
+describe("dragging to the end of a folder", () => {
+  it("keeps an object in its folder below the middle of the last one, and takes it out further down", () => {
+    const { list, calls } = render([box("b", "F"), box("c", "F"), box("d")]);
+    const rect = (top: number, height: number) => () => ({ top, bottom: top + height, height, left: 0, right: 100, width: 100, x: 0, y: top, toJSON: () => ({}) }) as DOMRect;
+    list.querySelector<HTMLElement>(".outliner-list")!.getBoundingClientRect = rect(0, 80);
+    const lines = ['li[data-folder="F"]', 'li[data-shape-id="b"]', 'li[data-shape-id="c"]', 'li[data-shape-id="d"]'];
+    lines.forEach((selector, index) => { list.querySelector<HTMLElement>(`${selector} > .outliner-row-main`)!.getBoundingClientRect = rect(index * 20, 20); });
+    const drag = (clientY: number) => {
+      const handle = list.querySelector('li[data-shape-id="b"] > .outliner-row-main > .outliner-drag-handle')!;
+      for (const type of ["pointerdown", "pointerup"]) act(() => { handle.dispatchEvent(new MouseEvent(type, { bubbles: true, button: 0, clientY })); });
+    };
+    drag(55);
+    drag(65);
+    expect(calls.filter(([name]) => name === "arrange")).toEqual([["arrange", ["b"], "d", "F"], ["arrange", ["b"], "d", undefined]]);
   });
 });

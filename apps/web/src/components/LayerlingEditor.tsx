@@ -26,7 +26,7 @@ import { guideHref } from "@/lib/guideLinks";
 import { largeMeshWarningTriangles, largestMeshToSimplify } from "@/lib/largeMeshes";
 import { exactOfferFitsOffThread, exactResultIsLighter, inExactOfferRange } from "@/lib/makeExactOffer";
 import { isObjectListOrder, moveShapeBefore, sortObjectList } from "@/lib/objectListSearch";
-import { arrangeInList, freeListFolderName, keepListFolders, normalizeListFolderName, withListFolder } from "@/lib/listFolders";
+import { arrangeInList, filedAs, freeListFolderName, keepListFolders, normalizeListFolderName, renamedListFolder, replaceInFolders, withListFolder } from "@/lib/listFolders";
 import { shapesOfSameColor } from "@/lib/selectSameColor";
 import { useLanguage } from "@/lib/useLanguage";
 import { loftShapePatch, normalizeLoftMiddles, type LoftMeasures } from "@/lib/loftGeometry";
@@ -5996,7 +5996,8 @@ export function LayerlingEditor({
       }
       // A list of its own, as before, so the editor draws again even when the same list is committed twice.
       // A body that takes the place of others stays in their folder of the object list (lib/listFolders).
-      const canonicalNext = canonicalShapeList(keepListFolders(shapesRef.current, next.slice()));
+      // Opening and closing a group move parts that already carry their folder.
+      const canonicalNext = canonicalShapeList(openGroupTransitionRef.current ? next.slice() : keepListFolders(shapesRef.current, next.slice()));
       // Lock shape (#1277): whatever tool got this far, a part of locked shape keeps its size, name and parts.
       if (!openGroupTransitionRef.current) {
         const held = shapeLockBroken(shapesRef.current, canonicalNext);
@@ -8984,7 +8985,7 @@ export function LayerlingEditor({
       return;
     }
 
-    const nextShapes = shapesRef.current.flatMap((shape) => replacements.get(shape.id) ?? [shape]);
+    const nextShapes = replaceInFolders(shapesRef.current, replacements);
     const nextSelection = [...replacements.values()].flat().map((shape) => shape.id);
     setSplitSession(null);
     if (stretch !== undefined) {
@@ -10015,7 +10016,7 @@ export function LayerlingEditor({
         const message = piece
           ? clearance > 0.0001 ? t("status.cutOutKeptBothClearance", { part: part.name, host: host.name, size }) : t("status.cutOutKeptBoth", { part: part.name, host: host.name })
           : clearance > 0.0001 ? t("status.cutOutDoneClearance", { part: part.name, host: host.name, size }) : t("status.cutOutDone", { part: part.name, host: host.name });
-        commitShapes([...remaining, ...(group ? [group] : []), ...(piece ? [piece] : [])], group ? group.id : piece ? piece.id : part.id, withClosedHolesNote(message, closedHoles));
+        commitShapes([...remaining, ...(group ? [filedAs(group, host.listFolder)] : []), ...(piece ? [filedAs(piece, part.listFolder)] : [])], group ? group.id : piece ? piece.id : part.id, withClosedHolesNote(message, closedHoles));
         setCutOutTool(null);
       })
       .catch((error: unknown) => {
@@ -12567,39 +12568,44 @@ export function LayerlingEditor({
     commitShapes([...next], selectedIdsRef.current, ids.length === 1 && first ? t("status.shapeMoved", { name: displayShapeName(first) }) : undefined, undefined, joinPreviousStep);
   }, [commitShapes]);
 
-  const changeListFolder = useCallback((folder: string, change: (shape: WorkplaneShape) => WorkplaneShape, message: string, selection: (ids: string[], members: Set<string>) => string[] = (ids) => ids) => {
+  const changeInListFolder = useCallback((folder: string, change: (shape: WorkplaneShape) => WorkplaneShape, message: string, selection: (ids: string[], members: Set<string>) => string[] = (ids) => ids) => {
     const current = shapesRef.current;
     const members = new Set(current.filter((shape) => shape.listFolder === folder).map((shape) => shape.id));
     if (!members.size) return;
     commitShapes(current.map((shape) => (members.has(shape.id) ? change(shape) : shape)), selection(selectedIdsRef.current, members), message);
   }, [commitShapes]);
 
+  /** The folder's new name, or none: on its objects, and on what groups remember of their parts. */
+  const changeListFolder = useCallback((folder: string, name: string | undefined, message: string) => {
+    commitShapes(shapesRef.current.map((shape) => (shape.listFolder === folder ? withListFolder(shape, name) : renamedListFolder(shape, folder, name))), selectedIdsRef.current, message);
+  }, [commitShapes]);
+
   /** A name another folder has puts the two together. */
   const renameListFolder = useCallback((folder: string, next: string) => {
     const name = normalizeListFolderName(next);
     if (!name || name === folder) return;
-    changeListFolder(folder, (shape) => withListFolder(shape, name), t("folders.renamed", { name }));
+    changeListFolder(folder, name, t("folders.renamed", { name }));
   }, [changeListFolder]);
 
   /** The folder goes, its objects stay. */
   const removeListFolder = useCallback((folder: string) => {
-    changeListFolder(folder, (shape) => withListFolder(shape, undefined), t("folders.removed", { name: folder }));
+    changeListFolder(folder, undefined, t("folders.removed", { name: folder }));
   }, [changeListFolder]);
 
   const toggleListFolderHidden = useCallback((folder: string) => {
     const hide = shapesRef.current.some((shape) => shape.listFolder === folder && !shape.hidden);
-    changeListFolder(
+    changeInListFolder(
       folder,
       (shape) => ({ ...shape, hidden: hide }),
       t(hide ? "status.shapeHidden" : "status.shapeShown", { name: folder }),
       (ids, members) => (hide ? ids.filter((id) => !members.has(id)) : ids),
     );
-  }, [changeListFolder]);
+  }, [changeInListFolder]);
 
   const toggleListFolderLocked = useCallback((folder: string) => {
     const lock = shapesRef.current.some((shape) => shape.listFolder === folder && !shape.locked);
-    changeListFolder(folder, (shape) => ({ ...shape, locked: lock }), t(lock ? "status.shapeLocked" : "status.shapeUnlocked", { name: folder }));
-  }, [changeListFolder]);
+    changeInListFolder(folder, (shape) => ({ ...shape, locked: lock }), t(lock ? "status.shapeLocked" : "status.shapeUnlocked", { name: folder }));
+  }, [changeInListFolder]);
 
   const setSelectionHoleMode = useCallback(
     (hole: boolean) => {
@@ -15496,7 +15502,7 @@ export function LayerlingEditor({
       ...groupMarksOf(original),
     }, Boolean(original.hole))));
     // The group stays in its folder of the object list, and parts that joined it come out of it into that folder.
-    const filed = original.listFolder ? withListFolder(group, original.listFolder) : group;
+    const filed = withListFolder(group, original.listFolder);
     // The group's own paint (paint.ts) goes over to the group built again, where it lay in the world.
     if (original.paint?.length && canPaintShape(filed)) filed.paint = rebasePaintStrokes(original.paint, original, filed);
     const mergeWarning = "mergeWarning" in result && typeof result.mergeWarning === "string" ? result.mergeWarning : "";
@@ -15844,7 +15850,7 @@ export function LayerlingEditor({
     const groupIds = new Set(groups.map((shape) => shape.id));
     // A group with a fillet or chamfer is one mesh with the history of its features: they are taken back first (#514).
     const tookEdgesBack = groups.some((shape) => !shape.groupedShapes?.length);
-    const restored = groups.flatMap(allLevels ? ungroupAllLevels : ungroupedParts);
+    const restored = groups.flatMap((group) => (allLevels ? ungroupAllLevels : ungroupedParts)(group).map((part) => filedAs(part, group.listFolder ?? part.listFolder)));
     commitShapes(
       [...shapes.filter((shape) => !groupIds.has(shape.id)), ...restored],
       restored.map((shape) => shape.id),
@@ -20108,7 +20114,7 @@ export function LayerlingEditor({
         if (groups.some((shape) => groupHeld(shape))) throw new Error("Unlock the groups before ungrouping them");
         const groupIds = new Set(groups.map((shape) => shape.id));
         // A group with a fillet or chamfer is one mesh; its edge features are taken back first (#514).
-        const restored = groups.flatMap(params.allLevels === true ? ungroupAllLevels : ungroupedParts);
+        const restored = groups.flatMap((group) => (params.allLevels === true ? ungroupAllLevels : ungroupedParts)(group).map((part) => filedAs(part, group.listFolder ?? part.listFolder)));
         commitShapes([...currentShapes().filter((shape) => !groupIds.has(shape.id)), ...restored], restored.map((shape) => shape.id), groups.length === 1 ? t("status.mcpUngroupedOne") : t("status.mcpUngroupedMany", { count: groups.length }));
         return { objects: restored.map(mcpShapeSummary) };
       }
@@ -20534,7 +20540,7 @@ export function LayerlingEditor({
         const parts = [...outcome.replacements.values()].flat();
         if (stretch !== undefined) {
           commitShapes(
-            currentShapes().flatMap((shape) => outcome.replacements.get(shape.id) ?? [shape]),
+            replaceInFolders(currentShapes(), outcome.replacements),
             parts.map((shape) => shape.id),
             withClosedHolesNote(stretchNotice(stretch, outcome.splitCount, stretchLengthLabel(stretch), stretchFill, outcome.pattern), outcome.closedHoles),
           );
@@ -20554,7 +20560,7 @@ export function LayerlingEditor({
           };
         }
         commitShapes(
-          currentShapes().flatMap((shape) => outcome.replacements.get(shape.id) ?? [shape]),
+          replaceInFolders(currentShapes(), outcome.replacements),
           parts.map((shape) => shape.id),
           withConnectorsNote(withClosedHolesNote(outcome.splitCount === 1
             ? t("status.splitOne", { count: parts.length })
@@ -20704,7 +20710,7 @@ export function LayerlingEditor({
         const keepBoth = params.keepBoth === true;
         const { group, piece, closedHoles } = await cutOutShape(part, host, clearance, keepBoth);
         const remaining = shapesRef.current.filter((shape) => shape.id !== host.id && !(piece && shape.id === part.id));
-        commitShapes([...remaining, ...(group ? [group] : []), ...(piece ? [piece] : [])], group ? group.id : piece ? piece.id : part.id, withClosedHolesNote(t("status.cutOutMcp", { part: part.name, host: host.name }), closedHoles));
+        commitShapes([...remaining, ...(group ? [filedAs(group, host.listFolder)] : []), ...(piece ? [filedAs(piece, part.listFolder)] : [])], group ? group.id : piece ? piece.id : part.id, withClosedHolesNote(t("status.cutOutMcp", { part: part.name, host: host.name }), closedHoles));
         if (piece) return { ...(group ? { object: mcpShapeSummary(group) } : { consumed: true }), piece: mcpShapeSummary(piece), cutterRemoved: true, clearance, ...(closedHoles ? { closedHoles } : {}) };
         return group ? { object: mcpShapeSummary(group), part: mcpShapeSummary(part), clearance, ...(closedHoles ? { closedHoles } : {}) } : { consumed: true, part: mcpShapeSummary(part), clearance };
       }
