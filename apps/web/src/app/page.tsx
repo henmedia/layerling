@@ -56,7 +56,7 @@ import { SAVE_NOW_EVENT } from "@/lib/useNewVersionNotice";
 import { GuideHelpLink } from "@/components/GuideHelpLink";
 import { WelcomeGuideBody } from "@/components/WelcomeGuide";
 import { DashboardWelcome, useWelcomeHidden } from "@/components/DashboardWelcome";
-import { BrowserBackupNote, DesignTabs, YourBackupCard, type DesignTab } from "@/components/DesignTabs";
+import { BackupStatusShield, BrowserBackupNote, DesignTabs, YourBackupCard, backupStatus, type DesignTab } from "@/components/DesignTabs";
 import { InstallAppHint } from "@/components/InstallAppHint";
 import { TabletHint } from "@/components/TabletHint";
 import { WhatsNewCard } from "@/components/WhatsNewCard";
@@ -102,7 +102,7 @@ import { CUSTOM_SHAPES_FOLDER } from "@/lib/customShapesServer";
 import { backupNoteState, readLastFolderBackup, readLastFullBackup, rememberFolderBackup, rememberFullBackup } from "@/lib/backupState";
 import type { FileBackupsScope } from "@/components/FileBackupsDialog";
 import { addFileBackup, allowBackupFolder, backupFolderState, backupFolderSupported, backupFolderWritable, chooseBackupFolder, FILE_BACKUP_SETTINGS_EVENT, FILE_BACKUPS_CHANGED_EVENT, pickBackupFromFolder, readFileBackupSettings, writeFullBackupIntoFolder, type BackupFolderState } from "@/lib/fileBackups";
-import { backupUrgency, BACKUP_STORE_LIMIT_BYTES, daysBetween, DEFAULT_FILE_BACKUP_SETTINGS, FULL_BACKUP_INTERVAL_MS, fullBackupDue } from "@/lib/fileBackupRules";
+import { backupUrgency, BACKUP_STORE_LIMIT_BYTES, daysBetween, DEFAULT_FILE_BACKUP_SETTINGS, FULL_BACKUP_INTERVAL_MS, folderBackupStale, fullBackupDue } from "@/lib/fileBackupRules";
 import { backupDoneKey, backupShareFile, downloadBackup, pngDataUrl, shareBackupFile, type BackupShareResult, projectThumbnailBlob, projectThumbnailPngBytes, serverCustomShapesBackupEntries, writeServerBackup } from "@/lib/backupDownload";
 import { customShapesBackupEntries, restoreCustomShapesFromBackup } from "@/lib/myShapes";
 import { SHARED_PROJECTS_ENDPOINT } from "@/lib/sharedProjectsEndpoint";
@@ -4630,6 +4630,11 @@ function Dashboard({
     () => backupUrgency({ lastFullBackup, designs: localDesigns, now: Date.now(), reminderDays: backupReminderDays }),
     [localDesigns, lastFullBackup, backupReminderDays],
   );
+  // The folder is set but nothing went into it for a day although designs changed (Discussion #2376).
+  const folderStale = useMemo(() => folderBackupStale({ lastFolderBackup, designs: localDesigns, now: Date.now() }), [lastFolderBackup, localDesigns]);
+  const backupFolderShown = backupFolderSupported() ? (backupFolder ?? "none") : "unsupported";
+  const folderBackupWhen = lastFolderBackup === null ? "" : formatBackupTime(lastFolderBackup, language);
+  const shieldStatus = localDesigns.length > 0 ? backupStatus({ folder: backupFolderShown, automaticWhen: folderBackupWhen, folderStale, urgency: backupLevel }) : null;
   const showBrowserTab = !sharedProjectsEnabled || !newDesignsOnServerLocked || localDesigns.length > 0;
   const activeSection: DashboardSection = !sharedProjectsEnabled ? "home" : showBrowserTab ? dashboardSection : "shared";
   const { update, isDismissed, dismiss: dismissUpdate } = useAppUpdate(LYL_CREATED_WITH_VERSION);
@@ -5169,6 +5174,8 @@ function Dashboard({
           ) : null}
         </div>
         <div className="dashboard-topbar-actions">
+          {/* The backup's state, quiet while all is well (Discussion #2376). */}
+          <BackupStatusShield status={shieldStatus} when={folderBackupWhen} />
           {/* The settings without a design open (Discussion #2450): the default for new designs and this browser's own. */}
           <button
             type="button"
@@ -5710,8 +5717,9 @@ function Dashboard({
               {localDesigns.length > 0 && !(backupFolderSupported() && backupFolder?.permission === "granted" && lastFolderBackup !== null) ? <YourBackupCard onBackUpNow={onBackupAll} /> : null}
               {localDesigns.length > 0 ? (
                 <BrowserBackupNote
-                  folder={backupFolderSupported() ? (backupFolder ?? "none") : "unsupported"}
-                  automaticWhen={lastFolderBackup === null ? "" : formatBackupTime(lastFolderBackup, language)}
+                  folder={backupFolderShown}
+                  automaticWhen={folderBackupWhen}
+                  folderStale={folderStale}
                   onChooseFolder={onChooseBackupFolder}
                   onAllowFolder={onAllowBackupFolder}
                   state={backupNote}

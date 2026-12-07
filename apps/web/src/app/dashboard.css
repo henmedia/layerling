@@ -645,3 +645,106 @@ html[data-theme="dark"] .whats-new-guide-link {
 .backup-differs-dialog.moving header.movable {
   cursor: grabbing;
 }
+
+/* The backup's state beside Settings (Discussion #2376): a small green shield while all is well, its line in a
+   bubble on a click; red with its name when a backup needs attention. */
+.backup-status {
+  position: relative;
+  display: inline-flex;
+}
+
+.backup-status-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 27px;
+  box-sizing: border-box;
+  padding: 0 8px;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.backup-status-button.active {
+  color: #3f8a55;
+}
+
+.backup-status-button.active:hover,
+.backup-status-button.active:focus-visible,
+.backup-status-button.active.open {
+  background: #f0e4d2;
+}
+
+.backup-status-button.problem {
+  color: #fff;
+  background: #c4322b;
+  border-color: #a3241e;
+}
+
+.backup-status-button.problem:hover,
+.backup-status-button.problem:focus-visible {
+  background: #a3241e;
+}
+
+.backup-status-popover {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  z-index: 40;
+  display: flex;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+  width: min(380px, 80vw);
+  padding: 12px 14px;
+  color: #4b4f55;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.5;
+  background: #fff;
+  border: 1px solid #d5d8dc;
+  border-radius: 10px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18);
+}
+
+.backup-status-popover > strong {
+  flex: 1 0 100%;
+  color: #3f8a55;
+}
+
+.backup-status-popover > span {
+  flex: 1;
+  min-width: 0;
+}
+
+html[data-theme="dark"] .backup-status-button.active {
+  color: #7cc48f;
+}
+
+html[data-theme="dark"] .backup-status-button.active:hover,
+html[data-theme="dark"] .backup-status-button.active:focus-visible,
+html[data-theme="dark"] .backup-status-button.active.open {
+  background: #3a2c16;
+}
+
+html[data-theme="dark"] .backup-status-button.problem {
+  color: #fff;
+  background: #c4322b;
+  border-color: #e5484d;
+}
+
+html[data-theme="dark"] .backup-status-popover {
+  color: #c9ccd1;
+  background: #24272b;
+  border-color: #3b4046;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+}
+
+html[data-theme="dark"] .backup-status-popover > strong {
+  color: #7cc48f;
+}
