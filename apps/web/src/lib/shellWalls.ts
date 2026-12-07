@@ -1,6 +1,6 @@
 import type { ManifoldToplevel } from "manifold-3d";
 import { loadedManifoldRuntime, requestManifoldRuntime } from "@/lib/manifoldHandle";
-import { MAX_SHELL_DIVIDER_WALLS, MAX_SHELL_POCKET_POINTS, type ShellDividerWall, type ShellScoop } from "@/lib/shellGridLimits";
+import { MAX_SHELL_DIVIDER_WALLS, MAX_SHELL_POCKETS, MAX_SHELL_POCKET_POINTS, MIN_SHELL_POCKET_POINT_TARGET, SHELL_POCKET_POINT_BUDGET, type ShellDividerWall, type ShellScoop } from "@/lib/shellGridLimits";
 
 /*
  * The plan of a hollowed box seen from above, for the Hollow tool's panel and its grips on the body: the dividers set by
@@ -372,9 +372,10 @@ export function shellMirroredWalls(walls: readonly ShellDividerWall[], room: { w
  * The outlines of shaped pockets for a part: its outlines seen from above (in mm from the left and the back of the
  * inside of the box) joined, grown by the play all round with rounded corners, and thinned out to a number of points a
  * box stores. Holes in the part are left out, the pocket being cut from above. Only what lies at least partly in a room
- * `width` by `depth` is kept; an empty list when nothing does.
+ * `width` by `depth` is kept; an empty list when nothing does. `used` is the corners the box's pockets already have: what
+ * is left of the budget is shared between the new outlines.
  */
-export function shellPocketOutlines(runtime: ManifoldToplevel, loops: ReadonlyArray<ReadonlyArray<Point>>, clearance: number, room: { width: number; depth: number }): Point[][] {
+export function shellPocketOutlines(runtime: ManifoldToplevel, loops: ReadonlyArray<ReadonlyArray<Point>>, clearance: number, room: { width: number; depth: number }, used = 0): Point[][] {
   const made: { delete(): void }[] = [];
   const keep = <T extends { delete(): void }>(value: T) => {
     made.push(value);
@@ -384,7 +385,10 @@ export function shellPocketOutlines(runtime: ManifoldToplevel, loops: ReadonlyAr
     const joined = keep(new runtime.CrossSection(loops.filter((loop) => loop.length >= 3).map((loop) => loop.map((point): [number, number] => [point.x, point.z])), "NonZero"));
     const grown = clearance > 0 ? keep(joined.offset(clearance, "Round", 2, 32)) : joined;
     const outlines: Point[][] = [];
-    for (const polygon of grown.toPolygons()) {
+    const polygons = grown.toPolygons();
+    const share = Math.floor((SHELL_POCKET_POINT_BUDGET - used) / Math.max(1, Math.min(polygons.length, MAX_SHELL_POCKETS)));
+    const target = Math.min(MAX_SHELL_POCKET_POINTS, Math.max(MIN_SHELL_POCKET_POINT_TARGET, share));
+    for (const polygon of polygons) {
       let points = polygon.map(([x, z]) => ({ x, z }));
       if (signedArea(points) <= 1) continue;
       // Thinned out until it fits: first to a twentieth of a millimetre, then coarser for an outline with very many points.
@@ -392,7 +396,7 @@ export function shellPocketOutlines(runtime: ManifoldToplevel, loops: ReadonlyAr
         const thinned = keep(keep(new runtime.CrossSection([points.map((point): [number, number] => [point.x, point.z])], "Positive")).simplify(tolerance)).toPolygons();
         const largest = thinned.sort((a, b) => b.length - a.length)[0];
         if (largest) points = largest.map(([x, z]) => ({ x, z }));
-        if (points.length <= MAX_SHELL_POCKET_POINTS || tolerance > 5) break;
+        if (points.length <= target || tolerance > 5) break;
       }
       const box = bounds(points);
       if (box.maxX <= 0 || box.maxZ <= 0 || box.minX >= room.width || box.minZ >= room.depth) continue;

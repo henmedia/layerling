@@ -62,8 +62,14 @@ export type ShellDividers = { x: number; z: number; height?: number; thickness?:
  * `points` are the outline in mm from the left and the back of the inside.
  */
 export type ShellPocket = { points: { x: number; z: number }[]; depth: number };
-export const MAX_SHELL_POCKETS = 12;
+export const MAX_SHELL_POCKETS = 48;
 export const MAX_SHELL_POCKET_POINTS = 400;
+/**
+ * The kernel's time follows the corners of all outlines together, not the number of pockets (about 5 ms a corner): what
+ * the editor traces is thinned so that a box stays near this many, with never fewer than the minimum for one outline.
+ */
+export const SHELL_POCKET_POINT_BUDGET = 4800;
+export const MIN_SHELL_POCKET_POINT_TARGET = 64;
 export const POCKETS_FAILED_MESSAGE = "The shaped pockets could not be built on this body. Remove the last one or choose another part.";
 /**
  * A finger scoop: the floor of the compartment that holds the point (x, z in mm from the left and the back of the

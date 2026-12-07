@@ -35,6 +35,7 @@ code still carries it - so a lower number further down is older, not newer.
 
 ### Hollow
 
+- **48 shaped pockets instead of 12 (Discussion #2466, @strelniece):** A box takes up to 48 shaped pockets. Building one costs time for the corners of the outlines rather than for their number (14 or 48 rectangular pockets take under a second), so a traced or round outline added to a box whose pockets already have many corners is thinned a little further. MCP: `layerling_hollow_object` takes up to 48 `pockets`.
 - **A floor of its own (Discussion #2466, @strelniece):** Hollow made the floor as thick as the walls. **Own floor thickness** under Floor sets it apart, thicker or thinner, measured from the underside to the inside of the floor. A thicker floor fills the inside from the bottom up, round boxes included; a thinner one moves the inside down, and no wall gets thinner than the floor. Dividers, shelf ledges, shaped pockets and finger scoops stand on the new floor, and it is kept when the body is hollowed again or resized. Not with the bottom open, stacking or a Gridfinity floor, which set the floor themselves. MCP: `layerling_hollow_object` takes `floor`.
 
 ### Lid
