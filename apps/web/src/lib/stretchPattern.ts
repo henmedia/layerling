@@ -50,7 +50,6 @@ type Section = ReturnType<ManifoldSolid["slice"]>;
  */
 export function findPatternPeriod(turned: ManifoldSolid, plane: number, bottom: number): number | null {
   const sections = new Map<number, Section>();
-  const extra: Section[] = [];
   const at = (z: number) => turned.slice(z);
   const onGrid = (step: number) => {
     let section = sections.get(step);
@@ -87,11 +86,13 @@ export function findPatternPeriod(turned: ManifoldSolid, plane: number, bottom: 
     const mismatchAt = (samples: readonly number[], other: (sample: number) => Section) => {
       const total = samples.reduce((sum, sample) => sum + onGrid(sample).area(), 0);
       if (total <= 1e-9) return 1;
+      // Each other cut taken once (Antigravity, round 2).
+      const others = samples.map(other);
       // The areas first, cheaply: they differ by no more than the shapes do, so where they already differ too much the
       // shapes are not compared, and the areas' difference stands for theirs (Antigravity, round 1).
-      const gap = samples.reduce((sum, sample) => sum + Math.abs(onGrid(sample).area() - other(sample).area()), 0) / total;
+      const gap = samples.reduce((sum, sample, index) => sum + Math.abs(onGrid(sample).area() - others[index].area()), 0) / total;
       if (gap > PATTERN_MATCH) return gap;
-      return samples.reduce((sum, sample) => sum + differ(onGrid(sample), other(sample)), 0) / total;
+      return samples.reduce((sum, sample, index) => sum + differ(onGrid(sample), others[index]), 0) / total;
     };
     const onGridAt = (step: number) => (sample: number) => onGrid(sample + step);
     const matches = (value: number, highest: number) => highest >= PATTERN_PLAIN && value <= PATTERN_MATCH && value <= highest * PATTERN_DIP;
@@ -112,7 +113,10 @@ export function findPatternPeriod(turned: ManifoldSolid, plane: number, bottom: 
           bottomStep += 1;
           bottomValue = next;
         }
-        if (matches(bottomValue, highest)) {
+        // Measured with the same cuts at half the spacing, the difference must be far greater: a narrow rib shifted
+        // into a plain gap differs over only a few of many cuts, at any spacing that is not the pattern's (Antigravity, round 2).
+        const baseline = mismatchAt(samples, onGridAt(Math.max(1, Math.floor(bottomStep / 2))));
+        if (matches(bottomValue, highest) && baseline >= PATTERN_PLAIN && bottomValue <= baseline * PATTERN_DIP) {
           found = bottomStep;
           checked = samples;
           break;
@@ -124,33 +128,49 @@ export function findPatternPeriod(turned: ManifoldSolid, plane: number, bottom: 
     if (found < 0) return null;
     // Then finer round it, with cuts taken where they are needed: the difference between sharp edges stays the same over
     // a little range of spacings, so the middle of the range where it is least is taken.
-    const differAt = (period: number) => mismatchAt(checked, (sample) => {
-      const far = at(plane - 1e-3 - sample * PATTERN_GRID - period);
-      extra.push(far);
-      return far;
-    });
+    // At most 120 cuts, spread over the stretch the dense check took, so a long spacing is not cut thousands of times.
+    const stride = Math.ceil(checked.length / 120);
+    const refining = checked.filter((_, index) => index % stride === 0);
+    const differAt = (period: number) => {
+      const far: Section[] = [];
+      try {
+        return mismatchAt(refining, (sample) => {
+          const section = at(plane - 1e-3 - sample * PATTERN_GRID - period);
+          far.push(section);
+          return section;
+        });
+      } finally {
+        far.forEach((section) => section.delete());
+      }
+    };
     const roomMm = (room - checked[checked.length - 1]) * PATTERN_GRID;
-    const fine = PATTERN_GRID / 20;
-    const tried: Array<{ period: number; value: number }> = [];
-    for (let index = -30; index <= 30; index += 1) {
-      const period = found * PATTERN_GRID + index * fine;
-      if (period < PATTERN_PERIOD_MIN || period > roomMm) continue;
-      tried.push({ period, value: index === 0 ? mismatchAt(checked, onGridAt(found)) : differAt(period) });
-    }
-    const least = Math.min(...tried.map((entry) => entry.value));
-    const lowest = tried.findIndex((entry) => entry.value === least);
-    let last = lowest;
-    while (last + 1 < tried.length && tried[last + 1].value <= least + 1e-9) last += 1;
-    const middle = (tried[lowest].period + tried[last].period) / 2;
+    // Coarse and then fine round the grid's spacing; the middle of the range where the difference is least.
+    const scan = (centre: number, fine: number, count: number) => {
+      const tried: Array<{ period: number; value: number }> = [];
+      for (let index = -count; index <= count; index += 1) {
+        const period = centre + index * fine;
+        if (period < PATTERN_PERIOD_MIN || period > roomMm) continue;
+        tried.push({ period, value: differAt(period) });
+      }
+      if (!tried.length) return { middle: centre, least: Number.POSITIVE_INFINITY };
+      const least = Math.min(...tried.map((entry) => entry.value));
+      const lowest = tried.findIndex((entry) => entry.value === least);
+      let first = lowest;
+      while (first > 0 && tried[first - 1].value <= least + 1e-9) first -= 1;
+      let last = lowest;
+      while (last + 1 < tried.length && tried[last + 1].value <= least + 1e-9) last += 1;
+      return { middle: (tried[first].period + tried[last].period) / 2, least };
+    };
+    const rough = scan(found * PATTERN_GRID, PATTERN_GRID / 4, 6);
+    const { middle, least } = scan(rough.middle, PATTERN_GRID / 20, 5);
     // The corners' spacing only where the cuts agree with it as well as with the middle, so a stray pair of heights
     // does not move a spacing the cuts found.
-    const levelled = byLevels(turned, plane, checked[checked.length - 1] * PATTERN_GRID, middle);
+    const levelled = byLevels(turned, plane, refining[refining.length - 1] * PATTERN_GRID, middle);
     const best = levelled !== null && levelled >= PATTERN_PERIOD_MIN && levelled <= roomMm && differAt(levelled) <= least + 1e-6 ? levelled : middle;
     const bestValue = least;
     return bestValue <= PATTERN_MATCH ? Math.round(best * 1000) / 1000 : null;
   } finally {
     sections.forEach((section) => section.delete());
-    extra.forEach((section) => section.delete());
   }
 }
 
@@ -176,7 +196,8 @@ function byLevels(turned: ManifoldSolid, plane: number, span: number, guess: num
   } finally {
     (mesh as { delete?: () => void }).delete?.();
   }
-  if (levels.length > 20_000) return null;
+  // A tilted or rounded body has heights everywhere and no edges to go by (Antigravity, round 2).
+  if (levels.length > 2_000) return null;
   const candidates: number[] = [];
   let from = 0;
   for (const level of levels) {
@@ -184,6 +205,7 @@ function byLevels(turned: ManifoldSolid, plane: number, span: number, guess: num
     const wanted = level - guess;
     while (from < levels.length && levels[from] < wanted - reach) from += 1;
     for (let other = from; other < levels.length && levels[other] <= wanted + reach; other += 1) candidates.push(level - levels[other]);
+    if (candidates.length > 50_000) return null;
   }
   if (candidates.length < 2) return null;
   candidates.sort((a, b) => a - b);

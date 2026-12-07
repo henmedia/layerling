@@ -147,6 +147,16 @@ describe("stretch repeats a pattern (Discussion #2493)", () => {
     expect(result.pattern?.period).toBeCloseTo(4, 1);
   });
 
+  it("does not take a narrow rib's spacing for half of it when the ribs lie further apart than the check (Antigravity, round 2)", async () => {
+    const { Manifold } = runtime;
+    for (const pitch of [7.35, 12]) {
+      const grooved = plateWith(pitch, (x) => Manifold.cube([0.4, 1, 20]).translate([x, 9, 0]));
+      const result = await stretchShapeByPlane(grooved, { ...plane, position: 40 }, pitch, { fill: "pattern" });
+      expect("error" in result ? result.error : null).toBeNull();
+      expect(result.pattern?.period).toBeCloseTo(pitch, 2);
+    }
+  });
+
   it("draws a plain part out among patterned ones, and fails only when none has a pattern", async () => {
     const plain = { ...patternedPlate(100), id: "plain" };
     const patterned = patternedPlate();
@@ -195,6 +205,14 @@ describe("stretch replaces a stretch of the body with the cut (Discussion #2494)
     const past = await stretchShapeByPlane(plate, { ...plane, position: 10 }, 200, { fill: "replace" });
     expect(lengthAlongX(past.parts![0])).toBeCloseTo(60, 2);
     expect(volume(past.parts![0])).toBeCloseTo(60 * 10 * 20, 0);
+  });
+
+  it("keeps the length exactly when the length ends at or a hair before the end (Antigravity, round 2)", async () => {
+    const plate = patternedPlate(20);
+    for (const length of [50, 49.9995]) {
+      const result = await stretchShapeByPlane(plate, { ...plane, position: 10 }, length, { fill: "replace" });
+      expect(lengthAlongX(result.parts![0])).toBeCloseTo(60, 5);
+    }
   });
 
   it("moves nothing beyond the plane", async () => {

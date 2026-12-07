@@ -1211,19 +1211,24 @@ export async function stretchShapeByPlane(
       const top = turned.boundingBox().max[2];
       const over = Math.min(length, top - plane.position);
       if (over < 0.001) return { parts: null, error: t("split.error.emptyHalf") };
-      // The cut a hair before the plane, on the side that stays, so the texture just past it is not drawn out
-      // (Antigravity, round 1); it reaches into what lies beyond only when something does.
-      const filler = drawnOut(plane.position - 2e-3, plane.position - STRETCH_OVERLAP, over + (over < length ? STRETCH_OVERLAP : 2 * STRETCH_OVERLAP));
-      if (!filler) return { parts: null, error: t("split.error.emptyHalf") };
-      const pieces: ManifoldSolid[] = [negative, filler];
+      // What lies beyond the length, when anything does and more than a sliver of it.
+      let beyondPart: ManifoldSolid | null = null;
       if (over >= length) {
         const [beyond, slice] = splitByPlaneClearOfFaces(solid, unit, plane.position + length);
         keep(beyond);
         keep(slice);
         const trimmed = dropSplitSlivers(runtime, beyond);
         created.push(...trimmed.created);
-        if (trimmed.solid && trimmed.solid.status() === "NoError" && trimmed.solid.numTri() > 0) pieces.push(trimmed.solid);
+        if (trimmed.solid && trimmed.solid.status() === "NoError" && trimmed.solid.numTri() > 0) beyondPart = trimmed.solid;
       }
+      // The cut a hair before the plane, on the side that stays, so the texture just past it is not drawn out
+      // (Antigravity, round 1); it reaches into what lies beyond only when something does (round 2).
+      // With only a sliver beyond, the filler reaches the end itself, so the length stays exactly as it was.
+      // Never past the body's end, where a part beyond thinner than the overlap would leave it sticking out.
+      const reach = beyondPart ? Math.min(over + 2 * STRETCH_OVERLAP, top - plane.position + STRETCH_OVERLAP) : top - plane.position + STRETCH_OVERLAP;
+      const filler = drawnOut(plane.position - 2e-3, plane.position - STRETCH_OVERLAP, reach);
+      if (!filler) return { parts: null, error: t("split.error.emptyHalf") };
+      const pieces: ManifoldSolid[] = beyondPart ? [negative, filler, beyondPart] : [negative, filler];
       joined = keep(runtime.Manifold.union(pieces));
     } else if (length > 0) {
       // A plain stretch, also for a hole or a part with no pattern when a pattern was asked for.
