@@ -90,7 +90,7 @@ import { cadFaceHighlightColor, cadFaceHighlightPositions, type CadFacePick } fr
 import { cadFacePickMesh, disposeCadFacePickMesh } from "@/lib/cadFacePickMesh";
 import { referenceImageOpacity } from "@/lib/referenceImage";
 import { RENDER_LAYER_SHAPES } from "@/components/workplane/viewportPicking";
-import { fastEdgesGeometry } from "@/lib/fastEdgesGeometry";
+import { fastCalmEdgesGeometry, fastEdgesGeometry } from "@/lib/fastEdgesGeometry";
 import { buildImportedMeshGeometry, computeImportedBoundsTree, putGeometryOnBase, takePreparedImportedMeshGeometry } from "@/lib/importedMeshDisplay";
 import { RENDER_LAYER_HELPERS, sharedOverlayLineMaterial, sharedShapeGeometryCache, sharedEdgesGeometryCache, sharedShapeMaterialCache, type ThreeState, quaternionForShape, shapeCenter, projectShapeExtent, setObjectRenderLayer, freezeStaticObjectMatrices, trimSharedShapeGeometryCache, releaseSharedShapeGeometry, trimSharedShapeMaterialCache, releaseSharedShapeMaterials, disposeMaterialResource, disposeChildren, disposeObject } from "@/components/workplane/ViewportOverlays";
 
@@ -118,6 +118,8 @@ const DISPLAY_GROUP_MERGE_DELAY_MS = 250;
 const pendingGroupMerges = new Map<string, { key: string; shape: WorkplaneShape }>();
 let groupMergeTimer: ReturnType<typeof setTimeout> | undefined;
 let groupDisplayRound = 0;
+/** Counts every change to displayGroupMeshes, a body put in as well as one let go: a group's signature reads it. */
+let groupDisplayChanges = 0;
 const groupDisplayListeners = new Set<() => void>();
 
 /** The viewport draws again when a group has become one body. */
@@ -187,6 +189,7 @@ function mergeNextGroup() {
   if (mesh && groupShowsPartColors(shape)) getPartColoredMeshGeometry({ ...shape, importedMesh: mesh });
   displayGroupMeshes.delete(id);
   displayGroupMeshes.set(id, { key, mesh, round: ++groupDisplayRound });
+  groupDisplayChanges += 1;
   while (displayGroupMeshes.size > DISPLAY_GROUP_MESH_LIMIT) {
     const oldest = displayGroupMeshes.keys().next().value;
     if (oldest === undefined) break;
@@ -208,7 +211,7 @@ export function forgetGroupDisplayMeshes(keepShapes: readonly WorkplaneShape[] =
   });
   walk(keepShapes);
   for (const id of [...pendingGroupMerges.keys()]) if (!keep.has(id)) pendingGroupMerges.delete(id);
-  for (const id of [...displayGroupMeshes.keys()]) if (!keep.has(id)) displayGroupMeshes.delete(id);
+  for (const id of [...displayGroupMeshes.keys()]) if (!keep.has(id) && displayGroupMeshes.delete(id)) groupDisplayChanges += 1;
   if (pendingGroupMerges.size === 0 && groupMergeTimer !== undefined) {
     clearTimeout(groupMergeTimer);
     groupMergeTimer = undefined;
@@ -1710,6 +1713,17 @@ export function shownShapes(state: Pick<ThreeState, "shapeRecords" | "officialSh
   return state.officialShapeLayerActive ? state.officialShapes ?? [] : Array.from(state.shapeRecords.values(), (record) => record.shape);
 }
 
+/**
+ * Everything outside a body that its signatures read (shapeMaterialSignature, shapeGeometrySignature and what they
+ * call): the edge lines, the holes' look, the body shown for its texture, inch rulers, whether the mesh kernel has
+ * loaded and the merged group bodies. Bodies drawn while it was the same need no new look at their signatures.
+ */
+function drawnSettingsKey() {
+  return `${edgeLineStyle.enabled}|${edgeLineStyle.color}|${strongHoles}|${holeOpacitySetting}|${textureLookShapeId}|${rulerInchScale}|${manifoldRevision()}|${groupDisplayChanges}`;
+}
+
+const recordDrawnWith = new WeakMap<object, string>();
+
 export function rebuildShapes(
   state: ThreeState | null,
   shapes: WorkplaneShape[],
@@ -1750,6 +1764,7 @@ export function rebuildShapes(
     state.officialShapes = undefined;
   }
 
+  const drawnWith = drawnSettingsKey();
   const visibleIds = new Set(visibleShapes.map((shape) => shape.id));
   state.shapeRecords.forEach((record, id) => {
     if (visibleIds.has(id)) return;
@@ -1760,6 +1775,10 @@ export function rebuildShapes(
 
   visibleShapes.forEach((shape) => {
     const selectedShape = selected.has(shape.id);
+    // The same body, chosen or not as before, with nothing it is drawn by changed since: its signatures, place and
+    // size would come out as they are (Antigravity, round 22). A body is never changed in place, only replaced.
+    const known = state.shapeRecords.get(shape.id);
+    if (known && known.shape === shape && known.selected === selectedShape && recordDrawnWith.get(known) === drawnWith) return;
     const transformSignature = shapeTransformSignature(shape);
     const materialSignature = shapeMaterialSignature(shape);
     const geometrySignature = shapeGeometrySignature(shape);
@@ -1785,6 +1804,7 @@ export function rebuildShapes(
         selected: selectedShape,
       };
       state.shapeRecords.set(shape.id, record);
+      recordDrawnWith.set(record, drawnWith);
       return;
     }
 
@@ -1804,6 +1824,7 @@ export function rebuildShapes(
     record.materialSignature = materialSignature;
     record.geometrySignature = geometrySignature;
     record.selected = selectedShape;
+    recordDrawnWith.set(record, drawnWith);
   });
 
 
@@ -4144,7 +4165,7 @@ export function lowestY(positions: ArrayLike<number>) {
   return Number.isFinite(lowest) ? lowest : 0;
 }
 
-export function getEdgesGeometry(shape: WorkplaneShape, geometry: THREE.BufferGeometry, threshold: number) {
+function edgesGeometryCache(shape: WorkplaneShape, geometry: THREE.BufferGeometry) {
   // A painted body is drawn from a mesh of its own, not the import's (paintedBodyGeometry): its edges are worked out from it.
   const importedCache = shape.importedMesh && !geometry.userData.paintColors && !preservesEdgeTreatmentSize(shape) && !shapeHasShapeDeform(shape)
     ? getImportedMeshCache(shape.importedMesh).edges
@@ -4154,7 +4175,11 @@ export function getEdgesGeometry(shape: WorkplaneShape, geometry: THREE.BufferGe
     cache = new Map<number, THREE.EdgesGeometry>();
     sharedEdgesGeometryCache.set(geometry, cache);
   }
+  return cache;
+}
 
+export function getEdgesGeometry(shape: WorkplaneShape, geometry: THREE.BufferGeometry, threshold: number) {
+  const cache = edgesGeometryCache(shape, geometry);
   const cached = cache.get(threshold);
   if (cached) {
     return cached;
@@ -4175,13 +4200,43 @@ export const ALL_EDGE_LINES_SEGMENT_LIMIT = 1500;
  * angle steps up until only its real outline is left, such as the rims of the ends.
  */
 export function calmEdgesGeometry(shape: WorkplaneShape, geometry: THREE.BufferGeometry) {
-  let edges = getEdgesGeometry(shape, geometry, 25);
-  for (const threshold of [45, 70]) {
+  const cache = edgesGeometryCache(shape, geometry);
+  const calm = cache.get(CALM_EDGES_KEY);
+  if (calm) return calm;
+  // The thresholds already worked out are taken as they are; the first one missing and those after it are worked
+  // out in one pass over the mesh (fastCalmEdgesGeometry), not one each, and only the lines chosen are kept.
+  let edges: THREE.EdgesGeometry | undefined;
+  for (let at = 0; at < CALM_EDGE_THRESHOLDS.length; at += 1) {
+    const threshold = CALM_EDGE_THRESHOLDS[at];
+    const cached = cache.get(threshold);
+    if (!cached) {
+      const found = fastCalmEdgesGeometry(geometry, CALM_EDGE_THRESHOLDS.slice(at), ALL_EDGE_LINES_SEGMENT_LIMIT);
+      if (!found) {
+        edges = getEdgesGeometry(shape, geometry, threshold);
+        if (edges.getAttribute("position").count / 2 <= ALL_EDGE_LINES_SEGMENT_LIMIT) break;
+        continue;
+      }
+      edges = cache.get(found.threshold) ?? found.edges;
+      if (edges === found.edges) {
+        edges.userData.cached = true;
+        cache.set(found.threshold, edges);
+      } else {
+        found.edges.dispose();
+      }
+      break;
+    }
+    edges = cached;
     if (edges.getAttribute("position").count / 2 <= ALL_EDGE_LINES_SEGMENT_LIMIT) break;
-    edges = getEdgesGeometry(shape, geometry, threshold);
   }
-  return edges;
+  // Kept under a key of its own too, so the next build of the same body does not work out what it passed over again;
+  // the same object as under its threshold, as before.
+  cache.set(CALM_EDGES_KEY, edges!);
+  return edges!;
 }
+
+const CALM_EDGE_THRESHOLDS = [25, 45, 70] as const;
+/** Where calmEdgesGeometry keeps its choice in a body's edge cache, beside the thresholds (all above 0). */
+const CALM_EDGES_KEY = -1;
 
 export function addTextShape(group: THREE.Group, material: THREE.MeshStandardMaterial, shape: WorkplaneShape, geometryCacheKey: string) {
   const geometry = sharedShapeGeometry(geometryCacheKey, () => textDisplayGeometry(shape));
