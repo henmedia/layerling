@@ -8,7 +8,7 @@ code still carries it - so a lower number further down is older, not newer.
 
 ### Start page and backups
 
-- **A calm start page while the backups run (PR #2518, @plazmabokor, Discussion #2376):** With a working backup folder the green line over the designs is gone; a small green shield beside Settings says **Backup active** and shows the line on a click. When a backup needs attention the shield turns red with **Backup problem**, and the warning stays above the designs; new is a warning when nothing could be written into the folder for a day although designs changed. It shows only after a try of this visit has failed, so opening layerling the next day or having just chosen a folder raises no alarm. The footer stands at the bottom of the window while the designs leave room.
+- **A calm start page while the backups run (PR #2518, @plazmabokor, Discussion #2376):** With a working backup folder the green line over the designs is gone; a small green shield beside Settings says **Backup active** and shows the line on a click. When a backup needs attention the shield turns red with **Backup problem**, and the warning stays above the designs; new is a warning when nothing could be written into the folder for a day although designs changed. It shows only after a try of this visit has failed, so opening layerling the next day or having just chosen a folder raises no alarm. A backup held back for a design whose content the browser lost stands in red with its reason. The shield follows another tab and a permission given in the settings, and leads to the warning from the server's tab too. The footer stands at the bottom of the window while the designs leave room.
 
 ### Gridfinity
 

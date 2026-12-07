@@ -403,7 +403,10 @@ export async function allowBackupFolder(): Promise<boolean> {
   if (!folder) return false;
   if (!folder.queryPermission) return true;
   if ((await folder.queryPermission({ mode: "readwrite" })) === "granted") return true;
-  return folder.requestPermission ? (await folder.requestPermission({ mode: "readwrite" })) === "granted" : false;
+  const granted = folder.requestPermission ? (await folder.requestPermission({ mode: "readwrite" })) === "granted" : false;
+  // Allowed again here, in the settings or on a save: the start page's shield and notice follow (#2518).
+  if (granted) changed();
+  return granted;
 }
 
 /**

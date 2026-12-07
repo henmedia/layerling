@@ -48,6 +48,11 @@ describe("the shield's state", () => {
     expect(backupStatus({ folder, automaticWhen: "", folderStale: false, urgency: "urgent" })).toBe("problem");
   });
 
+  it("is a problem while the backup is held back for a design without content, the folder being fine", () => {
+    expect(backupStatus({ folder, automaticWhen: "Dec 7, 16:48", folderStale: false, held: "held", urgency: "current" })).toBe("problem");
+    expect(backupStatus({ folder, automaticWhen: "", folderStale: false, held: "held", urgency: "current" })).toBe("problem");
+  });
+
   it("is a problem when the last backup lies too far back, and quiet otherwise", () => {
     expect(backupStatus({ folder: "none", automaticWhen: "", folderStale: false, urgency: "overdue" })).toBe("problem");
     expect(backupStatus({ folder: "unsupported", automaticWhen: "", folderStale: false, urgency: "urgent" })).toBe("problem");
@@ -87,6 +92,13 @@ describe("on the start page", () => {
     expect(note.textContent).toContain(t("storageNotice.folderStale", { when: "Dec 5, 14:10" }));
     act(() => (note.querySelector("button.browser-backup-now") as HTMLButtonElement).click());
     expect(chosen).toBe(1);
+  });
+
+  it("names why the backup is held back, without asking for another folder", () => {
+    const page = render(createElement(BrowserBackupNote, { state: { kind: "current", at: now }, when: "", folder, automaticWhen: "Dec 5, 14:10", folderStale: true, held: "held back for a design", onChooseFolder: () => {} }));
+    const note = page.querySelector(".browser-backup-note.urgent")!;
+    expect(note.textContent).toContain("held back for a design");
+    expect(note.querySelector("button.browser-backup-now")).toBeNull();
   });
 
   it("an active shield has its label for screen readers and shows the line with the time and the tip on a click", () => {

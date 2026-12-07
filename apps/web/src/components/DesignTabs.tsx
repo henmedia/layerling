@@ -66,7 +66,7 @@ export function DesignTabs<Id extends string>({ tabs, active, onSelect, children
  * day and time. The longer the last backup lies back, the louder it gets (`urgency`): with a button to back up now
  * once it is overdue, and in red when there has been none with several designs, or none for a month.
  */
-export function BrowserBackupNote({ state, when, urgency = "changed", days = 0, count = 0, onBackUpNow, folder = "unsupported", automaticWhen = "", folderStale = false, onChooseFolder, onAllowFolder }: {
+export function BrowserBackupNote({ state, when, urgency = "changed", days = 0, count = 0, onBackUpNow, folder = "unsupported", automaticWhen = "", folderStale = false, held = "", onChooseFolder, onAllowFolder }: {
   state: BackupNoteState;
   when: string;
   urgency?: BackupUrgency;
@@ -83,6 +83,8 @@ export function BrowserBackupNote({ state, when, urgency = "changed", days = 0, 
   automaticWhen?: string;
   /** Nothing written into the folder for a day although designs changed since (folderBackupStale). */
   folderStale?: boolean;
+  /** Why the folder backup is held back although the folder is fine (a design without content, #2411). */
+  held?: string;
   onChooseFolder?: () => void;
   onAllowFolder?: () => void;
 }) {
@@ -92,6 +94,15 @@ export function BrowserBackupNote({ state, when, urgency = "changed", days = 0, 
   const automatic = folderReady && automaticWhen !== "";
   const needsAllow = typeof folder === "object" && folder.permission !== "granted";
   const wantsFolder = folder === "none";
+  if (folderReady && held) {
+    return (
+      <p className="browser-backup-note urgent" role="alert">
+        <ShieldAlert size={24} aria-hidden="true" />
+        <span>{held}</span>
+        <GuideHelpLink chapter="files" section="yourBackup" className="browser-backup-help" iconSize={18} />
+      </p>
+    );
+  }
   if (automatic) {
     // All well: no line on the start page, the shield in the top bar says so (BackupStatusShield, Discussion #2376).
     if (!folderStale) return null;
@@ -167,13 +178,15 @@ export function BrowserBackupNote({ state, when, urgency = "changed", days = 0, 
  */
 export type BackupStatus = "active" | "problem" | null;
 
-export function backupStatus({ folder, automaticWhen, folderStale, urgency }: {
+export function backupStatus({ folder, automaticWhen, folderStale, held = "", urgency }: {
   folder: NonNullable<BackupFolderState> | "none" | "unsupported";
   automaticWhen: string;
   folderStale: boolean;
+  held?: string;
   urgency: BackupUrgency;
 }): BackupStatus {
   const folderReady = typeof folder === "object" && folder.permission === "granted";
+  if (folderReady && held) return "problem";
   if (folderReady && automaticWhen !== "") return folderStale ? "problem" : "active";
   // A folder just chosen, its first backup not written yet, is no problem of its own.
   if (typeof folder === "object" && !folderReady) return "problem";
@@ -185,7 +198,7 @@ export function backupStatus({ folder, automaticWhen, folderStale, urgency }: {
  * page used to show, with the last backup's time, the tip about a safe folder and the guide. Problem: red, with its
  * name beside it, and a click brings the warning on the page into view.
  */
-export function BackupStatusShield({ status, when }: { status: BackupStatus; when: string }) {
+export function BackupStatusShield({ status, when, onProblem }: { status: BackupStatus; when: string; onProblem?: () => void }) {
   const [open, setOpen] = useState(false);
   const holder = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -212,7 +225,7 @@ export function BackupStatusShield({ status, when }: { status: BackupStatus; whe
         className="backup-status-button problem"
         aria-label={label}
         title={label}
-        onClick={() => document.querySelector(".browser-backup-note")?.scrollIntoView({ block: "center", behavior: "smooth" })}
+        onClick={onProblem}
       >
         <ShieldAlert size={16} aria-hidden="true" />
         <span>{label}</span>

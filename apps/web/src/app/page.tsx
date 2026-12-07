@@ -99,7 +99,7 @@ import { backupDesignAlreadyThere, backupDifference, designsWithoutStoredContent
 import { applySettingsFile, browserSettingsFile } from "@/lib/applySettingsFile";
 import { parseSettingsFile, settingsFileText } from "@/lib/settingsFile";
 import { CUSTOM_SHAPES_FOLDER } from "@/lib/customShapesServer";
-import { backupNoteState, readLastFolderBackup, readLastFullBackup, rememberFolderBackup, rememberFullBackup } from "@/lib/backupState";
+import { LAST_FOLDER_BACKUP_KEY, LAST_FULL_BACKUP_KEY, backupNoteState, readLastFolderBackup, readLastFullBackup, rememberFolderBackup, rememberFullBackup } from "@/lib/backupState";
 import type { FileBackupsScope } from "@/components/FileBackupsDialog";
 import { addFileBackup, allowBackupFolder, backupFolderState, backupFolderSupported, backupFolderWritable, chooseBackupFolder, FILE_BACKUP_SETTINGS_EVENT, FILE_BACKUPS_CHANGED_EVENT, pickBackupFromFolder, readFileBackupSettings, writeFullBackupIntoFolder, type BackupFolderState } from "@/lib/fileBackups";
 import { backupUrgency, BACKUP_STORE_LIMIT_BYTES, daysBetween, DEFAULT_FILE_BACKUP_SETTINGS, FULL_BACKUP_INTERVAL_MS, folderBackupStale, fullBackupDue } from "@/lib/fileBackupRules";
@@ -1323,6 +1323,9 @@ export default function Home() {
   useEffect(() => setLastFolderBackup(readLastFolderBackup()), []);
   // Whether the last try to write into the folder in this visit failed: only then the start page calls it stale.
   const [folderBackupFailed, setFolderBackupFailed] = useState(false);
+  // Why the folder backup is held back (a design without content, #2411), and how many designs there were then.
+  const [folderBackupHeld, setFolderBackupHeld] = useState("");
+  const folderBackupHeldCountRef = useRef(0);
   // The automatic backups' settings, for how loud the notice over the designs grows; they belong to the browser.
   const [fileBackupSettings, setFileBackupSettings] = useState(DEFAULT_FILE_BACKUP_SETTINGS);
   useEffect(() => {
@@ -1347,15 +1350,30 @@ export default function Home() {
           if (folderChanged || (folderName !== undefined && name !== folderName)) {
             autoBackupTriedRef.current = 0;
             setFolderBackupFailed(false);
+            setFolderBackupHeld("");
+            folderBackupHeldCountRef.current = 0;
           }
           folderName = name;
           setLastFolderBackup(readLastFolderBackup());
         })
         .catch(() => setBackupFolder(null));
     };
+    // Another tab wrote a backup, or chose another folder: this one follows.
+    const otherTab = (event: StorageEvent) => {
+      if (event.key === LAST_FULL_BACKUP_KEY) setLastFullBackup(readLastFullBackup());
+      if (event.key !== LAST_FOLDER_BACKUP_KEY) return;
+      setFolderBackupFailed(false);
+      setFolderBackupHeld("");
+      folderBackupHeldCountRef.current = 0;
+      read();
+    };
     read();
     window.addEventListener(FILE_BACKUPS_CHANGED_EVENT, read);
-    return () => window.removeEventListener(FILE_BACKUPS_CHANGED_EVENT, read);
+    window.addEventListener("storage", otherTab);
+    return () => {
+      window.removeEventListener(FILE_BACKUPS_CHANGED_EVENT, read);
+      window.removeEventListener("storage", otherTab);
+    };
   }, []);
   // "Earlier versions" open: of one design, or (null) of every design; undefined while closed.
   const [backupsScope, setBackupsScope] = useState<FileBackupsScope | undefined>(undefined);
@@ -3259,19 +3277,24 @@ export default function Home() {
   // The timer's call is under way (it may still be waiting for a pause in the input); autoBackupRunningRef is true only from
   // when it packs, so a backup by hand is held back only while the two could really hold every design twice (#887).
   const autoBackupEnteredRef = useRef(false);
-  // The start page said once in this visit that the folder backup is held back for designs without content (#2411).
-  const folderBackupHeldNotedRef = useRef(false);
   const backupAllIntoFolder = useCallback(async () => {
     if (autoBackupEnteredRef.current || backupBusyRef.current) return;
     const designs = autoBackupDesignsRef.current;
     // A try that wrote nothing waits an hour before the next, but what changed is counted from the last ZIP written:
     // a try held back for a design without content (#2411) must not hide the changes made before it (Antigravity).
     const now = Date.now();
-    if (autoBackupTriedRef.current && now - autoBackupTriedRef.current < FULL_BACKUP_INTERVAL_MS) return;
+    // A design deleted while the backup was held back for one: tried again at once.
+    const heldDesignGone = designs.length < folderBackupHeldCountRef.current;
+    if (!heldDesignGone && autoBackupTriedRef.current && now - autoBackupTriedRef.current < FULL_BACKUP_INTERVAL_MS) return;
     if (!fullBackupDue({ lastFullBackup: readLastFolderBackup(), designs, now })) return;
     autoBackupEnteredRef.current = true;
     try {
-      if (!(await backupFolderWritable())) return;
+      if (!(await backupFolderWritable())) {
+        // The permission may have been taken back meanwhile: the shield then says so.
+        const state = await backupFolderState().catch(() => null);
+        setBackupFolder((before) => (before?.name === state?.name && before?.permission === state?.permission ? before : state));
+        return;
+      }
       // Packing every design takes a while on the main thread: not in the middle of a drag or while typing.
       watchUserInput();
       await waitForInputPause();
@@ -3291,19 +3314,14 @@ export default function Home() {
       // Only whole backups go into the folder: the folder keeps the last three, and a backup that left a design out
       // would push a whole one out each hour, until none had that design any more. A design whose content this browser
       // lost would go in empty, and the same way push out the backups that still hold it (#2411): the folder is left as
-      // it is, and the start page says so once per visit.
+      // it is, and the start page says so in red.
       if (skipped.length > 0) {
         setFolderBackupFailed(true);
         return;
       }
-      if (lost.length > 0) {
-        setFolderBackupFailed(true);
-        if (!folderBackupHeldNotedRef.current) {
-          folderBackupHeldNotedRef.current = true;
-          setDashboardNotice(t("notice.folderBackupHeldLost", { count: lost.length, names: lost.join("; ") }));
-        }
-        return;
-      }
+      folderBackupHeldCountRef.current = lost.length > 0 ? current.length : 0;
+      setFolderBackupHeld(lost.length > 0 ? t("notice.folderBackupHeldLost", { count: lost.length, names: lost.join("; ") }) : "");
+      if (lost.length > 0) return;
       const outcome = await writeFullBackupIntoFolder(zip, new Date(startedAt));
       setFolderBackupFailed(outcome !== "written");
       if (outcome === "written") {
@@ -3337,6 +3355,8 @@ export default function Home() {
       if (await chooseBackupFolder()) {
         setLastFolderBackup(null);
         setFolderBackupFailed(false);
+        setFolderBackupHeld("");
+        folderBackupHeldCountRef.current = 0;
         autoBackupTriedRef.current = 0;
       }
     } catch (error) {
@@ -4184,6 +4204,7 @@ export default function Home() {
           backupFolder={backupFolder}
           lastFolderBackup={lastFolderBackup}
           folderBackupFailed={folderBackupFailed}
+          folderBackupHeld={folderBackupHeld}
           onChooseBackupFolder={() => void chooseBackupFolderNow()}
           onAllowBackupFolder={() => void allowBackupFolderNow()}
           onShowBackups={setBackupsScope}
@@ -4480,6 +4501,7 @@ function Dashboard({
   backupFolder,
   lastFolderBackup,
   folderBackupFailed,
+  folderBackupHeld,
   onChooseBackupFolder,
   onAllowBackupFolder,
   onShowBackups,
@@ -4566,6 +4588,7 @@ function Dashboard({
   /** When all designs last went into the backup folder by themselves, or null. */
   lastFolderBackup: number | null;
   folderBackupFailed: boolean;
+  folderBackupHeld: string;
   onChooseBackupFolder: () => void;
   onAllowBackupFolder: () => void;
   /** Opens "Earlier versions" of one design, or of every design with null. */
@@ -4650,7 +4673,7 @@ function Dashboard({
   const folderStale = useMemo(() => folderBackupStale({ lastFolderBackup, failed: folderBackupFailed, designs: localDesigns, now: Date.now() }), [lastFolderBackup, folderBackupFailed, localDesigns]);
   const backupFolderShown = backupFolderSupported() ? (backupFolder ?? "none") : "unsupported";
   const folderBackupWhen = lastFolderBackup === null ? "" : formatBackupTime(lastFolderBackup, language);
-  const shieldStatus = localDesigns.length > 0 ? backupStatus({ folder: backupFolderShown, automaticWhen: folderBackupWhen, folderStale, urgency: backupLevel }) : null;
+  const shieldStatus = localDesigns.length > 0 ? backupStatus({ folder: backupFolderShown, automaticWhen: folderBackupWhen, folderStale, held: folderBackupHeld, urgency: backupLevel }) : null;
   const showBrowserTab = !sharedProjectsEnabled || !newDesignsOnServerLocked || localDesigns.length > 0;
   const activeSection: DashboardSection = !sharedProjectsEnabled ? "home" : showBrowserTab ? dashboardSection : "shared";
   const { update, isDismissed, dismiss: dismissUpdate } = useAppUpdate(LYL_CREATED_WITH_VERSION);
@@ -5191,7 +5214,15 @@ function Dashboard({
         </div>
         <div className="dashboard-topbar-actions">
           {/* The backup's state, quiet while all is well (Discussion #2376). */}
-          <BackupStatusShield status={shieldStatus} when={folderBackupWhen} />
+          <BackupStatusShield
+            status={shieldStatus}
+            when={folderBackupWhen}
+            onProblem={() => {
+              // The warning stands over this browser's designs: their tab first, then into view.
+              if (activeSection === "shared") onSelectSection("home");
+              window.setTimeout(() => document.querySelector(".browser-backup-note")?.scrollIntoView({ block: "center", behavior: "smooth" }), 50);
+            }}
+          />
           {/* The settings without a design open (Discussion #2450): the default for new designs and this browser's own. */}
           <button
             type="button"
@@ -5736,6 +5767,7 @@ function Dashboard({
                   folder={backupFolderShown}
                   automaticWhen={folderBackupWhen}
                   folderStale={folderStale}
+                  held={folderBackupHeld}
                   onChooseFolder={onChooseBackupFolder}
                   onAllowFolder={onAllowBackupFolder}
                   state={backupNote}

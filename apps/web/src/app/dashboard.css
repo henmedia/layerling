@@ -749,16 +749,28 @@ html[data-theme="dark"] .backup-status-popover > strong {
   color: #7cc48f;
 }
 
-/* On a phone the shield stays a shield: its name is left to screen readers, the switches may wrap, and the bubble
-   spans the bar instead of reaching out of the window from the button's edge. */
-@media (max-width: 520px) {
+/* Where the bar has no room for the shield's name it is left to screen readers: beside the search field it pushed
+   the switches out of the window. */
+@media (max-width: 1150px) {
+  .backup-status-button.problem span {
+    display: none;
+  }
+}
+
+/* In a narrow window the search field gives up width for the shield, so the switches stay inside. */
+@media (min-width: 861px) and (max-width: 1150px) {
+  .dashboard-shell > .dashboard-topbar {
+    grid-template-columns: minmax(max-content, 1fr) minmax(140px, 620px) minmax(max-content, 1fr);
+    gap: 16px;
+  }
+}
+
+/* Where the bar wraps, the switches may wrap too, and the bubble spans the bar instead of reaching out of the window
+   from the button's edge. The footer counts the bar's real height. */
+@media (max-width: 860px) {
   .dashboard-topbar-actions {
     flex-wrap: wrap;
     justify-content: flex-end;
-  }
-
-  .backup-status-button.problem span {
-    display: none;
   }
 
   .backup-status {
@@ -770,5 +782,19 @@ html[data-theme="dark"] .backup-status-popover > strong {
     left: 9px;
     right: 9px;
     width: auto;
+  }
+
+  .dashboard-shell {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .dashboard-shell > .dashboard-topbar {
+    flex: none;
+  }
+
+  .dashboard-shell > .dashboard-layout {
+    flex: 1 0 auto;
+    min-height: 0;
   }
 }
