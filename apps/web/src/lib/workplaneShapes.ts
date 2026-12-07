@@ -1,4 +1,5 @@
 import { skadisFixedSize } from "@/lib/skadisGeometry";
+import { pipeClampPlan } from "@/lib/pipeClamp";
 import { createLocalId } from "@/lib/localIds";
 import { repairClampedMeshBase } from "@/lib/importedMeshBase";
 import { fieldFormulasEqual } from "@/lib/fieldFormulas";
@@ -667,6 +668,14 @@ export function canonicalizeShape(unrepaired: WorkplaneShape): WorkplaneShape {
   if (fixedSize) Object.assign(next, { ...fixedSize, size: resizedShapeSize(fixedSize.width, fixedSize.depth) });
   // A GT2 pulley (Discussion #1319): the teeth, the belt width, the flanges and the hub set its box.
   if (shape.kind === "pulley") Object.assign(next, pulleyFootprint(next));
+  // A pipe clamp (Discussion #2523): its box is always the clamp's own width, depth and minimum-clamped height.
+  if (shape.kind === "pipeClamp" && !shape.importedMesh && !shape.cadBrep && !shape.groupedShapes?.length) {
+    const clamp = pipeClampPlan(next);
+    next.width = clamp.width;
+    next.depth = clamp.depth;
+    next.height = clamp.height;
+    next.size = resizedShapeSize(clamp.width, clamp.depth);
+  }
   // A cylinder's cross-section must always stay circular - width is
   // authoritative, depth follows. This is the single enforcement point: every
   // creation, edit and project load runs through canonicalizeShape.

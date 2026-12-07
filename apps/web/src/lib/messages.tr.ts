@@ -3549,7 +3549,7 @@ export const MESSAGES_TR: Partial<Record<MessageKey, string>> = {
   "pipeClamp.sinkHead": "Vida başını göm",
   "pipeClamp.nutPocket": "Somun yuvası",
   "pipeClamp.parts": "Parçalar",
-  "pipeClamp.onePiece": "Yarıklı tek parça",
+  "pipeClamp.onePiece": "Tek parça",
   "pipeClamp.twoHalves": "İki yarım",
   "pipeClamp.minWidth": "Bu vida ve yuva için en az {min} mm genişlik gerekir.",
   "pipeClamp.hardwareOne": "Satın al: silindir başlı vida {size} × {length} (ISO 4762), {size} somun.",

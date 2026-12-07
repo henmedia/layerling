@@ -3645,7 +3645,7 @@ export const MESSAGES_ES: Partial<Record<MessageKey, string>> = {
   "pipeClamp.sinkHead": "Avellanar la cabeza del tornillo",
   "pipeClamp.nutPocket": "Hueco para tuerca",
   "pipeClamp.parts": "Piezas",
-  "pipeClamp.onePiece": "Una pieza con ranura",
+  "pipeClamp.onePiece": "Una pieza",
   "pipeClamp.twoHalves": "Dos mitades",
   "pipeClamp.minWidth": "Necesita al menos {min} mm de ancho para este tornillo y hueco.",
   "pipeClamp.hardwareOne": "Comprar: tornillo de cabeza cilíndrica {size} × {length} (ISO 4762), tuerca {size}.",

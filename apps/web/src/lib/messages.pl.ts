@@ -3531,7 +3531,7 @@ export const MESSAGES_PL: Partial<Record<MessageKey, string>> = {
   "pipeClamp.sinkHead": "Schowaj łeb śruby",
   "pipeClamp.nutPocket": "Gniazdo na nakrętkę",
   "pipeClamp.parts": "Części",
-  "pipeClamp.onePiece": "Jedna część ze szczeliną",
+  "pipeClamp.onePiece": "Jedna część",
   "pipeClamp.twoHalves": "Dwie połówki",
   "pipeClamp.minWidth": "Wymaga szerokości co najmniej {min} mm dla tej śruby i gniazda.",
   "pipeClamp.hardwareOne": "Do kupienia: śruba imbusowa {size} × {length} (ISO 4762), nakrętka {size}.",

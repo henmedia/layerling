@@ -3565,7 +3565,7 @@ export const MESSAGES_DE: Record<MessageKey, string> = {
   "pipeClamp.sinkHead": "Schraubenkopf versenken",
   "pipeClamp.nutPocket": "Mutterntasche",
   "pipeClamp.parts": "Teile",
-  "pipeClamp.onePiece": "Ein Stück mit Spalt",
+  "pipeClamp.onePiece": "Ein Stück",
   "pipeClamp.twoHalves": "Zwei Hälften",
   "pipeClamp.minWidth": "Braucht mindestens {min} mm Breite für diese Schraube und Tasche.",
   "pipeClamp.hardwareOne": "Kaufen: Zylinderschraube {size} × {length} (ISO 4762), Mutter {size}.",

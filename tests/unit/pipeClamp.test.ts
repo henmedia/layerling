@@ -17,7 +17,7 @@ import { exportLylProject, importLylProject } from "@/lib/lylProject";
 import { editorHistoryEntry } from "@/lib/editorHistory";
 import { DEFAULT_SNAP_GRID, DEFAULT_WORKPLANE_WORKSPACE } from "@/lib/workplaneSettings";
 import { makeShapeFromAsset, toolbarShapeAssets } from "@/lib/shapeCatalog";
-import { workplaneShapesEqual } from "@/lib/workplaneShapes";
+import { canonicalizeShape, workplaneShapesEqual } from "@/lib/workplaneShapes";
 import { MCP_SHAPE_SETTING_KEYS } from "@/lib/mcpShapeSettings";
 import { settingKinds } from "../../scripts/layerling-mcp-shape-settings.mjs";
 
@@ -136,7 +136,7 @@ describe("pipeClamp .lyl save/open and MCP registration", () => {
   it("round-trips all pipeClamp fields through .lyl serialization", async () => {
     const asset = toolbarShapeAssets.find((item) => item.id === "pipeClamp");
     expect(asset).toBeDefined();
-    const shape = {
+    const shape = canonicalizeShape({
       ...makeShapeFromAsset(asset!, 0, 0, 1),
       pipeClampDiameter: 32,
       pipeClampPlay: 0.6,
@@ -147,7 +147,7 @@ describe("pipeClamp .lyl save/open and MCP registration", () => {
       pipeClampNutPocket: true,
       pipeClampParts: "twoHalves" as const,
       height: 16,
-    };
+    });
     const pack = await exportLylProject({
       projectId: "p-clamp",
       projectName: "Pipe clamp test",
@@ -174,6 +174,51 @@ describe("pipeClamp .lyl save/open and MCP registration", () => {
     expect(loaded.pipeClampSinkHead).toBe(false);
     expect(loaded.pipeClampNutPocket).toBe(true);
     expect(loaded.pipeClampParts).toBe("twoHalves");
+  });
+
+  it("keeps the box at the body's own size and minimum height in canonicalizeShape", () => {
+    const asset = toolbarShapeAssets.find((item) => item.id === "pipeClamp")!;
+    const base = makeShapeFromAsset(asset, 0, 0, 1);
+    const planM4 = pipeClampPlan(base);
+
+    // Resized width/depth/size (drag, typed size, scale, MCP, file load) always snap back to the clamp's own box.
+    const resized = canonicalizeShape({ ...base, width: 51, depth: 52, size: 52 });
+    expect(resized.width).toBeCloseTo(planM4.width, 6);
+    expect(resized.depth).toBeCloseTo(planM4.depth, 6);
+    expect(resized.size).toBeCloseTo(Math.max(planM4.width, planM4.depth), 6);
+    expect(resized.height).toBeCloseTo(base.height, 6);
+
+    // Height below minHeight is raised to the smallest width that works for the screw and pockets.
+    const narrowM4 = canonicalizeShape({ ...base, height: 4 });
+    expect(narrowM4.height).toBeCloseTo(10.4, 4);
+
+    const narrowM8 = canonicalizeShape({ ...base, pipeClampScrewSize: "M8", height: 4 });
+    expect(narrowM8.height).toBeCloseTo(17.4, 4);
+    const planM8 = pipeClampPlan(narrowM8);
+    expect(narrowM8.width).toBeCloseTo(planM8.width, 6);
+    expect(narrowM8.depth).toBeCloseTo(planM8.depth, 6);
+
+    // Shapes that carry importedMesh, cadBrep or groupedShapes are left alone.
+    const withMesh = canonicalizeShape({
+      ...base,
+      width: 60,
+      depth: 70,
+      height: 5,
+      importedMesh: { positions: [0, 0, 0], baseWidth: 60, baseDepth: 70, baseHeight: 5 },
+    });
+    expect(withMesh.width).toBe(60);
+    expect(withMesh.depth).toBe(70);
+    expect(withMesh.height).toBe(5);
+
+    const withBrep = canonicalizeShape({ ...base, width: 61, depth: 71, height: 5, cadBrep: "BREP" });
+    expect(withBrep.width).toBe(61);
+    expect(withBrep.depth).toBe(71);
+    expect(withBrep.height).toBe(5);
+
+    const withGroup = canonicalizeShape({ ...base, width: 62, depth: 72, height: 5, groupedShapes: [base] });
+    expect(withGroup.width).toBe(62);
+    expect(withGroup.depth).toBe(72);
+    expect(withGroup.height).toBe(5);
   });
 
   it("exposes all pipeClamp settings in MCP", () => {

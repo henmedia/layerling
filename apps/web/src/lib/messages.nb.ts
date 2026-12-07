@@ -3549,7 +3549,7 @@ export const MESSAGES_NB: Partial<Record<MessageKey, string>> = {
   "pipeClamp.sinkHead": "Senk skruehodet",
   "pipeClamp.nutPocket": "Mutterlomme",
   "pipeClamp.parts": "Deler",
-  "pipeClamp.onePiece": "Ett stykke med spalte",
+  "pipeClamp.onePiece": "Ett stykke",
   "pipeClamp.twoHalves": "To halvdeler",
   "pipeClamp.minWidth": "Trenger minst {min} mm bredde for denne skruen og lommen.",
   "pipeClamp.hardwareOne": "Kjøp: sylinderhodeskrue {size} × {length} (ISO 4762), mutter {size}.",

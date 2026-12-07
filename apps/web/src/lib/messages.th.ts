@@ -3549,7 +3549,7 @@ export const MESSAGES_TH: Partial<Record<MessageKey, string>> = {
   "pipeClamp.sinkHead": "ฝังหัวสกรู",
   "pipeClamp.nutPocket": "ช่องใส่น็อต",
   "pipeClamp.parts": "ชิ้นส่วน",
-  "pipeClamp.onePiece": "ชิ้นเดียวมีช่องผ่า",
+  "pipeClamp.onePiece": "ชิ้นเดียว",
   "pipeClamp.twoHalves": "สองซีก",
   "pipeClamp.minWidth": "ต้องกว้างอย่างน้อย {min} มม. สำหรับสกรูและช่องนี้",
   "pipeClamp.hardwareOne": "ซื้อ: สกรูหัวจม {size} × {length} (ISO 4762), น็อต {size}",

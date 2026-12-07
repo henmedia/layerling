@@ -17946,9 +17946,9 @@ export function LayerlingEditor({
           if (shape.kind === "latch" && params.width === undefined && params.depth === undefined && params.height === undefined && params.size === undefined) {
             shape = { ...shape, ...(shape.latchSpacing !== undefined ? { latchSpacing: latchPlan(shape).measures.spacing } : {}), ...latchBox(shape) };
           }
-          if (shape.kind === "pipeClamp" && params.width === undefined && params.depth === undefined && params.size === undefined) {
+          if (shape.kind === "pipeClamp") {
             const clamp = pipeClampPlan(shape);
-            shape = { ...shape, width: clamp.width, depth: clamp.depth, size: resizedShapeSize(clamp.width, clamp.depth) };
+            shape = { ...shape, width: clamp.width, depth: clamp.depth, height: clamp.height, size: resizedShapeSize(clamp.width, clamp.depth) };
           }
           shape = { ...shape, ...mcpTaperPatch(shape, params, shapeDimensionLimit(workspaceSettingsRef.current, shape.kind, DEFAULT_TAPER_DIMENSION_MAX)) };
           shape = { ...shape, ...mcpExtrudeDeformPatch(shape, params) };
@@ -18327,9 +18327,9 @@ export function LayerlingEditor({
           // A latch's settings set its size (Discussion #2063), as the panel does.
           Object.assign(patch, latchBox({ ...target, ...patch }));
         }
-        if (target.kind === "pipeClamp" && params.width === undefined && params.depth === undefined && params.size === undefined) {
+        if (target.kind === "pipeClamp" && !target.importedMesh && !target.cadBrep && !target.groupedShapes?.length) {
           const clamp = pipeClampPlan({ ...target, ...patch });
-          Object.assign(patch, { width: clamp.width, depth: clamp.depth, size: resizedShapeSize(clamp.width, clamp.depth) });
+          Object.assign(patch, { width: clamp.width, depth: clamp.depth, height: clamp.height, size: resizedShapeSize(clamp.width, clamp.depth) });
         }
         if (target.kind === "thread") {
           // Der Durchmesser zieht den Platzbedarf mit - sonst macht die

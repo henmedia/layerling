@@ -3557,7 +3557,7 @@ export const MESSAGES_JA: Partial<Record<MessageKey, string>> = {
   "pipeClamp.sinkHead": "ねじ頭を沈める",
   "pipeClamp.nutPocket": "ナットポケット",
   "pipeClamp.parts": "部品",
-  "pipeClamp.onePiece": "スリット付き一体型",
+  "pipeClamp.onePiece": "一体型",
   "pipeClamp.twoHalves": "2分割",
   "pipeClamp.minWidth": "このねじとポケットには幅 {min} mm 以上が必要です。",
   "pipeClamp.hardwareOne": "用意するもの: 六角穴付きボルト {size} × {length} (ISO 4762)、{size} ナット。",

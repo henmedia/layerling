@@ -3549,7 +3549,7 @@ export const MESSAGES_PT_PT: Partial<Record<MessageKey, string>> = {
   "pipeClamp.sinkHead": "Embutir a cabeça do parafuso",
   "pipeClamp.nutPocket": "Alojamento da porca",
   "pipeClamp.parts": "Peças",
-  "pipeClamp.onePiece": "Peça única com fenda",
+  "pipeClamp.onePiece": "Peça única",
   "pipeClamp.twoHalves": "Duas metades",
   "pipeClamp.minWidth": "Precisa de pelo menos {min} mm de largura para este parafuso e alojamento.",
   "pipeClamp.hardwareOne": "Comprar: parafuso de cabeça cilíndrica {size} × {length} (ISO 4762), porca {size}.",

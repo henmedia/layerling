@@ -3630,7 +3630,7 @@ export const MESSAGES_IT: Partial<Record<MessageKey, string>> = {
   "pipeClamp.sinkHead": "Incassa la testa della vite",
   "pipeClamp.nutPocket": "Sede per dado",
   "pipeClamp.parts": "Parti",
-  "pipeClamp.onePiece": "Un pezzo con fessura",
+  "pipeClamp.onePiece": "Un pezzo",
   "pipeClamp.twoHalves": "Due metà",
   "pipeClamp.minWidth": "Serve una larghezza di almeno {min} mm per questa vite e sede.",
   "pipeClamp.hardwareOne": "Da acquistare: vite a testa cilindrica {size} × {length} (ISO 4762), dado {size}.",

@@ -3549,7 +3549,7 @@ export const MESSAGES_RO: Partial<Record<MessageKey, string>> = {
   "pipeClamp.sinkHead": "Îngroapă capul șurubului",
   "pipeClamp.nutPocket": "Locaș pentru piuliță",
   "pipeClamp.parts": "Piese",
-  "pipeClamp.onePiece": "O piesă cu fantă",
+  "pipeClamp.onePiece": "O piesă",
   "pipeClamp.twoHalves": "Două jumătăți",
   "pipeClamp.minWidth": "Are nevoie de cel puțin {min} mm lățime pentru acest șurub și locaș.",
   "pipeClamp.hardwareOne": "De cumpărat: șurub cu cap cilindric {size} × {length} (ISO 4762), piuliță {size}.",

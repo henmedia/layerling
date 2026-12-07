@@ -3652,7 +3652,7 @@ export const MESSAGES_AR: Partial<Record<MessageKey, string>> = {
   "pipeClamp.sinkHead": "غمر رأس البرغي",
   "pipeClamp.nutPocket": "جيب الصامولة",
   "pipeClamp.parts": "الأجزاء",
-  "pipeClamp.onePiece": "قطعة واحدة بفجوة",
+  "pipeClamp.onePiece": "قطعة واحدة",
   "pipeClamp.twoHalves": "نصفان",
   "pipeClamp.minWidth": "يحتاج إلى عرض لا يقل عن {min} مم لهذا البرغي والجيوب.",
   "pipeClamp.hardwareOne": "الشراء: برغي برأس أسطواني {size} × {length} (ISO 4762)، صامولة {size}.",

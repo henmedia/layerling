@@ -3637,7 +3637,7 @@ export const MESSAGES_SV: Partial<Record<MessageKey, string>> = {
   "pipeClamp.sinkHead": "Försänk skruvhuvud",
   "pipeClamp.nutPocket": "Mutterficka",
   "pipeClamp.parts": "Delar",
-  "pipeClamp.onePiece": "Ett stycke med spalt",
+  "pipeClamp.onePiece": "Ett stycke",
   "pipeClamp.twoHalves": "Två halvor",
   "pipeClamp.minWidth": "Behöver minst {min} mm bredd för den här skruven och fickan.",
   "pipeClamp.hardwareOne": "Köp: insexskruv {size} × {length} (ISO 4762), mutter {size}.",

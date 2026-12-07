@@ -2595,7 +2595,7 @@ export const MESSAGES_SL: Partial<Record<MessageKey, string>> = {
   "pipeClamp.sinkHead": "Poglobitev glave vijaka",
   "pipeClamp.nutPocket": "Žep za matico",
   "pipeClamp.parts": "Deli",
-  "pipeClamp.onePiece": "En kos z režo",
+  "pipeClamp.onePiece": "En kos",
   "pipeClamp.twoHalves": "Dve polovici",
   "pipeClamp.minWidth": "Potrebuje vsaj {min} mm širine za ta vijak in žep.",
   "pipeClamp.hardwareOne": "Nakup: valjasti vijak {size} × {length} (ISO 4762), matica {size}.",

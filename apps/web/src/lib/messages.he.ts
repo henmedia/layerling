@@ -3565,7 +3565,7 @@ export const MESSAGES_HE: Partial<Record<MessageKey, string>> = {
   "pipeClamp.sinkHead": "שקע לראש הבורג",
   "pipeClamp.nutPocket": "כיס לאום",
   "pipeClamp.parts": "חלקים",
-  "pipeClamp.onePiece": "חלק אחד עם חריץ",
+  "pipeClamp.onePiece": "חלק אחד",
   "pipeClamp.twoHalves": "שני חצאים",
   "pipeClamp.minWidth": "נדרש רוחב של לפחות {min} מ\"מ לבורג ולכיס אלה.",
   "pipeClamp.hardwareOne": "לקנייה: בורג ראש אלן {size} × {length} (ISO 4762), אום {size}.",

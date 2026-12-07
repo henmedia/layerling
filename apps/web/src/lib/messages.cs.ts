@@ -3663,7 +3663,7 @@ export const MESSAGES_CS: Record<MessageKey, string> = {
   "pipeClamp.sinkHead": "Zapustit hlavu šroubu",
   "pipeClamp.nutPocket": "Kapsa na matici",
   "pipeClamp.parts": "Díly",
-  "pipeClamp.onePiece": "Jeden kus s mezerou",
+  "pipeClamp.onePiece": "Jeden kus",
   "pipeClamp.twoHalves": "Dvě poloviny",
   "pipeClamp.minWidth": "Potřebuje šířku alespoň {min} mm pro tento šroub a kapsu.",
   "pipeClamp.hardwareOne": "Koupit: šroub s válcovou hlavou {size} × {length} (ISO 4762), matice {size}.",

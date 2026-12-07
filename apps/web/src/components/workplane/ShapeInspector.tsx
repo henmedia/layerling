@@ -2228,7 +2228,7 @@ function getShapePropertiesWithAppLimits(shape: WorkplaneShape, onUpdate: ShapeI
     const plan = pipeClampPlan(shape);
     const updateClamp = (patch: Partial<WorkplaneShape>) => {
       const next = pipeClampPlan({ ...shape, ...patch });
-      onUpdate({ ...patch, width: next.width, depth: next.depth, size: Math.max(next.width, next.depth) });
+      onUpdate({ ...patch, width: next.width, depth: next.depth, height: next.height, size: Math.max(next.width, next.depth) });
     };
     const hardwareHint = t(plan.screwCount === 2 ? "pipeClamp.hardwareTwo" : "pipeClamp.hardwareOne", {
       size: plan.screwSize,
@@ -2265,12 +2265,12 @@ function getShapePropertiesWithAppLimits(shape: WorkplaneShape, onUpdate: ShapeI
       {
         id: "height",
         label: t("pipeClamp.widthAlongPipe"),
-        value: shape.height,
-        min: 1,
+        value: plan.height,
+        min: plan.minHeight,
         max: 200,
         step: 0.5,
-        hint: plan.tooNarrow ? t("pipeClamp.minWidth", { min: plainNumber(plan.minHeight) }) : undefined,
-        onChange: setHeight,
+        hint: plan.height <= plan.minHeight + 1e-6 ? t("pipeClamp.minWidth", { min: plainNumber(plan.minHeight) }) : undefined,
+        onChange: (value) => setHeight(Math.max(plan.minHeight, value)),
       },
       {
         id: "pipeClampGap",

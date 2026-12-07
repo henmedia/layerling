@@ -3566,7 +3566,7 @@ export const MESSAGES_NL: Record<MessageKey, string> = {
   "pipeClamp.sinkHead": "Schroefkop verzinken",
   "pipeClamp.nutPocket": "Moeruitsparing",
   "pipeClamp.parts": "Delen",
-  "pipeClamp.onePiece": "Eén stuk met spleet",
+  "pipeClamp.onePiece": "Eén stuk",
   "pipeClamp.twoHalves": "Twee helften",
   "pipeClamp.minWidth": "Heeft minstens {min} mm breedte nodig voor deze schroef en uitsparing.",
   "pipeClamp.hardwareOne": "Kopen: inbusbout {size} × {length} (ISO 4762), moer {size}.",

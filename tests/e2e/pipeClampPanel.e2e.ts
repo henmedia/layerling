@@ -47,11 +47,14 @@ describe("the pipe clamp in the settings panel", () => {
     expect(panel.textContent).toContain("Sink the screw head");
     expect(panel.textContent).toContain("Nut pocket");
     expect(panel.textContent).toContain("Parts");
+    expect(panel.textContent).toContain("One piece");
+    expect(panel.textContent).toContain("Two halves");
+    expect(panel.textContent).not.toContain("Needs at least");
     expect(panel.textContent).toContain("Buy: M4 × 12 socket head screw (ISO 4762), M4 nut.");
   });
 
-  it("shows 2× hardware for two halves and warns when width is too narrow for the screw", () => {
-    const panel = mount({ pipeClampParts: "twoHalves", pipeClampScrewSize: "M8", height: 10 });
+  it("shows 2× hardware for two halves and explains the minimum width while standing at it", () => {
+    const panel = mount({ pipeClampParts: "twoHalves", pipeClampScrewSize: "M8", height: 17.4 });
     expect(panel.textContent).toContain("Buy: 2× M8 × 16 socket head screw (ISO 4762), 2× M8 nut.");
     expect(panel.textContent).toContain("Needs at least 17.4 mm width for this screw and pocket.");
   });

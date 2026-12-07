@@ -3549,7 +3549,7 @@ export const MESSAGES_FI: Partial<Record<MessageKey, string>> = {
   "pipeClamp.sinkHead": "Upota ruuvin kanta",
   "pipeClamp.nutPocket": "Mutteritasku",
   "pipeClamp.parts": "Osat",
-  "pipeClamp.onePiece": "Yksi kappale raolla",
+  "pipeClamp.onePiece": "Yksi kappale",
   "pipeClamp.twoHalves": "Kaksi puolikasta",
   "pipeClamp.minWidth": "Vaatii vähintään {min} mm leveyden tälle ruuville ja taskulle.",
   "pipeClamp.hardwareOne": "Osta: kuusiokoloruuvi {size} × {length} (ISO 4762), mutteri {size}.",

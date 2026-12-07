@@ -4022,7 +4022,7 @@ export const MESSAGES_DA: Partial<Record<MessageKey, string>> = {
   "pipeClamp.sinkHead": "Forsænk skruehoved",
   "pipeClamp.nutPocket": "Møtriklomme",
   "pipeClamp.parts": "Dele",
-  "pipeClamp.onePiece": "Ét stykke med spalte",
+  "pipeClamp.onePiece": "Ét stykke",
   "pipeClamp.twoHalves": "To halvdele",
   "pipeClamp.minWidth": "Kræver mindst {min} mm bredde til denne skrue og lomme.",
   "pipeClamp.hardwareOne": "Køb: unbrakoskrue {size} × {length} (ISO 4762), møtrik {size}.",

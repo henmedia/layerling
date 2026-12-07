@@ -3566,7 +3566,7 @@ export const MESSAGES_EN = {
   "pipeClamp.sinkHead": "Sink the screw head",
   "pipeClamp.nutPocket": "Nut pocket",
   "pipeClamp.parts": "Parts",
-  "pipeClamp.onePiece": "One piece with a gap",
+  "pipeClamp.onePiece": "One piece",
   "pipeClamp.twoHalves": "Two halves",
   "pipeClamp.minWidth": "Needs at least {min} mm width for this screw and pocket.",
   "pipeClamp.hardwareOne": "Buy: {size} × {length} socket head screw (ISO 4762), {size} nut.",

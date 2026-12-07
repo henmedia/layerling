@@ -3561,7 +3561,7 @@ export const MESSAGES_RU: Partial<Record<MessageKey, string>> = {
   "pipeClamp.sinkHead": "Утопить головку винта",
   "pipeClamp.nutPocket": "Гнездо для гайки",
   "pipeClamp.parts": "Части",
-  "pipeClamp.onePiece": "Цельный с прорезью",
+  "pipeClamp.onePiece": "Цельный",
   "pipeClamp.twoHalves": "Две половины",
   "pipeClamp.minWidth": "Для этого винта и гнезда нужна ширина не менее {min} мм.",
   "pipeClamp.hardwareOne": "Купить: винт с цилиндрической головкой {size} × {length} (ISO 4762), гайка {size}.",

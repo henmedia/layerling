@@ -3552,7 +3552,7 @@ export const MESSAGES_FR: Partial<Record<MessageKey, string>> = {
   "pipeClamp.sinkHead": "Noyer la tête de vis",
   "pipeClamp.nutPocket": "Logement d'écrou",
   "pipeClamp.parts": "Pièces",
-  "pipeClamp.onePiece": "Une pièce fendue",
+  "pipeClamp.onePiece": "Une pièce",
   "pipeClamp.twoHalves": "Deux moitiés",
   "pipeClamp.minWidth": "Il faut au moins {min} mm de largeur pour cette vis et ce logement.",
   "pipeClamp.hardwareOne": "À acheter : vis à tête cylindrique {size} × {length} (ISO 4762), écrou {size}.",

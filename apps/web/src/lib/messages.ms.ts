@@ -3549,7 +3549,7 @@ export const MESSAGES_MS: Partial<Record<MessageKey, string>> = {
   "pipeClamp.sinkHead": "Benamkan kepala skru",
   "pipeClamp.nutPocket": "Poket nat",
   "pipeClamp.parts": "Bahagian",
-  "pipeClamp.onePiece": "Satu keping bercelah",
+  "pipeClamp.onePiece": "Satu keping",
   "pipeClamp.twoHalves": "Dua bahagian",
   "pipeClamp.minWidth": "Memerlukan lebar sekurang-kurangnya {min} mm untuk skru dan poket ini.",
   "pipeClamp.hardwareOne": "Beli: skru kepala soket {size} × {length} (ISO 4762), nat {size}.",

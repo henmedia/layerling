@@ -3549,7 +3549,7 @@ export const MESSAGES_KO: Partial<Record<MessageKey, string>> = {
   "pipeClamp.sinkHead": "나사 머리 매립",
   "pipeClamp.nutPocket": "너트 홈",
   "pipeClamp.parts": "부품",
-  "pipeClamp.onePiece": "틈이 있는 일체형",
+  "pipeClamp.onePiece": "일체형",
   "pipeClamp.twoHalves": "두 조각",
   "pipeClamp.minWidth": "이 나사와 홈에는 최소 {min} mm 폭이 필요합니다.",
   "pipeClamp.hardwareOne": "구매: 소켓 머리 나사 {size} × {length} (ISO 4762), {size} 너트.",

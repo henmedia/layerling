@@ -3555,7 +3555,7 @@ export const MESSAGES_HU: Partial<Record<MessageKey, string>> = {
   "pipeClamp.sinkHead": "Csavarfej süllyesztése",
   "pipeClamp.nutPocket": "Anyafészek",
   "pipeClamp.parts": "Részek",
-  "pipeClamp.onePiece": "Egy darab réssel",
+  "pipeClamp.onePiece": "Egy darab",
   "pipeClamp.twoHalves": "Két fél",
   "pipeClamp.minWidth": "Legalább {min} mm szélesség kell ehhez a csavarhoz és fészekhez.",
   "pipeClamp.hardwareOne": "Vásárlás: belső kulcsnyílású csavar {size} × {length} (ISO 4762), {size} anya.",

@@ -6,6 +6,7 @@ import { cadModifierPrimitiveForBakedShape, cadTransformFromMatrix, cadTransform
 import { starSettingsForSize } from "@/lib/starGeometry";
 import { gridfinityFootprintPatch, normalizeGridfinityOutline, normalizeGridfinityType } from "@/lib/gridfinityGeometry";
 import { pulleyFootprint, pulleyFromSize, pulleySizedPatch } from "@/lib/pulleyGeometry";
+import { pipeClampPlan } from "@/lib/pipeClamp";
 import { type SelectionFrame } from "@/lib/liftGeometry";
 import { edgeSnapGuide, snapResizeEdge, type EdgeSnapTarget, type MoveWallSnap, type ObjectSnapGuide, type SnapBox } from "@/lib/objectSnap";
 import { footprintFollowerPatch, scaledHorizontalShapePatch, worldBoxOfShapes } from "@/lib/scaleByPercent";
@@ -420,6 +421,15 @@ function resizeShapeFromFrameHandleBox(
     nextWidth = footprint.width;
     nextDepth = footprint.depth;
   }
+  // A pipe clamp's width and depth come from its pipe, wall, gap and screw settings (Discussion #2523): keep them
+  // fixed before placing the middle so dragging a corner handle neither stretches the frame nor slides the clamp.
+  if (!lying && shape.kind === "pipeClamp" && !shape.importedMesh && !shape.cadBrep && !shape.groupedShapes?.length && (signs.x || signs.z)) {
+    const clamp = pipeClampPlan(shape);
+    nextWidth = clamp.width;
+    nextDepth = clamp.depth;
+    flipX = false;
+    flipZ = false;
+  }
   const heightAnchorY = altKey ? frame.center.y : selectionWorldYBounds(frame).min;
 
   const centerSigns = { x: flipX ? -signs.x : signs.x, z: flipZ ? -signs.z : signs.z };
@@ -663,9 +673,12 @@ function resizeShapeAlongFrameNormalBox(
   }
 
   // A Gridfinity bin is whole height units (a tray's height is free): the height is rounded before the fixed face is kept.
+  // A pipe clamp's height never drops below what its screw hole and pockets need (Discussion #2523).
   const frameHeight = shape.kind === "gridfinity" && !shape.rotationX && !shape.rotationZ
     ? gridfinityFootprintPatch({ ...shape, height: Math.abs(nextFrameHeight) }).height
-    : nextFrameHeight;
+    : shape.kind === "pipeClamp" && !shape.importedMesh && !shape.cadBrep && !shape.groupedShapes?.length && !shape.rotationX && !shape.rotationZ
+      ? pipeClampPlan({ ...shape, height: Math.abs(nextFrameHeight) }).height
+      : nextFrameHeight;
   // Negative past the other face: the centre crosses the fixed face, the sizes stay positive.
   const scale = frameHeight / Math.max(MIN_SHAPE_SIZE, frame.height);
   const currentCenter = shapeCenter(shape);
