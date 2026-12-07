@@ -154,6 +154,7 @@ export const settingKinds = {
   gridfinitySwallowtail: ["gridfinity"],
   gridfinitySwallowtailClearance: ["gridfinity"],
   gridfinitySwallowtailCorners: ["gridfinity"],
+  gridfinityTrayRim: ["gridfinity"],
   gridfinityClipNotches: ["gridfinity"],
   gridfinityClipCount: ["gridfinity"],
   gridfinityPuzzle: ["gridfinity"],
