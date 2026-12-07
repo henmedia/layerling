@@ -4,7 +4,7 @@ import { GuideHelpLink } from "@/components/GuideHelpLink";
 import { capturePointer } from "@/lib/pointerCapture";
 import { SelectionSetsSection } from "@/components/workplane/SelectionSetsSection";
 import type { SelectionSet } from "@/lib/selectionSets";
-import { useMemo, useState, useRef, useEffect, type KeyboardEvent, type MouseEvent, type PointerEvent, type ReactElement } from "react";
+import { useMemo, useState, useRef, useEffect, useLayoutEffect, type KeyboardEvent, type MouseEvent, type PointerEvent, type ReactElement } from "react";
 import { ArrowDownAZ, ChevronDown, ChevronRight, ChevronUp, Eye, EyeOff, FolderOpen, GripVertical, LayoutGrid, ListTree, Lock, Pencil, Search, Shield, ShieldCheck, Unlock, X } from "lucide-react";
 import { ToolbarBundleIcon, ToolbarGroupIcon } from "@/components/toolbarIcons";
 import { useLanguage } from "@/lib/useLanguage";
@@ -71,6 +71,33 @@ export interface ObjectListPanelProps {
 
 /** Where a dragged row would land: in front of a shape (null: last), or into an expanded group. */
 type DropTarget = { before: string | null } | { into: string };
+
+export function sameDropTarget(a: DropTarget, b: DropTarget): boolean {
+  return "before" in a ? "before" in b && a.before === b.before : "into" in b && a.into === b.into;
+}
+
+/** A row of the list as measured from the top of the list: the middle of its own line and the bottom of the whole row. */
+interface RowBounds {
+  id: string | null;
+  middle: number;
+  bottom: number;
+  takesParts: boolean;
+}
+
+/** Measures the top-level rows once; the upper half of a row's own line (not of its expanded parts) counts as in front of it. */
+export function measureRows(list: HTMLElement): RowBounds[] {
+  const top = list.getBoundingClientRect().top;
+  return Array.from(list.querySelectorAll<HTMLElement>(":scope > li[data-shape-id]")).map((row) => {
+    const line = (row.querySelector<HTMLElement>(":scope > .outliner-row-main") ?? row).getBoundingClientRect();
+    const takesParts = Boolean(row.dataset.takesParts);
+    return {
+      id: row.dataset.shapeId ?? null,
+      middle: line.top - top + line.height / 2,
+      bottom: takesParts ? row.getBoundingClientRect().bottom - top : 0,
+      takesParts,
+    };
+  });
+}
 
 const COLLAPSED_STORAGE_KEY = "layerling.editor.objectListCollapsed";
 const ORDER_STORAGE_KEY = "layerling.editor.objectListOrder";
@@ -350,9 +377,11 @@ export function ObjectListPanel({
     return plateShapes.filter((shape) => showInObjectList(shape, query, searchLabels));
   }, [plateShapes, query]);
 
-  // Sorted on every render, as the shown names follow the interface language.
-  const sortShapes = (list: WorkplaneShape[]) => sortObjectList(list, order, hasOwnShapeName, getShapeDisplayName, getLanguage());
-  const listedShapes = sortShapes(filteredShapes);
+  // The shown names follow the interface language, so the language is part of what the sorted list depends on.
+  const language = getLanguage();
+  const sortShapes = (list: WorkplaneShape[]) => sortObjectList(list, order, hasOwnShapeName, getShapeDisplayName, language);
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- sortShapes reads only order and language besides the list
+  const listedShapes = useMemo(() => sortShapes(filteredShapes), [filteredShapes, order, language]);
 
   // The handle on each row puts a shape elsewhere in the design's own order; a sorted or filtered list has no such order to change.
   const canReorder = Boolean(onMoveShape) && order === "added" && !query && !plateFilter && listedShapes.length > 1;
@@ -366,17 +395,26 @@ export function ObjectListPanel({
   // The same as a ref, so a quick press and release still finds it before the next render; `fromGroup` for a group's part.
   const draggedRef = useRef<{ id: string; fromGroup?: string } | null>(null);
   const listRef = useRef<HTMLUListElement>(null);
+  /** The rows as last measured, in offsets from the top of the list; every render may change them, so it measures again. */
+  const rowBoundsRef = useRef<RowBounds[] | null>(null);
+  useLayoutEffect(() => {
+    rowBoundsRef.current = null;
+  });
 
   /**
    * The upper half of a row's own line puts the dragged shape in front of it; below that, an expanded group
    * takes it in, down to its last part (Discussion #1338).
    */
   const dropTargetAt = (clientY: number): DropTarget => {
-    const rows = Array.from(listRef.current?.querySelectorAll<HTMLElement>(":scope > li[data-shape-id]") ?? []);
+    const list = listRef.current;
+    if (!list) return { before: null };
+    // The rows are measured once and kept as offsets from the top of the list, so a long list is not measured row by
+    // row on every move of the pointer; scrolling or moving the panel shifts the list as a whole and is read anew.
+    const rows = rowBoundsRef.current ?? (rowBoundsRef.current = measureRows(list));
+    const y = clientY - list.getBoundingClientRect().top;
     for (const row of rows) {
-      const line = (row.querySelector<HTMLElement>(":scope > .outliner-row-main") ?? row).getBoundingClientRect();
-      if (clientY < line.top + line.height / 2) return { before: row.dataset.shapeId ?? null };
-      if (row.dataset.takesParts && clientY < row.getBoundingClientRect().bottom) return { into: row.dataset.shapeId ?? "" };
+      if (y < row.middle) return { before: row.id };
+      if (row.takesParts && y < row.bottom) return { into: row.id ?? "" };
     }
     return { before: null };
   };
@@ -392,7 +430,10 @@ export function ObjectListPanel({
   };
 
   const moveDrag = (e: PointerEvent<HTMLElement>) => {
-    if (draggedRef.current) setDropTarget(dropTargetAt(e.clientY));
+    if (!draggedRef.current) return;
+    const next = dropTargetAt(e.clientY);
+    // The same place as before keeps the list as it is: no render on every move of the pointer.
+    setDropTarget((previous) => (previous && sameDropTarget(previous, next) ? previous : next));
   };
 
   const endDrag = (e: PointerEvent<HTMLElement>, drop: boolean) => {
