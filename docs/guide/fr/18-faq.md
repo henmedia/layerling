@@ -62,6 +62,12 @@ Les changements dans la fenêtre des réglages s'appliquent au design ouvert. Po
 
 Pour en savoir plus : [La fenêtre des réglages](chapter:view-and-workplane#la-fenetre-des-reglages)
 
+### Comment réutiliser des pièces dans d'autres projets ?
+
+Une pièce à placer dans de nombreux projets se range dans {{ui:myShapes.title}} : sélectionnez-la, ouvrez la bibliothèque de formes et cliquez sur {{ui:myShapes.saveSelection}}. Vous l'insérez ensuite dans n'importe quel projet d'un clic ou en la faisant glisser. Si les pièces sélectionnées doivent plutôt former un projet à part, point de départ d'autre chose, utilisez {{ui:newFromSelection.command}} ; le projet ouvert reste tel quel.
+
+Pour en savoir plus : [Formes personnalisées](chapter:shapes#formes-personnalisees), [Nouveau projet depuis la sélection](chapter:shapes#nouveau-projet-depuis-la-selection)
+
 ### Comment revenir à un état antérieur ?
 
 L'annulation revient en arrière étape par étape. La vue historique montre chaque étape avec un curseur sans modifier le design, et peut créer un nouveau design à partir de n'importe laquelle. Pour un état datant de plus tôt dans la journée ou de la semaine dernière, la liste des versions précédentes ouvre une ancienne version comme nouveau design et laisse le design actuel tel quel.

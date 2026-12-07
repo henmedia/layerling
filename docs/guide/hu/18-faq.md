@@ -62,6 +62,12 @@ A beállítások ablakában tett változtatások a nyitott tervre vonatkoznak. H
 
 Bővebben: [A beállítások ablaka](chapter:view-and-workplane#a-beallitasok-ablaka)
 
+### Hogyan használhatom újra az alkatrészeket más tervekben?
+
+Amit sok tervbe be szeretnél tenni, azt mentsd a {{ui:myShapes.title}} közé: jelöld ki, nyisd meg az alakzattárat, és kattints erre: {{ui:myShapes.saveSelection}}. Ezután bármelyik tervbe egy kattintással vagy húzással beteheted. Ha a kijelölt részekből inkább külön terv legyen, amelyből valami újat kezdesz, használd ezt: {{ui:newFromSelection.command}}; a megnyitott terv nem változik.
+
+Bővebben: [Saját alakzatok](chapter:shapes#sajat-alakzatok), [Új terv a kijelölésből](chapter:shapes#uj-terv-a-kijeloelesbol)
+
 ### Hogyan térhetek vissza egy korábbi állapothoz?
 
 A visszavonás lépésről lépésre halad visszafelé. Az előzménynézet egy csúszkával minden lépést megmutat anélkül, hogy a tervet módosítaná, és bármelyikből új tervet tud készíteni. Ha a ma reggeli vagy a múlt heti állapot kell, a korábbi változatok listája egy régi változatot új tervként nyit meg, a jelenlegit pedig úgy hagyja, ahogy van.

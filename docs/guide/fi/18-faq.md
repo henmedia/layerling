@@ -62,6 +62,12 @@ Asetusikkunan muutokset koskevat avointa suunnitelmaa. Jotta jokainen uusi suunn
 
 Lisätietoja: [Asetusikkuna](chapter:view-and-workplane#asetusikkuna)
 
+### Miten käytän osia uudelleen muissa malleissa?
+
+Osa, jonka haluat moneen malliin, kannattaa tallentaa kohtaan {{ui:myShapes.title}}: valitse se, avaa muotokirjasto ja napsauta {{ui:myShapes.saveSelection}}. Sen jälkeen lisäät sen mihin tahansa malliin napsauttamalla tai vetämällä. Jos valituista osista pitää tulla oma mallinsa, josta aloitat jotain uutta, käytä toimintoa {{ui:newFromSelection.command}}; avoin malli pysyy ennallaan.
+
+Lisätietoja: [Omat muodot](chapter:shapes#omat-muodot), [Uusi malli valinnasta](chapter:shapes#uusi-malli-valinnasta)
+
 ### Miten palaan aiempaan tilaan?
 
 Kumoaminen siirtyy askel kerrallaan taaksepäin. Historianäkymä esittää kaikki vaiheet liukusäätimellä muuttamatta suunnitelmaa, ja mistä tahansa niistä voi luoda uuden suunnitelman. Jos haluat palata aiemmin tänään tai viime viikolla olleeseen tilaan, aiempien versioiden luettelo avaa vanhan version uutena suunnitelmana ja jättää nykyisen ennalleen.

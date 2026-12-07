@@ -62,6 +62,12 @@ Le modifiche nella finestra delle impostazioni valgono per il progetto aperto. P
 
 Per saperne di più: [La finestra delle impostazioni](chapter:view-and-workplane#la-finestra-delle-impostazioni)
 
+### Come riuso dei pezzi in altri progetti?
+
+Un pezzo da inserire in molti progetti va tra le {{ui:myShapes.title}}: selezionalo, apri la libreria delle forme e fai clic su {{ui:myShapes.saveSelection}}. Poi lo inserisci in qualsiasi progetto con un clic o trascinandolo. Se invece i pezzi selezionati devono diventare un progetto a sé, da cui partire per qualcosa di nuovo, usa {{ui:newFromSelection.command}}; il progetto aperto resta com'è.
+
+Per saperne di più: [Forme personalizzate](chapter:shapes#forme-personalizzate), [Nuovo progetto dalla selezione](chapter:shapes#nuovo-progetto-dalla-selezione)
+
 ### Come torno a uno stato precedente?
 
 Annulla torna indietro un passaggio alla volta. La vista cronologia mostra ogni passaggio con un cursore senza modificare il progetto, e può creare un nuovo progetto da uno qualsiasi di essi. Per uno stato di qualche ora prima o della settimana scorsa, l’elenco delle versioni precedenti apre una vecchia versione come nuovo progetto e lascia quello attuale com’è.

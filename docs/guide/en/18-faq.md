@@ -62,6 +62,12 @@ Changes in the settings window apply to the design that is open. To start every 
 
 More: [The settings window](chapter:view-and-workplane#the-settings-window)
 
+### How do I reuse parts in other designs?
+
+For a part you want to put into many designs, keep it in the {{ui:myShapes.title}}: select it, open the shape library and click {{ui:myShapes.saveSelection}}. In any design one click or a drag puts it in. If the selected parts should rather become a design of their own, to start something new from them, use {{ui:newFromSelection.command}}; the design you are in stays as it is.
+
+More: [Custom shapes](chapter:shapes#custom-shapes), [New design from selection](chapter:shapes#new-design-from-selection)
+
 ### How do I get back to an earlier state?
 
 Undo goes back step by step. The history view shows every step with a slider without changing the design, and can make a new design from any of them. For a state from earlier today or last week, the list of earlier versions opens an old version as a new design and leaves the current one as it is.

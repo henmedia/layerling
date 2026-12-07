@@ -62,6 +62,12 @@ Perubahan dalam tetingkap tetapan terpakai pada reka bentuk yang terbuka. Supaya
 
 Lagi: [Tetingkap tetapan](chapter:view-and-workplane#tetingkap-tetapan)
 
+### Bagaimana saya guna semula bahagian dalam reka bentuk lain?
+
+Bahagian yang mahu dimasukkan ke dalam banyak reka bentuk disimpan dalam {{ui:myShapes.title}}: pilih bahagian itu, buka pustaka bentuk dan klik {{ui:myShapes.saveSelection}}. Selepas itu, masukkannya ke mana-mana reka bentuk dengan satu klik atau seretan. Jika bahagian yang dipilih patut menjadi reka bentuk tersendiri sebagai permulaan sesuatu yang baharu, gunakan {{ui:newFromSelection.command}}; reka bentuk yang terbuka kekal seperti sedia ada.
+
+Lagi: [Bentuk tersuai](chapter:shapes#bentuk-tersuai), [Reka bentuk baharu daripada pilihan](chapter:shapes#reka-bentuk-baharu-daripada-pilihan)
+
 ### Bagaimanakah cara kembali ke keadaan yang lebih awal?
 
 Buat asal mengundurkan langkah demi langkah. Paparan sejarah menunjukkan setiap langkah dengan peluncur tanpa mengubah reka bentuk, dan boleh mencipta reka bentuk baharu daripada mana-mana langkah tersebut. Untuk keadaan daripada awal hari ini atau minggu lepas, senarai versi terdahulu membuka versi lama sebagai reka bentuk baharu dan membiarkan reka bentuk semasa seperti sedia ada.

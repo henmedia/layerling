@@ -62,6 +62,12 @@ Endringer i innstillingsvinduet gjelder designet som er åpent. For at hvert nyt
 
 Mer: [Innstillingsvinduet](chapter:view-and-workplane#innstillingsvinduet)
 
+### Hvordan gjenbruker jeg deler i andre design?
+
+En del du vil sette inn i mange design, lagrer du under {{ui:myShapes.title}}: merk den, åpne formbiblioteket og klikk på {{ui:myShapes.saveSelection}}. Deretter setter du den inn i hvilket som helst design med et klikk eller ved å dra. Skal de merkede delene heller bli et eget design som du bygger videre på, bruker du {{ui:newFromSelection.command}}; det åpne designet blir som det er.
+
+Mer: [Egne former](chapter:shapes#egne-former), [Nytt design fra utvalg](chapter:shapes#nytt-design-fra-utvalg)
+
 ### Hvordan kommer jeg tilbake til en tidligere tilstand?
 
 Angre går tilbake steg for steg. Historikkvisningen viser hvert steg med en glidebryter uten å endre designet, og kan lage et nytt design ut fra hvilket som helst av dem. For en tilstand fra tidligere i dag eller forrige uke åpner listen over tidligere versjoner en gammel versjon som et nytt design og lar det nåværende være som det er.

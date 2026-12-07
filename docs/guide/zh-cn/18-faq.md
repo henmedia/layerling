@@ -62,6 +62,12 @@ layerling 只能看到“文件”App 显示的内容，因为 iPad 上的文件
 
 更多：[设置窗口](chapter:view-and-workplane#the-settings-window)
 
+### 怎样在其他设计中重复使用零件？
+
+需要放进很多设计里的零件，请保存到{{ui:myShapes.title}}：选中它，打开形状库，点击{{ui:myShapes.saveSelection}}。之后在任何设计中点击或拖动即可放入。如果想让所选零件成为一个独立的设计，以它为起点做新的东西，请使用{{ui:newFromSelection.command}}；当前打开的设计保持不变。
+
+更多：[自定义形状](chapter:shapes#custom-shapes), [从所选内容新建设计](chapter:shapes#new-design-from-selection)
+
 ### 怎样回到之前的状态？
 
 撤销会一步一步地后退。历史记录视图用滑块显示每一步，不会改动设计，还能从任意一步生成一个新设计。如果想要今天早些时候或上周的状态，可以在早期版本列表中把旧版本作为新设计打开，当前设计保持原样。
