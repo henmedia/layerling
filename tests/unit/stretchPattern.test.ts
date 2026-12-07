@@ -157,6 +157,13 @@ describe("stretch repeats a pattern (Discussion #2493)", () => {
     }
   });
 
+  it("takes no single notch in a plain body for a pattern (Antigravity, round 3)", async () => {
+    const { Manifold } = runtime;
+    const notched = plateWith(100, (x) => Manifold.cube([2, 2, 20]).translate([x + 24.5, 8, 0]));
+    const result = await stretchShapeByPlane(notched, { ...plane, position: 52 }, 10, { fill: "pattern" });
+    expect(result.parts).toBeNull();
+  });
+
   it("draws a plain part out among patterned ones, and fails only when none has a pattern", async () => {
     const plain = { ...patternedPlate(100), id: "plain" };
     const patterned = patternedPlate();

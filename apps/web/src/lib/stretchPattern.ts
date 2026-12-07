@@ -72,7 +72,9 @@ export function findPatternPeriod(turned: ManifoldSolid, plane: number, bottom: 
   try {
     // The room behind the plane in grid steps: a spacing is compared across what is left behind it.
     const room = Math.floor((plane - bottom - 2e-3) / PATTERN_GRID);
-    const steps = Math.min(Math.floor(PATTERN_PERIOD_MAX / PATTERN_GRID), room - 1);
+    // At most half the room: the cuts then cover a whole spacing with nothing between them left unchecked, so one
+    // notch in the middle of a plain body is not taken for a pattern between its two plain ends (Antigravity, round 3).
+    const steps = Math.min(Math.floor(PATTERN_PERIOD_MAX / PATTERN_GRID), Math.floor(room / 2));
     const firstStep = Math.ceil(PATTERN_PERIOD_MIN / PATTERN_GRID);
     if (steps < firstStep) return null;
     // The cuts a spacing is compared at, in grid steps behind the plane: over the spacing itself, at least
@@ -83,7 +85,7 @@ export function findPatternPeriod(turned: ManifoldSolid, plane: number, bottom: 
       return Array.from(new Set(Array.from({ length: PATTERN_PROBES }, (_, index) => Math.floor(index * over / PATTERN_PROBES))));
     };
     const dense = (step: number) => Array.from({ length: reach(step, PATTERN_CHECK_SPAN) }, (_, index) => index);
-    const mismatchAt = (samples: readonly number[], other: (sample: number) => Section) => {
+    const mismatchAt = (samples: readonly number[], other: (sample: number) => Section, exact = false) => {
       const total = samples.reduce((sum, sample) => sum + onGrid(sample).area(), 0);
       if (total <= 1e-9) return 1;
       // Each other cut taken once (Antigravity, round 2).
@@ -91,7 +93,7 @@ export function findPatternPeriod(turned: ManifoldSolid, plane: number, bottom: 
       // The areas first, cheaply: they differ by no more than the shapes do, so where they already differ too much the
       // shapes are not compared, and the areas' difference stands for theirs (Antigravity, round 1).
       const gap = samples.reduce((sum, sample, index) => sum + Math.abs(onGrid(sample).area() - others[index].area()), 0) / total;
-      if (gap > PATTERN_MATCH) return gap;
+      if (gap > PATTERN_MATCH && !exact) return gap;
       return samples.reduce((sum, sample, index) => sum + differ(onGrid(sample), others[index]), 0) / total;
     };
     const onGridAt = (step: number) => (sample: number) => onGrid(sample + step);
@@ -115,7 +117,9 @@ export function findPatternPeriod(turned: ManifoldSolid, plane: number, bottom: 
         }
         // Measured with the same cuts at half the spacing, the difference must be far greater: a narrow rib shifted
         // into a plain gap differs over only a few of many cuts, at any spacing that is not the pattern's (Antigravity, round 2).
-        const baseline = mismatchAt(samples, onGridAt(Math.max(1, Math.floor(bottomStep / 2))));
+        // Compared shape by shape: the areas' difference is only a lower bound, too low where staggered rows have
+        // nearly the same area half a spacing on (Antigravity, round 3).
+        const baseline = mismatchAt(samples, onGridAt(Math.max(1, Math.floor(bottomStep / 2))), true);
         if (matches(bottomValue, highest) && baseline >= PATTERN_PLAIN && bottomValue <= baseline * PATTERN_DIP) {
           found = bottomStep;
           checked = samples;
