@@ -1,5 +1,6 @@
 /// <reference lib="webworker" />
 
+import type { StretchOptions } from "@/lib/stretchPattern";
 import { splitBoltForShape, type BoltSplitOptions } from "@/lib/boltSplit";
 import { buildMessage } from "@/lib/buildStamp";
 import { checkClearance, type ClearanceOptions } from "@/lib/clearanceCheck";
@@ -62,8 +63,8 @@ async function handleRequest(event: MessageEvent<GeometryWorkerRequest>) {
       const { selected, triangleLimit } = args as { selected: WorkplaneShape[]; triangleLimit: number };
       result = await buildGroupedShapeFromSelection(selected, triangleLimit);
     } else if (request.task === "split") {
-      const { shape, plane, connectors, stretch } = args as { shape: WorkplaneShape; plane: Pick<ModelSplitPlane, "axis" | "normal" | "position">; connectors?: SplitConnectorOptions; stretch?: number };
-      result = await splitShapeIfCrossed(shape, plane, connectors, stretch);
+      const { shape, plane, connectors, stretch, stretchOptions } = args as { shape: WorkplaneShape; plane: Pick<ModelSplitPlane, "axis" | "normal" | "position">; connectors?: SplitConnectorOptions; stretch?: number; stretchOptions?: StretchOptions };
+      result = await splitShapeIfCrossed(shape, plane, connectors, stretch, stretchOptions);
     } else if (request.task === "splitConnectors") {
       const { targets, plane, connectors } = args as { targets: WorkplaneShape[]; plane: Pick<ModelSplitPlane, "axis" | "normal" | "position">; connectors: SplitConnectorOptions };
       result = await previewSplitConnectors(targets, plane, connectors);

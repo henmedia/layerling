@@ -40,6 +40,7 @@ import { useLanguage } from "@/lib/useLanguage";
 import { usePrinterPlay } from "@/lib/usePrinterPlay";
 import { selectWholeValue } from "@/lib/numberField";
 import type { AlignAxis, WorkplaneWorkspaceSettings } from "@/types/layerling";
+import type { StretchFill } from "@/lib/stretchPattern";
 
 export type SplitWorkplaneDirection = "parallel" | "acrossX" | "acrossY";
 
@@ -50,6 +51,13 @@ const SPLIT_MODES = [
   { mode: "split", label: "split.modeSplit", hint: "split.modeSplitHint" },
   { mode: "stretch", label: "split.modeStretch", hint: "split.modeStretchHint" },
 ] as const satisfies ReadonlyArray<{ mode: SplitMode; label: string; hint: string }>;
+
+/** What fills a stretch's length (Discussions #2493, #2494), with the button's label and hint. */
+const STRETCH_FILLS = [
+  { fill: "cut", label: "split.fillCut", hint: "split.fillCutHint" },
+  { fill: "pattern", label: "split.fillPattern", hint: "split.fillPatternHint" },
+  { fill: "replace", label: "split.fillReplace", hint: "split.fillReplaceHint" },
+] as const satisfies ReadonlyArray<{ fill: StretchFill; label: string; hint: string }>;
 
 /** How far the Stretch slider reaches either way, in mm; the field takes the same. */
 const STRETCH_SLIDER_LIMIT = 200;
@@ -197,6 +205,10 @@ export function SplitPanel({
   stretch = 10,
   stretchFlipped = false,
   onStretchFlip = () => undefined,
+  stretchFill = "cut",
+  onStretchFillChange = () => undefined,
+  stretchPeriod = 0,
+  onStretchPeriodChange = () => undefined,
   workplaneAlignable = true,
   pieces = 2,
   onPiecesChange = () => undefined,
@@ -233,6 +245,12 @@ export function SplitPanel({
   /** Stretch moves the part behind the plane, against the arrow as it first stood (Discussion #2428). */
   stretchFlipped?: boolean;
   onStretchFlip?: () => void;
+  /** What fills the length: the cut drawn out, the pattern repeated (Discussion #2493), or a stretch replaced (#2494). */
+  stretchFill?: StretchFill;
+  onStretchFillChange?: (fill: StretchFill) => void;
+  /** The pattern's spacing set by hand, in mm; 0 finds it. */
+  stretchPeriod?: number;
+  onStretchPeriodChange?: (period: number) => void;
   /**
    * The workplane is moved or turned (Discussion #2428): only then does "Align to workplane" do something X, Y and Z do
    * not, so only then is it shown.
@@ -483,10 +501,28 @@ export function SplitPanel({
           <ArrowLeftRight size={17} aria-hidden="true" />
           <span>{t("split.stretchFlip")}</span>
         </button>
+        {/* What fills the length (Discussions #2493, #2494): the cut drawn out, the pattern repeated, or a stretch replaced. */}
+        <fieldset className="split-axis-control split-stretch-fill" disabled={busy}>
+          <legend>{t("split.fill")}</legend>
+          <div>
+            {STRETCH_FILLS.map((entry) => (
+              <button
+                type="button"
+                className={stretchFill === entry.fill ? "active" : ""}
+                aria-pressed={stretchFill === entry.fill}
+                key={entry.fill}
+                title={t(entry.hint)}
+                onClick={() => onStretchFillChange(entry.fill)}
+              >
+                {t(entry.label)}
+              </button>
+            ))}
+          </div>
+        </fieldset>
         <EdgeModifierSlider
-          label={t("split.stretchLength")}
+          label={t(stretchFill === "replace" ? "split.replaceLength" : "split.stretchLength")}
           value={stretch}
-          min={-STRETCH_SLIDER_LIMIT}
+          min={stretchFill === "cut" ? -STRETCH_SLIDER_LIMIT : 0}
           max={STRETCH_SLIDER_LIMIT}
           step={0.5}
           decimals={2}
@@ -495,7 +531,21 @@ export function SplitPanel({
           disabled={busy}
           onChange={onStretchChange}
         />
-        <p className="split-panel-help">{t("split.stretchHelp")}</p>
+        {stretchFill === "pattern" ? (
+          <EdgeModifierSlider
+            label={t("split.patternPeriod")}
+            value={stretchPeriod}
+            min={0}
+            max={50}
+            step={0.1}
+            decimals={2}
+            workspace={workspace}
+            length
+            disabled={busy}
+            onChange={onStretchPeriodChange}
+          />
+        ) : null}
+        <p className="split-panel-help">{t(stretchFill === "pattern" ? "split.fillPatternHelp" : stretchFill === "replace" ? "split.fillReplaceHelp" : "split.stretchHelp")}</p>
       </>) : (<>
       <fieldset className="split-axis-control split-connector-control" disabled={busy}>
         <legend>{t("split.connectors")}</legend>
@@ -719,9 +769,9 @@ export function SplitPanel({
 
       <div className="split-panel-footer">
         <button type="button" className="secondary" disabled={busy} onClick={onCancel}>{t("common.cancel")}</button>
-        <button type="button" className="primary" disabled={busy || max - min <= 0.0001 || (mode === "stretch" && Math.abs(stretch) < 0.001)} onClick={onApply}>
+        <button type="button" className="primary" disabled={busy || max - min <= 0.0001 || (mode === "stretch" && (Math.abs(stretch) < 0.001 || (stretchFill !== "cut" && stretch < 0)))} onClick={onApply}>
           {busy ? <LoaderCircle className="split-panel-spinner" size={17} /> : <Check size={17} />}
-          {mode === "stretch" ? (busy ? t("split.stretchApplying") : t("split.stretchApply")) : busy ? t("split.applying") : t("split.apply")}
+          {mode === "stretch" ? (stretchFill === "replace" ? busy ? t("split.replaceApplying") : t("split.replaceApply") : busy ? t("split.stretchApplying") : t("split.stretchApply")) : busy ? t("split.applying") : t("split.apply")}
         </button>
       </div>
       </>)}

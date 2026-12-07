@@ -1,6 +1,26 @@
 [
   {
     "topic": {
+      "en": "Stretch",
+      "de": "Strecken",
+      "ar": "المطّ"
+    },
+    "title": {
+      "en": "Stretch repeats a pattern, or takes a texture away",
+      "de": "Strecken wiederholt ein Muster oder nimmt eine Struktur weg",
+      "ar": "المطّ يكرّر النقش أو يزيل الملمس"
+    },
+    "body": {
+      "en": "Stretch has a new choice, Fill with, under Split.\n\n– Pattern: made longer through a honeycomb grip, knurling or ribs, a body no longer gets long stripes. layerling finds how far apart the pattern repeats behind the plane, staggered rows of cells included, and lays it in as often as fits, each copy drawn out a little so the length comes out exactly. If it is not found, set the spacing by hand.\n– Replace: keeps the length and takes a texture away. Place the plane on a plain ring and point the arrow at the texture: over the length you set, the body is replaced by the plain cut at the plane, so the wall comes back smooth with the same outline, ready for a new texture.\n\nCut, the drawn-out cut, stays the default.",
+      "de": "Strecken hat unter Teilen eine neue Wahl, Füllen mit.\n\n– Muster: Durch einen Wabengriff, eine Rändelung oder Rippen verlängert, bekommt ein Körper keine langen Streifen mehr. layerling findet, in welchem Abstand sich das Muster hinter der Ebene wiederholt, auch bei versetzten Zellreihen, und setzt es so oft ein, wie es passt, jede Kopie ein wenig gezogen, damit die Länge genau aufgeht. Wird der Abstand nicht gefunden, gibst du ihn von Hand ein.\n– Ersetzen: lässt die Länge, wie sie ist, und nimmt eine Struktur weg. Lege die Ebene auf einen glatten Ring und richte den Pfeil auf die Struktur: Auf der eingestellten Länge wird der Körper durch den glatten Schnitt an der Ebene ersetzt, die Wand ist wieder glatt, mit demselben Umriss, bereit für eine neue Struktur.\n\nSchnitt, der gezogene Schnitt, bleibt die Voreinstellung.",
+      "ar": "للمطّ خيار جديد ضمن التقسيم: الملء بـ.\n\n– النقش: عند إطالة جسم عبر مقبض سداسي أو تخريش أو أضلاع، لا تظهر بعد الآن خطوط طويلة. يجد layerling المسافة التي يتكرّر بها النقش خلف المستوى، حتى مع صفوف الخلايا المتداخلة، ويضعه بقدر ما يتّسع، مع مدّ كل نسخة قليلًا ليأتي الطول دقيقًا. إن لم يُعثر عليها، أدخل المسافة يدويًا.\n– الاستبدال: يحافظ على الطول ويزيل الملمس. ضع المستوى على حلقة ملساء ووجّه السهم نحو الملمس: على الطول الذي تحدّده يُستبدل الجسم بالمقطع الأملس عند المستوى، فيعود الجدار أملس بالمحيط نفسه، جاهزًا لملمس جديد.\n\nيبقى القطع، أي المقطع الممدود، هو الافتراضي."
+    },
+    "guide": {
+      "section": "splitting"
+    }
+  },
+  {
+    "topic": {
       "ar": "لوحة المفاتيح",
       "de": "Tastatur",
       "en": "Keyboard"

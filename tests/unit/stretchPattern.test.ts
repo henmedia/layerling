@@ -1,0 +1,167 @@
+import { pathToFileURL } from "node:url";
+import path from "node:path";
+import manifoldModule, { type ManifoldToplevel } from "manifold-3d";
+import { beforeAll, describe, expect, it } from "vitest";
+import { splitShapesByPlane, stretchShapeByPlane } from "@/lib/editorBooleans";
+import { meshForShape, setManifoldAssetBase } from "@/lib/editorMeshCore";
+import { splitShapeFromWorldPositions } from "@/lib/modelSplit";
+import { patternCopies } from "@/lib/stretchPattern";
+import type { WorkplaneShape } from "@/types/layerling";
+
+let runtime: ManifoldToplevel;
+
+beforeAll(async () => {
+  setManifoldAssetBase(pathToFileURL(path.resolve("node_modules/manifold-3d") + path.sep).href);
+  runtime = await manifoldModule();
+  runtime.setup();
+});
+
+const source = { id: "src", name: "Plate", kind: "box", color: "#2f9bd8", x: 0, z: 0, elevation: 0, size: 10, width: 10, depth: 10, height: 10, rotation: 0 } as WorkplaneShape;
+
+/**
+ * A plate 60 mm along x, 10 high and 20 deep, with square pockets 2 mm deep in its top every 3 mm along x, row by row
+ * on one side and then the other, as a honeycomb's rows are staggered: the cut 3 mm on has the same area, but the
+ * pattern repeats only every 6 mm. Pockets start at `from`; before it the plate is plain.
+ */
+function patternedPlate(from = 0): WorkplaneShape {
+  const { Manifold } = runtime;
+  let plate = Manifold.cube([60, 10, 20]);
+  for (let index = 0; index * 3 + 0.5 < 60; index += 1) {
+    const x = index * 3 + 0.5;
+    if (x < from) continue;
+    const pocket = Manifold.cube([2, 2.5, 2]).translate([x, 8, index % 2 === 0 ? 4 : 12]);
+    plate = plate.subtract(pocket);
+  }
+  const mesh = plate.getMesh();
+  const positions: number[] = [];
+  for (let index = 0; index < mesh.triVerts.length; index += 1) {
+    const vertex = mesh.triVerts[index] * mesh.numProp;
+    positions.push(mesh.vertProperties[vertex], mesh.vertProperties[vertex + 1], mesh.vertProperties[vertex + 2]);
+  }
+  return splitShapeFromWorldPositions(source, positions, "plate", "Plate")!;
+}
+
+function volume(shape: WorkplaneShape) {
+  const { vertices, faces } = meshForShape(shape);
+  let sum = 0;
+  for (const [a, b, c] of faces) {
+    const [ax, ay, az] = vertices[a], [bx, by, bz] = vertices[b], [cx, cy, cz] = vertices[c];
+    sum += ax * (by * cz - bz * cy) - ay * (bx * cz - bz * cx) + az * (bx * cy - by * cx);
+  }
+  return Math.abs(sum) / 6;
+}
+
+function lengthAlongX(shape: WorkplaneShape) {
+  const xs = meshForShape(shape).vertices.map(([x]) => x);
+  return Math.max(...xs) - Math.min(...xs);
+}
+
+const plane = { axis: "x" as const, normal: [1, 0, 0] as [number, number, number], position: 31 };
+
+describe("stretch repeats a pattern (Discussion #2493)", () => {
+  it("lays copies in to fill the length, at least one, each drawn out to fit", () => {
+    expect(patternCopies(12, 6)).toEqual({ copies: 2, scale: 1 });
+    expect(patternCopies(10, 6).copies).toBe(2);
+    expect(patternCopies(10, 6).scale).toBeCloseTo(10 / 12, 9);
+    expect(patternCopies(2, 6)).toEqual({ copies: 1, scale: 1 / 3 });
+  });
+
+  it("finds the spacing of staggered rows, not half of it, and lays the pattern in where the cut would draw a pocket out", async () => {
+    const plate = patternedPlate();
+    const before = volume(plate);
+    const result = await stretchShapeByPlane(plate, plane, 12, { fill: "pattern" });
+    expect("error" in result ? result.error : null).toBeNull();
+    if (!result.parts) return;
+    expect(result.pattern?.copies).toBe(2);
+    expect(result.pattern?.period).toBeCloseTo(6, 1);
+    const [stretched] = result.parts;
+    expect(lengthAlongX(stretched)).toBeCloseTo(72, 2);
+    // Two more periods: 12 mm of plate with four more pockets in it.
+    expect(volume(stretched) - before).toBeCloseTo(12 * 200 - 4 * 8, 0);
+
+    // The plain stretch draws out the pocket the plane goes through instead: a groove 12 mm long.
+    const drawn = await stretchShapeByPlane(plate, plane, 12);
+    expect(volume(drawn.parts![0]) - before).toBeCloseTo(12 * (200 - 4), 0);
+  });
+
+  it("draws the copies out a little to fill a length that is no whole number of spacings, and moves the rest by exactly that", async () => {
+    const plate = patternedPlate();
+    const before = volume(plate);
+    const result = await stretchShapeByPlane(plate, plane, 10, { fill: "pattern" });
+    expect(result.parts).toBeTruthy();
+    expect(lengthAlongX(result.parts![0])).toBeCloseTo(70, 2);
+    expect(volume(result.parts![0]) - before).toBeCloseTo((12 * 200 - 4 * 8) * 10 / 12, 0);
+  });
+
+  it("finds the spacing on a round body with staggered rows round it, as on a honeycomb grip", async () => {
+    const { Manifold } = runtime;
+    // Upright (y up), 30 across and 60 high, a ring of 12 pockets every 4 mm up, every other ring turned by half a pocket.
+    let body = Manifold.cylinder(60, 15, 15, 48).rotate([-90, 0, 0]);
+    for (let ring = 0; ring * 4 + 1 < 60; ring += 1) {
+      for (let index = 0; index < 12; index += 1) {
+        const pocket = Manifold.cube([3, 2, 4], true).translate([15, ring * 4 + 2, 0]).rotate([0, index * 30 + (ring % 2) * 15, 0]);
+        body = body.subtract(pocket);
+      }
+    }
+    const mesh = body.getMesh();
+    const positions: number[] = [];
+    for (let index = 0; index < mesh.triVerts.length; index += 1) {
+      const vertex = mesh.triVerts[index] * mesh.numProp;
+      positions.push(mesh.vertProperties[vertex], mesh.vertProperties[vertex + 1], mesh.vertProperties[vertex + 2]);
+    }
+    const grip = splitShapeFromWorldPositions(source, positions, "grip", "Grip")!;
+    const started = performance.now();
+    const result = await stretchShapeByPlane(grip, { axis: "y", normal: [0, 1, 0], position: 31 }, 20, { fill: "pattern" });
+    const took = performance.now() - started;
+    expect("error" in result ? result.error : null).toBeNull();
+    expect(result.pattern?.period).toBeCloseTo(8, 1);
+    expect(result.pattern?.copies).toBe(3);
+    expect(took).toBeLessThan(20_000);
+  });
+
+  it("takes a spacing set by hand", async () => {
+    const plate = patternedPlate();
+    const result = await stretchShapeByPlane(plate, plane, 12, { fill: "pattern", period: 6 });
+    expect(result.pattern).toEqual({ period: 6, copies: 2 });
+  });
+
+  it("says when there is no pattern or no room behind the plane, and does not shorten", async () => {
+    const plain = patternedPlate(100);
+    const none = await stretchShapeByPlane(plain, plane, 12, { fill: "pattern" });
+    expect(none.parts).toBeNull();
+    const noRoom = await stretchShapeByPlane(patternedPlate(), { ...plane, position: 4 }, 12, { fill: "pattern", period: 6 });
+    expect(noRoom.parts).toBeNull();
+    const shorter = await stretchShapeByPlane(patternedPlate(), plane, -6, { fill: "pattern" });
+    expect(shorter.parts).toBeNull();
+  });
+});
+
+describe("stretch replaces a stretch of the body with the cut (Discussion #2494)", () => {
+  it("takes the pockets after a plain part away and keeps the length", async () => {
+    const plate = patternedPlate(20);
+    const result = await stretchShapeByPlane(plate, { ...plane, position: 10 }, 50, { fill: "replace" });
+    expect("error" in result ? result.error : null).toBeNull();
+    const [smooth] = result.parts!;
+    expect(lengthAlongX(smooth)).toBeCloseTo(60, 2);
+    expect(volume(smooth)).toBeCloseTo(60 * 10 * 20, 0);
+  });
+
+  it("replaces only the length asked for, and up to the end when it is longer", async () => {
+    const plate = patternedPlate(20);
+    const part = await stretchShapeByPlane(plate, { ...plane, position: 10 }, 20, { fill: "replace" });
+    // The pockets at x 21.5, 24.5 and 27.5 go, the rest stay.
+    expect(volume(part.parts![0])).toBeCloseTo(volume(plate) + 3 * 8, 0);
+    const past = await stretchShapeByPlane(plate, { ...plane, position: 10 }, 200, { fill: "replace" });
+    expect(lengthAlongX(past.parts![0])).toBeCloseTo(60, 2);
+    expect(volume(past.parts![0])).toBeCloseTo(60 * 10 * 20, 0);
+  });
+
+  it("moves nothing beyond the plane", async () => {
+    const plate = patternedPlate(20);
+    const beyond = { ...source, id: "beyond", x: 80, z: 10, elevation: 0 } as WorkplaneShape;
+    const outcome = await splitShapesByPlane([plate, beyond], { ...plane, position: 10 }, () => true, undefined, undefined, 20, undefined, { fill: "replace" });
+    expect(outcome.status).toBe("done");
+    if (outcome.status !== "done") return;
+    expect(outcome.replacements.get("beyond")?.[0]?.x ?? 80).toBe(80);
+  });
+});

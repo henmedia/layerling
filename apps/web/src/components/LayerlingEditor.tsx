@@ -199,6 +199,7 @@ import { MAX_BUILD_PLATES, PLATE_GAP, plateCenterX, plateCenterZ, plateIndexAt, 
 import { plateDisplayLabel, useBuildPlates } from "@/components/workplane/useBuildPlates";
 import { zipSync } from "fflate";
 import { PlateBar } from "@/components/workplane/PlateBar";
+import { PATTERN_PERIOD_MAX, PATTERN_PERIOD_MIN, type StretchFill, type StretchOptions } from "@/lib/stretchPattern";
 import { SplitPanel, type SplitConnectorPreviewState, type SplitMode, type SplitWorkplaneDirection } from "./workplane/SplitPanel";
 import { MAX_SPLIT_PIECES, NO_SPLIT_ROTATION, clampSplitPieces, flipSplitPlaneSide, modelSplitPieces, modelSplitPlane, snapSplitPositionToVertices, splitOrientationForNormal, splitPositionAlongWorkplane, splitAxisFromLabel, splitAxisLabel, splitShapeFromWorldPositions, splitRotationAxes, type SplitRotation } from "@/lib/modelSplit";
 import { rememberSplitConnectors, splitConnectorStart } from "@/lib/splitConnectorMemory";
@@ -599,6 +600,10 @@ type SplitSession = {
   stretch: number;
   /** Stretch moves the part on the arrow's back side instead (Discussion #2428): the arrow is turned round. */
   stretchFlipped: boolean;
+  /** What fills the length: the cut drawn out, the pattern repeated (Discussion #2493), or a stretch replaced (#2494). */
+  stretchFill: StretchFill;
+  /** The pattern's spacing set by hand, in mm; 0 finds it (Discussion #2493). */
+  stretchPeriod: number;
   /** How many pieces Split cuts into, 2 for the one plane (Discussion #2244); more spreads the planes evenly. */
   pieces: number;
   /**
@@ -607,6 +612,13 @@ type SplitSession = {
    */
   pickedFace?: { axis: AlignAxis; rotation: SplitRotation; position: number } | null;
 };
+
+/** What Stretch fills its length with (Discussions #2493, #2494): a spacing of 0 is found from the body. */
+function stretchOptionsOf(session: Pick<SplitSession, "stretchFill" | "stretchPeriod">): StretchOptions {
+  return session.stretchFill === "pattern" && session.stretchPeriod > 0
+    ? { fill: "pattern", period: session.stretchPeriod }
+    : { fill: session.stretchFill };
+}
 
 type EdgeModifierComponentPreview = {
   owner: number;
@@ -8643,6 +8655,8 @@ export function LayerlingEditor({
       mode: "split",
       stretch: DEFAULT_STRETCH_LENGTH,
       stretchFlipped: false,
+      stretchFill: "cut",
+      stretchPeriod: 0,
       pieces: 2,
     });
     setNotice(t("status.splitReady"));
@@ -8786,18 +8800,19 @@ export function LayerlingEditor({
    */
   const [splitStretchPreview, setSplitStretchPreview] = useState<WorkplaneShape[] | null>(null);
   const splitStretchQuestion = splitSession && !splitSession.busy && splitSession.mode === "stretch" && Math.abs(splitSession.stretch) >= 0.001 && splitPlane
-    ? JSON.stringify([splitSession.stretch, splitSession.stretchFlipped, splitPlane.normal, splitPlane.position, splitSession.targetIds, splitSession.sourceFingerprint])
+    ? JSON.stringify([splitSession.stretch, splitSession.stretchFlipped, splitSession.stretchFill, splitSession.stretchPeriod, splitPlane.normal, splitPlane.position, splitSession.targetIds, splitSession.sourceFingerprint])
     : "";
   useEffect(() => {
     setSplitStretchPreview(null);
     if (!splitStretchQuestion || !splitSession || !splitPlane) return;
     const controller = new AbortController();
     const length = splitSession.stretch;
+    const stretchOptions = stretchOptionsOf(splitSession);
     const straight = { axis: splitPlane.axis, normal: splitPlane.normal, position: splitPlane.position };
     const plane = splitSession.stretchFlipped ? flipSplitPlaneSide(straight) : straight;
     const targets = splitTargetShapes;
     const timer = window.setTimeout(() => {
-      previewStretchOffThread(targets, plane, length, controller.signal).then((parts) => {
+      previewStretchOffThread(targets, plane, length, controller.signal, stretchOptions).then((parts) => {
         if (!controller.signal.aborted) setSplitStretchPreview(parts);
       }, () => undefined);
     }, 300);
@@ -8850,12 +8865,13 @@ export function LayerlingEditor({
     const splitAbort = new AbortController();
     splitAbortRef.current = splitAbort;
     const stretch = session.mode === "stretch" ? session.stretch : undefined;
+    const stretchOptions = stretch !== undefined ? stretchOptionsOf(session) : undefined;
     const connectors = stretch !== undefined || session.connectors.kind === "none" ? undefined : session.connectors;
     const stillCurrent = () => splitRunRef.current === runId && sourceContextIsCurrent();
     // Into more pieces, one plane after the other, the lowest first, all in one undo step (Discussion #2244).
     const outcome = stretch === undefined && plane.others?.length
       ? await splitShapesIntoPieces(splitTargetShapes, [plane, ...plane.others], (targets, next) => splitShapesByPlaneOffThread(targets, next, stillCurrent, splitAbort.signal, connectors, undefined, rebuildStretchedGroupRef.current))
-      : await splitShapesByPlaneOffThread(splitTargetShapes, stretch !== undefined && session.stretchFlipped ? flipSplitPlaneSide(plane) : plane, stillCurrent, splitAbort.signal, connectors, stretch, rebuildStretchedGroupRef.current);
+      : await splitShapesByPlaneOffThread(splitTargetShapes, stretch !== undefined && session.stretchFlipped ? flipSplitPlaneSide(plane) : plane, stillCurrent, splitAbort.signal, connectors, stretch, rebuildStretchedGroupRef.current, stretchOptions);
     if (splitRunRef.current !== runId) return;
     if (outcome.status === "stale" || !sourceContextIsCurrent()) {
       splitRunRef.current += 1;
@@ -8884,7 +8900,7 @@ export function LayerlingEditor({
     const nextSelection = [...replacements.values()].flat().map((shape) => shape.id);
     setSplitSession(null);
     if (stretch !== undefined) {
-      commitShapes(nextShapes, nextSelection, withClosedHolesNote(stretchNotice(stretch, splitCount, stretchLengthLabel(stretch)), closedHoles));
+      commitShapes(nextShapes, nextSelection, withClosedHolesNote(stretchNotice(stretch, splitCount, stretchLengthLabel(stretch), stretchOptions?.fill, outcome.pattern), closedHoles));
       return;
     }
     commitShapes(
@@ -20292,6 +20308,16 @@ export function LayerlingEditor({
         if (params.stretchSide !== undefined && params.stretchSide !== "plus" && params.stretchSide !== "minus") throw new Error("stretchSide must be plus or minus");
         if (params.stretchSide !== undefined && stretch === undefined) throw new Error("stretchSide goes with stretch");
         const stretchMinus = params.stretchSide === "minus";
+        // What fills the length (Discussions #2493, #2494), as the panel's Fill with: cut (default), pattern or replace.
+        if (params.stretchFill !== undefined && params.stretchFill !== "cut" && params.stretchFill !== "pattern" && params.stretchFill !== "replace") throw new Error("stretchFill must be cut, pattern or replace");
+        if (params.stretchFill !== undefined && stretch === undefined) throw new Error("stretchFill goes with stretch");
+        const stretchFill = (params.stretchFill ?? "cut") as StretchFill;
+        if (stretchFill !== "cut" && stretch !== undefined && stretch < 0) throw new Error(`stretchFill ${stretchFill} takes a stretch above 0`);
+        if (params.patternSpacing !== undefined && stretchFill !== "pattern") throw new Error("patternSpacing goes with stretchFill pattern");
+        if (params.patternSpacing !== undefined && !(typeof params.patternSpacing === "number" && params.patternSpacing >= PATTERN_PERIOD_MIN && params.patternSpacing <= PATTERN_PERIOD_MAX)) {
+          throw new Error(`patternSpacing must be a number of millimetres from ${PATTERN_PERIOD_MIN} to ${PATTERN_PERIOD_MAX}`);
+        }
+        const mcpStretchOptions: StretchOptions | undefined = stretch === undefined ? undefined : { fill: stretchFill, ...(params.patternSpacing !== undefined ? { period: params.patternSpacing as number } : {}) };
         // Into more pieces of the same length, with the planes spread evenly (Discussion #2244), as the panel's Pieces.
         if (params.pieces !== undefined && !(typeof params.pieces === "number" && Number.isInteger(params.pieces) && params.pieces >= 2 && params.pieces <= MAX_SPLIT_PIECES)) {
           throw new Error(`pieces must be a whole number from 2 to ${MAX_SPLIT_PIECES}`);
@@ -20348,7 +20374,7 @@ export function LayerlingEditor({
         const asked = connectors.kind === "none" ? undefined : connectors;
         const outcome = plane.others?.length
           ? await splitShapesIntoPieces(targets, [plane, ...plane.others], (cutTargets, next) => splitShapesByPlaneOffThread(cutTargets, next, stillCurrent, geometryAbortRef.current?.signal, asked, undefined, rebuildStretchedGroupRef.current))
-          : await splitShapesByPlaneOffThread(targets, stretchMinus ? flipSplitPlaneSide(plane) : plane, stillCurrent, geometryAbortRef.current?.signal, asked, stretch, rebuildStretchedGroupRef.current);
+          : await splitShapesByPlaneOffThread(targets, stretchMinus ? flipSplitPlaneSide(plane) : plane, stillCurrent, geometryAbortRef.current?.signal, asked, stretch, rebuildStretchedGroupRef.current, mcpStretchOptions);
         if (outcome.status === "stale") throw new Error("The scene changed while splitting; run the command again");
         if (outcome.status === "failed") throw new Error(t(stretch === undefined ? "split.error.failed" : "split.error.stretchFailed", { name: outcome.shape.name, detail: outcome.error }));
         if (outcome.splitCount === 0) throw new Error("The plane does not cut through any of the objects - move it with position");
@@ -20357,7 +20383,7 @@ export function LayerlingEditor({
           commitShapes(
             currentShapes().flatMap((shape) => outcome.replacements.get(shape.id) ?? [shape]),
             parts.map((shape) => shape.id),
-            withClosedHolesNote(stretchNotice(stretch, outcome.splitCount, stretchLengthLabel(stretch)), outcome.closedHoles),
+            withClosedHolesNote(stretchNotice(stretch, outcome.splitCount, stretchLengthLabel(stretch), stretchFill, outcome.pattern), outcome.closedHoles),
           );
           return {
             axis: splitAxisLabel(axis).toLowerCase(),
@@ -20367,6 +20393,8 @@ export function LayerlingEditor({
             max: plane.max,
             stretch,
             stretchSide: stretchMinus ? "minus" : "plus",
+            stretchFill,
+            ...(outcome.pattern ? { patternSpacing: outcome.pattern.period, patternCopies: outcome.pattern.copies } : {}),
             stretchedIds: [...outcome.replacements.keys()],
             ...(outcome.closedHoles ? { closedHoles: outcome.closedHoles } : {}),
             objects: parts.map(mcpShapeSummary),
@@ -25629,6 +25657,10 @@ export function LayerlingEditor({
           stretch={splitSession.stretch}
           stretchFlipped={splitSession.stretchFlipped}
           onStretchFlip={() => setSplitSession((current) => current && !current.busy ? { ...current, stretchFlipped: !current.stretchFlipped, error: null } : current)}
+          stretchFill={splitSession.stretchFill}
+          onStretchFillChange={(stretchFill) => setSplitSession((current) => current && !current.busy ? { ...current, stretchFill, error: null } : current)}
+          stretchPeriod={splitSession.stretchPeriod}
+          onStretchPeriodChange={(value) => setSplitSession((current) => current && !current.busy ? { ...current, stretchPeriod: Math.max(0, Math.min(PATTERN_PERIOD_MAX, value)), error: null } : current)}
           workplaneAlignable={!placementWorkplaneIsBase(placementWorkplane)}
           pieces={splitSession.pieces}
           onPiecesChange={changeSplitPieces}
