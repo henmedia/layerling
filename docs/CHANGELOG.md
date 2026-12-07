@@ -8,7 +8,15 @@ code still carries it - so a lower number further down is older, not newer.
 
 ### Shapes and tools
 
+- **A window frame for model buildings (PR #2511, @marcus040473, Discussion #2490, asked by @jmmile):** A new shape **Window frame** in the library under Architecture. The box is the window (width, window height, frame depth), lying on its back as it prints. **Openings across** and **Openings down** take 1 to 30 each; **Border** and **Divider** are in mm and keep their width when the frame is resized, the openings share the rest and are all alike, and a line gives the clear size of each. An exact body, so edges can be rounded and it goes into STEP. Guide in all languages. MCP: `windowFrameColumns`, `windowFrameRows`, `windowFrameBorder`, `windowFrameDivider`.
+- **Hollow: the open wall can be printed without supports (PR #2513, @marcus040473, Discussion #2499, asked by @alientmpl):** With **Printable without supports** every Voronoi cell gets a pointed top, so nothing above a cell in a standing wall is flatter than 45 degrees. The cells only get smaller, the webs keep their width. MCP: `openWallSupportFree`.
+- **Magnet pocket and thread insert: several spots in one go (PR #2515, @marcus040473, Discussion #2479, asked by @uggyuggy and @PabloJonesUK):** The tool stays open on the part for the next spot, with the size free to change in between, until **Done**. It can also be started with nothing selected and then takes the first solid part clicked. Both are kept under Recently used.
 - **Patties keeps the bar between the rows of your own figure too:** The rows of a motif stood a fixed step apart, so a figure of another proportion than a regular hexagon, such as a hexagon wider than tall, stood the set bar from its neighbours in the row but much further from the rows above and below (with a bar of 0.7 mm about 3.7 mm), and the bar width seemed to act in one direction only. On a flat plate the rows of your own figure now follow the figure, also with every second row mirrored or turned. The ready figures, rings, fans and a bulge are as before. A design with an own figure shows the new rows once its Patties is built again. Reported by @layerthis in #2506.
+
+### Wall-System
+
+- **openGrid boards and snaps (PR #2512, @marcus040473, Discussion #2492, asked by @stevenau21):** Two new parts. The **openGrid Board** comes in whole cells of 28 mm, Full (6.8 mm, snaps from both sides) or Lite (4 mm, flat at the back, with countersunk screw holes); the **openGrid Snap** is the bare snap to draw a holder on. Built to the published measures of openGrid by David D (CC BY 4.0, opengrid.world). MCP: `skadisPart` `openGrid` and `openGridSnap`.
+- **Nordic Board: split for the print bed, and chamfered slots (PR #2514, @marcus040473, Discussion #2478, asked by @bpinkley):** **Split for print bed** cuts a large board between the slots into pieces that fit the bed, held by flat dovetail joints; Separate Parts lays them out. **Slot chamfer** (0 to 1.5 mm) chamfers the slots' front edges. Saved designs look as before. MCP: `skadisSplitBed`, `skadisSlotChamfer`.
 
 ### Sketches
 

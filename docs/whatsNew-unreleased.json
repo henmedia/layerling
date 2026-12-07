@@ -21,6 +21,106 @@
   },
   {
     "topic": {
+      "de": "Formen und Werkzeuge",
+      "en": "Shapes and tools",
+      "ar": "الأشكال والأدوات"
+    },
+    "title": {
+      "de": "Neue Form: Fensterrahmen",
+      "en": "New shape: window frame",
+      "ar": "شكل جديد: إطار نافذة"
+    },
+    "body": {
+      "de": "Für Modellhäuser, unter „Architektur“: Öffnungen neben- und übereinander wählen, Rand und Steg in mm. Alle Öffnungen sind gleich groß, auch nach dem Ändern der Größe.",
+      "en": "For model buildings, under Architecture: choose openings across and down, border and divider in mm. The openings stay equal, also after resizing.",
+      "ar": "للمباني المصغّرة، ضمن قسم العمارة: اختر الفتحات المتجاورة والمتراكبة والحافة والقاطع بالمليمتر. تبقى الفتحات متساوية حتى بعد تغيير الحجم."
+    },
+    "guide": {
+      "chapter": "shapes"
+    }
+  },
+  {
+    "topic": {
+      "de": "Formen und Werkzeuge",
+      "en": "Shapes and tools",
+      "ar": "الأشكال والأدوات"
+    },
+    "title": {
+      "de": "Voronoi-Wand ohne Stützen drucken",
+      "en": "Print the Voronoi wall without supports",
+      "ar": "طباعة جدار Voronoi دون دعامات"
+    },
+    "body": {
+      "de": "Beim Aushöhlen mit durchbrochener Wand gibt es „Ohne Stützen druckbar“: Die Zellen laufen oben spitz zu.",
+      "en": "Hollowing with an open wall now offers Printable without supports: every cell ends in a point at the top.",
+      "ar": "عند التجويف بجدار مفتوح يتوفر الآن خيار «قابل للطباعة بدون دعامات»: تنتهي كل خلية بقمة مدببة."
+    },
+    "guide": {
+      "section": "hollowing"
+    }
+  },
+  {
+    "topic": {
+      "de": "Formen und Werkzeuge",
+      "en": "Shapes and tools",
+      "ar": "الأشكال والأدوات"
+    },
+    "title": {
+      "de": "Mehrere Magnettaschen nacheinander",
+      "en": "Several magnet pockets in a row",
+      "ar": "عدة جيوب مغناطيس تباعًا"
+    },
+    "body": {
+      "de": "Magnet-Tasche und Gewindeeinsatz bleiben für die nächste Stelle offen, bis du „Fertig“ klickst. Du kannst sie auch starten, ohne vorher etwas auszuwählen.",
+      "en": "Magnet pocket and thread insert stay open for the next spot until you click Done. They can also be started with nothing selected.",
+      "ar": "يبقى جيب المغناطيس والإدخال الملولب مفتوحين للموضع التالي حتى تنقر «تم». ويمكن بدؤهما دون تحديد أي شيء."
+    },
+    "guide": {
+      "section": "magnetPocket"
+    }
+  },
+  {
+    "topic": {
+      "de": "Wall-System",
+      "en": "Wall-System",
+      "ar": "Wall-System"
+    },
+    "title": {
+      "de": "openGrid: Platten und Snaps",
+      "en": "openGrid: boards and snaps",
+      "ar": "openGrid: ألواح ومشابك"
+    },
+    "body": {
+      "de": "Zwei neue Teile nach den veröffentlichten Maßen von openGrid (David D, CC BY 4.0): die Platte in ganzen Zellen, voll oder flach, und der Snap, auf den du deinen Halter zeichnest.",
+      "en": "Two new parts built to openGrid's published measures (David D, CC BY 4.0): the board in whole cells, Full or Lite, and the snap you draw your holder on.",
+      "ar": "قطعتان جديدتان وفق قياسات openGrid المنشورة (David D، برخصة CC BY 4.0): اللوح بخلايا كاملة، كاملًا أو خفيفًا، والمشبك الذي ترسم عليه حاملك."
+    },
+    "guide": {
+      "section": "skadis"
+    }
+  },
+  {
+    "topic": {
+      "de": "Wall-System",
+      "en": "Wall-System",
+      "ar": "Wall-System"
+    },
+    "title": {
+      "de": "Nordic Board fürs Druckbett teilen",
+      "en": "Split the Nordic Board for your print bed",
+      "ar": "تقسيم Nordic Board على قياس سرير الطباعة"
+    },
+    "body": {
+      "de": "Große Lochwände zerfallen zwischen den Schlitzen in Stücke, die aufs Bett passen und mit Schwalbenschwänzen halten. Neu ist auch eine Fase an den Schlitzen.",
+      "en": "Large boards are cut between the slots into pieces that fit the bed and hold together with dovetails. The slots can now be chamfered too.",
+      "ar": "تُقطع الألواح الكبيرة بين الشقوق إلى قطع تناسب السرير وتتماسك بوصلات ذيل الحمامة. ويمكن الآن شطف الشقوق أيضًا."
+    },
+    "guide": {
+      "section": "skadis"
+    }
+  },
+  {
+    "topic": {
       "de": "Skizzen",
       "en": "Sketches",
       "ar": "الرسومات التخطيطية"
