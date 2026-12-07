@@ -2,6 +2,7 @@ import * as THREE from "three";
 import { describe, expect, it } from "vitest";
 import { concentricMotion } from "@/lib/mateFaces";
 import { roundFaceNear, roundFaceTriangles } from "@/lib/roundFaceAxis";
+import { createRoundedBoxGeometry } from "@/lib/roundedBoxGeometry";
 import { createSlotGeometry } from "@/lib/slotGeometry";
 
 type Profile = [radius: number, along: number][];
@@ -206,6 +207,40 @@ describe("the round end of a capsule (Discussion #2497)", () => {
     const tapered = createSlotGeometry({ width: 40, depth: 20, height: 10, sides: 8, slotEndRatio: 0.75 }).toNonIndexed().getAttribute("position").array as Float32Array;
     expect(roundFaceTriangles(tapered, wallNear(tapered, 20, 0))).not.toBeNull();
     expect(roundFaceTriangles(tapered, wallNear(tapered, -20, 0))).not.toBeNull();
+  });
+
+  it("finds the corners of a box with large rounded corners and the ends of capsules with short straight sides (Antigravity on #2497)", () => {
+    for (const [size, radius] of [[20, 8.8], [20, 9.4], [40, 18], [100, 44], [100, 47]] as const) {
+      const box = createRoundedBoxGeometry({ width: size, depth: size, height: 10, cornerFillet: radius, topBottomFillet: 0 }).toNonIndexed().getAttribute("position").array as Float32Array;
+      const centre = size / 2 - radius;
+      const found = roundFaceTriangles(box, wallNear(box, centre + radius * Math.SQRT1_2, centre + radius * Math.SQRT1_2));
+      expect(found, `box ${size}, radius ${radius}`).not.toBeNull();
+      expect(found!.axis.point.x).toBeCloseTo(centre, 2);
+      expect(found!.axis.point.z).toBeCloseTo(centre, 2);
+    }
+    for (const [sides, depth, straight] of [[undefined, 100, 2.5], [undefined, 100, 3], [12, 20, 2], [16, 20, 3], [24, 20, 2]] as const) {
+      const width = depth + straight;
+      const slot = createSlotGeometry({ width, depth, height: 10, sides }).toNonIndexed().getAttribute("position").array as Float32Array;
+      const found = roundFaceTriangles(slot, wallNear(slot, width / 2, 0));
+      expect(found, `sides ${sides}, depth ${depth}, straight ${straight}`).not.toBeNull();
+      expect(found!.axis.point.x).toBeCloseTo(straight / 2, 2);
+    }
+  });
+
+  it("leaves a narrow flat face that runs on from a round end out of it (Antigravity on #2497)", () => {
+    for (const length of [0.4, 0.6, 0.8]) {
+      // Half a circle of radius 10 in 24 sides, a flat face of the given length on as a tangent, then a long side bent
+      // by a degree, which the round face is grown into, and a box around.
+      const outline: [number, number][] = [
+        ...arc(0, 0, 10, -90, 90, 24), [-length, 10], [-length - 30, 10 - 30 * Math.tan(Math.PI / 180)], [-length - 30, -20], [0, -20], [0, -10],
+      ];
+      outline.push(outline[0]);
+      const positions = strips(outline, 10);
+      const found = roundFaceTriangles(positions, sideTriangle(12));
+      expect(found, `length ${length}`).not.toBeNull();
+      expect(found!.axis.radius).toBeCloseTo(10, 3);
+      expect(found!.triangles).not.toContain(sideTriangle(24));
+    }
   });
 
   /** Corners of an outline in x and y, closed: an arc of `steps` sides about a centre from one angle to another, in degrees. */
