@@ -393,6 +393,7 @@ export function packOntoPlates(
     }
     let left = 0;
     let back = 0;
+    const before = { step, plate, cursorX, rowTop, rowDepth };
     for (;;) {
       if (cursorX + item.width > usableWidth - margin + 1e-6) {
         cursorX = margin;
@@ -423,6 +424,8 @@ export function packOntoPlates(
       cursorX = past - plateLeft;
     }
     if (step >= order.length) {
+      // No room left for this one: the smaller ones after it go on where the packing stood.
+      ({ step, plate, cursorX, rowTop, rowDepth } = before);
       leftOver.push(item.shape.id);
       continue;
     }
@@ -515,7 +518,9 @@ export function piecesOntoOwnPlates(
   const onto = [...own.used, ...platesFree(withPlates, own.shapes)];
   const moved = new Map(own.shapes.map((shape) => [shape.id, shape]));
   const names = (count: number) => Array.from({ length: count }, (_, index) => plateName(withPlates, index));
-  let packed = packOntoPlates(withPlates, shapes.map((shape) => moved.get(shape.id) ?? shape), partIds, { round: bed.round, onto, bed });
+  // The parts of a plate turned at an angle are squared as the pieces are.
+  const squared = (shape: WorkplaneShape) => (partIds.has(shape.id) ? { ...shape, rotation: normalizeDegrees(Math.round(shape.rotation / 90) * 90) } : shape);
+  let packed = packOntoPlates(withPlates, shapes.map((shape) => moved.get(shape.id) ?? squared(shape)), partIds, { round: bed.round, onto, bed });
   if (packed.leftOver.length) {
     const left = new Set(packed.leftOver);
     const turned = packed.shapes.map((shape) => (left.has(shape.id) ? { ...shape, rotation: normalizeDegrees(shape.rotation + 90) } : shape));
