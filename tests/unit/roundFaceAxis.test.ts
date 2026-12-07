@@ -274,6 +274,63 @@ describe("the round end of a capsule (Discussion #2497)", () => {
     }
   });
 
+  it("finds no round face on an ellipse or a box with chamfered edges (Antigravity on #2497)", () => {
+    const walls = (geometry: THREE.BufferGeometry) => {
+      const positions = geometry.toNonIndexed().getAttribute("position").array as Float32Array;
+      const sides: number[] = [];
+      for (let triangle = 0; triangle < positions.length / 9; triangle += 1) {
+        const o = triangle * 9;
+        const ys = [positions[o + 1], positions[o + 4], positions[o + 7]];
+        if (Math.max(...ys) - Math.min(...ys) > 1) sides.push(triangle);
+      }
+      return { positions, sides };
+    };
+    // Stretched cylinders only: a squashed prism of six or seven sides is taken for round as it was before the round part
+    // was looked for, by the whole face, not by a part of it.
+    for (const [segments, stretch] of [[32, 1.5], [48, 1.5], [64, 2]] as const) {
+      const { positions, sides } = walls(new THREE.CylinderGeometry(10, 10, 10, segments).rotateY(Math.PI / 6).scale(stretch, 1, 1));
+      const hits = sides.filter((triangle) => roundFaceTriangles(positions, triangle));
+      expect(hits, `${segments} sides stretched ${stretch}`).toEqual([]);
+    }
+    for (const chamfer of [2.5, 2.8, 3, 3.2, 3.5]) {
+      const c = chamfer;
+      const outline: [number, number][] = [[-20 + c, -5], [20 - c, -5], [20, -5 + c], [20, 5 - c], [20 - c, 5], [-20 + c, 5], [-20, 5 - c], [-20, -5 + c], [-20 + c, -5]];
+      const positions = strips(outline, 10);
+      for (let side = 0; side < 8; side += 1) expect(roundFaceTriangles(positions, sideTriangle(side)), `chamfer ${c}, side ${side}`).toBeNull();
+    }
+  });
+
+  it("finds a fine round end whose first facets turn less than a degree from the straight side", () => {
+    for (const sides of [256, 360]) {
+      const fine = createSlotGeometry({ width: 40, depth: 20, height: 10, sides }).toNonIndexed().getAttribute("position").array as Float32Array;
+      let missed = 0;
+      for (let triangle = 0; triangle < fine.length / 9; triangle += 1) {
+        const o = triangle * 9;
+        const ys = [fine[o + 1], fine[o + 4], fine[o + 7]];
+        const x = (fine[o] + fine[o + 3] + fine[o + 6]) / 3;
+        // The facets next to the straight sides, where they were missed; all of them takes too long.
+        if (Math.max(...ys) - Math.min(...ys) < 1 || Math.abs(x) < 10.05 || Math.abs(x) > 11) continue;
+        const found = roundFaceTriangles(fine, triangle);
+        if (!found || Math.abs(Math.abs(found.axis.point.x) - 10) > 1e-3) missed += 1;
+      }
+      expect(missed, `sides ${sides}`).toBe(0);
+    }
+    for (const turns of [[1, 29, 29, 29, 29, 29, 29, 1], [0.5, 0.5, 0.5, 0.5, 29, 29, 29, 29, 29, 29, 2, 2]]) {
+      const end: [number, number][] = [[10, -10]];
+      let angle = -90;
+      for (const turn of turns) {
+        angle += turn;
+        end.push([10 + 10 * Math.cos((angle * Math.PI) / 180), 10 * Math.sin((angle * Math.PI) / 180)]);
+      }
+      const positions = strips([[-10, -10], ...end, [-10, 10], [-10, -10]], 10);
+      for (let side = 1; side <= turns.length; side += 1) {
+        const found = roundFaceTriangles(positions, sideTriangle(side));
+        expect(found, `turns ${turns.join(",")}, side ${side}`).not.toBeNull();
+        expect(found!.axis.point.x).toBeCloseTo(10, 3);
+      }
+    }
+  });
+
   it("finds a capsule's end by a point, as the MCP action names it", () => {
     const positions = capsule(40, 20, 0, new THREE.Vector3());
     const vertices: number[][] = [];

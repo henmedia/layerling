@@ -186,7 +186,7 @@ function roundFaceFromGraph(graph: RoundFaceGraph, positions: ArrayLike<number>,
    * their normals turn against how wide they are across the axis gives the radius the face has there: on a round part
    * the same at every seam, whether its facets are wide or narrow, but far larger where a flat face runs on. From the
    * strip clicked on, strips are taken in across seams of about the radius at its own seam that curves most, so the
-   * far end of a capsule, past its straight sides, is not taken along.
+   * far end of a capsule, past its straight sides, is not taken along; what is left out has to run on without a bend.
    */
   const roundPartOf = (triangles: number[], axis: Vec) => {
     const inFace = new Set(triangles);
@@ -214,7 +214,7 @@ function roundFaceFromGraph(graph: RoundFaceGraph, positions: ArrayLike<number>,
           for (let at = start[id]; at < start[id + 1]; at += 1) {
             const other = around[at];
             if (stripOf.has(other) || !inFace.has(other)) continue;
-            if (normals[other * 3] * normal.x + normals[other * 3 + 1] * normal.y + normals[other * 3 + 2] * normal.z < SAME_FACET) continue;
+            if (normals[other * 3] * normal.x + normals[other * 3 + 1] * normal.y + normals[other * 3 + 2] * normal.z < STRIP_PLANE) continue;
             stripOf.set(other, strip);
             list.push(other);
           }
@@ -227,6 +227,7 @@ function roundFaceFromGraph(graph: RoundFaceGraph, positions: ArrayLike<number>,
     if (members.length < 3) return null;
     // The seams between strips, with the radius the face has there.
     const seams = members.map(() => new Map<number, number>());
+    const turns = members.map(() => new Map<number, number>());
     members.forEach((list, strip) => {
       for (const triangle of list) {
         for (let corner = 0; corner < 3; corner += 1) {
@@ -240,6 +241,8 @@ function roundFaceFromGraph(graph: RoundFaceGraph, positions: ArrayLike<number>,
             const radius = turn > 1e-9 ? (widths[strip] + widths[other]) / (4 * Math.sin(turn / 2)) : Infinity;
             seams[strip].set(other, radius);
             seams[other].set(strip, radius);
+            turns[strip].set(other, turn);
+            turns[other].set(strip, turn);
           }
         }
       }
@@ -264,6 +267,19 @@ function roundFaceFromGraph(graph: RoundFaceGraph, positions: ArrayLike<number>,
       });
     }
     if (taken.size === members.length) return null;
+    // What is left out must run on from the round part without a bend, as a straight side touches its end: there the
+    // normal turns about half as far as between two facets of the round part. Round an ellipse, a squashed prism or a
+    // box with chamfered edges the face turns on as before, and a piece of it is no round face (Antigravity on #2497).
+    for (const strip of taken) {
+      let inner = 0;
+      turns[strip].forEach((turn, other) => {
+        if (taken.has(other)) inner = Math.max(inner, turn);
+      });
+      if (!(inner > 0)) return null;
+      for (const [other, turn] of turns[strip]) {
+        if (!taken.has(other) && turn > inner * TANGENT_SHARE) return null;
+      }
+    }
     const part = [...taken].flatMap((strip) => members[strip]);
     const refined = leastNormalDirection(normals, areas, part, axis);
     return refined ? asRound(part, refined) : null;
@@ -353,6 +369,18 @@ function widestFacetSpan(positions: ArrayLike<number>, normals: Float64Array, tr
  * larger radius, already when it is a third of a facet wide.
  */
 const SEAM_RADIUS_SPREAD = 1.3;
+
+/**
+ * Where a flat face runs on from a round part without a bend, its normal turns from the last facet half as far as one
+ * facet turns from the next; past this share of it the face bends on and is not left out.
+ */
+const TANGENT_SHARE = 0.75;
+
+/**
+ * Triangles turned less than this from each other are one strip when the round part is looked for. Tighter than
+ * SAME_FACET: a fine round end touches its straight side with facets turned less than a degree (Antigravity on #2497).
+ */
+const STRIP_PLANE = Math.cos((0.2 * Math.PI) / 180);
 
 /** How many flat strips of different direction the triangles make up. */
 function distinctFacets(normals: Float64Array, triangles: number[]) {
