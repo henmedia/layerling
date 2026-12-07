@@ -153,7 +153,7 @@ Quando un progetto contiene più di quanto un piatto possa stampare, per esempio
 - Con una stampante scelta, ogni corpo viene controllato rispetto al proprio piatto, e l'altezza di stampa conta dal corpo più basso di quel piatto. Un piatto con un corpo che non ci sta mostra il suo numero in rosso.
 - Nelle proprietà, X conta dal centro del piatto del corpo stesso.
 
-La finestra di esportazione offre allora {{ui:export.plates}}: tutti i piatti in un file, uno accanto all'altro come nel progetto; un file per piatto, raccolti in uno ZIP (STL, 3MF e OBJ); oppure un solo piatto, messo al posto del primo. Uno slicer apre ogni file come un solo piatto, quindi per stampare i piatti uno dopo l'altro conviene usare i file per piatto. Spostare corpi tra i piatti e distribuirli si può annullare; aggiungere, nominare, ordinare e togliere piatti viene salvato con il progetto, ma non annullato.
+La finestra di esportazione offre allora {{ui:export.plates}}: tutti i piatti in un file, uno accanto all'altro come nel progetto; un file per piatto, raccolti in uno ZIP (STL, 3MF e OBJ); oppure un solo piatto, messo al posto del primo. Uno slicer apre ogni file come un solo piatto, quindi per stampare i piatti uno dopo l'altro conviene usare i file per piatto. In OrcaSlicer, «Disponi» su un 3MF di tutti i piatti mette uno per piatto i corpi che non stanno insieme su un piatto. Spostare corpi tra i piatti e distribuirli si può annullare; aggiungere, nominare, ordinare e togliere piatti viene salvato con il progetto, ma non annullato.
 
 ## Griglia e aggancio
 

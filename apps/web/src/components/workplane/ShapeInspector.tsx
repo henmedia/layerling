@@ -492,7 +492,7 @@ import { FOCUS_BAR_ROOM, focusBarOverPanels } from "@/lib/focusMode";
 import { useMovablePanel, type MovablePanelOptions } from "@/lib/useMovablePanel";
 import { boundsForShapes, meshAabb } from "@/lib/editorMeshCore";
 import { undersideOffset } from "@/lib/positionUnderside";
-import { plateOffsetOfShape, plateOffsetZOfShape } from "@/lib/buildPlates";
+import { MAX_BUILD_PLATES, plateOffsetOfShape, plateOffsetZOfShape } from "@/lib/buildPlates";
 import { isNonSolidShape, normalizeGroupResize, resizedShapeSize, shapeDepth, shapeHasTaper, shapeLocalOffset, shapeOverallFootprintDimensions, shapeSupportsTaper, shapeTaperDimensions, shapeWidth, shapeWithParametricSource } from "@/lib/workplaneShapes";
 import { shapeBeforeEdgeTreatments, tubeBeforeEdgeTreatments } from "@/lib/edgeTreatmentHistory";
 import { edgeHistoryLabel } from "@/lib/edgeHistoryLabel";
@@ -6517,6 +6517,7 @@ export function ShapeInspector({
   onGridfinityKeys,
   onPattiesSvg,
   onGridfinitySplit,
+  gridfinityFreePlates = null,
   onBoltSplit,
   onGridfinityClips,
   onLayerText,
@@ -6599,8 +6600,10 @@ export function ShapeInspector({
   onGridfinityKeys?: () => void;
   /** Saves this pattern plate's edge and figures as a drawing for a cutter. */
   onPattiesSvg?: () => void;
-  /** Splits this baseplate into plates that fit the printer, with their keys (#1388), the seams staggered or not (Discussion #2242), the padding as separate strips or not (Discussion #2236). */
-  onGridfinitySplit?: (staggered: boolean, strips: boolean) => void;
+  /** Splits this baseplate into plates that fit the printer, with their keys (#1388), the seams staggered or not (Discussion #2242), the padding as separate strips or not (Discussion #2236), each piece on a build plate of its own or not (Discussion #2242). */
+  onGridfinitySplit?: (staggered: boolean, strips: boolean, ownPlates: boolean) => void;
+  /** How many build plates the split can still give pieces of their own; null where it cannot (Discussion #2242). */
+  gridfinityFreePlates?: number | null;
   /** A screw or rod split lengthwise and laid flat for printing, with centring pins or without (lib/boltSplit.ts). */
   onBoltSplit?: (pins: boolean, filament: boolean) => void;
   /** Lays so many clips out in front of this baseplate, ready to print, for its clip notches; 0 takes them away. */
@@ -6671,6 +6674,8 @@ export function ShapeInspector({
   const [gridfinityStrips, setGridfinityStrips] = useState(false);
   // Keep the drawer size (Discussion #2242) is the panel's, as Staggered seams is, and not saved with the plate.
   const [gridfinityKeepDrawer, setGridfinityKeepDrawer] = useState(false);
+  // One piece per build plate (Discussion #2242) is the panel's too.
+  const [gridfinityOwnPlates, setGridfinityOwnPlates] = useState(false);
   const boltSplit = onBoltSplit && boltSplitFits(shape) ? { pinDiameter: boltPinDiameter(shape) } : null;
   const gridfinityFields = { ...shape, depth: shapeDepth(shape) };
   const splitPrinter = onGridfinitySplit ? printerPresetById(workspace.printer) : null;
@@ -6684,6 +6689,12 @@ export function ShapeInspector({
   const gridfinityStaggeredSplit = splitPrinter && gridfinitySplit ? gridfinityPlateSplit(gridfinityFields, splitPrinter, true, splitStrips) : null;
   const staggerSeams = gridfinityStaggered && gridfinityStaggeredSplit !== null;
   const gridfinitySplitChosen = staggerSeams ? gridfinityStaggeredSplit : splitStrips ? gridfinityPlateSplit(gridfinityFields, splitPrinter, false, true) : null;
+  // One piece per build plate (Discussion #2242) is offered where the split has pieces, as many as a design can hold plates
+  // at most, and greyed out where the design has fewer plates free than that.
+  const splitPieceCount = (gridfinitySplitChosen ?? gridfinitySplit)?.length ?? 0;
+  const ownPlatesOffered = gridfinityFreePlates !== null && splitPieceCount > 1 && splitPieceCount <= MAX_BUILD_PLATES;
+  const ownPlatesFit = ownPlatesOffered && splitPieceCount <= gridfinityFreePlates;
+  const ownPlates = gridfinityOwnPlates && ownPlatesFit;
   // Padding to one side in one click (Discussion #2078), greyed out where it changes nothing or the plate's size.
   const gridfinityPaddingMoves = shape.kind === "gridfinity" && Object.values(gridfinityPlan(gridfinityFields).padding).some((value) => value > 0)
     ? ([
@@ -7765,7 +7776,16 @@ export function ShapeInspector({
                     {!stripsFit ? <p className="cylinder-wrap-hint">{t("gridfinity.splitStripsNone")}</p> : splitStrips && gridfinitySplitChosen && gridfinitySplitChosen.length > 1 ? <p className="cylinder-wrap-hint">{t("gridfinity.splitStripsHint", { size: MIN_GRIDFINITY_STRIP.toLocaleString(numberLocale()) })}</p> : null}
                   </>
                 ) : null}
-                <button className="inspector-action-button" type="button" disabled={frozen} onClick={() => onGridfinitySplit?.(staggerSeams, splitStrips)}>
+                {ownPlatesOffered ? (
+                  <>
+                    <label className="check-property gridfinity-split-own-plates">
+                      <input type="checkbox" checked={ownPlates} disabled={frozen || !ownPlatesFit} data-testid="gridfinity-split-own-plates" onChange={(event) => setGridfinityOwnPlates(event.currentTarget.checked)} />
+                      <span>{t("inspector.gridfinitySplitOwnPlates")}</span>
+                    </label>
+                    {!ownPlatesFit ? <p className="cylinder-wrap-hint">{t("gridfinity.splitOwnPlatesFull", { count: splitPieceCount, free: gridfinityFreePlates })}</p> : ownPlates ? <p className="cylinder-wrap-hint">{t("gridfinity.splitOwnPlatesHint")}</p> : null}
+                  </>
+                ) : null}
+                <button className="inspector-action-button" type="button" disabled={frozen} onClick={() => onGridfinitySplit?.(staggerSeams, splitStrips, ownPlates)}>
                   <Grid3x3 size={17} strokeWidth={2.5} />
                   <span>{t("inspector.gridfinitySplit")}</span>
                 </button>

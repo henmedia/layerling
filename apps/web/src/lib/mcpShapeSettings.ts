@@ -205,16 +205,20 @@ export function mcpGridfinityOutlinePatch(shape: WorkplaneShape, params: Record<
 export const MCP_GRIDFINITY_SPLIT_NEEDS = "gridfinitySplit needs a Gridfinity baseplate (not a hole) of whole units (not fitted to an outline), lying flat, larger than the bed of the printer chosen in the design's workspace settings, whose single cells, with their padding, fit it";
 export const MCP_GRIDFINITY_SPLIT_STAGGERED_NEEDS = "gridfinitySplitStaggered needs gridfinitySplit, a split in which four plates would meet at a point, a division of every other column into plates that fit the bed with no seam in line with those of the columns beside it, and a plate that does not have both gridfinitySwallowtail and gridfinitySwallowtailCorners on";
 export const MCP_GRIDFINITY_SPLIT_STRIPS_NEEDS = "gridfinitySplitStrips needs gridfinitySplit and a plate with padding of at least 14.2 mm on a side, without gridfinityPuzzle or half cells in its padding, and not with gridfinitySwallowtail, gridfinitySwallowtailCorners and gridfinityClipNotches all on";
+export const MCP_GRIDFINITY_SPLIT_OWN_PLATES_NEEDS = "gridfinitySplitOwnPlates needs gridfinitySplit, a split into two pieces or more, build plates at least as large as the bed of the chosen printer (the workspace's width and depth), no group open, and a free build plate for every piece within the 12 a design holds";
 export const MCP_GRIDFINITY_SPLIT_ALONE = "gridfinitySplit goes without gridfinityKeys or gridfinityClips and without locking the plate: the split lays out its own keys and clips, and a locked plate is not split";
 
 /**
  * Refuses update_object's gridfinitySplit (#1388) before anything changes, for the plate as the call leaves it: asked for
  * together with gridfinityKeys or gridfinityClips, on a locked or shape-locked plate, or when `bed`, the chosen printer's, gives the plate no
  * split; gridfinitySplitStaggered (Discussion #2242) without gridfinitySplit, or where the split cannot be staggered;
- * gridfinitySplitStrips (Discussion #2236) without gridfinitySplit, or where the padding cannot come as strips.
+ * gridfinitySplitStrips (Discussion #2236) without gridfinitySplit, or where the padding cannot come as strips;
+ * gridfinitySplitOwnPlates (Discussion #2242) without gridfinitySplit, or where the split leaves the plate whole or
+ * `freePlates`, the build plates the design can still give pieces of their own (null for none), are too few.
  */
-export function mcpGridfinitySplitCheck(shape: WorkplaneShape, params: Record<string, unknown>, bed: { width: number; depth: number; round?: boolean } | null) {
+export function mcpGridfinitySplitCheck(shape: WorkplaneShape, params: Record<string, unknown>, bed: { width: number; depth: number; round?: boolean } | null, freePlates: number | null = null) {
   if (params.gridfinitySplitStaggered === true && params.gridfinitySplit !== true) throw new Error(MCP_GRIDFINITY_SPLIT_STAGGERED_NEEDS);
+  if (params.gridfinitySplitOwnPlates === true && params.gridfinitySplit !== true) throw new Error(MCP_GRIDFINITY_SPLIT_OWN_PLATES_NEEDS);
   const strips = params.gridfinitySplitStrips === true;
   if (strips && params.gridfinitySplit !== true) throw new Error(MCP_GRIDFINITY_SPLIT_STRIPS_NEEDS);
   if (params.gridfinitySplit !== true) return;
@@ -222,6 +226,10 @@ export function mcpGridfinitySplitCheck(shape: WorkplaneShape, params: Record<st
   if (!gridfinityPlateSplit(shape, bed)) throw new Error(MCP_GRIDFINITY_SPLIT_NEEDS);
   if (strips && !gridfinityPlateSplit(shape, bed, false, true)) throw new Error(MCP_GRIDFINITY_SPLIT_STRIPS_NEEDS);
   if (params.gridfinitySplitStaggered === true && !gridfinityPlateSplit(shape, bed, true, strips)) throw new Error(MCP_GRIDFINITY_SPLIT_STAGGERED_NEEDS);
+  if (params.gridfinitySplitOwnPlates === true) {
+    const pieces = gridfinityPlateSplit(shape, bed, params.gridfinitySplitStaggered === true, strips)?.length ?? 0;
+    if (freePlates === null || pieces < 2 || pieces > freePlates) throw new Error(MCP_GRIDFINITY_SPLIT_OWN_PLATES_NEEDS);
+  }
 }
 
 /**

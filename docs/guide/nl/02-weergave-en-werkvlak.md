@@ -154,7 +154,7 @@ Als een ontwerp meer bevat dan één plaat kan printen, bijvoorbeeld een doos me
 - Met een gekozen printer wordt elk lichaam tegen zijn eigen plaat gecontroleerd, en de bouwhoogte telt vanaf het laagste lichaam op die plaat. Een plaat met een lichaam dat niet past, toont haar getal in rood.
 - In de eigenschappen telt X vanaf het midden van de eigen plaat van het lichaam.
 
-Het exportvenster biedt dan {{ui:export.plates}}: alle platen in één bestand, naast elkaar zoals in het ontwerp; één bestand per plaat, samen in een ZIP (STL, 3MF en OBJ); of één enkele plaat, gezet waar de eerste plaat ligt. Een slicer opent elk bestand als één plaat; wie de platen na elkaar print, neemt dus de bestanden per plaat. Lichamen tussen platen verplaatsen en verdelen kun je ongedaan maken; platen toevoegen, benoemen, ordenen en verwijderen wordt met het ontwerp bewaard, maar niet ongedaan gemaakt.
+Het exportvenster biedt dan {{ui:export.plates}}: alle platen in één bestand, naast elkaar zoals in het ontwerp; één bestand per plaat, samen in een ZIP (STL, 3MF en OBJ); of één enkele plaat, gezet waar de eerste plaat ligt. Een slicer opent elk bestand als één plaat; wie de platen na elkaar print, neemt dus de bestanden per plaat. In OrcaSlicer zet ‘Rangschikken’ in een 3MF van alle platen lichamen die niet samen op één plaat passen, elk op een eigen plaat. Lichamen tussen platen verplaatsen en verdelen kun je ongedaan maken; platen toevoegen, benoemen, ordenen en verwijderen wordt met het ontwerp bewaard, maar niet ongedaan gemaakt.
 
 ## Raster en vastklikken
 

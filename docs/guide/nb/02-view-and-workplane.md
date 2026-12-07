@@ -154,7 +154,7 @@ Når et design inneholder mer enn én plate kan skrive ut, for eksempel en boks 
 - Når en skriver er valgt, kontrolleres hvert legeme mot sin egen plate, og byggehøyden regnes fra det laveste legemet på den platen. En plate med et legeme som ikke får plass, viser tallet sitt i rødt.
 - I egenskapene regnes X fra midten av legemets egen plate.
 
-Eksportvinduet tilbyr da {{ui:export.plates}}: alle plater i én fil, side om side som i designet; én fil per plate, pakket i en ZIP-fil (STL, 3MF og OBJ); eller én enkelt plate, plassert der den første platen er. En slicer åpner hver fil som én plate, så for å skrive ut platene etter tur velger du én fil per plate. Å flytte legemer mellom plater og ordne dem kan angres; å legge til, gi navn til, endre rekkefølge på og fjerne plater lagres med designet, men kan ikke angres.
+Eksportvinduet tilbyr da {{ui:export.plates}}: alle plater i én fil, side om side som i designet; én fil per plate, pakket i en ZIP-fil (STL, 3MF og OBJ); eller én enkelt plate, plassert der den første platen er. En slicer åpner hver fil som én plate, så for å skrive ut platene etter tur velger du én fil per plate. I OrcaSlicer legger «Arrange» i en 3MF med alle plater legemer som ikke får plass sammen på én plate, på hver sin plate. Å flytte legemer mellom plater og ordne dem kan angres; å legge til, gi navn til, endre rekkefølge på og fjerne plater lagres med designet, men kan ikke angres.
 
 ## Rutenett og festing
 

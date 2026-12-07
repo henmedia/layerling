@@ -154,7 +154,7 @@ Apabila reka bentuk memuatkan lebih daripada apa yang boleh dicetak oleh satu pl
 - Dengan pencetak dipilih, setiap jasad disemak terhadap platnya sendiri, dan ketinggian binaan dikira dari jasad paling rendah pada plat itu. Plat dengan jasad yang tidak muat memaparkan nombornya dalam warna merah.
 - Dalam sifat, X dikira dari tengah-tengah plat jasad itu sendiri.
 
-Tetingkap eksport kemudian menawarkan {{ui:export.plates}}: semua plat dalam satu fail, bersebelahan seperti dalam reka bentuk; satu fail bagi setiap plat, dibungkus dalam ZIP (STL, 3MF dan OBJ); atau satu plat tunggal, diletakkan di tempat plat pertama berada. Perisian pemotong (slicer) membuka setiap fail sebagai satu plat, jadi untuk mencetak plat satu demi satu, ambil fail bagi setiap plat. Menggerakkan jasad antara plat dan menyusunnya boleh dibuat asal; menambah, menamakan, menyusun urutan dan membuang plat disimpan bersama reka bentuk tetapi tidak boleh dibuat asal.
+Tetingkap eksport kemudian menawarkan {{ui:export.plates}}: semua plat dalam satu fail, bersebelahan seperti dalam reka bentuk; satu fail bagi setiap plat, dibungkus dalam ZIP (STL, 3MF dan OBJ); atau satu plat tunggal, diletakkan di tempat plat pertama berada. Perisian pemotong (slicer) membuka setiap fail sebagai satu plat, jadi untuk mencetak plat satu demi satu, ambil fail bagi setiap plat. Dalam OrcaSlicer, “Arrange” pada fail 3MF semua plat meletakkan jasad yang tidak muat bersama pada satu plat, satu pada setiap plat. Menggerakkan jasad antara plat dan menyusunnya boleh dibuat asal; menambah, menamakan, menyusun urutan dan membuang plat disimpan bersama reka bentuk tetapi tidak boleh dibuat asal.
 
 ## Grid dan pelekap
 

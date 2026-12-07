@@ -366,6 +366,41 @@ describe("a Gridfinity baseplate's split to fit the printer (#1388)", () => {
     expect(side.querySelector('[data-testid="gridfinity-split-staggered"]')).toBeNull();
   });
 
+  it("offers one piece per plate where the editor hands in free plates, greys it out where there are too few, and hands the choice on", () => {
+    const made: boolean[][] = [];
+    const onGridfinitySplit = (staggered: boolean, strips: boolean, ownPlates: boolean) => { made.push([staggered, strips, ownPlates]); };
+    expect(mount(large, undefined, coreOne, { onGridfinitySplit }).querySelector('[data-testid="gridfinity-split-own-plates"]')).toBeNull();
+    act(() => root?.unmount());
+    const panel = mount(large, undefined, coreOne, { onGridfinitySplit, gridfinityFreePlates: 12 });
+    const box = panel.querySelector<HTMLInputElement>('[data-testid="gridfinity-split-own-plates"]')!;
+    expect(box.closest("label")!.textContent).toBe("One piece per build plate");
+    expect(box.checked).toBe(false);
+    act(() => box.click());
+    expect(panel.textContent).toContain("Each piece goes in the middle of a build plate of its own");
+    act(() => splitButton(panel)!.click());
+    expect(made).toEqual([[false, false, true]]);
+    act(() => root?.unmount());
+    // Ticked, then only three plates free for the four pieces: greyed out, and the split goes as before.
+    const asset = toolbarShapeAssets.find((entry) => entry.kind === "gridfinity")!;
+    const shape = { ...makeShapeFromAsset(asset, { x: 0, z: 0 }), ...large } as WorkplaneShape;
+    const few = mount(large, undefined, coreOne, { onGridfinitySplit, gridfinityFreePlates: 12 });
+    act(() => few.querySelector<HTMLInputElement>('[data-testid="gridfinity-split-own-plates"]')!.click());
+    act(() => root!.render(createElement(ShapeInspector, { shape, snap: DEFAULT_SNAP_GRID, snapOpen: false, workspace: coreOne, onUpdate: () => {}, onSnapChange: () => {}, onSnapOpenChange: () => {}, onGridfinitySplit, gridfinityFreePlates: 3 })));
+    const greyed = few.querySelector<HTMLInputElement>('[data-testid="gridfinity-split-own-plates"]')!;
+    expect(greyed.disabled).toBe(true);
+    expect(few.textContent).toContain("The 4 pieces need a build plate each, more than the design has free (3). Empty some build plates to use this switch.");
+    act(() => splitButton(few)!.click());
+    expect(made[1]).toEqual([false, false, false]);
+  });
+
+  it("offers no switch for one piece per build plate where the split has more pieces than a design holds plates", () => {
+    // 10 x 8 units on the 120 mm bed of the Voron 0.1: 2 x 2 units a piece, 20 pieces.
+    const voron = { ...DEFAULT_WORKPLANE_WORKSPACE, printer: "voron-0-1", width: 120, depth: 120 };
+    const panel = mount({ ...plate, width: 420, depth: 336, gridfinityLargePlate: true }, undefined, voron, { ...actions, gridfinityFreePlates: 12 });
+    expect(panel.textContent).toContain("into 20 plates that fit the Voron 0.1");
+    expect(panel.querySelector('[data-testid="gridfinity-split-own-plates"]')).toBeNull();
+  });
+
   it("splits straight once another plate can no longer be staggered, though the box was ticked, and greys the box out on a locked plate", () => {
     const made: boolean[] = [];
     const onGridfinitySplit = (staggered: boolean) => { made.push(staggered); };
@@ -408,9 +443,11 @@ describe("a Gridfinity baseplate's split to fit the printer (#1388)", () => {
   it("says the grid stays one plate where it fits the bed once the strips come off", () => {
     // 6 x 6 units with 20 mm of padding, 292 mm square, on the 256 mm bed of the A1.
     const a1 = { ...DEFAULT_WORKPLANE_WORKSPACE, printer: "bambu-lab-a1", width: 256, depth: 256 };
-    const panel = mount({ ...plate, width: 292, depth: 292, gridfinityPaddingBack: 20, gridfinityPaddingFront: 20, gridfinityPaddingLeft: 20, gridfinityPaddingRight: 20 }, undefined, a1, actions);
+    const panel = mount({ ...plate, width: 292, depth: 292, gridfinityPaddingBack: 20, gridfinityPaddingFront: 20, gridfinityPaddingLeft: 20, gridfinityPaddingRight: 20 }, undefined, a1, { ...actions, gridfinityFreePlates: 12 });
     expect(panel.textContent).toContain("into 4 plates that fit the Bambu Lab A1");
     act(() => panel.querySelector<HTMLInputElement>('[data-testid="gridfinity-split-strips"]')!.click());
+    // One piece needs no build plate of its own: no switch for it.
+    expect(panel.querySelector('[data-testid="gridfinity-split-own-plates"]')).toBeNull();
     expect(panel.textContent).toContain("Keeps the grid in one plate that fits the Bambu Lab A1 and cuts the padding of 14.2 mm or more off as strips");
     expect(panel.textContent).not.toContain("into 1 plates");
     // The hint about plates of the same size has no place where the grid is one plate.

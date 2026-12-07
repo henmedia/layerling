@@ -157,7 +157,7 @@ Når et design rummer mere, end én plade kan printe, for eksempel en æske med 
 - Med en valgt printer kontrolleres hvert legeme mod sin egen plade, og byggehøjden regnes fra det laveste legeme på den plade. En plade med et legeme, der ikke passer, viser sit tal med rødt.
 - I egenskaberne regnes X fra midten af legemets egen plade.
 
-Eksportvinduet tilbyder så {{ui:export.plates}}: alle plader i én fil, side om side som i designet; én fil pr. plade, samlet i en ZIP (STL, 3MF og OBJ); eller en enkelt plade, sat hvor den første plade er. En slicer åbner hver fil som én plade, så vil man printe pladerne efter hinanden, tager man filerne pr. plade. At flytte legemer mellem plader og fordele dem kan fortrydes; at tilføje, navngive, ordne og fjerne plader gemmes med designet, men fortrydes ikke.
+Eksportvinduet tilbyder så {{ui:export.plates}}: alle plader i én fil, side om side som i designet; én fil pr. plade, samlet i en ZIP (STL, 3MF og OBJ); eller en enkelt plade, sat hvor den første plade er. En slicer åbner hver fil som én plade, så vil man printe pladerne efter hinanden, tager man filerne pr. plade. I OrcaSlicer lægger “Arrange” i en 3MF med alle plader legemer, der ikke kan stå sammen på én plade, på hver sin plade. At flytte legemer mellem plader og fordele dem kan fortrydes; at tilføje, navngive, ordne og fjerne plader gemmes med designet, men fortrydes ikke.
 
 ## Gitter og snap
 
