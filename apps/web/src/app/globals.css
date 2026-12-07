@@ -3407,7 +3407,8 @@ html[data-theme="dark"] .dashboard-description-hint {
 }
 
 html[data-theme="dark"] .edge-modifier-quick-actions button:hover:not(:disabled),
-html[data-theme="dark"] .edge-modifier-footer button:hover:not(:disabled) {
+html[data-theme="dark"] .edge-modifier-footer button:hover:not(:disabled),
+html[data-theme="dark"] .edge-modifier-field.tool-roles button:hover:not(:disabled) {
   background: #43331f;
   border-color: #7a6450;
 }
@@ -3836,13 +3837,46 @@ html[data-theme="dark"] .shell-openings-summary {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 5px;
+  gap: 6px;
+  color: inherit;
+  font-weight: 400;
+}
+
+.edge-modifier-field.tool-roles .tool-role-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  line-height: 1.35;
+}
+
+.edge-modifier-field.tool-roles .tool-role-row strong {
+  font-weight: 700;
 }
 
 .edge-modifier-field.tool-roles button {
   display: inline-flex;
   align-items: center;
   gap: 6px;
+  margin-top: 2px;
+  min-height: 30px;
+  padding: 0 11px;
+  color: #745e48;
+  background: white;
+  border: 1px solid #d8c8b7;
+  border-radius: 7px;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.edge-modifier-field.tool-roles button:hover:not(:disabled) {
+  background: #f3e7d8;
+  border-color: #c9ae92;
+}
+
+.edge-modifier-field.tool-roles button:disabled {
+  cursor: default;
+  opacity: 0.55;
 }
 
 .edge-modifier-field select {
@@ -16140,6 +16174,7 @@ html[data-theme="dark"] .top-action-body .import-drop-zone,
 html[data-theme="dark"] .edge-modifier-target,
 html[data-theme="dark"] .edge-modifier-quick-actions button,
 html[data-theme="dark"] .edge-modifier-footer .secondary,
+html[data-theme="dark"] .edge-modifier-field.tool-roles button,
 html[data-theme="dark"] .edge-modifier-field select,
 html[data-theme="dark"] .magnet-pocket-panel .edge-modifier-field input[type="text"],
 html[data-theme="dark"] .split-axis-control button,

@@ -10184,6 +10184,7 @@ export function LayerlingEditor({
     const shape = shapesRef.current.find((candidate) => candidate.id === id);
     return shape ? displayShapeName(shape) : "";
   };
+  const shapeColorById = (id: string) => shapesRef.current.find((candidate) => candidate.id === id)?.color;
 
   const startPunchTool = useCallback(() => {
     if (punchTool) {
@@ -25871,8 +25872,10 @@ export function LayerlingEditor({
       ) : null}
       {cutOutTool ? (
         <CutOutPanel
-          partName={shapesRef.current.find((shape) => shape.id === cutOutTool.partId)?.name ?? ""}
-          hostName={shapesRef.current.find((shape) => shape.id === cutOutTool.hostId)?.name ?? ""}
+          partName={shapeNameById(cutOutTool.partId)}
+          hostName={shapeNameById(cutOutTool.hostId)}
+          partColor={shapeColorById(cutOutTool.partId)}
+          hostColor={shapeColorById(cutOutTool.hostId)}
           clearance={cutOutTool.clearance}
           keepBoth={cutOutTool.keepBoth}
           workspace={workspaceSettings}
@@ -25889,6 +25892,8 @@ export function LayerlingEditor({
         <PunchPanel
           punchName={shapeNameById(punchTool.punchId)}
           targetName={shapeNameById(punchTool.targetId)}
+          punchColor={shapeColorById(punchTool.punchId)}
+          targetColor={shapeColorById(punchTool.targetId)}
           axis={punchTool.axis}
           clearance={punchTool.clearance}
           workspace={workspaceSettings}

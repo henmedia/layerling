@@ -22,6 +22,8 @@ const CUT_OUT_STEP = 0.05;
 export function CutOutPanel({
   partName,
   hostName,
+  partColor,
+  hostColor,
   clearance,
   keepBoth,
   workspace,
@@ -35,6 +37,8 @@ export function CutOutPanel({
 }: {
   partName: string;
   hostName: string;
+  partColor?: string;
+  hostColor?: string;
   clearance: number;
   keepBoth: boolean;
   workspace: WorkplaneWorkspaceSettings;
@@ -68,9 +72,15 @@ export function CutOutPanel({
       </div>
 
       <div className="edge-modifier-field tool-roles">
-        <span>{t(keepBoth ? "cutOut.cutter" : "cutOut.part")}: <strong>{partName}</strong></span>
-        <span>{t("cutOut.host")}: <strong>{hostName}</strong></span>
-        <button type="button" className="secondary" disabled={busy} onClick={onSwap}>
+        <span className="tool-role-row">
+          <span className="outliner-swatch" style={partColor ? { backgroundColor: partColor } : undefined} aria-hidden="true" />
+          <span>{t(keepBoth ? "cutOut.cutter" : "cutOut.part")}: <strong>{partName}</strong></span>
+        </span>
+        <span className="tool-role-row">
+          <span className="outliner-swatch" style={hostColor ? { backgroundColor: hostColor } : undefined} aria-hidden="true" />
+          <span>{t("cutOut.host")}: <strong>{hostName}</strong></span>
+        </span>
+        <button type="button" className="secondary" disabled={busy} title={t("cutOut.swapTooltip")} onClick={onSwap}>
           <ArrowLeftRight size={16} /> {t("cutOut.swap")}
         </button>
       </div>

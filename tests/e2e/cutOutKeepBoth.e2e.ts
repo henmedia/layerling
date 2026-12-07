@@ -55,7 +55,7 @@ describe("the Keep both pieces switch", () => {
     root = createRoot(container);
     act(() => {
       root!.render(createElement(CutOutPanel, {
-        partName: "Cutter", hostName: "Fuselage", clearance: 0, keepBoth, workspace: DEFAULT_WORKPLANE_WORKSPACE, busy: false, error: null,
+        partName: "Cutter", hostName: "Fuselage", partColor: "#22aa44", hostColor: "#d41721", clearance: 0, keepBoth, workspace: DEFAULT_WORKPLANE_WORKSPACE, busy: false, error: null,
         onClearanceChange: () => {}, onKeepBothChange, onSwap: () => {}, onApply: () => {}, onCancel: () => {},
       }));
     });
@@ -64,10 +64,16 @@ describe("the Keep both pieces switch", () => {
   const checkbox = (panel: HTMLElement) =>
     [...panel.querySelectorAll<HTMLLabelElement>("label")].find((label) => label.textContent === "Keep both pieces")!.querySelector<HTMLInputElement>("input")!;
 
-  it("is off at first and names the part that stays", () => {
+  it("is off at first and names the body that stays", () => {
     const panel = mount(false);
     expect(checkbox(panel).checked).toBe(false);
-    expect(panel.textContent).toContain("Part (stays): Cutter");
+    expect(panel.textContent).toContain("Stays as it is: Cutter");
+    expect(panel.textContent).toContain("Gets the cavity: Fuselage");
+    const swatches = panel.querySelectorAll<HTMLSpanElement>(".tool-roles .outliner-swatch");
+    expect(swatches).toHaveLength(2);
+    const swapButton = panel.querySelector<HTMLButtonElement>(".tool-roles button.secondary");
+    expect(swapButton?.textContent?.trim()).toBe("Swap");
+    expect(swapButton?.title).toBe("Swap which body stays and which gets the cavity");
   });
 
   it("hands its state on and names the cutting shape when it is on", () => {

@@ -101,6 +101,26 @@
   },
   {
     "topic": {
+      "de": "Formen und Werkzeuge",
+      "en": "Shapes and tools",
+      "ar": "الأشكال والأدوات"
+    },
+    "title": {
+      "de": "Klarere Rollen bei Passend ausschneiden und Stanzen",
+      "en": "Clearer roles in Cut out and Punch",
+      "ar": "أدوار أوضح في القطع والتثقيب"
+    },
+    "body": {
+      "de": "Beide Werkzeugfenster zeigen jeden Körper jetzt mit seinem Farbpunkt und fettem Namen in normaler Schrift. Bei „Passend ausschneiden“ heißen die Rollen „Bleibt, wie er ist“ und „Bekommt die Aussparung“, und „Tauschen“ ist ein deutlicher Knopf mit Hinweis.",
+      "en": "Both tool windows now show each body with its colour dot and bold name in normal text. Cut out names the roles Stays as it is and Gets the cavity, and Swap is a bordered button with a tooltip.",
+      "ar": "تعرض كلتا نافذتي الأداتين الآن كل جسم مع نقطته اللونية واسمه بخط عريض ونص عادي. في «قطع» أصبحت الأدوار «يبقى كما هو» و«يحصل على التجويف»، وصار «تبديل» زرًا واضحًا مع تلميح."
+    },
+    "guide": {
+      "section": "cutOut"
+    }
+  },
+  {
+    "topic": {
       "de": "Wall-System",
       "en": "Wall-System",
       "ar": "Wall-System"
