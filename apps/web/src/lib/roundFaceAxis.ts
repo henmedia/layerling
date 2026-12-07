@@ -180,38 +180,91 @@ function roundFaceFromGraph(graph: RoundFaceGraph, positions: ArrayLike<number>,
   /**
    * The round part the click is on, without the flat faces that run on from it without a bend: the straight sides of a
    * capsule, the faces of a box beside a rounded edge (Discussion #2497). They stand square to the axis as the round
-   * part does and were grown into it, so its corners lay on no circle. A flat strip far wider across the axis than the
-   * facet clicked on ends the round part; of what is left only the part joined to the click counts, so the far end of
-   * a capsule is not taken along.
+   * part does and were grown into it, so its corners lay on no circle.
+   *
+   * The face is cut into flat strips, each a run of joined triangles of one direction. Where two strips meet, how far
+   * their normals turn against how wide they are across the axis gives the radius the face has there: on a round part
+   * the same at every seam, whether its facets are wide or narrow, but far larger where a flat face runs on. From the
+   * strip clicked on, strips are taken in across seams of about the radius at its own seam that curves most, so the
+   * far end of a capsule, past its straight sides, is not taken along.
    */
-  const withoutWideStrips = (triangles: number[], axis: Vec) => {
-    const strips = facetStrips(positions, normals, triangles, axis);
-    const own = strips.stripOf.get(hitTriangle);
-    if (own === undefined) return null;
-    const limit = Math.max(strips.widths[own] * WIDE_STRIP, 1e-9);
-    if (!strips.widths.some((width) => width > limit)) return null;
-    const kept = (triangle: number) => {
-      const strip = strips.stripOf.get(triangle);
-      return strip !== undefined && strips.widths[strip] <= limit;
-    };
-    stamp = seen.stamp += 1;
-    const part = [hitTriangle];
-    mark[hitTriangle] = stamp;
-    const queue = [hitTriangle];
-    while (queue.length) {
-      const triangle = queue.pop() as number;
-      for (let corner = 0; corner < 3; corner += 1) {
-        const id = cornerId[triangle * 3 + corner];
-        for (let at = start[id]; at < start[id + 1]; at += 1) {
-          const other = around[at];
-          if (mark[other] === stamp || !kept(other)) continue;
-          mark[other] = stamp;
-          part.push(other);
-          queue.push(other);
+  const roundPartOf = (triangles: number[], axis: Vec) => {
+    const inFace = new Set(triangles);
+    const stripOf = new Map<number, number>();
+    const stripNormals: Vec[] = [];
+    const widths: number[] = [];
+    const members: number[][] = [];
+    for (const first of triangles) {
+      if (stripOf.has(first)) continue;
+      const strip = members.length;
+      const normal = normalAt(normals, first);
+      const side = cross(axis, normal);
+      let low = Infinity;
+      let high = -Infinity;
+      const list = [first];
+      stripOf.set(first, strip);
+      for (let next = 0; next < list.length; next += 1) {
+        const triangle = list[next];
+        for (let corner = 0; corner < 3; corner += 1) {
+          const o = triangle * 9 + corner * 3;
+          const across = positions[o] * side.x + positions[o + 1] * side.y + positions[o + 2] * side.z;
+          low = Math.min(low, across);
+          high = Math.max(high, across);
+          const id = cornerId[triangle * 3 + corner];
+          for (let at = start[id]; at < start[id + 1]; at += 1) {
+            const other = around[at];
+            if (stripOf.has(other) || !inFace.has(other)) continue;
+            if (normals[other * 3] * normal.x + normals[other * 3 + 1] * normal.y + normals[other * 3 + 2] * normal.z < SAME_FACET) continue;
+            stripOf.set(other, strip);
+            list.push(other);
+          }
         }
       }
+      stripNormals.push(normal);
+      widths.push(high - low);
+      members.push(list);
     }
-    if (part.length >= triangles.length) return null;
+    if (members.length < 3) return null;
+    // The seams between strips, with the radius the face has there.
+    const seams = members.map(() => new Map<number, number>());
+    members.forEach((list, strip) => {
+      for (const triangle of list) {
+        for (let corner = 0; corner < 3; corner += 1) {
+          const id = cornerId[triangle * 3 + corner];
+          for (let at = start[id]; at < start[id + 1]; at += 1) {
+            const other = stripOf.get(around[at]);
+            if (other === undefined || other === strip || seams[strip].has(other)) continue;
+            const a = stripNormals[strip];
+            const b = stripNormals[other];
+            const turn = Math.acos(Math.min(1, Math.max(-1, a.x * b.x + a.y * b.y + a.z * b.z)));
+            const radius = turn > 1e-9 ? (widths[strip] + widths[other]) / (4 * Math.sin(turn / 2)) : Infinity;
+            seams[strip].set(other, radius);
+            seams[other].set(strip, radius);
+          }
+        }
+      }
+    });
+    const own = stripOf.get(hitTriangle);
+    if (own === undefined) return null;
+    // The radius at each strip's most curved seam: on a round part about the same for every strip.
+    const tightest = seams.map((list) => Math.min(...list.values()));
+    const reference = tightest[own];
+    if (!Number.isFinite(reference) || !(reference > 0)) return null;
+    const near = (radius: number) => radius <= reference * SEAM_RADIUS_SPREAD && radius >= reference / SEAM_RADIUS_SPREAD;
+    const taken = new Set([own]);
+    const queue = [own];
+    while (queue.length) {
+      const strip = queue.pop() as number;
+      seams[strip].forEach((radius, other) => {
+        // A straight side has two seams alike to the facets beside it, but those curve far more at their other seam: it
+        // and the two facets lie on a circle, as every isosceles trapezoid does, and were taken for a round face.
+        if (taken.has(other) || !near(radius) || !near(tightest[other])) return;
+        taken.add(other);
+        queue.push(other);
+      });
+    }
+    if (taken.size === members.length) return null;
+    const part = [...taken].flatMap((strip) => members[strip]);
     const refined = leastNormalDirection(normals, areas, part, axis);
     return refined ? asRound(part, refined) : null;
   };
@@ -227,7 +280,7 @@ function roundFaceFromGraph(graph: RoundFaceGraph, positions: ArrayLike<number>,
       axis = refined;
       triangles = grow(axis);
     }
-    return asRound(triangles, axis) ?? withoutWideStrips(triangles, axis);
+    return asRound(triangles, axis) ?? roundPartOf(triangles, axis);
   };
 
   const found = fromSeed(seed);
@@ -294,38 +347,12 @@ function widestFacetSpan(positions: ArrayLike<number>, normals: Float64Array, tr
   return strips.reduce((widest, strip) => Math.max(widest, strip.high - strip.low), 0);
 }
 
-/** A flat strip this many times wider across the axis than the facet clicked on is no facet of the same round face. */
-const WIDE_STRIP = 3;
-
 /**
- * The triangles sorted into flat strips - neighbours or not, those of one direction are one - and how wide each strip
- * is across the axis, in the face's own plane.
+ * How much the radius at a seam between two strips may differ from the radius at the clicked strip's most curved seam
+ * for both to belong to one round face. A flat face running on from a round part without a bend gives a seam of a far
+ * larger radius, already when it is a third of a facet wide.
  */
-function facetStrips(positions: ArrayLike<number>, normals: Float64Array, triangles: number[], axis: Vec) {
-  const directions: Vec[] = [];
-  const low: number[] = [];
-  const high: number[] = [];
-  const stripOf = new Map<number, number>();
-  for (const triangle of triangles) {
-    const normal = normalAt(normals, triangle);
-    let strip = directions.findIndex((entry) => entry.x * normal.x + entry.y * normal.y + entry.z * normal.z >= SAME_FACET);
-    if (strip < 0) {
-      strip = directions.length;
-      directions.push(normal);
-      low.push(Infinity);
-      high.push(-Infinity);
-    }
-    stripOf.set(triangle, strip);
-    const side = cross(axis, directions[strip]);
-    for (let corner = 0; corner < 9; corner += 3) {
-      const o = triangle * 9 + corner;
-      const across = positions[o] * side.x + positions[o + 1] * side.y + positions[o + 2] * side.z;
-      low[strip] = Math.min(low[strip], across);
-      high[strip] = Math.max(high[strip], across);
-    }
-  }
-  return { stripOf, widths: low.map((value, strip) => high[strip] - value) };
-}
+const SEAM_RADIUS_SPREAD = 1.3;
 
 /** How many flat strips of different direction the triangles make up. */
 function distinctFacets(normals: Float64Array, triangles: number[]) {

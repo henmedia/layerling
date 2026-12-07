@@ -15,6 +15,9 @@ import {
   roundArcsOfEdgePath,
   roundEdgeMeasure,
 } from "@/lib/tapeCircle";
+import { createSlotGeometry } from "@/lib/slotGeometry";
+import { fastEdgesGeometry } from "@/lib/fastEdgesGeometry";
+import { chainTapeLineSegments } from "@/components/workplane/viewportTape";
 
 /** A ring of `count` points on a circle, as a display edge has them; `closed` repeats the first point at the end. */
 function ring(center: THREE.Vector3, radius: number, count: number, closed = true, normal = new THREE.Vector3(0, 1, 0), span = Math.PI * 2) {
@@ -300,6 +303,36 @@ describe("the round stretches of an edge, for Point to point (Discussion #2497)"
     expect(roundArcsOfEdgePath(rectangle)).toEqual([]);
     expect(roundArcsOfEdgePath(ring(new THREE.Vector3(), 5, 6))).toEqual([]);
     expect(roundArcsOfEdgePath([new THREE.Vector3(0, 0, 0), new THREE.Vector3(1, 0, 0), new THREE.Vector3(2, 0, 0), new THREE.Vector3(3, 0, 0)])).toEqual([]);
+  });
+
+  it("finds each end once, wherever a closed outline begins (Antigravity on #2497)", () => {
+    for (const steps of [4, 6, 12]) {
+      const ring = capsuleOutline(10, 10, steps);
+      for (let start = 0; start < ring.length; start += 1) {
+        const turned = [...ring.slice(start), ...ring.slice(0, start)];
+        turned.push(turned[0].clone());
+        const centres = roundArcsOfEdgePath(turned).map((arc) => Math.round(arc.center.x)).sort((a, b) => a - b);
+        expect(centres, `steps ${steps}, start ${start}`).toEqual([-10, 10]);
+      }
+    }
+  });
+
+  it("finds the ends of coarse capsules from their drawn edges", () => {
+    for (const sides of [8, 10, 12, 16, 18, 24, 48]) {
+      const geometry = createSlotGeometry({ width: 40, depth: 20, height: 10, sides });
+      const edges = fastEdgesGeometry(geometry, 25).getAttribute("position");
+      const segments: Array<[THREE.Vector3, THREE.Vector3]> = [];
+      for (let index = 0; index + 1 < edges.count; index += 2) {
+        segments.push([new THREE.Vector3().fromBufferAttribute(edges, index), new THREE.Vector3().fromBufferAttribute(edges, index + 1)]);
+      }
+      const arcs = chainTapeLineSegments(segments, 47).flatMap((path) => (roundEdgeMeasure(path)?.full ? [] : roundArcsOfEdgePath(path)));
+      // Two ends, at the top and at the bottom.
+      expect(arcs, `sides ${sides}`).toHaveLength(4);
+      arcs.forEach((arc) => {
+        expect(Math.abs(arc.center.x)).toBeCloseTo(10, 3);
+        expect(arc.center.z).toBeCloseTo(0, 3);
+      });
+    }
   });
 
   it("finds a tilted arc far from the origin", () => {

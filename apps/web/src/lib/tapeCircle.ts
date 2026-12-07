@@ -267,7 +267,6 @@ const ARC_STEP_SPREAD = 1.5;
  * radius and plane of its circle.
  */
 export function roundArcsOfEdgePath(points: readonly THREE.Vector3[]) {
-  const arcs: Array<{ center: THREE.Vector3; radius: number; normal: THREE.Vector3 }> = [];
   const fits = (run: readonly THREE.Vector3[]) => {
     const circle = circleOfEdgePoints(run);
     if (!circle) return null;
@@ -286,20 +285,32 @@ export function roundArcsOfEdgePath(points: readonly THREE.Vector3[]) {
     if (longest > shortest * ARC_STEP_SPREAD) return null;
     return { circle, turn };
   };
+  // A closed path may begin anywhere, also inside an arc: it is read round twice, so an arc across its start is found
+  // whole, and of the runs found more than once only the longest is kept (Antigravity on #2497).
+  const extent = points.reduce((most, point) => Math.max(most, point.distanceTo(points[0])), 0);
+  const closed = points.length > 4 && points[0].distanceTo(points[points.length - 1]) <= Math.max(1e-6, extent * 1e-6);
+  const ring = closed ? points.slice(0, -1) : points;
+  const count = ring.length;
+  const walk = closed ? [...ring, ...ring] : ring;
+  const runs: Array<{ from: number; to: number; circle: NonNullable<ReturnType<typeof circleOfEdgePoints>> }> = [];
   let from = 0;
-  while (from + 3 < points.length) {
-    if (!fits(points.slice(from, from + 4))) {
+  while (from + 3 < walk.length && from < count) {
+    if (!fits(walk.slice(from, from + 4))) {
       from += 1;
       continue;
     }
     let to = from + 4;
-    while (to < points.length && fits(points.slice(from, to + 1))) to += 1;
-    const found = fits(points.slice(from, to));
-    if (found && found.turn >= ARC_MIN_TURN) arcs.push(found.circle);
+    while (to < walk.length && (!closed || to - from < count) && fits(walk.slice(from, to + 1))) to += 1;
+    const found = fits(walk.slice(from, to));
+    if (found && found.turn >= ARC_MIN_TURN) runs.push({ from, to, circle: found.circle });
     // The last corner of one arc may be the first of the next, where two arcs meet without a straight side between.
     from = to - 1;
   }
-  return arcs;
+  const covered = (inner: { from: number; to: number }, outer: { from: number; to: number }) =>
+    [0, count, -count].some((shift) => outer.from <= inner.from + shift && inner.to + shift <= outer.to);
+  return runs
+    .filter((run, index) => !closed || !runs.some((other, at) => at !== index && covered(run, other) && (!covered(other, run) || at < index)))
+    .map((run) => run.circle);
 }
 
 /**

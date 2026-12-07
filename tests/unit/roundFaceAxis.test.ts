@@ -193,6 +193,87 @@ describe("the round end of a capsule (Discussion #2497)", () => {
     expect(radii[1] / radii[0]).toBeCloseTo(2, 1);
   });
 
+  it("finds both ends of coarse capsules, whose straight sides are only a few facets wide (Antigravity on #2497)", () => {
+    for (const [sides, width] of [[8, 40], [12, 35], [16, 30], [32, 24]] as const) {
+      const coarse = createSlotGeometry({ width, depth: 20, height: 10, sides }).toNonIndexed().getAttribute("position").array as Float32Array;
+      for (const end of [1, -1]) {
+        const found = roundFaceTriangles(coarse, wallNear(coarse, end * width / 2, 0));
+        expect(found, `sides ${sides}, width ${width}, end ${end}`).not.toBeNull();
+        expect(found!.axis.point.x).toBeCloseTo(end * (width / 2 - 10), 3);
+        expect(found!.axis.point.z).toBeCloseTo(0, 3);
+      }
+    }
+    const tapered = createSlotGeometry({ width: 40, depth: 20, height: 10, sides: 8, slotEndRatio: 0.75 }).toNonIndexed().getAttribute("position").array as Float32Array;
+    expect(roundFaceTriangles(tapered, wallNear(tapered, 20, 0))).not.toBeNull();
+    expect(roundFaceTriangles(tapered, wallNear(tapered, -20, 0))).not.toBeNull();
+  });
+
+  /** Corners of an outline in x and y, closed: an arc of `steps` sides about a centre from one angle to another, in degrees. */
+  const arc = (cx: number, cy: number, radius: number, from: number, to: number, steps: number): [number, number][] =>
+    Array.from({ length: steps + 1 }, (_, step) => {
+      const angle = ((from + ((to - from) * step) / steps) * Math.PI) / 180;
+      return [cx + Math.cos(angle) * radius, cy + Math.sin(angle) * radius];
+    });
+  /** Strips along z over a closed profile in x and y, two triangles for each side. */
+  const strips = (profile: [x: number, y: number][], length: number) => new Float64Array(profile.slice(1).flatMap(([x1, y1], index) => {
+    const [x0, y0] = profile[index];
+    return [x0, y0, 0, x0, y0, length, x1, y1, length, x0, y0, 0, x1, y1, length, x1, y1, 0];
+  }));
+  /** The strip triangles' index of the side from corner `index` of a profile to the next. */
+  const sideTriangle = (index: number) => index * 2;
+
+  it("finds a rounded corner of a box, also with three facets", () => {
+    // Two facets are not enough: they are two strips beside a flat face, as a double chamfer is (Discussion #2338).
+    for (const steps of [3, 6]) {
+      const outline: [number, number][] = [
+        ...arc(2, 2, 3, 0, 90, steps), ...arc(-2, 2, 3, 90, 180, steps), ...arc(-2, -2, 3, 180, 270, steps), ...arc(2, -2, 3, 270, 360, steps),
+      ];
+      outline.push(outline[0]);
+      const positions = strips(outline, 10);
+      const found = roundFaceTriangles(positions, sideTriangle(Math.floor(steps / 2)));
+      expect(found, `steps ${steps}`).not.toBeNull();
+      expect(found!.axis.point.x).toBeCloseTo(2, 3);
+      expect(found!.axis.point.y).toBeCloseTo(2, 3);
+      expect(found!.axis.radius).toBeCloseTo(3, 3);
+      // A flat side of it is no round face.
+      expect(roundFaceTriangles(positions, sideTriangle(steps))).toBeNull();
+    }
+  });
+
+  it("tells apart two rounded corners that face the same way (Antigravity on #2497)", () => {
+    // A step: corner A at the lower right, an inner fillet, corner B at the upper right, both turning from 0 to 90 degrees.
+    const outline: [number, number][] = [
+      [0, 0], [40, 0], ...arc(36, 16, 4, 0, 90, 6), ...arc(24, 24, 4, 270, 180, 6), ...arc(16, 36, 4, 0, 90, 6), [0, 40], [0, 0],
+    ];
+    const positions = strips(outline, 10);
+    const cornerA = roundFaceTriangles(positions, sideTriangle(2 + 2));
+    expect(cornerA).not.toBeNull();
+    expect(cornerA!.axis.point.x).toBeCloseTo(36, 3);
+    expect(cornerA!.axis.point.y).toBeCloseTo(16, 3);
+    const cornerB = roundFaceTriangles(positions, sideTriangle(2 + 7 + 7 + 2));
+    expect(cornerB!.axis.point.x).toBeCloseTo(16, 3);
+    expect(cornerB!.axis.point.y).toBeCloseTo(36, 3);
+  });
+
+  it("finds a round end with narrow facets where it meets the straight sides", () => {
+    // The end turns 3, 29, 29, 29, 29, 29, 29 and 3 degrees, as a tessellation may cut it.
+    const turns = [3, 29, 29, 29, 29, 29, 29, 3];
+    const end: [number, number][] = [[10, -10]];
+    let angle = -90;
+    for (const turn of turns) {
+      angle += turn;
+      end.push([10 + 10 * Math.cos((angle * Math.PI) / 180), 10 * Math.sin((angle * Math.PI) / 180)]);
+    }
+    const outline: [number, number][] = [[-10, -10], ...end, [-10, 10], [-10, -10]];
+    const positions = strips(outline, 10);
+    for (let side = 1; side <= turns.length; side += 1) {
+      const found = roundFaceTriangles(positions, sideTriangle(side));
+      expect(found, `side ${side}`).not.toBeNull();
+      expect(found!.axis.point.x).toBeCloseTo(10, 3);
+      expect(found!.axis.point.y).toBeCloseTo(0, 3);
+    }
+  });
+
   it("finds a capsule's end by a point, as the MCP action names it", () => {
     const positions = capsule(40, 20, 0, new THREE.Vector3());
     const vertices: number[][] = [];

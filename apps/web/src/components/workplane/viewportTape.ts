@@ -32,7 +32,11 @@ export function tapeAttachmentFromWorld(state: ThreeState, shapeId: string, worl
   };
 }
 
-export function chainTapeLineSegments(segments: Array<[THREE.Vector3, THREE.Vector3]>) {
+/**
+ * Line segments chained into paths where they run on, turning less than `tangentDegrees` from one to the next. The
+ * search for arcs chains a coarse round edge too, whose sides turn further (Antigravity on #2497).
+ */
+export function chainTapeLineSegments(segments: Array<[THREE.Vector3, THREE.Vector3]>, tangentDegrees = 20) {
   if (segments.length <= 1) return segments.map(([a, b]) => [a, b]);
   const bounds = new THREE.Box3();
   segments.forEach(([a, b]) => {
@@ -40,7 +44,7 @@ export function chainTapeLineSegments(segments: Array<[THREE.Vector3, THREE.Vect
     bounds.expandByPoint(b);
   });
   const tolerance = Math.max(1e-6, bounds.getSize(new THREE.Vector3()).length() * 1e-5);
-  const tangentLimit = Math.cos(THREE.MathUtils.degToRad(20));
+  const tangentLimit = Math.cos(THREE.MathUtils.degToRad(tangentDegrees));
   const unused = new Set(segments.map((_, index) => index));
   const paths: THREE.Vector3[][] = [];
 
@@ -294,13 +298,43 @@ function tapePathRims(paths: THREE.Vector3[][]) {
   return rims;
 }
 
-const tapeArcCache = new WeakMap<THREE.Vector3[][], Array<{ center: THREE.Vector3; radius: number; normal: THREE.Vector3 }>>();
+/** How far the sides of a round edge may turn for the search for arcs to chain them, a little over ARC_MAX_STEP. */
+const ARC_CHAIN_DEGREES = 47;
+
+const tapeArcCache = new WeakMap<THREE.Object3D, { key: string; arcs: Array<{ center: THREE.Vector3; radius: number; normal: THREE.Vector3 }> }>();
+
+/**
+ * The round stretches of a line's edges that are no whole circle, in world space, kept while the line and its matrix
+ * stay as they are. Its segments are chained here again, further round than for the tape measure, so the end of a
+ * capsule of eight or twelve sides is one path too.
+ */
+function tapeLineArcs(child: THREE.Line, position: THREE.BufferAttribute | THREE.InterleavedBufferAttribute) {
+  const key = `${child.geometry.uuid}:${(position as THREE.BufferAttribute).version ?? 0}:${position.count}:${child.matrixWorld.elements.join(",")}`;
+  const cached = tapeArcCache.get(child);
+  if (cached && cached.key === key) return cached.arcs;
+  let paths: THREE.Vector3[][];
+  if ((child as THREE.LineSegments).isLineSegments) {
+    const segments: Array<[THREE.Vector3, THREE.Vector3]> = [];
+    for (let index = 0; index + 1 < position.count; index += 2) {
+      segments.push([
+        new THREE.Vector3().fromBufferAttribute(position, index).applyMatrix4(child.matrixWorld),
+        new THREE.Vector3().fromBufferAttribute(position, index + 1).applyMatrix4(child.matrixWorld),
+      ]);
+    }
+    paths = chainTapeLineSegments(segments, ARC_CHAIN_DEGREES);
+  } else {
+    paths = tapeWorldPaths(child, position);
+  }
+  const arcs = paths.flatMap((points) => (roundEdgeMeasure(points)?.full ? [] : roundArcsOfEdgePath(points)));
+  tapeArcCache.set(child, { key, arcs });
+  return arcs;
+}
 
 /**
  * The centres of the round stretches of the bodies' edges that are no whole circle (Discussion #2497): the ends of a
  * capsule, a rounded corner. "Point to point" offers them, so the end of a capsule can be put over the end of another
  * or over the tip of a cone. Only those within `reach` pixels of the pointer, and none a body hides or the section view
- * cuts away. The arcs are kept with the edge paths, which stay while the line and its matrix do.
+ * cuts away.
  */
 export function tapeArcCentres(state: ThreeState, shapeIds: readonly string[], clientX: number, clientY: number, reach: number) {
   const found: Array<{ shapeId: string; point: THREE.Vector3 }> = [];
@@ -321,13 +355,7 @@ export function tapeArcCentres(state: ThreeState, shapeIds: readonly string[], c
       if (!(child instanceof THREE.Line) || !child.visible) return;
       const position = child.geometry.getAttribute("position");
       if (!position || position.count < 4) return;
-      const paths = tapeWorldPaths(child, position);
-      let arcs = tapeArcCache.get(paths);
-      if (!arcs) {
-        arcs = paths.flatMap((points) => (roundEdgeMeasure(points)?.full ? [] : roundArcsOfEdgePath(points)));
-        tapeArcCache.set(paths, arcs);
-      }
-      arcs.forEach((arc) => {
+      tapeLineArcs(child, position).forEach((arc) => {
         if (!nearPointer(arc.center)) return;
         if (state.sectionPlane && state.sectionPlane.distanceToPoint(arc.center) < -0.001) return;
         if (!worldPointHidden(arc.center, state)) found.push({ shapeId, point: arc.center });
