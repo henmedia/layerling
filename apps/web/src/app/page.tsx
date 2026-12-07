@@ -3351,15 +3351,18 @@ export default function Home() {
     let emptyFolderPaths: string[][] = [];
     let shapes = { added: 0, skipped: 0 };
     let bytes: Uint8Array;
+    let backupZip: Awaited<ReturnType<typeof loadBackupZip>>;
     try {
       bytes = new Uint8Array(await file.arrayBuffer());
+      // The ZIP code may fail to load (offline, a newer release on the server): the backup is then not read either.
+      backupZip = await loadBackupZip();
     } catch {
       setDashboardNotice(t("notice.backupNotReadable", { name: file.name }));
       return;
     }
     // The settings the backup brings (Discussion #1678): asked before anything is restored. The box is ticked when this
     // browser has no default of its own yet, as after a new computer or lost browser data.
-    const { listBackupDesigns, readBackupDesign, unpackBackupFolders, unpackBackupSettingsText } = await loadBackupZip();
+    const { listBackupDesigns, readBackupDesign, unpackBackupFolders, unpackBackupSettingsText } = backupZip;
     const backupSettingsText = unpackBackupSettingsText(bytes);
     const backupSettings = backupSettingsText ? parseSettingsFile(backupSettingsText) : null;
     let settingsNote = "";
@@ -3665,7 +3668,16 @@ export default function Home() {
     async (files: File[], fileHandle?: LylFileHandle) => {
       if (!files.length) return;
       const zips = files.filter((file) => isBackupFileName(file.name));
-      const zipHoldsDesigns = zips.length ? (await loadBackupZip()).zipHoldsDesigns : () => false;
+      let zipHoldsDesigns: (bytes: Uint8Array) => boolean = () => false;
+      if (zips.length) {
+        try {
+          zipHoldsDesigns = (await loadBackupZip()).zipHoldsDesigns;
+        } catch {
+          // The ZIP code did not load (offline, a newer release on the server): a ZIP cannot be told from a backup now.
+          setDashboardNotice(t("notice.backupNotReadable", { name: zips[0].name }));
+          return;
+        }
+      }
       const zipContents = await Promise.all(zips.map(async (file) => zipHoldsDesigns(new Uint8Array(await file.arrayBuffer()))));
       const backups = zips.filter((_, index) => zipContents[index]);
       if (backups.length) {

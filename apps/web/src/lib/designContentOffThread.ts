@@ -1,7 +1,10 @@
 import { BUILD_ID, buildsDiffer, isBuildMessage, reportWorkerBuild } from "@/lib/buildStamp";
 
-/** The same on the page, where no worker does it: its ZIP code is loaded then. */
-const designContentOnPage = (bytes: Uint8Array) => import("@/lib/designContent").then(({ designContentOf }) => designContentOf(bytes));
+/**
+ * The same on the page, where no worker does it: its ZIP code is loaded then. Should that fail, the package counts as
+ * it is, as one that cannot be unpacked does: the backup is kept all the same, at worst one that holds nothing new.
+ */
+const designContentOnPage = (bytes: Uint8Array) => import("@/lib/designContent").then(({ designContentOf }) => designContentOf(bytes), () => bytes);
 
 /**
  * designContentOf in a worker of its own, so a backup of a large design does not hold up the page while its package is
