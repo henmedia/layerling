@@ -190,10 +190,13 @@ export function archPartParams(fields: ArchPartFields): ArchPartParams {
 
 /**
  * The widest bars a part takes: 3 mm, and on a large part twice the width its bars have by themselves, which is already
- * beyond 3 mm from a smaller side of about 71 mm on.
+ * beyond 3 mm from a smaller side of about 71 mm on. Under 15 mm it is a fifth of the smaller side (never under 1 mm):
+ * wider bars stood out of the frame on some parts.
  */
 export function archPartBarWidthMax(params: Pick<ArchPartParams, "w" | "h">): number {
-  return Math.min(ARCH_PART_LIMITS.barWidth[1], Math.max(3, Math.ceil(2 * archPartAutoBarWidth(params))));
+  const large = 2 * archPartAutoBarWidth(params);
+  if (large > 3) return Math.min(ARCH_PART_LIMITS.barWidth[1], Math.ceil(large));
+  return Math.min(3, Math.max(1, Math.min(params.w, params.h) / 5));
 }
 
 /**
@@ -228,8 +231,13 @@ export const ARCH_PART_BAR_MODELS: ReadonlySet<string> = new Set([
   "fabrik_nebentuer_faecher", "fabrikfenster_stichbogen", "industrietor_schiebe", "sheddach_oberlicht",
   "western_falsefront", "western_verandatuere", "western_sprossenfenster", "spitzbogenfenster",
   "gotik_zwillingslanzette", "gotik_rosette", "rundbogenfenster", "sprossenfenster_laeden", "blumenkastenfenster",
-  "rundfenster", "oberlichttuer", "erker", "satteldachgaube", "spitzgaube", "rundgaube", "schleppgaube",
+  "rundfenster", "oberlichttuer", "stadthaustuer_quader_oberlicht", "erker", "satteldachgaube", "spitzgaube", "rundgaube", "schleppgaube",
 ]);
+
+/** Whether the bar width changes the part as it is set: the town house door has bars only in a divided skylight. */
+export function archPartShowsBarWidth(model: ArchPartModel, panes: number): boolean {
+  return ARCH_PART_BAR_MODELS.has(model.id) && (model.id !== "stadthaustuer_quader_oberlicht" || panes >= 2);
+}
 
 /** Which of the settings mean something for this model. */
 export function archPartOffers(model: ArchPartModel) {

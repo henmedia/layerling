@@ -367,16 +367,23 @@ describe("building parts (archPart)", () => {
     expect(archPartParams({ ...large, archPartBarWidth: 8 }).barWidth).toBe(8);
     expect(archPartParams({ ...large, archPartBarWidth: 30 }).barWidth).toBe(13);
     expect(archPartBarWidthMax({ w: 400, h: 400 })).toBe(ARCH_PART_LIMITS.barWidth[1]);
+    // A tiny part takes less, so its bars stay inside the frame; 1 mm is always possible.
+    expect(archPartBarWidthMax({ w: 12, h: 8 })).toBeCloseTo(1.6);
+    expect(archPartBarWidthMax({ w: 2, h: 2 })).toBe(1);
+    expect(archPartBarWidthMax({ w: 15, h: 40 })).toBe(3);
     expect(archPartParams({ archPartModel: model.id, archPartBarWidth: 0.1 }).barWidth).toBe(ARCH_PART_LIMITS.barWidth[0]);
     expect(archPartParams({ archPartModel: model.id, archPartBarWidth: 0 }).barWidth).toBeUndefined();
   });
 
   it("offers the bar width to exactly the parts whose bars it changes", () => {
     for (const model of ARCH_PART_MODELS) {
-      const params = archPartParams({ archPartModel: model.id });
-      const thin = buildScene(model, { ...params, barWidth: 0.6 }, true, false).part.pos;
-      const wide = buildScene(model, { ...params, barWidth: 2 }, true, false).part.pos;
-      const changes = thin.length !== wide.length || thin.some((value: number, index: number) => value !== wide[index]);
+      // Some parts have bars only from a certain number of divisions on, so every number is built.
+      const changes = [0, 1, 2, 3, 4, 5].some((panes) => {
+        const params = archPartParams({ archPartModel: model.id, archPartPanes: panes });
+        const thin = buildScene(model, { ...params, barWidth: 0.6 }, true, false).part.pos;
+        const wide = buildScene(model, { ...params, barWidth: 2 }, true, false).part.pos;
+        return thin.length !== wide.length || thin.some((value: number, index: number) => value !== wide[index]);
+      });
       expect(archPartOffers(model).bars, model.id).toBe(changes);
     }
   });
