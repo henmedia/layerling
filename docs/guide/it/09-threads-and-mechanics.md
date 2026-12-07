@@ -268,6 +268,12 @@ Il {{ui:shape.skadisRail}} e il {{ui:shape.skadisRailPeg}} sono per l'altro tipo
 
 Il {{ui:shape.skadisRailPeg}} ha una sola misura, 20 mm di diametro e 4,8 mm di altezza, con un foro svasato per una vite da 4 mm: avvitalo a un muro o a un'asse, oppure usa i perni di una tale parete. Stampa il retro sdraiato sul davanti, scanalature verso l'alto, e il perno in piedi sul collo; nessuno dei due ha bisogno di supporti.
 
+### openGrid
+
+Il {{ui:shape.skadisOpenGrid}} e lo {{ui:shape.skadisOpenGridSnap}} sono openGrid, il sistema a parete aperto di David D (CC BY 4.0, opengrid.world), costruiti con le misure dei suoi file pubblicati, così pannelli, snap e pezzi openGrid fatti altrove si adattano. Il pannello è una griglia di celle a 28 mm; larghezza e altezza vanno a celle intere, e la riga sotto la larghezza le conta. {{ui:prop.skadisOpenGridType}} Pieno è spesso 6,8 mm e accetta snap da entrambe le facce; Lite è 4 mm, sta piatto contro il muro e ha un foro svasato per vite dove le nervature si incrociano accanto a ogni angolo. Le tasche nei bordi accolgono i connettori openGrid che uniscono due pannelli. Stampa il pannello disteso.
+
+Lo {{ui:shape.skadisOpenGridSnap}} si spinge in una cella dal davanti e scatta dietro la parte stretta delle nervature; il suo davanti è a filo con il pannello. Metti ciò che deve reggere contro il suo davanti e raggruppa i due, come con il gancio. Pieno (6,8 mm) riempie la cella di un pannello pieno, Lite (3,4 mm) va in entrambi i pannelli. Stampa lo snap appoggiato sul davanti; se entra troppo stretto, carteggialo un po' o stampalo al 99,5 %.
+
 ## Cerniera
 
 {{ui:shape.hinge}} si stampa in un unico pezzo e poi può muoversi (print-in-place): due ante aperte e appoggiate sulla piastra, con perni cilindrici alternati lungo un asse comune. Il perno appartiene all’anta posteriore e attraversa con gioco i cilindri dell’anta anteriore. Imposta {{ui:prop.hingeLength}}, {{ui:prop.hingeOpenWidth}} e {{ui:prop.hingeKnuckleDiameter}}, oltre al numero di {{ui:prop.hingeKnuckles}} (dispari, così il perno è sostenuto a entrambe le estremità), {{ui:prop.hingePinDiameter}} e {{ui:prop.hingeLeafThickness}}.

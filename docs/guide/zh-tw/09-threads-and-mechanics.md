@@ -265,6 +265,12 @@ G 規格是符合 ISO 228-1 的平行惠氏管螺紋，常見於水、瓦斯、�
 
 {{ui:shape.skadisRailPeg}} 只有一種尺寸：直徑 20 mm、高 4.8 mm，帶一個用於 4 mm 螺絲的沉頭孔。把它鎖在牆上或木板上，或使用這類牆面的釘子。背板正面朝下、槽朝上平放列印，槽釘以頸部朝下立著列印；兩者都不需要支撐。
 
+### openGrid
+
+{{ui:shape.skadisOpenGrid}} 和 {{ui:shape.skadisOpenGridSnap}} 就是 openGrid，David D 的開放式牆面系統（CC BY 4.0，opengrid.world），依其公開檔案的尺寸製作，所以別處的板、卡扣和 openGrid 零件都能搭配。板是間距 28 mm 的格子網格；寬度和高度以整格計，寬度下方的一行會數出格數。{{ui:prop.skadisOpenGridType}}：完整版厚 6.8 mm，兩面都能插卡扣；Lite 厚 4 mm，平貼牆面，在每個角旁邊肋交叉處有一個沉頭螺絲孔。邊緣的凹槽用來放連接兩塊板的 openGrid 連接件。板平放列印。
+
+{{ui:shape.skadisOpenGridSnap}} 從正面壓入格子，在肋的窄處後面卡住；它的正面與板齊平。把要固定的東西放在它的正面，並像掛鉤那樣把兩者組成群組。完整版（6.8 mm）填滿完整板的格子，Lite（3.4 mm）兩種板都適用。卡扣正面朝下列印；如果插得太緊，稍微打磨一下或以 99.5 % 列印。
+
 ## 鉸鏈
 
 {{ui:shape.hinge}} 一次列印成型，之後可以活動（列印即組裝）：兩片葉片平攤在平台上，中間沿同一軸線交替排列鉸鏈節。銷屬於後片，並帶間隙穿過前片的鉸鏈節。你設定 {{ui:prop.hingeLength}}、{{ui:prop.hingeOpenWidth}} 與 {{ui:prop.hingeKnuckleDiameter}}，還有 {{ui:prop.hingeKnuckles}} 的數量（奇數，讓銷兩端都被固定）、{{ui:prop.hingePinDiameter}} 與 {{ui:prop.hingeLeafThickness}}。

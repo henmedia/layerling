@@ -93,3 +93,44 @@ describe("a Wall-System slot back in the editor's kernel (Discussion #2449)", ()
     expect(volume(result.group!)).toBeCloseTo(drawn / 6 - 10 * 10 * 1, 0);
   });
 });
+
+describe("an openGrid snap in the editor's kernel (Discussion #2492)", () => {
+  it("is the snap Manifold builds, and a holder drawn on its front joins it without overlap", async () => {
+    const asset = libraryShapeAssets.find((entry) => entry.id === "skadisOpenGridSnap")!;
+    const snap = { ...makeShapeFromAsset(asset, { x: 0, z: 0 }), id: "snap", elevation: 0 } as WorkplaneShape;
+    const front = snap.depth! / 2;
+    // A 10 mm cube standing on the snap's front, in its middle.
+    const holder = { id: "holder", name: "holder", kind: "box", color: "#999999", x: 0, z: front + 5, elevation: 8, size: 10, width: 10, depth: 10, height: 10, rotation: 0 } as unknown as WorkplaneShape;
+    // A hole well away from both, so that the group is built by the kernel as one body.
+    const away = { id: "away", name: "away", kind: "box", color: "#999999", x: 80, z: 0, elevation: 0, size: 5, width: 5, depth: 5, height: 5, rotation: 0, hole: true } as unknown as WorkplaneShape;
+    const result = await buildGroupedShapeFromSelection([snap, holder, away], 250_000);
+    expect(result.group?.importedMesh).toBeTruthy();
+    const positions = createSkadisGeometry(snap).getAttribute("position").array as Float32Array;
+    let drawn = 0;
+    for (let i = 0; i < positions.length; i += 9) {
+      const [ax, ay, az, bx, by, bz, cx, cy, cz] = positions.slice(i, i + 9);
+      drawn += ax * (by * cz - bz * cy) - ay * (bx * cz - bz * cx) + az * (bx * cy - by * cx);
+    }
+    // The slots behind the springing sides are cut: less than the 24.8 mm block, but most of it.
+    expect(drawn / 6).toBeLessThan(24.8 * 24.8 * 6.8);
+    expect(drawn / 6).toBeGreaterThan(24.8 * 24.8 * 6.8 * 0.8);
+    expect(volume(result.group!)).toBeCloseTo(drawn / 6 + 1000, 0);
+  });
+
+  it("builds the lite board as a closed body the kernel takes whole", async () => {
+    const asset = libraryShapeAssets.find((entry) => entry.id === "skadisOpenGrid")!;
+    const board = { ...makeShapeFromAsset(asset, { x: 0, z: 0 }), id: "board", elevation: 0, depth: 4 } as WorkplaneShape;
+    // A box beside the board and a hole well away from both: the group holds the board and the box unchanged.
+    const box = { id: "box", name: "box", kind: "box", color: "#999999", x: 100, z: 0, elevation: 0, size: 10, width: 10, depth: 10, height: 10, rotation: 0 } as unknown as WorkplaneShape;
+    const away = { id: "away", name: "away", kind: "box", color: "#999999", x: -120, z: 0, elevation: 0, size: 5, width: 5, depth: 5, height: 5, rotation: 0, hole: true } as unknown as WorkplaneShape;
+    const result = await buildGroupedShapeFromSelection([board, box, away], 250_000);
+    expect(result.group?.importedMesh).toBeTruthy();
+    const positions = createSkadisGeometry(board).getAttribute("position").array as Float32Array;
+    let drawn = 0;
+    for (let i = 0; i < positions.length; i += 9) {
+      const [ax, ay, az, bx, by, bz, cx, cy, cz] = positions.slice(i, i + 9);
+      drawn += ax * (by * cz - bz * cy) - ay * (bx * cz - bz * cx) + az * (bx * cy - by * cx);
+    }
+    expect(volume(result.group!)).toBeCloseTo(drawn / 6 + 1000, 0);
+  });
+});

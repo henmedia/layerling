@@ -267,6 +267,12 @@ Panoda, yaygın delikli panolardaki gibi, birbirinden 20 mm uzak sütunlarda 5 �
 
 {{ui:shape.skadisRailPeg}} tek boyuttadır, 20 mm çapında ve 4,8 mm yüksekliğinde, 4 mm vida için havşalı bir deliği vardır: bir duvara ya da tahtaya vidalayın veya böyle bir duvarın pimlerini kullanın. Arkayı ön yüzü üzerinde yatık, yuvalar yukarı bakacak şekilde, pimi boynu üzerinde dik yazdırın; ikisi de destek gerektirmez.
 
+### openGrid
+
+{{ui:shape.skadisOpenGrid}} ve {{ui:shape.skadisOpenGridSnap}}, David D'nin açık duvar sistemi openGrid'dir (CC BY 4.0, opengrid.world); yayımlanmış dosyalarının ölçülerine göre yapılmıştır, bu yüzden başka yerden levhalar, snap'ler ve openGrid parçaları onlara uyar. Levha, 28 mm aralıklı hücrelerden oluşan bir ızgaradır; genişlik ve yükseklik tam hücrelerle gider ve genişliğin altındaki satır onları sayar. {{ui:prop.skadisOpenGridType}} Tam 6,8 mm kalınlığındadır ve iki yüzden de snap alır; Lite 4 mm'dir, duvara düz yaslanır ve her köşenin yanında, kaburgaların kesiştiği yerde havşalı bir vida deliği vardır. Kenarlardaki cepler iki levhayı birleştiren openGrid bağlantılarını alır. Levhayı yatık basın.
+
+{{ui:shape.skadisOpenGridSnap}} bir hücreye önden itilir ve kaburgaların dar kısmının arkasına oturur; ön yüzü levhayla aynı hizadadır. Tutacağı şeyi ön yüzüne koyun ve ikisini gruplayın, kancada olduğu gibi. Tam (6,8 mm) tam levhanın hücresini doldurur, Lite (3,4 mm) iki levhaya da uyar. Snap'i ön yüzü üzerinde yatık basın; çok sıkı giriyorsa biraz zımparalayın veya %99,5 ile basın.
+
 ## Menteşe
 
 {{ui:shape.hinge}}, tek parça halinde basılır ve baskıdan sonra hareket eder (print-in-place): tabla üzerinde düz ve açık duran iki kanat ile bunların arasında tek bir eksen boyunca dönüşümlü sıralanan boğumlardan oluşur. Pim arka kanada aittir ve ön kanadın boğumlarının içinden çalışma boşluğuyla geçer. {{ui:prop.hingeLength}}, {{ui:prop.hingeOpenWidth}} ve {{ui:prop.hingeKnuckleDiameter}} değerlerinin yanı sıra {{ui:prop.hingeKnuckles}} sayısını (pimin her iki uçtan da tutulması için tek sayı olmalıdır), {{ui:prop.hingePinDiameter}} ve {{ui:prop.hingeLeafThickness}} değerlerini ayarlayabilirsiniz.

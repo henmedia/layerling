@@ -267,6 +267,12 @@ Tavlen har slidser på 5 × 15 mm i søjler med 20 mm imellem, hver anden søjle
 
 {{ui:shape.skadisRailPeg}} har én størrelse, 20 mm bred og 4,8 mm høj, med et forsænket hul til en 4 mm-skrue: skru den på en væg eller en planke, eller brug knapperne på sådan en væg. Print bagsiden liggende på forsiden med rillerne opad og knappen stående på halsen; ingen af dem skal have støtte.
 
+### openGrid
+
+{{ui:shape.skadisOpenGrid}} og {{ui:shape.skadisOpenGridSnap}} er openGrid, det åbne vægsystem af David D (CC BY 4.0, opengrid.world), bygget efter målene i de offentliggjorte filer, så plader, snaps og openGrid-dele fra andre steder passer. Pladen er et gitter af celler 28 mm fra hinanden; bredde og højde går i hele celler, og linjen under bredden tæller dem. {{ui:prop.skadisOpenGridType}} Fuld er 6,8 mm tyk og tager snaps fra begge sider; Lite er 4 mm, ligger fladt mod væggen og har et undersænket skruehul, hvor ribberne krydser ved hvert hjørne. Lommerne i kanterne tager openGrids forbindere, der samler to plader. Print pladen liggende.
+
+{{ui:shape.skadisOpenGridSnap}} trykkes ind i en celle forfra og klikker fast bag den smalle del af ribberne; forsiden flugter med pladen. Sæt det, den skal holde, mod forsiden, og gruppér de to, som med krogen. Fuld (6,8 mm) fylder cellen i en fuld plade, Lite (3,4 mm) passer i begge plader. Print snappet liggende på forsiden; sidder det for stramt, så slib det lidt eller print det i 99,5 %.
+
 ## Hængsel
 
 {{ui:shape.hinge}} printer i ét stykke og bevæger sig bagefter (print-in-place): to blade der ligger åbne fladt på pladen, med skiftende led på én akse mellem dem. Pinden hører til det bagerste blad og løber med spil gennem det forreste blads led. Du sætter {{ui:prop.hingeLength}}, {{ui:prop.hingeOpenWidth}} og {{ui:prop.hingeKnuckleDiameter}}, plus antallet af {{ui:prop.hingeKnuckles}} (ulige, så pinden holdes i begge ender), {{ui:prop.hingePinDiameter}} og {{ui:prop.hingeLeafThickness}}.

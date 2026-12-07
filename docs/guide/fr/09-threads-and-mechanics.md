@@ -267,6 +267,12 @@ Le {{ui:shape.skadisRail}} et le {{ui:shape.skadisRailPeg}} sont pour l'autre ty
 
 Le {{ui:shape.skadisRailPeg}} a une seule taille, 20 mm de diamètre et 4,8 mm de haut, avec un trou fraisé pour une vis de 4 mm : vissez-le à un mur ou une planche, ou utilisez les boutons d'un tel mur. Imprimez le dos couché sur sa face avant, rainures vers le haut, et le bouton debout sur son col ; aucun des deux n'a besoin de supports.
 
+### openGrid
+
+La {{ui:shape.skadisOpenGrid}} et le {{ui:shape.skadisOpenGridSnap}} sont openGrid, le système mural ouvert de David D (CC BY 4.0, opengrid.world), construits aux mesures de ses fichiers publiés : plaques, snaps et pièces openGrid faites ailleurs s'y adaptent. La plaque est une grille de cellules espacées de 28 mm ; largeur et hauteur vont par cellules entières, et la ligne sous la largeur les compte. {{ui:prop.skadisOpenGridType}} Pleine fait 6,8 mm et prend des snaps des deux faces ; Lite fait 4 mm, se pose à plat contre le mur et a un trou fraisé pour vis là où les nervures se croisent près de chaque coin. Les poches des bords reçoivent les connecteurs openGrid qui relient deux plaques. Imprimez la plaque à plat.
+
+Le {{ui:shape.skadisOpenGridSnap}} s'enfonce dans une cellule par l'avant et s'enclenche derrière la partie étroite des nervures ; son avant affleure la plaque. Placez ce qu'il doit tenir contre son avant et groupez les deux, comme pour le crochet. Plein (6,8 mm) remplit la cellule d'une plaque pleine, Lite (3,4 mm) va dans les deux plaques. Imprimez le snap couché sur son avant ; s'il entre trop serré, poncez-le un peu ou imprimez-le à 99,5 %.
+
 ## Charnière
 
 La {{ui:shape.hinge}} s'imprime d'un seul tenant et se déplace ensuite (print-in-place) : deux feuilles posées ouvertes à plat sur la plaque, avec des jointures alternées sur un axe entre elles. La goupille appartient à la feuille arrière et traverse avec jeu les articulations de la feuille avant. Vous définissez le {{ui:prop.hingeLength}}, le {{ui:prop.hingeOpenWidth}} et le {{ui:prop.hingeKnuckleDiameter}}, plus le nombre de {{ui:prop.hingeKnuckles}} (impair, donc la broche est maintenue aux deux extrémités), le {{ui:prop.hingePinDiameter}} et le {{ui:prop.hingeLeafThickness}}.

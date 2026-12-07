@@ -355,10 +355,10 @@ describe("Skådis bin, cup and board", () => {
 
   it("comes from the library right after the hook, each part in its own size and with more hooks the bigger it is", () => {
     const ids = libraryShapeAssets.map((asset) => asset.id);
-    expect(ids.slice(ids.indexOf("skadis"), ids.indexOf("skadis") + 6)).toEqual(["skadis", "skadisBin", "skadisCup", "skadisBoard", "skadisRail", "skadisRailPeg"]);
-    // The hook, the box, the cup, the board, the slot back and its peg have a section of their own, Wall-System, and
-    // nothing else is in it.
-    expect(SHAPE_LIBRARY_SECTIONS.find((section) => section.id === "wallSystem")?.shapes).toEqual(["skadis", "skadisBin", "skadisCup", "skadisBoard", "skadisRail", "skadisRailPeg"]);
+    expect(ids.slice(ids.indexOf("skadis"), ids.indexOf("skadis") + 8)).toEqual(["skadis", "skadisBin", "skadisCup", "skadisBoard", "skadisRail", "skadisRailPeg", "skadisOpenGrid", "skadisOpenGridSnap"]);
+    // The hook, the box, the cup, the board, the slot back and its peg, and openGrid's board and snap have a section of
+    // their own, Wall-System, and nothing else is in it.
+    expect(SHAPE_LIBRARY_SECTIONS.find((section) => section.id === "wallSystem")?.shapes).toEqual(["skadis", "skadisBin", "skadisCup", "skadisBoard", "skadisRail", "skadisRailPeg", "skadisOpenGrid", "skadisOpenGridSnap"]);
     expect(SHAPE_LIBRARY_SECTIONS.find((section) => section.id === "systems")?.shapes).not.toEqual(expect.arrayContaining(["skadis"]));
     const make = (id: string) => makeShapeFromAsset(libraryShapeAssets.find((asset) => asset.id === id)!, { x: 0, z: 0 });
     const bin = make("skadisBin");

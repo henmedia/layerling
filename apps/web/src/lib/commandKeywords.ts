@@ -126,6 +126,9 @@ export const SHAPE_KEYWORDS: Readonly<Record<string, readonly string[]>> = {
   // The slot back and its peg, for walls on a 25 mm grid whose parts slide down onto round pegs.
   skadisRail: ["wall-system", "wall system", "slot", "slots", "rail", "back", "multiboard", "multiconnect", "grid wall", "25 mm", "schlitz", "schiene", "rückwand", "wandsystem"],
   skadisRailPeg: ["wall-system", "wall system", "slot", "peg", "connector", "snap", "mushroom", "multiboard", "multiconnect", "knopf", "zapfen", "wandhalter", "schraube"],
+  // openGrid's board and snap (Discussion #2492), on a 28 mm grid.
+  skadisOpenGrid: ["opengrid", "open grid", "wall-system", "wall system", "grid", "board", "tile", "28 mm", "gridfinity", "multiboard", "underware", "platte", "kachel", "raster", "wandsystem", "lochwand"],
+  skadisOpenGridSnap: ["opengrid", "open grid", "wall-system", "wall system", "snap", "clip", "connector", "mount", "28 mm", "klipp", "halter", "wandhalter", "einrasten"],
   dovetail: ["queue d'aronde", "schwalbenschwanz", "trapezoid", "trapèze"],
   bentTube: ["tube courbé", "tube plié", "gebogenes rohr", "rohrbogen"],
   counterbore: ["lamage", "senkbohrung", "zylindersenkung", "drill point", "bohrerspitze", "slotted hole", "langloch", "chamfer", "fase", "chanfrein"],

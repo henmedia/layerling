@@ -267,6 +267,12 @@ IKEA Skådis 타공판에 맞습니다. 5 × 15 mm 슬롯이 40 mm 간격으로 
 
 {{ui:shape.skadisRailPeg}}은 크기가 하나로 지름 20 mm, 높이 4.8 mm이며 4 mm 나사용 접시 구멍이 있습니다. 벽이나 판재에 나사로 고정하거나 그런 벽의 페그를 사용하세요. 뒤판은 앞면을 아래로 슬롯을 위로 눕혀서, 페그는 목을 아래로 세워서 출력합니다. 둘 다 서포트가 필요 없습니다.
 
+### openGrid
+
+{{ui:shape.skadisOpenGrid}}와 {{ui:shape.skadisOpenGridSnap}}는 David D의 개방형 벽 시스템 openGrid(CC BY 4.0, opengrid.world)로, 공개된 파일의 치수대로 만들어져 다른 곳의 보드, 스냅, openGrid 부품이 맞습니다. 보드는 28 mm 간격 셀의 격자이며, 너비와 높이는 셀 단위로 정해지고 너비 아래 줄이 그 수를 보여 줍니다. {{ui:prop.skadisOpenGridType}}: 풀은 두께 6.8 mm로 양면에서 스냅을 받습니다. Lite는 4 mm로 벽에 평평하게 붙고, 각 모서리 옆 리브가 만나는 곳에 접시머리 나사 구멍이 있습니다. 가장자리의 포켓에는 두 보드를 잇는 openGrid 커넥터가 들어갑니다. 보드는 눕혀서 인쇄하세요.
+
+{{ui:shape.skadisOpenGridSnap}}는 앞에서 셀에 밀어 넣으면 리브의 좁은 부분 뒤에 딸깍 걸리고, 앞면은 보드와 같은 높이가 됩니다. 붙잡을 물건을 앞면에 대고 갈고리처럼 둘을 그룹으로 묶으세요. 풀(6.8 mm)은 풀 보드의 셀을 채우고, Lite(3.4 mm)는 두 보드 모두에 맞습니다. 스냅은 앞면을 아래로 해서 인쇄하고, 너무 빡빡하면 조금 갈아 내거나 99.5 %로 인쇄하세요.
+
 ## 경첩
 
 {{ui:shape.hinge}} 도형은 한 번에 통째로 출력한 뒤 바로 움직일 수 있는 일체형 출력(print-in-place) 경첩으로, 바닥에 평평하게 펼쳐진 두 날개 사이에 한 축을 따라 번갈아 맞물리는 너클(마디)들이 있습니다. 축 핀은 뒤쪽 날개에 붙어 있고 앞쪽 날개의 너클 구멍을 유격을 두고 관통합니다. {{ui:prop.hingeLength}}, {{ui:prop.hingeOpenWidth}}, {{ui:prop.hingeKnuckleDiameter}} 값과 함께 양쪽 끝에서 핀을 잡아 주도록 홀수로 설정하는 {{ui:prop.hingeKnuckles}} 수, {{ui:prop.hingePinDiameter}}, {{ui:prop.hingeLeafThickness}} 값을 정합니다.

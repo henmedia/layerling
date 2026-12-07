@@ -267,6 +267,12 @@ Papan mempunyai alur 5 × 15 mm dalam lajur yang berjarak 20 mm, setiap lajur ke
 
 {{ui:shape.skadisRailPeg}} mempunyai satu saiz, 20 mm garis pusat dan 4.8 mm tinggi, dengan lubang benam untuk skru 4 mm: skrukannya ke dinding atau papan, atau gunakan pasak dinding sedemikian. Cetak bahagian belakang berbaring pada muka hadapan dengan alur menghadap ke atas, dan pasak berdiri pada lehernya; kedua-duanya tidak perlu sokongan.
 
+### openGrid
+
+{{ui:shape.skadisOpenGrid}} dan {{ui:shape.skadisOpenGridSnap}} ialah openGrid, sistem dinding terbuka oleh David D (CC BY 4.0, opengrid.world), dibina mengikut ukuran fail yang diterbitkannya, jadi papan, snap dan bahagian openGrid dari tempat lain muat dengannya. Papan ialah grid sel yang jaraknya 28 mm; lebar dan tinggi mengikut sel penuh, dan baris di bawah lebar mengiranya. {{ui:prop.skadisOpenGridType}} Penuh setebal 6.8 mm dan menerima snap dari kedua-dua muka; Lite setebal 4 mm, rata pada dinding dan ada lubang skru benam di tempat rusuk bersilang di sebelah setiap sudut. Poket di tepi menerima penyambung openGrid yang menyatukan dua papan. Cetak papan dalam keadaan rata.
+
+{{ui:shape.skadisOpenGridSnap}} ditolak ke dalam sel dari depan dan terkunci di belakang bahagian rusuk yang sempit; mukanya rata dengan papan. Letakkan apa yang perlu dipegangnya pada mukanya dan kumpulkan kedua-duanya, seperti dengan cangkuk. Penuh (6.8 mm) mengisi sel papan penuh, Lite (3.4 mm) muat pada kedua-dua papan. Cetak snap berbaring pada mukanya; jika terlalu ketat, gosok sedikit atau cetak pada 99.5 %.
+
 ## Engsel
 
 {{ui:shape.hinge}} dicetak sebagai satu bahagian dan bergerak selepas dicetak (cetak di tempatnya): dua daun yang terbuka rata di atas plat, dengan buku engsel berselang-seli pada satu paksi di antara kedua-duanya. Pin bersambung pada daun belakang dan melalui buku engsel daun hadapan dengan sedikit ruang gerak. Anda menetapkan {{ui:prop.hingeLength}}, {{ui:prop.hingeOpenWidth}} dan {{ui:prop.hingeKnuckleDiameter}}, serta bilangan {{ui:prop.hingeKnuckles}} (nombor ganjil, supaya pin dipegang pada kedua-dua hujung), {{ui:prop.hingePinDiameter}} dan {{ui:prop.hingeLeafThickness}}.

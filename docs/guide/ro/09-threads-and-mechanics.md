@@ -267,6 +267,12 @@ Panoul are fante de 5 × 15 mm în coloane la 20 mm una de alta, fiecare a doua 
 
 {{ui:shape.skadisRailPeg}} are o singură mărime, 20 mm diametru și 4,8 mm înălțime, cu o gaură înecată pentru un șurub de 4 mm: înșurubați-l pe un perete sau o scândură, ori folosiți butoanele unui astfel de perete. Imprimați spatele culcat pe față, cu canalele în sus, iar butonul în picioare pe gât; niciunul nu are nevoie de suporturi.
 
+### openGrid
+
+{{ui:shape.skadisOpenGrid}} și {{ui:shape.skadisOpenGridSnap}} sunt openGrid, sistemul de perete deschis de David D (CC BY 4.0, opengrid.world), construite după măsurile fișierelor lui publicate, așa că plăcile, snap-urile și piesele openGrid din alte părți se potrivesc. Placa este o rețea de celule la 28 mm; lățimea și înălțimea merg în celule întregi, iar rândul de sub lățime le numără. {{ui:prop.skadisOpenGridType}} Plină are 6,8 mm și primește snap-uri din ambele părți; Lite are 4 mm, stă plat pe perete și are o gaură înecată pentru șurub acolo unde se încrucișează nervurile, lângă fiecare colț. Buzunarele din margini primesc conectorii openGrid care unesc două plăci. Imprimați placa culcată.
+
+{{ui:shape.skadisOpenGridSnap}} se împinge într-o celulă din față și se prinde în spatele părții înguste a nervurilor; fața lui e la nivel cu placa. Puneți ce trebuie să țină pe fața lui și grupați-le, ca la cârlig. Plin (6,8 mm) umple celula unei plăci pline, Lite (3,4 mm) se potrivește în ambele plăci. Imprimați snap-ul culcat pe față; dacă intră prea strâns, șlefuiți-l puțin sau imprimați-l la 99,5 %.
+
 ## Balama
 
 {{ui:shape.hinge}} se printează dintr-o bucată și se mișcă după aceea (print-in-place): două aripi întinse deschis pe platformă, cu segmente alternante pe o singură axă între ele. Axul aparține aripii din spate și trece cu joc prin segmentele celei din față. Setezi {{ui:prop.hingeLength}}, {{ui:prop.hingeOpenWidth}} și {{ui:prop.hingeKnuckleDiameter}}, plus numărul de {{ui:prop.hingeKnuckles}} (impar, ca axul să fie ținut la ambele capete), {{ui:prop.hingePinDiameter}} și {{ui:prop.hingeLeafThickness}}.

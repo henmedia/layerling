@@ -996,6 +996,31 @@ describe("palette icons of the Nordic Hook and the tools beside the shapes", () 
     });
   });
 
+  it("renders the openGrid Board from the front, three by three cells, and the openGrid Snap with its bumps", async () => {
+    const runtime = await manifoldModule();
+    runtime.setup();
+    rememberManifoldRuntime(runtime);
+    const { createSkadisGeometry } = await import("@/lib/skadisGeometry");
+    const board = createSkadisGeometry({ width: 84, height: 84, depth: 6.8, skadisPart: "openGrid" });
+    render({
+      name: "apps/web/public/assets/editor/shape-icons-gray/skadisOpenGrid.png",
+      height: 84,
+      lay: false,
+      azimuth: 25,
+      elevation: 28,
+      build: () => board,
+    });
+    const snap = createSkadisGeometry({ width: 25.6, height: 25.6, depth: 6.8, skadisPart: "openGridSnap" });
+    render({
+      name: "apps/web/public/assets/editor/shape-icons-gray/skadisOpenGridSnap.png",
+      height: 25.6,
+      lay: false,
+      azimuth: 210,
+      elevation: 35,
+      build: () => snap,
+    });
+  });
+
   it("renders the magnet pocket: a block with the pocket and its glue well, the magnet above it", async () => {
     const runtime = await manifoldModule();
     runtime.setup();

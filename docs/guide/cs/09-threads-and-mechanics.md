@@ -267,6 +267,12 @@ Deska má štěrbiny 5 × 15 mm ve sloupcích po 20 mm, každý druhý sloupec o
 
 {{ui:shape.skadisRailPeg}} má jednu velikost, průměr 20 mm a výšku 4,8 mm, se zahloubeným otvorem pro šroub 4 mm: přišroubujte ho na zeď nebo prkno, nebo použijte knoflíky takové stěny. Záda tiskněte ležící na přední straně drážkami nahoru a knoflík stojící na krčku; žádný nepotřebuje podpěry.
 
+### openGrid
+
+{{ui:shape.skadisOpenGrid}} a {{ui:shape.skadisOpenGridSnap}} jsou openGrid, otevřený nástěnný systém od Davida D (CC BY 4.0, opengrid.world), postavené podle rozměrů jeho zveřejněných souborů, takže k nim sedí desky, snapy i díly openGrid odjinud. Deska je mřížka buněk po 28 mm; šířka a výška jdou po celých buňkách a řádek pod šířkou je počítá. {{ui:prop.skadisOpenGridType}} Plná má 6,8 mm a bere snapy z obou stran; Lite má 4 mm, leží naplocho na zdi a u každého rohu, kde se kříží žebra, má zahloubený otvor pro šroub. Kapsy v hranách berou spojky openGrid, které drží dvě desky u sebe. Desku tiskněte naležato.
+
+{{ui:shape.skadisOpenGridSnap}} se zatlačí do buňky zepředu a zacvakne za úzkou částí žeber; jeho přední strana lícuje s deskou. Ke své přední straně přiložte, co má držet, a obojí seskupte, jako u háčku. Plný (6,8 mm) vyplní buňku plné desky, Lite (3,4 mm) sedí do obou desek. Snap tiskněte ležící na přední straně; pokud jde dovnitř příliš ztuha, trochu ho obruste nebo ho vytiskněte na 99,5 %.
+
 ## Pant
 
 {{ui:shape.hinge}} se tiskne vcelku a po vytištění rozhýbe: dvě otevřená křídla na podložce, mezi nimi střídavé klouby kolem společné osy. Čep patří zadnímu křídlu a s vůlí prochází klouby předního. Nastavte {{ui:prop.hingeLength}}, {{ui:prop.hingeOpenWidth}}, {{ui:prop.hingeKnuckleDiameter}}, lichý počet {{ui:prop.hingeKnuckles}} pro uchycení čepu na obou koncích, {{ui:prop.hingePinDiameter}} a {{ui:prop.hingeLeafThickness}}.

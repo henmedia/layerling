@@ -265,6 +265,12 @@ G 规格是符合 ISO 228-1 的平行惠氏管螺纹，常见于水、燃气、�
 
 {{ui:shape.skadisRailPeg}} 只有一种尺寸：直径 20 mm、高 4.8 mm，带一个用于 4 mm 螺丝的沉头孔。把它拧在墙上或木板上，或使用这类墙面的钉子。背板正面朝下、槽朝上平放打印，槽钉以颈部朝下立着打印；两者都不需要支撑。
 
+### openGrid
+
+{{ui:shape.skadisOpenGrid}} 和 {{ui:shape.skadisOpenGridSnap}} 就是 openGrid，David D 的开放式墙面系统（CC BY 4.0，opengrid.world），按其公开文件的尺寸制作，所以别处的板、卡扣和 openGrid 零件都能配合。板是间距 28 mm 的格子网格；宽度和高度按整格计，宽度下方的一行会数出格数。{{ui:prop.skadisOpenGridType}}：完整版厚 6.8 mm，两面都能插卡扣；Lite 厚 4 mm，平贴墙面，在每个角旁边筋交叉处有一个沉头螺丝孔。边缘的凹槽用来放连接两块板的 openGrid 连接件。板平放打印。
+
+{{ui:shape.skadisOpenGridSnap}} 从正面压入格子，在筋的窄处后面卡住；它的正面与板齐平。把要固定的东西放在它的正面，并像挂钩那样把两者编组。完整版（6.8 mm）填满完整板的格子，Lite（3.4 mm）两种板都适用。卡扣正面朝下打印；如果插得太紧，稍微打磨一下或按 99.5 % 打印。
+
 ## 铰链
 
 {{ui:shape.hinge}} 一次打印成型，之后可以活动（打印即组装）：两片叶片平摊在平台上，中间沿一根轴交替排列铰链节。销属于后片，并带间隙穿过前片的铰链节。你设置 {{ui:prop.hingeLength}}、{{ui:prop.hingeOpenWidth}} 和 {{ui:prop.hingeKnuckleDiameter}}，还有 {{ui:prop.hingeKnuckles}} 的数量（奇数，这样销两端都被固定）、{{ui:prop.hingePinDiameter}} 和 {{ui:prop.hingeLeafThickness}}。
