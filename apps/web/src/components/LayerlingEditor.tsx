@@ -3825,7 +3825,9 @@ export function LayerlingEditor({
     busy: boolean;
   } | null>(null);
   // The thread insert tool, and the magnet pocket tool that shares its spot, ring and check (magnetPocketGeometry.ts).
-  const [threadInsertTool, setThreadInsertTool] = useState<{ kind: "insert" | "magnet"; sourceId: string; face: ThreadInsertFace | null; busy: boolean; geometryFingerprint?: string } | null>(null);
+  // An empty `sourceId` means the tool was opened with nothing selected and waits for the part to be clicked; `made`
+  // counts the holes or pockets made since it opened, as it stays open for the next spot (Discussion #2479).
+  const [threadInsertTool, setThreadInsertTool] = useState<{ kind: "insert" | "magnet"; sourceId: string; face: ThreadInsertFace | null; busy: boolean; geometryFingerprint?: string; made?: number } | null>(null);
   const [magnetPocketSpec, setMagnetPocketSpec] = useState<MagnetPocketSpec>(MAGNET_POCKET_DEFAULTS);
   const [magnetPocketBoth, setMagnetPocketBoth] = useState(true);
   // The part that meets the picked spot, for the same pocket facing it: being looked for, found, or none.
@@ -13091,6 +13093,16 @@ export function LayerlingEditor({
     setThreadInsertTool(null);
   }, []);
 
+  /**
+   * After a hole or a pocket is made the tool stays open on the new group for the next spot, so several are made in one
+   * go, each a step of its own for undo (Discussion #2479). The size may be changed between them.
+   */
+  const nextThreadInsertSpot = useCallback((tool: { kind: "insert" | "magnet"; made?: number }, bodyId: string) => {
+    threadInsertRunRef.current += 1;
+    threadInsertTrianglesRef.current = null;
+    setThreadInsertTool({ kind: tool.kind, sourceId: bodyId, face: null, busy: false, made: (tool.made ?? 0) + 1 });
+  }, []);
+
   const toggleThreadInsert = useCallback((kind: "insert" | "magnet" = "insert") => {
     if (threadInsertTool) {
       // The other of the two tools takes over the spot already picked.
@@ -13104,7 +13116,8 @@ export function LayerlingEditor({
     }
     if (refuseBodyLockedSelection()) return;
     const source = selectedShapes.length === 1 ? selectedShapes[0] : null;
-    if (!source || source.hole || isNonSolidShape(source)) {
+    // With nothing selected the tool opens all the same and waits for the part to be clicked (Discussion #2479).
+    if (selectedShapes.length > 0 && (!source || source.hole || isNonSolidShape(source))) {
       setNotice(t(kind === "magnet" ? "magnetPocket.status.selectOne" : "threadInsert.status.selectOne"));
       return;
     }
@@ -13117,8 +13130,10 @@ export function LayerlingEditor({
     setMateTool(null);
     threadInsertRunRef.current += 1;
     threadInsertTrianglesRef.current = null;
-    setThreadInsertTool({ kind, sourceId: source.id, face: null, busy: false });
-    setNotice(t(kind === "magnet" ? "magnetPocket.status.pick" : "threadInsert.status.pick"));
+    setThreadInsertTool({ kind, sourceId: source?.id ?? "", face: null, busy: false });
+    setNotice(t(source
+      ? kind === "magnet" ? "magnetPocket.status.pick" : "threadInsert.status.pick"
+      : kind === "magnet" ? "magnetPocket.status.pickPart" : "threadInsert.status.pickPart"));
   }, [threadInsertTool, closeThreadInsert, refuseBodyLockedSelection, selectedShapes, edgeModifier, holePatternTool, faceTool, shellTool, deleteFaceTool, splitSession, simplifyToolId, stopCruise]);
 
   // The purple mark: the middle of the picked face, a place to start from.
@@ -13289,7 +13304,7 @@ export function LayerlingEditor({
       const replaced = new Map<string, WorkplaneShape>([[live.id, group], ...(partner && partnerGroup ? [[partner.live.id, partnerGroup] as [string, WorkplaneShape]] : [])]);
       const size = magnetSizeName(spec);
       const asked = magnetPocketBoth && (magnetPartner.state === "found" || magnetPartner.state === "unreadable");
-      closeThreadInsert();
+      nextThreadInsertSpot(tool, group.id);
       commitShapes(
         shapesRef.current.map((shape) => replaced.get(shape.id) ?? shape),
         group.id,
@@ -13303,7 +13318,7 @@ export function LayerlingEditor({
       setThreadInsertTool((current) => (current ? { ...current, busy: false } : current));
       setNotice(String(error), true);
     }
-  }, [magnetPocketSpec, magnetPocketBoth, magnetPartner, closeThreadInsert, commitShapes]);
+  }, [magnetPocketSpec, magnetPocketBoth, magnetPartner, nextThreadInsertSpot, commitShapes]);
 
   const applyThreadInsert = useCallback(async () => {
     const tool = threadInsertTool;
@@ -13341,7 +13356,7 @@ export function LayerlingEditor({
         return;
       }
       const group = canonicalizeShape({ ...built.group, name: nameForNewGroup([live], built.group.name), groupOperation: "group" });
-      closeThreadInsert();
+      nextThreadInsertSpot(tool, group.id);
       commitShapes(
         [...shapesRef.current.filter((shape) => shape.id !== live.id), group],
         group.id,
@@ -13351,7 +13366,7 @@ export function LayerlingEditor({
       setThreadInsertTool((current) => (current ? { ...current, busy: false } : current));
       setNotice(String(error), true);
     }
-  }, [threadInsertTool, threadInsertSizeSpec, closeThreadInsert, commitShapes, applyMagnetPocket]);
+  }, [threadInsertTool, threadInsertSizeSpec, nextThreadInsertSpot, commitShapes, applyMagnetPocket]);
 
   // The body was changed while the tool stood open (resized, say): read its new mesh and put the spot back on it; if the
   // old spot cannot be found on the new body the tool waits for a new pick.
@@ -13384,10 +13399,23 @@ export function LayerlingEditor({
     return () => controller.abort();
   }, [threadInsertCurrentFingerprint, threadInsertTool?.sourceId]);
 
-  // The tool belongs to the body it was started for.
+  // The tool belongs to the body it was started for. Opened with nothing selected, the first part clicked becomes it.
   useEffect(() => {
-    if (threadInsertTool && (selectedIds.length !== 1 || selectedIds[0] !== threadInsertTool.sourceId)) closeThreadInsert();
-  }, [selectedIds, threadInsertTool, closeThreadInsert]);
+    if (!threadInsertTool) return;
+    if (threadInsertTool.sourceId === "") {
+      if (selectedIds.length === 0) return;
+      const kind = threadInsertTool.kind;
+      const part = selectedShapes.length === 1 ? selectedShapes[0] : null;
+      if (!part || part.hole || isNonSolidShape(part) || bodyLocked(part) || holdsShapeLock(part)) {
+        setNotice(t(kind === "magnet" ? "magnetPocket.status.selectOne" : "threadInsert.status.selectOne"));
+        return;
+      }
+      setThreadInsertTool((tool) => (tool && tool.sourceId === "" ? { ...tool, sourceId: part.id } : tool));
+      setNotice(t(kind === "magnet" ? "magnetPocket.status.pick" : "threadInsert.status.pick"));
+      return;
+    }
+    if (selectedIds.length !== 1 || selectedIds[0] !== threadInsertTool.sourceId) closeThreadInsert();
+  }, [selectedIds, selectedShapes, threadInsertTool, closeThreadInsert]); // eslint-disable-line react-hooks/exhaustive-deps -- setNotice is stable
 
   // "Hole pattern" (#223): pick a flat face of the selected body, set the holes, create them as holes grouped with the body.
   const toggleHolePattern = useCallback(() => {
@@ -25221,7 +25249,7 @@ export function LayerlingEditor({
           onLayFlatPick={cableTool?.picking ? pickCableEnd : layFlatOnFace}
           viewAsIs={Boolean(threadInsertTool || mateTool || holePatternTool || faceTool || supportRibTool)}
           mateFacePick={threadInsertTool
-            ? {shapeIds:[threadInsertTool.sourceId]}
+            ? threadInsertTool.sourceId ? {shapeIds:[threadInsertTool.sourceId]} : null
             : mateTool && mateTool.mode !== "point" && mateTool.step !== "ready"
             ? { shapeIds: mateTool.step === "source" ? [mateTool.sourceId] : shapes.filter((shape) => shape.id !== mateTool.sourceId && !shape.hidden).map((shape) => shape.id), round: mateTool.mode === "concentric" }
             : holePatternTool?.step === "pick"
@@ -25520,6 +25548,7 @@ export function LayerlingEditor({
           result={threadInsertResult}
           ready={threadInsertFaceCurrent}
           busy={threadInsertTool.busy}
+          made={threadInsertTool.made ?? 0}
           coordinates={threadInsertCoordinates}
           centerAvailable={Boolean(threadInsertCenter)}
           onSpec={setMagnetPocketSpec}
@@ -25543,6 +25572,7 @@ export function LayerlingEditor({
           result={threadInsertResult}
           ready={threadInsertFaceCurrent}
           busy={threadInsertTool.busy}
+          made={threadInsertTool.made ?? 0}
           coordinates={threadInsertCoordinates}
           centerAvailable={Boolean(threadInsertCenter)}
           onPreset={setThreadInsertPreset}

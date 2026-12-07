@@ -183,7 +183,7 @@ Zalisovací závitová vložka se zatlačí do plastového dílu páječkou a š
 1. V okně zvolte {{ui:threadInsert.size}}: M2 až M8, krátké M3, M4 a M5, nebo 1/4-20. U {{ui:threadInsert.custom}} zadáte průměr otvoru a délku vložky; stěna, která musí kolem otvoru zůstat, vyplyne z průměru. Okno ukazuje průměr a hloubku otvoru a tuto stěnu.
 2. Klikněte na místo na dílu. Funguje rovná plocha i vnější stěna válce nebo trubky; jakákoli jiná křivka se odmítne s nápovědou. Kroužek ukazuje otvor: zelený tam, kde má díl stěnu vedle otvoru a hloubku za ním, které vložka potřebuje, červený tam, kde jedno z toho chybí. Červená barva říká, které a o kolik, a jak široký musí být díl kolem otvoru.
 3. Kroužek posunete tažením po dílu, nebo u rovné plochy zadáte vzdálenost od levého a dolního okraje v části {{ui:threadInsert.position}}. {{ui:threadInsert.center}} ho umístí na střed plochy, který ukazuje fialová značka. Každý posun se změří znovu.
-4. {{ui:threadInsert.repick}} vybere jiné místo a [[Esc]] nástroj zavře. Otvor vytvoří teprve {{ui:threadInsert.apply}}, a to jen tam, kde je kroužek zelený.
+4. {{ui:threadInsert.repick}} vybere jiné místo a [[Esc]] nástroj zavře. Otvor vytvoří teprve {{ui:threadInsert.apply}}, a to jen tam, kde je kroužek zelený. Potom nástroj zůstane na dílu otevřený a další klik začne další otvor; {{ui:threadInsert.done}} ho zavře. Když není nic vybráno, nástroj počká, až na díl kliknete.
 
 Otvor je běžný tvar otvoru sloučený s tělesem, stejně jako otvory z rastru otvorů, a jádro CAD ho řeže jako pravý válec, takže vývrt je přesný. {{ui:editor.tool.ungroup}} otvor opět uvolní. Je tak hluboký, jak je vložka dlouhá, a o kousek vyčnívá z plochy, aby se čistě otevřel. AI může provést totéž přes most MCP pomocí `layerling_thread_insert`, viz [Modelování s AI](chapter:ai-with-mcp).
 
@@ -194,7 +194,7 @@ Malíři figurek vkládají do spojů vícedílné figurky malé kulaté magnety
 1. Zvolte {{ui:magnetPocket.size}}, od 2 × 1 do 12 × 3 mm, nebo zadejte průměr a výšku magnetu. {{ui:magnetPocket.gap}} je zpočátku 0,1 mm; {{ui:magnetPocket.well}} je zapnutá.
 2. Klikněte na místo, rovnou plochu nebo vnější stěnu válce či trubky, jako u závitové vložky. Kroužek ukazuje kapsu: zelený, když má díl vedle 1 mm stěny a za ní hloubku, červený, když ne, s důvodem. Táhněte jím, zadejte jeho polohu nebo jej dejte doprostřed plochy.
 3. {{ui:magnetPocket.both}} (zpočátku zapnuto) hledá díl, který v tom místě přiléhá k ploše, nejvýš 1 mm daleko: druhou polovinu spoje, postavenou tak, jak pasuje. Dostane stejnou kapsu naproti, aby se magnety potkaly; ukáže ji druhý kroužek a řádek řekne, proč díl kapsu nedostane. Chcete-li se dostat k ploše, kterou zakrývá druhý díl, skryjte jej: kapsu přesto dostane. Zůstane skrytý, dokud ho znovu nezobrazíte.
-4. Teprve {{ui:magnetPocket.apply}} kapsy vyřízne.
+4. Teprve {{ui:magnetPocket.apply}} kapsy vyřízne. {{ui:threadInsert.repick}} vybere jiné místo. Potom nástroj zůstane na dílu otevřený pro další kapsu, v této nebo jiné velikosti, takže všechny magnety jednoho dílu uděláte najednou; každá kapsa je samostatný krok pro zpět. {{ui:threadInsert.done}} nebo [[Esc]] ho zavře. Když není nic vybráno, nástroj počká, až na díl kliknete.
 
 Každá kapsa je obyčejný otvor seskupený se svým dílem; {{ui:editor.tool.ungroup}} jej uvolní. Před vtlačením přiložte každý pár magnetů k sobě, aby se přitahoval, a označte vnější stranu. Nástroj Rozdělit má magnety také jako spojku. AI udělá totéž přes `layerling_magnet_pocket` (viz kapitola [AI s MCP](chapter:ai-with-mcp)).
 

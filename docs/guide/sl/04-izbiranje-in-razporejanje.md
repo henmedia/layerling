@@ -187,7 +187,7 @@ Vtaljiva navojna vložka se s spajkalnikom vtisne v plastični del in vijakom da
 1. V oknu izberi {{ui:threadInsert.size}}: od M2 do M8, kratke M3, M4 in M5 ali 1/4-20. Pri {{ui:threadInsert.custom}} vneseš premer luknje in dolžino vložke; stena, ki mora ostati okoli luknje, sledi iz premera. Okno pokaže premer in globino luknje ter to steno.
 2. Klikni mesto na telesu. Gre ravna ploskev, pa tudi zunanja stena valja ali cevi; vsaka druga krivulja je zavrnjena z opombo. Obroč kaže luknjo: zelen tam, kjer ima telo steno ob luknji in globino za njo, ki ju vložka potrebuje, rdeč tam, kjer eno od obeh manjka. Rdeči pove, katera in za koliko, ter kako široko mora biti telo okoli luknje.
 3. Obroč premakneš tako, da povlečeš čez telo, ali pa pod {{ui:threadInsert.position}} vneseš razdaljo od levega in spodnjega roba ravne ploskve. {{ui:threadInsert.center}} ga postavi na sredino ploskve, ki jo kaže vijolična oznaka. Po vsakem premiku se znova izmeri.
-4. {{ui:threadInsert.repick}} izbere drugo mesto, [[Esc]] pa zapre orodje. Šele {{ui:threadInsert.apply}} naredi luknjo, in to samo tam, kjer je obroč zelen.
+4. {{ui:threadInsert.repick}} izbere drugo mesto, [[Esc]] pa zapre orodje. Šele {{ui:threadInsert.apply}} naredi luknjo, in to samo tam, kjer je obroč zelen. Nato orodje ostane odprto na delu, zato naslednji klik začne naslednjo luknjo; {{ui:threadInsert.done}} ga zapre. Če ni nič izbrano, orodje počaka, da klikneš del.
 
 Luknja je navadna oblika luknje, združena s telesom, kakor luknje polja lukenj, jedro CAD pa jo izreže kot pravi valj, zato je izvrtina natančna. {{ui:editor.tool.ungroup}} jo spet osvobodi. Globoka je toliko, kolikor je dolga vložka, in malo moli iz ploskve, da se čisto odpre. Umetna inteligenca lahko isto naredi prek vmesnika MCP z `layerling_thread_insert` (glej poglavje [Umetna inteligenca z MCP](chapter:ai-z-mcp)).
 
@@ -198,7 +198,7 @@ Slikarji figuric v spoje figure iz več delov namesto lepila vstavijo majhne okr
 1. Izberi {{ui:magnetPocket.size}}, od 2 × 1 do 12 × 3 mm, ali vpiši premer in višino magneta. {{ui:magnetPocket.gap}} je na začetku 0,1 mm; {{ui:magnetPocket.well}} je vklopljena.
 2. Klikni mesto, ravno ploskev ali zunanjo steno valja ali cevi, kot pri navojni vložki. Obroč kaže ležišče: zelen, kjer ima del ob njem 1 mm stene in za njim globino, rdeč, kjer ne, z razlogom. Povleci ga, vpiši položaj ali ga postavi na sredino ploskve.
 3. {{ui:magnetPocket.both}} (na začetku vklopljeno) poišče del, ki se na tem mestu dotika ploskve, največ 1 mm stran: drugo polovico spoja, postavljeno tako, kot se prilega. Dobi enako ležišče nasproti, da se magneta srečata; kaže ga drugi obroč, vrstica pa pove, zakaj del ležišča ne dobi. Da dosežeš ploskev, ki jo pokriva drugi del, ta del skrij: ležišče vseeno dobi. Ostane skrit, dokler ga znova ne prikažeš.
-4. Šele {{ui:magnetPocket.apply}} izreže ležišči.
+4. Šele {{ui:magnetPocket.apply}} izreže ležišči. {{ui:threadInsert.repick}} izbere drugo mesto. Nato orodje ostane odprto na delu za naslednje ležišče, v tej ali drugi velikosti, zato vse magnete dela narediš naenkrat; vsako ležišče je svoj korak za razveljavitev. {{ui:threadInsert.done}} ali [[Esc]] ga zapre. Če ni nič izbrano, orodje počaka, da klikneš del.
 
 Vsako ležišče je navadna luknja, združena s svojim delom; {{ui:editor.tool.ungroup}} jo sprosti. Pred vtiskanjem vsak par magnetov sestavi, da se privlači, in označi zunanjo stran. Tudi orodje Razdeli ima magnete kot spojnik. UI naredi isto z `layerling_magnet_pocket` (glej poglavje [UI z MCP](chapter:ai-z-mcp)).
 
