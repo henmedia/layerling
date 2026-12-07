@@ -99,6 +99,55 @@ describe("a drawer in a box with rounded edges (Discussion #2256, real Manifold 
   });
 });
 
+describe("a drawer's way out, cases from the review (Discussion #2256)", () => {
+  const trayOf = (kernel: Kernel, body: Body, options: { seat?: number } = {}) => {
+    const result = shellInsertForSolids(kernel, body, body, { plain: true, ...options });
+    if ("error" in result) throw new Error(result.error);
+    return { side: result.side, tray: result.insert as Body };
+  };
+  const strip = (kernel: Kernel, tall: number) => kernel.Manifold.cube([WIDTH - 2 * RADIUS, tall, WALL], true).translate([0, HEIGHT - tall / 2, DEPTH / 2 - WALL / 2]);
+
+  it("takes a rounded box with a strip over the mouth and a floor thicker than half its height", async () => {
+    const kernel = await runtime();
+    const floor = upright(kernel, WIDTH, DEPTH, RADIUS, 0, WALL + 23);
+    const body = roundedBox(kernel, false).add(strip(kernel, WALL)).add(floor);
+    const { side, tray } = trayOf(kernel, body);
+    expect(side).toBe("front");
+    expect(inTheWay(tray, body)).toBeLessThan(0.01);
+    expect(tray.boundingBox().min[1]).toBeCloseTo(WALL + 23, 1);
+  });
+
+  it("keeps the tray inside a U-shaped box open at the top with a thick floor", async () => {
+    const kernel = await runtime();
+    const outline: [number, number][] = [[-50, -50], [50, -50], [50, 50], [35, 50], [35, -35], [-35, -35], [-35, 50], [-50, 50]];
+    const outer = kernel.CrossSection.ofPolygons([outline]);
+    const body = outer.extrude(40).subtract(outer.offset(-2, "Miter").extrude(30).translate([0, 0, 22])).rotate([-90, 0, 0]);
+    const { side, tray } = trayOf(kernel, body);
+    expect(side).toBeNull();
+    expect(tray.intersect(body).volume()).toBeLessThan(0.01);
+  });
+
+  it("finds the mouth where the strip over it reaches past halfway", async () => {
+    const kernel = await runtime();
+    const body = roundedBox(kernel, true).add(strip(kernel, 24));
+    const { side, tray } = trayOf(kernel, body);
+    expect(side).toBe("front");
+    expect(inTheWay(tray, body)).toBeLessThan(0.01);
+  });
+
+  it("goes out at the mouth, not at a long hollow in a closed wall's outside", async () => {
+    const kernel = await runtime();
+    const outer = kernel.Manifold.cube([80, 40, 100], true).translate([0, 20, 0]);
+    const inner = kernel.Manifold.cube([72, 40, 96], true).translate([0, 22, 0]);
+    const mouth = kernel.Manifold.cube([72, 40, 6], true).translate([0, 22, 48]);
+    const recess = kernel.Manifold.cube([4, 50, 86], true).translate([-40, 20, 0]);
+    const body = outer.subtract(inner).subtract(mouth).subtract(recess);
+    const { side, tray } = trayOf(kernel, body);
+    expect(side).toBe("front");
+    expect(tray.boundingBox().max[0] - tray.boundingBox().min[0]).toBeCloseTo(72 - 2 * SHELL_INSERT_PLAY, 1);
+  });
+});
+
 describe("a drawer in a rounded box hollowed by the CAD kernel (Discussion #2256)", () => {
   it("goes through the mouth Hollow leaves, with the top open or closed", async () => {
     const wasm = join(dirname(fileURLToPath(import.meta.resolve("occt-wasm"))), "occt-wasm.wasm");
