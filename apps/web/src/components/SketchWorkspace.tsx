@@ -31,7 +31,7 @@ import { constructionCrossings } from "@/lib/sketchConstruction";
 import { movingSelectionCentre, outlineSideMiddles, selectionSnapTargets, sketchSnapPoints, snappedSelectionTarget } from "@/lib/sketchSnapPoints";
 import { movingPointSnap, movingPointSnapTargets } from "@/lib/sketchMovingPointSnap";
 import { canApplySketchCornerTreatment } from "@/lib/sketchFilletChamfer";
-import { readSketchCornerSize, rememberSketchCornerSize } from "@/lib/sketchCornerMemory";
+import { readSketchCornerSize } from "@/lib/sketchCornerMemory";
 import { t } from "@/lib/i18n";
 import { useLanguage } from "@/lib/useLanguage";
 import { useMovablePanel, type MovablePanelOptions } from "@/lib/useMovablePanel";
@@ -1293,10 +1293,9 @@ export function SketchWorkspace({
     setLocalCornerDialog(dialog);
     onCornerDialogChange?.(dialog);
   }, [onCornerDialogChange]);
-  const [cornerValue, setCornerValue] = useState("");
-  // The field as it was filled in: left like that, the remembered millimetres are applied as they are, not as the
-  // rounded text reads in the workspace unit.
-  const cornerStart = useRef({ text: "", mm: 0 });
+  // What was typed into the corner field; null while it is untouched. Untouched it shows the remembered size in the
+  // current unit and applies those millimetres as they are, not as the rounded text reads (#2505).
+  const [cornerDraft, setCornerDraft] = useState<string | null>(null);
   // Mirror (#512): the bar with the choice of axis, and the step where a line is picked as the axis.
   const [mirrorOpen, setMirrorOpen] = useState(false);
   const [mirrorPicking, setMirrorPicking] = useState(false);
@@ -1346,13 +1345,9 @@ export function SketchWorkspace({
   useEffect(() => {
     setCornerDialog(null);
   }, [selectedPoint?.id, setCornerDialog]);
-  // Filled in where the dialog opens, whether from the bar at the point or from the toolbar (#2505).
+  // Fresh each time the dialog opens or changes tool, whether from the bar at the point or from the toolbar.
   useLayoutEffect(() => {
-    if (!activeCornerDialog) return;
-    const mm = readSketchCornerSize(activeCornerDialog);
-    const text = formatLengthMm(mm, 2);
-    cornerStart.current = { text, mm };
-    setCornerValue(text);
+    setCornerDraft(null);
   }, [activeCornerDialog]);
 
   // One corner, or several selected ones that get the same radius or distance at once (#269).
@@ -1368,9 +1363,8 @@ export function SketchWorkspace({
   const canCurveThroughPoints = selected?.kind === "multiple" && Boolean(onCurveThroughPoints) && selectedCornerIds.length >= 3 && curveStretches(displayProfile, selectedCornerIds).length > 0;
   const handleApplyCorner = () => {
     if (selectedCornerIds.length === 0 || !activeCornerDialog) return;
-    const val = cornerValue === cornerStart.current.text ? cornerStart.current.mm : parseLengthMm(cornerValue);
+    const val = cornerDraft === null ? readSketchCornerSize(activeCornerDialog) : parseLengthMm(cornerDraft);
     if (!Number.isFinite(val) || val <= 0) return;
-    rememberSketchCornerSize(activeCornerDialog, val);
     if (activeCornerDialog === "fillet") {
       onApplyFillet?.(selectedCornerIds, val);
     } else if (activeCornerDialog === "chamfer") {
@@ -1390,8 +1384,8 @@ export function SketchWorkspace({
         type="text"
         inputMode="decimal"
         className="sketch-corner-input"
-        value={cornerValue}
-        onChange={(e) => setCornerValue(e.target.value)}
+        value={cornerDraft ?? (activeCornerDialog ? formatLengthMm(readSketchCornerSize(activeCornerDialog), 2) : "")}
+        onChange={(e) => setCornerDraft(e.target.value)}
         onKeyDown={(e) => {
           if (e.key === "Enter") handleApplyCorner();
           if (e.key === "Escape") setCornerDialog(null);
