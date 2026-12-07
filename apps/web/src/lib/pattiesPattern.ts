@@ -1437,6 +1437,8 @@ function motifFigures(context: Context): PattiesLoop[] {
     if (!settings.cutEdge && !whole) continue;
     figures.push(...parts);
     for (const part of parts) MOTIF_PARTS.set(part, parts);
+    // Such a plate is not built, so nothing more is drawn: a flat figure has tens of thousands of places.
+    if (figures.length > PATTIES_MAX_FIGURES) break;
   }
   return figures;
 }
@@ -1484,15 +1486,20 @@ function motifOwnFit(own: readonly PattiesLoop[], other: readonly PattiesLoop[],
     const here = scaled(own, radius, 0, 0);
     const clear = (loops: readonly PattiesLoop[], dx: number, rows: number) => groupsApart(here, scaled(loops, radius, dx, rows * dy), bar - 1e-9);
     return sides.every((side) => [-1.5, -0.5, 0.5, 1.5].every((x) => clear(other, x * pitch, side)))
-      && [-1, 0, 1].every((x) => clear(own, x * pitch, 2))
-      && sides.every((side) => [-0.5, 0.5].every((x) => clear(other, x * pitch, 3 * side)));
+      && [-1, 0, 1].every((x) => clear(own, x * pitch, 2));
   };
-  // A whole figure and a bar apart is clear; walk down to the first step that is not, so no row slips past another.
-  let rowStep = 2 * radius * reachY + bar;
-  const stepSize = rowStep / 48;
-  while (rowStep - stepSize > bar && rowsClear(rowStep - stepSize)) rowStep -= stepSize;
-  let low = Math.max(bar, rowStep - stepSize);
-  for (let i = 0; i < 14; i += 1) {
+  // A whole figure and a bar apart is clear. No row comes closer than a third of that, so figures three rows apart
+  // never meet and only the next two rows need looking at, however a figure of several parts could slot into itself.
+  const whole = 2 * radius * reachY + bar;
+  const least = Math.max(bar, whole / 3);
+  // Walk down to the first step that is not clear. Two rows apart a collision spans a bar of row step or more, so a
+  // step under that cannot pass one by.
+  let rowStep = whole;
+  const stepSize = Math.min(whole / 48, bar * 0.9);
+  while (rowStep - stepSize > least && rowsClear(rowStep - stepSize)) rowStep -= stepSize;
+  let low = Math.max(least, rowStep - stepSize);
+  if (rowsClear(low)) rowStep = low;
+  for (let i = 0; i < 14 && rowStep > low; i += 1) {
     const middle = (low + rowStep) / 2;
     if (rowsClear(middle)) rowStep = middle;
     else low = middle;
@@ -2194,7 +2201,7 @@ export function pattiesPlan(input: Partial<PattiesSettings> | null | undefined, 
     for (let attempt = 0; attempt < 3; attempt += 1) {
       figures = patternFigures(settings, region, chord);
       const points = figures.reduce((sum, loop) => sum + loop.length, 0);
-      if (points <= POINT_BUDGET) break;
+      if (points <= POINT_BUDGET || figures.length > PATTIES_MAX_FIGURES) break;
       // Half as many points take an arc four times as coarse.
       chord = Math.min(0.4, chord * Math.max(2, (points / POINT_BUDGET) ** 2));
     }
