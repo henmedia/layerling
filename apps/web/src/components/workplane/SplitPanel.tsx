@@ -40,7 +40,7 @@ import { useLanguage } from "@/lib/useLanguage";
 import { usePrinterPlay } from "@/lib/usePrinterPlay";
 import { selectWholeValue } from "@/lib/numberField";
 import type { AlignAxis, WorkplaneWorkspaceSettings } from "@/types/layerling";
-import type { StretchFill } from "@/lib/stretchPattern";
+import { PATTERN_PERIOD_MAX, type StretchFill } from "@/lib/stretchPattern";
 
 export type SplitWorkplaneDirection = "parallel" | "acrossX" | "acrossY";
 
@@ -536,8 +536,9 @@ export function SplitPanel({
             label={t("split.patternPeriod")}
             value={stretchPeriod}
             min={0}
-            max={50}
-            step={0.1}
+            max={PATTERN_PERIOD_MAX}
+            step={0.01}
+            coarse={{ step: 0.1, max: 50 }}
             decimals={2}
             workspace={workspace}
             length

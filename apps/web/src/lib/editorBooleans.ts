@@ -1183,15 +1183,15 @@ export async function stretchShapeByPlane(
     };
     let joined: ManifoldSolid;
     let pattern: { period: number; copies: number } | undefined;
-    if (fill === "pattern") {
+    // A hole has no texture to repeat: it is drawn out as always, as is a part with no pattern among patterned ones.
+    const bottom = turned.boundingBox().min[2];
+    const period = fill === "pattern" && !shape.hole ? options.period ?? findPatternPeriod(turned, plane.position, bottom) : null;
+    if (fill === "pattern" && period === null && !(options.orCut || shape.hole)) return { parts: null, error: t("split.error.patternNotFound") };
+    if (fill === "pattern" && period !== null) {
       // The stretch of body behind the plane that the pattern repeats in, laid end to end as often as fills the length,
       // each copy drawn out a little to fill it exactly (Discussion #2493): the cells keep their shape, and what lies
       // beyond moves by the length asked for, as a plain stretch moves it, so the parts of a group stay together.
-      const bounds = turned.boundingBox();
-      const bottom = bounds.min[2];
       const at = plane.position;
-      const period = options.period ?? findPatternPeriod(turned, at, bottom);
-      if (period === null) return { parts: null, error: t("split.error.patternNotFound") };
       if (at - period < bottom + 1e-3) return { parts: null, error: t("split.error.patternNoRoom", { period: stretchLengthLabel(period) }) };
       const { copies, scale } = patternCopies(length, period);
       const [fromStart] = turned.splitByPlane([0, 0, 1], at - period - STRETCH_OVERLAP).map(keep);
@@ -1211,7 +1211,9 @@ export async function stretchShapeByPlane(
       const top = turned.boundingBox().max[2];
       const over = Math.min(length, top - plane.position);
       if (over < 0.001) return { parts: null, error: t("split.error.emptyHalf") };
-      const filler = drawnOut(plane.position, plane.position - STRETCH_OVERLAP, over + (over < length ? 0 : 2 * STRETCH_OVERLAP));
+      // The cut a hair before the plane, on the side that stays, so the texture just past it is not drawn out
+      // (Antigravity, round 1); it reaches into what lies beyond only when something does.
+      const filler = drawnOut(plane.position - 2e-3, plane.position - STRETCH_OVERLAP, over + (over < length ? STRETCH_OVERLAP : 2 * STRETCH_OVERLAP));
       if (!filler) return { parts: null, error: t("split.error.emptyHalf") };
       const pieces: ManifoldSolid[] = [negative, filler];
       if (over >= length) {
@@ -1224,6 +1226,7 @@ export async function stretchShapeByPlane(
       }
       joined = keep(runtime.Manifold.union(pieces));
     } else if (length > 0) {
+      // A plain stretch, also for a hole or a part with no pattern when a pattern was asked for.
       const filler = drawnOut(plane.position, plane.position - STRETCH_OVERLAP, length + 2 * STRETCH_OVERLAP);
       if (!filler) return { parts: null, error: t("split.error.emptyHalf") };
       const moved = keep(positive.translate([unit[0] * length, unit[1] * length, unit[2] * length]));
@@ -1580,6 +1583,9 @@ export async function splitShapesByPlane(
   let splitCount = 0;
   let closedHoles = 0;
   let pattern: StretchPattern | undefined;
+  let firstStretched: WorkplaneShape | undefined;
+  // With several bodies a pattern may be on some only: the rest are drawn out, and only none at all fails (below).
+  const partOptions: StretchOptions | undefined = stretchOptions?.fill === "pattern" ? { ...stretchOptions, orCut: true } : stretchOptions;
   // A stretch keeps each body whole, so it takes no connectors.
   const asked = stretch === undefined && connectors && connectors.kind !== "none" ? connectors : undefined;
   let tally: SplitConnectorTally | undefined = asked ? NO_CONNECTORS : undefined;
@@ -1593,25 +1599,28 @@ export async function splitShapesByPlane(
     // Without connectors a group keeps its parts; connectors are laid out on the cut face of one body. A group that
     // cannot go part by part (null) is cut or stretched as one body.
     const result: StretchPartsResult | Awaited<ReturnType<typeof splitShapeIfCrossed>> = (stretch !== undefined && rebuildGroup && groupCanKeepParts(shape)
-      ? await stretchGroupByParts(shape, plane, stretch, splitOne, rebuildGroup, offset, stretchOptions)
+      ? await stretchGroupByParts(shape, plane, stretch, splitOne, rebuildGroup, offset, partOptions)
       : stretch === undefined && !asked && rebuildGroup && groupCanKeepParts(shape)
         ? await splitGroupByParts(shape, plane, splitOne, rebuildGroup)
         : null)
-      ?? await splitOne(shape, plane, asked, stretch, stretchOptions);
+      ?? await splitOne(shape, plane, asked, stretch, partOptions);
     if ("missed" in result) {
       // Selected with the stretched ones, a part wholly beyond the plane moves along (Discussion #1707): a hole at the
       // end of a case stays at the end. It is not counted as stretched.
-      if (stretch !== undefined && result.beyond) replacements.set(shape.id, [shiftedShape(shape, offset)]);
+      // Replacing a stretch moves nothing, so nothing beyond it changes.
+      if (stretch !== undefined && result.beyond && stretchOptions?.fill !== "replace") replacements.set(shape.id, [shiftedShape(shape, offset)]);
       continue;
     }
     if (!stillCurrent()) return { status: "stale" };
     if (!result.parts) return { status: "failed", shape, error: result.error ?? t("split.error.failedDefault") };
     replacements.set(shape.id, result.parts);
     splitCount += 1;
+    firstStretched ??= shape;
     closedHoles += result.closedHoles ?? 0;
     if ("pattern" in result && result.pattern) pattern ??= result.pattern;
     if (tally && "connectors" in result && result.connectors) tally = addConnectorTallies(tally, result.connectors);
   }
+  if (stretchOptions?.fill === "pattern" && firstStretched && !pattern) return { status: "failed", shape: firstStretched, error: t("split.error.patternNotFound") };
   return { status: "done", replacements, splitCount, closedHoles, ...(tally ? { connectors: tally } : {}), ...(pattern ? { pattern } : {}) };
 }
 

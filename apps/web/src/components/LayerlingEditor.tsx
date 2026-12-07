@@ -8800,6 +8800,8 @@ export function LayerlingEditor({
    */
   const [splitStretchPreview, setSplitStretchPreview] = useState<WorkplaneShape[] | null>(null);
   const splitStretchQuestion = splitSession && !splitSession.busy && splitSession.mode === "stretch" && Math.abs(splitSession.stretch) >= 0.001 && splitPlane
+    // Repeating or replacing only lengthens: a minus length there is not applied, so it is not drawn either.
+    && (splitSession.stretchFill === "cut" || splitSession.stretch > 0)
     ? JSON.stringify([splitSession.stretch, splitSession.stretchFlipped, splitSession.stretchFill, splitSession.stretchPeriod, splitPlane.normal, splitPlane.position, splitSession.targetIds, splitSession.sourceFingerprint])
     : "";
   useEffect(() => {
@@ -25658,9 +25660,9 @@ export function LayerlingEditor({
           stretchFlipped={splitSession.stretchFlipped}
           onStretchFlip={() => setSplitSession((current) => current && !current.busy ? { ...current, stretchFlipped: !current.stretchFlipped, error: null } : current)}
           stretchFill={splitSession.stretchFill}
-          onStretchFillChange={(stretchFill) => setSplitSession((current) => current && !current.busy ? { ...current, stretchFill, error: null } : current)}
+          onStretchFillChange={(stretchFill) => setSplitSession((current) => current && !current.busy ? { ...current, stretchFill, stretch: stretchFill === "cut" ? current.stretch : Math.abs(current.stretch), error: null } : current)}
           stretchPeriod={splitSession.stretchPeriod}
-          onStretchPeriodChange={(value) => setSplitSession((current) => current && !current.busy ? { ...current, stretchPeriod: Math.max(0, Math.min(PATTERN_PERIOD_MAX, value)), error: null } : current)}
+          onStretchPeriodChange={(value) => setSplitSession((current) => current && !current.busy ? { ...current, stretchPeriod: value > 0 ? Math.max(PATTERN_PERIOD_MIN, Math.min(PATTERN_PERIOD_MAX, value)) : 0, error: null } : current)}
           workplaneAlignable={!placementWorkplaneIsBase(placementWorkplane)}
           pieces={splitSession.pieces}
           onPiecesChange={changeSplitPieces}

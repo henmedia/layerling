@@ -41,6 +41,20 @@ function patternedPlate(from = 0): WorkplaneShape {
   return splitShapeFromWorldPositions(source, positions, "plate", "Plate")!;
 }
 
+/** A plate 60 along x with `cut(x)` taken out of its top every `pitch` mm, as `patternedPlate` but free in its cells. */
+function plateWith(pitch: number, cell: (x: number) => ReturnType<typeof runtime.Manifold.cube>): WorkplaneShape {
+  const { Manifold } = runtime;
+  let plate = Manifold.cube([60, 10, 20]);
+  for (let x = 0.5; x + 1 < 60; x += pitch) plate = plate.subtract(cell(x));
+  const mesh = plate.getMesh();
+  const positions: number[] = [];
+  for (let index = 0; index < mesh.triVerts.length; index += 1) {
+    const vertex = mesh.triVerts[index] * mesh.numProp;
+    positions.push(mesh.vertProperties[vertex], mesh.vertProperties[vertex + 1], mesh.vertProperties[vertex + 2]);
+  }
+  return splitShapeFromWorldPositions(source, positions, "plate", "Plate")!;
+}
+
 function volume(shape: WorkplaneShape) {
   const { vertices, faces } = meshForShape(shape);
   let sum = 0;
@@ -114,9 +128,36 @@ describe("stretch repeats a pattern (Discussion #2493)", () => {
     const result = await stretchShapeByPlane(grip, { axis: "y", normal: [0, 1, 0], position: 31 }, 20, { fill: "pattern" });
     const took = performance.now() - started;
     expect("error" in result ? result.error : null).toBeNull();
-    expect(result.pattern?.period).toBeCloseTo(8, 1);
+    expect(result.pattern?.period).toBeCloseTo(8, 2);
     expect(result.pattern?.copies).toBe(3);
     expect(took).toBeLessThan(20_000);
+  });
+
+  it("finds narrow grooves at a spacing off the search's steps, and a shallow pattern (Antigravity, round 1)", async () => {
+    const { Manifold } = runtime;
+    // Grooves 0.4 wide and 1 deep across the top every 3.05 mm: most cuts a spacing apart both miss them.
+    const grooved = plateWith(3.05, (x) => Manifold.cube([0.4, 1, 20]).translate([x, 9, 0]));
+    const grooves = await stretchShapeByPlane(grooved, plane, 9, { fill: "pattern" });
+    expect("error" in grooves ? grooves.error : null).toBeNull();
+    expect(grooves.pattern?.period).toBeCloseTo(3.05, 2);
+    // Pockets only 0.2 deep every 4 mm: the cut differs by a fifth of a percent.
+    const shallow = plateWith(4, (x) => Manifold.cube([2, 0.2, 2]).translate([x, 9.8, 9]));
+    const result = await stretchShapeByPlane(shallow, plane, 8, { fill: "pattern" });
+    expect("error" in result ? result.error : null).toBeNull();
+    expect(result.pattern?.period).toBeCloseTo(4, 1);
+  });
+
+  it("draws a plain part out among patterned ones, and fails only when none has a pattern", async () => {
+    const plain = { ...patternedPlate(100), id: "plain" };
+    const patterned = patternedPlate();
+    const outcome = await splitShapesByPlane([plain, patterned], plane, () => true, undefined, undefined, 12, undefined, { fill: "pattern" });
+    expect(outcome.status).toBe("done");
+    if (outcome.status !== "done") return;
+    expect(outcome.splitCount).toBe(2);
+    expect(outcome.pattern?.period).toBeCloseTo(6, 1);
+    expect(lengthAlongX(outcome.replacements.get("plain")![0])).toBeCloseTo(72, 2);
+    const none = await splitShapesByPlane([plain], plane, () => true, undefined, undefined, 12, undefined, { fill: "pattern" });
+    expect(none.status).toBe("failed");
   });
 
   it("takes a spacing set by hand", async () => {
@@ -162,6 +203,6 @@ describe("stretch replaces a stretch of the body with the cut (Discussion #2494)
     const outcome = await splitShapesByPlane([plate, beyond], { ...plane, position: 10 }, () => true, undefined, undefined, 20, undefined, { fill: "replace" });
     expect(outcome.status).toBe("done");
     if (outcome.status !== "done") return;
-    expect(outcome.replacements.get("beyond")?.[0]?.x ?? 80).toBe(80);
+    expect(outcome.replacements.has("beyond")).toBe(false);
   });
 });
