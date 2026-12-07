@@ -13,6 +13,7 @@ import { markEscapeHandled } from "@/lib/escapeHandled";
 import { FOCUS_MODE_CHANGE_EVENT, FOCUS_MODE_SHORTCUT } from "@/lib/focusMode";
 import { ShapeMenuPanel } from "@/components/workplane/ShapeMenuPanel";
 import { ShapeLibraryList } from "@/components/workplane/ShapeLibraryList";
+import { storeRecentShape } from "@/lib/shapeLibrarySections";
 import { AlertTriangle, ClipboardPaste, Copy, PanelLeft, ArchiveRestore, ArrowDownToLine, ArrowLeftRight, BookmarkPlus, ArrowUpFromLine, BookOpen, Check, CircleHelp, Percent, Circle as CircleIcon, Eye, EyeOff, FilePlus2, Hexagon as HexagonIcon, FolderPlus, ListTree, Maximize2, Minimize2, Palette, Pentagon as PentagonIcon, Pin, PinOff, Rotate3d, Route as RouteIcon, ScanEye, Search, Sparkles, Square as SquareIcon, Star as StarIcon, Triangle as TriangleIcon, X } from "lucide-react";
 import { OPEN_FILE_BACKUPS_EVENT } from "@/lib/fileBackups";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type MouseEvent as ReactMouseEvent, type PointerEvent as ReactPointerEvent } from "react";
@@ -846,9 +847,12 @@ export function SecondaryToolbar({
   };
   const addShapeFromMenu = (shape: ShapeAsset) => {
     if (LIBRARY_TOOL_IDS.has(shape.id)) {
-      if (canHolePattern || threadInsertActive) {
+      // Opened with nothing selected, the tool waits for the part to be clicked (Discussion #2479); it is kept under
+      // "Recently used" as a shape put in is.
+      if (canHolePattern || threadInsertActive || !hasSelection) {
         if (shape.id === "magnetPocket") onMagnetPocket();
         else onThreadInsert();
+        storeRecentShape(shape.id);
         closeShapesAfterPick();
       }
       return;
@@ -1171,7 +1175,7 @@ export function SecondaryToolbar({
         aria-label={shapeAssetMenuLabel(shape).replace(/\s+/g, " ")}
         style={{ "--shape-default-color": shapeAssetColor(shape, shapeCustomizations[shape.kind]) } as CSSProperties}
         draggable={!coarsePointer && !LIBRARY_TOOL_IDS.has(shape.id)}
-        disabled={LIBRARY_TOOL_IDS.has(shape.id) && !canHolePattern && !threadInsertActive}
+        disabled={LIBRARY_TOOL_IDS.has(shape.id) && !canHolePattern && !threadInsertActive && hasSelection}
         onClick={() => {
           if (suppressNextShapeClickRef.current) {
             suppressNextShapeClickRef.current = false;

@@ -187,7 +187,7 @@ AI 可以通过 MCP 桥接使用 `layerling_perforate_face` 完成同样的事�
 1. 在窗口中选择 {{ui:threadInsert.size}}：M2 至 M8、较短的 M3、M4 和 M5，或 1/4-20。选 {{ui:threadInsert.custom}} 时，输入孔径和嵌件长度；孔周围必须保留的壁厚由孔径决定。窗口会显示孔的直径和深度以及这个壁厚。
 2. 单击零件上的位置。平面可以，圆柱或圆管的外侧壁也可以；其他曲面会被拒绝并给出提示。圆环显示孔：当零件在孔旁的壁厚和孔后的深度都满足嵌件的需要时为绿色，其中任何一项不足时为红色。红色会说明是哪一项、差多少，以及孔周围的零件需要多宽。
 3. 在零件上拖动即可移动圆环，也可以在 {{ui:threadInsert.position}} 下输入到平面左边缘和下边缘的距离。{{ui:threadInsert.center}} 会把它放到面的中心，紫色标记显示该中心。每次移动都会重新测量。
-4. {{ui:threadInsert.repick}} 可选择另一个位置，[[Esc]] 关闭工具。只有 {{ui:threadInsert.apply}} 才会制作孔，而且只在圆环为绿色的位置。
+4. {{ui:threadInsert.repick}} 可选择另一个位置，[[Esc]] 关闭工具。只有 {{ui:threadInsert.apply}} 才会制作孔，而且只在圆环为绿色的位置。之后工具仍在零件上保持打开，下一次点击就开始下一个孔；{{ui:threadInsert.done}} 关闭工具。如果打开时没有选中任何东西，工具会等你点击零件。
 
 这个孔是与实体分组的普通孔形状，就像孔阵列的孔一样，CAD 内核会把它切成真正的圆柱，所以孔壁是精确的。{{ui:editor.tool.ungroup}} 会再次释放这个孔。孔的深度等于嵌件的长度，并略微伸出面外，以便干净地开口。AI 可以通过 MCP 桥接使用 `layerling_thread_insert` 完成同样的事（参见 [AI 与 MCP](chapter:ai-with-mcp) 一章）。
 
@@ -198,7 +198,7 @@ AI 可以通过 MCP 桥接使用 `layerling_perforate_face` 完成同样的事�
 1. 选择 {{ui:magnetPocket.size}}，从 2 × 1 到 12 × 3 毫米，或输入磁铁的直径和高度。{{ui:magnetPocket.gap}} 默认 0.1 毫米；{{ui:magnetPocket.well}} 默认开启。
 2. 在零件上点击位置：平面，或圆柱、圆管的外壁，和螺纹嵌件一样。圆环显示槽的位置：绿色表示旁边有 1 毫米壁厚、后面有足够深度，红色表示不够，并说明原因。可以拖动、输入位置，或移到面的中心。
 3. {{ui:magnetPocket.both}}（默认开启）会找在此处贴着这个面、距离不超过 1 毫米的零件：关节的另一半，摆在装配位置。它会在正对面得到同样的槽，让两块磁铁对上；第二个圆环显示它，窗口里一行文字说明为什么某个零件没有槽。要点到被另一个零件挡住的面，可先隐藏那个零件：它仍会得到自己的槽。它保持隐藏，直到你重新显示它。
-4. 只有点 {{ui:magnetPocket.apply}} 才会真正开槽。
+4. 只有点 {{ui:magnetPocket.apply}} 才会真正开槽。{{ui:threadInsert.repick}} 可另选位置。之后工具仍在零件上保持打开，可以用同一尺寸或其他尺寸开下一个槽，一个零件的所有磁铁一次就能放好；每个槽都可以单独撤销。{{ui:threadInsert.done}} 或 [[Esc]] 关闭工具。如果打开时没有选中任何东西，工具会等你点击零件。
 
 每个槽都是普通的孔，与它的零件编组；{{ui:editor.tool.ungroup}} 可以把它释放出来。压入磁铁前，先把每对合在一起确认相吸，并标出朝外的一面。分割工具也提供磁铁作为连接件。AI 也可以通过 `layerling_magnet_pocket` 完成同样的操作（见章节 [AI 与 MCP](chapter:ai-with-mcp)）。
 
