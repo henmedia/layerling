@@ -8,7 +8,7 @@ code still carries it - so a lower number further down is older, not newer.
 
 ### Start page
 
-- **A new folder straight from “Move to” (Discussion #2502, @PabloJonesUK):** Sorting designs, a folder often only comes to mind in the move window, which listed just the folders already there. It now has **New folder** at the bottom: the folder is made where the page stands and the design goes straight into it, for designs in the browser and on the server. Texts and guide in every language.
+- **A new folder straight from “Move to” (Discussion #2502, @PabloJonesUK):** Sorting designs, a folder often only comes to mind in the move window, which listed just the folders already there. It now has **New folder** at the bottom: the folder is made where the page stands (from a search, at the top level) and the design goes straight into it, for designs in the browser and on the server. Texts and guide in every language.
 
 ### Rotating
 

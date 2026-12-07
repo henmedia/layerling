@@ -2730,8 +2730,14 @@ html[data-theme="dark"] .announcement-body li::marker {
 }
 
 .dashboard-confirm-dialog header strong {
+  margin-inline-end: auto;
   color: #48331d;
   font-size: 16px;
+}
+
+.dashboard-confirm-dialog header a,
+.dashboard-confirm-dialog header button {
+  flex-shrink: 0;
 }
 
 .dashboard-confirm-dialog header button {
@@ -2792,14 +2798,16 @@ html[data-theme="dark"] .announcement-body li::marker {
 
 .dashboard-confirm-actions {
   display: flex;
+  flex-wrap: wrap;
   justify-content: flex-end;
   gap: 10px;
   padding: 0 18px 18px;
 }
 
 .dashboard-confirm-actions button {
-  height: 38px;
-  padding: 0 16px;
+  min-height: 38px;
+  padding: 7px 16px;
+  line-height: 1.25;
   font-weight: 600;
   border-radius: 6px;
 }
@@ -2874,6 +2882,7 @@ html[data-theme="dark"] .height-colours-swatch {
 }
 
 .empty-project-dialog header strong {
+  margin-inline-end: 0;
   font-size: 18px;
 }
 

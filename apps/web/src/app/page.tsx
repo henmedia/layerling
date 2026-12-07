@@ -1996,12 +1996,12 @@ export default function Home() {
     const target = folderId ? designFolders.find((folder) => folder.id === folderId) : null;
     setDashboardNotice(target ? t("notice.movedToFolder", { name: project.name, folder: target.name }) : t("notice.movedToRoot", { name: project.name }));
   };
-  // From the move dialog (Discussion #2502): the folder is made where the page stands and the design goes into it.
-  const moveDesignToNewFolder = (projectId: string, name: string) => {
+  // From the move dialog (Discussion #2502): the folder is made in the one the dialog names and the design goes into it.
+  const moveDesignToNewFolder = (projectId: string, name: string, parentId: string | null) => {
     const project = projects.find((entry) => entry.id === projectId);
     if (!project || !name.trim()) return;
     const folderId = createLocalId("folder");
-    setDesignFolders((current) => createDesignFolder(current, name, openFolderId, folderId, Date.now()));
+    setDesignFolders((current) => createDesignFolder(current, name, parentId, folderId, Date.now()));
     setProjects((current) => moveDesignsToFolder(current, [projectId], folderId));
     setDashboardNotice(t("notice.movedToFolder", { name: project.name, folder: name.trim() }));
   };
@@ -4557,7 +4557,7 @@ function Dashboard({
   onRenameFolder: (folderId: string, name: string) => void;
   onDeleteFolder: (folderId: string) => void;
   onMoveDesign: (projectId: string, folderId: string | null) => void;
-  onMoveDesignToNewFolder: (projectId: string, name: string) => void;
+  onMoveDesignToNewFolder: (projectId: string, name: string, parentId: string | null) => void;
   onMoveFolder: (folderId: string, targetId: string | null) => void;
   query: string;
   sharedFolders: SharedFolder[];
@@ -4936,6 +4936,8 @@ function Dashboard({
   };
 
   const localSearch = query.trim().length > 0;
+  // A search shows designs of every folder and not the one that was open, so a folder made from it goes to the top.
+  const moveFolderParentId = localSearch ? null : openFolderId;
   const searchInputRef = useRef<HTMLInputElement | null>(null);
   const openTrail = folderTrail(designFolders, openFolderId);
   const openParentId = openTrail.length ? openTrail[openTrail.length - 1].parentId : null;
@@ -6494,11 +6496,11 @@ function Dashboard({
               <p>{t("dashboard.moveNoFolders")}</p>
             )}
             <MoveDialogFoot
-              suggestName={() => suggestDesignFolderName(designFolders, t("shared.newFolderSuggestion"), openFolderId)}
-              problemOf={(name) => designFolderNameProblem(designFolders, name, openFolderId)}
+              suggestName={() => suggestDesignFolderName(designFolders, t("shared.newFolderSuggestion"), moveFolderParentId)}
+              problemOf={(name) => designFolderNameProblem(designFolders, name, moveFolderParentId)}
               messageOf={folderProblemText}
               onCreate={(name) => {
-                onMoveDesignToNewFolder(designPendingMove.id, name);
+                onMoveDesignToNewFolder(designPendingMove.id, name, moveFolderParentId);
                 setDesignPendingMoveId(null);
               }}
               onCancel={() => setDesignPendingMoveId(null)}
