@@ -362,3 +362,14 @@ Setz zuerst die Bauteile, dann gib der Wand ihre Oberfläche: Ziegel, Steine, Br
 4. Für ein Licht im Haus stellst du {{ui:archPart.wall}} auf die Dicke der Wand (hier 4 mm) und klickst {{ui:archPart.addCutout}}. Wähl die Wand und die Aussparung aus und klick {{ui:editor.tool.group}} ([[Strg]]+[[G]]): Jetzt hat die Wand die Öffnung hinter den Scheiben.
 5. Wähl die Wand aus, öffne {{ui:inspector.surfaceTexture}} und nimm {{ui:surfaceTexture.bricks}}. Die Ziegel hören um das Fenster herum auf, und es behält ein glattes Bett zum Ankleben.
 6. Druck das Fenster auf dem Rücken, so wie ein neues Teil liegt, und kleb es auf sein Bett. Oder druck es mit der Wand, die dabei auf dem Rücken liegt: Die schrägen Fensterbänke brauchen keine Stützen.
+
+### Ein Fensterrahmen
+
+{{ui:shape.windowFrame}} ist ein flacher Rahmen mit gleich großen Öffnungen, auf den Millimeter genau: ein Bürofenster in Spur N, eine Reihe Fabrikfenster, ein Fenster mit Sprossen. Du findest ihn unter {{ui:library.section.architecture}}. {{ui:prop.width}} und {{ui:windowFrame.windowHeight}} sind die Außenmaße des Fensters, {{ui:windowFrame.depth}} ist seine Dicke. Er liegt auf dem Rücken, so wie er gedruckt wird.
+
+- {{ui:windowFrame.columns}} und {{ui:windowFrame.rows}}: 3 und 1 sind drei Öffnungen nebeneinander, 1 und 3 drei Öffnungen übereinander, 2 und 3 ein Fenster mit sechs Scheiben.
+- {{ui:windowFrame.border}} ist die Breite rund um die Öffnungen, {{ui:windowFrame.divider}} die Breite der Stege dazwischen.
+
+Die Öffnungen teilen sich, was übrig bleibt, und sind alle gleich groß. Die Zeile unter {{ui:windowFrame.divider}} nennt das lichte Maß jeder Öffnung. Lassen die Zahlen keinen Platz, sagt sie, wie viele Öffnungen passen, und der Rahmen bleibt zu, bis sie passen. Sie warnt auch, wenn ein Rand oder Steg dünner als 0,4 mm ist, eine Linie einer üblichen Düse. Rand und Stege behalten ihre Breite, wenn du die Größe später änderst, getippt oder mit den Anfassern.
+
+Beispiel: 18 × 8 mm mit 3 Öffnungen nebeneinander, 1 mm Rand und 0,8 mm Stegen gibt Öffnungen von 4,8 × 6 mm.

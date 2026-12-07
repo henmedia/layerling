@@ -54,6 +54,7 @@ export type ShapeKind =
   | "ruler"
   | "archPart"
   | "pictureFrame"
+  | "windowFrame"
   | "mesh";
 
 /** Outline of a port opening (portGeometry.ts): rounded corners, or the lower corners cut as on these sockets. */
@@ -302,6 +303,12 @@ export type ShapeCustomization = {
   honeycombCellSize?: number;
   honeycombWallThickness?: number;
   honeycombFrameWidth?: number;
+  /** Window frame (lib/windowFrameGeometry.ts, Discussion #2490): its openings side by side and one above the other, 1 to 30 each. */
+  windowFrameColumns?: number;
+  windowFrameRows?: number;
+  /** Window frame: the width of the border round the openings and of the dividers between them, in mm. */
+  windowFrameBorder?: number;
+  windowFrameDivider?: number;
   /** Hinge: how many knuckles share the axis, odd so the pin's part holds both ends. */
   hingeKnuckles?: number;
   /** Tube or ring: its bore counts as a hole when the shape is grouped, and cuts what it is grouped with - a wall of another tube in a T-junction (#892). */
@@ -1491,6 +1498,12 @@ export type WorkplaneShape = {
   honeycombCellSize?: number;
   honeycombWallThickness?: number;
   honeycombFrameWidth?: number;
+  /** Window frame (lib/windowFrameGeometry.ts, Discussion #2490): its openings side by side and one above the other, 1 to 30 each. */
+  windowFrameColumns?: number;
+  windowFrameRows?: number;
+  /** Window frame: the width of the border round the openings and of the dividers between them, in mm. */
+  windowFrameBorder?: number;
+  windowFrameDivider?: number;
   /** Hinge: how many knuckles share the axis, odd so the pin's part holds both ends. */
   hingeKnuckles?: number;
   /** Tube or ring: its bore counts as a hole when the shape is grouped, and cuts what it is grouped with - a wall of another tube in a T-junction (#892). */

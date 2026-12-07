@@ -357,3 +357,14 @@ Zet eerst de bouwdelen, geef dan de muur zijn oppervlak: bakstenen, stenen, plan
 4. Voor een lampje in het huis zet je {{ui:archPart.wall}} op de dikte van de muur (hier 4 mm) en klik je op {{ui:archPart.addCutout}}. Selecteer de muur en de uitsparing en klik op {{ui:editor.tool.group}} ([[Ctrl]]+[[G]]): nu heeft de muur de opening achter de ruiten.
 5. Selecteer de muur, open {{ui:inspector.surfaceTexture}} en kies {{ui:surfaceTexture.bricks}}. De bakstenen houden op rond het raam, en het raam houdt een glad bed om op te lijmen.
 6. Print het raam op zijn rug, zoals een nieuw bouwdeel ligt, en lijm het op zijn bed. Of print het samen met de muur, die dan op zijn rug ligt: de schuine vensterbanken hebben geen steun nodig.
+
+### Een raamkozijn
+
+{{ui:shape.windowFrame}} is een plat kozijn met openingen van één maat, op de millimeter: een kantoorraam in spoor N, een rij fabrieksramen, een raam met roeden. Je vindt het onder {{ui:library.section.architecture}}. {{ui:prop.width}} en {{ui:windowFrame.windowHeight}} zijn de buitenmaat van het raam, {{ui:windowFrame.depth}} de dikte. Het ligt op zijn rug, zoals het geprint wordt.
+
+- {{ui:windowFrame.columns}} en {{ui:windowFrame.rows}}: 3 en 1 zijn drie openingen naast elkaar, 1 en 3 drie onder elkaar, 2 en 3 een raam met zes ruitjes.
+- {{ui:windowFrame.border}} is de breedte rond de openingen, {{ui:windowFrame.divider}} de breedte van de stijlen ertussen.
+
+De openingen delen wat overblijft en zijn allemaal even groot. De regel onder {{ui:windowFrame.divider}} geeft de vrije maat van elke opening. Laten de getallen geen ruimte, dan zegt hij hoeveel openingen passen, en het kozijn blijft dicht tot ze passen. Hij waarschuwt ook als een rand of stijl dunner is dan 0,4 mm, één lijn van een gewone nozzle. Rand en stijlen houden hun breedte als je de maat later verandert, getypt of met de grepen.
+
+Voorbeeld: 18 × 8 mm met 3 openingen naast elkaar, een rand van 1 mm en stijlen van 0,8 mm geeft openingen van 4,8 × 6 mm.

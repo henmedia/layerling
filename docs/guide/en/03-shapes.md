@@ -361,3 +361,14 @@ Place the parts first, then give the wall its surface texture: bricks, stones, b
 4. For a light inside the house, set {{ui:archPart.wall}} to the wall's thickness (4 mm here) and click {{ui:archPart.addCutout}}. Select the wall and the cutout and click {{ui:editor.tool.group}} ([[Ctrl]]+[[G]]): the wall now has the opening behind the panes.
 5. Select the wall, open {{ui:inspector.surfaceTexture}} and choose {{ui:surfaceTexture.bricks}}. The bricks stop round the window, and it keeps a smooth bed to be glued on.
 6. Print the window on its back, as a new part lies, and glue it onto its bed. Or print it on the wall, with the wall lying on its back: the sloped sills need no supports.
+
+### A window frame
+
+{{ui:shape.windowFrame}} is a flat frame with openings of one size, measured in millimetres: an office window in N scale, a row of factory windows, a window with muntins. You find it under {{ui:library.section.architecture}}. {{ui:prop.width}} and {{ui:windowFrame.windowHeight}} are the window's outside size, {{ui:windowFrame.depth}} its thickness. It lies on its back, as it prints.
+
+- {{ui:windowFrame.columns}} and {{ui:windowFrame.rows}}: 3 and 1 are three openings side by side, 1 and 3 three openings one above the other, 2 and 3 a window with six panes.
+- {{ui:windowFrame.border}} is the width round the openings, {{ui:windowFrame.divider}} the width of the bars between them.
+
+The openings share what is left and are all the same size. The line under {{ui:windowFrame.divider}} gives the clear size of each opening. When the numbers leave no room, it says how many openings fit, and the frame stays closed until they do. It also warns when a border or bar is thinner than 0.4 mm, one line of a common nozzle. Border and bars keep their width when you change the size later, typed or with the handles.
+
+Example: 18 × 8 mm with 3 openings side by side, a 1 mm border and 0.8 mm dividers gives openings of 4.8 × 6 mm.

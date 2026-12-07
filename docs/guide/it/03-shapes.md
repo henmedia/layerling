@@ -357,3 +357,14 @@ Posiziona prima gli elementi, poi dai al muro la sua trama di superficie: matton
 4. Per una luce dentro la casa, imposta {{ui:archPart.wall}} sullo spessore del muro (qui 4 mm) e fai clic su {{ui:archPart.addCutout}}. Seleziona il muro e l'apertura e fai clic su {{ui:editor.tool.group}} ([[Ctrl]]+[[G]]): ora il muro ha l'apertura dietro i vetri.
 5. Seleziona il muro, apri {{ui:inspector.surfaceTexture}} e scegli {{ui:surfaceTexture.bricks}}. I mattoni si fermano attorno alla finestra, che mantiene un letto liscio su cui incollarla.
 6. Stampa la finestra sdraiata sul dorso, come si trova un elemento nuovo, e incollala sul suo letto. Oppure stampala insieme al muro, con il muro sdraiato sul dorso: i davanzali inclinati non hanno bisogno di supporti.
+
+### Un telaio di finestra
+
+{{ui:shape.windowFrame}} è un telaio piatto con aperture tutte uguali, preciso al millimetro: una finestra d'ufficio in scala N, una fila di finestre di fabbrica, una finestra con le traversine. Si trova sotto {{ui:library.section.architecture}}. {{ui:prop.width}} e {{ui:windowFrame.windowHeight}} sono le misure esterne della finestra, {{ui:windowFrame.depth}} il suo spessore. È sdraiato sul dorso, come si stampa.
+
+- {{ui:windowFrame.columns}} e {{ui:windowFrame.rows}}: 3 e 1 sono tre aperture affiancate, 1 e 3 tre aperture una sopra l'altra, 2 e 3 una finestra a sei vetri.
+- {{ui:windowFrame.border}} è la larghezza intorno alle aperture, {{ui:windowFrame.divider}} quella delle barre tra di esse.
+
+Le aperture si dividono ciò che resta e sono tutte uguali. La riga sotto {{ui:windowFrame.divider}} indica la luce di ogni apertura. Se i numeri non lasciano spazio, dice quante aperture entrano, e il telaio resta chiuso finché non entrano. Avvisa anche quando un bordo o una barra è più sottile di 0,4 mm, una linea di un ugello comune. Bordo e barre mantengono la loro larghezza quando cambi la misura in seguito, digitandola o con le maniglie.
+
+Esempio: 18 × 8 mm con 3 aperture affiancate, un bordo di 1 mm e montanti di 0,8 mm danno aperture di 4,8 × 6 mm.

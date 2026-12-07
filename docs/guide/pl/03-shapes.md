@@ -361,3 +361,14 @@ Najpierw rozmieść elementy, potem nadaj ścianie fakturę powierzchni: cegły,
 4. Aby w domu było światło, ustaw {{ui:archPart.wall}} na grubość ściany (tu 4 mm) i kliknij {{ui:archPart.addCutout}}. Zaznacz ścianę i wycięcie, a potem kliknij {{ui:editor.tool.group}} ([[Ctrl]]+[[G]]): teraz ściana ma otwór za szybami.
 5. Zaznacz ścianę, otwórz {{ui:inspector.surfaceTexture}} i wybierz {{ui:surfaceTexture.bricks}}. Cegły kończą się wokół okna, a okno zachowuje gładkie podłoże do przyklejenia.
 6. Wydrukuj okno leżące na plecach, tak jak leży nowy element, i przyklej je na jego podłoże. Albo wydrukuj je razem ze ścianą, która leży wtedy na plecach: skośne parapety nie potrzebują podpór.
+
+### Rama okienna
+
+{{ui:shape.windowFrame}} to płaska rama z otworami jednej wielkości, z dokładnością do milimetra: okno biura w skali N, rząd okien fabrycznych, okno ze szprosami. Znajdziesz ją w {{ui:library.section.architecture}}. {{ui:prop.width}} i {{ui:windowFrame.windowHeight}} to zewnętrzne wymiary okna, {{ui:windowFrame.depth}} jego grubość. Leży na plecach, tak jak się drukuje.
+
+- {{ui:windowFrame.columns}} i {{ui:windowFrame.rows}}: 3 i 1 to trzy otwory obok siebie, 1 i 3 trzy otwory jeden nad drugim, 2 i 3 okno z sześcioma szybkami.
+- {{ui:windowFrame.border}} to szerokość wokół otworów, {{ui:windowFrame.divider}} szerokość listewek między nimi.
+
+Otwory dzielą to, co zostaje, i są równe. Wiersz pod {{ui:windowFrame.divider}} podaje wymiar w świetle każdego otworu. Gdy liczby nie zostawiają miejsca, mówi, ile otworów się zmieści, a rama zostaje pełna, dopóki się nie zmieszczą. Ostrzega też, gdy obrzeże lub listewka są cieńsze niż 0,4 mm, jedna linia zwykłej dyszy. Obrzeże i listewki zachowują szerokość, gdy później zmienisz rozmiar, wpisując go lub uchwytami.
+
+Przykład: 18 × 8 mm z 3 otworami obok siebie, obrzeżem 1 mm i słupkami 0,8 mm daje otwory 4,8 × 6 mm.

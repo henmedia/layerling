@@ -361,3 +361,14 @@ Place d'abord les éléments, puis donne au mur sa texture de surface : briques,
 4. Pour une lumière dans la maison, règle {{ui:archPart.wall}} sur l'épaisseur du mur (ici 4 mm) et clique sur {{ui:archPart.addCutout}}. Sélectionne le mur et la découpe, puis clique sur {{ui:editor.tool.group}} ([[Ctrl]]+[[G]]) : le mur a maintenant l'ouverture derrière les vitres.
 5. Sélectionne le mur, ouvre {{ui:inspector.surfaceTexture}} et choisis {{ui:surfaceTexture.bricks}}. Les briques s'arrêtent autour de la fenêtre, qui garde un lit lisse où la coller.
 6. Imprime la fenêtre couchée sur le dos, comme est couché un nouvel élément, et colle-la sur son lit. Ou imprime-la avec le mur, couché sur le dos : les appuis inclinés n'ont pas besoin de supports.
+
+### Un cadre de fenêtre
+
+{{ui:shape.windowFrame}} est un cadre plat aux ouvertures toutes de la même taille, au millimètre près : une fenêtre de bureau à l'échelle N, une rangée de fenêtres d'usine, une fenêtre à petits bois. Il se trouve sous {{ui:library.section.architecture}}. {{ui:prop.width}} et {{ui:windowFrame.windowHeight}} sont les dimensions extérieures de la fenêtre, {{ui:windowFrame.depth}} son épaisseur. Il est couché sur le dos, comme il s'imprime.
+
+- {{ui:windowFrame.columns}} et {{ui:windowFrame.rows}} : 3 et 1 font trois ouvertures côte à côte, 1 et 3 trois ouvertures superposées, 2 et 3 une fenêtre à six carreaux.
+- {{ui:windowFrame.border}} est la largeur autour des ouvertures, {{ui:windowFrame.divider}} celle des barres entre elles.
+
+Les ouvertures se partagent ce qui reste et ont toutes la même taille. La ligne sous {{ui:windowFrame.divider}} donne la dimension de jour de chaque ouverture. Si les nombres ne laissent pas de place, elle dit combien d'ouvertures tiennent, et le cadre reste fermé jusqu'à ce qu'elles tiennent. Elle avertit aussi quand une bordure ou une barre fait moins de 0,4 mm, une ligne d'une buse courante. Bordure et barres gardent leur largeur quand vous changez la taille plus tard, au clavier ou avec les poignées.
+
+Exemple : 18 × 8 mm avec 3 ouvertures côte à côte, une bordure de 1 mm et des meneaux de 0,8 mm donnent des ouvertures de 4,8 × 6 mm.

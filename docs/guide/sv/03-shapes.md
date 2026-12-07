@@ -361,3 +361,14 @@ Placera delarna först och ge sedan väggen dess ytmönster: tegel, sten, brädo
 4. För en lampa inne i huset ställer du {{ui:archPart.wall}} på väggens tjocklek (här 4 mm) och klickar på {{ui:archPart.addCutout}}. Markera väggen och urtaget och klicka på {{ui:editor.tool.group}} ([[Ctrl]]+[[G]]): nu har väggen öppningen bakom rutorna.
 5. Markera väggen, öppna {{ui:inspector.surfaceTexture}} och välj {{ui:surfaceTexture.bricks}}. Teglet slutar runt fönstret, och fönstret behåller en slät bädd att limmas fast på.
 6. Skriv ut fönstret på rygg, så som en ny del ligger, och limma fast det på sin bädd. Eller skriv ut det tillsammans med väggen, som då ligger på rygg: de sneda fönsterbänkarna behöver inget stöd.
+
+### En fönsterram
+
+{{ui:shape.windowFrame}} är en platt ram med lika stora öppningar, mätt på millimetern: ett kontorsfönster i skala N, en rad fabriksfönster, ett fönster med spröjs. Du hittar den under {{ui:library.section.architecture}}. {{ui:prop.width}} och {{ui:windowFrame.windowHeight}} är fönstrets yttermått, {{ui:windowFrame.depth}} dess tjocklek. Den ligger på rygg, så som den skrivs ut.
+
+- {{ui:windowFrame.columns}} och {{ui:windowFrame.rows}}: 3 och 1 är tre öppningar bredvid varandra, 1 och 3 tre öppningar över varandra, 2 och 3 ett fönster med sex rutor.
+- {{ui:windowFrame.border}} är bredden runt öppningarna, {{ui:windowFrame.divider}} bredden på spröjsen mellan dem.
+
+Öppningarna delar på det som blir över och är lika stora. Raden under {{ui:windowFrame.divider}} anger ljusmåttet för varje öppning. Finns det ingen plats säger den hur många öppningar som får plats, och ramen förblir stängd tills de får plats. Den varnar också när en kant eller spröjs är tunnare än 0,4 mm, en linje från ett vanligt munstycke. Kant och spröjs behåller sin bredd när du ändrar storleken senare, inskrivet eller med handtagen.
+
+Exempel: 18 × 8 mm med 3 öppningar bredvid varandra, 1 mm kant och 0,8 mm spröjs ger öppningar på 4,8 × 6 mm.

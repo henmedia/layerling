@@ -357,3 +357,14 @@ layerling 的每個零件都從一個形狀開始。其餘一切都是由形狀�
 4. 若要在房屋裡裝燈，把 {{ui:archPart.wall}} 設為牆的厚度（這裡是 4 mm），然後點擊 {{ui:archPart.addCutout}}。選取牆和開孔，點擊 {{ui:editor.tool.group}}（[[Ctrl]]+[[G]]）：現在牆上就有了玻璃後方的開口。
 5. 選取牆，開啟 {{ui:inspector.surfaceTexture}}，選擇 {{ui:surfaceTexture.bricks}}。磚塊會在窗戶周圍停止，窗戶保留一塊平滑的底面以便黏貼。
 6. 讓窗戶背面朝下列印，就像新部件躺著的樣子，然後把它黏到底面上。也可以讓牆背面朝下，把窗戶和牆一起列印：傾斜的窗台不需支撐。
+
+### 窗框
+
+{{ui:shape.windowFrame}} 是帶有同樣大小開口的平板窗框，尺寸精確到公釐：N 比例的辦公室窗、一排廠房窗、帶窗櫺的窗。它在 {{ui:library.section.architecture}} 下。{{ui:prop.width}} 和 {{ui:windowFrame.windowHeight}} 是窗的外形尺寸，{{ui:windowFrame.depth}} 是厚度。它像列印時那樣背面朝下平躺。
+
+- {{ui:windowFrame.columns}} 和 {{ui:windowFrame.rows}}：3 和 1 是並排三個開口，1 和 3 是上下三個開口，2 和 3 是六格玻璃的窗。
+- {{ui:windowFrame.border}} 是開口四周的寬度，{{ui:windowFrame.divider}} 是開口之間窗櫺的寬度。
+
+開口平分剩下的空間，大小全都一樣。{{ui:windowFrame.divider}} 下方的一行列出每個開口的淨尺寸。數字放不下時，它會說明能放幾個，窗框在放得下之前保持封閉。邊框或窗櫺細於 0.4 mm（常見噴嘴的一條線）時也會提醒。之後用輸入或控制點改變尺寸時，邊框和窗櫺的寬度保持不變。
+
+例：18 × 8 mm，並排 3 個開口，邊框 1 mm，窗櫺 0.8 mm，得到 4.8 × 6 mm 的開口。

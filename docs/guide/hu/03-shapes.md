@@ -361,3 +361,14 @@ A {{ui:archPart.addCutout}} az elem mellé teszi lyukként azt a nyílást, amel
 4. Ha lámpát szeretnél a házba, állítsd a {{ui:archPart.wall}} értékét a fal vastagságára (itt 4 mm), és kattints a {{ui:archPart.addCutout}} gombra. Jelöld ki a falat és a kivágást, és kattints a {{ui:editor.tool.group}} gombra ([[Ctrl]]+[[G]]): a falban most ott a nyílás az üvegek mögött.
 5. Jelöld ki a falat, nyisd meg a {{ui:inspector.surfaceTexture}} kártyát, és válaszd a {{ui:surfaceTexture.bricks}} mintát. A téglák az ablak körül véget érnek, és az ablak megtart egy sima ágyat, amelyre felragaszthatod.
 6. Nyomtasd ki az ablakot a hátán fekve, ahogy egy új elem fekszik, és ragaszd fel az ágyára. Vagy nyomtasd ki a fallal együtt, a falat a hátára fektetve: a ferde ablakpárkányokhoz nem kell támasz.
+
+### Ablakkeret
+
+A {{ui:shape.windowFrame}} lapos keret egyforma nyílásokkal, milliméterre pontosan: irodaablak N méretarányban, gyári ablakok sora, osztott ablak. A {{ui:library.section.architecture}} alatt találod. A {{ui:prop.width}} és az {{ui:windowFrame.windowHeight}} az ablak külső mérete, a {{ui:windowFrame.depth}} a vastagsága. A hátán fekszik, ahogy nyomtatódik.
+
+- {{ui:windowFrame.columns}} és {{ui:windowFrame.rows}}: 3 és 1 három nyílás egymás mellett, 1 és 3 három nyílás egymás alatt, 2 és 3 hatüveges ablak.
+- A {{ui:windowFrame.border}} a nyílások körüli szélesség, az {{ui:windowFrame.divider}} a köztük lévő lécek szélessége.
+
+A nyílások elosztják, ami marad, és mind egyforma méretűek. A {{ui:windowFrame.divider}} alatti sor megadja minden nyílás szabad méretét. Ha a számok nem hagynak helyet, megmondja, hány nyílás fér el, és a keret zárt marad, amíg el nem férnek. Figyelmeztet akkor is, ha egy szegély vagy léc vékonyabb 0,4 mm-nél, egy szokásos fúvóka egy vonalánál. A szegély és a lécek megtartják szélességüket, ha később módosítod a méretet, beírva vagy a fogantyúkkal.
+
+Példa: 18 × 8 mm, 3 nyílás egymás mellett, 1 mm szegély és 0,8 mm osztók 4,8 × 6 mm-es nyílásokat adnak.

@@ -366,3 +366,14 @@ Placér delene først, og giv så væggen dens overflademønster: mursten, sten,
 4. Til en lampe inde i huset sætter du {{ui:archPart.wall}} til væggens tykkelse (her 4 mm) og klikker på {{ui:archPart.addCutout}}. Vælg væggen og udsparingen, og klik på {{ui:editor.tool.group}} ([[Ctrl]]+[[G]]): nu har væggen åbningen bag ruderne.
 5. Vælg væggen, åbn {{ui:inspector.surfaceTexture}}, og vælg {{ui:surfaceTexture.bricks}}. Murstenene stopper rundt om vinduet, og det beholder et glat leje at blive limet på.
 6. Print vinduet på ryggen, sådan som en ny del ligger, og lim det på dets leje. Eller print det sammen med væggen, mens væggen ligger på ryggen: de skrå vindueskarme behøver ingen støtte.
+
+### En vinduesramme
+
+{{ui:shape.windowFrame}} er en flad ramme med lige store åbninger, målt på millimeteren: et kontorvindue i spor N, en række fabriksvinduer, et vindue med sprosser. Du finder den under {{ui:library.section.architecture}}. {{ui:prop.width}} og {{ui:windowFrame.windowHeight}} er vinduets ydermål, {{ui:windowFrame.depth}} dets tykkelse. Den ligger på ryggen, som den printes.
+
+- {{ui:windowFrame.columns}} og {{ui:windowFrame.rows}}: 3 og 1 er tre åbninger side om side, 1 og 3 tre åbninger over hinanden, 2 og 3 et vindue med seks ruder.
+- {{ui:windowFrame.border}} er bredden rundt om åbningerne, {{ui:windowFrame.divider}} bredden af sprosserne imellem.
+
+Åbningerne deler det, der er tilbage, og er alle lige store. Linjen under {{ui:windowFrame.divider}} giver lysningen for hver åbning. Er der ikke plads, siger den, hvor mange åbninger der passer, og rammen forbliver lukket, indtil de passer. Den advarer også, når en kant eller sprosse er tyndere end 0,4 mm, én linje fra en almindelig dyse. Kant og sprosser beholder deres bredde, når du senere ændrer størrelsen, indtastet eller med håndtagene.
+
+Eksempel: 18 × 8 mm med 3 åbninger side om side, 1 mm kant og 0,8 mm sprosser giver åbninger på 4,8 × 6 mm.
