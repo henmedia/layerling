@@ -3522,6 +3522,8 @@ export const MESSAGES_HE: Partial<Record<MessageKey, string>> = {
   "archPart.lightHole": "פתח לתאורה",
   "archPart.hollow": "ארובה חלולה (לעשן)",
   "archPart.smokeDia": "רוחב צינור העשן",
+  "archPart.barWidth": "רוחב השפרוסים",
+  "archPart.barWidthHint": "לפיה של 0.4 מ\"מ בין 0.8 ל-1 מ\"מ, כך השפרוסים יודפסו גם בחלון קטן. פסי עופרת דקים יוצאים מעט צרים יותר, עמודונים מעט רחבים יותר.",
   "archPart.text": "טקסט השלט",
   "archPart.textBothSides": "טקסט משני הצדדים",
   "archPart.textBothSidesHint": "קריא משני כיווני הרחוב; עדיין מודפס שטוח על צדו ללא תמיכות.",

@@ -3979,6 +3979,8 @@ export const MESSAGES_DA: Partial<Record<MessageKey, string>> = {
   "archPart.lightHole": "Åbning til et lys",
   "archPart.hollow": "Hul skorsten (til røg)",
   "archPart.smokeDia": "Røgkanalens bredde",
+  "archPart.barWidth": "Sprossebredde",
+  "archPart.barWidthHint": "Til en 0,4 mm dyse 0,8 til 1 mm, så sprosserne kan printes selv på et lille vindue. Fine blysprosser bliver lidt smallere, poster lidt bredere.",
   "archPart.text": "Tekst på skiltet",
   "archPart.textBothSides": "Tekst på begge sider",
   "archPart.textBothSidesHint": "Kan læses fra begge retninger på gaden; printes stadig fladt på siden uden support.",

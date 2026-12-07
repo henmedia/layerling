@@ -3518,6 +3518,8 @@ export const MESSAGES_RU: Partial<Record<MessageKey, string>> = {
   "archPart.lightHole": "Отверстие для подсветки",
   "archPart.hollow": "Полая труба (для дыма)",
   "archPart.smokeDia": "Ширина дымохода",
+  "archPart.barWidth": "Ширина горбыльков",
+  "archPart.barWidthHint": "Для сопла 0,4 мм от 0,8 до 1 мм — тогда горбыльки напечатаются даже на маленьком окне. Тонкие свинцовые переплёты выйдут чуть уже, импосты чуть шире.",
   "archPart.text": "Текст на вывеске",
   "archPart.textBothSides": "Текст с обеих сторон",
   "archPart.textBothSidesHint": "Читается с обеих сторон улицы; по-прежнему печатается лёжа на боку без поддержек.",

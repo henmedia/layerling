@@ -423,6 +423,7 @@ export const shapeSettingSchema = {
   archPartLightHole: { type: "boolean", description: "Building part with glass only: whether its cutout opens the wall behind the panes for a light inside (default true)." },
   archPartHollow: { type: "boolean", description: "Chimney only: hollow, with a flue for a smoke generator; its cutout then runs down through the roof." },
   archPartSmokeDia: { type: "number", description: "Hollow chimney only: the flue's width in mm (3.5 to 10, default 5)." },
+  archPartBarWidth: { type: "number", description: "Building part with muntins or glazing bars only: their width in mm (0.4 to 3), so they print with your nozzle, e.g. 0.8 to 1 mm for a 0.4 mm nozzle; 0 sizes them to the part again (the default, thinner on a small part)." },
   archPartText: { type: "string", description: "Sign only: its text, at most 24 characters, in raised block letters (A to Z, 0 to 9, - . &, Ä Ö Ü)." },
   archPartRoofAngle: { type: "number", description: "Dormer or roof chimney only: the roof's pitch in degrees (25 to 58), so its underside fits the roof." },
   archPartWall: { type: "number", description: "Building part only: how thick the wall or roof is, in mm (0.8 to 30): how deep its cutout reaches." },

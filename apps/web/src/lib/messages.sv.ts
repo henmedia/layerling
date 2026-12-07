@@ -3594,6 +3594,8 @@ export const MESSAGES_SV: Partial<Record<MessageKey, string>> = {
   "archPart.lightHole": "Öppning för en lampa",
   "archPart.hollow": "Ihålig skorsten (för rök)",
   "archPart.smokeDia": "Rökkanalens bredd",
+  "archPart.barWidth": "Spröjsbredd",
+  "archPart.barWidthHint": "För ett 0,4 mm munstycke 0,8 till 1 mm, så går spröjsen att skriva ut även på ett litet fönster. Fina blyspröjs blir lite smalare, poster lite bredare.",
   "archPart.text": "Text på skylten",
   "archPart.textBothSides": "Text på båda sidor",
   "archPart.textBothSidesHint": "Läsbar från båda hållen längs gatan; skrivs fortfarande ut platt på sidan utan stöd.",

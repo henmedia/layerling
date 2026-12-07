@@ -3523,6 +3523,8 @@ export const MESSAGES_EN = {
   "archPart.lightHole": "Opening for a light",
   "archPart.hollow": "Hollow chimney (for smoke)",
   "archPart.smokeDia": "Flue width",
+  "archPart.barWidth": "Muntin width",
+  "archPart.barWidthHint": "For a 0.4 mm nozzle 0.8 to 1 mm, so the bars print even on a small window. Fine lead cames come out a little narrower, mullions a little wider.",
   "archPart.text": "Sign text",
   "archPart.textBothSides": "Text on both sides",
   "archPart.textBothSidesHint": "Readable from both ways along the street; it still prints flat on its side without supports.",

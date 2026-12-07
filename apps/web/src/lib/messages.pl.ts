@@ -3488,6 +3488,8 @@ export const MESSAGES_PL: Partial<Record<MessageKey, string>> = {
   "archPart.lightHole": "Otwór na światełko",
   "archPart.hollow": "Pusty komin (na dym)",
   "archPart.smokeDia": "Szerokość przewodu dymowego",
+  "archPart.barWidth": "Szerokość szprosów",
+  "archPart.barWidthHint": "Dla dyszy 0,4 mm od 0,8 do 1 mm, wtedy szprosy wydrukują się nawet w małym oknie. Cienkie ołowiane listewki wychodzą nieco węższe, słupki nieco szersze.",
   "archPart.text": "Tekst na szyldzie",
   "archPart.textBothSides": "Tekst po obu stronach",
   "archPart.textBothSidesHint": "Czytelny z obu kierunków ulicy; nadal drukuje się płasko na boku bez podpór.",

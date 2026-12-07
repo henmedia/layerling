@@ -343,6 +343,7 @@ layerling의 모든 파트는 도형에서 시작합니다. 도형을 조합하�
 - {{ui:archPart.width}}와 {{ui:archPart.height}}는 부품을 그 크기로 새로 만들기 때문에 아치와 벽돌의 모양이 유지됩니다. 핸들을 끌면 늘어나기만 합니다.
 - 그 아래 줄에는 이 부품에 있는 항목이 표시됩니다: {{ui:archPart.relief}}, 분할(창살, 판넬, 판자), {{ui:archPart.arch}}, 지붕창의 {{ui:archPart.roofAngle}}, 간판의 {{ui:archPart.text}}, 연기 발생기를 위한 {{ui:archPart.hollow}}와 {{ui:archPart.smokeDia}}, 그리고 뒤에서 투명 필름을 끼우기 위한 {{ui:archPart.openPanes}}.
 - {{ui:archPart.bevel}}: 창턱과 돌림띠의 아래쪽이 경사져 있어 부품을 서포트 없이 출력할 수 있습니다.
+- {{ui:archPart.barWidth}}(창살이 있는 창문과 문): 창살의 너비입니다. 따로 정하지 않으면 크기를 따라가서 작은 창에서는 가늘어집니다. 0.4 mm 노즐이면 0.8~1 mm로 하세요. 12 × 8 mm 창에서도 출력됩니다. 창을 줄일 때는 {{ui:archPart.width}}와 {{ui:archPart.height}}를 쓰세요. 상자를 끌면 창살도 함께 늘어나고 줄어듭니다.
 - {{ui:archPart.textBothSides}}(돌출 간판): 글자가 간판 양면에 들어가 거리 양쪽 방향에서 읽을 수 있습니다. 간판은 여전히 옆으로 눕혀 서포트 없이 출력됩니다.
 
 새 부품은 접착하는 면을 아래로 하고 등을 대고 누워 있습니다. 이렇게 출력하는 것이 가장 좋기도 합니다. 벽 위로 움직이면 부품이 벽 위에 똑바로 서서 놓입니다. 새 도형이 언제나 포인터 아래의 면에 놓이는 것과 같습니다. 이미 있는 부품은 [[C]]로 그곳에 옮길 수 있습니다. 지붕창도 같은 방식으로 경사진 지붕 위에 놓입니다. 매달린 간판과 굴뚝은 {{ui:archPart.pose}}에서 {{ui:archPart.posePrint}}도 제공합니다.

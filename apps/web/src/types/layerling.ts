@@ -1847,6 +1847,8 @@ export type WorkplaneShape = {
   archPartHollow?: boolean;
   /** The flue's inside diameter, mm (3.5 to 10). */
   archPartSmokeDia?: number;
+  /** The width of a window's muntins and glazing bars, mm (0.4 to 3; missing: sized to the part). */
+  archPartBarWidth?: number;
   /** Raised letters on a sign or shop front. */
   archPartText?: string;
   /** A hanging sign's text on both sides of its board, readable from either way along the street (missing: front only). */

@@ -3523,6 +3523,8 @@ export const MESSAGES_NL: Record<MessageKey, string> = {
   "archPart.lightHole": "Opening voor een lampje",
   "archPart.hollow": "Holle schoorsteen (voor rook)",
   "archPart.smokeDia": "Breedte van het rookkanaal",
+  "archPart.barWidth": "Breedte van de roeden",
+  "archPart.barWidthHint": "Voor een spuitmond van 0,4 mm 0,8 tot 1 mm, dan printen de roeden ook bij een klein raam. Fijne loodstrips worden iets smaller, stijlen iets breder.",
   "archPart.text": "Tekst op het bord",
   "archPart.textBothSides": "Tekst aan beide kanten",
   "archPart.textBothSidesHint": "Leesbaar vanuit beide richtingen van de straat; print nog steeds plat op de zijkant zonder support.",

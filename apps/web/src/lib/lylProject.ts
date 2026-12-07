@@ -2358,7 +2358,7 @@ function validateShapeDefinition(definition: Record<string, unknown>, label: str
   }
   if (kind === "archPart") {
     // Lenient on purpose: the generator brings every value within its limits itself (lib/archPartShape); only nonsense is refused.
-    for (const key of ["archPartWidth", "archPartHeight", "archPartRelief", "archPartPanes", "archPartArch", "archPartSmokeDia", "archPartRoofAngle", "archPartWall", "archPartClearance"]) {
+    for (const key of ["archPartWidth", "archPartHeight", "archPartRelief", "archPartPanes", "archPartArch", "archPartSmokeDia", "archPartBarWidth", "archPartRoofAngle", "archPartWall", "archPartClearance"]) {
       if (definition[key] === undefined) continue;
       if (Math.abs(finiteNumber(definition[key], `${label}.${key}`)) > 1e6) throw new Error(`${label}.${key} is outside the supported range`);
     }

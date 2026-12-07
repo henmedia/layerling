@@ -3509,6 +3509,8 @@ export const MESSAGES_FR: Partial<Record<MessageKey, string>> = {
   "archPart.lightHole": "Ouverture pour une lumière",
   "archPart.hollow": "Cheminée creuse (pour la fumée)",
   "archPart.smokeDia": "Largeur du conduit",
+  "archPart.barWidth": "Largeur des petits-bois",
+  "archPart.barWidthHint": "Pour une buse de 0,4 mm, 0,8 à 1 mm : les petits-bois s'impriment même sur une petite fenêtre. Les fines baguettes de plomb sont un peu plus étroites, les meneaux un peu plus larges.",
   "archPart.text": "Texte de l'enseigne",
   "archPart.textBothSides": "Texte des deux côtés",
   "archPart.textBothSidesHint": "Lisible dans les deux sens de la rue ; s'imprime toujours à plat sur le côté sans supports.",

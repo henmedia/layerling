@@ -3522,6 +3522,8 @@ export const MESSAGES_DE: Record<MessageKey, string> = {
   "archPart.lightHole": "Öffnung für ein Licht",
   "archPart.hollow": "Kamin hohl (für Rauch)",
   "archPart.smokeDia": "Breite des Rauchrohrs",
+  "archPart.barWidth": "Breite der Sprossen",
+  "archPart.barWidthHint": "Für eine 0,4-mm-Düse 0,8 bis 1 mm, so drucken die Sprossen auch an einem kleinen Fenster. Feine Bleisprossen werden etwas schmaler, Pfosten etwas breiter.",
   "archPart.text": "Text auf dem Schild",
   "archPart.textBothSides": "Text auf beiden Seiten",
   "archPart.textBothSidesHint": "Von beiden Richtungen der Straße lesbar; druckt weiter flach auf der Seite ohne Stützen.",

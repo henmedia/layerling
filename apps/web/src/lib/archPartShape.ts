@@ -88,6 +88,7 @@ export const ARCH_PART_LIMITS = {
   panes: [0, 5],
   arch: [12, 100],
   smokeDia: [3.5, 10],
+  barWidth: [0.4, 3],
   roofAngle: [25, 58],
   wall: [0.8, 30],
   clearance: [0, 2],
@@ -109,6 +110,7 @@ export type ArchPartFields = Pick<
   | "archPartLightHole"
   | "archPartHollow"
   | "archPartSmokeDia"
+  | "archPartBarWidth"
   | "archPartText"
   | "archPartTextBothSides"
   | "archPartRoofAngle"
@@ -130,6 +132,7 @@ export const ARCH_PART_FIELD_KEYS = [
   "archPartLightHole",
   "archPartHollow",
   "archPartSmokeDia",
+  "archPartBarWidth",
   "archPartText",
   "archPartTextBothSides",
   "archPartRoofAngle",
@@ -172,6 +175,7 @@ export function archPartParams(fields: ArchPartFields): ArchPartParams {
     lightHole: fields.archPartLightHole !== false,
     chimneyHollow: fields.archPartHollow !== false,
     smokeDia: clampTo(fields.archPartSmokeDia, ARCH_PART_LIMITS.smokeDia, ARCH_PART_DEFAULTS.smokeDia),
+    barWidth: archPartBarWidth(fields.archPartBarWidth),
     signText: normalizeArchPartText(fields.archPartText) ?? model.defaultText,
     signBothSides: model.mount === "wallSign" && fields.archPartTextBothSides === true,
     roofAngle: clampTo(fields.archPartRoofAngle, ARCH_PART_LIMITS.roofAngle, d.roofAngle),
@@ -181,11 +185,48 @@ export function archPartParams(fields: ArchPartFields): ArchPartParams {
   };
 }
 
+/**
+ * A bar width of the part's own within its limits, or undefined for bars sized to the part. 0 or nonsense means "sized to
+ * the part" too, so clearing the field gives the automatic bars back.
+ */
+export function archPartBarWidth(value: number | undefined): number | undefined {
+  if (typeof value !== "number" || !Number.isFinite(value) || value <= 0) return undefined;
+  return clampTo(value, ARCH_PART_LIMITS.barWidth, value);
+}
+
+/**
+ * The bar width the generator uses when the part has none of its own: the frame is a tenth of the smaller side (at least
+ * 1.4 mm) and the bars 42 % of it, at least 0.75 mm. It is what the setting shows until it is changed.
+ */
+export function archPartAutoBarWidth(params: Pick<ArchPartParams, "w" | "h">): number {
+  const frame = Math.max(1.4, Math.min(params.w, params.h) * 0.1);
+  return Math.max(0.75, frame * 0.42);
+}
+
+/**
+ * The parts whose muntins, glazing bars or lead cames follow the bar width (tests/unit/archPart.test.ts builds every
+ * part with two widths and checks this list against what changes).
+ */
+export const ARCH_PART_BAR_MODELS: ReadonlySet<string> = new Set([
+  "cottage_rautenblei_steinpfosten", "cottage_stable_door", "cottage_vordach_eingang",
+  "cottage_bruchstein_sprossenfenster", "cottage_rundbogen_klein", "cottage_reetgaube_eyebrow",
+  "klinker_stichbogen_t_fenster", "klinker_stichbogen_oberlichttuer", "stichbogen_bretterlaeden_gitter",
+  "franz_bogenfenster_schlussstein", "bistro_glastuer_schlussstein", "hotel_bogensprossenfenster",
+  "symmetrische_ladenfront", "rechteckfenster_bretterlaeden", "engl_ladenfront", "viktorian_zwillingsbogen",
+  "arkadenbogen", "schiebefenster_georgian", "viktorian_kastenerker", "fabrik_rundbogen_strahlen",
+  "fabrik_nebentuer_faecher", "fabrikfenster_stichbogen", "industrietor_schiebe", "sheddach_oberlicht",
+  "western_falsefront", "western_verandatuere", "western_sprossenfenster", "spitzbogenfenster",
+  "gotik_zwillingslanzette", "gotik_rosette", "rundbogenfenster", "sprossenfenster_laeden", "blumenkastenfenster",
+  "rundfenster", "oberlichttuer", "erker", "satteldachgaube", "spitzgaube", "rundgaube", "schleppgaube",
+]);
+
 /** Which of the settings mean something for this model. */
 export function archPartOffers(model: ArchPartModel) {
   return {
     arch: Boolean(model.hasArch),
     panes: true,
+    /** Muntins or glazing bars whose width can be set. */
+    bars: ARCH_PART_BAR_MODELS.has(model.id),
     glass: Boolean(model.hasGlass),
     lightHole: Boolean(model.hasGlass),
     chimney: Boolean(model.isChimney),

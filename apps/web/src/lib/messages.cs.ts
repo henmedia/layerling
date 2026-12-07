@@ -3620,6 +3620,8 @@ export const MESSAGES_CS: Record<MessageKey, string> = {
   "archPart.lightHole": "Otvor pro světlo",
   "archPart.hollow": "Dutý komín (na kouř)",
   "archPart.smokeDia": "Šířka kouřovodu",
+  "archPart.barWidth": "Šířka příček",
+  "archPart.barWidthHint": "Pro trysku 0,4 mm 0,8 až 1 mm, pak se příčky vytisknou i na malém okně. Jemné olověné pásky vyjdou o něco užší, sloupky o něco širší.",
   "archPart.text": "Text na štítu",
   "archPart.textBothSides": "Text na obou stranách",
   "archPart.textBothSidesHint": "Čitelný z obou směrů ulice; stále se tiskne naplocho na boku bez podpěr.",
