@@ -4148,6 +4148,10 @@ export function LayerlingEditor({
   const [exportKeepOverlaps, setExportKeepOverlaps] = useState(false);
   const exportKeepOverlapsRef = useRef(exportKeepOverlaps);
   exportKeepOverlapsRef.current = exportKeepOverlaps;
+  // The editor stays mounted behind the start page, so the next design would inherit the tick (Antigravity on #2489).
+  useEffect(() => {
+    setExportKeepOverlaps(false);
+  }, [projectId]);
   /** The window for fonts of one's own (#customFonts), opened from a text's font select. */
   const [fontManagerOpen, setFontManagerOpen] = useState(false);
   // A font that came or went changes the font select and maybe the letters drawn: draw again.
@@ -15982,7 +15986,8 @@ export function LayerlingEditor({
     try {
       const { loops } = await silhouetteLoops([withHoleMode(part, false)]);
       const own = gridfinityOutlineToPlate(loops.map((loop) => loop.map(([x, z]) => ({ x, z }))), target).map((loop) => loop.map((point) => ({ x: point.x + width / 2, z: point.z + depth / 2 })));
-      const allOutlines = shellPocketOutlines(await getManifoldRuntime(), own, 0.3, { width, depth });
+      const corners = (shellToolRef.current?.dividers?.pockets ?? had).reduce((sum, pocket) => sum + pocket.points.length, 0);
+      const allOutlines = shellPocketOutlines(await getManifoldRuntime(), own, 0.3, { width, depth }, corners);
       // Read the room again here: a second click while the outline was being read has added pockets since.
       const room = MAX_SHELL_POCKETS - (shellToolRef.current?.dividers?.pockets?.length ?? had.length);
       const outlines = allOutlines.slice(0, Math.max(0, room));
@@ -22082,7 +22087,7 @@ export function LayerlingEditor({
     destination: ExportDestination = "download",
     bridges: StencilBridgeOptions | null = null,
     /** One plate of "One file per plate" (#456): its bodies, and where the finished file goes instead of a download. */
-    plateRun: { shapes: WorkplaneShape[]; collect: (fileName: string, content: Blob | string) => Promise<void> } | null = null,
+    plateRun: { shapes: WorkplaneShape[]; collect: (fileName: string, content: Blob | string) => Promise<void>; plain?: boolean } | null = null,
   ): Promise<void> => {
     // "One file per plate" (#456): every plate with something to print as a file of its own, in one ZIP.
     if (!plateRun && buildPlates.exportPlate === "each" && buildPlates.count > 1 && !historyViewStateRef.current && !hasSelection && (format === "stl" || format === "3mf" || format === "obj")) {
@@ -22262,7 +22267,7 @@ export function LayerlingEditor({
     // Awaited, so "One file per plate" (#456) writes the plates one after the other.
     // Loose holes cut the bodies they reach first (#203), a group keeps its parts' colours in 3MF and OBJ (#153) and a
     // painted body its paint: all of it in the worker (meshExportFile), so the editor stays free while the file is made.
-    await meshExportFileOffThread(sourceShapes, format, exportName.trim() || projectName, await exportThumbnail(format, source.shapes), { keepOverlaps: exportKeepOverlapsRef.current })
+    await meshExportFileOffThread(sourceShapes, format, exportName.trim() || projectName, await exportThumbnail(format, source.shapes), { keepOverlaps: exportKeepOverlapsRef.current && !plateRun?.plain })
       .then(async ({ bytes, merged: verschmolzen, failed: gescheitert, splinters }) => {
         if (format === "stl") {
           await writeExport(projectExportFileName(exportName, "stl"), bytes, "model/stl");
@@ -22321,6 +22326,8 @@ export function LayerlingEditor({
     const name = plateExportName(projectName, plateDisplayLabel(workspaceNow, index), plateName(workspaceNow, index));
     void exportDesignRef.current?.("3mf", name, "download", "silhouette", "download", null, {
       shapes: shapesOnPlateFrame(workspaceNow, shapesRef.current, index),
+      // The plate bar's one click goes round the export window, so its tick box does not count (Antigravity on #2489).
+      plain: true,
       collect: async (fileName, content) => {
         await deliverExportFile(fileName, content, "model/3mf", "download");
       },

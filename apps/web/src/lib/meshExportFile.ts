@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import { disposeBoundsTree } from "three-mesh-bvh";
-import { colorSeparatedExportMeshes, exportBodiesWithLooseHoles, exportColorOrder, exportFaceColors, multicolorExportSolids, resolvedExportColor, unionOverlappingExportMeshes } from "@/lib/editorBooleans";
+import { colorSeparatedExportMeshes, exportBodiesWithLooseHoles, exportColorOrder, exportFaceColors, keptExportMeshes, multicolorExportSolids, resolvedExportColor, unionOverlappingExportMeshes } from "@/lib/editorBooleans";
 import { importedMeshWorldPositions, type MeshData } from "@/lib/editorMeshCore";
 import { exportColorGroups, overlappingExportClusters, type ExportBounds } from "@/lib/exportUnion";
 import { exportMeshesToObjBytes, type ExportSoup } from "@/lib/objExport";
@@ -150,7 +150,7 @@ export async function joinedMeshExportFile(shapes: readonly WorkplaneShape[], fo
   const { solids: cutSolids, meshes, cut: wasCut, holeCutsFailed } = await exportBodiesWithLooseHoles(shapes, { painted: format !== "stl" });
   const joined = options.keepOverlaps
     // Each body whole, as it is drawn and as its loose holes left it: nothing joined, nothing cut for another's colour.
-    ? { meshes, quellen: meshes.map((_, index) => index), verschmolzen: 0, gescheitert: 0, splinters: 0 }
+    ? keptExportMeshes(meshes, wasCut)
     : await (format === "stl" ? unionOverlappingExportMeshes(cutSolids, meshes, wasCut) : colorSeparatedExportMeshes(cutSolids, meshes, wasCut));
   const partFaceColors = (mesh: MeshData, sourceIndex: number) => {
     const source = cutSolids[sourceIndex];

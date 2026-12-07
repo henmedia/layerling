@@ -2467,6 +2467,21 @@ function withoutSplinters<T extends { meshes: MeshData[]; gestutzt: boolean[]; g
   return { ...result, meshes, splinters };
 }
 
+/**
+ * "Keep overlapping bodies as they are" (#2489): every body as it is, nothing joined and nothing cut for another. A
+ * body a loose hole cut can still hold that cut's splinters, which go as in every other export (#352).
+ */
+export function keptExportMeshes(meshes: MeshData[], cut?: readonly boolean[]) {
+  return withoutSplinters({
+    meshes,
+    quellen: meshes.map((_, index) => index),
+    verschmolzen: 0,
+    gescheitert: 0,
+    gestutzt: meshes.map((_, index) => Boolean(cut?.[index])),
+    gezeichnet: meshes.map((): DrawnMesh[] => []),
+  });
+}
+
 export async function unionOverlappingExportMeshes(shapes: WorkplaneShape[], meshes: MeshData[], cut?: readonly boolean[]) {
   return withoutSplinters(await unionOverlappingExportMeshesRaw(shapes, meshes, cut));
 }
