@@ -4059,6 +4059,7 @@ export const MESSAGES_FI: Partial<Record<MessageKey, string>> = {
   "prop.pivotY": "Kiertopiste Y",
   "prop.pivotZ": "Kiertopiste Z (korkeus)",
   "prop.twist": "Kiertymä",
+  "prop.twistRoundHint": "Pyöreä kappale näyttää kierrettynä samalta, koska sen jokainen poikkileikkaus on ympyrä. Kun sivuja on vain muutama, kiertymä näkyy.",
   "prop.widthOffset": "Siirtymä leveydessä",
   "prop.tiltedMeasures": "Kappale on kallellaan: pituus, leveys ja korkeus ovat sen omia mittoja, eivät avaruuden suuntia.",
   "prop.fieldInputHint": "Numerokenttiin voi syöttää myös prosentteja (50 %) sekä laskutoimituksia, kuten 40+2 tai (140+2)/2.",

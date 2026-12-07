@@ -1,0 +1,49 @@
+import { shapeCylinderSlice } from "@/lib/cylinderAngle";
+import { roundSideCount } from "@/lib/roundSideCount";
+import { MIN_AUTOMATIC_SIDES } from "@/lib/roundness";
+import { sphereTessellation } from "@/lib/sphereTessellation";
+import { MAX_TORUS_ANGLE, normalizeTorusAngle } from "@/lib/torusShape";
+import { torusTessellation } from "@/lib/torusTessellation";
+import { extrudeTwistPivot, shapeDepth, shapeTaperDimensions, shapeWidth } from "@/lib/workplaneShapes";
+import type { WorkplaneShape } from "@/types/layerling";
+
+const SAME = 1e-3;
+
+/** How many corners go round the body, for the kinds that are round about their upright axis; 0 for every other. */
+function cornersAround(shape: WorkplaneShape, width: number, depth: number) {
+  switch (shape.kind) {
+    case "cylinder":
+      return shapeCylinderSlice(shape) === undefined ? roundSideCount(shape.sides, width, depth) : 0;
+    case "cone":
+    case "curvedCone":
+    case "ellipse":
+    case "tube":
+    case "ring":
+      return roundSideCount(shape.sides, width, depth);
+    case "sphere":
+      return sphereTessellation(shape.steps).widthSegments;
+    case "halfSphere":
+    case "paraboloid":
+      return Math.max(8, Math.round(shape.steps ?? 32) * 2);
+    case "torus":
+      return normalizeTorusAngle(shape.torusAngle) < MAX_TORUS_ANGLE ? 0 : torusTessellation(shape, width, depth, shape.height).ringSides;
+    default:
+      return 0;
+  }
+}
+
+/**
+ * A twist that is set and cannot be seen (#2495): every slice of the body is a circle about the line it turns about,
+ * so turning the slices changes nothing. An oval, a few corners, a part cut out of the round or a rotation pivot off
+ * the middle all let the twist show.
+ */
+export function twistUnseen(shape: WorkplaneShape) {
+  if (Math.abs(shape.extrudeTwist ?? 0) <= 1e-6) return false;
+  const width = shapeWidth(shape);
+  const depth = shapeDepth(shape);
+  const taper = shapeTaperDimensions(shape);
+  if (Math.abs(width - depth) > SAME || Math.abs(taper.bottomWidth - taper.bottomDepth) > SAME || Math.abs(taper.topWidth - taper.topDepth) > SAME) return false;
+  const pivot = extrudeTwistPivot(shape, width, depth);
+  if (pivot && Math.hypot(pivot.x, pivot.z) > SAME) return false;
+  return cornersAround(shape, width, depth) >= MIN_AUTOMATIC_SIDES;
+}

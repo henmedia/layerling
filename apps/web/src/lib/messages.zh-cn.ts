@@ -4027,6 +4027,7 @@ export const MESSAGES_ZH_CN: Partial<Record<MessageKey, string>> = {
   "prop.pivotY": "轴心 Y",
   "prop.pivotZ": "轴心 Z（高度）",
   "prop.twist": "扭转",
+  "prop.twistRoundHint": "圆形实体扭转后看起来不变，因为它的每个截面都是圆。边数较少时才能看出扭转。",
   "prop.widthOffset": "宽度偏移",
   "prop.tiltedMeasures": "实体已倾斜：长度、宽度和高度是它自身的尺寸，而非空间方向上的尺寸。",
   "prop.fieldInputHint": "数字框也可以输入百分比（50 %）和算式，例如 40+2 或 (140+2)/2。",

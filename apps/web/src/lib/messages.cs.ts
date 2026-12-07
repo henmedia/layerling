@@ -4164,6 +4164,7 @@ export const MESSAGES_CS: Record<MessageKey, string> = {
   "prop.pivotY": "Střed otáčení Y",
   "prop.pivotZ": "Střed otáčení Z (výška)",
   "prop.twist": "Zkroucení",
+  "prop.twistRoundHint": "Kulaté těleso vypadá po zkroucení stejně, protože každý jeho řez je kruh. S malým počtem stran je zkroucení vidět.",
   "prop.widthOffset": "Posun v šířce",
   "prop.tiltedMeasures": "Těleso je naklopené: délka, šířka a výška jsou jeho vlastní rozměry, nikoliv směry v prostoru.",
   "prop.fieldInputHint": "Číselná pole berou i procenta (50 %) a výpočty jako 40+2 nebo (140+2)/2.",

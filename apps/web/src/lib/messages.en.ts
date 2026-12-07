@@ -4076,6 +4076,7 @@ export const MESSAGES_EN = {
   "prop.pivotY": "Pivot Y",
   "prop.pivotZ": "Pivot Z (height)",
   "prop.twist": "Twist",
+  "prop.twistRoundHint": "A round body looks the same when twisted, since every slice of it is a circle. With only a few sides, the twist shows.",
   "prop.widthOffset": "Width Offset",
   "prop.tiltedMeasures": "The body is tilted: Length, Width and Height are its own measures, not the directions in space.",
   "prop.fieldInputHint": "Number fields also take a percentage (50 %) and sums such as 40+2 or (140+2)/2.",

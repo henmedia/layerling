@@ -4076,6 +4076,7 @@ export const MESSAGES_NL: Record<MessageKey, string> = {
   "prop.pivotY": "Draaipunt Y",
   "prop.pivotZ": "Draaipunt Z (hoogte)",
   "prop.twist": "Torsie",
+  "prop.twistRoundHint": "Een rond lichaam ziet er getordeerd hetzelfde uit, omdat elke doorsnede een cirkel is. Met weinig zijden zie je de torsie.",
   "prop.widthOffset": "Breedteverschuiving",
   "prop.tiltedMeasures": "Het lichaam is gekanteld: lengte, breedte en hoogte zijn zijn eigen maten, niet de richtingen in de ruimte.",
   "prop.fieldInputHint": "Getalvelden nemen ook een percentage (50 %) en sommen zoals 40+2 of (140+2)/2.",

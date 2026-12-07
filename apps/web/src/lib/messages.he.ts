@@ -4075,6 +4075,7 @@ export const MESSAGES_HE: Partial<Record<MessageKey, string>> = {
   "prop.pivotY": "ציר סיבוב Y",
   "prop.pivotZ": "ציר סיבוב Z (גובה)",
   "prop.twist": "פיתול",
+  "prop.twistRoundHint": "גוף עגול נראה אותו דבר גם כשהוא מפותל, כי כל חתך שלו הוא עיגול. עם מעט צלעות הפיתול נראה.",
   "prop.widthOffset": "היסט רוחב",
   "prop.tiltedMeasures": "הגוף מוטה: אורך, רוחב וגובה הם המידות שלו עצמו, לא הכיוונים במרחב.",
   "prop.fieldInputHint": "שדות המספרים מקבלים גם אחוזים (50 %) וחישובים כמו 40+2 או (140+2)/2.",

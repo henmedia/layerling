@@ -6,6 +6,10 @@ code still carries it - so a lower number further down is older, not newer.
 
 ## Unreleased
 
+### Twist & Lean
+
+- **A twist you cannot see says why (Discussion #2495, @paperovar):** A round body looks the same when twisted, because every slice of it is a circle, so twisting a cone seemed to do nothing. With a twist set, the field now says so and that a body with only a few sides shows it: on cylinders, cones, tubes, rings, ellipses, spheres, half spheres, paraboloids and tori, and only while the body really is round. The guide says the same.
+
 ### Hollow
 
 - **A drawer fits through the mouth of a rounded box (Discussion #2256, @Darrylmc63):** The loose tray was as wide as the inside of the box, although rounded edges leave a smaller mouth, so it could not be pushed in. The tray now keeps only what has a free way out, stays below a rounded edge across the top of the mouth, and is refused with a reason where one across the foot of the mouth stops it. A rounded box open at the top and at the front, which keeps a strip across the top of the front, got no tray at all; it now gets one that slides in under the strip. A tray made before is made again when the box is hollowed again.

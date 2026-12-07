@@ -4059,6 +4059,7 @@ export const MESSAGES_KO: Partial<Record<MessageKey, string>> = {
   "prop.pivotY": "회전 중심 Y",
   "prop.pivotZ": "회전 중심 Z (높이)",
   "prop.twist": "비틀림",
+  "prop.twistRoundHint": "둥근 형태는 모든 단면이 원이어서 비틀어도 똑같아 보입니다. 면 수가 적으면 비틀림이 보입니다.",
   "prop.widthOffset": "너비 오프셋",
   "prop.tiltedMeasures": "바디가 기울어져 있습니다. 길이, 너비, 높이는 공간상의 축 방향이 아니라 바디 자체의 치수입니다.",
   "prop.fieldInputHint": "숫자 입력란에서는 백분율(50 %)이나 40+2, (140+2)/2 같은 수식도 입력할 수 있습니다.",

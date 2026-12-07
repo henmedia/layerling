@@ -4059,6 +4059,7 @@ export const MESSAGES_MS: Partial<Record<MessageKey, string>> = {
   "prop.pivotY": "Pangsi Y",
   "prop.pivotZ": "Pangsi Z (ketinggian)",
   "prop.twist": "Putaran Berpintal",
+  "prop.twistRoundHint": "Jasad bulat kelihatan sama apabila dipintal, kerana setiap keratannya ialah bulatan. Dengan hanya beberapa sisi, pintalan itu kelihatan.",
   "prop.widthOffset": "Ofset Lebar",
   "prop.tiltedMeasures": "Badan condong: Panjang, Lebar dan Tinggi ialah ukuran badan itu sendiri, bukan arah dalam ruang.",
   "prop.fieldInputHint": "Medan nombor juga menerima peratus (50 %) dan pengiraan seperti 40+2 atau (140+2)/2.",

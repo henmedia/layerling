@@ -4155,6 +4155,7 @@ export const MESSAGES_ES: Partial<Record<MessageKey, string>> = {
   "prop.pivotY": "Punto de giro Y",
   "prop.pivotZ": "Punto de giro Z (altura)",
   "prop.twist": "Torsión",
+  "prop.twistRoundHint": "Un cuerpo redondo se ve igual al torcerlo, porque cada corte es un círculo. Con pocos lados, la torsión se ve.",
   "prop.widthOffset": "Desplazamiento a lo ancho",
   "prop.tiltedMeasures": "El cuerpo está inclinado: longitud, anchura y altura son sus propias medidas, no las direcciones del espacio.",
   "prop.fieldInputHint": "Los campos numéricos también aceptan un porcentaje (50 %) y operaciones como 40+2 o (140+2)/2.",

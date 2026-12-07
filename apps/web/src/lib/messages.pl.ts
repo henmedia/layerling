@@ -4041,6 +4041,7 @@ export const MESSAGES_PL: Partial<Record<MessageKey, string>> = {
   "prop.pivotY": "Punkt obrotu Y",
   "prop.pivotZ": "Punkt obrotu Z (wysokość)",
   "prop.twist": "Skręt",
+  "prop.twistRoundHint": "Okrągła bryła po skręceniu wygląda tak samo, bo każdy jej przekrój jest kołem. Przy małej liczbie boków skręt widać.",
   "prop.widthOffset": "Przesunięcie w szerokości",
   "prop.tiltedMeasures": "Bryła jest pochylona: Długość, Szerokość i Wysokość to jej własne wymiary, a nie kierunki w przestrzeni.",
   "prop.fieldInputHint": "Pola liczbowe przyjmują też procenty (50 %) i działania, np. 40+2 albo (140+2)/2.",

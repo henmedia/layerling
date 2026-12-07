@@ -4162,6 +4162,7 @@ export const MESSAGES_AR: Partial<Record<MessageKey, string>> = {
   "prop.pivotY": "محور الدوران Y",
   "prop.pivotZ": "محور الدوران Z (الارتفاع)",
   "prop.twist": "التواء",
+  "prop.twistRoundHint": "الجسم المستدير يبدو كما هو عند التوائه، لأن كل مقطع منه دائرة. أما مع عدد قليل من الأضلاع فيظهر الالتواء.",
   "prop.widthOffset": "إزاحة العرض",
   "prop.tiltedMeasures": "الجسم مائل: الطول والعرض والارتفاع هي قياساته الخاصة، وليست الاتجاهات في الفراغ.",
   "prop.fieldInputHint": "تقبل حقول الأرقام أيضًا نسبة مئوية (50 %) وعمليات حسابية مثل 40+2 أو (140+2)/2.",

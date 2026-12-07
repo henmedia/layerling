@@ -4488,6 +4488,7 @@ export const MESSAGES_DA: Partial<Record<MessageKey, string>> = {
   "prop.pivotY": "Rotationspunkt Y",
   "prop.pivotZ": "Rotationspunkt Z (højde)",
   "prop.twist": "Snoing",
+  "prop.twistRoundHint": "Et rundt legeme ser ens ud, når det snoes, fordi hvert snit af det er en cirkel. Med få sider kan snoningen ses.",
   "prop.widthOffset": "Breddeoffset",
   "prop.tiltedMeasures": "Formen er tiltet: Længde, Bredde og Højde er dens egne mål, ikke retningerne i rummet.",
   "prop.fieldInputHint": "Talfelterne tager også procent (50 %) og regnestykker som 40+2 eller (140+2)/2.",

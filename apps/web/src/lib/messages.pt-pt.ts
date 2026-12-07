@@ -4059,6 +4059,7 @@ export const MESSAGES_PT_PT: Partial<Record<MessageKey, string>> = {
   "prop.pivotY": "Pivô Y",
   "prop.pivotZ": "Pivô Z (altura)",
   "prop.twist": "Torção",
+  "prop.twistRoundHint": "Um corpo redondo fica igual quando torcido, porque cada corte dele é um círculo. Com poucos lados, a torção vê-se.",
   "prop.widthOffset": "Deslocamento na largura",
   "prop.tiltedMeasures": "O sólido está inclinado: Comprimento, Largura e Altura são as suas próprias dimensões, independentemente da orientação no espaço.",
   "prop.fieldInputHint": "Os campos numéricos também aceitam uma percentagem (50 %) e contas como 40+2 ou (140+2)/2.",

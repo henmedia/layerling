@@ -4059,6 +4059,7 @@ export const MESSAGES_NB: Partial<Record<MessageKey, string>> = {
   "prop.pivotY": "Rotasjonspunkt Y",
   "prop.pivotZ": "Rotasjonspunkt Z (høyde)",
   "prop.twist": "Vridning",
+  "prop.twistRoundHint": "Et rundt legeme ser likt ut når det vris, fordi hvert snitt av det er en sirkel. Med få sider synes vridningen.",
   "prop.widthOffset": "Breddeforskyvning",
   "prop.tiltedMeasures": "Legemet står på skrå: Lengde, Bredde og Høyde er legemets egne mål, ikke retningene i rommet.",
   "prop.fieldInputHint": "Tallfelt godtar også prosent (50 %) og regnestykker som 40+2 eller (140+2)/2.",

@@ -4027,6 +4027,7 @@ export const MESSAGES_ZH_TW: Partial<Record<MessageKey, string>> = {
   "prop.pivotY": "軸心 Y",
   "prop.pivotZ": "軸心 Z（高度）",
   "prop.twist": "扭轉",
+  "prop.twistRoundHint": "圓形實體扭轉後看起來不變，因為它的每個截面都是圓。邊數較少時才看得出扭轉。",
   "prop.widthOffset": "寬度偏移",
   "prop.tiltedMeasures": "實體已傾斜：長度、寬度與高度是它自身的尺寸，而非空間方向上的尺寸。",
   "prop.fieldInputHint": "數字欄也可以輸入百分比（50 %）和算式，例如 40+2 或 (140+2)/2。",

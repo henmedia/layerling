@@ -4059,6 +4059,7 @@ export const MESSAGES_TR: Partial<Record<MessageKey, string>> = {
   "prop.pivotY": "Dönme noktası Y",
   "prop.pivotZ": "Dönme noktası Z (yükseklik)",
   "prop.twist": "Burgu",
+  "prop.twistRoundHint": "Yuvarlak bir gövde bükülünce aynı görünür, çünkü her kesiti bir dairedir. Kenar sayısı az olunca burgu görünür.",
   "prop.widthOffset": "Genişlik kayması",
   "prop.tiltedMeasures": "Gövde eğik: Uzunluk, Genişlik ve Yükseklik uzaydaki yönler değil, kendi ölçüleridir.",
   "prop.fieldInputHint": "Sayı alanları yüzde (50 %) ve 40+2 ya da (140+2)/2 gibi hesaplar da kabul eder.",

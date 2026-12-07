@@ -4140,6 +4140,7 @@ export const MESSAGES_IT: Partial<Record<MessageKey, string>> = {
   "prop.pivotY": "Punto di rotazione Y",
   "prop.pivotZ": "Punto di rotazione Z (altezza)",
   "prop.twist": "Torsione",
+  "prop.twistRoundHint": "Un corpo tondo, una volta torto, appare uguale, perché ogni sua sezione è un cerchio. Con pochi lati la torsione si vede.",
   "prop.widthOffset": "Spostamento in larghezza",
   "prop.tiltedMeasures": "Il corpo è inclinato: lunghezza, larghezza e altezza indicano le sue dimensioni proprie, non le direzioni nello spazio.",
   "prop.fieldInputHint": "I campi numerici accettano anche una percentuale (50 %) e calcoli come 40+2 o (140+2)/2.",

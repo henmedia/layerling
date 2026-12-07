@@ -2786,6 +2786,7 @@ export const MESSAGES_SL: Partial<Record<MessageKey, string>> = {
   "prop.pivotY": "Vrtišče Y",
   "prop.pivotZ": "Vrtišče Z (višina)",
   "prop.twist": "Zasuk",
+  "prop.twistRoundHint": "Okroglo telo je po zasuku videti enako, ker je vsak njegov prerez krog. Z le nekaj stranicami je zasuk viden.",
   "prop.widthOffset": "Zamik širine",
   "prop.lengthOffset": "Zamik dolžine",
   "prop.font": "Pisava",

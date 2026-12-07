@@ -4065,6 +4065,7 @@ export const MESSAGES_HU: Partial<Record<MessageKey, string>> = {
   "prop.pivotY": "Forgatási pont Y",
   "prop.pivotZ": "Forgatási pont Z (magasság)",
   "prop.twist": "Csavarás",
+  "prop.twistRoundHint": "Egy kerek test elcsavarva is ugyanúgy néz ki, mert minden metszete kör. Kevés oldallal a csavarás látszik.",
   "prop.widthOffset": "Eltolás szélességben",
   "prop.tiltedMeasures": "A test meg van döntve: a Hosszúság, a Szélesség és a Magasság a saját méretei, nem a térbeli irányok.",
   "prop.fieldInputHint": "A számmezők százalékot (50 %) és számításokat is elfogadnak, például 40+2 vagy (140+2)/2.",

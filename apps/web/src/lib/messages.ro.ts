@@ -4059,6 +4059,7 @@ export const MESSAGES_RO: Partial<Record<MessageKey, string>> = {
   "prop.pivotY": "Pivot Y",
   "prop.pivotZ": "Pivot Z (înălțime)",
   "prop.twist": "Răsucire",
+  "prop.twistRoundHint": "Un corp rotund arată la fel când este răsucit, pentru că fiecare secțiune a lui este un cerc. Cu doar câteva laturi, răsucirea se vede.",
   "prop.widthOffset": "Decalaj pe lățime",
   "prop.tiltedMeasures": "Corpul este înclinat: Lungimea, Lățimea și Înălțimea sunt dimensiunile lui proprii, nu direcțiile din spațiu.",
   "prop.fieldInputHint": "Câmpurile numerice acceptă și un procent (50 %) și sume precum 40+2 sau (140+2)/2.",

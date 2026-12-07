@@ -4062,6 +4062,7 @@ export const MESSAGES_FR: Partial<Record<MessageKey, string>> = {
   "prop.pivotY": "Pivot Y",
   "prop.pivotZ": "Pivot Z (hauteur)",
   "prop.twist": "Torsion",
+  "prop.twistRoundHint": "Un corps rond garde le même aspect une fois tordu, car chacune de ses coupes est un cercle. Avec peu de côtés, la torsion se voit.",
   "prop.widthOffset": "Décalage de largeur",
   "prop.tiltedMeasures": "Le corps est incliné : la longueur, la largeur et la hauteur sont ses propres mesures, et non les directions dans l'espace.",
   "prop.fieldInputHint": "Les champs numériques acceptent aussi un pourcentage (50 %) et des calculs comme 40+2 ou (140+2)/2.",
