@@ -251,3 +251,8 @@ export function editorBackupReminderDue(options: {
 }
 
 /** The picture a .lyl package carries; it is drawn anew on every save, so it says nothing about the design. */
+
+/** The name a backup is shown and opened under: the file's, or the design's for a snapshot. */
+export function fileBackupName(backup: FileBackupMeta) {
+  return (backup.kind === "overwrite" && backup.fileName ? backup.fileName : backup.projectName).replace(/\.(lyl|skf)$/i, "");
+}

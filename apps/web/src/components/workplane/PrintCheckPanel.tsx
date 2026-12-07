@@ -3,7 +3,6 @@
 import { AlertTriangle, CircleCheck, CircleSlash, Download, Eye, LoaderCircle, RefreshCw, X } from "lucide-react";
 import { useEffect, useState } from "react";
 import { GuideHelpLink } from "@/components/GuideHelpLink";
-import { formatClearanceLength } from "@/components/workplane/ClearancePanel";
 import { MovableToolPanel } from "@/components/workplane/MovableToolPanel";
 import type { ClearanceBox } from "@/lib/clearanceCheck";
 import { COMMAND_SHORTCUTS } from "@/lib/commandKeywords";
@@ -66,11 +65,8 @@ export type PrintCheckRow = {
 /** At most this many parts are named in a line; the rest are counted. */
 const NAMED_PARTS = 3;
 
-/** An area as the panel writes it: mm² up to 100, cm² above. */
-export function formatPrintCheckArea(mm2: number) {
-  if (mm2 < 100) return `${formatEstimateNumber(mm2, mm2 < 10 ? 2 : 1)} mm²`;
-  return `${formatEstimateNumber(mm2 / 100, mm2 < 1000 ? 2 : 1)} cm²`;
-}
+export { formatPrintCheckArea, printCheckLineFocus, printCheckLineIds } from "@/components/workplane/checkResultPlaces";
+import { formatPrintCheckArea, formatClearanceLength } from "@/components/workplane/checkResultPlaces";
 
 function namedList(items: string[]) {
   if (items.length <= NAMED_PARTS) return items.join(", ");
@@ -138,39 +134,6 @@ export function printCheckRows(result: PrintCheckResult, workspace: Pick<Workpla
     }
     : { line: "openMesh", state: "ok", title: t("printCheck.openMesh.title"), detail: t("printCheck.openMesh.ok"), meaning: null });
   return rows;
-}
-
-/**
- * The objects Show selects for a line: the parts in the air, those on too little of the plate, the open meshes. The
- * thin walls are painted already, and the overhangs hatched; their objects stay as they are selected.
- */
-export function printCheckLineIds(result: PrintCheckResult, line: PrintCheckLine): string[] {
-  const ids = line === "floating"
-    ? printCheckFloating(result).flatMap((piece) => piece.ids)
-    : line === "contact"
-      ? printCheckSmallContacts(result).flatMap((piece) => piece.ids)
-      : line === "openMesh"
-        ? result.openMeshes.map((mesh) => mesh.id)
-        : [];
-  return [...new Set(ids)];
-}
-
-/** What the camera frames for a line: the boxes of what it found, together; null for the overhangs and an ok line. */
-export function printCheckLineFocus(result: PrintCheckResult, line: PrintCheckLine): ClearanceBox | null {
-  const boxes = line === "thin"
-    ? (result.thinWalls?.places ?? []).map((place) => place.box)
-    : line === "floating"
-      ? printCheckFloating(result).map((piece) => piece.box)
-      : line === "contact"
-        ? printCheckSmallContacts(result).map((piece) => piece.box)
-        : line === "openMesh"
-          ? result.openMeshes.map((mesh) => mesh.box)
-          : [];
-  if (!boxes.length) return null;
-  return {
-    min: [0, 1, 2].map((axis) => Math.min(...boxes.map((box) => box.min[axis]))) as ClearanceBox["min"],
-    max: [0, 1, 2].map((axis) => Math.max(...boxes.map((box) => box.max[axis]))) as ClearanceBox["max"],
-  };
 }
 
 const ROW_ICON = { ok: CircleCheck, warning: AlertTriangle, unchecked: CircleSlash } as const;

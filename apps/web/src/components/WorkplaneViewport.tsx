@@ -36,7 +36,8 @@ import { groupedShapesWithPartPin, pinnedSizesOf, selectionPinKey, selectionPinn
 import { SnapGridPointerMenu } from "@/components/workplane/SnapGridMenu";
 import { SelectionInspector, ShapeInspector, SnapGridControl, TagSideViewContext, type IconTagControls, type QrCodeControls, type ReferenceImageControls, type SbcBoardControls, type FanControls, type FoldingHandleControls, type ShapeInspectorUpdateOptions, type TextLayerPatch } from "@/components/workplane/ShapeInspector";
 import type { NameTagStack } from "@/lib/nameTag";
-import { WorkspaceSettingsModal } from "@/components/workplane/WorkspaceSettingsModal";
+import { lazyPanel } from "@/lib/lazyPanel";
+import { SecondViewWindowFailed } from "@/components/workplane/SecondViewWindowFailed";
 import { appThemePalette, type AppThemePreference, type ResolvedAppTheme } from "@/lib/appTheme";
 import { t } from "@/lib/i18n";
 import { splitShownDistance, type ModelSplitPlane } from "@/lib/modelSplit";
@@ -46,7 +47,7 @@ import { ViewCube } from "@/components/workplane/ViewCube";
 import { ViewScrollbars } from "@/components/workplane/ViewScrollbars";
 import { ViewScrollbarsIcon } from "@/components/ViewScrollbarsIcon";
 import { readViewScrollbars, storeViewScrollbars } from "@/lib/viewScroll";
-import { openSecondViewWindow, SecondViewWindow, useSecondViewSupported } from "@/components/workplane/SecondViewWindow";
+import { openSecondViewWindow, useSecondViewSupported } from "@/components/workplane/secondViewWindowSupport";
 import { starSettingsForSize } from "@/lib/starGeometry";
 import { carriedOntoFace } from "@/lib/carryOntoFace";
 import { centerKeptOnce, keepsProportionsForUpdate, keepsProportionsOnAxis, proportionsKeptOnce } from "@/lib/keepProportions";
@@ -156,6 +157,10 @@ export type { LayFlatPick } from "@/components/workplane/viewportPicking";
 import { MIN_ELEVATION, MAX_ELEVATION, ResizeSigns, ResizeAnchorMemory, TransformDragState, TransformDragItem, ResizeSnapSide, cornerKeepsBothSides, heightDragHasNewHeight, snapResizeSides, snapValue, selectionWorldYBounds, resizeSignsForHandle, resizeAnchorPointForFrame, resizeCenterFromAnchor, resizeSignsForDimension, patchKeepingWorldCenter, patchWithResizeAnchor, patchWithUniformHeightScale, resizeShapeFromFrameHandle, resizeShapeAlongFrameNormal, resizeSelectionFromHandle, scaleSelectionItems } from "./workplane/viewportResize";
 import { pulleySizedPatch } from "@/lib/pulleyGeometry";
 import { setPickRayFromCamera } from "@/lib/cameraRay";
+
+// Shown only when opened, so their code loads then and not with the 3D view (Antigravity round 22).
+const WorkspaceSettingsModal = lazyPanel(() => import("@/components/workplane/WorkspaceSettingsModal").then((module) => module.WorkspaceSettingsModal));
+const SecondViewWindow = lazyPanel(() => import("@/components/workplane/SecondViewWindow").then((module) => module.SecondViewWindow), SecondViewWindowFailed);
 
 const WORKSPACE_DEFAULTS_STORAGE_PREFIX = "layerling.workspaceDefault.";
 const CORNER_RULER_DEFAULT_ARM_X = 100;

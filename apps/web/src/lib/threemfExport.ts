@@ -28,7 +28,7 @@ export type ThreeMfExportMesh = {
 /** A body of a mesh's points and faces, or an imported mesh as its triangles stand (ExportSoup in objExport.ts). */
 export type ThreeMfExportBody = ThreeMfExportMesh | ExportSoup;
 
-export const THREE_MF_MEDIA_TYPE = "model/3mf";
+export { THREE_MF_MEDIA_TYPE } from "@/lib/threemfMediaType";
 const MODEL_PATH = "3D/3dmodel.model";
 const CORE_NAMESPACE = "http://schemas.microsoft.com/3dmanufacturing/core/2015/02";
 const MATERIAL_NAMESPACE = "http://schemas.microsoft.com/3dmanufacturing/material/2015/02";

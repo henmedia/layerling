@@ -1,11 +1,11 @@
 "use client";
 
+import { loadProgramPart } from "@/lib/lazyPanel";
 import { X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { GuideHelpLink } from "@/components/GuideHelpLink";
 import { numberLocale, t, type MessageKey } from "@/lib/i18n";
-import { importModelFiles } from "@/lib/modelImport";
 import { edgePath, snapToEdge } from "@/lib/pictureEdgePath";
 import { preparePicture, type PreparedPicture } from "@/lib/pictureTrace";
 import { useLanguage } from "@/lib/useLanguage";
@@ -30,6 +30,8 @@ const MODES: Array<{ mode: DrawingMode; label: MessageKey }> = [
  * (z up): the drawing board takes a model vase's body form off it.
  */
 async function readMeshTriangles(name: string, bytes: Uint8Array) {
+  // The reading of model files loads when a file is read, not with the inspector (Antigravity round 22).
+  const { importModelFiles } = await loadProgramPart(() => import("@/lib/modelImport"));
   const result = await importModelFiles([new File([bytes as BlobPart], name)]);
   if (!result?.shapes.length) throw new Error(result?.failures[0]?.reason ?? t("status.importUnsupported"));
   const soup: number[] = [];

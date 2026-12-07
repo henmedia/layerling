@@ -6,8 +6,7 @@ import type { ManifoldToplevel } from "manifold-3d";
 import { FilePlus2, LoaderCircle, Monitor, Trash2, Type, X } from "lucide-react";
 import { MovableToolPanel } from "@/components/workplane/MovableToolPanel";
 import { GuideHelpLink } from "@/components/GuideHelpLink";
-import { CustomFontError, typefaceFromFontFile, type CustomTypeface } from "@/lib/customFonts";
-import { deleteStoredCustomFont, onStoredCustomFontsChanged, storeCustomFont, storedCustomFonts } from "@/lib/customFontStore";
+import { deleteStoredCustomFont, onStoredCustomFontsChanged, storedCustomFonts } from "@/lib/customFontStore";
 import { t } from "@/lib/i18n";
 import { listSystemFonts, systemFontsNeedHttps, systemFontsSupported, SystemFontsDeniedError, type SystemFont } from "@/lib/systemFonts";
 import { customFontList, onCustomFontsChanged } from "@/lib/textFonts";
@@ -16,18 +15,8 @@ import { useLanguage } from "@/lib/useLanguage";
 /** Shown at once from a long list of installed fonts; the search narrows the rest. */
 const SYSTEM_FONTS_SHOWN = 150;
 
-/** Why a font could not be added, in the editor's words. */
-export function customFontErrorMessage(error: unknown) {
-  if (error instanceof CustomFontError) return t(`font.error.${error.message}` as Parameters<typeof t>[0]);
-  return t("font.error.generic", { message: error instanceof Error ? error.message : String(error) });
-}
-
-/** Reads a font file and keeps it in this browser; the typeface it became. */
-export async function addCustomFontFile(bytes: ArrayBuffer, fileName: string, loadRuntime: () => Promise<ManifoldToplevel>): Promise<CustomTypeface> {
-  const typeface = await typefaceFromFontFile(bytes, fileName, await loadRuntime());
-  await storeCustomFont(typeface);
-  return typeface;
-}
+export { customFontErrorMessage, addCustomFontFile } from "@/lib/customFontFile";
+import { customFontErrorMessage, addCustomFontFile } from "@/lib/customFontFile";
 
 /**
  * Fonts of one's own for the text shape: a font file from disk, or - in Chrome and Edge - a font

@@ -21,7 +21,7 @@ export type CookieCutterSettings = {
   mirror: boolean;
 };
 
-export const COOKIE_CUTTER_SETTINGS_DEFAULTS: CookieCutterSettings = { support: "bridges", plate: 1, fillet: 1, imprint: 0, mirror: true };
+export { COOKIE_CUTTER_SETTINGS_DEFAULTS } from "@/components/workplane/panelDefaults";
 
 const SUPPORTS: readonly CookieCutterSettings["support"][] = ["bridges", "plate"];
 

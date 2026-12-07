@@ -1,0 +1,108 @@
+"use client";
+
+import { useEffect, useState, type ComponentType } from "react";
+import { RefreshCw, X } from "lucide-react";
+import { t } from "@/lib/i18n";
+import { PROGRAM_FILE_MISSING_EVENT } from "@/lib/newVersionWatch";
+
+/**
+ * Code that loads when it is used (writing SVG, reading model files): asked for once more when the first request
+ * fails, and when that fails too the page hears of it (so it can offer a newer version) and the caller gets the error.
+ */
+export function loadProgramPart<T>(load: () => Promise<T>): Promise<T> {
+  return load()
+    .catch(() => load())
+    .catch((error: unknown) => {
+      window.dispatchEvent(new CustomEvent(PROGRAM_FILE_MISSING_EVENT, { detail: String(error) }));
+      throw error;
+    });
+}
+
+/**
+ * A window or panel of the editor whose code comes when it is first shown, not with the editor or the 3D view
+ * (Antigravity round 22). A failed request is tried once more at once; when that fails too, `Failed` stands in its
+ * place with the same props (where the panel needs its own way of saying so, as the second view's window), or else a
+ * notice with "Try again" and, for a panel that has `onClose`, a button that closes it. The rest of the editor goes
+ * on as it is: a failed chunk thrown inside a render would take the whole editor down. The page is told as well, so
+ * it can look whether layerling was updated meanwhile and offer to reload. Opened again later, the panel asks anew.
+ *
+ * Offline the chunks come from the service worker's store, which keeps all of `/_next/static/`.
+ */
+export function lazyPanel<P extends object>(
+  load: () => Promise<ComponentType<P>>,
+  Failed?: ComponentType<P>,
+): ComponentType<P> & { preload: () => Promise<unknown> } {
+  let loaded: ComponentType<P> | null = null;
+  let pending: Promise<ComponentType<P>> | null = null;
+  const fetchOnce = () => {
+    pending ??= load()
+      .catch(() => load())
+      .then(
+        (component) => {
+          loaded = component;
+          return component;
+        },
+        (error: unknown) => {
+          // The next opening asks again: a connection that came back brings it.
+          pending = null;
+          throw error;
+        },
+      );
+    return pending;
+  };
+
+  function LazyPanel(props: P) {
+    const [component, setComponent] = useState<ComponentType<P> | null>(() => loaded);
+    const [failed, setFailed] = useState(false);
+    const [attempt, setAttempt] = useState(0);
+    useEffect(() => {
+      if (component) return;
+      let live = true;
+      fetchOnce().then(
+        (next) => {
+          if (live) setComponent(() => next);
+        },
+        (error: unknown) => {
+          if (!live) return;
+          setFailed(true);
+          window.dispatchEvent(new CustomEvent(PROGRAM_FILE_MISSING_EVENT, { detail: String(error) }));
+        },
+      );
+      return () => {
+        live = false;
+      };
+    }, [component, attempt]);
+    if (component) {
+      const Panel = component;
+      return <Panel {...props} />;
+    }
+    if (!failed) return null;
+    if (Failed) return <Failed {...props} />;
+    const onClose = (props as { onClose?: unknown }).onClose;
+    return (
+      <div className="new-version-notice lazy-panel-failed" role="alert">
+        <p>{t("lazyPanel.failed")}</p>
+        <div className="new-version-notice-actions">
+          {typeof onClose === "function" ? (
+            <button type="button" className="secondary" onClick={() => (onClose as () => void)()}>
+              <X size={16} aria-hidden="true" />
+              {t("lazyPanel.close")}
+            </button>
+          ) : null}
+          <button
+            type="button"
+            className="primary"
+            onClick={() => {
+              setFailed(false);
+              setAttempt((count) => count + 1);
+            }}
+          >
+            <RefreshCw size={16} aria-hidden="true" />
+            {t("lazyPanel.retry")}
+          </button>
+        </div>
+      </div>
+    );
+  }
+  return Object.assign(LazyPanel, { preload: () => fetchOnce().catch(() => undefined) });
+}

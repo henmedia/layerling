@@ -9,7 +9,7 @@ import { formatFileSize } from "@/lib/formatFileSize";
 import { t } from "@/lib/i18n";
 import { useLanguage } from "@/lib/useLanguage";
 import { useMovablePanel } from "@/lib/useMovablePanel";
-import { folderBackupName, type FileBackupMeta } from "@/lib/fileBackupRules";
+import { fileBackupName, folderBackupName, type FileBackupMeta } from "@/lib/fileBackupRules";
 import {
   deleteFileBackups,
   FILE_BACKUPS_CHANGED_EVENT,
@@ -35,10 +35,7 @@ function saveBytes(fileName: string, bytes: Uint8Array) {
   window.setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
-/** The name a backup is shown and opened under: the file's, or the design's for a snapshot. */
-export function fileBackupName(backup: FileBackupMeta) {
-  return (backup.kind === "overwrite" && backup.fileName ? backup.fileName : backup.projectName).replace(/\.(lyl|skf)$/i, "");
-}
+export { fileBackupName } from "@/lib/fileBackupRules";
 
 /**
  * "Earlier versions": the backups of a design, or of every design, kept by Save before it wrote over a file and every

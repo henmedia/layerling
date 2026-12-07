@@ -26,7 +26,8 @@ import { ViewCube } from "@/components/workplane/ViewCube";
 import { RENDER_LAYER_HELPERS, type ThreeState } from "@/components/workplane/ViewportOverlays";
 import { leftButtonCameraAction } from "@/lib/cameraMouseButtons";
 import { t } from "@/lib/i18n";
-import { placementOf, readSecondViewPlacement, secondViewSupported, secondViewWindowFeatures, writeSecondViewPlacement } from "@/lib/secondViewPlacement";
+import { placementOf, writeSecondViewPlacement } from "@/lib/secondViewPlacement";
+import { localStorageOrNull, viewPageReady } from "@/components/workplane/secondViewWindowSupport";
 import { orbitViewBy, panViewBy, viewArrowStep } from "@/lib/viewArrowKeys";
 import { savedViewForKey } from "@/lib/designView";
 import { viewFaceForKey } from "@/lib/viewCubeDrag";
@@ -40,10 +41,6 @@ import { onTheWorkplane, suppressHoverHints } from "@/lib/hoverHints";
  * renderer, so whatever changes there shows here on the next frame. In the window the mouse and
  * the view keys turn its camera only; the design is edited in the main window.
  */
-
-const WINDOW_NAME = "layerling-second-view";
-/** The window's own page (public/view.html), so its address bar names it instead of showing about:blank. */
-const VIEW_PAGE = "/view.html";
 
 /** The OrbitControls settings the second view takes over from the 3D view's camera. */
 const SHARED_CONTROL_SETTINGS = [
@@ -60,60 +57,6 @@ const SHARED_CONTROL_SETTINGS = [
   "minZoom",
   "maxZoom",
 ] as const;
-
-function localStorageOrNull() {
-  try {
-    return window.localStorage;
-  } catch {
-    return null;
-  }
-}
-
-/** Opens the window where it was last; called straight from the click, or the browser blocks it as a popup. */
-export function openSecondViewWindow(): Window | null {
-  // Opened without an address first: a window kept from before (the editor was reloaded) already
-  // on its page is taken as it is, where opening the page again would reload it under the view.
-  // A new one, still empty, goes to the page.
-  const popup = window.open("", WINDOW_NAME, secondViewWindowFeatures(readSecondViewPlacement(localStorageOrNull())));
-  try {
-    if (popup && popup.location.pathname !== VIEW_PAGE) popup.location.replace(VIEW_PAGE);
-  } catch {
-    // The window went to another site, whose address cannot be read: send it back by name.
-    window.open(VIEW_PAGE, WINDOW_NAME);
-  }
-  return popup;
-}
-
-/** Whether the window shows its own page, loaded far enough to be filled. */
-function viewPageReady(popup: Window) {
-  try {
-    return popup.location.pathname === VIEW_PAGE && popup.document.readyState !== "loading";
-  } catch {
-    return false;
-  }
-}
-
-/** Whether to offer the second view at all: not on a phone or a tablet. False until mounted, as the served page. */
-export function useSecondViewSupported() {
-  const [supported, setSupported] = useState(false);
-  useEffect(() => {
-    if (!window.matchMedia) return;
-    const media = window.matchMedia("(pointer: coarse)");
-    // Chrome and Edge say outright whether they run on a phone or a tablet; the others are judged by their name.
-    const userAgentData = (navigator as Navigator & { userAgentData?: { mobile?: boolean } }).userAgentData;
-    const apply = () => setSupported(secondViewSupported({
-      coarsePointer: media.matches,
-      platform: navigator.platform ?? "",
-      maxTouchPoints: navigator.maxTouchPoints ?? 0,
-      userAgent: navigator.userAgent ?? "",
-      mobile: userAgentData?.mobile,
-    }));
-    apply();
-    media.addEventListener("change", apply);
-    return () => media.removeEventListener("change", apply);
-  }, []);
-  return supported;
-}
 
 type SecondViewWindowProps = {
   popup: Window;

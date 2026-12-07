@@ -25,15 +25,7 @@ export type ScalePercentSettings = {
   axis: ModelScaleAxis;
 };
 
-export const DEFAULT_SCALE_PERCENT_SETTINGS: ScalePercentSettings = {
-  percent: 100,
-  mode: "together",
-  by: "percent",
-  ratio: 87,
-  useRealSize: false,
-  realSize: 10_000,
-  axis: "height",
-};
+export { DEFAULT_SCALE_PERCENT_SETTINGS } from "@/components/workplane/panelDefaults";
 
 type SelectionSize = { width: number; depth: number; height: number };
 

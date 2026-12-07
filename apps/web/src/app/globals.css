@@ -20229,6 +20229,12 @@ html[data-theme="dark"] .tool-insert-large-bar > button {
   border-color: #a81a29;
 }
 
+/* A panel whose code did not load (lib/lazyPanel.tsx): at the left, so the offer to reload can stand beside it. */
+.new-version-notice.lazy-panel-failed {
+  right: auto;
+  left: 16px;
+}
+
 /* Interactive Help (#424): while it is on the pointer is a question mark and whatever has a name
    under it is outlined; a click asks the guide about it. The window is a tool panel of its own,
    at the left edge so it stands beside the tool panels at the right, and above every dialog. */

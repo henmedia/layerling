@@ -5,9 +5,9 @@ import { MovableToolPanel } from "@/components/workplane/MovableToolPanel";
 import { Check, LoaderCircle, X } from "lucide-react";
 import { EdgeModifierSlider } from "@/components/workplane/EdgeModifierPanel";
 import { numberLocale, t } from "@/lib/i18n";
-import { formatClearanceLength } from "@/components/workplane/ClearancePanel";
+import { formatClearanceLength } from "@/components/workplane/checkResultPlaces";
 import { findingKindName, findingRemedy, findingValueText } from "@/components/workplane/findingText";
-import { formatPrintCheckArea } from "@/components/workplane/PrintCheckPanel";
+import { formatPrintCheckArea } from "@/components/workplane/checkResultPlaces";
 import { formatEstimateNumber } from "@/lib/editorBooleans";
 import {
   MOLD_BOX_SHAPES, MOLD_CAST_MATERIAL_DATA, MOLD_CAST_MATERIALS, MOLD_DIE_MODES, MOLD_DIRECTIONS, MOLD_KINDS, MOLD_LIMITS, MOLD_MATERIALS, MOLD_MIN_STRONG_WALL, MOLD_ML_PER_US_FL_OZ,

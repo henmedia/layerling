@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { WorkspaceSettingsModal } from "./WorkspaceSettingsModal";
 import type { AppThemePreference } from "@/lib/appTheme";
 import { readStartView, writeStartView } from "@/lib/designView";
 import { setDetail } from "@/lib/detailLevel";
@@ -17,6 +16,10 @@ import {
 import { setLengthUnit } from "@/lib/measurementUnits";
 import { saveWorkspaceDefault } from "@/lib/workplaneSettings";
 import type { GridSize, WorkplaneWorkspaceSettings } from "@/types/layerling";
+import { lazyPanel } from "@/lib/lazyPanel";
+
+/** Loads when the window is first opened, not with the sketch (Antigravity round 22). */
+const WorkspaceSettingsModal = lazyPanel(() => import("./WorkspaceSettingsModal").then((module) => module.WorkspaceSettingsModal));
 
 /**
  * The settings window while a sketch is drawn (Discussion #1990). In 3D the 3D view holds it, and that is not there in a

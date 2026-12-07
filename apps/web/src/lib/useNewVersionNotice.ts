@@ -7,6 +7,7 @@ import {
   fetchVersionInfo,
   isNewBuild,
   looksLikeMissingProgramFile,
+  PROGRAM_FILE_MISSING_EVENT,
   VERSION_CHECK_INTERVAL_MS,
   VERSION_LATER_MS,
   type VersionInfo,
@@ -75,16 +76,20 @@ export function useNewVersionNotice() {
       const text = typeof reason === "string" ? reason : `${reason?.name ?? ""} ${reason?.message ?? ""}`;
       if (looksLikeMissingProgramFile(text)) void check();
     };
+    // A panel whose code did not load (lib/lazyPanel.tsx) handles the error itself and says so this way.
+    const onMissing = () => void check();
     document.addEventListener("visibilitychange", whenBack);
     window.addEventListener("online", whenBack);
     window.addEventListener("error", onError);
     window.addEventListener("unhandledrejection", onRejection);
+    window.addEventListener(PROGRAM_FILE_MISSING_EVENT, onMissing);
     return () => {
       window.clearInterval(timer);
       document.removeEventListener("visibilitychange", whenBack);
       window.removeEventListener("online", whenBack);
       window.removeEventListener("error", onError);
       window.removeEventListener("unhandledrejection", onRejection);
+      window.removeEventListener(PROGRAM_FILE_MISSING_EVENT, onMissing);
     };
   }, [check]);
 

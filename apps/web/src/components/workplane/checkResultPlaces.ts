@@ -1,0 +1,96 @@
+import type { ClearanceMark } from "@/components/workplane/ClearanceMarkOverlay";
+import type { PrintCheckLine } from "@/components/workplane/PrintCheckPanel";
+import { clearancePairKey, type ClearanceBox, type ClearanceResult, type ClearanceVec3 } from "@/lib/clearanceCheck";
+import { formatEstimateNumber } from "@/lib/editorBooleans";
+import { t } from "@/lib/i18n";
+import { lengthDisplayUnit, millimetersToDisplay } from "@/lib/measurementUnits";
+import { printCheckFloating, printCheckSmallContacts, type PrintCheckResult } from "@/lib/printCheck";
+import type { WorkplaneWorkspaceSettings } from "@/types/layerling";
+
+/*
+ * What the editor and the findings' texts take from the results of the clearance check and the print check: kept
+ * apart from ClearancePanel.tsx and PrintCheckPanel.tsx, which load when their panel is opened (Antigravity round 22).
+ */
+
+/** A length of the result in the unit of the work area: hundredths of a millimetre, thousandths of an inch. */
+export function formatClearanceLength(mm: number, workspace: Pick<WorkplaneWorkspaceSettings, "units" | "scale">) {
+  const unit = lengthDisplayUnit(workspace);
+  const digits = unit.label === "mm" ? 2 : 3;
+  return `${formatEstimateNumber(millimetersToDisplay(mm, workspace), digits)} ${unit.label}`;
+}
+
+const middle = (a: ClearanceVec3, b: ClearanceVec3): ClearanceVec3 => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2];
+
+const boxAround = (a: ClearanceVec3, b: ClearanceVec3): ClearanceBox => ({
+  min: [Math.min(a[0], b[0]), Math.min(a[1], b[1]), Math.min(a[2], b[2])],
+  max: [Math.max(a[0], b[0]), Math.max(a[1], b[1]), Math.max(a[2], b[2])],
+});
+
+/** Where a row of the result lies, for the view: the gap's two points, or the middle of an overlap or of a touch. */
+export function clearanceMarkFor(result: ClearanceResult, key: string, workspace: Pick<WorkplaneWorkspaceSettings, "units" | "scale">, request: number): ClearanceMark | null {
+  const same = (entry: { a: string; b: string }) => clearancePairKey(entry.a, entry.b) === key;
+  const overlap = result.overlaps.find(same);
+  if (overlap) {
+    return { kind: "overlap", a: overlap.center, b: overlap.center, box: overlap.box, request, label: `${formatEstimateNumber(overlap.volumeMm3, overlap.volumeMm3 < 10 ? 2 : 1)} mm³` };
+  }
+  const touch = result.touching.find(same);
+  if (touch) {
+    // Without a point of contact (the two share a sliver too thin to count) the middle of where their boxes meet.
+    const a = result.parts.find((part) => part.key === touch.a)?.box;
+    const b = result.parts.find((part) => part.key === touch.b)?.box;
+    const point = touch.point ?? (a && b ? middle(
+      [Math.max(a.min[0], b.min[0]), Math.max(a.min[1], b.min[1]), Math.max(a.min[2], b.min[2])],
+      [Math.min(a.max[0], b.max[0]), Math.min(a.max[1], b.max[1]), Math.min(a.max[2], b.max[2])],
+    ) : null);
+    return point ? { kind: "touching", a: point, b: point, box: boxAround(point, point), request, label: t("clearance.kind.touching") } : null;
+  }
+  const tight = result.tight.find(same);
+  const gap = tight ?? result.fine.find(same);
+  if (!gap) return null;
+  return { kind: tight ? "tight" : "fine", a: gap.pointA, b: gap.pointB, box: boxAround(gap.pointA, gap.pointB), request, label: formatClearanceLength(gap.gapMm, workspace) };
+}
+
+/** The objects a row of the result names: marked in the view while the row is shown. */
+export function clearanceRowIds(result: ClearanceResult, key: string): string[] {
+  const ids = result.parts.filter((part) => key.split("\u0000").includes(part.key)).map((part) => part.id);
+  return [...new Set(ids)];
+}
+
+/** An area as the panel writes it: mm² up to 100, cm² above. */
+export function formatPrintCheckArea(mm2: number) {
+  if (mm2 < 100) return `${formatEstimateNumber(mm2, mm2 < 10 ? 2 : 1)} mm²`;
+  return `${formatEstimateNumber(mm2 / 100, mm2 < 1000 ? 2 : 1)} cm²`;
+}
+
+/**
+ * The objects Show selects for a line: the parts in the air, those on too little of the plate, the open meshes. The
+ * thin walls are painted already, and the overhangs hatched; their objects stay as they are selected.
+ */
+export function printCheckLineIds(result: PrintCheckResult, line: PrintCheckLine): string[] {
+  const ids = line === "floating"
+    ? printCheckFloating(result).flatMap((piece) => piece.ids)
+    : line === "contact"
+      ? printCheckSmallContacts(result).flatMap((piece) => piece.ids)
+      : line === "openMesh"
+        ? result.openMeshes.map((mesh) => mesh.id)
+        : [];
+  return [...new Set(ids)];
+}
+
+/** What the camera frames for a line: the boxes of what it found, together; null for the overhangs and an ok line. */
+export function printCheckLineFocus(result: PrintCheckResult, line: PrintCheckLine): ClearanceBox | null {
+  const boxes = line === "thin"
+    ? (result.thinWalls?.places ?? []).map((place) => place.box)
+    : line === "floating"
+      ? printCheckFloating(result).map((piece) => piece.box)
+      : line === "contact"
+        ? printCheckSmallContacts(result).map((piece) => piece.box)
+        : line === "openMesh"
+          ? result.openMeshes.map((mesh) => mesh.box)
+          : [];
+  if (!boxes.length) return null;
+  return {
+    min: [0, 1, 2].map((axis) => Math.min(...boxes.map((box) => box.min[axis]))) as ClearanceBox["min"],
+    max: [0, 1, 2].map((axis) => Math.max(...boxes.map((box) => box.max[axis]))) as ClearanceBox["max"],
+  };
+}
