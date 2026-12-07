@@ -334,6 +334,12 @@ I en grupp skär hålen i varje solid kropp i gruppen som de rör vid. En del so
 
 Mer: [Gruppera](chapter:solids-and-holes#gruppera)
 
+### Varför kan jag inte lösa upp en grupp?
+
+Gruppen eller bunten är låst, eller så är formen låst (hänglåset eller skölden högst upp i inställningarna lyser och ett hänglås syns vid handtagen). Lås upp med [[Ctrl]]+[[L]] (eller [[Ctrl]]+[[Shift]]+[[L]] för formlåset), eller klicka på hänglåset eller skölden i inställningarna eller objektlistan; sedan fungerar {{ui:editor.tool.ungroup}} ([[Ctrl]]+[[Shift]]+[[G]]) och {{ui:inspector.separateParts}} igen.
+
+Mer: [Gruppera](chapter:solids-and-holes#gruppera)
+
 ### Hur ändrar jag en del inuti en grupp?
 
 Markera gruppen och tryck [[E]], eller dubbelklicka på den. Delarna ligger då var för sig och kan ändras; när du avslutar byggs gruppen upp igen. Avrundningar och fasningar som lagts på hela gruppen går förlorade när den byggs om.

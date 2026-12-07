@@ -9,6 +9,10 @@ export type ShapeContextMenuItem = {
   /** As the shortcuts list writes it, "Ctrl+D"; shown with Cmd on a Mac. */
   shortcut?: string;
   danger?: boolean;
+  /** Shown greyed out with a reason tooltip; clicking still runs `onSelect` so it can report why. */
+  disabled?: boolean;
+  /** Native tooltip, e.g. why a disabled item cannot run. */
+  title?: string;
   /** Draws a line above the item. */
   separated?: boolean;
   /** The menu stays open after the click, for an item that shows other items in its place. */
@@ -110,7 +114,9 @@ export function ShapeContextMenu({ x, y, label, items, onClose }: {
           key={item.key}
           type="button"
           role="menuitem"
-          className={`${item.danger ? "danger" : ""}${item.separated ? " separated" : ""}`.trim() || undefined}
+          aria-disabled={item.disabled || undefined}
+          title={item.title}
+          className={`${item.danger ? "danger" : ""}${item.separated ? " separated" : ""}${item.disabled ? " disabled" : ""}`.trim() || undefined}
           onClick={(event) => {
             if (!item.keepOpen) onClose();
             item.onSelect({ shift: event.shiftKey });

@@ -334,6 +334,12 @@ Mai mult: [Gruparea](chapter:solids-and-holes#grouping)
 
 Mai mult: [Gruparea](chapter:solids-and-holes#grouping)
 
+### De ce nu pot degrupa un grup?
+
+Grupul sau pachetul este blocat, ori forma sa este blocată (lacătul sau scutul din partea de sus a setărilor este aprins, iar lângă mânere apare un lacăt). Deblochează-l cu [[Ctrl]]+[[L]] (sau [[Ctrl]]+[[Shift]]+[[L]] pentru blocarea formei), ori fă clic pe lacăt sau scut în setări sau în lista de obiecte; apoi {{ui:editor.tool.ungroup}} ([[Ctrl]]+[[Shift]]+[[G]]) și {{ui:inspector.separateParts}} funcționează din nou.
+
+Mai mult: [Gruparea](chapter:solids-and-holes#grouping)
+
 ### Cum schimb o piesă din interiorul unui grup?
 
 Selectează grupul și apasă [[E]] sau fă dublu clic pe el. Piesele stau atunci separat și pot fi modificate; la terminare, grupul este construit din nou. Rotunjirile și teșiturile aplicate întregului grup se pierd când acesta este reconstruit.

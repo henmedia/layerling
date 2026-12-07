@@ -238,10 +238,10 @@ function isTextEntry(target: EventTarget | null) {
  * the other mode, a shape that is gone). Otherwise the key is stopped, so nothing else answers it as well, and the
  * command runs; one that cannot run right now says so through `unavailable`. True when the key was taken.
  */
-export function runCustomShortcutKey(
+export function runCustomShortcutKey<T extends RunnableCommand>(
   event: KeyboardEvent,
-  commands: () => readonly RunnableCommand[],
-  options: { blocked?: boolean; unavailable?: (command: RunnableCommand) => void } = {},
+  commands: () => readonly T[],
+  options: { blocked?: boolean; unavailable?: (command: T) => void } = {},
 ): boolean {
   if (event.repeat || event.isComposing || recording || options.blocked) return false;
   if (isTextEntry(event.target)) return false;

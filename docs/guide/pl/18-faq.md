@@ -334,6 +334,12 @@ W grupie otwory wycinają każdą pełną bryłę z tej grupy, której dotykają
 
 Więcej: [Grupowanie](chapter:solids-and-holes#grupowanie)
 
+### Dlaczego nie mogę rozgrupować grupy?
+
+Grupa lub pakiet jest zablokowany albo zablokowany jest jego kształt (kłódka lub tarcza na górze ustawień świeci, a przy uchwytach widać kłódkę). Odblokuj go skrótem [[Ctrl]]+[[L]] (albo [[Ctrl]]+[[Shift]]+[[L]] dla blokady kształtu) lub kliknij kłódkę bądź tarczę w ustawieniach lub na liście obiektów; wtedy {{ui:editor.tool.ungroup}} ([[Ctrl]]+[[Shift]]+[[G]]) i {{ui:inspector.separateParts}} znów działają.
+
+Więcej: [Grupowanie](chapter:solids-and-holes#grupowanie)
+
 ### Jak zmienić jedną część wewnątrz grupy?
 
 Zaznacz grupę i naciśnij [[E]] albo kliknij ją dwukrotnie. Części leżą wtedy osobno i można je zmieniać; po zakończeniu grupa jest budowana od nowa. Zaokrąglenia i fazki nałożone na całą grupę przepadają przy jej ponownym budowaniu.

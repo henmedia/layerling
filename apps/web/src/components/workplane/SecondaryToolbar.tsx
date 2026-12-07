@@ -204,6 +204,8 @@ export type SelectionFacts = {
   locked: boolean;
   /** Something selected is a group, or was one before its edges were treated. */
   hasGroup: boolean;
+  /** Something selected holds nested groups that Ungroup all levels would open. */
+  hasNestedGroups?: boolean;
   /** One imported mesh with enough triangles to simplify. */
   isMesh: boolean;
   /** Two sketch or SVG bodies a loft can join. */
@@ -979,7 +981,7 @@ export function SecondaryToolbar({
     const runOwnKey = (event: KeyboardEvent) => {
       runCustomShortcutKey(event, () => buildPaletteCommandsRef.current(), {
         blocked: splitActiveRef.current,
-        unavailable: (command) => onNoticeRef.current?.(t("customKeys.unavailable", { command: command.label })),
+        unavailable: (command) => onNoticeRef.current?.(command.reason || t("customKeys.unavailable", { command: command.label })),
       });
     };
     window.addEventListener("keydown", runOwnKey, true);
@@ -1270,7 +1272,7 @@ export function SecondaryToolbar({
         title={`${hint ? `${label}: ${hint}` : label}${COMMAND_SHORTCUTS[id] ? ` (${comboLabel(COMMAND_SHORTCUTS[id])})` : ""}`}
         onPointerEnter={onHover}
         onFocus={onHover}
-        onClick={enabled ? action : undefined}
+        onClick={enabled ? action : missing && onNotice ? () => onNotice(missing) : undefined}
         aria-disabled={enabled ? undefined : true}
       >
         <Icon />
@@ -1287,7 +1289,9 @@ export function SecondaryToolbar({
     const ownKeys = readCustomShortcuts();
     return buildAllPaletteCommands().map((command) => {
       const shown = ownKeys[command.id] ? { ...command, shortcut: ownKeys[command.id].combo } : command;
-      return historyViewActive && !HISTORY_VIEW_COMMANDS.has(command.id) ? { ...shown, enabled: false } : shown;
+      return historyViewActive && !HISTORY_VIEW_COMMANDS.has(command.id)
+        ? { ...shown, enabled: false, reason: t("editor.needs.historyView") }
+        : shown;
     });
   };
   // Opens or closes the shapes panel, as its button does: a command of its own, so it can go on a key (#1399).
@@ -1297,7 +1301,7 @@ export function SecondaryToolbar({
   };
   const buildAllPaletteCommands = (): PaletteCommand[] => {
     const fromTool = (
-      tool: { id: string; label: string; icon: PaletteCommand["icon"]; action: () => void; enabled: boolean; active?: boolean },
+      tool: { id: string; label: string; icon: PaletteCommand["icon"]; action: () => void; enabled: boolean; active?: boolean; needs?: ToolNeed; hint?: string | null },
       group: string,
     ): PaletteCommand => ({
       id: tool.id,
@@ -1307,6 +1311,7 @@ export function SecondaryToolbar({
       shortcut: COMMAND_SHORTCUTS[tool.id],
       icon: tool.icon,
       enabled: tool.enabled,
+      reason: missingForTool({ id: tool.id, enabled: tool.enabled, needs: tool.needs }, historyViewActive, selectionFacts) ?? (!tool.enabled ? tool.hint ?? null : null),
       active: tool.active,
       run: () => tool.action(),
     });
@@ -1419,7 +1424,16 @@ export function SecondaryToolbar({
       plain("overhangs", t("visibility.overhangs", { angle: overhangAngle }), visibilityGroup, true, onToggleOverhangs, { icon: AlertTriangle, active: overhangsVisible }),
       plain("look-onto-workplane", t("camera.lookOntoWorkplane"), t("shortcuts.group.view"), true, () => window.dispatchEvent(new Event("layerling:look-onto-workplane")), { icon: ScanEye }),
       ...combineTools.map((tool) => fromTool(tool, t("editor.group.combine"))),
-      plain("ungroup-all", t("contextMenu.ungroupAll"), t("editor.group.combine"), canUngroupAll, onUngroupAll, { icon: ToolbarUngroupIcon }),
+      plain("ungroup-all", t("contextMenu.ungroupAll"), t("editor.group.combine"), canUngroupAll, onUngroupAll, {
+        icon: ToolbarUngroupIcon,
+        reason: canUngroupAll
+          ? null
+          : historyViewActive
+            ? t("editor.needs.historyView")
+            : selectionFacts.locked && selectionFacts.hasNestedGroups
+              ? t("editor.needs.locked")
+              : null,
+      }),
       ...modifyTools.map((tool) => fromTool(tool, t(modifySectionLabel(tool.section)))),
       // Copy and paste a texture as commands of their own, so they can go on keys of your own too (Discussion #2333).
       ...(onCopySurfaceTexture ? [plain("surface-texture-copy", t("inspector.surfaceCopy"), t(modifySectionLabel("surface")), canCopySurfaceTexture, onCopySurfaceTexture, { icon: Copy })] : []),

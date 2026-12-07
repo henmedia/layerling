@@ -8,7 +8,7 @@ import { SnapGridMenuItems } from "@/components/workplane/SnapGridMenu";
 import { guideChapterForShape, guideSectionForShape } from "@/lib/guideLinks";
 import { useInspectorCard } from "@/lib/inspectorCards";
 import { Scissors, AlignCenter, Amphora, Boxes, ClipboardPaste, Cone, ChevronDown, ChevronUp, Copy, Cylinder, Download, Eraser, Eye, EyeOff, FolderOpen, Grid3x3, ImageUp, Lamp, Lasso, Layers, Link2, Lock, Minus, Move3d, MousePointerClick, Pencil, Plus, RefreshCw, RotateCcw, Rotate3d, Ruler, Shield, ShieldCheck, Shrink, SlidersHorizontal, Spline, Split, Sprout, Tags, Trash2, TrendingDown, Unlock, Waves, X } from "lucide-react";
-import { holdsShapeLock } from "@/lib/shapeLock";
+import { groupHeld, holdsShapeLock } from "@/lib/shapeLock";
 import { selectionSizeFields, selectionTakesSizes } from "@/lib/selectionSizes";
 import { createPortal } from "react-dom";
 import { boltPinDiameter, boltSplitFits } from "@/lib/boltSplit";
@@ -6662,6 +6662,8 @@ export function ShapeInspector({
   // Lock shape (#1277): where the part stands and how it turns stay free; its size, settings and name do not.
   const shapeLocked = Boolean(shape.shapeLocked);
   const frozen = locked || holdsShapeLock(shape);
+  const heldGroup = groupHeld(shape);
+  const separatePartsBlocked = shape.groupOperation === "bundle" ? heldGroup : frozen;
   // A baseplate larger than the chosen printer's bed is offered the split (#1388), unless a single cell does not fit it either.
   const [boltPins, setBoltPins] = useState(true);
   const [boltFilament, setBoltFilament] = useState(false);
@@ -7414,7 +7416,13 @@ export function ShapeInspector({
       ) : null}
 
       {onOpenGroup ? (
-        <button className="inspector-action-button" type="button" disabled={frozen} onClick={onOpenGroup}>
+        <button
+          className={`inspector-action-button${heldGroup ? " disabled" : ""}`}
+          type="button"
+          aria-disabled={heldGroup || undefined}
+          title={heldGroup ? (locked ? t("editor.needs.locked") : t("status.shapeLockRefused")) : undefined}
+          onClick={onOpenGroup}
+        >
           {t(shape.groupOperation === "bundle" ? "group.editBundle" : "group.edit")} (E)
         </button>
       ) : null}
@@ -7473,7 +7481,13 @@ export function ShapeInspector({
       ) : null}
 
       {canSeparateParts && onSeparateParts ? (
-        <button className="inspector-action-button" type="button" disabled={frozen} onClick={onSeparateParts}>
+        <button
+          className={`inspector-action-button${separatePartsBlocked ? " disabled" : ""}`}
+          type="button"
+          aria-disabled={separatePartsBlocked || undefined}
+          title={separatePartsBlocked ? (locked ? t("editor.needs.locked") : t("status.shapeLockRefused")) : undefined}
+          onClick={onSeparateParts}
+        >
           <Split size={17} strokeWidth={2.5} />
           <span>{t("inspector.separateParts")}</span>
         </button>

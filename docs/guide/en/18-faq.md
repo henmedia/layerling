@@ -328,6 +328,12 @@ In a group, the holes cut every solid in it that they touch. A part that belongs
 
 More: [Grouping](chapter:solids-and-holes#grouping)
 
+### Why can I not ungroup a group?
+
+The group or bundle is locked, or its shape is locked (the padlock or shield at the top of its settings is lit, and a padlock sits beside the handles). Unlock it with [[Ctrl]]+[[L]] (or [[Ctrl]]+[[Shift]]+[[L]] for the shape lock), or click the padlock or shield in its settings or in the object list; then {{ui:editor.tool.ungroup}} ([[Ctrl]]+[[Shift]]+[[G]]) and {{ui:inspector.separateParts}} work again.
+
+More: [Grouping](chapter:solids-and-holes#grouping)
+
 ### How do I change one part inside a group?
 
 Select the group and press [[E]], or double-click it. The parts then lie separately and can be changed; finishing builds the group again. Fillets and chamfers that were put on the whole group are lost when it is rebuilt.

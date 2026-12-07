@@ -334,6 +334,12 @@ I en gruppe skærer hullerne i alle massive legemer i gruppen, som de rører. En
 
 Mere: [Gruppering](chapter:solids-and-holes#gruppering)
 
+### Hvorfor kan jeg ikke opløse en gruppe?
+
+Gruppen eller bundtet er låst, eller formen er låst (hængelåsen eller skjoldet øverst i indstillingerne lyser, og der sidder en hængelås ved håndtagene). Lås op med [[Ctrl]]+[[L]] (eller [[Ctrl]]+[[Shift]]+[[L]] for formlåsen), eller klik på hængelåsen eller skjoldet i indstillingerne eller objektlisten; så virker {{ui:editor.tool.ungroup}} ([[Ctrl]]+[[Shift]]+[[G]]) og {{ui:inspector.separateParts}} igen.
+
+Mere: [Gruppering](chapter:solids-and-holes#gruppering)
+
 ### Hvordan ændrer jeg én del inde i en gruppe?
 
 Vælg gruppen, og tryk [[E]], eller dobbeltklik på den. Så ligger delene hver for sig og kan ændres; når du afslutter, bygges gruppen igen. Rundinger og faser, der var lagt på hele gruppen, går tabt, når den bygges igen.

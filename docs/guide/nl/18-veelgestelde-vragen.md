@@ -334,6 +334,12 @@ In een groep snijden de gaten elk massief lichaam in die groep dat ze raken. Een
 
 Meer: [Groeperen](chapter:lichamen-en-gaten#groeperen)
 
+### Waarom kan ik een groep niet opheffen?
+
+De groep of bundel is vergrendeld, of de vorm is vergrendeld (het hangslot of schild bovenaan de instellingen licht op en naast de grepen staat een hangslot). Ontgrendel met [[Ctrl]]+[[L]] (of [[Ctrl]]+[[Shift]]+[[L]] voor de vormvergrendeling), of klik op het hangslot of schild in de instellingen of de objectenlijst; daarna werken {{ui:editor.tool.ungroup}} ([[Ctrl]]+[[Shift]]+[[G]]) en {{ui:inspector.separateParts}} weer.
+
+Meer: [Groeperen](chapter:lichamen-en-gaten#groeperen)
+
 ### Hoe wijzig ik één onderdeel binnen een groep?
 
 Selecteer de groep en druk op [[E]], of dubbelklik erop. De onderdelen liggen dan los en kun je wijzigen; als je klaar bent, wordt de groep opnieuw opgebouwd. Afrondingen en afschuiningen die op de hele groep waren aangebracht, gaan verloren bij het opnieuw opbouwen.

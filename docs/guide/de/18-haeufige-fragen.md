@@ -328,6 +328,12 @@ In einer Gruppe schneiden die Löcher jeden Körper darin, den sie berühren. Ei
 
 Mehr dazu: [Gruppieren](chapter:koerper-und-aussparungen#gruppieren)
 
+### Warum kann ich eine Gruppe nicht auflösen?
+
+Die Gruppe oder das Bündel ist gesperrt oder die Form ist gesperrt (das Schloss oder der Schild oben in den Einstellungen leuchtet, und neben den Griffen sitzt ein Schloss). Entsperre sie mit [[Ctrl]]+[[L]] (oder [[Ctrl]]+[[Shift]]+[[L]] für die Formsperre) oder über das Schloss oder den Schild in den Einstellungen oder in der Objektliste; danach gehen {{ui:editor.tool.ungroup}} ([[Ctrl]]+[[Shift]]+[[G]]) und {{ui:inspector.separateParts}} wieder.
+
+Mehr dazu: [Gruppieren](chapter:koerper-und-aussparungen#gruppieren)
+
 ### Wie ändere ich ein einzelnes Teil in einer Gruppe?
 
 Wähle die Gruppe und drücke [[E]], oder klicke sie doppelt an. Die Teile liegen dann einzeln da und lassen sich ändern; beim Beenden wird die Gruppe neu gebaut. Verrundungen und Fasen, die auf der ganzen Gruppe lagen, gehen beim Neubau verloren.

@@ -334,6 +334,12 @@ In un gruppo i fori tagliano tutti i solidi del gruppo che toccano. Anche un pez
 
 Per saperne di più: [Raggruppare](chapter:solids-and-holes#raggruppare)
 
+### Perché non riesco a separare un gruppo?
+
+Il gruppo o il fascio è bloccato, oppure è bloccata la sua forma (il lucchetto o lo scudo in alto nelle impostazioni è acceso e vicino alle maniglie compare un lucchetto). Sbloccalo con [[Ctrl]]+[[L]] (o [[Ctrl]]+[[Shift]]+[[L]] per il blocco della forma), oppure fai clic sul lucchetto o sullo scudo nelle impostazioni o nell'elenco oggetti; poi {{ui:editor.tool.ungroup}} ([[Ctrl]]+[[Shift]]+[[G]]) e {{ui:inspector.separateParts}} funzionano di nuovo.
+
+Per saperne di più: [Raggruppare](chapter:solids-and-holes#raggruppare)
+
 ### Come modifico una parte all’interno di un gruppo?
 
 Seleziona il gruppo e premi [[E]], oppure fai doppio clic su di esso. Le parti si trovano allora separate e si possono modificare; quando termini, il gruppo viene ricostruito. I raccordi e gli smussi applicati al gruppo intero si perdono quando viene ricostruito.

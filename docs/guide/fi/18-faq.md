@@ -334,6 +334,12 @@ Ryhmässä reiät leikkaavat jokaista koskettamaansa kiinteää kappaletta. Myö
 
 Lisätietoja: [Ryhmittely](chapter:solids-and-holes#grouping)
 
+### Miksi en voi purkaa ryhmää?
+
+Ryhmä tai nippu on lukittu, tai sen muoto on lukittu (asetusten yläreunan lukko tai kilpi palaa, ja kahvojen vieressä näkyy lukko). Avaa lukitus painamalla [[Ctrl]]+[[L]] (tai [[Ctrl]]+[[Shift]]+[[L]] muotolukolle) tai napsauttamalla lukkoa tai kilpeä asetuksissa tai kohdeluettelossa; sen jälkeen {{ui:editor.tool.ungroup}} ([[Ctrl]]+[[Shift]]+[[G]]) ja {{ui:inspector.separateParts}} toimivat taas.
+
+Lisätietoja: [Ryhmittely](chapter:solids-and-holes#grouping)
+
 ### Miten muokkaan yhtä osaa ryhmän sisällä?
 
 Valitse ryhmä ja paina [[E]], tai kaksoisnapsauta sitä. Osat näkyvät silloin erillisinä ja niitä voi muuttaa; lopettaminen rakentaa ryhmän uudelleen. Koko ryhmään tehdyt pyöristykset ja viisteet katoavat, kun ryhmä rakennetaan uudelleen.

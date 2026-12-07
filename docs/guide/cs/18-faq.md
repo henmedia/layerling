@@ -334,6 +334,12 @@ Ve skupině otvory vyřezávají každé plné těleso v ní, kterého se dotýk
 
 Více: [Sloučení](chapter:solids-and-holes#slouceni)
 
+### Proč nemohu rozložit sloučení?
+
+Sloučení nebo svazek je zamčený, nebo je zamčený jeho tvar (zámek nebo štít nahoře v nastavení svítí a u úchytů je zámek). Odemkni ho pomocí [[Ctrl]]+[[L]] (nebo [[Ctrl]]+[[Shift]]+[[L]] pro zámek tvaru), případně klikni na zámek nebo štít v nastavení či v seznamu objektů; pak {{ui:editor.tool.ungroup}} ([[Ctrl]]+[[Shift]]+[[G]]) i {{ui:inspector.separateParts}} znovu fungují.
+
+Více: [Sloučení](chapter:solids-and-holes#slouceni)
+
 ### Jak změním jeden díl uvnitř sloučení?
 
 Vyberte sloučení a stiskněte [[E]], nebo na něj dvakrát klikněte. Díly pak leží samostatně a lze je upravovat; po dokončení se sloučení postaví znovu. Zaoblení a zkosení použitá na celé sloučení se při novém sestavení ztratí.

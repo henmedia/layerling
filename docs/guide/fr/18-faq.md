@@ -334,6 +334,12 @@ Dans un groupe, les trous découpent tous les solides du groupe qu’ils touchen
 
 Pour en savoir plus : [Regroupement](chapter:solids-and-holes#grouping)
 
+### Pourquoi ne puis-je pas dégrouper un groupe ?
+
+Le groupe ou le lot est verrouillé, ou sa forme est verrouillée (le cadenas ou le bouclier en haut de ses réglages est allumé, et un cadenas apparaît près des poignées). Déverrouillez-le avec [[Ctrl]]+[[L]] (ou [[Ctrl]]+[[Shift]]+[[L]] pour le verrouillage de la forme), ou cliquez sur le cadenas ou le bouclier dans les réglages ou dans la liste d'objets ; {{ui:editor.tool.ungroup}} ([[Ctrl]]+[[Shift]]+[[G]]) et {{ui:inspector.separateParts}} refonctionnent alors.
+
+Pour en savoir plus : [Regroupement](chapter:solids-and-holes#grouping)
+
 ### Comment modifier une pièce à l'intérieur d'un groupe ?
 
 Sélectionnez le groupe et appuyez sur [[E]], ou double-cliquez dessus. Les pièces sont alors séparées et peuvent être modifiées ; quand vous terminez, le groupe est reconstruit. Les congés et chanfreins qui avaient été appliqués au groupe entier sont perdus lors de sa reconstruction.

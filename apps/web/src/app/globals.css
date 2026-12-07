@@ -11192,14 +11192,15 @@ html[data-theme="dark"] .rotation-angle-badge {
 }
 
 .shape-inspector .edit-sketch-button:hover:not(:disabled),
-.shape-inspector .inspector-action-button:hover:not(:disabled) {
+.shape-inspector .inspector-action-button:hover:not(:disabled):not([aria-disabled="true"]) {
   color: #98540d;
   background: #f8f4ed;
   border-color: #d1995e;
 }
 
 .shape-inspector .edit-sketch-button:disabled,
-.shape-inspector .inspector-action-button:disabled {
+.shape-inspector .inspector-action-button:disabled,
+.shape-inspector .inspector-action-button[aria-disabled="true"] {
   opacity: 0.45;
   cursor: default;
 }
@@ -16515,7 +16516,7 @@ html[data-theme="dark"] .shape-inspector .inspector-action-button {
 }
 
 html[data-theme="dark"] .shape-inspector .edit-sketch-button:hover:not(:disabled),
-html[data-theme="dark"] .shape-inspector .inspector-action-button:hover:not(:disabled) {
+html[data-theme="dark"] .shape-inspector .inspector-action-button:hover:not(:disabled):not([aria-disabled="true"]) {
   color: #f5efe5;
   background: #3b2c1d;
   border-color: #81684f;
@@ -19207,6 +19208,10 @@ html[data-theme="dark"] .color-keep-button[aria-pressed="true"] {
 
 .shape-context-menu button.danger {
   color: #b42318;
+}
+
+.shape-context-menu button.disabled {
+  opacity: 0.5;
 }
 
 .shape-context-menu button.danger:hover,

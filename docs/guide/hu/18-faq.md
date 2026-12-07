@@ -334,6 +334,12 @@ Egy csoportban a furatok minden olyan tömör testet kivágnak a csoportból, am
 
 Bővebben: [Csoportosítás](chapter:solids-and-holes#csoportositas)
 
+### Miért nem tudok felbontani egy csoportot?
+
+A csoport vagy köteg zárolva van, vagy az alakja zárolva van (a beállítások tetején világít a lakat vagy a pajzs, és a fogantyúk mellett is látszik a lakat). Oldd fel a [[Ctrl]]+[[L]] billentyűvel (vagy az alak zárolását a [[Ctrl]]+[[Shift]]+[[L]] billentyűvel), illetve kattints a lakatra vagy pajzsra a beállításokban vagy az objektumlistában; ezután a {{ui:editor.tool.ungroup}} ([[Ctrl]]+[[Shift]]+[[G]]) és a {{ui:inspector.separateParts}} újra működik.
+
+Bővebben: [Csoportosítás](chapter:solids-and-holes#csoportositas)
+
 ### Hogyan módosíthatok egyetlen részt egy csoporton belül?
 
 Jelöld ki a csoportot, és nyomd meg az [[E]] billentyűt, vagy kattints rá duplán. A részek ekkor külön vannak, és módosíthatók; a befejezéskor a csoport újraépül. Az egész csoportra tett lekerekítések és letörések az újraépítéskor elvesznek.

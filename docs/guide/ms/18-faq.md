@@ -328,6 +328,12 @@ Dalam satu kumpulan, lubang memotong setiap pepejal di dalamnya yang disentuhnya
 
 Lagi: [Mengumpulkan](chapter:solids-and-holes#grouping)
 
+### Mengapa saya tidak dapat menyahkumpul kumpulan?
+
+Kumpulan atau berkas itu dikunci, atau bentuknya dikunci (mangga atau perisai di bahagian atas tetapannya menyala, dan mangga kelihatan di sebelah pemegang). Buka kuncinya dengan [[Ctrl]]+[[L]] (atau [[Ctrl]]+[[Shift]]+[[L]] untuk kunci bentuk), atau klik mangga atau perisai dalam tetapan atau senarai objek; selepas itu {{ui:editor.tool.ungroup}} ([[Ctrl]]+[[Shift]]+[[G]]) dan {{ui:inspector.separateParts}} berfungsi semula.
+
+Lagi: [Mengumpulkan](chapter:solids-and-holes#grouping)
+
 ### Bagaimanakah cara mengubah satu bahagian di dalam kumpulan?
 
 Pilih kumpulan itu dan tekan [[E]], atau klik dua kali padanya. Bahagian-bahagiannya kemudian terletak secara berasingan dan boleh diubah; apabila selesai, kumpulan dibina semula. Fillet dan chamfer yang dikenakan pada keseluruhan kumpulan akan hilang apabila ia dibina semula.

@@ -334,6 +334,12 @@ Em um grupo, os furos cortam todos os sólidos do grupo que tocam. Uma peça que
 
 Saiba mais: [Agrupando](chapter:solids-and-holes#agrupando)
 
+### Por que não consigo desagrupar um grupo?
+
+O grupo ou pacote está bloqueado, ou sua forma está bloqueada (o cadeado ou o escudo no topo das configurações está aceso e há um cadeado ao lado das alças). Desbloqueie com [[Ctrl]]+[[L]] (ou [[Ctrl]]+[[Shift]]+[[L]] para o bloqueio de forma), ou clique no cadeado ou no escudo nas configurações ou na lista de objetos; depois disso {{ui:editor.tool.ungroup}} ([[Ctrl]]+[[Shift]]+[[G]]) e {{ui:inspector.separateParts}} voltam a funcionar.
+
+Saiba mais: [Agrupando](chapter:solids-and-holes#agrupando)
+
 ### Como altero uma peça dentro de um grupo?
 
 Selecione o grupo e pressione [[E]], ou dê um clique duplo nele. As peças então ficam separadas e podem ser alteradas; ao concluir, o grupo é construído de novo. Os arredondamentos e chanfros aplicados no grupo inteiro se perdem quando ele é reconstruído.

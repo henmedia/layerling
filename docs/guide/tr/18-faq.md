@@ -328,6 +328,12 @@ Bir grupta delikler, dokundukları her katı parçayı keser. Örneğin bir deli
 
 Daha fazla bilgi: [Gruplama](chapter:solids-and-holes#grouping)
 
+### Bir grubu neden çözemiyorum?
+
+Grup veya paket kilitlidir ya da şekli kilitlidir (ayarların üstündeki asma kilit veya kalkan yanıyordur ve tutamaçların yanında bir kilit görünür). Kilidi [[Ctrl]]+[[L]] (şekil kilidi için [[Ctrl]]+[[Shift]]+[[L]]) ile açın ya da ayarlardaki veya nesne listesindeki kilit ya da kalkana tıklayın; ardından {{ui:editor.tool.ungroup}} ([[Ctrl]]+[[Shift]]+[[G]]) ve {{ui:inspector.separateParts}} yeniden çalışır.
+
+Daha fazla bilgi: [Gruplama](chapter:solids-and-holes#grouping)
+
 ### Bir grup içindeki tek bir parçayı nasıl değiştiririm?
 
 Grubu seçip [[E]] tuşuna basın veya üzerine çift tıklayın. Parçalar ayrı ayrı görünür ve değiştirilebilir; bitirdiğinizde grup yeniden oluşturulur. Tüm grubun üzerine uygulanmış yuvarlatmalar ve pahlar grup yeniden oluşturulduğunda kaybolur.
