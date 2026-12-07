@@ -179,6 +179,10 @@ Dengan [storan pelayan kongsi](chapter:files-and-saving) dihidupkan, bahagian in
 
 Folder `Custom shapes` turut dipaparkan pada halaman mula. Buka bentuk di situ seperti reka bentuk, ubahnya, dan ia disimpan secara automatik seperti mana-mana reka bentuk pada pelayan; sisipan seterusnya mengambil versi baharu. Oleh kerana storan pelayan tidak mempunyai log masuk, semua orang yang mencapai pelayan melihat bentuk yang sama.
 
+### Reka bentuk baharu daripada pilihan
+
+Jika bahagian yang dipilih patut menjadi reka bentuk tersendiri dan bukannya bentuk tersuai, pilih {{ui:newFromSelection.command}} dalam menu klik kanan, bar tajuk senarai objek atau carian arahan ([[Ctrl+K]]). Masukkan nama dan sahkan: reka bentuk baharu hanya mengandungi jasad tersebut sebagaimana keadaannya, dengan kumpulan, folder, tetapan ruang kerja dan grid, serta bermula dengan sejarah baharu tanpa lampiran, nota atau titik rujukan. Reka bentuk yang terbuka kekal tidak berubah, dan yang baharu disimpan di tempat reka bentuk baharu ditempatkan.
+
 ## Membalut mengelilingi silinder
 
 Perlu meletakkan corak, logo atau tulisan pada cawan, tin atau tiub? Mula-mula baringkannya rata di atas plat, contohnya sebagai SVG yang diimport atau sebagai teks, mengikut rupa yang sepatutnya dilihat dari atas. Kemudian balutkannya mengelilingi silinder dalam tetapan bentuk di bawah {{ui:inspector.wrapCylinder}}:

@@ -180,6 +180,10 @@ Ist der [Serverspeicher](chapter:dateien-und-speichern) eingeschaltet, zeigt der
 
 Der Ordner `Custom shapes` erscheint auch auf der Startseite. Dort öffnest du eine Form wie einen Entwurf, änderst sie, und sie wird wie jeder Serverentwurf automatisch gespeichert. Beim nächsten Einsetzen ist sie neu. Weil der Serverspeicher keine Anmeldung hat, sieht jeder, der den Server erreicht, dieselben Formen.
 
+### Neuer Entwurf aus der Auswahl
+
+Sollen ausgewählte Teile kein eigener Baustein, sondern ein eigener Entwurf werden, wähle {{ui:newFromSelection.command}} im Rechtsklickmenü, in der Titelzeile der Objektliste oder in der Befehlssuche ([[Ctrl+K]]). Gib einen Namen ein und bestätige: Der neue Entwurf enthält nur diese Körper, genau wie sie stehen, samt Gruppen, Ordnern, Arbeitsflächeneinstellungen und Raster, und startet mit leerem Verlauf ohne Anhänge, Notizen und Bezugspunkte. Der offene Entwurf bleibt unverändert, und der neue landet dort, wo neue Entwürfe angelegt werden.
+
 ## Um einen Zylinder wickeln
 
 Ein Muster, ein Logo oder ein Schriftzug soll auf einen Becher, eine Dose oder ein Rohr? Lege es zuerst flach auf die Platte, etwa als importiertes SVG oder als Text, so wie es von oben gesehen aussehen soll. Dann wickelst du es in den Einstellungen der Form unter {{ui:inspector.wrapCylinder}} um einen Zylinder:

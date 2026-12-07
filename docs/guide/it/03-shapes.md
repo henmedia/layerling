@@ -175,6 +175,10 @@ Quando è attivo il [server condiviso](chapter:files-and-saving), questa sezione
 
 La cartella `Custom shapes` compare anche nella pagina iniziale. Apri una forma da lì come se fosse un progetto, modificala e verrà salvata automaticamente come qualsiasi progetto sul server; al prossimo inserimento verrà usata la nuova versione. Il server condiviso non richiede un accesso, quindi tutte le persone che possono raggiungerlo vedono le stesse forme.
 
+### Nuovo progetto dalla selezione
+
+Se le parti selezionate devono diventare un progetto a sé anziché una forma personalizzata, scegli {{ui:newFromSelection.command}} dal menu contestuale, dalla barra del titolo dell'elenco oggetti o dalla ricerca comandi ([[Ctrl+K]]). Inserisci un nome e conferma: il nuovo progetto contiene solo quei corpi così come sono, con gruppi, cartelle, impostazioni dell'area di lavoro e griglia, e parte con una cronologia pulita senza allegati, note o punti di riferimento. Il progetto aperto resta invariato e il nuovo finisce dove vengono salvati i nuovi progetti.
+
 ## Avvolgere una forma attorno a un cilindro
 
 Vuoi applicare un motivo, un logo o una scritta su una tazza, una lattina o un tubo? Per prima cosa disponili sulla piastra, per esempio come SVG importato o come testo, con l’orientamento che dovranno avere visti dall’alto. Poi avvolgili attorno a un cilindro nelle impostazioni della forma, sotto {{ui:inspector.wrapCylinder}}:

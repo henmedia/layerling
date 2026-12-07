@@ -176,6 +176,7 @@ AI は、あなたがエディターで操作するときと同じ仕組み・�
 | `layerling_simplify_mesh` | 読みこんだメッシュの三角形の数を、パーセントの割合または指定した数まで減らします |
 | `layerling_make_exact` | 読みこんだメッシュを正確な CAD ボディに変えます。平面、円柱、円すい、球、トーラスが本物の面になるため、エッジがきれいに丸められ、STEP でもそのまま保たれます |
 | `layerling_save_custom_shape` | ほかのデザインにも入れられるよう、ボディをカスタムシェイプとしてサーバーまたはブラウザーに保存します |
+| `layerling_new_design_from_selection` | 開いているデザインを変えずに、選択したボディ（または `ids`）だけで新しいデザインを作成します |
 | `layerling_list_custom_shapes` | サーバーとブラウザーにあるカスタムシェイプを一覧で出します |
 | `layerling_insert_custom_shape` | カスタムシェイプを開いているデザインに挿入します（必要なら x/z の位置も指定できます） |
 | `layerling_delete_custom_shape` | カスタムシェイプを消します。すでにデザインに入れたボディは残ります |

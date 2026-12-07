@@ -1,6 +1,26 @@
 [
   {
     "topic": {
+      "en": "Designs",
+      "de": "Entwürfe",
+      "ar": "التصاميم"
+    },
+    "title": {
+      "en": "New design from selection",
+      "de": "Neuer Entwurf aus der Auswahl",
+      "ar": "تصميم جديد من التحديد"
+    },
+    "body": {
+      "en": "Turn selected parts into a design of their own without copying and pasting or duplicating and deleting the rest.\n\n– Choose New design from selection in the right-click menu, the title bar of the object list or the command search (Ctrl+K), and give it a name.\n– The new design keeps only the selected bodies as they stand, with their groups, folders, workspace settings and snap grid, and starts with a fresh history without attachments, notes or reference points.\n– The open design stays unchanged, and the new one lands where new designs go.",
+      "de": "Ausgewählte Teile lassen sich jetzt direkt als eigener Entwurf anlegen, ohne Kopieren und Einfügen oder Duplizieren und Löschen.\n\n– Wähle Neuer Entwurf aus der Auswahl im Rechtsklickmenü, in der Titelzeile der Objektliste oder in der Befehlssuche (Strg+K) und vergib einen Namen.\n– Der neue Entwurf übernimmt nur die gewählten Körper genau wie sie stehen, samt Gruppen, Ordnern, Arbeitsflächeneinstellungen und Raster, und startet mit leerem Verlauf ohne Anhänge, Notizen und Bezugspunkte.\n– Der offene Entwurf bleibt unverändert, und der neue landet dort, wo neue Entwürfe angelegt werden.",
+      "ar": "حوّل الأجزاء المحددة إلى تصميم مستقل مباشرةً دون نسخ ولصق أو تكرار وحذف الباقي.\n\n– اختر «تصميم جديد من التحديد» من قائمة النقر الأيمن أو شريط عنوان قائمة الأجسام أو البحث عن الأوامر (Ctrl+K)، ثم أعطه اسمًا.\n– يحتفظ التصميم الجديد بالأجسام المحددة فقط كما هي، مع مجموعاتها ومجلداتها وإعدادات مساحة العمل والشبكة، ويبدأ بسجل جديد دون مرفقات أو ملاحظات أو نقاط مرجعية.\n– يبقى التصميم المفتوح دون تغيير، ويُحفظ الجديد حيث تُحفظ التصاميم الجديدة."
+    },
+    "guide": {
+      "chapter": "shapes"
+    }
+  },
+  {
+    "topic": {
       "en": "Object list",
       "de": "Objektliste",
       "ar": "قائمة الأجسام"

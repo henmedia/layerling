@@ -1728,6 +1728,18 @@ export const tools = [
     },
   },
   {
+    name: "layerling_new_design_from_selection",
+    description: "Create a new design holding only the selected bodies (or the given ids), keeping their spots on their build plates (only plates holding a selected body stay, compacted from plate 1), rotations, groups, bundles, colours, holes, edge treatments, texts, imported meshes/CAD (with only the assets they use), hidden/locked flags, object-list folders, workspace settings and snap grid. Starts a fresh history with no attachments, notes or reference points. The open design stays unchanged. Places the new design where new designs land (the server store or this browser). Returns id, name, shapes count and notice message.",
+    inputSchema: {
+      ...editorTargetSchema,
+      properties: {
+        ...editorTargetSchema.properties,
+        ids: { type: "array", items: { type: "string" }, description: "The bodies to include; defaults to the current selection." },
+        name: { type: "string", description: "Name of the new design (max 80 chars; a taken name becomes a copy name). Defaults to \"<design> selection\"." },
+      },
+    },
+  },
+  {
     name: "layerling_list_custom_shapes",
     description: "List the custom shapes: those on the server (ids start with \"server:\") and those in this browser, with name, location, folder path (\"Brackets/M3\", null for none) and size, plus the folder paths on each side (folders go three levels deep). serverAvailable says whether this installation has the shared store.",
     inputSchema: editorTargetSchema,

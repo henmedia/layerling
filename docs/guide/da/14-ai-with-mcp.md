@@ -176,6 +176,7 @@ AI'en arbejder med de samme funktioner som dig, gennem den samme vej som din han
 | `layerling_simplify_mesh` | reducerer trekantsantallet i et importeret mesh, til en andel i procent eller til et antal trekanter |
 | `layerling_make_exact` | gør et importeret mesh til en eksakt CAD-form: planer, cylindre, kegler, kugler og tori bliver rigtige flader, så kanter rundes rent, og STEP bærer dem |
 | `layerling_save_custom_shape` | beholder former som en egen form, på serveren eller i browseren, for at indsætte dem i andre designs |
+| `layerling_new_design_from_selection` | opretter et nyt design med kun de markerede legemer (eller `ids`) og lader det åbne design være uændret |
 | `layerling_list_custom_shapes` | lister de egne former på serveren og i browseren |
 | `layerling_insert_custom_shape` | indsætter en egen form i det åbne design, evt. på en position x/z |
 | `layerling_delete_custom_shape` | fjerner en egen form; indsatte former bevares |

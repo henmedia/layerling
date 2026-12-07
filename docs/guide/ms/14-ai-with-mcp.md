@@ -176,6 +176,7 @@ AI berfungsi menggunakan fungsi yang sama seperti anda, melalui laluan yang sama
 | `layerling_simplify_mesh` | mengurangkan bilangan segi tiga bagi jejaring yang diimport, kepada bahagian dalam peratus atau kepada bilangan segi tiga |
 | `layerling_make_exact` | menukar jejaring yang diimport menjadi jasad CAD tepat: satah, silinder, kon, sfera dan torus menjadi permukaan sebenar, supaya tepi membulat dengan bersih dan STEP membawanya |
 | `layerling_save_custom_shape` | menyimpan jasad sebagai bentuk tersuai, pada pelayan atau dalam pelayar, untuk memasukkannya ke dalam reka bentuk lain |
+| `layerling_new_design_from_selection` | mencipta reka bentuk baharu yang hanya mengandungi jasad terpilih (atau `ids`), tanpa mengubah reka bentuk yang terbuka |
 | `layerling_list_custom_shapes` | menyenaraikan bentuk tersuai pada pelayan dan dalam pelayar |
 | `layerling_insert_custom_shape` | memasukkan bentuk tersuai ke dalam reka bentuk yang terbuka, pada titik x/z jika anda mahu |
 | `layerling_delete_custom_shape` | membuang bentuk tersuai; jasad yang telah dimasukkan kekal |

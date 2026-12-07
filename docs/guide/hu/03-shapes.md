@@ -179,6 +179,10 @@ Bekapcsolt [közös szerveres tárolónál](chapter:files-and-saving) a rész k�
 
 A `Custom shapes` mappa a kezdőlapon is megjelenik. Nyiss meg ott egy alakzatot, mint egy tervet, módosítsd, és automatikusan mentődik, mint bármelyik terv a szerveren; a következő beillesztés már az új változatot veszi. Mivel a szerveres tárolóhoz nincs bejelentkezés, mindenki ugyanazokat az alakzatokat látja, aki eléri a szervert.
 
+### Új terv a kijelölésből
+
+Ha a kijelölt részekből saját alakzat helyett önálló tervet szeretnél, válaszd a {{ui:newFromSelection.command}} parancsot a jobb kattintásos menüből, az objektumlista címsorából vagy a parancskeresőből ([[Ctrl+K]]). Adj meg egy nevet és erősítsd meg: az új terv csak ezeket a testeket tartalmazza változatlanul, a csoportokkal, mappákkal, munkaterület-beállításokkal és ráccsal, és tiszta előzménnyel indul mellékletek, jegyzetek és referenciapontok nélkül. A megnyitott terv érintetlen marad, az új pedig oda kerül, ahová az új tervek.
+
 ## Hengerre tekerés
 
 Egy mintának, logónak vagy feliratnak egy bögrére, dobozra vagy csőre kellene kerülnie? Először fektesd laposan a tárgyasztalra, például importált SVG-ként vagy szövegként, úgy, ahogy felülről kell kinéznie. Aztán az alakzat beállításaiban a {{ui:inspector.wrapCylinder}} alatt tekerd rá egy hengerre:

@@ -179,6 +179,10 @@ Com o [armazenamento partilhado no servidor](chapter:files-and-saving) ativado, 
 
 A pasta `Custom shapes` também aparece na página inicial. Abre lá uma forma como um projeto, altera-a e fica guardada automaticamente como qualquer projeto no servidor; a inserção seguinte usa a nova versão. Como o armazenamento no servidor não tem início de sessão, todos os que acedem ao servidor veem as mesmas formas.
 
+### Novo desenho a partir da seleção
+
+Se as peças selecionadas devem tornar-se um desenho próprio em vez de uma forma personalizada, escolha {{ui:newFromSelection.command}} no menu de clique direito, na barra de título da lista de objetos ou na pesquisa de comandos ([[Ctrl+K]]). Introduza um nome e confirme: o novo desenho contém apenas esses corpos tal como estão, com os respetivos grupos, pastas, definições do espaço de trabalho e grelha, e começa com um histórico limpo sem anexos, notas nem pontos de referência. O desenho aberto mantém-se inalterado e o novo fica onde vão os novos desenhos.
+
 ## Envolver à volta de um cilindro
 
 Queres aplicar um padrão, um logótipo ou texto numa chávena, numa lata ou num tubo? Primeiro coloca-o plano sobre a placa, por exemplo como um SVG importado ou como texto, com o aspeto que deve ter visto de cima. Depois envolve-o à volta de um cilindro nas definições da forma em {{ui:inspector.wrapCylinder}}:

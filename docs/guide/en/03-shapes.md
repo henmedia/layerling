@@ -179,6 +179,10 @@ With the [shared server store](chapter:files-and-saving) switched on, the sectio
 
 The `Custom shapes` folder shows on the start page as well. Open a shape there like a design, change it, and it is saved automatically like any design on the server; the next insert takes the new version. As the server store has no login, everyone who reaches the server sees the same shapes.
 
+### New design from selection
+
+If selected parts should become a design of their own rather than a custom shape, choose {{ui:newFromSelection.command}} in the right-click menu, the title bar of the object list or the command search ([[Ctrl+K]]). Enter a name and confirm: the new design holds only those bodies as they stand, with their groups, folders, workspace settings and snap grid, and starts with a fresh history without attachments, notes or reference points. The open design stays unchanged, and the new one lands where new designs go.
+
 ## Wrapping around a cylinder
 
 Should a pattern, a logo or lettering go onto a cup, a can or a tube? First lay it flat on the plate, as an imported SVG or as text for example, the way it should look from above. Then wrap it around a cylinder in the shape's settings under {{ui:inspector.wrapCylinder}}:

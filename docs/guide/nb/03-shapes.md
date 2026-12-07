@@ -179,6 +179,10 @@ Når [det delte serverlageret](chapter:files-and-saving) er slått på, viser av
 
 Mappen `Custom shapes` vises også på startsiden. Åpne en form der som et design, endre den, så lagres den automatisk som ethvert annet design på serveren; neste gang du setter den inn, brukes den nye versjonen. Siden serverlageret ikke har innlogging, ser alle som når serveren de samme formene.
 
+### Nytt design fra utvalg
+
+Skal valgte deler bli et eget design i stedet for en egen form, velger du {{ui:newFromSelection.command}} i høyreklikkmenyen, i tittellinjen på objektlisten eller i kommandosøket ([[Ctrl+K]]). Skriv inn et navn og bekreft: det nye designet inneholder bare disse legemene slik de står, med grupper, mapper, arbeidsområdeinnstillinger og rutenett, og starter med en ny historikk uten vedlegg, notater eller referansepunkter. Det åpne designet forblir uendret, og det nye havner der nye design lagres.
+
 ## Vikle rundt en sylinder
 
 Skal et mønster, en logo eller bokstaver sitte på en kopp, en boks eller et rør? Legg det først flatt på platen, for eksempel som en importert SVG eller som tekst, slik det skal se ut ovenfra. Vikle det deretter rundt en sylinder i innstillingene til formen under {{ui:inspector.wrapCylinder}}:

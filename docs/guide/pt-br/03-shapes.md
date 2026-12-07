@@ -179,6 +179,10 @@ Com o [armazenamento compartilhado no servidor](chapter:files-and-saving) ligado
 
 A pasta `Custom shapes` também aparece na página inicial. Abra uma forma lá como um projeto, altere-a, e ela é salva automaticamente como qualquer projeto no servidor; na próxima inserção entra a versão nova. Como o armazenamento do servidor não tem login, todo mundo que acessa o servidor vê as mesmas formas.
 
+### Novo projeto da seleção
+
+Se as peças selecionadas devem virar um projeto próprio em vez de uma forma personalizada, escolha {{ui:newFromSelection.command}} no menu de clique direito, na barra de título da lista de objetos ou na busca de comandos ([[Ctrl+K]]). Digite um nome e confirme: o novo projeto contém apenas esses corpos como estão, com seus grupos, pastas, configurações do espaço de trabalho e grade, e começa com um histórico limpo sem anexos, notas ou pontos de referência. O projeto aberto permanece inalterado e o novo vai para onde os novos projetos são salvos.
+
 ## Envolvendo em um cilindro
 
 Um padrão, um logotipo ou um texto deve ir parar em um copo, uma lata ou um tubo? Primeiro deixe-o deitado plano na mesa, como um SVG importado ou um texto, por exemplo, do jeito que deve parecer visto de cima. Depois envolva-o em um cilindro nas configurações da forma, em {{ui:inspector.wrapCylinder}}:

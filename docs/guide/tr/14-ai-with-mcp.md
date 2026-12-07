@@ -176,6 +176,7 @@ Yapay zekâ, düzenleyicideki kendi kullanımınızla aynı yol üzerinden sizin
 | `layerling_simplify_mesh` | içe aktarılan bir ağın üçgen sayısını yüzde oranına veya belirli bir üçgen sayısına düşürür |
 | `layerling_make_exact` | içe aktarılan bir ağı hassas bir CAD gövdesine dönüştürür: düzlemler, silindirler, koniler, küreler ve toruslar gerçek yüzeyler haline gelir, böylece kenarlar temizce yuvarlatılır ve STEP dosyası bunları taşır |
 | `layerling_save_custom_shape` | gövdeleri diğer tasarımlara eklemek üzere sunucuda veya tarayıcıda özel şekil olarak saklar |
+| `layerling_new_design_from_selection` | yalnızca seçili gövdelerle (veya `ids`) yeni bir tasarım oluşturur, açık tasarımı değiştirmez |
 | `layerling_list_custom_shapes` | sunucudaki ve tarayıcıdaki özel şekilleri listeler |
 | `layerling_insert_custom_shape` | açık tasarıma, isterseniz belirli bir x/z konumuna bir özel şekil ekler |
 | `layerling_delete_custom_shape` | bir özel şekli kaldırır; eklenmiş gövdeler kalır |

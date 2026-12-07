@@ -179,6 +179,10 @@ Bir kutucuktaki oklu klasör simgesi o şekli başka bir klasöre taşır ya da 
 
 `Custom shapes` klasörü başlangıç sayfasında da görünür. Oradaki bir şekli bir tasarım gibi açıp değiştirdiğinizde, sunucudaki herhangi bir tasarım gibi otomatik olarak kaydedilir; bir sonraki eklemede yeni sürüm kullanılır. Sunucu deposunda oturum açma bulunmadığından, sunucuya erişen herkes aynı şekilleri görür.
 
+### Seçimden yeni tasarım
+
+Seçili parçaların özel şekil yerine ayrı bir tasarım olmasını isterseniz sağ tık menüsünden, nesne listesinin başlık çubuğundan veya komut aramasından ([[Ctrl+K]]) {{ui:newFromSelection.command}} seçeneğini seçin. Bir ad girip onaylayın: yeni tasarım yalnızca bu gövdeleri grupları, klasörleri, çalışma alanı ayarları ve ızgarasıyla olduğu gibi içerir; ekler, notlar veya referans noktaları olmadan temiz bir geçmişle başlar. Açık tasarım değişmeden kalır ve yeni tasarım, yeni tasarımların kaydedildiği yere eklenir.
+
 ## Silindirin etrafına sarma
 
 Bir kupa, kutu veya boru üzerine bir desen, logo ya da yazı mı yerleştireceksiniz? Önce onu, örneğin içe aktarılmış bir SVG veya metin olarak, yukarıdan görünmesini istediğiniz biçimde tablaya düz bir şekilde yerleştirin. Ardından şeklin ayarlarında {{ui:inspector.wrapCylinder}} altında bir silindirin etrafına sarın:

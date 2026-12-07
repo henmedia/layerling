@@ -175,6 +175,10 @@ Při zapnutém [sdíleném serverovém úložišti](chapter:files-and-saving) se
 
 Složka `Custom shapes` se objeví i na úvodní stránce. Otevřete tvar jako projekt, upravte jej a změny se automaticky uloží. Příští vložení použije novou podobu. Úložiště nemá přihlašování; všichni s přístupem k serveru vidí stejné tvary.
 
+### Nový návrh z výběru
+
+Pokud se mají vybrané části stát samostatným návrhem místo vlastního tvaru, zvol {{ui:newFromSelection.command}} v nabídce pravého tlačítka, v záhlaví seznamu objektů nebo ve vyhledávání příkazů ([[Ctrl+K]]). Zadej název a potvrď: nový návrh obsahuje jen tato tělesa tak, jak stojí, včetně skupin, složek, nastavení pracovní plochy a mřížky, a začíná s čistou historií bez příloh, poznámek a referenčních bodů. Otevřený návrh zůstane beze změny a nový se uloží tam, kam patří nové návrhy.
+
 ## Obtočení kolem válce
 
 Pro vzor, logo či nápis na hrnku, plechovce nebo trubce nejprve vytvořte rovinný tvar na podložce, například importované SVG nebo text, čitelný shora. Pak použijte {{ui:inspector.wrapCylinder}}:

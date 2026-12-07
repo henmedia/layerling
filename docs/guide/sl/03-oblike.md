@@ -179,6 +179,10 @@ Mapa s puščico na ploščici premakne obliko v drugo mapo ali z {{ui:myShapes.
 
 Mapa `Custom shapes` se pokaže tudi na začetni strani. Tam obliko odpreš kot načrt, jo spremeniš in se samodejno shrani kot vsak strežniški načrt. Ob naslednjem vstavljanju je nova. Ker shranjevanje na strežniku nima prijave, vsak, ki doseže strežnik, vidi iste oblike.
 
+### Nov načrt iz izbora
+
+Če naj izbrani deli postanejo samostojen načrt namesto lastne oblike, izberi {{ui:newFromSelection.command}} v priročnem meniju, v naslovni vrstici seznama predmetov ali v iskanju ukazov ([[Ctrl+K]]). Vnesi ime in potrdi: novi načrt vsebuje samo ta telesa takšna, kot so, z njihovimi skupinami, mapami, nastavitvami delovne površine in mrežo, ter začne s čisto zgodovino brez prilog, opomb in referenčnih točk. Odprti načrt ostane nespremenjen, novi pa se shrani tja, kamor gredo novi načrti.
+
 ## Ovijanje okoli valja
 
 Vzorec, logotip ali napis naj pride na kozarec, škatlo ali cev? Najprej ga položi ravno na ploščo, na primer kot uvožen SVG ali kot besedilo, tako kot naj izgleda od zgoraj. Potem ga v nastavitvah oblike pod {{ui:inspector.wrapCylinder}} oviješ okoli valja:

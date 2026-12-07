@@ -208,6 +208,8 @@ async function callTool(name, args) {
       return bridgeCommand("make_exact", args, 260000);
     case "layerling_save_custom_shape":
       return bridgeCommand("save_custom_shape", args, 30000);
+    case "layerling_new_design_from_selection":
+      return bridgeCommand("new_design_from_selection", args, 30000);
     case "layerling_list_custom_shapes":
       return bridgeCommand("list_custom_shapes", args);
     case "layerling_insert_custom_shape":

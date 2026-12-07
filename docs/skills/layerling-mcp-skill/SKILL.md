@@ -128,7 +128,7 @@ Creating
 - `text_block` (several lines), `layer_text` / `layer_icon` (layered multicolour text or SVG icon tag), `create_qr_code`, `create_sbc_board` (Raspberry Pi, ESP32, Arduino ... true to size), `create_fan`, `create_folding_handle` (a carry handle that folds flat, printed in place with its lugs and pins, on a face or in a tray of its own), `create_tool_insert` (a tray with pockets fitted to tools, from a photo of them on a sheet of paper or from an SVG; box insert or Gridfinity block), `reference_image`.
 - `sweep_sketch` (a section along a path), `loft_sketches` (between two sketch bodies), `sketch_from_section`, `sketch_from_face` (start a mating part from an outline), `sketch_from_outline` (whole objects seen onto the workplane).
 - `import_file` (STL, OBJ, 3MF, STEP, SVG, DXF, ZIP), `import_mesh` (raw triangles), `add_font` / `list_fonts`.
-- `save_custom_shape`, `list_custom_shapes`, `insert_custom_shape`, `delete_custom_shape` - bodies kept for later designs.
+- `save_custom_shape`, `list_custom_shapes`, `insert_custom_shape`, `delete_custom_shape` - bodies kept for later designs; `new_design_from_selection` - makes a new design holding only the selected bodies (or `ids`), leaving the open design untouched.
 
 Changing and placing
 - `update_object` - size, position, rotation, colour, hole, lock, hide, pivot, sketch and text fill, every shape setting. `finish` gives a solid a material look in the view only (matte, glossy, metal, brushed, wood, stone; standard takes it away): grey metal reads as steel, golden metal as brass. Exports and the print stay as they are.

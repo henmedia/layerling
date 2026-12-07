@@ -19,6 +19,7 @@ export const COMMAND_KEYWORDS: Readonly<Record<string, readonly string[]>> = {
   "hide-others": ["hide others", "hide unselected", "isolate", "focus", "only selected", "andere ausblenden", "isolieren", "nur auswahl", "rest ausblenden"],
   "select-same-colour": ["same colour", "same color", "select by colour", "select by color", "colour", "color", "gleiche farbe", "nach farbe", "farbe auswählen", "farbe"],
   "keep-selection": ["selection set", "named selection", "save selection", "remember selection", "bookmark", "auswahl merken", "auswahl speichern", "benannte auswahl"],
+  "new-design-from-selection": ["new design from selection", "extract selection", "split to design", "save selection as design", "selection to design", "export selection as design", "neuer entwurf aus auswahl", "auswahl als neuer entwurf", "auswahl extrahieren", "neues projekt aus auswahl"],
   "invert-selection": ["invert", "inverse", "reverse selection", "select others", "auswahl umkehren", "umkehren", "invertieren", "andere auswählen"],
   notes: ["notes", "points", "notizen", "punkte", "bezugspunkte"],
   overhangs: ["overhang", "ueberhang", "überhang", "ueberhaenge", "überhänge", "support", "stuetze"],

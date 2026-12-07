@@ -179,6 +179,10 @@ Kun [jaettu palvelintallennus](chapter:files-and-saving) on kytketty päälle, o
 
 Kansio `Custom shapes` näkyy myös aloitussivulla. Avaa muoto sieltä kuten suunnitelma ja muuta sitä, niin se tallentuu automaattisesti kuten mikä tahansa suunnitelma palvelimella; seuraava lisäys käyttää uutta versiota. Koska palvelintallennuksessa ei ole kirjautumista, jokainen palvelimeen pääsevä näkee samat muodot.
 
+### Uusi malli valinnasta
+
+Jos valituista osista on tarkoitus tehdä oma malli eikä oma muoto, valitse {{ui:newFromSelection.command}} hiiren oikean painikkeen valikosta, kohdelistan otsikkopalkista tai komentohausta ([[Ctrl+K]]). Anna nimi ja vahvista: uusi malli sisältää vain nämä kappaleet sellaisinaan ryhmineen, kansioineen, työtilan asetuksineen ja ruudukkoineen, ja se alkaa tyhjällä historialla ilman liitteitä, muistiinpanoja tai viitepisteitä. Avoin malli pysyy muuttumattomana, ja uusi tallentuu sinne, minne uudet mallit tallennetaan.
+
 ## Kiertäminen sylinterin ympärille
 
 Pitäisikö kuvion, logon tai tekstin asettua kupin, tölkin tai putken pinnalle? Aseta se ensin litteänä tulostusalustalle – esimerkiksi tuotuna SVG-kuvana tai tekstinä – niin kuin sen pitäisi näkyä ylhäältä. Kierrä se sitten sylinterin ympärille muodon asetuksissa kohdassa {{ui:inspector.wrapCylinder}}:

@@ -179,6 +179,10 @@ Dacă [spațiul comun de pe server](chapter:files-and-saving) este activat, sec�
 
 Folderul `Custom shapes` apare și pe pagina de start. Deschide acolo o formă ca pe un proiect, modific-o, iar ea se salvează automat ca orice proiect de pe server; următoarea inserare preia noua versiune. Deoarece spațiul de pe server nu are autentificare, toți cei care ajung la server văd aceleași forme.
 
+### Proiect nou din selecție
+
+Dacă piesele selectate trebuie să devină un proiect de sine stătător în loc de o formă proprie, alege {{ui:newFromSelection.command}} din meniul clic-dreapta, bara de titlu a listei de obiecte sau căutarea de comenzi ([[Ctrl+K]]). Introdu un nume și confirmă: noul proiect conține doar acele corpuri așa cum sunt, cu grupurile, dosarele, setările spațiului de lucru și grila lor, și pornește cu un istoric curat, fără atașamente, note sau puncte de referință. Proiectul deschis rămâne neschimbat, iar cel nou ajunge unde se salvează proiectele noi.
+
 ## Înfășurarea în jurul unui cilindru
 
 Vrei ca un model, un logo sau un text să ajungă pe o cană, pe o cutie de conservă sau pe un tub? Mai întâi așază-l plat pe platformă, de exemplu ca SVG importat sau ca text, așa cum trebuie să arate de sus. Apoi înfășoară-l în jurul unui cilindru în setările formei, la {{ui:inspector.wrapCylinder}}:

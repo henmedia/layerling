@@ -179,6 +179,10 @@ Med [delad serverlagring](chapter:files-and-saving) påslagen visar avsnittet tv
 
 Mappen `Custom shapes` visas på startsidan också. Öppna en form där som en design, ändra den, och den sparas automatiskt som vilken design på servern som helst; nästa infogning tar den nya versionen. Eftersom serverlagringen saknar inloggning ser alla som når servern samma former.
 
+### Ny design från markering
+
+Om markerade delar ska bli en egen design i stället för en egen form väljer du {{ui:newFromSelection.command}} i högerklicksmenyn, i objektlistans titellist eller i kommandosökningen ([[Ctrl+K]]). Ange ett namn och bekräfta: den nya designen innehåller bara dessa kroppar som de står, med grupper, mappar, arbetsyteinställningar och rutnät, och börjar med en tom historik utan bilagor, anteckningar eller referenspunkter. Den öppna designen förblir oförändrad och den nya hamnar där nya designer sparas.
+
 ## Svepa runt en cylinder
 
 Ska ett mönster, en logga eller en text sitta på en kopp, en burk eller ett rör? Lägg den först platt på plattan, till exempel som en importerad SVG eller som text, så som den ska se ut uppifrån. Svep den sedan runt en cylinder i formens inställningar under {{ui:inspector.wrapCylinder}}:

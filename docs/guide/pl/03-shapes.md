@@ -179,6 +179,10 @@ Gdy jest włączony [wspólny magazyn na serwerze](chapter:files-and-saving), se
 
 Folder `Custom shapes` widać też na stronie startowej. Otwórz tam kształt jak projekt, zmień go, a zapisze się automatycznie, jak każdy projekt na serwerze. Następne wstawienie weźmie nową wersję. Magazyn na serwerze nie ma logowania, więc każdy, kto ma dostęp do serwera, widzi te same kształty.
 
+### Nowy projekt z zaznaczenia
+
+Jeśli zaznaczone części mają stać się osobnym projektem zamiast własnego kształtu, wybierz {{ui:newFromSelection.command}} w menu kontekstowym, na pasku tytułu listy obiektów lub w wyszukiwarce poleceń ([[Ctrl+K]]). Wpisz nazwę i zatwierdź: nowy projekt zawiera tylko te bryły tak, jak stoją, wraz z grupami, folderami, ustawieniami obszaru roboczego i siatką, i zaczyna się od czystej historii bez załączników, notatek ani punktów odniesienia. Otwarty projekt pozostaje bez zmian, a nowy trafia tam, gdzie trafiają nowe projekty.
+
 ## Owijanie wokół walca
 
 Wzór, logo albo napis ma trafić na kubek, puszkę albo rurę? Najpierw połóż go płasko na płycie, na przykład jako zaimportowany SVG albo tekst, tak jak ma wyglądać z góry. Potem owiń go wokół walca w ustawieniach kształtu, w sekcji {{ui:inspector.wrapCylinder}}:

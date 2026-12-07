@@ -176,6 +176,7 @@ AI 使用的是與你相同的功能，走的也是你在編輯器中操作時�
 | `layerling_simplify_mesh` | 減少匯入網格的三角面數量，可縮減到某個百分比，或指定三角面數 |
 | `layerling_make_exact` | 將匯入網格轉為精確的 CAD 實體：平面、圓柱面、圓錐面、球面和圓環面成為真正的面，邊能乾淨地倒圓角，STEP 也會帶上它們 |
 | `layerling_save_custom_shape` | 把實體儲存為自訂形狀，可儲存在伺服器或瀏覽器，之後插入其他設計 |
+| `layerling_new_design_from_selection` | 僅用所選物體（或 `ids`）新增設計，保持目前開啟的設計不變 |
 | `layerling_list_custom_shapes` | 列出伺服器與瀏覽器中的自訂形狀 |
 | `layerling_insert_custom_shape` | 把自訂形狀插入開啟中的設計，可指定 x/z 位置 |
 | `layerling_delete_custom_shape` | 移除自訂形狀；已插入的實體會保留 |

@@ -176,6 +176,7 @@ IA lucrează cu aceleași funcții ca tine, pe aceeași cale ca operarea ta în 
 | `layerling_simplify_mesh` | reduce numărul de triunghiuri al unei plase importate, la o pondere în procente sau la un număr de triunghiuri |
 | `layerling_make_exact` | transformă o plasă importată într-un corp CAD exact: planurile, cilindrii, conurile, sferele și torurile devin fețe reale, astfel încât muchiile se rotunjesc curat, iar STEP le păstrează |
 | `layerling_save_custom_shape` | păstrează corpuri ca formă proprie, pe server sau în browser, pentru a le insera în alte proiecte |
+| `layerling_new_design_from_selection` | creează un proiect nou doar cu corpurile selectate (sau `ids`), lăsând proiectul deschis neschimbat |
 | `layerling_list_custom_shapes` | listează formele proprii de pe server și din browser |
 | `layerling_insert_custom_shape` | inserează o formă proprie în proiectul deschis, într-un loc x/z dacă vrei |
 | `layerling_delete_custom_shape` | elimină o formă proprie; corpurile inserate rămân |

@@ -176,6 +176,7 @@ A IA trabalha com as mesmas funções que tu, pelo mesmo caminho que a tua opera
 | `layerling_simplify_mesh` | reduz a contagem de triângulos de uma malha importada, para uma percentagem ou para um número de triângulos |
 | `layerling_make_exact` | transforma uma malha importada num corpo CAD exato: planos, cilindros, cones, esferas e toros tornam-se faces reais, para que as arestas arredondem com perfeição e o formato STEP as transporte |
 | `layerling_save_custom_shape` | guarda corpos como uma forma personalizada, no servidor ou no navegador, para os inserir noutros desenhos |
+| `layerling_new_design_from_selection` | cria um novo desenho apenas com os corpos selecionados (ou `ids`), deixando o desenho aberto inalterado |
 | `layerling_list_custom_shapes` | lista as formas personalizadas no servidor e no navegador |
 | `layerling_insert_custom_shape` | insere uma forma personalizada no desenho aberto, num ponto x/z se quiseres |
 | `layerling_delete_custom_shape` | remove uma forma personalizada; os corpos já inseridos mantêm-se |

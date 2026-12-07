@@ -179,6 +179,10 @@ Con el [almacenamiento compartido en el servidor](chapter:files-and-saving) acti
 
 La carpeta `Custom shapes` también aparece en la página de inicio. Abre ahí una forma como si fuera un diseño, cámbiala, y se guardará automáticamente como cualquier diseño del servidor; la próxima vez que la insertes, entrará la versión nueva. Como el almacenamiento del servidor no tiene inicio de sesión, todo el que tenga acceso al servidor ve las mismas formas.
 
+### Nuevo diseño desde la selección
+
+Si quieres que las piezas seleccionadas pasen a ser un diseño propio en lugar de una forma personalizada, elige {{ui:newFromSelection.command}} en el menú contextual, en la barra de título de la lista de objetos o en la búsqueda de comandos ([[Ctrl+K]]). Escribe un nombre y confirma: el nuevo diseño contiene solo esos cuerpos tal como están, con sus grupos, carpetas, ajustes del espacio de trabajo y cuadrícula, y empieza con un historial limpio sin adjuntos, notas ni puntos de referencia. El diseño abierto queda intacto y el nuevo se guarda donde van los diseños nuevos.
+
 ## Envolver alrededor de un cilindro
 
 ¿Quieres poner un dibujo, un logotipo o un rótulo en una taza, una lata o un tubo? Primero colócalo plano sobre la placa, por ejemplo como SVG importado o como texto, tal como debe verse desde arriba. Después, envuélvelo alrededor de un cilindro en los ajustes de la forma, en {{ui:inspector.wrapCylinder}}:

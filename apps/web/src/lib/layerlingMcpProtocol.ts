@@ -183,6 +183,7 @@ export type LayerlingMcpCommandName =
   | "simplify_mesh"
   | "make_exact"
   | "save_custom_shape"
+  | "new_design_from_selection"
   | "list_custom_shapes"
   | "insert_custom_shape"
   | "delete_custom_shape"

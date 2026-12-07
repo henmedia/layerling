@@ -4016,12 +4016,13 @@ export default function Home() {
    * Projekt, in dem er ist; der Satz, der zurueckgeht, sagt, wo das neue liegt.
    */
   const createProjectFromHistoryState = useCallback(async (request: HistoryProjectRequest) => {
+    if (!editorHistoryLoaded) await loadEditorHistory();
     const source = request.sourceProjectId ? projects.find((project) => project.id === request.sourceProjectId) : undefined;
     const taken = projects.map((project) => project.name);
     const isTaken = (name: string) => taken.some((candidate) => candidate.trim().toLowerCase() === name.trim().toLowerCase());
     const wished = request.name?.trim().slice(0, PROJECT_NAME_LIMIT);
-    // Der Wunschname traegt die Zeit des Standes. Steht er schon in der
-    // Uebersicht - derselbe Stand ein zweites Mal -, wird er zur Kopie.
+    // Der Wunschname traegt die Zeit des Standes oder den eingegebenen Namen. Steht er schon in der
+    // Uebersicht, wird er zur Kopie.
     const name = wished && !isTaken(wished)
       ? wished
       : duplicateName(wished || source?.name || t("dashboard.untitledDesign", { number: projects.length + 1 }), taken, duplicateNamePatterns(), PROJECT_NAME_LIMIT);
@@ -4055,7 +4056,8 @@ export default function Home() {
       // der Ersatzflaeche da, das Projekt ist trotzdem angelegt.
       await updateProjectSnapshot({ image: request.thumbnailDataUrl, projectId: placed.id, shapes: placed.shapes }).catch(() => undefined);
     }
-    return t("notice.createdFromHistory", { name: placed.name }) + (problem ? ` ${problem}` : "");
+    request.onCreated?.({ id: placed.id, name: placed.name });
+    return t(request.noticeKey ?? "notice.createdFromHistory", { name: placed.name }) + (problem ? ` ${problem}` : "");
   }, [placeNewDesign, projects, refreshSharedProjects, updateProjectSnapshot]);
 
   const renameProject = (projectId: string, name: string) => {

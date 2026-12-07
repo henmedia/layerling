@@ -175,6 +175,10 @@ Met de [gedeelde opslag op de server](chapter:bestanden-en-opslaan) aan toont he
 
 De map `Custom shapes` staat ook op de startpagina. Open daar een vorm zoals een ontwerp, verander hem, en hij wordt automatisch opgeslagen zoals elk ontwerp op de server; de volgende keer invoegen neemt de nieuwe versie. Omdat de opslag op de server geen inlog heeft, ziet iedereen die de server bereikt dezelfde vormen.
 
+### Nieuw ontwerp uit selectie
+
+Als geselecteerde delen een eigen ontwerp moeten worden in plaats van een eigen vorm, kies je {{ui:newFromSelection.command}} in het rechtsklikmenu, in de titelbalk van de objectenlijst of in het opdrachtenoverzicht ([[Ctrl+K]]). Geef een naam op en bevestig: het nieuwe ontwerp bevat alleen die lichamen zoals ze staan, met hun groepen, mappen, werkbladinstellingen en raster, en begint met een schone geschiedenis zonder bijlagen, notities of referentiepunten. Het geopende ontwerp blijft ongewijzigd en het nieuwe komt op de plek waar nieuwe ontwerpen terechtkomen.
+
 ## Om een cilinder wikkelen
 
 Moet een patroon, een logo of belettering op een beker, een blik of een buis? Leg het eerst plat op de plaat, bijvoorbeeld als geïmporteerde SVG of als tekst, zoals het er van bovenaf uit moet zien. Wikkel het daarna om een cilinder in de instellingen van de vorm onder {{ui:inspector.wrapCylinder}}:

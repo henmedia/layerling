@@ -194,6 +194,9 @@ import { fileBackupName } from "@/lib/fileBackupRules";
 import { historyStateNameSuffix, requestHistoryStepList } from "./workplane/historyViewNames";
 import { useHistoryViewPicking } from "./workplane/useHistoryViewPicking";
 import { ShapeContextMenu, type ShapeContextMenuItem } from "./workplane/ShapeContextMenu";
+import { NewDesignFromSelectionDialog } from "./workplane/NewDesignFromSelectionDialog";
+import { buildDesignFromSelection, defaultSelectionDesignName } from "@/lib/newDesignFromSelection";
+import { renderMyShapeThumbnail } from "@/lib/myShapeThumbnail";
 import { nextSelectionTransparency } from "@/lib/selectionTransparency";
 import { shapesWithPatchesInTurn } from "@/lib/shapePatchesInTurn";
 import { canonicalizeShape, cloneWorkplaneShapeTreeWithFreshIds, normalizeGroupResize, cleanNearZero, cleanRotationDegrees, isNonSolidShape, meshYawDegrees, preservesEdgeTreatmentSize, serializeShapesForSync, shapeDepth, shapeExtrudeDeformPatch, shapeHasShapeDeform, shapeHasTaper, shapeHasExtrudeDeform, shapeTaperPatch, resizedShapeSize, shapeTransformShouldRemainEditable, shapeWidth, shapeWithParametricSource, patchTouchesBodyParameters, withHoleMode, workplaneShapesEqual, shellNeedingRebuild, shellRebuildEntry, hollowStretchSincePicture, shellRebuildReference, edgeTreatmentsAfterShell } from "@/lib/workplaneShapes";
@@ -501,6 +504,10 @@ export type HistoryProjectRequest = {
   placementWorkplane: PlacementWorkplane;
   /** Das Bild der Arbeitsflaeche in diesem Stand, fuer die Karte in der Uebersicht. */
   thumbnailDataUrl: string | null;
+  /** Welcher Hinweistext nach dem Anlegen zurueckgeht (Verlauf oder Auswahl). */
+  noticeKey?: "notice.createdFromHistory" | "notice.createdFromSelection";
+  /** Meldet Id und endgueltigen Namen des neu angelegten Entwurfs zurueck. */
+  onCreated?: (info: { id: string; name: string }) => void;
 };
 type OpenGroupOutcome = { ok: boolean; message: string; partIds?: string[]; groupId?: string };
 type ShellFloorTool = { thickness: number; openings: ShellOpenings; floor?: number | null; stack?: number; gridCells?: number };
@@ -3620,6 +3627,9 @@ export function LayerlingEditor({
    */
   const [historyViewIndex, setHistoryViewIndex] = useState<number | null>(null);
   const [historyProjectCreating, setHistoryProjectCreating] = useState(false);
+  const [newFromSelectionOpen, setNewFromSelectionOpen] = useState(false);
+  const [newFromSelectionBusy, setNewFromSelectionBusy] = useState(false);
+  const newFromSelectionBusyRef = useRef(false);
   const historyViewState = useMemo(
     () => (historyViewIndex === null ? null : historyStateAt(history, historyViewIndex)),
     [history, historyViewIndex],
@@ -8541,6 +8551,94 @@ export function LayerlingEditor({
       setHistoryProjectCreating(false);
     }
   }, [historyProjectCreating, onCreateProjectFromState, snapGrid]);
+
+  const openNewDesignFromSelection = useCallback(() => {
+    if (historyViewStateRef.current) {
+      setNotice(t("status.historyViewBlocksEdits"));
+      return;
+    }
+    if (!onCreateProjectFromState) {
+      setNotice(t("newFromSelection.unavailable"));
+      return;
+    }
+    if (selectedIdsRef.current.length === 0) {
+      setNotice(t("newFromSelection.emptySelection"));
+      return;
+    }
+    setNewFromSelectionOpen(true);
+  }, [onCreateProjectFromState]);
+
+  const createDesignFromSelection = useCallback(async (requestedName: string | null, shapeIds?: string[]) => {
+    if (historyViewStateRef.current) {
+      setNotice(t("status.historyViewBlocksEdits"));
+      return null;
+    }
+    if (newFromSelectionBusyRef.current) return null;
+    if (!onCreateProjectFromState) {
+      setNotice(t("newFromSelection.unavailable"));
+      return null;
+    }
+    const ids = shapeIds && shapeIds.length > 0 ? shapeIds : selectedIdsRef.current;
+    const payload = buildDesignFromSelection({
+      shapes: shapesRef.current,
+      selectedIds: ids,
+      assets: projectAssetsRef.current,
+      workspace: workspaceSettingsRef.current,
+      snapGrid,
+    });
+    if (!payload) {
+      setNotice(t("newFromSelection.emptySelection"));
+      return null;
+    }
+    newFromSelectionBusyRef.current = true;
+    setNewFromSelectionBusy(true);
+    setNotice(t("newFromSelection.creating"), true);
+    try {
+      const thumbnailMeshes = payload.shapes.flatMap((shape) => {
+        if (shape.hidden) return [];
+        try {
+          const mesh = meshForShape(shape);
+          return mesh.vertices.length > 0 && mesh.faces.length > 0
+            ? [{ vertices: mesh.vertices, faces: mesh.faces, color: shape.color, hole: shape.hole }]
+            : [];
+        } catch {
+          return [];
+        }
+      });
+      const picture = thumbnailMeshes.length > 0 ? renderMyShapeThumbnail(thumbnailMeshes, 256) : "";
+      let created: { id: string; name: string } | null = null;
+      const message = await onCreateProjectFromState({
+        sourceProjectId: projectInfoRef.current.projectId,
+        name: requestedName,
+        shapes: payload.shapes,
+        history: [],
+        historyIndex: 0,
+        assets: payload.assets,
+        attachments: [],
+        workspace: payload.workspace,
+        snapGrid: payload.snapGrid,
+        placementElevation: payload.placementElevation,
+        placementWorkplane: payload.placementWorkplane,
+        thumbnailDataUrl: picture.startsWith("data:image/png;base64,") && picture.length > 100 ? picture : null,
+        noticeKey: "notice.createdFromSelection",
+        onCreated: (info) => { created = info; },
+      });
+      setNewFromSelectionOpen(false);
+      setNotice(message);
+      return {
+        id: created ? (created as { id: string; name: string }).id : null,
+        name: created ? (created as { id: string; name: string }).name : (requestedName ?? ""),
+        shapes: payload.shapes.length,
+        message,
+      };
+    } catch (error) {
+      setNotice(error instanceof Error ? localizedError(error.message) : t("newFromSelection.failed"));
+      throw error;
+    } finally {
+      newFromSelectionBusyRef.current = false;
+      setNewFromSelectionBusy(false);
+    }
+  }, [onCreateProjectFromState, snapGrid]);
 
   const toggleAlignMode = useCallback(() => {
     if (selectedShapes.length > 0 && selectedShapes.every((shape) => shape.locked)) {
@@ -20397,6 +20495,23 @@ export function LayerlingEditor({
       const customShapeResult = await runCustomShapeMcp(command.action, params);
       if (customShapeResult !== undefined) return customShapeResult;
 
+      if (command.action === "new_design_from_selection") {
+        if (!onCreateProjectFromState) throw new Error("Creating a new design from selection is not available here");
+        if (newFromSelectionBusyRef.current) throw new Error("A new design is already being created from the selection");
+        const requestedIds = mcpObjectIds(params.ids);
+        const ids = requestedIds.length > 0 ? requestedIds : selectedIdsRef.current;
+        if (ids.length === 0) throw new Error("Select at least one object or pass ids");
+        const rawName = typeof params.name === "string" ? params.name.trim() : "";
+        const wishedName = rawName || defaultSelectionDesignName(
+          projectInfoRef.current.projectName,
+          (designName) => t("newFromSelection.defaultName", { name: designName }),
+          t("newFromSelection.fallbackName"),
+        );
+        const outcome = await createDesignFromSelection(wishedName, ids);
+        if (!outcome) throw new Error("Could not create a new design from the selection");
+        return outcome;
+      }
+
       if (command.action === "separate_parts") {
         const target = mcpTargetShape(params.id);
         if (!target) throw new Error("Select one object to separate");
@@ -21887,6 +22002,8 @@ export function LayerlingEditor({
     closeHistoryView,
     openHistoryView,
     runCustomShapeMcp,
+    createDesignFromSelection,
+    onCreateProjectFromState,
     updateProjectAttachments,
     layOutVaseAccessories,
     makeSwallowtailKeys,
@@ -24442,6 +24559,7 @@ export function LayerlingEditor({
       { key: "selectSameColor", label: t("contextMenu.selectSameColor"), onSelect: () => { selectSameColor(); } },
       { key: "keepSelection", label: t("selectionSets.save"), onSelect: keepSelection },
       { key: "newListFolder", label: t("folders.fromSelection"), onSelect: createListFolder },
+      ...(onCreateProjectFromState ? [{ key: "newDesignFromSelection", label: t("newFromSelection.command"), onSelect: openNewDesignFromSelection }] : []),
       { key: "selectMultiple", label: t("contextMenu.selectMultiple"), onSelect: startMultiSelect },
       ...selectOther,
       ...centreView,
@@ -24704,6 +24822,7 @@ export function LayerlingEditor({
         onSelectSameColor={() => { selectSameColor(); }}
         onKeepSelection={keepSelection}
         onNewListFolder={createListFolder}
+        onNewDesignFromSelection={onCreateProjectFromState ? openNewDesignFromSelection : undefined}
         selectionSetNames={selectionSets.sets.map((set) => set.name)}
         onSelectSet={(name) => { pickSelectionSet(name); }}
         onToggleHidden={toggleHidden}
@@ -24823,6 +24942,7 @@ export function LayerlingEditor({
               onRemove: selectionSets.remove,
               onRenameStarted: selectionSets.renameStarted,
             }}
+            onNewDesignFromSelection={onCreateProjectFromState ? openNewDesignFromSelection : undefined}
             onClose={() => setOutlinerOpen(false)}
           />
         ) : null}
@@ -25220,6 +25340,19 @@ export function LayerlingEditor({
           entries={history}
           onDeleteSteps={deleteHistorySteps}
           onClose={closeHistoryView}
+        />
+      ) : null}
+      {newFromSelectionOpen ? (
+        <NewDesignFromSelectionDialog
+          initialName={defaultSelectionDesignName(
+            projectName,
+            (designName) => t("newFromSelection.defaultName", { name: designName }),
+            t("newFromSelection.fallbackName"),
+          )}
+          count={selectedShapes.length}
+          busy={newFromSelectionBusy}
+          onConfirm={(name) => { void createDesignFromSelection(name).catch(() => undefined); }}
+          onCancel={() => setNewFromSelectionOpen(false)}
         />
       ) : null}
       {projectUnsaved ? <UnsavedDesignBanner unsaved={projectUnsaved} historyLength={history.length} onDeleteHistory={clearHistory} /> : null}

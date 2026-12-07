@@ -5,7 +5,7 @@ import { capturePointer } from "@/lib/pointerCapture";
 import { SelectionSetsSection } from "@/components/workplane/SelectionSetsSection";
 import type { SelectionSet } from "@/lib/selectionSets";
 import { useMemo, useState, useRef, useEffect, useLayoutEffect, type KeyboardEvent, type MouseEvent, type PointerEvent, type ReactElement } from "react";
-import { ArrowDownAZ, ChevronDown, ChevronRight, ChevronUp, Eye, EyeOff, Folder, FolderOpen, FolderPlus, FolderX, GripVertical, LayoutGrid, ListTree, Lock, Pencil, Search, Shield, ShieldCheck, Unlock, X } from "lucide-react";
+import { ArrowDownAZ, ChevronDown, ChevronRight, ChevronUp, Eye, EyeOff, FilePlus2, Folder, FolderOpen, FolderPlus, FolderX, GripVertical, LayoutGrid, ListTree, Lock, Pencil, Search, Shield, ShieldCheck, Unlock, X } from "lucide-react";
 import { ToolbarBundleIcon, ToolbarGroupIcon } from "@/components/toolbarIcons";
 import { useLanguage } from "@/lib/useLanguage";
 import { useMovablePanel, type MovablePanelOptions } from "@/lib/useMovablePanel";
@@ -78,6 +78,8 @@ export interface ObjectListPanelProps {
     onRemove: (name: string) => void;
     onRenameStarted: () => void;
   };
+  /** Opens the dialog to create a new design holding only the selected bodies (Discussion #2500). */
+  onNewDesignFromSelection?: () => void;
   onClose: () => void;
 }
 
@@ -177,6 +179,7 @@ export function ObjectListPanel({
   openGroupPartIds,
   plates,
   selectionSets,
+  onNewDesignFromSelection,
   onClose,
 }: ObjectListPanelProps) {
   const openParts = useMemo(() => new Set(openGroupPartIds ?? []), [openGroupPartIds]);
@@ -1068,6 +1071,19 @@ export function ObjectListPanel({
           <span className="outliner-count-badge">{plateFilter ? `${plateShapes.length}/${shapes.length}` : shapes.length}</span>
         </div>
         <div className="outliner-header-actions">
+          {collapsed || !onNewDesignFromSelection ? null : (
+            <button
+              className="outliner-close-button outliner-sort-button"
+              type="button"
+              aria-label={t("newFromSelection.command")}
+              title={t("newFromSelection.hint")}
+              data-testid="outliner-new-design-from-selection"
+              disabled={selectedIds.length === 0}
+              onClick={onNewDesignFromSelection}
+            >
+              <FilePlus2 size={16} />
+            </button>
+          )}
           {collapsed || !folders ? null : (
             <button
               className="outliner-close-button outliner-sort-button"

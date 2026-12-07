@@ -176,6 +176,7 @@ AI:n arbetar med samma funktioner som du, via samma väg som din användning i r
 | `layerling_simplify_mesh` | minskar antalet trianglar i ett importerat nät, till en andel i procent eller till ett antal trianglar |
 | `layerling_make_exact` | gör om ett importerat nät till en exakt CAD-kropp: plan, cylindrar, koner, sfärer och torusar blir riktiga ytor, så att kanter rundas av rent och STEP bär dem vidare |
 | `layerling_save_custom_shape` | sparar kroppar som en egen form, på servern eller i webbläsaren, för att kunna infoga dem i andra designer |
+| `layerling_new_design_from_selection` | skapar en ny design med bara de markerade kropparna (eller `ids`) och lämnar den öppna designen oförändrad |
 | `layerling_list_custom_shapes` | listar de egna formerna på servern och i webbläsaren |
 | `layerling_insert_custom_shape` | infogar en egen form i den öppna designen, på en plats x/z om du vill |
 | `layerling_delete_custom_shape` | tar bort en egen form; redan infogade kroppar stannar kvar |
