@@ -3,7 +3,9 @@ import manifoldModule from "manifold-3d";
 import { rememberManifoldRuntime } from "@/lib/manifoldHandle";
 import {
   ARCH_PART_LIBRARY_ENTRIES,
+  ARCH_PART_LIMITS,
   ARCH_PART_MODELS,
+  archPartAutoBarWidth,
   archPartBuild,
   archPartModelText,
   archPartNaturalSize,
@@ -283,7 +285,7 @@ describe("building parts (archPart)", () => {
     const shape = part({
       archPartWidth: 40, archPartHeight: 60, archPartRelief: 2, archPartPanes: 3, archPartArch: 40, archPartOpenPanes: false,
       archPartLightHole: false, archPartClearance: 0.4, archPartBevel: false, archPartSmoothTexture: false, archPartText: "Bakery",
-      archPartTextBothSides: true,
+      archPartTextBothSides: true, archPartBarWidth: 1,
     });
     const cutout = { ...part({ id: "cutout", archPartCutout: true, hole: true }) };
     const shapes = [shape, cutout];
@@ -312,7 +314,7 @@ describe("building parts (archPart)", () => {
   it("tells parts with other settings apart", () => {
     const shape = canonicalizeShape(part());
     expect(workplaneShapesEqual(shape, canonicalizeShape(part()))).toBe(true);
-    for (const patch of [{ archPartModel: "spitzbogenfenster" }, { archPartPanes: 2 }, { archPartText: "Inn" }, { archPartPose: "print" as const }, { archPartSmoothTexture: false }, { archPartTextBothSides: true }]) {
+    for (const patch of [{ archPartModel: "spitzbogenfenster" }, { archPartPanes: 2 }, { archPartText: "Inn" }, { archPartPose: "print" as const }, { archPartSmoothTexture: false }, { archPartTextBothSides: true }, { archPartBarWidth: 1 }]) {
       expect(workplaneShapesEqual(shape, canonicalizeShape(part(patch))), JSON.stringify(patch)).toBe(false);
     }
   });
@@ -342,6 +344,44 @@ describe("building parts (archPart)", () => {
     expect(displayShapeName(part({ name: "Front door" }))).toBe("Front door");
   });
 
+  it("builds a small window's muntins at the width set, so they print (Facebook group, 7 December 2026)", () => {
+    // A 12 x 8 mm window for a 1:160 house: the bars follow its size unless a width of their own is set. The middle
+    // muntin of this window stands on x = 0, so its sides lie at half the bar width either side.
+    const model = ARCH_PART_MODELS.find((entry) => entry.id === "sprossenfenster_laeden")!;
+    const sides = (fields: Partial<WorkplaneShape>) => {
+      const pos = buildScene(model, archPartParams({ archPartModel: model.id, archPartWidth: 12, archPartHeight: 8, ...fields }), true, false).part.pos;
+      return (half: number) => pos.some((value: number, index: number) => index % 3 === 0 && Math.abs(value - half) < 1e-9)
+        && pos.some((value: number, index: number) => index % 3 === 0 && Math.abs(value + half) < 1e-9);
+    };
+    const auto = archPartAutoBarWidth(archPartParams({ archPartModel: model.id, archPartWidth: 12, archPartHeight: 8 }));
+    expect(auto).toBeCloseTo(0.75);
+    expect(sides({})(auto / 2)).toBe(true);
+    expect(sides({ archPartBarWidth: 1 })(0.5)).toBe(true);
+    expect(sides({ archPartBarWidth: 1.2 })(0.6)).toBe(true);
+    // Out of range it is brought within the limits, and 0 gives the bars sized to the part back.
+    expect(archPartParams({ archPartModel: model.id, archPartBarWidth: 9 }).barWidth).toBe(ARCH_PART_LIMITS.barWidth[1]);
+    expect(archPartParams({ archPartModel: model.id, archPartBarWidth: 0.1 }).barWidth).toBe(ARCH_PART_LIMITS.barWidth[0]);
+    expect(archPartParams({ archPartModel: model.id, archPartBarWidth: 0 }).barWidth).toBeUndefined();
+  });
+
+  it("offers the bar width to exactly the parts whose bars it changes", () => {
+    for (const model of ARCH_PART_MODELS) {
+      const params = archPartParams({ archPartModel: model.id });
+      const thin = buildScene(model, { ...params, barWidth: 0.6 }, true, false).part.pos;
+      const wide = buildScene(model, { ...params, barWidth: 2 }, true, false).part.pos;
+      const changes = thin.length !== wide.length || thin.some((value: number, index: number) => value !== wide[index]);
+      expect(archPartOffers(model).bars, model.id).toBe(changes);
+    }
+  });
+
+  it("keeps the bar width, chosen for the nozzle, when the part becomes another window", () => {
+    const shape = part({ archPartBarWidth: 1, archPartPanes: 3 });
+    const patch = archPartModelPatch(shape, "spitzbogenfenster");
+    // The patch leaves the bar width alone, so the shape keeps it, while the other settings start from the new part.
+    expect({ ...shape, ...patch }.archPartBarWidth).toBe(1);
+    expect("archPartPanes" in patch && patch.archPartPanes === undefined).toBe(true);
+  });
+
   it("checks an assistant's settings", () => {
     expect(mcpArchPartFields({ archPartModel: "spitzbogenfenster", archPartPanes: 2.6, archPartBevel: false, archPartPose: "mount" }))
       .toEqual({ archPartModel: "spitzbogenfenster", archPartPanes: 3, archPartBevel: false, archPartPose: undefined });
@@ -349,6 +389,9 @@ describe("building parts (archPart)", () => {
     expect(() => mcpArchPartFields({ archPartWidth: 1 })).toThrow(/archPartWidth/);
     expect(() => mcpArchPartFields({ archPartHollow: "yes" })).toThrow(/archPartHollow/);
     expect(() => mcpArchPartFields({ archPartText: "x".repeat(25) })).toThrow(/archPartText/);
+    expect(mcpArchPartFields({ archPartBarWidth: 0.8 })).toEqual({ archPartBarWidth: 0.8 });
+    expect(mcpArchPartFields({ archPartBarWidth: 0 })).toEqual({ archPartBarWidth: undefined });
+    expect(() => mcpArchPartFields({ archPartBarWidth: 0.2 })).toThrow(/archPartBarWidth/);
     expect(mcpNamesArchPartFields({ archPartRelief: 2 })).toBe(true);
     expect(mcpNamesArchPartFields({ width: 2 })).toBe(false);
   });
@@ -374,7 +417,7 @@ describe("building parts (archPart)", () => {
     expect(creatableShapeKinds).toContain("archPart");
     const schema = shapeSettingSchema as Record<string, { enum?: string[] }>;
     expect(schema.archPartModel.enum).toEqual(ARCH_PART_MODELS.map((model) => model.id));
-    for (const key of ["archPartModel", "archPartWidth", "archPartText", "archPartTextBothSides", "archPartPose", "archPartSmoothTexture"]) {
+    for (const key of ["archPartModel", "archPartWidth", "archPartText", "archPartTextBothSides", "archPartPose", "archPartSmoothTexture", "archPartBarWidth"]) {
       expect(MCP_SHAPE_SETTING_KEYS as readonly string[]).toContain(key);
       expect(schema[key], key).toBeDefined();
     }

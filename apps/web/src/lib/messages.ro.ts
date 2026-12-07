@@ -3506,6 +3506,8 @@ export const MESSAGES_RO: Partial<Record<MessageKey, string>> = {
   "archPart.lightHole": "Deschidere pentru o lumină",
   "archPart.hollow": "Coș gol (pentru fum)",
   "archPart.smokeDia": "Lățimea canalului de fum",
+  "archPart.barWidth": "Lățimea șprosurilor",
+  "archPart.barWidthHint": "Pentru o duză de 0,4 mm, între 0,8 și 1 mm: așa șprosurile se imprimă și la o fereastră mică. Benzile fine de plumb ies puțin mai înguste, montanții puțin mai lați.",
   "archPart.text": "Textul firmei",
   "archPart.textBothSides": "Text pe ambele părți",
   "archPart.textBothSidesHint": "Se citește din ambele direcții ale străzii; se imprimă în continuare culcat pe o parte, fără suporturi.",

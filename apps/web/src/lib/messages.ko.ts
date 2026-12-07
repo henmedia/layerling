@@ -3506,6 +3506,8 @@ export const MESSAGES_KO: Partial<Record<MessageKey, string>> = {
   "archPart.lightHole": "조명용 개구부",
   "archPart.hollow": "속이 빈 굴뚝(연기용)",
   "archPart.smokeDia": "연도 너비",
+  "archPart.barWidth": "창살 너비",
+  "archPart.barWidthHint": "0.4 mm 노즐이면 0.8~1 mm로 하세요. 작은 창에서도 창살이 출력됩니다. 가는 납 창살은 조금 더 가늘게, 중간 기둥은 조금 더 굵게 나옵니다.",
   "archPart.text": "간판 문구",
   "archPart.textBothSides": "양면에 글자",
   "archPart.textBothSidesHint": "거리 양쪽 방향에서 읽을 수 있으며, 여전히 옆으로 눕혀 서포트 없이 출력됩니다.",

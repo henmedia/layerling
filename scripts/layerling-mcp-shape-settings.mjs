@@ -266,6 +266,7 @@ export const settingKinds = {
   archPartLightHole: ["archPart"],
   archPartHollow: ["archPart"],
   archPartSmokeDia: ["archPart"],
+  archPartBarWidth: ["archPart"],
   archPartText: ["archPart"],
   archPartTextBothSides: ["archPart"],
   archPartRoofAngle: ["archPart"],

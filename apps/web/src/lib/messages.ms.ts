@@ -3506,6 +3506,8 @@ export const MESSAGES_MS: Partial<Record<MessageKey, string>> = {
   "archPart.lightHole": "Bukaan untuk lampu",
   "archPart.hollow": "Cerobong berongga (untuk asap)",
   "archPart.smokeDia": "Lebar serombong",
+  "archPart.barWidth": "Lebar jejari tingkap",
+  "archPart.barWidthHint": "Untuk muncung 0.4 mm, 0.8 hingga 1 mm, supaya jejari boleh dicetak walaupun pada tingkap kecil. Jejari plumbum halus keluar sedikit lebih sempit, tiang tengah sedikit lebih lebar.",
   "archPart.text": "Teks papan tanda",
   "archPart.textBothSides": "Teks pada kedua-dua belah",
   "archPart.textBothSidesHint": "Boleh dibaca dari kedua-dua arah jalan; masih dicetak rata pada sisinya tanpa sokongan.",

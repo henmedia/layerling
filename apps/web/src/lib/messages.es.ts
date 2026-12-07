@@ -3602,6 +3602,8 @@ export const MESSAGES_ES: Partial<Record<MessageKey, string>> = {
   "archPart.lightHole": "Abertura para una luz",
   "archPart.hollow": "Chimenea hueca (para el humo)",
   "archPart.smokeDia": "Ancho del conducto",
+  "archPart.barWidth": "Ancho de los parteluces",
+  "archPart.barWidthHint": "Para una boquilla de 0,4 mm, de 0,8 a 1 mm: así los parteluces se imprimen incluso en una ventana pequeña. Las varillas de plomo finas salen algo más estrechas y los montantes algo más anchos.",
   "archPart.text": "Texto del letrero",
   "archPart.textBothSides": "Texto en ambos lados",
   "archPart.textBothSidesHint": "Se lee desde ambos lados de la calle; sigue imprimiéndose plano de costado sin soportes.",

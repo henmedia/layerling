@@ -3506,6 +3506,8 @@ export const MESSAGES_PT_PT: Partial<Record<MessageKey, string>> = {
   "archPart.lightHole": "Abertura para uma luz",
   "archPart.hollow": "Chaminé oca (para fumo)",
   "archPart.smokeDia": "Largura da conduta de fumo",
+  "archPart.barWidth": "Largura dos caixilhos",
+  "archPart.barWidthHint": "Para um bico de 0,4 mm, de 0,8 a 1 mm: assim os caixilhos imprimem mesmo numa janela pequena. Os filetes de chumbo finos ficam um pouco mais estreitos e os montantes um pouco mais largos.",
   "archPart.text": "Texto da tabuleta",
   "archPart.textBothSides": "Texto dos dois lados",
   "archPart.textBothSidesHint": "Legível de ambos os sentidos da rua; continua a imprimir deitado de lado sem suportes.",

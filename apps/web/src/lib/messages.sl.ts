@@ -2554,6 +2554,8 @@ export const MESSAGES_SL: Partial<Record<MessageKey, string>> = {
   "archPart.lightHole": "Odprtina za luč",
   "archPart.hollow": "Votel dimnik (za dim)",
   "archPart.smokeDia": "Širina dimne cevi",
+  "archPart.barWidth": "Širina prečk",
+  "archPart.barWidthHint": "Za šobo 0,4 mm od 0,8 do 1 mm, tako se prečke natisnejo tudi na majhnem oknu. Tanke svinčene letvice so malo ožje, stebrički malo širši.",
   "archPart.text": "Besedilo na izvesku",
   "archPart.textBothSides": "Besedilo na obeh straneh",
   "archPart.textBothSidesHint": "Berljivo iz obeh smeri ulice; še vedno se natisne ležeče na boku brez podpor.",

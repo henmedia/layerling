@@ -77,6 +77,8 @@ export type ArchPartParams = {
   lightHole: boolean;
   chimneyHollow: boolean;
   smokeDia: number;
+  /** The width of the muntins and glazing bars in mm; missing or 0 sizes them to the part (the thinner the smaller). */
+  barWidth?: number;
   signText?: string;
   /** Hanging signs: the text on both sides of the board, readable from either way along the street. */
   signBothSides?: boolean;
@@ -1707,7 +1709,9 @@ export function buildScene(model: ArchPartModel, p: ArchPartParams, glueMode: bo
   const archPct = p.arch || 50;
   const signText = p.signText !== undefined ? p.signText : (model.defaultText !== undefined ? model.defaultText : "TAVERN");
   const radA = (p.roofAngle * Math.PI) / 180, cosA = Math.cos(radA), tanA = Math.tan(radA);
-  const frameW = Math.max(1.4, Math.min(W, H) * 0.10), barW = Math.max(0.75, frameW * 0.42);
+  const frameW = Math.max(1.4, Math.min(W, H) * 0.10);
+  // A bar width of its own, say 0.8 or 1 mm for a 0.4 mm nozzle, sets every muntin; without one they follow the frame.
+  const barW = p.barWidth && p.barWidth > 0 ? p.barWidth : Math.max(0.75, frameW * 0.42);
   const zBackWall = glueMode ? 0 : -wall;
 
   const footprints2D: Loop[] = [], wallHoleLoops: Loop[] = [], innerLightLoops: Loop[] = [];

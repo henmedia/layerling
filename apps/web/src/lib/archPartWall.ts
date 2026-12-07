@@ -203,11 +203,11 @@ export function archPartModelPatch(shape: WorkplaneShape, model: string): Partia
 
 /**
  * The fields that make a part another part of the catalogue: its own settings cleared so the new part starts from its
- * own, the smooth texture kept. The print pose is kept only where the new part has one too; a window that kept a sign's
+ * own, the smooth texture and the bar width (chosen for the printer's nozzle) kept. The print pose is kept only where the new part has one too; a window that kept a sign's
  * "print" would be built lying on its back yet count as lying to print, with no cutout and no smooth bed.
  */
 function archPartModelReset(model: string): Partial<WorkplaneShape> {
-  const reset: Partial<WorkplaneShape> = Object.fromEntries(ARCH_PART_FIELD_KEYS.filter((key) => key !== "archPartModel" && key !== "archPartPose" && key !== "archPartSmoothTexture" && key !== "archPartCutout").map((key) => [key, undefined]));
+  const reset: Partial<WorkplaneShape> = Object.fromEntries(ARCH_PART_FIELD_KEYS.filter((key) => key !== "archPartModel" && key !== "archPartPose" && key !== "archPartSmoothTexture" && key !== "archPartBarWidth" && key !== "archPartCutout").map((key) => [key, undefined]));
   return { ...reset, ...(archPartOffers(archPartModelOf(model)).printPose ? {} : { archPartPose: undefined }), archPartModel: model };
 }
 
@@ -259,6 +259,13 @@ export function mcpArchPartFields(params: Record<string, unknown>): Partial<Work
     if (value === undefined) continue;
     if (typeof value !== "boolean") throw new Error(`${key} must be true or false`);
     fields[key] = value;
+  }
+  if (params.archPartBarWidth !== undefined) {
+    // 0 clears the part's own bar width: its bars are sized to the part again.
+    const [min, max] = ARCH_PART_LIMITS.barWidth;
+    const value = params.archPartBarWidth;
+    if (typeof value !== "number" || !Number.isFinite(value) || (value !== 0 && (value < min || value > max))) throw new Error(`archPartBarWidth must be 0 or a number from ${min} to ${max}`);
+    fields.archPartBarWidth = value === 0 ? undefined : value;
   }
   if (params.archPartText !== undefined) {
     if (typeof params.archPartText !== "string" || params.archPartText.length > ARCH_PART_MAX_TEXT) throw new Error(`archPartText must be a text of at most ${ARCH_PART_MAX_TEXT} characters`);

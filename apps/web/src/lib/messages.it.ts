@@ -3587,6 +3587,8 @@ export const MESSAGES_IT: Partial<Record<MessageKey, string>> = {
   "archPart.lightHole": "Apertura per una luce",
   "archPart.hollow": "Camino cavo (per il fumo)",
   "archPart.smokeDia": "Larghezza della canna fumaria",
+  "archPart.barWidth": "Larghezza delle traversine",
+  "archPart.barWidthHint": "Per un ugello da 0,4 mm da 0,8 a 1 mm: così le traversine si stampano anche su una finestra piccola. Le sottili listelle di piombo vengono un po' più strette, i montanti un po' più larghi.",
   "archPart.text": "Testo dell'insegna",
   "archPart.textBothSides": "Testo su entrambi i lati",
   "archPart.textBothSidesHint": "Leggibile da entrambe le direzioni della strada; si stampa ancora piatto sul fianco senza supporti.",

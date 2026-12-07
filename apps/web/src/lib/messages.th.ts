@@ -3506,6 +3506,8 @@ export const MESSAGES_TH: Partial<Record<MessageKey, string>> = {
   "archPart.lightHole": "ช่องสำหรับไฟ",
   "archPart.hollow": "ปล่องไฟกลวง (สำหรับควัน)",
   "archPart.smokeDia": "ความกว้างท่อควัน",
+  "archPart.barWidth": "ความกว้างของซี่หน้าต่าง",
+  "archPart.barWidthHint": "สำหรับหัวฉีด 0.4 มม. ใช้ 0.8 ถึง 1 มม. ซี่หน้าต่างจะพิมพ์ได้แม้ในหน้าต่างเล็ก ซี่ตะกั่วเส้นเล็กจะแคบลงเล็กน้อย เสากลางจะกว้างขึ้นเล็กน้อย",
   "archPart.text": "ข้อความบนป้าย",
   "archPart.textBothSides": "ข้อความทั้งสองด้าน",
   "archPart.textBothSidesHint": "อ่านได้จากทั้งสองทิศทางของถนน และยังพิมพ์นอนตะแคงได้โดยไม่ต้องใช้ซัพพอร์ต",

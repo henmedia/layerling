@@ -3506,6 +3506,8 @@ export const MESSAGES_TR: Partial<Record<MessageKey, string>> = {
   "archPart.lightHole": "Işık için açıklık",
   "archPart.hollow": "İçi boş baca (duman için)",
   "archPart.smokeDia": "Duman kanalı genişliği",
+  "archPart.barWidth": "Kayıt genişliği",
+  "archPart.barWidthHint": "0,4 mm nozul için 0,8 ile 1 mm arası: böylece kayıtlar küçük bir pencerede bile basılır. İnce kurşun çıtalar biraz daha dar, dikmeler biraz daha geniş olur.",
   "archPart.text": "Tabela yazısı",
   "archPart.textBothSides": "Her iki yüzde yazı",
   "archPart.textBothSidesHint": "Sokağın iki yönünden de okunur; yine yan yatırılarak desteksiz basılır.",

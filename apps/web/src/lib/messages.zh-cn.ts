@@ -3474,6 +3474,8 @@ export const MESSAGES_ZH_CN: Partial<Record<MessageKey, string>> = {
   "archPart.lightHole": "灯光开口",
   "archPart.hollow": "空心烟囱（可冒烟）",
   "archPart.smokeDia": "烟道宽度",
+  "archPart.barWidth": "窗棂宽度",
+  "archPart.barWidthHint": "0.4 mm 喷嘴用 0.8 到 1 mm，小窗户上的窗棂也能打印出来。细铅条会稍窄一些，竖框稍宽一些。",
   "archPart.text": "招牌文字",
   "archPart.textBothSides": "两面都有文字",
   "archPart.textBothSidesHint": "从街道两个方向都能读到；仍然侧放平躺打印，无需支撑。",

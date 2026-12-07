@@ -3506,6 +3506,8 @@ export const MESSAGES_FI: Partial<Record<MessageKey, string>> = {
   "archPart.lightHole": "Aukko valolle",
   "archPart.hollow": "Ontto savupiippu (savulle)",
   "archPart.smokeDia": "Savuhormin leveys",
+  "archPart.barWidth": "Ikkunapuitteiden leveys",
+  "archPart.barWidthHint": "0,4 mm:n suuttimelle 0,8–1 mm, niin puitteet tulostuvat pienessäkin ikkunassa. Ohuet lyijylistat tulevat hieman kapeammiksi, välipylväät hieman leveämmiksi.",
   "archPart.text": "Kyltin teksti",
   "archPart.textBothSides": "Teksti molemmin puolin",
   "archPart.textBothSidesHint": "Luettavissa kadun kummastakin suunnasta; tulostuu silti kyljellään ilman tukia.",

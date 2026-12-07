@@ -3512,6 +3512,8 @@ export const MESSAGES_HU: Partial<Record<MessageKey, string>> = {
   "archPart.lightHole": "Nyílás egy lámpának",
   "archPart.hollow": "Üreges kémény (füsthöz)",
   "archPart.smokeDia": "Füstcső szélessége",
+  "archPart.barWidth": "Osztóléc szélessége",
+  "archPart.barWidthHint": "0,4 mm-es fúvókához 0,8–1 mm, így a lécek kis ablakon is kinyomtathatók. A vékony ólomléc kicsit keskenyebb, az osztóoszlop kicsit szélesebb lesz.",
   "archPart.text": "Tábla szövege",
   "archPart.textBothSides": "Szöveg mindkét oldalon",
   "archPart.textBothSidesHint": "Az utca mindkét irányából olvasható; továbbra is az oldalán fekve, támasz nélkül nyomtatható.",

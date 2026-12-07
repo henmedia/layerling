@@ -3609,6 +3609,8 @@ export const MESSAGES_AR: Partial<Record<MessageKey, string>> = {
   "archPart.lightHole": "فتحة لضوء",
   "archPart.hollow": "مدخنة مجوفة (للدخان)",
   "archPart.smokeDia": "عرض أنبوب الدخان",
+  "archPart.barWidth": "عرض قضبان النافذة",
+  "archPart.barWidthHint": "لفوهة 0.4 مم من 0.8 إلى 1 مم، فتُطبع القضبان حتى في نافذة صغيرة. تخرج قضبان الرصاص الرفيعة أضيق قليلًا والأعمدة أعرض قليلًا.",
   "archPart.text": "نص اللافتة",
   "archPart.textBothSides": "النص على الجانبين",
   "archPart.textBothSidesHint": "يُقرأ من جهتي الشارع، ويُطبع مع ذلك مسطحًا على جانبه دون دعامات.",

@@ -3514,6 +3514,8 @@ export const MESSAGES_JA: Partial<Record<MessageKey, string>> = {
   "archPart.lightHole": "明かり用の開口部",
   "archPart.hollow": "中空の煙突（煙用）",
   "archPart.smokeDia": "煙道の幅",
+  "archPart.barWidth": "桟の幅",
+  "archPart.barWidthHint": "0.4 mm ノズルなら 0.8〜1 mm。小さな窓でも桟が印刷できます。細い鉛の桟は少し細く、方立は少し太くなります。",
   "archPart.text": "看板の文字",
   "archPart.textBothSides": "両面に文字",
   "archPart.textBothSidesHint": "通りのどちら側からも読めます。今まで通り横向きに寝かせてサポートなしで印刷できます。",
