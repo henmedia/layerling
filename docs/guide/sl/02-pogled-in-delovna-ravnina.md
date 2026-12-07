@@ -154,7 +154,7 @@ Ko načrt vsebuje več, kot se natisne na eno ploščo, na primer škatlo s pokr
 - Z izbranim tiskalnikom se vsako telo preveri glede na svojo ploščo, višina tiska pa se šteje od najnižjega telesa na tej plošči. Plošča s telesom, ki ne gre nanjo, pokaže svoje število rdeče.
 - V lastnostih se X šteje od sredine lastne plošče telesa.
 
-Okno za izvoz nato ponudi {{ui:export.plates}}: vse plošče v eni datoteki, druga ob drugi kot v načrtu; eno datoteko na ploščo, zbrane v ZIP (STL, 3MF in OBJ); ali eno samo ploščo, postavljeno na mesto prve. Rezalnik odpre vsako datoteko kot eno ploščo, zato za tisk plošč eno za drugo vzemite datoteke po ploščah. Premikanje teles med ploščami in razporejanje je mogoče razveljaviti; dodajanje, poimenovanje, razvrščanje in odstranjevanje plošč se shrani z načrtom, a se ne razveljavi.
+Okno za izvoz nato ponudi {{ui:export.plates}}: vse plošče v eni datoteki, druga ob drugi kot v načrtu; eno datoteko na ploščo, zbrane v ZIP (STL, 3MF in OBJ); ali eno samo ploščo, postavljeno na mesto prve. Rezalnik odpre vsako datoteko kot eno ploščo, zato za tisk plošč eno za drugo vzemite datoteke po ploščah. V OrcaSlicerju ukaz »Arrange« v datoteki 3MF vseh plošč postavi telesa, ki ne gredo skupaj na eno ploščo, po eno na ploščo. Premikanje teles med ploščami in razporejanje je mogoče razveljaviti; dodajanje, poimenovanje, razvrščanje in odstranjevanje plošč se shrani z načrtom, a se ne razveljavi.
 
 ## Mreža in pripenjanje
 

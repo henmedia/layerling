@@ -154,7 +154,7 @@ Cuando un diseño contiene más de lo que cabe en una placa, por ejemplo una caj
 - Con una impresora elegida, cada cuerpo se comprueba con su propia placa, y la altura de impresión cuenta desde el cuerpo más bajo de esa placa. Una placa con un cuerpo que no cabe muestra su número en rojo.
 - En las propiedades, X cuenta desde el centro de la placa del propio cuerpo.
 
-La ventana de exportación ofrece entonces {{ui:export.plates}}: todas las placas en un archivo, una junto a otra como en el diseño; un archivo por placa, reunidos en un ZIP (STL, 3MF y OBJ); o una sola placa, colocada donde está la primera. Un laminador abre cada archivo como una sola placa, así que para imprimir las placas una tras otra conviene usar los archivos por placa. Mover cuerpos entre placas y repartirlos se puede deshacer; añadir, nombrar, ordenar y quitar placas se guarda con el diseño, pero no se deshace.
+La ventana de exportación ofrece entonces {{ui:export.plates}}: todas las placas en un archivo, una junto a otra como en el diseño; un archivo por placa, reunidos en un ZIP (STL, 3MF y OBJ); o una sola placa, colocada donde está la primera. Un laminador abre cada archivo como una sola placa, así que para imprimir las placas una tras otra conviene usar los archivos por placa. En OrcaSlicer, «Organizar» en un 3MF de todas las placas pone los cuerpos que no caben juntos en una placa uno en cada placa. Mover cuerpos entre placas y repartirlos se puede deshacer; añadir, nombrar, ordenar y quitar placas se guarda con el diseño, pero no se deshace.
 
 ## Cuadrícula y ajuste
 

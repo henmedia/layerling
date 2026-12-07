@@ -181,7 +181,7 @@ import { SHELL_SIDES, shellMaxThickness, shellOpeningsFor, shellOpenSides } from
 import { createLatestJobRunner, shellPreviewKey } from "@/lib/shellPreview";
 import { arrayCirclePivot, arrayFitGap, arrayFitShift, arrayFollowingPivot, arrayGridSize, arrayGroupsCopies, arrayWithFit, circleStepDegrees, clampArrayCount, gridOffsets, moveAlongRadius, rotateAroundVertical, rowOffset, singleAxisSpacing, type ArraySettings } from "@/lib/shapeArray";
 import { keepDismissedOverhangs, printerPresetById, shapeBedFootprint, type BedOverhang } from "@/lib/printBed";
-import { MAX_BUILD_PLATES, PLATE_GAP, layerCheckPlateCenters, plateCenterX, plateCenterZ, plateIndexAt, plateRowsZ, platesLieAlike, plateName, plateOfShape, plateOfShapes, plateOverhangs, shapesOnPlate, shapesOnPlateFrame, shapesAfterPlateResize, plateCount as buildPlateCount, shapeMovedBy, shapesOntoFirstPlate } from "@/lib/buildPlates";
+import { MAX_BUILD_PLATES, PLATE_GAP, layerCheckPlateCenters, plateCenterX, plateCenterZ, plateIndexAt, plateRowsZ, platesLieAlike, plateName, plateOfShape, plateOfShapes, plateOverhangs, shapesOnPlate, shapesOnPlateFrame, shapesAfterPlateResize, plateCount as buildPlateCount, freePlates, piecesOntoOwnPlates, shapeMovedBy, shapesOntoFirstPlate } from "@/lib/buildPlates";
 import { plateDisplayLabel, useBuildPlates } from "@/components/workplane/useBuildPlates";
 import { zipSync } from "fflate";
 import { PlateBar } from "@/components/workplane/PlateBar";
@@ -6052,7 +6052,14 @@ export function LayerlingEditor({
     updateWorkspace: updateProjectWorkspaceSettings,
     setNotice,
   });
-  const { ontoActivePlate } = buildPlates;
+  const { ontoActivePlate, showPlates } = buildPlates;
+  // How many plates a split of the selected baseplate can still give pieces of their own (Discussion #2242). The plate's
+  // own keys and clips do not count: the split replaces them. None while a group is open: its parts stay together.
+  const gridfinityFreePlates = useMemo(() => {
+    const plate = selectedShapes.length === 1 && !historyViewState ? selectedShape : null;
+    if (!plate || !bedPrinter || openGroups.length || !gridfinityPlateSplit({ ...plate, depth: shapeDepth(plate) }, bedPrinter)) return null;
+    return freePlates(workspaceSettings, gridfinitySceneWithPieces(shapes, plate.id, [], []), bedPrinter);
+  }, [bedPrinter, historyViewState, openGroups.length, selectedShape, selectedShapes.length, shapes, workspaceSettings]);
   // Im Verlaufsblick wird der gezeigte Stand exportiert, ganz und ohne Auswahl.
   const exportSelectionScoped = hasSelection && !historyViewState;
   // One build plate chosen in the export window: the estimate, the count, the colours and the warnings are about
@@ -16316,9 +16323,11 @@ export function LayerlingEditor({
    * pieces join by the puzzle on their cut sides, with no clips. With `staggered` no seam of every other column lies in
    * line with those of the columns beside it (Discussion #2242). With `strips` the padding wide enough comes off as strips
    * beside the plates, joined to them and each other by the same keys or clips (Discussion #2236); where the grid then fits
-   * in one plate, it stays whole. One undo step. The same code the MCP's gridfinitySplit uses.
+   * in one plate, it stays whole. With `ownPlates` each piece lies in the middle of a build plate of its own, and the
+   * keys, clips and strips are packed round them (Discussion #2242); new plates stay when the split is undone, as with
+   * Arrange on plates. One undo step. The same code the MCP's gridfinitySplit uses.
    */
-  const splitGridfinityPlate = useCallback(async (plateId: string, staggered: boolean, strips: boolean) => {
+  const splitGridfinityPlate = useCallback(async (plateId: string, staggered: boolean, strips: boolean, ownPlates: boolean) => {
     const fail = (message: string) => {
       setNotice(message, true);
       return { ok: false as const, message };
@@ -16363,12 +16372,24 @@ export function LayerlingEditor({
       const notice = pieces.length === 1
         ? t("status.gridfinityStripsWhole", { printer: printerName, size: stripWidth, count: keys.length + clips.length })
         : [message, stripShapes.length ? t("status.gridfinityStripsMade", { size: stripWidth }) : ""].filter(Boolean).join(" ");
-      commitShapes(gridfinitySceneWithPieces(shapesRef.current, plate.id, made, keys, clips), made.map((piece) => piece.id), notice);
-      return { ok: true as const, pieces, strips: stripShapes, keys, clips };
+      const scene = gridfinitySceneWithPieces(shapesRef.current, plate.id, made, keys, clips);
+      if (!ownPlates) {
+        commitShapes(scene, made.map((piece) => piece.id), notice);
+        return { ok: true as const, pieces, strips: stripShapes, keys, clips };
+      }
+      // Each piece on a plate of its own (Discussion #2242): worked out first, so a design that cannot hold the plates is left as it is.
+      const onPlates = piecesOntoOwnPlates(workspaceSettingsRef.current, scene, pieces.map((piece) => piece.id), [...stripShapes, ...keys, ...clips].map((part) => part.id), printer);
+      if (!onPlates) return fail(t("status.gridfinitySplitOwnPlatesFull", { max: MAX_BUILD_PLATES }));
+      // The plates before the bodies, as Arrange on plates writes them.
+      showPlates(onPlates.plates);
+      commitShapes(onPlates.shapes, made.map((piece) => piece.id), t("status.gridfinitySplitOwnPlates", { count: pieces.length, printer: printerName }));
+      const placed = new Map(onPlates.shapes.map((shape) => [shape.id, shape]));
+      const settled = (list: WorkplaneShape[]) => list.map((shape) => placed.get(shape.id) ?? shape);
+      return { ok: true as const, pieces: settled(pieces), strips: settled(stripShapes), keys: settled(keys), clips: settled(clips) };
     } catch (error) {
       return fail(error instanceof Error ? localizedError(error.message) : t("status.sketchCannotExtrude"));
     }
-  }, [commitShapes]);
+  }, [commitShapes, showPlates]);
 
   /**
    * The clips of a plate with clip notches, as many as it is set to, on their feet in a row in front of it, 4 mm apart, as
@@ -18260,7 +18281,10 @@ export function LayerlingEditor({
           return rotationWasRequested ? canonicalizeShape(bakeShapeTransformIntoMesh(canonical)) : canonical;
         });
         let updated = nextShapes.find((shape) => shape.id === target.id) as WorkplaneShape;
-        mcpGridfinitySplitCheck({ ...updated, depth: shapeDepth(updated) }, params, printerPresetById(workspaceSettingsRef.current.printer));
+        const splitPrinter = printerPresetById(workspaceSettingsRef.current.printer);
+        // One piece per build plate (Discussion #2242) is checked against the plates the design has left, none while a group is open.
+        const splitFreePlates = params.gridfinitySplitOwnPlates === true && splitPrinter && !openGroupsRef.current.length ? freePlates(workspaceSettingsRef.current, gridfinitySceneWithPieces(nextShapes, updated.id, [], []), splitPrinter) : null;
+        mcpGridfinitySplitCheck({ ...updated, depth: shapeDepth(updated) }, params, splitPrinter, splitFreePlates);
         if (params.gridfinityKeys === true && gridfinitySwallowtailKeyCount({ ...updated, depth: shapeDepth(updated) }) === 0) throw new Error(MCP_GRIDFINITY_KEYS_NEEDS);
         if (params.gridfinityClips === true && !(updated.kind === "gridfinity" && gridfinityPlan({ ...updated, depth: shapeDepth(updated) }).clipNotches)) throw new Error(MCP_GRIDFINITY_CLIPS_NEEDS);
         commitShapes(nextShapes, target.id, t("status.shapeUpdatedMcp", { name: displayShapeName(updated) }));
@@ -18311,8 +18335,11 @@ export function LayerlingEditor({
         }
         // The plate is gone after a split (#1388): its pieces come back as objects, their keys as parts.
         if (params.gridfinitySplit === true) {
-          const made = await splitGridfinityPlate(updated.id, params.gridfinitySplitStaggered === true, params.gridfinitySplitStrips === true);
-          return made.ok ? { objects: [...made.pieces, ...made.strips].map(mcpShapeSummary), parts: [...made.keys, ...made.clips].map(mcpShapeSummary) } : { object: mcpShapeSummary(updated), parts: [], notPossible: [made.message] };
+          const ownPlates = params.gridfinitySplitOwnPlates === true;
+          const made = await splitGridfinityPlate(updated.id, params.gridfinitySplitStaggered === true, params.gridfinitySplitStrips === true, ownPlates);
+          // On plates of their own each says which build plate it is on, counted from 1, as read_scene does.
+          const summary = (shape: WorkplaneShape) => (ownPlates ? { ...mcpShapeSummary(shape), plate: plateOfShape(workspaceSettingsRef.current, shape) + 1 } : mcpShapeSummary(shape));
+          return made.ok ? { objects: [...made.pieces, ...made.strips].map(summary), parts: [...made.keys, ...made.clips].map(summary) } : { object: mcpShapeSummary(updated), parts: [], notPossible: [made.message] };
         }
         if (params.gridfinityKeys === true || params.gridfinityClips === true) {
           // Keys first, then clips: each laid out on its own, and what could not be made said with its reason.
@@ -25179,7 +25206,8 @@ export function LayerlingEditor({
           onGridfinityKeys={selectedShapes.length === 1 && selectedShape?.kind === "gridfinity" && selectedShape.gridfinitySwallowtail === true && !historyViewState ? () => void makeSwallowtailKeys(selectedShape.id) : undefined}
           onPattiesSvg={selectedShapes.length === 1 && selectedShape?.kind === "patties" ? () => void downloadTextFile(projectExportFileName(selectedShape.name, "svg"), pattiesSvg(pattiesPlanOfShape(selectedShape, shapeWidth(selectedShape), shapeDepth(selectedShape))), "image/svg+xml;charset=utf-8") : undefined}
           onBoltSplit={selectedShapes.length === 1 && selectedShape && boltSplitFits(selectedShape) && !historyViewState ? (pins, filament) => void splitBoltForPrint(selectedShape.id, { pins, filament }) : undefined}
-          onGridfinitySplit={selectedShapes.length === 1 && selectedShape?.kind === "gridfinity" && !historyViewState ? (staggered, strips) => void splitGridfinityPlate(selectedShape.id, staggered, strips) : undefined}
+          onGridfinitySplit={selectedShapes.length === 1 && selectedShape?.kind === "gridfinity" && !historyViewState ? (staggered, strips, ownPlates) => void splitGridfinityPlate(selectedShape.id, staggered, strips, ownPlates) : undefined}
+          gridfinityFreePlates={gridfinityFreePlates}
           onGridfinityClips={selectedShapes.length === 1 && selectedShape?.kind === "gridfinity" && selectedShape.gridfinityClipNotches === true && !historyViewState ? (count: number) => void makeGridfinityClips(selectedShape.id, count) : undefined}
           onLayerText={selectedShapes.length === 1 && offersTextLayers(selectedShape) ? layerSelectedText : undefined}
           onTextTags={selectedShapes.length === 1 && offersTextLayers(selectedShape) ? makeTextTags : undefined}

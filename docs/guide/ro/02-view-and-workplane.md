@@ -154,7 +154,7 @@ Când un proiect conține mai mult decât poate printa o platformă, de exemplu 
 - Cu o imprimantă aleasă, fiecare corp este verificat față de propria platformă, iar înălțimea de construcție se numără de la cel mai de jos corp de pe acea platformă. O platformă cu un corp care nu încape își arată numărul în roșu.
 - În proprietăți, X se numără de la mijlocul platformei proprii a corpului.
 
-Fereastra de exportare oferă atunci {{ui:export.plates}}: toate platformele într-un singur fișier, una lângă alta ca în proiect; câte un fișier pe platformă, împachetate într-un ZIP (STL, 3MF și OBJ); sau o singură platformă, setată acolo unde se află prima platformă. Un slicer deschide fiecare fișier ca pe o singură platformă, așa că pentru a printa platformele una după alta, ia fișierele pe platformă. Mutarea corpurilor între platforme și aranjarea lor pot fi anulate; adăugarea, denumirea, ordonarea și eliminarea platformelor se păstrează cu proiectul, dar nu se anulează.
+Fereastra de exportare oferă atunci {{ui:export.plates}}: toate platformele într-un singur fișier, una lângă alta ca în proiect; câte un fișier pe platformă, împachetate într-un ZIP (STL, 3MF și OBJ); sau o singură platformă, setată acolo unde se află prima platformă. Un slicer deschide fiecare fișier ca pe o singură platformă, așa că pentru a printa platformele una după alta, ia fișierele pe platformă. În OrcaSlicer, „Arrange” într-un 3MF cu toate platformele pune corpurile care nu încap împreună pe o platformă, câte unul pe platformă. Mutarea corpurilor între platforme și aranjarea lor pot fi anulate; adăugarea, denumirea, ordonarea și eliminarea platformelor se păstrează cu proiectul, dar nu se anulează.
 
 ## Grila și fixarea
 

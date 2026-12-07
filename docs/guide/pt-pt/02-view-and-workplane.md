@@ -166,7 +166,7 @@ Quando um projeto contém mais peças do que cabem numa única base de impressã
 - Com uma impressora selecionada, cada sólido é verificado em relação à sua própria base, e a altura de impressão é medida a partir do sólido mais baixo dessa base. Uma base com um sólido que não cabe apresenta o respetivo número a vermelho.
 - Nas propriedades, a coordenada X é medida a partir do centro da base a que o sólido pertence.
 
-A janela de exportação passa a disponibilizar {{ui:export.plates}}: todas as bases num único ficheiro, lado a lado como no projeto; um ficheiro por base, reunidos num ZIP (STL, 3MF e OBJ); ou uma única base, colocada na posição da primeira. Um programa de preparação da impressão abre cada ficheiro como uma única base. Por isso, para imprimir as bases uma após outra, escolhe um ficheiro por base. Mover sólidos entre bases e organizá-los são ações que podem ser anuladas; adicionar, nomear, reordenar e remover bases são alterações guardadas com o projeto, mas não podem ser anuladas.
+A janela de exportação passa a disponibilizar {{ui:export.plates}}: todas as bases num único ficheiro, lado a lado como no projeto; um ficheiro por base, reunidos num ZIP (STL, 3MF e OBJ); ou uma única base, colocada na posição da primeira. Um programa de preparação da impressão abre cada ficheiro como uma única base. Por isso, para imprimir as bases uma após outra, escolhe um ficheiro por base. No OrcaSlicer, “Organizar” num 3MF com todas as bases coloca um em cada base os sólidos que não cabem juntos numa só. Mover sólidos entre bases e organizá-los são ações que podem ser anuladas; adicionar, nomear, reordenar e remover bases são alterações guardadas com o projeto, mas não podem ser anuladas.
 
 ## Grelha e ajuste
 

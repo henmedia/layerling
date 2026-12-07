@@ -339,8 +339,10 @@ type WorkplaneViewportProps = {
    */
   shellWalls?: { source: ShellWallsSource; onWallsChange: (walls: ShellWallsSource["walls"]) => void; onScoopsChange: (scoops: ShellWallsSource["scoops"]) => void } | null;
   onPattiesSvg?: () => void;
-  /** Splits the selected baseplate into plates that fit the printer (#1388), the seams staggered or not (Discussion #2242), the padding as separate strips or not (Discussion #2236). */
-  onGridfinitySplit?: (staggered: boolean, strips: boolean) => void;
+  /** Splits the selected baseplate into plates that fit the printer (#1388), the seams staggered or not (Discussion #2242), the padding as separate strips or not (Discussion #2236), each piece on a build plate of its own or not (Discussion #2242). */
+  onGridfinitySplit?: (staggered: boolean, strips: boolean, ownPlates: boolean) => void;
+  /** How many build plates the split can still give pieces of their own; null where it cannot (Discussion #2242). */
+  gridfinityFreePlates?: number | null;
   onBoltSplit?: (pins: boolean, filament: boolean) => void;
   /** Lays so many clips out in front of the selected baseplate, for its clip notches; 0 takes them away. */
   onGridfinityClips?: (count: number) => void;
@@ -2052,6 +2054,7 @@ export function WorkplaneViewport({
   shellWalls = null,
   onPattiesSvg,
   onGridfinitySplit,
+  gridfinityFreePlates = null,
   onBoltSplit,
   onGridfinityClips,
   onLayerText,
@@ -11466,6 +11469,7 @@ export function WorkplaneViewport({
           onGridfinityKeys={onGridfinityKeys}
           onPattiesSvg={onPattiesSvg}
           onGridfinitySplit={onGridfinitySplit}
+          gridfinityFreePlates={gridfinityFreePlates}
           onBoltSplit={onBoltSplit}
           onGridfinityClips={onGridfinityClips}
           onLayerText={onLayerText}

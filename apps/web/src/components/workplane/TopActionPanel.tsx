@@ -796,7 +796,7 @@ export function TopActionPanel({
                   {plateScope.plates.map((label, index) => <option key={index} value={String(index)}>{label}</option>)}
                 </select>
               </label>
-              <p className="export-plate-scope-hint">{t("export.platesHint")}</p>
+              <p className="export-plate-scope-hint">{t("export.platesHint")}{exportFormat === "3mf" ? ` ${t("export.platesArrange")}` : ""}</p>
             </section>
           ) : null}
 

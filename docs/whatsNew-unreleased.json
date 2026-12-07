@@ -18,5 +18,25 @@
     "guide": {
       "chapter": "shapes"
     }
+  },
+  {
+    "topic": {
+      "en": "Gridfinity",
+      "de": "Gridfinity",
+      "ar": "Gridfinity"
+    },
+    "title": {
+      "en": "Gridfinity: one piece per build plate",
+      "de": "Gridfinity: ein Teil je Druckplatte",
+      "ar": "Gridfinity: قطعة واحدة لكل لوح طباعة"
+    },
+    "body": {
+      "en": "Split to fit the printer has a new switch, \"One piece per build plate\". Each piece then lies in the middle of a build plate of its own, turned a quarter where it fits the bed only that way: the empty build plates first, then new ones, with the keys, clips and strips laid out round them or on further plates.\n\nTo print them from one file in OrcaSlicer, export all plates in one 3MF and use Arrange there: it puts pieces too large to share a plate one to a plate.",
+      "de": "„Passend zum Drucker teilen“ hat den neuen Schalter „Ein Teil je Druckplatte“. Dann liegt jedes Teil in der Mitte einer eigenen Druckplatte, um eine Vierteldrehung gedreht, wo es nur so auf das Druckbett passt: zuerst auf den leeren Druckplatten, dann auf neuen, mit den Verbindern, Clips und Streifen um sie herum oder auf weiteren Platten.\n\nUm sie aus einer Datei in OrcaSlicer zu drucken, alle Platten in eine 3MF-Datei exportieren und dort „Anordnen“ verwenden: Es legt Teile, die nicht zusammen auf eine Platte passen, auf je eine eigene Platte.",
+      "ar": "لأمر «تقسيم ليناسب الطابعة» مفتاح جديد: «قطعة واحدة لكل لوح طباعة». توضع عندها كل قطعة في وسط لوح طباعة خاص بها، مدارة ربع دورة حيث لا تناسب السرير إلا هكذا: ألواح الطباعة الفارغة أولًا، ثم ألواح جديدة، والوصلات والمشابك والشرائط حولها أو على ألواح أخرى.\n\nللطباعة من ملف واحد في OrcaSlicer: صدّر كل الألواح في ملف 3MF واحد واستخدم Arrange هناك، فهو يضع القطع الأكبر من أن تتشارك لوحًا واحدًا كلًّا على لوح خاص بها."
+    },
+    "guide": {
+      "section": "gridfinity"
+    }
   }
 ]

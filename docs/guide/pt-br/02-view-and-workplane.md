@@ -154,7 +154,7 @@ Quando um projeto tem mais peças do que cabem em uma mesa — uma caixa com a t
 - Com uma impressora escolhida, cada corpo é verificado em relação à sua própria mesa, e a altura de impressão conta a partir do corpo mais baixo daquela mesa. Uma mesa com um corpo que não cabe mostra seu número em vermelho.
 - Nas propriedades, X conta a partir do meio da própria mesa do corpo.
 
-A janela de exportação oferece então {{ui:export.plates}}: todas as mesas em um arquivo, lado a lado como no projeto; um arquivo por mesa, empacotados em um ZIP (STL, 3MF e OBJ); ou uma única mesa, colocada onde fica a primeira mesa. Um fatiador abre cada arquivo como uma mesa, portanto, para imprimir as mesas uma após a outra, escolha os arquivos por mesa. Mover corpos entre mesas e organizá-los pode ser desfeito; adicionar, renomear, reordenar e remover mesas fica salvo com o projeto, mas não entra no desfazer.
+A janela de exportação oferece então {{ui:export.plates}}: todas as mesas em um arquivo, lado a lado como no projeto; um arquivo por mesa, empacotados em um ZIP (STL, 3MF e OBJ); ou uma única mesa, colocada onde fica a primeira mesa. Um fatiador abre cada arquivo como uma mesa, portanto, para imprimir as mesas uma após a outra, escolha os arquivos por mesa. No OrcaSlicer, “Organizar” em um 3MF de todas as mesas coloca os corpos que não cabem juntos em uma mesa, um por mesa. Mover corpos entre mesas e organizá-los pode ser desfeito; adicionar, renomear, reordenar e remover mesas fica salvo com o projeto, mas não entra no desfazer.
 
 ## Grade e encaixe
 

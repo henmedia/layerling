@@ -154,7 +154,7 @@ Ha egy terv több alkatrészt tartalmaz, mint amennyi egy tálcára fér, péld�
 - Kiválasztott nyomtatóval minden test a saját tálcájához mérve ellenőrződik, és a nyomtatási magasság a tálca legalsó testétől számít. Az a tálca, amelyen egy test nem fér el, pirosan mutatja a számát.
 - A tulajdonságokban az X a test saját tálcájának közepétől számít.
 
-Az exportálási ablak ekkor felkínálja: {{ui:export.plates}}: minden tálca egy fájlban, egymás mellett, mint a tervben; tálcánként egy fájl, egy ZIP-be csomagolva (STL, 3MF és OBJ); vagy egyetlen tálca, az első tálca helyére téve. A szeletelő minden fájlt egy tálcaként nyit meg, így ha a tálcákat egymás után nyomtatod, a tálcánkénti fájlokat válaszd. A testek tálcák közötti áthelyezése és elrendezése visszavonható; a tálcák hozzáadása, elnevezése, sorrendje és eltávolítása a tervvel együtt mentődik, de nem vonható vissza.
+Az exportálási ablak ekkor felkínálja: {{ui:export.plates}}: minden tálca egy fájlban, egymás mellett, mint a tervben; tálcánként egy fájl, egy ZIP-be csomagolva (STL, 3MF és OBJ); vagy egyetlen tálca, az első tálca helyére téve. A szeletelő minden fájlt egy tálcaként nyit meg, így ha a tálcákat egymás után nyomtatod, a tálcánkénti fájlokat válaszd. Az OrcaSlicerben az „Elrendezés” egy minden tálcát tartalmazó 3MF-fájlban külön tálcára teszi egyenként azokat a testeket, amelyek nem férnek el együtt egy tálcán. A testek tálcák közötti áthelyezése és elrendezése visszavonható; a tálcák hozzáadása, elnevezése, sorrendje és eltávolítása a tervvel együtt mentődik, de nem vonható vissza.
 
 ## Rács és illesztés
 
