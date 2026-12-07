@@ -5,6 +5,7 @@ import { disposeManifold, exportBodiesWithLooseHoles, shapeToManifoldSolid, visi
 import { getManifoldRuntime, type MeshData } from "@/lib/editorMeshCore";
 import { t } from "@/lib/i18n";
 import type { ManifoldSolid } from "@/lib/manifoldSplit";
+import { hasThickness } from "@/lib/manifoldSkin";
 import { printerPlayStart } from "@/lib/printerPlay";
 import { displayShapeName } from "@/lib/shapeCatalog";
 import { supportRibHolds } from "@/lib/supportRibMark";
@@ -253,8 +254,10 @@ export function closestPointGeometry(solid: ManifoldSolid) {
 export function separateParts(runtime: ManifoldToplevel, solid: ManifoldSolid, created: ManifoldSolid[]): ManifoldSolid[] {
   const components = solid.decompose();
   created.push(...components);
-  const bodies = components.filter((component) => component.volume() > 0);
-  const cavities = components.filter((component) => component.volume() < 0);
+  // Skins thinner than a micrometre in an imported mesh are no parts (#2510): checked against the body they hung the page.
+  const pieces = components.filter(hasThickness);
+  const bodies = pieces.filter((component) => component.volume() > 0);
+  const cavities = pieces.filter((component) => component.volume() < 0);
   if (bodies.length <= 1) return [solid];
   if (!cavities.length) return bodies;
   const holes = new Map<ManifoldSolid, ManifoldSolid[]>();

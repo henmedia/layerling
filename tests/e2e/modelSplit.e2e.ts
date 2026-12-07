@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import Module from "manifold-3d";
 import { dropSplitSlivers, splitByPlaneClearOfFaces, unionSplitManifoldComponents, type ManifoldSolid } from "@/lib/manifoldSplit";
+import { separateParts } from "@/lib/clearanceCheck";
 
 function dispose(values: unknown[]) {
   Array.from(new Set(values)).forEach((value) => (value as { delete?: () => void })?.delete?.());
@@ -290,6 +291,9 @@ describe("model split topology (real Manifold kernel)", () => {
     const lonely = unionSplitManifoldComponents(runtime, lone);
     // One body and a skin: nothing to join, the mesh stays as it was.
     expect(lonely.solid).toBe(lone);
+    // Nor is the skin a part of its own for the clearance check, which checked it against the body for minutes.
+    const partsMade: ManifoldSolid[] = [];
+    expect(separateParts(runtime, lone, partsMade)).toEqual([lone]);
 
     const second = runtime.Manifold.cube([20, 20, 10], true).translate([10, 0, 0]);
     const pile = pileOf([body, second, skin]);
@@ -298,6 +302,6 @@ describe("model split topology (real Manifold kernel)", () => {
     // The two bodies are joined, the skin is not among them.
     expect(joined.solid?.volume()).toBeCloseTo(30 * 20 * 10, 3);
     expect(joined.solid?.decompose()).toHaveLength(1);
-    dispose([body, skin, lone, second, pile, ...lonely.created, ...joined.created]);
+    dispose([body, skin, lone, second, pile, ...lonely.created, ...joined.created, ...partsMade]);
   });
 });

@@ -5,6 +5,7 @@ import { disposeManifold, shapeToManifoldSolid } from "@/lib/editorBooleans";
 import { getManifoldRuntime } from "@/lib/editorMeshCore";
 import { sortFindings, type Finding, type FindingKind, type FindingLevel, type FindingRegion, type FindingUnit } from "@/lib/findings";
 import type { ManifoldSolid } from "@/lib/manifoldSplit";
+import { hasThickness } from "@/lib/manifoldSkin";
 import { OVERHANG_PLATE_TOLERANCE } from "@/lib/overhangLimits";
 import { printCheckOpenMeshes } from "@/lib/printCheck";
 import { displayShapeName } from "@/lib/shapeCatalog";
@@ -283,7 +284,8 @@ export function checkLayersOfSolid(
     const floats = z0 > OVERHANG_PLATE_TOLERANCE;
     // The parts of the design that do not touch, each with its box. The hollow inside a closed body comes out as a part
     // of its own, turned inside out: it is no part, and is left out.
-    const pieces = up.decompose().map(keep).filter((piece) => piece.volume() > 0).map((piece) => ({ piece, box: piece.boundingBox() }));
+    // A skin thinner than a micrometre left in an imported mesh is no part either (#2510).
+    const pieces = up.decompose().map(keep).filter((piece) => piece.volume() > 0 && hasThickness(piece)).map((piece) => ({ piece, box: piece.boundingBox() }));
     // They are needed after the layers too: freeing what a layer made leaves them.
     const lasting = new Set<{ delete?: () => void }>(pieces.map(({ piece }) => piece));
     // The parts that are named for a piece: those whose box meets it, a neighbour printed a gap apart left out; only when

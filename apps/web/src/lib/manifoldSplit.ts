@@ -1,4 +1,5 @@
 import type { ManifoldToplevel, Mat4 } from "manifold-3d";
+import { hasThickness } from "@/lib/manifoldSkin";
 import { BREAKAWAY_BASE, breakawayNubSize, breakawayNubSpan, breakawayPlateSize, breakawaySocketDiameter } from "@/lib/breakawayBase";
 import {
   connectorEndPlay,
@@ -67,7 +68,7 @@ export function unionSplitManifoldComponents(runtime: ManifoldToplevel, source: 
   const components = source.decompose();
   const created: ManifoldSolid[] = [...components];
   try {
-    const solidPieces = components.filter((component) => Math.abs(component.volume()) * 2 > component.surfaceArea() * UNION_SKIN_THICKNESS);
+    const solidPieces = components.filter(hasThickness);
     const bodies = solidPieces.filter((component) => component.volume() > 0);
     const cavities = solidPieces.filter((component) => component.volume() < 0);
     if (bodies.length <= 1) {
@@ -167,8 +168,7 @@ export function splitByPlaneClearOfFaces(solid: ManifoldSolid, normal: [number, 
 
 /** Thinner than this (in mm, roughly volume over half the surface) a piece is a skin, not a body. */
 const SLIVER_THICKNESS = 1e-5;
-/** The same for the pieces a union joins (#2510): the skins there were up to a tenth of a micrometre thick. */
-const UNION_SKIN_THICKNESS = 1e-3;
+
 
 /**
  * Drops the zero-thickness skins a cut leaves behind. A plane lying exactly on
@@ -697,7 +697,7 @@ function applySplitDovetails(runtime: ManifoldToplevel, positive: ManifoldSolid,
   const oneBody = (solid: ManifoldSolid) => {
     const bodies = solid.decompose();
     created.push(...bodies);
-    return bodies.filter((body) => body.volume() > 0).length === 1;
+    return bodies.filter((body) => body.volume() > 0 && hasThickness(body)).length === 1;
   };
   const throughAll = holding.length === parts.length || (oneBody(positive) && oneBody(negative));
   // The holding parts joined once, for the cut and for the tongues' room alike.
