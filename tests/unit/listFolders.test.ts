@@ -102,6 +102,17 @@ describe("a folder's row in the object list", () => {
     expect(calls).toEqual([["select", ["b", "c"], "replace"], ["select", "b", "replace"]]);
   });
 
+  it("selects only what a search lists of it", () => {
+    const { list, calls } = render([box("zeta", "F"), box("c", "F"), box("d"), box("e"), box("f")]);
+    const search = list.querySelector<HTMLInputElement>(".outliner-search-input")!;
+    act(() => {
+      Object.getOwnPropertyDescriptor(Object.getPrototypeOf(search), "value")!.set!.call(search, "zeta");
+      search.dispatchEvent(new Event("input", { bubbles: true }));
+    });
+    click(list.querySelector('li[data-folder="F"] > .outliner-row-main')!);
+    expect(calls).toEqual([["select", ["zeta"], "replace"]]);
+  });
+
   it("has its own eye, padlock and remove button", () => {
     const { list, calls } = render([box("b", "F")]);
     const line = list.querySelector('li[data-folder="F"] > .outliner-row-main')!;

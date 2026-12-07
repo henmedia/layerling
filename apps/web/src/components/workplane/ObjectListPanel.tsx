@@ -686,8 +686,9 @@ export function ObjectListPanel({
   function renderFolderRow(folder: string, members: WorkplaneShape[]): ReactElement {
     const open = folderOpen(folder);
     // Everything in it, also what a search or the plate filter leaves out: the buttons act on the whole folder.
+    // A click on the row selects only what is listed, so Delete takes nothing that is out of sight.
     const all = shapes.filter((shape) => shape.listFolder === folder);
-    const allSelected = all.every((shape) => selectedSet.has(shape.id));
+    const allSelected = members.every((shape) => selectedSet.has(shape.id));
     const allHidden = all.every((shape) => shape.hidden);
     const allLocked = all.every((shape) => shape.locked);
     const commitFolderName = (value: string) => {
@@ -712,8 +713,8 @@ export function ObjectListPanel({
           if ((e.shiftKey || e.ctrlKey || e.metaKey) && !(e.target instanceof HTMLInputElement)) e.preventDefault();
         }}
         onClick={(e) => {
-          // The folder's row selects all it holds; Ctrl, Cmd, Shift or Select multiple adds them, or takes them out again.
-          const ids = all.map((shape) => shape.id);
+          // The folder's row selects what it lists; Ctrl, Cmd, Shift or Select multiple adds them, or takes them out again.
+          const ids = members.map((shape) => shape.id);
           const adding = e.ctrlKey || e.metaKey || e.shiftKey || multiSelect;
           const next = !adding ? ids : allSelected ? selectedIds.filter((id) => !ids.includes(id)) : [...selectedIds.filter((id) => !ids.includes(id)), ...ids];
           onSelectShape(next, "replace");
