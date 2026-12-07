@@ -175,7 +175,8 @@ export function backupStatus({ folder, automaticWhen, folderStale, urgency }: {
 }): BackupStatus {
   const folderReady = typeof folder === "object" && folder.permission === "granted";
   if (folderReady && automaticWhen !== "") return folderStale ? "problem" : "active";
-  if (typeof folder === "object") return "problem";
+  // A folder just chosen, its first backup not written yet, is no problem of its own.
+  if (typeof folder === "object" && !folderReady) return "problem";
   return urgency === "overdue" || urgency === "urgent" ? "problem" : null;
 }
 

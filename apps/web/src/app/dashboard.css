@@ -748,3 +748,27 @@ html[data-theme="dark"] .backup-status-popover {
 html[data-theme="dark"] .backup-status-popover > strong {
   color: #7cc48f;
 }
+
+/* On a phone the shield stays a shield: its name is left to screen readers, the switches may wrap, and the bubble
+   spans the bar instead of reaching out of the window from the button's edge. */
+@media (max-width: 520px) {
+  .dashboard-topbar-actions {
+    flex-wrap: wrap;
+    justify-content: flex-end;
+  }
+
+  .backup-status-button.problem span {
+    display: none;
+  }
+
+  .backup-status {
+    position: static;
+  }
+
+  .backup-status-popover {
+    top: 100%;
+    left: 9px;
+    right: 9px;
+    width: auto;
+  }
+}

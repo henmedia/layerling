@@ -194,13 +194,13 @@ export function fullBackupDue(options: { lastFullBackup: number | null; designs:
 /**
  * The backup folder is chosen and allowed, but nothing has been written into it for a day although designs changed
  * since (a drive that is gone, full or read-only): the start page warns instead of showing the backup as active.
- * Before the first folder backup (`lastFolderBackup` null) the usual notices speak, not this one.
+ * Only once a try of this visit has failed (`failed`): after a day away the backup due is simply written first. Before the first folder backup (`lastFolderBackup` null) the usual notices speak, not this one.
  */
 export const FOLDER_BACKUP_STALE_MS = DAY_MS;
 
-export function folderBackupStale(options: { lastFolderBackup: number | null; designs: ReadonlyArray<{ updatedAt: number }>; now: number }) {
-  const { lastFolderBackup, designs, now } = options;
-  if (lastFolderBackup === null) return false;
+export function folderBackupStale(options: { lastFolderBackup: number | null; failed: boolean; designs: ReadonlyArray<{ updatedAt: number }>; now: number }) {
+  const { lastFolderBackup, failed, designs, now } = options;
+  if (!failed || lastFolderBackup === null) return false;
   return now - lastFolderBackup >= FOLDER_BACKUP_STALE_MS && designs.some((design) => design.updatedAt > lastFolderBackup);
 }
 

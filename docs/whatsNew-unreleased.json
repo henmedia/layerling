@@ -158,5 +158,26 @@
     "guide": {
       "section": "sketchCorners"
     }
+  },
+  {
+    "topic": {
+      "de": "Startseite",
+      "en": "Start page",
+      "ar": "صفحة البداية"
+    },
+    "title": {
+      "de": "Ruhigere Startseite: ein Schild für die Sicherung",
+      "en": "A calmer start page: a shield for the backup",
+      "ar": "صفحة بداية أهدأ: درع للنسخ الاحتياطي"
+    },
+    "body": {
+      "de": "Läuft die Sicherung in deinen Ordner, steht statt der Zeile nur noch ein grüner Schild neben den Einstellungen; ein Klick zeigt die Zeit der letzten Sicherung. Braucht sie Aufmerksamkeit, wird der Schild rot und die Warnung erscheint über den Entwürfen. Die Fußleiste steht jetzt am unteren Fensterrand.",
+      "en": "While the backup into your folder runs, a green shield beside Settings replaces the line; a click shows the time of the last backup. When something needs attention, the shield turns red and the warning shows above the designs. The footer now stands at the bottom of the window.",
+      "ar": "ما دام النسخ الاحتياطي في مجلدك يعمل، يحل درع أخضر بجوار الإعدادات محل السطر، وبنقرة يظهر وقت آخر نسخة. وعندما يحتاج الأمر إلى انتباهك يصبح الدرع أحمر ويظهر التحذير فوق التصاميم. ويقف تذييل الصفحة الآن أسفل النافذة."
+    },
+    "guide": {
+      "chapter": "files",
+      "section": "yourBackup"
+    }
   }
 ]

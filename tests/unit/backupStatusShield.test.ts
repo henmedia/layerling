@@ -21,13 +21,15 @@ describe("a folder that takes no backup any more", () => {
   it("is stale after a day without a backup while designs changed", () => {
     const last = now - FOLDER_BACKUP_STALE_MS;
     expect(FOLDER_BACKUP_STALE_MS).toBe(DAY_MS);
-    expect(folderBackupStale({ lastFolderBackup: last, designs: [{ updatedAt: last + 1 }], now })).toBe(true);
+    expect(folderBackupStale({ lastFolderBackup: last, designs: [{ updatedAt: last + 1 }], now, failed: true })).toBe(true);
+    // After a day away nothing has failed yet: the backup due is written first.
+    expect(folderBackupStale({ lastFolderBackup: last, designs: [{ updatedAt: last + 1 }], now, failed: false })).toBe(false);
   });
 
   it("is not stale within the day, without changes, or before its first backup", () => {
-    expect(folderBackupStale({ lastFolderBackup: now - FOLDER_BACKUP_STALE_MS + 1, designs: [{ updatedAt: now }], now })).toBe(false);
-    expect(folderBackupStale({ lastFolderBackup: now - 3 * DAY_MS, designs: [{ updatedAt: now - 4 * DAY_MS }], now })).toBe(false);
-    expect(folderBackupStale({ lastFolderBackup: null, designs: [{ updatedAt: now }], now })).toBe(false);
+    expect(folderBackupStale({ lastFolderBackup: now - FOLDER_BACKUP_STALE_MS + 1, designs: [{ updatedAt: now }], now, failed: true })).toBe(false);
+    expect(folderBackupStale({ lastFolderBackup: now - 3 * DAY_MS, designs: [{ updatedAt: now - 4 * DAY_MS }], now, failed: true })).toBe(false);
+    expect(folderBackupStale({ lastFolderBackup: null, designs: [{ updatedAt: now }], now, failed: true })).toBe(false);
   });
 });
 
@@ -39,6 +41,11 @@ describe("the shield's state", () => {
   it("is a problem when the folder takes none any more or the browser asks for it again", () => {
     expect(backupStatus({ folder, automaticWhen: "Dec 5, 14:10", folderStale: true, urgency: "changed" })).toBe("problem");
     expect(backupStatus({ folder: { name: "LAYERLING", permission: "prompt" }, automaticWhen: "", folderStale: false, urgency: "changed" })).toBe("problem");
+  });
+
+  it("is quiet for a folder just chosen, its first backup not written yet", () => {
+    expect(backupStatus({ folder, automaticWhen: "", folderStale: false, urgency: "changed" })).toBeNull();
+    expect(backupStatus({ folder, automaticWhen: "", folderStale: false, urgency: "urgent" })).toBe("problem");
   });
 
   it("is a problem when the last backup lies too far back, and quiet otherwise", () => {
