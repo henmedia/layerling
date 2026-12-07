@@ -106,7 +106,7 @@ summary: 對選定的邊做倒角或圓角，為盒子、杯子與殼體抽出�
 
 改為前面開口的盒子同樣可以加階，就像書架或娃娃屋：只有一個側面開口，或相對的兩個側面開口，頂部封閉。這時階沿著剩下的牆延伸，並與開口的一側齊平，板從那裡水平推入。因此每一階都保持完整寬度，{{ui:shell.shelfCount}} 最多可到 20。每階都必須比頂部內側低至少 1 mm。
 
-**{{ui:shell.openWall}}:** {{ui:shell.openWallHint}} {{ui:shell.openWallOnHint}} {{ui:shell.openWallFloorHint}} {{ui:shell.openWallExcludesHint}}
+**{{ui:shell.openWall}}:** {{ui:shell.openWallHint}} {{ui:shell.openWallOnHint}} {{ui:shell.openWallFloorHint}} {{ui:shell.openWallExcludesHint}} **{{ui:shell.openWallSupportFree}}:** {{ui:shell.openWallSupportFreeHint}}
 
 ![結果：壁厚 3 mm、頂部開口的殼體。](shot:hollow-result)
 

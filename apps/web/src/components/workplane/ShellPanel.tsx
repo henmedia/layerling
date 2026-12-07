@@ -973,6 +973,17 @@ export function ShellPanel({
                   {t("shell.openWallShuffle")}
                 </button>
               </div>
+              <label className="edge-modifier-field offset-copy">
+                <input
+                  type="checkbox"
+                  checked={openWall.supportFree === true}
+                  disabled={busy}
+                  data-testid="shell-open-wall-support-free"
+                  onChange={(event) => onOpenWallChange({ ...openWall, supportFree: event.target.checked || undefined })}
+                />
+                <span>{t("shell.openWallSupportFree")}</span>
+              </label>
+              {openWall.supportFree ? <span className="shell-openings-summary">{t("shell.openWallSupportFreeHint")}</span> : null}
             </>
           ) : null}
           <span className="shell-openings-summary">{openWall ? `${t("shell.openWallOnHint")} ${t("shell.openWallFloorHint")} ${t("shell.openWallExcludesHint")}` : t("shell.openWallHint")}</span>

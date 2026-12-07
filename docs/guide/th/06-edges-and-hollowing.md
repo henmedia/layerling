@@ -106,7 +106,7 @@ summary: การลบมุมเฉียงและลบมุมโค�
 
 กล่องที่เปิดด้านหน้าแทนก็สามารถใส่สันรองรับได้เช่นกัน อย่างเช่นตู้หนังสือหรือบ้านตุ๊กตา โดยเปิดด้านข้างเพียงด้านเดียว หรือเปิดสองด้านที่อยู่ตรงข้ามกัน และปิดด้านบนไว้ สันรองรับจะพาดไปตามผนังที่เหลือและสิ้นสุดเสมอกับขอบด้านที่เปิด เพื่อให้สอดแผ่นชั้นวางเข้าไปในแนวนอนจากด้านนั้นได้ ดังนั้นสันทุกชั้นจึงมีความกว้างเต็มเท่ากันทั้งหมด และ {{ui:shell.shelfCount}} จะปรับได้สูงสุดถึง 20 ชั้น สันทุกชั้นต้องอยู่ต่ำกว่าผิวด้านในของด้านบนอย่างน้อย 1 mm
 
-**{{ui:shell.openWall}}:** {{ui:shell.openWallHint}} {{ui:shell.openWallOnHint}} {{ui:shell.openWallFloorHint}} {{ui:shell.openWallExcludesHint}}
+**{{ui:shell.openWall}}:** {{ui:shell.openWallHint}} {{ui:shell.openWallOnHint}} {{ui:shell.openWallFloorHint}} {{ui:shell.openWallExcludesHint}} **{{ui:shell.openWallSupportFree}}:** {{ui:shell.openWallSupportFreeHint}}
 
 ![ผลลัพธ์: ชิ้นงานกลวงที่มีผนังหนา 3 mm และเปิดด้านบน](shot:hollow-result)
 

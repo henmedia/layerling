@@ -1400,6 +1400,8 @@ export const MESSAGES_RO: Partial<Record<MessageKey, string>> = {
   "shell.openWallCell": "Dimensiunea celulei",
   "shell.openWallWeb": "Nervura dintre celule",
   "shell.openWallShuffle": "Altă așezare",
+  "shell.openWallSupportFree": "Imprimabil fără suporturi",
+  "shell.openWallSupportFreeHint": "Fiecare celulă primește un vârf sus, ca o gaură în formă de picătură: nimic deasupra unei celule nu este mai plat de 45°, așa că peretele se imprimă fără suporturi. Celulele devin puțin mai mici; nervurile rămân la fel.",
   "shell.openWallHint": "Celule prin tot peretele, ca la o vază ajurată, pe orice corp: un felinar, un abajur, un ou cu o scenă înăuntru.",
   "shell.openWallOnHint": "Celulele sunt așezate pe exteriorul corpului și tăiate prin perete; o latură deschisă păstrează o margine plină. Corpul devine o plasă, iar Anulează îl readuce pe cel închis.",
   "shell.openWallFloorHint": "Partea de jos pe care stă corpul rămâne închisă, ca primul strat să se imprime întreg.",

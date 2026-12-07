@@ -6420,6 +6420,8 @@ export const MESSAGES_SL: Partial<Record<MessageKey, string>> = {
   "shell.openWallCell": "Velikost celic",
   "shell.openWallWeb": "Mostiček med celicami",
   "shell.openWallShuffle": "Druga razporeditev",
+  "shell.openWallSupportFree": "Natisljivo brez podpor",
+  "shell.openWallSupportFreeHint": "Vsaka celica dobi zgoraj konico, kot luknja v obliki kapljice: nič nad celico ni bolj položno od 45°, zato se stena natisne brez podpor. Celice postanejo malo manjše; mostički ostanejo enaki.",
   "shell.openWallHint": "Celice skozi vso steno, kot pri predrti vazi, na katerem koli telesu: svetilka, senčnik, jajce s prizorom v notranjosti.",
   "shell.openWallOnHint": "Celice se razporedijo po zunanjosti telesa in prerežejo steno; odprta stran ohrani poln rob. Telo postane mreža, Razveljavi pa vrne zaprto.",
   "shell.openWallFloorHint": "Spodnja stran, na kateri telo stoji, ostane zaprta, da se prva plast natisne cela.",

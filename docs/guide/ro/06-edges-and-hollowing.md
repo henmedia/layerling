@@ -106,7 +106,7 @@ Când partea de sus este singura latură deschisă, {{ui:shell.shelf}} pune un p
 
 O cutie deschisă în față acceptă și ea praguri, ca o bibliotecă sau o casă de păpuși: cu o latură ca unică latură deschisă, sau cu două laturi opuse, și cu partea de sus închisă. Pragurile merg atunci de-a lungul pereților rămași și se termină la același nivel cu latura deschisă, iar plăcile alunecă de acolo drept. Astfel fiecare prag păstrează lățimea completă, iar {{ui:shell.shelfCount}} urcă până la 20. Fiecare prag trebuie să se afle cu cel puțin 1 mm sub interiorul părții de sus.
 
-**{{ui:shell.openWall}}:** {{ui:shell.openWallHint}} {{ui:shell.openWallOnHint}} {{ui:shell.openWallFloorHint}} {{ui:shell.openWallExcludesHint}}
+**{{ui:shell.openWall}}:** {{ui:shell.openWallHint}} {{ui:shell.openWallOnHint}} {{ui:shell.openWallFloorHint}} {{ui:shell.openWallExcludesHint}} **{{ui:shell.openWallSupportFree}}:** {{ui:shell.openWallSupportFreeHint}}
 
 ![Rezultatul: o carcasă cu perete de 3 mm, deschisă sus.](shot:hollow-result)
 

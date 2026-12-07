@@ -1408,6 +1408,8 @@ export const MESSAGES_JA: Partial<Record<MessageKey, string>> = {
   "shell.openWallCell": "セルの大きさ",
   "shell.openWallWeb": "セル間のブリッジ",
   "shell.openWallShuffle": "別の配置",
+  "shell.openWallSupportFree": "サポートなしで印刷可能",
+  "shell.openWallSupportFreeHint": "各セルの上部を涙型の穴のように尖らせます。セルの上で 45° より平らな部分がなくなり、壁はサポートなしで印刷できます。セルは少し小さくなり、セル間の桟はそのままです。",
   "shell.openWallHint": "透かしの花瓶のように壁を貫くセルを、どんな形にも：ランタン、ランプシェード、中に情景を入れた卵。",
   "shell.openWallOnHint": "セルはボディの外側に並べられ、壁を貫いて切り抜かれます。開いた面にはしっかりした縁が残ります。ボディはメッシュになり、元に戻すと閉じたボディに戻ります。",
   "shell.openWallFloorHint": "ボディが置かれる底面は閉じたままなので、最初の層が欠けずに印刷されます。",

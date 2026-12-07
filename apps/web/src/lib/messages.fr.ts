@@ -1402,6 +1402,8 @@ export const MESSAGES_FR: Partial<Record<MessageKey, string>> = {
   "shell.openWallCell": "Taille des cellules",
   "shell.openWallWeb": "Bande entre les cellules",
   "shell.openWallShuffle": "Autre disposition",
+  "shell.openWallSupportFree": "Imprimable sans supports",
+  "shell.openWallSupportFreeHint": "Chaque cellule reçoit une pointe en haut, comme un trou en goutte d'eau : rien au-dessus d'une cellule n'est plus plat que 45°, donc la paroi s'imprime sans supports. Les cellules rapetissent un peu ; les nervures restent telles quelles.",
   "shell.openWallHint": "Des cellules à travers toute la paroi, comme sur un vase ajouré, sur n'importe quel corps : une lanterne, un abat-jour, un œuf avec une scène à l'intérieur.",
   "shell.openWallOnHint": "Les cellules sont posées sur l'extérieur du corps et traversent la paroi ; un côté ouvert garde un bord plein. Le corps devient un maillage, et Annuler rend le corps fermé.",
   "shell.openWallFloorHint": "Le dessous sur lequel le corps repose reste fermé, pour une première couche entière.",

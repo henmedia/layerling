@@ -1412,6 +1412,8 @@ export const MESSAGES_EN = {
   "shell.openWallCell": "Cell size",
   "shell.openWallWeb": "Web between the cells",
   "shell.openWallShuffle": "Another layout",
+  "shell.openWallSupportFree": "Printable without supports",
+  "shell.openWallSupportFreeHint": "Every cell gets a pointed top, as a teardrop hole has: nothing above a cell is flatter than 45°, so the wall prints without supports. The cells get a little smaller; the webs stay as they are.",
   "shell.openWallHint": "Cells right through the wall, as on an open vase, on any body: a lantern, a lampshade, an egg with a scene inside.",
   "shell.openWallOnHint": "The cells are laid over the outside of the body and cut through the wall; an open side keeps a solid rim. The body becomes a mesh, and Undo gives back the closed one.",
   "shell.openWallFloorHint": "The bottom the body stands on stays closed, so it prints with a whole first layer.",

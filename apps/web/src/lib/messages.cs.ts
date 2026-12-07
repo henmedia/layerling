@@ -1613,6 +1613,8 @@ export const MESSAGES_CS: Record<MessageKey, string> = {
   "shell.openWallCell": "Velikost buněk",
   "shell.openWallWeb": "Můstek mezi buňkami",
   "shell.openWallShuffle": "Jiné rozložení",
+  "shell.openWallSupportFree": "Tisknutelné bez podpor",
+  "shell.openWallSupportFreeHint": "Každá buňka dostane nahoře špičku jako otvor ve tvaru kapky: nic nad buňkou není plošší než 45°, takže se stěna vytiskne bez podpor. Buňky se trochu zmenší, můstky zůstanou stejné.",
   "shell.openWallHint": "Buňky skrz celou stěnu, jako u prolamované vázy, na libovolném tělese: lucerna, stínidlo, vajíčko se scénou uvnitř.",
   "shell.openWallOnHint": "Buňky se rozloží po vnější straně tělesa a prořežou stěnu; otevřená strana si ponechá plný okraj. Těleso se stane sítí a Zpět vrátí uzavřené.",
   "shell.openWallFloorHint": "Spodek, na kterém těleso stojí, zůstane zavřený, aby se první vrstva vytiskla celá.",

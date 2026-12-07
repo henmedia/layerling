@@ -1368,6 +1368,8 @@ export const MESSAGES_ZH_CN: Partial<Record<MessageKey, string>> = {
   "shell.openWallCell": "单元大小",
   "shell.openWallWeb": "单元之间的筋",
   "shell.openWallShuffle": "换一种排布",
+  "shell.openWallSupportFree": "无需支撑即可打印",
+  "shell.openWallSupportFreeHint": "每个单元格顶部变尖，像水滴形孔一样：单元格上方没有比 45° 更平的部分，因此壁无需支撑即可打印。单元格会稍微变小，格间的筋保持不变。",
   "shell.openWallHint": "像镂空花瓶那样贯穿整面壁的单元，可用于任何物体：灯笼、灯罩、里面放一个场景的蛋。",
   "shell.openWallOnHint": "单元铺在物体外表面上并穿透壁；开口的一侧保留一圈实心边缘。物体会变成网格，撤销可恢复封闭的物体。",
   "shell.openWallFloorHint": "物体立在上面的底部保持封闭，第一层可以完整打印。",

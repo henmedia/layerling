@@ -1400,6 +1400,8 @@ export const MESSAGES_FI: Partial<Record<MessageKey, string>> = {
   "shell.openWallCell": "Solun koko",
   "shell.openWallWeb": "Kannas solujen välissä",
   "shell.openWallShuffle": "Toinen järjestys",
+  "shell.openWallSupportFree": "Tulostettavissa ilman tukia",
+  "shell.openWallSupportFreeHint": "Jokainen solu saa ylös kärjen kuin pisaranmuotoinen reikä: mikään solun yläpuolella ei ole loivempi kuin 45°, joten seinä tulostuu ilman tukia. Solut pienenevät hieman, väliseinät pysyvät ennallaan.",
   "shell.openWallHint": "Solut seinän läpi kuten avoimessa maljakossa, missä tahansa kappaleessa: lyhty, lampunvarjostin, muna, jonka sisällä on pienoismaisema.",
   "shell.openWallOnHint": "Solut asetetaan kappaleen ulkopinnalle ja leikataan seinän läpi; avoin sivu säilyttää umpinaisen reunan. Kappaleesta tulee verkko, ja Kumoa palauttaa umpinaisen.",
   "shell.openWallFloorHint": "Alapinta, jonka varassa kappale seisoo, pysyy umpinaisena, jotta ensimmäinen kerros tulostuu kokonaisena.",

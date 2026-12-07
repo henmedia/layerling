@@ -106,7 +106,7 @@ Dengan bahagian atas sebagai satu-satunya sisi yang terbuka, {{ui:shell.shelf}} 
 
 Kotak yang terbuka di bahagian hadapan juga boleh menggunakan bibir ini, seperti rak buku atau rumah anak patung: dengan satu sisi sebagai satu-satunya sisi terbuka, atau dua sisi yang bertentangan antara satu sama lain, dan bahagian atas tertutup. Bibir kemudiannya berjalan sepanjang dinding yang tinggal dan berakhir rata dengan sisi terbuka, dan plat boleh diselitkan secara mendatar dari situ. Jadi setiap bibir mengekalkan lebar penuhnya, dan {{ui:shell.shelfCount}} boleh mencapai sehingga 20. Setiap bibir mesti terletak sekurang-kurangnya 1 mm di bawah permukaan dalam bahagian atas.
 
-**{{ui:shell.openWall}}:** {{ui:shell.openWallHint}} {{ui:shell.openWallOnHint}} {{ui:shell.openWallFloorHint}} {{ui:shell.openWallExcludesHint}}
+**{{ui:shell.openWall}}:** {{ui:shell.openWallHint}} {{ui:shell.openWallOnHint}} {{ui:shell.openWallFloorHint}} {{ui:shell.openWallExcludesHint}} **{{ui:shell.openWallSupportFree}}:** {{ui:shell.openWallSupportFreeHint}}
 
 ![Hasilnya: cangkerang dengan dinding 3 mm, terbuka di bahagian atas.](shot:hollow-result)
 

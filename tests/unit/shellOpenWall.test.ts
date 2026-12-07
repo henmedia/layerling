@@ -98,3 +98,61 @@ describe("seeds and cells on a flat plate", () => {
     for (const corner of cells.flat()) expect(corner[1]).toBeLessThanOrEqual(38 + 1e-6);
   });
 });
+
+// Discussion #2499: an open wall that prints without supports.
+describe("cells with a pointed top", () => {
+  // A wall standing up, 100 by 80 mm, facing the front.
+  const wall: MeshData = { name: "wall", vertices: [[0, 0, 0], [100, 0, 0], [100, 80, 0], [0, 80, 0]], faces: [[0, 1, 2], [0, 2, 3]] };
+  const box = { min: [0, 0, -3] as Vec3, max: [100, 80, 0] as Vec3 };
+
+  // Seen face on, nothing above the cell is flatter than 45 degrees: every corner lies below the two 45-degree lines
+  // through the highest corner, so each edge of the cell's top rises or falls at least as steeply as they do.
+  const flatTops = (cells: Vec3[][]) => cells.filter((corners) => {
+    const top = corners.reduce((best, p) => (p[1] > best[1] ? p : best));
+    return corners.some((p) => top[1] - p[1] < Math.abs(top[0] - p[0]) - 1e-6);
+  }).length;
+
+  it("keeps the setting only when it is switched on", () => {
+    expect(normalizeShellOpenWall({ supportFree: true })).toEqual({ cell: 12, web: 2.5, seed: 1, supportFree: true });
+    expect(normalizeShellOpenWall({ supportFree: false })).toEqual({ cell: 12, web: 2.5, seed: 1 });
+  });
+
+  it("gives every cell of a standing wall a top no flatter than 45 degrees", () => {
+    for (const seed of [1, 2, 3]) {
+      const settings = { cell: 10, web: 2, seed };
+      const seeds = openWallSeeds(wall, settings);
+      const plain = openWallCells(seeds, settings, box, 4);
+      const pointed = openWallCells(seeds, { ...settings, supportFree: true }, box, 4);
+      // Voronoi cells as they are have flat tops; with the setting none is left, and no cell is lost.
+      expect(flatTops(plain)).toBeGreaterThan(0);
+      expect(flatTops(pointed)).toBe(0);
+      expect(pointed.length).toBe(plain.length);
+    }
+  });
+
+  it("only makes the cells smaller, so the bars keep their width", () => {
+    const settings = { cell: 10, web: 2, seed: 4 };
+    const seeds = openWallSeeds(wall, settings);
+    const plain = openWallCells(seeds, settings, box, 4);
+    const pointed = openWallCells(seeds, { ...settings, supportFree: true }, box, 4);
+    pointed.forEach((corners, index) => {
+      const xs = plain[index].map((p) => p[0]), ys = plain[index].map((p) => p[1]);
+      for (const [x, y] of corners) {
+        expect(x).toBeGreaterThanOrEqual(Math.min(...xs) - 1e-6);
+        expect(x).toBeLessThanOrEqual(Math.max(...xs) + 1e-6);
+        expect(y).toBeLessThanOrEqual(Math.max(...ys) + 1e-6);
+      }
+      // A good part of each opening stays open.
+      const height = (list: Vec3[]) => Math.max(...list.map((p) => p[1])) - Math.min(...list.map((p) => p[1]));
+      expect(height(corners)).toBeGreaterThan(height(plain[index]) * 0.4);
+    });
+  });
+
+  it("leaves the cells of a wall lying flat as they are", () => {
+    const plate: MeshData = { name: "plate", vertices: [[0, 0, 0], [100, 0, 0], [100, 0, 100], [0, 0, 100]], faces: [[0, 2, 1], [0, 3, 2]] };
+    const settings = { cell: 10, web: 2, seed: 5 };
+    const seeds = openWallSeeds(plate, settings);
+    const flatBox = { min: [0, -3, 0] as Vec3, max: [100, 0, 100] as Vec3 };
+    expect(openWallCells(seeds, { ...settings, supportFree: true }, flatBox, 4)).toEqual(openWallCells(seeds, settings, flatBox, 4));
+  });
+});

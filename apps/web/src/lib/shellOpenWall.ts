@@ -25,6 +25,11 @@ export type ShellOpenWall = {
   web: number;
   /** Which of the random layouts: the same number gives the same cells again. */
   seed: number;
+  /**
+   * Printable without supports (Discussion #2499): every cell gets a pointed top, so that nothing above a cell is flatter
+   * than 45 degrees, much like a teardrop hole. Left out for cells as they are.
+   */
+  supportFree?: boolean;
 };
 
 export const DEFAULT_SHELL_OPEN_WALL: ShellOpenWall = { cell: 12, web: 2.5, seed: 1 };
@@ -51,7 +56,7 @@ export function normalizeShellOpenWall(value: Partial<ShellOpenWall> | null | un
   const cell = Math.min(SHELL_OPEN_WALL_MAX_CELL, Math.max(SHELL_OPEN_WALL_MIN_CELL, number(value.cell, DEFAULT_SHELL_OPEN_WALL.cell)));
   const web = Math.min(SHELL_OPEN_WALL_MAX_WEB, cell * 0.6, Math.max(SHELL_OPEN_WALL_MIN_WEB, number(value.web, DEFAULT_SHELL_OPEN_WALL.web)));
   const seed = Math.min(SHELL_OPEN_WALL_MAX_SEED, Math.max(1, Math.round(number(value.seed, DEFAULT_SHELL_OPEN_WALL.seed))));
-  return { cell, web, seed };
+  return { cell, web, seed, ...(value.supportFree === true ? { supportFree: true } : {}) };
 }
 
 export type OpenWallSeed = { point: Vec3; normal: Vec3 };
@@ -200,6 +205,55 @@ export function clipConvex(faces: Face[], normal: Vec3, offset: number): Face[] 
   return kept;
 }
 
+/** Up in the editor's world: the build plate is the x-z plane. */
+const UP: Vec3 = [0, 1, 0];
+
+/**
+ * The top of a cell's block made pointed (Discussion #2499), so that the hole it cuts needs no supports: two roof planes
+ * at 45 degrees, one rising to each side along the wall, meet at a peak on the cell's top and cut off what lies above
+ * them. Seen face on, the cell keeps its steep sides and loses its flat top, as a teardrop hole does; the peak stands
+ * where the two 45-degree lines that just touch the cell would meet, so a cell that is pointed already stays as it is.
+ * The cell only ever becomes smaller, so the bars between the cells keep their width. `part` is the part of the block in
+ * the wall, which the peak is measured on, and `wallNormal` the outward normal of the wall at the cell. A wall lying
+ * nearly flat has no ceiling over its holes and is left alone.
+ */
+export function pointedCellTop(faces: Face[], part: Face[], wallNormal: Vec3): Face[] {
+  const along = cross(UP, wallNormal);
+  const run = length(along);
+  if (run < 0.25 || faces.length === 0) return faces;
+  // Across the wall (horizontal) and up: the cell as seen face on.
+  const side = scaled(along, 1 / run);
+  const flat = (part.length > 0 ? part : faces).flat().map((p) => [dot(side, p), p[1]] as const);
+  let rightRoof = -Infinity, leftRoof = -Infinity;
+  for (const [across, up] of flat) {
+    rightRoof = Math.max(rightRoof, up + across);
+    leftRoof = Math.max(leftRoof, up - across);
+  }
+  // Where the two touching 45-degree lines meet, and the height of the cell's top there: the peak. A cell's top can sink
+  // a little from the outside of a curved wall to its inside, and its height at any one place is highest somewhere
+  // between, so the lower of the two ends is taken: then no flat bit is left at the peak on either side of the wall.
+  const peakAcross = (rightRoof - leftRoof) / 2;
+  const depths = (part.length > 0 ? part : faces).flat().map((p) => dot(wallNormal, p));
+  const outside = Math.max(...depths), inside = Math.min(...depths);
+  let peak = Infinity;
+  for (const end of [outside, inside]) {
+    const section = flat.filter((_, index) => Math.abs(depths[index] - end) < 1e-6);
+    let top = -Infinity;
+    for (const [a0, u0] of section) {
+      for (const [a1, u1] of section) {
+        if (a0 > peakAcross || a1 < peakAcross) continue;
+        top = Math.max(top, a1 - a0 < 1e-9 ? Math.max(u0, u1) : u0 + ((peakAcross - a0) / (a1 - a0)) * (u1 - u0));
+      }
+    }
+    if (top > -Infinity) peak = Math.min(peak, top);
+  }
+  if (!Number.isFinite(peak)) return faces;
+  const rising: Vec3 = scaled([-side[0], 1 - side[1], -side[2]], Math.SQRT1_2);
+  const falling: Vec3 = scaled([side[0], 1 + side[1], side[2]], Math.SQRT1_2);
+  const cut = clipConvex(faces, rising, (peak - peakAcross) * Math.SQRT1_2);
+  return cut.length === 0 ? cut : clipConvex(cut, falling, (peak + peakAcross) * Math.SQRT1_2);
+}
+
 function boxFaces(box: Box): Face[] {
   const [x0, y0, z0] = box.min;
   const [x1, y1, z1] = box.max;
@@ -265,6 +319,11 @@ export function openWallCells(seeds: readonly OpenWallSeed[], settings: ShellOpe
     for (const [normal, offset] of rims) {
       if (faces.length === 0) break;
       faces = clipConvex(faces, normal, offset - settings.web);
+    }
+    if (faces.length > 0 && settings.supportFree && length(seed.normal) > 0.5) {
+      // The peak is measured on the part of the block inside the body, not on the part reaching out into the air.
+      const inWall = clipConvex(faces, seed.normal, dot(seed.normal, seed.point));
+      faces = pointedCellTop(faces, inWall, seed.normal);
     }
     if (faces.length === 0) continue;
     const corners: Vec3[] = [];

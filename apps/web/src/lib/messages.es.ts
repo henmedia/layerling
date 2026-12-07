@@ -1491,6 +1491,8 @@ export const MESSAGES_ES: Partial<Record<MessageKey, string>> = {
   "shell.openWallCell": "Tamaño de celda",
   "shell.openWallWeb": "Puente entre las celdas",
   "shell.openWallShuffle": "Otra disposición",
+  "shell.openWallSupportFree": "Imprimible sin soportes",
+  "shell.openWallSupportFreeHint": "Cada celda recibe una punta arriba, como un agujero en forma de gota: nada sobre una celda es más plano que 45°, así que la pared se imprime sin soportes. Las celdas se hacen algo más pequeñas; los puentes quedan igual.",
   "shell.openWallHint": "Celdas que atraviesan toda la pared, como en un jarrón calado, en cualquier cuerpo: un farol, una pantalla de lámpara, un huevo con una escena dentro.",
   "shell.openWallOnHint": "Las celdas se reparten por el exterior del cuerpo y atraviesan la pared; un lado abierto conserva un borde macizo. El cuerpo pasa a ser una malla, y Deshacer devuelve el cuerpo cerrado.",
   "shell.openWallFloorHint": "La base sobre la que se apoya el cuerpo queda cerrada, para que la primera capa se imprima entera.",

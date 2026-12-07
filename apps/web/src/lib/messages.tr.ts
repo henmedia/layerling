@@ -1400,6 +1400,8 @@ export const MESSAGES_TR: Partial<Record<MessageKey, string>> = {
   "shell.openWallCell": "Hücre boyutu",
   "shell.openWallWeb": "Hücreler arası köprü",
   "shell.openWallShuffle": "Başka bir dizilim",
+  "shell.openWallSupportFree": "Destek olmadan basılabilir",
+  "shell.openWallSupportFreeHint": "Her hücrenin üstü damla biçimli bir delik gibi sivrilir: hücrenin üstünde hiçbir şey 45°'den daha yatık değildir, böylece duvar destek olmadan basılır. Hücreler biraz küçülür; aradaki köprüler aynı kalır.",
   "shell.openWallHint": "Delikli vazodaki gibi duvarın tamamından geçen hücreler, her gövdede: bir fener, bir abajur, içinde bir sahne olan bir yumurta.",
   "shell.openWallOnHint": "Hücreler gövdenin dış yüzüne yayılır ve duvarı keser; açık bir yan dolu bir kenar korur. Gövde bir ağa dönüşür, Geri al kapalı gövdeyi geri getirir.",
   "shell.openWallFloorHint": "Gövdenin üzerinde durduğu alt kısım kapalı kalır, böylece ilk katman eksiksiz basılır.",

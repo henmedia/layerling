@@ -106,7 +106,7 @@ Con la parte superiore come unico lato aperto, {{ui:shell.shelf}} crea un bordo 
 
 Anche una scatola aperta invece sul davanti riceve i bordi, come una libreria o una casa delle bambole: con un lato come unico lato aperto, oppure due lati opposti, e la parte superiore chiusa. I bordi corrono allora lungo le pareti rimaste e finiscono a filo del lato aperto, e le lastre si infilano in piano da lì. Così ogni bordo mantiene tutta la larghezza, e {{ui:shell.shelfCount}} arriva fino a 20. Ogni bordo deve stare almeno 1 mm sotto l'interno della parte superiore.
 
-**{{ui:shell.openWall}}:** {{ui:shell.openWallHint}} {{ui:shell.openWallOnHint}} {{ui:shell.openWallFloorHint}} {{ui:shell.openWallExcludesHint}}
+**{{ui:shell.openWall}}:** {{ui:shell.openWallHint}} {{ui:shell.openWallOnHint}} {{ui:shell.openWallFloorHint}} {{ui:shell.openWallExcludesHint}} **{{ui:shell.openWallSupportFree}}:** {{ui:shell.openWallSupportFreeHint}}
 
 ![Il risultato: un guscio con pareti spesse 3 mm e apertura superiore.](shot:hollow-result)
 

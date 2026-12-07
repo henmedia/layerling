@@ -1411,6 +1411,8 @@ export const MESSAGES_NL: Record<MessageKey, string> = {
   "shell.openWallCell": "Celgrootte",
   "shell.openWallWeb": "Brug tussen de cellen",
   "shell.openWallShuffle": "Andere indeling",
+  "shell.openWallSupportFree": "Printbaar zonder steunen",
+  "shell.openWallSupportFreeHint": "Elke cel krijgt bovenaan een punt, zoals een druppelvormig gat: niets boven een cel is vlakker dan 45°, dus de wand print zonder steunen. De cellen worden iets kleiner; de stegen blijven zoals ze zijn.",
   "shell.openWallHint": "Cellen dwars door de hele wand, zoals bij een opengewerkte vaas, op elk lichaam: een lantaarn, een lampenkap, een ei met een tafereel erin.",
   "shell.openWallOnHint": "De cellen worden over de buitenkant van het lichaam gelegd en door de wand gesneden; een open zijde houdt een dichte rand. Het lichaam wordt een mesh, en Ongedaan maken geeft het gesloten lichaam terug.",
   "shell.openWallFloorHint": "De onderkant waarop het lichaam staat blijft dicht, zodat de eerste laag heel wordt geprint.",

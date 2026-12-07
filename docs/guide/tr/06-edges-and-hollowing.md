@@ -106,7 +106,7 @@ Açık kalan tek yüzey üst olduğunda, {{ui:shell.shelf}} örneğin bir raf ve
 
 Ön tarafı açık bir kutu da kitaplık veya bebek evi gibi bu çıkıntıları alabilir: yalnızca bir yan yüzeyi açık ya da karşılıklı iki yan yüzeyi açık ve üstü kapalı olduğunda. Bu durumda çıkıntılar kalan duvarlar boyunca uzanır ve açık tarafla sıfırlanarak biter; plakalar da oradan yatay olarak içeri kaydırılır. Bu nedenle her çıkıntı tam genişliğini korur ve {{ui:shell.shelfCount}} 20'ye kadar çıkabilir. Her çıkıntı tavanın iç yüzeyinin en az 1 mm altında bulunmalıdır.
 
-**{{ui:shell.openWall}}:** {{ui:shell.openWallHint}} {{ui:shell.openWallOnHint}} {{ui:shell.openWallFloorHint}} {{ui:shell.openWallExcludesHint}}
+**{{ui:shell.openWall}}:** {{ui:shell.openWallHint}} {{ui:shell.openWallOnHint}} {{ui:shell.openWallFloorHint}} {{ui:shell.openWallExcludesHint}} **{{ui:shell.openWallSupportFree}}:** {{ui:shell.openWallSupportFreeHint}}
 
 ![Sonuç: 3 mm duvarlı, üstü açık bir kabuk.](shot:hollow-result)
 

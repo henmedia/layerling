@@ -106,7 +106,7 @@ Com o topo como único lado aberto, {{ui:shell.shelf}} cria um ressalto a toda a
 
 Uma caixa aberta na frente também aceita os ressaltos, como uma estante ou uma casa de bonecas: com um lado como único lado aberto, ou dois lados opostos entre si, e o topo fechado. Os ressaltos percorrem então as paredes restantes e terminam alinhados com o lado aberto, e as placas entram a direito a partir daí. Desta forma, cada ressalto mantém a largura total e {{ui:shell.shelfCount}} vai até 20. Todos os ressaltos têm de ficar pelo menos 1 mm abaixo do interior do topo.
 
-**{{ui:shell.openWall}}:** {{ui:shell.openWallHint}} {{ui:shell.openWallOnHint}} {{ui:shell.openWallFloorHint}} {{ui:shell.openWallExcludesHint}}
+**{{ui:shell.openWall}}:** {{ui:shell.openWallHint}} {{ui:shell.openWallOnHint}} {{ui:shell.openWallFloorHint}} {{ui:shell.openWallExcludesHint}} **{{ui:shell.openWallSupportFree}}:** {{ui:shell.openWallSupportFreeHint}}
 
 ![O resultado: uma casca com uma parede de 3 mm, aberta no topo.](shot:hollow-result)
 

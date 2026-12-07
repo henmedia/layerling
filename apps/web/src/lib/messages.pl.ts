@@ -1377,6 +1377,8 @@ export const MESSAGES_PL: Partial<Record<MessageKey, string>> = {
   "shell.openWallCell": "Rozmiar komórek",
   "shell.openWallWeb": "Mostek między komórkami",
   "shell.openWallShuffle": "Inny układ",
+  "shell.openWallSupportFree": "Do druku bez podpór",
+  "shell.openWallSupportFreeHint": "Każda komórka dostaje u góry szpic jak otwór w kształcie kropli: nic nad komórką nie jest bardziej płaskie niż 45°, więc ścianka drukuje się bez podpór. Komórki stają się nieco mniejsze; mostki zostają bez zmian.",
   "shell.openWallHint": "Komórki przez całą ściankę, jak w ażurowym wazonie, na dowolnej bryle: lampion, abażur, jajko ze scenką w środku.",
   "shell.openWallOnHint": "Komórki są rozłożone na zewnętrznej stronie bryły i przecinają ściankę; otwarta strona zachowuje pełny brzeg. Bryła staje się siatką, a Cofnij przywraca zamkniętą.",
   "shell.openWallFloorHint": "Spód, na którym stoi bryła, pozostaje zamknięty, więc pierwsza warstwa drukuje się w całości.",

@@ -105,7 +105,7 @@ Met de bovenkant als enige open zijde legt {{ui:shell.shelf}} een rand helemaal 
 
 Ook een doos die in plaats daarvan aan de voorkant open is, krijgt de randen, zoals een boekenkast of een poppenhuis: met één zijde als enige open zijde, of twee tegenoverliggende zijden, en de bovenkant dicht. De randen lopen dan langs de overgebleven wanden en eindigen gelijk met de open zijde, en de platen schuif je van daaruit vlak in. Daarom houdt elke rand de volle breedte, en {{ui:shell.shelfCount}} gaat tot 20. Elke rand moet minstens 1 mm onder de binnenkant van de bovenkant liggen.
 
-**{{ui:shell.openWall}}:** {{ui:shell.openWallHint}} {{ui:shell.openWallOnHint}} {{ui:shell.openWallFloorHint}} {{ui:shell.openWallExcludesHint}}
+**{{ui:shell.openWall}}:** {{ui:shell.openWallHint}} {{ui:shell.openWallOnHint}} {{ui:shell.openWallFloorHint}} {{ui:shell.openWallExcludesHint}} **{{ui:shell.openWallSupportFree}}:** {{ui:shell.openWallSupportFreeHint}}
 
 ![Het resultaat: een schaal met een wand van 3 mm, aan de bovenkant open.](shot:hollow-result)
 

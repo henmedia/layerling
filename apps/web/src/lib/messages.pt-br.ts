@@ -1406,6 +1406,8 @@ export const MESSAGES_PT_BR: Partial<Record<MessageKey, string>> = {
   "shell.openWallCell": "Tamanho das células",
   "shell.openWallWeb": "Ponte entre as células",
   "shell.openWallShuffle": "Outra disposição",
+  "shell.openWallSupportFree": "Imprimível sem suportes",
+  "shell.openWallSupportFreeHint": "Cada célula ganha uma ponta em cima, como um furo em gota: nada acima de uma célula fica mais plano que 45°, então a parede imprime sem suportes. As células ficam um pouco menores; as nervuras continuam iguais.",
   "shell.openWallHint": "Células que atravessam toda a parede, como num vaso vazado, em qualquer corpo: uma lanterna, uma cúpula de luminária, um ovo com uma cena dentro.",
   "shell.openWallOnHint": "As células são distribuídas pelo lado de fora do corpo e atravessam a parede; um lado aberto mantém uma borda maciça. O corpo vira uma malha, e Desfazer devolve o corpo fechado.",
   "shell.openWallFloorHint": "A base em que o corpo se apoia fica fechada, para que a primeira camada saia inteira.",

@@ -1400,6 +1400,8 @@ export const MESSAGES_NB: Partial<Record<MessageKey, string>> = {
   "shell.openWallCell": "Cellestørrelse",
   "shell.openWallWeb": "Steg mellom cellene",
   "shell.openWallShuffle": "En annen plassering",
+  "shell.openWallSupportFree": "Kan skrives ut uten støtte",
+  "shell.openWallSupportFreeHint": "Hver celle får en spiss topp, som et dråpeformet hull: ingenting over en celle er flatere enn 45°, så veggen skrives ut uten støtte. Cellene blir litt mindre; stegene blir som de er.",
   "shell.openWallHint": "Celler helt gjennom veggen, som på en åpen vase, på et hvilket som helst legeme: en lykt, en lampeskjerm, et egg med en scene inni.",
   "shell.openWallOnHint": "Cellene legges over utsiden av legemet og skjæres gjennom veggen; en åpen side beholder en hel kant. Legemet blir et nett, og Angre gir tilbake det lukkede.",
   "shell.openWallFloorHint": "Undersiden legemet står på forblir lukket, så det første laget skrives ut helt.",

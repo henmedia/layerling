@@ -2210,6 +2210,8 @@ export const MESSAGES_DA: Partial<Record<MessageKey, string>> = {
   "shell.openWallCell": "Cellestørrelse",
   "shell.openWallWeb": "Bro mellem cellerne",
   "shell.openWallShuffle": "Anden fordeling",
+  "shell.openWallSupportFree": "Kan printes uden støtter",
+  "shell.openWallSupportFreeHint": "Hver celle får en spids top som et dråbeformet hul: intet over en celle er fladere end 45°, så væggen printes uden støtter. Cellerne bliver lidt mindre; stegene forbliver som de er.",
   "shell.openWallHint": "Celler gennem hele væggen, som på en gennembrudt vase, på ethvert legeme: en lygte, en lampeskærm, et æg med en scene indeni.",
   "shell.openWallOnHint": "Cellerne lægges hen over legemets yderside og skæres gennem væggen; en åben side beholder en massiv kant. Legemet bliver et mesh, og Fortryd giver det lukkede tilbage.",
   "shell.openWallFloorHint": "Undersiden, som legemet står på, forbliver lukket, så det første lag printes helt.",

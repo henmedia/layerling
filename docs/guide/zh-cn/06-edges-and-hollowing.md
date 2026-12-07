@@ -106,7 +106,7 @@ summary: 对指定的边做倒角或圆角，为盒子、杯子和壳体抽出�
 
 改为前面开口的盒子同样可以加台阶，就像书架或娃娃屋：只有一个侧面开口，或相对的两个侧面开口，顶部封闭。这时台阶沿着剩下的墙延伸，并与开口的一侧齐平，板从那里水平推入。因此每级台阶都保持完整宽度，{{ui:shell.shelfCount}} 最多可到 20。每级台阶都必须比顶部内侧低至少 1 mm。
 
-**{{ui:shell.openWall}}:** {{ui:shell.openWallHint}} {{ui:shell.openWallOnHint}} {{ui:shell.openWallFloorHint}} {{ui:shell.openWallExcludesHint}}
+**{{ui:shell.openWall}}:** {{ui:shell.openWallHint}} {{ui:shell.openWallOnHint}} {{ui:shell.openWallFloorHint}} {{ui:shell.openWallExcludesHint}} **{{ui:shell.openWallSupportFree}}:** {{ui:shell.openWallSupportFreeHint}}
 
 ![结果：壁厚 3 mm、顶部开口的壳体。](shot:hollow-result)
 
