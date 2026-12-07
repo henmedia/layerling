@@ -907,7 +907,7 @@ describe("Nordic Board split for a print bed and chamfered slots (Discussion #24
 
 describe("a split Nordic Board holds together everywhere (Antigravity, review of #2514)", () => {
   it("leaves no two pieces side by side without a joint, on short stretches and with round corners too", () => {
-    for (const [width, height, bed, corner] of [[1000, 1000, 100, 5], [600, 400, 100, 20], [600, 400, 100, 40], [120, 120, 100, 0], [120, 200, 100, 5]]) {
+    for (const [width, height, bed, corner] of [[1000, 1000, 100, 5], [600, 400, 100, 20], [600, 400, 100, 40], [120, 120, 100, 0], [120, 200, 100, 5], [110, 110, 100, 50], [105, 190, 100, 45]]) {
       const split = skadisBoardPieces(width, height, bed, 0.2, true, corner);
       const joined = (axis: "x" | "y", at: number, from: number, to: number) => split.joints.some((joint) => joint.axis === axis && Math.abs(joint.at - at) < 1e-6 && joint.along > from && joint.along < to);
       for (const piece of split.pieces) {

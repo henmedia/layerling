@@ -822,17 +822,20 @@ export function skadisBoardPieces(width: number, height: number, bed: number, cl
   const jointsAlong = (axis: "x" | "y", at: number, from: number, to: number, crossing: number[]) => {
     const edges = [from, ...crossing, to];
     const joints: SkadisBoardJoint[] = [];
-    // The rounded corners are only in the way of a cut that runs close to a side of the board.
+    // The rounded corners are only in the way of a cut that runs close to a side of the board, and only by as much as
+    // their arc has come in where the tongue is: a cut just inside a large radius loses next to nothing of its ends.
     const [side0, side1] = axis === "x" ? [-width / 2, width / 2] : [0, height];
-    const byCorner = at < side0 + corner || at + reach > side1 - corner;
+    const into = Math.min(corner, Math.max(0, side0 + corner - at, at + reach - (side1 - corner)));
+    const inset = corner - Math.sqrt(Math.max(0, corner * corner - into * into));
     for (let index = 0; index + 1 < edges.length; index += 1) {
       let low = 0;
       let high = 0;
       const free: number[] = [];
       // A short stretch of a cut can be so full of slots that no joint keeps the full distance; two pieces side by side
-      // are still not left without one, so it then comes a little closer.
+      // are still not left without one, so it then comes a little closer. A wide slot chamfer may then nick a tongue by a
+      // few tenths on the front face, which is better than pieces with nothing to hold them.
       for (const margin of [JOINT_MARGIN, JOINT_MARGIN / 2, JOINT_MARGIN / 4]) {
-        const atEdge = (edge: number) => (edge === from || edge === to ? Math.max(margin, byCorner ? corner : 0) : reach + margin);
+        const atEdge = (edge: number) => (edge === from || edge === to ? Math.max(margin, inset > 0 ? inset + margin : 0) : reach + margin);
         low = edges[index] + atEdge(edges[index]) + halfHead;
         high = edges[index + 1] - atEdge(edges[index + 1]) - halfHead;
         // Candidates every 2.5 mm, the grid's places and half places among them, finer when they are crowded out.
