@@ -1834,6 +1834,25 @@ export default function Home() {
         // A newer run of this effect (the list written back, the design switched) owns the opening mark and its timer;
         // this one arms none, or it would clear the mark of a later opening (Antigravity, #2411).
         if (canceled) return;
+        // A very old design whose shapes still stand in the list, because the rules did not load when the start page
+        // came up (offline, a newer release on the server): they are there now, so its shapes come in and are stored
+        // as a design of their own, as the start page would have done. It is not taken for a design whose content was
+        // lost, and a second opening does not start it empty over them (Antigravity, round 22).
+        const legacy = record ? undefined : legacyShapesPendingRef.current[activeProjectId];
+        if (legacy) {
+          window.setTimeout(() => clearDesignOpening(window.localStorage, activeProjectId), DESIGN_OPENED_AFTER_MS);
+          const legacyEntry = projectShapeCacheEntry(Math.max(legacy.revision, activeProject.revision ?? 0, 1), legacy.shapes);
+          projectShapesByIdRef.current = { ...projectShapesByIdRef.current, [activeProjectId]: legacyEntry };
+          setProjectShapesById((current) => (current[activeProjectId] ? current : { ...current, [activeProjectId]: legacyEntry }));
+          void saveProjectShapes(activeProjectId, legacyEntry, projectShapeSaveContext(activeProject)).then(() => {
+            delete legacyShapesPendingRef.current[activeProjectId];
+            // The list is written again, now without the shapes that are stored.
+            setProjects((current) => [...current]);
+          }).catch(() => {
+            setDashboardNotice(t("notice.projectShapesMigrateFailed"));
+          });
+          return;
+        }
         // The card counts shapes, but the browser holds nothing for the design: its content was lost (the browser
         // cleared its storage, #2411). Opened empty, the first save would write the empty design over the card for
         // good. It stays on the start page instead, with a word on where the design can come back from; opening it a
@@ -3668,17 +3687,18 @@ export default function Home() {
     async (files: File[], fileHandle?: LylFileHandle) => {
       if (!files.length) return;
       const zips = files.filter((file) => isBackupFileName(file.name));
-      let zipHoldsDesigns: (bytes: Uint8Array) => boolean = () => false;
+      let zipContents: boolean[] = [];
       if (zips.length) {
         try {
-          zipHoldsDesigns = (await loadBackupZip()).zipHoldsDesigns;
+          const { zipHoldsDesigns } = await loadBackupZip();
+          zipContents = await Promise.all(zips.map(async (file) => zipHoldsDesigns(new Uint8Array(await file.arrayBuffer()))));
         } catch {
-          // The ZIP code did not load (offline, a newer release on the server): a ZIP cannot be told from a backup now.
+          // The ZIP code did not load (offline, a newer release on the server), or a file could not be read (taken
+          // away meanwhile): a ZIP cannot be told from a backup now.
           setDashboardNotice(t("notice.backupNotReadable", { name: zips[0].name }));
           return;
         }
       }
-      const zipContents = await Promise.all(zips.map(async (file) => zipHoldsDesigns(new Uint8Array(await file.arrayBuffer()))));
       const backups = zips.filter((_, index) => zipContents[index]);
       if (backups.length) {
         if (files.length !== 1) {
@@ -3697,7 +3717,15 @@ export default function Home() {
         await openLylProjectFromFile(projectFiles[0], undefined, fileHandle);
         return;
       }
-      const { importFailureReason, importFailureSummary, importModelFiles } = await import("@/lib/modelImport");
+      let modelImport: typeof import("@/lib/modelImport");
+      try {
+        modelImport = await import("@/lib/modelImport");
+      } catch {
+        // The import code did not load (offline, a newer release on the server): a word instead of nothing at all.
+        setDashboardNotice(t("notice.importProjectFailed"));
+        return;
+      }
+      const { importFailureReason, importFailureSummary, importModelFiles } = modelImport;
       const result = await importModelFiles(files, {
         onProgress: (index, total, file) => setDashboardNotice(t("notice.importing", { index: index + 1, total, name: file.name })),
         askHeightColours,

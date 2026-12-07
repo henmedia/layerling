@@ -213,7 +213,7 @@ export function shellInsertForSolids(runtime: ManifoldToplevel, divided: Manifol
       const heights = [(bottom + top) / 2];
       for (let height = rim - 1; height > bottom; height -= 2) heights.push(height);
       const start = heights.find((height) => {
-        const across = keep(box.slice(height));
+        const across = cutAt(height);
         return keep(filled(across).subtract(across)).area() < MIN_AREA && openingAt(height).area() >= MIN_AREA;
       });
       if (start !== undefined) {
