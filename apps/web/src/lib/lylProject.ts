@@ -1924,10 +1924,14 @@ function validateShapeDefinition(definition: Record<string, unknown>, label: str
     if (definition.threadDrive !== undefined && !["hex", "torx", "phillips", "slot", "robertson", "none"].includes(definition.threadDrive as string)) {
       throw new Error(`${label}.threadDrive is invalid`);
     }
-    for (const field of ["threadHeadDiameter", "threadDriveSize", "threadDriveDepth", "threadCollarHeight", "threadCollarDiameter"] as const) {
+    for (const field of ["threadHeadDiameter", "threadNutSize", "threadWingWidth", "threadKnobNotch", "threadDriveSize", "threadDriveDepth", "threadCollarHeight", "threadCollarDiameter"] as const) {
       if (definition[field] === undefined) continue;
       const value = finiteNumber(definition[field], `${label}.${field}`);
       if (value < 0 || value > 640) throw new Error(`${label}.${field} is outside the supported range`);
+    }
+    if (definition.threadKnobLobes !== undefined) {
+      const lobes = finiteNumber(definition.threadKnobLobes, `${label}.threadKnobLobes`);
+      if (!Number.isInteger(lobes) || lobes < 3 || lobes > 12) throw new Error(`${label}.threadKnobLobes is outside the supported range`);
     }
   }
   if (kind === "pyramid") {

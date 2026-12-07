@@ -262,6 +262,11 @@ export type ShapeCustomization = {
   threadHeadChamfer?: number;
   /** Screw only (#1052): the head diameter (across flats on a hex head), the drive in its free face, and the drive's size and depth. Unset = the standard measure. */
   threadHeadDiameter?: number;
+  /** Wing and star knob (Discussion #2498): a nut's span or diameter, the wings' width, the knob's points and the width of a notch. Unset = the standard measure. */
+  threadNutSize?: number;
+  threadWingWidth?: number;
+  threadKnobLobes?: number;
+  threadKnobNotch?: number;
   threadDrive?: ThreadDrive;
   threadDriveSize?: number;
   threadDriveDepth?: number;
@@ -1442,6 +1447,11 @@ export type WorkplaneShape = {
   threadHeadChamfer?: number;
   /** Screw only (#1052): the head diameter (across flats on a hex head), the drive in its free face, and the drive's size and depth. Unset = the standard measure. */
   threadHeadDiameter?: number;
+  /** Wing and star knob (Discussion #2498): a nut's span or diameter, the wings' width, the knob's points and the width of a notch. Unset = the standard measure. */
+  threadNutSize?: number;
+  threadWingWidth?: number;
+  threadKnobLobes?: number;
+  threadKnobNotch?: number;
   threadDrive?: ThreadDrive;
   threadDriveSize?: number;
   threadDriveDepth?: number;

@@ -41,6 +41,23 @@
   },
   {
     "topic": {
+      "en": "Threads",
+      "de": "Gewinde",
+      "ar": "اللوالب"
+    },
+    "title": {
+      "en": "Wing nuts and star knobs in your own size",
+      "de": "Flügelmuttern und Sterngriffe in deiner Größe",
+      "ar": "صواميل بجناحين ومقابض نجمية بالمقاس الذي تريده"
+    },
+    "body": {
+      "en": "The grip of a wing or star knob nut was always five times as wide as the thread. Now you shape it, and the thread stays as it is.\n\n– Wing nut: span and wing width.\n– Star knob nut: knob diameter, points (3 to 12) and notch width.\n– Screws with a wing head or star knob: width, points and notches too, and the head can be smaller than before.",
+      "de": "Der Griff einer Flügel- oder Sterngriffmutter war immer fünfmal so breit wie das Gewinde. Jetzt formst du ihn selbst, und das Gewinde bleibt, wie es ist.\n\n– Flügelmutter: Spannweite und Flügelbreite.\n– Sterngriffmutter: Griffdurchmesser, Zacken (3 bis 12) und Kerbenbreite.\n– Schrauben mit Flügelkopf oder Sterngriff: ebenso Breite, Zacken und Kerben, und der Kopf darf kleiner sein als bisher.",
+      "ar": "كان مقبض الصامولة بجناحين أو بالمقبض النجمي دائمًا بعرض خمسة أضعاف اللولب. أنت الآن تشكّله، ويبقى اللولب كما هو.\n\n– الصامولة بجناحين: المسافة بين الطرفين وعرض الجناحين.\n– صامولة المقبض النجمي: قطر المقبض وعدد الرؤوس (من 3 إلى 12) وعرض الحزوز.\n– البراغي برأس بجناحين أو مقبض نجمي: العرض والرؤوس والحزوز أيضًا، ويمكن أن يكون الرأس أصغر من قبل."
+    }
+  },
+  {
+    "topic": {
       "ar": "لوحة المفاتيح",
       "de": "Tastatur",
       "en": "Keyboard"

@@ -6,6 +6,10 @@ code still carries it - so a lower number further down is older, not newer.
 
 ## Unreleased
 
+### Threads
+
+- **Wing and star knob with measures of their own (Discussion #2498, @PER0Z):** On a wing or star knob nut the grip was always five times the thread, too large for some parts. It now has its own measures while the thread stays as it is: **Span** and **Wing width** on a wing nut, **Knob diameter**, **Points** (3 to 12) and **Notch width** on a star knob nut. Wing and star knob screw heads gain the width, the points and the notches, and their span or diameter now goes down to 2.4 or 2 times the thread instead of 3. Threads without a value of their own are built exactly as before; the AI bridge takes the new settings too.
+
 ### Twist & Lean
 
 - **A twist you cannot see says why (Discussion #2495, @paperovar):** A round body looks the same when twisted, because every slice of it is a circle, so twisting a cone seemed to do nothing. With a twist set, the field now says so and that a body with only a few sides shows it: on cylinders, cones, tubes, rings, ellipses, spheres, half spheres, paraboloids, tori, slots, full sectors and 24-sided polygons, and only while the body really is round. The guide says the same.

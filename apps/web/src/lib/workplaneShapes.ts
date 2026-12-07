@@ -889,6 +889,10 @@ export function workplaneShapesEqual(a: WorkplaneShape, b: WorkplaneShape) {
     a.threadChamferBottom === b.threadChamferBottom &&
     a.threadHeadChamfer === b.threadHeadChamfer &&
     a.threadHeadDiameter === b.threadHeadDiameter &&
+    a.threadNutSize === b.threadNutSize &&
+    a.threadWingWidth === b.threadWingWidth &&
+    a.threadKnobLobes === b.threadKnobLobes &&
+    a.threadKnobNotch === b.threadKnobNotch &&
     a.threadDrive === b.threadDrive &&
     a.threadDriveSize === b.threadDriveSize &&
     a.threadDriveDepth === b.threadDriveDepth &&
