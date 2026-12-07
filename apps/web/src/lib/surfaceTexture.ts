@@ -3893,28 +3893,36 @@ function sliceStripes(mesh: SurfaceMesh & { field?: Float64Array }, s: SurfaceTe
 /**
  * A pointed body round the axis (a cone) has the tip as a corner of every triangle of its side, and a triangle with a
  * corner on the axis has no place round it, so it is not cut: the whole side stayed smooth. Cut each of those sides
- * `reach` from the tip first: a small plain tip, and the rest like any other side. Both triangles of a cut edge get the
- * same point, so the body stays closed. Flat tops and bottoms (a fan round a middle) are left as they are.
+ * round the tip first: a small plain tip, and the rest like any other side. The ring lies at least the pattern's depth
+ * (and 0.5 mm) off the axis, or a groove cut in near the tip met itself from the other side; on a very small cone it
+ * lies half way down. Both triangles of a cut edge get the same point, so the body stays closed. Flat tops and bottoms
+ * (a fan round a middle) are left as they are.
  */
-function openTips(mesh: SurfaceMesh, pole: ArrayLike<number | boolean>, smoothFace: Uint8Array, ax: number, reach: number): SurfaceMesh {
+function openTips(mesh: SurfaceMesh, s: SurfaceTextureSettings, layout: SurfaceTextureLayout, smoothFace: Uint8Array): SurfaceMesh {
+  if (s.projection !== "cylinder" || layout.outline) return mesh;
+  const ax = AXIS_INDEX[s.axis];
+  const [i1, i2] = acrossAxes(s.axis);
+  const [c1, c2] = layout.center;
+  const ring = Math.max(s.depth, 0.5);
   const v = mesh.vertices, I = mesh.indices, T = I.length / 3;
+  const onAxis = (p: number) => Math.hypot(v[p * 3 + i1] - c1, v[p * 3 + i2] - c2) < 1e-6;
   const verts = Array.from(v);
   const cuts = new Map<string, number>();
   const key = (p: number, q: number) => (p < q ? `${p}:${q}` : `${q}:${p}`);
   for (let f = 0; f < T; f += 1) {
     if (smoothFace[mesh.parents[f]]) continue;
     const corners = [I[f * 3], I[f * 3 + 1], I[f * 3 + 2]];
-    const tips = corners.filter((p) => pole[p]);
+    const tips = corners.filter(onAxis);
     if (tips.length !== 1) continue;
     const n = faceCross(v, corners[0], corners[1], corners[2]);
     const l = Math.hypot(n[0], n[1], n[2]);
-    if (l === 0 || Math.abs(n[ax]) / l > 0.8) continue;
+    if (l === 0 || Math.abs(n[ax]) / l > 0.99) continue;
     const tip = tips[0];
     for (const q of corners) {
       if (q === tip || cuts.has(key(tip, q))) continue;
-      const length = Math.hypot(v[q * 3] - v[tip * 3], v[q * 3 + 1] - v[tip * 3 + 1], v[q * 3 + 2] - v[tip * 3 + 2]);
-      if (length <= 2 * reach) continue;
-      const t = reach / length;
+      const out = Math.hypot(v[q * 3 + i1] - c1, v[q * 3 + i2] - c2);
+      if (out < 1e-6) continue;
+      const t = Math.min(0.5, ring / out);
       cuts.set(key(tip, q), verts.length / 3);
       for (let k = 0; k < 3; k += 1) verts.push(v[tip * 3 + k] + t * (v[q * 3 + k] - v[tip * 3 + k]));
     }
@@ -7566,7 +7574,7 @@ export function createSurfaceTextureSession(positions: ArrayLike<number>) {
     } else if (slice) {
       // Along first, coarse (only triangles reaching further than `edge`, smooth faces not), at contour lines rather than by
       // halving edges: the middles of diagonals would lie on chords inside the roundness. Then across.
-      const open = openTips(baseMesh(base), stripeFields(base, s, layout).pole, roundSkip, AXIS_INDEX[s.axis], layout.period / 4);
+      const open = openTips(baseMesh(base), s, layout, roundSkip);
       const F0 = stripeFields(open, s, layout);
       const I = open.indices;
       const alongSliced = new Uint8Array(I.length / 3);
@@ -7607,6 +7615,9 @@ export function createSurfaceTextureSession(positions: ArrayLike<number>) {
       // halved, a cylinder 50 mm across spent the budget on slivers and came out twice as coarse as asked, Fine no finer
       // than Medium, and the picture's outlines in steps of that grid.
       if ((s.pattern === "bark" || s.pattern === "timber" || s.pattern === "stones" || s.pattern === "image") && s.projection === "cylinder" && !layout.outline) start = cutStrips(start, s, layout, edge, smooth.faces);
+      // Bricks, squares and the other patterns cut along their joints leave out triangles with a corner on the axis too,
+      // and refine so coarsely that a pointed top stayed plain (see openTips).
+      if (cellsAreCut(s)) start = openTips(start, s, layout, roundSkip);
       // Grooves, bricks, squares and triangles on straight faces are cut, not refined: points only on such faces (or smooth
       // ones) stay as they are.
       let keep = smooth.points;

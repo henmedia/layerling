@@ -49,4 +49,22 @@ describe("grooves and knurling round a pointed cone", () => {
       });
     }
   }
+
+  const sized = (width: number, height: number) => surfaceTextureInput(canonicalizeShape({ ...makeShapeFromAsset(asset, { x: 0, z: 0 }), width, depth: width, size: width, height, baseRadius: width / 2 }));
+
+  it("reaches the side of a flat cone, whose faces lean more than 37 degrees", () => {
+    for (const pattern of ["grooves", "knurl"] as const) {
+      const result = applySurfaceTexture(sized(34, 10), normalizeSurfaceTexture({ pattern }), {});
+      expect(result.stats.nothing).toBe(false);
+      expect(openEdges(surfaceTexturePositions(result))).toBe(0);
+    }
+  });
+
+  it("takes squares and triangles up to the tip of a small cone", () => {
+    for (const pattern of ["squares", "triangles"] as const) {
+      const result = applySurfaceTexture(sized(8, 8), normalizeSurfaceTexture({ pattern }), {});
+      expect(result.stats.nothing).toBe(false);
+      expect(openEdges(surfaceTexturePositions(result))).toBe(0);
+    }
+  });
 });
