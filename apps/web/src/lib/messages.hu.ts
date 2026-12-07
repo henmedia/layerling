@@ -1406,6 +1406,8 @@ export const MESSAGES_HU: Partial<Record<MessageKey, string>> = {
   "shell.openWallCell": "Cellaméret",
   "shell.openWallWeb": "Borda a cellák között",
   "shell.openWallShuffle": "Másik elrendezés",
+  "shell.openWallSupportFree": "Támasz nélkül nyomtatható",
+  "shell.openWallSupportFreeHint": "Minden cella hegyes tetőt kap, mint egy csepp alakú lyuk: a cella felett semmi sem laposabb 45°-nál, így a fal támasz nélkül nyomtatható. A cellák kicsit kisebbek lesznek, a bordák maradnak.",
   "shell.openWallHint": "Cellák a teljes falon át, mint az áttört vázán, bármilyen testen: lámpás, lámpaernyő, tojás egy jelenettel benne.",
   "shell.openWallOnHint": "A cellák a test külsejére kerülnek, és átvágják a falat; egy nyitott oldal tömör peremet kap. A test hálóvá válik, a Visszavonás visszaadja a zártat.",
   "shell.openWallFloorHint": "Az alj, amelyen a test áll, zárt marad, így az első réteg egészben nyomtatódik.",

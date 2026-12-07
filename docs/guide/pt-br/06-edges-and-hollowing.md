@@ -106,7 +106,7 @@ Com apenas o topo aberto, {{ui:shell.shelf}} coloca um apoio em todo o contorno 
 
 Uma caixa aberta na frente também aceita os apoios, como uma estante ou uma casa de bonecas: com apenas um lado aberto, ou dois lados um de frente para o outro, e o topo fechado. Os apoios então correm pelas paredes que sobram e terminam rentes ao lado aberto, e as placas entram na horizontal por ali. Assim todo apoio mantém a largura total, e {{ui:shell.shelfCount}} vai até 20. Todo apoio precisa ficar pelo menos 1 mm abaixo do interior do topo.
 
-**{{ui:shell.openWall}}:** {{ui:shell.openWallHint}} {{ui:shell.openWallOnHint}} {{ui:shell.openWallFloorHint}} {{ui:shell.openWallExcludesHint}}
+**{{ui:shell.openWall}}:** {{ui:shell.openWallHint}} {{ui:shell.openWallOnHint}} {{ui:shell.openWallFloorHint}} {{ui:shell.openWallExcludesHint}} **{{ui:shell.openWallSupportFree}}:** {{ui:shell.openWallSupportFreeHint}}
 
 ![O resultado: uma peça vazada com parede de 3 mm, aberta em cima.](shot:hollow-result)
 

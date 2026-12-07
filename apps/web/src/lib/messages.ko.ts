@@ -1400,6 +1400,8 @@ export const MESSAGES_KO: Partial<Record<MessageKey, string>> = {
   "shell.openWallCell": "셀 크기",
   "shell.openWallWeb": "셀 사이 살 두께",
   "shell.openWallShuffle": "다른 배치",
+  "shell.openWallSupportFree": "서포트 없이 출력 가능",
+  "shell.openWallSupportFreeHint": "각 셀의 위쪽이 물방울 모양 구멍처럼 뾰족해집니다. 셀 위에 45°보다 평평한 부분이 없어 벽을 서포트 없이 출력할 수 있습니다. 셀은 조금 작아지고 셀 사이의 살은 그대로입니다.",
   "shell.openWallHint": "뚫린 꽃병처럼 벽을 관통하는 셀을 어떤 바디에나 만듭니다. 랜턴, 램프 갓, 안에 작은 장면이 들어 있는 달걀 등에 쓸 수 있습니다.",
   "shell.openWallOnHint": "셀은 바디의 바깥면에 배치되어 벽을 관통해 잘립니다. 열린 면에는 막힌 테두리가 남습니다. 바디는 메시가 되며, 실행 취소하면 막힌 바디로 돌아갑니다.",
   "shell.openWallFloorHint": "바디가 놓이는 바닥면은 막힌 채로 남아 첫 레이어가 온전히 출력됩니다.",

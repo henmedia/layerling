@@ -1400,6 +1400,8 @@ export const MESSAGES_MS: Partial<Record<MessageKey, string>> = {
   "shell.openWallCell": "Saiz sel",
   "shell.openWallWeb": "Jambatan antara sel",
   "shell.openWallShuffle": "Susunan lain",
+  "shell.openWallSupportFree": "Boleh dicetak tanpa sokongan",
+  "shell.openWallSupportFreeHint": "Setiap sel mendapat puncak runcing seperti lubang titisan: tiada apa di atas sel yang lebih rata daripada 45°, jadi dinding dicetak tanpa sokongan. Sel menjadi sedikit lebih kecil; jaringan kekal seperti biasa.",
   "shell.openWallHint": "Sel menembusi seluruh dinding, seperti pada pasu berlubang, pada mana-mana jasad: tanglung, tudung lampu, telur dengan satu adegan di dalamnya.",
   "shell.openWallOnHint": "Sel diletakkan di bahagian luar jasad dan dipotong menembusi dinding; sisi yang terbuka mengekalkan bibir yang padu. Jasad menjadi jaringan, dan Buat asal mengembalikan jasad yang tertutup.",
   "shell.openWallFloorHint": "Bahagian bawah tempat jasad berdiri kekal tertutup, supaya lapisan pertama dicetak dengan lengkap.",

@@ -92,4 +92,35 @@ describe("an open Voronoi wall on a hollowed body", () => {
     // About 5,500 mm² of egg at 4 mm cells is several hundred cells: still within the limit, so it works.
     expect("positions" in made || "tooMany" in made).toBe(true);
   });
+
+  // Discussion #2499: with "printable without supports" the cells of a standing wall have pointed tops.
+  it("leaves no ceiling flatter than 45 degrees over the cells of a cup when printable without supports", async () => {
+    const outer = runtime.Manifold.cylinder(40, 20, 20, 96);
+    const cavity = runtime.Manifold.cylinder(40, 18, 18, 96).translate([0, 0, 2]);
+    const turn = (solid: InstanceType<typeof runtime.Manifold>) => solid.rotate([-90, 0, 0]);
+    const outerShape = meshShape(turn(outer), "outer");
+    const hollowedShape = meshShape(turn(outer.subtract(cavity)), "hollowed");
+    /** The area of faces above the floor that look down more steeply than 45 degrees: what would need supports. */
+    const overhang = (positions: number[]) => {
+      let area = 0;
+      for (let index = 0; index < positions.length; index += 9) {
+        const [ax, ay, az, bx, by, bz, cx, cy, cz] = positions.slice(index, index + 9);
+        const ux = bx - ax, uy = by - ay, uz = bz - az, vx = cx - ax, vy = cy - ay, vz = cz - az;
+        const nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx;
+        const size = Math.hypot(nx, ny, nz);
+        if (size > 0 && Math.min(ay, by, cy) > 0.5 && ny / size < -Math.SQRT1_2 - 0.02) area += size / 2;
+      }
+      return area;
+    };
+    const plain = await openWallPositions(outerShape, hollowedShape, { cell: 10, web: 2, seed: 3 }, 2, ["top"], runtime);
+    const pointed = await openWallPositions(outerShape, hollowedShape, { cell: 10, web: 2, seed: 3, supportFree: true }, 2, ["top"], runtime);
+    if (!("positions" in plain) || !("positions" in pointed)) throw new Error("no open wall");
+    expect(overhang(plain.positions)).toBeGreaterThan(20);
+    expect(overhang(pointed.positions)).toBeLessThan(0.5);
+    // Still one web with the same cells right through it.
+    const result = solidOf(pointed.positions);
+    expect(result.decompose().length).toBe(1);
+    expect(pointed.cells).toBe(plain.cells);
+    expect(result.genus()).toBeGreaterThan(pointed.cells * 0.7);
+  });
 });

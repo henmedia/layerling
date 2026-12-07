@@ -1917,6 +1917,7 @@ export const tools = [
         openWallCell: { type: "number", description: "With openWall: about how far apart the middles of neighbouring cells are, in mm, 4 to 60 (default 12). More than 1,500 cells on the body is refused: make them larger." },
         openWallWeb: { type: "number", description: "With openWall: the width of the bars between the cells, in mm, 0.8 to 20 and at most 0.6 times the cell size (default 2.5)." },
         openWallSeed: { type: "integer", description: "With openWall: which random layout of the cells, 1 to 9999 (default 1); the same number gives the same cells again." },
+        openWallSupportFree: { type: "boolean", description: "Discussion #2499: with openWall, printable without supports - every cell gets a pointed top, so nothing above a cell in a standing wall is flatter than 45 degrees, much like a teardrop hole. The cells only get smaller, so the bars keep their width; cells in a wall lying nearly flat stay as they are. Implies openWall." },
       },
     },
   },

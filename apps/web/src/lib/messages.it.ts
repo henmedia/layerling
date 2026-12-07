@@ -1481,6 +1481,8 @@ export const MESSAGES_IT: Partial<Record<MessageKey, string>> = {
   "shell.openWallCell": "Dimensione delle celle",
   "shell.openWallWeb": "Ponte tra le celle",
   "shell.openWallShuffle": "Altra disposizione",
+  "shell.openWallSupportFree": "Stampabile senza supporti",
+  "shell.openWallSupportFreeHint": "Ogni cella riceve una punta in alto, come un foro a goccia: niente sopra una cella è più piatto di 45°, quindi la parete si stampa senza supporti. Le celle diventano un po' più piccole; le nervature restano come sono.",
   "shell.openWallHint": "Celle che attraversano tutta la parete, come in un vaso traforato, su qualsiasi corpo: una lanterna, un paralume, un uovo con una scena dentro.",
   "shell.openWallOnHint": "Le celle vengono disposte sull'esterno del corpo e attraversano la parete; un lato aperto mantiene un bordo pieno. Il corpo diventa una mesh, e Annulla restituisce quello chiuso.",
   "shell.openWallFloorHint": "La base su cui poggia il corpo resta chiusa, così il primo strato si stampa intero.",

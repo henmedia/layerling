@@ -1411,6 +1411,8 @@ export const MESSAGES_DE: Record<MessageKey, string> = {
   "shell.openWallCell": "Zellgröße",
   "shell.openWallWeb": "Steg zwischen den Zellen",
   "shell.openWallShuffle": "Andere Anordnung",
+  "shell.openWallSupportFree": "Ohne Stützen druckbar",
+  "shell.openWallSupportFreeHint": "Jede Zelle bekommt oben eine Spitze, wie ein Tropfenloch: Nichts über einer Zelle ist flacher als 45°, so druckt die Wand ohne Stützen. Die Zellen werden etwas kleiner, die Stege bleiben, wie sie sind.",
   "shell.openWallHint": "Zellen durch die ganze Wand, wie bei der durchbrochenen Vase, an jedem Körper: ein Windlicht, ein Lampenschirm, ein Ei mit einer Szene darin.",
   "shell.openWallOnHint": "Die Zellen werden über die Außenseite des Körpers gelegt und durch die Wand geschnitten; eine offene Seite behält einen festen Rand. Der Körper wird zum Netz, Rückgängig bringt den geschlossenen zurück.",
   "shell.openWallFloorHint": "Die Unterseite, auf der der Körper steht, bleibt geschlossen, damit die erste Schicht ganz gedruckt wird.",

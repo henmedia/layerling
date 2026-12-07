@@ -106,7 +106,7 @@ STEP으로 가져온 부품도 CAD 형상을 그대로 유지합니다. 화면�
 
 앞면이 열린 상자에서도 책장이나 인형의 집처럼 선반 턱을 만들 수 있습니다. 윗면이 닫힌 상태에서 한쪽 측면만 열려 있거나 서로 마주 보는 두 측면이 열려 있을 때 작동합니다. 이때 턱은 남아 있는 벽들을 따라 이어지며 열린 면과 평평하게 끝나므로 판을 열린 쪽에서 수평으로 밀어 넣을 수 있습니다. 따라서 모든 턱이 전체 너비를 그대로 유지하며, {{ui:shell.shelfCount}} 개수도 최대 20개까지 설정할 수 있습니다. 모든 턱은 천장 안쪽 면보다 최소 1 mm 아래에 있어야 합니다.
 
-**{{ui:shell.openWall}}:** {{ui:shell.openWallHint}} {{ui:shell.openWallOnHint}} {{ui:shell.openWallFloorHint}} {{ui:shell.openWallExcludesHint}}
+**{{ui:shell.openWall}}:** {{ui:shell.openWallHint}} {{ui:shell.openWallOnHint}} {{ui:shell.openWallFloorHint}} {{ui:shell.openWallExcludesHint}} **{{ui:shell.openWallSupportFree}}:** {{ui:shell.openWallSupportFreeHint}}
 
 ![결과물: 윗면이 열린 두께 3 mm의 껍질.](shot:hollow-result)
 

@@ -1416,6 +1416,8 @@ export const MESSAGES_HE: Partial<Record<MessageKey, string>> = {
   "shell.openWallCell": "גודל התא",
   "shell.openWallWeb": "גשר בין התאים",
   "shell.openWallShuffle": "סידור אחר",
+  "shell.openWallSupportFree": "ניתן להדפסה ללא תמיכות",
+  "shell.openWallSupportFreeHint": "כל תא מקבל קודקוד מחודד, כמו חור בצורת טיפה: שום דבר מעל תא אינו שטוח מ־45°, כך שהדופן מודפסת ללא תמיכות. התאים קטנים מעט; הגשרים נשארים כפי שהם.",
   "shell.openWallHint": "תאים שחוצים את כל הדופן, כמו באגרטל מחורר, על כל גוף: פנס, אהיל, ביצה עם סצנה בתוכה.",
   "shell.openWallOnHint": "התאים נפרסים על החלק החיצוני של הגוף וחותכים את הדופן; צד פתוח שומר על שפה מלאה. הגוף הופך לרשת, וביטול מחזיר את הגוף הסגור.",
   "shell.openWallFloorHint": "התחתית שעליה הגוף עומד נשארת סגורה, כך שהשכבה הראשונה מודפסת שלמה.",

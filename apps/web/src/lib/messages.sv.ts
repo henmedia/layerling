@@ -1483,6 +1483,8 @@ export const MESSAGES_SV: Partial<Record<MessageKey, string>> = {
   "shell.openWallCell": "Cellstorlek",
   "shell.openWallWeb": "Brygga mellan cellerna",
   "shell.openWallShuffle": "Annan fördelning",
+  "shell.openWallSupportFree": "Kan skrivas ut utan stöd",
+  "shell.openWallSupportFreeHint": "Varje cell får en spetsig topp som ett droppformat hål: inget ovanför en cell är flackare än 45°, så väggen skrivs ut utan stöd. Cellerna blir lite mindre; stegen förblir som de är.",
   "shell.openWallHint": "Celler genom hela väggen, som på en genombruten vas, på vilken kropp som helst: en lykta, en lampskärm, ett ägg med en scen inuti.",
   "shell.openWallOnHint": "Cellerna läggs över kroppens utsida och skärs genom väggen; en öppen sida behåller en massiv kant. Kroppen blir ett nät, och Ångra ger tillbaka den slutna.",
   "shell.openWallFloorHint": "Undersidan som kroppen står på förblir stängd, så att det första lagret skrivs ut helt.",

@@ -106,7 +106,7 @@ A {{ui:shell.shelfSlope}} hatására a perem alsó oldala egy rövid, egyenes el
 
 Az a doboz is kap peremeket, amely ehelyett elöl nyitott, mint egy könyvespolc vagy egy babaház: egyetlen nyitott oldala egy oldalfal, vagy két szemközti oldala nyitott, a teteje pedig zárt. A peremek ilyenkor a megmaradt falak mentén futnak, és a nyitott oldallal egy síkban érnek véget, a lapokat pedig onnan vízszintesen lehet betolni. Így minden perem megtartja a teljes szélességét, és a {{ui:shell.shelfCount}} 20-ig mehet. Minden peremnek legalább 1 mm-rel a tető belső oldala alatt kell lennie.
 
-**{{ui:shell.openWall}}:** {{ui:shell.openWallHint}} {{ui:shell.openWallOnHint}} {{ui:shell.openWallFloorHint}} {{ui:shell.openWallExcludesHint}}
+**{{ui:shell.openWall}}:** {{ui:shell.openWallHint}} {{ui:shell.openWallOnHint}} {{ui:shell.openWallFloorHint}} {{ui:shell.openWallExcludesHint}} **{{ui:shell.openWallSupportFree}}:** {{ui:shell.openWallSupportFreeHint}}
 
 ![Az eredmény: 3 mm falú héj, felül nyitva.](shot:hollow-result)
 
