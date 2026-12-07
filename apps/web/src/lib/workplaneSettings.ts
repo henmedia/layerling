@@ -40,7 +40,7 @@ import {
   MIN_SKADIS_FORK_GAP,
   MIN_SKADIS_LABEL,
   MIN_SKADIS_LABEL_THICKNESS,
-  MIN_SKADIS_NOTCH_DEPTH,
+  MIN_SKADIS_NOTCH_DEPTH, MAX_SKADIS_SLOT_CHAMFER, MAX_SKADIS_SPLIT_BED,
   MIN_SKADIS_NOTCH_WIDTH,
   MIN_SKADIS_OPENING,
   MIN_SLOT_END_RATIO,
@@ -787,6 +787,9 @@ export function normalizeShapeCustomizations(value: unknown, fallback: ShapeCust
       entry.skadisLabelThickness = optionalShapeNumber(source.skadisLabelThickness, fallbackEntry?.skadisLabelThickness, MIN_SKADIS_LABEL_THICKNESS, MAX_SKADIS_LABEL_THICKNESS);
       entry.skadisNotchWidth = optionalShapeNumber(source.skadisNotchWidth, fallbackEntry?.skadisNotchWidth, MIN_SKADIS_NOTCH_WIDTH, MAX_SKADIS_NOTCH_WIDTH);
       entry.skadisNotchDepth = optionalShapeNumber(source.skadisNotchDepth, fallbackEntry?.skadisNotchDepth, MIN_SKADIS_NOTCH_DEPTH, MAX_SKADIS_NOTCH_DEPTH);
+      // The board's slot chamfer and its split for a print bed (Discussion #2478): 0 is none and not split.
+      entry.skadisSlotChamfer = optionalShapeNumber(source.skadisSlotChamfer, fallbackEntry?.skadisSlotChamfer, 0, MAX_SKADIS_SLOT_CHAMFER);
+      entry.skadisSplitBed = optionalShapeNumber(source.skadisSplitBed, fallbackEntry?.skadisSplitBed, 0, MAX_SKADIS_SPLIT_BED);
     }
     if (kind === "port") {
       entry.cornerFillet = optionalShapeNumber(source.cornerFillet, fallbackEntry?.cornerFillet, 0, MAX_CUSTOM_SHAPE_DIMENSION / 2);

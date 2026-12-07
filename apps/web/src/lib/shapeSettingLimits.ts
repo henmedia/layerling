@@ -74,6 +74,9 @@ export const MIN_SKADIS_NOTCH_WIDTH = 6;
 export const MAX_SKADIS_NOTCH_WIDTH = 400;
 export const MIN_SKADIS_NOTCH_DEPTH = 3;
 export const MAX_SKADIS_NOTCH_DEPTH = 400;
+/** The Nordic Board's slot chamfer, in mm, and the largest print bed it is split for (Discussion #2478). */
+export const MAX_SKADIS_SLOT_CHAMFER = 1.5;
+export const MAX_SKADIS_SPLIT_BED = 1000;
 /** The Skadis board's slot is this wide, in mm. */
 export const SKADIS_SLOT_WIDTH = 5;
 /** How tall the hook's tab through the slot is, how thick the lip behind it, and the room left between the top of the plate and the top of the hooks. */

@@ -748,6 +748,8 @@ function geometryMeshForShape(shape: WorkplaneShape): MeshData | null {
         skadisNotchRight: shape.skadisNotchRight,
         skadisNotchWidth: shape.skadisNotchWidth,
         skadisNotchDepth: shape.skadisNotchDepth,
+        skadisSlotChamfer: shape.skadisSlotChamfer,
+        skadisSplitBed: shape.skadisSplitBed,
       });
       break;
     case "gear":

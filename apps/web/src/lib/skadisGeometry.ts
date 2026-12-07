@@ -3,11 +3,11 @@ import { toCreasedNormals } from "@/lib/creasedNormals";
 import type { ManifoldToplevel } from "manifold-3d";
 import { loadedManifoldRuntime, requestManifoldRuntime } from "@/lib/manifoldHandle";
 import type { WorkplaneShape } from "@/types/layerling";
-import { MIN_SKADIS_ARM, MAX_SKADIS_ARM, MIN_SKADIS_ARM_THICKNESS, MAX_SKADIS_ARM_THICKNESS, MAX_SKADIS_TIP, MIN_SKADIS_OPENING, MAX_SKADIS_OPENING, MIN_SKADIS_FORK_GAP, MAX_SKADIS_FORK_GAP, MIN_SKADIS_LABEL, MIN_SKADIS_LABEL_THICKNESS, MAX_SKADIS_LABEL_THICKNESS, MAX_SKADIS_LABEL, MIN_SKADIS_NOTCH_WIDTH, MAX_SKADIS_NOTCH_WIDTH, MIN_SKADIS_NOTCH_DEPTH, MAX_SKADIS_NOTCH_DEPTH } from "@/lib/shapeSettingLimits";
+import { MIN_SKADIS_ARM, MAX_SKADIS_ARM, MIN_SKADIS_ARM_THICKNESS, MAX_SKADIS_ARM_THICKNESS, MAX_SKADIS_TIP, MIN_SKADIS_OPENING, MAX_SKADIS_OPENING, MIN_SKADIS_FORK_GAP, MAX_SKADIS_FORK_GAP, MIN_SKADIS_LABEL, MIN_SKADIS_LABEL_THICKNESS, MAX_SKADIS_LABEL_THICKNESS, MAX_SKADIS_LABEL, MIN_SKADIS_NOTCH_WIDTH, MAX_SKADIS_NOTCH_WIDTH, MIN_SKADIS_NOTCH_DEPTH, MAX_SKADIS_NOTCH_DEPTH, MAX_SKADIS_SLOT_CHAMFER, MAX_SKADIS_SPLIT_BED } from "@/lib/shapeSettingLimits";
 import { MAX_SKADIS_FILLET, MAX_SKADIS_ROUND, SKADIS_SLOT_WIDTH, SKADIS_LIP_THICKNESS, SKADIS_TAB_HEIGHT, SKADIS_TOP_MARGIN } from "@/lib/shapeSettingLimits";
 
 export { MAX_SKADIS_FILLET, MAX_SKADIS_ROUND, SKADIS_SLOT_WIDTH } from "@/lib/shapeSettingLimits";
-export { MIN_SKADIS_ARM, MAX_SKADIS_ARM, MIN_SKADIS_ARM_THICKNESS, MAX_SKADIS_ARM_THICKNESS, MAX_SKADIS_TIP, MIN_SKADIS_OPENING, MAX_SKADIS_OPENING, MIN_SKADIS_FORK_GAP, MAX_SKADIS_FORK_GAP, MIN_SKADIS_LABEL, MIN_SKADIS_LABEL_THICKNESS, MAX_SKADIS_LABEL_THICKNESS, MAX_SKADIS_LABEL, MIN_SKADIS_NOTCH_WIDTH, MAX_SKADIS_NOTCH_WIDTH, MIN_SKADIS_NOTCH_DEPTH, MAX_SKADIS_NOTCH_DEPTH } from "@/lib/shapeSettingLimits";
+export { MIN_SKADIS_ARM, MAX_SKADIS_ARM, MIN_SKADIS_ARM_THICKNESS, MAX_SKADIS_ARM_THICKNESS, MAX_SKADIS_TIP, MIN_SKADIS_OPENING, MAX_SKADIS_OPENING, MIN_SKADIS_FORK_GAP, MAX_SKADIS_FORK_GAP, MIN_SKADIS_LABEL, MIN_SKADIS_LABEL_THICKNESS, MAX_SKADIS_LABEL_THICKNESS, MAX_SKADIS_LABEL, MIN_SKADIS_NOTCH_WIDTH, MAX_SKADIS_NOTCH_WIDTH, MIN_SKADIS_NOTCH_DEPTH, MAX_SKADIS_NOTCH_DEPTH, MAX_SKADIS_SLOT_CHAMFER, MAX_SKADIS_SPLIT_BED } from "@/lib/shapeSettingLimits";
 
 /*
  * The Skådis hook (Discussion #1427): a plate with hooks on its back that hang in the slots of an IKEA Skådis
@@ -518,8 +518,8 @@ export type SkadisGeometryOptions = Pick<
   Partial<Pick<WorkplaneShape, "skadisHookStyle" | "skadisArm" | "skadisArmThickness" | "skadisTip" | "skadisOpening" | "skadisForkGap">> &
   Partial<Pick<WorkplaneShape, SkadisExtraKey>>;
 
-/** The bin's label holder and the bin's and cup's grip notches. */
-export type SkadisExtraKey = "skadisLabel" | "skadisLabelWidth" | "skadisLabelHeight" | "skadisLabelThickness" | "skadisNotchLeft" | "skadisNotchFront" | "skadisNotchRight" | "skadisNotchWidth" | "skadisNotchDepth";
+/** The bin's label holder, the bin's and cup's grip notches, and the board's slot chamfer and split. */
+export type SkadisExtraKey = "skadisLabel" | "skadisLabelWidth" | "skadisLabelHeight" | "skadisLabelThickness" | "skadisNotchLeft" | "skadisNotchFront" | "skadisNotchRight" | "skadisNotchWidth" | "skadisNotchDepth" | "skadisSlotChamfer" | "skadisSplitBed";
 
 /*
  * The parts beside the hook: a bin, a round cup and the pegboard itself, as SKÅPA and Skrädda make
@@ -677,6 +677,191 @@ export function skadisBoardLayout(width: number, height: number, clearance?: num
     }
   }
   return { slots, screws: [...found.values()] };
+}
+
+/*
+ * A board for a printer smaller than the board (Discussion #2478): it is cut into pieces that each fit the print bed,
+ * and the pieces hold together with dovetail joints in the board's own plane, like the pieces of a jigsaw. Every cut
+ * runs midway between two columns or two places of slots, so no slot is cut, and every joint sits where the slots
+ * leave it room. The pieces stay in place with a little play between them, so the board still looks whole; Separate
+ * Parts lays them out as bodies of their own for printing.
+ */
+/** The joint's tongue: its width at the cut, its width at its end and how far it reaches into the next piece. */
+export const SKADIS_JOINT_NECK = 8;
+export const SKADIS_JOINT_HEAD = 11;
+export const SKADIS_JOINT_DEPTH = 6;
+/** Half the room between two pieces: each piece gives up this much along its cuts and round its tongues. */
+export const SKADIS_JOINT_PLAY = 0.1;
+/** The print bed a board is split for, in mm: 0 is not split. */
+export const MIN_SKADIS_SPLIT_BED = 100;
+/** The usual bed of a Bambu Lab or Prusa Core One sized printer, the first value offered. */
+export const DEFAULT_SKADIS_SPLIT_BED = 256;
+/** The least material kept between a joint and a slot, a screw boss or another cut. */
+const JOINT_MARGIN = 2;
+/** About this far apart along a cut, the joints. */
+const JOINT_SPACING = 60;
+
+export function normalizeSkadisSplitBed(value?: number) {
+  if (!Number.isFinite(value) || (value as number) <= 0) return 0;
+  return clamp(value as number, MIN_SKADIS_SPLIT_BED, MAX_SKADIS_SPLIT_BED);
+}
+
+/** The chamfer on the front edges of the board's slots, in mm (Discussion #2478): 0 is none. */
+export function normalizeSkadisSlotChamfer(value?: number, board?: number) {
+  if (!Number.isFinite(value) || (value as number) <= 0) return 0;
+  return clamp(value as number, 0, Math.min(MAX_SKADIS_SLOT_CHAMFER, normalizeSkadisBoard(board) / 2));
+}
+
+export type SkadisBoardJoint = {
+  /** "x": the cut runs upwards at x = at and the tongue points to +x; "y": the cut runs across at y = at, tongue to +y. */
+  axis: "x" | "y";
+  at: number;
+  /** Where along the cut the tongue's middle is. */
+  along: number;
+};
+
+export type SkadisBoardPieces = {
+  /** The cuts: x positions of the upright ones and y positions of the ones across, inside the board. */
+  cutsX: number[];
+  cutsY: number[];
+  joints: SkadisBoardJoint[];
+  /** Each piece's rectangle, the tongues it reaches into its neighbours with left out; the board's edges at the outside. */
+  pieces: Array<{ x0: number; x1: number; y0: number; y1: number }>;
+  /** The largest piece with its tongues, as it lies on the bed. */
+  largest: { width: number; height: number };
+};
+
+/** The tongue of a joint as a ring, counter-clockwise, grown by `grow` all round. */
+export function skadisJointRing(joint: SkadisBoardJoint, grow = 0): Ring {
+  const neck = SKADIS_JOINT_NECK / 2 + grow;
+  const head = SKADIS_JOINT_HEAD / 2 + grow;
+  // The tongue starts a little inside its own piece so that it joins it without a seam.
+  const from = -1;
+  const to = SKADIS_JOINT_DEPTH + grow;
+  const local: Ring = [[from, -neck], [0, -neck], [to, -head], [to, head], [0, neck], [from, neck]];
+  return joint.axis === "x"
+    ? local.map(([u, v]) => [joint.at + u, joint.along + v])
+    // Across: u runs up (+y) and v along x; mirrored so that the ring stays counter-clockwise.
+    : local.map(([u, v]) => [joint.along - v, joint.at + u]);
+}
+
+/** Where cuts go so that every piece, its tongues with it, fits `bed`: as even as the candidates allow. */
+function chooseCuts(from: number, to: number, candidates: number[], bed: number): number[] | null {
+  const length = to - from;
+  if (length <= bed + 1e-9) return [];
+  const fits = (cuts: number[]) => {
+    const edges = [from, ...cuts, to];
+    // Every piece but the last reaches into the next with its tongues.
+    return edges.slice(1).every((edge, index) => edge - edges[index] + (index < cuts.length ? SKADIS_JOINT_DEPTH : 0) <= bed + 1e-9 && edge - edges[index] > SKADIS_JOINT_DEPTH + 2 * JOINT_MARGIN);
+  };
+  for (let count = Math.ceil(length / bed); count <= 64; count += 1) {
+    const cuts: number[] = [];
+    for (let j = 1; j < count; j += 1) {
+      const target = from + (length * j) / count;
+      let best: number | null = null;
+      for (const candidate of candidates) {
+        if (cuts.length > 0 && candidate <= cuts[cuts.length - 1] + 1e-9) continue;
+        if (best === null || Math.abs(candidate - target) < Math.abs(best - target)) best = candidate;
+      }
+      if (best === null) break;
+      cuts.push(best);
+    }
+    if (cuts.length === count - 1 && fits(cuts)) return cuts;
+  }
+  return null;
+}
+
+/**
+ * How a board is cut for a print bed of `bed` mm: the cuts, the joints along them and the pieces. A bed of 0, or one
+ * the board fits on as it is, gives one piece and no cuts. The cuts lie midway between columns (20 mm apart) and
+ * between places (20 mm apart) of the slot grid, as evenly as those allow; the joints, about one per 60 mm of a cut
+ * and at least one per piece of it, sit where they keep 2 mm from slots, screw bosses, the other cuts and the edges.
+ */
+export function skadisBoardPieces(width: number, height: number, bed: number, clearance?: number, screws = true, corner = 0): SkadisBoardPieces {
+  const whole = { cutsX: [], cutsY: [], joints: [], pieces: [{ x0: -width / 2, x1: width / 2, y0: 0, y1: height }], largest: { width, height } };
+  const size = normalizeSkadisSplitBed(bed);
+  if (size <= 0 || (width <= size && height <= size)) return whole;
+  const gap = normalizeSkadisClearance(clearance);
+  const layout = skadisBoardLayout(width, height, gap, screws);
+  const slotWidth = SKADIS_SLOT_WIDTH + 2 * gap;
+  const slotHeight = SKADIS_SLOT_HEIGHT + 2 * gap;
+  const xs = [...new Set(layout.slots.map((slot) => Math.round(slot.x * 1000) / 1000))].sort((a, b) => a - b);
+  const ys = [...new Set(layout.slots.map((slot) => Math.round(slot.y * 1000) / 1000))].sort((a, b) => a - b);
+  // The slot grid's columns and places, the ones without a slot of their own included.
+  const steps = (values: number[]) => {
+    if (values.length === 0) return [];
+    const all: number[] = [];
+    for (let value = values[0]; value <= values[values.length - 1] + 1e-6; value += SKADIS_BOARD_STEP) all.push(value);
+    return all;
+  };
+  const columns = steps(xs);
+  const places = steps(ys);
+  const between = (values: number[]) => values.slice(1).map((value, index) => (value + values[index]) / 2);
+  const cutsX = chooseCuts(-width / 2, width / 2, between(columns), size);
+  const cutsY = chooseCuts(0, height, between(places), size);
+  if (!cutsX || !cutsY) return whole;
+
+  const keepOut = [
+    ...layout.slots.map(({ x, y }) => ({ x0: x - slotWidth / 2, x1: x + slotWidth / 2, y0: y - slotHeight / 2, y1: y + slotHeight / 2 })),
+    ...layout.screws.map(({ x, y }) => ({ x0: x - SKADIS_BOSS_DIAMETER / 2, x1: x + SKADIS_BOSS_DIAMETER / 2, y0: y - SKADIS_BOSS_DIAMETER / 2, y1: y + SKADIS_BOSS_DIAMETER / 2 })),
+  ];
+  const reach = SKADIS_JOINT_DEPTH + SKADIS_JOINT_PLAY;
+  const halfHead = SKADIS_JOINT_HEAD / 2 + SKADIS_JOINT_PLAY;
+  const fits = (joint: SkadisBoardJoint) => {
+    const box = joint.axis === "x"
+      ? { x0: joint.at - JOINT_MARGIN, x1: joint.at + reach + JOINT_MARGIN, y0: joint.along - halfHead - JOINT_MARGIN, y1: joint.along + halfHead + JOINT_MARGIN }
+      : { x0: joint.along - halfHead - JOINT_MARGIN, x1: joint.along + halfHead + JOINT_MARGIN, y0: joint.at - JOINT_MARGIN, y1: joint.at + reach + JOINT_MARGIN };
+    return !keepOut.some((other) => other.x0 < box.x1 && other.x1 > box.x0 && other.y0 < box.y1 && other.y1 > box.y0);
+  };
+  // A cut is split into stretches by the cuts across it; each stretch gets its own joints.
+  const jointsAlong = (axis: "x" | "y", at: number, from: number, to: number, crossing: number[]) => {
+    const edges = [from, ...crossing, to];
+    const joints: SkadisBoardJoint[] = [];
+    for (let index = 0; index + 1 < edges.length; index += 1) {
+      const atEdge = (edge: number) => (edge === from || edge === to ? Math.max(JOINT_MARGIN, corner) : reach + JOINT_MARGIN);
+      const low = edges[index] + atEdge(edges[index]) + halfHead;
+      const high = edges[index + 1] - atEdge(edges[index + 1]) - halfHead;
+      if (high < low) continue;
+      // Candidates every 2.5 mm, the grid's places and half places among them.
+      const free: number[] = [];
+      for (let along = Math.ceil(low / 2.5) * 2.5; along <= high + 1e-9; along += 2.5) {
+        if (fits({ axis, at, along })) free.push(along);
+      }
+      if (free.length === 0) continue;
+      const count = Math.max(1, Math.min(free.length, Math.round((high - low) / JOINT_SPACING)));
+      const taken = new Set<number>();
+      for (let j = 0; j < count; j += 1) {
+        const target = low + ((high - low) * (j + 0.5)) / count;
+        let best: number | null = null;
+        for (const along of free) {
+          if (taken.has(along) || [...taken].some((other) => Math.abs(other - along) < SKADIS_JOINT_HEAD + 2 * JOINT_MARGIN)) continue;
+          if (best === null || Math.abs(along - target) < Math.abs(best - target)) best = along;
+        }
+        if (best !== null) taken.add(best);
+      }
+      [...taken].sort((a, b) => a - b).forEach((along) => joints.push({ axis, at, along }));
+    }
+    return joints;
+  };
+  const joints = [
+    ...cutsX.flatMap((at) => jointsAlong("x", at, 0, height, cutsY)),
+    ...cutsY.flatMap((at) => jointsAlong("y", at, -width / 2, width / 2, cutsX)),
+  ];
+  const xEdges = [-width / 2, ...cutsX, width / 2];
+  const yEdges = [0, ...cutsY, height];
+  const pieces: SkadisBoardPieces["pieces"] = [];
+  let largest = { width: 0, height: 0 };
+  for (let j = 0; j + 1 < yEdges.length; j += 1) {
+    for (let i = 0; i + 1 < xEdges.length; i += 1) {
+      const piece = { x0: xEdges[i], x1: xEdges[i + 1], y0: yEdges[j], y1: yEdges[j + 1] };
+      pieces.push(piece);
+      // Its tongues reach out on its right and top cuts.
+      const across = piece.x1 - piece.x0 + (i + 2 < xEdges.length ? SKADIS_JOINT_DEPTH : 0);
+      const up = piece.y1 - piece.y0 + (j + 2 < yEdges.length ? SKADIS_JOINT_DEPTH : 0);
+      largest = { width: Math.max(largest.width, across), height: Math.max(largest.height, up) };
+    }
+  }
+  return { cutsX, cutsY, joints, pieces, largest };
 }
 
 /*
@@ -1136,29 +1321,73 @@ function skadisPartSolid(runtime: ManifoldToplevel, options: SkadisGeometryOptio
   if (plan.part === "board") {
     const board = normalizeSkadisBoard(options.skadisBoard);
     const spacer = skadisSpacer({ depth: plan.depth, skadisBoard: board, skadisScrewHoles: options.skadisScrewHoles });
-    const layout = skadisBoardLayout(width, height, gap, options.skadisScrewHoles !== false);
-    const outline = roundedRectangle(-width / 2, 0, width / 2, height, [corner, corner, corner, corner]);
-    let body = keep(keep(Manifold.extrude([outline], board)).translate([0, 0, front - board]));
+    const screws = options.skadisScrewHoles !== false;
+    const layout = skadisBoardLayout(width, height, gap, screws);
+    const split = skadisBoardPieces(width, height, normalizeSkadisSplitBed(options.skadisSplitBed), gap, screws, corner);
+    const chamfer = normalizeSkadisSlotChamfer(options.skadisSlotChamfer, board);
+    const outline = keep(new CrossSection([roundedRectangle(-width / 2, 0, width / 2, height, [corner, corner, corner, corner])], "Positive"));
     const slotWidth = SKADIS_SLOT_WIDTH + 2 * gap;
     const slotHeight = SKADIS_SLOT_HEIGHT + 2 * gap;
-    if (layout.slots.length > 0) {
-      const rings = layout.slots.map(({ x, y }) => roundedRectangle(x - slotWidth / 2, y - slotHeight / 2, x + slotWidth / 2, y + slotHeight / 2, [slotWidth / 2, slotWidth / 2, slotWidth / 2, slotWidth / 2]));
-      const section = keep(new CrossSection(rings, "Positive"));
-      body = keep(body.subtract(keep(keep(Manifold.extrude(section, board + 2)).translate([0, 0, front - board - 1]))));
-    }
-    if (layout.screws.length > 0) {
-      const back = front - board - spacer;
-      const bosses = spacer > 0 ? layout.screws.map(({ x, y }) => keep(keep(Manifold.cylinder(spacer + 0.01, SKADIS_BOSS_DIAMETER / 2, SKADIS_BOSS_DIAMETER / 2, 48)).translate([x, y, back]))) : [];
-      if (bosses.length > 0) body = keep(Manifold.union([body, ...bosses]));
-      const sink = (SKADIS_SCREW_HEAD - SKADIS_SCREW_HOLE) / 2;
-      const holes = layout.screws.flatMap(({ x, y }) => [
-        keep(keep(Manifold.cylinder(plan.depth + 2, SKADIS_SCREW_HOLE / 2, SKADIS_SCREW_HOLE / 2, 32)).translate([x, y, back - 1])),
-        // The countersink at the front, 90°, for the screw's head to sit flush.
-        keep(keep(Manifold.cylinder(sink + 0.01, SKADIS_SCREW_HOLE / 2, SKADIS_SCREW_HEAD / 2 + 0.01, 32)).translate([x, y, front - sink])),
-      ]);
-      body = keep(body.subtract(keep(Manifold.union(holes))));
-    }
-    return body;
+    const slotRing = (x: number, y: number, grow = 0) => roundedRectangle(x - slotWidth / 2 - grow, y - slotHeight / 2 - grow, x + slotWidth / 2 + grow, y + slotHeight / 2 + grow, [slotWidth / 2 + grow, slotWidth / 2 + grow, slotWidth / 2 + grow, slotWidth / 2 + grow]);
+    const slots = layout.slots.length > 0 ? keep(new CrossSection(layout.slots.map(({ x, y }) => slotRing(x, y)), "Positive")) : null;
+    // The chamfer round a slot's front edge: the slot at its own size `chamfer` behind the front, widening at 45° to
+    // `chamfer` more all round at the front, and on at that size beyond it. Made once and moved to every slot.
+    const chamferCutter = chamfer > 0
+      ? keep(Manifold.hull([
+        ...slotRing(0, 0).map(([x, y]) => [x, y, front - chamfer] as [number, number, number]),
+        ...slotRing(0, 0, chamfer).map(([x, y]) => [x, y, front] as [number, number, number]),
+        ...slotRing(0, 0, chamfer).map(([x, y]) => [x, y, front + 1] as [number, number, number]),
+      ]))
+      : null;
+    const sink = (SKADIS_SCREW_HEAD - SKADIS_SCREW_HOLE) / 2;
+    const back = front - board - spacer;
+    const inside = (point: { x: number; y: number }, piece: { x0: number; x1: number; y0: number; y1: number }, grow = 0) => point.x >= piece.x0 - grow && point.x <= piece.x1 + grow && point.y >= piece.y0 - grow && point.y <= piece.y1 + grow;
+    const lastX = split.cutsX.length > 0 ? width / 2 : Infinity;
+    const lastY = split.cutsY.length > 0 ? height : Infinity;
+    const bodies = split.pieces.map((piece) => {
+      let section = outline;
+      if (split.pieces.length > 1) {
+        // The piece's own rectangle, reaching past the board's outer edges, with its tongues out on its right and top
+        // cuts and its neighbours' tongues taken out on its left and bottom ones; then everything shrunk by the play.
+        const outer = 1;
+        const rectangle: Ring = [
+          [piece.x0 <= -width / 2 + 1e-6 ? piece.x0 - outer : piece.x0, piece.y0 <= 1e-6 ? piece.y0 - outer : piece.y0],
+          [piece.x1 >= lastX - 1e-6 ? piece.x1 + outer : piece.x1, piece.y0 <= 1e-6 ? piece.y0 - outer : piece.y0],
+          [piece.x1 >= lastX - 1e-6 ? piece.x1 + outer : piece.x1, piece.y1 >= lastY - 1e-6 ? piece.y1 + outer : piece.y1],
+          [piece.x0 <= -width / 2 + 1e-6 ? piece.x0 - outer : piece.x0, piece.y1 >= lastY - 1e-6 ? piece.y1 + outer : piece.y1],
+        ];
+        const along = (joint: SkadisBoardJoint) => (joint.axis === "x" ? joint.along >= piece.y0 && joint.along <= piece.y1 : joint.along >= piece.x0 && joint.along <= piece.x1);
+        const out = split.joints.filter((joint) => along(joint) && Math.abs(joint.at - (joint.axis === "x" ? piece.x1 : piece.y1)) < 1e-6);
+        const incoming = split.joints.filter((joint) => along(joint) && Math.abs(joint.at - (joint.axis === "x" ? piece.x0 : piece.y0)) < 1e-6);
+        let region = keep(new CrossSection([rectangle, ...out.map((joint) => skadisJointRing(joint))], "Positive"));
+        // A tongue's ring starts 1 mm inside its own piece; only the part past the cut is taken out of this one.
+        if (incoming.length > 0) {
+          const pockets = keep(new CrossSection(incoming.map((joint) => skadisJointRing(joint)), "Positive"));
+          region = keep(region.subtract(pockets));
+        }
+        region = keep(region.offset(-SKADIS_JOINT_PLAY, "Miter", 2));
+        section = keep(outline.intersect(region));
+      }
+      if (slots) section = keep(section.subtract(slots));
+      let body = keep(keep(Manifold.extrude(section, board)).translate([0, 0, front - board]));
+      if (chamferCutter) {
+        const near = layout.slots.filter((slot) => inside(slot, piece, slotHeight));
+        if (near.length > 0) body = keep(body.subtract(keep(Manifold.compose(near.map(({ x, y }) => keep(chamferCutter.translate([x, y, 0])))))));
+      }
+      const own = layout.screws.filter((screw) => inside(screw, piece));
+      if (own.length > 0) {
+        const bosses = spacer > 0 ? own.map(({ x, y }) => keep(keep(Manifold.cylinder(spacer + 0.01, SKADIS_BOSS_DIAMETER / 2, SKADIS_BOSS_DIAMETER / 2, 48)).translate([x, y, back]))) : [];
+        if (bosses.length > 0) body = keep(Manifold.union([body, ...bosses]));
+        const holes = own.flatMap(({ x, y }) => [
+          keep(keep(Manifold.cylinder(plan.depth + 2, SKADIS_SCREW_HOLE / 2, SKADIS_SCREW_HOLE / 2, 32)).translate([x, y, back - 1])),
+          // The countersink at the front, 90°, for the screw's head to sit flush.
+          keep(keep(Manifold.cylinder(sink + 0.01, SKADIS_SCREW_HOLE / 2, SKADIS_SCREW_HEAD / 2 + 0.01, 32)).translate([x, y, front - sink])),
+        ]);
+        body = keep(body.subtract(keep(Manifold.union(holes))));
+      }
+      return body;
+    });
+    return bodies.length === 1 ? bodies[0] : keep(Manifold.compose(bodies));
   }
 
   if (plan.part === "bin") {

@@ -93,3 +93,19 @@ describe("a Wall-System slot back in the editor's kernel (Discussion #2449)", ()
     expect(volume(result.group!)).toBeCloseTo(drawn / 6 - 10 * 10 * 1, 0);
   });
 });
+
+describe("a Nordic Board split for a print bed in the editor (Discussion #2478)", () => {
+  it("comes apart into its pieces with Separate Parts, each fitting the bed", async () => {
+    const { meshForShape } = await import("@/lib/editorMeshCore");
+    const { meshPartCount } = await import("@/lib/meshPartCount");
+    const { requestManifoldRuntime, loadedManifoldRuntime } = await import("@/lib/manifoldHandle");
+    requestManifoldRuntime();
+    for (let wait = 0; wait < 200 && !loadedManifoldRuntime(); wait += 1) await new Promise((done) => setTimeout(done, 50));
+    const asset = libraryShapeAssets.find((entry) => entry.id === "skadisBoard")!;
+    const board = { ...makeShapeFromAsset(asset, { x: 0, z: 0 }, { skadisSplitBed: 256, skadisSlotChamfer: 0.6 }), id: "board", elevation: 0, width: 500, height: 300 } as WorkplaneShape;
+    // Two pieces across and two up: 500 mm and 300 mm each need a cut on a 256 mm bed.
+    expect(meshPartCount(meshForShape(board), 0.0005)).toBe(4);
+    const whole = { ...board, skadisSplitBed: undefined } as WorkplaneShape;
+    expect(meshPartCount(meshForShape(whole), 0.0005)).toBe(1);
+  });
+});
