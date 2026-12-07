@@ -301,6 +301,22 @@ describe("each piece on a plate of its own (Discussion #2242)", () => {
     expect(plateOverhangs(placed.shapes, { ...workspace, plates: placed.plates }, workspace)).toEqual([]);
   });
 
+  it("turns the parts of a plate turned at an angle to the nearest quarter, as the pieces are", () => {
+    const strips = [{ ...box("s1", 0, 0, 180, 15), rotation: 45 }, { ...box("s2", 0, 0, 180, 15), rotation: 300 }];
+    const placed = piecesOntoOwnPlates({ width: 200, depth: 200 }, [{ ...box("a", 0, 0, 150, 150), rotation: 45 }, ...strips], ["a"], ["s1", "s2"], bed)!;
+    expect(placed.shapes.slice(1).map((shape) => shape.rotation % 90)).toEqual([0, 0]);
+    expect(placed.plates).toHaveLength(1);
+  });
+
+  it("goes on packing the smaller parts after one that finds no room on any plate left", () => {
+    // The back half of the one plate named is taken: the deep part fits an empty plate but not this one.
+    const mine = box("mine", 0, -25, 100, 50);
+    const parts = [box("deep", 500, 500, 20, 90), box("small", 500, 500, 20, 10)];
+    const packed = packOntoPlates({ width: 100, depth: 100 }, [mine, ...parts], new Set(["deep", "small"]), { onto: [0] });
+    expect(packed.leftOver).toEqual(["deep"]);
+    expect(shapeBedFootprint(packed.shapes[2] as WorkplaneShape).minZ).toBeCloseTo(5);
+  });
+
   it("gives up rather than leave a part where the plate was", () => {
     const pieces = Array.from({ length: MAX_BUILD_PLATES }, (_, index) => box(`p${index}`, 0, 0, 195, 195));
     expect(piecesOntoOwnPlates({ width: 200, depth: 200 }, [...pieces, box("k", 0, 0, 20, 10)], pieces.map((piece) => piece.id), ["k"], bed)).toBeNull();
