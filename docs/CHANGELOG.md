@@ -6,6 +6,10 @@ code still carries it - so a lower number further down is older, not newer.
 
 ## Unreleased
 
+### Hollow
+
+- **A drawer fits through the mouth of a rounded box (Discussion #2256, @Darrylmc63):** The loose tray was as wide as the inside of the box, although rounded edges leave a smaller mouth, so it could not be pushed in. The tray now keeps only what has a free way out, stays below a rounded edge across the top of the mouth, and is refused with a reason where one across the foot of the mouth stops it. A rounded box open at the top and at the front, which keeps a strip across the top of the front, got no tray at all; it now gets one that slides in under the strip. A tray made before is made again when the box is hollowed again.
+
 ### Surface textures
 
 - **Copy and paste a texture with Alt+C and Alt+V (PR #2484, @marcus040473, Discussion #2333, @jwv2d7r4kn-star):** Alt+C copies the selected body's texture, Alt+V pastes it onto every selected body that can take it, without opening the texture card; one undo takes the whole paste back. A body with a texture keeps the faces and further texture groups its own had, a body without one gets it all over. Both are also in the right-click menu and the command search.
