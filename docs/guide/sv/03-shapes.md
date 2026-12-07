@@ -373,3 +373,14 @@ Placera delarna först och ge sedan väggen dess ytmönster: tegel, sten, brädo
 Öppningarna delar på det som blir över och är lika stora. Raden under {{ui:windowFrame.divider}} anger ljusmåttet för varje öppning. Finns det ingen plats säger den hur många öppningar som får plats, och ramen förblir stängd tills de får plats. Den varnar också när en kant eller spröjs är tunnare än 0,4 mm, en linje från ett vanligt munstycke. Kant och spröjs behåller sin bredd när du ändrar storleken senare, inskrivet eller med handtagen.
 
 Exempel: 18 × 8 mm med 3 öppningar bredvid varandra, 1 mm kant och 0,8 mm spröjs ger öppningar på 4,8 × 6 mm.
+
+### Rörklämma
+
+{{ui:shape.pipeClamp}} omsluter ett rör eller en stång och dras åt med skruv och mutter. Du hittar den under {{ui:library.section.connections}}. Den ligger platt som den skrivs ut, med röret lodrätt och skruven vågrätt.
+
+- {{ui:pipeClamp.diameter}}, {{ui:pipeClamp.play}} och {{ui:pipeClamp.wall}} bestämmer ringen; {{ui:pipeClamp.widthAlongPipe}} är höjden.
+- {{ui:pipeClamp.gap}} är spalten som skruven drar ihop, och {{ui:pipeClamp.screwSize}} väljer hål, försänkning och mutterficka från M3 till M8.
+- {{ui:pipeClamp.sinkHead}} och {{ui:pipeClamp.nutPocket}} kan stängas av var för sig.
+- {{ui:pipeClamp.parts}} växlar mellan {{ui:pipeClamp.onePiece}} och {{ui:pipeClamp.twoHalves}}.
+
+Raden under {{ui:pipeClamp.parts}} visar vilken skruv (ISO 4762) och mutter som passar.

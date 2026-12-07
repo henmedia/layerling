@@ -373,3 +373,14 @@ Așază întâi elementele, apoi dă-i peretelui textura de suprafață: cărăm
 Ochiurile își împart ce rămâne și sunt toate la fel de mari. Rândul de sub {{ui:windowFrame.divider}} dă lumina fiecărui ochi. Când numerele nu lasă loc, spune câte ochiuri încap, iar rama rămâne plină până când încap. Avertizează și când o margine sau o bară e mai subțire de 0,4 mm, o linie a unei duze obișnuite. Marginea și barele își păstrează lățimea când schimbi mărimea mai târziu, tastând sau cu mânerele.
 
 Exemplu: 18 × 8 mm cu 3 ochiuri unul lângă altul, o margine de 1 mm și montanți de 0,8 mm dau ochiuri de 4,8 × 6 mm.
+
+### Colier de țeavă
+
+{{ui:shape.pipeClamp}} cuprinde o țeavă sau o tijă și se strânge cu șurub și piuliță. Îl găsești la {{ui:library.section.connections}}. Stă culcat așa cum se imprimă, cu axa țevii verticală și șurubul orizontal.
+
+- {{ui:pipeClamp.diameter}}, {{ui:pipeClamp.play}} și {{ui:pipeClamp.wall}} stabilesc inelul; {{ui:pipeClamp.widthAlongPipe}} este înălțimea.
+- {{ui:pipeClamp.gap}} este fanta strânsă de șurub, iar {{ui:pipeClamp.screwSize}} alege gaura, adâncitura și locașul piuliței de la M3 la M8.
+- {{ui:pipeClamp.sinkHead}} și {{ui:pipeClamp.nutPocket}} pot fi oprite separat.
+- {{ui:pipeClamp.parts}} comută între {{ui:pipeClamp.onePiece}} și {{ui:pipeClamp.twoHalves}}.
+
+Rândul de sub {{ui:pipeClamp.parts}} îți spune ce șurub (ISO 4762) și piuliță să cumperi.

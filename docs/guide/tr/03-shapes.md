@@ -373,3 +373,14 @@ Yeni bir parça sırtüstü, yapıştırılan yüzü üzerinde yatar: en iyi yaz
 Açıklıklar kalanı paylaşır ve hepsi aynı boydadır. {{ui:windowFrame.divider}} altındaki satır her açıklığın net ölçüsünü verir. Sayılar yer bırakmazsa kaç açıklığın sığdığını söyler ve çerçeve, sığana kadar kapalı kalır. Bir kenar veya çıta 0,4 mm'den, yani yaygın bir nozülün tek çizgisinden inceyse de uyarır. Kenar ve çıtalar, boyutu sonradan yazarak ya da tutamaçlarla değiştirdiğinde genişliklerini korur.
 
 Örnek: yan yana 3 açıklıklı, 1 mm kenarlı ve 0,8 mm kayıtlı 18 × 8 mm'lik bir çerçeve 4,8 × 6 mm açıklıklar verir.
+
+### Boru kelepçesi
+
+{{ui:shape.pipeClamp}} bir boru veya çubuğu sarar ve vida ile somunla sıkılır. {{ui:library.section.connections}} bölümündedir. Yazdırıldığı gibi düz durur: boru ekseni dikey, vida yataydır.
+
+- {{ui:pipeClamp.diameter}}, {{ui:pipeClamp.play}} ve {{ui:pipeClamp.wall}} halkayı belirler; {{ui:pipeClamp.widthAlongPipe}} yüksekliktir.
+- {{ui:pipeClamp.gap}} vidanın kapattığı yarıktır; {{ui:pipeClamp.screwSize}} M3–M8 arası delik, havşa ve somun yuvasını seçer.
+- {{ui:pipeClamp.sinkHead}} ve {{ui:pipeClamp.nutPocket}} ayrı ayrı kapatılabilir.
+- {{ui:pipeClamp.parts}}, {{ui:pipeClamp.onePiece}} ile {{ui:pipeClamp.twoHalves}} arasında geçiş yapar.
+
+{{ui:pipeClamp.parts}} altındaki satır hangi vida (ISO 4762) ve somunun alınacağını gösterir.

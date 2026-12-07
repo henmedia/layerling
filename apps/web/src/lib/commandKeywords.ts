@@ -119,6 +119,8 @@ export const SHAPE_KEYWORDS: Readonly<Record<string, readonly string[]>> = {
   "archPart-signs": ["sign", "hanging sign", "tavern", "inn", "shop sign", "coat of arms", "schild", "aushängeschild", "nasenschild", "gasthaus", "wirtshaus", "wappen", "ladenschild"],
   // Discussion #2490: a flat frame with openings of one size, measured in mm.
   windowFrame: ["window frame", "window", "frame", "openings", "mullion", "muntin", "glazing bar", "sash", "model railway", "n scale", "h0", "ho scale", "fensterrahmen", "fenster", "rahmen", "sprosse", "fenstersprosse", "steg", "öffnungen", "oeffnungen", "modellbahn", "spur n", "kozijn", "raam", "cadre de fenêtre", "fenêtre", "marco de ventana", "ventana", "telaio", "finestra", "rama okienna", "okno", "оконная рама", "окно"],
+  // Discussion #2523: a clamp round a pipe or rod, tightened with a screw and nut.
+  pipeClamp: ["pipe clamp", "tube clamp", "rod clamp", "clamp", "collar", "split clamp", "saddle clamp", "bracket", "rohrschelle", "schelle", "klemmschelle", "rohrklemme", "rohrhalter", "stangenklemme", "buisklem", "collier", "collier de serrage", "abrazadera", "fascetta", "obejma", "хомут"],
   "archPart-roof": ["dormer", "chimney", "roof window", "smoke", "gaube", "dachgaube", "kamin", "schornstein", "dachfenster", "rauch", "lucarne", "cheminée"],
   // The French names have left the carpenter's and the machinist's words behind; the old ones still find the shape.
   skadis: ["skadis", "skådis", "ikea", "nordic", "wall-system", "wall system", "pegboard", "peg board", "lochwand", "lochplatte", "pegboard hook", "haken", "wandhalter", "wall mount", "hook"],

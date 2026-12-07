@@ -373,3 +373,14 @@ layerling でのパーツ作りは、どれもシェイプから始まります�
 開口は残りを分け合い、すべて同じ大きさになります。{{ui:windowFrame.divider}} の下の行に各開口の内寸が出ます。数値に余裕がないときは、いくつ入るかを示し、入るまで枠は閉じたままです。縁や桟が 0.4 mm（一般的なノズルの 1 本の線）より細いときも警告します。あとで入力やハンドルで大きさを変えても、縁と桟の幅は変わりません。
 
 例：18 × 8 mm、横に 3 つの開口、縁 1 mm、桟 0.8 mm なら、開口は 4.8 × 6 mm です。
+
+### パイプクランプ
+
+{{ui:shape.pipeClamp}}はパイプや棒を包み、ねじとナットで締め付けるクランプです。{{ui:library.section.connections}}にあります。印刷時の向きで平らに置かれ、パイプ軸が垂直、ねじ軸が水平になります。
+
+- {{ui:pipeClamp.diameter}}、{{ui:pipeClamp.play}}、{{ui:pipeClamp.wall}}でリングを決め、{{ui:pipeClamp.widthAlongPipe}}が高さになります。
+- {{ui:pipeClamp.gap}}は締め付けるスリットで、{{ui:pipeClamp.screwSize}}はM3〜M8の下穴・座ぐり・ナットポケットを選びます。
+- {{ui:pipeClamp.sinkHead}}と{{ui:pipeClamp.nutPocket}}は個別にオフにできます。
+- {{ui:pipeClamp.parts}}で{{ui:pipeClamp.onePiece}}と{{ui:pipeClamp.twoHalves}}を切り替えます。
+
+{{ui:pipeClamp.parts}}の下の行に、合うねじ（ISO 4762）とナットが表示されます。

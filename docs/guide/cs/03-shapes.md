@@ -369,3 +369,14 @@ Nejdřív rozmísti díly, potom dej stěně texturu povrchu: cihly, kameny, prk
 Otvory si dělí, co zbývá, a jsou všechny stejně velké. Řádek pod {{ui:windowFrame.divider}} udává světlost každého otvoru. Když čísla nenechají místo, řekne, kolik otvorů se vejde, a rám zůstane plný, dokud se nevejdou. Varuje také, když je okraj nebo příčka tenčí než 0,4 mm, jedna linka běžné trysky. Okraj a příčky si šířku ponechají, když později změníš velikost, zadáním nebo úchyty.
 
 Příklad: 18 × 8 mm se 3 otvory vedle sebe, okrajem 1 mm a příčkami 0,8 mm dává otvory 4,8 × 6 mm.
+
+### Trubková objímka
+
+{{ui:shape.pipeClamp}} obepíná trubku nebo tyč a stahuje se šroubem a maticí. Najdeš ji v {{ui:library.section.connections}}. Leží naplocho tak, jak se tiskne: osa trubky vede svisle a šroub vodorovně.
+
+- {{ui:pipeClamp.diameter}}, {{ui:pipeClamp.play}} a {{ui:pipeClamp.wall}} určují prstenec; {{ui:pipeClamp.widthAlongPipe}} je výška rámečku.
+- {{ui:pipeClamp.gap}} je mezera, kterou šroub stahuje, a {{ui:pipeClamp.screwSize}} volí rozměry otvoru, zapuštění hlavy a kapsy na matici od M3 do M8.
+- {{ui:pipeClamp.sinkHead}} a {{ui:pipeClamp.nutPocket}} lze vypnout a nechat na dané straně hladký průchozí otvor.
+- {{ui:pipeClamp.parts}} přepíná mezi {{ui:pipeClamp.onePiece}} a {{ui:pipeClamp.twoHalves}}.
+
+Řádek pod {{ui:pipeClamp.parts}} uvádí vhodný šroub (ISO 4762) a matici.

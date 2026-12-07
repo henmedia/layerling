@@ -373,3 +373,14 @@ Place the parts first, then give the wall its surface texture: bricks, stones, b
 The openings share what is left and are all the same size. The line under {{ui:windowFrame.divider}} gives the clear size of each opening. When the numbers leave no room, it says how many openings fit, and the frame stays closed until they do. It also warns when a border or bar is thinner than 0.4 mm, one line of a common nozzle. Border and bars keep their width when you change the size later, typed or with the handles.
 
 Example: 18 × 8 mm with 3 openings side by side, a 1 mm border and 0.8 mm dividers gives openings of 4.8 × 6 mm.
+
+### Pipe clamp
+
+{{ui:shape.pipeClamp}} wraps round a pipe or rod and clamps tight with a screw and nut. You find it under {{ui:library.section.connections}}. It lies flat as it prints, with the pipe running straight up and the screw horizontal.
+
+- {{ui:pipeClamp.diameter}}, {{ui:pipeClamp.play}} and {{ui:pipeClamp.wall}} set the ring; {{ui:pipeClamp.widthAlongPipe}} is the box height.
+- {{ui:pipeClamp.gap}} is the slit the screw closes, and {{ui:pipeClamp.screwSize}} picks the clearance hole, head counterbore and hex nut pocket from M3 to M8.
+- {{ui:pipeClamp.sinkHead}} and {{ui:pipeClamp.nutPocket}} can each be turned off for a plain hole on that side.
+- {{ui:pipeClamp.parts}} switches between {{ui:pipeClamp.onePiece}} and {{ui:pipeClamp.twoHalves}} (two opposite gaps and two screws).
+
+The line under {{ui:pipeClamp.parts}} tells you which screw (ISO 4762) and nut to buy. If {{ui:pipeClamp.widthAlongPipe}} is too narrow for the screw head or nut pocket, the panel shows the smallest width that fits and keeps the body closed.

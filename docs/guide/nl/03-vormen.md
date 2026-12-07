@@ -369,3 +369,14 @@ Zet eerst de bouwdelen, geef dan de muur zijn oppervlak: bakstenen, stenen, plan
 De openingen delen wat overblijft en zijn allemaal even groot. De regel onder {{ui:windowFrame.divider}} geeft de vrije maat van elke opening. Laten de getallen geen ruimte, dan zegt hij hoeveel openingen passen, en het kozijn blijft dicht tot ze passen. Hij waarschuwt ook als een rand of stijl dunner is dan 0,4 mm, één lijn van een gewone nozzle. Rand en stijlen houden hun breedte als je de maat later verandert, getypt of met de grepen.
 
 Voorbeeld: 18 × 8 mm met 3 openingen naast elkaar, een rand van 1 mm en stijlen van 0,8 mm geeft openingen van 4,8 × 6 mm.
+
+### Buisklem
+
+{{ui:shape.pipeClamp}} klemt om een buis of stang met een bout en moer. Je vindt hem onder {{ui:library.section.connections}}. Hij ligt plat zoals hij print, met de buis verticaal en de schroef horizontaal.
+
+- {{ui:pipeClamp.diameter}}, {{ui:pipeClamp.play}} en {{ui:pipeClamp.wall}} bepalen de ring; {{ui:pipeClamp.widthAlongPipe}} is de hoogte.
+- {{ui:pipeClamp.gap}} is de spleet die de schroef sluit, en {{ui:pipeClamp.screwSize}} kiest het gat, de verzinking en de moeruitsparing van M3 tot M8.
+- {{ui:pipeClamp.sinkHead}} en {{ui:pipeClamp.nutPocket}} kun je apart uitzetten voor een gewoon gat.
+- {{ui:pipeClamp.parts}} schakelt tussen {{ui:pipeClamp.onePiece}} en {{ui:pipeClamp.twoHalves}}.
+
+De regel onder {{ui:pipeClamp.parts}} zegt welke bout (ISO 4762) en moer passen.

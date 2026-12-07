@@ -373,3 +373,14 @@ Najpierw rozmieść elementy, potem nadaj ścianie fakturę powierzchni: cegły,
 Otwory dzielą to, co zostaje, i są równe. Wiersz pod {{ui:windowFrame.divider}} podaje wymiar w świetle każdego otworu. Gdy liczby nie zostawiają miejsca, mówi, ile otworów się zmieści, a rama zostaje pełna, dopóki się nie zmieszczą. Ostrzega też, gdy obrzeże lub listewka są cieńsze niż 0,4 mm, jedna linia zwykłej dyszy. Obrzeże i listewki zachowują szerokość, gdy później zmienisz rozmiar, wpisując go lub uchwytami.
 
 Przykład: 18 × 8 mm z 3 otworami obok siebie, obrzeżem 1 mm i słupkami 0,8 mm daje otwory 4,8 × 6 mm.
+
+### Obejma rurowa
+
+{{ui:shape.pipeClamp}} obejmuje rurę lub pręt i zaciska się śrubą z nakrętką. Znajdziesz ją w {{ui:library.section.connections}}. Leży płasko tak jak do druku: oś rury jest pionowa, a śruba pozioma.
+
+- {{ui:pipeClamp.diameter}}, {{ui:pipeClamp.play}} i {{ui:pipeClamp.wall}} określają pierścień; {{ui:pipeClamp.widthAlongPipe}} to wysokość bryły.
+- {{ui:pipeClamp.gap}} to szczelina ściskana śrubą, a {{ui:pipeClamp.screwSize}} dobiera otwór, pogłębienie i gniazdo nakrętki od M3 do M8.
+- {{ui:pipeClamp.sinkHead}} i {{ui:pipeClamp.nutPocket}} można osobno wyłączyć.
+- {{ui:pipeClamp.parts}} przełącza między {{ui:pipeClamp.onePiece}} a {{ui:pipeClamp.twoHalves}}.
+
+Wiersz pod {{ui:pipeClamp.parts}} podaje pasującą śrubę (ISO 4762) i nakrętkę.

@@ -373,3 +373,14 @@ Place d'abord les éléments, puis donne au mur sa texture de surface : briques,
 Les ouvertures se partagent ce qui reste et ont toutes la même taille. La ligne sous {{ui:windowFrame.divider}} donne la dimension de jour de chaque ouverture. Si les nombres ne laissent pas de place, elle dit combien d'ouvertures tiennent, et le cadre reste fermé jusqu'à ce qu'elles tiennent. Elle avertit aussi quand une bordure ou une barre fait moins de 0,4 mm, une ligne d'une buse courante. Bordure et barres gardent leur largeur quand vous changez la taille plus tard, au clavier ou avec les poignées.
 
 Exemple : 18 × 8 mm avec 3 ouvertures côte à côte, une bordure de 1 mm et des meneaux de 0,8 mm donnent des ouvertures de 4,8 × 6 mm.
+
+### Collier de serrage
+
+{{ui:shape.pipeClamp}} entoure un tube ou une tige et se serre avec une vis et un écrou. Vous le trouvez sous {{ui:library.section.connections}}. Il repose à plat comme à l'impression, axe du tube vertical et vis horizontale.
+
+- {{ui:pipeClamp.diameter}}, {{ui:pipeClamp.play}} et {{ui:pipeClamp.wall}} définissent l'anneau ; {{ui:pipeClamp.widthAlongPipe}} est la hauteur de la boîte.
+- {{ui:pipeClamp.gap}} est la fente que ferme la vis, et {{ui:pipeClamp.screwSize}} choisit le perçage, le lamage et le logement d'écrou de M3 à M8.
+- {{ui:pipeClamp.sinkHead}} et {{ui:pipeClamp.nutPocket}} peuvent être désactivés séparément pour un trou simple.
+- {{ui:pipeClamp.parts}} bascule entre {{ui:pipeClamp.onePiece}} et {{ui:pipeClamp.twoHalves}}.
+
+La ligne sous {{ui:pipeClamp.parts}} indique la vis (ISO 4762) et l'écrou à acheter.

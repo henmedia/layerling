@@ -1,0 +1,58 @@
+// @vitest-environment jsdom
+import { act, createElement } from "react";
+import { createRoot, type Root } from "react-dom/client";
+import { afterEach, beforeAll, describe, expect, it } from "vitest";
+import { ShapeInspector } from "@/components/workplane/ShapeInspector";
+import { libraryShapeAssets, makeShapeFromAsset } from "@/lib/shapeCatalog";
+import { DEFAULT_SNAP_GRID, DEFAULT_WORKPLANE_WORKSPACE } from "@/lib/workplaneSettings";
+import type { WorkplaneShape } from "@/types/layerling";
+
+(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
+
+beforeAll(() => {
+  Element.prototype.scrollTo ??= () => {};
+});
+
+let root: Root | null = null;
+let container: HTMLDivElement | null = null;
+
+afterEach(() => {
+  act(() => root?.unmount());
+  container?.remove();
+  container = null;
+  root = null;
+});
+
+function mount(fields: Partial<WorkplaneShape> = {}, onUpdate: (patch: Partial<WorkplaneShape>) => void = () => {}) {
+  const asset = libraryShapeAssets.find((entry) => entry.kind === "pipeClamp")!;
+  const shape = { ...makeShapeFromAsset(asset, { x: 0, z: 0, elevation: 0 }), ...fields } as WorkplaneShape;
+  container = document.createElement("div");
+  document.body.appendChild(container);
+  root = createRoot(container);
+  act(() => {
+    root!.render(createElement(ShapeInspector, { shape, snap: DEFAULT_SNAP_GRID, snapOpen: false, workspace: DEFAULT_WORKPLANE_WORKSPACE, onUpdate, onSnapChange: () => {}, onSnapOpenChange: () => {} }));
+  });
+  return container;
+}
+
+describe("the pipe clamp in the settings panel", () => {
+  it("shows all settings and the ISO 4762 hardware buy line", () => {
+    const panel = mount();
+    expect(panel.textContent).toContain("Pipe diameter");
+    expect(panel.textContent).toContain("Play");
+    expect(panel.textContent).toContain("Wall");
+    expect(panel.textContent).toContain("Width along the pipe");
+    expect(panel.textContent).toContain("Gap");
+    expect(panel.textContent).toContain("Screw size");
+    expect(panel.textContent).toContain("Sink the screw head");
+    expect(panel.textContent).toContain("Nut pocket");
+    expect(panel.textContent).toContain("Parts");
+    expect(panel.textContent).toContain("Buy: M4 × 12 socket head screw (ISO 4762), M4 nut.");
+  });
+
+  it("shows 2× hardware for two halves and warns when width is too narrow for the screw", () => {
+    const panel = mount({ pipeClampParts: "twoHalves", pipeClampScrewSize: "M8", height: 10 });
+    expect(panel.textContent).toContain("Buy: 2× M8 × 16 socket head screw (ISO 4762), 2× M8 nut.");
+    expect(panel.textContent).toContain("Needs at least 17.4 mm width for this screw and pocket.");
+  });
+});

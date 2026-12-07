@@ -52,7 +52,8 @@ describe("shape catalog", () => {
     expect(pattiesIndex).toBe(crescentIndex + 1);
     expect(kinds.indexOf("pictureFrame")).toBe(pattiesIndex + 1);
     expect(kinds.indexOf("windowFrame")).toBe(pattiesIndex + 2);
-    expect(rulerIndex).toBe(pattiesIndex + 3);
+    expect(kinds.indexOf("pipeClamp")).toBe(pattiesIndex + 3);
+    expect(rulerIndex).toBe(pattiesIndex + 4);
     expect(rulerIndex).toBe(kinds.length - 1);
   });
 

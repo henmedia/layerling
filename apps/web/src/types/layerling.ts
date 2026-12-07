@@ -55,6 +55,7 @@ export type ShapeKind =
   | "archPart"
   | "pictureFrame"
   | "windowFrame"
+  | "pipeClamp"
   | "mesh";
 
 /** Outline of a port opening (portGeometry.ts): rounded corners, or the lower corners cut as on these sockets. */
@@ -309,6 +310,15 @@ export type ShapeCustomization = {
   /** Window frame: the width of the border round the openings and of the dividers between them, in mm. */
   windowFrameBorder?: number;
   windowFrameDivider?: number;
+  /** Pipe clamp (lib/pipeClamp.ts, Discussion #2523): pipe outer diameter (4 to 200 mm), radial play (0 to 3 mm), wall (1.2 to 20 mm), clamping gap (0.5 to 20 mm), screw size (M3–M8), counterbore / hex nut pocket toggles, and one piece or two halves. */
+  pipeClampDiameter?: number;
+  pipeClampPlay?: number;
+  pipeClampWall?: number;
+  pipeClampGap?: number;
+  pipeClampScrewSize?: "M3" | "M4" | "M5" | "M6" | "M8";
+  pipeClampSinkHead?: boolean;
+  pipeClampNutPocket?: boolean;
+  pipeClampParts?: "onePiece" | "twoHalves";
   /** Hinge: how many knuckles share the axis, odd so the pin's part holds both ends. */
   hingeKnuckles?: number;
   /** Tube or ring: its bore counts as a hole when the shape is grouped, and cuts what it is grouped with - a wall of another tube in a T-junction (#892). */
@@ -1508,6 +1518,15 @@ export type WorkplaneShape = {
   /** Window frame: the width of the border round the openings and of the dividers between them, in mm. */
   windowFrameBorder?: number;
   windowFrameDivider?: number;
+  /** Pipe clamp (lib/pipeClamp.ts, Discussion #2523): pipe outer diameter (4 to 200 mm), radial play (0 to 3 mm), wall (1.2 to 20 mm), clamping gap (0.5 to 20 mm), screw size (M3–M8), counterbore / hex nut pocket toggles, and one piece or two halves. */
+  pipeClampDiameter?: number;
+  pipeClampPlay?: number;
+  pipeClampWall?: number;
+  pipeClampGap?: number;
+  pipeClampScrewSize?: "M3" | "M4" | "M5" | "M6" | "M8";
+  pipeClampSinkHead?: boolean;
+  pipeClampNutPocket?: boolean;
+  pipeClampParts?: "onePiece" | "twoHalves";
   /** Hinge: how many knuckles share the axis, odd so the pin's part holds both ends. */
   hingeKnuckles?: number;
   /** Tube or ring: its bore counts as a hole when the shape is grouped, and cuts what it is grouped with - a wall of another tube in a T-junction (#892). */

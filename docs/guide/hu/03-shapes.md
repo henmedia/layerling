@@ -373,3 +373,14 @@ A {{ui:shape.windowFrame}} lapos keret egyforma nyílásokkal, milliméterre pon
 A nyílások elosztják, ami marad, és mind egyforma méretűek. A {{ui:windowFrame.divider}} alatti sor megadja minden nyílás szabad méretét. Ha a számok nem hagynak helyet, megmondja, hány nyílás fér el, és a keret zárt marad, amíg el nem férnek. Figyelmeztet akkor is, ha egy szegély vagy léc vékonyabb 0,4 mm-nél, egy szokásos fúvóka egy vonalánál. A szegély és a lécek megtartják szélességüket, ha később módosítod a méretet, beírva vagy a fogantyúkkal.
 
 Példa: 18 × 8 mm, 3 nyílás egymás mellett, 1 mm szegély és 0,8 mm osztók 4,8 × 6 mm-es nyílásokat adnak.
+
+### Csőbilincs
+
+A {{ui:shape.pipeClamp}} csövet vagy rudat fog közre csavarral és anyával. A {{ui:library.section.connections}} csoportban találod. Fekve áll, ahogy nyomtatódik: a cső függőleges, a csavar vízszintes.
+
+- A {{ui:pipeClamp.diameter}}, {{ui:pipeClamp.play}} és {{ui:pipeClamp.wall}} adja meg a gyűrűt; a {{ui:pipeClamp.widthAlongPipe}} a doboz magassága.
+- A {{ui:pipeClamp.gap}} a rés, amelyet a csavar összehúz, a {{ui:pipeClamp.screwSize}} pedig M3-tól M8-ig választja ki a furatot, süllyesztést és anyafészket.
+- A {{ui:pipeClamp.sinkHead}} és a {{ui:pipeClamp.nutPocket}} külön kikapcsolható.
+- A {{ui:pipeClamp.parts}} a {{ui:pipeClamp.onePiece}} és a {{ui:pipeClamp.twoHalves}} között vált.
+
+A {{ui:pipeClamp.parts}} alatti sor megmondja, milyen csavart (ISO 4762) és anyát vegyél.

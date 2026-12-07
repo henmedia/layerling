@@ -101,7 +101,7 @@ export const LYL_LIMITS = {
 
 const SHAPE_KINDS = new Set([
   "box", "roundedBox", "cylinder", "slot", "ellipse", "sphere", "sketch", "scribble", "cone", "pyramid", "roof", "text", "roundRoof",
-  "halfSphere", "paraboloid", "curvedCone", "torus", "tube", "bentTube", "star", "heart", "crescent", "sector", "gear", "hirth", "pulley", "patties", "honeycomb", "hinge", "knurl", "dovetail", "skadis", "screwBoss", "snapFit", "latch", "rib", "counterbore", "countersink", "doubleCountersink", "finishingWasher", "teardrop", "port", "loft", "vase", "thread", "spring", "gridfinity", "ring", "wedge", "cove", "archPart", "pictureFrame", "windowFrame", "polygon", "icosahedron", "ruler", "mesh",
+  "halfSphere", "paraboloid", "curvedCone", "torus", "tube", "bentTube", "star", "heart", "crescent", "sector", "gear", "hirth", "pulley", "patties", "honeycomb", "hinge", "knurl", "dovetail", "skadis", "screwBoss", "snapFit", "latch", "rib", "counterbore", "countersink", "doubleCountersink", "finishingWasher", "teardrop", "port", "loft", "vase", "thread", "spring", "gridfinity", "ring", "wedge", "cove", "archPart", "pictureFrame", "windowFrame", "pipeClamp", "polygon", "icosahedron", "ruler", "mesh",
 ]);
 
 const FEATURE_TYPES = new Set([
@@ -2354,6 +2354,26 @@ function validateShapeDefinition(definition: Record<string, unknown>, label: str
     // A window frame (lib/windowFrameGeometry): counts and widths are brought within their limits when it is built; only what is no positive number is refused.
     for (const key of ["windowFrameColumns", "windowFrameRows", "windowFrameBorder", "windowFrameDivider"] as const) {
       if (definition[key] !== undefined && finiteNumber(definition[key], `${label}.${key}`) <= 0) throw new Error(`${label}.${key} must be above 0`);
+    }
+  }
+  if (kind === "pipeClamp") {
+    for (const key of ["pipeClampDiameter", "pipeClampWall", "pipeClampGap"] as const) {
+      if (definition[key] !== undefined && finiteNumber(definition[key], `${label}.${key}`) <= 0) throw new Error(`${label}.${key} must be above 0`);
+    }
+    if (definition.pipeClampPlay !== undefined && finiteNumber(definition.pipeClampPlay, `${label}.pipeClampPlay`) < 0) {
+      throw new Error(`${label}.pipeClampPlay must not be below 0`);
+    }
+    if (definition.pipeClampScrewSize !== undefined && !["M3", "M4", "M5", "M6", "M8"].includes(String(definition.pipeClampScrewSize))) {
+      throw new Error(`${label}.pipeClampScrewSize must be M3, M4, M5, M6 or M8`);
+    }
+    if (definition.pipeClampParts !== undefined && definition.pipeClampParts !== "onePiece" && definition.pipeClampParts !== "twoHalves") {
+      throw new Error(`${label}.pipeClampParts must be onePiece or twoHalves`);
+    }
+    if (definition.pipeClampSinkHead !== undefined && typeof definition.pipeClampSinkHead !== "boolean") {
+      throw new Error(`${label}.pipeClampSinkHead must be a boolean`);
+    }
+    if (definition.pipeClampNutPocket !== undefined && typeof definition.pipeClampNutPocket !== "boolean") {
+      throw new Error(`${label}.pipeClampNutPocket must be a boolean`);
     }
   }
   if (kind === "archPart") {

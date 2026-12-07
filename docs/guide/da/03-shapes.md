@@ -378,3 +378,14 @@ Placér delene først, og giv så væggen dens overflademønster: mursten, sten,
 Åbningerne deler det, der er tilbage, og er alle lige store. Linjen under {{ui:windowFrame.divider}} giver lysningen for hver åbning. Er der ikke plads, siger den, hvor mange åbninger der passer, og rammen forbliver lukket, indtil de passer. Den advarer også, når en kant eller sprosse er tyndere end 0,4 mm, én linje fra en almindelig dyse. Kant og sprosser beholder deres bredde, når du senere ændrer størrelsen, indtastet eller med håndtagene.
 
 Eksempel: 18 × 8 mm med 3 åbninger side om side, 1 mm kant og 0,8 mm sprosser giver åbninger på 4,8 × 6 mm.
+
+### Rørbøjle
+
+{{ui:shape.pipeClamp}} slutter om et rør eller en stang og spændes med skrue og møtrik. Du finder den under {{ui:library.section.connections}}. Den ligger fladt, som den printes, med røret lodret og skruen vandret.
+
+- {{ui:pipeClamp.diameter}}, {{ui:pipeClamp.play}} og {{ui:pipeClamp.wall}} bestemmer ringen; {{ui:pipeClamp.widthAlongPipe}} er boksens højde.
+- {{ui:pipeClamp.gap}} er spalten, skruen lukker, og {{ui:pipeClamp.screwSize}} vælger hul, forsænkning og møtriklomme fra M3 til M8.
+- {{ui:pipeClamp.sinkHead}} og {{ui:pipeClamp.nutPocket}} kan slås fra hver for sig for et glat hul.
+- {{ui:pipeClamp.parts}} skifter mellem {{ui:pipeClamp.onePiece}} og {{ui:pipeClamp.twoHalves}}.
+
+Linjen under {{ui:pipeClamp.parts}} viser hvilken skrue (ISO 4762) og møtrik der passer.

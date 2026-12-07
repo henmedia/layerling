@@ -373,3 +373,14 @@ Coloca primero las piezas y luego da a la pared su textura de superficie: ladril
 Los huecos se reparten lo que queda y tienen todos el mismo tamaño. La línea bajo {{ui:windowFrame.divider}} da la medida de luz de cada hueco. Si los números no dejan sitio, dice cuántos huecos caben, y el marco queda cerrado hasta que quepan. También avisa cuando un borde o una barra mide menos de 0,4 mm, una línea de una boquilla normal. Borde y barras conservan su ancho cuando cambias el tamaño después, escribiendo o con los tiradores.
 
 Ejemplo: 18 × 8 mm con 3 huecos uno al lado del otro, un borde de 1 mm y parteluces de 0,8 mm dan huecos de 4,8 × 6 mm.
+
+### Abrazadera de tubo
+
+{{ui:shape.pipeClamp}} rodea un tubo o barra y se aprieta con tornillo y tuerca. La encuentras en {{ui:library.section.connections}}. Reposa plana tal como se imprime, con el eje del tubo vertical y el tornillo horizontal.
+
+- {{ui:pipeClamp.diameter}}, {{ui:pipeClamp.play}} y {{ui:pipeClamp.wall}} definen el anillo; {{ui:pipeClamp.widthAlongPipe}} es la altura de la caja.
+- {{ui:pipeClamp.gap}} es la ranura que cierra el tornillo y {{ui:pipeClamp.screwSize}} ajusta el agujero, el avellanado y el hueco de tuerca de M3 a M8.
+- {{ui:pipeClamp.sinkHead}} y {{ui:pipeClamp.nutPocket}} se pueden desactivar por separado para dejar un agujero liso.
+- {{ui:pipeClamp.parts}} cambia entre {{ui:pipeClamp.onePiece}} y {{ui:pipeClamp.twoHalves}}.
+
+La línea bajo {{ui:pipeClamp.parts}} indica el tornillo (ISO 4762) y la tuerca que necesitas comprar.

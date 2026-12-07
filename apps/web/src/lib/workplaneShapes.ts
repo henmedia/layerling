@@ -161,7 +161,7 @@ export function shapeTaperDimensions(shape: WorkplaneShape) {
  * haben feste Masse fuer Einsatz, Haken und Fuss. Die Liste steht hier, damit das Merkmalsfeld, die
  * Vorschau und die MCP-Bruecke nicht je ihre eigene fuehren.
  */
-const SHAPES_WITHOUT_TAPER = new Set<WorkplaneShape["kind"]>(["gear", "hirth", "pulley", "thread", "spring", "pyramid", "ruler", "hinge", "counterbore", "countersink", "doubleCountersink", "finishingWasher", "teardrop", "port", "bentTube", "loft", "vase", "gridfinity", "screwBoss", "snapFit", "latch", "rib", "patties", "skadis"]);
+const SHAPES_WITHOUT_TAPER = new Set<WorkplaneShape["kind"]>(["gear", "hirth", "pulley", "thread", "spring", "pyramid", "ruler", "hinge", "counterbore", "countersink", "doubleCountersink", "finishingWasher", "teardrop", "port", "bentTube", "loft", "vase", "gridfinity", "screwBoss", "snapFit", "latch", "rib", "pipeClamp", "patties", "skadis"]);
 
 export function shapeSupportsTaper(kind: WorkplaneShape["kind"]) {
   return !SHAPES_WITHOUT_TAPER.has(kind);
@@ -1105,6 +1105,14 @@ export function workplaneShapesEqual(a: WorkplaneShape, b: WorkplaneShape) {
     a.windowFrameRows === b.windowFrameRows &&
     a.windowFrameBorder === b.windowFrameBorder &&
     a.windowFrameDivider === b.windowFrameDivider &&
+    a.pipeClampDiameter === b.pipeClampDiameter &&
+    a.pipeClampPlay === b.pipeClampPlay &&
+    a.pipeClampWall === b.pipeClampWall &&
+    a.pipeClampGap === b.pipeClampGap &&
+    a.pipeClampScrewSize === b.pipeClampScrewSize &&
+    a.pipeClampSinkHead === b.pipeClampSinkHead &&
+    a.pipeClampNutPocket === b.pipeClampNutPocket &&
+    a.pipeClampParts === b.pipeClampParts &&
     a.torusTubeRatio === b.torusTubeRatio &&
     a.torusAngle === b.torusAngle &&
     a.torusRingAngle === b.torusRingAngle &&

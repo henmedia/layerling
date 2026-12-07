@@ -290,6 +290,7 @@ import type { CrossSection } from "manifold-3d";
 import { DrawingTooComplexError } from "@/lib/drawingProjection";
 import { DEFAULT_TAPER_DIMENSION_MAX, keyboardNudgeCoarseFactor, keyboardNudgeStep, normalizeShapeCustomizations, normalizeSnapGrid, normalizeWorkspaceSettings, shapeDimensionLimit, workplaneSettingsFingerprint } from "@/lib/workplaneSettings";
 import { latchBox, latchPlan } from "@/lib/latchShape";
+import { pipeClampPlan } from "@/lib/pipeClamp";
 import { MCP_GRIDFINITY_SPLIT_NEEDS, mcpGridfinityOutlinePatch, mcpGridfinityOverhangPatch, mcpLoftPatch, mcpGridfinityPatch, mcpFootprintSizePatch, mcpPulleySizePatch, mcpGridfinityPaddingPatch, mcpGridfinitySplitCheck, mcpThreadSizeParams } from "@/lib/mcpShapeSettings";
 import { createNoteId, normalizeNotes, NOTE_COUNT_LIMIT, NOTE_TEXT_LIMIT, referencePoints } from "@/lib/workplaneNotes";
 import { findShapeInHistoryState } from "@/lib/historyRestore";
@@ -17945,6 +17946,10 @@ export function LayerlingEditor({
           if (shape.kind === "latch" && params.width === undefined && params.depth === undefined && params.height === undefined && params.size === undefined) {
             shape = { ...shape, ...(shape.latchSpacing !== undefined ? { latchSpacing: latchPlan(shape).measures.spacing } : {}), ...latchBox(shape) };
           }
+          if (shape.kind === "pipeClamp" && params.width === undefined && params.depth === undefined && params.size === undefined) {
+            const clamp = pipeClampPlan(shape);
+            shape = { ...shape, width: clamp.width, depth: clamp.depth, size: resizedShapeSize(clamp.width, clamp.depth) };
+          }
           shape = { ...shape, ...mcpTaperPatch(shape, params, shapeDimensionLimit(workspaceSettingsRef.current, shape.kind, DEFAULT_TAPER_DIMENSION_MAX)) };
           shape = { ...shape, ...mcpExtrudeDeformPatch(shape, params) };
           shape = { ...shape, ...mcpSlopePatch(shape, params) };
@@ -18321,6 +18326,10 @@ export function LayerlingEditor({
         if (target.kind === "latch" && params.width === undefined && params.depth === undefined && params.height === undefined && params.size === undefined) {
           // A latch's settings set its size (Discussion #2063), as the panel does.
           Object.assign(patch, latchBox({ ...target, ...patch }));
+        }
+        if (target.kind === "pipeClamp" && params.width === undefined && params.depth === undefined && params.size === undefined) {
+          const clamp = pipeClampPlan({ ...target, ...patch });
+          Object.assign(patch, { width: clamp.width, depth: clamp.depth, size: resizedShapeSize(clamp.width, clamp.depth) });
         }
         if (target.kind === "thread") {
           // Der Durchmesser zieht den Platzbedarf mit - sonst macht die

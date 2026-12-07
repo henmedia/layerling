@@ -46,6 +46,27 @@
       "ar": "الأشكال والأدوات"
     },
     "title": {
+      "de": "Neue Form: Rohrschelle",
+      "en": "New shape: pipe clamp",
+      "ar": "شكل جديد: مشبك أنبوب"
+    },
+    "body": {
+      "de": "Unter „Verbindungen“: legt sich um Rohre und Stangen von 4 bis 200 mm, als ein Stück mit Spalt oder als zwei Hälften mit zwei Schrauben. Schraubenloch, Kopfsenkung und Sechskant-Mutterntasche passen für M3 bis M8, und das Panel nennt gleich die passende Schraube und Mutter.",
+      "en": "Under Connections: wraps round pipes and rods from 4 to 200 mm, in one piece with a gap or as two halves with two screws. Clearance hole, head pocket and hex nut pocket follow M3 to M8, and the panel names the matching screw and nut to buy.",
+      "ar": "ضمن «الوصلات»: يلتف حول الأنابيب والقضبان من 4 إلى 200 مم، قطعة واحدة بفجوة أو نصفين ببرغيين. تتبع فتحة البرغي وغمر الرأس وجيب الصامولة المقاسات من M3 إلى M8، وتذكر اللوحة البرغي والصامولة المناسبين للشراء."
+    },
+    "guide": {
+      "chapter": "shapes",
+      "section": "pipeClamp"
+    }
+  },
+  {
+    "topic": {
+      "de": "Formen und Werkzeuge",
+      "en": "Shapes and tools",
+      "ar": "الأشكال والأدوات"
+    },
+    "title": {
       "de": "Neue Form: Fensterrahmen",
       "en": "New shape: window frame",
       "ar": "شكل جديد: إطار نافذة"

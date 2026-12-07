@@ -373,3 +373,14 @@ Coloca primeiro as peças e depois dá à parede a sua textura de superfície: t
 Os vãos repartem o que sobra e têm todos o mesmo tamanho. A linha sob {{ui:windowFrame.divider}} indica a medida livre de cada vão. Se os números não deixam espaço, indica quantos vãos cabem, e o caixilho fica fechado até caberem. Também avisa quando um rebordo ou barra tem menos de 0,4 mm, uma linha de um bico comum. Rebordo e barras mantêm a largura quando muda o tamanho mais tarde, escrito ou com as pegas.
 
 Exemplo: 18 × 8 mm com 3 vãos lado a lado, rebordo de 1 mm e divisórias de 0,8 mm dão vãos de 4,8 × 6 mm.
+
+### Abraçadeira de tubo
+
+{{ui:shape.pipeClamp}} envolve um tubo ou vareta e aperta com parafuso e porca. Encontra-se em {{ui:library.section.connections}}. Fica deitada tal como imprime, com o eixo do tubo vertical e o parafuso horizontal.
+
+- {{ui:pipeClamp.diameter}}, {{ui:pipeClamp.play}} e {{ui:pipeClamp.wall}} definem o anel; {{ui:pipeClamp.widthAlongPipe}} é a altura da caixa.
+- {{ui:pipeClamp.gap}} é a fenda que o parafuso fecha, e {{ui:pipeClamp.screwSize}} escolhe o furo, o rebaixo e o alojamento da porca de M3 a M8.
+- {{ui:pipeClamp.sinkHead}} e {{ui:pipeClamp.nutPocket}} podem ser desligados separadamente.
+- {{ui:pipeClamp.parts}} alterna entre {{ui:pipeClamp.onePiece}} e {{ui:pipeClamp.twoHalves}}.
+
+A linha por baixo de {{ui:pipeClamp.parts}} indica o parafuso (ISO 4762) e a porca a comprar.

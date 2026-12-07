@@ -373,3 +373,14 @@ Najprej postavi dele, nato steni daj površinski vzorec: opeke, kamni, deske in 
 Odprtine si razdelijo, kar ostane, in so vse enako velike. Vrstica pod {{ui:windowFrame.divider}} pove svetlo mero vsake odprtine. Če številke ne pustijo prostora, pove, koliko odprtin gre, in okvir ostane zaprt, dokler ne gredo. Opozori tudi, ko je rob ali prečka tanjša od 0,4 mm, ene linije običajne šobe. Rob in prečke obdržijo širino, ko pozneje spremeniš velikost, vtipkano ali z ročaji.
 
 Primer: 18 × 8 mm s 3 odprtinami drugo ob drugi, robom 1 mm in prečkami 0,8 mm da odprtine 4,8 × 6 mm.
+
+### Objemka za cev
+
+{{ui:shape.pipeClamp}} objame cev ali palico in se zategne z vijakom in matico. Najdeš jo v {{ui:library.section.connections}}. Leži plosko, kot se tiska: os cevi je navpična, vijak pa vodoraven.
+
+- {{ui:pipeClamp.diameter}}, {{ui:pipeClamp.play}} in {{ui:pipeClamp.wall}} določajo obroč; {{ui:pipeClamp.widthAlongPipe}} je višina.
+- {{ui:pipeClamp.gap}} je reža, ki jo zapira vijak, {{ui:pipeClamp.screwSize}} pa izbere luknjo, poglobitev in žep za matico od M3 do M8.
+- {{ui:pipeClamp.sinkHead}} in {{ui:pipeClamp.nutPocket}} je mogoče izklopiti ločeno.
+- {{ui:pipeClamp.parts}} preklaplja med {{ui:pipeClamp.onePiece}} in {{ui:pipeClamp.twoHalves}}.
+
+Vrstica pod {{ui:pipeClamp.parts}} pove, kateri vijak (ISO 4762) in matico kupiti.

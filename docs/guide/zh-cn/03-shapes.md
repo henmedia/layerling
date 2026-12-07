@@ -369,3 +369,14 @@ layerling 里的每个零件都从一个形状开始。用这些形状，你可�
 开口平分剩下的空间，大小全都一样。{{ui:windowFrame.divider}} 下方的一行给出每个开口的净尺寸。数字放不下时，它会说明能放几个，窗框在放得下之前保持封闭。边框或窗棂细于 0.4 mm（常见喷嘴的一条线）时也会提醒。之后用输入或手柄改变尺寸时，边框和窗棂的宽度保持不变。
 
 例：18 × 8 mm，并排 3 个开口，边框 1 mm，窗棂 0.8 mm，得到 4.8 × 6 mm 的开口。
+
+### 管夹
+
+{{ui:shape.pipeClamp}}包住管子或圆杆，用螺丝和螺母拧紧，位于{{ui:library.section.connections}}中。它按打印方向平放，管轴竖直，螺丝水平。
+
+- {{ui:pipeClamp.diameter}}、{{ui:pipeClamp.play}}和{{ui:pipeClamp.wall}}决定圆环尺寸，{{ui:pipeClamp.widthAlongPipe}}为高度。
+- {{ui:pipeClamp.gap}}是拧紧的开口缝，{{ui:pipeClamp.screwSize}}按 M3 到 M8 设定通孔、沉头孔和六角螺母槽。
+- {{ui:pipeClamp.sinkHead}}和{{ui:pipeClamp.nutPocket}}可分别关闭。
+- {{ui:pipeClamp.parts}}在{{ui:pipeClamp.onePiece}}与{{ui:pipeClamp.twoHalves}}之间切换。
+
+{{ui:pipeClamp.parts}}下方的提示会列出应购买的螺丝（ISO 4762）和螺母规格。

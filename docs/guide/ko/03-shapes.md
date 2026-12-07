@@ -373,3 +373,14 @@ layerling의 모든 파트는 도형에서 시작합니다. 도형을 조합하�
 개구부는 남는 공간을 나눠 모두 같은 크기가 됩니다. {{ui:windowFrame.divider}} 아래 줄에 각 개구부의 안치수가 나옵니다. 숫자에 여유가 없으면 몇 개가 들어가는지 알려 주고, 들어갈 때까지 틀은 막힌 채로 있습니다. 테두리나 살이 0.4 mm(일반 노즐의 한 줄)보다 얇아도 경고합니다. 나중에 입력이나 핸들로 크기를 바꿔도 테두리와 살의 폭은 그대로입니다.
 
 예: 18 × 8 mm에 나란히 개구부 3개, 테두리 1 mm, 살 0.8 mm이면 개구부는 4.8 × 6 mm입니다.
+
+### 파이프 클램프
+
+{{ui:shape.pipeClamp}}는 파이프나 봉을 감싸고 나사와 너트로 조이는 클램프입니다. {{ui:library.section.connections}}에 있습니다. 출력 방향 그대로 평평하게 놓이며 파이프 축은 수직, 나사 축은 수평입니다.
+
+- {{ui:pipeClamp.diameter}}, {{ui:pipeClamp.play}}, {{ui:pipeClamp.wall}}이 링을 정하며 {{ui:pipeClamp.widthAlongPipe}}가 상자 높이입니다.
+- {{ui:pipeClamp.gap}}은 나사가 조이는 틈이고 {{ui:pipeClamp.screwSize}}는 M3~M8 구멍, 머리 매립, 너트 홈을 정합니다.
+- {{ui:pipeClamp.sinkHead}}와 {{ui:pipeClamp.nutPocket}}은 각각 끌 수 있습니다.
+- {{ui:pipeClamp.parts}}에서 {{ui:pipeClamp.onePiece}}과 {{ui:pipeClamp.twoHalves}}를 전환합니다.
+
+{{ui:pipeClamp.parts}} 아래 줄에서 맞는 나사(ISO 4762)와 너트를 확인할 수 있습니다.

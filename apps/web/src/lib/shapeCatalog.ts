@@ -230,6 +230,7 @@ import {
 import { getLanguage, t, type MessageKey } from "@/lib/i18n";
 import { pictureFrameNaturalSize } from "@/lib/pictureFrameShape";
 import { DEFAULT_WINDOW_FRAME_BORDER, DEFAULT_WINDOW_FRAME_COLUMNS, DEFAULT_WINDOW_FRAME_DIVIDER, DEFAULT_WINDOW_FRAME_ROWS, DEFAULT_WINDOW_FRAME_SIZE, normalizeWindowFrameBar, normalizeWindowFrameCount } from "@/lib/windowFrameLayout";
+import { DEFAULT_PIPE_CLAMP_DIAMETER, DEFAULT_PIPE_CLAMP_GAP, DEFAULT_PIPE_CLAMP_NUT_POCKET, DEFAULT_PIPE_CLAMP_PARTS, DEFAULT_PIPE_CLAMP_PLAY, DEFAULT_PIPE_CLAMP_SCREW_SIZE, DEFAULT_PIPE_CLAMP_SINK_HEAD, DEFAULT_PIPE_CLAMP_WALL, normalizePipeClampDiameter, normalizePipeClampGap, normalizePipeClampNutPocket, normalizePipeClampParts, normalizePipeClampPlay, normalizePipeClampScrewSize, normalizePipeClampSinkHead, normalizePipeClampWall, pipeClampNaturalSize } from "@/lib/pipeClamp";
 import { normalizePictureFrameSettings } from "@/lib/pictureFrame/frameSettings";
 import { ARCH_PART_LIBRARY_ENTRIES, archPartEntryModel, archPartModelOf, archPartModelText, archPartNaturalSize } from "@/lib/archPartShape";
 import { MAX_TORUS_ANGLE, normalizeTorusAngle, torusTubeRatio } from "@/lib/torusShape";
@@ -260,6 +261,7 @@ const SHAPE_LABEL_KEYS: Record<string, MessageKey> = {
   cove: "shape.cove",
   pictureFrame: "shape.pictureFrame",
   windowFrame: "shape.windowFrame",
+  pipeClamp: "shape.pipeClamp",
   // Building parts (archPartShape.ts): one entry per style of the catalogue, named after the style.
   archPart: "archPart.cat.klassisch",
   "archPart-cottage": "archPart.cat.cottage",
@@ -370,6 +372,7 @@ export const toolbarShapeAssets: ToolbarShapeAsset[] = [
   { id: "patties", name: "Patties", src: "assets/editor/shape-icons-gray/patties.png", menuIcon: "assets/editor/shape-icons-gray/patties.png", kind: "patties", color: "#c9682e" },
   { id: "pictureFrame", name: "Picture frame", src: "assets/editor/shape-icons-gray/pictureFrame.png", menuIcon: "assets/editor/shape-icons-gray/pictureFrame.png", kind: "pictureFrame", color: "#a0713f" },
   { id: "windowFrame", name: "Window frame", src: "assets/editor/shape-icons-gray/windowFrame.png", menuIcon: "assets/editor/shape-icons-gray/windowFrame.png", kind: "windowFrame", color: "#e8e4da" },
+  { id: "pipeClamp", name: "Pipe clamp", src: "assets/editor/shape-icons-gray/pipeClamp.png", menuIcon: "assets/editor/shape-icons-gray/pipeClamp.png", kind: "pipeClamp", color: "#5f8a96" },
   { id: "ruler", name: "Ruler", src: "assets/editor/shape-icons-gray/ruler.png", menuIcon: "assets/editor/shape-icons-gray/ruler.png", kind: "ruler", color: "#f2e4b8" },
 ];
 /**
@@ -724,6 +727,10 @@ export function shapeAssetDefaultDimensions(kind: ShapeKind) {
     // The N-scale office window of Discussion #2490: 18 x 8 mm with three openings, 1.2 mm thick.
     return { ...DEFAULT_WINDOW_FRAME_SIZE };
   }
+  if (kind === "pipeClamp") {
+    // Default 25 mm pipe clamp with M4 screw and 12 mm width along the pipe (Discussion #2523).
+    return pipeClampNaturalSize();
+  }
   if (kind === "cove") {
     // A strip for an inside corner: both sides 10 mm, so the hollow is a quarter circle, and 40 mm long.
     return { width: 10, depth: 40, height: 10 };
@@ -949,6 +956,18 @@ export function shapeAssetSpecialDefaults(kind: ShapeKind, dimensions = shapeAss
       windowFrameRows: DEFAULT_WINDOW_FRAME_ROWS,
       windowFrameBorder: DEFAULT_WINDOW_FRAME_BORDER,
       windowFrameDivider: DEFAULT_WINDOW_FRAME_DIVIDER,
+    };
+  }
+  if (kind === "pipeClamp") {
+    return {
+      pipeClampDiameter: DEFAULT_PIPE_CLAMP_DIAMETER,
+      pipeClampPlay: DEFAULT_PIPE_CLAMP_PLAY,
+      pipeClampWall: DEFAULT_PIPE_CLAMP_WALL,
+      pipeClampGap: DEFAULT_PIPE_CLAMP_GAP,
+      pipeClampScrewSize: DEFAULT_PIPE_CLAMP_SCREW_SIZE,
+      pipeClampSinkHead: DEFAULT_PIPE_CLAMP_SINK_HEAD,
+      pipeClampNutPocket: DEFAULT_PIPE_CLAMP_NUT_POCKET,
+      pipeClampParts: DEFAULT_PIPE_CLAMP_PARTS,
     };
   }
   // New text starts in Sans: Multilanguage lacks umlauts, ß and €. Texts saved
@@ -1188,6 +1207,14 @@ export function sceneShape(shape: Partial<WorkplaneShape> & Pick<WorkplaneShape,
     windowFrameRows: shape.windowFrameRows,
     windowFrameBorder: shape.windowFrameBorder,
     windowFrameDivider: shape.windowFrameDivider,
+    pipeClampDiameter: shape.pipeClampDiameter,
+    pipeClampPlay: shape.pipeClampPlay,
+    pipeClampWall: shape.pipeClampWall,
+    pipeClampGap: shape.pipeClampGap,
+    pipeClampScrewSize: shape.pipeClampScrewSize,
+    pipeClampSinkHead: shape.pipeClampSinkHead,
+    pipeClampNutPocket: shape.pipeClampNutPocket,
+    pipeClampParts: shape.pipeClampParts,
     hingeKnuckles: shape.hingeKnuckles,
     hingeKnuckleWidth: shape.hingeKnuckleWidth,
     hingeConeSize: shape.hingeConeSize,
@@ -1819,6 +1846,14 @@ export function makeShapeFromAsset(
     windowFrameRows: asset.kind === "windowFrame" ? normalizeWindowFrameCount(customization.windowFrameRows, DEFAULT_WINDOW_FRAME_ROWS) : undefined,
     windowFrameBorder: asset.kind === "windowFrame" ? normalizeWindowFrameBar(customization.windowFrameBorder, DEFAULT_WINDOW_FRAME_BORDER) : undefined,
     windowFrameDivider: asset.kind === "windowFrame" ? normalizeWindowFrameBar(customization.windowFrameDivider, DEFAULT_WINDOW_FRAME_DIVIDER) : undefined,
+    pipeClampDiameter: asset.kind === "pipeClamp" ? normalizePipeClampDiameter(customization.pipeClampDiameter) : undefined,
+    pipeClampPlay: asset.kind === "pipeClamp" ? normalizePipeClampPlay(customization.pipeClampPlay) : undefined,
+    pipeClampWall: asset.kind === "pipeClamp" ? normalizePipeClampWall(customization.pipeClampWall) : undefined,
+    pipeClampGap: asset.kind === "pipeClamp" ? normalizePipeClampGap(customization.pipeClampGap) : undefined,
+    pipeClampScrewSize: asset.kind === "pipeClamp" ? normalizePipeClampScrewSize(customization.pipeClampScrewSize) : undefined,
+    pipeClampSinkHead: asset.kind === "pipeClamp" ? normalizePipeClampSinkHead(customization.pipeClampSinkHead) : undefined,
+    pipeClampNutPocket: asset.kind === "pipeClamp" ? normalizePipeClampNutPocket(customization.pipeClampNutPocket) : undefined,
+    pipeClampParts: asset.kind === "pipeClamp" ? normalizePipeClampParts(customization.pipeClampParts) : undefined,
     gridfinityType: asset.kind === "gridfinity" ? normalizeGridfinityType(customization.gridfinityType) : undefined,
     gridfinityLip: asset.kind === "gridfinity" ? customization.gridfinityLip ?? DEFAULT_GRIDFINITY_LIP : undefined,
     gridfinityMagnets: asset.kind === "gridfinity" ? customization.gridfinityMagnets ?? DEFAULT_GRIDFINITY_MAGNETS : undefined,

@@ -373,3 +373,14 @@ Plasser delene først, og gi så veggen overflatestrukturen sin: murstein, stein
 Åpningene deler det som er igjen og er like store. Linjen under {{ui:windowFrame.divider}} viser lysåpningen for hver åpning. Er det ikke plass, sier den hvor mange åpninger som får plass, og rammen forblir lukket til de får plass. Den advarer også når en kant eller sprosse er tynnere enn 0,4 mm, én linje fra en vanlig dyse. Kant og sprosser beholder bredden når du endrer størrelsen senere, skrevet inn eller med håndtakene.
 
 Eksempel: 18 × 8 mm med 3 åpninger side om side, 1 mm kant og 0,8 mm sprosser gir åpninger på 4,8 × 6 mm.
+
+### Rørklemme
+
+{{ui:shape.pipeClamp}} omslutter et rør eller en stang og strammes med skrue og mutter. Du finner den under {{ui:library.section.connections}}. Den ligger flatt slik den printes, med røret loddrett og skruen vannrett.
+
+- {{ui:pipeClamp.diameter}}, {{ui:pipeClamp.play}} og {{ui:pipeClamp.wall}} bestemmer ringen; {{ui:pipeClamp.widthAlongPipe}} er boksens høyde.
+- {{ui:pipeClamp.gap}} er spalten skruen lukker, og {{ui:pipeClamp.screwSize}} velger hull, forsenkning og mutterlomme fra M3 til M8.
+- {{ui:pipeClamp.sinkHead}} og {{ui:pipeClamp.nutPocket}} kan slås av hver for seg.
+- {{ui:pipeClamp.parts}} bytter mellom {{ui:pipeClamp.onePiece}} og {{ui:pipeClamp.twoHalves}}.
+
+Linjen under {{ui:pipeClamp.parts}} viser hvilken skrue (ISO 4762) og mutter som passer.

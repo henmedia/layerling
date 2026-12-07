@@ -37,6 +37,7 @@ import { createFinishingWasherGeometry } from "@/lib/finishingWasherGeometry";
 import { ARCH_PART_DEFAULT_MODEL, ARCH_PART_LIBRARY_ENTRIES, archPartNaturalSize, createArchPartGeometry } from "@/lib/archPartShape";
 import { createPictureFrameGeometry, pictureFrameNaturalSize } from "@/lib/pictureFrameShape";
 import { createWindowFrameGeometry } from "@/lib/windowFrameGeometry";
+import { createPipeClampGeometry } from "@/lib/pipeClamp";
 import manifoldModule from "manifold-3d";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { rememberManifoldRuntime } from "@/lib/manifoldHandle";
@@ -1148,6 +1149,23 @@ describe("palette icon of the window frame", () => {
       lay: false,
       azimuth: 25,
       elevation: 18,
+      build: () => flat,
+    });
+  });
+});
+
+describe("palette icon of the pipe clamp", () => {
+  it("renders a 25 mm pipe clamp lying flat with its ears towards the back-right", () => {
+    const geometry = createPipeClampGeometry({ pipeClampDiameter: 25, pipeClampPlay: 0.4, pipeClampWall: 4, height: 12, pipeClampGap: 3, pipeClampScrewSize: "M4", pipeClampSinkHead: true, pipeClampNutPocket: true, pipeClampParts: "onePiece" });
+    geometry.computeBoundingBox();
+    const box = geometry.boundingBox!;
+    const flat = geometry.index ? geometry.toNonIndexed() : geometry;
+    render({
+      name: "apps/web/public/assets/editor/shape-icons-gray/pipeClamp.png",
+      height: box.max.y - box.min.y,
+      lay: false,
+      azimuth: 38,
+      elevation: 32,
       build: () => flat,
     });
   });

@@ -2129,7 +2129,7 @@ export function cadModifierHirthForShape(shape: WorkplaneShape): CadModifierHirt
  * boss set as a hole takes that along, so its body is its pocket alone (#1288). They take no taper or extrude deform.
  */
 export function cadModifierEnclosureForShape(shape: WorkplaneShape): CadModifierEnclosurePart | null {
-  if (shape.kind !== "screwBoss" && shape.kind !== "snapFit" && shape.kind !== "rib") return null;
+  if (shape.kind !== "screwBoss" && shape.kind !== "snapFit" && shape.kind !== "rib" && shape.kind !== "pipeClamp") return null;
   if (shape.importedMesh || shape.groupedShapes?.length || shape.cadBrep || shape.imagePlate || shapeHasShapeDeform(shape)) return null;
   const width = shapeWidth(shape);
   const depth = shapeDepth(shape);
@@ -2171,6 +2171,25 @@ export function cadModifierEnclosureForShape(shape: WorkplaneShape): CadModifier
         snapFitRetainAngle: shape.snapFitRetainAngle,
         snapFitClearance: shape.snapFitClearance,
         snapFitFoot: shape.snapFitFoot,
+      },
+      transform,
+    };
+  }
+  if (shape.kind === "pipeClamp") {
+    return {
+      kind: "pipeClamp",
+      fields: {
+        width,
+        depth,
+        height,
+        pipeClampDiameter: shape.pipeClampDiameter,
+        pipeClampPlay: shape.pipeClampPlay,
+        pipeClampWall: shape.pipeClampWall,
+        pipeClampGap: shape.pipeClampGap,
+        pipeClampScrewSize: shape.pipeClampScrewSize,
+        pipeClampSinkHead: shape.pipeClampSinkHead,
+        pipeClampNutPocket: shape.pipeClampNutPocket,
+        pipeClampParts: shape.pipeClampParts,
       },
       transform,
     };

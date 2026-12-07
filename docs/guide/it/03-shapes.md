@@ -369,3 +369,14 @@ Posiziona prima gli elementi, poi dai al muro la sua trama di superficie: matton
 Le aperture si dividono ciò che resta e sono tutte uguali. La riga sotto {{ui:windowFrame.divider}} indica la luce di ogni apertura. Se i numeri non lasciano spazio, dice quante aperture entrano, e il telaio resta chiuso finché non entrano. Avvisa anche quando un bordo o una barra è più sottile di 0,4 mm, una linea di un ugello comune. Bordo e barre mantengono la loro larghezza quando cambi la misura in seguito, digitandola o con le maniglie.
 
 Esempio: 18 × 8 mm con 3 aperture affiancate, un bordo di 1 mm e montanti di 0,8 mm danno aperture di 4,8 × 6 mm.
+
+### Fascetta per tubo
+
+{{ui:shape.pipeClamp}} avvolge un tubo o una barra e si stringe con vite e dado. Si trova in {{ui:library.section.connections}}. Poggia in piano come si stampa, con l'asse del tubo verticale e la vite orizzontale.
+
+- {{ui:pipeClamp.diameter}}, {{ui:pipeClamp.play}} e {{ui:pipeClamp.wall}} definiscono l'anello; {{ui:pipeClamp.widthAlongPipe}} è l'altezza del riquadro.
+- {{ui:pipeClamp.gap}} è la fessura chiusa dalla vite e {{ui:pipeClamp.screwSize}} imposta foro, incasso e sede del dado da M3 a M8.
+- {{ui:pipeClamp.sinkHead}} e {{ui:pipeClamp.nutPocket}} si possono disattivare singolarmente.
+- {{ui:pipeClamp.parts}} sceglie tra {{ui:pipeClamp.onePiece}} e {{ui:pipeClamp.twoHalves}}.
+
+La riga sotto {{ui:pipeClamp.parts}} indica la vite (ISO 4762) e il dado da acquistare.

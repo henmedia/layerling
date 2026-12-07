@@ -373,3 +373,14 @@ Aseta osat ensin ja anna sitten seinälle sen pintakuviointi: tiilet, kivet, lau
 Aukot jakavat sen, mitä jää, ja ovat kaikki samankokoisia. Rivi kohdan {{ui:windowFrame.divider}} alla kertoo jokaisen aukon vapaan mitan. Jos luvut eivät jätä tilaa, se kertoo, montako aukkoa mahtuu, ja kehys pysyy umpinaisena, kunnes ne mahtuvat. Se varoittaa myös, kun reuna tai puite on alle 0,4 mm, yhden tavallisen suuttimen viivan paksuinen. Reuna ja puitteet pitävät leveytensä, kun muutat kokoa myöhemmin, kirjoittamalla tai kahvoilla.
 
 Esimerkki: 18 × 8 mm, 3 aukkoa vierekkäin, 1 mm reuna ja 0,8 mm välipuitteet antavat 4,8 × 6 mm:n aukot.
+
+### Putkikiinnike
+
+{{ui:shape.pipeClamp}} kiertyy putken tai tangon ympärille ja kiristetään ruuvilla ja mutterilla. Löydät sen kohdasta {{ui:library.section.connections}}. Se makaa tasaisesti tulostusasennossa putki pystysuorassa ja ruuvi vaakasuorassa.
+
+- {{ui:pipeClamp.diameter}}, {{ui:pipeClamp.play}} ja {{ui:pipeClamp.wall}} määrittävät renkaan; {{ui:pipeClamp.widthAlongPipe}} on korkeus.
+- {{ui:pipeClamp.gap}} on rako, jonka ruuvi kiristää, ja {{ui:pipeClamp.screwSize}} valitsee reiän, upotuksen ja mutteritaskun koosta M3–M8.
+- {{ui:pipeClamp.sinkHead}} ja {{ui:pipeClamp.nutPocket}} voidaan poistaa käytöstä erikseen.
+- {{ui:pipeClamp.parts}} vaihtaa tilojen {{ui:pipeClamp.onePiece}} ja {{ui:pipeClamp.twoHalves}} välillä.
+
+Rivi kohdan {{ui:pipeClamp.parts}} alla kertoo sopivan ruuvin (ISO 4762) ja mutterin.

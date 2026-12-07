@@ -1,0 +1,122 @@
+import { beforeAll, describe, expect, it } from "vitest";
+import { fileURLToPath } from "node:url";
+import { dirname, join } from "node:path";
+import { OcctKernel, type ShapeHandle } from "occt-wasm";
+import type { WorkplaneShape } from "@/types/layerling";
+import { cadModifierEnclosureForShape, cadProfileExpectation } from "@/lib/cadProfileExtrusion";
+import { cadProfileSolidMismatch } from "@/lib/cadProfileSolid";
+import { enclosurePartSolid } from "@/lib/enclosureSolid";
+import { meshForShape } from "@/lib/editorMeshCore";
+import { pipeClampNaturalSize } from "@/lib/pipeClamp";
+
+/*
+ * Pipe clamp (Discussion #2523) as an exact OCCT solid: real cylinders for the pipe bore, outer ring and screw bores,
+ * flat faces for the ears and hex nut pocket, matching the display mesh in bounds and volume, and accepting fillets.
+ */
+
+function clampShape(extra: Partial<WorkplaneShape> = {}): WorkplaneShape {
+  const natural = pipeClampNaturalSize(extra);
+  return {
+    id: "test-pipeClamp",
+    name: "Pipe clamp",
+    kind: "pipeClamp",
+    x: 0,
+    z: 0,
+    elevation: 0,
+    size: Math.max(natural.width, natural.depth),
+    width: natural.width,
+    depth: natural.depth,
+    height: natural.height,
+    rotation: 0,
+    color: "#5f8a96",
+    ...extra,
+  } as WorkplaneShape;
+}
+
+describe("exact OCCT bodies for pipeClamp", () => {
+  let cad: OcctKernel;
+  beforeAll(async () => {
+    const wasm = join(dirname(fileURLToPath(import.meta.resolve("occt-wasm"))), "occt-wasm.wasm");
+    cad = await OcctKernel.init({ wasm });
+  });
+
+  const surfaceTypes = (solid: ShapeHandle) => {
+    const faces = cad.getSubShapes(solid, "face");
+    const types = faces.map((face) => cad.surfaceType(face));
+    faces.forEach((face) => cad.release(face));
+    return types;
+  };
+
+  function buildExact(source: WorkplaneShape) {
+    const part = cadModifierEnclosureForShape(source);
+    expect(part).not.toBeNull();
+    const mesh = meshForShape(source);
+    const expected = cadProfileExpectation(mesh.vertices, mesh.faces);
+    const local = enclosurePartSolid(cad, part!);
+    const solid = part!.transform ? cad.transform(local, part!.transform) : local;
+    expect(cad.isValid(solid)).toBe(true);
+    expect(cad.getVolume(solid)).toBeGreaterThan(0);
+    expect(cadProfileSolidMismatch(cad, solid, expected)).toBeNull();
+    return { solid, expected };
+  }
+
+  it("default one-piece 25 mm M4 clamp: valid single solid, planes and cylinders only, matches mesh volume, takes a fillet", () => {
+    const source = clampShape({ x: 4, z: -2, elevation: 1 });
+    const { solid, expected } = buildExact(source);
+    expect(cad.isSolid(solid)).toBe(true);
+    const types = surfaceTypes(solid);
+    expect(types.every((t) => t === "plane" || t === "cylinder")).toBe(true);
+    expect(types.filter((t) => t === "cylinder").length).toBeGreaterThanOrEqual(4);
+    expect(Math.abs(cad.getVolume(solid) - expected.volume) / expected.volume).toBeLessThan(0.015);
+
+    // Top outer rim edge takes a 0.5 mm fillet.
+    const topEdges = cad.getSubShapes(solid, "edge").filter((edge) => {
+      const b = cad.getBoundingBox(edge);
+      return Math.abs(b.ymin - 13) < 1e-4 && Math.abs(b.ymax - 13) < 1e-4 && b.xmax - b.xmin > 15;
+    });
+    expect(topEdges.length).toBeGreaterThan(0);
+    const filleted = cad.fillet(solid, [topEdges[0]], 0.5);
+    expect(cad.isValid(filleted)).toBe(true);
+    expect(cad.getVolume(filleted)).toBeLessThan(cad.getVolume(solid));
+  });
+
+  it("two-halves clamp: two valid solids in a compound, planes and cylinders only, matches mesh volume", () => {
+    const source = clampShape({ pipeClampParts: "twoHalves" });
+    const { solid, expected } = buildExact(source);
+    const solids = cad.getSubShapes(solid, "solid");
+    expect(solids).toHaveLength(2);
+    for (const half of solids) {
+      expect(cad.isValid(half)).toBe(true);
+      expect(cad.getVolume(half)).toBeGreaterThan(0);
+    }
+    const types = surfaceTypes(solid);
+    expect(types.every((t) => t === "plane" || t === "cylinder")).toBe(true);
+    expect(Math.abs(cad.getVolume(solid) - expected.volume) / expected.volume).toBeLessThan(0.015);
+  });
+
+  it("small pipe (4 mm, wall 1.2) with large screw (M8): solid ears join the ring in both one-piece and two-halves modes", () => {
+    for (const parts of ["onePiece", "twoHalves"] as const) {
+      const source = clampShape({
+        pipeClampDiameter: 4,
+        pipeClampPlay: 0,
+        pipeClampWall: 1.2,
+        pipeClampGap: 2,
+        pipeClampScrewSize: "M8",
+        pipeClampParts: parts,
+        height: 20,
+      });
+      const { solid, expected } = buildExact(source);
+      const types = surfaceTypes(solid);
+      expect(types.every((t) => t === "plane" || t === "cylinder")).toBe(true);
+      expect(Math.abs(cad.getVolume(solid) - expected.volume) / expected.volume).toBeLessThan(0.015);
+    }
+  });
+
+  it("plain clearance holes (both pockets off): valid solid with planes and cylinders only", () => {
+    const source = clampShape({ pipeClampSinkHead: false, pipeClampNutPocket: false });
+    const { solid } = buildExact(source);
+    expect(cad.isSolid(solid)).toBe(true);
+    const types = surfaceTypes(solid);
+    expect(types.every((t) => t === "plane" || t === "cylinder")).toBe(true);
+  });
+});

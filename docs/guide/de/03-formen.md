@@ -374,3 +374,14 @@ Setz zuerst die Bauteile, dann gib der Wand ihre Oberfläche: Ziegel, Steine, Br
 Die Öffnungen teilen sich, was übrig bleibt, und sind alle gleich groß. Die Zeile unter {{ui:windowFrame.divider}} nennt das lichte Maß jeder Öffnung. Lassen die Zahlen keinen Platz, sagt sie, wie viele Öffnungen passen, und der Rahmen bleibt zu, bis sie passen. Sie warnt auch, wenn ein Rand oder Steg dünner als 0,4 mm ist, eine Linie einer üblichen Düse. Rand und Stege behalten ihre Breite, wenn du die Größe später änderst, getippt oder mit den Anfassern.
 
 Beispiel: 18 × 8 mm mit 3 Öffnungen nebeneinander, 1 mm Rand und 0,8 mm Stegen gibt Öffnungen von 4,8 × 6 mm.
+
+### Rohrschelle
+
+{{ui:shape.pipeClamp}} umschließt ein Rohr oder eine Stange und wird mit Schraube und Mutter festgezogen. Du findest sie unter {{ui:library.section.connections}}. Sie liegt flach auf dem Druckbett, so wie sie gedruckt wird: das Rohr steht senkrecht, die Schraube liegt waagerecht.
+
+- {{ui:pipeClamp.diameter}}, {{ui:pipeClamp.play}} und {{ui:pipeClamp.wall}} bestimmen den Ring; {{ui:pipeClamp.widthAlongPipe}} ist die Höhe des Rahmens.
+- {{ui:pipeClamp.gap}} ist der Spalt, den die Schraube zusammenzieht, und {{ui:pipeClamp.screwSize}} wählt Durchgangsloch, Kopfsenkung und Sechskant-Mutterntasche von M3 bis M8.
+- {{ui:pipeClamp.sinkHead}} und {{ui:pipeClamp.nutPocket}} lassen sich einzeln abschalten, dann bleibt auf dieser Seite ein einfaches Durchgangsloch.
+- {{ui:pipeClamp.parts}} wechselt zwischen {{ui:pipeClamp.onePiece}} und {{ui:pipeClamp.twoHalves}} (zwei gegenüberliegende Spalte und zwei Schrauben).
+
+Die Zeile unter {{ui:pipeClamp.parts}} nennt dir die passende Schraube (ISO 4762) und Mutter. Ist {{ui:pipeClamp.widthAlongPipe}} zu schmal für Kopf oder Mutterntasche, nennt das Panel die kleinste passende Breite und hält den Körper geschlossen.

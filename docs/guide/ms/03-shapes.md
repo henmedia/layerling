@@ -373,3 +373,14 @@ Letakkan bahagian dahulu, kemudian berikan dinding tekstur permukaannya: bata, b
 Bukaan berkongsi baki ruang dan semuanya sama saiz. Baris di bawah {{ui:windowFrame.divider}} memberi ukuran bersih setiap bukaan. Jika nombor tidak meninggalkan ruang, ia memberitahu berapa bukaan yang muat, dan bingkai kekal tertutup sehingga ia muat. Ia juga memberi amaran apabila tepi atau palang lebih nipis daripada 0.4 mm, satu garisan muncung biasa. Tepi dan palang kekal lebarnya apabila anda menukar saiz kemudian, ditaip atau dengan pemegang.
 
 Contoh: 18 × 8 mm dengan 3 bukaan sebelah-menyebelah, tepi 1 mm dan pemisah 0.8 mm memberi bukaan 4.8 × 6 mm.
+
+### Pengapit paip
+
+{{ui:shape.pipeClamp}} membalut paip atau rod dan diketatkan dengan skru serta nat. Anda menemuinya di bawah {{ui:library.section.connections}}. Ia terletak rata seperti dicetak, dengan paksi paip menegak dan skru mendatar.
+
+- {{ui:pipeClamp.diameter}}, {{ui:pipeClamp.play}} dan {{ui:pipeClamp.wall}} menetapkan gelang; {{ui:pipeClamp.widthAlongPipe}} ialah tinggi kotak.
+- {{ui:pipeClamp.gap}} ialah celah yang dirapatkan skru dan {{ui:pipeClamp.screwSize}} memilih lubang, benaman kepala dan poket nat dari M3 hingga M8.
+- {{ui:pipeClamp.sinkHead}} dan {{ui:pipeClamp.nutPocket}} boleh dimatikan secara berasingan.
+- {{ui:pipeClamp.parts}} menukar antara {{ui:pipeClamp.onePiece}} dan {{ui:pipeClamp.twoHalves}}.
+
+Baris di bawah {{ui:pipeClamp.parts}} menyatakan skru (ISO 4762) dan nat yang sesuai.
