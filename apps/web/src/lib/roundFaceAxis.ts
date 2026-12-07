@@ -487,8 +487,12 @@ const FACET_LIKE = 1.5;
 const PAST_TANGENT = 1.2;
 /** A strip left out joins the round part only if it is no wider than this times the facet beside it. */
 const ABSORB_WIDTH = 1.1;
-/** How far, as a share of half its own turn, a facet's normal may lean off the axis's radial direction at its middle. */
-const MIDDLE_SLACK = 0.25;
+/**
+ * How far, as a share of half its own turn, a facet's normal may lean off the axis's radial direction at its middle. A
+ * flat face that runs on as a tangent leans off by all of it, a chamfer by more; a fan triangle of an exact cylinder cut
+ * by a notch, whose middle across lies off its chord's, by up to two thirds (Antigravity on #2497).
+ */
+const MIDDLE_SLACK = 0.85;
 const CURVES_ON = 3;
 
 /**
