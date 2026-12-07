@@ -43,10 +43,10 @@ function patternedPlate(from = 0): WorkplaneShape {
 }
 
 /** A plate 60 along x with `cut(x)` taken out of its top every `pitch` mm, as `patternedPlate` but free in its cells. */
-function plateWith(pitch: number, cell: (x: number) => ReturnType<typeof runtime.Manifold.cube>): WorkplaneShape {
+function plateWith(pitch: number, cell: (x: number) => ReturnType<typeof runtime.Manifold.cube>, long = 60): WorkplaneShape {
   const { Manifold } = runtime;
-  let plate = Manifold.cube([60, 10, 20]);
-  for (let x = 0.5; x + 1 < 60; x += pitch) plate = plate.subtract(cell(x));
+  let plate = Manifold.cube([long, 10, 20]);
+  for (let x = 0.5; x + 1 < long; x += pitch) plate = plate.subtract(cell(x));
   const mesh = plate.getMesh();
   const positions: number[] = [];
   for (let index = 0; index < mesh.triVerts.length; index += 1) {
@@ -170,6 +170,14 @@ describe("stretch repeats a pattern (Discussion #2493)", () => {
         expect(result.pattern?.period).toBeCloseTo(spacing, 2);
       }
     }
+  });
+
+  it("finds sparse ribs where the first cuts miss them over a stretch of spacings (Antigravity, round 6)", async () => {
+    const { Manifold } = runtime;
+    const ribbed = plateWith(12, (x) => Manifold.cube([0.8, 1, 20]).translate([x, 9, 0]), 68);
+    const result = await stretchShapeByPlane(ribbed, { ...plane, position: 60 }, 12, { fill: "pattern" });
+    expect("error" in result ? result.error : null).toBeNull();
+    expect(result.pattern?.period).toBeCloseTo(12, 2);
   });
 
   it("takes no single notch in a plain body for a pattern (Antigravity, round 3)", async () => {

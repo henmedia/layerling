@@ -184,7 +184,9 @@ export function findPatternPeriod(turned: ManifoldSolid, plane: number, bottom: 
         let previous = mismatchAt(probes(step), onGridAt(step));
         while (step < steps) {
           const next = mismatchAt(probes(step + 1), onGridAt(step + 1));
-          if (next < previous || !matches(next, highest)) break;
+          // Only while it truly rises: on a flat stretch where the few cuts all miss narrow ribs, the next spacing may
+          // be the pattern's (Antigravity, round 6).
+          if (next <= previous || !matches(next, highest)) break;
           previous = next;
           step += 1;
         }
@@ -204,6 +206,9 @@ export function findPatternPeriod(turned: ManifoldSolid, plane: number, bottom: 
  * the spacing most of them agree on to a few thousandths is taken; a smooth curve's many heights spread and agree on none.
  */
 function byLevels(turned: ManifoldSolid, plane: number, span: number, guess: number): number | null {
+  // Over a whole spacing at least, so each edge of the pattern is among the heights set against those a spacing on
+  // (Antigravity, round 6: ribs 12 mm apart, cut over 11.4 mm, showed only one edge).
+  span = Math.max(span, guess + 0.15);
   const mesh = turned.getMesh();
   const reach = 0.15;
   let levels: number[];
