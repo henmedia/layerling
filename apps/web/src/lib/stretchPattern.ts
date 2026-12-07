@@ -179,6 +179,15 @@ export function findPatternPeriod(turned: ManifoldSolid, plane: number, bottom: 
           if (period !== null) return period;
         }
         step = bottomStep;
+        // Past the rising side of a dip that did not hold, so it is not checked again a step further on each time
+        // (Antigravity, round 5).
+        let previous = mismatchAt(probes(step), onGridAt(step));
+        while (step < steps) {
+          const next = mismatchAt(probes(step + 1), onGridAt(step + 1));
+          if (next < previous || !matches(next, highest)) break;
+          previous = next;
+          step += 1;
+        }
       }
       highest = Math.max(highest, value);
     }
