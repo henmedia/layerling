@@ -220,7 +220,7 @@ import { DEFAULT_DRILL_POINT_ANGLE, DRILL_POINT_ANGLES, MAX_DRILL_POINT_ANGLE, M
 import { DEFAULT_CORNER_RELIEF, MAX_CORNER_RELIEF, MIN_CORNER_RELIEF, normalizeCornerRelief, shapeTakesCornerRelief } from "@/lib/cornerRelief";
 import { MAX_TEARDROP_TIP_ANGLE, MIN_TEARDROP_TIP_ANGLE, normalizeTeardropTipAngle, teardropHeightForTipAngle, teardropTipAngle } from "@/lib/teardropGeometry";
 import { coveLand, coveMaxLand, coveMinRadius, coveRadius, normalizeCoveLand, normalizeCoveRadius } from "@/lib/coveGeometry";
-import { ARCH_PART_CATEGORIES, ARCH_PART_LIMITS, ARCH_PART_MAX_TEXT, ARCH_PART_MODELS, archPartHasCutout, archPartModelOf, archPartAutoBarWidth, archPartModelText, archPartOffers, archPartParams } from "@/lib/archPartShape";
+import { ARCH_PART_CATEGORIES, ARCH_PART_LIMITS, ARCH_PART_MAX_TEXT, ARCH_PART_MODELS, archPartHasCutout, archPartModelOf, archPartAutoBarWidth, archPartBarWidthMax, archPartModelText, archPartOffers, archPartParams } from "@/lib/archPartShape";
 import { archPartModelPatch, archPartSettingsPatch } from "@/lib/archPartWall";
 import { PICTURE_FRAME_EDGES, PICTURE_FRAME_FORMATS, PICTURE_FRAME_GLASSES, PICTURE_FRAME_LIMITS, PICTURE_FRAME_OUTLINES, PICTURE_FRAME_PROFILES, normalizePictureFrameSettings, pictureFrameDims, type PictureFrameNumberKey, type PictureFrameSettings } from "@/lib/pictureFrame/frameSettings";
 import { pictureFrameSettingsPatch } from "@/lib/pictureFrameEdit";
@@ -1357,7 +1357,7 @@ function archPartProperties(shape: WorkplaneShape, onUpdate: ShapeInspectorUpdat
     range("archPartHeight", t("archPart.height"), params.h, ARCH_PART_LIMITS.height, 0.5, t("archPart.sizeHint")),
     range("archPartRelief", t("archPart.relief"), params.relief, ARCH_PART_LIMITS.relief, 0.1),
     range("archPartPanes", text.panes || t("archPart.panes"), params.panes, ARCH_PART_LIMITS.panes, 1),
-    ...(offers.bars ? [range("archPartBarWidth", t("archPart.barWidth"), params.barWidth ?? archPartAutoBarWidth(params), ARCH_PART_LIMITS.barWidth, 0.05, t("archPart.barWidthHint"))] : []),
+    ...(offers.bars ? [range("archPartBarWidth", t("archPart.barWidth"), params.barWidth ?? archPartAutoBarWidth(params), [ARCH_PART_LIMITS.barWidth[0], archPartBarWidthMax(params)], 0.05, t("archPart.barWidthHint"))] : []),
     ...(offers.arch ? [range("archPartArch", t("archPart.arch"), params.arch, ARCH_PART_LIMITS.arch, 1)] : []),
     ...(offers.roof ? [range("archPartRoofAngle", t("archPart.roofAngle"), params.roofAngle, ARCH_PART_LIMITS.roofAngle, 1)] : []),
     ...(offers.text ? [{

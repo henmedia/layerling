@@ -6,6 +6,7 @@ import {
   ARCH_PART_LIMITS,
   ARCH_PART_MODELS,
   archPartAutoBarWidth,
+  archPartBarWidthMax,
   archPartBuild,
   archPartModelText,
   archPartNaturalSize,
@@ -359,7 +360,13 @@ describe("building parts (archPart)", () => {
     expect(sides({ archPartBarWidth: 1 })(0.5)).toBe(true);
     expect(sides({ archPartBarWidth: 1.2 })(0.6)).toBe(true);
     // Out of range it is brought within the limits, and 0 gives the bars sized to the part back.
-    expect(archPartParams({ archPartModel: model.id, archPartBarWidth: 9 }).barWidth).toBe(ARCH_PART_LIMITS.barWidth[1]);
+    expect(archPartParams({ archPartModel: model.id, archPartBarWidth: 9 }).barWidth).toBe(3);
+    // A large part's own bars are already wider than 3 mm, so it takes up to twice their width, and no more.
+    const large = { archPartModel: model.id, archPartWidth: 200, archPartHeight: 150 };
+    expect(archPartAutoBarWidth(archPartParams(large))).toBeCloseTo(6.3);
+    expect(archPartParams({ ...large, archPartBarWidth: 8 }).barWidth).toBe(8);
+    expect(archPartParams({ ...large, archPartBarWidth: 30 }).barWidth).toBe(13);
+    expect(archPartBarWidthMax({ w: 400, h: 400 })).toBe(ARCH_PART_LIMITS.barWidth[1]);
     expect(archPartParams({ archPartModel: model.id, archPartBarWidth: 0.1 }).barWidth).toBe(ARCH_PART_LIMITS.barWidth[0]);
     expect(archPartParams({ archPartModel: model.id, archPartBarWidth: 0 }).barWidth).toBeUndefined();
   });

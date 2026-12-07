@@ -66,6 +66,26 @@
       "ar": "الأشكال والأدوات"
     },
     "title": {
+      "de": "Bauteile: Sprossen, die auch klein drucken",
+      "en": "Building parts: muntins that print when small",
+      "ar": "أجزاء المباني: قضبان نوافذ تُطبع حتى وهي صغيرة"
+    },
+    "body": {
+      "de": "Fenster und Türen mit Sprossen haben jetzt „Breite der Sprossen“. Für eine 0,4-mm-Düse 0,8 bis 1 mm einstellen, dann drucken sie auch an einem winzigen Fenster.",
+      "en": "Windows and doors with muntins now have a Muntin width. Set 0.8 to 1 mm for a 0.4 mm nozzle and they print even on a tiny window.",
+      "ar": "أصبح للنوافذ والأبواب ذات القضبان خيار لعرض القضبان. اضبطه على 0.8 إلى 1 مم لفوهة 0.4 مم، فتُطبع حتى على نافذة صغيرة جدًا."
+    },
+    "guide": {
+      "chapter": "shapes"
+    }
+  },
+  {
+    "topic": {
+      "de": "Formen und Werkzeuge",
+      "en": "Shapes and tools",
+      "ar": "الأشكال والأدوات"
+    },
+    "title": {
       "de": "Voronoi-Wand ohne Stützen drucken",
       "en": "Print the Voronoi wall without supports",
       "ar": "طباعة جدار Voronoi دون دعامات"

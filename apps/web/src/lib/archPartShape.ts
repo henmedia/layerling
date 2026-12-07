@@ -88,7 +88,8 @@ export const ARCH_PART_LIMITS = {
   panes: [0, 5],
   arch: [12, 100],
   smokeDia: [3.5, 10],
-  barWidth: [0.4, 3],
+  /** The upper end is that of the largest part; a part takes up to archPartBarWidthMax. */
+  barWidth: [0.4, 34],
   roofAngle: [25, 58],
   wall: [0.8, 30],
   clearance: [0, 2],
@@ -164,9 +165,11 @@ export function normalizeArchPartText(value: unknown): string | undefined {
 export function archPartParams(fields: ArchPartFields): ArchPartParams {
   const model = archPartModelOf(fields.archPartModel);
   const d = model.defaults;
+  const w = clampTo(fields.archPartWidth, ARCH_PART_LIMITS.width, d.w);
+  const h = clampTo(fields.archPartHeight, ARCH_PART_LIMITS.height, d.h);
   return {
-    w: clampTo(fields.archPartWidth, ARCH_PART_LIMITS.width, d.w),
-    h: clampTo(fields.archPartHeight, ARCH_PART_LIMITS.height, d.h),
+    w,
+    h,
     wall: clampTo(fields.archPartWall, ARCH_PART_LIMITS.wall, d.wall),
     relief: clampTo(fields.archPartRelief, ARCH_PART_LIMITS.relief, d.relief),
     panes: Math.round(clampTo(fields.archPartPanes, ARCH_PART_LIMITS.panes, d.panes)),
@@ -175,7 +178,7 @@ export function archPartParams(fields: ArchPartFields): ArchPartParams {
     lightHole: fields.archPartLightHole !== false,
     chimneyHollow: fields.archPartHollow !== false,
     smokeDia: clampTo(fields.archPartSmokeDia, ARCH_PART_LIMITS.smokeDia, ARCH_PART_DEFAULTS.smokeDia),
-    barWidth: archPartBarWidth(fields.archPartBarWidth),
+    barWidth: archPartBarWidth(fields.archPartBarWidth, { w, h }),
     signText: normalizeArchPartText(fields.archPartText) ?? model.defaultText,
     signBothSides: model.mount === "wallSign" && fields.archPartTextBothSides === true,
     roofAngle: clampTo(fields.archPartRoofAngle, ARCH_PART_LIMITS.roofAngle, d.roofAngle),
@@ -186,12 +189,20 @@ export function archPartParams(fields: ArchPartFields): ArchPartParams {
 }
 
 /**
+ * The widest bars a part takes: 3 mm, and on a large part twice the width its bars have by themselves, which is already
+ * beyond 3 mm from a smaller side of about 71 mm on.
+ */
+export function archPartBarWidthMax(params: Pick<ArchPartParams, "w" | "h">): number {
+  return Math.min(ARCH_PART_LIMITS.barWidth[1], Math.max(3, Math.ceil(2 * archPartAutoBarWidth(params))));
+}
+
+/**
  * A bar width of the part's own within its limits, or undefined for bars sized to the part. 0 or nonsense means "sized to
  * the part" too, so clearing the field gives the automatic bars back.
  */
-export function archPartBarWidth(value: number | undefined): number | undefined {
+export function archPartBarWidth(value: number | undefined, size: Pick<ArchPartParams, "w" | "h">): number | undefined {
   if (typeof value !== "number" || !Number.isFinite(value) || value <= 0) return undefined;
-  return clampTo(value, ARCH_PART_LIMITS.barWidth, value);
+  return clampTo(value, [ARCH_PART_LIMITS.barWidth[0], archPartBarWidthMax(size)], value);
 }
 
 /**
