@@ -204,6 +204,17 @@ export function useBuildPlates({
     return { arranged: moved, plates: packed.plateCount, leftOver: packed.leftOver };
   }, [commitShapes, frame, roundPlate, selectedIdsRef, setNotice, shapesRef, workspaceRef, writePlates]);
 
+  /**
+   * Before an action lays bodies out on plates of their own (Split to fit the printer, Discussion #2242): the plates'
+   * names written when there are new ones, and the bar opened on all of them.
+   */
+  const showPlates = useCallback((names: string[]) => {
+    if (names.length !== plateCount(workspaceRef.current)) writePlates(names);
+    setWanted(true);
+    setHidden(false);
+    frame(0, names.length - 1);
+  }, [frame, workspaceRef, writePlates]);
+
   /** How many plates stand in a row, 0 for all of them (Discussion #2073); the bodies move with their plates. */
   const setPerRow = useCallback((perRow: number) => {
     const wantedPerRow = perRow > 0 && perRow < MAX_BUILD_PLATES ? Math.round(perRow) : undefined;
@@ -256,6 +267,7 @@ export function useBuildPlates({
     remove,
     moveSelectionToPlate,
     arrange,
+    showPlates,
     /** The plates in a row, 0 while all of them stand in one. */
     perRow: platesPerRow(workspace) < count ? platesPerRow(workspace) : 0,
     setPerRow,

@@ -154,7 +154,7 @@ Passt ein Entwurf nicht auf eine Platte, etwa eine Dose mit Deckel und Einsätze
 - Mit gewähltem Drucker wird jeder Körper gegen seine eigene Platte geprüft, und die Bauhöhe zählt ab dem tiefsten Körper dieser Platte. Eine Platte mit einem Körper, der nicht passt, zeigt ihre Zahl rot.
 - In den Eigenschaften zählt X ab der Mitte der eigenen Platte des Körpers.
 
-Das Exportfenster bietet dann {{ui:export.plates}}: alle Platten in einer Datei, nebeneinander wie im Entwurf; je Platte eine Datei, zusammen in einer ZIP (STL, 3MF und OBJ); oder eine einzelne Platte, an die Stelle der ersten gesetzt. Ein Slicer öffnet jede Datei als eine Platte; wer die Platten nacheinander druckt, nimmt also die Dateien je Platte. Körper zwischen Platten verschieben und verteilen lässt sich rückgängig machen; Platten hinzufügen, benennen, umsortieren und entfernen wird mit dem Entwurf gespeichert, aber nicht rückgängig gemacht.
+Das Exportfenster bietet dann {{ui:export.plates}}: alle Platten in einer Datei, nebeneinander wie im Entwurf; je Platte eine Datei, zusammen in einer ZIP (STL, 3MF und OBJ); oder eine einzelne Platte, an die Stelle der ersten gesetzt. Ein Slicer öffnet jede Datei als eine Platte; wer die Platten nacheinander druckt, nimmt also die Dateien je Platte. In OrcaSlicer legt „Anordnen“ in einer 3MF-Datei mit allen Platten Körper, die nicht zusammen auf eine Platte passen, auf je eine eigene Platte. Körper zwischen Platten verschieben und verteilen lässt sich rückgängig machen; Platten hinzufügen, benennen, umsortieren und entfernen wird mit dem Entwurf gespeichert, aber nicht rückgängig gemacht.
 
 ## Gitter und Raster
 

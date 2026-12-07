@@ -154,7 +154,7 @@ When a design holds more than one plate can print, a box with its lid and insert
 - With a printer chosen, every body is checked against its own plate, and the build height counts from the lowest body on that plate. A plate with a body that does not fit shows its number in red.
 - In the properties, X counts from the middle of the body's own plate.
 
-The export window then offers {{ui:export.plates}}: all plates in one file, side by side as in the design; one file per plate, packed in a ZIP (STL, 3MF and OBJ); or a single plate, set where the first plate is. A slicer opens every file as one plate, so to print the plates one after another, take the files per plate. Moving bodies between plates and arranging them can be undone; adding, naming, ordering and removing plates is kept with the design but not undone.
+The export window then offers {{ui:export.plates}}: all plates in one file, side by side as in the design; one file per plate, packed in a ZIP (STL, 3MF and OBJ); or a single plate, set where the first plate is. A slicer opens every file as one plate, so to print the plates one after another, take the files per plate. In OrcaSlicer, Arrange on a 3MF of all plates puts bodies too large to share a plate one to a plate. Moving bodies between plates and arranging them can be undone; adding, naming, ordering and removing plates is kept with the design but not undone.
 
 ## Grid and snapping
 

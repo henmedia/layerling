@@ -23,9 +23,11 @@ import {
   MIN_GRIDFINITY_STRIP,
 } from "@/lib/gridfinityGeometry";
 import { mcpShapeSummary } from "@/lib/editorMcpSummary";
+import { piecesOntoOwnPlates, plateOfShape, plateOverhangs } from "@/lib/buildPlates";
+import { shapeBedFootprint } from "@/lib/printBed";
 import { exportLylProject, importLylProject } from "@/lib/lylProject";
 import { rememberManifoldRuntime } from "@/lib/manifoldHandle";
-import { MCP_GRIDFINITY_SPLIT_STRIPS_NEEDS, MCP_GRIDFINITY_SPLIT_STAGGERED_NEEDS, mcpGridfinityPatch, mcpGridfinitySplitCheck } from "@/lib/mcpShapeSettings";
+import { MCP_GRIDFINITY_SPLIT_OWN_PLATES_NEEDS, MCP_GRIDFINITY_SPLIT_STRIPS_NEEDS, MCP_GRIDFINITY_SPLIT_STAGGERED_NEEDS, mcpGridfinityPatch, mcpGridfinitySplitCheck } from "@/lib/mcpShapeSettings";
 import { sceneShape } from "@/lib/shapeCatalog";
 import { shapeDefaultsFromShape } from "@/lib/shapeDefaults";
 import { DEFAULT_SNAP_GRID, DEFAULT_WORKPLANE_WORKSPACE } from "@/lib/workplaneSettings";
@@ -273,6 +275,41 @@ describe("gridfinity padding strips (Discussion #2236)", () => {
     const { parts } = splitOf(plate(), { width: 300, depth: 300, round: true });
     expect(parts.every((part) => Math.hypot(part.width, part.depth!) / 2 <= 150.01)).toBe(true);
     expect(paired(parts, "pockets")).toBe(true);
+  });
+
+  it("puts each plate of the split on a build plate of its own, its strips round them (Discussion #2242)", () => {
+    for (const [bed, staggered] of [[CORE_ONE, false], [CORE_ONE, true], [{ width: 300, depth: 300, round: true }, false]] as const) {
+      const { split, parts } = splitOf(plate(), bed, staggered);
+      const pieces = parts.slice(0, split.length).map((part) => part.id);
+      const strips = parts.slice(split.length).map((part) => part.id);
+      const workspace = { width: bed.width, depth: bed.round ? bed.width : bed.depth };
+      const placed = piecesOntoOwnPlates(workspace, parts, pieces, strips, bed)!;
+      const after = { ...workspace, plates: placed.plates };
+      const plateOf = (id: string) => plateOfShape(after, placed.shapes.find((shape) => shape.id === id)!);
+      // Pieces on plates 1, 2, 3 ... in turn, nothing past a plate's edge, and no strip on a piece.
+      expect(pieces.map(plateOf)).toEqual(pieces.map((_, index) => index));
+      expect(plateOverhangs(placed.shapes, after, bed)).toEqual([]);
+      const footprint = (id: string) => shapeBedFootprint(placed.shapes.find((shape) => shape.id === id)!);
+      for (const strip of strips) {
+        const a = footprint(strip);
+        for (const piece of pieces) {
+          const b = footprint(piece);
+          expect(a.minX < b.maxX && b.minX < a.maxX && a.minZ < b.maxZ && b.minZ < a.maxZ).toBe(false);
+        }
+      }
+    }
+  });
+
+  it("refuses one piece per build plate before anything changes without the split, for one piece, or with too few free plates", () => {
+    const own = { gridfinitySplit: true, gridfinitySplitOwnPlates: true };
+    expect(() => mcpGridfinitySplitCheck(plate(), { gridfinitySplitOwnPlates: true }, CORE_ONE, 12)).toThrow(MCP_GRIDFINITY_SPLIT_OWN_PLATES_NEEDS);
+    expect(() => mcpGridfinitySplitCheck(plate(), own, CORE_ONE, 12)).not.toThrow();
+    // Four pieces: three free plates are too few, and none at all (a group open, plates smaller than the bed) too.
+    expect(() => mcpGridfinitySplitCheck(plate(), own, CORE_ONE, 3)).toThrow(MCP_GRIDFINITY_SPLIT_OWN_PLATES_NEEDS);
+    expect(() => mcpGridfinitySplitCheck(plate(), own, CORE_ONE, null)).toThrow(MCP_GRIDFINITY_SPLIT_OWN_PLATES_NEEDS);
+    // 5 x 5 units with 30 mm of padding: with strips its grid stays one plate on the CORE One.
+    const square = plate({ width: 270, depth: 270, gridfinityPaddingBack: 30, gridfinityPaddingFront: 30, gridfinityPaddingLeft: 30, gridfinityPaddingRight: 30, gridfinityLargePlate: false });
+    expect(() => mcpGridfinitySplitCheck(square, { ...own, gridfinitySplitStrips: true }, CORE_ONE, 12)).toThrow(MCP_GRIDFINITY_SPLIT_OWN_PLATES_NEEDS);
   });
 
   it("refuses the MCP's strips before anything changes where they cannot be made, and takes them with staggered seams", () => {

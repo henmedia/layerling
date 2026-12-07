@@ -154,7 +154,7 @@ När en design innehåller mer än en enda byggplatta rymmer – till exempel en
 - Med en skrivare vald kontrolleras varje kropp mot sin egen platta, och utskriftshöjden räknas från den lägsta kroppen på den plattan. En platta med en kropp som inte får plats får sin siffra i rött.
 - I egenskaperna räknas X från mitten av kroppens egen platta.
 
-Exportfönstret erbjuder sedan {{ui:export.plates}}: alla plattor i en fil, sida vid sida som i designen; en fil per platta, packat i en ZIP-fil (STL, 3MF och OBJ); eller en enskild platta placerad där den första står. En slicer öppnar varje fil som en platta, så välj en fil per platta om du vill skriva ut dem i tur och ordning. Att flytta kroppar mellan plattor och ordna dem går att ångra; att lägga till, namnge, sortera och ta bort plattor sparas i designen men ingår inte i ångra.
+Exportfönstret erbjuder sedan {{ui:export.plates}}: alla plattor i en fil, sida vid sida som i designen; en fil per platta, packat i en ZIP-fil (STL, 3MF och OBJ); eller en enskild platta placerad där den första står. En slicer öppnar varje fil som en platta, så välj en fil per platta om du vill skriva ut dem i tur och ordning. I OrcaSlicer lägger ”Arrangera” i en 3MF med alla plattor en kropp per platta när kropparna inte får plats tillsammans på en platta. Att flytta kroppar mellan plattor och ordna dem går att ångra; att lägga till, namnge, sortera och ta bort plattor sparas i designen men ingår inte i ångra.
 
 ## Rutnät och fästning
 

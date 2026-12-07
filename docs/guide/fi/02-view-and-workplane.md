@@ -154,7 +154,7 @@ Kun suunnitelmassa on enemmän kuin yhdelle alustalle mahtuu tulostumaan – esi
 - Kun tulostin on valittuna, jokainen kappale tarkistetaan omaa alustaansa vasten, ja tulostuskorkeus lasketaan kyseisen alustan alimmasta kappaleesta. Alusta, jolla on mahtumaton kappale, näyttää numeronsa punaisena.
 - Ominaisuuksissa X lasketaan kappaleen oman alustan keskeltä.
 
-Vienti-ikkuna tarjoaa tällöin valinnan {{ui:export.plates}}: kaikki alustat samassa tiedostossa rinnakkain kuten suunnitelmassa; yksi tiedosto alustaa kohden ZIP-pakettina (STL, 3MF ja OBJ); tai yksi alusta ensimmäisen alustan paikalle asetettuna. Viipalointiohjelma avaa kunkin tiedoston yhtenä alustana, joten jos haluat tulostaa alustat peräkkäin, valitse tiedostot alustoittain. Kappaleiden siirtämisen alustalta toiselle ja asettelun voi kumota; alustojen lisääminen, nimeäminen, järjestäminen ja poistaminen tallentuvat suunnitelman mukana, mutta niitä ei voi kumota.
+Vienti-ikkuna tarjoaa tällöin valinnan {{ui:export.plates}}: kaikki alustat samassa tiedostossa rinnakkain kuten suunnitelmassa; yksi tiedosto alustaa kohden ZIP-pakettina (STL, 3MF ja OBJ); tai yksi alusta ensimmäisen alustan paikalle asetettuna. Viipalointiohjelma avaa kunkin tiedoston yhtenä alustana, joten jos haluat tulostaa alustat peräkkäin, valitse tiedostot alustoittain. OrcaSlicerissa ”Arrange” sijoittaa kaikkien alustojen 3MF-tiedostossa kappaleet, jotka eivät mahdu yhdessä samalle alustalle, kunkin omalle alustalleen. Kappaleiden siirtämisen alustalta toiselle ja asettelun voi kumota; alustojen lisääminen, nimeäminen, järjestäminen ja poistaminen tallentuvat suunnitelman mukana, mutta niitä ei voi kumota.
 
 ## Ruudukko ja kohdistus
 

@@ -154,7 +154,7 @@ Bir tasarım tek bir tablanın basabileceğinden fazlasını içerdiğinde — �
 - Bir yazıcı seçiliyse her gövde kendi tablasına göre kontrol edilir ve baskı yüksekliği o tabladaki en alçak gövdeden itibaren sayılır. Sığmayan bir gövde içeren tablanın numarası kırmızı görünür.
 - Özelliklerde X, gövdenin kendi tablasının ortasından itibaren sayılır.
 
-Dışa aktarma penceresi bu durumda {{ui:export.plates}} seçeneğini sunar: tasarımdaki gibi yan yana tek dosyada tüm tablalar; bir ZIP içinde paketlenmiş tabla başına bir dosya (STL, 3MF ve OBJ); veya ilk tablanın konumuna yerleştirilmiş tek bir tabla. Dilimleyici her dosyayı tek bir tabla olarak açar; bu yüzden tablaları birbiri ardına basmak için tabla başına dosya seçeneğini kullanın. Gövdeleri tablalar arasında taşımak ve yerleştirmek geri alınabilir; tabla ekleme, adlandırma, sıralama ve kaldırma tasarımla birlikte saklanır ancak geri alınmaz.
+Dışa aktarma penceresi bu durumda {{ui:export.plates}} seçeneğini sunar: tasarımdaki gibi yan yana tek dosyada tüm tablalar; bir ZIP içinde paketlenmiş tabla başına bir dosya (STL, 3MF ve OBJ); veya ilk tablanın konumuna yerleştirilmiş tek bir tabla. Dilimleyici her dosyayı tek bir tabla olarak açar; bu yüzden tablaları birbiri ardına basmak için tabla başına dosya seçeneğini kullanın. OrcaSlicer'da tüm tablaları içeren bir 3MF dosyasında “Hizala”, aynı tablaya birlikte sığmayan gövdeleri her tablaya bir tane gelecek şekilde yerleştirir. Gövdeleri tablalar arasında taşımak ve yerleştirmek geri alınabilir; tabla ekleme, adlandırma, sıralama ve kaldırma tasarımla birlikte saklanır ancak geri alınmaz.
 
 ## Izgara ve yakalama
 
