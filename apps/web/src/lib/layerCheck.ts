@@ -323,15 +323,18 @@ export function checkLayersOfSolid(
     }
     if (options.buildVolume) {
       const [width, depth, height] = options.buildVolume;
-      // With several plates, what stands on each plate (the plate whose middle is nearest a part's middle) is one print.
+      // With several plates, what stands on each plate is one print: each part goes to the plate whose middle is nearest
+      // the middle of its box, as the plates sort parts (a group or a text whose pieces lie apart stays whole).
       const centers = options.plateCenters;
       type Bounds = { min: ClearanceVec3; max: ClearanceVec3 };
       let prints: Bounds[] = [bounds];
-      if (centers && centers.length > 1 && pieces.length > 1) {
+      if (centers && centers.length > 1 && owners.length > 1) {
         const byPlate = new Map<number, Bounds>();
-        for (const { box } of pieces) {
-          const x = (box.min[0] + box.max[0]) / 2;
-          const z = -(box.min[1] + box.max[1]) / 2;
+        for (const { box: scene } of owners) {
+          // The part's box in the frame here: x, the scene's -z, up.
+          const box: Bounds = { min: [scene.min[0], -scene.max[2], scene.min[1]], max: [scene.max[0], -scene.min[2], scene.max[1]] };
+          const x = (scene.min[0] + scene.max[0]) / 2;
+          const z = (scene.min[2] + scene.max[2]) / 2;
           let plate = 0;
           centers.forEach(([cx, cz], index) => {
             if (Math.hypot(x - cx, z - cz) < Math.hypot(x - centers[plate][0], z - centers[plate][1])) plate = index;
@@ -340,7 +343,7 @@ export function checkLayersOfSolid(
           byPlate.set(plate, known ? {
             min: [0, 1, 2].map((axis) => Math.min(known.min[axis], box.min[axis])) as ClearanceVec3,
             max: [0, 1, 2].map((axis) => Math.max(known.max[axis], box.max[axis])) as ClearanceVec3,
-          } : { min: [...box.min] as ClearanceVec3, max: [...box.max] as ClearanceVec3 });
+          } : box);
         }
         prints = [...byPlate.values()];
       }

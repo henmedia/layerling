@@ -152,11 +152,33 @@ describe("Round 23: the layer check of a design on several build plates", () => 
     const keep: Keep = (value) => (created.push(value), value);
     try {
       const body = keep(two(kernel, keep).rotate([-90, 0, 0]));
-      const result = checkLayersOfSolid(kernel, body as never, { buildVolume: volume, plateCenters: plates }, EVERYTHING);
+      const parts = [owner("a", [100, 100, 10], [-50, -50, 0]), owner("b", [100, 100, 10], [190, -50, 0])];
+      const result = checkLayersOfSolid(kernel, body as never, { buildVolume: volume, plateCenters: plates }, parts);
       expect(result.findings.filter((finding) => finding.kind === "tooLarge")).toHaveLength(0);
       // On one plate the two parts are 340 wide: too large, as before.
       const one = checkLayersOfSolid(kernel, body as never, { buildVolume: volume }, EVERYTHING);
       expect(one.findings.filter((finding) => finding.kind === "tooLarge")).toHaveLength(1);
+    } finally {
+      created.forEach((value) => value.delete?.());
+    }
+  });
+
+  it("keeps a part whose pieces lie apart whole on its plate (review round 1)", async () => {
+    // A group 240 wide (two pieces, x -80 to 120 and 142 to 160) on plate 1, a body on plate 2.
+    const kernel = await kernelPromise;
+    const created: Solid[] = [];
+    const keep: Keep = (value) => (created.push(value), value);
+    try {
+      const body = keep(keep(kernel.Manifold.union([
+        box(kernel, keep, [200, 50, 10], [-80, -25, 0]),
+        box(kernel, keep, [18, 50, 10], [142, -25, 0]),
+        box(kernel, keep, [40, 40, 10], [260, -20, 0]),
+      ])).rotate([-90, 0, 0]));
+      const parts = [owner("group", [240, 50, 10], [-80, -25, 0]), owner("other", [40, 40, 10], [260, -20, 0])];
+      const result = checkLayersOfSolid(kernel, body as never, { buildVolume: volume, plateCenters: plates }, parts);
+      const large = result.findings.filter((finding) => finding.kind === "tooLarge");
+      expect(large).toHaveLength(1);
+      expect(large[0].value).toBeCloseTo((240 / 220) * 100, 6);
     } finally {
       created.forEach((value) => value.delete?.());
     }
@@ -171,7 +193,8 @@ describe("Round 23: the layer check of a design on several build plates", () => 
         box(kernel, keep, [100, 100, 10], [-50, -50, 0]),
         box(kernel, keep, [100, 100, 300], [190, -50, 0]),
       ])).rotate([-90, 0, 0]));
-      const result = checkLayersOfSolid(kernel, body as never, { buildVolume: volume, plateCenters: plates }, EVERYTHING);
+      const parts = [owner("a", [100, 100, 10], [-50, -50, 0]), owner("b", [100, 100, 300], [190, -50, 0])];
+      const result = checkLayersOfSolid(kernel, body as never, { buildVolume: volume, plateCenters: plates }, parts);
       const large = result.findings.filter((finding) => finding.kind === "tooLarge");
       expect(large).toHaveLength(1);
       expect(large[0].point[0]).toBeCloseTo(240, 6);
