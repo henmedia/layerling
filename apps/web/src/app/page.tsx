@@ -3223,6 +3223,8 @@ export default function Home() {
       if (await writeBackupTarget(target, zip, (name, packed) => handOverBackup(name, packed, finished))) finished();
     } catch (error) {
       writeBackupProgress(null);
+      // The file picked first is empty yet: it goes again, so no ZIP of nothing stays behind (round 23).
+      await dropBackupTarget(target);
       setDashboardNotice(t("notice.backupFailed", { reason: error instanceof Error ? localizedError(error.message) : String(error) }));
     }
   }, [designFolders, localDesigns, noticeNoBackupChosen, handOverBackup, oneBackupAtATime, packBackup]);
@@ -3358,6 +3360,7 @@ export default function Home() {
       if (await writeBackupTarget(target, writer.finish(), (name, zip) => handOverBackup(name, zip, finished))) finished();
     } catch (error) {
       writeBackupProgress(null);
+      await dropBackupTarget(target);
       setDashboardNotice(t("notice.backupFailed", { reason: error instanceof Error ? localizedError(error.message) : String(error) }));
     }
   }, [noticeNoBackupChosen, handOverBackup, oneBackupAtATime]);

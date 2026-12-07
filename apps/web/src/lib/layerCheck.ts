@@ -278,10 +278,13 @@ export function checkLayersOfSolid(
     const pieces = floats ? [] : up.decompose().map(keep).filter((piece) => piece.volume() > 0).map((piece) => ({ piece, box: piece.boundingBox() }));
     // They are needed after the layers too: freeing what a layer made leaves them.
     const lasting = new Set<{ delete?: () => void }>(pieces.map(({ piece }) => piece));
-    // The parts that are named for a piece: those whose box meets it.
+    // The parts that are named for a piece: those whose box meets it, a neighbour printed a gap apart left out; only when
+    // none meets it closely, those within half a millimetre.
     const ownersOfBox = (box: { min: ClearanceVec3; max: ClearanceVec3 }) => {
       const scene = { min: [box.min[0], box.min[2], -box.max[1]], max: [box.max[0], box.max[2], -box.min[1]] };
-      return owners.filter((owner) => [0, 1, 2].every((axis) => owner.box.min[axis] <= scene.max[axis] + 0.5 && owner.box.max[axis] >= scene.min[axis] - 0.5));
+      const within = (margin: number) => owners.filter((owner) => [0, 1, 2].every((axis) => owner.box.min[axis] <= scene.max[axis] + margin && owner.box.max[axis] >= scene.min[axis] - margin));
+      const close = within(0.02);
+      return close.length ? close : within(0.5);
     };
     // A part of its own that floats above the plate with nothing under it (round 23): with another part standing on the
     // plate the whole design starts there, and only the part itself shows it floats.
@@ -431,7 +434,7 @@ export function checkLayersOfSolid(
               // The lowest layer of a floating part: the floating finding says it already.
               if (!below && index === lowestLayer) continue;
               const pb = place.bounds();
-              if (floating.some(({ box }) => middle > box.min[2] && middle - box.min[2] <= layerHeight + 1e-9
+              if (floating.some(({ box }) => middle >= box.min[2] - 1e-9 && middle - box.min[2] < layerHeight - 1e-9
                 && pb.min[0] >= box.min[0] - 0.01 && pb.max[0] <= box.max[0] + 0.01 && pb.min[1] >= box.min[1] - 0.01 && pb.max[1] <= box.max[1] + 0.01)) continue;
               // Its rim, and how much of that lies on what is under it: none, and it begins in the air.
               const rim = below ? keep(keep(place.offset(0.05, "Round", 2, 16)).subtract(place)) : null;
@@ -526,10 +529,14 @@ export function checkLayersOfSolid(
     const first = result.layers[lowestLayer];
     if (first && !floats && first.areaMm2 > 0) {
       const middle = Math.min(top - 1e-4, (lowestLayer + 0.5) * layerHeight);
-      const standing = pieces.filter(({ box }) => box.min[2] <= lowest + OVERHANG_PLATE_TOLERANCE && box.max[2] > middle);
-      const several = standing.length > 1;
-      for (const { piece, box } of several ? standing : [{ piece: up, box: bounds }]) {
-        const section = several ? keep(piece.slice(middle)) : null;
+      // With several parts each is measured on its own, also one standing beside one that floats: the box and the
+      // first layer of the whole would take that one in.
+      const several = pieces.length > 1;
+      const standing = several ? pieces.filter(({ box }) => box.min[2] <= lowest + OVERHANG_PLATE_TOLERANCE && box.max[2] > middle) : [{ piece: up, box: bounds }];
+      // The cut of the whole at that height keeps the hollow inside a closed part, which the part's own outer shell does not.
+      const whole = several && standing.length ? keep(up.slice(middle)) : null;
+      for (const { piece, box } of standing) {
+        const section = whole ? keep(keep(piece.slice(middle)).intersect(whole)) : null;
         const area = section ? section.area() : first.areaMm2;
         if (!(area > 0)) continue;
         const height = box.max[2] - lowest;
