@@ -248,6 +248,8 @@ const SHAPE_LABEL_KEYS: Record<string, MessageKey> = {
   skadisRailPeg: "shape.skadisRailPeg",
   skadisOpenGrid: "shape.skadisOpenGrid",
   skadisOpenGridSnap: "shape.skadisOpenGridSnap",
+  skadisTClip: "shape.skadisTClip",
+  skadisTClipSeat: "shape.skadisTClipSeat",
   box: "shape.box",
   roundedBox: "shape.roundedBox",
   cylinder: "shape.cylinder",
@@ -612,8 +614,28 @@ export const skadisOpenGridSnapAsset: ToolbarShapeAsset = {
   kind: "skadis",
   color: "#4f6f5a",
 };
+/**
+ * The T-Clip and its seat (Discussion #2482): a part held on a Nordic board by a clip turned a quarter, after the
+ * Skådis T-Clip System by Line Arc Line (CC BY 4.0) and tchoupshop's flush clips (CC BY-SA 4.0), after openGrid's snap.
+ */
+export const skadisTClipAsset: ToolbarShapeAsset = {
+  id: "skadisTClip",
+  name: "Nordic T-Clip",
+  src: "assets/editor/shape-icons-gray/skadisTClip.png",
+  menuIcon: "assets/editor/shape-icons-gray/skadisTClip.png",
+  kind: "skadis",
+  color: "#5f7f9a",
+};
+export const skadisTClipSeatAsset: ToolbarShapeAsset = {
+  id: "skadisTClipSeat",
+  name: "Nordic T-Clip Seat",
+  src: "assets/editor/shape-icons-gray/skadisTClipSeat.png",
+  menuIcon: "assets/editor/shape-icons-gray/skadisTClipSeat.png",
+  kind: "skadis",
+  color: "#5f7f9a",
+};
 /** The part a Skådis library entry starts as. */
-const SKADIS_ASSET_PARTS: Record<string, Exclude<SkadisPart, "hook">> = { skadisBin: "bin", skadisCup: "cup", skadisBoard: "board", skadisRail: "rail", skadisRailPeg: "railPeg", skadisOpenGrid: "openGrid", skadisOpenGridSnap: "openGridSnap" };
+const SKADIS_ASSET_PARTS: Record<string, Exclude<SkadisPart, "hook">> = { skadisBin: "bin", skadisCup: "cup", skadisBoard: "board", skadisRail: "rail", skadisRailPeg: "railPeg", skadisOpenGrid: "openGrid", skadisOpenGridSnap: "openGridSnap", skadisTClip: "tClip", skadisTClipSeat: "tClipSeat" };
 
 /** The part a Skådis shape made from this library entry is, or from what the MCP asked for. */
 function skadisAssetPart(asset: ShapeAsset, customization: ShapeCustomization): SkadisPart {
@@ -643,7 +665,7 @@ export const archPartLibraryAssets: ToolbarShapeAsset[] = ARCH_PART_LIBRARY_ENTR
   color: entry.color,
 }));
 
-export const libraryShapeAssets: ToolbarShapeAsset[] = [threadInsertLibraryAsset, magnetPocketLibraryAsset, ...toolbarShapeAssets.flatMap((asset) => (asset.id === "text" ? [asset, nameTagAsset, iconTagAsset, qrCodeAsset] : asset.id === "gridfinity" ? [asset, toolInsertAsset] : asset.id === "port" ? [asset, sbcBoardAsset, fanAsset] : asset.id === "hinge" ? [asset, foldingHandleAsset] : asset.id === "vase" ? [asset, planterAsset, lampshadeAsset] : asset.id === "skadis" ? [asset, skadisBinAsset, skadisCupAsset, skadisBoardAsset, skadisRailAsset, skadisRailPegAsset, skadisOpenGridAsset, skadisOpenGridSnapAsset] : asset.id === "round-roof" ? [roofAsset, asset] : asset.id === "archPart" ? [asset, ...archPartLibraryAssets] : asset.id === "doubleCountersink" ? [] : [asset]))];
+export const libraryShapeAssets: ToolbarShapeAsset[] = [threadInsertLibraryAsset, magnetPocketLibraryAsset, ...toolbarShapeAssets.flatMap((asset) => (asset.id === "text" ? [asset, nameTagAsset, iconTagAsset, qrCodeAsset] : asset.id === "gridfinity" ? [asset, toolInsertAsset] : asset.id === "port" ? [asset, sbcBoardAsset, fanAsset] : asset.id === "hinge" ? [asset, foldingHandleAsset] : asset.id === "vase" ? [asset, planterAsset, lampshadeAsset] : asset.id === "skadis" ? [asset, skadisBinAsset, skadisCupAsset, skadisBoardAsset, skadisRailAsset, skadisRailPegAsset, skadisOpenGridAsset, skadisOpenGridSnapAsset, skadisTClipAsset, skadisTClipSeatAsset] : asset.id === "round-roof" ? [roofAsset, asset] : asset.id === "archPart" ? [asset, ...archPartLibraryAssets] : asset.id === "doubleCountersink" ? [] : [asset]))];
 
 /**
  * The colour a new shape of this asset starts with: the asset's own, unless the shape

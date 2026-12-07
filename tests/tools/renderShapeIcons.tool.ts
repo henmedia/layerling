@@ -1022,6 +1022,31 @@ describe("palette icons of the Nordic Hook and the tools beside the shapes", () 
     });
   });
 
+  it("renders the T-Clip lying flat from above, its head and foot, and its seat from the front with the slot and the cone", async () => {
+    const runtime = await manifoldModule();
+    runtime.setup();
+    rememberManifoldRuntime(runtime);
+    const { createSkadisGeometry, tClipLength, T_CLIP_HEAD_WIDTH, T_CLIP_THICKNESS, T_CLIP_SEAT_DIAMETER, T_CLIP_SEAT_THICKNESS } = await import("@/lib/skadisGeometry");
+    const clip = createSkadisGeometry({ width: T_CLIP_HEAD_WIDTH, height: T_CLIP_THICKNESS, depth: tClipLength(false, 5), skadisPart: "tClip" });
+    render({
+      name: "apps/web/public/assets/editor/shape-icons-gray/skadisTClip.png",
+      height: T_CLIP_THICKNESS,
+      lay: false,
+      azimuth: 200,
+      elevation: 55,
+      build: () => clip,
+    });
+    const seat = createSkadisGeometry({ width: T_CLIP_SEAT_DIAMETER, height: T_CLIP_SEAT_DIAMETER, depth: T_CLIP_SEAT_THICKNESS, skadisPart: "tClipSeat" });
+    render({
+      name: "apps/web/public/assets/editor/shape-icons-gray/skadisTClipSeat.png",
+      height: T_CLIP_SEAT_DIAMETER,
+      lay: false,
+      azimuth: 20,
+      elevation: 25,
+      build: () => seat,
+    });
+  });
+
   it("renders the magnet pocket: a block with the pocket and its glue well, the magnet above it", async () => {
     const runtime = await manifoldModule();
     runtime.setup();

@@ -620,7 +620,7 @@ export function keepsRoundFootprint(shape: Pick<WorkplaneShape, "kind" | "gearTy
 
 /** A part whose size its geometry sets alone: no size handles, and another size does not stick. */
 export function hasFixedSize(shape: Pick<WorkplaneShape, "kind" | "skadisPart"> | null | undefined) {
-  return shape?.kind === "skadis" && (shape.skadisPart === "railPeg" || shape.skadisPart === "openGridSnap");
+  return shape?.kind === "skadis" && (shape.skadisPart === "railPeg" || shape.skadisPart === "openGridSnap" || shape.skadisPart === "tClip" || shape.skadisPart === "tClipSeat");
 }
 
 export function canonicalizeShape(unrepaired: WorkplaneShape): WorkplaneShape {
@@ -661,8 +661,9 @@ export function canonicalizeShape(unrepaired: WorkplaneShape): WorkplaneShape {
     Object.assign(next, footprint);
     next.size = resizedShapeSize(footprint.width, footprint.depth);
   }
-  // The Wall-System's Slot Peg and openGrid Snap have one size each, whatever asks for another, and an openGrid Board
-  // is as large as its whole cells and as thick as its kind (Discussion #2492).
+  // The Wall-System's Slot Peg and openGrid Snap have one size each, whatever asks for another, an openGrid Board is as
+  // large as its whole cells and as thick as its kind (Discussion #2492), and a T-Clip as its kind and its board, its
+  // seat in one size (Discussion #2482).
   const fixedSize = shape.kind === "skadis" ? skadisFixedSize(next) : null;
   if (fixedSize) Object.assign(next, { ...fixedSize, size: resizedShapeSize(fixedSize.width, fixedSize.depth) });
   // A GT2 pulley (Discussion #1319): the teeth, the belt width, the flanges and the hub set its box.

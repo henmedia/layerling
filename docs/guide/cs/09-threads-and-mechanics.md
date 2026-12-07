@@ -275,6 +275,10 @@ Deska má štěrbiny 5 × 15 mm ve sloupcích po 20 mm, každý druhý sloupec o
 
 {{ui:shape.skadisOpenGridSnap}} se zatlačí do buňky zepředu a zacvakne za úzkou částí žeber; jeho přední strana lícuje s deskou. Ke své přední straně přiložte, co má držet, a obojí seskupte, jako u háčku. Plný (6,8 mm) vyplní buňku plné desky, Lite (3,4 mm) sedí do obou desek. Snap tiskněte ležící na přední straně; pokud jde dovnitř příliš ztuha, trochu ho obruste nebo ho vytiskněte na 99,5 %.
 
+### T-Clip
+
+{{ui:shape.skadisTClip}} a {{ui:shape.skadisTClipSeat}} drží díl na děrované desce bez háčků: díl se tiskne bez podpěr a sundá se otočením o čtvrt otáčky. Vycházejí ze Skådis T-Clip System od Line Arc Line (CC BY 4.0) a plochých klipů od tchoupshop (CC BY-SA 4.0) s rozměry jejich zveřejněných souborů, takže sedí i klipy a sedla vytištěné odtamtud. Tam, kde má díl viset, vyřízněte v něm kulatý otvor 28,28 mm válcem jako otvorem a na jeho dno vložte sedlo: zadní stranou k desce, drážkou svisle nad drážkou desky. Nejprve seskupte díl s otvorem a teprve potom se sedlem, jinak by otvor vyřízl i sedlo. Klip vytiskněte naležato, zasuňte ho svisle sedlem do drážky desky a otočte o čtvrt: jeho noha pak leží napříč za deskou a hlava přitáhne sedlo. V {{ui:prop.skadisOpenGridType}} má {{ui:skadis.tClipStandard}} úchyt k otáčení rukou; {{ui:skadis.tClipFlush}} končí v sedle, takže z otvoru nic nevyčnívá. {{ui:prop.skadisBoard}} určuje délku klipu: 5 mm pro nelakovanou desku IKEA, asi 5,4 mm pro lakovanou.
+
 ## Pant
 
 {{ui:shape.hinge}} se tiskne vcelku a po vytištění rozhýbe: dvě otevřená křídla na podložce, mezi nimi střídavé klouby kolem společné osy. Čep patří zadnímu křídlu a s vůlí prochází klouby předního. Nastavte {{ui:prop.hingeLength}}, {{ui:prop.hingeOpenWidth}}, {{ui:prop.hingeKnuckleDiameter}}, lichý počet {{ui:prop.hingeKnuckles}} pro uchycení čepu na obou koncích, {{ui:prop.hingePinDiameter}} a {{ui:prop.hingeLeafThickness}}.

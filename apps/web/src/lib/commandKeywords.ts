@@ -131,6 +131,9 @@ export const SHAPE_KEYWORDS: Readonly<Record<string, readonly string[]>> = {
   // openGrid's board and snap (Discussion #2492), on a 28 mm grid.
   skadisOpenGrid: ["opengrid", "open grid", "wall-system", "wall system", "grid", "board", "tile", "28 mm", "gridfinity", "multiboard", "underware", "platte", "kachel", "raster", "wandsystem", "lochwand"],
   skadisOpenGridSnap: ["opengrid", "open grid", "wall-system", "wall system", "snap", "clip", "connector", "mount", "28 mm", "klipp", "halter", "wandhalter", "einrasten"],
+  // The T-Clip and its seat (Discussion #2482), turned a quarter in a Nordic board's slot.
+  skadisTClip: ["skadis", "skådis", "ikea", "nordic", "wall-system", "wall system", "pegboard", "t-clip", "tclip", "t clip", "clip", "flush", "twist", "lock", "klammer", "klemme", "drehverschluss", "befestigung"],
+  skadisTClipSeat: ["skadis", "skådis", "ikea", "nordic", "wall-system", "wall system", "pegboard", "t-clip", "tclip", "t clip", "seat", "socket", "mount", "sitz", "aufnahme", "sockel", "befestigung"],
   dovetail: ["queue d'aronde", "schwalbenschwanz", "trapezoid", "trapèze"],
   bentTube: ["tube courbé", "tube plié", "gebogenes rohr", "rohrbogen"],
   counterbore: ["lamage", "senkbohrung", "zylindersenkung", "drill point", "bohrerspitze", "slotted hole", "langloch", "chamfer", "fase", "chanfrein"],

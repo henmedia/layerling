@@ -310,6 +310,12 @@ import {
   skadisPartWithoutHooks,
   skadisRailSlots,
   MAX_OPEN_GRID_CELLS,
+  T_CLIP_FLUSH_WIDTH,
+  T_CLIP_HEAD_WIDTH,
+  T_CLIP_SEAT_HOLE,
+  tClipBoard,
+  tClipIsFlush,
+  tClipLength,
   OPEN_GRID_FULL,
   OPEN_GRID_LITE,
   OPEN_GRID_PITCH,
@@ -1545,12 +1551,12 @@ const MOTIF_CHOICE = "motif:";
  */
 function skadisPartChoice(shape: WorkplaneShape, onUpdate: ShapeInspectorUpdate): ShapePropertyConfig {
   const part = normalizeSkadisPart(shape.skadisPart);
-  const labels: Record<SkadisPart, MessageKey> = { hook: "skadis.partHook", bin: "skadis.partBin", cup: "skadis.partCup", board: "skadis.partBoard", label: "skadis.partLabel", rail: "skadis.partRail", railPeg: "skadis.partRailPeg", openGrid: "skadis.partOpenGrid", openGridSnap: "skadis.partOpenGridSnap" };
+  const labels: Record<SkadisPart, MessageKey> = { hook: "skadis.partHook", bin: "skadis.partBin", cup: "skadis.partCup", board: "skadis.partBoard", label: "skadis.partLabel", rail: "skadis.partRail", railPeg: "skadis.partRailPeg", openGrid: "skadis.partOpenGrid", openGridSnap: "skadis.partOpenGridSnap", tClip: "skadis.partTClip", tClipSeat: "skadis.partTClipSeat" };
   return {
     type: "select",
     id: "skadisPart",
     label: t("prop.skadisPart"),
-    hint: t(part === "rail" || part === "railPeg" ? "skadis.railFitsHint" : part === "openGrid" || part === "openGridSnap" ? "skadis.openGridFitsHint" : "skadis.fitsHint"),
+    hint: part === "tClipSeat" ? t("skadis.tClipSeatHint", { hole: T_CLIP_SEAT_HOLE }) : t(part === "rail" || part === "railPeg" ? "skadis.railFitsHint" : part === "openGrid" || part === "openGridSnap" ? "skadis.openGridFitsHint" : part === "tClip" ? "skadis.tClipFitsHint" : "skadis.fitsHint"),
     value: part,
     options: (Object.keys(labels) as SkadisPart[]).map((value) => ({ value, label: t(labels[value]) })),
     onChange: (value) => {
@@ -1672,6 +1678,50 @@ function skadisPartProperties(
   if (part === "railPeg") {
     // The peg has one size, the slots' own; only the part can be chosen.
     return [skadisPartChoice(shape, onUpdate)];
+  }
+
+  if (part === "tClipSeat") {
+    // The seat has one size, the clip's own; only the part can be chosen.
+    return [skadisPartChoice(shape, onUpdate)];
+  }
+
+  if (part === "tClip") {
+    // The T-Clip: standard or flush, told by its width, and the board it is made for, which sets its length.
+    const flush = tClipIsFlush(width);
+    const board = tClipBoard(flush, depth);
+    return [
+      skadisPartChoice(shape, onUpdate),
+      {
+        type: "select",
+        id: "skadisTClipType",
+        label: t("prop.skadisOpenGridType"),
+        hint: t("skadis.tClipTypeHint"),
+        value: flush ? "flush" : "standard",
+        options: [
+          { value: "standard", label: t("skadis.tClipStandard") },
+          { value: "flush", label: t("skadis.tClipFlush") },
+        ],
+        onChange: (value) => {
+          const nextFlush = value === "flush";
+          const nextWidth = nextFlush ? T_CLIP_FLUSH_WIDTH : T_CLIP_HEAD_WIDTH;
+          const nextDepth = tClipLength(nextFlush, board);
+          onUpdate({ width: nextWidth, depth: nextDepth, size: resizedShapeSize(nextWidth, nextDepth) }, { resizeAxis: "width" });
+        },
+      },
+      {
+        id: "skadisTClipBoard",
+        label: t("prop.skadisBoard"),
+        value: board,
+        min: MIN_SKADIS_BOARD,
+        max: MAX_SKADIS_BOARD,
+        step: 0.05,
+        hint: t("skadis.tClipBoardHint", { length: Math.round(tClipLength(flush, board) * 100) / 100 }),
+        onChange: (value) => {
+          const nextDepth = tClipLength(flush, value);
+          onUpdate({ depth: nextDepth, size: resizedShapeSize(width, nextDepth) }, { resizeAxis: "depth" });
+        },
+      },
+    ];
   }
 
   if (part === "openGrid" || part === "openGridSnap") {
