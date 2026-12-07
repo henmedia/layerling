@@ -72,6 +72,22 @@ describe("Round 18: build plates with Align, the floor and Arrange", () => {
     expect(packed.leftOver).toEqual([]);
   });
 
+  it("packs the chosen bodies round the ones left out, not on top of them (round 23)", () => {
+    const one = { width: 200, depth: 200 };
+    // The body left out sits in the plate's back left corner, where packing would start.
+    const other = box("other", -80, -80, 30, 30);
+    const bodies = [other, box("a", 50, 50), box("b", 60, 60)];
+    const packed = packOntoPlates(one, bodies, new Set(["a", "b"]));
+    const otherFoot = shapeBedFootprint(packed.shapes.find((shape) => shape.id === "other")!);
+    expect(otherFoot.minX).toBeCloseTo(-95, 6);
+    for (const id of ["a", "b"]) {
+      const foot = shapeBedFootprint(packed.shapes.find((shape) => shape.id === id)!);
+      const apart = foot.minX >= otherFoot.maxX + 5 - 1e-6 || foot.maxX <= otherFoot.minX - 5 + 1e-6 || foot.minZ >= otherFoot.maxZ + 5 - 1e-6 || foot.maxZ <= otherFoot.minZ - 5 + 1e-6;
+      expect(apart).toBe(true);
+    }
+    expect(packed.leftOver).toEqual([]);
+  });
+
   it("packs as before without a locked body", () => {
     const one = { width: 200, depth: 200 };
     const bodies = [box("a", 50, 50), box("b", 60, 60)];

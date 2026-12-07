@@ -382,21 +382,28 @@ export function useCustomShapes(options: CustomShapesOptions) {
       });
       return;
     }
-    const entries = await customShapesBackupEntries();
-    const count = entries.length - 1;
-    if (count <= 0) {
+    let count = 0;
+    try {
+      const entries = await customShapesBackupEntries();
+      count = entries.length - 1;
+      if (count <= 0) {
+        await dropBackupTarget(target);
+        setNotice(t("status.myShapesNoneToBackUp"));
+        return;
+      }
+      // The ZIP code loads when a backup is made, not with the editor (Antigravity round 22, review round 1).
+      const { packBackup } = await loadProgramPart(() => import("@/lib/projectBackup"));
+      const zipped = packBackup(entries);
+      const buffer = zipped.buffer.slice(zipped.byteOffset, zipped.byteOffset + zipped.byteLength) as ArrayBuffer;
+      await writeBackupTarget(target, new Blob([buffer], { type: "application/zip" }), async (name, blob) => {
+        await downloadBlob(name, blob);
+        return true;
+      });
+    } catch (error) {
+      // The file picked first is empty yet: it goes again, so no ZIP of nothing stays behind (round 23).
       await dropBackupTarget(target);
-      setNotice(t("status.myShapesNoneToBackUp"));
-      return;
+      throw error;
     }
-    // The ZIP code loads when a backup is made, not with the editor (Antigravity round 22, review round 1).
-    const { packBackup } = await loadProgramPart(() => import("@/lib/projectBackup"));
-    const zipped = packBackup(entries);
-    const buffer = zipped.buffer.slice(zipped.byteOffset, zipped.byteOffset + zipped.byteLength) as ArrayBuffer;
-    await writeBackupTarget(target, new Blob([buffer], { type: "application/zip" }), async (name, blob) => {
-      await downloadBlob(name, blob);
-      return true;
-    });
     setNotice(t(count === 1 ? "status.myShapesBackedUpOne" : "status.myShapesBackedUp", { count }));
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 

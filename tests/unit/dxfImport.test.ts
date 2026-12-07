@@ -102,6 +102,32 @@ describe("DXF import (#774): a part outline as a sketch", () => {
     expect(second.minX - first.minX).toBeCloseTo(40, 6);
   });
 
+  it("keeps lines, ellipses and splines in world coordinates when their extrusion points down (round 23)", () => {
+    // A mirrored drawing: every entity carries the extrusion (0, 0, -1). Arcs lie in their OCS, whose x runs the
+    // other way; lines and ellipses are written in world coordinates, and an ellipse's minor axis turns with it.
+    const down = ["210", "0", "220", "0", "230", "-1"];
+    const entity = (type: string, ...pairs: string[]) => ["0", type, "8", "0", ...pairs, ...down];
+    const text = [
+      "0", "SECTION", "2", "ENTITIES",
+      // The D: its flat side at world x 5, the arc (centre -5 in its OCS) bulging out to world x 15.
+      ...entity("LINE", "10", "5", "20", "0", "30", "0", "11", "5", "21", "20", "31", "0"),
+      ...entity("ARC", "10", "-5", "20", "10", "30", "0", "40", "10", "50", "90", "51", "270"),
+      // Half an ellipse below the line from x 40 to 60: parameter 0 to pi runs to -y about an extrusion down.
+      ...entity("LINE", "10", "40", "20", "0", "30", "0", "11", "60", "21", "0", "31", "0"),
+      ...entity("ELLIPSE", "10", "50", "20", "0", "30", "0", "11", "10", "21", "0", "31", "0", "40", "0.5", "41", "0", "42", String(Math.PI)),
+      "0", "ENDSEC", "0", "EOF",
+    ].join("\n");
+    const result = sketchProfileFromDxf(text);
+    expect(result.outlines).toBe(2);
+    expect(result.openLeftOut).toBe(0);
+    const [d, half] = rings(result).map(bounds).sort((a, b) => a.minX - b.minX);
+    expect(d.maxX - d.minX).toBeCloseTo(10, 3);
+    expect(half.minX - d.minX).toBeCloseTo(35, 3);
+    expect(half.maxX - half.minX).toBeCloseTo(20, 3);
+    // From the top of the D (y 20) down to the bottom of the half ellipse (y -5).
+    expect(result.depth).toBeCloseTo(25, 3);
+  });
+
   it("reads back what the DXF export writes, at the same size and in the same place", () => {
     const result = sketchProfileFromDxf(fixture("layerling-export-text.dxf"));
     // The plate, four holes, the slot and the seven outlines of the letters LASER.

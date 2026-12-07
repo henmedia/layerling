@@ -272,13 +272,26 @@ export function checkLayersOfSolid(
     const sceneBox = (rect: Raw["rect"], low: number, high: number): ClearanceBox => ({ min: [rect[0], low, -rect[3]], max: [rect[2], high, -rect[1]] });
     result.box = { min: [x0, z0, -y1], max: [x1, z1, -y0] };
 
+    const floats = z0 > OVERHANG_PLATE_TOLERANCE;
+    // The parts of the design that do not touch, each with its box. The hollow inside a closed body comes out as a part
+    // of its own, turned inside out: it is no part, and is left out.
+    const pieces = floats ? [] : up.decompose().map(keep).filter((piece) => piece.volume() > 0).map((piece) => ({ piece, box: piece.boundingBox() }));
+    // They are needed after the layers too: freeing what a layer made leaves them.
+    const lasting = new Set<{ delete?: () => void }>(pieces.map(({ piece }) => piece));
+    // The parts that are named for a piece: those whose box meets it.
+    const ownersOfBox = (box: { min: ClearanceVec3; max: ClearanceVec3 }) => {
+      const scene = { min: [box.min[0], box.min[2], -box.max[1]], max: [box.max[0], box.max[2], -box.min[1]] };
+      return owners.filter((owner) => [0, 1, 2].every((axis) => owner.box.min[axis] <= scene.max[axis] + 0.5 && owner.box.max[axis] >= scene.min[axis] - 0.5));
+    };
+    // A part of its own that floats above the plate with nothing under it (round 23): with another part standing on the
+    // plate the whole design starts there, and only the part itself shows it floats.
+    const floating = pieces.filter(({ box }, index) => box.min[2] > OVERHANG_PLATE_TOLERANCE && !pieces.some((other, at) => at !== index
+      && other.box.min[2] < box.min[2] && other.box.min[0] < box.max[0] && other.box.max[0] > box.min[0] && other.box.min[1] < box.max[1] && other.box.max[1] > box.min[1]));
+
     // The whole first.
     if (z0 < -OVERHANG_PLATE_TOLERANCE) {
-      for (const piece of up.decompose().map(keep)) {
-        const box = piece.boundingBox();
-        // The hollow inside a closed body comes out as a part of its own, turned inside out: it is no part that lies in the
-        // bed, and would be a second, empty finding for the body that holds it.
-        if (box.min[2] >= -OVERHANG_PLATE_TOLERANCE || piece.volume() <= 0) continue;
+      for (const { piece, box } of pieces) {
+        if (box.min[2] >= -OVERHANG_PLATE_TOLERANCE) continue;
         const cut = keep(piece.slice(0));
         add({
           kind: "inBed", level: "problem", areaMm2: cut.area(), value: -box.min[2], unit: "mm",
@@ -286,8 +299,16 @@ export function checkLayersOfSolid(
           box: { min: [box.min[0], box.min[2], -box.max[1]], max: [box.max[0], 0, -box.min[1]] }, action: "dropToPlate",
         });
       }
-    } else if (z0 > OVERHANG_PLATE_TOLERANCE) {
+    } else if (floats) {
       add({ kind: "floatsAbove", level: "problem", areaMm2: 0, value: z0, unit: "mm", point: scenePoint((x0 + x1) / 2, (y0 + y1) / 2, z0), box: result.box, action: "dropToPlate" });
+    }
+    for (const { box } of floating) {
+      const named = ownersOfBox(box);
+      add({
+        kind: "floatsAbove", level: "problem", areaMm2: 0, value: box.min[2], unit: "mm", point: scenePoint((box.min[0] + box.max[0]) / 2, (box.min[1] + box.max[1]) / 2, box.min[2]),
+        box: { min: [box.min[0], box.min[2], -box.max[1]], max: [box.max[0], box.max[2], -box.min[1]] }, action: "dropToPlate",
+        ...(named.length ? { partIds: named.map((owner) => owner.id), partName: named.map((owner) => owner.name).join(" + ") } : {}),
+      });
     }
     if (options.buildVolume) {
       const [width, depth, height] = options.buildVolume;
@@ -316,7 +337,6 @@ export function checkLayersOfSolid(
     const erode = (minimumWall / 2) * 0.98;
     const lowest = Math.max(0, z0);
     const lowestLayer = Math.floor(lowest / layerHeight + 1e-9);
-    const floats = z0 > OVERHANG_PLATE_TOLERANCE;
 
     let previous: CrossSection | null = null;
     let previousArea = 0;
@@ -410,6 +430,9 @@ export function checkLayersOfSolid(
               if (placeArea < options.minArea) continue;
               // The lowest layer of a floating part: the floating finding says it already.
               if (!below && index === lowestLayer) continue;
+              const pb = place.bounds();
+              if (floating.some(({ box }) => middle > box.min[2] && middle - box.min[2] <= layerHeight + 1e-9
+                && pb.min[0] >= box.min[0] - 0.01 && pb.max[0] <= box.max[0] + 0.01 && pb.min[1] >= box.min[1] - 0.01 && pb.max[1] <= box.max[1] + 0.01)) continue;
               // Its rim, and how much of that lies on what is under it: none, and it begins in the air.
               const rim = below ? keep(keep(place.offset(0.05, "Round", 2, 16)).subtract(place)) : null;
               const held = rim ? keep(rim.intersect(reach!)) : null;
@@ -491,25 +514,35 @@ export function checkLayersOfSolid(
       previous = section;
       previousArea = area;
       // Free what this layer made, and the layer below, except this cut: the next layer compares with it.
-      for (const value of new Set(created)) if (value !== section && value !== up) value.delete?.();
+      for (const value of new Set(created)) if (value !== section && value !== up && !lasting.has(value)) value.delete?.();
       created.length = 0;
-      created.push(up, section);
+      created.push(up, section, ...lasting);
     }
     closed.push(...open);
     hooks.progress?.(1);
 
-    // Adhesion: the first layer of what stands on the plate, for its height.
+    // Adhesion: the first layer of each part that stands on the plate, for its own height (round 23: a thin pin
+    // beside a wide plate holds no better for the plate's footprint).
     const first = result.layers[lowestLayer];
     if (first && !floats && first.areaMm2 > 0) {
-      const height = top - lowest;
-      const ratio = first.areaMm2 / Math.max(1e-9, height);
-      if (first.areaMm2 < ADHESION_MIN_MM2 || ratio < ADHESION_MM2_PER_MM) {
-        const outline = result.outlines[lowestLayer];
+      const middle = Math.min(top - 1e-4, (lowestLayer + 0.5) * layerHeight);
+      const standing = pieces.filter(({ box }) => box.min[2] <= lowest + OVERHANG_PLATE_TOLERANCE && box.max[2] > middle);
+      const several = standing.length > 1;
+      for (const { piece, box } of several ? standing : [{ piece: up, box: bounds }]) {
+        const section = several ? keep(piece.slice(middle)) : null;
+        const area = section ? section.area() : first.areaMm2;
+        if (!(area > 0)) continue;
+        const height = box.max[2] - lowest;
+        const ratio = area / Math.max(1e-9, height);
+        if (area >= ADHESION_MIN_MM2 && ratio >= ADHESION_MM2_PER_MM) continue;
+        const outline = section ? flatten(keep(section.simplify(0.01))) : result.outlines[lowestLayer];
         const [cx, cy] = centroidOf(outline);
+        const named = several ? ownersOfBox(box) : [];
         add({
-          kind: "adhesion", level: "hint", layerFrom: lowestLayer + 1, layerTo: lowestLayer + 1, zFrom: first.bottom, zTo: first.top, areaMm2: first.areaMm2,
-          value: ratio, unit: "ratio", point: scenePoint(cx, cy, first.bottom), box: { min: [x0, first.bottom, -y1], max: [x1, first.top, -y0] },
+          kind: "adhesion", level: "hint", layerFrom: lowestLayer + 1, layerTo: lowestLayer + 1, zFrom: first.bottom, zTo: first.top, areaMm2: area,
+          value: ratio, unit: "ratio", point: scenePoint(cx, cy, first.bottom), box: { min: [box.min[0], first.bottom, -box.max[1]], max: [box.max[0], first.top, -box.min[1]] },
           regions: [{ layer: first.number, z: (first.bottom + first.top) / 2, polygons: outline }], action: "layFlat",
+          ...(named.length ? { partIds: named.map((owner) => owner.id), partName: named.map((owner) => owner.name).join(" + ") } : {}),
         });
       }
     }

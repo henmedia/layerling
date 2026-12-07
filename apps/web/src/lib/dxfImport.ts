@@ -369,6 +369,8 @@ type Collected = { loops: Piece[][]; open: Piece[][]; skipped: Record<string, nu
 
 const tooComplex = () => new DxfImportError("tooComplex", "The DXF has too many lines and curves for a sketch");
 
+const WCS_TYPES = new Set(["LINE", "ELLIPSE", "SPLINE"]);
+
 const OUTLINE_TYPES = new Set(["LINE", "ARC", "CIRCLE", "ELLIPSE", "LWPOLYLINE", "POLYLINE", "SPLINE", "INSERT"]);
 
 function transformPiece(matrix: Matrix, piece: Piece): Piece {
@@ -397,7 +399,8 @@ function collect(drawing: Drawing, entities: readonly Entity[], matrix: Matrix, 
       skip(`${entity.type} (3D)`);
       continue;
     }
-    const place = multiply(matrix, ocs);
+    // LINE, ELLIPSE and SPLINE are written in world coordinates; only the others lie in their OCS (round 23).
+    const place = WCS_TYPES.has(entity.type) ? matrix : multiply(matrix, ocs);
     const add = (pieces: Piece[], closed: boolean) => {
       if ((out.pieces += pieces.length) > MAX_DXF_COLLECTED_PIECES) throw tooComplex();
       const placed = pieces.map((piece) => transformPiece(place, piece));
@@ -421,7 +424,9 @@ function collect(drawing: Drawing, entities: readonly Entity[], matrix: Matrix, 
         const center = point(10, 20);
         const major = point(11, 21);
         const ratio = num(first(entity, 40), 1);
-        const minor = { x: -major.y * ratio, y: major.x * ratio };
+        // The minor axis is the extrusion crossed with the major one: drawn with its extrusion down, it points the other way.
+        const turn = num(first(entity, 230), 1) < 0 ? -1 : 1;
+        const minor = { x: -major.y * ratio * turn, y: major.x * ratio * turn };
         const t0 = num(first(entity, 41), 0);
         const sweep = arcSweep(num(first(entity, 42), Math.PI * 2) - t0, 1e-12);
         const whole = Math.abs(sweep - Math.PI * 2) < 1e-9;

@@ -357,9 +357,12 @@ export function packOntoPlates(
   const usableWidth = options.round ? workspace.width * Math.SQRT1_2 : workspace.width;
   const usableDepth = options.round ? workspace.width * Math.SQRT1_2 : workspace.depth;
   const solid = shapes.filter((shape) => ids.has(shape.id) && !isNonSolidShape(shape));
-  // A locked body holds still (Lock): it stays where it is, and the others are packed round it, not on top of it.
+  // A locked body holds still (Lock), and so does every body that is not being arranged: each stays where it
+  // is, and the others are packed round it, not on top of it (round 23).
   const chosen = solid.filter((shape) => !shape.locked);
-  const held = solid.filter((shape) => shape.locked).map((shape) => shapeBedFootprint(shape));
+  const held = shapes
+    .filter((shape) => !isNonSolidShape(shape) && (!ids.has(shape.id) || shape.locked))
+    .map((shape) => shapeBedFootprint(shape));
   const sized = chosen.map((shape) => {
     const footprint = shapeBedFootprint(shape);
     return { shape, footprint, width: footprint.maxX - footprint.minX, depth: footprint.maxZ - footprint.minZ };

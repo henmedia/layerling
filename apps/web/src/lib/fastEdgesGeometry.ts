@@ -169,7 +169,8 @@ export function fastCalmEdgesGeometry(geometry: THREE.BufferGeometry, thresholds
 
   const vertices: number[] = [];
   for (let pair = 0; pair < pairs; pair += 1) {
-    if (pairDot[pair] > chosenDot) continue;
+    // A pair whose angle could not be read (NaN) is left out, as it was counted above and as fastEdgesGeometry does (round 23).
+    if (!(pairDot[pair] <= chosenDot)) continue;
     start.fromBufferAttribute(positionAttr, pairFrom[pair]);
     end.fromBufferAttribute(positionAttr, pairTo[pair]);
     vertices.push(start.x, start.y, start.z);
