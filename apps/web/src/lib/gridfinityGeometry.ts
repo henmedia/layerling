@@ -6,6 +6,9 @@ import { weldFlatScaled } from "@/lib/gridWeld";
 import { segmentSegmentDistance } from "@/lib/holePattern";
 import { findSketchOutlineIntersection } from "@/lib/sketchProfileValidation";
 import type { GridfinityCompartmentLabel, GridfinityCompartmentSplit, GridfinityLabelCorner, GridfinityOpening, GridfinityOutlinePoint, GridfinityType, SketchProfile, WorkplaneShape } from "@/types/layerling";
+import { MIN_GRIDFINITY_LABEL_TEXT_SIZE, GRIDFINITY_LABEL_FONTS } from "@/lib/shapeSettingLimits";
+
+export { MIN_GRIDFINITY_LABEL_TEXT_SIZE, GRIDFINITY_LABEL_FONTS } from "@/lib/shapeSettingLimits";
 
 /*
  * Gridfinity (#381), the open storage system by Zack Freedman: bins on a 42 mm grid
@@ -328,8 +331,6 @@ export const MAX_GRIDFINITY_LABEL_CORNER_SIZE = 10;
 export const GRIDFINITY_LABEL_TEXT_HEIGHT = 0.4;
 /** How far the letters reach down into their shelf: the display mesh's shelves sit 0.0017 mm low (LABEL_MESH_NUDGE), and letters standing on the top would float apart from them. */
 export const GRIDFINITY_LABEL_TEXT_SINK = 0.05;
-/** The smallest capital the letters are fitted to, in mm: a shelf with less room for its text leaves the text out. */
-export const MIN_GRIDFINITY_LABEL_TEXT_SIZE = 3;
 /** The most characters a shelf's text takes, as many as a text shape's. */
 export const MAX_GRIDFINITY_LABEL_TEXT_LENGTH = 24;
 /** Kept between the letters and a shelf's front edge or free end. */
@@ -3460,11 +3461,6 @@ export function gridfinityCompartmentPieces(shape: GridfinityShapeFields): Gridf
   };
 }
 
-/**
- * The built-in fonts a shelf's letters take (#1308): a copy of SURFACE_TEXT_FONTS, kept here so the worker does not load
- * the fonts. A font of one's own is taken too (gridfinityLabelFont), but never as a shape default.
- */
-export const GRIDFINITY_LABEL_FONTS = ["Multilanguage", "Sans", "Serif", "Script", "Monospace", "Rounded", "Stencil", "Japanese"];
 
 /** Each wall's text on its label shelf (#1308). */
 export const GRIDFINITY_LABEL_TEXT_KEYS = { back: "gridfinityLabelBackText", front: "gridfinityLabelFrontText", left: "gridfinityLabelLeftText", right: "gridfinityLabelRightText" } as const;

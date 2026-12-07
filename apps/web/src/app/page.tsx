@@ -39,13 +39,13 @@ import {
   type DesignFolder,
 } from "@/lib/designFolders";
 import dynamic from "next/dynamic";
-import { loadTextFonts } from "@/lib/textFonts";
-import { loadStoredCustomFonts } from "@/lib/customFontStore";
 import { fetchServerDefaults, type NewDesignsOnServerSetting } from "@/lib/serverDefaults";
 import { setServerSimpleMode } from "@/lib/simpleMode";
 import { useSimpleMode } from "@/lib/useSimpleMode";
 import { applyAppTheme, getAppThemePreference, hasStoredAppTheme, readStoredAppTheme, resolveAppTheme, setAppTheme, storeAppTheme, subscribeToAppTheme, type AppThemePreference, type ResolvedAppTheme } from "@/lib/appTheme";
-import { hydrateEditorHistoryState, notesForHistoryIndex, projectSceneFingerprint, type EditorHistoryEntry } from "@/lib/editorHistory";
+import type { EditorHistoryEntry } from "@/lib/editorHistory";
+import { signatureFromSerialized } from "@/lib/resourceSignature";
+import { notesForHistoryIndex } from "@/lib/workplaneNotes";
 import { detectLanguage, setLanguage, t, translate, type Language } from "@/lib/i18n";
 import { localizedError } from "@/lib/userErrors";
 import { saveWithLessHistoryIfNeeded } from "@/lib/historyTrim";
@@ -93,24 +93,20 @@ import { loadServerDescription, saveServerDescription, type ServerDescription } 
 import { useFileAccept } from "@/lib/fileAccept";
 import { deleteSketchDraft } from "@/lib/sketchDraftStore";
 import { dropBackupTarget, forgetExportFile, forgetLylFile, linkedLylFile, lylFileAccessSupported, lylFileStamp, onLylFilesLaunched, pickBackupTarget, pickFilesToImport, rememberLylFile, writeBackupTarget, type LylFileHandle } from "@/lib/lylFileAccess";
-import { LYL_CREATED_WITH_VERSION, LYL_MEDIA_TYPE } from "@/lib/lylConstants";
-import { relieveOverFineCadMeshes, type RemeshCadBrep } from "@/lib/cadMeshRelief";
+import { LYL_CREATED_WITH_VERSION, LYL_MEDIA_TYPE, PICTURE_FILE_ACCEPT } from "@/lib/lylConstants";
+import type { RemeshCadBrep } from "@/lib/cadMeshRelief";
 import { backupDesignAlreadyThere, backupDifference, designsWithoutStoredContent, backupRefillsDesign, backupEntryPaths, backupFileName, backupFolderPaths, backupNamePrefix, backupThumbnailPath, unpackBackupFolders, isBackupFileName, createBackupWriter, listBackupDesigns, readBackupDesign, unpackBackupSettingsText, SETTINGS_BACKUP_FILE, zipHoldsDesigns, type BackupDiffersChoice } from "@/lib/projectBackup";
-import { BackupDiffersDialog } from "@/components/BackupDiffersDialog";
-import { BackupLostDialog } from "@/components/BackupLostDialog";
-import { StartPageSettings } from "@/components/StartPageSettings";
 import { applySettingsFile, browserSettingsFile } from "@/lib/applySettingsFile";
 import { parseSettingsFile, settingsFileText } from "@/lib/settingsFile";
 import { CUSTOM_SHAPES_FOLDER } from "@/lib/customShapesServer";
 import { backupNoteState, readLastFolderBackup, readLastFullBackup, rememberFolderBackup, rememberFullBackup } from "@/lib/backupState";
-import { FileBackupsDialog, type FileBackupsScope } from "@/components/FileBackupsDialog";
+import type { FileBackupsScope } from "@/components/FileBackupsDialog";
 import { addFileBackup, allowBackupFolder, backupFolderState, backupFolderSupported, backupFolderWritable, chooseBackupFolder, FILE_BACKUP_SETTINGS_EVENT, FILE_BACKUPS_CHANGED_EVENT, pickBackupFromFolder, readFileBackupSettings, writeFullBackupIntoFolder, type BackupFolderState } from "@/lib/fileBackups";
 import { backupUrgency, BACKUP_STORE_LIMIT_BYTES, daysBetween, DEFAULT_FILE_BACKUP_SETTINGS, FULL_BACKUP_INTERVAL_MS, fullBackupDue } from "@/lib/fileBackupRules";
 import { backupDoneKey, backupShareFile, downloadBackup, pngDataUrl, shareBackupFile, type BackupShareResult, projectThumbnailBlob, projectThumbnailPngBytes, serverCustomShapesBackupEntries, writeServerBackup } from "@/lib/backupDownload";
 import { customShapesBackupEntries, restoreCustomShapesFromBackup } from "@/lib/myShapes";
 import { SHARED_PROJECTS_ENDPOINT } from "@/lib/sharedProjectsEndpoint";
 import { sendSavedWorkspaceDefaultsToServer, syncWorkspaceDefaultWithServer } from "@/lib/serverWorkspaceDefault";
-import { PICTURE_FILE_ACCEPT } from "@/lib/pictureIcon";
 import { designsToRecover, hiddenCopiesOf, isInlineThumbnail, LOST_DESIGNS_RECOVERED_KEY, orphanedProjectIds, projectListForLocalStorage, withStoredThumbnails, writeProjectList } from "@/lib/designListStorage";
 import { removeDesignStorage } from "@/lib/designStorageCleanup";
 import { deleteDesignThumbnail, loadDesignThumbnails, saveDesignThumbnail } from "@/lib/designThumbnailStore";
@@ -388,8 +384,11 @@ function loadEditorModule() {
   // Fonts of one's own kept in this browser come along; without them the built-in ones still work.
   editorModulePromise ??= Promise.all([
     import("@/components/LayerlingEditor"),
-    loadTextFonts(),
-    loadStoredCustomFonts(),
+    // The editor reports its designs to the start page, which stores them by the history's rules.
+    loadEditorHistory(),
+    // The typefaces' loaders come with the editor too: the start page draws no text of its own.
+    import("@/lib/textFonts").then(({ loadTextFonts }) => loadTextFonts()),
+    import("@/lib/customFontStore").then(({ loadStoredCustomFonts }) => loadStoredCustomFonts()),
     // The 2D kernel builds the wider layers of a name tag and every text fill (#215); drawn before
     // it is there, such a text stands as plain letters for a moment. It comes with the editor
     // (0.6 MB, kept by the browser); should it fail, the editor opens and texts ask for it again.
@@ -423,6 +422,34 @@ function formatBackupTime(timestamp: number, language: Language) {
   return new Intl.DateTimeFormat(language, { year: sameYear ? undefined : "numeric", month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" }).format(new Date(timestamp));
 }
 
+let editorHistoryLoading: Promise<typeof import("@/lib/editorHistory")> | null = null;
+let editorHistoryLoaded: typeof import("@/lib/editorHistory") | null = null;
+
+/**
+ * The history's rules bring every shape's along (its form as stored, the limits of its settings): some 2 MB of code
+ * the start page does not need to show its cards. They load behind it and are awaited where a design is read,
+ * restored or compared.
+ */
+function loadEditorHistory() {
+  editorHistoryLoading ??= import("@/lib/editorHistory").then(
+    (mod) => {
+      editorHistoryLoaded = mod;
+      return mod;
+    },
+    (error) => {
+      editorHistoryLoading = null;
+      throw error;
+    },
+  );
+  return editorHistoryLoading;
+}
+
+/** An empty design's entry, as the history's rules give it for no shapes (editorHistoryEntry; tested to be the same). */
+function emptyProjectShapeCacheEntry(revision: number, assets: ProjectAsset[] = [], attachments: ProjectAttachment[] = []): ProjectShapeCacheEntry {
+  const shapes: WorkplaneShape[] = [];
+  return { revision, shapes, history: [{ shapes, selectedIds: [], ...signatureFromSerialized("[]") }], historyIndex: 0, assets: dedupeProjectAssets(assets), attachments };
+}
+
 function projectShapeCacheEntry(
   revision: number,
   shapes: WorkplaneShape[],
@@ -431,7 +458,13 @@ function projectShapeCacheEntry(
   assets: ProjectAsset[] = [],
   attachments: ProjectAttachment[] = [],
 ): ProjectShapeCacheEntry {
-  const hydrated = hydrateEditorHistoryState(shapes, history, historyIndex, "unlimited", notesForHistoryIndex(history, historyIndex));
+  const lib = editorHistoryLoaded;
+  if (!lib) {
+    // A new design is made at a click, before the rules may be there: its one step holds nothing to bring into form.
+    if (shapes.length === 0 && !(Array.isArray(history) && history.length > 0)) return emptyProjectShapeCacheEntry(revision, assets, attachments);
+    throw new Error("The history rules are not loaded.");
+  }
+  const hydrated = lib.hydrateEditorHistoryState(shapes, history, historyIndex, "unlimited", notesForHistoryIndex(history, historyIndex));
   return {
     revision,
     shapes: hydrated.entries[hydrated.index]?.shapes ?? shapes,
@@ -445,15 +478,28 @@ function projectShapeCacheEntry(
 /** What a version of a design holds - bodies and notes; saving, opening and restoring change its times, not this. */
 function designContentFingerprint(entry: { shapes: WorkplaneShape[]; history?: ProjectShapeCacheEntry["history"]; historyIndex?: number }) {
   const hydrated = projectShapeCacheEntry(0, entry.shapes, entry.history, entry.historyIndex);
-  return projectSceneFingerprint(hydrated.shapes, notesForHistoryIndex(hydrated.history, hydrated.historyIndex));
+  if (!editorHistoryLoaded) throw new Error("The history rules are not loaded.");
+  return editorHistoryLoaded.projectSceneFingerprint(hydrated.shapes, notesForHistoryIndex(hydrated.history, hydrated.historyIndex));
+}
+
+// Windows that open on a click come when they are first opened, not with the start page: the settings alone
+// brought the workspace settings' window with every shape's defaults, the colour picker and the kernel's types.
+const StartPageSettings = dynamic(() => import("@/components/StartPageSettings").then((mod) => mod.StartPageSettings), { ssr: false });
+const FileBackupsDialog = dynamic(() => import("@/components/FileBackupsDialog").then((mod) => mod.FileBackupsDialog), { ssr: false });
+const BackupDiffersDialog = dynamic(() => import("@/components/BackupDiffersDialog").then((mod) => mod.BackupDiffersDialog), { ssr: false });
+const BackupLostDialog = dynamic(() => import("@/components/BackupLostDialog").then((mod) => mod.BackupLostDialog), { ssr: false });
+
+/** Coarsening over-fine CAD meshes of a design that is opened: only asked for where a design is read from a file. */
+async function relieveOverFineCadMeshes<T extends { shapes: WorkplaneShape[]; history?: EditorHistoryEntry[] }>(project: T, remesh: RemeshCadBrep) {
+  return (await import("@/lib/cadMeshRelief")).relieveOverFineCadMeshes(project, remesh);
 }
 
 let lylProjectModulePromise: Promise<typeof import("@/lib/lylProject")> | null = null;
 let lylProjectModuleLoaded: typeof import("@/lib/lylProject") | null = null;
 
 function loadLylProject() {
-  lylProjectModulePromise ??= import("@/lib/lylProject").then(
-    (mod) => {
+  lylProjectModulePromise ??= Promise.all([import("@/lib/lylProject"), loadEditorHistory()]).then(
+    ([mod]) => {
       lylProjectModuleLoaded = mod;
       return mod;
     },
@@ -706,6 +752,7 @@ async function projectPackageBytes(project: DashboardProject): Promise<{ bytes: 
   }
   // A record written before designs were kept as packages has its shapes beside it; packing nothing lost them.
   const record = await loadProjectShapes(project.id);
+  await loadEditorHistory();
   const entry = projectShapeCacheEntry(project.updatedAt, record?.shapes ?? [], record?.history, record?.historyIndex, record?.assets, record?.attachments);
   const bytes = await packProjectEntry(project.id, entry, projectShapeSaveContext(project), entry.history, entry.historyIndex);
   return { bytes, missing: !record };
@@ -990,7 +1037,7 @@ async function orphanedProjectRecords(listedIds: string[]) {
 const knownDesignThumbnails = new Map<string, string>();
 
 function readStoredProjects() {
-  const legacyShapes: Record<string, ProjectShapeCacheEntry> = {};
+  const legacyShapes: Record<string, { revision: number; shapes: WorkplaneShape[] }> = {};
   if (typeof window === "undefined") return { projects: [] as DashboardProject[], legacyShapes };
   try {
     const parsed = JSON.parse(window.localStorage.getItem(PROJECTS_STORAGE_KEY) ?? "[]") as StoredDashboardProject[];
@@ -1002,7 +1049,7 @@ function readStoredProjects() {
         const revision = typeof project.revision === "number" ? project.revision : updatedAt;
         const designShapes = Array.isArray(project.designShapes) ? (project.designShapes as WorkplaneShape[]) : null;
         if (designShapes) {
-          legacyShapes[id] = projectShapeCacheEntry(revision, designShapes);
+          legacyShapes[id] = { revision, shapes: designShapes };
         }
         return {
           id,
@@ -1553,13 +1600,21 @@ export default function Home() {
     designFoldersJsonRef.current = JSON.stringify(storedFolders);
     setDesignFolders(storedFolders);
     if (Object.keys(legacyShapes).length > 0) {
-      setProjectShapesById(legacyShapes);
-      Object.entries(legacyShapes).forEach(([projectId, entry]) => {
-        const project = storedProjects.find((candidate) => candidate.id === projectId);
-        if (!project) return;
-        void saveProjectShapes(projectId, entry, projectShapeSaveContext(project)).catch(() => {
-          setDashboardNotice(t("notice.projectShapesMigrateFailed"));
+      // Asked for first, so this runs before any opening that waits for the same rules: the design then finds its
+      // shapes here and is not taken for one whose content was lost.
+      void loadEditorHistory().then(() => {
+        const entries = Object.fromEntries(Object.entries(legacyShapes).map(([projectId, legacy]) => [projectId, projectShapeCacheEntry(legacy.revision, legacy.shapes)]));
+        projectShapesByIdRef.current = { ...entries, ...projectShapesByIdRef.current };
+        setProjectShapesById((current) => ({ ...entries, ...current }));
+        Object.entries(entries).forEach(([projectId, entry]) => {
+          const project = storedProjects.find((candidate) => candidate.id === projectId);
+          if (!project) return;
+          void saveProjectShapes(projectId, entry, projectShapeSaveContext(project)).catch(() => {
+            setDashboardNotice(t("notice.projectShapesMigrateFailed"));
+          });
         });
+      }).catch(() => {
+        setDashboardNotice(t("notice.projectShapesMigrateFailed"));
       });
     }
 
@@ -1751,8 +1806,8 @@ export default function Home() {
     let canceled = false;
     // Taken away once the design has opened; still there after a crash, it keeps a reload from opening it again (#1157).
     markDesignOpening(window.localStorage, activeProjectId);
-    void loadProjectShapes(activeProjectId)
-      .then((record) => {
+    void Promise.all([loadProjectShapes(activeProjectId), loadEditorHistory()])
+      .then(([record]) => {
         // A newer run of this effect (the list written back, the design switched) owns the opening mark and its timer;
         // this one arms none, or it would clear the mark of a later opening (Antigravity, #2411).
         if (canceled) return;
@@ -2261,6 +2316,7 @@ export default function Home() {
         sketchPlacementWorkplane: restored.sketchPlacementWorkplane,
         sharedProject: sharedProject ? { fileName: sharedProject.fileName, revision: sharedProject.revision, path: sharedProject.path ?? "" } : undefined,
       };
+      await loadEditorHistory();
       const entry = projectShapeCacheEntry(now, restored.shapes, restored.history, restored.historyIndex, restored.assets, restored.attachments);
       // A file saved with a view opens in it; the working copy of a server design keeps its own. Written before the
       // save: the package it stores, and the one that goes to the server, read these values, and written afterwards
@@ -2577,6 +2633,7 @@ export default function Home() {
         folderId: null,
         sharedProject: undefined,
       };
+      await loadEditorHistory();
       const entry = projectShapeCacheEntry(now, restored.shapes, restored.history, restored.historyIndex, restored.assets, restored.attachments);
       // Before the save, which packs these values with the design.
       if (!existing) {
@@ -3387,6 +3444,7 @@ export default function Home() {
               placementWorkplane: restored.placementWorkplane,
               sketchPlacementWorkplane: restored.sketchPlacementWorkplane,
             };
+            await loadEditorHistory();
             const entry = projectShapeCacheEntry(now, restored.shapes, restored.history, restored.historyIndex, restored.assets, restored.attachments);
             // Before the save, which packs these values with the design.
             if (restored.view) writeDesignView(refilled.id, restored.view);
@@ -3408,6 +3466,7 @@ export default function Home() {
           // A copy added by an earlier restore counts too: the same backup again then asks nothing.
           const copyName = t("backupDiffers.copyName", { name: restoredName });
           const versions = [...mine, ...projects.filter((project) => !project.sharedProject && project.createdAt === restored.createdAt && project.name === copyName)];
+          await loadEditorHistory();
           const fromBackup = { content: designContentFingerprint(restored), modifiedAt: restored.modifiedAt };
           let difference: ReturnType<typeof backupDifference> = "same";
           for (const [position, version] of versions.entries()) {
@@ -3442,6 +3501,7 @@ export default function Home() {
           placementWorkplane: restored.placementWorkplane,
           sketchPlacementWorkplane: restored.sketchPlacementWorkplane,
         };
+        await loadEditorHistory();
         const entry = projectShapeCacheEntry(now, restored.shapes, restored.history, restored.historyIndex, restored.assets, restored.attachments);
         // Before the save and the upload, which pack these values with the design; the design keeps this id on a server.
         if (restored.view) writeDesignView(local.id, restored.view);
@@ -3498,6 +3558,7 @@ export default function Home() {
             placementWorkplane: restored.placementWorkplane,
             sketchPlacementWorkplane: restored.sketchPlacementWorkplane,
           };
+          await loadEditorHistory();
           const entry = projectShapeCacheEntry(now, restored.shapes, restored.history, restored.historyIndex, restored.assets, restored.attachments);
           if (restored.view) writeDesignView(taken.id, restored.view);
           if (restored.savedViews) writeSavedViews(taken.id, restored.savedViews);
@@ -3624,6 +3685,7 @@ export default function Home() {
           : t("notice.importedDesignName", { count: importedFileNames.length });
         const project = newProject(projectName, projects.length, importedShapes.length, openFolderId);
         const revision = project.revision ?? project.updatedAt;
+        await loadEditorHistory();
         const entry = projectShapeCacheEntry(revision, importedShapes, undefined, undefined, dedupeProjectAssets(importedAssets));
         await saveProjectShapes(project.id, entry, projectShapeSaveContext(project));
         setProjectShapesById((current) => ({
@@ -3798,6 +3860,7 @@ export default function Home() {
       const history = stored.history ?? [];
       const current = history[Math.min(Math.max(0, stored.historyIndex ?? history.length - 1), history.length - 1)];
       const revision = Math.max(Date.now(), (project.revision ?? 0) + 1);
+      await loadEditorHistory();
       const entry = projectShapeCacheEntry(revision, current?.shapes ?? stored.shapes ?? [], current ? [current] : undefined, 0, stored.assets ?? [], stored.attachments);
       await saveProjectShapes(projectId, entry, projectShapeSaveContext(project));
       // The cut entry is newer than any stored revision, so the editor takes it instead of reading the package again.
@@ -3831,6 +3894,7 @@ export default function Home() {
         thumbnailUrl: null,
         thumbnailVersion: undefined,
       };
+      await loadEditorHistory();
       const entry = projectShapeCacheEntry(now, stored.shapes ?? [], stored.history, stored.historyIndex, stored.assets ?? [], stored.attachments);
       // The bodies keep their ids in the copy, so the measurements of the tape measure fit it as they did the original (#881).
       // All three before the save, which packs them with the copy.

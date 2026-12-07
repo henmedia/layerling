@@ -1,5 +1,26 @@
 import * as THREE from "three";
 import { quaternionForShape } from "@/lib/geometryRotation";
+import {
+  CORNER_RULER_AXES,
+  fromVector,
+  keptCornerRulerArms,
+  cornerRulerArmsShown,
+  toVector,
+  type CornerRulerAxis,
+  type CornerRulerFrame,
+  type CornerRulerVector,
+} from "@/lib/cornerRulerFrame";
+
+export {
+  CORNER_RULER_DEFAULT_ARM_ELEVATION,
+  cornerRulerArmsShown,
+  cornerRulerFrameForWorkplane,
+  cornerRulerPlateArms,
+  keptCornerRulerArms,
+  rotateCornerRulerFrame,
+  type CornerRulerAxis,
+  type CornerRulerFrame,
+} from "@/lib/cornerRulerFrame";
 
 /** Lage und Masse des Lineal-Koerpers, so wie sie auf der Arbeitsebene stehen. */
 export type RulerPose = {
@@ -281,13 +302,8 @@ export function thinCornerRulerLabels<T extends { x: number; y: number; text: st
 
 export type CornerRulerMode = "endpoint" | "midpoint";
 
-/** The three numbers a framing square gives a body: along its two arms and in height. */
-export type CornerRulerAxis = "x" | "z" | "elevation";
-
 /** A mode for single axes; what is not named follows the square's overall mode. */
 export type CornerRulerAxisModes = Partial<Record<CornerRulerAxis, CornerRulerMode>>;
-
-const CORNER_RULER_AXES: readonly CornerRulerAxis[] = ["x", "z", "elevation"];
 
 /** What each of the three numbers counts to: the edge of the body or its middle. */
 export function cornerRulerAxisModes(mode: CornerRulerMode | undefined, axisModes?: CornerRulerAxisModes): Record<CornerRulerAxis, CornerRulerMode> {
@@ -312,44 +328,6 @@ export function toggledCornerRulerMode(mode: CornerRulerMode | undefined, axisMo
   const current = cornerRulerAxisModes(mode, axisModes);
   const same = CORNER_RULER_AXES.every((entry) => current[entry] === current.x);
   return { mode: same && current.x === "endpoint" ? "midpoint" : "endpoint" };
-}
-
-type CornerRulerVector = { x: number; y: number; z: number };
-
-/**
- * The plane a framing square lies in: its two arms and the direction its
- * height counts in. On the plate that is the plate itself, on a face
- * workplane the face (#105).
- */
-export type CornerRulerFrame = {
-  xAxis: CornerRulerVector;
-  zAxis: CornerRulerVector;
-  normal: CornerRulerVector;
-};
-
-const toVector = (value: CornerRulerVector) => new THREE.Vector3(value.x, value.y, value.z);
-const fromVector = (value: THREE.Vector3): CornerRulerVector => ({
-  x: Math.abs(value.x) < 1e-12 ? 0 : value.x,
-  y: Math.abs(value.y) < 1e-12 ? 0 : value.y,
-  z: Math.abs(value.z) < 1e-12 ? 0 : value.z,
-});
-
-/** The frame turned by a quarter turn about its normal, as a click on the handle does. */
-export function rotateCornerRulerFrame(frame: CornerRulerFrame): CornerRulerFrame {
-  const normal = toVector(frame.normal).normalize();
-  return {
-    xAxis: fromVector(toVector(frame.xAxis).applyAxisAngle(normal, Math.PI / 2)),
-    zAxis: fromVector(toVector(frame.zAxis).applyAxisAngle(normal, Math.PI / 2)),
-    normal: fromVector(normal),
-  };
-}
-
-/**
- * The frame a framing square starts with on a workplane: the workplane's own
- * axes, turned a quarter as on the plate, where it has always started at 90 degrees.
- */
-export function cornerRulerFrameForWorkplane(workplane: { xAxis: CornerRulerVector; zAxis: CornerRulerVector; normal: CornerRulerVector }): CornerRulerFrame {
-  return rotateCornerRulerFrame({ xAxis: workplane.xAxis, zAxis: workplane.zAxis, normal: workplane.normal });
 }
 
 /** An arm dragged at its end stays this long at least and this long at most, in whole millimetres (Discussion #1469). */
@@ -384,21 +362,6 @@ export function cornerRulerArmLength(ruler: { corner: CornerRulerVector; frame: 
   return Math.min(CORNER_RULER_MAX_ARM, Math.max(CORNER_RULER_MIN_ARM, Math.round(along)));
 }
 
-/** How long the third arm, the one standing up from the corner along the square's normal, is to begin with (Discussion #1649). */
-export const CORNER_RULER_DEFAULT_ARM_ELEVATION = 50;
-
-/** Which arms a framing square shows when it says nothing: the two in its plane, not the third (Discussion #1649). */
-const CORNER_RULER_ARMS_DEFAULT: Record<CornerRulerAxis, boolean> = { x: true, z: true, elevation: false };
-
-/** Which of its three arms a framing square shows: the two in its plane unless switched off, the third only when switched on. */
-export function cornerRulerArmsShown(arms?: Partial<Record<CornerRulerAxis, boolean>>): Record<CornerRulerAxis, boolean> {
-  return {
-    x: typeof arms?.x === "boolean" ? arms.x : CORNER_RULER_ARMS_DEFAULT.x,
-    z: typeof arms?.z === "boolean" ? arms.z : CORNER_RULER_ARMS_DEFAULT.z,
-    elevation: typeof arms?.elevation === "boolean" ? arms.elevation : CORNER_RULER_ARMS_DEFAULT.elevation,
-  };
-}
-
 /**
  * One arm switched on or off, the others as they were (Discussion #1649). The last arm shown stays on. What is kept
  * names only the arms that differ from the start, so a square as it always was keeps nothing (undefined).
@@ -407,18 +370,6 @@ export function toggledCornerRulerArms(arms: Partial<Record<CornerRulerAxis, boo
   const shown = cornerRulerArmsShown(arms);
   const next = { ...shown, [arm]: !shown[arm] };
   return keptCornerRulerArms(CORNER_RULER_AXES.some((entry) => next[entry]) ? next : shown);
-}
-
-/**
- * What is kept of the arms a square shows: only those that differ from the start, undefined when none does. Arms
- * with none shown are no square's: they keep nothing, so the square shows its two arms again.
- */
-export function keptCornerRulerArms(arms: Partial<Record<CornerRulerAxis, boolean>> | undefined): Partial<Record<CornerRulerAxis, boolean>> | undefined {
-  const shown = cornerRulerArmsShown(arms);
-  if (!CORNER_RULER_AXES.some((entry) => shown[entry])) return undefined;
-  const result: Partial<Record<CornerRulerAxis, boolean>> = {};
-  CORNER_RULER_AXES.forEach((entry) => { if (shown[entry] !== CORNER_RULER_ARMS_DEFAULT[entry]) result[entry] = shown[entry]; });
-  return Object.keys(result).length ? result : undefined;
 }
 
 /**
@@ -440,18 +391,6 @@ export function cornerRulerElevationArmLength(
   if (denominator < 0.0025) return null;
   const t = (b * along.dot(offset) - arm.dot(offset)) / denominator;
   return Math.min(CORNER_RULER_MAX_ARM, Math.max(CORNER_RULER_MIN_ARM, Math.round(t)));
-}
-
-/**
- * Both arms as long as the build plate: the arm that runs more along the plate's width (x) gets the width, the other
- * its depth, so a square turned a quarter still spans the plate (Discussion #1469).
- */
-export function cornerRulerPlateArms(frame: CornerRulerFrame, width: number, depth: number) {
-  const alongWidth = (axis: CornerRulerVector) => Math.abs(axis.x) >= Math.abs(axis.z);
-  return {
-    armLengthX: Math.round(alongWidth(frame.xAxis) ? width : depth),
-    armLengthZ: Math.round(alongWidth(frame.zAxis) ? width : depth),
-  };
 }
 
 /**

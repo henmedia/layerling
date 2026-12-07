@@ -1,5 +1,6 @@
 import { createLocalId } from "@/lib/localIds";
 import type { WorkplaneNote, WorkplaneNoteAnchor, WorkplaneShape } from "@/types/layerling";
+import type { EditorHistoryEntry } from "@/lib/editorHistory";
 
 /**
  * So lang darf eine Notiz werden. Grosszuegig genug fuer ein paar Saetze und
@@ -192,4 +193,17 @@ export function notesForInsertedShapes(
     notes.push(note);
   }
   return { notes, dropped: candidates.length - notes.length };
+}
+
+/**
+ * Die Notizen des Standes, auf den ein Verlauf gerade zeigt. Sie sind die
+ * Antwort auf „welche Notizen gehoeren zu diesen Koerpern" - ein gespeicherter
+ * Verlauf traegt sie, und wer ihn wieder aufsetzt, muss sie mitgeben, sonst
+ * haelt `hydrateEditorHistoryState` den Stand fuer einen anderen und wirft den
+ * ganzen Verlauf weg.
+ */
+export function notesForHistoryIndex(entries: EditorHistoryEntry[] | undefined, index: number | undefined): WorkplaneNote[] {
+  if (!Array.isArray(entries) || entries.length === 0) return [];
+  const bounded = Number.isInteger(index) ? Math.min(Math.max(0, index as number), entries.length - 1) : entries.length - 1;
+  return normalizeNotes(entries[bounded]?.notes);
 }

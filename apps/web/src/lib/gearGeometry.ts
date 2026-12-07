@@ -2,6 +2,9 @@ import * as THREE from "three";
 import { toCreasedNormals } from "@/lib/creasedNormals";
 import { shaftBore, shaftBoreRing, type ShaftBore, type ShaftBoreFields } from "@/lib/shaftBore";
 import type { GearProfile, GearType, WorkplaneShape } from "@/types/layerling";
+import { MIN_GEAR_TEETH, MAX_GEAR_TEETH } from "@/lib/shapeSettingLimits";
+
+export { MIN_GEAR_TEETH, MAX_GEAR_TEETH } from "@/lib/shapeSettingLimits";
 
 export const DEFAULT_GEAR_TEETH = 12;
 export const DEFAULT_GEAR_TOOTH_SIZE = 2.5;
@@ -9,8 +12,6 @@ export const DEFAULT_GEAR_CENTER_HOLE_SIZE = 6;
 export const DEFAULT_GEAR_TYPE: GearType = "spur";
 export const DEFAULT_GEAR_HELIX_ANGLE = 22.5;
 export const DEFAULT_GEAR_HELIX_QUALITY = 16;
-export const MIN_GEAR_TEETH = 6;
-export const MAX_GEAR_TEETH = 500;
 export const MIN_GEAR_HELIX_ANGLE = -45;
 export const MAX_GEAR_HELIX_ANGLE = 45;
 export const MIN_GEAR_HELIX_QUALITY = 4;

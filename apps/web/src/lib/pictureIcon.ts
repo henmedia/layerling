@@ -10,7 +10,7 @@ import { MAX_RASTER_TRACE_SIDE, traceRaster, type RasterPart, type RasterPixels 
 /** How wide a picture comes in through the import, in mm; it can be resized afterwards. */
 export const PICTURE_IMPORT_WIDTH = 50;
 
-export const PICTURE_FILE_ACCEPT = ".png,.jpg,.jpeg,image/png,image/jpeg";
+export { PICTURE_FILE_ACCEPT } from "@/lib/lylConstants";
 export const PICTURE_UNREADABLE = "The picture could not be read";
 
 const PICTURE_DATA_URL = /^data:image\/(?:png|jpe?g);base64,/i;

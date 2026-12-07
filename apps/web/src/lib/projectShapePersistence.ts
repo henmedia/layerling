@@ -1,4 +1,5 @@
-import { immutableResourceFingerprint, type EditorHistoryEntry } from "@/lib/editorHistory";
+import type { EditorHistoryEntry } from "@/lib/editorHistory";
+import { immutableResourceFingerprint } from "@/lib/resourceSignature";
 import type { WorkplaneShape } from "@/types/layerling";
 
 export type ImportedMeshResource = NonNullable<WorkplaneShape["importedMesh"]>;

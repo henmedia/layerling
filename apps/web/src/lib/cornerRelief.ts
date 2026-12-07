@@ -2,6 +2,9 @@ import * as THREE from "three";
 import { toCreasedNormals } from "@/lib/creasedNormals";
 import { shapeDepth, shapeHasShapeDeform, shapeWidth } from "@/lib/workplaneShapes";
 import type { WorkplaneShape } from "@/types/layerling";
+import { MIN_CORNER_RELIEF, MAX_CORNER_RELIEF } from "@/lib/shapeSettingLimits";
+
+export { MIN_CORNER_RELIEF, MAX_CORNER_RELIEF } from "@/lib/shapeSettingLimits";
 
 /*
  * Corner relief (Discussion #2296): a printer cannot draw the sharp inside corner of a rectangular hole. The nozzle
@@ -18,8 +21,6 @@ import type { WorkplaneShape } from "@/types/layerling";
 
 /** A 0.4 mm nozzle draws a corner of about 0.2 mm radius; a 0.5 mm circle clears it with a little to spare. */
 export const DEFAULT_CORNER_RELIEF = 0.5;
-export const MIN_CORNER_RELIEF = 0.1;
-export const MAX_CORNER_RELIEF = 5;
 /** The circles stay apart: each may take at most this share of the shorter side across. */
 const CORNER_RELIEF_SIDE_SHARE = 0.45;
 

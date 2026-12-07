@@ -69,5 +69,22 @@
       "de": "Wo Körper sich überlappen, vereint eine STL, 3MF oder OBJ die einer Farbe, und bei zwei Farben macht der frühere dem späteren Platz, damit keine Stelle zwei Körpern gehört. Für den Druck ist das richtig, es schneidet aber in einen Körper, den du ganz brauchst: für ein anderes Programm oder als Teile, die sich durchdringen.\n\nDas Exportfenster hat jetzt das Häkchen „Überlappende Körper unverändert lassen“: Jeder Körper wird ganz geschrieben, so wie er steht, in seiner Farbe. Bohrungen schneiden weiterhin. Slicer können vor der Überlappung warnen; das Häkchen ist aus, bis du es setzt.",
       "ar": "حيث تتداخل الأجسام، يدمج ملف STL أو 3MF أو OBJ الأجسام ذات اللون الواحد، ومع لونين يُفسح الجسم الأسبق مكانًا للّاحق، حتى لا ينتمي موضع إلى جسمين. هذا صحيح للطباعة، لكنه يقطع جسمًا تريده كاملًا، لبرنامج آخر أو كأجزاء يخترق بعضها بعضًا.\n\nفي نافذة التصدير الآن خانة «إبقاء الأجسام المتداخلة كما هي»: يُكتب كل جسم كاملًا كما هو وبلونه. الثقوب ما زالت تقطع. قد تحذّر برامج التقطيع من التداخل؛ الخانة غير مفعّلة ما لم تفعّلها."
     }
+  },
+  {
+    "topic": {
+      "en": "Speed",
+      "de": "Tempo",
+      "ar": "السرعة"
+    },
+    "title": {
+      "en": "The start page loads about half as much",
+      "de": "Die Startseite lädt nur noch etwa halb so viel",
+      "ar": "صفحة البداية تحمّل نحو نصف ما كانت تحمّله"
+    },
+    "body": {
+      "en": "Opening layerling brought along a good part of the editor: the settings window, the shapes with their geometry, the fonts and the rules for the history, although the start page only shows your designs.\n\nThese parts now load when they are needed, as you open a design, the settings or a backup. The start page loads 2.4 MB of program code instead of 4.4 MB; packed for the way through the network that is 0.7 MB instead of 1.6 MB. It is there sooner, most of all on a slow connection or a phone.\n\nNothing else changes: designs, settings and backups work as before.",
+      "de": "Beim Öffnen von layerling kam ein guter Teil des Editors mit: das Einstellungsfenster, die Formen mit ihrer Geometrie, die Schriften und die Regeln für den Verlauf, obwohl die Startseite nur deine Entwürfe zeigt.\n\nDiese Teile werden jetzt erst geladen, wenn sie gebraucht werden, also wenn du einen Entwurf, die Einstellungen oder eine Sicherung öffnest. Die Startseite lädt 2,4 MB Programmcode statt 4,4 MB; gepackt für den Weg durchs Netz sind das 0,7 MB statt 1,6 MB. Sie ist dadurch schneller da, vor allem bei langsamer Verbindung oder auf dem Handy.\n\nSonst ändert sich nichts: Entwürfe, Einstellungen und Sicherungen funktionieren wie bisher.",
+      "ar": "عند فتح layerling كان جزء كبير من المحرر يُحمَّل معه: نافذة الإعدادات والأشكال مع هندستها والخطوط وقواعد السجل، مع أن صفحة البداية تعرض تصاميمك فقط.\n\nتُحمَّل هذه الأجزاء الآن عند الحاجة إليها، أي عند فتح تصميم أو الإعدادات أو نسخة احتياطية. تحمّل صفحة البداية 2.4 ميغابايت من كود البرنامج بدلًا من 4.4 ميغابايت؛ ومضغوطةً للنقل عبر الشبكة 0.7 ميغابايت بدلًا من 1.6 ميغابايت. فتظهر أسرع، خصوصًا مع اتصال بطيء أو على الهاتف.\n\nلا يتغير شيء آخر: التصاميم والإعدادات والنسخ الاحتياطية تعمل كما كانت."
+    }
   }
 ]

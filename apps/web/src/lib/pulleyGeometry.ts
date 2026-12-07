@@ -2,6 +2,9 @@ import * as THREE from "three";
 import { toCreasedNormals } from "@/lib/creasedNormals";
 import { normalizeBoreClearance, shaftBore, shaftBoreRing, type ShaftBore } from "@/lib/shaftBore";
 import type { WorkplaneShape } from "@/types/layerling";
+import { MIN_PULLEY_TEETH, MAX_PULLEY_TEETH, MIN_PULLEY_BELT_WIDTH, MAX_PULLEY_BELT_WIDTH, MAX_PULLEY_FLANGE, MIN_PULLEY_FLANGE_RISE, MAX_PULLEY_FLANGE_RISE, MAX_PULLEY_HUB_HEIGHT } from "@/lib/shapeSettingLimits";
+
+export { MIN_PULLEY_TEETH, MAX_PULLEY_TEETH, MIN_PULLEY_BELT_WIDTH, MAX_PULLEY_BELT_WIDTH, MAX_PULLEY_FLANGE, MIN_PULLEY_FLANGE_RISE, MAX_PULLEY_FLANGE_RISE, MAX_PULLEY_HUB_HEIGHT } from "@/lib/shapeSettingLimits";
 
 /*
  * A GT2 timing belt pulley (Discussion #1319): a toothed band for a 2 mm GT2
@@ -36,18 +39,10 @@ export const GT2_FLANK_OFFSET = 0.4;
 export const GT2_FILLET_RADIUS = 0.15;
 
 export const DEFAULT_PULLEY_TEETH = 20;
-export const MIN_PULLEY_TEETH = 10;
-export const MAX_PULLEY_TEETH = 200;
 export const DEFAULT_PULLEY_BELT_WIDTH = 7;
-export const MIN_PULLEY_BELT_WIDTH = 1;
-export const MAX_PULLEY_BELT_WIDTH = 100;
 export const DEFAULT_PULLEY_FLANGE = 1;
-export const MAX_PULLEY_FLANGE = 10;
 export const DEFAULT_PULLEY_FLANGE_RISE = 1.5;
-export const MIN_PULLEY_FLANGE_RISE = 0.5;
-export const MAX_PULLEY_FLANGE_RISE = 20;
 export const DEFAULT_PULLEY_HUB_HEIGHT = 6;
-export const MAX_PULLEY_HUB_HEIGHT = 100;
 export const DEFAULT_PULLEY_HUB_DIAMETER = 12;
 export const DEFAULT_PULLEY_BORE = 5;
 /** The thinnest wall left round the bore, in mm. */

@@ -1,7 +1,51 @@
 import { MAX_BORE_CLEARANCE } from "@/lib/shaftBore";
 import { DEFAULT_OVERHANG_ANGLE, normalizeOverhangAngle } from "@/lib/overhangLimits";
-import { latchPlan, MAX_LATCH_GRIP, MAX_LATCH_SPACING, MAX_LATCH_WIDTH, MIN_LATCH_GRIP, MIN_LATCH_WIDTH } from "@/lib/latchShape";
-import { MIN_SLOT_END_RATIO } from "@/lib/slotGeometry";
+import { latchShapeMeasures, MAX_LID_LATCH_GRIP as MAX_LATCH_GRIP, MAX_LID_LATCH_WIDTH as MAX_LATCH_WIDTH, MIN_LID_LATCH_GRIP as MIN_LATCH_GRIP, MIN_LID_LATCH_WIDTH as MIN_LATCH_WIDTH } from "@/lib/lidLatch";
+import {
+  GRIDFINITY_LABEL_FONTS,
+  MAX_CORNER_RELIEF,
+  MAX_DRILL_POINT_ANGLE,
+  MAX_GEAR_TEETH,
+  MAX_HIRTH_STEEP_FLANK,
+  MAX_HIRTH_TEETH,
+  MAX_LATCH_SPACING,
+  MAX_PULLEY_BELT_WIDTH,
+  MAX_PULLEY_FLANGE,
+  MAX_PULLEY_FLANGE_RISE,
+  MAX_PULLEY_HUB_HEIGHT,
+  MAX_PULLEY_TEETH,
+  MAX_SKADIS_ARM,
+  MAX_SKADIS_ARM_THICKNESS,
+  MAX_SKADIS_FILLET,
+  MAX_SKADIS_FORK_GAP,
+  MAX_SKADIS_LABEL,
+  MAX_SKADIS_LABEL_THICKNESS,
+  MAX_SKADIS_NOTCH_DEPTH,
+  MAX_SKADIS_NOTCH_WIDTH,
+  MAX_SKADIS_OPENING,
+  MAX_SKADIS_ROUND,
+  MAX_SKADIS_TIP,
+  MIN_CORNER_RELIEF,
+  MIN_DRILL_POINT_ANGLE,
+  MIN_GEAR_TEETH,
+  MIN_GRIDFINITY_LABEL_TEXT_SIZE,
+  MIN_HIRTH_STEEP_FLANK,
+  MIN_HIRTH_TEETH,
+  MIN_HIRTH_TOOTH_HEIGHT,
+  MIN_PULLEY_BELT_WIDTH,
+  MIN_PULLEY_FLANGE_RISE,
+  MIN_PULLEY_TEETH,
+  MIN_SKADIS_ARM,
+  MIN_SKADIS_ARM_THICKNESS,
+  MIN_SKADIS_FORK_GAP,
+  MIN_SKADIS_LABEL,
+  MIN_SKADIS_LABEL_THICKNESS,
+  MIN_SKADIS_NOTCH_DEPTH,
+  MIN_SKADIS_NOTCH_WIDTH,
+  MIN_SKADIS_OPENING,
+  MIN_SLOT_END_RATIO,
+  PORT_PROFILES,
+} from "@/lib/shapeSettingLimits";
 import type { CustomSnapGrid, CustomSnapGridSize, GridSize, HistoryRetentionLimit, MeasurementAccuracy, ShapeCustomization, ShapeCustomizationMap, ShapeKind, WorkplaneWorkspaceSettings } from "@/types/layerling";
 import { normalizeScaleForUnits } from "@/lib/measurementUnits";
 import { DEFAULT_IMPERIAL_GRID_BLOCK_PRESET, DEFAULT_METRIC_GRID_BLOCK_PRESET, DEFAULT_EDGE_LINE_COLOR, DEFAULT_LIGHT_AZIMUTH, DEFAULT_LIGHT_ELEVATION, DEFAULT_SKETCH_BACKGROUND, DEFAULT_SKETCH_GRID_COLOR, DEFAULT_SKETCH_PLATE_COLOR, DEFAULT_WORKPLANE_BACKGROUND, DEFAULT_WORKPLANE_GRID_COLOR, DEFAULT_WORKPLANE_SURFACE_COLOR, inchGridPresetMm } from "@/lib/workplaneGrid";
@@ -10,15 +54,7 @@ import { MAX_TEXT_LENGTH } from "@/lib/textLength";
 import { normalizeHexColor } from "@/lib/coloredImport";
 import { normalizePlateNames, normalizePlatesPerRow } from "@/lib/buildPlateNames";
 import { TORUS_MAX_TUBE_RATIO, TORUS_MIN_TUBE_RATIO } from "@/lib/torusShape";
-import { MAX_PULLEY_BELT_WIDTH, MAX_PULLEY_FLANGE, MAX_PULLEY_FLANGE_RISE, MAX_PULLEY_HUB_HEIGHT, MAX_PULLEY_TEETH, MIN_PULLEY_BELT_WIDTH, MIN_PULLEY_FLANGE_RISE, MIN_PULLEY_TEETH } from "@/lib/pulleyGeometry";
-import { MAX_HIRTH_STEEP_FLANK, MAX_HIRTH_TEETH, MIN_HIRTH_STEEP_FLANK, MIN_HIRTH_TEETH, MIN_HIRTH_TOOTH_HEIGHT } from "@/lib/hirthGeometry";
 import { pattiesSettingsInput, normalizePatties } from "@/lib/pattiesPattern";
-import { PORT_PROFILES } from "@/lib/portGeometry";
-import { MAX_SKADIS_ARM, MAX_SKADIS_ARM_THICKNESS, MAX_SKADIS_FILLET, MAX_SKADIS_FORK_GAP, MAX_SKADIS_OPENING, MAX_SKADIS_ROUND, MAX_SKADIS_TIP, MIN_SKADIS_ARM, MIN_SKADIS_ARM_THICKNESS, MIN_SKADIS_FORK_GAP, MIN_SKADIS_OPENING, MIN_SKADIS_LABEL, MAX_SKADIS_LABEL, MIN_SKADIS_LABEL_THICKNESS, MAX_SKADIS_LABEL_THICKNESS, MIN_SKADIS_NOTCH_WIDTH, MAX_SKADIS_NOTCH_WIDTH, MIN_SKADIS_NOTCH_DEPTH, MAX_SKADIS_NOTCH_DEPTH } from "@/lib/skadisGeometry";
-import { MAX_DRILL_POINT_ANGLE, MIN_DRILL_POINT_ANGLE } from "@/lib/drillPoint";
-import { MAX_CORNER_RELIEF, MIN_CORNER_RELIEF } from "@/lib/cornerRelief";
-import { MAX_GEAR_TEETH, MIN_GEAR_TEETH } from "@/lib/gearGeometry";
-import { GRIDFINITY_LABEL_FONTS, MIN_GRIDFINITY_LABEL_TEXT_SIZE } from "@/lib/gridfinityGeometry";
 import type { PortProfile } from "@/types/layerling";
 
 export const DEFAULT_SNAP_GRID: GridSize = "1.0 mm";
@@ -708,7 +744,7 @@ export function normalizeShapeCustomizations(value: unknown, fallback: ShapeCust
       entry.latchGrip = optionalShapeNumber(source.latchGrip, fallbackEntry?.latchGrip, MIN_LATCH_GRIP, MAX_LATCH_GRIP);
       // The pins are never nearer than this width and grip allow: a smaller spacing kept would be reported, not built.
       const latchSpacing = optionalShapeNumber(source.latchSpacing, fallbackEntry?.latchSpacing, 1, MAX_LATCH_SPACING);
-      entry.latchSpacing = latchSpacing === undefined ? undefined : Math.max(latchSpacing, latchPlan({ latchPart: entry.latchPart, latchWidth: entry.latchWidth, latchGrip: entry.latchGrip }).minSpacing);
+      entry.latchSpacing = latchSpacing === undefined ? undefined : Math.max(latchSpacing, latchShapeMeasures(entry.latchWidth, entry.latchGrip).spacing);
     }
     if (kind === "rib") {
       entry.ribStyle = source.ribStyle === "straight" || source.ribStyle === "gusset" ? source.ribStyle : fallbackEntry?.ribStyle;

@@ -1,6 +1,9 @@
 import * as THREE from "three";
 import { toCreasedNormals } from "@/lib/creasedNormals";
 import { roundSideCount } from "@/lib/roundSideCount";
+import { MIN_SLOT_END_RATIO } from "@/lib/shapeSettingLimits";
+
+export { MIN_SLOT_END_RATIO } from "@/lib/shapeSettingLimits";
 
 export const DEFAULT_SLOT_WIDTH = 40;
 export const DEFAULT_SLOT_DEPTH = 20;
@@ -17,8 +20,6 @@ export type SlotGeometryOptions = {
 
 type Point2D = { x: number; y: number };
 
-/** The smallest small end: a tenth of the large one. */
-export const MIN_SLOT_END_RATIO = 0.1;
 
 export function normalizeSlotEndRatio(value: number | undefined) {
   return Number.isFinite(value) ? Math.min(1, Math.max(MIN_SLOT_END_RATIO, value as number)) : 1;

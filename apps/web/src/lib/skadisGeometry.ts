@@ -3,6 +3,11 @@ import { toCreasedNormals } from "@/lib/creasedNormals";
 import type { ManifoldToplevel } from "manifold-3d";
 import { loadedManifoldRuntime, requestManifoldRuntime } from "@/lib/manifoldHandle";
 import type { WorkplaneShape } from "@/types/layerling";
+import { MIN_SKADIS_ARM, MAX_SKADIS_ARM, MIN_SKADIS_ARM_THICKNESS, MAX_SKADIS_ARM_THICKNESS, MAX_SKADIS_TIP, MIN_SKADIS_OPENING, MAX_SKADIS_OPENING, MIN_SKADIS_FORK_GAP, MAX_SKADIS_FORK_GAP, MIN_SKADIS_LABEL, MIN_SKADIS_LABEL_THICKNESS, MAX_SKADIS_LABEL_THICKNESS, MAX_SKADIS_LABEL, MIN_SKADIS_NOTCH_WIDTH, MAX_SKADIS_NOTCH_WIDTH, MIN_SKADIS_NOTCH_DEPTH, MAX_SKADIS_NOTCH_DEPTH } from "@/lib/shapeSettingLimits";
+import { MAX_SKADIS_FILLET, MAX_SKADIS_ROUND, SKADIS_SLOT_WIDTH, SKADIS_LIP_THICKNESS, SKADIS_TAB_HEIGHT, SKADIS_TOP_MARGIN } from "@/lib/shapeSettingLimits";
+
+export { MAX_SKADIS_FILLET, MAX_SKADIS_ROUND, SKADIS_SLOT_WIDTH } from "@/lib/shapeSettingLimits";
+export { MIN_SKADIS_ARM, MAX_SKADIS_ARM, MIN_SKADIS_ARM_THICKNESS, MAX_SKADIS_ARM_THICKNESS, MAX_SKADIS_TIP, MIN_SKADIS_OPENING, MAX_SKADIS_OPENING, MIN_SKADIS_FORK_GAP, MAX_SKADIS_FORK_GAP, MIN_SKADIS_LABEL, MIN_SKADIS_LABEL_THICKNESS, MAX_SKADIS_LABEL_THICKNESS, MAX_SKADIS_LABEL, MIN_SKADIS_NOTCH_WIDTH, MAX_SKADIS_NOTCH_WIDTH, MIN_SKADIS_NOTCH_DEPTH, MAX_SKADIS_NOTCH_DEPTH } from "@/lib/shapeSettingLimits";
 
 /*
  * The Skådis hook (Discussion #1427): a plate with hooks on its back that hang in the slots of an IKEA Skådis
@@ -40,7 +45,6 @@ import type { WorkplaneShape } from "@/types/layerling";
  */
 
 /** The IKEA Skådis board: its slots, their grid and its thickness, in mm. */
-export const SKADIS_SLOT_WIDTH = 5;
 export const SKADIS_SLOT_HEIGHT = 15;
 export const SKADIS_PITCH = 40;
 export const SKADIS_BOARD_THICKNESS = 5;
@@ -53,27 +57,20 @@ export const MAX_SKADIS_CLEARANCE = 1;
 export const MIN_SKADIS_PLATE = 1;
 
 /** How tall the tab through the slot is, and how far the lip reaches below it and how thick it is. */
-const TAB_HEIGHT = 5;
+const TAB_HEIGHT = SKADIS_TAB_HEIGHT;
 const LIP_DROP = 6;
-const LIP_THICKNESS = 3;
+const LIP_THICKNESS = SKADIS_LIP_THICKNESS;
 /** Room left between the top of the plate and the top of the hooks. */
-const TOP_MARGIN = 2;
+const TOP_MARGIN = SKADIS_TOP_MARGIN;
 /** Room left between an outer hook and the side of the plate. */
 const SIDE_MARGIN = 1;
 
 /** A new hook rounds its inner corners by 1 mm; a hook saved without the setting keeps its sharp corners. */
 export const DEFAULT_SKADIS_FILLET = 1;
-/** The rounded corners stay inside the room left on the plate above the top row of hooks. */
-export const MAX_SKADIS_FILLET = TOP_MARGIN;
 /** Grid stops closer than this are one stop (sortedStops), so a radius below it is no rounding. */
 const STOP_TOLERANCE = 1e-6;
 /** How many straight pieces draw a quarter circle of a rounded corner. */
 const FILLET_SEGMENTS = 8;
-/**
- * The outer rounding is at most half the lip's thickness, the thinnest piece behind the plate: tab (5 mm tall, 4.6 mm
- * wide at 0.2 mm room), lip (3 mm thick) and peg keep a flat face, and the lip still reaches 4.5 mm below the slot.
- */
-export const MAX_SKADIS_ROUND = Math.min(LIP_THICKNESS, TAB_HEIGHT, SKADIS_SLOT_WIDTH - 2 * 1) / 2;
 /** How many pieces draw a quarter circle of an outer rounding. */
 const ROUND_SEGMENTS = 6;
 
@@ -82,23 +79,14 @@ export type SkadisHookStyle = "standard" | "j" | "double" | "fork" | "shelf" | "
 export const SKADIS_HOOK_STYLES: readonly SkadisHookStyle[] = ["standard", "j", "double", "fork", "shelf", "pins"];
 /** How far the holder reaches in front of the plate (the pins' length), in mm. */
 export const DEFAULT_SKADIS_ARM = 40;
-export const MIN_SKADIS_ARM = 5;
-export const MAX_SKADIS_ARM = 150;
 /** The arm's thickness, top to bottom (the pins' diameter), in mm. */
 export const DEFAULT_SKADIS_ARM_THICKNESS = 5;
-export const MIN_SKADIS_ARM_THICKNESS = 2;
-export const MAX_SKADIS_ARM_THICKNESS = 15;
 /** How far the arm's end rises above it (J, double, shelf), in mm; held to the plate's height. */
 export const DEFAULT_SKADIS_TIP = 8;
-export const MAX_SKADIS_TIP = 100;
 /** The J's curve: its inner width, twice the radius inside the bend, in mm. */
 export const DEFAULT_SKADIS_OPENING = 16;
-export const MIN_SKADIS_OPENING = 2;
-export const MAX_SKADIS_OPENING = 150;
 /** The room between the fork's two prongs, in mm. */
 export const DEFAULT_SKADIS_FORK_GAP = 8;
-export const MIN_SKADIS_FORK_GAP = 2;
-export const MAX_SKADIS_FORK_GAP = 80;
 
 function clamp(value: number, min: number, max: number) {
   return Math.min(max, Math.max(min, value));
@@ -771,11 +759,7 @@ export function railPegHalfProfile(): Ring {
  * The label's top lies at the rim. A label part (skadisPart "label") of the same width and height fits it.
  */
 export const DEFAULT_SKADIS_LABEL_HEIGHT = 15;
-export const MIN_SKADIS_LABEL = 5;
 export const DEFAULT_SKADIS_LABEL_THICKNESS = 1;
-export const MIN_SKADIS_LABEL_THICKNESS = 0.3;
-export const MAX_SKADIS_LABEL_THICKNESS = 3;
-export const MAX_SKADIS_LABEL = 400;
 /** The play round the label in its pocket: beside it, above it and in front of it. */
 export const SKADIS_LABEL_PLAY = 0.4;
 /** The rail beside the label, the lip over its edge and how thick the lip is; the stop below it. */
@@ -818,11 +802,7 @@ export function skadisHasLabel(options: Pick<SkadisGeometryOptions, "skadisPart"
  * of a bin with a label holder has none: the pocket is there.
  */
 export const DEFAULT_SKADIS_NOTCH_WIDTH = 20;
-export const MIN_SKADIS_NOTCH_WIDTH = 6;
-export const MAX_SKADIS_NOTCH_WIDTH = 400;
 export const DEFAULT_SKADIS_NOTCH_DEPTH = 15;
-export const MIN_SKADIS_NOTCH_DEPTH = 3;
-export const MAX_SKADIS_NOTCH_DEPTH = 400;
 
 export function normalizeSkadisNotchWidth(value?: number) {
   return clamp(Number.isFinite(value) ? (value as number) : DEFAULT_SKADIS_NOTCH_WIDTH, MIN_SKADIS_NOTCH_WIDTH, MAX_SKADIS_NOTCH_WIDTH);

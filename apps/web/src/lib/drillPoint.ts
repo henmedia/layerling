@@ -2,6 +2,9 @@ import { countersinkDepth, normalizeScrewHoleShaft } from "@/lib/screwHoleGeomet
 import { shapeCylinderSlice } from "@/lib/cylinderAngle";
 import { shapeDepth, shapeHasShapeDeform, shapeWidth } from "@/lib/workplaneShapes";
 import type { WorkplaneShape } from "@/types/layerling";
+import { MIN_DRILL_POINT_ANGLE, MAX_DRILL_POINT_ANGLE } from "@/lib/shapeSettingLimits";
+
+export { MIN_DRILL_POINT_ANGLE, MAX_DRILL_POINT_ANGLE } from "@/lib/shapeSettingLimits";
 
 /*
  * Drill point (Discussion #621): a drilled hole that does not go through does not end flat. The drill leaves the
@@ -21,9 +24,6 @@ import type { WorkplaneShape } from "@/types/layerling";
  */
 
 export const DEFAULT_DRILL_POINT_ANGLE = 118;
-/** No drill is ground finer than 60 degrees, and above 150 the tip is so short that a flat bottom says it as well. */
-export const MIN_DRILL_POINT_ANGLE = 60;
-export const MAX_DRILL_POINT_ANGLE = 150;
 /** The angles the panel offers at a click: a spot drill, a common twist drill, a split-point drill for harder stock. */
 export const DRILL_POINT_ANGLES = [90, 118, 135] as const;
 

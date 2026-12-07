@@ -1,6 +1,9 @@
 import * as THREE from "three";
 import { createContourPrismAlongZ } from "@/lib/teardropGeometry";
 import type { PortProfile } from "@/types/layerling";
+import { PORT_PROFILES } from "@/lib/shapeSettingLimits";
+
+export { PORT_PROFILES } from "@/lib/shapeSettingLimits";
 
 /*
  * The port opening: the hole a USB socket or a similar plug needs in the wall
@@ -110,7 +113,6 @@ export const PORT_PRESETS: Record<PortPreset, { width: number; height: number; c
 };
 
 export const PORT_PRESET_ORDER: PortPreset[] = ["usbC", "usbCPlug", "microUsb", "usbA", "hdmi", "miniHdmi", "microHdmi", "displayPort", "miniDisplayPort", "rj45", "xt30", "xt60", "mt60", "mpx", "dsub9", "powerpole1", "powerpole2", "powerpole3", "powerpole4"];
-export const PORT_PROFILES: PortProfile[] = ["rounded", "hdmi", "miniHdmi", "microHdmi", "displayPort", "miniDisplayPort", "xt60", "xt30", "mt60", "dsub9"];
 export const DEFAULT_PORT_PRESET: PortPreset = "usbC";
 /** How far a new opening reaches through: more than most walls, so it cuts through when placed on one. */
 export const DEFAULT_PORT_DEPTH = 10;

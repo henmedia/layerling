@@ -1,5 +1,8 @@
 import * as THREE from "three";
 import { shaftBore, shaftBoreCornerAngles, shaftBoreRadiusAt, type ShaftBore, type ShaftBoreFields } from "@/lib/shaftBore";
+import { MIN_HIRTH_TEETH, MAX_HIRTH_TEETH, MIN_HIRTH_TOOTH_HEIGHT, MIN_HIRTH_STEEP_FLANK, MAX_HIRTH_STEEP_FLANK } from "@/lib/shapeSettingLimits";
+
+export { MIN_HIRTH_TEETH, MAX_HIRTH_TEETH, MIN_HIRTH_TOOTH_HEIGHT, MIN_HIRTH_STEEP_FLANK, MAX_HIRTH_STEEP_FLANK } from "@/lib/shapeSettingLimits";
 
 /*
  * A Hirth joint (#1016): a disc whose top is a ring of V-shaped teeth running
@@ -29,8 +32,6 @@ import { shaftBore, shaftBoreCornerAngles, shaftBoreRadiusAt, type ShaftBore, ty
  */
 
 export const DEFAULT_HIRTH_TEETH = 24;
-export const MIN_HIRTH_TEETH = 6;
-export const MAX_HIRTH_TEETH = 90;
 export const DEFAULT_HIRTH_DIAMETER = 40;
 export const DEFAULT_HIRTH_HEIGHT = 10;
 export const DEFAULT_HIRTH_BORE = 10;
@@ -38,10 +39,6 @@ export const DEFAULT_HIRTH_BORE = 10;
 export const MIN_HIRTH_BASE = 0.4;
 /** The narrowest ring between the bore and the outside, in mm. */
 export const MIN_HIRTH_WALL = 1;
-export const MIN_HIRTH_TOOTH_HEIGHT = 0.2;
-/** Saw teeth: the steep flank's angle to the face, in degrees. */
-export const MIN_HIRTH_STEEP_FLANK = 45;
-export const MAX_HIRTH_STEEP_FLANK = 90;
 export const DEFAULT_HIRTH_STEEP_FLANK = 90;
 /** A flank narrower than this share of a tooth is a step (a wall through the axis). */
 const STEP_SPLIT = 1e-6;
