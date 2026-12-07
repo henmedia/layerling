@@ -50,6 +50,11 @@ export type LayerCheckOptions = {
   minArea: number;
   /** The printer's build volume, mm (width, depth, height); null when no printer is chosen. */
   buildVolume: [number, number, number] | null;
+  /**
+   * The middles of the build plates in the scene (x, z) when the design has more than one: each part is held against
+   * the build volume on the plate it stands on, not all plates side by side (round 23). Null or one: the design is one plate.
+   */
+  plateCenters?: Array<[number, number]> | null;
 };
 
 export const LAYER_CHECK_DEFAULTS: LayerCheckOptions = {
@@ -99,6 +104,9 @@ export function normalizeLayerCheckOptions(given: Partial<Record<keyof LayerChec
     smallIsland: pick("smallIsland"),
     minArea: pick("minArea"),
     buildVolume: volume,
+    plateCenters: Array.isArray(given.plateCenters) && given.plateCenters.length > 1
+      && given.plateCenters.every((center) => Array.isArray(center) && center.length === 2 && center.every((value) => typeof value === "number" && Number.isFinite(value)))
+      ? (given.plateCenters as Array<[number, number]>) : null,
   };
 }
 
@@ -275,7 +283,7 @@ export function checkLayersOfSolid(
     const floats = z0 > OVERHANG_PLATE_TOLERANCE;
     // The parts of the design that do not touch, each with its box. The hollow inside a closed body comes out as a part
     // of its own, turned inside out: it is no part, and is left out.
-    const pieces = floats ? [] : up.decompose().map(keep).filter((piece) => piece.volume() > 0).map((piece) => ({ piece, box: piece.boundingBox() }));
+    const pieces = up.decompose().map(keep).filter((piece) => piece.volume() > 0).map((piece) => ({ piece, box: piece.boundingBox() }));
     // They are needed after the layers too: freeing what a layer made leaves them.
     const lasting = new Set<{ delete?: () => void }>(pieces.map(({ piece }) => piece));
     // The parts that are named for a piece: those whose box meets it, a neighbour printed a gap apart left out; only when
@@ -288,7 +296,7 @@ export function checkLayersOfSolid(
     };
     // A part of its own that floats above the plate with nothing under it (round 23): with another part standing on the
     // plate the whole design starts there, and only the part itself shows it floats.
-    const floating = pieces.filter(({ box }, index) => box.min[2] > OVERHANG_PLATE_TOLERANCE && !pieces.some((other, at) => at !== index
+    const floating = floats ? [] : pieces.filter(({ box }, index) => box.min[2] > OVERHANG_PLATE_TOLERANCE && !pieces.some((other, at) => at !== index
       && other.box.min[2] < box.min[2] && other.box.min[0] < box.max[0] && other.box.max[0] > box.min[0] && other.box.min[1] < box.max[1] && other.box.max[1] > box.min[1]));
 
     // The whole first.
@@ -315,14 +323,39 @@ export function checkLayersOfSolid(
     }
     if (options.buildVolume) {
       const [width, depth, height] = options.buildVolume;
-      const size = [x1 - x0, y1 - y0, z1 - Math.max(0, z0)];
-      // Turned a quarter on the plate it may still fit.
-      const fits = size[2] <= height + 1e-6 && ((size[0] <= width + 1e-6 && size[1] <= depth + 1e-6) || (size[0] <= depth + 1e-6 && size[1] <= width + 1e-6));
-      if (!fits) {
-        add({
-          kind: "tooLarge", level: "problem", areaMm2: 0, value: Math.max(size[0] / width, size[1] / depth, size[2] / height) * 100, unit: "percent",
-          point: scenePoint((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2), box: result.box,
-        });
+      // With several plates, what stands on each plate (the plate whose middle is nearest a part's middle) is one print.
+      const centers = options.plateCenters;
+      type Bounds = { min: ClearanceVec3; max: ClearanceVec3 };
+      let prints: Bounds[] = [bounds];
+      if (centers && centers.length > 1 && pieces.length > 1) {
+        const byPlate = new Map<number, Bounds>();
+        for (const { box } of pieces) {
+          const x = (box.min[0] + box.max[0]) / 2;
+          const z = -(box.min[1] + box.max[1]) / 2;
+          let plate = 0;
+          centers.forEach(([cx, cz], index) => {
+            if (Math.hypot(x - cx, z - cz) < Math.hypot(x - centers[plate][0], z - centers[plate][1])) plate = index;
+          });
+          const known = byPlate.get(plate);
+          byPlate.set(plate, known ? {
+            min: [0, 1, 2].map((axis) => Math.min(known.min[axis], box.min[axis])) as ClearanceVec3,
+            max: [0, 1, 2].map((axis) => Math.max(known.max[axis], box.max[axis])) as ClearanceVec3,
+          } : { min: [...box.min] as ClearanceVec3, max: [...box.max] as ClearanceVec3 });
+        }
+        prints = [...byPlate.values()];
+      }
+      for (const print of prints) {
+        const [a0, b0, c0] = print.min;
+        const [a1, b1, c1] = print.max;
+        const size = [a1 - a0, b1 - b0, c1 - Math.max(0, c0)];
+        // Turned a quarter on the plate it may still fit.
+        const fits = size[2] <= height + 1e-6 && ((size[0] <= width + 1e-6 && size[1] <= depth + 1e-6) || (size[0] <= depth + 1e-6 && size[1] <= width + 1e-6));
+        if (!fits) {
+          add({
+            kind: "tooLarge", level: "problem", areaMm2: 0, value: Math.max(size[0] / width, size[1] / depth, size[2] / height) * 100, unit: "percent",
+            point: scenePoint((a0 + a1) / 2, (b0 + b1) / 2, (c0 + c1) / 2), box: { min: [a0, c0, -b1], max: [a1, c1, -b0] },
+          });
+        }
       }
     }
 

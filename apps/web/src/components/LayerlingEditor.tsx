@@ -181,7 +181,7 @@ import { SHELL_SIDES, shellMaxThickness, shellOpeningsFor, shellOpenSides } from
 import { createLatestJobRunner, shellPreviewKey } from "@/lib/shellPreview";
 import { arrayCirclePivot, arrayFitGap, arrayFitShift, arrayFollowingPivot, arrayGridSize, arrayGroupsCopies, arrayWithFit, circleStepDegrees, clampArrayCount, gridOffsets, moveAlongRadius, rotateAroundVertical, rowOffset, singleAxisSpacing, type ArraySettings } from "@/lib/shapeArray";
 import { keepDismissedOverhangs, printerPresetById, shapeBedFootprint, type BedOverhang } from "@/lib/printBed";
-import { MAX_BUILD_PLATES, PLATE_GAP, plateCenterX, plateCenterZ, plateIndexAt, plateRowsZ, platesLieAlike, plateName, plateOfShape, plateOfShapes, plateOverhangs, shapesOnPlateFrame, shapesAfterPlateResize, plateCount as buildPlateCount, shapeMovedBy, shapesOntoFirstPlate } from "@/lib/buildPlates";
+import { MAX_BUILD_PLATES, PLATE_GAP, layerCheckPlateCenters, plateCenterX, plateCenterZ, plateIndexAt, plateRowsZ, platesLieAlike, plateName, plateOfShape, plateOfShapes, plateOverhangs, shapesOnPlate, shapesOnPlateFrame, shapesAfterPlateResize, plateCount as buildPlateCount, shapeMovedBy, shapesOntoFirstPlate } from "@/lib/buildPlates";
 import { plateDisplayLabel, useBuildPlates } from "@/components/workplane/useBuildPlates";
 import { zipSync } from "fflate";
 import { PlateBar } from "@/components/workplane/PlateBar";
@@ -4958,26 +4958,6 @@ export function LayerlingEditor({
     tangentCadEdgeChain(edgeModifier.edges, edgeModifier.selectedEdgeIds, real).forEach((edgeId) => reached.add(edgeId));
     return [...reached].filter((edgeId) => !picked.has(edgeId)).length;
   }, [edgeModifier?.edges, edgeModifier?.prepared, edgeModifier?.selectedEdgeIds]);
-  // Im Verlaufsblick wird der gezeigte Stand exportiert, ganz und ohne Auswahl.
-  const exportSelectionScoped = hasSelection && !historyViewState;
-  const exportTargetShapes = useMemo(
-    () => (historyViewState ? historyViewState.shapes : hasSelection ? selectedShapes : shapes),
-    [hasSelection, historyViewState, selectedShapes, shapes],
-  );
-  const exportableShapeCount = useMemo(() => exportTargetShapes.filter((shape) => !shape.hole && !shape.hidden).length, [exportTargetShapes]);
-  const exportHiddenCount = useMemo(() => exportTargetShapes.filter((shape) => shape.hidden).length, [exportTargetShapes]);
-  // The colours of a 3MF in the order of the slicer's filaments, shown in the export window.
-  const exportColors = useMemo(() => exportColorOrder(exportTargetShapes), [exportTargetShapes]);
-  // Only what changed is committed and told: a colour only locked or hidden bodies carry stays, and says why.
-  const commitExportColorChange = (next: WorkplaneShape[], from: string, to: string) => {
-    if (!next.some((shape, index) => shape !== shapesRef.current[index])) {
-      setNotice(t("status.objectLocked"));
-      return;
-    }
-    commitShapes(next, selectedIds, t("status.exportColorsMerged", { from, to }));
-  };
-  const exportHolesOnly = useMemo(() => exportTargetShapes.length > 0 && exportTargetShapes.every((shape) => shape.hole), [exportTargetShapes]);
-  const exportScopeLabel = exportSelectionScoped ? "selected" : "total";
   /**
    * Der Name, den ein Export oder ein neues Projekt aus dem gezeigten Stand
    * traegt: der Projektname mit der Zeit des Standes - oder, wo ein alter
@@ -6063,6 +6043,30 @@ export function LayerlingEditor({
     setNotice,
   });
   const { ontoActivePlate } = buildPlates;
+  // Im Verlaufsblick wird der gezeigte Stand exportiert, ganz und ohne Auswahl.
+  const exportSelectionScoped = hasSelection && !historyViewState;
+  // One build plate chosen in the export window: the estimate, the count, the colours and the warnings are about
+  // that plate's bodies, as exportSource exports them (round 23).
+  const exportTargetShapes = useMemo(() => {
+    if (historyViewState) return historyViewState.shapes;
+    if (hasSelection) return selectedShapes;
+    const plate = buildPlates.exportPlate;
+    return typeof plate === "number" && buildPlates.count > 1 ? shapesOnPlate(workspaceSettings, shapes, plate) : shapes;
+  }, [buildPlates.count, buildPlates.exportPlate, hasSelection, historyViewState, selectedShapes, shapes, workspaceSettings]);
+  const exportableShapeCount = useMemo(() => exportTargetShapes.filter((shape) => !shape.hole && !shape.hidden).length, [exportTargetShapes]);
+  const exportHiddenCount = useMemo(() => exportTargetShapes.filter((shape) => shape.hidden).length, [exportTargetShapes]);
+  // The colours of a 3MF in the order of the slicer's filaments, shown in the export window.
+  const exportColors = useMemo(() => exportColorOrder(exportTargetShapes), [exportTargetShapes]);
+  // Only what changed is committed and told: a colour only locked or hidden bodies carry stays, and says why.
+  const commitExportColorChange = (next: WorkplaneShape[], from: string, to: string) => {
+    if (!next.some((shape, index) => shape !== shapesRef.current[index])) {
+      setNotice(t("status.objectLocked"));
+      return;
+    }
+    commitShapes(next, selectedIds, t("status.exportColorsMerged", { from, to }));
+  };
+  const exportHolesOnly = useMemo(() => exportTargetShapes.length > 0 && exportTargetShapes.every((shape) => shape.hole), [exportTargetShapes]);
+  const exportScopeLabel = exportSelectionScoped ? "selected" : "total";
   plateResizeRef.current = (before, after) => commitShapes(shapesAfterPlateResize(before, after, shapesRef.current), selectedIdsRef.current);
 
   /**
@@ -14940,7 +14944,7 @@ export function LayerlingEditor({
     const buildVolume: [number, number, number] | null = printer ? [printer.width, printer.depth, printer.height] : null;
     setLayerCheckTool((current) => current ? { ...current, settings, running: true, progress: 0, stopped: false, error: null } : current);
     try {
-      const result = await checkLayersOffThread(source, { ...settings, buildVolume }, controller.signal, (progress) => {
+      const result = await checkLayersOffThread(source, { ...settings, buildVolume, plateCenters: layerCheckPlateCenters(workspaceSettingsRef.current) }, controller.signal, (progress) => {
         if (layerCheckAbortRef.current === controller) setLayerCheckTool((current) => current ? { ...current, progress } : current);
       });
       if (layerCheckAbortRef.current !== controller) return;
@@ -21129,6 +21133,7 @@ export function LayerlingEditor({
           ...readLayerCheckSettings(readPrintCheckSettings().nozzle),
           ...Object.fromEntries(["layerHeight", "nozzle", "overhangHint", "overhangProblem", "bridgeSpan", "minWall"].flatMap((key) => (given(key) === undefined ? [] : [[key, given(key)]]))),
           buildVolume: printer ? [printer.width, printer.depth, printer.height] : null,
+          plateCenters: layerCheckPlateCenters(workspaceSettingsRef.current),
         });
         const mm = (value: number) => Number(value.toFixed(3));
         const units = { units: workspaceSettingsRef.current.units, scale: workspaceSettingsRef.current.scale };

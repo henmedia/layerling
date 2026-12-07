@@ -700,13 +700,16 @@ export function ObjectListPanel({
     };
     const before = draggedId && dropTarget && "before" in dropTarget && dropTarget.before === members[0].id && dropTarget.folder === undefined;
     const into = draggedId && dropTarget && "intoFolder" in dropTarget && dropTarget.intoFolder === folder;
+    // Dropped at the end of the list under this folder, closed and last: its last row is not shown, so the folder shows the mark (round 23).
+    const after = draggedId && dropTarget && "before" in dropTarget && dropTarget.before === null && dropTarget.after === undefined
+      && !open && entries[entries.length - 1]?.folder === folder;
     return (
       <li
         key={`folder:${folder}`}
         data-folder={folder}
         data-first-id={members[0].id}
         data-testid="outliner-folder"
-        className={`outliner-item outliner-folder ${allSelected ? "selected" : ""} ${allHidden ? "hidden-shape" : ""} ${allLocked ? "locked-shape" : ""} ${before ? "drop-before" : ""} ${into ? "drop-into" : ""} ${draggedId === `folder:${folder}` ? "dragging" : ""}`}
+        className={`outliner-item outliner-folder ${allSelected ? "selected" : ""} ${allHidden ? "hidden-shape" : ""} ${allLocked ? "locked-shape" : ""} ${before ? "drop-before" : ""} ${after ? "drop-after" : ""} ${into ? "drop-into" : ""} ${draggedId === `folder:${folder}` ? "dragging" : ""}`}
         role="option"
         aria-selected={allSelected}
         onMouseDown={(e) => {

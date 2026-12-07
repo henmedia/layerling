@@ -136,3 +136,48 @@ describe("Round 23: the layer check of parts that do not touch", () => {
     expect(result.findings.some((finding) => finding.kind === "unsupported")).toBe(true);
   });
 });
+
+describe("Round 23: the layer check of a design on several build plates", () => {
+  const volume: [number, number, number] = [220, 220, 250];
+  // Two plates of 220 in a row, their middles at x 0 and 240.
+  const plates: Array<[number, number]> = [[0, 0], [240, 0]];
+  const two = (kernel: Kernel, keep: Keep) => keep(kernel.Manifold.union([
+    box(kernel, keep, [100, 100, 10], [-50, -50, 0]),
+    box(kernel, keep, [100, 100, 10], [190, -50, 0]),
+  ]));
+
+  it("holds what stands on each plate against the build volume, not both plates side by side", async () => {
+    const kernel = await kernelPromise;
+    const created: Solid[] = [];
+    const keep: Keep = (value) => (created.push(value), value);
+    try {
+      const body = keep(two(kernel, keep).rotate([-90, 0, 0]));
+      const result = checkLayersOfSolid(kernel, body as never, { buildVolume: volume, plateCenters: plates }, EVERYTHING);
+      expect(result.findings.filter((finding) => finding.kind === "tooLarge")).toHaveLength(0);
+      // On one plate the two parts are 340 wide: too large, as before.
+      const one = checkLayersOfSolid(kernel, body as never, { buildVolume: volume }, EVERYTHING);
+      expect(one.findings.filter((finding) => finding.kind === "tooLarge")).toHaveLength(1);
+    } finally {
+      created.forEach((value) => value.delete?.());
+    }
+  });
+
+  it("still finds a part larger than its own plate", async () => {
+    const kernel = await kernelPromise;
+    const created: Solid[] = [];
+    const keep: Keep = (value) => (created.push(value), value);
+    try {
+      const body = keep(keep(kernel.Manifold.union([
+        box(kernel, keep, [100, 100, 10], [-50, -50, 0]),
+        box(kernel, keep, [100, 100, 300], [190, -50, 0]),
+      ])).rotate([-90, 0, 0]));
+      const result = checkLayersOfSolid(kernel, body as never, { buildVolume: volume, plateCenters: plates }, EVERYTHING);
+      const large = result.findings.filter((finding) => finding.kind === "tooLarge");
+      expect(large).toHaveLength(1);
+      expect(large[0].point[0]).toBeCloseTo(240, 6);
+      expect(large[0].value).toBeCloseTo(120, 6);
+    } finally {
+      created.forEach((value) => value.delete?.());
+    }
+  });
+});

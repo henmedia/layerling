@@ -117,6 +117,12 @@ export function shapesOnPlateFrame(workspace: PlateWorkspace, shapes: readonly W
   return shapesOnPlate(workspace, shapes, index).map((shape) => shapeMovedBetweenPlates(workspace, shape, index, 0));
 }
 
+/** The middles of the plates (x, z) for the layer check when the design has more than one, else null (round 23). */
+export function layerCheckPlateCenters(workspace: PlateWorkspace): Array<[number, number]> | null {
+  const count = plateCount(workspace);
+  return count > 1 ? Array.from({ length: count }, (_, index) => [plateCenterX(workspace, index), plateCenterZ(workspace, index)]) : null;
+}
+
 export function shapesOnPlate(workspace: PlateWorkspace, shapes: readonly WorkplaneShape[], index: number): WorkplaneShape[] {
   return shapes.filter((shape) => plateOfShape(workspace, shape) === index);
 }
