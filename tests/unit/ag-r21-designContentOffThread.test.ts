@@ -1,6 +1,6 @@
 import { strToU8, zipSync } from "fflate";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { designContentOf } from "@/lib/fileBackupRules";
+import { designContentOf } from "@/lib/designContent";
 import { designContentOffThread } from "@/lib/designContentOffThread";
 
 /**

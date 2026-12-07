@@ -1,4 +1,4 @@
-import { horizontalPlacementWorkplane, normalizePlacementWorkplane, type PlacementPoint, type PlacementWorkplane } from "@/lib/placementWorkplane";
+import { horizontalPlacementWorkplane, normalizePlacementWorkplane, type PlacementPoint, type PlacementWorkplane } from "@/lib/placementWorkplaneFrame";
 import { CORNER_RULER_DEFAULT_ARM_ELEVATION, cornerRulerFrameForWorkplane, cornerRulerPlateArms, keptCornerRulerArms, type CornerRulerAxis, type CornerRulerFrame } from "@/lib/cornerRulerFrame";
 import type { CornerRulerAxisModes, CornerRulerMode } from "@/lib/rulerDimensions";
 

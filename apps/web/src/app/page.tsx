@@ -77,7 +77,7 @@ import {
   normalizePlacementWorkplane,
   placementWorkplaneFingerprint,
   type PlacementWorkplane,
-} from "@/lib/placementWorkplane";
+} from "@/lib/placementWorkplaneFrame";
 import { dedupeProjectAssets } from "@/lib/projectAssets";
 import { formatFileSize } from "@/lib/formatFileSize";
 import { hydrateProjectShapeState, idleStoredProjectIds, nextProjectRevision, reconcileLoadedProjectShapeCacheEntry, settledProjectSaves, type ImportedMeshResource } from "@/lib/projectShapePersistence";
@@ -95,7 +95,7 @@ import { deleteSketchDraft } from "@/lib/sketchDraftStore";
 import { dropBackupTarget, forgetExportFile, forgetLylFile, linkedLylFile, lylFileAccessSupported, lylFileStamp, onLylFilesLaunched, pickBackupTarget, pickFilesToImport, rememberLylFile, writeBackupTarget, type LylFileHandle } from "@/lib/lylFileAccess";
 import { LYL_CREATED_WITH_VERSION, LYL_MEDIA_TYPE, PICTURE_FILE_ACCEPT } from "@/lib/lylConstants";
 import type { RemeshCadBrep } from "@/lib/cadMeshRelief";
-import { backupDesignAlreadyThere, backupDifference, designsWithoutStoredContent, backupRefillsDesign, backupEntryPaths, backupFileName, backupFolderPaths, backupNamePrefix, backupThumbnailPath, unpackBackupFolders, isBackupFileName, createBackupWriter, listBackupDesigns, readBackupDesign, unpackBackupSettingsText, SETTINGS_BACKUP_FILE, zipHoldsDesigns, type BackupDiffersChoice } from "@/lib/projectBackup";
+import { backupDesignAlreadyThere, backupDifference, designsWithoutStoredContent, backupRefillsDesign, backupEntryPaths, backupFileName, backupFolderPaths, backupNamePrefix, backupThumbnailPath, isBackupFileName, SETTINGS_BACKUP_FILE, type BackupDiffersChoice } from "@/lib/projectBackupNames";
 import { applySettingsFile, browserSettingsFile } from "@/lib/applySettingsFile";
 import { parseSettingsFile, settingsFileText } from "@/lib/settingsFile";
 import { CUSTOM_SHAPES_FOLDER } from "@/lib/customShapesServer";
@@ -421,6 +421,9 @@ function formatBackupTime(timestamp: number, language: Language) {
   const sameYear = new Date(timestamp).getFullYear() === new Date().getFullYear();
   return new Intl.DateTimeFormat(language, { year: sameYear ? undefined : "numeric", month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" }).format(new Date(timestamp));
 }
+
+/** A backup's ZIP code (projectBackup.ts with fflate): loaded when a backup is made or opened, not with the start page. */
+const loadBackupZip = () => import("@/lib/projectBackup");
 
 let editorHistoryLoading: Promise<typeof import("@/lib/editorHistory")> | null = null;
 let editorHistoryLoaded: typeof import("@/lib/editorHistory") | null = null;
@@ -1372,6 +1375,10 @@ export default function Home() {
   const [sharedSearchNonce, setSharedSearchNonce] = useState(0);
   const [projectShapesById, setProjectShapesById] = useState<Record<string, ProjectShapeCacheEntry>>({});
   const projectShapesByIdRef = useRef(projectShapesById);
+  // Shapes a very old version kept beside the list of designs: they stay in that list until they are stored as a
+  // design of their own, and a design among them is not opened before its entry is made.
+  const legacyShapesPendingRef = useRef<Record<string, { revision: number; shapes: WorkplaneShape[] }>>({});
+  const legacyShapesAwaitedRef = useRef(false);
   projectShapesByIdRef.current = projectShapesById;
   /**
    * The entries of projectShapesById that are in the browser's storage as they stand: read from it, or written
@@ -1602,18 +1609,28 @@ export default function Home() {
     if (Object.keys(legacyShapes).length > 0) {
       // Asked for first, so this runs before any opening that waits for the same rules: the design then finds its
       // shapes here and is not taken for one whose content was lost.
+      legacyShapesPendingRef.current = { ...legacyShapes };
+      legacyShapesAwaitedRef.current = true;
       void loadEditorHistory().then(() => {
         const entries = Object.fromEntries(Object.entries(legacyShapes).map(([projectId, legacy]) => [projectId, projectShapeCacheEntry(legacy.revision, legacy.shapes)]));
+        legacyShapesAwaitedRef.current = false;
         projectShapesByIdRef.current = { ...entries, ...projectShapesByIdRef.current };
         setProjectShapesById((current) => ({ ...entries, ...current }));
-        Object.entries(entries).forEach(([projectId, entry]) => {
+        void Promise.all(Object.entries(entries).map(async ([projectId, entry]) => {
           const project = storedProjects.find((candidate) => candidate.id === projectId);
-          if (!project) return;
-          void saveProjectShapes(projectId, entry, projectShapeSaveContext(project)).catch(() => {
-            setDashboardNotice(t("notice.projectShapesMigrateFailed"));
-          });
+          // A card that is gone has nothing to store; one that could not be stored keeps its shapes in the list.
+          if (project) await saveProjectShapes(projectId, entry, projectShapeSaveContext(project));
+          delete legacyShapesPendingRef.current[projectId];
+        })).catch(() => {
+          setDashboardNotice(t("notice.projectShapesMigrateFailed"));
+        }).finally(() => {
+          // The list is written again, now without the shapes that are stored.
+          setProjects((current) => [...current]);
         });
       }).catch(() => {
+        // The rules did not load: the shapes stay in the list for the next visit, and an opening held back goes on.
+        legacyShapesAwaitedRef.current = false;
+        setProjectShapesById((current) => ({ ...current }));
         setDashboardNotice(t("notice.projectShapesMigrateFailed"));
       });
     }
@@ -1703,7 +1720,10 @@ export default function Home() {
       knownDesignThumbnails.set(project.id, project.thumbnailUrl);
       void saveDesignThumbnail(project.id, project.thumbnailUrl).catch(() => undefined);
     });
-    const serialized = JSON.stringify(projectListForLocalStorage(storageProjects));
+    const pendingLegacy = legacyShapesPendingRef.current;
+    const serialized = JSON.stringify(projectListForLocalStorage(storageProjects).map((project) => (
+      pendingLegacy[project.id] ? { ...project, designShapes: pendingLegacy[project.id].shapes } : project
+    )));
     if (projectsJsonRef.current === serialized) return;
     // A list that does not fit leaves the one before it in place (#656). The browser's own text
     // ("QuotaExceededError ... exceeded the quota") helps nobody.
@@ -1802,6 +1822,9 @@ export default function Home() {
     if (!activeProject) return;
     const cached = projectShapesById[activeProjectId];
     if (cached && cached.revision >= (activeProject.revision ?? 0)) return;
+    // Its shapes are still being brought into form (a very old design): this runs again when they are there, and no
+    // opening mark is set that nothing would take away.
+    if (legacyShapesAwaitedRef.current && legacyShapesPendingRef.current[activeProjectId]) return;
 
     let canceled = false;
     // Taken away once the design has opened; still there after a crash, it keeps a reload from opening it again (#1157).
@@ -2238,7 +2261,10 @@ export default function Home() {
       if (!changed) return current;
       try {
         const storageProjects = mergeProjectsForStorage(next);
-        const serialized = JSON.stringify(projectListForLocalStorage(storageProjects));
+        const pendingLegacy = legacyShapesPendingRef.current;
+    const serialized = JSON.stringify(projectListForLocalStorage(storageProjects).map((project) => (
+      pendingLegacy[project.id] ? { ...project, designShapes: pendingLegacy[project.id].shapes } : project
+    )));
         window.localStorage.setItem(PROJECTS_STORAGE_KEY, serialized);
         projectsJsonRef.current = serialized;
         return next;
@@ -3062,6 +3088,7 @@ export default function Home() {
     const inFolder = (folderId: string, id: string | null | undefined) => folderTrail(designFolders, folderOfDesign(designFolders, id)).some((folder) => folder.id === folderId);
     // A design in a folder goes into the ZIP in that folder, so a restore puts it back there (#496).
     const names = backupEntryPaths(designs.map((project) => ({ name: project.name, folder: folderPathNames(designFolders, project.folderId) })), t("dashboard.backupFallbackName"));
+    const { createBackupWriter } = await loadBackupZip();
     const writer = createBackupWriter();
     const skipped: string[] = [];
     // Designs the browser holds nothing for: in the backup as empty designs, and named in the notice (#1638).
@@ -3284,6 +3311,7 @@ export default function Home() {
       return;
     }
     try {
+      const { createBackupWriter } = await loadBackupZip();
       const writer = createBackupWriter();
       const { count, skipped } = await writeServerBackup(writer, t("dashboard.backupFallbackName"), (index, total, name) => {
         setDashboardNotice(t("notice.backingUp", { index, total }));
@@ -3331,6 +3359,7 @@ export default function Home() {
     }
     // The settings the backup brings (Discussion #1678): asked before anything is restored. The box is ticked when this
     // browser has no default of its own yet, as after a new computer or lost browser data.
+    const { listBackupDesigns, readBackupDesign, unpackBackupFolders, unpackBackupSettingsText } = await loadBackupZip();
     const backupSettingsText = unpackBackupSettingsText(bytes);
     const backupSettings = backupSettingsText ? parseSettingsFile(backupSettingsText) : null;
     let settingsNote = "";
@@ -3636,6 +3665,7 @@ export default function Home() {
     async (files: File[], fileHandle?: LylFileHandle) => {
       if (!files.length) return;
       const zips = files.filter((file) => isBackupFileName(file.name));
+      const zipHoldsDesigns = zips.length ? (await loadBackupZip()).zipHoldsDesigns : () => false;
       const zipContents = await Promise.all(zips.map(async (file) => zipHoldsDesigns(new Uint8Array(await file.arrayBuffer()))));
       const backups = zips.filter((_, index) => zipContents[index]);
       if (backups.length) {

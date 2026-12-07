@@ -5,11 +5,12 @@ import {
   fromVector,
   keptCornerRulerArms,
   cornerRulerArmsShown,
-  toVector,
   type CornerRulerAxis,
   type CornerRulerFrame,
   type CornerRulerVector,
 } from "@/lib/cornerRulerFrame";
+
+const toVector = (value: CornerRulerVector) => new THREE.Vector3(value.x, value.y, value.z);
 
 export {
   CORNER_RULER_DEFAULT_ARM_ELEVATION,

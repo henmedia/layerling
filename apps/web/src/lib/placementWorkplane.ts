@@ -1,14 +1,17 @@
 import * as THREE from "three";
 import type { WorkplaneShape } from "@/types/layerling";
+import { cleanWorkplaneNumber as clean, horizontalPlacementWorkplane, type PlacementPoint, type PlacementWorkplane } from "@/lib/placementWorkplaneFrame";
 
-export type PlacementPoint = { x: number; y: number; z: number };
-
-export type PlacementWorkplane = {
-  origin: PlacementPoint;
-  normal: PlacementPoint;
-  xAxis: PlacementPoint;
-  zAxis: PlacementPoint;
-};
+// The frame as it is kept with a design, in plain numbers (the start page reads it without three.js).
+export {
+  horizontalPlacementWorkplane,
+  normalizePlacementWorkplane,
+  placementWorkplaneFingerprint,
+  placementWorkplaneFromSurface,
+  placementWorkplaneIsBase,
+  type PlacementPoint,
+  type PlacementWorkplane,
+} from "@/lib/placementWorkplaneFrame";
 
 /**
  * The plane a revolve sketch is drawn on, seen from the front (#525): x across, the height up, through the origin, where the axis stands.
@@ -48,7 +51,6 @@ export function revolveBodyStandsUpright(shape: Pick<WorkplaneShape, "rotation" 
   ));
   return new THREE.Vector3(0, 1, 0).applyQuaternion(quaternion).y > 1 - 1e-6;
 }
-const EPSILON = 1e-8;
 
 function vector(point: PlacementPoint) {
   return new THREE.Vector3(point.x, point.y, point.z);
@@ -59,117 +61,6 @@ function point(value: THREE.Vector3): PlacementPoint {
     x: value.x === 0 ? 0 : value.x,
     y: value.y === 0 ? 0 : value.y,
     z: value.z === 0 ? 0 : value.z,
-  };
-}
-
-function clean(value: number) {
-  const rounded = Number(value.toFixed(6));
-  return Math.abs(rounded) < 1e-6 ? 0 : rounded;
-}
-
-function finitePoint(value: unknown): PlacementPoint | null {
-  if (!value || typeof value !== "object") return null;
-  const candidate = value as Partial<PlacementPoint>;
-  if (![candidate.x, candidate.y, candidate.z].every((coordinate) => typeof coordinate === "number" && Number.isFinite(coordinate))) {
-    return null;
-  }
-  return { x: candidate.x as number, y: candidate.y as number, z: candidate.z as number };
-}
-
-export function horizontalPlacementWorkplane(elevation = 0): PlacementWorkplane {
-  return {
-    origin: { x: 0, y: Number.isFinite(elevation) ? elevation : 0, z: 0 },
-    normal: { x: 0, y: 1, z: 0 },
-    xAxis: { x: 1, y: 0, z: 0 },
-    zAxis: { x: 0, y: 0, z: 1 },
-  };
-}
-
-export function normalizePlacementWorkplane(value: unknown, fallbackElevation = 0): PlacementWorkplane {
-  if (!value || typeof value !== "object") return horizontalPlacementWorkplane(fallbackElevation);
-  const candidate = value as Partial<PlacementWorkplane>;
-  const origin = finitePoint(candidate.origin);
-  const normal = finitePoint(candidate.normal);
-  const xAxis = finitePoint(candidate.xAxis);
-  if (!origin || !normal || !xAxis || vector(normal).lengthSq() < EPSILON || vector(xAxis).lengthSq() < EPSILON) {
-    return horizontalPlacementWorkplane(fallbackElevation);
-  }
-  // Ein bereits gueltiges Achsenkreuz bleibt Bit fuer Bit erhalten. Erneutes
-  // Normalisieren kippt auf schraegen Ebenen die letzte Nachkommastelle hin
-  // und her - Speichern und Projektliste haben sich darueber endlos
-  // gegenseitig aktualisiert ("Maximum update depth exceeded").
-  const zAxis = finitePoint(candidate.zAxis);
-  if (zAxis && orthonormalFrame(normal, xAxis, zAxis)) {
-    return { origin, normal: { ...normal }, xAxis: { ...xAxis }, zAxis: { ...zAxis } };
-  }
-  return placementWorkplaneFromSurface(origin, normal, xAxis);
-}
-
-function orthonormalFrame(normal: PlacementPoint, xAxis: PlacementPoint, zAxis: PlacementPoint) {
-  const n = vector(normal);
-  const x = vector(xAxis);
-  const z = vector(zAxis);
-  const tolerance = 1e-9;
-  return Math.abs(n.lengthSq() - 1) < tolerance
-    && Math.abs(x.lengthSq() - 1) < tolerance
-    && Math.abs(n.dot(x)) < tolerance
-    && x.clone().cross(n).distanceToSquared(z) < tolerance;
-}
-
-export function placementWorkplaneFingerprint(workplane: PlacementWorkplane) {
-  return [
-    workplane.origin.x, workplane.origin.y, workplane.origin.z,
-    workplane.normal.x, workplane.normal.y, workplane.normal.z,
-    workplane.xAxis.x, workplane.xAxis.y, workplane.xAxis.z,
-    workplane.zAxis.x, workplane.zAxis.y, workplane.zAxis.z,
-  ].map(clean).join(":");
-}
-
-export function placementWorkplaneFromSurface(
-  origin: PlacementPoint,
-  surfaceNormal: PlacementPoint,
-  tangentHint: PlacementPoint,
-  reverse = false,
-  upright = false,
-): PlacementWorkplane {
-  const normal = vector(surfaceNormal).normalize();
-  if (reverse) normal.negate();
-
-  // Auf einer stehenden oder schraegen Flaeche zeigt "oben" in der Skizze
-  // (-zAxis) nach oben in der Welt. Die Kante der Flaeche allein legte das
-  // nicht fest: auf der Rueck- und der rechten Seite stand die Skizze sonst
-  // auf dem Kopf (Forum 617195).
-  if (upright && Math.abs(normal.y) < 0.999) {
-    const zAxis = new THREE.Vector3(0, 1, 0).projectOnPlane(normal).normalize().negate();
-    const xAxis = normal.clone().cross(zAxis).normalize();
-    return {
-      origin: { x: origin.x, y: origin.y, z: origin.z },
-      normal: point(normal),
-      xAxis: point(xAxis),
-      zAxis: point(zAxis),
-    };
-  }
-
-  let xAxis = vector(tangentHint).projectOnPlane(normal);
-  if (xAxis.lengthSq() < EPSILON) {
-    const candidates = [
-      new THREE.Vector3(1, 0, 0),
-      new THREE.Vector3(0, 0, 1),
-      new THREE.Vector3(0, 1, 0),
-    ];
-    xAxis = candidates.reduce((best, candidate) => {
-      const projected = candidate.clone().projectOnPlane(normal);
-      return projected.lengthSq() > best.lengthSq() ? projected : best;
-    }, new THREE.Vector3());
-  }
-  xAxis.normalize();
-  const zAxis = xAxis.clone().cross(normal).normalize();
-
-  return {
-    origin: { x: origin.x, y: origin.y, z: origin.z },
-    normal: point(normal),
-    xAxis: point(xAxis),
-    zAxis: point(zAxis),
   };
 }
 
@@ -343,24 +234,6 @@ export function translationToWorkplaneOfPoints(
   });
   if (!seen) return { x: 0, y: 0, z: 0 };
   return point(normal.multiplyScalar(-distance));
-}
-
-export function placementWorkplaneIsBase(workplane: PlacementWorkplane) {
-  return (
-    Math.abs(workplane.origin.x) < 1e-6
-    && Math.abs(workplane.origin.y) < 1e-6
-    && Math.abs(workplane.origin.z) < 1e-6
-    && Math.abs(workplane.normal.x) < 1e-6
-    && Math.abs(workplane.normal.y - 1) < 1e-6
-    && Math.abs(workplane.normal.z) < 1e-6
-    // Turned about the upright axis it is a plane of its own: aligning runs along its axes, and undo has to bring it back.
-    && Math.abs(workplane.xAxis.x - 1) < 1e-6
-    && Math.abs(workplane.xAxis.y) < 1e-6
-    && Math.abs(workplane.xAxis.z) < 1e-6
-    && Math.abs(workplane.zAxis.x) < 1e-6
-    && Math.abs(workplane.zAxis.y) < 1e-6
-    && Math.abs(workplane.zAxis.z - 1) < 1e-6
-  );
 }
 
 /**

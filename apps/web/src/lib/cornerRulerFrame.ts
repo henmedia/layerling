@@ -1,5 +1,3 @@
-import * as THREE from "three";
-
 /*
  * The framing square's frame and arms: what its store (cornerRulerStore.ts) needs to keep a square with a design.
  * Kept apart from the measurements at its arms (rulerDimensions.ts), which need every shape's size, so the start
@@ -24,9 +22,7 @@ export type CornerRulerFrame = {
   normal: CornerRulerVector;
 };
 
-export const toVector = (value: CornerRulerVector) => new THREE.Vector3(value.x, value.y, value.z);
-
-export const fromVector = (value: THREE.Vector3): CornerRulerVector => ({
+export const fromVector = (value: CornerRulerVector): CornerRulerVector => ({
   x: Math.abs(value.x) < 1e-12 ? 0 : value.x,
   y: Math.abs(value.y) < 1e-12 ? 0 : value.y,
   z: Math.abs(value.z) < 1e-12 ? 0 : value.z,
@@ -34,10 +30,29 @@ export const fromVector = (value: THREE.Vector3): CornerRulerVector => ({
 
 /** The frame turned by a quarter turn about its normal, as a click on the handle does. */
 export function rotateCornerRulerFrame(frame: CornerRulerFrame): CornerRulerFrame {
-  const normal = toVector(frame.normal).normalize();
+  // In plain numbers, as three.js turns a vector about an axis (Vector3.normalize and applyAxisAngle as of 0.184):
+  // the start page sets a new design's square and does not load three.js for it. A test holds the two together.
+  const scale = 1 / (Math.sqrt(frame.normal.x * frame.normal.x + frame.normal.y * frame.normal.y + frame.normal.z * frame.normal.z) || 1);
+  const normal = { x: frame.normal.x * scale, y: frame.normal.y * scale, z: frame.normal.z * scale };
+  const half = Math.PI / 2 / 2;
+  const sine = Math.sin(half);
+  const qx = normal.x * sine;
+  const qy = normal.y * sine;
+  const qz = normal.z * sine;
+  const qw = Math.cos(half);
+  const turned = (v: CornerRulerVector): CornerRulerVector => {
+    const tx = 2 * (qy * v.z - qz * v.y);
+    const ty = 2 * (qz * v.x - qx * v.z);
+    const tz = 2 * (qx * v.y - qy * v.x);
+    return {
+      x: v.x + qw * tx + qy * tz - qz * ty,
+      y: v.y + qw * ty + qz * tx - qx * tz,
+      z: v.z + qw * tz + qx * ty - qy * tx,
+    };
+  };
   return {
-    xAxis: fromVector(toVector(frame.xAxis).applyAxisAngle(normal, Math.PI / 2)),
-    zAxis: fromVector(toVector(frame.zAxis).applyAxisAngle(normal, Math.PI / 2)),
+    xAxis: fromVector(turned(frame.xAxis)),
+    zAxis: fromVector(turned(frame.zAxis)),
     normal: fromVector(normal),
   };
 }

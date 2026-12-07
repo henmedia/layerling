@@ -71,6 +71,9 @@ describe("what the start page loads at once", () => {
       "lib/textFonts.ts",
       "lib/pictureIcon.ts",
       "lib/cadMeshRelief.ts",
+      "lib/placementWorkplane.ts",
+      "lib/projectBackup.ts",
+      "lib/designContent.ts",
       "components/StartPageSettings.tsx",
       "components/LayerlingEditor.tsx",
     ];
@@ -80,6 +83,11 @@ describe("what the start page loads at once", () => {
     expect(modules.has(normalize(join(SRC, "lib/cornerRulerStore.ts")))).toBe(true);
     const reached = heavy.map((name) => normalize(join(SRC, name))).filter((file) => modules.has(file)).map(chain);
     expect(reached).toEqual([]);
+  });
+
+  it("loads neither three.js nor the ZIP code: the workplane's frame is plain numbers, a backup's ZIP comes when one is made or opened", () => {
+    const packages = [...modules.keys()].flatMap((file) => staticImports(file).filter((spec) => /^(three|fflate)(\/|$)/.test(spec)).map((spec) => `${spec} <- ${chain(file)}`));
+    expect(packages).toEqual([]);
   });
 
   it("makes an empty design's history step as the history's rules do", () => {

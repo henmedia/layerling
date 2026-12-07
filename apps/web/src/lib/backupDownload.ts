@@ -1,7 +1,8 @@
 import { listServerCustomShapes, readServerCustomShape } from "@/lib/customShapesServer";
 import { isAppleTouchDevice } from "@/lib/fileAccept";
 import { packCustomShapesBackup, type CustomShapeBackupItem } from "@/lib/myShapes";
-import { backupEntryPaths, backupFolderPaths, backupThumbnailPath, createBackupWriter, type BackupEntry } from "@/lib/projectBackup";
+import type { createBackupWriter } from "@/lib/projectBackup";
+import { backupEntryPaths, backupFolderPaths, backupThumbnailPath, type BackupEntry } from "@/lib/projectBackupNames";
 import { SHARED_PROJECTS_ENDPOINT } from "@/lib/sharedProjectsEndpoint";
 
 /*

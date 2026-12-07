@@ -1,7 +1,7 @@
 /// <reference lib="webworker" />
 
 import { buildMessage } from "@/lib/buildStamp";
-import { designContentOf } from "@/lib/fileBackupRules";
+import { designContentOf } from "@/lib/designContent";
 
 self.postMessage(buildMessage());
 

@@ -7,7 +7,6 @@ import {
   backupsKeptFor,
   backupsToDrop,
   backupUrgency,
-  designContentOf,
   DAY_MS,
   DEFAULT_FILE_BACKUP_SETTINGS,
   editorBackupReminderDue,
@@ -26,6 +25,7 @@ import {
   SNAPSHOT_MINUTE_OPTIONS,
   type FileBackupMeta,
 } from "@/lib/fileBackupRules";
+import { designContentOf } from "@/lib/designContent";
 
 let next = 0;
 const backup = (patch: Partial<FileBackupMeta>): FileBackupMeta => ({

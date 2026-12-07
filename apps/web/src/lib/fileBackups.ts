@@ -7,7 +7,6 @@
  * A backup that cannot be made never stops a save: it says so and the save goes on.
  */
 
-import { unzipSync } from "fflate";
 import {
   BACKUP_STORE_LIMIT_BYTES,
   backupsKeptFor,
@@ -254,8 +253,9 @@ function base64(bytes: Uint8Array) {
 }
 
 /** The picture in a .lyl package, as a data URL, or null for a package without one (or an old JSON design). */
-export function thumbnailOfPackage(bytes: Uint8Array): string | null {
+export async function thumbnailOfPackage(bytes: Uint8Array): Promise<string | null> {
   try {
+    const { unzipSync } = await import("fflate");
     const files = unzipSync(bytes, { filter: (file) => file.name === LYL_THUMBNAIL_FILE });
     const png = files[LYL_THUMBNAIL_FILE];
     return png && png.byteLength > 0 ? `data:image/png;base64,${base64(png)}` : null;
@@ -325,7 +325,7 @@ export async function addFileBackup(input: FileBackupInput): Promise<FileBackupR
     groupKey,
     size: input.bytes.byteLength,
     hash,
-    thumbnail: thumbnailOfPackage(input.bytes),
+    thumbnail: await thumbnailOfPackage(input.bytes),
   };
   const folderName = input.kind === "overwrite" ? (fileName ?? input.projectName) : input.projectName;
   // A package larger than half of all the room the backups have would push out nearly every other one: it goes into
