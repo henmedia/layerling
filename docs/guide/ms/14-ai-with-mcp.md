@@ -102,7 +102,7 @@ AI berfungsi menggunakan fungsi yang sama seperti anda, melalui laluan yang sama
 | `layerling_add_font` | menambah fon tersendiri untuk teks daripada fail TrueType, OpenType atau WOFF; ia kekal dalam pelayar, reka bentuk hanya menyimpan A hingga Z, a hingga z dan aksara lain yang digunakannya |
 | `layerling_list_fonts` | menyenaraikan fon terbina dalam dan fon tersendiri, bersama id dan nama |
 | `layerling_import_mesh` | membawa jejaring segi tiga ke dalam reka bentuk |
-| `layerling_update_object` | menukar dimensi, kedudukan, warna, nama, pepejal atau lubang dan segala perkara lain yang membentuk bentuk itu, termasuk tepi huruf bagi teks |
+| `layerling_update_object` | menukar dimensi, kedudukan, warna, nama, pepejal atau lubang dan segala perkara lain yang membentuk bentuk itu, termasuk tepi huruf bagi teks; folder dalam senarai objek |
 | `layerling_align_objects` | menjajarkan objek antara satu sama lain |
 | `layerling_scale_objects` | menskalakan objek mengikut peratusan, secara bersama atau setiap satu di tempatnya, atau kepada skala model seperti 1:87 |
 | `layerling_lay_flat` | meletakkan objek dengan satu permukaan rata di atas plat |

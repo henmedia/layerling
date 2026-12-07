@@ -102,7 +102,7 @@ La IA trabaja con las mismas funciones que tú, por el mismo camino que sigues c
 | `layerling_add_font` | añade una fuente propia para textos desde un archivo TrueType, OpenType o WOFF; se queda en el navegador, y un diseño solo guarda las letras de la A a la Z, de la a a la z y las demás que usa |
 | `layerling_list_fonts` | lista las fuentes integradas y las propias, con id y nombre |
 | `layerling_import_mesh` | trae una malla de triángulos al diseño |
-| `layerling_update_object` | cambia las medidas, la posición, el color, el nombre, si es sólido u orificio y todo lo demás que define la forma, incluido el canto de las letras de un texto |
+| `layerling_update_object` | cambia las medidas, la posición, el color, el nombre, si es sólido u orificio y todo lo demás que define la forma, incluido el canto de las letras de un texto; la carpeta de la lista de objetos |
 | `layerling_align_objects` | alinea objetos entre sí |
 | `layerling_scale_objects` | escala objetos en un porcentaje, juntos o cada uno en su sitio, o a una escala de modelismo como 1:87 |
 | `layerling_lay_flat` | apoya un objeto sobre la placa por una de sus caras |

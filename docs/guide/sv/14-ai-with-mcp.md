@@ -102,7 +102,7 @@ AI:n arbetar med samma funktioner som du, via samma väg som din användning i r
 | `layerling_add_font` | lägger till ett eget typsnitt för text från en TrueType-, OpenType- eller WOFF-fil; det stannar i webbläsaren och en design behåller bara A till Z, a till z och de andra bokstäver den använder |
 | `layerling_list_fonts` | listar de inbyggda typsnitten och dina egna typsnitt, med id och namn |
 | `layerling_import_mesh` | tar in ett triangelnät i designen |
-| `layerling_update_object` | ändrar mått, position, färg, namn, solid eller hål och allt annat som utgör formen, inklusive en texts bokstavskant |
+| `layerling_update_object` | ändrar mått, position, färg, namn, solid eller hål och allt annat som utgör formen, inklusive en texts bokstavskant; mappen i objektlistan |
 | `layerling_align_objects` | riktar in objekt mot varandra |
 | `layerling_scale_objects` | skalar objekt med en procentsats, tillsammans eller vart och ett på sin plats, eller till en modellskala som 1:87 |
 | `layerling_lay_flat` | lägger ett objekt med en yta mot plattan |

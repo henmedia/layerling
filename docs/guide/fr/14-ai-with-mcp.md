@@ -102,7 +102,7 @@ L'IA fonctionne avec les mêmes fonctions que vous, via le même chemin que votr
 | `layerling_add_font` | ajoute sa propre police pour le texte d'un fichier TrueType, OpenType ou WOFF ; il reste dans le navigateur, un design ne conserve que les lettres de A à Z, de a à z et les autres qu'il utilise |
 | `layerling_list_fonts` | répertorie les polices intégrées et les polices personnelles, avec leur identifiant et leur nom |
 | `layerling_import_mesh` | apporte un maillage triangulaire dans la conception |
-| `layerling_update_object` | change les dimensions, la position, la couleur, le nom, le solide ou le trou et tout ce qui constitue la forme, le bord d'une lettre de texte inclus |
+| `layerling_update_object` | change les dimensions, la position, la couleur, le nom, le solide ou le trou et tout ce qui constitue la forme, le bord d'une lettre de texte inclus; le dossier de la liste des objets |
 | `layerling_align_objects` | aligne les objets les uns avec les autres |
 | `layerling_scale_objects` | met à l'échelle les objets selon un pourcentage, ensemble ou chacun en place, ou à une échelle de modélisme comme 1:87 |
 | `layerling_lay_flat` | pose un objet avec une face sur la plaque |

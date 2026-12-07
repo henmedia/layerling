@@ -40,7 +40,7 @@ Free, no account, nothing to install: open **https://layerling.com/** and build.
 
 ## What You Can Do
 
-- **Build the way you know it** – drag shapes onto the plate, turn them into holes, group, align, snap to other parts, Alt-drag for a copy. Type exact sizes and positions when you need them, put the workplane on any face, set shapes down on sloped faces.
+- **Build the way you know it** – drag shapes onto the plate, turn them into holes, group, align, snap to other parts, Alt-drag for a copy. Type exact sizes and positions when you need them, put the workplane on any face, set shapes down on sloped faces. Keep a long object list tidy with folders.
 - **Finish the edges** – chamfer or fillet any edge, round it out concave, and change or remove it later. The geometry stays exact.
 - **Draw and shape** – sketches with exact lengths and angles, extruded, revolved, swept or lofted into bodies; a photo traced into lines. Hollow a body to an even wall, split or stretch it at a plane, offset, punch, hull, intersect.
 - **Parts that fit together** – threads (metric, UNC/UNF, G and NPT), screws, nuts and tapped holes, holes for heat-set inserts and magnets, lids that snap or latch, print-in-place hinges, gears and GT2 pulleys, and a clearance check before you print.

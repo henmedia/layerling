@@ -69,6 +69,7 @@ layerling_list_objects({ editorNumber })
 ### Placing and verifying
 
 - Holes are objects: create a shape with `hole: true` (or set it with `layerling_update_object`), place it, then group it with the body (`layerling_group_objects`) or cut with `layerling_boolean_cut`. Let a hole reach a little past the surface it opens.
+- The object list has folders: `layerling_update_object` with `folder` puts an object into the folder of that name (made by naming it), an empty text takes it out; `layerling_list_objects` and `layerling_read_scene` report `folder`. A folder only orders the list and joins nothing.
 - Build features from the editor's own shapes and tools rather than approximating them: a thread is `kind: "thread"`, a screw hole `counterbore`/`countersink` with `screwSize`, a hinge `kind: "hinge"`, a socket opening `kind: "port"`, a print-friendly horizontal hole `kind: "teardrop"`.
 - Lay parts against each other with `layerling_align_objects`, `layerling_mate_faces` or `layerling_place_on_face` instead of computing positions by hand; check the result with `layerling_list_objects`.
 - After every geometry change read back the numbers (`layerling_list_objects`) and, for anything the user will look at or print, take a picture (see Pictures).

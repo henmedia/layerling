@@ -1,0 +1,123 @@
+import type { WorkplaneShape } from "@/types/layerling";
+
+/**
+ * Folders in the object list (Discussion #2311). A folder is nothing but a name its objects carry (`listFolder`): it
+ * orders the list and changes no body. The objects stay what they are, selected and edited one by one as before. A
+ * folder is there as long as one object carries its name. The name lies on the object, so it goes with it through
+ * undo, copies, the browser's storage and a `.lyl` file.
+ */
+export const MAX_LIST_FOLDER_NAME = 60;
+
+export function normalizeListFolderName(value: unknown): string {
+  return typeof value === "string" ? Array.from(value.replace(/\s+/g, " ").trim()).slice(0, MAX_LIST_FOLDER_NAME).join("") : "";
+}
+
+/**
+ * The shape in `folder` (none: in no folder). The parts of a group carry it too, so they come out of it into the same
+ * folder when it is taken apart. A shape that already says so is handed back as it is.
+ */
+export function withListFolder<T extends WorkplaneShape>(shape: T, folder: string | undefined): T {
+  const parts = shape.groupedShapes;
+  const nextParts = parts?.map((part) => withListFolder(part, folder));
+  const partsChanged = Boolean(nextParts && nextParts.some((part, index) => part !== parts![index]));
+  if (shape.listFolder === folder && !partsChanged) return shape;
+  const next = { ...shape, ...(partsChanged ? { groupedShapes: nextParts } : {}) };
+  if (folder) next.listFolder = folder;
+  else delete next.listFolder;
+  return next;
+}
+
+/** The folder a body made of these parts belongs in: theirs when all have the same one. */
+export function commonListFolder(shapes: readonly Pick<WorkplaneShape, "listFolder">[]): string | undefined {
+  const folder = shapes[0]?.listFolder;
+  return folder && shapes.every((shape) => shape.listFolder === folder) ? folder : undefined;
+}
+
+/** The folders of the design, in the order their first objects stand in it. */
+export function listFolderNames(shapes: readonly Pick<WorkplaneShape, "listFolder">[]): string[] {
+  return [...new Set(shapes.flatMap((shape) => (shape.listFolder ? [shape.listFolder] : [])))];
+}
+
+/** "Folder 1", "Folder 2" ...: the first number no folder has yet. */
+export function freeListFolderName(shapes: readonly Pick<WorkplaneShape, "listFolder">[], numbered: (number: number) => string): string {
+  const taken = new Set(listFolderNames(shapes));
+  let number = 1;
+  while (taken.has(numbered(number))) number += 1;
+  return numbered(number);
+}
+
+/**
+ * What a step does to folders by itself: bodies that take the place of others - a group or a bundle, the parts of one
+ * taken apart, the pieces of a split - go into the folder the ones that went had. Objects from two folders leave the
+ * new body in neither; objects in no folder do not count.
+ */
+export function keepListFolders(before: readonly WorkplaneShape[], after: WorkplaneShape[]): WorkplaneShape[] {
+  const known = new Map(before.map((shape) => [shape.id, shape]));
+  const staying = new Set(after.map((shape) => shape.id));
+  const folder = commonListFolder(before.filter((shape) => shape.listFolder && !staying.has(shape.id)));
+  return after.map((shape) => {
+    const old = known.get(shape.id);
+    // One filed anew (by the AI bridge, say) takes its parts along.
+    if (old) return old !== shape && old.listFolder !== shape.listFolder ? withListFolder(shape, shape.listFolder) : shape;
+    return folder && !shape.listFolder ? withListFolder(shape, folder) : shape;
+  });
+}
+
+export type ListEntry<T> = { folder?: undefined; shape: T } | { folder: string; shapes: T[] };
+
+/** The list's rows: a folder stands where its first object stands, with all of its objects in it. */
+export function listEntries<T extends Pick<WorkplaneShape, "listFolder">>(shapes: readonly T[]): ListEntry<T>[] {
+  const folders = new Map<string, T[]>();
+  const entries: ListEntry<T>[] = [];
+  for (const shape of shapes) {
+    const folder = shape.listFolder;
+    if (!folder) {
+      entries.push({ shape });
+      continue;
+    }
+    const members = folders.get(folder);
+    if (members) members.push(shape);
+    else {
+      const first = [shape];
+      folders.set(folder, first);
+      entries.push({ folder, shapes: first });
+    }
+  }
+  return entries;
+}
+
+/** The shapes in the order the list shows them: the objects of a folder side by side. */
+export function inListOrder<T extends Pick<WorkplaneShape, "listFolder">>(shapes: readonly T[]): T[] {
+  return listEntries(shapes).flatMap((entry) => (entry.folder === undefined ? [entry.shape] : entry.shapes));
+}
+
+/** The first shape behind a folder, apart from the ones moving: in front of it is the folder's end. */
+export function afterListFolder(shapes: readonly WorkplaneShape[], folder: string, moving: readonly string[]): string | null {
+  const left = inListOrder(shapes).filter((shape) => !moving.includes(shape.id));
+  let last = -1;
+  left.forEach((shape, index) => {
+    if (shape.listFolder === folder) last = index;
+  });
+  return last < 0 ? null : (left[last + 1]?.id ?? null);
+}
+
+/**
+ * Shapes put in front of another one (`beforeId` null: last) and into `folder` (none: out of any), keeping the order
+ * they had among themselves. Hands back the same list when nothing changes.
+ */
+export function arrangeInList(shapes: readonly WorkplaneShape[], ids: readonly string[], beforeId: string | null, folder: string | undefined): readonly WorkplaneShape[] {
+  const moving = new Set(ids);
+  const ordered = inListOrder(shapes);
+  // In front of one that moves itself is in front of the next one that stays.
+  if (beforeId !== null && moving.has(beforeId)) {
+    const from = ordered.findIndex((shape) => shape.id === beforeId);
+    beforeId = ordered.slice(from).find((shape) => !moving.has(shape.id))?.id ?? null;
+  }
+  const moved = ordered.filter((shape) => moving.has(shape.id)).map((shape) => withListFolder(shape, folder));
+  if (!moved.length) return shapes;
+  const rest = ordered.filter((shape) => !moving.has(shape.id));
+  const at = beforeId === null ? rest.length : rest.findIndex((shape) => shape.id === beforeId);
+  if (at < 0) return shapes;
+  const next = [...rest.slice(0, at), ...moved, ...rest.slice(at)];
+  return next.every((shape, index) => shape === shapes[index]) ? shapes : next;
+}

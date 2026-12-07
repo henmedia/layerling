@@ -102,7 +102,7 @@ Umetna inteligenca dela z istimi funkcijami kot ti, teče po isti poti kot tvoje
 | `layerling_add_font` | doda lastno pisavo za besedilo, iz datoteke TrueType, OpenType ali WOFF; ostane v brskalniku, načrt obdrži samo črke od A do Z, od a do z in druge uporabljene črke |
 | `layerling_list_fonts` | našteje priložene in lastne pisave, z oznako in imenom |
 | `layerling_import_mesh` | prinese mrežo trikotnikov v načrt |
-| `layerling_update_object` | spremeni mere, lego, barvo, ime, telo ali luknjo in vse, kar oblika še ima, pri besedilu tudi rob črk |
+| `layerling_update_object` | spremeni mere, lego, barvo, ime, telo ali luknjo in vse, kar oblika še ima, pri besedilu tudi rob črk; mapa na seznamu predmetov |
 | `layerling_align_objects` | poravna objekte drug z drugim |
 | `layerling_scale_objects` | poveča objekte za odstotno vrednost, skupaj ali vsak zase ali v modelarsko merilo, npr. 1:87 |
 | `layerling_lay_flat` | položi objekt s ploskvijo na ploščo |

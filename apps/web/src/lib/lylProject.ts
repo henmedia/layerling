@@ -1677,6 +1677,8 @@ function validateShapeDefinition(definition: Record<string, unknown>, label: str
   for (const field of ["breakawayBase", "stencilBridge", "hullKeepHoles", "multicolor", "shapeLocked"] as const) {
     if (definition[field] !== undefined && typeof definition[field] !== "boolean") throw new Error(`${label}.${field} must be true or false`);
   }
+  // The folder of the object list it lies in (lib/listFolders).
+  if (definition.listFolder !== undefined && typeof definition.listFolder !== "string") throw new Error(`${label}.listFolder must be a name`);
   if (definition.supportRibFor !== undefined && typeof definition.supportRibFor !== "string") throw new Error(`${label}.supportRibFor must be an id`);
   // A mold part's master, group and settings (lib/moldTool).
   if (definition.moldOf !== undefined) {

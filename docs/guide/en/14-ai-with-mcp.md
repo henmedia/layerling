@@ -102,7 +102,7 @@ The AI works with the same functions as you, through the same path as your opera
 | `layerling_add_font` | adds a font of one's own for text from a TrueType, OpenType or WOFF file; it stays in the browser, a design keeps only A to Z, a to z and the other letters it uses |
 | `layerling_list_fonts` | lists the built-in fonts and the fonts of one's own, with id and name |
 | `layerling_import_mesh` | brings a triangle mesh into the design |
-| `layerling_update_object` | changes dimensions, position, colour, name, solid or hole and everything else that makes up the shape, a text's letter edge included |
+| `layerling_update_object` | changes dimensions, position, colour, name, solid or hole and everything else that makes up the shape, a text's letter edge included; the folder of the object list |
 | `layerling_align_objects` | aligns objects with each other |
 | `layerling_scale_objects` | scales objects by a percentage, together or each in place, or to a model scale such as 1:87 |
 | `layerling_lay_flat` | lays an object with one face on the plate |

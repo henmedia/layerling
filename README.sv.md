@@ -40,7 +40,7 @@ Gratis, inget konto, inget att installera: öppna **https://layerling.com/** och
 
 ## Vad du kan göra
 
-- **Bygg som du är van vid** – dra former till byggplattan, gör dem till hål, gruppera, rikta in, fäst mot andra delar, Alt-dra för en kopia. Skriv in exakta mått och positioner när du behöver dem, lägg arbetsytan på valfri yta, sätt ner former på lutande ytor.
+- **Bygg som du är van vid** – dra former till byggplattan, gör dem till hål, gruppera, rikta in, fäst mot andra delar, Alt-dra för en kopia. Skriv in exakta mått och positioner när du behöver dem, lägg arbetsytan på valfri yta, sätt ner former på lutande ytor. Mappar håller ordning i en lång objektlista.
 - **Finputsa kanterna** – fasa eller runda av valfri kant, runda den konkavt och ändra eller ta bort den senare. Geometrin förblir exakt.
 - **Rita och forma** – skisser med exakta längder och vinklar, extruderade, roterade, svepta eller loftade till kroppar; ett foto spårat till linjer. Gröp ur en kropp till en jämn vägg, dela eller sträck den vid ett plan, förskjut, stansa, hölje, snitt.
 - **Delar som passar ihop** – gängor (metriska, UNC/UNF, G och NPT), skruvar, muttrar och gängade hål, hål för värmeinsatser och magneter, lock som snäpper eller låser fast, gångjärn som skrivs ut färdiga, kugghjul och GT2-remskivor samt en kontroll av spelrum innan du skriver ut.

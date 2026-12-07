@@ -7,6 +7,7 @@ import type { PlacementPoint } from "@/lib/placementWorkplane";
 import { notesAttachedToShapes, notesForInsertedShapes, shapeIdMapping, translateNotes } from "@/lib/workplaneNotes";
 import { canonicalizeShape, cloneWorkplaneShapeTreeWithFreshIds } from "@/lib/workplaneShapes";
 import type { ProjectAsset, WorkplaneNote, WorkplaneShape } from "@/types/layerling";
+import { withListFolder } from "@/lib/listFolders";
 
 /*
  * A custom shape on its way into the library and back out (#109): the bodies
@@ -59,8 +60,9 @@ export type PackedCustomShape = Awaited<ReturnType<typeof packCustomShape>>;
  */
 export function placeCustomShape(restored: { shapes: WorkplaneShape[]; notes?: WorkplaneNote[] }, target: PlacementPoint, existingNotes: readonly WorkplaneNote[]) {
   const box = boundsForShapes(restored.shapes);
+  // The folders of the object list belong to the design a shape was saved from, not to the one it goes into.
   const shapes = shapesFromLibrary(shapesForLibrary(restored.shapes, box), target)
-    .map((shape) => canonicalizeShape(cloneWorkplaneShapeTreeWithFreshIds(shape, "insert")));
+    .map((shape) => canonicalizeShape(cloneWorkplaneShapeTreeWithFreshIds(withListFolder(shape, undefined), "insert")));
   const { dx, dy, dz } = libraryOffset(box);
   const incoming = translateNotes(notesAttachedToShapes(restored.notes ?? [], restored.shapes), dx + target.x, dy + target.y, dz + target.z);
   const { notes, dropped } = notesForInsertedShapes(incoming, shapeIdMapping(restored.shapes, shapes), existingNotes);

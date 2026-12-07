@@ -102,7 +102,7 @@ Tekoäly toimii samoilla toiminnoilla kuin sinä ja kulkee samaa reittiä kuin o
 | `layerling_add_font` | lisää oman fontin tekstiä varten TrueType-, OpenType- tai WOFF-tiedostosta; fontti säilyy selaimessa, ja suunnitelma säilyttää vain käyttämänsä kirjaimet |
 | `layerling_list_fonts` | luettelee sisäänrakennetut ja omat fontit tunnisteineen ja nimineen |
 | `layerling_import_mesh` | tuo kolmioverkon suunnitelmaan |
-| `layerling_update_object` | muuttaa mittoja, sijaintia, väriä, nimeä, tilaa (kiinteä tai reikä) ja kaikkea muuta, mikä muotoon kuuluu, myös tekstin kirjainreunan |
+| `layerling_update_object` | muuttaa mittoja, sijaintia, väriä, nimeä, tilaa (kiinteä tai reikä) ja kaikkea muuta, mikä muotoon kuuluu, myös tekstin kirjainreunan; kappaleluettelon kansio |
 | `layerling_align_objects` | tasaa kohteita toisiinsa nähden |
 | `layerling_scale_objects` | skaalaa kohteita prosenttiarvolla, yhdessä tai kunkin paikallaan, tai pienoismallin mittakaavaan kuten 1:87 |
 | `layerling_lay_flat` | asettaa kohteen yhdellä pinnallaan tulostusalustalle |

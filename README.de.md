@@ -40,7 +40,7 @@ Kostenlos, ohne Konto, ohne Installation: **https://layerling.com/** öffnen und
 
 ## Was du damit machen kannst
 
-- **Bauen, wie du es kennst** – Formen auf die Platte ziehen, zu Löchern machen, gruppieren, ausrichten, an anderen Teilen einrasten, mit Alt-Ziehen kopieren. Genaue Maße und Positionen eintippen, wenn du sie brauchst, die Arbeitsebene auf jede Fläche legen, Formen auf schräge Flächen setzen.
+- **Bauen, wie du es kennst** – Formen auf die Platte ziehen, zu Löchern machen, gruppieren, ausrichten, an anderen Teilen einrasten, mit Alt-Ziehen kopieren. Genaue Maße und Positionen eintippen, wenn du sie brauchst, die Arbeitsebene auf jede Fläche legen, Formen auf schräge Flächen setzen. Ordner halten eine lange Objektliste übersichtlich.
 - **Kanten fertig machen** – jede Kante fasen oder verrunden, auch nach innen gewölbt, und später ändern oder wieder entfernen. Die Geometrie bleibt exakt.
 - **Zeichnen und formen** – Skizzen mit genauen Längen und Winkeln, extrudiert, gedreht, entlang eines Pfads gezogen oder zu einem Übergang verbunden; ein Foto in Linien nachgezeichnet. Einen Körper auf gleichmäßige Wand aushöhlen, an einer Ebene teilen oder strecken, versetzen, stanzen, umhüllen, schneiden.
 - **Teile, die zusammenpassen** – Gewinde (metrisch, UNC/UNF, G und NPT), Schrauben, Muttern und Gewindebohrungen, Löcher für Einschmelzmuttern und Magnete, Deckel mit Schnappverschluss oder Riegel, druckfertige Scharniere, Zahnräder und GT2-Riemenscheiben, und eine Spielprüfung vor dem Druck.

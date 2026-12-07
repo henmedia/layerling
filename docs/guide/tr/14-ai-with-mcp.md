@@ -102,7 +102,7 @@ Yapay zekâ, düzenleyicideki kendi kullanımınızla aynı yol üzerinden sizin
 | `layerling_add_font` | bir TrueType, OpenType veya WOFF dosyasından metinler için kendi yazı tipinizi ekler; tarayıcıda kalır, tasarım yalnızca A'dan Z'ye, a'dan z'ye ve kullandığı diğer harfleri saklar |
 | `layerling_list_fonts` | yerleşik yazı tiplerini ve kendi eklediğiniz yazı tiplerini kimlik ve adlarıyla listeler |
 | `layerling_import_mesh` | tasarıma bir üçgen ağ getirir |
-| `layerling_update_object` | boyutları, konumu, rengi, adı, katı veya delik durumunu ve metnin harf kenarı dahil şekli oluşturan diğer her şeyi değiştirir |
+| `layerling_update_object` | boyutları, konumu, rengi, adı, katı veya delik durumunu ve metnin harf kenarı dahil şekli oluşturan diğer her şeyi değiştirir; nesne listesindeki klasör |
 | `layerling_align_objects` | nesneleri birbirine göre hizalar |
 | `layerling_scale_objects` | nesneleri birlikte veya her birini kendi yerinde yüzdeyle ya da 1:87 gibi bir model ölçeğine göre ölçekler |
 | `layerling_lay_flat` | bir nesneyi bir yüzeyi tabla üzerine gelecek şekilde düz yatırır |

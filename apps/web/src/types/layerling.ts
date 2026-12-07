@@ -2220,6 +2220,8 @@ export type WorkplaneShape = {
    */
   shapeLocked?: boolean;
   hidden?: boolean;
+  /** The folder of the object list it lies in (Discussion #2311): a name only, it changes no body. See lib/listFolders. */
+  listFolder?: string;
   /** Drawn see-through in its own colour, like the usual "Transparent". Display only - a solid stays a solid. */
   transparent?: boolean;
   /** Sizes pinned on screen (Discussion #2458): they stay visible, and follow the body, when it is not selected. Display only. */

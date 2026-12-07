@@ -26,6 +26,7 @@ import { guideHref } from "@/lib/guideLinks";
 import { largeMeshWarningTriangles, largestMeshToSimplify } from "@/lib/largeMeshes";
 import { exactOfferFitsOffThread, exactResultIsLighter, inExactOfferRange } from "@/lib/makeExactOffer";
 import { isObjectListOrder, moveShapeBefore, sortObjectList } from "@/lib/objectListSearch";
+import { arrangeInList, freeListFolderName, keepListFolders, normalizeListFolderName, withListFolder } from "@/lib/listFolders";
 import { shapesOfSameColor } from "@/lib/selectSameColor";
 import { useLanguage } from "@/lib/useLanguage";
 import { loftShapePatch, normalizeLoftMiddles, type LoftMeasures } from "@/lib/loftGeometry";
@@ -3361,10 +3362,10 @@ function readMcpEditorIdentity() {
 }
 
 /** What a locked shape still lets through updateShape: none of it changes the body. */
-const LOCKED_SHAPE_PATCH_KEYS = new Set(["locked", "shapeLocked", "hidden", "name", "pinnedSizes"]);
+const LOCKED_SHAPE_PATCH_KEYS = new Set(["locked", "shapeLocked", "hidden", "name", "pinnedSizes", "listFolder"]);
 
 /** What update_object still takes for a part of locked shape, or a group holding one (#1277): where it is, how it turns, the locks. */
-const MCP_SHAPE_LOCK_PARAMS = new Set(["id", "editorNumber", "editorId", "timeoutMs", "x", "z", "elevation", "rotation", "rotationX", "rotationZ", "rotationPivot", "hidden", "transparent", "locked", "shapeLocked"]);
+const MCP_SHAPE_LOCK_PARAMS = new Set(["id", "editorNumber", "editorId", "timeoutMs", "x", "z", "elevation", "rotation", "rotationX", "rotationZ", "rotationPivot", "hidden", "transparent", "locked", "shapeLocked", "folder"]);
 
 /** A preview of an intersection is not calculated for more triangles than this: it would stutter while a shape is moved (#372). */
 const INTERSECT_PREVIEW_MAX_TRIANGLES = 40000;
@@ -5994,7 +5995,8 @@ export function LayerlingEditor({
         return;
       }
       // A list of its own, as before, so the editor draws again even when the same list is committed twice.
-      const canonicalNext = canonicalShapeList(next.slice());
+      // A body that takes the place of others stays in their folder of the object list (lib/listFolders).
+      const canonicalNext = canonicalShapeList(keepListFolders(shapesRef.current, next.slice()));
       // Lock shape (#1277): whatever tool got this far, a part of locked shape keeps its size, name and parts.
       if (!openGroupTransitionRef.current) {
         const held = shapeLockBroken(shapesRef.current, canonicalNext);
@@ -12542,6 +12544,63 @@ export function LayerlingEditor({
     updateShape(id, { name });
   }, [updateShape]);
 
+  // The folders of the object list (Discussion #2311), each action one step to undo. See lib/listFolders.
+  /** A new folder with the selected objects in it. */
+  const createListFolder = useCallback(() => {
+    const current = shapesRef.current;
+    const wanted = new Set(selectedIdsRef.current);
+    if (!current.some((shape) => wanted.has(shape.id))) {
+      setNotice(t("status.selectShapeFirst"));
+      return;
+    }
+    const name = freeListFolderName(current, (number) => t("folders.numbered", { number }));
+    commitShapes(current.map((shape) => (wanted.has(shape.id) ? withListFolder(shape, name) : shape)), selectedIdsRef.current, t("folders.created", { name }));
+    setOutlinerOpen(true);
+  }, [commitShapes]);
+
+  /** Shapes dragged to another place in the list, into a folder or out of one. */
+  const arrangeShapesInList = useCallback((ids: string[], beforeId: string | null, folder: string | undefined, joinPreviousStep = false) => {
+    const current = shapesRef.current;
+    const next = arrangeInList(current, ids, beforeId, folder);
+    if (next === current) return;
+    const first = next.find((shape) => ids.includes(shape.id));
+    commitShapes([...next], selectedIdsRef.current, ids.length === 1 && first ? t("status.shapeMoved", { name: displayShapeName(first) }) : undefined, undefined, joinPreviousStep);
+  }, [commitShapes]);
+
+  const changeListFolder = useCallback((folder: string, change: (shape: WorkplaneShape) => WorkplaneShape, message: string, selection: (ids: string[], members: Set<string>) => string[] = (ids) => ids) => {
+    const current = shapesRef.current;
+    const members = new Set(current.filter((shape) => shape.listFolder === folder).map((shape) => shape.id));
+    if (!members.size) return;
+    commitShapes(current.map((shape) => (members.has(shape.id) ? change(shape) : shape)), selection(selectedIdsRef.current, members), message);
+  }, [commitShapes]);
+
+  /** A name another folder has puts the two together. */
+  const renameListFolder = useCallback((folder: string, next: string) => {
+    const name = normalizeListFolderName(next);
+    if (!name || name === folder) return;
+    changeListFolder(folder, (shape) => withListFolder(shape, name), t("folders.renamed", { name }));
+  }, [changeListFolder]);
+
+  /** The folder goes, its objects stay. */
+  const removeListFolder = useCallback((folder: string) => {
+    changeListFolder(folder, (shape) => withListFolder(shape, undefined), t("folders.removed", { name: folder }));
+  }, [changeListFolder]);
+
+  const toggleListFolderHidden = useCallback((folder: string) => {
+    const hide = shapesRef.current.some((shape) => shape.listFolder === folder && !shape.hidden);
+    changeListFolder(
+      folder,
+      (shape) => ({ ...shape, hidden: hide }),
+      t(hide ? "status.shapeHidden" : "status.shapeShown", { name: folder }),
+      (ids, members) => (hide ? ids.filter((id) => !members.has(id)) : ids),
+    );
+  }, [changeListFolder]);
+
+  const toggleListFolderLocked = useCallback((folder: string) => {
+    const lock = shapesRef.current.some((shape) => shape.listFolder === folder && !shape.locked);
+    changeListFolder(folder, (shape) => ({ ...shape, locked: lock }), t(lock ? "status.shapeLocked" : "status.shapeUnlocked", { name: folder }));
+  }, [changeListFolder]);
+
   const setSelectionHoleMode = useCallback(
     (hole: boolean) => {
       if (!hasSelection) {
@@ -15436,10 +15495,12 @@ export function LayerlingEditor({
       // A name tag, icon tag, QR code, SBC board or fan stays one, with its card (Discussion #1692).
       ...groupMarksOf(original),
     }, Boolean(original.hole))));
+    // The group stays in its folder of the object list, and parts that joined it come out of it into that folder.
+    const filed = original.listFolder ? withListFolder(group, original.listFolder) : group;
     // The group's own paint (paint.ts) goes over to the group built again, where it lay in the world.
-    if (original.paint?.length && canPaintShape(group)) group.paint = rebasePaintStrokes(original.paint, original, group);
+    if (original.paint?.length && canPaintShape(filed)) filed.paint = rebasePaintStrokes(original.paint, original, filed);
     const mergeWarning = "mergeWarning" in result && typeof result.mergeWarning === "string" ? result.mergeWarning : "";
-    return { group, mergeWarning };
+    return { group: filed, mergeWarning };
   }, []);
   rebuildStretchedGroupRef.current = async (group, parts) => {
     const rebuilt = await rebuildGroupFromParts(group, parts);
@@ -17838,6 +17899,8 @@ export function LayerlingEditor({
         if (typeof params.locked === "boolean") patch.locked = params.locked;
         if (typeof params.shapeLocked === "boolean") patch.shapeLocked = params.shapeLocked || undefined;
         if (typeof params.hidden === "boolean") patch.hidden = params.hidden;
+        // The folder of the object list it lies in; an empty name takes it out (lib/listFolders).
+        if (typeof params.folder === "string") patch.listFolder = normalizeListFolderName(params.folder) || undefined;
         if (typeof params.transparent === "boolean") patch.transparent = params.transparent || undefined;
         // A material look in the view (Discussion #1529); "standard" takes it away.
         if (params.finish !== undefined) {
@@ -24367,6 +24430,7 @@ export function LayerlingEditor({
       // Every visible part in the colour of the selected ones (Discussion #1839).
       { key: "selectSameColor", label: t("contextMenu.selectSameColor"), onSelect: () => { selectSameColor(); } },
       { key: "keepSelection", label: t("selectionSets.save"), onSelect: keepSelection },
+      { key: "newListFolder", label: t("folders.fromSelection"), onSelect: createListFolder },
       { key: "selectMultiple", label: t("contextMenu.selectMultiple"), onSelect: startMultiSelect },
       ...selectOther,
       ...centreView,
@@ -24628,6 +24692,7 @@ export function LayerlingEditor({
         onInvertSelection={() => { invertSelection(); }}
         onSelectSameColor={() => { selectSameColor(); }}
         onKeepSelection={keepSelection}
+        onNewListFolder={createListFolder}
         selectionSetNames={selectionSets.sets.map((set) => set.name)}
         onSelectSet={(name) => { pickSelectionSet(name); }}
         onToggleHidden={toggleHidden}
@@ -24724,6 +24789,14 @@ export function LayerlingEditor({
             onToggleHidden={toggleShapeHiddenById}
             onRenameShape={renameShapeById}
             onMoveShape={moveShapeInList}
+            folders={{
+              onCreate: createListFolder,
+              onArrange: arrangeShapesInList,
+              onRename: renameListFolder,
+              onRemove: removeListFolder,
+              onToggleHidden: toggleListFolderHidden,
+              onToggleLock: toggleListFolderLocked,
+            }}
             onAddToGroup={addShapesToGroup}
             onTakeOutOfGroup={takePartOutOfGroup}
             onOpenGroup={openGroupForEditing}

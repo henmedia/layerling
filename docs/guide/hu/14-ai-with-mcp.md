@@ -102,7 +102,7 @@ Az MI ugyanazokkal a funkciókkal dolgozik, mint te, ugyanazon az úton, mint a 
 | `layerling_add_font` | saját betűtípust ad hozzá szöveghez egy TrueType, OpenType vagy WOFF fájlból; a böngészőben marad, egy terv csak A-tól Z-ig, a-tól z-ig és az általa használt többi betűt tartja meg |
 | `layerling_list_fonts` | felsorolja a beépített és a saját betűtípusokat azonosítóval és névvel |
 | `layerling_import_mesh` | háromszöghálót hoz be a tervbe |
-| `layerling_update_object` | méreteket, helyzetet, színt, nevet, tömör vagy lyuk állapotot és minden mást módosít, ami az alakzathoz tartozik, egy szöveg betűélét is |
+| `layerling_update_object` | méreteket, helyzetet, színt, nevet, tömör vagy lyuk állapotot és minden mást módosít, ami az alakzathoz tartozik, egy szöveg betűélét is; az objektumlista mappája |
 | `layerling_align_objects` | objektumokat igazít egymáshoz |
 | `layerling_scale_objects` | objektumokat méretez százalékban, együtt vagy mindegyiket a helyén, vagy modellméretarányra, például 1:87-re |
 | `layerling_lay_flat` | egy objektumot az egyik lapjával a tárgyasztalra fektet |

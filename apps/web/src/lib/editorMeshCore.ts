@@ -1055,10 +1055,25 @@ export function groupedContentMesh(shape: WorkplaneShape, withHoles = false): Me
 // With them, the marks and switches that leave the body's own mesh as it is: hiding, locking or marking a large mesh
 // does not build it again (none of them is read while the mesh is built).
 const PLACEMENT_FIELDS = new Set(["id", "name", "color", "gridfinityLabelColor", "paint", "x", "z", "elevation", "rotation", "rotationX", "rotationZ",
-  "breakawayBase", "stencilBridge", "supportRibFor", "moldOf", "locked", "shapeLocked", "hidden", "transparent", "multicolor"]);
+  "breakawayBase", "stencilBridge", "supportRibFor", "moldOf", "locked", "shapeLocked", "hidden", "transparent", "multicolor", "listFolder"]);
 const MAX_UNPLACED_MESHES = 24;
 const MAX_UNPLACED_MESH_VERTICES = 1_500_000;
 const unplacedMeshCache: Array<{ shape: WorkplaneShape; mesh: MeshData; fontRevision: number }> = [];
+
+/** Putting a group in a folder of the object list writes the name into its parts too, which leaves the body as it is. */
+function sameApartFromListFolder(a: readonly WorkplaneShape[] | undefined, b: readonly WorkplaneShape[] | undefined): boolean {
+  if (a === b) return true;
+  if (!a || !b || a.length !== b.length) return false;
+  return a.every((part, index) => {
+    const other = b[index];
+    if (part === other) return true;
+    const left = part as unknown as Record<string, unknown>;
+    const right = other as unknown as Record<string, unknown>;
+    return [...new Set([...Object.keys(left), ...Object.keys(right)])].every((key) => key === "listFolder"
+      || left[key] === right[key]
+      || (key === "groupedShapes" && sameApartFromListFolder(part.groupedShapes, other.groupedShapes)));
+  });
+}
 
 /** Whether two shapes differ only in where they stand and how they are turned, named and coloured. */
 export function sameShapeApartFromPlacement(a: WorkplaneShape, b: WorkplaneShape) {
@@ -1066,7 +1081,7 @@ export function sameShapeApartFromPlacement(a: WorkplaneShape, b: WorkplaneShape
   const left = a as unknown as Record<string, unknown>;
   const right = b as unknown as Record<string, unknown>;
   for (const key in left) {
-    if (!PLACEMENT_FIELDS.has(key) && left[key] !== right[key]) return false;
+    if (!PLACEMENT_FIELDS.has(key) && left[key] !== right[key] && !(key === "groupedShapes" && sameApartFromListFolder(a.groupedShapes, b.groupedShapes))) return false;
   }
   for (const key in right) {
     if (!PLACEMENT_FIELDS.has(key) && !(key in left) && right[key] !== undefined) return false;

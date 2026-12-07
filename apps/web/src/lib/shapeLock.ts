@@ -18,6 +18,8 @@ export const SHAPE_LOCK_PATCH_KEYS = new Set([
   "locked",
   "shapeLocked",
   "hidden",
+  // The folder of the object list only orders the list (Discussion #2311).
+  "listFolder",
   "transparent",
   // A material look is display only, like see-through (Discussion #1529).
   "finish",

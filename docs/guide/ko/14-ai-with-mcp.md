@@ -102,7 +102,7 @@ AI는 사용자가 에디터에서 조작하는 것과 동일한 경로와 기�
 | `layerling_add_font` | TrueType, OpenType 또는 WOFF 파일에서 텍스트용 사용자 글꼴을 추가합니다. 글꼴은 브라우저에 저장되며 디자인에는 사용된 글자만 포함됩니다 |
 | `layerling_list_fonts` | 기본 제공 글꼴과 사용자 글꼴 목록을 ID 및 이름과 함께 조회합니다 |
 | `layerling_import_mesh` | 삼각형 메시를 디자인으로 가져옵니다 |
-| `layerling_update_object` | 치수, 위치, 색상, 이름, 솔리드/구멍 전환, 텍스트의 글자 모서리 등 도형을 구성하는 모든 속성을 변경합니다 |
+| `layerling_update_object` | 치수, 위치, 색상, 이름, 솔리드/구멍 전환, 텍스트의 글자 모서리 등 도형을 구성하는 모든 속성을 변경합니다; 객체 목록의 폴더 |
 | `layerling_align_objects` | 개체들을 서로 맞춥니다(정렬) |
 | `layerling_scale_objects` | 개체 크기를 백분율로 한꺼번에 또는 각자 제자리에서 조절하거나 1:87 같은 모형 축척으로 맞춥니다 |
 | `layerling_lay_flat` | 개체의 한 면을 빌드 플레이트에 평평하게 놓습니다 |

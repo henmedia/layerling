@@ -102,7 +102,7 @@ IA lucrează cu aceleași funcții ca tine, pe aceeași cale ca operarea ta în 
 | `layerling_add_font` | adaugă pentru text un font propriu dintr-un fișier TrueType, OpenType sau WOFF; rămâne în browser, iar un proiect păstrează doar literele pe care le folosește |
 | `layerling_list_fonts` | listează fonturile încorporate și fonturile proprii, cu id și nume |
 | `layerling_import_mesh` | aduce o plasă de triunghiuri în proiect |
-| `layerling_update_object` | schimbă dimensiuni, poziție, culoare, nume, corp sau gaură și tot ce definește forma, inclusiv muchia literelor unui text |
+| `layerling_update_object` | schimbă dimensiuni, poziție, culoare, nume, corp sau gaură și tot ce definește forma, inclusiv muchia literelor unui text; dosarul din lista de obiecte |
 | `layerling_align_objects` | aliniază obiectele între ele |
 | `layerling_scale_objects` | scalează obiecte cu un procent, împreună sau fiecare pe loc, sau la o scară de model precum 1:87 |
 | `layerling_lay_flat` | așază un obiect cu o față pe platformă |

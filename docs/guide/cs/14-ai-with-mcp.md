@@ -102,7 +102,7 @@ AI používá stejné funkce a stejné zpracování příkazů jako ruční ovl�
 | `layerling_add_font` | přidá vlastní písmo TrueType, OpenType nebo WOFF; zůstane v prohlížeči, projekt uchová jen A až Z, a až z a ostatní použité znaky |
 | `layerling_list_fonts` | vypíše vestavěná i vlastní písma s názvy a identifikátory |
 | `layerling_import_mesh` | vloží trojúhelníkovou síť |
-| `layerling_update_object` | změní rozměry, polohu, barvu, název, režim tělesa/výřezu a další vlastnosti včetně hran písmen |
+| `layerling_update_object` | změní rozměry, polohu, barvu, název, režim tělesa/výřezu a další vlastnosti včetně hran písmen; složka v seznamu objektů |
 | `layerling_align_objects` | vzájemně zarovná objekty |
 | `layerling_scale_objects` | změní velikost o procenta společně nebo samostatně na místě nebo na modelářské měřítko, třeba 1:87 |
 | `layerling_lay_flat` | položí objekt vybranou plochou na podložku |

@@ -40,7 +40,7 @@ Gratis, geen account, niets te installeren: open **https://layerling.com/** en g
 
 ## Wat je kunt doen
 
-- **Bouwen zoals je het kent** – sleep vormen naar het printbed, maak er gaten van, groepeer, lijn uit, snap op andere onderdelen, sleep met Alt voor een kopie. Typ exacte maten en posities in als je die nodig hebt, zet het werkvlak op elk vlak, zet vormen neer op schuine vlakken.
+- **Bouwen zoals je het kent** – sleep vormen naar het printbed, maak er gaten van, groepeer, lijn uit, snap op andere onderdelen, sleep met Alt voor een kopie. Typ exacte maten en posities in als je die nodig hebt, zet het werkvlak op elk vlak, zet vormen neer op schuine vlakken. Met mappen blijft een lange objectenlijst overzichtelijk.
 - **Randen afwerken** – schuin elke rand af of rond hem af, ook hol, en pas hem later aan of haal de bewerking weg. De geometrie blijft exact.
 - **Tekenen en vormgeven** – schetsen met exacte lengtes en hoeken, geëxtrudeerd, gewenteld, langs een pad getrokken of als overgang tussen schetsen tot lichamen gemaakt; een foto omgezet in lijnen. Hol een lichaam uit tot een gelijkmatige wand, splits of rek het op een vlak, offset, pons, omhulsel, doorsnijding.
 - **Onderdelen die op elkaar passen** – schroefdraad (metrisch, UNC/UNF, G en NPT), schroeven, moeren en getapte gaten, gaten voor warm in te drukken inzetstukken en magneten, deksels die vastklikken of sluiten, scharnieren die in één keer worden geprint, tandwielen en GT2-poelies, en een controle van de speling voordat je print.

@@ -40,7 +40,7 @@ Za darmo, bez konta, bez instalacji: otwórz **https://layerling.com/** i buduj.
 
 ## Co możesz zrobić
 
-- **Buduj tak, jak to znasz** – przeciągaj kształty na płytę, zamieniaj je w otwory, grupuj, wyrównuj, przyciągaj do innych części, przeciągnięcie z Alt robi kopię. Wpisuj dokładne wymiary i położenia, gdy ich potrzebujesz, ustawiaj płaszczyznę roboczą na dowolnej ścianie, stawiaj kształty na skośnych ścianach.
+- **Buduj tak, jak to znasz** – przeciągaj kształty na płytę, zamieniaj je w otwory, grupuj, wyrównuj, przyciągaj do innych części, przeciągnięcie z Alt robi kopię. Wpisuj dokładne wymiary i położenia, gdy ich potrzebujesz, ustawiaj płaszczyznę roboczą na dowolnej ścianie, stawiaj kształty na skośnych ścianach. Foldery utrzymują porządek na długiej liście obiektów.
 - **Wykończ krawędzie** – sfazuj albo zaokrąglij każdą krawędź, także wklęsło, a później zmień ją lub usuń. Geometria pozostaje dokładna.
 - **Rysuj i formuj** – szkice z dokładnymi długościami i kątami, wyciągane, obracane, prowadzone wzdłuż ścieżki albo łączone przejściem w bryły; zdjęcie odrysowane w linie. Wydrąż bryłę do równej ścianki, podziel ją płaszczyzną albo rozciągnij w tym miejscu, odsuń, wykrój, otocz, wyznacz część wspólną.
 - **Części, które do siebie pasują** – gwinty (metryczne, UNC/UNF, G i NPT), śruby, nakrętki i otwory gwintowane, otwory na wkładki wtapiane i magnesy, pokrywki zatrzaskowe lub z zaczepem, zawiasy drukowane w całości, koła zębate i koła pasowe GT2 oraz sprawdzenie luzów przed drukiem.

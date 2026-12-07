@@ -102,7 +102,7 @@ KI-en arbeider med de samme funksjonene som deg, gjennom den samme veien som nå
 | `layerling_add_font` | legger til en egen skrifttype for tekst fra en TrueType-, OpenType- eller WOFF-fil; den blir i nettleseren, og et design beholder bare bokstavene det bruker |
 | `layerling_list_fonts` | lister opp de innebygde skrifttypene og dine egne, med id og navn |
 | `layerling_import_mesh` | legger et trekantnett inn i designet |
-| `layerling_update_object` | endrer mål, plassering, farge, navn, massiv eller hull og alt annet som utgjør formen, inkludert bokstavkanten på en tekst |
+| `layerling_update_object` | endrer mål, plassering, farge, navn, massiv eller hull og alt annet som utgjør formen, inkludert bokstavkanten på en tekst; mappen i objektlisten |
 | `layerling_align_objects` | justerer objekter i forhold til hverandre |
 | `layerling_scale_objects` | skalerer objekter med en prosentverdi, samlet eller hvert på stedet, eller til en modellskala som 1:87 |
 | `layerling_lay_flat` | legger et objekt med én flate ned på platen |

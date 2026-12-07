@@ -102,7 +102,7 @@ A IA trabalha com as mesmas funções que tu, pelo mesmo caminho que a tua opera
 | `layerling_add_font` | adiciona um tipo de letra próprio para texto a partir de um ficheiro TrueType, OpenType ou WOFF; fica no navegador e um desenho guarda apenas de A a Z, de a a z e as restantes letras que utiliza |
 | `layerling_list_fonts` | lista os tipos de letra integrados e os tipos de letra próprios, com id e nome |
 | `layerling_import_mesh` | traz uma malha de triângulos para o desenho |
-| `layerling_update_object` | altera dimensões, posição, cor, nome, sólido ou furo e tudo o resto que compõe a forma, incluindo o rebordo das letras de um texto |
+| `layerling_update_object` | altera dimensões, posição, cor, nome, sólido ou furo e tudo o resto que compõe a forma, incluindo o rebordo das letras de um texto; a pasta na lista de objetos |
 | `layerling_align_objects` | alinha objetos entre si |
 | `layerling_scale_objects` | redimensiona objetos por uma percentagem, em conjunto ou cada um no seu lugar, ou para uma escala de modelo como 1:87 |
 | `layerling_lay_flat` | pousa um objeto com uma face assente na base |

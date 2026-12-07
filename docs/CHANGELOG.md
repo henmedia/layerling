@@ -6,6 +6,10 @@ code still carries it - so a lower number further down is older, not newer.
 
 ## Unreleased
 
+### Object list
+
+- **Folders in the object list (Discussion #2311, @caspanatola-ghub):** With 50 to 100 objects on a plate the list grew hard to keep in order, and a bundle was no folder: its parts are only reached by editing it. Objects can now be put into folders (the folder button in the list's title bar, **New folder from selection** in the right-click menu and the command search). A folder only orders the list; every object in it is selected and edited as before. A click on the folder selects all it holds, its eye and padlock hide or lock them together, objects are dragged in and out, and a folder is renamed, moved or removed (the objects stay). Copies, the parts of an ungrouped group and the pieces of a split stay in the folder. Folders are saved with the design and in the .lyl file; the MCP tools report them and `layerling_update_object` takes `folder`. Folders cannot be nested.
+
 ### Threads
 
 - **Wing and star knob with measures of their own (Discussion #2498, @PER0Z):** On a wing or star knob nut the grip was always five times the thread, too large for some parts. It now has its own measures while the thread stays as it is: **Span** and **Wing width** on a wing nut, **Knob diameter**, **Points** (3 to 12) and **Notch width** on a star knob nut. Wing and star knob screw heads gain the width, the points and the notches, and their span or diameter now goes down to 2.4 or 2 times the thread instead of 3. Threads without a value of their own are built exactly as before; the AI bridge takes the new settings too.

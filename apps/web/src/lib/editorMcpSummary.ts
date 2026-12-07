@@ -172,6 +172,7 @@ export function mcpShapeSummary(shape: WorkplaneShape): LayerlingMcpShapeSummary
     locked: Boolean(shape.locked),
     ...(shape.shapeLocked ? { shapeLocked: true } : {}),
     hidden: Boolean(shape.hidden),
+    ...(shape.listFolder ? { folder: shape.listFolder } : {}),
     position: {
       x: shape.x,
       z: shape.z,

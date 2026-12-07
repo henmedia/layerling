@@ -40,7 +40,7 @@ Gratis, sin cuenta, sin instalar nada: abre **https://layerling.com/** y constru
 
 ## Qué puedes hacer
 
-- **Construir como ya sabes** – arrastra formas a la placa, conviértelas en orificios, agrupa, alinea, ajústalas a otras piezas y arrastra con Alt para copiar. Escribe medidas y posiciones exactas cuando las necesites, coloca el plano de trabajo en cualquier cara y apoya las formas sobre caras inclinadas.
+- **Construir como ya sabes** – arrastra formas a la placa, conviértelas en orificios, agrupa, alinea, ajústalas a otras piezas y arrastra con Alt para copiar. Escribe medidas y posiciones exactas cuando las necesites, coloca el plano de trabajo en cualquier cara y apoya las formas sobre caras inclinadas. Las carpetas mantienen ordenada una lista de objetos larga.
 - **Acabar las aristas** – achaflana o redondea cualquier arista, hazla cóncava y cámbiala o quítala más tarde. La geometría sigue siendo exacta.
 - **Dibujar y dar forma** – bocetos con longitudes y ángulos exactos, que extruyes, revolucionas, barres o haces pasar de uno a otro para crear cuerpos; una foto convertida en líneas. Vacía un cuerpo con una pared uniforme, divídelo o estíralo en un plano, desfásalo, troquélalo, crea su envolvente o intersécalo.
 - **Piezas que encajan** – roscas (métricas, UNC/UNF, G y NPT), tornillos, tuercas y orificios roscados, orificios para insertos térmicos y para imanes, tapas que encajan o se cierran, bisagras que se imprimen ya montadas, engranajes y poleas GT2, y una comprobación de holguras antes de imprimir.

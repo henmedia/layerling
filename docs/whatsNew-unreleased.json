@@ -1,6 +1,26 @@
 [
   {
     "topic": {
+      "en": "Object list",
+      "de": "Objektliste",
+      "ar": "قائمة الأجسام"
+    },
+    "title": {
+      "en": "Folders in the object list",
+      "de": "Ordner in der Objektliste",
+      "ar": "مجلدات في قائمة الأجسام"
+    },
+    "body": {
+      "en": "With many objects the list is easier to keep in order now. Select some and click the folder button in its title bar, or choose New folder from selection with a right click.\n\n– A folder only orders the list. Nothing is joined, and every object in it is selected and edited as before.\n– A click on the folder selects all it holds; its eye and padlock hide or lock them together.\n– Drag objects in and out, rename the folder, or remove it while the objects stay.\n\nCopies stay in the same folder, and folders are saved with the design.",
+      "de": "Mit vielen Objekten lässt sich die Liste jetzt besser ordnen. Wähle einige aus und klicke auf den Ordnerknopf in ihrer Titelzeile, oder wähle mit Rechtsklick Neuer Ordner aus der Auswahl.\n\n– Ein Ordner ordnet nur die Liste. Nichts wird verbunden, und jedes Objekt darin wählst und bearbeitest du wie bisher.\n– Ein Klick auf den Ordner wählt alles darin; sein Auge und Schloss blenden es gemeinsam aus oder sperren es.\n– Objekte ziehst du hinein und heraus, den Ordner kannst du umbenennen oder entfernen, die Objekte bleiben.\n\nKopien bleiben im selben Ordner, und Ordner werden mit dem Entwurf gespeichert.",
+      "ar": "صار ترتيب القائمة أسهل مع كثرة الأجسام. حدد بعضها وانقر زر المجلد في شريط عنوانها، أو اختر «مجلد جديد من التحديد» بالنقر الأيمن.\n\n– المجلد يرتب القائمة فقط. لا يُدمج شيء، وكل جسم فيه يُحدد ويُحرر كالمعتاد.\n– النقر على المجلد يحدد كل ما فيه، وتخفيها عينه أو يقفلها قفله معًا.\n– اسحب الأجسام إليه ومنه، وأعد تسميته، أو أزله مع بقاء الأجسام.\n\nتبقى النسخ في المجلد نفسه، وتُحفظ المجلدات مع التصميم."
+    },
+    "guide": {
+      "section": "objectList"
+    }
+  },
+  {
+    "topic": {
       "en": "Stretch",
       "de": "Strecken",
       "ar": "المطّ"
