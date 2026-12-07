@@ -1,5 +1,5 @@
 import { skadisFixedSize } from "@/lib/skadisGeometry";
-import { pipeClampPlan } from "@/lib/pipeClamp";
+import { pipeClampPlan } from "@/lib/pipeClampPlan";
 import { createLocalId } from "@/lib/localIds";
 import { repairClampedMeshBase } from "@/lib/importedMeshBase";
 import { fieldFormulasEqual } from "@/lib/fieldFormulas";

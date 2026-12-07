@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import { toCreasedNormals } from "@/lib/creasedNormals";
+import { DEFAULT_SCREW_HOLE_ANGLE, MAX_SCREW_HOLE_ANGLE, MIN_SCREW_HOLE_ANGLE, countersinkDepth, normalizeScrewHoleAngle } from "@/lib/screwHoleAngle";
 
 /*
  * Screw holes: cutters for a screw with a head that sits in the part.
@@ -44,9 +45,7 @@ export const DEFAULT_DOUBLE_COUNTERSINK_WIDTH = 6.6;
 export const DEFAULT_DOUBLE_COUNTERSINK_HEIGHT = 6;
 export const DEFAULT_SCREW_HOLE_SHAFT = 3.4;
 export const DEFAULT_SCREW_HOLE_HEAD_DEPTH = 3.2;
-export const DEFAULT_SCREW_HOLE_ANGLE = 90;
-export const MIN_SCREW_HOLE_ANGLE = 30;
-export const MAX_SCREW_HOLE_ANGLE = 150;
+export { DEFAULT_SCREW_HOLE_ANGLE, MAX_SCREW_HOLE_ANGLE, MIN_SCREW_HOLE_ANGLE, countersinkDepth, normalizeScrewHoleAngle };
 const DEFAULT_SEGMENTS = 48;
 /** The shaft stays at least this much narrower than the head, or the step vanishes. */
 const MAX_SHAFT_SHARE = 0.95;
@@ -115,15 +114,6 @@ export function maxScrewHoleChamfer(height: number, screwHoleHeadDepth: number |
 export function normalizeScrewHoleChamfer(value: number | undefined, height: number, screwHoleHeadDepth: number | undefined, kind: ScrewHoleKind = "counterbore") {
   if (!Number.isFinite(value)) return 0;
   return clamp(value as number, 0, maxScrewHoleChamfer(height, screwHoleHeadDepth, kind));
-}
-
-export function normalizeScrewHoleAngle(value: number | undefined) {
-  return clamp(Number.isFinite(value) ? (value as number) : DEFAULT_SCREW_HOLE_ANGLE, MIN_SCREW_HOLE_ANGLE, MAX_SCREW_HOLE_ANGLE);
-}
-
-/** Depth of the cone that opens from the shaft to the head diameter at this angle. */
-export function countersinkDepth(headWidth: number, shaft: number, angle: number) {
-  return Math.max(0, (headWidth - shaft) / 2 / Math.tan(THREE.MathUtils.degToRad(normalizeScrewHoleAngle(angle)) / 2));
 }
 
 type ProfilePoint = { r: number; y: number };
