@@ -368,6 +368,31 @@ export function shellMirroredWalls(walls: readonly ShellDividerWall[], room: { w
   return result;
 }
 
+/** Past this the budget gives way to the part's shape: a pocket is not widened further just to save corners. */
+const POCKET_BUDGET_TOLERANCE = 0.8;
+
+/**
+ * An outline with at most `target` points that still holds all of it. Each try starts from the outline itself, so the
+ * errors do not add up; beyond half the play the outline is first grown by the tolerance, so that thinning, which cuts
+ * across rounded and pointed parts, cannot take the pocket inside the part. Where the target is not reached by
+ * POCKET_BUDGET_TOLERANCE, the finest try a box can store is kept.
+ */
+function thinnedPocketOutline(runtime: ManifoldToplevel, keep: <T extends { delete(): void }>(value: T) => T, outline: Point[], clearance: number, target: number): Point[] {
+  const source = keep(new runtime.CrossSection([outline.map((point): [number, number] => [point.x, point.z])], "Positive"));
+  let storable: Point[] | null = null;
+  let points = outline;
+  for (let tolerance = 0.05; tolerance <= 7; tolerance *= 2) {
+    const base = tolerance > clearance / 2 ? keep(source.offset(tolerance, "Miter", 2)) : source;
+    const largest = keep(base.simplify(tolerance)).toPolygons().sort((a, b) => b.length - a.length)[0];
+    if (!largest) continue;
+    points = largest.map(([x, z]) => ({ x, z }));
+    if (points.length <= target) return points;
+    if (!storable && points.length <= MAX_SHELL_POCKET_POINTS) storable = points;
+    if (storable && tolerance >= POCKET_BUDGET_TOLERANCE) break;
+  }
+  return storable ?? points;
+}
+
 /**
  * The outlines of shaped pockets for a part: its outlines seen from above (in mm from the left and the back of the
  * inside of the box) joined, grown by the play all round with rounded corners, and thinned out to a number of points a
@@ -385,21 +410,16 @@ export function shellPocketOutlines(runtime: ManifoldToplevel, loops: ReadonlyAr
     const joined = keep(new runtime.CrossSection(loops.filter((loop) => loop.length >= 3).map((loop) => loop.map((point): [number, number] => [point.x, point.z])), "NonZero"));
     const grown = clearance > 0 ? keep(joined.offset(clearance, "Round", 2, 32)) : joined;
     const outlines: Point[][] = [];
-    const polygons = grown.toPolygons();
+    // Only what becomes a pocket shares the budget: not the part's holes, nor what lies beside the box.
+    const polygons = grown.toPolygons().map((polygon) => polygon.map(([x, z]) => ({ x, z }))).filter((points) => {
+      if (signedArea(points) <= 1) return false;
+      const box = bounds(points);
+      return !(box.maxX <= 0 || box.maxZ <= 0 || box.minX >= room.width || box.minZ >= room.depth);
+    });
     const share = Math.floor((SHELL_POCKET_POINT_BUDGET - used) / Math.max(1, Math.min(polygons.length, MAX_SHELL_POCKETS)));
     const target = Math.min(MAX_SHELL_POCKET_POINTS, Math.max(MIN_SHELL_POCKET_POINT_TARGET, share));
     for (const polygon of polygons) {
-      let points = polygon.map(([x, z]) => ({ x, z }));
-      if (signedArea(points) <= 1) continue;
-      // Thinned out until it fits: first to a twentieth of a millimetre, then coarser for an outline with very many points.
-      for (let tolerance = 0.05; ; tolerance *= 2) {
-        const thinned = keep(keep(new runtime.CrossSection([points.map((point): [number, number] => [point.x, point.z])], "Positive")).simplify(tolerance)).toPolygons();
-        const largest = thinned.sort((a, b) => b.length - a.length)[0];
-        if (largest) points = largest.map(([x, z]) => ({ x, z }));
-        if (points.length <= target || tolerance > 5) break;
-      }
-      const box = bounds(points);
-      if (box.maxX <= 0 || box.maxZ <= 0 || box.minX >= room.width || box.minZ >= room.depth) continue;
+      const points = thinnedPocketOutline(runtime, keep, polygon, clearance, target);
       const round = (value: number) => Math.round(value * 100) / 100;
       outlines.push(points.slice(0, MAX_SHELL_POCKET_POINTS).map((point) => ({ x: round(point.x), z: round(point.z) })));
     }
