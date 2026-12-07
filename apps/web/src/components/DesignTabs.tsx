@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, type ButtonHTMLAttributes, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ButtonHTMLAttributes, type ReactNode } from "react";
 import { Archive, ShieldAlert, ShieldCheck } from "lucide-react";
 import { GuideHelpLink } from "@/components/GuideHelpLink";
 import { t } from "@/lib/i18n";
@@ -66,7 +66,7 @@ export function DesignTabs<Id extends string>({ tabs, active, onSelect, children
  * day and time. The longer the last backup lies back, the louder it gets (`urgency`): with a button to back up now
  * once it is overdue, and in red when there has been none with several designs, or none for a month.
  */
-export function BrowserBackupNote({ state, when, urgency = "changed", days = 0, count = 0, onBackUpNow, folder = "unsupported", automaticWhen = "", onChooseFolder, onAllowFolder }: {
+export function BrowserBackupNote({ state, when, urgency = "changed", days = 0, count = 0, onBackUpNow, folder = "unsupported", automaticWhen = "", folderStale = false, onChooseFolder, onAllowFolder }: {
   state: BackupNoteState;
   when: string;
   urgency?: BackupUrgency;
@@ -81,6 +81,8 @@ export function BrowserBackupNote({ state, when, urgency = "changed", days = 0, 
    */
   folder?: NonNullable<BackupFolderState> | "none" | "unsupported";
   automaticWhen?: string;
+  /** Nothing written into the folder for a day although designs changed since (folderBackupStale). */
+  folderStale?: boolean;
   onChooseFolder?: () => void;
   onAllowFolder?: () => void;
 }) {
@@ -91,10 +93,19 @@ export function BrowserBackupNote({ state, when, urgency = "changed", days = 0, 
   const needsAllow = typeof folder === "object" && folder.permission !== "granted";
   const wantsFolder = folder === "none";
   if (automatic) {
+    // All well: no line on the start page, the shield in the top bar says so (BackupStatusShield, Discussion #2376).
+    if (!folderStale) return null;
+    // The folder is set but takes no backup any more (a drive gone, full or read-only): in red, with a way out.
     return (
-      <p className="browser-backup-note backed-up">
-        <ShieldCheck size={24} aria-hidden="true" />
-        <span>{t("storageNotice.automatic", { when: automaticWhen })}</span>
+      <p className="browser-backup-note urgent" role="alert">
+        <ShieldAlert size={24} aria-hidden="true" />
+        <span>{t("storageNotice.folderStale", { when: automaticWhen })}</span>
+        {onChooseFolder ? (
+          <button type="button" className="browser-backup-now" onClick={onChooseFolder}>
+            <Archive size={16} aria-hidden="true" />
+            <span>{t("backups.folderChoose")}</span>
+          </button>
+        ) : null}
         <GuideHelpLink chapter="files" section="yourBackup" className="browser-backup-help" iconSize={18} />
       </p>
     );
@@ -145,6 +156,89 @@ export function BrowserBackupNote({ state, when, urgency = "changed", days = 0, 
       ) : null}
       <GuideHelpLink chapter="files" section="yourBackup" className="browser-backup-help" iconSize={18} />
     </p>
+  );
+}
+
+/**
+ * What the shield in the start page's top bar shows (Discussion #2376): "active" while the designs go into the backup
+ * folder by themselves, "problem" when a backup needs attention (the folder takes no backup any more, the browser
+ * asks for the folder again, or the last backup lies too far back), nothing otherwise - the notice on the page speaks
+ * then, as before.
+ */
+export type BackupStatus = "active" | "problem" | null;
+
+export function backupStatus({ folder, automaticWhen, folderStale, urgency }: {
+  folder: NonNullable<BackupFolderState> | "none" | "unsupported";
+  automaticWhen: string;
+  folderStale: boolean;
+  urgency: BackupUrgency;
+}): BackupStatus {
+  const folderReady = typeof folder === "object" && folder.permission === "granted";
+  if (folderReady && automaticWhen !== "") return folderStale ? "problem" : "active";
+  if (typeof folder === "object") return "problem";
+  return urgency === "overdue" || urgency === "urgent" ? "problem" : null;
+}
+
+/**
+ * The backup's state as a small shield beside Settings. Active: a green shield whose click shows the line the start
+ * page used to show, with the last backup's time, the tip about a safe folder and the guide. Problem: red, with its
+ * name beside it, and a click brings the warning on the page into view.
+ */
+export function BackupStatusShield({ status, when }: { status: BackupStatus; when: string }) {
+  const [open, setOpen] = useState(false);
+  const holder = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!open) return;
+    const away = (event: PointerEvent) => {
+      if (!holder.current?.contains(event.target as Node)) setOpen(false);
+    };
+    const escape = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setOpen(false);
+    };
+    document.addEventListener("pointerdown", away);
+    document.addEventListener("keydown", escape);
+    return () => {
+      document.removeEventListener("pointerdown", away);
+      document.removeEventListener("keydown", escape);
+    };
+  }, [open]);
+  if (status === null) return null;
+  if (status === "problem") {
+    const label = t("storageNotice.statusProblem");
+    return (
+      <button
+        type="button"
+        className="backup-status-button problem"
+        aria-label={label}
+        title={label}
+        onClick={() => document.querySelector(".browser-backup-note")?.scrollIntoView({ block: "center", behavior: "smooth" })}
+      >
+        <ShieldAlert size={16} aria-hidden="true" />
+        <span>{label}</span>
+      </button>
+    );
+  }
+  const label = t("storageNotice.statusActive");
+  return (
+    <div className="backup-status" ref={holder}>
+      <button
+        type="button"
+        className={`backup-status-button active${open ? " open" : ""}`}
+        aria-label={label}
+        title={label}
+        aria-expanded={open}
+        onClick={() => setOpen((value) => !value)}
+      >
+        <ShieldCheck size={18} aria-hidden="true" />
+      </button>
+      {open ? (
+        <div className="backup-status-popover" role="status">
+          <strong>{label}</strong>
+          <span>{t("storageNotice.automatic", { when })}</span>
+          <GuideHelpLink chapter="files" section="yourBackup" className="browser-backup-help" iconSize={18} />
+        </div>
+      ) : null}
+    </div>
   );
 }
 

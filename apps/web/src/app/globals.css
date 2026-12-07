@@ -983,13 +983,23 @@ button {
 /* Exactly the space under the bar. A stale 64px here against a 70px bar left
    the page six pixels too tall and put a scrollbar on content that fits. */
 .dashboard-layout {
+  display: flex;
+  flex-direction: column;
   min-height: calc(100vh - var(--dashboard-topbar-height));
   min-height: calc(100dvh - var(--dashboard-topbar-height));
 }
 
+/* The designs take the room the footer leaves, so with a few designs the footer stands at the bottom of the window
+   and with many after the last one (Discussion #2376). */
 .dashboard-main {
+  flex: 1 0 auto;
   min-width: 0;
   padding: 22px;
+}
+
+/* Out of the designs' section, so it keeps their side space; with their bottom space it stays 28px under them. */
+.dashboard-layout > .dashboard-legal {
+  margin: 6px 22px 22px;
 }
 
 /* The operator's legal pages, where a visitor expects them. */
