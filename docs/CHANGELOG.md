@@ -30,6 +30,10 @@ code still carries it - so a lower number further down is older, not newer.
 
 - **The corner tools remember the last size (Discussion #2505, asked by @hlmodtech):** The field for the radius or the chamfer distance started at 2 mm at every corner, so putting the same chamfer on another corner meant typing it again. It now starts with the size you applied last, kept apart for rounding and chamfering and over a reload, so it is click the corner, **Chamfer**, Enter. Left as filled in, exactly the same millimetres are applied, whatever the workspace unit. Guide chapter 7 in all languages. Test: `sketchCornerMemory.test.ts`.
 
+### Fixes
+
+- **Right-button turn no longer opens the context menu (Discussion #2507, @makinglayerschannel):** Turning the 3D view briefly and quickly with the right mouse button could still open the context menu on release, either because a short turn ended back near where the press started or because the hanging-drag guard ended the drag with a synthetic release at the press coordinates before the real release arrived. The right button now opens the menu only when the pointer never went more than 5 px from where it went down and the release is not a synthetic drag end; holding the right button still for any length of time still opens the menu, and a pen's barrel button behaves the same. Test: `rightClickContextMenu.test.ts`.
+
 ## 1.195.0
 
 ### Memory and speed

@@ -23,6 +23,7 @@ import { RENDER_LAYER_SHAPES } from "@/components/workplane/viewportPicking";
 import { RENDER_LAYER_HELPERS, type ShapeRenderRecord, type ThreeState, setObjectRenderLayer, freezeStaticObjectMatrices, disposeChildren, disposeObject } from "@/components/workplane/ViewportOverlays";
 import { RENDER_LAYER_MODIFIERS, RENDER_LAYER_PREVIEWS, clamp, pullModifierEdgeTowardCamera, WORKPLANE_LABEL_FONT_STACK } from "./viewportShapeObjects";
 import { CAMERA_DAMPING_PER_60HZ_FRAME } from "@/lib/cameraInertia";
+import { markSyntheticCameraDragRelease } from "@/lib/rightClick";
 
 export const WORKPLANE_WIDTH = 200;
 export const WORKPLANE_DEPTH = 140;
@@ -251,7 +252,7 @@ export function createThreeScene(host: HTMLDivElement): ThreeState {
     cameraPointers.delete(pointerId);
     const PointerEventConstructor = renderer.domElement.ownerDocument.defaultView?.PointerEvent;
     if (!started || !PointerEventConstructor) return;
-    renderer.domElement.dispatchEvent(new PointerEventConstructor("pointerup", {
+    renderer.domElement.dispatchEvent(markSyntheticCameraDragRelease(new PointerEventConstructor("pointerup", {
       bubbles: true,
       cancelable: true,
       pointerId,
@@ -261,7 +262,7 @@ export function createThreeScene(host: HTMLDivElement): ThreeState {
       buttons: 0,
       clientX: started.clientX,
       clientY: started.clientY,
-    }));
+    })));
   };
   const releaseLostCameraDrags = (event: PointerEvent) => {
     cameraPointers.forEach((started, pointerId) => {

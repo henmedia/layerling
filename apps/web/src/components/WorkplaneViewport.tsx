@@ -5,6 +5,7 @@ import { holdsShapeLock } from "@/lib/shapeLock";
 import type { TextBlockOptions } from "@/lib/textBlock";
 import type { SurfaceTextureFace, SurfaceTextureRegion, SurfaceTextureSettings } from "@/lib/surfaceTexture";
 import { markEscapeHandled } from "@/lib/escapeHandled";
+import { shouldOpenRightClickMenu, startRightPress, trackRightPressMove, type RightPress } from "@/lib/rightClick";
 import { ArrowDownToLine, Check, SquareDashedMousePointer, ChevronLeft, Crosshair, Cuboid, Download, Eye, EyeOff, FlipHorizontal, GripVertical, Home, Layers, Minus, Move, MousePointer2, PanelsTopLeft, Pointer, ScanEye, PencilLine, PictureInPicture2, Plus, PointerOff, Rotate3d, RotateCcw, RotateCw, Ruler, RulerDimensionLine, Scaling, Scan, Slice, Spline, Trash2, X } from "lucide-react";
 import { loadTouchHandleMode, nextTouchHandleMode, saveTouchHandleMode, touchModeMovesBody, type TouchHandleMode, type TransformHandleMode } from "@/lib/touchHandleMode";
 import { gridfinitySizeLabelArrows } from "@/lib/gridfinitySizeLabel";
@@ -2487,7 +2488,7 @@ export function WorkplaneViewport({
    * gemeinsam schieben verschieben.
    */
   const touchPointersRef = useRef<Map<number, { x: number; y: number }>>(new Map());
-  const rightPressRef = useRef<{ x: number; y: number } | null>(null);
+  const rightPressRef = useRef<RightPress | null>(null);
   /** Solange wahr, gehoert jeder Finger der Kamera und nichts wird ausgewaehlt. */
   const cameraTouchRef = useRef(false);
   const touchRotateRef = useRef(false);
@@ -8078,11 +8079,13 @@ export function WorkplaneViewport({
           return;
         }
       }
-      // The right button turns the view; only a press that is let go where it
-      // started opens the menu (finishDrag). A pen's barrel button reports as
-      // button 2 of a "pen" pointer and counts the same (#213).
-      if (event.pointerType !== "touch" && event.button === 2) {
-        rightPressRef.current = { x: event.clientX, y: event.clientY };
+      // The right button turns the view; only a press that stayed within a few
+      // pixels and was not ended by the hanging-drag guard opens the menu
+      // (finishDrag, #2507). A pen's barrel button reports as button 2 of a
+      // "pen" pointer and counts the same (#213).
+      const startedRightPress = startRightPress(event);
+      if (startedRightPress) {
+        rightPressRef.current = startedRightPress;
       }
       if (event.button !== 0 || event.ctrlKey || event.metaKey) {
         return;
@@ -8826,6 +8829,9 @@ export function WorkplaneViewport({
   const threadInsertLastMoveRef = useRef(0);
   const handlePointerMove = useCallback(
     (event: ReactPointerEvent<HTMLDivElement>) => {
+      if (rightPressRef.current) {
+        trackRightPressMove(rightPressRef.current, event.nativeEvent);
+      }
       // Gehoert die Flaeche gerade der Kamera, hat hier niemand etwas zu
       // schweben oder zu ziehen - die Finger bewegen die Ansicht.
       if (cameraTouchRef.current) return;
@@ -9362,9 +9368,9 @@ export function WorkplaneViewport({
         return;
       }
       const rightPress = rightPressRef.current;
-      if (event.button === 2 && rightPress) {
+      if (rightPress && (event.button === 2 || event.type === "pointercancel") && event.pointerId === rightPress.pointerId) {
         rightPressRef.current = null;
-        if (onShapeContextMenu && Math.hypot(event.clientX - rightPress.x, event.clientY - rightPress.y) < 5) {
+        if (onShapeContextMenu && shouldOpenRightClickMenu(rightPress, event, event.nativeEvent)) {
           const shapeId = pickShape(event.clientX, event.clientY, event.pointerType);
           if (shapeId && !selectedIdsRef.current.includes(shapeId)) onSelectShape(shapeId);
           onShapeContextMenu({ shapeId, clientX: event.clientX, clientY: event.clientY, stackIds: shapeStackAt(event.clientX, event.clientY), inSelection: !shapeId && insideSelectionFrame(event.clientX, event.clientY), ...menuPointsAt(event.clientX, event.clientY, shapeId) });
