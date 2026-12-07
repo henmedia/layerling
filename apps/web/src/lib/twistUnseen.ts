@@ -1,6 +1,7 @@
 import { shapeCylinderSlice } from "@/lib/cylinderAngle";
 import { roundSideCount } from "@/lib/roundSideCount";
 import { MIN_AUTOMATIC_SIDES } from "@/lib/roundness";
+import { MAX_SECTOR_ANGLE, normalizeSectorAngle, SECTOR_SEGMENTS_PER_TURN } from "@/lib/sectorGeometry";
 import { sphereTessellation } from "@/lib/sphereTessellation";
 import { MAX_TORUS_ANGLE, normalizeTorusAngle } from "@/lib/torusShape";
 import { torusTessellation } from "@/lib/torusTessellation";
@@ -19,14 +20,21 @@ function cornersAround(shape: WorkplaneShape, width: number, depth: number) {
     case "ellipse":
     case "tube":
     case "ring":
+    // A slot as wide as it is long is a circle.
+    case "slot":
       return roundSideCount(shape.sides, width, depth);
+    case "polygon":
+      return shape.sides ?? 6;
+    case "sector":
+      return normalizeSectorAngle(shape.sectorAngle) < MAX_SECTOR_ANGLE ? 0 : SECTOR_SEGMENTS_PER_TURN;
     case "sphere":
       return sphereTessellation(shape.steps).widthSegments;
     case "halfSphere":
     case "paraboloid":
       return Math.max(8, Math.round(shape.steps ?? 32) * 2);
+    // Its ring angle cuts a piece out of the round; its tube angle only opens the cross-section, all the way round.
     case "torus":
-      return normalizeTorusAngle(shape.torusAngle) < MAX_TORUS_ANGLE ? 0 : torusTessellation(shape, width, depth, shape.height).ringSides;
+      return normalizeTorusAngle(shape.torusRingAngle) < MAX_TORUS_ANGLE ? 0 : torusTessellation(shape, width, depth, shape.height).ringSides;
     default:
       return 0;
   }

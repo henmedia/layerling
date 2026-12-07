@@ -8,7 +8,7 @@ code still carries it - so a lower number further down is older, not newer.
 
 ### Twist & Lean
 
-- **A twist you cannot see says why (Discussion #2495, @paperovar):** A round body looks the same when twisted, because every slice of it is a circle, so twisting a cone seemed to do nothing. With a twist set, the field now says so and that a body with only a few sides shows it: on cylinders, cones, tubes, rings, ellipses, spheres, half spheres, paraboloids and tori, and only while the body really is round. The guide says the same.
+- **A twist you cannot see says why (Discussion #2495, @paperovar):** A round body looks the same when twisted, because every slice of it is a circle, so twisting a cone seemed to do nothing. With a twist set, the field now says so and that a body with only a few sides shows it: on cylinders, cones, tubes, rings, ellipses, spheres, half spheres, paraboloids, tori, slots, full sectors and 24-sided polygons, and only while the body really is round. The guide says the same.
 
 ### Hollow
 
