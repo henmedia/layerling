@@ -1,19 +1,36 @@
 [
   {
     "topic": {
-      "en": "Speed",
-      "de": "Tempo",
-      "ar": "السرعة"
+      "en": "Memory and speed",
+      "de": "Speicher und Tempo",
+      "ar": "الذاكرة والسرعة"
     },
     "title": {
-      "en": "Faster and lighter: start page, large meshes, updates",
-      "de": "Schneller und sparsamer: Startseite, große Netze, Updates",
-      "ar": "أسرع وأخف: صفحة البداية والشبكات الكبيرة والتحديثات"
+      "en": "Large meshes need far less memory",
+      "de": "Große Netze brauchen viel weniger Speicher",
+      "ar": "الشبكات الكبيرة تحتاج إلى ذاكرة أقل بكثير"
     },
     "body": {
-      "en": "These are single steps that got faster, not layerling as a whole.\n\n– The start page loads about half as much: 2.1 MB of program code instead of 4.4 MB.\n– Exporting a large imported mesh as STL is 4 times quicker (500,000 triangles: 0.12 s instead of 0.5 s) and needs about a third of the memory. Importing an STL is 2.5 times quicker.\n– Large sketches follow the mouse: dragging beside many construction lines takes 25 ms per step instead of 1.5 s. Moving one body among 500 takes 0.2 ms instead of 7 ms.\n– An update downloads only what has changed, no longer the whole offline copy of up to 129 MB.\n– Saving needs less memory: with eleven large meshes in the history, 79 MB stay in use instead of 455 MB.\n\nThe editor also loads less when it opens, and 3MF and OBJ of large meshes need about half the memory. The files are the same as before.\n\nAfter importing very large meshes, the button Simplify now opens Simplify mesh on the heaviest one.",
-      "de": "Einzelne Schritte sind schneller geworden, nicht layerling insgesamt.\n\n– Die Startseite lädt nur noch etwa halb so viel: 2,1 MB Programmcode statt 4,4 MB.\n– Der STL-Export eines großen importierten Netzes ist 4-mal so schnell (500.000 Dreiecke: 0,12 s statt 0,5 s) und braucht rund ein Drittel des Speichers. Der STL-Import ist 2,5-mal so schnell.\n– Große Skizzen folgen der Maus: Ziehen neben vielen Hilfslinien braucht 25 ms je Schritt statt 1,5 s. Einen Körper unter 500 zu verschieben, dauert 0,2 ms statt 7 ms.\n– Ein Update lädt nur noch, was sich geändert hat, nicht mehr die ganze Offline-Kopie von bis zu 129 MB.\n– Speichern braucht weniger Speicher: Mit elf großen Netzen im Verlauf bleiben 79 MB belegt statt 455 MB.\n\nAuch der Editor lädt beim Öffnen weniger, und 3MF und OBJ großer Netze brauchen etwa halb so viel Speicher. Die Dateien sind dieselben wie bisher.\n\nNach dem Import sehr großer Netze öffnet der Knopf „Jetzt vereinfachen“ gleich „Netz vereinfachen“ für das schwerste.",
-      "ar": "هذه خطوات منفردة صارت أسرع، وليس layerling ككل.\n\n– صفحة البداية تحمّل نحو النصف: 2.1 ميغابايت من الشيفرة بدل 4.4 ميغابايت.\n– تصدير شبكة مستوردة كبيرة بصيغة STL أسرع 4 مرات (500,000 مثلث: 0.12 ثانية بدل 0.5) ويحتاج إلى نحو ثلث الذاكرة. واستيراد STL أسرع 2.5 مرة.\n– الرسومات الكبيرة تتبع المؤشر: السحب بجوار خطوط إنشاء كثيرة يستغرق 25 مللي ثانية لكل خطوة بدل 1.5 ثانية. وتحريك جسم واحد بين 500 يستغرق 0.2 مللي ثانية بدل 7.\n– التحديث ينزّل ما تغيّر فقط، لا النسخة غير المتصلة كلها التي تصل إلى 129 ميغابايت.\n– الحفظ يحتاج إلى ذاكرة أقل: مع إحدى عشرة شبكة كبيرة في السجل تبقى 79 ميغابايت محجوزة بدل 455.\n\nالمحرر أيضًا يحمّل أقل عند فتحه، وملفات 3MF وOBJ للشبكات الكبيرة تحتاج إلى نحو نصف الذاكرة. الملفات هي نفسها كما كانت.\n\nبعد استيراد شبكات كبيرة جدًا يفتح زر «بسّط الآن» أداة «تبسيط الشبكة» لأثقلها."
+      "en": "If you work with large imported meshes, you will notice this most. Measured with 500,000 triangles per mesh:\n\n– After saving, with eleven such meshes in the history: 79 MB stay in use instead of 455 MB.\n– STL export: about a third of the memory (186 MB instead of 525 MB). With a million triangles 0.3 GB instead of 1 GB.\n– STL import: less than half (121 MB instead of 270 MB).\n– OBJ export: 226 MB instead of 588 MB. 3MF export: 324 MB instead of 612 MB.\n– History: an older step keeps a large mesh in a third of the memory (11.5 MB instead of 34 MB).\n\nIt is quicker too: STL export 4 times, STL import 2.5 times. The files are the same as before. The short way for export holds for meshes that stand apart with no hole among them.\n\nAfter importing very large meshes, the button Simplify now opens Simplify mesh on the heaviest one.",
+      "de": "Wer mit großen importierten Netzen arbeitet, merkt das am meisten. Gemessen mit 500.000 Dreiecken je Netz:\n\n– Nach dem Speichern, mit elf solchen Netzen im Verlauf: 79 MB bleiben belegt statt 455 MB.\n– STL-Export: rund ein Drittel des Speichers (186 MB statt 525 MB). Bei einer Million Dreiecken 0,3 GB statt 1 GB.\n– STL-Import: weniger als die Hälfte (121 MB statt 270 MB).\n– OBJ-Export: 226 MB statt 588 MB. 3MF-Export: 324 MB statt 612 MB.\n– Verlauf: Ein älterer Schritt hält ein großes Netz in einem Drittel des Speichers (11,5 MB statt 34 MB).\n\nSchneller ist es auch: STL-Export 4-mal, STL-Import 2,5-mal. Die Dateien sind dieselben wie bisher. Der kurze Weg beim Export gilt für Netze, die einzeln stehen und kein Loch dabei haben.\n\nNach dem Import sehr großer Netze öffnet der Knopf „Jetzt vereinfachen“ gleich „Netz vereinfachen“ für das schwerste.",
+      "ar": "إن كنت تعمل مع شبكات مستوردة كبيرة فستلاحظ هذا أكثر من غيرك. القياسات مع 500,000 مثلث لكل شبكة:\n\n– بعد الحفظ، مع إحدى عشرة شبكة كهذه في السجل: تبقى 79 ميغابايت محجوزة بدل 455.\n– تصدير STL: نحو ثلث الذاكرة (186 ميغابايت بدل 525). ومع مليون مثلث 0.3 غيغابايت بدل 1.\n– استيراد STL: أقل من النصف (121 ميغابايت بدل 270).\n– تصدير OBJ: 226 ميغابايت بدل 588. تصدير 3MF: 324 ميغابايت بدل 612.\n– السجل: الخطوة الأقدم تحتفظ بالشبكة الكبيرة في ثلث الذاكرة (11.5 ميغابايت بدل 34).\n\nوهو أسرع أيضًا: تصدير STL أسرع 4 مرات واستيراده 2.5 مرة. الملفات هي نفسها كما كانت. الطريق القصير في التصدير ينطبق على الشبكات المنفصلة التي لا ثقب بينها.\n\nبعد استيراد شبكات كبيرة جدًا يفتح زر «بسّط الآن» أداة «تبسيط الشبكة» لأثقلها."
+    }
+  },
+  {
+    "topic": {
+      "en": "Memory and speed",
+      "de": "Speicher und Tempo",
+      "ar": "الذاكرة والسرعة"
+    },
+    "title": {
+      "en": "Quicker: start page, sketches, scenes and updates",
+      "de": "Schneller: Startseite, Skizzen, Szenen und Updates",
+      "ar": "أسرع: صفحة البداية والرسومات والمشاهد والتحديثات"
+    },
+    "body": {
+      "en": "These are single steps that got faster, not layerling as a whole.\n\n– The start page loads about half as much: 2.1 MB of program code instead of 4.4 MB.\n– Large sketches follow the mouse: dragging beside many construction lines takes 25 ms per step instead of 1.5 s.\n– Moving one body among 500 takes 0.2 ms instead of 7 ms.\n– An update downloads only what has changed, no longer the whole offline copy of up to 129 MB.\n\nThe editor also loads less when it opens.",
+      "de": "Einzelne Schritte sind schneller geworden, nicht layerling insgesamt.\n\n– Die Startseite lädt nur noch etwa halb so viel: 2,1 MB Programmcode statt 4,4 MB.\n– Große Skizzen folgen der Maus: Ziehen neben vielen Hilfslinien braucht 25 ms je Schritt statt 1,5 s.\n– Einen Körper unter 500 zu verschieben, dauert 0,2 ms statt 7 ms.\n– Ein Update lädt nur noch, was sich geändert hat, nicht mehr die ganze Offline-Kopie von bis zu 129 MB.\n\nAuch der Editor lädt beim Öffnen weniger.",
+      "ar": "هذه خطوات منفردة صارت أسرع، وليس layerling ككل.\n\n– صفحة البداية تحمّل نحو النصف: 2.1 ميغابايت من الشيفرة بدل 4.4.\n– الرسومات الكبيرة تتبع المؤشر: السحب بجوار خطوط إنشاء كثيرة يستغرق 25 مللي ثانية لكل خطوة بدل 1.5 ثانية.\n– تحريك جسم واحد بين 500 يستغرق 0.2 مللي ثانية بدل 7.\n– التحديث ينزّل ما تغيّر فقط، لا النسخة غير المتصلة كلها التي تصل إلى 129 ميغابايت.\n\nالمحرر أيضًا يحمّل أقل عند فتحه."
     }
   },
   {
