@@ -109,6 +109,23 @@
   },
   {
     "topic": {
+      "en": "Speed",
+      "de": "Tempo",
+      "ar": "السرعة"
+    },
+    "title": {
+      "en": "The editor opens lighter, large sketches and scenes keep up",
+      "de": "Der Editor öffnet leichter, große Skizzen und Szenen kommen mit",
+      "ar": "المحرر يفتح أخف، والرسومات والمشاهد الكبيرة تواكب"
+    },
+    "body": {
+      "en": "This is about opening the editor and about very large sketches and scenes, not layerling as a whole.\n\nThe tool panels, the sketcher, the checks and most windows now load when you first open them, not with the editor. Opening a design loads 5.8 MB of program code instead of 6.5 MB (2.0 MB instead of 2.2 MB packed for the network).\n\n– Sketches with thousands of lines follow the mouse more smoothly: dragging next to many construction lines no longer waits for every crossing to be looked up again.\n– Moving one body among hundreds, and moving many chosen bodies at a handle, takes a fraction of the time it did.\n– The edge lines of dense meshes, such as knurled grips, are worked out about two and a half times as quickly.\n\nWhat you see and what is saved stay exactly the same.",
+      "de": "Es geht ums Öffnen des Editors und um sehr große Skizzen und Szenen, nicht um layerling insgesamt.\n\nDie Werkzeugfenster, der Skizzierer, die Prüfungen und die meisten Fenster werden jetzt erst geladen, wenn du sie zum ersten Mal öffnest, nicht mit dem Editor. Beim Öffnen eines Entwurfs kommen 5,8 MB Programmcode statt 6,5 MB (gepackt für den Weg durchs Netz 2,0 MB statt 2,2 MB).\n\n– Skizzen mit Tausenden Linien folgen der Maus flüssiger: Beim Ziehen neben vielen Hilfslinien wird nicht mehr jeder Schnittpunkt neu gesucht.\n– Einen Körper unter Hunderten zu verschieben, oder viele gewählte Körper an einem Griff, braucht nur noch einen Bruchteil der Zeit.\n– Die Kantenlinien dichter Netze, etwa gerändelter Griffe, sind etwa zweieinhalbmal so schnell berechnet.\n\nWas du siehst und was gespeichert wird, bleibt genau gleich.",
+      "ar": "يتعلق هذا بفتح المحرر وبالرسومات والمشاهد الكبيرة جدًا، وليس بـ layerling ككل.\n\nتُحمَّل الآن نوافذ الأدوات وأداة الرسم والفحوصات ومعظم النوافذ عند فتحها لأول مرة، لا مع المحرر. فتح تصميم يحمّل 5.8 ميغابايت من كود البرنامج بدلًا من 6.5 ميغابايت (2.0 ميغابايت بدلًا من 2.2 ميغابايت مضغوطةً للنقل عبر الشبكة).\n\n– الرسومات التي فيها آلاف الخطوط تتبع الفأرة بسلاسة أكبر: عند السحب قرب خطوط مساعدة كثيرة لا يُبحث عن كل نقطة تقاطع من جديد.\n– تحريك جسم واحد بين المئات، أو تحريك أجسام مختارة كثيرة من مقبض، يستغرق الآن جزءًا صغيرًا من الوقت السابق.\n– تُحسب خطوط الحواف للشبكات الكثيفة، مثل المقابض المخرّشة، أسرع بنحو مرتين ونصف.\n\nما تراه وما يُحفظ يبقيان كما هما تمامًا."
+    }
+  },
+  {
+    "topic": {
       "en": "Export",
       "de": "Export",
       "ar": "التصدير"
