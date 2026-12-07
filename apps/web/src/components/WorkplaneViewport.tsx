@@ -6945,9 +6945,9 @@ export function WorkplaneViewport({
       const plate = workspaceRef.current.rotationArrowsOnPlate
         ? selectionFrameForShapes(shapesRef.current, selectedIdsRef.current, placementWorkplaneRef.current, true)
         : null;
-      onInteractionActiveChange?.(true);
       // A hidden body picked in the object list is not turned, as at a drag of the arrow.
       const turned = selectedIdsRef.current.filter((id) => !shapesRef.current.find((entry) => entry.id === id)?.hidden);
+      onInteractionActiveChange?.(true);
       turned.forEach((id) => {
         const shape = shapesRef.current.find((entry) => entry.id === id);
         const rotationPatch = rotationPatchForAxis(edit.axis, value);
