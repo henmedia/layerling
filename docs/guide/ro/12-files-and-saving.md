@@ -145,6 +145,8 @@ Proiecția se bazează pe lucrarea de desen a Cadverix-3D de WC3D.
 
 ### Cât filament consumă?
 
+**{{ui:export.keepOverlaps}}:** {{ui:export.keepOverlapsHint}}
+
 Pentru STL, 3MF, OBJ și STEP, caseta {{ui:export.estimateTitle}} arată volumul, greutatea și lungimea de filament de 1,75 mm pentru ce se exportă. Numără ca fișierul: doar corpurile vizibile, cu găurile scăzute, suprapunerile o singură dată. În dreapta alegi filamentul - PLA, PETG, ABS, ASA, TPU sau PA (nailon) - iar greutatea urmează densitatea lui. Volumul este cel al corpului însuși. Greutatea și filamentul sunt o estimare aproximativă pentru un print cu pereți și umplere: setezi {{ui:export.estimateInfillLabel}} (15 % la început) și {{ui:export.estimateWallsLabel}} (2) sub titlu, iar caseta spune ce a numărat și cât ar cântări aceeași piesă plină. Setările propriului slicer decid numărul real, așa că ia-l ca reper: bun pentru a compara proiecte și pentru a vedea dacă ajunge bobina. La 100 % umplere, caseta numără piesa ca plină, limita superioară. Caseta își calculează cifrele când apeși {{ui:export.estimateCalculate}}, așa că fereastra de export se deschide imediat chiar și pentru un model trasat fin.
 
 ### Trimiterea către un slicer

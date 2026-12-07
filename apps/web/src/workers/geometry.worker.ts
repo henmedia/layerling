@@ -14,7 +14,7 @@ import { getManifoldRuntime, setManifoldAssetBase } from "@/lib/editorMeshCore";
 import { packValue, packedTransfer, unpackValue, viewTransfer } from "@/lib/geometryTransfer";
 import { resultMeshes, type GeometryWorkerRequest, type GeometryWorkerResponse } from "@/lib/geometryWorkerTypes";
 import type { HeightColourPlan } from "@/lib/threemfImport";
-import { meshExportFile, type MeshExportFormat } from "@/lib/meshExportFile";
+import { meshExportFile, type MeshExportFormat, type MeshExportOptions } from "@/lib/meshExportFile";
 import { prepareImportedMeshDisplay } from "@/lib/importedMeshDisplay";
 import { meshOffsetPositions } from "@/lib/meshOffset";
 import { openWallPositions, type ShellOpenWall } from "@/lib/shellOpenWall";
@@ -133,8 +133,8 @@ async function handleRequest(event: MessageEvent<GeometryWorkerRequest>) {
       const { blob, exportedCount, skipped } = await exportShapesToStep(shapes);
       result = { text: await blob.text(), exportedCount, skipped };
     } else if (request.task === "meshExport") {
-      const { shapes, format, title, thumbnail } = args as { shapes: WorkplaneShape[]; format: MeshExportFormat; title: string; thumbnail?: Uint8Array };
-      result = await meshExportFile(shapes, format, title, thumbnail);
+      const { shapes, format, title, thumbnail, options } = args as { shapes: WorkplaneShape[]; format: MeshExportFormat; title: string; thumbnail?: Uint8Array; options?: MeshExportOptions };
+      result = await meshExportFile(shapes, format, title, thumbnail, options);
     } else if (request.task === "estimate") {
       const { source } = args as { source: WorkplaneShape[] };
       result = await exportSolidVolume(source);

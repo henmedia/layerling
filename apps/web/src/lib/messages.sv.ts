@@ -5573,6 +5573,8 @@ export const MESSAGES_SV: Partial<Record<MessageKey, string>> = {
   "export.platesAll": "Alla plattor i en fil ({count})",
   "export.platesEach": "En fil per platta (ZIP)",
   "export.platesHint": "En slicer öppnar en fil som en enda platta. För att skriva ut plattorna efter varandra, exportera en fil per platta eller en platta i taget: den hamnar där den första plattan är.",
+  "export.keepOverlaps": "Behåll överlappande kroppar som de är",
+  "export.keepOverlapsHint": "Kroppar som ligger i varandra slås varken ihop eller skärs ur för varandra: var och en kommer hel med i filen. För en fil som du arbetar vidare med i ett annat program. Låt det vara av för utskrift: slicers rapporterar sådana kroppar som fel eller skriver ut överlappet två gånger.",
   "export.scopeTotal": "{count} totalt",
   "export.holesOnlyWarning": "Hål kan inte exporteras för sig – gruppera dem med en solid kropp.",
   "export.hiddenOne": "1 dold del utelämnas. Visa den om den ska följa med.",

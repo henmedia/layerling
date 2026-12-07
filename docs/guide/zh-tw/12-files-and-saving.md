@@ -145,6 +145,8 @@ PDF 依 {{ui:export.drawing.paper}} 中選擇的紙張繪製，A4、A3、US Lett
 
 ### 需要多少線材？
 
+**{{ui:export.keepOverlaps}}:** {{ui:export.keepOverlapsHint}}
+
 對 STL、3MF、OBJ 與 STEP，{{ui:export.estimateTitle}} 方塊會顯示所匯出內容的體積、重量與 1.75 mm 線材長度。它的計算方式與檔案一致：只算可見實體、扣掉孔、重疊只算一次。右側選擇線材——PLA、PETG、ABS、ASA、TPU 或 PA（尼龍）——重量會依其密度而定。體積是實體本身的體積。重量與線材用量是針對帶壁與填充的列印所做的粗略估計：在標題底下設定 {{ui:export.estimateInfillLabel}}（初始 15 %）與 {{ui:export.estimateWallsLabel}}（2），方塊會說明它計算了什麼，以及同一個零件實心時會有多重。實際數字由切片軟體自己的設定決定，所以把它當作參考：適合用來比較設計，也適合判斷線軸夠不夠用。填充 100 % 時，方塊會把零件當成實心計算，這是上限。 框會在你按下 {{ui:export.estimateCalculate}} 時才計算數字，因此即使是精細描摹的模型，匯出視窗也會立即開啟。
 
 ### 傳送到切片軟體

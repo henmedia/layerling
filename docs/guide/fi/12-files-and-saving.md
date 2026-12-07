@@ -145,6 +145,8 @@ Projektio perustuu WC3D:n Cadverix-3D-piirustustyöhön.
 
 ### Kuinka paljon filamenttia kuluu?
 
+**{{ui:export.keepOverlaps}}:** {{ui:export.keepOverlapsHint}}
+
 STL-, 3MF-, OBJ- ja STEP-muodoille ruutu {{ui:export.estimateTitle}} näyttää viedyn kokonaisuuden tilavuuden, painon sekä 1,75 mm:n filamentin pituuden. Se laskee samoin kuin tiedosto: vain näkyvät kappaleet, reiät vähennettyinä ja päällekkäisyydet vain kerran. Oikealta valitset filamentin – PLA, PETG, ABS, ASA, TPU tai PA (nailon) –, ja paino määräytyy sen tiheyden mukaan. Tilavuus on kappaleen oma tilavuus. Paino ja filamenttimäärä ovat karkea arvio seinämillä ja täytöllä tulostettavalle osalle: asetat otsikon alta arvot {{ui:export.estimateInfillLabel}} (aluksi 15 %) ja {{ui:export.estimateWallsLabel}} (2), ja ruutu kertoo, millä arvoilla se laski ja paljonko sama osa painaisi umpinaisena. Viipalointiohjelmasi omat asetukset määräävät todellisen luvun, joten ota tämä suuntaa antavana arviona: se sopii hyvin suunnitelmien vertailuun ja sen arviointiin, riittääkö kela. 100 % täytöllä ruutu laskee osan umpinaisena eli ylärajana. Ruutu laskee lukunsa vasta, kun painat painiketta {{ui:export.estimateCalculate}}, joten vienti-ikkuna avautuu heti myös tiheäksi jäljitetylle mallille.
 
 ### Lähettäminen viipalointiohjelmaan

@@ -145,6 +145,8 @@ La proyección se basa en el trabajo de planos de Cadverix-3D, de WC3D.
 
 ### ¿Cuánto filamento hace falta?
 
+**{{ui:export.keepOverlaps}}:** {{ui:export.keepOverlapsHint}}
+
 En STL, 3MF, OBJ y STEP, el recuadro {{ui:export.estimateTitle}} muestra el volumen, el peso y la longitud de filamento de 1,75 mm de lo que se exporta. Cuenta igual que el archivo: solo los cuerpos visibles, con los orificios restados y los solapamientos una sola vez. A la derecha eliges el filamento: PLA, PETG, ABS, ASA, TPU o PA (nailon); el peso se ajusta a su densidad. El volumen es el del propio cuerpo. El peso y el filamento son una estimación aproximada para una impresión con paredes y relleno: bajo el título ajustas {{ui:export.estimateInfillLabel}} (15 % para empezar) y {{ui:export.estimateWallsLabel}} (2), y el recuadro te dice qué ha contado y cuánto pesaría la misma pieza maciza. Los ajustes de tu laminador deciden la cifra real, así que tómala como orientación: sirve para comparar diseños y para saber si te llegará la bobina. Con un relleno del 100 %, el recuadro cuenta la pieza como maciza, el límite superior. El recuadro calcula sus cifras cuando pulsas {{ui:export.estimateCalculate}}, así que la ventana de exportación se abre al momento incluso con un modelo calcado con mucho detalle.
 
 ### Enviar a un laminador

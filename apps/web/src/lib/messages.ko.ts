@@ -5484,6 +5484,8 @@ export const MESSAGES_KO: Partial<Record<MessageKey, string>> = {
   "export.platesAll": "모든 플레이트를 한 파일로 ({count})",
   "export.platesEach": "플레이트당 한 파일 (ZIP)",
   "export.platesHint": "슬라이서는 파일 하나를 하나의 플레이트로 엽니다. 플레이트를 차례로 출력하려면 플레이트마다 별도 파일로 내보내거나 한 번에 한 플레이트씩 내보내세요. 각 플레이트는 첫 번째 플레이트의 위치에 맞춰 배치됩니다.",
+  "export.keepOverlaps": "겹치는 바디를 그대로 유지",
+  "export.keepOverlapsHint": "서로 겹쳐 있는 바디는 합쳐지지도 서로를 위해 잘리지도 않고, 각각 통째로 파일에 들어갑니다. 다른 프로그램에서 계속 작업할 파일용입니다. 출력용으로는 꺼 두세요. 슬라이서는 이런 바디를 오류로 알리거나 겹친 부분을 두 번 출력합니다.",
   "export.scopeTotal": "총 {count}개",
   "export.holesOnlyWarning": "구멍만 단독으로 내보낼 수는 없습니다. 솔리드 바디와 그룹화하세요.",
   "export.hiddenOne": "숨겨진 부품 1개가 제외됩니다. 함께 내보내려면 다시 표시하세요.",

@@ -5484,6 +5484,8 @@ export const MESSAGES_NB: Partial<Record<MessageKey, string>> = {
   "export.platesAll": "Alle utskriftsplater i én fil ({count})",
   "export.platesEach": "Én fil per utskriftsplate (ZIP)",
   "export.platesHint": "En slicer åpner en fil som én utskriftsplate. For å skrive ut platene etter tur, eksporter én fil per utskriftsplate, eller én plate om gangen: den havner der den første platen ligger.",
+  "export.keepOverlaps": "Behold overlappende legemer som de er",
+  "export.keepOverlapsHint": "Legemer som ligger i hverandre, blir verken slått sammen eller skåret ut for hverandre: hvert kommer helt med i filen. For en fil du jobber videre med i et annet program. La det stå av for utskrift: slicere melder slike legemer som feil eller skriver ut overlappet to ganger.",
   "export.scopeTotal": "{count} totalt",
   "export.holesOnlyWarning": "Hull kan ikke eksporteres alene – grupper dem med et massivt legeme først.",
   "export.hiddenOne": "1 skjult del er utelatt. Vis den hvis den skal være med.",

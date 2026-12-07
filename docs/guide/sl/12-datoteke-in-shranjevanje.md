@@ -145,6 +145,8 @@ Projekcija temelji na risarskem delu programa Cadverix-3D avtorja WC3D.
 
 ### Koliko filamenta to potrebuje?
 
+**{{ui:export.keepOverlaps}}:** {{ui:export.keepOverlapsHint}}
+
 Pri STL, 3MF, OBJ in STEP polje {{ui:export.estimateTitle}} pokaže prostornino, težo in dolžino filamenta (1,75 mm) tistega, kar se izvaža. Šteje se kot v datoteki: samo vidna telesa, luknje odštete, prekrivanja samo enkrat. Desno izbereš filament – PLA, PETG, ABS, ASA, TPU ali PA (najlon) –, teža sledi njegovi gostoti. Prostornina je prostornina samega telesa. Teža in filament sta groba ocena za tisk s stenami in polnilom: pod naslovom nastaviš {{ui:export.estimateInfillLabel}} (na začetku 15 %) in {{ui:export.estimateWallsLabel}} (2), polje pa pove, kaj je štelo in koliko bi tehtal isti del kot poln. Pravo številko določajo nastavitve tvojega rezalnika, zato jo vzemi kot vodilo: dobro je za primerjavo načrtov in za to, ali kolut še zadošča. Pri 100 % polnila polje šteje del kot polnega, kar je zgornja meja. Polje izračuna svoje številke, ko pritisneš {{ui:export.estimateCalculate}}, tako da se okno za izvoz odpre takoj, tudi pri fino obrisanem modelu.
 
 ### Pošiljanje v rezalnik

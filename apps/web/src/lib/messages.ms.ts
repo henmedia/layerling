@@ -5484,6 +5484,8 @@ export const MESSAGES_MS: Partial<Record<MessageKey, string>> = {
   "export.platesAll": "Semua platform dalam satu fail ({count})",
   "export.platesEach": "Satu fail bagi setiap platform (ZIP)",
   "export.platesHint": "Slicer membuka fail sebagai satu platform. Untuk mencetak platform satu demi satu, eksport satu fail bagi setiap platform, atau eksport satu platform pada satu masa: ia akan diletakkan di lokasi platform pertama.",
+  "export.keepOverlaps": "Kekalkan jasad bertindih seadanya",
+  "export.keepOverlapsHint": "Jasad yang berada di dalam satu sama lain tidak digabungkan dan tidak dipotong untuk satu sama lain: setiap satu masuk ke dalam fail sepenuhnya. Untuk fail yang anda teruskan kerja dalam program lain. Biarkan dimatikan untuk mencetak: slicer melaporkan jasad sebegini sebagai ralat atau mencetak pertindihan dua kali.",
   "export.scopeTotal": "{count} keseluruhan",
   "export.holesOnlyWarning": "Lubang tidak boleh dieksport secara berasingan – kumpulkannya dengan badan padu terlebih dahulu.",
   "export.hiddenOne": "1 bahagian tersembunyi tidak disertakan. Paparkannya jika mahu disertakan.",

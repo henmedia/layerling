@@ -5259,6 +5259,8 @@ export const MESSAGES_DA: Partial<Record<MessageKey, string>> = {
   "export.platesAll": "Alle plader i én fil ({count})",
   "export.platesEach": "Én fil pr. plade (ZIP)",
   "export.platesHint": "En slicer åbner en fil som én plade. For at printe pladerne efter hinanden eksporteres én fil pr. plade, eller én plade ad gangen: den lander, hvor den første plade er.",
+  "export.keepOverlaps": "Behold overlappende legemer, som de er",
+  "export.keepOverlapsHint": "Legemer, der ligger i hinanden, bliver hverken samlet eller skåret ud for hinanden: hvert kommer helt med i filen. Til en fil, du arbejder videre med i et andet program. Lad det være slået fra til print: slicere melder sådanne legemer som fejl eller printer overlappet to gange.",
   "export.scopeTotal": "{count} i alt",
   "export.holesOnlyWarning": "Huller kan ikke eksporteres alene – gruppér dem med en solid form.",
   "export.hiddenOne": "1 skjult del udelades. Vis den hvis den skal med.",

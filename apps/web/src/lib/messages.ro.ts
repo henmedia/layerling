@@ -5484,6 +5484,8 @@ export const MESSAGES_RO: Partial<Record<MessageKey, string>> = {
   "export.platesAll": "Toate platformele într-un singur fișier ({count})",
   "export.platesEach": "Un fișier pe platformă (ZIP)",
   "export.platesHint": "Un slicer deschide un fișier ca pe o singură platformă. Pentru a printa platformele una după alta, exportă un fișier pe platformă sau câte o platformă pe rând: ajunge unde se află prima platformă.",
+  "export.keepOverlaps": "Păstrează corpurile suprapuse așa cum sunt",
+  "export.keepOverlapsHint": "Corpurile aflate unul în altul nu sunt nici unite, nici decupate unul pentru celălalt: fiecare intră întreg în fișier. Pentru un fișier cu care lucrezi mai departe în alt program. Lasă oprit pentru imprimare: slicerele raportează astfel de corpuri ca erori sau imprimă suprapunerea de două ori.",
   "export.scopeTotal": "{count} în total",
   "export.holesOnlyWarning": "Găurile nu pot fi exportate singure – grupează-le te rog cu un corp solid.",
   "export.hiddenOne": "O piesă ascunsă este omisă. Arat-o dacă trebuie să fie inclusă.",

@@ -145,6 +145,8 @@ Projeksjonen bygger på tegningsarbeidet i Cadverix-3D av WC3D.
 
 ### Hvor mye filament går med?
 
+**{{ui:export.keepOverlaps}}:** {{ui:export.keepOverlapsHint}}
+
 For STL, 3MF, OBJ og STEP viser boksen {{ui:export.estimateTitle}} volum, vekt og lengde av 1,75 mm filament for det som eksporteres. Den teller på samme måte som filen: bare synlige legemer, hull trukket fra, og overlappinger bare én gang. Til høyre velger du filamentet – PLA, PETG, ABS, ASA, TPU eller PA (nylon) – og vekten følger tettheten til materialet. Volumet er legemets eget. Vekt og filamentlengde er et grovt anslag for en utskrift med vegger og fyll: du stiller inn {{ui:export.estimateInfillLabel}} (15 % fra start) og {{ui:export.estimateWallsLabel}} (2) under overskriften, og boksen forteller hva den regnet med og hva den samme delen ville veid massiv. Innstillingene i sliceren din avgjør det virkelige tallet, så ta det som en rettesnor: fint til å sammenligne design og til å se om spolen holder. Ved 100 % fyll regner boksen delen som massiv, som en øvre grense. Boksen regner ut tallene når du trykker på {{ui:export.estimateCalculate}}, slik at eksportvinduet åpner seg med én gang selv for en svært detaljert modell.
 
 ### Sende til en slicer

@@ -14,7 +14,7 @@ import { gridfinityHasLabelText } from "@/lib/gridfinityGeometry";
 import { rememberPreparedDisplay } from "@/lib/importedMeshDisplay";
 import { getLanguage, t } from "@/lib/i18n";
 import type { HeightColourPlan } from "@/lib/threemfImport";
-import type { MeshExportFile, MeshExportFormat } from "@/lib/meshExportFile";
+import type { MeshExportFile, MeshExportFormat, MeshExportOptions } from "@/lib/meshExportFile";
 import type { ModelSplitPlane } from "@/lib/modelSplit";
 import type { SplitConnectorOptions } from "@/lib/splitConnectors";
 import { meshOffsetPositions, type MeshOffsetResult } from "@/lib/meshOffset";
@@ -517,12 +517,12 @@ export async function exportShapesToStepOffThread(shapes: readonly WorkplaneShap
  * the file had been picked. A design with text in it is written on the page, where the fonts are; so is one the
  * worker fails on, so an export never goes wrong only because it was moved.
  */
-export async function meshExportFileOffThread(shapes: readonly WorkplaneShape[], format: MeshExportFormat, title: string, thumbnail?: Uint8Array): Promise<MeshExportFile> {
-  const onPage = async () => (await import("@/lib/meshExportFile")).meshExportFile([...shapes], format, title, thumbnail);
+export async function meshExportFileOffThread(shapes: readonly WorkplaneShape[], format: MeshExportFormat, title: string, thumbnail?: Uint8Array, options: MeshExportOptions = {}): Promise<MeshExportFile> {
+  const onPage = async () => (await import("@/lib/meshExportFile")).meshExportFile([...shapes], format, title, thumbnail, options);
   if (containsText(shapes)) return onPage();
   const timedOut = new Error(t("status.computeTimedOut"));
   try {
-    return await runGeometryTask<MeshExportFile>("meshExport", { shapes: [...shapes], format, title, thumbnail }, onPage, () => {
+    return await runGeometryTask<MeshExportFile>("meshExport", { shapes: [...shapes], format, title, thumbnail, options }, onPage, () => {
       throw timedOut;
     });
   } catch (error) {

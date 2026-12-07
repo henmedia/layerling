@@ -2913,6 +2913,7 @@ export const tools = [
         lines: { type: "string", enum: ["edges", "hidden", "outline", "mesh"], description: "For view current: the edges one sees (default), those and the hidden ones as thin dashed lines, only the outline, or mesh: every triangle edge one sees, the mesh the bodies are printed from (Discussion #2103), as thin lines - busy on round parts; a design with more than 60,000 such edges fails with a message." },
         ids: { type: "array", items: { type: "string" }, description: "Objects to export. Defaults to the whole design." },
         plate: { type: "number", description: "With several build plates (layerling_build_plates): only the objects on this plate, counted from 1, moved onto the first plate's spot as the export window writes one plate. ids then limit it further." },
+        keepOverlaps: { type: "boolean", description: "For stl, 3mf and obj: true writes every body whole, as the export window's \"Keep overlapping bodies as they are\": bodies that lie in each other are neither merged nor cut for each other's colour (loose holes still cut). For a file to work on in another program; a slicer reports such bodies as errors. Defaults to false." },
         path: { type: "string", description: "Where to write the file, e.g. C:/print/part.stl. Directories are made as needed. Omit it to get the file as base64." },
       },
     },

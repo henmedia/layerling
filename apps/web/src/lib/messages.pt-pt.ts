@@ -5484,6 +5484,8 @@ export const MESSAGES_PT_PT: Partial<Record<MessageKey, string>> = {
   "export.platesAll": "Todas as bases num único ficheiro ({count})",
   "export.platesEach": "Um ficheiro por base (ZIP)",
   "export.platesHint": "Um programa de preparação da impressão abre um ficheiro como uma única base. Para imprimir as bases uma após outra, exporta um ficheiro por base ou uma base de cada vez: esta é colocada na posição da primeira base.",
+  "export.keepOverlaps": "Manter os corpos sobrepostos como estão",
+  "export.keepOverlapsHint": "Os corpos que ficam um dentro do outro não são unidos nem recortados um para o outro: cada um entra inteiro no ficheiro. Para um ficheiro com que continua a trabalhar noutro programa. Deixe desligado para imprimir: os fatiadores indicam esses corpos como erros ou imprimem a sobreposição duas vezes.",
   "export.scopeTotal": "{count} no total",
   "export.holesOnlyWarning": "As formas de corte não podem ser exportadas isoladamente; agrupa-as com um sólido.",
   "export.hiddenOne": "1 peça oculta será excluída. Mostra-a se a quiseres incluir.",

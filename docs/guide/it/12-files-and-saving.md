@@ -145,6 +145,8 @@ La proiezione si basa sul lavoro di disegno di Cadverix-3D di WC3D.
 
 ### Quanto filamento serve?
 
+**{{ui:export.keepOverlaps}}:** {{ui:export.keepOverlapsHint}}
+
 Per i formati STL, 3MF, OBJ e STEP, il riquadro {{ui:export.estimateTitle}} mostra volume, peso e lunghezza del filamento da 1,75 mm necessario per ciò che viene esportato. Il calcolo segue il contenuto del file: solo i corpi visibili, con i fori sottratti e le sovrapposizioni conteggiate una volta sola. A destra scegli il materiale — PLA, PETG, ABS, ASA, TPU o PA (nylon) — e il peso viene calcolato in base alla sua densità. Il volume corrisponde a quello del corpo. Peso e lunghezza del filamento sono stime approssimative per una stampa con pareti e riempimento: sotto l’intestazione imposti {{ui:export.estimateInfillLabel}} (15% come valore iniziale) e {{ui:export.estimateWallsLabel}} (2); il riquadro indica cosa è stato conteggiato e quanto peserebbe lo stesso pezzo se fosse pieno. Le impostazioni dello slicer determinano il valore effettivo, quindi considera questa stima come un riferimento utile per confrontare i progetti e valutare se il filamento sulla bobina sarà sufficiente. Con un riempimento al 100%, il riquadro considera il pezzo pieno: è il limite massimo. Il riquadro calcola i suoi numeri quando premi {{ui:export.estimateCalculate}}, così la finestra di esportazione si apre subito anche per un modello ricalcato finemente.
 
 ### Inviare a uno slicer

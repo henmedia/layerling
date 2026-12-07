@@ -5502,6 +5502,8 @@ export const MESSAGES_NL: Record<MessageKey, string> = {
   "export.platesAll": "Alle platen in één bestand ({count})",
   "export.platesEach": "Eén bestand per plaat (ZIP)",
   "export.platesHint": "Een slicer opent een bestand als één plaat. Om de platen na elkaar te printen, exporteer je één bestand per plaat, of één plaat tegelijk: die komt waar de eerste plaat staat.",
+  "export.keepOverlaps": "Overlappende lichamen laten zoals ze zijn",
+  "export.keepOverlapsHint": "Lichamen die in elkaar liggen, worden niet samengevoegd en niet voor elkaar uitgesneden: elk komt heel in het bestand. Voor een bestand waarmee je in een ander programma verder werkt. Laat het uit voor printen: slicers melden zulke lichamen als fouten of printen de overlap dubbel.",
   "export.scopeTotal": "{count} in totaal",
   "export.holesOnlyWarning": "Gaten kunnen niet los worden geëxporteerd – groepeer ze met een massief lichaam.",
   "export.hiddenOne": "1 verborgen onderdeel wordt weggelaten. Toon het als het mee moet.",

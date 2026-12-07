@@ -5484,6 +5484,8 @@ export const MESSAGES_TR: Partial<Record<MessageKey, string>> = {
   "export.platesAll": "Tüm tablalar tek dosyada ({count})",
   "export.platesEach": "Her tabla için bir dosya (ZIP)",
   "export.platesHint": "Dilimleyici bir dosyayı tek bir tabla olarak açar. Tablaları sırayla yazdırmak için her tabla için ayrı dosya veya her seferinde bir tabla dışa aktarın: her biri ilk tablanın konumuna yerleşir.",
+  "export.keepOverlaps": "Çakışan gövdeleri olduğu gibi bırak",
+  "export.keepOverlapsHint": "İç içe duran gövdeler ne birleştirilir ne de birbirleri için kesilir: her biri dosyaya bütün olarak girer. Başka bir programda üzerinde çalışmaya devam ettiğiniz bir dosya için. Baskı için kapalı bırakın: dilimleyiciler böyle gövdeleri hata olarak bildirir veya çakışan kısmı iki kez basar.",
   "export.scopeTotal": "{count} toplam",
   "export.holesOnlyWarning": "Delikler tek başına dışa aktarılamaz – lütfen onları katı bir gövdeyle grupla.",
   "export.hiddenOne": "1 gizli parça dışarıda bırakılıyor. Dahil olması gerekiyorsa göster.",

@@ -5484,6 +5484,8 @@ export const MESSAGES_FI: Partial<Record<MessageKey, string>> = {
   "export.platesAll": "Kaikki alustat yhdessä tiedostossa ({count})",
   "export.platesEach": "Yksi tiedosto alustaa kohden (ZIP)",
   "export.platesHint": "Viipalointiohjelma avaa yhden tiedoston yhtenä alustana. Jos haluat tulostaa alustat peräkkäin, vie yksi tiedosto alustaa kohden tai yksi alusta kerrallaan: se asettuu ensimmäisen alustan kohdalle.",
+  "export.keepOverlaps": "Säilytä päällekkäiset kappaleet sellaisinaan",
+  "export.keepOverlapsHint": "Sisäkkäin olevia kappaleita ei yhdistetä eikä leikata toistensa kohdalta: jokainen menee tiedostoon kokonaisena. Tiedostolle, jonka kanssa jatkat toisessa ohjelmassa. Jätä pois päältä tulostusta varten: viipaloijat ilmoittavat tällaiset kappaleet virheinä tai tulostavat päällekkäisen kohdan kahdesti.",
   "export.scopeTotal": "Yhteensä {count}",
   "export.holesOnlyWarning": "Reikiä ei voi viedä sellaisenaan – ryhmitä ne kiinteän kappaleen kanssa.",
   "export.hiddenOne": "1 piilotettu osa jää pois. Tuo se näkyviin, jos sen pitäisi tulla mukaan.",

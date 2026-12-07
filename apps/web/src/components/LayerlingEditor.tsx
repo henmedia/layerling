@@ -4143,6 +4143,11 @@ export function LayerlingEditor({
   /** The cookie cutter's panel (#982): what it is made from and the settings it is built with, kept for the next cutter. */
   const [cookieCutterTool, setCookieCutterTool] = useState<(CookieCutterSettings & { targetIds: string[]; busy: boolean; error: string | null }) | null>(null);
   const [simplifyToolId, setSimplifyToolId] = useState<string | null>(null);
+  // "Keep overlapping bodies as they are" in the export window (#2489): off for every design that is opened, as a
+  // file made so is not one to print.
+  const [exportKeepOverlaps, setExportKeepOverlaps] = useState(false);
+  const exportKeepOverlapsRef = useRef(exportKeepOverlaps);
+  exportKeepOverlapsRef.current = exportKeepOverlaps;
   /** The window for fonts of one's own (#customFonts), opened from a text's font select. */
   const [fontManagerOpen, setFontManagerOpen] = useState(false);
   // A font that came or went changes the font select and maybe the letters drawn: draw again.
@@ -21530,7 +21535,8 @@ export function LayerlingEditor({
           return { format, view: svgView, fileName: projectExportFileName(projectName, "svg"), bytes: svgBytes.length, ...(outlines === undefined ? {} : { outlines }), ...(fellBack ? { fellBack } : {}), base64: btoa(svgBinary) };
         }
         // Made in the worker, as the export window's file is (meshExportFile).
-        const { bytes, bodies, triangles, merged, failed, splinters } = await meshExportFileOffThread(visible, format, projectName, await exportThumbnail(format, scoped));
+        // keepOverlaps: the export window's "Keep overlapping bodies as they are" (#2489).
+        const { bytes, bodies, triangles, merged, failed, splinters } = await meshExportFileOffThread(visible, format, projectName, await exportThumbnail(format, scoped), { keepOverlaps: params.keepOverlaps === true });
         let binary = "";
         for (let index = 0; index < bytes.length; index += 8192) binary += String.fromCharCode(...bytes.subarray(index, index + 8192));
         return {
@@ -22256,7 +22262,7 @@ export function LayerlingEditor({
     // Awaited, so "One file per plate" (#456) writes the plates one after the other.
     // Loose holes cut the bodies they reach first (#203), a group keeps its parts' colours in 3MF and OBJ (#153) and a
     // painted body its paint: all of it in the worker (meshExportFile), so the editor stays free while the file is made.
-    await meshExportFileOffThread(sourceShapes, format, exportName.trim() || projectName, await exportThumbnail(format, source.shapes))
+    await meshExportFileOffThread(sourceShapes, format, exportName.trim() || projectName, await exportThumbnail(format, source.shapes), { keepOverlaps: exportKeepOverlapsRef.current })
       .then(async ({ bytes, merged: verschmolzen, failed: gescheitert, splinters }) => {
         if (format === "stl") {
           await writeExport(projectExportFileName(exportName, "stl"), bytes, "model/stl");
@@ -25742,6 +25748,7 @@ export function LayerlingEditor({
           plateScope={buildPlates.count > 1 && !exportSelectionScoped && !historyViewState
             ? { plates: buildPlates.plates.map((plate) => plate.label), names: buildPlates.plates.map((plate) => plate.name), value: buildPlates.exportPlate, onChange: buildPlates.setExportPlate }
             : null}
+          keepOverlaps={{ value: exportKeepOverlaps, onChange: setExportKeepOverlaps }}
           selectionLeavesOut={exportSelectionScoped && exportSelectedVisibleCount < exportVisibleCount ? { selected: selectedShapes.length, total: exportVisibleCount } : null}
           onSelectAll={selectAllVisible}
           onlyHoles={exportHolesOnly}

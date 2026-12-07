@@ -5501,6 +5501,8 @@ export const MESSAGES_DE: Record<MessageKey, string> = {
   "export.platesAll": "Alle Platten in einer Datei ({count})",
   "export.platesEach": "Je Platte eine Datei (ZIP)",
   "export.platesHint": "Ein Slicer öffnet eine Datei als eine Platte. Um die Platten nacheinander zu drucken, je Platte eine Datei exportieren oder eine Platte nach der anderen: Sie landet an der Stelle der ersten Platte.",
+  "export.keepOverlaps": "Überlappende Körper unverändert lassen",
+  "export.keepOverlapsHint": "Körper, die ineinander liegen, werden weder vereint noch füreinander ausgeschnitten: Jeder kommt ganz in die Datei. Für eine Datei, mit der du in einem anderen Programm weiterarbeitest. Zum Drucken aus lassen: Slicer melden solche Körper als Fehler oder drucken die Überlappung doppelt.",
   "export.scopeTotal": "{count} insgesamt",
   "export.holesOnlyWarning": "Aussparungen können nicht einzeln exportiert werden – bitte mit einem Körper gruppieren.",
   "export.hiddenOne": "1 ausgeblendetes Teil kommt nicht mit. Blende es ein, wenn es dabei sein soll.",

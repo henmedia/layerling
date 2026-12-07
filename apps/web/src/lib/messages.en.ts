@@ -5502,6 +5502,8 @@ export const MESSAGES_EN = {
   "export.platesAll": "All plates in one file ({count})",
   "export.platesEach": "One file per plate (ZIP)",
   "export.platesHint": "A slicer opens a file as one plate. To print the plates one after another, export one file per plate, or one plate at a time: it lands where the first plate is.",
+  "export.keepOverlaps": "Keep overlapping bodies as they are",
+  "export.keepOverlapsHint": "Bodies that lie in each other are neither joined nor cut out for each other: each goes into the file whole. For a file you go on working with in another program. Leave it off for printing: slicers report such bodies as errors or print the overlap twice.",
   "export.scopeTotal": "{count} total",
   "export.holesOnlyWarning": "Holes cannot be exported on their own – please group them with a solid body.",
   "export.hiddenOne": "1 hidden part is left out. Show it if it should come along.",

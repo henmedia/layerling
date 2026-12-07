@@ -146,6 +146,8 @@ A projeção baseia-se no trabalho de desenho do Cadverix-3D da WC3D.
 
 ### Quanto filamento gasta?
 
+**{{ui:export.keepOverlaps}}:** {{ui:export.keepOverlapsHint}}
+
 Para STL, 3MF, OBJ e STEP, a caixa {{ui:export.estimateTitle}} mostra o volume, o peso e o comprimento de filamento de 1,75 mm do que é exportado. Faz as contas como o ficheiro: apenas corpos visíveis, furos subtraídos e sobreposições contadas uma só vez. À direita escolhes o filamento — PLA, PETG, ABS, ASA, TPU ou PA (nylon) — e o peso segue a respetiva densidade. O volume é o do próprio corpo. O peso e o filamento são uma estimativa aproximada para uma impressão com paredes e enchimento: defines {{ui:export.estimateInfillLabel}} (15 % de início) e {{ui:export.estimateWallsLabel}} (2) abaixo do título, e a caixa indica o que contou e quanto pesaria a mesma peça maciça. São as definições do teu próprio slicer que determinam o valor real, por isso encara-o como uma referência: útil para comparar projetos e para saber se a bobina chega. Com 100 % de enchimento, a caixa considera a peça maciça, o limite máximo. A caixa calcula os valores quando primes {{ui:export.estimateCalculate}}, para que a janela de exportação abra de imediato mesmo num modelo com traçado fino.
 
 ### Enviar para um slicer

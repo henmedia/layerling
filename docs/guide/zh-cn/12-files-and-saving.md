@@ -145,6 +145,8 @@ PDF 按 {{ui:export.drawing.paper}} 中选择的纸张绘制，A4、A3、US Lett
 
 ### 需要多少耗材？
 
+**{{ui:export.keepOverlaps}}:** {{ui:export.keepOverlapsHint}}
+
 对 STL、3MF、OBJ 和 STEP，{{ui:export.estimateTitle}} 框会显示所导出内容的体积、重量和 1.75 mm 耗材长度。它的计算方式与文件一致：只算可见实体，减去孔，重叠只算一次。右侧选择耗材——PLA、PETG、ABS、ASA、TPU 或 PA（尼龙）——重量随其密度变化。体积是实体本身的体积。重量和耗材是按带壁和填充的打印做出的粗略估计：在标题下设置 {{ui:export.estimateInfillLabel}}（初始为 15 %）和 {{ui:export.estimateWallsLabel}}（2），框里会说明它计算了什么，以及同一个零件实心时会有多重。真正的数字由切片软件自己的设置决定，所以把它当作参考：适合比较设计，也适合判断线轴够不够用。填充为 100 % 时，框会把零件当作实心计算，这是上限。 框会在你按下 {{ui:export.estimateCalculate}} 时才计算数字，因此即使是精细描摹的模型，导出窗口也会立即打开。
 
 ### 发送到切片软件

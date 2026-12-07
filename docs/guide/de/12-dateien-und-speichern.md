@@ -145,6 +145,8 @@ Die Projektion beruht auf der Zeichnungsarbeit von Cadverix-3D von WC3D.
 
 ### Wie viel Filament braucht das?
 
+**{{ui:export.keepOverlaps}}:** {{ui:export.keepOverlapsHint}}
+
 Bei STL, 3MF, OBJ und STEP zeigt das Feld {{ui:export.estimateTitle}} Volumen, Gewicht und Filamentlänge (1,75 mm) dessen, was exportiert wird. Gezählt wird wie in der Datei: nur sichtbare Körper, Aussparungen abgezogen, Überlappungen nur einmal. Rechts wählst du das Filament – PLA, PETG, ABS, ASA, TPU oder PA (Nylon) –, das Gewicht folgt seiner Dichte. Das Volumen ist das des Körpers. Gewicht und Filament sind eine grobe Schätzung für einen Druck mit Wänden und Füllung: Unter der Überschrift stellst du die {{ui:export.estimateInfillLabel}} (zu Beginn 15 %) und die {{ui:export.estimateWallsLabel}} (2) ein, und das Feld sagt, was es gezählt hat und wie viel dasselbe Teil massiv wöge. Die Einstellungen deines Slicers entscheiden über die echte Zahl, nimm sie also als Richtwert, gut zum Vergleichen von Entwürfen und dafür, ob die Rolle noch reicht. Bei 100 % Füllung zählt das Feld das Teil als massiv, die Obergrenze und taugt gut zum Vergleichen und dafür, ob die Rolle noch reicht. Das Feld rechnet erst, wenn du auf {{ui:export.estimateCalculate}} drückst, damit sich das Export-Fenster auch bei einem fein nachgezeichneten Modell sofort öffnet.
 
 ### An einen Slicer senden

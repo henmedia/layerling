@@ -5432,6 +5432,8 @@ export const MESSAGES_PL: Partial<Record<MessageKey, string>> = {
   "export.platesAll": "Wszystkie stoły w jednym pliku ({count})",
   "export.platesEach": "Jeden plik na stół (ZIP)",
   "export.platesHint": "Slicer otwiera plik jako jeden stół. Aby drukować stoły po kolei, wyeksportuj jeden plik na stół albo jeden stół naraz: trafia w miejsce pierwszego stołu.",
+  "export.keepOverlaps": "Pozostaw nakładające się bryły bez zmian",
+  "export.keepOverlapsHint": "Bryły leżące w sobie nie są łączone ani wycinane dla siebie nawzajem: każda trafia do pliku w całości. Dla pliku, z którym pracujesz dalej w innym programie. Do druku zostaw wyłączone: slicery zgłaszają takie bryły jako błędy albo drukują nakładkę dwa razy.",
   "export.scopeTotal": "Razem: {count}",
   "export.holesOnlyWarning": "Otworów nie można eksportować samodzielnie, zgrupuj je z bryłą.",
   "export.hiddenOne": "1 ukryta część zostanie pominięta. Pokaż ją, jeśli ma się znaleźć w pliku.",

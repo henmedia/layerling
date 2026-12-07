@@ -34,9 +34,19 @@ export type MeshExportFile = {
  * One function for the export window and the bridge, so that it can run in the geometry worker
  * (meshExportFileOffThread in lib/geometryWorker.ts): on the page it held the editor for seconds on a large design.
  */
-export async function meshExportFile(shapes: readonly WorkplaneShape[], format: MeshExportFormat, title: string, thumbnail?: Uint8Array): Promise<MeshExportFile> {
-  return (await importedMeshesExportFile(shapes, format, title, thumbnail)) ?? joinedMeshExportFile(shapes, format, title, thumbnail);
+export async function meshExportFile(shapes: readonly WorkplaneShape[], format: MeshExportFormat, title: string, thumbnail?: Uint8Array, options: MeshExportOptions = {}): Promise<MeshExportFile> {
+  return (await importedMeshesExportFile(shapes, format, title, thumbnail, options)) ?? joinedMeshExportFile(shapes, format, title, thumbnail, options);
 }
+
+export type MeshExportOptions = {
+  /**
+   * "Keep overlapping bodies as they are" in the export window (#2489): bodies that lie in each other are neither
+   * joined nor cut for each other's colour, each goes into the file whole, in the order of the design. For a file
+   * that is worked on in another program; a slicer reports such bodies as errors or prints the overlap twice.
+   * Loose holes still cut, and a painted body or a group in its parts' colours keeps its colours.
+   */
+  keepOverlaps?: boolean;
+};
 
 /** As meshBounds reads them off a mesh's corners: a corner that is not a number is left out, none at all gives null. */
 function soupBounds(positions: Float64Array): ExportBounds | null {
@@ -62,7 +72,7 @@ function soupBounds(positions: Float64Array): ExportBounds | null {
  * a taper, a twist or a slope, which move its corners first), or bodies that touch. Nothing is cut and nothing
  * joined then, so a file is these triangles.
  */
-function standaloneImportedMeshes(shapes: readonly WorkplaneShape[]): Array<{ shape: WorkplaneShape; positions: Float64Array; reversed: boolean }> | null {
+function standaloneImportedMeshes(shapes: readonly WorkplaneShape[], keepOverlaps = false): Array<{ shape: WorkplaneShape; positions: Float64Array; reversed: boolean }> | null {
   const bodies = shapes.filter((shape) => !isNonSolidShape(shape));
   if (bodies.length === 0 || bodies.some((shape) => shape.hole)) return null;
   const soups: Array<{ shape: WorkplaneShape; positions: Float64Array; reversed: boolean }> = [];
@@ -72,9 +82,10 @@ function standaloneImportedMeshes(shapes: readonly WorkplaneShape[]): Array<{ sh
     const positions = importedMeshWorldPositions(shape);
     if (!positions) return null;
     soups.push({ shape, positions, reversed: mirroredAxisCount(shape) % 2 === 1 });
-    bounds.push(soupBounds(positions));
+    if (!keepOverlaps) bounds.push(soupBounds(positions));
   }
-  if (overlappingExportClusters(bounds).some((cluster) => cluster.length > 1)) return null;
+  // Kept as they are, bodies that touch are written like bodies that stand apart.
+  if (!keepOverlaps && overlappingExportClusters(bounds).some((cluster) => cluster.length > 1)) return null;
   return soups;
 }
 
@@ -84,8 +95,8 @@ function standaloneImportedMeshes(shapes: readonly WorkplaneShape[]): Array<{ sh
  * without that way's array for every corner and every triangle: for a mesh of half a million triangles those took
  * half a gigabyte while the file was made. Null for anything else (standaloneImportedMeshes).
  */
-export function importedMeshesStlFile(shapes: readonly WorkplaneShape[]): MeshExportFile | null {
-  const soups = standaloneImportedMeshes(shapes);
+export function importedMeshesStlFile(shapes: readonly WorkplaneShape[], options: MeshExportOptions = {}): MeshExportFile | null {
+  const soups = standaloneImportedMeshes(shapes, options.keepOverlaps);
   if (!soups) return null;
   return {
     bytes: new Uint8Array(exportTriangleSoupsToStl(soups)),
@@ -105,14 +116,15 @@ export function importedMeshesStlFile(shapes: readonly WorkplaneShape[]): MeshEx
  *
  * The long way writes bodies of several colours colour by colour, in the order the colours first come; so does this.
  */
-export async function importedMeshesExportFile(shapes: readonly WorkplaneShape[], format: MeshExportFormat, title: string, thumbnail?: Uint8Array): Promise<MeshExportFile | null> {
-  if (format === "stl") return importedMeshesStlFile(shapes);
+export async function importedMeshesExportFile(shapes: readonly WorkplaneShape[], format: MeshExportFormat, title: string, thumbnail?: Uint8Array, options: MeshExportOptions = {}): Promise<MeshExportFile | null> {
+  if (format === "stl") return importedMeshesStlFile(shapes, options);
   const solids = shapes.filter((shape) => !isNonSolidShape(shape));
   if (solids.some((shape) => shape.paint?.length || shape.groupedShapes?.length)) return null;
-  const soups = standaloneImportedMeshes(shapes);
+  const soups = standaloneImportedMeshes(shapes, options.keepOverlaps);
   if (!soups) return null;
   const colours = exportColorGroups(soups.map(({ shape }) => resolvedExportColor(shape)));
-  const ordered = colours.length > 1 ? colours.flat().map((index) => soups[index]) : soups;
+  // Kept as they are, the bodies stay in the order of the design, as the long way leaves them then.
+  const ordered = colours.length > 1 && !options.keepOverlaps ? colours.flat().map((index) => soups[index]) : soups;
   const bodies = ordered.map(({ shape, positions, reversed }): ExportSoup => ({
     // The name the long way's mesh carries (meshForShape), which a 3MF replaces by the body's own where it has one.
     name: format === "3mf" && shape.name ? shape.name : shape.name.replace(/[^a-z0-9_-]+/gi, "_") || "shape",
@@ -134,9 +146,12 @@ export async function importedMeshesExportFile(shapes: readonly WorkplaneShape[]
 }
 
 /** The long way, for every format and every body: see meshExportFile. */
-export async function joinedMeshExportFile(shapes: readonly WorkplaneShape[], format: MeshExportFormat, title: string, thumbnail?: Uint8Array): Promise<MeshExportFile> {
+export async function joinedMeshExportFile(shapes: readonly WorkplaneShape[], format: MeshExportFormat, title: string, thumbnail?: Uint8Array, options: MeshExportOptions = {}): Promise<MeshExportFile> {
   const { solids: cutSolids, meshes, cut: wasCut, holeCutsFailed } = await exportBodiesWithLooseHoles(shapes, { painted: format !== "stl" });
-  const joined = await (format === "stl" ? unionOverlappingExportMeshes(cutSolids, meshes, wasCut) : colorSeparatedExportMeshes(cutSolids, meshes, wasCut));
+  const joined = options.keepOverlaps
+    // Each body whole, as it is drawn and as its loose holes left it: nothing joined, nothing cut for another's colour.
+    ? { meshes, quellen: meshes.map((_, index) => index), verschmolzen: 0, gescheitert: 0, splinters: 0 }
+    : await (format === "stl" ? unionOverlappingExportMeshes(cutSolids, meshes, wasCut) : colorSeparatedExportMeshes(cutSolids, meshes, wasCut));
   const partFaceColors = (mesh: MeshData, sourceIndex: number) => {
     const source = cutSolids[sourceIndex];
     const painted = paintedExportFaceColors(mesh, source);

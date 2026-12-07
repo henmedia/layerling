@@ -145,6 +145,8 @@ PDF 또는 SVG 아래에서 {{ui:export.drawing.number}}, {{ui:export.drawing.re
 
 ### 필라멘트가 얼마나 들까요?
 
+**{{ui:export.keepOverlaps}}:** {{ui:export.keepOverlapsHint}}
+
 STL, 3MF, OBJ, STEP 형식에서는 {{ui:export.estimateTitle}} 상자에 내보내는 대상의 부피, 무게, 1.75 mm 필라멘트 길이가 표시됩니다. 파일에 들어가는 기준과 동일하게 보이는 바디만 계산하고, 구멍을 빼며, 겹치는 부분은 한 번만 계산합니다. 오른쪽에서 PLA, PETG, ABS, ASA, TPU, PA(나일론) 중 필라멘트를 고르면 그 밀도에 따라 무게가 계산됩니다. 부피는 바디 자체의 부피입니다. 무게와 필라멘트 길이는 외벽과 채움(인필)을 고려한 대략적인 추정치입니다. 제목 아래에서 {{ui:export.estimateInfillLabel}}(기본값 15 %)과 {{ui:export.estimateWallsLabel}}(기본값 2)을 설정하면, 상자가 계산에 사용한 조건과 같은 부품을 속이 꽉 차게 출력했을 때의 무게를 함께 보여 줍니다. 실제 수치는 사용 중인 슬라이서의 설정에 따라 달라지므로, 디자인끼리 비교하거나 남은 스풀로 출력이 가능할지 가늠하는 참고용으로 활용하세요. 채움 밀도를 100 %로 두면 부품을 완전한 솔리드로 계산하여 최댓값을 보여 줍니다. 정교한 모델에서도 내보내기 창이 즉시 열릴 수 있도록 {{ui:export.estimateCalculate}} 버튼을 눌렀을 때 수치를 계산합니다.
 
 ### 슬라이서로 바로 보내기

@@ -5490,6 +5490,8 @@ export const MESSAGES_PT_BR: Partial<Record<MessageKey, string>> = {
   "export.platesAll": "Todas as mesas em um arquivo ({count})",
   "export.platesEach": "Um arquivo por mesa (ZIP)",
   "export.platesHint": "Um fatiador abre um arquivo como uma mesa. Para imprimir as mesas uma depois da outra, exporte um arquivo por mesa, ou uma mesa de cada vez: ela cai onde fica a primeira mesa.",
+  "export.keepOverlaps": "Manter corpos sobrepostos como estão",
+  "export.keepOverlapsHint": "Corpos que ficam um dentro do outro não são unidos nem recortados um para o outro: cada um entra inteiro no arquivo. Para um arquivo com o qual você continua trabalhando em outro programa. Deixe desligado para imprimir: os fatiadores informam esses corpos como erros ou imprimem a sobreposição duas vezes.",
   "export.scopeTotal": "{count} no total",
   "export.holesOnlyWarning": "Buracos não podem ser exportados sozinhos – agrupe-os com um sólido.",
   "export.hiddenOne": "1 peça oculta fica de fora. Mostre-a se ela deve ir junto.",

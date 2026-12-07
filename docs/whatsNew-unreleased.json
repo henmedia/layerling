@@ -32,5 +32,22 @@
       "de": "Es geht um einzelne Schritte mit sehr großen importierten Netzen, nicht um layerling insgesamt.\n\nDer STL-Export importierter Netze brauchte bei 500.000 Dreiecken etwa ein halbes Gigabyte Speicher, bei einer Million ein ganzes. Jetzt ist es rund ein Drittel davon, und der Export ist drei- bis viermal so schnell (500.000 Dreiecke: vorher 0,5 s, jetzt 0,12 s). Die Datei ist genau dieselbe. Das gilt für Netze, die einzeln stehen und kein Loch dabei haben; alles andere wird wie bisher exportiert.\n\nDer Import einer großen STL ist etwa doppelt so schnell und braucht beim Einlesen weniger als die Hälfte des Speichers.\n\n3MF und OBJ gehen für solche Netze in je einer Farbe denselben kurzen Weg: Bei 500.000 Dreiecken braucht eine 3MF etwa halb so viel Speicher (vorher 0,6 GB, jetzt 0,3 GB), eine OBJ ist fast doppelt so schnell.\n\nAuch der Verlauf ist leichter. Jeder Schritt, der ein neues Netz erzeugt hat, etwa „Netz vereinfachen“, behielt das ganze Netz. Schritte, die mehr als fünf hinter dem aktuellen liegen, halten ein großes Netz jetzt in einem Drittel des Speichers, und Rückgängig holt es genau so zurück.\n\nDer Hinweis nach dem Import sehr großer Netze hat einen neuen Knopf „Jetzt vereinfachen“, der „Netz vereinfachen“ für das schwerste Netz öffnet.",
       "ar": "يتعلق هذا بخطوات منفردة مع شبكات مستوردة كبيرة جدًا، وليس بـ layerling ككل.\n\nكان تصدير الشبكات المستوردة بصيغة STL يحتاج إلى نحو نصف غيغابايت من الذاكرة لـ 500,000 مثلث وغيغابايت كامل لمليون مثلث. الآن يحتاج إلى نحو ثلث ذلك وهو أسرع بثلاث إلى أربع مرات (500,000 مثلث: 0.5 ثانية سابقًا، 0.12 ثانية الآن). الملف هو نفسه تمامًا. ينطبق ذلك على الشبكات المنفصلة عن بعضها دون ثقب بينها؛ وكل ما عدا ذلك يُصدَّر كما كان.\n\nاستيراد ملف STL كبير أسرع بنحو الضعف ويحتاج إلى أقل من نصف الذاكرة أثناء القراءة.\n\nتسلك صيغتا 3MF وOBJ الطريق القصير نفسه لهذه الشبكات حين يكون لكل منها لون واحد: مع 500,000 مثلث يحتاج ملف 3MF إلى نحو نصف الذاكرة (0.6 غيغابايت سابقًا، 0.3 غيغابايت الآن)، وملف OBJ أسرع بنحو الضعف.\n\nالسجل أخف أيضًا. كل خطوة أنشأت شبكة جديدة، مثل «تبسيط الشبكة»، كانت تحتفظ بالشبكة كاملة. الخطوات التي تبعد أكثر من خمس خطوات عن الحالية تحتفظ الآن بالشبكة الكبيرة في ثلث الذاكرة، والتراجع يعيدها كما كانت تمامًا.\n\nفي الملاحظة التي تظهر بعد استيراد شبكات كبيرة جدًا زر جديد «بسّط الآن» يفتح «تبسيط الشبكة» لأثقل شبكة."
     }
+  },
+  {
+    "topic": {
+      "en": "Export",
+      "de": "Export",
+      "ar": "التصدير"
+    },
+    "title": {
+      "en": "Export: keep overlapping bodies as they are",
+      "de": "Export: überlappende Körper unverändert lassen",
+      "ar": "التصدير: إبقاء الأجسام المتداخلة كما هي"
+    },
+    "body": {
+      "en": "Where bodies overlap, an STL, 3MF or OBJ joins those of one colour, and of two colours the earlier one leaves room for the later, so that no place belongs to two bodies. That is right for printing, but it cuts into a body you want whole, for another program or as parts that pass through each other.\n\nThe export window now has the tick box \"Keep overlapping bodies as they are\": every body is written whole, as it stands, in its own colour. Holes still cut. Slicers may warn about the overlap; the box is off unless you set it.",
+      "de": "Wo Körper sich überlappen, vereint eine STL, 3MF oder OBJ die einer Farbe, und bei zwei Farben macht der frühere dem späteren Platz, damit keine Stelle zwei Körpern gehört. Für den Druck ist das richtig, es schneidet aber in einen Körper, den du ganz brauchst: für ein anderes Programm oder als Teile, die sich durchdringen.\n\nDas Exportfenster hat jetzt das Häkchen „Überlappende Körper unverändert lassen“: Jeder Körper wird ganz geschrieben, so wie er steht, in seiner Farbe. Bohrungen schneiden weiterhin. Slicer können vor der Überlappung warnen; das Häkchen ist aus, bis du es setzt.",
+      "ar": "حيث تتداخل الأجسام، يدمج ملف STL أو 3MF أو OBJ الأجسام ذات اللون الواحد، ومع لونين يُفسح الجسم الأسبق مكانًا للّاحق، حتى لا ينتمي موضع إلى جسمين. هذا صحيح للطباعة، لكنه يقطع جسمًا تريده كاملًا، لبرنامج آخر أو كأجزاء يخترق بعضها بعضًا.\n\nفي نافذة التصدير الآن خانة «إبقاء الأجسام المتداخلة كما هي»: يُكتب كل جسم كاملًا كما هو وبلونه. الثقوب ما زالت تقطع. قد تحذّر برامج التقطيع من التداخل؛ الخانة غير مفعّلة ما لم تفعّلها."
+    }
   }
 ]

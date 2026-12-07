@@ -146,6 +146,8 @@ Unjuran ini berasaskan hasil kerja lukisan Cadverix-3D oleh WC3D.
 
 ### Berapa banyak filamen yang diperlukan?
 
+**{{ui:export.keepOverlaps}}:** {{ui:export.keepOverlapsHint}}
+
 Bagi STL, 3MF, OBJ dan STEP, kotak {{ui:export.estimateTitle}} menunjukkan isi padu, berat dan panjang filamen 1.75 mm bagi apa yang dieksport. Ia mengira sama seperti fail: jasad yang kelihatan sahaja, lubang ditolak, dan pertindihan dikira sekali sahaja. Di sebelah kanan anda memilih filamen - PLA, PETG, ABS, ASA, TPU atau PA (nilon) - dan beratnya mengikut ketumpatan bahan tersebut. Isi padu ialah isi padu jasad itu sendiri. Berat dan panjang filamen ialah anggaran kasar untuk cetakan berdinding dan berisian dalam: anda menetapkan {{ui:export.estimateInfillLabel}} (15 % sebagai permulaan) dan {{ui:export.estimateWallsLabel}} (2) di bawah tajuknya, dan kotak itu menyatakan apa yang dikira serta berat bahagian yang sama jika dicetak padu. Tetapan slicer anda sendiri yang menentukan angka sebenar, jadi anggap ia sebagai panduan: berguna untuk membandingkan reka bentuk dan menilai sama ada gelendong masih mencukupi. Pada isian 100 %, kotak mengira bahagian tersebut sebagai padu, iaitu had atas. Kotak ini mengira angkanya apabila anda menekan {{ui:export.estimateCalculate}}, supaya tetingkap eksport terbuka serta-merta walaupun untuk model yang dihalusi dengan terperinci.
 
 ### Menghantar ke slicer

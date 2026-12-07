@@ -5564,6 +5564,8 @@ export const MESSAGES_CS: Record<MessageKey, string> = {
   "export.platesAll": "Všechny podložky v jednom souboru ({count})",
   "export.platesEach": "Jeden soubor na podložku (ZIP)",
   "export.platesHint": "Slicer otevře soubor jako jednu podložku. Chcete-li tisknout podložky postupně, exportujte jeden soubor na podložku nebo jednu podložku po druhé: přistane na místě první podložky.",
+  "export.keepOverlaps": "Ponechat překrývající se tělesa beze změny",
+  "export.keepOverlapsHint": "Tělesa, která leží v sobě, se nespojí ani se pro sebe nevyříznou: každé jde do souboru celé. Pro soubor, se kterým dál pracujete v jiném programu. Pro tisk nechte vypnuté: slicery taková tělesa hlásí jako chyby nebo překryv tisknou dvakrát.",
   "export.scopeTotal": "Celkem: {count}",
   "export.holesOnlyWarning": "Výřezy nelze exportovat samostatně. Nejprve je slučte s plným tělesem.",
   "export.hiddenOne": "1 skrytá část se vynechá. Pokud ji chcete zahrnout, zobrazte ji.",

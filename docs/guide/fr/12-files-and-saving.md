@@ -145,6 +145,8 @@ La projection est basée sur le travail de dessin de Cadverix-3D de WC3D.
 
 ### Combien de filament faut-il ?
 
+**{{ui:export.keepOverlaps}}:** {{ui:export.keepOverlapsHint}}
+
 Pour STL, 3MF, OBJ et STEP, la case {{ui:export.estimateTitle}} indique le volume, le poids et la longueur de filament de 1,75 mm de ce qui est exporté. Elle compte comme le fichier : corps visibles seulement, trous déduits, chevauchements une seule fois. À droite, vous choisissez le filament - PLA, PETG, ABS, ASA, TPU ou PA (nylon) - et le poids suit sa densité. Le volume est celui du corps. Poids et filament sont une estimation grossière pour une impression avec parois et remplissage : vous réglez le {{ui:export.estimateInfillLabel}} (15 % au départ) et les {{ui:export.estimateWallsLabel}} (2) sous le titre, et la case dit ce qu'elle a compté et ce que la même pièce pèserait pleine. Les réglages de votre trancheur décident du vrai chiffre, prenez-le donc comme repère : bon pour comparer des conceptions et pour savoir si la bobine suffira. À 100 % de remplissage, la case compte la pièce comme pleine, la limite haute. La case calcule ses chiffres quand vous appuyez sur {{ui:export.estimateCalculate}}, si bien que la fenêtre d'export s'ouvre tout de suite même pour un modèle finement tracé.
 
 ### Envoyer à un trancheur

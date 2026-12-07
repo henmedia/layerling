@@ -145,6 +145,8 @@ Rzutowanie opiera się na pracy nad rysunkami w Cadverix-3D autorstwa WC3D.
 
 ### Ile filamentu to zużyje?
 
+**{{ui:export.keepOverlaps}}:** {{ui:export.keepOverlapsHint}}
+
 Dla STL, 3MF, OBJ i STEP pole {{ui:export.estimateTitle}} pokazuje objętość, masę i długość filamentu 1,75 mm dla tego, co jest eksportowane. Liczy tak jak plik: tylko widoczne bryły, z odjętymi otworami, części wspólne tylko raz. Po prawej wybierasz filament (PLA, PETG, ABS, ASA, TPU albo PA, czyli nylon), a masa wynika z jego gęstości. Objętość to objętość samej bryły. Masa i filament to zgrubne oszacowanie dla wydruku ze ściankami i wypełnieniem: pod nagłówkiem ustawiasz {{ui:export.estimateInfillLabel}} (na początek 15 %) i {{ui:export.estimateWallsLabel}} (2), a pole mówi, co policzyło i ile ta sama część ważyłaby jako pełna. O prawdziwej liczbie decydują ustawienia Twojego slicera, więc traktuj to jako orientację: dobre do porównywania projektów i do oceny, czy szpula wystarczy. Przy wypełnieniu 100 % pole liczy część jako pełną, czyli górną granicę. Pole oblicza swoje liczby po naciśnięciu {{ui:export.estimateCalculate}}, więc okno eksportu otwiera się od razu, nawet przy dokładnie obrysowanym modelu.
 
 ### Wysyłanie do slicera

@@ -5581,6 +5581,8 @@ export const MESSAGES_ES: Partial<Record<MessageKey, string>> = {
   "export.platesAll": "Todas las placas en un archivo ({count})",
   "export.platesEach": "Un archivo por placa (ZIP)",
   "export.platesHint": "Un laminador abre un archivo como una sola placa. Para imprimir las placas una tras otra, exporta un archivo por placa, o una placa cada vez: queda donde está la primera placa.",
+  "export.keepOverlaps": "Dejar los cuerpos superpuestos como están",
+  "export.keepOverlapsHint": "Los cuerpos que están uno dentro de otro no se unen ni se recortan entre sí: cada uno entra entero en el archivo. Para un archivo con el que sigues trabajando en otro programa. Déjalo desactivado para imprimir: los laminadores indican esos cuerpos como errores o imprimen el solape dos veces.",
   "export.scopeTotal": "{count} en total",
   "export.holesOnlyWarning": "Los orificios no se pueden exportar solos: agrúpalos con un cuerpo sólido.",
   "export.hiddenOne": "Queda fuera 1 pieza oculta. Muéstrala si quieres incluirla.",

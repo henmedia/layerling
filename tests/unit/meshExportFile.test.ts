@@ -165,3 +165,45 @@ describe("the short way to a 3MF or an OBJ of imported meshes", () => {
     expect(Buffer.from((await importedMeshesExportFile(shapes, "stl", "test"))!.bytes).equals(Buffer.from(importedMeshesStlFile(shapes)!.bytes))).toBe(true);
   });
 });
+
+describe("\"Keep overlapping bodies as they are\" (#2489)", () => {
+  const box = (overrides: Partial<WorkplaneShape>): WorkplaneShape => canonicalizeShape({
+    id: "box", name: "box", kind: "box", color: "#ff0000", x: 0, z: 0, elevation: 0, size: 20, width: 20, depth: 20, height: 20, rotation: 0, ...overrides,
+  } as WorkplaneShape);
+  const overlapping = () => [box({ id: "a", name: "a" }), box({ id: "b", name: "b", x: 10, color: "#00ff00" })];
+
+  // What the export does without it (joins one colour, cuts for another) needs the Manifold kernel, which a unit
+  // test cannot load; these hold what the option itself promises.
+  it("writes each of two overlapping boxes whole and in the order of the design, whatever their colours", async () => {
+    const corners = (bytes: Uint8Array, name: string) => Buffer.from(bytes).toString("utf8").split(/\no /).find((part) => part.startsWith(name))!.split("\n").filter((line) => line.startsWith("v ")).length;
+    for (const shapes of [overlapping(), overlapping().map((shape) => ({ ...shape, color: "#ff0000" }))]) {
+      for (const format of ["stl", "3mf", "obj"] as const) {
+        const kept = await meshExportFile(shapes, format, "test", undefined, { keepOverlaps: true });
+        expect({ bodies: kept.bodies, triangles: kept.triangles, merged: kept.merged, failed: kept.failed, splinters: kept.splinters }).toEqual({ bodies: 2, triangles: 24, merged: 0, failed: 0, splinters: 0 });
+      }
+      const obj = await meshExportFile(shapes, "obj", "test", undefined, { keepOverlaps: true });
+      const alone = await meshExportFile([shapes[0]], "obj", "test", undefined, { keepOverlaps: true });
+      expect(corners(alone.bytes, "a")).toBe(8);
+      expect(corners(obj.bytes, "a")).toBe(8);
+      expect(corners(obj.bytes, "b")).toBe(8);
+      const text = Buffer.from(obj.bytes).toString("utf8");
+      expect(text.indexOf("o a")).toBeLessThan(text.indexOf("o b"));
+      // The first body is the very one it is on its own.
+      expect(text.startsWith(Buffer.from(alone.bytes).toString("utf8").trimEnd())).toBe(true);
+    }
+  });
+
+  it("takes the short way for imported meshes that touch, with the long way's file, in the design's order", async () => {
+    const shapes = [mesh({ color: "#ff0000", name: "one" }), mesh({ color: "#00ff00", name: "two" }, 300, 2), mesh({ x: 3, color: "#ff0000", name: "three" }, 80, 5)];
+    for (const format of ["stl", "3mf", "obj"] as const) {
+      expect(await importedMeshesExportFile(shapes, format, "test")).toBeNull();
+      const short = await importedMeshesExportFile(shapes, format, "test", undefined, { keepOverlaps: true });
+      const long = await joinedMeshExportFile(shapes, format, "test", undefined, { keepOverlaps: true });
+      expect(short).not.toBeNull();
+      expect({ ...short!, bytes: null }).toEqual({ ...long, bytes: null });
+      if (format === "3mf") expect(parts(short!.bytes)).toEqual(parts(long.bytes));
+      else expect(Buffer.from(short!.bytes).equals(Buffer.from(long.bytes))).toBe(true);
+      expect(short!.bodies).toBe(3);
+    }
+  });
+});

@@ -145,6 +145,8 @@ Projektionen er baseret på Cadverix-3D-tegningsarbejdet af WC3D.
 
 ### Hvor meget filament kræver det?
 
+**{{ui:export.keepOverlaps}}:** {{ui:export.keepOverlapsHint}}
+
 For STL, 3MF, OBJ og STEP viser feltet {{ui:export.estimateTitle}} volumen, vægt og længde af 1,75 mm filament for det der eksporteres. Det tæller som filen: kun synlige former, huller trukket fra, overlap kun én gang. Til højre vælger du filamentet - PLA, PETG, ABS, ASA, TPU eller PA (nylon) - og vægten følger dets densitet. Volumenet er formens eget. Vægt og filament er et groft estimat for et print med vægge og fyldning: du sætter {{ui:export.estimateInfillLabel}} (15% for at starte) og {{ui:export.estimateWallsLabel}} (2) under overskriften, og feltet siger hvad det talte og hvad den samme del ville veje som solid. Din slicers egne indstillinger bestemmer det rigtige tal, så tag det som vejledning: godt til at sammenligne designs og til om spolen rækker. Ved 100% fyldning tæller feltet delen som solid, det øvre bånd. Feltet regner sine tal ud når du trykker på {{ui:export.estimateCalculate}}, så eksportvinduet åbner med det samme, også for en fint sporet model.
 
 ### Send til en slicer

@@ -145,6 +145,8 @@ A projeção é baseada no trabalho de desenho do Cadverix-3D por WC3D.
 
 ### Quanto filamento é gasto?
 
+**{{ui:export.keepOverlaps}}:** {{ui:export.keepOverlapsHint}}
+
 Para STL, 3MF, OBJ e STEP, a caixa {{ui:export.estimateTitle}} mostra o volume, o peso e o comprimento de filamento de 1,75 mm do que é exportado. Ela conta como o arquivo: apenas corpos visíveis, buracos descontados, sobreposições contadas só uma vez. À direita você escolhe o filamento — PLA, PETG, ABS, ASA, TPU ou PA (náilon) — e o peso segue a densidade dele. O volume é o do próprio corpo. Peso e filamento são uma estimativa aproximada para uma impressão com paredes e preenchimento: você define {{ui:export.estimateInfillLabel}} (15 % no início) e {{ui:export.estimateWallsLabel}} (2) abaixo do título, e a caixa diz o que contou e quanto a mesma peça pesaria maciça. As configurações do seu fatiador decidem o número real, então use como referência: bom para comparar projetos e ver se o carretel vai dar. Com 100 % de preenchimento, a caixa conta a peça como maciça, o limite máximo. A caixa calcula os números quando você pressiona {{ui:export.estimateCalculate}}, para que a janela de exportação abra na hora mesmo para um modelo muito detalhado.
 
 ### Enviando para o fatiador

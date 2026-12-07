@@ -5487,6 +5487,8 @@ export const MESSAGES_FR: Partial<Record<MessageKey, string>> = {
   "export.platesAll": "Tous les plateaux dans un fichier ({count})",
   "export.platesEach": "Un fichier par plateau (ZIP)",
   "export.platesHint": "Un trancheur ouvre un fichier comme un seul plateau. Pour imprimer les plateaux l'un après l'autre, exportez un fichier par plateau, ou un plateau à la fois : il arrive à la place du premier plateau.",
+  "export.keepOverlaps": "Laisser les corps qui se chevauchent tels quels",
+  "export.keepOverlapsHint": "Les corps qui se trouvent l'un dans l'autre ne sont ni réunis ni découpés l'un pour l'autre : chacun entre entier dans le fichier. Pour un fichier que vous continuez à travailler dans un autre programme. À laisser désactivé pour imprimer : les slicers signalent ces corps comme des erreurs ou impriment le recouvrement deux fois.",
   "export.scopeTotal": "{count} total",
   "export.holesOnlyWarning": "Les trous ne peuvent pas être exportés seuls – veuillez les regrouper avec un corps solide.",
   "export.hiddenOne": "1 partie cachée est omise. Montrez-le s'il doit arriver.",

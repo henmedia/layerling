@@ -5417,6 +5417,8 @@ export const MESSAGES_ZH_TW: Partial<Record<MessageKey, string>> = {
   "export.platesAll": "所有列印板在一個檔案中（{count}）",
   "export.platesEach": "每個列印板一個檔案（ZIP）",
   "export.platesHint": "切片軟體會把一個檔案當作一個列印板開啟。要依序列印各個列印板，請每個列印板匯出一個檔案，或一次匯出一個列印板：它會位於第一個列印板的位置。",
+  "export.keepOverlaps": "保持重疊的實體不變",
+  "export.keepOverlapsHint": "相互重疊的實體既不會合併，也不會為彼此切除：每個實體都完整地寫入檔案。適用於要在其他程式中繼續處理的檔案。列印時請保持關閉：切片軟體會把這樣的實體回報為錯誤，或把重疊部分列印兩次。",
   "export.scopeTotal": "共 {count} 個",
   "export.holesOnlyWarning": "孔無法單獨匯出，請將其與實體群組。",
   "export.hiddenOne": "已略過 1 個隱藏零件。若要一併匯出，請將其顯示。",

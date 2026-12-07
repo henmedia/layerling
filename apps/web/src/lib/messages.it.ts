@@ -5565,6 +5565,8 @@ export const MESSAGES_IT: Partial<Record<MessageKey, string>> = {
   "export.platesAll": "Tutti i piatti in un file ({count})",
   "export.platesEach": "Un file per piatto (ZIP)",
   "export.platesHint": "Uno slicer apre un file come un solo piatto. Per stampare i piatti uno dopo l'altro, esporta un file per piatto, o un piatto alla volta: finisce dove sta il primo piatto.",
+  "export.keepOverlaps": "Lascia i corpi sovrapposti come sono",
+  "export.keepOverlapsHint": "I corpi che stanno uno dentro l'altro non vengono né uniti né ritagliati l'uno per l'altro: ognuno entra intero nel file. Per un file su cui continui a lavorare in un altro programma. Lascialo disattivato per la stampa: gli slicer segnalano questi corpi come errori o stampano la sovrapposizione due volte.",
   "export.scopeTotal": "{count} in totale",
   "export.holesOnlyWarning": "I fori non possono essere esportati da soli: raggruppali con un corpo solido.",
   "export.hiddenOne": "1 parte nascosta viene esclusa. Mostrala se vuoi includerla.",

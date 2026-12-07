@@ -146,6 +146,8 @@ Yazdırırken %100 veya "gerçek boyut" seçeneğini kullanın, aksi halde uzunl
 
 ### Ne kadar filament gerekir?
 
+**{{ui:export.keepOverlaps}}:** {{ui:export.keepOverlapsHint}}
+
 STL, 3MF, OBJ ve STEP için {{ui:export.estimateTitle}} kutusu, dışa aktarılanların hacmini, ağırlığını ve 1,75 mm filament uzunluğunu gösterir. Dosyayla aynı şekilde hesaplar: yalnızca görünür gövdeler, delikler çıkarılmış ve çakışmalar yalnızca bir kez sayılmış olarak. Sağ tarafta filamenti — PLA, PETG, ABS, ASA, TPU veya PA (naylon) — seçersiniz ve ağırlık onun yoğunluğuna göre hesaplanır. Hacim gövdenin kendi hacmidir. Ağırlık ve filament, duvarlı ve dolgulu bir baskı için kabaca bir tahmindir: başlığın altında {{ui:export.estimateInfillLabel}} (başlangıçta %15) ve {{ui:export.estimateWallsLabel}} (2) değerlerini ayarlarsınız; kutu ne hesapladığını ve aynı parçanın tam dolu (katı) halde ne kadar ağırlıkta olacağını belirtir. Gerçek değeri dilimleyicinizin kendi ayarları belirler, bu yüzden bunu bir rehber olarak görün: tasarımları karşılaştırmak ve makaranın yetip yetmeyeceğini anlamak için kullanışlıdır. %100 dolulukta kutu parçayı üst sınır olan tam dolu olarak hesaplar. Kutu, sayılarını {{ui:export.estimateCalculate}} düğmesine bastığınızda hesaplar; böylece ince ayrıntılı bir model için bile dışa aktarma penceresi anında açılır.
 
 ### Dilimleyiciye gönderme

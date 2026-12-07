@@ -4143,6 +4143,8 @@ export const MESSAGES_SL: Partial<Record<MessageKey, string>> = {
   "export.platesAll": "Vse plošče v eni datoteki ({count})",
   "export.platesEach": "Ena datoteka na ploščo (ZIP)",
   "export.platesHint": "Rezalnik odpre datoteko kot eno ploščo. Za tisk plošč eno za drugo izvozite eno datoteko na ploščo ali eno ploščo naenkrat: pristane na mestu prve plošče.",
+  "export.keepOverlaps": "Prekrivajoča se telesa pusti nespremenjena",
+  "export.keepOverlapsHint": "Telesa, ki ležijo drugo v drugem, se ne združijo in se ne izrežejo drugo za drugo: vsako gre v datoteko celo. Za datoteko, s katero delate naprej v drugem programu. Za tisk pustite izklopljeno: rezalniki taka telesa javijo kot napake ali prekrivanje natisnejo dvakrat.",
   "export.scopeTotal": "Skupaj: {count}",
   "export.holesOnlyWarning": "Lukenj ni mogoče izvoziti samostojno – združi jih s trdnim telesom v skupino.",
   "export.hiddenOne": "1 skriti del je izpuščen. Prikaži ga, če naj bo zraven.",

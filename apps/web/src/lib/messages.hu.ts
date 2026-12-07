@@ -5490,6 +5490,8 @@ export const MESSAGES_HU: Partial<Record<MessageKey, string>> = {
   "export.platesAll": "Minden tárgyasztal egy fájlban ({count})",
   "export.platesEach": "Tárgyasztalonként egy fájl (ZIP)",
   "export.platesHint": "A szeletelő egy fájlt egy tárgyasztalként nyit meg. Ha a tárgyasztalokat egymás után nyomtatnád, exportálj tárgyasztalonként egy fájlt, vagy egyszerre egy tárgyasztalt: az az első tárgyasztal helyére kerül.",
+  "export.keepOverlaps": "Az átfedő testek maradjanak változatlanok",
+  "export.keepOverlapsHint": "Az egymásban fekvő testek nem egyesülnek, és nem is vágódnak ki egymás kedvéért: mindegyik egészben kerül a fájlba. Olyan fájlhoz, amellyel egy másik programban dolgozol tovább. Nyomtatáshoz hagyd kikapcsolva: a szeletelők az ilyen testeket hibaként jelzik, vagy kétszer nyomtatják az átfedést.",
   "export.scopeTotal": "összesen {count}",
   "export.holesOnlyWarning": "A lyukak önmagukban nem exportálhatók – csoportosítsd őket egy tömör testtel.",
   "export.hiddenOne": "1 elrejtett rész kimarad. Jelenítsd meg, ha vele kell mennie.",

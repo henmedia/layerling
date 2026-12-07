@@ -5492,6 +5492,8 @@ export const MESSAGES_JA: Partial<Record<MessageKey, string>> = {
   "export.platesAll": "すべてのプレートを1つのファイルに（{count}枚）",
   "export.platesEach": "プレートごとに1ファイル（ZIP）",
   "export.platesHint": "スライサーは1つのファイルを1枚のプレートとして開きます。プレートを順にプリントするには、プレートごとに1ファイルにするか、1枚ずつエクスポートしてください。最初のプレートの位置に置かれます。",
+  "export.keepOverlaps": "重なり合うボディをそのまま残す",
+  "export.keepOverlapsHint": "互いに重なっているボディは結合も切り抜きもされず、それぞれがそのままファイルに入ります。別のプログラムで作業を続けるファイル向けです。印刷用にはオフのままにしてください。スライサーはこのようなボディをエラーとして報告するか、重なりを二重に印刷します。",
   "export.scopeTotal": "合計{count}個",
   "export.holesOnlyWarning": "穴だけをエクスポートすることはできません。ソリッドのボディとグループ化してください。",
   "export.hiddenOne": "非表示のパーツ1個は含まれません。含めるには表示してください。",
