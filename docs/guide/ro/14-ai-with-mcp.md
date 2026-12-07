@@ -171,7 +171,7 @@ IA lucrează cu aceleași funcții ca tine, pe aceeași cale ca operarea ta în 
 | `layerling_remove_notes` | șterge notițe după id |
 | `layerling_inspect_errors` | arată ultimul mesaj și ultima eroare, plus mesajele și erorile sesiunii |
 | `layerling_wrap_around_cylinder` | înfășoară în jurul unui cilindru un corp așezat plat, de exemplu un SVG sau un text, spre exterior sau spre interior ca gravură |
-| `layerling_take_rotation_as_zero` | ia poziția curentă a unei plase rotite drept zero: corpul rămâne unde este, unghiurile lui sunt 0; un grup simplu este grupat din nou unde se află, părțile lui își păstrează dimensiunile |
+| `layerling_take_rotation_as_zero` | ia poziția curentă a unei plase rotite drept zero: corpul rămâne unde este, unghiurile lui sunt 0; un grup simplu este grupat din nou unde se află, părțile lui își păstrează dimensiunile; cu `point` și `normal` ale unei fețe plane, aliniază cadrul după acea față fără a mișca corpul (și la 0°) |
 | `layerling_texture_surface` | aplică o textură de suprafață pe un corp: caneluri, moletare, fagure sau proeminențe, pentru priză sau pentru aspect, și o schimbă sau o elimină mai târziu |
 | `layerling_simplify_mesh` | reduce numărul de triunghiuri al unei plase importate, la o pondere în procente sau la un număr de triunghiuri |
 | `layerling_make_exact` | transformă o plasă importată într-un corp CAD exact: planurile, cilindrii, conurile, sferele și torurile devin fețe reale, astfel încât muchiile se rotunjesc curat, iar STEP le păstrează |

@@ -171,7 +171,7 @@ KI-en arbeider med de samme funksjonene som deg, gjennom den samme veien som nå
 | `layerling_remove_notes` | sletter notater etter id |
 | `layerling_inspect_errors` | viser den siste meldingen og den siste feilen, i tillegg til meldingene og feilene fra økten |
 | `layerling_wrap_around_cylinder` | legger et flatt liggende legeme, for eksempel en SVG eller tekst, rundt en sylinder – utover eller innover som en gravering |
-| `layerling_take_rotation_as_zero` | tar den nåværende stillingen til et dreid nett som null: legemet blir stående der det er, med vinklene satt til 0; en vanlig gruppe grupperes på nytt der den står, og delene beholder målene sine |
+| `layerling_take_rotation_as_zero` | tar den nåværende stillingen til et dreid nett som null: legemet blir stående der det er, med vinklene satt til 0; en vanlig gruppe grupperes på nytt der den står, og delene beholder målene sine; med `point` og `normal` for en plan flate rettes rammen i stedet inn etter flaten uten å flytte kroppen (også ved 0°) |
 | `layerling_texture_surface` | legger en overflatestruktur på et legeme: riller, riffling, bikube eller nupper, for bedre grep eller utseende, og endrer eller fjerner den senere |
 | `layerling_simplify_mesh` | reduserer antall trekanter i et importert nett, til en andel i prosent eller til et bestemt antall trekanter |
 | `layerling_make_exact` | gjør om et importert nett til et eksakt CAD-legeme: plan, sylindere, kjegler, kuler og toruser blir ekte flater, slik at kanter avrundes rent og STEP tar dem med |

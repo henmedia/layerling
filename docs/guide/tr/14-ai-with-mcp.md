@@ -171,7 +171,7 @@ Yapay zekâ, düzenleyicideki kendi kullanımınızla aynı yol üzerinden sizin
 | `layerling_remove_notes` | notları kimliğe göre siler |
 | `layerling_inspect_errors` | son mesajı ve son hatayı, ayrıca oturumun mesajlarını ve hatalarını gösterir |
 | `layerling_wrap_around_cylinder` | örneğin bir SVG veya metin gibi düz yatan bir gövdeyi bir silindirin etrafına dışa doğru veya oyma olarak içe doğru sarar |
-| `layerling_take_rotation_as_zero` | döndürülmüş bir ağın mevcut konumunu sıfır olarak kabul eder: gövde olduğu yerde kalır, açıları 0 olur; düz bir grup durduğu yerde yeniden gruplanır, parçaları ölçülerini korur |
+| `layerling_take_rotation_as_zero` | döndürülmüş bir ağın mevcut konumunu sıfır olarak kabul eder: gövde olduğu yerde kalır, açıları 0 olur; düz bir grup durduğu yerde yeniden gruplanır, parçaları ölçülerini korur; düz bir yüzeyin `point` ve `normal` değerleriyle bunun yerine gövdeyi hareket ettirmeden çerçeveyi o yüzeye hizalar (0° iken de) |
 | `layerling_texture_surface` | bir gövdenin üzerine kavrama veya görünüm için bir yüzey dokusu uygular: oluklar, tırtıklama, bal peteği veya kabartmalar ve bunları daha sonra değiştirir veya kaldırır |
 | `layerling_simplify_mesh` | içe aktarılan bir ağın üçgen sayısını yüzde oranına veya belirli bir üçgen sayısına düşürür |
 | `layerling_make_exact` | içe aktarılan bir ağı hassas bir CAD gövdesine dönüştürür: düzlemler, silindirler, koniler, küreler ve toruslar gerçek yüzeyler haline gelir, böylece kenarlar temizce yuvarlatılır ve STEP dosyası bunları taşır |

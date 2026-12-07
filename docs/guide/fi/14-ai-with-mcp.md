@@ -171,7 +171,7 @@ Tekoäly toimii samoilla toiminnoilla kuin sinä ja kulkee samaa reittiä kuin o
 | `layerling_remove_notes` | poistaa muistiinpanoja tunnisteen mukaan |
 | `layerling_inspect_errors` | näyttää viimeisimmän ilmoituksen ja viimeisimmän virheen sekä istunnon ilmoitukset ja virheet |
 | `layerling_wrap_around_cylinder` | kiertää vaakatasossa makaavan kappaleen, esimerkiksi SVG-kuvan tai tekstin, sylinterin ympärille ulospäin tai sisäänpäin kaiverruksena |
-| `layerling_take_rotation_as_zero` | ottaa käännetyn verkon nykyisen asennon nollaksi: kappale jää paikalleen, ja sen kulmat ovat 0; tavallinen ryhmä ryhmitellään uudelleen paikallaan, ja sen osat säilyttävät mittansa |
+| `layerling_take_rotation_as_zero` | ottaa käännetyn verkon nykyisen asennon nollaksi: kappale jää paikalleen, ja sen kulmat ovat 0; tavallinen ryhmä ryhmitellään uudelleen paikallaan, ja sen osat säilyttävät mittansa; tasaisen pinnan `point`- ja `normal`-arvoilla kohdistaa kehyksen sen sijaan tuohon pintaan kappaletta liikuttamatta (myös 0°:ssa) |
 | `layerling_texture_surface` | lisää kappaleen pintaan pintakuvioinnin: urat, uurteituksen, kennoston tai nypyt parempaa pitoa tai ulkonäköä varten, ja muuttaa tai poistaa sen myöhemmin |
 | `layerling_simplify_mesh` | vähentää tuodun verkon kolmiomäärää prosenttiosuuteen tai tiettyyn kolmiomäärään |
 | `layerling_make_exact` | muuntaa tuodun verkon tarkaksi CAD-kappaleeksi: tasoista, sylintereistä, kartioista, palloista ja toruksista tulee oikeita pintoja, jotta särmät pyöristyvät siististi ja STEP-vienti säilyttää ne |

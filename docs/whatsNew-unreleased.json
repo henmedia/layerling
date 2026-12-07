@@ -141,6 +141,26 @@
   },
   {
     "topic": {
+      "de": "Formen und Werkzeuge",
+      "en": "Shapes and tools",
+      "ar": "الأشكال والأدوات"
+    },
+    "title": {
+      "de": "Rahmen an Fläche ausrichten",
+      "en": "Align frame to face",
+      "ar": "محاذاة الإطار مع الوجه"
+    },
+    "body": {
+      "de": "Neben „Lage als 0 übernehmen“ in der Karte „Drehung“ gibt es „Rahmen an Fläche ausrichten“: Ebene Fläche eines Netzes oder einer einfachen Gruppe anklicken, und Rahmen, Maß-Anfasser und Winkel richten sich danach aus, ohne dass sich der Körper bewegt – auch wenn die Winkel gerade auf 0 stehen, etwa nach dem Teilen eines schrägen Teils.",
+      "en": "Beside \"Take as zero\" in the Rotation card, \"Align frame to face\" lets you click a flat face of a mesh or plain group so its frame, size handles and angles align to that face without moving the body — even when its angles currently read 0, such as after splitting a tilted part.",
+      "ar": "إلى جانب «اعتماد الوضع كصفر» في بطاقة «الدوران»، يتيح «محاذاة الإطار مع الوجه» النقر على وجه مستوٍ لشبكة أو مجموعة بسيطة ليتحاذى إطارها ومقابض القياس وزواياها مع ذلك الوجه دون أن يتحرك الجسم — حتى عندما تكون زواياه الحالية 0، كما بعد تقسيم جزء مائل."
+    },
+    "guide": {
+      "section": "rotating"
+    }
+  },
+  {
+    "topic": {
       "de": "Wall-System",
       "en": "Wall-System",
       "ar": "Wall-System"

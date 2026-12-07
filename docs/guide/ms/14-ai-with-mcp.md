@@ -171,7 +171,7 @@ AI berfungsi menggunakan fungsi yang sama seperti anda, melalui laluan yang sama
 | `layerling_remove_notes` | memadamkan nota mengikut id |
 | `layerling_inspect_errors` | menunjukkan mesej terakhir dan ralat terakhir, serta mesej dan ralat bagi sesi tersebut |
 | `layerling_wrap_around_cylinder` | membalut jasad yang terbaring rata, contohnya SVG atau teks, mengelilingi silinder, ke luar atau ke dalam sebagai ukiran |
-| `layerling_take_rotation_as_zero` | mengambil kedudukan semasa bagi jejaring yang diputar sebagai sifar: jasad kekal di tempatnya, sudutnya ialah 0; kumpulan biasa dikumpulkan semula di tempat ia berada, bahagiannya mengekalkan ukurannya |
+| `layerling_take_rotation_as_zero` | mengambil kedudukan semasa bagi jejaring yang diputar sebagai sifar: jasad kekal di tempatnya, sudutnya ialah 0; kumpulan biasa dikumpulkan semula di tempat ia berada, bahagiannya mengekalkan ukurannya; dengan `point` dan `normal` bagi muka rata, menjajarkan bingkai ke muka itu tanpa menggerakkan badan (juga pada 0°) |
 | `layerling_texture_surface` | mengenakan tekstur permukaan pada jasad: alur, gerutu (knurling), sarang lebah atau bonggol, untuk cengkaman atau rupa, dan menukar atau membuangnya kemudian |
 | `layerling_simplify_mesh` | mengurangkan bilangan segi tiga bagi jejaring yang diimport, kepada bahagian dalam peratus atau kepada bilangan segi tiga |
 | `layerling_make_exact` | menukar jejaring yang diimport menjadi jasad CAD tepat: satah, silinder, kon, sfera dan torus menjadi permukaan sebenar, supaya tepi membulat dengan bersih dan STEP membawanya |

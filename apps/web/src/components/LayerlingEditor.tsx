@@ -327,7 +327,7 @@ import { tightBendShown } from "@/lib/cadTightBends";
 import { angleAtVertex, angleBetweenFaces, formatFaceAngles, formatProtractorAngle } from "@/lib/protractor";
 import { wrapMeshAroundCylinder, type CylinderWrapError } from "@/lib/cylinderWrap";
 import { solidWrapBender } from "@/lib/cylinderWrapSolid";
-import { canTakeAnyRotationAsZero, canTakeGroupRotationAsZero, groupPartsForRotationAsZero, groupTakenAsZero, notesOnNewFrame, rotationTakenAsZero } from "@/lib/rotationZero";
+import { canTakeAnyRotationAsZero, canTakeGroupRotationAsZero, frameAlignedToFace, groupAlignedToFrame, groupPartsForAlignedFrame, groupPartsForRotationAsZero, groupTakenAsZero, notesOnNewFrame, rotationTakenAsZero, shapeAlignedToFrame, type AlignedFrame } from "@/lib/rotationZero";
 import { normalizeSurfaceTexture, SURFACE_TEXTURE_AXES, SURFACE_TEXTURE_CAP_EDGES, SURFACE_TEXTURE_CAP_STYLES, SURFACE_TEXTURE_CARBON_WEAVES, SURFACE_TEXTURE_BARK_TYPES, SURFACE_TEXTURE_BRICK_BONDS, SURFACE_TEXTURE_SIDING_BOARDS, SURFACE_TEXTURE_ROOF_TYPES, SURFACE_TEXTURE_TIMBER_BRACINGS, SURFACE_TEXTURE_BUMP_GRIDS, SURFACE_TEXTURE_TOPO_STYLES, SURFACE_TEXTURE_CRACK_STARTS, SURFACE_TEXTURE_CRACK_STYLES, SURFACE_TEXTURE_DETAILS, SURFACE_TEXTURE_DIRECTIONS, SURFACE_TEXTURE_IMAGES, SURFACE_TEXTURE_LIMITS, SURFACE_TEXTURE_PATTERNS, SURFACE_TEXTURE_PROFILES, SURFACE_TEXTURE_PROJECTIONS, SURFACE_TEXTURE_TILINGS, SURFACE_TEXTURE_FACE_NAMES, normalizeSurfaceTextureFaces, normalizeSurfaceTextureRegion, SURFACE_TEXTURE_MAX_REGION_POINTS, surfaceTextureFacePick, surfaceTexturePickedFaceIds, surfaceTextureRegionFromLasso, toggleSurfaceTexturePickedFace, type SurfaceTextureFace, type SurfaceTextureFacePick, type SurfaceTextureRegion, SURFACE_TEXTURE_WOOD_CUTS, SURFACE_TEXTURE_WOOD_TYPES, type SurfaceTextureMask, type SurfaceTextureSettings } from "@/lib/surfaceTexture";
 import { normalizeSurfaceTextureOwnImage, SURFACE_TEXTURE_OWN_IMAGE_SIZE } from "@/lib/surfaceTextureImages";
 import { SURFACE_TEXT_FONTS, surfaceTextOutline } from "@/lib/surfaceTextOutline";
@@ -3797,6 +3797,7 @@ export function LayerlingEditor({
   // Writes the pivot a single body carries; filled in once updateShape exists.
   const writeOwnPivotRef = useRef<(shapeId: string, value: [number, number, number] | undefined) => void>(() => {});
   const [layFlatPickMode, setLayFlatPickMode] = useState(false);
+  const [alignFramePickMode, setAlignFramePickMode] = useState(false);
   // "Align faces": first a face of the selected body, then one of another body.
   const [mateTool, setMateTool] = useState<{
     sourceId: string;
@@ -4853,6 +4854,7 @@ export function LayerlingEditor({
     setNoteMode(false);
     setPivotPickMode(false);
     setLayFlatPickMode(false);
+    setAlignFramePickMode(false);
     setCruiseAsset(asset);
   }, [closeSplit, invalidateCadModifierSession]);
   const stopCruise = useCallback(() => {
@@ -8465,6 +8467,7 @@ export function LayerlingEditor({
     setNoteMode(false);
     setPivotPickMode(false);
     setLayFlatPickMode(false);
+    setAlignFramePickMode(false);
     setArrayTool(null);
     setTopPanel(null);
     setHistoryViewIndex(historyIndexRef.current);
@@ -8841,6 +8844,7 @@ export function LayerlingEditor({
     setArrayTool(null);
     setPivotPickMode(false);
     setLayFlatPickMode(false);
+    setAlignFramePickMode(false);
     setCruiseAsset(null);
     setSplitSession({
       targetIds: selectedShapes.map((shape) => shape.id),
@@ -12906,6 +12910,7 @@ export function LayerlingEditor({
     setAlignMode(false);
     setMirrorMode(false);
     setPivotPickMode(false);
+    setAlignFramePickMode(false);
     setArrayTool(null);
     closeSplit();
     stopCruise();
@@ -12944,6 +12949,7 @@ export function LayerlingEditor({
     stopCruise();
     setPivotPickMode(false);
     setLayFlatPickMode(false);
+    setAlignFramePickMode(false);
     setMateTool({ sourceId: source.id, step: "source", source: null, target: null, sourcePoint: null, targetPoint: null, mode: "against", gap: 0, center: false, axes: ALL_MATE_AXES, pair: 1, pivot: null, axisPoint: null });
     setNotice(t("status.mateStart"));
   }, [refuseLockedSelection, closeSplit, mateTool, selectedShapes, stopCruise]);
@@ -13140,6 +13146,7 @@ export function LayerlingEditor({
     }
     stopCruise();
     setLayFlatPickMode(false);
+    setAlignFramePickMode(false);
     setMateTool(null);
     threadInsertRunRef.current += 1;
     threadInsertTrianglesRef.current = null;
@@ -13461,6 +13468,7 @@ export function LayerlingEditor({
     setMirrorMode(false);
     setPivotPickMode(false);
     setLayFlatPickMode(false);
+    setAlignFramePickMode(false);
     setMateTool(null);
     setArrayTool(null);
     setScalePercentTool(null);
@@ -13661,6 +13669,7 @@ export function LayerlingEditor({
     setMirrorMode(false);
     setPivotPickMode(false);
     setLayFlatPickMode(false);
+    setAlignFramePickMode(false);
     setMateTool(null);
     setArrayTool(null);
     setScalePercentTool(null);
@@ -13828,6 +13837,7 @@ export function LayerlingEditor({
     setMirrorMode(false);
     setPivotPickMode(false);
     setLayFlatPickMode(false);
+    setAlignFramePickMode(false);
     setMateTool(null);
     setArrayTool(null);
     setScalePercentTool(null);
@@ -14032,6 +14042,7 @@ export function LayerlingEditor({
     setMirrorMode(false);
     setPivotPickMode(false);
     setLayFlatPickMode(false);
+    setAlignFramePickMode(false);
     setMateTool(null);
     setArrayTool(null);
     setScalePercentTool(null);
@@ -14214,6 +14225,7 @@ export function LayerlingEditor({
     setMirrorMode(false);
     setPivotPickMode(false);
     setLayFlatPickMode(false);
+    setAlignFramePickMode(false);
     setMateTool(null);
     setArrayTool(null);
     setScalePercentTool(null);
@@ -14368,6 +14380,7 @@ export function LayerlingEditor({
     setMirrorMode(false);
     setPivotPickMode(false);
     setLayFlatPickMode(false);
+    setAlignFramePickMode(false);
     setMateTool(null);
     setArrayTool(null);
     setScalePercentTool(null);
@@ -16088,6 +16101,111 @@ export function LayerlingEditor({
     }
     commitRotationAsZero(selectedShape, t("status.rotationTakenAsZero"));
   }, [commitGroupRotationAsZero, commitRotationAsZero, selectedShape, selectedShapes.length]);
+
+  /** Aligns a plain mesh's frame to `frame` without moving any world vertex; notes and pivot stay. */
+  const commitAlignFrame = useCallback((target: WorkplaneShape, frame: AlignedFrame, message: string) => {
+    const aligned = shapeAlignedToFrame(target, frame);
+    if (!aligned) return null;
+    if (!historyViewStateRef.current) notesRef.current = notesOnNewFrame(notesRef.current, target, aligned);
+    commitShapes(shapesRef.current.map((shape) => (shape.id === target.id ? aligned : shape)), [target.id], message);
+    return aligned;
+  }, [commitShapes]);
+
+  /** Aligns a plain group's frame to `frame` by counter-rotating its parts, regrouping, and turning back. */
+  const commitGroupAlignFrame = useCallback(async (target: WorkplaneShape, frame: AlignedFrame, message: string) => {
+    const plan = groupPartsForAlignedFrame(target, frame);
+    if (!plan) return null;
+    const sourceFingerprint = projectShapesFingerprint(shapesRef.current);
+    const sourceProjectId = projectInfoRef.current.projectId;
+    const result = await buildGroupedShapeOffThread(plan.parts, workspaceSettingsRef.current.booleanTriangleLimit, geometryAbortRef.current?.signal);
+    if (projectInfoRef.current.projectId !== sourceProjectId || projectShapesFingerprint(shapesRef.current) !== sourceFingerprint) {
+      setNotice(t("status.groupChanged"));
+      return null;
+    }
+    if (!result.group) {
+      setNotice(result.failureNotice);
+      return null;
+    }
+    const aligned = groupAlignedToFrame(target, canonicalizeShape(result.group), plan.frame, plan.pivot);
+    if (!historyViewStateRef.current) notesRef.current = notesOnNewFrame(notesRef.current, target, aligned);
+    commitShapes(shapesRef.current.map((shape) => (shape.id === target.id ? aligned : shape)), [target.id], message);
+    return aligned;
+  }, [commitShapes]);
+
+  const toggleAlignFrameToFace = useCallback(() => {
+    if (alignFramePickMode) {
+      setAlignFramePickMode(false);
+      setNotice(t("status.alignFrameCancelled"));
+      return;
+    }
+    if (selectedShapes.length !== 1 || !selectedShape || !canTakeAnyRotationAsZero(selectedShape)) {
+      return;
+    }
+    if (bodyLocked(selectedShape)) {
+      setNotice(t("status.objectLocked"));
+      return;
+    }
+    setAlignMode(false);
+    setMirrorMode(false);
+    setPivotPickMode(false);
+    setLayFlatPickMode(false);
+    setMateTool(null);
+    setArrayTool(null);
+    setScalePercentTool(null);
+    closeSplit();
+    stopCruise();
+    setAlignFramePickMode(true);
+    setNotice(t("status.alignFrameStart"));
+  }, [alignFramePickMode, closeSplit, selectedShape, selectedShapes.length, stopCruise]);
+
+  const alignFrameOnFace = useCallback(async (pick: LayFlatPick | null) => {
+    setAlignFramePickMode(false);
+    const target = selectedShapes.length === 1 ? selectedShape : null;
+    if (!pick || !target || pick.shapeId !== target.id) {
+      setNotice(t("status.alignFrameMissed"));
+      return;
+    }
+    if (bodyLocked(target)) {
+      setNotice(t("status.objectLocked"));
+      return;
+    }
+    if (!canTakeAnyRotationAsZero(target)) return;
+    const sourceFingerprint = projectShapesFingerprint([target]);
+    const sourceProjectId = projectInfoRef.current.projectId;
+    let triangles: ArrayLike<number>;
+    try {
+      triangles = await faceReadPositionsOffThread(target, geometryAbortRef.current?.signal);
+    } catch (error) {
+      setNotice(localizedError(error instanceof Error ? error.message : String(error)), true);
+      return;
+    }
+    const latest = shapesRef.current.find((shape) => shape.id === target.id);
+    if (projectInfoRef.current.projectId !== sourceProjectId || !latest || projectShapesFingerprint([latest]) !== sourceFingerprint) {
+      return;
+    }
+    const read = frameAlignedToFace(triangles, pick.point, pick.normal, placementWorkplane);
+    if (!read.ok) {
+      setNotice(t(read.reason === "curved" ? "status.alignFrameCurved" : "status.alignFrameMissed"));
+      return;
+    }
+    if (canTakeGroupRotationAsZero(latest)) {
+      await commitGroupAlignFrame(latest, read.frame, t("status.frameAlignedToFace"));
+      return;
+    }
+    commitAlignFrame(latest, read.frame, t("status.frameAlignedToFace"));
+  }, [commitAlignFrame, commitGroupAlignFrame, faceReadPositionsOffThread, placementWorkplane, selectedShape, selectedShapes.length]);
+
+  // Leave align-frame pick mode on project/plate switch or when the selected body becomes invalid/locked.
+  useEffect(() => {
+    setAlignFramePickMode(false);
+  }, [projectId, buildPlates.active]);
+
+  useEffect(() => {
+    if (!alignFramePickMode) return;
+    if (selectedShapes.length !== 1 || !selectedShape || bodyLocked(selectedShape) || !canTakeAnyRotationAsZero(selectedShape)) {
+      setAlignFramePickMode(false);
+    }
+  }, [alignFramePickMode, selectedShape, selectedShapes.length]);
 
   /**
    * Makes a surface texture on `current`, a body of the design, without committing it: the textured body, the gold of
@@ -20352,6 +20470,33 @@ export function LayerlingEditor({
         if (!target) throw new Error("Select one object, or pass its id");
         if (bodyLocked(target)) throw new Error("Unlock the object before taking its rotation as zero");
         if (!canTakeAnyRotationAsZero(target)) throw new Error("Only a plain mesh, such as an imported STL, OBJ or 3MF, or a plain group can take its rotation as zero; a shape with measures of its own, text, an exact body, a locked group, a bundle, a hull, an intersection, a loft, a group holding a locked part, or a body with paint, a surface texture, a wrap or edge work cannot");
+        const hasPoint = params.point !== undefined;
+        const hasNormal = params.normal !== undefined;
+        if (hasPoint || hasNormal) {
+          const vec3 = (value: unknown) => (Array.isArray(value) && value.length === 3 && value.every((entry) => typeof entry === "number" && Number.isFinite(entry))
+            ? { x: value[0] as number, y: value[1] as number, z: value[2] as number }
+            : null);
+          const point = vec3(params.point);
+          const normal = vec3(params.normal);
+          if (!point || !normal || normal.x * normal.x + normal.y * normal.y + normal.z * normal.z < 1e-12) {
+            throw new Error("Both point and a non-zero normal [x, y, z] in world coordinates are required when aligning the frame to a face");
+          }
+          const triangles = await faceReadPositionsOffThread(target, geometryAbortRef.current?.signal);
+          const read = frameAlignedToFace(triangles, point, normal, placementWorkplaneRef.current);
+          if (!read.ok) {
+            throw new Error(read.reason === "curved"
+              ? "That face is curved; aligning the frame requires a flat face"
+              : "No flat face found at that point and normal");
+          }
+          if (canTakeGroupRotationAsZero(target)) {
+            const aligned = await commitGroupAlignFrame(target, read.frame, t("status.mcpFrameAlignedToFace"));
+            if (!aligned) throw new Error("The group could not be grouped again in the aligned frame");
+            return { object: mcpShapeSummary(aligned) };
+          }
+          const aligned = commitAlignFrame(target, read.frame, t("status.mcpFrameAlignedToFace"));
+          if (!aligned) throw new Error("There is no mesh to align");
+          return { object: mcpShapeSummary(aligned) };
+        }
         if (!shapeIsTurned(target)) throw new Error("The object's rotation is 0 already");
         if (canTakeGroupRotationAsZero(target)) {
           const regrouped = await commitGroupRotationAsZero(target, t("status.mcpRotationTakenAsZero"));
@@ -24059,6 +24204,11 @@ export function LayerlingEditor({
           setNotice(t("status.layFlatCancelled"));
           return;
         }
+        if (alignFramePickMode) {
+          setAlignFramePickMode(false);
+          setNotice(t("status.alignFrameCancelled"));
+          return;
+        }
         if (mateTool) {
           setMateTool(null);
           setNotice(t("status.mateCancelled"));
@@ -24435,6 +24585,7 @@ export function LayerlingEditor({
     pasteSketchSelection,
     pivotPickMode,
     layFlatPickMode,
+    alignFramePickMode,
     raiseSelected,
     redo,
     rotateSelectedBy,
@@ -24514,6 +24665,7 @@ export function LayerlingEditor({
     setMirrorPreviewAxis(null);
     setPivotPickMode(false);
     setLayFlatPickMode(false);
+    setAlignFramePickMode(false);
     setMateTool(null);
     closeThreadInsert();
     holePatternPickRunRef.current += 1;
@@ -24819,6 +24971,9 @@ export function LayerlingEditor({
         onDropToWorkplane={dropSelectedToWorkplane}
         onLayFlat={toggleLayFlat}
         layFlatActive={layFlatPickMode}
+        onAlignFrame={toggleAlignFrameToFace}
+        canAlignFrame={selectedShapes.length === 1 && Boolean(selectedShape && !bodyLocked(selectedShape) && canTakeAnyRotationAsZero(selectedShape))}
+        alignFrameActive={alignFramePickMode}
         onMateFaces={toggleMateFaces}
         mateFacesActive={Boolean(mateTool)}
         onHolePattern={toggleHolePattern}
@@ -25228,6 +25383,8 @@ export function LayerlingEditor({
           onSelectionLock={toggleLocked}
           onSelectionHide={toggleHidden}
           onTakeRotationAsZero={selectedShapes.length === 1 && selectedShape && canTakeAnyRotationAsZero(selectedShape) ? takeSelectedRotationAsZero : undefined}
+          onAlignFrameToFace={selectedShapes.length === 1 && selectedShape && canTakeAnyRotationAsZero(selectedShape) ? toggleAlignFrameToFace : undefined}
+          alignFrameActive={alignFramePickMode}
           onWrapAroundCylinder={selectedShapes.length === 1 && offersCylinderWrap(selectedShape) ? wrapSelectionAroundCylinder : undefined}
           onSurfaceTexture={selectedShapes.length === 1 && offersSurfaceTexture(selectedShape) ? textureSelectedSurface : undefined}
           onRemoveSurfaceTexture={selectedShapes.length === 1 && surfaceTextureEntry(selectedShape) ? removeSelectedSurfaceTexture : undefined}
@@ -25284,8 +25441,8 @@ export function LayerlingEditor({
           onPivotPick={(point, face) => void pickRotationPivot(point, face)}
           imageCalibrationId={imageCalibration && imageCalibration.points.length < 2 ? imageCalibration.id : null}
           onImageCalibrationPoint={addImageCalibrationPoint}
-          layFlatPickMode={layFlatPickMode || Boolean(cableTool?.picking)}
-          onLayFlatPick={cableTool?.picking ? pickCableEnd : layFlatOnFace}
+          layFlatPickMode={layFlatPickMode || alignFramePickMode || Boolean(cableTool?.picking)}
+          onLayFlatPick={cableTool?.picking ? pickCableEnd : alignFramePickMode ? (pick) => void alignFrameOnFace(pick) : layFlatOnFace}
           viewAsIs={Boolean(threadInsertTool || mateTool || holePatternTool || faceTool || supportRibTool)}
           mateFacePick={threadInsertTool
             ? threadInsertTool.sourceId ? {shapeIds:[threadInsertTool.sourceId]} : null

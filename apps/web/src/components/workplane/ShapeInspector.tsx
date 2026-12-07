@@ -6643,6 +6643,8 @@ export function ShapeInspector({
   canSeparateParts = false,
   onSeparateParts,
   onTakeRotationAsZero,
+  onAlignFrameToFace,
+  alignFrameActive = false,
   onWrapAroundCylinder,
   onSurfaceTexture,
   onRemoveSurfaceTexture,
@@ -6713,6 +6715,8 @@ export function ShapeInspector({
   onSeparateParts?: () => void;
   /** Puts this mesh's turn into its points, so its angles read 0 (Discussion #2067); left out where it cannot be done. */
   onTakeRotationAsZero?: () => void;
+  onAlignFrameToFace?: () => void;
+  alignFrameActive?: boolean;
   /** Wraps this body around a cylinder of the given diameter (#106). */
   onWrapAroundCylinder?: (diameter: number, inward: boolean, fullCircle: boolean) => void;
   /** Lays a surface texture onto this body; resolves when it is on (or could not be made). */
@@ -8014,6 +8018,11 @@ export function ShapeInspector({
               {onTakeRotationAsZero ? (
                 <button type="button" className="property-subheading-action" title={t("inspector.rotationAsZeroHint")} disabled={frozen || !shapeIsTurned(shape)} onClick={onTakeRotationAsZero}>
                   {t("inspector.rotationAsZero")}
+                </button>
+              ) : null}
+              {onAlignFrameToFace ? (
+                <button type="button" className={`property-subheading-action${alignFrameActive ? " active" : ""}`} title={t("inspector.alignFrameHint")} disabled={frozen} aria-pressed={alignFrameActive} onClick={onAlignFrameToFace}>
+                  {t("inspector.alignFrame")}
                 </button>
               ) : null}
             </div>

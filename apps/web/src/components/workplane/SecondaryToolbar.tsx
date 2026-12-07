@@ -339,6 +339,9 @@ export function SecondaryToolbar({
   onDropToWorkplane,
   onLayFlat,
   layFlatActive,
+  onAlignFrame,
+  canAlignFrame = false,
+  alignFrameActive = false,
   onMateFaces,
   mateFacesActive,
   onHolePattern,
@@ -548,6 +551,9 @@ export function SecondaryToolbar({
   onDropToWorkplane: () => void;
   onLayFlat: () => void;
   layFlatActive: boolean;
+  onAlignFrame?: () => void;
+  canAlignFrame?: boolean;
+  alignFrameActive?: boolean;
   onMateFaces: () => void;
   mateFacesActive: boolean;
   onHolePattern: () => void;
@@ -1445,6 +1451,7 @@ export function SecondaryToolbar({
       plain("carry", t("contextMenu.carry"), t("editor.group.arrange"), canModifySelection, onCarryOntoFace, { icon: ArrowDownToLine }),
       plain("scalePercent", t("scalePercent.title"), t("editor.group.modify"), canModifySelection, onScalePercent, { icon: Percent, active: scalePercentActive }),
       ...arrangeTools.map((tool) => fromTool(tool, t("editor.group.arrange"))),
+      ...(onAlignFrame ? [plain("alignFrame", t("inspector.alignFrame"), t("editor.group.arrange"), canAlignFrame, onAlignFrame, { icon: ToolbarLayFlatIcon, active: alignFrameActive })] : []),
       plain("note", t("editor.tool.note"), visibilityGroup, true, onNoteTool, { icon: ToolbarNoteIcon, active: noteMode }),
       plain("import", t("editor.import"), fileGroup, true, () => onTopPanel("import"), { icon: ToolbarImportIcon }),
       plain("export", t("editor.export"), fileGroup, true, () => onTopPanel("export"), { icon: ToolbarVectorExportIcon }),

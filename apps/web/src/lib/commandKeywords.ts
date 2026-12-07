@@ -64,6 +64,7 @@ export const COMMAND_KEYWORDS: Readonly<Record<string, readonly string[]>> = {
   carry: ["carry", "cruise", "set down", "place on face", "snap faces", "snap to face", "pick up", "auf fläche setzen", "auf flaeche setzen", "aufheben", "absetzen", "fläche", "flaeche"],
   drop: ["drop", "lower", "absenken", "auf arbeitsebene", "boden", "ground"],
   layFlat: ["lay flat", "flat", "face down", "auf flaeche legen", "auf fläche legen", "flach", "drucken"],
+  alignFrame: ["align frame", "frame", "face", "bounding box", "handles", "rotation", "zero", "rahmen", "flaeche", "fläche", "ausrichten", "anfasser", "drehung"],
   center: ["center", "centre", "mitte", "zentrieren", "mittig"],
   note: ["note", "annotation", "point", "reference", "notiz", "anmerkung", "bezugspunkt"],
   import: ["import", "open", "load", "stl", "3mf", "obj", "step", "svg", "oeffnen", "öffnen", "laden"],

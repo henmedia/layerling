@@ -11736,6 +11736,12 @@ html[data-theme="dark"] .shell-walls-plan .shell-walls-plan-grip {
   cursor: default;
 }
 
+.property-subheading-action.active {
+  background: var(--accent, #2e678f);
+  border-color: var(--accent, #2e678f);
+  color: #ffffff;
+}
+
 .gear-type-property {
   display: grid;
   gap: 8px;

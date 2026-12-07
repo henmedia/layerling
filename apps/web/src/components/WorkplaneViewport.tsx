@@ -310,6 +310,8 @@ type WorkplaneViewportProps = {
   onSelectionHide?: () => void;
   /** Puts the selected mesh's turn into its points, so its angles read 0 (Discussion #2067). */
   onTakeRotationAsZero?: () => void;
+  onAlignFrameToFace?: () => void;
+  alignFrameActive?: boolean;
   /** Wraps the selected body around a cylinder of this diameter (#106). */
   onWrapAroundCylinder?: (diameter: number, inward: boolean) => void;
   /** Makes the texture: the first layer and the further ones (see WorkplaneShape.surfaceTextureLayers). */
@@ -2037,6 +2039,8 @@ export function WorkplaneViewport({
   onSelectionLock,
   onSelectionHide,
   onTakeRotationAsZero,
+  onAlignFrameToFace,
+  alignFrameActive = false,
   onWrapAroundCylinder,
   onSurfaceTexture,
   onRemoveSurfaceTexture,
@@ -11455,6 +11459,8 @@ export function WorkplaneViewport({
           canSeparateParts={canSeparateParts}
           onSeparateParts={onSeparateParts}
           onTakeRotationAsZero={onTakeRotationAsZero}
+          onAlignFrameToFace={onAlignFrameToFace}
+          alignFrameActive={alignFrameActive}
           onWrapAroundCylinder={onWrapAroundCylinder}
           onSurfaceTexture={onSurfaceTexture}
           onRemoveSurfaceTexture={onRemoveSurfaceTexture}

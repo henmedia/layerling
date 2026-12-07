@@ -171,7 +171,7 @@ A IA trabalha com as mesmas funções que você, pelo mesmo caminho da sua opera
 | `layerling_remove_notes` | exclui anotações por id |
 | `layerling_inspect_errors` | mostra a última mensagem e o último erro, além das mensagens e dos erros da sessão |
 | `layerling_wrap_around_cylinder` | envolve um corpo deitado, um SVG ou um texto por exemplo, em volta de um cilindro, para fora ou para dentro como gravação |
-| `layerling_take_rotation_as_zero` | assume a posição atual de uma malha girada como zero: o corpo fica onde está, seus ângulos passam a ser 0; um grupo simples é reagrupado onde está, e suas partes mantêm as medidas |
+| `layerling_take_rotation_as_zero` | assume a posição atual de uma malha girada como zero: o corpo fica onde está, seus ângulos passam a ser 0; um grupo simples é reagrupado onde está, e suas partes mantêm as medidas; com `point` e `normal` de uma face plana, alinha a moldura a essa face sem mover o sólido (também em 0°) |
 | `layerling_texture_surface` | aplica uma textura de superfície a um corpo: sulcos, recartilhado, colmeia ou relevos, para aderência ou aparência, e a altera ou remove depois |
 | `layerling_simplify_mesh` | reduz a contagem de triângulos de uma malha importada, para uma porcentagem ou para um número de triângulos |
 | `layerling_make_exact` | transforma uma malha importada em um corpo CAD exato: planos, cilindros, cones, esferas e toros viram faces reais, para que as arestas se arredondem de forma limpa e o STEP as leve |

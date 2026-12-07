@@ -1548,12 +1548,14 @@ export const tools = [
   },
   {
     name: "layerling_take_rotation_as_zero",
-    description: "Put the rotation of a turned mesh into its points, as the editor's \"Take as zero\" does: the body stays where it stands, its three angles read 0, and its frame, handles and later rotations follow the plate again. For an imported STL, OBJ or 3MF, or another plain mesh; its width, depth and height become those of the box it fills as it stands. A plain group is grouped again where it stands instead (Discussion #2321): its parts keep their kinds and measures, the new group keeps its id, name, colour, pivot and pinned notes, and its frame lies along the plate. Refused for a shape with measures of its own, text, an exact body (STEP, make_exact), a locked group, a bundle, a hull, an intersection, a loft, a group holding a locked part, and a body with paint, a surface texture, a wrap or edge work. To turn a body back to how it was made instead, set its rotation, rotationX and rotationZ to 0 with layerling_update_object. One undo step. Returns the new object.",
+    description: "Put the rotation of a turned mesh into its points, as the editor's \"Take as zero\" does: the body stays where it stands, its three angles read 0, and its frame, handles and later rotations follow the plate again. When point and normal of a flat face are given (as in \"Align frame to face\"), the body still stays where it stands, but its frame and handles align to that face instead (one axis on the face normal, the others along the face's minimum-area rectangle, or closest to the world/workplane on a round face), working even when the body currently reads 0/0/0 (e.g. a split part). For an imported STL, OBJ or 3MF, or another plain mesh; its width, depth and height become those of the aligned box. A plain group is grouped again in that frame instead (Discussion #2321): its parts keep their kinds and measures, and the new group keeps its id, name, colour, pivot, pinned sizes and pinned notes. Refused for a curved face, a shape with measures of its own, text, an exact body (STEP, make_exact), a locked group, a bundle, a hull, an intersection, a loft, a group holding a locked part, and a body with paint, a surface texture, a wrap or edge work. To turn a body back to how it was made instead, set its rotation, rotationX and rotationZ to 0 with layerling_update_object. One undo step. Returns the new object.",
     inputSchema: {
       ...editorTargetSchema,
       properties: {
         ...editorTargetSchema.properties,
         id: { type: "string", description: "The mesh or group; defaults to the one selected body." },
+        point: { type: "array", items: { type: "number" }, minItems: 3, maxItems: 3, description: "Optional point [x, y, z] in world coordinates (y up) on a flat face to align the frame to instead of taking the current rotation as 0. Requires normal." },
+        normal: { type: "array", items: { type: "number" }, minItems: 3, maxItems: 3, description: "Optional outward normal [x, y, z] in world coordinates (y up) of the flat face at point. Requires point." },
       },
     },
   },
