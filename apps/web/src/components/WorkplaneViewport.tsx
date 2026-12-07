@@ -9668,13 +9668,25 @@ export function WorkplaneViewport({
   // The window opens in the click, its code comes after (Antigravity round 22). Put away or left while that code is
   // still on its way, nothing in the window would close it, so it is closed here; once the code is there, the window
   // closes itself first and keeps its place (SecondViewWindow's own timer runs before the second turn of this one).
+  // Set up again at once (React runs effects twice in development), the close that was on its way is called off.
+  const secondViewCloseRef = useRef<{ popup: Window; timer: number } | null>(null);
   useEffect(() => {
+    const pending = secondViewCloseRef.current;
+    if (pending && pending.popup === secondViewWindow) {
+      window.clearTimeout(pending.timer);
+      secondViewCloseRef.current = null;
+    }
     if (!secondViewWindow) return;
     const popup = secondViewWindow;
     return () => {
-      window.setTimeout(() => window.setTimeout(() => {
-        if (!popup.closed) popup.close();
-      }));
+      const close = { popup, timer: 0 };
+      secondViewCloseRef.current = close;
+      close.timer = window.setTimeout(() => {
+        close.timer = window.setTimeout(() => {
+          if (secondViewCloseRef.current === close) secondViewCloseRef.current = null;
+          if (!popup.closed) popup.close();
+        });
+      });
     };
   }, [secondViewWindow]);
   const getSelectedIds = useCallback(() => selectedIdsRef.current, []);
