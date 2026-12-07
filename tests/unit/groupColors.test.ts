@@ -91,6 +91,12 @@ describe("groupDisplayMergeable", () => {
     expect(groupDisplayMergeable(shape({ kind: "mesh", groupedShapes: [parts[0], shape({ id: "c", kind: "mesh", groupedShapes: parts, importedMesh: cutMesh })] }))).toBe(false);
   });
 
+  it("leaves a group as its parts when a group in it was resized after it was made (Antigravity)", () => {
+    // The inner group is twice as wide as its parts lie: it stretches them, and the merged body is not made of such.
+    const resized = shape({ id: "c", kind: "mesh", width: 40, groupedShapes: parts });
+    expect(groupDisplayMergeable(shape({ kind: "mesh", multicolor: false, groupedShapes: [parts[0], resized] }))).toBe(false);
+  });
+
   it("leaves bundles, hulls, cut groups and holes as their parts", () => {
     expect(groupDisplayMergeable(shape({ kind: "mesh", groupedShapes: parts, groupOperation: "bundle" }))).toBe(false);
     expect(groupDisplayMergeable(shape({ kind: "mesh", groupedShapes: parts, groupOperation: "hull" }))).toBe(false);

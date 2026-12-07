@@ -131,8 +131,8 @@ async function hashOf(response) {
 // A copy of this very file in a version kept from before: a file whose name carries its content as it is,
 // any other only if its content hash is the one this version has.
 async function storedCopy(path, olderCaches) {
-  for (const name of olderCaches) {
-    const stored = await (await caches.open(name)).match(path);
+  for (const older of olderCaches) {
+    const stored = await older.match(path);
     if (!stored || !stored.ok) continue;
     if (isImmutable(path)) return stored;
     if (HASHES[path] && (await hashOf(stored)) === HASHES[path]) return stored;
@@ -151,7 +151,9 @@ self.addEventListener("install", (event) => {
   event.waitUntil((async () => {
     const cache = await caches.open(CACHE);
     const guide = await caches.open(GUIDE_CACHE);
-    const olderCaches = (await caches.keys()).filter((name) => name.startsWith("layerling-") && name !== META_CACHE && name !== FONT_CACHE && name !== GUIDE_CACHE && name !== CACHE);
+    // Opened once for all files, the newest first: that is the one most likely to hold a file as it is now.
+    const olderNames = (await caches.keys()).filter((name) => name.startsWith("layerling-") && name !== META_CACHE && name !== FONT_CACHE && name !== GUIDE_CACHE && name !== CACHE);
+    const olderCaches = await Promise.all(olderNames.reverse().map((name) => caches.open(name)));
     const store = async (path, target, key) => {
       if (await target.match(key)) return;
       const stored = await storedCopy(path, olderCaches);

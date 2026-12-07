@@ -1125,7 +1125,15 @@ export function importedMeshPlateReach(shape: WorkplaneShape): number | null {
   const mesh = shape.importedMesh;
   if (shape.kind !== "mesh" || !mesh || mesh.positions.length < 9) return null;
   if (shapeHasTaper(shape) || shapeHasExtrudeDeform(shape) || shapeHasAlongDeform(shape)) return null;
-  const positions = resizedImportedMeshPositions(shape);
+  // Stretched to the body's size corner by corner, as forEachImportedMeshWorldPoint does: the array of every stretched
+  // corner (36 MB for half a million triangles) is only made where the edges keep their size.
+  const preserve = preservesEdgeTreatmentSize(shape);
+  const positions = preserve ? resizedImportedMeshPositions(shape) : mesh.positions;
+  const scaleWidth = shapeWidth(shape);
+  const scaleDepth = shapeDepth(shape);
+  const baseWidth = Math.max(0.001, mesh.baseWidth);
+  const baseHeight = Math.max(0.001, mesh.baseHeight);
+  const baseDepth = Math.max(0.001, mesh.baseDepth);
   const e = new THREE.Matrix4().makeRotationFromEuler(
     new THREE.Euler(
       THREE.MathUtils.degToRad(shape.rotationX ?? 0),
@@ -1140,9 +1148,9 @@ export function importedMeshPlateReach(shape: WorkplaneShape): number | null {
   const centerY = shape.height / 2;
   let reach = 0;
   for (let index = 0; index + 2 < positions.length; index += 3) {
-    const x = positions[index] * mirrorX;
-    const y = (positions[index + 1] - centerY) * mirrorY;
-    const z = positions[index + 2] * mirrorZ;
+    const x = (preserve ? positions[index] : positions[index] * scaleWidth / baseWidth) * mirrorX;
+    const y = ((preserve ? positions[index + 1] : positions[index + 1] * shape.height / baseHeight) - centerY) * mirrorY;
+    const z = (preserve ? positions[index + 2] : positions[index + 2] * scaleDepth / baseDepth) * mirrorZ;
     const worldX = e[0] * x + e[4] * y + e[8] * z + shape.x;
     const worldZ = e[2] * x + e[6] * y + e[10] * z + shape.z;
     const distance = worldX * worldX + worldZ * worldZ;
@@ -1161,7 +1169,15 @@ export function importedMeshWorldPositions(shape: WorkplaneShape): Float64Array 
   const mesh = shape.importedMesh;
   if (shape.kind !== "mesh" || !mesh || mesh.positions.length < 9) return null;
   if (shapeHasTaper(shape) || shapeHasExtrudeDeform(shape) || shapeHasAlongDeform(shape)) return null;
-  const positions = resizedImportedMeshPositions(shape);
+  // Stretched to the body's size corner by corner, as forEachImportedMeshWorldPoint does: the array of every stretched
+  // corner (36 MB for half a million triangles) is only made where the edges keep their size.
+  const preserve = preservesEdgeTreatmentSize(shape);
+  const positions = preserve ? resizedImportedMeshPositions(shape) : mesh.positions;
+  const scaleWidth = shapeWidth(shape);
+  const scaleDepth = shapeDepth(shape);
+  const baseWidth = Math.max(0.001, mesh.baseWidth);
+  const baseHeight = Math.max(0.001, mesh.baseHeight);
+  const baseDepth = Math.max(0.001, mesh.baseDepth);
   const matrix = new THREE.Matrix4().makeRotationFromEuler(
     new THREE.Euler(
       THREE.MathUtils.degToRad(shape.rotationX ?? 0),
@@ -1179,7 +1195,10 @@ export function importedMeshWorldPositions(shape: WorkplaneShape): Float64Array 
   const vertex = new THREE.Vector3();
   for (let index = 0; index < count; index += 3) {
     // The very steps of transformMesh, so the numbers are the same to the last bit.
-    vertex.set(positions[index] * mirrorX, (positions[index + 1] - centerY) * mirrorY, positions[index + 2] * mirrorZ).applyMatrix4(matrix);
+    const x = preserve ? positions[index] : positions[index] * scaleWidth / baseWidth;
+    const y = preserve ? positions[index + 1] : positions[index + 1] * shape.height / baseHeight;
+    const z = preserve ? positions[index + 2] : positions[index + 2] * scaleDepth / baseDepth;
+    vertex.set(x * mirrorX, (y - centerY) * mirrorY, z * mirrorZ).applyMatrix4(matrix);
     world[index] = vertex.x + shape.x;
     world[index + 1] = vertex.y + (shape.elevation ?? 0) + centerY;
     world[index + 2] = vertex.z + shape.z;
@@ -1690,6 +1709,12 @@ export function meshDataPositions(mesh: MeshData) {
 
 export function midpoint(a: Vec3, b: Vec3): Vec3 {
   return [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2];
+}
+
+/** Whether a group was resized after it was made, so that it stretches its parts' meshes. */
+export function groupIsResized(group: WorkplaneShape): boolean {
+  const scale = groupedContentScale(group, localGroupBounds(group.groupedShapes ?? []));
+  return scale.some((value) => Math.abs(value - 1) > 1e-6);
 }
 
 export function localGroupBounds(children: WorkplaneShape[]): Cuboid {

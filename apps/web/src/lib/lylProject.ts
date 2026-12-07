@@ -4,7 +4,7 @@ import { checkedTypefaceData, customFontName, isCustomFontId, repairedTypefaceDa
 import { normalizeFlushLayer } from "@/lib/flushLayers";
 import { customFontEntry, registerCustomFont } from "@/lib/textFonts";
 import { Inflate, strFromU8, strToU8, unzip } from "fflate";
-import { boundedProjectZip, forgetDeflatedProjectEntries } from "@/lib/boundedProjectZip";
+import { boundedProjectZip, forgetDeflatedProjectEntries, type LazyZipFile } from "@/lib/boundedProjectZip";
 import { editorHistoryEntry, forgetStringSignatures, hydrateEditorHistoryState, type EditorHistoryEntry } from "@/lib/editorHistory";
 import { normalizePlacementWorkplane, placementWorkplaneIsBase, type PlacementWorkplane } from "@/lib/placementWorkplane";
 import { importedShapeFromObj } from "@/lib/objImport";
@@ -609,7 +609,27 @@ function bytesToDataUrl(bytes: Uint8Array, mediaType: string) {
   return `data:${mediaType};base64,${globalThis.btoa(binary)}`;
 }
 
-type EncodedAssetPayload = { bytes: Uint8Array; sha256: string };
+type EncodedAssetPayload = { bytes: Uint8Array | LazyZipFile; sha256: string };
+
+/**
+ * From this size on, the file of a mesh or of its edges is not held between saves (500,000 triangles are 36 MB, and
+ * every step of the history with a mesh of its own held one): only its hash and length stay, and the file is made
+ * again when a save needs it - which is seldom, as its deflated form is kept (boundedProjectZip).
+ */
+const LAZY_ASSET_BYTES = 2 * 1024 * 1024;
+
+function lazyAssetFile(bytes: Uint8Array, encode: () => Uint8Array): LazyZipFile {
+  // The file made for the hash serves the save that asked for it, while nothing else has needed the memory.
+  let made: WeakRef<Uint8Array> | null = new WeakRef(bytes);
+  return {
+    byteLength: bytes.byteLength,
+    read: () => {
+      const kept = made?.deref();
+      made = null;
+      return kept ?? encode();
+    },
+  };
+}
 
 // Encoding and hashing a resource is the most expensive part of an autosave, and
 // shapes keep the same immutable mesh, edge, and asset objects across every undo
@@ -618,12 +638,13 @@ type EncodedAssetPayload = { bytes: Uint8Array; sha256: string };
 // often the project is saved again.
 const encodedAssetPayloads = new WeakMap<object, Promise<EncodedAssetPayload>>();
 
-function encodedAssetPayload(resource: object, encode: () => Uint8Array) {
+function encodedAssetPayload(resource: object, encode: () => Uint8Array, lazy = false) {
   const cached = encodedAssetPayloads.get(resource);
   if (cached) return cached;
-  const pending = (async () => {
+  const pending = (async (): Promise<EncodedAssetPayload> => {
     const bytes = encode();
-    return { bytes, sha256: await sha256Hex(bytes) };
+    const sha256 = await sha256Hex(bytes);
+    return { bytes: lazy && bytes.byteLength >= LAZY_ASSET_BYTES ? lazyAssetFile(bytes, encode) : bytes, sha256 };
   })();
   encodedAssetPayloads.set(resource, pending);
   // A failure is forgotten here, after the entry is in place: `encode` runs before the first await, so a
@@ -724,7 +745,7 @@ const serializedStateCache = new WeakMap<object, {
   sourceKey: string;
   /** The text with STATE_ID_PLACEHOLDER where the id of the state stands. */
   json: string;
-  used: Array<{ record: LylAssetRecordV1; bytes: Uint8Array }>;
+  used: Array<{ record: LylAssetRecordV1; bytes: Uint8Array | LazyZipFile }>;
   /** The indexes of the project file when this state is the active one, worked out the first time it is under an id. */
   indexes?: { stateId: string; value: ReturnType<typeof activeProjectIndexes> };
 }>();
@@ -742,16 +763,16 @@ function renameSerializedState(state: LylStateV1, from: string, to: string) {
 }
 
 class LylArchiveBuilder {
-  readonly files: ArchiveFiles = {};
+  readonly files: Record<string, Uint8Array | LazyZipFile> = {};
   readonly assets: LylAssetRecordV1[] = [];
   readonly sourceIdMap = new Map<string, string>();
   private readonly recordByKindAndHash = new Map<string, LylAssetRecordV1>();
-  private recorded: Array<{ record: LylAssetRecordV1; bytes: Uint8Array }> | null = null;
+  private recorded: Array<{ record: LylAssetRecordV1; bytes: Uint8Array | LazyZipFile }> | null = null;
 
   /** Runs `work` and returns which assets it registered, so a later save can register them again without redoing the work. */
   async recording<T>(work: () => Promise<T>) {
     const previous = this.recorded;
-    const used: Array<{ record: LylAssetRecordV1; bytes: Uint8Array }> = [];
+    const used: Array<{ record: LylAssetRecordV1; bytes: Uint8Array | LazyZipFile }> = [];
     this.recorded = used;
     try {
       return { result: await work(), used };
@@ -761,7 +782,7 @@ class LylArchiveBuilder {
   }
 
   /** Registers assets that a remembered state used; the first registration of an asset wins, as when it is made fresh. */
-  adopt(used: Array<{ record: LylAssetRecordV1; bytes: Uint8Array }>) {
+  adopt(used: Array<{ record: LylAssetRecordV1; bytes: Uint8Array | LazyZipFile }>) {
     for (const { record, bytes } of used) {
       const key = `${record.kind}:${record.sha256}`;
       if (this.recordByKindAndHash.has(key)) continue;
@@ -824,8 +845,9 @@ class LylArchiveBuilder {
     encode: () => Uint8Array,
     mediaType: string,
     options: { fileName?: string; sourceFormat?: ProjectAssetSourceFormat } = {},
+    lazy = false,
   ) {
-    return this.registerAsset(kind, await encodedAssetPayload(resource, encode), mediaType, options);
+    return this.registerAsset(kind, await encodedAssetPayload(resource, encode, lazy), mediaType, options);
   }
 
   async addSources(assets: ProjectAsset[], referencedIds: Set<string>) {
@@ -857,11 +879,11 @@ class LylArchiveBuilder {
   }
 
   addDerivedMesh(mesh: NonNullable<WorkplaneShape["importedMesh"]>) {
-    return this.addCachedAsset(mesh, "derived-mesh", () => encodeMeshCache(mesh), "application/vnd.layerling.mesh");
+    return this.addCachedAsset(mesh, "derived-mesh", () => encodeMeshCache(mesh), "application/vnd.layerling.mesh", {}, true);
   }
 
   addDisplayEdges(edges: CadDisplayEdge[]) {
-    return this.addCachedAsset(edges, "display-edges", () => encodeDisplayEdges(edges), "application/vnd.layerling.edges");
+    return this.addCachedAsset(edges, "display-edges", () => encodeDisplayEdges(edges), "application/vnd.layerling.edges", {}, true);
   }
 }
 
@@ -1198,7 +1220,7 @@ function activeProjectIndexes(state: LylStateV1) {
   return { features, groups, sketches, exactCad };
 }
 
-function zipAsync(files: ArchiveFiles, level: NonNullable<LylProjectExportInput["compressionLevel"]> = 6, stored?: ReadonlySet<string>, unchanging?: ReadonlySet<string>) {
+function zipAsync(files: Record<string, Uint8Array | LazyZipFile>, level: NonNullable<LylProjectExportInput["compressionLevel"]> = 6, stored?: ReadonlySet<string>, unchanging?: ReadonlySet<string>) {
   return boundedProjectZip(files, level, stored, unchanging);
 }
 

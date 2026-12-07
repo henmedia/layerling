@@ -60,8 +60,11 @@ export function packMeshNumbers(positions: readonly number[]): PackedNumbers | n
   let size = 1;
   while (size < corners * 2) size *= 2;
   const table = new Int32Array(size).fill(-1);
-  const vertices = new Float64Array(positions.length);
   const indices = new Uint32Array(corners);
+  // The most corners with which packing is still worth it: room for those and no more, and a mesh that has more
+  // (one with no corner shared) is given up as soon as that shows, not after all of it was copied.
+  const most = Math.max(0, Math.floor((positions.length * 8 * WORTH_IT - indices.byteLength) / 24));
+  const vertices = new Float64Array(Math.min(corners, most) * 3);
   let count = 0;
   for (let corner = 0; corner < corners; corner += 1) {
     const x = positions[corner * 3], y = positions[corner * 3 + 1], z = positions[corner * 3 + 2];
@@ -73,6 +76,7 @@ export function packMeshNumbers(positions: readonly number[]): PackedNumbers | n
     for (;;) {
       const found = table[slot];
       if (found < 0) {
+        if (count >= most) return null;
         table[slot] = count;
         vertices[count * 3] = x; vertices[count * 3 + 1] = y; vertices[count * 3 + 2] = z;
         indices[corner] = count;
@@ -87,7 +91,6 @@ export function packMeshNumbers(positions: readonly number[]): PackedNumbers | n
       slot = (slot + 1) & (size - 1);
     }
   }
-  if (count * 24 + indices.byteLength > positions.length * 8 * WORTH_IT) return null;
   return { vertices: vertices.slice(0, count * 3), indices };
 }
 

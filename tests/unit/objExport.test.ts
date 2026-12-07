@@ -75,3 +75,27 @@ describe("OBJ export with a colour per face (#153)", () => {
     expect(colours.every((colour) => colour === "1 0 0" || colour === "0 0 1")).toBe(true);
   });
 });
+
+describe("welding many corners (the table of cells)", () => {
+  // Enough cells for the table to grow several times: every point is found again, in the order it first came.
+  it("welds a grid of 60 x 60 squares, each with its own four corners, to the grid's points", async () => {
+    const { weldMeshVertices } = await import("@/lib/objExport");
+    const n = 60;
+    const vertices: [number, number, number][] = [];
+    const faces: [number, number, number][] = [];
+    for (let x = 0; x < n; x += 1) for (let z = 0; z < n; z += 1) {
+      const at = vertices.length;
+      vertices.push([x * 1.5, Math.sin(x) + Math.cos(z), z * 1.5], [(x + 1) * 1.5, Math.sin(x + 1) + Math.cos(z), z * 1.5], [(x + 1) * 1.5, Math.sin(x + 1) + Math.cos(z + 1), (z + 1) * 1.5], [x * 1.5, Math.sin(x) + Math.cos(z + 1), (z + 1) * 1.5]);
+      faces.push([at, at + 1, at + 2], [at, at + 2, at + 3]);
+    }
+    const welded = weldMeshVertices({ name: "grid", color: "#ffffff", vertices, faces });
+    expect(welded.vertices).toHaveLength((n + 1) * (n + 1));
+    expect(welded.faces).toHaveLength(n * n * 2);
+    // The first square's corners are the first four points, as they came.
+    expect(welded.vertices.slice(0, 4)).toEqual(vertices.slice(0, 4));
+    // Every face still names the points its corners were.
+    welded.faces.forEach((face, index) => {
+      face.forEach((corner, at) => expect(welded.vertices[corner]).toEqual(vertices[faces[index][at]]));
+    });
+  });
+});

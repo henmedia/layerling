@@ -177,22 +177,29 @@ ${colorGroups}`);
     const ownIndex = colors.indexOf(displayColor(mesh.color));
     const colorIndex = ownIndex >= 0 ? ownIndex : colors.indexOf(displayColor(faceColors?.[welded.kept[0]]));
     const name = escapeXml(mesh.name || `Body ${index + 1}`);
-    const triangleColors = Array.from(welded.kept, (sourceFace) => {
-      const faceColor = faceColors?.[sourceFace];
+    // A body without colours of its faces is all in its own: no list of a colour per triangle is made for it, which
+    // was a list of half a million entries for a large imported mesh.
+    const triangleColors = faceColors?.length ? Array.from(welded.kept.subarray(0, welded.faceCount), (sourceFace) => {
+      const faceColor = faceColors[sourceFace];
       return faceColor ? colors.indexOf(displayColor(faceColor)) : colorIndex;
-    });
+    }) : null;
     // Only a body of several colours is painted (#2332). One that is not prints in its object's filament: the colour its
     // faces show, even where its own colour is another one that some other body brought into the file.
-    const painted = triangleColors.some((triangleColor) => triangleColor !== triangleColors[0]);
+    const painted = triangleColors ? triangleColors.some((triangleColor) => triangleColor !== triangleColors[0]) : false;
     // A body of several colours keeps its own colour for the object only where a face of it shows that colour.
-    const objectColor = triangleColors.includes(ownIndex) ? ownIndex : triangleColors[0];
+    const objectColor = !triangleColors || !triangleColors.length ? colorIndex : triangleColors.includes(ownIndex) ? ownIndex : triangleColors[0];
+    const plainTriangle = ` pid="${colorGroupId(colorIndex)}" p1="0"/>`;
     model.write(`${items.length ? "\n" : ""}  <object id="${id}" type="model" name="${name}" pid="${colorGroupId(objectColor)}" pindex="0"><mesh><vertices>`);
     for (let at = 0; at < welded.vertexCount * 3; at += 3) {
-      const [x, y, z] = layerlingToZUp([welded.vertices[at], welded.vertices[at + 1], welded.vertices[at + 2]]);
-      model.write(`<vertex x="${coordinate(x)}" y="${coordinate(y)}" z="${coordinate(z)}"/>`);
+      // layerlingToZUp, without a list per point.
+      model.write(`<vertex x="${coordinate(welded.vertices[at])}" y="${coordinate(-welded.vertices[at + 2])}" z="${coordinate(welded.vertices[at + 1])}"/>`);
     }
     model.write("</vertices><triangles>");
     for (let face = 0; face < welded.faceCount; face += 1) {
+      if (!triangleColors) {
+        model.write(`<triangle v1="${welded.faces[face * 3]}" v2="${welded.faces[face * 3 + 1]}" v3="${welded.faces[face * 3 + 2]}"${plainTriangle}`);
+        continue;
+      }
       const triangleColor = triangleColors[face];
       const paint = painted ? paints[triangleColor] : undefined;
       model.write(`<triangle v1="${welded.faces[face * 3]}" v2="${welded.faces[face * 3 + 1]}" v3="${welded.faces[face * 3 + 2]}" pid="${colorGroupId(triangleColor)}" p1="0"${paint ? ` paint_color="${paint}"` : ""}/>`);

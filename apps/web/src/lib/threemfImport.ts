@@ -382,8 +382,12 @@ function extractObjectMesh(
 
   const unitScale = part.unitScale;
   const vertexEls = meshEl.querySelectorAll("vertices > vertex");
-  const vertices: [number, number, number][] = [];
-  for (let i = 0; i < vertexEls.length; i++) {
+  // Three numbers per vertex in one list, already turned to layerling's Y up (zUpToLayerling): a list per vertex
+  // and three more per triangle were millions of small arrays for a large mesh.
+  const vertexCount = vertexEls.length;
+  const vertices = new Float64Array(vertexCount * 3);
+  const plain = isIdentity(transform);
+  for (let i = 0; i < vertexCount; i++) {
     const el = vertexEls[i];
     // In millimetres before the transform, whose offset is in millimetres too.
     const x = Number(el.getAttribute("x")) * unitScale;
@@ -392,7 +396,10 @@ function extractObjectMesh(
     if (!Number.isFinite(x) || !Number.isFinite(y) || !Number.isFinite(z)) {
       throw new Error("3MF contains a non-finite vertex");
     }
-    vertices.push(isIdentity(transform) ? [x, y, z] : applyMatrix(transform, x, y, z));
+    const [zx, zy, zz] = zUpToLayerling(plain ? [x, y, z] : applyMatrix(transform, x, y, z));
+    vertices[i * 3] = zx;
+    vertices[i * 3 + 1] = zy;
+    vertices[i * 3 + 2] = zz;
   }
   // A mirroring transform (the item's and the components' taken together) turns every triangle to look inwards:
   // its corners are read the other way round, so the body is not inside out.
@@ -431,16 +438,17 @@ function extractObjectMesh(
     const v3 = mirrored ? second : third;
     // A corner that is no whole number (a word, a fraction) names no vertex either.
     if (!Number.isInteger(v1) || !Number.isInteger(v2) || !Number.isInteger(v3)
-      || v1 < 0 || v1 >= vertices.length || v2 < 0 || v2 >= vertices.length || v3 < 0 || v3 >= vertices.length) {
+      || v1 < 0 || v1 >= vertexCount || v2 < 0 || v2 >= vertexCount || v3 < 0 || v3 >= vertexCount) {
       throw new Error("3MF triangle references out-of-range vertex");
     }
     // Ein Modifier aus PrusaSlicer steckt im selben Netz; er druckt nicht.
     const volume = volumes?.find((entry) => i >= entry.first && i <= entry.last);
     if (volume?.skip) continue;
-    const [ax, ay, az] = zUpToLayerling(vertices[v1]);
-    const [bx, by, bz] = zUpToLayerling(vertices[v2]);
-    const [cx, cy, cz] = zUpToLayerling(vertices[v3]);
-    out.positions.push(ax, ay, az, bx, by, bz, cx, cy, cz);
+    out.positions.push(
+      vertices[v1 * 3], vertices[v1 * 3 + 1], vertices[v1 * 3 + 2],
+      vertices[v2 * 3], vertices[v2 * 3 + 1], vertices[v2 * 3 + 2],
+      vertices[v3 * 3], vertices[v3 * 3 + 1], vertices[v3 * 3 + 2],
+    );
     out.items.push(context.item);
 
     // Erst die Farbe am Dreieck, dann die am Objekt, dann das Filament aus

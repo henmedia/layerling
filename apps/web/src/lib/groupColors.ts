@@ -1,5 +1,6 @@
 import type { WorkplaneShape } from "@/types/layerling";
 import { shapeHasShapeDeform } from "@/lib/workplaneShapes";
+import { groupIsResized } from "@/lib/editorMeshCore";
 
 /**
  * Whether a group shows each part in its own colour ("Multicolor" in
@@ -41,6 +42,9 @@ function mergeablePart(part: WorkplaneShape): boolean {
   if (part.hidden || part.hole || part.locked || part.importedMesh) return false;
   if (!part.groupedShapes?.length) return true;
   if (part.groupOperation && part.groupOperation !== "group") return false;
+  // A group resized after it was made is not opened for the merged body (displayMergeSolids), so the group round it
+  // is not merged either and keeps its parts' colours (Antigravity).
+  if (groupIsResized(part)) return false;
   return !shapeHasShapeDeform(part) && part.groupedShapes.every(mergeablePart);
 }
 

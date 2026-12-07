@@ -22,6 +22,70 @@ function cellHash(x: number, y: number, z: number) {
 }
 
 /**
+ * The first and the last point of each cell's chain, by the cell's hash: what two Maps held, in three lists of
+ * numbers. A hash has one place in the table (the next free one from where it points), so the chains are the same.
+ */
+class CellChains {
+  private keys: Int32Array;
+  private head: Int32Array;
+  private tail: Int32Array;
+  private mask: number;
+  private used = 0;
+
+  constructor(expected: number) {
+    let slots = 1024;
+    while (slots < expected * 2) slots *= 2;
+    this.keys = new Int32Array(slots);
+    this.head = new Int32Array(slots).fill(-1);
+    this.tail = new Int32Array(slots);
+    this.mask = slots - 1;
+  }
+
+  private slot(key: number) {
+    let at = (Math.imul(key, 0x9e3779b1) >>> 7) & this.mask;
+    while (this.head[at] >= 0 && this.keys[at] !== key) at = (at + 1) & this.mask;
+    return at;
+  }
+
+  /** The first point of the chain of this hash, or -1. */
+  first(key: number) {
+    return this.head[this.slot(key)];
+  }
+
+  /** Puts a point at the end of the chain of this hash and gives the point that was last before, or -1. */
+  append(key: number, point: number) {
+    const at = this.slot(key);
+    if (this.head[at] >= 0) {
+      const before = this.tail[at];
+      this.tail[at] = point;
+      return before;
+    }
+    this.keys[at] = key;
+    this.head[at] = point;
+    this.tail[at] = point;
+    this.used += 1;
+    if (this.used * 2 > this.mask + 1) this.grow();
+    return -1;
+  }
+
+  private grow() {
+    const { keys, head, tail } = this;
+    const slots = (this.mask + 1) * 2;
+    this.keys = new Int32Array(slots);
+    this.head = new Int32Array(slots).fill(-1);
+    this.tail = new Int32Array(slots);
+    this.mask = slots - 1;
+    for (let from = 0; from < head.length; from += 1) {
+      if (head[from] < 0) continue;
+      const at = this.slot(keys[from]);
+      this.keys[at] = keys[from];
+      this.head[at] = head[from];
+      this.tail[at] = tail[from];
+    }
+  }
+}
+
+/**
  * An imported mesh as its triangles stand in the world, nine numbers each, for a body that is written as it is
  * (importedMeshesExportFile in meshExportFile.ts): what a mesh of `vertices` and `faces` says with an array for every
  * corner and every triangle. `reversed` turns each triangle, for a body mirrored on one axis or on all three.
@@ -60,9 +124,9 @@ function weldCorners(flat: ArrayLike<number>, corners: number) {
   let vertices = new Float64Array(capacity * 3);
   let next = new Int32Array(capacity);
   let count = 0;
-  // Per cell (by its hash, so cells that share one share a chain, as they shared a list): its first and last point.
-  const first = new Map<number, number>();
-  const last = new Map<number, number>();
+  // Per cell (by its hash, so cells that share one share a chain, as they shared a list): its first and last point,
+  // in a table of plain numbers. Two Maps of a quarter to half a million entries were some 40 to 100 MB at the peak.
+  const cells = new CellChains(Math.min(corners, 1 << 16));
   const remapped = new Int32Array(corners);
   const close = OBJ_WELD_TOLERANCE * 2;
 
@@ -85,7 +149,7 @@ function weldCorners(flat: ArrayLike<number>, corners: number) {
     for (let x = fromX; x <= toX && weldedIndex < 0; x += 1) {
       for (let y = fromY; y <= toY && weldedIndex < 0; y += 1) {
         for (let z = fromZ; z <= toZ && weldedIndex < 0; z += 1) {
-          let candidateIndex = first.get(cellHash(cellX + x, cellY + y, cellZ + z)) ?? -1;
+          let candidateIndex = cells.first(cellHash(cellX + x, cellY + y, cellZ + z));
           while (candidateIndex >= 0) {
             if (
               Math.abs(vertices[candidateIndex * 3] - vx) <= OBJ_WELD_TOLERANCE &&
@@ -117,11 +181,8 @@ function weldCorners(flat: ArrayLike<number>, corners: number) {
       vertices[count * 3 + 2] = vz;
       next[count] = -1;
       count += 1;
-      const key = cellHash(cellX, cellY, cellZ);
-      const tail = last.get(key);
-      if (tail === undefined) first.set(key, weldedIndex);
-      else next[tail] = weldedIndex;
-      last.set(key, weldedIndex);
+      const tail = cells.append(cellHash(cellX, cellY, cellZ), weldedIndex);
+      if (tail >= 0) next[tail] = weldedIndex;
     }
     remapped[index] = weldedIndex;
   }

@@ -15918,6 +15918,8 @@ export function LayerlingEditor({
     for (const target of targets) {
       const layers = surfaceTexturePasteLayers(target, copied);
       const made = await makeSurfaceTexture(target, layers[0], layers.slice(1));
+      // Changed meanwhile: the bodies still to come are not worked out for a design that is no longer there.
+      if (shapesRef.current !== before) break;
       if (typeof made === "string") {
         failed = made;
         continue;
@@ -15926,13 +15928,13 @@ export function LayerlingEditor({
       ids.push(made.textured.id);
       message = made.message;
     }
-    if (!ids.length) {
-      setNotice(failed || t("status.surfaceNothing"));
-      return;
-    }
     // Changed meanwhile (moved, deleted, undone): the textures are for a design that is no longer there.
     if (shapesRef.current !== before) {
       setNotice(t("status.surfaceOutdated"));
+      return;
+    }
+    if (!ids.length) {
+      setNotice(failed || t("status.surfaceNothing"));
       return;
     }
     const pattern = surfacePatternLabel(copied.pattern);
@@ -24779,7 +24781,7 @@ export function LayerlingEditor({
           onCancelCruise={stopCruise}
           onAddShape={addShape}
           onDropMyShape={(id, point) => void insertMyShape(id, point).catch(noticeError)}
-          onDropFiles={(files) => void dropFiles(files)}
+          onDropFiles={historyViewState ? undefined : (files) => void dropFiles(files)}
           onMakeFitTest={() => void placeFitTest()}
           onAlignAnchorChange={chooseAlignAnchor}
           onAlignPreview={previewAlignSelection}

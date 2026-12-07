@@ -20,14 +20,19 @@ export async function importedShapeFromStep(fileName: string, buffer: ArrayBuffe
     throw new Error("STEP file has no solid geometry to import");
   }
 
-  const positions: number[] = [];
-  const normals: number[] = [];
+  // At their full length from the start, which the triangles give: lists that grow are copied over and over.
   const hasNormals = tess.normals.length === tess.vertices.length;
+  const positions = new Array<number>(tess.triangles.length * 3);
+  const normals = new Array<number>(hasNormals ? tess.triangles.length * 3 : 0);
   for (let i = 0; i < tess.triangles.length; i += 1) {
     const v = tess.triangles[i] * 3;
-    positions.push(tess.vertices[v], tess.vertices[v + 1], tess.vertices[v + 2]);
+    positions[i * 3] = tess.vertices[v];
+    positions[i * 3 + 1] = tess.vertices[v + 1];
+    positions[i * 3 + 2] = tess.vertices[v + 2];
     if (hasNormals) {
-      normals.push(tess.normals[v], tess.normals[v + 1], tess.normals[v + 2]);
+      normals[i * 3] = tess.normals[v];
+      normals[i * 3 + 1] = tess.normals[v + 1];
+      normals[i * 3 + 2] = tess.normals[v + 2];
     }
   }
 
