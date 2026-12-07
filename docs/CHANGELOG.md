@@ -6,6 +6,10 @@ code still carries it - so a lower number further down is older, not newer.
 
 ## Unreleased
 
+### Shapes and tools
+
+- **Patties keeps the bar between the rows of your own figure too:** The rows of a motif stood a fixed step apart, so a figure of another proportion than a regular hexagon, such as a hexagon wider than tall, stood the set bar from its neighbours in the row but much further from the rows above and below (with a bar of 0.7 mm about 3.7 mm), and the bar width seemed to act in one direction only. On a flat plate the rows of your own figure now follow the figure, also with every second row mirrored or turned. The ready figures, rings, fans and a bulge are as before. A design with an own figure shows the new rows once its Patties is built again. Reported by @layerthis in #2506.
+
 ## 1.195.0
 
 ### Memory and speed

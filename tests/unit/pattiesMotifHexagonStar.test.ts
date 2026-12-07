@@ -143,7 +143,8 @@ describe("Patties: the hexagon and the star as ready motifs (Discussion #2055)",
     const started = performance.now();
     pattiesPlan(normalizePatties({ pattern: "motif", motif: "heart", count: 6, gap: 0.4, bulge: 0 }), 80, 80);
     expect(performance.now() - started).toBeLessThan(400);
-  });
+    // Thousands of pairs are compared here, so the test takes seconds; the plates themselves take milliseconds.
+  }, 20000);
 
   it("stay figures of their own kind on a round plate, as raised and as sunk", () => {
     for (const mode of ["raised", "sunk"] as const) {

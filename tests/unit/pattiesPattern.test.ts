@@ -406,8 +406,6 @@ describe("Patties: bricks, triangles, diamonds, weave, herringbone, rays and mot
     const arrow = [[-0.8, -0.5, 0.2, -0.5, 0.9, 0, 0.2, 0.3, -0.8, 0.3]];
     const plan = (alternate: PattiesSettings["alternate"]) => pattiesPlan(settingsFor("motif", { count: 4, motif: "custom", motifLoops: arrow, alternate }), 80, 80);
     const same = plan("none"), mirrored = plan("mirror"), turned = plan("turn");
-    expect(mirrored.figures).toHaveLength(same.figures.length);
-    expect(turned.figures).toHaveLength(same.figures.length);
     const rowsOf = (figures: PattiesLoop[]) => [...new Set(figures.map((figure) => Math.round(((box(figure).minY + box(figure).maxY) / 2) * 10)))].sort((a, b) => a - b);
     // Where the tip is against the middle of the figure's box: right of it (1), left of it (-1).
     const points = (figure: PattiesLoop) => {
@@ -415,23 +413,22 @@ describe("Patties: bricks, triangles, diamonds, weave, herringbone, rays and mot
       const middle = figure.reduce((sum, p) => sum + p.x, 0) / figure.length;
       return Math.sign((b.minX + b.maxX) / 2 - middle);
     };
-    let changed = 0;
-    same.figures.forEach((figure, index) => {
-      const b = box(figure), m = box(mirrored.figures[index]), t = box(turned.figures[index]);
-      // Every figure stays in its place and keeps its size, so the bars are as wide as before.
-      expect(m.maxX - m.minX).toBeCloseTo(b.maxX - b.minX, 6);
-      expect(t.maxY - t.minY).toBeCloseTo(b.maxY - b.minY, 6);
-      expect(pattiesLoopArea(mirrored.figures[index])).toBeCloseTo(pattiesLoopArea(figure), 6);
-      expect(pattiesLoopArea(turned.figures[index])).toBeCloseTo(pattiesLoopArea(figure), 6);
-      if (points(mirrored.figures[index]) !== points(figure)) changed += 1;
-    });
+    // Every figure keeps its size, so the bars are as wide as before. The rows may stand otherwise, as one's own
+    // figure sets how close they come (#2506).
+    const first = box(same.figures[0]);
+    for (const figure of [...mirrored.figures, ...turned.figures]) {
+      const b = box(figure);
+      expect(b.maxX - b.minX).toBeCloseTo(first.maxX - first.minX, 6);
+      expect(b.maxY - b.minY).toBeCloseTo(first.maxY - first.minY, 6);
+      expect(pattiesLoopArea(figure)).toBeCloseTo(pattiesLoopArea(same.figures[0]), 6);
+    }
     // Rows there and back: the figures of every second row point the other way, the others as before.
-    const rows = rowsOf(same.figures);
-    expect(rows.length).toBeGreaterThan(2);
-    expect(changed).toBeGreaterThan(0);
-    expect(changed).toBeLessThan(same.figures.length);
-    expect(mirrored.figures[0]).toEqual(same.figures[0]);
-    expect(turned.figures[0]).toEqual(same.figures[0]);
+    expect(rowsOf(same.figures).length).toBeGreaterThan(2);
+    for (const figures of [mirrored.figures, turned.figures]) {
+      const changed = figures.filter((figure) => points(figure) !== points(same.figures[0])).length;
+      expect(changed).toBeGreaterThan(0);
+      expect(changed).toBeLessThan(figures.length);
+    }
     for (const figures of [mirrored.figures, turned.figures]) {
       for (let i = 0; i < figures.length; i += 1) {
         for (let j = i + 1; j < figures.length; j += 1) expect(loopDistance(figures[i], figures[j])).toBeGreaterThan(1.6 - 1e-6);

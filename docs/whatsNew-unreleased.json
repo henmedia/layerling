@@ -1,1 +1,22 @@
-[]
+[
+  {
+    "topic": {
+      "de": "Formen und Werkzeuge",
+      "en": "Shapes and tools",
+      "ar": "الأشكال والأدوات"
+    },
+    "title": {
+      "de": "Patties: Stegbreite auch zwischen den Reihen",
+      "en": "Patties: the bar width between the rows too",
+      "ar": "Patties: عرض الحاجز بين الصفوف أيضًا"
+    },
+    "body": {
+      "de": "Bei einer eigenen Figur folgt der Abstand der Reihen jetzt der Figur. Bisher blieb zwischen den Reihen oft viel mehr Platz als eingestellt, etwa bei einem flachen Sechseck.",
+      "en": "With a figure of your own the rows now stand as close as the figure allows. Before, much more than the set bar often stayed between the rows, with a flat hexagon for one.",
+      "ar": "مع شكل من تصميمك أصبحت المسافة بين الصفوف تتبع الشكل. في السابق كانت تبقى بين الصفوف غالبًا مسافة أكبر بكثير من العرض المحدد، كما في السداسي المسطّح."
+    },
+    "guide": {
+      "chapter": "shapes"
+    }
+  }
+]
