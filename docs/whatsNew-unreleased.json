@@ -1,46 +1,6 @@
 [
   {
     "topic": {
-      "en": "Gridfinity",
-      "de": "Gridfinity",
-      "ar": "Gridfinity"
-    },
-    "title": {
-      "en": "Gridfinity: one piece per build plate",
-      "de": "Gridfinity: ein Teil je Druckplatte",
-      "ar": "Gridfinity: قطعة واحدة لكل لوح طباعة"
-    },
-    "body": {
-      "en": "Split to fit the printer has a new switch, \"One piece per build plate\". Each piece then lies in the middle of a build plate of its own, turned a quarter where it fits the bed only that way: the empty build plates first, then new ones, with the keys, clips and strips laid out round them or on further plates.\n\nTo print them from one file in OrcaSlicer, export all plates in one 3MF and use Arrange there: it puts pieces too large to share a plate one to a plate.",
-      "de": "„Passend zum Drucker teilen“ hat den neuen Schalter „Ein Teil je Druckplatte“. Dann liegt jedes Teil in der Mitte einer eigenen Druckplatte, um eine Vierteldrehung gedreht, wo es nur so auf das Druckbett passt: zuerst auf den leeren Druckplatten, dann auf neuen, mit den Verbindern, Clips und Streifen um sie herum oder auf weiteren Platten.\n\nUm sie aus einer Datei in OrcaSlicer zu drucken, alle Platten in eine 3MF-Datei exportieren und dort „Anordnen“ verwenden: Es legt Teile, die nicht zusammen auf eine Platte passen, auf je eine eigene Platte.",
-      "ar": "لأمر «تقسيم ليناسب الطابعة» مفتاح جديد: «قطعة واحدة لكل لوح طباعة». توضع عندها كل قطعة في وسط لوح طباعة خاص بها، مدارة ربع دورة حيث لا تناسب السرير إلا هكذا: ألواح الطباعة الفارغة أولًا، ثم ألواح جديدة، والوصلات والمشابك والشرائط حولها أو على ألواح أخرى.\n\nللطباعة من ملف واحد في OrcaSlicer: صدّر كل الألواح في ملف 3MF واحد واستخدم Arrange هناك، فهو يضع القطع الأكبر من أن تتشارك لوحًا واحدًا كلًّا على لوح خاص بها."
-    },
-    "guide": {
-      "section": "gridfinity"
-    }
-  },
-  {
-    "topic": {
-      "de": "Formen und Werkzeuge",
-      "en": "Shapes and tools",
-      "ar": "الأشكال والأدوات"
-    },
-    "title": {
-      "de": "Patties: Stegbreite auch zwischen den Reihen",
-      "en": "Patties: the bar width between the rows too",
-      "ar": "Patties: عرض الحاجز بين الصفوف أيضًا"
-    },
-    "body": {
-      "de": "Bei einer eigenen Figur folgt der Abstand der Reihen jetzt der Figur. Bisher blieb zwischen den Reihen oft viel mehr Platz als eingestellt, etwa bei einem flachen Sechseck.",
-      "en": "With a figure of your own the rows now stand as close as the figure allows. Before, much more than the set bar often stayed between the rows, with a flat hexagon for one.",
-      "ar": "مع شكل من تصميمك أصبحت المسافة بين الصفوف تتبع الشكل. في السابق كانت تبقى بين الصفوف غالبًا مسافة أكبر بكثير من العرض المحدد، كما في السداسي المسطّح."
-    },
-    "guide": {
-      "chapter": "shapes"
-    }
-  },
-  {
-    "topic": {
       "de": "Formen und Werkzeuge",
       "en": "Shapes and tools",
       "ar": "الأشكال والأدوات"
@@ -87,17 +47,37 @@
       "ar": "الأشكال والأدوات"
     },
     "title": {
-      "de": "Bauteile: Sprossen, die auch klein drucken",
-      "en": "Building parts: muntins that print when small",
-      "ar": "أجزاء المباني: قضبان نوافذ تُطبع حتى وهي صغيرة"
+      "de": "Oberfläche: gleichmäßig über die Kugel",
+      "en": "Surface texture: evenly spread over a ball",
+      "ar": "ملمس السطح: توزيع متساوٍ على الكرة"
     },
     "body": {
-      "de": "Fenster und Türen mit Sprossen haben jetzt „Breite der Sprossen“. Für eine 0,4-mm-Düse 0,8 bis 1 mm einstellen, dann drucken sie auch an einem winzigen Fenster.",
-      "en": "Windows and doors with muntins now have a Muntin width. Set 0.8 to 1 mm for a 0.4 mm nozzle and they print even on a tiny window.",
-      "ar": "أصبح للنوافذ والأبواب ذات القضبان خيار لعرض القضبان. اضبطه على 0.8 إلى 1 مم لفوهة 0.4 مم، فتُطبع حتى على نافذة صغيرة جدًا."
+      "de": "Neu neben „Um eine Achse“, „Rundum“ und „Flach, entlang der Achse“: „Gleichmäßig verteilt“. Waben, Noppen, Zellen, Hammerschlag und Topografie werden auf einer Kugel oben nicht mehr zusammengedrückt, sondern sind so groß wie in der Mitte. Mit „Oben glatt bis“ auf 0 reicht das Muster bis ganz nach oben.",
+      "en": "New beside \"Around an axis\", \"All round\" and \"Flat, along the axis\": \"Evenly spread\". Honeycomb, bumps, cells, hammered and topographic are no longer squeezed at the top of a ball but are as large there as round the middle. With \"Top smooth to\" at 0 the pattern reaches the very top.",
+      "ar": "خيار جديد بجانب «حول محور» و«من كل الجهات» و«مسطح، على طول المحور»: «موزّع بالتساوي». لم تعد نقوش خلايا النحل والنتوءات والخلايا والمطروق والطبوغرافي تنضغط أعلى الكرة، بل تبدو هناك بالحجم نفسه كما في الوسط. وعند ضبط «القمة ملساء حتى» على 0 يصل النقش إلى القمة تمامًا."
     },
     "guide": {
-      "chapter": "shapes"
+      "section": "surfaceTexture"
+    }
+  },
+  {
+    "topic": {
+      "de": "Formen und Werkzeuge",
+      "en": "Shapes and tools",
+      "ar": "الأشكال والأدوات"
+    },
+    "title": {
+      "de": "Einschraubdeckel: durchgehend offen als Gewindering",
+      "en": "Screw-in lid: open through as a threaded ring",
+      "ar": "الغطاء اللولبي الداخلي: مفتوح من الطرفين كحلقة لولبية"
+    },
+    "body": {
+      "de": "Mit „Durchgehend offen (Gewindering)“ geht das Loch im Zapfen durch die Platte. So schraubst du Rohrstücke aneinander, und das Rohr bleibt innen durchgehend offen.",
+      "en": "With Open through (threaded ring) the plug's hole goes on through the plate. Pieces of a tube then screw into each other, and the tube stays open all the way through.",
+      "ar": "مع خيار «مفتوح من الطرفين (حلقة لولبية)» يمتد ثقب السدادة عبر اللوحة، فتُربط قطع الأنبوب ببعضها ويبقى الأنبوب مفتوحًا من أوله إلى آخره."
+    },
+    "guide": {
+      "section": "lid"
     }
   },
   {
@@ -147,26 +127,6 @@
       "ar": "الأشكال والأدوات"
     },
     "title": {
-      "de": "Klarere Rollen bei Passend ausschneiden und Stanzen",
-      "en": "Clearer roles in Cut out and Punch",
-      "ar": "أدوار أوضح في القطع والتثقيب"
-    },
-    "body": {
-      "de": "Beide Werkzeugfenster zeigen jeden Körper jetzt mit seinem Farbpunkt und fettem Namen in normaler Schrift. Bei „Passend ausschneiden“ heißen die Rollen „Bleibt, wie er ist“ und „Bekommt die Aussparung“, und „Tauschen“ ist ein deutlicher Knopf mit Hinweis.",
-      "en": "Both tool windows now show each body with its colour dot and bold name in normal text. Cut out names the roles Stays as it is and Gets the cavity, and Swap is a bordered button with a tooltip.",
-      "ar": "تعرض كلتا نافذتي الأداتين الآن كل جسم مع نقطته اللونية واسمه بخط عريض ونص عادي. في «قطع» أصبحت الأدوار «يبقى كما هو» و«يحصل على التجويف»، وصار «تبديل» زرًا واضحًا مع تلميح."
-    },
-    "guide": {
-      "section": "cutOut"
-    }
-  },
-  {
-    "topic": {
-      "de": "Formen und Werkzeuge",
-      "en": "Shapes and tools",
-      "ar": "الأشكال والأدوات"
-    },
-    "title": {
       "de": "Rahmen an Fläche ausrichten",
       "en": "Align frame to face",
       "ar": "محاذاة الإطار مع الوجه"
@@ -187,37 +147,17 @@
       "ar": "الأشكال والأدوات"
     },
     "title": {
-      "de": "Vase: warum ein Ablaufloch fehlt",
-      "en": "Vase: why a drain hole is missing",
-      "ar": "المزهرية: لماذا ينقص ثقب تصريف"
+      "de": "Bauteile: Sprossen, die auch klein drucken",
+      "en": "Building parts: muntins that print when small",
+      "ar": "أجزاء المباني: قضبان نوافذ تُطبع حتى وهي صغيرة"
     },
     "body": {
-      "de": "Passen Ablauflöcher nicht in den Boden, steht der Grund jetzt gleich unter den Feldern der Löcher. Auch bei Beinen und Fußmulden sagt ein Hinweis, was los ist.",
-      "en": "When drain holes do not fit the bottom, the reason now stands right under the hole settings. Legs and foot recesses explain themselves too.",
-      "ar": "عندما لا تتسع القاعدة لثقوب التصريف يظهر السبب الآن مباشرة تحت إعدادات الثقوب، وتوضح تلميحات أمر الأرجل وتجاويف القدم أيضًا."
+      "de": "Fenster und Türen mit Sprossen haben jetzt „Breite der Sprossen“. Für eine 0,4-mm-Düse 0,8 bis 1 mm einstellen, dann drucken sie auch an einem winzigen Fenster.",
+      "en": "Windows and doors with muntins now have a Muntin width. Set 0.8 to 1 mm for a 0.4 mm nozzle and they print even on a tiny window.",
+      "ar": "أصبح للنوافذ والأبواب ذات القضبان خيار لعرض القضبان. اضبطه على 0.8 إلى 1 مم لفوهة 0.4 مم، فتُطبع حتى على نافذة صغيرة جدًا."
     },
     "guide": {
-      "section": "vase"
-    }
-  },
-  {
-    "topic": {
-      "de": "Formen und Werkzeuge",
-      "en": "Shapes and tools",
-      "ar": "الأشكال والأدوات"
-    },
-    "title": {
-      "de": "Oberfläche: gleichmäßig über die Kugel",
-      "en": "Surface texture: evenly spread over a ball",
-      "ar": "ملمس السطح: توزيع متساوٍ على الكرة"
-    },
-    "body": {
-      "de": "Neu neben „Um eine Achse“, „Rundum“ und „Flach, entlang der Achse“: „Gleichmäßig verteilt“. Waben, Noppen, Zellen, Hammerschlag und Topografie werden auf einer Kugel oben nicht mehr zusammengedrückt, sondern sind so groß wie in der Mitte. Mit „Oben glatt bis“ auf 0 reicht das Muster bis ganz nach oben.",
-      "en": "New beside \"Around an axis\", \"All round\" and \"Flat, along the axis\": \"Evenly spread\". Honeycomb, bumps, cells, hammered and topographic are no longer squeezed at the top of a ball but are as large there as round the middle. With \"Top smooth to\" at 0 the pattern reaches the very top.",
-      "ar": "خيار جديد بجانب «حول محور» و«من كل الجهات» و«مسطح، على طول المحور»: «موزّع بالتساوي». لم تعد نقوش خلايا النحل والنتوءات والخلايا والمطروق والطبوغرافي تنضغط أعلى الكرة، بل تبدو هناك بالحجم نفسه كما في الوسط. وعند ضبط «القمة ملساء حتى» على 0 يصل النقش إلى القمة تمامًا."
-    },
-    "guide": {
-      "section": "surfaceTexture"
+      "chapter": "shapes"
     }
   },
   {
@@ -247,17 +187,37 @@
       "ar": "الأشكال والأدوات"
     },
     "title": {
-      "de": "Einschraubdeckel: durchgehend offen als Gewindering",
-      "en": "Screw-in lid: open through as a threaded ring",
-      "ar": "الغطاء اللولبي الداخلي: مفتوح من الطرفين كحلقة لولبية"
+      "de": "Vase: warum ein Ablaufloch fehlt",
+      "en": "Vase: why a drain hole is missing",
+      "ar": "المزهرية: لماذا ينقص ثقب تصريف"
     },
     "body": {
-      "de": "Mit „Durchgehend offen (Gewindering)“ geht das Loch im Zapfen durch die Platte. So schraubst du Rohrstücke aneinander, und das Rohr bleibt innen durchgehend offen.",
-      "en": "With Open through (threaded ring) the plug's hole goes on through the plate. Pieces of a tube then screw into each other, and the tube stays open all the way through.",
-      "ar": "مع خيار «مفتوح من الطرفين (حلقة لولبية)» يمتد ثقب السدادة عبر اللوحة، فتُربط قطع الأنبوب ببعضها ويبقى الأنبوب مفتوحًا من أوله إلى آخره."
+      "de": "Passen Ablauflöcher nicht in den Boden, steht der Grund jetzt gleich unter den Feldern der Löcher. Auch bei Beinen und Fußmulden sagt ein Hinweis, was los ist.",
+      "en": "When drain holes do not fit the bottom, the reason now stands right under the hole settings. Legs and foot recesses explain themselves too.",
+      "ar": "عندما لا تتسع القاعدة لثقوب التصريف يظهر السبب الآن مباشرة تحت إعدادات الثقوب، وتوضح تلميحات أمر الأرجل وتجاويف القدم أيضًا."
     },
     "guide": {
-      "section": "lid"
+      "section": "vase"
+    }
+  },
+  {
+    "topic": {
+      "de": "Formen und Werkzeuge",
+      "en": "Shapes and tools",
+      "ar": "الأشكال والأدوات"
+    },
+    "title": {
+      "de": "Klarere Rollen bei Passend ausschneiden und Stanzen",
+      "en": "Clearer roles in Cut out and Punch",
+      "ar": "أدوار أوضح في القطع والتثقيب"
+    },
+    "body": {
+      "de": "Beide Werkzeugfenster zeigen jeden Körper jetzt mit seinem Farbpunkt und fettem Namen in normaler Schrift. Bei „Passend ausschneiden“ heißen die Rollen „Bleibt, wie er ist“ und „Bekommt die Aussparung“, und „Tauschen“ ist ein deutlicher Knopf mit Hinweis.",
+      "en": "Both tool windows now show each body with its colour dot and bold name in normal text. Cut out names the roles Stays as it is and Gets the cavity, and Swap is a bordered button with a tooltip.",
+      "ar": "تعرض كلتا نافذتي الأداتين الآن كل جسم مع نقطته اللونية واسمه بخط عريض ونص عادي. في «قطع» أصبحت الأدوار «يبقى كما هو» و«يحصل على التجويف»، وصار «تبديل» زرًا واضحًا مع تلميح."
+    },
+    "guide": {
+      "section": "cutOut"
     }
   },
   {
@@ -272,29 +232,9 @@
       "ar": "openGrid: ألواح ومشابك"
     },
     "body": {
-      "de": "Zwei neue Teile nach den veröffentlichten Maßen von openGrid (David D, CC BY 4.0): die Platte in ganzen Zellen, voll oder flach, und der Snap, auf den du deinen Halter zeichnest.",
-      "en": "Two new parts built to openGrid's published measures (David D, CC BY 4.0): the board in whole cells, Full or Lite, and the snap you draw your holder on.",
-      "ar": "قطعتان جديدتان وفق قياسات openGrid المنشورة (David D، برخصة CC BY 4.0): اللوح بخلايا كاملة، كاملًا أو خفيفًا، والمشبك الذي ترسم عليه حاملك."
-    },
-    "guide": {
-      "section": "skadis"
-    }
-  },
-  {
-    "topic": {
-      "de": "Wall-System",
-      "en": "Wall-System",
-      "ar": "Wall-System"
-    },
-    "title": {
-      "de": "Nordic Board fürs Druckbett teilen",
-      "en": "Split the Nordic Board for your print bed",
-      "ar": "تقسيم Nordic Board على قياس سرير الطباعة"
-    },
-    "body": {
-      "de": "Große Lochwände zerfallen zwischen den Schlitzen in Stücke, die aufs Bett passen und mit Schwalbenschwänzen halten. Neu ist auch eine Fase an den Schlitzen.",
-      "en": "Large boards are cut between the slots into pieces that fit the bed and hold together with dovetails. The slots can now be chamfered too.",
-      "ar": "تُقطع الألواح الكبيرة بين الشقوق إلى قطع تناسب السرير وتتماسك بوصلات ذيل الحمامة. ويمكن الآن شطف الشقوق أيضًا."
+      "de": "Zwei neue Teile nach den veröffentlichten Maßen von openGrid: die Platte in ganzen Zellen, voll oder flach, und der Snap, auf den du deinen Halter zeichnest.",
+      "en": "Two new parts built to openGrid's published measures: the board in whole cells, Full or Lite, and the snap you draw your holder on.",
+      "ar": "قطعتان جديدتان وفق قياسات openGrid المنشورة: اللوح بخلايا كاملة، كاملًا أو خفيفًا، والمشبك الذي ترسم عليه حاملك."
     },
     "guide": {
       "section": "skadis"
@@ -322,29 +262,49 @@
   },
   {
     "topic": {
-      "de": "Skizzen",
-      "en": "Sketches",
-      "ar": "الرسومات التخطيطية"
+      "de": "Wall-System",
+      "en": "Wall-System",
+      "ar": "Wall-System"
     },
     "title": {
-      "de": "Skizze: Fase und Rundung merken sich das Maß",
-      "en": "Sketch: chamfer and fillet remember the size",
-      "ar": "الرسم التخطيطي: الشطف والتدوير يتذكران القياس"
+      "de": "Nordic Board fürs Druckbett teilen",
+      "en": "Split the Nordic Board for your print bed",
+      "ar": "تقسيم Nordic Board على قياس سرير الطباعة"
     },
     "body": {
-      "de": "Das Feld beginnt mit dem Maß, das du zuletzt benutzt hast. Dieselbe Fase auf der nächsten Ecke: Ecke anklicken, „Fasen“ wählen, Eingabetaste.",
-      "en": "The field starts with the size you used last. The same chamfer on the next corner: click it, choose Chamfer, press Enter.",
-      "ar": "يبدأ الحقل بآخر قياس استخدمته. للشطف نفسه على الزاوية التالية: انقرها، واختر الشطف، ثم اضغط Enter."
+      "de": "Große Lochwände zerfallen zwischen den Schlitzen in Stücke, die aufs Bett passen und mit Schwalbenschwänzen halten. Neu ist auch eine Fase an den Schlitzen.",
+      "en": "Large boards are cut between the slots into pieces that fit the bed and hold together with dovetails. The slots can now be chamfered too.",
+      "ar": "تُقطع الألواح الكبيرة بين الشقوق إلى قطع تناسب السرير وتتماسك بوصلات ذيل الحمامة. ويمكن الآن شطف الشقوق أيضًا."
     },
     "guide": {
-      "section": "sketchCorners"
+      "section": "skadis"
     }
   },
   {
     "topic": {
       "de": "Skizzen",
       "en": "Sketches",
-      "ar": "الرسومات التخطيطية"
+      "ar": "الرسوم التخطيطية"
+    },
+    "title": {
+      "de": "Skizze: verhält sich wie die 3D-Ansicht",
+      "en": "Sketch: behaves like the 3D view",
+      "ar": "الرسم التخطيطي: يتصرف مثل العرض ثلاثي الأبعاد"
+    },
+    "body": {
+      "de": "Formen aus dem Formen-Menü folgen bei eingeschaltetem Ablegen per Klick dem Zeiger als Vorschau und bleiben nach dem Einfügen ausgewählt. Alt beim Ziehen eines Griffs skaliert symmetrisch um die Mitte, Shift-Klick in eine geschlossene Form oder ein Shift-Auswahlrahmen ergänzt die Auswahl, beim Verschieben rasten auch die eigenen Punkte und die Mitten anderer geschlossener Formen ein, und Parallel/Rechtwinklig dreht eine geschlossene Form im Ganzen. Beim Zeichnen setzen die Pfeiltasten den nächsten Punkt, die Eingabetaste legt ihn ab.",
+      "en": "Shapes from the Shapes menu follow the pointer as a preview when click-to-place (Cruise) is on and stay selected after being added. Holding Alt while dragging a handle resizes about the centre, Shift-click inside a closed shape or a Shift-drag box adds to the selection, moving a selection snaps its own points and other closed shapes' centres too, and Make parallel / perpendicular rotates a closed shape as a whole. While drawing, the arrow keys move the next point and Enter places it.",
+      "ar": "تتبع الأشكال من قائمة الأشكال المؤشر كمعاينة عند تفعيل الوضع بالنقر وتبقى محددة بعد إضافتها. يؤدي الضغط على Alt أثناء سحب المقبض إلى تغيير الحجم حول المركز، ويضيف النقر مع Shift داخل شكل مغلق أو مربع التحديد مع Shift إلى التحديد، كما يلتقط التحريك نقاط الشكل نفسه ومراكز الأشكال المغلقة الأخرى، وتدير أداتا التوازي والتعامد الشكل المغلق بالكامل. وأثناء الرسم تحرّك مفاتيح الأسهم النقطة التالية، ويضعها مفتاح Enter."
+    },
+    "guide": {
+      "chapter": "sketches"
+    }
+  },
+  {
+    "topic": {
+      "de": "Skizzen",
+      "en": "Sketches",
+      "ar": "الرسوم التخطيطية"
     },
     "title": {
       "de": "Skizze: getrennte Bézier-Griffe direkt beim Zeichnen und für mehrere Punkte",
@@ -367,17 +327,37 @@
       "ar": "الرسوم التخطيطية"
     },
     "title": {
-      "de": "Skizze: verhält sich wie die 3D-Ansicht",
-      "en": "Sketch: behaves like the 3D view",
-      "ar": "الرسم التخطيطي: يتصرف مثل العرض ثلاثي الأبعاد"
+      "de": "Skizze: Fase und Rundung merken sich das Maß",
+      "en": "Sketch: chamfer and fillet remember the size",
+      "ar": "الرسم التخطيطي: الشطف والتدوير يتذكران القياس"
     },
     "body": {
-      "de": "Formen aus dem Formen-Menü folgen bei eingeschaltetem Ablegen per Klick dem Zeiger als Vorschau und bleiben nach dem Einfügen ausgewählt. Alt beim Ziehen eines Griffs skaliert symmetrisch um die Mitte, Shift-Klick in eine geschlossene Form oder ein Shift-Auswahlrahmen ergänzt die Auswahl, beim Verschieben rasten auch die eigenen Punkte und die Mitten anderer geschlossener Formen ein, und Parallel/Rechtwinklig dreht eine geschlossene Form im Ganzen.",
-      "en": "Shapes from the Shapes menu follow the pointer as a preview when click-to-place (Cruise) is on and stay selected after being added. Holding Alt while dragging a handle resizes about the centre, Shift-click inside a closed shape or a Shift-drag box adds to the selection, moving a selection snaps its own points and other closed shapes' centres too, and Make parallel / perpendicular rotates a closed shape as a whole.",
-      "ar": "تتبع الأشكال من قائمة الأشكال المؤشر كمعاينة عند تفعيل الوضع بالنقر وتبقى محددة بعد إضافتها. يؤدي الضغط على Alt أثناء سحب المقبض إلى تغيير الحجم حول المركز، ويضيف النقر مع Shift داخل شكل مغلق أو مربع التحديد مع Shift إلى التحديد، كما يلتقط التحريك نقاط الشكل نفسه ومراكز الأشكال المغلقة الأخرى، وتدير أداتا التوازي والتعامد الشكل المغلق بالكامل."
+      "de": "Das Feld beginnt mit dem Maß, das du zuletzt benutzt hast. Dieselbe Fase auf der nächsten Ecke: Ecke anklicken, „Fasen“ wählen, Eingabetaste.",
+      "en": "The field starts with the size you used last. The same chamfer on the next corner: click it, choose Chamfer, press Enter.",
+      "ar": "يبدأ الحقل بآخر قياس استخدمته. للشطف نفسه على الزاوية التالية: انقرها، واختر الشطف، ثم اضغط Enter."
     },
     "guide": {
-      "chapter": "sketches"
+      "section": "sketchCorners"
+    }
+  },
+  {
+    "topic": {
+      "en": "Gridfinity",
+      "de": "Gridfinity",
+      "ar": "Gridfinity"
+    },
+    "title": {
+      "en": "Gridfinity: one piece per build plate",
+      "de": "Gridfinity: ein Teil je Druckplatte",
+      "ar": "Gridfinity: قطعة واحدة لكل لوح طباعة"
+    },
+    "body": {
+      "en": "Split to fit the printer has a new switch, \"One piece per build plate\". Each piece then lies in the middle of a build plate of its own, turned a quarter where it fits the bed only that way: the empty build plates first, then new ones, with the keys, clips and strips laid out round them or on further plates.\n\nTo print them from one file in OrcaSlicer, export all plates in one 3MF and use Arrange there: it puts pieces too large to share a plate one to a plate.",
+      "de": "„Passend zum Drucker teilen“ hat den neuen Schalter „Ein Teil je Druckplatte“. Dann liegt jedes Teil in der Mitte einer eigenen Druckplatte, um eine Vierteldrehung gedreht, wo es nur so auf das Druckbett passt: zuerst auf den leeren Druckplatten, dann auf neuen, mit den Verbindern, Clips und Streifen um sie herum oder auf weiteren Platten.\n\nUm sie aus einer Datei in OrcaSlicer zu drucken, alle Platten in eine 3MF-Datei exportieren und dort „Anordnen“ verwenden: Es legt Teile, die nicht zusammen auf eine Platte passen, auf je eine eigene Platte.",
+      "ar": "لأمر «تقسيم ليناسب الطابعة» مفتاح جديد: «قطعة واحدة لكل لوح طباعة». توضع عندها كل قطعة في وسط لوح طباعة خاص بها، مدارة ربع دورة حيث لا تناسب السرير إلا هكذا: ألواح الطباعة الفارغة أولًا، ثم ألواح جديدة، والوصلات والمشابك والشرائط حولها أو على ألواح أخرى.\n\nللطباعة من ملف واحد في OrcaSlicer: صدّر كل الألواح في ملف 3MF واحد واستخدم Arrange هناك، فهو يضع القطع الأكبر من أن تتشارك لوحًا واحدًا كلًّا على لوح خاص بها."
+    },
+    "guide": {
+      "section": "gridfinity"
     }
   },
   {
@@ -399,6 +379,23 @@
     "guide": {
       "chapter": "files",
       "section": "yourBackup"
+    }
+  },
+  {
+    "topic": {
+      "de": "Kleinere Korrekturen",
+      "en": "Smaller fixes",
+      "ar": "تصحيحات أصغر"
+    },
+    "title": {
+      "de": "Behoben: Export, Speichern, Druckplatten und mehr",
+      "en": "Fixed: export, saving, build plates and more",
+      "ar": "تم الإصلاح: التصدير والحفظ وألواح الطباعة وغيرها"
+    },
+    "body": {
+      "de": "– Ein importiertes Netz mit Löchern ließ sich teils nicht exportieren: Ein Dach mit 111.000 Dreiecken ist jetzt in etwa 2 Sekunden fertig, vorher brach der Export nach 3 Minuten ab.\n– Bei sehr langen Dateinamen schreibt das Speichern-Fenster die Datei wieder.\n– „Auswahl auf Platten verteilen“ bleibt auf der Platte, auf der du arbeitest.\n– Eine Oberflächenstruktur auf gruppierten Körpern hat keine Naht mehr an der Fuge.\n– „Teile trennen“ behält die Skizzen eines in der Größe geänderten Skizzenkörpers.\n– Kurzes Drehen mit der rechten Maustaste öffnet kein Menü mehr.\n– Patties: Bei einer eigenen Figur gilt die Stegbreite auch zwischen den Reihen.\n– Dazu viele kleinere Korrekturen, und große Auswahlen reagieren schneller.",
+      "en": "– Some imported meshes with holes could not be exported: a roof of 111,000 triangles is now done in about 2 seconds, before the export gave up after 3 minutes.\n– With very long file names the save window writes the file again.\n– Arrange selection on plates stays on the plate you are working on.\n– A surface texture on grouped bodies no longer leaves a seam at the joint.\n– Separate Parts keeps the sketches of a resized sketch body.\n– A short turn with the right mouse button no longer opens a menu.\n– Patties: with a figure of your own the bar width now holds between the rows too.\n– Many smaller fixes besides, and large selections respond faster.",
+      "ar": "– تعذّر أحيانًا تصدير شبكة مستوردة فيها ثقوب: سقف من 111,000 مثلث يكتمل الآن في نحو ثانيتين، وكان التصدير يتوقف سابقًا بعد 3 دقائق.\n– مع أسماء الملفات الطويلة جدًا تكتب نافذة الحفظ الملف من جديد.\n– يبقى توزيع التحديد على الألواح على اللوح الذي تعمل عليه.\n– لم يعد ملمس السطح على الأجسام المجمّعة يترك أثر وصلة.\n– يحتفظ «فصل الأجزاء» برسوم جسم الرسم الذي غُيّر حجمه.\n– الدوران القصير بزر الفأرة الأيمن لم يعد يفتح قائمة.\n– Patties: مع شكل من تصميمك يسري عرض الحاجز بين الصفوف أيضًا.\n– إضافة إلى تصحيحات كثيرة أصغر، والتحديدات الكبيرة أسرع استجابة."
     }
   }
 ]
