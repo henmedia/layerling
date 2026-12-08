@@ -3369,6 +3369,8 @@ export const MESSAGES_ES: Partial<Record<MessageKey, string>> = {
   "surfaceTexture.allRoundHint": "Para cuerpos que no son redondos: el dibujo llega desde tres lados y cada cara toma el del lado al que mira.",
   "surfaceTexture.autoHint": "Elige por ti: alrededor de un eje en los cuerpos redondos como una taza y en los angulosos que están de pie como una caja (el dibujo rodea sus aristas), y por todos los lados en los demás.",
   "surfaceTexture.flatHint": "Como un sello: el dibujo se ve a lo largo del eje.",
+  "surfaceTexture.even": "Repartido uniformemente",
+  "surfaceTexture.evenHint": "Para una esfera y otros cuerpos redondos por todos los lados: el patrón se reparte uniformemente sobre la propia superficie, igual de grande arriba que en el centro. Con «Liso arriba hasta» en 0 llega hasta lo más alto.",
   "surfaceTexture.coarse": "Grueso",
   "surfaceTexture.medium": "Medio",
   "surfaceTexture.fine": "Fino",

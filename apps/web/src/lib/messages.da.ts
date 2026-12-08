@@ -672,6 +672,8 @@ export const MESSAGES_DA: Partial<Record<MessageKey, string>> = {
   "surfaceTexture.allRoundHint": "Til legemer der ikke er runde: mønsteret kommer fra tre sider, og hver flade tager det mønster, der vender mod den.",
   "surfaceTexture.autoHint": "Vælger selv: om en akse på runde legemer som et krus og på oprejste kantede som en kasse (mønsteret løber rundt om kanterne), ellers hele vejen rundt.",
   "surfaceTexture.flatHint": "Som et stempel: mønsteret ses langs aksen.",
+  "surfaceTexture.even": "Jævnt fordelt",
+  "surfaceTexture.evenHint": "Til en kugle og andre legemer, der er runde hele vejen rundt: mønsteret fordeles jævnt over selve overfladen, lige så stort øverst som på midten. Med »Top glat til« på 0 når det helt til tops.",
   "surfaceTexture.coarse": "Grov",
   "surfaceTexture.medium": "Mellem",
   "surfaceTexture.fine": "Fin",

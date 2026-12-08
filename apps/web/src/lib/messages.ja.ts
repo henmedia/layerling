@@ -3281,6 +3281,8 @@ export const MESSAGES_JA: Partial<Record<MessageKey, string>> = {
   "surfaceTexture.allRoundHint": "丸くないボディ用です。模様が3つの方向から付き、それぞれの面は自分が向いている方向の模様をもらいます。",
   "surfaceTexture.autoHint": "自動で選びます。コップのような丸いボディや、ボックスのような立った角ばったボディでは軸のまわり（模様がエッジをまわりこみます）、それ以外では全体になります。",
   "surfaceTexture.flatHint": "スタンプのように、軸の方向から見た模様が付きます。",
+  "surfaceTexture.even": "均等に配置",
+  "surfaceTexture.evenHint": "球や、どの方向にも丸い立体向けです。模様を表面そのものに均等に配置するので、上でも中央と同じ大きさになります。「上をなめらかにする角度」を 0 にすると、いちばん上まで届きます。",
   "surfaceTexture.coarse": "あらい",
   "surfaceTexture.medium": "ふつう",
   "surfaceTexture.fine": "細かい",

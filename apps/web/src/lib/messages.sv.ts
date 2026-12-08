@@ -3361,6 +3361,8 @@ export const MESSAGES_SV: Partial<Record<MessageKey, string>> = {
   "surfaceTexture.allRoundHint": "För kroppar som inte är runda: mönstret kommer från tre håll och varje yta tar det håll den vetter mot.",
   "surfaceTexture.autoHint": "Väljer åt dig: runt en axel på runda kroppar som en kopp och på upprätta kantiga som en box (mönstret löper runt deras kanter), runt om på övriga.",
   "surfaceTexture.flatHint": "Som en stämpel: mönstret syns längs axeln.",
+  "surfaceTexture.even": "Jämnt fördelat",
+  "surfaceTexture.evenHint": "För en kula och andra kroppar som är runda åt alla håll: mönstret fördelas jämnt över själva ytan, lika stort upptill som på mitten. Med ”Topp slät ner till” på 0 når det ända upp.",
   "surfaceTexture.coarse": "Grov",
   "surfaceTexture.medium": "Medel",
   "surfaceTexture.fine": "Fin",

@@ -3273,6 +3273,8 @@ export const MESSAGES_RO: Partial<Record<MessageKey, string>> = {
   "surfaceTexture.allRoundHint": "Pentru corpuri care nu sunt rotunde: modelul vine din trei părți, fiecare față o ia pe cea spre care este orientată.",
   "surfaceTexture.autoHint": "Alege el: în jurul unei axe pe corpuri rotunde, ca o cană, și pe corpuri unghiulare drepte, ca o cutie (modelul merge în jurul muchiilor lor), peste tot pe celelalte.",
   "surfaceTexture.flatHint": "Ca o ștampilă: modelul se vede de-a lungul axei.",
+  "surfaceTexture.even": "Distribuit uniform",
+  "surfaceTexture.evenHint": "Pentru o sferă și alte corpuri rotunde din toate părțile: modelul este distribuit uniform chiar pe suprafață, la fel de mare sus ca la mijloc. Cu „Sus neted până la” pe 0 ajunge până în vârf.",
   "surfaceTexture.coarse": "Grosier",
   "surfaceTexture.medium": "Mediu",
   "surfaceTexture.fine": "Fin",

@@ -3376,6 +3376,8 @@ export const MESSAGES_AR: Partial<Record<MessageKey, string>> = {
   "surfaceTexture.allRoundHint": "للأجسام غير المستديرة: يأتي النقش من ثلاث جهات، ويأخذ كل وجه النقش الذي يواجهه.",
   "surfaceTexture.autoHint": "يختار لك: حول محور على الأجسام المستديرة مثل الكوب وعلى الأجسام القائمة ذات الزوايا مثل الصندوق (يدور النقش حول حوافها)، ومن كل الجهات على غيرها.",
   "surfaceTexture.flatHint": "مثل الختم: يُرى النقش على طول المحور.",
+  "surfaceTexture.even": "موزّع بالتساوي",
+  "surfaceTexture.evenHint": "للكرة والأجسام الأخرى المستديرة من كل الجهات: يُوزَّع النقش بالتساوي على السطح نفسه، بالحجم نفسه في الأعلى كما في الوسط. عند ضبط «القمة ملساء حتى» على 0 يصل إلى أعلى القمة.",
   "surfaceTexture.coarse": "خشن",
   "surfaceTexture.medium": "متوسط",
   "surfaceTexture.fine": "ناعم",

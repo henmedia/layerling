@@ -3289,6 +3289,8 @@ export const MESSAGES_HE: Partial<Record<MessageKey, string>> = {
   "surfaceTexture.allRoundHint": "לגופים שאינם עגולים: הדוגמה באה משלושה צדדים, כל פאה לוקחת את זו שהיא פונה אליה.",
   "surfaceTexture.autoHint": "בוחר בשבילך: סביב ציר בגופים עגולים כמו כוס ובגופים זוויתיים זקופים כמו קופסה (הדוגמה מקיפה את הקצוות שלהם), מכל הצדדים באחרים.",
   "surfaceTexture.flatHint": "כמו חותמת: הדוגמה נראית לאורך הציר.",
+  "surfaceTexture.even": "מפוזר באופן אחיד",
+  "surfaceTexture.evenHint": "לכדור ולגופים אחרים שעגולים מכל הצדדים: הדוגמה מתפזרת באופן אחיד על פני המשטח עצמו, גדולה למעלה כמו באמצע. כשהערך של „חלק עליון חלק עד” הוא 0, היא מגיעה עד לראש.",
   "surfaceTexture.coarse": "גס",
   "surfaceTexture.medium": "בינוני",
   "surfaceTexture.fine": "עדין",

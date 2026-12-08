@@ -3391,6 +3391,8 @@ export const MESSAGES_CS: Record<MessageKey, string> = {
   "surfaceTexture.allRoundHint": "Pro tělesa, která nejsou kulatá: vzor přichází ze tří stran a každá plocha si vezme tu, ke které směřuje.",
   "surfaceTexture.autoHint": "Vybere sám: kolem osy u kulatých těles jako hrnek a u stojících hranatých jako krabice (vzor obíhá hrany), jinak dokola.",
   "surfaceTexture.flatHint": "Jako razítko: vzor se promítá podél osy.",
+  "surfaceTexture.even": "Rovnoměrně rozložené",
+  "surfaceTexture.evenHint": "Pro kouli a jiná tělesa oblá ze všech stran: vzor se rovnoměrně rozloží po samotném povrchu, nahoře stejně velký jako uprostřed. S „Vršek hladký do“ na 0 dosáhne až úplně nahoru.",
   "surfaceTexture.coarse": "Hrubá",
   "surfaceTexture.medium": "Střední",
   "surfaceTexture.fine": "Jemná",

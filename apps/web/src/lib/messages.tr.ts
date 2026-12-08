@@ -3273,6 +3273,8 @@ export const MESSAGES_TR: Partial<Record<MessageKey, string>> = {
   "surfaceTexture.allRoundHint": "Yuvarlak olmayan gövdeler için: desen üç yönden gelir, her yüzey baktığı yönü alır.",
   "surfaceTexture.autoHint": "Sizin yerinize seçer: bardak gibi yuvarlak gövdelerde ve kutu gibi dik köşeli gövdelerde eksen etrafında (desen kenarların etrafından dolanır), diğerlerinde her yönden.",
   "surfaceTexture.flatHint": "Damga gibi: desen eksen boyunca yansıtılır.",
+  "surfaceTexture.even": "Eşit dağıtılmış",
+  "surfaceTexture.evenHint": "Küre ve her yönden yuvarlak diğer gövdeler için: desen yüzeyin kendisine eşit dağıtılır, üstte de ortadaki kadar büyük olur. \"Üstten pürüzsüz\" 0 yapıldığında en tepeye kadar ulaşır.",
   "surfaceTexture.coarse": "Kaba",
   "surfaceTexture.medium": "Orta",
   "surfaceTexture.fine": "İnce",

@@ -168,6 +168,35 @@ describe("the surface texture card in a shape's settings", () => {
     expect(button(panel, "Load your own image…")).toBeDefined();
   });
 
+  it("offers to lay a pattern evenly, for the patterns without a direction: no axis and no rows then, and Apply hands it on", async () => {
+    const { panel, calls } = mount(cylinder);
+    // Knurling runs round the axis: it cannot be laid evenly.
+    expect(selectWith(panel, "allRound")).toBeDefined();
+    expect(selectWith(panel, "even")).toBeUndefined();
+    choosePattern(panel, "Bumps");
+    const projection = selectWith(panel, "even")!;
+    expect([...projection.options].map((option) => option.textContent)).toEqual(["Automatic", "Around an axis", "All round", "Flat, along the axis", "Evenly spread"]);
+    // Round an axis the bumps lie in rows, round the axis chosen.
+    expect(selectWith(panel, "staggered")).toBeDefined();
+    expect(selectWith(panel, "x")).toBeDefined();
+    choose(projection, "even");
+    expect(selectWith(panel, "even")!.value).toBe("even");
+    expect(card(panel).textContent).toContain("as large at the top as round the middle");
+    expect(selectWith(panel, "staggered")).toBeUndefined();
+    expect(selectWith(panel, "x")).toBeUndefined();
+    await act(async () => button(panel, "Apply texture")!.click());
+    expect(calls.applied[0]).toMatchObject({ pattern: "bumps", projection: "even" });
+    // The other four take it too; a pattern with a direction gives the choice back.
+    for (const name of ["Honeycomb", "Cells", "Hammered", "Topographic"]) {
+      choosePattern(panel, name);
+      expect(selectWith(panel, "even")!.value, name).toBe("even");
+    }
+    choosePattern(panel, "Grooves");
+    expect(selectWith(panel, "even")).toBeUndefined();
+    expect(selectWith(panel, "allRound")!.value).toBe("auto");
+    expect(selectWith(panel, "x")).toBeDefined();
+  });
+
   it("presses an image on once where it is put, as a text: width, place and turn, and the projection gone, faces to pick still there", async () => {
     const { panel, calls } = mount(cylinder);
     choosePattern(panel, "Image");
