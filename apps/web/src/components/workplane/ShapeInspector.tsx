@@ -212,6 +212,7 @@ import { IconOptionSelector } from "@/components/workplane/IconOptionSelector";
 import { LeafEditor, PatternPicture } from "@/components/workplane/VasePatternParts";
 import { VaseDrawingWindow } from "@/components/workplane/VaseDrawingWindow";
 import { VasePrintReport } from "@/components/workplane/VasePrintReport";
+import { vaseNote } from "@/lib/vaseNotes";
 import { shapeDefaultsAsset, shapeDefaultsFromShape } from "@/lib/shapeDefaults";
 import { fromPrinterPlay, printerPlayShapeRows, withPrinterPlay } from "@/lib/printerPlay";
 import { MAX_BORE_CLEARANCE, normalizeBoreClearance, normalizeBoreFlat, normalizeShaftBoreForm, SHAFT_PRESETS, shaftPresetOf, type ShaftBoreForm } from "@/lib/shaftBore";
@@ -847,6 +848,8 @@ type RangePropertyConfig = {
   hint?: string;
   /** A line under the row, before the hint, saying where the value came from: the fit test (printerPlay.ts). */
   note?: string;
+  /** A line under the row in the warning colour, first of all: why the value does not work as asked (Discussion #2402). */
+  warning?: string;
   /** Values the row skips, in millimetres for a length (#1126): one inside goes on to the end it moves towards. */
   gap?: { from: number; to: number };
   /** The directions of the scene this size runs in ("width length"): the handles of those frame the row (Discussion #2245). */
@@ -2889,7 +2892,7 @@ function getShapePropertiesWithAppLimits(shape: WorkplaneShape, onUpdate: ShapeI
     // the body is a coarse one, and the full one follows when it is let go (vaseDraft.ts).
     const setVase = (patch: Partial<VaseSettings>) => applyVaseChange({ id: shape.id, width, depth, height: shape.height }, normalizeVaseSettings({ ...vase, ...patch }), (vasePatch) => onUpdate(vasePatch));
     const limits = (key: VaseNumberKey): [number, number] => VASE_LIMITS[key] ?? [0, 100];
-    const range = (key: VaseNumberKey, label: MessageKey, step: number, hint?: MessageKey): ShapePropertyConfig => {
+    const range = (key: VaseNumberKey, label: MessageKey, step: number, hint?: MessageKey): RangePropertyConfig => {
       const [min, max] = limits(key);
       return { id: `vase.${key}`, label: t(label), value: vase[key], min, max, step, hint: hint ? t(hint) : undefined, onChange: (value) => setVase({ [key]: value }) };
     };
@@ -2999,7 +3002,10 @@ function getShapePropertiesWithAppLimits(shape: WorkplaneShape, onUpdate: ShapeI
     const potRow = (config: ShapePropertyConfig): ShapePropertyConfig => ({ ...config, id: config.id.replace(/^vase\./, "vasePot.") });
     if (hollow && !open) {
       // How many holes the bottom really takes (Discussion #2402): what does not fit is left out, and a note says why.
-      const drainsBuilt = vase.drainHoles > 0 && vase.lamp === "keine" ? floorLayout(vaseSettingsInFrame(vase, width, depth, shape.height)).drains.length : 0;
+      const drainLayout = vase.drainHoles > 0 && vase.lamp === "keine" ? floorLayout(vaseSettingsInFrame(vase, width, depth, shape.height)) : null;
+      const drainsBuilt = drainLayout?.drains.length ?? 0;
+      // Why holes are left out stands right under the rows that decide it, not only in the print report further down.
+      const drainWarning = drainLayout?.drainNotes.length ? drainLayout.drainNotes.map(vaseNote).join(" ") : undefined;
       const drainTotal = vase.drainHoles > 0 && vase.lamp === "keine" ? t("vase.drainTotal", { count: drainsBuilt }) : undefined;
       if (pot) {
         // A plant pot: the holes are switched on and off, and how many there are is a row of its own.
@@ -3012,12 +3018,12 @@ function getShapePropertiesWithAppLimits(shape: WorkplaneShape, onUpdate: ShapeI
         const center = vase.drainCenter === "ja" ? 1 : 0;
         const around = vase.drainHoles - center;
         properties.push(drainRow({ type: "toggle", id: "vase.drainCenter", label: t("prop.vaseDrainCenter"), value: center === 1, onChange: (value) => setVase({ drainCenter: value ? "ja" : "nein", drainHoles: Math.max(1, around + (value ? 1 : 0)) }) }));
-        if (center) properties.push(drainRow(range("drainCenterDiameter", "prop.vaseDrainCenterDiameter", 0.5)));
+        if (center) properties.push(drainRow({ ...range("drainCenterDiameter", "prop.vaseDrainCenterDiameter", 0.5), warning: around > 0 ? undefined : drainWarning }));
         if (pot) properties.push(potRow({ id: "vase.drainAround", label: t("prop.vaseDrainAround"), value: around, min: center ? 0 : 1, max: limits("drainHoles")[1] - center, step: 1, onChange: (value) => setVase({ drainHoles: Math.max(1, value + center) }) }));
         if (around > 0) {
           properties.push(
             drainRow(range("drainDiameter", "prop.vaseDrainOuterDiameter", 0.5)),
-            drainRow(range("drainRingDiameter", "prop.vaseDrainRing", 0.5, "vase.drainRingHint")),
+            drainRow({ ...range("drainRingDiameter", "prop.vaseDrainRing", 0.5, "vase.drainRingHint"), warning: drainWarning }),
             drainRow(range("drainStartAngle", "prop.vaseDrainStartAngle", 1, "vase.drainStartAngleHint")),
           );
         }
@@ -3027,7 +3033,10 @@ function getShapePropertiesWithAppLimits(shape: WorkplaneShape, onUpdate: ShapeI
     }
     // The recesses for feet stand like the drain holes (Discussion #2440): on a circle of a chosen diameter, starting at
     // a chosen angle. While nobody has set one, a new count keeps them half a step round (vaseFeetCountPatch).
-    properties.push(floor({ id: "vase.rubberFeet", label: t("prop.vaseRubberFeet"), value: vase.rubberFeet, min: limits("rubberFeet")[0], max: limits("rubberFeet")[1], step: 1, onChange: (value) => setVase(vaseFeetCountPatch(vase, value)) }));
+    // With legs there are no recesses for feet, and the sockets of legs to plug in look like them (Discussion #2402):
+    // the row says so and where the legs are switched off.
+    const legsInstead = vase.legMode === "keine" ? undefined : vase.legMode === "stecken" ? t("vase.feetWithPlugInLegs", { legs: t("prop.vaseLegs"), card: t("inspector.vaseParts"), none: t("vase.legsNone") }) : t("vase.feetWithLegs");
+    properties.push(floor({ id: "vase.rubberFeet", label: t("prop.vaseRubberFeet"), value: vase.rubberFeet, min: limits("rubberFeet")[0], max: limits("rubberFeet")[1], step: 1, note: legsInstead, onChange: (value) => setVase(vaseFeetCountPatch(vase, value)) }));
     if (vase.rubberFeet > 0) {
       properties.push(
         floor(range("rubberFootDiameter", "prop.vaseRubberFootDiameter", 0.5)),
@@ -3107,7 +3116,7 @@ function getShapePropertiesWithAppLimits(shape: WorkplaneShape, onUpdate: ShapeI
     });
     properties.push(part(choice("legMode", "prop.vaseLegs")));
     if (vase.legMode !== "keine") {
-      properties.push(part(range("legCount", "prop.vaseLegCount", 1)), part(range("legHeight", "prop.vaseLegHeight", 1)), part(range("legDiameter", "prop.vaseLegDiameter", 0.5)), part(choice("legShape", "prop.vaseLegShape")), part(range("legSplay", "prop.vaseLegSplay", 1)));
+      properties.push(part({ ...range("legCount", "prop.vaseLegCount", 1), hint: t("vase.legCountHint", { min: limits("legCount")[0], legs: t("prop.vaseLegs"), none: t("vase.legsNone") }) }), part(range("legHeight", "prop.vaseLegHeight", 1)), part(range("legDiameter", "prop.vaseLegDiameter", 0.5)), part(choice("legShape", "prop.vaseLegShape")), part(range("legSplay", "prop.vaseLegSplay", 1)));
       if (vase.legMode !== "staender") properties.push(part(percent("legInset", "prop.vaseLegInset")));
     }
     const potPart = pot ? potRow : part;
@@ -12115,6 +12124,7 @@ export function RangeProperty({
   step = 0.01,
   hint,
   note,
+  warning,
   gap,
   runs,
   workspace,
@@ -12453,7 +12463,14 @@ export function RangeProperty({
     </label>
   );
   // Outside the label, so a click on the words does not jump into the field.
-  return hint || note ? <>{row}{note ? <p className="property-hint">{note}</p> : null}{hint ? <p className="property-hint">{hint}</p> : null}</> : row;
+  return hint || note || warning ? (
+    <>
+      {row}
+      {warning ? <p className="property-hint property-warning" role="status">{warning}</p> : null}
+      {note ? <p className="property-hint">{note}</p> : null}
+      {hint ? <p className="property-hint">{hint}</p> : null}
+    </>
+  ) : row;
 }
 
 /**
