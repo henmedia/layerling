@@ -1518,13 +1518,15 @@ describe("where a screw-in lid's thread and plug go (Discussion #1432)", () => {
 
   it("open through (Discussion #2519), wants a plug that is a ring, naming the opening that takes one, and takes the lid's wall into it", () => {
     const tube = (radius: number) => pot(() => ({ outer: [polygonRound(radius + 1)], opening: [polygonRound(radius, 192, 0, 0, true)] }));
-    // 8 mm across: the hole would be 3.6; it takes 4, the plug's wall of 1.6 twice, the gap twice and the depth twice: 9.4.
-    expect(screwInPlan(tube(4), options({ openThrough: true }), 50, 0, 49.7)).toEqual({ error: { code: "openThroughSolid", diameter: 9.4 } });
+    // 8 mm across: the hole would be 3.6; it takes 4, the plug's wall of 1.6 twice, the gap twice and the depth twice: 9.4 across
+    // the flats, and a hair more across the corners.
+    expect(screwInPlan(tube(4), options({ openThrough: true }), 50, 0, 49.7)).toEqual({ error: { code: "openThroughSolid", diameter: 9.5 } });
+    expect(screwInPlan(tube(9.5 / 2), options({ openThrough: true }), 50, 0, 49.7)).not.toHaveProperty("error");
     // A thinner wall in the plug leaves room for the hole, and the hint goes down with it.
     const ring = screwInPlan(tube(4), options({ openThrough: true, wall: 0.8 }), 50, 0, 49.7);
     if ("error" in ring) throw new Error(ring.error.code);
     expect(ring.holeRadius).toBeGreaterThan(0);
-    expect(screwInPlan(tube(3.5), options({ openThrough: true, wall: 0.8 }), 50, 0, 49.7)).toEqual({ error: { code: "openThroughSolid", diameter: 7.8 } });
+    expect(screwInPlan(tube(3.5), options({ openThrough: true, wall: 0.8 }), 50, 0, 49.7)).toEqual({ error: { code: "openThroughSolid", diameter: 7.9 } });
     // A plug wide enough plans as it always did.
     expect(screwInPlan(tube(5), options({ openThrough: true }), 50, 0, 49.7)).toEqual(screwInPlan(tube(5), options(), 50, 0, 49.7));
   });
@@ -1581,10 +1583,10 @@ describe("where a screw-in lid's thread and plug go (Discussion #1432)", () => {
     // An opening 5.6 mm across: a plug 4 mm across at its thread's root needs 6.2 with a 3 mm pitch and a 0.2 mm gap,
     // 5.6 with a 2 mm pitch (0.6 mm deep), and 6.0 with a 0.4 mm gap.
     const small = pot(() => ({ outer: [polygonRound(4)], opening: [polygonRound(2.8, 192, 0, 0, true)] }));
-    expect(screwInPlan(small, options(), 50, 0, 49.7)).toEqual({ error: { code: "screwInSmallOpening", diameter: 6.2 } });
+    expect(screwInPlan(small, options(), 50, 0, 49.7)).toEqual({ error: { code: "screwInSmallOpening", diameter: 6.3 } });
     const wider = pot(() => ({ outer: [polygonRound(4)], opening: [polygonRound(2.81, 192, 0, 0, true)] }));
     expect("error" in screwInPlan(wider, options({ threadPitch: 2 }), 50, 0, 49.7)).toBe(false);
-    expect(screwInPlan(small, options({ gap: 0.4, threadPitch: 4 }), 50, 0, 49.7)).toEqual({ error: { code: "screwInSmallOpening", diameter: 7.2 } });
+    expect(screwInPlan(small, options({ gap: 0.4, threadPitch: 4 }), 50, 0, 49.7)).toEqual({ error: { code: "screwInSmallOpening", diameter: 7.3 } });
     // At most half the depth, as for a screw lid.
     expect("error" in screwInPlan(pot(), options({ gap: 0.45 }), 50, 0, 49.7)).toBe(false);
     expect(screwInPlan(pot(), options({ gap: 0.5 }), 50, 0, 49.7)).toEqual({ error: { code: "screwGapDeep", gap: 0.45 } });

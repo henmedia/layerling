@@ -289,8 +289,9 @@ describe("a screw-in lid for a round body (real Manifold kernel, Discussion #143
       expect(refusal(openPot(kernel, created, 60, 12, 2, 5.5))).toBeNull();
       // 8 mm across with a 1.2 mm wall: a 5.6 mm opening. A plug 4 mm across at its thread's root needs 6.2 round it with
       // a 3 mm pitch (0.9 mm deep) and the gap, 6.4 with a 0.3 mm gap; a 2 mm pitch (0.6 mm deep) goes into 5.8.
-      expect(refusal(openPot(kernel, created, 8, 30, 1.2))).toEqual({ code: "screwInSmallOpening", diameter: 6.2 });
-      expect(refusal(openPot(kernel, created, 8, 30, 1.2), { gap: 0.3 })).toEqual({ code: "screwInSmallOpening", diameter: 6.4 });
+      // The opening is many-sided: named across its corners, each is a hair more, rounded up.
+      expect(refusal(openPot(kernel, created, 8, 30, 1.2))).toEqual({ code: "screwInSmallOpening", diameter: 6.3 });
+      expect(refusal(openPot(kernel, created, 8, 30, 1.2), { gap: 0.3 })).toEqual({ code: "screwInSmallOpening", diameter: 6.5 });
       expect(refusal(openPot(kernel, created, 8, 30, 1.1), { threadPitch: 2 })).toBeNull();
       expect(refusal(openPot(kernel, created), { gap: 0.6 })).toEqual({ code: "screwGapDeep", gap: 0.45 });
       created.push(cylinder);

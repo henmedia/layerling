@@ -2307,14 +2307,17 @@ export function screwInPlan(sliceAt: LidSlicer, options: LidOptions, top: number
   if (!body.hole) return { error: { code: "screwInNotRound" } };
   if (body.wall < SCREW_MIN_WALL - 1e-9) return { error: { code: "screwThinWall" } };
   const opening = body.hole.inner;
+  // A round opening is a many-sided one, and the plug fits inside its flats: the width a message names is the opening's
+  // across its corners, as it is set, so a tube made that wide is taken.
+  const named = (diameter: number) => Math.ceil(diameter * (body.hole!.radius / body.hole!.inner) * 10 - 1e-6) / 10;
   const plugRadius = opening - options.gap;
   const root = plugRadius - thread.depth;
   if (2 * root < SCREW_IN_MIN_PLUG - 1e-9) {
-    return { error: { code: "screwInSmallOpening", diameter: Math.ceil((SCREW_IN_MIN_PLUG + 2 * (options.gap + thread.depth)) * 10 - 1e-6) / 10 } };
+    return { error: { code: "screwInSmallOpening", diameter: named(SCREW_IN_MIN_PLUG + 2 * (options.gap + thread.depth)) } };
   }
   const hole = root - Math.max(options.wall, SCREW_MIN_WALL);
   if (options.openThrough && 2 * hole < SCREW_IN_MIN_HOLE - 1e-9) {
-    return { error: { code: "openThroughSolid", diameter: Math.ceil((SCREW_IN_MIN_HOLE + 2 * (Math.max(options.wall, SCREW_MIN_WALL) + options.gap + thread.depth)) * 10 - 1e-6) / 10 } };
+    return { error: { code: "openThroughSolid", diameter: named(SCREW_IN_MIN_HOLE + 2 * (Math.max(options.wall, SCREW_MIN_WALL) + options.gap + thread.depth)) } };
   }
   return {
     centre: body.centre, radius: body.radius, opening, openingFar: body.hole.radius, reach: Math.min(SCREW_REACH, body.wall / 2), from, to: top - options.threadOffset - SCREW_TOP_INSET,
@@ -3927,7 +3930,7 @@ function lidForStandingSolid(runtime: ManifoldToplevel, body: ManifoldSolid, giv
     const outlineMiddle: Point = [(outlineBounds.min[0] + outlineBounds.max[0]) / 2, (outlineBounds.min[1] + outlineBounds.max[1]) / 2];
     // An opening right through the body is left open (Discussion #1988): the lip goes into the rest, and the same
     // opening is cut through the lid at the end.
-    const through = options.leaveOpenings && hasOpening ? throughOpenings(runtime, up, opening, created) : null;
+    let through = options.leaveOpenings && hasOpening ? throughOpenings(runtime, up, opening, created) : null;
     if (through) opening = keep(created, opening.subtract(through.area));
     // A standard's cap is made to the standard whatever the body: a stand-in for a bottle from the shop may be solid.
     const standardCap = options.type === "screw" && options.threadStandard !== "own";
@@ -4204,6 +4207,10 @@ function lidForStandingSolid(runtime: ManifoldToplevel, body: ManifoldSolid, giv
       const solids = screwInSolids(runtime, plan, options, top, created);
       parts.push(solids.lid);
       screwIn = { plan, thread: solids.thread };
+      // An opening right through the body is cut through the lid only inside the plug: one that reaches into the plug's
+      // wall or its thread (a tube narrower lower down) would cut them away. Open through, only inside the ring's hole.
+      const clear = options.openThrough ? plan.holeRadius : plan.plugRadius - plan.depth - SCREW_MIN_WALL;
+      if (through && (through.area.toPolygons() as Point[][]).some((ring) => ring.some(([x, y]) => Math.hypot(x - plan.centre[0], y - plan.centre[1]) > clear + 1e-6))) through = null;
     } else if (options.type === "bayonet") {
       const plan = bayonetPlan(sliceAt, options, top, box.min[2], rim);
       if ("error" in plan) return { error: plan.error };

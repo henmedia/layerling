@@ -133,11 +133,16 @@ describe("a screw-in lid open through, a threaded ring for tubes (real Manifold 
     const created: Solid[] = [];
     try {
       // 10 across with a 1 mm wall: an 8 mm opening, whose plug would have a hole of 3.6, under 4; it takes 9.4, the
-      // hole and twice the plug's wall, the gap and the thread's depth.
+      // hole and twice the plug's wall, the gap and the thread's depth, named 9.5 across the corners.
       const narrow = openTube(kernel, created, 10, 30, 1);
       const solid = lidForSolid(kernel, narrow, normalizeLidOptions({ ...SCREW_IN, openThrough: true }));
-      expect(solid).toEqual({ error: { code: "openThroughSolid", diameter: 9.4 } });
-      if ("error" in solid) expect(lidErrorMessage(solid.error)).toBe(t("lid.error.openThroughSolid", { diameter: (9.4).toLocaleString(numberLocale()) }));
+      expect(solid).toEqual({ error: { code: "openThroughSolid", diameter: 9.5 } });
+      if ("error" in solid) expect(lidErrorMessage(solid.error)).toBe(t("lid.error.openThroughSolid", { diameter: (9.5).toLocaleString(numberLocale()) }));
+      // A tube with an opening as wide as named takes the ring.
+      const named = lidForSolid(kernel, openTube(kernel, created, 11.5, 30, 1), normalizeLidOptions({ ...SCREW_IN, openThrough: true }));
+      if ("error" in named) throw new Error(JSON.stringify(named.error));
+      created.push(named.lid, named.screw!.thread!);
+      expect(named.screw!.openThrough).toBeGreaterThanOrEqual(4);
       // Without it, the same tube takes a solid plug as before.
       const closed = lidForSolid(kernel, narrow, normalizeLidOptions(SCREW_IN));
       if ("error" in closed) throw new Error(JSON.stringify(closed.error));
@@ -145,6 +150,30 @@ describe("a screw-in lid open through, a threaded ring for tubes (real Manifold 
       expect(closed.screw!.hollow).toBe(false);
       const screw = lidForSolid(kernel, openTube(kernel, created), normalizeLidOptions({ ...SCREW_IN, type: "screw", openThrough: true }));
       expect(screw).toEqual({ error: { code: "openThroughType" } });
+    } finally {
+      dispose(created);
+    }
+  });
+
+  it("leaves the plug whole in a tube that is narrower lower down, where its bore goes right through", async () => {
+    const kernel = await runtime();
+    const created: Solid[] = [];
+    try {
+      // 40 across, the opening 36 at the top and 33 below a step 20 mm down: the narrow bore goes right through.
+      const wide = openTube(kernel, created);
+      const outer = kernel.Manifold.cylinder(30, 19, 19, 192);
+      const inner = kernel.Manifold.cylinder(32, 16.5, 16.5, 192).translate([0, 0, -1]);
+      const sleeve = outer.subtract(inner).rotate([-90, 0, 0]);
+      const stepped = wide.add(sleeve);
+      created.push(outer, inner, sleeve, stepped);
+      for (const openThrough of [false, true]) {
+        const kept = lidForSolid(kernel, stepped, normalizeLidOptions({ ...SCREW_IN, openThrough }));
+        const closed = lidForSolid(kernel, stepped, normalizeLidOptions({ ...SCREW_IN, openThrough, leaveOpenings: false }));
+        if ("error" in kept || "error" in closed) throw new Error(JSON.stringify([kept, closed]));
+        created.push(kept.lid, kept.screw!.thread!, closed.lid, closed.screw!.thread!);
+        expect(kept.openings).toBeUndefined();
+        expect(kept.lid.volume()).toBeCloseTo(closed.lid.volume(), 3);
+      }
     } finally {
       dispose(created);
     }
