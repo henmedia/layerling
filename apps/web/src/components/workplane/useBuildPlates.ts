@@ -180,14 +180,29 @@ export function useBuildPlates({
     return index;
   }, [commitShapes, frame, selectedIdsRef, setNotice, shapesRef, workspaceRef, writePlates]);
 
-  /** "Arrange on plates": the selection, or every body, row by row onto the plates, adding plates as needed. */
+  /**
+   * "Arrange on plates": the selection, or every body, row by row onto the plates, adding plates as needed.
+   * Arranging a selection starts on the plate the selected bodies share, or the active plate when they span
+   * several plates, so work on plate 2 stays on plate 2 instead of jumping back to plate 1.
+   */
   const arrange = useCallback((only?: readonly string[]) => {
     const workspaceNow = workspaceRef.current;
     const selection = only ? [...only] : selectedIdsRef.current;
     const ids = new Set(selection.length ? selection : shapesRef.current.map((shape) => shape.id));
-    const packed = packOntoPlates(workspaceNow, shapesRef.current, ids, { round: roundPlate });
     // Only solid, unlocked bodies are packed: notes, rulers and locked bodies stay and are not counted as moved.
-    const packable = shapesRef.current.filter((shape) => ids.has(shape.id) && !isNonSolidShape(shape) && !shape.locked).length;
+    const packableShapes = shapesRef.current.filter((shape) => ids.has(shape.id) && !isNonSolidShape(shape) && !shape.locked);
+    const packable = packableShapes.length;
+    let startPlate = 0;
+    if (selection.length > 0 && packable > 0) {
+      const selectionPlates = new Set(packableShapes.map((shape) => plateOfShape(workspaceNow, shape)));
+      startPlate = selectionPlates.size === 1
+        ? [...selectionPlates][0]
+        : Math.min(activeRef.current, plateCount(workspaceNow) - 1);
+    }
+    const onto = startPlate > 0
+      ? Array.from({ length: MAX_BUILD_PLATES - startPlate }, (_, index) => startPlate + index)
+      : undefined;
+    const packed = packOntoPlates(workspaceNow, shapesRef.current, ids, { round: roundPlate, onto });
     const moved = packable - packed.leftOver.length;
     if (moved <= 0) {
       const onlyLocked = packable === 0 && shapesRef.current.some((shape) => ids.has(shape.id) && !isNonSolidShape(shape) && shape.locked);
@@ -200,7 +215,17 @@ export function useBuildPlates({
     commitShapes(packed.shapes, selection, t("status.platesArranged", { count: moved, plates: packed.plateCount }) + leftOver);
     setWanted(true);
     setHidden(false);
-    frame(0, packed.plateCount - 1);
+    if (selection.length > 0) {
+      const afterWorkspace = { ...workspaceNow, plates: names };
+      const leftOverSet = new Set(packed.leftOver);
+      const movedPlates = packed.shapes
+        .filter((shape) => ids.has(shape.id) && !isNonSolidShape(shape) && !shape.locked && !leftOverSet.has(shape.id))
+        .map((shape) => plateOfShape(afterWorkspace, shape));
+      if (movedPlates.length > 0) frame(Math.min(...movedPlates), Math.max(...movedPlates));
+      else frame(startPlate);
+    } else {
+      frame(0, packed.plateCount - 1);
+    }
     return { arranged: moved, plates: packed.plateCount, leftOver: packed.leftOver };
   }, [commitShapes, frame, roundPlate, selectedIdsRef, setNotice, shapesRef, workspaceRef, writePlates]);
 

@@ -4,14 +4,15 @@ import { createRoot, type Root } from "react-dom/client";
 import { afterEach, describe, expect, it } from "vitest";
 import { PlateBar } from "@/components/workplane/PlateBar";
 import { useBuildPlates } from "@/components/workplane/useBuildPlates";
+import { plateCenterX, plateOfShape } from "@/lib/buildPlates";
 import { t } from "@/lib/i18n";
 import { DEFAULT_SNAP_GRID, DEFAULT_WORKPLANE_WORKSPACE } from "@/lib/workplaneSettings";
-import type { WorkplaneShape } from "@/types/layerling";
+import type { WorkplaneShape, WorkplaneWorkspaceSettings } from "@/types/layerling";
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
-const box = (id: string, x: number, z: number): WorkplaneShape => ({
-  id, name: id, kind: "box", color: "#ff0000", x, z, elevation: 0, size: 20, width: 20, depth: 20, height: 10, rotation: 0,
+const box = (id: string, x: number, z: number, width = 20, depth = 20): WorkplaneShape => ({
+  id, name: id, kind: "box", color: "#ff0000", x, z, elevation: 0, size: Math.max(width, depth), width, depth, height: 10, rotation: 0,
 });
 
 let root: Root | null = null;
@@ -27,9 +28,9 @@ afterEach(() => {
 type Commit = { shapes: WorkplaneShape[]; message?: string };
 
 /** The plate bar wired to the build-plates hook the way the editor wires it. */
-function mount(shapes: WorkplaneShape[], selected: string[] = []) {
+function mount(shapes: WorkplaneShape[], selected: string[] = [], workspace: WorkplaneWorkspaceSettings = { ...DEFAULT_WORKPLANE_WORKSPACE, plates: ["", ""] }) {
   const commits: Commit[] = [];
-  const workspace = { ...DEFAULT_WORKPLANE_WORKSPACE, plates: ["", ""] };
+  const workspaces: WorkplaneWorkspaceSettings[] = [];
   function Harness() {
     const workspaceRef = useRef(workspace);
     const snapGridRef = useRef(DEFAULT_SNAP_GRID);
@@ -46,20 +47,24 @@ function mount(shapes: WorkplaneShape[], selected: string[] = []) {
       overhangs: [],
       roundPlate: false,
       commitShapes: (next, _selection, message) => commits.push({ shapes: next, message }),
-      updateWorkspace: () => {},
+      updateWorkspace: ({ workspace: next }) => workspaces.push(next),
       setNotice: () => {},
     });
     return createElement(PlateBar, {
       plates: plates.plates,
       active: plates.active,
       selectionCount: selected.length,
+      perRow: plates.perRow,
+      onPerRow: plates.setPerRow,
       onSelect: plates.select,
       onAdd: plates.add,
       onShowAll: plates.showAll,
+      onSelectBodies: () => {},
       onRename: plates.rename,
       onMove: plates.move,
       onRemove: plates.remove,
       onArrange: plates.arrange,
+      onExport: () => {},
       onClose: plates.closeBar,
     });
   }
@@ -69,7 +74,8 @@ function mount(shapes: WorkplaneShape[], selected: string[] = []) {
   act(() => root!.render(createElement(Harness)));
   const label = selected.length ? t("plates.arrangeSelected", { count: selected.length }) : t("plates.arrange");
   const button = [...container.querySelectorAll<HTMLButtonElement>("button")].find((entry) => entry.textContent?.trim() === label)!;
-  return { button, commits };
+  const plateTab = (index: number) => container!.querySelectorAll<HTMLButtonElement>('[role="tab"]')[index]!;
+  return { button, plateTab, commits, workspaces, workspace };
 }
 
 describe("Arrange on plates button", () => {
@@ -89,5 +95,56 @@ describe("Arrange on plates button", () => {
     expect(commits).toHaveLength(1);
     const c = commits[0].shapes.find((shape) => shape.id === "c")!;
     expect([c.x, c.z]).toEqual([0, 0]);
+  });
+
+  it("keeps a selection on plate 2 on plate 2 instead of moving it onto plate 1", () => {
+    const workspace: WorkplaneWorkspaceSettings = { ...DEFAULT_WORKPLANE_WORKSPACE, width: 200, depth: 200, plates: ["", ""] };
+    const p2x = plateCenterX(workspace, 1);
+    const { button, commits } = mount(
+      [box("on-p1", 0, 0), box("a", p2x, 0), box("b", p2x, 0)],
+      ["a", "b"],
+      workspace,
+    );
+    act(() => button.click());
+    expect(commits).toHaveLength(1);
+    const after = commits[0].shapes;
+    const onP1 = after.find((shape) => shape.id === "on-p1")!;
+    const a = after.find((shape) => shape.id === "a")!;
+    const b = after.find((shape) => shape.id === "b")!;
+    expect([onP1.x, onP1.z]).toEqual([0, 0]);
+    expect(plateOfShape(workspace, a)).toBe(1);
+    expect(plateOfShape(workspace, b)).toBe(1);
+    expect(a.x !== b.x || a.z !== b.z).toBe(true);
+  });
+
+  it("spills a selection on plate 2 onto plate 3 rather than back onto plate 1", () => {
+    const workspace: WorkplaneWorkspaceSettings = { ...DEFAULT_WORKPLANE_WORKSPACE, width: 200, depth: 200, plates: ["", ""] };
+    const p2x = plateCenterX(workspace, 1);
+    const { button, commits, workspaces } = mount(
+      [box("a", p2x, 0, 150, 150), box("b", p2x, 0, 150, 150)],
+      ["a", "b"],
+      workspace,
+    );
+    act(() => button.click());
+    expect(commits).toHaveLength(1);
+    expect(workspaces).toHaveLength(1);
+    const afterWorkspace = workspaces[0];
+    expect(afterWorkspace.plates).toHaveLength(3);
+    const plates = commits[0].shapes.map((shape) => plateOfShape(afterWorkspace, shape));
+    expect(plates.sort((x, y) => x - y)).toEqual([1, 2]);
+  });
+
+  it("starts on the active plate when the selection spans several plates", () => {
+    const workspace: WorkplaneWorkspaceSettings = { ...DEFAULT_WORKPLANE_WORKSPACE, width: 200, depth: 200, plates: ["", ""] };
+    const p2x = plateCenterX(workspace, 1);
+    const { button, plateTab, commits } = mount(
+      [box("a", 0, 0), box("b", p2x, 0)],
+      ["a", "b"],
+      workspace,
+    );
+    act(() => plateTab(1).click());
+    act(() => button.click());
+    expect(commits).toHaveLength(1);
+    expect(commits[0].shapes.map((shape) => plateOfShape(workspace, shape))).toEqual([1, 1]);
   });
 });
