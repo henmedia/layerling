@@ -1,6 +1,6 @@
 import { skadisFixedSize } from "@/lib/skadisGeometry";
 import { pipeClampPlan } from "@/lib/pipeClampPlan";
-import { createLocalId } from "@/lib/localIds";
+import { createLocalId, localIdBase } from "@/lib/localIds";
 import { repairClampedMeshBase } from "@/lib/importedMeshBase";
 import { fieldFormulasEqual } from "@/lib/fieldFormulas";
 import { threadFootprintPatch } from "@/lib/threadGeometry";
@@ -112,11 +112,32 @@ function shapeWithParametricSourceNew(shape: WorkplaneShape): WorkplaneShape {
 }
 
 export function cloneWorkplaneShapeTreeWithFreshIds(shape: WorkplaneShape, suffix: string): WorkplaneShape {
-  return {
-    ...shape,
-    id: createLocalId(`${shape.id}-${suffix}`),
-    groupedShapes: shape.groupedShapes?.map((child) => cloneWorkplaneShapeTreeWithFreshIds(child, suffix)),
+  return cloneWorkplaneShapesWithFreshIds([shape], suffix)[0]!;
+}
+
+/**
+ * Copies with fresh ids, all the way down. A copy's id starts from the one its original had before any grouping
+ * (localIdBase), so the copy's own uuid is part of its base: kept behind an `-ungroup-` or `-group-child-` ending, it
+ * was not, copy and original had the same base, and a named selection of the original took in every copy of it
+ * (Antigravity round 28). Ids already stored keep their base. A support rib copied together with its part is the
+ * copy's rib (supportRibMark.ts), as it was while the copy still had the original's base.
+ */
+export function cloneWorkplaneShapesWithFreshIds(shapes: readonly WorkplaneShape[], suffix: string): WorkplaneShape[] {
+  const bases = new Map<string, string>();
+  const fresh = (shape: WorkplaneShape): WorkplaneShape => {
+    const base = localIdBase(shape.id);
+    const id = createLocalId(`${base}-${suffix}`);
+    // A bore a tool put into a body shares the body's base; a rib is the body's.
+    if (!shape.id.includes("-bore-") && !bases.has(base)) bases.set(base, localIdBase(id));
+    return { ...shape, id, groupedShapes: shape.groupedShapes?.map(fresh) };
   };
+  const copies = shapes.map(fresh);
+  const withRibs = (shape: WorkplaneShape): WorkplaneShape => {
+    const part = shape.supportRibFor ? bases.get(shape.supportRibFor) : undefined;
+    const groupedShapes = shape.groupedShapes?.map(withRibs);
+    return { ...shape, ...(part ? { supportRibFor: part } : {}), groupedShapes };
+  };
+  return copies.map(withRibs);
 }
 
 export function shapeWidth(shape: WorkplaneShape) {

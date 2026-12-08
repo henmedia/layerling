@@ -3578,14 +3578,10 @@ export default function Home() {
             };
             await loadEditorHistory();
             const entry = projectShapeCacheEntry(now, restored.shapes, restored.history, restored.historyIndex, restored.assets, restored.attachments);
-            // Before the save, which packs these values with the design.
-            if (restored.view) writeDesignView(refilled.id, restored.view);
-            if (restored.savedViews) writeSavedViews(refilled.id, restored.savedViews);
-            if (restored.selectionSets) writeSelectionSets(refilled.id, restored.selectionSets);
-            if (restored.drawingInfo) writeDesignDrawingInfo(refilled.id, restored.drawingInfo);
-            if (restored.description) writeDesignDescription(refilled.id, restored.description);
-            if (restored.cornerRulers) writeCornerRulers(refilled.id, restored.cornerRulers);
-            if (restored.tapeMeasurements) writeTape(refilled.id, restored.tapeMeasurements);
+            // Before the save, which packs these values with the design. The card's own are replaced, none kept: what an
+            // emptied card still had beside it is not the backup's (Antigravity round 28), as for a version taken below.
+            writeDesignView(refilled.id, restored.view ?? null);
+            writeReplacedSidecars(refilled.id, restored);
             await saveProjectShapes(refilled.id, entry, projectShapeSaveContext(refilled));
             await showRestored(refilled, true, design.thumbnail, restored.shapes.length);
             continue;

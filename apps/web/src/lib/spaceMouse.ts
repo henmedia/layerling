@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { orthographicZoomRange } from "@/components/workplane/cameraRig";
 
 /**
  * A 3D mouse (3Dconnexion SpaceMouse and its kin, #1013) read straight from the browser over WebHID, which Chrome and Edge
@@ -222,7 +223,9 @@ export function moveCameraBySpaceMouse(
   target.add(shift);
   const factor = Math.exp(-push * ZOOM_PER_SECOND * seconds);
   if (camera instanceof THREE.OrthographicCamera) {
-    camera.zoom = THREE.MathUtils.clamp(camera.zoom / factor, 0.01, 1000);
+    // The flat view's zoom keeps to the range the wheel and the switch of views keep to (Antigravity, round 28).
+    const range = orthographicZoomRange(camera);
+    camera.zoom = THREE.MathUtils.clamp(camera.zoom / factor, range.min, range.max);
     camera.updateProjectionMatrix();
   } else {
     offset.multiplyScalar(factor);

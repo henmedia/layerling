@@ -15,7 +15,8 @@ import { simplifyStoppedShort, type SimplifiedMesh } from "@/lib/meshSimplify";
 import { displayShapeName } from "@/lib/shapeCatalog";
 import { useLanguage } from "@/lib/useLanguage";
 import { useMovablePanel, type MovablePanelOptions } from "@/lib/useMovablePanel";
-import { shapeDepth, shapeWidth } from "@/lib/workplaneShapes";
+import { meshSimplifySourcePositions } from "@/lib/simplifiedMeshShape";
+import { preservesEdgeTreatmentSize, shapeDepth, shapeWidth } from "@/lib/workplaneShapes";
 import type { WorkplaneShape } from "@/types/layerling";
 
 type CompareState = {
@@ -83,13 +84,22 @@ export function MeshSimplifyPanel({
   onCancel,
 }: {
   shape: WorkplaneShape;
-  /** Takes the simplified triangle soup, in the frame of the shape's mesh, and whether its edges were kept. */
+  /** Takes the simplified triangle soup, in the frame of meshSimplifySourcePositions, and whether its edges were kept. */
   onApply: (positions: number[], keepEdges: boolean) => void;
   onCancel: () => void;
 }) {
   useLanguage();
   const mesh = shape.importedMesh;
-  const positions = mesh?.positions;
+  // A body whose fillets kept their size while it was resized is simplified as it stands (Antigravity round 28): its
+  // stored mesh, stretched evenly, would come out with oval fillets and bores. Kept while the body stays that size.
+  const asStanding = Boolean(mesh) && preservesEdgeTreatmentSize(shape);
+  const standingWidth = shapeWidth(shape);
+  const standingDepth = shapeDepth(shape);
+  const positions = useMemo(
+    () => (asStanding ? meshSimplifySourcePositions(shape) : mesh?.positions),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [asStanding, mesh, standingWidth, standingDepth, shape.height],
+  );
   const sourceTriangles = Math.floor((positions?.length ?? 0) / 9);
   const minTarget = Math.max(4, Math.ceil(sourceTriangles * MIN_KEEP_PERCENT / 100));
   const maxTarget = Math.max(minTarget, Math.floor(sourceTriangles * MAX_KEEP_PERCENT / 100));
@@ -285,11 +295,11 @@ export function MeshSimplifyPanel({
     };
   }, []);
 
-  const scale = useMemo<[number, number, number]>(() => mesh ? [
+  const scale = useMemo<[number, number, number]>(() => mesh && !asStanding ? [
     shapeWidth(shape) / Math.max(0.001, mesh.baseWidth),
     shape.height / Math.max(0.001, mesh.baseHeight),
     shapeDepth(shape) / Math.max(0.001, mesh.baseDepth),
-  ] : [1, 1, 1], [mesh, shape.width, shape.depth, shape.height, shape.size]);
+  ] : [1, 1, 1], [asStanding, mesh, shape.width, shape.depth, shape.height, shape.size]);
 
   // The mesh as it is: also what the camera is set up for, once per mesh.
   useEffect(() => {

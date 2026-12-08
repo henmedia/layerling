@@ -259,6 +259,9 @@ export function rebasePaintStrokes(strokes: readonly PaintStroke[], from: Workpl
     const point = (value: PaintVec3 | undefined) => (value ? new THREE.Vector3(...value).multiply(stretch).applyMatrix4(into).toArray() : undefined);
     const along = (value: PaintVec3 | undefined) => (value ? new THREE.Vector3(...value).multiply(stretch).transformDirection(into).toArray() : undefined);
     const normal = stroke.normal ? new THREE.Vector3(...stroke.normal).divide(stretch).transformDirection(into).toArray() : undefined;
+    // A lasso seen at a slant on a stretched body is seen along new directions that no longer stand square on each other.
+    const lasso = stretchedLassoFrame(stroke, stretch);
+    const turn = (value: THREE.Vector3) => value.clone().transformDirection(into).toArray();
     const moved = normalizePaintStroke({
       ...stroke,
       ...stretchedPaintWidths(stroke, stretch),
@@ -266,9 +269,10 @@ export function rebasePaintStrokes(strokes: readonly PaintStroke[], from: Workpl
       point: point(stroke.point),
       normal,
       origin: point(stroke.origin),
-      right: along(stroke.right),
-      up: along(stroke.up),
-      forward: along(stroke.forward),
+      right: lasso ? turn(lasso.right) : along(stroke.right),
+      up: lasso ? turn(lasso.up) : along(stroke.up),
+      forward: lasso ? turn(lasso.forward) : along(stroke.forward),
+      ...(lasso ? { outline: lasso.outline } : {}),
       path: stroke.path?.map((entry) => point(entry)),
       normals: stroke.normals?.map((entry) => new THREE.Vector3(...entry).divide(stretch).transformDirection(into).toArray()),
     });
@@ -278,14 +282,12 @@ export function rebasePaintStrokes(strokes: readonly PaintStroke[], from: Workpl
 
 /**
  * A stroke's widths as the body's `stretch` draws them (its volume is stretched with the body, paintMeshWithStrokes),
- * for a stroke that is to keep them with no stretch of its own: a band's height along its normal, a lasso's outline
- * along the view's right and up (its directions are taken as length 1 again), a brush line's width across the line on
- * the surface. A circle's patch and a ball become an ellipse under a stretch that is not the same on every axis; they
+ * for a stroke that is to keep them with no stretch of its own: a band's height along its normal, a brush line's width
+ * across the line on the surface (brushWidthFactor); a lasso's outline goes with its view (stretchedLassoFrame). A circle's patch and a ball become an ellipse under a stretch that is not the same on every axis; they
  * keep a round one of the same area on the surface. Nothing changes without a stretch.
  */
 function stretchedPaintWidths(stroke: PaintStroke, stretch: THREE.Vector3): Partial<PaintStroke> {
   if (Math.abs(stretch.x - 1) < 1e-9 && Math.abs(stretch.y - 1) < 1e-9 && Math.abs(stretch.z - 1) < 1e-9) return {};
-  const lengthOf = (value: THREE.Vector3) => value.clone().normalize().multiply(stretch).length();
   // A unit normal's surface is stretched in area by det(S)·|S⁻¹n|; a round patch on it keeps that area.
   const surface = (value: PaintVec3) => Math.sqrt(stretch.x * stretch.y * stretch.z * new THREE.Vector3(...value).normalize().divide(stretch).length());
   if (stroke.mode === "height" && stroke.normal && stroke.band !== undefined) {
@@ -293,23 +295,14 @@ function stretchedPaintWidths(stroke: PaintStroke, stretch: THREE.Vector3): Part
     return { band: stroke.band / new THREE.Vector3(...stroke.normal).normalize().divide(stretch).length() };
   }
   if (stroke.mode === "circle" && stroke.normal && stroke.diameter !== undefined) return { diameter: stroke.diameter * surface(stroke.normal) };
-  if (stroke.mode === "lasso" && stroke.outline && stroke.right && stroke.up && stroke.forward) {
-    // In perspective the outline lies on the plane 1 mm in front of the eye, which is stretched along forward as well.
-    const depth = stroke.perspective ? lengthOf(new THREE.Vector3(...stroke.forward)) : 1;
-    const across = lengthOf(new THREE.Vector3(...stroke.right)) / depth;
-    const high = lengthOf(new THREE.Vector3(...stroke.up)) / depth;
-    return { outline: stroke.outline.map(([x, y]): [number, number] => [x * across, y * high]) };
-  }
   if (stroke.mode === "brush" && stroke.path?.length) {
     const path = stroke.path.map((entry) => new THREE.Vector3(...entry));
     const tangent = new THREE.Vector3();
     const factors = path.map((_, index) => {
       const normal = stroke.normals?.[index];
       if (!normal) return Math.cbrt(stretch.x * stretch.y * stretch.z);
-      // The line's width lies on the surface across the line: n × the way the line runs there.
       tangent.subVectors(path[Math.min(index + 1, path.length - 1)], path[Math.max(index - 1, 0)]);
-      const width = new THREE.Vector3(...normal).cross(tangent);
-      return width.lengthSq() > 1e-12 ? lengthOf(width) : surface(normal);
+      return brushWidthFactor(new THREE.Vector3(...normal), tangent, stretch) ?? surface(normal);
     });
     const widths = path.map((_, index) => brushDiameter(stroke, index) * factors[index]);
     const mean = factors.reduce((sum, factor) => sum + factor, 0) / factors.length;
@@ -320,6 +313,54 @@ function stretchedPaintWidths(stroke: PaintStroke, stretch: THREE.Vector3): Part
     };
   }
   return {};
+}
+
+/**
+ * How much wider a brush line is across itself once its body is stretched, at a point with this surface normal where
+ * the line runs along `tangent` (both in the stroke's frame). The width w = n × t lies on the surface across the line;
+ * stretched, S·w no longer stands square on the stretched line S·t, and the line is as wide as the part of S·w across
+ * it: |S·t × S·w| / |S·t|. Null where the line runs nowhere on the surface (a single point, or straight along n).
+ */
+export function brushWidthFactor(normal: THREE.Vector3, tangent: THREE.Vector3, stretch: THREE.Vector3): number | null {
+  const n = normal.clone().normalize();
+  const along = tangent.clone().addScaledVector(n, -tangent.dot(n));
+  if (n.lengthSq() < 1e-12 || along.lengthSq() < 1e-12) return null;
+  along.normalize();
+  const width = n.clone().cross(along);
+  const line = along.multiply(stretch);
+  return line.clone().cross(width.multiply(stretch)).length() / line.length();
+}
+
+/**
+ * A lasso's view of its body once the body is `stretch`ed, for a stroke that is to paint the same with no stretch of
+ * its own: the stretch tilts the view's right, up and forward away from square, so a new square frame is built round
+ * the stretched line of sight, and each corner of the outline is taken where its line of sight (stretched with the
+ * body) crosses that frame's plane (1 mm in front of the eye in perspective; straight along the line of sight
+ * otherwise). Directions in the stretched frame, of length 1. Null without a stretch or for no lasso.
+ */
+export function stretchedLassoFrame(stroke: PaintStroke, stretch: THREE.Vector3) {
+  if (stroke.mode !== "lasso" || !stroke.outline || !stroke.right || !stroke.up || !stroke.forward) return null;
+  if (Math.abs(stretch.x - 1) < 1e-9 && Math.abs(stretch.y - 1) < 1e-9 && Math.abs(stretch.z - 1) < 1e-9) return null;
+  const right = new THREE.Vector3(...stroke.right).normalize().multiply(stretch);
+  const up = new THREE.Vector3(...stroke.up).normalize().multiply(stretch);
+  const look = new THREE.Vector3(...stroke.forward).normalize().multiply(stretch);
+  const forward = look.clone().normalize();
+  // Square again round the line of sight, turned as the old right and up were.
+  const across = right.clone().addScaledVector(forward, -right.dot(forward)).normalize();
+  const high = up.clone().addScaledVector(forward, -up.dot(forward)).addScaledVector(across, -up.dot(across)).normalize();
+  const ray = new THREE.Vector3();
+  const outline: Array<[number, number]> = [];
+  for (const [x, y] of stroke.outline) {
+    ray.copy(right).multiplyScalar(x).addScaledVector(up, y);
+    if (stroke.perspective) {
+      ray.add(look);
+      const depth = ray.dot(forward);
+      if (depth <= 1e-9) return null;
+      ray.divideScalar(depth);
+    }
+    outline.push([ray.dot(across), ray.dot(high)]);
+  }
+  return { right: across, up: high, forward, outline };
 }
 
 /** Whether every edge of the faces is used once each way: a closed mesh, turned consistently. */

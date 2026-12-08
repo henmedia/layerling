@@ -22,6 +22,7 @@ import { drawingLabelsInLanguage } from "@/lib/drawingLabels";
 import type { DrawingPoint } from "@/lib/drawingProjection";
 import { t, type MessageKey } from "@/lib/i18n";
 import { useLanguage } from "@/lib/useLanguage";
+import { useModalDialog } from "@/lib/useModalDialog";
 import { useMovablePanel, type MovablePanelOptions } from "@/lib/useMovablePanel";
 
 type ViewId = DimensionView["id"];
@@ -281,6 +282,18 @@ export function DrawingDimensionsWindow({
   // Keys stay in the window, before the editor's own shortcuts on the page hear them.
   const keys = useRef({ pending, chosen, remove, onClose, dimensions, onChange });
   keys.current = { pending, chosen, remove, onClose, dimensions, onChange };
+  // A window that holds the keys, as the guide does (aria-modal, useModalDialog): Ctrl+D, Ctrl+X, Ctrl+A, and Delete
+  // after a click beside the window, went on to the editor and changed the design behind it (Antigravity round 28).
+  // Escape from outside it steps back as Escape inside does.
+  useModalDialog(panelRef, {
+    ownEscapeInside: true,
+    onEscape: () => {
+      const current = keys.current;
+      if (current.pending) setPending(null);
+      else if (current.chosen !== null) setChosen(null);
+      else current.onClose();
+    },
+  });
   useEffect(() => {
     const panel = panelRef.current;
     if (!panel) return;
@@ -349,6 +362,7 @@ export function DrawingDimensionsWindow({
       className={`edge-modifier-panel drawing-dimensions-window ${movable.moved ? "floating" : ""} ${movable.dragging ? "moving" : ""}`}
       style={movable.style}
       role="dialog"
+      aria-modal="true"
       aria-label={title}
       tabIndex={-1}
       data-testid="drawing-dimensions-window"

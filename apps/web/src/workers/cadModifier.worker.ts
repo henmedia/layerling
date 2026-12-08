@@ -28,6 +28,7 @@ import { isBundleScopeKey } from "@/lib/cadModifierGroups";
 import { cadLidSolid } from "@/lib/cadLid";
 import { concaveFilletSolid } from "@/lib/cadConcaveFillet";
 import { cadFaceList, cadFaceTessellation, DELETE_FACES_UNCHANGED_MESSAGE, deleteFacesSolid } from "@/lib/cadDeleteFaces";
+import { CAD_MODIFIER_STALE_SESSION_MESSAGE, isStaleCadModifierSession } from "@/lib/cadModifierTypes";
 import type { CadModifierComponentMesh, CadModifierDeflection, CadModifierDisplayEdge, CadModifierEdge, CadModifierExactReport, CadModifierFaces, CadModifierMeshPart, CadModifierPrimitivePart, CadModifierProfilePart, CadModifierWorkerRequest, CadModifierWorkerResponse } from "@/lib/cadModifierTypes";
 import { cadProfileSolidMismatch, profileExtrusionSolid } from "@/lib/cadProfileSolid";
 import { importedStepBody } from "@/lib/cadImportedStep";
@@ -1394,6 +1395,11 @@ async function bearbeiteAnfrage(request: CadModifierWorkerRequest, halter: { cad
     const { message, transfer } = prepareSession(activeCad, request);
     lastPrepare = request;
     post(message, transfer);
+    return;
+  }
+  // Another prepare came in between this request's own and it (two tools at once): the body held now is not its body.
+  if (isStaleCadModifierSession(request.sessionId, lastPrepare?.requestId)) {
+    post({ type: "error", requestId: request.requestId, message: CAD_MODIFIER_STALE_SESSION_MESSAGE, staleSession: true });
     return;
   }
   if (baseShape === null) throw new Error("Prepare an object before previewing the modifier");

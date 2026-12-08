@@ -633,6 +633,8 @@ export type CadModifierWorkerRequest =
       // any, the editor already knows which edge to blame on a refusal, and
       // the worker does not search for one.
       addedEdgeIds?: number[];
+      // The requestId of the prepare this preview belongs to: another prepare in between is refused (Antigravity round 28).
+      sessionId?: number;
     }
   // The largest size up to `amount` at which the picked edges still take the chamfer or fillet (Discussion #1635):
   // `amount` is the refused one. A variable fillet keeps the ratio of its two ends.
@@ -645,6 +647,8 @@ export type CadModifierWorkerRequest =
       chamferAngle: number;
       endAmount?: number;
       concave?: boolean;
+      // As for "preview".
+      sessionId?: number;
     }
   | { type: "dispose"; requestId: number };
 
@@ -674,4 +678,17 @@ export type CadModifierWorkerResponse =
   | { type: "largest"; requestId: number; amount: number | null; endAmount?: number }
   // failedEdgeIds: the selected edges the kernel could not treat together.
   // tightestBend: a fillet refused because a picked curve bends round the outside tighter than its radius, in mm (#1473).
-  | { type: "error"; requestId: number; message: string; resetSession?: boolean; failedEdgeIds?: number[]; tightestBend?: number };
+  // staleSession: the request belonged to a prepare another one has replaced since; nothing was computed.
+  | { type: "error"; requestId: number; message: string; resetSession?: boolean; failedEdgeIds?: number[]; tightestBend?: number; staleSession?: true };
+
+/** What the worker answers a preview or size search whose prepare another prepare has replaced since (Antigravity round 28). */
+export const CAD_MODIFIER_STALE_SESSION_MESSAGE = "The object or project changed while the CAD worker was busy with it; try again";
+
+/**
+ * Whether a preview or size search belongs to another prepare than the one the worker holds: two tools that each
+ * prepare a body and then preview it could otherwise interleave, and the second body came back as the first one's.
+ * A request without a session id is not checked.
+ */
+export function isStaleCadModifierSession(sessionId: number | undefined, preparedId: number | null | undefined): boolean {
+  return sessionId !== undefined && sessionId !== (preparedId ?? null);
+}

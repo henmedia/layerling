@@ -1,0 +1,54 @@
+import { canonicalizeShape, preservesEdgeTreatmentSize, resizedImportedMeshPositions, shapeDepth, shapeWidth } from "@/lib/workplaneShapes";
+import type { WorkplaneShape } from "@/types/layerling";
+
+/**
+ * The triangles Simplify works on. A body whose fillets kept their size while it was resized (edgeResizeMode
+ * "preserve") is drawn from its mesh stretched round them; the simplified mesh loses that, so it is simplified as it
+ * stands and keeps its fillets and bores round (Antigravity round 28). Any other body as its mesh is stored.
+ */
+export function meshSimplifySourcePositions(shape: WorkplaneShape): number[] | undefined {
+  if (!shape.importedMesh) return undefined;
+  return preservesEdgeTreatmentSize(shape) ? resizedImportedMeshPositions(shape) : shape.importedMesh.positions;
+}
+
+/**
+ * The body with its mesh replaced by a simplified one (`positions`, from meshSimplifySourcePositions), or null when
+ * that is no reduction. What comes out is a plain mesh: the file it was imported from, its exact B-Rep, the parts of a
+ * group, the edge history, the sketch it was built from and a surface texture all describe the mesh that was - they
+ * do not come along, or the next load, export, regroup or resize would bring the old triangles back.
+ */
+export function simplifiedMeshShape(shape: WorkplaneShape, positions: number[]): WorkplaneShape | null {
+  const source = shape.importedMesh;
+  const triangleCount = Math.floor(positions.length / 9);
+  if (!source || triangleCount < 4 || triangleCount >= source.triangleCount) return null;
+  // Simplified as it stands: the mesh is at the body's size now.
+  const asStanding = preservesEdgeTreatmentSize(shape);
+  return canonicalizeShape({
+    ...shape,
+    kind: "mesh",
+    importedMesh: {
+      positions,
+      baseWidth: asStanding ? shapeWidth(shape) : source.baseWidth,
+      baseDepth: asStanding ? shapeDepth(shape) : source.baseDepth,
+      baseHeight: asStanding ? shape.height : source.baseHeight,
+      triangleCount,
+      sourceFormat: "json",
+    },
+    groupedShapes: undefined,
+    groupOperation: undefined,
+    edgeTreatments: undefined,
+    edgeTreatmentHistory: undefined,
+    edgeResizeMode: undefined,
+    cadBrep: undefined,
+    cadBrepFrame: undefined,
+    cadPrimitiveFrame: undefined,
+    cadDisplayEdges: undefined,
+    cadDisplayEdgesVersion: undefined,
+    sketchProfile: undefined,
+    sketchOperation: undefined,
+    sketchRevolve: undefined,
+    sketchPose: undefined,
+    surfaceTexture: undefined,
+    surfaceTextureLayers: undefined,
+  });
+}

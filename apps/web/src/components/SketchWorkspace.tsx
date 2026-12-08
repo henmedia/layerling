@@ -16,6 +16,7 @@ import { SnapGridPointerMenu } from "@/components/workplane/SnapGridMenu";
 import { SketchRevolvePreview } from "@/components/SketchRevolvePreview";
 import { SketchNotes } from "@/components/SketchNotes";
 import { DetailLevelControl } from "@/components/workplane/DetailLevelControl";
+import { pointerOwnsDrag, useHeldPointers } from "@/components/workplane/TransformOverlay";
 import { setDetail } from "@/lib/detailLevel";
 import { useDetailLevel, useDetailPeekKey } from "@/lib/useDetailLevel";
 import { SketchLockBadge, SketchRotateHandles, SketchTurnRing } from "@/components/SketchHandles";
@@ -942,6 +943,8 @@ export function SketchWorkspace({
     // Only the ends clicked so far go, ahead of the editor, which would otherwise put the tool down too (#664,
     // Antigravity, round 20).
     const cancel = (event: KeyboardEvent) => {
+      // The interactive help takes the keys while it is open (Antigravity, round 28).
+      if (document.body.classList.contains("help-mode")) return;
       if (event.key !== "Escape" || editorKeysHeld()) return;
       markEscapeHandled(event);
       setArcPicks([]);
@@ -974,6 +977,9 @@ export function SketchWorkspace({
   // A freehand stroke (#1280) in progress: its samples in a ref, not in state, so no move of a fast pen is lost
   // between two renders, and its preview drawn straight into the polyline, without rendering the workspace.
   const freehandRef = useRef<{ pointerId: number; samples: Array<{ x: number; z: number }> } | null>(null);
+  // The pointers down now: a drag whose pointer went up where its end never arrived does not hold the plate (round 28).
+  const pointersHeldRef = useRef<Set<number>>(new Set());
+  useHeldPointers(pointersHeldRef);
   const freehandLineRef = useRef<SVGPolylineElement>(null);
   // The reference image's crop mode and calibration (#216): both belong to the selected image.
   const [cropMode, setCropMode] = useState(false);
@@ -1245,6 +1251,8 @@ export function SketchWorkspace({
   useEffect(() => {
     if (!cropMode && !calibration && !tracing) return;
     const onKey = (event: KeyboardEvent) => {
+      // The interactive help takes the keys while it is open (Antigravity, round 28).
+      if (document.body.classList.contains("help-mode")) return;
       if (editorKeysHeld()) return;
       // Cut away and the magnetic lasso: Enter closes the line laid, Escape throws it away before it leaves Trace.
       if (event.key === "Enter" && traceDraftLength >= 3) {
@@ -1320,6 +1328,8 @@ export function SketchWorkspace({
   useEffect(() => {
     if (!mirrorOpen) return;
     const onKey = (event: KeyboardEvent) => {
+      // The interactive help takes the keys while it is open (Antigravity, round 28).
+      if (document.body.classList.contains("help-mode")) return;
       if (event.key !== "Escape" || editorKeysHeld()) return;
       markEscapeHandled(event);
       if (mirrorPicking) setMirrorPicking(false);
@@ -1341,6 +1351,8 @@ export function SketchWorkspace({
   useEffect(() => {
     if (!relatePicking) return;
     const onKey = (event: KeyboardEvent) => {
+      // The interactive help takes the keys while it is open (Antigravity, round 28).
+      if (document.body.classList.contains("help-mode")) return;
       if (event.key !== "Escape" || editorKeysHeld()) return;
       markEscapeHandled(event);
       setRelatePicking(null);
@@ -1790,6 +1802,14 @@ export function SketchWorkspace({
   const rightPressRef = useRef<{ x: number; y: number } | null>(null);
 
   const handlePanPointerDownCapture = (event: ReactPointerEvent<SVGSVGElement>) => {
+    // A second finger or the pen while another pointer drags, pans or draws does nothing: it neither takes the drag
+    // over nor starts one of its own (Antigravity, round 28).
+    const held = (id: number) => pointersHeldRef.current.has(id);
+    if (!pointerOwnsDrag(pointerAction, event.pointerId, held) || !pointerOwnsDrag(freehandRef.current, event.pointerId, held)) {
+      event.preventDefault();
+      event.stopPropagation();
+      return;
+    }
     emptyPressRef.current = null;
     viewSlide.stop();
     // With the note tool, a click anywhere - on a line as well - puts the note there, and nothing else happens.
@@ -1911,6 +1931,8 @@ export function SketchWorkspace({
     lastPointerRef.current = { clientX: event.clientX, clientY: event.clientY, altKey: event.altKey };
     if (pointerMoved) keyboardCursorRef.current = false;
     if (extendFreehand(event)) return;
+    // Only the pointer that began a drag moves it: a second finger made it jump between the two (Antigravity, round 28).
+    if (pointerAction && pointerAction.pointerId !== event.pointerId) return;
     if (pointerAction?.kind === "pan") {
       const matrix = svgRef.current?.getScreenCTM();
       const scaleX = matrix ? Math.max(0.0001, Math.hypot(matrix.a, matrix.b)) : 1;
@@ -2278,6 +2300,8 @@ export function SketchWorkspace({
       flushSync(() => handOverKeyNudgeRef.current());
     };
     const onKeyDown = (event: KeyboardEvent) => {
+      // The interactive help takes the keys while it is open (Antigravity, round 28).
+      if (document.body.classList.contains("help-mode")) return;
       if (ARROW_KEYS.has(event.key)) {
         arrowKeysDownRef.current.add(event.key);
         stopTimer();
@@ -3096,6 +3120,9 @@ export function SketchWorkspace({
           }}
           onPointerCancel={(event) => {
             endFreehand(event, false);
+            // A cancelled drag is dropped, nothing written; another pointer's cancel leaves it alone (Antigravity, round 28).
+            if (pointerAction?.pointerId !== event.pointerId) return;
+            if (event.currentTarget.hasPointerCapture(event.pointerId)) event.currentTarget.releasePointerCapture(event.pointerId);
             setPointerAction(null);
           }}
           onPointerLeave={() => {

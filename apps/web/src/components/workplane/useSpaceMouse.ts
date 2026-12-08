@@ -15,6 +15,7 @@ import {
   type SpaceMouseAxes,
 } from "@/lib/spaceMouse";
 import type { ThreeState } from "@/components/workplane/ViewportOverlays";
+import { editorKeysHeld } from "@/lib/editorKeyTargets";
 
 /** The parts of WebHID used here; TypeScript's own library does not describe it yet. */
 type HidCollection = { usagePage: number; usage: number };
@@ -118,8 +119,10 @@ export function useSpaceMouse(threeRef: RefObject<ThreeState | null>) {
       last = now;
       const state = threeRef.current;
       // Only the window that is in front moves its view: WebHID also hands over what the mouse does while another program
-      // is in front (Issue #2474), and a visible tab beside it is not the one the person is working in.
-      if (!state || document.visibilityState !== "visible" || !document.hasFocus()) {
+      // is in front (Issue #2474), and a visible tab beside it is not the one the person is working in. Nor while a drag
+      // of the mouse holds the view (a gizmo, a pick, the brush), a dialog holds the keys or the start page is in front
+      // (Antigravity, round 28).
+      if (!state || document.visibilityState !== "visible" || !document.hasFocus() || state.controls.enabled === false || editorKeysHeld()) {
         axes = SPACE_MOUSE_REST;
         smoothed = SPACE_MOUSE_REST;
         return;
@@ -178,12 +181,13 @@ export function useSpaceMouse(threeRef: RefObject<ThreeState | null>) {
       }
       // With the mouse on WebHID the loop stops; it starts again when that mouse goes (onDisconnect).
       if (devices.size) return;
-      padFrame = requestAnimationFrame(padPoll);
-      // Not read while another program is in front (Issue #2474).
+      // Not read while another program is in front (Issue #2474), nor asked for 60 times a second: the loop stops and
+      // the window's focus starts it again (Antigravity, round 28).
       if (!document.hasFocus()) {
         axes = SPACE_MOUSE_REST;
         return;
       }
+      padFrame = requestAnimationFrame(padPoll);
       axes = readSpaceMouseGamepad(pad.axes);
       if (!frame && spaceMouseMoving(axes)) {
         last = performance.now();
@@ -218,6 +222,7 @@ export function useSpaceMouse(threeRef: RefObject<ThreeState | null>) {
       frame = 0;
     };
     window.addEventListener("blur", onBlur);
+    window.addEventListener("focus", startPads);
     window.addEventListener(SPACE_MOUSE_EVENT, scan);
     window.addEventListener(SPACE_MOUSE_INVERT_EVENT, onInvert);
     return () => {
@@ -228,6 +233,7 @@ export function useSpaceMouse(threeRef: RefObject<ThreeState | null>) {
       hid?.removeEventListener("connect", onConnect);
       hid?.removeEventListener("disconnect", onDisconnect);
       window.removeEventListener("blur", onBlur);
+      window.removeEventListener("focus", startPads);
       window.removeEventListener(SPACE_MOUSE_EVENT, scan);
       window.removeEventListener(SPACE_MOUSE_INVERT_EVENT, onInvert);
       devices.forEach((device) => {

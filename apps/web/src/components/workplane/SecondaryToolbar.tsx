@@ -440,6 +440,7 @@ export function SecondaryToolbar({
   onWhatsNew,
   onInteractiveHelp,
   interactiveHelpActive,
+  interactionActiveRef,
   onGuide,
   noteMode,
   notesVisible,
@@ -677,6 +678,8 @@ export function SecondaryToolbar({
   onWhatsNew?: () => void;
   onInteractiveHelp: () => void;
   interactiveHelpActive: boolean;
+  /** True while a drag of the mouse changes the design (the editor's projectInteractionActiveRef): no key of your own runs then. */
+  interactionActiveRef?: { readonly current: boolean };
   onGuide: () => void;
   noteMode: boolean;
   notesVisible: boolean;
@@ -990,16 +993,21 @@ export function SecondaryToolbar({
   // here, through the same entry the search would run. The listener sits before every other one (capture on the
   // window) and stops the key when it is one of yours, so nothing else answers it as well. It keeps out of the way
   // where the editor's own keys do: in a text field, behind a window that holds the keys, behind the project overview,
-  // while a body is split, and while the list waits for a key to set.
+  // while a body is split, while a drag changes the design, while the Interactive Help explains the commands instead of
+  // running them (Antigravity, round 28), and while the list waits for a key to set.
   const buildPaletteCommandsRef = useRef<() => PaletteCommand[]>(() => []);
   const onNoticeRef = useRef(onNotice);
   onNoticeRef.current = onNotice;
   const splitActiveRef = useRef(Boolean(splitActive));
   splitActiveRef.current = Boolean(splitActive);
+  const interactiveHelpActiveRef = useRef(interactiveHelpActive);
+  interactiveHelpActiveRef.current = interactiveHelpActive;
+  const interactionActiveRefRef = useRef(interactionActiveRef);
+  interactionActiveRefRef.current = interactionActiveRef;
   useEffect(() => {
     const runOwnKey = (event: KeyboardEvent) => {
       runCustomShortcutKey(event, () => buildPaletteCommandsRef.current(), {
-        blocked: splitActiveRef.current,
+        blocked: splitActiveRef.current || interactiveHelpActiveRef.current || Boolean(interactionActiveRefRef.current?.current),
         unavailable: (command) => onNoticeRef.current?.(command.reason || t("customKeys.unavailable", { command: command.label })),
       });
     };

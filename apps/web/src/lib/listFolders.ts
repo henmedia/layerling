@@ -13,15 +13,33 @@ export function normalizeListFolderName(value: unknown): string {
 }
 
 /**
+ * What a shape remembers of shapes, changed by `change`: the parts of its group, and the body each fillet or chamfer
+ * keeps of how it was before (`edgeTreatmentHistory`), which comes back, parts and all, when the treatment is taken
+ * off or the group is opened. Left out, a folder deleted or renamed came back with them (Antigravity round 28).
+ * Null when nothing changes.
+ */
+function rememberedChanged(shape: WorkplaneShape, change: (part: WorkplaneShape) => WorkplaneShape): Pick<WorkplaneShape, "groupedShapes" | "edgeTreatmentHistory"> | null {
+  const parts = shape.groupedShapes;
+  const nextParts = parts?.map(change);
+  const history = shape.edgeTreatmentHistory;
+  const nextHistory = history?.map((entry) => {
+    const before = change(entry.before);
+    return before === entry.before ? entry : { ...entry, before };
+  });
+  const patch: Pick<WorkplaneShape, "groupedShapes" | "edgeTreatmentHistory"> = {};
+  if (nextParts && nextParts.some((part, index) => part !== parts![index])) patch.groupedShapes = nextParts;
+  if (nextHistory && nextHistory.some((entry, index) => entry !== history![index])) patch.edgeTreatmentHistory = nextHistory;
+  return patch.groupedShapes || patch.edgeTreatmentHistory ? patch : null;
+}
+
+/**
  * The shape in `folder` (none: in no folder). The parts of a group carry it too, so they come out of it into the same
  * folder when it is taken apart. A shape that already says so is handed back as it is.
  */
 export function withListFolder<T extends WorkplaneShape>(shape: T, folder: string | undefined): T {
-  const parts = shape.groupedShapes;
-  const nextParts = parts?.map((part) => withListFolder(part, folder));
-  const partsChanged = Boolean(nextParts && nextParts.some((part, index) => part !== parts![index]));
-  if (shape.listFolder === folder && !partsChanged) return shape;
-  const next = { ...shape, ...(partsChanged ? { groupedShapes: nextParts } : {}) };
+  const remembered = rememberedChanged(shape, (part) => withListFolder(part, folder));
+  if (shape.listFolder === folder && !remembered) return shape;
+  const next = { ...shape, ...remembered };
   if (folder) next.listFolder = folder;
   else delete next.listFolder;
   return next;
@@ -52,12 +70,10 @@ export function replaceInFolders(shapes: readonly WorkplaneShape[], replacements
 
 /** A folder renamed or removed also in what a group remembers of its parts, so ungrouping does not bring the old name back. */
 export function renamedListFolder<T extends WorkplaneShape>(shape: T, from: string, to: string | undefined): T {
-  const parts = shape.groupedShapes;
-  const nextParts = parts?.map((part) => renamedListFolder(part, from, to));
-  const partsChanged = Boolean(nextParts && nextParts.some((part, index) => part !== parts![index]));
+  const remembered = rememberedChanged(shape, (part) => renamedListFolder(part, from, to));
   const hit = shape.listFolder === from;
-  if (!hit && !partsChanged) return shape;
-  const next = { ...shape, ...(partsChanged ? { groupedShapes: nextParts } : {}) };
+  if (!hit && !remembered) return shape;
+  const next = { ...shape, ...remembered };
   if (hit && to) next.listFolder = to;
   else if (hit) delete next.listFolder;
   return next;

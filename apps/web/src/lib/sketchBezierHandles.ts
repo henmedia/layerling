@@ -49,7 +49,9 @@ export function withBezierHandles(
   const active = activeId && activeId !== pointId ? next.points.find((entry) => entry.id === activeId) ?? null : null;
   let changed = false;
   const pulled = dragged && !isDegenerateHandle(point, dragged.handleOut) ? dragged : null;
-  const hadHandles = Boolean(point.handleIn || point.handleOut);
+  // Handles lying on the point (from a click, or the start's from withBezierStartHandle) pull nothing and do not count:
+  // a drag on such a point still makes it smooth or split (Antigravity round 28).
+  const hadHandles = !isDegenerateHandle(point, point.handleIn) || !isDegenerateHandle(point, point.handleOut);
   // The side that ends here needs the incoming handle, the one that starts here the outgoing one; a drag sets the
   // facing one and fills the other with its mirror image only when it is missing.
   if (activeId) {

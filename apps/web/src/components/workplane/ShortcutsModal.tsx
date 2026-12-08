@@ -351,7 +351,7 @@ function useCustomShortcuts(): CustomShortcuts {
 }
 
 /** Every line of the list in both modes: a key of your own must not take a key the editor already uses anywhere. */
-const LISTED_SHORTCUTS = SHORTCUT_GROUPS.flatMap((group) => group.shortcuts.map((shortcut) => ({ combos: shortcut.combos, label: shortcut.label })));
+export const LISTED_SHORTCUTS = SHORTCUT_GROUPS.flatMap((group) => group.shortcuts.map((shortcut) => ({ combos: shortcut.combos, label: shortcut.label })));
 
 function refusalText(refusal: KeyRefusal, combo: string) {
   if (refusal.reason === "unusable") return t("customKeys.unusable", { key: comboLabel(combo) });
@@ -391,10 +391,15 @@ function CustomKeysSection({ query }: { query: string }) {
   const addRef = useRef<HTMLButtonElement>(null);
   const sectionRef = useRef<HTMLElement>(null);
   const previousStepRef = useRef(step.kind);
+  // Set when the key wait ended because the focus went elsewhere in the window: the focus stays where it went then.
+  const leftRecordRef = useRef(false);
+  // Whether the wait for a key goes on; a key set, Esc or Cancel end it before the field goes, so its blur is not a leave.
+  const waitingRef = useRef(false);
   const recordingNow = step.kind === "record";
 
   useEffect(() => {
     setCustomShortcutRecording(recordingNow);
+    waitingRef.current = recordingNow;
     if (recordingNow) recordRef.current?.focus();
     return () => setCustomShortcutRecording(false);
   }, [recordingNow]);
@@ -402,7 +407,8 @@ function CustomKeysSection({ query }: { query: string }) {
     if (step.kind === "find") findRef.current?.focus();
     // Back from finding or pressing a key, the focus stays in the window (on "Add a key"), so Esc still closes it
     // and the editor behind it gets no key.
-    else if (step.kind === "idle" && previousStepRef.current !== "idle") (addRef.current ?? sectionRef.current)?.focus();
+    else if (step.kind === "idle" && previousStepRef.current !== "idle" && !leftRecordRef.current) (addRef.current ?? sectionRef.current)?.focus();
+    leftRecordRef.current = false;
     previousStepRef.current = step.kind;
   }, [step.kind]);
   useEffect(() => {
@@ -422,6 +428,7 @@ function CustomKeysSection({ query }: { query: string }) {
     event.stopPropagation();
     event.preventDefault();
     if (event.key === "Escape") {
+      waitingRef.current = false;
       setStep({ kind: "idle" });
       setMessage(null);
       return;
@@ -434,6 +441,7 @@ function CustomKeysSection({ query }: { query: string }) {
       return;
     }
     writeCustomShortcuts({ ...shortcuts, [command.id]: { combo, label: command.label } });
+    waitingRef.current = false;
     setStep({ kind: "idle" });
     setMessage({ text: t("customKeys.saved", { key: comboLabel(combo), command: command.label }), error: false });
   };
@@ -495,12 +503,23 @@ function CustomKeysSection({ query }: { query: string }) {
           role="textbox"
           aria-label={t("customKeys.press", { command: step.command.label })}
           onKeyDown={(event) => record(event, step.command)}
+          // A click elsewhere in the window or into its search ends the wait for a key, as Cancel does: the keys went
+          // there, the wait no longer heard them but still said it waited, and Esc closed the whole window
+          // (Antigravity, round 28). Cancel itself and another program in front leave it waiting.
+          onBlur={(event) => {
+            if (!waitingRef.current || event.currentTarget.contains(event.relatedTarget as Node | null) || !document.hasFocus()) return;
+            waitingRef.current = false;
+            leftRecordRef.current = true;
+            setStep({ kind: "idle" });
+            setMessage(null);
+          }}
         >
           <span>{t("customKeys.press", { command: step.command.label })}</span>
           <button
             type="button"
             className="shortcuts-custom-cancel"
             onClick={() => {
+              waitingRef.current = false;
               setStep({ kind: "idle" });
               setMessage(null);
             }}

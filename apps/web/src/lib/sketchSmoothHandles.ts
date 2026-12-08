@@ -248,10 +248,11 @@ function hasRealHandle(point: Pick<SketchPoint, "x" | "z">, handle?: { x: number
 /**
  * Whether a point in a multi-point selection can have its handles split (#2530) without turning a
  * sharp corner between straight lines into a curve. Locked points, points already split, and points
- * with no real handles are skipped.
+ * with no real handles are skipped. So is a corner with handles (a pie slice, a rounded corner): its handles
+ * are not coupled, so splitting them changed nothing but made an undo step (Antigravity round 28).
  */
 export function canSplitSketchPoint(point: Pick<SketchPoint, "x" | "z" | "handleIn" | "handleOut" | "mode" | "locked">): boolean {
-  if (point.locked || point.mode === "split") return false;
+  if (point.locked || point.mode !== "smooth") return false;
   return hasRealHandle(point, point.handleIn) || hasRealHandle(point, point.handleOut);
 }
 

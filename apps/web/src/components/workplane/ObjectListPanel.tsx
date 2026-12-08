@@ -24,6 +24,7 @@ import {
 import { afterListFolder, listEntries, listFolderNames, MAX_LIST_FOLDER_NAME, normalizeListFolderName, type ListEntry } from "@/lib/listFolders";
 import { objectListAnchor, objectListClickSelection } from "@/lib/objectListSelection";
 import { shapesOnPlate, type PlateWorkspace } from "@/lib/buildPlates";
+import { groupHeld } from "@/lib/shapeLock";
 import type { WorkplaneShape } from "@/types/layerling";
 
 export interface ObjectListPanelProps {
@@ -964,7 +965,7 @@ export function ObjectListPanel({
           </div>
 
           <div className="outliner-row-actions">
-            {isGroup && onOpenGroup && (!openParts.size || openParts.has(shape.id)) ? (
+            {isGroup && onOpenGroup && !groupHeld(shape) && (!openParts.size || openParts.has(shape.id)) ? (
               <button
                 type="button"
                 className="outliner-action-btn open-group-btn"
@@ -1037,7 +1038,7 @@ export function ObjectListPanel({
 
         {isGroup && isExpanded && shape.groupedShapes ? (
           <ul className="outliner-children-list">
-            {renderGroupParts(shape.groupedShapes, 0, !query || shapeMatches(shape), (!openParts.size || openParts.has(shape.id)) && !shape.locked ? shape : undefined)}
+            {renderGroupParts(shape.groupedShapes, 0, !query || shapeMatches(shape), (!openParts.size || openParts.has(shape.id)) && !groupHeld(shape) ? shape : undefined)}
           </ul>
         ) : null}
       </li>

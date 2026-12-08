@@ -106,7 +106,7 @@ import { TouchMultiSelectButton } from "@/components/workplane/TouchMultiSelectB
 import { showsTouchMultiSelect } from "@/lib/touchMultiSelect";
 import { cornerRadiusDragPatch, endRadiusDragPatch } from "@/lib/roundedBoxGeometry";
 import { narrowCrossWidth, narrowEndWidth, normalizeSlopeSide, SLOPE_MIN_END, slopeAlongWidth, slopeEndHeight } from "@/lib/slopeAlong";
-import { TransformOverlay, continuousSnappedWheelRotation, rotationNeedleAngle, getElevationMeasureKey, measureKeyForHandle, ROTATION_WHEEL_SHIFT_SNAP_DEGREES, ROTATION_WHEEL_SNAP_DEGREES, snappedRotationDelta, snappedWheelRotation, type DimensionMark, type EditingCorner, type EditingDimension, type EditingRotation, type PinnedRotationWheelView, type RotationAxis, type RotationPlaneView, type RotationReadout, type TransformHandleKind, type TransformOverlayState } from "@/components/workplane/TransformOverlay";
+import { TransformOverlay, pointerOwnsDrag, useHeldPointers, continuousSnappedWheelRotation, rotationNeedleAngle, getElevationMeasureKey, measureKeyForHandle, ROTATION_WHEEL_SHIFT_SNAP_DEGREES, ROTATION_WHEEL_SNAP_DEGREES, snappedRotationDelta, snappedWheelRotation, type DimensionMark, type EditingCorner, type EditingDimension, type EditingRotation, type PinnedRotationWheelView, type RotationAxis, type RotationPlaneView, type RotationReadout, type TransformHandleKind, type TransformOverlayState } from "@/components/workplane/TransformOverlay";
 import { type AlignAxes, type FrameCuboid } from "@/lib/alignFrame";
 import type { AlignAxis, AlignHandleStatus, AlignSpread, AlignTarget, GridSize, MeasurementAccuracy, ShapeAsset, WorkplaneNote, WorkplaneNoteAnchor, WorkplaneShape, WorkplaneWorkspaceSettings } from "@/types/layerling";
 import { referencePoints } from "@/lib/workplaneNotes";
@@ -2496,6 +2496,10 @@ export function WorkplaneViewport({
    * gemeinsam schieben verschieben.
    */
   const touchPointersRef = useRef<Map<number, { x: number; y: number }>>(new Map());
+  // Every pointer down anywhere on the page, mouse, pen and finger: a drag whose pointer is no longer down (its end
+  // went elsewhere) does not keep a second finger or the pen from the view (pointerOwnsDrag, Antigravity round 28).
+  const pointersHeldRef = useRef<Set<number>>(new Set());
+  useHeldPointers(pointersHeldRef);
   const rightPressRef = useRef<RightPress | null>(null);
   /** Solange wahr, gehoert jeder Finger der Kamera und nichts wird ausgewaehlt. */
   const cameraTouchRef = useRef(false);
@@ -5527,6 +5531,8 @@ export function WorkplaneViewport({
       if (event.button !== 0) {
         return;
       }
+      // A second finger or the pen on another handle leaves the drag of the first alone (Antigravity, round 28).
+      if (!pointerOwnsDrag(transformRef.current, event.pointerId, (id) => pointersHeldRef.current.has(id))) return;
       clearMoveDimensions();
       const ids = selectedIdsRef.current;
       const activeWorkplane = placementWorkplaneRef.current;
@@ -6353,11 +6359,14 @@ export function WorkplaneViewport({
     if (!transform) {
       return;
     }
+    // Only the pointer that took the handle lets it go: a second finger lifted mid-drag is not its end (Antigravity, round 28).
+    if (!pointerOwnsDrag(transform, event.pointerId, (id) => pointersHeldRef.current.has(id))) return;
     if (event.currentTarget.hasPointerCapture(transform.pointerId)) {
       event.currentTarget.releasePointerCapture(transform.pointerId);
     }
-    // A cancelled Alt drag makes no copy (#2403).
-    if (event.type === "pointercancel" && transform.duplicate) {
+    // A cancelled drag (the palm taken for a touch, a gesture of the system) is taken back as Esc does:
+    // the shapes go back where they were and an Alt drag makes no copy (#2403, Antigravity round 28).
+    if (event.type === "pointercancel") {
       cancelActiveDragRef.current();
       return;
     }
@@ -8106,6 +8115,9 @@ export function WorkplaneViewport({
           return;
         }
       }
+      // While a handle or the split plane is dragged, another finger or the pen on the view does nothing: it neither
+      // turns the view nor clears the selection under the drag (Antigravity, round 28).
+      if (!pointerOwnsDrag(transformRef.current, event.pointerId, (id) => pointersHeldRef.current.has(id)) || !pointerOwnsDrag(splitDragRef.current, event.pointerId, (id) => pointersHeldRef.current.has(id))) return;
       // The right button turns the view; only a press that stayed within a few
       // pixels and was not ended by the hanging-drag guard opens the menu
       // (finishDrag, #2507). A pen's barrel button reports as button 2 of a
@@ -9391,7 +9403,8 @@ export function WorkplaneViewport({
           // Three points that span a few pixels make a shape; a click without a drag paints nothing.
           const xs = lasso.points.map(([x]) => x);
           const ys = lasso.points.map(([, y]) => y);
-          if (lasso.points.length >= 3 && Math.max(...xs) - Math.min(...xs) + Math.max(...ys) - Math.min(...ys) > 6) {
+          // A cancelled press paints nothing, as for the brush (Antigravity, round 28).
+          if (event.type !== "pointercancel" && lasso.points.length >= 3 && Math.max(...xs) - Math.min(...xs) + Math.max(...ys) - Math.min(...ys) > 6) {
             // A lasso of the paint tool is smoothed as its panel says; a surface texture's region is laid as drawn.
             const smooth = !lasso.region ? paintPickRef.current?.smooth ?? 0 : 0;
             const drawn = paintLassoInView(state, smooth ? smoothOutline(lasso.points, smooth, true) : lasso.points);
@@ -9470,8 +9483,14 @@ export function WorkplaneViewport({
       }
       const transform = transformRef.current;
       if (transform) {
+        // Another finger let go is no end of the handle drag (Antigravity, round 28).
+        if (!pointerOwnsDrag(transform, event.pointerId, (id) => pointersHeldRef.current.has(id))) return;
         if (event.currentTarget.hasPointerCapture(transform.pointerId)) {
           event.currentTarget.releasePointerCapture(transform.pointerId);
+        }
+        if (event.type === "pointercancel") {
+          cancelActiveDragRef.current();
+          return;
         }
         // The overlay is gone (Delete, ungroup) and no copy is made: the stand-in pictures go (#2403).
         transform.duplicate?.standIns.forEach((standIn) => standIn.removeFromParent());
@@ -9517,8 +9536,15 @@ export function WorkplaneViewport({
 
       const marquee = marqueeRef.current;
       if (marquee) {
+        if (!pointerOwnsDrag(marquee, event.pointerId, (id) => pointersHeldRef.current.has(id))) return;
         if (event.currentTarget.hasPointerCapture(marquee.pointerId)) {
           event.currentTarget.releasePointerCapture(marquee.pointerId);
+        }
+        if (event.type === "pointercancel") {
+          // A cancelled box selects nothing and clears nothing.
+          cancelGestureForCamera();
+          if (state) state.controls.enabled = true;
+          return;
         }
         marqueeRef.current = null;
         setMarqueeFromState(null);
@@ -9570,6 +9596,13 @@ export function WorkplaneViewport({
 
       if (event.currentTarget.hasPointerCapture(drag.pointerId)) {
         event.currentTarget.releasePointerCapture(drag.pointerId);
+      }
+      if (event.type === "pointercancel") {
+        // A cancelled move puts the bodies back where they were, as Esc does (Antigravity, round 28).
+        onCancelInteraction?.();
+        cancelGestureForCamera();
+        if (state) state.controls.enabled = true;
+        return;
       }
 
       if (state) syncObjectSnapGuides(state, [], 0);
@@ -9633,7 +9666,7 @@ export function WorkplaneViewport({
       }
       onInteractionActiveChange?.(false);
     },
-    [cancelGestureForCamera, clearMoveDimensions, onAlignAnchorChange, onDuplicateShapesMoved, onInteractionActiveChange, onSelectShape, onUpdateShape, rememberResizeAnchor, setMarqueeFromState, settleSlide, shapesInMarquee, suppressCornerEditAfterDrag, suppressLiftEditAfterDrag, onShapeContextMenu, pickShape, shapeStackAt, menuPointsAt, insideSelectionFrame],
+    [cancelGestureForCamera, clearMoveDimensions, onAlignAnchorChange, onCancelInteraction, onDuplicateShapesMoved, onInteractionActiveChange, onSelectShape, onUpdateShape, rememberResizeAnchor, setMarqueeFromState, settleSlide, shapesInMarquee, suppressCornerEditAfterDrag, suppressLiftEditAfterDrag, onShapeContextMenu, pickShape, shapeStackAt, menuPointsAt, insideSelectionFrame],
   );
   finishDragRef.current = finishDrag;
 
