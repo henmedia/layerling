@@ -207,6 +207,26 @@
       "ar": "الأشكال والأدوات"
     },
     "title": {
+      "de": "Oberfläche: gleichmäßig über die Kugel",
+      "en": "Surface texture: evenly spread over a ball",
+      "ar": "ملمس السطح: توزيع متساوٍ على الكرة"
+    },
+    "body": {
+      "de": "Neu neben „Um eine Achse“, „Rundum“ und „Flach, entlang der Achse“: „Gleichmäßig verteilt“. Waben, Noppen, Zellen, Hammerschlag und Topografie werden auf einer Kugel oben nicht mehr zusammengedrückt, sondern sind so groß wie in der Mitte. Mit „Oben glatt bis“ auf 0 reicht das Muster bis ganz nach oben.",
+      "en": "New beside \"Around an axis\", \"All round\" and \"Flat, along the axis\": \"Evenly spread\". Honeycomb, bumps, cells, hammered and topographic are no longer squeezed at the top of a ball but are as large there as round the middle. With \"Top smooth to\" at 0 the pattern reaches the very top.",
+      "ar": "خيار جديد بجانب «حول محور» و«من كل الجهات» و«مسطح، على طول المحور»: «موزّع بالتساوي». لم تعد نقوش خلايا النحل والنتوءات والخلايا والمطروق والطبوغرافي تنضغط أعلى الكرة، بل تبدو هناك بالحجم نفسه كما في الوسط. وعند ضبط «القمة ملساء حتى» على 0 يصل النقش إلى القمة تمامًا."
+    },
+    "guide": {
+      "section": "surfaceTexture"
+    }
+  },
+  {
+    "topic": {
+      "de": "Formen und Werkzeuge",
+      "en": "Shapes and tools",
+      "ar": "الأشكال والأدوات"
+    },
+    "title": {
       "de": "Oberfläche mit Alt+X entfernen",
       "en": "Remove a texture with Alt+X",
       "ar": "أزل النسيج بـ Alt+X"
