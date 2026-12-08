@@ -6,6 +6,8 @@ code still carries it - so a lower number further down is older, not newer.
 
 ## Unreleased
 
+## 1.196.0
+
 ### Shapes and tools
 
 - **Pipe clamp (Discussion #2523, also asked in #2199/#2208 and #2312 by @Bav-Peek, @darmano, @mblain62-cpu):** A new parametric shape **Pipe clamp** in the library under Connections. It lies flat as it prints (pipe axis vertical, box height = width along the pipe, screw horizontal). Settings cover pipe diameter (4–200 mm), play (0–3 mm), wall (1.2–20 mm), width along the pipe, gap (0.5–20 mm), screw size M3–M8 (clearance hole to ISO 273 medium, socket head counterbore to DIN 974-1, hex nut pocket to ISO 4032 + 0.4 mm), switches to sink the head and nut pocket, and one piece with a gap or two halves with two screws. A line in the panel names the matching ISO 4762 screw and nut to buy, and warns when the width is too narrow for the screw head or nut pocket while keeping the body closed. Built as an exact CAD body for edge treatments and STEP export. Guide in all 27 languages. MCP: `pipeClampDiameter`, `pipeClampPlay`, `pipeClampWall`, `pipeClampGap`, `pipeClampScrewSize`, `pipeClampSinkHead`, `pipeClampNutPocket`, `pipeClampParts`.
