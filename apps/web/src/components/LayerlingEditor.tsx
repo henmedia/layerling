@@ -339,7 +339,7 @@ import { normalizePictureFrameSettings } from "@/lib/pictureFrame/frameSettings"
 import { archPartPieceCount, archPartPieces } from "@/lib/archPartShape";
 import { archPartCutoutShape, mcpArchPartPatch, mcpNamesArchPartFields, withArchPartRegions } from "@/lib/archPartWall";
 import { copiedSurfaceTexture, rememberSurfaceTexture, surfaceTextureClipboardKey, surfaceTexturePasteLayers } from "@/lib/surfaceTextureMemory";
-import { canChangeSurfaceTexture, canTextureSurface, isSurfacePatternBundle, offersSurfaceTexture, offersSurfaceTextureMask, rememberPatternColor, sceneWithSurfaceBody, shapeUnderSurfaceTexture, surfaceTextureEntry, surfaceTextureGoldShape, surfacePatternLabel, surfacePatternPartOf, surfacePatternPartWay, surfaceTextureResultShape, surfaceTextureInput, surfaceTextureMaskOf, surfaceTextureMasksFor, surfaceTextureLayersToMake, surfaceTextureLayerPlaced, mergedSurfaceTextureOutcome, textureSurfaceOffThread } from "@/lib/surfaceTextureShape";
+import { canChangeSurfaceTexture, canTextureSurface, isSurfacePatternBundle, offersSurfaceTexture, offersSurfaceTextureMask, rememberPatternColor, sceneWithSurfaceBody, shapeUnderSurfaceTexture, surfaceTextureEntry, surfaceTextureGoldShape, surfacePatternLabel, surfacePatternPartOf, surfacePatternPartWay, surfaceTextureResultShape, surfaceTextureInput, surfaceTextureInputAsync, surfaceTextureInputReady, surfaceTextureMaskOf, surfaceTextureMasksFor, surfaceTextureLayersToMake, surfaceTextureLayerPlaced, mergedSurfaceTextureOutcome, textureSurfaceOffThread } from "@/lib/surfaceTextureShape";
 import { vaseSettingsFromRequest } from "@/lib/vaseRelief";
 import { normalizeVaseSettings, parseVaseSettingsInput } from "@/lib/vaseSettings";
 import { normalizePatties, pattiesEvenSize, pattiesFan, pattiesSettingsInput, pattiesShapePatch, pattiesSvg, type PattiesSettings } from "@/lib/pattiesPattern";
@@ -3901,9 +3901,11 @@ export function LayerlingEditor({
   // Faces of the selected body picked for its texture with clicks (the texture card holds the other settings): the
   // body's faces as the texture finds them, on the body under a texture there is, and the faces picked so far.
   const [surfaceFacePick, setSurfaceFacePick] = useState<{ shapeId: string; shape: WorkplaneShape; edgeAngle: number; pick: SurfaceTextureFacePick; faces: SurfaceTextureFace[]; review: boolean } | null>(null);
+  const surfaceFacePickRequestRef = useRef(0);
   // A region drawn on the selected body for its texture with a lasso (Discussion #1579): the body, its triangles under a
   // texture there is, and the region drawn last, which the texture card takes for the layer it was drawn for.
   const [surfaceRegionDraw, setSurfaceRegionDraw] = useState<{ shapeId: string; shape: WorkplaneShape; positions: Float64Array } | null>(null);
+  const surfaceRegionDrawRequestRef = useRef(0);
   const [surfaceDrawnRegion, setSurfaceDrawnRegion] = useState<{ region: SurfaceTextureRegion } | null>(null);
   const [cruiseAsset, setCruiseAsset] = useState<ShapeAsset | null>(null);
   const cruiseAssetRef = useRef<ShapeAsset | null>(null);
@@ -14487,11 +14489,13 @@ export function LayerlingEditor({
   // selected body stands. Started again with other faces (all of them again) on the same body, the faces it has stay.
   // With review the faces are only lit for a look (Discussion #1607): a click in the view does not change them.
   const pickSurfaceFaces = useCallback((faces: SurfaceTextureFace[] | null, edgeAngle: number, review = false) => {
+    surfaceFacePickRequestRef.current += 1;
     if (!faces) {
       setSurfaceFacePick(null);
       return;
     }
     if (selectedShapes.length !== 1 || !selectedShape) return;
+    surfaceRegionDrawRequestRef.current += 1;
     setSurfaceRegionDraw(null);
     const current = selectedShape;
     if (surfaceFacePick?.shapeId === current.id && surfaceFacePick.edgeAngle === edgeAngle) {
@@ -14504,8 +14508,21 @@ export function LayerlingEditor({
       return;
     }
     if (deleteFaceTool && !deleteFaceTool.busy) setDeleteFaceTool(null);
-    setSurfaceFacePick({ shapeId: current.id, shape: current, edgeAngle, pick: surfaceTextureFacePick(surfaceTextureInput(source), edgeAngle), faces, review });
-    if (!review) setNotice(t("status.surfaceFacesPick"));
+    if (surfaceTextureInputReady(source)) {
+      setSurfaceFacePick({ shapeId: current.id, shape: current, edgeAngle, pick: surfaceTextureFacePick(surfaceTextureInput(source), edgeAngle), faces, review });
+      if (!review) setNotice(t("status.surfaceFacesPick"));
+      return;
+    }
+    const requestId = surfaceFacePickRequestRef.current;
+    void surfaceTextureInputAsync(source).then((positions) => {
+      if (surfaceFacePickRequestRef.current !== requestId) return;
+      if (shapesRef.current.find((shape) => shape.id === current.id) !== current) return;
+      setSurfaceFacePick({ shapeId: current.id, shape: current, edgeAngle, pick: surfaceTextureFacePick(positions, edgeAngle), faces, review });
+      if (!review) setNotice(t("status.surfaceFacesPick"));
+    }).catch((error) => {
+      if (surfaceFacePickRequestRef.current !== requestId) return;
+      setNotice(t("status.surfaceFailed", { error: error instanceof Error ? error.message : String(error) }));
+    });
   }, [deleteFaceTool, selectedShape, selectedShapes.length, surfaceFacePick]);
 
   const toggleSurfaceFace = useCallback((faceId: number) => {
@@ -14515,6 +14532,7 @@ export function LayerlingEditor({
   // Drawing a region for the texture (Discussion #1579): on the body the texture is made on - under a texture there is -
   // where the selected body stands, with a lasso in the view. Picking faces stops: the region takes their place.
   const drawSurfaceRegion = useCallback((drawing: boolean) => {
+    surfaceRegionDrawRequestRef.current += 1;
     if (!drawing) {
       setSurfaceRegionDraw(null);
       return;
@@ -14527,9 +14545,23 @@ export function LayerlingEditor({
       return;
     }
     if (deleteFaceTool && !deleteFaceTool.busy) setDeleteFaceTool(null);
+    surfaceFacePickRequestRef.current += 1;
     setSurfaceFacePick(null);
-    setSurfaceRegionDraw({ shapeId: current.id, shape: current, positions: surfaceTextureInput(source) });
-    setNotice(t("status.surfaceRegionDraw"));
+    if (surfaceTextureInputReady(source)) {
+      setSurfaceRegionDraw({ shapeId: current.id, shape: current, positions: surfaceTextureInput(source) });
+      setNotice(t("status.surfaceRegionDraw"));
+      return;
+    }
+    const requestId = surfaceRegionDrawRequestRef.current;
+    void surfaceTextureInputAsync(source).then((positions) => {
+      if (surfaceRegionDrawRequestRef.current !== requestId) return;
+      if (shapesRef.current.find((shape) => shape.id === current.id) !== current) return;
+      setSurfaceRegionDraw({ shapeId: current.id, shape: current, positions });
+      setNotice(t("status.surfaceRegionDraw"));
+    }).catch((error) => {
+      if (surfaceRegionDrawRequestRef.current !== requestId) return;
+      setNotice(t("status.surfaceFailed", { error: error instanceof Error ? error.message : String(error) }));
+    });
   }, [deleteFaceTool, selectedShape, selectedShapes.length]);
 
   // A lasso drawn round a place on the body: the region it makes goes to the texture card, and drawing ends.
@@ -16243,7 +16275,7 @@ export function LayerlingEditor({
       used = first;
       usedLayers = more as SurfaceTextureSettings[];
       // Several layers are made one after the other on the same body, each on the faces it takes (see surfaceTextureLayersToMake).
-      let positions: Float64Array = surfaceTextureInput(source);
+      let positions: Float64Array = await surfaceTextureInputAsync(source);
       for (const layer of surfaceTextureLayersToMake(used, usedLayers)) {
         // The architectural parts glued onto the body keep the pattern away from under them (archPartWall.ts).
         const made = await textureSurfaceOffThread(positions, withArchPartRegions(layer, current, shapesRef.current, positions));
@@ -20642,7 +20674,7 @@ export function LayerlingEditor({
         // The pattern as a part of its own: raised or cut in, the same on every layer - else there would be no body under it.
         if (settings.patternPart && !surfacePatternPartWay(settings, layerSettings)) throw new Error("patternPart needs the pattern raised (direction outward) or cut in (inward), the same on every layer");
         const outcomes: Awaited<ReturnType<typeof textureSurfaceOffThread>>[] = [];
-        let layerPositions: Float64Array = surfaceTextureInput(source);
+        let layerPositions: Float64Array = await surfaceTextureInputAsync(source);
         for (const layer of surfaceTextureLayersToMake(settings, layerSettings)) {
           const made = await textureSurfaceOffThread(layerPositions, withArchPartRegions(layer, target, shapesRef.current, layerPositions));
           outcomes.push(made);
@@ -26597,7 +26629,7 @@ async function surfaceTexturedAgain(rebuilt: WorkplaneShape, stale: WorkplaneSha
   if (!settings) return rebuilt;
   const layers = stale.surfaceTextureLayers ?? [];
   const outcomes: Awaited<ReturnType<typeof textureSurfaceOffThread>>[] = [];
-  let positions: Float64Array = surfaceTextureInput(rebuilt);
+  let positions: Float64Array = await surfaceTextureInputAsync(rebuilt);
   for (const layer of surfaceTextureLayersToMake(settings, layers)) {
     const made = await textureSurfaceOffThread(positions, withArchPartRegions(layer, stale, shapes, positions));
     outcomes.push(made);
