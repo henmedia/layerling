@@ -103,6 +103,8 @@ export function exportNameWithoutEnding(name: string, format: "stl" | "3mf") {
  * been saved: every later export went into the linked file, whatever was typed (a model and its
  * liner exported one after the other ended up in the same file - reported by mail, 15.10.2026). The name the window starts
  * with, the project name, and the name of the linked file itself keep writing into the link.
+ * When the save picker shortened the suggested name (#2345) and the user kept that suggestion,
+ * `linkedRequestedName` lets the unshortened name still match the link without overriding a custom dialog rename.
  */
 export function exportNameAsksForNewFile(
   typedName: string,
@@ -112,9 +114,14 @@ export function exportNameAsksForNewFile(
   linkedRequestedName?: string | null,
 ) {
   if (!linkedFileName) return false;
-  const fileOf = (name: string) => projectExportFileName(exportNameWithoutEnding(name, format), format).toLowerCase();
-  const typed = fileOf(typedName);
-  return typed !== fileOf(projectName)
-    && typed !== linkedFileName.toLowerCase()
-    && (!linkedRequestedName || typed !== fileOf(linkedRequestedName));
+  const fileOf = (name: string) => projectExportFileName(exportNameWithoutEnding(name, format), format);
+  const typed = fileOf(typedName).toLowerCase();
+  const linkedLower = linkedFileName.toLowerCase();
+  const requested = linkedRequestedName ? fileOf(linkedRequestedName) : null;
+  const matchesShortenedRequest = requested !== null
+    && linkedLower === shortenPickerFileName(requested).toLowerCase()
+    && typed === requested.toLowerCase();
+  return typed !== fileOf(projectName).toLowerCase()
+    && typed !== linkedLower
+    && !matchesShortenedRequest;
 }

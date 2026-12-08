@@ -68,8 +68,9 @@ describe("a name typed for an STL that is linked to a file already", () => {
     expect(exportNameAsksForNewFile(longProject, longProject, shortProjectStl, "stl", projectExportFileName(longProject, "stl"))).toBe(false);
     expect(exportNameAsksForNewFile("Liner", longProject, shortProjectStl, "stl", projectExportFileName(longProject, "stl"))).toBe(true);
 
-    // Exporting the same long name again reuses the linked file.
+    // Exporting the same long name again reuses the linked file (case-insensitively on the shortened name).
     expect(exportNameAsksForNewFile(longLeft, project, shortLeftStl, "stl", requestedLeftStl)).toBe(false);
+    expect(exportNameAsksForNewFile(longLeft, project, shortLeftStl.toUpperCase(), "stl", requestedLeftStl)).toBe(false);
     expect(exportNameAsksForNewFile(`${longLeft}.STL`, project, shortLeftStl, "stl", requestedLeftStl)).toBe(false);
     expect(exportNameAsksForNewFile(longLeft, project, shortLeftThreeMf, "3mf", requestedLeftThreeMf)).toBe(false);
 
@@ -77,10 +78,18 @@ describe("a name typed for an STL that is linked to a file already", () => {
     expect(exportNameAsksForNewFile(longRight, project, shortLeftStl, "stl", requestedLeftStl)).toBe(true);
     expect(exportNameAsksForNewFile(longRight, project, shortLeftThreeMf, "3mf", requestedLeftThreeMf)).toBe(true);
 
-    // A custom file name typed into the Windows dialog keeps working as before.
+    // A custom file name typed into the Windows dialog keeps working as before, and does not let the old requested name overwrite it.
     expect(exportNameAsksForNewFile("CustomOutput", project, "CustomOutput.stl", "stl", requestedLeftStl)).toBe(false);
     expect(exportNameAsksForNewFile("CustomOutput.STL", project, "CustomOutput.stl", "stl", requestedLeftStl)).toBe(false);
+    expect(exportNameAsksForNewFile(longLeft, project, "CustomOutput.stl", "stl", requestedLeftStl)).toBe(true);
     expect(exportNameAsksForNewFile("OtherPart", project, "CustomOutput.stl", "stl", requestedLeftStl)).toBe(true);
+  });
+
+  it("asks for a new file when two bodies share a name and the first was renamed in the save dialog (#2345)", () => {
+    // Two bodies both named "Box": first export is renamed to "left-part.stl" in the dialog;
+    // exporting the second "Box" must ask instead of overwriting "left-part.stl".
+    expect(exportNameAsksForNewFile("Box", project, "left-part.stl", "stl", "Box.stl")).toBe(true);
+    expect(exportNameAsksForNewFile("left-part", project, "left-part.stl", "stl", "Box.stl")).toBe(false);
   });
 });
 
