@@ -3280,6 +3280,8 @@ export const MESSAGES_PT_PT: Partial<Record<MessageKey, string>> = {
   "surfaceTexture.allRoundHint": "Para sólidos que não são redondos: o padrão é projetado de três lados e cada face recebe a projeção para a qual está orientada.",
   "surfaceTexture.autoHint": "Escolhe automaticamente: em redor de um eixo nos sólidos redondos, como uma chávena, e nos angulares verticais, como uma caixa, acompanhando as arestas; em toda a volta nos restantes.",
   "surfaceTexture.flatHint": "Como um carimbo: o padrão é projetado ao longo do eixo.",
+  "surfaceTexture.even": "Distribuído por igual",
+  "surfaceTexture.evenHint": "Para uma esfera e outros corpos redondos em toda a volta: o padrão é distribuído por igual sobre a própria superfície, do mesmo tamanho no topo e a meio. Com «Topo liso até» em 0, chega mesmo ao topo.",
   "surfaceTexture.coarse": "Grosseiro",
   "surfaceTexture.medium": "Médio",
   "surfaceTexture.fine": "Fino",

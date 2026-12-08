@@ -3248,6 +3248,8 @@ export const MESSAGES_ZH_CN: Partial<Record<MessageKey, string>> = {
   "surfaceTexture.allRoundHint": "用于不是圆形的实体：图案从三个方向投射，每个面取其朝向的那一面。",
   "surfaceTexture.autoHint": "自动选择：杯子这类圆形实体和盒子这类竖直棱柱用绕轴（图案会绕过它们的棱边），其他实体用四周环绕。",
   "surfaceTexture.flatHint": "像盖章一样：沿轴方向看图案。",
+  "surfaceTexture.even": "均匀分布",
+  "surfaceTexture.evenHint": "适用于球体和其他各个方向都圆的物体：图案均匀分布在表面本身，顶部与中间一样大。将“顶面平滑到”设为 0，图案就能一直铺到顶端。",
   "surfaceTexture.coarse": "粗",
   "surfaceTexture.medium": "中",
   "surfaceTexture.fine": "细",

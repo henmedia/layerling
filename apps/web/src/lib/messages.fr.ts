@@ -3283,6 +3283,8 @@ export const MESSAGES_FR: Partial<Record<MessageKey, string>> = {
   "surfaceTexture.allRoundHint": "Pour les corps qui ne sont pas ronds : le motif vient de trois côtés, chaque face prend celui vers lequel elle est tournée.",
   "surfaceTexture.autoHint": "Choisit pour vous : autour d'un axe sur les corps ronds comme une tasse et sur les corps anguleux debout comme une boîte (le motif fait le tour des arêtes), tout autour sur les autres.",
   "surfaceTexture.flatHint": "Comme un tampon : le motif est vu le long de l'axe.",
+  "surfaceTexture.even": "Réparti uniformément",
+  "surfaceTexture.evenHint": "Pour une sphère et d'autres corps arrondis de tous côtés : le motif est réparti uniformément sur la surface elle-même, aussi grand en haut qu'au milieu. Avec « Dessus lisse » à 0, il va jusqu'au sommet.",
   "surfaceTexture.coarse": "Grossière",
   "surfaceTexture.medium": "Moyenne",
   "surfaceTexture.fine": "Fine",

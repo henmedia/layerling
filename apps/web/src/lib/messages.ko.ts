@@ -3280,6 +3280,8 @@ export const MESSAGES_KO: Partial<Record<MessageKey, string>> = {
   "surfaceTexture.allRoundHint": "둥글지 않은 바디용입니다. 세 방향에서 패턴을 투영하여 각 면이 마주 보는 방향의 패턴을 적용합니다.",
   "surfaceTexture.autoHint": "자동으로 선택합니다: 컵처럼 둥근 바디나 상자처럼 서 있는 각진 바디에는 축 둘레 방식(모서리를 따라 이어짐)을, 그 외에는 사방 전체 방식을 사용합니다.",
   "surfaceTexture.flatHint": "도장을 찍듯이 축 방향을 따라 평면으로 패턴을 투영합니다.",
+  "surfaceTexture.even": "고르게 분포",
+  "surfaceTexture.evenHint": "구처럼 모든 방향으로 둥근 물체용입니다. 무늬를 표면 자체에 고르게 분포시켜 위쪽에서도 가운데와 같은 크기가 됩니다. '상단 매끈한 구간'을 0으로 하면 맨 위까지 닿습니다.",
   "surfaceTexture.coarse": "거칠게",
   "surfaceTexture.medium": "보통",
   "surfaceTexture.fine": "세밀하게",

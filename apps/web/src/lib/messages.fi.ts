@@ -3280,6 +3280,8 @@ export const MESSAGES_FI: Partial<Record<MessageKey, string>> = {
   "surfaceTexture.allRoundHint": "Kappaleille, jotka eivät ole pyöreitä: kuvio tulee kolmesta suunnasta, ja jokainen pinta käyttää sitä suuntaa, johon se osoittaa.",
   "surfaceTexture.autoHint": "Valitsee puolestasi: akselin ympäri pyöreissä kappaleissa kuten kupissa ja pystysuorissa kulmikkaissa kuten laatikossa (kuvio kiertää niiden särmien ympäri), muissa kaikilta puolilta.",
   "surfaceTexture.flatHint": "Kuin leimasin: kuvio kohdistuu akselin suuntaisesti.",
+  "surfaceTexture.even": "Tasaisesti jaettu",
+  "surfaceTexture.evenHint": "Pallolle ja muille joka suuntaan pyöreille kappaleille: kuvio jaetaan tasaisesti itse pinnalle, ylhäällä yhtä suurena kuin keskellä. Kun ”Yläpinta sileänä” on 0, kuvio ulottuu aivan ylös asti.",
   "surfaceTexture.coarse": "Karkea",
   "surfaceTexture.medium": "Keskitaso",
   "surfaceTexture.fine": "Hieno",
