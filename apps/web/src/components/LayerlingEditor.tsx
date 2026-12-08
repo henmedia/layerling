@@ -16381,21 +16381,39 @@ export function LayerlingEditor({
   }, [commitShapes, makeSurfaceTexture, selectedShapes]);
 
 
-  /** Takes the texture off the selected body: the body under it comes back, where the textured one stands. */
+  /**
+   * Takes the texture off the selected bodies, from the texture card, the menu at the pointer or Alt+X (Discussion #2333):
+   * the body under each texture comes back where the textured one stands. All of them are one history step, so one
+   * undo puts the textures back; bodies without a texture in the selection are left as they are.
+   */
   const removeSelectedSurfaceTexture = useCallback(() => {
-    if (selectedShapes.length !== 1 || !selectedShape) return;
-    if (bodyLocked(selectedShape)) {
-      setNotice(t("status.objectLocked"));
+    const textured = selectedShapes.filter((shape) => shape.surfaceTexture);
+    if (!textured.length) {
+      setNotice(t("status.surfaceRemoveNeedsTexture"));
       return;
     }
-    const under = shapeUnderSurfaceTexture(selectedShape);
-    if (!under) {
-      setNotice(t("status.alreadyTextured"));
+    let scene = shapesRef.current;
+    const back = new Map<string, string>();
+    let locked = false;
+    let pattern = "";
+    for (const shape of textured) {
+      if (bodyLocked(shape)) {
+        locked = true;
+        continue;
+      }
+      const under = shapeUnderSurfaceTexture(shape);
+      if (!under) continue;
+      scene = sceneWithSurfaceBody(scene, shape.id, under, null);
+      back.set(shape.id, under.id);
+      pattern = surfacePatternLabel(shape.surfaceTexture?.pattern ?? "knurl");
+    }
+    if (!back.size) {
+      setNotice(t(locked ? "status.objectLocked" : "status.alreadyTextured"));
       return;
     }
-    const pattern = surfacePatternLabel(selectedShape.surfaceTexture?.pattern ?? "knurl");
-    commitShapes(sceneWithSurfaceBody(shapesRef.current, selectedShape.id, under, null), [under.id], t("status.surfaceRemoved", { pattern }));
-  }, [commitShapes, selectedShape, selectedShapes.length]);
+    const selection = selectedShapes.map((shape) => back.get(shape.id) ?? shape.id);
+    commitShapes(scene, selection, back.size === 1 ? t("status.surfaceRemoved", { pattern }) : t("status.surfaceRemovedMany", { count: back.size }));
+  }, [commitShapes, selectedShapes]);
 
   /**
    * A Swallowtail plate's keys (#1061), laid flat in a row in front of it, 4 mm apart, as sketch bodies ready to print: one for
@@ -24400,11 +24418,14 @@ export function LayerlingEditor({
       }
 
       // Alt+C and Alt+V copy and paste a texture (Discussion #2333), like a format painter: click a body, press the key.
+      // Alt+X takes the texture off the selected bodies.
       const textureKey = surfaceTextureClipboardKey(event);
       if (textureKey) {
         event.preventDefault();
         if (textureKey === "copy") copySelectedSurfaceTexture();
-        else if (!event.repeat) void pasteSurfaceTextureOnSelection();
+        else if (event.repeat) return;
+        else if (textureKey === "remove") removeSelectedSurfaceTexture();
+        else void pasteSurfaceTextureOnSelection();
         return;
       }
 
@@ -24563,6 +24584,7 @@ export function LayerlingEditor({
   }, [
     copySelectedSurfaceTexture,
     pasteSurfaceTextureOnSelection,
+    removeSelectedSurfaceTexture,
     closeHistoryView,
     closeClearanceCheck,
     closePrintCheck,
@@ -24783,6 +24805,9 @@ export function LayerlingEditor({
       ...(single?.surfaceTexture ? [{ key: "copyTexture", label: t("inspector.surfaceCopy"), shortcut: "Alt+C", onSelect: copySelectedSurfaceTexture }] : []),
       ...(copiedSurfaceTexture() && !bodyHeld && selectedShapes.some((shape) => canChangeSurfaceTexture(shape) || canTextureSurface(shape))
         ? [{ key: "pasteTexture", label: t("inspector.surfacePaste"), shortcut: "Alt+V", onSelect: () => { void pasteSurfaceTextureOnSelection(); } }]
+        : []),
+      ...(!bodyHeld && selectedShapes.some((shape) => surfaceTextureEntry(shape))
+        ? [{ key: "removeTexture", label: t("inspector.surfaceRemove"), shortcut: "Alt+X", onSelect: removeSelectedSurfaceTexture }]
         : []),
       { key: "invertSelection", label: t("contextMenu.invertSelection"), onSelect: () => { invertSelection(); } },
       // Every visible part in the colour of the selected ones (Discussion #1839).
@@ -25039,6 +25064,8 @@ export function LayerlingEditor({
         canCopySurfaceTexture={selectedShapes.length === 1 && Boolean(selectedShapes[0].surfaceTexture)}
         onCopySurfaceTexture={copySelectedSurfaceTexture}
         onPasteSurfaceTexture={() => void pasteSurfaceTextureOnSelection()}
+        canRemoveSurfaceTexture={selectedShapes.some((shape) => surfaceTextureEntry(shape))}
+        onRemoveSurfaceTexture={removeSelectedSurfaceTexture}
         surfaceTextureActive={canSurfaceTexture && surfaceTextureOpen}
         canPaint={!selectionLocked && selectedShapes.length === 1 && canPaintShape(selectedShapes[0])}
         onPaint={togglePaint}
