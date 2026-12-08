@@ -739,9 +739,9 @@ describe("the editor's calls for letters on Gridfinity label shelves", () => {
   it("puts a font from the font window on a selected bin's letters, and on nothing while a selected object is locked or has its shape locked", () => {
     const apply = editor.slice(editor.indexOf("const applyCustomFontToSelection = useCallback("), editor.indexOf("const startSimplifyTool = useCallback("));
     expect(apply).toContain("(fontId: string) => { if (refuseBodyLockedSelection()) return;");
-    expect(apply).toContain("}, [commitShapes, refuseBodyLockedSelection]);");
+    expect(apply).toContain("}, [commitShapes, layerSelectedText, refuseBodyLockedSelection, selectedNameTag]);");
     expect(apply).toContain("{ ...shape, gridfinityLabelFont: fontId }");
-    expect(editor).toContain("canApply={selectedShapes.some(takesCustomFont)}");
+    expect(editor).toContain("canApply={selectedShapes.some(takesCustomFont) || Boolean(selectedNameTag)}");
     // Only a shelf that is built takes letters, as the Font row shows.
     expect(editor).toContain("shape.kind === \"gridfinity\" && gridfinityHasLabelText(shape)");
     // layerling_add_font's useOnSelection refuses as Use does.
