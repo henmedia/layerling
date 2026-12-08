@@ -275,6 +275,10 @@ Plošča ima reže 5 × 15 mm v stolpcih na 20 mm, vsak drugi stolpec 20 mm viš
 
 {{ui:shape.skadisOpenGridSnap}} se potisne v celico od spredaj in se zaskoči za ozkim delom reber; njegova sprednja stran je poravnana s ploščo. Ob njegovo sprednjo stran postavite, kar naj drži, in oboje združite v skupino, kot pri kavlju. Poln (6,8 mm) zapolni celico polne plošče, Lite (3,4 mm) se prilega obema ploščama. Snap natisnite ležeč na sprednji strani; če gre pretesno, ga malo pobrusite ali natisnite pri 99,5 %.
 
+### T-Clip
+
+{{ui:shape.skadisTClip}} in {{ui:shape.skadisTClipSeat}} držita del na luknjasti plošči brez kavljev: del se natisne brez podpor in se sname s četrt obrata. Sledita Skådis T-Clip System avtorja Line Arc Line (CC BY 4.0) in ploščatim sponkam avtorja tchoupshop (CC BY-SA 4.0) z merami njihovih objavljenih datotek, zato se prilegajo tudi sponke in sedeži, natisnjeni od tam. Kjer naj del visi, izrežite skozenj okroglo luknjo 28,28 mm z valjem kot luknjo in na njeno dno postavite sedež: s hrbtom ob plošči, z režo pokončno nad režo plošče. Najprej združite del z luknjo in šele nato s sedežem, sicer bi luknja izrezala tudi sedež. Sponko natisnite ležeče, jo pokončno potisnite skozi sedež v režo plošče in zavrtite za četrt: njena noga potem leži počez za ploščo, glava pa pritegne sedež. Pri {{ui:prop.skadisOpenGridType}} ima {{ui:skadis.tClipStandard}} ročko za vrtenje z roko; {{ui:skadis.tClipFlush}} se konča v sedežu, zato iz luknje nič ne štrli. {{ui:prop.skadisBoard}} določa dolžino sponke: 5 mm za nebarvano ploščo IKEA, okoli 5,4 mm za barvano.
+
 ## Tečaj
 
 {{ui:shape.hinge}} se natisne v enem kosu in se potem premika (print-in-place): dva lista, ki odprta ležita ravno na plošči, vmes izmenični členi na osi. Zatič spada k zadnjemu listu in teče z zračnostjo skozi člene sprednjega. Nastaviš {{ui:prop.hingeLength}}, {{ui:prop.hingeOpenWidth}} in {{ui:prop.hingeKnuckleDiameter}}, poleg tega število {{ui:prop.hingeKnuckles}} (liho, da zatič drži na obeh koncih), {{ui:prop.hingePinDiameter}} in {{ui:prop.hingeLeafThickness}}.

@@ -135,6 +135,56 @@ describe("an openGrid snap in the editor's kernel (Discussion #2492)", () => {
   });
 });
 
+describe("a T-Clip seat in a part, in the editor's kernel (Discussion #2482)", () => {
+  /** The volume of a shape as Layerling draws it. */
+  const drawnVolume = (shape: WorkplaneShape) => {
+    const positions = createSkadisGeometry(shape).getAttribute("position").array as Float32Array;
+    let drawn = 0;
+    for (let i = 0; i < positions.length; i += 9) {
+      const [ax, ay, az, bx, by, bz, cx, cy, cz] = positions.slice(i, i + 9);
+      drawn += ax * (by * cz - bz * cy) - ay * (bx * cz - bz * cx) + az * (bx * cy - by * cx);
+    }
+    return drawn / 6;
+  };
+
+  it("sits in the hole of a plate grouped first, and is cut away when part, hole and seat are grouped at once", async () => {
+    const asset = libraryShapeAssets.find((entry) => entry.id === "skadisTClipSeat")!;
+    const made = makeShapeFromAsset(asset, { x: 0, z: 0 });
+    const size = made.width;
+    const thick = made.depth!;
+    // A plate 40 x 40 x 8 mm standing upright, its back at z = -4, with a square hole 28.3 mm wide through it.
+    const plate = { id: "plate", name: "plate", kind: "box", color: "#999999", x: 0, z: 0, elevation: 0, size: 40, width: 40, depth: 8, height: 40, rotation: 0 } as unknown as WorkplaneShape;
+    const opening = 28.3;
+    const hole = { id: "hole", name: "hole", kind: "box", color: "#999999", x: 0, z: 0, elevation: 20 - opening / 2, size: opening, width: opening, depth: 10, height: opening, rotation: 0, hole: true } as unknown as WorkplaneShape;
+    // The seat at the bottom of the hole, its back on the plate's back.
+    const seat = { ...made, id: "seat", z: -4 + thick / 2, elevation: 20 - size / 2 } as WorkplaneShape;
+    // The plate alone as the kernel builds it, with a hole well away from it.
+    const away = { id: "away", name: "away", kind: "box", color: "#999999", x: 80, z: 0, elevation: 0, size: 5, width: 5, depth: 5, height: 5, rotation: 0, hole: true } as unknown as WorkplaneShape;
+    const solid = volume((await buildGroupedShapeFromSelection([plate, away], 250_000)).group!);
+    // The kernel's cut comes within a cubic millimetre or so of the box sums.
+    const plateWithHole = await buildGroupedShapeFromSelection([plate, hole], 250_000);
+    expect(plateWithHole.group?.importedMesh).toBeTruthy();
+    expect(Math.abs(volume(plateWithHole.group!) - (solid - opening * opening * 8))).toBeLessThan(2);
+    const seatVolume = drawnVolume(seat);
+    expect(seatVolume).toBeGreaterThan(Math.PI * (size / 2) ** 2 * thick * 0.6);
+    const held = await buildGroupedShapeFromSelection([{ ...plateWithHole.group!, id: "plateWithHole" }, seat], 250_000);
+    expect(held.group?.importedMesh).toBeTruthy();
+    expect(Math.abs(volume(held.group!) - (solid - opening * opening * 8 + seatVolume))).toBeLessThan(2);
+    // All three at once: the hole takes the seat too, which is why the guide groups in two steps.
+    const atOnce = await buildGroupedShapeFromSelection([plate, hole, seat], 250_000);
+    expect(Math.abs(volume(atOnce.group!) - (solid - opening * opening * 8))).toBeLessThan(2);
+  });
+
+  it("builds the clip as one closed body the kernel takes whole", async () => {
+    const asset = libraryShapeAssets.find((entry) => entry.id === "skadisTClip")!;
+    const clip = { ...makeShapeFromAsset(asset, { x: 0, z: 0 }), id: "clip", elevation: 0 } as WorkplaneShape;
+    const away = { id: "away", name: "away", kind: "box", color: "#999999", x: 80, z: 0, elevation: 0, size: 5, width: 5, depth: 5, height: 5, rotation: 0, hole: true } as unknown as WorkplaneShape;
+    const result = await buildGroupedShapeFromSelection([clip, away], 250_000);
+    expect(result.group?.importedMesh).toBeTruthy();
+    expect(volume(result.group!)).toBeCloseTo(drawnVolume(clip), 0);
+  });
+});
+
 describe("a Nordic Board split for a print bed in the editor (Discussion #2478)", () => {
   it("comes apart into its pieces with Separate Parts, each fitting the bed", async () => {
     const { meshForShape } = await import("@/lib/editorMeshCore");

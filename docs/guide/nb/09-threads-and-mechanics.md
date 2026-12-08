@@ -275,6 +275,10 @@ Tavlen har spor på 5 × 15 mm i kolonner med 20 mm mellomrom, annenhver kolonne
 
 {{ui:shape.skadisOpenGridSnap}} trykkes inn i en celle forfra og klikker fast bak den smale delen av ribbene; forsiden ligger kant i kant med platen. Sett det den skal holde mot forsiden, og grupper de to, som med kroken. Full (6,8 mm) fyller cellen i en full plate, Lite (3,4 mm) passer i begge platene. Skriv ut snappen liggende på forsiden; sitter den for stramt, slip den litt eller skriv den ut i 99,5 %.
 
+### T-Clip
+
+{{ui:shape.skadisTClip}} og {{ui:shape.skadisTClipSeat}} holder en del på hullplaten uten kroker: delen skrives ut uten støtte og tas av med en kvart omdreining. De følger Skådis T-Clip System av Line Arc Line (CC BY 4.0) og de flate klipsene av tchoupshop (CC BY-SA 4.0) med målene fra de publiserte filene, så klips og seter skrevet ut derfra passer også. Skjær et rundt hull på 28,28 mm gjennom delen der den skal henge, med en sylinder som hull, og sett setet i bunnen: baksiden mot platen, sporet loddrett over et spor i platen. Grupper først delen med hullet og først deretter med setet, ellers skjærer hullet også bort setet. Skriv ut klipsen liggende, stikk den loddrett gjennom setet inn i platens spor og vri den en kvart: foten ligger da på tvers bak platen, og hodet trekker setet fast. Under {{ui:prop.skadisOpenGridType}} har {{ui:skadis.tClipStandard}} et grep for å vri med hånden; {{ui:skadis.tClipFlush}} slutter inne i setet, så ingenting stikker ut av hullet. {{ui:prop.skadisBoard}} bestemmer hvor lang klipsen er: 5 mm for en umalt IKEA-plate, omtrent 5,4 mm for en malt.
+
 ## Hengsel
 
 Formen {{ui:shape.hinge}} skrives ut i ett stykke og kan beveges etterpå (print-in-place): to blader som ligger åpne og flatt på utskriftsplaten, med vekslende hengselledd på én akse mellom seg. Pinnen hører til det bakre bladet og går med spillerom gjennom hengselleddene på det fremre. Du stiller inn {{ui:prop.hingeLength}}, {{ui:prop.hingeOpenWidth}} og {{ui:prop.hingeKnuckleDiameter}}, i tillegg til antall {{ui:prop.hingeKnuckles}} (oddetall, slik at pinnen holdes i begge ender), {{ui:prop.hingePinDiameter}} og {{ui:prop.hingeLeafThickness}}.

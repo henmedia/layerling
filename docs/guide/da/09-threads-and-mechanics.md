@@ -275,6 +275,10 @@ Tavlen har slidser på 5 × 15 mm i søjler med 20 mm imellem, hver anden søjle
 
 {{ui:shape.skadisOpenGridSnap}} trykkes ind i en celle forfra og klikker fast bag den smalle del af ribberne; forsiden flugter med pladen. Sæt det, den skal holde, mod forsiden, og gruppér de to, som med krogen. Fuld (6,8 mm) fylder cellen i en fuld plade, Lite (3,4 mm) passer i begge plader. Print snappet liggende på forsiden; sidder det for stramt, så slib det lidt eller print det i 99,5 %.
 
+### T-Clip
+
+{{ui:shape.skadisTClip}} og {{ui:shape.skadisTClipSeat}} holder en del på hulpladen uden kroge: delen printes uden support og tages af med en kvart omgang. De følger Skådis T-Clip System af Line Arc Line (CC BY 4.0) og de flade clips af tchoupshop (CC BY-SA 4.0) med målene fra deres udgivne filer, så clips og sæder printet derfra også passer. Skær et rundt hul på 28,28 mm gennem delen, hvor den skal hænge, med en cylinder som hul, og sæt sædet i bunden: bagsiden mod pladen, slidsen lodret over en slids i pladen. Gruppér først delen med hullet og først derefter med sædet, ellers skærer hullet også sædet væk. Print clipsen liggende, stik den lodret gennem sædet ind i pladens slids og drej den en kvart: foden ligger så på tværs bag pladen, og hovedet trækker sædet fast. Under {{ui:prop.skadisOpenGridType}} har {{ui:skadis.tClipStandard}} et greb til at dreje med hånden; {{ui:skadis.tClipFlush}} ender inde i sædet, så intet stikker ud af hullet. {{ui:prop.skadisBoard}} bestemmer, hvor lang clipsen er: 5 mm til en umalet IKEA-plade, cirka 5,4 mm til en malet.
+
 ## Hængsel
 
 {{ui:shape.hinge}} printer i ét stykke og bevæger sig bagefter (print-in-place): to blade der ligger åbne fladt på pladen, med skiftende led på én akse mellem dem. Pinden hører til det bagerste blad og løber med spil gennem det forreste blads led. Du sætter {{ui:prop.hingeLength}}, {{ui:prop.hingeOpenWidth}} og {{ui:prop.hingeKnuckleDiameter}}, plus antallet af {{ui:prop.hingeKnuckles}} (ulige, så pinden holdes i begge ender), {{ui:prop.hingePinDiameter}} og {{ui:prop.hingeLeafThickness}}.
