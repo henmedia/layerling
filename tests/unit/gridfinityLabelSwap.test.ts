@@ -3,6 +3,7 @@ import manifoldModule from "manifold-3d";
 import * as THREE from "three";
 import { createShapeObject, shapeGeometrySignature, tapeShapeTopologyKey } from "@/components/workplane/viewportShapeObjects";
 import { cadModifierGridfinityForShape } from "@/lib/cadProfileExtrusion";
+import { exportColorOrder } from "@/lib/editorBooleans";
 import { editorHistoryEntry } from "@/lib/editorHistory";
 import { mcpShapeSummary } from "@/lib/editorMcpSummary";
 import { meshForShape } from "@/lib/editorMeshCore";
@@ -24,13 +25,14 @@ import {
 } from "@/lib/gridfinityGeometry";
 import { gridfinityLabelTextLeftOut, gridfinitySwapLabelLetterBox } from "@/lib/gridfinityLabelText";
 import { gridfinitySwapLabelShapes } from "@/lib/gridfinitySwapLabelShapes";
+import { groupLinksOf } from "@/lib/groupMarks";
 import { exportLylProject, importLylProject } from "@/lib/lylProject";
 import { rememberManifoldRuntime } from "@/lib/manifoldHandle";
 import { makeShapeFromAsset, sceneShape, toolbarShapeAssets } from "@/lib/shapeCatalog";
 import { shapeDefaultsFromShape } from "@/lib/shapeDefaults";
 import { loadTextFonts } from "@/lib/textFonts";
 import { DEFAULT_SNAP_GRID, DEFAULT_WORKPLANE_WORKSPACE, normalizeShapeCustomizations } from "@/lib/workplaneSettings";
-import { canonicalizeShape, workplaneShapesEqual } from "@/lib/workplaneShapes";
+import { canonicalizeShape, cloneWorkplaneShapesWithFreshIds, workplaneShapesEqual } from "@/lib/workplaneShapes";
 import type { WorkplaneShape } from "@/types/layerling";
 
 /*
@@ -231,6 +233,24 @@ describe("Gridfinity swappable labels: the letters and the labels", () => {
     expect(plate).toMatchObject({ kind: "box", color: "#4f7fa8", height: GRIDFINITY_SWAP_LABEL_THICKNESS });
     expect(text).toMatchObject({ kind: "text", text: "Screws", color: "#ffffff", textKerning: true, elevation: GRIDFINITY_SWAP_LABEL_THICKNESS });
     expect(plain).toMatchObject({ kind: "box", name: "Swappable label", gridfinityLabelOf: "g", width: expect.closeTo(72.8, 9), depth: expect.closeTo(11.8, 9) });
+  });
+
+  it("keeps a label its bin's through Done in an opened bundle", () => {
+    const label = { ...binShape(), id: "l", gridfinityLabelOf: "g" };
+    expect(groupLinksOf(label, 2)).toMatchObject({ gridfinityLabelOf: "g" });
+  });
+
+  it("gives copied labels the copied bin, and a label copied on its own none", () => {
+    const label = { ...binShape(), id: "l", gridfinityLabelOf: "g" };
+    const [copy, copied] = cloneWorkplaneShapesWithFreshIds([binShape(), label], "copy");
+    expect(copied.gridfinityLabelOf).toBe(copy.id);
+    expect(cloneWorkplaneShapesWithFreshIds([label], "copy")[0].gridfinityLabelOf).toBeUndefined();
+  });
+
+  it("asks for no letter filament for a bin whose letters all moved to labels", () => {
+    const fields = { gridfinityLabelBackText: "Screws", gridfinityLabelColor: "#ffffff" };
+    expect(exportColorOrder([binShape(fields)])).toEqual(["#4F7FA8"]);
+    expect(exportColorOrder([binShape({ ...fields, gridfinityLabelSwap: false })])).toEqual(["#4F7FA8", "#FFFFFF"]);
   });
 
   it("replaces the labels laid out for the bin before, and only those", () => {

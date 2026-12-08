@@ -176,7 +176,7 @@ export function cloneWorkplaneShapesWithFreshIds(shapes: readonly WorkplaneShape
       if (body) next.insertFor = { ...shape.insertFor, body };
       else delete next.insertFor;
     }
-    for (const key of ["vasePartOf", "surfaceFillOf", "gridfinityKeyOf", "gridfinityClipOf"] as const) {
+    for (const key of ["vasePartOf", "surfaceFillOf", "gridfinityKeyOf", "gridfinityClipOf", "gridfinityLabelOf"] as const) {
       if (shape[key] === undefined) continue;
       const owner = ids.get(shape[key]!);
       if (owner) next[key] = owner;

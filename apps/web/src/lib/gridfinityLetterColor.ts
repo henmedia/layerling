@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import { normalizeHexColor } from "@/lib/coloredImport";
-import { GRIDFINITY_LABEL_TEXT_HEIGHT, GRIDFINITY_LABEL_TEXT_SINK, gridfinityLabelTextGiven, gridfinityPlan, normalizeGridfinityType, type GridfinityLabelLetters, type GridfinityShapeFields } from "@/lib/gridfinityGeometry";
+import { GRIDFINITY_LABEL_TEXT_HEIGHT, GRIDFINITY_LABEL_TEXT_SINK, gridfinityHasLabelText, gridfinityLabelTextGiven, gridfinityPlan, normalizeGridfinityType, type GridfinityLabelLetters, type GridfinityShapeFields } from "@/lib/gridfinityGeometry";
 import { gridfinityLabelLetters } from "@/lib/gridfinityLabelText";
 import { pointInPolygon, type PlanePoint } from "@/lib/sketchContainment";
 import type { MeshData, Vec3 } from "@/lib/editorMeshCore";
@@ -27,6 +27,15 @@ export function gridfinityLabelColor(shape: WorkplaneShape) {
   if (shape.kind !== "gridfinity" || shape.hole || normalizeGridfinityType(shape.gridfinityType) === "baseplate" || !gridfinityLabelTextGiven(shape)) return undefined;
   const color = normalizeHexColor(shape.gridfinityLabelColor);
   return color !== normalizeHexColor(shape.color) ? color : undefined;
+}
+
+/**
+ * That colour only when a shelf of the bin really carries letters: with a slot in every lettered shelf (#2509) the
+ * letters go on the labels printed apart, and the bin must not ask the slicer for a filament it has no use for.
+ */
+export function gridfinityBuiltLabelColor(shape: WorkplaneShape) {
+  const color = gridfinityLabelColor(shape);
+  return color && gridfinityHasLabelText({ ...shape, width: shapeWidth(shape), depth: shapeDepth(shape) }) ? color : undefined;
 }
 
 /**

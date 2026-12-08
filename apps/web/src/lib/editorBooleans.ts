@@ -15,7 +15,7 @@ import { sphereTessellation } from "@/lib/sphereTessellation";
 import { roundSideCount } from "@/lib/roundSideCount";
 import { regularPolygonFootprintScale } from "@/lib/regularPolygonFootprint";
 import { groupDisplayMergeable, groupShowsPartColors } from "@/lib/groupColors";
-import { gridfinityLabelColor, gridfinityLetterMeshes } from "@/lib/gridfinityLetterColor";
+import { gridfinityBuiltLabelColor, gridfinityLabelColor, gridfinityLetterMeshes } from "@/lib/gridfinityLetterColor";
 import { acceleratedRaycast, computeBoundsTree } from "three-mesh-bvh";
 import { findPatternPeriod, patternCopies, PATTERN_PERIOD_MIN, type StretchFill, type StretchOptions } from "@/lib/stretchPattern";
 import { groupCanKeepParts, groupedContentScale, groupedPartSizeScale, scaleGroupedVertices, type GroupPartPlacement } from "@/lib/groupScale";
@@ -2189,7 +2189,7 @@ export function exportColorOrder(source: readonly WorkplaneShape[]): string[] {
       return;
     }
     add(shape.color);
-    add(gridfinityLabelColor(shape));
+    add(gridfinityBuiltLabelColor(shape));
     shape.paint?.forEach((stroke) => add(stroke.color));
   };
   visibleExportShapes(source).visible.forEach(visit);
@@ -2210,7 +2210,7 @@ export function resolvedExportColor(shape: WorkplaneShape | undefined): string |
 
 /** Whether a body goes into a file with a colour per face: paint, Gridfinity letters, or a group of several colours. */
 function hasOwnFaceColors(shape: WorkplaneShape): boolean {
-  if (shape.paint?.length || gridfinityLabelColor(shape)) return true;
+  if (shape.paint?.length || gridfinityBuiltLabelColor(shape)) return true;
   if (!showsOwnPartColors(shape)) return false;
   const colors = new Set<string>();
   collectPartColors(shape, colors, true);
@@ -2223,7 +2223,7 @@ function hasOwnFaceColors(shape: WorkplaneShape): boolean {
  */
 function collectPartColors(shape: WorkplaneShape, into: Set<string>, paint = false) {
   (shape.groupedShapes ?? []).filter((part) => !part.hole && !part.hidden).forEach((part) => {
-    const letters = gridfinityLabelColor(part);
+    const letters = gridfinityBuiltLabelColor(part);
     if (letters) into.add(letters);
     if (showsOwnPartColors(part)) collectPartColors(part, into, paint);
     else {
