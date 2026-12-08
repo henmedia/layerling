@@ -332,6 +332,8 @@ Daha fazla bilgi: [Gruplama](chapter:solids-and-holes#grouping)
 
 Grup veya paket kilitlidir ya da şekli kilitlidir (ayarların üstündeki asma kilit veya kalkan yanıyordur ve tutamaçların yanında bir kilit görünür). Kilidi [[Ctrl]]+[[L]] (şekil kilidi için [[Ctrl]]+[[Shift]]+[[L]]) ile açın ya da ayarlardaki veya nesne listesindeki kilit ya da kalkana tıklayın; ardından {{ui:editor.tool.ungroup}} ([[Ctrl]]+[[Shift]]+[[G]]) ve {{ui:inspector.separateParts}} yeniden çalışır.
 
+Bir grubu bölme, ölçeklendirme veya düzenleme işlemi içindeki bir parçanın adını veren bir mesajla reddedilirse o parçanın şekli kilitlidir (nesne listesinde grubu genişlettiğinizde kalkanı görünür). Grubu seçip [[Ctrl]]+[[Shift]]+[[L]] tuşlarına basın veya kalkanına tıklayın; grup ve içindeki tüm şekil kilitli parçalar tek seferde açılır.
+
 Daha fazla bilgi: [Gruplama](chapter:solids-and-holes#grouping)
 
 ### Bir grup içindeki tek bir parçayı nasıl değiştiririm?

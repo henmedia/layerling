@@ -39,6 +39,49 @@ describe("the shape lock in the object list (#1277)", () => {
     const markup = renderToStaticMarkup(createElement(ObjectListPanel, props([box("free")], { onToggleShapeLock: undefined })));
     expect(markup).not.toContain('data-testid="outliner-shape-lock"');
   });
+
+  it("lights up the shield on a group with an inner shape-locked part and marks locked children when expanded (#2517)", () => {
+    (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
+    const innerLocked = box("inner-locked", true);
+    const innerFree = box("inner-free");
+    const nestedGroup: WorkplaneShape = {
+      ...box("nested-group"),
+      groupedShapes: [box("deep-locked", true), box("deep-free")],
+    };
+    const outerGroup: WorkplaneShape = {
+      ...box("outer-group"),
+      groupedShapes: [innerLocked, innerFree, nestedGroup],
+    };
+
+    // Read-only list still shows the active shield on the group holding an inner lock.
+    const readonlyMarkup = renderToStaticMarkup(createElement(ObjectListPanel, props([outerGroup], { onToggleShapeLock: undefined })));
+    expect(readonlyMarkup).toContain('data-testid="outliner-shape-lock"');
+    expect(readonlyMarkup).toContain('aria-pressed="true"');
+
+    // Interactive expand: locked child and nested group holding a locked part both get a child shield; unlocked child does not.
+    const host = document.createElement("div");
+    document.body.appendChild(host);
+    const root = createRoot(host);
+    try {
+      act(() => root.render(createElement(ObjectListPanel, props([outerGroup]))));
+      const groupShield = host.querySelector<HTMLButtonElement>('[data-testid="outliner-shape-lock"]')!;
+      expect(groupShield.getAttribute("aria-pressed")).toBe("true");
+      expect(groupShield.classList.contains("active-locked")).toBe(true);
+
+      const expandBtn = host.querySelector<HTMLButtonElement>(".outliner-expand-toggle")!;
+      act(() => expandBtn.click());
+
+      const childItems = [...host.querySelectorAll<HTMLLIElement>(".outliner-child-item")];
+      expect(childItems).toHaveLength(3);
+      const childByName = (name: string) => childItems.find((li) => li.querySelector(".outliner-child-name")?.textContent === name)!;
+      expect(childByName("inner-locked").querySelector('[data-testid="outliner-child-shape-lock"]')).not.toBeNull();
+      expect(childByName("nested-group").querySelector('[data-testid="outliner-child-shape-lock"]')).not.toBeNull();
+      expect(childByName("inner-free").querySelector('[data-testid="outliner-child-shape-lock"]')).toBeNull();
+    } finally {
+      act(() => root.unmount());
+      host.remove();
+    }
+  });
 });
 
 describe("the arrow keys on the grip of the object list (#1277)", () => {

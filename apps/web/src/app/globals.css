@@ -18467,7 +18467,8 @@ button.outliner-swatch:focus-visible {
 .outliner-children-list {
   list-style: none;
   margin: 0;
-  padding: 2px 8px 6px 36px;
+  padding-block: 2px 6px;
+  padding-inline: 36px 8px;
   background: rgba(245, 240, 232, 0.4);
   border-top: 1px dashed #ede6da;
 }
@@ -18497,6 +18498,14 @@ button.outliner-swatch:focus-visible {
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+}
+
+.outliner-child-shape-lock {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  color: #c05621;
 }
 
 /* Dark mode for outliner */
@@ -18643,6 +18652,10 @@ html[data-theme="dark"] .outliner-children-list {
 
 html[data-theme="dark"] .outliner-child-name {
   color: #cbd5e0;
+}
+
+html[data-theme="dark"] .outliner-child-shape-lock {
+  color: #ed8936;
 }
 
 html[data-theme="dark"] .outliner-child-item.opens-group:hover,

@@ -2331,6 +2331,7 @@ export const MESSAGES_RU: Partial<Record<MessageKey, string>> = {
   "status.objectLocked": "Объект заблокирован",
   "status.groupLocked": "Заблокированную деталь нельзя сгруппировать или связать. Разблокируйте её клавишами Ctrl+L или заблокируйте только форму клавишами Ctrl+Shift+L: такую деталь всё ещё можно группировать",
   "status.shapeLockRefused": "Форма заблокирована: её можно перемещать и поворачивать, но не изменять (Ctrl+Shift+L снимает блокировку)",
+  "status.shapeLockRefusedInner": "Форма детали «{name}» внутри этой группы заблокирована: её можно перемещать и поворачивать, но не изменять (Ctrl+Shift+L снимает блокировку)",
   "status.shapeLockHeld": "У «{name}» заблокирована форма: размер, настройки и имя остаются прежними",
   "status.selectionToHole": "Выделение превращено в отверстие",
   "status.selectionTransparent": "Выделение сделано прозрачным",

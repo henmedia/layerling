@@ -2322,6 +2322,7 @@ export const MESSAGES_FR: Partial<Record<MessageKey, string>> = {
   "status.objectLocked": "Objet verrouillé",
   "status.groupLocked": "Une pièce verrouillée ne peut pas être groupée ni liée. Déverrouillez-la avec Ctrl+L, ou verrouillez seulement sa forme avec Ctrl+Shift+L : cette pièce peut encore être groupée",
   "status.shapeLockRefused": "La forme est verrouillée : elle peut être déplacée et tournée, mais pas modifiée (Ctrl+Shift+L la déverrouille)",
+  "status.shapeLockRefusedInner": "La forme de « {name} » dans ce groupe est verrouillée : elle peut être déplacée et tournée, mais pas modifiée (Ctrl+Shift+L la déverrouille)",
   "status.shapeLockHeld": "La forme de « {name} » est verrouillée : sa taille, ses réglages et son nom restent tels quels",
   "status.selectionToHole": "Sélection modifiée en trou",
   "status.selectionTransparent": "Sélection modifiée pour être transparente",

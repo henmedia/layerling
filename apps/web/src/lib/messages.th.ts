@@ -2320,6 +2320,7 @@ export const MESSAGES_TH: Partial<Record<MessageKey, string>> = {
   "status.objectLocked": "ล็อกชิ้นงานแล้ว",
   "status.groupLocked": "ชิ้นส่วนที่ล็อกไว้จัดกลุ่มหรือมัดไม่ได้ ปลดล็อกด้วย Ctrl+L หรือล็อกเฉพาะรูปทรงด้วย Ctrl+Shift+L: ชิ้นส่วนนั้นยังจัดกลุ่มได้",
   "status.shapeLockRefused": "รูปทรงถูกล็อกไว้: ย้ายและหมุนได้ แต่แก้ไขไม่ได้ (Ctrl+Shift+L ปลดล็อก)",
+  "status.shapeLockRefusedInner": "รูปทรงของ \"{name}\" ในกลุ่มนี้ถูกล็อกอยู่: ย้ายและหมุนได้ แต่แก้ไขไม่ได้ (Ctrl+Shift+L ปลดล็อก)",
   "status.shapeLockHeld": "\"{name}\" ล็อกรูปทรงไว้: ขนาด การตั้งค่า และชื่อจะคงเดิม",
   "status.selectionToHole": "เปลี่ยนส่วนที่เลือกเป็นรูแล้ว",
   "status.selectionTransparent": "เปลี่ยนส่วนที่เลือกเป็นแบบโปร่งใสแล้ว",

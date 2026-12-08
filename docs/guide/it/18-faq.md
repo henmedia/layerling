@@ -338,6 +338,8 @@ Per saperne di più: [Raggruppare](chapter:solids-and-holes#raggruppare)
 
 Il gruppo o il fascio è bloccato, oppure è bloccata la sua forma (il lucchetto o lo scudo in alto nelle impostazioni è acceso e vicino alle maniglie compare un lucchetto). Sbloccalo con [[Ctrl]]+[[L]] (o [[Ctrl]]+[[Shift]]+[[L]] per il blocco della forma), oppure fai clic sul lucchetto o sullo scudo nelle impostazioni o nell'elenco oggetti; poi {{ui:editor.tool.ungroup}} ([[Ctrl]]+[[Shift]]+[[G]]) e {{ui:inspector.separateParts}} funzionano di nuovo.
 
+Se dividere, scalare o modificare un gruppo viene rifiutato con un messaggio che indica il nome di una parte interna, quella parte ha la forma bloccata (il suo scudo compare aprendo il gruppo nella lista oggetti). Seleziona il gruppo e premi [[Ctrl]]+[[Shift]]+[[L]] oppure clicca sul suo scudo per sbloccare in una sola volta il gruppo e tutte le parti bloccate al suo interno.
+
 Per saperne di più: [Raggruppare](chapter:solids-and-holes#raggruppare)
 
 ### Come modifico una parte all’interno di un gruppo?

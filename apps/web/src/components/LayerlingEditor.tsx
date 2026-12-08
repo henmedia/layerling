@@ -7,7 +7,7 @@ import { watchAutoTitles } from "@/lib/autoButtonTitles";
 import { deleteSketchDraft, loadSketchDraft, saveSketchDraft, sketchHasWork, type SketchDraft } from "@/lib/sketchDraftStore";
 import { normalizeNarrowStart, normalizeSlopeCurve, normalizeSlopeFrom, normalizeSlopeSide, shapeSupportsNarrow, shapeSupportsSlope } from "@/lib/slopeAlong";
 import { AlertTriangle, X } from "lucide-react";
-import { bodyLocked, groupHeld, holdsShapeLock, patchFitsShapeLock, shapeLockBroken } from "@/lib/shapeLock";
+import { bodyLocked, clearShapeLock, firstInnerShapeLocked, groupHeld, holdsShapeLock, patchFitsShapeLock, shapeLockBroken, shouldLockSelectionShape } from "@/lib/shapeLock";
 import { SHAPE_FINISHES, isShapeFinish } from "@/lib/shapeFinish";
 import { useSelectionSets } from "@/components/workplane/useSelectionSets";
 import { readSelectionSets } from "@/lib/selectionSets";
@@ -1527,14 +1527,27 @@ function rebuiltParametricShape(shape: WorkplaneShape, patch: Partial<WorkplaneS
   });
 }
 
+/** Why a body-editing tool refused a selection: padlock first, direct shape lock next, then a shape-locked part inside a group (#2517). */
+function bodyLockRefusalMessage(shapes: readonly WorkplaneShape[]): string {
+  if (shapes.some((shape) => shape.locked)) return t("status.objectLocked");
+  if (shapes.some((shape) => shape.shapeLocked)) return t("status.shapeLockRefused");
+  const inner = shapes.map(firstInnerShapeLocked).find(Boolean);
+  return inner
+    ? t("status.shapeLockRefusedInner", { name: displayShapeName(inner) })
+    : t("status.shapeLockRefused");
+}
+
 /** A change from the settings panel on one shape, as `updateShape` makes it - and the two gears of "Fit module" (#645). */
 function shapeWithInspectorPatch(shape: WorkplaneShape, cleanedPatch: Partial<WorkplaneShape>, bakeTransform = false) {
+  // Unlocking the shape (#2517) clears every shape lock nested inside a group too.
+  const base = cleanedPatch.shapeLocked === false ? clearShapeLock(shape) : shape;
+  const patch = cleanedPatch.shapeLocked === false ? { ...cleanedPatch, shapeLocked: undefined } : cleanedPatch;
   // Ein Bauwert an einem gedrehten Koerper heisst: neu bauen, nicht
   // das Netz verbiegen. Ein Zug am Anfasser trifft dagegen nur den
   // Rahmen und laesst das gebackene Netz in Ruhe.
-  const neugebaut = patchTouchesBodyParameters(cleanedPatch) ? rebuiltParametricShape(shape, cleanedPatch) : null;
-  const patched = neugebaut ?? { ...shape, ...textShrinkPatch(shape, curvedTextPatch(shape, heightPatchKeepingBase(shape, cleanedPatch))) };
-  const canonicalBase = canonicalizeShape("hole" in cleanedPatch ? withHoleMode(patched, Boolean(cleanedPatch.hole), colorForParts(patched, cleanedPatch.color)) : patched);
+  const neugebaut = patchTouchesBodyParameters(patch) ? rebuiltParametricShape(base, patch) : null;
+  const patched = neugebaut ?? { ...base, ...textShrinkPatch(base, curvedTextPatch(base, heightPatchKeepingBase(base, patch))) };
+  const canonicalBase = canonicalizeShape("hole" in patch ? withHoleMode(patched, Boolean(patch.hole), colorForParts(patched, patch.color)) : patched);
   return bakeTransform ? canonicalizeShape(bakeShapeTransformIntoMesh(canonicalBase)) : canonicalBase;
 }
 
@@ -4809,7 +4822,7 @@ export function LayerlingEditor({
   const refuseBodyLockedSelection = useCallback(() => {
     if (refuseLockedSelection()) return true;
     if (!selectedShapes.some(holdsShapeLock)) return false;
-    setNotice(t("status.shapeLockRefused"));
+    setNotice(bodyLockRefusalMessage(selectedShapes));
     return true;
   }, [refuseLockedSelection, selectedShapes, setNotice]);
   // A group of locked shape is not taken apart; a group merely holding such a part is, and the part keeps its lock.
@@ -6281,7 +6294,7 @@ export function LayerlingEditor({
       return;
     }
     if (bodyLocked(selectedShape)) {
-      setNotice(t("status.objectLocked"));
+      setNotice(bodyLockRefusalMessage([selectedShape]));
       return;
     }
     const option = selectedEdgeHistoryOptions.find((candidate) => candidate.id === optionId);
@@ -6332,7 +6345,7 @@ export function LayerlingEditor({
       return;
     }
     if (bodyLocked(selectedShape)) {
-      setNotice(t("status.objectLocked"));
+      setNotice(bodyLockRefusalMessage([selectedShape]));
       return;
     }
     const sourceFingerprint = projectShapesFingerprint([selectedShape]);
@@ -8191,8 +8204,8 @@ export function LayerlingEditor({
   const scaleSelectionByPercent = useCallback((ids: readonly string[], percent: number, mode: ScalePercentSettings["mode"]) => {
     const targets = shapesRef.current.filter((shape) => ids.includes(shape.id) && !bodyLocked(shape));
     if (targets.length === 0) {
-      const held = shapesRef.current.some((shape) => ids.includes(shape.id) && !shape.locked && holdsShapeLock(shape));
-      return { ok: false as const, message: t(held ? "status.shapeLockRefused" : "status.selectShapeFirst") };
+      const picked = shapesRef.current.filter((shape) => ids.includes(shape.id));
+      return { ok: false as const, message: picked.some(bodyLocked) ? bodyLockRefusalMessage(picked) : t("status.selectShapeFirst") };
     }
     const result = scaleShapesByPercent(targets, percent, mode, (shape) => shapeDimensionLimit(workspaceSettingsRef.current, shape.kind, 1000));
     if (!result.ok) {
@@ -10367,7 +10380,7 @@ export function LayerlingEditor({
     };
     const targets = (only ?? selectedShapes).filter((shape) => !isNonSolidShape(shape));
     if (!targets.some((shape) => !shape.hole)) return fail(t("flexi.error.needsBody"));
-    if (targets.some((shape) => bodyLocked(shape))) return fail(t("status.objectLocked"));
+    if (targets.some((shape) => bodyLocked(shape))) return fail(bodyLockRefusalMessage(targets));
     const options = normalizeFlexiOptions(given);
     const sourceFingerprint = projectShapesFingerprint(shapesRef.current);
     const sourceProjectId = projectInfoRef.current.projectId;
@@ -10612,7 +10625,7 @@ export function LayerlingEditor({
     // The pockets, the hinge's knuckles, the click bumps' dimples, a finger notch, a screw lid's thread (outside or in the
     // opening) a bayonet's lugs and a slide-in lid's grooves go into the body, so it must be free to change and one body.
     const changesBody = options.magnets || options.cornerScrews || options.hinge || options.latches > 0 || options.clickBumps || options.handle === "notch" || options.type === "screw" || options.type === "screwIn" || options.type === "bayonet" || options.type === "slide";
-    if (changesBody && targets.some((shape) => bodyLocked(shape))) return fail(t("status.objectLocked"));
+    if (changesBody && targets.some((shape) => bodyLocked(shape))) return fail(bodyLockRefusalMessage(targets));
     if (changesBody && targets.some((shape) => shape.groupOperation === "bundle")) return fail(t("lid.error.magnetsBundle"));
     const sourceFingerprint = projectShapesFingerprint(shapesRef.current);
     const sourceProjectId = projectInfoRef.current.projectId;
@@ -12070,7 +12083,7 @@ export function LayerlingEditor({
     };
     const patch = lidNeckFitPatch(target, standard);
     if (!patch) return fail(t("lid.error.neckFitShape"));
-    if (bodyLocked(target)) return fail(t("status.objectLocked"));
+    if (bodyLocked(target)) return fail(bodyLockRefusalMessage([target]));
     const sourceFingerprint = projectShapesFingerprint(shapesRef.current);
     const sourceProjectId = projectInfoRef.current.projectId;
     const changed = () => projectInfoRef.current.projectId !== sourceProjectId || projectShapesFingerprint(shapesRef.current) !== sourceFingerprint;
@@ -12757,9 +12770,9 @@ export function LayerlingEditor({
     }
     if (refuseLockedSelection()) return;
     const selected = new Set(selectedIds);
-    const shouldLock = selectedShapes.some((shape) => !shape.shapeLocked);
+    const shouldLock = shouldLockSelectionShape(selectedShapes);
     commitShapes(
-      shapes.map((shape) => (selected.has(shape.id) ? { ...shape, shapeLocked: shouldLock || undefined } : shape)),
+      shapes.map((shape) => (selected.has(shape.id) ? (shouldLock ? { ...shape, shapeLocked: true } : clearShapeLock(shape)) : shape)),
       selectedIds,
       shouldLock ? t("status.shapeLockOn") : t("status.shapeLockOff"),
     );
@@ -12786,13 +12799,13 @@ export function LayerlingEditor({
   const toggleShapeLockOfShapeById = useCallback((id: string) => {
     const target = shapes.find((s) => s.id === id);
     if (!target) return;
-    const shouldLock = !target.shapeLocked;
+    const shouldLock = !holdsShapeLock(target);
     if (shouldLock && target.locked) {
       setNotice(t("status.objectLocked"));
       return;
     }
     commitShapes(
-      shapes.map((s) => (s.id === id ? { ...s, shapeLocked: shouldLock || undefined } : s)),
+      shapes.map((s) => (s.id === id ? (shouldLock ? { ...s, shapeLocked: true } : clearShapeLock(s)) : s)),
       selectedIds,
       shouldLock ? t("status.shapeLockOn") : t("status.shapeLockOff"),
     );
@@ -14732,13 +14745,17 @@ export function LayerlingEditor({
     surfaceRegionDrawRequestRef.current += 1;
     setSurfaceRegionDraw(null);
     const current = selectedShape;
+    if (bodyLocked(current)) {
+      setNotice(bodyLockRefusalMessage([current]));
+      return;
+    }
     if (surfaceFacePick?.shapeId === current.id && surfaceFacePick.edgeAngle === edgeAngle) {
       setSurfaceFacePick({ ...surfaceFacePick, faces, review });
       return;
     }
     const source = canChangeSurfaceTexture(current) ? shapeUnderSurfaceTexture(current) : canTextureSurface(current) ? current : null;
     if (!source) {
-      setNotice(t(current.locked ? "status.objectLocked" : current.surfaceTexture ? "status.alreadyTextured" : "status.selectOneToTexture"));
+      setNotice(t(current.surfaceTexture ? "status.alreadyTextured" : "status.selectOneToTexture"));
       return;
     }
     if (deleteFaceTool && !deleteFaceTool.busy) setDeleteFaceTool(null);
@@ -14773,9 +14790,13 @@ export function LayerlingEditor({
     }
     if (selectedShapes.length !== 1 || !selectedShape) return;
     const current = selectedShape;
+    if (bodyLocked(current)) {
+      setNotice(bodyLockRefusalMessage([current]));
+      return;
+    }
     const source = canChangeSurfaceTexture(current) ? shapeUnderSurfaceTexture(current) : canTextureSurface(current) ? current : null;
     if (!source) {
-      setNotice(t(current.locked ? "status.objectLocked" : current.surfaceTexture ? "status.alreadyTextured" : "status.selectOneToTexture"));
+      setNotice(t(current.surfaceTexture ? "status.alreadyTextured" : "status.selectOneToTexture"));
       return;
     }
     if (deleteFaceTool && !deleteFaceTool.busy) setDeleteFaceTool(null);
@@ -15622,7 +15643,7 @@ export function LayerlingEditor({
       return { ok: false as const, message };
     };
     const targets = (only ?? selectedShapes).filter((shape) => !isNonSolidShape(shape));
-    if (targets.some((shape) => bodyLocked(shape))) return fail(t("status.objectLocked"));
+    if (targets.some((shape) => bodyLocked(shape))) return fail(bodyLockRefusalMessage(targets));
     const sourceFingerprint = projectShapesFingerprint(shapesRef.current);
     const sourceProjectId = projectInfoRef.current.projectId;
     setNotice(t("status.lofting"), true);
@@ -15695,7 +15716,7 @@ export function LayerlingEditor({
     };
     const targets = (only ?? selectedShapes).filter((shape) => !isNonSolidShape(shape));
     if (!targets.length) return fail(t("status.cookieCutterNeedsShape"));
-    if (targets.some((shape) => bodyLocked(shape))) return fail(t("status.objectLocked"));
+    if (targets.some((shape) => bodyLocked(shape))) return fail(bodyLockRefusalMessage(targets));
     const options = normalizeCookieCutterOptions(given);
     const sourceFingerprint = projectShapesFingerprint(shapesRef.current);
     const sourceProjectId = projectInfoRef.current.projectId;
@@ -16042,7 +16063,7 @@ export function LayerlingEditor({
     if (refused) return refuseOpenGroupStep(refused);
     const group = shapesRef.current.find((shape) => shape.id === groupId);
     if (!group?.groupedShapes?.length) return refuseOpenGroupStep(t("status.selectGroupFirst"));
-    if (groupHeld(group)) return refuseOpenGroupStep(t("status.objectLocked"));
+    if (groupHeld(group)) return refuseOpenGroupStep(bodyLockRefusalMessage([group]));
     const wanted = new Set(shapeIds.filter((id) => id !== groupId));
     const added = shapesRef.current.filter((shape) => wanted.has(shape.id));
     if (!added.length || added.length !== wanted.size) return refuseOpenGroupStep(t("status.selectShapeFirst"));
@@ -16088,7 +16109,7 @@ export function LayerlingEditor({
     if (refused) return refuseOpenGroupStep(refused);
     const group = shapesRef.current.find((shape) => shape.id === groupId);
     if (!group?.groupedShapes?.length) return refuseOpenGroupStep(t("status.selectGroupFirst"));
-    if (groupHeld(group)) return refuseOpenGroupStep(t("status.objectLocked"));
+    if (groupHeld(group)) return refuseOpenGroupStep(bodyLockRefusalMessage([group]));
     const index = group.groupedShapes.findIndex((part) => part.id === partId);
     if (index < 0) return refuseOpenGroupStep(t("status.groupChanged"));
     const parts = restoreGroupedChildren(group);
@@ -16177,7 +16198,7 @@ export function LayerlingEditor({
   const setHullKeepHoles = useCallback(async (hullId: string, keepHoles: boolean): Promise<{ ok: true; hull: WorkplaneShape } | { ok: false; message: string }> => {
     const hull = shapesRef.current.find((shape) => shape.id === hullId);
     if (!hull || hull.groupOperation !== "hull" || !hull.groupedShapes?.length) return { ok: false, message: t("status.hullNeedsShapes") };
-    if (bodyLocked(hull)) return { ok: false, message: t("status.objectLocked") };
+    if (bodyLocked(hull)) return { ok: false, message: bodyLockRefusalMessage([hull]) };
     if (Boolean(hull.hullKeepHoles) === keepHoles) return { ok: true, hull };
     const sourceFingerprint = projectShapesFingerprint(shapesRef.current);
     const sourceProjectId = projectInfoRef.current.projectId;
@@ -16208,7 +16229,7 @@ export function LayerlingEditor({
       const group = shapesRef.current.find((shape) => shape.id === groupId);
       if (!group || !group.groupedShapes?.length) return;
       if (bodyLocked(group) || groupHeld(group)) {
-        setNotice(t("status.objectLocked"));
+        setNotice(bodyLockRefusalMessage([group]));
         return;
       }
       const sourceFingerprint = projectShapesFingerprint(shapesRef.current);
@@ -16323,7 +16344,7 @@ export function LayerlingEditor({
       return;
     }
     if (!canWrapAroundCylinder(selectedShape)) {
-      setNotice(t(bodyLocked(selectedShape) ? "status.objectLocked" : selectedShape.cylinderWrap ? "status.alreadyWrapped" : "status.selectOneToWrap"));
+      setNotice(bodyLocked(selectedShape) ? bodyLockRefusalMessage([selectedShape]) : t(selectedShape.cylinderWrap ? "status.alreadyWrapped" : "status.selectOneToWrap"));
       return;
     }
     const wrapped = cylinderWrappedShape(selectedShape, diameter, inward, fullCircle);
@@ -16422,7 +16443,7 @@ export function LayerlingEditor({
       return;
     }
     if (bodyLocked(selectedShape)) {
-      setNotice(t("status.objectLocked"));
+      setNotice(bodyLockRefusalMessage([selectedShape]));
       return;
     }
     setAlignMode(false);
@@ -16449,7 +16470,7 @@ export function LayerlingEditor({
       return;
     }
     if (bodyLocked(target)) {
-      setNotice(t("status.objectLocked"));
+      setNotice(bodyLockRefusalMessage([target]));
       return;
     }
     if (!canTakeAnyRotationAsZero(target)) return;
@@ -16497,7 +16518,7 @@ export function LayerlingEditor({
    */
   const makeSurfaceTexture = useCallback(async (current: WorkplaneShape, settings: SurfaceTextureSettings, layers: readonly SurfaceTextureSettings[] = []): Promise<SurfaceTextureMade | string> => {
     // A texture makes the body again: not one that is locked or keeps its shape, nor a group holding such a part.
-    if (bodyLocked(current)) return t("status.objectLocked");
+    if (bodyLocked(current)) return bodyLockRefusalMessage([current]);
     // A texture is changed by making it again on the body under it, where the textured body stands now.
     const under = canChangeSurfaceTexture(current) ? shapeUnderSurfaceTexture(current) : null;
     if (!under && !canTextureSurface(current)) {
@@ -16627,7 +16648,7 @@ export function LayerlingEditor({
     }
     const targets = selectedShapes.filter((shape) => !bodyLocked(shape) && (canChangeSurfaceTexture(shape) || canTextureSurface(shape)));
     if (!targets.length) {
-      setNotice(t(selectedShapes.some(bodyLocked) ? "status.objectLocked" : "status.surfacePasteNoBody"));
+      setNotice(selectedShapes.some(bodyLocked) ? bodyLockRefusalMessage(selectedShapes) : t("status.surfacePasteNoBody"));
       return;
     }
     const before = shapesRef.current;
@@ -16676,11 +16697,11 @@ export function LayerlingEditor({
     }
     let scene = shapesRef.current;
     const back = new Map<string, string>();
-    let locked = false;
+    const locked: WorkplaneShape[] = [];
     let pattern = "";
     for (const shape of textured) {
       if (bodyLocked(shape)) {
-        locked = true;
+        locked.push(shape);
         continue;
       }
       const under = shapeUnderSurfaceTexture(shape);
@@ -16690,7 +16711,7 @@ export function LayerlingEditor({
       pattern = surfacePatternLabel(shape.surfaceTexture?.pattern ?? "knurl");
     }
     if (!back.size) {
-      setNotice(t(locked ? "status.objectLocked" : "status.alreadyTextured"));
+      setNotice(locked.length ? bodyLockRefusalMessage(locked) : t("status.alreadyTextured"));
       return;
     }
     const selection = selectedShapes.map((shape) => back.get(shape.id) ?? shape.id);
@@ -17569,7 +17590,7 @@ export function LayerlingEditor({
       return;
     }
     if (bodyLocked(selectedShape)) {
-      setNotice(t("status.objectLocked"));
+      setNotice(bodyLockRefusalMessage([selectedShape]));
       return;
     }
     if (separatesBySketch(selectedShape)) {
@@ -18511,14 +18532,15 @@ export function LayerlingEditor({
         if (target.locked && params.locked !== false) {
           throw new Error("Unlock the object before updating it, or pass locked: false");
         }
-        // Lock shape (#1277): where it stands and how it turns may change, nothing else - unless the call unlocks the shape too.
-        const unlocksShapeFully = params.shapeLocked === false && target.shapeLocked && !target.groupedShapes?.some(holdsShapeLock);
-        if (holdsShapeLock(target) && !unlocksShapeFully) {
+        // Lock shape (#1277, #2517): where it stands and how it turns may change, nothing else - unless the call unlocks the shape (and any locked parts inside it) too.
+        const unlocksShape = params.shapeLocked === false;
+        if (holdsShapeLock(target) && !unlocksShape) {
           const refused = Object.keys(params).filter((key) => params[key] !== undefined && !MCP_SHAPE_LOCK_PARAMS.has(key));
           if (refused.length) {
-            throw new Error(target.shapeLocked
-              ? `The shape of this object is locked: it can be moved and turned, but ${refused.join(", ")} would change it. Pass shapeLocked: false to change it.`
-              : `This group holds a part whose shape is locked: it can be moved and turned, but ${refused.join(", ")} would change that part. Unlock the part's shape first.`);
+            const inner = !target.shapeLocked ? firstInnerShapeLocked(target) : null;
+            throw new Error(inner
+              ? `This group holds "${displayShapeName(inner)}" whose shape is locked: it can be moved and turned, but ${refused.join(", ")} would change it. Pass shapeLocked: false to unlock the group and its parts.`
+              : `The shape of this object is locked: it can be moved and turned, but ${refused.join(", ")} would change it. Pass shapeLocked: false to change it.`);
           }
         }
         const patch: ShapeUpdatePatch = {};
@@ -18800,10 +18822,11 @@ export function LayerlingEditor({
           : { ...shape, rotationPivot: pivotRequest ? shapePivotFromWorld(shape, pivotRequest) : undefined };
         const nextShapes = currentShapes().map((shape) => {
           if (shape.id !== target.id) return shape;
+          const base = params.shapeLocked === false ? clearShapeLock(shape) : shape;
           const sauber = cleanShapePatch(patch);
-          const neugebaut = patchTouchesBodyParameters(sauber) ? rebuiltParametricShape(shape, sauber) : null;
+          const neugebaut = patchTouchesBodyParameters(sauber) ? rebuiltParametricShape(base, sauber) : null;
           if (neugebaut) return withPivotRequest(neugebaut);
-          const merged = { ...shape, ...textShrinkPatch(shape, curvedTextPatch(shape, heightPatchKeepingBase(shape, sauber))) };
+          const merged = { ...base, ...textShrinkPatch(base, curvedTextPatch(base, heightPatchKeepingBase(base, sauber))) };
           // Solid/hole goes through the same rule as the inspector: a mixed group keeps its parts' own state.
           const patched = typeof sauber.hole === "boolean" ? withHoleMode(merged, sauber.hole, colorForParts(merged, sauber.color)) : merged;
           const width = shapeWidth(patched);
@@ -25241,10 +25264,10 @@ export function LayerlingEditor({
     }
     const allHoles = selectedShapes.every((shape) => shape.hole);
     const allLocked = selectedShapes.every((shape) => shape.locked);
-    // Lock shape (#1277): the selection still moves, turns and groups, but nothing reshapes, deletes or takes it apart.
+    // Lock shape (#1277, #2517): the selection still moves, turns and groups, but nothing reshapes, deletes or takes it apart.
     const bodyHeld = selectionLocked || selectedShapes.some(holdsShapeLock);
     const groupsHeld = selectionLocked || selectedShapes.some(groupHeld);
-    const allShapeLocked = selectedShapes.every((shape) => shape.shapeLocked);
+    const willLockShape = shouldLockSelectionShape(selectedShapes);
     const single = selectedShapes.length === 1 ? selectedShapes[0] : null;
     const items: ShapeContextMenuItem[] = [
       { key: "duplicate", label: t("common.duplicate"), shortcut: "Ctrl+D", onSelect: duplicateSelected },
@@ -25331,7 +25354,7 @@ export function LayerlingEditor({
       { key: "hide", label: t("contextMenu.hide"), shortcut: "Ctrl+H", separated: true, onSelect: toggleHidden },
       { key: "hideOthers", label: t("contextMenu.hideOthers"), onSelect: () => { hideOthers(); } },
       { key: "lock", label: t(allLocked ? "contextMenu.unlock" : "contextMenu.lock"), shortcut: "Ctrl+L", onSelect: toggleLocked },
-      ...(selectionLocked ? [] : [{ key: "lockShape", label: t(allShapeLocked ? "contextMenu.unlockShape" : "contextMenu.lockShape"), shortcut: "Ctrl+Shift+L", onSelect: toggleShapeLocked }]),
+      ...(selectionLocked ? [] : [{ key: "lockShape", label: t(willLockShape ? "contextMenu.lockShape" : "contextMenu.unlockShape"), shortcut: "Ctrl+Shift+L", onSelect: toggleShapeLocked }]),
       ...(selectionLocked ? [] : [{ key: "carry", label: t("contextMenu.carry"), shortcut: "C", onSelect: startCarry }]),
       ...(selectionLocked ? [] : [{ key: "drop", label: t("contextMenu.drop"), shortcut: "D", onSelect: dropSelectedToWorkplane }]),
       ...(selectionLocked ? [] : [{ key: "ontoPlate", label: t("plates.moveTo"), keepOpen: true, onSelect: () => setShapeContextMenu((current) => current ? { ...current, plateListing: true } : current) }]),

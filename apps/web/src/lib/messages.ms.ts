@@ -2320,6 +2320,7 @@ export const MESSAGES_MS: Partial<Record<MessageKey, string>> = {
   "status.objectLocked": "Objek dikunci",
   "status.groupLocked": "Bahagian yang dikunci tidak boleh dikumpulkan atau digabungkan. Buka kunci dengan Ctrl+L, atau kunci bentuknya sahaja dengan Ctrl+Shift+L: bahagian itu masih boleh dikumpulkan",
   "status.shapeLockRefused": "Bentuk dikunci: boleh dialih dan diputar, tetapi tidak boleh diubah (Ctrl+Shift+L untuk membuka kunci)",
+  "status.shapeLockRefusedInner": "Bentuk \"{name}\" dalam kumpulan ini dikunci: ia boleh dialih dan diputar, tetapi tidak boleh diubah (Ctrl+Shift+L membukanya)",
   "status.shapeLockHeld": "Bentuk “{name}” dikunci: saiz, tetapan dan namanya kekal",
   "status.selectionToHole": "Pilihan ditukar kepada lubang",
   "status.selectionTransparent": "Pilihan ditukar kepada lutsinar",

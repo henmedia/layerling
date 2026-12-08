@@ -2427,6 +2427,7 @@ export const MESSAGES_AR: Partial<Record<MessageKey, string>> = {
   "status.objectLocked": "الجسم مقفل",
   "status.groupLocked": "لا يمكن تجميع جزء مقفل أو حزمه. ألغِ قفله بـ Ctrl+L، أو اقفل شكله فقط بـ Ctrl+Shift+L: يبقى هذا الجزء قابلاً للتجميع",
   "status.shapeLockRefused": "الشكل مقفل: يمكن تحريكه وتدويره، لكن لا يمكن تغييره (Ctrl+Shift+L يفك القفل)",
+  "status.shapeLockRefusedInner": "شكل \"{name}\" داخل هذه المجموعة مقفل: يمكن نقله وتدويره، لكن لا يمكن تغييره (Ctrl+Shift+L يفك قفله)",
   "status.shapeLockHeld": "شكل \"{name}\" مقفل: يبقى حجمه وإعداداته واسمه كما هي",
   "status.selectionToHole": "تم تغيير التحديد إلى ثقب",
   "status.selectionTransparent": "تم تغيير التحديد إلى شفاف",

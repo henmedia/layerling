@@ -2336,6 +2336,7 @@ export const MESSAGES_HE: Partial<Record<MessageKey, string>> = {
   "status.objectLocked": "הגוף נעול",
   "status.groupLocked": "חלק נעול אי אפשר לקבץ או לאגד. יש לבטל את הנעילה עם Ctrl+L, או לנעול רק את הצורה שלו עם Ctrl+Shift+L: חלק כזה עדיין ניתן לקיבוץ",
   "status.shapeLockRefused": "הצורה נעולה: אפשר להזיז ולסובב אותה, אבל לא לשנות (Ctrl+Shift+L מבטל את הנעילה)",
+  "status.shapeLockRefusedInner": "הצורה של \"{name}\" בתוך קבוצה זו נעולה: ניתן להזיז ולסובב אותה, אך לא לשנות (Ctrl+Shift+L מבטל את הנעילה)",
   "status.shapeLockHeld": "ל«{name}» יש צורה נעולה: הגודל, ההגדרות והשם שלו נשארים כמו שהם",
   "status.selectionToHole": "הבחירה הפכה לחור",
   "status.selectionTransparent": "הבחירה הפכה לשקופה",

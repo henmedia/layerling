@@ -338,6 +338,8 @@ Več: [Združevanje v skupino](chapter:telesa-in-luknje#zdruzevanje-v-skupino)
 
 Skupina ali sveženj je zaklenjen ali pa je zaklenjena njegova oblika (ključavnica ali ščit na vrhu nastavitev sveti, ob ročicah pa je ključavnica). Odkleni ga s [[Ctrl]]+[[L]] (ali [[Ctrl]]+[[Shift]]+[[L]] za zaklep oblike) oziroma klikni ključavnico ali ščit v nastavitvah ali na seznamu objektov; nato {{ui:editor.tool.ungroup}} ([[Ctrl]]+[[Shift]]+[[G]]) in {{ui:inspector.separateParts}} spet delujeta.
 
+Če je deljenje, skaliranje ali urejanje skupine zavrnjeno s sporočilom, ki navaja ime dela v njej, ima ta del zaklenjeno obliko (njegov ščit se prikaže, ko skupino razširiš na seznamu objektov). Izberi skupino in pritisni [[Ctrl]]+[[Shift]]+[[L]] ali klikni njen ščit, da hkrati odkleneš skupino in vse dele z zaklenjeno obliko v njej.
+
 Več: [Združevanje v skupino](chapter:telesa-in-luknje#zdruzevanje-v-skupino)
 
 ### Kako spremenim en del znotraj skupine?

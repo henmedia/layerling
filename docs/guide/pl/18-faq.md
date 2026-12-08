@@ -338,6 +338,8 @@ Więcej: [Grupowanie](chapter:solids-and-holes#grupowanie)
 
 Grupa lub pakiet jest zablokowany albo zablokowany jest jego kształt (kłódka lub tarcza na górze ustawień świeci, a przy uchwytach widać kłódkę). Odblokuj go skrótem [[Ctrl]]+[[L]] (albo [[Ctrl]]+[[Shift]]+[[L]] dla blokady kształtu) lub kliknij kłódkę bądź tarczę w ustawieniach lub na liście obiektów; wtedy {{ui:editor.tool.ungroup}} ([[Ctrl]]+[[Shift]]+[[G]]) i {{ui:inspector.separateParts}} znów działają.
 
+Jeśli dzielenie, skalowanie lub edycja grupy zostaje odrzucona z komunikatem podającym nazwę części w środku, ta część ma zablokowany kształt (jej tarcza jest widoczna po rozwinięciu grupy na liście obiektów). Zaznacz grupę i naciśnij [[Ctrl]]+[[Shift]]+[[L]] lub kliknij jej tarczę, aby naraz odblokować grupę i wszystkie zablokowane w niej części.
+
 Więcej: [Grupowanie](chapter:solids-and-holes#grupowanie)
 
 ### Jak zmienić jedną część wewnątrz grupy?

@@ -332,6 +332,8 @@ More: [Grouping](chapter:solids-and-holes#grouping)
 
 The group or bundle is locked, or its shape is locked (the padlock or shield at the top of its settings is lit, and a padlock sits beside the handles). Unlock it with [[Ctrl]]+[[L]] (or [[Ctrl]]+[[Shift]]+[[L]] for the shape lock), or click the padlock or shield in its settings or in the object list; then {{ui:editor.tool.ungroup}} ([[Ctrl]]+[[Shift]]+[[G]]) and {{ui:inspector.separateParts}} work again.
 
+If splitting, scaling or editing a group is refused with a message naming a part inside it, that part has its shape locked (its shield shows when you expand the group in the object list). Select the group and press [[Ctrl]]+[[Shift]]+[[L]] or click its shield to unlock the group and every shape-locked part inside it at once.
+
 More: [Grouping](chapter:solids-and-holes#grouping)
 
 ### How do I change one part inside a group?

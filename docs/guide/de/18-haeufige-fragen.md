@@ -332,6 +332,8 @@ Mehr dazu: [Gruppieren](chapter:koerper-und-aussparungen#gruppieren)
 
 Die Gruppe oder das Bündel ist gesperrt oder die Form ist gesperrt (das Schloss oder der Schild oben in den Einstellungen leuchtet, und neben den Griffen sitzt ein Schloss). Entsperre sie mit [[Ctrl]]+[[L]] (oder [[Ctrl]]+[[Shift]]+[[L]] für die Formsperre) oder über das Schloss oder den Schild in den Einstellungen oder in der Objektliste; danach gehen {{ui:editor.tool.ungroup}} ([[Ctrl]]+[[Shift]]+[[G]]) und {{ui:inspector.separateParts}} wieder.
 
+Wird Teilen, Skalieren oder Bearbeiten einer Gruppe mit einer Meldung abgelehnt, die ein Teil darin nennt, ist die Form dieses Teils gesperrt (sein Schild erscheint beim Aufklappen der Gruppe in der Objektliste). Wähle die Gruppe aus und drücke [[Ctrl]]+[[Shift]]+[[L]] oder klicke auf ihr Schild, um die Gruppe und alle formgesperrten Teile darin auf einmal zu entsperren.
+
 Mehr dazu: [Gruppieren](chapter:koerper-und-aussparungen#gruppieren)
 
 ### Wie ändere ich ein einzelnes Teil in einer Gruppe?

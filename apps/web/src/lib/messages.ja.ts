@@ -2328,6 +2328,7 @@ export const MESSAGES_JA: Partial<Record<MessageKey, string>> = {
   "status.objectLocked": "オブジェクトをロックしました",
   "status.groupLocked": "ロックしたパーツはグループにもバンドルにもできません。Ctrl+L でロックを解除するか、Ctrl+Shift+L で形だけをロックしてください。それならグループにできます",
   "status.shapeLockRefused": "形がロックされています。移動と回転はできますが、変更はできません（Ctrl+Shift+L で解除）",
+  "status.shapeLockRefusedInner": "このグループ内の「{name}」は形状がロックされています：移動や回転はできますが変更はできません（Ctrl+Shift+L で解除）",
   "status.shapeLockHeld": "「{name}」は形がロックされています。サイズ、設定、名前は変わりません",
   "status.selectionToHole": "選んだものを穴に変更しました",
   "status.selectionTransparent": "選んだものを透明に変更しました",

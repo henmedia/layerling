@@ -338,6 +338,8 @@ Meer: [Groeperen](chapter:lichamen-en-gaten#groeperen)
 
 De groep of bundel is vergrendeld, of de vorm is vergrendeld (het hangslot of schild bovenaan de instellingen licht op en naast de grepen staat een hangslot). Ontgrendel met [[Ctrl]]+[[L]] (of [[Ctrl]]+[[Shift]]+[[L]] voor de vormvergrendeling), of klik op het hangslot of schild in de instellingen of de objectenlijst; daarna werken {{ui:editor.tool.ungroup}} ([[Ctrl]]+[[Shift]]+[[G]]) en {{ui:inspector.separateParts}} weer.
 
+Als splitsen, schalen of bewerken van een groep wordt geweigerd met een melding die een onderdeel erin noemt, heeft dat onderdeel een vergrendelde vorm (het schild is zichtbaar wanneer je de groep uitklapt in de objectlijst). Selecteer de groep en druk op [[Ctrl]]+[[Shift]]+[[L]] of klik op het schild om de groep en alle vormvergrendelde onderdelen erin in één keer te ontgrendelen.
+
 Meer: [Groeperen](chapter:lichamen-en-gaten#groeperen)
 
 ### Hoe wijzig ik één onderdeel binnen een groep?

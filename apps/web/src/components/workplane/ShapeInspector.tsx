@@ -8,7 +8,7 @@ import { SnapGridMenuItems } from "@/components/workplane/SnapGridMenu";
 import { guideChapterForShape, guideSectionForShape } from "@/lib/guideLinks";
 import { useInspectorCard } from "@/lib/inspectorCards";
 import { Scissors, AlignCenter, Amphora, Boxes, ClipboardPaste, Cone, ChevronDown, ChevronUp, Copy, Cylinder, Download, Eraser, Eye, EyeOff, FolderOpen, Grid3x3, ImageUp, Lamp, Lasso, Layers, Link2, Lock, Minus, Move3d, MousePointerClick, Pencil, Plus, RefreshCw, RotateCcw, Rotate3d, Ruler, Shield, ShieldCheck, Shrink, SlidersHorizontal, Spline, Split, Sprout, Tags, Trash2, TrendingDown, Unlock, Waves, X } from "lucide-react";
-import { groupHeld, holdsShapeLock } from "@/lib/shapeLock";
+import { firstInnerShapeLocked, groupHeld, holdsShapeLock } from "@/lib/shapeLock";
 import { selectionSizeFields, selectionTakesSizes } from "@/lib/selectionSizes";
 import { createPortal } from "react-dom";
 import { boltPinDiameter, boltSplitFits } from "@/lib/boltSplit";
@@ -6969,7 +6969,12 @@ export function ShapeInspector({
   const locked = Boolean(shape.locked);
   // Lock shape (#1277): where the part stands and how it turns stay free; its size, settings and name do not.
   const shapeLocked = Boolean(shape.shapeLocked);
-  const frozen = locked || holdsShapeLock(shape);
+  const holdsLock = holdsShapeLock(shape);
+  const innerShapeLocked = !shapeLocked ? firstInnerShapeLocked(shape) : null;
+  const shapeLockMessage = innerShapeLocked
+    ? t("status.shapeLockRefusedInner", { name: displayShapeName(innerShapeLocked) })
+    : t("status.shapeLockRefused");
+  const frozen = locked || holdsLock;
   const heldGroup = groupHeld(shape);
   const separatePartsBlocked = shape.groupOperation === "bundle" ? heldGroup : frozen;
   // A baseplate larger than the chosen printer's bed is offered the split (#1388), unless a single cell does not fit it either.
@@ -7511,7 +7516,7 @@ export function ShapeInspector({
             <>
               {/* One long word ("Schwalbenschwanz") cannot wrap; it gets a smaller size instead. */}
               <strong className={displayShapeName(shape).split(/\s+/).some((word) => word.length > 11) ? "long-word" : undefined}>{displayShapeName(shape)}</strong>
-              <button className="inspector-rename-button" title={frozen ? t("status.shapeLockRefused") : t("outliner.rename")} aria-label={t("outliner.rename")} disabled={frozen} onClick={() => setNameDraft(displayShapeName(shape))}>
+              <button className="inspector-rename-button" title={frozen ? (locked ? t("editor.needs.locked") : shapeLockMessage) : t("outliner.rename")} aria-label={t("outliner.rename")} disabled={frozen} onClick={() => setNameDraft(displayShapeName(shape))}>
                 <Pencil size={14} />
               </button>
             </>
@@ -7522,9 +7527,9 @@ export function ShapeInspector({
           <button className={locked ? "inspector-header-icon active" : "inspector-header-icon"} aria-label={locked ? t("outliner.unlock") : t("outliner.lock")} aria-keyshortcuts="Control+L" title={t("camera.shortcut", { label: locked ? t("outliner.unlock") : t("outliner.lock"), keys: "Ctrl+L" })} onClick={() => onUpdate({ locked: !locked })}>
             {locked ? <Lock size={16} /> : <Unlock size={16} />}
           </button>
-          {locked ? null : (
-            <button className={shapeLocked ? "inspector-header-icon active" : "inspector-header-icon"} aria-label={shapeLocked ? t("contextMenu.unlockShape") : t("contextMenu.lockShape")} aria-keyshortcuts="Control+Shift+L" title={t("camera.shortcut", { label: shapeLocked ? t("contextMenu.unlockShape") : t("contextMenu.lockShapeHint"), keys: "Ctrl+Shift+L" })} data-testid="inspector-shape-lock" onClick={() => onUpdate({ shapeLocked: !shapeLocked })}>
-              {shapeLocked ? <ShieldCheck size={16} /> : <Shield size={16} />}
+          {locked && !holdsLock ? null : (
+            <button className={holdsLock ? "inspector-header-icon active" : "inspector-header-icon"} aria-label={holdsLock ? t("contextMenu.unlockShape") : t("contextMenu.lockShape")} aria-keyshortcuts="Control+Shift+L" title={t("camera.shortcut", { label: holdsLock ? t("contextMenu.unlockShape") : t("contextMenu.lockShapeHint"), keys: "Ctrl+Shift+L" })} data-testid="inspector-shape-lock" onClick={() => onUpdate({ shapeLocked: !holdsLock })}>
+              {holdsLock ? <ShieldCheck size={16} /> : <Shield size={16} />}
             </button>
           )}
           <button className={shape.hidden ? "inspector-header-icon active" : "inspector-header-icon"} aria-label={shape.hidden ? t("outliner.show") : t("outliner.hide")} aria-keyshortcuts="Control+H" title={t("camera.shortcut", { label: shape.hidden ? t("outliner.show") : t("outliner.hide"), keys: "Ctrl+H" })} onClick={() => onUpdate({ hidden: !shape.hidden })}>
@@ -7802,7 +7807,7 @@ export function ShapeInspector({
           className={`inspector-action-button${separatePartsBlocked ? " disabled" : ""}`}
           type="button"
           aria-disabled={separatePartsBlocked || undefined}
-          title={separatePartsBlocked ? (locked ? t("editor.needs.locked") : t("status.shapeLockRefused")) : undefined}
+          title={separatePartsBlocked ? (locked ? t("editor.needs.locked") : shapeLockMessage) : undefined}
           onClick={onSeparateParts}
         >
           <Split size={17} strokeWidth={2.5} />

@@ -338,6 +338,8 @@ Více: [Sloučení](chapter:solids-and-holes#slouceni)
 
 Sloučení nebo svazek je zamčený, nebo je zamčený jeho tvar (zámek nebo štít nahoře v nastavení svítí a u úchytů je zámek). Odemkni ho pomocí [[Ctrl]]+[[L]] (nebo [[Ctrl]]+[[Shift]]+[[L]] pro zámek tvaru), případně klikni na zámek nebo štít v nastavení či v seznamu objektů; pak {{ui:editor.tool.ungroup}} ([[Ctrl]]+[[Shift]]+[[G]]) i {{ui:inspector.separateParts}} znovu fungují.
 
+Pokud je rozdělení, změna měřítka nebo úprava skupiny odmítnuta zprávou se jménem dílu uvnitř, má tento díl zamčený tvar (jeho štít je vidět po rozbalení skupiny v seznamu objektů). Vyber skupinu a stiskni [[Ctrl]]+[[Shift]]+[[L]] nebo klikni na její štít — odemkne se skupina i všechny tvarově zamčené díly v ní najednou.
+
 Více: [Sloučení](chapter:solids-and-holes#slouceni)
 
 ### Jak změním jeden díl uvnitř sloučení?

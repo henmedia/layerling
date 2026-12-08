@@ -24,7 +24,7 @@ import {
 import { afterListFolder, listEntries, listFolderNames, MAX_LIST_FOLDER_NAME, normalizeListFolderName, type ListEntry } from "@/lib/listFolders";
 import { objectListAnchor, objectListClickSelection } from "@/lib/objectListSelection";
 import { shapesOnPlate, type PlateWorkspace } from "@/lib/buildPlates";
-import { groupHeld } from "@/lib/shapeLock";
+import { firstInnerShapeLocked, groupHeld, holdsShapeLock } from "@/lib/shapeLock";
 import type { WorkplaneShape } from "@/types/layerling";
 
 export interface ObjectListPanelProps {
@@ -626,6 +626,11 @@ export function ObjectListPanel({
       const leadsToMatch = hasMatchingPart(child);
       if (!showAll && !shapeMatches(child) && !leadsToMatch) return [];
       const childDisplayName = getShapeDisplayName(child);
+      const childHoldsLock = holdsShapeLock(child);
+      const childInnerLocked = !child.shapeLocked ? firstInnerShapeLocked(child) : null;
+      const childLockTitle = childInnerLocked
+        ? t("status.shapeLockRefusedInner", { name: getShapeDisplayName(childInnerLocked) })
+        : t("status.shapeLockHeld", { name: childDisplayName });
       // A part of a group in the list opens the group with that part selected (Discussion #1316); Done puts it back.
       const openPart = group && onOpenGroupPart && child.id ? () => onOpenGroupPart(group.id, child.id) : undefined;
       const openTitle = group ? t(group.groupOperation === "bundle" ? "group.editBundle" : "group.edit") : undefined;
@@ -635,7 +640,7 @@ export function ObjectListPanel({
         <li
           key={child.id || `${depth}-${index}`}
           className={`outliner-child-item ${openPart ? "opens-group" : ""} ${draggedId && draggedId === child.id ? "dragging" : ""}`}
-          style={depth ? { paddingLeft: depth * 14 } : undefined}
+          style={depth ? { paddingInlineStart: depth * 14 } : undefined}
           {...(openPart ? {
             role: "button",
             tabIndex: 0,
@@ -674,6 +679,16 @@ export function ObjectListPanel({
           <span className="outliner-child-name" title={childDisplayName}>
             {childDisplayName}
           </span>
+          {childHoldsLock ? (
+            <span
+              className="outliner-child-shape-lock"
+              title={childLockTitle}
+              aria-label={childLockTitle}
+              data-testid="outliner-child-shape-lock"
+            >
+              <ShieldCheck size={12} aria-hidden="true" />
+            </span>
+          ) : null}
           <SolidHoleBadge hole={Boolean(child.hole)} small />
         </li>
       );
@@ -993,15 +1008,15 @@ export function ObjectListPanel({
                 <Pencil size={13} />
               </button>
             ) : null}
-            {shape.shapeLocked || onToggleShapeLock ? (
-              // The shield locks the shape and unlocks it, as in the settings (#1277). A locked shape always
-              // shows it; the open one only on the selected row and under the mouse, so the list stays narrow.
+            {holdsShapeLock(shape) || onToggleShapeLock ? (
+              // The shield locks the shape and unlocks it, as in the settings (#1277). A locked shape — or a group
+              // holding one inside (#2517) — always shows it; the open one only on the selected row and under the mouse.
               <button
                 type="button"
-                className={`outliner-action-btn ${shape.shapeLocked ? "active-locked" : "shape-lock-btn"}`}
-                title={shape.shapeLocked ? t("contextMenu.unlockShape") : t("contextMenu.lockShapeHint")}
-                aria-label={shape.shapeLocked ? t("contextMenu.unlockShape") : t("contextMenu.lockShape")}
-                aria-pressed={Boolean(shape.shapeLocked)}
+                className={`outliner-action-btn ${holdsShapeLock(shape) ? "active-locked" : "shape-lock-btn"}`}
+                title={holdsShapeLock(shape) ? t("contextMenu.unlockShape") : t("contextMenu.lockShapeHint")}
+                aria-label={holdsShapeLock(shape) ? t("contextMenu.unlockShape") : t("contextMenu.lockShape")}
+                aria-pressed={holdsShapeLock(shape)}
                 data-testid="outliner-shape-lock"
                 disabled={!onToggleShapeLock}
                 onClick={(e) => {
@@ -1009,7 +1024,7 @@ export function ObjectListPanel({
                   onToggleShapeLock?.(shape.id);
                 }}
               >
-                {shape.shapeLocked ? <ShieldCheck size={14} /> : <Shield size={14} />}
+                {holdsShapeLock(shape) ? <ShieldCheck size={14} /> : <Shield size={14} />}
               </button>
             ) : null}
             <button

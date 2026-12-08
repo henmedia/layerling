@@ -338,6 +338,8 @@ Bővebben: [Csoportosítás](chapter:solids-and-holes#csoportositas)
 
 A csoport vagy köteg zárolva van, vagy az alakja zárolva van (a beállítások tetején világít a lakat vagy a pajzs, és a fogantyúk mellett is látszik a lakat). Oldd fel a [[Ctrl]]+[[L]] billentyűvel (vagy az alak zárolását a [[Ctrl]]+[[Shift]]+[[L]] billentyűvel), illetve kattints a lakatra vagy pajzsra a beállításokban vagy az objektumlistában; ezután a {{ui:editor.tool.ungroup}} ([[Ctrl]]+[[Shift]]+[[G]]) és a {{ui:inspector.separateParts}} újra működik.
 
+Ha egy csoport darabolását, méretezését vagy szerkesztését elutasítja a program egy benne lévő elem nevével, akkor annak az elemnek zárolva van az alakja (a pajzsa látható, ha kibontod a csoportot az objektumlistában). Jelöld ki a csoportot, és nyomd meg a [[Ctrl]]+[[Shift]]+[[L]] kombinációt vagy kattints a pajzsára, így egyszerre oldod fel a csoportot és a benne lévő összes alakzárral védett elemet.
+
 Bővebben: [Csoportosítás](chapter:solids-and-holes#csoportositas)
 
 ### Hogyan módosíthatok egyetlen részt egy csoporton belül?

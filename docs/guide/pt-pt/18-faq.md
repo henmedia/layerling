@@ -338,6 +338,8 @@ Mais informações: [Agrupar](chapter:solids-and-holes#grouping)
 
 O grupo ou conjunto está bloqueado, ou a sua forma está bloqueada (o cadeado ou o escudo no topo das definições está aceso e aparece um cadeado junto às pegas). Desbloqueie com [[Ctrl]]+[[L]] (ou [[Ctrl]]+[[Shift]]+[[L]] para o bloqueio de forma), ou clique no cadeado ou no escudo nas definições ou na lista de objetos; depois {{ui:editor.tool.ungroup}} ([[Ctrl]]+[[Shift]]+[[G]]) e {{ui:inspector.separateParts}} voltam a funcionar.
 
+Se dividir, escalar ou editar um grupo for recusado com uma mensagem que indica o nome de uma peça interior, essa peça tem a forma bloqueada (o seu escudo aparece ao expandir o grupo na lista de objetos). Selecione o grupo e prima [[Ctrl]]+[[Shift]]+[[L]] ou clique no respetivo escudo para desbloquear o grupo e todas as peças com forma bloqueada no interior de uma só vez.
+
 Mais informações: [Agrupar](chapter:solids-and-holes#grouping)
 
 ### Como altero uma peça dentro de um grupo?

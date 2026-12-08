@@ -6,6 +6,10 @@ code still carries it - so a lower number further down is older, not newer.
 
 ## Unreleased
 
+### Fixes
+
+- **Unlocking a group's shape now clears shape locks on parts inside it too:** When a group held a shape-locked part inside it, splitting, scaling or editing the group was refused, while pressing `Ctrl+Shift+L` only added a second outer shape lock instead of unlocking the inner part. Unlocking a group's shape — via `Ctrl+Shift+L`, the context menu, the properties panel shield, the object list shield or MCP `update_object` with `shapeLocked: false` — now removes shape locks on all nested levels at once; the shield lights up on the group and on shape-locked parts inside expanded groups in the object list, and the refusal notice names the shape-locked part inside the group. Reported by @Chloe-1969 in Discussion #2517.
+
 ## 1.196.0
 
 ### Shapes and tools

@@ -338,6 +338,8 @@ Lisätietoja: [Ryhmittely](chapter:solids-and-holes#grouping)
 
 Ryhmä tai nippu on lukittu, tai sen muoto on lukittu (asetusten yläreunan lukko tai kilpi palaa, ja kahvojen vieressä näkyy lukko). Avaa lukitus painamalla [[Ctrl]]+[[L]] (tai [[Ctrl]]+[[Shift]]+[[L]] muotolukolle) tai napsauttamalla lukkoa tai kilpeä asetuksissa tai kohdeluettelossa; sen jälkeen {{ui:editor.tool.ungroup}} ([[Ctrl]]+[[Shift]]+[[G]]) ja {{ui:inspector.separateParts}} toimivat taas.
 
+Jos ryhmän jakaminen, skaalaaminen tai muokkaaminen estetään ja ilmoitus mainitsee sen sisällä olevan osan nimen, kyseisen osan muoto on lukittu (sen kilpi näkyy, kun avaat ryhmän kohdeluettelossa). Valitse ryhmä ja paina [[Ctrl]]+[[Shift]]+[[L]] tai napsauta sen kilpeä avataksesi ryhmän ja kaikki sen sisällä olevat muotolukitut osat kerralla.
+
 Lisätietoja: [Ryhmittely](chapter:solids-and-holes#grouping)
 
 ### Miten muokkaan yhtä osaa ryhmän sisällä?

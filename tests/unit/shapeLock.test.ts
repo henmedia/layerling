@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { groupedShape } from "@/lib/editorBooleans";
-import { bodyLocked, groupHeld, holdsShapeLock, patchFitsShapeLock, shapeLockBroken } from "@/lib/shapeLock";
+import { bodyLocked, clearShapeLock, firstInnerShapeLocked, groupHeld, holdsShapeLock, patchFitsShapeLock, shapeLockBroken, shouldLockSelectionShape } from "@/lib/shapeLock";
 import type { WorkplaneShape } from "@/types/layerling";
 
 function box(id: string, x: number, extra: Partial<WorkplaneShape> = {}): WorkplaneShape {
@@ -75,5 +75,55 @@ describe("Lock shape (#1277)", () => {
 
   it("leaves designs without a shape lock alone", () => {
     expect(shapeLockBroken([plain], [{ ...plain, width: 50, name: "Big" }])).toBeNull();
+  });
+
+  it("finds the first inner shape-locked part across nested groups (#2517)", () => {
+    const inner = box("plate", 0, { shapeLocked: true });
+    const innerGroup = groupedShape([plain, inner])!;
+    const outerGroup = groupedShape([box("frame", 40), innerGroup])!;
+    expect(firstInnerShapeLocked(plain)).toBeNull();
+    expect(firstInnerShapeLocked(part)).toBeNull();
+    expect(firstInnerShapeLocked(innerGroup)?.name).toBe("plate");
+    expect(firstInnerShapeLocked(outerGroup)?.name).toBe("plate");
+  });
+
+  it("clears shape locks recursively across all nested levels without touching unlocked shapes (#2517)", () => {
+    const inner = box("plate", 0, { shapeLocked: true });
+    const innerGroup = { ...groupedShape([plain, inner])!, shapeLocked: true };
+    const outerGroup = { ...groupedShape([box("frame", 40), innerGroup])!, shapeLocked: true };
+
+    expect(clearShapeLock(plain)).toBe(plain);
+
+    const unlocked = clearShapeLock(outerGroup);
+    expect(holdsShapeLock(unlocked)).toBe(false);
+    expect(unlocked.shapeLocked).toBeUndefined();
+    const nested = unlocked.groupedShapes!.find((c) => c.groupedShapes?.length)!;
+    expect(nested.shapeLocked).toBeUndefined();
+    expect(nested.groupedShapes!.every((c) => !c.shapeLocked)).toBe(true);
+    // Original object stays immutable.
+    expect(holdsShapeLock(outerGroup)).toBe(true);
+  });
+
+  it("decides whether toggling shape lock on a selection locks or unlocks (#2517)", () => {
+    const unlockedGroupWithInner = groupedShape([plain, part])!;
+    const deeplyNestedWithInner = groupedShape([box("frame", 40), unlockedGroupWithInner])!;
+    const lockedGroupWithInner = { ...unlockedGroupWithInner, shapeLocked: true };
+
+    // Single unlocked shape -> lock; single locked shape -> unlock.
+    expect(shouldLockSelectionShape([plain])).toBe(true);
+    expect(shouldLockSelectionShape([part])).toBe(false);
+
+    // Mixed selection with directly locked + unlocked shapes (e.g. Ctrl+A to lock all) -> lock.
+    expect(shouldLockSelectionShape([part, plain, box("other", 40)])).toBe(true);
+    expect(shouldLockSelectionShape([lockedGroupWithInner, plain])).toBe(true);
+
+    // All directly shape-locked -> unlock.
+    expect(shouldLockSelectionShape([part, lockedGroupWithInner])).toBe(false);
+
+    // Any unlocked group holding an inner shape lock -> unlock (single or mixed).
+    expect(shouldLockSelectionShape([unlockedGroupWithInner])).toBe(false);
+    expect(shouldLockSelectionShape([deeplyNestedWithInner])).toBe(false);
+    expect(shouldLockSelectionShape([unlockedGroupWithInner, plain])).toBe(false);
+    expect(shouldLockSelectionShape([unlockedGroupWithInner, part])).toBe(false);
   });
 });

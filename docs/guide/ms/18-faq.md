@@ -332,6 +332,8 @@ Lagi: [Mengumpulkan](chapter:solids-and-holes#grouping)
 
 Kumpulan atau berkas itu dikunci, atau bentuknya dikunci (mangga atau perisai di bahagian atas tetapannya menyala, dan mangga kelihatan di sebelah pemegang). Buka kuncinya dengan [[Ctrl]]+[[L]] (atau [[Ctrl]]+[[Shift]]+[[L]] untuk kunci bentuk), atau klik mangga atau perisai dalam tetapan atau senarai objek; selepas itu {{ui:editor.tool.ungroup}} ([[Ctrl]]+[[Shift]]+[[G]]) dan {{ui:inspector.separateParts}} berfungsi semula.
 
+Jika pembahagian, penskalaan atau penyuntingan kumpulan ditolak dengan mesej yang menamakan bahagian di dalamnya, bahagian itu dikunci bentuknya (perisainya kelihatan apabila anda mengembangkan kumpulan dalam senarai objek). Pilih kumpulan dan tekan [[Ctrl]]+[[Shift]]+[[L]] atau klik perisainya untuk membuka kunci kumpulan dan semua bahagian terkunci bentuk di dalamnya sekaligus.
+
 Lagi: [Mengumpulkan](chapter:solids-and-holes#grouping)
 
 ### Bagaimanakah cara mengubah satu bahagian di dalam kumpulan?

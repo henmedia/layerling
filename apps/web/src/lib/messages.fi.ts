@@ -2320,6 +2320,7 @@ export const MESSAGES_FI: Partial<Record<MessageKey, string>> = {
   "status.objectLocked": "Kohde lukittu",
   "status.groupLocked": "Lukittua osaa ei voi ryhmitellä eikä niputtaa. Avaa lukitus painamalla Ctrl+L tai lukitse vain sen muoto painamalla Ctrl+Shift+L: silloin osan voi yhä ryhmitellä",
   "status.shapeLockRefused": "Muoto on lukittu: sitä voi siirtää ja kääntää, muttei muuttaa (Ctrl+Shift+L avaa lukituksen)",
+  "status.shapeLockRefusedInner": "Ryhmän sisällä olevan osan \"{name}\" muoto on lukittu: sitä voi siirtää ja kääntää, mutta ei muuttaa (Ctrl+Shift+L avaa lukituksen)",
   "status.shapeLockHeld": "Kohteen ”{name}” muoto on lukittu: sen koko, asetukset ja nimi pysyvät ennallaan",
   "status.selectionToHole": "Valinta muutettu reiäksi",
   "status.selectionTransparent": "Valinta muutettu läpikuultavaksi",

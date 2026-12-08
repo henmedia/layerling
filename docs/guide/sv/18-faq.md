@@ -338,6 +338,8 @@ Mer: [Gruppera](chapter:solids-and-holes#gruppera)
 
 Gruppen eller bunten är låst, eller så är formen låst (hänglåset eller skölden högst upp i inställningarna lyser och ett hänglås syns vid handtagen). Lås upp med [[Ctrl]]+[[L]] (eller [[Ctrl]]+[[Shift]]+[[L]] för formlåset), eller klicka på hänglåset eller skölden i inställningarna eller objektlistan; sedan fungerar {{ui:editor.tool.ungroup}} ([[Ctrl]]+[[Shift]]+[[G]]) och {{ui:inspector.separateParts}} igen.
 
+Om delning, skalning eller redigering av en grupp nekas med ett meddelande som anger en del inuti den har den delen låst form (dess sköld syns när du fäller ut gruppen i objektlistan). Markera gruppen och tryck [[Ctrl]]+[[Shift]]+[[L]] eller klicka på dess sköld för att låsa upp gruppen och alla formlåsta delar i den på en gång.
+
 Mer: [Gruppera](chapter:solids-and-holes#gruppera)
 
 ### Hur ändrar jag en del inuti en grupp?

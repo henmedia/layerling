@@ -338,6 +338,8 @@ Mai mult: [Gruparea](chapter:solids-and-holes#grouping)
 
 Grupul sau pachetul este blocat, ori forma sa este blocată (lacătul sau scutul din partea de sus a setărilor este aprins, iar lângă mânere apare un lacăt). Deblochează-l cu [[Ctrl]]+[[L]] (sau [[Ctrl]]+[[Shift]]+[[L]] pentru blocarea formei), ori fă clic pe lacăt sau scut în setări sau în lista de obiecte; apoi {{ui:editor.tool.ungroup}} ([[Ctrl]]+[[Shift]]+[[G]]) și {{ui:inspector.separateParts}} funcționează din nou.
 
+Dacă împărțirea, scalarea sau editarea unui grup este refuzată cu un mesaj care indică numele unei piese din interior, acea piesă are forma blocată (scutul ei apare când extinzi grupul în lista de obiecte). Selectează grupul și apasă [[Ctrl]]+[[Shift]]+[[L]] ori fă clic pe scutul său pentru a debloca dintr-odată grupul și toate piesele cu forma blocată din interior.
+
 Mai mult: [Gruparea](chapter:solids-and-holes#grouping)
 
 ### Cum schimb o piesă din interiorul unui grup?

@@ -2976,6 +2976,7 @@ export const MESSAGES_DA: Partial<Record<MessageKey, string>> = {
   "status.objectLocked": "Objekt låst",
   "status.groupLocked": "En låst del kan ikke grupperes eller bundtes. Lås den op med Ctrl+L, eller lås kun dens form med Ctrl+Shift+L: den del kan stadig grupperes",
   "status.shapeLockRefused": "Formen er låst: den kan flyttes og drejes, men ikke ændres (Ctrl+Shift+L låser den op)",
+  "status.shapeLockRefusedInner": "Formen på \"{name}\" i denne gruppe er låst: den kan flyttes og drejes, men ikke ændres (Ctrl+Shift+L låser den op)",
   "status.shapeLockHeld": "\"{name}\" har låst form: størrelse, indstillinger og navn forbliver, som de er",
   "status.selectionToHole": "Markering ændret til hul",
   "status.selectionTransparent": "Markering ændret til gennemsigtig",

@@ -2320,6 +2320,7 @@ export const MESSAGES_RO: Partial<Record<MessageKey, string>> = {
   "status.objectLocked": "Obiectul a fost blocat",
   "status.groupLocked": "O piesă blocată nu poate fi grupată sau pusă într-un pachet. Deblocheaz-o cu Ctrl+L sau blochează doar forma ei cu Ctrl+Shift+L: piesa respectivă se poate grupa în continuare",
   "status.shapeLockRefused": "Forma este blocată: se poate muta și roti, dar nu modifica (Ctrl+Shift+L o deblochează)",
+  "status.shapeLockRefusedInner": "Forma piesei „{name}” din acest grup este blocată: poate fi mutată și rotită, dar nu modificată (Ctrl+Shift+L o deblochează)",
   "status.shapeLockHeld": "„{name}” are forma blocată: mărimea, setările și numele rămân neschimbate",
   "status.selectionToHole": "Selecția a fost schimbată în gaură",
   "status.selectionTransparent": "Selecția a fost făcută transparentă",

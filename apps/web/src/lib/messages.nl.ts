@@ -2332,6 +2332,7 @@ export const MESSAGES_NL: Record<MessageKey, string> = {
   "status.objectLocked": "Object vergrendeld",
   "status.groupLocked": "Een vergrendeld onderdeel kan niet worden gegroepeerd of gebundeld. Ontgrendel het met Ctrl+L, of vergrendel alleen de vorm met Ctrl+Shift+L: dat onderdeel kan wel gegroepeerd worden",
   "status.shapeLockRefused": "De vorm is vergrendeld: hij kan worden verplaatst en gedraaid, maar niet veranderd (Ctrl+Shift+L ontgrendelt hem)",
+  "status.shapeLockRefusedInner": "De vorm van \"{name}\" in deze groep is vergrendeld: deze kan worden verplaatst en gedraaid, maar niet gewijzigd (Ctrl+Shift+L ontgrendelt)",
   "status.shapeLockHeld": "Van \"{name}\" is de vorm vergrendeld: maat, instellingen en naam blijven zoals ze zijn",
   "status.selectionToHole": "Selectie omgezet naar gat",
   "status.selectionTransparent": "Selectie doorzichtig gemaakt",

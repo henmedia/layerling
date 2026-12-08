@@ -2288,6 +2288,7 @@ export const MESSAGES_ZH_CN: Partial<Record<MessageKey, string>> = {
   "status.objectLocked": "对象已锁定",
   "status.groupLocked": "已锁定的部件无法编组或捆绑。请用 Ctrl+L 解锁，或用 Ctrl+Shift+L 仅锁定其形状：这样的部件仍可编组",
   "status.shapeLockRefused": "形状已锁定：可以移动和旋转，但不能更改（Ctrl+Shift+L 解锁）",
+  "status.shapeLockRefusedInner": "此分组中的“{name}”已锁定形状：可以移动和旋转，但不能更改（Ctrl+Shift+L 解锁）",
   "status.shapeLockHeld": "“{name}”的形状已锁定：尺寸、设置和名称保持不变",
   "status.selectionToHole": "已将选中项改为孔",
   "status.selectionTransparent": "已将选中项改为透视显示",

@@ -2320,6 +2320,7 @@ export const MESSAGES_PT_PT: Partial<Record<MessageKey, string>> = {
   "status.objectLocked": "Objeto bloqueado",
   "status.groupLocked": "Uma peça bloqueada não pode ser agrupada nem reunida num conjunto. Desbloqueia-a com Ctrl+L ou bloqueia apenas a sua forma com Ctrl+Shift+L: assim, continua a poder ser agrupada",
   "status.shapeLockRefused": "A forma está bloqueada: pode ser movida e rodada, mas não alterada (Ctrl+Shift+L desbloqueia-a)",
+  "status.shapeLockRefusedInner": "A forma de \"{name}\" dentro deste grupo está bloqueada: pode ser movida e rodada, mas não alterada (Ctrl+Shift+L desbloqueia)",
   "status.shapeLockHeld": "A forma de \"{name}\" está bloqueada: o tamanho, as definições e o nome mantêm-se",
   "status.selectionToHole": "Seleção transformada numa forma de corte",
   "status.selectionTransparent": "Seleção tornada transparente",

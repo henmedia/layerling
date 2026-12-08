@@ -152,7 +152,9 @@ describe("locked ungroup feedback (Discussion #2464)", () => {
     expect(editButton.getAttribute("aria-disabled")).toBeNull();
     expect(editButton.getAttribute("title")).toBeNull();
     expect(separateButton.getAttribute("aria-disabled")).toBe("true");
-    expect(separateButton.getAttribute("title")).toBe(MESSAGES_EN["status.shapeLockRefused"]);
+    expect(separateButton.getAttribute("title")).toBe(
+      MESSAGES_EN["status.shapeLockRefusedInner"].replace("{name}", "child-locked"),
+    );
 
     act(() => {
       editButton.click();
@@ -189,5 +191,36 @@ describe("locked ungroup feedback (Discussion #2464)", () => {
       expect(onOpenGroup).toHaveBeenCalledTimes(1);
       expect(onSeparateParts).toHaveBeenCalledTimes(1);
     }
+  });
+
+  it("ShapeInspector lights up the shield for an inner shape-locked part and unlocks it on click (#2517)", () => {
+    const onUpdate = vi.fn();
+    const unionGroup = makeBox("group-1", {
+      groupOperation: "union",
+      groupedShapes: [makeBox("child-locked", { shapeLocked: true }), makeBox("child-free")],
+    });
+
+    act(() =>
+      root.render(
+        createElement(ShapeInspector, {
+          shape: unionGroup,
+          snap: 1,
+          snapOpen: false,
+          workspace: DEFAULT_WORKPLANE_WORKSPACE,
+          onUpdate,
+          onSnapChange: vi.fn(),
+          onSnapOpenChange: vi.fn(),
+        }),
+      ),
+    );
+
+    const shield = host.querySelector<HTMLButtonElement>('[data-testid="inspector-shape-lock"]')!;
+    expect(shield).not.toBeNull();
+    expect(shield.classList.contains("active")).toBe(true);
+    expect(shield.getAttribute("aria-label")).toBe(MESSAGES_EN["contextMenu.unlockShape"]);
+
+    act(() => shield.click());
+    expect(onUpdate).toHaveBeenCalledTimes(1);
+    expect(onUpdate.mock.calls[0][0]).toEqual({ shapeLocked: false });
   });
 });

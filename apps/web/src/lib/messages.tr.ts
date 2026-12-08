@@ -2320,6 +2320,7 @@ export const MESSAGES_TR: Partial<Record<MessageKey, string>> = {
   "status.objectLocked": "Nesne kilitli",
   "status.groupLocked": "Kilitli bir parça gruplanamaz veya paketlenemez. Ctrl+L ile kilidini açın veya Ctrl+Shift+L ile yalnızca şeklini kilitleyin: o parça yine de gruplanabilir",
   "status.shapeLockRefused": "Şekil kilitli: taşınabilir ve döndürülebilir, ancak değiştirilemez (Ctrl+Shift+L kilidi açar)",
+  "status.shapeLockRefusedInner": "Bu gruptaki \"{name}\" parçasının şekli kilitli: taşınabilir ve döndürülebilir, ancak değiştirilemez (Ctrl+Shift+L kilidi açar)",
   "status.shapeLockHeld": "\"{name}\" şekli kilitli: boyutu, ayarları ve adı olduğu gibi kalır",
   "status.selectionToHole": "Seçim deliğe çevrildi",
   "status.selectionTransparent": "Seçim saydam yapıldı",

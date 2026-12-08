@@ -2326,6 +2326,7 @@ export const MESSAGES_HU: Partial<Record<MessageKey, string>> = {
   "status.objectLocked": "Az objektum zárolva van",
   "status.groupLocked": "Zárolt rész nem csoportosítható és nem fogható össze. Oldd fel a Ctrl+L billentyűvel, vagy zárold csak az alakját a Ctrl+Shift+L billentyűvel: az ilyen rész csoportosítható",
   "status.shapeLockRefused": "Az alak zárolva van: mozgatható és forgatható, de nem módosítható (a Ctrl+Shift+L feloldja)",
+  "status.shapeLockRefusedInner": "A csoportban lévő „{name}” alakja zárolva van: mozgatható és forgatható, de nem módosítható (a Ctrl+Shift+L feloldja)",
   "status.shapeLockHeld": "„{name}”: az alakja zárolva van; a mérete, a beállításai és a neve változatlan marad",
   "status.selectionToHole": "A kijelölés lyuk lett",
   "status.selectionTransparent": "A kijelölés átlátszó lett",
