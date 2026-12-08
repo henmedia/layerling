@@ -500,10 +500,12 @@ export function surfaceSites(mesh: { vertices: ArrayLike<number>; indices: Array
   // Each point's neighbours, nearest first.
   const sites: SurfaceSites = { count: n, points: sitePoints, normals: siteNormals, area: areaMade, ...grid, nearStart: new Uint32Array(n + 1), nearList: new Uint32Array(0) };
   if (options.neighbours > 0 && n > 1) {
+    // Over maxSites (or in a ball's steps) the points lie further apart than asked: looked for as much further.
+    const radius = options.neighbours * Math.max(1, Math.sqrt(areaMade / options.area));
     const lists: number[] = [];
     const found: [number, number][] = [];
     for (let s = 0; s < n; s += 1) {
-      const m = sitesNear(sites, sitePoints[s * 3], sitePoints[s * 3 + 1], sitePoints[s * 3 + 2], siteNormals[s * 3], siteNormals[s * 3 + 1], siteNormals[s * 3 + 2], options.neighbours);
+      const m = sitesNear(sites, sitePoints[s * 3], sitePoints[s * 3 + 1], sitePoints[s * 3 + 2], siteNormals[s * 3], siteNormals[s * 3 + 1], siteNormals[s * 3 + 2], radius);
       found.length = 0;
       for (let q = 0; q < m; q += 1) if (SITES_NEAR[q] !== s) found.push([SITES_NEAR_D2[q], SITES_NEAR[q]]);
       found.sort((a, b) => a[0] - b[0] || a[1] - b[1]);

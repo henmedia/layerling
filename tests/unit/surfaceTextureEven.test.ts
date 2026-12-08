@@ -385,3 +385,12 @@ describe("a ball textured evenly", () => {
     expect(Array.from(a.layout.sites!.points)).toEqual(Array.from(b.layout.sites!.points));
   }, 120_000);
 });
+
+describe("more cells asked for than a body takes", () => {
+  it("still finds each point's neighbours, though they lie further apart than asked", () => {
+    const base = prepareSurfaceBase(insideToScreenPositions(ball()));
+    const sites = surfaceSites(base, { area: 0.25, seed: 1, relax: 0, reach: 0.5, neighbours: 1.5, maxSites: 200 });
+    expect(sites.count).toBe(200);
+    for (let s = 0; s < sites.count; s += 1) expect(sites.nearStart[s + 1] - sites.nearStart[s]).toBeGreaterThan(3);
+  });
+});
