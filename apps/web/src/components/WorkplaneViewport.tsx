@@ -8877,10 +8877,12 @@ export function WorkplaneViewport({
       if (cameraTouchRef.current) return;
       // A mouse that moves with no button held cannot be dragging: its release never reached us (a Magic Mouse
       // does that now and then, #1540). End the move, handle drag, box or lasso where it is, as the release would.
+      // Only the mouse's own drag: a pen or finger dragging is not ended by the mouse moving about (Antigravity, round 29).
+      const mouseOwns = (active: { pointerId: number } | null) => active !== null && active.pointerId === event.pointerId;
       if (
         event.pointerType === "mouse" &&
         event.buttons === 0 &&
-        (dragRef.current || transformRef.current || marqueeRef.current || paintLassoRef.current || paintBrushRef.current)
+        (mouseOwns(dragRef.current) || mouseOwns(transformRef.current) || mouseOwns(marqueeRef.current) || mouseOwns(paintLassoRef.current) || mouseOwns(paintBrushRef.current))
       ) {
         // A handle drag ends as its own release would: an Alt copy is made and the snap lines go (Antigravity, round 27).
         if (transformRef.current && !paintLassoRef.current && !paintBrushRef.current) finishTransformRef.current(event);
@@ -9063,6 +9065,8 @@ export function WorkplaneViewport({
       if (tapeMoveModeRef.current) return;
       const transform = transformRef.current;
       if (transform) {
+        // Another finger or the pen on the view moves no handle the first one drags (Antigravity, round 29).
+        if (!pointerOwnsDrag(transform, event.pointerId, (id) => pointersHeldRef.current.has(id))) return;
         updateTransform(event.clientX, event.clientY, event.shiftKey, event.altKey);
         if (threeRef.current) {
           threeRef.current.needsRender = true;
@@ -9072,6 +9076,7 @@ export function WorkplaneViewport({
 
       const marquee = marqueeRef.current;
       if (marquee) {
+        if (!pointerOwnsDrag(marquee, event.pointerId, (id) => pointersHeldRef.current.has(id))) return;
         const state = threeRef.current;
         if (!state) {
           return;
@@ -9089,6 +9094,7 @@ export function WorkplaneViewport({
       if (!drag) {
         return;
       }
+      if (!pointerOwnsDrag(drag, event.pointerId, (id) => pointersHeldRef.current.has(id))) return;
       // A shaky click or double click must not nudge the part: it moves once the pointer has
       // gone a few pixels, and then follows it from where the drag began (#150).
       if (!drag.started) {
@@ -9587,6 +9593,8 @@ export function WorkplaneViewport({
       if (!drag) {
         return;
       }
+      // Another pointer let go while the one moving the bodies is still down: the move goes on (Antigravity, round 29).
+      if (!pointerOwnsDrag(drag, event.pointerId, (id) => pointersHeldRef.current.has(id))) return;
       // A move begun by another finger that never came back up here is no move of this one: letting it end
       // would write its start places over whatever happened since, such as a body set down on a face (#619).
       if (drag.pointerId !== event.pointerId) {
@@ -10916,6 +10924,12 @@ export function WorkplaneViewport({
     </div>
   );
 
+  // The parts of a multiple selection for its inspector, found through a set instead of a search per part (Antigravity,
+  // round 29), and kept while neither changes, so the inspector's size fields are not worked out again on every render.
+  const selectedShapesForInspector = useMemo(() => {
+    const ids = new Set(selectedIds);
+    return shapes.filter((shape) => ids.has(shape.id));
+  }, [shapes, selectedIds]);
   const transformOverlayShown = !workplaneMode && !splitActive && !pivotPickMode && !layFlatPickMode && !mateFacePick && !matePointPick?.picking && !cadFacePick && !paintPick && !surfaceRegionDrawing && Boolean(transformOverlay) && !alignMode && !mirrorMode && !tapeMode && !tapeDeleteMode && !tapeMoveMode && !modifierActive;
   return (
     <main className="workplane-stage">
@@ -11570,7 +11584,7 @@ export function WorkplaneViewport({
 
       {selectedIds.length > 1 && !splitActive && !modifierActive && !tapeMode && !tapeDeleteMode && !tapeMoveMode && onSelectionHole && onSelectionColor && onSelectionLock ? (
         <SelectionInspector
-          shapes={shapes.filter((shape) => selectedIds.includes(shape.id))}
+          shapes={selectedShapesForInspector}
           onSetHole={onSelectionHole}
           onSetColor={onSelectionColor}
           onUpdateShapes={onSelectionUpdateShapes}

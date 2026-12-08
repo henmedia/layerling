@@ -12813,14 +12813,19 @@ function SelectionSizesCard({
   onResizeParts: (changes: readonly SelectionPartChange[]) => void;
   onInteractionActiveChange?: (active: boolean) => void;
 }) {
-  useLanguage();
-  if (!selectionTakesSizes(shapes)) return null;
-  const changes: SelectionPartChange[] = [];
-  const fields = selectionSizeFields(shapes.map((shape) => getShapeProperties(
-    shapeWithParametricSource(shape),
-    (patch, options) => changes.push({ id: shape.id, patch, options }),
-    workspace,
-  )));
+  const language = useLanguage();
+  // Each part's field reports into `changes`. The fields are worked out again only when the parts, the settings or the
+  // language change, not on every render of the view around them (Antigravity, round 29).
+  const changesRef = useRef<SelectionPartChange[]>([]);
+  const changes = changesRef.current;
+  const fields = useMemo(() => (selectionTakesSizes(shapes)
+    ? selectionSizeFields(shapes.map((shape) => getShapeProperties(
+      shapeWithParametricSource(shape),
+      (patch, options) => changesRef.current.push({ id: shape.id, patch, options }),
+      workspace,
+    )))
+    : []
+  ), [shapes, workspace, language]);
   if (!fields.length) return null;
   // Each part's field reports into `changes`; what has come together goes to the editor as one change.
   const send = (apply: () => void) => {

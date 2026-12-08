@@ -24,7 +24,7 @@ import { cutMeshAlongPaint, paintedWorldMesh } from "@/lib/paintMesh";
 import { addConnectorTallies, NO_CONNECTORS, splitFramePoint, tongueOutlines, type SplitConnectorKind, type SplitConnectorOptions, type SplitConnectorTally, type SplitTongueOutline } from "@/lib/splitConnectors";
 import { splitAxisLabel, splitPlaneIntersectsPoints, splitShapeFromWorldPositions, type ModelSplitPlane } from "@/lib/modelSplit";
 import { starSettingsForSize } from "@/lib/starGeometry";
-import { canonicalizeShape, hasFixedSize, cleanRotationDegrees, isNonSolidShape, meshYawDegrees, mirrorSign, normalizeDegrees, resizedImportedCoordinates, resizedShapeSize, shapeDepth, shapeHasShapeDeform, shapeHasTaper, shapeTaperDimensions, shapeWidth, withHoleMode } from "@/lib/workplaneShapes";
+import { canonicalizeShape, hasFixedSize, cleanRotationDegrees, isNonSolidShape, meshYawDegrees, mirrorSign, normalizeDegrees, preservesEdgeTreatmentSize, resizedImportedCoordinates, resizedShapeSize, shapeDepth, shapeHasShapeDeform, shapeHasTaper, shapeTaperDimensions, shapeWidth, withHoleMode } from "@/lib/workplaneShapes";
 import { closedMeshVolume } from "@/lib/cadProfileExtrusion";
 import { meshSurfaceAreas } from "@/lib/printEstimate";
 import { createLocalId, derivedLocalId } from "@/lib/localIds";
@@ -2262,7 +2262,8 @@ function partColorMeshes(
     if (local.faces.length === 0) return;
     meshes.push({ mesh: own(local), color, ...(faceColors ? { faceColors } : {}) });
   };
-  const affine = outerAffine && !shapeHasShapeDeform(shape);
+  // A cut group resized keeping its treated edges their size stretches its mesh round them: no one matrix places its parts.
+  const affine = outerAffine && !shapeHasShapeDeform(shape) && !(imported && preservesEdgeTreatmentSize(shape));
   parts.forEach((part) => {
     // A bin's letters in their own colour come before the bin, as for a bin on its own; here the bin stays its mesh, as
     // the group's other parts lie in its box.

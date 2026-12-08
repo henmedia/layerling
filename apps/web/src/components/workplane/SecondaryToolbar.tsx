@@ -996,6 +996,7 @@ export function SecondaryToolbar({
   // while a body is split, while a drag changes the design, while the Interactive Help explains the commands instead of
   // running them (Antigravity, round 28), and while the list waits for a key to set.
   const buildPaletteCommandsRef = useRef<() => PaletteCommand[]>(() => []);
+  const commandOfferedRef = useRef<(id: string) => boolean>(() => true);
   const onNoticeRef = useRef(onNotice);
   onNoticeRef.current = onNotice;
   const splitActiveRef = useRef(Boolean(splitActive));
@@ -1321,7 +1322,9 @@ export function SecondaryToolbar({
   const buildPaletteCommands = (): PaletteCommand[] => {
     // A key of your own is shown where the command's usual key would be.
     const ownKeys = readCustomShortcuts();
-    return buildAllPaletteCommands().map((command) => {
+    // What the profile hides or the simple mode keeps away, a search or a key of your own does not reach either
+    // (Antigravity, round 29): the ribbon decides, as it does for the favourites.
+    return buildAllPaletteCommands().filter((command) => commandOfferedRef.current(command.id)).map((command) => {
       const shown = ownKeys[command.id] ? { ...command, shortcut: ownKeys[command.id].combo } : command;
       return historyViewActive && !HISTORY_VIEW_COMMANDS.has(command.id)
         ? { ...shown, enabled: false, reason: t("editor.needs.historyView") }
@@ -1602,6 +1605,13 @@ export function SecondaryToolbar({
     if (!LIBRARY_TOOL_IDS.has(shape.id)) favoriteLabels[`shape-${shape.id}`] = shapeAssetMenuLabel(shape).replace(/\s+/g, " ");
   });
   setFavoriteToolLabels(favoriteLabels);
+  commandOfferedRef.current = (id: string) => {
+    if (!profileToolVisible(profile, id, true)) return false;
+    if (id.startsWith("shape-")) return !simpleMode || simpleModeKeepsShape(id.slice("shape-".length));
+    const source = favoriteSources.get(id);
+    return !source || availableInRibbon(id) || (source.group === "clipboard" && profileToolVisible(profile, id, true))
+      || (source.group === "visibility" && !simpleMode) || source.group === "manage" || source.group === "shapes";
+  };
   const favoriteItems: FavoriteItem[] = toolbarMode === "geometry" ? favorites.ids.flatMap((id): FavoriteItem[] => {
     const source = favoriteSources.get(id);
     // As in their groups: Clipboard follows the profile, Visibility is there unless the simple mode hides the whole

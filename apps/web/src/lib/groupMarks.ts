@@ -18,3 +18,39 @@ export function groupMarksOf(original: WorkplaneShape): Pick<WorkplaneShape, "la
     ...(original.foldingHandle ? { foldingHandle: structuredClone(original.foldingHandle) } : {}),
   };
 }
+
+type GroupLinkKey =
+  | "lidFor" | "insertFor" | "moldOf" | "supportRibFor" | "vasePartOf" | "surfaceFillOf" | "gridfinityKeyOf" | "gridfinityClipOf"
+  | "breakawayBase" | "stencilBridge" | "finish" | "surfaceTexture" | "surfaceTextureLayers" | "edgeTreatmentHistory";
+
+/**
+ * What ties a group to other bodies, and its look, which Done in an opened group must not forget either
+ * (Antigravity round 29): a lid engraved with its room labels is a group with `lidFor`, and without it the box no
+ * longer knew its lid (a resize left it behind, the lid tool laid a second one on top). Likewise an insert, a mold
+ * part, a support rib, a vase accessory and the finish. A body with its surface pattern as a part of its own keeps
+ * its texture (so it can still be taken off) as long as it still has the same parts; with one taken out or added it is
+ * a plain bundle.
+ */
+export function groupLinksOf(original: WorkplaneShape, partCount: number): Pick<WorkplaneShape, GroupLinkKey> {
+  const patternBundle = Boolean(original.surfaceTexture && original.groupOperation === "bundle" && original.groupedShapes?.length)
+    && partCount === original.groupedShapes!.length;
+  return {
+    ...(original.lidFor ? { lidFor: structuredClone(original.lidFor) } : {}),
+    ...(original.insertFor ? { insertFor: structuredClone(original.insertFor) } : {}),
+    ...(original.moldOf ? { moldOf: structuredClone(original.moldOf) } : {}),
+    ...(original.supportRibFor ? { supportRibFor: original.supportRibFor } : {}),
+    ...(original.vasePartOf ? { vasePartOf: original.vasePartOf } : {}),
+    ...(original.surfaceFillOf ? { surfaceFillOf: original.surfaceFillOf } : {}),
+    ...(original.gridfinityKeyOf ? { gridfinityKeyOf: original.gridfinityKeyOf } : {}),
+    ...(original.gridfinityClipOf ? { gridfinityClipOf: original.gridfinityClipOf } : {}),
+    ...(original.breakawayBase ? { breakawayBase: original.breakawayBase } : {}),
+    ...(original.stencilBridge ? { stencilBridge: original.stencilBridge } : {}),
+    ...(original.finish ? { finish: structuredClone(original.finish) } : {}),
+    ...(patternBundle ? {
+      surfaceTexture: structuredClone(original.surfaceTexture),
+      ...(original.surfaceTextureLayers?.length ? { surfaceTextureLayers: structuredClone(original.surfaceTextureLayers) } : {}),
+      // Shared, not copied: the steps hold whole meshes and are never changed in place.
+      ...(original.edgeTreatmentHistory?.length ? { edgeTreatmentHistory: original.edgeTreatmentHistory } : {}),
+    } : {}),
+  };
+}

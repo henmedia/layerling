@@ -14,7 +14,7 @@ export function meshSimplifySourcePositions(shape: WorkplaneShape): number[] | u
 /**
  * The body with its mesh replaced by a simplified one (`positions`, from meshSimplifySourcePositions), or null when
  * that is no reduction. What comes out is a plain mesh: the file it was imported from, its exact B-Rep, the parts of a
- * group, the edge history, the sketch it was built from and a surface texture all describe the mesh that was - they
+ * group, the edge history, the settings of a turned parametric body or a QR code, the sketch it was built from and a surface texture all describe the mesh that was - they
  * do not come along, or the next load, export, regroup or resize would bring the old triangles back.
  */
 export function simplifiedMeshShape(shape: WorkplaneShape, positions: number[]): WorkplaneShape | null {
@@ -36,6 +36,15 @@ export function simplifiedMeshShape(shape: WorkplaneShape, positions: number[]):
     },
     groupedShapes: undefined,
     groupOperation: undefined,
+    groupedBaseWidth: undefined,
+    groupedBaseDepth: undefined,
+    groupedBaseHeight: undefined,
+    groupResize: undefined,
+    multicolor: undefined,
+    // A turned thread, vase or gear (and a QR code) would show its settings card, and changing a value would build the
+    // whole mesh again in place of the simplified one (Antigravity round 29).
+    parametricSource: undefined,
+    qrCode: undefined,
     edgeTreatments: undefined,
     edgeTreatmentHistory: undefined,
     edgeResizeMode: undefined,

@@ -201,7 +201,10 @@ function embeddedFonts(states: WorkplaneShape[][]): LylFontV1[] {
     characters.set(font, used);
   };
   const visit = (shape: WorkplaneShape) => {
-    if (isCustomFontId(shape.font) && shape.kind === "text") use(shape.font, [shape.text ?? "TEXT"]);
+    // A text or bin stood up or turned is a mesh that keeps its fields and its parametricSource: turning it back builds
+    // its letters again, so they travel too.
+    const kindOrSource = (kind: WorkplaneShape["kind"]) => shape.kind === kind || shape.parametricSource?.kind === kind;
+    if (isCustomFontId(shape.font) && kindOrSource("text")) use(shape.font, [shape.text ?? "TEXT"]);
     // The text on a tag's back has a font of its own, or the tag's: its letters travel with the design as well, also where
     // the same font is on both sides (the letters of both are kept).
     if (shape.textBack && isCustomFontId(shape.textBack.font)) use(shape.textBack.font, [shape.textBack.text]);
@@ -213,7 +216,7 @@ function embeddedFonts(states: WorkplaneShape[][]): LylFontV1[] {
       if (texture?.pattern === "text" && isCustomFontId(texture.textFont)) use(texture.textFont, [typeof texture.textContent === "string" ? texture.textContent : SURFACE_TEXTURE_DEFAULTS.textContent]);
     }
     // A bin's letters (#1308).
-    if (isCustomFontId(shape.gridfinityLabelFont) && shape.kind === "gridfinity") {
+    if (isCustomFontId(shape.gridfinityLabelFont) && kindOrSource("gridfinity")) {
       use(shape.gridfinityLabelFont, [...Object.values(GRIDFINITY_LABEL_TEXT_KEYS).map((key) => shape[key] ?? ""), ...(shape.gridfinityCompartmentLabels ?? []).map((label) => label.text ?? "")]);
     }
     shape.groupedShapes?.forEach(visit);

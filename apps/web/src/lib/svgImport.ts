@@ -184,6 +184,98 @@ export function normalizeSvgUseReferences(source: string) {
   return normalized;
 }
 
+const XLINK_NAMESPACE = "http://www.w3.org/1999/xlink";
+const MAX_SVG_USE_DEPTH = 32;
+const USE_OWN_ATTRIBUTES = new Set(["href", "xlink:href", "x", "y", "width", "height", "transform"]);
+
+function useTarget(use: Element) {
+  const href = use.getAttributeNS(XLINK_NAMESPACE, "href") || use.getAttribute("href") || use.getAttribute("xlink:href") || "";
+  return href.trim().startsWith("#") ? href.trim().slice(1) : "";
+}
+
+/**
+ * Puts the drawing each `<use>` refers to in its place, as a `<g>` that carries the use's transform, its offset and
+ * its own attributes (so its style, and whether it is shown, come from the use and its parents, as they should), and
+ * drops `<symbol>`s, which only a use draws. SVGLoader would otherwise follow the references itself: it crashes on
+ * an SVG without xmlns, recurses forever on a loop, multiplies a chain that doubles at every step into millions of
+ * paths, draws a top-level symbol a second time at the origin and judges visibility at the template. A loop, a chain
+ * nested too deep or more elements than the import takes are refused as too complex. Returns the source unchanged
+ * when it has no `<use>` or `<symbol>`, or is not well-formed XML (the parse then says so).
+ */
+export function expandSvgUseElements(source: string) {
+  if (!/<(?:use|symbol)\b/i.test(source) || typeof DOMParser === "undefined" || typeof XMLSerializer === "undefined") return source;
+  const document = new DOMParser().parseFromString(source, "image/svg+xml");
+  const root = document.documentElement;
+  if (!root || root.localName !== "svg" || document.getElementsByTagName("parsererror").length > 0) return source;
+
+  const byId = new Map<string, Element>();
+  for (const element of Array.from(root.getElementsByTagName("*"))) {
+    const id = element.getAttribute("id");
+    if (id && !byId.has(id)) byId.set(id, element);
+  }
+  let elementCount = root.getElementsByTagName("*").length + 1;
+  const tooComplex = (reason: string) => new Error(`SVG is too complex (${reason})`);
+
+  const expandWithin = (container: Element, chain: readonly string[]) => {
+    const uses = Array.from(container.getElementsByTagName("*")).filter((element) => element.localName === "use");
+    if (container.localName === "use") uses.unshift(container);
+    for (const use of uses) {
+      const id = useTarget(use);
+      const template = id ? byId.get(id) : undefined;
+      const parent = use.parentNode;
+      if (!parent) continue;
+      if (!template) {
+        parent.removeChild(use);
+        elementCount -= 1;
+        continue;
+      }
+      if (chain.includes(id) || template.contains(use)) throw tooComplex("a <use> refers to a drawing that holds it");
+      if (chain.length >= MAX_SVG_USE_DEPTH) throw tooComplex("<use> references nest too deeply");
+      const group = document.createElementNS(root.namespaceURI, "g");
+      for (const attribute of Array.from(use.attributes)) {
+        if (!USE_OWN_ATTRIBUTES.has(attribute.name) && !(attribute.localName === "href" && attribute.namespaceURI === XLINK_NAMESPACE)) {
+          group.setAttributeNS(attribute.namespaceURI, attribute.name, attribute.value);
+        }
+      }
+      const x = Number.parseFloat(use.getAttribute("x") ?? "") || 0;
+      const y = Number.parseFloat(use.getAttribute("y") ?? "") || 0;
+      const transform = [use.getAttribute("transform")?.trim(), x || y ? `translate(${x} ${y})` : ""].filter(Boolean).join(" ");
+      if (transform) group.setAttribute("transform", transform);
+      const copy = template.cloneNode(true) as Element;
+      elementCount += copy.getElementsByTagName("*").length + 2;
+      if (elementCount > MAX_SVG_XML_ELEMENTS) throw tooComplex(`<use> repeats the drawing into more than ${MAX_SVG_XML_ELEMENTS} elements`);
+      let placed: Element = copy;
+      if (copy.localName === "symbol") {
+        // A symbol is drawn as a group of what it holds, as SVGLoader drew it.
+        placed = document.createElementNS(root.namespaceURI, "g");
+        for (const attribute of Array.from(copy.attributes)) {
+          if (!["viewBox", "preserveAspectRatio", "x", "y", "width", "height", "refX", "refY"].includes(attribute.name)) {
+            placed.setAttributeNS(attribute.namespaceURI, attribute.name, attribute.value);
+          }
+        }
+        while (copy.firstChild) placed.appendChild(copy.firstChild);
+      }
+      group.appendChild(placed);
+      parent.replaceChild(group, use);
+      elementCount -= 1;
+      expandWithin(placed, [...chain, id]);
+    }
+  };
+  expandWithin(root, []);
+
+  // What only a use draws: the symbols themselves are not part of the picture.
+  for (const symbol of Array.from(root.getElementsByTagName("*")).filter((element) => element.localName === "symbol")) {
+    symbol.parentNode?.removeChild(symbol);
+  }
+  const geometryCount = Array.from(root.getElementsByTagName("*")).filter((element) =>
+    /^(?:path|rect|polygon|polyline|circle|ellipse|line)$/.test(element.localName),
+  ).length;
+  if (geometryCount > MAX_SVG_GEOMETRY_ELEMENTS) {
+    throw new Error(`SVG has too many geometry elements (${geometryCount}; maximum ${MAX_SVG_GEOMETRY_ELEMENTS})`);
+  }
+  return new XMLSerializer().serializeToString(document);
+}
+
 function numericStyleValue(value: unknown, fallback = 1) {
   const parsed = typeof value === "number" ? value : Number.parseFloat(String(value ?? ""));
   return Number.isFinite(parsed) ? parsed : fallback;
@@ -214,7 +306,8 @@ function elementStyleValue(element: Element, property: string) {
   if (fromStyle) return fromStyle;
   const camelCase = property.replace(/-([a-z])/g, (_, letter: string) => letter.toUpperCase());
   const direct = style?.[camelCase as keyof CSSStyleDeclaration];
-  return typeof direct === "string" ? direct : element.getAttribute(property);
+  // An empty inline style says nothing: the presentation attribute (display="none") still counts.
+  return typeof direct === "string" && direct ? direct : element.getAttribute(property);
 }
 
 function elementOrAncestorSuppressesRendering(element: Element | null | undefined) {
@@ -826,7 +919,7 @@ export function svgProfilePaths(paths: readonly THREE.ShapePath[]) {
 export function parseSvgForImport(raw: string) {
   const source = resolveSvgTextEntities(raw);
   validateSvgSourcePreflight(source);
-  const parsed = svgLoader.parse(normalizeSvgUseReferences(normalizeSvgDocumentType(source)));
+  const parsed = svgLoader.parse(expandSvgUseElements(normalizeSvgUseReferences(normalizeSvgDocumentType(source))));
   const parsedXml = parsed.xml as unknown as XMLDocument | Element;
   const root = "documentElement" in parsedXml ? parsedXml.documentElement : parsedXml;
   if (root.localName !== "svg" || root.querySelector("parsererror")) {

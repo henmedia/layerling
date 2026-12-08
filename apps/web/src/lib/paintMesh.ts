@@ -45,6 +45,8 @@ export type PaintedMesh = {
   cut: boolean;
   /** Whether every stroke that needed a cut got one (true when none needed it): what a stroke laid on later carries on from. */
   cutOk?: boolean;
+  /** How many strokes were cut into the mesh by the kernel (not those that coloured whole faces instead). */
+  cuts?: number;
 };
 
 /** Faces turned away from a circle's normal by more than this many degrees stop it: the back of a thin wall, a side face it grazes. */
@@ -1314,6 +1316,7 @@ export function paintMeshWithStrokes(runtime: ManifoldToplevel | null, source: M
   // Whether the mesh is closed as it is now: a cut leaves it closed, or it is not taken.
   const closed = shared.closed;
   let cut = canCut;
+  let cuts = 0;
   let skipped = 0;
   const reachFor = (box: THREE.Box3) => PAINT_SEED_REACH + PAINT_SEED_SHARE * box.getSize(new THREE.Vector3()).length();
   for (const stroke of strokes) {
@@ -1364,6 +1367,7 @@ export function paintMeshWithStrokes(runtime: ManifoldToplevel | null, source: M
             if (result) {
               mesh = result.mesh;
               inside = result.inside;
+              cuts += 1;
             }
           }
         } catch {
@@ -1439,7 +1443,7 @@ export function paintMeshWithStrokes(runtime: ManifoldToplevel | null, source: M
   // No stroke cut the mesh: it is as closeSeams left it. When that is a closed one, closeSeams would leave it as it is the
   // next time too - every corner is alone on its place of the grid and in use, no face has shrunk to a line, no edge is open.
   if (mesh.positions === shared.positions && shared.closed && faces.every(([a, b, c]) => a !== b && b !== c && c !== a)) sharedMeshes.set(vertices, faces);
-  return { vertices, faces, colors: mesh.colors, skipped, cut: cut && strokes.some((stroke) => stroke.mode !== "fill" && stroke.mode !== "gaps"), cutOk: cut || !strokes.some((stroke) => stroke.mode !== "fill" && stroke.mode !== "gaps") };
+  return { vertices, faces, colors: mesh.colors, skipped, cuts, cut: cut && strokes.some((stroke) => stroke.mode !== "fill" && stroke.mode !== "gaps"), cutOk: cut || !strokes.some((stroke) => stroke.mode !== "fill" && stroke.mode !== "gaps") };
 }
 
 const MAX_PAINTED_MESHES = 16;
@@ -1487,6 +1491,7 @@ export function paintedBodyMesh(shape: WorkplaneShape): PaintedMesh | null {
     painted = {
       ...added,
       skipped: earlier.painted.skipped + added.skipped,
+      cuts: (earlier.painted.cuts ?? 0) + (added.cuts ?? 0),
       cutOk,
       cut: cutOk && strokes.some((stroke) => stroke.mode !== "fill" && stroke.mode !== "gaps"),
     };
@@ -1550,7 +1555,9 @@ export function cutMeshAlongPaint(runtime: ManifoldToplevel, mesh: MeshData, sha
   const strokes = shape.paint;
   const cut = (part: MeshData) => {
     const painted = paintMeshWithStrokes(runtime, part, strokes, size3(shape));
-    return painted.faces.length && painted.faces.length !== part.faces.length ? painted : null;
+    // Only a stroke the kernel cut in counts: closeSeams alone (shrunk faces dropped) changes the count of faces too, and
+    // a mesh it tidied without a cut is no reason to skip the part's own faces (Antigravity round 29).
+    return painted.faces.length && (painted.cuts ?? 0) > 0 ? painted : null;
   };
   const placedBack = (cutMesh: { vertices: Vec3[]; faces: [number, number, number][] }): MeshData => ({
     name: mesh.name,

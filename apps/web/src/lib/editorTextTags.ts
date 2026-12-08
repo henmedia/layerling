@@ -15,6 +15,7 @@ import { strokedSketchProfile } from "@/lib/sketchStroke";
 import { sketchBackInfo } from "@/lib/flushSketch";
 import { cloneSketchProfile } from "@/lib/sketchSmoothHandles";
 import { normalizeTagBack, tagBackDepthFor } from "@/lib/tagBack";
+import { loadGlyphsForText } from "@/lib/textFonts";
 import type { FreeKeyring, SketchProfile, TagBack, WorkplaneShape } from "@/types/layerling";
 import { getManifoldRuntime } from "@/lib/editorMeshCore";
 import { groupedShape, restoreGroupedChildren } from "@/lib/editorBooleans";
@@ -173,6 +174,8 @@ export async function layeredIconShape(area: SketchProfile, layers: readonly Tex
   }
   // Where the fill stands against the icon's middle, whether the text was made smaller to fit and whether letters past
   // the outline were cut off all the same (the card says so).
+  // Kana or kanji on the back: the CAD body below is baked once, so its letters must be here first, or "?" stays in it for good.
+  if (backSunk) await loadGlyphsForText(backSunk.text);
   const backInfo = backSunk ? sketchBackInfo(await getManifoldRuntime(), iconLayerProfile(area, layers[bottomIndex], holes[bottomIndex], undefined, backSunk)) : null;
   const backText = backSunk ? { ...backSunk, ...(backInfo?.clipped ? { clipped: true } : {}), ...(backInfo?.size !== undefined ? { fitted: backInfo.size } : {}) } : undefined;
   // A layer the change leaves as it was (the same outline, height and place) is taken over as it is, not built again:

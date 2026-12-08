@@ -213,7 +213,9 @@ import { sectionMeasurement, sectionPointToWorld, snapSectionPoint } from "@/lib
 import { DEFAULT_INFILL_PERCENT, DEFAULT_WALLS, PRINT_MATERIAL_DENSITY, PRINT_MATERIALS, FILAMENT_DIAMETER_MM, normalizePrintMaterial, printEstimate, printEstimateWithInfill } from "@/lib/printEstimate";
 import { matchingEdgeIds, sameNumberedEdgeIds } from "@/lib/edgeMatching";
 import { readEdgeModifierSettings, rememberEdgeModifierSetting, startingEdgeModifierAmount, type EdgeModifierSettings } from "@/lib/edgeModifierMemory";
-import { getEditorProfile, profileBooleanValue } from "@/lib/editorProfile";
+import { getEditorProfile, profileBooleanValue, profileToolVisible } from "@/lib/editorProfile";
+import { simpleModeKeepsTool } from "@/lib/simpleMode";
+import { useSimpleMode } from "@/lib/useSimpleMode";
 import { meshSimplifySourcePositions, simplifiedMeshShape } from "@/lib/simplifiedMeshShape";
 import { CAD_MODIFIER_MAX_SHARP_ANGLE, CAD_WORKER_RESTARTED_MESSAGE, CAD_MODIFIER_REQUEST_TIMEOUT_MS, CAD_MODIFIER_PREPARE_TRIANGLE_LIMIT, cadModifierPrepareTimeoutMs, cadModifierTimeoutMessage, cadModifierSizeRefusal, cadModifierUserErrorMessage, cadModifierWorkerFailureMessage, cadModifierCandidateEdge, cadModifierPresetValues, cadModifierPreviewKey, defaultCadModifierTangentChain, rescueSharpAngleForEdges, selectableCadModifierEdge, type CadModifierRequestPhase } from "@/lib/cadModifierRuntime";
 import { cadFaceWall, toggledFaces } from "@/lib/cadFaceWall";
@@ -384,7 +386,7 @@ import { drawingInfoFor, drawingPrintPaper, normalizeDrawingDimensions, type Dra
 import { drawingLabelsInLanguage } from "@/lib/drawingLabels";
 import { DEFAULT_TEXT_BLOCK_GAP, offersTextBlock, TEXT_BLOCK_ALIGNS, textBlockFor, textBlockLines, type TextBlockAlign, type TextBlockOptions } from "@/lib/textBlock";
 import { offersTextLayers, textLayerStack, layeredTextShape, nameTagSource, nameTagsFor, offersIconLayers, iconLayerStack, iconTagArea, layeredIconShape, iconTagCopies, svgIconArea, iconTagFromSvg, recoloredTagLayers, keyringTabShape, keyringTabTag, keyringTabAt, keyringTabPlace, textFreeKeyring, textFreeKeyringPlace, iconFreeKeyring, iconFreeKeyringPlace } from "@/lib/editorTextTags";
-import { groupMarksOf } from "@/lib/groupMarks";
+import { groupLinksOf, groupMarksOf } from "@/lib/groupMarks";
 import { editorKeysHeld, isNonTextControl, isTypingTarget, keepAltFromBrowser } from "@/lib/editorKeyTargets";
 import { isFocusModeKey, useFocusMode } from "@/lib/focusMode";
 import { customShortcutRecording } from "@/lib/customShortcuts";
@@ -2092,18 +2094,18 @@ function arraySettingsResolved(settings: ArraySettings, sources: WorkplaneShape[
  */
 function arrayCopies(sources: WorkplaneShape[], settings: ArraySettings): WorkplaneShape[] {
   if (settings.mode === "grid") {
-    return gridOffsets(settings).flatMap(({ dx, dz }) => sources.map((source) => {
-      const clone = cloneWorkplaneShapeTreeWithFreshIds(source, "copy");
-      return { ...clone, x: clone.x + dx, z: clone.z + dz };
-    }));
+    // Each repeat copied as one set, so a lid, insert or rib repeated with its body is that copy's (Antigravity round 29).
+    return gridOffsets(settings).flatMap(({ dx, dz }) => cloneWorkplaneShapesWithFreshIds(sources, "copy")
+      .map((clone) => ({ ...clone, x: clone.x + dx, z: clone.z + dz })));
   }
   const count = clampArrayCount(settings.count);
   const step = circleStepDegrees(count, settings.angle);
   const center = { x: settings.centerX, y: settings.centerY };
   const copies: WorkplaneShape[] = [];
   for (let index = 1; index < count; index += 1) {
-    sources.forEach((source) => {
-      const clone = cloneWorkplaneShapeTreeWithFreshIds(source, "copy");
+    const clones = cloneWorkplaneShapesWithFreshIds(sources, "copy");
+    sources.forEach((_source, at) => {
+      const clone = clones[at]!;
       if (settings.mode === "row") {
         const { dx, dy, dz } = rowOffset(settings, index);
         copies.push({ ...clone, x: clone.x + dx, z: clone.z + dz, elevation: (clone.elevation ?? 0) + dy });
@@ -2737,6 +2739,12 @@ function prepareNewShape(asset: ShapeAsset, shape: WorkplaneShape): WorkplaneSha
 function offersCylinderWrap(shape: WorkplaneShape | null | undefined) {
   return canWrapAroundCylinder(shape);
 }
+
+/** Rows of the menu at the pointer that are ribbon tools of the same id: they follow the ribbon in the simple mode and the profile. */
+const CONTEXT_MENU_RIBBON_TOOLS: ReadonlySet<string> = new Set([
+  "duplicate", "copy", "paste", "delete", "group", "ungroup", "cutOut", "punch", "offset", "chamfer", "fillet", "hollow", "deleteFace",
+  "holePattern", "faceTool", "supportRib", "stencilBridges", "align", "mirror", "simplify", "makeExact", "drop",
+]);
 
 /** Whether the font window's font can go onto a shape: a text, or the letters of a Gridfinity bin with a text on a shelf that is built (#1308). */
 function takesCustomFont(shape: WorkplaneShape) {
@@ -3598,6 +3606,15 @@ export function LayerlingEditor({
   const [projectAttachments, setProjectAttachments] = useState<ProjectAttachment[]>(() => initialAttachments ?? NO_ATTACHMENTS);
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
   const [clipboard, setClipboard] = useState<WorkplaneShape[]>([]);
+  const clipboardRef = useRef(clipboard);
+  clipboardRef.current = clipboard;
+  // A ribbon tool the simple mode or the host's profile hides is not reached by a key or the menu at the pointer either
+  // (Antigravity round 29), as the ribbon decides it (SecondaryToolbar availableInRibbon).
+  const simpleMode = useSimpleMode();
+  const simpleModeRef = useRef(simpleMode);
+  simpleModeRef.current = simpleMode;
+  const ribbonToolShownRef = useRef((id: string) => profileToolVisible(getEditorProfile(), id, !simpleMode || simpleModeKeepsTool(id)));
+  ribbonToolShownRef.current = (id: string) => profileToolVisible(getEditorProfile(), id, !simpleMode || simpleModeKeepsTool(id));
   const clipboardCopiedAtRef = useRef(0);
   // Ctrl+V waits for the browser's paste event (#1548): the press it belongs to, and the one still waiting for it.
   const pasteKeyPressRef = useRef(0);
@@ -4734,7 +4751,11 @@ export function LayerlingEditor({
     setSnapGrid((current) => (current === nextSnap ? current : nextSnap));
   }, [initialSnap]);
 
-  const selectedShapes = useMemo(() => shapes.filter((shape) => selectedIds.includes(shape.id)), [selectedIds, shapes]);
+  const selectedShapes = useMemo(() => {
+    // A set: with thousands of bodies selected, a look-up in the list for each body cost O(N * S) on every change.
+    const selected = new Set(selectedIds);
+    return shapes.filter((shape) => selected.has(shape.id));
+  }, [selectedIds, shapes]);
   const scalePercentOpen = Boolean(scalePercentTool);
   // The box the selection takes up, for the model scale in Scale by percent (only while the window is open).
   const scalePercentSelectionSize = useMemo(() => {
@@ -5690,7 +5711,9 @@ export function LayerlingEditor({
       lastProjectShapesEchoRef.current = serialized;
       const stored = historyToStore(canonicalNext, serialized);
       // A file no body and no history step names any more leaves memory too; a save has left it out all along.
-      const neededAssets = keepReferencedProjectAssets(projectAssetsRef.current, [canonicalNext, ...historyRef.current.map((entry) => entry.shapes)], namedProjectAssetsRef.current);
+      // An opened group's original (Cancel puts it back, also from an undone step) and what Ctrl+X took count too (Antigravity round 29).
+      const openOriginals = [openGroupsRef.current, ...openGroupHistoryRef.current.values()].map((levels) => levels.map((level) => level.original));
+      const neededAssets = keepReferencedProjectAssets(projectAssetsRef.current, [canonicalNext, ...historyRef.current.map((entry) => entry.shapes), ...openOriginals, clipboardRef.current], namedProjectAssetsRef.current);
       if (neededAssets !== projectAssetsRef.current) {
         projectAssetsRef.current = neededAssets;
         setProjectAssets(neededAssets);
@@ -8301,13 +8324,14 @@ export function LayerlingEditor({
       return pose ? shapeWithInspectorPatch(shape, pose, false) : shape;
     });
     const takenNames = shapeNamesIn(current);
-    const duplicates = starts.flatMap((start) => {
+    const picked = starts.flatMap((start) => {
       const patch = rotated[start.id];
       const base = current.find((entry) => entry.id === start.id);
-      if (!patch || !base) return [];
-      const copy = withCopyName(cloneWorkplaneShapeTreeWithFreshIds(base, "copy"), takenNames, copyNamePatterns());
-      return [shapeWithInspectorPatch(copy, patch, true)];
+      return patch && base ? [{ base, patch }] : [];
     });
+    // Copied as one set: a lid or rib copied with its body is the copy's (Antigravity round 29).
+    const clones = cloneWorkplaneShapesWithFreshIds(picked.map((entry) => entry.base), "copy");
+    const duplicates = picked.map(({ patch }, at) => shapeWithInspectorPatch(withCopyName(clones[at]!, takenNames, copyNamePatterns()), patch, true));
     if (duplicates.length === 0) return;
     smartDuplicateRef.current = null;
     // The pivot set for several shapes goes with the copies, which are selected now (as for a pattern).
@@ -8334,10 +8358,10 @@ export function LayerlingEditor({
       ? shapesRef.current.map((shape) => (origins[shape.id] ? shapeWithInspectorPatch(shape, origins[shape.id], false) : shape))
       : shapesRef.current;
     const takenNames = shapeNamesIn(current);
-    const duplicates = ids.flatMap((id) => {
-      const shape = current.find((entry) => entry.id === id);
-      return shape ? [applyShapeMoveDelta(withCopyName(cloneWorkplaneShapeTreeWithFreshIds(shape, "copy"), takenNames, copyNamePatterns()), { ...ZERO_MOVE_DELTA, ...delta })] : [];
-    });
+    const found = ids.flatMap((id) => current.find((entry) => entry.id === id) ?? []);
+    // Copied as one set: a lid or rib copied with its body is the copy's (Antigravity round 29).
+    const duplicates = cloneWorkplaneShapesWithFreshIds(found, "copy")
+      .map((clone) => applyShapeMoveDelta(withCopyName(clone, takenNames, copyNamePatterns()), { ...ZERO_MOVE_DELTA, ...delta }));
     if (duplicates.length === 0) return;
     smartDuplicateRef.current = null;
     commitShapes(
@@ -15894,6 +15918,8 @@ export function LayerlingEditor({
       ...(typeof original.multicolor === "boolean" ? { multicolor: original.multicolor } : {}),
       // A name tag, icon tag, QR code, SBC board or fan stays one, with its card (Discussion #1692).
       ...groupMarksOf(original),
+      // A lid with its labels, an insert, a mold part, a rib keep their link, the finish its look (Antigravity round 29).
+      ...groupLinksOf(original, parts.length),
     }, Boolean(original.hole))));
     // The group stays in its folder of the object list, and parts that joined it come out of it into that folder.
     const filed = withListFolder(group, original.listFolder);
@@ -17397,14 +17423,23 @@ export function LayerlingEditor({
     if (refuseBodyLockedSelection()) return;
     const selected = new Set(selectedIdsRef.current);
     const targets = shapesRef.current.filter((shape) => selected.has(shape.id) && takesCustomFont(shape));
-    if (!targets.length) return;
+    if (!targets.length) {
+      // A name tag takes it as its own font field does: the stack is built again with it (Antigravity round 29).
+      if (selectedNameTag) void layerSelectedText({ font: fontId });
+      return;
+    }
     const name = textFontLabel(fontId) ?? fontId;
     commitShapes(
-      shapesRef.current.map((shape) => (selected.has(shape.id) && takesCustomFont(shape) ? canonicalizeShape(shape.kind === "text" ? { ...shape, font: fontId } : { ...shape, gridfinityLabelFont: fontId }) : shape)),
+      shapesRef.current.map((shape) => {
+        if (!selected.has(shape.id) || !takesCustomFont(shape)) return shape;
+        // Curved text gets its box anew for the other letters, as the inspector's font field gives it (Antigravity round 29):
+        // left as it was, the letters were squeezed into the old font's box.
+        return canonicalizeShape(shape.kind === "text" ? { ...shape, ...curvedTextPatch(shape, { font: fontId }) } : { ...shape, gridfinityLabelFont: fontId });
+      }),
       selectedIdsRef.current,
       t("font.usedOnText", { name }),
     );
-  }, [commitShapes, refuseBodyLockedSelection]);
+  }, [commitShapes, layerSelectedText, refuseBodyLockedSelection, selectedNameTag]);
 
   const startSimplifyTool = useCallback(() => {
     if (simplifyToolShape) {
@@ -23928,6 +23963,9 @@ export function LayerlingEditor({
 
   useEffect(() => {
     if (!serverFileName) return;
+    // Mid-drag the whole design is not written out for its fingerprint each frame (Antigravity round 29), and a drag
+    // undone with Esc then counts as no change at all. The end of the drag runs this again.
+    if (projectInteractionActive) return;
     // Verglichen wird der Inhalt, nicht die Anzahl der Durchlaeufe. Ein Entwurf
     // laedt seine Formen nach, und dieser Effekt lief danach ein zweites Mal -
     // mit demselben Inhalt. Das galt frueher als Aenderung und liess einen
@@ -23954,7 +23992,7 @@ export function LayerlingEditor({
       serverSaveTimerRef.current = null;
       void saveToServerRef.current();
     }, SERVER_SAVE_IDLE_MS);
-  }, [notes, projectAttachments, projectId, serverFileName, shapes]);
+  }, [notes, projectAttachments, projectId, projectInteractionActive, serverFileName, shapes]);
 
   // Leaving the editor is the other moment worth saving at. The upload itself
   // lives in the page above, so it survives this component going away.
@@ -24857,7 +24895,7 @@ export function LayerlingEditor({
 
       if (shortcut && !event.altKey && (key === "o" || key === "O") && event.shiftKey) {
         event.preventDefault();
-        setOutlinerOpen((open) => !open);
+        if (ribbonToolShownRef.current("outliner")) setOutlinerOpen((open) => !open);
         return;
       }
 
@@ -24869,7 +24907,8 @@ export function LayerlingEditor({
 
       if (shortcut && key === "i" && !event.shiftKey && !event.altKey) {
         event.preventDefault();
-        setTopPanel((panel) => (panel === "import" ? null : "import"));
+        // The ribbon shows Import only outside the simple mode, unless the profile says otherwise.
+        if (profileToolVisible(getEditorProfile(), "import", !simpleModeRef.current)) setTopPanel((panel) => (panel === "import" ? null : "import"));
         return;
       }
 
@@ -25260,7 +25299,8 @@ export function LayerlingEditor({
       ...(selectionLocked ? [] : [{ key: "ontoPlate", label: t("plates.moveTo"), keepOpen: true, onSelect: () => setShapeContextMenu((current) => current ? { ...current, plateListing: true } : current) }]),
       ...(bodyHeld ? [] : [{ key: "delete", label: t("common.delete"), shortcut: t("contextMenu.deleteKey"), danger: true, separated: true, onSelect: deleteSelected }]),
     );
-    return items;
+    // Tools the simple mode or the profile takes off the ribbon stay off this menu too (Antigravity round 29).
+    return items.filter((item) => !CONTEXT_MENU_RIBBON_TOOLS.has(item.key) || ribbonToolShownRef.current(item.key));
   };
 
   return (
@@ -26147,7 +26187,7 @@ export function LayerlingEditor({
       ) : null}
       {fontManagerOpen ? (
         <FontManagerPanel
-          canApply={selectedShapes.some(takesCustomFont)}
+          canApply={selectedShapes.some(takesCustomFont) || Boolean(selectedNameTag)}
           loadRuntime={getManifoldRuntime}
           onUse={applyCustomFontToSelection}
           onNotice={(message) => setNotice(message)}

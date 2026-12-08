@@ -1,3 +1,4 @@
+import { shapeText } from "@/lib/arabicShaping";
 import { JAPANESE_FONT, customFontRevision, japaneseTypefaceLoaded, textFont, textFontsLoaded } from "@/lib/textFonts";
 
 /**
@@ -39,7 +40,10 @@ export function fontPreview(fontId: string, text: string, size = 24): FontPrevie
   if (cache.has(key)) return cache.get(key) ?? null;
   let preview: FontPreview | null = null;
   try {
-    const shapes = textFont(fontId).generateShapes(sample, size);
+    const font = textFont(fontId);
+    // Arabic and Hebrew shaped and in reading order, as the text shape draws them (displayTextOf).
+    const fontGlyphs = (font.data as { glyphs?: Record<string, unknown> }).glyphs ?? {};
+    const shapes = font.generateShapes(shapeText(sample, (char) => Boolean(fontGlyphs[char])), size);
     let minX = Infinity;
     let maxX = -Infinity;
     let minY = Infinity;

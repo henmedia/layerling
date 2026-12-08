@@ -716,6 +716,8 @@ export function tapeShapeTopologyKey(shape: WorkplaneShape): string {
     font: shape.font,
     // A font of one's own can gain letters (a design's few, then the whole file): draw again then; a bin's letters (#1308) by their own font.
     fontRevision: customFontRevision(shape.kind === "gridfinity" ? shape.gridfinityLabelFont : shape.font),
+    // The back text's own font, which may differ from the front's: its letters arriving draw the tag again too.
+    backFontRevision: shape.textBack ? customFontRevision(shape.textBack.font) : undefined,
     textStroke: shape.textStroke,
     textSilhouette: shape.textSilhouette,
     textStretch: shape.textStretch,
@@ -1338,6 +1340,8 @@ export function shapeGeometrySignature(shape: WorkplaneShape): string {
     font: shape.font,
     // A font of one's own can gain letters (a design's few, then the whole file): draw again then; a bin's letters (#1308) by their own font.
     fontRevision: customFontRevision(shape.kind === "gridfinity" ? shape.gridfinityLabelFont : shape.font),
+    // The back text's own font, which may differ from the front's: its letters arriving draw the tag again too.
+    backFontRevision: shape.textBack ? customFontRevision(shape.textBack.font) : undefined,
     textStroke: shape.textStroke,
     textSilhouette: shape.textSilhouette,
     textStretch: shape.textStretch,

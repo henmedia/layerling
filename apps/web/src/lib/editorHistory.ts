@@ -311,7 +311,14 @@ export function editorHistoryEntry(
   at?: number,
 ): EditorHistoryEntry {
   const canonicalShapes = canonicalShapeList(shapes);
-  const validSelection = selectedIds.filter((id, index) => selectedIds.indexOf(id) === index && canonicalShapes.some((shape) => shape.id === id));
+  // Sets instead of a search per selected part (Antigravity, round 29): the first of each id stays, in its order.
+  const present = new Set(canonicalShapes.map((shape) => shape.id));
+  const seen = new Set<string>();
+  const validSelection = selectedIds.filter((id) => {
+    if (seen.has(id) || !present.has(id)) return false;
+    seen.add(id);
+    return true;
+  });
   const canonicalNotes = normalizeNotes(notes);
   const normalizedWorkplane = workplane ? normalizePlacementWorkplane(workplane) : undefined;
   const signature = sceneSignature(canonicalShapes);
@@ -353,7 +360,8 @@ export function historyStateAt(entries: EditorHistoryEntry[], requestedIndex: nu
   const index = Math.min(Math.max(0, Math.round(requestedIndex)), entries.length - 1);
   const entry = entries[index];
   const shapes = historyEntryShapes(entry).map(canonicalizeShape);
-  const selectedIds = (entry?.selectedIds ?? []).filter((id) => shapes.some((shape) => shape.id === id));
+  const present = new Set(shapes.map((shape) => shape.id));
+  const selectedIds = (entry?.selectedIds ?? []).filter((id) => present.has(id));
   const placementWorkplane = normalizePlacementWorkplane(entry?.placementWorkplane);
   const horizontal = Math.abs(placementWorkplane.normal.x) < 1e-6
     && Math.abs(placementWorkplane.normal.y - 1) < 1e-6
