@@ -6176,6 +6176,8 @@ export const MESSAGES_FI: Partial<Record<MessageKey, string>> = {
   "workspace.spaceMouseInvertZoom": "Zoomaus",
   "workspace.spaceMouseInvertTilt": "Kallistus",
   "workspace.spaceMouseInvertTwist": "Kierto",
+  "workspace.spaceMouseFlipAll": "Käännä kaikki",
+  "workspace.spaceMouseInvertPad": "Juuri nyt selain näkee hiiren peliohjaimena. Tässä valitut suunnat koskevat vain sitä; kun napsautat ”Yhdistä 3D-hiiri”, sille valitut suunnat tulevat taas käyttöön.",
   "workspace.spaceMouseSpeedHint": "Kuinka nopeasti 3D-hiiri kääntää, siirtää ja zoomaa näkymää. Zoomausnopeus ja Siirtonopeus koskevat vain tavallista hiirtä.",
   "workspace.spaceMouseSpeed": "3D-hiiren nopeus",
   "workspace.slow": "Hidas",

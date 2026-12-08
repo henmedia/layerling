@@ -6176,6 +6176,8 @@ export const MESSAGES_TR: Partial<Record<MessageKey, string>> = {
   "workspace.spaceMouseInvertZoom": "Yakınlaştır",
   "workspace.spaceMouseInvertTilt": "Eğme",
   "workspace.spaceMouseInvertTwist": "Çevirme",
+  "workspace.spaceMouseFlipAll": "Tümünü çevir",
+  "workspace.spaceMouseInvertPad": "Tarayıcı şu anda fareyi bir oyun kumandası olarak gösteriyor. Burada işaretledikleriniz yalnızca bu kullanım için geçerlidir; “3D fareyi bağla” düğmesine tıkladıktan sonra onun için işaretlenen yönler yeniden geçerli olur.",
   "workspace.spaceMouseSpeedHint": "3D farenin görünümü ne kadar hızlı döndüreceği, kaydıracağı ve yakınlaştıracağı. Yakınlaştırma hızı ve Kaydırma hızı yalnızca normal fare içindir.",
   "workspace.spaceMouseSpeed": "3D fare hızı",
   "workspace.slow": "Yavaş",

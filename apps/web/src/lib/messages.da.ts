@@ -1418,6 +1418,8 @@ export const MESSAGES_DA: Partial<Record<MessageKey, string>> = {
   "workspace.spaceMouseInvertZoom": "Zoom",
   "workspace.spaceMouseInvertTilt": "Vip",
   "workspace.spaceMouseInvertTwist": "Drej",
+  "workspace.spaceMouseFlipAll": "Vend alle",
+  "workspace.spaceMouseInvertPad": "Lige nu viser browseren musen som en spilcontroller. Det, du sætter kryds ved her, gælder kun for det; efter et klik på „Tilslut 3D-mus“ gælder igen de retninger, der er sat kryds ved for den.",
   "workspace.spaceMouseSpeedHint": "Hvor hurtigt 3D-musen drejer, flytter og zoomer visningen. Zoomhastighed og Flyttehastighed gælder kun for den almindelige mus.",
   "workspace.spaceMouseSpeed": "3D-musens hastighed",
   "notice.movedToRoot": "{name} flyttet til øverste niveau.",

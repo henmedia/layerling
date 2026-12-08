@@ -99,18 +99,18 @@ export type SpaceMouseInvert = { shift: boolean; lift: boolean; zoom: boolean; t
 export const SPACE_MOUSE_NO_INVERT: SpaceMouseInvert = { shift: false, lift: false, zoom: false, tilt: false, twist: false };
 
 /**
- * One shared store for the reversed directions (#2257, Jeff-Haas): WebHID and the browser's Gamepad API hand over the same
- * axis signs on a SpaceMouse, whereas keeping a second hidden store for the game controller meant a stale pad entry could
- * flip all directions back after every restart or update once Chrome dropped WebHID permission. If only the older pad key
- * exists (someone who never used Connect 3D mouse), it is still read as a fallback until the checkboxes are saved again.
+ * The two ways a 3D mouse is read: over WebHID after Connect 3D mouse, or as a game controller, which the browser shows
+ * by itself. On Windows with 3DxWare, the game controller path can hand over opposite axis signs from raw WebHID after a
+ * cold restart (#1871, #2010, #2257), so each way keeps its own reversed directions.
  */
-const INVERT_KEY = "layerling.spaceMouseInvert";
-const LEGACY_PAD_INVERT_KEY = "layerling.spaceMouseInvertPad";
+export type SpaceMouseWay = "hid" | "pad";
+
+const INVERT_KEYS: Record<SpaceMouseWay, string> = { hid: "layerling.spaceMouseInvert", pad: "layerling.spaceMouseInvertPad" };
 export const SPACE_MOUSE_INVERT_EVENT = "layerling:spacemouse-invert";
 
-function storedSpaceMouseInvert(key: string): SpaceMouseInvert | null {
+function storedSpaceMouseInvert(way: SpaceMouseWay): SpaceMouseInvert | null {
   try {
-    const text = window.localStorage.getItem(key);
+    const text = window.localStorage.getItem(INVERT_KEYS[way]);
     if (text === null) return null;
     const stored = JSON.parse(text) as Partial<SpaceMouseInvert> | null;
     if (!stored || typeof stored !== "object") return null;
@@ -126,19 +126,32 @@ function storedSpaceMouseInvert(key: string): SpaceMouseInvert | null {
   }
 }
 
-/** The reversed directions the person ticked in the settings, shared between WebHID and the game controller (#2257). */
-export function readSpaceMouseInvert(): SpaceMouseInvert {
-  return storedSpaceMouseInvert(INVERT_KEY) ?? storedSpaceMouseInvert(LEGACY_PAD_INVERT_KEY) ?? SPACE_MOUSE_NO_INVERT;
+/**
+ * The reversed directions the person ticked in the settings for one way of reading the mouse; none where the browser keeps
+ * nothing. A mouse read as a game controller starts from those of WebHID until its own were ticked (#1871, #2257).
+ */
+export function readSpaceMouseInvert(way: SpaceMouseWay = "hid"): SpaceMouseInvert {
+  return storedSpaceMouseInvert(way) ?? (way === "pad" ? storedSpaceMouseInvert("hid") : null) ?? SPACE_MOUSE_NO_INVERT;
 }
 
-export function saveSpaceMouseInvert(invert: SpaceMouseInvert) {
+export function saveSpaceMouseInvert(invert: SpaceMouseInvert, way: SpaceMouseWay = "hid") {
   try {
-    window.localStorage.setItem(INVERT_KEY, JSON.stringify(invert));
-    window.localStorage.removeItem?.(LEGACY_PAD_INVERT_KEY);
+    window.localStorage.setItem(INVERT_KEYS[way], JSON.stringify(invert));
   } catch {
     // The choice then holds until the page is closed.
   }
   window.dispatchEvent(new Event(SPACE_MOUSE_INVERT_EVENT));
+}
+
+/** Turns every 3D mouse direction round at once (camera mode vs. object mode, #2257). */
+export function flipSpaceMouseInvert(invert: SpaceMouseInvert): SpaceMouseInvert {
+  return {
+    shift: !invert.shift,
+    lift: !invert.lift,
+    zoom: !invert.zoom,
+    tilt: !invert.tilt,
+    twist: !invert.twist,
+  };
 }
 
 /**

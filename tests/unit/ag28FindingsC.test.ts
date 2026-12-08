@@ -265,6 +265,25 @@ describe("#15 the 3D mouse", () => {
       expect(update).not.toHaveBeenCalled();
       dialog.remove();
     });
+
+    it("lets the 3D mouse move the view live behind the editor settings window unless a blocking dialog sits on top (#2257)", () => {
+      const settings = document.createElement("div");
+      settings.setAttribute("aria-modal", "true");
+      settings.setAttribute("data-allow-spacemouse", "true");
+      document.body.appendChild(settings);
+      push();
+      const callsAfterSettings = update.mock.calls.length;
+      expect(callsAfterSettings).toBeGreaterThan(0);
+
+      const confirmDialog = document.createElement("div");
+      confirmDialog.setAttribute("aria-modal", "true");
+      document.body.appendChild(confirmDialog);
+      push();
+      expect(update).toHaveBeenCalledTimes(callsAfterSettings);
+
+      confirmDialog.remove();
+      settings.remove();
+    });
   });
 
   it("does not ask for the game controller every frame while another program is in front", async () => {

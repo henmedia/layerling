@@ -6176,6 +6176,8 @@ export const MESSAGES_NB: Partial<Record<MessageKey, string>> = {
   "workspace.spaceMouseInvertZoom": "Zoom",
   "workspace.spaceMouseInvertTilt": "Vipp",
   "workspace.spaceMouseInvertTwist": "Vri",
+  "workspace.spaceMouseFlipAll": "Snu alle",
+  "workspace.spaceMouseInvertPad": "Akkurat nå viser nettleseren musen som en spillkontroller. Det du krysser av for her, gjelder bare for den; etter et klikk på «Koble til 3D-mus» gjelder retningene som er krysset av for den igjen.",
   "workspace.spaceMouseSpeedHint": "Hvor raskt 3D-musen dreier, forskyver og zoomer visningen. Zoomhastighet og panoreringshastighet gjelder bare for den vanlige musen.",
   "workspace.spaceMouseSpeed": "Hastighet på 3D-mus",
   "workspace.slow": "Langsom",

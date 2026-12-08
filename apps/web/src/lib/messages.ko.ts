@@ -6176,6 +6176,8 @@ export const MESSAGES_KO: Partial<Record<MessageKey, string>> = {
   "workspace.spaceMouseInvertZoom": "확대/축소",
   "workspace.spaceMouseInvertTilt": "기울기(Tilt)",
   "workspace.spaceMouseInvertTwist": "비틀기(Twist)",
+  "workspace.spaceMouseFlipAll": "모두 반전",
+  "workspace.spaceMouseInvertPad": "현재 브라우저가 마우스를 게임 컨트롤러로 인식하고 있습니다. 여기서 선택한 설정은 해당 모드에만 적용되며, “3D 마우스 연결”을 클릭하면 3D 마우스용으로 설정한 방향이 다시 적용됩니다.",
   "workspace.spaceMouseSpeedHint": "3D 마우스로 시점을 회전, 이동 및 확대/축소하는 속도입니다. 확대/축소 속도 및 이동 속도는 일반 마우스에만 적용됩니다.",
   "workspace.spaceMouseSpeed": "3D 마우스 속도",
   "workspace.slow": "느리게",

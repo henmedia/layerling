@@ -6176,6 +6176,8 @@ export const MESSAGES_RO: Partial<Record<MessageKey, string>> = {
   "workspace.spaceMouseInvertZoom": "Zoom",
   "workspace.spaceMouseInvertTilt": "Înclinare",
   "workspace.spaceMouseInvertTwist": "Răsucire",
+  "workspace.spaceMouseFlipAll": "Inversează toate",
+  "workspace.spaceMouseInvertPad": "Acum browserul arată mouse-ul ca pe un controler de joc. Ce bifezi aici se aplică doar pentru acesta; după un clic pe Conectează mouse-ul 3D, direcțiile bifate pentru el se aplică din nou.",
   "workspace.spaceMouseSpeedHint": "Cât de repede mouse-ul 3D rotește, mută și mărește vederea. Viteza de zoom și Viteza de deplasare sunt doar pentru mouse-ul obișnuit.",
   "workspace.spaceMouseSpeed": "Viteza mouse-ului 3D",
   "workspace.slow": "Lent",

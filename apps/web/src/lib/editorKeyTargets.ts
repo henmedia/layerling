@@ -41,6 +41,16 @@ export function editorKeysHeld() {
 }
 
 /**
+ * Whether the 3D mouse must leave the view alone: on the start page, or behind a blocking dialog.
+ * The editor's workspace settings (`data-allow-spacemouse="true"`) stay open over the 3D view on
+ * purpose so direction checkboxes and the 3D mouse speed slider can be tried out live (#2257).
+ */
+export function spaceMouseHeld() {
+  if (!editorStageActive()) return true;
+  return typeof document !== "undefined" && document.querySelector('[aria-modal="true"]:not([data-allow-spacemouse="true"])') !== null;
+}
+
+/**
  * Alt on its own belongs to the editor: it copies while dragging and lets a drag go free of snapping. Firefox
  * opens its menu bar when Alt is let go, and Chrome on Windows moves the focus to its menu, so the editor lost the
  * keys in the middle of the work (#2302). Typing fields keep the key as the browser has it; F10 still opens the menu.

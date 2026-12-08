@@ -863,6 +863,7 @@ export function WorkspaceSettingsModal({
       className="workspace-modal"
       role="dialog"
       aria-modal="true"
+      data-allow-spacemouse={forNewDesigns ? undefined : "true"}
       aria-label={forNewDesigns ? t("workspace.titleNewDesigns") : t("workspace.title")}
       // Editor and viewport both listen for keys on the window; while the settings are open no key works on the
       // design behind them, and Escape closes the settings (in the search field it empties the search first).
