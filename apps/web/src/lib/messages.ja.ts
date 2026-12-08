@@ -2906,7 +2906,7 @@ export const MESSAGES_JA: Partial<Record<MessageKey, string>> = {
   "status.backupFolderNeedsPermission": "バックアップフォルダーにコピーするには、もう一度ブラウザーの許可が必要です。",
   "status.backupFolderFailed": "バックアップフォルダーにコピーを書きこめませんでした。",
   "status.saveNothingChosen": "保存していません。保存の画面でファイルが選ばれませんでした。フォルダーを選んだのなら、ほかのフォルダー（たとえば「ドキュメント」）を試してください。",
-  "status.savePickerFallback": "保存の画面を開けなかったため、ファイルはダウンロードフォルダーに保存しました。",
+  "status.savePickerFallback": "保存の画面を開けなかったため、ファイルはダウンロードとして保存しました。",
   "status.saveAsDownload": "かわりにダウンロード",
   "status.renameDraftToFile": "デザインもこの名前にする",
   "status.draftRenamedToFile": "デザインの名前を {name} に変更しました",

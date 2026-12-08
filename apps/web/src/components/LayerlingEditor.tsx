@@ -266,7 +266,7 @@ import { isBuildMessage, reportWorkerBuild } from "@/lib/buildStamp";
 import { createKernelGate, isKernelStatusMessage, warmKernelMessage, type KernelGate } from "@/lib/cadKernelGate";
 import { saveWithLessHistoryIfNeeded, serverSaveRetryDelay } from "@/lib/historyTrim";
 import { isDesignPreview, ownDesignPreview, serverSavePreview, type OwnDesignPreview } from "@/lib/serverSavePreview";
-import { dropEmptyFile, ensureLylFileWritable, forgetExportFile, forgetLylFile, isSlicerExportFormat, linkedExportFile, linkedLylFile, lylFileAccessSupported, lylFileChangedElsewhere, pickExportFileToSave, pickLylFileToOpen, pickLylFileToSave, readLylFileStamp, rememberExportFile, rememberLylFile, writeLylFile, type LylFileHandle } from "@/lib/lylFileAccess";
+import { dropEmptyFile, ensureLylFileWritable, forgetExportFile, forgetLylFile, isSlicerExportFormat, linkedExportFile, linkedExportName, linkedLylFile, lylFileAccessSupported, lylFileChangedElsewhere, pickExportFileToSave, pickLylFileToOpen, pickLylFileToSave, readLylFileStamp, rememberExportFile, rememberLylFile, writeLylFile, type LylFileHandle } from "@/lib/lylFileAccess";
 import { addFileBackup, allowBackupFolder, allowBackupFolderForSave, fileBackupsOfDesign, listFileBackups, OPEN_FILE_BACKUPS_EVENT, readFileBackupBytes, readFileBackupSettings } from "@/lib/fileBackups";
 import { backupFileBeforeOverwrite, takeEditorBackupReminder } from "@/components/workplane/fileBackupEditor";
 import { copyNamePatterns, shapeNamesIn, withCopyName } from "@/lib/shapeCopyName";
@@ -22827,18 +22827,21 @@ export function LayerlingEditor({
     // before the slow part; where it cannot ask, the download stays.
     const designId = projectId ?? "";
     let target: LylFileHandle | "download" = "download";
+    let linkedRequestedName: string | null = null;
     let pickerFallback = false;
     // With "Save STL and 3MF as a download" the browser hands out the files, and numbers them (#731).
     if (isSlicerExportFormat(format) && destination === "download" && !plateRun && chooseFile !== "download" && lylFileAccessSupported() && !workspaceSettingsRef.current.stlAsDownload) {
       try {
         const linkedBefore = linkedExportFile(designId, format);
+        const linkedRequestedBefore = linkedExportName(designId, format);
         // A name typed in the window that is not the linked file's asks for a file of its own (reported by mail, 15.10.2026).
-        const linked = chooseFile === true || exportNameAsksForNewFile(exportName, projectName, linkedBefore?.name, format) ? null : linkedBefore;
+        const linked = chooseFile === true || exportNameAsksForNewFile(exportName, projectName, linkedBefore?.name, format, linkedRequestedBefore) ? null : linkedBefore;
         if (linked && !(await ensureLylFileWritable(linked))) {
           setNotice(t("status.fileNotWritable", { name: linked.name }), true);
           return;
         }
-        const picked = linked ?? await pickExportFileToSave(projectExportFileName(exportName, format), format);
+        const requestedFileName = projectExportFileName(exportName, format);
+        const picked = linked ?? await pickExportFileToSave(requestedFileName, format);
         // Closed without a choice: nothing is written, and the status line says so. The browser reports a folder it
         // would not hand over the same way, and on some PCs that is every folder: a download still works (Discussion #1449).
         if (!picked) {
@@ -22849,6 +22852,7 @@ export function LayerlingEditor({
           return;
         }
         target = picked;
+        linkedRequestedName = linked ? linkedRequestedBefore : requestedFileName;
       } catch {
         target = "download";
         pickerFallback = true;
@@ -22867,7 +22871,7 @@ export function LayerlingEditor({
         forgetExportFile(designId, slicerFormat);
         throw new Error(t("status.exportFileFailed", { name: file.name, format: label }));
       });
-      rememberExportFile(designId, slicerFormat, file);
+      rememberExportFile(designId, slicerFormat, file, linkedRequestedName ?? fileName);
     };
     // Awaited, so "One file per plate" (#456) writes the plates one after the other.
     // Loose holes cut the bodies they reach first (#203), a group keeps its parts' colours in 3MF and OBJ (#153) and a
@@ -26493,6 +26497,7 @@ export function LayerlingEditor({
           onExport={(format, exportName, chooseFile, svgView, destination, bridges) => void exportDesignOnce(format, exportName, chooseFile, svgView, destination, bridges)}
           fileExporting={fileExporting}
           linkedFileNames={topPanel === "export" && !workspaceSettings.stlAsDownload ? { stl: linkedExportFile(projectId ?? "", "stl")?.name ?? null, "3mf": linkedExportFile(projectId ?? "", "3mf")?.name ?? null } : null}
+          linkedRequestedNames={topPanel === "export" && !workspaceSettings.stlAsDownload ? { stl: linkedExportName(projectId ?? "", "stl"), "3mf": linkedExportName(projectId ?? "", "3mf") } : null}
           onExportLyl={exportLylDesign}
           lylSelectedCount={exportSelectionScoped ? selectedShapes.length : 0}
           onExportStep={exportStepDesign}

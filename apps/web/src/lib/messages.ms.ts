@@ -2898,7 +2898,7 @@ export const MESSAGES_MS: Partial<Record<MessageKey, string>> = {
   "status.backupFolderNeedsPermission": "Salinan untuk folder sandaran memerlukan kebenaran pelayar sekali lagi.",
   "status.backupFolderFailed": "Salinan tidak dapat ditulis ke dalam folder sandaran.",
   "status.saveNothingChosen": "Tiada apa-apa disimpan: tiada fail dipilih dalam tetingkap simpan. Jika anda memilih folder, cuba folder lain, contohnya Documents.",
-  "status.savePickerFallback": "Tetingkap simpan tidak dapat dibuka, jadi fail disimpan ke folder Muat Turun anda.",
+  "status.savePickerFallback": "Tetingkap simpan tidak dapat dibuka, jadi fail disimpan sebagai muat turun.",
   "status.saveAsDownload": "Muat turun sebaliknya",
   "status.renameDraftToFile": "Namakan reka bentuk dengan nama ini juga",
   "status.draftRenamedToFile": "Reka bentuk dinamakan semula kepada {name}",

@@ -104,11 +104,17 @@ export function exportNameWithoutEnding(name: string, format: "stl" | "3mf") {
  * liner exported one after the other ended up in the same file - reported by mail, 15.10.2026). The name the window starts
  * with, the project name, and the name of the linked file itself keep writing into the link.
  */
-export function exportNameAsksForNewFile(typedName: string, projectName: string, linkedFileName: string | null | undefined, format: "stl" | "3mf" = "stl") {
+export function exportNameAsksForNewFile(
+  typedName: string,
+  projectName: string,
+  linkedFileName: string | null | undefined,
+  format: "stl" | "3mf" = "stl",
+  linkedRequestedName?: string | null,
+) {
   if (!linkedFileName) return false;
   const fileOf = (name: string) => projectExportFileName(exportNameWithoutEnding(name, format), format).toLowerCase();
-  const shortFileOf = (name: string) => shortenPickerFileName(projectExportFileName(exportNameWithoutEnding(name, format), format)).toLowerCase();
   const typed = fileOf(typedName);
-  const linked = linkedFileName.toLowerCase();
-  return typed !== fileOf(projectName) && typed !== linked && shortFileOf(typedName) !== linked;
+  return typed !== fileOf(projectName)
+    && typed !== linkedFileName.toLowerCase()
+    && (!linkedRequestedName || typed !== fileOf(linkedRequestedName));
 }

@@ -8,6 +8,7 @@ import {
   forgetExportFile,
   linkedLylFile,
   linkedExportFile,
+  linkedExportName,
   lylFileAccessSupported,
   lylFileChangedElsewhere,
   lylFileStamp,
@@ -138,14 +139,19 @@ describe("saving into a file of the user's choosing (#251)", () => {
   it("keeps a design's 3MF apart from its STL", () => {
     const stl = fakeHandle({ name: "bracket.stl" }).handle;
     const threeMf = fakeHandle({ name: "bracket.3mf" }).handle;
-    rememberExportFile("a", "stl", stl);
-    rememberExportFile("a", "3mf", threeMf);
+    rememberExportFile("a", "stl", stl, "Long Enclosure Left Side.stl");
+    rememberExportFile("a", "3mf", threeMf, "Long Enclosure Left Side.3mf");
     expect(linkedExportFile("a", "stl")).toBe(stl);
+    expect(linkedExportName("a", "stl")).toBe("Long Enclosure Left Side.stl");
     expect(linkedExportFile("a", "3mf")).toBe(threeMf);
+    expect(linkedExportName("a", "3mf")).toBe("Long Enclosure Left Side.3mf");
     forgetExportFile("a", "3mf");
     expect(linkedExportFile("a", "3mf")).toBeNull();
+    expect(linkedExportName("a", "3mf")).toBeNull();
     expect(linkedExportFile("a", "stl")).toBe(stl);
+    expect(linkedExportName("a", "stl")).toBe("Long Enclosure Left Side.stl");
     forgetExportFile("a", "stl");
+    expect(linkedExportName("a", "stl")).toBeNull();
   });
 
   it("asks for a place with the suggested name and the same folder memory as the open dialog", async () => {

@@ -2909,7 +2909,7 @@ export const MESSAGES_RU: Partial<Record<MessageKey, string>> = {
   "status.backupFolderNeedsPermission": "Для копии в папке нужно снова разрешение браузера.",
   "status.backupFolderFailed": "Не удалось записать копию в папку.",
   "status.saveNothingChosen": "Ничего не сохранено: в окне сохранения не выбран файл. Если вы выбрали папку, попробуйте другую, например «Документы».",
-  "status.savePickerFallback": "Не удалось открыть окно сохранения, поэтому файл был сохранён в папку «Загрузки».",
+  "status.savePickerFallback": "Не удалось открыть окно сохранения, поэтому файл был сохранён как загрузка.",
   "status.saveAsDownload": "Скачать вместо этого",
   "status.renameDraftToFile": "Назвать так и проект",
   "status.draftRenamedToFile": "Проект переименован в {name}",

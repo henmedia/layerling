@@ -2912,7 +2912,7 @@ export const MESSAGES_DE: Record<MessageKey, string> = {
   "status.backupFolderNeedsPermission": "Für die Kopie im Sicherungsordner braucht der Browser erneut deine Erlaubnis.",
   "status.backupFolderFailed": "Die Kopie ließ sich nicht in den Sicherungsordner schreiben.",
   "status.saveNothingChosen": "Nichts gespeichert: Im Speicherfenster wurde keine Datei gewählt. Falls du einen Ordner gewählt hast, probiere einen anderen, zum Beispiel Dokumente.",
-  "status.savePickerFallback": "Das Speicherfenster konnte nicht geöffnet werden, deshalb wurde die Datei im Download-Ordner gespeichert.",
+  "status.savePickerFallback": "Das Speicherfenster konnte nicht geöffnet werden, deshalb wurde die Datei als Download gespeichert.",
   "status.saveAsDownload": "Stattdessen herunterladen",
   "status.renameDraftToFile": "Entwurf auch so nennen",
   "status.draftRenamedToFile": "Entwurf in {name} umbenannt",

@@ -2912,7 +2912,7 @@ export const MESSAGES_NL: Record<MessageKey, string> = {
   "status.backupFolderNeedsPermission": "De kopie voor de back-upmap heeft opnieuw toestemming van de browser nodig.",
   "status.backupFolderFailed": "De kopie kon niet in de back-upmap worden geschreven.",
   "status.saveNothingChosen": "Niets opgeslagen: in het opslagvenster is geen bestand gekozen. Heb je wel een map gekozen, probeer dan een andere, bijvoorbeeld Documenten.",
-  "status.savePickerFallback": "Het opslagvenster kon niet worden geopend, daarom is het bestand in je map Downloads opgeslagen.",
+  "status.savePickerFallback": "Het opslagvenster kon niet worden geopend, daarom is het bestand als download opgeslagen.",
   "status.saveAsDownload": "In plaats daarvan downloaden",
   "status.renameDraftToFile": "Het ontwerp ook zo noemen",
   "status.draftRenamedToFile": "Ontwerp hernoemd naar {name}",

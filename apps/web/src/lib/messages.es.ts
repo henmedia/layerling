@@ -2992,7 +2992,7 @@ export const MESSAGES_ES: Partial<Record<MessageKey, string>> = {
   "status.backupFolderNeedsPermission": "La copia para la carpeta necesita de nuevo el permiso del navegador.",
   "status.backupFolderFailed": "No se pudo escribir la copia en la carpeta.",
   "status.saveNothingChosen": "No se ha guardado nada: no se eligió ningún archivo en la ventana de guardar. Si elegiste una carpeta, prueba con otra, por ejemplo Documentos.",
-  "status.savePickerFallback": "No se pudo abrir la ventana de guardar, así que el archivo se guardó en tu carpeta de Descargas.",
+  "status.savePickerFallback": "No se pudo abrir la ventana de guardar, así que el archivo se guardó como descarga.",
   "status.renameDraftToFile": "Dar también este nombre al diseño",
   "status.draftRenamedToFile": "Diseño renombrado a {name}",
   "status.saveFileFailed": "No se ha podido escribir en {name}. Vuelve a elegir el archivo con Exportar, Guardar como.",

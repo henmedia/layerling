@@ -2898,7 +2898,7 @@ export const MESSAGES_KO: Partial<Record<MessageKey, string>> = {
   "status.backupFolderNeedsPermission": "백업 폴더에 사본을 저장하려면 브라우저 권한을 다시 허용해야 합니다.",
   "status.backupFolderFailed": "백업 폴더에 사본을 저장하지 못했습니다.",
   "status.saveNothingChosen": "저장되지 않았습니다. 저장 창에서 파일을 선택하지 않으셨습니다. 폴더를 선택하셨다면 문서(Documents) 등 다른 폴더를 선택해 보세요.",
-  "status.savePickerFallback": "저장 창을 열 수 없어 파일을 다운로드 폴더에 저장했습니다.",
+  "status.savePickerFallback": "저장 창을 열 수 없어 파일을 다운로드로 저장했습니다.",
   "status.saveAsDownload": "대신 다운로드",
   "status.renameDraftToFile": "디자인 이름도 이와 같이 지정",
   "status.draftRenamedToFile": "디자인 이름이 {name}으로 변경되었습니다.",

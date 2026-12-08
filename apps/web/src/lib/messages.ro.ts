@@ -2898,7 +2898,7 @@ export const MESSAGES_RO: Partial<Record<MessageKey, string>> = {
   "status.backupFolderNeedsPermission": "Copia pentru dosarul de backup are nevoie din nou de permisiunea browserului.",
   "status.backupFolderFailed": "Copia nu a putut fi scrisă în dosarul de backup.",
   "status.saveNothingChosen": "Nimic salvat: nu a fost ales niciun fișier în fereastra de salvare. Dacă ai ales un dosar, încearcă altul, de exemplu Documente.",
-  "status.savePickerFallback": "Fereastra de salvare nu a putut fi deschisă, așa că fișierul a fost salvat în dosarul Descărcări.",
+  "status.savePickerFallback": "Fereastra de salvare nu a putut fi deschisă, așa că fișierul a fost salvat ca descărcare.",
   "status.saveAsDownload": "Descarcă în schimb",
   "status.renameDraftToFile": "Denumește și proiectul la fel",
   "status.draftRenamedToFile": "Proiect redenumit în {name}",

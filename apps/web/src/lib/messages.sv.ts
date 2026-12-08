@@ -2984,7 +2984,7 @@ export const MESSAGES_SV: Partial<Record<MessageKey, string>> = {
   "status.backupFolderNeedsPermission": "Kopian till säkerhetskopieringsmappen behöver webbläsarens behörighet igen.",
   "status.backupFolderFailed": "Kopian kunde inte skrivas till säkerhetskopieringsmappen.",
   "status.saveNothingChosen": "Inget sparat: ingen fil valdes i sparfönstret. Om du valde en mapp, prova en annan, till exempel Dokument.",
-  "status.savePickerFallback": "Sparfönstret kunde inte öppnas, så filen sparades i mappen Hämtade filer.",
+  "status.savePickerFallback": "Sparfönstret kunde inte öppnas, så filen sparades som nedladdning.",
   "status.saveAsDownload": "Ladda ner i stället",
   "status.renameDraftToFile": "Ge designen det här namnet också",
   "status.draftRenamedToFile": "Designen bytte namn till {name}",

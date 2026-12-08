@@ -89,11 +89,22 @@ export const isSlicerExportFormat = (format: string): format is SlicerExportForm
  * asking. STL first (#251); 3MF the same way, asked by mail (28.11.2026): exports into the project folder, not Downloads.
  */
 const linkedExportFiles = new Map<string, LylFileHandle>();
+const linkedExportNames = new Map<string, string>();
 const exportFileKey = (projectId: string, format: SlicerExportFormat) => `${format}:${projectId}`;
 
-export const rememberExportFile = (projectId: string, format: SlicerExportFormat, handle: LylFileHandle) => void linkedExportFiles.set(exportFileKey(projectId, format), handle);
+export const rememberExportFile = (projectId: string, format: SlicerExportFormat, handle: LylFileHandle, requestedName?: string) => {
+  const key = exportFileKey(projectId, format);
+  linkedExportFiles.set(key, handle);
+  if (requestedName) linkedExportNames.set(key, requestedName);
+  else linkedExportNames.delete(key);
+};
 export const linkedExportFile = (projectId: string, format: SlicerExportFormat) => linkedExportFiles.get(exportFileKey(projectId, format)) ?? null;
-export const forgetExportFile = (projectId: string, format: SlicerExportFormat) => void linkedExportFiles.delete(exportFileKey(projectId, format));
+export const linkedExportName = (projectId: string, format: SlicerExportFormat) => linkedExportNames.get(exportFileKey(projectId, format)) ?? null;
+export const forgetExportFile = (projectId: string, format: SlicerExportFormat) => {
+  const key = exportFileKey(projectId, format);
+  linkedExportFiles.delete(key);
+  linkedExportNames.delete(key);
+};
 
 /** Slicer files usually live apart from the designs, so their dialog remembers its own folder. */
 const EXPORT_PICKER_ID = "layerling-exports";

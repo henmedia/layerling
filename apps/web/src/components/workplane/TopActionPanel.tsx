@@ -59,6 +59,7 @@ export function TopActionPanel({
   onClose,
   onExport,
   linkedFileNames = null,
+  linkedRequestedNames = null,
   onExportLyl,
   lylSelectedCount = 0,
   onExportStep,
@@ -119,6 +120,7 @@ export function TopActionPanel({
   onExport: (format: DirectExportFormat, exportName: string, chooseFile?: boolean, svgView?: SvgExportView, destination?: ExportDestination, bridges?: StencilBridgeOptions | null) => void;
   /** The STL and 3MF files this design exports into, once one was chosen (Chrome and Edge). */
   linkedFileNames?: { stl: string | null; "3mf": string | null } | null;
+  linkedRequestedNames?: { stl: string | null; "3mf": string | null } | null;
   onExportLyl: (exportName: string, historyLimit: LylHistoryLimit, target?: LylExportTarget, selectedOnly?: boolean) => void;
   /** How many objects are selected for the .lyl's "Selected only" choice; 0 offers only the whole design. */
   lylSelectedCount?: number;
@@ -390,6 +392,7 @@ export function TopActionPanel({
   // The STL or 3MF file the design writes into while that format is chosen, and with it "Save as…". A ZIP of plates is a download.
   const linkedSlicerFormat = (exportFormat === "stl" || exportFormat === "3mf") && writtenExtension === exportFormat ? exportFormat : null;
   const linkedFileName = linkedSlicerFormat ? linkedFileNames?.[linkedSlicerFormat] ?? null : null;
+  const linkedRequestedName = linkedSlicerFormat ? linkedRequestedNames?.[linkedSlicerFormat] ?? null : null;
   const sendsToHost = sendTarget !== null && writtenExtension !== null && hostAcceptsFile(sendTarget, `file.${writtenExtension}`);
   const runSelectedExport = (destination: ExportDestination = "download") => {
     if (drawingExporting || stepExporting || lylExporting || fileExporting) return;
@@ -1003,7 +1006,7 @@ export function TopActionPanel({
 
           <footer className="export-dialog-footer">
             {linkedSlicerFormat && linkedFileName ? (
-              exportNameAsksForNewFile(exportName, projectName, linkedFileName, linkedSlicerFormat)
+              exportNameAsksForNewFile(exportName, projectName, linkedFileName, linkedSlicerFormat, linkedRequestedName)
                 ? <span className="export-linked-file" title={exportName}>{t("export.stlNewFile", { name: projectExportFileName(exportNameWithoutEnding(exportName, linkedSlicerFormat), linkedSlicerFormat) })}</span>
                 : <span className="export-linked-file" title={linkedFileName}>{t("export.stlLinkedFile", { name: linkedFileName })}</span>
             ) : null}

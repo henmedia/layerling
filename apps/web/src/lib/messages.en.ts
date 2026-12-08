@@ -2913,7 +2913,7 @@ export const MESSAGES_EN = {
   "status.backupFolderNeedsPermission": "The copy for the backup folder needs the browser's permission again.",
   "status.backupFolderFailed": "The copy could not be written into the backup folder.",
   "status.saveNothingChosen": "Nothing saved: no file was chosen in the save window. If you did choose a folder, try another one, for example Documents.",
-  "status.savePickerFallback": "The save window could not be opened, so the file was saved to your Downloads folder.",
+  "status.savePickerFallback": "The save window could not be opened, so the file was saved as a download.",
   "status.saveAsDownload": "Download instead",
   "status.renameDraftToFile": "Name the design like this too",
   "status.draftRenamedToFile": "Design renamed to {name}",

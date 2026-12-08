@@ -2904,7 +2904,7 @@ export const MESSAGES_HU: Partial<Record<MessageKey, string>> = {
   "status.backupFolderNeedsPermission": "A biztonsági mentés mappájába szánt másolathoz újra a böngésző engedélye kell.",
   "status.backupFolderFailed": "A másolatot nem sikerült a biztonsági mentés mappájába írni.",
   "status.saveNothingChosen": "Nem történt mentés: a mentési ablakban nem választottál fájlt. Ha választottál mappát, próbálj egy másikat, például a Dokumentumok mappát.",
-  "status.savePickerFallback": "A mentési ablakot nem sikerült megnyitni, ezért a fájl a Letöltések mappába került.",
+  "status.savePickerFallback": "A mentési ablakot nem sikerült megnyitni, ezért a fájl letöltésként lett mentve.",
   "status.saveAsDownload": "Letöltés helyette",
   "status.renameDraftToFile": "A tervet is nevezd így",
   "status.draftRenamedToFile": "A terv új neve: {name}",

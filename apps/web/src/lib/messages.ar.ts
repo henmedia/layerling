@@ -2999,7 +2999,7 @@ export const MESSAGES_AR: Partial<Record<MessageKey, string>> = {
   "status.backupFolderNeedsPermission": "تحتاج النسخة إلى إذن المتصفح مجددًا للكتابة في مجلد النسخ.",
   "status.backupFolderFailed": "تعذّرت كتابة النسخة في مجلد النسخ.",
   "status.saveNothingChosen": "لم يُحفظ شيء: لم يُختر أي ملف في نافذة الحفظ. إذا كنت قد اخترت مجلدًا، فجرّب مجلدًا آخر، مثل المستندات.",
-  "status.savePickerFallback": "تعذّر فتح نافذة الحفظ، لذلك حُفظ الملف في مجلد التنزيلات.",
+  "status.savePickerFallback": "تعذّر فتح نافذة الحفظ، لذلك حُفظ الملف كتنزيل.",
   "status.renameDraftToFile": "تسمية التصميم بهذا الاسم أيضًا",
   "status.draftRenamedToFile": "تمت إعادة تسمية التصميم إلى {name}",
   "status.saveFileFailed": "تعذر الكتابة إلى {name}. اختر الملف من جديد عبر تصدير ← حفظ باسم.",

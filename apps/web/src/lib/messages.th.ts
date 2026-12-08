@@ -2898,7 +2898,7 @@ export const MESSAGES_TH: Partial<Record<MessageKey, string>> = {
   "status.backupFolderNeedsPermission": "สำเนาสำหรับโฟลเดอร์สำรองต้องขออนุญาตจากเบราว์เซอร์อีกครั้ง",
   "status.backupFolderFailed": "เขียนสำเนาลงโฟลเดอร์สำรองไม่ได้",
   "status.saveNothingChosen": "ไม่ได้บันทึก: ไม่ได้เลือกไฟล์ในหน้าต่างบันทึก หากเลือกโฟลเดอร์แล้ว ให้ลองโฟลเดอร์อื่น เช่น เอกสาร",
-  "status.savePickerFallback": "ไม่สามารถเปิดหน้าต่างบันทึกได้ จึงบันทึกไฟล์ไว้ในโฟลเดอร์ดาวน์โหลดแทน",
+  "status.savePickerFallback": "ไม่สามารถเปิดหน้าต่างบันทึกได้ จึงบันทึกไฟล์เป็นไฟล์ดาวน์โหลดแทน",
   "status.saveAsDownload": "ดาวน์โหลดแทน",
   "status.renameDraftToFile": "ตั้งชื่อดีไซน์ให้เหมือนกัน",
   "status.draftRenamedToFile": "เปลี่ยนชื่อดีไซน์เป็น {name} แล้ว",

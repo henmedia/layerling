@@ -50,25 +50,37 @@ describe("a name typed for an STL that is linked to a file already", () => {
     expect(exportNameAsksForNewFile("Model.stl", project, "Model.3mf", "3mf")).toBe(true);
   });
 
-  it("treats a linked file shortened for the save picker as the same as the long name (#2345)", () => {
+  it("matches long names against the unshortened requested name without colliding in the middle (#2345)", () => {
     const longProject = "Modular Gridfinity Drawer Organizer With Labels And Dividers For Workshop";
-    const longPlate1 = `${longProject} - Plate 1`;
-    const longPlate2 = `${longProject} - Plate 2`;
-    const shortProjectStl = shortenPickerFileName(projectExportFileName(longProject, "stl"));
-    const shortPlate1Stl = shortenPickerFileName(projectExportFileName(longPlate1, "stl"));
-    const shortPlate1ThreeMf = shortenPickerFileName(projectExportFileName(longPlate1, "3mf"));
+    const longLeft = "Modular Gridfinity Drawer Organizer Enclosure Assembly Left Side With Cable Channels";
+    const longRight = "Modular Gridfinity Drawer Organizer Enclosure Assembly Right Side With Cable Channels";
+    const requestedLeftStl = projectExportFileName(longLeft, "stl");
+    const requestedLeftThreeMf = projectExportFileName(longLeft, "3mf");
+    const shortLeftStl = shortenPickerFileName(requestedLeftStl);
+    const shortRightStl = shortenPickerFileName(projectExportFileName(longRight, "stl"));
+    const shortLeftThreeMf = shortenPickerFileName(requestedLeftThreeMf);
+
+    // Precondition: both long names differ only in the middle and shorten to the exact same picker name.
+    expect(shortLeftStl).toBe(shortRightStl);
 
     // Long project name saved under its shortened picker suggestion.
-    expect(exportNameAsksForNewFile(longProject, longProject, shortProjectStl, "stl")).toBe(false);
-    expect(exportNameAsksForNewFile("Liner", longProject, shortProjectStl, "stl")).toBe(true);
+    const shortProjectStl = shortenPickerFileName(projectExportFileName(longProject, "stl"));
+    expect(exportNameAsksForNewFile(longProject, longProject, shortProjectStl, "stl", projectExportFileName(longProject, "stl"))).toBe(false);
+    expect(exportNameAsksForNewFile("Liner", longProject, shortProjectStl, "stl", projectExportFileName(longProject, "stl"))).toBe(true);
 
-    // Long plate or body name (different from project name) saved under its shortened picker suggestion.
-    expect(exportNameAsksForNewFile(longPlate1, project, shortPlate1Stl, "stl")).toBe(false);
-    expect(exportNameAsksForNewFile(`${longPlate1}.STL`, project, shortPlate1Stl, "stl")).toBe(false);
-    expect(exportNameAsksForNewFile(longPlate1, project, shortPlate1ThreeMf, "3mf")).toBe(false);
+    // Exporting the same long name again reuses the linked file.
+    expect(exportNameAsksForNewFile(longLeft, project, shortLeftStl, "stl", requestedLeftStl)).toBe(false);
+    expect(exportNameAsksForNewFile(`${longLeft}.STL`, project, shortLeftStl, "stl", requestedLeftStl)).toBe(false);
+    expect(exportNameAsksForNewFile(longLeft, project, shortLeftThreeMf, "3mf", requestedLeftThreeMf)).toBe(false);
 
-    // Another long name with a different tail still asks for a new file.
-    expect(exportNameAsksForNewFile(longPlate2, project, shortPlate1Stl, "stl")).toBe(true);
+    // Exporting a different long name that shortens to the same string must still ask for a new file.
+    expect(exportNameAsksForNewFile(longRight, project, shortLeftStl, "stl", requestedLeftStl)).toBe(true);
+    expect(exportNameAsksForNewFile(longRight, project, shortLeftThreeMf, "3mf", requestedLeftThreeMf)).toBe(true);
+
+    // A custom file name typed into the Windows dialog keeps working as before.
+    expect(exportNameAsksForNewFile("CustomOutput", project, "CustomOutput.stl", "stl", requestedLeftStl)).toBe(false);
+    expect(exportNameAsksForNewFile("CustomOutput.STL", project, "CustomOutput.stl", "stl", requestedLeftStl)).toBe(false);
+    expect(exportNameAsksForNewFile("OtherPart", project, "CustomOutput.stl", "stl", requestedLeftStl)).toBe(true);
   });
 });
 

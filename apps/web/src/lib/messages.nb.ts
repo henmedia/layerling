@@ -2898,7 +2898,7 @@ export const MESSAGES_NB: Partial<Record<MessageKey, string>> = {
   "status.backupFolderNeedsPermission": "Kopien til sikkerhetskopimappen trenger nettleserens tillatelse på nytt.",
   "status.backupFolderFailed": "Kopien kunne ikke skrives til sikkerhetskopimappen.",
   "status.saveNothingChosen": "Ingenting lagret: ingen fil ble valgt i lagringsvinduet. Hvis du valgte en mappe, kan du prøve en annen, for eksempel Dokumenter.",
-  "status.savePickerFallback": "Lagringsvinduet kunne ikke åpnes, så filen ble lagret i Nedlastinger-mappen.",
+  "status.savePickerFallback": "Lagringsvinduet kunne ikke åpnes, så filen ble lagret som nedlasting.",
   "status.saveAsDownload": "Last ned i stedet",
   "status.renameDraftToFile": "Gi designet samme navn",
   "status.draftRenamedToFile": "Navn på designet endret til {name}",

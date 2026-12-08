@@ -2878,7 +2878,7 @@ export const MESSAGES_PL: Partial<Record<MessageKey, string>> = {
   "status.backupFolderNeedsPermission": "Kopia do folderu wymaga ponownej zgody przeglądarki.",
   "status.backupFolderFailed": "Nie udało się zapisać kopii w folderze.",
   "status.saveNothingChosen": "Nic nie zapisano: w oknie zapisu nie wybrano żadnego pliku. Jeśli wybrałeś folder, spróbuj innego, na przykład Dokumenty.",
-  "status.savePickerFallback": "Nie udało się otworzyć okna zapisu, więc plik został zapisany w folderze Pobrane.",
+  "status.savePickerFallback": "Nie udało się otworzyć okna zapisu, więc plik został zapisany jako pobranie.",
   "status.renameDraftToFile": "Nazwij tak również projekt",
   "status.draftRenamedToFile": "Zmieniono nazwę projektu na {name}",
   "status.saveFileFailed": "Nie udało się zapisać do {name}. Wybierz plik ponownie przez Eksportuj, Zapisz jako.",
