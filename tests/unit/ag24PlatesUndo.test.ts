@@ -155,3 +155,28 @@ describe("plate changes in the history", () => {
     expect(restored.history[0].plateChange).toBeUndefined();
   });
 });
+
+describe("plate-only steps (review round 24, R2)", () => {
+  it("records a step that changed only the plates, so Undo past it puts them back", () => {
+    // 0: start, 1: the box onto a new plate 2, 2: an empty plate 2 removed - the box did not move.
+    const entries = [state(0), state(240, { before: [], after: ["", ""] })];
+    const removed = appendEditorHistorySnapshot(entries, 1, state(240, { before: ["", ""], after: [] }));
+    expect(removed.changed).toBe(true);
+    expect(removed.entries).toHaveLength(3);
+    expect(platesAcrossHistory(removed.entries, 2, 1, []).plates).toEqual(["", ""]);
+    // Without a plate change the same bodies still make no step.
+    const same = appendEditorHistorySnapshot(entries, 1, state(240));
+    expect(same.changed).toBe(false);
+    expect(same.entries).toHaveLength(2);
+  });
+
+  it("keeps a replaced step whose bodies went back but whose plates did not", () => {
+    const entries = [state(0), state(10, { before: [], after: ["", ""] })];
+    const replaced = appendEditorHistorySnapshot(entries, 1, state(0), "unlimited", Date.now(), true);
+    expect(replaced.entries).toHaveLength(2);
+    expect(replaced.entries[1].plateChange).toEqual({ before: [], after: ["", ""] });
+    // Bodies and plates both back where they were: no step is left.
+    const undone = appendEditorHistorySnapshot(entries, 1, state(0, { before: ["", ""], after: [] }), "unlimited", Date.now(), true);
+    expect(undone.entries).toHaveLength(1);
+  });
+});

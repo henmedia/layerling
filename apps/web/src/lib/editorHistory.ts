@@ -450,7 +450,9 @@ export function appendEditorHistorySnapshot(
 ) {
   const index = Math.min(Math.max(0, requestedIndex), Math.max(0, entries.length - 1));
   const current = entries[index];
-  if (current?.fingerprint === entry.fingerprint) {
+  // A step that changed only the build plates (an empty plate removed or moved) is a step all the same: without it,
+  // Undo past it would put back bodies on plates that are gone (Antigravity round 24, R2).
+  if (current?.fingerprint === entry.fingerprint && !normalizeHistoryPlateChange(entry.plateChange)) {
     const selectionChanged = current.selectedIds.join("\0") !== entry.selectedIds.join("\0");
     return {
       entries: selectionChanged ? entries.map((candidate, candidateIndex) => candidateIndex === index ? { ...candidate, selectedIds: entry.selectedIds } : candidate) : entries,
@@ -473,7 +475,8 @@ export function appendEditorHistorySnapshot(
       void _own;
       replacing = withHistoryPlateChange(rest, { before: replacedPlates.before, after: ownPlates?.after ?? replacedPlates.after });
     }
-    const nextEntries = before.fingerprint === entry.fingerprint
+    // Back where the step before stood, and the plates too: no step is left.
+    const nextEntries = before.fingerprint === entry.fingerprint && !replacing.plateChange
       ? entries.slice(0, index)
       : [...entries.slice(0, index), replacing];
     return { entries: nextEntries, index: nextEntries.length - 1, changed: true };
