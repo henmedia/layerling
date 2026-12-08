@@ -940,7 +940,7 @@ export function meshReachAlong(mesh: Pick<MeshData, "vertices">, direction: { x:
  * depth stretch by the length each of its own axes gets (a thread lying on its side has them on other axes), and its
  * place stretches with the group. The same sizes Ungroup gives it, so the group shows what opening it would.
  */
-function groupedThreadAtStretch(thread: WorkplaneShape, [sx, sy, sz]: readonly [number, number, number]): WorkplaneShape {
+export function groupedThreadAtStretch(thread: WorkplaneShape, [sx, sy, sz]: readonly [number, number, number]): WorkplaneShape {
   const quaternion = quaternionForShape(thread);
   const axes = [new THREE.Vector3(1, 0, 0), new THREE.Vector3(0, 1, 0), new THREE.Vector3(0, 0, 1)]
     .map((axis) => axis.applyQuaternion(quaternion).toArray() as [number, number, number]) as [[number, number, number], [number, number, number], [number, number, number]];

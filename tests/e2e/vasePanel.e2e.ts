@@ -282,6 +282,39 @@ describe("a vase in its settings", () => {
     expect(rangeNamed(card(single.panel), "Center hole diameter")).toBeDefined();
   });
 
+  it("says right at the hole rows why holes are left out, and at feet and legs what the legs do (Discussion #2402)", () => {
+    const pot = { purpose: "topf", body: "hohl", profile: "topfKlassik", saucerMode: "keine" };
+    const card = (target: HTMLElement, name: string) => {
+      const button = header(target, name);
+      if (button.getAttribute("aria-expanded") !== "true") act(() => button.click());
+      return button.closest<HTMLElement>(".property-card")!;
+    };
+    // sealyons' test: middle hole 12 mm, five holes of 10 mm on a circle of 5 mm. Only the middle hole is made, and the
+    // reason stands under the circle's row in the warning colour.
+    const tested = mount({ vase: { ...normalizeVaseSettings({}), ...pot, drainHoles: 6, drainDiameter: 10, drainCenterDiameter: 12, drainRingDiameter: 5 } });
+    const ring = rangeNamed(card(tested.panel, "Plant pot"), "Outer hole center diameter")!;
+    const warning = ring.nextElementSibling as HTMLElement;
+    expect(warning.classList.contains("property-warning")).toBe(true);
+    expect(warning.textContent).toBe("The holes around run into the middle hole – make the hole circle at least 26 mm.");
+    expect(card(tested.panel, "Plant pot").textContent).toContain("Drain holes in the bottom: 1");
+    // Holes that fit: no warning.
+    const fine = mount({ vase: { ...normalizeVaseSettings({}), ...pot, drainHoles: 5, drainDiameter: 5, drainCenterDiameter: 8, drainRingDiameter: 26 } });
+    expect(card(fine.panel, "Plant pot").querySelector(".property-warning")).toBeNull();
+    // Legs to plug in: the recesses' row says the holes are the legs' sockets, the legs' count says it starts at three.
+    const legs = mount({ vase: normalizeVaseSettings({ ...pot, legMode: "stecken", rubberFeet: 0 }) });
+    expect(card(legs.panel, "Bottom and wall").textContent).toContain("With legs to plug in there are no recesses for feet: the holes in the bottom are the legs' sockets. To take them away, set “Legs” under Accessories to “None”.");
+    expect(card(legs.panel, "Accessories").textContent).toContain("At least 3 legs. For none, set “Legs” to “None”.");
+    const moulded = mount({ vase: normalizeVaseSettings({ ...pot, legMode: "angeformt" }) });
+    expect(card(moulded.panel, "Bottom and wall").textContent).toContain("With legs there are no recesses for feet.");
+    const none = mount({ vase: normalizeVaseSettings({ ...pot }) });
+    expect(card(none.panel, "Bottom and wall").textContent).not.toContain("With legs");
+    // The cards remember being open: close them again for the tests after this one.
+    for (const name of ["Bottom and wall", "Accessories"]) {
+      const button = header(none.panel, name);
+      if (button.getAttribute("aria-expanded") === "true") act(() => button.click());
+    }
+  });
+
   it("places the recesses for feet like the drain holes: their circle and start angle, smaller recesses (Discussion #2440)", () => {
     const pot = { purpose: "topf", body: "hohl", profile: "topfKlassik", saucerMode: "keine" };
     const card = (target: HTMLElement) => {

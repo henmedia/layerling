@@ -37,7 +37,8 @@ import { shapeBoxFrame } from "@/lib/boxFrame";
 import { shapeCylinderSlice } from "@/lib/cylinderAngle";
 import { shapeCornerReliefDiameter } from "@/lib/cornerRelief";
 import { tubeBeforeEdgeTreatments } from "@/lib/edgeTreatmentHistory";
-import { type Vec3, type MeshData, type Cuboid, type ShapeUpdatePatch, type ManifoldSolid, CUTTER_PADDING, CUTTER_LATERAL_PADDING, POINT_TOLERANCE, CUTTER_RESIDUAL_INSET, MIN_SHAPE_DIMENSION, IMPORTED_FALLBACK_BOOLEAN_TRIANGLE_LIMIT, COPLANAR_BOOLEAN_RESCUE_DEGREES, cleanModelDimension, getManifoldRuntime, transformMesh, meshForShape, groupedContentMesh, deformFrameOf, appendMeshData, formatTriangleCount, shapeAabb, boundsForShapesOfVertices, boundsForCuboids, meshAabb, geometryFromMeshData, positionsFromGeometryDrawRange, boundsForPositions, positionsDifferFromMeshData, geometryDiffersFromMeshData, positionsBoundaryEdges, meshDataPositions, midpoint, localGroupBounds, groupIsResized } from "@/lib/editorMeshCore";
+import { customFontRevision, fontChangeCount, textFontsLoaded } from "@/lib/textFonts";
+import { type Vec3, type MeshData, type Cuboid, type ShapeUpdatePatch, type ManifoldSolid, CUTTER_PADDING, CUTTER_LATERAL_PADDING, POINT_TOLERANCE, CUTTER_RESIDUAL_INSET, MIN_SHAPE_DIMENSION, IMPORTED_FALLBACK_BOOLEAN_TRIANGLE_LIMIT, COPLANAR_BOOLEAN_RESCUE_DEGREES, cleanModelDimension, getManifoldRuntime, transformMesh, meshForShape, groupedContentMesh, groupedThreadAtStretch, deformFrameOf, appendMeshData, formatTriangleCount, shapeAabb, boundsForShapesOfVertices, boundsForCuboids, meshAabb, geometryFromMeshData, positionsFromGeometryDrawRange, boundsForPositions, positionsDifferFromMeshData, geometryDiffersFromMeshData, positionsBoundaryEdges, meshDataPositions, midpoint, localGroupBounds, groupIsResized } from "@/lib/editorMeshCore";
 
 export type GroupBuildResult = {
   group: WorkplaneShape | null;
@@ -2818,6 +2819,258 @@ function displayMergeSolids(parts: WorkplaneShape[]): WorkplaneShape[] | null {
     solids.push(...opened);
   }
   return solids;
+}
+
+const MERGED_PLAIN_GROUP_CACHE_LIMIT = 32;
+const mergedPlainGroupContentCache = new Map<string, MeshData | null>();
+
+const MERGED_GROUP_KEY_SKIP = new Set([
+  "id",
+  "name",
+  "color",
+  "multicolor",
+  "locked",
+  "shapeLocked",
+  "transparent",
+  "finish",
+  "paint",
+  "listFolder",
+  "pinnedSizes",
+  "pinnedSelections",
+  "formulas",
+  "edgeTreatmentHistory",
+  "gridfinityLabelColor",
+  "breakawayBase",
+  "stencilBridge",
+  "supportRibFor",
+  "moldOf",
+  "surfaceTexture",
+  "surfaceTextureLayers",
+  "surfaceTextureMask",
+  "surfaceFillOf",
+]);
+
+const importedPositionsHashCache = new WeakMap<readonly number[], string>();
+const hashFloat64 = new Float64Array(1);
+const hashUint32 = new Uint32Array(hashFloat64.buffer);
+
+/** Full-content 64-bit hash over every coordinate in `positions`, remembered per array instance. */
+function importedPositionsHash(positions: readonly number[]): string {
+  const cached = importedPositionsHashCache.get(positions);
+  if (cached !== undefined) return cached;
+  let h1 = 0x811c9dc5;
+  let h2 = 0x9e3779b9;
+  for (let i = 0; i < positions.length; i += 1) {
+    const value = positions[i];
+    hashFloat64[0] = value === 0 ? 0 : value;
+    const lo = hashUint32[0];
+    const hi = hashUint32[1];
+    h1 = Math.imul(h1 ^ lo, 0x01000193);
+    h1 = Math.imul(h1 ^ hi, 0x01000193);
+    h2 = Math.imul(h2 ^ hi, 0x85ebca6b);
+    h2 = Math.imul(h2 ^ lo, 0xc2b2ae35);
+    h2 = (h2 << 13) | (h2 >>> 19);
+  }
+  const digest = `${(h1 >>> 0).toString(16).padStart(8, "0")}${(h2 >>> 0).toString(16).padStart(8, "0")}`;
+  importedPositionsHashCache.set(positions, digest);
+  return digest;
+}
+
+function importedMeshFingerprint(mesh: NonNullable<WorkplaneShape["importedMesh"]>) {
+  return [
+    mesh.triangleCount,
+    mesh.baseWidth,
+    mesh.baseDepth,
+    mesh.baseHeight,
+    mesh.positions.length,
+    importedPositionsHash(mesh.positions),
+  ];
+}
+
+function mergedGroupPartKey(part: WorkplaneShape): Record<string, unknown> {
+  const out: Record<string, unknown> = {};
+  for (const key of Object.keys(part).sort()) {
+    if (MERGED_GROUP_KEY_SKIP.has(key)) continue;
+    const value = (part as unknown as Record<string, unknown>)[key];
+    if (value === undefined) continue;
+    if (key === "importedMesh" && part.importedMesh) {
+      out[key] = importedMeshFingerprint(part.importedMesh);
+    } else if (key === "groupedShapes" && part.groupedShapes) {
+      out[key] = part.groupedShapes.map(mergedGroupPartKey);
+    } else {
+      out[key] = value;
+    }
+  }
+  // Font-backed children (text and Gridfinity shelf labels) build stand-ins or omit glyphs until built-in,
+  // custom, or CJK fonts finish loading; fold the live font state into the key so the union rebuilds then.
+  if (part.kind === "text") {
+    out.__fontState = [
+      textFontsLoaded(),
+      fontChangeCount(),
+      customFontRevision(part.font),
+      part.textBack ? customFontRevision(part.textBack.font) : 0,
+    ];
+  } else if (part.kind === "gridfinity") {
+    out.__fontState = [
+      textFontsLoaded(),
+      fontChangeCount(),
+      customFontRevision(part.gridfinityLabelFont),
+    ];
+  }
+  return out;
+}
+
+function mergedPlainGroupKey(shape: WorkplaneShape): string {
+  return JSON.stringify({
+    width: shapeWidth(shape),
+    depth: shapeDepth(shape),
+    height: shape.height,
+    base: [shape.groupedBaseWidth, shape.groupedBaseDepth, shape.groupedBaseHeight],
+    children: (shape.groupedShapes ?? []).map(mergedGroupPartKey),
+  });
+}
+
+function cacheMergedPlainGroupContent(key: string, mesh: MeshData | null) {
+  mergedPlainGroupContentCache.delete(key);
+  mergedPlainGroupContentCache.set(key, mesh);
+  while (mergedPlainGroupContentCache.size > MERGED_PLAIN_GROUP_CACHE_LIMIT) {
+    const oldest = mergedPlainGroupContentCache.keys().next().value;
+    if (oldest === undefined) break;
+    mergedPlainGroupContentCache.delete(oldest);
+  }
+}
+
+/**
+ * Whether `shape` is a plain solid group (no pre-merged importedMesh, not a hole, not a bundle/hull/loft/intersection,
+ * and containing no visible holes or non-plain groups at any depth). Hidden parts are ignored here and omitted from
+ * the merged body.
+ */
+function isPlainSolidGroup(shape: WorkplaneShape): boolean {
+  if (!shape.groupedShapes?.length || shape.hole || shape.importedMesh) return false;
+  if (shape.groupOperation && shape.groupOperation !== "group") return false;
+  return shape.groupedShapes.every((child) => {
+    if (child.hidden) return true;
+    if (child.hole) return false;
+    if (child.groupedShapes?.length && !child.importedMesh) {
+      if (child.groupOperation && child.groupOperation !== "group") return false;
+      return isPlainSolidGroup(child);
+    }
+    return true;
+  });
+}
+
+/**
+ * Whether `shape` is a plain solid group whose visible parts need a Manifold union to form one closed solid
+ * (for surface texturing, face picking and region drawing): at least two visible parts, or one visible nested
+ * plain group that itself needs merging.
+ */
+export function needsPlainGroupMerge(shape: WorkplaneShape): boolean {
+  if (!isPlainSolidGroup(shape)) return false;
+  const visible = (shape.groupedShapes ?? []).filter((child) => !child.hidden);
+  if (visible.length >= 2) return true;
+  return visible.length === 1 && needsPlainGroupMerge(visible[0]);
+}
+
+function mergedPlainGroupContentMesh(shape: WorkplaneShape, runtime: ManifoldToplevel): MeshData | null {
+  const key = mergedPlainGroupKey(shape);
+  if (mergedPlainGroupContentCache.has(key)) {
+    const cached = mergedPlainGroupContentCache.get(key) ?? null;
+    mergedPlainGroupContentCache.delete(key);
+    mergedPlainGroupContentCache.set(key, cached);
+    return cached;
+  }
+
+  const children = shape.groupedShapes ?? [];
+  const visible = children.filter((child) => !child.hidden);
+  if (visible.length === 0) return null;
+
+  const stretch = groupedContentScale(shape, localGroupBounds(children));
+  const unstretched = Math.abs(stretch[0] - 1) <= 1e-6 && Math.abs(stretch[1] - 1) <= 1e-6 && Math.abs(stretch[2] - 1) <= 1e-6;
+
+  if (visible.length === 1) {
+    const inner = mergedPlainGroupMeshWithRuntime(visible[0], runtime);
+    if (!inner) {
+      cacheMergedPlainGroupContent(key, null);
+      return null;
+    }
+    const mesh: MeshData = unstretched
+      ? { name: shape.name, vertices: inner.vertices, faces: inner.faces }
+      : { name: shape.name, vertices: scaleGroupedVertices(inner.vertices, stretch), faces: inner.faces };
+    cacheMergedPlainGroupContent(key, mesh);
+    return mesh;
+  }
+
+  // Canonical order so selection order cannot change coplanar triangulation.
+  const canonical = [...visible].sort((left, right) => left.id.localeCompare(right.id));
+  const prepared: MeshData[] = [];
+  let totalTriangles = 0;
+  for (const child of canonical) {
+    let mesh: MeshData;
+    if (child.kind === "thread") {
+      mesh = meshForShape(groupedThreadAtStretch(child, stretch));
+    } else if (needsPlainGroupMerge(child)) {
+      const inner = mergedPlainGroupMeshWithRuntime(child, runtime) ?? meshForShape(child);
+      mesh = unstretched ? inner : { ...inner, vertices: scaleGroupedVertices(inner.vertices, stretch) };
+    } else {
+      const raw = meshForShape(child);
+      mesh = unstretched ? raw : { ...raw, vertices: scaleGroupedVertices(raw.vertices, stretch) };
+    }
+    totalTriangles += mesh.faces.length;
+    if (totalTriangles > IMPORTED_FALLBACK_BOOLEAN_TRIANGLE_LIMIT) {
+      cacheMergedPlainGroupContent(key, null);
+      return null;
+    }
+    prepared.push(mesh);
+  }
+
+  const created: ManifoldSolid[] = [];
+  try {
+    const parts: ManifoldSolid[] = [];
+    for (const mesh of prepared) {
+      const solid = normalizedMeshManifold(runtime, mesh, created);
+      if (!solid || solid.status() !== "NoError" || solid.numTri() < 1) {
+        if (solid && !created.includes(solid)) disposeManifold(solid);
+        cacheMergedPlainGroupContent(key, null);
+        return null;
+      }
+      parts.push(solid);
+      created.push(solid);
+    }
+
+    let result = runtime.Manifold.union(parts);
+    created.push(result);
+    if (result.status() !== "NoError" || result.numTri() < 1) {
+      cacheMergedPlainGroupContent(key, null);
+      return null;
+    }
+    result = foldedThinWalls(result, result, MERGE_SLIVER_TOLERANCE, created);
+    const mesh = manifoldMeshToMeshData(result.getMesh(), shape.name);
+    cacheMergedPlainGroupContent(key, mesh.faces.length > 0 ? mesh : null);
+    return mesh.faces.length > 0 ? mesh : null;
+  } catch {
+    cacheMergedPlainGroupContent(key, null);
+    return null;
+  } finally {
+    Array.from(new Set(created)).forEach(disposeManifold);
+  }
+}
+
+function mergedPlainGroupMeshWithRuntime(shape: WorkplaneShape, runtime: ManifoldToplevel): MeshData | null {
+  if (!needsPlainGroupMerge(shape)) return null;
+  const content = mergedPlainGroupContentMesh(shape, runtime);
+  if (!content || !content.faces.length) return null;
+  return transformMesh(content, shape);
+}
+
+/**
+ * Returns one merged, closed solid mesh (in the editor's inside frame) for a plain solid group, with hidden parts
+ * omitted, stretches applied, and the group's own taper/twist/rotation/position applied via `transformMesh`.
+ * Returns null if `shape` does not need merging, Manifold is not loaded yet, or the kernel cannot close a part.
+ */
+export function mergedPlainGroupMesh(shape: WorkplaneShape): MeshData | null {
+  const runtime = loadedManifoldRuntime();
+  if (!runtime) return null;
+  return mergedPlainGroupMeshWithRuntime(shape, runtime);
 }
 
 /** All parts of a bundle with the bundles in it opened too, so their holes and solids count as the bundle's own. */

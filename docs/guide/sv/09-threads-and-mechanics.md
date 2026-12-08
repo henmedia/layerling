@@ -275,6 +275,10 @@ Tavlan har slitsar på 5 × 15 mm i kolumner med 20 mm mellanrum, varannan kolum
 
 {{ui:shape.skadisOpenGridSnap}} trycks in i en cell framifrån och klickar fast bakom den smala delen av ribborna; framsidan ligger jäms med plattan. Sätt det den ska hålla mot framsidan och gruppera de två, som med kroken. Full (6,8 mm) fyller cellen i en full platta, Lite (3,4 mm) passar i båda plattorna. Skriv ut snappen liggande på framsidan; sitter den för hårt, slipa den lite eller skriv ut den i 99,5 %.
 
+### T-Clip
+
+{{ui:shape.skadisTClip}} och {{ui:shape.skadisTClipSeat}} håller en del på hålskivan utan krokar: delen skrivs ut utan stöd och tas av med ett kvarts varv. De följer Skådis T-Clip System av Line Arc Line (CC BY 4.0) och de plana klämmorna av tchoupshop (CC BY-SA 4.0) med måtten i deras publicerade filer, så klämmor och säten utskrivna därifrån passar också. Skär ett runt hål på 28,28 mm genom delen där den ska hänga, med en cylinder som hål, och lägg sätet i botten: baksidan mot tavlan, slitsen lodrät över en slits i tavlan. Gruppera först delen med hålet och först därefter med sätet, annars skär hålet bort sätet också. Skriv ut klämman liggande, tryck in den stående genom sätet i tavlans slits och vrid den ett kvarts varv: foten ligger då på tvären bakom tavlan och huvudet drar åt sätet. Under {{ui:prop.skadisOpenGridType}} har {{ui:skadis.tClipStandard}} ett grepp för att vrida för hand; {{ui:skadis.tClipFlush}} slutar inne i sätet, så inget sticker ut ur hålet. {{ui:prop.skadisBoard}} bestämmer hur lång klämman är: 5 mm för en omålad IKEA-tavla, ungefär 5,4 mm för en målad.
+
 ## Gångjärn
 
 {{ui:shape.hinge}} skrivs ut i ett stycke och går att röra efteråt (print-in-place): två blad som ligger utbredda plant på plattan, med varannat ledstycke (knoge) på en gemensam axel däremellan. Sprinten hör till det bakre bladet och löper med spel genom det främres leder. Du ställer in {{ui:prop.hingeLength}}, {{ui:prop.hingeOpenWidth}} och {{ui:prop.hingeKnuckleDiameter}}, samt antalet {{ui:prop.hingeKnuckles}} (udda, så att sprinten hålls i båda ändar), {{ui:prop.hingePinDiameter}} och {{ui:prop.hingeLeafThickness}}.

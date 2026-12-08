@@ -537,8 +537,8 @@ export type SkadisExtraKey = "skadisLabel" | "skadisLabelWidth" | "skadisLabelHe
  * board without slots), and the viewport draws them again once it is there (manifoldRevision in the cache key).
  */
 
-export type SkadisPart = "hook" | "bin" | "cup" | "board" | "label" | "rail" | "railPeg" | "openGrid" | "openGridSnap";
-export const SKADIS_PARTS: readonly SkadisPart[] = ["hook", "bin", "cup", "board", "label", "rail", "railPeg", "openGrid", "openGridSnap"];
+export type SkadisPart = "hook" | "bin" | "cup" | "board" | "label" | "rail" | "railPeg" | "openGrid" | "openGridSnap" | "tClip" | "tClipSeat";
+export const SKADIS_PARTS: readonly SkadisPart[] = ["hook", "bin", "cup", "board", "label", "rail", "railPeg", "openGrid", "openGridSnap", "tClip", "tClipSeat"];
 
 export function normalizeSkadisPart(value?: string | null): SkadisPart {
   return SKADIS_PARTS.includes(value as SkadisPart) ? (value as SkadisPart) : "hook";
@@ -581,6 +581,9 @@ export const SKADIS_PART_START: Record<Exclude<SkadisPart, "hook">, { width: num
   // An openGrid board of 4 x 4 cells, the full kind, and the full snap.
   openGrid: { width: 112, height: 112, holder: 6.8 },
   openGridSnap: { width: 25.6, height: 25.6, holder: 6.8 },
+  // The standard T-Clip lying flat for a 5 mm board, and its seat standing as it hangs.
+  tClip: { width: 28.27, height: 4.8, holder: 18.6 },
+  tClipSeat: { width: 28.28, height: 28.28, holder: 5.4 },
 };
 
 export function normalizeSkadisWall(value?: number) {
@@ -641,6 +644,8 @@ export function skadisMinimumSize(part: SkadisPart, wall?: number) {
   if (part === "railPeg") return { width: SKADIS_RAIL_PEG_DIAMETER, height: SKADIS_RAIL_PEG_HEIGHT };
   if (part === "openGrid") return { width: OPEN_GRID_PITCH, height: OPEN_GRID_PITCH };
   if (part === "openGridSnap") return { width: OPEN_GRID_SNAP_OUTER, height: OPEN_GRID_SNAP_OUTER };
+  if (part === "tClip") return { width: T_CLIP_FLUSH_WIDTH, height: T_CLIP_THICKNESS };
+  if (part === "tClipSeat") return { width: T_CLIP_SEAT_DIAMETER, height: T_CLIP_SEAT_DIAMETER };
   const across = 2 * normalizeSkadisWall(wall) + 1;
   return { width: Math.max(MIN_SKADIS_WIDTH, across), height: MIN_SKADIS_HEIGHT };
 }
@@ -1028,6 +1033,123 @@ export function openGridCells(length: number) {
   return clamp(Math.round((Number.isFinite(length) ? length : OPEN_GRID_PITCH) / OPEN_GRID_PITCH), 1, MAX_OPEN_GRID_CELLS);
 }
 
+/*
+ * The T-Clip (Discussion #2482): a loose clip that holds a part on a Nordic board without hooks, so the part prints
+ * without supports and comes off again with a quarter turn. It follows the Skådis T-Clip System by Line Arc Line
+ * (Printables model 256896, CC BY 4.0), and its flush kind the low-profile flush mount clips by tchoupshop (Printables
+ * model 472294, CC BY-SA 4.0), a remix of it. Every measure below is taken from their published files, so clips and
+ * seats made here fit the ones printed from there.
+ *
+ * The part gets a seat on its back: a disc 28.28 mm across and 5.4 mm thick that sits at the bottom of a round hole
+ * through the part, its back on the board. A slot as long as the board's runs through the seat's back 2.3 mm, and a cone
+ * opens from it to the front. The clip is flat, 4.8 mm thick: a foot that goes through both slots, a stem as long as the
+ * board and the seat's slot are thick, a head that widens like the cone and sits in it, and on the standard clip a bar
+ * to turn it by. Put in upright and turned a quarter, the foot lies across the board's slot behind it and the head
+ * holds the seat against the front. The stem is 0.2 mm shorter than board and slot, so the clip pulls the seat tight.
+ *
+ * The foot's two ends are round across its thickness, so it turns behind the board. The stem has two opposite edges
+ * rounded as far as they go, so it turns in the 5 mm slot one way and stops after the quarter turn. The flush clip has
+ * no bar: its head ends inside the cone and is turned with pliers, so nothing stands out of the hole.
+ *
+ * The clip lies flat as it is printed: width (x) across the head, height (y) its thickness, depth (z) its length from
+ * the foot (-z) to the head. Standard or flush is told by the width, like openGrid's full or lite by the depth, and the
+ * board it is made for by the length. The seat stands as it hangs on the wall, its back (-z) on the board.
+ */
+/** The clip's thickness, as it lies on the plate. */
+export const T_CLIP_THICKNESS = 4.8;
+/** The standard clip's bar across, and the flush clip's head at its widest: the shape's width. */
+export const T_CLIP_HEAD_WIDTH = 28.27;
+export const T_CLIP_FLUSH_WIDTH = 19.95;
+/** The foot: as long across as fits the 15 mm slot, 5 mm high, with a 1.5 mm chamfer on its outer edges. */
+export const T_CLIP_FOOT_LENGTH = 14.8;
+const T_CLIP_FOOT_HEIGHT = 5;
+const T_CLIP_FOOT_CHAMFER = 1.5;
+/** The stem's width, which passes the 5 mm slot, and the radius of its two rounded edges. */
+export const T_CLIP_STEM_WIDTH = 5;
+const T_CLIP_STEM_ROUND = 2.4;
+/** How much shorter the stem is than the board and the seat's slot together, so the clip pulls the seat tight. */
+const T_CLIP_PRELOAD = 0.2;
+/** The head's width where it leaves the stem, how far it widens on the standard clip, and the bar above it. */
+const T_CLIP_FLARE_WIDTH = 16.3;
+const T_CLIP_FLARE_TOP = 21.3;
+const T_CLIP_FLARE_HEIGHT = 3;
+const T_CLIP_BAR_HEIGHT = 3.5;
+const T_CLIP_BAR_ROUND = 1.5;
+/** The flush head: it widens to its full width in 2.3 mm and ends 0.3 mm higher, inside the seat's cone. */
+const T_CLIP_FLUSH_FLARE = 2.3;
+const T_CLIP_FLUSH_HEAD = 2.6;
+/** The seat: its diameter and thickness, the slot through its back and how deep that is, and the cone above it. */
+export const T_CLIP_SEAT_DIAMETER = 28.28;
+export const T_CLIP_SEAT_THICKNESS = 5.4;
+export const T_CLIP_SEAT_SLOT_WIDTH = 5.2;
+export const T_CLIP_SEAT_SLOT_LENGTH = 15.2;
+export const T_CLIP_SEAT_SLOT_DEPTH = 2.3;
+const T_CLIP_SEAT_CONE_BOTTOM = 16.26;
+const T_CLIP_SEAT_CONE_TOP = 21.3;
+/** The hole a seat sits in, through the part: as wide as the seat, so the standard clip's bar turns in it. */
+export const T_CLIP_SEAT_HOLE = T_CLIP_SEAT_DIAMETER;
+
+/** Whether a T-Clip this wide is the flush kind: nearer its width than the standard's. */
+export function tClipIsFlush(width?: number) {
+  return Number.isFinite(width) && (width as number) < (T_CLIP_HEAD_WIDTH + T_CLIP_FLUSH_WIDTH) / 2;
+}
+
+/** The head above the stem: the cone part and the standard clip's bar, or the flush head. */
+function tClipHeadLength(flush: boolean) {
+  return flush ? T_CLIP_FLUSH_HEAD : T_CLIP_FLARE_HEIGHT + T_CLIP_BAR_HEIGHT;
+}
+
+/** The stem's length for a board this thick: the board and the seat's slot, less the pull. */
+export function tClipStemLength(board: number) {
+  return board + T_CLIP_SEAT_SLOT_DEPTH - T_CLIP_PRELOAD;
+}
+
+/** The clip's whole length, foot to head, for a board this thick: the shape's depth. */
+export function tClipLength(flush: boolean, board: number) {
+  return T_CLIP_FOOT_HEIGHT + tClipStemLength(normalizeSkadisBoard(board)) + tClipHeadLength(flush);
+}
+
+/**
+ * The board a clip this long is made for, held to the boards the Nordic Board takes (3 to 10 mm). An unpainted IKEA
+ * board is about 5 mm thick and gives the 18.6 mm standard clip; a painted one is about 5.4 mm.
+ */
+export function tClipBoard(flush: boolean, depth?: number) {
+  if (!Number.isFinite(depth)) return DEFAULT_SKADIS_BOARD;
+  return normalizeSkadisBoard((depth as number) - T_CLIP_FOOT_HEIGHT - tClipHeadLength(flush) - T_CLIP_SEAT_SLOT_DEPTH + T_CLIP_PRELOAD);
+}
+
+/**
+ * Half the clip's outline in its own plane, as (half width, height from the foot's bottom), from the foot's middle
+ * round to the head's: the chamfered foot, the stem, and the head widening like the seat's cone, with the standard
+ * clip's bar and its round top corners.
+ */
+export function tClipHalfOutline(flush: boolean, board: number): Ring {
+  const foot = T_CLIP_FOOT_LENGTH / 2;
+  const stemTop = T_CLIP_FOOT_HEIGHT + tClipStemLength(normalizeSkadisBoard(board));
+  const half: Ring = [
+    [foot - T_CLIP_FOOT_CHAMFER, 0],
+    [foot, T_CLIP_FOOT_CHAMFER],
+    [foot, T_CLIP_FOOT_HEIGHT],
+    [T_CLIP_STEM_WIDTH / 2, T_CLIP_FOOT_HEIGHT],
+    [T_CLIP_STEM_WIDTH / 2, stemTop],
+    [T_CLIP_FLARE_WIDTH / 2, stemTop],
+  ];
+  if (flush) {
+    half.push([T_CLIP_FLUSH_WIDTH / 2, stemTop + T_CLIP_FLUSH_FLARE], [T_CLIP_FLUSH_WIDTH / 2, stemTop + T_CLIP_FLUSH_HEAD]);
+    return half;
+  }
+  const barBottom = stemTop + T_CLIP_FLARE_HEIGHT;
+  const top = barBottom + T_CLIP_BAR_HEIGHT;
+  const bar = T_CLIP_HEAD_WIDTH / 2;
+  half.push([T_CLIP_FLARE_TOP / 2, barBottom], [bar, barBottom]);
+  const steps = 8;
+  for (let step = 0; step <= steps; step += 1) {
+    const angle = (step / steps) * (Math.PI / 2);
+    half.push([bar - T_CLIP_BAR_ROUND + T_CLIP_BAR_ROUND * Math.cos(angle), top - T_CLIP_BAR_ROUND + T_CLIP_BAR_ROUND * Math.sin(angle)]);
+  }
+  return half;
+}
+
 /** The opening's levels through the whole board: the front's, and for the full board the same again from the back. */
 export function openGridLevels(lite: boolean): OpenGridLevel[] {
   const thickness = lite ? OPEN_GRID_LITE : OPEN_GRID_FULL;
@@ -1221,21 +1343,30 @@ function ellipse(cx: number, cy: number, rx: number, ry: number, steps = 96): Ri
 
 type Solid = ReturnType<ManifoldToplevel["Manifold"]["cube"]>;
 
-/** Whether the part has no hooks on its back: the board, the label, the slot back and its peg, and openGrid's parts. */
+/**
+ * Whether the part has no hooks on its back: the board, the label, the slot back and its peg, openGrid's parts, and the
+ * T-Clip with its seat.
+ */
 export function skadisPartWithoutHooks(part?: string | null) {
   const value = normalizeSkadisPart(part);
-  return value === "board" || value === "label" || value === "rail" || value === "railPeg" || value === "openGrid" || value === "openGridSnap";
+  return value === "board" || value === "label" || value === "rail" || value === "railPeg" || value === "openGrid" || value === "openGridSnap" || value === "tClip" || value === "tClipSeat";
 }
 
 /**
  * The size a part's geometry sets alone, whatever the shape asks for, or null when the shape's own size counts: the
- * slot peg's one size, the openGrid snap's (full or lite by its depth), and the openGrid board in whole cells.
+ * slot peg's one size, the openGrid snap's (full or lite by its depth), the openGrid board in whole cells, the T-Clip's
+ * (standard or flush by its width, its length by the board it is for) and the seat's one size.
  */
 export function skadisFixedSize(shape: Pick<WorkplaneShape, "skadisPart" | "width" | "height" | "depth">) {
   const part = normalizeSkadisPart(shape.skadisPart);
   if (part === "railPeg") return { width: SKADIS_RAIL_PEG_DIAMETER, height: SKADIS_RAIL_PEG_HEIGHT, depth: SKADIS_RAIL_PEG_DIAMETER };
   if (part === "openGridSnap") return { width: OPEN_GRID_SNAP_OUTER, height: OPEN_GRID_SNAP_OUTER, depth: openGridThickness(part, shape.depth) };
   if (part === "openGrid") return { width: openGridCells(shape.width) * OPEN_GRID_PITCH, height: openGridCells(shape.height) * OPEN_GRID_PITCH, depth: openGridThickness(part, shape.depth) };
+  if (part === "tClip") {
+    const flush = tClipIsFlush(shape.width);
+    return { width: flush ? T_CLIP_FLUSH_WIDTH : T_CLIP_HEAD_WIDTH, height: T_CLIP_THICKNESS, depth: tClipLength(flush, tClipBoard(flush, shape.depth)) };
+  }
+  if (part === "tClipSeat") return { width: T_CLIP_SEAT_DIAMETER, height: T_CLIP_SEAT_DIAMETER, depth: T_CLIP_SEAT_THICKNESS };
   return null;
 }
 
@@ -1273,7 +1404,8 @@ function skadisPlainBoxes(options: SkadisGeometryOptions): SkadisBox[] {
     const board = normalizeSkadisBoard(options.skadisBoard);
     return [{ x0: -width / 2, x1: width / 2, y0: 0, y1: height, z0: front - board, z1: front }];
   }
-  if (plan.part === "label" || plan.part === "rail" || plan.part === "openGrid" || plan.part === "openGridSnap") return [{ x0: -width / 2, x1: width / 2, y0: 0, y1: height, z0: -front, z1: front }];
+  if (plan.part === "label" || plan.part === "rail" || plan.part === "openGrid" || plan.part === "openGridSnap" || plan.part === "tClipSeat") return [{ x0: -width / 2, x1: width / 2, y0: 0, y1: height, z0: -front, z1: front }];
+  if (plan.part === "tClip") return tClipPlainBoxes(tClipIsFlush(width), plan.depth);
   if (plan.part === "railPeg") {
     const neck = SKADIS_RAIL_PEG_NECK / 2;
     return [{ x0: -neck, x1: neck, y0: 0, y1: height, z0: -neck, z1: neck }];
@@ -1477,6 +1609,11 @@ function skadisPartSolid(runtime: ManifoldToplevel, options: SkadisGeometryOptio
   if (plan.part === "railPeg") return skadisRailPegSolid(runtime, keep);
   if (plan.part === "openGrid") return openGridBoardSolid(runtime, width, height, openGridIsLite("openGrid", plan.depth), keep);
   if (plan.part === "openGridSnap") return openGridSnapSolid(runtime, openGridIsLite("openGridSnap", plan.depth), keep);
+  if (plan.part === "tClip") {
+    const flush = tClipIsFlush(width);
+    return tClipSolid(runtime, flush, tClipBoard(flush, plan.depth), keep);
+  }
+  if (plan.part === "tClipSeat") return tClipSeatSolid(runtime, keep);
 
   if (plan.part === "board") {
     const board = normalizeSkadisBoard(options.skadisBoard);
@@ -1756,6 +1893,61 @@ function openGridSnapSolid(runtime: ManifoldToplevel, lite: boolean, keep: Keep)
   const thickness = full - back;
   // Into the shape's box: x stays, the bumps' y becomes 0 to 25.6, the front lies at +thickness / 2.
   return keep(snap.translate([0, OPEN_GRID_SNAP_OUTER / 2, thickness / 2 - full]));
+}
+
+/** The T-Clip drawn plain while Manifold loads: foot, stem and head as boxes, lying flat, the foot at -z. */
+function tClipPlainBoxes(flush: boolean, depth: number): SkadisBox[] {
+  const board = tClipBoard(flush, depth);
+  const back = -tClipLength(flush, board) / 2;
+  const stemTop = T_CLIP_FOOT_HEIGHT + tClipStemLength(board);
+  const head = (flush ? T_CLIP_FLUSH_WIDTH : T_CLIP_HEAD_WIDTH) / 2;
+  const box = (half: number, from: number, to: number): SkadisBox => ({ x0: -half, x1: half, y0: 0, y1: T_CLIP_THICKNESS, z0: back + from, z1: back + to });
+  return [box(T_CLIP_FOOT_LENGTH / 2, 0, T_CLIP_FOOT_HEIGHT), box(T_CLIP_STEM_WIDTH / 2, T_CLIP_FOOT_HEIGHT, stemTop), box(head, stemTop, stemTop + tClipHeadLength(flush))];
+}
+
+/**
+ * The T-Clip lying flat. Its outline is drawn in (x, s), s up the clip from the foot's bottom, and extruded through its
+ * thickness t. Across the thickness the foot's ends are then cut round and the stem's two opposite edges, by keeping
+ * only what lies in a stadium along the foot, a stem with those edges round along the stem, and everything at the head.
+ */
+function tClipSolid(runtime: ManifoldToplevel, flush: boolean, board: number, keep: Keep): Solid {
+  const { Manifold } = runtime;
+  const half = tClipHalfOutline(flush, board);
+  const outline: Ring = [...half, ...half.slice().reverse().map(([x, s]) => [-x, s] as [number, number])];
+  const length = tClipLength(flush, board);
+  const stemTop = T_CLIP_FOOT_HEIGHT + tClipStemLength(board);
+  const thick = T_CLIP_THICKNESS;
+  const body = keep(Manifold.extrude([counterClockwise(outline)], thick));
+  // A ring in the (x, t) plane, extruded along s from `from` to `to`: drawn as (x, -t) and turned so t ends up in +z.
+  const along = (ring: Ring, from: number, to: number) => keep(keep(keep(Manifold.extrude([counterClockwise(ring.map(([x, t]) => [x, -t] as [number, number]))], to - from)).rotate([-90, 0, 0])).translate([0, from, 0]));
+  const foot = T_CLIP_FOOT_LENGTH / 2;
+  const round = thick / 2;
+  const stem = T_CLIP_STEM_WIDTH / 2;
+  const keepers = keep(Manifold.union([
+    along(roundedRectangle(-foot, 0, foot, thick, [round, round, round, round]), -1, T_CLIP_FOOT_HEIGHT),
+    along(roundedRectangle(-stem, 0, stem, thick, [T_CLIP_STEM_ROUND, 0, T_CLIP_STEM_ROUND, 0]), T_CLIP_FOOT_HEIGHT, stemTop),
+    along(roundedRectangle(-T_CLIP_HEAD_WIDTH, -1, T_CLIP_HEAD_WIDTH, thick + 1, [0, 0, 0, 0]), stemTop, length + 1),
+  ]));
+  const clip = keep(body.intersect(keepers));
+  // Into the shape's box: the thickness becomes y (0 up), the clip's length runs along z from the foot at -z.
+  return keep(keep(keep(clip.rotate([-90, 0, 0])).rotate([0, 180, 0])).translate([0, 0, -length / 2]));
+}
+
+/** The T-Clip's seat standing as it hangs: the disc less the slot through its back and the cone opening to the front. */
+function tClipSeatSolid(runtime: ManifoldToplevel, keep: Keep): Solid {
+  const { Manifold } = runtime;
+  const radius = T_CLIP_SEAT_DIAMETER / 2;
+  const thickness = T_CLIP_SEAT_THICKNESS;
+  const disc = keep(Manifold.cylinder(thickness, radius, radius, 128));
+  const slotHalf = T_CLIP_SEAT_SLOT_WIDTH / 2;
+  const slotRing = roundedRectangle(-slotHalf, -T_CLIP_SEAT_SLOT_LENGTH / 2, slotHalf, T_CLIP_SEAT_SLOT_LENGTH / 2, [slotHalf, slotHalf, slotHalf, slotHalf]);
+  const slot = keep(keep(Manifold.extrude([counterClockwise(slotRing)], thickness + 2)).translate([0, 0, -1]));
+  // The cone from the slot's top to the front, carried on 1 mm past the front at its own slope.
+  const coneHeight = thickness - T_CLIP_SEAT_SLOT_DEPTH;
+  const slope = (T_CLIP_SEAT_CONE_TOP - T_CLIP_SEAT_CONE_BOTTOM) / 2 / coneHeight;
+  const cone = keep(keep(Manifold.cylinder(coneHeight + 1, T_CLIP_SEAT_CONE_BOTTOM / 2, T_CLIP_SEAT_CONE_TOP / 2 + slope, 96)).translate([0, 0, T_CLIP_SEAT_SLOT_DEPTH]));
+  const seat = keep(disc.subtract(keep(Manifold.union([slot, cone]))));
+  return keep(seat.translate([0, radius, -thickness / 2]));
 }
 
 function geometryFromSolid(solid: Solid) {

@@ -275,6 +275,10 @@ Panoda, yaygın delikli panolardaki gibi, birbirinden 20 mm uzak sütunlarda 5 �
 
 {{ui:shape.skadisOpenGridSnap}} bir hücreye önden itilir ve kaburgaların dar kısmının arkasına oturur; ön yüzü levhayla aynı hizadadır. Tutacağı şeyi ön yüzüne koyun ve ikisini gruplayın, kancada olduğu gibi. Tam (6,8 mm) tam levhanın hücresini doldurur, Lite (3,4 mm) iki levhaya da uyar. Snap'i ön yüzü üzerinde yatık basın; çok sıkı giriyorsa biraz zımparalayın veya %99,5 ile basın.
 
+### T-Clip
+
+{{ui:shape.skadisTClip}} ve {{ui:shape.skadisTClipSeat}} bir parçayı kancasız olarak delikli panoda tutar: parça desteksiz basılır ve çeyrek turla çıkar. Line Arc Line'ın Skådis T-Clip System'i (CC BY 4.0) ve tchoupshop'un gömme klipslerini (CC BY-SA 4.0) yayımlanan dosyalarının ölçüleriyle izler, bu yüzden oradan basılan klipsler ve yuvalar da uyar. Parçanın asılacağı yerde, delik olarak bir silindirle parçada 28,28 mm'lik yuvarlak bir delik açın ve yuvayı dibine koyun: arkası panoya, yarığı panonun bir yarığının üzerinde dik. Önce parçayı delikle, ancak ondan sonra yuvayla gruplayın; yoksa delik yuvayı da keser. Klipsi yatık basın, dik olarak yuvanın içinden panonun yarığına sokun ve çeyrek çevirin: ayağı panonun arkasında enine durur, başı yuvayı sıkar. {{ui:prop.skadisOpenGridType}} altında {{ui:skadis.tClipStandard}} elle çevirmek için bir kola sahiptir; {{ui:skadis.tClipFlush}} yuvanın içinde biter, böylece delikten hiçbir şey çıkmaz. {{ui:prop.skadisBoard}} klipsin uzunluğunu belirler: boyasız IKEA panosu için 5 mm, boyalı için yaklaşık 5,4 mm.
+
 ## Menteşe
 
 {{ui:shape.hinge}}, tek parça halinde basılır ve baskıdan sonra hareket eder (print-in-place): tabla üzerinde düz ve açık duran iki kanat ile bunların arasında tek bir eksen boyunca dönüşümlü sıralanan boğumlardan oluşur. Pim arka kanada aittir ve ön kanadın boğumlarının içinden çalışma boşluğuyla geçer. {{ui:prop.hingeLength}}, {{ui:prop.hingeOpenWidth}} ve {{ui:prop.hingeKnuckleDiameter}} değerlerinin yanı sıra {{ui:prop.hingeKnuckles}} sayısını (pimin her iki uçtan da tutulması için tek sayı olmalıdır), {{ui:prop.hingePinDiameter}} ve {{ui:prop.hingeLeafThickness}} değerlerini ayarlayabilirsiniz.

@@ -275,6 +275,10 @@ Taulussa on 5 × 15 mm:n aukkoja sarakkeissa 20 mm:n välein, joka toinen sarake
 
 {{ui:shape.skadisOpenGridSnap}} painetaan soluun edestä, ja se napsahtaa paikalleen ripojen kapean kohdan taakse; sen etupuoli on levyn tasalla. Aseta pidettävä esine sen etupuolelle ja ryhmitä ne, kuten koukun kanssa. Täysi (6,8 mm) täyttää täyden levyn solun, Lite (3,4 mm) sopii molempiin levyihin. Tulosta snap etupuoli alaspäin; jos se menee liian tiukasti, hio sitä hieman tai tulosta se 99,5 %:n koossa.
 
+### T-Clip
+
+{{ui:shape.skadisTClip}} ja {{ui:shape.skadisTClipSeat}} pitävät osan reikälevyssä ilman koukkuja: osa tulostuu ilman tukia ja irtoaa neljännes kierroksella. Ne noudattavat Line Arc Linen Skådis T-Clip Systemiä (CC BY 4.0) ja tchoupshopin tasoklipsejä (CC BY-SA 4.0) julkaistujen tiedostojen mitoin, joten myös sieltä tulostetut klipsit ja istukat sopivat. Leikkaa osaan sen ripustuskohtaan 28,28 mm:n pyöreä reikä sylinterillä reikänä ja aseta istukka sen pohjalle: selkä levyä vasten, ura pystyssä levyn uran kohdalla. Ryhmitä ensin osa reiän kanssa ja vasta sitten istukan kanssa, muuten reikä leikkaa myös istukan pois. Tulosta klipsi makuulleen, työnnä se pystyssä istukan läpi levyn uraan ja käännä neljännes: jalka asettuu poikittain levyn taakse ja pää kiristää istukan. Kohdassa {{ui:prop.skadisOpenGridType}} {{ui:skadis.tClipStandard}} on kahva käsin kääntämiseen; {{ui:skadis.tClipFlush}} päättyy istukan sisään, joten mitään ei työnny reiästä. {{ui:prop.skadisBoard}} määrää klipsin pituuden: 5 mm maalaamattomalle IKEA-levylle, noin 5,4 mm maalatulle.
+
 ## Sarana
 
 {{ui:shape.hinge}} tulostuu yhtenä kappaleena ja liikkuu sen jälkeen (paikoillaan tulostuva): kaksi tulostusalustalla litteänä auki lepäävää lehteä ja niiden välissä samalla akselilla vuorottelevat sarananivelet. Tappi kuuluu takalehteen ja kulkee välyksellä etulehden nivelten läpi. Asetat arvot {{ui:prop.hingeLength}}, {{ui:prop.hingeOpenWidth}} ja {{ui:prop.hingeKnuckleDiameter}} sekä nivelten määrän {{ui:prop.hingeKnuckles}} (pariton, jotta tappi on kiinni molemmissa päissä), arvon {{ui:prop.hingePinDiameter}} ja arvon {{ui:prop.hingeLeafThickness}}.

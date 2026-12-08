@@ -275,6 +275,10 @@ Panoul are fante de 5 × 15 mm în coloane la 20 mm una de alta, fiecare a doua 
 
 {{ui:shape.skadisOpenGridSnap}} se împinge într-o celulă din față și se prinde în spatele părții înguste a nervurilor; fața lui e la nivel cu placa. Puneți ce trebuie să țină pe fața lui și grupați-le, ca la cârlig. Plin (6,8 mm) umple celula unei plăci pline, Lite (3,4 mm) se potrivește în ambele plăci. Imprimați snap-ul culcat pe față; dacă intră prea strâns, șlefuiți-l puțin sau imprimați-l la 99,5 %.
 
+### T-Clip
+
+{{ui:shape.skadisTClip}} și {{ui:shape.skadisTClipSeat}} țin o piesă pe panoul perforat fără cârlige: piesa se tipărește fără suporturi și se scoate cu un sfert de tură. Urmează Skådis T-Clip System de Line Arc Line (CC BY 4.0) și clemele plate de tchoupshop (CC BY-SA 4.0), cu măsurile fișierelor publicate, așa că se potrivesc și clemele și locașurile tipărite de acolo. Unde trebuie să atârne piesa, taie prin ea o gaură rotundă de 28,28 mm cu un cilindru ca gaură și pune locașul pe fundul ei: cu spatele pe panou, cu fanta verticală peste o fantă a panoului. Grupează întâi piesa cu gaura și abia apoi cu locașul, altfel gaura ar tăia și locașul. Tipărește clema culcată, introdu-o vertical prin locaș în fanta panoului și rotește-o un sfert: piciorul se așază de-a curmezișul în spatele panoului, iar capul strânge locașul. La {{ui:prop.skadisOpenGridType}}, {{ui:skadis.tClipStandard}} are un mâner de rotit cu mâna; {{ui:skadis.tClipFlush}} se termină în locaș, deci nimic nu iese din gaură. {{ui:prop.skadisBoard}} stabilește lungimea clemei: 5 mm pentru un panou IKEA nevopsit, cam 5,4 mm pentru unul vopsit.
+
 ## Balama
 
 {{ui:shape.hinge}} se printează dintr-o bucată și se mișcă după aceea (print-in-place): două aripi întinse deschis pe platformă, cu segmente alternante pe o singură axă între ele. Axul aparține aripii din spate și trece cu joc prin segmentele celei din față. Setezi {{ui:prop.hingeLength}}, {{ui:prop.hingeOpenWidth}} și {{ui:prop.hingeKnuckleDiameter}}, plus numărul de {{ui:prop.hingeKnuckles}} (impar, ca axul să fie ținut la ambele capete), {{ui:prop.hingePinDiameter}} și {{ui:prop.hingeLeafThickness}}.

@@ -65,6 +65,7 @@ const SHORTCUT_GROUPS: ShortcutGroup[] = [
       { combos: ["Ctrl+D"], label: "shortcuts.duplicate" },
       { combos: ["Alt+C"], label: "shortcuts.copyTexture" },
       { combos: ["Alt+V"], label: "shortcuts.pasteTexture" },
+      { combos: ["Alt+X"], label: "shortcuts.removeTexture" },
     ],
   },
   {
