@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { sketchPrimitiveGeometry } from "@/lib/sketchPrimitives";
-import { alignedSmoothHandles, orderedSketchPaths, sketchWithPointMode, withSegmentHandles, withSmoothHandlesAfterRemoval, withSmoothSketchHandles } from "@/lib/sketchSmoothHandles";
+import { alignedSmoothHandles, canSplitSketchPoint, orderedSketchPaths, sketchWithPointMode, sketchWithSplitPoints, withSegmentHandles, withSmoothHandlesAfterRemoval, withSmoothSketchHandles } from "@/lib/sketchSmoothHandles";
 import { sketchProfileWithoutPoint } from "@/lib/sketchPointRemoval";
 import type { SketchProfile } from "@/types/layerling";
 
@@ -209,5 +209,71 @@ describe("construction lines beside the outline", () => {
     expect(next.points.slice(0, 4)).toEqual(outline.points);
     expect(next.points.find((point) => point.id === "e")).toMatchObject({ mode: "smooth" });
     expect(next.points.find((point) => point.id === "e")?.handleOut).toBeDefined();
+  });
+});
+
+describe("Multi-point split handles (#2530)", () => {
+  it("splits all smooth points with handles in one step without moving any handle", () => {
+    const profile: SketchProfile = {
+      points: [
+        { id: "a", x: 0, z: 0, mode: "smooth", handleIn: { x: -5, z: 0 }, handleOut: { x: 5, z: 0 } },
+        { id: "b", x: 20, z: 10, mode: "smooth", handleIn: { x: 15, z: 10 }, handleOut: { x: 25, z: 10 } },
+        { id: "c", x: 40, z: 0, mode: "smooth", handleIn: { x: 35, z: 0 }, handleOut: { x: 45, z: 0 } },
+      ],
+      segments: [
+        { id: "s1", startId: "a", endId: "b", kind: "smooth" },
+        { id: "s2", startId: "b", endId: "c", kind: "bezier" },
+      ],
+    };
+    const next = sketchWithSplitPoints(profile, ["a", "b"])!;
+    expect(next.points[0]).toEqual({ ...profile.points[0], mode: "split" });
+    expect(next.points[1]).toEqual({ ...profile.points[1], mode: "split" });
+    expect(next.points[2]).toEqual(profile.points[2]);
+    // Adjacent smooth segment becomes bezier so later edits do not re-smooth split handles.
+    expect(next.segments.map((segment) => segment.kind)).toEqual(["bezier", "bezier"]);
+    // Calling again on already-split points is a no-op.
+    expect(sketchWithSplitPoints(next, ["a", "b"])).toBeNull();
+  });
+
+  it("skips sharp corners without handles and plain-clicked degenerate handles in a mixed selection", () => {
+    const profile: SketchProfile = {
+      points: [
+        { id: "corner", x: 0, z: 0, mode: "corner" },
+        { id: "clicked", x: 10, z: 0, mode: "corner", handleIn: { x: 10, z: 0 } },
+        { id: "curved", x: 20, z: 10, mode: "smooth", handleIn: { x: 15, z: 10 }, handleOut: { x: 25, z: 10 } },
+        { id: "outside", x: 30, z: 0, mode: "corner" },
+      ],
+      segments: [
+        { id: "s1", startId: "corner", endId: "clicked", kind: "line" },
+        { id: "s2", startId: "clicked", endId: "curved", kind: "bezier" },
+        { id: "s3", startId: "curved", endId: "outside", kind: "line" },
+      ],
+    };
+    expect(canSplitSketchPoint(profile.points[0])).toBe(false);
+    expect(canSplitSketchPoint(profile.points[1])).toBe(false);
+    expect(canSplitSketchPoint(profile.points[2])).toBe(true);
+
+    const next = sketchWithSplitPoints(profile, ["corner", "clicked", "curved"])!;
+    expect(next.points[0]).toEqual(profile.points[0]);
+    expect(next.points[1]).toEqual(profile.points[1]);
+    expect(next.points[2]).toEqual({ ...profile.points[2], mode: "split" });
+    expect(next.points[3]).toEqual(profile.points[3]);
+    expect(next.segments).toEqual(profile.segments);
+    expect(sketchWithSplitPoints(profile, ["corner", "clicked"])).toBeNull();
+  });
+
+  it("respects locked points and leaves them untouched", () => {
+    const profile: SketchProfile = {
+      points: [
+        { id: "locked", x: 0, z: 0, mode: "smooth", locked: true, handleIn: { x: -4, z: 0 }, handleOut: { x: 4, z: 0 } },
+        { id: "free", x: 20, z: 0, mode: "smooth", handleIn: { x: 16, z: 0 }, handleOut: { x: 24, z: 0 } },
+      ],
+      segments: [{ id: "s1", startId: "locked", endId: "free", kind: "bezier" }],
+    };
+    expect(canSplitSketchPoint(profile.points[0])).toBe(false);
+    expect(sketchWithSplitPoints(profile, ["locked"])).toBeNull();
+    const next = sketchWithSplitPoints(profile, ["locked", "free"])!;
+    expect(next.points[0]).toEqual(profile.points[0]);
+    expect(next.points[1]).toEqual({ ...profile.points[1], mode: "split" });
   });
 });

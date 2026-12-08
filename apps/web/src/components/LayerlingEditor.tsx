@@ -108,7 +108,7 @@ import { iconSourceFromFile, PICTURE_FILE_ACCEPT, picturePixels, type IconSource
 import { loadedManifoldRuntime, manifoldRevision, onManifoldReady } from "@/lib/manifoldHandle";
 import { canApplySketchCornerTreatment } from "@/lib/sketchFilletChamfer";
 import { SKETCH_POLYGON_DEFAULT_SIDES, SKETCH_STAR_DEFAULT_INNER_PERCENT, sketchPrimitiveGeometry, sketchPrimitiveStartSize } from "@/lib/sketchPrimitives";
-import { cloneSketchProfile, orderedSketchPaths, sketchWithPointMode, withSmoothHandlesAfterRemoval, withSmoothSketchHandles } from "@/lib/sketchSmoothHandles";
+import { cloneSketchProfile, orderedSketchPaths, sketchWithPointMode, sketchWithSplitPoints, withSmoothHandlesAfterRemoval, withSmoothSketchHandles } from "@/lib/sketchSmoothHandles";
 import { curveThroughPoints } from "@/lib/sketchCurveThroughPoints";
 import { addFreehandStroke, FREEHAND_CLOSE_PX, FREEHAND_TOLERANCE_PX, freehandStroke } from "@/lib/sketchFreehand";
 import { changesLockedOutline, setSketchPointsLocked, sketchLockState, withoutDanglingSegments } from "@/lib/sketchLock";
@@ -4134,6 +4134,7 @@ export function LayerlingEditor({
   }, [sketchActive]);
   // New lines run from their middle: the first point is the middle, the second the end, and the line goes on the same length to the other side (#624).
   const [sketchFromMiddle, setSketchFromMiddle] = useState(false);
+  const [sketchBezierSplit, setSketchBezierSplit] = useRememberedFlag("layerling.sketch.bezierSplit");
   useEffect(() => {
     if (!sketchActive) setSketchFromMiddle(false);
   }, [sketchActive]);
@@ -6839,7 +6840,7 @@ export function LayerlingEditor({
       const existing = sketchProfile.points.find((point) => Math.hypot(point.x - position.x, point.z - position.z) < 0.0001);
       if (existing) {
         // The Bezier tool bends a side only when both its ends have a handle: an existing point gets what it lacks, or what was dragged out of it (#635).
-        const prepared = sketchTool === "bezier" ? withBezierHandles(sketchProfile, existing.id, handles ?? null, sketchActivePointId) : null;
+        const prepared = sketchTool === "bezier" ? withBezierHandles(sketchProfile, existing.id, handles ?? null, sketchActivePointId, sketchBezierSplit ? "split" : "smooth") : null;
         if (!prepared) {
           connectSketchPoint(existing.id);
         } else if (!sketchActivePointId) {
@@ -6855,11 +6856,12 @@ export function LayerlingEditor({
       const clicked = handles && Math.hypot(handles.handleOut.x - position.x, handles.handleOut.z - position.z) < 1e-9;
       const leadsFrom = sketchActivePointId ? sketchProfile.points.find((entry) => entry.id === sketchActivePointId) ?? null : null;
       const newHandles = clicked ? clickedHandles(leadsFrom, position) : handles;
+      const bezierMode: SketchPoint["mode"] = sketchBezierSplit ? "split" : "smooth";
       const point: SketchPoint = {
         id: createLocalId("sketch-point"),
         ...position,
         ...(newHandles ?? {}),
-        mode: sketchTool === "line" ? "corner" : sketchTool === "smooth" ? "smooth" : newHandles && !clicked ? "smooth" : "corner",
+        mode: sketchTool === "line" ? "corner" : sketchTool === "smooth" ? "smooth" : newHandles && !clicked ? bezierMode : "corner",
       };
       const middle = sketchFromMiddle && sketchTool === "line" && sketchActivePointId ? sketchProfile.points.find((entry) => entry.id === sketchActivePointId) : null;
       if (middle) {
@@ -6891,7 +6893,7 @@ export function LayerlingEditor({
       setSketchActivePointId(point.id);
       setSketchSelection({ kind: "point", id: point.id });
     },
-    [commitSketchProfile, connectSketchPoint, measureSketchPoint, sketchActivePointId, sketchConstruction, sketchFromMiddle, sketchProfile, sketchTool],
+    [commitSketchProfile, connectSketchPoint, measureSketchPoint, sketchActivePointId, sketchBezierSplit, sketchConstruction, sketchFromMiddle, sketchProfile, sketchTool],
   );
 
   /** The three-point arc (#643): from start to end, through the third point clicked. */
@@ -7304,8 +7306,13 @@ export function LayerlingEditor({
     commitSketchProfile(next, mode === "corner" ? t("status.sketchMadeCorner") : mode === "smooth" ? t("status.sketchMadeSmooth") : t("status.sketchHandlesSplit"));
   }, [commitSketchProfile, sketchProfile]);
 
-  /** The keys 1 and 3 on a selection (#347): every selected point at once, one undo step. */
-  const setSketchPointsMode = useCallback((ids: string[], mode: "corner" | "smooth") => {
+  /** The keys 1 and 3 on a selection (#347), and multi-point Split handles (#2530): every selected point at once, one undo step. */
+  const setSketchPointsMode = useCallback((ids: string[], mode: "corner" | "smooth" | "split") => {
+    if (mode === "split") {
+      const next = sketchWithSplitPoints(sketchProfile, ids);
+      if (next) commitSketchProfile(next, t("status.sketchHandlesSplit"));
+      return;
+    }
     let next: SketchProfile | null = null;
     for (const id of ids) next = sketchWithPointMode(next ?? sketchProfile, id, mode) ?? next;
     if (next) commitSketchProfile(next, mode === "corner" ? t("status.sketchMadeCorner") : t("status.sketchMadeSmooth"));
@@ -7371,6 +7378,13 @@ export function LayerlingEditor({
     else setSketchActivePointId(null);
     setNotice(t(next ? "status.sketchFromMiddleOn" : "status.sketchFromMiddleOff"));
   }, [setActiveSketchTool, sketchFromMiddle, sketchTool]);
+
+  const toggleSketchBezierSplit = useCallback(() => {
+    const next = !sketchBezierSplit;
+    setSketchBezierSplit(next);
+    if (next && sketchTool !== "bezier") setActiveSketchTool("bezier");
+    setNotice(t(next ? "status.sketchBezierSplitOn" : "status.sketchBezierSplitOff"));
+  }, [setActiveSketchTool, setSketchBezierSplit, sketchBezierSplit, sketchTool]);
 
   const toggleSketchConstruction = useCallback(() => {
     const next = !sketchConstruction;
@@ -25145,6 +25159,8 @@ export function LayerlingEditor({
         onSketchConstruction={toggleSketchConstruction}
         sketchFromMiddle={sketchFromMiddle}
         onSketchFromMiddle={toggleSketchFromMiddle}
+        sketchBezierSplit={sketchBezierSplit}
+        onSketchBezierSplit={toggleSketchBezierSplit}
         sketchStrokeActive={sketchStrokePanelOpen || Boolean(sketchProfile.stroke)}
         onSketchStroke={() => {
           // The button says Stroke, so it switches the stroke on with the window it opens (Discussion #1782); the

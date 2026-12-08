@@ -36,7 +36,13 @@ export function clickedHandles(from: Pt | null, point: Pt): { handleIn: Pt } | n
  * `dragged` is what the pointer pulled out of `pointId` (the same handles the tool gives a new point), null for a
  * plain click. `activeId` is the point the chain runs from, null when `pointId` starts it. Null when nothing changes.
  */
-export function withBezierHandles(profile: SketchProfile, pointId: string, dragged: Handles | null, activeId: string | null): SketchProfile | null {
+export function withBezierHandles(
+  profile: SketchProfile,
+  pointId: string,
+  dragged: Handles | null,
+  activeId: string | null,
+  mode: "smooth" | "split" = "smooth",
+): SketchProfile | null {
   const next = cloneSketchProfile(profile);
   const point = next.points.find((entry) => entry.id === pointId);
   if (!point) return null;
@@ -61,7 +67,7 @@ export function withBezierHandles(profile: SketchProfile, pointId: string, dragg
     changed = true;
     if (isDegenerateHandle(point, point.handleIn)) point.handleIn = pulled.handleIn;
   }
-  if (pulled && !hadHandles) point.mode = "smooth";
+  if (pulled && !hadHandles) point.mode = mode;
   if (active && !active.handleOut) {
     // The start the side runs from pulls nothing, clicked or dragged at this end, see withBezierStartHandle.
     active.handleOut = { x: active.x, z: active.z };

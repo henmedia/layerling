@@ -74,6 +74,7 @@ import { useMiddleClick } from "@/lib/middleClick";
 import { sketchBoardSize, sketchFarthestReach, sketchMinZoom, sketchPointerReach } from "@/lib/sketchBoard";
 import { arcPreviewPoints, arcThroughThreePoints, type SketchArcEnd } from "@/lib/sketchArc";
 import { constrainToAngle, sketchLineAngle, sketchPolarPoint, splitTypedLine } from "@/lib/sketchPolar";
+import { canSplitSketchPoint } from "@/lib/sketchSmoothHandles";
 
 export type { SketchPrimitive } from "@/lib/sketchPrimitives";
 export type SketchTool = "line" | "arc" | "bezier" | "smooth" | "freehand" | SketchPrimitive | "select" | "refine" | "erase" | "measure";
@@ -150,8 +151,8 @@ type SketchWorkspaceProps = {
   onSelectTool?: (tool: SketchTool) => void;
   onInsertPoint: (segmentId: string, point: { x: number; z: number }, amount: number) => void;
   onSetPointMode: (id: string, mode: "corner" | "smooth" | "split") => void;
-  /** Several points at once, one undo step: the keys 1 and 3 on a selection (#347). */
-  onSetPointsMode?: (ids: string[], mode: "corner" | "smooth") => void;
+  /** Several points at once, one undo step: the keys 1 and 3 (#347), and Split handles (#2530). */
+  onSetPointsMode?: (ids: string[], mode: "corner" | "smooth" | "split") => void;
   /** One smooth curve from the first selected point to the last, through those between (3 or more points). */
   onCurveThroughPoints?: (ids: string[]) => void;
   /** Bends a straight side into a curve with handles, or makes a curved side straight again. */
@@ -1373,6 +1374,11 @@ export function SketchWorkspace({
   const manyCorners = selected?.kind === "multiple" && selectedCornerIds.some((id) => canApplySketchCornerTreatment(displayProfile, id));
   const manyLines = selected?.kind === "multiple" && selectedLines.length > 0 && Boolean(onCurveSegments && onStraightenSegments);
   const canCurveThroughPoints = selected?.kind === "multiple" && Boolean(onCurveThroughPoints) && selectedCornerIds.length >= 3 && curveStretches(displayProfile, selectedCornerIds).length > 0;
+  const multiSplitPointIds = selected?.kind === "multiple" && !selected.imageIds?.length ? sketchSelectionMovePointIds(displayProfile, selected) : [];
+  const canSplitPoints = selected?.kind === "multiple" && Boolean(onSetPointsMode) && multiSplitPointIds.some((id) => {
+    const point = displayProfile.points.find((entry) => entry.id === id);
+    return Boolean(point && canSplitSketchPoint(point));
+  });
   const handleApplyCorner = () => {
     if (selectedCornerIds.length === 0 || !activeCornerDialog) return;
     const val = cornerDraft === null ? readSketchCornerSize(activeCornerDialog) : parseLengthMm(cornerDraft);
@@ -4191,7 +4197,7 @@ export function SketchWorkspace({
           )}
         </div>
       ) : null}
-      {(manyCorners || manyLines || canCurveThroughPoints || (selected?.kind === "multiple" && onMirror)) && tool === "select" && !mirrorOpen ? (
+      {(manyCorners || manyLines || canCurveThroughPoints || canSplitPoints || (selected?.kind === "multiple" && onMirror)) && tool === "select" && !mirrorOpen ? (
         <div className="sketch-point-actions" aria-label={t("sketch.pointActions")}>
           {activeCornerDialog && manyCorners ? (
             cornerDialogContent
@@ -4228,6 +4234,12 @@ export function SketchWorkspace({
                 <>
                   {manyCorners || manyLines ? <span className="sketch-point-divider" /> : null}
                   <button type="button" title={t("sketch.curveThroughPointsHint")} onClick={() => onCurveThroughPoints?.(selectedCornerIds)}><Waves /><span>{t("sketch.curveThroughPoints")}</span></button>
+                </>
+              ) : null}
+              {canSplitPoints ? (
+                <>
+                  {manyCorners || manyLines || canCurveThroughPoints ? <span className="sketch-point-divider" /> : null}
+                  <button type="button" title={t("sketch.splitHandles")} onClick={() => onSetPointsMode?.(multiSplitPointIds, "split")}><Split /><span>{t("sketch.split")}</span></button>
                 </>
               ) : null}
               {mirrorButton}

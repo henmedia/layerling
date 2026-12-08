@@ -324,6 +324,26 @@
     "topic": {
       "de": "Skizzen",
       "en": "Sketches",
+      "ar": "الرسومات التخطيطية"
+    },
+    "title": {
+      "de": "Skizze: getrennte Bézier-Griffe direkt beim Zeichnen und für mehrere Punkte",
+      "en": "Sketch: split Bezier handles while drawing and for several points",
+      "ar": "الرسم التخطيطي: فصل مقابض بيزييه أثناء الرسم ولعدة نقاط"
+    },
+    "body": {
+      "de": "Der neue Schalter „Bézier-Griffe trennen“ in der Zeichengruppe setzt neue gezogene Bézier-Punkte gleich mit unabhängigen Griffen – beim Ziehen symmetrisch wie gewohnt, danach lässt sich jede Seite für sich verstellen. Der Schalter bleibt gemerkt. Außerdem trennt „Getrennt“ in der Auswahlleiste jetzt auch die Griffe mehrerer ausgewählter Punkte oder Linien in einem Schritt, ohne die Form zu ändern.",
+      "en": "The new \"Split Bezier handles\" toggle in the Draw group starts new dragged Bezier points with independent handles right away — pulled symmetrically as you drag, then adjustable on each side on its own, and remembered across sessions. \"Split\" in the selection bar now also splits the handles of several selected points or lines at once in one undo step without changing the shape.",
+      "ar": "يضع المفتاح الجديد «فصل مقابض بيزييه» في مجموعة الرسم نقاط بيزييه الجديدة المسحوبة بمقابض مستقلة فورًا — تمتد بتماثل أثناء السحب ثم يُعدَّل كل جانب على حدة، ويتذكر المحرر هذا الإعداد. كما يفصل زر «مفصول» في شريط التحديد الآن مقابض عدة نقاط أو خطوط محددة دفعة واحدة في خطوة تراجع واحدة دون تغيير الشكل."
+    },
+    "guide": {
+      "section": "sketchCurve"
+    }
+  },
+  {
+    "topic": {
+      "de": "Skizzen",
+      "en": "Sketches",
       "ar": "الرسوم التخطيطية"
     },
     "title": {

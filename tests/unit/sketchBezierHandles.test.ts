@@ -118,3 +118,32 @@ describe("Bezier as in Tinkercad (mail from Making Layers after 1.189.0)", () =>
     expect(bezierClickPreviewPath({ x: 10, z: 0, handleOut: { x: 20, z: 10 } }, { x: 10, z: 0 })).toBeNull();
   });
 });
+
+describe("Split Bezier handles mode (#2530)", () => {
+  it("marks a dragged existing start point as split while keeping symmetric handles", () => {
+    const next = withBezierHandles(plain, "a", { handleIn: { x: -3, z: 4 }, handleOut: { x: 3, z: -4 } }, null, "split")!;
+    expect(next.points[0]).toMatchObject({ handleIn: { x: -3, z: 4 }, handleOut: { x: 3, z: -4 }, mode: "split" });
+  });
+
+  it("marks a dragged existing end point as split without changing an existing start point's mode", () => {
+    const startSmooth: SketchProfile = { ...plain, points: [{ ...plain.points[0], mode: "smooth", handleOut: { x: 2, z: 2 } }, plain.points[1]] };
+    const next = withBezierHandles(startSmooth, "b", { handleIn: { x: 7, z: 2 }, handleOut: { x: 11, z: -2 } }, "a", "split")!;
+    expect(next.points[1]).toMatchObject({ handleIn: { x: 7, z: 2 }, handleOut: { x: 11, z: -2 }, mode: "split" });
+    expect(next.points[0].mode).toBe("smooth");
+  });
+
+  it("does not overwrite an existing point's mode when it already had handles", () => {
+    const existingSmooth: SketchProfile = {
+      ...plain,
+      points: [plain.points[0], { ...plain.points[1], mode: "smooth", handleOut: { x: 12, z: 3 } }],
+    };
+    const next = withBezierHandles(existingSmooth, "b", { handleIn: { x: 7, z: 2 }, handleOut: { x: 11, z: -2 } }, "a", "split")!;
+    expect(next.points[1].mode).toBe("smooth");
+  });
+
+  it("keeps a plain click on an existing end point as a corner even in split mode", () => {
+    const next = withBezierHandles(plain, "b", null, "a", "split")!;
+    expect(next.points[1].mode).toBeUndefined();
+    expect(next.points[1].handleIn).toEqual({ x: 9, z: 0 });
+  });
+});

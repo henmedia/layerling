@@ -240,3 +240,43 @@ export function sketchWithPointMode(profile: SketchProfile, id: string, mode: "c
   }
   return next;
 }
+
+function hasRealHandle(point: Pick<SketchPoint, "x" | "z">, handle?: { x: number; z: number }) {
+  return Boolean(handle && (Math.abs(handle.x - point.x) >= 1e-9 || Math.abs(handle.z - point.z) >= 1e-9));
+}
+
+/**
+ * Whether a point in a multi-point selection can have its handles split (#2530) without turning a
+ * sharp corner between straight lines into a curve. Locked points, points already split, and points
+ * with no real handles are skipped.
+ */
+export function canSplitSketchPoint(point: Pick<SketchPoint, "x" | "z" | "handleIn" | "handleOut" | "mode" | "locked">): boolean {
+  if (point.locked || point.mode === "split") return false;
+  return hasRealHandle(point, point.handleIn) || hasRealHandle(point, point.handleOut);
+}
+
+/**
+ * Splits handles on every eligible point in `ids` in one step (#2530). Existing handles keep their
+ * exact positions so the shape does not change; adjacent `smooth` segments become `bezier` so later
+ * point edits do not re-smooth the split handles, while straight `line` segments stay untouched.
+ * Sharp corners without real handles, locked points, and points already split are skipped.
+ * Returns null when nothing changes.
+ */
+export function sketchWithSplitPoints(profile: SketchProfile, ids: readonly string[]): SketchProfile | null {
+  const targetIds = new Set(ids);
+  if (!targetIds.size) return null;
+  const splitIds = new Set<string>();
+  const next = cloneSketchProfile(profile);
+  for (const point of next.points) {
+    if (!targetIds.has(point.id) || !canSplitSketchPoint(point)) continue;
+    point.mode = "split";
+    splitIds.add(point.id);
+  }
+  if (!splitIds.size) return null;
+  next.segments = next.segments.map((segment) =>
+    segment.kind === "smooth" && (splitIds.has(segment.startId) || splitIds.has(segment.endId))
+      ? { ...segment, kind: "bezier" }
+      : segment,
+  );
+  return next;
+}
