@@ -3336,9 +3336,9 @@ export function makeSurfaceTextureLayout(base: SurfaceBase, asked: SurfaceTextur
   let s = asked;
   let shape = asked.projection === "cylinder" ? (outline ?? null) : null;
   if (outline === undefined && (asked.projection === "auto" || asked.projection === "cylinder")) {
-    const round = isRoundBody(base, asked.axis);
+    const { round, domed } = roundBodyInfo(base, asked.axis);
     shape = round ? null : surfaceTextureOutline(base, asked);
-    if (asked.projection === "auto") s = { ...asked, projection: round || (shape && wrapsOutline(asked, shape)) ? "cylinder" : "allRound" };
+    if (asked.projection === "auto") s = { ...asked, projection: resolveAutoProjection(asked, round, domed, shape) };
     if (s.projection !== "cylinder") shape = null;
   }
   const [i1, i2] = acrossAxes(s.axis);
@@ -3694,38 +3694,122 @@ function fitStones(base: SurfaceBase, s: SurfaceTextureSettings, kept: Uint8Arra
 }
 
 /**
+ * Whether a body is round about `axis` and whether either end along `axis` closes towards the axis in a curved dome
+ * (sphere, half sphere, ellipsoid, paraboloid, capsule end) instead of ending in a flat face, an opening or a pointed
+ * cone.
+ *
+ * Roundness: on side faces the normal points away from the fitted axis at every corner of the triangle (within 25
+ * degrees on three quarters of the side area).
+ * Dome: at the top and/or bottom end, faces pointing towards that end reach near the axis (ruling out tubes, rings and
+ * tori), are mostly curved rather than a flat cap (ruling out cylinders, cups and filleted flat caps), and curve flatter
+ * towards the axis than further out (ruling out pointed cones whose slope is constant).
+ */
+function roundBodyInfo(base: SurfaceBase, axis: SurfaceTextureAxis): { round: boolean; domed: boolean } {
+  const layout = makeSurfaceTextureLayout(base, { ...SURFACE_TEXTURE_DEFAULTS, projection: "cylinder", axis, outside: true, inside: true }, null, null);
+  const ax = AXIS_INDEX[axis];
+  const [i1, i2] = acrossAxes(axis);
+  const [c1, c2] = layout.center;
+  const v = base.vertices, I = base.indices;
+  const cosLimit = Math.cos((25 * Math.PI) / 180);
+  let rMax = 0;
+  for (let i = 0; i < v.length; i += 3) {
+    const r = Math.hypot(v[i + i1] - c1, v[i + i2] - c2);
+    if (r > rMax) rMax = r;
+  }
+  let side = 0, round = 0;
+  const end = [
+    { minAxisR: Infinity, capProj: 0, flatProj: 0, innerProj: 0, innerS: 0, outerProj: 0, outerS: 0 },
+    { minAxisR: Infinity, capProj: 0, flatProj: 0, innerProj: 0, innerS: 0, outerProj: 0, outerS: 0 },
+  ];
+  for (let t = 0; t < I.length; t += 3) {
+    const a = I[t], b = I[t + 1], c = I[t + 2];
+    const [x, y, z] = faceCross(v, a, b, c);
+    const l = Math.hypot(x, y, z);
+    if (l === 0) continue;
+    const n = [x / l, y / l, z / l];
+    const h = Math.hypot(n[i1], n[i2]);
+    if (h >= 0.5) {
+      side += l;
+      let ok = true;
+      for (let k = 0; k < 3 && ok; k += 1) {
+        const p = I[t + k];
+        const dx = v[p * 3 + i1] - c1, dy = v[p * 3 + i2] - c2;
+        const r = Math.hypot(dx, dy);
+        // A corner on the axis (a cone's tip) says nothing.
+        if (r < 1e-6) continue;
+        if (Math.abs(n[i1] * dx + n[i2] * dy) / (h * r) < cosLimit) ok = false;
+      }
+      if (ok) round += l;
+    }
+    const s = Math.abs(n[ax]);
+    if (s > 0.15 && rMax > 1e-6) {
+      const e = end[n[ax] > 0 ? 1 : 0];
+      const proj = (l / 2) * s;
+      e.capProj += proj;
+      if (s > 0.995) e.flatProj += proj;
+      if (s > 0.5) {
+        const rMinTri = Math.min(
+          Math.hypot(v[a * 3 + i1] - c1, v[a * 3 + i2] - c2),
+          Math.hypot(v[b * 3 + i1] - c1, v[b * 3 + i2] - c2),
+          Math.hypot(v[c * 3 + i1] - c1, v[c * 3 + i2] - c2),
+        );
+        if (rMinTri < e.minAxisR) e.minAxisR = rMinTri;
+      }
+      // Only curved faces (not flat caps) enter the inner/outer slope comparison, so a frustum or filleted flat cap
+      // cannot imitate a dome.
+      if (s <= 0.995) {
+        const rCent = Math.hypot(
+          (v[a * 3 + i1] + v[b * 3 + i1] + v[c * 3 + i1]) / 3 - c1,
+          (v[a * 3 + i2] + v[b * 3 + i2] + v[c * 3 + i2]) / 3 - c2,
+        );
+        if (rCent < 0.45 * rMax) {
+          e.innerProj += proj;
+          e.innerS += proj * s;
+        } else if (rCent > 0.6 * rMax) {
+          e.outerProj += proj;
+          e.outerS += proj * s;
+        }
+      }
+    }
+  }
+  const isRound = side > 0 && round >= 0.75 * side;
+  if (!isRound || rMax <= 1e-6) return { round: false, domed: false };
+  const isDomeEnd = (e: (typeof end)[number]) => {
+    if (e.capProj <= 0 || e.innerProj <= 0 || e.outerProj <= 0) return false;
+    if (e.minAxisR > 0.15 * rMax) return false;
+    if (e.flatProj > 0.4 * e.capProj) return false;
+    const innerMean = e.innerS / e.innerProj;
+    const outerMean = e.outerS / e.outerProj;
+    return innerMean > 0.7 && innerMean - outerMean > 0.12;
+  };
+  return { round: true, domed: isDomeEnd(end[0]) || isDomeEnd(end[1]) };
+}
+
+/**
+ * Resolves `projection: "auto"` for one body and settings:
+ * - round about the axis with a curved domed end and a direction-free pattern -> "even" (avoids a squeezed pole);
+ * - round about the axis otherwise -> "cylinder";
+ * - angular body standing along the axis with a wrapping pattern -> "cylinder";
+ * - everything else -> "allRound".
+ */
+function resolveAutoProjection(
+  asked: SurfaceTextureSettings,
+  round: boolean,
+  domed: boolean,
+  outline: SurfaceOutline | null,
+): Exclude<SurfaceTextureProjection, "auto"> {
+  if (round) return domed && SURFACE_TEXTURE_EVEN_PATTERNS.includes(asked.pattern) ? "even" : "cylinder";
+  return outline && wrapsOutline(asked, outline) ? "cylinder" : "allRound";
+}
+
+/**
  * Whether a body is round about `axis`: on its side faces the normal points away from the fitted axis at every corner of
  * the triangle (a cylinder of 16 segments: 11 degrees off; an octagon 22, a hexagon 30, a cube's face 45 at its corners).
  * Round when that holds within 25 degrees on three quarters of the side area. A body without side faces (a plate lying
  * flat) is not round.
  */
 export function isRoundBody(base: SurfaceBase, axis: SurfaceTextureAxis) {
-  const layout = makeSurfaceTextureLayout(base, { ...SURFACE_TEXTURE_DEFAULTS, projection: "cylinder", axis, outside: true, inside: true }, null, null);
-  const [i1, i2] = acrossAxes(axis);
-  const [c1, c2] = layout.center;
-  const v = base.vertices, I = base.indices;
-  const cosLimit = Math.cos((25 * Math.PI) / 180);
-  let side = 0, round = 0;
-  for (let t = 0; t < I.length; t += 3) {
-    const [x, y, z] = faceCross(v, I[t], I[t + 1], I[t + 2]);
-    const l = Math.hypot(x, y, z);
-    if (l === 0) continue;
-    const n = [x / l, y / l, z / l];
-    const h = Math.hypot(n[i1], n[i2]);
-    if (h < 0.5) continue;
-    side += l;
-    let ok = true;
-    for (let k = 0; k < 3 && ok; k += 1) {
-      const p = I[t + k];
-      const dx = v[p * 3 + i1] - c1, dy = v[p * 3 + i2] - c2;
-      const r = Math.hypot(dx, dy);
-      // A corner on the axis (a cone's tip) says nothing.
-      if (r < 1e-6) continue;
-      if (Math.abs(n[i1] * dx + n[i2] * dy) / (h * r) < cosLimit) ok = false;
-    }
-    if (ok) round += l;
-  }
-  return side > 0 && round >= 0.75 * side;
+  return roundBodyInfo(base, axis).round;
 }
 
 /** An angular body standing along the settings' axis (a box, a prism): its outline (see surfaceTextureOutline.ts), or null. */
@@ -8561,21 +8645,21 @@ export function createSurfaceTextureSession(positions: ArrayLike<number>) {
     return sitesCache.sites;
   }
 
-  // Whether the body is round, per axis: asked once, not on every change of a setting.
-  const roundness = new Map<SurfaceTextureAxis, boolean>();
+  // Whether the body is round and domed, per axis: asked once, not on every change of a setting.
+  const roundness = new Map<SurfaceTextureAxis, { round: boolean; domed: boolean }>();
   // An angular body's outline round each axis (see SurfaceTextureLayout.outline), by axis and edge angle.
   const outlines = new Map<string, SurfaceOutline | null>();
   function apply(input: unknown, options: SurfaceTextureOptions = {}): SurfaceTextureResult {
     const asked = normalizeSurfaceTexture(input);
     const roundAxis = asked.projection === "auto" || asked.projection === "cylinder";
-    if (roundAxis && !roundness.has(asked.axis)) roundness.set(asked.axis, isRoundBody(base, asked.axis));
-    const round = Boolean(roundness.get(asked.axis));
+    if (roundAxis && !roundness.has(asked.axis)) roundness.set(asked.axis, roundBodyInfo(base, asked.axis));
+    const { round, domed } = roundness.get(asked.axis) ?? { round: false, domed: false };
     const outlineKey = `${asked.axis}|${asked.edgeAngle}`;
     if (roundAxis && !round && !outlines.has(outlineKey)) outlines.set(outlineKey, surfaceTextureOutline(base, asked));
     const outline = roundAxis && !round ? (outlines.get(outlineKey) ?? null) : null;
-    // "auto" decided for this body: round the axis on a round body, along the outline on an angular one standing along it,
-    // else all round. Everything below sees the choice.
-    const s: SurfaceTextureSettings = asked.projection === "auto" ? { ...asked, projection: round || (outline && wrapsOutline(asked, outline)) ? "cylinder" : "allRound" } : asked;
+    // "auto" decided for this body: evenly spread on a domed round body for direction-free patterns, round the axis on
+    // other round bodies or angular ones standing along it, else all round. Everything below sees the choice.
+    const s: SurfaceTextureSettings = asked.projection === "auto" ? { ...asked, projection: resolveAutoProjection(asked, round, domed, outline) } : asked;
     const preview = Boolean(options.preview);
     const maxTriangles = Math.max(1000, Math.round(options.maxTriangles ?? (preview ? SURFACE_TEXTURE_PREVIEW_TRIANGLES : SURFACE_TEXTURE_MAX_TRIANGLES)));
     const maskFree = maskTest(s.masks);

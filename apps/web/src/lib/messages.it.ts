@@ -3368,7 +3368,7 @@ export const MESSAGES_IT: Partial<Record<MessageKey, string>> = {
   "surfaceTexture.flatProjection": "Piana, lungo l'asse",
   "surfaceTexture.cylinderHint": "Il motivo avvolge l'asse e si chiude in corrispondenza della giunzione; su un corpo angolare, come una scatola, segue il contorno degli spigoli.",
   "surfaceTexture.allRoundHint": "Per i corpi non rotondi: il motivo viene proiettato da tre direzioni e ogni faccia riceve quello rivolto verso di essa.",
-  "surfaceTexture.autoHint": "Scelta automatica: attorno a un asse sui corpi rotondi, come una tazza, e su quelli angolari verticali, come una scatola; su questi ultimi il motivo segue gli spigoli. Sugli altri corpi viene applicato su tutta la superficie.",
+  "surfaceTexture.autoHint": "Scelta automatica: distribuito uniformemente su una sfera o un altro corpo a cupola per nido d'ape, rilievi, celle, martellato e topografico; attorno a un asse sugli altri corpi rotondi, come una tazza, e su quelli angolari verticali, come una scatola (dove il motivo segue gli spigoli); su tutta la superficie sugli altri corpi.",
   "surfaceTexture.flatHint": "Come un timbro: il motivo viene proiettato lungo l'asse.",
   "surfaceTexture.even": "Distribuito uniformemente",
   "surfaceTexture.evenHint": "Per una sfera e altri corpi tondi da ogni lato: il motivo viene distribuito uniformemente sulla superficie stessa, grande in alto quanto al centro. Con «Mantieni liscia la parte superiore fino a» su 0 arriva fino in cima.",

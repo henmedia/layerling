@@ -3304,7 +3304,7 @@ export const MESSAGES_EN = {
   "surfaceTexture.flatProjection": "Flat, along the axis",
   "surfaceTexture.cylinderHint": "The pattern goes round the axis and closes at the seam; on an angular body like a box it follows the outline round the edges.",
   "surfaceTexture.allRoundHint": "For bodies that are not round: the pattern comes from three sides, each face takes the one it faces.",
-  "surfaceTexture.autoHint": "Chooses for you: around an axis on round bodies like a cup and on upright angular ones like a box (the pattern runs round their edges), all round on others.",
+  "surfaceTexture.autoHint": "Chooses for you: evenly spread on a ball or other domed body for honeycomb, bumps, cells, hammered and topographic; around an axis on other round bodies like a cup and on upright angular ones like a box (the pattern runs round their edges); all round on others.",
   "surfaceTexture.flatHint": "Like a stamp: the pattern is seen along the axis.",
   "surfaceTexture.even": "Evenly spread",
   "surfaceTexture.evenHint": "For a ball and other bodies round every way: the pattern is spread evenly over the surface itself, as large at the top as round the middle. Set \"Top smooth to\" to 0 for it to reach the very top.",

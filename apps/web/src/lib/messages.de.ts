@@ -3303,7 +3303,7 @@ export const MESSAGES_DE: Record<MessageKey, string> = {
   "surfaceTexture.flatProjection": "Flach, entlang der Achse",
   "surfaceTexture.cylinderHint": "Das Muster läuft um die Achse und geht an der Naht genau auf; bei eckigen Körpern wie einem Quader folgt es dem Umriss um die Kanten herum.",
   "surfaceTexture.allRoundHint": "Für Körper, die nicht rund sind: Das Muster kommt von drei Seiten, jede Fläche nimmt die, zu der sie zeigt.",
-  "surfaceTexture.autoHint": "Sucht selbst aus: um eine Achse bei runden Körpern wie einem Becher und bei eckigen, die aufrecht stehen, wie einem Quader (das Muster läuft um die Kanten herum), sonst rundum.",
+  "surfaceTexture.autoHint": "Sucht selbst aus: gleichmäßig verteilt auf einer Kugel oder einem anderen gewölbten Körper für Waben, Noppen, Zellen, Hammerschlag und Topografie; um eine Achse bei anderen runden Körpern wie einem Becher und bei eckigen, die aufrecht stehen, wie einem Quader (das Muster läuft um die Kanten herum); sonst rundum.",
   "surfaceTexture.flatHint": "Wie ein Stempel: Das Muster wird entlang der Achse gesehen.",
   "surfaceTexture.even": "Gleichmäßig verteilt",
   "surfaceTexture.evenHint": "Für eine Kugel und andere rundum runde Körper: Das Muster wird gleichmäßig über die Oberfläche selbst verteilt, oben so groß wie in der Mitte. Mit „Oben glatt bis“ auf 0 reicht es bis ganz nach oben.",

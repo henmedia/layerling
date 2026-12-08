@@ -3290,7 +3290,7 @@ export const MESSAGES_FR: Partial<Record<MessageKey, string>> = {
   "surfaceTexture.flatProjection": "À plat, le long de l'axe",
   "surfaceTexture.cylinderHint": "Le motif fait le tour de l'axe et se referme à la jointure ; sur un corps anguleux comme une boîte, il suit le contour autour des arêtes.",
   "surfaceTexture.allRoundHint": "Pour les corps qui ne sont pas ronds : le motif vient de trois côtés, chaque face prend celui vers lequel elle est tournée.",
-  "surfaceTexture.autoHint": "Choisit pour vous : autour d'un axe sur les corps ronds comme une tasse et sur les corps anguleux debout comme une boîte (le motif fait le tour des arêtes), tout autour sur les autres.",
+  "surfaceTexture.autoHint": "Choisit pour vous : réparti uniformément sur une sphère ou un autre corps bombé pour nid d'abeille, picots, cellules, martelé et topographique ; autour d'un axe sur les autres corps ronds comme une tasse et sur les corps anguleux debout comme une boîte (le motif fait le tour des arêtes) ; tout autour sur les autres.",
   "surfaceTexture.flatHint": "Comme un tampon : le motif est vu le long de l'axe.",
   "surfaceTexture.even": "Réparti uniformément",
   "surfaceTexture.evenHint": "Pour une sphère et d'autres corps arrondis de tous côtés : le motif est réparti uniformément sur la surface elle-même, aussi grand en haut qu'au milieu. Avec « Dessus lisse » à 0, il va jusqu'au sommet.",

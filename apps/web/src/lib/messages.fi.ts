@@ -3287,7 +3287,7 @@ export const MESSAGES_FI: Partial<Record<MessageKey, string>> = {
   "surfaceTexture.flatProjection": "Tasainen, akselin suuntaisesti",
   "surfaceTexture.cylinderHint": "Kuvio kiertää akselin ympäri ja sulkeutuu saumassa; kulmikkaassa kappaleessa, kuten laatikossa, se seuraa ääriviivaa särmien yli.",
   "surfaceTexture.allRoundHint": "Kappaleille, jotka eivät ole pyöreitä: kuvio tulee kolmesta suunnasta, ja jokainen pinta käyttää sitä suuntaa, johon se osoittaa.",
-  "surfaceTexture.autoHint": "Valitsee puolestasi: akselin ympäri pyöreissä kappaleissa kuten kupissa ja pystysuorissa kulmikkaissa kuten laatikossa (kuvio kiertää niiden särmien ympäri), muissa kaikilta puolilta.",
+  "surfaceTexture.autoHint": "Valitsee puolestasi: tasaisesti jaettu pallolla tai muulla kupumaisella kappaleella kennolle, kohoumille, soluille, taotulle ja topografialle; akselin ympäri muissa pyöreissä kappaleissa kuten kupissa ja pystysuorissa kulmikkaissa kuten laatikossa (kuvio kiertää niiden särmien ympäri); muissa kaikilta puolilta.",
   "surfaceTexture.flatHint": "Kuin leimasin: kuvio kohdistuu akselin suuntaisesti.",
   "surfaceTexture.even": "Tasaisesti jaettu",
   "surfaceTexture.evenHint": "Pallolle ja muille joka suuntaan pyöreille kappaleille: kuvio jaetaan tasaisesti itse pinnalle, ylhäällä yhtä suurena kuin keskellä. Kun ”Yläpinta sileänä” on 0, kuvio ulottuu aivan ylös asti.",

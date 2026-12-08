@@ -3293,7 +3293,7 @@ export const MESSAGES_HU: Partial<Record<MessageKey, string>> = {
   "surfaceTexture.flatProjection": "Síkban, a tengely mentén",
   "surfaceTexture.cylinderHint": "A minta a tengely körül fut, és a varratnál záródik; szögletes testen, például dobozon, körbe követi a körvonalat az éleken.",
   "surfaceTexture.allRoundHint": "Nem kerek testekhez: a minta három oldalról érkezik, minden lap azt veszi, amelyik felé néz.",
-  "surfaceTexture.autoHint": "Magától választ: tengely körül kerek testeken, például poháron, és álló szögletes testeken, például dobozon (a minta körbefut az éleiken), minden oldalról a többin.",
+  "surfaceTexture.autoHint": "Magától választ: egyenletesen elosztva gömbön vagy más kupolás testen a méhsejt, dudorok, cellák, kalapált és domborzat mintáknál; tengely körül más kerek testeken, például poháron, és álló szögletes testeken, például dobozon (a minta körbefut az éleiken); minden oldalról a többin.",
   "surfaceTexture.flatHint": "Mint egy bélyegző: a mintát a tengely mentén nézve látod.",
   "surfaceTexture.even": "Egyenletesen elosztva",
   "surfaceTexture.evenHint": "Gömbhöz és más, minden irányban kerek testekhez: a minta egyenletesen oszlik el magán a felületen, felül ugyanakkora, mint középen. Ha a „Felül sima eddig” értéke 0, egészen a tetejéig ér.",

@@ -3304,7 +3304,7 @@ export const MESSAGES_NL: Record<MessageKey, string> = {
   "surfaceTexture.flatProjection": "Vlak, langs de as",
   "surfaceTexture.cylinderHint": "Het patroon loopt rond de as en sluit precies aan bij de naad; bij een hoekig lichaam zoals een doos volgt het de omtrek om de randen heen.",
   "surfaceTexture.allRoundHint": "Voor lichamen die niet rond zijn: het patroon komt van drie kanten, elk vlak neemt de kant waar het naar wijst.",
-  "surfaceTexture.autoHint": "Kiest zelf: rond een as bij ronde lichamen zoals een beker en bij rechtopstaande hoekige zoals een doos (het patroon loopt om de randen heen), anders rondom.",
+  "surfaceTexture.autoHint": "Kiest zelf: gelijkmatig verdeeld op een bol of ander koepelvormig lichaam voor honingraat, noppen, cellen, gehamerd en topografie; rond een as bij andere ronde lichamen zoals een beker en bij rechtopstaande hoekige zoals een doos (het patroon loopt om de randen heen); anders rondom.",
   "surfaceTexture.flatHint": "Als een stempel: het patroon wordt langs de as gezien.",
   "surfaceTexture.even": "Gelijkmatig verdeeld",
   "surfaceTexture.evenHint": "Voor een bol en andere lichamen die rondom rond zijn: het patroon wordt gelijkmatig over het oppervlak zelf verdeeld, bovenaan even groot als in het midden. Met 'Boven glad tot' op 0 loopt het door tot helemaal bovenaan.",

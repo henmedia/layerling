@@ -3269,7 +3269,7 @@ export const MESSAGES_PL: Partial<Record<MessageKey, string>> = {
   "surfaceTexture.flatProjection": "Płasko, wzdłuż osi",
   "surfaceTexture.cylinderHint": "Wzór biegnie wokół osi i zamyka się na szwie. Na kanciastej bryle, takiej jak prostopadłościan, podąża za konturem wokół krawędzi.",
   "surfaceTexture.allRoundHint": "Dla brył, które nie są okrągłe: wzór pada z trzech stron, a każda ściana bierze ten, do którego jest zwrócona.",
-  "surfaceTexture.autoHint": "Wybiera za Ciebie: wokół osi na bryłach okrągłych, takich jak kubek, i na stojących kanciastych, takich jak prostopadłościan (wzór biegnie wokół ich krawędzi), ze wszystkich stron na pozostałych.",
+  "surfaceTexture.autoHint": "Wybiera za Ciebie: równomiernie rozłożony na kuli lub innej kopulastej bryle dla plastra miodu, wypustek, komórek, młotkowanego i topografii; wokół osi na pozostałych bryłach okrągłych, takich jak kubek, i na stojących kanciastych, takich jak prostopadłościan (wzór biegnie wokół ich krawędzi); ze wszystkich stron na pozostałych.",
   "surfaceTexture.flatHint": "Jak stempel: wzór jest widziany wzdłuż osi.",
   "surfaceTexture.even": "Równomiernie rozłożony",
   "surfaceTexture.evenHint": "Dla kuli i innych brył okrągłych ze wszystkich stron: wzór jest równomiernie rozkładany na samej powierzchni, u góry tak samo duży jak pośrodku. Przy „Gładka góra do” ustawionym na 0 sięga aż na samą górę.",

@@ -18,5 +18,25 @@
     "guide": {
       "section": "gridfinity"
     }
+  },
+  {
+    "topic": {
+      "en": "Fixes",
+      "de": "Fehlerbehebungen",
+      "ar": "إصلاحات"
+    },
+    "title": {
+      "en": "Surface texture: Automatic spreads patterns evenly over a ball",
+      "de": "Oberfläche: Automatisch verteilt Muster gleichmäßig auf einer Kugel",
+      "ar": "ملمس السطح: «تلقائي» يوزّع النقوش بالتساوي على الكرة"
+    },
+    "body": {
+      "en": "With \"Laid on\" left at \"Automatic\", honeycomb, bumps, cells, hammered and topographic are now spread evenly over a ball, half sphere, ellipsoid, paraboloid or domed capsule instead of being squeezed into a star at the top. Cylinders, tubes, cups, boxes and directional patterns keep their previous layout.",
+      "de": "Steht „Aufgebracht“ auf „Automatisch“, werden Waben, Noppen, Zellen, Hammerschlag und Topografie auf einer Kugel, Halbkugel, einem Ellipsoid, Paraboloid oder abgerundeten Kapselenden jetzt gleichmäßig verteilt statt oben zusammengedrückt. Zylinder, Rohre, Becher, Quader und gerichtete Muster bleiben wie bisher.",
+      "ar": "عند ترك «طريقة الوضع» على «تلقائي»، أصبحت نقوش خلايا النحل والنتوءات والخلايا والمطروق والطبوغرافي تتوزّع بالتساوي على الكرة ونصف الكرة والإهليلجي والقطع المكافئ والأجسام المقبّبة بدل انضغاطها أعلى الكرة. وتبقى الأسطوانات والأنابيب والأكواب والصناديق والنقوش ذات الاتجاه كما كانت."
+    },
+    "guide": {
+      "section": "surfaceTexture"
+    }
   }
 ]

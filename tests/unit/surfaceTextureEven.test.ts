@@ -130,9 +130,8 @@ describe("a pattern laid evenly", () => {
       if (SURFACE_TEXTURE_EVEN_PATTERNS.includes(pattern)) continue;
       expect(normalizeSurfaceTexture({ pattern, projection: "even" }).projection, pattern).toBe("auto");
     }
-    // It is never chosen for you.
     expect(normalizeSurfaceTexture({ pattern: "cells" }).projection).toBe("auto");
-    expect(applySurfaceTexture(ball(R, 32, 16), { pattern: "cells" }, { preview: true }).stats.projection).toBe("cylinder");
+    expect(applySurfaceTexture(ball(R, 32, 16), { pattern: "grooves" }, { preview: true }).stats.projection).toBe("cylinder");
   });
 
   it("keeps cells, a honeycomb, dents and contour lines as large at a ball's top as round its middle", () => {
@@ -216,7 +215,7 @@ describe("a pattern laid evenly, for an assistant", () => {
   it("is one of the ways the texture tool names, with what it is for and what does not count for it", () => {
     const { projection } = (tools as Tool[]).find((entry) => entry.name === "layerling_texture_surface")!.inputSchema.properties;
     expect(projection.enum).toEqual([...SURFACE_TEXTURE_PROJECTIONS]);
-    for (const word of ["even", ...SURFACE_TEXTURE_EVEN_PATTERNS, "counts as auto", "axis", "bumpGrid", "topFree 0", "texture.spacing", "never even"]) expect(projection.description).toContain(word);
+    for (const word of ["even", ...SURFACE_TEXTURE_EVEN_PATTERNS, "counts as auto", "axis", "bumpGrid", "topFree 0", "texture.spacing", "domed"]) expect(projection.description).toContain(word);
   });
 
   it("is in the skill, with the top to free for it", () => {
@@ -392,5 +391,119 @@ describe("more cells asked for than a body takes", () => {
     const sites = surfaceSites(base, { area: 0.25, seed: 1, relax: 0, reach: 0.5, neighbours: 1.5, maxSites: 200 });
     expect(sites.count).toBe(200);
     for (let s = 0; s < sites.count; s += 1) expect(sites.nearStart[s + 1] - sites.nearStart[s]).toBeGreaterThan(3);
+  });
+});
+
+describe("automatic projection on domed round bodies", () => {
+  /** A closed body of revolution around y (inside frame, y up), from a profile of [r, y] pairs bottom to top. */
+  function lathe(profile: [number, number][], segments = 32): number[] {
+    const out: number[] = [];
+    const ring = (k: number, r: number, y: number): Vec3 => {
+      const a = (2 * Math.PI * k) / segments;
+      return [r * Math.cos(a), y, r * Math.sin(a)];
+    };
+    for (let j = 0; j < profile.length - 1; j += 1) {
+      const [r0, y0] = profile[j], [r1, y1] = profile[j + 1];
+      for (let k = 0; k < segments; k += 1) {
+        const a = ring(k, r0, y0), b = ring(k + 1, r0, y0), c = ring(k + 1, r1, y1), d = ring(k, r1, y1);
+        if (r0 > 1e-6) out.push(...a, ...d, ...b);
+        if (r1 > 1e-6) out.push(...b, ...d, ...c);
+      }
+    }
+    return out;
+  }
+
+  function halfSphere(radius = 20, segments = 32, rings = 16): number[] {
+    const p: [number, number][] = [[0, 0], [radius, 0]];
+    for (let j = 1; j <= rings; j += 1) {
+      const t = (Math.PI / 2) * (j / rings);
+      p.push([radius * Math.cos(t), radius * Math.sin(t)]);
+    }
+    return lathe(p, segments);
+  }
+
+  function paraboloid(radius = 20, height = 25, segments = 32, rings = 16): number[] {
+    const p: [number, number][] = [[0, 0], [radius, 0]];
+    for (let j = 1; j <= rings; j += 1) {
+      const u = 1 - j / rings;
+      p.push([radius * u, height * (1 - u * u)]);
+    }
+    return lathe(p, segments);
+  }
+
+  function capsule(radius = 12, bodyHeight = 20, segments = 32, rings = 12): number[] {
+    const p: [number, number][] = [];
+    for (let j = 0; j <= rings; j += 1) {
+      const t = -Math.PI / 2 + (Math.PI / 2) * (j / rings);
+      p.push([radius * Math.cos(t), radius + radius * Math.sin(t)]);
+    }
+    for (let j = 0; j <= rings; j += 1) {
+      const t = (Math.PI / 2) * (j / rings);
+      p.push([radius * Math.cos(t), radius + bodyHeight + radius * Math.sin(t)]);
+    }
+    return lathe(p, segments);
+  }
+
+  function cylinder(radius = 15, height = 30, segments = 32): number[] {
+    return lathe([[0, 0], [radius, 0], [radius, height], [0, height]], segments);
+  }
+
+  function tube(outer = 18, inner = 12, height = 30, segments = 32): number[] {
+    return lathe([[inner, 0], [outer, 0], [outer, height], [inner, height], [inner, 0]], segments);
+  }
+
+  function cone(radius = 18, height = 30, segments = 32): number[] {
+    return lathe([[0, 0], [radius, 0], [0, height]], segments);
+  }
+
+  function frustum(bottom = 18, top = 8, height = 30, segments = 32): number[] {
+    return lathe([[0, 0], [bottom, 0], [top, height], [0, height]], segments);
+  }
+
+  function torus(major = 20, minor = 6, segments = 32, steps = 16): number[] {
+    const p: [number, number][] = [];
+    for (let j = 0; j <= steps; j += 1) {
+      const t = (2 * Math.PI * j) / steps;
+      p.push([major + minor * Math.cos(t), minor + minor * Math.sin(t)]);
+    }
+    return lathe(p, segments);
+  }
+
+  function resolved(positions: number[], settings: Record<string, unknown>) {
+    const s = normalizeSurfaceTexture({ projection: "auto", spacing: 6, ...settings });
+    const layoutProj = makeSurfaceTextureLayout(prepareSurfaceBase(insideToScreenPositions(positions)), s).projection;
+    const applyProj = applySurfaceTexture(positions, s, { preview: true }).stats.projection;
+    expect(layoutProj).toBe(applyProj);
+    return applyProj;
+  }
+
+  it("chooses even for direction-free patterns on a sphere, half sphere, ellipsoid, paraboloid and capsule", () => {
+    for (const pattern of SURFACE_TEXTURE_EVEN_PATTERNS) {
+      expect(resolved(ball(R, 32, 16), { pattern }), `sphere/${pattern}`).toBe("even");
+    }
+    expect(resolved(halfSphere(), { pattern: "bumps" }), "halfSphere").toBe("even");
+    expect(resolved(ball(15, 32, 16, 1.8), { pattern: "bumps" }), "ellipsoid").toBe("even");
+    expect(resolved(paraboloid(), { pattern: "bumps" }), "paraboloid").toBe("even");
+    expect(resolved(capsule(), { pattern: "bumps" }), "capsule").toBe("even");
+  }, 60_000);
+
+  it("keeps cylinder/allRound on flat-ended, hollow, pointed or angular bodies, and for directional patterns on a sphere", () => {
+    expect(resolved(cylinder(), { pattern: "bumps" }), "cylinder").toBe("cylinder");
+    expect(resolved(tube(), { pattern: "bumps" }), "tube").toBe("cylinder");
+    expect(resolved(cone(), { pattern: "bumps" }), "cone").toBe("cylinder");
+    expect(resolved(frustum(), { pattern: "bumps" }), "frustum").toBe("cylinder");
+    expect(resolved(torus(), { pattern: "bumps" }), "torus").toBe("cylinder");
+    expect(resolved(plate(30, 30, 30, 4), { pattern: "bumps" }), "box").toBe("cylinder");
+    expect(resolved(ball(R, 32, 16), { pattern: "grooves" }), "sphere/grooves").toBe("cylinder");
+    expect(resolved(ball(R, 32, 16), { pattern: "knurl" }), "sphere/knurl").toBe("cylinder");
+  });
+
+  it("matches explicit even projection including topFree behaviour", () => {
+    const mesh = ball(R, 32, 16);
+    const autoRes = applySurfaceTexture(mesh, { pattern: "bumps", projection: "auto", topFree: 30, bottomFree: 0, spacing: 6 }, { preview: true });
+    const evenRes = applySurfaceTexture(mesh, { pattern: "bumps", projection: "even", topFree: 30, bottomFree: 0, spacing: 6 }, { preview: true });
+    expect(autoRes.stats.projection).toBe("even");
+    expect(Array.from(autoRes.vertices)).toEqual(Array.from(evenRes.vertices));
+    expect(Array.from(autoRes.indices)).toEqual(Array.from(evenRes.indices));
   });
 });

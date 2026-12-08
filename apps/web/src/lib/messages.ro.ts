@@ -3287,7 +3287,7 @@ export const MESSAGES_RO: Partial<Record<MessageKey, string>> = {
   "surfaceTexture.flatProjection": "Plat, de-a lungul axei",
   "surfaceTexture.cylinderHint": "Modelul merge în jurul axei și se închide la rost; pe un corp unghiular, ca o cutie, urmează conturul în jurul muchiilor.",
   "surfaceTexture.allRoundHint": "Pentru corpuri care nu sunt rotunde: modelul vine din trei părți, fiecare față o ia pe cea spre care este orientată.",
-  "surfaceTexture.autoHint": "Alege el: în jurul unei axe pe corpuri rotunde, ca o cană, și pe corpuri unghiulare drepte, ca o cutie (modelul merge în jurul muchiilor lor), peste tot pe celelalte.",
+  "surfaceTexture.autoHint": "Alege el: distribuit uniform pe o sferă sau alt corp bombat pentru fagure, proeminențe, celule, ciocanit și topografic; în jurul unei axe pe celelalte corpuri rotunde, ca o cană, și pe corpuri unghiulare drepte, ca o cutie (modelul merge în jurul muchiilor lor); peste tot pe celelalte.",
   "surfaceTexture.flatHint": "Ca o ștampilă: modelul se vede de-a lungul axei.",
   "surfaceTexture.even": "Distribuit uniform",
   "surfaceTexture.evenHint": "Pentru o sferă și alte corpuri rotunde din toate părțile: modelul este distribuit uniform chiar pe suprafață, la fel de mare sus ca la mijloc. Cu „Sus neted până la” pe 0 ajunge până în vârf.",

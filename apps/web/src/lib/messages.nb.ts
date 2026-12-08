@@ -3287,7 +3287,7 @@ export const MESSAGES_NB: Partial<Record<MessageKey, string>> = {
   "surfaceTexture.flatProjection": "Flatt, langs aksen",
   "surfaceTexture.cylinderHint": "Mønsteret går rundt aksen og lukkes i skjøten; på et kantete legeme som en boks følger det konturen rundt kantene.",
   "surfaceTexture.allRoundHint": "For legemer som ikke er runde: mønsteret legges på fra tre sider, og hver flate får retningen den vender mot.",
-  "surfaceTexture.autoHint": "Velger for deg: rundt en akse på runde legemer som en kopp og på oppreiste kantete legemer som en boks (mønsteret løper rundt kantene), og rundt hele på andre.",
+  "surfaceTexture.autoHint": "Velger for deg: jevnt fordelt på en kule eller et annet kuppelformet legeme for bikube, knopper, celler, hamret og topografi; rundt en akse på andre runde legemer som en kopp og på oppreiste kantete legemer som en boks (mønsteret løper rundt kantene); og rundt hele på andre.",
   "surfaceTexture.flatHint": "Som et stempel: mønsteret vises langs aksen.",
   "surfaceTexture.even": "Jevnt fordelt",
   "surfaceTexture.evenHint": "For en kule og andre legemer som er runde hele veien rundt: mønsteret fordeles jevnt over selve overflaten, like stort øverst som på midten. Med «Topp glatt opptil» på 0 når det helt til topps.",

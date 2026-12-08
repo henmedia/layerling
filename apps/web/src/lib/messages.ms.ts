@@ -3287,7 +3287,7 @@ export const MESSAGES_MS: Partial<Record<MessageKey, string>> = {
   "surfaceTexture.flatProjection": "Rata, sepanjang paksi",
   "surfaceTexture.cylinderHint": "Corak mengelilingi paksi dan bertemu pada sambungan; pada objek bersudut seperti kotak, corak mengikuti kontur di sekeliling tepi.",
   "surfaceTexture.allRoundHint": "Untuk objek yang tidak bulat: corak datang dari tiga arah, dan setiap permukaan menerima corak dari arah yang menghadapnya.",
-  "surfaceTexture.autoHint": "Memilih secara automatik: mengelilingi paksi pada objek bulat seperti cawan dan objek bersudut tegak seperti kotak (corak mengikut tepinya), serta meliputi keseluruhan permukaan bagi objek lain.",
+  "surfaceTexture.autoHint": "Memilih secara automatik: diagih sama rata pada sfera atau objek berkubah lain bagi sarang lebah, bonjol, sel, tukul dan topografi; mengelilingi paksi pada objek bulat lain seperti cawan dan objek bersudut tegak seperti kotak (corak mengikut tepinya); serta meliputi keseluruhan permukaan bagi objek lain.",
   "surfaceTexture.flatHint": "Seperti cop: corak dilihat sepanjang paksi.",
   "surfaceTexture.even": "Diagih sama rata",
   "surfaceTexture.evenHint": "Untuk sfera dan jasad lain yang bulat dari semua arah: corak diagihkan sama rata pada permukaan itu sendiri, sama besar di bahagian atas seperti di tengah. Dengan \"Bahagian atas licin hingga\" pada 0, corak sampai ke puncak.",

@@ -3375,7 +3375,7 @@ export const MESSAGES_SV: Partial<Record<MessageKey, string>> = {
   "surfaceTexture.flatProjection": "Platt, längs axeln",
   "surfaceTexture.cylinderHint": "Mönstret går runt axeln och sluts vid skarven; på en kantig kropp som en box följer det konturen runt kanterna.",
   "surfaceTexture.allRoundHint": "För kroppar som inte är runda: mönstret kommer från tre håll och varje yta tar det håll den vetter mot.",
-  "surfaceTexture.autoHint": "Väljer åt dig: runt en axel på runda kroppar som en kopp och på upprätta kantiga som en box (mönstret löper runt deras kanter), runt om på övriga.",
+  "surfaceTexture.autoHint": "Väljer åt dig: jämnt fördelat på en kula eller annan kupolformad kropp för bikaka, knoppar, celler, hamrat och topografi; runt en axel på andra runda kroppar som en kopp och på upprätta kantiga som en box (mönstret löper runt deras kanter); runt om på övriga.",
   "surfaceTexture.flatHint": "Som en stämpel: mönstret syns längs axeln.",
   "surfaceTexture.even": "Jämnt fördelat",
   "surfaceTexture.evenHint": "För en kula och andra kroppar som är runda åt alla håll: mönstret fördelas jämnt över själva ytan, lika stort upptill som på mitten. Med ”Topp slät ner till” på 0 når det ända upp.",

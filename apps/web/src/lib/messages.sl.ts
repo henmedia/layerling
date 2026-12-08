@@ -2345,7 +2345,7 @@ export const MESSAGES_SL: Partial<Record<MessageKey, string>> = {
   "surfaceTexture.flatProjection": "Ravno, vzdolž osi",
   "surfaceTexture.cylinderHint": "Vzorec teče okoli osi in se na šivu natančno sklene; pri oglatem telesu, kot je škatla, sledi obrisu okoli robov.",
   "surfaceTexture.allRoundHint": "Za telesa, ki niso okrogla: vzorec pride s treh strani, vsaka ploskev vzame tisto, proti kateri je obrnjena.",
-  "surfaceTexture.autoHint": "Izbere samo: okoli osi pri okroglih telesih, kot je skodelica, in pri pokončnih oglatih, kot je škatla (vzorec teče okoli robov), sicer naokrog.",
+  "surfaceTexture.autoHint": "Izbere samo: enakomerno razporejeno na krogli ali drugem kupolastem telesu za satovje, izbokline, celice, kovano in topografijo; okoli osi pri drugih okroglih telesih, kot je skodelica, in pri pokončnih oglatih, kot je škatla (vzorec teče okoli robov); sicer naokrog.",
   "surfaceTexture.flatHint": "Kot žig: vzorec je viden vzdolž osi.",
   "surfaceTexture.even": "Enakomerno razporejeno",
   "surfaceTexture.evenHint": "Za kroglo in druga telesa, okrogla z vseh strani: vzorec se enakomerno razporedi po sami površini, zgoraj enako velik kot na sredini. Z »Zgoraj gladko do« na 0 seže čisto do vrha.",

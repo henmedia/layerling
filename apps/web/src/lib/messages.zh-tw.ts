@@ -3255,7 +3255,7 @@ export const MESSAGES_ZH_TW: Partial<Record<MessageKey, string>> = {
   "surfaceTexture.flatProjection": "平面，沿軸",
   "surfaceTexture.cylinderHint": "圖樣繞軸一圈，在接縫處閉合；在盒子這類有稜角的實體上，它會沿著輪廓繞過稜邊。",
   "surfaceTexture.allRoundHint": "用於不是圓形的實體：圖樣從三個方向投射，每個面取其朝向的那一面。",
-  "surfaceTexture.autoHint": "自動選擇：杯子這類圓形實體和盒子這類直立有稜角的實體用繞軸（圖樣會繞過它們的稜邊），其他實體用四周環繞。",
+  "surfaceTexture.autoHint": "自動選擇：球體或其他穹頂狀實體上的蜂巢、凸點、細胞、錘紋與等高線用均勻分布；杯子這類其他圓形實體和盒子這類直立有稜角的實體用繞軸（圖樣會繞過它們的稜邊）；其他實體用四周環繞。",
   "surfaceTexture.flatHint": "像蓋章一樣：沿軸方向看圖樣。",
   "surfaceTexture.even": "均勻分布",
   "surfaceTexture.evenHint": "適用於球體和其他各個方向都圓的物體：圖案均勻分布在表面本身，頂部與中間一樣大。將「頂面平滑到」設為 0，圖案就能一直鋪到頂端。",
