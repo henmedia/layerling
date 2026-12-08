@@ -1024,13 +1024,16 @@ export function SecondaryToolbar({
     const closeOnEscape = (event: KeyboardEvent) => {
       // An Esc that takes back what an input method is composing in the shape search is not one for the panel.
       if (event.isComposing) return;
-      if (event.key === "Escape" && !shapesPinnedRef.current) setShapesOpen(false);
+      if (event.key !== "Escape" || shapesPinnedRef.current) return;
+      // Ahead of the editor, as the visibility menu below: it would otherwise take the selection away too (round 24).
+      markEscapeHandled(event);
+      setShapesOpen(false);
     };
     window.addEventListener("pointerdown", closeOnPointerDown);
-    window.addEventListener("keydown", closeOnEscape);
+    window.addEventListener("keydown", closeOnEscape, true);
     return () => {
       window.removeEventListener("pointerdown", closeOnPointerDown);
-      window.removeEventListener("keydown", closeOnEscape);
+      window.removeEventListener("keydown", closeOnEscape, true);
     };
   }, [shapesOpen]);
   useEffect(() => {
