@@ -6822,6 +6822,8 @@ export const MESSAGES_MS: Partial<Record<MessageKey, string>> = {
   "split.fitPlan": "{x} × {y} × {z} = {count} kepingan, setiap satu paling banyak {width} × {depth} × {height} {unit} tanpa penyambung.",
   "split.fitOverhang": "Penyambung menonjol {length} {unit} keluar dari kepingan; itu ditolak daripada ruangnya.",
   "split.fitFits": "Pilihan muat di atas plat seperti sedia ada: tiada apa untuk dipotong.",
+  "split.fitFitsTurned": "Pilihan muat di atas plat jika diputar 90°: tiada apa yang perlu dipotong.",
+  "split.fitTurned": "Letakkan kepingan di atas plat dengan diputar 90°.",
   "split.fitNoRoom": "Tiada ruang lagi di atas plat sepanjang {axis}: jarak tepi dan penyambung mengambil semuanya.",
   "split.fitTooMany": "Itu akan menjadi {count} kepingan; Pisahkan memotong paling banyak {max} sekali gus. Pilih plat yang lebih besar atau kecilkan bahagian itu.",
   "split.fitTooManyAxis": "Itu akan menjadi {count} kepingan sepanjang {axis}; Pisahkan memotong paling banyak {max} dalam satu arah. Pilih plat yang lebih besar atau kecilkan bahagian itu.",

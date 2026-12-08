@@ -6818,6 +6818,8 @@ export const MESSAGES_CS: Record<MessageKey, string> = {
   "split.fitPlan": "{x} × {y} × {z} = {count} dílů, každý nejvýš {width} × {depth} × {height} {unit} bez spojek.",
   "split.fitOverhang": "Spojky vyčnívají z dílu o {length} {unit}; to se odečte od jeho místa.",
   "split.fitFits": "Výběr se na podložku vejde tak, jak je: není co řezat.",
+  "split.fitFitsTurned": "Výběr se vejde na podložku otočený o 90°: není co řezat.",
+  "split.fitTurned": "Položte kusy na podložku otočené o 90°.",
   "split.fitNoRoom": "Na podložce v {axis} nezbývá místo: okraj a spojky zaberou vše.",
   "split.fitTooMany": "To by bylo {count} dílů; Rozdělení řeže nejvýš {max} najednou. Zvolte větší podložku nebo díl zmenšete.",
   "split.fitTooManyAxis": "To by bylo {count} dílů v {axis}; Rozdělení řeže v jednom směru nejvýš {max}. Zvolte větší podložku nebo díl zmenšete.",

@@ -6530,6 +6530,8 @@ export const MESSAGES_DA: Partial<Record<MessageKey, string>> = {
   "split.fitPlan": "{x} × {y} × {z} = {count} stykker, hvert højst {width} × {depth} × {height} {unit} uden samlinger.",
   "split.fitOverhang": "Samlingerne stikker {length} {unit} ud af et stykke; det trækkes fra dets plads.",
   "split.fitFits": "Markeringen passer på pladen, som den er: der er intet at skære.",
+  "split.fitFitsTurned": "Markeringen passer på pladen drejet 90°: der er intet at skære.",
+  "split.fitTurned": "Læg stykkerne på pladen drejet 90°.",
   "split.fitNoRoom": "Der er ingen plads tilbage på pladen langs {axis}: margenen og samlingerne tager det hele.",
   "split.fitTooMany": "Det ville blive {count} stykker; Del form skærer højst {max} ad gangen. Vælg en større plade, eller gør delen mindre.",
   "split.fitTooManyAxis": "Det ville blive {count} stykker langs {axis}; Del form skærer højst {max} i én retning. Vælg en større plade, eller gør delen mindre.",

@@ -6852,6 +6852,8 @@ export const MESSAGES_PL: Partial<Record<MessageKey, string>> = {
   "split.fitPlan": "{x} × {y} × {z} = {count} części, każda najwyżej {width} × {depth} × {height} {unit} bez łączników.",
   "split.fitOverhang": "Łączniki wystają z części na {length} {unit}; to odejmuje się od jej miejsca.",
   "split.fitFits": "Zaznaczenie mieści się na stole takie, jakie jest: nie ma czego ciąć.",
+  "split.fitFitsTurned": "Zaznaczenie mieści się na stole po obróceniu o 90°: nie ma czego ciąć.",
+  "split.fitTurned": "Połóż kawałki na stole obrócone o 90°.",
   "split.fitNoRoom": "Na stole nie zostaje miejsca wzdłuż {axis}: margines i łączniki zajmują wszystko.",
   "split.fitTooMany": "Byłoby to {count} części; Podziel tnie najwyżej {max} naraz. Wybierz większy stół albo zmniejsz część.",
   "split.fitTooManyAxis": "Byłoby to {count} części wzdłuż {axis}; Podziel tnie najwyżej {max} w jednym kierunku. Wybierz większy stół albo zmniejsz część.",

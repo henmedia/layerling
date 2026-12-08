@@ -189,7 +189,7 @@ import { PATTERN_PERIOD_MAX, PATTERN_PERIOD_MIN, type StretchFill, type StretchO
 import type { SplitConnectorPreviewState, SplitMode, SplitWorkplaneDirection } from "./workplane/SplitPanel";
 import { MAX_SPLIT_PIECES, NO_SPLIT_ROTATION, clampSplitPieces, flipSplitPlaneSide, modelSplitPieces, modelSplitPlane, snapSplitPositionToVertices, splitOrientationForNormal, splitPositionAlongWorkplane, splitAxisFromLabel, splitAxisLabel, splitShapeFromWorldPositions, splitRotationAxes, type SplitRotation } from "@/lib/modelSplit";
 import { rememberSplitConnectors, splitConnectorStart } from "@/lib/splitConnectorMemory";
-import { clampSplitFitBedSide, clampSplitFitMargin, MAX_SPLIT_FIT_PIECES, SPLIT_FIT_BED_MAX, SPLIT_FIT_BED_MIN, SPLIT_FIT_MARGIN_MAX, splitFitBedOf, splitFitConnectorNeedsOneDirection, splitFitConnectorOverhang, splitFitConnectorReach, splitFitDirections, splitFitPieceFits, splitFitPieceSize, splitFitPlan, SPLIT_FIT_MARGIN_DEFAULT, type SplitFitBed, type SplitFitPlan } from "@/lib/splitFit";
+import { clampSplitFitBedHeight, clampSplitFitBedSide, clampSplitFitMargin, MAX_SPLIT_FIT_PIECES, SPLIT_FIT_BED_MAX, SPLIT_FIT_BED_MIN, SPLIT_FIT_MARGIN_MAX, splitFitBedOf, splitFitConnectorNeedsOneDirection, splitFitConnectorOverhang, splitFitConnectorReach, splitFitDirections, splitFitPieceFits, splitFitPieceSize, splitFitPlan, splitSessionWithMode, SPLIT_FIT_MARGIN_DEFAULT, type SplitFitBed, type SplitFitPlan } from "@/lib/splitFit";
 import { connectorHoleRadius, connectorPinGhost, filamentDowelLength, filamentDowels, normalizeSplitConnectorOptions, splitConnectorDefaults, splitMagnetPocket, DOWEL_FILAMENT_DIAMETER, SPLIT_CONNECTOR_KINDS, type SplitConnectorOptions, type SplitConnectorTally } from "@/lib/splitConnectors";
 import { fileBackupName } from "@/lib/fileBackupRules";
 import { historyStateNameSuffix, requestHistoryStepList } from "./workplane/historyViewNames";
@@ -9121,7 +9121,7 @@ export function LayerlingEditor({
     const targets = splitTargetShapes;
     const timer = window.setTimeout(() => {
       Promise.all(planes.map((plane) => previewSplitConnectorsOffThread(targets, plane, connectors, controller.signal))).then((previews) => {
-        if (!controller.signal.aborted) setSplitConnectorPreview({ state: "done", ...mergeSplitConnectorPreviews(previews) });
+        if (!controller.signal.aborted) setSplitConnectorPreview({ state: "done", ...mergeSplitConnectorPreviews(previews, planes.map((plane) => plane.normal)) });
       }, () => {
         if (!controller.signal.aborted) setSplitConnectorPreview({ state: "idle" });
       });
@@ -9139,7 +9139,7 @@ export function LayerlingEditor({
     if (splitSession.connectors.kind === "lip") return splitConnectorPreview.lips?.length ? { points: [], radius: 0, lips: splitConnectorPreview.lips } : null;
     const radius = splitSession.connectors.kind === "magnets" ? splitMagnetPocket(splitSession.connectors).pocketDiameter / 2 : connectorHoleRadius(splitSession.connectors);
     // Dowels, pieces of filament and pegs also lie through the plane as see-through bodies (Discussion #2251).
-    return splitConnectorPreview.points.length ? { points: splitConnectorPreview.points, radius, pin: connectorPinGhost(splitSession.connectors) } : null;
+    return splitConnectorPreview.points.length ? { points: splitConnectorPreview.points, normals: splitConnectorPreview.normals, radius, pin: connectorPinGhost(splitSession.connectors) } : null;
   }, [splitConnectorPreview, splitSession]);
 
   /*
@@ -21370,6 +21370,7 @@ export function LayerlingEditor({
             bed: { width: bed.width, ...(bed.round ? { round: true } : { depth: bed.depth }), height: bed.height, margin, printer: printer ? `${printer.vendor} ${printer.model}` : null },
             grid: { x: count("x"), y: count("z"), z: count("y") },
             pieces: plan.total,
+            ...(plan.turned ? { turned: true } : {}),
             // In the numbers layerling_read_scene reports: position.x for x, position.z for y, elevation for z.
             positions: { x: positionsOf("x"), y: positionsOf("z"), z: positionsOf("y") },
             connectorOverhang: splitFitConnectorOverhang(connectors),
@@ -26884,12 +26885,12 @@ export function LayerlingEditor({
               ...current.fitBed,
               ...(patch.width !== undefined ? { width: clampSplitFitBedSide(patch.width) } : {}),
               ...(patch.depth !== undefined ? { depth: clampSplitFitBedSide(patch.depth) } : {}),
-              ...(patch.height !== undefined ? { height: clampSplitFitBedSide(patch.height, true) } : {}),
+              ...(patch.height !== undefined ? { height: clampSplitFitBedHeight(patch.height, current.fitBed.height) } : {}),
             },
             error: null,
           } : current)}
           onFitMarginChange={(margin) => setSplitSession((current) => current && !current.busy ? { ...current, fitMargin: clampSplitFitMargin(margin), error: null } : current)}
-          onModeChange={(mode) => setSplitSession((current) => current && !current.busy ? { ...current, mode, error: null } : current)}
+          onModeChange={(mode) => setSplitSession((current) => current && !current.busy ? splitSessionWithMode(current, mode) : current)}
           onStretchChange={(value) => setSplitSession((current) => current && !current.busy ? { ...current, stretch: Math.max(-MAX_STRETCH_LENGTH, Math.min(MAX_STRETCH_LENGTH, value)), error: null } : current)}
           onPickToggle={toggleSplitPick}
           onAxisChange={changeSplitAxis}

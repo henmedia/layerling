@@ -7,6 +7,7 @@ import { setLanguage } from "@/lib/i18n";
 import { MAX_SPLIT_PIECES } from "@/lib/modelSplit";
 import {
   MAX_SPLIT_FIT_PIECES,
+  clampSplitFitBedHeight,
   clampSplitFitBedSide,
   clampSplitFitMargin,
   splitFitBedOf,
@@ -19,6 +20,7 @@ import {
   splitFitPieceName,
   splitFitPieceSize,
   splitFitPlan,
+  splitSessionWithMode,
   type SplitFitBed,
 } from "@/lib/splitFit";
 import { normalizeSplitConnectorOptions, splitConnectorDefaults, type SplitConnectorOptions } from "@/lib/splitConnectors";
@@ -102,7 +104,9 @@ describe("Split to fit: where the planes go", () => {
     expect(splitFitPlan(corners(400, 100, 20), bed(20, 180), 10, 0)).toEqual({ status: "noRoom", axis: "x", room: 0 });
     // A plate exactly as wide as the margins leaves no room either.
     expect(splitFitPlan(corners(400, 100, 20), bed(30, 180), 5, 20)?.status).toBe("noRoom");
-    expect(splitFitPlan(corners(1100, 100, 20), bed(100, 180), 0, 0)).toEqual({ status: "tooMany", total: 11, axis: "x" });
+    expect(splitFitPlan(corners(1100, 100, 20), bed(100, 100), 0, 0)).toEqual({ status: "tooMany", total: 11, axis: "x" });
+    // Turned, the deeper plate takes it in 7.
+    expect(splitFitPlan(corners(1100, 100, 20), bed(100, 180), 0, 0)).toMatchObject({ status: "ready", turned: true, total: 7 });
     expect(splitFitPlan(corners(1000, 1000, 20), bed(100, 100), 0, 0)).toEqual({ status: "tooMany", total: MAX_SPLIT_PIECES * MAX_SPLIT_PIECES });
     // Exactly the room: one piece, not two for the sums' last digits.
     expect(splitFitPlan(corners(170, 100, 20), bed(180, 180), 5, 0)?.status).toBe("fits");
@@ -119,6 +123,39 @@ describe("Split to fit: where the planes go", () => {
     expect(splitFitRefusal(grid, { kind: "plugs" })).toBeNull();
     expect(splitFitRefusal(row, { kind: "dovetail" })).toBeNull();
     expect(splitFitRefusal(splitFitPlan(corners(100, 100, 20), bed(180, 180), 5, 0), { kind: "none" })).toContain("nothing to cut");
+  });
+
+  it("lays a part on a rectangular plate turned, where that takes fewer pieces, and says so", async () => {
+    // 120 x 180 mm on the workplane's 200 x 140: as it lies it would be cut in two, turned it fits whole.
+    const whole = splitFitPlan(corners(120, 180, 20), bed(200, 140), 5, 0);
+    expect(whole).toMatchObject({ status: "fits", turned: true, total: 1 });
+    expect(splitFitRefusal(whole, connectors({ kind: "none" }))).toBe("The selection fits the plate turned by 90°: there is nothing to cut.");
+    // 400 x 100 mm on a plate of 140 x 200: four pieces as it lies, three turned, each 133 mm long across the 190 mm room.
+    const long = splitFitPlan(corners(400, 100, 20), bed(140, 200), 5, 0);
+    if (long?.status !== "ready") throw new Error(String(long?.status));
+    expect(long.turned).toBe(true);
+    expect(long.axes.map((entry) => entry.count)).toEqual([3, 1, 1]);
+    expect(splitFitPieceFits({ width: long.pieceSize.x, depth: long.pieceSize.y, height: 20 }, bed(140, 200), 5)).toBe(true);
+    // As many pieces either way: as it lies, without the note.
+    expect(splitFitPlan(corners(300, 100, 20), bed(160, 200), 5, 0)).not.toHaveProperty("turned");
+    // A square or round plate is the same turned.
+    expect(splitFitPlan(corners(120, 180, 20), bed(150, 150), 5, 0)).not.toHaveProperty("turned");
+  });
+
+  it("steps the build height down from the smallest plate side to none and up from none to it, not back to 10", () => {
+    expect(clampSplitFitBedHeight(9, 10)).toBe(0);
+    expect(clampSplitFitBedHeight(1, 0)).toBe(10);
+    expect(clampSplitFitBedHeight(5, 200)).toBe(0);
+    expect(clampSplitFitBedHeight(0, 10)).toBe(0);
+    expect(clampSplitFitBedHeight(11, 10)).toBe(11);
+    expect(clampSplitFitBedHeight(2000, 10)).toBe(1000);
+    expect(clampSplitFitBedHeight(Number.NaN, 10)).toBe(0);
+  });
+
+  it("ends a face pick when the panel turns to Fit printer, which places its planes itself", () => {
+    const picking = { mode: "split" as "split" | "stretch" | "fit", picking: true, error: "old" as string | null };
+    expect(splitSessionWithMode(picking, "fit")).toEqual({ mode: "fit", picking: false, error: null });
+    expect(splitSessionWithMode(picking, "stretch")).toEqual({ mode: "stretch", picking: true, error: null });
   });
 
   it("takes the plate from the printer, a round one as a circle, or else the workplane without a build height", () => {
@@ -239,6 +276,23 @@ describe("Split to fit: the cut", () => {
       // In front of the slab, which reaches to z = 100.
       expect(set.z - set.depth / 2).toBeGreaterThan(100);
     });
+  });
+
+  it("cuts across the height too with a build height, into a grid in all three directions", async () => {
+    const target = box("Tower", 200, 200, 300);
+    const printer = bed(120, 120, 160);
+    const plan = splitFitPlan(meshForShape(target).vertices, printer, 5, 0);
+    if (plan?.status !== "ready") throw new Error(String(plan?.status));
+    expect(plan.axes.map((entry) => entry.count)).toEqual([2, 2, 2]);
+    const outcome = await splitShapesIntoGrid([target], splitFitPlaneGroups(plan.planes, 0), plan.axes, cutWith());
+    if (outcome.status !== "done") throw new Error(outcome.status);
+    const pieces = outcome.replacements.get("Tower")!;
+    expect(pieces.length).toBe(8);
+    expect(pieces[0].name).toBe("Tower (X1 Y1 Z1)");
+    pieces.forEach((piece) => expect(piece.height).toBeCloseTo(150, 4));
+    expect(splitFitPiecesOverBed(pieces, printer)).toEqual([]);
+    // Without the build height the same plate leaves the height whole.
+    expect(splitFitPiecesOverBed(pieces, bed(120, 120, 100)).length).toBe(8);
   });
 
   it("leaves a target the planes miss as it is", async () => {

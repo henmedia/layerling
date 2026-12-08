@@ -6822,6 +6822,8 @@ export const MESSAGES_FI: Partial<Record<MessageKey, string>> = {
   "split.fitPlan": "{x} × {y} × {z} = {count} osaa, kukin enintään {width} × {depth} × {height} {unit} ilman liitoksia.",
   "split.fitOverhang": "Liitokset työntyvät osasta {length} {unit}; se vähennetään osan tilasta.",
   "split.fitFits": "Valinta mahtuu alustalle sellaisenaan: leikattavaa ei ole.",
+  "split.fitFitsTurned": "Valinta mahtuu alustalle 90° käännettynä: leikattavaa ei ole.",
+  "split.fitTurned": "Aseta osat alustalle 90° käännettyinä.",
   "split.fitNoRoom": "Alustalla ei ole tilaa {axis}-suunnassa: reunavara ja liitokset vievät kaiken.",
   "split.fitTooMany": "Siitä tulisi {count} osaa; Jaa leikkaa enintään {max} osaa kerralla. Valitse suurempi alusta tai pienennä kappaletta.",
   "split.fitTooManyAxis": "Siitä tulisi {count} osaa {axis}-suunnassa; Jaa leikkaa yhteen suuntaan enintään {max} osaa. Valitse suurempi alusta tai pienennä kappaletta.",

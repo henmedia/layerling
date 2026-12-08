@@ -6847,6 +6847,8 @@ export const MESSAGES_NL: Record<MessageKey, string> = {
   "split.fitPlan": "{x} × {y} × {z} = {count} stukken, elk hoogstens {width} × {depth} × {height} {unit} zonder verbinders.",
   "split.fitOverhang": "De verbinders steken {length} {unit} uit een stuk; dat gaat van zijn ruimte af.",
   "split.fitFits": "De selectie past zoals ze is op het bed: er is niets te snijden.",
+  "split.fitFitsTurned": "De selectie past 90° gedraaid op het bed: er valt niets te snijden.",
+  "split.fitTurned": "Leg de stukken 90° gedraaid op het bed.",
   "split.fitNoRoom": "Er is op het bed langs {axis} geen ruimte meer: de marge en de verbinders nemen alles in.",
   "split.fitTooMany": "Dat zouden {count} stukken worden; Splitsen snijdt hoogstens {max} stukken tegelijk. Kies een groter bed of maak het onderdeel kleiner.",
   "split.fitTooManyAxis": "Dat zouden {count} stukken langs {axis} worden; Splitsen snijdt hoogstens {max} stukken in één richting. Kies een groter bed of maak het onderdeel kleiner.",

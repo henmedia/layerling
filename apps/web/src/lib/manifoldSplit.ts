@@ -274,11 +274,13 @@ const DIVIDER_HALF_WIDTH = SECTION_STEP / 2;
  * goes and no hole reaches the holes of the crossing cut. A divider parallel to the face does not meet it.
  */
 function withoutDividerStrips(runtime: ManifoldToplevel, face: CrossSectionSolid, frame: SplitPlaneFrame, position: number, dividers: readonly SplitFitDivider[], created: Disposable[]) {
-  if (!dividers.length) return face;
+  // An empty face has endless bounds and nothing to keep clear of (the halves do not meet at the plane).
+  if (!dividers.length || face.isEmpty()) return face;
   const dot = (a: readonly number[], b: readonly number[]) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
   const bounds = face.bounds();
   // How far from the frame's origin the face reaches: a strip as long as that either side of its foot crosses all of it.
   const faceReach = Math.hypot(Math.max(Math.abs(bounds.min[0]), Math.abs(bounds.max[0])), Math.max(Math.abs(bounds.min[1]), Math.abs(bounds.max[1])));
+  if (!Number.isFinite(faceReach)) return face;
   const strips: [number, number][][] = [];
   for (const divider of dividers) {
     const length = Math.hypot(divider.normal[0], divider.normal[1], divider.normal[2]);

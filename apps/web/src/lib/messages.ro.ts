@@ -6822,6 +6822,8 @@ export const MESSAGES_RO: Partial<Record<MessageKey, string>> = {
   "split.fitPlan": "{x} × {y} × {z} = {count} bucăți, fiecare cel mult {width} × {depth} × {height} {unit} fără conectori.",
   "split.fitOverhang": "Conectorii ies {length} {unit} din bucată; asta se scade din locul ei.",
   "split.fitFits": "Selecția încape pe placă așa cum este: nu e nimic de tăiat.",
+  "split.fitFitsTurned": "Selecția încape pe placă rotită cu 90°: nu e nimic de tăiat.",
+  "split.fitTurned": "Așază bucățile pe placă rotite cu 90°.",
   "split.fitNoRoom": "Pe placă nu mai rămâne loc pe {axis}: marginea și conectorii iau tot.",
   "split.fitTooMany": "Ar fi {count} bucăți; Împarte taie cel mult {max} odată. Alege o placă mai mare sau micșorează piesa.",
   "split.fitTooManyAxis": "Ar fi {count} bucăți pe {axis}; Împarte taie cel mult {max} într-o direcție. Alege o placă mai mare sau micșorează piesa.",

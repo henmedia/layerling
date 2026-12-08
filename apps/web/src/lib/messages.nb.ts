@@ -6822,6 +6822,8 @@ export const MESSAGES_NB: Partial<Record<MessageKey, string>> = {
   "split.fitPlan": "{x} × {y} × {z} = {count} stykker, hvert høyst {width} × {depth} × {height} {unit} uten koblinger.",
   "split.fitOverhang": "Koblingene stikker {length} {unit} ut av et stykke; det trekkes fra plassen til stykket.",
   "split.fitFits": "Utvalget får plass på platen som det er: det er ingenting å skjære.",
+  "split.fitFitsTurned": "Utvalget får plass på platen dreid 90°: det er ingenting å skjære.",
+  "split.fitTurned": "Legg stykkene på platen dreid 90°.",
   "split.fitNoRoom": "Det er ingen plass igjen på platen langs {axis}: margen og koblingene tar alt.",
   "split.fitTooMany": "Det ville blitt {count} stykker; Del skjærer høyst {max} om gangen. Velg en større plate eller gjør delen mindre.",
   "split.fitTooManyAxis": "Det ville blitt {count} stykker langs {axis}; Del skjærer høyst {max} i én retning. Velg en større plate eller gjør delen mindre.",

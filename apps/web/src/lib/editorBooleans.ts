@@ -1291,6 +1291,8 @@ export type SplitConnectorPreview = {
   dovetail?: { dovetailWidth: number; dovetailDepth: number; turned: boolean; upright?: boolean };
   /** The outlines of the lips on the plane, in the world. */
   lips?: Array<Array<[number, number, number]>>;
+  /** Where the planes face different ways (Fit printer's crossed cuts): the normal of the plane each point lies on. */
+  normals?: Array<[number, number, number]>;
 };
 
 /**
@@ -1335,12 +1337,15 @@ export async function previewSplitConnectors(targets: readonly WorkplaneShape[],
 
 /**
  * The previews of several planes as one (Discussion #2244): their connectors added up and all their marks; a dovetail's
- * size from the first plane that has tongues.
+ * size from the first plane that has tongues. Given each preview's plane normal, and the planes do not all face the same
+ * way, each point keeps the normal of its plane, so its ring and its pin are drawn on that plane and not on the first.
  */
-export function mergeSplitConnectorPreviews(previews: readonly SplitConnectorPreview[]): SplitConnectorPreview {
+export function mergeSplitConnectorPreviews(previews: readonly SplitConnectorPreview[], planeNormals?: ReadonlyArray<readonly [number, number, number]>): SplitConnectorPreview {
   const [first, ...rest] = previews;
   if (!first) return { tally: NO_CONNECTORS, points: [], holes: 0 };
-  return rest.reduce<SplitConnectorPreview>((merged, next) => ({
+  const facings = planeNormals?.slice(0, previews.length) ?? [];
+  const crossed = facings.length === previews.length && facings.some((normal) => normal.some((value, k) => Math.abs(value - facings[0][k]) > 1e-9));
+  const merged = rest.reduce<SplitConnectorPreview>((merged, next) => ({
     tally: addConnectorTallies(merged.tally, next.tally),
     points: [...merged.points, ...next.points],
     holes: Math.max(merged.holes, next.holes),
@@ -1348,6 +1353,8 @@ export function mergeSplitConnectorPreviews(previews: readonly SplitConnectorPre
     ...(merged.dovetail ?? next.dovetail ? { dovetail: merged.dovetail ?? next.dovetail } : {}),
     ...(merged.lips || next.lips ? { lips: [...(merged.lips ?? []), ...(next.lips ?? [])] } : {}),
   }), first);
+  if (!crossed) return merged;
+  return { ...merged, normals: previews.flatMap((preview, index) => preview.points.map(() => [...facings[index]] as [number, number, number])) };
 }
 
 /** A status message with the note that small holes of the mesh were closed first (#791). */
@@ -1407,7 +1414,7 @@ export function withConnectorsNote(message: string, kind: SplitConnectorKind, ta
  */
 export function splitFitRefusal(plan: SplitFitPlan | null, connectors: Pick<SplitConnectorOptions, "kind">): string | null {
   if (!plan) return t("status.splitNoGeometry");
-  if (plan.status === "fits") return t("split.fitFits");
+  if (plan.status === "fits") return t(plan.turned ? "split.fitFitsTurned" : "split.fitFits");
   if (plan.status === "noRoom") return t("split.fitNoRoom", { axis: splitAxisLabel(plan.axis) });
   if (plan.status === "tooMany") {
     return plan.axis

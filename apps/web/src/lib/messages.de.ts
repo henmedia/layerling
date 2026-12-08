@@ -6846,6 +6846,8 @@ export const MESSAGES_DE: Record<MessageKey, string> = {
   "split.fitPlan": "{x} × {y} × {z} = {count} Teile, jedes höchstens {width} × {depth} × {height} {unit} ohne Verbinder.",
   "split.fitOverhang": "Die Verbinder stehen {length} {unit} aus einem Teil heraus; das geht von seinem Platz ab.",
   "split.fitFits": "Die Auswahl passt so, wie sie ist, auf die Platte: Es gibt nichts zu schneiden.",
+  "split.fitFitsTurned": "Die Auswahl passt um 90° gedreht auf die Platte: Es gibt nichts zu schneiden.",
+  "split.fitTurned": "Leg die Stücke um 90° gedreht auf die Platte.",
   "split.fitNoRoom": "Auf der Platte bleibt in {axis} kein Platz: Randabstand und Verbinder nehmen alles.",
   "split.fitTooMany": "Das wären {count} Teile; Teilen schneidet höchstens {max} auf einmal. Nimm eine größere Platte oder verkleinere das Teil.",
   "split.fitTooManyAxis": "Das wären {count} Teile in {axis}; Teilen schneidet in einer Richtung höchstens {max}. Nimm eine größere Platte oder verkleinere das Teil.",

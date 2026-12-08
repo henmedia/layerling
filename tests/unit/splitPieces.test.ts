@@ -96,6 +96,14 @@ describe("Split into more pieces", () => {
     expect(merged.holes).toBe(1);
   });
 
+  it("keeps each point's plane normal where the planes face different ways, and none where they all face one way", () => {
+    const one = { tally: { ...NO_CONNECTORS, placed: 2, faces: 1 }, points: [[0, 30, 0], [0, 40, 0]] as Array<[number, number, number]>, holes: 0 };
+    const two = { tally: { ...NO_CONNECTORS, placed: 1, faces: 1 }, points: [[5, 60, 0]] as Array<[number, number, number]>, holes: 0 };
+    expect(mergeSplitConnectorPreviews([one, two], [[1, 0, 0], [0, 0, 1]]).normals).toEqual([[1, 0, 0], [1, 0, 0], [0, 0, 1]]);
+    expect(mergeSplitConnectorPreviews([one, two], [[1, 0, 0], [1, 0, 0]]).normals).toBeUndefined();
+    expect(mergeSplitConnectorPreviews([one, two]).normals).toBeUndefined();
+  });
+
   it("speaks of the pieces, not of two halves, in the status after a split into more", () => {
     const tally = { ...NO_CONNECTORS, placed: 4, faces: 2 };
     expect(withConnectorsNote("Split", "dowels", tally, undefined, true)).toBe("Split. 4 dowels stand beside the pieces, to print with them.");

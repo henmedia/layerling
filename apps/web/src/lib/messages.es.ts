@@ -6926,6 +6926,8 @@ export const MESSAGES_ES: Partial<Record<MessageKey, string>> = {
   "split.fitPlan": "{x} × {y} × {z} = {count} piezas, cada una como mucho de {width} × {depth} × {height} {unit} sin los conectores.",
   "split.fitOverhang": "Los conectores sobresalen {length} {unit} de una pieza; eso se descuenta de su espacio.",
   "split.fitFits": "La selección cabe en la cama tal como está: no hay nada que cortar.",
+  "split.fitFitsTurned": "La selección cabe en la cama girada 90°: no hay nada que cortar.",
+  "split.fitTurned": "Pon los trozos en la cama girados 90°.",
   "split.fitNoRoom": "No queda espacio en la cama a lo largo de {axis}: el margen y los conectores lo ocupan todo.",
   "split.fitTooMany": "Serían {count} piezas; Dividir corta como mucho {max} a la vez. Elige una cama más grande o reduce la pieza.",
   "split.fitTooManyAxis": "Serían {count} piezas a lo largo de {axis}; Dividir corta como mucho {max} en una dirección. Elige una cama más grande o reduce la pieza.",

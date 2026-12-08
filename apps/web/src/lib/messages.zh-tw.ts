@@ -6830,6 +6830,8 @@ export const MESSAGES_ZH_TW: Partial<Record<MessageKey, string>> = {
   "split.fitPlan": "{x} × {y} × {z} = {count} 塊，每塊最多 {width} × {depth} × {height} {unit}（不含連接件）。",
   "split.fitOverhang": "連接件從塊中伸出 {length} {unit}，這部分從它的空間中扣除。",
   "split.fitFits": "所選物件原樣就能放上列印板：沒有需要切的。",
+  "split.fitFitsTurned": "所選內容旋轉 90° 後能放上列印板：沒有需要切的。",
+  "split.fitTurned": "把各塊旋轉 90° 後放到列印板上。",
   "split.fitNoRoom": "列印板上沿 {axis} 已沒有空間：邊距和連接件佔滿了。",
   "split.fitTooMany": "那會是 {count} 塊；分割一次最多切 {max} 塊。請選擇更大的列印板或把零件縮小。",
   "split.fitTooManyAxis": "那會在 {axis} 方向上切成 {count} 塊；分割在一個方向上最多切 {max} 塊。請選擇更大的列印板或把零件縮小。",

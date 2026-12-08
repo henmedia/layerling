@@ -89,6 +89,8 @@ export type SplitConnectorPreviewState =
     lips?: Array<Array<[number, number, number]>>;
     /** The size a dovetail's tongues were given and whether they turned across, where the face had no room as set. */
     dovetail?: { dovetailWidth: number; dovetailDepth: number; turned: boolean; upright?: boolean };
+    /** The normal of the plane each point lies on, where the planes face different ways (mergeSplitConnectorPreviews). */
+    normals?: Array<[number, number, number]>;
   };
 
 /**
@@ -871,6 +873,7 @@ function SplitFitSection({ bed, source, margin, plan, overhang, refusal, workspa
             unit,
           })}</span>
         ) : null}
+        {ready?.turned ? <span>{t("split.fitTurned")}</span> : null}
         {ready && overhang > 0 ? <span>{t("split.fitOverhang", { length: shown(overhang), unit })}</span> : null}
         {refusal ? <span>{refusal}</span> : null}
       </div>

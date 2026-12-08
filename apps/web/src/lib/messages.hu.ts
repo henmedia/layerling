@@ -6828,6 +6828,8 @@ export const MESSAGES_HU: Partial<Record<MessageKey, string>> = {
   "split.fitPlan": "{x} × {y} × {z} = {count} darab, mindegyik legfeljebb {width} × {depth} × {height} {unit} a kötőelemek nélkül.",
   "split.fitOverhang": "A kötőelemek {length} {unit} értékkel állnak ki egy darabból; ez lejön a helyéből.",
   "split.fitFits": "A kijelölés úgy, ahogy van, ráfér a tálcára: nincs mit vágni.",
+  "split.fitFitsTurned": "A kijelölés 90°-kal elforgatva ráfér a tálcára: nincs mit vágni.",
+  "split.fitTurned": "A darabokat 90°-kal elforgatva tedd a tálcára.",
   "split.fitNoRoom": "A tálcán {axis} irányban nem marad hely: a szegély és a kötőelemek mindent elfoglalnak.",
   "split.fitTooMany": "Ez {count} darab lenne; a Kettévágás egyszerre legfeljebb {max} darabra vág. Válassz nagyobb tálcát, vagy kicsinyítsd az alkatrészt.",
   "split.fitTooManyAxis": "Ez {count} darab lenne {axis} irányban; a Kettévágás egy irányban legfeljebb {max} darabra vág. Válassz nagyobb tálcát, vagy kicsinyítsd az alkatrészt.",

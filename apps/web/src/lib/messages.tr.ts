@@ -6822,6 +6822,8 @@ export const MESSAGES_TR: Partial<Record<MessageKey, string>> = {
   "split.fitPlan": "{x} × {y} × {z} = {count} parça, her biri bağlantılar hariç en fazla {width} × {depth} × {height} {unit}.",
   "split.fitOverhang": "Bağlantılar parçadan {length} {unit} dışarı çıkar; bu, parçanın yerinden düşülür.",
   "split.fitFits": "Seçim olduğu gibi tablaya sığıyor: kesilecek bir şey yok.",
+  "split.fitFitsTurned": "Seçim 90° döndürülünce tablaya sığıyor: kesilecek bir şey yok.",
+  "split.fitTurned": "Parçaları tablaya 90° döndürerek yerleştirin.",
   "split.fitNoRoom": "Tablada {axis} boyunca yer kalmadı: kenar payı ve bağlantılar hepsini alıyor.",
   "split.fitTooMany": "Bu {count} parça eder; Böl tek seferde en fazla {max} parçaya keser. Daha büyük bir tabla seç ya da parçayı küçült.",
   "split.fitTooManyAxis": "Bu {axis} boyunca {count} parça eder; Böl bir yönde en fazla {max} parçaya keser. Daha büyük bir tabla seç ya da parçayı küçült.",

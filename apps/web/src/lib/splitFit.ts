@@ -59,6 +59,16 @@ export function clampSplitFitBedSide(value: unknown, allowNone = false) {
 }
 
 /**
+ * A build height set on the panel's slider, which runs from 0 (none) on: between 0 and the smallest plate side it goes
+ * the way it was moved, down to none from the smallest side or above, up to the smallest side from none, so a step down
+ * from 10 mm does not come back to 10.
+ */
+export function clampSplitFitBedHeight(value: unknown, previous: number) {
+  if (typeof value === "number" && value > 0 && value < SPLIT_FIT_BED_MIN) return previous >= SPLIT_FIT_BED_MIN && value < previous ? 0 : SPLIT_FIT_BED_MIN;
+  return clampSplitFitBedSide(value, true);
+}
+
+/**
  * The plate to cut for: the chosen printer's, or without one the workplane's width and depth with no build height.
  */
 export function splitFitBedOf(printer: { width: number; depth: number; height: number; round?: boolean } | null, workspace: { width: number; depth: number }): SplitFitBed {
@@ -117,6 +127,8 @@ export type SplitFitPlan =
     total: number;
     /** The longest a piece is in each direction, in mm, before its connector. */
     pieceSize: { x: number; y: number; z: number };
+    /** The pieces fit the plate turned by 90°: its depth along X and its width along Y. */
+    turned?: boolean;
   }
   /** The margin and the connector leave no room on the plate in that direction. */
   | { status: "noRoom"; axis: AlignAxis; room: number }
@@ -132,9 +144,21 @@ export function splitFitBedRoom(bed: SplitFitBed, axis: AlignAxis, margin: numbe
 
 /**
  * Where the planes go to cut the points into pieces that fit `bed`, keeping `margin` from its edges, with connectors
- * standing `overhang` mm out of a piece (splitFitConnectorOverhang).
+ * standing `overhang` mm out of a piece (splitFitConnectorOverhang). A rectangular plate is tried both ways round, and
+ * the way that needs fewer pieces is taken (as it lies when both need as many): a part of 120 x 180 mm fits a plate of
+ * 200 x 140 turned, whole, and the bed check after the cut takes a piece turned too (splitFitPieceFits).
  */
 export function splitFitPlan(points: ReadonlyArray<readonly [number, number, number]>, bed: SplitFitBed, margin: number, overhang: number): SplitFitPlan | null {
+  const straight = splitFitPlanAsLaid(points, bed, margin, overhang);
+  if (bed.round || bed.width === bed.depth) return straight;
+  const turned = splitFitPlanAsLaid(points, { ...bed, width: bed.depth, depth: bed.width }, margin, overhang);
+  const usable = (plan: SplitFitPlan | null) => plan?.status === "ready" || plan?.status === "fits" ? plan : null;
+  const [asLaid, across] = [usable(straight), usable(turned)];
+  if (!across || (asLaid && asLaid.total <= across.total)) return straight;
+  return { ...across, turned: true };
+}
+
+function splitFitPlanAsLaid(points: ReadonlyArray<readonly [number, number, number]>, bed: SplitFitBed, margin: number, overhang: number): SplitFitPlan | null {
   const axes: SplitFitAxisPlan[] = [];
   for (const axis of SPLIT_FIT_AXES) {
     const range = modelSplitPlane(points, axis);
@@ -189,6 +213,14 @@ export function splitFitCell(middle: readonly [number, number, number], axes: re
     const along = entry.axis === "x" ? middle[0] : entry.axis === "y" ? middle[1] : middle[2];
     return 1 + entry.positions.filter((position) => position < along).length;
   });
+}
+
+/**
+ * The Split session after a change of mode: Fit printer places its planes itself and hides Pick face, so a pick still
+ * waiting for a face ends, or a click on the model would still turn a plane that is not shown and Escape would end it.
+ */
+export function splitSessionWithMode<Session extends { mode: string; picking: boolean; error: string | null }>(session: Session, mode: Session["mode"]): Session {
+  return { ...session, mode, error: null, picking: mode === "fit" ? false : session.picking };
 }
 
 /**

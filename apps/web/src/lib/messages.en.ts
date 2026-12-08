@@ -6847,6 +6847,8 @@ export const MESSAGES_EN = {
   "split.fitPlan": "{x} × {y} × {z} = {count} pieces, each at most {width} × {depth} × {height} {unit} before connectors.",
   "split.fitOverhang": "The connectors stand {length} {unit} out of a piece; that comes off its room.",
   "split.fitFits": "The selection fits the plate as it is: there is nothing to cut.",
+  "split.fitFitsTurned": "The selection fits the plate turned by 90°: there is nothing to cut.",
+  "split.fitTurned": "Lay the pieces on the plate turned by 90°.",
   "split.fitNoRoom": "No room is left on the plate along {axis}: the margin and the connectors take all of it.",
   "split.fitTooMany": "That would be {count} pieces; Split cuts into at most {max} at once. Choose a larger plate or scale the part down.",
   "split.fitTooManyAxis": "That would be {count} pieces along {axis}; Split cuts into at most {max} in one direction. Choose a larger plate or scale the part down.",

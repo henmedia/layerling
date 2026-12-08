@@ -6828,6 +6828,8 @@ export const MESSAGES_PT_BR: Partial<Record<MessageKey, string>> = {
   "split.fitPlan": "{x} × {y} × {z} = {count} peças, cada uma no máximo {width} × {depth} × {height} {unit} sem os conectores.",
   "split.fitOverhang": "Os conectores saem {length} {unit} para fora de uma peça; isso é descontado do espaço dela.",
   "split.fitFits": "A seleção cabe na mesa como está: não há nada para cortar.",
+  "split.fitFitsTurned": "A seleção cabe na mesa girada 90°: não há nada para cortar.",
+  "split.fitTurned": "Coloque os pedaços na mesa girados 90°.",
   "split.fitNoRoom": "Não sobra espaço na mesa ao longo de {axis}: a margem e os conectores ocupam tudo.",
   "split.fitTooMany": "Seriam {count} peças; Dividir corta no máximo {max} de uma vez. Escolha uma mesa maior ou diminua a peça.",
   "split.fitTooManyAxis": "Seriam {count} peças ao longo de {axis}; Dividir corta no máximo {max} em uma direção. Escolha uma mesa maior ou diminua a peça.",

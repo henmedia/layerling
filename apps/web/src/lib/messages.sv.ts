@@ -6918,6 +6918,8 @@ export const MESSAGES_SV: Partial<Record<MessageKey, string>> = {
   "split.fitPlan": "{x} × {y} × {z} = {count} bitar, var och en högst {width} × {depth} × {height} {unit} utan kopplingar.",
   "split.fitOverhang": "Kopplingarna sticker ut {length} {unit} ur en bit; det dras av från dess plats.",
   "split.fitFits": "Markeringen får plats på plattan som den är: det finns inget att skära.",
+  "split.fitFitsTurned": "Markeringen får plats på plattan vriden 90°: det finns inget att skära.",
+  "split.fitTurned": "Lägg bitarna på plattan vridna 90°.",
   "split.fitNoRoom": "Det finns ingen plats kvar på plattan längs {axis}: marginalen och kopplingarna tar allt.",
   "split.fitTooMany": "Det skulle bli {count} bitar; Dela skär högst {max} åt gången. Välj en större platta eller gör delen mindre.",
   "split.fitTooManyAxis": "Det skulle bli {count} bitar längs {axis}; Dela skär högst {max} i en riktning. Välj en större platta eller gör delen mindre.",

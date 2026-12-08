@@ -6933,6 +6933,8 @@ export const MESSAGES_AR: Partial<Record<MessageKey, string>> = {
   "split.fitPlan": "{x} × {y} × {z} = {count} قطعة، كل منها {width} × {depth} × {height} {unit} على الأكثر دون الوصلات.",
   "split.fitOverhang": "تبرز الوصلات {length} {unit} من القطعة؛ ويُخصم ذلك من مساحتها.",
   "split.fitFits": "التحديد يتسع على اللوح كما هو: لا شيء للقص.",
+  "split.fitFitsTurned": "يتسع التحديد على اللوح مدارًا بزاوية 90°: لا يوجد ما يُقص.",
+  "split.fitTurned": "ضع الأجزاء على اللوح مدارة بزاوية 90°.",
   "split.fitNoRoom": "لم يبق مكان على اللوح على امتداد {axis}: الهامش والوصلات يأخذان كل شيء.",
   "split.fitTooMany": "سيكون ذلك {count} قطعة؛ والتقسيم يقص {max} قطعة على الأكثر في المرة الواحدة. اختر لوحًا أكبر أو صغّر القطعة.",
   "split.fitTooManyAxis": "سيكون ذلك {count} قطعة على امتداد {axis}؛ والتقسيم يقص {max} قطعة على الأكثر في اتجاه واحد. اختر لوحًا أكبر أو صغّر القطعة.",

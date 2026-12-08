@@ -1272,6 +1272,8 @@ export function splitCutOutlinePoints(state: ThreeState, plane: ModelSplitPlane,
  */
 export type SplitConnectorMarks = {
   points: ReadonlyArray<readonly [number, number, number]>;
+  /** The normal of the plane each point lies on, where the planes face different ways; otherwise the plane's normal. */
+  normals?: ReadonlyArray<readonly [number, number, number]>;
   radius: number;
   /** The pin at each point as a see-through body (connectorPinGhost): its radius and how far it reaches along the plane's normal and against it. */
   pin?: { radius: number; above: number; below: number } | null;
@@ -1279,6 +1281,12 @@ export type SplitConnectorMarks = {
   lips?: ReadonlyArray<ReadonlyArray<readonly [number, number, number]>>;
   tongues?: ReadonlyArray<{ foot: ReadonlyArray<readonly [number, number, number]>; top: ReadonlyArray<readonly [number, number, number]>; rise: readonly [number, number, number] }>;
 };
+
+/** The way a connector mark faces: along the normal of the plane its point lies on, where the marks carry one. */
+function splitMarkNormal(plane: ModelSplitPlane, marks: SplitConnectorMarks, index: number) {
+  const own = marks.normals?.[index];
+  return new THREE.Vector3(...(own ?? plane.normal)).normalize();
+}
 
 export function syncSplitPlane(state: ThreeState | null, plane: ModelSplitPlane | null, handleActive = false, selectedIds: readonly string[] = [], connectorMarks: SplitConnectorMarks | null = null, stretchLength: number | null = null, stretchFlipped = false) {
   if (!state) return;
@@ -1465,10 +1473,10 @@ export function syncSplitPlane(state: ThreeState | null, plane: ModelSplitPlane 
     const disc = new THREE.CircleGeometry(connectorMarks.radius, 48);
     const ringMaterial = new THREE.LineBasicMaterial({ color: "#ffffff", transparent: true, opacity: 1, depthTest: false });
     const discMaterial = new THREE.MeshBasicMaterial({ color: "#ffffff", transparent: true, opacity: 0.45, side: THREE.DoubleSide, depthTest: false, depthWrite: false });
-    const facing = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 0, 1), new THREE.Vector3(...plane.normal).normalize());
     const marks = new THREE.Group();
     marks.name = "SplitConnectorMarks";
-    connectorMarks.points.forEach((point) => {
+    connectorMarks.points.forEach((point, index) => {
+      const facing = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 0, 1), splitMarkNormal(plane, connectorMarks, index));
       const outlineLoop = new THREE.LineLoop(ring, ringMaterial);
       const fill = new THREE.Mesh(disc, discMaterial);
       [outlineLoop, fill].forEach((mark) => {
@@ -1494,11 +1502,11 @@ export function syncSplitPlane(state: ThreeState | null, plane: ModelSplitPlane 
     const bodyMaterial = new THREE.MeshBasicMaterial({ color: "#ffffff", transparent: true, opacity: 0.3, side: THREE.DoubleSide, depthTest: false, depthWrite: false });
     const bodyEdgeMaterial = new THREE.LineBasicMaterial({ color: "#ffffff", transparent: true, opacity: 0.85, depthTest: false });
     const bodyEdges = new THREE.EdgesGeometry(body);
-    const normal = new THREE.Vector3(...plane.normal).normalize();
-    const along = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), normal);
     const ghosts = new THREE.Group();
     ghosts.name = "SplitPinGhosts";
-    connectorMarks.points.forEach((point) => {
+    connectorMarks.points.forEach((point, index) => {
+      const normal = splitMarkNormal(plane, connectorMarks, index);
+      const along = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), normal);
       [new THREE.Mesh(body, bodyMaterial), new THREE.LineSegments(bodyEdges, bodyEdgeMaterial)].forEach((ghost) => {
         ghost.position.set(point[0], point[1], point[2]).addScaledVector(normal, (pin.above - pin.below) / 2);
         ghost.quaternion.copy(along);

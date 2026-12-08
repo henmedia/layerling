@@ -5279,6 +5279,8 @@ export const MESSAGES_SL: Partial<Record<MessageKey, string>> = {
   "split.fitPlan": "{x} × {y} × {z} = {count} kosov, vsak največ {width} × {depth} × {height} {unit} brez spojnikov.",
   "split.fitOverhang": "Spojniki štrlijo iz kosa {length} {unit}; to se odšteje od njegovega prostora.",
   "split.fitFits": "Izbor pride na podlogo tak, kot je: ničesar ni treba rezati.",
+  "split.fitFitsTurned": "Izbor pride na podlogo, zasukan za 90°: ničesar ni treba rezati.",
+  "split.fitTurned": "Kose položite na podlogo zasukane za 90°.",
   "split.fitNoRoom": "Na podlogi v {axis} ne ostane prostora: odmik in spojniki vzamejo vse.",
   "split.fitTooMany": "To bi bilo {count} kosov; Razdeli reže največ {max} naenkrat. Izberite večjo podlogo ali pomanjšajte del.",
   "split.fitTooManyAxis": "To bi bilo {count} kosov v {axis}; Razdeli reže v eni smeri največ {max}. Izberite večjo podlogo ali pomanjšajte del.",

@@ -6822,6 +6822,8 @@ export const MESSAGES_KO: Partial<Record<MessageKey, string>> = {
   "split.fitPlan": "{x} × {y} × {z} = {count}개 조각, 각각 커넥터를 빼고 최대 {width} × {depth} × {height} {unit}.",
   "split.fitOverhang": "커넥터가 조각에서 {length} {unit} 튀어나오므로 그만큼 공간에서 뺍니다.",
   "split.fitFits": "선택한 것이 그대로 베드에 들어갑니다. 자를 것이 없습니다.",
+  "split.fitFitsTurned": "선택 항목은 90° 돌리면 베드에 들어갑니다. 자를 것이 없습니다.",
+  "split.fitTurned": "조각을 90° 돌려 베드에 놓으세요.",
   "split.fitNoRoom": "{axis} 방향으로 베드에 남은 공간이 없습니다. 여백과 커넥터가 모두 차지합니다.",
   "split.fitTooMany": "{count}개 조각이 됩니다. 분할은 한 번에 최대 {max}개까지 자릅니다. 더 큰 베드를 고르거나 부품을 줄이세요.",
   "split.fitTooManyAxis": "{axis} 방향으로 {count}개 조각이 됩니다. 분할은 한 방향으로 최대 {max}개까지 자릅니다. 더 큰 베드를 고르거나 부품을 줄이세요.",

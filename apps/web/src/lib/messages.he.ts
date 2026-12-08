@@ -6838,6 +6838,8 @@ export const MESSAGES_HE: Partial<Record<MessageKey, string>> = {
   "split.fitPlan": "{x} × {y} × {z} = {count} חלקים, כל אחד לכל היותר {width} × {depth} × {height} {unit} בלי המחברים.",
   "split.fitOverhang": "המחברים בולטים {length} {unit} מחלק; זה יורד מהמקום שלו.",
   "split.fitFits": "הבחירה נכנסת למשטח כמו שהיא: אין מה לחתוך.",
+  "split.fitFitsTurned": "הבחירה נכנסת למשטח כשהיא מסובבת ב־90°: אין מה לחתוך.",
+  "split.fitTurned": "הניחו את החתיכות על המשטח מסובבות ב־90°.",
   "split.fitNoRoom": "לא נשאר מקום על המשטח לאורך {axis}: השוליים והמחברים תופסים הכול.",
   "split.fitTooMany": "זה יהיו {count} חלקים; פיצול חותך לכל היותר {max} בבת אחת. בחרו משטח גדול יותר או הקטינו את החלק.",
   "split.fitTooManyAxis": "זה יהיו {count} חלקים לאורך {axis}; פיצול חותך לכל היותר {max} בכיוון אחד. בחרו משטח גדול יותר או הקטינו את החלק.",

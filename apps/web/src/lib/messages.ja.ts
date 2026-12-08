@@ -6830,6 +6830,8 @@ export const MESSAGES_JA: Partial<Record<MessageKey, string>> = {
   "split.fitPlan": "{x} × {y} × {z} = {count} 個、それぞれ最大 {width} × {depth} × {height} {unit}（コネクターを除く）。",
   "split.fitOverhang": "コネクターがパーツから {length} {unit} 突き出るので、その分を収まる範囲から引きます。",
   "split.fitFits": "選択はそのままでベッドに収まります。切るものはありません。",
+  "split.fitFitsTurned": "選択は 90° 回せばベッドに収まります。切るものはありません。",
+  "split.fitTurned": "ピースは 90° 回してベッドに置いてください。",
   "split.fitNoRoom": "{axis} 方向にはベッドに余地がありません。余白とコネクターで全部埋まります。",
   "split.fitTooMany": "{count} 個になります。分割で一度に切れるのは最大 {max} 個です。大きいベッドを選ぶか、パーツを小さくしてください。",
   "split.fitTooManyAxis": "{axis} 方向に {count} 個になります。分割で一方向に切れるのは最大 {max} 個です。大きいベッドを選ぶか、パーツを小さくしてください。",
