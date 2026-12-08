@@ -440,3 +440,9 @@ Bővebben: [Saját üzemeltetés](chapter:offline-and-install#sajat-uezemeltetes
 A láblécben lévő {{ui:editor.bugReport}} egy ZIP-et ment a tervvel és egy rövid szöveggel a verzióról és a böngészőről; személyes adat nincs benne. Csatold a fórumon vagy a GitHub beszélgetéseiben. Mindkét helyen szívesen látják a kérdéseket és kéréseket.
 
 Bővebben: [Hiba jelentése](chapter:files-and-saving#hiba-jelentese) és [Segítség és visszajelzés](chapter:offline-and-install#segitseg-es-visszajelzes)
+
+### Honnan tölthetem le a layerling logóját?
+
+A képjel, a szóvédjegy világos és sötét háttérre, valamint az alkalmazásikon SVG-ként, átlátszó PNG-ként és egyetlen ZIP-archívumban is letölthető a [logók oldaláról](/logos.html?lang=hu). Nyugodtan használd őket a layerlingről szóló videókban, útmutatókban, cikkekben vagy fórumbejegyzésekben.
+
+Bővebben: [Segítség és visszajelzés](chapter:offline-and-install#segitseg-es-visszajelzes)

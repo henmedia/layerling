@@ -440,3 +440,9 @@ layerling היא תוכנה חופשית ברישיון AGPL-3.0, בלי חשב�
 {{ui:editor.bugReport}} בשורה התחתונה שומר קובץ ZIP עם העיצוב וטקסט קצר על הגרסה והדפדפן; אין בו שום דבר אישי. צרפו אותו בפורום או בדיונים ב-GitHub. שאלות ובקשות מתקבלות בברכה בשניהם.
 
 עוד: [דיווח על באג](chapter:files-and-saving#reporting-a-bug) ו-[עזרה ומשוב](chapter:offline-and-install#help-and-feedback)
+
+### איפה אפשר להוריד את הלוגו של layerling?
+
+הסמל, הלוגו עם השם לרקע בהיר ולרקע כהה וסמל היישום זמינים כ-SVG, כ-PNG שקוף וכקובץ ZIP אחד ב[דף הלוגואים](/logos.html?lang=he). אפשר להשתמש בהם בסרטונים, במדריכים, בכתבות או בהודעות בפורומים על layerling.
+
+עוד: [עזרה ומשוב](chapter:offline-and-install#help-and-feedback)

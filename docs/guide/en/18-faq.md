@@ -444,3 +444,5 @@ More: [Reporting a bug](chapter:files-and-saving#reporting-a-bug) and [Help and 
 ### Where can I download the layerling logo?
 
 The icon mark, the wordmark for light and dark backgrounds and the app icon are available as SVG, transparent PNG and a single ZIP archive on the [Logos page](/logos.html?lang=en). You are welcome to use them in videos, tutorials, articles or forum posts referring to layerling.
+
+More: [Help and feedback](chapter:offline-and-install#help-and-feedback)

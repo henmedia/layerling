@@ -440,3 +440,9 @@ Daha fazla bilgi: [Kendiniz çalıştırma](chapter:offline-and-install#running-
 Alt bilgideki {{ui:editor.bugReport}}, tasarımı ve sürüm ile tarayıcı hakkında kısa bir metni içeren bir ZIP dosyası kaydeder; içinde kişisel hiçbir bilgi yoktur. Bunu forumda veya GitHub üzerindeki tartışmalarda ekleyin. Her ikisinde de sorular ve istekler memnuniyetle karşılanır.
 
 Daha fazla bilgi: [Hata bildirme](chapter:files-and-saving#reporting-a-bug) ve [Yardım ve geri bildirim](chapter:offline-and-install#help-and-feedback)
+
+### layerling logosunu nereden indirebilirim?
+
+Simge, açık ve koyu zeminler için yazı logosu ve uygulama simgesi [logo sayfasında](/logos.html?lang=tr) SVG, saydam PNG ve tek bir ZIP arşivi olarak bulunur. Bunları layerling hakkındaki videolarda, öğreticilerde, yazılarda veya forum iletilerinde rahatça kullanabilirsin.
+
+Daha fazla bilgi: [Yardım ve geri bildirim](chapter:offline-and-install#help-and-feedback)

@@ -440,3 +440,9 @@ Mer: [Köra själv](chapter:offline-and-install#koera-sjaelv)
 {{ui:editor.bugReport}} i sidfoten sparar en ZIP-fil med designen och en kort text om version och webbläsare; ingenting personligt finns i den. Bifoga den i forumet eller i diskussionerna på GitHub. Frågor och önskemål är välkomna på båda ställena.
 
 Mer: [Rapportera ett fel](chapter:files-and-saving#rapportera-ett-fel) och [Hjälp och återkoppling](chapter:offline-and-install#hjaelp-och-aterkoppling)
+
+### Var kan jag ladda ner layerlings logotyp?
+
+Bildmärket, ordmärket för ljusa och mörka bakgrunder och appikonen finns som SVG, transparent PNG och samlat i en ZIP-fil på [logotypsidan](/logos.html?lang=sv). Använd dem gärna i videor, guider, artiklar eller foruminlägg om layerling.
+
+Mer: [Hjälp och återkoppling](chapter:offline-and-install#hjaelp-och-aterkoppling)

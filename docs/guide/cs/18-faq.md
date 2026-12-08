@@ -440,3 +440,9 @@ Více: [Vlastní provoz](chapter:offline-and-install#vlastni-provoz)
 {{ui:editor.bugReport}} v zápatí uloží ZIP s návrhem a krátkým textem o verzi a prohlížeči; nic osobního v něm není. Přiložte ho na fóru nebo v diskusích na GitHubu. Dotazy i přání jsou vítány na obou místech.
 
 Více: [Hlášení chyby](chapter:files-and-saving#hlaseni-chyby) a [Pomoc a zpětná vazba](chapter:offline-and-install#pomoc-a-zpetna-vazba)
+
+### Kde si můžu stáhnout logo layerling?
+
+Obrazovou značku, nápis pro světlé i tmavé pozadí a ikonu aplikace najdeš na [stránce s logy](/logos.html?lang=cs) jako SVG, průhledné PNG i v jednom archivu ZIP. Klidně je použij ve videích, návodech, článcích nebo příspěvcích na fórech o layerling.
+
+Více: [Pomoc a zpětná vazba](chapter:offline-and-install#pomoc-a-zpetna-vazba)

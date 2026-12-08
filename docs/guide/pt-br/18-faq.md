@@ -440,3 +440,9 @@ Saiba mais: [Rodando por conta própria](chapter:offline-and-install#rodando-por
 {{ui:editor.bugReport}}, no rodapé, salva um ZIP com o projeto e um texto curto sobre a versão e o navegador; não há nada pessoal nele. Anexe-o no fórum ou nas discussões do GitHub. Perguntas e pedidos são bem-vindos nos dois lugares.
 
 Saiba mais: [Relatando um erro](chapter:files-and-saving#reporting-a-bug) e [Ajuda e feedback](chapter:offline-and-install#ajuda-e-feedback)
+
+### Onde posso baixar o logotipo do layerling?
+
+O símbolo, o logotipo com o nome para fundos claros e escuros e o ícone do aplicativo estão disponíveis em SVG, PNG transparente e em um único arquivo ZIP na [página de logotipos](/logos.html?lang=pt-br). Fique à vontade para usá-los em vídeos, tutoriais, artigos ou posts em fóruns sobre o layerling.
+
+Saiba mais: [Ajuda e feedback](chapter:offline-and-install#ajuda-e-feedback)

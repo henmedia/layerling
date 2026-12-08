@@ -440,3 +440,9 @@ layerling は AGPL-3.0 ライセンスの自由なソフトで、無料でアカ
 フッターにある{{ui:editor.bugReport}}を押すと、デザインと、バージョンやブラウザーについての短い文章が入った ZIP ファイルが保存されます。個人情報は一切入りません。それをフォーラムや GitHub のディスカッションに添付してください。質問やリクエストはどちらでも歓迎しています。
 
 くわしくは：[バグを報告する](chapter:files-and-saving#reporting-a-bug) と [ヘルプとフィードバック](chapter:offline-and-install#help-and-feedback)
+
+### layerlingのロゴはどこでダウンロードできますか？
+
+シンボルマーク、明るい背景用と暗い背景用のロゴタイプ、アプリアイコンは、[ロゴのページ](/logos.html?lang=ja)からSVG、背景が透明なPNG、まとめたZIPファイルとして入手できます。layerlingを紹介する動画、チュートリアル、記事、フォーラムの投稿で自由にお使いください。
+
+くわしくは：[ヘルプとフィードバック](chapter:offline-and-install#help-and-feedback)

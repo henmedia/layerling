@@ -440,3 +440,9 @@ Lisätietoja: [Ajaminen omalla koneella tai palvelimella](chapter:offline-and-in
 Alatunnisteen toiminto {{ui:editor.bugReport}} tallentaa ZIP-tiedoston, joka sisältää suunnitelman sekä lyhyen tekstin versiosta ja selaimesta; mitään henkilökohtaista ei ole mukana. Liitä se viestiin foorumilla tai GitHub-keskusteluissa. Kysymykset ja toiveet ovat tervetulleita molemmissa.
 
 Lisätietoja: [Virheestä ilmoittaminen](chapter:files-and-saving#reporting-a-bug) ja [Ohje ja palaute](chapter:offline-and-install#help-and-feedback)
+
+### Mistä voin ladata layerling-logon?
+
+Kuvamerkki, sanamerkki vaalealle ja tummalle taustalle sekä sovelluskuvake ovat saatavilla [logosivulla](/logos.html?lang=fi) SVG-tiedostoina, läpinäkyvinä PNG-kuvina ja yhtenä ZIP-pakettina. Voit käyttää niitä vapaasti layerlingistä kertovissa videoissa, ohjeissa, artikkeleissa ja foorumiviesteissä.
+
+Lisätietoja: [Ohje ja palaute](chapter:offline-and-install#help-and-feedback)

@@ -440,3 +440,9 @@ Mai mult: [Rularea pe cont propriu](chapter:offline-and-install#running-it-yours
 {{ui:editor.bugReport}} din subsol salvează un ZIP cu proiectul și un scurt text despre versiune și browser; nu conține nimic personal. Atașează-l pe forum sau în discuțiile de pe GitHub. Întrebările și dorințele sunt binevenite în ambele locuri.
 
 Mai mult: [Raportarea unei erori](chapter:files-and-saving#reporting-a-bug) și [Ajutor și feedback](chapter:offline-and-install#help-and-feedback)
+
+### De unde pot descărca logoul layerling?
+
+Simbolul, logoul cu nume pentru fundaluri deschise și închise și pictograma aplicației sunt disponibile ca SVG, PNG transparent și într-o singură arhivă ZIP pe [pagina cu logouri](/logos.html?lang=ro). Le poți folosi în videoclipuri, tutoriale, articole sau postări pe forumuri despre layerling.
+
+Mai mult: [Ajutor și feedback](chapter:offline-and-install#help-and-feedback)

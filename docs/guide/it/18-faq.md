@@ -440,3 +440,9 @@ Per saperne di più: [Usare layerling sul proprio computer o server](chapter:off
 {{ui:editor.bugReport}}, nella barra in basso, salva uno ZIP con il progetto e un breve testo su versione e browser; non contiene nulla di personale. Allegalo nel forum o nelle discussioni su GitHub. Domande e richieste sono benvenute in entrambi i posti.
 
 Per saperne di più: [Segnalare un problema](chapter:files-and-saving#segnalare-un-problema) e [Aiuto e commenti](chapter:offline-and-install#aiuto-e-commenti)
+
+### Dove posso scaricare il logo di layerling?
+
+Il simbolo, il logo con il nome per sfondi chiari e scuri e l’icona dell’app sono disponibili come SVG, PNG trasparente e in un unico archivio ZIP nella [pagina dei loghi](/logos.html?lang=it). Puoi usarli in video, tutorial, articoli o messaggi nei forum che parlano di layerling.
+
+Per saperne di più: [Aiuto e commenti](chapter:offline-and-install#aiuto-e-commenti)

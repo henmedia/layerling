@@ -440,3 +440,9 @@ Mere: [Kør det selv](chapter:offline-and-install#k-r-det-selv)
 {{ui:editor.bugReport}} i sidefoden gemmer en ZIP-fil med designet og en kort tekst om version og browser; der er intet personligt i den. Vedhæft den i forummet eller i diskussionerne på GitHub. Spørgsmål og ønsker er velkomne begge steder.
 
 Mere: [Fejlrapportering](chapter:files-and-saving#fejlrapportering) og [Hjælp og feedback](chapter:offline-and-install#hj-lp-og-feedback)
+
+### Hvor kan jeg hente layerling-logoet?
+
+Billedmærket, ordmærket til lyse og mørke baggrunde og app-ikonet findes som SVG, gennemsigtig PNG og samlet i et ZIP-arkiv på [logosiden](/logos.html?lang=da). Du må gerne bruge dem i videoer, vejledninger, artikler eller forumindlæg om layerling.
+
+Mere: [Hjælp og feedback](chapter:offline-and-install#hj-lp-og-feedback)

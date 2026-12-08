@@ -440,3 +440,9 @@ Lagi: [Menjalankannya sendiri](chapter:offline-and-install#running-it-yourself)
 {{ui:editor.bugReport}} di bahagian footer menyimpan fail ZIP bersama reka bentuk serta teks ringkas mengenai versi dan pelayar; tiada maklumat peribadi di dalamnya. Lampirkannya di forum atau dalam perbincangan di GitHub. Soalan dan cadangan amat dialu-alukan di kedua-duanya.
 
 Lagi: [Melaporkan pepijat](chapter:files-and-saving#reporting-a-bug) dan [Bantuan dan maklum balas](chapter:offline-and-install#help-and-feedback)
+
+### Di manakah saya boleh memuat turun logo layerling?
+
+Tanda ikon, tanda nama untuk latar cerah dan gelap serta ikon aplikasi tersedia sebagai SVG, PNG lutsinar dan satu arkib ZIP di [halaman logo](/logos.html?lang=ms). Anda dialu-alukan menggunakannya dalam video, tutorial, artikel atau hantaran forum tentang layerling.
+
+Lagi: [Bantuan dan maklum balas](chapter:offline-and-install#help-and-feedback)
