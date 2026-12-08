@@ -2693,7 +2693,8 @@ export function releaseSharedShapeMaterials(mesh: THREE.Mesh | THREE.LineSegment
 export function disposeMaterialResource(material: THREE.Material) {
   if (material.userData.cached) return;
   const map = "map" in material ? (material.map as THREE.Texture | null) : null;
-  if (map) map.dispose();
+  // A texture kept in a module cache (the point marks' dots) is drawn again by the next scene (Antigravity round 25).
+  if (map && !map.userData.cached) map.dispose();
   material.dispose();
 }
 

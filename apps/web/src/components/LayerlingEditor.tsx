@@ -6037,7 +6037,8 @@ export function LayerlingEditor({
         setNotice(message);
       }
       if (changed) {
-        syncProjectShapes(canonicalNext);
+        // A new step is stored even when the bodies stayed the same: a plate-only step (Antigravity round 25).
+        syncProjectShapes(canonicalNext, true);
       }
     },
     [appendHistoryEntry, setOpenGroupLevels, syncProjectShapes],
@@ -22206,7 +22207,8 @@ export function LayerlingEditor({
           historyIndex: exportedHistory.index,
           assets: projectAssetsRef.current,
           attachments: projectAttachmentsRef.current,
-          workspace: workspaceSettingsRef.current,
+          // The build plates as the viewed state had them (Antigravity round 25).
+          workspace: view ? { ...workspaceSettingsRef.current, plates: platesAcrossHistory(historyRef.current, historyIndexRef.current, view.index, workspaceSettingsRef.current.plates).plates } : workspaceSettingsRef.current,
           snapGrid,
           placementElevation: view ? view.placementElevation : placementElevation,
           placementWorkplane: view ? view.placementWorkplane : placementWorkplane,
@@ -23197,7 +23199,8 @@ export function LayerlingEditor({
         historyIndex,
         assets: projectAssetsRef.current,
         attachments: projectAttachmentsRef.current,
-        workspace: workspaceSettingsRef.current,
+        // The build plates as the viewed state had them (Antigravity round 25).
+        workspace: view ? { ...workspaceSettingsRef.current, plates: platesAcrossHistory(historyRef.current, historyIndexRef.current, view.index, workspaceSettingsRef.current.plates).plates } : workspaceSettingsRef.current,
         snapGrid,
         placementElevation: view ? view.placementElevation : placementElevation,
         placementWorkplane: view ? view.placementWorkplane : placementWorkplane,

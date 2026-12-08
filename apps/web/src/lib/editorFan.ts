@@ -7,7 +7,7 @@ import { blowerSpiralPoint, DEFAULT_FAN, FAN_LABEL_KEYS, FANS, fanSolids, fanSol
 import { t } from "@/lib/i18n";
 import { createLocalId } from "@/lib/localIds";
 import { makeShapeFromAsset, toolbarShapeAssets } from "@/lib/shapeCatalog";
-import { canonicalizeShape } from "@/lib/workplaneShapes";
+import { canonicalizeShape, mirrorSign } from "@/lib/workplaneShapes";
 import type { ShapeKind, SketchProfile, WorkplaneShape } from "@/types/layerling";
 
 /** The parts' colours: a black casing, its openings and screw holes darker, the hub grey, what reaches out lighter, so it shows what it cuts. */
@@ -184,7 +184,10 @@ export async function regeneratedFanShape(old: WorkplaneShape, settings: FanSett
       THREE.MathUtils.degToRad(old.rotationZ ?? 0),
       "XYZ",
     ));
-    const shift = before.anchor.clone().sub(after.anchor).applyQuaternion(turn);
+    const shift = before.anchor.clone().sub(after.anchor)
+      // A mirrored one keeps its mirror, and the anchor's offset mirrors with it (Antigravity round 25).
+      .multiply(new THREE.Vector3(mirrorSign(old.mirrorX), mirrorSign(old.mirrorY), mirrorSign(old.mirrorZ)))
+      .applyQuaternion(turn);
     const middleHeight = (old.elevation ?? 0) + before.height / 2 + shift.y;
     place = { x: old.x + shift.x, z: old.z + shift.z, elevation: middleHeight - after.height / 2 };
   }
@@ -196,6 +199,9 @@ export async function regeneratedFanShape(old: WorkplaneShape, settings: FanSett
     rotation: old.rotation,
     rotationX: old.rotationX,
     rotationZ: old.rotationZ,
+    mirrorX: old.mirrorX,
+    mirrorY: old.mirrorY,
+    mirrorZ: old.mirrorZ,
     hole: old.hole,
     locked: old.locked,
     hidden: old.hidden,

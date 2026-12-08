@@ -99,6 +99,18 @@ export const COMMAND_KEYWORDS: Readonly<Record<string, readonly string[]>> = {
   "sketch-revolve": ["revolve", "lathe", "rotate", "drehkoerper", "drehkörper", "rotieren"],
   "sketch-sweep": ["sweep", "extrude along path", "path", "pipe", "conduit", "pfad", "entlang", "rohr", "leitung", "kabelkanal", "sweepen"],
   "sketch-edit": ["edit sketch", "skizze bearbeiten", "nachbearbeiten"],
+  // Commands the palette had without words of their own (Antigravity round 25).
+  cableChannel: ["cable channel", "cable duct", "cable groove", "wire channel", "cable routing", "kabelkanal", "kabelfuehrung", "kabelführung", "kabelrinne", "nut", "kanal"],
+  mateFaces: ["align faces", "mate", "mate faces", "face to face", "flush", "put on face", "flächen ausrichten", "flaechen ausrichten", "aneinanderlegen", "bündig", "buendig", "fläche auf fläche", "flaeche auf flaeche"],
+  buildPlates: ["build plates", "plates", "print plates", "several plates", "multi plate", "bed", "druckplatten", "platten", "mehrere platten", "druckbett", "bauplatte"],
+  "new-list-folder": ["new folder", "folder", "group in list", "organize", "neuer ordner", "ordner", "objektliste", "sortieren"],
+  "sketch-stroke": ["stroke", "line width", "thick line", "outline", "wire", "linie mit breite", "strich", "strichstärke", "strichstaerke", "kontur"],
+  "sketch-copy": ["copy", "kopie", "kopieren"],
+  "sketch-paste": ["paste", "einfuegen", "einfügen"],
+  "sketch-duplicate": ["duplicate", "clone", "doppeln", "verdoppeln", "vervielfaeltigen"],
+  "sketch-delete": ["delete", "remove", "loeschen", "löschen", "entfernen", "weg"],
+  "sketch-undo": ["undo", "back", "rueckgaengig", "zurueck", "zurück"],
+  "sketch-redo": ["redo", "wiederholen", "wiederherstellen", "vor"],
 };
 
 /** The words of a shape, beyond its name: what people call it elsewhere. */

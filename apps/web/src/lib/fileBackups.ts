@@ -27,6 +27,8 @@ import { LYL_MEDIA_TYPE, LYL_THUMBNAIL_FILE } from "@/lib/lylConstants";
 import { FILE_STUCK_MS, fileStuckMs, isPickerCancelled, withinTime, type LylFileHandle } from "@/lib/lylFileAccess";
 import { rememberFolderBackup } from "@/lib/backupState";
 import { designContentOffThread } from "@/lib/designContentOffThread";
+import { createLocalId } from "@/lib/localIds";
+import { sha256Hex } from "@/lib/projectAssets";
 
 const DB_NAME = "layerling-file-backups";
 const DB_VERSION = 1;
@@ -203,7 +205,8 @@ async function groupKeyForFile(handle: ComparableHandle | null, fileName: string
   for (const entry of await storedHandles()) {
     if (await sameEntry(entry.handle, handle)) return entry.key;
   }
-  const key = `file:${crypto.randomUUID()}`;
+  // crypto.randomUUID and crypto.subtle are missing on a plain-http address in the LAN (Antigravity round 25).
+  const key = `file:${createLocalId("group")}`;
   try {
     await transact([HANDLES], "readwrite", (transaction) => {
       transaction.objectStore(HANDLES).put(handle, key);
@@ -240,11 +243,6 @@ export async function fileBackupsOfDesign(projectId: string | null, fileHandle: 
 
 // ---------------------------------------------------------------------------------------------------------------
 // Making a backup.
-
-async function sha256(bytes: Uint8Array) {
-  const digest = await crypto.subtle.digest("SHA-256", bytes as unknown as ArrayBuffer);
-  return Array.from(new Uint8Array(digest), (byte) => byte.toString(16).padStart(2, "0")).join("");
-}
 
 function base64(bytes: Uint8Array) {
   let binary = "";
@@ -311,12 +309,12 @@ export async function addFileBackup(input: FileBackupInput): Promise<FileBackupR
     ? await groupKeyForFile((input.fileHandle as ComparableHandle | null | undefined) ?? null, fileName)
     : snapshotGroupKey(input.projectId ?? "");
   // The design, not the bytes: a save writes a new picture and time even when nothing else changed.
-  const hash = await sha256(input.bytes.byteLength <= CONTENT_COMPARE_LIMIT ? await designContentOffThread(input.bytes) : input.bytes);
+  const hash = await sha256Hex(input.bytes.byteLength <= CONTENT_COMPARE_LIMIT ? await designContentOffThread(input.bytes) : input.bytes);
   const all = await listFileBackups();
   const newest = newestInGroup(all, groupKey, input.kind);
   if (newest && newest.hash === hash) return { backup: null, folder: "none" };
   const meta: FileBackupMeta = {
-    id: crypto.randomUUID(),
+    id: createLocalId("backup"),
     kind: input.kind,
     createdAt: at.getTime(),
     projectId: input.projectId,

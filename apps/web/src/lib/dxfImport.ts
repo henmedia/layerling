@@ -109,6 +109,8 @@ function readPairs(text: string): Pair[] {
     const code = Number.parseInt(lines[index].trim(), 10);
     if (!Number.isFinite(code)) throw new DxfImportError("unreadable", "The DXF file could not be read");
     pairs.push([code, lines[index + 1].trim()]);
+    // What follows the end mark (blank lines, say) is not part of the drawing (Antigravity round 25).
+    if (code === 0 && pairs[pairs.length - 1][1] === "EOF") break;
   }
   return pairs;
 }

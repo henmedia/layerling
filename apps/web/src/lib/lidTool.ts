@@ -3748,14 +3748,21 @@ function slideLidForSolid(runtime: ManifoldToplevel, body: ManifoldSolid, given:
     if (!result.slide) return result;
     // The lid lies beside the body on the plate, where the sheared body's bottom was: lifted onto the body's own.
     const lift = body.boundingBox().min[1] - sheared.boundingBox().min[1];
-    const lid = result.lid.translate([0, lift, 0]);
-    result.lid.delete?.();
-    result.lid = lid;
-    // The cuts go into the body where it stands: sheared back.
-    const back = keep(created, keep(created, result.slide.cuts.transform(SCENE_TO_UP)).transform(slopeShear(-slope.a, -slope.b)));
-    const cuts = back.transform(UP_TO_SCENE);
-    result.slide.cuts.delete?.();
-    return { ...result, slide: { ...result.slide, cuts, slope: Math.round(slope.degrees * 10) / 10 } };
+    // The level lid and its cuts are the caller's only once handed back: should a step below fail, they are freed
+    // here, with what was made from them so far (Antigravity round 25).
+    const pending: { delete?: () => void }[] = [result.lid, result.slide.cuts];
+    try {
+      const lid = keep(pending, result.lid.translate([0, lift, 0]));
+      // The cuts go into the body where it stands: sheared back.
+      const back = keep(created, keep(created, result.slide.cuts.transform(SCENE_TO_UP)).transform(slopeShear(-slope.a, -slope.b)));
+      const cuts = back.transform(UP_TO_SCENE);
+      result.lid.delete?.();
+      result.slide.cuts.delete?.();
+      return { ...result, lid, slide: { ...result.slide, cuts, slope: Math.round(slope.degrees * 10) / 10 } };
+    } catch (error) {
+      pending.forEach((value) => value.delete?.());
+      throw error;
+    }
   } finally {
     created.forEach((value) => value.delete?.());
   }

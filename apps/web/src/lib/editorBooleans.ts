@@ -4341,8 +4341,10 @@ export async function splitShapeIntoHeightBands(shape: WorkplaneShape, plan: Hei
       const [above, below] = splitByPlaneClearOfFaces(rest, [0, 1, 0], bottom + change.height);
       created.push(above, below);
       const lower = dropSplitSlivers(runtime, below);
+      // Kept for freeing before the upper half is worked on, which may fail (Antigravity round 25).
+      created.push(...lower.created);
       const upper = dropSplitSlivers(runtime, above);
-      created.push(...lower.created, ...upper.created);
+      created.push(...upper.created);
       if (lower.solid && lower.solid.status() === "NoError" && lower.solid.numTri() > 0) bands.push({ solid: lower.solid, color });
       rest = upper.solid && upper.solid.status() === "NoError" && upper.solid.numTri() > 0 ? upper.solid : null;
       color = change.color;

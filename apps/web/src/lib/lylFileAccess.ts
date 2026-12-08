@@ -301,9 +301,12 @@ export async function writeBackupTarget(target: BackupTarget, zip: Blob, downloa
   return await download(target.fileName, zip);
 }
 
-/** A picked file that is left empty after all (nothing to back up) is removed again, where the browser can. */
+/**
+ * A picked file that is left empty after all (nothing to back up, or the backup failed) is removed again, where the
+ * browser can. Only an empty one: an older backup picked to be replaced keeps its content until a new one is written.
+ */
 export async function dropBackupTarget(target: BackupTarget) {
-  await target.handle?.remove?.().catch(() => undefined);
+  if (target.handle) await dropEmptyFile(target.handle);
 }
 
 /** The import dialog of the overview: any of the listed endings, and the handles of what was chosen. */
