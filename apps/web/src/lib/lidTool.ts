@@ -33,7 +33,9 @@ import type { WorkplaneShape } from "@/types/layerling";
  *   the two close flush (see `flushBaseSolid`);
  * - screwIn: the other way round (Discussion #1432), for a round body with a round opening: the same thread standing in
  *   from the wall inside the opening, grouped with the body, and a plate as large as the body with a threaded plug
- *   below it that screws into it, the gap all round (see `screwInPlan`);
+ *   below it that screws into it, the gap all round (see `screwInPlan`); open through (Discussion #2519), the plug's
+ *   hole goes on through the plate, so the lid is a threaded ring: on the end of a second tube, the two screw together
+ *   end to end and stay open all the way through;
  * - bayonet: a twist lock (Discussion #1424), for a round body too: lugs standing out of the outside of its top, grouped
  *   with it, and a cap with an L-shaped slot inside its rim for each, pushed down over them and turned to lock, where a
  *   rib behind each lug makes it click (see `bayonetPlan`).
@@ -151,6 +153,8 @@ export type LidTopEdge = "square" | "round" | "chamfer";
  * turn set by hand is held to what fits round the body (`bayonetPlan`).
  * With `flushBase`, a screw lid's body is widened below the cap to the cap's width (Discussion #2148): a ring from the
  * body's foot up to the gap under the cap's rim, grouped with the body as its thread is, so cap and body close flush.
+ * With `openThrough`, a screw-in lid's plug is a ring whose hole goes on through the plate (Discussion #2519): a threaded
+ * ring rather than a lid, for tubes that screw together end to end. It needs a plug wide enough to be hollow.
  * With `tether`, a screw or bayonet cap comes with a tether that keeps it on the body (see `tetherPlan`).
  * With `flipTop`, a screw or bayonet cap's plate has a round opening `flipTopOpening` mm across, closed by a flap printed
  * in it, the gap round it, and joined to the plate by a thin strip that bends as a hinge.
@@ -203,6 +207,8 @@ export type LidOptions = {
   threadOffset: number;
   threadStandard: LidThreadStandard;
   flushBase: boolean;
+  /** A screw-in lid's plug hollow right through its plate (Discussion #2519): a threaded ring, open all the way through. */
+  openThrough: boolean;
   bayonetLugs: number;
   bayonetDepth: number;
   bayonetAxialGap: number;
@@ -345,7 +351,7 @@ export const LID_DEFAULTS: LidOptions = {
   type: "plug", thickness: 2, gap: 0.2, depth: 4, wall: 1.6, magnets: false, magnetDiameter: 6, magnetHeight: 2, magnetGap: 0.1,
   cornerScrews: false, cornerScrewSize: "M3", cornerScrewFastener: "insert", cornerScrewHead: "countersunk", twoCorners: false,
   hinge: false, hingePin: 1.75, hingeGap: 0.3, hingePinPlay: 0.2, hingeKnuckles: 0, hingePrintPin: false, hingeSide: "back", hingeTeardrop: true, hingeStyle: "outside", hingeEndPlugs: false, hingeWallFill: false, hingeSnap: false,
-  clickBumps: false, clickBumpHeight: 0.4, handle: "none", notches: 1, threadPitch: 3, threadTurns: 2, threadOffset: 0, threadStandard: "own", flushBase: false,
+  clickBumps: false, clickBumpHeight: 0.4, handle: "none", notches: 1, threadPitch: 3, threadTurns: 2, threadOffset: 0, threadStandard: "own", flushBase: false, openThrough: false,
   bayonetLugs: 3, bayonetDepth: 8, bayonetAxialGap: 0.3, bayonetDetent: 0.3, bayonetTurn: 0, tether: false,
   flipTop: false, flipTopOpening: 8, topEdge: "square", topEdgeSize: 1, slideSide: "front", slideFrame: 0,
   latches: 0, latchBack: false, latchSides: 0, latchWidth: DEFAULT_LID_LATCH_WIDTH, latchGrip: DEFAULT_LID_LATCH_GRIP, latchInPlace: false,
@@ -1026,6 +1032,8 @@ export function normalizeLidOptions(value?: Partial<Record<keyof LidOptions, unk
   if (value?.tether === true || value?.tether === "true") result.tether = true;
   if (value?.flushBase === true || value?.flushBase === "true") result.flushBase = true;
   else if (value?.flushBase === false || value?.flushBase === "false") result.flushBase = false;
+  if (value?.openThrough === true || value?.openThrough === "true") result.openThrough = true;
+  else if (value?.openThrough === false || value?.openThrough === "false") result.openThrough = false;
   if (value?.flipTop === true || value?.flipTop === "true") result.flipTop = true;
   const flipTopOpening = finiteNumber(value?.flipTopOpening);
   if (flipTopOpening !== null) result.flipTopOpening = clamp(flipTopOpening, MIN_FLIP_TOP_OPENING, MAX_FLIP_TOP_OPENING);
@@ -1097,6 +1105,14 @@ export function lidTakesExtras(options: Pick<LidOptions, "type">) {
  */
 export function lidFlushBaseFits(options: Pick<LidOptions, "type">) {
   return options.type === "screw";
+}
+
+/**
+ * Whether a lid can be open through (Discussion #2519): a screw-in lid's plug is a ring, and its hole can go on through
+ * the plate, so the lid is a threaded ring for joining tubes end to end.
+ */
+export function lidOpenThroughFits(options: Pick<LidOptions, "type">) {
+  return options.type === "screwIn";
 }
 
 /** Whether a tether goes with this kind of lid: it keeps a cap that is turned off the body, a screw or a bayonet cap. */
@@ -1878,6 +1894,8 @@ export type LidError =
   | { code: "slideSlopeSteep"; most: number }
   | { code: "tetherType" | "tetherThinWall" }
   | { code: "flushBaseType" | "flushBaseTether" }
+  | { code: "openThroughType" }
+  | { code: "openThroughSolid"; diameter: number }
   | { code: "tetherNoNeck"; length: number }
   | { code: "tetherCapShort"; depth: number }
   | { code: "flipTopType" | "flipTopNoRoom" }
@@ -2273,7 +2291,8 @@ export type ScrewInPlan = {
  * SCREW_FLOOR below the plug's end, so the plug stays clear of a floor, and be wide enough for a plug SCREW_IN_MIN_PLUG
  * across at its thread's root. The plug is a ring with the lid's wall inside its thread's root, SCREW_MIN_WALL at least,
  * where the hole that leaves is SCREW_IN_MIN_HOLE across or more, and solid where it is not. The gap may be at most half
- * the thread's depth, as for a screw lid.
+ * the thread's depth, as for a screw lid. Open through (Discussion #2519), the plug must be a ring: an error naming the
+ * opening that takes one where it would be solid.
  */
 export function screwInPlan(sliceAt: LidSlicer, options: LidOptions, top: number, bottom: number, rim: number): ScrewInPlan | { error: LidError } {
   const thread = lidThread(options);
@@ -2294,6 +2313,9 @@ export function screwInPlan(sliceAt: LidSlicer, options: LidOptions, top: number
     return { error: { code: "screwInSmallOpening", diameter: Math.ceil((SCREW_IN_MIN_PLUG + 2 * (options.gap + thread.depth)) * 10 - 1e-6) / 10 } };
   }
   const hole = root - Math.max(options.wall, SCREW_MIN_WALL);
+  if (options.openThrough && 2 * hole < SCREW_IN_MIN_HOLE - 1e-9) {
+    return { error: { code: "openThroughSolid", diameter: Math.ceil((SCREW_IN_MIN_HOLE + 2 * (Math.max(options.wall, SCREW_MIN_WALL) + options.gap + thread.depth)) * 10 - 1e-6) / 10 } };
+  }
   return {
     centre: body.centre, radius: body.radius, opening, openingFar: body.hole.radius, reach: Math.min(SCREW_REACH, body.wall / 2), from, to: top - options.threadOffset - SCREW_TOP_INSET,
     pitch: thread.pitch, depth: thread.depth, crest: thread.crest, plugRadius, holeRadius: 2 * hole >= SCREW_IN_MIN_HOLE - 1e-9 ? hole : 0,
@@ -3195,7 +3217,11 @@ function screwInSolids(runtime: ManifoldToplevel, plan: ScrewInPlan, options: Li
     radius: (angle, z) => plan.plugRadius - Math.max(0, crestHeight(angle, z), plan.depth - (z - plan.from)),
   }, plan.holeRadius > 0 ? { rows: [plan.from, into], radius: () => plan.holeRadius } : null, created);
   const plate = keep(created, keep(created, runtime.Manifold.cylinder(options.thickness, plan.radius, plan.radius, sides)).translate([plan.centre[0], plan.centre[1], top]));
-  return { thread, lid: keep(created, plate.add(plug)) };
+  const lid = keep(created, plate.add(plug));
+  if (!options.openThrough || plan.holeRadius <= 0) return { thread, lid };
+  // Open through (Discussion #2519): the plug's hole goes on through the plate, so the lid is a threaded ring.
+  const hole = keep(created, keep(created, runtime.Manifold.cylinder(options.thickness + 2, plan.holeRadius, plan.holeRadius, sides)).translate([plan.centre[0], plan.centre[1], top - 1]));
+  return { thread, lid: keep(created, lid.subtract(hole)) };
 }
 
 /**
@@ -3512,9 +3538,9 @@ export type LidHandleResult = { style: Exclude<LidHandle, "none">; notch: Manifo
  * `rimRounding` is how far down a rounded or chamfered rim reaches, 0 for a square one: the thread sits that much lower, on the
  * straight wall, and the cap reaches that much further down (Discussion #1426).
  * With `flushBase`, the thread comes with the ring that widens the body below the cap to the cap's width, one solid
- * (Discussion #2148).
+ * (Discussion #2148). A screw-in lid open through (Discussion #2519) has `openThrough`, how wide its hole is across.
  */
-export type LidScrew = { thread: ManifoldSolid | null; pitch: number; turns: number; depth: number; diameter: number; standard: LidThreadStandard; capOnly: LidCapOnly | null; inside: boolean; hollow: boolean; rimRounding: number; flushBase?: boolean };
+export type LidScrew = { thread: ManifoldSolid | null; pitch: number; turns: number; depth: number; diameter: number; standard: LidThreadStandard; capOnly: LidCapOnly | null; inside: boolean; hollow: boolean; rimRounding: number; flushBase?: boolean; openThrough?: number };
 
 /**
  * A bayonet lid's: the lugs for the body (one solid, to be grouped with it, in the scene's frame), how many, how far the
@@ -3919,6 +3945,8 @@ function lidForStandingSolid(runtime: ManifoldToplevel, body: ManifoldSolid, giv
     // A flush base widens the body below a screw cap; a tether's ring needs the body there narrower than the cap.
     if (options.flushBase && !lidFlushBaseFits(options)) return { error: { code: "flushBaseType" } };
     if (options.flushBase && options.tether) return { error: { code: "flushBaseTether" } };
+    // Only a screw-in lid's plug is a ring whose hole can go on through the plate.
+    if (options.openThrough && !lidOpenThroughFits(options)) return { error: { code: "openThroughType" } };
     // A flip-top's flap opens in a cap that stays on.
     if (options.flipTop && !lidFlipTopFits(options)) return { error: { code: "flipTopType" } };
     if (options.hinge && !LID_HINGE_TYPES.includes(options.type)) return { error: { code: "hingeLidType" } };
@@ -5472,7 +5500,10 @@ function lidForStandingSolid(runtime: ManifoldToplevel, body: ManifoldSolid, giv
       const thread = screwIn.thread.transform(UP_TO_SCENE);
       handed.add(thread);
       const { plan } = screwIn;
-      screwResult = { thread, pitch: plan.pitch, turns: options.threadTurns, depth: plan.depth, diameter: 2 * plan.plugRadius, inside: true, hollow: plan.holeRadius > 0, standard: "own", capOnly: null, rimRounding: 0 };
+      screwResult = {
+        thread, pitch: plan.pitch, turns: options.threadTurns, depth: plan.depth, diameter: 2 * plan.plugRadius, inside: true, hollow: plan.holeRadius > 0, standard: "own", capOnly: null, rimRounding: 0,
+        ...(options.openThrough && plan.holeRadius > 0 ? { openThrough: 2 * plan.holeRadius } : {}),
+      };
     }
     let bayonetResult: LidBayonet | undefined;
     if (bayonet) {
@@ -5665,6 +5696,10 @@ export function lidErrorMessage(error: LidError) {
       return t("lid.error.flushBaseType");
     case "flushBaseTether":
       return t("lid.error.flushBaseTether");
+    case "openThroughType":
+      return t("lid.error.openThroughType");
+    case "openThroughSolid":
+      return t("lid.error.openThroughSolid", { diameter: error.diameter.toLocaleString(numberLocale()) });
     case "tetherThinWall":
       return t("lid.error.tetherThinWall", { wall: SCREW_MIN_WALL.toLocaleString(numberLocale()) });
     case "tetherNoNeck":
@@ -5716,9 +5751,10 @@ export type LidShapeHandle = { style: Exclude<LidHandle, "none">; notch: Workpla
 /**
  * With a screw lid, the thread for the body (grouped with it, as the hinge's knuckles are) and its sizes, in mm; with a
  * standard's thread, which, and null for the thread when the cap is made alone (`capOnly` says why).
- * A screw-in lid's (`inside`) is the thread for its opening, the plug's size and whether it is hollow.
+ * A screw-in lid's (`inside`) is the thread for its opening, the plug's size and whether it is hollow; open through, how
+ * wide its hole is across (`openThrough`).
  */
-export type LidShapeScrew = { thread: WorkplaneShape | null; pitch: number; turns: number; depth: number; diameter: number; standard: LidThreadStandard; capOnly: LidCapOnly | null; inside: boolean; hollow: boolean; rimRounding: number; flushBase?: boolean };
+export type LidShapeScrew = { thread: WorkplaneShape | null; pitch: number; turns: number; depth: number; diameter: number; standard: LidThreadStandard; capOnly: LidCapOnly | null; inside: boolean; hollow: boolean; rimRounding: number; flushBase?: boolean; openThrough?: number };
 
 /** With a bayonet lid, the lugs for the body (one mesh, grouped with it as a screw lid's thread is), the turn and the sizes. */
 export type LidShapeBayonet = { lugs: WorkplaneShape; count: number; turn: number; height: number; width: number; diameter: number; rimRounding: number };
@@ -5765,6 +5801,7 @@ export function lidPanelAsk(tool: LidOptions): LidOptions {
     handle: lidHandleFits(tool) ? tool.handle : "none",
     notches: lidHandleFits(tool) && tool.handle === "notch" && !tool.hinge && tool.type !== "slide" ? tool.notches : 1,
     flushBase: tool.flushBase && lidFlushBaseFits(tool) && !tool.tether,
+    openThrough: tool.openThrough && lidOpenThroughFits(tool),
     tether: tool.tether && lidTetherFits(tool),
     flipTop: tool.flipTop && lidFlipTopFits(tool),
     topEdge: lidTopEdgeFits(tool) ? tool.topEdge : "square",
@@ -6086,8 +6123,8 @@ export async function lidForShapes(targets: readonly WorkplaneShape[], given: Li
     if (result.screw) {
       const thread = result.screw.thread ? splitShapeFromWorldPositions(source, positionsOf(result.screw.thread.getMesh()), createLocalId(`${source.id}-thread`), t("lid.screwThreadName", { name: source.name })) : null;
       if (result.screw.thread && !thread) return { lid: null, error: lidErrorMessage({ code: "empty" }) };
-      const { pitch, turns, depth, diameter, standard, capOnly, inside, hollow, rimRounding, flushBase } = result.screw;
-      screw = { thread: thread ? canonicalizeShape({ ...thread, hidden: false }) : null, pitch, turns, depth, diameter, standard, capOnly, inside, hollow, rimRounding, ...(flushBase ? { flushBase } : {}) };
+      const { pitch, turns, depth, diameter, standard, capOnly, inside, hollow, rimRounding, flushBase, openThrough } = result.screw;
+      screw = { thread: thread ? canonicalizeShape({ ...thread, hidden: false }) : null, pitch, turns, depth, diameter, standard, capOnly, inside, hollow, rimRounding, ...(flushBase ? { flushBase } : {}), ...(openThrough ? { openThrough } : {}) };
     }
     let bayonet: LidShapeBayonet | undefined;
     if (result.bayonet) {
