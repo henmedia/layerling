@@ -437,6 +437,12 @@ Wenn du das Projekt unterstützen möchtest: Eine [kleine Spende](support:) hilf
 
 Mehr dazu: [Selbst betreiben](chapter:offline-und-installieren#selbst-betreiben)
 
+### Kann ich layerling mit einer Schulklasse nutzen?
+
+Ja. Auf layerling.com oder als installierte Offline-App legt eine Klasse ohne Konten und Anmeldung sofort los; {{ui:workspace.simpleMode}} (`?mode=simple`) reduziert die Leiste für jüngere Klassen, {{ui:workspace.classicLook}} übernimmt Raster und Beleuchtung wie in Tinkercad, und halbfertige `.lyl`-Vorlagen können [Notizen](chapter:messen-und-notizen#notizen) und [{{ui:editor.attachments}}](chapter:dateien-und-speichern#anhaenge) mit Aufgabenstellungen enthalten. Auf einem eigenen Schul- oder Cloud-Server legt `LAYERLING_SHARED_PROJECTS_DIR` zusammen mit `LAYERLING_NEW_DESIGNS_ON_SERVER=always` alle Entwürfe zentral ab, Vorlagen öffnen Schülerinnen und Schüler über {{ui:dashboard.openCopy}}, und `LAYERLING_USER_HEADER` hinter Basic Auth oder Schul-SSO trennt die Entwürfe pro Anmeldung in `.users/<Benutzer>/`.
+
+Mehr dazu: [layerling in Schule und Unterricht](chapter:offline-und-installieren#layerling-in-schule-und-unterricht)
+
 ### Wie melde ich einen Fehler oder wünsche mir etwas?
 
 {{ui:editor.bugReport}} in der Fußzeile speichert eine ZIP-Datei mit dem Entwurf und einem kurzen Text zu Version und Browser; Persönliches steht nicht darin. Hänge sie im Forum oder in den Diskussionen auf GitHub an. Fragen und Wünsche sind an beiden Orten willkommen.

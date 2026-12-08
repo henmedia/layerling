@@ -437,6 +437,12 @@ Jika anda ingin menyokong projek ini, [sumbangan kecil](support:) membantu menam
 
 Lagi: [Menjalankannya sendiri](chapter:offline-and-install#running-it-yourself)
 
+### Bolehkah saya menggunakan layerling bersama kelas sekolah?
+
+Ya. Di layerling.com atau dipasang sebagai aplikasi luar talian, sesebuah kelas boleh bermula tanpa akaun atau daftar masuk; {{ui:workspace.simpleMode}} (`?mode=simple`) mengecilkan bar alat untuk pelajar yang lebih muda, {{ui:workspace.classicLook}} menyamai grid dan pencahayaan Tinkercad, manakala fail `.lyl` permulaan boleh membawa [nota](chapter:measuring-and-notes#notes) langkah demi langkah serta [{{ui:editor.attachments}}](chapter:files-and-saving#attachments). Jika anda mengehos sendiri layerling pada rangkaian sekolah atau pelayan awan, `LAYERLING_SHARED_PROJECTS_DIR` bersama `LAYERLING_NEW_DESIGNS_ON_SERVER=always` menyimpan semua reka bentuk pada pelayan, pelajar boleh membuka templat melalui {{ui:dashboard.openCopy}}, dan `LAYERLING_USER_HEADER` di belakang Basic Auth atau SSO sekolah mengasingkan setiap pelajar ke dalam `.users/<user>/` pada pelayan.
+
+Lagi: [Menggunakan layerling di sekolah dan bilik darjah](chapter:offline-and-install#using-layerling-in-schools-and-classes)
+
 ### Bagaimanakah cara melaporkan pepijat atau membuat permintaan?
 
 {{ui:editor.bugReport}} di bahagian footer menyimpan fail ZIP bersama reka bentuk serta teks ringkas mengenai versi dan pelayar; tiada maklumat peribadi di dalamnya. Lampirkannya di forum atau dalam perbincangan di GitHub. Soalan dan cadangan amat dialu-alukan di kedua-duanya.

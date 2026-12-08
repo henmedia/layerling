@@ -437,6 +437,12 @@ Chcete-li projekt podpořit, [malý příspěvek](support:) pomůže s náklady 
 
 Více: [Vlastní provoz](chapter:offline-and-install#vlastni-provoz)
 
+### Mohu layerling používat se školní třídou?
+
+Ano. Na layerling.com nebo v nainstalované offline aplikaci začne třída bez účtů a přihlašování; {{ui:workspace.simpleMode}} (`?mode=simple`) zúží lištu nástrojů pro mladší žáky, {{ui:workspace.classicLook}} odpovídá mřížce a osvětlení Tinkercadu a výchozí soubory `.lyl` mohou obsahovat postupové [poznámky](chapter:measuring-and-notes#notes) i [{{ui:editor.attachments}}](chapter:files-and-saving#attachments). Pokud provozujete layerling na vlastním serveru ve školní síti nebo v cloudu, `LAYERLING_SHARED_PROJECTS_DIR` spolu s `LAYERLING_NEW_DESIGNS_ON_SERVER=always` uchovává všechny návrhy na serveru, žáci mohou šablony otevírat přes {{ui:dashboard.openCopy}} a `LAYERLING_USER_HEADER` za Basic Auth nebo školním SSO oddělí každého žáka do složky `.users/<user>/` na serveru.
+
+Více: [Použití layerlingu ve školách a ve výuce](chapter:offline-and-install#using-layerling-in-schools-and-classes)
+
 ### Jak nahlásím chybu nebo o něco požádám?
 
 {{ui:editor.bugReport}} v zápatí uloží ZIP s návrhem a krátkým textem o verzi a prohlížeči; nic osobního v něm není. Přiložte ho na fóru nebo v diskusích na GitHubu. Dotazy i přání jsou vítány na obou místech.

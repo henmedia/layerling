@@ -437,6 +437,12 @@ Dacă vrei să sprijini proiectul, o [mică donație](support:) ajută la costur
 
 Mai mult: [Rularea pe cont propriu](chapter:offline-and-install#running-it-yourself)
 
+### Pot folosi layerling cu o clasă de elevi?
+
+Da. Pe layerling.com sau instalat ca aplicație offline, o clasă pornește fără conturi și fără autentificare; {{ui:workspace.simpleMode}} (`?mode=simple`) restrânge bara de instrumente pentru elevii mai mici, {{ui:workspace.classicLook}} reproduce grila și iluminarea din Tinkercad, iar fișierele `.lyl` de pornire pot conține [note](chapter:measuring-and-notes#notes) pas cu pas și [{{ui:editor.attachments}}](chapter:files-and-saving#attachments). Dacă găzduiești layerling pe cont propriu într-o rețea școlară sau pe un server în cloud, `LAYERLING_SHARED_PROJECTS_DIR` împreună cu `LAYERLING_NEW_DESIGNS_ON_SERVER=always` păstrează toate proiectele pe server, elevii pot deschide șabloane prin {{ui:dashboard.openCopy}}, iar `LAYERLING_USER_HEADER` în spatele Basic Auth sau al unui SSO școlar izolează fiecare elev în `.users/<user>/` pe server.
+
+Mai mult: [Folosirea layerling în școli și la clasă](chapter:offline-and-install#using-layerling-in-schools-and-classes)
+
 ### Cum raportez o eroare sau cer o funcție?
 
 {{ui:editor.bugReport}} din subsol salvează un ZIP cu proiectul și un scurt text despre versiune și browser; nu conține nimic personal. Atașează-l pe forum sau în discuțiile de pe GitHub. Întrebările și dorințele sunt binevenite în ambele locuri.

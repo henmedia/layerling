@@ -300,6 +300,15 @@ container. Die map neemt dan de plaats van `store` in; ook die moet bestaan en b
 Eén ding om te onthouden bij het uitrollen: spiegel je de export met een optie die alles wat extra is verwijdert – `rsync
 --delete`, `robocopy /MIR`, WinSCP `-delete` – sluit `store` dan expliciet uit, anders wist elke update de projecten.
 
+### Scholen en klaslokalen
+
+Voor lessen, workshops en makerspaces vormen de opties hierboven samen een complete, zelf gehoste omgeving voor in de klas (zie ook [layerling gebruiken op school en in de klas](https://layerling.com/handleiding/offline-en-installeren.html#using-layerling-in-schools-and-classes) in de handleiding):
+
+- **Overzichtelijke interface en weergave in Tinkercad-stijl:** Stel `LAYERLING_SIMPLE_MODE=always` in (of open `?mode=simple`) voor een beperktere werkbalk met grotere knoppen en zonder externe links, of gebruik `LAYERLING_EDITOR_PROFILE` ([Editorprofielen](#editorprofielen)) om per klas precies de gewenste gereedschappen in het lint en standaardwaarden te kiezen. In de instellingen zorgt **Klassieke weergave** voor hetzelfde raster, dezelfde randlijnen en hetzelfde bovenlicht als in Tinkercad, en voorkomt **Eerst selecteren, dan verplaatsen** onbedoeld verslepen.
+- **Centrale opslag in plaats van lokale browsergegevens:** Koppel `LAYERLING_SHARED_PROJECTS_DIR` en stel `LAYERLING_NEW_DESIGNS_ON_SERVER=always` in ([`docs/docker`](docs/docker/README.md)), zodat elk ontwerp als `.lyl`-bestand op de school- of cloudserver wordt opgeslagen in plaats van in de afzonderlijke browsers in het computerlokaal.
+- **Startopdrachten en gedeeltelijke ontwerpen:** Zet een gedeeltelijk `.lyl`-bestand – met vastgeprikte **Notities** op het werkvlak of op lichamen en werkbladen onder **Bijlagen** (`.md`, `.txt`, afbeeldingen of PDF) – in een gedeelde map zodat leerlingen **Kopie openen** kiezen, of deel het `.lyl`-bestand rechtstreeks uit.
+- **Eigen mappen per leerling en toegang voor de docent:** In een vertrouwd netwerk in het klaslokaal kan de docent met submappen per klas of leerling elk ontwerp vanaf de startpagina openen. Moeten leerlingen individueel inloggen, zet dan een authenticerende reverse proxy (HTTP Basic Auth of school-SSO zoals Authelia, oauth2-proxy of Cloudflare Access) vóór layerling en stel `LAYERLING_USER_HEADER` in: elke leerling ziet alleen zijn eigen map `.users/<user>/`, terwijl de docent op de server elk bestand `.users/<user>/*.lyl` kan bekijken, klaarzetten met startbestanden of openen. Ingebouwde klascodes, leerlingaccounts in layerling zelf en afvinklijsten voor LMS-tutorials zitten er niet in.
+
 ## Werken aan layerling
 
 Kies deze route als je de code wilt aanpassen.

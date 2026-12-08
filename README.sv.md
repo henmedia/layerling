@@ -269,6 +269,15 @@ Mappen kan även ligga utanför webbroten, där ingen adress når den över huvu
 
 En sak att komma ihåg vid driftsättning: om du speglar exporten med en flagga som tar bort allt övertaligt – `rsync --delete`, `robocopy /MIR`, WinSCP `-delete` – undanta `store` uttryckligen, annars raderar varje uppdatering alla projekt.
 
+### Skolor och klassrum
+
+För klasser, workshops och makerspaces kombineras alternativen ovan till en komplett självhostad klassrumsmiljö (se även [Använda layerling i skolor och klassrum](https://layerling.com/handbok/offline-and-install.html#using-layerling-in-schools-and-classes) i handboken):
+
+- **Fokuserat gränssnitt och vy i Tinkercad-stil:** Sätt `LAYERLING_SIMPLE_MODE=always` (eller öppna `?mode=simple`) för ett avskalat verktygsfält med större knappar och inga externa länkar, eller använd `LAYERLING_EDITOR_PROFILE` ([Redigerarprofiler](#redigerarprofiler)) för att välja exakt vilka verktyg i verktygsfältet och vilka standardvärden som ska gälla per klass. I inställningarna matchar **Klassiskt utseende** Tinkercads rutnät, kantlinjer och ljus ovanifrån, och **Markera före flytt** förhindrar att delar dras iväg av misstag.
+- **Central lagring i stället för lokala webbläsardata:** Montera `LAYERLING_SHARED_PROJECTS_DIR` och sätt `LAYERLING_NEW_DESIGNS_ON_SERVER=always` ([`docs/docker`](docs/docker/README.md)) så att varje design sparas som en `.lyl`-fil på skolans eller molnets server i stället för i enskilda webbläsare i datasalen.
+- **Startuppgifter och halvfärdiga designer:** Lägg en påbörjad `.lyl`-fil – med fästa **Anteckningar** på arbetsplanet eller kropparna och arbetsblad som **Bilagor** (`.md`, `.txt`, bilder eller PDF) – i en delad mapp så att eleverna väljer **Öppna en kopia**, eller dela ut `.lyl`-filen direkt.
+- **Mappar per elev och åtkomst för läraren:** I ett betrott klassrumsnätverk låter undermappar per klass eller elev läraren öppna vilken design som helst från startsidan. För individuell elevinloggning placerar du en autentiserande omvänd proxy (HTTP Basic Auth eller skolans SSO, exempelvis Authelia, oauth2-proxy eller Cloudflare Access) framför layerling och sätter `LAYERLING_USER_HEADER`: varje elev ser bara sin egen mapp `.users/<user>/`, medan läraren kan granska, förbereda med startfiler eller öppna valfri `.users/<user>/*.lyl`-fil på servern. Inbyggda klasskoder, egna elevkonton inne i själva layerling och LMS-checklistor för övningar ingår inte.
+
 ## Arbeta vidare med layerling
 
 Ta den här vägen om du vill ändra i koden.

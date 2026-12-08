@@ -437,6 +437,12 @@ layerling 是采用 AGPL-3.0 许可证的自由软件，无需账户。该许可
 
 更多：[自行运行](chapter:offline-and-install#running-it-yourself)
 
+### 我可以在学校班级中使用 layerling 吗？
+
+可以。在 layerling.com 上或安装为离线应用后，班级无需账户或登录即可开始；{{ui:workspace.simpleMode}}（`?mode=simple`）会为低年级学生精简工具栏，{{ui:workspace.classicLook}} 与 Tinkercad 的网格和光照一致，而起步 `.lyl` 文件可以附带分步[备注](chapter:measuring-and-notes#notes)和[{{ui:editor.attachments}}](chapter:files-and-saving#attachments)。如果你在校园网或云服务器上自托管 layerling，`LAYERLING_SHARED_PROJECTS_DIR` 配合 `LAYERLING_NEW_DESIGNS_ON_SERVER=always` 会把所有设计保存在服务器上，学生可通过 {{ui:dashboard.openCopy}} 打开模板，而位于 Basic Auth 或学校单点登录之后的 `LAYERLING_USER_HEADER` 会将每位学生隔离到服务器上的 `.users/<user>/` 目录中。
+
+更多：[在学校和课堂中使用 layerling](chapter:offline-and-install#using-layerling-in-schools-and-classes)
+
 ### 怎样报告错误或提出需求？
 
 页脚中的 {{ui:editor.bugReport}} 会保存一个 ZIP，里面有该设计和一段关于版本与浏览器的简短文字；其中不含任何个人信息。请把它附在论坛或 GitHub 的讨论区里。两处都欢迎提问和提出愿望。

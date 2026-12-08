@@ -44,6 +44,15 @@ layerling은 자유 소프트웨어(AGPL-3.0)이므로 공방, 동아리, 학교
 
 AI 어시스턴트용 MCP 브리지는 개발 서버 또는 이 기능을 활성화한 자체 호스팅 사본에서만 사용할 수 있습니다. 자세한 내용은 [AI와 함께 만들기](chapter:ai-with-mcp)를 참고하세요.
 
+## 학교와 수업에서 layerling 사용하기
+
+layerling은 계정이나 회원 가입이 필요 없으므로, 브라우저나 설치된 오프라인 앱에서 학급 전체가 곧바로 수업을 시작할 수 있습니다. 자체 학급 코드, 학생 로그인, 튜토리얼 진도 체크리스트 같은 기능은 의도적으로 넣지 않았지만, 기본 설정과 서버 옵션을 조합하면 일반적인 교실 환경을 충분히 구성할 수 있습니다.
+
+- **익숙한 조작과 핵심 위주의 도구 모음:** {{ui:workspace.classicLook}} 옵션은 Tinkercad에서 익숙한 흰색 작업 평면, 밀리미터 그리드, 모서리 선, 상단 조명을 설정해 주며, {{ui:workspace.selectBeforeMoving}} 옵션은 실수로 개체를 끌어 움직이는 일을 막아 줍니다. 저학년 수업에서는 {{ui:workspace.simpleMode}}(`?mode=simple`로 끝나는 링크 또는 서버의 `LAYERLING_SIMPLE_MODE=always`)를 켜면 리본과 도형 라이브러리가 핵심 도구로 줄어들고 버튼이 커지며 시작 페이지에서 외부 링크가 제거됩니다. 직접 호스팅하는 서버에서는 `LAYERLING_EDITOR_PROFILE`로 학급마다 개별 리본 도구와 기본값을 맞춤 설정할 수 있습니다.
+- **수업용 시작 디자인과 과제 안내:** `.lyl` 파일에는 3D 바디와 작업 내역뿐 아니라 작업 평면이나 부품에 고정된 [메모](chapter:measuring-and-notes)와 [{{ui:editor.attachments}}](chapter:files-and-saving)(`.md`, `.txt`, 이미지, PDF 형식의 활동지)도 함께 담깁니다. 일부만 완성된 시작용 `.lyl` 파일을 학생들에게 나누어 주어 열게 하거나, 공유 서버 폴더에 올려 두고 학생들이 {{ui:dashboard.openCopy}}를 선택하게 하면 원본 템플릿을 바꾸지 않고 각자의 사본에서 작업할 수 있습니다.
+- **학교 네트워크 또는 서버의 중앙 저장소:** 브라우저 저장소가 초기화되거나 학생들이 자리를 옮겨 앉는 공용 실습실 컴퓨터에서는 `LAYERLING_SHARED_PROJECTS_DIR`과 `LAYERLING_NEW_DESIGNS_ON_SERVER=always`를 설정해 layerling을 실행하세요([`docs/docker`](https://github.com/henmedia/layerling/blob/main/docs/docker/README.md) 참고). 그러면 {{ui:dashboard.newOnServer}} 옵션이 켜진 채로 고정되어 모든 디자인이 서버에 `.lyl` 파일로 저장됩니다.
+- **학생별 개별 폴더와 교사의 확인:** 신뢰할 수 있는 교실 내부 LAN에서는 공유 서버 폴더 안에 학급별 또는 학생별 하위 폴더를 만들어 두면 도움이 필요한 학생이 있을 때 교사가 시작 페이지에서 어떤 디자인이든 바로 열 수 있습니다. 학생이 로그인해 자기 파일만 보게 해야 하는 환경이라면 layerling 앞단에 인증 리버스 프록시(HTTP Basic Auth 또는 Authelia, oauth2-proxy, Cloudflare Access 같은 학교 SSO)를 두고 `LAYERLING_USER_HEADER`를 설정하세요. 각 학생에게는 격리된 `.users/<user>/` 폴더가 제공되며, 교사는 서버 디렉터리에서 모든 `.users/<user>/*.lyl` 파일을 살펴보거나 자료를 복사해 넣고 직접 열 수 있습니다.
+
 ## 도움말 및 피드백
 
 - 편집기의 {{ui:editor.group.help}} 영역에는 주요 동작을 담은 {{ui:editor.guide}}와 [키보드 단축키](chapter:shortcuts) 개요가 있습니다. 빠른 가이드의 각 섹션에 있는 물음표 아이콘을 누르면 이 가이드의 해당 장으로 바로 이동합니다. 빠른 가이드 맨 위의 {{ui:guide.fullGuide}} 버튼을 누르면 전체 가이드가 열리며, 명령 검색([[Ctrl]]+[[K]])으로도 찾을 수 있습니다.

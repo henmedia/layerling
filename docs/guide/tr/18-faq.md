@@ -437,6 +437,12 @@ Projeyi desteklemek isterseniz [küçük bir bağış](support:) sunucu ve geli�
 
 Daha fazla bilgi: [Kendiniz çalıştırma](chapter:offline-and-install#running-it-yourself)
 
+### layerling'i bir okul sınıfıyla kullanabilir miyim?
+
+Evet. layerling.com üzerinde veya çevrimdışı uygulama olarak yüklendiğinde bir sınıf hesap veya oturum açma gerektirmeden hemen başlayabilir; {{ui:workspace.simpleMode}} (`?mode=simple`) daha küçük öğrenciler için araç çubuğunu sadeleştirir, {{ui:workspace.classicLook}} Tinkercad'in ızgarasını ve aydınlatmasını sunar, başlangıç `.lyl` dosyaları ise adım adım [notlar](chapter:measuring-and-notes#notes) ve [{{ui:editor.attachments}}](chapter:files-and-saving#attachments) taşıyabilir. layerling'i okul ağında veya bir bulut sunucusunda kendiniz barındırırsanız, `LAYERLING_NEW_DESIGNS_ON_SERVER=always` ile birlikte `LAYERLING_SHARED_PROJECTS_DIR` tüm tasarımları sunucuda tutar, öğrenciler şablonları {{ui:dashboard.openCopy}} ile açabilir ve Basic Auth veya okul SSO'su arkasındaki `LAYERLING_USER_HEADER` her öğrenciyi sunucuda kendi `.users/<user>/` klasörüne ayırır.
+
+Daha fazla bilgi: [layerling'i okullarda ve sınıflarda kullanma](chapter:offline-and-install#using-layerling-in-schools-and-classes)
+
 ### Nasıl hata bildiririm veya bir şey talep ederim?
 
 Alt bilgideki {{ui:editor.bugReport}}, tasarımı ve sürüm ile tarayıcı hakkında kısa bir metni içeren bir ZIP dosyası kaydeder; içinde kişisel hiçbir bilgi yoktur. Bunu forumda veya GitHub üzerindeki tartışmalarda ekleyin. Her ikisinde de sorular ve istekler memnuniyetle karşılanır.

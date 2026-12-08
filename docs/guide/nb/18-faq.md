@@ -437,6 +437,12 @@ Hvis du ønsker å støtte prosjektet, hjelper et [lite bidrag](support:) med se
 
 Mer: [Kjøre det selv](chapter:offline-and-install#running-it-yourself)
 
+### Kan jeg bruke layerling med en skoleklasse?
+
+Ja. På layerling.com eller installert som en app uten nett kommer en klasse i gang uten kontoer eller innlogging; {{ui:workspace.simpleMode}} (`?mode=simple`) forenkler verktøylinjen for yngre elever, {{ui:workspace.classicLook}} gir samme rutenett og belysning som Tinkercad, og påbegynte `.lyl`-filer kan inneholde trinnvise [notater](chapter:measuring-and-notes#notes) og [{{ui:editor.attachments}}](chapter:files-and-saving#attachments). Hvis dere kjører layerling selv på skolens nettverk eller en skyserver, holder `LAYERLING_SHARED_PROJECTS_DIR` sammen med `LAYERLING_NEW_DESIGNS_ON_SERVER=always` alle design på serveren, elevene kan åpne maler med {{ui:dashboard.openCopy}}, og `LAYERLING_USER_HEADER` bak Basic Auth eller skolens SSO skiller hver elev ut i `.users/<user>/` på serveren.
+
+Mer: [Bruke layerling i skolen og i klasserommet](chapter:offline-and-install#using-layerling-in-schools-and-classes)
+
 ### Hvordan melder jeg inn en feil eller kommer med et ønske?
 
 Knappen {{ui:editor.bugReport}} i bunnteksten lagrer en ZIP-fil med designet og en kort tekst om versjon og nettleser; det ligger ingenting personlig i den. Legg den ved i forumet eller i diskusjonene på GitHub. Spørsmål og ønsker er velkomne begge steder.

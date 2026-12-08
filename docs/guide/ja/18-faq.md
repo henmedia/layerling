@@ -437,6 +437,12 @@ layerling は AGPL-3.0 ライセンスの自由なソフトで、無料でアカ
 
 くわしくは：[自分で動かす](chapter:offline-and-install#running-it-yourself)
 
+### 学校のクラスや授業で layerling を使えますか？
+
+はい。layerling.com でも、オフラインアプリとしてインストールした場合でも、アカウントやサインインなしでクラス全員がすぐに始められます。{{ui:workspace.simpleMode}}（`?mode=simple`）は低学年の生徒向けにツールバーを絞り、{{ui:workspace.classicLook}}は Tinkercad と同じグリッドと照明にし、教材用のスターター `.lyl` ファイルには手順を追った[メモ](chapter:measuring-and-notes#notes)や[{{ui:editor.attachments}}](chapter:files-and-saving#attachments)を入れておけます。校内ネットワークやクラウドサーバーで layerling を自分でホストする場合は、`LAYERLING_SHARED_PROJECTS_DIR` と `LAYERLING_NEW_DESIGNS_ON_SERVER=always` ですべてのデザインをサーバー上に保存でき、生徒は{{ui:dashboard.openCopy}}でテンプレートを開けます。また、Basic Auth や校内 SSO の後ろで `LAYERLING_USER_HEADER` を設定すれば、サーバー上の `.users/<user>/` に生徒ごとのフォルダーを分けられます。
+
+くわしくは：[学校や授業で layerling を使う](chapter:offline-and-install#using-layerling-in-schools-and-classes)
+
 ### バグを報告したり、ほしい機能を伝えたりするにはどうしますか？
 
 フッターにある{{ui:editor.bugReport}}を押すと、デザインと、バージョンやブラウザーについての短い文章が入った ZIP ファイルが保存されます。個人情報は一切入りません。それをフォーラムや GitHub のディスカッションに添付してください。質問やリクエストはどちらでも歓迎しています。

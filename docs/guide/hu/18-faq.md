@@ -437,6 +437,12 @@ Ha szeretnéd támogatni a projektet, egy [kis adomány](support:) segít a szer
 
 Bővebben: [Saját üzemeltetés](chapter:offline-and-install#sajat-uezemeltetes)
 
+### Használhatom a layerlinget egy iskolai osztállyal?
+
+Igen. A layerling.com oldalon vagy offline alkalmazásként telepítve az osztály fiókok és bejelentkezés nélkül kezdheti a munkát; a(z) {{ui:workspace.simpleMode}} (`?mode=simple`) szűkíti az eszköztárat a fiatalabb tanulóknak, a(z) {{ui:workspace.classicLook}} a Tinkercad rácsát és megvilágítását adja, a kiinduló `.lyl` fájlok pedig lépésről lépésre követhető [jegyzeteket](chapter:measuring-and-notes#notes) és [{{ui:editor.attachments}}](chapter:files-and-saving#attachments) elemeit vihetik magukkal. Ha iskolai hálózaton vagy felhőszerveren saját magad üzemelteted a layerlinget, a `LAYERLING_SHARED_PROJECTS_DIR` a `LAYERLING_NEW_DESIGNS_ON_SERVER=always` beállítással minden tervet a szerveren tart, a diákok a sablonokat a(z) {{ui:dashboard.openCopy}} paranccsal nyithatják meg, a Basic Auth vagy iskolai SSO mögötti `LAYERLING_USER_HEADER` pedig minden tanulót külön `.users/<user>/` mappába választ el a szerveren.
+
+Bővebben: [A layerling használata iskolákban és tanórákon](chapter:offline-and-install#using-layerling-in-schools-and-classes)
+
 ### Hogyan jelenthetek hibát, vagy kérhetek valamit?
 
 A láblécben lévő {{ui:editor.bugReport}} egy ZIP-et ment a tervvel és egy rövid szöveggel a verzióról és a böngészőről; személyes adat nincs benne. Csatold a fórumon vagy a GitHub beszélgetéseiben. Mindkét helyen szívesen látják a kérdéseket és kéréseket.

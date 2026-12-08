@@ -437,6 +437,12 @@ layerling היא תוכנה חופשית ברישיון AGPL-3.0, בלי חשב�
 
 עוד: [הפעלה בעצמכם](chapter:offline-and-install#running-it-yourself)
 
+### האם אפשר להשתמש ב-layerling עם כיתת בית ספר?
+
+כן. ב-layerling.com או כאפליקציה מותקנת לעבודה ללא רשת, כיתה מתחילה בלי חשבונות או התחברות; {{ui:workspace.simpleMode}} (`?mode=simple`) מצמצם את סרגל הכלים לתלמידים צעירים יותר, {{ui:workspace.classicLook}} תואם לרשת ולתאורה של Tinkercad, וקובצי `.lyl` התחלתיים יכולים לכלול [הערות](chapter:measuring-and-notes#notes) צעד אחר צעד ו-[{{ui:editor.attachments}}](chapter:files-and-saving#attachments). אם מארחים את layerling עצמאית ברשת בית הספר או בשרת ענן, `LAYERLING_SHARED_PROJECTS_DIR` יחד עם `LAYERLING_NEW_DESIGNS_ON_SERVER=always` שומר את כל העיצובים בשרת, תלמידים יכולים לפתוח תבניות דרך {{ui:dashboard.openCopy}}, ו-`LAYERLING_USER_HEADER` מאחורי Basic Auth או הזדהות אחודה בית-ספרית מבודד כל תלמיד לתיקיית `.users/<user>/` בשרת.
+
+עוד: [שימוש ב-layerling בבתי ספר ובכיתות](chapter:offline-and-install#using-layerling-in-schools-and-classes)
+
 ### איך מדווחים על באג או מבקשים משהו?
 
 {{ui:editor.bugReport}} בשורה התחתונה שומר קובץ ZIP עם העיצוב וטקסט קצר על הגרסה והדפדפן; אין בו שום דבר אישי. צרפו אותו בפורום או בדיונים ב-GitHub. שאלות ובקשות מתקבלות בברכה בשניהם.

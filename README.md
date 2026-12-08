@@ -321,6 +321,15 @@ container. That folder then takes the place of `store`; it too has to exist and 
 One thing to remember when deploying: if you mirror the export with an option that removes anything extra – `rsync
 --delete`, `robocopy /MIR`, WinSCP `-delete` – exclude `store` explicitly, or every update will wipe the projects.
 
+### Schools and Classrooms
+
+For classes, workshops and makerspaces, the options above combine into a complete self-hosted classroom setup (see also [Using layerling in schools and classes](https://layerling.com/guide/offline-and-install.html#using-layerling-in-schools-and-classes) in the user guide):
+
+- **Focused interface and Tinkercad-style view:** Set `LAYERLING_SIMPLE_MODE=always` (or open `?mode=simple`) for a reduced toolbar with larger buttons and no external links, or use `LAYERLING_EDITOR_PROFILE` ([Editor profiles](#editor-profiles)) to pick exact ribbon tools and defaults per class. In the settings, **Classic look** matches Tinkercad's grid, edge lines and top lighting, and **Select before moving** prevents accidental drags.
+- **Central storage instead of local browser data:** Mount `LAYERLING_SHARED_PROJECTS_DIR` and set `LAYERLING_NEW_DESIGNS_ON_SERVER=always` ([`docs/docker`](docs/docker/README.md)) so every design is saved as a `.lyl` file on the school or cloud server rather than in individual lab browsers.
+- **Starter lessons and partial designs:** Put a partial `.lyl` file — with pinned **Notes** on the workplane or bodies and worksheet **Attachments** (`.md`, `.txt`, images or PDF) — into a shared folder so students choose **Open a copy**, or hand out the `.lyl` file directly.
+- **Per-student folders and teacher access:** On a trusted classroom LAN, subfolders per class or student let the teacher open any design from the start page. For individual student sign-in, place an authenticating reverse proxy (HTTP Basic Auth or school SSO such as Authelia, oauth2-proxy or Cloudflare Access) in front of layerling and set `LAYERLING_USER_HEADER`: each student sees only their own `.users/<user>/` folder, while the teacher can inspect, seed with starter files or open any `.users/<user>/*.lyl` file on the server. Built-in class codes, student accounts inside layerling itself and LMS tutorial checklists are not included.
+
 ## Working on layerling
 
 Take this path if you want to change the code.

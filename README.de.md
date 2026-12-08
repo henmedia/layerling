@@ -333,6 +333,15 @@ beschreibbar.
 Beim Ausliefern daran denken: Wer den Export mit einer Option spiegelt, die Überzähliges löscht – `rsync --delete`,
 `robocopy /MIR`, WinSCP `-delete` –, muss `store` ausdrücklich ausnehmen. Sonst räumt jedes Update die Projekte weg.
 
+### Schule und Unterricht
+
+Für Schulklassen, Kurse und Makerspaces greifen die Optionen oben zu einem vollständigen Unterrichts-Setup ineinander (siehe auch [layerling in Schule und Unterricht](https://layerling.com/anleitung/offline-und-installieren.html#layerling-in-schule-und-unterricht) in der Anleitung):
+
+- **Aufgeräumte Oberfläche und Tinkercad-Ansicht:** Mit `LAYERLING_SIMPLE_MODE=always` (oder `?mode=simple` in der Adresse) zeigt das Menüband nur die Grundwerkzeuge mit größeren Knöpfen und ohne externe Links; über `LAYERLING_EDITOR_PROFILE` ([Editor-Profile](#editor-profile)) lassen sich Werkzeuge und Vorgaben pro Klasse gezielt festlegen. In den Einstellungen richtet **Klassisches Aussehen** Raster, Kantenlinien und Beleuchtung wie in Tinkercad ein, und **Vor dem Verschieben auswählen** verhindert versehentliches Ziehen.
+- **Zentrale Ablage statt Browser-Speicher:** Mit `LAYERLING_SHARED_PROJECTS_DIR` und `LAYERLING_NEW_DESIGNS_ON_SERVER=always` ([`docs/docker`](docs/docker/README.md)) landet jeder Entwurf als `.lyl`-Datei auf dem Schul- oder Cloud-Server statt im lokalen Browser einzelner Schulrechner.
+- **Übungsvorlagen und Aufgabenblätter:** Halbfertige `.lyl`-Dateien können angeheftete **Notizen** auf der Arbeitsfläche oder an Körpern sowie **Anhänge** (`.md`, `.txt`, Bilder oder PDF) mit der Aufgabenstellung enthalten. Im gemeinsamen Server-Ordner öffnen Schülerinnen und Schüler sie über **Kopie öffnen**, oder du teilst die `.lyl`-Datei direkt aus.
+- **Eigene Schülerordner und Einblick für Lehrkräfte:** Im vertrauenswürdigen Klassennetz genügen Unterordner pro Klasse oder Namen, damit die Lehrkraft Entwürfe direkt auf der Startseite öffnen kann. Für getrennte Anmeldungen schaltest du einen Reverse Proxy mit Anmeldung (HTTP Basic Auth oder Schul-SSO wie Authelia, oauth2-proxy oder Cloudflare Access) davor und setzt `LAYERLING_USER_HEADER`: Jede angemeldete Person sieht nur ihren Ordner `.users/<Benutzer>/`, während die Lehrkraft auf dem Server alle `.users/<Benutzer>/*.lyl`-Dateien einsehen, Vorlagen hineinkopieren oder Entwürfe direkt öffnen kann. Eigene Klassencodes, eine Benutzerverwaltung in layerling selbst oder LMS-Fortschrittslisten sind nicht enthalten.
+
 ## An layerling arbeiten
 
 Diesen Weg nimmst du, wenn du den Quelltext ändern willst.

@@ -44,6 +44,15 @@ layerling はフリーソフトウェア（AGPL-3.0）なので、工作室、�
 
 AI アシスタント向けの MCP ブリッジは、開発サーバーか、それをオンにしてある自分でホストするコピーの中にだけあります。くわしくは[AI と組み立てる](chapter:ai-with-mcp)を見てください。
 
+## 学校や授業で layerling を使う
+
+layerling はアカウントもユーザー登録も不要なため、ブラウザーでもインストールしたオフラインアプリでも、クラス全員ですぐに使い始められます。クラスコードや生徒用ログイン、チュートリアルの達成チェックリストといった機能はあえて組みこんでいませんが、設定とサーバーのオプションで、授業でよくある使い方をカバーできます：
+
+- **なじみやすい操作と絞られたツールバー：** {{ui:workspace.classicLook}}をオンにすると、Tinkercad でおなじみの白い作業平面、ミリ単位のグリッド、エッジの線、上からの照明になり、{{ui:workspace.selectBeforeMoving}}をオンにすると誤ってドラッグしてしまうのを防げます。低学年のクラス向けには、{{ui:workspace.simpleMode}}（末尾に `?mode=simple` をつけたリンク、またはサーバー側の `LAYERLING_SIMPLE_MODE=always`）を使うと、リボンとシェイプライブラリが基本のツールだけに絞られ、ボタンが大きくなり、スタートページから外部リンクが消えます。自分でホストするサーバーでは、`LAYERLING_EDITOR_PROFILE` を使ってクラスごとにリボンのツールや初期値を細かく調整できます。
+- **教材用のスターターデザインと手順の説明：** `.lyl` ファイルには 3D ボディとその履歴だけでなく、作業平面やパーツにピン留めした[メモ](chapter:measuring-and-notes)や[{{ui:editor.attachments}}](chapter:files-and-saving)（`.md`、`.txt`、画像、PDF のワークシート）もいっしょに保存できます。途中まで作ったスターター用の `.lyl` ファイルを配って開いてもらうか、サーバーの共有フォルダーに置いて生徒が{{ui:dashboard.openCopy}}を選ぶようにすれば、元のテンプレートを変えずに各自のコピーで作業できます。
+- **校内ネットワークやサーバーへの一元保存：** ブラウザーの保存データがリセットされたり、生徒が席を移動したりするパソコン教室の共有 PC では、`LAYERLING_SHARED_PROJECTS_DIR` と `LAYERLING_NEW_DESIGNS_ON_SERVER=always` を指定して layerling を動かします（[`docs/docker`](https://github.com/henmedia/layerling/blob/main/docs/docker/README.md) を参照）。すると{{ui:dashboard.newOnServer}}がオンで固定され、すべてのデザインがサーバー上に `.lyl` ファイルとして保存されます。
+- **生徒ごとのフォルダー分けと先生による確認：** 信頼できる教室内の LAN であれば、サーバーの共有フォルダーの中にクラスごとや生徒ごとのサブフォルダーを作ることで、手助けが必要なときに先生がスタートページからどのデザインでもすぐに開けます。生徒にサインインさせて自分のファイルだけが見えるようにしたい場合は、認証つきのリバースプロキシ（HTTP Basic Auth や、Authelia、oauth2-proxy、Cloudflare Access などの校内 SSO）を layerling の手前に置き、`LAYERLING_USER_HEADER` を設定します。生徒ごとに独立した `.users/<user>/` フォルダーが割り当てられ、先生はサーバーのディレクトリからどの `.users/<user>/*.lyl` ファイルも確認・配布・開くことができます。
+
 ## ヘルプとフィードバック
 
 - エディターの{{ui:editor.group.help}}エリアには、よく使う操作をまとめた{{ui:editor.guide}}と、[キーボードショートカット](chapter:shortcuts)の一覧があります。クイックガイドの各項目には「？」ボタンがついており、ここにある対応する章へ進めます。クイックガイドの一番上にある{{ui:guide.fullGuide}}からもこのガイドを開け、コマンド検索（[[Ctrl]]+[[K]]）でも見つかります。

@@ -325,6 +325,15 @@ layerling 會拒絕覆寫，並讓你重新載入或另存新檔。這是共用�
 部署時有一件事要記住：如果用會刪除多餘內容的選項來鏡像匯出檔案——`rsync --delete`、`robocopy /MIR`、WinSCP `-delete`——
 請明確排除 `store`，否則每次更新都會清空專案。
 
+### 學校與課堂
+
+針對課堂、工作坊與自造者空間（makerspace），結合上述選項即可組成一套完整的自架教學環境（另見使用者指南中的[在學校與課堂中使用 layerling](https://layerling.com/zh-tw/offline-and-install.html#using-layerling-in-schools-and-classes)）：
+
+- **精簡介面與 Tinkercad 風格檢視：** 設定 `LAYERLING_SIMPLE_MODE=always`（或開啟 `?mode=simple`）即可使用按鈕更大且無外部連結的精簡工具列，也可使用 `LAYERLING_EDITOR_PROFILE`（[編輯器設定檔](#編輯器設定檔)）依班級挑選功能區工具與預設值。在設定中，**經典外觀** 提供與 Tinkercad 一致的網格、邊線與頂部打光，而 **先選取再移動** 則能防止誤拖曳。
+- **集中儲存取代本機瀏覽器資料：** 掛載 `LAYERLING_SHARED_PROJECTS_DIR` 並設定 `LAYERLING_NEW_DESIGNS_ON_SERVER=always`（[`docs/docker`](docs/docker/README.md)），讓每個設計都以 `.lyl` 檔案儲存在學校或雲端伺服器上，而非留在電腦教室個別瀏覽器裡。
+- **起始課程與半成品設計：** 將附有釘選在工作平面或實體上的 **備註** 以及學習單 **附件**（`.md`、`.txt`、圖片或 PDF）的半成品 `.lyl` 檔案放進共用資料夾，讓學生選擇 **開啟副本**，或直接把 `.lyl` 檔案發給學生。
+- **每位學生獨立資料夾與教師存取：** 在受信任的教室區域網路中，依班級或學生建立子資料夾後，教師就能從起始頁開啟任何設計。若需個別學生登入，可在 layerling 前方架設具身分驗證的反向代理（HTTP Basic Auth 或學校 SSO，例如 Authelia、oauth2-proxy 或 Cloudflare Access）並設定 `LAYERLING_USER_HEADER`：每位學生只會看到自己的 `.users/<user>/` 資料夾，而教師則可在伺服器上檢視、預先放入起始檔案或開啟任何 `.users/<user>/*.lyl` 檔案。layerling 本身不包含內建班級代碼、內部學生帳號及 LMS 教學完成清單。
+
 ## 開發 layerling
 
 想修改程式碼，就走這條路。

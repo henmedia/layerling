@@ -321,6 +321,15 @@ kontenera. Ten folder zajmuje wtedy miejsce `store`. On też musi istnieć i mie
 Jedna rzecz do zapamiętania przy wdrażaniu: jeśli kopiujesz eksport opcją, która usuwa wszystko, co nadmiarowe (`rsync
 --delete`, `robocopy /MIR`, WinSCP `-delete`), wyklucz wprost `store`, inaczej każda aktualizacja wymaże projekty.
 
+### Szkoły i zajęcia w klasie
+
+Na lekcjach, warsztatach i w pracowniach makerspace powyższe opcje łączą się w kompletną konfigurację szkolną na własnym serwerze (zobacz też [layerling w szkołach i na zajęciach](https://layerling.com/instrukcja/offline-and-install.html#using-layerling-in-schools-and-classes) w instrukcji):
+
+- **Uproszczony interfejs i widok w stylu Tinkercada:** Ustaw `LAYERLING_SIMPLE_MODE=always` (albo otwórz `?mode=simple`), aby uzyskać okrojony pasek narzędzi z większymi przyciskami i bez zewnętrznych odnośników, albo użyj `LAYERLING_EDITOR_PROFILE` ([Profile edytora](#profile-edytora)), aby dobrać dokładny zestaw narzędzi na wstążce i ustawienia domyślne dla danej klasy. W ustawieniach **Klasyczny wygląd** odwzorowuje siatkę, linie krawędzi i górne oświetlenie z Tinkercada, a **Zaznacz przed przesunięciem** chroni przed przypadkowym przeciągnięciem.
+- **Centralny zapis zamiast danych lokalnych w przeglądarce:** Podłącz `LAYERLING_SHARED_PROJECTS_DIR` i ustaw `LAYERLING_NEW_DESIGNS_ON_SERVER=always` ([`docs/docker`](docs/docker/README.md)), aby każdy projekt zapisywał się jako plik `.lyl` na serwerze szkolnym lub w chmurze, a nie w poszczególnych przeglądarkach w pracowni.
+- **Lekcje startowe i częściowe projekty:** Umieść częściowy plik `.lyl` – z przypiętymi **Notatkami** na płaszczyźnie roboczej lub bryłach oraz kartami pracy w sekcji **Załączniki** (`.md`, `.txt`, obrazy lub PDF) – we wspólnym folderze, skąd uczniowie wybiorą **Otwórz kopię**, albo rozdaj plik `.lyl` bezpośrednio.
+- **Foldery dla poszczególnych uczniów i dostęp dla nauczyciela:** W zaufanej sieci lokalnej w klasie podfoldery dla klas lub uczniów pozwalają nauczycielowi otworzyć dowolny projekt ze strony startowej. Aby uczniowie logowali się indywidualnie, postaw przed layerlingiem odwrotne proxy z uwierzytelnianiem (HTTP Basic Auth albo szkolne SSO, takie jak Authelia, oauth2-proxy czy Cloudflare Access) i ustaw `LAYERLING_USER_HEADER`: każdy uczeń widzi tylko własny folder `.users/<user>/`, a nauczyciel może przeglądać, przygotowywać pliki startowe i otwierać dowolny plik `.users/<user>/*.lyl` na serwerze. Wbudowane kody klas, konta uczniów w samym layerlingu ani listy ukończonych samouczków LMS nie wchodzą w skład programu.
+
 ## Praca nad layerling
 
 Ta droga jest dla Ciebie, jeśli chcesz zmieniać kod.

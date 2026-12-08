@@ -44,6 +44,15 @@ layerling 是自由软件（AGPL-3.0），可以运行在你自己的电脑或�
 
 用于 AI 助手的 MCP 桥接只存在于开发服务器中，或存在于你自己托管并开启了它的副本中，见[用 AI 构建](chapter:ai-with-mcp)。
 
+## 在学校和课堂中使用 layerling
+
+layerling 无需账户，也无需注册，班级可以直接在浏览器或已安装的离线应用中立刻开始上课。内置班级代码、学生登录或教程完成清单并非 layerling 的设计目标，但它的设置和服务器选项足以覆盖常见的课堂环境：
+
+- **熟悉的操作与精简的工具栏：** {{ui:workspace.classicLook}} 会设置与 Tinkercad 相同的白色工作平面、毫米网格、边线和顶部光照，{{ui:workspace.selectBeforeMoving}} 则能防止误拖动。对于低年级班级，{{ui:workspace.simpleMode}}（以 `?mode=simple` 结尾的链接，或在服务器上设置 `LAYERLING_SIMPLE_MODE=always`）会把功能区和形状库精简为核心工具、放大按钮，并移除起始页上的外部链接。在自托管服务器上，`LAYERLING_EDITOR_PROFILE` 还能按班级定制功能区中的具体工具和默认值。
+- **起步设计与课堂说明：** `.lyl` 文件不仅包含 3D 实体及其历史记录，还能携带固定在工作平面或零件上的[备注](chapter:measuring-and-notes)，以及[{{ui:editor.attachments}}](chapter:files-and-saving)（`.md`、`.txt`、图片或 PDF 格式的练习单）。你可以把做到一半的起步 `.lyl` 文件发给学生打开，或者放进共享服务器文件夹，让学生选择 {{ui:dashboard.openCopy}}，这样每个人都在自己的副本中操作而不会改动模板。
+- **校园网或服务器上的集中存储：** 在浏览器存储会重置或学生经常换座位的机房公用电脑上，使用 `LAYERLING_SHARED_PROJECTS_DIR` 和 `LAYERLING_NEW_DESIGNS_ON_SERVER=always` 运行 layerling（见 [`docs/docker`](https://github.com/henmedia/layerling/blob/main/docs/docker/README.md)），让 {{ui:dashboard.newOnServer}} 保持锁定开启，使每个设计都作为 `.lyl` 文件保存在服务器上。
+- **按学生分设文件夹与教师审阅：** 在受信任的教室局域网中，共享服务器文件夹下按班级或学生建立子文件夹后，有人需要帮助时，教师可以直接从起始页打开任意设计。如果希望学生登录并只看到自己的文件，可在 layerling 前面部署带身份验证的反向代理（HTTP Basic Auth 或学校单点登录，如 Authelia、oauth2-proxy 或 Cloudflare Access）并设置 `LAYERLING_USER_HEADER`：每位学生都会拥有隔离的 `.users/<user>/` 文件夹，而教师可以在服务器目录中查看、拷入或打开任意 `.users/<user>/*.lyl` 文件。
+
 ## 帮助与反馈
 
 - 在编辑器中，{{ui:editor.group.help}} 区域包含 {{ui:editor.guide}}，其中有最重要的操作和[键盘快捷键](chapter:shortcuts)总览。快速指南的每一节都有一个问号，点击可跳转到此处对应的章节。快速指南顶部的 {{ui:guide.fullGuide}} 会打开本指南；命令搜索（[[Ctrl]]+[[K]]）也能找到它。

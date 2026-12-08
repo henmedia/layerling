@@ -437,6 +437,12 @@ layerling برنامج حر برخصة AGPL-3.0، دون حساب. والرخص�
 
 للمزيد: [التشغيل على جهازك](chapter:offline-and-install#running-it-yourself)
 
+### هل يمكنني استخدام layerling مع فصل مدرسي؟
+
+نعم. على layerling.com أو عند تثبيته كتطبيق يعمل دون اتصال، يبدأ الفصل دون حسابات أو تسجيل دخول؛ ويضبط {{ui:workspace.simpleMode}} (`?mode=simple`) شريط أدوات مختصرًا للطلاب الأصغر سنًا، ويطابق {{ui:workspace.classicLook}} شبكة Tinkercad وإضاءته، كما يمكن لملفات `.lyl` التمهيدية أن تحمل [ملاحظات](chapter:measuring-and-notes#notes) خطوة بخطوة و[{{ui:editor.attachments}}](chapter:files-and-saving#attachments). وإذا استضفت layerling بنفسك على شبكة المدرسة أو على خادم سحابي، فإن `LAYERLING_SHARED_PROJECTS_DIR` مع `LAYERLING_NEW_DESIGNS_ON_SERVER=always` يبقي كل التصاميم على الخادم، ويمكن للطلاب فتح القوالب عبر {{ui:dashboard.openCopy}}، ويعزل `LAYERLING_USER_HEADER` خلف Basic Auth أو نظام الدخول الموحّد للمدرسة كل طالب في مجلد `.users/<user>/` على الخادم.
+
+للمزيد: [استخدام layerling في المدارس والفصول الدراسية](chapter:offline-and-install#using-layerling-in-schools-and-classes)
+
 ### كيف أبلّغ عن خطأ أو أطلب شيئًا؟
 
 يحفظ {{ui:editor.bugReport}} في تذييل الصفحة ملف ZIP يحتوي على التصميم ونص قصير عن الإصدار والمتصفح؛ ولا يتضمن أي شيء شخصي. أرفقه في المنتدى أو في النقاشات على GitHub. والأسئلة والاقتراحات مرحب بها في كليهما.

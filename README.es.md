@@ -316,6 +316,15 @@ contenedor. Esa carpeta ocupa entonces el lugar de `store`; también tiene que e
 Algo que hay que recordar al desplegar: si replicas la exportación con una opción que elimina todo lo que sobra (`rsync
 --delete`, `robocopy /MIR`, `-delete` de WinSCP), excluye `store` expresamente, o cada actualización borrará los proyectos.
 
+### Colegios y aulas
+
+Para clases, talleres y espacios *maker*, las opciones anteriores se combinan en una configuración completa de aula autoalojada (consulta también [Usar layerling en colegios y clases](https://layerling.com/guia-es/offline-and-install.html#using-layerling-in-schools-and-classes) en la guía de usuario):
+
+- **Interfaz despejada y vista al estilo de Tinkercad:** Pon `LAYERLING_SIMPLE_MODE=always` (o abre `?mode=simple`) para tener una barra de herramientas reducida con botones más grandes y sin enlaces externos, o usa `LAYERLING_EDITOR_PROFILE` ([Perfiles del editor](#perfiles-del-editor)) para elegir las herramientas exactas de la cinta y los valores predeterminados de cada clase. En los ajustes, **Aspecto clásico** reproduce la cuadrícula, las líneas de arista y la iluminación superior de Tinkercad, y **Seleccionar antes de mover** evita arrastres accidentales.
+- **Almacenamiento central en lugar de datos locales del navegador:** Monta `LAYERLING_SHARED_PROJECTS_DIR` y pon `LAYERLING_NEW_DESIGNS_ON_SERVER=always` ([`docs/docker`](docs/docker/README.md)) para que cada diseño se guarde como archivo `.lyl` en el servidor del centro o en la nube en vez de quedarse en los navegadores individuales del aula.
+- **Prácticas guiadas y diseños de partida:** Deja un archivo `.lyl` a medio hacer —con **Notas** fijadas en el plano de trabajo o en los cuerpos y **Adjuntos** con la ficha de trabajo (`.md`, `.txt`, imágenes o PDF)— en una carpeta compartida para que el alumnado elija **Abrir una copia**, o reparte directamente el archivo `.lyl`.
+- **Carpetas por estudiante y acceso docente:** En una red local de aula de confianza, las subcarpetas por grupo o estudiante permiten al docente abrir cualquier diseño desde la página de inicio. Para inicio de sesión individual, coloca delante de layerling un proxy inverso con autenticación (autenticación básica HTTP o el SSO del centro, como Authelia, oauth2-proxy o Cloudflare Access) y define `LAYERLING_USER_HEADER`: cada estudiante ve solo su propia carpeta `.users/<usuario>/`, mientras que el profesorado puede revisarla, dejar en ella archivos iniciales o abrir cualquier `.users/<usuario>/*.lyl` en el servidor. No incluye códigos de clase integrados, cuentas de estudiante dentro del propio layerling ni listas de seguimiento de tutoriales tipo LMS.
+
 ## Desarrollar layerling
 
 Este es el camino si quieres cambiar el código.

@@ -437,6 +437,12 @@ layerling은 계정 없이 사용할 수 있는 AGPL-3.0 라이선스 기반의 
 
 자세히 보기: [직접 실행하기](chapter:offline-and-install#running-it-yourself)
 
+### 학교 수업에서 학급과 함께 layerling을 사용할 수 있나요?
+
+네. layerling.com에서나 오프라인 앱으로 설치한 환경에서 계정이나 로그인 없이 학급 전체가 바로 시작할 수 있습니다. {{ui:workspace.simpleMode}}(`?mode=simple`)는 어린 학생들을 위해 도구 모음을 간소화하고, {{ui:workspace.classicLook}} 옵션은 Tinkercad의 그리드와 조명을 그대로 재현하며, 시작용 `.lyl` 파일에는 단계별 [메모](chapter:measuring-and-notes#notes)와 [{{ui:editor.attachments}}](chapter:files-and-saving#attachments)을 담아 전달할 수 있습니다. 학교 네트워크나 클라우드 서버에 layerling을 직접 호스팅하면 `LAYERLING_SHARED_PROJECTS_DIR`과 `LAYERLING_NEW_DESIGNS_ON_SERVER=always`로 모든 디자인을 서버에 보관하고, 학생들은 {{ui:dashboard.openCopy}}로 템플릿을 열며, Basic Auth나 학교 SSO 뒤에서 `LAYERLING_USER_HEADER`를 설정해 서버의 `.users/<user>/` 폴더에 학생별 공간을 분리할 수 있습니다.
+
+자세히 보기: [학교와 수업에서 layerling 사용하기](chapter:offline-and-install#using-layerling-in-schools-and-classes)
+
 ### 버그를 신고하거나 기능을 요청하려면 어떻게 하나요?
 
 바닥글의 {{ui:editor.bugReport}} 버튼을 누르면 현재 디자인과 버전 및 브라우저에 대한 짧은 텍스트가 담긴 ZIP 파일이 저장되며, 개인 정보는 포함되지 않습니다. 이 파일을 포럼이나 GitHub의 Discussions에 첨부해 올려 주세요. 질문과 요청 모두 언제든 환영합니다.

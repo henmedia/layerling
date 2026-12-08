@@ -437,6 +437,12 @@ layerling เป็นซอฟต์แวร์เสรีภายใต้�
 
 เพิ่มเติม: [การรันใช้งานด้วยตัวเอง](chapter:offline-and-install#running-it-yourself)
 
+### ฉันสามารถใช้ layerling กับชั้นเรียนในโรงเรียนได้ไหม
+
+ได้ บน layerling.com หรือเมื่อติดตั้งเป็นแอปออฟไลน์ ชั้นเรียนสามารถเริ่มใช้งานได้โดยไม่ต้องมีบัญชีหรือลงชื่อเข้าใช้ โดย {{ui:workspace.simpleMode}} (`?mode=simple`) จะลดแถบเครื่องมือให้เหมาะกับนักเรียนอายุน้อย {{ui:workspace.classicLook}} จะให้ตารางและแสงเงาเหมือน Tinkercad และไฟล์ `.lyl` ต้นแบบสามารถใส่ [โน้ต](chapter:measuring-and-notes#notes) แนะนำทีละขั้นตอนพร้อม [{{ui:editor.attachments}}](chapter:files-and-saving#attachments) ได้ หากคุณโฮสต์ layerling เองบนเครือข่ายโรงเรียนหรือคลาวด์เซิร์ฟเวอร์ การตั้งค่า `LAYERLING_SHARED_PROJECTS_DIR` ร่วมกับ `LAYERLING_NEW_DESIGNS_ON_SERVER=always` จะเก็บงานออกแบบทั้งหมดไว้บนเซิร์ฟเวอร์ นักเรียนสามารถเปิดไฟล์แม่แบบผ่าน {{ui:dashboard.openCopy}} และ `LAYERLING_USER_HEADER` ที่อยู่หลัง Basic Auth หรือ SSO ของโรงเรียนจะแยกพื้นที่ของนักเรียนแต่ละคนไว้ใน `.users/<user>/` บนเซิร์ฟเวอร์
+
+เพิ่มเติม: [การใช้งาน layerling ในโรงเรียนและชั้นเรียน](chapter:offline-and-install#using-layerling-in-schools-and-classes)
+
 ### ฉันจะแจ้งบั๊กหรือเสนอแนะฟีเจอร์ได้อย่างไร
 
 {{ui:editor.bugReport}} ในส่วนท้ายของหน้าเว็บจะบันทึกไฟล์ ZIP ที่มีงานออกแบบพร้อมข้อความสั้นๆ เกี่ยวกับเวอร์ชันและเบราว์เซอร์ โดยไม่มีข้อมูลส่วนตัวอยู่ข้างใน ให้แนบไฟล์นี้ในฟอรัมหรือในส่วน Discussions บน GitHub ทั้งคำถามและความต้องการเพิ่มเติมยินดีต้อนรับเสมอในทั้งสองช่องทาง

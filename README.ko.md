@@ -271,6 +271,15 @@ PHP는 기본적으로 업로드 용량을 제한하므로(`upload_max_filesize`
 
 배포할 때 꼭 기억해야 할 한 가지: `rsync --delete`, `robocopy /MIR`, WinSCP `-delete`처럼 불필요한 파일을 지우는 옵션으로 내보내기 폴더를 미러링한다면 반드시 `store` 폴더를 명시적으로 제외하세요. 그렇지 않으면 업데이트할 때마다 모든 프로젝트가 지워집니다.
 
+### 학교 및 교실 환경
+
+수업, 워크숍, 메이커스페이스에서는 위에서 소개한 옵션들을 조합해 자체 호스팅 교실 환경을 완성할 수 있습니다(사용자 가이드의 [학교와 수업에서 layerling 사용하기](https://layerling.com/guide-ko/offline-and-install.html#using-layerling-in-schools-and-classes)도 함께 참고하세요):
+
+- **집중도를 높인 인터페이스와 Tinkercad 스타일 화면:** `LAYERLING_SIMPLE_MODE=always`를 설정하면(또는 `?mode=simple` 주소로 열면) 외부 링크 없이 버튼이 커진 간소화된 도구 모음이 제공되며, `LAYERLING_EDITOR_PROFILE`([에디터 프로필](#에디터-프로필))을 사용하면 학급별로 표시할 리본 도구와 기본값을 정확히 고를 수 있습니다. 설정에서 **클래식 스타일**을 켜면 Tinkercad와 같은 그리드, 모서리 선, 상단 조명이 적용되고, **선택한 후 이동**을 켜면 실수로 개체를 끌어 옮기는 일을 막아 줍니다.
+- **개별 브라우저 데이터 대신 중앙 저장소 사용:** `LAYERLING_SHARED_PROJECTS_DIR`을 마운트하고 `LAYERLING_NEW_DESIGNS_ON_SERVER=always`([`docs/docker`](docs/docker/README.md))를 설정하면 모든 디자인이 실습실의 개별 브라우저가 아니라 학교 또는 클라우드 서버에 `.lyl` 파일로 저장됩니다.
+- **수업용 시작 자료와 부분 완성 디자인:** 작업 평면이나 바디에 고정된 **메모**와 활동지 **첨부 파일**(`.md`, `.txt`, 이미지 또는 PDF)을 담은 부분 완성 `.lyl` 파일을 공유 폴더에 넣어 두고 학생들이 **사본 열기**를 선택하게 하거나, `.lyl` 파일을 직접 나누어 줄 수 있습니다.
+- **학생별 폴더 분리와 교사 접근:** 신뢰할 수 있는 교실 내부 LAN에서는 학급별 또는 학생별 하위 폴더를 만들어 교사가 시작 페이지에서 어떤 디자인이든 바로 열 수 있습니다. 학생 개별 로그인이 필요하면 layerling 앞단에 인증 리버스 프록시(HTTP Basic Auth 또는 Authelia, oauth2-proxy, Cloudflare Access 같은 학교 SSO)를 두고 `LAYERLING_USER_HEADER`를 설정하세요. 각 학생에게는 자신의 `.users/<user>/` 폴더만 보이며, 교사는 서버에서 모든 `.users/<user>/*.lyl` 파일을 확인하거나 시작 파일을 미리 넣어 두고 열 수 있습니다. layerling 자체 내장 학급 코드, 학생 계정 기능, LMS 튜토리얼 완료 체크리스트는 포함되어 있지 않습니다.
+
 ## layerling 개발 참여하기
 
 코드를 직접 수정하고 싶다면 이 방법을 따르세요.

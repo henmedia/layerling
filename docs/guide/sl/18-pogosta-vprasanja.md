@@ -437,6 +437,12 @@ layerling je prosta programska oprema pod licenco AGPL-3.0, brez računa. Licenc
 
 Več: [Lastno upravljanje](chapter:offline-in-namestitev#lastno-upravljanje)
 
+### Ali lahko layerling uporabljam pri pouku v šolskem razredu?
+
+Da. Na layerling.com ali v nameščeni aplikaciji za delo brez povezave razred začne brez računov in brez prijave; {{ui:workspace.simpleMode}} (`?mode=simple`) zoži orodno vrstico za mlajše učence, {{ui:workspace.classicLook}} se ujema z mrežo in osvetlitvijo iz Tinkercada, začetne datoteke `.lyl` pa lahko vsebujejo postopne [opombe](chapter:merjenje-in-opombe#opombe) in [{{ui:editor.attachments}}](chapter:datoteke-in-shranjevanje#priloge). Če layerling gostite sami v šolskem omrežju ali na strežniku v oblaku, `LAYERLING_SHARED_PROJECTS_DIR` skupaj z `LAYERLING_NEW_DESIGNS_ON_SERVER=always` ohrani vse načrte na strežniku, učenci lahko predloge odpirajo prek {{ui:dashboard.openCopy}}, `LAYERLING_USER_HEADER` za Basic Auth ali šolskim SSO pa vsakega učenca loči v lastno mapo `.users/<user>/` na strežniku.
+
+Več: [Uporaba programa layerling v šolah in pri pouku](chapter:offline-in-namestitev#using-layerling-in-schools-and-classes)
+
 ### Kako prijavim napako ali kaj predlagam?
 
 {{ui:editor.bugReport}} v nogi strani shrani datoteko ZIP z načrtom in kratkim besedilom o različici in brskalniku; osebnih podatkov v njej ni. Priloži jo na forumu ali v razpravah na GitHubu. Vprašanja in želje so dobrodošli na obeh mestih.
