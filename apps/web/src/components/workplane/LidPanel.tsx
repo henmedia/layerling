@@ -99,6 +99,7 @@ import {
   lidTakesMagnets,
   lidStandardThread,
   lidFlushBaseFits,
+  lidOpenThroughFits,
   lidTetherFits,
   cornerScrewPlan,
   lidThicknessForCornerScrews,
@@ -552,6 +553,14 @@ export function LidPanel({
             {t("lid.screwInHint", { depth: millimetres(Math.round(thread.depth * 100) / 100), height: millimetres(Math.round(thread.height * 10) / 10), wall: millimetres(Math.max(settings.wall, SCREW_MIN_WALL)) })}
           </span>
         ) : null}
+        {/* A screw-in lid open through is a threaded ring, for tubes that screw together end to end (Discussion #2519). */}
+        {lidOpenThroughFits(settings) ? (<>
+          <label className="edge-modifier-field offset-copy">
+            <input type="checkbox" checked={settings.openThrough} disabled={busy} onChange={(event) => onChange({ openThrough: event.target.checked })} />
+            <span>{t("lid.openThrough")}</span>
+          </label>
+          {settings.openThrough ? <span className="shell-openings-summary">{t("lid.openThroughHint")}</span> : null}
+        </>) : null}
         {/* The rib behind each locked lug, which it clicks past; then how it goes on, with the turn set or its count's. */}
         {bayonet ? (<>
           <EdgeModifierSlider

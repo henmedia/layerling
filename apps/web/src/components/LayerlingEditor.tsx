@@ -10744,7 +10744,7 @@ export function LayerlingEditor({
       rimRounding: Math.round(screw.rimRounding * 100) / 100,
       ...(screw.flushBase ? { flushBase: true } : {}),
       // A screw-in lid's diameter is its plug's, and the plug may be hollow.
-      ...(screw.inside ? { inside: true, hollow: screw.hollow } : {}),
+      ...(screw.inside ? { inside: true, hollow: screw.hollow, ...(screw.openThrough ? { openThrough: Math.round(screw.openThrough * 1000) / 1000 } : {}) } : {}),
       ...(screw.standard === "own" ? {} : (() => {
         const standard = lidStandardThread(screw.standard);
         // The cap's thread across its grooves and its ridges, and whether the body got the neck's thread.
@@ -10830,6 +10830,8 @@ export function LayerlingEditor({
     const message = screw
       ? (screw.inside
         ? t("status.lidMadeScrewIn", { pitch: millimetres(screw.pitch), height: millimetres(screw.pitch * screw.turns), diameter: millimetres(screw.diameter) })
+          // Open through, the lid is a threaded ring for a second tube (Discussion #2519).
+          + (screw.openThrough ? ` ${t("status.lidOpenThrough", { diameter: millimetres(screw.openThrough) })}` : "")
         : screw.standard === "own"
         ? t("status.lidMadeScrew", { pitch: millimetres(screw.pitch), height: millimetres(screw.pitch * screw.turns), diameter: millimetres(screw.diameter) })
         : t("status.lidMadeScrewStandard", { standard: lidStandardThread(screw.standard).name, pitch: millimetres(screw.pitch), diameter: millimetres(screw.diameter) })) + roundedRim
@@ -20629,6 +20631,7 @@ export function LayerlingEditor({
           bayonetDetent: params.bayonetDetent,
           bayonetTurn: params.bayonetTurn,
           flushBase: params.flushBase,
+          openThrough: params.openThrough,
           tether: params.tether,
           flipTop: params.flipTop,
           flipTopOpening: params.flipTopOpening,
