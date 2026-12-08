@@ -8506,6 +8506,9 @@ export function LayerlingEditor({
     setLayFlatPickMode(false);
     setAlignFramePickMode(false);
     setArrayTool(null);
+    // "Sketch from face" would start a sketch of the state shown, which nothing can keep (Antigravity round 25).
+    setFaceSketchPick(false);
+    setWorkplaneMode(false);
     setTopPanel(null);
     setHistoryViewIndex(historyIndexRef.current);
     setNotice(t("status.historyViewOpened"), true);
@@ -17500,6 +17503,11 @@ export function LayerlingEditor({
   }, [sectionBodiesAt]);
 
   const sketchFromSection = useCallback(async (settings: Pick<SectionPlaneSettings, "axis" | "offset" | "flipped" | "frame">) => {
+    // The History view shows an earlier state: a sketch made from it could not be kept (Antigravity round 25).
+    if (historyViewStateRef.current) {
+      setNotice(t("status.historyViewBlocksEdits"));
+      return;
+    }
     // A sketch already open would be thrown away.
     if (sketchActive) {
       setNotice(t("status.sectionSketchFinishFirst"), true);
@@ -17545,6 +17553,11 @@ export function LayerlingEditor({
   }, [sectionBodiesAt, sectionMeshes]);
 
   const sketchFromFace = useCallback(async (workplane: PlacementWorkplane, shapeId: string | null, point: [number, number, number] | null = null) => {
+    // The History view shows an earlier state: a sketch made from it could not be kept (Antigravity round 25).
+    if (historyViewStateRef.current) {
+      setNotice(t("status.historyViewBlocksEdits"));
+      return;
+    }
     if (sketchActive) {
       setNotice(t("status.sectionSketchFinishFirst"), true);
       return;
