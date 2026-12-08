@@ -346,7 +346,9 @@ export function buildSupportRib(runtime: ManifoldToplevel, face: SupportRibFace,
     for (let index = first; layerBottom(index) + settings.layerHeight <= top + 1e-6; index += every) {
       const bottom = layerBottom(index);
       const start = faceAt(bottom) - BRIDGE_INTO_PART / sine;
-      const end = offAt(bottom) + BRIDGE_INTO_RIB;
+      // The slope backs away from the part going up (layerHeight * cot(angle) per layer, 1.3 mm at 15 deg and 0.35 mm
+      // layers), so the bar reaches into the rib measured at the layer's top, where the rib starts furthest out.
+      const end = offAt(bottom + settings.layerHeight) + BRIDGE_INTO_RIB;
       let bar = keep(keep(Manifold.cube([end - start, settings.layerHeight, bridgeWidth])).translate([start, bottom, -bridgeWidth / 2]));
       if (settings.bridgeGap > 0) bar = keep(bar.trimByPlane([sine, -cosine, 0], sine * settings.bridgeGap - cosine * py));
       bar = keep(bar.transform(toWorld));

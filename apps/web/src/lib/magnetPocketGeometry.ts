@@ -5,7 +5,7 @@ import { magnetPocketMeasures, magnetSizeName, type MagnetPocketSpec } from "@/l
 import { placementPatchForNewShape } from "@/lib/placementWorkplane";
 import { makeShapeFromAsset, toolbarShapeAssets } from "@/lib/shapeCatalog";
 import type { ThreadInsertSpec } from "@/lib/threadInsert";
-import type { ThreadInsertFace } from "@/lib/threadInsertGeometry";
+import { roundWallRimSag, type ThreadInsertFace } from "@/lib/threadInsertGeometry";
 import { canonicalizeShape, withHoleMode } from "@/lib/workplaneShapes";
 import type { WorkplaneShape } from "@/types/layerling";
 
@@ -47,13 +47,16 @@ export function makeMagnetPocketHole(face: ThreadInsertFace, spec: MagnetPocketS
   if (!asset) throw new Error("The counterbore shape is missing");
   const { workplane } = face;
   const normal = vec3(workplane.normal).normalize();
-  const base = vec3(workplane.origin).addScaledVector(normal, -measures.totalDepth);
-  const height = measures.totalDepth + HOLE_OVERSHOOT;
   const width = measures.pocketDiameter;
+  // On a round wall the pocket's depth counts from the wall at its rim, below the picked spot on the crown, so the
+  // magnet sinks in all round and does not stand out at the sides.
+  const sag = roundWallRimSag(face, width / 2);
+  const base = vec3(workplane.origin).addScaledVector(normal, -(measures.totalDepth + sag));
+  const height = measures.totalDepth + sag + HOLE_OVERSHOOT;
   const made = makeShapeFromAsset(
     { ...asset, name: t("magnetPocket.holeName", { size: magnetSizeName(spec) }) },
     { x: 0, z: 0, elevation: 0 },
-    { width, depth: width, height, ...(well ? { screwHoleShaft: measures.wellDiameter, screwHoleHeadDepth: measures.pocketDepth + HOLE_OVERSHOOT } : {}) },
+    { width, depth: width, height, ...(well ? { screwHoleShaft: measures.wellDiameter, screwHoleHeadDepth: measures.pocketDepth + sag + HOLE_OVERSHOOT } : {}) },
   );
   const sized = {
     ...made,
@@ -61,7 +64,7 @@ export function makeMagnetPocketHole(face: ThreadInsertFace, spec: MagnetPocketS
     depth: width,
     size: width,
     height,
-    ...(well ? { screwHoleShaft: measures.wellDiameter, screwHoleHeadDepth: measures.pocketDepth + HOLE_OVERSHOOT } : {}),
+    ...(well ? { screwHoleShaft: measures.wellDiameter, screwHoleHeadDepth: measures.pocketDepth + sag + HOLE_OVERSHOOT } : {}),
   };
   return canonicalizeShape(withHoleMode({ ...sized, ...placementPatchForNewShape(sized, workplane, base) }, true));
 }

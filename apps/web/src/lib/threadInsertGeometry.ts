@@ -92,6 +92,17 @@ function footprintSpots(radius: number): [number, number][] {
 }
 
 /**
+ * How far the outside of a round wall falls away from the picked spot (on the crown) at a hole's rim, in mm: the hole
+ * shapes reach that much deeper, so the hole is as deep as asked at its rim, not only in its middle. 0 on a flat face.
+ */
+export function roundWallRimSag(face: ThreadInsertFace, holeRadius: number) {
+  if (!isRoundWallFace(face) || !face.round.outside) return 0;
+  const radius = face.round.radius;
+  if (!(holeRadius > 0) || holeRadius >= radius) return 0;
+  return radius - Math.sqrt(radius * radius - holeRadius * holeRadius);
+}
+
+/**
  * A round wall (cylinder, tube): the wall is flattened to (u, v) round the axis for the distance to its rim and
  * openings; the depth is the chord through the wall at the hole's footprint or the next surface behind it, the
  * smaller one. Only the outside of a cylinder wide enough for the hole and its wall counts; anything else is blocked.
@@ -148,6 +159,9 @@ function measureRoundWall(face: Extract<HolePatternFace, { round: unknown }>, sp
     return nearest;
   };
   let available = !wall.outside || wall.radius - (holeRadius + spec.W) < 0 ? 0 : Infinity;
+  // The hole reaches its length below the wall at its rim (roundWallRimSag), so nearer its middle it goes deeper by
+  // what the wall bends away less there: that part of the material behind a spot is used up by the hole itself.
+  const rimSag = roundWallRimSag(face, holeRadius);
   if (available !== 0) {
     for (const [u, v] of footprintSpots(holeRadius)) {
       if (Math.abs(u) >= wall.radius) {
@@ -158,7 +172,7 @@ function measureRoundWall(face: Extract<HolePatternFace, { round: unknown }>, sp
       const sag = wall.radius - Math.sqrt(wall.radius * wall.radius - u * u);
       const chord = 2 * Math.sqrt(wall.radius * wall.radius - u * u);
       const surface = origin.clone().addScaledVector(tangent, u).addScaledVector(vertical, v).addScaledVector(normal, -sag);
-      available = Math.min(available, Math.min(chord, nextSurface(surface)));
+      available = Math.min(available, Math.min(chord, nextSurface(surface)) - (rimSag - sag));
     }
   }
   return checkThreadInsert(spec, {
@@ -183,16 +197,18 @@ export function measureThreadInsert(face: ThreadInsertFace, spec: ThreadInsertSp
 }
 
 /**
- * The hole shape for the insert on the face: a cylinder in hole mode, its foot the insert's length inside the body, its
- * top a little (`HOLE_OVERSHOOT`) outside. Nothing is cut here: grouping it with the body does that.
+ * The hole shape for the insert on the face: a cylinder in hole mode, its foot the insert's length inside the body (on a
+ * round wall counted from the wall at the hole's rim), its top a little (`HOLE_OVERSHOOT`) outside. Nothing is cut here: grouping it with the body does that.
  */
 export function makeThreadInsertHole(face: ThreadInsertFace, spec: ThreadInsertSpec): WorkplaneShape {
   const asset = toolbarShapeAssets.find((entry) => entry.kind === "cylinder");
   if (!asset) throw new Error("The cylinder shape is missing");
   const { workplane } = face;
   const normal = vec3(workplane.normal).normalize();
-  const base = vec3(workplane.origin).addScaledVector(normal, -spec.L);
-  const height = spec.L + HOLE_OVERSHOOT;
+  // On a round wall the length counts from the wall at the hole's rim, which lies below the picked spot on the crown.
+  const length = spec.L + roundWallRimSag(face, spec.d3 / 2);
+  const base = vec3(workplane.origin).addScaledVector(normal, -length);
+  const height = length + HOLE_OVERSHOOT;
   const sizeName = spec.name === CUSTOM_THREAD_INSERT ? `Ø${spec.d3}` : spec.name;
   const made = makeShapeFromAsset(
     { ...asset, name: t("threadInsert.holeName", { size: sizeName }) },

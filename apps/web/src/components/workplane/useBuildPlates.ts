@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, type MutableRefObjec
 import { t } from "@/lib/i18n";
 import {
   packOntoPlates,
+  packedOnItsOwn,
   plateCenterX,
   plateCenterZ,
   plateCount,
@@ -195,8 +196,8 @@ export function useBuildPlates({
     const workspaceNow = workspaceRef.current;
     const selection = only ? [...only] : selectedIdsRef.current;
     const ids = new Set(selection.length ? selection : shapesRef.current.map((shape) => shape.id));
-    // Only solid, unlocked bodies are packed: notes, rulers and locked bodies stay and are not counted as moved.
-    const packableShapes = shapesRef.current.filter((shape) => ids.has(shape.id) && !isNonSolidShape(shape) && !shape.locked);
+    // Only solid, unlocked, visible bodies are packed: notes, rulers, locked or hidden bodies and loose holes are not counted as moved.
+    const packableShapes = shapesRef.current.filter((shape) => ids.has(shape.id) && packedOnItsOwn(shape));
     const packable = packableShapes.length;
     let startPlate = 0;
     if (selection.length > 0 && packable > 0) {
@@ -223,7 +224,7 @@ export function useBuildPlates({
     const afterWorkspace = { ...workspaceNow, plates: names };
     const leftOverSet = new Set(packed.leftOver);
     const movedPlates = [...new Set(packed.shapes
-      .filter((shape) => ids.has(shape.id) && !isNonSolidShape(shape) && !shape.locked && !leftOverSet.has(shape.id))
+      .filter((shape) => ids.has(shape.id) && packedOnItsOwn(shape) && !leftOverSet.has(shape.id))
       .map((shape) => plateOfShape(afterWorkspace, shape)))].sort((a, b) => a - b);
     const leftOver = (tooLarge > 0 ? ` ${t("status.platesArrangedLeftOver", { count: tooLarge })}` : "")
       + (noRoom > 0 ? ` ${t("status.platesArrangedNoRoom", { count: noRoom })}` : "");

@@ -315,14 +315,48 @@ function unionOf(runtime: ManifoldToplevel, solids: ManifoldSolid[], created: Di
   return union;
 }
 
+/** How far a cut's connectors may reach into each half along the normal, mm (Infinity: as far as the half goes). */
+export type SplitConnectorRoom = { above: number; below: number };
+
+/**
+ * The room for the connectors of the cut at `position` when the body is cut into pieces at all of `positions` (parallel
+ * planes, Discussion #2244): half the way to the next plane on either side, so the holes, grooves and recesses of two
+ * neighbouring cuts never reach into each other or through the next plane, and the preview, planning each plane on the
+ * whole body, finds what the split finds cutting the pieces one by one (Antigravity round 30, 6).
+ */
+export function splitConnectorRoom(position: number, positions: readonly number[]): SplitConnectorRoom {
+  let above = Infinity;
+  let below = Infinity;
+  for (const other of positions) {
+    const gap = other - position;
+    if (gap > 1e-9) above = Math.min(above, gap / 2);
+    else if (gap < -1e-9) below = Math.min(below, -gap / 2);
+  }
+  return { above, below };
+}
+
+/** A half cut back to its room: what lies further from the plane than `reach` along `towards` (+1 above, -1 below) is dropped. */
+function halfWithinRoom(half: ManifoldSolid, normal: readonly [number, number, number], position: number, reach: number, towards: 1 | -1, created: Disposable[]) {
+  if (!Number.isFinite(reach)) return half;
+  const length = Math.hypot(normal[0], normal[1], normal[2]) || 1;
+  const away: [number, number, number] = [(-towards * normal[0]) / length, (-towards * normal[1]) / length, (-towards * normal[2]) / length];
+  // Keeps the side `away` points to: towards * (n . x) <= towards * position + reach.
+  const trimmed = half.trimByPlane(away, -(towards * position + reach));
+  created.push(trimmed);
+  return trimmed;
+}
+
 /**
  * Where the connectors go on the cut face of these two halves (splitConnectors.ts), with those left out where a half is
  * too thin for its hole: a hole, a little wall beside it and a skin below its floor must lie in the half. A plug's peg
- * stands out of its half and needs only the face.
+ * stands out of its half and needs only the face. With `room` (a cut into several pieces) a half counts only as far as
+ * its room reaches.
  */
-export function planSplitConnectors(runtime: ManifoldToplevel, positive: ManifoldSolid, negative: ManifoldSolid, normal: readonly [number, number, number], position: number, options: SplitConnectorOptions, created: Disposable[]): SplitConnectorPlan {
+export function planSplitConnectors(runtime: ManifoldToplevel, wholePositive: ManifoldSolid, wholeNegative: ManifoldSolid, normal: readonly [number, number, number], position: number, options: SplitConnectorOptions, created: Disposable[], room?: SplitConnectorRoom): SplitConnectorPlan {
   const frame = splitPlaneFrame(normal);
-  const pieces = splitCutFacePieces(runtime, positive, negative, frame, position, created);
+  const pieces = splitCutFacePieces(runtime, wholePositive, wholeNegative, frame, position, created);
+  const positive = room ? halfWithinRoom(wholePositive, normal, position, room.above, 1, created) : wholePositive;
+  const negative = room ? halfWithinRoom(wholeNegative, normal, position, room.below, -1, created) : wholeNegative;
   if (options.kind === "dovetail") return planSplitDovetails(runtime, positive, frame, position, pieces, options, created);
   if (options.kind === "lip") return planSplitLips(runtime, positive, frame, position, pieces, options, created);
   const magnets = options.kind === "magnets";

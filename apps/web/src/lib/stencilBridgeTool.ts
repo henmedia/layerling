@@ -3,7 +3,7 @@ import { getManifoldRuntime, type ManifoldSolid } from "@/lib/editorMeshCore";
 import { createLocalId } from "@/lib/localIds";
 import { makeShapeFromAsset, toolbarShapeAssets } from "@/lib/shapeCatalog";
 import { stencilBridges } from "@/lib/stencilBridges";
-import { canonicalizeShape } from "@/lib/workplaneShapes";
+import { canonicalizeShape, shapeHasShapeDeform } from "@/lib/workplaneShapes";
 import type { WorkplaneShape } from "@/types/layerling";
 import type { CrossSection } from "manifold-3d";
 
@@ -85,6 +85,8 @@ export function stencilBridgeBase(selection: readonly WorkplaneShape[]): { base:
     const [shape] = selection;
     const plainGroup = (shape.groupOperation === undefined || shape.groupOperation === "group")
       && !shape.hole
+      // A twist, taper or bend of the group is in its mesh only: taken apart, its parts come out straight (round 30).
+      && !shapeHasShapeDeform(shape)
       && !shape.edgeTreatments?.length
       && !shape.cadBrep
       && !shape.surfaceTexture

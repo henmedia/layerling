@@ -2255,7 +2255,8 @@ export function withinExactProfileLimit<M extends { faces: { length: number } },
  * it encloses a positive volume. Display meshes are not always consistent -
  * the crescent's caps, for one, are wound the other way round from its walls.
  * `flip[i]` is -1 where triangle i runs inwards as stored, and `pieceVolume`
- * holds the volume of each connected piece.
+ * holds the volume of each connected piece. The walls of a closed cavity (a
+ * hollowed body, a hollow import) face into the cavity and count negative.
  */
 export function closedMeshFaceOrientation(vertices: ReadonlyArray<readonly [number, number, number]>, faces: ReadonlyArray<readonly [number, number, number]>) {
   let extent = 0;
@@ -2329,6 +2330,8 @@ export function closedMeshFaceOrientation(vertices: ReadonlyArray<readonly [numb
   const orientation = new Int8Array(faceCount);
   const pieceOf = new Int32Array(faceCount).fill(-1);
   const pieceVolume: number[] = [];
+  /** A piece every edge of which has exactly two faces: only such a shell can enclose a cavity or hold one. */
+  const pieceClosed: boolean[] = [];
   // Each face is put on the stack once, when it gets its orientation.
   const stack = new Int32Array(faceCount);
   for (let seed = 0; seed < faceCount; seed += 1) {
@@ -2339,6 +2342,7 @@ export function closedMeshFaceOrientation(vertices: ReadonlyArray<readonly [numb
     let height = 0;
     stack[height++] = seed;
     let piece = 0;
+    let closed = true;
     while (height > 0) {
       const current = stack[--height];
       piece += orientation[current] * signedVolume(current);
@@ -2350,6 +2354,7 @@ export function closedMeshFaceOrientation(vertices: ReadonlyArray<readonly [numb
         const slot = slotOf(a, b);
         const rest = edgeSecond[slot] === -1 ? undefined : more.get(slot);
         const around = 2 + (rest ? rest.length : 0);
+        if (edgeSecond[slot] === -1 || rest) closed = false;
         for (let place = 0; place < around; place += 1) {
           const neighbour = place === 0 ? edgeFirst[slot] : place === 1 ? edgeSecond[slot] : (rest as number[])[place - 2];
           if (neighbour < 0 || orientation[neighbour] !== 0) continue;
@@ -2363,13 +2368,109 @@ export function closedMeshFaceOrientation(vertices: ReadonlyArray<readonly [numb
       }
     }
     pieceVolume.push(piece);
+    pieceClosed.push(closed);
   }
+  const cavity = pieceVolume.length > 1 ? enclosedCavities(vertices, faces, orientation, pieceOf, pieceVolume, pieceClosed) : undefined;
   const flip = new Int8Array(faceCount);
-  for (let index = 0; index < faceCount; index += 1) flip[index] = pieceVolume[pieceOf[index]] < 0 ? -orientation[index] : orientation[index];
-  return { flip, pieceVolume: pieceVolume.map(Math.abs) };
+  // A cavity's triangles face into the cavity: its shell then encloses a negative volume.
+  for (let index = 0; index < faceCount; index += 1) {
+    const piece = pieceOf[index];
+    flip[index] = (pieceVolume[piece] < 0) !== (cavity?.[piece] ?? false) ? -orientation[index] : orientation[index];
+  }
+  return { flip, pieceVolume: pieceVolume.map((volume, piece) => (cavity?.[piece] ? -Math.abs(volume) : Math.abs(volume))) };
 }
 
-/** Volume enclosed by a closed triangle mesh whatever way its triangles are wound. */
+/** Above this many closed shells the cavity search is left out (it compares the shells in pairs). */
+const CAVITY_SEARCH_SHELL_LIMIT = 4000;
+
+/**
+ * Which pieces of a mesh are the walls of a closed cavity: a closed shell that lies inside an odd number of other
+ * closed shells and is wound against the shell right around it (as hollowed bodies, manifold results and hollow
+ * imports have them). A separate body merely placed inside another is wound the same way as it and stays a body.
+ * `orientation` and `pieceVolume` are the walk's: the faces turned to agree within each piece, and the volume they
+ * then enclose.
+ */
+function enclosedCavities(
+  vertices: ReadonlyArray<readonly [number, number, number]>,
+  faces: ReadonlyArray<readonly [number, number, number]>,
+  orientation: Int8Array,
+  pieceOf: Int32Array,
+  pieceVolume: number[],
+  pieceClosed: boolean[],
+) {
+  const pieceCount = pieceVolume.length;
+  const cavity = new Array<boolean>(pieceCount).fill(false);
+  const shells: number[] = [];
+  for (let piece = 0; piece < pieceCount; piece += 1) if (pieceClosed[piece] && pieceVolume[piece] !== 0) shells.push(piece);
+  if (shells.length < 2 || shells.length > CAVITY_SEARCH_SHELL_LIMIT) return cavity;
+  const bounds = new Float64Array(pieceCount * 6);
+  for (let piece = 0; piece < pieceCount; piece += 1) bounds.set([Infinity, Infinity, Infinity, -Infinity, -Infinity, -Infinity], piece * 6);
+  /** Which way each piece is wound as stored: + where most of its area runs the way the walk turned it to enclose a positive volume. */
+  const agreement = new Float64Array(pieceCount);
+  const firstFace = new Int32Array(pieceCount).fill(-1);
+  const facesOf = new Map<number, number[]>();
+  shells.forEach((piece) => facesOf.set(piece, []));
+  for (let index = 0; index < faces.length; index += 1) {
+    const piece = pieceOf[index];
+    const list = facesOf.get(piece);
+    if (!list) continue;
+    list.push(index);
+    if (firstFace[piece] === -1) firstFace[piece] = index;
+    const [a, b, c] = faces[index].map((corner) => vertices[corner]);
+    for (const point of [a, b, c]) {
+      for (let axis = 0; axis < 3; axis += 1) {
+        bounds[piece * 6 + axis] = Math.min(bounds[piece * 6 + axis], point[axis]);
+        bounds[piece * 6 + 3 + axis] = Math.max(bounds[piece * 6 + 3 + axis], point[axis]);
+      }
+    }
+    const ux = b[0] - a[0], uy = b[1] - a[1], uz = b[2] - a[2];
+    const vx = c[0] - a[0], vy = c[1] - a[1], vz = c[2] - a[2];
+    agreement[piece] += orientation[index] * Math.hypot(uy * vz - uz * vy, uz * vx - ux * vz, ux * vy - uy * vx);
+  }
+  /** +1 or -1: the sign of the volume the piece encloses wound as stored. */
+  const storedSign = (piece: number) => (pieceVolume[piece] < 0 ? -1 : 1) * (agreement[piece] < 0 ? -1 : 1);
+  const within = (inner: number, outer: number) => {
+    for (let axis = 0; axis < 3; axis += 1) {
+      if (bounds[inner * 6 + axis] < bounds[outer * 6 + axis] || bounds[inner * 6 + 3 + axis] > bounds[outer * 6 + 3 + axis]) return false;
+    }
+    return true;
+  };
+  /** Whether `point` lies inside the closed shell `piece`, by its winding number (solid angles summed). */
+  const inside = (point: readonly [number, number, number], piece: number) => {
+    let sum = 0;
+    for (const index of facesOf.get(piece) as number[]) {
+      const face = faces[index];
+      const a = vertices[face[0]];
+      const b = vertices[orientation[index] === 1 ? face[1] : face[2]];
+      const c = vertices[orientation[index] === 1 ? face[2] : face[1]];
+      const ax = a[0] - point[0], ay = a[1] - point[1], az = a[2] - point[2];
+      const bx = b[0] - point[0], by = b[1] - point[1], bz = b[2] - point[2];
+      const cx = c[0] - point[0], cy = c[1] - point[1], cz = c[2] - point[2];
+      const la = Math.hypot(ax, ay, az), lb = Math.hypot(bx, by, bz), lc = Math.hypot(cx, cy, cz);
+      const triple = ax * (by * cz - bz * cy) - ay * (bx * cz - bz * cx) + az * (bx * cy - by * cx);
+      const below = la * lb * lc + (ax * bx + ay * by + az * bz) * lc + (ax * cx + ay * cy + az * cz) * lb + (bx * cx + by * cy + bz * cz) * la;
+      sum += 2 * Math.atan2(triple, below);
+    }
+    return Math.abs(sum / (4 * Math.PI)) > 0.5;
+  };
+  for (const piece of shells) {
+    // The middle of the piece's first face stands for it: shells that are walls of one solid do not cross.
+    const face = faces[firstFace[piece]];
+    const point: [number, number, number] = [0, 1, 2].map((axis) => (vertices[face[0]][axis] + vertices[face[1]][axis] + vertices[face[2]][axis]) / 3) as [number, number, number];
+    let depth = 0;
+    let around = -1;
+    for (const other of shells) {
+      if (other === piece || !within(piece, other) || Math.abs(pieceVolume[other]) <= Math.abs(pieceVolume[piece])) continue;
+      if (!inside(point, other)) continue;
+      depth += 1;
+      if (around === -1 || Math.abs(pieceVolume[other]) < Math.abs(pieceVolume[around])) around = other;
+    }
+    cavity[piece] = depth % 2 === 1 && storedSign(piece) !== storedSign(around);
+  }
+  return cavity;
+}
+
+/** Volume enclosed by a closed triangle mesh whatever way its triangles are wound, closed cavities taken off. */
 export function closedMeshVolume(vertices: ReadonlyArray<readonly [number, number, number]>, faces: ReadonlyArray<readonly [number, number, number]>) {
   return closedMeshFaceOrientation(vertices, faces).pieceVolume.reduce((sum, volume) => sum + volume, 0);
 }

@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { importedMeshPlateReach, meshForShape } from "@/lib/editorMeshCore";
+import { forEachImportedMeshWorldPoint, meshForShape } from "@/lib/editorMeshCore";
 import { quaternionForShape } from "@/lib/geometryRotation";
 import { PRINTER_PRESETS, type PrinterPreset } from "@/lib/printerPresets.generated";
 import { extrudeTwistPivot, isNonSolidShape, mirrorSign, shapeDepth, shapeExtrudeDeformAt, shapeHasExtrudeDeform, shapeHasTaper, shapeTaperScaleAt, shapeWidth } from "@/lib/workplaneShapes";
@@ -117,6 +117,41 @@ export type BedOverhang = {
 /** A hair of tolerance, so a body placed exactly on the edge does not count. */
 const BED_EDGE_TOLERANCE = 0.01;
 
+/** Where a body's own mesh reaches, in the world: its box seen from above and up the height, and how far from the plate's middle. */
+type MeshExtent = { minX: number; maxX: number; minZ: number; maxZ: number; minY: number; maxY: number; reach: number };
+
+/**
+ * The body's mesh measured point by point, for when its turned box says it does not fit: the box round a turned body
+ * reaches past its corners long before the body does (a cylinder as wide as the plate turned 45 degrees about the
+ * vertical, a tilted ball). An imported mesh is read in place; a million triangles took seconds and a gigabyte through
+ * meshForShape. Null when there is no mesh to measure, and the box stands.
+ */
+function measuredMeshExtent(shape: WorkplaneShape): MeshExtent | null {
+  const extent: MeshExtent = { minX: Infinity, maxX: -Infinity, minZ: Infinity, maxZ: -Infinity, minY: Infinity, maxY: -Infinity, reach: 0 };
+  let reachSquared = 0;
+  const visit = (x: number, y: number, z: number) => {
+    if (x < extent.minX) extent.minX = x;
+    if (x > extent.maxX) extent.maxX = x;
+    if (z < extent.minZ) extent.minZ = z;
+    if (z > extent.maxZ) extent.maxZ = z;
+    if (y < extent.minY) extent.minY = y;
+    if (y > extent.maxY) extent.maxY = y;
+    const distance = x * x + z * z;
+    if (distance > reachSquared) reachSquared = distance;
+  };
+  try {
+    if (!forEachImportedMeshWorldPoint(shape, visit)) {
+      const { vertices } = meshForShape(shape);
+      for (const [x, y, z] of vertices) visit(x, y, z);
+    }
+  } catch {
+    return null;
+  }
+  if (!Number.isFinite(extent.minX)) return null;
+  extent.reach = Math.sqrt(reachSquared);
+  return extent;
+}
+
 /**
  * The bodies that do not fit a printer of `width` x `depth` x `height`: past
  * the plate, centred on the workplane origin as the grid is, or taller than
@@ -124,25 +159,59 @@ const BED_EDGE_TOLERANCE = 0.01;
  * slicer sets the model down on the plate anyway - a design that floats or
  * sinks a little is not too tall for that. Holes, hidden bodies and rulers are
  * not printed, so they never count. A `round` plate (a delta printer's, #1024)
- * is a circle `width` across.
+ * is a circle `width` across. The turned box comes first; a body whose box does
+ * not fit is measured again on its own mesh (round 30), on a square plate too.
  */
 export function bedOverhangs(shapes: readonly WorkplaneShape[], width: number, depth: number, height?: number, round = false): BedOverhang[] {
   const halfWidth = width / 2;
   const halfDepth = depth / 2;
   const printed = shapes.filter((shape) => !shape.hole && !shape.hidden && !isNonSolidShape(shape));
   const vertical = new Map(printed.map((shape) => [shape, shapeVerticalExtent(shape)]));
-  const base = Math.min(...[...vertical.values()].map((extent) => extent.minY));
+  const measured = new Map<WorkplaneShape, MeshExtent | null>();
+  const meshOf = (shape: WorkplaneShape) => {
+    if (!measured.has(shape)) measured.set(shape, measuredMeshExtent(shape));
+    return measured.get(shape) ?? null;
+  };
+  const boxBase = Math.min(...[...vertical.values()].map((extent) => extent.minY));
+  // The lowest point really printed, found only when some body's box is too tall: the boxes reach lower than the
+  // bodies, so only bodies whose box starts below the lowest mesh found so far are measured.
+  let meshBase: number | null = null;
+  const lowestPrinted = () => {
+    if (meshBase !== null) return meshBase;
+    let lowest = Infinity;
+    for (const shape of [...printed].sort((a, b) => (vertical.get(a)?.minY ?? 0) - (vertical.get(b)?.minY ?? 0))) {
+      const boxLow = vertical.get(shape)?.minY ?? 0;
+      if (boxLow >= lowest) break;
+      lowest = Math.min(lowest, turnedAtASlant(shape) ? (meshOf(shape)?.minY ?? boxLow) : boxLow);
+    }
+    meshBase = Number.isFinite(lowest) ? lowest : boxBase;
+    return meshBase;
+  };
+  const sidesOf = (box: { minX: number; maxX: number; minZ: number; maxZ: number }) => ({
+    left: Math.max(0, -halfWidth - box.minX),
+    right: Math.max(0, box.maxX - halfWidth),
+    back: Math.max(0, -halfDepth - box.minZ),
+    front: Math.max(0, box.maxZ - halfDepth),
+  });
   const overhangs: BedOverhang[] = [];
   for (const shape of printed) {
     const footprint = shapeBedFootprint(shape);
-    const sides = round ? { left: 0, right: 0, back: 0, front: 0 } : {
-      left: Math.max(0, -halfWidth - footprint.minX),
-      right: Math.max(0, footprint.maxX - halfWidth),
-      back: Math.max(0, -halfDepth - footprint.minZ),
-      front: Math.max(0, footprint.maxZ - halfDepth),
-    };
-    const edge = round ? Math.max(0, roundBedReach(shape, footprint, halfWidth) - halfWidth) : 0;
-    const top = height ? Math.max(0, (vertical.get(shape)?.maxY ?? 0) - base - height) : 0;
+    let sides = round ? { left: 0, right: 0, back: 0, front: 0 } : sidesOf(footprint);
+    let edge = round ? Math.max(0, roundBedReach(footprint) - halfWidth) : 0;
+    let top = height ? Math.max(0, (vertical.get(shape)?.maxY ?? 0) - boxBase - height) : 0;
+    // An upright body turned by quarters fills its box out to its sides on a square plate: only a round plate, or a
+    // body turned at a slant, can gain from its mesh, which is costly to measure on a large one.
+    if (Math.max(sides.left, sides.right, sides.back, sides.front, edge, top) > BED_EDGE_TOLERANCE && (round || turnedAtASlant(shape))) {
+      const mesh = meshOf(shape);
+      if (mesh) {
+        if (!round) {
+          const tight = sidesOf(mesh);
+          sides = { left: Math.min(sides.left, tight.left), right: Math.min(sides.right, tight.right), back: Math.min(sides.back, tight.back), front: Math.min(sides.front, tight.front) };
+        }
+        if (round) edge = Math.min(edge, Math.max(0, mesh.reach - halfWidth));
+        if (height && top > BED_EDGE_TOLERANCE) top = Math.min(top, Math.max(0, mesh.maxY - lowestPrinted() - height));
+      }
+    }
     if (Math.max(sides.left, sides.right, sides.back, sides.front, edge, top) > BED_EDGE_TOLERANCE) {
       overhangs.push({ shape, ...sides, edge, top });
     }
@@ -150,26 +219,15 @@ export function bedOverhangs(shapes: readonly WorkplaneShape[], width: number, d
   return overhangs;
 }
 
-/**
- * How far from the plate's middle a body reaches, seen from above, for a round plate (#1024). The box round it reaches
- * past the circle with its corners long before a round body does - a cylinder as wide as the plate would never fit -
- * so a box that does not fit is measured again on the body's own mesh, and the box stands only when there is none.
- */
-function roundBedReach(shape: WorkplaneShape, footprint: BedFootprint, radius: number) {
-  const box = Math.max(...[footprint.minX, footprint.maxX].flatMap((x) => [footprint.minZ, footprint.maxZ].map((z) => Math.hypot(x, z))));
-  if (box <= radius + BED_EDGE_TOLERANCE) return box;
-  try {
-    // An imported mesh is read in place; a million triangles took seconds and a gigabyte through meshForShape.
-    const direct = importedMeshPlateReach(shape);
-    if (direct !== null) return Math.min(box, direct);
-    const { vertices } = meshForShape(shape);
-    if (!vertices.length) return box;
-    let reach = 0;
-    for (const [x, , z] of vertices) reach = Math.max(reach, Math.hypot(x, z));
-    return Math.min(box, reach);
-  } catch {
-    return box;
-  }
+/** Whether a body is turned other than by quarter turns, so its turned box reaches past its own corners. */
+function turnedAtASlant(shape: WorkplaneShape) {
+  const off = (degrees: number | undefined) => Math.abs((((degrees ?? 0) % 90) + 90) % 90) > 1e-6 && Math.abs((((degrees ?? 0) % 90) + 90) % 90 - 90) > 1e-6;
+  return off(shape.rotation) || off(shape.rotationX) || off(shape.rotationZ);
+}
+
+/** How far from the plate's middle a body's turned box reaches, seen from above, for a round plate (#1024). */
+function roundBedReach(footprint: BedFootprint) {
+  return Math.max(...[footprint.minX, footprint.maxX].flatMap((x) => [footprint.minZ, footprint.maxZ].map((z) => Math.hypot(x, z))));
 }
 
 /**

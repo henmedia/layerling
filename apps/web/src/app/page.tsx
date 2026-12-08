@@ -114,6 +114,7 @@ import { removeDesignStorage } from "@/lib/designStorageCleanup";
 import { deleteDesignThumbnail, loadDesignThumbnails, saveDesignThumbnail } from "@/lib/designThumbnailStore";
 import { DEFAULT_SNAP_GRID, DEFAULT_WORKPLANE_WORKSPACE, normalizeSnapGrid, normalizeWorkspaceSettings, readWorkspaceDefault, workplaneSettingsFingerprint } from "@/lib/workplaneSettings";
 import type { GridSize, ProjectAsset, ProjectAttachment, WorkplaneShape, WorkplaneWorkspaceSettings } from "@/types/layerling";
+import { attachmentsFingerprint } from "@/lib/projectAttachments";
 import { useHeightColoursQuestion } from "@/components/HeightColoursQuestion";
 
 type AppView = "dashboard" | "editor";
@@ -480,11 +481,15 @@ function projectShapeCacheEntry(
   };
 }
 
-/** What a version of a design holds - bodies and notes; saving, opening and restoring change its times, not this. */
-function designContentFingerprint(entry: { shapes: WorkplaneShape[]; history?: ProjectShapeCacheEntry["history"]; historyIndex?: number }) {
+/**
+ * What a version of a design holds - bodies, notes and attached files; saving, opening and restoring change its times,
+ * not this. The files count as the server save counts them: a backup with other files is not the same design
+ * (Antigravity round 30).
+ */
+function designContentFingerprint(entry: { shapes: WorkplaneShape[]; history?: ProjectShapeCacheEntry["history"]; historyIndex?: number; attachments?: readonly ProjectAttachment[] }) {
   const hydrated = projectShapeCacheEntry(0, entry.shapes, entry.history, entry.historyIndex);
   if (!editorHistoryLoaded) throw new Error("The history rules are not loaded.");
-  return editorHistoryLoaded.projectSceneFingerprint(hydrated.shapes, notesForHistoryIndex(hydrated.history, hydrated.historyIndex));
+  return editorHistoryLoaded.projectSceneFingerprint(hydrated.shapes, notesForHistoryIndex(hydrated.history, hydrated.historyIndex)) + attachmentsFingerprint(entry.attachments ?? []);
 }
 
 // Windows that open on a click come when they are first opened, not with the start page: the settings alone
@@ -2773,13 +2778,15 @@ export default function Home() {
     }
   }, [projects, refreshSharedProjects]);
 
-  const saveActiveProjectToShared = useCallback(async ({ exportName, bytes, thumbnailDataUrl, targetFileName }: { exportName: string; bytes: Uint8Array; thumbnailDataUrl: string; targetFileName?: string }) => {
+  const saveActiveProjectToShared = useCallback(async ({ exportName, bytes, thumbnailDataUrl, targetFileName, detached }: { exportName: string; bytes: Uint8Array; thumbnailDataUrl: string; targetFileName?: string; detached?: boolean }) => {
     const activeProject = projects.find((project) => project.id === activeProjectId);
     if (!activeProject) throw new Error(t("status.sharedNoProject"));
+    // An earlier state from the History view goes into a new file only: never over the design's own server file, and
+    // the design stays tied to that one (Antigravity round 30).
     const { fileName, saveBackToSource } = sharedProjectSaveTarget({
       projectName: activeProject.name,
       exportName,
-      binding: activeProject.sharedProject,
+      binding: detached ? undefined : activeProject.sharedProject,
       targetFileName,
     });
     // Back into its own folder, or into the one currently open in the store.
@@ -2815,7 +2822,7 @@ export default function Home() {
       throw failure;
     }
     const savedProject = payload.project;
-    setProjects((current) => current.map((project) => project.id === activeProject.id
+    if (!detached) setProjects((current) => current.map((project) => project.id === activeProject.id
       ? { ...project, sharedProject: { fileName: savedProject.fileName, revision: savedProject.revision, path: savedProject.path ?? targetPath } }
       : project));
     await refreshSharedProjects();

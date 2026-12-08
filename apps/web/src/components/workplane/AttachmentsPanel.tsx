@@ -110,6 +110,9 @@ export function AttachmentsPanel({
   const [renameDraft, setRenameDraft] = useState<string | null>(null);
   /** The id of the attachment whose row asks "Remove?", if any. */
   const [confirmRemove, setConfirmRemove] = useState<string | null>(null);
+  /** True while a settled file is being made into an attachment: the prompt waits, so the next file sees its change. */
+  const [settling, setSettling] = useState(false);
+  const settlingRef = useRef(false);
 
   /**
    * What happens when files are chosen. Each is read and checked in turn:
@@ -161,11 +164,18 @@ export function AttachmentsPanel({
    * checked as the other type it has become.
    */
   const settle = async (action: "replace" | "rename" | "leave", name = "") => {
-    const [file, ...rest] = waiting;
-    if (!file) return;
-    setWaiting(rest);
+    const file = waiting[0];
+    // One at a time (Antigravity round 30): the next file's prompt showed while this one was still being hashed, and
+    // a second answer then made its change from the list without this one, which it overwrote.
+    if (!file || settlingRef.current) return;
+    const done = () => setWaiting((current) => (current[0] === file ? current.slice(1) : current.filter((each) => each !== file)));
     setRenameDraft(null);
-    if (action === "leave") return;
+    if (action === "leave") {
+      done();
+      return;
+    }
+    settlingRef.current = true;
+    setSettling(true);
     try {
       const wanted = action === "rename" ? name : file.name;
       // A replaced file keeps the name it has in the design, whatever case the new one was written in.
@@ -173,8 +183,15 @@ export function AttachmentsPanel({
       const attachment = await projectAttachmentFromBytes(attached?.name ?? wanted, file.bytes);
       onChange(attached ? withAttachmentReplaced(attachments, attached.id, attachment) : withAttachmentAdded(attachments, attachment));
       onNotice(t(attached ? "attachments.replaced" : "attachments.added", { name: attachment.name }));
+      // Off the queue only now, so the next prompt is answered with the list this change made.
+      done();
     } catch (error) {
+      // Refused (too large for what is left, too many files, a name of a type not taken): the file stays at the
+      // front, so it can be given another name or left.
       onNotice(error instanceof AttachmentError ? problemText(error.problem, error.fileName) : t("attachments.readFailed", { name: file.name }));
+    } finally {
+      settlingRef.current = false;
+      setSettling(false);
     }
   };
 
@@ -228,9 +245,9 @@ export function AttachmentsPanel({
           </p>
           {renameDraft === null ? (
             <div className="attachment-clash-actions">
-              <button type="button" className="my-shape-tile-action danger" onClick={() => void settle("replace")}>{t("attachments.replace")}</button>
-              <button type="button" className="my-shape-tile-action" onClick={() => setRenameDraft(freeAttachmentName(attachments, front.name))}>{t("common.rename")}</button>
-              <button type="button" className="my-shape-tile-action" aria-label={t("common.cancel")} title={t("common.cancel")} onClick={() => void settle("leave")}>
+              <button type="button" className="my-shape-tile-action danger" disabled={settling} onClick={() => void settle("replace")}>{t("attachments.replace")}</button>
+              <button type="button" className="my-shape-tile-action" disabled={settling} onClick={() => setRenameDraft(freeAttachmentName(attachments, front.name))}>{t("common.rename")}</button>
+              <button type="button" className="my-shape-tile-action" aria-label={t("common.cancel")} title={t("common.cancel")} disabled={settling} onClick={() => void settle("leave")}>
                 <X aria-hidden="true" />
               </button>
             </div>
@@ -244,7 +261,7 @@ export function AttachmentsPanel({
                 title={renameProblem ? problemText(renameProblem, draftName) : undefined}
                 onChange={(event) => setRenameDraft(event.currentTarget.value)}
               />
-              <button type="submit" className="my-shape-tile-action" aria-label={t("common.rename")} title={t("common.rename")} disabled={Boolean(renameProblem)}>
+              <button type="submit" className="my-shape-tile-action" aria-label={t("common.rename")} title={t("common.rename")} disabled={settling || Boolean(renameProblem)}>
                 <Check aria-hidden="true" />
               </button>
               <button type="button" className="my-shape-tile-action" aria-label={t("common.cancel")} title={t("common.cancel")} onClick={() => setRenameDraft(null)}>

@@ -19,7 +19,7 @@ import { gridfinityLabelColor, gridfinityLetterMeshes } from "@/lib/gridfinityLe
 import { acceleratedRaycast, computeBoundsTree } from "three-mesh-bvh";
 import { findPatternPeriod, patternCopies, PATTERN_PERIOD_MIN, type StretchFill, type StretchOptions } from "@/lib/stretchPattern";
 import { groupCanKeepParts, groupedContentScale, groupedPartSizeScale, scaleGroupedVertices, type GroupPartPlacement } from "@/lib/groupScale";
-import { applySplitConnectors, dovetailSizeOf, dropSplitSlivers, lipOutlines, planSplitConnectors, splitByPlaneClearOfFaces, unionSplitManifoldComponents } from "@/lib/manifoldSplit";
+import { applySplitConnectors, dovetailSizeOf, dropSplitSlivers, lipOutlines, planSplitConnectors, splitByPlaneClearOfFaces, splitConnectorRoom, unionSplitManifoldComponents, type SplitConnectorRoom } from "@/lib/manifoldSplit";
 import { cutMeshAlongPaint, paintedWorldMesh } from "@/lib/paintMesh";
 import { addConnectorTallies, NO_CONNECTORS, splitFramePoint, tongueOutlines, type SplitConnectorKind, type SplitConnectorOptions, type SplitConnectorTally, type SplitTongueOutline } from "@/lib/splitConnectors";
 import { splitAxisLabel, splitPlaneIntersectsPoints, splitShapeFromWorldPositions, type ModelSplitPlane } from "@/lib/modelSplit";
@@ -982,7 +982,11 @@ function shapesToManifoldUnion(runtime: ManifoldToplevel, shapes: WorkplaneShape
   return union.status() === "NoError" && union.numTri() > 0 ? union : null;
 }
 
-type SplitPlaneArgs = Pick<ModelSplitPlane, "axis" | "normal" | "position">;
+/**
+ * A plane to cut with; `connectorRoom` when it is one of several (splitShapesIntoPieces, the Split panel's preview), how far
+ * its connectors may reach into each half (splitConnectorRoom).
+ */
+type SplitPlaneArgs = Pick<ModelSplitPlane, "axis" | "normal" | "position"> & { connectorRoom?: SplitConnectorRoom };
 
 /**
  * The two halves of a shape's solid, cut by the plane with the skins of no thickness dropped, and the solid they were cut
@@ -1037,7 +1041,7 @@ export async function splitShapeByPlane(shape: WorkplaneShape, plane: SplitPlane
     let pins: ManifoldSolid | null = null;
     let tally: SplitConnectorTally | null = null;
     if (connectors && connectors.kind !== "none" && !shape.hole) {
-      const plan = planSplitConnectors(runtime, positive, negative, plane.normal, plane.position, connectors, created);
+      const plan = planSplitConnectors(runtime, positive, negative, plane.normal, plane.position, connectors, created, plane.connectorRoom);
       ({ positive, negative, pins } = applySplitConnectors(runtime, positive, negative, plan, connectors, halves.solid.boundingBox(), created));
       tally = plan.tally;
       if (positive.status() !== "NoError" || negative.status() !== "NoError" || positive.numTri() < 1 || negative.numTri() < 1) {
@@ -1310,7 +1314,7 @@ export async function previewSplitConnectors(targets: readonly WorkplaneShape[],
     try {
       const halves = await splitShapeHalves(shape, plane, created);
       if ("error" in halves) continue;
-      const plan = planSplitConnectors(halves.runtime, halves.positive, halves.negative, plane.normal, plane.position, connectors, created);
+      const plan = planSplitConnectors(halves.runtime, halves.positive, halves.negative, plane.normal, plane.position, connectors, created, plane.connectorRoom);
       tally = addConnectorTallies(tally, plan.tally);
       points.push(...plan.points.map((point) => splitFramePoint(plan.frame, point, plan.position)));
       tongues.push(...plan.tongues.flatMap((tongue) => tongueOutlines(plan.frame, plan.position, tongue, { ...connectors, ...dovetailSizeOf(plan) })));
@@ -1631,12 +1635,24 @@ export async function splitShapesByPlane(
 }
 
 /**
+ * The planes of a cut into several pieces, each with the room its connectors have (splitConnectorRoom); a single plane
+ * as it is. The split (splitShapesIntoPieces) and the Split panel's connector preview both plane with these.
+ */
+export function withSplitConnectorRooms<T extends SplitPlaneArgs>(planes: readonly T[]): T[] {
+  if (planes.length < 2) return [...planes];
+  const positions = planes.map((plane) => plane.position);
+  return planes.map((plane) => ({ ...plane, connectorRoom: splitConnectorRoom(plane.position, positions) }));
+}
+
+/**
  * Cuts the targets into pieces with several parallel planes (Discussion #2244), the lowest plane first: each cut takes
  * the side its plane's normal points to on to the next plane and leaves the other side as a finished piece, so a loose
  * part a cut makes (the dowels) is never cut again, and a target one plane misses waits for the next. `runCut` makes one
  * cut of a list of targets, as `splitShapesByPlane` does. The pieces of each target are named after it and counted
  * along the normal, "Box (1/4)" to "Box (4/4)"; the dowels follow them. Nothing is committed in between, so the caller
- * makes it one undo step.
+ * makes it one undo step. Each plane goes to `runCut` with its `connectorRoom` (splitConnectorRoom): its connectors reach
+ * at most half way to the next plane, so a hole never runs through the next cut or into the next cut's holes, and the
+ * preview (withSplitConnectorRooms) shows what is made.
  */
 export async function splitShapesIntoPieces(
   targets: readonly WorkplaneShape[],
@@ -1649,7 +1665,7 @@ export async function splitShapesIntoPieces(
   const loose = new Map<string, WorkplaneShape[]>();
   let closedHoles = 0;
   let tally: SplitConnectorTally | undefined;
-  for (const plane of planes) {
+  for (const plane of withSplitConnectorRooms(planes)) {
     if (!pending.length) break;
     const outcome = await runCut(pending.map((entry) => entry.shape), plane);
     if (outcome.status !== "done") {

@@ -102,7 +102,7 @@ export function exportNameWithoutEnding(name: string, format: "stl" | "3mf") {
  * linked to an STL or 3MF file already. Without this the name field did nothing once the first STL had
  * been saved: every later export went into the linked file, whatever was typed (a model and its
  * liner exported one after the other ended up in the same file - reported by mail, 15.10.2026). The name the window starts
- * with, the project name, and the name of the linked file itself keep writing into the link.
+ * with, the project name (while the link was made for the project), and the name of the linked file itself keep writing into the link.
  * When the save picker shortened the suggested name (#2345) and the user kept that suggestion,
  * `linkedRequestedName` lets the unshortened name still match the link without overriding a custom dialog rename.
  */
@@ -121,7 +121,11 @@ export function exportNameAsksForNewFile(
   const matchesShortenedRequest = requested !== null
     && linkedLower === shortenPickerFileName(requested).toLowerCase()
     && typed === requested.toLowerCase();
-  return typed !== fileOf(projectName).toLowerCase()
+  // The project name only keeps writing into a link that was made for the project: after a single part or
+  // plate went into "Pin.3mf", the whole design under its own name must not silently overwrite that file.
+  const projectFile = fileOf(projectName).toLowerCase();
+  const linkIsTheProjects = requested === null || requested.toLowerCase() === projectFile;
+  return !(typed === projectFile && linkIsTheProjects)
     && typed !== linkedLower
     && !matchesShortenedRequest;
 }

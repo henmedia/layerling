@@ -8082,6 +8082,13 @@ export function WorkplaneViewport({
         return;
       }
       emptyPressRef.current = null;
+      // A body or a selection box dragged by another pointer that is still down (the mouse or the pen, while a palm
+      // touches the view) is not ended or taken over by this one. A second finger on a drag a finger makes still hands
+      // the view to the camera (Antigravity, round 30).
+      const heldPointer = (id: number) => pointersHeldRef.current.has(id);
+      const foreignDragHeld = [dragRef.current, marqueeRef.current].some((drag) => drag
+        && !pointerOwnsDrag(drag, event.pointerId, heldPointer)
+        && !(event.pointerType === "touch" && touchPointersRef.current.has(drag.pointerId)));
       // Ein Finger ist fuer den Browser die linke Taste. Ab dem zweiten gehoert
       // die Flaeche der Kamera - und solange das so ist, wird nichts
       // ausgewaehlt, auch nicht vom nachgereichten Zeigerdruck, der hier
@@ -8107,7 +8114,7 @@ export function WorkplaneViewport({
         const wantsCamera = touchPointersRef.current.size >= 2 || touchRotateRef.current;
         // Wer gerade an einem Anfasser zieht, meint auch das - dann bleibt
         // alles, wie es ist.
-        if (wantsCamera && !transformRef.current && !splitDragRef.current) {
+        if (wantsCamera && !transformRef.current && !splitDragRef.current && !foreignDragHeld) {
           cancelGestureForCamera();
           cameraTouchRef.current = true;
           if (!touchMultiSelectActiveRef.current) updateTouchMultiSelectVisible(false);
@@ -8117,7 +8124,7 @@ export function WorkplaneViewport({
       }
       // While a handle or the split plane is dragged, another finger or the pen on the view does nothing: it neither
       // turns the view nor clears the selection under the drag (Antigravity, round 28).
-      if (!pointerOwnsDrag(transformRef.current, event.pointerId, (id) => pointersHeldRef.current.has(id)) || !pointerOwnsDrag(splitDragRef.current, event.pointerId, (id) => pointersHeldRef.current.has(id))) return;
+      if (!pointerOwnsDrag(transformRef.current, event.pointerId, heldPointer) || !pointerOwnsDrag(splitDragRef.current, event.pointerId, heldPointer) || foreignDragHeld) return;
       // The right button turns the view; only a press that stayed within a few
       // pixels and was not ended by the hanging-drag guard opens the menu
       // (finishDrag, #2507). A pen's barrel button reports as button 2 of a

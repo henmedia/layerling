@@ -56,6 +56,8 @@ export type LayerCheckOptions = {
    * the build volume on the plate it stands on, not all plates side by side (round 23). Null or one: the design is one plate.
    */
   plateCenters?: Array<[number, number]> | null;
+  /** The plate is a circle `width` across (a delta printer's, #1024): a part fits when the circle round its footprint does (round 30). */
+  round?: boolean;
 };
 
 export const LAYER_CHECK_DEFAULTS: LayerCheckOptions = {
@@ -108,7 +110,71 @@ export function normalizeLayerCheckOptions(given: Partial<Record<keyof LayerChec
     plateCenters: Array.isArray(given.plateCenters) && given.plateCenters.length > 1
       && given.plateCenters.every((center) => Array.isArray(center) && center.length === 2 && center.every((value) => typeof value === "number" && Number.isFinite(value)))
       ? (given.plateCenters as Array<[number, number]>) : null,
+    round: given.round === true,
   };
+}
+
+/**
+ * The diameter of the smallest circle round points `xy` (x, y, x, y, ...): their hull first, then Welzl's walk over
+ * it in a shuffled order. Where a part stands on a round plate does not count, as for a square one: whether it fits.
+ */
+export function enclosingCircleDiameter(xy: ArrayLike<number>) {
+  const points: Array<[number, number]> = [];
+  for (let index = 0; index + 1 < xy.length; index += 2) points.push([xy[index], xy[index + 1]]);
+  if (points.length < 2) return 0;
+  // The convex hull (monotone chain): only its corners can touch the circle.
+  points.sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+  const cross = (o: [number, number], a: [number, number], b: [number, number]) => (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]);
+  const lower: Array<[number, number]> = [];
+  for (const point of points) {
+    while (lower.length >= 2 && cross(lower[lower.length - 2], lower[lower.length - 1], point) <= 0) lower.pop();
+    lower.push(point);
+  }
+  const upper: Array<[number, number]> = [];
+  for (let index = points.length - 1; index >= 0; index -= 1) {
+    const point = points[index];
+    while (upper.length >= 2 && cross(upper[upper.length - 2], upper[upper.length - 1], point) <= 0) upper.pop();
+    upper.push(point);
+  }
+  const hull = [...lower.slice(0, -1), ...upper.slice(0, -1)];
+  if (hull.length < 2) return 0;
+  // A fixed shuffle, so the same part always measures the same.
+  let seed = 1;
+  for (let index = hull.length - 1; index > 0; index -= 1) {
+    seed = (seed * 16807) % 2147483647;
+    const other = seed % (index + 1);
+    [hull[index], hull[other]] = [hull[other], hull[index]];
+  }
+  type Circle = { x: number; y: number; r: number };
+  const EPS = 1e-7;
+  const inside = (c: Circle, p: [number, number]) => Math.hypot(p[0] - c.x, p[1] - c.y) <= c.r + EPS;
+  const fromTwo = (a: [number, number], b: [number, number]): Circle => ({ x: (a[0] + b[0]) / 2, y: (a[1] + b[1]) / 2, r: Math.hypot(a[0] - b[0], a[1] - b[1]) / 2 });
+  const fromThree = (a: [number, number], b: [number, number], c: [number, number]): Circle => {
+    const d = 2 * (a[0] * (b[1] - c[1]) + b[0] * (c[1] - a[1]) + c[0] * (a[1] - b[1]));
+    if (Math.abs(d) < 1e-12) {
+      // In a line: the two farthest apart.
+      return [fromTwo(a, b), fromTwo(a, c), fromTwo(b, c)].reduce((best, next) => (next.r > best.r ? next : best));
+    }
+    const a2 = a[0] * a[0] + a[1] * a[1];
+    const b2 = b[0] * b[0] + b[1] * b[1];
+    const c2 = c[0] * c[0] + c[1] * c[1];
+    const x = (a2 * (b[1] - c[1]) + b2 * (c[1] - a[1]) + c2 * (a[1] - b[1])) / d;
+    const y = (a2 * (c[0] - b[0]) + b2 * (a[0] - c[0]) + c2 * (b[0] - a[0])) / d;
+    return { x, y, r: Math.hypot(a[0] - x, a[1] - y) };
+  };
+  let circle: Circle = { x: hull[0][0], y: hull[0][1], r: 0 };
+  for (let i = 1; i < hull.length; i += 1) {
+    if (inside(circle, hull[i])) continue;
+    circle = { x: hull[i][0], y: hull[i][1], r: 0 };
+    for (let j = 0; j < i; j += 1) {
+      if (inside(circle, hull[j])) continue;
+      circle = fromTwo(hull[i], hull[j]);
+      for (let k = 0; k < j; k += 1) {
+        if (!inside(circle, hull[k])) circle = fromThree(hull[i], hull[j], hull[k]);
+      }
+    }
+  }
+  return circle.r * 2;
 }
 
 /** The thinnest wall that prints well: the one asked for, or two lines of the nozzle. */
@@ -349,15 +415,41 @@ export function checkLayersOfSolid(
         }
         prints = [...byPlate.values()];
       }
+      // On a round plate the footprint's corners count, from the body's own points (round 30): the box of a part as
+      // wide as the plate's square reaches past the circle at its corners.
+      let corners: Float32Array | null = null;
+      if (options.round) {
+        const mesh = up.getMesh();
+        const count = mesh.vertProperties.length / mesh.numProp;
+        corners = new Float32Array(count * 2);
+        for (let index = 0; index < count; index += 1) {
+          corners[index * 2] = mesh.vertProperties[index * mesh.numProp];
+          corners[index * 2 + 1] = mesh.vertProperties[index * mesh.numProp + 1];
+        }
+      }
+      const footprintDiameter = (print: Bounds) => {
+        if (!corners) return 0;
+        if (prints.length === 1) return enclosingCircleDiameter(corners);
+        const within: number[] = [];
+        for (let index = 0; index + 1 < corners.length; index += 2) {
+          const x = corners[index];
+          const y = corners[index + 1];
+          if (x >= print.min[0] - 1e-6 && x <= print.max[0] + 1e-6 && y >= print.min[1] - 1e-6 && y <= print.max[1] + 1e-6) within.push(x, y);
+        }
+        return enclosingCircleDiameter(within);
+      };
       for (const print of prints) {
         const [a0, b0, c0] = print.min;
         const [a1, b1, c1] = print.max;
         const size = [a1 - a0, b1 - b0, c1 - Math.max(0, c0)];
+        const across = options.round ? footprintDiameter(print) : 0;
         // Turned a quarter on the plate it may still fit.
-        const fits = size[2] <= height + 1e-6 && ((size[0] <= width + 1e-6 && size[1] <= depth + 1e-6) || (size[0] <= depth + 1e-6 && size[1] <= width + 1e-6));
+        const fits = size[2] <= height + 1e-6 && (options.round
+          ? across <= width + 1e-6
+          : (size[0] <= width + 1e-6 && size[1] <= depth + 1e-6) || (size[0] <= depth + 1e-6 && size[1] <= width + 1e-6));
         if (!fits) {
           add({
-            kind: "tooLarge", level: "problem", areaMm2: 0, value: Math.max(size[0] / width, size[1] / depth, size[2] / height) * 100, unit: "percent",
+            kind: "tooLarge", level: "problem", areaMm2: 0, value: (options.round ? Math.max(across / width, size[2] / height) : Math.max(size[0] / width, size[1] / depth, size[2] / height)) * 100, unit: "percent",
             point: scenePoint((a0 + a1) / 2, (b0 + b1) / 2, (c0 + c1) / 2), box: { min: [a0, c0, -b1], max: [a1, c1, -b0] },
           });
         }

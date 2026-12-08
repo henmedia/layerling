@@ -1,4 +1,4 @@
-import { bedOverhangs, shapeBedFootprint, type BedOverhang } from "@/lib/printBed";
+import { bedOverhangs, shapeBedFootprint, type BedFootprint, type BedOverhang } from "@/lib/printBed";
 import { isNonSolidShape, normalizeDegrees } from "@/lib/workplaneShapes";
 import type { WorkplaneShape, WorkplaneWorkspaceSettings } from "@/types/layerling";
 import { MAX_BUILD_PLATES, MAX_PLATE_NAME_LENGTH, normalizePlateNames, normalizePlatesPerRow } from "@/lib/buildPlateNames";
@@ -338,6 +338,14 @@ export function shapesAfterPlateResize(before: PlateWorkspace, after: PlateWorks
   });
 }
 
+/**
+ * Whether Arrange on plates packs a body as a part of its own: not a locked one (Lock), not a hidden one (it is not
+ * printed) and not a loose hole (it goes with the body it cuts). Rulers, notes and pictures are no bodies at all.
+ */
+export function packedOnItsOwn(shape: WorkplaneShape) {
+  return !isNonSolidShape(shape) && !shape.locked && !shape.hidden && !shape.hole;
+}
+
 export type PlatePacking = {
   /** The bodies set down, each moved so its footprint lies where it was packed. */
   shapes: WorkplaneShape[];
@@ -355,6 +363,9 @@ export type PlatePacking = {
  * design can hold more. A round plate packs into the square inside its circle. The bodies keep their
  * turn and height; only where they stand on the plate changes. With `onto` only those plates are filled,
  * in that order, and with `bed` only the printer's bed in the middle of each plate (Discussion #2242).
+ * A hidden body is not printed and stays where it is; a loose hole is no part of its own: it goes with the chosen
+ * body it lies over most, else it stays (round 30). A body left over stays where it is, and the others are packed
+ * round it, as round a locked one.
  */
 export function packOntoPlates(
   workspace: PlateWorkspace,
@@ -369,8 +380,9 @@ export function packOntoPlates(
   const solid = shapes.filter((shape) => ids.has(shape.id) && !isNonSolidShape(shape));
   // A locked body holds still (Lock), and so does every body that is not being arranged: each stays where it
   // is, and the others are packed round it, not on top of it (round 23).
-  const chosen = solid.filter((shape) => !shape.locked);
-  const held = shapes
+  const chosen = solid.filter(packedOnItsOwn);
+  const looseHoles = solid.filter((shape) => shape.hole && !shape.locked && !shape.hidden);
+  const baseHeld = shapes
     .filter((shape) => !isNonSolidShape(shape) && (!ids.has(shape.id) || shape.locked))
     .map((shape) => shapeBedFootprint(shape));
   const sized = chosen.map((shape) => {
@@ -379,64 +391,89 @@ export function packOntoPlates(
   });
   // Deepest first, then widest: rows fill evenly and a long part does not end up alone on a plate.
   sized.sort((a, b) => b.depth - a.depth || b.width - a.width || a.shape.id.localeCompare(b.shape.id));
-  const placed = new Map<string, { dx: number; dz: number }>();
-  const leftOver: string[] = [];
-  const noRoom: string[] = [];
+  const tooLarge = new Set(sized.filter((item) => item.width > usableWidth - 2 * margin + 1e-6 || item.depth > usableDepth - 2 * margin + 1e-6).map((item) => item.shape.id));
+  // What stays where it is: too large for a plate, or without room; the others are packed round it.
+  const stays = new Set(tooLarge);
   const order = options.onto ?? Array.from({ length: MAX_BUILD_PLATES }, (_, index) => index);
-  let step = 0;
-  let plate = order[0];
-  let cursorX = margin;
-  let rowTop = margin;
-  let rowDepth = 0;
-  let usedPlates = plateCount(workspace);
-  for (const item of sized) {
-    if (item.width > usableWidth - 2 * margin + 1e-6 || item.depth > usableDepth - 2 * margin + 1e-6) {
-      leftOver.push(item.shape.id);
-      continue;
-    }
-    let left = 0;
-    let back = 0;
-    const before = { step, plate, cursorX, rowTop, rowDepth };
-    for (;;) {
-      if (cursorX + item.width > usableWidth - margin + 1e-6) {
-        cursorX = margin;
-        rowTop += rowDepth + margin;
-        rowDepth = 0;
-      }
-      if (rowTop + item.depth > usableDepth - margin + 1e-6) {
-        step += 1;
-        plate = order[step];
-        cursorX = margin;
-        rowTop = margin;
-        rowDepth = 0;
-      }
-      if (step >= order.length) break;
-      // From the plate's back left corner (smallest X and Z), in the frame of plate `plate`.
-      const plateLeft = plateCenterX(workspace, plate) - usableWidth / 2;
-      left = plateLeft + cursorX;
-      back = plateCenterZ(workspace, plate) - usableDepth / 2 + rowTop;
-      // Past a locked body in the way, keeping the gap to it; then the row, or the plate, may run out.
-      let past = -Infinity;
-      for (const footprint of held) {
-        if (left < footprint.maxX + margin - 1e-6 && left + item.width > footprint.minX - margin + 1e-6
-          && back < footprint.maxZ + margin - 1e-6 && back + item.depth > footprint.minZ - margin + 1e-6) {
-          past = Math.max(past, footprint.maxX + margin);
+  // One pass of the packing round `held`. A body that finds no room stays where it is, so a body packed before it may
+  // now stand on it: then the packing runs again with it held as well (round 30).
+  const pack = (held: readonly BedFootprint[]) => {
+    const placed = new Map<string, { dx: number; dz: number }>();
+    const noRoom: string[] = [];
+    let step = 0;
+    let plate = order[0];
+    let cursorX = margin;
+    let rowTop = margin;
+    let rowDepth = 0;
+    let usedPlates = plateCount(workspace);
+    for (const item of sized) {
+      if (stays.has(item.shape.id)) continue;
+      let left = 0;
+      let back = 0;
+      const before = { step, plate, cursorX, rowTop, rowDepth };
+      for (;;) {
+        if (cursorX + item.width > usableWidth - margin + 1e-6) {
+          cursorX = margin;
+          rowTop += rowDepth + margin;
+          rowDepth = 0;
         }
+        if (rowTop + item.depth > usableDepth - margin + 1e-6) {
+          step += 1;
+          plate = order[step];
+          cursorX = margin;
+          rowTop = margin;
+          rowDepth = 0;
+        }
+        if (step >= order.length) break;
+        // From the plate's back left corner (smallest X and Z), in the frame of plate `plate`.
+        const plateLeft = plateCenterX(workspace, plate) - usableWidth / 2;
+        left = plateLeft + cursorX;
+        back = plateCenterZ(workspace, plate) - usableDepth / 2 + rowTop;
+        // Past a locked body in the way, keeping the gap to it; then the row, or the plate, may run out.
+        let past = -Infinity;
+        for (const footprint of held) {
+          if (left < footprint.maxX + margin - 1e-6 && left + item.width > footprint.minX - margin + 1e-6
+            && back < footprint.maxZ + margin - 1e-6 && back + item.depth > footprint.minZ - margin + 1e-6) {
+            past = Math.max(past, footprint.maxX + margin);
+          }
+        }
+        if (past === -Infinity) break;
+        cursorX = past - plateLeft;
       }
-      if (past === -Infinity) break;
-      cursorX = past - plateLeft;
+      if (step >= order.length) {
+        // No room left for this one: the smaller ones after it go on where the packing stood.
+        ({ step, plate, cursorX, rowTop, rowDepth } = before);
+        noRoom.push(item.shape.id);
+        continue;
+      }
+      placed.set(item.shape.id, { dx: left - item.footprint.minX, dz: back - item.footprint.minZ });
+      cursorX += item.width + margin;
+      rowDepth = Math.max(rowDepth, item.depth);
+      usedPlates = Math.max(usedPlates, plate + 1);
     }
-    if (step >= order.length) {
-      // No room left for this one: the smaller ones after it go on where the packing stood.
-      ({ step, plate, cursorX, rowTop, rowDepth } = before);
-      leftOver.push(item.shape.id);
-      noRoom.push(item.shape.id);
-      continue;
+    return { placed, noRoom, usedPlates };
+  };
+  const heldWith = () => [...baseHeld, ...sized.filter((item) => stays.has(item.shape.id)).map((item) => item.footprint)];
+  let packing = pack(heldWith());
+  // Each pass holds at least one more body, so this ends.
+  while (packing.noRoom.some((id) => !stays.has(id))) {
+    for (const id of packing.noRoom) stays.add(id);
+    packing = pack(heldWith());
+  }
+  const { placed, usedPlates } = packing;
+  const leftOver = sized.filter((item) => stays.has(item.shape.id)).map((item) => item.shape.id);
+  const noRoom = leftOver.filter((id) => !tooLarge.has(id));
+  // A loose hole goes with the packed body it lies over most, so it still cuts that body.
+  const overlap = (a: BedFootprint, b: BedFootprint) => Math.max(0, Math.min(a.maxX, b.maxX) - Math.max(a.minX, b.minX)) * Math.max(0, Math.min(a.maxZ, b.maxZ) - Math.max(a.minZ, b.minZ));
+  for (const hole of looseHoles) {
+    const footprint = shapeBedFootprint(hole);
+    let best: { move: { dx: number; dz: number }; area: number } | null = null;
+    for (const item of sized) {
+      const move = placed.get(item.shape.id);
+      const area = move ? overlap(footprint, item.footprint) : 0;
+      if (move && area > 0 && (!best || area > best.area)) best = { move, area };
     }
-    placed.set(item.shape.id, { dx: left - item.footprint.minX, dz: back - item.footprint.minZ });
-    cursorX += item.width + margin;
-    rowDepth = Math.max(rowDepth, item.depth);
-    usedPlates = Math.max(usedPlates, plate + 1);
+    if (best) placed.set(hole.id, best.move);
   }
   const clean = (value: number) => (Math.abs(value) < 1e-9 ? 0 : Math.round(value * 1e6) / 1e6);
   return {

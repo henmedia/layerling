@@ -1608,6 +1608,12 @@ export function SecondaryToolbar({
   commandOfferedRef.current = (id: string) => {
     if (!profileToolVisible(profile, id, true)) return false;
     if (id.startsWith("shape-")) return !simpleMode || simpleModeKeepsShape(id.slice("shape-".length));
+    // Commands without a ribbon button of their own go with the one they belong to (Antigravity, round 30): Import as
+    // the File group ships it, Sweep as its sketch button (not in the simple mode), the texture commands as the
+    // Surface texture tool.
+    if (id === "import") return fileToolsShipped.some((tool) => tool.id === "import");
+    if (id === "sketch-sweep") return !simpleMode;
+    if (id.startsWith("surface-texture-")) return availableInRibbon("surfaceTexture");
     const source = favoriteSources.get(id);
     return !source || availableInRibbon(id) || (source.group === "clipboard" && profileToolVisible(profile, id, true))
       || (source.group === "visibility" && !simpleMode) || source.group === "manage" || source.group === "shapes";

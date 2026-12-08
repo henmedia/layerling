@@ -144,6 +144,8 @@ export type FlexiJointPlan = {
   neck: number;
   opening: number;
   swing: number;
+  /** Half the body's width across the cut, from v (the V opens over all of it). */
+  halfWidth: number;
 };
 
 /** The heights of a knuckle `knuckle` wide in a body `height` high: how high each cone is, and its radius at foot and top. */
@@ -182,14 +184,29 @@ export function flexiJointPositions(min: number, max: number, count: number, sta
   return Array.from({ length: count }, (_, index) => first + ((last - first) * index) / (count - 1));
 }
 
-/** How far apart two neighbouring joints must be, so that neither one's socket nor knuckle reaches into the other's cut. */
-export function flexiMinimumSpacing(previous: FlexiJointPlan, next: FlexiJointPlan, clearance: number) {
+/** How far the side of a joint's V lies off its apex along the axis: half the clearance off the V's ray (as jointSides). */
+function flexiVShift(swing: number, clearance: number) {
+  return clearance / 2 / Math.cos(swing / 2);
+}
+
+/**
+ * How far apart two neighbouring joints must be, so that neither one's socket nor knuckle reaches into the other's cut,
+ * and the two V cuts do not meet anywhere across the body: each opens by tan(swing / 2) over the whole width there, so
+ * on a wide body V cuts that crossed left the link between them without its sides (Antigravity round 30, 7).
+ */
+export function flexiMinimumSpacing(previous: Pick<FlexiJointPlan, "v" | "ring" | "swing" | "halfWidth">, next: Pick<FlexiJointPlan, "v" | "ring" | "swing" | "halfWidth">, clearance: number) {
   const lean = Math.tan(Math.max(previous.swing, next.swing) / 2);
   const side = Math.abs(next.v - previous.v);
+  // The link between them is narrowest at the body's edges: the gap there is both V sides' lean from their own apex.
+  const edges = [Math.min(previous.v - previous.halfWidth, next.v - next.halfWidth), Math.max(previous.v + previous.halfWidth, next.v + next.halfWidth)];
+  const vOpen = Math.max(
+    ...edges.map((y) => Math.abs(y - previous.v) * Math.tan(previous.swing / 2) + Math.abs(y - next.v) * Math.tan(next.swing / 2)),
+  );
   return Math.max(
     previous.ring + next.ring + 2 * clearance + 0.5,
     next.ring + 2 * clearance + 0.5 + (side + next.ring) * lean,
     previous.ring + 2 * clearance + 0.5 + (side + previous.ring) * lean,
+    flexiVShift(previous.swing, clearance) + flexiVShift(next.swing, clearance) + 0.5 + vOpen,
   );
 }
 
@@ -273,6 +290,9 @@ function planJoints(runtime: ManifoldToplevel, body: ManifoldSolid, positions: r
   for (const [index, u] of positions.entries()) {
     const site = jointSite(runtime, alongUp, u, created);
     if (!site) return { code: "tooThin", joint: index + 1, value: 0 };
+    // The cut goes through two parts lying side by side (a U, a ring, a hook beside the stem): the joint would hold only
+    // one of them, the other would come apart there with no joint (as planFolds).
+    if (site.parts > 1) return { code: "foldTwoParts", joint: index + 1 };
     const height = site.top - site.bottom;
     const fits = flexiKnuckleForHalfWidth(site.halfWidth, options.clearance);
     let knuckle = Math.min(options.size !== undefined ? options.size / 2 : AUTO_KNUCKLE, fits);
@@ -294,7 +314,7 @@ function planJoints(runtime: ManifoldToplevel, body: ManifoldSolid, positions: r
       created.push(inside);
       const neck = flexiNeck(knuckle, foot, options.clearance, options.swing);
       if (inside.volume() >= 0.97 * probe.volume() && neck) {
-        plan = { u, v: site.v, bottom: site.bottom, top: site.top, knuckle, foot, bulge, ring, neck: neck.neck, opening: neck.opening, swing: neck.swing };
+        plan = { u, v: site.v, bottom: site.bottom, top: site.top, knuckle, foot, bulge, ring, neck: neck.neck, opening: neck.opening, swing: neck.swing, halfWidth: site.halfWidth };
         break;
       }
       knuckle *= 0.85;
@@ -578,12 +598,16 @@ export type FlexiResult = { links: ManifoldSolid[]; plans: FlexiJointPlan[]; fol
 
 /**
  * How many joints a body `length` long and `width` wide gets when none are asked for: as many as leave links long enough
- * for the spacing two joints of the automatic size need (flexiMinimumSpacing, the body straight).
+ * for the spacing two joints of the automatic size need (flexiMinimumSpacing, the body straight), and for their V cuts
+ * across the whole width.
  */
 export function automaticFlexiJoints(length: number, width: number, clearance = FLEXI_DEFAULTS.clearance, swing = FLEXI_DEFAULTS.swing) {
   const knuckle = Math.max(MIN_KNUCKLE, Math.min(AUTO_KNUCKLE, flexiKnuckleForHalfWidth(width / 2, clearance)));
   const ring = flexiRingRadius(knuckle, clearance);
-  const spacing = 2 * ring + 2 * clearance + 0.5 + 2 * ring * Math.tan((swing * Math.PI) / 360);
+  const radians = (swing * Math.PI) / 180;
+  // Also as far apart as the two V cuts need across the whole width, or a wide body's links lose their sides.
+  const joint = { v: 0, ring, swing: radians, halfWidth: width / 2 };
+  const spacing = Math.max(2 * ring + 2 * clearance + 0.5 + 2 * ring * Math.tan(radians / 2), flexiMinimumSpacing(joint, joint, clearance));
   return clamp(Math.floor(length / spacing) - 1, 1, 15);
 }
 

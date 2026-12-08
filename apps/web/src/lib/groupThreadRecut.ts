@@ -2,8 +2,9 @@ import * as THREE from "three";
 import { restoreGroupedChildren } from "@/lib/editorBooleans";
 import { localGroupBounds } from "@/lib/editorMeshCore";
 import { quaternionForShape } from "@/lib/geometryRotation";
-import { groupMarksOf } from "@/lib/groupMarks";
+import { groupLinksOf, groupMarksOf } from "@/lib/groupMarks";
 import { groupedContentScale, groupKeepsPartsOnResize } from "@/lib/groupScale";
+import { withListFolder } from "@/lib/listFolders";
 import { canPaintShape } from "@/lib/paint";
 import { rebasePaintStrokes } from "@/lib/paintMesh";
 import { carryShapePivot } from "@/lib/rotationPivot";
@@ -121,6 +122,9 @@ export function placeRecutGroup(recut: WorkplaneShape, original: WorkplaneShape)
     breakawayBase: original.breakawayBase,
     stencilBridge: original.stencilBridge,
     ...groupMarksOf(original),
+    // A lid, an insert, a mold part, a vase or Gridfinity accessory keeps its link, and the finish its look, as Done in
+    // an opened group keeps them (Antigravity round 30).
+    ...groupLinksOf(original, original.groupedShapes?.length ?? 0),
     rotationPivot: undefined,
     rotation: original.rotation,
     rotationX: original.rotationX,
@@ -134,5 +138,6 @@ export function placeRecutGroup(recut: WorkplaneShape, original: WorkplaneShape)
   };
   // Paint lay on the old body, where it stays in the world (as Done after opening a group carries it).
   if (original.paint?.length && canPaintShape(placed)) placed.paint = rebasePaintStrokes(original.paint, original, placed);
-  return carryShapePivot(original, placed);
+  // It stays in its folder of the object list.
+  return carryShapePivot(original, withListFolder(placed, original.listFolder));
 }

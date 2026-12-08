@@ -44,7 +44,7 @@ export { fileBackupName } from "@/lib/fileBackupRules";
  */
 export function FileBackupsDialog({ scope, onOpen, onClose }: {
   scope: FileBackupsScope;
-  /** Opens the backup as a new design, under the name given. */
+  /** Opens the backup as a new design, under the name given; `{ ok: false, message }` keeps the window open with the message. */
   onOpen: (file: File, name: string) => Promise<unknown> | unknown;
   onClose: () => void;
 }) {
@@ -94,8 +94,14 @@ export function FileBackupsDialog({ scope, onOpen, onClose }: {
   const open = (backup: FileBackupMeta) => withBytes(backup, async (bytes) => {
     const name = t("backups.openedName", { name: fileBackupName(backup), when: when(backup.createdAt) });
     const file = new File([bytes as unknown as ArrayBuffer], `${name}.lyl`, { type: LYL_MEDIA_TYPE });
+    // Closed only once the backup opened: a backup that cannot be opened says why here, where the editor would
+    // otherwise show nothing at all (Antigravity round 30).
+    const result = await onOpen(file, name);
+    if (result && typeof result === "object" && (result as { ok?: unknown }).ok === false) {
+      const message = (result as { message?: unknown }).message;
+      throw new Error(typeof message === "string" && message ? message : "Could not open layerling project");
+    }
     onClose();
-    await onOpen(file, name);
   });
 
   const save = (backup: FileBackupMeta) => withBytes(backup, (bytes) => saveBytes(folderBackupName(fileBackupName(backup), new Date(backup.createdAt), backup.kind), bytes));

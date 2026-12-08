@@ -188,6 +188,56 @@ const XLINK_NAMESPACE = "http://www.w3.org/1999/xlink";
 const MAX_SVG_USE_DEPTH = 32;
 const USE_OWN_ATTRIBUTES = new Set(["href", "xlink:href", "x", "y", "width", "height", "transform"]);
 
+/** px per unit as SVGLoader reads a length (its default 90 dpi), so a use's offset lands where SVGLoader puts the rest. */
+const SVG_LOADER_DPI = 90;
+const PX_PER_UNIT: Record<string, number> = { mm: SVG_LOADER_DPI / 25.4, cm: SVG_LOADER_DPI / 2.54, in: SVG_LOADER_DPI, pt: SVG_LOADER_DPI / 72, pc: SVG_LOADER_DPI / 6, px: 1 };
+
+/** A length attribute in px, its unit taken into account; null when absent, a percentage or not a number. */
+function svgLength(value: string | null): number | null {
+  const match = value?.trim().match(/^([+-]?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?)\s*(mm|cm|in|pt|pc|px)?$/i);
+  if (!match) return null;
+  const length = Number(match[1]) * PX_PER_UNIT[(match[2] ?? "px").toLowerCase()];
+  return Number.isFinite(length) ? length : null;
+}
+
+/**
+ * The transform that fits a symbol's viewBox into the box a use gives it (width and height of the use, else of the
+ * symbol), as SVG does with preserveAspectRatio (default xMidYMid meet). Empty without a viewBox or a box.
+ */
+function symbolViewBoxTransform(symbol: Element, use: Element): string {
+  const box = symbol.getAttribute("viewBox")?.trim().split(/[\s,]+/).map(Number);
+  if (!box || box.length !== 4 || box.some((value) => !Number.isFinite(value)) || box[2] <= 0 || box[3] <= 0) return "";
+  const width = svgLength(use.getAttribute("width")) ?? svgLength(symbol.getAttribute("width"));
+  const height = svgLength(use.getAttribute("height")) ?? svgLength(symbol.getAttribute("height"));
+  if (!width || !height || width <= 0 || height <= 0) return "";
+  const [minX, minY, boxWidth, boxHeight] = box;
+  const [align = "xMidYMid", fit = "meet"] = (symbol.getAttribute("preserveAspectRatio") ?? "").trim().split(/\s+/).filter(Boolean);
+  let scaleX = width / boxWidth;
+  let scaleY = height / boxHeight;
+  let shiftX = 0;
+  let shiftY = 0;
+  if (align !== "none") {
+    const scale = fit === "slice" ? Math.max(scaleX, scaleY) : Math.min(scaleX, scaleY);
+    scaleX = scale;
+    scaleY = scale;
+    const share = (part: string) => (part === "Mid" ? 0.5 : part === "Max" ? 1 : 0);
+    shiftX = (width - boxWidth * scale) * share(align.slice(1, 4));
+    shiftY = (height - boxHeight * scale) * share(align.slice(5, 8));
+  }
+  return `translate(${shiftX - minX * scaleX} ${shiftY - minY * scaleY}) scale(${scaleX} ${scaleY})`;
+}
+
+/** The path commands of every path in the drawing, stopping as soon as there are more than the import takes. */
+function pathCommandsOver(root: Element, limit: number) {
+  let count = 0;
+  for (const element of Array.from(root.getElementsByTagName("*"))) {
+    if (element.localName !== "path") continue;
+    count += element.getAttribute("d")?.match(/[MmZzLlHhVvCcSsQqTtAa]/g)?.length ?? 0;
+    if (count > limit) return true;
+  }
+  return false;
+}
+
 function useTarget(use: Element) {
   const href = use.getAttributeNS(XLINK_NAMESPACE, "href") || use.getAttribute("href") || use.getAttribute("xlink:href") || "";
   return href.trim().startsWith("#") ? href.trim().slice(1) : "";
@@ -237,8 +287,9 @@ export function expandSvgUseElements(source: string) {
           group.setAttributeNS(attribute.namespaceURI, attribute.name, attribute.value);
         }
       }
-      const x = Number.parseFloat(use.getAttribute("x") ?? "") || 0;
-      const y = Number.parseFloat(use.getAttribute("y") ?? "") || 0;
+      // In px with its unit, as SVGLoader reads the rest (Antigravity round 30: "20mm" was taken as 20 px).
+      const x = svgLength(use.getAttribute("x")) ?? (Number.parseFloat(use.getAttribute("x") ?? "") || 0);
+      const y = svgLength(use.getAttribute("y")) ?? (Number.parseFloat(use.getAttribute("y") ?? "") || 0);
       const transform = [use.getAttribute("transform")?.trim(), x || y ? `translate(${x} ${y})` : ""].filter(Boolean).join(" ");
       if (transform) group.setAttribute("transform", transform);
       const copy = template.cloneNode(true) as Element;
@@ -253,6 +304,9 @@ export function expandSvgUseElements(source: string) {
             placed.setAttributeNS(attribute.namespaceURI, attribute.name, attribute.value);
           }
         }
+        // Its viewBox fitted into the use's box: an icon sprite drawn on 512 units shown 24 wide (Antigravity round 30).
+        const fitted = [symbolViewBoxTransform(copy, use), placed.getAttribute("transform")?.trim()].filter(Boolean).join(" ");
+        if (fitted) placed.setAttribute("transform", fitted);
         while (copy.firstChild) placed.appendChild(copy.firstChild);
       }
       group.appendChild(placed);
@@ -272,6 +326,10 @@ export function expandSvgUseElements(source: string) {
   ).length;
   if (geometryCount > MAX_SVG_GEOMETRY_ELEMENTS) {
     throw new Error(`SVG has too many geometry elements (${geometryCount}; maximum ${MAX_SVG_GEOMETRY_ELEMENTS})`);
+  }
+  // A long path repeated by many uses passed the check of the file itself (Antigravity round 30).
+  if (pathCommandsOver(root, MAX_SVG_PATH_COMMANDS)) {
+    throw new Error(`SVG has too many path commands (maximum ${MAX_SVG_PATH_COMMANDS})`);
   }
   return new XMLSerializer().serializeToString(document);
 }

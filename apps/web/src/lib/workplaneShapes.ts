@@ -134,6 +134,8 @@ export function cloneWorkplaneShapeTreeWithFreshIds(shape: WorkplaneShape, suffi
 export function cloneWorkplaneShapesWithFreshIds(shapes: readonly WorkplaneShape[], suffix: string): WorkplaneShape[] {
   const bases = new Map<string, string>();
   const ids = new Map<string, string>();
+  // Old base -> the copy's id, for pinned selections, which find their bodies by base (pinnedSizes.ts).
+  const idsByBase = new Map<string, string>();
   const fresh = (shape: WorkplaneShape): WorkplaneShape => {
     let id = ids.get(shape.id);
     if (!id) {
@@ -141,7 +143,10 @@ export function cloneWorkplaneShapesWithFreshIds(shapes: readonly WorkplaneShape
       id = createLocalId(`${base}-${suffix}`);
       ids.set(shape.id, id);
       // A bore a tool put into a body shares the body's base; a rib is the body's.
-      if (!shape.id.includes("-bore-") && !bases.has(base)) bases.set(base, localIdBase(id));
+      if (!shape.id.includes("-bore-") && !bases.has(base)) {
+        bases.set(base, localIdBase(id));
+        idsByBase.set(base, id);
+      }
     }
     const history = shape.edgeTreatmentHistory?.map((entry) => ({ ...entry, before: fresh(entry.before) }));
     return { ...shape, id, groupedShapes: shape.groupedShapes?.map(fresh), ...(history ? { edgeTreatmentHistory: history } : {}) };
@@ -193,7 +198,10 @@ export function cloneWorkplaneShapesWithFreshIds(shapes: readonly WorkplaneShape
       // The same key a pin of the copies gets when it is made (pinnedSizes.ts: selectionPinKey).
       const pins = shape.pinnedSelections.flatMap((entry) => {
         if (!entry || !Array.isArray(entry.ids)) return [];
-        const members = [...new Set(entry.ids.flatMap((each) => ids.get(each) ?? []))].sort();
+        // A pin made before its bodies were grouped and ungrouped holds their old ids; it still finds them by base,
+        // so it has to on the copies too (Antigravity round 30).
+        const copyOf = (each: string) => ids.get(each) ?? (each.includes("-bore-") ? undefined : idsByBase.get(localIdBase(each)));
+        const members = [...new Set(entry.ids.flatMap((each) => copyOf(each) ?? []))].sort();
         return members.length > 1 ? [{ ...entry, key: members.join("|"), ids: members }] : [];
       });
       if (pins.length) next.pinnedSelections = pins;

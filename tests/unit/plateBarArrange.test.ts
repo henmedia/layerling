@@ -157,13 +157,12 @@ describe("Arrange on plates button", () => {
   it("says a selection on the last plate found no room, not that it is larger than a plate", () => {
     const workspace = lastPlates();
     const last = plateCenterX(workspace, MAX_BUILD_PLATES - 1);
-    const { button, commits } = mount([box("a", last, 0, 150, 150), box("b", last, 0, 150, 150)], ["a", "b"], workspace);
+    const { button, commits, notices } = mount([box("a", last, 0, 150, 150), box("b", last, 0, 150, 150)], ["a", "b"], workspace);
     act(() => button.click());
-    expect(commits).toHaveLength(1);
-    const message = commits[0].message ?? "";
-    expect(message).toContain(t("status.platesArrangedNoRoom", { count: 1 }));
-    expect(message).not.toContain(t("status.platesArrangedLeftOver", { count: 1 }));
-    expect(commits[0].shapes.map((shape) => plateOfShape(workspace, shape))).toEqual([MAX_BUILD_PLATES - 1, MAX_BUILD_PLATES - 1]);
+    // The body without room stays where it stands and is held (Antigravity round 30, finding 4), so the other one
+    // finds no room beside it either: nothing moves, and the notice says there is no room, not "larger than a plate".
+    expect(commits).toHaveLength(0);
+    expect(notices).toEqual([t("status.platesArrangeNoRoom")]);
   });
 
   it("says there is no room when nothing of the selection fits on its plate or after it", () => {
