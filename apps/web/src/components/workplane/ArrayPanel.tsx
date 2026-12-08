@@ -22,6 +22,17 @@ const ROW_AXES = [
 ] as const;
 
 /**
+ * The range of a circle centre's field, counted from the middle of the selection's build plate: as far as the
+ * inspector lets a pivot go (1.5 plates either way), and always round the centre it holds, so leaving the field
+ * without typing never moves a centre set further out (the slider's field keeps what it takes inside its range).
+ */
+export function arrayCenterRange(value: number, plate: number) {
+  const reach = plate * 1.5;
+  const at = Number.isFinite(value) ? value : 0;
+  return { min: Math.min(-reach, at), max: Math.max(reach, at) };
+}
+
+/**
  * Repeating the selection n times in a row, a grid or around a circle. The copies
  * show on the workplane while the numbers change and only land in the design
  * with "Create".
@@ -61,7 +72,10 @@ export function ArrayPanel({
 }) {
   useLanguage();
   const title = t("array.title");
-  const halfPlate = Math.max(workspace.width, workspace.depth) / 2;
+  const centerX = settings.centerX - plateCenter.x;
+  const centerY = settings.centerY - plateCenter.y;
+  const centerXRange = arrayCenterRange(centerX, workspace.width);
+  const centerYRange = arrayCenterRange(centerY, workspace.depth);
   const grid = settings.mode === "grid" ? arrayGridSize(settings) : null;
   const help = settings.mode === "row" ? "array.helpRow" : grid ? "array.helpGrid" : pivotSet ? "array.helpCirclePivot" : "array.helpCircle";
   return (
@@ -255,9 +269,9 @@ export function ArrayPanel({
           />
           <EdgeModifierSlider
             label={t("array.centerX")}
-            value={settings.centerX - plateCenter.x}
-            min={-halfPlate}
-            max={halfPlate}
+            value={centerX}
+            min={centerXRange.min}
+            max={centerXRange.max}
             step={0.5}
             workspace={workspace}
             length
@@ -265,9 +279,9 @@ export function ArrayPanel({
           />
           <EdgeModifierSlider
             label={t("array.centerY")}
-            value={settings.centerY - plateCenter.y}
-            min={-halfPlate}
-            max={halfPlate}
+            value={centerY}
+            min={centerYRange.min}
+            max={centerYRange.max}
             step={0.5}
             workspace={workspace}
             length

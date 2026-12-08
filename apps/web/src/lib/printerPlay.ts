@@ -315,6 +315,16 @@ export function setPrinterPlayFor(printer: string, value: unknown): number | nul
   return getPrinterPlayFor(printer);
 }
 
+/**
+ * Puts these plays per printer in place of the ones kept now, as a settings file brings them: a printer not among
+ * them goes back to the play without a printer. That play itself is left alone (setPrinterPlayFor("", …) sets it).
+ */
+export function replacePrinterPlays(value: unknown) {
+  const plays = normalizePrinterPlays(value);
+  unsavedPlays = savePrinterPlays(plays) ? null : plays;
+  notify();
+}
+
 /** The printer the open design prints on (its settings' Printer, "" for none): the tools start from its play. */
 export function setPrinterPlayPrinter(printer: string | undefined | null) {
   const next = printer ?? "";

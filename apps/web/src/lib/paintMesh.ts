@@ -248,6 +248,8 @@ export function paintLassoStroke(shape: WorkplaneShape, view: PaintLassoView, ou
  * A body's strokes moved into the frame of another body standing where it stands: a group cut into one body
  * that is built again (its parts changed in an open group) has a frame of its own, standing on its new lowest
  * point. Each stroke goes through the world, as it lies on the old body now, and keeps the new body's size.
+ * The stretch the body had since a stroke was made is taken into its widths too, as paintMeshWithStrokes
+ * stretches the stroke's volume with the body: else a resized body built anew had its paint narrow again.
  */
 export function rebasePaintStrokes(strokes: readonly PaintStroke[], from: WorkplaneShape, to: WorkplaneShape): PaintStroke[] {
   const into = paintBodyMatrix(to).invert().multiply(paintBodyMatrix(from));
@@ -259,6 +261,7 @@ export function rebasePaintStrokes(strokes: readonly PaintStroke[], from: Workpl
     const normal = stroke.normal ? new THREE.Vector3(...stroke.normal).divide(stretch).transformDirection(into).toArray() : undefined;
     const moved = normalizePaintStroke({
       ...stroke,
+      ...stretchedPaintWidths(stroke, stretch),
       size: size3(to),
       point: point(stroke.point),
       normal,
@@ -271,6 +274,52 @@ export function rebasePaintStrokes(strokes: readonly PaintStroke[], from: Workpl
     });
     return moved ? [moved] : [];
   });
+}
+
+/**
+ * A stroke's widths as the body's `stretch` draws them (its volume is stretched with the body, paintMeshWithStrokes),
+ * for a stroke that is to keep them with no stretch of its own: a band's height along its normal, a lasso's outline
+ * along the view's right and up (its directions are taken as length 1 again), a brush line's width across the line on
+ * the surface. A circle's patch and a ball become an ellipse under a stretch that is not the same on every axis; they
+ * keep a round one of the same area on the surface. Nothing changes without a stretch.
+ */
+function stretchedPaintWidths(stroke: PaintStroke, stretch: THREE.Vector3): Partial<PaintStroke> {
+  if (Math.abs(stretch.x - 1) < 1e-9 && Math.abs(stretch.y - 1) < 1e-9 && Math.abs(stretch.z - 1) < 1e-9) return {};
+  const lengthOf = (value: THREE.Vector3) => value.clone().normalize().multiply(stretch).length();
+  // A unit normal's surface is stretched in area by det(S)·|S⁻¹n|; a round patch on it keeps that area.
+  const surface = (value: PaintVec3) => Math.sqrt(stretch.x * stretch.y * stretch.z * new THREE.Vector3(...value).normalize().divide(stretch).length());
+  if (stroke.mode === "height" && stroke.normal && stroke.band !== undefined) {
+    // The slab between two planes across n stands 1/|S⁻¹n| times as far apart once stretched.
+    return { band: stroke.band / new THREE.Vector3(...stroke.normal).normalize().divide(stretch).length() };
+  }
+  if (stroke.mode === "circle" && stroke.normal && stroke.diameter !== undefined) return { diameter: stroke.diameter * surface(stroke.normal) };
+  if (stroke.mode === "lasso" && stroke.outline && stroke.right && stroke.up && stroke.forward) {
+    // In perspective the outline lies on the plane 1 mm in front of the eye, which is stretched along forward as well.
+    const depth = stroke.perspective ? lengthOf(new THREE.Vector3(...stroke.forward)) : 1;
+    const across = lengthOf(new THREE.Vector3(...stroke.right)) / depth;
+    const high = lengthOf(new THREE.Vector3(...stroke.up)) / depth;
+    return { outline: stroke.outline.map(([x, y]): [number, number] => [x * across, y * high]) };
+  }
+  if (stroke.mode === "brush" && stroke.path?.length) {
+    const path = stroke.path.map((entry) => new THREE.Vector3(...entry));
+    const tangent = new THREE.Vector3();
+    const factors = path.map((_, index) => {
+      const normal = stroke.normals?.[index];
+      if (!normal) return Math.cbrt(stretch.x * stretch.y * stretch.z);
+      // The line's width lies on the surface across the line: n × the way the line runs there.
+      tangent.subVectors(path[Math.min(index + 1, path.length - 1)], path[Math.max(index - 1, 0)]);
+      const width = new THREE.Vector3(...normal).cross(tangent);
+      return width.lengthSq() > 1e-12 ? lengthOf(width) : surface(normal);
+    });
+    const widths = path.map((_, index) => brushDiameter(stroke, index) * factors[index]);
+    const mean = factors.reduce((sum, factor) => sum + factor, 0) / factors.length;
+    const even = factors.every((factor) => Math.abs(factor - factors[0]) < 1e-6);
+    return {
+      diameter: (stroke.diameter ?? 0) * (even ? factors[0] : mean),
+      ...(stroke.diameters || !even ? { diameters: widths } : {}),
+    };
+  }
+  return {};
 }
 
 /** Whether every edge of the faces is used once each way: a closed mesh, turned consistently. */

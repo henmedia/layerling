@@ -1904,7 +1904,9 @@ export async function exportBodiesWithLooseHoles(visible: readonly WorkplaneShap
   const solids = visible.filter((shape) => !shape.hole && !isNonSolidShape(shape));
   // A file that keeps colours (3MF, OBJ) takes a painted body cut along its paint (paintMesh.ts), the kernel loaded
   // first so the strokes are cut in rather than coloured on whole faces. An STL stays one colour and as it was.
-  if (options.painted && solids.some((shape) => shape.paint?.length)) await getManifoldRuntime().catch(() => null);
+  // The parts of a group that shows its parts' colours keep their paint too (multicolorExportSolids).
+  const painted = (list: readonly WorkplaneShape[]): boolean => list.some((shape) => Boolean(shape.paint?.length) || painted(shape.groupedShapes ?? []));
+  if (options.painted && painted(solids)) await getManifoldRuntime().catch(() => null);
   const meshes = solids.map((shape) => (options.painted ? paintedWorldMesh(shape)?.mesh : undefined) ?? meshForShape(shape));
   const holes = visible.filter((shape) => shape.hole && !isNonSolidShape(shape));
   const untouched = { solids, meshes, cut: solids.map(() => false), holeCutsFailed: 0 };
@@ -2115,7 +2117,8 @@ export function visibleExportShapes(source: readonly WorkplaneShape[]) {
   return { visible, hiddenNote };
 }
 
-export type PartColorSolid = { probe: THREE.Mesh; box: THREE.Box3; color: string };
+/** `faceColors`: a painted part's colour for each face of its probe, its own where no paint lies. */
+export type PartColorSolid = { probe: THREE.Mesh; box: THREE.Box3; color: string; faceColors?: string[] };
 
 /**
  * The parts of a group that shows each part in its own colour (Multicolor), as solids in the
@@ -2135,10 +2138,10 @@ export function multicolorExportSolids(shape: WorkplaneShape): PartColorSolid[] 
   }
   if (!showsOwnPartColors(shape)) return null;
   const colors = new Set<string>();
-  collectPartColors(shape, colors);
+  collectPartColors(shape, colors, true);
   if (colors.size < 2) return null;
   const meshes = partColorMeshes(shape);
-  return meshes.length ? meshes.map(({ mesh, color }) => partColorSolid(mesh, color)) : null;
+  return meshes.length ? meshes.map(({ mesh, color, faceColors }) => partColorSolid(mesh, color, faceColors)) : null;
 }
 
 /**
@@ -2191,17 +2194,25 @@ function hasOwnFaceColors(shape: WorkplaneShape): boolean {
   if (shape.paint?.length || gridfinityLabelColor(shape)) return true;
   if (!showsOwnPartColors(shape)) return false;
   const colors = new Set<string>();
-  collectPartColors(shape, colors);
+  collectPartColors(shape, colors, true);
   return colors.size >= 2;
 }
 
-/** The colours a group shows, down through the groups and bundles inside it that show their parts' colours too. */
-function collectPartColors(shape: WorkplaneShape, into: Set<string>) {
+/**
+ * The colours a group shows, down through the groups and bundles inside it that show their parts' colours too; with
+ * `paint`, its parts' paint as well (whether its faces take colours of their own, not the one colour it goes in).
+ */
+function collectPartColors(shape: WorkplaneShape, into: Set<string>, paint = false) {
   (shape.groupedShapes ?? []).filter((part) => !part.hole && !part.hidden).forEach((part) => {
     const letters = gridfinityLabelColor(part);
     if (letters) into.add(letters);
-    if (showsOwnPartColors(part)) collectPartColors(part, into);
-    else into.add(part.color);
+    if (showsOwnPartColors(part)) collectPartColors(part, into, paint);
+    else {
+      into.add(part.color);
+      if (paint) part.paint?.forEach((stroke) => {
+        if (stroke.color) into.add(stroke.color);
+      });
+    }
   });
 }
 
@@ -2210,7 +2221,7 @@ function collectPartColors(shape: WorkplaneShape, into: Set<string>) {
  * group on the plate, in its group's frame for a group inside another one. A part that shows its own parts' colours
  * gives those parts instead of one mesh in its own colour, so an Icon tag in a Multicolor group keeps its layers (#1398).
  */
-function partColorMeshes(shape: WorkplaneShape): Array<{ mesh: MeshData; color: string }> {
+function partColorMeshes(shape: WorkplaneShape): Array<{ mesh: MeshData; color: string; faceColors?: string[] }> {
   const parts = (shape.groupedShapes ?? []).filter((part) => !part.hole && !part.hidden);
   const imported = shape.importedMesh;
   let lowest = Number.POSITIVE_INFINITY;
@@ -2232,8 +2243,8 @@ function partColorMeshes(shape: WorkplaneShape): Array<{ mesh: MeshData; color: 
     : imported
       ? deformFrameOf(importedVertices(imported.positions.map((value, index) => (index % 3 === 1 ? value - shift : value))))
       : deformFrameOf(groupedContentMesh(shape, true).vertices);
-  const meshes: Array<{ mesh: MeshData; color: string }> = [];
-  const add = (local: MeshData, color: string) => {
+  const meshes: Array<{ mesh: MeshData; color: string; faceColors?: string[] }> = [];
+  const add = (local: MeshData, color: string, faceColors?: string[]) => {
     if (local.faces.length === 0) return;
     let vertices: Vec3[];
     if (imported) {
@@ -2241,21 +2252,27 @@ function partColorMeshes(shape: WorkplaneShape): Array<{ mesh: MeshData; color: 
     } else {
       vertices = scaleGroupedVertices(local.vertices, scale!) as Vec3[];
     }
-    meshes.push({ mesh: transformMesh({ name: local.name, vertices, faces: local.faces }, shape, frame), color });
+    meshes.push({ mesh: transformMesh({ name: local.name, vertices, faces: local.faces }, shape, frame), color, ...(faceColors ? { faceColors } : {}) });
   };
   parts.forEach((part) => {
     // A bin's letters in their own colour come before the bin, as for a bin on its own; here the bin stays its mesh, as
     // the group's other parts lie in its box.
     const color = gridfinityLabelColor(part);
     if (color) gridfinityLetterMeshes(part).forEach((letter) => add(transformMesh(letter, part), color));
-    if (showsOwnPartColors(part)) partColorMeshes(part).forEach((inner) => add(inner.mesh, inner.color));
+    if (showsOwnPartColors(part)) {
+      partColorMeshes(part).forEach((inner) => add(inner.mesh, inner.color, inner.faceColors));
+      return;
+    }
+    // A painted part goes as its mesh cut along its paint (paintMesh.ts), placed as meshForShape places it, a colour per face.
+    const painted = part.paint?.length ? paintedWorldMesh(part) : null;
+    if (painted) add(painted.mesh, part.color, painted.faceColors);
     else add(meshForShape(part), part.color);
   });
   return meshes;
 }
 
-/** A body in the world as a solid to ask "is this point in it". */
-function partColorSolid(world: MeshData, color: string): PartColorSolid {
+/** A body in the world as a solid to ask "is this point in it"; a painted one with the colour of each of its faces. */
+function partColorSolid(world: MeshData, color: string, faceColors?: string[]): PartColorSolid {
   const positions = new Float32Array(world.faces.length * 9);
   world.faces.forEach((face, faceIndex) => face.forEach((point, corner) => {
     const vertex = world.vertices[point];
@@ -2267,7 +2284,18 @@ function partColorSolid(world: MeshData, color: string): PartColorSolid {
   computeBoundsTree.call(geometry, { targetLeafSize: 12 });
   const probe = new THREE.Mesh(geometry, new THREE.MeshBasicMaterial({ side: THREE.DoubleSide }));
   probe.raycast = acceleratedRaycast;
-  return { probe, box: geometry.boundingBox ?? new THREE.Box3(), color };
+  return { probe, box: geometry.boundingBox ?? new THREE.Box3(), color, ...(faceColors && faceColors.length === world.faces.length ? { faceColors } : {}) };
+}
+
+/** The colour a part gives a point a hair inside one of its faces: a painted part's that of its face nearest to it. */
+function partColorAt(solid: PartColorSolid, point: THREE.Vector3): string {
+  if (!solid.faceColors) return solid.color;
+  const geometry = solid.probe.geometry as THREE.BufferGeometry & { boundsTree?: { closestPointToPoint(point: THREE.Vector3): { faceIndex: number } | null } };
+  const hit = geometry.boundsTree?.closestPointToPoint(point);
+  if (!hit) return solid.color;
+  // The tree may lay its own index over the faces (one per face of the solid, three corners each): back to the face.
+  const face = geometry.index ? Math.floor(geometry.index.getX(hit.faceIndex * 3) / 3) : hit.faceIndex;
+  return solid.faceColors[face] ?? solid.color;
 }
 
 const PART_COLOR_PROBE = new THREE.Vector3(0.5773, 0.5774, 0.5775).normalize();
@@ -2302,9 +2330,9 @@ export function exportFaceColors(mesh: MeshData, solids: PartColorSolid[], fallb
     // Flush faces of two parts: the kernel can lay one triangle over their overlap and one part's own ground. The part
     // covering all of it owns it, as in the view; between equals the first, the one higher in the Objects list (#2212).
     if (containing.length > 1) {
-      return ownerCoveringTriangle(containing, a, b, c, normal, 0.02, raycaster, (left, right) => solids.indexOf(left) - solids.indexOf(right)).color;
+      return partColorAt(ownerCoveringTriangle(containing, a, b, c, normal, 0.02, raycaster, (left, right) => solids.indexOf(left) - solids.indexOf(right)), point);
     }
-    if (containing.length === 1) return containing[0].color;
+    if (containing.length === 1) return partColorAt(containing[0], point);
     let best: PartColorSolid | null = null;
     let bestDistance = near;
     for (const solid of solids) {
@@ -2314,7 +2342,7 @@ export function exportFaceColors(mesh: MeshData, solids: PartColorSolid[], fallb
         bestDistance = distance;
       }
     }
-    return best?.color ?? fallback;
+    return best ? partColorAt(best, point) : fallback;
   });
 }
 

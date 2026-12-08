@@ -3,7 +3,7 @@
 import { setAppTheme } from "@/lib/appTheme";
 import { writeCustomShortcuts } from "@/lib/customShortcuts";
 import { writeFavoriteTools } from "@/lib/favoriteTools";
-import { setPrinterPlayFor } from "@/lib/printerPlay";
+import { replacePrinterPlays, setPrinterPlayFor } from "@/lib/printerPlay";
 import { writeRibbonFold } from "@/lib/ribbonFold";
 import { writeRibbonHidden } from "@/lib/ribbonHidden";
 import { writeRibbonOrder } from "@/lib/ribbonOrder";
@@ -29,7 +29,10 @@ export function applySettingsFile(file: SettingsFile) {
   setToolbarSize(file.browser.toolbarSize);
   setViewCubePosition(file.browser.viewCubePosition);
   setShapeColors(file.browser.shapeColors);
-  for (const [printer, play] of Object.entries(file.browser.printerPlays)) setPrinterPlayFor(printer, play);
+  // The file's plays per printer take the place of this browser's (every settings file has them), and its play
+  // without a printer, where it has one: a file saved before that was written leaves this browser's as it is.
+  replacePrinterPlays(file.browser.printerPlays);
+  if (file.browser.printerPlay !== undefined) setPrinterPlayFor("", file.browser.printerPlay);
   // A file from before your own keys existed has none and leaves this browser's keys as they are.
   if (file.browser.customShortcuts) writeCustomShortcuts(file.browser.customShortcuts);
   if (file.browser.ribbonHidden) writeRibbonHidden(file.browser.ribbonHidden);

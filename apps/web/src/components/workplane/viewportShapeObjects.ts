@@ -163,7 +163,7 @@ function groupDisplayKeyPart(child: WorkplaneShape): unknown {
 }
 
 function partColorsReady(mesh: GroupDisplayMesh, parts: WorkplaneShape[] | undefined) {
-  return !parts || mesh.triangleCount > PART_COLOR_TRIANGLE_LIMIT || Boolean(partColoredGeometryCache.get(mesh)?.has(partsResourceKey(parts)));
+  return !parts || mesh.triangleCount > PART_COLOR_TRIANGLE_LIMIT || Boolean(partColoredGeometryCache.get(mesh)?.has(partColorKey(parts)));
 }
 
 function scheduleGroupMerge(shape: WorkplaneShape, key: string) {
@@ -3782,7 +3782,17 @@ export function getPreservedImportedMeshGeometry(shape: WorkplaneShape) {
 }
 
 // Per mesh and per set of parts; a moved or resized group reuses the colours, and so do parts alike but for their pins.
-export const partColoredGeometryCache = new WeakMap<object, Map<number, THREE.BufferGeometry | null>>();
+export const partColoredGeometryCache = new WeakMap<object, Map<number | string, THREE.BufferGeometry | null>>();
+
+/**
+ * The parts' key for the part colours: with a painted part also the kernel's revision, as its paint colours whole
+ * faces until the kernel is there and is cut in afterwards (paintedBodyMesh), and the group is to show that then.
+ */
+function partColorKey(parts: WorkplaneShape[]): number | string {
+  const key = partsResourceKey(parts);
+  const painted = (list: readonly WorkplaneShape[]): boolean => list.some((part) => !part.hole && !part.hidden && (shapeShowsPaint(part) || painted(part.groupedShapes ?? [])));
+  return painted(parts) ? `${key}:${manifoldRevision()}` : key;
+}
 export const PART_COLOR_TRIANGLE_LIMIT = 300_000;
 export const PART_COLOR_PROBE_DIRECTION = new THREE.Vector3(0.5774, 0.5773, 0.5775).normalize();
 
@@ -3800,7 +3810,7 @@ export function getPartColoredMeshGeometry(shape: WorkplaneShape): THREE.BufferG
     byParts = new Map();
     partColoredGeometryCache.set(mesh, byParts);
   }
-  const key = partsResourceKey(parts);
+  const key = partColorKey(parts);
   if (byParts.has(key)) return byParts.get(key) ?? null;
   const geometry = buildPartColoredMeshGeometry(mesh, parts);
   byParts.set(key, geometry);
@@ -3823,12 +3833,15 @@ export function buildPartColoredMeshGeometry(
         const source = node.geometry as THREE.BufferGeometry;
         if (!source.getAttribute("position")) return;
         // A bin's letters in a colour of their own (#1308) are the faces of its mesh's second group: each colour's faces
-        // are a surface of their own, so a face of the merged body matches the letters' or the bin's, never both.
-        const ranges = part.kind === "gridfinity" && Array.isArray(node.material) ? source.groups : [null];
+        // are a surface of their own, so a face of the merged body matches the letters' or the bin's, never both. A
+        // painted part's colours are the groups of its mesh as well (paintedBodyGeometry), its own colour first.
+        const painted = shapeShowsPaint(part);
+        const ranges = (part.kind === "gridfinity" || painted) && Array.isArray(node.material) && source.groups.length > 0 ? source.groups : [null];
+        const flat = ranges[0] && source.index ? source.toNonIndexed() : source;
         ranges.forEach((range) => {
           const material = Array.isArray(node.material) ? node.material[range?.materialIndex ?? 0] : node.material;
           const geometry = range
-            ? new THREE.BufferGeometry().setAttribute("position", new THREE.BufferAttribute(source.getAttribute("position").array.slice(range.start * 3, (range.start + range.count) * 3), 3))
+            ? new THREE.BufferGeometry().setAttribute("position", new THREE.BufferAttribute(flat.getAttribute("position").array.slice(range.start * 3, (range.start + range.count) * 3), 3))
             : source.index ? source.toNonIndexed() : source.clone();
           geometry.applyMatrix4(node.matrixWorld);
           geometry.computeBoundingBox();
@@ -3836,8 +3849,11 @@ export function buildPartColoredMeshGeometry(
           const probe = new THREE.Mesh(geometry, new THREE.MeshBasicMaterial({ side: THREE.DoubleSide }));
           probe.raycast = acceleratedRaycast;
           const color = material instanceof THREE.MeshStandardMaterial ? material.color.clone() : new THREE.Color(part.color);
-          solids.push({ probe, box: geometry.boundingBox ?? new THREE.Box3(), color, partKey: part.id, order: partIndex, mirrored: node.matrixWorld.determinant() < 0 });
+          // A paint colour's faces meet the part's own colour along an edge that changes the colour: a key of their own.
+          const partKey = painted && range ? `${part.id}#${range.materialIndex}` : part.id;
+          solids.push({ probe, box: geometry.boundingBox ?? new THREE.Box3(), color, partKey, order: partIndex, mirrored: node.matrixWorld.determinant() < 0 });
         });
+        if (flat !== source) flat.dispose();
       });
       disposeObject(object);
     });

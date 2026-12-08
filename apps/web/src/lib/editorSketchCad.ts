@@ -16,7 +16,7 @@ import type { MessageKey } from "@/lib/messages.en";
 import { SKETCH_LOFT_FAILED, SKETCH_LOFT_HOLES, SKETCH_LOFT_OUTLINES, SKETCH_LOFT_STROKE_UNSUPPORTED, type SketchLoftSection } from "@/lib/cadSketchLoft";
 import { filledGrowPockets, steppedEdgeWall, strokeEdgeChamfer, strokedSketchProfile } from "@/lib/sketchStroke";
 import { keyringSketchProfile } from "@/lib/sketchKeyring";
-import { bakedSketchPose, sketchBodyAnchor } from "@/lib/sketchPlacement";
+import { bakedSketchPose, placeKeepingSketchBase, sketchBodyAnchor } from "@/lib/sketchPlacement";
 import type { ManifoldToplevel } from "manifold-3d";
 import type { CadModifierDeflection } from "@/lib/cadModifierTypes";
 import { SKETCH_EDGE_FAILED, SKETCH_INSET_UNSUPPORTED, SKETCH_STROKE_UNSUPPORTED, type SketchCadBuildResponse } from "@/lib/sketchCadTypes";
@@ -736,6 +736,23 @@ export function sketchProfileLeftOfAxis(profile: SketchProfile): SketchProfile {
 }
 
 /**
+ * Where a sketch body made again as another operation stands (sketchBodyAsOperation). An extrusion and a sweep share
+ * their sketch's frame, so between the two the tilt of a sketch on a side wall stays and the base is kept at the new
+ * height (Antigravity round 27). A revolve's sketch is drawn from the front, in a frame of its own: to or from a
+ * revolve the body stands upright, turned about the vertical only, its foot at the same height, as before.
+ */
+export function switchedSketchBodyPlace(existing: WorkplaneShape, operation: SketchOperation, height: number) {
+  const revolve = operation === "revolve" || Boolean(existing.sketchRevolve) || existing.sketchOperation === "revolve";
+  if (revolve) return { x: existing.x, z: existing.z, elevation: existing.elevation ?? 0, rotation: existing.rotation };
+  return {
+    ...placeKeepingSketchBase(existing, height),
+    rotation: existing.rotation,
+    rotationX: existing.rotationX ?? 0,
+    rotationZ: existing.rotationZ ?? 0,
+  };
+}
+
+/**
  * A sketch body made again from its outline as another kind of body (#655): an imported SVG comes in
  * extruded, revolved it gives a vase. The new body takes the old one's place, name and colour and stands
  * where it stood, its foot at the same height. A revolve takes the outline left of its axis; an extrusion
@@ -759,10 +776,7 @@ export async function sketchBodyAsOperation(
     name: existing.name,
     color: existing.color,
     hole: existing.hole,
-    x: existing.x,
-    z: existing.z,
-    elevation: existing.elevation ?? 0,
-    rotation: existing.rotation,
+    ...switchedSketchBodyPlace(existing, operation, built.height),
     locked: existing.locked,
     hidden: existing.hidden,
     pinnedSizes: existing.pinnedSizes,

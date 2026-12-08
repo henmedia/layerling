@@ -143,7 +143,11 @@ export function notesWithSketchNotes(
     const sketchNote = byId.get(note.id);
     if (!sketchNote) return [];
     placed.add(note.id);
-    return [pinned(sketchNote)];
+    // What the sketch does not show stays with the note: a request for the AI and its answer.
+    const repinned = pinned(sketchNote);
+    if (note.forAi) repinned.forAi = true;
+    if (note.reply !== undefined) repinned.reply = note.reply;
+    return [repinned];
   });
   return [...kept, ...sketchNotes.filter((note) => !placed.has(note.id)).map(pinned)];
 }

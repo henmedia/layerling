@@ -265,9 +265,10 @@ export function recoloredTagLayers(tag: WorkplaneShape, ids: readonly string[], 
 
 /**
  * Copies of a tag in a grid on the plate (the icon tag's count): `count` of them centred on the
- * plate's middle, as many to a row as its width takes, the first being the tag itself.
+ * plate's middle, as many to a row as its width takes, the first being the tag itself. `middle` is
+ * where that plate's middle lies: on plate 2 and on not at 0, 0 (Antigravity round 27).
  */
-export function iconTagCopies(tag: WorkplaneShape, count: number, plate: { width: number; depth: number }): WorkplaneShape[] {
+export function iconTagCopies(tag: WorkplaneShape, count: number, plate: { width: number; depth: number }, middle: { x: number; z: number } = { x: 0, z: 0 }): WorkplaneShape[] {
   const footprint = shapeBedFootprint(tag);
   const size = { width: footprint.maxX - footprint.minX, depth: footprint.maxZ - footprint.minZ };
   // The grid places footprints; the tag's own point may sit off the middle of its footprint.
@@ -275,8 +276,8 @@ export function iconTagCopies(tag: WorkplaneShape, count: number, plate: { width
   const offsetZ = tag.z - (footprint.minZ + footprint.maxZ) / 2;
   return iconTagGrid(normalizeIconTagCount(count), size, plate).map((spot, index) => canonicalizeShape({
     ...(index === 0 ? tag : cloneWorkplaneShapeTreeWithFreshIds(tag, `copy${index}`)),
-    x: Math.round((spot.x + offsetX) * 1000) / 1000,
-    z: Math.round((spot.z + offsetZ) * 1000) / 1000,
+    x: Math.round((middle.x + spot.x + offsetX) * 1000) / 1000,
+    z: Math.round((middle.z + spot.z + offsetZ) * 1000) / 1000,
   }));
 }
 
