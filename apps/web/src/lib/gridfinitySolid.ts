@@ -37,6 +37,7 @@ import {
   gridfinityLabelCornerOutline,
   gridfinityLabelPieces,
   gridfinityLabelProfileEnds,
+  gridfinityLabelSlotCuts,
   gridfinityOpenCorners,
   gridfinityOpenGrown,
   gridfinityOpeningFloorCut,
@@ -393,7 +394,13 @@ function labelSolids(cad: OcctKernel, pieces: GridfinityLabelPieces) {
     const post = cad.translate(cad.transform(cad.makeCylinder(circle.radius, y1 - y0 + 4 * PAST), Z_TO_Y_UP), circle.centre.x, y0 - 2 * PAST, circle.centre.z);
     return cad.cut(block, post);
   };
-  const shelves = pieces.shelves.map(({ profile: p, notches }) => cad.common(notches.reduce((solid, notch) => cad.cut(solid, cornerShape(notch)), profile(p)), inside));
+  const shelves = pieces.shelves.map((shelf) => {
+    const notched = shelf.notches.reduce((solid, notch) => cad.cut(solid, cornerShape(notch)), profile(shelf.profile));
+    // A swappable label's slot (Discussion #2509), cut from its shelf alone in the shape's frame (y up) as the shelf is
+    // built: its two boxes as one cutter, so the slot's faces are single faces without a seam under the lips' edges.
+    const cuts = gridfinityLabelSlotCuts(pieces, shelf).map(([min, max]) => cad.makeBoxFromCorners({ x: min[0], y: min[1], z: min[2] }, { x: max[0], y: max[1], z: max[2] }));
+    return cad.common(cuts.length > 0 ? cad.cut(notched, cad.unifySameDomain(cad.fuseAll(cuts))) : notched, inside);
+  });
   const corners = pieces.corners.map((c) => cad.common(cad.common(cornerShape(c), c.under.length === 1 ? profile(c.under[0]) : cad.fuseAll(c.under.map(profile))), inside));
   return [...shelves, ...corners];
 }

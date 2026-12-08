@@ -1,1 +1,22 @@
-[]
+[
+  {
+    "topic": {
+      "en": "Gridfinity",
+      "de": "Gridfinity",
+      "ar": "Gridfinity"
+    },
+    "title": {
+      "en": "Gridfinity: swappable labels",
+      "de": "Gridfinity: austauschbare Etiketten",
+      "ar": "Gridfinity: ملصقات قابلة للتبديل"
+    },
+    "body": {
+      "en": "A bin's label shelves can take a label printed apart: switch on \"Swappable labels\" under the shelves' corner settings. Each shelf with room then has a slot in its top, open at its front edge, with a small lip over each end. Push the label in from the front, its ends under the lips, and it holds by itself.\n\n\"Add labels\" lays one out for each slot in front of the bin, 1 mm thick, with the shelf's text on it as a part of its own, ready for a second colour.",
+      "de": "Die Etikettenleisten eines Behälters können ein getrennt gedrucktes Etikett aufnehmen: unter den Einstellungen für die Ecken der Leisten „Austauschbare Etiketten“ einschalten. Jede Leiste mit genug Platz hat dann oben einen Schlitz, vorne an ihrer Kante offen, mit einer kleinen Lippe über jedem Ende. Von vorne hineingeschoben, mit den Enden unter den Lippen, hält das Etikett von selbst.\n\n„Etiketten anlegen“ legt für jeden Schlitz eines vor den Behälter, 1 mm dick, mit dem Text der Leiste darauf als eigenem Teil, bereit für eine zweite Farbe.",
+      "ar": "يمكن لرفوف الملصقات في العلبة أن تحمل ملصقًا يُطبع على حدة: فعّل «ملصقات قابلة للتبديل» تحت إعدادات زوايا الرفوف. يصبح لكل رف فيه متسع عندها شق في أعلاه، مفتوح من حافته الأمامية، مع شفة صغيرة فوق كل طرف. ادفع الملصق من الأمام، وطرفاه تحت الشفتين، فيثبت من تلقاء نفسه.\n\n«إضافة ملصقات» يضع ملصقًا لكل شق أمام العلبة، بسماكة 1 مم، وعليه نص الرف كجزء مستقل، جاهزًا للون ثانٍ."
+    },
+    "guide": {
+      "section": "gridfinity"
+    }
+  }
+]

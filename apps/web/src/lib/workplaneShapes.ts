@@ -1087,6 +1087,7 @@ export function workplaneShapesEqual(a: WorkplaneShape, b: WorkplaneShape) {
     a.gridfinityLabelRightOffset === b.gridfinityLabelRightOffset &&
     a.gridfinityLabelCorner === b.gridfinityLabelCorner &&
     a.gridfinityLabelCornerSize === b.gridfinityLabelCornerSize &&
+    a.gridfinityLabelSwap === b.gridfinityLabelSwap &&
     a.gridfinityLabelBackText === b.gridfinityLabelBackText &&
     a.gridfinityLabelFrontText === b.gridfinityLabelFrontText &&
     a.gridfinityLabelLeftText === b.gridfinityLabelLeftText &&
@@ -1278,6 +1279,7 @@ export function workplaneShapesEqual(a: WorkplaneShape, b: WorkplaneShape) {
     a.vaseAssembled === b.vaseAssembled &&
     a.gridfinityKeyOf === b.gridfinityKeyOf &&
     a.gridfinityClipOf === b.gridfinityClipOf &&
+    a.gridfinityLabelOf === b.gridfinityLabelOf &&
     a.textRadius === b.textRadius &&
     a.textSize === b.textSize &&
     a.textInward === b.textInward &&

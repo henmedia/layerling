@@ -33,7 +33,8 @@ import { loftShapePatch, normalizeLoftMiddles, type LoftMeasures } from "@/lib/l
 import { hingePartScope, hingeWorldParts } from "@/lib/hingeParts";
 import { copyViaSelectionField, decodeClipboardPayload, encodeClipboardPayload, LOCAL_CLIPBOARD_LIMIT, newestClipboard, type ClipboardPayload } from "@/lib/clipboardPayload";
 import { bentTubeNaturalDimensions, normalizedBentTubeFields } from "@/lib/bentTubeGeometry";
-import { GRIDFINITY_SWALLOWTAIL_KEY_THICKNESS, MIN_GRIDFINITY_STRIP, gridfinityHasLabelText, gridfinityOutlineFit, gridfinityOutlineFromLoops, gridfinityOutlineToPlate, gridfinityPlan, gridfinityPlateFlat, gridfinityPlatePieceClips, gridfinityPlateSplitsWithClips, gridfinityPlateSplitsWithPuzzle, gridfinityPlatePieceKeys, gridfinityPaddingStripShapes, gridfinityPlatePieces, gridfinityPlateSplit, gridfinityPaddingStrips, gridfinityPlateToWorld, gridfinitySceneWithKeys, gridfinitySceneWithPieces, gridfinitySwallowtailKeyCount, gridfinitySwallowtailKeyProfile, gridfinitySwallowtailKeys, GRIDFINITY_CLIP_LENGTH, MAX_GRIDFINITY_CLIP_COUNT, gridfinityClipCount, gridfinityClipProfile, gridfinityClips, gridfinitySceneWithClips } from "@/lib/gridfinityGeometry";
+import { GRIDFINITY_SWALLOWTAIL_KEY_THICKNESS, MIN_GRIDFINITY_STRIP, gridfinityHasLabelText, gridfinityOutlineFit, gridfinityOutlineFromLoops, gridfinityOutlineToPlate, gridfinityPlan, gridfinityPlateFlat, gridfinityPlatePieceClips, gridfinityPlateSplitsWithClips, gridfinityPlateSplitsWithPuzzle, gridfinityPlatePieceKeys, gridfinityPaddingStripShapes, gridfinityPlatePieces, gridfinityPlateSplit, gridfinityPaddingStrips, gridfinityPlateToWorld, gridfinitySceneWithKeys, gridfinitySceneWithLabels, gridfinitySwapLabels, gridfinitySceneWithPieces, gridfinitySwallowtailKeyCount, gridfinitySwallowtailKeyProfile, gridfinitySwallowtailKeys, GRIDFINITY_CLIP_LENGTH, MAX_GRIDFINITY_CLIP_COUNT, gridfinityClipCount, gridfinityClipProfile, gridfinityClips, gridfinitySceneWithClips } from "@/lib/gridfinityGeometry";
+import { gridfinitySwapLabelShapes } from "@/lib/gridfinitySwapLabelShapes";
 import { shellWallsSource } from "@/components/workplane/ShellWallsOverlay";
 import { forgetGroupDisplayMeshes } from "@/components/workplane/viewportShapeObjects";
 import { DEFAULT_THREAD_PROFILE, defaultThreadHeadHeight, normalizeThreadHeadHeight, threadCollarFields, threadCollarSettings, threadGripFields, threadGripSettings, threadDriveFields, threadDriveSettings, threadNaturalFootprint, threadSettings } from "@/lib/threadGeometry";
@@ -2759,9 +2760,9 @@ const CONTEXT_MENU_RIBBON_TOOLS: ReadonlySet<string> = new Set([
   "holePattern", "faceTool", "supportRib", "stencilBridges", "align", "mirror", "simplify", "makeExact", "drop",
 ]);
 
-/** Whether the font window's font can go onto a shape: a text, or the letters of a Gridfinity bin with a text on a shelf that is built (#1308). */
+/** Whether the font window's font can go onto a shape: a text, or the letters of a Gridfinity bin with a text on a shelf that is built (#1308) or on a swappable label (Discussion #2509). */
 function takesCustomFont(shape: WorkplaneShape) {
-  return shape.kind === "text" || (shape.kind === "gridfinity" && gridfinityHasLabelText(shape));
+  return shape.kind === "text" || (shape.kind === "gridfinity" && (gridfinityHasLabelText(shape) || gridfinitySwapLabels(shape).some((label) => label.text)));
 }
 
 /** Simplifying is for meshes dense enough to be worth it; a plate from an SVG has nothing to give. */
@@ -3085,6 +3086,7 @@ function mcpLoftChange(params: Record<string, unknown>): Partial<LoftMeasures> {
 
 const MCP_GRIDFINITY_KEYS_NEEDS = "gridfinityKeys needs a Gridfinity baseplate with gridfinitySwallowtail and pockets at its back or right, sides without padding or with exactly 21 mm of padding and gridfinityHalfCells";
 const MCP_GRIDFINITY_CLIPS_NEEDS = "gridfinityClips needs a Gridfinity baseplate with gridfinityClipNotches, not fitted to an outline";
+const MCP_GRIDFINITY_LABELS_NEEDS = "gridfinityLabels needs a Gridfinity bin or tray with gridfinityLabelSwap and a label shelf or compartment label with a slot";
 const MCP_BENT_TUBE_KEYS = ["bentTubeProfile", "bentTubeInnerProfile", "bentTubeSize", "bentTubeWall", "bentTubeQuality", "bentTubeSegments"] as const;
 
 /**
@@ -16909,6 +16911,24 @@ export function LayerlingEditor({
   }, [commitShapes]);
 
   /**
+   * A bin's swappable labels (Discussion #2509), one for each slot, laid out in front of it on its level; the labels laid
+   * out for it before give way. The same code the MCP's gridfinityLabels uses.
+   */
+  const makeGridfinityLabels = useCallback((binId: string) => {
+    const fail = (message: string) => {
+      setNotice(message, true);
+      return { ok: false as const, message };
+    };
+    const bin = shapesRef.current.find((shape) => shape.id === binId);
+    if (!bin || gridfinitySwapLabels({ ...bin, depth: shapeDepth(bin) }).length === 0) return { ok: false as const, message: MCP_GRIDFINITY_LABELS_NEEDS };
+    if (bin.locked) return fail(t("status.objectLocked"));
+    if (historyViewStateRef.current) return fail(t("status.historyViewBlocksEdits"));
+    const labels = gridfinitySwapLabelShapes(bin, boundsForShapes([bin]), t("gridfinity.swapLabel"), () => createLocalId("swap-label"));
+    commitShapes(gridfinitySceneWithLabels(shapesRef.current, bin.id, labels), labels.map((label) => label.id), t("status.gridfinityLabelsMade", { count: labels.length }));
+    return { ok: true as const, labels };
+  }, [commitShapes]);
+
+  /**
    * A screw or threaded rod split lengthwise for printing: the two halves lie on their cut faces where it stood, with
    * centring pins in both if asked for (lib/boltSplit.ts), in its place and selected. One undo step. The same code
    * the MCP's split_bolt uses.
@@ -18427,6 +18447,7 @@ export function LayerlingEditor({
         if (committedShape.kind === "port" && params.portScrewHoles === true && !withScrewHoles) throw new Error("portScrewHoles needs a port opening whose socket has screw holes (portPreset dsub9)");
         if (params.gridfinityKeys === true && gridfinitySwallowtailKeyCount({ ...committedShape, depth: shapeDepth(committedShape) }) === 0) throw new Error(MCP_GRIDFINITY_KEYS_NEEDS);
         if (params.gridfinityClips === true && !(committedShape.kind === "gridfinity" && gridfinityPlan({ ...committedShape, depth: shapeDepth(committedShape) }).clipNotches)) throw new Error(MCP_GRIDFINITY_CLIPS_NEEDS);
+        if (params.gridfinityLabels === true && !(committedShape.kind === "gridfinity" && gridfinitySwapLabels({ ...committedShape, depth: shapeDepth(committedShape) }).length)) throw new Error(MCP_GRIDFINITY_LABELS_NEEDS);
         if (withScrewHoles) {
           commitShapes([...currentShapes(), withScrewHoles], withScrewHoles.id, t("status.shapeAddedMcp", { name: displayShapeName(withScrewHoles) }));
           return { object: mcpShapeSummary(withScrewHoles) };
@@ -18436,12 +18457,13 @@ export function LayerlingEditor({
           const { parts, missing, collisions } = layOutVaseAccessories(committedShape.id, params.vaseAssembled === true);
           return { object: mcpShapeSummary(committedShape), parts: parts.map(mcpShapeSummary), ...(missing.length ? { notPossible: missing } : {}), ...(collisions ? { collisions } : {}) };
         }
-        if (params.gridfinityKeys === true || params.gridfinityClips === true) {
-          // Keys first, then clips: each laid out on its own, and what could not be made said with its reason.
+        if (params.gridfinityKeys === true || params.gridfinityClips === true || params.gridfinityLabels === true) {
+          // Keys first, then clips, then labels: each laid out on its own, and what could not be made said with its reason.
           const keys = params.gridfinityKeys === true ? await makeSwallowtailKeys(committedShape.id) : null;
           const clips = params.gridfinityClips === true ? await makeGridfinityClips(committedShape.id) : null;
-          const parts = [...(keys?.ok ? keys.keys : []), ...(clips?.ok ? clips.clips : [])];
-          const notPossible = [keys, clips].flatMap((made) => (made && !made.ok ? [made.message] : []));
+          const labels = params.gridfinityLabels === true ? makeGridfinityLabels(committedShape.id) : null;
+          const parts = [...(keys?.ok ? keys.keys : []), ...(clips?.ok ? clips.clips : []), ...(labels?.ok ? labels.labels : [])];
+          const notPossible = [keys, clips, labels].flatMap((made) => (made && !made.ok ? [made.message] : []));
           return { object: mcpShapeSummary(committedShape), parts: parts.map(mcpShapeSummary), ...(notPossible.length ? { notPossible } : {}) };
         }
         return { object: mcpShapeSummary(committedShape) };
@@ -18841,6 +18863,7 @@ export function LayerlingEditor({
         mcpGridfinitySplitCheck({ ...updated, depth: shapeDepth(updated) }, params, splitPrinter, splitFreePlates);
         if (params.gridfinityKeys === true && gridfinitySwallowtailKeyCount({ ...updated, depth: shapeDepth(updated) }) === 0) throw new Error(MCP_GRIDFINITY_KEYS_NEEDS);
         if (params.gridfinityClips === true && !(updated.kind === "gridfinity" && gridfinityPlan({ ...updated, depth: shapeDepth(updated) }).clipNotches)) throw new Error(MCP_GRIDFINITY_CLIPS_NEEDS);
+        if (params.gridfinityLabels === true && !(updated.kind === "gridfinity" && gridfinitySwapLabels({ ...updated, depth: shapeDepth(updated) }).length)) throw new Error(MCP_GRIDFINITY_LABELS_NEEDS);
         commitShapes(nextShapes, target.id, t("status.shapeUpdatedMcp", { name: displayShapeName(updated) }));
         // A group that keeps its holes and small parts is built again at its new size (#526); the answer waits for it.
         const keepingParts = groupsToKeepParts(new Map([[target.id, target]]), [updated]);
@@ -18896,12 +18919,13 @@ export function LayerlingEditor({
           const summary = (shape: WorkplaneShape) => (ownPlates ? { ...mcpShapeSummary(shape), plate: plateOfShape(workspaceSettingsRef.current, shape) + 1 } : mcpShapeSummary(shape));
           return made.ok ? { objects: [...made.pieces, ...made.strips].map(summary), parts: [...made.keys, ...made.clips].map(summary) } : { object: mcpShapeSummary(updated), parts: [], notPossible: [made.message] };
         }
-        if (params.gridfinityKeys === true || params.gridfinityClips === true) {
-          // Keys first, then clips: each laid out on its own, and what could not be made said with its reason.
+        if (params.gridfinityKeys === true || params.gridfinityClips === true || params.gridfinityLabels === true) {
+          // Keys first, then clips, then labels: each laid out on its own, and what could not be made said with its reason.
           const keys = params.gridfinityKeys === true ? await makeSwallowtailKeys(updated.id) : null;
           const clips = params.gridfinityClips === true ? await makeGridfinityClips(updated.id) : null;
-          const parts = [...(keys?.ok ? keys.keys : []), ...(clips?.ok ? clips.clips : [])];
-          const notPossible = [keys, clips].flatMap((made) => (made && !made.ok ? [made.message] : []));
+          const labels = params.gridfinityLabels === true ? makeGridfinityLabels(updated.id) : null;
+          const parts = [...(keys?.ok ? keys.keys : []), ...(clips?.ok ? clips.clips : []), ...(labels?.ok ? labels.labels : [])];
+          const notPossible = [keys, clips, labels].flatMap((made) => (made && !made.ok ? [made.message] : []));
           return { object: mcpShapeSummary(updated), parts: parts.map(mcpShapeSummary), ...(notPossible.length ? { notPossible } : {}) };
         }
         return { object: mcpShapeSummary(updated) };
@@ -22678,6 +22702,7 @@ export function LayerlingEditor({
     makeSwallowtailKeys,
     splitGridfinityPlate,
     makeGridfinityClips,
+    makeGridfinityLabels,
     invertSelection,
     saveSelectionSet,
     selectSetIds,
@@ -25936,6 +25961,7 @@ export function LayerlingEditor({
           onGridfinitySplit={selectedShapes.length === 1 && selectedShape?.kind === "gridfinity" && !historyViewState ? (staggered, strips, ownPlates) => void splitGridfinityPlate(selectedShape.id, staggered, strips, ownPlates) : undefined}
           gridfinityFreePlates={gridfinityFreePlates}
           onGridfinityClips={selectedShapes.length === 1 && selectedShape?.kind === "gridfinity" && selectedShape.gridfinityClipNotches === true && !historyViewState ? (count: number) => void makeGridfinityClips(selectedShape.id, count) : undefined}
+          onGridfinityLabels={selectedShapes.length === 1 && selectedShape?.kind === "gridfinity" && selectedShape.gridfinityLabelSwap === true && !historyViewState ? () => makeGridfinityLabels(selectedShape.id) : undefined}
           onLayerText={selectedShapes.length === 1 && offersTextLayers(selectedShape) ? layerSelectedText : undefined}
           onTextTags={selectedShapes.length === 1 && offersTextLayers(selectedShape) ? makeTextTags : undefined}
           onTextBlock={selectedShapes.length === 1 && offersTextBlock(selectedShape) && !historyViewState ? makeTextBlock : undefined}

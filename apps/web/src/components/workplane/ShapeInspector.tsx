@@ -463,6 +463,7 @@ import {
   gridfinityLabelMaxCornerSize,
   gridfinityLabelMaxWidth,
   gridfinityLabelTextPlaces,
+  gridfinitySwapLabels,
   gridfinityLabelWidth,
   gridfinityLipChamfer,
   gridfinityMaxUnits,
@@ -3546,6 +3547,7 @@ function getShapePropertiesWithAppLimits(shape: WorkplaneShape, onUpdate: ShapeI
         // The letters raised on the shelf (#1308).
         properties.push(gridfinityLabelTextProperty(fields, wall, shape[GRIDFINITY_LABEL_TEXT_KEYS[wall]], (text) => onUpdate({ [GRIDFINITY_LABEL_TEXT_KEYS[wall]]: text })));
       });
+      const swapLabels = gridfinitySwapLabels(fields);
       const shelves = compartments
         ? compartments.cells.some((cell) => gridfinityCompartmentLabel(fields, cell.column, cell.row))
         : walls.some(({ wall }) => shape[GRIDFINITY_LABEL_WALL_KEYS[wall].on] === true && !switched[wall]);
@@ -3560,10 +3562,13 @@ function getShapePropertiesWithAppLimits(shape: WorkplaneShape, onUpdate: ShapeI
             onChange: (value) => onUpdate({ gridfinityLabelCorner: value === "chamfer" ? "chamfer" : "round" }),
           },
           { id: "gridfinityLabelCornerSize", label: t("prop.gridfinityLabelCornerSize"), value: gridfinityLabelCornerSize(fields), min: 0, max: gridfinityLabelMaxCornerSize(plan), step: 0.5, onChange: (value) => onUpdate({ gridfinityLabelCornerSize: value }) },
+          // Swappable labels (Discussion #2509): a slot in every shelf with room, for a label printed apart.
+          { type: "toggle", id: "gridfinityLabelSwap", label: t("prop.gridfinityLabelSwap"), value: shape.gridfinityLabelSwap === true, hint: shape.gridfinityLabelSwap === true && swapLabels.length === 0 ? t("gridfinity.labelSwapNoneHint") : undefined, onChange: (value) => onUpdate({ gridfinityLabelSwap: value }) },
         );
       }
       // One font for the letters on every shelf of the bin (#1308), once a shelf that is built has a text: the text's own list.
-      const lettered = gridfinityLabelTextPlaces(fields);
+      // Swappable labels carry their shelf's letters (Discussion #2509), set here all the same.
+      const lettered = [...gridfinityLabelTextPlaces(fields), ...swapLabels.filter((label) => label.text).map((label) => ({ text: label.text, height: label.room.height }))];
       if (lettered.length > 0) {
         properties.push({ ...textFontProperty({ ...shape, font: gridfinityLabelFont(fields), text: lettered[0].text }, (patch) => onUpdate({ gridfinityLabelFont: patch.font })), id: "gridfinityLabelFont" });
         // The letters in a colour of their own, for a 3MF (#1308); picking the bin's own colour clears it.
@@ -6823,6 +6828,7 @@ export function ShapeInspector({
   gridfinityFreePlates = null,
   onBoltSplit,
   onGridfinityClips,
+  onGridfinityLabels,
   onLayerText,
   onTextTags,
   onTextBlock,
@@ -6913,6 +6919,8 @@ export function ShapeInspector({
   onBoltSplit?: (pins: boolean, filament: boolean) => void;
   /** Lays so many clips out in front of this baseplate, ready to print, for its clip notches; 0 takes them away. */
   onGridfinityClips?: (count: number) => void;
+  /** Lays this bin's swappable labels out in front of it, ready to print (Discussion #2509). */
+  onGridfinityLabels?: () => void;
   /** Splits a text into layers, or builds a layered text again with new words, font or layers (#215). */
   onLayerText?: (patch: TextLayerPatch) => void;
   /** One tag like this text or stack per name, laid out in rows (#215). */
@@ -7348,6 +7356,8 @@ export function ShapeInspector({
    * wie das Ziehen, eine Plattengroesse ueber jeden Rand.
    */
   const undersideBelow = useMemo(() => undersideOffset(shape), [shape]);
+  // Whether the bin has a slot for a swappable label (Discussion #2509), for the hint and Add labels: worked out once per change of the shape.
+  const swapLabelled = useMemo(() => shape.kind === "gridfinity" && gridfinitySwapLabels({ ...shape, depth: shapeDepth(shape) }).length > 0, [shape]);
   const plateOffsetX = useMemo(() => plateOffsetOfShape(workspace, shape), [shape, workspace]);
   const plateOffsetZ = useMemo(() => plateOffsetZOfShape(workspace, shape), [shape, workspace]);
   const reachX = workspace.width * 1.5;
@@ -8027,6 +8037,17 @@ export function ShapeInspector({
             ) : null}
             {shape.kind === "gridfinity" && gridfinityPlan({ ...shape, depth: shapeDepth(shape) }).clipNotches ? (
               <p className="cylinder-wrap-hint">{t("gridfinity.clipNotchesHint")}</p>
+            ) : null}
+            {swapLabelled ? (
+              <>
+                <p className="cylinder-wrap-hint">{t("gridfinity.labelSwapHint")}</p>
+                {onGridfinityLabels ? (
+                  <button className="inspector-action-button" type="button" disabled={frozen} onClick={onGridfinityLabels}>
+                    <Plus size={17} strokeWidth={2.5} />
+                    <span>{t("inspector.gridfinityLabels")}</span>
+                  </button>
+                ) : null}
+              </>
             ) : null}
             {shape.kind === "gridfinity" && gridfinityPlan({ ...shape, depth: shapeDepth(shape) }).swallowtail ? (
               <>
