@@ -182,6 +182,46 @@
   },
   {
     "topic": {
+      "de": "Formen und Werkzeuge",
+      "en": "Shapes and tools",
+      "ar": "الأشكال والأدوات"
+    },
+    "title": {
+      "de": "Vase: warum ein Ablaufloch fehlt",
+      "en": "Vase: why a drain hole is missing",
+      "ar": "المزهرية: لماذا ينقص ثقب تصريف"
+    },
+    "body": {
+      "de": "Passen Ablauflöcher nicht in den Boden, steht der Grund jetzt gleich unter den Feldern der Löcher. Auch bei Beinen und Fußmulden sagt ein Hinweis, was los ist.",
+      "en": "When drain holes do not fit the bottom, the reason now stands right under the hole settings. Legs and foot recesses explain themselves too.",
+      "ar": "عندما لا تتسع القاعدة لثقوب التصريف يظهر السبب الآن مباشرة تحت إعدادات الثقوب، وتوضح تلميحات أمر الأرجل وتجاويف القدم أيضًا."
+    },
+    "guide": {
+      "section": "vase"
+    }
+  },
+  {
+    "topic": {
+      "de": "Formen und Werkzeuge",
+      "en": "Shapes and tools",
+      "ar": "الأشكال والأدوات"
+    },
+    "title": {
+      "de": "Oberfläche mit Alt+X entfernen",
+      "en": "Remove a texture with Alt+X",
+      "ar": "أزل النسيج بـ Alt+X"
+    },
+    "body": {
+      "de": "Neben Kopieren und Einfügen steht im Rechtsklickmenü jetzt „Oberfläche entfernen“, auch für mehrere Körper auf einmal.",
+      "en": "Beside copy and paste, the right-click menu now has Remove texture, for several bodies at once too.",
+      "ar": "إلى جانب النسخ واللصق أصبح في قائمة النقر الأيمن خيار إزالة النسيج، ولعدة أجسام دفعة واحدة أيضًا."
+    },
+    "guide": {
+      "section": "surfaceTexture"
+    }
+  },
+  {
+    "topic": {
       "de": "Wall-System",
       "en": "Wall-System",
       "ar": "Wall-System"
@@ -215,6 +255,26 @@
       "de": "Große Lochwände zerfallen zwischen den Schlitzen in Stücke, die aufs Bett passen und mit Schwalbenschwänzen halten. Neu ist auch eine Fase an den Schlitzen.",
       "en": "Large boards are cut between the slots into pieces that fit the bed and hold together with dovetails. The slots can now be chamfered too.",
       "ar": "تُقطع الألواح الكبيرة بين الشقوق إلى قطع تناسب السرير وتتماسك بوصلات ذيل الحمامة. ويمكن الآن شطف الشقوق أيضًا."
+    },
+    "guide": {
+      "section": "skadis"
+    }
+  },
+  {
+    "topic": {
+      "de": "Wall-System",
+      "en": "Wall-System",
+      "ar": "Wall-System"
+    },
+    "title": {
+      "de": "T-Clips fürs Nordic Board",
+      "en": "T-Clips for the Nordic Board",
+      "ar": "مشابك T للوح Nordic"
+    },
+    "body": {
+      "de": "Neu sind der T-Clip und sein Sitz: Teile ohne Haken drucken, den Clip durchstecken, eine Vierteldrehung, fertig. Auch bündig.",
+      "en": "New are the T-Clip and its seat: print parts without hooks, push the clip through and give it a quarter turn. A flush kind too.",
+      "ar": "الجديد مشبك T ومقعده: اطبع القطع بلا خطافات، وأدخل المشبك ثم لفه ربع دورة. ويوجد نوع مستوٍ أيضًا."
     },
     "guide": {
       "section": "skadis"
