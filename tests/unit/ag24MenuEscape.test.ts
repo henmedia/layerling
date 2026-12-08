@@ -5,7 +5,7 @@ import { readFileSync } from "node:fs";
 import { afterEach, describe, expect, it } from "vitest";
 import { ShapeContextMenu } from "@/components/workplane/ShapeContextMenu";
 import { SnapGridPointerMenu } from "@/components/workplane/SnapGridMenu";
-import { escapeWasHandled } from "@/lib/escapeHandled";
+import { escapeWasHandled, markEscapeHandled } from "@/lib/escapeHandled";
 import type { GridSize } from "@/types/layerling";
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
@@ -67,11 +67,42 @@ describe("Escape on a menu leaves the editor alone (round 24, point 8)", () => {
     const toolbar = readFileSync("apps/web/src/components/workplane/SecondaryToolbar.tsx", "utf8");
     const shapesPanel = toolbar.slice(toolbar.indexOf("if (!shapesOpen) return;"), toolbar.indexOf("if (!visibilityOpen) return;"));
     expect(shapesPanel).toContain("markEscapeHandled(event)");
-    expect(shapesPanel).toContain('window.addEventListener("keydown", closeOnEscape, true)');
+    expect(shapesPanel).toContain("escapeWasHandled(event) || modalHoldsKeys()");
+    expect(shapesPanel).toContain('document.addEventListener("keydown", closeOnEscape)');
     const simplify = readFileSync("apps/web/src/components/workplane/MeshSimplifyPanel.tsx", "utf8");
-    const listener = simplify.slice(simplify.indexOf("const onKeyDown = (event: KeyboardEvent)"), simplify.indexOf('window.removeEventListener("keydown", onKeyDown, true)'));
+    const listener = simplify.slice(simplify.indexOf("const onKeyDown = (event: KeyboardEvent)"), simplify.indexOf('document.removeEventListener("keydown", onKeyDown)'));
     expect(listener).toContain("markEscapeHandled(event)");
-    expect(listener).toContain("modalHoldsKeys()");
-    expect(listener).toContain('window.addEventListener("keydown", onKeyDown, true)');
+    expect(listener).toContain("escapeWasHandled(event) || modalHoldsKeys()");
+    expect(listener).toContain('document.addEventListener("keydown", onKeyDown)');
+    // The fields inside keep their Esc (review round 24, R1): they mark it, which the panels' listeners read.
+    expect(simplify).toContain('if (event.key === "Escape") markEscapeHandled(event.nativeEvent);');
+    expect(readFileSync("apps/web/src/components/workplane/ShapeLibraryList.tsx", "utf8")).toContain("markEscapeHandled(event.nativeEvent);");
+    expect(readFileSync("apps/web/src/components/workplane/MyShapesSection.tsx", "utf8")).toContain("markEscapeHandled(event.nativeEvent);");
+  });
+
+  it("a listener on the document runs after a field's handler and ahead of the editor on the window", () => {
+    // React hydrates the whole document, so its handlers sit on the document and were added first.
+    const order: string[] = [];
+    const field = (event: KeyboardEvent) => {
+      order.push("field");
+      event.stopPropagation();
+      markEscapeHandled(event);
+    };
+    const panel = (event: KeyboardEvent) => {
+      if (escapeWasHandled(event)) return order.push("panel skipped");
+      order.push("panel closed");
+      markEscapeHandled(event);
+    };
+    const editor = (event: KeyboardEvent) => order.push(escapeWasHandled(event) ? "editor skipped" : "editor acted");
+    document.addEventListener("keydown", field);
+    document.addEventListener("keydown", panel);
+    window.addEventListener("keydown", editor);
+    document.body.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true }));
+    document.removeEventListener("keydown", field);
+    const plain: KeyboardEvent = new KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true });
+    document.body.dispatchEvent(plain);
+    document.removeEventListener("keydown", panel);
+    window.removeEventListener("keydown", editor);
+    expect(order).toEqual(["field", "panel skipped", "panel closed", "editor skipped"]);
   });
 });

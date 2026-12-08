@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
+import { markEscapeHandled } from "@/lib/escapeHandled";
 import { ArrowDownAZ, CalendarClock, Check, ChevronDown, ChevronRight, CloudUpload, Download, Folder, FolderInput, FolderPlus, Pencil, Plus, Trash2, Upload, X } from "lucide-react";
 import { GuideHelpLink } from "@/components/GuideHelpLink";
 import { t } from "@/lib/i18n";
@@ -242,6 +243,8 @@ export function MyShapesSection(props: MyShapesSectionProps) {
   const cancelOnEscape = (event: KeyboardEvent, cancel: () => void) => {
     if (event.key !== "Escape") return;
     event.stopPropagation();
+    // Also for the shapes panel's Esc listener on the document, which stopPropagation does not reach.
+    markEscapeHandled(event.nativeEvent);
     cancel();
   };
 

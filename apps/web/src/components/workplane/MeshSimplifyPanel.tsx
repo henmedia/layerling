@@ -8,7 +8,7 @@ import { leftButtonCameraAction } from "@/lib/cameraMouseButtons";
 import { AlertTriangle, Check, LoaderCircle, X } from "lucide-react";
 import { GuideHelpLink } from "@/components/GuideHelpLink";
 import { numberLocale, t } from "@/lib/i18n";
-import { markEscapeHandled } from "@/lib/escapeHandled";
+import { escapeWasHandled, markEscapeHandled } from "@/lib/escapeHandled";
 import { modalHoldsKeys } from "@/lib/editorKeyTargets";
 import { forgetSimplifySourceOffThread, simplifyKeptSourceOffThread } from "@/lib/geometryWorker";
 import { simplifyStoppedShort, type SimplifiedMesh } from "@/lib/meshSimplify";
@@ -174,15 +174,16 @@ export function MeshSimplifyPanel({
   }, [movable.moved, movable.panelRef]);
 
   useEffect(() => {
-    // Ahead of the editor, which would otherwise take the body's selection away with the same key (round 24). A dialog
-    // open above the panel has the key for itself, as it has every key from the editor.
+    // On the document, after React's handlers (the fields keep their Esc) and ahead of the editor's listener on the
+    // window, which would otherwise take the body's selection away with the same key (round 24). A dialog open above
+    // the panel has the key for itself, as it has every key from the editor.
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key !== "Escape" || event.isComposing || modalHoldsKeys()) return;
+      if (event.key !== "Escape" || event.isComposing || event.defaultPrevented || escapeWasHandled(event) || modalHoldsKeys()) return;
       markEscapeHandled(event);
       onCancel();
     };
-    window.addEventListener("keydown", onKeyDown, true);
-    return () => window.removeEventListener("keydown", onKeyDown, true);
+    document.addEventListener("keydown", onKeyDown);
+    return () => document.removeEventListener("keydown", onKeyDown);
   }, [onCancel]);
 
   useEffect(() => {
@@ -352,7 +353,8 @@ export function MeshSimplifyPanel({
   };
   const blurOnEnter = (event: React.KeyboardEvent<HTMLInputElement>) => {
     if (event.key === "Enter") event.currentTarget.blur();
-    // Escape belongs to the field while one is being typed into.
+    // Escape belongs to the field while one is being typed into; marked, so the panel's listener on the document leaves it.
+    if (event.key === "Escape") markEscapeHandled(event.nativeEvent);
     event.stopPropagation();
   };
 

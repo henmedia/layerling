@@ -8,8 +8,8 @@ import { ProjectNameField } from "@/components/workplane/ProjectNameField";
 import { comboLabel } from "@/lib/keyNames";
 import { pressedKey } from "@/lib/keyPressed";
 import { copiedSurfaceTexture } from "@/lib/surfaceTextureMemory";
-import { editorKeysHeld } from "@/lib/editorKeyTargets";
-import { markEscapeHandled } from "@/lib/escapeHandled";
+import { editorKeysHeld, modalHoldsKeys } from "@/lib/editorKeyTargets";
+import { escapeWasHandled, markEscapeHandled } from "@/lib/escapeHandled";
 import { FOCUS_MODE_CHANGE_EVENT, FOCUS_MODE_SHORTCUT } from "@/lib/focusMode";
 import { ShapeMenuPanel } from "@/components/workplane/ShapeMenuPanel";
 import { ShapeLibraryList } from "@/components/workplane/ShapeLibraryList";
@@ -1025,15 +1025,18 @@ export function SecondaryToolbar({
       // An Esc that takes back what an input method is composing in the shape search is not one for the panel.
       if (event.isComposing) return;
       if (event.key !== "Escape" || shapesPinnedRef.current) return;
-      // Ahead of the editor, as the visibility menu below: it would otherwise take the selection away too (round 24).
+      // Emptying the search or ending a rename in My shapes keeps the panel, and a dialog above it has the key itself.
+      if (event.defaultPrevented || escapeWasHandled(event) || modalHoldsKeys()) return;
+      // On the document: after React's handlers in the panel, ahead of the editor's listener on the window, which
+      // would otherwise take the selection away too (round 24).
       markEscapeHandled(event);
       setShapesOpen(false);
     };
     window.addEventListener("pointerdown", closeOnPointerDown);
-    window.addEventListener("keydown", closeOnEscape, true);
+    document.addEventListener("keydown", closeOnEscape);
     return () => {
       window.removeEventListener("pointerdown", closeOnPointerDown);
-      window.removeEventListener("keydown", closeOnEscape, true);
+      document.removeEventListener("keydown", closeOnEscape);
     };
   }, [shapesOpen]);
   useEffect(() => {
