@@ -52,6 +52,10 @@ code still carries it - so a lower number further down is older, not newer.
 - **Exporting an imported mesh with holes in it no longer stops (Issue #2510, reported by @DoyleJS):** A painted roof of 111,000 triangles with six pin holes could not be exported as STL or 3MF: after three minutes the export gave up, and in Chrome and Edge the file chosen for it stayed empty. Nine flat pieces without thickness in the imported mesh, next to the roof, held up the join before the holes were cut. They no longer count as bodies there, and the export with the holes cut now takes about two seconds. A 3MF file of 0 bytes is now reported as empty, no longer as damaged.
 - **Right-button turn no longer opens the context menu (Discussion #2507, @makinglayerschannel):** Turning the 3D view briefly and quickly with the right mouse button could still open the context menu on release, either because a short turn ended back near where the press started or because the hanging-drag guard ended the drag with a synthetic release at the press coordinates before the real release arrived. The right button now opens the menu only when the pointer never went more than 5 px from where it went down and the release is not a synthetic drag end; holding the right button still for any length of time still opens the menu, and a pen's barrel button behaves the same. Test: `rightClickContextMenu.test.ts`.
 
+### Languages
+
+- **Danish (PR #2247, by @Henrikth12):** The release-note cards of 1.182.0, 1.182.1, 1.183.0 and 1.184.0 that were still missing in Danish, 20 of them.
+
 ## 1.195.0
 
 ### Memory and speed
