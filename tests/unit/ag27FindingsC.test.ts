@@ -114,10 +114,28 @@ describe("#17 a sketch body made again as another operation", () => {
     expect(after.distanceTo(before)).toBeLessThan(1e-9);
   });
 
-  it("stands upright to or from a revolve, as before", () => {
-    const existing = body({ x: 20, z: 5, elevation: 7, rotation: 15, rotationX: 90, sketchOperation: "extrude" });
-    expect(switchedSketchBodyPlace(existing, "revolve", 30)).toEqual({ x: 20, z: 5, elevation: 7, rotation: 15 });
-    const revolved = body({ x: 20, z: 5, elevation: 7, rotation: 15, sketchOperation: "revolve" });
-    expect(switchedSketchBodyPlace(revolved, "extrude", 10)).toEqual({ x: 20, z: 5, elevation: 7, rotation: 15 });
+  it("keeps a tilted body on its workplane to and from a revolve: same turn, same foot", () => {
+    const existing = body({ x: 20, z: 5, elevation: 7, rotation: 15, rotationX: 90, rotationZ: 10, sketchOperation: "extrude" });
+    const revolvedPlace = switchedSketchBodyPlace(existing, "revolve", 30);
+    expect(revolvedPlace).toMatchObject({ rotation: 15, rotationX: 90, rotationZ: 10 });
+    const revolved = body({ ...revolvedPlace, height: 30, sketchOperation: "revolve" });
+    // The sketch's workplane is the body's foot (Edit sketch opens an extrusion and a revolve there alike): its middle,
+    // its normal (the body's up) and its X stay.
+    expect(baseOf(revolved).distanceTo(baseOf(existing))).toBeLessThan(1e-9);
+    const turn = (shape: WorkplaneShape) => quaternionForShape(shape);
+    expect(Math.abs(turn(revolved).dot(turn(existing)))).toBeCloseTo(1, 12);
+    // And back: the extrusion stands as it did.
+    const back = switchedSketchBodyPlace(revolved, "extrude", 10);
+    expect(back.x).toBeCloseTo(20, 9);
+    expect(back.z).toBeCloseTo(5, 9);
+    expect(back.elevation).toBeCloseTo(7, 9);
+    expect(back).toMatchObject({ rotation: 15, rotationX: 90, rotationZ: 10 });
+  });
+
+  it("leaves an upright body standing as before, also to and from a revolve", () => {
+    const existing = body({ x: 20, z: 5, elevation: 7, rotation: 15, sketchOperation: "extrude" });
+    expect(switchedSketchBodyPlace(existing, "revolve", 30)).toEqual({ x: 20, z: 5, elevation: 7, rotation: 15, rotationX: 0, rotationZ: 0 });
+    const revolved = body({ x: 20, z: 5, elevation: 7, rotation: 15, height: 30, sketchOperation: "revolve" });
+    expect(switchedSketchBodyPlace(revolved, "extrude", 10)).toEqual({ x: 20, z: 5, elevation: 7, rotation: 15, rotationX: 0, rotationZ: 0 });
   });
 });

@@ -1,11 +1,11 @@
 import manifoldModule from "manifold-3d";
 import * as THREE from "three";
-import { beforeAll, beforeEach, describe, expect, it } from "vitest";
+import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { arrayCenterRange } from "@/components/workplane/ArrayPanel";
 import { buildPartColoredMeshGeometry } from "@/components/workplane/viewportShapeObjects";
-import { buildGroupDisplayMesh, buildGroupedShapeFromSelection, exportFaceColors, multicolorExportSolids } from "@/lib/editorBooleans";
+import { buildGroupDisplayMesh, buildGroupedShapeFromSelection, exportBodiesWithLooseHoles, exportFaceColors, multicolorExportSolids } from "@/lib/editorBooleans";
 import { meshBounds } from "@/lib/exportUnion";
-import { meshForShape } from "@/lib/editorMeshCore";
+import { meshForShape, type MeshData } from "@/lib/editorMeshCore";
 import { rememberManifoldRuntime } from "@/lib/manifoldHandle";
 import { normalizePaintStroke, type PaintStroke } from "@/lib/paint";
 import { clearPaintedMeshCache, paintedBodyMesh, paintedWorldMesh, rebasePaintStrokes, type PaintedMesh } from "@/lib/paintMesh";
@@ -17,10 +17,18 @@ import type { WorkplaneShape } from "@/types/layerling";
  * moved into a body built anew keep the widths the body's stretch gave them.
  */
 
+// The export loads the kernel from the page; here it is the one of the tests.
+const kernel = vi.hoisted(() => ({ runtime: null as Promise<unknown> | null }));
+vi.mock("@/lib/editorMeshCore", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/lib/editorMeshCore")>()),
+  getManifoldRuntime: () => kernel.runtime,
+}));
+
 beforeAll(async () => {
-  const kernel = await manifoldModule();
-  kernel.setup();
-  rememberManifoldRuntime(kernel);
+  const runtime = await manifoldModule();
+  runtime.setup();
+  rememberManifoldRuntime(runtime);
+  kernel.runtime = Promise.resolve(runtime);
 });
 
 beforeEach(() => clearPaintedMeshCache());
@@ -168,5 +176,57 @@ describe("#12 a painted part of a Multicolor group keeps its paint", () => {
     expect(areas.get(GREEN) ?? 0).toBeLessThan(Math.PI * 16 * 1.1);
     expect(areas.get(BLUE) ?? 0).toBeGreaterThan(20 * 20 * 4);
     geometry.dispose();
+  });
+});
+
+describe("#12 a paint spot smaller than a face of the group's mesh reaches the 3MF", () => {
+  const circle = () => [stroke({ mode: "circle", diameter: 8 })] as PaintStroke[];
+
+  /** The area of the exported mesh in each colour, as the 3MF colours its faces. */
+  async function exportedAreas(group: WorkplaneShape) {
+    const { meshes } = await exportBodiesWithLooseHoles([group], { painted: true });
+    const mesh: MeshData = meshes[0];
+    const solids = multicolorExportSolids(group)!;
+    const colors = exportFaceColors(mesh, solids, group.color);
+    solids.forEach((solid) => solid.probe.geometry.dispose());
+    const areas = new Map<string, number>();
+    mesh.faces.forEach(([i, j, k], face) => {
+      const area = new THREE.Triangle(new THREE.Vector3(...mesh.vertices[i]), new THREE.Vector3(...mesh.vertices[j]), new THREE.Vector3(...mesh.vertices[k])).getArea();
+      areas.set(colors[face], (areas.get(colors[face]) ?? 0) + area);
+    });
+    return { areas, mesh };
+  }
+
+  it("cuts an 8 mm circle on a box top of two triangles into the group's mesh, in its colour", async () => {
+    const group = { ...box("group", RED, 10, { width: 40, size: 40 }), kind: "mesh", groupedShapes: [box("a", RED, 0, { paint: circle() }), box("b", BLUE, 20)], multicolor: true } as WorkplaneShape;
+    expect(meshForShape(group).faces.length).toBeLessThan(40);
+    const { areas } = await exportedAreas(group);
+    expect(areas.get(GREEN) ?? 0).toBeGreaterThan(Math.PI * 16 * 0.95);
+    expect(areas.get(GREEN) ?? 0).toBeLessThan(Math.PI * 16 * 1.05);
+    expect(areas.get(BLUE) ?? 0).toBeGreaterThan(20 * 20 * 4);
+  });
+
+  it("does so for a group cut into one mesh, turned and moved, and for a mirrored one", async () => {
+    for (const patch of [{ rotation: 35, x: 60, z: -15 }, { mirrorX: true }]) {
+      const built = await buildGroupedShapeFromSelection([box("a", RED, 0), box("b", BLUE, 20)], 100_000);
+      const group = { ...built.group!, multicolor: true, ...patch } as WorkplaneShape;
+      group.groupedShapes = group.groupedShapes!.map((part) => (part.color === RED ? { ...part, paint: circle() } : part));
+      const { areas } = await exportedAreas(group);
+      expect(areas.get(GREEN) ?? 0).toBeGreaterThan(Math.PI * 16 * 0.95);
+      expect(areas.get(GREEN) ?? 0).toBeLessThan(Math.PI * 16 * 1.05);
+    }
+  });
+
+  it("keeps a painted part's colours in a twisted group, where its faces are sliced into bands", async () => {
+    const group = { ...box("group", RED, 10, { width: 40, size: 40 }), kind: "mesh", groupedShapes: [box("a", RED, 0, { paint: [stroke({})] as PaintStroke[] }), box("b", BLUE, 20)], multicolor: true, extrudeTwist: 30 } as WorkplaneShape;
+    const solids = multicolorExportSolids(group)!;
+    const painted = solids.find((solid) => solid.faceColors)!;
+    expect(painted).toBeTruthy();
+    expect(painted.faceColors).toContain(GREEN);
+    expect(painted.faceColors).toContain(RED);
+    solids.forEach((solid) => solid.probe.geometry.dispose());
+    const { areas } = await exportedAreas(group);
+    // The whole top of the red box, 20 x 20 mm, twisted but as large.
+    expect(areas.get(GREEN) ?? 0).toBeGreaterThan(400 * 0.95);
   });
 });

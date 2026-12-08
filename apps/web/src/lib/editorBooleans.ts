@@ -20,7 +20,7 @@ import { acceleratedRaycast, computeBoundsTree } from "three-mesh-bvh";
 import { findPatternPeriod, patternCopies, PATTERN_PERIOD_MIN, type StretchFill, type StretchOptions } from "@/lib/stretchPattern";
 import { groupCanKeepParts, groupedContentScale, groupedPartSizeScale, scaleGroupedVertices, type GroupPartPlacement } from "@/lib/groupScale";
 import { applySplitConnectors, dovetailSizeOf, dropSplitSlivers, lipOutlines, planSplitConnectors, splitByPlaneClearOfFaces, unionSplitManifoldComponents } from "@/lib/manifoldSplit";
-import { paintedWorldMesh } from "@/lib/paintMesh";
+import { cutMeshAlongPaint, paintedWorldMesh } from "@/lib/paintMesh";
 import { addConnectorTallies, NO_CONNECTORS, splitFramePoint, tongueOutlines, type SplitConnectorKind, type SplitConnectorOptions, type SplitConnectorTally, type SplitTongueOutline } from "@/lib/splitConnectors";
 import { splitAxisLabel, splitPlaneIntersectsPoints, splitShapeFromWorldPositions, type ModelSplitPlane } from "@/lib/modelSplit";
 import { starSettingsForSize } from "@/lib/starGeometry";
@@ -1907,7 +1907,7 @@ export async function exportBodiesWithLooseHoles(visible: readonly WorkplaneShap
   // The parts of a group that shows its parts' colours keep their paint too (multicolorExportSolids).
   const painted = (list: readonly WorkplaneShape[]): boolean => list.some((shape) => Boolean(shape.paint?.length) || painted(shape.groupedShapes ?? []));
   if (options.painted && painted(solids)) await getManifoldRuntime().catch(() => null);
-  const meshes = solids.map((shape) => (options.painted ? paintedWorldMesh(shape)?.mesh : undefined) ?? meshForShape(shape));
+  const meshes = solids.map((shape) => (options.painted ? paintedWorldMesh(shape)?.mesh ?? paintCutGroupMesh(shape) : undefined) ?? meshForShape(shape));
   const holes = visible.filter((shape) => shape.hole && !isNonSolidShape(shape));
   const untouched = { solids, meshes, cut: solids.map(() => false), holeCutsFailed: 0 };
   if (holes.length === 0 || solids.length === 0) return untouched;
@@ -2221,7 +2221,15 @@ function collectPartColors(shape: WorkplaneShape, into: Set<string>, paint = fal
  * group on the plate, in its group's frame for a group inside another one. A part that shows its own parts' colours
  * gives those parts instead of one mesh in its own colour, so an Icon tag in a Multicolor group keeps its layers (#1398).
  */
-function partColorMeshes(shape: WorkplaneShape): Array<{ mesh: MeshData; color: string; faceColors?: string[] }> {
+/** A painted part of a group showing its parts' colours, and how a mesh in its place is put where the group's mesh lies. */
+type PaintedPartPlacement = { part: WorkplaneShape; place: (local: MeshData) => MeshData; affine: boolean };
+
+function partColorMeshes(
+  shape: WorkplaneShape,
+  painted?: PaintedPartPlacement[],
+  outer: (mesh: MeshData) => MeshData = (mesh) => mesh,
+  outerAffine = true,
+): Array<{ mesh: MeshData; color: string; faceColors?: string[] }> {
   const parts = (shape.groupedShapes ?? []).filter((part) => !part.hole && !part.hidden);
   const imported = shape.importedMesh;
   let lowest = Number.POSITIVE_INFINITY;
@@ -2244,31 +2252,85 @@ function partColorMeshes(shape: WorkplaneShape): Array<{ mesh: MeshData; color: 
       ? deformFrameOf(importedVertices(imported.positions.map((value, index) => (index % 3 === 1 ? value - shift : value))))
       : deformFrameOf(groupedContentMesh(shape, true).vertices);
   const meshes: Array<{ mesh: MeshData; color: string; faceColors?: string[] }> = [];
+  const own = (local: MeshData) => {
+    const vertices = imported
+      ? importedVertices(local.vertices.flatMap(([x, y, z]) => [x, y - shift, z]))
+      : scaleGroupedVertices(local.vertices, scale!) as Vec3[];
+    return transformMesh({ name: local.name, vertices, faces: local.faces }, shape, frame);
+  };
   const add = (local: MeshData, color: string, faceColors?: string[]) => {
     if (local.faces.length === 0) return;
-    let vertices: Vec3[];
-    if (imported) {
-      vertices = importedVertices(local.vertices.flatMap(([x, y, z]) => [x, y - shift, z]));
-    } else {
-      vertices = scaleGroupedVertices(local.vertices, scale!) as Vec3[];
-    }
-    meshes.push({ mesh: transformMesh({ name: local.name, vertices, faces: local.faces }, shape, frame), color, ...(faceColors ? { faceColors } : {}) });
+    meshes.push({ mesh: own(local), color, ...(faceColors ? { faceColors } : {}) });
   };
+  const affine = outerAffine && !shapeHasShapeDeform(shape);
   parts.forEach((part) => {
     // A bin's letters in their own colour come before the bin, as for a bin on its own; here the bin stays its mesh, as
     // the group's other parts lie in its box.
     const color = gridfinityLabelColor(part);
     if (color) gridfinityLetterMeshes(part).forEach((letter) => add(transformMesh(letter, part), color));
     if (showsOwnPartColors(part)) {
-      partColorMeshes(part).forEach((inner) => add(inner.mesh, inner.color, inner.faceColors));
+      partColorMeshes(part, painted, (mesh) => outer(own(mesh)), affine).forEach((inner) => add(inner.mesh, inner.color, inner.faceColors));
       return;
     }
     // A painted part goes as its mesh cut along its paint (paintMesh.ts), placed as meshForShape places it, a colour per face.
-    const painted = part.paint?.length ? paintedWorldMesh(part) : null;
-    if (painted) add(painted.mesh, part.color, painted.faceColors);
-    else add(meshForShape(part), part.color);
+    const paintedMesh = part.paint?.length ? paintedWorldMesh(part) : null;
+    if (!paintedMesh) {
+      add(meshForShape(part), part.color);
+      return;
+    }
+    painted?.push({ part, place: (mesh) => outer(own(mesh)), affine });
+    // Placed colour by colour: a twisted group slices the faces it turns into bands, and each band keeps its colour.
+    const byColor = new Map<string, number[]>();
+    paintedMesh.faceColors.forEach((color, face) => byColor.set(color, [...(byColor.get(color) ?? []), face]));
+    const vertices: Vec3[] = [];
+    const faces: Array<[number, number, number]> = [];
+    const faceColors: string[] = [];
+    byColor.forEach((list, color) => {
+      const used = new Map<number, number>();
+      const patchVertices: Vec3[] = [];
+      const patchFaces = list.map((face) => paintedMesh.mesh.faces[face].map((corner) => {
+        if (!used.has(corner)) {
+          used.set(corner, patchVertices.length);
+          patchVertices.push(paintedMesh.mesh.vertices[corner]);
+        }
+        return used.get(corner)!;
+      }) as [number, number, number]);
+      const placed = own({ name: paintedMesh.mesh.name, vertices: patchVertices, faces: patchFaces });
+      const base = vertices.length;
+      vertices.push(...placed.vertices);
+      placed.faces.forEach(([a, b, c]) => {
+        faces.push([a + base, b + base, c + base]);
+        faceColors.push(color);
+      });
+    });
+    if (faces.length) meshes.push({ mesh: { name: paintedMesh.mesh.name, vertices, faces }, color: part.color, faceColors });
   });
   return meshes;
+}
+
+/**
+ * A group showing its parts' colours as it goes into a file, cut along the paint of its painted parts, so a patch of
+ * paint smaller than one of the group's faces has faces of its own to take its colour (exportFaceColors). Null when it
+ * has none, or before the kernel is there. A part in a tapered or twisted group stands where no one matrix puts it: its
+ * paint colours the group's faces as they are, each by the part's painted face nearest to it.
+ */
+function paintCutGroupMesh(shape: WorkplaneShape): MeshData | null {
+  if (!showsOwnPartColors(shape)) return null;
+  const runtime = loadedManifoldRuntime();
+  if (!runtime) return null;
+  const painted: PaintedPartPlacement[] = [];
+  partColorMeshes(shape, painted);
+  let mesh: MeshData | null = null;
+  for (const { part, place, affine } of painted) {
+    if (!affine) continue;
+    // Where the group puts the corners of a unit box: the matrix from the part's place to the group's mesh.
+    const corners = place({ name: "frame", vertices: [[0, 0, 0], [1, 0, 0], [0, 1, 0], [0, 0, 1]], faces: [[0, 1, 2], [0, 2, 3], [0, 3, 1], [1, 3, 2]] }).vertices;
+    if (corners.length !== 4) continue;
+    const [origin, x, y, z] = corners.map((corner) => new THREE.Vector3(...corner));
+    const placement = new THREE.Matrix4().makeBasis(x.sub(origin), y.sub(origin), z.sub(origin)).setPosition(origin);
+    mesh = cutMeshAlongPaint(runtime, mesh ?? meshForShape(shape), part, placement) ?? mesh;
+  }
+  return mesh;
 }
 
 /** A body in the world as a solid to ask "is this point in it"; a painted one with the colour of each of its faces. */

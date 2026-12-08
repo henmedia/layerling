@@ -33,9 +33,17 @@ export function placeSketchShape(
  * puts its axis back itself, keep x, z and elevation as they are.
  */
 export function placeKeepingSketchBase(existing: WorkplaneShape, height: number): { x: number; z: number; elevation: number } {
+  if (existing.sketchRevolve || existing.sketchOperation === "revolve") return { x: existing.x, z: existing.z, elevation: existing.elevation ?? 0 };
+  return placeKeepingBase(existing, height);
+}
+
+/**
+ * placeKeepingSketchBase for any body, a revolve included: the middle of its base - the foot its sketch's workplane lies
+ * on, for an extrusion, a sweep and a revolve alike - stays where it was at the new height.
+ */
+export function placeKeepingBase(existing: WorkplaneShape, height: number): { x: number; z: number; elevation: number } {
   const kept = { x: existing.x, z: existing.z, elevation: existing.elevation ?? 0 };
   if (!Number.isFinite(height) || Math.abs(height - existing.height) < 1e-9) return kept;
-  if (existing.sketchRevolve || existing.sketchOperation === "revolve") return kept;
   const up = new THREE.Vector3(0, 1, 0).applyQuaternion(quaternionForShape(existing));
   if (Math.abs(up.y - 1) < 1e-9) return kept;
   const patch = heightPatchKeepingBase(existing, { height });

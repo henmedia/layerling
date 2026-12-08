@@ -1485,6 +1485,75 @@ export function paintedWorldMesh(shape: WorkplaneShape): { mesh: MeshData; faceC
   return { mesh, faceColors };
 }
 
+/**
+ * Another mesh cut along a painted body's strokes, as the body's own mesh is (paintMeshWithStrokes): a group showing
+ * its parts' colours goes into a file as one mesh, and a patch of a part's paint smaller than one of its faces has no
+ * faces of its own to take the paint's colour unless the strokes are cut into it too. `placement` takes the body's
+ * place (where meshForShape stands it) to where `mesh` lies. Only the cuts are kept: which colour each face takes is
+ * for the part it belongs to to say (multicolorExportSolids). Null when no stroke cuts anything.
+ */
+export function cutMeshAlongPaint(runtime: ManifoldToplevel, mesh: MeshData, shape: WorkplaneShape, placement: THREE.Matrix4): MeshData | null {
+  if (!shape.paint?.length || !canPaintShape(shape) || !shape.paint.some((stroke) => stroke.mode !== "fill" && stroke.mode !== "gaps")) return null;
+  const toWorld = placement.clone().multiply(paintBodyMatrix(shape));
+  const determinant = toWorld.determinant();
+  if (!Number.isFinite(determinant) || Math.abs(determinant) < 1e-12) return null;
+  // Mirrored on the way, the faces are turned back so the kernel takes the mesh as a solid.
+  const turn = (faces: readonly (readonly [number, number, number])[]) => faces.map(([a, b, c]) => (determinant < 0 ? [a, c, b] : [a, b, c]) as [number, number, number]);
+  const toBody = toWorld.clone().invert();
+  const point = new THREE.Vector3();
+  const local: MeshData = {
+    name: mesh.name,
+    vertices: mesh.vertices.map(([x, y, z]) => point.set(x, y, z).applyMatrix4(toBody).toArray() as Vec3),
+    faces: turn(mesh.faces as Array<[number, number, number]>),
+  };
+  const strokes = shape.paint;
+  const cut = (part: MeshData) => {
+    const painted = paintMeshWithStrokes(runtime, part, strokes, size3(shape));
+    return painted.faces.length && painted.faces.length !== part.faces.length ? painted : null;
+  };
+  const placedBack = (cutMesh: { vertices: Vec3[]; faces: [number, number, number][] }): MeshData => ({
+    name: mesh.name,
+    vertices: cutMesh.vertices.map(([x, y, z]) => point.set(x, y, z).applyMatrix4(toWorld).toArray() as Vec3),
+    faces: turn(cutMesh.faces),
+  });
+  const whole = cut(local);
+  if (whole) return placedBack(whole);
+  // A group of parts laid side by side is no closed mesh as a whole (where two parts touch, faces lie on each other):
+  // the faces of the painted part's own (each a hair inside it) are cut on their own, the rest stays as it is.
+  const own = facesInsideBody(local, paintBaseMesh(shape));
+  if (own.length < 4 || own.length === local.faces.length) return null;
+  const ownFaces = new Set(own);
+  const part = cut({ name: local.name, vertices: local.vertices, faces: own.map((face) => local.faces[face]) });
+  if (!part) return null;
+  const base = part.vertices.length;
+  return placedBack({
+    vertices: [...part.vertices, ...local.vertices],
+    faces: [...part.faces, ...local.faces.filter((_, face) => !ownFaces.has(face)).map(([a, b, c]) => [a + base, b + base, c + base] as [number, number, number])],
+  });
+}
+
+/** The faces of a mesh whose middle, a hair inside the face, lies inside a closed body (counted along a slanted ray). */
+function facesInsideBody(mesh: MeshData, body: MeshData): number[] {
+  const positions = new Float32Array(body.vertices.length * 3);
+  body.vertices.forEach(([x, y, z], index) => positions.set([x, y, z], index * 3));
+  const geometry = new THREE.BufferGeometry();
+  geometry.setAttribute("position", new THREE.BufferAttribute(positions, 3));
+  geometry.setIndex(body.faces.flat());
+  const bvh = new MeshBVH(geometry);
+  const ray = new THREE.Ray(new THREE.Vector3(), new THREE.Vector3(0.5773, 0.5774, 0.5775).normalize());
+  const triangle = new THREE.Triangle();
+  const normal = new THREE.Vector3();
+  const inside: number[] = [];
+  mesh.faces.forEach(([a, b, c], face) => {
+    triangle.set(new THREE.Vector3(...mesh.vertices[a]), new THREE.Vector3(...mesh.vertices[b]), new THREE.Vector3(...mesh.vertices[c]));
+    if (triangle.getArea() < 1e-12) return;
+    triangle.getMidpoint(ray.origin).addScaledVector(triangle.getNormal(normal), -0.02);
+    if (bvh.raycast(ray, THREE.DoubleSide).length % 2 === 1) inside.push(face);
+  });
+  geometry.dispose();
+  return inside;
+}
+
 /** Faces this close to a painted face (mm) and turned the same way take its colour when a cut or a join made the mesh anew. */
 const PAINT_TRANSFER_REACH = 0.02;
 
