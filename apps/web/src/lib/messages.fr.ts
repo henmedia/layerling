@@ -2900,6 +2900,7 @@ export const MESSAGES_FR: Partial<Record<MessageKey, string>> = {
   "status.backupFolderNeedsPermission": "La copie pour le dossier de sauvegarde a de nouveau besoin de l'autorisation du navigateur.",
   "status.backupFolderFailed": "La copie n'a pas pu être écrite dans le dossier de sauvegarde.",
   "status.saveNothingChosen": "Rien n'a été enregistré : aucun fichier n'a été choisi dans la fenêtre d'enregistrement. Si vous avez choisi un dossier, essayez-en un autre, par exemple Documents.",
+  "status.savePickerFallback": "La fenêtre d'enregistrement n'a pas pu s'ouvrir, le fichier a donc été enregistré dans votre dossier Téléchargements.",
   "status.saveAsDownload": "Télécharger à la place",
   "status.renameDraftToFile": "Donner aussi ce nom à la conception",
   "status.draftRenamedToFile": "Conception renommée en {name}",

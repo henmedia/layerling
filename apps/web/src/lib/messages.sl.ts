@@ -6721,6 +6721,7 @@ export const MESSAGES_SL: Partial<Record<MessageKey, string>> = {
   "status.backupFolderNeedsPermission": "Kopija za mapo varnostnih kopij znova potrebuje dovoljenje brskalnika.",
   "status.backupFolderFailed": "Kopije ni bilo mogoče zapisati v mapo.",
   "status.saveNothingChosen": "Nič ni shranjeno: v oknu za shranjevanje ni bila izbrana nobena datoteka. Če ste mapo izbrali, poskusite drugo, na primer Dokumenti.",
+  "status.savePickerFallback": "Okna za shranjevanje ni bilo mogoče odpreti, zato je bila datoteka shranjena v mapo Prenosi.",
   "status.saveAsDownload": "Raje prenesi",
   "status.renameDraftToFile": "Tudi projekt poimenuj tako",
   "status.draftRenamedToFile": "Projekt preimenovan v {name}",

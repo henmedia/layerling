@@ -2914,6 +2914,7 @@ export const MESSAGES_HE: Partial<Record<MessageKey, string>> = {
   "status.backupFolderNeedsPermission": "העותק לתיקיית הגיבוי צריך שוב את אישור הדפדפן.",
   "status.backupFolderFailed": "לא ניתן היה לכתוב את העותק לתיקיית הגיבוי.",
   "status.saveNothingChosen": "שום דבר לא נשמר: לא נבחר קובץ בחלון השמירה. אם כן נבחרה תיקייה, כדאי לנסות אחרת, למשל «מסמכים».",
+  "status.savePickerFallback": "לא ניתן היה לפתוח את חלון השמירה, ולכן הקובץ נשמר בתיקיית ההורדות.",
   "status.saveAsDownload": "הורדה במקום זאת",
   "status.renameDraftToFile": "לתת גם לעיצוב את השם הזה",
   "status.draftRenamedToFile": "שם העיצוב שונה ל-{name}",

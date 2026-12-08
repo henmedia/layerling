@@ -2979,6 +2979,7 @@ export const MESSAGES_IT: Partial<Record<MessageKey, string>> = {
   "status.backupFolderNeedsPermission": "La copia per la cartella di backup richiede di nuovo il permesso del browser.",
   "status.backupFolderFailed": "Non è stato possibile scrivere la copia nella cartella di backup.",
   "status.saveNothingChosen": "Niente salvato: nella finestra di salvataggio non è stato scelto nessun file. Se hai scelto una cartella, prova con un'altra, per esempio Documenti.",
+  "status.savePickerFallback": "Non è stato possibile aprire la finestra di salvataggio, quindi il file è stato salvato nella cartella Download.",
   "status.renameDraftToFile": "Assegna lo stesso nome anche al progetto",
   "status.draftRenamedToFile": "Progetto rinominato in {name}",
   "status.saveFileFailed": "Impossibile scrivere in {name}. Seleziona nuovamente il file con Esporta o Salva con nome.",

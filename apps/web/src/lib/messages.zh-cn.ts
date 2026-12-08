@@ -2866,6 +2866,7 @@ export const MESSAGES_ZH_CN: Partial<Record<MessageKey, string>> = {
   "status.backupFolderNeedsPermission": "写入备份文件夹的副本需要再次获得浏览器许可。",
   "status.backupFolderFailed": "无法将副本写入备份文件夹。",
   "status.saveNothingChosen": "未保存任何内容：保存窗口中没有选择文件。如果你选择了文件夹，请换一个试试，例如“文档”。",
+  "status.savePickerFallback": "无法打开保存窗口，因此文件已保存到“下载”文件夹。",
   "status.renameDraftToFile": "设计也用这个名称",
   "status.draftRenamedToFile": "设计已重命名为 {name}",
   "status.saveFileFailed": "无法写入 {name}。请通过“导出 → 另存为”重新选择文件。",

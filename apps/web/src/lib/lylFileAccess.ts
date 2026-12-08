@@ -5,6 +5,7 @@
  * download, as before.
  */
 
+import { shortenPickerFileName } from "@/lib/exportNames";
 import { LYL_MEDIA_TYPE } from "@/lib/lylConstants";
 
 /** What of a file handle is used here - the browser's type is not in the TypeScript library yet. */
@@ -71,7 +72,7 @@ export async function pickLylFileToSave(suggestedName: string): Promise<LylFileH
   const picker = filePickerWindow().showSaveFilePicker;
   if (!picker) return null;
   try {
-    return await picker({ id: PICKER_ID, suggestedName, types: lylTypes });
+    return await picker({ id: PICKER_ID, suggestedName: shortenPickerFileName(suggestedName), types: lylTypes });
   } catch (error) {
     if (isPickerCancelled(error)) return null;
     throw error;
@@ -107,7 +108,7 @@ export async function pickExportFileToSave(suggestedName: string, format: Slicer
   const picker = filePickerWindow().showSaveFilePicker;
   if (!picker) return null;
   try {
-    return await picker({ id: EXPORT_PICKER_ID, suggestedName, types: exportFileTypes[format] });
+    return await picker({ id: EXPORT_PICKER_ID, suggestedName: shortenPickerFileName(suggestedName), types: exportFileTypes[format] });
   } catch (error) {
     if (isPickerCancelled(error)) return null;
     throw error;

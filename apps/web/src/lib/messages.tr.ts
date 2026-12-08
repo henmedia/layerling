@@ -2898,6 +2898,7 @@ export const MESSAGES_TR: Partial<Record<MessageKey, string>> = {
   "status.backupFolderNeedsPermission": "Yedek klasöründeki kopya için tarayıcının yeniden izni gerekiyor.",
   "status.backupFolderFailed": "Kopya yedek klasörüne yazılamadı.",
   "status.saveNothingChosen": "Hiçbir şey kaydedilmedi: kaydetme penceresinde dosya seçilmedi. Bir klasör seçtiyseniz başka bir klasör deneyin, örneğin Belgeler.",
+  "status.savePickerFallback": "Kaydetme penceresi açılamadı, bu yüzden dosya İndirilenler klasörüne kaydedildi.",
   "status.saveAsDownload": "Bunun yerine indir",
   "status.renameDraftToFile": "Tasarıma da bu adı ver",
   "status.draftRenamedToFile": "Tasarımın adı {name} olarak değiştirildi",

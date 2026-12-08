@@ -3513,6 +3513,7 @@ export const MESSAGES_DA: Partial<Record<MessageKey, string>> = {
   "status.backupFolderNeedsPermission": "Kopien til mappen skal have browserens tilladelse igen.",
   "status.backupFolderFailed": "Kopien kunne ikke skrives i mappen.",
   "status.saveNothingChosen": "Intet gemt: der blev ikke valgt nogen fil i gemmevinduet. Hvis du valgte en mappe, så prøv en anden, for eksempel Dokumenter.",
+  "status.savePickerFallback": "Gemmevinduet kunne ikke åbnes, så filen blev gemt i mappen Overførsler.",
   "status.saveAsDownload": "Download i stedet",
   "status.renameDraftToFile": "Giv også designet dette navn",
   "status.draftRenamedToFile": "Designet er omdøbt til {name}",

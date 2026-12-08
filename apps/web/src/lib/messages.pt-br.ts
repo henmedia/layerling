@@ -2904,6 +2904,7 @@ export const MESSAGES_PT_BR: Partial<Record<MessageKey, string>> = {
   "status.backupFolderNeedsPermission": "A cópia para a pasta de backup precisa novamente da permissão do navegador.",
   "status.backupFolderFailed": "Não foi possível gravar a cópia na pasta de backup.",
   "status.saveNothingChosen": "Nada salvo: nenhum arquivo foi escolhido na janela de salvar. Se você chegou a escolher uma pasta, tente outra, por exemplo Documentos.",
+  "status.savePickerFallback": "Não foi possível abrir a janela de salvar, então o arquivo foi salvo na pasta Downloads.",
   "status.saveAsDownload": "Baixar em vez disso",
   "status.renameDraftToFile": "Dar este nome também ao projeto",
   "status.draftRenamedToFile": "Projeto renomeado para {name}",

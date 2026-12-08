@@ -3021,6 +3021,7 @@ export const MESSAGES_CS: Record<MessageKey, string> = {
   "status.backupFolderNeedsPermission": "Kopie do složky záloh znovu potřebuje povolení prohlížeče.",
   "status.backupFolderFailed": "Kopii se nepodařilo zapsat do složky záloh.",
   "status.saveNothingChosen": "Nic nebylo uloženo: v okně uložení nebyl vybrán žádný soubor. Pokud jste složku vybrali, zkuste jinou, například Dokumenty.",
+  "status.savePickerFallback": "Okno uložení se nepodařilo otevřít, proto byl soubor uložen do složky Stažené soubory.",
   "status.saveAsDownload": "Místo toho stáhnout",
   "status.renameDraftToFile": "Pojmenovat takto i projekt",
   "status.draftRenamedToFile": "Projekt přejmenován na {name}",

@@ -2898,6 +2898,7 @@ export const MESSAGES_FI: Partial<Record<MessageKey, string>> = {
   "status.backupFolderNeedsPermission": "Varmuuskopiokansion kopio tarvitsee selaimen luvan uudelleen.",
   "status.backupFolderFailed": "Kopiota ei voitu kirjoittaa varmuuskopiokansioon.",
   "status.saveNothingChosen": "Mitään ei tallennettu: tallennusikkunassa ei valittu tiedostoa. Jos valitsit kansion, kokeile toista kansiota, esimerkiksi Tiedostot-kansiota.",
+  "status.savePickerFallback": "Tallennusikkunaa ei voitu avata, joten tiedosto tallennettiin Lataukset-kansioon.",
   "status.saveAsDownload": "Lataa sen sijaan",
   "status.renameDraftToFile": "Nimeä suunnitelma myös näin",
   "status.draftRenamedToFile": "Suunnitelman nimeksi vaihdettu {name}",

@@ -235,7 +235,7 @@ import { carryShapePivot, heightPatchKeepingBase, pivotAfterJoin, shapeIsTurned,
 import { createLocalId } from "@/lib/localIds";
 import { canEditGroupAtLevel, mcpOpenGroupSummary, openGroupLevelsStillOpen, trackOpenGroupLevels, type OpenGroupLevel } from "@/lib/openGroupParts";
 import type { TapeMeasurementsAnswer, TapeMeasurementsRequest } from "@/lib/tapeLengthEdit";
-import { exportNameAsksForNewFile, plateExportName, projectExportFileName } from "@/lib/exportNames";
+import { exportNameAsksForNewFile, plateExportName, projectExportFileName, shortenPickerFileName } from "@/lib/exportNames";
 import { useEditorNotice } from "@/components/workplane/useEditorNotice";
 import { rotateSketchPoints, selectedClosedSketchPoints } from "@/lib/sketchRotation";
 import { PROJECT_THUMBNAIL_IDLE_MS, projectThumbnailSceneChanged, type ProjectThumbnailSceneKey } from "@/lib/projectThumbnail";
@@ -22827,6 +22827,7 @@ export function LayerlingEditor({
     // before the slow part; where it cannot ask, the download stays.
     const designId = projectId ?? "";
     let target: LylFileHandle | "download" = "download";
+    let pickerFallback = false;
     // With "Save STL and 3MF as a download" the browser hands out the files, and numbers them (#731).
     if (isSlicerExportFormat(format) && destination === "download" && !plateRun && chooseFile !== "download" && lylFileAccessSupported() && !workspaceSettingsRef.current.stlAsDownload) {
       try {
@@ -22850,6 +22851,7 @@ export function LayerlingEditor({
         target = picked;
       } catch {
         target = "download";
+        pickerFallback = true;
       }
     }
     const savedFile = target === "download" ? null : target;
@@ -22885,10 +22887,14 @@ export function LayerlingEditor({
         const exportOverhangs = bedPrinter ? plateOverhangs(exportable, workspaceSettingsRef.current, bedPrinter) : [];
         // Tiny loose pieces a cut left behind are not written (#352); the notice says how many.
         const splinterNote = splinters > 0 ? ` ${t("status.exportSplinters", { count: splinters })}` : "";
-        if (gescheitert > 0) setNotice(t("status.exportUnionFailed"), true);
-        else if (bedPrinter && exportOverhangs.length > 0) setNotice(bedOverhangMessage(exportOverhangs, `${bedPrinter.vendor} ${bedPrinter.model}`), true);
-        else if (verschmolzen > 0) setNotice(t("status.exportUnioned", { count: verschmolzen, label }) + (savedOn ? ` ${savedOn}` : "") + hiddenNote + splinterNote);
+        // If the save window could not be opened (#2345), never fall back to a download silently.
+        const pickerFallbackText = pickerFallback ? t("status.savePickerFallback") : "";
+        const pickerFallbackSuffix = pickerFallbackText ? ` ${pickerFallbackText}` : "";
+        if (gescheitert > 0) setNotice(t("status.exportUnionFailed") + pickerFallbackSuffix, true);
+        else if (bedPrinter && exportOverhangs.length > 0) setNotice(bedOverhangMessage(exportOverhangs, `${bedPrinter.vendor} ${bedPrinter.model}`) + pickerFallbackSuffix, true);
+        else if (verschmolzen > 0) setNotice(t("status.exportUnioned", { count: verschmolzen, label }) + (savedOn ? ` ${savedOn}` : "") + hiddenNote + splinterNote + pickerFallbackSuffix, pickerFallback);
         else if (savedFile) setNotice(t("status.stlSavedToFile", { name: savedFile.name, format: label }) + hiddenNote + splinterNote);
+        else if (pickerFallback) setNotice(pickerFallbackText + hiddenNote + splinterNote, true);
         else if (splinters > 0) setNotice((savedOn ? `${savedOn} ` : "") + t("status.exportSplinters", { count: splinters }));
         else finishNotice(label);
       })
@@ -23065,6 +23071,7 @@ export function LayerlingEditor({
     let fileHandle: LylFileHandle | null = null;
     let pickedNewFile = false;
     let folderUnanswered = false;
+    let pickerFallback = false;
     if (target === "file" || target === "fileAs") {
       // "Save designs as a download" skips the save dialog every time (Discussion #1449).
       if (!lylFileAccessSupported() || workspaceSettingsRef.current.lylAsDownload) {
@@ -23109,9 +23116,10 @@ export function LayerlingEditor({
             return;
           }
         } catch {
-          // No dialog here (a frame, a policy): the download still works.
+          // No dialog here (a frame, a policy): the download still works, and the status line says so (#2345).
           fileHandle = null;
           target = "download";
+          pickerFallback = true;
         }
       }
     }
@@ -23200,10 +23208,12 @@ export function LayerlingEditor({
         // With the file as it is now, so the next Save can tell when something else has changed it since.
         if (!partShapes) rememberLylFile(projectId, fileHandle, await readLylFileStamp(fileHandle));
         // A different name typed into the file dialog may be on purpose (a version, a date), so
-        // the draft only takes it on a click (#1035).
+        // the draft only takes it on a click (#1035). A name shortened for the picker counts as unchanged (#2345).
         const fileStem = fileHandle.name.replace(/\.(lyl|skf)$/i, "").trim();
+        const expectedLyl = projectExportFileName(projectName, "lyl");
         const offerRename = !partShapes && pickedNewFile && onProjectNameChange && fileStem
-          && fileHandle.name !== projectExportFileName(projectName, "lyl");
+          && fileHandle.name !== expectedLyl
+          && fileHandle.name !== shortenPickerFileName(expectedLyl);
         const backupNote = backup.failed
           ? t("status.previousVersionNotKept")
           : backup.kept
@@ -23233,7 +23243,14 @@ export function LayerlingEditor({
       } else {
         const buffer = bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength) as ArrayBuffer;
         await downloadBlobFile(projectExportFileName(exportName, "lyl"), new Blob([buffer], { type: LYL_MEDIA_TYPE }));
-        setNotice(withTrimmedNote(partShapes ? t("status.savedSelectedProject", { count: partShapes.length }) : t("status.savedProject")), Boolean(trimmedNote));
+        setNotice(
+          withTrimmedNote(
+            pickerFallback
+              ? t("status.savePickerFallback")
+              : partShapes ? t("status.savedSelectedProject", { count: partShapes.length }) : t("status.savedProject"),
+          ),
+          pickerFallback || Boolean(trimmedNote),
+        );
       }
       setTopPanel(null);
     } catch (error) {
