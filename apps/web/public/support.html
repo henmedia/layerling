@@ -1171,6 +1171,13 @@
           for (var i = 0; i < prefs.length && !wanted; i++) wanted = known(prefs[i]);
         }
         set(wanted || "en");
+        if (new Date().getMonth() === 11) {
+          var xmasLogo = "/assets/layerling/layerling-logo-xmas.svg";
+          var icon = document.querySelector('link[rel="icon"]');
+          if (icon) icon.setAttribute("href", xmasLogo);
+          var logo = document.querySelector('header img[src="/assets/layerling/layerling-logo.svg"]');
+          if (logo) logo.setAttribute("src", xmasLogo);
+        }
       })();
     </script>
   </body>

@@ -42,6 +42,7 @@ import dynamic from "next/dynamic";
 import { fetchServerDefaults, type NewDesignsOnServerSetting } from "@/lib/serverDefaults";
 import { setServerSimpleMode } from "@/lib/simpleMode";
 import { useSimpleMode } from "@/lib/useSimpleMode";
+import { useBrandLogoSrc } from "@/lib/useBrandLogoSrc";
 import { applyAppTheme, getAppThemePreference, hasStoredAppTheme, readStoredAppTheme, resolveAppTheme, setAppTheme, storeAppTheme, subscribeToAppTheme, type AppThemePreference, type ResolvedAppTheme } from "@/lib/appTheme";
 import type { EditorHistoryEntry } from "@/lib/editorHistory";
 import { signatureFromSerialized } from "@/lib/resourceSignature";
@@ -4664,6 +4665,7 @@ function Dashboard({
   latestThumbnailUrl: string | null;
 }) {
   const language = useLanguage();
+  const brandLogoSrc = useBrandLogoSrc();
   // The settings window from the start page (Discussion #2450).
   const [settingsOpen, setSettingsOpen] = useState(false);
   // Without a server there are only the browser's designs. When every new design must go to the server and this
@@ -5180,7 +5182,7 @@ function Dashboard({
     <main className="dashboard-shell">
       <header className="dashboard-topbar">
         <a className="dashboard-brand" href="./" aria-label={t("brand.home")}>
-          <img src="/assets/layerling/layerling-logo.svg" alt="" />
+          <img src={brandLogoSrc} alt="" />
           <span className="dashboard-brand-text">
             <span className="dashboard-brand-name">layerling</span>
             <span className="dashboard-tagline">{t("brand.tagline")}</span>
