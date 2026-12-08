@@ -4,6 +4,7 @@ import * as THREE from "three";
 import { createShapeObject, shapeGeometrySignature, tapeShapeTopologyKey } from "@/components/workplane/viewportShapeObjects";
 import { cadModifierGridfinityForShape } from "@/lib/cadProfileExtrusion";
 import { exportColorOrder } from "@/lib/editorBooleans";
+import { colorUses } from "@/lib/exportColors";
 import { editorHistoryEntry } from "@/lib/editorHistory";
 import { mcpShapeSummary } from "@/lib/editorMcpSummary";
 import { meshForShape } from "@/lib/editorMeshCore";
@@ -251,6 +252,9 @@ describe("Gridfinity swappable labels: the letters and the labels", () => {
     const fields = { gridfinityLabelBackText: "Screws", gridfinityLabelColor: "#ffffff" };
     expect(exportColorOrder([binShape(fields)])).toEqual(["#4F7FA8"]);
     expect(exportColorOrder([binShape({ ...fields, gridfinityLabelSwap: false })])).toEqual(["#4F7FA8", "#FFFFFF"]);
+    // Nor does it count as a use of that colour when two similar colours are merged.
+    expect(colorUses([binShape(fields)]).get("#FFFFFF")).toBeUndefined();
+    expect(colorUses([binShape({ ...fields, gridfinityLabelSwap: false })]).get("#FFFFFF")).toBe(1);
   });
 
   it("replaces the labels laid out for the bin before, and only those", () => {

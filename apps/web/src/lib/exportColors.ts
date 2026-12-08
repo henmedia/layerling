@@ -5,6 +5,7 @@
  * order and points out the pairs that are nearly alike.
  */
 import type { WorkplaneShape } from "@/types/layerling";
+import { gridfinityBuiltLabelColor } from "@/lib/gridfinityLetterColor";
 import { groupShowsPartColors } from "@/lib/groupColors";
 
 /** "#RRGGBB" in capitals, as the 3MF file writes it; null for anything else. */
@@ -65,7 +66,7 @@ export function colorUses(shapes: readonly WorkplaneShape[]) {
       return;
     }
     add(shape.color);
-    if (shape.gridfinityLabelColor) add(shape.gridfinityLabelColor);
+    add(gridfinityBuiltLabelColor(shape));
     shape.paint?.forEach((stroke) => add(stroke.color));
   };
   shapes.forEach(walk);
