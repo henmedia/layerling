@@ -179,6 +179,7 @@ export const settingKinds = {
   gridfinityLabelRightOffset: ["gridfinity"],
   gridfinityLabelCorner: ["gridfinity"],
   gridfinityLabelCornerSize: ["gridfinity"],
+  gridfinityLabelSwap: ["gridfinity"],
   gridfinityLabelBackText: ["gridfinity"],
   gridfinityLabelFrontText: ["gridfinity"],
   gridfinityLabelLeftText: ["gridfinity"],

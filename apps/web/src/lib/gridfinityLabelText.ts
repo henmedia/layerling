@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import { isCustomFontId } from "@/lib/customFonts";
-import { GRIDFINITY_LABEL_FONTS, MIN_GRIDFINITY_LABEL_TEXT_SIZE, gridfinityLabelTextPlaces, type GridfinityLabelLetters, type GridfinityLabelTextPlace, type GridfinityShapeFields } from "@/lib/gridfinityGeometry";
+import { GRIDFINITY_LABEL_FONTS, MIN_GRIDFINITY_LABEL_TEXT_SIZE, gridfinityLabelTextPlaces, gridfinitySwapLabels, type GridfinityLabelLetters, type GridfinityLabelTextPlace, type GridfinityShapeFields } from "@/lib/gridfinityGeometry";
 import { textFont, textFontsLoaded } from "@/lib/textFonts";
 import { straightTextShapes } from "@/lib/textGeometry";
 
@@ -8,7 +8,8 @@ import { straightTextShapes } from "@/lib/textGeometry";
  * The letters on a Gridfinity bin's label shelves (#1308). A shelf's text is laid out as a text shape lays out one line,
  * with its kerning, and fitted into the room on the shelf's top (gridfinityLabelTextPlaces): the box round the letters,
  * descenders and accents included, as large as the room's length and height let it, its capitals at most the bin's
- * letter size where it has one. Below a capital of 3 mm the text is left out; the settings window says so.
+ * letter size where it has one. Below a capital of 3 mm the text is left out; the settings window says so. A shelf with
+ * a slot for a swappable label (Discussion #2509) has its letters fitted into the label instead (gridfinitySwapLabelLetterBox).
  *
  * The fonts live on the page, so the letters are made here and handed to the display mesh (gridfinityLabelledTriangles)
  * and, with the font's own curves, to the exact body (gridfinitySolid.ts) - the worker never reads a font. Each glyph keeps
@@ -73,14 +74,23 @@ type GridfinityLabelGlyphs = {
 };
 
 /**
+ * How much a layout is scaled to fill a room of this length and height, its capitals no higher than the letter size where
+ * one is set, but not under 3 mm on that account.
+ */
+function fitScale(layout: Layout, room: { length: number; height: number }, letterSize = 0) {
+  const { box } = layout;
+  const fit = Math.min(room.length / (box.maxX - box.minX), room.height / (box.maxY - box.minY));
+  return letterSize > 0 ? Math.min(fit, Math.max(MIN_GRIDFINITY_LABEL_TEXT_SIZE, letterSize) / layout.capital) : fit;
+}
+
+/**
  * A place's letters as large as its room lets them, or with capitals no higher than the bin's letter size where it has
  * one, so shelves of different lengths match; never under 3 mm on that account, and never larger than the room.
  */
 function fitted(place: GridfinityLabelTextPlace, font: string, letterSize = 0): GridfinityLabelGlyphs {
   const layout = layoutOf(place.text, font);
   const { box } = layout;
-  const fit = Math.min(place.length / (box.maxX - box.minX), place.height / (box.maxY - box.minY));
-  const scale = letterSize > 0 ? Math.min(fit, Math.max(MIN_GRIDFINITY_LABEL_TEXT_SIZE, letterSize) / layout.capital) : fit;
+  const scale = fitScale(layout, place, letterSize);
   const [cx, cy] = [(box.minX + box.maxX) / 2, (box.minY + box.maxY) / 2];
   const { centre, along, up } = place;
   const map = (x: number, y: number) => {
@@ -91,15 +101,15 @@ function fitted(place: GridfinityLabelTextPlace, font: string, letterSize = 0): 
 }
 
 /** Whether letters of this capital's height are built: 3 mm or more. */
-function largeEnough(glyphs: GridfinityLabelGlyphs) {
-  return glyphs.size >= MIN_GRIDFINITY_LABEL_TEXT_SIZE - 1e-9;
+function largeEnough(size: number) {
+  return size >= MIN_GRIDFINITY_LABEL_TEXT_SIZE - 1e-9;
 }
 
 /** The letters of every shelf whose text fits at 3 mm or more; none before the fonts have loaded, which keeps Node and the tests from throwing (the editor loads the fonts first). */
 export function gridfinityLabelGlyphs(shape: GridfinityShapeFields): GridfinityLabelGlyphs[] {
   if (!textFontsLoaded()) return [];
   const font = gridfinityLabelFont(shape);
-  return gridfinityLabelTextPlaces(shape).map((place) => fitted(place, font, shape.gridfinityLabelTextSize)).filter(largeEnough);
+  return gridfinityLabelTextPlaces(shape).map((place) => fitted(place, font, shape.gridfinityLabelTextSize)).filter((glyphs) => largeEnough(glyphs.size));
 }
 
 /** The letters as the display mesh joins them: each glyph's rings in the shape's x and z. */
@@ -121,6 +131,22 @@ export function gridfinityLabelLetters(shape: GridfinityShapeFields): Gridfinity
 export function gridfinityLabelTextLeftOut(shape: GridfinityShapeFields, shelf: GridfinityLabelTextPlace["shelf"]) {
   if (!textFontsLoaded()) return false;
   const same = (other: GridfinityLabelTextPlace["shelf"]) => (typeof shelf === "string" ? other === shelf : typeof other !== "string" && other.column === shelf.column && other.row === shelf.row);
+  // A shelf with a slot has its letters on its swappable label (Discussion #2509), in the label's room.
+  const label = gridfinitySwapLabels(shape).find((entry) => same(entry.shelf));
+  if (label) return label.text !== "" && gridfinitySwapLabelLetterBox(shape, label) === null;
   const place = gridfinityLabelTextPlaces(shape).find((entry) => same(entry.shelf));
-  return place !== undefined && !largeEnough(fitted(place, gridfinityLabelFont(shape)));
+  return place !== undefined && !largeEnough(fitted(place, gridfinityLabelFont(shape)).size);
+}
+
+/**
+ * The box a swappable label's letters take (Discussion #2509), fitted into its room as on a shelf, at most the bin's
+ * letter size. Null for a label without text, with capitals that would come out under 3 mm, or before the fonts have loaded.
+ */
+export function gridfinitySwapLabelLetterBox(shape: GridfinityShapeFields, label: { text: string; room: { length: number; height: number } }) {
+  if (!label.text || !textFontsLoaded()) return null;
+  const layout = layoutOf(label.text, gridfinityLabelFont(shape));
+  const scale = fitScale(layout, label.room, shape.gridfinityLabelTextSize);
+  if (!largeEnough(layout.capital * scale)) return null;
+  const { box } = layout;
+  return { width: (box.maxX - box.minX) * scale, depth: (box.maxY - box.minY) * scale };
 }

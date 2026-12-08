@@ -743,7 +743,7 @@ describe("the editor's calls for letters on Gridfinity label shelves", () => {
     expect(apply).toContain("{ ...shape, gridfinityLabelFont: fontId }");
     expect(editor).toContain("canApply={selectedShapes.some(takesCustomFont) || Boolean(selectedNameTag)}");
     // Only a shelf that is built takes letters, as the Font row shows.
-    expect(editor).toContain("shape.kind === \"gridfinity\" && gridfinityHasLabelText(shape)");
+    expect(editor).toContain("shape.kind === \"gridfinity\" && (gridfinityHasLabelText(shape) || gridfinitySwapLabels(shape).some((label) => label.text))");
     // layerling_add_font's useOnSelection refuses as Use does.
     expect(editor).toContain("params.useOnSelection === true && shapesRef.current.some((shape) => selectedIdsRef.current.includes(shape.id) && bodyLocked(shape))");
   });

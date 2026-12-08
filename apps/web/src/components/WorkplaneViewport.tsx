@@ -350,6 +350,8 @@ type WorkplaneViewportProps = {
   onBoltSplit?: (pins: boolean, filament: boolean) => void;
   /** Lays so many clips out in front of the selected baseplate, for its clip notches; 0 takes them away. */
   onGridfinityClips?: (count: number) => void;
+  /** Lays the selected bin's swappable labels out in front of it (Discussion #2509). */
+  onGridfinityLabels?: () => void;
   onLayerText?: (patch: TextLayerPatch) => void;
   onTextTags?: (names: string[], gap: number) => void;
   /** Several lines of text under one another, one text each (#1207). */
@@ -2066,6 +2068,7 @@ export function WorkplaneViewport({
   gridfinityFreePlates = null,
   onBoltSplit,
   onGridfinityClips,
+  onGridfinityLabels,
   onLayerText,
   onTextTags,
   onTextBlock,
@@ -11570,6 +11573,7 @@ export function WorkplaneViewport({
           gridfinityFreePlates={gridfinityFreePlates}
           onBoltSplit={onBoltSplit}
           onGridfinityClips={onGridfinityClips}
+          onGridfinityLabels={onGridfinityLabels}
           onLayerText={onLayerText}
           onTextTags={onTextTags}
           onTextBlock={onTextBlock}

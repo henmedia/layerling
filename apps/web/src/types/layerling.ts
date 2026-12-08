@@ -431,6 +431,8 @@ export type ShapeCustomization = {
   gridfinityLabelCorner?: GridfinityLabelCorner;
   /** Gridfinity bin: the size of that rounding or chamfer in mm; 0 leaves the corner sharp. */
   gridfinityLabelCornerSize?: number;
+  /** Gridfinity bin: a slot in every label shelf with room, for a label printed apart (Discussion #2509). */
+  gridfinityLabelSwap?: boolean;
   /** Gridfinity bin: the font of the letters on its label shelves (#1308), one of the built-in ones; missing is Multilanguage. */
   gridfinityLabelFont?: string;
   /** Gridfinity bin: the colour of the letters on its label shelves (#1308), "#rrggbb"; missing, or the bin's own colour, is the bin's. */
@@ -1639,6 +1641,8 @@ export type WorkplaneShape = {
   gridfinityLabelCorner?: GridfinityLabelCorner;
   /** Gridfinity bin: the size of that rounding or chamfer in mm; 0 leaves the corner sharp. */
   gridfinityLabelCornerSize?: number;
+  /** Gridfinity bin: a slot in every label shelf with room, for a label printed apart (Discussion #2509). */
+  gridfinityLabelSwap?: boolean;
   /** Gridfinity bin: the text raised on the back wall's label shelf (#1308), up to 24 characters; missing or blank has none. */
   gridfinityLabelBackText?: string;
   /** Gridfinity bin: the text raised on the front wall's label shelf. */
@@ -2143,6 +2147,8 @@ export type WorkplaneShape = {
   gridfinityKeyOf?: string;
   /** A clip laid out for a Gridfinity baseplate with clip notches: that plate's id, so laying them out again replaces it. */
   gridfinityClipOf?: string;
+  /** A swappable label laid out for a Gridfinity bin: that bin's id, so laying them out again replaces it (Discussion #2509). */
+  gridfinityLabelOf?: string;
   importedMesh?: {
     positions: number[];
     normals?: number[];

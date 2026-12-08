@@ -354,6 +354,29 @@ export const MAX_GRIDFINITY_LABEL_TEXT_LENGTH = 24;
 const LABEL_TEXT_EDGE = 0.4;
 /** Kept between the letters and a wall, beyond the lip's support leaning in over them. */
 const LABEL_TEXT_CLEAR = 0.3;
+/** How thick a swappable label is (Discussion #2509). */
+export const GRIDFINITY_SWAP_LABEL_THICKNESS = 1;
+/**
+ * Swappable labels: a label pushed into a slot in the shelf's top from its front edge, its ends under the slot's lip at
+ * each end, 0.6 mm thick and 1 mm long. The slot is 0.2 mm higher than the label, and the shelf's front strip reaches
+ * 0.8 mm under the slot's floor. The slot keeps 0.4 mm from the wall, or from the stacking lip's support where it leans in
+ * over the shelf.
+ */
+const LABEL_SWAP_SKIN = 0.6;
+const LABEL_SWAP_FLOOR = LABEL_SWAP_SKIN + GRIDFINITY_SWAP_LABEL_THICKNESS + 0.2;
+const LABEL_SWAP_LAND = LABEL_SWAP_FLOOR + 0.8;
+const LABEL_SWAP_LIP = 1;
+const LABEL_SWAP_BACK = 0.4;
+/** How far a slot ends from where its shelf's letters could end (its room): the rail beside the lip. */
+const LABEL_SWAP_RAIL = 1.2;
+/** A label is this much shorter than its slot at each end, and LABEL_SWAP_FRONT narrower than it at the shelf's front edge. */
+const LABEL_SWAP_PLAY = 0.4;
+const LABEL_SWAP_FRONT = 1;
+/** The smallest label a slot is cut for: shorter or narrower, the shelf keeps its letters instead. */
+const LABEL_SWAP_MIN_LENGTH = 10;
+const LABEL_SWAP_MIN_WIDTH = 4;
+/** The space between labels laid out in front of their bin. */
+const LABEL_SWAP_SPACING = 4;
 /** The smallest scoop radius: below about 3.2 mm the floor's 2.8 mm rounding (the inner corners' radius with a wall of 0.95) still shows through the sunk scoop. */
 export const MIN_GRIDFINITY_SCOOP_RADIUS = 3.5;
 /** The lowest floor inside a bin, measured from the underside: the 1.2 mm floor on the feet. */
@@ -493,6 +516,8 @@ export type GridfinityShapeFields = Pick<WorkplaneShape, "width" | "height"> & {
   gridfinityLabelRightOffset?: number;
   gridfinityLabelCorner?: GridfinityLabelCorner;
   gridfinityLabelCornerSize?: number;
+  /** Swappable labels (Discussion #2509): every shelf with room takes a slot for a label printed apart. */
+  gridfinityLabelSwap?: boolean;
   gridfinityLabelBackText?: string;
   gridfinityLabelFrontText?: string;
   gridfinityLabelLeftText?: string;
@@ -1405,8 +1430,10 @@ function gridfinityPlanOf(shape: GridfinityShapeFields) {
   const divided = ([["gridfinityCompartmentsX", size.width], ["gridfinityCompartmentsZ", size.depth]] as const).some(([key, length]) => Number.isFinite(shape[key]) && Math.round(shape[key] as number) > 1 && compartmentsFit(length - 2 * wallThickness, thickness) > 1);
   const setTop = divided ? gridfinityDividerHeightTop(shape.gridfinityDividerHeight, floor, dividerTop) : dividerTop;
   // A tray's shelves with a text stand 0.4 mm lower (#1501), so their top and land are creases too.
-  const lettered = tray && !lip && gridfinityLabelTextGiven(shape) ? [dividerTop - GRIDFINITY_LABEL_TEXT_HEIGHT, dividerTop - GRIDFINITY_LABEL_TEXT_HEIGHT - LABEL_LAND] : [];
-  const dividerHeightTop = [dividerTop - LABEL_LAND, ...(lip ? [top - (LIP[0][0] - wallThickness)] : []), ...lettered, ...(rim ? rimFootCreases(wallThickness) : [])].find((y) => setTop < dividerTop && y - floor >= MIN_GRIDFINITY_DIVIDER_HEIGHT - 1e-9 && Math.abs(setTop - y) < DIVIDER_CREASE_SNAP) ?? setTop;
+  // With swappable labels (Discussion #2509) the shelves' front strip may be deeper.
+  const lands = shape.gridfinityLabelSwap === true ? [LABEL_LAND, LABEL_SWAP_LAND] : [LABEL_LAND];
+  const lettered = tray && !lip && gridfinityLabelTextGiven(shape) ? [dividerTop - GRIDFINITY_LABEL_TEXT_HEIGHT, ...lands.map((land) => dividerTop - GRIDFINITY_LABEL_TEXT_HEIGHT - land)] : [];
+  const dividerHeightTop = [...lands.map((land) => dividerTop - land), ...(lip ? [top - (LIP[0][0] - wallThickness)] : []), ...lettered, ...(rim ? rimFootCreases(wallThickness) : [])].find((y) => setTop < dividerTop && y - floor >= MIN_GRIDFINITY_DIVIDER_HEIGHT - 1e-9 && Math.abs(setTop - y) < DIVIDER_CREASE_SNAP) ?? setTop;
   const { open, notches } = openingStates({ switched, openings, size, rim, top, dividerTop, dividerHeightTop, lip, floor, wallThickness, lipChamfer, solid });
   // A bin with a finger scoop has every inner floor edge rounded, and the scoop is the rounding made large on its wall.
   const scooped = scoopFits({ type, top, lip, floor, wallThickness, rim }) && LABEL_WALLS.some((wall) => shape[GRIDFINITY_SCOOP_WALL_KEYS[wall]] === true && !switched[wall]);
@@ -2519,6 +2546,8 @@ export function gridfinityLabelCornerOutline(c: GridfinityLabelCornerShape) {
 export type GridfinityLabelPieces = {
   top: number;
   floor: number;
+  /** How deep the shelves' straight front strip is: LABEL_LAND, or LABEL_SWAP_LAND with swappable labels. */
+  land: number;
   /**
    * The bin's inside the pieces are cut to: half sizes and corner radius of the inner wall, and the open sides it reaches
    * out through to the outline, the wall's thickness further (the exact body cuts them to that; the display mesh runs the
@@ -2529,10 +2558,16 @@ export type GridfinityLabelPieces = {
    * Each shelf, with the round corners taken off the front of a shelf that stops short of the walls, and the room on its
    * top its letters take (#1308): from and to along its wall as the profile's, near and far out from the wall.
    */
-  shelves: Array<{ profile: GridfinityLabelProfile; notches: GridfinityLabelCornerShape[]; room: { from: number; to: number; near: number; far: number } }>;
+  shelves: Array<{ profile: GridfinityLabelProfile; notches: GridfinityLabelCornerShape[]; room: { from: number; to: number; near: number; far: number }; slot?: GridfinityLabelSlot }>;
   /** The rounding or chamfer where a shelf meets a wall or another shelf, trimmed to lie under the shelves it joins. */
   corners: Array<GridfinityLabelCornerShape & { under: GridfinityLabelProfile[] }>;
 };
+
+/**
+ * A swappable label's slot in a shelf (Discussion #2509): from and to along its wall, as the profile's, how far from the
+ * wall it starts, and the label's length and width. Between the lips at its ends it is open at the top.
+ */
+type GridfinityLabelSlot = { from: number; to: number; back: number; label: { length: number; width: number } };
 
 function clampLabel(value: number | undefined, fallback: number, min: number, max: number) {
   return Number.isFinite(value) ? clamp(value as number, min, max) : fallback;
@@ -2558,9 +2593,17 @@ export function gridfinityLabelCornerSize(shape: GridfinityShapeFields) {
   return clampLabel(shape.gridfinityLabelCornerSize, DEFAULT_GRIDFINITY_LABEL_CORNER_SIZE, 0, gridfinityLabelMaxCornerSize(gridfinityPlan(shape)));
 }
 
-/** The widest a shelf with its top at `top` can be for its underside to end LABEL_FLOOR_CLEARANCE above the floor. */
-function labelFloorWidth(plan: GridfinityPlan, top = plan.dividerTop) {
-  return (top - LABEL_LAND - plan.floor - LABEL_FLOOR_CLEARANCE) / LABEL_RISE;
+/** The widest a shelf with its top at `top` and a front strip `land` deep can be for its underside to end LABEL_FLOOR_CLEARANCE above the floor. */
+function labelFloorWidth(plan: GridfinityPlan, top = plan.dividerTop, land = LABEL_LAND) {
+  return (top - land - plan.floor - LABEL_FLOOR_CLEARANCE) / LABEL_RISE;
+}
+
+/**
+ * The front strip of shelves with their top at `top`: deep enough for the slots of swappable labels (Discussion #2509)
+ * where they are switched on and a shelf of the smallest width still ends above the floor with it, else LABEL_LAND.
+ */
+function labelLand(shape: GridfinityShapeFields, plan: GridfinityPlan, top = plan.dividerTop) {
+  return shape.gridfinityLabelSwap === true && labelFloorWidth(plan, top, LABEL_SWAP_LAND) >= MIN_GRIDFINITY_LABEL_WIDTH ? LABEL_SWAP_LAND : LABEL_LAND;
 }
 
 /** Whether a bin can have label shelves: 3 height units or more (any tray), room above the floor for the narrowest shelf, and across the inside for it and 1 mm. */
@@ -2579,7 +2622,7 @@ export function gridfinityLabelMaxWidth(shape: GridfinityShapeFields, wall: Grid
   const plan = gridfinityPlan(shape);
   const { hx, hz } = labelInside(plan);
   const size = gridfinityLabelCornerSize(shape);
-  const max = labelFloorWidth(plan);
+  const max = labelFloorWidth(plan, plan.dividerTop, labelLand(shape, plan));
   // A shelf set on a side switched open is not built, so it faces nothing.
   const on = (side: GridfinityWall) => shape[GRIDFINITY_LABEL_WALL_KEYS[side].on] === true && !plan.switched[side];
   const [half, facing] = wall === "back" || wall === "front" ? [hz, on(wall === "back" ? "front" : "back")] : [hx, on(wall === "left" ? "right" : "left")];
@@ -2656,9 +2699,11 @@ export function gridfinityLabelPieces(shape: GridfinityShapeFields): GridfinityL
     const centre = clamp(sign * offset, -along + length / 2, along - length / 2);
     return { centre, length, short: [centre - length / 2 > -along + snap, centre + length / 2 < along - snap] };
   };
-  // On a tray a text lowers the shelves under it (#1501); they meet in the corners, so they all go down together.
-  const top = labelTop(plan, walls.some((wall) => gridfinityLabelText(shape[GRIDFINITY_LABEL_TEXT_KEYS[wall]]) !== ""));
-  return labelPiecesIn({ hx, hz, walls, widthOf, spanOf, size, round, top, floor: plan.floor, open: plan.open, wallThickness: plan.wallThickness, lean: labelTextLean(plan) });
+  const pieces = labelPiecesIn({ hx, hz, walls, widthOf, spanOf, size, round, top: plan.dividerTop, floor: plan.floor, land: labelLand(shape, plan), open: plan.open, wallThickness: plan.wallThickness, lean: labelTextLean(plan) });
+  // On a tray a text lowers the shelves under it (#1501), not one on a swappable label (Discussion #2509), which the top does
+  // not change; they meet in the corners, so they all go down together.
+  const lettered = pieces.shelves.some(({ profile, slot }) => !slot && gridfinityLabelText(shape[GRIDFINITY_LABEL_TEXT_KEYS[profile.wall]]) !== "");
+  return { ...pieces, top: labelTop(plan, lettered) };
 }
 
 /** A shelf's middle and length along its wall, and whether each end (0 at u = -along, 1 at u = along) stops short of the wall there. */
@@ -2669,7 +2714,7 @@ type LabelSpan = { centre: number; length: number; short: boolean[] };
  * end, meet one another and the walls, and the corner pieces between them. An end at an open side runs out through it
  * as into a wall, and is cut off at the outline.
  */
-function labelPiecesIn({ hx, hz, walls, widthOf, spanOf, size, round, top, floor, open, wallThickness, lean }: {
+function labelPiecesIn({ hx, hz, walls, widthOf, spanOf, size, round, top, floor, land, open, wallThickness, lean }: {
   hx: number;
   hz: number;
   walls: GridfinityWall[];
@@ -2679,6 +2724,8 @@ function labelPiecesIn({ hx, hz, walls, widthOf, spanOf, size, round, top, floor
   round: boolean;
   top: number;
   floor: number;
+  /** The front strip's depth: LABEL_SWAP_LAND gives the shelves slots for swappable labels. */
+  land: number;
   open?: Record<GridfinityWall, boolean>;
   wallThickness: number;
   /** How far the lip's support leans in over the letters at the shelves' wall (labelTextLean). */
@@ -2736,6 +2783,8 @@ function labelPiecesIn({ hx, hz, walls, widthOf, spanOf, size, round, top, floor
   const fullProfile = (wall: GridfinityWall, w: number): GridfinityLabelProfile => ({ wall, width: w, from: -alongOf(wall) - LABEL_PAST, to: alongOf(wall) + LABEL_PAST });
   const shelves: GridfinityLabelPieces["shelves"] = [];
   const corners: GridfinityLabelPieces["corners"] = [];
+  // How far along its wall a slot may reach at each end, clear of a corner piece in front of the shelf that would stand in the label's way.
+  const slotEnds = new Map(walls.map((wall) => [wall, [-Infinity, Infinity]]));
   walls.forEach((wall) => {
     const along = alongOf(wall);
     const width = widthOf(wall);
@@ -2796,25 +2845,50 @@ function labelPiecesIn({ hx, hz, walls, widthOf, spanOf, size, round, top, floor
         if (start >= width) cornerSize = fit(meetSize, start - width - size - LABEL_CLEARANCE);
       }
       if (cornerSize <= 0) return;
+      const inward = end === 0 ? 1 : -1;
+      const at = (end === 0 ? -along : along) + inward * sideWidth;
+      slotEnds.get(wall)![end] = at + inward * (cornerSize + LABEL_CLEARANCE);
       // Where two shelves meet, the corner between their fronts is made once, by the first of the two.
       if (meets && walls.indexOf(side) < walls.indexOf(wall)) return;
       // Kept to the shelves and a band at the front strip's height, so nothing hangs down below the front edge.
       const strips = [fullProfile(wall, width), { ...fullProfile(wall, width + cornerSize), strip: true }];
       if (meets) strips.push(fullProfile(side, sideWidth), { ...fullProfile(side, sideWidth + cornerSize), strip: true });
-      const inward = end === 0 ? 1 : -1;
-      corners.push({ at: point((end === 0 ? -along : along) + inward * sideWidth, width), a: direction(wall, inward, 0), b: direction(wall, 0, 1), size: cornerSize, round, under: strips, reachA: LABEL_PAST, reachB: 0 });
+      corners.push({ at: point(at, width), a: direction(wall, inward, 0), b: direction(wall, 0, 1), size: cornerSize, round, under: strips, reachA: LABEL_PAST, reachB: 0 });
     });
   });
-  return { top, floor, inside: { hx, hz, radius: gridfinityInnerRadius(wallThickness), ...(open && LABEL_WALLS.some((wall) => open[wall]) ? { open, wallThickness } : {}) }, shelves, corners };
+  if (land === LABEL_SWAP_LAND) {
+    // A slot starts clear of the stacking lip's support where it leans in over the shelf, which would fill its back: as far
+    // in at the shelf's top as the support leans in at the letters' top less their height.
+    const back = LABEL_SWAP_BACK + Math.max(0, lean - GRIDFINITY_LABEL_TEXT_HEIGHT);
+    shelves.forEach((shelf) => {
+      const { wall, width } = shelf.profile;
+      const along = alongOf(wall);
+      const labelWidth = width - back - LABEL_SWAP_FRONT;
+      // Between the rails at the ends of the room its letters would have, clear of a corner piece in front of an end, and
+      // short of a shelf at an end that starts in front of this one closer than the label is wide: it stands in the label's way.
+      const [first, last] = slotEnds.get(wall)!.map((limit, end) => {
+        const { side, sideEnd, on } = across(wall, end);
+        const sign = end === 0 ? -1 : 1;
+        return on && gap(side, sideEnd) < width + labelWidth ? sign * Math.min(sign * limit, along - widthOf(side) - LABEL_SWAP_RAIL) : limit;
+      });
+      const [from, to] = [Math.max(shelf.room.from + LABEL_SWAP_RAIL, first), Math.min(shelf.room.to - LABEL_SWAP_RAIL, last)];
+      const label = { length: to - from - 2 * LABEL_SWAP_PLAY, width: labelWidth };
+      // The label goes in from in front of the shelf, past the shelf on the wall facing it, or that wall's support.
+      const facing = ({ back: "front", front: "back", left: "right", right: "left" } as const)[wall];
+      const before = 2 * (wall === "back" || wall === "front" ? hz : hx) - width - (spans.has(facing) ? widthOf(facing) : back);
+      if (label.length >= LABEL_SWAP_MIN_LENGTH - 1e-9 && label.width >= LABEL_SWAP_MIN_WIDTH - 1e-9 && before >= label.width) shelf.slot = { from, to, back, label };
+    });
+  }
+  return { top, floor, land, inside: { hx, hz, radius: gridfinityInnerRadius(wallThickness), ...(open && LABEL_WALLS.some((wall) => open[wall]) ? { open, wallThickness } : {}) }, shelves, corners };
 }
 
 /** The shelf's cross-section, wall side first: top, the straight strip at the front, the underside back down to the wall. */
 function labelSection(pieces: GridfinityLabelPieces, width: number, strip = false): Array<[v: number, y: number]> {
-  const top = pieces.top;
-  if (strip) return [[-LABEL_PAST, top], [width, top], [width, top - LABEL_LAND], [-LABEL_PAST, top - LABEL_LAND]];
-  const bottom = top - LABEL_LAND - width * LABEL_RISE;
+  const { top, land } = pieces;
+  if (strip) return [[-LABEL_PAST, top], [width, top], [width, top - land], [-LABEL_PAST, top - land]];
+  const bottom = top - land - width * LABEL_RISE;
   // The underside carries on into the wall, so no corner of the profile lies on the wall's face.
-  return [[-LABEL_PAST, top], [width, top], [width, top - LABEL_LAND], [-LABEL_PAST, bottom - LABEL_PAST * LABEL_RISE]];
+  return [[-LABEL_PAST, top], [width, top], [width, top - land], [-LABEL_PAST, bottom - LABEL_PAST * LABEL_RISE]];
 }
 
 /** The profile's cross-section at its two ends, as points in the shape's frame (x, y, z). */
@@ -2825,6 +2899,22 @@ export function gridfinityLabelProfileEnds(pieces: GridfinityLabelPieces, profil
     return [p.x, y, p.z];
   });
   return { start: at(profile.from), end: at(profile.to) };
+}
+
+/**
+ * What a swappable label's slot takes out of its shelf (Discussion #2509), as boxes from corner to corner in the shape's
+ * frame (x, y, z): the slot under the lips, open at the front, and the opening between the lips, open at the top.
+ */
+export function gridfinityLabelSlotCuts(pieces: GridfinityLabelPieces, shelf: GridfinityLabelPieces["shelves"][number]): Array<[Vec3, Vec3]> {
+  const { slot, profile } = shelf;
+  if (!slot) return [];
+  const { hx, hz } = pieces.inside;
+  const floor = pieces.top - LABEL_SWAP_FLOOR;
+  const box = (from: number, to: number, high: number): [Vec3, Vec3] => {
+    const [a, b] = [labelPoint(profile.wall, hx, hz, from, slot.back), labelPoint(profile.wall, hx, hz, to, profile.width + LABEL_PAST)];
+    return [[Math.min(a.x, b.x), floor, Math.min(a.z, b.z)], [Math.max(a.x, b.x), high, Math.max(a.z, b.z)]];
+  };
+  return [box(slot.from, slot.to, pieces.top - LABEL_SWAP_SKIN), box(slot.from + LABEL_SWAP_LIP, slot.to - LABEL_SWAP_LIP, pieces.top + LABEL_PAST)];
 }
 
 /** Each wall's finger scoop switch. */
@@ -3431,7 +3521,8 @@ export function gridfinityCompartmentLabelMaxWidth(shape: GridfinityShapeFields,
   if (cell.switched?.[side]) return 0;
   const across = 2 * (side === "back" || side === "front" ? cell.hz : cell.hx);
   const plan = gridfinityPlan(shape);
-  return Math.min(labelFloorWidth(plan, compartmentLabelTop(plan, cell, side)), across - COMPARTMENT_LABEL_OPEN - gridfinityCompartmentCornerSize(shape, cell));
+  const top = compartmentLabelTop(plan, cell, side);
+  return Math.min(labelFloorWidth(plan, top, labelLand(shape, plan, top)), across - COMPARTMENT_LABEL_OPEN - gridfinityCompartmentCornerSize(shape, cell));
 }
 
 /** A compartment label's top: as high as the side it stands against, the wall's full height or a divider's top, set lower or not (#1560). */
@@ -3471,13 +3562,8 @@ function compartmentLabelPieces(shape: GridfinityShapeFields, cell: GridfinityCo
   const plan = gridfinityPlan(shape);
   const { side } = label;
   const text = gridfinityLabelText(shape.gridfinityCompartmentLabels?.find((l) => l.column === cell.column && l.row === cell.row)?.text);
-  const top = Math.min(compartmentLabelTop(plan, cell, side), labelTop(plan, text !== ""));
-  // A shelf on the wall whose underside would meet the lower dividers' top at the wall or where the corner rounds is made
-  // narrower, so it passes COMPARTMENT_LABEL_CLEAR over it there.
-  const width = [plan.innerRadius, 0].reduce((w, from) => {
-    const over = top - LABEL_LAND - (w - from) * LABEL_RISE - plan.dividerHeightTop;
-    return Math.abs(over) < COMPARTMENT_LABEL_CLEAR ? w - (COMPARTMENT_LABEL_CLEAR - over) / LABEL_RISE : w;
-  }, label.width);
+  const sideTop = compartmentLabelTop(plan, cell, side);
+  const land = labelLand(shape, plan, sideTop);
   const size = gridfinityCompartmentCornerSize(shape, cell);
   const round = (shape.gridfinityLabelCorner ?? DEFAULT_GRIDFINITY_LABEL_CORNER) !== "chamfer";
   const along = side === "back" || side === "front" ? cell.hx : cell.hz;
@@ -3486,25 +3572,40 @@ function compartmentLabelPieces(shape: GridfinityShapeFields, cell: GridfinityCo
   // The lip's support leans into the bin only where the end meets the bin's wall, not a divider.
   const snapAt = (end: number) => LABEL_END_SNAP + (plan.lip && cell.onWall[LABEL_SIDE_WALLS[side][end]] ? labelLipLean(plan.wallThickness) : 0);
   const rounding = plan.innerRadius;
-  // The end piece beside a free end, as labelPiecesIn makes it on a wall alone.
-  const piece = Math.min(size, width - (round ? Math.min(size, width / 2, (length - LABEL_MIN_FRONT) / 2) : 0) - LABEL_CLEARANCE);
-  const snapped = (gap: number) => {
-    if (Math.abs(gap - rounding) < COMPARTMENT_LABEL_SNAP) return rounding;
-    if (piece > 0 && gap - LABEL_CLEARANCE >= piece && Math.abs(gap - piece - rounding) < COMPARTMENT_LABEL_SNAP) return rounding + piece;
-    return gap;
+  const piecesAt = (top: number) => {
+    // A shelf on the wall whose underside would meet the lower dividers' top at the wall or where the corner rounds is made
+    // narrower, so it passes COMPARTMENT_LABEL_CLEAR over it there.
+    const width = [plan.innerRadius, 0].reduce((w, from) => {
+      const over = top - land - (w - from) * LABEL_RISE - plan.dividerHeightTop;
+      return Math.abs(over) < COMPARTMENT_LABEL_CLEAR ? w - (COMPARTMENT_LABEL_CLEAR - over) / LABEL_RISE : w;
+    }, label.width);
+    // The end piece beside a free end, as labelPiecesIn makes it on a wall alone.
+    const piece = Math.min(size, width - (round ? Math.min(size, width / 2, (length - LABEL_MIN_FRONT) / 2) : 0) - LABEL_CLEARANCE);
+    const snapped = (gap: number) => {
+      if (Math.abs(gap - rounding) < COMPARTMENT_LABEL_SNAP) return rounding;
+      if (piece > 0 && gap - LABEL_CLEARANCE >= piece && Math.abs(gap - piece - rounding) < COMPARTMENT_LABEL_SNAP) return rounding + piece;
+      return gap;
+    };
+    const spanOf = (wall: GridfinityWall, half: number): LabelSpan => {
+      if (label.length >= 100 || length >= 2 * half - snapAt(0) - snapAt(1)) return { centre: 0, length: 2 * half, short: [false, false] };
+      // Start and end are along the editor's axes: towards -x on the back and front sides, towards the back on the others.
+      const sign = wall === "back" || wall === "right" ? 1 : -1;
+      const centre = sign * (label.align === "start" ? -(half - length / 2) : label.align === "end" ? half - length / 2 : 0);
+      const short = [centre - length / 2 > -half + snapAt(0), centre + length / 2 < half - snapAt(1)];
+      const from = short[0] ? -half + snapped(half + centre - length / 2) : centre - length / 2;
+      const to = short[1] ? half - snapped(half - centre - length / 2) : centre + length / 2;
+      return { centre: (from + to) / 2, length: to - from, short };
+    };
+    // A divider stops at the shelf's top or under it, or up to 0.4 mm over a tray's shelf with a text: only the bin's wall has the lip's support leaning over the letters.
+    return labelPiecesIn({ hx: cell.hx, hz: cell.hz, walls: [side], widthOf: () => width, spanOf, size, round, top, floor: plan.floor, land, open: cell.open, wallThickness: plan.wallThickness, lean: cell.onWall[side] ? labelTextLean(plan) : 0 });
   };
-  const spanOf = (wall: GridfinityWall, half: number): LabelSpan => {
-    if (label.length >= 100 || length >= 2 * half - snapAt(0) - snapAt(1)) return { centre: 0, length: 2 * half, short: [false, false] };
-    // Start and end are along the editor's axes: towards -x on the back and front sides, towards the back on the others.
-    const sign = wall === "back" || wall === "right" ? 1 : -1;
-    const centre = sign * (label.align === "start" ? -(half - length / 2) : label.align === "end" ? half - length / 2 : 0);
-    const short = [centre - length / 2 > -half + snapAt(0), centre + length / 2 < half - snapAt(1)];
-    const from = short[0] ? -half + snapped(half + centre - length / 2) : centre - length / 2;
-    const to = short[1] ? half - snapped(half - centre - length / 2) : centre + length / 2;
-    return { centre: (from + to) / 2, length: to - from, short };
-  };
-  // A divider stops at the shelf's top or under it, or up to 0.4 mm over a tray's shelf with a text: only the bin's wall has the lip's support leaning over the letters.
-  return labelPiecesIn({ hx: cell.hx, hz: cell.hz, walls: [side], widthOf: () => width, spanOf, size, round, top, floor: plan.floor, open: cell.open, wallThickness: plan.wallThickness, lean: cell.onWall[side] ? labelTextLean(plan) : 0 });
+  // A text lowers a tray's shelf (#1501), unless it goes on a swappable label (Discussion #2509) because the shelf has a
+  // slot at the full top; the shelf is narrowed over lowered dividers at the top it is built at. A shelf narrowed out of its
+  // slot only at the full top is built lower, with one.
+  const top = Math.min(sideTop, labelTop(plan, text !== ""));
+  if (land !== LABEL_SWAP_LAND || top === sideTop) return piecesAt(top);
+  const full = piecesAt(Math.min(sideTop, plan.dividerTop));
+  return full.shelves[0].slot ? full : piecesAt(top);
 }
 
 /**
@@ -3606,8 +3707,9 @@ export function gridfinityLabelTextPlaces(shape: GridfinityShapeFields): Gridfin
     return { along: { x: turn * flip * sx * along.x, z: turn * flip * sz * along.z }, up: { x: turn * sx * up.x, z: turn * sz * up.z } };
   };
   const places: GridfinityLabelTextPlace[] = [];
-  const add = (pieces: GridfinityLabelPieces, { profile, room }: GridfinityLabelPieces["shelves"][number], text: string, shelf: GridfinityLabelTextPlace["shelf"], offset: FlatPoint) => {
-    if (!text) return;
+  // A shelf with a slot for a swappable label (Discussion #2509) has its letters on the label instead.
+  const add = (pieces: GridfinityLabelPieces, { profile, room, slot }: GridfinityLabelPieces["shelves"][number], text: string, shelf: GridfinityLabelTextPlace["shelf"], offset: FlatPoint) => {
+    if (!text || slot) return;
     const middle = labelPoint(profile.wall, pieces.inside.hx, pieces.inside.hz, (room.from + room.to) / 2, (room.near + room.far) / 2);
     places.push({ shelf, text, top: pieces.top, centre: { x: middle.x + offset.x, z: middle.z + offset.z }, ...frame(profile.wall), length: room.to - room.from, height: room.far - room.near });
   };
@@ -3623,6 +3725,40 @@ export function gridfinityLabelTextPlaces(shape: GridfinityShapeFields): Gridfin
   const pieces = gridfinityLabelPieces(shape);
   pieces?.shelves.forEach((shelf) => add(pieces, shelf, gridfinityLabelText(shape[GRIDFINITY_LABEL_TEXT_KEYS[shelf.profile.wall]]), shelf.profile.wall, { x: 0, z: 0 }));
   return places;
+}
+
+/**
+ * The labels for a bin's slots (Discussion #2509), in the order of its shelves or compartments: each one's shelf and text,
+ * the label's length along the slot and width out from the wall, and the room its letters take on it: clear of the lips
+ * over its ends, under which the slot leaves no room for them, and 0.4 mm in from its edges.
+ */
+export function gridfinitySwapLabels(shape: GridfinityShapeFields) {
+  if (shape.gridfinityLabelSwap !== true) return [];
+  const under = LABEL_SWAP_LIP - LABEL_SWAP_PLAY;
+  const label = ({ slot }: GridfinityLabelPieces["shelves"][number], text: string, shelf: GridfinityLabelTextPlace["shelf"]) => {
+    if (!slot) return [];
+    const { length, width } = slot.label;
+    return [{ shelf, text, length, width, room: { length: length - 2 * (under + LABEL_TEXT_EDGE), height: width - 2 * LABEL_TEXT_EDGE } }];
+  };
+  const compartments = gridfinityCompartmentPieces(shape);
+  if (compartments) {
+    return compartments.cells.flatMap((cell) => (cell.labels ? label(cell.labels.shelves[0], gridfinityLabelText(shape.gridfinityCompartmentLabels?.find((l) => l.column === cell.column && l.row === cell.row)?.text), { column: cell.column, row: cell.row }) : []));
+  }
+  return gridfinityLabelPieces(shape)?.shelves.flatMap((shelf) => label(shelf, gridfinityLabelText(shape[GRIDFINITY_LABEL_TEXT_KEYS[shelf.profile.wall]]), shelf.profile.wall)) ?? [];
+}
+
+/** Where a bin's labels lie: one under the other in front of its box, from its left, 4 mm apart, each one's middle. */
+export function gridfinitySwapLabelPlaces(box: { minX: number; maxZ: number }, labels: Array<{ length: number; width: number }>) {
+  let z = box.maxZ;
+  return labels.map(({ length, width }) => {
+    z += LABEL_SWAP_SPACING + width;
+    return { x: box.minX + length / 2, z: z - width / 2 };
+  });
+}
+
+/** The scene with a bin's labels laid out: the labels laid out for it before give way, as a plate's keys do. */
+export function gridfinitySceneWithLabels(shapes: WorkplaneShape[], binId: string, labels: WorkplaneShape[]) {
+  return [...shapes.filter((shape) => shape.gridfinityLabelOf !== binId), ...labels];
 }
 
 type GridfinityLabelTexts = Partial<Pick<GridfinityShapeFields, (typeof GRIDFINITY_LABEL_TEXT_KEYS)[GridfinityWall]>>;
@@ -5098,7 +5234,11 @@ function gridfinityInnerLabelledTriangles(runtime: ManifoldToplevel, shape: Grid
     const labelParts = (of: GridfinityLabelPieces) => {
       const profile = profileOf(of);
       return [
-        ...of.shelves.map(({ profile: p, notches }) => notches.reduce((solid, notch) => keep(solid.subtract(cornerShape(notch))), profile(p))),
+        ...of.shelves.map((shelf) => {
+          const notched = shelf.notches.reduce((solid, notch) => keep(solid.subtract(cornerShape(notch))), profile(shelf.profile));
+          // A swappable label's slot (Discussion #2509) is cut from its shelf alone: the corner pieces stand clear of it.
+          return gridfinityLabelSlotCuts(of, shelf).reduce((solid, [min, max]) => keep(solid.subtract(keep(keep(Manifold.cube([max[0] - min[0], max[1] - min[1], max[2] - min[2]])).translate(min)))), notched);
+        }),
         ...of.corners.map((c) => keep(cornerShape(c).intersect(c.under.length === 1 ? profile(c.under[0]) : keep(Manifold.union(c.under.map(profile)))))),
       ];
     };
