@@ -22097,14 +22097,14 @@ export function LayerlingEditor({
       }
 
       if (command.action === "export_mesh") {
-        // The file the export window writes as STL, 3MF or OBJ, from the same bodies: visible solids only, loose
+        // The file the export window writes as STL, 3MF, OBJ or STEP, from the same bodies: visible solids only, loose
         // holes taken off, overlapping bodies merged (STL) or separated by colour (3MF, OBJ), and the tiny loose
         // pieces left out. ids limit it to those objects (holes still cut). SVG is the top view the window writes:
         // the silhouette from above, with view "footprint" only the outlines standing on the workplane (#692), or with
         // view "edges" the edges seen from above (#591); a design with too many of them gets the silhouette, and
         // the answer says `fellBack`.
         const format = params.format === undefined ? "stl" : mcpString(params.format, "stl").toLowerCase();
-        if (format !== "stl" && format !== "3mf" && format !== "obj" && format !== "svg" && format !== "dxf") throw new Error("format must be stl, 3mf, obj, svg or dxf");
+        if (format !== "stl" && format !== "3mf" && format !== "obj" && format !== "svg" && format !== "dxf" && format !== "step") throw new Error("format must be stl, 3mf, obj, svg, dxf or step");
         const svgView = params.view === undefined ? "silhouette" : mcpString(params.view, "silhouette").toLowerCase();
         if (svgView !== "silhouette" && svgView !== "footprint" && svgView !== "edges" && svgView !== "current") throw new Error("view must be silhouette, footprint, edges or current");
         if (format === "dxf" && svgView === "current") throw new Error("A DXF for laser cutting has no current view: it is drawn from above. Use silhouette or footprint");
@@ -22121,6 +22121,29 @@ export function LayerlingEditor({
         const scoped = ids.length ? [...chosen, ...all.filter((shape) => shape.hole && !chosen.some((picked) => picked.id === shape.id))] : chosen;
         const { visible, hiddenNote } = visibleExportShapes(scoped);
         if (!visible.some((shape) => !shape.hole && !isNonSolidShape(shape))) throw new Error(t(hiddenNote ? "status.exportOnlyHidden" : "status.addSolidBeforeExport"));
+        if (format === "step") {
+          // The exact STEP of the export window (Antigravity round 25): made in the worker, the bodies it cannot write
+          // as exact solids left out and named with the reason, as the window's message names them.
+          const { exportShapesToStepOffThread } = await import("@/lib/geometryWorker");
+          let step: Awaited<ReturnType<typeof exportShapesToStepOffThread>>;
+          try {
+            step = await exportShapesToStepOffThread(visible);
+          } catch (error) {
+            if (error instanceof Error && error.name === "StepExportEmptyError") throw new Error(t("status.exportStepNothing"));
+            throw error;
+          }
+          const stepBytes = new Uint8Array(await step.blob.arrayBuffer());
+          let stepBinary = "";
+          for (let index = 0; index < stepBytes.length; index += 8192) stepBinary += String.fromCharCode(...stepBytes.subarray(index, index + 8192));
+          return {
+            format,
+            fileName: projectExportFileName(projectName, "step"),
+            bytes: stepBytes.length,
+            bodies: step.exportedCount,
+            skipped: step.skipped.map((entry) => ({ name: entry.name, kind: entry.kind, reason: entry.code })),
+            base64: btoa(stepBinary),
+          };
+        }
         const invalidSvg = visible.map(invalidSvgMeshReason).find((reason): reason is string => Boolean(reason));
         if (invalidSvg) throw new Error(t("status.svgInvalid", { reason: invalidSvg }));
         if (format === "dxf") {
