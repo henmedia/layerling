@@ -3033,12 +3033,14 @@
         "title": {
           "ar": "التقسيم: إلى عدة قطع بالطول نفسه دفعة واحدة",
           "de": "Teilen: in mehrere gleich lange Stücke auf einmal",
-          "en": "Split: into several pieces of the same length at once"
+          "en": "Split: into several pieces of the same length at once",
+          "da": "Del: i flere lige lange stykker på én gang"
         },
         "body": {
           "ar": "في لوحة «تقسيم» يحدد «القطع» عدد الأجزاء التي يُقطع إليها الجسم، من 2 إلى 10. تقف المستويات عندها على مسافات متساوية عبر التحديد كله: 4 على صندوق ارتفاعه 100 مم تعطي أربع قطع ارتفاع كل منها 25 مم.\n\nتظهر كل المستويات في العرض، ويحصل كل قطع على الموصلات التي ضبطتها، وتُسمّى القطع باسم الجسم، مثلًا «Box (1/4)» إلى «Box (4/4)». وتراجع واحد يلغي كل شيء.",
           "de": "Im Teilen-Fenster stellst du bei „Stücke“ ein, in wie viele Teile geteilt werden soll, 2 bis 10. Die Ebenen stehen dann in gleichen Abständen über die ganze Auswahl: 4 bei einem 100 mm hohen Quader ergibt vier 25 mm hohe Stücke.\n\nAlle Ebenen sind in der Ansicht zu sehen, jeder Schnitt bekommt die eingestellten Verbinder, und die Stücke heißen nach dem Körper, zum Beispiel „Quader (1/4)“ bis „Quader (4/4)“. Ein Rückgängig nimmt alles zurück.",
-          "en": "In the Split panel, Pieces sets how many parts to cut into, 2 to 10. The planes then stand evenly spaced across the whole selection: 4 on a box 100 mm tall gives four pieces 25 mm tall.\n\nAll planes show in the view, every cut gets the connectors you set, and the pieces are named after the body, for example \"Box (1/4)\" to \"Box (4/4)\". One Undo takes it all back."
+          "en": "In the Split panel, Pieces sets how many parts to cut into, 2 to 10. The planes then stand evenly spaced across the whole selection: 4 on a box 100 mm tall gives four pieces 25 mm tall.\n\nAll planes show in the view, every cut gets the connectors you set, and the pieces are named after the body, for example \"Box (1/4)\" to \"Box (4/4)\". One Undo takes it all back.",
+          "da": "I Del-værktøjet sætter du under Stykker, hvor mange dele der skal skæres i, 2 til 10. Planerne står så jævnt fordelt over hele markeringen: 4 på en kasse 100 mm høj giver fire stykker 25 mm høje.\n\nAlle planer vises i visningen, hvert snit får de samlinger, du har valgt, og stykkerne navngives efter legemet, for eksempel \"Kasse (1/4)\" til \"Kasse (4/4)\". Én Fortryd tager det hele tilbage."
         },
         "guide": {
           "section": "splitting"
@@ -3053,12 +3055,14 @@
         "title": {
           "ar": "Gridfinity: اسحب الجدران داخل حجرة مقسّمة",
           "de": "Gridfinity: Trennwände in geteilten Fächern ziehen",
-          "en": "Gridfinity: drag the walls inside a split compartment"
+          "en": "Gridfinity: drag the walls inside a split compartment",
+          "da": "Gridfinity: træk væggene i et delt rum"
         },
         "body": {
           "ar": "صار للجدران بين أجزاء الحجرة المقسّمة الآن مقابض في العرض، كما لفواصل العلبة. اسحب مقبضًا فيتحرك الجدار بخطوات 0.5 مم، و0.1 مم مع Alt، وتعرض الأجزاء مقاساتها بمجرد أن تصبح كبيرة بما يكفي؛ وEsc يعيد الجدار إلى مكانه.\n\nاضبط عددًا جديدًا تحت «تقسيم بالعرض» أو «تقسيم بالعمق» فتعود الجدران في ذلك الاتجاه متساوية التباعد.",
           "de": "Die Wände zwischen den Teilen eines geteilten Fachs haben jetzt in der Ansicht Griffe wie die Trennwände des Behälters. Ziehst du an einem Griff, verschiebt sich die Wand in Schritten von 0,5 mm, mit Alt von 0,1 mm, und die Teile zeigen ihre Größe, sobald sie groß genug sind; Esc stellt die Wand zurück.\n\nStellst du bei „Teilen quer“ oder „Teilen tief“ eine neue Zahl ein, stehen die Wände in dieser Richtung wieder gleichmäßig.",
-          "en": "The walls between the parts of a split compartment now have grips in the view, as the bin's dividers do. Drag a grip and the wall moves in steps of 0.5 mm, 0.1 mm with Alt, and the parts show their sizes once they are large enough; Esc puts the wall back.\n\nSet a new number under Split across or Split deep and the walls that way are evenly spaced again."
+          "en": "The walls between the parts of a split compartment now have grips in the view, as the bin's dividers do. Drag a grip and the wall moves in steps of 0.5 mm, 0.1 mm with Alt, and the parts show their sizes once they are large enough; Esc puts the wall back.\n\nSet a new number under Split across or Split deep and the walls that way are evenly spaced again.",
+          "da": "Væggene mellem delene i et delt rum har nu greb i visningen, som bakkens skillevægge har. Trækker du et greb, flyttes væggen i trin på 0,5 mm, 0,1 mm med Alt, og delene viser deres størrelse, når de er store nok; Esc sætter væggen tilbage.\n\nSætter du et nyt tal under \"Del på tværs\" eller \"Del i dybden\", står væggene i den retning igen jævnt fordelt."
         },
         "guide": {
           "section": "gridfinity"
@@ -3169,12 +3173,14 @@
         "title": {
           "ar": "اجعل أي لونين لونًا واحدًا",
           "de": "Zwei beliebige Farben zu einer machen",
-          "en": "Make any two colours one"
+          "en": "Make any two colours one",
+          "da": "To farver bliver til én"
         },
         "body": {
           "ar": "تحت «الألوان والخيوط» في تصدير 3MF، صار «لونان كلون واحد:» يتيح لك الآن اختيار لون يزول واللون الذي يصبح عليه. عندها يأخذ كل جسم وجزء وضربة طلاء باللون الأول اللونَ الثاني، ويحتاج برنامج التقطيع إلى خيط أقل.\n\nويفيد ذلك أيضًا عندما تكون قد طليت فوق لون في كل مكان تقريبًا، وبقيت بضع نقاط منه صارت مع ذلك خيطًا مستقلًا. وCtrl+Z يتراجع عن ذلك.",
           "de": "Unter „Farben und Filamente“ im 3MF-Export wählst du jetzt bei „Zwei Farben als eine“ eine Farbe, die wegfällt, und eine, zu der sie wird. Jeder Körper, jedes Teil und jeder Pinselstrich der ersten Farbe bekommt dann die zweite, und der Slicer braucht ein Filament weniger.\n\nDas hilft auch, wenn du eine Farbe fast überall übermalt hast und ein paar übrige Krümel trotzdem ein eigenes Filament werden. Strg+Z nimmt es zurück.",
-          "en": "Under “Colours and filaments” in the 3MF export, “Two colours as one” now lets you pick a colour that goes and the one it becomes. Every body, part and paint stroke in the first colour then takes the second, and the slicer needs one filament fewer.\n\nThis also helps when you painted over a colour almost everywhere and a few specks left over still became a filament of their own. Ctrl+Z takes it back."
+          "en": "Under “Colours and filaments” in the 3MF export, “Two colours as one” now lets you pick a colour that goes and the one it becomes. Every body, part and paint stroke in the first colour then takes the second, and the slicer needs one filament fewer.\n\nThis also helps when you painted over a colour almost everywhere and a few specks left over still became a filament of their own. Ctrl+Z takes it back.",
+          "da": "Under \"Farver og filamenter\" i 3MF-eksporten kan du nu under \"To farver som én\" vælge en farve, der forsvinder, og den, den bliver til. Hvert legeme, hver del og hvert penselstræk i den første farve får så den anden, og sliceren har brug for ét filament mindre.\n\nDet hjælper også, når du har malet en farve over næsten overalt, og nogle få rester stadig blev et filament på egen hånd. Ctrl+Z tager det tilbage."
         },
         "guide": {
           "section": "exporting"
@@ -3189,12 +3195,14 @@
         "title": {
           "ar": "النقر على مقبض يفتح حقله",
           "de": "Ein Klick auf einen Anfasser öffnet sein Feld",
-          "en": "A click on a handle opens its field"
+          "en": "A click on a handle opens its field",
+          "da": "Et klik på et håndtag åbner dets felt"
         },
         "body": {
           "ar": "انقر على المقبض في الأعلى أو على جانب أو على سهم X أو Y دون سحب، فيقف المؤشر في الحقل المقابل على اليمين ورقمه محدد مسبقًا. ثم تغيّر مفاتيح الأسهم ↑ و↓ القيمة خطوة خطوة، ومع Shift أو Ctrl أو Alt بخطوات أخرى، كما مع عجلة الفأرة. وهذا يجعل ضبط المقاس بدقة سهلًا.\n\nEsc أو نقرة في العرض يعيد المفاتيح إلى الشكل. والزاوية وسهم الرفع والأسهم المنحنية ما زالت تفتح رقمها على الشكل عند النقر عليها.",
           "de": "Klickst du auf den Anfasser oben, an einer Seite oder auf einen X- oder Y-Pfeil, ohne zu ziehen, steht der Cursor im passenden Feld rechts, die Zahl ist schon markiert. Mit den Pfeiltasten ↑ und ↓ änderst du den Wert dann Schritt für Schritt, mit Umschalt, Strg oder Alt in anderen Schritten, wie mit dem Mausrad. So lässt sich ein Maß bequem feinjustieren.\n\nEsc oder ein Klick in die Ansicht gibt die Tasten wieder an die Form zurück. Ecke, Hebepfeil und Drehpfeile öffnen beim Klick wie bisher ihre Zahl an der Form.",
-          "en": "Click the handle on top, on a side or an X or Y arrow without dragging, and the cursor stands in the matching field on the right with its number already selected. The arrow keys ↑ and ↓ then change the value step by step, with Shift, Ctrl or Alt in other steps, as with the mouse wheel. That makes fine-tuning a measure easy.\n\nEsc or a click in the view gives the keys back to the shape. A corner, the lift arrow and the curved arrows still open their number on the shape when clicked."
+          "en": "Click the handle on top, on a side or an X or Y arrow without dragging, and the cursor stands in the matching field on the right with its number already selected. The arrow keys ↑ and ↓ then change the value step by step, with Shift, Ctrl or Alt in other steps, as with the mouse wheel. That makes fine-tuning a measure easy.\n\nEsc or a click in the view gives the keys back to the shape. A corner, the lift arrow and the curved arrows still open their number on the shape when clicked.",
+          "da": "Klikker du på håndtaget ovenpå, på siden eller på en X- eller Y-pil uden at trække, står markøren i det tilhørende felt til højre med sit tal markeret. Pile-tasterne ↑ og ↓ ændrer så værdien trin for trin, med Shift, Ctrl eller Alt i andre trin, som med musehjulet. Så er det nemt at finjustere et mål.\n\nEsc eller et klik i visningen giver tasterne tilbage til formen. Et hjørne, løftepilen og de buede pile åbner stadig deres tal på formen, når du klikker på dem."
         },
         "guide": {
           "chapter": "shapes"
@@ -3209,12 +3217,14 @@
         "title": {
           "ar": "«مدّ» يعرض النتيجة أولًا",
           "de": "Strecken zeigt das Ergebnis vorher",
-          "en": "Stretch shows the result first"
+          "en": "Stretch shows the result first",
+          "da": "Stræk viser resultatet først"
         },
         "body": {
           "ar": "في وضع «مدّ» ضمن «تقسيم» صرت ترى الآن ما سينتج قبل أن تنقر: بمجرد أن تكتب الطول أو تسحبه، يُظهر حد خارجي متقطع على جهة السهم أين ينتهي الجانب المُزاح. وبعد لحظة يظهر الجزء الممدود شفافًا فوق الأصل.\n\nفيمكنك التحقق من الطول قبل أن تضغط «مدّ».",
           "de": "Im Modus „Strecken“ von Teilen siehst du jetzt, was herauskommt, bevor du klickst: Sobald du die Länge tippst oder ziehst, zeigt ein gestrichelter Rahmen auf der Pfeilseite, wo die verschobene Seite landet. Einen Moment später steht das gestreckte Teil durchscheinend über dem Original.\n\nSo prüfst du die Länge, bevor du „Strecken“ drückst.",
-          "en": "In the Stretch mode of Split you now see what comes out before you click: as soon as you type or drag the length, a dashed outline on the arrow's side shows where the moved side ends up. A moment later the stretched part appears see-through over the original.\n\nSo you can check the length before you press Stretch."
+          "en": "In the Stretch mode of Split you now see what comes out before you click: as soon as you type or drag the length, a dashed outline on the arrow's side shows where the moved side ends up. A moment later the stretched part appears see-through over the original.\n\nSo you can check the length before you press Stretch.",
+          "da": "I Stræk-tilstanden i Del-værktøjet ser du nu, hvad der kommer ud, før du klikker: så snart du indtaster eller trækker længden, viser en stiplet kontur på pilens side, hvor den flyttede side ender. Et øjeblik efter vises den strakte del gennemsigtigt over originalen.\n\nSå kan du kontrollere længden, før du trykker på Stræk."
         },
         "guide": {
           "section": "splitting"
@@ -3229,12 +3239,14 @@
         "title": {
           "ar": "ذيول حمامة بلا دعامات",
           "de": "Schwalbenschwanz ohne Stützen",
-          "en": "Dovetails without supports"
+          "en": "Dovetails without supports",
+          "da": "Svalehale uden støtte"
         },
         "body": {
           "ar": "عندما تقسّم بذيل الحمامة ويكون «اتجاه تلقائي» مفعّلًا، صارت الألسنة على وجه القطع القائم تمتد الآن قائمة، وتُصغَّر حيث يلزم. فقد كانت حين تمتد بالعرض على وجه قائم تبرز جانبيًا وتحتاج إلى دعامات.\n\nأما على وجه القطع المستلقي فلا يتغيّر شيء.",
           "de": "Beim Teilen mit Schwalbenschwanz laufen die Leisten an einer stehenden Schnittfläche jetzt aufrecht, wenn „Richtung automatisch“ an ist. Wo nötig, werden sie dafür kleiner. Quer über eine stehende Fläche standen sie seitlich heraus und brauchten Stützen.\n\nAuf einer liegenden Schnittfläche bleibt alles wie bisher.",
-          "en": "When you split with a dovetail and Automatic direction is on, the tongues on a standing cut face now run upright, made smaller where needed. Running across a standing face, they stuck out sideways and needed supports.\n\nOn a lying cut face nothing changes."
+          "en": "When you split with a dovetail and Automatic direction is on, the tongues on a standing cut face now run upright, made smaller where needed. Running across a standing face, they stuck out sideways and needed supports.\n\nOn a lying cut face nothing changes.",
+          "da": "Når du deler med en svalehale, og \"Retning automatisk\" er slået til, løber tungerne på en stående snitflade nu lige op, og de laves mindre, hvor der er brug for det. Løb de hen over en stående flade, stak de ud til siden og krævede støtte.\n\nPå en liggende snitflade ændrer intet sig."
         },
         "guide": {
           "section": "splitting"
@@ -3249,12 +3261,14 @@
         "title": {
           "ar": "«الحافظة» و«السجل» في المقدمة في الرسم التخطيطي",
           "de": "Zwischenablage und Verlauf vorn in der Skizze",
-          "en": "Clipboard and History at the front in the sketch"
+          "en": "Clipboard and History at the front in the sketch",
+          "da": "Udklipsholder og Historik forrest i skitsen"
         },
         "body": {
           "ar": "في الرسم التخطيطي صارت «الحافظة» و«السجل» الآن في مقدمة الشريط، في المكان نفسه كما في المحرر ثلاثي الأبعاد. وإذا كنت قد نقلتهما خلف «الأشكال» في الشريط ثلاثي الأبعاد في الإعدادات، فإنهما يبقيان خلف «تحديد» في الرسم التخطيطي.",
           "de": "In der Skizze stehen Zwischenablage und Verlauf jetzt ganz vorn im Menüband, an derselben Stelle wie im 3D-Editor. Hast du sie in den Einstellungen im 3D-Menüband hinter Formen geschoben, bleiben sie in der Skizze hinter Auswahl.",
-          "en": "In the sketch, Clipboard and History now stand at the front of the ribbon, in the same place as in the 3D editor. If you moved them behind Shapes in the 3D ribbon in the settings, they stay behind Select in the sketch."
+          "en": "In the sketch, Clipboard and History now stand at the front of the ribbon, in the same place as in the 3D editor. If you moved them behind Shapes in the 3D ribbon in the settings, they stay behind Select in the sketch.",
+          "da": "I skitsen står Udklipsholder og Historik nu forrest i båndet, samme sted som i 3D-editoren. Hvis du har flyttet dem bag Former i 3D-båndet i indstillingerne, bliver de bag Vælg i skitsen."
         },
         "guide": {
           "chapter": "sketches"
@@ -3269,12 +3283,14 @@
         "title": {
           "ar": "شريط القياس يبقى في عمود واحد",
           "de": "Die Messleiste bleibt einspaltig",
-          "en": "The measure bar stays in one column"
+          "en": "The measure bar stays in one column",
+          "da": "Målebjælken bliver i én kolonne"
         },
         "body": {
           "ar": "عندما تكون أدوات القياس في شريط مستقل، كان ذلك الشريط ينقسم إلى عمودين في العرض المنخفض منذ 1.182.0، مع شريط العرض. صار يبقى في عمود واحد من جديد.",
           "de": "Stehen die Messwerkzeuge in ihrer eigenen Leiste, wurde diese seit 1.182.0 auf einer niedrigen Ansicht zweispaltig, zusammen mit der Ansichtsleiste. Sie bleibt jetzt wieder eine Spalte.",
-          "en": "With the measuring tools in a bar of their own, that bar went into two columns on a low view since 1.182.0, along with the view bar. It stays in one column again."
+          "en": "With the measuring tools in a bar of their own, that bar went into two columns on a low view since 1.182.0, along with the view bar. It stays in one column again.",
+          "da": "Står måleværktøjerne i deres egen bjælke, gik den bjælke i to kolonner i en lav visning siden 1.182.0, sammen med visningsbjælken. Den bliver i én kolonne igen."
         },
         "guide": {
           "section": "cameraBar"
@@ -3289,12 +3305,14 @@
         "title": {
           "ar": "أزرار شريط القياس تبقى حيث وضعتها",
           "de": "Die Maßband-Leiste bleibt, wo du sie hinlegst",
-          "en": "The tape measure's buttons stay where you put them"
+          "en": "The tape measure's buttons stay where you put them",
+          "da": "Målebåndets knapper bliver, hvor du lægger dem"
         },
         "body": {
           "ar": "إذا كنت قد سحبت أزرار شريط القياس من مكانها ثم حرّكت شريط أدوات القياس أو شريط العرض، كانت تتحرك معه وقد تنزلق خارج حافة العرض، كأنها اختفت. صارت تبقى في مكانها الآن. وكذلك المنقلة وعرض المقطع.",
           "de": "Hattest du die Knöpfe des Maßbands von ihrem Platz weggezogen und danach die Messleiste oder die Ansichtsleiste verschoben, wanderten sie mit und konnten über den Rand der Ansicht rutschen, als wären sie weg. Jetzt bleiben sie stehen. Dasselbe gilt für das Winkellineal und die Schnittansicht.",
-          "en": "If you had dragged the tape measure's buttons away from their place and then moved the measure bar or the view bar, they moved along and could slip past the edge of the view, as if they were gone. Now they stay put. The same goes for the protractor and the section view."
+          "en": "If you had dragged the tape measure's buttons away from their place and then moved the measure bar or the view bar, they moved along and could slip past the edge of the view, as if they were gone. Now they stay put. The same goes for the protractor and the section view.",
+          "da": "Har du trukket målebåndets knapper væk fra deres plads og derefter flyttet målebjælken eller visningsbjælken, fulgte de med og kunne glide ud over kanten af visningen, som om de var væk. Nu bliver de, hvor de er. Det samme gælder gradskiven og snitvisningen."
         },
         "guide": {
           "section": "tapeMeasure"
@@ -3309,12 +3327,14 @@
         "title": {
           "ar": "تحريك العرض حتى الأعلى أثناء التنعيم أو الشطف",
           "de": "Beim Verrunden und Fasen bis ganz nach oben schieben",
-          "en": "Pan all the way up while filleting or chamfering"
+          "en": "Pan all the way up while filleting or chamfering",
+          "da": "Kan flyttes helt op, mens du runder eller faser"
         },
         "body": {
           "ar": "مع فتح «تنعيم الحواف» أو «شطف الحواف»، كان العرض على جسم طويل لا يتحرك إلا حتى نحو 120 مم فوق اللوح، ولم تكن الحواف الأعلى تُبلغ إلا بالتصغير. صار العرض يصل إلى أعلى جسم من جديد، كما من دون الأداة.",
           "de": "Mit „Kanten verrunden“ oder „Kanten fasen“ offen ließ sich die Ansicht an einem hohen Körper nur bis etwa 120 mm über der Platte schieben, die Kanten weiter oben erreichte man nur herausgezoomt. Jetzt reicht die Ansicht wieder bis zum höchsten Körper, wie ohne das Werkzeug.",
-          "en": "With Fillet edges or Chamfer edges open, the view on a tall body could only be panned to about 120 mm above the plate, and the edges higher up were only reachable zoomed out. Now the view reaches the highest body again, as without the tool."
+          "en": "With Fillet edges or Chamfer edges open, the view on a tall body could only be panned to about 120 mm above the plate, and the edges higher up were only reachable zoomed out. Now the view reaches the highest body again, as without the tool.",
+          "da": "Med \"Rund kanter\" eller \"Fas kanter\" åbne kunne visningen på et højt legeme kun flyttes til omkring 120 mm over pladen, og kanterne højere op var kun nåelige, når visningen var zoomet ud. Nu når visningen igen det højeste legeme, som uden værktøjet."
         },
         "guide": {
           "section": "edgeTreatment"
@@ -3334,12 +3354,14 @@
         "title": {
           "ar": "التصاميم الكبيرة: أسرع وأخف وحفظ أكثر موثوقية",
           "de": "Große Entwürfe: schneller, sparsamer und verlässlicher gespeichert",
-          "en": "Large designs: faster, lighter and saved more reliably"
+          "en": "Large designs: faster, lighter and saved more reliably",
+          "da": "Store designs: hurtigere, lettere og mere pålideligt gemt"
         },
         "body": {
           "ar": "التصاميم ذات الشبكات المستوردة الكبيرة والسجل الطويل تحتاج إلى ذاكرة أقل، وتُفتح أسرع، وتُحفظ بموثوقية أكبر. قيست الأرقام على حاسوب سريع:\n\n– فتح تصميم فيه 100 خطوة في السجل وجسم دقيق (3 ميغابايت) وصورة (2 ميغابايت): 0.8 بدل 5.7 ثانية، و16 بدل 887 ميغابايت من الذاكرة.\n– عرض السجل بعد تكرار شبكة من مليون مثلث: الخطوة تستغرق أقل من 1 ملّي ثانية بدل ثانيتين.\n– التحقق هل تناسب شبكة من مليون مثلث سرير طباعة دائريًا: 41 بدل 644 ملّي ثانية.\n– معالجة الحواف على شبكة من 300,000 مثلث: تذكّر الحالة السابقة يستغرق أقل من 1 بدل 436 ملّي ثانية.\n– حفظ سجل كامل (100 خطوة، 300 جسم): 130 بدل 215 ملّي ثانية.\n– استيراد STL و3MF: تأخذ الشبكة نصف الذاكرة فقط، 21 بدل 41 ميغابايت لـ300,000 مثلث.\n– تصدير 3MF وOBJ: ذاكرة أقل بـ600 ميغابايت في الذروة لمليون مثلث، والملف هو نفسه.\n– الشبكات التي لم تعد تُرسم والتصاميم التي لم تعد مفتوحة تعيد ذاكرتها.\n\nوصار الحفظ أكثر موثوقية أيضًا:\n\n– صار في الملاحظة الحمراء «هذا التصميم غير محفوظ» الزر «حذف السجل». لم تعد مضطرًا إلى فتح عرض السجل من أجل ذلك.\n– التصاميم على الخادم واللقطات التلقائية تُحفظ بخطوات سجل أقل عندما تكون كبيرة جدًا مع السجل كله. وحتى الآن كان الحفظ هناك يفشل مرة بعد مرة.\n– عندما تكون شبكة ضخمة في الخطوات الأقدم فقط، لأنك بسّطتها منذ ذلك الحين، يُحفظ التصميم دون تلك الخطوات. وعندما تكون شبكة واحدة كبيرة جدًا بذاتها، تقول الرسالة ذلك الآن.",
           "de": "Entwürfe mit großen importierten Netzen und langem Verlauf brauchen weniger Arbeitsspeicher, öffnen schneller und werden verlässlicher gespeichert. Die Zahlen sind auf einem schnellen PC gemessen:\n\n– Öffnen eines Entwurfs mit 100 Verlaufsschritten, einem exakten Körper (3 MB) und einem Bild (2 MB): 0,8 statt 5,7 Sekunden, 16 statt 887 MB Speicher.\n– Verlaufsansicht nach dem Duplizieren eines Netzes mit einer Million Dreiecken: ein Schritt braucht unter 1 Millisekunde statt 2 Sekunden.\n– Prüfung, ob ein Netz mit einer Million Dreiecken auf eine runde Druckplatte passt: 41 statt 644 Millisekunden.\n– Kantenbearbeitung an einem Netz mit 300.000 Dreiecken: Den Stand davor zu merken dauert unter 1 statt 436 Millisekunden.\n– Speichern eines vollen Verlaufs (100 Schritte, 300 Körper): 130 statt 215 Millisekunden.\n– Import von STL und 3MF: Das Netz braucht nur noch halb so viel Speicher, bei 300.000 Dreiecken 21 statt 41 MB.\n– Export als 3MF oder OBJ: bei einer Million Dreiecken in der Spitze 600 MB weniger Speicher, die Datei ist dieselbe.\n– Netze, die nicht mehr gezeichnet werden, und Entwürfe, die nicht mehr offen sind, geben ihren Speicher frei.\n\nAuch das Speichern ist verlässlicher:\n\n– Der rote Hinweis „Dieser Entwurf ist nicht gespeichert“ hat jetzt den Knopf „Verlauf löschen“. Du musst die Verlaufsansicht dafür nicht mehr öffnen.\n– Entwürfe auf dem Server und die automatischen Schnappschüsse werden mit weniger Verlaufsschritten gespeichert, wenn sie mit dem ganzen Verlauf zu groß sind. Bisher scheiterte das Speichern dort immer wieder.\n– Liegt ein riesiges Netz nur noch in älteren Schritten, weil du es inzwischen vereinfacht hast, wird der Entwurf ohne diese Schritte gespeichert. Ist ein einzelnes Netz selbst zu groß, sagt die Meldung das jetzt.",
-          "en": "Designs with large imported meshes and a long history need less memory, open faster and are saved more reliably. The figures were measured on a fast PC:\n\n– Opening a design with 100 history steps, an exact body (3 MB) and a picture (2 MB): 0.8 instead of 5.7 seconds, 16 instead of 887 MB of memory.\n– History view after duplicating a mesh of a million triangles: a step takes under 1 millisecond instead of 2 seconds.\n– Checking whether a mesh of a million triangles fits a round build plate: 41 instead of 644 milliseconds.\n– Edge treatment on a mesh of 300,000 triangles: remembering the state before takes under 1 instead of 436 milliseconds.\n– Saving a full history (100 steps, 300 bodies): 130 instead of 215 milliseconds.\n– STL and 3MF import: the mesh takes only half the memory, 21 instead of 41 MB for 300,000 triangles.\n– 3MF and OBJ export: 600 MB less memory at the peak for a million triangles, and the file is the same.\n– Meshes that are no longer drawn and designs that are no longer open give their memory back.\n\nSaving is more reliable too:\n\n– The red note \"This design is not saved\" now has the button \"Delete history\". You no longer have to open the History view for it.\n– Designs on the server and the automatic snapshots are saved with fewer history steps when they are too big with the whole history. Until now saving failed there again and again.\n– When a huge mesh is only in older steps, because you have simplified it since, the design is saved without those steps. When a single mesh is too big by itself, the message now says so."
+          "en": "Designs with large imported meshes and a long history need less memory, open faster and are saved more reliably. The figures were measured on a fast PC:\n\n– Opening a design with 100 history steps, an exact body (3 MB) and a picture (2 MB): 0.8 instead of 5.7 seconds, 16 instead of 887 MB of memory.\n– History view after duplicating a mesh of a million triangles: a step takes under 1 millisecond instead of 2 seconds.\n– Checking whether a mesh of a million triangles fits a round build plate: 41 instead of 644 milliseconds.\n– Edge treatment on a mesh of 300,000 triangles: remembering the state before takes under 1 instead of 436 milliseconds.\n– Saving a full history (100 steps, 300 bodies): 130 instead of 215 milliseconds.\n– STL and 3MF import: the mesh takes only half the memory, 21 instead of 41 MB for 300,000 triangles.\n– 3MF and OBJ export: 600 MB less memory at the peak for a million triangles, and the file is the same.\n– Meshes that are no longer drawn and designs that are no longer open give their memory back.\n\nSaving is more reliable too:\n\n– The red note \"This design is not saved\" now has the button \"Delete history\". You no longer have to open the History view for it.\n– Designs on the server and the automatic snapshots are saved with fewer history steps when they are too big with the whole history. Until now saving failed there again and again.\n– When a huge mesh is only in older steps, because you have simplified it since, the design is saved without those steps. When a single mesh is too big by itself, the message now says so.",
+          "da": "Designs med store importerede mesher og lang historik bruger mindre hukommelse, åbner hurtigere og gemmes mere pålideligt. Tallene er målt på en hurtig PC:\n\n– Åbning af et design med 100 historikskridt, en eksakt form (3 MB) og et billede (2 MB): 0,8 i stedet for 5,7 sekunder, 16 i stedet for 887 MB hukommelse.\n– Historikvisning efter at have dupliceret et mesh med en million trekanter: et skridt tager under 1 millisekund i stedet for 2 sekunder.\n– Kontrol af, om et mesh med en million trekanter passer på en rund byggeplade: 41 i stedet for 644 millisekunder.\n– Kantbehandling på et mesh med 300.000 trekanter: at huske tilstanden før tager under 1 i stedet for 436 millisekunder.\n– At gemme en fuld historik (100 skridt, 300 former): 130 i stedet for 215 millisekunder.\n– Import af STL og 3MF: meshet bruger kun halv hukommelse, 21 i stedet for 41 MB for 300.000 trekanter.\n– Eksport af 3MF og OBJ: 600 MB mindre hukommelse i toppen for en million trekanter, og filen er den samme.\n– Mesher, der ikke længere tegnes, og designs, der ikke længere er åbne, giver deres hukommelse tilbage.\n\nGemningen er også mere pålidelig:\n\n– Den røde note \"Dette design er ikke gemt\" har nu knappen \"Slet historik\". Du skal ikke længere åbne historikvisningen for den.\n– Designs på serveren og de automatiske snapshots gemmes med færre historikskridt, når de er for store med hele historikken. Indtil nu slog gemningen der fejl igen og igen.\n– Når et kæmpemesh kun findes i ældre skridt, fordi du har forenklet det siden, gemmes designet uden de skridt. Når et enkelt mesh i sig selv er for stort, siger beskeden nu det."
         },
         "guide": {
           "section": "faqTooLarge"
@@ -3359,12 +3381,14 @@
         "title": {
           "ar": "نسيج سطح جديد: طبوغرافي",
           "de": "Neue Oberflächentextur: Topografie",
-          "en": "New surface texture: Topographic"
+          "en": "New surface texture: Topographic",
+          "da": "Ny overfladestruktur: Topografi"
         },
         "body": {
           "ar": "في «نسيج السطح» نقش جديد هو «طبوغرافي»، على غرار خطوط الكنتور في الخريطة. مع «خطوط الكنتور» تبرز الخطوط، متقاربة على الأرض الشديدة الانحدار ومتباعدة على الأرض اللطيفة. ومع «مدرّجات» تقع الأرض نفسها على درجات.\n\nتضبط المسافة بين الخطوط وعرض الخط، ورقم آخر تحت «الترتيب» يعطي منظرًا طبيعيًا آخر. وحول الكوب تنغلق الخطوط دون خط التقاء.",
           "de": "Unter „Oberflächentextur“ gibt es das Muster „Topografie“, nach den Höhenlinien einer Landkarte. Bei „Höhenlinien“ stehen die Linien erhaben, eng an steilen und weit an sanften Hängen. Bei „Terrassen“ liegt das Gelände selbst in Stufen.\n\nLinienabstand und Linienbreite stellst du ein, und eine andere Zahl bei „Anordnung“ gibt eine andere Landschaft. Rund um eine Tasse schließen die Linien ohne Naht.",
-          "en": "In \"Surface texture\" there is a new pattern \"Topographic\", after the contour lines of a map. With \"Contour lines\" the lines stand raised, close together on steep ground and wide apart on gentle ground. With \"Terraces\" the land itself lies in steps.\n\nYou set the line distance and the line width, and another number under Arrangement gives another landscape. Round a cup the lines close without a seam."
+          "en": "In \"Surface texture\" there is a new pattern \"Topographic\", after the contour lines of a map. With \"Contour lines\" the lines stand raised, close together on steep ground and wide apart on gentle ground. With \"Terraces\" the land itself lies in steps.\n\nYou set the line distance and the line width, and another number under Arrangement gives another landscape. Round a cup the lines close without a seam.",
+          "da": "I \"Overfladestruktur\" er der et nyt mønster \"Topografi\", efter højdekurverne på et kort. Med \"Højdekurver\" står linjerne erhabne, tæt sammen på stejl grund og vidt fra hinanden på fladt grund. Med \"Terrasser\" ligger landet selv i trin.\n\nDu indstiller linjeafstanden og linjebredden, og et andet tal under Anordning giver et andet landskab. Rundt om en kop lukker linjerne uden en søm."
         },
         "guide": {
           "section": "surfaceTexture"
@@ -3379,12 +3403,14 @@
         "title": {
           "ar": "نسيج سطح جديد: كسوة خشبية",
           "de": "Neue Oberflächentextur: Holzverkleidung",
-          "en": "New surface texture: Siding"
+          "en": "New surface texture: Siding",
+          "da": "Ny overfladestruktur: Træbeklædning"
         },
         "body": {
           "ar": "لمجسمات البيوت صارت هناك ألواح إلى جانب الطوب والهيكل الخشبي، أفقية أو عمودية. تضبط عرض اللوح والتراكب وعرض الفاصل والعمق: التراكب 100 % يعطي ألواحًا متراكبة، و0 % ألواحًا مسطحة بفاصل.\n\nتبدأ الألواح الأفقية من أسفل الجسم. ومع الألواح العمودية قد يقع فاصل قريبًا من زاوية.",
           "de": "Für Modellhäuser gibt es neben Ziegeln und Fachwerk Bretter, waagerecht oder senkrecht. Brettbreite, Überlappung, Fugenbreite und Tiefe stellst du ein: Bei 100 % Überlappung entstehen Stülpschalungen, bei 0 % flache Bretter mit einer Fuge.\n\nWaagerechte Bretter beginnen unten am Körper. Bei senkrechten kann eine Fuge nah an einer Ecke liegen.",
-          "en": "For model houses there are boards beside bricks and half-timbering, level or upright. You set board width, overlap, joint width and depth: 100 % overlap gives clapboards, 0 % flat boards with a joint.\n\nLevel boards begin at the bottom of the body. With upright ones a joint can fall close to a corner."
+          "en": "For model houses there are boards beside bricks and half-timbering, level or upright. You set board width, overlap, joint width and depth: 100 % overlap gives clapboards, 0 % flat boards with a joint.\n\nLevel boards begin at the bottom of the body. With upright ones a joint can fall close to a corner.",
+          "da": "Til modelhuse er der brætter ved siden af mursten og bindingsværk, liggende eller stående. Du indstiller brætbredde, overlap, fugebredde og dybde: 100 % overlap giver overlappende brætter, 0 % flade brætter med en fuge.\n\nLiggende brætter begynder nederst på legemet. Med stående brætter kan en fuge komme tæt på et hjørne."
         },
         "guide": {
           "section": "surfaceTexture"
@@ -3399,12 +3425,14 @@
         "title": {
           "ar": "الغطاء اللولبي: الجسم بمحاذاة الغطاء",
           "de": "Schraubdeckel: Körper bündig zum Deckel",
-          "en": "Screw lid: body flush with the cap"
+          "en": "Screw lid: body flush with the cap",
+          "da": "Skruelåg: legeme i flugt med låget"
         },
         "body": {
           "ar": "صار للغطاء اللولبي مفتاح جديد هو «الجسم بمحاذاة الغطاء». عندها يُوسَّع الجسم تحت الغطاء إلى عرض الغطاء، حتى قاعدته، فيتحاذى الاثنان عند الإغلاق.\n\nوتُملأ القاعدة المستديرة أو الأضيق. ولا يجتمع ذلك مع رباط الغطاء.",
           "de": "Beim Schraubdeckel gibt es den Haken „Körper bündig zum Deckel“. Der Körper wird dann unterhalb des Deckels so breit wie der Deckel, bis hinunter zum Fuß, und beide schließen bündig ab.\n\nEin abgerundeter oder schmalerer Fuß wird dabei aufgefüllt. Mit einem Halteband geht es nicht zusammen.",
-          "en": "The screw lid has a new switch \"Body flush with the cap\". The body is then widened below the cap to the cap's width, down to its foot, so the two close flush.\n\nA rounded or narrower foot is filled out. It does not go together with a tether."
+          "en": "The screw lid has a new switch \"Body flush with the cap\". The body is then widened below the cap to the cap's width, down to its foot, so the two close flush.\n\nA rounded or narrower foot is filled out. It does not go together with a tether.",
+          "da": "Skruelåget har en ny kontakt \"Legeme i flugt med låget\". Legemet udvides så under låget til lågets bredde, ned til foden, så de to lukker i flugt.\n\nEn afrundet eller smallere fod fyldes ud. Det går ikke sammen med et holdebånd."
         },
         "guide": {
           "section": "lid"
@@ -3419,12 +3447,14 @@
         "title": {
           "ar": "القفل المنزلق: المنزلق يدخل في مجراه",
           "de": "Schiebe-Verschluss: der Schieber passt in seine Schiene",
-          "en": "Slide latch: the slider gets into its rail"
+          "en": "Slide latch: the slider gets into its rail",
+          "da": "Skydelåg: skyderen kommer ind i sin skinne"
         },
         "body": {
           "ar": "النتوء الذي يُبقي المنزلق في مكانه كان يقف عرضيًا عند مدخل المجرى. صار هناك الآن نتوء صغير فوق الشق وآخر تحته، ويتخطاهما المنزلق بطقة.\n\nفي تصميم موجود، اصنع الغطاء من جديد.",
           "de": "Die Noppe, die den Schieber halten soll, stand quer vor dem Eingang der Schiene. Jetzt sitzt je eine kleine Noppe über und unter der Nut, und der Schieber rastet darüber ein.\n\nBei einem vorhandenen Entwurf machst du den Deckel neu.",
-          "en": "The bump that keeps the slider in stood across the entrance of the rail. There is now a small bump above and below the slot, and the slider clicks over them.\n\nIn an existing design, make the lid again."
+          "en": "The bump that keeps the slider in stood across the entrance of the rail. There is now a small bump above and below the slot, and the slider clicks over them.\n\nIn an existing design, make the lid again.",
+          "da": "Den knop, der holder skyderen på plads, lå tværs for indgangen til skinnen. Nu sidder der en lille knop over og under sporet, og skyderen klikker over dem.\n\nI et eksisterende design laver du låget igen."
         },
         "guide": {
           "section": "lid"
@@ -3439,12 +3469,14 @@
         "title": {
           "ar": "التفريغ: فواصل مع جانب مستدير مفتوح",
           "de": "Aushöhlen: Trennwände bei offener gerundeter Seite",
-          "en": "Hollow: dividers with a rounded side open"
+          "en": "Hollow: dividers with a rounded side open",
+          "da": "Hul: skillevægge med en rundet side åben"
         },
         "body": {
           "ar": "على صندوق مستدير مقطوع إلى نصفين، والجانب المستدير إلى الأعلى، كانت «الفواصل» تقول أحيانًا إن الأعلى وحده يجوز أن يكون مفتوحًا مع أنه كان كذلك. صار الجسم يُفرَّغ الآن بالطريقة نفسها في كل مرة.",
           "de": "Bei einer halbierten, abgerundeten Box mit der Rundung oben meldeten die Trennwände manchmal, nur die Oberseite dürfe offen sein, obwohl sie offen war. Der Körper wird jetzt jedes Mal gleich ausgehöhlt.",
-          "en": "On a rounded box cut in two, with the rounded side up, Dividers sometimes said that only the top may be open although it was. The body is now hollowed the same way every time."
+          "en": "On a rounded box cut in two, with the rounded side up, Dividers sometimes said that only the top may be open although it was. The body is now hollowed the same way every time.",
+          "da": "På en rundet kasse, der er delt i to, med den rundede side opad, sagde skillevæggene nogle gange, at kun toppen måtte være åben, selv om den var åben. Legemet udhules nu på samme måde hver gang."
         },
         "guide": {
           "section": "hollowing"
@@ -3525,12 +3557,14 @@
         "title": {
           "ar": "شريط العرض: عمود واحد لمدة أطول",
           "de": "Ansichtsleiste: länger einspaltig",
-          "en": "View bar: one column for longer"
+          "en": "View bar: one column for longer",
+          "da": "Visningsbjælke: én kolonne længere"
         },
         "body": {
           "ar": "عندما تكون أدوات القياس في شريط مستقل يصبح شريط العرض أقصر، وصار يبقى الآن في عمود واحد في النافذة الأقل ارتفاعًا أيضًا. ومع عناصر التحكم المتوسطة والكبيرة لم يعد يتجاوز الحافة السفلية.",
           "de": "Stehen die Messwerkzeuge in einer eigenen Leiste, ist die Ansichtsleiste kürzer und bleibt jetzt auch in einem niedrigeren Fenster einspaltig. Bei mittleren und großen Bedienelementen läuft sie außerdem nicht mehr unten hinaus.",
-          "en": "With the measuring tools in a bar of their own the view bar is shorter, and it now stays in one column in a lower window too. With medium and large controls it also no longer runs out at the bottom."
+          "en": "With the measuring tools in a bar of their own the view bar is shorter, and it now stays in one column in a lower window too. With medium and large controls it also no longer runs out at the bottom.",
+          "da": "Står måleværktøjerne i deres egen bjælke, er visningsbjælken kortere, og den bliver nu også i én kolonne i et lavere vindue. Med mellemstore og store betjeningselementer løber den heller ikke længere ud forneden."
         },
         "guide": {
           "section": "cameraBar"
@@ -3633,12 +3667,14 @@
         "title": {
           "ar": "الوجهان اللذان يتلامسان عند زاوية يبقيان وجهين",
           "de": "Zwei Flächen, die sich an einer Ecke berühren, bleiben zwei",
-          "en": "Two faces that touch at a corner stay two"
+          "en": "Two faces that touch at a corner stay two",
+          "da": "To flader, der rører hinanden i et hjørne, bliver to"
         },
         "body": {
           "ar": "كان مثلثان في مستوى واحد يلتقيان عند زاوية واحدة فقط يُضاءان معًا تحت المؤشر، وكانا وجهًا واحدًا لأداة «الوجه» ونمط الثقوب.\n\nأما الآن فينتهي الوجه حيث لا يلامس وجهًا آخر إلا عند زاوية. والوجه المكوّن من مثلث واحد، مثل طرف الإسفين، صار يعمل في هذه الأدوات أيضًا.",
           "de": "Zwei Dreiecke in einer Ebene, die sich nur an einer Ecke treffen, leuchteten unter dem Zeiger zusammen auf und waren für das Werkzeug „Fläche“ und das Lochmuster eine einzige Fläche.\n\nJetzt endet eine Fläche dort, wo sie eine andere nur an einer Ecke berührt. Auch eine Fläche aus einem einzigen Dreieck, etwa das Ende eines Keils, geht jetzt mit diesen Werkzeugen.",
-          "en": "Two triangles in one plane that meet at just one corner lit up together under the pointer and were one face for the Face tool and the hole pattern.\n\nNow a face ends where it only touches another at a corner. A face of a single triangle, such as the end of a wedge, now works in these tools too."
+          "en": "Two triangles in one plane that meet at just one corner lit up together under the pointer and were one face for the Face tool and the hole pattern.\n\nNow a face ends where it only touches another at a corner. A face of a single triangle, such as the end of a wedge, now works in these tools too.",
+          "da": "To trekanter i samme plan, der kun mødes i ét hjørne, lyste op sammen under markøren og var én flade for fladeværktøjet og hulmønsteret.\n\nNu ender en flade der, hvor den kun rører en anden i et hjørne. En flade af en enkelt trekant, som enden af en kil, virker nu også i disse værktøjer."
         },
         "guide": {
           "section": "faceTool"
@@ -3653,12 +3689,14 @@
         "title": {
           "ar": "متعدد الألوان: الأجزاء المتلاصقة تحتفظ بألوانها",
           "de": "Mehrfarbig: bündige Teile behalten ihre Farben",
-          "en": "Multicolor: flush parts keep their colours"
+          "en": "Multicolor: flush parts keep their colours",
+          "da": "Multifarve: flugtende dele beholder deres farver"
         },
         "body": {
           "ar": "حيث كان جزآن من مجموعة يستلقي أحدهما على الآخر بمحاذاة تامة، مثل قرصين من ملف SVG، كان أحد اللونين يمتد في «متعدد الألوان» إلى الآخر بحافة مستقيمة.\n\nأما الآن فيحتفظ كل جزء بلونه على أرضه. وحيث يتداخلان، يُحتسب الجزء الأعلى في قائمة «الأجسام». ويلوّنهما تصدير 3MF بالطريقة نفسها.",
           "de": "Lagen zwei Teile einer Gruppe bündig aufeinander, etwa zwei Scheiben aus einer SVG, lief in der Ansicht „Mehrfarbig“ eine Farbe mit gerader Kante in die andere.\n\nJetzt behält jedes Teil auf seinem eigenen Bereich seine Farbe. Wo sie sich überlappen, zählt das Teil, das in der Liste „Objekte“ weiter oben steht. Der 3MF-Export färbt genauso.",
-          "en": "Where two parts of a group lay flush on each other, such as two discs from an SVG, in Multicolor one colour ran into the other with a straight edge.\n\nNow each part keeps its colour on its own ground. Where they overlap, the part higher in the Objects list counts. The 3MF export colours them the same way."
+          "en": "Where two parts of a group lay flush on each other, such as two discs from an SVG, in Multicolor one colour ran into the other with a straight edge.\n\nNow each part keeps its colour on its own ground. Where they overlap, the part higher in the Objects list counts. The 3MF export colours them the same way.",
+          "da": "Hvor to dele i en gruppe lå i flugt oven på hinanden, for eksempel to skiver fra en SVG, løb der i Multifarve én farve ind i den anden med en lige kant.\n\nNu beholder hver del sin farve på sit eget område. Hvor de overlapper, tæller den del, der står højere i objektlisten. 3MF-eksporten farver dem på samme måde."
         },
         "guide": {
           "section": "shapeSettings"
@@ -3673,12 +3711,14 @@
         "title": {
           "ar": "نسخة على حاسوبك: كيف تُحدَّث",
           "de": "Kopie auf deinem Computer: so kommt das Update",
-          "en": "A copy on your computer: how it updates"
+          "en": "A copy on your computer: how it updates",
+          "da": "En kopi på din computer: så opdaterer den sig"
         },
         "body": {
           "ar": "إذا كان layerling يعمل كنسخة على حاسوبك، فإن إشعار التحديث في الصفحة الرئيسية يقول الآن كيف تُحدَّث: أغلق نافذة «layerling server» وشغّل layerling من جديد عبر الاختصار. لا يوجد ما تنزّله.",
           "de": "Läuft layerling als Kopie auf deinem Computer, sagt der Update-Hinweis auf der Startseite jetzt, wie sie sich aktualisiert: Schließe das Fenster „layerling server“ und starte layerling mit der Verknüpfung neu. Ein Download ist nicht nötig.",
-          "en": "If layerling runs as a copy on your computer, the update notice on the start page now says how it updates: close the \"layerling server\" window and start layerling again with the shortcut. There is nothing to download."
+          "en": "If layerling runs as a copy on your computer, the update notice on the start page now says how it updates: close the \"layerling server\" window and start layerling again with the shortcut. There is nothing to download.",
+          "da": "Kører layerling som en kopi på din computer, siger opdateringsnotisen på startsiden nu, hvordan den opdaterer sig: luk vinduet \"layerling server\", og start layerling igen med genvejen. Der er ikke noget at downloade."
         },
         "guide": {
           "section": "faqOwnCopyUpdates"
