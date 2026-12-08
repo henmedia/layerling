@@ -1587,6 +1587,11 @@ describe("where a screw-in lid's thread and plug go (Discussion #1432)", () => {
     const wider = pot(() => ({ outer: [polygonRound(4)], opening: [polygonRound(2.81, 192, 0, 0, true)] }));
     expect("error" in screwInPlan(wider, options({ threadPitch: 2 }), 50, 0, 49.7)).toBe(false);
     expect(screwInPlan(small, options({ gap: 0.4, threadPitch: 4 }), 50, 0, 49.7)).toEqual({ error: { code: "screwInSmallOpening", diameter: 7.3 } });
+    // A tiny opening off the middle has radii far apart: the width named stays within SCREW_ROUND of the plain one.
+    const off = pot(() => ({ outer: [polygonRound(30)], opening: [polygonRound(0.6, 192, 0.095, 0, true)] }));
+    const refused = screwInPlan(off, options(), 50, 0, 49.7);
+    expect(refused).toMatchObject({ error: { code: "screwInSmallOpening" } });
+    if ("error" in refused && "diameter" in refused.error) expect(refused.error.diameter).toBeLessThanOrEqual(6.6);
     // At most half the depth, as for a screw lid.
     expect("error" in screwInPlan(pot(), options({ gap: 0.45 }), 50, 0, 49.7)).toBe(false);
     expect(screwInPlan(pot(), options({ gap: 0.5 }), 50, 0, 49.7)).toEqual({ error: { code: "screwGapDeep", gap: 0.45 } });

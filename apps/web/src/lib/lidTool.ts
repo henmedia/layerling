@@ -2308,8 +2308,10 @@ export function screwInPlan(sliceAt: LidSlicer, options: LidOptions, top: number
   if (body.wall < SCREW_MIN_WALL - 1e-9) return { error: { code: "screwThinWall" } };
   const opening = body.hole.inner;
   // A round opening is a many-sided one, and the plug fits inside its flats: the width a message names is the opening's
-  // across its corners, as it is set, so a tube made that wide is taken.
-  const named = (diameter: number) => Math.ceil(diameter * (body.hole!.radius / body.hole!.inner) * 10 - 1e-6) / 10;
+  // across its corners, as it is set, so a tube made that wide is taken. Never more than SCREW_ROUND wider on each side: a
+  // small opening off the middle has far apart radii that are not its corners.
+  const across = body.hole.inner > 0 ? body.hole.radius / body.hole.inner : Infinity;
+  const named = (diameter: number) => Math.ceil(Math.min(diameter * across, diameter + 2 * SCREW_ROUND) * 10 - 1e-6) / 10;
   const plugRadius = opening - options.gap;
   const root = plugRadius - thread.depth;
   if (2 * root < SCREW_IN_MIN_PLUG - 1e-9) {
