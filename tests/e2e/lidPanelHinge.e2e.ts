@@ -59,8 +59,8 @@ describe("the lid's panel with a hinge", () => {
     act(() => root?.unmount());
     const on = mount({ hinge: true });
     for (const label of ["Hinge side", "Pin diameter", "Hinge clearance", "Pin play (per side)", "Knuckles (0 = automatic)"]) expect(texts(on.panel)).toContain(label);
-    // The play is the lid's: in the body's knuckles the pin sits tight (#1220).
-    expect(texts(on.panel)).toContain("Only the lid's holes have this play, so the lid turns freely; in the body's holes the pin sits tight");
+    // The lid's holes get the whole play, the body's half of it with filament (#1220, #2310).
+    expect(texts(on.panel)).toContain("With filament as the pin, the box's holes get half of it (at least 0.05 mm)");
     expect(checkbox(on.panel, "Print the pin too")).not.toBeNull();
     // Teardrop holes are on to start with, and can be turned off.
     const teardrop = checkbox(on.panel, "Teardrop pin holes (no droop when printed)")!;
@@ -128,17 +128,67 @@ describe("the lid's panel with a hinge", () => {
     expect(on.changes.at(-1)).toEqual({ hingeEndPlugs: false });
   });
 
-  it("goes with a lid that pushes in or a flat one, and says so for one with a rim round the outside", () => {
-    const cap = mount({ type: "cap", hinge: true });
-    const hinge = checkbox(cap.panel, "Hinge")!;
+  it("offers a wall as deep as the hinge with a flush hinge only, off to begin with (Discussion #2310)", () => {
+    for (const hingeStyle of ["outside", "pivot"] as const) {
+      const other = mount({ hinge: true, hingeStyle });
+      expect(checkbox(other.panel, "Wall as deep as the hinge"), hingeStyle).toBeNull();
+      act(() => root?.unmount());
+    }
+    const off = mount({ hinge: true, hingeStyle: "flush" });
+    const fill = checkbox(off.panel, "Wall as deep as the hinge")!;
+    expect(fill.checked).toBe(false);
+    expect(texts(off.panel)).not.toContain("it is thickened inwards");
+    act(() => fill.click());
+    expect(off.changes.at(-1)).toEqual({ hingeWallFill: true });
+    act(() => root?.unmount());
+    const on = mount({ hinge: true, hingeStyle: "flush", hingeWallFill: true });
+    expect(checkbox(on.panel, "Wall as deep as the hinge")!.checked).toBe(true);
+    expect(texts(on.panel)).toContain("it is thickened inwards to the hinge's depth");
+  });
+
+  it("offers a snap-in hinge with the hinge outside only, and then no pin printed apart (Discussion #1969)", () => {
+    for (const hingeStyle of ["flush", "pivot"] as const) {
+      const other = mount({ hinge: true, hingeStyle });
+      expect(checkbox(other.panel, "Snap-in hinge"), hingeStyle).toBeNull();
+      act(() => root?.unmount());
+    }
+    const off = mount({ hinge: true });
+    const snap = checkbox(off.panel, "Snap-in hinge")!;
+    expect(snap.checked).toBe(false);
+    expect(checkbox(off.panel, "Print the pin too")).not.toBeNull();
+    expect(texts(off.panel)).not.toContain("open clips");
+    act(() => snap.click());
+    expect(off.changes.at(-1)).toEqual({ hingeSnap: true });
+    act(() => root?.unmount());
+    const on = mount({ hinge: true, hingeSnap: true });
+    expect(checkbox(on.panel, "Snap-in hinge")!.checked).toBe(true);
+    expect(checkbox(on.panel, "Print the pin too")).toBeNull();
+    expect(texts(on.panel)).toContain("the lid's knuckles are open clips");
+  });
+
+  it("goes with a lid that pushes in, a flat one or a cap, and says so for one with a lip and a rim", () => {
+    const both = mount({ type: "both", hinge: true });
+    const hinge = checkbox(both.panel, "Hinge")!;
     expect(hinge.disabled).toBe(true);
     expect(hinge.checked).toBe(false);
-    expect(texts(cap.panel)).toContain("A hinge goes with a lid that pushes in or a flat one.");
-    expect(texts(cap.panel)).not.toContain("Pin diameter");
+    expect(texts(both.panel)).toContain("A hinge goes with a lid that pushes in, a flat lid or one over the top.");
+    expect(texts(both.panel)).not.toContain("Pin diameter");
     act(() => root?.unmount());
     const flat = mount({ type: "flat", hinge: true });
     expect(checkbox(flat.panel, "Hinge")!.disabled).toBe(false);
     expect(texts(flat.panel)).toContain("Pin diameter");
+  });
+
+  it("puts a cap's hinge below its rim and says so, with no style to pick (Discussion #1220)", () => {
+    // A style picked for another lid before does not count for a cap: its knuckle count stays.
+    const { panel } = mount({ type: "cap", hinge: true, hingeStyle: "pivot" });
+    expect(checkbox(panel, "Hinge")!.disabled).toBe(false);
+    expect(checkbox(panel, "Hinge")!.checked).toBe(true);
+    expect(texts(panel)).toContain("Over the top, the hinge sits behind the rim, below its edge");
+    expect(panel.querySelector("[role=radiogroup][aria-label='Hinge type']")).toBeNull();
+    expect(texts(panel)).toContain("Pin diameter");
+    expect(slider(panel, "Knuckles (0 = automatic)")).not.toBeNull();
+    expect(texts(panel)).not.toContain("End plugs");
   });
 });
 

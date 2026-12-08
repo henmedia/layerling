@@ -15,7 +15,10 @@ function sanitizeFileName(value: unknown) {
     return fallback;
   }
   const cleaned = value.replace(/[^a-z0-9_.-]+/gi, "_").replace(/^_+|_+$/g, "");
-  return cleaned.endsWith(".png") ? cleaned : `${cleaned || fallback}.png`;
+  if (!cleaned) {
+    return fallback;
+  }
+  return cleaned.endsWith(".png") ? cleaned : `${cleaned}.png`;
 }
 
 function isLocalSameOriginRequest(request: Request) {
@@ -28,7 +31,9 @@ function isLocalSameOriginRequest(request: Request) {
   if (origin) {
     try {
       const originUrl = new URL(origin);
-      if (originUrl.origin !== requestUrl.origin || !LOCAL_HOSTS.has(originUrl.hostname)) {
+      // The port, not the whole origin: Next's dev server reports request.url as
+      // "localhost" even when the page was opened at 127.0.0.1 (as in isLocalRequest).
+      if (originUrl.port !== requestUrl.port || !LOCAL_HOSTS.has(originUrl.hostname)) {
         return false;
       }
     } catch {

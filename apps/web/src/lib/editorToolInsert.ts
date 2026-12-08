@@ -1,0 +1,144 @@
+import { clearanceMeshShape } from "@/lib/clearanceCheck";
+import { getManifoldRuntime } from "@/lib/editorMeshCore";
+import { buildGroupedShapeOffThread } from "@/lib/geometryWorker";
+import { cadShapeFromSketchProfile } from "@/lib/editorSketchCad";
+import { gridfinityShapePatch } from "@/lib/gridfinityGeometry";
+import { t } from "@/lib/i18n";
+import { createLocalId } from "@/lib/localIds";
+import { DEFAULT_PAPER_FORMAT, fallbackPaperCorners, findPaperCorners, flatPaper, paperCornersUsable, paperSides, paperSizeInPicture, type PaperCorners, type PaperFormat } from "@/lib/paperPhoto";
+import type { RasterPixels } from "@/lib/rasterTrace";
+import { makeShapeFromAsset, toolbarShapeAssets } from "@/lib/shapeCatalog";
+import { sketchProfileFromSvg } from "@/lib/svgSketch";
+import { pocketBevelPositions } from "@/lib/toolInsertBevel";
+import {
+  drawingExtent,
+  drawingPicture,
+  MAX_DRAWING_WIDTH,
+  MIN_DRAWING_WIDTH,
+  normalizeToolInsertSettings,
+  pocketSketchProfile,
+  svgUnitInMm,
+  toolInsertChamfer,
+  toolInsertGripPlaces,
+  toolInsertPlan,
+  type PocketOutline,
+  type ToolInsertPlan,
+  type ToolInsertSettings,
+  type ToolPicture,
+} from "@/lib/toolInsert";
+import { canonicalizeShape } from "@/lib/workplaneShapes";
+import type { ShapeKind, WorkplaneShape } from "@/types/layerling";
+
+/** The insert's colour: a tray's grey, on which tools of any colour show. */
+export const TOOL_INSERT_COLOR = "#5f6b76";
+/** How far a pocket and a grip recess reach above the insert's top, so the cut leaves no skin there. */
+const POCKET_OVERSHOOT = 0.2;
+/** The longer side of a photo as it is read, in pixels: enough for a sheet's edge to a fifth of a millimetre. */
+export const TOOL_PHOTO_SIDE = 1600;
+
+function asset(kind: ShapeKind) {
+  const found = toolbarShapeAssets.find((entry) => entry.kind === kind);
+  if (!found) throw new Error(`No shape asset for ${kind}`);
+  return found;
+}
+
+/** A photo's sheet: where its corners are, whether they were found in the picture, and the sheet's picture seen from above (null when the corners make no sheet). */
+export type ToolPhotoSheet = { corners: PaperCorners; found: boolean; picture: ToolPicture | null; size: { width: number; height: number } };
+
+/**
+ * A photo of tools on a sheet of paper, made a picture true to scale: the sheet is found in it, or lies at
+ * the corners given, and is read out as seen from above. `paper` says which sheet it is.
+ */
+export function toolPhotoSheet(photo: RasterPixels, paper: { format?: PaperFormat; width?: number; height?: number }, corners?: PaperCorners | null): ToolPhotoSheet {
+  const found = corners ? null : findPaperCorners(photo);
+  const used = corners ?? found ?? fallbackPaperCorners(photo);
+  const size = paperSizeInPicture(used, paperSides(paper.format ?? DEFAULT_PAPER_FORMAT, paper));
+  const flat = paperCornersUsable(used) ? flatPaper(photo, used, size) : null;
+  return { corners: used, found: Boolean(corners ?? found), picture: flat ? { pixels: flat.pixels, pixelsPerMm: flat.pixelsPerMm, ...(flat.outside ? { outside: flat.outside } : {}) } : null, size };
+}
+
+/** A drawing read from an SVG file: its outlines as a sketch, and how wide they are as the file states its units, in mm. */
+export type ToolDrawing = { profile: NonNullable<ReturnType<typeof sketchProfileFromSvg>>; width: number };
+
+/** The outlines of an SVG file as tools seen from above; throws with a sentence when the file has no closed outline. */
+export function toolDrawingFromSvg(source: string): ToolDrawing {
+  let profile: ReturnType<typeof sketchProfileFromSvg> = null;
+  try {
+    profile = sketchProfileFromSvg(source);
+  } catch {
+    profile = null;
+  }
+  const extent = profile ? drawingExtent(profile) : null;
+  if (!profile || !extent || extent.width <= 0 || extent.height <= 0) throw new Error(t("toolInsert.drawingUnreadable"));
+  const width = Math.min(MAX_DRAWING_WIDTH, Math.max(MIN_DRAWING_WIDTH, Math.round(extent.width * svgUnitInMm(source) * 100) / 100));
+  return { profile, width };
+}
+
+/** A drawing as a picture of tools, `width` mm wide. */
+export function toolDrawingPicture(drawing: ToolDrawing, width = drawing.width): ToolPicture {
+  const picture = drawingPicture(drawing.profile, width);
+  if (!picture) throw new Error(t("toolInsert.drawingUnreadable"));
+  return picture;
+}
+
+/** The sentence for an insert that cannot be made as it is set. */
+export function toolInsertProblemText(plan: ToolInsertPlan) {
+  if (plan.problem === "empty") return t("toolInsert.noTool");
+  if (plan.problem === "tooSmall") return t("toolInsert.tooSmall", { width: plan.least.width, depth: plan.least.depth });
+  if (plan.problem === "tooLarge") return t(plan.cells ? "toolInsert.tooLargeGridfinity" : "toolInsert.tooLarge");
+  return null;
+}
+
+/**
+ * A tool insert as a new shape, standing on the middle of the plate: the tray - a box with rounded corners
+ * or a Gridfinity bin without a lip, filled to its top - with the pockets cut into its top as one extruded
+ * sketch, the bevel round their rims as a body of its own, and the grip recesses as round holes (a cylinder
+ * straight down, or half an ellipsoid down to the pockets' floor for a round hollow), all in one group.
+ * Opened, the group shows the tray, the pockets' sketch, the bevel and the recesses, each to be changed on its
+ * own. Throws with a sentence when the pockets do not fit the tray.
+ */
+export async function toolInsertShape(outline: PocketOutline, input: ToolInsertSettings, triangleLimit: number, signal?: AbortSignal): Promise<WorkplaneShape> {
+  const settings = normalizeToolInsertSettings(input);
+  const plan = toolInsertPlan(settings, outline.box);
+  const problem = toolInsertProblemText(plan);
+  if (problem) throw new Error(problem);
+  const at = { x: 0, z: 0, elevation: 0 };
+  let tray: WorkplaneShape;
+  if (plan.cells) {
+    const bin = makeShapeFromAsset(asset("gridfinity"), at);
+    tray = canonicalizeShape({
+      ...bin,
+      ...gridfinityShapePatch(bin, { type: "bin", ...plan.cells, lip: false }),
+      // Filled to the top: the pockets are cut into a solid block.
+      gridfinityFloorHeight: plan.height,
+      ...at,
+    });
+  } else {
+    const radius = Math.min(settings.cornerRadius, plan.width / 2, plan.depth / 2);
+    const size = { width: plan.width, depth: plan.depth, height: plan.height };
+    tray = radius > 0 ? makeShapeFromAsset(asset("roundedBox"), at, { ...size, cornerFillet: radius, topBottomFillet: 0 }) : makeShapeFromAsset(asset("box"), at, size);
+  }
+  tray = canonicalizeShape({ ...tray, id: createLocalId("tool-insert-tray"), name: "Insert tray", color: TOOL_INSERT_COLOR });
+  const depth = Math.min(settings.pocketDepth, plan.height - 0.2);
+  const pocketBody = await cadShapeFromSketchProfile(pocketSketchProfile(outline, plan.centre, createLocalId), depth + POCKET_OVERSHOOT);
+  // The sketch is measured from the insert's middle, so the body stands where the kernel built it.
+  const pocket = canonicalizeShape({ ...pocketBody, id: createLocalId("tool-insert-pocket"), name: "Insert pockets", color: TOOL_INSERT_COLOR, hole: true, elevation: plan.height - depth });
+  const chamfer = toolInsertChamfer(settings, plan, depth);
+  const bevelPositions = chamfer > 0 ? pocketBevelPositions(await getManifoldRuntime(), outline, plan.centre, chamfer, POCKET_OVERSHOOT) : null;
+  const bevelBody = bevelPositions ? clearanceMeshShape(createLocalId("tool-insert-bevel"), "Insert pocket bevel", TOOL_INSERT_COLOR, bevelPositions) : null;
+  const bevel = bevelBody ? [canonicalizeShape({ ...bevelBody, hole: true, elevation: plan.height - chamfer })] : [];
+  // A round hollow is the lower half of an ellipsoid as wide as the recess, its middle at the top and its bottom on the pockets' floor.
+  const round = settings.gripShape === "round";
+  const grips = toolInsertGripPlaces(settings, plan).map((grip) => canonicalizeShape({
+    ...(round
+      ? makeShapeFromAsset(asset("sphere"), { x: grip.x, z: grip.z, elevation: plan.height - depth }, { width: settings.gripDiameter, depth: settings.gripDiameter, height: 2 * depth })
+      : makeShapeFromAsset(asset("cylinder"), { x: grip.x, z: grip.z, elevation: plan.height - depth }, { width: settings.gripDiameter, depth: settings.gripDiameter, height: depth + POCKET_OVERSHOOT })),
+    id: createLocalId("tool-insert-grip"),
+    name: "Grip recess",
+    hole: true,
+  }));
+  const result = await buildGroupedShapeOffThread([tray, pocket, ...bevel, ...grips], triangleLimit, signal);
+  if (!result.group) throw new Error(result.failureNotice || t("toolInsert.failed"));
+  // Named in English as the editor names what it makes; the object list shows it translated.
+  return canonicalizeShape({ ...result.group, id: createLocalId("tool-insert"), name: "Tool insert", color: TOOL_INSERT_COLOR, groupOperation: "group", x: 0, z: 0, elevation: 0 });
+}

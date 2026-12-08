@@ -60,6 +60,9 @@ export function highlightsAfter(current: string, latest: VersionInfo) {
   return latest.highlights.filter((entry) => compareVersions(entry.version, current) > 0);
 }
 
+/** A panel whose code did not load says so with this (lib/lazyPanel.tsx): it handles the error itself, so no error event comes. */
+export const PROGRAM_FILE_MISSING_EVENT = "layerling:program-file-missing";
+
 /** Errors of an old page that asks for a file the deploy has removed. */
 export function looksLikeMissingProgramFile(message: string) {
   return /ChunkLoadError|Loading chunk|Loading CSS chunk|worker failed to start|Failed to fetch dynamically imported module/i.test(message);

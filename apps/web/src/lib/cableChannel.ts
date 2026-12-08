@@ -3,7 +3,9 @@
  * lead (Facebook question about a deer with LEDs). The tool finds the way itself:
  *
  * 1. The body is cut into a grid of little cubes; a cube is inside when a ray up through its column crosses the
- *    surface an odd number of times below it.
+ *    surface an odd number of times below it. A hole that is not yet grouped with the body but reaches into it (a bore
+ *    for an axle, Discussion #2454) is taken out of the grid the same way, so the channel goes round it and not
+ *    through it.
  * 2. Every inside cube learns how far it is from the hull (an exact Euclidean distance transform on the grid).
  * 3. The cheapest walk from cube to cube, where a cube near the hull costs more: the walk keeps to the middle, and
  *    cubes closer to the hull than the channel's radius and its wall are not walked at all.
@@ -69,6 +71,8 @@ export type CableChannelPath = {
   /** Where the tube starts (just outside the entry) and its own axes in the world: +X runs in, -Z is the first bend. */
   start: Vec3;
   axes: { x: Vec3; y: Vec3; z: Vec3 };
+  /** How many holes of their own (not yet grouped with the body) reach into it: the channel goes round them. */
+  holes: number;
 };
 
 export type CableChannelResult = CableChannelPath | { ok: false; error: CableChannelError };
@@ -114,10 +118,17 @@ export type CableGrid = {
   inside: Uint8Array;
   /** Distance from each cube's middle to the hull in mm (0 outside). */
   distance: Float32Array;
+  /** How many of the holes given took cubes out of the body. */
+  holes: number;
+  /** The cubes those holes took, 1 each. */
+  taken?: Uint8Array;
 };
 
-/** The body as a grid: inside or not, and how far from the hull. `triangles` are nine numbers each, in the world. */
-export function cableGrid(triangles: ArrayLike<number>, finest = GRID_FINEST): CableGrid | null {
+/**
+ * The body as a grid: inside or not, and how far from the hull. `triangles` are nine numbers each, in the world.
+ * `holes` are the triangles of holes that will cut the body once grouped with it: their cubes count as outside.
+ */
+export function cableGrid(triangles: ArrayLike<number>, finest = GRID_FINEST, holes: readonly ArrayLike<number>[] = []): CableGrid | null {
   if (triangles.length < 9) return null;
   const min: Vec3 = [Infinity, Infinity, Infinity], max: Vec3 = [-Infinity, -Infinity, -Infinity];
   for (let i = 0; i < triangles.length; i += 1) {
@@ -131,12 +142,25 @@ export function cableGrid(triangles: ArrayLike<number>, finest = GRID_FINEST): C
   // One empty cube all round, so every inside cube has an outside one to measure against.
   const origin: Vec3 = [min[0] - step, min[1] - step, min[2] - step];
   const n: [number, number, number] = [0, 1, 2].map((axis) => Math.ceil((max[axis] - min[axis]) / step) + 2) as [number, number, number];
-  const [nx, ny, nz] = n;
-  const inside = new Uint8Array(nx * ny * nz);
-  // Each column (x, z) collects the heights where it crosses the surface; the triangles are sorted into the columns
-  // their shadow covers first. A hair's breadth off the cube's middle, so a column never runs along an edge.
-  const crossings: number[][] = Array.from({ length: nx * nz }, () => []);
+  const inside = new Uint8Array(n[0] * n[1] * n[2]);
+  fillColumns(triangles, origin, step, n, inside, 1);
+  const taken = holes.length ? new Uint8Array(inside.length) : undefined;
+  let reaching = 0;
+  for (const hole of holes) if (fillColumns(hole, origin, step, n, inside, 0, taken) > 0) reaching += 1;
+  return { origin, step, n, inside, distance: distanceToHull(inside, n, step), holes: reaching, taken };
+}
+
+/**
+ * Sets every cube inside the surface, column (x, z) by column, to `value`: 1 to fill a body in, 0 to take a hole out of
+ * it, marking in `taken` what was taken. A body's cubes lie between every other crossing. A hole's lie wherever the
+ * crossings have not led out again (the winding), so the parts of a grouped hole that overlap, whose triangles come side
+ * by side, stay one hole. The triangles are sorted into the columns their shadow covers first. A hair's breadth off the
+ * cube's middle, so a column never runs along an edge. Returns how many cubes changed.
+ */
+function fillColumns(triangles: ArrayLike<number>, origin: Vec3, step: number, [nx, ny, nz]: [number, number, number], inside: Uint8Array, value: 0 | 1, taken?: Uint8Array) {
+  const crossings: { y: number; way: number }[][] = Array.from({ length: nx * nz }, () => []);
   const jitter = step * 1.3e-4;
+  let changed = 0;
   for (let t = 0; t + 8 < triangles.length; t += 9) {
     const ax = triangles[t], ay = triangles[t + 1], az = triangles[t + 2];
     const bx = triangles[t + 3], by = triangles[t + 4], bz = triangles[t + 5];
@@ -154,21 +178,31 @@ export function cableGrid(triangles: ArrayLike<number>, finest = GRID_FINEST): C
         const u = ((px - ax) * (cz - az) - (cx - ax) * (pz - az)) / det;
         const v = ((bx - ax) * (pz - az) - (px - ax) * (bz - az)) / det;
         if (u < 0 || v < 0 || u + v > 1) continue;
-        crossings[i * nz + k].push(ay + u * (by - ay) + v * (cy - ay));
+        crossings[i * nz + k].push({ y: ay + u * (by - ay) + v * (cy - ay), way: det > 0 ? 1 : -1 });
       }
     }
   }
   crossings.forEach((ys, column) => {
     if (ys.length < 2) return;
-    ys.sort((a, b) => a - b);
+    ys.sort((a, b) => a.y - b.y);
     const i = Math.floor(column / nz), k = column % nz;
-    for (let pair = 0; pair + 1 < ys.length; pair += 2) {
-      const j0 = Math.max(0, Math.ceil((ys[pair] - origin[1]) / step - 0.5));
-      const j1 = Math.min(ny - 1, Math.floor((ys[pair + 1] - origin[1]) / step - 0.5));
-      for (let j = j0; j <= j1; j += 1) inside[(i * ny + j) * nz + k] = 1;
+    let winding = 0;
+    for (let at = 0; at + 1 < ys.length; at += 1) {
+      winding += ys[at].way;
+      if (value === 1 ? at % 2 !== 0 : winding === 0) continue;
+      const j0 = Math.max(0, Math.ceil((ys[at].y - origin[1]) / step - 0.5));
+      const j1 = Math.min(ny - 1, Math.floor((ys[at + 1].y - origin[1]) / step - 0.5));
+      for (let j = j0; j <= j1; j += 1) {
+        const index = (i * ny + j) * nz + k;
+        if (inside[index] !== value) {
+          changed += 1;
+          if (taken) taken[index] = 1;
+        }
+        inside[index] = value;
+      }
     }
   });
-  return { origin, step, n, inside, distance: distanceToHull(inside, n, step) };
+  return changed;
 }
 
 /**
@@ -183,8 +217,10 @@ function distanceToHull(inside: Uint8Array, [nx, ny, nz]: [number, number, numbe
   const longest = Math.max(nx, ny, nz);
   const f = new Float64Array(longest), out = new Float64Array(longest);
   const v = new Int32Array(longest), z = new Float64Array(longest + 1);
-  const pass = (count: number, read: (i: number) => number, write: (i: number, value: number) => void) => {
-    for (let i = 0; i < count; i += 1) f[i] = read(i);
+  // One row of cubes along an axis: `count` cubes from `start`, `stride` apart in d2 (no reader and writer made per
+  // row, which nearly doubled the time of a large grid).
+  const pass = (count: number, start: number, stride: number) => {
+    for (let i = 0, p = start; i < count; i += 1, p += stride) f[i] = d2[p];
     let k = 0;
     v[0] = 0; z[0] = -Infinity; z[1] = Infinity;
     for (let q = 1; q < count; q += 1) {
@@ -200,11 +236,11 @@ function distanceToHull(inside: Uint8Array, [nx, ny, nz]: [number, number, numbe
       while (z[k + 1] < q) k += 1;
       out[q] = (q - v[k]) * (q - v[k]) + f[v[k]];
     }
-    for (let i = 0; i < count; i += 1) write(i, out[i]);
+    for (let i = 0, p = start; i < count; i += 1, p += stride) d2[p] = out[i];
   };
-  for (let i = 0; i < nx; i += 1) for (let j = 0; j < ny; j += 1) pass(nz, (k) => d2[(i * ny + j) * nz + k], (k, value) => { d2[(i * ny + j) * nz + k] = value; });
-  for (let i = 0; i < nx; i += 1) for (let k = 0; k < nz; k += 1) pass(ny, (j) => d2[(i * ny + j) * nz + k], (j, value) => { d2[(i * ny + j) * nz + k] = value; });
-  for (let j = 0; j < ny; j += 1) for (let k = 0; k < nz; k += 1) pass(nx, (i) => d2[(i * ny + j) * nz + k], (i, value) => { d2[(i * ny + j) * nz + k] = value; });
+  for (let i = 0; i < nx; i += 1) for (let j = 0; j < ny; j += 1) pass(nz, (i * ny + j) * nz, 1);
+  for (let i = 0; i < nx; i += 1) for (let k = 0; k < nz; k += 1) pass(ny, i * ny * nz + k, nz);
+  for (let j = 0; j < ny; j += 1) for (let k = 0; k < nz; k += 1) pass(nx, j * nz + k, ny * nz);
   const distance = new Float32Array(total);
   for (let index = 0; index < total; index += 1) distance[index] = inside[index] ? Math.max(0, Math.sqrt(d2[index]) * step - step / 2) : 0;
   return distance;
@@ -234,6 +270,29 @@ function insideAt(grid: CableGrid, point: Vec3) {
   return index >= 0 && grid.inside[index] === 1;
 }
 
+/**
+ * Whether the straight lead from `a` to `b` runs through a hole of its own: whether a cube such a hole took lies within
+ * the channel's radius of it. The walk starts at the lead's inner end, so nothing else looks at this piece.
+ */
+function leadHitsHole(grid: CableGrid, a: Vec3, b: Vec3, radius: number) {
+  const { taken, n: [nx, ny, nz], origin, step } = grid;
+  if (!taken) return false;
+  const along = sub(b, a);
+  const square = dot(along, along);
+  const [from, to] = [0, 1].map((end) => [0, 1, 2].map((axis) => {
+    const edge = end === 0 ? Math.min(a[axis], b[axis]) - radius : Math.max(a[axis], b[axis]) + radius;
+    return Math.max(0, Math.min([nx, ny, nz][axis] - 1, Math.floor((edge - origin[axis]) / step)));
+  }));
+  for (let i = from[0]; i <= to[0]; i += 1) for (let j = from[1]; j <= to[1]; j += 1) for (let k = from[2]; k <= to[2]; k += 1) {
+    const index = (i * ny + j) * nz + k;
+    if (!taken[index]) continue;
+    const centre = cubeCentre(grid, index);
+    const share = Math.max(0, Math.min(1, dot(sub(centre, a), along) / square));
+    if (len(sub(centre, add(a, mul(along, share)))) <= radius) return true;
+  }
+  return false;
+}
+
 /** The material across the channel at `point`: eight rays square to `tangent`, out to where the body ends, less the radius. */
 function wallAcross(grid: CableGrid, point: Vec3, tangent: Vec3, radius: number) {
   const helper: Vec3 = Math.abs(tangent[1]) < 0.9 ? [0, 1, 0] : [1, 0, 0];
@@ -254,19 +313,43 @@ function wallAcross(grid: CableGrid, point: Vec3, tangent: Vec3, radius: number)
 /** How much a cube near the hull costs more: 1 + PULL / (clearance)^1.5, clearance in mm beyond the channel's radius. */
 const PULL = 40;
 
+/**
+ * The tables one search of the channel's walks shares between its leads (Antigravity, 04.12.2026): each lead took about
+ * 30 MB of fresh tables for a grid of 1.7 million cubes and worked out the price of every cube, most of which the walk
+ * never reaches. The price is the same for every lead (same diameter and wall), so it is worked out once per cube, when
+ * the walk first comes to it; the other tables are emptied for each lead.
+ */
+type WalkTables = { radius: number; need: number; cost: Float32Array; g: Float64Array; came: Int32Array; done: Uint8Array };
+const walkTablesOf = new WeakMap<object, WalkTables>();
+
+function walkTables(owner: object, total: number, radius: number, need: number): WalkTables {
+  let tables = walkTablesOf.get(owner);
+  if (!tables || tables.cost.length !== total || tables.radius !== radius || tables.need !== need) {
+    tables = { radius, need, cost: new Float32Array(total).fill(Number.NaN), g: new Float64Array(total), came: new Int32Array(total), done: new Uint8Array(total) };
+    walkTablesOf.set(owner, tables);
+  }
+  return tables;
+}
+
 /** The cheapest walk from cube `from` to cube `to` (A*), as cube indices, or null when there is none. */
-function cheapestWalk(grid: CableGrid, from: number, to: number, radius: number, need: number): number[] | null {
+function cheapestWalk(grid: CableGrid, from: number, to: number, radius: number, need: number, owner: object = {}): number[] | null {
   const [nx, ny, nz] = grid.n;
   const total = nx * ny * nz;
-  const cost = new Float32Array(total);
-  for (let index = 0; index < total; index += 1) {
-    const d = grid.distance[index];
-    cost[index] = grid.inside[index] && d >= need ? 1 + PULL / Math.pow(Math.max(d - radius, 0.5), 1.5) : Infinity;
-  }
-  if (!Number.isFinite(cost[from]) || !Number.isFinite(cost[to])) return null;
-  const g = new Float64Array(total).fill(Infinity);
-  const came = new Int32Array(total).fill(-1);
-  const done = new Uint8Array(total);
+  const { cost, g, came, done } = walkTables(owner, total, radius, need);
+  // A cube's price, kept as the 32-bit table holds it.
+  const costOf = (index: number) => {
+    let price = cost[index];
+    if (price !== price) {
+      const d = grid.distance[index];
+      cost[index] = grid.inside[index] && d >= need ? 1 + PULL / Math.pow(Math.max(d - radius, 0.5), 1.5) : Infinity;
+      price = cost[index];
+    }
+    return price;
+  };
+  if (!Number.isFinite(costOf(from)) || !Number.isFinite(costOf(to))) return null;
+  g.fill(Infinity);
+  came.fill(-1);
+  done.fill(0);
   const ti = Math.floor(to / (ny * nz)), tj = Math.floor(to / nz) % ny, tk = to % nz;
   const heuristic = (index: number) => {
     const i = Math.floor(index / (ny * nz)), j = Math.floor(index / nz) % ny, k = index % nz;
@@ -316,8 +399,8 @@ function cheapestWalk(grid: CableGrid, from: number, to: number, radius: number,
     if (i === 0 || j === 0 || k === 0 || i === nx - 1 || j === ny - 1 || k === nz - 1) continue;
     for (const [offset, length] of steps) {
       const next = current + offset;
-      if (done[next] || !Number.isFinite(cost[next])) continue;
-      const tentative = g[current] + length * (cost[current] + cost[next]) / 2;
+      if (done[next] || !Number.isFinite(costOf(next))) continue;
+      const tentative = g[current] + length * (costOf(current) + costOf(next)) / 2;
       if (tentative < g[next]) {
         g[next] = tentative;
         came[next] = current;
@@ -384,8 +467,9 @@ function solveWithLead(grid: CableGrid, entry: CableEnd, exit: CableEnd, options
   const t0 = add(exit.point, mul(outward, -lead));
   const from = cubeAt(grid, s0), to = cubeAt(grid, t0);
   if (from < 0 || to < 0 || sampleDistance(grid, s0) < need || sampleDistance(grid, t0) < need) return { ok: false, error: "endTooThin" };
+  if (leadHitsHole(grid, entry.point, s0, radius) || leadHitsHole(grid, exit.point, t0, radius)) return { ok: false, error: "endTooThin" };
   // The walk depends only on the lead; the ways of straightening it are tried on the same walk.
-  if (!walks.has(lead)) walks.set(lead, cheapestWalk(grid, from, to, radius, need));
+  if (!walks.has(lead)) walks.set(lead, cheapestWalk(grid, from, to, radius, need, walks));
   const walk = walks.get(lead)!;
   if (!walk) return { ok: false, error: "noWay" };
   const room = (a: Vec3, b: Vec3, margin: number) => {
@@ -520,6 +604,7 @@ function buildChain(grid: CableGrid, entry: CableEnd, exit: CableEnd, options: C
     thin: minWall < options.minWall - Math.max(0.05, grid.step * 0.25),
     start,
     axes: { x: tangent0, y: yAxis, z: zAxis },
+    holes: grid.holes ?? 0,
   };
 }
 

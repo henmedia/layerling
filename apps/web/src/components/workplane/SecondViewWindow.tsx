@@ -26,12 +26,14 @@ import { ViewCube } from "@/components/workplane/ViewCube";
 import { RENDER_LAYER_HELPERS, type ThreeState } from "@/components/workplane/ViewportOverlays";
 import { leftButtonCameraAction } from "@/lib/cameraMouseButtons";
 import { t } from "@/lib/i18n";
-import { placementOf, readSecondViewPlacement, secondViewSupported, secondViewWindowFeatures, writeSecondViewPlacement } from "@/lib/secondViewPlacement";
+import { placementOf, writeSecondViewPlacement } from "@/lib/secondViewPlacement";
+import { localStorageOrNull, viewPageReady } from "@/components/workplane/secondViewWindowSupport";
 import { orbitViewBy, panViewBy, viewArrowStep } from "@/lib/viewArrowKeys";
 import { savedViewForKey } from "@/lib/designView";
 import { viewFaceForKey } from "@/lib/viewCubeDrag";
 import { ZOOM_STEP_IN, ZOOM_STEP_OUT } from "@/lib/workplaneSettings";
 import { timedCameraDamping } from "@/lib/cameraInertia";
+import { onTheWorkplane, suppressHoverHints } from "@/lib/hoverHints";
 
 /**
  * A second view of the design in a window of its own: the same scene, seen through a camera of
@@ -39,10 +41,6 @@ import { timedCameraDamping } from "@/lib/cameraInertia";
  * renderer, so whatever changes there shows here on the next frame. In the window the mouse and
  * the view keys turn its camera only; the design is edited in the main window.
  */
-
-const WINDOW_NAME = "layerling-second-view";
-/** The window's own page (public/view.html), so its address bar names it instead of showing about:blank. */
-const VIEW_PAGE = "/view.html";
 
 /** The OrbitControls settings the second view takes over from the 3D view's camera. */
 const SHARED_CONTROL_SETTINGS = [
@@ -60,62 +58,12 @@ const SHARED_CONTROL_SETTINGS = [
   "maxZoom",
 ] as const;
 
-function localStorageOrNull() {
-  try {
-    return window.localStorage;
-  } catch {
-    return null;
-  }
-}
-
-/** Opens the window where it was last; called straight from the click, or the browser blocks it as a popup. */
-export function openSecondViewWindow(): Window | null {
-  // Opened without an address first: a window kept from before (the editor was reloaded) already
-  // on its page is taken as it is, where opening the page again would reload it under the view.
-  // A new one, still empty, goes to the page.
-  const popup = window.open("", WINDOW_NAME, secondViewWindowFeatures(readSecondViewPlacement(localStorageOrNull())));
-  try {
-    if (popup && popup.location.pathname !== VIEW_PAGE) popup.location.replace(VIEW_PAGE);
-  } catch {
-    // The window went to another site, whose address cannot be read: send it back by name.
-    window.open(VIEW_PAGE, WINDOW_NAME);
-  }
-  return popup;
-}
-
-/** Whether the window shows its own page, loaded far enough to be filled. */
-function viewPageReady(popup: Window) {
-  try {
-    return popup.location.pathname === VIEW_PAGE && popup.document.readyState !== "loading";
-  } catch {
-    return false;
-  }
-}
-
-/** Whether to offer the second view at all: not on a phone or a tablet. False until mounted, as the served page. */
-export function useSecondViewSupported() {
-  const [supported, setSupported] = useState(false);
-  useEffect(() => {
-    if (!window.matchMedia) return;
-    const media = window.matchMedia("(pointer: coarse)");
-    // Chrome and Edge say outright whether they run on a phone or a tablet; the others are judged by their name.
-    const userAgentData = (navigator as Navigator & { userAgentData?: { mobile?: boolean } }).userAgentData;
-    const apply = () => setSupported(secondViewSupported({
-      coarsePointer: media.matches,
-      platform: navigator.platform ?? "",
-      maxTouchPoints: navigator.maxTouchPoints ?? 0,
-      userAgent: navigator.userAgent ?? "",
-      mobile: userAgentData?.mobile,
-    }));
-    apply();
-    media.addEventListener("change", apply);
-    return () => media.removeEventListener("change", apply);
-  }, []);
-  return supported;
-}
-
 type SecondViewWindowProps = {
   popup: Window;
+  /** Off takes the browser's hover hints away in this window as well (Discussion #2400). */
+  showHoverHints?: boolean;
+  /** Hover hints off only over the view itself (Discussion #2459). */
+  hoverHintsOffOnWorkplaneOnly?: boolean;
   /** The 3D view whose scene the window draws. */
   threeRef: RefObject<ThreeState | null>;
   /** The design, whose four saved views (7, 8, 9, 0) this window shares with the 3D view. */
@@ -126,7 +74,7 @@ type SecondViewWindowProps = {
   onClosed: () => void;
 };
 
-export function SecondViewWindow({ popup, threeRef, projectId, getSelectedIds, onClosed }: SecondViewWindowProps) {
+export function SecondViewWindow({ popup, showHoverHints = true, hoverHintsOffOnWorkplaneOnly = false, threeRef, projectId, getSelectedIds, onClosed }: SecondViewWindowProps) {
   const [container, setContainer] = useState<HTMLElement | null>(null);
   const hostRef = useRef<HTMLDivElement | null>(null);
   const cubeRef = useRef<HTMLDivElement | null>(null);
@@ -146,6 +94,11 @@ export function SecondViewWindow({ popup, threeRef, projectId, getSelectedIds, o
     noticeTimerRef.current = window.setTimeout(() => setNotice(null), 2500);
   }, []);
   useEffect(() => () => window.clearTimeout(noticeTimerRef.current), []);
+  // The container's own document: the window's page is replaced when /view.html has loaded.
+  useEffect(
+    () => (!container || showHoverHints ? undefined : suppressHoverHints(container.ownerDocument, hoverHintsOffOnWorkplaneOnly ? onTheWorkplane : undefined)),
+    [container, showHoverHints, hoverHintsOffOnWorkplaneOnly],
+  );
   const getRig = useCallback(() => rigRef.current, []);
   const closeTimerRef = useRef(0);
   const [orthographic, setOrthographic] = useState(false);
@@ -364,6 +317,8 @@ export function SecondViewWindow({ popup, threeRef, projectId, getSelectedIds, o
     canvas.addEventListener("pointerup", resetMouseButtons);
     canvas.addEventListener("pointercancel", resetMouseButtons);
     canvas.addEventListener("contextmenu", preventContextMenu);
+    // three.js keeps a lost context and uploads everything again once it is back; this view draws only on a change.
+    canvas.addEventListener("webglcontextrestored", requestRender);
     // A window just opened may not have its size yet: the view follows its box, not the resize event.
     // The window's own observer, as the box is on its page.
     const resizeObserver = new (popup as Window & typeof globalThis).ResizeObserver(resize);
@@ -390,6 +345,8 @@ export function SecondViewWindow({ popup, threeRef, projectId, getSelectedIds, o
       rig.needsRender = false;
       renderer.shadowMap.enabled = state.renderer.shadowMap.enabled;
       if (renderer.getPixelRatio() !== state.renderer.getPixelRatio()) renderer.setPixelRatio(state.renderer.getPixelRatio());
+      // The layer view cuts the design off below the layer it shows, here as there (Antigravity round 25).
+      renderer.clippingPlanes = state.renderer.clippingPlanes;
       // The handles and guides stand where the 3D view's camera needs them; this view shows the design.
       rig.camera.layers.mask = state.camera.layers.mask & ~(1 << RENDER_LAYER_HELPERS);
       fitCameraDepthRange(rig.camera, controls.target);
@@ -413,6 +370,7 @@ export function SecondViewWindow({ popup, threeRef, projectId, getSelectedIds, o
       canvas.removeEventListener("pointerup", resetMouseButtons);
       canvas.removeEventListener("pointercancel", resetMouseButtons);
       canvas.removeEventListener("contextmenu", preventContextMenu);
+      canvas.removeEventListener("webglcontextrestored", requestRender);
       resizeObserver.disconnect();
       popup.removeEventListener("keydown", handleKeyDown);
       controls.dispose();

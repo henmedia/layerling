@@ -1,4 +1,5 @@
 import { createLocalId } from "@/lib/localIds";
+import { isConstructionSegment } from "@/lib/sketchConstruction";
 import type { SketchPoint, SketchProfile, SketchSegment } from "@/types/layerling";
 
 /*
@@ -10,9 +11,16 @@ import type { SketchPoint, SketchProfile, SketchSegment } from "@/types/layerlin
  *
  * A joined curve keeps the size of its arc: the handles of two arcs of a circle are made as long as
  * one arc over both needs, so the circle stays round instead of flattening between the neighbours.
+ *
+ * The outline and the construction lines are looked at apart: a construction line that meets a corner
+ * does not make the corner a crossing (the outline used to fall open there), and a side of the outline
+ * is never joined with a construction line into one side.
  */
 
 type Vec = { x: number; z: number };
+type HandleSlot = "handleIn" | "handleOut";
+/** A handle to move from the slot the removed side read (`from`) to the one the joined side reads (`slot`). */
+type HandOver = { point: SketchPoint; slot: HandleSlot; from: HandleSlot; handle: Vec | undefined };
 
 /** Two sides count as running on through the point when they turn by less than this (cos 150°). */
 const RUNS_ON_LIMIT = -Math.cos(Math.PI / 6);
@@ -36,9 +44,14 @@ function dot(a: Vec, b: Vec) {
   return a.x * b.x + a.z * b.z;
 }
 
+/** A side without a kind is a line, as everywhere else in the sketch (older sketches saved none). */
+function isLine(segment: SketchSegment) {
+  return (segment.kind ?? "line") === "line";
+}
+
 /** The handle a side uses at one of its ends: handleOut at its start, handleIn at its end. */
 function handleAt(point: SketchPoint, segment: SketchSegment): Vec | undefined {
-  if (segment.kind === "line") return undefined;
+  if (isLine(segment)) return undefined;
   return segment.startId === point.id ? point.handleOut : point.handleIn;
 }
 
@@ -48,8 +61,23 @@ function leavingDirection(point: SketchPoint, segment: SketchSegment, other: Ske
   return (handle && unit(sub(handle, point))) || unit(sub(other, point));
 }
 
+function sameHandle(a: Vec | undefined, b: Vec | undefined) {
+  if (!a || !b) return !a && !b;
+  return Math.abs(a.x - b.x) <= 1e-6 && Math.abs(a.z - b.z) <= 1e-6;
+}
+
+/** Whether the two handles of a point leave it in opposite directions, as those of a smooth point do. */
+function runOnInOneLine(point: SketchPoint) {
+  if (!point.handleIn || !point.handleOut) return true;
+  const inX = point.handleIn.x - point.x;
+  const inZ = point.handleIn.z - point.z;
+  const outX = point.handleOut.x - point.x;
+  const outZ = point.handleOut.z - point.z;
+  return Math.abs(inX * outZ - inZ * outX) <= 1e-6 * Math.max(1, Math.hypot(inX, inZ) * Math.hypot(outX, outZ)) && inX * outX + inZ * outZ <= 0;
+}
+
 function joinedKind(a: SketchSegment, b: SketchSegment): SketchSegment["kind"] {
-  if (a.kind === "line" && b.kind === "line") return "line";
+  if (isLine(a) && isLine(b)) return "line";
   return a.kind === "smooth" || b.kind === "smooth" ? "smooth" : "bezier";
 }
 
@@ -81,21 +109,20 @@ export function sketchProfileWithoutPoint(profile: SketchProfile, id: string): S
   const remaining = profile.segments.filter((segment) => segment.startId !== id && segment.endId !== id);
   const otherEnd = (segment: SketchSegment) => byId.get(segment.startId === id ? segment.endId : segment.startId);
 
-  let pairs: Array<[SketchSegment, SketchSegment]> = [];
-  if (connected.length === 2) {
+  const pairsOf = (sides: SketchSegment[]): Array<[SketchSegment, SketchSegment]> => {
     // Two sides were always bridged, whatever their angle; that stays.
-    pairs = [[connected[0], connected[1]]];
-  } else if (connected.length === 4) {
+    if (sides.length === 2) return [[sides[0], sides[1]]];
+    if (sides.length !== 4) return [];
     const turn = (a: SketchSegment, b: SketchSegment) => {
       const oa = otherEnd(a);
       const ob = otherEnd(b);
       const da = oa && leavingDirection(removed, a, oa);
       const db = ob && leavingDirection(removed, b, ob);
       // A line touching the circle runs on both ways; there the arc keeps to the arc.
-      const mixed = (a.kind === "line") !== (b.kind === "line") ? 0.01 : 0;
+      const mixed = isLine(a) !== isLine(b) ? 0.01 : 0;
       return da && db ? dot(da, db) + mixed : 1;
     };
-    const [s0, s1, s2, s3] = connected;
+    const [s0, s1, s2, s3] = sides;
     const pairings: Array<Array<[SketchSegment, SketchSegment]>> = [
       [[s0, s1], [s2, s3]],
       [[s0, s2], [s1, s3]],
@@ -105,21 +132,79 @@ export function sketchProfileWithoutPoint(profile: SketchProfile, id: string): S
     const score = (pairing: Array<[SketchSegment, SketchSegment]>) =>
       pairing.reduce((sum, [a, b]) => sum + Math.min(0, turn(a, b) - RUNS_ON_LIMIT) - (turn(a, b) <= RUNS_ON_LIMIT ? 1 : 0), 0);
     const best = pairings.reduce((winner, pairing) => (score(pairing) < score(winner) ? pairing : winner));
-    pairs = best.filter(([a, b]) => turn(a, b) <= RUNS_ON_LIMIT);
-  }
+    return best.filter(([a, b]) => turn(a, b) <= RUNS_ON_LIMIT);
+  };
+  const pairs = connected.some(isConstructionSegment)
+    ? [...pairsOf(connected.filter((segment) => !isConstructionSegment(segment))), ...pairsOf(connected.filter(isConstructionSegment))]
+    : pairsOf(connected);
 
   const points = profile.points.filter((point) => point.id !== id).map((point) => ({ ...point }));
   const pointById = new Map(points.map((point) => [point.id, point]));
+  // The handle a curve bends by is taken: one that starts at a point holds its out handle, one that ends there its in handle.
+  const heldSlot = (pointId: string, slot: HandleSlot) => remaining.some((segment) =>
+    !isLine(segment) && (slot === "handleOut" ? segment.startId === pointId : segment.endId === pointId));
   for (const [a, b] of pairs) {
-    const startSide = a.endId === id ? a : b.endId === id ? b : a;
-    const endSide = startSide === a ? b : a;
-    const startId = startSide.startId === id ? startSide.endId : startSide.startId;
-    const endId = endSide.startId === id ? endSide.endId : endSide.startId;
+    let startSide = a.endId === id ? a : b.endId === id ? b : a;
+    let endSide = startSide === a ? b : a;
+    let startId = startSide.startId === id ? startSide.endId : startSide.startId;
+    let endId = endSide.startId === id ? endSide.endId : endSide.startId;
     if (startId === endId) continue;
+    // A side of the outline and a construction line between the same two points are two different things.
     const duplicate = remaining.some((segment) =>
-      (segment.startId === startId && segment.endId === endId) || (segment.startId === endId && segment.endId === startId),
+      isConstructionSegment(segment) === isConstructionSegment(a)
+      && ((segment.startId === startId && segment.endId === endId) || (segment.startId === endId && segment.endId === startId)),
     );
     if (duplicate) continue;
+    /*
+     * Two curves that both end at the removed point, or both start there: the joined side runs from one neighbour
+     * to the other, so at one of them it reads the other handle than the removed side did - a point has one handle
+     * for the curve that ends at it and one for the curve that starts there. The handle is handed over to that
+     * slot where it is free, and what lay there takes its place, as the two handles of a point change places when
+     * a curve is turned round. Where another curve bends by that slot, or the point is locked, the side is laid
+     * the other way round if that end can take it. Where neither can, the side stays as it always was laid.
+     * A line joined with a curve is laid so that the curve's end keeps the handle it had, and the line's end does
+     * not read a handle another curve bends by.
+     */
+    let handedOver = false;
+    const naturalFits = (side: SketchSegment, pointId: string, slot: HandleSlot) =>
+      isLine(side) ? !heldSlot(pointId, slot) : (side.startId === pointId ? "handleOut" : "handleIn") === slot;
+    if ((!isLine(a) || !isLine(b)) && (!naturalFits(startSide, startId, "handleOut") || !naturalFits(endSide, endId, "handleIn"))) {
+      const handOver = (pointId: string, side: SketchSegment, slot: HandleSlot): HandOver | "fits" | null => {
+        const point = pointById.get(pointId);
+        if (!point) return null;
+        if (isLine(side)) return heldSlot(pointId, slot) ? null : "fits";
+        const handle = handleAt(point, side);
+        const from: HandleSlot = side.startId === pointId ? "handleOut" : "handleIn";
+        if (from === slot) return "fits";
+        if (heldSlot(pointId, slot) || point.locked) return sameHandle(point[slot], handle) ? "fits" : null;
+        return { point, slot, from, handle };
+      };
+      const layings = [
+        { startSide, endSide, startId, endId },
+        { startSide: endSide, endSide: startSide, startId: endId, endId: startId },
+      ];
+      // The way round that hands over fewer handles comes first; on a tie the side stays as it was laid.
+      const handOvers = (laying: (typeof layings)[number]) =>
+        [handOver(laying.startId, laying.startSide, "handleOut"), handOver(laying.endId, laying.endSide, "handleIn")].filter((change) => change !== "fits").length;
+      if (handOvers(layings[1]) < handOvers(layings[0])) layings.reverse();
+      for (const laying of layings) {
+        const atStart = handOver(laying.startId, laying.startSide, "handleOut");
+        const atEnd = handOver(laying.endId, laying.endSide, "handleIn");
+        if (!atStart || !atEnd) continue;
+        for (const change of [atStart, atEnd]) {
+          if (change === "fits") continue;
+          const was = change.point[change.slot];
+          change.point[change.slot] = change.handle;
+          // The slot it came from is given what lay here, unless another curve still bends by it.
+          if (!heldSlot(change.point.id, change.from)) change.point[change.from] = was;
+          // With two handles that do not run on in one line a smooth point is a split one.
+          if (change.point.mode === "smooth" && !runOnInOneLine(change.point)) change.point.mode = "split";
+        }
+        ({ startSide, endSide, startId, endId } = laying);
+        handedOver = true;
+        break;
+      }
+    }
     remaining.push({
       id: createLocalId("sketch-segment"),
       startId,
@@ -130,10 +215,13 @@ export function sketchProfileWithoutPoint(profile: SketchProfile, id: string): S
     // Both halves curved, and both read as arcs of one circle: lengthen the handles to the whole arc.
     const start = pointById.get(startId);
     const end = pointById.get(endId);
-    if (!start || !end || a.kind === "line" || b.kind === "line") continue;
+    if (!start || !end || isLine(a) || isLine(b)) continue;
     // Only a chain that runs one way (start -> removed -> end) hands its handles on as they are:
     // the start's handleOut and the end's handleIn then belonged to the removed sides alone.
-    if (startSide.startId !== startId || endSide.endId !== endId) continue;
+    if (!handedOver && (startSide.startId !== startId || endSide.endId !== endId)) continue;
+    // A locked point keeps its handles; the editor would refuse the whole deletion over the longer one. That holds
+    // for a chain that runs one way too: beside a locked point the joined curve keeps the handles it has.
+    if (start.locked || end.locked) continue;
     const startHandle = start.handleOut;
     const endHandle = end.handleIn;
     const startArc = arcFromHandle(start, startHandle, removed);

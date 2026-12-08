@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { createGearGeometry, gearSettings, normalizeGearTeeth, normalizeGearToothSize } from "@/lib/gearGeometry";
+import { createGearGeometry, gearCenterHoleLimits, gearSettings, normalizeGearTeeth, normalizeGearToothSize } from "@/lib/gearGeometry";
 import type { GearType } from "@/types/layerling";
 
 function edgeUseCounts(position: { count: number; getX: (index: number) => number; getY: (index: number) => number; getZ: (index: number) => number }) {
@@ -71,5 +71,56 @@ describe("gear geometry", () => {
       helixAngle: -30,
       helixQuality: 24,
     });
+  });
+});
+
+/** Triangles of the two end faces that have no area or face into the body. */
+function wrongEndTriangles(geometry: ReturnType<typeof createGearGeometry>, height: number) {
+  const position = (geometry.index ? geometry.toNonIndexed() : geometry).getAttribute("position");
+  let wrong = 0;
+  for (let index = 0; index + 2 < position.count; index += 3) {
+    const ys = [position.getY(index), position.getY(index + 1), position.getY(index + 2)];
+    const top = ys.every((y) => Math.abs(y - height) < 1e-6);
+    if (!top && !ys.every((y) => Math.abs(y) < 1e-6)) continue;
+    const up = (position.getZ(index + 1) - position.getZ(index)) * (position.getX(index + 2) - position.getX(index))
+      - (position.getX(index + 1) - position.getX(index)) * (position.getZ(index + 2) - position.getZ(index));
+    if (Math.abs(up) < 1e-12 || (top ? up < 0 : up > 0)) wrong += 1;
+  }
+  return wrong;
+}
+
+describe("the centre hole of a gear whose teeth turn or taper", () => {
+  const base = { width: 30, depth: 30, height: 10, teeth: 12 };
+
+  for (const gearProfile of ["involute", "round", "simple"] as const) {
+    it(`keeps a bevel gear a closed body at the widest hole its field takes: ${gearProfile}`, () => {
+      const straight = gearCenterHoleLimits(30, 30, undefined, { teeth: 12, gearProfile }).max;
+      const bevel = gearCenterHoleLimits(30, 30, undefined, { teeth: 12, gearProfile, gearType: "bevel" }).max;
+      // Smaller than on a straight gear, but every hole that was a closed body before (up to 0.9 of the old limit) still fits.
+      expect(bevel).toBeLessThan(straight);
+      expect(bevel).toBeGreaterThan(straight * 0.86);
+      // Asked for the old limit, which came out through the foot of the teeth at the top, the gear takes the new one.
+      const geometry = createGearGeometry({ ...base, gearType: "bevel", gearProfile, centerHoleSize: straight });
+      const uses = edgeUseCounts(geometry.getAttribute("position"));
+      expect([...uses.values()].filter((count) => count !== 2)).toEqual([]);
+      expect(wrongEndTriangles(geometry, 10)).toBe(0);
+      const position = geometry.getAttribute("position");
+      let bore = Infinity;
+      for (let index = 0; index < position.count; index += 1) bore = Math.min(bore, Math.hypot(position.getX(index), position.getZ(index)));
+      expect(bore * 2).toBeCloseTo(bevel, 4);
+    });
+  }
+
+  it("turns the bore of plain teeth with them, so the end faces of a helical gear face outwards", () => {
+    for (const fields of [
+      { gearType: "helical" as const, helixAngle: 45, centerHoleSize: 14 },
+      { gearType: "helical" as const, helixAngle: 30, centerHoleSize: 16 },
+      { gearType: "bevel" as const, bevelHelixAngle: 45, centerHoleSize: 10 },
+      { gearType: "herringbone" as const, helixAngle: 30, centerHoleSize: 10 },
+    ]) {
+      const geometry = createGearGeometry({ ...base, gearProfile: "simple", ...fields });
+      expect(wrongEndTriangles(geometry, 10)).toBe(0);
+      expect([...edgeUseCounts(geometry.getAttribute("position")).values()].filter((count) => count !== 2)).toEqual([]);
+    }
   });
 });

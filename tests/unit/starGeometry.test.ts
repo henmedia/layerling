@@ -7,6 +7,7 @@ import {
   normalizeStarInnerSize,
   normalizeStarOuterFillet,
   normalizeStarPoints,
+  buildStarContourPoints,
   normalizeStarQuality,
   starMaxFilletRadii,
   starSettings,
@@ -194,5 +195,48 @@ describe("star geometry", () => {
       innerFillet: 1.0,
       quality: 24,
     });
+  });
+
+  // An inner size that puts the valleys on the straight line between two tips leaves nothing to round there:
+  // the two edges have no bisector, and 0 / 0 made 51 of the 90 outline points NaN.
+  it("leaves a valley that lies on the line between two tips unrounded", () => {
+    for (const points of [3, 4, 5, 6, 8, 12]) {
+      const inner = 40 * Math.cos(Math.PI / points);
+      const outline = buildStarContourPoints(40, inner, points, 0, 5, 16);
+      expect(outline).toHaveLength(points * 2);
+      expect(outline.every((point) => Number.isFinite(point.x) && Number.isFinite(point.y))).toBe(true);
+      outline.forEach((point, index) => {
+        expect(Math.hypot(point.x, point.y)).toBeCloseTo(index % 2 === 0 ? 20 : inner / 2, 9);
+      });
+
+      const geometry = createStarGeometry({ width: 40, depth: 40, height: 10, starPoints: points, starInnerSize: inner, starInnerFillet: 5 });
+      const position = geometry.getAttribute("position");
+      expect(Array.from(position.array as ArrayLike<number>).every(Number.isFinite)).toBe(true);
+      // The regular polygon through the tips.
+      expect(signedVolume(position)).toBeCloseTo(10 * (points / 2) * 400 * Math.sin((2 * Math.PI) / points), 1);
+      expect([...edgeUseCounts(position).values()].every((uses) => uses === 2)).toBe(true);
+    }
+    // The tips are rounded as before.
+    const tipsRounded = buildStarContourPoints(40, 40 * Math.cos(Math.PI / 5), 5, 2, 5, 16);
+    expect(tipsRounded).toHaveLength(5 * 17 + 5);
+    expect(tipsRounded.every((point) => Number.isFinite(point.x) && Number.isFinite(point.y))).toBe(true);
+  });
+
+  it("still rounds a valley just beside that line, on either side", () => {
+    for (const offset of [-0.001, 0.001, -0.00001, 0.00001]) {
+      const outline = buildStarContourPoints(40, 40 * Math.cos(Math.PI / 5) + offset, 5, 0, 5, 16);
+      expect(outline).toHaveLength(5 + 5 * 17);
+      expect(outline.every((point) => Number.isFinite(point.x) && Number.isFinite(point.y))).toBe(true);
+      expect(Math.max(...outline.map((point) => Math.hypot(point.x, point.y)))).toBeCloseTo(20, 6);
+    }
+  });
+
+  // The star is drawn in a circle of its larger side (createStarGeometry), so that is its outer size.
+  it("reads the settings of a star that is not square from its larger side", () => {
+    for (const [width, depth] of [[40, 20], [20, 40]]) {
+      expect(starSettings({ width, depth, starPoints: 5, starInnerSize: 28 }).innerSize).toBe(28);
+      expect(starSettings({ width, depth, starPoints: 5, starInnerSize: 50 }).innerSize).toBe(39.9);
+      expect(starSettings({ width, depth, starPoints: 5 }).innerSize).toBe(20);
+    }
   });
 });

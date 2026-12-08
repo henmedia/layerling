@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { circularArcCenter } from "@/lib/sketchCircularArc";
 import { sketchPrimitiveGeometry } from "@/lib/sketchPrimitives";
-import { movingSelectionCentre, outlineSideMiddles, selectionSnapTargets, sketchSnapPoints, snappedSelectionTarget } from "@/lib/sketchSnapPoints";
+import { MAX_MOVING_SNAP_POINTS, movingSelectionCentre, movingSelectionSnapOrigins, outlineSideMiddles, selectionSnapTargets, sketchSnapPoints, snappedSelectionMove, snappedSelectionTarget } from "@/lib/sketchSnapPoints";
 import type { SketchProfile } from "@/types/layerling";
 
 const square: SketchProfile = {
@@ -83,5 +83,61 @@ describe("snapping the middle of a moved shape (#1236)", () => {
     const targets = [{ x: 20, z: 0 }, { x: 21, z: 0 }];
     expect(snappedSelectionTarget({ x: 12, z: -7 }, { x: 8.6, z: 7.2 }, targets, 1)).toEqual({ x: 21, z: 0 });
     expect(snappedSelectionTarget({ x: 12, z: -7 }, { x: 8, z: 4 }, targets, 1)).toBeNull();
+  });
+});
+
+describe("closed shape centres and snapping moving points (#2526)", () => {
+  it("adds the frame centre of closed non-circular shapes (rectangles, polygons, stars) to snap targets", () => {
+    let count = 0;
+    const rect = sketchPrimitiveGeometry("rectangle", { x: 30, z: -15 }, () => `rect-${count++}`, 20, { depth: 10 });
+    const star = sketchPrimitiveGeometry("star", { x: -20, z: 25 }, () => `star-${count++}`, 20, { sides: 5, innerPercent: 40 });
+    const moving = sketchPrimitiveGeometry("rectangle", { x: 0, z: 0 }, () => `mov-${count++}`, 10);
+    const profile: SketchProfile = {
+      points: [...rect.points, ...star.points, ...moving.points],
+      segments: [...rect.segments, ...star.segments, ...moving.segments],
+    };
+    const targets = selectionSnapTargets(profile, new Set(moving.points.map((point) => point.id)));
+    expect(targets).toContainEqual({ x: 30, z: -15 });
+    const starCentre = movingSelectionCentre(profile, star.points)!;
+    expect(targets.some((point) => Math.hypot(point.x - starCentre.x, point.z - starCentre.z) < 0.001)).toBe(true);
+    // The moving shape's own centre is not offered as a target.
+    expect(targets.some((point) => Math.hypot(point.x, point.z) < 0.001)).toBe(false);
+  });
+
+  it("snaps a moving selection's own corner points as well as its centre, picking the nearest within reach", () => {
+    let count = 0;
+    const moving = sketchPrimitiveGeometry("rectangle", { x: 0, z: 0 }, () => `m-${count++}`, 20);
+    const profile: SketchProfile = { points: moving.points, segments: moving.segments };
+    const origins = movingSelectionSnapOrigins(profile, moving.points);
+    // Centre (0, 0) plus the 4 corners (+-10, +-10).
+    expect(origins).toHaveLength(5);
+    // Moving by (9.8, 0.1) brings the right-top corner (10, -10) within 0.23 of target (20, -10).
+    const match = snappedSelectionMove(origins, { x: 9.8, z: 0.1 }, [{ x: 20, z: -10 }], 1);
+    expect(match).not.toBeNull();
+    expect(match!.target).toEqual({ x: 20, z: -10 });
+    expect(match!.delta.x).toBeCloseTo(10, 6);
+    expect(match!.delta.z).toBeCloseTo(0, 6);
+  });
+
+  it("caps the number of moving points checked on large sketches and prefers corners", () => {
+    const points = Array.from({ length: 200 }, (_, index) => ({
+      id: `p-${index}`,
+      x: index,
+      z: 0,
+      mode: index % 50 === 0 ? ("corner" as const) : ("smooth" as const),
+    }));
+    const segments = points.map((point, index) => ({
+      id: `s-${index}`,
+      startId: point.id,
+      endId: points[(index + 1) % points.length].id,
+      kind: "line" as const,
+    }));
+    const profile: SketchProfile = { points, segments };
+    const origins = movingSelectionSnapOrigins(profile, points);
+    // Centre + 4 corner points (indices 0, 50, 100, 150) <= MAX_MOVING_SNAP_POINTS + 1.
+    expect(origins.length).toBeLessThanOrEqual(MAX_MOVING_SNAP_POINTS + 1);
+    expect(origins).toContainEqual({ x: 0, z: 0 });
+    expect(origins).toContainEqual({ x: 50, z: 0 });
+    expect(origins).toContainEqual({ x: 150, z: 0 });
   });
 });

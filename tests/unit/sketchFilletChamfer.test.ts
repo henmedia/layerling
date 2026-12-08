@@ -212,3 +212,68 @@ describe("several corners at once (#269)", () => {
     expect(strip(viaMany.profile)).toEqual(strip(one.profile));
   });
 });
+
+describe("corners with little room and with construction lines", () => {
+  it("never sets back farther than the neighbouring corners leave, even below a tenth of a millimetre", () => {
+    for (const apply of [applySketchChamfer, applySketchFillet]) {
+      const result = apply(createSquareProfile(), "p2", 5, idFactory, 0.06)!;
+      for (const id of result.newPointIds) {
+        const point = result.profile.points.find((p) => p.id === id)!;
+        expect(Math.hypot(point.x - 20, point.z)).toBeCloseTo(0.06, 9);
+      }
+    }
+    expect(applySketchChamfer(createSquareProfile(), "p2", 5, idFactory, 0)).toBeNull();
+    expect(applySketchFillet(createSquareProfile(), "p2", Number.NaN, idFactory)).toBeNull();
+  });
+
+  it("keeps the corner point a construction line ends in", () => {
+    for (const apply of [applySketchChamfer, applySketchFillet]) {
+      const profile = createSquareProfile();
+      profile.points.push({ id: "c1", x: 30, z: -10, mode: "corner" });
+      profile.segments.push({ id: "k1", startId: "p2", endId: "c1", kind: "line", construction: true });
+      const result = apply(profile, "p2", 4, idFactory)!;
+      const ids = new Set(result.profile.points.map((p) => p.id));
+      expect(result.profile.segments.filter((s) => !ids.has(s.startId) || !ids.has(s.endId))).toEqual([]);
+      expect(result.profile.points.find((p) => p.id === "p2")).toMatchObject({ x: 20, z: 0 });
+      // The outline itself no longer passes through the corner.
+      expect(result.profile.segments.filter((s) => !s.construction && (s.startId === "p2" || s.endId === "p2"))).toEqual([]);
+      // Without a construction line the corner point goes, as before.
+      expect(apply(createSquareProfile(), "p2", 4, idFactory)!.profile.points.some((p) => p.id === "p2")).toBe(false);
+    }
+  });
+});
+
+describe("the new side runs on with the outline (round 15)", () => {
+  /** Points at which two sides would need the same handle once every side is bent. */
+  const sharedHandles = (profile: SketchProfile) => profile.points.filter((point) =>
+    profile.segments.filter((segment) => segment.startId === point.id).length > 1
+    || profile.segments.filter((segment) => segment.endId === point.id).length > 1).length;
+
+  it("rounds the first point of a closed outline without two sides starting at one point", () => {
+    // At p1 the outline's first side starts and its last side ends: the corner the new side was laid against.
+    for (const corner of ["p1", "p2", "p3", "p4"]) {
+      const fillet = applySketchFillet(createSquareProfile(), corner, 4, idFactory)!;
+      expect(sharedHandles(fillet.profile), corner).toBe(0);
+      const chamfer = applySketchChamfer(createSquareProfile(), corner, 4, idFactory)!;
+      expect(sharedHandles(chamfer.profile), corner).toBe(0);
+    }
+  });
+
+  it("draws the same arc at the first point as at any other corner", () => {
+    const result = applySketchFillet(createSquareProfile(), "p1", 4, idFactory)!;
+    const side = result.profile.segments.find((segment) => segment.kind === "bezier")!;
+    const start = result.profile.points.find((point) => point.id === side.startId)!;
+    const end = result.profile.points.find((point) => point.id === side.endId)!;
+    // Read as it is drawn: out handle at its start, in handle at its end. The middle lies on the circle about (4, 4).
+    expect(start.handleOut).toBeDefined();
+    expect(end.handleIn).toBeDefined();
+    expect(start.handleIn).toBeUndefined();
+    expect(end.handleOut).toBeUndefined();
+    const middle = {
+      x: (start.x + 3 * start.handleOut!.x + 3 * end.handleIn!.x + end.x) / 8,
+      z: (start.z + 3 * start.handleOut!.z + 3 * end.handleIn!.z + end.z) / 8,
+    };
+    expect(Math.hypot(middle.x - 4, middle.z - 4)).toBeCloseTo(4, 2);
+    expect(result.newPointIds).toHaveLength(2);
+  });
+});

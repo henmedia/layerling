@@ -2,7 +2,7 @@ import { AsyncZipDeflate, ZipDeflate } from "fflate";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { forgetDeflatedProjectEntries } from "@/lib/boundedProjectZip";
 import { editorHistoryEntry, hydrateEditorHistoryState, type EditorHistoryEntry } from "@/lib/editorHistory";
-import { exportLylProject, importLylProject, type LylProjectExportInput } from "@/lib/lylProject";
+import { exportLylProject, forgetProjectPackingCaches, importLylProject, type LylProjectExportInput } from "@/lib/lylProject";
 import { DEFAULT_SNAP_GRID, DEFAULT_WORKPLANE_WORKSPACE } from "@/lib/workplaneSettings";
 import type { WorkplaneShape } from "@/types/layerling";
 
@@ -154,4 +154,112 @@ describe("exporting a project again", () => {
     const again = hydrateEditorHistoryState(shapes, entries, entries.length - 1, "unlimited", []);
     expect(again.entries[0]).toBe(flat.entries[0]);
   });
+});
+
+// What packing keeps of an encoded body must not outlive a failure, and one very large body must not cost the others their place.
+describe("what packing remembers of an encoded body", () => {
+  const at = 1_700_000_000_000;
+  const outOfMemory = () => new RangeError("Array buffer allocation failed");
+
+  /** Counts how often each text is encoded, and lets one text fail the first time. */
+  function watchTextEncoding(failOnce?: string) {
+    const encode = TextEncoder.prototype.encode;
+    const counts = new Map<string, number>();
+    let failed = false;
+    vi.spyOn(TextEncoder.prototype, "encode").mockImplementation(function (this: TextEncoder, input?: string) {
+      const text = input ?? "";
+      counts.set(text, (counts.get(text) ?? 0) + 1);
+      if (text === failOnce && !failed) {
+        failed = true;
+        throw outOfMemory();
+      }
+      return encode.call(this, text);
+    });
+    return counts;
+  }
+
+  it("saves again after the text of an exact body could not be encoded once", async () => {
+    const text = `BREP-FAILS-ONCE\n${"y".repeat(300)}`;
+    const shapes = [box("exact", 0, { cadBrep: text })];
+    const entries = [editorHistoryEntry(shapes, [], [], undefined, at)];
+    watchTextEncoding(text);
+    await expect(exportLylProject(exportInput(entries, shapes))).rejects.toThrow("Array buffer allocation failed");
+    const saved = await exportLylProject(exportInput(entries, shapes));
+    expect((await importLylProject(saved)).shapes[0].cadBrep).toBe(text);
+  });
+
+  it("saves again after the display edges of a body could not be encoded once", async () => {
+    const edges = [{ points: [0, 0, 0, 10, 0, 0] }, { points: [10, 0, 0, 10, 10, 0] }];
+    const shapes = [box("edged", 0, { cadBrep: "BREP-WITH-EDGES\nline", cadDisplayEdges: edges })];
+    const entries = [editorHistoryEntry(shapes, [], [], undefined, at)];
+    const setFloat64 = DataView.prototype.setFloat64;
+    let failed = false;
+    vi.spyOn(DataView.prototype, "setFloat64").mockImplementation(function (this: DataView, ...args: Parameters<DataView["setFloat64"]>) {
+      if (!failed) {
+        failed = true;
+        throw outOfMemory();
+      }
+      return setFloat64.apply(this, args);
+    });
+    await expect(exportLylProject(exportInput(entries, shapes))).rejects.toThrow("Array buffer allocation failed");
+    const saved = await exportLylProject(exportInput(entries, shapes));
+    expect((await importLylProject(saved)).shapes[0].cadDisplayEdges).toEqual(edges);
+  });
+
+  it("keeps a body encoded for the next save when an abandoned encoding of it fails late", async () => {
+    const text = `BREP-HASHED-TWICE\n${"z".repeat(300)}`;
+    const shapes = [box("exact", 0, { cadBrep: text })];
+    const entries = [editorHistoryEntry(shapes, [], [], undefined, at)];
+    const subtle = globalThis.crypto.subtle;
+    const digest = subtle.digest.bind(subtle);
+    let failFirst: (() => void) | undefined;
+    let reached: (() => void) | undefined;
+    const firstReached = new Promise<void>((resolve) => { reached = resolve; });
+    vi.spyOn(subtle, "digest").mockImplementation((algorithm, data) => {
+      if (!failFirst && (data as ArrayBuffer).byteLength === text.length) {
+        return new Promise<ArrayBuffer>((_resolve, reject) => {
+          failFirst = () => reject(new Error("digest failed"));
+          reached?.();
+        });
+      }
+      return digest(algorithm, data);
+    });
+    const abandoned = exportLylProject(exportInput(entries, shapes));
+    const abandonedFailed = expect(abandoned).rejects.toThrow("digest failed");
+    await firstReached;
+    // Another design is opened and this one again while the first save still hashes.
+    forgetProjectPackingCaches();
+    await exportLylProject(exportInput(entries, shapes));
+    failFirst?.();
+    await abandonedFailed;
+    const counts = watchTextEncoding();
+    const moved = [box("exact", 5, { cadBrep: text })];
+    await exportLylProject(exportInput([...entries, editorHistoryEntry(moved, [], [], undefined, at + 1)], moved));
+    expect(counts.get(text) ?? 0).toBe(0);
+  });
+
+  it("keeps the small bodies encoded beside one larger than the whole budget", async () => {
+    forgetProjectPackingCaches();
+    const huge = `BREP-HUGE\n${"h".repeat(48 * 1024 * 1024)}`;
+    const small = Array.from({ length: 3 }, (_, index) => `BREP-SMALL-${index}\n${"s".repeat(200)}`);
+    const bodies = (x: number) => [
+      ...small.map((cadBrep, index) => box(`small-${index}`, index * 25, { cadBrep })),
+      box("huge", 100, { cadBrep: huge }),
+      box("lid", x),
+    ];
+    const before = bodies(0);
+    const entries = [editorHistoryEntry(before, [], [], undefined, at)];
+    await exportLylProject(exportInput(entries, before));
+    const counts = watchTextEncoding();
+    const after = bodies(5);
+    const saved = await exportLylProject(exportInput([...entries, editorHistoryEntry(after, ["lid"], [], undefined, at + 1)], after));
+    expect([...small, huge].map((text) => counts.get(text) ?? 0)).toEqual([0, 0, 0, 0]);
+    vi.restoreAllMocks();
+    forgetProjectPackingCaches();
+    forgetDeflatedProjectEntries();
+    const freshEntries = [editorHistoryEntry(bodies(0), [], [], undefined, at), editorHistoryEntry(bodies(5), ["lid"], [], undefined, at + 1)];
+    const fresh = await exportLylProject(exportInput(freshEntries, freshEntries[1].shapes));
+    expect(Buffer.from(saved).equals(Buffer.from(fresh))).toBe(true);
+    forgetProjectPackingCaches();
+  }, 120_000);
 });

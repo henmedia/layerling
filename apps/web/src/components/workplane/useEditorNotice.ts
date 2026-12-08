@@ -2,7 +2,8 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { rememberBugReportEvent, type BugReportEvent } from "@/lib/bugReport";
 import { NOTICE_AFTER_HOVER_MS, noticeDurationMs } from "@/lib/noticeTiming";
 
-export type NoticeAction = { label: string; run: () => void };
+/** The button a message carries; `also` is a second, lesser one beside it (the way to the guide next to "Simplify now"). */
+export type NoticeAction = { label: string; run: () => void; also?: { label: string; run: () => void } };
 
 /**
  * Die Statuszeile in der Fusszeile. Eine Bestaetigung - „Gewinde

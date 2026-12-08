@@ -180,13 +180,27 @@ export function meshIsClosed(cad: OcctKernel, body: ShapeHandle) {
 export function openMeshEdges(cad: OcctKernel, body: ShapeHandle, options = { linearDeflection: 0.1, angularDeflection: 0.5 }) {
   const mesh = cad.tessellate(body, options);
   const { positions, indices } = mesh;
-  const key = (index: number) => `${positions[index * 3].toFixed(4)},${positions[index * 3 + 1].toFixed(4)},${positions[index * 3 + 2].toFixed(4)}`;
-  const uses = new Map<string, number>();
+  // Corners at the same place (to 1/10000 mm) are one: each mesh corner is named once and numbered, and an edge is its
+  // two numbers, not a text built three times per triangle and twice per edge (Antigravity, 04.12.2026; same counts).
+  const placeIds = new Map<string, number>();
+  const vertexCount = Math.floor(positions.length / 3);
+  const corner = new Int32Array(vertexCount);
+  for (let index = 0; index < vertexCount; index += 1) {
+    const place = `${positions[index * 3].toFixed(4)},${positions[index * 3 + 1].toFixed(4)},${positions[index * 3 + 2].toFixed(4)}`;
+    let id = placeIds.get(place);
+    if (id === undefined) {
+      id = placeIds.size;
+      placeIds.set(place, id);
+    }
+    corner[index] = id;
+  }
+  const places = Math.max(1, placeIds.size);
+  const uses = new Map<number, number>();
   for (let triangle = 0; triangle < indices.length; triangle += 3) {
-    const corners = [key(indices[triangle]), key(indices[triangle + 1]), key(indices[triangle + 2])];
-    if (corners[0] === corners[1] || corners[1] === corners[2] || corners[0] === corners[2]) continue;
-    for (let side = 0; side < 3; side += 1) {
-      const edge = [corners[side], corners[(side + 1) % 3]].sort().join("|");
+    const a = corner[indices[triangle]], b = corner[indices[triangle + 1]], c = corner[indices[triangle + 2]];
+    if (a === b || b === c || a === c) continue;
+    for (const [from, to] of [[a, b], [b, c], [c, a]]) {
+      const edge = from < to ? from * places + to : to * places + from;
       uses.set(edge, (uses.get(edge) ?? 0) + 1);
     }
   }

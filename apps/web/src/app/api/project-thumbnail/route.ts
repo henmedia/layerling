@@ -1,3 +1,4 @@
+import { randomUUID } from "crypto";
 import { promises as fs } from "fs";
 import path from "path";
 import { NextResponse } from "next/server";
@@ -13,6 +14,29 @@ const MAX_THUMBNAIL_REQUEST_BYTES = Math.ceil((MAX_THUMBNAIL_BYTES * 4) / 3) + P
 // new ids. Past this total the oldest thumbnails are dropped; the dashboard
 // already falls back to the plain card when one is missing.
 const MAX_THUMBNAIL_DIR_BYTES = 256 * 1024 * 1024;
+const PNG_SIGNATURE = [137, 80, 78, 71, 13, 10, 26, 10];
+
+/**
+ * The request's text, read no further than MAX_THUMBNAIL_REQUEST_BYTES; null past it. Content-Length alone is no limit:
+ * a request sent in chunks declares none, and request.json() would hold all of it in memory first.
+ */
+async function limitedText(request: Request) {
+  const reader = request.body?.getReader();
+  if (!reader) return "";
+  const chunks: Uint8Array[] = [];
+  let total = 0;
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    total += value.byteLength;
+    if (total > MAX_THUMBNAIL_REQUEST_BYTES) {
+      await reader.cancel().catch(() => undefined);
+      return null;
+    }
+    chunks.push(value);
+  }
+  return Buffer.concat(chunks).toString("utf8");
+}
 
 function safeProjectId(projectId: string) {
   const clean = projectId.replace(/[^a-zA-Z0-9_-]/g, "");
@@ -101,7 +125,9 @@ export async function POST(request: Request) {
 
   let body: { dataUrl?: unknown; projectId?: unknown };
   try {
-    body = (await request.json()) as { dataUrl?: unknown; projectId?: unknown };
+    const text = await limitedText(request);
+    if (text === null) return NextResponse.json({ error: "Thumbnail image is too large" }, { status: 413 });
+    body = JSON.parse(text) as { dataUrl?: unknown; projectId?: unknown };
   } catch {
     return NextResponse.json({ error: "Invalid thumbnail request" }, { status: 400 });
   }
@@ -125,9 +151,21 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "Thumbnail image is too large" }, { status: 413 });
     }
 
+    const image = Buffer.from(encodedImage, "base64");
+    if (image.byteLength < PNG_SIGNATURE.length || PNG_SIGNATURE.some((value, index) => image[index] !== value)) {
+      return NextResponse.json({ error: "Invalid thumbnail image" }, { status: 400 });
+    }
+
     await fs.mkdir(THUMBNAIL_DIR, { recursive: true });
-    await fs.rm(filePath, { force: true });
-    await fs.writeFile(filePath, Buffer.from(encodedImage, "base64"));
+    // Written beside it and put in its place in one step: a picture asked for meanwhile is the old one, never missing or
+    // half written, and two pictures sent at once do not end up mixed.
+    const temporary = `${filePath}.${randomUUID()}.tmp`;
+    try {
+      await fs.writeFile(temporary, image);
+      await fs.rename(temporary, filePath);
+    } finally {
+      await fs.rm(temporary, { force: true }).catch(() => undefined);
+    }
     await pruneThumbnails(filePath).catch(() => undefined);
 
     return NextResponse.json({ version: Date.now() });

@@ -11,6 +11,9 @@ import {
   MIN_LID_LATCH_WIDTH,
   type LidLatchMeasures,
 } from "@/lib/lidLatch";
+import { MAX_LATCH_SPACING } from "@/lib/shapeSettingLimits";
+
+export { MAX_LATCH_SPACING } from "@/lib/shapeSettingLimits";
 
 /*
  * The latch as a shape of its own (Discussion #2063): the lid tool's clip latch, like those on a camera battery box, to
@@ -28,7 +31,6 @@ import {
 
 export type LatchPart = "both" | "pins" | "clip";
 export const LATCH_PARTS: readonly LatchPart[] = ["both", "pins", "clip"];
-export const MAX_LATCH_SPACING = 80;
 
 export function normalizeLatchPart(value: unknown): LatchPart {
   return value === "pins" || value === "clip" ? value : "both";

@@ -41,7 +41,39 @@ Træk i kuben for at dreje visningen rundt, ligesom at trække med højre musekn
 
 ### Visningsbjælken
 
-Ved venstre kant er en smal bjælke. Fra toppen:
+Ved venstre kant sidder en smal bjælke. Alle dens knapper oppefra og ned på én gang; knappen over tabellen udskriver tabellen på ét ark til at have ved computeren, eller gemmer den som PDF:
+
+{{print-table}}
+
+| | Knap | Hvad den gør | Tast |
+|---|---|---|---|
+| {{icon:house}} | {{ui:camera.home}} | Hele scenen i visningen | [[Home]] |
+| {{icon:crosshair}} | {{ui:camera.focusSelection}} | Zoomer til markeringen; uden markering hele scenen | [[F]] |
+| {{icon:plus}} | {{ui:camera.zoomIn}} | Zoomer et trin ind | [[+]] |
+| {{icon:minus}} | {{ui:camera.zoomOut}} | Zoomer et trin ud | [[−]] |
+| {{icon:rotate-3d}} | {{ui:camera.touchRotate}} | Én finger drejer visningen, også på en figur (kun berøringsskærme) |  |
+| {{icon:pointer}} | {{ui:camera.touchHandles.all}} | Hvilke håndtag en finger når: alle, flytning, størrelse, drejning eller ingen (kun berøringsskærme) |  |
+| {{icon:cuboid}} | {{ui:camera.orthographic}} | Flad visning uden perspektiv, eller tilbage | [[O]] |
+| {{icon:picture-in-picture-2}} | {{ui:camera.secondView}} | En anden visning i sit eget vindue |  |
+| {{icon:ViewScrollbarsIcon}} | {{ui:camera.showScrollbars}} | Rullepaneler, der skubber visningen |  |
+| {{icon:GridEyeIcon}} | {{ui:camera.hideWorkplane}} | Skjuler pladen med gitteret for at se nedefra |  |
+| {{icon:sliders-vertical}} | {{ui:detail.title}} | Hvor meget der tegnes omkring modellen: noter, mål, gitter og mere | [[V]] holdt nede viser alt |
+| {{icon:panels-top-left}} | {{ui:camera.placeWorkplane}} | Lægger arbejdsplanet på en flade | [[W]] |
+| {{icon:square-dashed-mouse-pointer}} | {{ui:camera.sketchFromFace}} | En skitse fra omridset af en flade, du klikker på |  |
+| {{icon:scan}} | {{ui:camera.sketchFromOutline}} | En skitse fra omridset af markeringen |  |
+| {{icon:scan-eye}} | {{ui:camera.lookOntoWorkplane}} | Drejer visningen lige ind på arbejdsplanet | [[P]] |
+| {{icon:eye}} | {{ui:camera.hideFaceWorkplane}} | Skjuler arbejdsplanet på en flade (kun mens det ligger på en) |  |
+| {{icon:arrow-down-to-line}} | {{ui:camera.resetWorkplane}} | Lægger arbejdsplanet tilbage på grundpladen (kun mens det ligger på en flade) | [[Alt]]+[[W]] |
+| {{icon:slice}} | {{ui:camera.sectionView}} | Skærer visningen op for at se ind |  |
+| {{icon:ruler-dimension-line}} | {{ui:camera.tapeTools}} | Måler mellem punkter og kanter |  |
+| {{icon:FramingSquareIcon}} | {{ui:camera.cornerRulerTool}} | Lægger en vinkel med skala mod et hjørne |  |
+| {{icon:ProtractorIcon}} | {{ui:camera.protractor}} | Måler en vinkel mellem punkter eller flader |  |
+| {{icon:ToolbarNoteIcon}} | {{ui:editor.tool.note}} | Sætter en note på designet | [[N]] |
+| {{icon:eye}} | {{ui:visibility.notes}} | Viser eller skjuler noterne og referencepunkterne | [[Shift]]+[[N]] |
+
+Nogle knapper står kun der, hvor de kan bruges: de to til fingre på en berøringsskærm, den anden visning på en computer, og øjet og pilen for arbejdsplanet, mens det ligger på en flade. Med {{ui:workspace.measureBar}} slået til står målebånd, vinkel, vinkelmåler og snitvisning i en bjælke for sig.
+
+Mere udførligt:
 
 - {{ui:camera.home}} bringer hele scenen tilbage i visningen. Tasten er [[Home]]; [[F]] gør det også, når intet er markeret.
 - {{ui:camera.focusSelection}} zoomer til markeringen ([[F]] eller [[Shift]]+[[F]]); med intet markeret bringer den hele scenen i visningen, som [[F]] gør.
@@ -120,12 +152,13 @@ Når et design rummer mere, end én plade kan printe, for eksempel en æske med 
 - En ny skitse på pladen begynder også på den aktive plade: skitsefladen viser den plade med legemerne på den, og det færdige legeme står der.
 - {{ui:plates.moveLeft}} og {{ui:plates.moveRight}} ændrer rækkefølgen, og legemerne følger med deres plade. {{ui:plates.remove}} fjerner den aktive plade; dens legemer kommer på den første plade samme sted.
 - {{ui:plates.arrange}} lægger de markerede legemer, eller alle, ud række for række på pladerne, de største først, 5 mm fra hinanden, og tilføjer plader, så længe der er brug for dem. Et legeme, der er større end en plade, bliver stående.
+  En markering starter på den plade, den står på, eller på den aktive plade, når den ligger på flere, og fortsætter på de følgende plader, aldrig tilbage på tidligere; hvad der ikke finder plads, bliver stående.
 - {{ui:plates.perRow}}, listen ved siden af, bestemmer, hvor mange plader der står i en række: otte plader kan stå som to rækker med fire. Næste række ligger foran, og legemerne flytter med deres plade. Fortryd tager kun legemernes flytning tilbage, ikke rækkerne; stil rækkerne tilbage i listen i stedet.
 - {{ui:plates.export}} skriver den aktive plade som 3MF med ét klik, under pladens navn og uanset hvad der er markeret. [[Shift]] og et klik åbner eksportvinduet med den plade valgt, til et andet format.
 - Med en valgt printer kontrolleres hvert legeme mod sin egen plade, og byggehøjden regnes fra det laveste legeme på den plade. En plade med et legeme, der ikke passer, viser sit tal med rødt.
 - I egenskaberne regnes X fra midten af legemets egen plade.
 
-Eksportvinduet tilbyder så {{ui:export.plates}}: alle plader i én fil, side om side som i designet; én fil pr. plade, samlet i en ZIP (STL, 3MF og OBJ); eller en enkelt plade, sat hvor den første plade er. En slicer åbner hver fil som én plade, så vil man printe pladerne efter hinanden, tager man filerne pr. plade. At flytte legemer mellem plader og fordele dem kan fortrydes; at tilføje, navngive, ordne og fjerne plader gemmes med designet, men fortrydes ikke.
+Eksportvinduet tilbyder så {{ui:export.plates}}: alle plader i én fil, side om side som i designet; én fil pr. plade, samlet i en ZIP (STL, 3MF og OBJ); eller en enkelt plade, sat hvor den første plade er. En slicer åbner hver fil som én plade, så vil man printe pladerne efter hinanden, tager man filerne pr. plade. I OrcaSlicer lægger “Arrange” i en 3MF med alle plader legemer, der ikke kan stå sammen på én plade, på hver sin plade. At flytte legemer mellem plader og fordele dem kan fortrydes; at tilføje, navngive, ordne og fjerne plader gemmes med designet, men fortrydes ikke.
 
 ## Gitter og snap
 
@@ -135,7 +168,7 @@ Et kort klik med den midterste museknap, uden at flytte musen, åbner menuen med
 > **Tip:** Stop med at dreje visningen når du sætter dele helt præcist sammen. Brug taltasterne til at gå til den lige visning fra top eller for og tryk [[O]] for den flade visning. Så ser du straks om to kanter virkelig flugter.
 ### Indstillingsvinduet
 
-Tandhjulet i titellinjen ({{ui:editor.workspaceSettings}}) åbner indstillingerne. Til venstre er ni områder: {{ui:workspace.appearance}}, {{ui:workspace.controls}}, {{ui:workspace.output}}, {{ui:workspace.ribbon}}, {{ui:workspace.measurement}}, {{ui:workspace.workplane}}, {{ui:workspace.shapeDefaults}}, {{ui:workspace.history}} og {{ui:backups.settingsTitle}}. En ændring gælder med det samme. {{ui:workspace.makeDefault}} nederst gemmer de aktuelle indstillinger som standard, så et nyt design starter med dem. En fil du åbner bringer sine egne indstillinger med; {{ui:workspace.useMyDefault}} ved siden af den lægger dine gemte farver, dit gitter og resten på det åbne design, mens enhederne bliver som de er. Står der en printer i din standard, kommer den med sin pladestørrelse; ellers beholder designet sin plade og sin printer. {{ui:workspace.close}} øverst til højre lukker vinduet. Det her gennemgår indstillingerne én for én.
+Tandhjulet i titellinjen ({{ui:editor.workspaceSettings}}) åbner indstillingerne. Til venstre er ni områder: {{ui:workspace.appearance}}, {{ui:workspace.controls}}, {{ui:workspace.output}}, {{ui:workspace.ribbon}}, {{ui:workspace.measurement}}, {{ui:workspace.workplane}}, {{ui:workspace.shapeDefaults}}, {{ui:workspace.history}} og {{ui:backups.settingsTitle}}. En ændring gælder med det samme. {{ui:workspace.makeDefault}} nederst gemmer de aktuelle indstillinger som standard, så et nyt design starter med dem. En fil du åbner bringer sine egne indstillinger med; {{ui:workspace.useMyDefault}} ved siden af den lægger dine gemte farver, dit gitter og resten på det åbne design, mens enhederne bliver som de er. Står der en printer i din standard, kommer den med sin pladestørrelse; ellers beholder designet sin plade og sin printer. {{ui:workspace.close}} øverst til højre lukker vinduet. Det her gennemgår indstillingerne én for én. På startsiden åbner {{ui:dashboard.settings}} øverst det samme vindue uden et design: der går hver ændring direkte ind i din standard for nye designs, og knapperne, der flytter indstillinger mellem et design og standarden, er udeladt. De områder, der hører til denne browser, f.eks. {{ui:backups.settingsTitle}}, er de samme begge steder.
 
 {{ui:profiles.title}} ovenover husker flere sæt indstillinger, for eksempel ét pr. printer. {{ui:profiles.save}} gemmer vinduets indstillinger under et navn, op til tolv i denne browser; {{ui:profiles.apply}} lægger dem på det åbne design ligesom {{ui:workspace.useMyDefault}}, inklusive printeren med dens plade og gribetrinnet. Indstillingsfilen tager dem med.
 
@@ -159,7 +192,9 @@ Tandhjulet i titellinjen ({{ui:editor.workspaceSettings}}) åbner indstillingern
 
 Det, du tager ud, mangler kun i båndet: kommandosøgningen ([[Ctrl]]+[[K]]) finder det stadig, og dets tast kører det stadig. Pilene ved en gruppe flytter den op eller ned på listen og dermed langs båndet; {{ui:workspace.ribbonResetOrder}} bringer den oprindelige rækkefølge tilbage. Pilene ved en knap flytter den på samme måde inden for dens gruppe. Hjælp bliver altid. Gruppen Former kan flyttes og tages ud som enhver anden gruppe; dens panel åbner stadig fra kommandosøgningen. Valget gemmes i denne browser og kommer med i filen fra {{ui:workspace.exportSettings}}. Det gælder 3D-editoren; skitsen har sin egen bjælke. Der står {{ui:editor.group.clipboard}} og {{ui:editor.group.history}} forrest, så længe de står før {{ui:editor.group.shapes}} i 3D-båndet; flyttet bag {{ui:editor.group.shapes}} bliver de bag {{ui:sketch.group.select}}.
 
-{{ui:workspace.ribbonFold}}, under {{ui:workspace.ribbonGroupShown}} i en gruppes liste, bestemmer, hvad gruppen gør, når vinduet ikke har plads til dem alle. {{ui:workspace.ribbonFoldAuto}} er standard: de mindst brugte grupper foldes sammen først. {{ui:workspace.ribbonFoldAlways}} holder gruppen foldet sammen i sin ene knap, også i et bredt vindue, så den fylder lidt og stadig er lige ved hånden. {{ui:workspace.ribbonFoldKeep}} lader den først folde sammen efter alle de andre. {{ui:workspace.ribbonResetOrder}} nulstiller også dette valg. {{ui:editor.section.mirrorPattern}}, {{ui:editor.section.splitShape}}, {{ui:editor.section.edgesWalls}} og {{ui:editor.section.surface}} er fire selvstændige grupper: hver kan flyttes, foldes sammen og tages ud for sig.
+{{ui:workspace.ribbonFold}}, under {{ui:workspace.ribbonGroupShown}} i en gruppes liste, bestemmer, hvad gruppen gør, når vinduet ikke har plads til dem alle. {{ui:workspace.ribbonFoldAuto}} er standard: de mindst brugte grupper foldes sammen først. {{ui:workspace.ribbonFoldAlways}} holder gruppen foldet sammen i sin ene knap, også i et bredt vindue, så den fylder lidt og stadig er lige ved hånden. {{ui:workspace.ribbonFoldKeep}} lader den først folde sammen efter alle de andre. {{ui:workspace.ribbonResetOrder}} nulstiller også dette valg. {{ui:editor.section.mirrorPattern}}, {{ui:editor.section.splitShape}}, {{ui:editor.section.edgesWalls}} og {{ui:editor.section.surface}} er fire selvstændige grupper: hver kan flyttes, foldes sammen og tages ud for sig. {{ui:workspace.ribbonFoldAll}} øverst i listen folder alle grupper sammen på én gang, så båndet forbliver kort, og hver gruppe åbner under musen; {{ui:workspace.ribbonUnfoldAll}} fortryder det.
+
+{{ui:favorites.title}} samler de værktøjer, du bruger mest, fra alle grupper ét sted. Højreklik på en knap i båndet eller en form i biblioteket og vælg {{ui:favorites.add}}; på en tablet holder du den i stedet nede et øjeblik. Stjernen ved en knap i listen ovenfor gør det samme. Favoritterne står som deres egen gruppe ved siden af {{ui:editor.group.file}}. Træk navnet ned i visningen, så svæver de over visningen som en bjælke ligesom målebjælken: den første knap folder den sammen, træk i den knap flytter den, og slippes den over båndet, vender den tilbage dertil. Grebet nederst til højre bestemmer, hvor mange knapper der står ved siden af hinanden, fra én kolonne til én række. Træk en favorit hen på en anden for at ændre rækkefølgen (på en tablet holder du den nede et øjeblik og flytter den så), eller højreklik på den. En favorit bliver, selv når du tager dens knap ud af dens egen gruppe. Alt gemmes i denne browser og kommer med i filen fra {{ui:workspace.exportSettings}}.
 
 ### Udseende: hurtig tilstand
 
@@ -223,6 +258,8 @@ Skitsevisningen har sine egne farver: {{ui:workspace.sketchBackground}} for vind
 
 {{ui:workspace.showStepNotices}}: efter et trin som en forening siger en kort besked ved siden af visningsterningen, hvad der skete, og tilbyder {{ui:shortcuts.undo}}. Slået fra bliver disse beskeder væk; beskeder, der vil have noget af dig eller melder et problem, vises stadig, og {{ui:editor.tool.undo}} i båndet nævner stadig trinnet, når du peger på det.
 
+{{ui:workspace.showHoverHints}}: de små skilte, der kommer frem, når musen hviler på en knap, et håndtag eller en pil. Slået fra bliver de væk overalt; spørgsmålstegnene og kommandosøgningen ([[Ctrl]]+[[K]]) forklarer stadig værktøjerne. Når de er slået fra, beholder {{ui:workspace.hoverHintsOffOnWorkplaneOnly}} nedenunder teksterne i båndet, visningslinjen og vinduerne og fjerner dem kun over 3D-visningen og skitsen.
+
 {{ui:workspace.viewCubeKeepsTurn}}: et klik på Top eller Bund på visningsterningen, eller tasterne 5 og 6, ser lige ned eller op og beholder visningen drejet, som den står, rundet til nærmeste kvarte omgang. Så du på pladen fra højre, bliver højre side nederst. Slået fra, som fra start, er forsiden altid nederst.
 
 {{ui:workspace.startView}} bestemmer den vinkel, et nyt design åbner i, og som {{ui:camera.home}} vender tilbage til. Drej og zoom visningen, som du kan lide den, og klik så {{ui:workspace.startViewUseCurrent}}; {{ui:workspace.startViewStandard}} giver den sædvanlige visning forfra til højre igen. Det gælder alle designs i denne browser. Et design, du åbner igen, åbner stadig, som du forlod det.
@@ -259,7 +296,7 @@ Er gitteret forsvundet, for eksempel fordi en farve blev sat til pladens farve, 
 
 ### Formstandarder
 
-Under {{ui:workspace.shapeDefaults}} vælger du en form med {{ui:workspace.shape}} og sætter, hvordan den starter, når du tilføjer den: dens bredde, længde og højde. {{ui:workspace.useAppDefaults}} fører formen tilbage til den, appen starter den med. Former med egne indstillinger viser dem under {{ui:workspace.shapeDetails}}. Værdierne gælder nye former, ikke dem der allerede er på pladen. {{ui:workspace.customLimit}} sætter en grænse af din egen for, hvor store håndtagene og egenskaberne må gøre den form; står feltet tomt, bliver de sædvanlige grænser ved.
+Under {{ui:workspace.shapeDefaults}} vælger du en form med {{ui:workspace.shape}} og sætter, hvordan den starter, når du tilføjer den: dens farve, bredde, længde og højde. Farven er den samme, som {{ui:inspector.saveDefaults}} gemmer i formens egenskaber. {{ui:workspace.useAppDefaults}} fører formen tilbage til den, appen starter den med. Former med egne indstillinger viser dem under {{ui:workspace.shapeDetails}}. Værdierne gælder nye former, ikke dem der allerede er på pladen. {{ui:workspace.customLimit}} sætter en grænse af din egen for, hvor store håndtagene og egenskaberne må gøre den form; står feltet tomt, bliver de sædvanlige grænser ved.
 
 ### Gemt historik
 

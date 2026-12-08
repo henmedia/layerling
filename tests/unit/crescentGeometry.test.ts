@@ -159,4 +159,39 @@ describe("crescent geometry", () => {
       quality: 24,
     });
   });
+
+  // A crescent 1 mm wide got the smallest thickness of 1 mm, all of its width: the inner circle had no radius and
+  // every point was NaN. Narrower still, the thickness was more than the width and the crescent lay inside out.
+  it("keeps the thickness below the width of a very narrow crescent", () => {
+    for (const width of [1, 0.8, 0.3]) {
+      for (const crescentThickness of [undefined, 0.5, 1, 14]) {
+        expect(normalizeCrescentThickness(crescentThickness, width)).toBeCloseTo(width * 0.85, 9);
+        for (const crescentTipFillet of [0, 0.5]) {
+          const geometry = createCrescentGeometry({ width, depth: 1, height: 10, crescentThickness, crescentTipFillet });
+          const position = geometry.getAttribute("position");
+          expect(Array.from(position.array as ArrayLike<number>).every(Number.isFinite)).toBe(true);
+          expect(signedVolume(position)).toBeGreaterThan(0);
+          expect(directedEdgesPaired(position)).toBe(true);
+          // A rounded horn takes a little off the width.
+          if (!crescentTipFillet) expect((geometry.boundingBox?.max.x ?? 0) - (geometry.boundingBox?.min.x ?? 0)).toBeCloseTo(width, 4);
+        }
+      }
+    }
+    expect(normalizeCrescentThickness(14, 0.01)).toBeCloseTo(0.0085, 9);
+    expect(normalizeCrescentThickness(14, 0)).toBeCloseTo(0.0085, 9);
+    // 1 mm wide and deep, 10 high, thickness 0.85: measured 7.5514 mm3.
+    expect(signedVolume(createCrescentGeometry({ width: 1, depth: 1, height: 10, crescentTipFillet: 0 }).getAttribute("position"))).toBeCloseTo(7.5514, 3);
+  });
+
+  it("leaves the thickness of every crescent from 1 / 0.85 mm of width as it was", () => {
+    const before = (value: number | undefined, width: number) => {
+      const largest = Math.max(1, width * 0.85);
+      return Math.min(largest, Math.max(1, Number.isFinite(value) ? (value as number) : width * 0.35));
+    };
+    for (const width of [1.177, 1.18, 1.5, 2, 3.99, 4, 10, 40, 160]) {
+      for (const value of [undefined, -5, 0.2, 0.5, 1, 1.2, 3, 14, 500]) {
+        expect(normalizeCrescentThickness(value, width)).toBe(before(value, width));
+      }
+    }
+  });
 });

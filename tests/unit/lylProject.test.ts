@@ -301,7 +301,28 @@ describe("layerling .lyl project packages", () => {
     await expect(importLylProject(await exportLylProject(input([broken])))).rejects.toThrow(/inset/);
   });
 
-  it("keeps the side of a swept section that runs along the path, and refuses another word (#732)", async () => {
+  it("opens a project whose sketch has a line without its point, and leaves that line out (#2259)", async () => {
+    const plate = shape("mesh", "plate", {
+      name: "Sketch extrusion",
+      sketchOperation: "extrude",
+      sketchProfile: {
+        points: [{ id: "p1", x: 0, z: 0 }, { id: "p2", x: 40, z: 0 }, { id: "p3", x: 40, z: 30 }],
+        segments: [
+          { id: "s1", startId: "p1", endId: "p2", kind: "line" },
+          { id: "s2", startId: "p2", endId: "p3", kind: "line" },
+          { id: "s3", startId: "p3", endId: "p1", kind: "line" },
+          // What the editor saved after a click on a locked line: a start that was never added.
+          { id: "s4", startId: "gone", endId: "p2", kind: "line" },
+        ],
+      },
+      importedMesh: { positions: [0, 0, 0, 1, 0, 0, 0, 1, 0], baseWidth: 40, baseDepth: 30, baseHeight: 3, triangleCount: 1, sourceFormat: "json" },
+    });
+    const restored = await importLylProject(await exportLylProject(input([plate])));
+    expect(restored.shapes[0].sketchProfile?.points).toHaveLength(3);
+    expect(restored.shapes[0].sketchProfile?.segments.map((segment) => segment.id)).toEqual(["s1", "s2", "s3"]);
+  });
+
+  it("keeps the side of a swept section on the path (#732) and its end size (#2263), and refuses what is neither", async () => {
     const sweep = shape("mesh", "rail", {
       name: "Sketch sweep",
       sketchOperation: "sweep",
@@ -322,6 +343,12 @@ describe("layerling .lyl project packages", () => {
     expect((await importLylProject(await exportLylProject(input([middle])))).shapes[0].sketchProfile?.sweepAnchor).toBeUndefined();
     const broken = { ...sweep, sketchProfile: { ...sweep.sketchProfile!, sweepAnchor: "top" as never } };
     await expect(importLylProject(await exportLylProject(input([broken])))).rejects.toThrow(/sweepAnchor/);
+    const horn = { ...sweep, sketchProfile: { ...sweep.sketchProfile!, sweepEndSize: 30 } };
+    expect((await importLylProject(await exportLylProject(input([horn])))).shapes[0].sketchProfile?.sweepEndSize).toBe(30);
+    const same = { ...sweep, sketchProfile: { ...sweep.sketchProfile!, sweepEndSize: 100 } };
+    expect((await importLylProject(await exportLylProject(input([same])))).shapes[0].sketchProfile?.sweepEndSize).toBeUndefined();
+    const huge = { ...sweep, sketchProfile: { ...sweep.sketchProfile!, sweepEndSize: 900 } };
+    await expect(importLylProject(await exportLylProject(input([huge])))).rejects.toThrow(/sweepEndSize/);
   });
 
   it("preserves nested groups, holes, intersection metadata, edge history, B-Rep, and undo/redo", async () => {

@@ -1,3 +1,5 @@
+import { cornerTriangles, type CornerTriangles } from "@/lib/cornerTriangles";
+
 type Vec = { x: number; y: number; z: number };
 
 /** The axis of a round face: a point on it (half way along the face), its direction and the radius. */
@@ -26,7 +28,14 @@ const SAME_FACET = Math.cos((1 * Math.PI) / 180);
 export function roundFaceTriangles(positions: ArrayLike<number>, hitTriangle: number): { triangles: number[]; axis: RoundFaceAxis } | null {
   const triangleCount = Math.floor(positions.length / 9);
   if (hitTriangle < 0 || hitTriangle >= triangleCount) return null;
+  return roundFaceFromGraph(roundFaceGraph(positions), positions, hitTriangle);
+}
 
+/** What every search for a round face on the same triangles needs: their normals, their areas and which meet at each corner. */
+type RoundFaceGraph = { normals: Float64Array; areas: Float64Array; corners: CornerTriangles };
+
+function roundFaceGraph(positions: ArrayLike<number>): RoundFaceGraph {
+  const triangleCount = Math.floor(positions.length / 9);
   const normals = new Float64Array(triangleCount * 3);
   const areas = new Float64Array(triangleCount);
   let extent = 1;
@@ -57,89 +66,350 @@ export function roundFaceTriangles(positions: ArrayLike<number>, hitTriangle: nu
       }
     }
   }
-  if (!(areas[hitTriangle] > 0)) return null;
   extent = Math.max(extent, high[0] - low[0], high[1] - low[1], high[2] - low[2]);
   // Corners closer than this count as one; the mesh stores float32 positions.
   const weld = extent * 1e-6;
-  const cornerKey = (triangle: number, corner: number) => {
-    const o = triangle * 9 + corner * 3;
-    return `${Math.round(positions[o] / weld)},${Math.round(positions[o + 1] / weld)},${Math.round(positions[o + 2] / weld)}`;
-  };
-  const trianglesAtCorner = new Map<string, number[]>();
-  for (let triangle = 0; triangle < triangleCount; triangle += 1) {
-    if (!(areas[triangle] > 0)) continue;
-    for (let corner = 0; corner < 3; corner += 1) {
-      const key = cornerKey(triangle, corner);
-      const list = trianglesAtCorner.get(key);
-      if (list) list.push(triangle);
-      else trianglesAtCorner.set(key, [triangle]);
-    }
-  }
-  const neighbours = (triangle: number) => {
-    const found = new Set<number>();
-    for (let corner = 0; corner < 3; corner += 1) {
-      trianglesAtCorner.get(cornerKey(triangle, corner))?.forEach((other) => { if (other !== triangle) found.add(other); });
-    }
-    return found;
-  };
+  return { normals, areas, corners: cornerTriangles(positions, triangleCount, weld, (triangle) => areas[triangle] > 0) };
+}
+
+/** Normals as good as the same: the triangles of one flat face, whatever the last bits of their normals say. */
+const ONE_PLANE = 1 - 1e-10;
+/** Neighbours that turn this nearly alike are equally good first guesses of the axis; which one is met first depends on the triangle the search started on. */
+const SEED_TIE = 1e-9;
+
+/** The list the floods of one search mark their triangles in, used again from try to try: `mark[triangle] === stamp` is "seen in this flood". */
+type FloodMarks = { mark: Int32Array; stamp: number };
+
+/**
+ * roundFaceTriangles on a graph made once: the facets nearest a point are tried one after the other on the same triangles.
+ *
+ * The neighbours of a triangle are read straight from the lists of the graph, in the order a Set of them had (a triangle
+ * met twice changes nothing), and what a flood has seen is marked in one list of numbers; a Set per triangle and one per
+ * flood took most of the time on a large flat face.
+ *
+ * `flatMiss`, when given, is told the triangles of a flat face no triangle of which leads to a round face, so a search
+ * by a point need not flood that face again from each of its triangles. That is said only when it holds whichever
+ * triangle the search starts on: the strip is one plane (ONE_PLANE, not merely SAME_FACET, which a slow curve passes
+ * step by step), and either no neighbour turns little enough to begin a round face, or every neighbour that could be
+ * taken for the first guess - which of several equally good ones is taken depends on where the search starts - fails.
+ */
+function roundFaceFromGraph(graph: RoundFaceGraph, positions: ArrayLike<number>, hitTriangle: number, marks?: FloodMarks, flatMiss?: { strip: number[] | null }): { triangles: number[]; axis: RoundFaceAxis } | null {
+  const { normals, areas } = graph;
+  if (!(areas[hitTriangle] > 0)) return null;
+  const { cornerId, start, around } = graph.corners;
+  const seen = marks ?? { mark: new Int32Array(areas.length), stamp: 0 };
+  const mark = seen.mark;
   const dot = (a: number, b: number) =>
     normals[a * 3] * normals[b * 3] + normals[a * 3 + 1] * normals[b * 3 + 1] + normals[a * 3 + 2] * normals[b * 3 + 2];
 
   // The first guess of the axis comes from the neighbour that turns least, so a
   // chamfer at the rim (a bigger turn) does not set it.
-  const strip = new Set<number>([hitTriangle]);
+  let stamp = (seen.stamp += 1);
+  const strip = [hitTriangle];
+  mark[hitTriangle] = stamp;
+  let onePlane = true;
   const stripQueue = [hitTriangle];
   while (stripQueue.length) {
     const triangle = stripQueue.pop() as number;
-    neighbours(triangle).forEach((other) => {
-      if (!strip.has(other) && dot(other, hitTriangle) >= SAME_FACET) {
-        strip.add(other);
+    for (let corner = 0; corner < 3; corner += 1) {
+      const id = cornerId[triangle * 3 + corner];
+      for (let at = start[id]; at < start[id + 1]; at += 1) {
+        const other = around[at];
+        if (mark[other] === stamp) continue;
+        const turn = dot(other, hitTriangle);
+        if (turn < SAME_FACET) continue;
+        if (turn < ONE_PLANE) onePlane = false;
+        mark[other] = stamp;
+        strip.push(other);
         stripQueue.push(other);
       }
-    });
+    }
   }
   let seed = -1;
   let seedDot = -Infinity;
-  strip.forEach((triangle) => {
-    neighbours(triangle).forEach((other) => {
-      const turn = dot(other, hitTriangle);
-      if (turn < SAME_FACET && turn >= MAX_FACET_TURN && turn > seedDot) {
-        seed = other;
-        seedDot = turn;
+  for (const triangle of strip) {
+    for (let corner = 0; corner < 3; corner += 1) {
+      const id = cornerId[triangle * 3 + corner];
+      for (let at = start[id]; at < start[id + 1]; at += 1) {
+        const other = around[at];
+        const turn = dot(other, hitTriangle);
+        if (turn < SAME_FACET && turn >= MAX_FACET_TURN && turn > seedDot) {
+          seed = other;
+          seedDot = turn;
+        }
       }
-    });
-  });
-  if (seed < 0) return null;
-  let axis = normalize(cross(normalAt(normals, hitTriangle), normalAt(normals, seed)));
-  if (!axis) return null;
+    }
+  }
+  if (seed < 0) {
+    if (flatMiss && onePlane) flatMiss.strip = strip;
+    return null;
+  }
 
   const grow = (direction: Vec) => {
     const square = (triangle: number) => Math.abs(normals[triangle * 3] * direction.x + normals[triangle * 3 + 1] * direction.y + normals[triangle * 3 + 2] * direction.z) <= MAX_AXIS_LEAN;
-    const region = new Set<number>([hitTriangle]);
+    stamp = seen.stamp += 1;
+    const region = [hitTriangle];
+    mark[hitTriangle] = stamp;
     const queue = [hitTriangle];
     while (queue.length) {
       const triangle = queue.pop() as number;
-      neighbours(triangle).forEach((other) => {
-        if (region.has(other) || dot(other, triangle) < MAX_FACET_TURN || !square(other)) return;
-        region.add(other);
+      for (let corner = 0; corner < 3; corner += 1) {
+        const id = cornerId[triangle * 3 + corner];
+        for (let at = start[id]; at < start[id + 1]; at += 1) {
+          const other = around[at];
+          if (mark[other] === stamp || dot(other, triangle) < MAX_FACET_TURN || !square(other)) continue;
+          mark[other] = stamp;
+          region.push(other);
+          queue.push(other);
+        }
+      }
+    }
+    return region;
+  };
+
+  const asRound = (triangles: number[], axis: Vec) => {
+    const circle = fitCircle(positions, triangles, axis);
+    if (!circle) return null;
+    if (widestFacetSpan(positions, normals, triangles, circle) > MAX_FACET_SPAN) return null;
+    // Two flat strips give only three corners across the axis, and any three corners lie on a circle: a flat face beside a
+    // chamfer, or a squashed four- to six-sided prism, was taken for a round wall (Discussion #2338).
+    if (distinctFacets(normals, triangles) < 3) return null;
+    return { triangles, axis: circle };
+  };
+
+  /**
+   * The round part the click is on, without the flat faces that run on from it without a bend: the straight sides of a
+   * capsule, the faces of a box beside a rounded edge (Discussion #2497). They stand square to the axis as the round
+   * part does and were grown into it, so its corners lay on no circle.
+   *
+   * The face is cut into flat strips, each a run of joined triangles of one direction. Where two strips meet, how far
+   * their normals turn against how wide they are across the axis gives the radius the face has there: on a round part
+   * the same at every seam, whether its facets are wide or narrow, but far larger where a flat face runs on. From the
+   * strip clicked on, strips are taken in across seams of about the radius at its own seam that curves most, so the
+   * far end of a capsule, past its straight sides, is not taken along; what is left out has to run on as a tangent.
+   */
+  const roundPartOf = (triangles: number[], axis: Vec) => {
+    const inFace = new Set(triangles);
+    const stripOf = new Map<number, number>();
+    const stripNormals: Vec[] = [];
+    const widths: number[] = [];
+    // The middle of each strip across the axis, as a point on its plane.
+    const middles: Vec[] = [];
+    const members: number[][] = [];
+    for (const first of triangles) {
+      if (stripOf.has(first)) continue;
+      const strip = members.length;
+      const normal = normalAt(normals, first);
+      const side = cross(axis, normal);
+      let low = Infinity;
+      let high = -Infinity;
+      const list = [first];
+      stripOf.set(first, strip);
+      for (let next = 0; next < list.length; next += 1) {
+        const triangle = list[next];
+        for (let corner = 0; corner < 3; corner += 1) {
+          const o = triangle * 9 + corner * 3;
+          const across = positions[o] * side.x + positions[o + 1] * side.y + positions[o + 2] * side.z;
+          low = Math.min(low, across);
+          high = Math.max(high, across);
+          const id = cornerId[triangle * 3 + corner];
+          for (let at = start[id]; at < start[id + 1]; at += 1) {
+            const other = around[at];
+            if (stripOf.has(other) || !inFace.has(other)) continue;
+            if (normals[other * 3] * normal.x + normals[other * 3 + 1] * normal.y + normals[other * 3 + 2] * normal.z < STRIP_PLANE) continue;
+            stripOf.set(other, strip);
+            list.push(other);
+          }
+        }
+      }
+      stripNormals.push(normal);
+      widths.push(high - low);
+      const o = first * 9;
+      const shift = (low + high) / 2 - (positions[o] * side.x + positions[o + 1] * side.y + positions[o + 2] * side.z);
+      middles.push({ x: positions[o] + shift * side.x, y: positions[o + 1] + shift * side.y, z: positions[o + 2] + shift * side.z });
+      members.push(list);
+    }
+    if (members.length < 3) return null;
+    // The seams between strips, with the radius the face has there.
+    const seams = members.map(() => new Map<number, number>());
+    // The corners the two strips of a seam share, by where their numbers start in `positions`.
+    const seamCorners = members.map(() => new Map<number, number[]>());
+    // The welded corners already counted for a seam: a corner many triangles share is one corner (Antigravity on #2497).
+    const seamCornerIds = members.map(() => new Map<number, Set<number>>());
+    members.forEach((list, strip) => {
+      for (const triangle of list) {
+        for (let corner = 0; corner < 3; corner += 1) {
+          const id = cornerId[triangle * 3 + corner];
+          for (let at = start[id]; at < start[id + 1]; at += 1) {
+            const other = stripOf.get(around[at]);
+            if (other === undefined || other === strip) continue;
+            const shared = seamCorners[strip].get(other);
+            if (shared) {
+              const ids = seamCornerIds[strip].get(other) as Set<number>;
+              if (shared.length < MAX_SEAM_CORNERS && !ids.has(id)) {
+                ids.add(id);
+                shared.push(triangle * 9 + corner * 3);
+              }
+              continue;
+            }
+            seamCorners[strip].set(other, [triangle * 9 + corner * 3]);
+            seamCornerIds[strip].set(other, new Set([id]));
+            if (seams[strip].has(other)) continue;
+            const a = stripNormals[strip];
+            const b = stripNormals[other];
+            const turn = Math.acos(Math.min(1, Math.max(-1, a.x * b.x + a.y * b.y + a.z * b.z)));
+            const radius = turn > 1e-9 ? (widths[strip] + widths[other]) / (4 * Math.sin(turn / 2)) : Infinity;
+            seams[strip].set(other, radius);
+            seams[other].set(strip, radius);
+          }
+        }
+      }
+    });
+    const own = stripOf.get(hitTriangle);
+    if (own === undefined) return null;
+    // The radius at each strip's most curved seam: on a round part about the same for every strip.
+    const tightest = seams.map((list) => Math.min(...list.values()));
+    const reference = tightest[own];
+    if (!Number.isFinite(reference) || !(reference > 0)) return null;
+    const near = (radius: number) => radius <= reference * SEAM_RADIUS_SPREAD && radius >= reference / SEAM_RADIUS_SPREAD;
+    const taken = new Set([own]);
+    const queue = [own];
+    while (queue.length) {
+      const strip = queue.pop() as number;
+      seams[strip].forEach((radius, other) => {
+        // A straight side has two seams alike to the facets beside it, but those curve far more at their other seam: it
+        // and the two facets lie on a circle, as every isosceles trapezoid does, and were taken for a round face.
+        if (taken.has(other) || !near(radius) || !near(tightest[other])) return;
+        taken.add(other);
         queue.push(other);
       });
     }
-    return [...region];
+    if (taken.size === members.length) return null;
+    const fit = () => {
+      const part = [...taken].flatMap((strip) => members[strip]);
+      const refined = leastNormalDirection(normals, areas, part, axis);
+      return refined ? asRound(part, refined) : null;
+    };
+    let found = fit();
+    if (!found) return null;
+    // A facet of the same round part may have been left out, its seam narrowed by a notch or a cut: one whose corners
+    // all lie on the circle found belongs to it (Antigravity on #2497). It is no wider than the facet beside it, and as a
+    // chord its normal points straight away from the axis at its middle; a flat face that runs on as a tangent, however
+    // narrow, does so only at its edge, and leans off by half its own turn at its middle.
+    for (let pass = 0; pass < members.length; pass += 1) {
+      const circle = found.axis;
+      const tolerance = Math.max(ON_CIRCLE_FLOOR, circle.radius * ON_CIRCLE_SHARE);
+      const chordLike = (strip: number) => {
+        const { point, direction } = circle;
+        const m = middles[strip];
+        const n = stripNormals[strip];
+        const dx = m.x - point.x;
+        const dy = m.y - point.y;
+        const dz = m.z - point.z;
+        const along = dx * direction.x + dy * direction.y + dz * direction.z;
+        const out = normalize({ x: dx - along * direction.x, y: dy - along * direction.y, z: dz - along * direction.z });
+        const lean = n.x * direction.x + n.y * direction.y + n.z * direction.z;
+        const across = normalize({ x: n.x - lean * direction.x, y: n.y - lean * direction.y, z: n.z - lean * direction.z });
+        if (!out || !across) return false;
+        const off = Math.acos(Math.min(1, Math.abs(out.x * across.x + out.y * across.y + out.z * across.z)));
+        const halfOwn = Math.asin(Math.min(1, widths[strip] / (2 * circle.radius)));
+        return off <= Math.max(TANGENT_FLOOR, halfOwn * MIDDLE_SLACK);
+      };
+      const onCircle = (strip: number) => chordLike(strip) && members[strip].every((triangle) => {
+        for (let corner = 0; corner < 9; corner += 3) {
+          const o = triangle * 9 + corner;
+          if (Math.abs(distanceToAxis(circle, { x: positions[o], y: positions[o + 1], z: positions[o + 2] }) - circle.radius) > tolerance) return false;
+        }
+        return true;
+      });
+      const joining = new Set<number>();
+      for (const strip of taken) {
+        for (const other of seamCorners[strip].keys()) {
+          if (!taken.has(other) && widths[other] <= widths[strip] * ABSORB_WIDTH && onCircle(other)) joining.add(other);
+        }
+      }
+      if (joining.size === 0 || taken.size + joining.size === members.length) break;
+      joining.forEach((strip) => taken.add(strip));
+      found = fit();
+      if (!found) return null;
+    }
+    // What is left out must run on from the round part as a tangent, as a straight side touches the end of a capsule:
+    // at a corner the two share, its normal points straight away from the axis; the corner on the line where they touch
+    // counts, not one a sliver beside it has (Antigravity on #2497). Beside a piece of an ellipse the next facet is a
+    // chord of a flatter curve and leans off by a part of a facet's turn; a chamfer at another angle leans off further.
+    const { point: centre, direction, radius } = found.axis;
+    for (const strip of taken) {
+      for (const [other, corners] of seamCorners[strip]) {
+        if (taken.has(other)) continue;
+        const normal = stripNormals[other];
+        const lean = normal.x * direction.x + normal.y * direction.y + normal.z * direction.z;
+        const across = normalize({ x: normal.x - lean * direction.x, y: normal.y - lean * direction.y, z: normal.z - lean * direction.z });
+        if (!across) return null;
+        let off = Infinity;
+        for (const at of corners) {
+          const dx = positions[at] - centre.x;
+          const dy = positions[at + 1] - centre.y;
+          const dz = positions[at + 2] - centre.z;
+          const along = dx * direction.x + dy * direction.y + dz * direction.z;
+          const out = normalize({ x: dx - along * direction.x, y: dy - along * direction.y, z: dz - along * direction.z });
+          if (out) off = Math.min(off, Math.acos(Math.min(1, Math.abs(out.x * across.x + out.y * across.y + out.z * across.z))));
+        }
+        // Half the turn of the facet beside it, on the circle found: how far a chord leans off a tangent.
+        const halfFacet = Math.asin(Math.min(1, widths[strip] / (2 * radius)));
+        if (!(off <= Math.max(TANGENT_FLOOR, Math.min(halfFacet * TANGENT_SLACK, TANGENT_CAP)))) return null;
+        // A face no wider than a facet that bends on beyond it at about the same radius is the next facet of a curve
+        // that flattens, as round an ellipse, which may happen to touch the circle found; a straight side is wider, or
+        // runs on into a face of a far larger radius (Antigravity on #2497).
+        // A flat side turns from the facet beside it by just that facet's half turn, a chord of a flatter curve by more;
+        // the rounded corners of a box with a short flat wall between them were taken for such a curve (Antigravity on
+        // #2497).
+        const a = stripNormals[strip];
+        const b = stripNormals[other];
+        const turn = Math.acos(Math.min(1, Math.max(-1, a.x * b.x + a.y * b.y + a.z * b.z)));
+        if (widths[other] <= widths[strip] * FACET_LIKE && turn > halfFacet * PAST_TANGENT) {
+          for (const [beyond, seam] of seams[other]) {
+            if (!taken.has(beyond) && seam <= radius * CURVES_ON) return null;
+          }
+        }
+      }
+    }
+    return found;
   };
 
-  // Grow, refit the direction from every normal of the face, grow again with it.
-  let triangles = grow(axis);
-  for (let pass = 0; pass < 2; pass += 1) {
-    const refined = leastNormalDirection(normals, areas, triangles, axis);
-    if (!refined) return null;
-    axis = refined;
-    triangles = grow(axis);
+  const fromSeed = (first: number) => {
+    let axis = normalize(cross(normalAt(normals, hitTriangle), normalAt(normals, first)));
+    if (!axis) return null;
+    // Grow, refit the direction from every normal of the face, grow again with it.
+    let triangles = grow(axis);
+    for (let pass = 0; pass < 2; pass += 1) {
+      const refined = leastNormalDirection(normals, areas, triangles, axis);
+      if (!refined) return null;
+      axis = refined;
+      triangles = grow(axis);
+    }
+    return asRound(triangles, axis) ?? roundPartOf(triangles, axis);
+  };
+
+  const found = fromSeed(seed);
+  if (found || !flatMiss || !onePlane) return found;
+  // A flat face that failed with this first guess. Started on another of its triangles, the search may meet another
+  // neighbour first that turns just as little - the chamfer on another side - and that one may lead somewhere.
+  const failed = [seed];
+  for (const triangle of strip) {
+    for (let corner = 0; corner < 3; corner += 1) {
+      const id = cornerId[triangle * 3 + corner];
+      for (let at = start[id]; at < start[id + 1]; at += 1) {
+        const other = around[at];
+        const turn = dot(other, hitTriangle);
+        if (turn >= SAME_FACET || turn < seedDot - SEED_TIE) continue;
+        if (failed.some((tried) => dot(tried, other) >= ONE_PLANE)) continue;
+        if (fromSeed(other)) return null;
+        failed.push(other);
+      }
+    }
   }
-  const circle = fitCircle(positions, triangles, axis);
-  if (!circle) return null;
-  if (widestFacetSpan(positions, normals, triangles, circle) > MAX_FACET_SPAN) return null;
-  return { triangles, axis: circle };
+  flatMiss.strip = strip;
+  return null;
 }
 
 /**
@@ -182,6 +452,64 @@ function widestFacetSpan(positions: ArrayLike<number>, normals: Float64Array, tr
     }
   }
   return strips.reduce((widest, strip) => Math.max(widest, strip.high - strip.low), 0);
+}
+
+/**
+ * How much the radius at a seam between two strips may differ from the radius at the clicked strip's most curved seam
+ * for both to belong to one round face. A flat face running on from a round part without a bend gives a seam of a far
+ * larger radius, already when it is a third of a facet wide.
+ */
+const SEAM_RADIUS_SPREAD = 1.3;
+
+/**
+ * How far the normal of a face left out beside a round part may lean off the way straight out from its axis, as a share
+ * of half the turn of the facet beside it: a straight side runs on as a tangent, at nothing, while the next facet of an
+ * ellipse leans off as a chord does. Never more than TANGENT_CAP: beside the coarse facets at the tip of an ellipse a
+ * lean of a degree is a small share of them. TANGENT_FLOOR covers the rounding of float32 positions.
+ */
+const TANGENT_SLACK = 0.15;
+const TANGENT_CAP = (0.1 * Math.PI) / 180;
+const TANGENT_FLOOR = (0.02 * Math.PI) / 180;
+
+/** At most this many corners are kept of a seam, to find the one on the line where two strips touch. */
+const MAX_SEAM_CORNERS = 16;
+
+/** How far a corner may lie off the circle found to count as on it: a share of its radius, at least ON_CIRCLE_FLOOR. */
+const ON_CIRCLE_SHARE = 2e-3;
+const ON_CIRCLE_FLOOR = 1e-3;
+
+/**
+ * A face left out beside a round part at most this many times as wide as the facet beside it, that bends on beyond at
+ * no more than CURVES_ON times the radius found, is a facet of a flattening curve, not a straight side.
+ */
+const FACET_LIKE = 1.5;
+/** How much further than a tangent a face left out has to turn before it can be a chord of a flattening curve. */
+const PAST_TANGENT = 1.2;
+/** A strip left out joins the round part only if it is no wider than this times the facet beside it. */
+const ABSORB_WIDTH = 1.1;
+/**
+ * How far, as a share of half its own turn, a facet's normal may lean off the axis's radial direction at its middle. A
+ * flat face that runs on as a tangent leans off by all of it, a chamfer by more; a fan triangle of an exact cylinder cut
+ * by a notch, whose middle across lies off its chord's, by up to two thirds (Antigravity on #2497).
+ */
+const MIDDLE_SLACK = 0.85;
+const CURVES_ON = 3;
+
+/**
+ * Triangles turned less than this from each other are one strip when the round part is looked for. Tighter than
+ * SAME_FACET: a fine round end touches its straight side with facets turned less than a degree (Antigravity on #2497).
+ */
+const STRIP_PLANE = Math.cos((0.2 * Math.PI) / 180);
+
+/** How many flat strips of different direction the triangles make up. */
+function distinctFacets(normals: Float64Array, triangles: number[]) {
+  const seen: Vec[] = [];
+  for (const triangle of triangles) {
+    const normal = normalAt(normals, triangle);
+    if (!seen.some((entry) => entry.x * normal.x + entry.y * normal.y + entry.z * normal.z >= SAME_FACET)) seen.push(normal);
+    if (seen.length >= 3) break;
+  }
+  return seen.length;
 }
 
 function normalAt(normals: Float64Array, triangle: number): Vec {
@@ -353,14 +681,22 @@ export function roundFaceNear(mesh: { vertices: readonly (readonly number[])[]; 
     return { triangle, distance: cx * cx + cy * cy + cz * cz };
   });
   distances.sort((a, b) => a.distance - b.distance);
-  const tried = new Set<number>();
+  const tried = new Uint8Array(mesh.faces.length);
+  // Normals and neighbours once for all the tries: each try built them anew, up to 400 times over the whole mesh.
+  const graph = roundFaceGraph(positions);
+  const marks: FloodMarks = { mark: new Int32Array(mesh.faces.length), stamp: 0 };
+  const flatMiss: { strip: number[] | null } = { strip: null };
   for (const { triangle } of distances.slice(0, NEAR_TRIES)) {
-    if (tried.has(triangle)) continue;
-    const round = roundFaceTriangles(positions, triangle);
+    if (tried[triangle]) continue;
+    flatMiss.strip = null;
+    const round = roundFaceFromGraph(graph, positions, triangle, marks, flatMiss);
     // Only a round face the point belongs to: on its wall, inside it or on its axis, not one across the part.
     if (round && distanceToAxis(round.axis, point) <= round.axis.radius + Math.max(1, round.axis.radius * 0.5)) return round.axis;
-    round?.triangles.forEach((member) => tried.add(member));
-    tried.add(triangle);
+    round?.triangles.forEach((member) => { tried[member] = 1; });
+    // A flat face that leads nowhere from any of its triangles: a point on a large one flooded it for each of the 400 tries.
+    const missed = flatMiss.strip as number[] | null;
+    if (missed) for (const member of missed) tried[member] = 1;
+    tried[triangle] = 1;
   }
   return null;
 }

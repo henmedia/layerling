@@ -7,6 +7,8 @@ summary: Como abrir o layerling como um programa comum, mesmo sem rede, e como r
 
 layerling pode ser instalado como um programa comum. Ele ganha então um ícone e uma janela próprios, sem barra de endereços. Depois da primeira visita, ele abre mesmo **sem internet**. Seus projetos continuam no seu computador. Vale a pena instalar: o app abre mais rápido (porque não precisa ser carregado de novo toda vez), funciona sem internet e alivia o servidor. Você não perde nada, já que o layerling continua avisando quando sai uma versão nova. Isso também protege os seus projetos: o Safari no Mac, no iPhone e no iPad apaga os dados guardados de um site que não é visitado há sete dias, mas não os de um app instalado.
 
+Na primeira vez, o layerling salva em segundo plano sua cópia para uso offline (cerca de 100 MB). Assim que ela estiver completa, um cartão no canto inferior direito mostra {{ui:offlineReady.title}}. Espere por ele antes de desconectar pela primeira vez.
+
 Se o seu navegador permitir, aparece na página inicial uma dica com {{ui:installHint.install}}. Caso contrário:
 
 - **Chrome e Edge:** clique no ícone de instalação à direita da barra de endereços, ou escolha "Instalar como app" no menu do navegador.
@@ -31,6 +33,8 @@ Quando o layerling está aberto em várias abas, elas cuidam umas das outras: se
 ## Idioma e aparência
 
 Você escolhe o idioma no canto superior direito, na lista de idiomas. O esquema de cores ao lado oferece {{ui:theme.short.system}} (segue o sistema operacional), {{ui:theme.short.light}}, {{ui:theme.short.dark}} e {{ui:theme.short.graphite}}, um cinza-escuro neutro.
+
+Se você precisa só de alguns, {{ui:common.languageChoose}} no fim da lista mantém apenas os que você marcar; {{ui:common.languageShowAll}} traz todos de volta.
 
 ## Rodando por conta própria
 

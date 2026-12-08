@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import Module from "manifold-3d";
 import { dropSplitSlivers, splitByPlaneClearOfFaces, unionSplitManifoldComponents, type ManifoldSolid } from "@/lib/manifoldSplit";
+import { separateParts } from "@/lib/clearanceCheck";
 
 function dispose(values: unknown[]) {
   Array.from(new Set(values)).forEach((value) => (value as { delete?: () => void })?.delete?.());
@@ -261,5 +262,46 @@ describe("model split topology (real Manifold kernel)", () => {
     expect(cut.volume()).toBeCloseTo(15 * 20 * 20, 5);
     expect(cut.decompose().length).toBe(1);
     dispose(created);
+  });
+
+  it("leaves skins without thickness out of the union (#2510)", async () => {
+    const runtime = await Module();
+    runtime.setup();
+    // Shells side by side in one mesh, as an import has them; compose would join the overlapping ones itself.
+    const pileOf = (solids: ManifoldSolid[]) => {
+      const vertProperties: number[] = [];
+      const triVerts: number[] = [];
+      for (const solid of solids) {
+        const mesh = solid.getMesh();
+        const vertexOffset = vertProperties.length / 3;
+        for (let vertex = 0; vertex < mesh.numVert; vertex += 1) {
+          const offset = vertex * mesh.numProp;
+          vertProperties.push(mesh.vertProperties[offset], mesh.vertProperties[offset + 1], mesh.vertProperties[offset + 2]);
+        }
+        for (const index of mesh.triVerts) triVerts.push(vertexOffset + index);
+      }
+      return runtime.Manifold.ofMesh(new runtime.Mesh({ numProp: 3, vertProperties: new Float32Array(vertProperties), triVerts: new Uint32Array(triVerts) }));
+    };
+    // A body with a flat piece beside it, a tenth of a micrometre thick, as an imported roof had them: united with the
+    // body such pieces held the kernel for minutes.
+    const body = runtime.Manifold.cube([20, 20, 10], true);
+    const skin = runtime.Manifold.cube([3, 3, 1e-4], true).translate([30, 0, 0]);
+    const lone = pileOf([body, skin]);
+    expect(lone.decompose()).toHaveLength(2);
+    const lonely = unionSplitManifoldComponents(runtime, lone);
+    // One body and a skin: nothing to join, the mesh stays as it was.
+    expect(lonely.solid).toBe(lone);
+    // Nor is the skin a part of its own for the clearance check, which checked it against the body for minutes.
+    const partsMade: ManifoldSolid[] = [];
+    expect(separateParts(runtime, lone, partsMade)).toEqual([lone]);
+
+    const second = runtime.Manifold.cube([20, 20, 10], true).translate([10, 0, 0]);
+    const pile = pileOf([body, second, skin]);
+    expect(pile.decompose()).toHaveLength(3);
+    const joined = unionSplitManifoldComponents(runtime, pile);
+    // The two bodies are joined, the skin is not among them.
+    expect(joined.solid?.volume()).toBeCloseTo(30 * 20 * 10, 3);
+    expect(joined.solid?.decompose()).toHaveLength(1);
+    dispose([body, skin, lone, second, pile, ...lonely.created, ...joined.created, ...partsMade]);
   });
 });

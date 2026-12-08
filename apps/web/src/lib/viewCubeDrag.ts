@@ -71,6 +71,16 @@ export function viewCubeAngles(offset: THREE.Vector3): { pitch: number; yaw: num
   };
 }
 
+/**
+ * The yaw the cube is drawn at: `yaw` moved by whole turns to lie nearest the one drawn before (Discussion #2325).
+ * The yaw jumps from +180 to -180 as the view turns past the back; the cube's short CSS transition then spun it once
+ * all the way round. Drawn this way it always takes the short way. Without one drawn before, `yaw` as it is.
+ */
+export function viewCubeYawNear(yaw: number, previous: number | undefined): number {
+  if (previous === undefined || !Number.isFinite(previous)) return yaw;
+  return yaw + 360 * Math.round((previous - yaw) / 360);
+}
+
 export type ViewCubeFace = "top" | "bottom" | "front" | "back" | "right" | "left";
 
 /** Keys 1 to 6 jump to the straight views, in the order the shortcut list names them. */

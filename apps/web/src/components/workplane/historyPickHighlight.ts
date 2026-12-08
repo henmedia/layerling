@@ -3,6 +3,7 @@ import { LineMaterial } from "three/examples/jsm/lines/LineMaterial.js";
 import { LineSegments2 } from "three/examples/jsm/lines/LineSegments2.js";
 import { LineSegmentsGeometry } from "three/examples/jsm/lines/LineSegmentsGeometry.js";
 import { RENDER_LAYER_HELPERS, findShapeObject, setObjectRenderLayer, type ThreeState } from "@/components/workplane/ViewportOverlays";
+import { fastEdgesGeometry } from "@/lib/fastEdgesGeometry";
 
 /**
  * The marking of the objects picked in the History view. There are no handles
@@ -20,6 +21,15 @@ const PICK_EDGE_ANGLE = 30;
 const PICK_OUTLINE_TRIANGLE_LIMIT = 200_000;
 
 const highlightLayers = new WeakMap<ThreeState, Map<string, THREE.Group>>();
+
+/** The outlines keep their width when the view changes size (Antigravity round 25). */
+export function resizePickHighlights(state: ThreeState, width: number, height: number) {
+  highlightLayers.get(state)?.forEach((layer) => {
+    (layer.userData.materials as THREE.Material[] | undefined)?.forEach((material) => {
+      if (material instanceof LineMaterial) material.resolution.set(width, height);
+    });
+  });
+}
 
 /** Draws the marking for these objects, replacing what was drawn before; no ids clears it. */
 export function syncHistoryPickHighlight(state: ThreeState, ids: readonly string[]) {
@@ -86,7 +96,7 @@ export function syncPickHighlight(state: ThreeState, ids: readonly string[], nam
 
         const triangles = (geometry.index ? geometry.index.count : geometry.getAttribute("position")?.count ?? 0) / 3;
         if (triangles > PICK_OUTLINE_TRIANGLE_LIMIT) return;
-        const edges = new THREE.EdgesGeometry(geometry, PICK_EDGE_ANGLE);
+        const edges = fastEdgesGeometry(geometry, PICK_EDGE_ANGLE);
         const lineGeometry = new LineSegmentsGeometry().setPositions(edges.getAttribute("position").array as Float32Array);
         edges.dispose();
         const line = new LineSegments2(lineGeometry, outline);

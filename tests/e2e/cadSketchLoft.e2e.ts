@@ -135,6 +135,32 @@ describe("a loft between two sketches with the real OCCT kernel", () => {
     }
   });
 
+  it("lofts a square onto one with a tiny bevel at a corner, wherever the outline starts", () => {
+    // The bevel's two corners lie 0.0008 and 0.0003 of the way round on either side of the square's corner: both took
+    // that corner as their partner, a piece of no length between them, and the kernel refused the line.
+    const polygon = (corners: Array<[number, number]>, ring: string): SketchProfile => ({
+      points: corners.map(([x, z], index) => ({ id: `${ring}${index}`, x, z, mode: "corner" as const })),
+      segments: corners.map((_, index) => ({ id: `${ring}s${index}`, kind: "line" as const, startId: `${ring}${index}`, endId: `${ring}${(index + 1) % corners.length}` })),
+    });
+    for (const bevel of [0.064, 0.03, 0.1]) {
+      const bevelled: Array<[number, number]> = [[-10, -10], [10 - bevel, -10], [10, -10 + bevel], [10, 10], [-10, 10]];
+      for (let start = 0; start < bevelled.length; start += 1) {
+        const top = polygon([...bevelled.slice(start), ...bevelled.slice(0, start)], "p");
+        for (const flipped of [false, true]) {
+          const solid = flipped ? loft(kernel, top, rectangle(20, 20), at(0), at(10)) : loft(kernel, rectangle(20, 20), top, at(0), at(10));
+          expect(kernel.isValid(solid)).toBe(true);
+          // Both outlines starting at the same corner, and the bevel wide enough to keep both its corners: the box
+          // less a sliver along the bevel, at most the bevel's triangle times the height.
+          if (start === 0 && bevel > 0.05) {
+            const volume = kernel.getVolume(solid);
+            expect(volume).toBeLessThanOrEqual(4000 + 1e-6);
+            expect(volume).toBeGreaterThan(4000 - (bevel * bevel / 2) * 10);
+          }
+        }
+      }
+    }
+  });
+
   it("keeps the inner wall inside when a rounded rectangle's line goes into a ring, rounds as big as the line is wide", () => {
     // As in a video of the tool: a frame 89 x 38 built as a 3 mm line inside, its corners rounded by 3 mm, under a
     // circle built as a 3 mm line on the middle, 137 mm up. The inner side of the frame loses its rounds and has four
@@ -154,6 +180,61 @@ describe("a loft between two sketches with the real OCCT kernel", () => {
     expect(kernel.getVolume(kernel.cut(inner, outer))).toBeLessThan(1);
     const wall = kernel.getVolume(outer) - kernel.getVolume(inner);
     expect(Math.abs(kernel.getVolume(solid) - wall) / wall).toBeLessThan(0.002);
+  });
+
+  it("joins outlines with a different number of corners where the bodies stand: turned, mirrored or drawn the other way", () => {
+    const polygon = (corners: Array<[number, number]>, ring: string): SketchProfile => ({
+      points: corners.map(([x, z], index) => ({ id: `${ring}${index}`, x, z, mode: "corner" as const })),
+      segments: corners.map((_, index) => ({ id: `${ring}s${index}`, kind: "line" as const, startId: `${ring}${index}`, endId: `${ring}${(index + 1) % corners.length}` })),
+    });
+    // An L under a square of the same box. The corners were paired as drawn, start to start and the same way round,
+    // whatever the body's turn: turned by 180 degrees the walls ran askew and the body lost a tenth (6333 mm3).
+    const corner: Array<[number, number]> = [[0, 0], [20, 0], [20, 10], [10, 10], [10, 20], [0, 20]];
+    const square: Array<[number, number]> = [[0, 0], [20, 0], [20, 20], [0, 20]];
+    const middle = { centerX: 10, centerZ: 10 };
+    const cases: Array<[SketchLoftPlace, SketchLoftPlace, Array<[number, number]>]> = [
+      [at(0, middle), at(20, middle), square],
+      [at(0, middle), at(20, { ...middle, rotation: 180 }), square],
+      [at(0, middle), at(20, { ...middle, rotation: 90 }), square],
+      [at(0, middle), at(20, { ...middle, mirrorX: true }), square],
+      [at(0, middle), at(20, middle), [...square].reverse()],
+      [at(0, { ...middle, rotation: 180 }), at(20, middle), square],
+      [at(0, { ...middle, mirrorZ: true }), at(20, middle), square],
+    ];
+    for (const [lower, upper, top] of cases) {
+      const solid = loft(kernel, polygon(corner, "a"), polygon(top, "b"), lower, upper);
+      expect(kernel.isValid(solid)).toBe(true);
+      // Straight up: 20/6 x (300 + 400 + 4 x 350).
+      expect(kernel.getVolume(solid)).toBeCloseTo(7000, 3);
+    }
+
+    // The same outline smaller on top with extra corners on its sides is a frustum, also drawn from another corner
+    // and the other way round, the body turned and mirrored and the top standing aside.
+    const base: Array<[number, number]> = [[-12, -7], [9, -11], [14, 2], [3, 5], [1, 13], [-10, 8]];
+    const scale = 0.6;
+    const smaller: Array<[number, number]> = [];
+    base.forEach(([x, z], index) => {
+      const [nx, nz] = base[(index + 1) % base.length];
+      smaller.push([x * scale, z * scale]);
+      if (index % 2 === 0) smaller.push([(x + (nx - x) * 0.3) * scale, (z + (nz - z) * 0.3) * scale]);
+    });
+    const baseArea = Math.abs(base.reduce((sum, [x, z], index) => sum + x * base[(index + 1) % base.length][1] - base[(index + 1) % base.length][0] * z, 0)) / 2;
+    const frustum = (15 / 3) * baseArea * (1 + scale * scale + scale);
+    for (let start = 0; start < smaller.length; start += 2) {
+      const from = [...smaller.slice(start), ...smaller.slice(0, start)];
+      for (const drawn of [from, [...from].reverse()]) {
+        for (const place of [{}, { rotation: 137, mirrorX: true }, { rotation: 180 }]) {
+          const solid = loft(kernel, polygon(base, "a"), polygon(drawn, "b"), at(0, place), at(15, { ...place, x: 6, z: -4 }));
+          expect(kernel.isValid(solid)).toBe(true);
+          expect(kernel.getVolume(solid)).toBeCloseTo(frustum, 3);
+        }
+      }
+    }
+
+    // A square under an octagon fits four ways round; whichever way the octagon is turned, the body is the same.
+    const octagon: Array<[number, number]> = Array.from({ length: 8 }, (_, index) => [Math.cos((index * Math.PI) / 4) * 8, Math.sin((index * Math.PI) / 4) * 8]);
+    const volumes = [0, 90, 180, 270].map((rotation) => kernel.getVolume(loft(kernel, rectangle(20, 20), polygon(octagon, "o"), at(0), at(10, { rotation }))));
+    for (const volume of volumes) expect(volume).toBeCloseTo(volumes[0], 3);
   });
 
   it("refuses sketches with more than one outline, or with holes that do not match", () => {

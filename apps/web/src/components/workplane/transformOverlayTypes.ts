@@ -436,6 +436,10 @@ export type TransformOverlayState = {
    * camera. Empty when that setting is off.
    */
   alwaysVisibleDimensionKeys: string[];
+  /** The sizes pinned on the lone selected body (Discussion #2458): their handle keys, shown whatever else is. */
+  pinnedDimensionKeys: string[];
+  /** The bore of a lone selected round tube or ring, across its top, with a pin of its own; null for any other body. */
+  boreMark: DimensionMark | null;
   rotationWheel: RotationWheelView | null;
   rotationWheels: Record<RotationAxis, RotationWheelView>;
   rotationPlaneCenters: Record<RotationAxis, { x: number; y: number; z: number }>;
@@ -507,6 +511,9 @@ export type TransformOverlayProps = {
   onHoverMeasure: (key: string | null) => void;
   onPinMeasure: (key: string | null) => void;
   onBeginDimensionEdit: (mark: DimensionMark) => void;
+  /** The sizes pinned on the lone selected body, and the click on a label's pin that pins or lets one go (Discussion #2458). */
+  pinnedAxes?: readonly import("@/lib/pinnedSizes").PinnedSizeAxis[];
+  onTogglePin?: (axis: import("@/lib/pinnedSizes").PinnedSizeAxis) => void;
   onBeginLiftEdit: (handleKey: string, x: number, y: number) => void;
   onBeginCornerEdit: (handleKey: string) => void;
   onEditingCornerChange: (axis: "width" | "depth", value: string) => void;

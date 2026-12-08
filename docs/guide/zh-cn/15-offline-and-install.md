@@ -7,6 +7,8 @@ summary: 像普通程序一样启动 layerling，即使没有网络也可以，�
 
 layerling 可以像普通程序一样安装。安装后它会有自己的图标和窗口，没有地址栏。首次访问之后，即使**没有网络**也能启动。你的设计保存在自己的电脑上。值得安装：应用启动更快，因为不必每次都重新加载；它无需联网即可使用，还能减轻服务器负担。你不会有任何损失，layerling 仍会在有新版本时通知你。 这也能保护你的设计：Mac、iPhone 和 iPad 上的 Safari 会清除七天未访问的网站所存储的数据，但不会清除已安装应用的数据。
 
+第一次使用时，layerling 会在后台保存离线副本（约 100 MB）。保存完成后，右下角的卡片会显示 {{ui:offlineReady.title}}。第一次断开网络前请等它出现。
+
 如果你的浏览器支持，起始页上会出现带 {{ui:installHint.install}} 的提示。否则：
 
 - **Chrome 和 Edge：** 点击地址栏右侧的安装图标，或在浏览器菜单中选择“安装为应用”。
@@ -29,6 +31,8 @@ layerling 在多个标签页中打开时，它们会互相照应：如果另一�
 ## 语言与外观
 
 在右上角从语言列表中选择语言。旁边的配色方案提供 {{ui:theme.short.system}}（跟随操作系统）、{{ui:theme.short.light}}、{{ui:theme.short.dark}} 和 {{ui:theme.short.graphite}}，一种中性的深灰色。
+
+如果只需要几种语言，列表末尾的{{ui:common.languageChoose}}只保留你勾选的语言；{{ui:common.languageShowAll}}可恢复全部。
 
 ## 自行运行
 

@@ -96,8 +96,11 @@ export function starSettingsForSize(
   width: number,
   depth: number,
 ): Partial<Pick<WorkplaneShape, "starInnerSize" | "starOuterFillet" | "starInnerFillet">> {
-  const before = Math.max(0.01, Math.min(star.width, star.depth));
-  const factor = Math.max(0.01, Math.min(width, depth)) / before;
+  // The star is drawn in a circle of its larger side and squeezed along the other (createStarGeometry), so the
+  // inner size and the roundings are measures of the larger side. Taken from the smaller one, a star 40 x 20 lost
+  // its inner size at the first resize, and a square star pulled wider kept its inner size and got more pointed.
+  const before = Math.max(0.01, Math.max(star.width, star.depth));
+  const factor = Math.max(0.01, Math.max(width, depth)) / before;
   if (Math.abs(factor - 1) < 1e-9) return {};
   return {
     starInnerSize: normalizeStarInnerSize(star.starInnerSize, before) * factor,
@@ -117,7 +120,8 @@ export function normalizeStarInnerFillet(value: number | undefined) {
 export const normalizeStarFillet = normalizeStarOuterFillet;
 
 export function starSettings(shape: Pick<WorkplaneShape, "width" | "depth" | "starPoints" | "starInnerSize" | "starOuterFillet" | "starInnerFillet" | "starQuality">) {
-  const outerSize = Math.max(0.01, Math.min(shape.width, shape.depth));
+  // The larger side, as createStarGeometry draws it.
+  const outerSize = Math.max(0.01, Math.max(shape.width, shape.depth));
   const points = normalizeStarPoints(shape.starPoints);
   const innerSize = normalizeStarInnerSize(shape.starInnerSize, outerSize);
   return {
@@ -223,6 +227,13 @@ export function buildStarContourPoints(
     const bx = u1.x + u2.x;
     const by = u1.y + u2.y;
     const bLen = Math.hypot(bx, by);
+    // Both edges in one line (an inner size that puts the valleys on the straight line between two tips): there is
+    // no corner to round and no bisector, 0 / 0 made every point of the rounding NaN. The limit lies far above the
+    // rounding noise of the corners and far below any inner size one can type next to that line.
+    if (bLen < 1e-9) {
+      contour.push(P);
+      continue;
+    }
     const b = { x: bx / bLen, y: by / bLen };
 
     const distToCenter = r / sinAlpha;

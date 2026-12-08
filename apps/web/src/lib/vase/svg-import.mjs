@@ -287,6 +287,9 @@ export function readSvg(text) {
     }
     if (shapes) {
       for (const sh of shapes) raw.push({ ...sh, m: m2 })
+      // A shape written with its own closing tag (<path ...></path>) is a level as well, or that tag would end the group
+      // round it: the group's transform would be lost for every shape after it.
+      if (!selfClose) stack.push(m2)
       continue
     }
     // Group or unknown container: its transform applies to everything inside it.
@@ -458,7 +461,9 @@ export function svgToSection(text) {
   // Closed: a last line back to the start, if it is missing.
   const last = segs.at(-1).p
   if (Math.hypot(last[0] - path.start[0], last[1] - path.start[1]) > 1e-9) segs.push(lineSeg(last, path.start))
-  const maxR = Math.max(...poly.map(([x, y]) => Math.hypot(x - c[0], y - c[1])))
+  // (Not Math.max(...): a shape of many pieces has more points than a call takes arguments.)
+  let maxR = -Infinity
+  for (const [x, y] of poly) maxR = Math.max(maxR, Math.hypot(x - c[0], y - c[1]))
   const n = (q) => [(q[0] - c[0]) / maxR, (q[1] - c[1]) / maxR]
   const size = bbox(poly)
   let drawPoints

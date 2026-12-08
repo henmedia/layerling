@@ -1,4 +1,6 @@
 import type { ManifoldToplevel } from "manifold-3d";
+import type { Vec3 } from "@/lib/editorMeshCore";
+import { closeSmallMeshHoles } from "@/lib/meshHoleFill";
 
 /** One closed loop of an outline seen from above, in the plate's x and z. */
 export type SilhouetteLoop = Array<{ x: number; z: number }>;
@@ -20,13 +22,39 @@ export function meshTopSilhouette(runtime: ManifoldToplevel, positions: ArrayLik
   const triVerts = new Uint32Array(count / 3);
   for (let index = 0; index < triVerts.length; index += 1) triVerts[index] = index;
   const owned: Array<{ delete(): void }> = [];
+  const solidFromMesh = (mesh: InstanceType<ManifoldToplevel["Mesh"]>) => {
+    try {
+      const candidate = runtime.Manifold.ofMesh(mesh);
+      owned.push(candidate);
+      return candidate.status() === "NoError" && candidate.numTri() >= 1 ? candidate : null;
+    } catch {
+      return null;
+    }
+  };
   try {
     const mesh = new runtime.Mesh({ numProp: 3, vertProperties, triVerts, tolerance: 0.0001 });
     owned.push(mesh as unknown as { delete(): void });
     mesh.merge();
-    const solid = runtime.Manifold.ofMesh(mesh);
-    owned.push(solid);
-    if (solid.status() !== "NoError" || solid.numTri() < 1) return null;
+    let solid = solidFromMesh(mesh);
+    if (!solid) {
+      // A closed body with a small opening (#791) is capped once before giving up on its outline.
+      const vertices: Vec3[] = [];
+      const faces: [number, number, number][] = [];
+      for (let index = 0; index < count; index += 3) vertices.push([positions[index], positions[index + 1], positions[index + 2]]);
+      for (let index = 0; index < count / 3; index += 3) faces.push([index, index + 1, index + 2]);
+      const repair = closeSmallMeshHoles({ name: "silhouette", vertices, faces });
+      if (repair.closed > 0) {
+        const cappedVerts = new Float32Array(repair.mesh.vertices.length * 3);
+        repair.mesh.vertices.forEach((vertex, at) => cappedVerts.set(vertex, at * 3));
+        const cappedTris = new Uint32Array(repair.mesh.faces.length * 3);
+        repair.mesh.faces.forEach((face, at) => cappedTris.set(face, at * 3));
+        const cappedMesh = new runtime.Mesh({ numProp: 3, vertProperties: cappedVerts, triVerts: cappedTris, tolerance: 0.0001 });
+        owned.push(cappedMesh as unknown as { delete(): void });
+        cappedMesh.merge();
+        solid = solidFromMesh(cappedMesh);
+      }
+    }
+    if (!solid) return null;
     // Turned so that up is the direction it is projected along; the plate's z becomes the outline's y (as the SVG export).
     const topView = solid.rotate([-90, 0, 0]);
     owned.push(topView);

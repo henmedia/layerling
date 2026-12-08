@@ -16,7 +16,7 @@ contents: questions
 
 ### 我的設計不見了。怎麼回事？
 
-設計只存在於一台電腦上的一個瀏覽器裡。如果瀏覽器中該頁面的資料被清除，設計就沒了；在另一個瀏覽器或另一台電腦上也看不到它們。Mac、iPhone 和 iPad 上的 Safari 會在七天沒有造訪頁面後刪除它的資料，除非 layerling 已安裝為應用程式。如果你有備份，起始頁上的 {{ui:dashboard.restoreBackup}} 可以把設計連同資料夾和圖片一起找回來。
+設計只存在於一台電腦上的一個瀏覽器裡。如果瀏覽器中該頁面的資料被清除，設計就沒了；在另一個瀏覽器或另一台電腦上也看不到它們。Mac、iPhone 和 iPad 上的 Safari 會在七天沒有造訪頁面後刪除它的資料，除非 layerling 已安裝為應用程式。如果你有備份，起始頁上的 {{ui:dashboard.restoreBackup}} 可以把設計連同資料夾和圖片一起找回來。 如果設計的卡片還在，但內容已經不見了，layerling 不會把它當成空白設計開啟，這樣就不會有空白內容覆蓋儲存；請用 {{ui:dashboard.restoreBackup}} 或 {{ui:backups.title}} 找回。如果有設計遺失了內容，{{ui:dashboard.backupAll}} 會在備份前列出它們，備份資料夾保持不變，這樣仍包含它們的較早備份不會被覆寫。
 
 更多：[你的設計，你的備份](chapter:files-and-saving#your-designs-your-backup)
 
@@ -26,6 +26,18 @@ contents: questions
 
 更多：[早期版本](chapter:files-and-saving#earlier-versions)
 
+### 在 iPhone 或 iPad 上如何把備份存到資料夾？
+
+在 iPhone 和 iPad 上，{{ui:dashboard.backupAll}} 會把 ZIP 檔交給分享選單。在那裡選擇「儲存到『檔案』」和一個資料夾，例如 iPad 上或 iCloud 雲碟中。如果打包時間較長，需要點一下訊息中的 {{ui:status.backupShareNow}} 才會打開選單，因為 Safari 要求一次新的點按。如果沒有儲存就關閉了選單，訊息會提供 {{ui:status.saveAsDownload}}。作為下載時，Safari 會問是否「在 layerling.com 上」下載該檔案，意思是從 layerling.com 下載。
+
+更多：[備份與轉交](chapter:files-and-saving#backing-up-and-passing-on)
+
+### 在 iPad 上，layerling 裡看不到 Dropbox 的檔案，怎麼辦？
+
+layerling 只能看到「檔案」App 顯示的內容，因為 iPad 上的檔案視窗是系統的視窗。如果 Dropbox App 裡有，而「檔案」裡缺少資料夾或檔案，請在 iPad 上開啟 Dropbox，進入 Account → Settings → Files，選擇「Convert all to classic integration」。然後開啟「檔案」，再看一次 Dropbox。
+
+更多：[備份與轉交](chapter:files-and-saving#backing-up-and-passing-on)
+
 ### 備份 ZIP 需要保留哪些？
 
 {{ui:dashboard.backupAll}} 產生的每個 ZIP 都包含此瀏覽器當時的全部設計，連同資料夾和你的自訂形狀，所以只用最新的一個就能還原一切。較舊的 ZIP 只在需要找回之後刪除的設計或某個設計的較早狀態時才用得上。保留最近幾個，再每月留一個，就足夠了。
@@ -34,7 +46,7 @@ contents: questions
 
 ### 怎樣把設計帶到另一台電腦或另一個瀏覽器？
 
-在匯出視窗中把它存成 .lyl 檔案，再到另一台電腦的起始頁開啟該檔案。要一次帶走所有設計，在這邊使用 {{ui:dashboard.backupAll}}，在那邊使用 {{ui:dashboard.restoreBackup}}；已經存在的設計不會重複加入。
+在匯出視窗中把它存成 .lyl 檔案，再到另一台電腦的起始頁開啟該檔案。要一次帶走所有設計，在這邊使用 {{ui:dashboard.backupAll}}，在那邊使用 {{ui:dashboard.restoreBackup}}；已經存在的設計不會重複加入。如果備份中有某個現有設計的較新版本，會詢問你：{{ui:backupDiffers.replace}}或{{ui:backupDiffers.copy}}。這樣兩台電腦可以保持一致：在一台上{{ui:dashboard.backupAll}}，在另一台上{{ui:dashboard.restoreBackup}}。
 
 更多：[備份與轉交](chapter:files-and-saving#backing-up-and-passing-on)
 
@@ -43,6 +55,18 @@ contents: questions
 存在該瀏覽器裡的設計會被刪除，layerling 保留在那裡的早期版本也一樣。用 {{ui:dashboard.backupAll}} 產生的 ZIP、你的 .lyl 檔案以及硬碟上的備份資料夾不受影響。請先備份，再清除。
 
 更多：[你的設計，你的備份](chapter:files-and-saving#your-designs-your-backup)
+
+### 我的設定在新設計中沒有保留，怎麼辦？
+
+設定視窗中的變更只作用於目前開啟的設計。要讓每個新設計以及你開啟的每個 STL 或 3MF 檔案都以這些設定開始，請按設定視窗底部的{{ui:workspace.makeDefault}}，按鈕隨後會顯示{{ui:workspace.defaultSaved}}。形狀屬性中的{{ui:inspector.saveDefaults}}只保存該類形狀的尺寸、設定和顏色。.lyl 檔案帶有自己的設定；{{ui:workspace.useMyDefault}}可把你的設定套用到這樣的設計上。在 layerling.com 上，預設值保存在瀏覽器儲存空間中，因此清除瀏覽器資料（包括關閉時自動清除）會將其刪除。
+
+更多：[設定視窗](chapter:view-and-workplane#the-settings-window)
+
+### 如何在其他設計中重複使用零件？
+
+需要放進很多設計裡的零件，請儲存到{{ui:myShapes.title}}：選取它，打開形狀圖庫，按一下{{ui:myShapes.saveSelection}}。之後在任何設計中按一下或拖曳即可放入。如果想讓所選零件成為獨立的設計，以它為起點做新的東西，請使用{{ui:newFromSelection.command}}；目前開啟的設計維持不變。
+
+更多：[自訂形狀](chapter:shapes#custom-shapes), [從所選內容新增設計](chapter:shapes#new-design-from-selection)
 
 ### 怎樣回到先前的狀態？
 
@@ -66,7 +90,7 @@ contents: questions
 
 ### 有可以下載的應用程式嗎？
 
-layerling 是從瀏覽器安裝的：安裝後它有自己的圖示和視窗，沒有網路也能啟動。沒有需要下載的安裝程式，正版只在 layerling.com。**不要從任何其他網站下載或執行「layerling」安裝程式：** 它並非來自 layerling，可能含有惡意軟體。如果要執行自己的副本，有 Windows 快速開始方式和 Docker 映像。
+layerling 是從瀏覽器安裝的：安裝後它有自己的圖示和視窗，沒有網路也能啟動。沒有需要下載的安裝程式，也不會有適用於 Windows、macOS、iOS、iPadOS、Linux 或其他任何系統的安裝程式：瀏覽器版本已經幾乎能在所有平台上執行，為每個系統製作的版本每次更新都要重新建置，還要花錢，而且 Apple 裝置的應用程式只能在 Apple 裝置上建置。這樣的版本在效能、安全或其他方面都不會帶來任何好處，反而恰恰相反：它們只會帶來額外的負擔，因為每個版本都得自帶一個網頁伺服器。正版只在 layerling.com。**不要從任何其他網站下載或執行任何系統的「layerling」安裝程式：** 它並非來自 layerling，可能含有惡意軟體。為了安全，請一律只從 layerling.com 取得 layerling。如果要執行自己的副本，有 Windows 快速開始方式和 Docker 映像。
 
 更多：[安裝為應用程式](chapter:offline-and-install#installing-as-an-app)和[自行執行](chapter:offline-and-install#running-it-yourself)
 
@@ -93,6 +117,18 @@ layerling 是從瀏覽器安裝的：安裝後它有自己的圖示和視窗，�
 因為 3D 檢視的高度放不下一欄；排成兩欄後，沒有按鈕會落到下緣之外。控制項越大（{{ui:workspace.toolbarSize}}）需要的高度越多：排成一欄時，中型控制項需要約 1030 px 高的瀏覽器視窗，大型控制項約 1430 px。開啟 {{ui:workspace.measureBar}} 後，檢視列少三個按鈕，中型從約 920 px、大型從約 1270 px 起就維持一欄。
 
 更多：[檢視列](chapter:view-and-workplane#the-view-bar)
+
+### 我的 3D 滑鼠無法辨識，或轉動方向相反，怎麼辦？
+
+在 Chrome 或 Edge 中開啟設定，在 {{ui:workspace.controls}} 下點擊 {{ui:workspace.spaceMouseConnect}} 並選擇裝置；只需做一次。有些 3D 滑鼠瀏覽器也會當作遊戲控制器找到：這時只要一動球帽，layerling 就會使用它，不必按該按鈕。方向相反時，在按鈕下方勾選；兩種方式的勾選分開儲存。滑鼠上的額外按鍵不會被使用。
+
+更多：[移動檢視](chapter:view-and-workplane#moving-around)
+
+### 點擊視圖立方體的頂面，整個設計都轉了一圈，為什麼？
+
+頂面總是把檢視轉到列印板正面朝下的方向。如果你之前是從後面或側面看的，設計就會為此轉過來。要讓檢視保持目前的旋轉，請開啟設定，在{{ui:workspace.appearance}}下開啟{{ui:workspace.viewCubeKeepsTurn}}：之後頂面和底面以及 [[5]] 和 [[6]] 鍵會正對下方或上方，並保留旋轉，取整到最近的四分之一圈。
+
+更多： [外觀：檢視](chapter:view-and-workplane#appearance-the-view)
 
 ## AI
 
@@ -128,7 +164,7 @@ AI 和編輯器之間的橋接只存在於在你自己電腦上執行的 layerli
 
 ### 我自己的副本怎麼更新？
 
-如果你用捷徑「Start layerling」啟動它，它每次啟動時都會先取得最新版本，MCP 伺服器也一併更新。如果它是以別的方式啟動的，例如由 AI 用 `npm run dev` 啟動，它就維持原樣：之後改用捷徑啟動，或請 AI 更新 layerling（`git pull` 和 `npm install`）並重新啟動。之後也請重新啟動 AI 用戶端，讓它看到新工具。 如果 layerling 仍在執行，捷徑只會再次開啟它：請先關閉「layerling server」視窗。捷徑開啟的視窗會說明是否已更新，或為何跳過了更新，例如因為資料夾中的檔案被改動過。你不需要版本說明裡的 zip 檔。
+如果你用捷徑「Start layerling」啟動它，它每次啟動時都會先取得最新版本，MCP 伺服器也一併更新。如果它是以別的方式啟動的，例如由 AI 用 `npm run dev` 啟動，它就維持原樣：之後改用捷徑啟動，或請 AI 更新 layerling（`git pull` 和 `npm install`）並重新啟動。之後也請重新啟動 AI 用戶端，讓它看到新工具。 如果 layerling 仍在執行，捷徑只會再次開啟它：請先關閉「layerling server」視窗。捷徑開啟的視窗會說明是否已更新，或為何跳過了更新，例如因為資料夾中的檔案被改動過。若想保持目前版本、不再更新，請在 layerling 資料夾中新增一個名為 no-update.txt 的空檔案；刪除它即可恢復更新。 你不需要版本說明裡的 zip 檔。
 
 更多：[設定](chapter:ai-with-mcp#setting-up)
 
@@ -160,7 +196,7 @@ STL 是由三角形組成的網格，非常大的網格會讓編輯器變慢、�
 
 ### 儲存空間幾乎是空的，設計卻存不了，怎麼辦？
 
-這表示瀏覽器替 layerling.com 保留的儲存空間已經損壞：即使還有空間，它也會拒絕每一次寫入，刪除設計或更新都沒有幫助。先保住你的設計：目前這個用匯出為 .lyl 的方式，其他的用開始頁上的 {{ui:dashboard.backupAll}}。接著在瀏覽器設定中刪除 layerling.com 的網站資料（Chrome 中在 `chrome://settings/content/all`；已安裝的應用程式也包含在內），重新開啟 layerling，再用 {{ui:dashboard.restoreBackup}} 把一切找回來。如果訊息再次出現，請檢查磁碟上還剩多少可用空間。
+這表示瀏覽器替 layerling.com 保留的儲存空間已經損壞：即使還有空間，它也會拒絕每一次寫入，刪除設計或更新都沒有幫助。先保住你的設計：目前這個用匯出為 .lyl 的方式，其他的用開始頁上的 {{ui:dashboard.backupAll}}。接著在瀏覽器設定中刪除 layerling.com 的網站資料（Chrome 中在 `chrome://settings/content/all`；已安裝的應用程式也包含在內），重新開啟 layerling，再用 {{ui:dashboard.restoreBackup}} 把一切找回來。如果訊息再次出現，請檢查磁碟上還剩多少可用空間。 紅色提示可用右上角的箭頭收合成一條小窄帶，並可拖曳標題列移動。
 
 更多：[你的設計，你的備份](chapter:files-and-saving#your-designs-your-backup)
 
@@ -222,15 +258,35 @@ STL 是由三角形組成的網格，非常大的網格會讓編輯器變慢、�
 
 ### 怎樣正確匯入 SVG？
 
-SVG 匯入後是一個高 4 mm 的草圖實體，它的點可以在草圖模式中修改。匯入前請在匯入視窗中輸入以公釐為單位的寬度；不填數字就保留它原本的大小。自我交叉的輪廓無法成為實體，會被略過並計數：請在繪圖程式中合併重疊的部分並封閉輪廓，然後重新匯入。
+SVG 匯入後是一個高 4 mm 的草圖實體，它的點可以在草圖模式中修改。匯入前請在匯入視窗中輸入以公釐為單位的寬度；不填數字就保留它原本的大小。自我交叉的輪廓無法成為實體，會被略過並計數：請在繪圖程式中合併重疊的部分並封閉輪廓，然後重新匯入。如果輪廓無法建成精確實體，SVG 會以網格形式匯入，編輯器會提示：網格沒有填充設定，也沒有 {{ui:nameTag.makeLayers}}。
 
 更多：[匯入](chapter:files-and-saving#importing)
 
+### 如何取得多色 SVG 的輪廓或剪影？
+
+多色 SVG 匯入後每種顏色是一個實體，所以無法一次為所有實體設定填充。選取它的所有部分，點擊檢視列中的 {{ui:camera.sketchFromOutline}}：從上方看到的整體輪廓會成為一個新草圖，{{ui:sketch.finishSketch}} 將它變成實體。在它的屬性中，{{ui:prop.sketchSilhouette}} 去掉孔，{{ui:prop.sketchFill}} {{ui:prop.sketchFill.outside}} 把它變成外輪廓線。彩色部分保持不變。
+
+更多：[匯入](chapter:files-and-saving#importing)
+
+### 怎樣把匯入的空心模型變成實心？
+
+帶壁厚、內部為空匯出的模型由兩層表面組成：外殼和內殼。選取模型，按一下 {{ui:inspector.separateParts}}（右鍵選單裡也有）：內殼就會變成一個獨立的實體。選取它並刪除，外殼就會作為實心實體保留下來。不需要做切割。
+
+更多：[分離部件](chapter:solids-and-holes#separating-parts)
+
 ## 圓角與倒角
+
+### 如何把盒子或平板的角做成圓角？
+
+做新零件時，從{{ui:library.section.basic}}中選{{ui:shape.roundedBox}}，而不是{{ui:shape.box}}。在它的屬性裡用{{ui:prop.cornerFillet}}，或拖動模型上的圓點，設定四個豎直角的半徑；改變尺寸時它們仍保持圓形。{{ui:prop.topBottomFillet}}還會把頂部和底部的邊做成圓角；做平板時保持為 0。對於已有的實體，選取它，點擊{{ui:editor.tool.fillet}}，再點{{ui:edge.verticalEdges}}，設定大小後點擊{{ui:edge.apply}}。
+
+更多：[為邊做倒角與圓角](chapter:edges-and-hollowing#chamfering-and-filleting-edges)
 
 ### 為什麼圓角套用不上去？
 
 多半是對那個位置來說圓角太大：它會延伸到相鄰的面上，或者邊彎得比圓角半徑還急。通常少一兩公釐就行；在尖角處，圓角需要的空間比半徑看起來的更多。如果這些邊無法一起做圓角，請一次少選幾條；擋路的那條邊會畫成紅色。{{ui:edge.findLargest}} 會幫你找出合適的尺寸。
+
+外側的邊還有一個變通辦法：做一個輪廓和尺寸相同的簡單形狀，例如長方體或膠囊體，對它倒角或圓角，把它正好疊在零件上，選取兩者並點選{{ui:editor.tool.intersect}}。只留下兩者共有的部分，零件就得到了同樣的邊。這種方法只能去除材料。
 
 更多：[為邊做倒角與圓角](chapter:edges-and-hollowing#chamfering-and-filleting-edges)
 
@@ -246,6 +302,12 @@ STL、OBJ 和 3MF 只帶來三角形，而邊緣工具只能處理最多 4,000 �
 
 更多：[將匯入的網格轉為精確實體](chapter:files-and-saving#making-an-imported-mesh-exact)
 
+### 為什麼圓形陣列的副本離得這麼遠？
+
+圓形陣列讓副本圍繞一個中心旋轉，零件到這個中心的距離就是半徑。如果沒有設定旋轉中心，中心就是工作板的中央，所以離中央較遠的零件會得到很大的圓。要得到緊湊的圓環，請把陣列裡的 {{ui:array.centerX}} 和 {{ui:array.centerY}} 設為零件自身的位置，或者在開啟陣列之前用 {{ui:editor.tool.rotationPivot}} 點擊零件的一個面。
+
+更多： [陣列：直線與圓周](chapter:select-and-arrange#patterns-row-and-circle)
+
 ## 群組、孔與尺寸
 
 ### 為什麼拉長群組時孔會變成橢圓？
@@ -254,9 +316,27 @@ STL、OBJ 和 3MF 只帶來三角形，而邊緣工具只能處理最多 4,000 �
 
 更多：[調整群組大小：保留孔與小零件](chapter:solids-and-holes#resizing-a-group-keeping-holes-and-small-parts)
 
+### 為什麼拉一側時圓柱仍然是圓的？
+
+圓柱只有一個直徑，所以每個控點都會同時改變兩側，無論 {{ui:inspector.keepProportions}} 是否開啟。要得到橢圓，選取圓柱，在它的屬性中點選 {{ui:inspector.makeEllipse}}：它會變成 {{ui:shape.ellipse}}，仍是同一個實體，之後可以分別設定長度和寬度。帶倒角、圓角或壁厚的圓柱，以及旋轉過或已群組的圓柱，無法這樣轉換；這些情況請一開始就使用 {{ui:shape.ellipse}}。
+
+更多：[形狀的設定](chapter:shapes#the-shape-s-settings)
+
 ### 為什麼群組失敗？為什麼結果有缺口？
 
 不是某個零件沒有封閉（訊息會指出它），就是兩個零件幾乎相接卻沒有真正碰到。請解散群組、把零件精確對齊，或稍微改一下尺寸或位置，然後重新群組。超過匯入網格切割上限的非常密集的網格根本不會被合併。
+
+更多：[群組](chapter:solids-and-holes#grouping)
+
+### 為什麼組成群組後有個零件不見了？
+
+在一個群組裡，孔會切掉群組內它接觸到的每一個實體。本該放在孔裡的零件（例如鏜孔裡的襯套），如果一步把所有東西組在一起，也會被切掉。用 [[Ctrl]]+[[Shift]]+[[G]] 重新解散群組，先把主體和它的孔組成群組，再把這個群組和那個零件一起選取，再組一次。這樣第一個群組裡的孔只切它群組內的東西。
+
+更多：[群組](chapter:solids-and-holes#grouping)
+
+### 為什麼我無法取消群組？
+
+該群組或組合包已鎖定，或其形狀已鎖定（設定頂端的鎖頭或盾牌圖示亮起，控點旁也會顯示鎖頭）。按 [[Ctrl]]+[[L]]（形狀鎖定則按 [[Ctrl]]+[[Shift]]+[[L]]）解鎖，或在設定或物件清單中點擊鎖頭或盾牌圖示；之後 {{ui:editor.tool.ungroup}}（[[Ctrl]]+[[Shift]]+[[G]]）和 {{ui:inspector.separateParts}} 就會恢復可用。
 
 更多：[群組](chapter:solids-and-holes#grouping)
 
@@ -278,6 +358,30 @@ STL、OBJ 和 3MF 只帶來三角形，而邊緣工具只能處理最多 4,000 �
 
 更多：[放置與調整形狀](chapter:shapes#adding-a-shape)
 
+### 由草圖產生的實體有多高，要怎麼修改？
+
+沒有另外把輪廓向上拉伸的步驟。{{ui:sketch.extrude}}只決定輪廓會變成什麼，接著{{ui:sketch.finishSketch}}會建立高 10 mm 的實體。選取它，在屬性中修改{{ui:prop.height}}，和其他形狀一樣。
+
+更多：[用它生成實體](chapter:sketches#making-a-body-from-it)
+
+### 怎樣像 LightBurn 的偏移那樣，在名字周圍加一圈邊？
+
+選取文字，點選其設定頂端的{{ui:nameTag.makeLayers}}：字母保持在最上面，下面是各有顏色、更寬的分層。設定每一層超出字母多遠，用 **–** 刪去分層，勾選{{ui:nameTag.noHoles}}可得到沒有孔洞的底板，需要時再加入{{ui:nameTag.keyring}}。對其他實體，使用{{ui:editor.tool.offset}}並勾選{{ui:offset.sideways}}，只擴大輪廓，高度不變。
+
+更多：[分層與名牌](chapter:text#layers-and-name-tags)
+
+### 怎樣讓零件之間的間距相等？
+
+選取三個或更多零件，按 [[L]]（{{ui:editor.tool.align}}），然後點擊某條線上中間點旁邊那個兩側帶短線的較寬的點。這樣相鄰邊緣之間的距離處處相等，即使零件大小不同也一樣；第一個和最後一個保持不動。如果同時選取了它們下面的扁平長方體，並且它在該方向上比所有零件都長，那麼到它兩端邊緣的距離也相等。如果要按自己輸入的間距重複一個零件，請使用{{ui:editor.tool.array}}。
+
+更多：[等間距 (Equal gaps)](chapter:select-and-arrange#equal-gaps)
+
+### 如何讓挖空物件的底部比側壁更厚？
+
+{{ui:editor.tool.hollow}} 會讓側壁和底部厚度相同。先把物件挖空，然後選取它，在 {{ui:editor.section.mirrorPattern}} 群組中開啟 {{ui:faceTool.title}}，點擊底部內側，選擇 {{ui:faceTool.direction.out}}，將 {{ui:faceTool.inset}} 保持為 0，並把 {{ui:faceTool.depth}} 設為額外增加的厚度，例如在 2 mm 的側壁下做 4 mm 厚的底部，就設為 2 mm。然後點擊 {{ui:faceTool.apply}}。外形尺寸保持不變。
+
+更多：[將面推出或推入 (Pushing a face out or in)](chapter:select-and-arrange#pushing-a-face-out-or-in)
+
 ## 列印與匯出
 
 ### STL、3MF、OBJ 還是 STEP：該選哪一個？
@@ -288,8 +392,10 @@ STL、OBJ 和 3MF 只帶來三角形，而邊緣工具只能處理最多 4,000 �
 
 ### 怎樣把我的顏色帶進切片軟體？
 
-匯出 3MF。每個實體都保留自己的顏色，上了多種顏色的實體，其面上帶有上色資訊。Bambu Studio 和 OrcaSlicer 在開啟時會詢問這些顏色如何對應到你的線材。匯出視窗在 {{ui:export.colors.title}} 下列出各顏色，編號順序就是切片軟體把它們設為線材 1、2、3 … 的順序：如果印出來顏色對調了，請檢查每個編號對應的線材。兩種幾乎一樣的顏色仍會成為兩種線材；{{ui:export.colors.merge}} 會把它們合併為一種。
+匯出 3MF。每個實體都保留自己的顏色，上了多種顏色的實體，其面上帶有上色資訊。Bambu Studio 和 OrcaSlicer 在開啟時會詢問這些顏色如何對應到你的線材。每個實體都會以其顏色對應的線材匯入，你可以在切片軟體中更改；有多種顏色的實體還會用對應的線材為其面塗色，這樣 OrcaSlicer 以及基於它的切片軟體也能帶上這些顏色。匯出視窗在 {{ui:export.colors.title}} 下列出各顏色，編號順序就是切片軟體把它們設為線材 1、2、3 … 的順序：如果印出來顏色對調了，請檢查每個編號對應的線材。兩種幾乎一樣的顏色仍會成為兩種線材；{{ui:export.colors.merge}} 會把它們合併為一種。
 任意另外兩種顏色可在 {{ui:export.colors.combine}} 下合併：選擇要去掉的顏色和它變成的顏色。這樣也能去掉一種幾乎處處都被塗蓋、最後一點殘留卻仍成為單獨線材的顏色。
+
+如果您的切片軟體（例如 Creality Print）沒有讀取各個獨立實體的顏色，請選取所有零件，點選{{ui:editor.tool.group}}，開啟{{ui:inspector.multicolor}}（[[Shift+M]]），然後重新匯出 3MF。
 
 更多：[多色上色](chapter:shapes#painting-in-several-colours)
 
@@ -305,7 +411,21 @@ STL、OBJ 和 3MF 只帶來三角形，而邊緣工具只能處理最多 4,000 �
 
 更多：[零件放不下時](chapter:printing#when-something-does-not-fit)
 
+### 為什麼列印件側面的孔頂部會下垂？
+
+水平的孔在頂部需要架橋，線材會在那裡下垂。頂部帶尖角的孔可以避免這點，因為每一層都落在下面一層上。單一個孔：加入{{ui:shape.teardrop}}形狀，設為孔並與零件組成群組。多個孔：開啟{{ui:holePattern.title}}，在{{ui:holePattern.form}}中選擇{{ui:holePattern.form.teardrop}}。
+
+更多：[淚滴孔](chapter:threads-and-mechanics#teardrop-hole)
+
 ## 關於 layerling
+
+### layerling 是怎麼做出來的？費用是多少？
+
+layerling 由開發者每天全職投入，並與 AI 代理一起開發。一個代理完成一項改動，其他代理獨立地審查它、設法找出錯誤並測試，然後再交回第一個代理去修正。這樣來回要經過很多輪，每一輪都要花很長時間，因為在任何內容發布之前，每一步都要認真檢查。別人為 layerling 貢獻的模組要經過完全相同的檢查，使用者的回報和 pull requests 也一樣：這一切都由 AI 來處理。
+
+layerling 免費、不需要帳號，並且會一直免費。但做出它並不免費：它背後的 AI 代理每個月都要花很多錢，而且 layerling 是一份全職工作，也得養活做它的人。一筆[小額捐款](support:)可以幫忙支付這一切：AI 的工作、伺服器和開發者的時間。
+
+更多：[自行執行](chapter:offline-and-install#running-it-yourself)
 
 ### layerling 免費嗎？我可以販售用它設計的東西嗎？
 
@@ -320,3 +440,9 @@ layerling 是採用 AGPL-3.0 授權的自由軟體，不需要帳號。這項授
 頁尾的 {{ui:editor.bugReport}} 會儲存一個 ZIP，裡面有該設計和一段關於版本與瀏覽器的簡短文字；其中沒有任何個人資料。請把它附在論壇或 GitHub 的討論區裡。兩處都歡迎提問和許願。
 
 更多：[回報問題](chapter:files-and-saving#reporting-a-bug)和[說明與回饋](chapter:offline-and-install#help-and-feedback)
+
+### 在哪裡可以下載 layerling 的標誌？
+
+圖形標誌、適用於淺色與深色背景的文字標誌，以及應用程式圖示，都可以在[標誌頁面](/logos.html?lang=zh-tw)下載，提供 SVG、透明背景 PNG 和一個完整的 ZIP 壓縮檔。歡迎在介紹 layerling 的影片、教學、文章或論壇貼文中使用。
+
+更多：[說明與回饋](chapter:offline-and-install#help-and-feedback)

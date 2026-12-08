@@ -16,7 +16,8 @@ export function putGeometryOnBase(geometry: THREE.BufferGeometry, preserveNormal
   // A screw boss grouped as a hole stands where it is drawn in its box (see createScrewBossGeometry).
   if (geometry.userData.keepsItsHeight) return geometry;
   const minY = geometry.boundingBox?.min.y ?? 0;
-  geometry.translate(0, -minY, 0);
+  // A mesh that stands on the plate already is not run through a move by nothing, corner by corner.
+  if (minY !== 0) geometry.translate(0, -minY, 0);
   return geometry;
 }
 
@@ -27,27 +28,34 @@ export function putGeometryOnBase(geometry: THREE.BufferGeometry, preserveNormal
  * as the smooth ones of a chamfillet, stay as they are.
  */
 export function drawableNormals(positions: ArrayLike<number>, normals: ArrayLike<number>) {
-  const result = Float32Array.from(normals);
+  const result = new Float32Array(normals);
   for (let corner = 0; corner < result.length; corner += 9) {
-    let faceNormal: THREE.Vector3 | null = null;
+    let known = false;
+    let nx = 0, ny = 0, nz = 0;
     for (let i = corner; i < corner + 9; i += 3) {
       const lengthSq = result[i] * result[i] + result[i + 1] * result[i + 1] + result[i + 2] * result[i + 2];
       // NaN fails every comparison, so it is caught by the same test.
       if (lengthSq > 0.25) continue;
-      faceNormal ??= triangleNormal(positions, corner);
-      result[i] = faceNormal.x;
-      result[i + 1] = faceNormal.y;
-      result[i + 2] = faceNormal.z;
+      if (!known) {
+        // (b - a) x (c - a), brought to length one: in plain numbers, as an STL without normals asks this for every
+        // triangle it has, and three vectors were made for each.
+        const ux = positions[corner + 3] - positions[corner], uy = positions[corner + 4] - positions[corner + 1], uz = positions[corner + 5] - positions[corner + 2];
+        const vx = positions[corner + 6] - positions[corner], vy = positions[corner + 7] - positions[corner + 1], vz = positions[corner + 8] - positions[corner + 2];
+        nx = uy * vz - uz * vy;
+        ny = uz * vx - ux * vz;
+        nz = ux * vy - uy * vx;
+        const scale = 1 / (Math.sqrt(nx * nx + ny * ny + nz * nz) || 1);
+        nx *= scale;
+        ny *= scale;
+        nz *= scale;
+        known = true;
+      }
+      result[i] = nx;
+      result[i + 1] = ny;
+      result[i + 2] = nz;
     }
   }
   return result;
-}
-
-function triangleNormal(positions: ArrayLike<number>, corner: number) {
-  const a = new THREE.Vector3(positions[corner], positions[corner + 1], positions[corner + 2]);
-  const b = new THREE.Vector3(positions[corner + 3], positions[corner + 4], positions[corner + 5]);
-  const c = new THREE.Vector3(positions[corner + 6], positions[corner + 7], positions[corner + 8]);
-  return b.sub(a).cross(c.sub(a)).normalize();
 }
 
 /**

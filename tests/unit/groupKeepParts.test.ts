@@ -54,6 +54,9 @@ describe("a part along one axis of a group that keeps its parts (#526)", () => {
     expect(along([-1, 5], { min: 0, max: 4 }, { min: 0, max: 10 })).toEqual([-1, 11, false]);
     // A pocket cut 2 mm deep into the underside stays 2 mm deep.
     expect(along([-1, 2], { min: 0, max: 4 }, { min: 0, max: 10 })).toEqual([-1, 2, false]);
+    // A short hole near the top sticking 2 mm out of it keeps sticking out 2 mm, at its own length.
+    expect(along([36, 42], { min: 0, max: 40 }, { min: 0, max: 60 })).toEqual([56, 62, false]);
+    expect(along([-2, 4], { min: 0, max: 40 }, { min: 0, max: 60 })).toEqual([-2, 4, false]);
   });
 
   it("leaves every part on an axis the resize did not touch exactly as it was", () => {

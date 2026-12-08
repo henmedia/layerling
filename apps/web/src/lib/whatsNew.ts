@@ -1,6 +1,5 @@
 import { GUIDE_CHAPTERS, GUIDE_SECTIONS, guideHref, type GuideChapter, type GuideSection } from "@/lib/guideLinks";
 import { LANGUAGES, type Language } from "@/lib/languages";
-import whatsNewData from "./whatsNew.json";
 
 /**
  * "What is new since your last visit": the highlights of each release, written
@@ -86,14 +85,29 @@ export function whatsNewBlocks(text: string): WhatsNewBlock[] {
 }
 export type WhatsNewEntry = { version: string; items: WhatsNewItem[] };
 
+let loadingWhatsNew: Promise<readonly WhatsNewEntry[]> | null = null;
+let loadedWhatsNew: readonly WhatsNewEntry[] | null = null;
+
 /**
- * The highlights of every release, newest first. An entry shows from the moment
- * the program reaches its version. They live in whatsNew.json next to this file. That
- * file is also what an installation fetches from GitHub, in the version of the
- * release tag, to preview an update before it is installed - so it is a plain
- * data file and is updated with every release.
+ * The highlights of every release (whatsNewEntries.ts), fetched the first time they are needed: they are about two
+ * megabytes of text in every language, which the start page and the editor otherwise carried in their first load for
+ * a list most visits never open. A failed fetch gives no entries and is tried again next time.
  */
-export const WHATS_NEW: readonly WhatsNewEntry[] = whatsNewData as WhatsNewEntry[];
+export function loadWhatsNew(): Promise<readonly WhatsNewEntry[]> {
+  loadingWhatsNew ??= import("./whatsNewEntries").then(
+    (module) => (loadedWhatsNew = module.WHATS_NEW),
+    () => {
+      loadingWhatsNew = null;
+      return [];
+    },
+  );
+  return loadingWhatsNew;
+}
+
+/** The entries once loadWhatsNew has fetched them, null before or after a failed fetch: a list opened again draws at once. */
+export function loadedWhatsNewEntries() {
+  return loadedWhatsNew;
+}
 
 /**
  * How many versions at most the card lists. Releases come often, so a visitor
@@ -132,7 +146,7 @@ export function compareVersions(a: string, b: string): number {
 export function whatsNewSince(
   lastSeen: string,
   current: string,
-  entries: readonly WhatsNewEntry[] = WHATS_NEW,
+  entries: readonly WhatsNewEntry[],
   limit = WHATS_NEW_MAX_VERSIONS,
 ): WhatsNewEntry[] {
   return entries
@@ -142,14 +156,14 @@ export function whatsNewSince(
 }
 
 /** The entries older than `version`, newest first: what came before the versions a card shows. */
-export function whatsNewBefore(version: string, entries: readonly WhatsNewEntry[] = WHATS_NEW): WhatsNewEntry[] {
+export function whatsNewBefore(version: string, entries: readonly WhatsNewEntry[]): WhatsNewEntry[] {
   return entries
     .filter((entry) => compareVersions(entry.version, version) < 0)
     .sort((a, b) => compareVersions(b.version, a.version));
 }
 
 /** The newest entries up to `current`, for opening the list again when nothing is new. */
-export function latestWhatsNew(current: string, entries: readonly WhatsNewEntry[] = WHATS_NEW, limit = WHATS_NEW_MANUAL_VERSIONS): WhatsNewEntry[] {
+export function latestWhatsNew(current: string, entries: readonly WhatsNewEntry[], limit = WHATS_NEW_MANUAL_VERSIONS): WhatsNewEntry[] {
   return entries
     .filter((entry) => compareVersions(entry.version, current) <= 0)
     .sort((a, b) => compareVersions(b.version, a.version))
@@ -182,9 +196,29 @@ export function cleanText(value: WhatsNewText): WhatsNewText {
 }
 
 /**
+ * A card's guide links from a file that came from the network: only a section or chapter name with an optional
+ * label in the expected shape. Which of them this version knows is decided later, where they are shown.
+ */
+function cleanGuide(value: unknown): WhatsNewGuideLink[] {
+  const links = Array.isArray(value) ? value.slice(0, 5) : value === undefined ? [] : [value];
+  return links.flatMap((link) => {
+    if (!link || typeof link !== "object") return [];
+    const { section, chapter, label } = link as Record<string, unknown>;
+    const name = (text: unknown) => typeof text === "string" && /^[\w-]{1,60}$/.test(text);
+    if (!name(section) && !name(chapter)) return [];
+    return [{
+      ...(name(section) ? { section: section as string } : {}),
+      ...(name(chapter) ? { chapter: chapter as string } : {}),
+      ...(isText(label) ? { label: cleanText(label) } : {}),
+    }];
+  });
+}
+
+/**
  * The entries of a whatsNew.json that came from the network. Anything that is
  * not exactly the expected shape is dropped, so a broken or foreign file shows
- * nothing rather than something wrong; at most `limit` entries are kept.
+ * nothing rather than something wrong; at most `limit` entries are kept, and at
+ * most 50 cards of each (a release has had up to 33).
  */
 export function parseWhatsNewEntries(value: unknown, limit = 200): WhatsNewEntry[] {
   if (!Array.isArray(value)) return [];
@@ -194,9 +228,17 @@ export function parseWhatsNewEntries(value: unknown, limit = 200): WhatsNewEntry
     const { version, items } = candidate as Record<string, unknown>;
     if (typeof version !== "string" || !parseVersion(version) || !Array.isArray(items)) continue;
     const valid = items
-      .slice(0, 20)
+      .slice(0, 50)
       .filter((item): item is WhatsNewItem => Boolean(item) && typeof item === "object" && isText((item as WhatsNewItem).title) && isText((item as WhatsNewItem).body))
-      .map((item) => ({ title: cleanText(item.title), body: cleanText(item.body), ...(isText(item.topic) ? { topic: cleanText(item.topic) } : {}) }));
+      .map((item) => {
+        const guide = cleanGuide(item.guide);
+        return {
+          title: cleanText(item.title),
+          body: cleanText(item.body),
+          ...(isText(item.topic) ? { topic: cleanText(item.topic) } : {}),
+          ...(guide.length === 1 ? { guide: guide[0] } : guide.length > 1 ? { guide } : {}),
+        };
+      });
     if (valid.length > 0) entries.push({ version, items: valid });
   }
   return entries;

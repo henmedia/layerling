@@ -18,7 +18,7 @@
  * screw of that diameter (0.4 mm up to 4 mm, 0.5 mm up to 5.5 mm, 0.6 mm above).
  */
 
-import { countersinkDepth } from "@/lib/screwHoleGeometry";
+import { countersinkDepth } from "@/lib/screwHoleAngle";
 
 export type MetricScrewHoleSize = "M2" | "M2.5" | "M3" | "M3.5" | "M4" | "M5" | "M6" | "M8" | "M10" | "M12" | "M14" | "M16" | "M20" | "M24" | "M30";
 export type InchScrewHoleSize = "#2" | "#3" | "#4" | "#5" | "#6" | "#7" | "#8" | "#9" | "#10" | "#12" | "#14";

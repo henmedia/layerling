@@ -1,7 +1,7 @@
 import * as THREE from "three";
 import type { ThreeState } from "@/components/workplane/ViewportOverlays";
 import { orthographicFramingZoom, perspectiveFramingDistance } from "@/lib/cameraFraming";
-import { orbitOffsetByDrag, poleDirectionKeepingTurn, viewCubeAngles, viewFaceDirection, type ViewCubeFace } from "@/lib/viewCubeDrag";
+import { orbitOffsetByDrag, poleDirectionKeepingTurn, viewCubeAngles, viewCubeYawNear, viewFaceDirection, type ViewCubeFace } from "@/lib/viewCubeDrag";
 import { cameraTurn, cameraTurnOffset, pivotSlide, pivotSlidePoint, prefersReducedMotion, type CameraTurn } from "@/lib/viewCubeTransition";
 import { readStartView, type DesignView } from "@/lib/designView";
 import { zoomDistanceScale } from "@/lib/workplaneSettings";
@@ -193,6 +193,15 @@ export function toggleCameraProjection(state: CameraRig) {
   next.lookAt(target);
   next.updateProjectionMatrix();
   fitCameraDepthRange(next, target);
+  // What rides on the camera (the "Soft light" light, #812, viewportScene.ts) moves to the new one, and the new one
+  // takes the old one's place in the scene: left behind, the light stayed frozen where the old camera last looked.
+  // The second view's camera is in no scene and carries nothing.
+  const parent = current.parent;
+  if (parent) {
+    while (current.children.length > 0) next.add(current.children[0]);
+    parent.remove(current);
+    parent.add(next);
+  }
   next.updateMatrixWorld();
   state.camera = next;
   state.controls.object = next;
@@ -323,7 +332,10 @@ export function syncViewCube(state: CameraRig, cube: HTMLDivElement | null) {
   }
 
   const { pitch, yaw } = viewCubeAngles(state.camera.position.clone().sub(state.controls.target));
-  cube.style.transform = `rotateX(${-pitch}deg) rotateY(${-yaw}deg)`;
+  // Turned past the back, the cube goes on the short way rather than spinning round once (Discussion #2325).
+  const shown = viewCubeYawNear(yaw, cube.dataset.yaw === undefined ? undefined : Number(cube.dataset.yaw));
+  cube.dataset.yaw = String(shown);
+  cube.style.transform = `rotateX(${-pitch}deg) rotateY(${-shown}deg)`;
 }
 
 /** A zoom step of the buttons or the + and - keys: the flat view enlarges, the normal view moves closer to its pivot. */
@@ -352,6 +364,23 @@ export function selectionBounds(state: Pick<ThreeState, "shapeRecords">, ids: re
     if (record) bounds.expandByObject(record.object);
   });
   return bounds.isEmpty() ? null : bounds;
+}
+
+/**
+ * Zooms onto these objects, or onto every visible one when ids are left out, from the side the camera looks
+ * from once a turn under way has ended: F for MCP (layerling_saved_view frame), so a picture taken next shows
+ * them whole. A face of the view cube keeps the distance, so they stay whole from every side. Returns the box
+ * framed, or null when none of them is drawn.
+ */
+export function frameObjects(state: CameraRig & Pick<ThreeState, "shapeRecords">, ids?: readonly string[]) {
+  const chosen = ids?.length ? ids : [...state.shapeRecords.keys()].filter((id) => state.shapeRecords.get(id)?.object.visible);
+  const bounds = selectionBounds(state, chosen);
+  if (!bounds) return null;
+  // A turn to a saved view or onto the workplane in the same call would be cut short, and the
+  // camera left at the angle it started from.
+  if (state.cameraTurn) stepCameraTurn(state, Number.POSITIVE_INFINITY);
+  frameBounds(state, bounds);
+  return bounds;
 }
 
 /** Zooms to a box from the side the camera looks from now (F). */

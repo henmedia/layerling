@@ -53,6 +53,24 @@ export function splitAxisFromLabel(label: string): AlignAxis | null {
   return value === "x" ? "x" : value === "y" ? "z" : value === "z" ? "y" : null;
 }
 
+/**
+ * A cut across Y counts towards the back like the position fields (#182); inside it runs along z. Everything that
+ * shows where the plane stands goes through here, so the panel and the label at the handle count the same way.
+ */
+export function splitShownPosition(axis: AlignAxis, position: number) {
+  return axis === "z" ? -position : position;
+}
+
+/** A position as shown, back to the plane's own. */
+export function splitPositionFromShown(axis: AlignAxis, shown: number) {
+  return axis === "z" ? -shown : shown;
+}
+
+/** How far the plane has moved since `start`, as the panel's Position counts it. */
+export function splitShownDistance(axis: AlignAxis, start: number, position: number) {
+  return splitShownPosition(axis, position) - splitShownPosition(axis, start);
+}
+
 export function splitAxisNormal(axis: AlignAxis): [number, number, number] {
   return axis === "x" ? [1, 0, 0] : axis === "y" ? [0, 1, 0] : [0, 0, 1];
 }
@@ -196,6 +214,20 @@ function splitFrame(points: readonly Point3[], axis: AlignAxis, rotation: SplitR
   const frame: SplitFrame = { key, mins, maxs, normal, min, max, u, v, reach: [minU, maxU, minV, maxV] };
   splitFrames.set(points, frame);
   return frame;
+}
+
+/**
+ * The same plane seen from its other side (Discussion #2428): the normal turned round and the position with it, so the
+ * plane stays where it is and only its plus side changes. Stretch moves the part on the plus side, so this is how it is
+ * made to grow the other way. Only the normal and the position change, so min, max and the preview of a full plane no
+ * longer fit it: hand it only to what reads the normal and the position.
+ */
+export function flipSplitPlaneSide<T extends { normal: [number, number, number]; position: number }>(plane: T): T {
+  return {
+    ...plane,
+    normal: [-plane.normal[0] || 0, -plane.normal[1] || 0, -plane.normal[2] || 0],
+    position: -plane.position || 0,
+  };
 }
 
 export function modelSplitPlane(points: readonly Point3[], axis: AlignAxis, requestedPosition?: number, rotation: SplitRotation = NO_SPLIT_ROTATION): ModelSplitPlane | null {

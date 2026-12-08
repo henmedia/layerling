@@ -37,7 +37,39 @@ Tažením krychle otáčíte pohledem jako pravým tlačítkem myši. Není-li n
 
 ### Lišta pohledu
 
-U levého okraje je úzká lišta. Shora obsahuje:
+U levého okraje je úzká lišta. Všechna její tlačítka shora dolů na jeden pohled; tlačítko nad tabulkou ji vytiskne na jeden list k počítači, nebo ji uloží jako PDF:
+
+{{print-table}}
+
+| | Tlačítko | Co dělá | Klávesa |
+|---|---|---|---|
+| {{icon:house}} | {{ui:camera.home}} | Celá scéna v zobrazení | [[Home]] |
+| {{icon:crosshair}} | {{ui:camera.focusSelection}} | Přiblíží výběr; bez výběru celou scénu | [[F]] |
+| {{icon:plus}} | {{ui:camera.zoomIn}} | Přiblíží o krok | [[+]] |
+| {{icon:minus}} | {{ui:camera.zoomOut}} | Oddálí o krok | [[−]] |
+| {{icon:rotate-3d}} | {{ui:camera.touchRotate}} | Jeden prst otáčí pohledem, i na tvaru (jen dotykové obrazovky) |  |
+| {{icon:pointer}} | {{ui:camera.touchHandles.all}} | Které úchyty prst zasáhne: všechny, posun, velikost, otáčení nebo žádné (jen dotykové obrazovky) |  |
+| {{icon:cuboid}} | {{ui:camera.orthographic}} | Plochý pohled bez perspektivy, nebo zpět | [[O]] |
+| {{icon:picture-in-picture-2}} | {{ui:camera.secondView}} | Druhý pohled ve vlastním okně |  |
+| {{icon:ViewScrollbarsIcon}} | {{ui:camera.showScrollbars}} | Posuvníky, které posouvají pohled |  |
+| {{icon:GridEyeIcon}} | {{ui:camera.hideWorkplane}} | Skryje desku s mřížkou, aby šlo hledět zespodu |  |
+| {{icon:sliders-vertical}} | {{ui:detail.title}} | Kolik se kreslí kolem modelu: poznámky, kóty, mřížka a další | [[V]] podržená ukáže vše |
+| {{icon:panels-top-left}} | {{ui:camera.placeWorkplane}} | Položí pracovní rovinu na plochu | [[W]] |
+| {{icon:square-dashed-mouse-pointer}} | {{ui:camera.sketchFromFace}} | Skica z obrysu plochy, na kterou klepnete |  |
+| {{icon:scan}} | {{ui:camera.sketchFromOutline}} | Skica z obrysu výběru |  |
+| {{icon:scan-eye}} | {{ui:camera.lookOntoWorkplane}} | Natočí pohled kolmo na pracovní rovinu | [[P]] |
+| {{icon:eye}} | {{ui:camera.hideFaceWorkplane}} | Skryje pracovní rovinu na ploše (jen když na nějaké leží) |  |
+| {{icon:arrow-down-to-line}} | {{ui:camera.resetWorkplane}} | Vrátí pracovní rovinu na základní desku (jen když leží na ploše) | [[Alt]]+[[W]] |
+| {{icon:slice}} | {{ui:camera.sectionView}} | Rozřízne pohled, aby šlo nahlédnout dovnitř |  |
+| {{icon:ruler-dimension-line}} | {{ui:camera.tapeTools}} | Měří mezi body a hranami |  |
+| {{icon:FramingSquareIcon}} | {{ui:camera.cornerRulerTool}} | Přiloží úhelník se stupnicí k rohu |  |
+| {{icon:ProtractorIcon}} | {{ui:camera.protractor}} | Měří úhel mezi body nebo plochami |  |
+| {{icon:ToolbarNoteIcon}} | {{ui:editor.tool.note}} | Umístí poznámku k návrhu | [[N]] |
+| {{icon:eye}} | {{ui:visibility.notes}} | Zobrazí nebo skryje poznámky a referenční body | [[Shift]]+[[N]] |
+
+Některá tlačítka jsou jen tam, kde fungují: dvě pro prsty na dotykové obrazovce, druhý pohled na počítači a oko a šipka pracovní roviny, když leží na ploše. Se zapnutým {{ui:workspace.measureBar}} stojí metr, úhelník, úhloměr a řez ve vlastní liště.
+
+Podrobněji:
 
 - {{ui:camera.home}} zobrazí celou scénu; klávesa [[Home]]; [[F]] to udělá také, když není nic vybráno.
 - {{ui:camera.focusSelection}} přiblíží výběr, [[F]] nebo [[Shift]]+[[F]].
@@ -117,12 +149,13 @@ Když se návrh nevejde na jednu podložku, třeba krabička s víkem a vložkam
 - I nový náčrt na podložce začíná na aktivní podložce: plocha náčrtu ukazuje tuto podložku s tělesy na ní a hotové těleso stojí tam.
 - {{ui:plates.moveLeft}} a {{ui:plates.moveRight}} mění pořadí, tělesa se posouvají se svou podložkou. {{ui:plates.remove}} odebere aktivní podložku; její tělesa přejdou na první podložku na stejné místo.
 - {{ui:plates.arrange}} rozloží vybraná tělesa, nebo všechna, řadu po řadě na podložky, největší první, 5 mm od sebe, a přidává podložky, dokud jsou potřeba. Těleso větší než podložka zůstane na místě.
+  Výběr začíná na podložce, na které stojí, nebo na aktivní podložce, když leží na několika, a pokračuje na dalších podložkách, nikdy zpět na dřívější; co tam nenajde místo, zůstane na místě.
 - {{ui:plates.perRow}}, seznam vedle, určuje, kolik podložek stojí v řadě: osm podložek může stát ve dvou řadách po čtyřech. Další řada leží před ní a tělesa se posouvají se svou podložkou. Zpět vrací jen posun těles, ne řady; řady proto vraťte v seznamu.
 - {{ui:plates.export}} zapíše aktivní podložku jedním kliknutím jako 3MF, pod jménem podložky a bez ohledu na výběr. [[Shift]] a kliknutí otevře okno exportu s touto podložkou, pro jiný formát.
 - Se zvolenou tiskárnou se každé těleso kontroluje proti své podložce a výška tisku se počítá od nejnižšího tělesa na ní. Podložka s tělesem, které se nevejde, ukáže své číslo červeně.
 - Ve vlastnostech se X počítá od středu vlastní podložky tělesa.
 
-Okno exportu pak nabízí {{ui:export.plates}}: všechny podložky v jednom souboru, vedle sebe jako v návrhu; jeden soubor na podložku, zabalené v ZIP (STL, 3MF a OBJ); nebo jedinou podložku, umístěnou na místo první. Slicer otevře každý soubor jako jednu podložku, takže pro tisk podložek jedné po druhé použijte soubory po podložkách. Přesun těles mezi podložkami a jejich rozmístění lze vrátit zpět; přidání, pojmenování, řazení a odebrání podložek se ukládá s návrhem, ale nevrací se.
+Okno exportu pak nabízí {{ui:export.plates}}: všechny podložky v jednom souboru, vedle sebe jako v návrhu; jeden soubor na podložku, zabalené v ZIP (STL, 3MF a OBJ); nebo jedinou podložku, umístěnou na místo první. Slicer otevře každý soubor jako jednu podložku, takže pro tisk podložek jedné po druhé použijte soubory po podložkách. V OrcaSliceru rozmístí příkaz „Rozložit“ v souboru 3MF všech podložek tělesa, která se nevejdou společně na jednu podložku, po jednom na podložku. Přesun těles mezi podložkami a jejich rozmístění lze vrátit zpět; přidání, pojmenování, řazení a odebrání podložek se ukládá s návrhem, ale nevrací se.
 
 ## Mřížka a přichytávání
 
@@ -133,7 +166,7 @@ Krátké kliknutí prostředním tlačítkem myši, bez pohybu myší, otevře n
 
 ### Okno nastavení
 
-Ozubené kolo v titulním řádku ({{ui:editor.workspaceSettings}}) otevře nastavení. Vlevo je devět oblastí: {{ui:workspace.appearance}}, {{ui:workspace.controls}}, {{ui:workspace.output}}, {{ui:workspace.ribbon}}, {{ui:workspace.measurement}}, {{ui:workspace.workplane}}, {{ui:workspace.shapeDefaults}}, {{ui:workspace.history}} a {{ui:backups.settingsTitle}}. Změna platí okamžitě. {{ui:workspace.makeDefault}} dole uloží současné nastavení jako výchozí, takže nový projekt začne s ním. Otevřený soubor si přinese vlastní nastavení; {{ui:workspace.useMyDefault}} vedle něj použije na otevřený projekt vaše uložené barvy, mřížku a ostatní, přičemž zachová jeho jednotky. Pokud vaše výchozí nastavení obsahuje tiskárnu, přijde i s velikostí své podložky; bez tiskárny si projekt ponechá svou podložku a tiskárnu. {{ui:workspace.close}} vpravo nahoře okno zavře. Tato část prochází nastavení jedno po druhém.
+Ozubené kolo v titulním řádku ({{ui:editor.workspaceSettings}}) otevře nastavení. Vlevo je devět oblastí: {{ui:workspace.appearance}}, {{ui:workspace.controls}}, {{ui:workspace.output}}, {{ui:workspace.ribbon}}, {{ui:workspace.measurement}}, {{ui:workspace.workplane}}, {{ui:workspace.shapeDefaults}}, {{ui:workspace.history}} a {{ui:backups.settingsTitle}}. Změna platí okamžitě. {{ui:workspace.makeDefault}} dole uloží současné nastavení jako výchozí, takže nový projekt začne s ním. Otevřený soubor si přinese vlastní nastavení; {{ui:workspace.useMyDefault}} vedle něj použije na otevřený projekt vaše uložené barvy, mřížku a ostatní, přičemž zachová jeho jednotky. Pokud vaše výchozí nastavení obsahuje tiskárnu, přijde i s velikostí své podložky; bez tiskárny si projekt ponechá svou podložku a tiskárnu. {{ui:workspace.close}} vpravo nahoře okno zavře. Tato část prochází nastavení jedno po druhém. Na úvodní stránce otevře {{ui:dashboard.settings}} nahoře stejné okno bez návrhu: tam jde každá změna rovnou do vašeho výchozího nastavení pro nové návrhy a tlačítka, která přenášejí nastavení mezi návrhem a výchozím nastavením, chybí. Oblasti, které patří tomuto prohlížeči, například {{ui:backups.settingsTitle}}, jsou v obou stejné.
 
 {{ui:profiles.title}} nad tím uchovávají několik sad nastavení, například jednu pro každou tiskárnu. {{ui:profiles.save}} uloží nastavení okna pod názvem, v tomto prohlížeči až dvanáct; {{ui:profiles.apply}} je použije na otevřený návrh jako {{ui:workspace.useMyDefault}}, včetně tiskárny s podložkou a kroku přichytávání. Soubor nastavení je nese s sebou.
 
@@ -157,7 +190,9 @@ Ozubené kolo v titulním řádku ({{ui:editor.workspaceSettings}}) otevře nast
 
 Co odeberete, chybí jen na pásu: vyhledávání příkazů ([[Ctrl]]+[[K]]) to dál najde a jeho klávesa to dál spustí. Šipky u skupiny ji posouvají v seznamu nahoru nebo dolů, a tím i po pásu; {{ui:workspace.ribbonResetOrder}} vrátí pořadí z výroby. Šipky u tlačítka ho posouvají stejně uvnitř jeho skupiny. Nápověda zůstane vždy. Skupinu Tvary lze posouvat a odebrat jako každou jinou; její panel se dál otevře z vyhledávání příkazů. Volbu si pamatuje tento prohlížeč a jde i do souboru z {{ui:workspace.exportSettings}}. Platí pro 3D editor; náčrt má vlastní lištu. Tam stojí {{ui:editor.group.clipboard}} a {{ui:editor.group.history}} vpředu, dokud jsou v 3D liště před {{ui:editor.group.shapes}}; posunuté za {{ui:editor.group.shapes}} zůstanou za {{ui:sketch.group.select}}.
 
-{{ui:workspace.ribbonFold}} pod volbou {{ui:workspace.ribbonGroupShown}} v seznamu skupiny určuje, co skupina udělá, když okno nemá místo pro všechny. {{ui:workspace.ribbonFoldAuto}} je výchozí: jako první se sbalí nejméně používané skupiny. {{ui:workspace.ribbonFoldAlways}} drží skupinu sbalenou do jednoho tlačítka i v širokém okně, takže zabírá málo místa a je stále po ruce. {{ui:workspace.ribbonFoldKeep}} ji sbalí až po všech ostatních. {{ui:workspace.ribbonResetOrder}} vrátí i tuto volbu. {{ui:editor.section.mirrorPattern}}, {{ui:editor.section.splitShape}}, {{ui:editor.section.edgesWalls}} a {{ui:editor.section.surface}} jsou čtyři samostatné skupiny: každou lze posouvat, sbalit a odebrat zvlášť.
+{{ui:workspace.ribbonFold}} pod volbou {{ui:workspace.ribbonGroupShown}} v seznamu skupiny určuje, co skupina udělá, když okno nemá místo pro všechny. {{ui:workspace.ribbonFoldAuto}} je výchozí: jako první se sbalí nejméně používané skupiny. {{ui:workspace.ribbonFoldAlways}} drží skupinu sbalenou do jednoho tlačítka i v širokém okně, takže zabírá málo místa a je stále po ruce. {{ui:workspace.ribbonFoldKeep}} ji sbalí až po všech ostatních. {{ui:workspace.ribbonResetOrder}} vrátí i tuto volbu. {{ui:editor.section.mirrorPattern}}, {{ui:editor.section.splitShape}}, {{ui:editor.section.edgesWalls}} a {{ui:editor.section.surface}} jsou čtyři samostatné skupiny: každou lze posouvat, sbalit a odebrat zvlášť. {{ui:workspace.ribbonFoldAll}} nahoře v seznamu sbalí všechny skupiny najednou, takže pás nástrojů zůstane krátký a každá skupina se otevře pod myší; {{ui:workspace.ribbonUnfoldAll}} to vrátí.
+
+{{ui:favorites.title}} shromáždí nástroje, které používáte nejvíc, z libovolných skupin na jednom místě. Klikněte pravým tlačítkem na tlačítko pásu nástrojů nebo na tvar knihovny a zvolte {{ui:favorites.add}}; na tabletu ho místo toho chvíli podržte. Totéž udělá hvězdička u tlačítka v seznamu výše. Oblíbené stojí jako vlastní skupina vedle {{ui:editor.group.file}}. Přetáhněte její název dolů do pohledu a budou plavat nad pohledem jako lišta, podobně jako lišta měření: první tlačítko ji sbalí, tažením za něj ji přesunete a puštěná nad pásem nástrojů se do něj vrátí. Úchyt vpravo dole určuje, kolik tlačítek stojí vedle sebe, od jednoho sloupce po jeden řádek. Pořadí změníte přetažením oblíbeného na jiné (na tabletu ho chvíli podržte a pak přesuňte) nebo pravým kliknutím. Oblíbené zůstane, i když jeho tlačítko odeberete z jeho skupiny. Vše se uchovává v tomto prohlížeči a ukládá se do souboru {{ui:workspace.exportSettings}}.
 
 ### Vzhled: rychlý režim
 
@@ -221,6 +256,8 @@ Pohled náčrtu má vlastní barvy: {{ui:workspace.sketchBackground}} pro okno k
 
 {{ui:workspace.showStepNotices}}: po kroku, jako je sjednocení, krátká zpráva vedle krychle pohledu řekne, co se stalo, a nabídne {{ui:shortcuts.undo}}. Po vypnutí se tyto zprávy nezobrazují; zprávy, které od vás něco chtějí nebo hlásí problém, se zobrazují dál a {{ui:editor.tool.undo}} na pásu karet po najetí myší stále uvádí krok.
 
+{{ui:workspace.showHoverHints}}: malé štítky, které se objeví, když myš spočine na tlačítku, úchytu nebo šipce. Po vypnutí se nezobrazují nikde; nástroje dál vysvětlují otazníky a vyhledávání příkazů ([[Ctrl]]+[[K]]). Když jsou vypnuté, {{ui:workspace.hoverHintsOffOnWorkplaneOnly}} pod nimi ponechá nápovědy v pásu nástrojů, v liště pohledu a v oknech a odebere je jen nad 3D pohledem a náčrtem.
+
 {{ui:workspace.viewCubeKeepsTurn}}: klik na Shora nebo Zdola na kostce pohledu, nebo klávesy 5 a 6, se podívá přímo dolů nebo nahoru a ponechá pohled natočený tak, jak stojí, zaokrouhleně na nejbližší čtvrtotáčku. Díval-li ses na desku zprava, zůstane pravá strana dole. Vypnuto, jak je na začátku, je přední strana vždy dole.
 
 {{ui:workspace.startView}} určuje úhel, ve kterém se otevře nový projekt a ke kterému se vrací {{ui:camera.home}}. Otočte a přibližte pohled, jak se vám líbí, a pak klikněte na {{ui:workspace.startViewUseCurrent}}; {{ui:workspace.startViewStandard}} vrátí obvyklý pohled zepředu zprava. Platí pro každý projekt v tomto prohlížeči. Projekt, který znovu otevřete, se stále otevře tak, jak jste ho opustili.
@@ -257,7 +294,7 @@ Pokud mřížka zmizela, třeba proto, že byla barva nastavena na barvu podlož
 
 ### Výchozí hodnoty tvarů
 
-V {{ui:workspace.shapeDefaults}} vyberete tvar v {{ui:workspace.shape}} a nastavíte, s čím začne, když ho přidáte: jeho šířku, délku a výšku. {{ui:workspace.useAppDefaults}} vrátí tvar na hodnoty, se kterými ho začíná aplikace. Tvary s vlastním nastavením ho ukazují v {{ui:workspace.shapeDetails}}. Hodnoty platí pro nové tvary, ne pro ty, které už na podložce stojí. {{ui:workspace.customLimit}} nastaví vlastní horní mez toho, jak velký mohou tento tvar udělat úchyty a vlastnosti; ponecháte-li prázdné, platí obvyklé meze.
+V {{ui:workspace.shapeDefaults}} vyberete tvar v {{ui:workspace.shape}} a nastavíte, s čím začne, když ho přidáte: jeho barvu, šířku, délku a výšku. Barva je stejná, jakou ukládá {{ui:inspector.saveDefaults}} ve vlastnostech tvaru. {{ui:workspace.useAppDefaults}} vrátí tvar na hodnoty, se kterými ho začíná aplikace. Tvary s vlastním nastavením ho ukazují v {{ui:workspace.shapeDetails}}. Hodnoty platí pro nové tvary, ne pro ty, které už na podložce stojí. {{ui:workspace.customLimit}} nastaví vlastní horní mez toho, jak velký mohou tento tvar udělat úchyty a vlastnosti; ponecháte-li prázdné, platí obvyklé meze.
 
 ### Uložená historie
 

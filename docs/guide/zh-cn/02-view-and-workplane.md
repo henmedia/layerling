@@ -39,7 +39,39 @@ summary: 在场景中移动、正对着观察，以及把新形状放到任意�
 
 ### 视图栏
 
-左边缘是一条窄栏。从上往下：
+左边缘有一条窄栏。下面一眼列出它从上到下的全部按钮；表格上方的按钮可把表格打印在一张纸上放在电脑旁，或保存为 PDF：
+
+{{print-table}}
+
+| | 按钮 | 作用 | 按键 |
+|---|---|---|---|
+| {{icon:house}} | {{ui:camera.home}} | 整个场景进入画面 | [[Home]] |
+| {{icon:crosshair}} | {{ui:camera.focusSelection}} | 缩放到选中对象；未选中时为整个场景 | [[F]] |
+| {{icon:plus}} | {{ui:camera.zoomIn}} | 放大一步 | [[+]] |
+| {{icon:minus}} | {{ui:camera.zoomOut}} | 缩小一步 | [[−]] |
+| {{icon:rotate-3d}} | {{ui:camera.touchRotate}} | 单指旋转视图，在形状上也可以（仅触摸屏） |  |
+| {{icon:pointer}} | {{ui:camera.touchHandles.all}} | 手指能触到哪些手柄：全部、移动、尺寸、旋转或无（仅触摸屏） |  |
+| {{icon:cuboid}} | {{ui:camera.orthographic}} | 无透视的平面视图，或切回 | [[O]] |
+| {{icon:picture-in-picture-2}} | {{ui:camera.secondView}} | 在单独窗口中打开第二个视图 |  |
+| {{icon:ViewScrollbarsIcon}} | {{ui:camera.showScrollbars}} | 用于平移视图的滚动条 |  |
+| {{icon:GridEyeIcon}} | {{ui:camera.hideWorkplane}} | 隐藏底板及其网格，以便从下方查看 |  |
+| {{icon:sliders-vertical}} | {{ui:detail.title}} | 模型周围绘制多少内容：注释、尺寸、网格等 | [[V]] 按住显示全部 |
+| {{icon:panels-top-left}} | {{ui:camera.placeWorkplane}} | 把工作平面放到一个面上 | [[W]] |
+| {{icon:square-dashed-mouse-pointer}} | {{ui:camera.sketchFromFace}} | 从点击的面的轮廓生成草图 |  |
+| {{icon:scan}} | {{ui:camera.sketchFromOutline}} | 从选中对象的轮廓生成草图 |  |
+| {{icon:scan-eye}} | {{ui:camera.lookOntoWorkplane}} | 把视图正对工作平面 | [[P]] |
+| {{icon:eye}} | {{ui:camera.hideFaceWorkplane}} | 隐藏面上的工作平面（仅当它位于面上时） |  |
+| {{icon:arrow-down-to-line}} | {{ui:camera.resetWorkplane}} | 把工作平面放回底板（仅当它位于面上时） | [[Alt]]+[[W]] |
+| {{icon:slice}} | {{ui:camera.sectionView}} | 剖开视图查看内部 |  |
+| {{icon:ruler-dimension-line}} | {{ui:camera.tapeTools}} | 测量点和边之间的距离 |  |
+| {{icon:FramingSquareIcon}} | {{ui:camera.cornerRulerTool}} | 在角上放置带刻度的直角尺 |  |
+| {{icon:ProtractorIcon}} | {{ui:camera.protractor}} | 测量点或面之间的角度 |  |
+| {{icon:ToolbarNoteIcon}} | {{ui:editor.tool.note}} | 在设计上放置注释 | [[N]] |
+| {{icon:eye}} | {{ui:visibility.notes}} | 显示或隐藏注释和参考点 | [[Shift]]+[[N]] |
+
+有些按钮只在能用的地方出现：触摸屏上那两个手指按钮、电脑上的第二视图，以及工作平面位于面上时它的眼睛和箭头。打开 {{ui:workspace.measureBar}} 后，卷尺、直角尺、量角器和剖面视图会放在单独的一栏中。
+
+详细说明：
 
 - {{ui:camera.home}} 把整个场景重新装回画面。快捷键是 [[Home]]；没有选中任何东西时，[[F]] 也可以。
 - {{ui:camera.focusSelection}} 缩放到选中项（[[F]] 或 [[Shift]]+[[F]]）。
@@ -117,12 +149,13 @@ X 和 [[Esc]] 会关闭窗口；如果正在测量，[[Esc]] 会先结束测量�
 - 在打印板上新建的草图也从当前打印板开始：草图区域显示该打印板及其上的实体，完成的实体也放在那里。
 - {{ui:plates.moveLeft}} 和 {{ui:plates.moveRight}} 改变顺序，物体随其打印板一起移动。{{ui:plates.remove}} 删除当前打印板；其上的物体会移到第一个打印板的相同位置。
 - {{ui:plates.arrange}} 将所选物体（或全部物体）逐行排列到打印板上，先放最大的，间距 5 毫米，并在需要时添加打印板。比打印板大的物体会留在原处。
+  所选物体从其所在的打印板开始排列（分布在多个打印板上时从当前打印板开始），并继续排到后面的打印板，从不回到前面的打印板；找不到空间的物体留在原处。
 - 旁边的列表{{ui:plates.perRow}}设定一行放多少个打印板：八个打印板可以排成两行，每行四个。下一行在其前方，物体随所在的打印板移动。撤销只恢复物体的移动，不恢复行的设置；请在列表中改回。
 - {{ui:plates.export}} 一键将当前打印板写成 3MF，以打印板的名称命名，与选择无关。[[Shift]] 加点击会打开导出窗口并选中该打印板，以便使用其他格式。
 - 选择打印机后，每个物体都按自己的打印板检查，打印高度从该打印板上最低的物体算起。有物体放不下的打印板，其数字显示为红色。
 - 在属性中，X 从物体所在打印板的中心算起。
 
-导出窗口随后提供 {{ui:export.plates}}：所有打印板在一个文件中，像设计中一样并排；每个打印板一个文件，打包成 ZIP（STL、3MF 和 OBJ）；或单个打印板，放到第一个打印板的位置。切片软件会把每个文件作为一个打印板打开，所以要依次打印各个打印板，请使用按打印板分开的文件。在打印板之间移动物体和分布物体可以撤销；添加、命名、排序和删除打印板会随设计保存，但不能撤销。
+导出窗口随后提供 {{ui:export.plates}}：所有打印板在一个文件中，像设计中一样并排；每个打印板一个文件，打包成 ZIP（STL、3MF 和 OBJ）；或单个打印板，放到第一个打印板的位置。切片软件会把每个文件作为一个打印板打开，所以要依次打印各个打印板，请使用按打印板分开的文件。在 OrcaSlicer 中，对包含所有打印板的 3MF 使用“自动摆放”命令，会把无法一起放进一个打印板的物体各放到一个打印板上。在打印板之间移动物体和分布物体可以撤销；添加、命名、排序和删除打印板会随设计保存，但不能撤销。
 
 ## 网格与吸附
 
@@ -133,7 +166,7 @@ X 和 [[Esc]] 会关闭窗口；如果正在测量，[[Esc]] 会先结束测量�
 
 ### 设置窗口
 
-标题行中的齿轮（{{ui:editor.workspaceSettings}}）打开设置。左侧有九个区域：{{ui:workspace.appearance}}、{{ui:workspace.controls}}、{{ui:workspace.output}}、{{ui:workspace.ribbon}}、{{ui:workspace.measurement}}、{{ui:workspace.workplane}}、{{ui:workspace.shapeDefaults}}、{{ui:workspace.history}} 和 {{ui:backups.settingsTitle}}。改动立即生效。底部的 {{ui:workspace.makeDefault}} 把当前设置保存为默认值，让新设计从这些设置开始。打开的文件会带着它自己的设置；旁边的 {{ui:workspace.useMyDefault}} 会把你保存的颜色、网格等应用到打开的设计上，同时保留它的单位。如果你的默认设置里有打印机，这台打印机连同它的平台尺寸也会一起带过来；没有的话，设计保留原有的平台和打印机。右上角的 {{ui:workspace.close}} 关闭窗口。本节逐项介绍这些设置。
+标题行中的齿轮（{{ui:editor.workspaceSettings}}）打开设置。左侧有九个区域：{{ui:workspace.appearance}}、{{ui:workspace.controls}}、{{ui:workspace.output}}、{{ui:workspace.ribbon}}、{{ui:workspace.measurement}}、{{ui:workspace.workplane}}、{{ui:workspace.shapeDefaults}}、{{ui:workspace.history}} 和 {{ui:backups.settingsTitle}}。改动立即生效。底部的 {{ui:workspace.makeDefault}} 把当前设置保存为默认值，让新设计从这些设置开始。打开的文件会带着它自己的设置；旁边的 {{ui:workspace.useMyDefault}} 会把你保存的颜色、网格等应用到打开的设计上，同时保留它的单位。如果你的默认设置里有打印机，这台打印机连同它的平台尺寸也会一起带过来；没有的话，设计保留原有的平台和打印机。右上角的 {{ui:workspace.close}} 关闭窗口。本节逐项介绍这些设置。在开始页面，顶部的{{ui:dashboard.settings}}会在没有设计的情况下打开同一个窗口：在那里的每项更改都会直接成为新设计的默认设置，也没有在设计和默认设置之间搬运设置的按钮。属于此浏览器的部分，例如{{ui:backups.settingsTitle}}，两处相同。
 
 上方的{{ui:profiles.title}}保存多套设置，例如每台打印机一套。{{ui:profiles.save}}以一个名称保存窗口的设置，此浏览器中最多十二个；{{ui:profiles.apply}}像{{ui:workspace.useMyDefault}}一样把它们用于打开的设计，包括打印机及其打印板和捕捉步距。设置文件会带上它们。
 
@@ -157,7 +190,9 @@ X 和 [[Esc]] 会关闭窗口；如果正在测量，[[Esc]] 会先结束测量�
 
 移除的内容只是不在功能区中：命令搜索（[[Ctrl]]+[[K]]）仍能找到它，它的快捷键仍能运行它。组旁边的箭头把它在列表中上移或下移，也就是在功能区中移动；{{ui:workspace.ribbonResetOrder}}会恢复原来的顺序。按钮旁边的箭头以同样方式在其组内移动它。“帮助”始终保留。“形状”组可以像其他组一样移动和移除；移除后，它的面板仍可从命令搜索打开。这个浏览器会记住你的选择，它也会写入 {{ui:workspace.exportSettings}} 的文件。它适用于 3D 编辑器；草图有自己的工具栏。在那里，只要 {{ui:editor.group.clipboard}} 和 {{ui:editor.group.history}} 在 3D 功能区中位于 {{ui:editor.group.shapes}} 之前，它们就排在最前面；移到 {{ui:editor.group.shapes}} 之后，它们就留在 {{ui:sketch.group.select}} 之后。
 
-组列表中 {{ui:workspace.ribbonGroupShown}} 下方的 {{ui:workspace.ribbonFold}} 决定窗口放不下所有组时这个组怎么做。{{ui:workspace.ribbonFoldAuto}} 是默认设置：最少用到的组先折叠。{{ui:workspace.ribbonFoldAlways}} 让这个组即使在宽窗口中也折叠成一个按钮，占地很少，又随手可用。{{ui:workspace.ribbonFoldKeep}} 让它在其他所有组之后才折叠。{{ui:workspace.ribbonResetOrder}} 也会恢复这项选择。{{ui:editor.section.mirrorPattern}}、{{ui:editor.section.splitShape}}、{{ui:editor.section.edgesWalls}} 和 {{ui:editor.section.surface}} 是四个独立的组：每个都可以单独移动、折叠和移除。
+组列表中 {{ui:workspace.ribbonGroupShown}} 下方的 {{ui:workspace.ribbonFold}} 决定窗口放不下所有组时这个组怎么做。{{ui:workspace.ribbonFoldAuto}} 是默认设置：最少用到的组先折叠。{{ui:workspace.ribbonFoldAlways}} 让这个组即使在宽窗口中也折叠成一个按钮，占地很少，又随手可用。{{ui:workspace.ribbonFoldKeep}} 让它在其他所有组之后才折叠。{{ui:workspace.ribbonResetOrder}} 也会恢复这项选择。{{ui:editor.section.mirrorPattern}}、{{ui:editor.section.splitShape}}、{{ui:editor.section.edgesWalls}} 和 {{ui:editor.section.surface}} 是四个独立的组：每个都可以单独移动、折叠和移除。 列表顶部的{{ui:workspace.ribbonFoldAll}}一次折叠所有组，功能区保持简短，每个组在鼠标移上时打开；{{ui:workspace.ribbonUnfoldAll}}可撤销。
+
+{{ui:favorites.title}} 把你最常用的工具从各个分组集中到一处。右键单击功能区的按钮或形状库中的形状，选择 {{ui:favorites.add}}；在平板上则改为按住它片刻。上面列表中按钮旁的星号也能做到同样的事。收藏作为单独的分组位于 {{ui:editor.group.file}} 旁边。把它的名称向下拖入视图，收藏就会像测量栏一样作为工具栏浮动在视图上：第一个按钮将其折叠，拖动该按钮可移动它，在功能区上方松开则回到功能区。右下角的手柄决定并排放几个按钮，从一列到一行。把一个收藏拖到另一个上即可改变顺序（在平板上先按住它片刻，再移动它），也可以右键单击它。即使把按钮从它原来的分组中移除，收藏仍然保留。所有内容都保存在此浏览器中，并写入 {{ui:workspace.exportSettings}} 的文件。
 
 ### 外观：快速模式
 
@@ -221,6 +256,8 @@ X 和 [[Esc]] 会关闭窗口；如果正在测量，[[Esc]] 会先结束测量�
 
 {{ui:workspace.showStepNotices}}：在合并等步骤之后，视图立方体旁边会出现一条简短提示，说明刚才做了什么，并提供{{ui:shortcuts.undo}}。关闭后不再显示这些提示；需要你操作或报告问题的提示仍会出现，指向功能区中的{{ui:editor.tool.undo}}时仍会显示该步骤。
 
+{{ui:workspace.showHoverHints}}：鼠标停在按钮、手柄或箭头上时出现的小标签。关闭后它们在任何地方都不再出现；问号和命令搜索（[[Ctrl]]+[[K]]）仍会说明各个工具。 关闭后，下方的{{ui:workspace.hoverHintsOffOnWorkplaneOnly}}会保留功能区、视图栏和窗口中的提示，只在 3D 视图和草图上方去掉它们。
+
 {{ui:workspace.viewCubeKeepsTurn}}：点击视图立方体的顶面或底面，或按 5 和 6 键，会正对下方或上方，并保留视图当前的旋转，取整到最近的 90°。如果你之前从右侧看打印平台，右侧会留在下方。关闭时（默认如此），前面总在下方。
 
 {{ui:workspace.startView}} 设定新设计打开时的角度，也是 {{ui:camera.home}} 返回的角度。把视图转动、缩放到你喜欢的样子，然后点击 {{ui:workspace.startViewUseCurrent}}；{{ui:workspace.startViewStandard}} 恢复通常的右前方视图。它对此浏览器中的所有设计都有效。再次打开的设计仍按你离开时的样子打开。
@@ -257,7 +294,7 @@ X 和 [[Esc]] 会关闭窗口；如果正在测量，[[Esc]] 会先结束测量�
 
 ### 形状默认值
 
-在 {{ui:workspace.shapeDefaults}} 下，用 {{ui:workspace.shape}} 选择一种形状，并设定添加它时的初始状态：宽度、长度和高度。{{ui:workspace.useAppDefaults}} 把该形状恢复为程序的初始值。有各自设置的形状会在 {{ui:workspace.shapeDetails}} 下显示这些设置。这些值只作用于新形状，不作用于已经在平台上的形状。{{ui:workspace.customLimit}} 为控制柄和属性可以把该形状做到多大设定你自己的上限；留空则保留通常的限制。
+在 {{ui:workspace.shapeDefaults}} 下，用 {{ui:workspace.shape}} 选择一种形状，并设定添加它时的初始状态：颜色、宽度、长度和高度。颜色与形状属性中 {{ui:inspector.saveDefaults}} 保存的相同。{{ui:workspace.useAppDefaults}} 把该形状恢复为程序的初始值。有各自设置的形状会在 {{ui:workspace.shapeDetails}} 下显示这些设置。这些值只作用于新形状，不作用于已经在平台上的形状。{{ui:workspace.customLimit}} 为控制柄和属性可以把该形状做到多大设定你自己的上限；留空则保留通常的限制。
 
 ### 保存的历史记录
 

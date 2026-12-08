@@ -99,10 +99,10 @@ AI používá stejné funkce a stejné zpracování příkazů jako ruční ovl�
 | `layerling_shape_settings` | vrátí nastavení jednoho nebo více druhů tvarů s jednotkami a mezemi; AI se na ně zeptá, než je nastaví |
 | `layerling_create_shape` | vytvoří kvádr, válec, text i po oblouku, závit, ozubené kolo, těleso z náčrtu a další tvary |
 | `layerling_import_file` | importuje soubor stejně jako okno importu; barevné OBJ či 3MF po barvách, víceobjektové 3MF po objektech |
-| `layerling_add_font` | přidá vlastní písmo TrueType, OpenType nebo WOFF; zůstane v prohlížeči, projekt uchová jen použité znaky |
+| `layerling_add_font` | přidá vlastní písmo TrueType, OpenType nebo WOFF; zůstane v prohlížeči, projekt uchová jen A až Z, a až z a ostatní použité znaky |
 | `layerling_list_fonts` | vypíše vestavěná i vlastní písma s názvy a identifikátory |
 | `layerling_import_mesh` | vloží trojúhelníkovou síť |
-| `layerling_update_object` | změní rozměry, polohu, barvu, název, režim tělesa/výřezu a další vlastnosti včetně hran písmen |
+| `layerling_update_object` | změní rozměry, polohu, barvu, název, režim tělesa/výřezu a další vlastnosti včetně hran písmen; složka v seznamu objektů |
 | `layerling_align_objects` | vzájemně zarovná objekty |
 | `layerling_scale_objects` | změní velikost o procenta společně nebo samostatně na místě nebo na modelářské měřítko, třeba 1:87 |
 | `layerling_lay_flat` | položí objekt vybranou plochou na podložku |
@@ -111,7 +111,7 @@ AI používá stejné funkce a stejné zpracování příkazů jako ruční ovl�
 | `layerling_thread_insert` | vytvoří otvor pro zalisovací závitovou vložku (M2 až M8, 1/4-20 nebo vlastní velikost) na rovinné ploše nebo na vnější stěně válce či trubky poté, co ověří, že stěna vedle otvoru i hloubka za ním stačí; výřez zůstane sloučený s tělesem |
 | `layerling_magnet_pocket` | vyřízne kapsu na kulatý magnet (2 × 1 až 12 × 3 mm nebo vlastní velikost) s užší jamkou na lepidlo pod ní do rovné plochy nebo vnější stěny válce či trubky, po stejné kontrole, a stejnou kapsu naproti v přiléhajícím dílu; každá zůstane otvorem seskupeným se svým dílem |
 | `layerling_sweep_sketch` | protáhne obdélníkový nebo kruhový průřez podél dráhy z bodů jako jedno přesné těleso; uzavřená dráha dá prstenec |
-| `layerling_push_face` | vysune rovinnou plochu ven nebo do ní vyřízne kapsu, s odsazením od okraje a poloměrem rohů; nový díl je těleso z náčrtu sloučené s tělesem |
+| `layerling_push_face` | vysune rovinnou plochu ven nebo do ní vyřízne kapsu, nebo několik ploch jednoho tělesa najednou (`targetFaces`), s odsazením od okraje a poloměrem rohů; nový díl je těleso z náčrtu sloučené s tělesem |
 | `layerling_paint` | obarví části tělesa vlastními barvami pro tisk více barvami (Malování): vyplnit plochu k ostrým hranám, kulatá skvrna nebo laso v rovinném pohledu; gumovat, smazat vše; uloží se s tělesem a do 3MF se zapíše jako obarvené plochy |
 | `layerling_support_rib` | postaví tenké podpěrné žebro pod spodní plochu dílu tištěného šikmo na hraně, s můstky vysokými jednu vrstvu (Podpěrné žebro) |
 | `layerling_stencil_bridges` | drží části desky s textem prořezaným skrz, které by vypadly, můstky seskupenými s deskou, o zadané šířce a výšce (Můstky šablony) |
@@ -137,7 +137,7 @@ AI používá stejné funkce a stejné zpracování příkazů jako ruční ovl�
 | `layerling_apply_edge_treatment` | zkosí nebo zaoblí vybrané hrany |
 | `layerling_change_edge_treatment` | dá existujícímu zkosení nebo zaoblení jiný rozměr; novější se vytvoří znovu |
 | `layerling_hollow_object` | vytvoří dutinu s rovnoměrnou stěnou |
-| `layerling_cut_out` | vyřízne jedno těleso z druhého, aby k sobě pasovala: díl zůstane, kopie zvětšená o vůli se odečte od druhého tělesa |
+| `layerling_cut_out` | vyřízne jedno těleso z druhého, aby k sobě pasovala: díl zůstane, kopie zvětšená o vůli se odečte od druhého tělesa; s `keepBoth` je díl řezným tvarem a těleso se na místě rozřízne na dvě části |
 | `layerling_punch` | prorazí obrys jednoho tělesa, při pohledu podél x, y nebo z, rovně skrz druhé; razník zůstane a nemusí se ho dotýkat |
 | `layerling_offset_object` | odsadí všechny plochy tělesa pro vůli lícovaného spoje: zvětší nebo zmenší těleso, nebo přidá zvětšenou kopii jako díru, nebo posune jen boky |
 | `layerling_list_faces` | vypíše plochy přesného tělesa |
@@ -148,8 +148,10 @@ AI používá stejné funkce a stejné zpracování příkazů jako ruční ovl�
 | `layerling_text_block` | vytvoří textový blok: text se stane prvním z několika řádků, každý samostatným textem pod tím nad ním, zarovnaných vlevo, na střed nebo vpravo, každý řádek stejně velký nebo menší |
 | `layerling_layer_icon` | vytvoří vrstvený štítek ze SVG nebo vysunutého náčrtu, s rozšířenými okraji a souvislou podložkou; umožní změnit šířku a vrstvy i rozmístit více kopií na podložku; `flush` zapustí vrstvy do spodní, takže všechny barvy končí v jedné rovné ploše (true, false nebo hloubka 0,2 až 5 mm) |
 | `layerling_create_qr_code` | vytvoří z textu nebo webové adresy QR kód jako {{ui:shape.qrCode}} v knihovně tvarů – samotný kód, vystouplý na destičce nebo vyrytý, s opravou chyb, šířkou, výškou, klidovou zónou a na přání jako otvor; varuje, když modul klesne pod 0,8 mm |
+| `layerling_create_tool_insert` | vytvoří podnos s lůžky přesně podle nástrojů jako {{ui:shape.toolInsert}} v knihovně tvarů – z fotografie nástrojů na listu papíru (A4, Letter a další formáty, nebo se zadanými rohy listu) nebo z kresby SVG, s místem kolem nástrojů, hloubkou lůžek, dnem, prohlubněmi pro prsty, a jako blok do krabice nebo zásuvky nebo jako krabičku Gridfinity |
 | `layerling_create_sbc_board` | vloží desku SBC ve skutečné velikosti jako {{ui:shape.sbcBoard}} v knihovně tvarů – Raspberry Pi 5, 4, 3 B+, Zero 2 W nebo BIGTREETECH Pi, s otvory a konektory, vůlí kolem okrajových konektorů, polohou a jako výřez pro krabičku |
 | `layerling_create_fan` | vloží ventilátor ve skutečné velikosti jako {{ui:shape.fan}} v knihovně tvarů – radiální 5015 nebo axiální 30 x 10; sání, výfuk a otvory pro šrouby mohou vyčnívat a prořezat stěnu |
+| `layerling_create_folding_handle` | vloží sklopné držadlo, jako {{ui:shape.foldingHandle}} v knihovně tvarů: vytištěné rovnou smontované s držáky a čepy, na ploše nebo zapuštěné ve vlastní misce |
 | `layerling_reference_image` | přidá referenční obrázek z obrázku jako {{ui:import.referenceImage}}, nebo jeden posune, otočí, kalibruje (dva body obrázku a jejich skutečná vzdálenost), zprůhlední nebo zamkne - pomůcka, která se nikdy neexportuje ani netiskne; `trace` udělá z tmavé nebo světlé části těleso náčrtu, které na něm stojí |
 | `layerling_measure_section` | změří tloušťku stěny, mezeru či vůli v řezu mezi body přichycenými k obrysu |
 | `layerling_show_overhangs` | zapne šrafování převisů, nastaví úhel a oznámí plochu vyžadující podpěry pro každé těleso |
@@ -169,11 +171,12 @@ AI používá stejné funkce a stejné zpracování příkazů jako ruční ovl�
 | `layerling_remove_notes` | smaže poznámky podle id |
 | `layerling_inspect_errors` | přečte poslední hlášení a chybu i zprávy z celé relace |
 | `layerling_wrap_around_cylinder` | obtočí rovinné těleso, SVG nebo text kolem válce jako reliéf či rytinu |
-| `layerling_take_rotation_as_zero` | vezme současné natočení sítě jako 0: těleso zůstane stát, jeho úhly jsou 0 |
+| `layerling_take_rotation_as_zero` | vezme současné natočení sítě jako 0: těleso zůstane stát, jeho úhly jsou 0; obyčejná skupina se seskupí znovu tam, kde stojí, její díly si ponechají rozměry; s `point` a `normal` rovné plochy místo toho zarovná rám podle této plochy bez pohybu tělesa (i při 0°) |
 | `layerling_texture_surface` | nanese na těleso povrchovou texturu: drážky, vroubkování, plástev nebo výstupky; později ji také změní nebo odebere |
 | `layerling_simplify_mesh` | sníží počet trojúhelníků sítě na zadané procento nebo počet |
 | `layerling_make_exact` | převede importovanou síť na přesné CAD těleso: roviny, válce, kužele, koule a toroidy se stanou skutečnými plochami, hrany se čistě zaoblí a STEP je ponese |
 | `layerling_save_custom_shape` | uloží tělesa jako vlastní tvar na serveru nebo v prohlížeči pro další projekty |
+| `layerling_new_design_from_selection` | vytvoří nový návrh jen z vybraných těles (nebo `ids`), otevřený návrh zůstane beze změny |
 | `layerling_list_custom_shapes` | vypíše vlastní tvary na serveru i v prohlížeči |
 | `layerling_insert_custom_shape` | vloží vlastní tvar do otevřeného projektu, případně na zadanou polohu x/z |
 | `layerling_delete_custom_shape` | odstraní uložený vlastní tvar; vložená tělesa zůstanou |
@@ -183,7 +186,7 @@ AI používá stejné funkce a stejné zpracování příkazů jako ruční ovl�
 | `layerling_set_section_view` | zapne pohled v řezu, aniž by skutečně rozdělil tělesa |
 | `layerling_measurements` | zobrazí nebo skryje měření měřicího nástroje a vypíše je s jejich délkami, a skryje nebo zobrazí rozměry kolem výběru jako [[Q]], a zadá délku pro jedno z nich, což posune těleso na jeho konci jako kliknutí na číslo |
 | `layerling_measure_angle` | měří úhel jako úhloměr: ve vrcholu ze tří bodů nebo mezi dvěma rovnými plochami, a ukáže ho v pohledu |
-| `layerling_saved_view` | uloží aktuální pohled pod klávesu 7, 8, 9 nebo 0 a vrátí se k němu, jako Shift+klávesa a klávesa (jen pohled); nastaví také úvodní pohled nových návrhů |
+| `layerling_saved_view` | uloží aktuální pohled pod klávesu 7, 8, 9 nebo 0 a vrátí se k němu, jako Shift+klávesa a klávesa (jen pohled); nastaví také úvodní pohled nových návrhů; s frame přiblíží pohled tak, aby zadané objekty nebo všechny viditelné vyplnily pohled, jako F |
 | `layerling_build_plates` | vypíše, přidá, pojmenuje, seřadí a odebere tiskové podložky, přesune objekty na podložku a rozmístí je na podložky, jako lišta podložek |
 | `layerling_clear_history` | trvale vymaže historii kroků zpět, vyžaduje `confirm: true` |
 | `layerling_delete_history_steps` | natrvalo smaže jednotlivé stavy historie, nikdy ten aktuální, jako koš vedle kroku v seznamu zobrazení historie; potřebuje `steps` a `confirm: true` |
@@ -196,7 +199,7 @@ AI používá stejné funkce a stejné zpracování příkazů jako ruční ovl�
 | `layerling_sketch_from_face` | vytvoří z obrysu rovné strany objektu, včetně otvorů, náčrt ležící na této straně: otevřený v editoru k úpravě, nebo rovnou postavený jako těleso zadané výšky |
 | `layerling_sketch_from_outline` | vytvoří z obrysu celých objektů při pohledu kolmo na aktuální pracovní rovinu skicu na ní: otevřenou v editoru k úpravě, nebo rovnou postavenou jako těleso zadané výšky |
 | `layerling_export_drawing` | vytvoří technický výkres tří pohledů v měřítku 1:1 na listu ISO s celkovými rozměry a tabulkou kruhových otvorů, jako SVG nebo PDF |
-| `layerling_export_mesh` | zapíše soubor exportního okna jako STL, 3MF, OBJ, SVG (pohled shora, půdorys, viditelné hrany nebo aktuální pohled jako čáry) nebo DXF pro laserové řezání ze stejných těles; na cestu v tomto počítači nebo jako base64 |
+| `layerling_export_mesh` | zapíše soubor exportního okna jako STL, 3MF, OBJ, STEP, SVG (pohled shora, půdorys, viditelné hrany nebo aktuální pohled jako čáry) nebo DXF pro laserové řezání ze stejných těles; na cestu v tomto počítači nebo jako base64 |
 | `layerling_save_project` | uloží celý upravitelný návrh jako soubor .lyl na cestu v počítači, kde běží server MCP, bez dialogu; existující soubor se nahradí jen s `overwrite`, zapisuje se přes dočasný soubor a cíl Ctrl+S v editoru zůstává, jaký byl |
 | `layerling_open_project` | otevře uložený soubor .lyl z cesty v počítači, kde běží server MCP, jako nový návrh, stejně jako když soubor otevřete sami; nový návrh není se souborem spojený, změny zapíšete zpět pomocí `layerling_save_project` na stejnou cestu s `overwrite` |
 | `layerling_list_attachments` | vypíše soubory připojené k návrhu (název, typ, velikost), jak je ukazuje panel Přílohy |

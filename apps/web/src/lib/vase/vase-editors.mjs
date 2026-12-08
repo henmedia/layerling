@@ -1000,11 +1000,14 @@ function drawingBoard(api) {
       selected = null
     }
   })
-  new ResizeObserver(() => { if (view) render() }).observe(svg)
+  // Kept, so dispose() lets it go: an observer left watching the board kept the whole editor alive with each new one.
+  const resizeWatch = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(() => { if (view && !disposed) render() })
+  resizeWatch?.observe(svg)
 
   /** The board goes: the photo with it (its object URL released), and a photo still loading is not taken. */
   function dispose() {
     disposed = true
+    resizeWatch?.disconnect()
     if (photo) URL.revokeObjectURL(photo.href)
     photo = null
     photoPixels = null
@@ -1046,7 +1049,9 @@ export function sectionEditor({ get, set, notify, tr = (key) => key, note = (tex
   /** Commits; the outline is scaled so that its largest radius is 1 - the diameter grows with it. */
   function commit(pts, draft) {
     const outline = sectionOutline({ ...get(), section: 'gezeichnet', drawPoints: pts })
-    const M = Math.max(...outline.map(([x, y]) => Math.hypot(x, y)))
+    // (Not Math.max(...): an outline can have more points than a call takes arguments.)
+    let M = -Infinity
+    for (const [x, y] of outline) M = Math.max(M, Math.hypot(x, y))
     let diameter = get().diameter
     if (M > 1e-6 && Math.abs(M - 1) > 1e-4) {
       const d = clamp(diameter * M, ...LIMITS.diameter)

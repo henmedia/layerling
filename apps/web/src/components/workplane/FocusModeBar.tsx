@@ -79,7 +79,6 @@ export function FocusModeBar({
       style={move.style}
       role="toolbar"
       aria-label={t("focusMode.bar")}
-      data-help-exempt
     >
       <span className="focus-mode-bar-grip movable" title={t("panel.moveHint")} aria-hidden="true" {...move.handleProps}>
         <GripVertical size={16} />
@@ -130,6 +129,10 @@ export function FocusModeBar({
       <button
         className="action-icon-button focus-mode-leave"
         type="button"
+        // In the Interactive Help every other button of the bar is explained (as in the title row, where only the help's
+        // own button is left to work); this one still leaves, as it brings the title row and the help's button back,
+        // the way out of the help on a tablet without Esc (Antigravity, round 28).
+        data-help-exempt
         aria-label={t("focusMode.leave")}
         title={`${t("focusMode.leave")} (${comboLabel(FOCUS_MODE_SHORTCUT)})`}
         onClick={onLeave}

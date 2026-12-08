@@ -105,6 +105,14 @@ export function sectionHatchSpacing(meshes: readonly SectionCapMesh[]) {
  * triangle happens to cross it.
  */
 export function sectionHatchTurned(bodies: readonly { cap: SectionCapMesh; loops: readonly SectionLoop[] }[]) {
+  const loopArea = (points: readonly SectionPoint[]) => {
+    let sum = 0;
+    for (let index = 0; index < points.length; index += 1) {
+      const next = points[(index + 1) % points.length];
+      sum += points[index].u * next.v - next.u * points[index].v;
+    }
+    return Math.abs(sum) / 2;
+  };
   const outlines = bodies.map(({ loops }) =>
     loops
       .filter((loop) => loop.closed && loop.points.length >= 3)
@@ -119,10 +127,15 @@ export function sectionHatchTurned(bodies: readonly { cap: SectionCapMesh; loops
           minV = Math.min(minV, point.v);
           maxV = Math.max(maxV, point.v);
         }
-        return { points: loop.points, minU, maxU, minV, maxV };
+        return { points: loop.points, minU, maxU, minV, maxV, area: loopArea(loop.points) };
       }),
   );
-  const areas = bodies.map(({ cap }) => sectionCapArea(cap));
+  // "Larger" goes by what the outline encloses, not by the filled part: a thin sleeve around a solid shaft has less
+  // filled area than the shaft and still holds it.
+  const areas = bodies.map(({ cap }, index) => {
+    const outer = outlines[index].reduce((best, loop) => Math.max(best, loop.area), 0);
+    return outer > 0 ? outer : sectionCapArea(cap);
+  });
   return bodies.map(({ cap }, index) => {
     if (cap.triangles.length < 3) return false;
     const [a, b, c] = [0, 1, 2].map((corner) => cap.points[cap.triangles[corner]]);

@@ -4,7 +4,6 @@ import { useCallback, useEffect, useState } from "react";
 import { formatFileSize } from "@/lib/formatFileSize";
 import { t } from "@/lib/i18n";
 import {
-  FILE_BACKUP_COUNT_OPTIONS,
   REMINDER_DAY_OPTIONS,
   SNAPSHOT_COUNT,
   SNAPSHOT_MINUTE_OPTIONS,
@@ -28,15 +27,19 @@ import {
 } from "@/lib/fileBackups";
 
 /**
- * The page "Backups" in the settings: how many earlier versions of a file Save keeps, how often a state of the design
- * is kept while working, when to remind of "Back up all", the backup folder on the computer, and the room it all
- * takes. These settings belong to this browser, not to the design: a design's file does not carry them.
+ * The page "Backups" in the settings: how often a state of the design is kept while working (it is always kept), the
+ * backup folder on the computer, when to remind of "Back up all" - only where there is no backup folder to do it by
+ * itself - and the room it all takes. These settings belong to this browser, not to the design: a design's file does
+ * not carry them.
  */
-export function FileBackupSettingsSection() {
+/** `canShowBackups` is false on the start page, where no editor is there to open the list of backups. */
+export function FileBackupSettingsSection({ canShowBackups = true }: { canShowBackups?: boolean } = {}) {
   const [settings, setSettings] = useState<FileBackupSettings>(readFileBackupSettings);
   const [folder, setFolder] = useState<BackupFolderState>(null);
   const [usage, setUsage] = useState<{ count: number; bytes: number } | null>(null);
   const [problem, setProblem] = useState("");
+  // With a backup folder the page may write to, all designs are backed up by themselves: nobody needs reminding.
+  const automatic = backupFolderSupported() && folder?.permission === "granted";
 
   const refresh = useCallback(() => {
     void backupFolderState().then(setFolder).catch(() => setFolder(null));
@@ -77,35 +80,30 @@ export function FileBackupSettingsSection() {
         <span>{t("backups.settingsIntro")}</span>
       </div>
       <div className="workspace-backup-settings">
-        <label className="workspace-select" data-help={t("backups.overwriteCount")}>
-          <span>{t("backups.overwriteCount")}</span>
-          <select value={String(settings.overwriteCount)} onChange={(event) => patch({ overwriteCount: Number(event.currentTarget.value) })}>
-            {FILE_BACKUP_COUNT_OPTIONS.map((count) => (
-              <option key={count} value={String(count)}>{count === 0 ? t("backups.off") : String(count)}</option>
-            ))}
-          </select>
-        </label>
-        <p className="workspace-backup-hint">{t("backups.overwriteCountHint")}</p>
-
         <label className="workspace-select" data-help={t("backups.snapshotMinutes")}>
           <span>{t("backups.snapshotMinutes")}</span>
           <select value={String(settings.snapshotMinutes)} onChange={(event) => patch({ snapshotMinutes: Number(event.currentTarget.value) })}>
             {SNAPSHOT_MINUTE_OPTIONS.map((minutes) => (
-              <option key={minutes} value={String(minutes)}>{minutes === 0 ? t("backups.off") : t("backups.everyMinutes", { minutes })}</option>
+              <option key={minutes} value={String(minutes)}>{t("backups.everyMinutes", { minutes })}</option>
             ))}
           </select>
         </label>
         <p className="workspace-backup-hint">{t("backups.snapshotMinutesHint", { count: SNAPSHOT_COUNT })}</p>
 
-        <label className="workspace-select" data-help={t("backups.reminderDays")}>
-          <span>{t("backups.reminderDays")}</span>
-          <select value={String(settings.reminderDays)} onChange={(event) => patch({ reminderDays: Number(event.currentTarget.value) })}>
-            {REMINDER_DAY_OPTIONS.map((days) => (
-              <option key={days} value={String(days)}>{days === 0 ? t("backups.never") : t("backups.afterDays", { days })}</option>
-            ))}
-          </select>
-        </label>
-        <p className="workspace-backup-hint">{t("backups.reminderDaysHint", { button: t("dashboard.backupAll") })}</p>
+        {automatic ? null : (
+          <>
+            <label className="workspace-select" data-help={t("backups.reminderDays")}>
+              <span>{t("backups.reminderDays")}</span>
+              <select value={String(settings.reminderDays)} onChange={(event) => patch({ reminderDays: Number(event.currentTarget.value) })}>
+                {REMINDER_DAY_OPTIONS.map((days) => (
+                  <option key={days} value={String(days)}>{days === 0 ? t("backups.never") : t("backups.afterDays", { days })}</option>
+                ))}
+              </select>
+            </label>
+            <p className="workspace-backup-hint">{t("backups.reminderDaysHint", { button: t("dashboard.backupAll") })}</p>
+
+          </>
+        )}
 
         <div className="workspace-backup-folder" data-help={t("backups.folder")}>
           <strong>{t("backups.folder")}</strong>
@@ -136,7 +134,7 @@ export function FileBackupSettingsSection() {
         <div className="workspace-backup-usage">
           <span>{usage ? t("backups.usage", { count: usage.count, size: formatFileSize(usage.bytes) }) : ""}</span>
           <span className="workspace-backup-buttons">
-            <button type="button" onClick={() => window.dispatchEvent(new Event(OPEN_FILE_BACKUPS_EVENT))}>{t("backups.show")}</button>
+            {canShowBackups ? <button type="button" onClick={() => window.dispatchEvent(new Event(OPEN_FILE_BACKUPS_EVENT))}>{t("backups.show")}</button> : null}
             <button
               type="button"
               disabled={!usage || usage.count === 0}

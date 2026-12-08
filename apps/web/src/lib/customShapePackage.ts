@@ -5,8 +5,9 @@ import { libraryOffset, shapesForLibrary, shapesFromLibrary } from "@/lib/myShap
 import { renderMyShapeThumbnail } from "@/lib/myShapeThumbnail";
 import type { PlacementPoint } from "@/lib/placementWorkplane";
 import { notesAttachedToShapes, notesForInsertedShapes, shapeIdMapping, translateNotes } from "@/lib/workplaneNotes";
-import { canonicalizeShape, cloneWorkplaneShapeTreeWithFreshIds } from "@/lib/workplaneShapes";
+import { canonicalizeShape, cloneWorkplaneShapesWithFreshIds } from "@/lib/workplaneShapes";
 import type { ProjectAsset, WorkplaneNote, WorkplaneShape } from "@/types/layerling";
+import { withListFolder } from "@/lib/listFolders";
 
 /*
  * A custom shape on its way into the library and back out (#109): the bodies
@@ -59,8 +60,10 @@ export type PackedCustomShape = Awaited<ReturnType<typeof packCustomShape>>;
  */
 export function placeCustomShape(restored: { shapes: WorkplaneShape[]; notes?: WorkplaneNote[] }, target: PlacementPoint, existingNotes: readonly WorkplaneNote[]) {
   const box = boundsForShapes(restored.shapes);
-  const shapes = shapesFromLibrary(shapesForLibrary(restored.shapes, box), target)
-    .map((shape) => canonicalizeShape(cloneWorkplaneShapeTreeWithFreshIds(shape, "insert")));
+  // The folders of the object list belong to the design a shape was saved from, not to the one it goes into.
+  // Copied together, so a lid, an insert or a rib saved with its body stays that body's (Antigravity round 29).
+  const shapes = cloneWorkplaneShapesWithFreshIds(shapesFromLibrary(shapesForLibrary(restored.shapes, box), target).map((shape) => withListFolder(shape, undefined)), "insert")
+    .map((shape) => canonicalizeShape(shape));
   const { dx, dy, dz } = libraryOffset(box);
   const incoming = translateNotes(notesAttachedToShapes(restored.notes ?? [], restored.shapes), dx + target.x, dy + target.y, dz + target.z);
   const { notes, dropped } = notesForInsertedShapes(incoming, shapeIdMapping(restored.shapes, shapes), existingNotes);
@@ -73,7 +76,7 @@ export function placeCustomShape(restored: { shapes: WorkplaneShape[]; notes?: W
  * and the reference points too - they belong to these bodies' design.
  */
 export function placeInsertedDesign(restored: { shapes: WorkplaneShape[]; notes?: WorkplaneNote[] }, existingNotes: readonly WorkplaneNote[]) {
-  const shapes = restored.shapes.map((shape) => canonicalizeShape(cloneWorkplaneShapeTreeWithFreshIds(shape, "insert")));
+  const shapes = cloneWorkplaneShapesWithFreshIds(restored.shapes, "insert").map((shape) => canonicalizeShape(shape));
   const { notes, dropped } = notesForInsertedShapes(restored.notes ?? [], shapeIdMapping(restored.shapes, shapes), existingNotes);
   return { shapes, notes, dropped };
 }

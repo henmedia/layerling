@@ -35,7 +35,39 @@ Faites glisser le cube pour inverser la vue, tout comme en le faisant glisser av
 
 ### La barre de vue
 
-Sur le bord gauche se trouve une barre étroite. Du haut :
+Sur le bord gauche se trouve une barre étroite. Tous ses boutons, de haut en bas, d'un coup d'œil ; le bouton au-dessus du tableau imprime le tableau sur une feuille à garder près de l'ordinateur, ou l'enregistre en PDF :
+
+{{print-table}}
+
+| | Bouton | Ce qu'il fait | Touche |
+|---|---|---|---|
+| {{icon:house}} | {{ui:camera.home}} | Toute la scène dans la vue | [[Home]] |
+| {{icon:crosshair}} | {{ui:camera.focusSelection}} | Zoome sur la sélection ; sans sélection, toute la scène | [[F]] |
+| {{icon:plus}} | {{ui:camera.zoomIn}} | Zoome d'un cran | [[+]] |
+| {{icon:minus}} | {{ui:camera.zoomOut}} | Dézoome d'un cran | [[−]] |
+| {{icon:rotate-3d}} | {{ui:camera.touchRotate}} | Un doigt tourne la vue, même sur une forme (écrans tactiles seulement) |  |
+| {{icon:pointer}} | {{ui:camera.touchHandles.all}} | Les poignées qu'un doigt atteint : toutes, déplacer, taille, tourner ou aucune (écrans tactiles seulement) |  |
+| {{icon:cuboid}} | {{ui:camera.orthographic}} | Vue plate sans perspective, ou retour | [[O]] |
+| {{icon:picture-in-picture-2}} | {{ui:camera.secondView}} | Une deuxième vue dans sa propre fenêtre |  |
+| {{icon:ViewScrollbarsIcon}} | {{ui:camera.showScrollbars}} | Des barres de défilement qui font glisser la vue |  |
+| {{icon:GridEyeIcon}} | {{ui:camera.hideWorkplane}} | Masque le plateau et sa grille, pour regarder par-dessous |  |
+| {{icon:sliders-vertical}} | {{ui:detail.title}} | Ce qui est dessiné autour du modèle : notes, cotes, grille et plus | [[V]] maintenue montre tout |
+| {{icon:panels-top-left}} | {{ui:camera.placeWorkplane}} | Pose le plan de travail sur une face | [[W]] |
+| {{icon:square-dashed-mouse-pointer}} | {{ui:camera.sketchFromFace}} | Une esquisse du contour d'une face cliquée |  |
+| {{icon:scan}} | {{ui:camera.sketchFromOutline}} | Une esquisse du contour de la sélection |  |
+| {{icon:scan-eye}} | {{ui:camera.lookOntoWorkplane}} | Tourne la vue droit sur le plan de travail | [[P]] |
+| {{icon:eye}} | {{ui:camera.hideFaceWorkplane}} | Masque le plan de travail posé sur une face (seulement s'il est sur une face) |  |
+| {{icon:arrow-down-to-line}} | {{ui:camera.resetWorkplane}} | Remet le plan de travail sur le plateau (seulement s'il est sur une face) | [[Alt]]+[[W]] |
+| {{icon:slice}} | {{ui:camera.sectionView}} | Ouvre la vue en coupe pour regarder à l'intérieur |  |
+| {{icon:ruler-dimension-line}} | {{ui:camera.tapeTools}} | Mesure entre des points et des arêtes |  |
+| {{icon:FramingSquareIcon}} | {{ui:camera.cornerRulerTool}} | Pose une équerre graduée contre un coin |  |
+| {{icon:ProtractorIcon}} | {{ui:camera.protractor}} | Mesure un angle entre des points ou des faces |  |
+| {{icon:ToolbarNoteIcon}} | {{ui:editor.tool.note}} | Place une note sur le modèle | [[N]] |
+| {{icon:eye}} | {{ui:visibility.notes}} | Affiche ou masque les notes et les points de référence | [[Shift]]+[[N]] |
+
+Certains boutons n'apparaissent que là où ils servent : les deux pour les doigts sur un écran tactile, la deuxième vue sur un ordinateur, et l'œil et la flèche du plan de travail tant qu'il est posé sur une face. Avec {{ui:workspace.measureBar}} activé, le mètre ruban, l'équerre, le rapporteur et la vue en coupe sont dans une barre à part.
+
+Plus en détail :
 
 - {{ui:camera.home}} ramène toute la scène en vue. La touche est [[Home]] ; [[F]] le fait aussi quand rien n'est sélectionné.
 - {{ui:camera.focusSelection}} effectue un zoom sur la sélection ([[F]] ou [[Shift]]+[[F]]).
@@ -115,12 +147,13 @@ Quand un design contient plus qu'un plateau ne peut imprimer, une boîte avec so
 - Une nouvelle esquisse sur le plateau commence aussi sur le plateau actif : la zone d'esquisse montre ce plateau avec ses corps, et le corps terminé s'y trouve.
 - {{ui:plates.moveLeft}} et {{ui:plates.moveRight}} changent l'ordre, les corps suivant leur plateau. {{ui:plates.remove}} retire le plateau actif ; ses corps passent sur le premier plateau au même endroit.
 - {{ui:plates.arrange}} dispose les corps sélectionnés, ou tous, rangée par rangée sur les plateaux, les plus grands d'abord, à 5 mm l'un de l'autre, et ajoute des plateaux tant qu'il en faut. Un corps plus grand qu'un plateau reste en place.
+  Une sélection commence sur le plateau où elle se trouve, ou sur le plateau actif si elle en occupe plusieurs, et continue sur les plateaux suivants, jamais en revenant aux précédents ; ce qui n'y trouve pas de place reste en place.
 - {{ui:plates.perRow}}, la liste à côté, fixe combien de plateaux se trouvent dans une rangée : huit plateaux peuvent former deux rangées de quatre. La rangée suivante se place devant et les corps suivent leur plateau. Annuler ne reprend que le déplacement des corps, pas les rangées ; remettez-les dans la liste.
 - {{ui:plates.export}} écrit le plateau actif en 3MF en un clic, sous le nom du plateau et quelle que soit la sélection. [[Shift]] et un clic ouvre la fenêtre d'export avec ce plateau choisi, pour un autre format.
 - Avec une imprimante choisie, chaque corps est contrôlé par rapport à son propre plateau, et la hauteur d'impression compte à partir du corps le plus bas de ce plateau. Un plateau avec un corps qui ne tient pas affiche son nombre en rouge.
 - Dans les propriétés, X compte à partir du milieu du plateau du corps.
 
-La fenêtre d'export propose alors {{ui:export.plates}} : tous les plateaux dans un fichier, côte à côte comme dans le design ; un fichier par plateau, réunis dans un ZIP (STL, 3MF et OBJ) ; ou un seul plateau, placé à l'endroit du premier. Un trancheur ouvre chaque fichier comme un seul plateau ; pour imprimer les plateaux l'un après l'autre, prenez donc les fichiers par plateau. Déplacer des corps entre plateaux et les répartir peut être annulé ; ajouter, nommer, ordonner et retirer des plateaux est enregistré avec le design, mais pas annulé.
+La fenêtre d'export propose alors {{ui:export.plates}} : tous les plateaux dans un fichier, côte à côte comme dans le design ; un fichier par plateau, réunis dans un ZIP (STL, 3MF et OBJ) ; ou un seul plateau, placé à l'endroit du premier. Un trancheur ouvre chaque fichier comme un seul plateau ; pour imprimer les plateaux l'un après l'autre, prenez donc les fichiers par plateau. Dans OrcaSlicer, la commande « Organiser » sur un 3MF de tous les plateaux place les corps qui ne tiennent pas ensemble sur un plateau à raison d'un par plateau. Déplacer des corps entre plateaux et les répartir peut être annulé ; ajouter, nommer, ordonner et retirer des plateaux est enregistré avec le design, mais pas annulé.
 
 ## Grille et capture
 
@@ -131,7 +164,7 @@ Un clic bref avec le bouton du milieu de la souris, sans bouger la souris, ouvre
 
 ### La fenêtre des réglages
 
-La roue dentée dans la ligne du titre ({{ui:editor.workspaceSettings}}) ouvre les réglages. À gauche se trouvent neuf zones : {{ui:workspace.appearance}}, {{ui:workspace.controls}}, {{ui:workspace.output}}, {{ui:workspace.ribbon}}, {{ui:workspace.measurement}}, {{ui:workspace.workplane}}, {{ui:workspace.shapeDefaults}}, {{ui:workspace.history}} et {{ui:backups.settingsTitle}}. Une modification compte tout de suite. {{ui:workspace.makeDefault}} en bas enregistre les réglages actuels comme réglages par défaut, afin qu'une nouvelle conception commence avec eux. Un fichier que vous ouvrez apporte ses propres réglages ; {{ui:workspace.useMyDefault}} à côté applique à la conception ouverte vos couleurs, votre grille et le reste enregistrés, en gardant ses unités. Si vos réglages par défaut comportent une imprimante, cette imprimante arrive avec la taille de son plateau ; sans imprimante, la conception garde son plateau et son imprimante. {{ui:workspace.close}} en haut à droite ferme la fenêtre. Cette partie passe les réglages en revue un par un.
+La roue dentée dans la ligne du titre ({{ui:editor.workspaceSettings}}) ouvre les réglages. À gauche se trouvent neuf zones : {{ui:workspace.appearance}}, {{ui:workspace.controls}}, {{ui:workspace.output}}, {{ui:workspace.ribbon}}, {{ui:workspace.measurement}}, {{ui:workspace.workplane}}, {{ui:workspace.shapeDefaults}}, {{ui:workspace.history}} et {{ui:backups.settingsTitle}}. Une modification compte tout de suite. {{ui:workspace.makeDefault}} en bas enregistre les réglages actuels comme réglages par défaut, afin qu'une nouvelle conception commence avec eux. Un fichier que vous ouvrez apporte ses propres réglages ; {{ui:workspace.useMyDefault}} à côté applique à la conception ouverte vos couleurs, votre grille et le reste enregistrés, en gardant ses unités. Si vos réglages par défaut comportent une imprimante, cette imprimante arrive avec la taille de son plateau ; sans imprimante, la conception garde son plateau et son imprimante. {{ui:workspace.close}} en haut à droite ferme la fenêtre. Cette partie passe les réglages en revue un par un. Sur la page d'accueil, {{ui:dashboard.settings}} en haut ouvre la même fenêtre sans projet : chaque changement y va directement dans vos réglages par défaut pour les nouveaux projets, et les boutons qui font passer les réglages entre un projet et les réglages par défaut sont absents. Les zones propres à ce navigateur, comme {{ui:backups.settingsTitle}}, sont les mêmes dans les deux cas.
 
 {{ui:profiles.title}}, au-dessus, gardent plusieurs jeux de réglages, par exemple un par imprimante. {{ui:profiles.save}} enregistre les réglages de la fenêtre sous un nom, jusqu’à douze dans ce navigateur ; {{ui:profiles.apply}} les applique au projet ouvert comme {{ui:workspace.useMyDefault}}, imprimante avec son plateau et pas d’accrochage compris. Le fichier de réglages les emporte.
 
@@ -155,7 +188,9 @@ La roue dentée dans la ligne du titre ({{ui:editor.workspaceSettings}}) ouvre l
 
 Ce que vous retirez ne manque que dans le ruban : la recherche de commandes ([[Ctrl]]+[[K]]) le trouve toujours et sa touche le lance toujours. Les flèches à côté d'un groupe le montent ou le descendent dans la liste, donc le long du ruban ; {{ui:workspace.ribbonResetOrder}} rétablit l'ordre d'origine. Les flèches à côté d'un bouton le déplacent de la même façon dans son groupe . L'Aide reste toujours. Le groupe Formes se déplace et se retire comme les autres ; son panneau s'ouvre toujours depuis la recherche de commandes. Ce navigateur retient le choix, qui entre aussi dans le fichier de {{ui:workspace.exportSettings}}. Il vaut pour l'éditeur 3D ; l'esquisse a sa propre barre. Là, {{ui:editor.group.clipboard}} et {{ui:editor.group.history}} sont en tête tant qu'ils se trouvent avant {{ui:editor.group.shapes}} dans le ruban 3D ; déplacés après {{ui:editor.group.shapes}}, ils restent après {{ui:sketch.group.select}}.
 
-{{ui:workspace.ribbonFold}}, sous {{ui:workspace.ribbonGroupShown}} dans la liste d'un groupe, dit ce que fait le groupe quand la fenêtre manque de place pour tous. {{ui:workspace.ribbonFoldAuto}} est le réglage d'origine : les groupes les moins utilisés se replient d'abord. {{ui:workspace.ribbonFoldAlways}} garde le groupe replié en un seul bouton, même dans une fenêtre large : il prend peu de place et reste à portée de main. {{ui:workspace.ribbonFoldKeep}} ne le replie qu'après tous les autres. {{ui:workspace.ribbonResetOrder}} rétablit aussi ce choix. {{ui:editor.section.mirrorPattern}}, {{ui:editor.section.splitShape}}, {{ui:editor.section.edgesWalls}} et {{ui:editor.section.surface}} sont quatre groupes à part entière : chacun se déplace, se replie et se retire séparément.
+{{ui:workspace.ribbonFold}}, sous {{ui:workspace.ribbonGroupShown}} dans la liste d'un groupe, dit ce que fait le groupe quand la fenêtre manque de place pour tous. {{ui:workspace.ribbonFoldAuto}} est le réglage d'origine : les groupes les moins utilisés se replient d'abord. {{ui:workspace.ribbonFoldAlways}} garde le groupe replié en un seul bouton, même dans une fenêtre large : il prend peu de place et reste à portée de main. {{ui:workspace.ribbonFoldKeep}} ne le replie qu'après tous les autres. {{ui:workspace.ribbonResetOrder}} rétablit aussi ce choix. {{ui:editor.section.mirrorPattern}}, {{ui:editor.section.splitShape}}, {{ui:editor.section.edgesWalls}} et {{ui:editor.section.surface}} sont quatre groupes à part entière : chacun se déplace, se replie et se retire séparément. {{ui:workspace.ribbonFoldAll}}, en haut de la liste, replie tous les groupes d’un coup : le ruban reste court et chaque groupe s’ouvre sous la souris ; {{ui:workspace.ribbonUnfoldAll}} annule cela.
+
+{{ui:favorites.title}} rassemble au même endroit les outils que vous utilisez le plus, de n'importe quel groupe. Faites un clic droit sur un bouton du ruban ou une forme de la bibliothèque et choisissez {{ui:favorites.add}} ; sur une tablette, maintenez-le plutôt appuyé un instant. L'étoile à côté d'un bouton dans la liste ci-dessus fait de même. Les favoris forment un groupe à part à côté de {{ui:editor.group.file}}. Faites glisser son nom vers la vue, et ils flottent au-dessus de la vue dans une barre comme la barre de mesure : son premier bouton la replie, le faire glisser la déplace, et relâchée au-dessus du ruban elle y retourne. La poignée en bas à droite fixe combien de boutons se suivent côte à côte, d'une colonne à une seule ligne. Faites glisser un favori sur un autre pour changer l'ordre (sur une tablette, maintenez-le appuyé un instant, puis déplacez-le), ou faites un clic droit dessus. Un favori reste même si vous retirez son bouton de son propre groupe. Tout est gardé dans ce navigateur et va dans le fichier de {{ui:workspace.exportSettings}}.
 
 ### Apparence : mode rapide
 
@@ -219,6 +254,8 @@ La vue d'esquisse a ses propres couleurs : {{ui:workspace.sketchBackground}} pou
 
 {{ui:workspace.showStepNotices}} : après une étape comme une union, un court message à côté du cube de vue dit ce qui a été fait et propose {{ui:shortcuts.undo}}. Désactivé, ces messages n'apparaissent plus ; ceux qui attendent quelque chose de vous ou signalent un problème s'affichent toujours, et {{ui:editor.tool.undo}} dans le ruban nomme toujours l'étape quand vous le survolez.
 
+{{ui:workspace.showHoverHints}} : les petites étiquettes qui apparaissent quand la souris s'arrête sur un bouton, une poignée ou une flèche. Désactivées, elles n'apparaissent nulle part ; les points d'interrogation et la recherche de commandes ([[Ctrl]]+[[K]]) expliquent toujours les outils. Désactivées, {{ui:workspace.hoverHintsOffOnWorkplaneOnly}} juste en dessous garde les info-bulles dans le ruban, la barre de vue et les fenêtres et ne les retire qu’au-dessus de la vue 3D et de l’esquisse.
+
 {{ui:workspace.viewCubeKeepsTurn}} : un clic sur Haut ou Bas du cube de vue, ou les touches 5 et 6, regarde droit vers le bas ou vers le haut et garde la vue tournée comme elle est, arrondie au quart de tour le plus proche. Si tu regardais le plateau depuis la droite, le côté droit reste en bas. Désactivé, comme au départ, l'avant est toujours en bas.
 
 {{ui:workspace.startView}} définit l'angle sous lequel s'ouvre une nouvelle conception et auquel revient {{ui:camera.home}}. Tournez et zoomez la vue comme vous l'aimez, puis cliquez sur {{ui:workspace.startViewUseCurrent}} ; {{ui:workspace.startViewStandard}} ramène la vue habituelle de l'avant droit. Cela vaut pour chaque conception de ce navigateur. Une conception que vous rouvrez s'ouvre toujours comme vous l'avez laissée.
@@ -255,7 +292,7 @@ Si la grille a disparu, par exemple parce qu'une couleur a été réglée sur ce
 
 ### Valeurs par défaut des formes
 
-Sous {{ui:workspace.shapeDefaults}}, vous choisissez une forme avec {{ui:workspace.shape}} et réglez comment elle commence quand vous l'ajoutez : sa largeur, sa longueur et sa hauteur. {{ui:workspace.useAppDefaults}} ramène la forme à ce avec quoi l'application la fait commencer. Les formes qui ont leurs propres réglages les montrent sous {{ui:workspace.shapeDetails}}. Les valeurs s'appliquent aux nouvelles formes, pas à celles déjà sur le plateau. {{ui:workspace.customLimit}} fixe un plafond à vous pour la taille que les poignées et les propriétés peuvent donner à cette forme ; laissé vide, les limites habituelles restent.
+Sous {{ui:workspace.shapeDefaults}}, vous choisissez une forme avec {{ui:workspace.shape}} et réglez comment elle commence quand vous l'ajoutez : sa couleur, sa largeur, sa longueur et sa hauteur. La couleur est celle que {{ui:inspector.saveDefaults}} enregistre dans les propriétés de la forme. {{ui:workspace.useAppDefaults}} ramène la forme à ce avec quoi l'application la fait commencer. Les formes qui ont leurs propres réglages les montrent sous {{ui:workspace.shapeDetails}}. Les valeurs s'appliquent aux nouvelles formes, pas à celles déjà sur le plateau. {{ui:workspace.customLimit}} fixe un plafond à vous pour la taille que les poignées et les propriétés peuvent donner à cette forme ; laissé vide, les limites habituelles restent.
 
 ### Historique enregistré
 

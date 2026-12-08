@@ -68,7 +68,7 @@ function putHeavyPartsBack(shape: WorkplaneShape, heavy: HeavyParts) {
  * stored again. A mesh and a list of display edges are never changed once made - every history state shares
  * them - so the copy takes those two as they are and only the rest goes through JSON.
  */
-function cloneJsonShape(shape: WorkplaneShape): WorkplaneShape {
+export function cloneJsonShape(shape: WorkplaneShape): WorkplaneShape {
   const { light, heavy } = withoutHeavyParts(canonicalizeShape(shape));
   const copy = JSON.parse(JSON.stringify(light)) as WorkplaneShape;
   putHeavyPartsBack(copy, heavy);
@@ -218,6 +218,8 @@ export function restoreShapeBeforeEdgeTreatment(shape: WorkplaneShape, entry: Ed
     hole: shape.hole || undefined,
     locked: shape.locked,
     hidden: shape.hidden,
+    pinnedSizes: shape.pinnedSizes,
+    pinnedSelections: shape.pinnedSelections,
     x: applied ? before.x + shape.x - applied.x : before.x,
     z: applied ? before.z + shape.z - applied.z : before.z,
     // Kept by its middle, as x and z are: a body turned before it was baked has its bottom elsewhere, and kept by

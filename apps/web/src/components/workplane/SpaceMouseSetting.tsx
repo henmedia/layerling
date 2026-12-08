@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { t } from "@/lib/i18n";
-import { readSpaceMouseInvert, readSpaceMouseSpeed, saveSpaceMouseInvert, saveSpaceMouseSpeed, SPACE_MOUSE_SPEED_DEFAULT, SPACE_MOUSE_SPEED_MAX, SPACE_MOUSE_SPEED_MIN, type SpaceMouseInvert, type SpaceMouseWay } from "@/lib/spaceMouse";
-import { connectSpaceMouse, knownSpaceMice, SPACE_MOUSE_WAY_EVENT, spaceMouseWay, webHid } from "@/components/workplane/useSpaceMouse";
+import { readSpaceMouseInvert, readSpaceMouseSpeed, saveSpaceMouseInvert, saveSpaceMouseSpeed, SPACE_MOUSE_SPEED_DEFAULT, SPACE_MOUSE_SPEED_MAX, SPACE_MOUSE_SPEED_MIN, type SpaceMouseInvert } from "@/lib/spaceMouse";
+import { connectSpaceMouse, knownSpaceMice, webHid } from "@/components/workplane/useSpaceMouse";
 
 const INVERTS = [
   ["shift", "workspace.spaceMouseInvertShift"],
@@ -14,15 +14,14 @@ const INVERTS = [
 /**
  * The 3D mouse in the settings (#1013): a button that lets the browser ask which device the site may use, and the name of
  * the one it uses. Where the browser has no WebHID (Firefox, Safari), a line says where it works instead. The reversed
- * directions shown and ticked are those of the way the mouse is read right now, WebHID or game controller (#1871). Its
- * own speed slider sits below them (#2010): Zoom speed and Pan speed are for the regular mouse only.
+ * directions apply equally whether the mouse is read over WebHID or as a game controller (#2257). Its own speed slider
+ * sits below them (#2010): Zoom speed and Pan speed are for the regular mouse only.
  */
 export function SpaceMouseSetting() {
   const [supported, setSupported] = useState(false);
   const [names, setNames] = useState<string[]>([]);
   const [failed, setFailed] = useState(false);
-  const [way, setWay] = useState<SpaceMouseWay>("hid");
-  const [invert, setInvert] = useState<SpaceMouseInvert>(() => readSpaceMouseInvert("hid"));
+  const [invert, setInvert] = useState<SpaceMouseInvert>(() => readSpaceMouseInvert());
   const [speed, setSpeed] = useState(SPACE_MOUSE_SPEED_DEFAULT);
   const changeSpeed = (step: number) => {
     setSpeed(step);
@@ -30,28 +29,22 @@ export function SpaceMouseSetting() {
   };
   useEffect(() => {
     setSupported(webHid() !== null);
+    setInvert(readSpaceMouseInvert());
     setSpeed(readSpaceMouseSpeed());
     let gone = false;
     const look = () => {
       void knownSpaceMice().then((found) => {
         if (!gone) setNames(found);
       });
-      void spaceMouseWay().then((found) => {
-        if (gone) return;
-        setWay(found ?? "hid");
-        setInvert(readSpaceMouseInvert(found ?? "hid"));
-      });
     };
     look();
-    // A mouse found as a game controller shows up once it is moved (#1013); the editor says when it took one up over WebHID.
+    // A mouse found as a game controller shows up once it is moved (#1013).
     window.addEventListener("gamepadconnected", look);
     window.addEventListener("gamepaddisconnected", look);
-    window.addEventListener(SPACE_MOUSE_WAY_EVENT, look);
     return () => {
       gone = true;
       window.removeEventListener("gamepadconnected", look);
       window.removeEventListener("gamepaddisconnected", look);
-      window.removeEventListener(SPACE_MOUSE_WAY_EVENT, look);
     };
   }, []);
   const connect = async () => {
@@ -60,9 +53,6 @@ export function SpaceMouseSetting() {
       const name = await connectSpaceMouse();
       if (name) {
         setNames((current) => (current.includes(name) ? current : [...current, name]));
-        // From here on the mouse is read over WebHID, with the directions ticked for it.
-        setWay("hid");
-        setInvert(readSpaceMouseInvert("hid"));
       }
     } catch {
       setFailed(true);
@@ -98,13 +88,12 @@ export function SpaceMouseSetting() {
                 onChange={(event) => {
                   const next = { ...invert, [key]: event.currentTarget.checked };
                   setInvert(next);
-                  saveSpaceMouseInvert(next, way);
+                  saveSpaceMouseInvert(next);
                 }}
               />
               {t(label)}
             </label>
           ))}
-          {way === "pad" ? <small className="workspace-space-mouse-invert-way">{t("workspace.spaceMouseInvertPad")}</small> : null}
         </fieldset>
       ) : null}
       {supported ? (

@@ -39,7 +39,39 @@ Trascina il cubo per ruotare la vista, proprio come trascinando con il tasto des
 
 ### La barra della vista
 
-Sul bordo sinistro trovi una barra sottile. Dall’alto:
+Sul bordo sinistro c’è una barra stretta. Tutti i suoi pulsanti, dall’alto in basso, a colpo d’occhio; il pulsante sopra la tabella la stampa su un foglio da tenere accanto al computer, o la salva come PDF:
+
+{{print-table}}
+
+| | Pulsante | Cosa fa | Tasto |
+|---|---|---|---|
+| {{icon:house}} | {{ui:camera.home}} | Tutta la scena in vista | [[Home]] |
+| {{icon:crosshair}} | {{ui:camera.focusSelection}} | Zooma sulla selezione; senza selezione, tutta la scena | [[F]] |
+| {{icon:plus}} | {{ui:camera.zoomIn}} | Ingrandisce di un passo | [[+]] |
+| {{icon:minus}} | {{ui:camera.zoomOut}} | Rimpicciolisce di un passo | [[−]] |
+| {{icon:rotate-3d}} | {{ui:camera.touchRotate}} | Un dito ruota la vista, anche su una forma (solo schermi touch) |  |
+| {{icon:pointer}} | {{ui:camera.touchHandles.all}} | Quali maniglie raggiunge un dito: tutte, spostare, dimensione, ruotare o nessuna (solo schermi touch) |  |
+| {{icon:cuboid}} | {{ui:camera.orthographic}} | Vista piatta senza prospettiva, o ritorno | [[O]] |
+| {{icon:picture-in-picture-2}} | {{ui:camera.secondView}} | Una seconda vista in una finestra propria |  |
+| {{icon:ViewScrollbarsIcon}} | {{ui:camera.showScrollbars}} | Barre di scorrimento che spostano la vista |  |
+| {{icon:GridEyeIcon}} | {{ui:camera.hideWorkplane}} | Nasconde il piano con la griglia, per guardare da sotto |  |
+| {{icon:sliders-vertical}} | {{ui:detail.title}} | Quanto si disegna attorno al modello: note, quote, griglia e altro | [[V]] tenuto mostra tutto |
+| {{icon:panels-top-left}} | {{ui:camera.placeWorkplane}} | Mette il piano di lavoro su una faccia | [[W]] |
+| {{icon:square-dashed-mouse-pointer}} | {{ui:camera.sketchFromFace}} | Uno schizzo dal contorno di una faccia cliccata |  |
+| {{icon:scan}} | {{ui:camera.sketchFromOutline}} | Uno schizzo dal contorno della selezione |  |
+| {{icon:scan-eye}} | {{ui:camera.lookOntoWorkplane}} | Gira la vista dritta sul piano di lavoro | [[P]] |
+| {{icon:eye}} | {{ui:camera.hideFaceWorkplane}} | Nasconde il piano di lavoro su una faccia (solo mentre è su una faccia) |  |
+| {{icon:arrow-down-to-line}} | {{ui:camera.resetWorkplane}} | Riporta il piano di lavoro sulla piastra di base (solo mentre è su una faccia) | [[Alt]]+[[W]] |
+| {{icon:slice}} | {{ui:camera.sectionView}} | Apre la vista in sezione per guardare dentro |  |
+| {{icon:ruler-dimension-line}} | {{ui:camera.tapeTools}} | Misura tra punti e spigoli |  |
+| {{icon:FramingSquareIcon}} | {{ui:camera.cornerRulerTool}} | Appoggia una squadra graduata a un angolo |  |
+| {{icon:ProtractorIcon}} | {{ui:camera.protractor}} | Misura un angolo tra punti o facce |  |
+| {{icon:ToolbarNoteIcon}} | {{ui:editor.tool.note}} | Mette una nota sul progetto | [[N]] |
+| {{icon:eye}} | {{ui:visibility.notes}} | Mostra o nasconde le note e i punti di riferimento | [[Shift]]+[[N]] |
+
+Alcuni pulsanti compaiono solo dove servono: i due per le dita su uno schermo touch, la seconda vista su un computer, e l’occhio e la freccia del piano di lavoro mentre è su una faccia. Con {{ui:workspace.measureBar}} attivo, metro, squadra, goniometro e vista in sezione stanno in una barra propria.
+
+Più nel dettaglio:
 
 - {{ui:camera.home}} mostra di nuovo l’intera scena. Il tasto corrispondente è [[Home]]; anche [[F]] lo fa quando non è selezionato nulla.
 - {{ui:camera.focusSelection}} ingrandisce la selezione ([[F]] o [[Shift]]+[[F]]).
@@ -116,12 +148,13 @@ Quando un progetto contiene più di quanto un piatto possa stampare, per esempio
 - Anche un nuovo schizzo sul piatto inizia sul piatto attivo: l'area dello schizzo mostra quel piatto con i suoi corpi, e il corpo finito si trova lì.
 - {{ui:plates.moveLeft}} e {{ui:plates.moveRight}} cambiano l'ordine, e i corpi seguono il loro piatto. {{ui:plates.remove}} toglie il piatto attivo; i suoi corpi passano sul primo piatto nello stesso punto.
 - {{ui:plates.arrange}} dispone i corpi selezionati, o tutti, fila per fila sui piatti, i più grandi per primi, a 5 mm di distanza, e aggiunge piatti finché servono. Un corpo più grande di un piatto resta dov'è.
+  Una selezione parte dal piatto su cui si trova, o dal piatto attivo se occupa più piatti, e continua sui piatti successivi, mai tornando su quelli precedenti; ciò che non trova spazio resta dov'è.
 - {{ui:plates.perRow}}, l'elenco accanto, stabilisce quanti piatti stanno in una fila: otto piatti possono stare in due file da quattro. La fila successiva sta davanti e i corpi si spostano con il loro piatto. Annulla ripristina solo lo spostamento dei corpi, non le file; per quelle usa l'elenco.
 - {{ui:plates.export}} scrive il piatto attivo come 3MF con un clic, con il nome del piatto e qualunque sia la selezione. [[Shift]] e un clic apre la finestra di esportazione con quel piatto scelto, per un altro formato.
 - Con una stampante scelta, ogni corpo viene controllato rispetto al proprio piatto, e l'altezza di stampa conta dal corpo più basso di quel piatto. Un piatto con un corpo che non ci sta mostra il suo numero in rosso.
 - Nelle proprietà, X conta dal centro del piatto del corpo stesso.
 
-La finestra di esportazione offre allora {{ui:export.plates}}: tutti i piatti in un file, uno accanto all'altro come nel progetto; un file per piatto, raccolti in uno ZIP (STL, 3MF e OBJ); oppure un solo piatto, messo al posto del primo. Uno slicer apre ogni file come un solo piatto, quindi per stampare i piatti uno dopo l'altro conviene usare i file per piatto. Spostare corpi tra i piatti e distribuirli si può annullare; aggiungere, nominare, ordinare e togliere piatti viene salvato con il progetto, ma non annullato.
+La finestra di esportazione offre allora {{ui:export.plates}}: tutti i piatti in un file, uno accanto all'altro come nel progetto; un file per piatto, raccolti in uno ZIP (STL, 3MF e OBJ); oppure un solo piatto, messo al posto del primo. Uno slicer apre ogni file come un solo piatto, quindi per stampare i piatti uno dopo l'altro conviene usare i file per piatto. In OrcaSlicer, «Disponi» su un 3MF di tutti i piatti mette uno per piatto i corpi che non stanno insieme su un piatto. Spostare corpi tra i piatti e distribuirli si può annullare; aggiungere, nominare, ordinare e togliere piatti viene salvato con il progetto, ma non annullato.
 
 ## Griglia e aggancio
 
@@ -132,7 +165,7 @@ Un breve clic con il tasto centrale del mouse, senza muovere il mouse, apre il m
 
 ### La finestra delle impostazioni
 
-L’ingranaggio nella riga del titolo ({{ui:editor.workspaceSettings}}) apre le impostazioni. A sinistra trovi nove sezioni: {{ui:workspace.appearance}}, {{ui:workspace.controls}}, {{ui:workspace.output}}, {{ui:workspace.ribbon}}, {{ui:workspace.measurement}}, {{ui:workspace.workplane}}, {{ui:workspace.shapeDefaults}}, {{ui:workspace.history}} e {{ui:backups.settingsTitle}}. Ogni modifica viene applicata subito. {{ui:workspace.makeDefault}} in fondo salva le impostazioni correnti come predefinite, così i nuovi progetti iniziano con quelle. Un file che apri porta con sé le sue impostazioni; {{ui:workspace.useMyDefault}} accanto applica al progetto aperto i colori, la griglia e il resto che hai salvato, mantenendo le sue unità. Se le tue impostazioni predefinite hanno una stampante, questa arriva con le dimensioni del suo piano; senza, il progetto mantiene piano e stampante. {{ui:workspace.close}} in alto a destra chiude la finestra. Di seguito sono descritte le opzioni una per una.
+L’ingranaggio nella riga del titolo ({{ui:editor.workspaceSettings}}) apre le impostazioni. A sinistra trovi nove sezioni: {{ui:workspace.appearance}}, {{ui:workspace.controls}}, {{ui:workspace.output}}, {{ui:workspace.ribbon}}, {{ui:workspace.measurement}}, {{ui:workspace.workplane}}, {{ui:workspace.shapeDefaults}}, {{ui:workspace.history}} e {{ui:backups.settingsTitle}}. Ogni modifica viene applicata subito. {{ui:workspace.makeDefault}} in fondo salva le impostazioni correnti come predefinite, così i nuovi progetti iniziano con quelle. Un file che apri porta con sé le sue impostazioni; {{ui:workspace.useMyDefault}} accanto applica al progetto aperto i colori, la griglia e il resto che hai salvato, mantenendo le sue unità. Se le tue impostazioni predefinite hanno una stampante, questa arriva con le dimensioni del suo piano; senza, il progetto mantiene piano e stampante. {{ui:workspace.close}} in alto a destra chiude la finestra. Di seguito sono descritte le opzioni una per una. Nella pagina iniziale, {{ui:dashboard.settings}} in alto apre la stessa finestra senza un progetto: lì ogni modifica va subito nelle tue impostazioni predefinite per i nuovi progetti, e mancano i pulsanti che spostano le impostazioni tra un progetto e quelle predefinite. Le aree di questo browser, come {{ui:backups.settingsTitle}}, sono uguali in entrambi i casi.
 
 {{ui:profiles.title}}, sopra, conservano più gruppi di impostazioni, per esempio uno per stampante. {{ui:profiles.save}} salva le impostazioni della finestra con un nome, fino a dodici in questo browser; {{ui:profiles.apply}} le applica al progetto aperto come {{ui:workspace.useMyDefault}}, compresi la stampante con il suo piatto e il passo di aggancio. Il file delle impostazioni le porta con sé.
 
@@ -156,7 +189,9 @@ L’ingranaggio nella riga del titolo ({{ui:editor.workspaceSettings}}) apre le 
 
 Ciò che togli manca solo dalla barra: la ricerca comandi ([[Ctrl]]+[[K]]) lo trova ancora e il suo tasto lo esegue ancora. Le frecce accanto a un gruppo lo spostano su o giù nell'elenco e quindi lungo la barra; {{ui:workspace.ribbonResetOrder}} riporta l'ordine originale. Le frecce accanto a un pulsante lo spostano allo stesso modo nel suo gruppo. La Guida resta sempre. Il gruppo Forme si sposta e si toglie come gli altri; il suo pannello si apre ancora dalla ricerca comandi. Questo browser ricorda la scelta, che finisce anche nel file di {{ui:workspace.exportSettings}}. Vale per l'editor 3D; lo schizzo ha una barra sua. Lì {{ui:editor.group.clipboard}} e {{ui:editor.group.history}} stanno all'inizio, finché nella barra 3D stanno prima di {{ui:editor.group.shapes}}; spostati dopo {{ui:editor.group.shapes}}, restano dopo {{ui:sketch.group.select}}.
 
-{{ui:workspace.ribbonFold}}, sotto {{ui:workspace.ribbonGroupShown}} nell'elenco di un gruppo, stabilisce cosa fa il gruppo quando la finestra non ha spazio per tutti. {{ui:workspace.ribbonFoldAuto}} è l'impostazione iniziale: i gruppi usati meno si comprimono per primi. {{ui:workspace.ribbonFoldAlways}} tiene il gruppo compresso nel suo unico pulsante anche in una finestra larga, così occupa poco spazio ed è comunque a portata di mano. {{ui:workspace.ribbonFoldKeep}} lo comprime solo dopo tutti gli altri. {{ui:workspace.ribbonResetOrder}} ripristina anche questa scelta. {{ui:editor.section.mirrorPattern}}, {{ui:editor.section.splitShape}}, {{ui:editor.section.edgesWalls}} e {{ui:editor.section.surface}} sono quattro gruppi a sé: ognuno si sposta, si comprime e si toglie da solo.
+{{ui:workspace.ribbonFold}}, sotto {{ui:workspace.ribbonGroupShown}} nell'elenco di un gruppo, stabilisce cosa fa il gruppo quando la finestra non ha spazio per tutti. {{ui:workspace.ribbonFoldAuto}} è l'impostazione iniziale: i gruppi usati meno si comprimono per primi. {{ui:workspace.ribbonFoldAlways}} tiene il gruppo compresso nel suo unico pulsante anche in una finestra larga, così occupa poco spazio ed è comunque a portata di mano. {{ui:workspace.ribbonFoldKeep}} lo comprime solo dopo tutti gli altri. {{ui:workspace.ribbonResetOrder}} ripristina anche questa scelta. {{ui:editor.section.mirrorPattern}}, {{ui:editor.section.splitShape}}, {{ui:editor.section.edgesWalls}} e {{ui:editor.section.surface}} sono quattro gruppi a sé: ognuno si sposta, si comprime e si toglie da solo. {{ui:workspace.ribbonFoldAll}}, in cima all’elenco, comprime tutti i gruppi insieme, così la barra resta corta e ogni gruppo si apre sotto il mouse; {{ui:workspace.ribbonUnfoldAll}} lo annulla.
+
+{{ui:favorites.title}} raccoglie in un unico posto gli strumenti che usi di più, da qualsiasi gruppo. Fai clic destro su un pulsante della barra o su una forma della libreria e scegli {{ui:favorites.add}}; su un tablet, invece, tienilo premuto per un momento. La stella accanto a un pulsante nell'elenco qui sopra fa lo stesso. I preferiti formano un gruppo a sé accanto a {{ui:editor.group.file}}. Trascina il suo nome giù nella vista e galleggeranno sopra la vista come una barra, come la barra delle misure: il primo pulsante la ripiega, trascinarlo la sposta e, rilasciata sopra la barra degli strumenti, ci ritorna. La maniglia in basso a destra stabilisce quanti pulsanti stanno affiancati, da una colonna a una sola riga. Trascina un preferito su un altro per cambiare l'ordine (su un tablet, tienilo premuto per un momento, poi spostalo), oppure fai clic destro su di esso. Un preferito resta anche se togli il suo pulsante dal suo gruppo. Tutto resta in questo browser e finisce nel file di {{ui:workspace.exportSettings}}.
 
 ### Aspetto: modalità veloce
 
@@ -220,6 +255,8 @@ Con {{ui:workspace.startWithScrollbars}} un progetto si apre con le barre di sco
 
 {{ui:workspace.showStepNotices}}: dopo un passo come un'unione, un breve messaggio accanto al cubo di vista dice cosa è stato fatto e offre {{ui:shortcuts.undo}}. Disattivato, questi messaggi non compaiono; quelli che ti chiedono qualcosa o segnalano un problema compaiono comunque, e {{ui:editor.tool.undo}} nella barra multifunzione indica ancora il passo quando ci passi sopra.
 
+{{ui:workspace.showHoverHints}}: le piccole etichette che compaiono quando il mouse si ferma su un pulsante, una maniglia o una freccia. Disattivate, non compaiono da nessuna parte; i punti interrogativi e la ricerca dei comandi ([[Ctrl]]+[[K]]) continuano a spiegare gli strumenti. Se sono spenti, {{ui:workspace.hoverHintsOffOnWorkplaneOnly}} qui sotto lascia i suggerimenti nella barra, nella barra della vista e nelle finestre e li toglie solo sopra la vista 3D e lo schizzo.
+
 {{ui:workspace.viewCubeKeepsTurn}}: un clic su Alto o Basso del cubo di vista, o i tasti 5 e 6, guarda dritto in basso o in alto e lascia la vista ruotata com'è, arrotondata al quarto di giro più vicino. Se guardavi il piano da destra, il lato destro resta in basso. Disattivato, come all'inizio, il fronte è sempre in basso.
 
 {{ui:workspace.startView}} fissa l'angolo da cui si apre un nuovo progetto e a cui torna {{ui:camera.home}}. Ruota e ingrandisci la vista come ti piace, poi fai clic su {{ui:workspace.startViewUseCurrent}}; {{ui:workspace.startViewStandard}} riporta la vista consueta da davanti a destra. Vale per ogni progetto in questo browser. Un progetto che riapri si apre comunque come lo hai lasciato.
@@ -256,7 +293,7 @@ Se la griglia è scomparsa, per esempio perché le è stato assegnato lo stesso 
 
 ### Impostazioni predefinite delle forme
 
-In {{ui:workspace.shapeDefaults}} scegli una forma con {{ui:workspace.shape}} e imposta le dimensioni iniziali con cui verrà aggiunta: larghezza, lunghezza e altezza. {{ui:workspace.useAppDefaults}} ripristina i valori iniziali dell’applicazione. Le forme con opzioni specifiche le mostrano sotto {{ui:workspace.shapeDetails}}. I valori si applicano alle nuove forme, non a quelle già presenti sulla piastra. {{ui:workspace.customLimit}} imposta un limite massimo personalizzato per le dimensioni raggiungibili con le maniglie e dal pannello delle proprietà; se il campo è vuoto, restano in vigore i limiti abituali.
+In {{ui:workspace.shapeDefaults}} scegli una forma con {{ui:workspace.shape}} e imposta come inizia quando la aggiungi: colore, larghezza, lunghezza e altezza. Il colore è lo stesso che {{ui:inspector.saveDefaults}} salva nelle proprietà della forma. {{ui:workspace.useAppDefaults}} ripristina i valori iniziali dell’applicazione. Le forme con opzioni specifiche le mostrano sotto {{ui:workspace.shapeDetails}}. I valori si applicano alle nuove forme, non a quelle già presenti sulla piastra. {{ui:workspace.customLimit}} imposta un limite massimo personalizzato per le dimensioni raggiungibili con le maniglie e dal pannello delle proprietà; se il campo è vuoto, restano in vigore i limiti abituali.
 
 ### Cronologia salvata
 

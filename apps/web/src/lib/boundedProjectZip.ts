@@ -38,6 +38,24 @@ function keepDeflatedEntry(key: string, entry: DeflatedEntry) {
   }
 }
 
+/**
+ * A file that is made when the archive asks for it. A large mesh of a design is 36 MB of file for half a million
+ * triangles, and held for every step of the history that has one it was most of what a long session kept. Its
+ * deflated form is kept above, so most saves never ask for the file itself: then it is not made at all.
+ * `read` gives bytes that are the archive's to keep: the buffer may go to a worker and be gone for who made it.
+ */
+export type LazyZipFile = { byteLength: number; read: () => Uint8Array };
+
+function isLazyZipFile(file: Uint8Array | LazyZipFile): file is LazyZipFile {
+  return typeof (file as LazyZipFile).read === "function";
+}
+
+function sizedLazyBytes(name: string, file: LazyZipFile) {
+  const bytes = file.read();
+  if (bytes.byteLength !== file.byteLength) throw new Error(`'${name}' is not the file it was registered as`);
+  return bytes;
+}
+
 /** Forgets every kept deflated file; for tests that compare a save with one made from nothing. */
 export function forgetDeflatedProjectEntries() {
   deflatedEntries.clear();
@@ -77,7 +95,7 @@ function joinedBytes(parts: Uint8Array[]) {
  * small files does not hold the editor for the whole archive.
  */
 export function boundedProjectZip(
-  files: Record<string, Uint8Array>,
+  files: Record<string, Uint8Array | LazyZipFile>,
   level: DeflateOptions["level"] = 6,
   stored?: ReadonlySet<string>,
   unchanging?: ReadonlySet<string>,
@@ -164,11 +182,12 @@ export function boundedProjectZip(
           return;
         }
         while (active < 2 && next < entries.length && !settled) {
-          const [name, bytes] = entries[next];
+          const [name, file] = entries[next];
+          const size = file.byteLength;
           const deflates = level !== 0 && !stored?.has(name);
           const key = deflates && unchanging?.has(name) ? `${level}:${name}` : undefined;
-          const kept = key === undefined ? undefined : keptDeflatedEntry(key, bytes.length);
-          const onThread = deflates && !kept && bytes.length < 160_000;
+          const kept = key === undefined ? undefined : keptDeflatedEntry(key, size);
+          const onThread = deflates && !kept && size < 160_000;
           if (onThread && held >= PROJECT_ZIP_SLICE_MS && !windowIsHidden()) {
             rest();
             return;
@@ -222,12 +241,16 @@ export function boundedProjectZip(
             stream.ondata(null, kept.data as Uint8Array<ArrayBuffer>, true);
           } else if (onThread) {
             const started = now();
-            stream.push(bytes, true);
+            stream.push(isLazyZipFile(file) ? sizedLazyBytes(name, file) : file, true);
             held += now() - started;
+          } else if (isLazyZipFile(file)) {
+            const bytes = sizedLazyBytes(name, file);
+            // Made for this archive, so the worker may take the buffer: no copy as below.
+            stream.push(bytes, true);
           } else {
             // AsyncZipDeflate transfers its input buffer to the worker. Keep the
             // caller's assets intact, as the previous zip() API did by default.
-            stream.push(stream instanceof AsyncZipDeflate ? bytes.slice() : bytes, true);
+            stream.push(stream instanceof AsyncZipDeflate ? file.slice() : file, true);
           }
         }
       } catch (error) {

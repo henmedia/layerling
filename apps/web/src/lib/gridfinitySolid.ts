@@ -15,7 +15,6 @@ import {
   GRIDFINITY_LEDGE_INSET,
   GRIDFINITY_MAGNET_DEPTH,
   GRIDFINITY_MAGNET_DIAMETER,
-  GRIDFINITY_SWALLOWTAIL_FLOOR,
   type GridfinityCompartmentPieces,
   type GridfinityLabelCornerShape,
   type GridfinityLabelPieces,
@@ -33,6 +32,8 @@ import {
   gridfinityCompartmentFloorBound,
   gridfinityCompartmentPieces,
   gridfinityDividerBound,
+  gridfinityFloorInRimFoot,
+  gridfinityRimOpen,
   gridfinityLabelCornerOutline,
   gridfinityLabelPieces,
   gridfinityLabelProfileEnds,
@@ -65,7 +66,7 @@ import {
  * bin is the feet joined to the block above them, the inside cut out by a
  * loft through the wall's inner steps (the lip, its support, the floor), and
  * the magnet holes drilled into the feet. The baseplate is a slab with the
- * sockets cut through it.
+ * sockets cut through it, or down to its floor and the magnet holes into that.
  *
  * Built with z up (the kernel's loft frame) and stood up on y at the end. The
  * label shelves are joined after that, in the shape's own frame, from the same
@@ -95,6 +96,13 @@ import {
  * A tray (#837) is a bin with no feet under it: the block stands on y = 0 and
  * is cut the same way. Its dividers run up to its top, and the box above their
  * cutter is what joins the compartments to a notch cut into the wall.
+ *
+ * A tray with the stacking rim (Discussion #2399) stands on one foot of its own
+ * size, rounded all round as a bin's feet are, also under an open side, and its
+ * inside's loft takes the foot's inner steps on down to the floor. Its wall is at
+ * most 1.4 mm, so it has no ledge. While its floor lies in the foot, the label
+ * shelves are cut to the inside's loft, which narrows down the foot, and under
+ * an open side, where the floor stands back on the foot, to the block too.
  *
  * The letters on the shelves (#1308) come made on the page, each glyph with the
  * font's own curves: each is pushed up from 0.05 mm inside its shelf to 0.4 mm
@@ -168,6 +176,7 @@ function prism(cad: OcctKernel, hx: number, hz: number, radius: number, from: nu
   return cad.extrude(cad.makeFace(roundedWire(cad, cx, cz, hx, hz, radius, from, square)), 0, 0, to - from);
 }
 
+/** The bin, and its whole inside's loft and its block before the cut, which a rim tray's label shelves are cut to (Discussion #2399). */
 function binSolid(cad: OcctKernel, plan: GridfinityPlan, scoops: GridfinityScoopPieces | null, compartments: GridfinityCompartmentPieces | null) {
   const hx = plan.size.width / 2;
   const hz = plan.size.depth / 2;
@@ -175,9 +184,10 @@ function binSolid(cad: OcctKernel, plan: GridfinityPlan, scoops: GridfinityScoop
   // The inside is built with a sharp floor edge; a rounding is filleted on it afterwards, with true arcs. The lip's top is sharp too, and a chamfer is cut on it afterwards.
   const wall = gridfinityWallProfile(plan, 0, 0);
   const wallTop = wall[1][1];
-  const feet = plan.cells.map((cell) => steppedSolid(cad, cell.x, cell.z, cellHalf, cellHalf, GRIDFINITY_BIN_RADIUS, GRIDFINITY_FOOT));
+  const feet = plan.rim ? [steppedSolid(cad, 0, 0, hx, hz, GRIDFINITY_BIN_RADIUS, GRIDFINITY_FOOT)] : plan.cells.map((cell) => steppedSolid(cad, cell.x, cell.z, cellHalf, cellHalf, GRIDFINITY_BIN_RADIUS, GRIDFINITY_FOOT));
   const { open } = plan;
-  // The corners touching an open side are square from the feet up, so the floor runs flat out to the edge there too.
+  // The corners touching an open side are square from the feet up, so the floor runs flat out to the edge there too; a
+  // rim's foot stays rounded under them.
   const square = gridfinityOpenCorners(open);
   const opened = Object.values(square).some(Boolean);
   // Corners rounded less (#856) start 0.5 mm over the feet, on the feet's rounding; joined into one face along the sides.
@@ -224,7 +234,7 @@ function binSolid(cad: OcctKernel, plan: GridfinityPlan, scoops: GridfinityScoop
     if (solids.length === 1) cutter = solids[0];
     else apart = notches;
   }
-  // The whole inside without the compartments, the floor's rounding or the scoops, for the dividers' check.
+  // The whole inside without the compartments, the floor's rounding or the scoops, for the dividers' check and a rim tray's shelves.
   const loft = upper ? oneSolid(cad, cad.fuse(below, upper), "bin's inside") : below;
   const block = body;
   // A bin whose floor is raised to the top (with the lip, the lip's top; #1126) is one solid block, with no inside to cut.
@@ -243,7 +253,7 @@ function binSolid(cad: OcctKernel, plan: GridfinityPlan, scoops: GridfinityScoop
     const holes = plan.magnetHoles.map((hole) => cad.translate(cad.makeCylinder(GRIDFINITY_MAGNET_DIAMETER / 2, GRIDFINITY_MAGNET_DEPTH + PAST), hole.x, -hole.z, -PAST));
     body = oneSolid(cad, cad.cutAll(body, holes), "bin");
   }
-  return body;
+  return { body, inside: loft, block };
 }
 
 /** A notch's section (#455) run along it, in the kernel's frame: x as the shape's, y as its -z, z up. */
@@ -315,9 +325,10 @@ function baseplateSolid(cad: OcctKernel, plan: GridfinityPlan) {
   // A plate fitted into an outline (#1061) is that outline's slab; the shape's depth (z) is the kernel's -y, as in roundedWire.
   const slab = plan.outline
     ? cad.extrude(polygonFace(cad, plan.outline.map((p) => ({ x: p.x, y: -p.z, z: 0 }))), 0, 0, GRIDFINITY_BASEPLATE_HEIGHT)
-    : prism(cad, plan.size.width / 2, plan.size.depth / 2, plan.cornerRadius, 0, plan.size.height);
-  // A Swallowtail plate (#1061) stands on its floor: its sockets end on it, and its pockets are cut up into it from below.
-  const steps = gridfinitySocketSteps(plan.swallowtail ? GRIDFINITY_SWALLOWTAIL_FLOOR : 0, PAST);
+    : prism(cad, plan.size.width / 2, plan.size.depth / 2, plan.cornerRadius, 0, plan.size.height, 0, 0, plan.stripJoined ? gridfinityOpenCorners(plan.stripJoined) : undefined);
+  // A plate with a floor (Swallowtail's, #1061, or for magnets, Discussion #2236) stands on it: its sockets end on it, its
+  // pockets are cut up into it from below, and its magnets' holes down into it from the sockets.
+  const steps = gridfinitySocketSteps(plan.plateFloor, PAST);
   const sockets = plan.cells.map((cell) => steppedSolid(cad, cell.x, cell.z, half, half, GRIDFINITY_BASEPLATE_RADIUS, steps));
   // Half cells in the padding (Discussion #2078): the same socket in a cell of 21 mm.
   const halfSockets = plan.halfCells.map((cell) => steppedSolid(cad, cell.x, cell.z, half / 2, half / 2, GRIDFINITY_BASEPLATE_RADIUS, steps));
@@ -348,7 +359,8 @@ function baseplateSolid(cad: OcctKernel, plan: GridfinityPlan) {
   const body = puzzle.fills.length > 0 ? cad.fuseAll([slab, ...puzzle.fills.map((part) => puzzleSolid(part, 0, height))]) : slab;
   const adds = puzzle.adds.map((part) => puzzleSolid(part, -PAST, height + PAST));
   const room = puzzle.cuts.map((part) => cad.cutAll(puzzleSolid(part, -PAST, height + PAST), adds));
-  const cut = cad.cutAll(body, [...sockets, ...halfSockets, ...pockets, ...notches, ...room]);
+  const holes = plan.magnetHoles.map((hole) => cad.translate(cad.makeCylinder(GRIDFINITY_MAGNET_DIAMETER / 2, GRIDFINITY_MAGNET_DEPTH + PAST), hole.x, -hole.z, plan.plateFloor - GRIDFINITY_MAGNET_DEPTH));
+  const cut = cad.cutAll(body, [...sockets, ...halfSockets, ...pockets, ...notches, ...room, ...holes]);
   const within = cad.makeBoxFromCorners({ x: -plan.size.width / 2, y: -plan.size.depth / 2, z: -1 }, { x: plan.size.width / 2, y: plan.size.depth / 2, z: height + 1 });
   const out = adds.map((add) => cad.cut(cad.common(add, cad.makeBoxFromCorners({ x: -1e3, y: -1e3, z: 0 }, { x: 1e3, y: 1e3, z: height })), within)).filter((made) => Math.abs(cad.getVolume(made)) > 1e-9);
   const joined = out.length > 0 ? cad.unifySameDomain(cad.fuseAll([cut, ...out])) : cut;
@@ -418,8 +430,11 @@ function scoopedCutter(cad: OcctKernel, cutter: ShapeHandle, pieces: GridfinityS
 }
 
 /** The bin with dividers joined to its compartments' labels, each cut to its compartment and moved into place. */
-function labelledCompartments(cad: OcctKernel, standing: ShapeHandle, pieces: GridfinityCompartmentPieces) {
-  const solids = pieces.cells.flatMap((cell) => (cell.labels ? labelSolids(cad, cell.labels).map((solid, i) => ({ solid: cad.translate(solid, cell.centre.x, 0, cell.centre.z), shelf: i < cell.labels!.shelves.length })) : []));
+function labelledCompartments(cad: OcctKernel, standing: ShapeHandle, pieces: GridfinityCompartmentPieces, within: ShapeHandle | null) {
+  const solids = pieces.cells.flatMap((cell) => (cell.labels ? labelSolids(cad, cell.labels).map((solid, i) => {
+    const placed = cad.translate(solid, cell.centre.x, 0, cell.centre.z);
+    return { solid: within ? cad.common(placed, within) : placed, shelf: i < cell.labels!.shelves.length };
+  }) : []));
   if (solids.length === 0) return standing;
   // A shelf the kernel's cut to its compartment lost, or a fuse that dropped them all, would leave a label out without a word.
   if (solids.some(({ solid, shelf }) => shelf && !(cad.getVolume(solid) > PIECE_MISSED))) throw new Error("The Gridfinity bin's labels could not be joined");
@@ -523,15 +538,20 @@ function gridfinityInnerPartSolid(cad: OcctKernel, part: CadModifierGridfinityPa
   const compartments = gridfinityCompartmentPieces(part);
   // A bin with dividers has its scoops in its compartments.
   // A tray (#837) is built as a bin, standing on y = 0.
-  const solid = plan.type === "baseplate" ? baseplateSolid(cad, plan) : binSolid(cad, plan, compartments ? null : scoopPieces, compartments);
+  const { body: solid, inside, block } = plan.type === "baseplate" ? { body: baseplateSolid(cad, plan), inside: null, block: null } : binSolid(cad, plan, compartments ? null : scoopPieces, compartments);
   if (!cad.isValid(solid) || !(cad.getVolume(solid) > 0)) throw new Error("The Gridfinity body is not a valid solid");
   // A plate with the GridFlock puzzle is built round its body's middle and set off in its box, which takes the tabs in.
   const turned = cad.transform(solid, Z_TO_Y_UP);
   const standing = plan.offset.x !== 0 || plan.offset.z !== 0 ? cad.translate(turned, plan.offset.x, 0, plan.offset.z) : turned;
-  if (compartments) return letteredSolid(cad, labelledCompartments(cad, standing, compartments), part);
+  // A rim's foot narrows the inside down to a floor in it: the label shelves are cut to the inside's loft too, and under an
+  // open side, where the floor stands back on the foot, to the block (Discussion #2399).
+  const within = () => (inside && block && gridfinityFloorInRimFoot(plan) ? cad.transform(gridfinityRimOpen(plan) ? cad.common(inside, block) : inside, Z_TO_Y_UP) : null);
+  if (compartments) return letteredSolid(cad, labelledCompartments(cad, standing, compartments, compartments.cells.some((cell) => cell.labels) ? within() : null), part);
   const pieces = gridfinityLabelPieces(part);
   if (!pieces) return standing;
-  const labelled = oneSolid(cad, cad.fuseAll([standing, ...labelSolids(cad, pieces)]), "bin with label shelves");
+  const cut = within();
+  const shelves = labelSolids(cad, pieces).map((solid) => (cut ? cad.common(solid, cut) : solid));
+  const labelled = oneSolid(cad, cad.fuseAll([standing, ...shelves]), "bin with label shelves");
   if (!cad.isValid(labelled)) throw new Error("The Gridfinity body is not a valid solid");
   return letteredSolid(cad, labelled, part);
 }

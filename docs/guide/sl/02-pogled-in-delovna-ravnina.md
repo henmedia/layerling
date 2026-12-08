@@ -39,7 +39,39 @@ Kocka zgoraj levo kaže, kam trenutno gledaš. Klik na eno od njenih stranic sko
 
 ### Vrstica pogleda
 
-Ob levem robu je ozka vrstica. Od zgoraj navzdol:
+Ob levem robu je ozka vrstica. Vsi njeni gumbi od zgoraj navzdol na en pogled; gumb nad tabelo jo natisne na en list, ki ga imate ob računalniku, ali jo shrani kot PDF:
+
+{{print-table}}
+
+| | Gumb | Kaj naredi | Tipka |
+|---|---|---|---|
+| {{icon:house}} | {{ui:camera.home}} | Ves prizor v sliki | [[Home]] |
+| {{icon:crosshair}} | {{ui:camera.focusSelection}} | Približa izbiro; brez izbire ves prizor | [[F]] |
+| {{icon:plus}} | {{ui:camera.zoomIn}} | Približa za korak | [[+]] |
+| {{icon:minus}} | {{ui:camera.zoomOut}} | Oddalji za korak | [[−]] |
+| {{icon:rotate-3d}} | {{ui:camera.touchRotate}} | En prst vrti pogled, tudi na obliki (samo zasloni na dotik) |  |
+| {{icon:pointer}} | {{ui:camera.touchHandles.all}} | Katere ročice doseže prst: vse, premik, velikost, vrtenje ali nobene (samo zasloni na dotik) |  |
+| {{icon:cuboid}} | {{ui:camera.orthographic}} | Raven pogled brez perspektive ali nazaj | [[O]] |
+| {{icon:picture-in-picture-2}} | {{ui:camera.secondView}} | Drugi pogled v svojem oknu |  |
+| {{icon:ViewScrollbarsIcon}} | {{ui:camera.showScrollbars}} | Drsniki, ki premikajo pogled |  |
+| {{icon:GridEyeIcon}} | {{ui:camera.hideWorkplane}} | Skrije ploščo z mrežo, da pogledate od spodaj |  |
+| {{icon:sliders-vertical}} | {{ui:detail.title}} | Koliko se riše okoli modela: opombe, mere, mreža in drugo | [[V]] pridržana pokaže vse |
+| {{icon:panels-top-left}} | {{ui:camera.placeWorkplane}} | Položi delovno ravnino na ploskev | [[W]] |
+| {{icon:square-dashed-mouse-pointer}} | {{ui:camera.sketchFromFace}} | Skica iz obrisa ploskve, ki jo kliknete |  |
+| {{icon:scan}} | {{ui:camera.sketchFromOutline}} | Skica iz obrisa izbire |  |
+| {{icon:scan-eye}} | {{ui:camera.lookOntoWorkplane}} | Obrne pogled naravnost na delovno ravnino | [[P]] |
+| {{icon:eye}} | {{ui:camera.hideFaceWorkplane}} | Skrije delovno ravnino na ploskvi (samo dokler leži na njej) |  |
+| {{icon:arrow-down-to-line}} | {{ui:camera.resetWorkplane}} | Vrne delovno ravnino na osnovno ploščo (samo dokler leži na ploskvi) | [[Alt]]+[[W]] |
+| {{icon:slice}} | {{ui:camera.sectionView}} | Prereže pogled, da pogledate noter |  |
+| {{icon:ruler-dimension-line}} | {{ui:camera.tapeTools}} | Meri med točkami in robovi |  |
+| {{icon:FramingSquareIcon}} | {{ui:camera.cornerRulerTool}} | Prisloni kotnik z merilom k vogalu |  |
+| {{icon:ProtractorIcon}} | {{ui:camera.protractor}} | Meri kot med točkami ali ploskvami |  |
+| {{icon:ToolbarNoteIcon}} | {{ui:editor.tool.note}} | Postavi opombo na načrt | [[N]] |
+| {{icon:eye}} | {{ui:visibility.notes}} | Pokaže ali skrije opombe in referenčne točke | [[Shift]]+[[N]] |
+
+Nekateri gumbi so le tam, kjer delujejo: dva za prste na zaslonu na dotik, drugi pogled na računalniku ter oko in puščica delovne ravnine, dokler leži na ploskvi. Z vklopljeno možnostjo {{ui:workspace.measureBar}} so meter, kotnik, kotomer in prerez v svoji vrstici.
+
+Podrobneje:
 
 - {{ui:camera.home}} spet postavi celoten prizor v sliko. Tipka za to je [[Home]]; [[F]] stori isto, ko ni nič izbrano.
 - {{ui:camera.focusSelection}} se približa izboru ([[F]] ali [[Shift]]+[[F]]).
@@ -117,12 +149,13 @@ Ko načrt vsebuje več, kot se natisne na eno ploščo, na primer škatlo s pokr
 - Tudi nova skica na plošči se začne na aktivni plošči: površina skice pokaže to ploščo s telesi na njej, in končano telo stoji tam.
 - {{ui:plates.moveLeft}} in {{ui:plates.moveRight}} spremenita vrstni red, telesa se premikajo s svojo ploščo. {{ui:plates.remove}} odstrani dejavno ploščo; njena telesa gredo na prvo ploščo na isto mesto.
 - {{ui:plates.arrange}} razporedi izbrana telesa, ali vsa, vrsto za vrsto po ploščah, največja najprej, 5 mm narazen, in dodaja plošče, dokler so potrebne. Telo, večje od plošče, ostane na mestu.
+  Izbor začne na plošči, na kateri stoji, ali na aktivni plošči, če leži na več ploščah, in nadaljuje na naslednjih ploščah, nikoli nazaj na prejšnje; kar tam ne najde prostora, ostane na mestu.
 - {{ui:plates.perRow}}, seznam zraven, določi, koliko plošč stoji v vrsti: osem plošč lahko stoji v dveh vrstah po štiri. Naslednja vrsta leži spredaj, telesa se premaknejo s svojo ploščo. Razveljavi vrne le premik teles, ne vrst; te vrni v seznamu.
 - {{ui:plates.export}} z enim klikom zapiše aktivno ploščo kot 3MF, pod imenom plošče in ne glede na izbor. [[Shift]] in klik odpre okno za izvoz s to ploščo, za drugo obliko.
 - Z izbranim tiskalnikom se vsako telo preveri glede na svojo ploščo, višina tiska pa se šteje od najnižjega telesa na tej plošči. Plošča s telesom, ki ne gre nanjo, pokaže svoje število rdeče.
 - V lastnostih se X šteje od sredine lastne plošče telesa.
 
-Okno za izvoz nato ponudi {{ui:export.plates}}: vse plošče v eni datoteki, druga ob drugi kot v načrtu; eno datoteko na ploščo, zbrane v ZIP (STL, 3MF in OBJ); ali eno samo ploščo, postavljeno na mesto prve. Rezalnik odpre vsako datoteko kot eno ploščo, zato za tisk plošč eno za drugo vzemite datoteke po ploščah. Premikanje teles med ploščami in razporejanje je mogoče razveljaviti; dodajanje, poimenovanje, razvrščanje in odstranjevanje plošč se shrani z načrtom, a se ne razveljavi.
+Okno za izvoz nato ponudi {{ui:export.plates}}: vse plošče v eni datoteki, druga ob drugi kot v načrtu; eno datoteko na ploščo, zbrane v ZIP (STL, 3MF in OBJ); ali eno samo ploščo, postavljeno na mesto prve. Rezalnik odpre vsako datoteko kot eno ploščo, zato za tisk plošč eno za drugo vzemite datoteke po ploščah. V OrcaSlicerju ukaz »Arrange« v datoteki 3MF vseh plošč postavi telesa, ki ne gredo skupaj na eno ploščo, po eno na ploščo. Premikanje teles med ploščami in razporejanje je mogoče razveljaviti; dodajanje, poimenovanje, razvrščanje in odstranjevanje plošč se shrani z načrtom, a se ne razveljavi.
 
 ## Mreža in pripenjanje
 
@@ -133,7 +166,7 @@ Kratek klik s srednjo miškino tipko, brez premikanja miške, odpre meni koraka 
 
 ### Okno nastavitev
 
-Zobnik v naslovni vrstici ({{ui:editor.workspaceSettings}}) odpre nastavitve. Levo je devet področij: {{ui:workspace.appearance}}, {{ui:workspace.controls}}, {{ui:workspace.output}}, {{ui:workspace.ribbon}}, {{ui:workspace.measurement}}, {{ui:workspace.workplane}}, {{ui:workspace.shapeDefaults}}, {{ui:workspace.history}} in {{ui:backups.settingsTitle}}. Sprememba velja takoj. {{ui:workspace.makeDefault}} spodaj shrani trenutne nastavitve kot privzete, tako da nov načrt začne z njimi. Odprta datoteka prinese svoje nastavitve; {{ui:workspace.useMyDefault}} poleg tega uporabi tvoje shranjene barve, mrežo in ostalo na odprtem načrtu in pri tem obdrži njegove enote. Če tvoje privzete nastavitve vsebujejo tiskalnik, pride zraven tudi velikost njegove plošče; brez tiskalnika načrt obdrži svojo ploščo in tiskalnik. {{ui:workspace.close}} zgoraj desno okno zapre. Ta del gre skozi nastavitve eno za drugo.
+Zobnik v naslovni vrstici ({{ui:editor.workspaceSettings}}) odpre nastavitve. Levo je devet področij: {{ui:workspace.appearance}}, {{ui:workspace.controls}}, {{ui:workspace.output}}, {{ui:workspace.ribbon}}, {{ui:workspace.measurement}}, {{ui:workspace.workplane}}, {{ui:workspace.shapeDefaults}}, {{ui:workspace.history}} in {{ui:backups.settingsTitle}}. Sprememba velja takoj. {{ui:workspace.makeDefault}} spodaj shrani trenutne nastavitve kot privzete, tako da nov načrt začne z njimi. Odprta datoteka prinese svoje nastavitve; {{ui:workspace.useMyDefault}} poleg tega uporabi tvoje shranjene barve, mrežo in ostalo na odprtem načrtu in pri tem obdrži njegove enote. Če tvoje privzete nastavitve vsebujejo tiskalnik, pride zraven tudi velikost njegove plošče; brez tiskalnika načrt obdrži svojo ploščo in tiskalnik. {{ui:workspace.close}} zgoraj desno okno zapre. Ta del gre skozi nastavitve eno za drugo. Na začetni strani {{ui:dashboard.settings}} na vrhu odpre isto okno brez načrta: tam gre vsaka sprememba takoj v vašo privzeto nastavitev za nove načrte, gumbov, ki prenašajo nastavitve med načrtom in privzetimi, pa ni. Področja, ki pripadajo temu brskalniku, na primer {{ui:backups.settingsTitle}}, so v obeh enaka.
 
 {{ui:profiles.title}} nad tem hranijo več naborov nastavitev, na primer enega za vsak tiskalnik. {{ui:profiles.save}} shrani nastavitve okna pod imenom, do dvanajst v tem brskalniku; {{ui:profiles.apply}} jih uporabi v odprti zasnovi kot {{ui:workspace.useMyDefault}}, skupaj s tiskalnikom, njegovo ploščo in korakom pripenjanja. Datoteka z nastavitvami jih vzame s seboj.
 
@@ -157,7 +190,9 @@ Zobnik v naslovni vrstici ({{ui:editor.workspaceSettings}}) odpre nastavitve. Le
 
 Kar odstraniš, manjka samo v orodni vrstici: iskanje ukazov ([[Ctrl]]+[[K]]) to še najde in njegova tipka to še zažene. Puščici ob skupini jo premakneta po seznamu navzgor ali navzdol in tako po orodni vrstici; {{ui:workspace.ribbonResetOrder}} povrne prvotni vrstni red. Puščici ob gumbu ga enako premakneta znotraj skupine. Pomoč ostane vedno. Skupino Oblike lahko premikaš in odstraniš kot vsako drugo; njeno ploščo še vedno odpre iskanje ukazov. Izbiro si zapomni ta brskalnik in gre tudi v datoteko iz {{ui:workspace.exportSettings}}. Velja za 3D-urejevalnik; skica ima svojo vrstico. Tam stojita {{ui:editor.group.clipboard}} in {{ui:editor.group.history}} spredaj, dokler sta v 3D-vrstici pred {{ui:editor.group.shapes}}; premaknjena za {{ui:editor.group.shapes}} ostaneta za {{ui:sketch.group.select}}.
 
-{{ui:workspace.ribbonFold}} pod {{ui:workspace.ribbonGroupShown}} na seznamu skupine določa, kaj skupina naredi, ko okno nima prostora za vse. {{ui:workspace.ribbonFoldAuto}} je privzeto: najmanj uporabljene skupine se zložijo prve. {{ui:workspace.ribbonFoldAlways}} drži skupino zloženo v en sam gumb tudi v širokem oknu, tako da zavzame malo prostora in je vseeno pri roki. {{ui:workspace.ribbonFoldKeep}} jo zloži šele za vsemi drugimi. {{ui:workspace.ribbonResetOrder}} ponastavi tudi to izbiro. {{ui:editor.section.mirrorPattern}}, {{ui:editor.section.splitShape}}, {{ui:editor.section.edgesWalls}} in {{ui:editor.section.surface}} so štiri samostojne skupine: vsako lahko premikaš, zložiš in odstraniš posebej.
+{{ui:workspace.ribbonFold}} pod {{ui:workspace.ribbonGroupShown}} na seznamu skupine določa, kaj skupina naredi, ko okno nima prostora za vse. {{ui:workspace.ribbonFoldAuto}} je privzeto: najmanj uporabljene skupine se zložijo prve. {{ui:workspace.ribbonFoldAlways}} drži skupino zloženo v en sam gumb tudi v širokem oknu, tako da zavzame malo prostora in je vseeno pri roki. {{ui:workspace.ribbonFoldKeep}} jo zloži šele za vsemi drugimi. {{ui:workspace.ribbonResetOrder}} ponastavi tudi to izbiro. {{ui:editor.section.mirrorPattern}}, {{ui:editor.section.splitShape}}, {{ui:editor.section.edgesWalls}} in {{ui:editor.section.surface}} so štiri samostojne skupine: vsako lahko premikaš, zložiš in odstraniš posebej. {{ui:workspace.ribbonFoldAll}} na vrhu seznama zloži vse skupine hkrati, tako da orodna vrstica ostane kratka in se vsaka skupina odpre pod miško; {{ui:workspace.ribbonUnfoldAll}} to razveljavi.
+
+{{ui:favorites.title}} zbere orodja, ki jih največ uporabljate, iz katere koli skupine na enem mestu. Z desno tipko kliknite gumb orodne vrstice ali obliko knjižnice in izberite {{ui:favorites.add}}; na tablici ga namesto tega za trenutek pridržite. Zvezdica ob gumbu v zgornjem seznamu naredi isto. Priljubljeni stojijo kot lastna skupina ob {{ui:editor.group.file}}. Povlecite njeno ime navzdol v pogled in plavali bodo nad pogledom kot vrstica, tako kot vrstica za merjenje: prvi gumb jo zloži, vlečenje tega gumba jo premakne, spuščena nad orodno vrstico pa se vrne vanjo. Ročaj spodaj desno določa, koliko gumbov stoji drug ob drugem, od enega stolpca do ene vrstice. Povlecite priljubljenega na drugega, da spremenite vrstni red (na tablici ga za trenutek pridržite in ga nato premaknite), ali ga kliknite z desno tipko. Priljubljeni ostane, tudi če njegov gumb odstranite iz njegove skupine. Vse ostane v tem brskalniku in gre v datoteko {{ui:workspace.exportSettings}}.
 
 ### Videz: hitri način
 
@@ -221,6 +256,8 @@ Skicirni pogled ima lastne barve: {{ui:workspace.sketchBackground}} za okno okol
 
 {{ui:workspace.showStepNotices}}: po koraku, kot je združitev, kratko sporočilo ob kocki pogleda pove, kaj se je zgodilo, in ponudi {{ui:shortcuts.undo}}. Izklopljeno teh sporočil ni; sporočila, ki od vas nekaj želijo ali sporočajo težavo, se še vedno prikažejo, {{ui:editor.tool.undo}} na traku pa ob premiku miške še vedno navede korak.
 
+{{ui:workspace.showHoverHints}}: majhne oznake, ki se pojavijo, ko miška obstane na gumbu, ročaju ali puščici. Ko so izklopljene, jih ni nikjer; orodja še naprej razložijo vprašaji in iskanje ukazov ([[Ctrl]]+[[K]]). Ko so izklopljeni, {{ui:workspace.hoverHintsOffOnWorkplaneOnly}} pod njimi ohrani namige v orodni vrstici, vrstici pogleda in oknih ter jih odstrani samo nad 3D-pogledom in skico.
+
 {{ui:workspace.viewCubeKeepsTurn}}: klik na Zgoraj ali Spodaj na kocki pogleda ali tipki 5 in 6 pogleda naravnost navzdol ali navzgor in pusti pogled zasukan, kot stoji, zaokroženo na najbližjo četrtino obrata. Če si ploščo gledal z desne, ostane desna stran spodaj. Izklopljeno, kot na začetku, je sprednja stran vedno spodaj.
 
 {{ui:workspace.startView}} določa kot, pod katerim se odpre nov načrt in na katerega se vrne {{ui:camera.home}}. Zavrti in približaj pogled, kot ti je všeč, nato klikni {{ui:workspace.startViewUseCurrent}}; {{ui:workspace.startViewStandard}} vrne običajni pogled od spredaj desno. Velja za vsak načrt v tem brskalniku. Načrt, ki ga znova odpreš, se še vedno odpre tako, kot si ga zapustil.
@@ -257,7 +294,7 @@ Vse črte mreže se pri približevanju debelijo, kot v Tinkercadu, in ostanejo v
 
 ### Privzete vrednosti oblik
 
-Pod {{ui:workspace.shapeDefaults}} izbereš obliko pri {{ui:workspace.shape}} in nastaviš, s čim začne, ko jo dodaš: njeno širino, dolžino in višino. {{ui:workspace.useAppDefaults}} vrne obliko na vrednosti, s katerimi jo začne aplikacija. Oblike z lastnimi nastavitvami jih kažejo pod {{ui:workspace.shapeDetails}}. Vrednosti veljajo za nove oblike, ne za tiste, ki že stojijo na plošči. {{ui:workspace.customLimit}} nastavi lastno zgornjo mejo, kako veliko lahko to obliko naredijo ročice in lastnosti; prazno pomeni običajne meje.
+Pod {{ui:workspace.shapeDefaults}} izbereš obliko pri {{ui:workspace.shape}} in nastaviš, s čim začne, ko jo dodaš: njeno barvo, širino, dolžino in višino. Barva je ista, ki jo {{ui:inspector.saveDefaults}} shrani v lastnostih oblike. {{ui:workspace.useAppDefaults}} vrne obliko na vrednosti, s katerimi jo začne aplikacija. Oblike z lastnimi nastavitvami jih kažejo pod {{ui:workspace.shapeDetails}}. Vrednosti veljajo za nove oblike, ne za tiste, ki že stojijo na plošči. {{ui:workspace.customLimit}} nastavi lastno zgornjo mejo, kako veliko lahko to obliko naredijo ročice in lastnosti; prazno pomeni običajne meje.
 
 ### Shranjena zgodovina
 

@@ -39,7 +39,39 @@ Si arrastras el cubo, giras la vista, igual que al arrastrar con el botón derec
 
 ### La barra de vista
 
-En el borde izquierdo hay una barra estrecha. De arriba abajo:
+En el borde izquierdo hay una barra estrecha. Todos sus botones, de arriba abajo, de un vistazo; el botón sobre la tabla la imprime en una hoja para tenerla junto al ordenador, o la guarda como PDF:
+
+{{print-table}}
+
+| | Botón | Qué hace | Tecla |
+|---|---|---|---|
+| {{icon:house}} | {{ui:camera.home}} | Toda la escena a la vista | [[Inicio]] |
+| {{icon:crosshair}} | {{ui:camera.focusSelection}} | Acerca a la selección; sin selección, toda la escena | [[F]] |
+| {{icon:plus}} | {{ui:camera.zoomIn}} | Acerca un paso | [[+]] |
+| {{icon:minus}} | {{ui:camera.zoomOut}} | Aleja un paso | [[−]] |
+| {{icon:rotate-3d}} | {{ui:camera.touchRotate}} | Un dedo gira la vista, también sobre una forma (solo pantallas táctiles) |  |
+| {{icon:pointer}} | {{ui:camera.touchHandles.all}} | Qué tiradores alcanza un dedo: todos, mover, tamaño, girar o ninguno (solo pantallas táctiles) |  |
+| {{icon:cuboid}} | {{ui:camera.orthographic}} | Vista plana sin perspectiva, o de vuelta | [[O]] |
+| {{icon:picture-in-picture-2}} | {{ui:camera.secondView}} | Una segunda vista en su propia ventana |  |
+| {{icon:ViewScrollbarsIcon}} | {{ui:camera.showScrollbars}} | Barras de desplazamiento que deslizan la vista |  |
+| {{icon:GridEyeIcon}} | {{ui:camera.hideWorkplane}} | Oculta la placa y su cuadrícula, para mirar desde abajo |  |
+| {{icon:sliders-vertical}} | {{ui:detail.title}} | Cuánto se dibuja alrededor del modelo: notas, cotas, cuadrícula y más | [[V]] mantenida lo muestra todo |
+| {{icon:panels-top-left}} | {{ui:camera.placeWorkplane}} | Pone el plano de trabajo sobre una cara | [[W]] |
+| {{icon:square-dashed-mouse-pointer}} | {{ui:camera.sketchFromFace}} | Un boceto del contorno de una cara en la que haces clic |  |
+| {{icon:scan}} | {{ui:camera.sketchFromOutline}} | Un boceto del contorno de la selección |  |
+| {{icon:scan-eye}} | {{ui:camera.lookOntoWorkplane}} | Gira la vista de frente al plano de trabajo | [[P]] |
+| {{icon:eye}} | {{ui:camera.hideFaceWorkplane}} | Oculta el plano de trabajo sobre una cara (solo mientras está en una) |  |
+| {{icon:arrow-down-to-line}} | {{ui:camera.resetWorkplane}} | Devuelve el plano de trabajo a la placa base (solo mientras está en una cara) | [[Alt]]+[[W]] |
+| {{icon:slice}} | {{ui:camera.sectionView}} | Abre la vista en corte para mirar dentro |  |
+| {{icon:ruler-dimension-line}} | {{ui:camera.tapeTools}} | Mide entre puntos y aristas |  |
+| {{icon:FramingSquareIcon}} | {{ui:camera.cornerRulerTool}} | Coloca una escuadra con escala en una esquina |  |
+| {{icon:ProtractorIcon}} | {{ui:camera.protractor}} | Mide un ángulo entre puntos o caras |  |
+| {{icon:ToolbarNoteIcon}} | {{ui:editor.tool.note}} | Coloca una nota en el diseño | [[N]] |
+| {{icon:eye}} | {{ui:visibility.notes}} | Muestra u oculta las notas y los puntos de referencia | [[Mayús]]+[[N]] |
+
+Algunos botones solo aparecen donde se pueden usar: los dos para dedos en una pantalla táctil, la segunda vista en un ordenador, y el ojo y la flecha del plano de trabajo mientras está sobre una cara. Con {{ui:workspace.measureBar}} activado, la cinta métrica, la escuadra, el transportador y la vista en corte están en una barra propia.
+
+Con más detalle:
 
 - {{ui:camera.home}} vuelve a encuadrar toda la escena. La tecla es [[Inicio]]; [[F]] hace lo mismo si no hay nada seleccionado.
 - {{ui:camera.focusSelection}} hace zoom a la selección ([[F]] o [[Mayús]]+[[F]]); si no hay nada seleccionado, encuadra toda la escena, igual que [[F]].
@@ -117,12 +149,13 @@ Cuando un diseño contiene más de lo que cabe en una placa, por ejemplo una caj
 - Un boceto nuevo en la placa también empieza en la placa activa: el área del boceto muestra esa placa con sus cuerpos, y el cuerpo terminado queda allí.
 - {{ui:plates.moveLeft}} y {{ui:plates.moveRight}} cambian el orden, y los cuerpos van con su placa. {{ui:plates.remove}} quita la placa activa; sus cuerpos pasan a la primera placa en el mismo sitio.
 - {{ui:plates.arrange}} coloca los cuerpos seleccionados, o todos, fila a fila en las placas, los más grandes primero, a 5 mm, y añade placas mientras hagan falta. Un cuerpo más grande que una placa se queda donde está.
+  Una selección empieza en la placa en la que está, o en la placa activa si ocupa varias, y sigue en las placas siguientes, nunca vuelve a las anteriores; lo que no encuentra sitio se queda donde está.
 - {{ui:plates.perRow}}, la lista de al lado, fija cuántas placas hay en una fila: ocho placas pueden estar en dos filas de cuatro. La fila siguiente queda delante y los cuerpos se mueven con su placa. Deshacer revierte solo el movimiento de los cuerpos, no las filas; para eso cambia la lista.
 - {{ui:plates.export}} escribe la placa activa como 3MF con un clic, con el nombre de la placa y sea cual sea la selección. [[Shift]] y un clic abre la ventana de exportación con esa placa elegida, para otro formato.
 - Con una impresora elegida, cada cuerpo se comprueba con su propia placa, y la altura de impresión cuenta desde el cuerpo más bajo de esa placa. Una placa con un cuerpo que no cabe muestra su número en rojo.
 - En las propiedades, X cuenta desde el centro de la placa del propio cuerpo.
 
-La ventana de exportación ofrece entonces {{ui:export.plates}}: todas las placas en un archivo, una junto a otra como en el diseño; un archivo por placa, reunidos en un ZIP (STL, 3MF y OBJ); o una sola placa, colocada donde está la primera. Un laminador abre cada archivo como una sola placa, así que para imprimir las placas una tras otra conviene usar los archivos por placa. Mover cuerpos entre placas y repartirlos se puede deshacer; añadir, nombrar, ordenar y quitar placas se guarda con el diseño, pero no se deshace.
+La ventana de exportación ofrece entonces {{ui:export.plates}}: todas las placas en un archivo, una junto a otra como en el diseño; un archivo por placa, reunidos en un ZIP (STL, 3MF y OBJ); o una sola placa, colocada donde está la primera. Un laminador abre cada archivo como una sola placa, así que para imprimir las placas una tras otra conviene usar los archivos por placa. En OrcaSlicer, «Organizar» en un 3MF de todas las placas pone los cuerpos que no caben juntos en una placa uno en cada placa. Mover cuerpos entre placas y repartirlos se puede deshacer; añadir, nombrar, ordenar y quitar placas se guarda con el diseño, pero no se deshace.
 
 ## Cuadrícula y ajuste
 
@@ -133,7 +166,7 @@ Un clic corto con el botón central del ratón, sin mover el ratón, abre el men
 
 ### La ventana de ajustes
 
-La rueda dentada de la fila del título ({{ui:editor.workspaceSettings}}) abre los ajustes. A la izquierda hay nueve apartados: {{ui:workspace.appearance}}, {{ui:workspace.controls}}, {{ui:workspace.output}}, {{ui:workspace.ribbon}}, {{ui:workspace.measurement}}, {{ui:workspace.workplane}}, {{ui:workspace.shapeDefaults}}, {{ui:workspace.history}} y {{ui:backups.settingsTitle}}. Los cambios se aplican al momento. {{ui:workspace.makeDefault}}, abajo, guarda los ajustes actuales como predeterminados, para que los diseños nuevos empiecen con ellos. Un archivo que abres trae sus propios ajustes; {{ui:workspace.useMyDefault}}, al lado, aplica al diseño abierto tus colores guardados, la cuadrícula y lo demás, y conserva sus unidades. Si tus ajustes por defecto incluyen una impresora, esa impresora viene con el tamaño de su placa; si no, el diseño conserva su placa y su impresora. {{ui:workspace.close}}, arriba a la derecha, cierra la ventana. Esta parte repasa los ajustes uno por uno.
+La rueda dentada de la fila del título ({{ui:editor.workspaceSettings}}) abre los ajustes. A la izquierda hay nueve apartados: {{ui:workspace.appearance}}, {{ui:workspace.controls}}, {{ui:workspace.output}}, {{ui:workspace.ribbon}}, {{ui:workspace.measurement}}, {{ui:workspace.workplane}}, {{ui:workspace.shapeDefaults}}, {{ui:workspace.history}} y {{ui:backups.settingsTitle}}. Los cambios se aplican al momento. {{ui:workspace.makeDefault}}, abajo, guarda los ajustes actuales como predeterminados, para que los diseños nuevos empiecen con ellos. Un archivo que abres trae sus propios ajustes; {{ui:workspace.useMyDefault}}, al lado, aplica al diseño abierto tus colores guardados, la cuadrícula y lo demás, y conserva sus unidades. Si tus ajustes por defecto incluyen una impresora, esa impresora viene con el tamaño de su placa; si no, el diseño conserva su placa y su impresora. {{ui:workspace.close}}, arriba a la derecha, cierra la ventana. Esta parte repasa los ajustes uno por uno. En la página de inicio, {{ui:dashboard.settings}} arriba abre la misma ventana sin un diseño: allí cada cambio va directamente a tu configuración predeterminada para diseños nuevos, y faltan los botones que llevan ajustes entre un diseño y la configuración predeterminada. Las áreas que pertenecen a este navegador, como {{ui:backups.settingsTitle}}, son iguales en ambos casos.
 
 {{ui:profiles.title}}, encima, guardan varios juegos de ajustes, por ejemplo uno por impresora. {{ui:profiles.save}} guarda los ajustes de la ventana con un nombre, hasta doce en este navegador; {{ui:profiles.apply}} los aplica al diseño abierto como {{ui:workspace.useMyDefault}}, incluida la impresora con su placa y el paso de ajuste. El archivo de ajustes los lleva consigo.
 
@@ -157,7 +190,9 @@ La rueda dentada de la fila del título ({{ui:editor.workspaceSettings}}) abre l
 
 Lo que quitas solo falta en la cinta: la búsqueda de comandos ([[Ctrl]]+[[K]]) lo sigue encontrando y su tecla lo sigue ejecutando. Las flechas junto a un grupo lo suben o bajan en la lista y, con ello, a lo largo de la cinta; {{ui:workspace.ribbonResetOrder}} devuelve el orden original. Las flechas junto a un botón lo mueven igual dentro de su grupo. La Ayuda se queda siempre. El grupo Formas se mueve y se puede quitar como cualquier otro; su panel se sigue abriendo desde la búsqueda de comandos. Este navegador recuerda la elección, y entra en el archivo de {{ui:workspace.exportSettings}}. Vale para el editor 3D; el boceto tiene su propia barra. Allí {{ui:editor.group.clipboard}} e {{ui:editor.group.history}} están al principio, mientras estén antes de {{ui:editor.group.shapes}} en la cinta 3D; movidos detrás de {{ui:editor.group.shapes}}, quedan detrás de {{ui:sketch.group.select}}.
 
-{{ui:workspace.ribbonFold}}, bajo {{ui:workspace.ribbonGroupShown}} en la lista de un grupo, decide qué hace el grupo cuando la ventana no tiene sitio para todos. {{ui:workspace.ribbonFoldAuto}} es lo de serie: los grupos menos usados se pliegan primero. {{ui:workspace.ribbonFoldAlways}} mantiene el grupo plegado en su único botón incluso en una ventana ancha, así ocupa poco y sigue a mano. {{ui:workspace.ribbonFoldKeep}} hace que se pliegue solo después de todos los demás. {{ui:workspace.ribbonResetOrder}} restablece también esta elección. {{ui:editor.section.mirrorPattern}}, {{ui:editor.section.splitShape}}, {{ui:editor.section.edgesWalls}} y {{ui:editor.section.surface}} son cuatro grupos propios: cada uno se mueve, se pliega y se quita por separado.
+{{ui:workspace.ribbonFold}}, bajo {{ui:workspace.ribbonGroupShown}} en la lista de un grupo, decide qué hace el grupo cuando la ventana no tiene sitio para todos. {{ui:workspace.ribbonFoldAuto}} es lo de serie: los grupos menos usados se pliegan primero. {{ui:workspace.ribbonFoldAlways}} mantiene el grupo plegado en su único botón incluso en una ventana ancha, así ocupa poco y sigue a mano. {{ui:workspace.ribbonFoldKeep}} hace que se pliegue solo después de todos los demás. {{ui:workspace.ribbonResetOrder}} restablece también esta elección. {{ui:editor.section.mirrorPattern}}, {{ui:editor.section.splitShape}}, {{ui:editor.section.edgesWalls}} y {{ui:editor.section.surface}} son cuatro grupos propios: cada uno se mueve, se pliega y se quita por separado. {{ui:workspace.ribbonFoldAll}}, arriba en la lista, pliega todos los grupos a la vez, así la cinta queda corta y cada grupo se abre bajo el ratón; {{ui:workspace.ribbonUnfoldAll}} lo deshace.
+
+{{ui:favorites.title}} reúne en un solo sitio las herramientas que más usas, de cualquier grupo. Haz clic derecho en un botón de la cinta o en una forma de la biblioteca y elige {{ui:favorites.add}}; en una tableta, mantenlo pulsado un momento. La estrella junto a un botón en la lista de arriba hace lo mismo. Los favoritos forman un grupo propio junto a {{ui:editor.group.file}}. Arrastra su nombre hacia la vista y flotarán sobre la vista como una barra, igual que la barra de medidas: su primer botón la pliega, arrastrar ese botón la mueve y, soltada sobre la cinta, vuelve a ella. El tirador de la esquina inferior derecha fija cuántos botones van en fila, de una columna a una sola fila. Arrastra un favorito sobre otro para cambiar el orden (en una tableta, mantenlo pulsado un momento y luego muévelo), o haz clic derecho en él. Un favorito se queda aunque quites su botón de su propio grupo. Todo se guarda en este navegador y va en el archivo de {{ui:workspace.exportSettings}}.
 
 ### Aspecto: modo rápido
 
@@ -221,6 +256,8 @@ La vista de boceto tiene sus propios colores: {{ui:workspace.sketchBackground}} 
 
 {{ui:workspace.showStepNotices}}: tras un paso como una unión, un mensaje breve junto al cubo de vista dice qué se hizo y ofrece {{ui:shortcuts.undo}}. Desactivado, estos mensajes no aparecen; los que te piden algo o informan de un problema siguen apareciendo, y {{ui:editor.tool.undo}} en la cinta sigue nombrando el paso al señalarlo.
 
+{{ui:workspace.showHoverHints}}: las etiquetas pequeñas que aparecen cuando el ratón se detiene sobre un botón, un tirador o una flecha. Desactivadas, no aparecen en ninguna parte; los signos de interrogación y la búsqueda de comandos ([[Ctrl]]+[[K]]) siguen explicando las herramientas. Si están desactivados, {{ui:workspace.hoverHintsOffOnWorkplaneOnly}} debajo mantiene los avisos en la cinta, la barra de vista y las ventanas y los quita solo sobre la vista 3D y el boceto.
+
 {{ui:workspace.viewCubeKeepsTurn}}: un clic en Superior o Inferior del cubo de vista, o las teclas 5 y 6, mira recto hacia abajo o hacia arriba y deja la vista girada como está, redondeada al cuarto de vuelta más cercano. Si mirabas la placa desde la derecha, el lado derecho queda abajo. Desactivado, como al principio, el frente queda siempre abajo.
 
 {{ui:workspace.startView}} fija el ángulo en que se abre un diseño nuevo y al que vuelve {{ui:camera.home}}. Gira la vista y haz zoom hasta que te guste, y haz clic en {{ui:workspace.startViewUseCurrent}}; {{ui:workspace.startViewStandard}} recupera la vista habitual, desde delante a la derecha. Vale para todos los diseños de este navegador. Un diseño que vuelves a abrir se sigue abriendo tal como lo dejaste.
@@ -257,7 +294,7 @@ Si la cuadrícula ha desaparecido, por ejemplo porque se le ha puesto el mismo c
 
 ### Valores iniciales de las formas
 
-En {{ui:workspace.shapeDefaults}} eliges una forma con {{ui:workspace.shape}} y fijas cómo empieza al añadirla: su anchura, su longitud y su altura. {{ui:workspace.useAppDefaults}} devuelve la forma a los valores con los que la crea la aplicación. Las formas con ajustes propios los muestran en {{ui:workspace.shapeDetails}}. Los valores se aplican a las formas nuevas, no a las que ya están en la placa. {{ui:workspace.customLimit}} pone un tope propio a lo grande que pueden hacer esa forma los tiradores y el panel de propiedades; si lo dejas en blanco, se mantienen los límites habituales.
+En {{ui:workspace.shapeDefaults}} eliges una forma con {{ui:workspace.shape}} y fijas cómo empieza al añadirla: su color, su anchura, su longitud y su altura. El color es el mismo que guarda {{ui:inspector.saveDefaults}} en las propiedades de la forma. {{ui:workspace.useAppDefaults}} devuelve la forma a los valores con los que la crea la aplicación. Las formas con ajustes propios los muestran en {{ui:workspace.shapeDetails}}. Los valores se aplican a las formas nuevas, no a las que ya están en la placa. {{ui:workspace.customLimit}} pone un tope propio a lo grande que pueden hacer esa forma los tiradores y el panel de propiedades; si lo dejas en blanco, se mantienen los límites habituales.
 
 ### Historial guardado
 

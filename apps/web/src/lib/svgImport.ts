@@ -1,5 +1,7 @@
 import * as THREE from "three";
 import { SVGLoader } from "three/examples/jsm/loaders/SVGLoader.js";
+import { EdgeTable } from "@/lib/edgeTable";
+import { weldFlatOnGrid } from "@/lib/gridWeld";
 import { createLocalId } from "@/lib/localIds";
 import { loadedManifoldRuntime, manifoldLoaderKnown, onManifoldReady, requestManifoldRuntime } from "@/lib/manifoldHandle";
 import type { ManifoldToplevel } from "manifold-3d";
@@ -182,6 +184,98 @@ export function normalizeSvgUseReferences(source: string) {
   return normalized;
 }
 
+const XLINK_NAMESPACE = "http://www.w3.org/1999/xlink";
+const MAX_SVG_USE_DEPTH = 32;
+const USE_OWN_ATTRIBUTES = new Set(["href", "xlink:href", "x", "y", "width", "height", "transform"]);
+
+function useTarget(use: Element) {
+  const href = use.getAttributeNS(XLINK_NAMESPACE, "href") || use.getAttribute("href") || use.getAttribute("xlink:href") || "";
+  return href.trim().startsWith("#") ? href.trim().slice(1) : "";
+}
+
+/**
+ * Puts the drawing each `<use>` refers to in its place, as a `<g>` that carries the use's transform, its offset and
+ * its own attributes (so its style, and whether it is shown, come from the use and its parents, as they should), and
+ * drops `<symbol>`s, which only a use draws. SVGLoader would otherwise follow the references itself: it crashes on
+ * an SVG without xmlns, recurses forever on a loop, multiplies a chain that doubles at every step into millions of
+ * paths, draws a top-level symbol a second time at the origin and judges visibility at the template. A loop, a chain
+ * nested too deep or more elements than the import takes are refused as too complex. Returns the source unchanged
+ * when it has no `<use>` or `<symbol>`, or is not well-formed XML (the parse then says so).
+ */
+export function expandSvgUseElements(source: string) {
+  if (!/<(?:use|symbol)\b/i.test(source) || typeof DOMParser === "undefined" || typeof XMLSerializer === "undefined") return source;
+  const document = new DOMParser().parseFromString(source, "image/svg+xml");
+  const root = document.documentElement;
+  if (!root || root.localName !== "svg" || document.getElementsByTagName("parsererror").length > 0) return source;
+
+  const byId = new Map<string, Element>();
+  for (const element of Array.from(root.getElementsByTagName("*"))) {
+    const id = element.getAttribute("id");
+    if (id && !byId.has(id)) byId.set(id, element);
+  }
+  let elementCount = root.getElementsByTagName("*").length + 1;
+  const tooComplex = (reason: string) => new Error(`SVG is too complex (${reason})`);
+
+  const expandWithin = (container: Element, chain: readonly string[]) => {
+    const uses = Array.from(container.getElementsByTagName("*")).filter((element) => element.localName === "use");
+    if (container.localName === "use") uses.unshift(container);
+    for (const use of uses) {
+      const id = useTarget(use);
+      const template = id ? byId.get(id) : undefined;
+      const parent = use.parentNode;
+      if (!parent) continue;
+      if (!template) {
+        parent.removeChild(use);
+        elementCount -= 1;
+        continue;
+      }
+      if (chain.includes(id) || template.contains(use)) throw tooComplex("a <use> refers to a drawing that holds it");
+      if (chain.length >= MAX_SVG_USE_DEPTH) throw tooComplex("<use> references nest too deeply");
+      const group = document.createElementNS(root.namespaceURI, "g");
+      for (const attribute of Array.from(use.attributes)) {
+        if (!USE_OWN_ATTRIBUTES.has(attribute.name) && !(attribute.localName === "href" && attribute.namespaceURI === XLINK_NAMESPACE)) {
+          group.setAttributeNS(attribute.namespaceURI, attribute.name, attribute.value);
+        }
+      }
+      const x = Number.parseFloat(use.getAttribute("x") ?? "") || 0;
+      const y = Number.parseFloat(use.getAttribute("y") ?? "") || 0;
+      const transform = [use.getAttribute("transform")?.trim(), x || y ? `translate(${x} ${y})` : ""].filter(Boolean).join(" ");
+      if (transform) group.setAttribute("transform", transform);
+      const copy = template.cloneNode(true) as Element;
+      elementCount += copy.getElementsByTagName("*").length + 2;
+      if (elementCount > MAX_SVG_XML_ELEMENTS) throw tooComplex(`<use> repeats the drawing into more than ${MAX_SVG_XML_ELEMENTS} elements`);
+      let placed: Element = copy;
+      if (copy.localName === "symbol") {
+        // A symbol is drawn as a group of what it holds, as SVGLoader drew it.
+        placed = document.createElementNS(root.namespaceURI, "g");
+        for (const attribute of Array.from(copy.attributes)) {
+          if (!["viewBox", "preserveAspectRatio", "x", "y", "width", "height", "refX", "refY"].includes(attribute.name)) {
+            placed.setAttributeNS(attribute.namespaceURI, attribute.name, attribute.value);
+          }
+        }
+        while (copy.firstChild) placed.appendChild(copy.firstChild);
+      }
+      group.appendChild(placed);
+      parent.replaceChild(group, use);
+      elementCount -= 1;
+      expandWithin(placed, [...chain, id]);
+    }
+  };
+  expandWithin(root, []);
+
+  // What only a use draws: the symbols themselves are not part of the picture.
+  for (const symbol of Array.from(root.getElementsByTagName("*")).filter((element) => element.localName === "symbol")) {
+    symbol.parentNode?.removeChild(symbol);
+  }
+  const geometryCount = Array.from(root.getElementsByTagName("*")).filter((element) =>
+    /^(?:path|rect|polygon|polyline|circle|ellipse|line)$/.test(element.localName),
+  ).length;
+  if (geometryCount > MAX_SVG_GEOMETRY_ELEMENTS) {
+    throw new Error(`SVG has too many geometry elements (${geometryCount}; maximum ${MAX_SVG_GEOMETRY_ELEMENTS})`);
+  }
+  return new XMLSerializer().serializeToString(document);
+}
+
 function numericStyleValue(value: unknown, fallback = 1) {
   const parsed = typeof value === "number" ? value : Number.parseFloat(String(value ?? ""));
   return Number.isFinite(parsed) ? parsed : fallback;
@@ -212,7 +306,8 @@ function elementStyleValue(element: Element, property: string) {
   if (fromStyle) return fromStyle;
   const camelCase = property.replace(/-([a-z])/g, (_, letter: string) => letter.toUpperCase());
   const direct = style?.[camelCase as keyof CSSStyleDeclaration];
-  return typeof direct === "string" ? direct : element.getAttribute(property);
+  // An empty inline style says nothing: the presentation attribute (display="none") still counts.
+  return typeof direct === "string" && direct ? direct : element.getAttribute(property);
 }
 
 function elementOrAncestorSuppressesRendering(element: Element | null | undefined) {
@@ -289,13 +384,46 @@ function closedChains(open: readonly THREE.Path[]): THREE.Path[] {
   let extent = 1;
   strokes.forEach(({ ends }) => ends.forEach((end) => { extent = Math.max(extent, Math.abs(end.x), Math.abs(end.y)); }));
   const near = (extent * 1e-6) ** 2;
-  const partner = (stroke: number, end: 0 | 1) => {
-    const found: Array<{ stroke: number; end: 0 | 1 }> = [];
-    strokes.forEach((other, index) => ([0, 1] as const).forEach((otherEnd) => {
-      if (index === stroke && otherEnd === end) return;
-      if (other.ends[otherEnd].distanceToSquared(strokes[stroke].ends[end]) <= near) found.push({ stroke: index, end: otherEnd });
+  // The ends sorted into squares four times as wide as two ends may lie apart: the ends that meet one are then in its
+  // square or one beside it, and a path of thousands of single strokes does not hold every end against every other.
+  // Ends that are not numbers have no square; the plain search answers for them.
+  const square = extent * 4e-6;
+  const squareKey = (column: number, row: number) => (column + 1048576) * 2097152 + (row + 1048576);
+  const squares = Number.isFinite(extent) ? new Map<number, number[]>() : null;
+  if (squares) {
+    strokes.forEach(({ ends }, index) => ends.forEach((end, which) => {
+      const key = squareKey(Math.floor(end.x / square), Math.floor(end.y / square));
+      const list = squares.get(key);
+      if (list) list.push(index * 2 + which);
+      else squares.set(key, [index * 2 + which]);
     }));
-    return found.length === 1 ? found[0] : null;
+  }
+  const partner = (stroke: number, end: 0 | 1) => {
+    const own = strokes[stroke].ends[end];
+    let found: { stroke: number; end: 0 | 1 } | null = null;
+    let count = 0;
+    const meet = (index: number, otherEnd: 0 | 1) => {
+      if (index === stroke && otherEnd === end) return;
+      if (!(strokes[index].ends[otherEnd].distanceToSquared(own) <= near)) return;
+      count += 1;
+      found = { stroke: index, end: otherEnd };
+    };
+    if (squares) {
+      const column = Math.floor(own.x / square);
+      const row = Math.floor(own.y / square);
+      for (let dx = -1; dx <= 1; dx += 1) {
+        for (let dy = -1; dy <= 1; dy += 1) {
+          for (const entry of squares.get(squareKey(column + dx, row + dy)) ?? []) meet(entry >> 1, (entry & 1) as 0 | 1);
+        }
+      }
+    } else {
+      for (let index = 0; index < strokes.length; index += 1) {
+        meet(index, 0);
+        meet(index, 1);
+      }
+    }
+    // Only an end that meets exactly one other is followed, so the order they were found in does not matter.
+    return count === 1 ? (found as { stroke: number; end: 0 | 1 } | null) : null;
   };
   const used = new Set<number>();
   const chains: THREE.Path[] = [];
@@ -400,20 +528,66 @@ function ringSamplePoint(points: THREE.Vector2[]) {
 }
 
 function pointOnSegment(point: THREE.Vector2, a: THREE.Vector2, b: THREE.Vector2, tolerance: number) {
-  const ab = b.clone().sub(a);
-  const ap = point.clone().sub(a);
+  // Plain numbers, in the order the vectors worked them out: no vector is made per edge.
+  const abX = b.x - a.x;
+  const abY = b.y - a.y;
+  const apX = point.x - a.x;
+  const apY = point.y - a.y;
+  const lengthSq = abX * abX + abY * abY;
   // A segment of no length holds only its own point - not every point along the line through it.
-  if (ab.lengthSq() <= tolerance * tolerance) return ap.length() <= tolerance;
-  const cross = Math.abs(ab.x * ap.y - ab.y * ap.x);
-  if (cross > tolerance * Math.max(1, ab.length())) return false;
-  const dot = ap.dot(ab);
-  return dot >= -tolerance && dot <= ab.lengthSq() + tolerance;
+  if (lengthSq <= tolerance * tolerance) return Math.sqrt(apX * apX + apY * apY) <= tolerance;
+  const cross = Math.abs(abX * apY - abY * apX);
+  if (cross > tolerance * Math.max(1, Math.sqrt(lengthSq))) return false;
+  const dot = apX * abX + apY * abY;
+  return dot >= -tolerance && dot <= lengthSq + tolerance;
 }
 
-function pointInRing(point: THREE.Vector2, ring: THREE.Vector2[]) {
+/** What the nesting test reads of a ring once instead of for every pair: its box, its size, and its shortest and longest edge. */
+type RingBox = {
+  minX: number;
+  minY: number;
+  maxX: number;
+  maxY: number;
+  extent: number;
+  shortest: number;
+  longestX: number;
+  longestY: number;
+};
+
+function ringBoxOf(points: THREE.Vector2[]): RingBox {
+  const box: RingBox = { minX: Infinity, minY: Infinity, maxX: -Infinity, maxY: -Infinity, extent: 1, shortest: Infinity, longestX: 0, longestY: 0 };
+  for (let index = 0; index < points.length; index += 1) {
+    const point = points[index];
+    const next = points[(index + 1) % points.length];
+    if (point.x < box.minX) box.minX = point.x;
+    if (point.x > box.maxX) box.maxX = point.x;
+    if (point.y < box.minY) box.minY = point.y;
+    if (point.y > box.maxY) box.maxY = point.y;
+    box.extent = Math.max(box.extent, Math.abs(point.x), Math.abs(point.y));
+    const dx = Math.abs(next.x - point.x);
+    const dy = Math.abs(next.y - point.y);
+    box.shortest = Math.min(box.shortest, Math.sqrt(dx * dx + dy * dy));
+    box.longestX = Math.max(box.longestX, dx);
+    box.longestY = Math.max(box.longestY, dy);
+  }
+  return box;
+}
+
+/**
+ * How far outside a ring's box a point can lie and still count as on one of its edges (pointOnSegment): the tolerance
+ * itself, but for an edge shorter than 1 up to the tolerance divided by its length, which stays below 1. Two and a half
+ * times that, to be on the safe side of the rounding, is what the boxes are widened by before they rule anything out.
+ */
+function ringReach(box: RingBox, tolerance: number) {
+  return 2.5 * Math.max(tolerance, Math.min(1, tolerance / box.shortest));
+}
+
+function pointInRing(point: THREE.Vector2, ring: THREE.Vector2[], box: RingBox) {
   let inside = false;
-  const extent = ring.reduce((largest, entry) => Math.max(largest, Math.abs(entry.x), Math.abs(entry.y)), 1);
-  const tolerance = extent * 1e-9;
+  const tolerance = box.extent * 1e-9;
+  // A point well outside the ring's box lies on none of its edges, and a ray from it crosses an even number of them.
+  const reach = ringReach(box, tolerance);
+  if (point.x < box.minX - reach || point.x > box.maxX + reach || point.y < box.minY - reach || point.y > box.maxY + reach) return false;
   for (let i = 0, j = ring.length - 1; i < ring.length; j = i, i += 1) {
     const a = ring[j];
     const b = ring[i];
@@ -427,15 +601,41 @@ function orientation(a: THREE.Vector2, b: THREE.Vector2, c: THREE.Vector2) {
   return (b.x - a.x) * (c.y - a.y) - (b.y - a.y) * (c.x - a.x);
 }
 
-function ringsIntersect(a: THREE.Vector2[], b: THREE.Vector2[]) {
-  const scale = [...a, ...b].reduce((largest, point) => Math.max(largest, Math.abs(point.x), Math.abs(point.y)), 1);
+function ringsIntersect(a: THREE.Vector2[], b: THREE.Vector2[], boxA: RingBox, boxB: RingBox) {
+  const scale = Math.max(boxA.extent, boxB.extent);
   const tolerance = scale * 1e-9;
+  // Two edges can only cross or touch where their boxes, widened by the reach, meet; the other pairs need no test. That
+  // holds as long as the side of an edge a point lies on is certain: the rounding of that product grows with the longest
+  // edge times the size of both rings, and where it could come near the tolerance (coordinates in the tens of thousands
+  // with edges as long as the drawing) nothing is ruled out and every pair is tested.
+  const width = Math.max(boxA.maxX, boxB.maxX) - Math.min(boxA.minX, boxB.minX);
+  const height = Math.max(boxA.maxY, boxB.maxY) - Math.min(boxA.minY, boxB.minY);
+  const certain = Math.max(boxA.longestX, boxB.longestX) * height + Math.max(boxA.longestY, boxB.longestY) * width <= tolerance * 2e14;
+  const reach = certain ? Math.max(ringReach(boxA, tolerance), ringReach(boxB, tolerance)) : Infinity;
+  if (boxA.minX - reach > boxB.maxX || boxB.minX - reach > boxA.maxX || boxA.minY - reach > boxB.maxY || boxB.minY - reach > boxA.maxY) return false;
+  // The edges of b that come near a at all.
+  const nearB: number[] = [];
+  for (let bi = 0; bi < b.length; bi += 1) {
+    const b0 = b[bi];
+    const b1 = b[(bi + 1) % b.length];
+    if (Math.min(b0.x, b1.x) - reach > boxA.maxX || boxA.minX - reach > Math.max(b0.x, b1.x)) continue;
+    if (Math.min(b0.y, b1.y) - reach > boxA.maxY || boxA.minY - reach > Math.max(b0.y, b1.y)) continue;
+    nearB.push(bi);
+  }
+  if (!nearB.length) return false;
   for (let ai = 0; ai < a.length; ai += 1) {
     const a0 = a[ai];
     const a1 = a[(ai + 1) % a.length];
-    for (let bi = 0; bi < b.length; bi += 1) {
+    const aMinX = Math.min(a0.x, a1.x) - reach;
+    const aMaxX = Math.max(a0.x, a1.x) + reach;
+    const aMinY = Math.min(a0.y, a1.y) - reach;
+    const aMaxY = Math.max(a0.y, a1.y) + reach;
+    if (aMinX > boxB.maxX || boxB.minX > aMaxX || aMinY > boxB.maxY || boxB.minY > aMaxY) continue;
+    for (let near = 0; near < nearB.length; near += 1) {
+      const bi = nearB[near];
       const b0 = b[bi];
       const b1 = b[(bi + 1) % b.length];
+      if (aMinX > Math.max(b0.x, b1.x) || Math.min(b0.x, b1.x) > aMaxX || aMinY > Math.max(b0.y, b1.y) || Math.min(b0.y, b1.y) > aMaxY) continue;
       const o1 = orientation(a0, a1, b0);
       const o2 = orientation(a0, a1, b1);
       const o3 = orientation(b0, b1, a0);
@@ -504,14 +704,21 @@ function composeNestedRings(shapes: THREE.Shape[]) {
   if (!rings.length) throw new Error("SVG has no readable filled paths");
   rings.sort((a, b) => b.area - a.area);
 
+  const boxes: RingBox[] = [];
   for (let index = 0; index < rings.length; index += 1) {
     const ring = rings[index];
     const sample = ringSamplePoint(ring.points);
+    // Read after the sample is taken: the triangulation drops a last point that repeats the first.
+    const box = ringBoxOf(ring.points);
+    boxes.push(box);
+    // The rings are sorted by area, so the candidates come smallest first and the first that holds the ring is its
+    // parent: none after it is smaller.
     for (let candidate = index - 1; candidate >= 0; candidate -= 1) {
       const possibleParent = rings[candidate];
-      if (possibleParent.area <= ring.area || !pointInRing(sample, possibleParent.points)) continue;
-      if (ringsIntersect(ring.points, possibleParent.points)) continue;
-      if (ring.parent === null || possibleParent.area < rings[ring.parent].area) ring.parent = candidate;
+      if (possibleParent.area <= ring.area || !pointInRing(sample, possibleParent.points, boxes[candidate])) continue;
+      if (ringsIntersect(ring.points, possibleParent.points, box, boxes[candidate])) continue;
+      ring.parent = candidate;
+      break;
     }
     ring.depth = ring.parent === null ? 0 : rings[ring.parent].depth + 1;
   }
@@ -538,10 +745,6 @@ function composeNestedRings(shapes: THREE.Shape[]) {
     shape.holes.push(hole);
   }
   return composed;
-}
-
-function edgeKey(a: number, b: number) {
-  return a < b ? `${a}:${b}` : `${b}:${a}`;
 }
 
 export function analyzeTriangleSoup(positions: readonly number[]): TriangleSoupAnalysis {
@@ -572,8 +775,10 @@ export function analyzeTriangleSoup(positions: readonly number[]): TriangleSoupA
   const areaTolerance = quantization * quantization;
   const volumeTolerance = Math.max(width * height * depth * 1e-9, quantization ** 3);
 
-  const vertexIds = new Map<string, number>();
-  const parent: number[] = [];
+  // Corners on the same point of the grid share a number, counted up as they first come; no text is made per corner or edge.
+  const { ids, count: vertexCount } = weldFlatOnGrid(positions, quantization);
+  const parent = new Int32Array(vertexCount);
+  for (let id = 0; id < vertexCount; id += 1) parent[id] = id;
   const find = (value: number): number => {
     let root = value;
     while (parent[root] !== root) root = parent[root];
@@ -589,22 +794,24 @@ export function analyzeTriangleSoup(positions: readonly number[]): TriangleSoupA
     const rootB = find(b);
     if (rootA !== rootB) parent[rootB] = rootA;
   };
-  const idForVertex = (x: number, y: number, z: number) => {
-    const key = `${Math.round(x / quantization)},${Math.round(y / quantization)},${Math.round(z / quantization)}`;
-    const existing = vertexIds.get(key);
-    if (existing !== undefined) return existing;
-    const id = vertexIds.size;
-    vertexIds.set(key, id);
-    parent.push(id);
-    return id;
-  };
 
-  const edges = new Map<string, number>();
-  const triangleComponents: Array<{ vertex: number; signedVolume: number }> = [];
+  const triangleCount = positions.length / 9;
+  const edges = new EdgeTable(triangleCount * 3);
+  const edgeUses = new Int32Array(edges.capacity);
+  let boundaryEdges = 0;
+  let nonManifoldEdges = 0;
+  // An edge is open while one triangle has it, neither with two, and shared by too many from the third on.
+  const useEdge = (a: number, b: number) => {
+    const uses = (edgeUses[edges.slot(a, b)] += 1);
+    if (uses === 1) boundaryEdges += 1;
+    else if (uses === 2) boundaryEdges -= 1;
+    else if (uses === 3) nonManifoldEdges += 1;
+  };
+  const signedVolumes = new Float64Array(triangleCount);
   let surfaceArea = 0;
   let degenerateTriangles = 0;
 
-  for (let index = 0; index < positions.length; index += 9) {
+  for (let index = 0, triangle = 0; index < positions.length; index += 9, triangle += 1) {
     const ax = positions[index];
     const ay = positions[index + 1];
     const az = positions[index + 2];
@@ -614,9 +821,9 @@ export function analyzeTriangleSoup(positions: readonly number[]): TriangleSoupA
     const cx = positions[index + 6];
     const cy = positions[index + 7];
     const cz = positions[index + 8];
-    const a = idForVertex(ax, ay, az);
-    const b = idForVertex(bx, by, bz);
-    const c = idForVertex(cx, cy, cz);
+    const a = ids[triangle * 3];
+    const b = ids[triangle * 3 + 1];
+    const c = ids[triangle * 3 + 2];
     union(a, b);
     union(b, c);
 
@@ -633,31 +840,33 @@ export function analyzeTriangleSoup(positions: readonly number[]): TriangleSoupA
     if (a === b || b === c || c === a || area <= areaTolerance) degenerateTriangles += 1;
     surfaceArea += area;
 
-    edges.set(edgeKey(a, b), (edges.get(edgeKey(a, b)) ?? 0) + 1);
-    edges.set(edgeKey(b, c), (edges.get(edgeKey(b, c)) ?? 0) + 1);
-    edges.set(edgeKey(c, a), (edges.get(edgeKey(c, a)) ?? 0) + 1);
-    const signedVolume = (ax * (by * cz - bz * cy) - ay * (bx * cz - bz * cx) + az * (bx * cy - by * cx)) / 6;
-    triangleComponents.push({ vertex: a, signedVolume });
+    useEdge(a, b);
+    useEdge(b, c);
+    useEdge(c, a);
+    signedVolumes[triangle] = (ax * (by * cz - bz * cy) - ay * (bx * cz - bz * cx) + az * (bx * cy - by * cx)) / 6;
   }
 
-  const componentVolumes = new Map<number, number>();
-  for (const triangle of triangleComponents) {
-    const root = find(triangle.vertex);
-    componentVolumes.set(root, (componentVolumes.get(root) ?? 0) + triangle.signedVolume);
+  // The volume of each connected part, added up triangle by triangle, and the parts in the order they first come:
+  // the sums then round as they always did.
+  const partVolumes = new Float64Array(vertexCount);
+  const partSeen = new Uint8Array(vertexCount);
+  const parts: number[] = [];
+  for (let triangle = 0; triangle < triangleCount; triangle += 1) {
+    const root = find(ids[triangle * 3]);
+    if (!partSeen[root]) {
+      partSeen[root] = 1;
+      parts.push(root);
+    }
+    partVolumes[root] += signedVolumes[triangle];
   }
-
-  let boundaryEdges = 0;
-  let nonManifoldEdges = 0;
-  for (const count of edges.values()) {
-    if (count === 1) boundaryEdges += 1;
-    else if (count !== 2) nonManifoldEdges += 1;
-  }
+  let volume = 0;
+  for (const root of parts) volume += Math.abs(partVolumes[root]);
 
   return {
-    triangleCount: positions.length / 9,
-    vertexCount: vertexIds.size,
+    triangleCount,
+    vertexCount,
     surfaceArea,
-    volume: [...componentVolumes.values()].reduce((total, value) => total + Math.abs(value), 0),
+    volume,
     degenerateTriangles,
     boundaryEdges,
     nonManifoldEdges,
@@ -668,12 +877,15 @@ export function analyzeTriangleSoup(positions: readonly number[]): TriangleSoupA
   };
 }
 
-export function validateClosedSolidTriangleSoup(positions: readonly number[], label = "SVG") {
-  const analysis = analyzeTriangleSoup(positions);
+/**
+ * What a measured mesh must be to count as a solid: not too large, watertight and with volume. Triangles of no area
+ * are refused unless `sliversAllowed`.
+ */
+function checkClosedSolid(analysis: TriangleSoupAnalysis, label: string, sliversAllowed: boolean) {
   if (analysis.triangleCount > MAX_SVG_TRIANGLES) {
     throw new Error(`${label} is too complex (${analysis.triangleCount} triangles; maximum ${MAX_SVG_TRIANGLES})`);
   }
-  if (analysis.degenerateTriangles > 0) {
+  if (!sliversAllowed && analysis.degenerateTriangles > 0) {
     throw new Error(`${label} contains ${analysis.degenerateTriangles} zero-area triangle${analysis.degenerateTriangles === 1 ? "" : "s"}`);
   }
   if (analysis.boundaryEdges > 0 || analysis.nonManifoldEdges > 0) {
@@ -685,23 +897,17 @@ export function validateClosedSolidTriangleSoup(positions: readonly number[], la
   return analysis;
 }
 
+export function validateClosedSolidTriangleSoup(positions: readonly number[], label = "SVG") {
+  return checkClosedSolid(analyzeTriangleSoup(positions), label, false);
+}
+
 /**
  * The check of a body the kernel made: closed, watertight and with volume, as for any import, but a sliver
  * of no area is allowed - where two outlines meet at a single point the kernel's body has one, and it is
  * harmless (#420).
  */
-function validateKernelSolid(positions: readonly number[]) {
-  const analysis = analyzeTriangleSoup(positions);
-  if (analysis.triangleCount > MAX_SVG_TRIANGLES) {
-    throw new Error(`SVG is too complex (${analysis.triangleCount} triangles; maximum ${MAX_SVG_TRIANGLES})`);
-  }
-  if (analysis.boundaryEdges > 0 || analysis.nonManifoldEdges > 0) {
-    throw new Error("SVG is not a watertight manifold");
-  }
-  if (analysis.width <= 0 || analysis.height <= 0 || analysis.depth <= 0 || analysis.surfaceArea <= 0 || analysis.volume <= analysis.volumeTolerance) {
-    throw new Error("SVG does not enclose a non-zero volume");
-  }
-  return analysis;
+function validateKernelSolid(analysis: TriangleSoupAnalysis) {
+  return checkClosedSolid(analysis, "SVG", true);
 }
 
 /** The paths that make the body: visibly filled ones, and the closed parts of visibly stroked ones. */
@@ -713,7 +919,7 @@ export function svgProfilePaths(paths: readonly THREE.ShapePath[]) {
 export function parseSvgForImport(raw: string) {
   const source = resolveSvgTextEntities(raw);
   validateSvgSourcePreflight(source);
-  const parsed = svgLoader.parse(normalizeSvgUseReferences(normalizeSvgDocumentType(source)));
+  const parsed = svgLoader.parse(expandSvgUseElements(normalizeSvgUseReferences(normalizeSvgDocumentType(source))));
   const parsedXml = parsed.xml as unknown as XMLDocument | Element;
   const root = "documentElement" in parsedXml ? parsedXml.documentElement : parsedXml;
   if (root.localName !== "svg" || root.querySelector("parsererror")) {
@@ -751,8 +957,103 @@ export async function prepareSvgImport(timeoutMs = 10_000) {
 const SVG_TOUCH_CLOSING = 0.05;
 const SVG_TOUCH_SIMPLIFY = 0.002;
 const SVG_TOUCH_CLOSING_LARGER = [0.1, 0.2, 0.35];
+// A part drawn no nearer to the rest than this, and no thinner, is safe as it is drawn: the closing's own measure,
+// five hundred times what the later steps weld.
+const SVG_PLAIN_CLEARANCE = SVG_TOUCH_CLOSING;
 
-function extrudeShapesWithKernel(runtime: ManifoldToplevel, shapes: readonly THREE.Shape[]): { positions: number[]; skippedShapes: number } | null {
+/**
+ * Whether outlines keep clear of each other and of themselves: no corner nearer than {@link SVG_PLAIN_CLEARANCE} to an
+ * edge of another outline, or to a far part of its own, and no edge shorter than the closing would leave. Outlines
+ * that touch, nearly touch or leave a neck thinner than that fail: the later steps weld corners a ten-thousandth
+ * apart, and a body with such a neck lost a part of itself there. With `only`, just those rings are tested, against all.
+ */
+function outlinesKeepApart(rings: ReadonlyArray<ReadonlyArray<readonly [number, number]>>, only: ReadonlySet<number> | null = null) {
+  const clearance = SVG_PLAIN_CLEARANCE;
+  let edgeCount = 0;
+  for (const ring of rings) edgeCount += ring.length;
+  if (!edgeCount) return true;
+  // Every edge: its ends, its ring, how far along the ring it starts, and its length.
+  const ax = new Float64Array(edgeCount), ay = new Float64Array(edgeCount), bx = new Float64Array(edgeCount), by = new Float64Array(edgeCount);
+  const along = new Float64Array(edgeCount), length = new Float64Array(edgeCount);
+  const ringOf = new Int32Array(edgeCount);
+  const around = new Float64Array(rings.length);
+  let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+  for (let ring = 0, edge = 0; ring < rings.length; ring += 1) {
+    const points = rings[ring];
+    let run = 0;
+    for (let index = 0; index < points.length; index += 1, edge += 1) {
+      const from = points[index], to = points[(index + 1) % points.length];
+      ax[edge] = from[0];
+      ay[edge] = from[1];
+      bx[edge] = to[0];
+      by[edge] = to[1];
+      ringOf[edge] = ring;
+      along[edge] = run;
+      length[edge] = Math.hypot(to[0] - from[0], to[1] - from[1]);
+      if (length[edge] < clearance && (!only || only.has(ring))) return false;
+      run += length[edge];
+      minX = Math.min(minX, from[0]);
+      minY = Math.min(minY, from[1]);
+      maxX = Math.max(maxX, from[0]);
+      maxY = Math.max(maxY, from[1]);
+    }
+    around[ring] = run;
+  }
+  if (![minX, minY, maxX, maxY].every(Number.isFinite)) return false;
+  // A grid of cells, each with the edges that pass within the clearance of it; coarser while long edges would fill too many.
+  let cells = Math.min(256, Math.max(1, Math.ceil(Math.sqrt(edgeCount))));
+  let cellWidth = 0, cellHeight = 0, columns = 0, rows = 0;
+  const column = (x: number) => Math.min(columns - 1, Math.max(0, Math.floor((x - minX) / cellWidth)));
+  const row = (y: number) => Math.min(rows - 1, Math.max(0, Math.floor((y - minY) / cellHeight)));
+  let starts: Int32Array;
+  for (;;) {
+    cellWidth = Math.max((maxX - minX) / cells, clearance);
+    cellHeight = Math.max((maxY - minY) / cells, clearance);
+    columns = Math.floor((maxX - minX) / cellWidth) + 1;
+    rows = Math.floor((maxY - minY) / cellHeight) + 1;
+    starts = new Int32Array(columns * rows + 1);
+    let entries = 0;
+    for (let edge = 0; edge < edgeCount; edge += 1) {
+      const c0 = column(Math.min(ax[edge], bx[edge]) - clearance), c1 = column(Math.max(ax[edge], bx[edge]) + clearance);
+      const r0 = row(Math.min(ay[edge], by[edge]) - clearance), r1 = row(Math.max(ay[edge], by[edge]) + clearance);
+      entries += (c1 - c0 + 1) * (r1 - r0 + 1);
+      for (let r = r0; r <= r1; r += 1) for (let c = c0; c <= c1; c += 1) starts[r * columns + c + 1] += 1;
+    }
+    if (entries <= 4_000_000 || cells === 1) break;
+    cells = Math.max(1, cells >> 2);
+  }
+  for (let cell = 0; cell < columns * rows; cell += 1) starts[cell + 1] += starts[cell];
+  const filled = starts.slice(0, columns * rows);
+  const listed = new Int32Array(starts[columns * rows]);
+  for (let edge = 0; edge < edgeCount; edge += 1) {
+    const c0 = column(Math.min(ax[edge], bx[edge]) - clearance), c1 = column(Math.max(ax[edge], bx[edge]) + clearance);
+    const r0 = row(Math.min(ay[edge], by[edge]) - clearance), r1 = row(Math.max(ay[edge], by[edge]) + clearance);
+    for (let r = r0; r <= r1; r += 1) for (let c = c0; c <= c1; c += 1) listed[filled[r * columns + c]++] = edge;
+  }
+  // Every corner (the start of its edge) against the edges near it.
+  for (let corner = 0; corner < edgeCount; corner += 1) {
+    const px = ax[corner], py = ay[corner], ring = ringOf[corner];
+    const cell = row(py) * columns + column(px);
+    for (let at = starts[cell]; at < starts[cell + 1]; at += 1) {
+      const edge = listed[at];
+      if (only && !only.has(ring) && !only.has(ringOf[edge])) continue;
+      const dx = bx[edge] - ax[edge], dy = by[edge] - ay[edge];
+      const span = dx * dx + dy * dy;
+      const t = span > 0 ? Math.min(1, Math.max(0, ((px - ax[edge]) * dx + (py - ay[edge]) * dy) / span)) : 0;
+      if (Math.hypot(px - (ax[edge] + t * dx), py - (ay[edge] + t * dy)) >= clearance) continue;
+      if (ringOf[edge] !== ring) return false;
+      // Near on its own ring is every corner to its neighbours; only a part that is far along the ring counts.
+      const apart = Math.abs(along[corner] - (along[edge] + t * length[edge]));
+      if (Math.min(apart, around[ring] - apart) > 3 * clearance) return false;
+    }
+  }
+  return true;
+}
+
+function extrudeShapesWithKernel(
+  runtime: ManifoldToplevel,
+  shapes: readonly THREE.Shape[],
+): { positions: number[]; analysis: TriangleSoupAnalysis; skippedShapes: number } | null {
   const made: Array<{ delete(): void }> = [];
   try {
     const sections: InstanceType<typeof runtime.CrossSection>[] = [];
@@ -805,23 +1106,67 @@ function extrudeShapesWithKernel(runtime: ManifoldToplevel, shapes: readonly THR
       }
       return result;
     };
-    const isClean = (candidate: number[]) => {
-      const analysis = analyzeTriangleSoup(candidate);
-      return analysis.boundaryEdges === 0 && analysis.nonManifoldEdges === 0;
+    // Each candidate is measured once and its measure goes back with it: the checks after this need not read every triangle again.
+    const isClean = (measured: TriangleSoupAnalysis) => measured.boundaryEdges === 0 && measured.nonManifoldEdges === 0;
+    let plainBuilt: { positions: number[]; analysis: TriangleSoupAnalysis } | null | undefined;
+    const plainBody = () => {
+      if (plainBuilt === undefined) {
+        const plain = extrudeArea(joined);
+        plainBuilt = plain ? { positions: plain, analysis: analyzeTriangleSoup(plain) } : null;
+      }
+      return plainBuilt;
     };
-    const positions = extrudeArea(closeBy(SVG_TOUCH_CLOSING));
-    if (!positions) return null;
-    if (isClean(positions)) return { positions, skippedShapes };
+    // The closing takes a part thinner than twice its measure away altogether. Such a part is put back as it is drawn
+    // where it keeps clear of the rest; where it does not, it counts as left out, and the import says so.
+    let parts: InstanceType<typeof runtime.CrossSection>[] | null = null;
+    const withLostParts = (closed: InstanceType<typeof runtime.CrossSection>, built: { positions: number[]; analysis: TriangleSoupAnalysis }) => {
+      if (!parts) {
+        parts = joined.decompose();
+        made.push(...parts);
+      }
+      if (parts.length < 2) return { ...built, skippedShapes };
+      const lost = parts.filter((part) => {
+        const kept = part.intersect(closed);
+        made.push(kept);
+        return kept.isEmpty();
+      });
+      if (!lost.length) return { ...built, skippedShapes };
+      const closedRings = closed.toPolygons();
+      const lostRings = lost.flatMap((part) => part.toPolygons());
+      const lostIndices = new Set(lostRings.map((_, index) => closedRings.length + index));
+      if (outlinesKeepApart([...closedRings, ...lostRings], lostIndices)) {
+        const whole = runtime.CrossSection.union([closed, ...lost]);
+        made.push(whole);
+        const positions = extrudeArea(whole);
+        const analysis = positions ? analyzeTriangleSoup(positions) : null;
+        if (positions && analysis && isClean(analysis)) return { positions, analysis, skippedShapes };
+      }
+      return { ...built, skippedShapes: skippedShapes + lost.length };
+    };
+    const firstClosed = closeBy(SVG_TOUCH_CLOSING);
+    const positions = extrudeArea(firstClosed);
+    if (!positions) {
+      // Nothing is left of a drawing whose every part is thinner than twice the closing. Its joined outlines are then
+      // used as they are, if they make a clean body: thin bars that cross come out as one solid, not as bodies that
+      // run through each other.
+      const thin = plainBody();
+      return thin && isClean(thin.analysis) ? { ...thin, skippedShapes } : null;
+    }
+    const analysis = analyzeTriangleSoup(positions);
+    if (isClean(analysis)) return withLostParts(firstClosed, { positions, analysis });
     // A drawing traced from a picture has many corners where outlines meet; a little more closing parts those that the
     // first one left as an edge of four triangles (#584). The picture loses a few hundredths of a millimetre at its thinnest.
     for (const closing of SVG_TOUCH_CLOSING_LARGER) {
-      const wider = extrudeArea(closeBy(closing));
-      if (wider && isClean(wider)) return { positions: wider, skippedShapes };
+      const widerClosed = closeBy(closing);
+      const wider = extrudeArea(widerClosed);
+      if (!wider) continue;
+      const widerAnalysis = analyzeTriangleSoup(wider);
+      if (isClean(widerAnalysis)) return withLostParts(widerClosed, { positions: wider, analysis: widerAnalysis });
     }
     // The closing can leave edges of four triangles on an outline with many fine holes (a stencil, #626) that the
     // plain join does not have. Then the joined outlines are used as they are; if they are no cleaner, the result stays as it was.
-    const plain = extrudeArea(joined);
-    return { positions: plain && isClean(plain) ? plain : positions, skippedShapes };
+    const plain = plainBody();
+    return plain && isClean(plain.analysis) ? { ...plain, skippedShapes } : { positions, analysis, skippedShapes };
   } catch {
     return null;
   } finally {
@@ -850,7 +1195,7 @@ export function buildSvgExtrusionFromPaths(paths: readonly THREE.ShapePath[]) {
   let kernelAnalysis: TriangleSoupAnalysis | null = null;
   if (kernelBuild) {
     try {
-      kernelAnalysis = validateKernelSolid(kernelBuild.positions);
+      kernelAnalysis = validateKernelSolid(kernelBuild.analysis);
     } catch {
       kernelAnalysis = null;
     }
@@ -898,7 +1243,8 @@ export function buildSvgExtrusionFromPaths(paths: readonly THREE.ShapePath[]) {
   }
 
   if (!rawPositions.length) throw new Error("SVG has no filled contours that can be converted into a solid");
-  const combinedAnalysis = analyzeTriangleSoup(rawPositions);
+  // A single accepted body is the whole, number for number, so its own measure is the measure of the whole.
+  const combinedAnalysis = acceptedAnalyses.length === 1 ? acceptedAnalyses[0] : analyzeTriangleSoup(rawPositions);
   const analysis: TriangleSoupAnalysis = {
     ...combinedAnalysis,
     surfaceArea: acceptedAnalyses.reduce((total, entry) => total + entry.surfaceArea, 0),
@@ -994,7 +1340,9 @@ export function svgColourGroups(paths: readonly THREE.ShapePath[]) {
   const groups = new Map<string, THREE.ShapePath[]>();
   for (const path of svgProfilePaths(paths)) {
     const colour = profilePathColour(path);
-    groups.set(colour, [...(groups.get(colour) ?? []), path]);
+    const group = groups.get(colour);
+    if (group) group.push(path);
+    else groups.set(colour, [path]);
   }
   return [...groups.entries()].map(([colour, profilePaths]) => ({ colour, paths: profilePaths }));
 }
@@ -1089,7 +1437,9 @@ function svgMeshShape(fileName: string, built: ReturnType<typeof buildSvgExtrusi
 export function invalidSvgMeshReason(shape: WorkplaneShape) {
   if (shape.importedMesh?.sourceFormat !== "svg") return null;
   try {
-    validateClosedSolidTriangleSoup(shape.importedMesh.positions, `SVG mesh "${shape.name}"`);
+    // The same rule as the import: the kernel's body may hold triangles of no area, which close it where three
+    // corners lie on one line. Refusing them here kept a drawing that came in whole from every export.
+    checkClosedSolid(analyzeTriangleSoup(shape.importedMesh.positions), `SVG mesh "${shape.name}"`, true);
     return null;
   } catch (error) {
     return error instanceof Error ? error.message : `SVG mesh "${shape.name}" is invalid`;

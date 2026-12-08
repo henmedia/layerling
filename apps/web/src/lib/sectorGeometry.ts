@@ -16,7 +16,7 @@ export const DEFAULT_SECTOR_INNER_DIAMETER = 0;
 export const DEFAULT_SECTOR_END_RADIUS = 0;
 export const MIN_SECTOR_ANGLE = 1;
 export const MAX_SECTOR_ANGLE = 360;
-const SEGMENTS_PER_TURN = 128;
+export const SECTOR_SEGMENTS_PER_TURN = 128;
 
 function clamp(value: number, min: number, max: number) {
   return Math.min(max, Math.max(min, value));
@@ -63,7 +63,7 @@ function polar(theta: number, radius: number): Point2D {
 }
 
 function arcSteps(sweep: number) {
-  return Math.max(2, Math.ceil((Math.abs(sweep) / (Math.PI * 2)) * SEGMENTS_PER_TURN));
+  return Math.max(2, Math.ceil((Math.abs(sweep) / (Math.PI * 2)) * SECTOR_SEGMENTS_PER_TURN));
 }
 
 /** Points along the circle of `radius` round the middle from theta0 to theta1, both ends included. */

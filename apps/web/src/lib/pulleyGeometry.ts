@@ -1,6 +1,10 @@
 import * as THREE from "three";
 import { toCreasedNormals } from "@/lib/creasedNormals";
+import { normalizeBoreClearance, shaftBore, shaftBoreRing, type ShaftBore } from "@/lib/shaftBore";
 import type { WorkplaneShape } from "@/types/layerling";
+import { MIN_PULLEY_TEETH, MAX_PULLEY_TEETH, MIN_PULLEY_BELT_WIDTH, MAX_PULLEY_BELT_WIDTH, MAX_PULLEY_FLANGE, MIN_PULLEY_FLANGE_RISE, MAX_PULLEY_FLANGE_RISE, MAX_PULLEY_HUB_HEIGHT } from "@/lib/shapeSettingLimits";
+
+export { MIN_PULLEY_TEETH, MAX_PULLEY_TEETH, MIN_PULLEY_BELT_WIDTH, MAX_PULLEY_BELT_WIDTH, MAX_PULLEY_FLANGE, MIN_PULLEY_FLANGE_RISE, MAX_PULLEY_FLANGE_RISE, MAX_PULLEY_HUB_HEIGHT } from "@/lib/shapeSettingLimits";
 
 /*
  * A GT2 timing belt pulley (Discussion #1319): a toothed band for a 2 mm GT2
@@ -35,18 +39,10 @@ export const GT2_FLANK_OFFSET = 0.4;
 export const GT2_FILLET_RADIUS = 0.15;
 
 export const DEFAULT_PULLEY_TEETH = 20;
-export const MIN_PULLEY_TEETH = 10;
-export const MAX_PULLEY_TEETH = 200;
 export const DEFAULT_PULLEY_BELT_WIDTH = 7;
-export const MIN_PULLEY_BELT_WIDTH = 1;
-export const MAX_PULLEY_BELT_WIDTH = 100;
 export const DEFAULT_PULLEY_FLANGE = 1;
-export const MAX_PULLEY_FLANGE = 10;
 export const DEFAULT_PULLEY_FLANGE_RISE = 1.5;
-export const MIN_PULLEY_FLANGE_RISE = 0.5;
-export const MAX_PULLEY_FLANGE_RISE = 20;
 export const DEFAULT_PULLEY_HUB_HEIGHT = 6;
-export const MAX_PULLEY_HUB_HEIGHT = 100;
 export const DEFAULT_PULLEY_HUB_DIAMETER = 12;
 export const DEFAULT_PULLEY_BORE = 5;
 /** The thinnest wall left round the bore, in mm. */
@@ -54,7 +50,7 @@ export const MIN_PULLEY_WALL = 0.8;
 /** Below this a flange or a hub counts as none. */
 const MIN_PART = 0.05;
 
-type PulleySource = Pick<WorkplaneShape, "teeth" | "centerHoleSize" | "pulleyBeltWidth" | "pulleyFlange" | "pulleyFlangeRise" | "pulleyHubHeight" | "pulleyHubDiameter">;
+type PulleySource = Pick<WorkplaneShape, "teeth" | "centerHoleSize" | "boreForm" | "boreFlat" | "boreClearance" | "pulleyBeltWidth" | "pulleyFlange" | "pulleyFlangeRise" | "pulleyHubHeight" | "pulleyHubDiameter">;
 
 export type PulleyMeasures = {
   teeth: number;
@@ -68,8 +64,14 @@ export type PulleyMeasures = {
   /** 0 for none. */
   hubHeight: number;
   hubRadius: number;
-  /** 0 for none. */
+  /** 0 for none; the round part of the bore, its clearance included. */
   boreRadius: number;
+  /** The bore as it is cut, round or with flats for a motor shaft (Discussion #2436); null for none. */
+  bore: ShaftBore | null;
+  /** The shaft's diameter the bore is made for, within what the pulley allows: the field's value. */
+  shaftDiameter: number;
+  /** The widest shaft the pulley takes with this clearance. */
+  shaftLimit: number;
   /** Bottom to top. */
   height: number;
   /** Across the widest part. */
@@ -108,12 +110,17 @@ export function pulleyMeasures(shape: PulleySource): PulleyMeasures {
   if (hubHeight < MIN_PART) hubHeight = 0;
   // The hub stands on the top flange and stays within it; without flanges it stands on the teeth, inside their roots.
   const hubLimit = flange > 0 ? flangeRadius : rootRadius - 0.2;
-  const boreWanted = Math.max(0, finite(shape.centerHoleSize, DEFAULT_PULLEY_BORE)) / 2;
+  // The shaft's own size, and the room round it (Discussion #2436): the hole is cut that much wider all round.
+  const clearance = normalizeBoreClearance(shape.boreClearance);
+  const shaftWanted = Math.max(0, finite(shape.centerHoleSize, DEFAULT_PULLEY_BORE)) / 2;
+  const boreWanted = shaftWanted > 0 ? shaftWanted + clearance : 0;
   const hubFloor = Math.min(hubLimit, boreWanted + MIN_PULLEY_WALL);
   const hubRadius = hubHeight > 0 ? clamp(finite(shape.pulleyHubDiameter, DEFAULT_PULLEY_HUB_DIAMETER) / 2, hubFloor, hubLimit) : 0;
   const boreLimit = Math.max(0, Math.min(rootRadius, hubHeight > 0 ? hubRadius : Infinity) - MIN_PULLEY_WALL);
-  let boreRadius = Math.min(boreWanted, boreLimit);
-  if (boreRadius < MIN_PART) boreRadius = 0;
+  let shaftRadius = Math.min(shaftWanted, Math.max(0, boreLimit - clearance));
+  if (shaftRadius < MIN_PART) shaftRadius = 0;
+  const bore = shaftBore(2 * shaftRadius, shape, 2 * boreLimit);
+  const boreRadius = bore?.radius ?? 0;
   return {
     teeth,
     outsideRadius,
@@ -124,6 +131,9 @@ export function pulleyMeasures(shape: PulleySource): PulleyMeasures {
     hubHeight,
     hubRadius,
     boreRadius,
+    bore,
+    shaftDiameter: 2 * shaftRadius,
+    shaftLimit: 2 * Math.max(0, boreLimit - clearance),
     height: 2 * flange + beltWidth + hubHeight,
     diameter: 2 * Math.max(flangeRadius, outsideRadius, hubRadius),
   };
@@ -156,12 +166,17 @@ export function pulleyFromSize(shape: PulleySource, size: { width?: number; heig
 }
 
 /**
- * A patch that sizes a pulley - a dragged handle, a typed width or height - turned into the teeth
- * and the belt width that make that size, with the box they then give. Other shapes' patches pass.
+ * A patch that sizes a pulley - a dragged handle, a typed width or height, a scale - turned into the teeth
+ * and the belt width that make that size, with the box they then give. Other shapes' patches pass. Its
+ * diameter is the width or the depth that changes; of two that change apart, the one that changes the most.
  */
 export function pulleySizedPatch(shape: WorkplaneShape, patch: Partial<WorkplaneShape>): Partial<WorkplaneShape> {
   if (shape.kind !== "pulley") return patch;
-  const sized = pulleyFromSize({ ...shape, ...patch }, { width: patch.width ?? patch.depth, height: patch.height });
+  const change = (next: number | undefined, current: number) => (Number.isFinite(next) && (next as number) > 0 && current > 0 && Math.abs((next as number) - current) > 1e-6 ? Math.abs(Math.log((next as number) / current)) : 0);
+  const widthChange = change(patch.width, shape.width);
+  const depthChange = change(patch.depth, shape.depth ?? shape.width);
+  const diameter = depthChange > widthChange ? patch.depth : widthChange > 0 ? patch.width : patch.width ?? patch.depth;
+  const sized = pulleyFromSize({ ...shape, ...patch }, { width: diameter, height: patch.height });
   return { ...patch, ...sized, ...pulleyFootprint({ ...shape, ...patch, ...sized }) };
 }
 
@@ -265,12 +280,14 @@ function circlePoints(radius: number, sides: number) {
  */
 export function createPulleyGeometry(shape: PulleySource) {
   const measures = pulleyMeasures(shape);
-  const { flange, beltWidth, hubHeight, flangeRadius, hubRadius, boreRadius, height } = measures;
+  const { flange, beltWidth, hubHeight, flangeRadius, hubRadius, bore, height } = measures;
   const teethRing = sampleArcs(pulleyToothArcs(measures), (6 * Math.PI) / 180);
   const sides = Math.max(96, measures.teeth * 4);
   const flangeRing = circlePoints(flangeRadius, sides);
   const hubRing = circlePoints(hubRadius, sides);
-  const boreRing = boreRadius > 0 ? circlePoints(boreRadius, Math.max(48, Math.round(sides / 2))) : null;
+  // Round as before, or with the flats of a motor shaft, their corners exact (Discussion #2436).
+  const boreSides = Math.max(48, Math.round(sides / 2));
+  const boreRing = bore ? (bore.flat ? shaftBoreRing(bore, (2 * Math.PI) / boreSides) : circlePoints(bore.radius, boreSides)) : null;
   // `radius`: how far out a level reaches, the teeth to the outside circle.
   type Level = { ring: Vec[]; bottom: number; top: number; radius: number };
   const levels: Level[] = [];
@@ -316,11 +333,11 @@ export function createPulleyGeometry(shape: PulleySource) {
   };
 
   const walls = levels.map((level) => wall(level.ring, level.bottom, level.top, false));
-  const bore = boreRing ? wall(boreRing, 0, height, true) : null;
+  const boreWall = boreRing ? wall(boreRing, 0, height, true) : null;
   // The two ends, round the bore.
-  cap(levels[0].ring, walls[0].low, boreRing, bore ? bore.low : 0, false);
+  cap(levels[0].ring, walls[0].low, boreRing, boreWall ? boreWall.low : 0, false);
   const last = levels.length - 1;
-  cap(levels[last].ring, walls[last].high, boreRing, bore ? bore.high : 0, true);
+  cap(levels[last].ring, walls[last].high, boreRing, boreWall ? boreWall.high : 0, true);
   // Between two levels: the wider one's ring less the narrower one's, facing away from the narrower.
   for (let index = 0; index < last; index += 1) {
     const below = levels[index];

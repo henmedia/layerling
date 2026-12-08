@@ -80,7 +80,8 @@ export type PrinterPlaySettingId =
   | "punch.clearance"
   | "vase.fitClearance"
   | "vase.lidClearance"
-  | "split.connectorClearance";
+  | "split.connectorClearance"
+  | "shaftBore.clearance";
 
 /** Where a shape keeps the setting (`key`) and what the inspector calls its row (`property`). */
 type PrinterPlayShapeField = { kind: ShapeKind; key: keyof ShapeCustomization; property: string };
@@ -143,6 +144,9 @@ export const PRINTER_PLAY_SETTINGS: readonly PrinterPlaySetting[] = [
   { id: "vase.lidClearance", takes: null },
   // Split's dowels, plugs and dovetail (Discussion #832): a pin, peg or tongue printed apart from the hole or groove it goes into, room per side.
   { id: "split.connectorClearance", takes: "perSide" },
+  // The bore of a pulley, gear or Hirth joint round a bought motor shaft (Discussion #2436): a steel shaft, not a printed
+  // pin, so the play the fit test measures does not fit it. It starts at 0, the room is the person's, as in Cut out.
+  { id: "shaftBore.clearance", takes: null },
 ];
 
 function settingOf(id: PrinterPlaySettingId) {
@@ -309,6 +313,16 @@ export function setPrinterPlayFor(printer: string, value: unknown): number | nul
   }
   notify();
   return getPrinterPlayFor(printer);
+}
+
+/**
+ * Puts these plays per printer in place of the ones kept now, as a settings file brings them: a printer not among
+ * them goes back to the play without a printer. That play itself is left alone (setPrinterPlayFor("", …) sets it).
+ */
+export function replacePrinterPlays(value: unknown) {
+  const plays = normalizePrinterPlays(value);
+  unsavedPlays = savePrinterPlays(plays) ? null : plays;
+  notify();
 }
 
 /** The printer the open design prints on (its settings' Printer, "" for none): the tools start from its play. */

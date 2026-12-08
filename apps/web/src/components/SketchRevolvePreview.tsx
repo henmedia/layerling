@@ -23,9 +23,14 @@ export function SketchRevolvePreview({ positions }: { positions: number[] | null
   // Set while a shape is shown: puts the camera back to the first view of that shape.
   const resetView = useRef<(() => void) | null>(null);
 
+  // The renderer, scene and controls live as long as the canvas does: a sketch edit only swaps the shape's geometry, so
+  // the shaders are not built again on every change (they were, with a renderer of its own each time).
+  const view = useRef<{ mesh: THREE.Mesh; camera: THREE.PerspectiveCamera; controls: OrbitControls; render: () => void; framed: boolean; start: { position: THREE.Vector3; target: THREE.Vector3 } } | null>(null);
+  const hasShape = Boolean(positions?.length);
+
   useEffect(() => {
     const canvas = canvasRef.current;
-    if (!canvas || !positions?.length) return;
+    if (!canvas || !hasShape) return;
     installSafariBufferUploads();
     const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
@@ -34,13 +39,8 @@ export function SketchRevolvePreview({ positions }: { positions: number[] | null
 
     const scene = new THREE.Scene();
     const camera = new THREE.PerspectiveCamera(34, 1, 0.01, 5000);
-    const geometry = new THREE.BufferGeometry();
-    geometry.setAttribute("position", new THREE.Float32BufferAttribute(positions, 3));
-    geometry.computeVertexNormals();
-    geometry.computeBoundingBox();
-    geometry.computeBoundingSphere();
     const material = new THREE.MeshStandardMaterial({ color: "#8ccf79", roughness: 0.68, metalness: 0.02, side: THREE.DoubleSide });
-    const mesh = new THREE.Mesh(geometry, material);
+    const mesh = new THREE.Mesh(new THREE.BufferGeometry(), material);
     mesh.castShadow = true;
     mesh.receiveShadow = true;
     scene.add(mesh);
@@ -53,25 +53,10 @@ export function SketchRevolvePreview({ positions }: { positions: number[] | null
     fill.position.set(4, 2, -3);
     scene.add(fill);
 
-    const bounds = geometry.boundingBox ?? new THREE.Box3().setFromObject(mesh);
-    const center = bounds.getCenter(new THREE.Vector3());
-    const radius = Math.max(1, geometry.boundingSphere?.radius ?? 1);
-    camera.position.set(center.x + radius * 1.8, center.y + radius * 1.2, center.z + radius * 2.1);
-    camera.near = Math.max(0.01, radius / 100);
-    camera.far = radius * 20;
-    const startPosition = camera.position.clone();
-    const startTarget = center.clone();
     const controls = new OrbitControls(camera, canvas);
-    controls.target.copy(center);
     // Left and right drag both turn the shape; the wheel button drags it sideways or up and down (as in Tinkercad).
     controls.enablePan = true;
     controls.mouseButtons = { LEFT: THREE.MOUSE.ROTATE, MIDDLE: THREE.MOUSE.PAN, RIGHT: THREE.MOUSE.ROTATE };
-    controls.minDistance = radius * 0.8;
-    controls.maxDistance = radius * 8;
-    if (savedView.current) {
-      camera.position.copy(savedView.current.position);
-      controls.target.copy(savedView.current.target);
-    }
     // A wheel counted in lines or pages (Firefox, Windows with "scroll one screen at a time") zooms like any other, as in the main view.
     let lastWheelAt = Number.NEGATIVE_INFINITY;
     let wheelDeltaOverride: number | null = null;
@@ -87,8 +72,6 @@ export function SketchRevolvePreview({ positions }: { positions: number[] | null
     };
     canvas.addEventListener("wheel", countWheel, { passive: true, capture: true });
     canvas.addEventListener("wheel", endWheel, { passive: true });
-    controls.update();
-    camera.updateProjectionMatrix();
 
     const render = () => {
       const width = Math.max(1, canvas.clientWidth);
@@ -98,32 +81,68 @@ export function SketchRevolvePreview({ positions }: { positions: number[] | null
       camera.updateProjectionMatrix();
       renderer.render(scene, camera);
     };
-    render();
     controls.addEventListener("change", render);
+    // A lost context is kept by three.js, which uploads everything again once it is back; the preview draws only on a change.
+    canvas.addEventListener("webglcontextrestored", render);
+    const state = { mesh, camera, controls, render, framed: false, start: { position: new THREE.Vector3(), target: new THREE.Vector3() } };
+    view.current = state;
     resetView.current = () => {
       savedView.current = null;
-      camera.position.copy(startPosition);
-      controls.target.copy(startTarget);
+      camera.position.copy(state.start.position);
+      controls.target.copy(state.start.target);
       controls.update();
       render();
     };
     const observer = new ResizeObserver(render);
     observer.observe(canvas);
     return () => {
+      view.current = null;
       resetView.current = null;
-      savedView.current = { position: camera.position.clone(), target: controls.target.clone() };
+      if (state.framed) savedView.current = { position: camera.position.clone(), target: controls.target.clone() };
       canvas.removeEventListener("wheel", countWheel, { capture: true });
       canvas.removeEventListener("wheel", endWheel);
+      canvas.removeEventListener("webglcontextrestored", render);
       controls.dispose();
       observer.disconnect();
-      geometry.dispose();
+      mesh.geometry.dispose();
       material.dispose();
       renderer.dispose();
       // The canvas is gone with the preview: its WebGL context is given up at once. Browsers keep only a handful, and
-      // one left to the garbage collector each time the preview closed could cost the main view its own. While the
-      // canvas stays (the sketch changed), the next renderer takes the same context, which must live on.
+      // one left to the garbage collector each time the preview closed could cost the main view its own.
       if (!canvas.isConnected) renderer.forceContextLoss();
     };
+  }, [hasShape]);
+
+  // The shape itself: its geometry swapped in, the camera's reach set to its size, and the view kept where it was turned.
+  useEffect(() => {
+    const state = view.current;
+    if (!state || !positions?.length) return;
+    const { mesh, camera, controls } = state;
+    const geometry = new THREE.BufferGeometry();
+    geometry.setAttribute("position", new THREE.Float32BufferAttribute(positions, 3));
+    geometry.computeVertexNormals();
+    geometry.computeBoundingBox();
+    geometry.computeBoundingSphere();
+    const old = mesh.geometry;
+    mesh.geometry = geometry;
+    old.dispose();
+    const bounds = geometry.boundingBox ?? new THREE.Box3().setFromObject(mesh);
+    const center = bounds.getCenter(new THREE.Vector3());
+    const radius = Math.max(1, geometry.boundingSphere?.radius ?? 1);
+    state.start.position.set(center.x + radius * 1.8, center.y + radius * 1.2, center.z + radius * 2.1);
+    state.start.target.copy(center);
+    camera.near = Math.max(0.01, radius / 100);
+    camera.far = radius * 20;
+    controls.minDistance = radius * 0.8;
+    controls.maxDistance = radius * 8;
+    if (!state.framed) {
+      state.framed = true;
+      camera.position.copy(savedView.current?.position ?? state.start.position);
+      controls.target.copy(savedView.current?.target ?? state.start.target);
+    }
+    controls.update();
+    camera.updateProjectionMatrix();
+    state.render();
   }, [positions]);
 
   return (

@@ -44,6 +44,7 @@ export function MagnetPocketPanel({
   result,
   ready,
   busy,
+  made,
   coordinates,
   centerAvailable,
   onSpec,
@@ -65,6 +66,8 @@ export function MagnetPocketPanel({
   result: ThreadInsertResult | null;
   ready: boolean;
   busy: boolean;
+  /** How many pockets were made since the tool opened: it stays open for the next spot. */
+  made: number;
   coordinates: Coordinates | null;
   centerAvailable: boolean;
   onSpec: (spec: MagnetPocketSpec) => void;
@@ -103,7 +106,7 @@ export function MagnetPocketPanel({
   };
 
   const status = !ready
-    ? t("magnetPocket.step.pick")
+    ? made > 0 ? t("magnetPocket.step.next", { count: made }) : t("magnetPocket.step.pick")
     : !result || result.invalid
       ? t("threadInsert.invalidMeasure")
       : result.allowed
@@ -231,7 +234,7 @@ export function MagnetPocketPanel({
 
       <div className="edge-modifier-footer">
         <button type="button" className="secondary" onClick={ready ? onRepick : onCancel}>
-          {ready ? t("threadInsert.repick") : t("common.cancel")}
+          {ready ? t("threadInsert.repick") : made > 0 ? t("threadInsert.done") : t("common.cancel")}
         </button>
         <button type="button" className="primary" disabled={!allowed || busy} onClick={onApply}>
           <Check size={17} />

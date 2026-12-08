@@ -37,7 +37,39 @@ Sleep aan de kubus om de weergave te draaien, net als slepen met de rechtermuisk
 
 ### De weergavebalk
 
-Aan de linkerrand staat een smalle balk. Van boven naar beneden:
+Aan de linkerrand staat een smalle balk. Alle knoppen, van boven naar beneden, in één oogopslag; de knop boven de tabel drukt de tabel af op één vel om naast de computer te leggen, of slaat hem op als pdf:
+
+{{print-table}}
+
+| | Knop | Wat hij doet | Toets |
+|---|---|---|---|
+| {{icon:house}} | {{ui:camera.home}} | De hele scène in beeld | [[Home]] |
+| {{icon:crosshair}} | {{ui:camera.focusSelection}} | Zoomt in op de selectie; zonder selectie de hele scène | [[F]] |
+| {{icon:plus}} | {{ui:camera.zoomIn}} | Zoomt een stap in | [[+]] |
+| {{icon:minus}} | {{ui:camera.zoomOut}} | Zoomt een stap uit | [[−]] |
+| {{icon:rotate-3d}} | {{ui:camera.touchRotate}} | Eén vinger draait het beeld, ook op een vorm (alleen touchscreens) |  |
+| {{icon:pointer}} | {{ui:camera.touchHandles.all}} | Welke grepen een vinger bereikt: alle, verplaatsen, grootte, draaien of geen (alleen touchscreens) |  |
+| {{icon:cuboid}} | {{ui:camera.orthographic}} | Vlak beeld zonder perspectief, of terug | [[O]] |
+| {{icon:picture-in-picture-2}} | {{ui:camera.secondView}} | Een tweede weergave in een eigen venster |  |
+| {{icon:ViewScrollbarsIcon}} | {{ui:camera.showScrollbars}} | Schuifbalken die het beeld verschuiven |  |
+| {{icon:GridEyeIcon}} | {{ui:camera.hideWorkplane}} | Verbergt de plaat met zijn raster, om van onderen te kijken |  |
+| {{icon:sliders-vertical}} | {{ui:detail.title}} | Hoeveel er rond het model wordt getekend: notities, maten, raster en meer | [[V]] ingedrukt toont alles |
+| {{icon:panels-top-left}} | {{ui:camera.placeWorkplane}} | Legt het werkvlak op een vlak | [[W]] |
+| {{icon:square-dashed-mouse-pointer}} | {{ui:camera.sketchFromFace}} | Een schets uit de omtrek van een aangeklikt vlak |  |
+| {{icon:scan}} | {{ui:camera.sketchFromOutline}} | Een schets uit de omtrek van de selectie |  |
+| {{icon:scan-eye}} | {{ui:camera.lookOntoWorkplane}} | Draait het beeld recht op het werkvlak | [[P]] |
+| {{icon:eye}} | {{ui:camera.hideFaceWorkplane}} | Verbergt het werkvlak op een vlak (alleen zolang het op een vlak ligt) |  |
+| {{icon:arrow-down-to-line}} | {{ui:camera.resetWorkplane}} | Legt het werkvlak terug op de basisplaat (alleen zolang het op een vlak ligt) | [[Alt]]+[[W]] |
+| {{icon:slice}} | {{ui:camera.sectionView}} | Snijdt het beeld open om naar binnen te kijken |  |
+| {{icon:ruler-dimension-line}} | {{ui:camera.tapeTools}} | Meet tussen punten en randen |  |
+| {{icon:FramingSquareIcon}} | {{ui:camera.cornerRulerTool}} | Legt een winkelhaak met schaal tegen een hoek |  |
+| {{icon:ProtractorIcon}} | {{ui:camera.protractor}} | Meet een hoek tussen punten of vlakken |  |
+| {{icon:ToolbarNoteIcon}} | {{ui:editor.tool.note}} | Zet een notitie bij het ontwerp | [[N]] |
+| {{icon:eye}} | {{ui:visibility.notes}} | Toont of verbergt de notities en referentiepunten | [[Shift]]+[[N]] |
+
+Sommige knoppen staan er alleen waar ze werken: de twee voor vingers op een touchscreen, de tweede weergave op een computer, en het oog en de pijl van het werkvlak zolang het op een vlak ligt. Met {{ui:workspace.measureBar}} aan staan het meetlint, de winkelhaak, de gradenboog en de doorsnede in een eigen balk.
+
+Uitgebreider:
 
 - {{ui:camera.home}} brengt de hele scène weer in beeld. De toets is [[Home]]; [[F]] doet het ook als er niets is geselecteerd.
 - {{ui:camera.focusSelection}} zoomt in op de selectie ([[F]] of [[Shift]]+[[F]]).
@@ -117,12 +149,13 @@ Als een ontwerp meer bevat dan één plaat kan printen, bijvoorbeeld een doos me
 - Ook een nieuwe schets op de plaat begint op de actieve plaat: het schetsvlak toont die plaat met de lichamen erop, en het afgemaakte lichaam staat daar.
 - {{ui:plates.moveLeft}} en {{ui:plates.moveRight}} veranderen de volgorde, de lichamen gaan mee met hun plaat. {{ui:plates.remove}} haalt de actieve plaat weg; haar lichamen komen op dezelfde plek op de eerste plaat.
 - {{ui:plates.arrange}} legt de geselecteerde lichamen, of alle, rij voor rij op de platen, de grootste eerst, 5 mm uit elkaar, en voegt platen toe zolang die nodig zijn. Een lichaam dat groter is dan een plaat blijft staan.
+  Een selectie begint op de plaat waar ze staat, of op de actieve plaat als ze over meerdere verdeeld is, en gaat verder op de volgende platen, nooit terug naar eerdere; wat daar geen ruimte vindt, blijft staan.
 - {{ui:plates.perRow}}, de lijst ernaast, bepaalt hoeveel platen in een rij staan: acht platen kunnen in twee rijen van vier staan. De volgende rij ligt ervoor en de lichamen gaan met hun plaat mee. Ongedaan maken draait alleen het verplaatsen van de lichamen terug, niet de rijen; zet die in de lijst terug.
 - {{ui:plates.export}} schrijft de actieve plaat met één klik als 3MF, onder de naam van de plaat en ongeacht wat er geselecteerd is. [[Shift]] en een klik opent het exportvenster met die plaat gekozen, voor een ander formaat.
 - Met een gekozen printer wordt elk lichaam tegen zijn eigen plaat gecontroleerd, en de bouwhoogte telt vanaf het laagste lichaam op die plaat. Een plaat met een lichaam dat niet past, toont haar getal in rood.
 - In de eigenschappen telt X vanaf het midden van de eigen plaat van het lichaam.
 
-Het exportvenster biedt dan {{ui:export.plates}}: alle platen in één bestand, naast elkaar zoals in het ontwerp; één bestand per plaat, samen in een ZIP (STL, 3MF en OBJ); of één enkele plaat, gezet waar de eerste plaat ligt. Een slicer opent elk bestand als één plaat; wie de platen na elkaar print, neemt dus de bestanden per plaat. Lichamen tussen platen verplaatsen en verdelen kun je ongedaan maken; platen toevoegen, benoemen, ordenen en verwijderen wordt met het ontwerp bewaard, maar niet ongedaan gemaakt.
+Het exportvenster biedt dan {{ui:export.plates}}: alle platen in één bestand, naast elkaar zoals in het ontwerp; één bestand per plaat, samen in een ZIP (STL, 3MF en OBJ); of één enkele plaat, gezet waar de eerste plaat ligt. Een slicer opent elk bestand als één plaat; wie de platen na elkaar print, neemt dus de bestanden per plaat. In OrcaSlicer zet ‘Rangschikken’ in een 3MF van alle platen lichamen die niet samen op één plaat passen, elk op een eigen plaat. Lichamen tussen platen verplaatsen en verdelen kun je ongedaan maken; platen toevoegen, benoemen, ordenen en verwijderen wordt met het ontwerp bewaard, maar niet ongedaan gemaakt.
 
 ## Raster en vastklikken
 
@@ -133,7 +166,7 @@ Een korte klik met de middelste muisknop, zonder de muis te bewegen, opent het m
 
 ### Het instellingenvenster
 
-Het tandwiel in de titelregel ({{ui:editor.workspaceSettings}}) opent de instellingen. Links staan negen onderdelen: {{ui:workspace.appearance}}, {{ui:workspace.controls}}, {{ui:workspace.output}}, {{ui:workspace.ribbon}}, {{ui:workspace.measurement}}, {{ui:workspace.workplane}}, {{ui:workspace.shapeDefaults}}, {{ui:workspace.history}} en {{ui:backups.settingsTitle}}. Een wijziging telt meteen. {{ui:workspace.makeDefault}} onderaan bewaart de huidige instellingen als standaard, zodat een nieuw ontwerp ermee begint. Een bestand dat je opent, brengt zijn eigen instellingen mee; {{ui:workspace.useMyDefault}} ernaast zet je bewaarde kleuren, raster en de rest op het geopende ontwerp en houdt daarbij zijn eenheden. Heeft je standaard een printer, dan komt die printer mee met zijn plaatgrootte; zonder printer houdt het ontwerp zijn plaat en printer. {{ui:workspace.close}} rechtsboven sluit het venster. Dit deel loopt de instellingen een voor een door.
+Het tandwiel in de titelregel ({{ui:editor.workspaceSettings}}) opent de instellingen. Links staan negen onderdelen: {{ui:workspace.appearance}}, {{ui:workspace.controls}}, {{ui:workspace.output}}, {{ui:workspace.ribbon}}, {{ui:workspace.measurement}}, {{ui:workspace.workplane}}, {{ui:workspace.shapeDefaults}}, {{ui:workspace.history}} en {{ui:backups.settingsTitle}}. Een wijziging telt meteen. {{ui:workspace.makeDefault}} onderaan bewaart de huidige instellingen als standaard, zodat een nieuw ontwerp ermee begint. Een bestand dat je opent, brengt zijn eigen instellingen mee; {{ui:workspace.useMyDefault}} ernaast zet je bewaarde kleuren, raster en de rest op het geopende ontwerp en houdt daarbij zijn eenheden. Heeft je standaard een printer, dan komt die printer mee met zijn plaatgrootte; zonder printer houdt het ontwerp zijn plaat en printer. {{ui:workspace.close}} rechtsboven sluit het venster. Dit deel loopt de instellingen een voor een door. Op de startpagina opent {{ui:dashboard.settings}} bovenaan hetzelfde venster zonder ontwerp: daar gaat elke wijziging meteen naar je standaard voor nieuwe ontwerpen, en de knoppen die instellingen tussen een ontwerp en de standaard verplaatsen, ontbreken. De onderdelen die bij deze browser horen, zoals {{ui:backups.settingsTitle}}, zijn in beide gelijk.
 
 {{ui:profiles.title}} erboven bewaren meerdere sets instellingen, bijvoorbeeld één per printer. {{ui:profiles.save}} bewaart de instellingen van het venster onder een naam, tot twaalf in deze browser; {{ui:profiles.apply}} zet ze op het geopende ontwerp zoals {{ui:workspace.useMyDefault}}, met de printer met zijn plaat en de snapstap erbij. Het instellingenbestand neemt ze mee.
 
@@ -157,7 +190,9 @@ Het tandwiel in de titelregel ({{ui:editor.workspaceSettings}}) opent de instell
 
 Wat je weghaalt, ontbreekt alleen in het lint: het zoeken naar opdrachten ([[Ctrl]]+[[K]]) vindt het nog en de toets voert het nog uit. De pijlen naast een groep schuiven hem in de lijst omhoog of omlaag en dus langs het lint; {{ui:workspace.ribbonResetOrder}} brengt de oorspronkelijke volgorde terug. De pijlen naast een knop verplaatsen hem op dezelfde manier binnen zijn groep. Help blijft altijd. De groep Vormen kun je net als elke andere groep verplaatsen en weghalen; het paneel opent dan nog via het zoeken naar opdrachten. Deze browser onthoudt de keuze, en ze gaat mee in het bestand van {{ui:workspace.exportSettings}}. Ze geldt voor de 3D-editor; de schets heeft een eigen balk. Daar staan {{ui:editor.group.clipboard}} en {{ui:editor.group.history}} vooraan, zolang ze in de 3D-balk vóór {{ui:editor.group.shapes}} staan; achter {{ui:editor.group.shapes}} geplaatst, blijven ze achter {{ui:sketch.group.select}}.
 
-{{ui:workspace.ribbonFold}}, onder {{ui:workspace.ribbonGroupShown}} in de lijst van een groep, bepaalt wat de groep doet als het venster geen ruimte heeft voor allemaal. {{ui:workspace.ribbonFoldAuto}} is de standaard: de minst gebruikte groepen klappen eerst in. {{ui:workspace.ribbonFoldAlways}} houdt de groep ingeklapt tot één knop, ook in een breed venster, zodat hij weinig ruimte inneemt en toch bij de hand is. {{ui:workspace.ribbonFoldKeep}} laat hem pas na alle andere inklappen. {{ui:workspace.ribbonResetOrder}} zet ook deze keuze terug. {{ui:editor.section.mirrorPattern}}, {{ui:editor.section.splitShape}}, {{ui:editor.section.edgesWalls}} en {{ui:editor.section.surface}} zijn vier eigen groepen: elke groep kun je apart verplaatsen, inklappen en weghalen.
+{{ui:workspace.ribbonFold}}, onder {{ui:workspace.ribbonGroupShown}} in de lijst van een groep, bepaalt wat de groep doet als het venster geen ruimte heeft voor allemaal. {{ui:workspace.ribbonFoldAuto}} is de standaard: de minst gebruikte groepen klappen eerst in. {{ui:workspace.ribbonFoldAlways}} houdt de groep ingeklapt tot één knop, ook in een breed venster, zodat hij weinig ruimte inneemt en toch bij de hand is. {{ui:workspace.ribbonFoldKeep}} laat hem pas na alle andere inklappen. {{ui:workspace.ribbonResetOrder}} zet ook deze keuze terug. {{ui:editor.section.mirrorPattern}}, {{ui:editor.section.splitShape}}, {{ui:editor.section.edgesWalls}} en {{ui:editor.section.surface}} zijn vier eigen groepen: elke groep kun je apart verplaatsen, inklappen en weghalen. {{ui:workspace.ribbonFoldAll}} boven in de lijst klapt alle groepen tegelijk in, zodat het lint kort blijft en elke groep onder de muis opengaat; {{ui:workspace.ribbonUnfoldAll}} maakt dat ongedaan.
+
+{{ui:favorites.title}} zet het gereedschap dat je het meest gebruikt, uit elke groep, op één plek. Klik met rechts op een knop van het lint of een vorm in de bibliotheek en kies {{ui:favorites.add}}; op een tablet houd je hem in plaats daarvan even ingedrukt. De ster naast een knop in de lijst hierboven doet hetzelfde. De favorieten staan als eigen groep naast {{ui:editor.group.file}}. Sleep de naam omlaag in de weergave, en ze zweven als balk boven de weergave, net als de meetbalk: de eerste knop klapt hem in, slepen aan die knop verplaatst hem, en losgelaten boven het lint gaat hij daar terug. De greep rechtsonder bepaalt hoeveel knoppen naast elkaar staan, van één kolom tot één rij. Sleep een favoriet op een andere om de volgorde te wijzigen (op een tablet houd je hem even ingedrukt en verplaats je hem dan), of klik er met rechts op. Een favoriet blijft, ook als je zijn knop uit zijn eigen groep haalt. Alles blijft in deze browser en gaat mee in het bestand van {{ui:workspace.exportSettings}}.
 
 ### Weergave: snelle modus
 
@@ -221,6 +256,8 @@ De schetsweergave heeft eigen kleuren: {{ui:workspace.sketchBackground}} voor he
 
 {{ui:workspace.showStepNotices}}: na een stap zoals samenvoegen zegt een korte melding naast de weergavekubus wat er gebeurd is en biedt {{ui:shortcuts.undo}} aan. Uitgeschakeld blijven deze meldingen weg; meldingen die iets van je vragen of een probleem melden verschijnen nog steeds, en {{ui:editor.tool.undo}} in het lint noemt de stap nog als je erop wijst.
 
+{{ui:workspace.showHoverHints}}: de kleine labels die verschijnen als de muis stilstaat op een knop, een greep of een pijl. Uitgezet blijven ze overal weg; de vraagtekens en het zoeken naar commando's ([[Ctrl]]+[[K]]) leggen de gereedschappen nog steeds uit. Staan ze uit, dan houdt {{ui:workspace.hoverHintsOffOnWorkplaneOnly}} eronder de hints in het lint, de weergavebalk en de vensters en haalt ze alleen weg boven de 3D-weergave en de schets.
+
 {{ui:workspace.viewCubeKeepsTurn}}: een klik op Boven of Onder van de weergavekubus, of de toetsen 5 en 6, kijkt recht omlaag of omhoog en laat de weergave gedraaid zoals ze staat, afgerond op de dichtstbijzijnde kwartslag. Keek je van rechts naar de plaat, dan blijft de rechterkant onderaan. Uit, zoals bij het begin, ligt de voorkant altijd onderaan.
 
 {{ui:workspace.startView}} bepaalt de hoek waarin een nieuw ontwerp opent en waarnaar {{ui:camera.home}} teruggaat. Draai en zoom de weergave zoals je hem graag hebt en klik dan op {{ui:workspace.startViewUseCurrent}}; {{ui:workspace.startViewStandard}} brengt het gewone aanzicht van rechtsvoor terug. Het geldt voor elk ontwerp in deze browser. Een ontwerp dat je opnieuw opent, opent nog steeds zoals je het achterliet.
@@ -257,7 +294,7 @@ Is het raster verdwenen, bijvoorbeeld omdat een kleur op die van de plaat gezet 
 
 ### Standaardwaarden van vormen
 
-Onder {{ui:workspace.shapeDefaults}} kies je met {{ui:workspace.shape}} een vorm en stel je in hoe hij begint als je hem toevoegt: zijn breedte, lengte en hoogte. {{ui:workspace.useAppDefaults}} zet de vorm terug naar waarmee de app hem laat beginnen. Vormen met eigen instellingen tonen die onder {{ui:workspace.shapeDetails}}. De waarden gelden voor nieuwe vormen, niet voor die al op de plaat staan. {{ui:workspace.customLimit}} zet een eigen bovengrens voor hoe groot de grepen en de eigenschappen die vorm mogen maken; leeg gelaten blijven de gewone grenzen.
+Onder {{ui:workspace.shapeDefaults}} kies je met {{ui:workspace.shape}} een vorm en stel je in hoe hij begint als je hem toevoegt: zijn kleur, breedte, lengte en hoogte. De kleur is dezelfde die {{ui:inspector.saveDefaults}} in de eigenschappen van de vorm bewaart. {{ui:workspace.useAppDefaults}} zet de vorm terug naar waarmee de app hem laat beginnen. Vormen met eigen instellingen tonen die onder {{ui:workspace.shapeDetails}}. De waarden gelden voor nieuwe vormen, niet voor die al op de plaat staan. {{ui:workspace.customLimit}} zet een eigen bovengrens voor hoe groot de grepen en de eigenschappen die vorm mogen maken; leeg gelaten blijven de gewone grenzen.
 
 ### Bewaarde geschiedenis
 

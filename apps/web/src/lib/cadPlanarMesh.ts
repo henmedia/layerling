@@ -220,16 +220,47 @@ export function planarMeshFaces(cad: OcctKernel, positions: ArrayLike<number>, i
       const distance = dot(plane.normal, p) - plane.offset;
       return [p[0] - plane.normal[0] * distance, p[1] - plane.normal[1] * distance, p[2] - plane.normal[2] * distance] as V3;
     });
-    const edges = points.map((from, index) => cad.makeLineEdge({ x: from[0], y: from[1], z: from[2] }, { x: points[(index + 1) % points.length][0], y: points[(index + 1) % points.length][1], z: points[(index + 1) % points.length][2] }));
-    return cad.makeFace(cad.makeWire(edges));
-  };
-  mesh.clusters.forEach((cluster) => {
-    const ring = cluster.triangles.length >= 2 ? outline(mesh, cluster) : null;
-    if (ring) {
-      faces.push(faceOf(ring, cluster));
-      return;
+    const made: ShapeHandle[] = [];
+    try {
+      for (let index = 0; index < points.length; index += 1) {
+        const from = points[index];
+        const to = points[(index + 1) % points.length];
+        made.push(cad.makeLineEdge({ x: from[0], y: from[1], z: from[2] }, { x: to[0], y: to[1], z: to[2] }));
+      }
+      const wire = cad.makeWire(made);
+      made.push(wire);
+      return cad.makeFace(wire);
+    } finally {
+      // The face holds its own edges: the handles of the edges and the wire would stay in the kernel for the whole
+      // session, three or more for every face of a mesh of thousands.
+      for (const handle of made) {
+        try {
+          cad.release(handle);
+        } catch {
+          // Gone already.
+        }
+      }
     }
-    cluster.triangles.forEach((index) => faces.push(faceOf(mesh.triangles[index])));
-  });
+  };
+  try {
+    mesh.clusters.forEach((cluster) => {
+      const ring = cluster.triangles.length >= 2 ? outline(mesh, cluster) : null;
+      if (ring) {
+        faces.push(faceOf(ring, cluster));
+        return;
+      }
+      cluster.triangles.forEach((index) => faces.push(faceOf(mesh.triangles[index])));
+    });
+  } catch (error) {
+    // A face the kernel refused: the ones made before it are let go, not left in the session.
+    for (const face of faces) {
+      try {
+        cad.release(face);
+      } catch {
+        // Gone already.
+      }
+    }
+    throw error;
+  }
   return { faces, faceCount: mesh.clusters.length };
 }

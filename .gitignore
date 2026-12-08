@@ -29,6 +29,8 @@ apps/web/public/navodila/
 apps/web/public/guide-ja/
 # The sitemap is written by the same build on every dev and build run, so it is not kept in Git (#498).
 apps/web/public/sitemap.xml
+# The Graphite theme is generated from globals.css by the same runs (scripts/generate-graphite-theme.mjs, #2470).
+apps/web/public/assets/theme/graphite-theme.css
 
 # Environment files
 .env
@@ -104,3 +106,19 @@ apps/web/public/guia-pt-pt/
 
 # Built Swedish user guide.
 apps/web/public/handbok/
+
+# Built Malay user guide.
+apps/web/public/guide-ms/
+apps/web/public/guide-th/
+
+# Built Korean user guide.
+apps/web/public/guide-ko/
+
+# Built Finnish user guide.
+apps/web/public/opas/
+
+# Built Norwegian user guide.
+apps/web/public/veiledning/
+
+# Built Romanian user guide.
+apps/web/public/ghid/

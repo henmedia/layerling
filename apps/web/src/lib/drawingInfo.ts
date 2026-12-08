@@ -4,8 +4,48 @@
  * file, like its saved views; who drew it is the person at this browser, so the name is kept once for all
  * designs. None of it is in the undo history, and the date is always the day of the export.
  */
-export type DesignDrawingInfo = { number: string; revision: string };
+export type DesignDrawingInfo = { number: string; revision: string; dimensions?: DrawingDimension[] };
 export type DrawingInfo = DesignDrawingInfo & { drawnBy: string };
+
+/**
+ * A dimension picked by hand in the 2D tab (forum, Lofo 628562), on one view: F front, T top, R right side.
+ * Points are in mm from the lower-left corner of the view's overall size, y up - the frame the bore table
+ * uses. `horizontal` and `vertical` measure along the sheet's axes, `aligned` straight from a to b; `at` is
+ * where the dimension line lies: its y (horizontal), its x (vertical), or its distance beside a-b, to the left
+ * looking from a to b (aligned). `diameter` names the bore whose centre is a; b is where its label sits, and `at`
+ * its diameter, to tell bores round one centre apart (0, as saved before, is the first of them).
+ * The drawing keeps a dimension only while both points still lie on a corner, edge end or bore of the view.
+ */
+export type DrawingDimensionKind = "horizontal" | "vertical" | "aligned" | "diameter";
+export type DrawingDimension = { view: "F" | "T" | "R"; kind: DrawingDimensionKind; a: [number, number]; b: [number, number]; at: number };
+/** The most dimensions a design keeps. */
+export const MAX_DRAWING_DIMENSIONS = 200;
+const DIMENSION_KINDS: readonly DrawingDimensionKind[] = ["horizontal", "vertical", "aligned", "diameter"];
+const DIMENSION_LIMIT = 100_000;
+
+function dimensionPoint(value: unknown): [number, number] | null {
+  if (!Array.isArray(value) || value.length !== 2) return null;
+  const [x, y] = value;
+  return typeof x === "number" && typeof y === "number" && Number.isFinite(x) && Number.isFinite(y) && Math.abs(x) <= DIMENSION_LIMIT && Math.abs(y) <= DIMENSION_LIMIT ? [x, y] : null;
+}
+
+/** The dimensions read from storage, a file or the MCP tool: well-formed ones only, at most MAX_DRAWING_DIMENSIONS. */
+export function normalizeDrawingDimensions(value: unknown): DrawingDimension[] {
+  if (!Array.isArray(value)) return [];
+  const kept: DrawingDimension[] = [];
+  for (const entry of value) {
+    if (kept.length >= MAX_DRAWING_DIMENSIONS) break;
+    if (!entry || typeof entry !== "object") continue;
+    const raw = entry as Record<string, unknown>;
+    const view = raw.view === "F" || raw.view === "T" || raw.view === "R" ? raw.view : null;
+    const kind = DIMENSION_KINDS.find((candidate) => candidate === raw.kind);
+    const a = dimensionPoint(raw.a), b = dimensionPoint(raw.b);
+    const at = typeof raw.at === "number" && Number.isFinite(raw.at) && Math.abs(raw.at) <= DIMENSION_LIMIT ? raw.at : kind === "diameter" ? 0 : null;
+    if (!view || !kind || !a || !b || at === null) continue;
+    kept.push({ view, kind, a, b, at });
+  }
+  return kept;
+}
 
 /** The longest text a field takes; the title block shrinks longer text to fit its cell. */
 export const DRAWING_INFO_MAX_LENGTH = 40;
@@ -19,12 +59,13 @@ export function drawingInfoText(value: unknown): string {
   return Array.from(value.replace(/[\u0000-\u001f\u007f]+/g, " ").trim()).slice(0, DRAWING_INFO_MAX_LENGTH).join("").trim();
 }
 
-/** The number and revision read from storage or a file, or null when both are empty. */
+/** The number, revision and dimensions read from storage or a file, or null when all are empty. */
 export function normalizeDesignDrawingInfo(value: unknown): DesignDrawingInfo | null {
   if (!value || typeof value !== "object") return null;
   const raw = value as Record<string, unknown>;
-  const info = { number: drawingInfoText(raw.number), revision: drawingInfoText(raw.revision) };
-  return info.number || info.revision ? info : null;
+  const dimensions = normalizeDrawingDimensions(raw.dimensions);
+  const info: DesignDrawingInfo = { number: drawingInfoText(raw.number), revision: drawingInfoText(raw.revision), ...(dimensions.length ? { dimensions } : {}) };
+  return info.number || info.revision || dimensions.length ? info : null;
 }
 
 export function readDesignDrawingInfo(projectId: string | null | undefined): DesignDrawingInfo {
@@ -68,13 +109,14 @@ export function writeDrawnBy(name: string) {
   }
 }
 
-/** The number, revision and name a drawing of this design gets now: what is kept, with any field given overriding it. */
+/** The number, revision, name and dimensions a drawing of this design gets now: what is kept, with any field given overriding it. */
 export function drawingInfoFor(projectId: string | null | undefined, given: Partial<DrawingInfo> = {}): DrawingInfo {
   const kept = readDesignDrawingInfo(projectId);
   return {
     number: given.number !== undefined ? drawingInfoText(given.number) : kept.number,
     revision: given.revision !== undefined ? drawingInfoText(given.revision) : kept.revision,
     drawnBy: given.drawnBy !== undefined ? drawingInfoText(given.drawnBy) : readDrawnBy(),
+    dimensions: given.dimensions !== undefined ? normalizeDrawingDimensions(given.dimensions) : kept.dimensions ?? [],
   };
 }
 

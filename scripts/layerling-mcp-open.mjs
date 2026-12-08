@@ -56,3 +56,16 @@ export async function openEditorAndWait({ baseUrl, listEditors, open = openInDef
   }
   throw new Error(`The editor tab did not connect within ${Math.round(timeoutMs / 1000)} s. Open ${editorUrl(baseUrl)} in your browser yourself.`);
 }
+
+/**
+ * One opening at a time: tool calls that find no editor while a tab is being opened for another call wait for that tab
+ * instead of opening one of their own (an AI client may send its first calls side by side, and each would open a tab,
+ * after which no call knows which editor to take).
+ */
+export function singleOpening(openAndWait) {
+  let pending = null;
+  return () => {
+    if (!pending) pending = Promise.resolve().then(openAndWait).finally(() => { pending = null; });
+    return pending;
+  };
+}

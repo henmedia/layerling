@@ -3,6 +3,7 @@
 import { DEFAULT_STENCIL_BRIDGES, MAX_BRIDGE_COUNT, normalizedStencilBridges, type StencilBridgeOptions } from "@/lib/stencilBridges";
 import { GuideHelpLink } from "@/components/GuideHelpLink";
 import { MovableToolPanel } from "@/components/workplane/MovableToolPanel";
+import { DrawingDimensionsWindow, type DrawingDimensionSource } from "@/components/workplane/DrawingDimensionsWindow";
 import { ArchiveRestore, CloudUpload, Download, Send, EyeOff, FilePlus2, FolderOpen, ImagePlus, Info, Server, X, RotateCcw } from "lucide-react";
 import { OPEN_FILE_BACKUPS_EVENT } from "@/lib/fileBackups";
 import { similarColorPairs } from "@/lib/exportColors";
@@ -46,6 +47,7 @@ export function TopActionPanel({
   scopeLabel,
   selectionLeavesOut,
   plateScope,
+  keepOverlaps,
   onSelectAll,
   onlyHoles,
   hiddenCount = 0,
@@ -57,12 +59,15 @@ export function TopActionPanel({
   onClose,
   onExport,
   linkedFileNames = null,
+  linkedRequestedNames = null,
   onExportLyl,
   lylSelectedCount = 0,
   onExportStep,
   onExportDrawing,
   drawingExporting,
   drawingProjectId = null,
+  onLoadDrawingViews,
+  drawingSourceKey,
   onExportImage,
   sharedProjectsEnabled,
   sendTarget = null,
@@ -92,6 +97,8 @@ export function TopActionPanel({
   /** Set when a selection is exported that leaves out visible bodies: how many are selected, how many are visible. */
   selectionLeavesOut?: { selected: number; total: number } | null;
   /** With several build plates and nothing selected (#456): what to write - all plates, one file per plate, or one plate. */
+  /** "Keep overlapping bodies as they are" for STL, 3MF and OBJ (#2489). */
+  keepOverlaps?: { value: boolean; onChange: (value: boolean) => void } | null;
   plateScope?: { plates: readonly string[]; /** Each plate's own name, "" without one: what a plate's file is called (#1860). */ names?: readonly string[]; value: "all" | "each" | number; onChange: (value: "all" | "each" | number) => void } | null;
   onSelectAll?: () => void;
   onlyHoles?: boolean;
@@ -113,6 +120,7 @@ export function TopActionPanel({
   onExport: (format: DirectExportFormat, exportName: string, chooseFile?: boolean, svgView?: SvgExportView, destination?: ExportDestination, bridges?: StencilBridgeOptions | null) => void;
   /** The STL and 3MF files this design exports into, once one was chosen (Chrome and Edge). */
   linkedFileNames?: { stl: string | null; "3mf": string | null } | null;
+  linkedRequestedNames?: { stl: string | null; "3mf": string | null } | null;
   onExportLyl: (exportName: string, historyLimit: LylHistoryLimit, target?: LylExportTarget, selectedOnly?: boolean) => void;
   /** How many objects are selected for the .lyl's "Selected only" choice; 0 offers only the whole design. */
   lylSelectedCount?: number;
@@ -121,6 +129,10 @@ export function TopActionPanel({
   drawingExporting: boolean;
   /** The design whose drawing number and revision the 2D tab shows and keeps (forum, Lofo). */
   drawingProjectId?: string | null;
+  /** The views the 2D export would draw now, for picking dimensions on them (forum, Lofo 628562). */
+  onLoadDrawingViews?: () => Promise<DrawingDimensionSource>;
+  /** Changes when what the export draws changes: the dimension window draws the views again. */
+  drawingSourceKey?: unknown;
   onExportImage: (exportName: string, options: ViewImageOptions, destination?: ExportDestination) => void;
   sharedProjectsEnabled: boolean;
   /** The app that frames the editor, once it has said who it is (Discussion #2144): a target next to the download. */
@@ -184,6 +196,9 @@ export function TopActionPanel({
     setDrawingInfo(next);
     writeDesignDrawingInfo(drawingProjectId, next);
   };
+  // The window to put dimensions of one's own on the drawing; they belong to the design like the number.
+  const [dimensionsOpen, setDimensionsOpen] = useState(false);
+  const dimensionCount = drawingInfo.dimensions?.length ?? 0;
   const [svgView, setSvgView] = useState<SvgExportView>("silhouette");
   const [dxfView, setDxfView] = useState<DxfExportView>("silhouette");
   // Stencil bridges for the parts a cut would let fall out (the middle of an "o"): off unless asked for.
@@ -377,6 +392,7 @@ export function TopActionPanel({
   // The STL or 3MF file the design writes into while that format is chosen, and with it "Save as…". A ZIP of plates is a download.
   const linkedSlicerFormat = (exportFormat === "stl" || exportFormat === "3mf") && writtenExtension === exportFormat ? exportFormat : null;
   const linkedFileName = linkedSlicerFormat ? linkedFileNames?.[linkedSlicerFormat] ?? null : null;
+  const linkedRequestedName = linkedSlicerFormat ? linkedRequestedNames?.[linkedSlicerFormat] ?? null : null;
   const sendsToHost = sendTarget !== null && writtenExtension !== null && hostAcceptsFile(sendTarget, `file.${writtenExtension}`);
   const runSelectedExport = (destination: ExportDestination = "download") => {
     if (drawingExporting || stepExporting || lylExporting || fileExporting) return;
@@ -658,6 +674,25 @@ export function TopActionPanel({
                 </label>
                 <p className="export-drawing-info-hint">{t("export.drawing.infoHint")}</p>
               </div>
+              {onLoadDrawingViews ? (
+                <div className="export-drawing-dimensions" data-help-section="drawingExport">
+                  <button type="button" className="export-shared-button" data-testid="drawing-dimensions-open" disabled={shapeCount === 0} onClick={() => setDimensionsOpen(true)}>
+                    {t("export.drawing.dimensions")}
+                  </button>
+                  <span className="export-drawing-info-hint">
+                    {dimensionCount ? t("export.drawing.dimensionsCount", { count: dimensionCount }) : t("export.drawing.dimensionsHint")}
+                  </span>
+                </div>
+              ) : null}
+              {dimensionsOpen && onLoadDrawingViews ? (
+                <DrawingDimensionsWindow
+                  load={onLoadDrawingViews}
+                  sourceKey={drawingSourceKey}
+                  dimensions={drawingInfo.dimensions ?? []}
+                  onChange={(dimensions) => changeDrawingInfo({ dimensions })}
+                  onClose={() => setDimensionsOpen(false)}
+                />
+              ) : null}
             </section>
           ) : null}
 
@@ -764,7 +799,22 @@ export function TopActionPanel({
                   {plateScope.plates.map((label, index) => <option key={index} value={String(index)}>{label}</option>)}
                 </select>
               </label>
-              <p className="export-plate-scope-hint">{t("export.platesHint")}</p>
+              <p className="export-plate-scope-hint">{t("export.platesHint")}{exportFormat === "3mf" ? ` ${t("export.platesArrange")}` : ""}</p>
+            </section>
+          ) : null}
+
+          {keepOverlaps && (exportFormat === "stl" || exportFormat === "3mf" || exportFormat === "obj") ? (
+            <section className="export-setting-section export-keep-overlaps">
+              <label className="import-option">
+                <input
+                  type="checkbox"
+                  checked={keepOverlaps.value}
+                  data-testid="export-keep-overlaps"
+                  onChange={(event) => keepOverlaps.onChange(event.currentTarget.checked)}
+                />
+                <span>{t("export.keepOverlaps")}</span>
+              </label>
+              <p className="export-plate-scope-hint">{t("export.keepOverlapsHint")}</p>
             </section>
           ) : null}
 
@@ -956,7 +1006,7 @@ export function TopActionPanel({
 
           <footer className="export-dialog-footer">
             {linkedSlicerFormat && linkedFileName ? (
-              exportNameAsksForNewFile(exportName, projectName, linkedFileName, linkedSlicerFormat)
+              exportNameAsksForNewFile(exportName, projectName, linkedFileName, linkedSlicerFormat, linkedRequestedName)
                 ? <span className="export-linked-file" title={exportName}>{t("export.stlNewFile", { name: projectExportFileName(exportNameWithoutEnding(exportName, linkedSlicerFormat), linkedSlicerFormat) })}</span>
                 : <span className="export-linked-file" title={linkedFileName}>{t("export.stlLinkedFile", { name: linkedFileName })}</span>
             ) : null}

@@ -6,8 +6,7 @@ import type { ManifoldToplevel } from "manifold-3d";
 import { FilePlus2, LoaderCircle, Monitor, Trash2, Type, X } from "lucide-react";
 import { MovableToolPanel } from "@/components/workplane/MovableToolPanel";
 import { GuideHelpLink } from "@/components/GuideHelpLink";
-import { CustomFontError, typefaceFromFontFile, type CustomTypeface } from "@/lib/customFonts";
-import { deleteStoredCustomFont, onStoredCustomFontsChanged, storeCustomFont, storedCustomFonts } from "@/lib/customFontStore";
+import { deleteStoredCustomFont, onStoredCustomFontsChanged, storedCustomFonts } from "@/lib/customFontStore";
 import { t } from "@/lib/i18n";
 import { listSystemFonts, systemFontsNeedHttps, systemFontsSupported, SystemFontsDeniedError, type SystemFont } from "@/lib/systemFonts";
 import { customFontList, onCustomFontsChanged } from "@/lib/textFonts";
@@ -16,18 +15,8 @@ import { useLanguage } from "@/lib/useLanguage";
 /** Shown at once from a long list of installed fonts; the search narrows the rest. */
 const SYSTEM_FONTS_SHOWN = 150;
 
-/** Why a font could not be added, in the editor's words. */
-export function customFontErrorMessage(error: unknown) {
-  if (error instanceof CustomFontError) return t(`font.error.${error.message}` as Parameters<typeof t>[0]);
-  return t("font.error.generic", { message: error instanceof Error ? error.message : String(error) });
-}
-
-/** Reads a font file and keeps it in this browser; the typeface it became. */
-export async function addCustomFontFile(bytes: ArrayBuffer, fileName: string, loadRuntime: () => Promise<ManifoldToplevel>): Promise<CustomTypeface> {
-  const typeface = await typefaceFromFontFile(bytes, fileName, await loadRuntime());
-  await storeCustomFont(typeface);
-  return typeface;
-}
+export { customFontErrorMessage, addCustomFontFile } from "@/lib/customFontFile";
+import { customFontErrorMessage, addCustomFontFile } from "@/lib/customFontFile";
 
 /**
  * Fonts of one's own for the text shape: a font file from disk, or - in Chrome and Edge - a font
@@ -73,8 +62,7 @@ export function FontManagerPanel({
       if (!event.dataTransfer.files.length) return;
       event.preventDefault();
       setDropping(false);
-      const file = event.dataTransfer.files[0];
-      void add(async () => ({ bytes: await file.arrayBuffer(), name: file.name }));
+      void addFiles(Array.from(event.dataTransfer.files));
     },
   };
 
@@ -92,21 +80,37 @@ export function FontManagerPanel({
     };
   }, []);
 
-  const add = async (read: () => Promise<{ bytes: ArrayBuffer; name: string }>) => {
+  /** Adds one font; `several` leaves the text alone and an earlier file's error standing. Its id, or null. */
+  const add = async (read: () => Promise<{ bytes: ArrayBuffer; name: string }>, several = false) => {
     setBusy(true);
-    setError(null);
+    if (!several) setError(null);
     try {
       const { bytes, name } = await read();
       const typeface = await addCustomFontFile(bytes, name, loadRuntime);
       setFonts(customFontList());
       setStoredIds((current) => new Set([...current, typeface.id]));
       onNotice(t("font.added", { name: typeface.name }));
-      if (canApply) onUse(typeface.id);
+      if (canApply && !several) onUse(typeface.id);
+      return typeface.id;
     } catch (caught) {
       setError(customFontErrorMessage(caught));
+      return null;
     } finally {
       setBusy(false);
     }
+  };
+
+  // Several files at once, one after the other: before, only the first of them was added (Antigravity, round 21).
+  // A selected text gets the last one that could be read.
+  const addFiles = async (files: readonly File[]) => {
+    if (files.length === 1) {
+      await add(async () => ({ bytes: await files[0].arrayBuffer(), name: files[0].name }));
+      return;
+    }
+    setError(null);
+    let last: string | null = null;
+    for (const file of files) last = (await add(async () => ({ bytes: await file.arrayBuffer(), name: file.name }), true)) ?? last;
+    if (canApply && last) onUse(last);
   };
 
   const openSystemFonts = async () => {
@@ -145,11 +149,12 @@ export function FontManagerPanel({
             id="font-manager-file"
             type="file"
             hidden
+            multiple
             accept=".ttf,.otf,.woff,font/ttf,font/otf,font/woff,application/font-sfnt"
             onChange={(event) => {
-              const file = event.currentTarget.files?.[0];
+              const files = Array.from(event.currentTarget.files ?? []);
               event.currentTarget.value = "";
-              if (file) void add(async () => ({ bytes: await file.arrayBuffer(), name: file.name }));
+              if (files.length > 0) void addFiles(files);
             }}
           />
           <button type="button" disabled={busy} onClick={() => fileInputRef.current?.click()}>

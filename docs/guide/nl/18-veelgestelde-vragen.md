@@ -16,7 +16,7 @@ Meer: [Waar je ontwerpen staan](chapter:bestanden-en-opslaan#waar-je-ontwerpen-s
 
 ### Mijn ontwerpen zijn weg. Wat is er gebeurd?
 
-Ontwerpen staan in één browser op één computer. Ze zijn weg als de browsergegevens van de pagina zijn gewist, en ze verschijnen niet in een andere browser of op een andere computer. Safari op Mac, iPhone en iPad wist de gegevens van een pagina na zeven dagen zonder bezoek, tenzij layerling als app is geïnstalleerd. Heb je een back-up, dan haalt {{ui:dashboard.restoreBackup}} op de startpagina de ontwerpen terug, met hun mappen en afbeeldingen.
+Ontwerpen staan in één browser op één computer. Ze zijn weg als de browsergegevens van de pagina zijn gewist, en ze verschijnen niet in een andere browser of op een andere computer. Safari op Mac, iPhone en iPad wist de gegevens van een pagina na zeven dagen zonder bezoek, tenzij layerling als app is geïnstalleerd. Heb je een back-up, dan haalt {{ui:dashboard.restoreBackup}} op de startpagina de ontwerpen terug, met hun mappen en afbeeldingen. Staat de kaart van een ontwerp er nog, maar is de inhoud weg, dan opent layerling het niet leeg, zodat er niets overheen wordt opgeslagen; haal het terug met {{ui:dashboard.restoreBackup}} of {{ui:backups.title}}. Zijn ontwerpen hun inhoud kwijt, dan noemt {{ui:dashboard.backupAll}} ze vóór de back-up, en de back-upmap blijft zoals hij is, zodat een oudere back-up die ze nog bevat niet wordt overschreven.
 
 Meer: [Jouw ontwerpen, jouw back-up](chapter:bestanden-en-opslaan#jouw-ontwerpen-jouw-back-up)
 
@@ -26,6 +26,18 @@ Meer: [Jouw ontwerpen, jouw back-up](chapter:bestanden-en-opslaan#jouw-ontwerpen
 
 Meer: [Eerdere versies](chapter:bestanden-en-opslaan#eerdere-versies)
 
+### Hoe maak ik op een iPhone of iPad een back-up in een map?
+
+Op iPhone en iPad geeft {{ui:dashboard.backupAll}} het ZIP-bestand aan het deelmenu. Kies daar 'Bewaar in Bestanden' en een map, bijvoorbeeld op de iPad of in iCloud Drive. Duurt het inpakken langer, dan opent pas een tik op {{ui:status.backupShareNow}} in de melding het menu, want Safari wil daarvoor een verse tik. Sluit je het menu zonder te bewaren, dan biedt de melding {{ui:status.saveAsDownload}} aan. Als download vraagt Safari of je het bestand 'op layerling.com' wilt downloaden; bedoeld is: van layerling.com.
+
+Meer: [Back-up maken en doorgeven](chapter:bestanden-en-opslaan#back-up-maken-en-doorgeven)
+
+### Bestanden uit Dropbox ontbreken in layerling op een iPad. Wat nu?
+
+layerling ziet alleen wat de app Bestanden toont, want het bestandsvenster op een iPad is dat van het systeem. Ontbreken daar mappen of bestanden terwijl de Dropbox-app ze wel toont, open dan Dropbox op de iPad, ga naar Account → Settings → Files en kies “Convert all to classic integration”. Open daarna Bestanden en kijk nog eens naar Dropbox.
+
+Meer: [Back-up maken en doorgeven](chapter:bestanden-en-opslaan#back-up-maken-en-doorgeven)
+
 ### Welke back-up-ZIP's moet ik bewaren?
 
 Elke ZIP van {{ui:dashboard.backupAll}} bevat alle ontwerpen van deze browser op dat moment, met hun mappen en je eigen vormen, dus de nieuwste alleen haalt alles terug. Oudere ZIP's heb je alleen nodig voor een ontwerp dat je sindsdien hebt verwijderd of voor een oudere stand van een ontwerp. De laatste paar en één per maand bewaren is ruim voldoende.
@@ -34,7 +46,7 @@ Meer: [Back-up maken en doorgeven](chapter:bestanden-en-opslaan#back-up-maken-en
 
 ### Hoe neem ik een ontwerp mee naar een andere computer of browser?
 
-Sla het vanuit het exportvenster op als .lyl-bestand en open dat bestand op de andere computer vanaf de startpagina. Voor alle ontwerpen tegelijk gebruik je hier {{ui:dashboard.backupAll}} en daar {{ui:dashboard.restoreBackup}}; ontwerpen die er al zijn, worden niet twee keer toegevoegd.
+Sla het vanuit het exportvenster op als .lyl-bestand en open dat bestand op de andere computer vanaf de startpagina. Voor alle ontwerpen tegelijk gebruik je hier {{ui:dashboard.backupAll}} en daar {{ui:dashboard.restoreBackup}}; ontwerpen die er al zijn, worden niet twee keer toegevoegd. Heeft de back-up een nieuwere versie van een ontwerp dat er al is, dan wordt het gevraagd: {{ui:backupDiffers.replace}} of {{ui:backupDiffers.copy}}. Zo blijven twee computers gelijk: {{ui:dashboard.backupAll}} op de ene, {{ui:dashboard.restoreBackup}} op de andere.
 
 Meer: [Back-up maken en doorgeven](chapter:bestanden-en-opslaan#back-up-maken-en-doorgeven)
 
@@ -43,6 +55,18 @@ Meer: [Back-up maken en doorgeven](chapter:bestanden-en-opslaan#back-up-maken-en
 De ontwerpen die in die browser zijn opgeslagen, worden verwijderd, net als de eerdere versies die layerling daar bewaarde. Een ZIP-bestand van {{ui:dashboard.backupAll}}, je .lyl-bestanden en een back-upmap op je schijf blijven onaangeroerd. Maak dus eerst een back-up en wis daarna.
 
 Meer: [Jouw ontwerpen, jouw back-up](chapter:bestanden-en-opslaan#jouw-ontwerpen-jouw-back-up)
+
+### Mijn instellingen blijven niet voor nieuwe ontwerpen. Wat nu?
+
+Wijzigingen in het instellingenvenster gelden voor het ontwerp dat open is. Om elk nieuw ontwerp, en elk STL- of 3MF-bestand dat je opent, ermee te laten beginnen, druk je onderaan het instellingenvenster op {{ui:workspace.makeDefault}}; de knop toont dan {{ui:workspace.defaultSaved}}. {{ui:inspector.saveDefaults}} in de eigenschappen van een vorm onthoudt alleen grootte, instellingen en kleur van dat soort vorm. Een .lyl-bestand brengt zijn eigen instellingen mee; {{ui:workspace.useMyDefault}} geeft zo'n ontwerp de jouwe. Op layerling.com staat de standaard in de opslag van de browser, dus het wissen van browsergegevens, ook bij het sluiten, haalt hem weg.
+
+Meer: [Het instellingenvenster](chapter:weergave-en-werkvlak#het-instellingenvenster)
+
+### Hoe gebruik ik onderdelen opnieuw in andere ontwerpen?
+
+Een onderdeel dat in veel ontwerpen moet komen, bewaar je bij {{ui:myShapes.title}}: selecteer het, open de vormenbibliotheek en klik op {{ui:myShapes.saveSelection}}. Daarna zet je het in elk ontwerp met een klik of door te slepen. Moeten de geselecteerde onderdelen liever een eigen ontwerp worden om iets nieuws mee te beginnen, gebruik dan {{ui:newFromSelection.command}}; het open ontwerp blijft zoals het is.
+
+Meer: [Eigen vormen](chapter:vormen#eigen-vormen), [Nieuw ontwerp uit selectie](chapter:vormen#nieuw-ontwerp-uit-selectie)
 
 ### Hoe kom ik terug bij een eerdere stand?
 
@@ -66,7 +90,7 @@ Meer: [Back-up maken en doorgeven](chapter:bestanden-en-opslaan#back-up-maken-en
 
 ### Is er een app om te downloaden?
 
-layerling installeer je vanuit de browser: het krijgt dan een eigen pictogram en venster en start zonder netwerk. Er is geen installatieprogramma om te downloaden, en het origineel staat alleen op layerling.com. **Download of start geen "layerling"-installatieprogramma van een andere website:** het komt niet van layerling en kan malware bevatten. Wil je een eigen kopie draaien, dan is er een snelstart voor Windows en een Docker-image.
+layerling installeer je vanuit de browser: het krijgt dan een eigen pictogram en venster en start zonder netwerk. Er is geen installatieprogramma om te downloaden, en er komt er ook geen voor Windows, macOS, iOS, iPadOS, Linux of een ander systeem: de browserversie draait al op bijna elk platform, voor elk systeem zou bij elke update opnieuw een versie gebouwd moeten worden, dat kost geld, en apps voor Apple-apparaten kunnen alleen op Apple-apparaten worden gebouwd. Zulke versies zouden geen voordeel opleveren in snelheid, veiligheid of anders, eerder het tegendeel: ze brengen extra ballast mee, omdat elk daarvan een eigen webserver zou moeten meeleveren. Het origineel staat alleen op layerling.com. **Download of start geen "layerling"-installatieprogramma voor welk systeem ook van een andere website:** het komt niet van layerling en kan malware bevatten. Haal layerling voor de zekerheid altijd alleen van layerling.com. Wil je een eigen kopie draaien, dan is er een snelstart voor Windows en een Docker-image.
 
 Meer: [Installeren als app](chapter:offline-en-installeren#installeren-als-app) en [Zelf draaien](chapter:offline-en-installeren#zelf-draaien)
 
@@ -93,6 +117,18 @@ Meer: [Vingers en een stylus](chapter:tablet-en-touch#vingers-en-een-stylus)
 Omdat de 3D-weergave niet hoog genoeg is voor één kolom; in twee kolommen verdwijnt geen enkele knop onder de onderrand. Grotere bedieningselementen ({{ui:workspace.toolbarSize}}) hebben meer hoogte nodig: in één kolom wil de balk een browservenster van ongeveer 1030 px hoog bij middelgrote elementen en ongeveer 1430 px bij grote. Met {{ui:workspace.measureBar}} aan is de balk drie knoppen korter en blijft hij al vanaf ongeveer 920 px (middel) of 1270 px (groot) in één kolom.
 
 Meer: [De weergavebalk](chapter:weergave-en-werkvlak#de-weergavebalk)
+
+### Mijn 3D-muis wordt niet herkend of draait verkeerd om. Wat kan ik doen?
+
+Open in Chrome of Edge de instellingen, klik onder {{ui:workspace.controls}} op {{ui:workspace.spaceMouseConnect}} en kies het apparaat; dit hoeft maar één keer. Sommige 3D-muizen vindt de browser ook als gamecontroller: layerling neemt de muis dan in gebruik zodra je de dop beweegt, zonder die klik. Een richting die verkeerd om voelt, vink je onder de knop aan; beide manieren onthouden hun vinkjes apart. De extra knoppen van de muis worden niet gebruikt.
+
+Meer: [Rondkijken](chapter:weergave-en-werkvlak#rondkijken)
+
+### Een klik op Boven van de weergavekubus draait mijn hele ontwerp rond. Waarom?
+
+Boven draait de weergave altijd zo dat de voorkant van de plaat onderaan ligt. Keek je eerst van achteren of van opzij, dan zwaait het ontwerp daarvoor rond. Wil je de weergave gedraaid houden zoals ze staat, open dan de instellingen en zet onder {{ui:workspace.appearance}} {{ui:workspace.viewCubeKeepsTurn}} aan: Boven en Onder, en de toetsen [[5]] en [[6]], kijken dan recht omlaag of omhoog en houden de draaiing, afgerond op de dichtstbijzijnde kwartslag.
+
+Meer: [Weergave: het beeld](chapter:weergave-en-werkvlak#weergave-het-beeld)
 
 ## AI
 
@@ -128,7 +164,7 @@ Meer: [Antigravity](chapter:ai-met-mcp#antigravity)
 
 ### Hoe krijgt mijn eigen kopie updates?
 
-Start je hem met de snelkoppeling "Start layerling", dan haalt hij bij elke start de nieuwste versie op, de MCP-server inbegrepen. Is hij op een andere manier gestart, bijvoorbeeld door de AI met `npm run dev`, dan blijft hij zoals hij is: start hem voortaan met de snelkoppeling, of vraag de AI om layerling bij te werken (`git pull` en `npm install`) en opnieuw te starten. Start daarna ook de AI-client opnieuw, zodat die de nieuwe tools ziet. Draait layerling nog, dan opent de snelkoppeling het alleen opnieuw: sluit eerst het venster "layerling server". Het venster dat de snelkoppeling opent, zegt of het heeft bijgewerkt of waarom het de update heeft overgeslagen, bijvoorbeeld omdat bestanden in de map zijn gewijzigd. Het zip-bestand uit de release notes heb je niet nodig.
+Start je hem met de snelkoppeling "Start layerling", dan haalt hij bij elke start de nieuwste versie op, de MCP-server inbegrepen. Is hij op een andere manier gestart, bijvoorbeeld door de AI met `npm run dev`, dan blijft hij zoals hij is: start hem voortaan met de snelkoppeling, of vraag de AI om layerling bij te werken (`git pull` en `npm install`) en opnieuw te starten. Start daarna ook de AI-client opnieuw, zodat die de nieuwe tools ziet. Draait layerling nog, dan opent de snelkoppeling het alleen opnieuw: sluit eerst het venster "layerling server". Het venster dat de snelkoppeling opent, zegt of het heeft bijgewerkt of waarom het de update heeft overgeslagen, bijvoorbeeld omdat bestanden in de map zijn gewijzigd. Wil je de versie houden zoals ze is en niet bijwerken, maak dan in de layerling-map een leeg bestand met de naam no-update.txt; verwijder het om weer updates te krijgen. Het zip-bestand uit de release notes heb je niet nodig.
 
 Meer: [Instellen](chapter:ai-met-mcp#instellen)
 
@@ -160,7 +196,7 @@ Meer: [Jouw ontwerpen, jouw back-up](chapter:bestanden-en-opslaan#jouw-ontwerpen
 
 ### Het ontwerp wordt niet opgeslagen, hoewel de opslag bijna leeg is. Wat nu?
 
-Dan is de opslag van de browser voor layerling.com beschadigd: hij weigert elke schrijfactie terwijl er ruimte is, en ontwerpen verwijderen of een update helpt niet. Bewaar eerst je ontwerpen: dit ontwerp door het als .lyl te exporteren, de andere met {{ui:dashboard.backupAll}} op de startpagina. Verwijder daarna in de instellingen van de browser de sitegegevens van layerling.com (in Chrome onder `chrome://settings/content/all`; dat geldt ook voor de geïnstalleerde app), open layerling opnieuw en haal alles terug met {{ui:dashboard.restoreBackup}}. Komt de melding terug, kijk dan hoeveel vrije ruimte er nog op de schijf is.
+Dan is de opslag van de browser voor layerling.com beschadigd: hij weigert elke schrijfactie terwijl er ruimte is, en ontwerpen verwijderen of een update helpt niet. Bewaar eerst je ontwerpen: dit ontwerp door het als .lyl te exporteren, de andere met {{ui:dashboard.backupAll}} op de startpagina. Verwijder daarna in de instellingen van de browser de sitegegevens van layerling.com (in Chrome onder `chrome://settings/content/all`; dat geldt ook voor de geïnstalleerde app), open layerling opnieuw en haal alles terug met {{ui:dashboard.restoreBackup}}. Komt de melding terug, kijk dan hoeveel vrije ruimte er nog op de schijf is. De rode melding kan met de pijl rechtsboven tot een smalle strook worden ingeklapt en via de titelbalk worden verplaatst.
 
 Meer: [Jouw ontwerpen, jouw back-up](chapter:bestanden-en-opslaan#jouw-ontwerpen-jouw-back-up)
 
@@ -222,15 +258,35 @@ Meer: [De print controleren](chapter:printen#de-print-controleren)
 
 ### Hoe importeer ik een SVG op de juiste manier?
 
-Een SVG komt binnen als schetslichaam van 4 mm hoog, en de punten ervan kun je in de schetsmodus wijzigen. Typ vóór het importeren de breedte in millimeters in het importvenster; zonder getal houdt het zijn eigen grootte. Omtrekken die zichzelf kruisen, kunnen geen massief lichaam worden; ze worden weggelaten en geteld: voeg overlappende stukken in het tekenprogramma samen, sluit de omtrekken en importeer opnieuw.
+Een SVG komt binnen als schetslichaam van 4 mm hoog, en de punten ervan kun je in de schetsmodus wijzigen. Typ vóór het importeren de breedte in millimeters in het importvenster; zonder getal houdt het zijn eigen grootte. Omtrekken die zichzelf kruisen, kunnen geen massief lichaam worden; ze worden weggelaten en geteld: voeg overlappende stukken in het tekenprogramma samen, sluit de omtrekken en importeer opnieuw. Vormen de omtrekken geen exact lichaam, dan komt de SVG binnen als mesh, en de editor meldt dat: een mesh heeft geen vulinstellingen en geen {{ui:nameTag.makeLayers}}.
 
 Meer: [Importeren](chapter:bestanden-en-opslaan#importeren)
 
+### Hoe krijg ik de omtrek of het silhouet van een SVG met meerdere kleuren?
+
+Een SVG met meerdere kleuren komt binnen als één lichaam per kleur, dus de vulling is niet voor allemaal tegelijk in te stellen. Selecteer alle delen en klik op {{ui:camera.sketchFromOutline}} in de weergavebalk: hun gezamenlijke omtrek van bovenaf wordt een nieuwe schets, en {{ui:sketch.finishSketch}} maakt er een lichaam van. In de eigenschappen laat {{ui:prop.sketchSilhouette}} de gaten weg en maakt {{ui:prop.sketchFill}} {{ui:prop.sketchFill.outside}} er een buitenlijn van. De gekleurde delen blijven zoals ze zijn.
+
+Meer: [Importeren](chapter:bestanden-en-opslaan#importeren)
+
+### Hoe maak ik een hol geïmporteerd model massief?
+
+Een model dat met een wand en een lege binnenkant is geëxporteerd, bestaat uit twee oppervlakken: de buitenste en de binnenste schil. Selecteer het en klik op {{ui:inspector.separateParts}} (ook in het menu met de rechtermuisknop): de binnenste schil wordt een eigen lichaam. Selecteer die en verwijder hem, dan blijft de buitenste schil over als massief lichaam. Een snede is niet nodig.
+
+Meer: [Onderdelen scheiden](chapter:lichamen-en-gaten#onderdelen-scheiden)
+
 ## Afrondingen en afschuiningen
+
+### Hoe rond ik de hoeken van een blok of plaat af?
+
+Voor een nieuw onderdeel neem je {{ui:shape.roundedBox}} uit {{ui:library.section.basic}} in plaats van {{ui:shape.box}}. {{ui:prop.cornerFillet}} in de eigenschappen, of de stip op het model, stelt de straal van de vier staande hoeken in, en die blijven rond als je de maat verandert. {{ui:prop.topBottomFillet}} rondt ook de randen boven en onder af; laat het op 0 voor een vlakke plaat. Bij een lichaam dat er al is: selecteer het, klik op {{ui:editor.tool.fillet}}, dan op {{ui:edge.verticalEdges}}, stel de maat in en klik op {{ui:edge.apply}}.
+
+Meer: [Randen afschuinen en afronden](chapter:randen-en-uithollen#randen-afschuinen-en-afronden)
 
 ### Waarom kan een afronding niet worden toegepast?
 
 Meestal is ze te groot voor die plek: ze zou in de aangrenzende vlakken lopen, of de rand buigt scherper dan de straal. Eén of twee millimeter minder is vaak genoeg, en bij scherpe hoeken heeft een afronding meer ruimte nodig dan haar straal doet vermoeden. Kunnen de randen niet samen worden afgerond, neem er dan minder tegelijk; de rand die in de weg zit, wordt rood getekend. {{ui:edge.findLargest}} zoekt de maat voor je.
+
+Voor buitenranden is er ook een omweg: maak een eenvoudige vorm met dezelfde omtrek en dezelfde maten, bijvoorbeeld een doos of een capsule, schuin die af of rond die af, leg hem precies over je onderdeel, selecteer beide en klik op {{ui:editor.tool.intersect}}. Alleen wat beide gemeen hebben blijft over, zodat je onderdeel dezelfde randen krijgt. Zo kun je alleen materiaal wegnemen.
 
 Meer: [Randen afschuinen en afronden](chapter:randen-en-uithollen#randen-afschuinen-en-afronden)
 
@@ -246,6 +302,12 @@ STL, OBJ en 3MF bevatten alleen driehoeken, en de randgereedschappen werken op m
 
 Meer: [Een geïmporteerde mesh exact maken](chapter:bestanden-en-opslaan#een-geimporteerde-mesh-exact-maken)
 
+### Waarom liggen de kopieën van een cirkelpatroon zo ver uit elkaar?
+
+Een cirkelpatroon draait de kopieën rond een middelpunt, en de afstand van het onderdeel tot dat middelpunt is de straal. Zonder ingesteld draaipunt is het middelpunt het midden van de plaat. Een onderdeel buiten het midden krijgt daardoor een grote cirkel. Voor een strakke ring zet je {{ui:array.centerX}} en {{ui:array.centerY}} in het patroon op de eigen positie van het onderdeel, of klik je vóór het openen van het patroon met {{ui:editor.tool.rotationPivot}} op een vlak van het onderdeel.
+
+Meer: [Patronen: rij en cirkel](chapter:selecteren-en-schikken#patronen-rij-en-cirkel)
+
 ## Groepen, gaten en maten
 
 ### Waarom worden gaten ovaal als ik een groep uitrek?
@@ -254,9 +316,27 @@ Een groep die van formaat verandert, rekt alles erin uit, alsof het op rubber ge
 
 Meer: [Een groep van formaat veranderen: gaten en kleine onderdelen behouden](chapter:lichamen-en-gaten#een-groep-van-formaat-veranderen-gaten-en-kleine-onderdelen-behouden)
 
+### Waarom blijft mijn cilinder rond als ik aan één kant trek?
+
+Een cilinder heeft één diameter, dus elke greep verandert beide zijden tegelijk, of {{ui:inspector.keepProportions}} nu aan staat of niet. Voor een ovaal selecteer je de cilinder en klik je in de eigenschappen op {{ui:inspector.makeEllipse}}: hij wordt een {{ui:shape.ellipse}}, hetzelfde lichaam, waarvan je lengte en breedte daarna los instelt. Een cilinder met een afschuining, afronding of wand, of een gedraaide of gegroepeerde, kan zo niet worden omgezet; neem daarvoor meteen de {{ui:shape.ellipse}}.
+
+Meer: [De instellingen van de vorm](chapter:vormen#de-instellingen-van-de-vorm)
+
 ### Waarom mislukt het groeperen, of waarom heeft het resultaat openingen?
 
 Óf een onderdeel is niet gesloten, en dan noemt de melding het, óf twee onderdelen raken elkaar bijna zonder elkaar echt te raken. Hef de groep op, lijn de onderdelen precies uit of verander een maat of positie een klein beetje, en groepeer opnieuw. Heel dichte meshes boven de limiet voor het snijden van geïmporteerde meshes worden helemaal niet samengevoegd.
+
+Meer: [Groeperen](chapter:lichamen-en-gaten#groeperen)
+
+### Waarom verdween een onderdeel toen ik groepeerde?
+
+In een groep snijden de gaten elk massief lichaam in die groep dat ze raken. Een onderdeel dat in een gat hoort, bijvoorbeeld een bus in een boring, wordt ook weggesneden als je alles in één keer groepeert. Haal de groep weer uit elkaar met [[Ctrl]]+[[Shift]]+[[G]], groepeer eerst het lichaam met zijn gaten, selecteer dan die groep samen met het onderdeel en groepeer opnieuw. De gaten van de eerste groep snijden dan alleen wat erin zit.
+
+Meer: [Groeperen](chapter:lichamen-en-gaten#groeperen)
+
+### Waarom kan ik een groep niet opheffen?
+
+De groep of bundel is vergrendeld, of de vorm is vergrendeld (het hangslot of schild bovenaan de instellingen licht op en naast de grepen staat een hangslot). Ontgrendel met [[Ctrl]]+[[L]] (of [[Ctrl]]+[[Shift]]+[[L]] voor de vormvergrendeling), of klik op het hangslot of schild in de instellingen of de objectenlijst; daarna werken {{ui:editor.tool.ungroup}} ([[Ctrl]]+[[Shift]]+[[G]]) en {{ui:inspector.separateParts}} weer.
 
 Meer: [Groeperen](chapter:lichamen-en-gaten#groeperen)
 
@@ -278,6 +358,30 @@ Meer: [Terugkijken: de geschiedenisweergave](chapter:selecteren-en-schikken#teru
 
 Meer: [Vormen plaatsen en aanpassen](chapter:vormen#een-vorm-toevoegen)
 
+### Hoe hoog wordt een lichaam uit een schets, en hoe verander ik dat?
+
+Er is geen aparte stap om de omtrek omhoog te trekken. {{ui:sketch.extrude}} bepaalt alleen wat er van de omtrek wordt, en {{ui:sketch.finishSketch}} bouwt het lichaam daarna 10 mm hoog. Selecteer het en pas bij de eigenschappen {{ui:prop.height}} aan, zoals bij elke andere vorm.
+
+Meer: [Er een lichaam van maken](chapter:schetsen#er-een-lichaam-van-maken)
+
+### Hoe maak ik een rand om een naam, zoals een offset in LightBurn?
+
+Selecteer de tekst en klik bovenaan in de instellingen op {{ui:nameTag.makeLayers}}: de letters blijven bovenop en daaronder liggen bredere lagen in eigen kleuren. Stel in hoe ver elke laag buiten de letters uitsteekt, haal lagen weg met **–**, vink {{ui:nameTag.noHoles}} aan voor een onderlaag zonder openingen en voeg zo nodig {{ui:nameTag.keyring}} toe. Bij andere lichamen maakt {{ui:editor.tool.offset}} met {{ui:offset.sideways}} aangevinkt alleen de omtrek groter en blijft de hoogte gelijk.
+
+Meer: [Lagen en naambordjes](chapter:tekst#lagen-en-naambordjes)
+
+### Hoe krijg ik evenveel ruimte tussen mijn onderdelen?
+
+Selecteer drie of meer onderdelen, druk op [[L]] ({{ui:editor.tool.align}}) en klik naast het middelste punt van een lijn op het bredere punt met aan beide kanten een streepje. De ruimte tussen aangrenzende randen is dan overal gelijk, ook als de onderdelen verschillend groot zijn; het eerste en het laatste blijven staan. Is de platte balk waarop ze staan ook geselecteerd en is die in die richting langer dan alle onderdelen, dan is de afstand tot zijn randen ook gelijk. Wil je één onderdeel herhalen met een afstand die je zelf intypt, gebruik dan {{ui:editor.tool.array}}.
+
+Meer: [Gelijke tussenruimte](chapter:selecteren-en-schikken#gelijke-tussenruimte)
+
+### Hoe maak ik de bodem van een uitgehold lichaam dikker dan de wanden?
+
+{{ui:editor.tool.hollow}} geeft de wanden en de bodem dezelfde dikte. Hol het lichaam eerst uit, selecteer het dan en open {{ui:faceTool.title}} in de groep {{ui:editor.section.mirrorPattern}}, klik op de binnenkant van de bodem, kies {{ui:faceTool.direction.out}}, laat {{ui:faceTool.inset}} op 0 staan en zet {{ui:faceTool.depth}} op de extra dikte, bijvoorbeeld 2 mm voor een bodem van 4 mm onder wanden van 2 mm. Klik daarna op {{ui:faceTool.apply}}. De buitenmaten blijven zoals ze zijn.
+
+Meer: [Een vlak naar buiten of naar binnen trekken](chapter:selecteren-en-schikken#een-vlak-naar-buiten-of-naar-binnen-trekken)
+
 ## Printen en exporteren
 
 ### STL, 3MF, OBJ of STEP: welke kies ik?
@@ -288,8 +392,10 @@ Meer: [Exporteren](chapter:bestanden-en-opslaan#exporteren)
 
 ### Hoe komen mijn kleuren in de slicer?
 
-Exporteer 3MF. Elk lichaam houdt zijn kleur, en een lichaam dat in meerdere kleuren is beschilderd, heeft de verf op zijn vlakken. Bambu Studio en OrcaSlicer vragen bij het openen hoe de kleuren aan je filamenten moeten worden gekoppeld. Het exportvenster toont de kleuren onder {{ui:export.colors.title}}, genummerd in de volgorde waarin de slicer er filament 1, 2, 3 … van maakt: komen kleuren in de print verwisseld uit, kijk dan welk filament elk nummer kreeg. Twee bijna gelijke kleuren worden toch twee filamenten; {{ui:export.colors.merge}} maakt er één van.
+Exporteer 3MF. Elk lichaam houdt zijn kleur, en een lichaam dat in meerdere kleuren is beschilderd, heeft de verf op zijn vlakken. Bambu Studio en OrcaSlicer vragen bij het openen hoe de kleuren aan je filamenten moeten worden gekoppeld. Elk lichaam komt binnen op het filament van zijn kleur, dat je in de slicer kunt wijzigen; bij een lichaam met meerdere kleuren zijn ook de vlakken beschilderd met hun filamenten, zodat ook OrcaSlicer en de slicers die daarop gebouwd zijn die kleuren overnemen. Het exportvenster toont de kleuren onder {{ui:export.colors.title}}, genummerd in de volgorde waarin de slicer er filament 1, 2, 3 … van maakt: komen kleuren in de print verwisseld uit, kijk dan welk filament elk nummer kreeg. Twee bijna gelijke kleuren worden toch twee filamenten; {{ui:export.colors.merge}} maakt er één van.
 Twee willekeurige andere voeg je samen onder {{ui:export.colors.combine}}: kies de kleur die verdwijnt en de kleur die het wordt. Zo verdwijnt ook een kleur die je bijna overal hebt overgeschilderd, maar waarvan de laatste spikkels toch een eigen filament werden.
+
+Neemt je slicer, bijvoorbeeld Creality Print, de kleuren van losse lichamen niet over, selecteer dan alle onderdelen, klik op {{ui:editor.tool.group}}, zet {{ui:inspector.multicolor}} aan ([[Shift+M]]) en exporteer opnieuw als 3MF.
 
 Meer: [In meerdere kleuren beschilderen](chapter:vormen#in-meerdere-kleuren-beschilderen)
 
@@ -305,7 +411,21 @@ Het onderdeel steekt over de rand van de plaat uit of is hoger dan de gekozen pr
 
 Meer: [Als iets niet past](chapter:printen#als-iets-niet-past)
 
+### Waarom zakken gaten in de zijkant van een print bovenaan door?
+
+Een liggend gat moet bovenaan overbrugd worden, en daar zakt het filament door. Een gat met een punt bovenaan voorkomt dat, omdat elke laag op de laag eronder rust. Voeg voor één gat de vorm {{ui:shape.teardrop}} toe, maak er een uitsparing van en groepeer die met het onderdeel. Open voor veel gaten {{ui:holePattern.title}} en kies bij {{ui:holePattern.form}} voor {{ui:holePattern.form.teardrop}}.
+
+Meer hierover: [Druppelgat](chapter:schroefdraad-en-mechanica#druppelgat)
+
 ## Over layerling
+
+### Hoe is layerling gebouwd, en wat kost het?
+
+layerling wordt fulltime ontwikkeld, elke dag, samen met AI-agenten. Een agent bouwt een wijziging, andere agenten bekijken die onafhankelijk, zoeken naar fouten en testen haar, en dan gaat ze terug naar de eerste om verbeterd te worden. Dat gaat in veel rondes heen en weer, en elke ronde duurt lang, omdat elke stap goed wordt gecontroleerd voordat er iets uitgaat. Modules die anderen aan layerling hebben bijgedragen gaan door precies dezelfde controles, en dat geldt ook voor meldingen en pull requests van gebruikers: de AI werkt aan alles.
+
+layerling is gratis, heeft geen account nodig en blijft gratis. Maken is wel niet gratis: de AI-agenten erachter kosten elke maand veel geld, en layerling is een fulltime baan die ook een inkomen moet opleveren. Een [kleine bijdrage](support:) helpt om dat allemaal te betalen: het AI-werk, de server en de tijd van de ontwikkelaar.
+
+Meer: [Zelf draaien](chapter:offline-en-installeren#zelf-draaien)
 
 ### Is layerling gratis, en mag ik verkopen wat ik ermee ontwerp?
 
@@ -320,3 +440,9 @@ Meer: [Zelf draaien](chapter:offline-en-installeren#zelf-draaien)
 {{ui:editor.bugReport}} in de voettekst slaat een ZIP-bestand op met het ontwerp en een korte tekst over de versie en de browser; er staat niets persoonlijks in. Voeg het toe op het forum of in de discussies op GitHub. Vragen en wensen zijn op beide plekken welkom.
 
 Meer: [Een fout melden](chapter:bestanden-en-opslaan#een-fout-melden) en [Hulp en feedback](chapter:offline-en-installeren#hulp-en-feedback)
+
+### Waar kan ik het logo van layerling downloaden?
+
+Het beeldmerk, het woordmerk voor lichte en donkere achtergronden en het app-pictogram staan als SVG, transparante PNG en als één ZIP-archief op de [logopagina](/logos.html?lang=nl). Gebruik ze gerust in video's, uitleg, artikelen of forumberichten over layerling.
+
+Meer: [Hulp en feedback](chapter:offline-en-installeren#hulp-en-feedback)

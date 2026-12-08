@@ -39,7 +39,39 @@ Arrasta o cubo para rodar a vista, tal como ao arrastar com o botão direito do 
 
 ### A barra de vistas
 
-Na margem esquerda existe uma barra estreita. De cima para baixo:
+Na margem esquerda há uma barra estreita. Todos os seus botões, de cima para baixo, num relance; o botão acima da tabela imprime a tabela numa folha para ter junto ao computador, ou guarda-a como PDF:
+
+{{print-table}}
+
+| | Botão | O que faz | Tecla |
+|---|---|---|---|
+| {{icon:house}} | {{ui:camera.home}} | Toda a cena à vista | [[Home]] |
+| {{icon:crosshair}} | {{ui:camera.focusSelection}} | Aproxima da seleção; sem seleção, toda a cena | [[F]] |
+| {{icon:plus}} | {{ui:camera.zoomIn}} | Aproxima um passo | [[+]] |
+| {{icon:minus}} | {{ui:camera.zoomOut}} | Afasta um passo | [[−]] |
+| {{icon:rotate-3d}} | {{ui:camera.touchRotate}} | Um dedo roda a vista, também sobre uma forma (só ecrãs táteis) |  |
+| {{icon:pointer}} | {{ui:camera.touchHandles.all}} | Que pegas um dedo alcança: todas, mover, tamanho, rodar ou nenhuma (só ecrãs táteis) |  |
+| {{icon:cuboid}} | {{ui:camera.orthographic}} | Vista plana sem perspetiva, ou de volta | [[O]] |
+| {{icon:picture-in-picture-2}} | {{ui:camera.secondView}} | Uma segunda vista numa janela própria |  |
+| {{icon:ViewScrollbarsIcon}} | {{ui:camera.showScrollbars}} | Barras de deslocamento que deslizam a vista |  |
+| {{icon:GridEyeIcon}} | {{ui:camera.hideWorkplane}} | Esconde a placa e a grelha, para ver por baixo |  |
+| {{icon:sliders-vertical}} | {{ui:detail.title}} | Quanto se desenha à volta do modelo: notas, cotas, grelha e mais | [[V]] premida mostra tudo |
+| {{icon:panels-top-left}} | {{ui:camera.placeWorkplane}} | Põe o plano de trabalho numa face | [[W]] |
+| {{icon:square-dashed-mouse-pointer}} | {{ui:camera.sketchFromFace}} | Um esboço do contorno de uma face em que clica |  |
+| {{icon:scan}} | {{ui:camera.sketchFromOutline}} | Um esboço do contorno da seleção |  |
+| {{icon:scan-eye}} | {{ui:camera.lookOntoWorkplane}} | Vira a vista de frente para o plano de trabalho | [[P]] |
+| {{icon:eye}} | {{ui:camera.hideFaceWorkplane}} | Esconde o plano de trabalho numa face (só enquanto está numa) |  |
+| {{icon:arrow-down-to-line}} | {{ui:camera.resetWorkplane}} | Devolve o plano de trabalho à placa base (só enquanto está numa face) | [[Alt]]+[[W]] |
+| {{icon:slice}} | {{ui:camera.sectionView}} | Abre a vista em corte para ver por dentro |  |
+| {{icon:ruler-dimension-line}} | {{ui:camera.tapeTools}} | Mede entre pontos e arestas |  |
+| {{icon:FramingSquareIcon}} | {{ui:camera.cornerRulerTool}} | Encosta um esquadro com escala a um canto |  |
+| {{icon:ProtractorIcon}} | {{ui:camera.protractor}} | Mede um ângulo entre pontos ou faces |  |
+| {{icon:ToolbarNoteIcon}} | {{ui:editor.tool.note}} | Coloca uma nota no desenho | [[N]] |
+| {{icon:eye}} | {{ui:visibility.notes}} | Mostra ou esconde as notas e os pontos de referência | [[Shift]]+[[N]] |
+
+Alguns botões só aparecem onde podem ser usados: os dois para dedos num ecrã tátil, a segunda vista num computador, e o olho e a seta do plano de trabalho enquanto está numa face. Com {{ui:workspace.measureBar}} ligado, a fita métrica, o esquadro, o transferidor e a vista em corte ficam numa barra própria.
+
+Com mais pormenor:
 
 - {{ui:camera.home}} volta a enquadrar toda a cena. O atalho é [[Home]]; [[F]] faz o mesmo quando não há nada selecionado.
 - {{ui:camera.focusSelection}} enquadra a seleção ([[F]] ou [[Shift]]+[[F]]); sem nada selecionado, enquadra toda a cena, tal como [[F]].
@@ -129,12 +161,13 @@ Quando um projeto contém mais peças do que cabem numa única base de impressã
 - Um novo esboço sobre a base também começa na base ativa: a área de esboço mostra essa base e os sólidos que contém, e o sólido concluído fica colocado nela.
 - {{ui:plates.moveLeft}} e {{ui:plates.moveRight}} alteram a ordem das bases, levando os respetivos sólidos consigo. {{ui:plates.remove}} remove a base ativa; os seus sólidos passam para a primeira base, mantendo a posição relativa.
 - {{ui:plates.arrange}} distribui os sólidos selecionados, ou todos os sólidos, por filas nas bases, começando pelos maiores e deixando 5 mm entre eles. Acrescenta bases conforme necessário. Um sólido maior do que uma base permanece onde está.
+  Uma seleção começa na base onde está, ou na base ativa quando ocupa várias, e continua nas bases seguintes, nunca voltando às anteriores; o que não encontrar espaço permanece onde está.
 - {{ui:plates.perRow}}, a lista ao lado, define quantas bases ficam numa fila: oito bases podem ficar em duas filas de quatro. A fila seguinte fica à frente e os sólidos movem-se com a sua base. Anular reverte só o movimento dos sólidos, não as filas; essas mudam-se na lista.
 - {{ui:plates.export}} grava a base ativa como 3MF com um clique, com o nome da base e seja qual for a seleção. [[Shift]] e um clique abre a janela de exportação com essa base escolhida, para outro formato.
 - Com uma impressora selecionada, cada sólido é verificado em relação à sua própria base, e a altura de impressão é medida a partir do sólido mais baixo dessa base. Uma base com um sólido que não cabe apresenta o respetivo número a vermelho.
 - Nas propriedades, a coordenada X é medida a partir do centro da base a que o sólido pertence.
 
-A janela de exportação passa a disponibilizar {{ui:export.plates}}: todas as bases num único ficheiro, lado a lado como no projeto; um ficheiro por base, reunidos num ZIP (STL, 3MF e OBJ); ou uma única base, colocada na posição da primeira. Um programa de preparação da impressão abre cada ficheiro como uma única base. Por isso, para imprimir as bases uma após outra, escolhe um ficheiro por base. Mover sólidos entre bases e organizá-los são ações que podem ser anuladas; adicionar, nomear, reordenar e remover bases são alterações guardadas com o projeto, mas não podem ser anuladas.
+A janela de exportação passa a disponibilizar {{ui:export.plates}}: todas as bases num único ficheiro, lado a lado como no projeto; um ficheiro por base, reunidos num ZIP (STL, 3MF e OBJ); ou uma única base, colocada na posição da primeira. Um programa de preparação da impressão abre cada ficheiro como uma única base. Por isso, para imprimir as bases uma após outra, escolhe um ficheiro por base. No OrcaSlicer, “Organizar” num 3MF com todas as bases coloca um em cada base os sólidos que não cabem juntos numa só. Mover sólidos entre bases e organizá-los são ações que podem ser anuladas; adicionar, nomear, reordenar e remover bases são alterações guardadas com o projeto, mas não podem ser anuladas.
 
 ## Grelha e ajuste
 
@@ -150,7 +183,7 @@ Um clique breve com o botão do meio, sem mover o rato, abre o menu do passo de 
 
 A roda dentada na barra de título ({{ui:editor.workspaceSettings}}) abre as definições. À esquerda existem nove áreas: {{ui:workspace.appearance}}, {{ui:workspace.controls}}, {{ui:workspace.output}}, {{ui:workspace.ribbon}}, {{ui:workspace.measurement}}, {{ui:workspace.workplane}}, {{ui:workspace.shapeDefaults}}, {{ui:workspace.history}} e {{ui:backups.settingsTitle}}. As alterações têm efeito imediato.
 
-{{ui:workspace.makeDefault}}, na parte inferior, guarda as definições atuais como predefinições para novos projetos. Um ficheiro que abras traz as suas próprias definições; {{ui:workspace.useMyDefault}}, ao lado, aplica as cores, a grelha e as restantes definições que guardaste ao projeto aberto, mantendo as unidades desse projeto. Se as tuas predefinições incluírem uma impressora, esta também é aplicada, juntamente com as dimensões da respetiva base; caso contrário, o projeto mantém a base e a impressora atuais. {{ui:workspace.close}}, no canto superior direito, fecha a janela. As secções seguintes explicam cada uma das definições.
+{{ui:workspace.makeDefault}}, na parte inferior, guarda as definições atuais como predefinições para novos projetos. Um ficheiro que abras traz as suas próprias definições; {{ui:workspace.useMyDefault}}, ao lado, aplica as cores, a grelha e as restantes definições que guardaste ao projeto aberto, mantendo as unidades desse projeto. Se as tuas predefinições incluírem uma impressora, esta também é aplicada, juntamente com as dimensões da respetiva base; caso contrário, o projeto mantém a base e a impressora atuais. {{ui:workspace.close}}, no canto superior direito, fecha a janela. As secções seguintes explicam cada uma das definições. Na página inicial, {{ui:dashboard.settings}} no topo abre a mesma janela sem um projeto: aí cada alteração vai diretamente para a tua predefinição para novos projetos, e os botões que levam definições entre um projeto e a predefinição não aparecem. As áreas que pertencem a este navegador, como {{ui:backups.settingsTitle}}, são iguais nos dois casos.
 
 {{ui:profiles.title}}, por cima, guardam vários conjuntos de definições, por exemplo um por impressora. {{ui:profiles.save}} guarda as definições da janela com um nome, até doze neste navegador; {{ui:profiles.apply}} aplica-as ao projeto aberto como {{ui:workspace.useMyDefault}}, incluindo a impressora com a sua base e o passo de ajuste. O ficheiro de definições leva-os consigo.
 
@@ -174,7 +207,9 @@ A roda dentada na barra de título ({{ui:editor.workspaceSettings}}) abre as def
 
 Os comandos retirados continuam disponíveis na pesquisa de comandos ([[Ctrl]]+[[K]]) e através dos respetivos atalhos de teclado. As setas junto a um grupo movem-no para cima ou para baixo na lista, alterando a sua posição na faixa de ferramentas; {{ui:workspace.ribbonResetOrder}} repõe a ordem inicial. As setas junto a um botão alteram a sua posição dentro do grupo da mesma forma. O grupo de ajuda permanece sempre disponível. O grupo de formas pode ser movido e ocultado como qualquer outro; o respetivo painel continua a poder ser aberto pela pesquisa de comandos. Estas escolhas são guardadas neste navegador e incluídas no ficheiro de {{ui:workspace.exportSettings}}. Aplicam-se ao editor 3D; o modo de esboço tem a sua própria barra. Aí, {{ui:editor.group.clipboard}} e {{ui:editor.group.history}} ficam à frente, desde que estejam antes de {{ui:editor.group.shapes}} na faixa 3D; movidos para depois de {{ui:editor.group.shapes}}, ficam depois de {{ui:sketch.group.select}}.
 
-{{ui:workspace.ribbonFold}}, por baixo de {{ui:workspace.ribbonGroupShown}} na lista de um grupo, define o comportamento desse grupo quando não há espaço na janela para apresentar todos. {{ui:workspace.ribbonFoldAuto}} é a opção inicial: os grupos menos usados recolhem primeiro. {{ui:workspace.ribbonFoldAlways}} mantém o grupo recolhido num único botão, mesmo numa janela larga, para ocupar pouco espaço e continuar acessível. {{ui:workspace.ribbonFoldKeep}} só permite que o grupo recolha depois de todos os outros. {{ui:workspace.ribbonResetOrder}} também repõe esta escolha. {{ui:editor.section.mirrorPattern}}, {{ui:editor.section.splitShape}}, {{ui:editor.section.edgesWalls}} e {{ui:editor.section.surface}} são quatro grupos independentes: cada um pode ser movido, recolhido ou ocultado individualmente.
+{{ui:workspace.ribbonFold}}, por baixo de {{ui:workspace.ribbonGroupShown}} na lista de um grupo, define o comportamento desse grupo quando não há espaço na janela para apresentar todos. {{ui:workspace.ribbonFoldAuto}} é a opção inicial: os grupos menos usados recolhem primeiro. {{ui:workspace.ribbonFoldAlways}} mantém o grupo recolhido num único botão, mesmo numa janela larga, para ocupar pouco espaço e continuar acessível. {{ui:workspace.ribbonFoldKeep}} só permite que o grupo recolha depois de todos os outros. {{ui:workspace.ribbonResetOrder}} também repõe esta escolha. {{ui:editor.section.mirrorPattern}}, {{ui:editor.section.splitShape}}, {{ui:editor.section.edgesWalls}} e {{ui:editor.section.surface}} são quatro grupos independentes: cada um pode ser movido, recolhido ou ocultado individualmente. {{ui:workspace.ribbonFoldAll}}, no topo da lista, recolhe todos os grupos de uma vez, assim a faixa de ferramentas fica curta e cada grupo abre sob o rato; {{ui:workspace.ribbonUnfoldAll}} desfaz isso.
+
+{{ui:favorites.title}} junta num só lugar as ferramentas que mais usa, de qualquer grupo. Clique com o botão direito num botão da faixa de ferramentas ou numa forma da biblioteca e escolha {{ui:favorites.add}}; num tablet, mantenha-o premido um momento. A estrela ao lado de um botão na lista acima faz o mesmo. Os favoritos formam um grupo próprio ao lado de {{ui:editor.group.file}}. Arraste o nome para baixo, para a vista, e eles flutuam sobre a vista numa barra como a barra de medição: o primeiro botão recolhe-a, arrastar esse botão move-a e, largada sobre a faixa, volta para lá. A pega no canto inferior direito define quantos botões ficam lado a lado, de uma coluna a uma linha. Arraste um favorito para cima de outro para mudar a ordem (num tablet, mantenha-o premido um momento e depois mova-o), ou clique nele com o botão direito. Um favorito fica mesmo que retire o botão do seu próprio grupo. Tudo fica neste navegador e vai no ficheiro de {{ui:workspace.exportSettings}}.
 
 ### Aspeto: modo rápido
 
@@ -240,6 +275,8 @@ A vista de esboço tem as suas próprias cores: {{ui:workspace.sketchBackground}
 
 {{ui:workspace.viewBarOpensOnHover}} abre uma barra de vistas recolhida enquanto o ponteiro está sobre a respetiva seta. A barra volta a recolher pouco depois de o ponteiro sair, exceto se uma das suas ferramentas estiver em utilização. Clicar na seta enquanto a barra está aberta desta forma mantém-na aberta. Este comportamento aplica-se apenas ao rato; num ecrã tátil, um toque abre a barra da forma habitual.
 
+{{ui:workspace.showHoverHints}} mostra as pequenas etiquetas que surgem quando o rato fica parado sobre um botão, uma pega ou uma seta. Desligadas, não aparecem em lado nenhum; os pontos de interrogação e a pesquisa de comandos ([[Ctrl]]+[[K]]) continuam a explicar as ferramentas. Com elas desligadas, {{ui:workspace.hoverHintsOffOnWorkplaneOnly}} logo abaixo mantém as dicas na faixa de ferramentas, na barra de vista e nas janelas e retira-as só sobre a vista 3D e o esboço.
+
 {{ui:workspace.showStepNotices}} apresenta, após um passo como uma união, uma mensagem breve junto ao cubo de vistas que indica a ação realizada e disponibiliza {{ui:shortcuts.undo}}. Se desativares esta opção, estas mensagens deixam de aparecer; as que pedem uma ação ou indicam um problema continuam a ser apresentadas. {{ui:editor.tool.undo}}, na faixa de ferramentas, continua a indicar o nome do passo ao passares o ponteiro sobre o botão.
 
 {{ui:workspace.viewCubeKeepsTurn}}: um clique em Cima ou Baixo do cubo de vista, ou as teclas 5 e 6, olha a direito para baixo ou para cima e mantém a vista rodada como está, arredondada ao quarto de volta mais próximo. Se olhavas para a base pela direita, o lado direito fica em baixo. Desligado, como ao início, a frente fica sempre em baixo.
@@ -284,7 +321,7 @@ Se a grelha tiver desaparecido, por exemplo porque lhe foi atribuída a mesma co
 
 ### Predefinições das formas
 
-Em {{ui:workspace.shapeDefaults}}, escolhes uma forma através de {{ui:workspace.shape}} e defines as dimensões com que é criada: largura, comprimento e altura. {{ui:workspace.useAppDefaults}} repõe os valores iniciais da aplicação para essa forma. As formas com definições específicas apresentam-nas em {{ui:workspace.shapeDetails}}.
+Em {{ui:workspace.shapeDefaults}}, escolhes uma forma através de {{ui:workspace.shape}} e defines como é criada: cor, largura, comprimento e altura. A cor é a mesma que {{ui:inspector.saveDefaults}} guarda nas propriedades da forma. {{ui:workspace.useAppDefaults}} repõe os valores iniciais da aplicação para essa forma. As formas com definições específicas apresentam-nas em {{ui:workspace.shapeDetails}}.
 
 Os valores aplicam-se às novas formas, não às que já estão na base. {{ui:workspace.customLimit}} permite definir um limite máximo personalizado para as dimensões que os controlos e as propriedades podem atribuir à forma; se o campo ficar vazio, mantêm-se os limites habituais.
 

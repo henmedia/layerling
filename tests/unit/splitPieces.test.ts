@@ -1,7 +1,7 @@
 import { pathToFileURL } from "node:url";
 import path from "node:path";
 import { beforeAll, describe, expect, it } from "vitest";
-import { mergeSplitConnectorPreviews, splitShapeIfCrossed, splitShapesByPlane, splitShapesIntoPieces } from "@/lib/editorBooleans";
+import { mergeSplitConnectorPreviews, splitShapeIfCrossed, splitShapesByPlane, splitShapesIntoPieces, withConnectorsNote } from "@/lib/editorBooleans";
 import { setManifoldAssetBase } from "@/lib/editorMeshCore";
 import { clampSplitPieces, modelSplitPieces, splitPiecePositions } from "@/lib/modelSplit";
 import { NO_CONNECTORS, normalizeSplitConnectorOptions, splitConnectorDefaults, type SplitConnectorOptions } from "@/lib/splitConnectors";
@@ -94,5 +94,15 @@ describe("Split into more pieces", () => {
     expect(merged.tally).toMatchObject({ placed: 5, faces: 2, tooSmall: 1 });
     expect(merged.points).toEqual([[0, 30, 0], [0, 60, 0]]);
     expect(merged.holes).toBe(1);
+  });
+
+  it("speaks of the pieces, not of two halves, in the status after a split into more", () => {
+    const tally = { ...NO_CONNECTORS, placed: 4, faces: 2 };
+    expect(withConnectorsNote("Split", "dowels", tally, undefined, true)).toBe("Split. 4 dowels stand beside the pieces, to print with them.");
+    expect(withConnectorsNote("Split", "dowels", tally)).toBe("Split. 4 dowels stand beside the halves, to print with them.");
+    expect(withConnectorsNote("Split", "plugs", tally, undefined, true)).toBe("Split. 4 plugs line the pieces up.");
+    expect(withConnectorsNote("Split", "dovetail", { ...tally, placed: 1 }, undefined, true)).toContain("holds two pieces together");
+    expect(withConnectorsNote("Split", "lip", { ...tally, placed: 0 }, undefined, true)).toBe("Split. No lip fit on the cut faces, so the parts were split without.");
+    expect(withConnectorsNote("Split", "dowels", tally, 11, true)).toContain("pieces of 1.75 mm filament");
   });
 });

@@ -39,7 +39,39 @@ Ziehst du am Würfel, drehst du die Ansicht, genau wie beim Ziehen mit der recht
 
 ### Die Ansichtsleiste
 
-Am linken Rand liegt eine schmale Leiste. Von oben nach unten:
+Am linken Rand liegt eine schmale Leiste. Alle ihre Knöpfe von oben nach unten auf einen Blick; der Knopf über der Tabelle druckt die Tabelle auf ein Blatt, das neben dem Rechner liegen kann, oder speichert sie als PDF:
+
+{{print-table}}
+
+| | Knopf | Was er tut | Taste |
+|---|---|---|---|
+| {{icon:house}} | {{ui:camera.home}} | Die ganze Szene ins Bild | [[Pos1]] |
+| {{icon:crosshair}} | {{ui:camera.focusSelection}} | Zoomt auf die Auswahl; ohne Auswahl die ganze Szene | [[F]] |
+| {{icon:plus}} | {{ui:camera.zoomIn}} | Zoomt einen Schritt hinein | [[+]] |
+| {{icon:minus}} | {{ui:camera.zoomOut}} | Zoomt einen Schritt heraus | [[−]] |
+| {{icon:rotate-3d}} | {{ui:camera.touchRotate}} | Ein Finger dreht die Ansicht, auch auf einem Körper (nur auf Touchscreens) |  |
+| {{icon:pointer}} | {{ui:camera.touchHandles.all}} | Welche Griffe ein Finger erreicht: alle, Verschieben, Größe, Drehen oder keine (nur auf Touchscreens) |  |
+| {{icon:cuboid}} | {{ui:camera.orthographic}} | Flache Ansicht ohne Perspektive, oder zurück | [[O]] |
+| {{icon:picture-in-picture-2}} | {{ui:camera.secondView}} | Eine zweite Ansicht im eigenen Fenster |  |
+| {{icon:ViewScrollbarsIcon}} | {{ui:camera.showScrollbars}} | Bildlaufleisten, die die Ansicht verschieben |  |
+| {{icon:GridEyeIcon}} | {{ui:camera.hideWorkplane}} | Blendet die Platte mit ihrem Gitter aus, um von unten zu schauen |  |
+| {{icon:sliders-vertical}} | {{ui:detail.title}} | Wie viel rund um das Modell gezeichnet wird: Notizen, Maße, Gitter und mehr | [[V]] gehalten zeigt alles |
+| {{icon:panels-top-left}} | {{ui:camera.placeWorkplane}} | Legt die Arbeitsebene auf eine Fläche | [[W]] |
+| {{icon:square-dashed-mouse-pointer}} | {{ui:camera.sketchFromFace}} | Eine Skizze aus dem Umriss einer angeklickten Fläche |  |
+| {{icon:scan}} | {{ui:camera.sketchFromOutline}} | Eine Skizze aus dem Umriss der Auswahl |  |
+| {{icon:scan-eye}} | {{ui:camera.lookOntoWorkplane}} | Dreht die Ansicht gerade auf die Arbeitsebene | [[P]] |
+| {{icon:eye}} | {{ui:camera.hideFaceWorkplane}} | Blendet die Arbeitsebene auf einer Fläche aus (nur solange sie auf einer liegt) |  |
+| {{icon:arrow-down-to-line}} | {{ui:camera.resetWorkplane}} | Legt die Arbeitsebene zurück auf die Grundplatte (nur solange sie auf einer Fläche liegt) | [[Alt]]+[[W]] |
+| {{icon:slice}} | {{ui:camera.sectionView}} | Schneidet die Ansicht auf, um hineinzuschauen |  |
+| {{icon:ruler-dimension-line}} | {{ui:camera.tapeTools}} | Misst zwischen Punkten und Kanten |  |
+| {{icon:FramingSquareIcon}} | {{ui:camera.cornerRulerTool}} | Legt einen Anschlagwinkel mit Maßstab an eine Ecke |  |
+| {{icon:ProtractorIcon}} | {{ui:camera.protractor}} | Misst einen Winkel zwischen Punkten oder Flächen |  |
+| {{icon:ToolbarNoteIcon}} | {{ui:editor.tool.note}} | Setzt eine Notiz an den Entwurf | [[N]] |
+| {{icon:eye}} | {{ui:visibility.notes}} | Zeigt oder verbirgt die Notizen und Bezugspunkte | [[Umschalt]]+[[N]] |
+
+Manche Knöpfe stehen nur da, wo sie gehen: die beiden für Finger auf einem Touchscreen, die zweite Ansicht am Computer, und das Auge und der Pfeil der Arbeitsebene, solange sie auf einer Fläche liegt. Ist {{ui:workspace.measureBar}} an, stehen Maßband, Anschlagwinkel, Winkelmesser und Schnittansicht stattdessen in einer eigenen Leiste.
+
+Genauer:
 
 - {{ui:camera.home}} holt die ganze Szene wieder ins Bild. Die Taste dazu ist [[Pos1]]; [[F]] tut es auch, wenn nichts ausgewählt ist.
 - {{ui:camera.focusSelection}} zoomt auf die Auswahl ([[F]] oder [[Umschalt]]+[[F]]); ist nichts ausgewählt, holt er wie [[F]] die ganze Szene ins Bild.
@@ -117,12 +149,13 @@ Passt ein Entwurf nicht auf eine Platte, etwa eine Dose mit Deckel und Einsätze
 - Auch eine neue Skizze auf der Platte beginnt auf der aktiven Platte: Die Skizzenfläche zeigt diese Platte mit den Körpern darauf, und der fertige Körper steht dort.
 - {{ui:plates.moveLeft}} und {{ui:plates.moveRight}} ändern die Reihenfolge, die Körper wandern mit ihrer Platte. {{ui:plates.remove}} nimmt die aktive Platte weg; ihre Körper kommen an derselben Stelle auf die erste Platte.
 - {{ui:plates.arrange}} legt die ausgewählten Körper, oder alle, Reihe für Reihe auf die Platten, die größten zuerst, 5 mm auseinander, und fügt Platten hinzu, solange sie gebraucht werden. Ein Körper, der größer als eine Platte ist, bleibt stehen.
+  Eine Auswahl beginnt auf der Platte, auf der sie steht, oder auf der aktiven Platte, wenn sie über mehrere verteilt ist, und geht auf den folgenden Platten weiter, nie zurück auf frühere; was dort keinen Platz findet, bleibt stehen.
 - {{ui:plates.perRow}}, die Liste daneben, legt fest, wie viele Platten in einer Reihe stehen: Acht Platten können in zwei Reihen zu vier stehen. Die nächste Reihe liegt davor, und die Körper wandern mit ihrer Platte. Rückgängig nimmt nur das Verschieben der Körper zurück, nicht die Reihen; stelle die Reihen deshalb in der Liste zurück.
 - {{ui:plates.export}} schreibt die aktive Platte mit einem Klick als 3MF, unter dem Namen der Platte und egal, was ausgewählt ist. [[Umschalt]] und ein Klick öffnet das Exportfenster mit dieser Platte, für ein anderes Format.
 - Mit gewähltem Drucker wird jeder Körper gegen seine eigene Platte geprüft, und die Bauhöhe zählt ab dem tiefsten Körper dieser Platte. Eine Platte mit einem Körper, der nicht passt, zeigt ihre Zahl rot.
 - In den Eigenschaften zählt X ab der Mitte der eigenen Platte des Körpers.
 
-Das Exportfenster bietet dann {{ui:export.plates}}: alle Platten in einer Datei, nebeneinander wie im Entwurf; je Platte eine Datei, zusammen in einer ZIP (STL, 3MF und OBJ); oder eine einzelne Platte, an die Stelle der ersten gesetzt. Ein Slicer öffnet jede Datei als eine Platte; wer die Platten nacheinander druckt, nimmt also die Dateien je Platte. Körper zwischen Platten verschieben und verteilen lässt sich rückgängig machen; Platten hinzufügen, benennen, umsortieren und entfernen wird mit dem Entwurf gespeichert, aber nicht rückgängig gemacht.
+Das Exportfenster bietet dann {{ui:export.plates}}: alle Platten in einer Datei, nebeneinander wie im Entwurf; je Platte eine Datei, zusammen in einer ZIP (STL, 3MF und OBJ); oder eine einzelne Platte, an die Stelle der ersten gesetzt. Ein Slicer öffnet jede Datei als eine Platte; wer die Platten nacheinander druckt, nimmt also die Dateien je Platte. In OrcaSlicer legt „Anordnen“ in einer 3MF-Datei mit allen Platten Körper, die nicht zusammen auf eine Platte passen, auf je eine eigene Platte. Körper zwischen Platten verschieben und verteilen lässt sich rückgängig machen; Platten hinzufügen, benennen, umsortieren und entfernen wird mit dem Entwurf gespeichert, aber nicht rückgängig gemacht.
 
 ## Gitter und Raster
 
@@ -133,7 +166,7 @@ Ein kurzer Klick mit der mittleren Maustaste, ohne die Maus zu bewegen, öffnet 
 
 ### Das Einstellungsfenster
 
-Das Zahnrad in der Titelzeile ({{ui:editor.workspaceSettings}}) öffnet die Einstellungen. Links liegen neun Bereiche: {{ui:workspace.appearance}}, {{ui:workspace.controls}}, {{ui:workspace.output}}, {{ui:workspace.ribbon}}, {{ui:workspace.measurement}}, {{ui:workspace.workplane}}, {{ui:workspace.shapeDefaults}}, {{ui:workspace.history}} und {{ui:backups.settingsTitle}}. Eine Änderung gilt sofort. {{ui:workspace.makeDefault}} unten sichert die aktuellen Einstellungen als Vorgabe, sodass ein neues Design mit ihnen beginnt. Eine geöffnete Datei bringt ihre eigenen Einstellungen mit; {{ui:workspace.useMyDefault}} daneben legt deine gesicherten Farben, das Raster und das Übrige auf den offenen Entwurf und lässt die Einheiten unberührt. Steht in deiner Vorgabe ein Drucker, kommt er mit seiner Plattengröße mit; sonst behält der Entwurf seine Platte und seinen Drucker. {{ui:workspace.close}} oben rechts schließt das Fenster. Dieser Teil geht die Einstellungen eine nach der anderen durch.
+Das Zahnrad in der Titelzeile ({{ui:editor.workspaceSettings}}) öffnet die Einstellungen. Links liegen neun Bereiche: {{ui:workspace.appearance}}, {{ui:workspace.controls}}, {{ui:workspace.output}}, {{ui:workspace.ribbon}}, {{ui:workspace.measurement}}, {{ui:workspace.workplane}}, {{ui:workspace.shapeDefaults}}, {{ui:workspace.history}} und {{ui:backups.settingsTitle}}. Eine Änderung gilt sofort. {{ui:workspace.makeDefault}} unten sichert die aktuellen Einstellungen als Vorgabe, sodass ein neues Design mit ihnen beginnt. Eine geöffnete Datei bringt ihre eigenen Einstellungen mit; {{ui:workspace.useMyDefault}} daneben legt deine gesicherten Farben, das Raster und das Übrige auf den offenen Entwurf und lässt die Einheiten unberührt. Steht in deiner Vorgabe ein Drucker, kommt er mit seiner Plattengröße mit; sonst behält der Entwurf seine Platte und seinen Drucker. {{ui:workspace.close}} oben rechts schließt das Fenster. Dieser Teil geht die Einstellungen eine nach der anderen durch. Auf der Startseite öffnet {{ui:dashboard.settings}} oben dasselbe Fenster ohne Entwurf: Dort geht jede Änderung gleich in deine Vorgabe für neue Entwürfe, und die Knöpfe, die Einstellungen zwischen einem Entwurf und der Vorgabe hin und her tragen, fehlen. Die Bereiche, die zu diesem Browser gehören, etwa {{ui:backups.settingsTitle}}, sind in beiden gleich.
 
 {{ui:profiles.title}} darüber merken sich mehrere Sätze von Einstellungen, zum Beispiel einen je Drucker. {{ui:profiles.save}} speichert die Einstellungen des Fensters unter einem Namen, bis zu zwölf in diesem Browser; {{ui:profiles.apply}} legt sie wie {{ui:workspace.useMyDefault}} auf den offenen Entwurf, samt Drucker mit seiner Platte und Fangschritt. Die Einstellungsdatei nimmt sie mit.
 
@@ -157,7 +190,9 @@ Das Zahnrad in der Titelzeile ({{ui:editor.workspaceSettings}}) öffnet die Eins
 
 Was du herausnimmst, fehlt nur im Menüband: Die Befehlssuche ([[Strg]]+[[K]]) findet es weiter, und seine Taste führt es weiter aus. Die Pfeile neben einer Gruppe schieben sie in der Liste nach oben oder unten und damit im Menüband nach links oder rechts; {{ui:workspace.ribbonResetOrder}} stellt die Reihenfolge von Anfang an wieder her. Die Pfeile neben einem Knopf verschieben ihn ebenso innerhalb seiner Gruppe. Die Hilfe bleibt immer. Die Gruppe Formen lässt sich wie jede andere verschieben und herausnehmen; ihr Fenster öffnet sich dann weiter über die Befehlssuche. Die Wahl merkt sich dieser Browser, und sie geht mit in die Datei von {{ui:workspace.exportSettings}}. Sie gilt für den 3D-Editor; die Skizze hat eine eigene Leiste. Dort stehen {{ui:editor.group.clipboard}} und {{ui:editor.group.history}} vorne, solange sie in der 3D-Leiste vor {{ui:editor.group.shapes}} stehen; hinter {{ui:editor.group.shapes}} verschoben, bleiben sie hinter {{ui:sketch.group.select}}.
 
-{{ui:workspace.ribbonFold}}, unter {{ui:workspace.ribbonGroupShown}} in der Liste einer Gruppe, legt fest, was die Gruppe tut, wenn das Fenster nicht für alle Platz hat. {{ui:workspace.ribbonFoldAuto}} ist die Vorgabe: Die am wenigsten genutzten Gruppen klappen zuerst ein. {{ui:workspace.ribbonFoldAlways}} hält die Gruppe auch im breiten Fenster in ihrem einen Knopf, so braucht sie wenig Platz und ist trotzdem zur Hand. {{ui:workspace.ribbonFoldKeep}} lässt sie erst nach allen anderen einklappen. {{ui:workspace.ribbonResetOrder}} setzt auch diese Wahl zurück. {{ui:editor.section.mirrorPattern}}, {{ui:editor.section.splitShape}}, {{ui:editor.section.edgesWalls}} und {{ui:editor.section.surface}} sind vier eigene Gruppen: Jede lässt sich für sich verschieben, einklappen und herausnehmen.
+{{ui:workspace.ribbonFold}}, unter {{ui:workspace.ribbonGroupShown}} in der Liste einer Gruppe, legt fest, was die Gruppe tut, wenn das Fenster nicht für alle Platz hat. {{ui:workspace.ribbonFoldAuto}} ist die Vorgabe: Die am wenigsten genutzten Gruppen klappen zuerst ein. {{ui:workspace.ribbonFoldAlways}} hält die Gruppe auch im breiten Fenster in ihrem einen Knopf, so braucht sie wenig Platz und ist trotzdem zur Hand. {{ui:workspace.ribbonFoldKeep}} lässt sie erst nach allen anderen einklappen. {{ui:workspace.ribbonResetOrder}} setzt auch diese Wahl zurück. {{ui:editor.section.mirrorPattern}}, {{ui:editor.section.splitShape}}, {{ui:editor.section.edgesWalls}} und {{ui:editor.section.surface}} sind vier eigene Gruppen: Jede lässt sich für sich verschieben, einklappen und herausnehmen. {{ui:workspace.ribbonFoldAll}} oben in der Liste klappt alle Gruppen auf einmal ein, sodass das Menüband kurz bleibt und jede Gruppe sich unter der Maus öffnet; {{ui:workspace.ribbonUnfoldAll}} nimmt das zurück.
+
+{{ui:favorites.title}} sammelt die Werkzeuge, die du am meisten brauchst, aus allen Gruppen an einer Stelle. Klicke mit der rechten Maustaste auf einen Knopf des Menübands oder eine Form der Bibliothek und wähle {{ui:favorites.add}}; auf dem Tablet hältst du ihn dafür einen Moment gedrückt. Der Stern neben einem Knopf in der Liste oben tut dasselbe. Die Favoriten stehen als eigene Gruppe neben {{ui:editor.group.file}}. Ziehst du ihren Namen nach unten in die Ansicht, schweben sie als Leiste über der Ansicht, wie die Messleiste: Ihr erster Knopf klappt sie ein, Ziehen an diesem Knopf verschiebt sie, und über dem Menüband losgelassen geht sie wieder dorthin. Der Griff unten rechts legt fest, wie viele Knöpfe nebeneinander stehen, von einer Spalte bis zu einer Zeile. Ziehe einen Favoriten auf einen anderen, um die Reihenfolge zu ändern (auf dem Tablet hältst du ihn einen Moment gedrückt und verschiebst ihn dann), oder klicke ihn mit der rechten Maustaste an. Ein Favorit bleibt, auch wenn du seinen Knopf aus seiner eigenen Gruppe nimmst. Alles bleibt in diesem Browser und kommt in die Datei von {{ui:workspace.exportSettings}}.
 
 ### Darstellung: Schnellmodus
 
@@ -221,6 +256,8 @@ Die Skizzenansicht hat eigene Farben: {{ui:workspace.sketchBackground}} für das
 
 {{ui:workspace.showStepNotices}}: Nach einem Schritt wie Vereinen sagt eine kurze Meldung neben dem Ansichtswürfel, was geschehen ist, und bietet {{ui:shortcuts.undo}} an. Ausgeschaltet bleiben diese Meldungen weg; Meldungen, die etwas von dir wollen oder ein Problem melden, erscheinen weiter, und {{ui:editor.tool.undo}} im Menüband nennt den Schritt weiterhin, wenn du darauf zeigst.
 
+{{ui:workspace.showHoverHints}}: die kleinen Schilder, die erscheinen, wenn die Maus auf einem Knopf, einem Griff oder einem Pfeil ruht. Ausgeschaltet bleiben sie überall weg; die Fragezeichen und die Befehlssuche ([[Strg]]+[[K]]) erklären die Werkzeuge weiterhin. Sind sie aus, behält {{ui:workspace.hoverHintsOffOnWorkplaneOnly}} darunter die Schilder im Menüband, in der Ansichtsleiste und in den Fenstern und nimmt sie nur über der 3D-Ansicht und der Skizze weg.
+
 {{ui:workspace.viewCubeKeepsTurn}}: Ein Klick auf Oben oder Unten im Ansichtswürfel, oder die Tasten 5 und 6, schaut gerade hinunter oder hinauf und lässt die Ansicht so gedreht, wie sie steht, auf die nächste Vierteldrehung gerundet. Hast du die Platte von rechts angeschaut, bleibt die rechte Seite unten. Aus, wie zu Beginn, liegt die Vorderseite immer unten.
 
 {{ui:workspace.startView}} legt den Blickwinkel fest, in dem ein neuer Entwurf öffnet und zu dem {{ui:camera.home}} zurückkehrt. Dreh und zoome die Ansicht, wie du sie magst, und klicke dann {{ui:workspace.startViewUseCurrent}}; {{ui:workspace.startViewStandard}} bringt den gewohnten Blick von vorne rechts zurück. Das gilt für alle Entwürfe in diesem Browser. Ein Entwurf, den du wieder öffnest, öffnet weiter so, wie du ihn verlassen hast.
@@ -257,7 +294,7 @@ Ist das Raster verschwunden, etwa weil eine Farbe auf die der Platte gestellt wu
 
 ### Formvorgaben
 
-Unter {{ui:workspace.shapeDefaults}} wählst du mit {{ui:workspace.shape}} eine Form und legst fest, wie sie beim Hinzufügen beginnt: ihre Breite, Länge und Höhe. {{ui:workspace.useAppDefaults}} stellt die Form auf das zurück, womit die App sie startet. Formen mit eigenen Einstellungen zeigen sie unter {{ui:workspace.shapeDetails}}. Die Werte gelten für neue Formen, nicht für die schon auf der Platte. {{ui:workspace.customLimit}} setzt eine eigene Obergrenze dafür, wie groß die Anfasser und die Eigenschaften diese Form machen dürfen; leer gelassen bleiben die üblichen Grenzen.
+Unter {{ui:workspace.shapeDefaults}} wählst du mit {{ui:workspace.shape}} eine Form und legst fest, wie sie beim Hinzufügen beginnt: ihre Farbe, Breite, Länge und Höhe. Die Farbe ist dieselbe, die {{ui:inspector.saveDefaults}} in den Eigenschaften der Form speichert. {{ui:workspace.useAppDefaults}} stellt die Form auf das zurück, womit die App sie startet. Formen mit eigenen Einstellungen zeigen sie unter {{ui:workspace.shapeDetails}}. Die Werte gelten für neue Formen, nicht für die schon auf der Platte. {{ui:workspace.customLimit}} setzt eine eigene Obergrenze dafür, wie groß die Anfasser und die Eigenschaften diese Form machen dürfen; leer gelassen bleiben die üblichen Grenzen.
 
 ### Gespeicherter Verlauf
 

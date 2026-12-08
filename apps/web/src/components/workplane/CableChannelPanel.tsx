@@ -15,7 +15,7 @@ export type CableChannelEndName = "entry" | "exit";
 export type CableChannelPanelResult =
   | { state: "idle" }
   | { state: "working" }
-  | { state: "found"; length: number; minBend: number; minWall: number; tight: boolean; thin: boolean }
+  | { state: "found"; length: number; minBend: number; minWall: number; tight: boolean; thin: boolean; holes?: number }
   | { state: "error"; message: string };
 
 /**
@@ -133,6 +133,7 @@ export function CableChannelPanel({
             : t("cable.foundStraight", { length: millimetres(found.length), wall: millimetres(found.minWall) })}
           {found.tight ? ` ${t("cable.tight")}` : ""}
           {found.thin ? ` ${t("cable.thin")}` : ""}
+          {found.holes ? ` ${t("cable.looseHoles")}` : ""}
         </span>
       ) : result.state === "error" ? (
         <div className="edge-modifier-error" role="alert">{result.message}</div>

@@ -200,8 +200,8 @@
 
 /* The steps as a list, newest at the top (#1023): a click goes to that state. */
 .history-view-head .panel-header-actions button.active {
-  color: #b35f07;
-  background: #fbead6;
+  color: #5f3000;
+  background: #f6d9ae;
 }
 
 .history-view-list {

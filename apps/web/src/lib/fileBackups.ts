@@ -7,22 +7,28 @@
  * A backup that cannot be made never stops a save: it says so and the save goes on.
  */
 
-import { unzipSync } from "fflate";
 import {
   BACKUP_STORE_LIMIT_BYTES,
   backupsKeptFor,
   backupsToDrop,
-  designContentOf,
   folderBackupName,
   folderBackupsToRemove,
+  fullBackupFolderName,
+  fullBackupsToRemove,
+  isFolderBackupOf,
+  isFullBackupFolderName,
   newestInGroup,
   normalizeFileBackupSettings,
   type FileBackupKind,
   type FileBackupMeta,
   type FileBackupSettings,
 } from "@/lib/fileBackupRules";
-import { LYL_THUMBNAIL_FILE } from "@/lib/lylProject";
-import { FILE_STUCK_MS, fileStuckMs, withinTime, type LylFileHandle } from "@/lib/lylFileAccess";
+import { LYL_MEDIA_TYPE, LYL_THUMBNAIL_FILE } from "@/lib/lylConstants";
+import { FILE_STUCK_MS, fileStuckMs, isPickerCancelled, withinTime, type LylFileHandle } from "@/lib/lylFileAccess";
+import { rememberFolderBackup } from "@/lib/backupState";
+import { designContentOffThread } from "@/lib/designContentOffThread";
+import { createLocalId } from "@/lib/localIds";
+import { sha256Hex } from "@/lib/projectAssets";
 
 const DB_NAME = "layerling-file-backups";
 const DB_VERSION = 1;
@@ -100,8 +106,9 @@ async function transact<T>(stores: string[], mode: IDBTransactionMode, work: (tr
   }
 }
 
-function changed() {
-  if (typeof window !== "undefined") window.dispatchEvent(new CustomEvent(FILE_BACKUPS_CHANGED_EVENT));
+/** `folderChanged`: another backup folder chosen, or none (one of the same name elsewhere included). */
+function changed(folderChanged = false) {
+  if (typeof window !== "undefined") window.dispatchEvent(new CustomEvent(FILE_BACKUPS_CHANGED_EVENT, folderChanged ? { detail: { folderChanged: true } } : undefined));
 }
 
 /** Every backup of this browser, newest first. Never fails: without a database there are none. */
@@ -198,7 +205,8 @@ async function groupKeyForFile(handle: ComparableHandle | null, fileName: string
   for (const entry of await storedHandles()) {
     if (await sameEntry(entry.handle, handle)) return entry.key;
   }
-  const key = `file:${crypto.randomUUID()}`;
+  // crypto.randomUUID and crypto.subtle are missing on a plain-http address in the LAN (Antigravity round 25).
+  const key = `file:${createLocalId("group")}`;
   try {
     await transact([HANDLES], "readwrite", (transaction) => {
       transaction.objectStore(HANDLES).put(handle, key);
@@ -236,11 +244,6 @@ export async function fileBackupsOfDesign(projectId: string | null, fileHandle: 
 // ---------------------------------------------------------------------------------------------------------------
 // Making a backup.
 
-async function sha256(bytes: Uint8Array) {
-  const digest = await crypto.subtle.digest("SHA-256", bytes as unknown as ArrayBuffer);
-  return Array.from(new Uint8Array(digest), (byte) => byte.toString(16).padStart(2, "0")).join("");
-}
-
 function base64(bytes: Uint8Array) {
   let binary = "";
   for (let index = 0; index < bytes.length; index += 0x8000) binary += String.fromCharCode(...bytes.subarray(index, index + 0x8000));
@@ -248,8 +251,9 @@ function base64(bytes: Uint8Array) {
 }
 
 /** The picture in a .lyl package, as a data URL, or null for a package without one (or an old JSON design). */
-export function thumbnailOfPackage(bytes: Uint8Array): string | null {
+export async function thumbnailOfPackage(bytes: Uint8Array): Promise<string | null> {
   try {
+    const { unzipSync } = await import("fflate");
     const files = unzipSync(bytes, { filter: (file) => file.name === LYL_THUMBNAIL_FILE });
     const png = files[LYL_THUMBNAIL_FILE];
     return png && png.byteLength > 0 ? `data:image/png;base64,${base64(png)}` : null;
@@ -289,31 +293,28 @@ export type FileBackupInput = {
   /** For an overwrite: the file written over. */
   fileName?: string | null;
   fileHandle?: LylFileHandle | null;
-  settings?: FileBackupSettings;
   at?: Date;
 };
 
 /**
  * Keeps a backup: in the browser, and as a copy in the backup folder when there is one the browser may still write
- * to. Nothing is kept when the kind is switched off, the bytes are empty, or they are the same as the newest backup
- * of the same file or design.
+ * to. Nothing is kept when the bytes are empty, or they are the same as the newest backup of the same file or design.
  */
 export async function addFileBackup(input: FileBackupInput): Promise<FileBackupResult> {
-  const settings = input.settings ?? readFileBackupSettings();
-  const keep = backupsKeptFor(input.kind, settings);
-  if (keep <= 0 || (input.kind === "snapshot" && settings.snapshotMinutes <= 0) || input.bytes.byteLength === 0) return { backup: null, folder: "none" };
+  const keep = backupsKeptFor(input.kind);
+  if (input.bytes.byteLength === 0) return { backup: null, folder: "none" };
   const at = input.at ?? new Date();
   const fileName = input.fileName ?? null;
   const groupKey = input.kind === "overwrite"
     ? await groupKeyForFile((input.fileHandle as ComparableHandle | null | undefined) ?? null, fileName)
     : snapshotGroupKey(input.projectId ?? "");
   // The design, not the bytes: a save writes a new picture and time even when nothing else changed.
-  const hash = await sha256(input.bytes.byteLength <= CONTENT_COMPARE_LIMIT ? designContentOf(input.bytes) : input.bytes);
+  const hash = await sha256Hex(input.bytes.byteLength <= CONTENT_COMPARE_LIMIT ? await designContentOffThread(input.bytes) : input.bytes);
   const all = await listFileBackups();
   const newest = newestInGroup(all, groupKey, input.kind);
   if (newest && newest.hash === hash) return { backup: null, folder: "none" };
   const meta: FileBackupMeta = {
-    id: crypto.randomUUID(),
+    id: createLocalId("backup"),
     kind: input.kind,
     createdAt: at.getTime(),
     projectId: input.projectId,
@@ -322,7 +323,7 @@ export async function addFileBackup(input: FileBackupInput): Promise<FileBackupR
     groupKey,
     size: input.bytes.byteLength,
     hash,
-    thumbnail: thumbnailOfPackage(input.bytes),
+    thumbnail: await thumbnailOfPackage(input.bytes),
   };
   const folderName = input.kind === "overwrite" ? (fileName ?? input.projectName) : input.projectName;
   // A package larger than half of all the room the backups have would push out nearly every other one: it goes into
@@ -330,15 +331,24 @@ export async function addFileBackup(input: FileBackupInput): Promise<FileBackupR
   if (input.bytes.byteLength > BACKUP_STORE_LIMIT_BYTES / 2) {
     return { backup: null, folder: await copyIntoBackupFolder(folderName, input.kind, input.bytes, at, keep) };
   }
-  const drop = backupsToDrop([...all, meta], meta, settings);
-  await transact([META, BYTES], "readwrite", (transaction) => {
-    transaction.objectStore(META).put(meta);
-    transaction.objectStore(BYTES).put(new Blob([input.bytes as unknown as ArrayBuffer]), meta.id);
-    drop.forEach((id) => {
-      transaction.objectStore(META).delete(id);
-      transaction.objectStore(BYTES).delete(id);
+  const drop = backupsToDrop([...all, meta], meta);
+  try {
+    await transact([META, BYTES], "readwrite", (transaction) => {
+      transaction.objectStore(META).put(meta);
+      transaction.objectStore(BYTES).put(new Blob([input.bytes as unknown as ArrayBuffer]), meta.id);
+      drop.forEach((id) => {
+        transaction.objectStore(META).delete(id);
+        transaction.objectStore(BYTES).delete(id);
+      });
     });
-  });
+  } catch (error) {
+    // The browser would not keep it - its storage full, most often: the backup folder still gets its copy, so a full
+    // disk does not take that one too. Older backups are not cleared to make room: with the disk full, the browser may
+    // have lost designs whose only good state is such a backup (Issue #2411). Without the folder copy it stays failed.
+    const folder = await copyIntoBackupFolder(folderName, input.kind, input.bytes, at, keep);
+    if (folder === "written") return { backup: null, folder };
+    throw error;
+  }
   changed();
   const folder = await copyIntoBackupFolder(folderName, input.kind, input.bytes, at, keep);
   return { backup: meta, folder };
@@ -349,7 +359,7 @@ export async function addFileBackup(input: FileBackupInput): Promise<FileBackupR
 // usually asks again before a page may write there, and it asks only in answer to a click or a key - so Save asks at
 // its start, and the timed snapshots write there only while the permission holds.
 
-type DirectoryHandle = {
+export type DirectoryHandle = {
   readonly name: string;
   getFileHandle(name: string, options?: { create?: boolean }): Promise<LylFileHandle>;
   removeEntry(name: string): Promise<void>;
@@ -391,7 +401,10 @@ export async function allowBackupFolder(): Promise<boolean> {
   if (!folder) return false;
   if (!folder.queryPermission) return true;
   if ((await folder.queryPermission({ mode: "readwrite" })) === "granted") return true;
-  return folder.requestPermission ? (await folder.requestPermission({ mode: "readwrite" })) === "granted" : false;
+  const granted = folder.requestPermission ? (await folder.requestPermission({ mode: "readwrite" })) === "granted" : false;
+  // Allowed again here, in the settings or on a save: the start page's shield and notice follow (#2518).
+  if (granted) changed();
+  return granted;
 }
 
 /**
@@ -421,8 +434,36 @@ export async function chooseBackupFolder(): Promise<string | null> {
   await transact([HANDLES], "readwrite", (transaction) => {
     transaction.objectStore(HANDLES).put(folder, FOLDER_KEY);
   });
-  changed();
+  // A new folder holds nothing yet: the time of the last backup into the old one would say all is backed up.
+  rememberFolderBackup(null);
+  changed(true);
   return folder.name;
+}
+
+type OpenPickerWindow = { showOpenFilePicker?: (options: Record<string, unknown>) => Promise<LylFileHandle[]> };
+
+/**
+ * "Restore backup" opens its file dialog in the backup folder, where the hourly ZIPs and the copies of the designs are
+ * (Discussion #2462). Starting the dialog there needs no right of its own, so nothing is asked. "unavailable" without a
+ * folder, in a browser without this dialog (Firefox, Safari) or when the dialog cannot open: the caller then shows its
+ * usual file choice, as before. null when the dialog was closed without a choice.
+ */
+export async function pickBackupFromFolder(): Promise<File | null | "unavailable"> {
+  const picker = typeof window === "undefined" ? undefined : (window as OpenPickerWindow).showOpenFilePicker;
+  if (typeof picker !== "function") return "unavailable";
+  const folder = await storedFolder();
+  if (!folder) return "unavailable";
+  try {
+    const [handle] = await picker.call(window, {
+      startIn: folder,
+      multiple: false,
+      types: [{ description: "layerling backup", accept: { "application/zip": [".zip"], [LYL_MEDIA_TYPE]: [".lyl"] } }],
+    });
+    return handle ? await handle.getFile() : null;
+  } catch (error) {
+    if (isPickerCancelled(error)) return null;
+    return "unavailable";
+  }
 }
 
 /** Stops copying into the folder; what is in it stays. */
@@ -430,36 +471,135 @@ export async function forgetBackupFolder() {
   await transact([HANDLES], "readwrite", (transaction) => {
     transaction.objectStore(HANDLES).delete(FOLDER_KEY);
   });
-  changed();
+  rememberFolderBackup(null);
+  changed(true);
 }
 
 /** A folder that never answers (a drive or cloud that is away) counts as failed: it must not hold a save up. */
 async function copyIntoBackupFolder(name: string, kind: FileBackupKind, bytes: Uint8Array, at: Date, keep: number): Promise<FolderOutcome> {
-  return withinTime(writeIntoBackupFolder(name, kind, bytes, at, keep), fileStuckMs(bytes.byteLength)).catch((): FolderOutcome => "failed");
+  const guard = { gaveUp: false };
+  return withinTime(writeIntoBackupFolder(name, kind, bytes, at, keep, guard), fileStuckMs(bytes.byteLength)).catch((): FolderOutcome => {
+    guard.gaveUp = true;
+    return "failed";
+  });
 }
 
-async function writeIntoBackupFolder(name: string, kind: FileBackupKind, bytes: Uint8Array, at: Date, keep: number): Promise<FolderOutcome> {
-  const folder = await storedFolder();
-  if (!folder) return "none";
+/** Set by the caller when it has given up waiting: a write that comes back late then ends without writing or pruning. */
+export type GiveUp = { gaveUp: boolean };
+
+/**
+ * Writes one file into the backup folder. Creating the file makes it at once, empty: when the write then fails, the
+ * empty file this call made is taken out again, so it cannot sit among the copies kept (review of #2396); a file that
+ * was there before, or one that cannot be read, is never removed. Nothing empty is written, and what the file holds
+ * afterwards is counted: a drive or virus scanner can drop the bytes without an error (Discussion #1987, as in
+ * writeLylFile). A write the caller gave up on throws instead of writing when it comes back late.
+ */
+export async function writeBackupFile(folder: DirectoryHandle, fileName: string, data: Blob | Uint8Array, guard: GiveUp = { gaveUp: false }) {
+  const size = data instanceof Blob ? data.size : data.byteLength;
+  if (size === 0) throw new Error("An empty backup is not written");
+  const existed = await folder.getFileHandle(fileName).then(() => true, (error) => !(error instanceof DOMException && error.name === "NotFoundError"));
+  if (guard.gaveUp) throw new Error("The folder answered too late");
+  const file = await folder.getFileHandle(fileName, { create: true });
+  let badSize: number | null = null;
   try {
-    if (folder.queryPermission && (await folder.queryPermission({ mode: "readwrite" })) !== "granted") return "noPermission";
-    const file = await folder.getFileHandle(folderBackupName(name, at, kind), { create: true });
+    if (guard.gaveUp) throw new Error("The folder answered too late");
     const writable = await file.createWritable();
     try {
-      await writable.write(bytes);
+      if (guard.gaveUp) throw new Error("The folder answered too late");
+      await writable.write(data);
+      if (guard.gaveUp) throw new Error("The folder answered too late");
       await writable.close();
     } catch (error) {
       await writable.abort().catch(() => undefined);
       throw error;
     }
-    // Only names this pattern made are counted and removed; anything else in the folder stays.
+    const written = await file.getFile().then((found) => found.size, () => size);
+    if (written !== size) {
+      badSize = written;
+      throw new Error(`Wrote ${size} bytes, the file has ${written}`);
+    }
+  } catch (error) {
+    if (!existed) {
+      const left = await file.getFile().then((found) => found.size, () => null);
+      // Empty, or cut short by the drive: a copy that is no copy must not take one of the places kept.
+      if (left === 0 || (badSize !== null && left === badSize)) await folder.removeEntry(fileName).catch(() => undefined);
+    }
+    throw error;
+  }
+}
+
+/** The names in the backup folder, and which of those `ours` picks out are empty files (a write that never ended). */
+export async function folderNames(folder: DirectoryHandle, ours: (fileName: string) => boolean) {
+  const names: string[] = [];
+  const empty = new Set<string>();
+  if (!folder.keys) return { names, empty };
+  for await (const entry of folder.keys()) names.push(entry);
+  for (const fileName of names.filter(ours)) {
+    const size = await folder.getFileHandle(fileName).then((handle) => handle.getFile()).then((file) => file.size).catch(() => null);
+    if (size === 0) empty.add(fileName);
+  }
+  return { names, empty };
+}
+
+async function writeIntoBackupFolder(name: string, kind: FileBackupKind, bytes: Uint8Array, at: Date, keep: number, guard: GiveUp = { gaveUp: false }): Promise<FolderOutcome> {
+  const folder = await storedFolder();
+  if (!folder) return "none";
+  try {
+    if (folder.queryPermission && (await folder.queryPermission({ mode: "readwrite" })) !== "granted") return "noPermission";
+    await writeBackupFile(folder, folderBackupName(name, at, kind), bytes, guard);
+    if (guard.gaveUp) return "failed";
+    // Only names this pattern made are counted and removed; anything else in the folder stays, and an empty file
+    // keeps no place.
     if (folder.keys) {
-      const names: string[] = [];
-      for await (const entry of folder.keys()) names.push(entry);
-      for (const old of folderBackupsToRemove(names, name, kind, keep)) await folder.removeEntry(old).catch(() => undefined);
+      const { names, empty } = await folderNames(folder, (fileName) => isFolderBackupOf(fileName, name, kind));
+      for (const old of folderBackupsToRemove(names, name, kind, keep, empty)) {
+        if (guard.gaveUp) return "failed";
+        await folder.removeEntry(old).catch(() => undefined);
+      }
     }
     return "written";
   } catch {
     return "failed";
   }
+}
+
+// ---------------------------------------------------------------------------------------------------------------
+// All designs together, once an hour, into the same folder: one ZIP, as "Back up all" makes it, of which the last
+// few stay. Only while the browser lets the page write there: a permission question is never raised from a timer.
+
+/** True when the page may write into the backup folder right now, without asking anything. */
+export async function backupFolderWritable(): Promise<boolean> {
+  const state = await backupFolderState().catch(() => null);
+  return Boolean(state && state.permission === "granted");
+}
+
+/** Puts a full backup into the backup folder and removes the oldest beyond the ones kept. */
+export async function writeFullBackupIntoFolder(zip: Blob, at: Date = new Date()): Promise<FolderOutcome> {
+  const guard = { gaveUp: false };
+  const write = async (): Promise<FolderOutcome> => {
+    const folder = await storedFolder();
+    if (!folder) return "none";
+    try {
+      if (folder.queryPermission && (await folder.queryPermission({ mode: "readwrite" })) !== "granted") return "noPermission";
+      await writeBackupFile(folder, fullBackupFolderName(at), zip, guard);
+      if (guard.gaveUp) return "failed";
+      // Only names this pattern made are counted and removed; anything else in the folder stays, and an empty file
+      // keeps no place.
+      if (folder.keys) {
+        const { names, empty } = await folderNames(folder, isFullBackupFolderName);
+        for (const old of fullBackupsToRemove(names, undefined, empty)) {
+          if (guard.gaveUp) return "failed";
+          await folder.removeEntry(old).catch(() => undefined);
+        }
+      }
+      return "written";
+    } catch {
+      return "failed";
+    }
+  };
+  // Many designs make a large file: the time it may take grows with it, as for a copy of one design.
+  return withinTime(write(), fileStuckMs(zip.size)).catch((): FolderOutcome => {
+    guard.gaveUp = true;
+    return "failed";
+  });
 }

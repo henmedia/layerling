@@ -2,6 +2,8 @@
 
 import { Plus, Printer, Search, X } from "lucide-react";
 import { Fragment, useEffect, useMemo, useRef, useState, type KeyboardEvent as ReactKeyboardEvent } from "react";
+import { useModalDialog } from "@/lib/useModalDialog";
+import { isSaveShortcut } from "@/lib/keyPressed";
 import { createPortal } from "react-dom";
 import { useMovablePanel } from "@/lib/useMovablePanel";
 import { t, type MessageKey } from "@/lib/i18n";
@@ -49,6 +51,7 @@ const SHORTCUT_GROUPS: ShortcutGroup[] = [
       { combos: ["Ctrl+A"], label: "shortcuts.selectAll" },
       { combos: ["Shift+Click"], label: "shortcuts.addToSelection" },
       { combos: ["RightClick"], label: "shortcuts.contextMenu" },
+      { combos: ["RightClick"], label: "shortcuts.favoriteMenu" },
     ],
   },
   {
@@ -60,6 +63,9 @@ const SHORTCUT_GROUPS: ShortcutGroup[] = [
       { combos: ["Ctrl+V"], label: "shortcuts.paste" },
       { combos: ["Ctrl+Shift+V"], label: "shortcuts.pasteHere" },
       { combos: ["Ctrl+D"], label: "shortcuts.duplicate" },
+      { combos: ["Alt+C"], label: "shortcuts.copyTexture" },
+      { combos: ["Alt+V"], label: "shortcuts.pasteTexture" },
+      { combos: ["Alt+X"], label: "shortcuts.removeTexture" },
     ],
   },
   {
@@ -213,6 +219,9 @@ const SHORTCUT_GROUPS: ShortcutGroup[] = [
       { combos: ["Alt+Enter"], label: "shortcuts.sketchDimensionSymmetric" },
       { combos: ["← / → / ↑ / ↓", "Shift+← / → / ↑ / ↓", "Alt+← / → / ↑ / ↓"], label: "shortcuts.sketchNudge" },
       { combos: ["← / → / ↑ / ↓", "Shift+← / → / ↑ / ↓", "Alt+← / → / ↑ / ↓"], label: "shortcuts.sketchHandleNudge" },
+      { combos: ["← / → / ↑ / ↓", "Shift+← / → / ↑ / ↓", "Alt+← / → / ↑ / ↓", "Enter"], label: "shortcuts.sketchDrawCursor" },
+      { combos: ["Shift+Click", "Shift+Drag"], label: "shortcuts.sketchShiftSelect" },
+      { combos: ["Shift", "Alt"], label: "shortcuts.sketchResizeHandle" },
       { combos: ["1", "2", "3", "4", "5"], label: "shortcuts.sketchTools" },
       { combos: ["1", "2", "3"], label: "shortcuts.sketchEditKeys" },
       { combos: ["Enter", "Esc"], label: "shortcuts.sketchTraceKeys" },
@@ -342,7 +351,7 @@ function useCustomShortcuts(): CustomShortcuts {
 }
 
 /** Every line of the list in both modes: a key of your own must not take a key the editor already uses anywhere. */
-const LISTED_SHORTCUTS = SHORTCUT_GROUPS.flatMap((group) => group.shortcuts.map((shortcut) => ({ combos: shortcut.combos, label: shortcut.label })));
+export const LISTED_SHORTCUTS = SHORTCUT_GROUPS.flatMap((group) => group.shortcuts.map((shortcut) => ({ combos: shortcut.combos, label: shortcut.label })));
 
 function refusalText(refusal: KeyRefusal, combo: string) {
   if (refusal.reason === "unusable") return t("customKeys.unusable", { key: comboLabel(combo) });
@@ -382,10 +391,15 @@ function CustomKeysSection({ query }: { query: string }) {
   const addRef = useRef<HTMLButtonElement>(null);
   const sectionRef = useRef<HTMLElement>(null);
   const previousStepRef = useRef(step.kind);
+  // Set when the key wait ended because the focus went elsewhere in the window: the focus stays where it went then.
+  const leftRecordRef = useRef(false);
+  // Whether the wait for a key goes on; a key set, Esc or Cancel end it before the field goes, so its blur is not a leave.
+  const waitingRef = useRef(false);
   const recordingNow = step.kind === "record";
 
   useEffect(() => {
     setCustomShortcutRecording(recordingNow);
+    waitingRef.current = recordingNow;
     if (recordingNow) recordRef.current?.focus();
     return () => setCustomShortcutRecording(false);
   }, [recordingNow]);
@@ -393,7 +407,8 @@ function CustomKeysSection({ query }: { query: string }) {
     if (step.kind === "find") findRef.current?.focus();
     // Back from finding or pressing a key, the focus stays in the window (on "Add a key"), so Esc still closes it
     // and the editor behind it gets no key.
-    else if (step.kind === "idle" && previousStepRef.current !== "idle") (addRef.current ?? sectionRef.current)?.focus();
+    else if (step.kind === "idle" && previousStepRef.current !== "idle" && !leftRecordRef.current) (addRef.current ?? sectionRef.current)?.focus();
+    leftRecordRef.current = false;
     previousStepRef.current = step.kind;
   }, [step.kind]);
   useEffect(() => {
@@ -413,6 +428,7 @@ function CustomKeysSection({ query }: { query: string }) {
     event.stopPropagation();
     event.preventDefault();
     if (event.key === "Escape") {
+      waitingRef.current = false;
       setStep({ kind: "idle" });
       setMessage(null);
       return;
@@ -425,6 +441,7 @@ function CustomKeysSection({ query }: { query: string }) {
       return;
     }
     writeCustomShortcuts({ ...shortcuts, [command.id]: { combo, label: command.label } });
+    waitingRef.current = false;
     setStep({ kind: "idle" });
     setMessage({ text: t("customKeys.saved", { key: comboLabel(combo), command: command.label }), error: false });
   };
@@ -486,12 +503,23 @@ function CustomKeysSection({ query }: { query: string }) {
           role="textbox"
           aria-label={t("customKeys.press", { command: step.command.label })}
           onKeyDown={(event) => record(event, step.command)}
+          // A click elsewhere in the window or into its search ends the wait for a key, as Cancel does: the keys went
+          // there, the wait no longer heard them but still said it waited, and Esc closed the whole window
+          // (Antigravity, round 28). Cancel itself and another program in front leave it waiting.
+          onBlur={(event) => {
+            if (!waitingRef.current || event.currentTarget.contains(event.relatedTarget as Node | null) || !document.hasFocus()) return;
+            waitingRef.current = false;
+            leftRecordRef.current = true;
+            setStep({ kind: "idle" });
+            setMessage(null);
+          }}
         >
           <span>{t("customKeys.press", { command: step.command.label })}</span>
           <button
             type="button"
             className="shortcuts-custom-cancel"
             onClick={() => {
+              waitingRef.current = false;
               setStep({ kind: "idle" });
               setMessage(null);
             }}
@@ -661,6 +689,8 @@ export function ShortcutsModal({ sketchMode, onClose }: { sketchMode: boolean; o
   // Moved by its title bar like every panel, and remembered where it stood.
   const movable = useMovablePanel<HTMLDivElement>("layerling.editor.shortcutsPosition", { floatingStyle: { position: "absolute", margin: 0 } });
   const cardRef = movable.panelRef;
+  const dialogRef = useRef<HTMLDivElement>(null);
+  useModalDialog(dialogRef, { onEscape: onClose, ownEscapeInside: true });
 
   // Ready to type into the search - except on a touch screen, where focusing it would pop up the keyboard.
   useEffect(() => {
@@ -670,6 +700,7 @@ export function ShortcutsModal({ sketchMode, onClose }: { sketchMode: boolean; o
 
   return (
     <div
+      ref={dialogRef}
       className="workspace-modal shortcuts-modal"
       data-compact={modeGroups.length <= 2 ? "true" : undefined}
       role="dialog"
@@ -679,6 +710,8 @@ export function ShortcutsModal({ sketchMode, onClose }: { sketchMode: boolean; o
       // this dialog is open every key it sees stops here, so reading about a
       // shortcut never triggers it.
       onKeyDown={(event) => {
+        // Saving stays with the editor; stopped here, the browser would offer to save the web page.
+        if (isSaveShortcut(event)) return;
         event.stopPropagation();
         if (event.key === "Escape") {
           event.preventDefault();

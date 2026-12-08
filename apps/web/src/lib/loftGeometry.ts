@@ -138,10 +138,46 @@ export function normalizeLoftCorner(value: unknown, width: number, depth: number
   return Math.min(Math.min(width, depth) / 2, Math.max(0, finite(value, 0)));
 }
 
-/** The thickest wall that still leaves every opening. */
-export function maxLoftWall(measures: Pick<LoftMeasures, "bottomWidth" | "bottomDepth" | "topWidth" | "topDepth"> & { middles?: LoftMiddle[] }) {
-  const middles = (measures.middles ?? []).flatMap((middle) => [middle.width, middle.depth]);
-  return Math.max(0, Math.min(measures.bottomWidth, measures.bottomDepth, measures.topWidth, measures.topDepth, ...middles) / 2 - MIN_LOFT_OPENING);
+/**
+ * How far in a wall can go on one section before its opening closes: half its smaller size, and for a regular polygon its
+ * inner radius, which is less (a triangle's is about half of that). insetSection shrinks a polygon by its inner radius, so
+ * a thicker wall left only a pinhole there (Antigravity, round 20).
+ */
+function sectionReach(outline: LoftOutline | undefined, width: number, depth: number, sides: number | undefined) {
+  const half = Math.min(width, depth) / 2;
+  if (outline !== "polygon" || sides === undefined) return half;
+  const points = polygonPoints({ outline, width, depth, sides, corner: 0, cx: 0, cz: 0 });
+  const middle = sectionMiddle({ outline, width, depth, sides, corner: 0, cx: 0, cz: 0 });
+  return Math.min(half, polygonApothem(points, middle));
+}
+
+type LoftWallMeasures = Pick<LoftMeasures, "bottomWidth" | "bottomDepth" | "topWidth" | "topDepth">
+  & Partial<Pick<LoftMeasures, "bottomOutline" | "topOutline" | "bottomSides" | "topSides">> & { middles?: LoftMiddle[] };
+
+/**
+ * The thickest wall at the bottom and at the top that still leaves every opening. Both stay under half the smallest
+ * size of all sections, as they always did; a polygon end limits its own wall further, to its inner radius, and a
+ * polygon in between both walls, as the wall there lies between them. So a round or square end keeps the wall it had
+ * beside a triangle at the other end (Antigravity, round 20).
+ */
+export function loftWallLimits(measures: LoftWallMeasures) {
+  const middles = measures.middles ?? [];
+  const halves = Math.min(measures.bottomWidth, measures.bottomDepth, measures.topWidth, measures.topDepth, ...middles.flatMap((middle) => [middle.width, middle.depth])) / 2;
+  const between = Math.min(halves, ...middles.map((middle) => sectionReach(middle.outline, middle.width, middle.depth, middle.sides)));
+  const bottom = Math.min(between, sectionReach(measures.bottomOutline, measures.bottomWidth, measures.bottomDepth, measures.bottomSides));
+  const top = Math.min(between, sectionReach(measures.topOutline, measures.topWidth, measures.topDepth, measures.topSides));
+  // An end too small for any wall leaves the transition solid, both ends: a hollow one would have a wall of nothing
+  // there (Antigravity, round 20, review round 2).
+  // The top's wall is never thinner than MIN_LOFT_TOP_WALL (its slider starts there): a top with less room than that
+  // beside its opening is too small as well (Antigravity, round 21).
+  if (bottom <= MIN_LOFT_OPENING || top < MIN_LOFT_OPENING + MIN_LOFT_TOP_WALL) return { bottom: 0, top: 0 };
+  return { bottom: bottom - MIN_LOFT_OPENING, top: top - MIN_LOFT_OPENING };
+}
+
+/** The thickest wall that still leaves every opening at both ends. */
+export function maxLoftWall(measures: LoftWallMeasures) {
+  const limits = loftWallLimits(measures);
+  return Math.min(limits.bottom, limits.top);
 }
 
 /**
@@ -224,18 +260,23 @@ export function normalizeLoftMeasures(raw: Partial<LoftMeasures>): LoftMeasures 
   const topDepth = Math.max(MIN_LOFT_SIZE, finite(raw.topDepth, DEFAULT_LOFT.topDepth));
   const sizes = { bottomWidth, bottomDepth, topWidth, topDepth };
   const middles = normalizeLoftMiddles(raw.middles);
-  const wallLimit = maxLoftWall({ ...sizes, middles });
-  const wall = Math.min(wallLimit, Math.max(0, finite(raw.wall, 0)));
-  // Both walls stay under the same limit, so a section in between, whose wall lies between them, keeps its opening too.
-  const topWall = wall > 0 ? Math.min(wallLimit, Math.max(MIN_LOFT_TOP_WALL, finite(raw.topWall, wall))) : 0;
+  const bottomOutline = normalizeLoftOutline(raw.bottomOutline, DEFAULT_LOFT.bottomOutline);
+  const topOutline = normalizeLoftOutline(raw.topOutline, DEFAULT_LOFT.topOutline);
+  const bottomSides = normalizeLoftSides(raw.bottomSides, DEFAULT_LOFT.bottomSides);
+  const topSides = normalizeLoftSides(raw.topSides, DEFAULT_LOFT.topSides);
+  const limits = loftWallLimits({ ...sizes, bottomOutline, topOutline, bottomSides, topSides, middles });
+  const wall = Math.min(limits.bottom, Math.max(0, finite(raw.wall, 0)));
+  // Both walls stay under the limit of every section in between, so one there, whose wall lies between them, keeps its
+  // opening too.
+  const topWall = wall > 0 ? Math.min(limits.top, Math.max(MIN_LOFT_TOP_WALL, finite(raw.topWall, wall))) : 0;
   return {
-    bottomOutline: normalizeLoftOutline(raw.bottomOutline, DEFAULT_LOFT.bottomOutline),
-    topOutline: normalizeLoftOutline(raw.topOutline, DEFAULT_LOFT.topOutline),
+    bottomOutline,
+    topOutline,
     ...sizes,
     bottomCorner: normalizeLoftCorner(raw.bottomCorner ?? DEFAULT_LOFT.bottomCorner, bottomWidth, bottomDepth),
     topCorner: normalizeLoftCorner(raw.topCorner ?? DEFAULT_LOFT.topCorner, topWidth, topDepth),
-    bottomSides: normalizeLoftSides(raw.bottomSides, DEFAULT_LOFT.bottomSides),
-    topSides: normalizeLoftSides(raw.topSides, DEFAULT_LOFT.topSides),
+    bottomSides,
+    topSides,
     offsetX: finite(raw.offsetX, 0),
     offsetZ: finite(raw.offsetZ, 0),
     wall,
@@ -376,7 +417,10 @@ export function loftShapePatch(shape: WorkplaneShape, change: Partial<LoftMeasur
     THREE.MathUtils.degToRad(shape.rotationZ ?? 0),
     "XYZ",
   ));
-  return { ...patch, size: Math.max(patch.width, patch.depth), x: shape.x + offset.x, z: shape.z + offset.z };
+  // A loft tipped about x or z carries part of that move up or down: without it the foot rose or sank
+  // by that much. One standing upright keeps its patch free of a height, as it always was.
+  const lift = Math.abs(offset.y) > 1e-9 ? { elevation: (shape.elevation ?? 0) + offset.y } : {};
+  return { ...patch, size: Math.max(patch.width, patch.depth), x: shape.x + offset.x, z: shape.z + offset.z, ...lift };
 }
 
 export function loftFieldsFromMeasures(measures: LoftMeasures): Partial<WorkplaneShape> {
@@ -599,17 +643,21 @@ function uniqueAngles(angles: number[]) {
   return out;
 }
 
+/** The nearest any side of a polygon comes to its middle. */
+function polygonApothem(points: Point[], middle: Point) {
+  return Math.min(...points.map((point, index) => {
+    const next = points[(index + 1) % points.length];
+    const length = Math.hypot(next.x - point.x, next.z - point.z);
+    return Math.abs((next.x - point.x) * (middle.z - point.z) - (next.z - point.z) * (middle.x - point.x)) / length;
+  }));
+}
+
 /** The section shrunk inwards by the wall: the opening of a tube. */
 function insetSection(section: LoftSection, wall: number): LoftSection {
   if (section.outline === "polygon") {
     // A regular polygon shrinks evenly: every side moves in by the wall when the apothem does.
-    const points = polygonPoints(section);
+    const apothem = polygonApothem(polygonPoints(section), sectionMiddle(section));
     const middle = sectionMiddle(section);
-    const apothem = Math.min(...points.map((point, index) => {
-      const next = points[(index + 1) % points.length];
-      const length = Math.hypot(next.x - point.x, next.z - point.z);
-      return Math.abs((next.x - point.x) * (middle.z - point.z) - (next.z - point.z) * (middle.x - point.x)) / length;
-    }));
     const scale = Math.max(0.01, (apothem - wall) / apothem);
     return {
       ...section,
@@ -1057,6 +1105,101 @@ function chainSteps(chain: Piece[][], segments: number) {
 }
 
 /**
+ * One end of a transition on the walls' own rim points. Every section (round, rectangle, regular polygon) is
+ * convex, so the end is cut without a general triangulation, which dropped rim points lying in a straight line and
+ * left the body open, or gave triangles of no area that faced the wrong way (49 of 117 hollow transitions were no
+ * closed body). A full end is a fan from the middle of its rim points, taken in space so that a tilted end stays
+ * flat. An end with an opening is a band between the two rims: both are walked round once, each step taking the next
+ * point of the outer rim or of the opening, whichever the other rim sees, the shorter diagonal first.
+ * Outlines run counter-clockwise (x towards z); a triangle running that way faces down.
+ */
+function addLoftCap(positions: number[], indices: number[], contour: Point[], contourStart: number, hole: Point[] | null, holeStart: number, up: boolean) {
+  const cross = (a: Point, b: Point, c: Point) => (b.x - a.x) * (c.z - a.z) - (c.x - a.x) * (b.z - a.z);
+  const dist2 = (a: Point, b: Point) => (a.x - b.x) ** 2 + (a.z - b.z) ** 2;
+  const emit = (a: number, b: number, c: number) => {
+    if (!up) indices.push(a, b, c);
+    else indices.push(a, c, b);
+  };
+  const n = contour.length;
+  if (n < 3) return;
+  if (!hole) {
+    let cx = 0;
+    let cy = 0;
+    let cz = 0;
+    for (let i = 0; i < n; i += 1) {
+      const base = (contourStart + i) * 3;
+      cx += positions[base];
+      cy += positions[base + 1];
+      cz += positions[base + 2];
+    }
+    const centerIndex = positions.length / 3;
+    positions.push(cx / n, cy / n, cz / n);
+    for (let i = 0; i < n; i += 1) emit(contourStart + i, contourStart + ((i + 1) % n), centerIndex);
+    return;
+  }
+  const m = hole.length;
+  if (m < 3) return;
+  // The opening's point to start at: the nearest one the outer rim's first point sees.
+  let j0 = 0;
+  let best = Infinity;
+  for (let k = 0; k < m; k += 1) {
+    if (cross(contour[0], hole[(k + 1) % m], hole[k]) <= 1e-12) continue;
+    const d = dist2(contour[0], hole[k]);
+    if (d < best) {
+      best = d;
+      j0 = k;
+    }
+  }
+  if (!Number.isFinite(best)) {
+    for (let k = 0; k < m; k += 1) {
+      const d = dist2(contour[0], hole[k]);
+      if (d < best) {
+        best = d;
+        j0 = k;
+      }
+    }
+  }
+  const oPt = (i: number) => contour[i % n];
+  const hPt = (j: number) => hole[(j0 + j) % m];
+  const oIdx = (i: number) => contourStart + (i % n);
+  const hIdx = (j: number) => holeStart + ((j0 + j) % m);
+  const seesVertex = (o: Point, j: number) => cross(o, hPt(j + 1), hPt(j)) > 1e-12 || cross(o, hPt(j), hPt(j + m - 1)) > 1e-12;
+  const firstSeesRest = (j: number) => {
+    for (let k = j; k < m; k += 1) {
+      if (cross(oPt(0), hPt(k + 1), hPt(k)) <= 1e-12) return false;
+    }
+    return true;
+  };
+  let i = 0;
+  let j = 0;
+  while (i < n || j < m) {
+    if (i === n) {
+      emit(oIdx(i), hIdx(j + 1), hIdx(j));
+      j += 1;
+      continue;
+    }
+    if (j === m) {
+      emit(oIdx(i), oIdx(i + 1), hIdx(j));
+      i += 1;
+      continue;
+    }
+    const canJ = cross(oPt(i), hPt(j + 1), hPt(j)) > 1e-12;
+    const canI = i < n - 1 ? seesVertex(oPt(i + 1), j) : firstSeesRest(j);
+    let advanceJ: boolean;
+    if (canJ !== canI) advanceJ = canJ;
+    else if (canJ && cross(oPt(i + 1), hPt(j + 1), hPt(j)) <= 1e-12) advanceJ = true;
+    else advanceJ = dist2(oPt(i), hPt(j + 1)) <= dist2(oPt(i + 1), hPt(j));
+    if (advanceJ) {
+      emit(oIdx(i), hIdx(j + 1), hIdx(j));
+      j += 1;
+    } else {
+      emit(oIdx(i), oIdx(i + 1), hIdx(j));
+      i += 1;
+    }
+  }
+}
+
+/**
  * The display mesh of a transition through more sections (#1034). Straight: every section sampled
  * at the same fractions of its pieces, rows between neighbours mixed evenly. Smooth: the smooth
  * sections the body is lofted through, each sampled the same way.
@@ -1115,19 +1258,8 @@ function createLoftChainGeometry(shape: LoftShapeFields): THREE.BufferGeometry {
   const innerRows = inner ? rowsOf(inner) : null;
   const outerStart = addWall(outerRows, true);
   const innerStart = innerRows ? addWall(innerRows, false) : null;
-  const addCap = (contour: Point[], contourStart: number, hole: Point[] | null, holeStart: number, up: boolean) => {
-    const all = hole ? [...contour, ...hole] : contour;
-    const index = (k: number) => (k < contour.length ? contourStart + k : holeStart + k - contour.length);
-    THREE.ShapeUtils.triangulateShape(contour.map((p) => new THREE.Vector2(p.x, p.z)), hole ? [hole.map((p) => new THREE.Vector2(p.x, p.z))] : [])
-      .forEach(([a, b, c]) => {
-        const area = (all[b].x - all[a].x) * (all[c].z - all[a].z) - (all[c].x - all[a].x) * (all[b].z - all[a].z);
-        const facesDown = area > 0;
-        if (facesDown === !up) indices.push(index(a), index(b), index(c));
-        else indices.push(index(a), index(c), index(b));
-      });
-  };
-  addCap(outerRows[0].ring, outerStart.bottom, innerRows?.[0].ring ?? null, innerStart?.bottom ?? 0, false);
-  addCap(outerRows[outerRows.length - 1].ring, outerStart.top, innerRows?.[innerRows.length - 1].ring ?? null, innerStart?.top ?? 0, true);
+  addLoftCap(positions, indices, outerRows[0].ring, outerStart.bottom, innerRows?.[0].ring ?? null, innerStart?.bottom ?? 0, false);
+  addLoftCap(positions, indices, outerRows[outerRows.length - 1].ring, outerStart.top, innerRows?.[innerRows.length - 1].ring ?? null, innerStart?.top ?? 0, true);
   const indexed = new THREE.BufferGeometry();
   indexed.setAttribute("position", new THREE.Float32BufferAttribute(positions, 3));
   indexed.setIndex(indices);
@@ -1186,22 +1318,9 @@ export function createLoftGeometry(shape: LoftShapeFields): THREE.BufferGeometry
   const innerRings = inner ? sampledRings(inner, turnedSideSteps(turn.measures), turn.measures.segments) : null;
   const outerStart = addWall(outerRings, true);
   const innerStart = innerRings ? addWall(innerRings, false) : null;
-  // The two ends on the walls' own rim points, the opening as a hole: facing down at the bottom,
-  // up at the top. A tilted top is triangulated flat, before its turn, and keeps its facing.
-  const addCap = (contour: Point[], contourStart: number, hole: Point[] | null, holeStart: number, up: boolean) => {
-    const all = hole ? [...contour, ...hole] : contour;
-    const index = (k: number) => (k < contour.length ? contourStart + k : holeStart + k - contour.length);
-    THREE.ShapeUtils.triangulateShape(contour.map((p) => new THREE.Vector2(p.x, p.z)), hole ? [hole.map((p) => new THREE.Vector2(p.x, p.z))] : [])
-      .forEach(([a, b, c]) => {
-        // A triangle running counter-clockwise (x towards z) faces down.
-        const area = (all[b].x - all[a].x) * (all[c].z - all[a].z) - (all[c].x - all[a].x) * (all[b].z - all[a].z);
-        const facesDown = area > 0;
-        if (facesDown === !up) indices.push(index(a), index(b), index(c));
-        else indices.push(index(a), index(c), index(b));
-      });
-  };
-  addCap(outerRings.bottom, outerStart.bottom, innerRings?.bottom ?? null, innerStart?.bottom ?? 0, false);
-  addCap(outerRings.top, outerStart.top, innerRings?.top ?? null, innerStart?.top ?? 0, true);
+  // The two ends on the walls' own rim points, the opening as a hole: facing down at the bottom, up at the top.
+  addLoftCap(positions, indices, outerRings.bottom, outerStart.bottom, innerRings?.bottom ?? null, innerStart?.bottom ?? 0, false);
+  addLoftCap(positions, indices, outerRings.top, outerStart.top, innerRings?.top ?? null, innerStart?.top ?? 0, true);
 
   const indexed = new THREE.BufferGeometry();
   indexed.setAttribute("position", new THREE.Float32BufferAttribute(positions, 3));

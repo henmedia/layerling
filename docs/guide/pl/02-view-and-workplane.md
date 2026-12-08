@@ -40,7 +40,39 @@ Przeciągnij kostkę, aby obrócić widok, tak samo jak przeciąganiem prawym pr
 
 ### Pasek widoku
 
-Przy lewej krawędzi jest wąski pasek. Od góry:
+Przy lewej krawędzi jest wąski pasek. Wszystkie jego przyciski od góry na jednym obrazku; przycisk nad tabelą drukuje ją na jednej kartce do położenia obok komputera albo zapisuje jako PDF:
+
+{{print-table}}
+
+| | Przycisk | Co robi | Klawisz |
+|---|---|---|---|
+| {{icon:house}} | {{ui:camera.home}} | Cała scena w widoku | [[Home]] |
+| {{icon:crosshair}} | {{ui:camera.focusSelection}} | Przybliża do zaznaczenia; bez zaznaczenia cała scena | [[F]] |
+| {{icon:plus}} | {{ui:camera.zoomIn}} | Przybliża o krok | [[+]] |
+| {{icon:minus}} | {{ui:camera.zoomOut}} | Oddala o krok | [[−]] |
+| {{icon:rotate-3d}} | {{ui:camera.touchRotate}} | Jeden palec obraca widok, także na kształcie (tylko ekrany dotykowe) |  |
+| {{icon:pointer}} | {{ui:camera.touchHandles.all}} | Które uchwyty sięga palec: wszystkie, przesuwanie, rozmiar, obrót albo żadne (tylko ekrany dotykowe) |  |
+| {{icon:cuboid}} | {{ui:camera.orthographic}} | Płaski widok bez perspektywy albo z powrotem | [[O]] |
+| {{icon:picture-in-picture-2}} | {{ui:camera.secondView}} | Drugi widok we własnym oknie |  |
+| {{icon:ViewScrollbarsIcon}} | {{ui:camera.showScrollbars}} | Paski przewijania, które przesuwają widok |  |
+| {{icon:GridEyeIcon}} | {{ui:camera.hideWorkplane}} | Ukrywa płytę z siatką, by spojrzeć od spodu |  |
+| {{icon:sliders-vertical}} | {{ui:detail.title}} | Ile rysuje się wokół modelu: notatki, wymiary, siatka i więcej | [[V]] przytrzymany pokazuje wszystko |
+| {{icon:panels-top-left}} | {{ui:camera.placeWorkplane}} | Kładzie płaszczyznę roboczą na ścianie | [[W]] |
+| {{icon:square-dashed-mouse-pointer}} | {{ui:camera.sketchFromFace}} | Szkic z obrysu klikniętej ściany |  |
+| {{icon:scan}} | {{ui:camera.sketchFromOutline}} | Szkic z obrysu zaznaczenia |  |
+| {{icon:scan-eye}} | {{ui:camera.lookOntoWorkplane}} | Obraca widok prosto na płaszczyznę roboczą | [[P]] |
+| {{icon:eye}} | {{ui:camera.hideFaceWorkplane}} | Ukrywa płaszczyznę roboczą na ścianie (tylko gdy na niej leży) |  |
+| {{icon:arrow-down-to-line}} | {{ui:camera.resetWorkplane}} | Odkłada płaszczyznę roboczą z powrotem na płytę (tylko gdy leży na ścianie) | [[Alt]]+[[W]] |
+| {{icon:slice}} | {{ui:camera.sectionView}} | Rozcina widok, by zajrzeć do środka |  |
+| {{icon:ruler-dimension-line}} | {{ui:camera.tapeTools}} | Mierzy między punktami i krawędziami |  |
+| {{icon:FramingSquareIcon}} | {{ui:camera.cornerRulerTool}} | Przykłada kątownik z podziałką do narożnika |  |
+| {{icon:ProtractorIcon}} | {{ui:camera.protractor}} | Mierzy kąt między punktami lub ścianami |  |
+| {{icon:ToolbarNoteIcon}} | {{ui:editor.tool.note}} | Umieszcza notatkę w projekcie | [[N]] |
+| {{icon:eye}} | {{ui:visibility.notes}} | Pokazuje lub ukrywa notatki i punkty odniesienia | [[Shift]]+[[N]] |
+
+Niektóre przyciski są tylko tam, gdzie działają: dwa dla palców na ekranie dotykowym, drugi widok na komputerze, a oko i strzałka płaszczyzny roboczej, gdy leży ona na ścianie. Gdy {{ui:workspace.measureBar}} jest włączone, miarka, kątownik, kątomierz i przekrój stoją we własnym pasku.
+
+Dokładniej:
 
 - {{ui:camera.home}} pokazuje z powrotem całą scenę. Klawisz to [[Home]], a gdy nic nie jest zaznaczone, robi to też [[F]].
 - {{ui:camera.focusSelection}} przybliża do zaznaczenia ([[Shift]]+[[F]]). Gdy nic nie jest zaznaczone, mieści w widoku całą scenę, tak jak [[F]].
@@ -118,12 +150,13 @@ Gdy projekt zawiera więcej, niż zmieści jeden stół, na przykład pudełko z
 - Nowy szkic na stole też zaczyna się na aktywnym stole: obszar szkicu pokazuje ten stół z jego bryłami, a gotowa bryła stoi właśnie tam.
 - {{ui:plates.moveLeft}} i {{ui:plates.moveRight}} zmieniają kolejność, a bryły przesuwają się ze swoim stołem. {{ui:plates.remove}} usuwa aktywny stół; jego bryły trafiają na pierwszy stół w to samo miejsce.
 - {{ui:plates.arrange}} układa zaznaczone bryły, albo wszystkie, rząd po rzędzie na stołach, największe najpierw, 5 mm od siebie, i dodaje stoły, dopóki są potrzebne. Bryła większa niż stół zostaje na miejscu.
+  Zaznaczenie zaczyna na stole, na którym stoi, albo na aktywnym stole, gdy leży na kilku, i idzie dalej na kolejne stoły, nigdy z powrotem na wcześniejsze; co nie znajdzie tam miejsca, zostaje na miejscu.
 - {{ui:plates.perRow}}, lista obok, ustala, ile stołów stoi w rzędzie: osiem stołów może stać w dwóch rzędach po cztery. Następny rząd leży przed nim, a bryły przesuwają się ze swoim stołem. Cofnij przywraca tylko przesunięcie brył, nie rzędy; rzędy zmień z powrotem na liście.
 - {{ui:plates.export}} zapisuje aktywny stół jednym kliknięciem jako 3MF, pod nazwą stołu i niezależnie od zaznaczenia. [[Shift]] i kliknięcie otwiera okno eksportu z wybranym stołem, dla innego formatu.
 - Przy wybranej drukarce każda bryła jest sprawdzana względem własnego stołu, a wysokość druku liczy się od najniższej bryły na tym stole. Stół z bryłą, która się nie mieści, pokazuje swoją liczbę na czerwono.
 - We właściwościach X liczy się od środka własnego stołu bryły.
 
-Okno eksportu oferuje wtedy {{ui:export.plates}}: wszystkie stoły w jednym pliku, obok siebie jak w projekcie; jeden plik na stół, spakowane w ZIP (STL, 3MF i OBJ); albo pojedynczy stół, ustawiony w miejscu pierwszego. Slicer otwiera każdy plik jako jeden stół, więc aby drukować stoły po kolei, użyj plików na stół. Przenoszenie brył między stołami i ich rozkładanie można cofnąć; dodawanie, nazywanie, porządkowanie i usuwanie stołów zapisuje się z projektem, ale się nie cofa.
+Okno eksportu oferuje wtedy {{ui:export.plates}}: wszystkie stoły w jednym pliku, obok siebie jak w projekcie; jeden plik na stół, spakowane w ZIP (STL, 3MF i OBJ); albo pojedynczy stół, ustawiony w miejscu pierwszego. Slicer otwiera każdy plik jako jeden stół, więc aby drukować stoły po kolei, użyj plików na stół. W OrcaSlicerze polecenie „Ustaw” w pliku 3MF wszystkich stołów kładzie bryły, które nie mieszczą się razem na jednym stole, po jednej na stół. Przenoszenie brył między stołami i ich rozkładanie można cofnąć; dodawanie, nazywanie, porządkowanie i usuwanie stołów zapisuje się z projektem, ale się nie cofa.
 
 ## Siatka i przyciąganie
 
@@ -134,7 +167,7 @@ Krótkie kliknięcie środkowym przyciskiem myszy, bez ruszania myszą, otwiera 
 
 ### Okno ustawień
 
-Koło zębate w wierszu tytułu ({{ui:editor.workspaceSettings}}) otwiera ustawienia. Po lewej jest dziewięć sekcji: {{ui:workspace.appearance}}, {{ui:workspace.controls}}, {{ui:workspace.output}}, {{ui:workspace.ribbon}}, {{ui:workspace.measurement}}, {{ui:workspace.workplane}}, {{ui:workspace.shapeDefaults}}, {{ui:workspace.history}} i {{ui:backups.settingsTitle}}. Każda zmiana działa od razu. {{ui:workspace.makeDefault}} na dole zapisuje bieżące ustawienia jako domyślne, żeby nowy projekt z nimi zaczynał. Otwierany plik przynosi własne ustawienia, a {{ui:workspace.useMyDefault}} obok nakłada na otwarty projekt Twoje zapisane kolory, siatkę i resztę, zachowując jego jednostki. Jeśli Twoje ustawienia domyślne mają drukarkę, przychodzi ona razem z rozmiarem swojego stołu, a bez niej projekt zachowuje swoją płytę i drukarkę. {{ui:workspace.close}} w prawym górnym rogu zamyka okno. Ta część omawia ustawienia po kolei.
+Koło zębate w wierszu tytułu ({{ui:editor.workspaceSettings}}) otwiera ustawienia. Po lewej jest dziewięć sekcji: {{ui:workspace.appearance}}, {{ui:workspace.controls}}, {{ui:workspace.output}}, {{ui:workspace.ribbon}}, {{ui:workspace.measurement}}, {{ui:workspace.workplane}}, {{ui:workspace.shapeDefaults}}, {{ui:workspace.history}} i {{ui:backups.settingsTitle}}. Każda zmiana działa od razu. {{ui:workspace.makeDefault}} na dole zapisuje bieżące ustawienia jako domyślne, żeby nowy projekt z nimi zaczynał. Otwierany plik przynosi własne ustawienia, a {{ui:workspace.useMyDefault}} obok nakłada na otwarty projekt Twoje zapisane kolory, siatkę i resztę, zachowując jego jednostki. Jeśli Twoje ustawienia domyślne mają drukarkę, przychodzi ona razem z rozmiarem swojego stołu, a bez niej projekt zachowuje swoją płytę i drukarkę. {{ui:workspace.close}} w prawym górnym rogu zamyka okno. Ta część omawia ustawienia po kolei. Na stronie startowej {{ui:dashboard.settings}} u góry otwiera to samo okno bez projektu: tam każda zmiana trafia od razu do twoich domyślnych ustawień nowych projektów, a przycisków przenoszących ustawienia między projektem a domyślnymi nie ma. Obszary należące do tej przeglądarki, np. {{ui:backups.settingsTitle}}, są w obu miejscach takie same.
 
 {{ui:profiles.title}} powyżej przechowują kilka zestawów ustawień, na przykład po jednym dla każdej drukarki. {{ui:profiles.save}} zapisuje ustawienia okna pod nazwą, do dwunastu w tej przeglądarce; {{ui:profiles.apply}} nakłada je na otwarty projekt jak {{ui:workspace.useMyDefault}}, razem z drukarką, jej stołem i krokiem przyciągania. Plik ustawień zabiera je ze sobą.
 
@@ -158,7 +191,9 @@ Koło zębate w wierszu tytułu ({{ui:editor.workspaceSettings}}) otwiera ustawi
 
 To, co usuniesz, znika tylko ze wstążki: wyszukiwanie poleceń ([[Ctrl]]+[[K]]) nadal to znajduje, a klawisz nadal to uruchamia. Strzałki przy grupie przesuwają ją na liście w górę lub w dół, a tym samym wzdłuż wstążki; {{ui:workspace.ribbonResetOrder}} przywraca kolejność fabryczną. Strzałki przy przycisku przesuwają go tak samo w jego grupie. Pomoc zostaje zawsze. Grupę Kształty można przesuwać i usuwać jak każdą inną; jej panel nadal otwiera się z wyszukiwania poleceń. Wybór zapamiętuje ta przeglądarka i trafia on też do pliku z {{ui:workspace.exportSettings}}. Dotyczy edytora 3D; szkic ma własny pasek. Tam {{ui:editor.group.clipboard}} i {{ui:editor.group.history}} stoją na początku, dopóki na wstążce 3D stoją przed {{ui:editor.group.shapes}}; przesunięte za {{ui:editor.group.shapes}}, zostają za {{ui:sketch.group.select}}.
 
-{{ui:workspace.ribbonFold}}, pod {{ui:workspace.ribbonGroupShown}} na liście grupy, ustala, co robi grupa, gdy w oknie brakuje miejsca na wszystkie. {{ui:workspace.ribbonFoldAuto}} to ustawienie domyślne: najrzadziej używane grupy zwijają się pierwsze. {{ui:workspace.ribbonFoldAlways}} trzyma grupę zwiniętą do jednego przycisku nawet w szerokim oknie, więc zajmuje mało miejsca i nadal jest pod ręką. {{ui:workspace.ribbonFoldKeep}} zwija ją dopiero po wszystkich innych. {{ui:workspace.ribbonResetOrder}} przywraca także ten wybór. {{ui:editor.section.mirrorPattern}}, {{ui:editor.section.splitShape}}, {{ui:editor.section.edgesWalls}} i {{ui:editor.section.surface}} to cztery osobne grupy: każdą można osobno przesuwać, zwijać i usuwać.
+{{ui:workspace.ribbonFold}}, pod {{ui:workspace.ribbonGroupShown}} na liście grupy, ustala, co robi grupa, gdy w oknie brakuje miejsca na wszystkie. {{ui:workspace.ribbonFoldAuto}} to ustawienie domyślne: najrzadziej używane grupy zwijają się pierwsze. {{ui:workspace.ribbonFoldAlways}} trzyma grupę zwiniętą do jednego przycisku nawet w szerokim oknie, więc zajmuje mało miejsca i nadal jest pod ręką. {{ui:workspace.ribbonFoldKeep}} zwija ją dopiero po wszystkich innych. {{ui:workspace.ribbonResetOrder}} przywraca także ten wybór. {{ui:editor.section.mirrorPattern}}, {{ui:editor.section.splitShape}}, {{ui:editor.section.edgesWalls}} i {{ui:editor.section.surface}} to cztery osobne grupy: każdą można osobno przesuwać, zwijać i usuwać. {{ui:workspace.ribbonFoldAll}} na górze listy zwija wszystkie grupy naraz, więc wstążka pozostaje krótka, a każda grupa otwiera się pod myszą; {{ui:workspace.ribbonUnfoldAll}} to cofa.
+
+{{ui:favorites.title}} zbiera w jednym miejscu narzędzia, których używasz najczęściej, z dowolnych grup. Kliknij prawym przyciskiem przycisk wstążki lub kształt biblioteki i wybierz {{ui:favorites.add}}; na tablecie zamiast tego przytrzymaj go przez chwilę. Gwiazdka obok przycisku na liście powyżej robi to samo. Ulubione stoją jako osobna grupa obok {{ui:editor.group.file}}. Przeciągnij jej nazwę w dół do widoku, a będą unosić się nad widokiem jako pasek, jak pasek pomiarów: pierwszy przycisk go zwija, przeciąganie tego przycisku go przesuwa, a upuszczony nad wstążką wraca na nią. Uchwyt w prawym dolnym rogu ustala, ile przycisków stoi obok siebie, od jednej kolumny do jednego rzędu. Przeciągnij ulubione na inne, aby zmienić kolejność (na tablecie przytrzymaj je przez chwilę, a potem przesuń), albo kliknij je prawym przyciskiem. Ulubione zostaje, nawet gdy usuniesz jego przycisk z jego grupy. Wszystko zostaje w tej przeglądarce i trafia do pliku z {{ui:workspace.exportSettings}}.
 
 ### Wygląd: tryb szybki
 
@@ -222,6 +257,8 @@ Widok szkicu ma własne kolory: {{ui:workspace.sketchBackground}} dla okna wokó
 
 {{ui:workspace.showStepNotices}}: po kroku takim jak połączenie krótki komunikat obok kostki widoku mówi, co zrobiono, i proponuje {{ui:shortcuts.undo}}. Po wyłączeniu te komunikaty się nie pojawiają; komunikaty, które czegoś od ciebie chcą lub zgłaszają problem, nadal się pojawiają, a {{ui:editor.tool.undo}} na wstążce nadal podaje krok po najechaniu.
 
+{{ui:workspace.showHoverHints}}: małe etykiety, które pojawiają się, gdy mysz zatrzyma się na przycisku, uchwycie lub strzałce. Po wyłączeniu nie pojawiają się nigdzie; narzędzia nadal objaśniają znaki zapytania i wyszukiwarka poleceń ([[Ctrl]]+[[K]]). Gdy są wyłączone, {{ui:workspace.hoverHintsOffOnWorkplaneOnly}} poniżej zostawia podpowiedzi na wstążce, pasku widoku i w oknach, a usuwa je tylko nad widokiem 3D i szkicem.
+
 {{ui:workspace.viewCubeKeepsTurn}}: kliknięcie Góra lub Dół na kostce widoku albo klawisze 5 i 6 patrzą prosto w dół lub w górę i zostawiają widok obrócony tak, jak stoi, zaokrąglony do najbliższej ćwierci obrotu. Jeśli patrzyłeś na stół z prawej, prawa strona zostaje na dole. Wyłączone, jak na początku: przód jest zawsze na dole.
 
 {{ui:workspace.startView}} ustawia kąt, pod jakim otwiera się nowy projekt i do którego wraca {{ui:camera.home}}. Obróć i przybliż widok tak, jak lubisz, a potem kliknij {{ui:workspace.startViewUseCurrent}}. {{ui:workspace.startViewStandard}} przywraca zwykły widok z prawego przodu. Obowiązuje dla każdego projektu w tej przeglądarce. Projekt otwierany ponownie nadal otwiera się tak, jak go zostawiłeś.
@@ -258,7 +295,7 @@ Jeśli siatka zniknęła, na przykład dlatego, że kolor ustawiono na kolor pł
 
 ### Domyślne kształtów
 
-W sekcji {{ui:workspace.shapeDefaults}} wybierasz kształt w polu {{ui:workspace.shape}} i ustawiasz, z czym startuje, gdy go dodajesz: jego szerokość, długość i wysokość. {{ui:workspace.useAppDefaults}} przywraca kształtowi wartości, z jakimi startuje w programie. Kształty z własnymi ustawieniami pokazują je w {{ui:workspace.shapeDetails}}. Wartości dotyczą nowych kształtów, a nie tych, które już stoją na płycie. {{ui:workspace.customLimit}} ustawia własny limit tego, jak duży mogą zrobić ten kształt uchwyty i właściwości. Gdy pole jest puste, zostają zwykłe limity.
+W sekcji {{ui:workspace.shapeDefaults}} wybierasz kształt w polu {{ui:workspace.shape}} i ustawiasz, z czym startuje, gdy go dodajesz: jego kolor, szerokość, długość i wysokość. Kolor jest tym samym, który zapisuje {{ui:inspector.saveDefaults}} we właściwościach kształtu. {{ui:workspace.useAppDefaults}} przywraca kształtowi wartości, z jakimi startuje w programie. Kształty z własnymi ustawieniami pokazują je w {{ui:workspace.shapeDetails}}. Wartości dotyczą nowych kształtów, a nie tych, które już stoją na płycie. {{ui:workspace.customLimit}} ustawia własny limit tego, jak duży mogą zrobić ten kształt uchwyty i właściwości. Gdy pole jest puste, zostają zwykłe limity.
 
 ### Zapisana historia
 

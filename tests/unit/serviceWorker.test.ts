@@ -156,11 +156,16 @@ describe("offline copy of layerling", () => {
       ["/", "/_next/static/chunks/233.new.js"].forEach((path) => server.add(path));
       await client.install("v2", ["/", "/_next/static/chunks/233.new.js"]);
 
+      // Stored per file on install (cache.put), so the body is what the server sent then; the old file is gone from
+      // the server and still answers, from the copy of version 1.
+      client.network.length = 0;
       const old = await client.request("/_next/static/chunks/233.old.js");
       expect(old.status).toBe(200);
-      expect(old.body).toBe("layerling-v1:/_next/static/chunks/233.old.js");
+      expect(old.body).toBe("server:/_next/static/chunks/233.old.js");
+      expect(client.stores.get("layerling-v1")?.has("/_next/static/chunks/233.old.js")).toBe(true);
       const fresh = await client.request("/_next/static/chunks/233.new.js");
-      expect(fresh.body).toBe("layerling-v2:/_next/static/chunks/233.new.js");
+      expect(fresh.body).toBe("server:/_next/static/chunks/233.new.js");
+      expect(client.network).toEqual([]);
     });
 
     it("stores the Japanese typeface on first use, keeps it across versions and drops other cuts", async () => {
@@ -190,10 +195,10 @@ describe("offline copy of layerling", () => {
     it("keeps the last three versions and lets older ones go", async () => {
       const client = browser(new Set(["/"]));
       for (const version of ["v1", "v2", "v3", "v4"]) await client.install(version, ["/"]);
-      expect([...client.stores.keys()].filter((name) => name !== "layerling-meta").sort()).toEqual(["layerling-v2", "layerling-v3", "layerling-v4"]);
+      expect([...client.stores.keys()].filter((name) => name !== "layerling-meta" && name !== "layerling-guide").sort()).toEqual(["layerling-v2", "layerling-v3", "layerling-v4"]);
       // Installing the same version again does not push the others out.
       await client.install("v4", ["/"]);
-      expect([...client.stores.keys()].filter((name) => name !== "layerling-meta").sort()).toEqual(["layerling-v2", "layerling-v3", "layerling-v4"]);
+      expect([...client.stores.keys()].filter((name) => name !== "layerling-meta" && name !== "layerling-guide").sort()).toEqual(["layerling-v2", "layerling-v3", "layerling-v4"]);
     });
   });
 });

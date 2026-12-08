@@ -22,6 +22,17 @@ export function projectThumbnailDimensions(
   };
 }
 
+/** The smallest view, on screen and in pixels, worth a picture of the design. */
+export const PROJECT_THUMBNAIL_MIN_VIEW = 32;
+
+/**
+ * Whether the view can be pictured for a card: it is on screen (a hidden editor has no layout size) and its drawing
+ * buffer is more than the one pixel it shrinks to while hidden (Discussion #2264).
+ */
+export function viewCanBePictured(clientWidth: number, clientHeight: number, bufferWidth: number, bufferHeight: number) {
+  return [clientWidth, clientHeight, bufferWidth, bufferHeight].every((size) => Number.isFinite(size) && size >= PROJECT_THUMBNAIL_MIN_VIEW);
+}
+
 export function projectThumbnailSceneChanged(
   previous: ProjectThumbnailSceneKey | null,
   current: ProjectThumbnailSceneKey,

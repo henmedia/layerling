@@ -1,0 +1,92 @@
+import type { PortProfile } from "@/types/layerling";
+
+/*
+ * The limits a shape's settings are held to, for the shapes whose own module builds geometry. The shape defaults of
+ * the workspace settings (workplaneSettings.ts) are held to them too, and those settings are read on the start page:
+ * taken from here they do not bring the geometry along. Each shape's module hands its limits on under the same names.
+ */
+
+// Slot (slotGeometry.ts)
+/** The smallest small end: a tenth of the large one. */
+export const MIN_SLOT_END_RATIO = 0.1;
+
+// Drill point (drillPoint.ts)
+/** No drill is ground finer than 60 degrees, and above 150 the tip is so short that a flat bottom says it as well. */
+export const MIN_DRILL_POINT_ANGLE = 60;
+export const MAX_DRILL_POINT_ANGLE = 150;
+
+// Corner relief (cornerRelief.ts)
+export const MIN_CORNER_RELIEF = 0.1;
+export const MAX_CORNER_RELIEF = 5;
+
+// Latch (latchShape.ts)
+export const MAX_LATCH_SPACING = 80;
+
+// Belt pulley (pulleyGeometry.ts)
+export const MIN_PULLEY_TEETH = 10;
+export const MAX_PULLEY_TEETH = 200;
+export const MIN_PULLEY_BELT_WIDTH = 1;
+export const MAX_PULLEY_BELT_WIDTH = 100;
+export const MAX_PULLEY_FLANGE = 10;
+export const MIN_PULLEY_FLANGE_RISE = 0.5;
+export const MAX_PULLEY_FLANGE_RISE = 20;
+export const MAX_PULLEY_HUB_HEIGHT = 100;
+
+// Hirth coupling (hirthGeometry.ts)
+export const MIN_HIRTH_TEETH = 6;
+export const MAX_HIRTH_TEETH = 90;
+export const MIN_HIRTH_TOOTH_HEIGHT = 0.2;
+/** Saw teeth: the steep flank's angle to the face, in degrees. */
+export const MIN_HIRTH_STEEP_FLANK = 45;
+export const MAX_HIRTH_STEEP_FLANK = 90;
+
+// Port cut-out (portGeometry.ts)
+export const PORT_PROFILES: PortProfile[] = ["rounded", "hdmi", "miniHdmi", "microHdmi", "displayPort", "miniDisplayPort", "xt60", "xt30", "mt60", "dsub9"];
+
+// Gear (gearGeometry.ts)
+export const MIN_GEAR_TEETH = 6;
+export const MAX_GEAR_TEETH = 500;
+
+// Gridfinity (gridfinityGeometry.ts)
+/** The smallest capital the letters are fitted to, in mm: a shelf with less room for its text leaves the text out. */
+export const MIN_GRIDFINITY_LABEL_TEXT_SIZE = 3;
+/**
+ * The built-in fonts a shelf's letters take (#1308): a copy of SURFACE_TEXT_FONTS, kept here so the worker does not load
+ * the fonts. A font of one's own is taken too (gridfinityLabelFont), but never as a shape default.
+ */
+export const GRIDFINITY_LABEL_FONTS = ["Multilanguage", "Sans", "Serif", "Script", "Monospace", "Rounded", "Stencil", "Japanese"];
+
+// Skadis (skadisGeometry.ts)
+export const MIN_SKADIS_ARM = 5;
+export const MAX_SKADIS_ARM = 150;
+export const MIN_SKADIS_ARM_THICKNESS = 2;
+export const MAX_SKADIS_ARM_THICKNESS = 15;
+export const MAX_SKADIS_TIP = 100;
+export const MIN_SKADIS_OPENING = 2;
+export const MAX_SKADIS_OPENING = 150;
+export const MIN_SKADIS_FORK_GAP = 2;
+export const MAX_SKADIS_FORK_GAP = 80;
+export const MIN_SKADIS_LABEL = 5;
+export const MIN_SKADIS_LABEL_THICKNESS = 0.3;
+export const MAX_SKADIS_LABEL_THICKNESS = 3;
+export const MAX_SKADIS_LABEL = 400;
+export const MIN_SKADIS_NOTCH_WIDTH = 6;
+export const MAX_SKADIS_NOTCH_WIDTH = 400;
+export const MIN_SKADIS_NOTCH_DEPTH = 3;
+export const MAX_SKADIS_NOTCH_DEPTH = 400;
+/** The Nordic Board's slot chamfer, in mm, and the largest print bed it is split for (Discussion #2478). */
+export const MAX_SKADIS_SLOT_CHAMFER = 1.5;
+export const MAX_SKADIS_SPLIT_BED = 1000;
+/** The Skadis board's slot is this wide, in mm. */
+export const SKADIS_SLOT_WIDTH = 5;
+/** How tall the hook's tab through the slot is, how thick the lip behind it, and the room left between the top of the plate and the top of the hooks. */
+export const SKADIS_TAB_HEIGHT = 5;
+export const SKADIS_LIP_THICKNESS = 3;
+export const SKADIS_TOP_MARGIN = 2;
+/** The rounded corners stay inside the room left on the plate above the top row of hooks. */
+export const MAX_SKADIS_FILLET = SKADIS_TOP_MARGIN;
+/**
+ * The outer rounding is at most half the lip's thickness, the thinnest piece behind the plate: tab (5 mm tall, 4.6 mm
+ * wide at 0.2 mm room), lip (3 mm thick) and peg keep a flat face, and the lip still reaches 4.5 mm below the slot.
+ */
+export const MAX_SKADIS_ROUND = Math.min(SKADIS_LIP_THICKNESS, SKADIS_TAB_HEIGHT, SKADIS_SLOT_WIDTH - 2 * 1) / 2;

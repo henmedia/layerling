@@ -1,0 +1,124 @@
+---
+title: Başlarken
+summary: Boş bir sayfadan 3D yazıcınız için ilk parçanıza, beş dakikada, hesap olmadan ve hiçbir şey kurmadan.
+---
+
+layerling, doğrudan tarayıcınızda çalışan bir 3D baskı tasarım programıdır. Basit şekillerden bir parça oluşturur, içine delikler açar, kenarları yuvarlatır ve dilimleyicinize gönderirsiniz. Kurulacak hiçbir şey yoktur ve kayıt olmanız gerekmez. Tasarladığınız her şey bilgisayarınızda kalır.
+
+![layerling başlangıç sayfası: üstte "Yeni 3D tasarım oluştur", altta tasarımlarınız ve hızlı başlangıç kılavuzu.](shot:start-page)
+
+## Tasarım oluşturma
+
+[layerling.com](https://layerling.com/) adresini açın. Başlangıç sayfasında {{ui:dashboard.createDesign}} öğesine tıklayın. Düzenleyici, her şeyin üzerinde şekillendiği ızgaralı boş bir çalışma düzlemiyle açılır.
+
+Üzerinde çalışmaya devam edeceğiniz bir dosyanız zaten varsa {{ui:dashboard.importGeometry}} seçeneğini kullanın. Bu seçenek hem layerling tasarımları (`.lyl`) hem de STL, OBJ, 3MF, STEP veya SVG dosyaları için çalışır.
+
+Tüm tasarımlarınız daha sonra bir önizleme resmiyle başlangıç sayfasında görünür. Tarayıcınızın depolama alanında saklanır ve her değişiklikten sonra otomatik olarak kaydedilirler; bu yüzden bir kaydet düğmesi yoktur. **layerling, tarayıcıda saklanan tasarımlar için hiçbir sorumluluk kabul etmez.** Tarayıcı çökebilir veya bir tarayıcı güncellemesi sorunlara yol açabilir; bu nedenle tasarımlarınızı zaman zaman başlangıç sayfasındaki {{ui:dashboard.backupAll}} ile yedekleyin ya da dosya olarak kaydedin. Bir yedek {{ui:dashboard.restoreBackup}} ile geri yüklenir. Tasarımları bir dosyaya nasıl paketleyeceğiniz ve başkalarına nasıl aktaracağınız [Dosyalar ve kaydetme](chapter:files-and-saving) bölümünde anlatılmıştır. Bir hatırlatıcı isterseniz ayarlardan (şeritteki dişli çark simgesi) {{ui:workspace.confirmTabClose}} seçeneğini açın: tarayıcı, açık bir tasarım içeren sekme kapatılmadan veya yeniden yüklenmeden önce size sorar. Bu ayar bu tarayıcıdaki her tasarım için geçerlidir.
+
+## Bir bakışta düzenleyici
+
+![Alanları etiketlenmiş düzenleyici: üstte şerit, solda görünüm küpü ve altında görünüm çubuğu, yanlarında durum mesajı ve nesne listesi, sağda seçili şeklin özellikleri.](shot:editor-areas)
+
+- **Üstte** **şerit** yer alır. Göreve göre sıralanmıştır: {{ui:editor.group.clipboard}}, {{ui:editor.group.history}}, {{ui:editor.group.shapes}}, {{ui:editor.group.visibility}}, {{ui:editor.group.combine}}, {{ui:editor.section.mirrorPattern}}, {{ui:editor.section.splitShape}}, {{ui:editor.section.edgesWalls}}, {{ui:editor.section.surface}}, {{ui:editor.group.arrange}} ve {{ui:editor.group.file}}; {{ui:editor.group.help}} bunun üzerinde, başlık satırında bulunur ve sekmelerin yanındaki ev simgesi başlangıç sayfasına geri götürür. Pencere tüm gruplar için çok dar olduğunda, en az kullanılanlar kendi adları altında tek bir düğmede katlanır ve altında grubun renginde küçük bir ok görünür: üzerine gelin veya dokunun; araçları altında açılır. Katlanmış {{ui:editor.group.history}} buna istisnadır: düğmesinin kendisi {{ui:editor.tool.undo}} aracıdır ve yalnızca altındaki ok {{ui:editor.tool.redo}} ile diğerlerini açar. {{ui:editor.group.shapes}} düğmesinde de aynı ok bulunur: fareyi üzerinde beklettiğinizde şekil kitaplığı açılır ve düğmeye tıklamadığınız, kitaplıkta çalışmadığınız veya kitaplığı sabitlemediğiniz sürece fare ayrıldıktan kısa süre sonra tekrar kapanır. Sağ üstte, büyütecin solundaki raptiye ise tüm grupları açık tutar. Soluk görünenler de dahil olmak üzere bir simgenin adını görmek için üzerine gelin; {{ui:interactiveHelp.title}} ({{ui:editor.group.help}} altındaki soru işareti veya Shift+F1) bir tıklamayla herhangi birini açıklar ve bu kılavuzdaki ilgili bölümüne götürür. Örneğin bir şeklin özelliklerinde, şekil kitaplığında veya araç pencerelerinde gördüğünüz küçük soru işaretlerinin her biri doğrudan bu kılavuzdaki eşleşen bölüme gider. Soluk bir simge ayrıca ne beklediğini de söyler; örneğin {{ui:editor.needs.oneBody}} veya {{ui:editor.needs.locked}}. Bir aracı bulamıyor musunuz? [[Ctrl]]+[[K]] tuşlarına basın ve adını yazın; boş bir tasarım görünümün alt kısmında bunu size hatırlatır.
+- **Ortada** çalışma düzlemi bulunur. Şekilleri buraya yerleştirir, çekerek biçimlendirir ve sonucu görürsünüz.
+- **Sağda** seçili şeklin **özellikler paneli** yer alır: renk, boyutlar, konum ve şekli oluşturan diğer her şey. Sayı yazmak sürüklemekten daha kesindir.
+- **Solda** **görünüm çubuğu** ve üzerinde **görünüm küpü** bulunur. Bunlar sahne içinde hareket etmenizi sağlar; ayrıntılar için bkz. [Görünüm ve çalışma düzlemi](chapter:view-and-workplane).
+- **Görünüm çubuğunun yanında** tasarımdaki her şekli içeren **nesne listesi** açılır ([[Ctrl]]+[[Shift]]+[[O]]). Ayrıntılar için bkz. [Seçme ve düzenleme](chapter:select-and-arrange).
+- **Görünüm küpünün sağında** layerling size bir şey söylemek istediğinde, örneğin bir aracın sizden sonraki adımda ne beklediğini bildirmek için **durum mesajı** görünür. Söylenecek bir şey olmadığında orada görünmez. Birleştirme gibi bir adımdan sonra kısaca ne yapıldığını söyler ve {{ui:shortcuts.undo}} seçeneğini sunar; ayarlardaki {{ui:workspace.showStepNotices}} bu mesajları kapatır.
+- **Araç pencereleri**, yuvarlatma, çoğaltma veya içini boşaltma gibi bir aracı başlattığınızda çalışma düzleminin üzerinde açılır. Bir şeyi kapattığında başlık çubuğundan sürükleyip kenara çekebilirsiniz.
+- **En üstte** {{ui:editor.modeGeometry}} ile {{ui:editor.modeSketch}} arasında geçiş yapar, tasarımı yeniden adlandırır ve dil ile renk şemasını seçersiniz.
+
+## Çalışma alanı çevresindeki düğmeler
+
+Adını görmek için bir düğmenin üzerine gelin. Bir düğmenin ne yaptığından emin değilseniz {{ui:editor.group.help}} alanındaki {{ui:interactiveHelp.title}} düğmesine ([[Shift]]+[[F1]]) ve ardından o düğmeye tıklayın. En çok sorulanlar şunlardır.
+
+### Yapıştır
+
+{{ui:editor.tool.paste}} ([[Ctrl]]+[[V]]), {{ui:editor.tool.copy}} ile kopyaladığınızı tasarıma ekler. {{ui:common.duplicate}} tek adımda kopyalar ve yapıştırır. Yapıştırma işlemi her parçayı önceki yerinin biraz yanına koyar. Başka bir programdan gelen parçalar tabladan çok uzağa düşebilir; bunun için ayarlarda, {{ui:workspace.controls}} altında {{ui:workspace.pasteCentered}} seçeneği vardır: yapıştırma bu durumda parçaları çalışma düzleminin ortasında bir araya getirir ve üzerine bırakır. Belirli bir noktaya yapıştırmak için oraya sağ tıklayıp {{ui:contextMenu.pasteHere}} seçeneğini seçin veya o noktaya işaret edip [[Ctrl]]+[[Shift]]+[[V]] tuşlarına basın. Parçalar o zaman merkezleri o noktaya gelecek şekilde bir araya gelir ve çalışma düzleminin üzerinde durur.
+
+### Sil
+
+{{ui:common.delete}} ([[Delete]]) seçili şekilleri kaldırır. {{ui:editor.tool.undo}} onları geri getirir.
+
+### Grubu çöz
+
+{{ui:editor.tool.ungroup}} ([[Ctrl]]+[[Shift]]+[[G]]), seçili grubu yeniden kendisini oluşturan şekillere ayırır.
+
+### Çalışma alanı ayarları
+
+{{ui:editor.workspaceSettings}}, çalışma alanının ayarlarını açar: birim, tabla boyutu, yazıcı, ızgara, renkler, ışık ve daha fazlası. Ayrıntılar için bkz. [Görünüm ve çalışma düzlemi](chapter:view-and-workplane).
+
+### Tema
+
+En üstteki {{ui:common.theme}}, layerling görünümünü seçer: sisteminizle aynı, açık, koyu veya grafit.
+
+### Tasarımı yeniden adlandır
+
+{{ui:editor.renameProject}}: en üstteki adın yanında bulunan kalem simgesi. Yeni adı yazın ve [[Enter]] tuşuna basın.
+
+### Tasarım adı
+
+Tasarımın adı ({{ui:confirm.projectName}}) en üstte yer alır. Üzerine tıklayın, yazın ve [[Enter]] ile adı onaylayın.
+
+### Görünürlük seçenekleri
+
+Göz simgesinin yanındaki ok olan {{ui:editor.visibilityOptions}}, neleri gösterebileceğinizi veya gizleyebileceğinizi içerir: nesne listesi, gizlediğiniz her şey, notlar ve baskının sarkma bölgeleri. Ayrıntılar için bkz. [Seçme ve düzenleme](chapter:select-and-arrange).
+
+### Seçileni gizle
+
+{{ui:editor.tool.hideSelected}} ([[Ctrl]]+[[H]]) seçili şekilleri gizler. Tasarımda ve nesne listesinde kalırlar; {{ui:editor.visibilityOptions}} onları yeniden gösterir.
+
+### Komut ara
+
+{{ui:palette.open}}: aradığınız şeyi — bir aracı, şekli veya ayarı — yazın ve sonuca tıklayın.
+
+### Görünüm çubuğunu gizle
+
+{{ui:camera.hide}} soldaki görünüm çubuğunu katlayarak çalışma alanına daha fazla yer açar; {{ui:camera.show}} çubuğu geri getirir.
+
+### Hizalama ızgarası
+
+Özelliklerin en altındaki {{ui:inspector.snapGrid}}, taşıma ve yeniden boyutlandırmanın yaslandığı adımdır. Yanındaki küçük **mm | in** anahtarı birimi değiştirir. Ayrıntılar için bkz. [Görünüm ve çalışma düzlemi](chapter:view-and-workplane).
+
+### Birim: milimetre veya inç
+
+{{ui:inspector.snapGrid}} yanındaki **mm | in** anahtarı bu tasarım için birimi, tablanın ızgarasını ve hizalama adımını değiştirir.
+
+### Alt bilgi
+
+Pencerenin en altında: {{ui:dashboard.sponsor}} projeyi destekleyebileceğiniz sayfaya götürür; {{ui:dashboard.userGuide}} bu kılavuzu açar; {{ui:dashboard.forum}} sorular, fikirler ve hata bildirimleri için ayrılan yere (GitHub üzerindeki tartışmalar, Almancada drucktipps3d forumu) götürür; {{ui:editor.bugReport}} hata bildirimi için bir ZIP dosyası oluşturur; {{ui:dashboard.projectOnGitHub}} GitHub üzerindeki projeye yönlendirir ve sürüm numarası sürüm notlarını açar. Künye ve gizlilik politikası bağlantıları, kullandığınız layerling kopyasını kim çalıştırıyorsa ona aittir. Başlangıç sayfasında {{ui:dashboard.shortcutsLink}} klavye kısayolları listesini açar; künye ve gizlilik politikası altındaki küçük satırda, marka notunun yanındadır.
+
+### Odak modu
+
+Küçük bir ekranda {{ui:focusMode.enter}}, başlık satırını ve alt bilgiyi çalışma alanına verir: sağ üstte dışa bakan iki oklu düğme, [[Ctrl]]+[[Shift]]+[[F]] veya komut arama bu modu açar. Şerit yukarı kayar ve görünüm pencerenin kenarına kadar uzanır. Şeridin altındaki küçük bir çubuk başlangıç sayfası için ev simgesini, {{ui:editor.modeGeometry}} ve {{ui:editor.modeSketch}} sekmelerini, büyüteci, ayarları ve odak modunu kapatan içe bakan iki oklu düğmeyi tutar; çubuğu tutamağından başka bir yere sürükleyebilirsiniz, tutamağa çift tıklamak onu yerine geri koyar. layerling bu seçimi bu tarayıcıda hatırlar ve tarayıcı tüm ekranı kapladığında (F11) kendiliğinden odak moduna geçer.
+Çubuk ayrıca tasarımın adını da gösterir; odak modundan çıkmadan tasarımı yeniden adlandırmak için adına tıklayın.
+
+## İlk parçanız
+
+Örnek olarak delikli bir küp yapalım.
+
+1. Şeritte {{ui:editor.addShape}} öğesine tıklayın ve {{ui:shape.box}} seçin. Şekil artık fare işaretçinize tutunmuştur. Çalışma düzlemine bir tıklama onu yerine bırakır.
+2. Sağ tarafta boyutları ayarlayın; örneğin 40 mm uzunluk, 40 mm genişlik ve 20 mm yükseklik.
+3. Aynı şekilde ortaya, 14 mm çapında ve 30 mm yüksekliğinde bir {{ui:shape.cylinder}} yerleştirin. Baştan başa geçmesi için küpten daha yüksek olmalıdır.
+4. Silindiri seçin ve sağdaki {{ui:inspector.hole}} öğesine tıklayın. Yarı saydam hale gelir: katı cisim artık malzeme çıkaran bir araca dönüşmüştür.
+5. Her iki şekli seçin ve {{ui:editor.tool.group}} öğesine tıklayın. Küpte artık bir delik vardır.
+
+![Silindir bir deliktir ve küpün üstünden dışarı taşmaktadır.](shot:hole-before)
+
+![Gruplandırmadan sonra küpün içinde bir delik oluşur.](shot:hole-after)
+
+Delikler, yuvalar ve cepler bu şekilde yapılır. [Katılar ve delikler](chapter:solids-and-holes) bölümü bunu ayrıntılı olarak açıklar.
+
+## Son ziyaretinizden bu yana yenilikler
+
+Bir güncellemeden sonra layerling uygulamasını yeniden açtığınızda, başlangıç sayfasındaki bir kart son gelişinizden bu yana eklenenleri listeler: o zamandan beri çıkan her sürüm, en yenisi en üstte. Uzun bir aradan sonra kartın içinde aşağı kaydırabilirsiniz. Bunların altında {{ui:whatsNew.earlier}}, son ziyaretinizden önceki sürümleri de ekler. {{ui:whatsNew.dismiss}} ile kapatın; bir sonraki güncellemeye kadar bir daha görünmez. Başlangıç sayfasının alt bilgisindeki {{ui:whatsNew.footerLink}} en son eklenenleri istediğiniz zaman yeniden gösterir. Düzenleyicide sağ üstteki {{ui:editor.guide}} yanındaki {{ui:whatsNew.footerLink}} düğmesi veya komut arama aynı listeyi açar; yenilikleri denerken tasarımınızın yanında açık kalır. Tarayıcı gördüğünüz son sürümü hatırlar ve sizinle ilgili hiçbir bilgi dışarı çıkmaz.
+
+Zaman zaman bunun üzerinde ikinci bir kart görünür: layerling yazarından bir duyuru; örneğin yanıtların daha yavaş geleceği bir ara hakkında. Yalnızca geçerli olduğu günler boyunca görünür ve {{ui:whatsNew.dismiss}} onu kaldırır.
+
+Kendi bilgisayarınızda veya sunucunuzda çalışan bir layerling kopyasında, "Güncelleme mevcut" bildiriminde bir {{ui:update.previewShow}} düğmesi bulunur; bu düğme, kurulumdan önce güncellemenin neler getirdiğini listeler. Liste yalnızca düğmeye bastığınızda GitHub'dan alınır.
+
+## Tasarımdan baskıya
+
+Parçanız hazır olduğunda {{ui:editor.export}} öğesine tıklayın, STL veya 3MF seçin ve dosyayı indirin. Dosyayı dilimleyicinizde açın; örneğin Bambu Studio, PrusaSlicer, OrcaSlicer veya Cura. Ayarlarda yazıcınızı seçerseniz, tasarlarken parçanın baskı tablasına sığıp sığmadığını görebilirsiniz. Ayrıntılar için bkz. [Baskı](chapter:printing).
+
+> **İpucu:** Tinkercad'den geliyorsanız yolunuzu çabuk bulacaksınız: tabla, şekiller, katı ve delik, gruplandırma, hizalama ve aynalama neredeyse aynı şekilde çalışır. Yeni olanlar çoğunlukla pah ve yuvarlatma, içini boşaltma, vida dişleri ve eskizlerdir. Kendi Tinkercad tasarımlarınızı da yanınızda getirebilirsiniz; bkz. [Dosyalar, kaydetme ve paylaşma](chapter:files-and-saving).

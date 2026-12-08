@@ -78,6 +78,32 @@ describe("bounded project ZIP", () => {
     expectSameFiles(unzipSync(again), files);
   });
 
+  // A large mesh of a design: its file is made only for an archive that has no deflated form of it yet (Antigravity).
+  it("asks for a file that is made on demand once, and not at all while its deflated form is kept", async () => {
+    const files = { "project.json": strToU8('{"name":"first"}'), ...smallEntries(2), ...largeEntries(2) };
+    const unchanging = new Set(Object.keys(files).filter((name) => name !== "project.json"));
+    const plain = await boundedProjectZip(files, 1);
+    const reads: string[] = [];
+    const onDemand = Object.fromEntries(Object.entries(files).map(([name, bytes]) => [name, name === "project.json" ? bytes : {
+      byteLength: bytes.byteLength,
+      read: () => {
+        reads.push(name);
+        return bytes.slice();
+      },
+    }]));
+    const first = await boundedProjectZip(onDemand, 1, undefined, unchanging);
+    expect(reads.sort()).toEqual([...unchanging].sort());
+    reads.length = 0;
+    const again = await boundedProjectZip(onDemand, 1, undefined, unchanging);
+    expect(reads).toEqual([]);
+    expect(Buffer.compare(first, plain)).toBe(0);
+    expect(Buffer.compare(again, plain)).toBe(0);
+    // A file that is not the one it was registered as stops the archive instead of going in.
+    const [name] = unchanging;
+    forgetDeflatedProjectEntries();
+    await expect(boundedProjectZip({ ...onDemand, [name]: { byteLength: files[name as keyof typeof files].byteLength, read: () => new Uint8Array(3) } }, 1, undefined, unchanging)).rejects.toThrow(/not the file/);
+  });
+
   it("keeps the deflated files per compression level and does not trust a path whose file has another size", async () => {
     const files = smallEntries(3);
     const unchanging = new Set(Object.keys(files));

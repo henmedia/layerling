@@ -33,7 +33,7 @@ describe("a corner handle snaps both sides, in the viewport", () => {
     expect(viewport).toMatch(/\(!signs\.x && !signs\.z\)\) return undefined;/);
     expect(viewport).toMatch(/signs\.x && signs\.z && moved\.size === 1 \? /);
     expect(viewport).toMatch(/if \(single && !cornerKeepsBothSides\(single\)\) return undefined;/);
-    expect(viewport).toMatch(/const boxes = moveSnapTargets\(shapes, moved, points, workplane\);/);
+    expect(viewport).toMatch(/const boxes = moveSnapTargets\(shapes, moved, points, workplane, workspace\);/);
     expect(viewport).toMatch(/\.filter\(\(frameAxis\) => signs\[frameAxis\]\)\.map\(\(frameAxis\) => resizeSnapForSide/);
   });
 

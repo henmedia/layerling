@@ -44,4 +44,20 @@ describe("the colours of a STEP file's bodies", () => {
   it("are none when the file styles no body", () => {
     expect(stepBodyColors(STEP.replace(/#(30|40)=STYLED_ITEM[^;]*;/g, "")).size).toBe(0);
   });
+
+  it("takes the colour set over a body's own, which names the style it replaces after the body", () => {
+    // ISO 10303-46: OVER_RIDING_STYLED_ITEM(name, styles, item, over_ridden_style).
+    const red = `#50=OVER_RIDING_STYLED_ITEM('',(#51),#12,#30);
+#51=PRESENTATION_STYLE_ASSIGNMENT((#52));
+#52=SURFACE_STYLE_USAGE(.BOTH.,#53);
+#53=SURFACE_SIDE_STYLE('',(#54));
+#54=SURFACE_STYLE_FILL_AREA(#55);
+#55=FILL_AREA_STYLE('',(#56));
+#56=FILL_AREA_STYLE_COLOUR('',#57);
+#57=COLOUR_RGB('',1.,0.,0.);
+ENDSEC;`;
+    expect(stepBodyColors(STEP.replace("ENDSEC;", red)).get("Screws")).toEqual(["#ff0000", "#ffffff"]);
+    // One without a style of its own leaves the body its colour.
+    expect(stepBodyColors(STEP.replace("ENDSEC;", "#50=OVER_RIDING_STYLED_ITEM('',(),#12,#30);\nENDSEC;")).get("Screws")).toEqual(["#808080", "#ffffff"]);
+  });
 });

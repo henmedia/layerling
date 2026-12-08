@@ -145,6 +145,13 @@ export function completeLayerlingMcpCommand(editorId: string, result: LayerlingM
   return true;
 }
 
+/**
+ * The longest a command may wait for the editor. Long commands ask for more than the 15 s default: make_exact waits
+ * up to 260 s on the MCP server (scripts/layerling-mcp-server.mjs); capped at 60 s here it was reported as timed out
+ * while the editor was still working (Runde 17).
+ */
+export const LAYERLING_MCP_COMMAND_TIMEOUT_LIMIT_MS = 300_000;
+
 export function dispatchLayerlingMcpCommand({
   editorId,
   editorNumber,
@@ -188,13 +195,21 @@ export function dispatchLayerlingMcpCommand({
   return new Promise<LayerlingMcpCommandResult>((resolve) => {
     const timer = setTimeout(() => {
       state.pending.delete(command.id);
+      // Not yet picked up by the editor (a tab in the background polls rarely): it must not run later, when the caller has
+      // been told it timed out and may well have sent it again.
+      const queue = state.queues.get(editor.editorId);
+      const waiting = queue?.findIndex((entry) => entry.id === command.id) ?? -1;
+      if (queue && waiting >= 0) {
+        queue.splice(waiting, 1);
+        if (queue.length === 0) state.queues.delete(editor.editorId);
+      }
       resolve({
         commandId: command.id,
         ok: false,
         error: `Timed out waiting for Layerling editor ${editor.editorNumber}`,
         completedAt: Date.now(),
       });
-    }, Math.max(1000, Math.min(timeoutMs, 60000)));
+    }, Math.max(1000, Math.min(timeoutMs, LAYERLING_MCP_COMMAND_TIMEOUT_LIMIT_MS)));
     state.pending.set(command.id, { editorId: editor.editorId, resolve, timer });
   });
 }

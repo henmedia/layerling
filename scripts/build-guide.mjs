@@ -174,6 +174,13 @@ export function renderInline(text, context) {
     spans.push(`<code>${escapeHtml(code)}</code>`);
     return `\u0000${spans.length - 1}\u0000`;
   });
+  // {{icon:NAME}} is the picture a button of the program shows (#2297), drawn as the program draws it (readGuideIcons).
+  work = work.replace(/\{\{icon:([\w-]+)\}\}/g, (_, name) => {
+    const svg = context.icons?.[name];
+    if (!svg) throw new Error(`Unknown icon {{icon:${name}}}`);
+    spans.push(`<span class="ui-icon">${svg}</span>`);
+    return `\u0000${spans.length - 1}\u0000`;
+  });
   work = escapeHtml(work);
   // A card's title names its tool on its own, so it goes without the quotation marks a name in a sentence gets.
   const [open, close] = context.bareNames ? ["", ""] : GUIDE_LANGUAGES[context.language].quotes;
@@ -475,6 +482,19 @@ export function renderBlocks(markdown, context) {
       html.push(`<aside class="tip">${renderBlocks(quote.join("\n"), { ...context, references: context.references }).html}</aside>`);
       continue;
     }
+    // {{print-table}} before a table gives it a button that prints that table alone (#2297).
+    if (/^\{\{print-table\}\}\s*$/.test(line)) {
+      let next = index + 1;
+      while (next < lines.length && !lines[next].trim()) next += 1;
+      if (!/^\|/.test(lines[next] ?? "")) throw new Error("{{print-table}} must stand right before a table");
+      const rows = [];
+      index = next;
+      while (index < lines.length && /^\|/.test(lines[index])) { rows.push(lines[index]); index += 1; }
+      const label = context.messages?.["shortcuts.print"] ?? "Print";
+      // A reference table names each button on its own, as a card's title does, without quotation marks.
+      html.push(`<div class="print-sheet"><p class="print-sheet-actions"><button type="button" class="print-sheet-button">${PRINTER_ICON}<span>${escapeHtml(label)}</span></button></p>${renderTable(rows, { ...context, bareNames: true })}</div>`);
+      continue;
+    }
     if (/^\|/.test(line) && /^\|?[\s:|-]+\|?$/.test(lines[index + 1] ?? "")) {
       const rows = [];
       while (index < lines.length && /^\|/.test(lines[index])) { rows.push(lines[index]); index += 1; }
@@ -525,6 +545,71 @@ export async function readToolIcons() {
   }
   return icons;
 }
+
+/**
+ * The program's own icons that are drawn by hand, by component name, and the file under apps/web/src/components that
+ * holds each. Everything else in {{icon:NAME}} is a Lucide icon by its file name (house, crosshair, scan-eye).
+ */
+const OWN_ICON_FILES = {
+  GridEyeIcon: "GridEyeIcon.tsx",
+  ViewScrollbarsIcon: "ViewScrollbarsIcon.tsx",
+  FramingSquareIcon: "FramingSquareIcon.tsx",
+  ProtractorIcon: "ProtractorIcon.tsx",
+  ToolbarNoteIcon: "toolbarIcons.tsx",
+};
+
+const SVG_OPEN = '<svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"';
+
+/**
+ * One of the program's hand-drawn icons as SVG, from its component's source: the shapes it always draws, with
+ * strokeWidth={1.5} written as an attribute and {...SOLID} as the faint fill of the toolbar set. A shape drawn only
+ * on a condition (the eye's strike) is left out.
+ */
+export function ownIconSvg(source, name) {
+  const start = source.indexOf(`export function ${name}(`);
+  if (start < 0) throw new Error(`Icon ${name} not found`);
+  const rest = source.slice(start + 1);
+  const end = rest.search(/\nexport function |\nfunction /);
+  const body = end < 0 ? rest : rest.slice(0, end);
+  const toolbarSet = body.includes("<ToolbarVectorIcon");
+  const viewBox = /viewBox="([^"]+)"/.exec(body)?.[1] ?? (toolbarSet ? "0 0 48 48" : "0 0 24 24");
+  const shapes = body
+    .split("\n")
+    .filter((line) => !line.includes("?"))
+    .flatMap((line) => [...line.matchAll(/<(path|rect|circle|line|polyline|polygon|ellipse)\b([^>]*?)\/>/g)])
+    .map(([, tag, attributes]) => {
+      const written = attributes
+        .replace(/\{\.\.\.SOLID\}/g, 'fill="currentColor" opacity="0.14" stroke="none"')
+        .replace(/(\w+)=\{([\d.]+)\}/g, (_, key, value) => `${key}="${value}"`)
+        .replace(/\b([a-z]+)([A-Z])(\w*)=/g, (_, head, capital, tail) => `${head}-${capital.toLowerCase()}${tail}=`);
+      return `<${tag}${written.trimEnd()} />`;
+    });
+  if (!shapes.length) throw new Error(`Icon ${name} draws nothing that can be read`);
+  return `${SVG_OPEN} viewBox="${viewBox}" stroke-width="${toolbarSet ? "2.6" : "2"}">${shapes.join("")}</svg>`;
+}
+
+/** A Lucide icon as SVG, from the shapes lucide-react draws it with. */
+export async function lucideIconSvg(name) {
+  const file = join(root, "node_modules", "lucide-react", "dist", "esm", "icons", `${name}.js`);
+  if (!existsSync(file)) throw new Error(`Unknown icon {{icon:${name}}}: no Lucide icon of that name`);
+  const { __iconNode: nodes } = await import(pathToFileURL(file).href);
+  const shapes = nodes.map(([tag, attributes]) => `<${tag}${Object.entries(attributes).filter(([key]) => key !== "key").map(([key, value]) => ` ${key}="${escapeHtml(String(value))}"`).join("")} />`);
+  return `${SVG_OPEN} viewBox="0 0 24 24" stroke-width="2">${shapes.join("")}</svg>`;
+}
+
+/** Every {{icon:NAME}} the chapters use, drawn once (#2297). */
+export async function readGuideIcons(bodies) {
+  const names = new Set(bodies.flatMap((body) => [...body.matchAll(/\{\{icon:([\w-]+)\}\}/g)].map((match) => match[1])));
+  const icons = {};
+  for (const name of names) {
+    const own = OWN_ICON_FILES[name];
+    icons[name] = own ? ownIconSvg(await readFile(join(root, "apps", "web", "src", "components", own), "utf8"), name) : await lucideIconSvg(name);
+  }
+  return icons;
+}
+
+/** Prints the table of a {{print-table}} alone: a copy of it stands in for the page while the browser prints. */
+const PRINT_SHEET_SCRIPT = `document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest(".print-sheet-button");if(!b)return;var s=b.closest(".print-sheet");var h=s;while(h&&!/^H[23]$/.test(h.tagName))h=h.previousElementSibling;h=h||document.querySelector("main h1");var c=document.createElement("div");c.className="print-sheet-copy";if(h){var t=document.createElement("h2");t.textContent=h.textContent;c.appendChild(t);}c.appendChild(s.querySelector(".table-scroll").cloneNode(true));document.body.appendChild(c);document.documentElement.classList.add("printing-sheet");var done=function(){document.documentElement.classList.remove("printing-sheet");c.remove();window.removeEventListener("afterprint",done);};window.addEventListener("afterprint",done);window.print();});`;
 
 /**
  * The keyboard shortcuts as the editor lists them, read from the same table
@@ -726,6 +811,13 @@ footer.note { max-width: 1100px; margin: 0 auto; padding: 0 16px 12px; color: va
 .print-link.in-page { margin: 0 0 22px; max-width: 360px; }
 .print-actions { margin: 0 0 24px; }
 .print-actions button { padding: 8px 16px; border: 0; border-radius: 8px; background: var(--accent); color: var(--accent-ink); font: inherit; font-weight: 700; cursor: pointer; }
+.ui-icon { display: inline-flex; vertical-align: -5px; color: var(--ink); }
+.ui-icon svg { width: 22px; height: 22px; }
+.print-sheet-actions { margin: 0 0 10px; }
+.print-sheet-button { display: inline-flex; align-items: center; gap: 8px; padding: 7px 14px; border: 1px solid var(--accent); border-radius: 8px; background: var(--tint); color: var(--accent); font: inherit; font-weight: 700; cursor: pointer; }
+.print-sheet-button:hover, .print-sheet-button:focus-visible { background: var(--accent); color: var(--accent-ink); }
+.print-sheet-copy { display: none; }
+.print-all .print-sheet-actions { display: none; }
 .print-chapter { margin-top: 56px; padding-top: 8px; border-top: 1px solid var(--edge); }
 .print-chapter > h2 { margin-top: 20px; font-size: 28px; }
 .print-contents { margin: 0 0 24px; padding-inline-start: 22px; columns: 2; column-gap: 32px; }
@@ -748,6 +840,16 @@ footer.note { max-width: 1100px; margin: 0 auto; padding: 0 16px 12px; color: va
   figure img { max-height: 120mm; width: auto; max-width: 100%; }
   .print-all .site-footer, .print-all footer.note { display: none; }
   .print-chapter { margin-top: 0; padding-top: 0; border-top: 0; break-before: page; }
+  .print-sheet-actions { display: none; }
+  /* The table of a print button alone, on one sheet (#2297). */
+  html.printing-sheet body > * { display: none !important; }
+  html.printing-sheet body > .print-sheet-copy { display: block !important; font-size: 9.5pt; line-height: 1.35; }
+  .print-sheet-copy h2 { margin: 0 0 8px; font-size: 15pt; }
+  .print-sheet-copy .table-scroll { overflow: visible; }
+  .print-sheet-copy table { width: 100%; }
+  .print-sheet-copy th, .print-sheet-copy td { padding: 3px 6px; }
+  .print-sheet-copy .ui-icon svg { width: 18px; height: 18px; }
+  .print-sheet-copy tr { break-inside: avoid; }
 }
 `;
 
@@ -927,12 +1029,20 @@ function searchForm(strings, language) {
 
 export const THEME_SCRIPT = `try{var t=localStorage.getItem("layerling.theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t;else if(t==="graphite"){document.documentElement.dataset.theme="dark";document.documentElement.dataset.palette="graphite"}}catch(e){}`;
 
+/** The alternates with the English page as x-default too, the one for every language not among them (Antigravity). */
+export function withDefaultLanguage(alternates) {
+  const english = alternates[GUIDE_LANGUAGES.en.htmlLang];
+  return english ? { ...alternates, "x-default": english } : alternates;
+}
+
 function pageShell({ language, title, description, path, alternates, chapters, current, body, languageLinks, footer, englishPath, noindex = false, bodyClass = "" }) {
   const strings = GUIDE_LANGUAGES[language];
   const nav = chapters
     .map((chapter) => `<li><a href="/${strings.dir}/${chapter.slug}.html"${chapter.slug === current ? ' aria-current="page"' : ""}>${escapeHtml(chapter.title)}</a></li>`)
     .join("");
-  const alternateLinks = Object.entries(alternates)
+  // A page kept out of search (one showing English text, the print page) names no other languages: its canonical is
+  // the English page, and alternates on it would contradict that (Antigravity).
+  const alternateLinks = englishPath || noindex ? "" : Object.entries(withDefaultLanguage(alternates))
     .map(([code, href]) => `<link rel="alternate" hreflang="${code}" href="${SITE}${href}">`)
     .join("\n    ");
   return `<!doctype html>
@@ -1059,6 +1169,24 @@ export function effectiveChapters(language, chaptersByLanguage) {
   return merged.sort((a, b) => a.number.localeCompare(b.number));
 }
 
+/**
+ * Links into a section of a chapter (chapter:slug#id) whose section is not there: the heading was renamed, or a
+ * translation spelled the id differently (ko/18-faq.md had #fingers-and-stylus). The link then only opens the top of
+ * the page. Checked against the ids the pages really carry, the English ones and former ones included (Antigravity).
+ */
+export function brokenSectionLinks(language, renderedPages) {
+  const { dir } = GUIDE_LANGUAGES[language];
+  const broken = [];
+  const linkPattern = new RegExp(` href="/${dir}/([\\w-]+)\\.html#([^"]+)"`, "g");
+  for (const { file, html } of renderedPages.values()) {
+    for (const [, slug, anchor] of html.matchAll(linkPattern)) {
+      const target = renderedPages.get(slug);
+      if (target && !target.html.includes(` id="${anchor}"`)) broken.push(`${language}/${file}: link to ${slug}#${anchor} finds no such section`);
+    }
+  }
+  return broken;
+}
+
 export async function buildGuide({ log = console.log } = {}) {
   const result = { pages: [], warnings: [] };
   const shortcutGroups = await readShortcutGroups();
@@ -1070,6 +1198,7 @@ export async function buildGuide({ log = console.log } = {}) {
   // Every language has every chapter: its own, or the English one where it has not translated it yet.
   const effective = Object.fromEntries(LANGUAGE_CODES.map((code) => [code, effectiveChapters(code, chaptersByLanguage)]));
   const english = GUIDE_LANGUAGES.en;
+  const guideIcons = await readGuideIcons(Object.values(chaptersByLanguage).flat().map((chapter) => chapter.body));
 
   for (const [language, strings] of Object.entries(GUIDE_LANGUAGES)) {
     const chapters = effective[language];
@@ -1119,6 +1248,8 @@ export async function buildGuide({ log = console.log } = {}) {
 
     const searchIndex = [];
     const printable = [];
+    // Each page's rendered text by its slug, for checking the links into sections once all pages of the language are there.
+    const renderedPages = new Map();
     for (const [position, chapter] of chapters.entries()) {
       const context = {
         language,
@@ -1127,6 +1258,7 @@ export async function buildGuide({ log = console.log } = {}) {
         values,
         shortcutsHtml,
         toolIcons,
+        icons: guideIcons,
         imageSize: (name) => imageSizes.get(name) ?? null,
         imageSrc: (name) => (ownPictures.has(name) ? `/${strings.dir}/img/${name}.webp` : `/${GUIDE_LANGUAGES.en.dir}/img/${name}.webp`),
         references: { uiKeys: new Set(), shots: new Set(), chapters: new Set() },
@@ -1166,15 +1298,20 @@ export async function buildGuide({ log = console.log } = {}) {
       const body = `<h1>${escapeHtml(chapter.title)}</h1>\n<p class="lead">${escapeHtml(chapter.summary)}</p>\n${notice}${toc}\n${wrapSections(rendered.html)}\n${pager}`;
       const page = pageShell({
         language, title: `${chapter.title} - ${strings.site}`, description: chapter.summary, path, alternates, chapters,
-        current: chapter.slug, body, footer, languageLinks: languageLinksFor(chapter.number), englishPath,
+        current: chapter.slug, body,
+        footer: rendered.html.includes('class="print-sheet"') ? `${footer}
+    <script>${PRINT_SHEET_SCRIPT}</script>` : footer,
+        languageLinks: languageLinksFor(chapter.number), englishPath,
       });
       await writeFile(join(outputRoot, `${chapter.slug}.html`), page);
       printable.push({ chapter, html: rendered.html });
+      renderedPages.set(chapter.slug, { file: chapter.file, html: rendered.html });
       searchIndex.push(...searchEntries({ title: chapter.title, summary: chapter.summary, html: rendered.html, path }));
       // A page that only shows English text is no page of its own for a search engine.
       if (!chapter.fallback) result.pages.push({ path, alternates });
     }
 
+    result.warnings.push(...brokenSectionLinks(language, renderedPages));
     await writeFile(join(outputRoot, PRINT_ALL_PAGE), renderPrintAll({ language, chapters, printable, footer, languageLinks: LANGUAGE_CODES.map((code) => ({ code, name: LANGUAGE_INFO[code].name, htmlLang: GUIDE_LANGUAGES[code].htmlLang, href: `/${GUIDE_LANGUAGES[code].dir}/${PRINT_ALL_PAGE}` })) }));
 
     const cards = chapters
@@ -1196,9 +1333,11 @@ export async function buildGuide({ log = console.log } = {}) {
     result.pages.unshift({ path: indexPath, alternates: indexAlternates });
   }
 
-  const urls = [{ path: "/", alternates: {} }, ...result.pages];
+  // The support and logo pages are indexed and linked from every guide; each is one page that picks its language
+  // itself (?lang= only chooses it), so each goes in once.
+  const urls = [{ path: "/", alternates: {} }, { path: "/support.html", alternates: {} }, { path: "/logos.html", alternates: {} }, ...result.pages];
   const entry = ({ path, alternates }) => {
-    const links = Object.entries(alternates).map(([code, href]) => `\n    <xhtml:link rel="alternate" hreflang="${code}" href="${SITE}${href}"/>`).join("");
+    const links = Object.entries(withDefaultLanguage(alternates)).map(([code, href]) => `\n    <xhtml:link rel="alternate" hreflang="${code}" href="${SITE}${href}"/>`).join("");
     return `  <url>\n    <loc>${SITE}${path}</loc>${links}\n  </url>`;
   };
   await writeFile(

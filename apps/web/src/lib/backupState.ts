@@ -3,7 +3,7 @@
  * notice over them says where they stand instead of the same warning every time (Jürgen Keller by mail, 10.11.2026):
  * not yet backed up, backed up but changed since, or all backed up.
  */
-const LAST_FULL_BACKUP_KEY = "layerling.lastFullBackupAt";
+export const LAST_FULL_BACKUP_KEY = "layerling.lastFullBackupAt";
 
 export function readLastFullBackup(): number | null {
   try {
@@ -19,6 +19,31 @@ export function rememberFullBackup(at: number) {
     window.localStorage.setItem(LAST_FULL_BACKUP_KEY, String(at));
   } catch {
     // Without storage the notice keeps saying "not backed up yet", which errs on the safe side.
+  }
+}
+
+/**
+ * When all designs last went into the backup folder by themselves. Apart from "Back up all": a copy in a file the
+ * user keeps does not say the folder holds one, and the other way round.
+ */
+export const LAST_FOLDER_BACKUP_KEY = "layerling.lastFolderBackupAt";
+
+export function readLastFolderBackup(): number | null {
+  try {
+    const value = Number(window.localStorage.getItem(LAST_FOLDER_BACKUP_KEY));
+    return Number.isFinite(value) && value > 0 ? value : null;
+  } catch {
+    return null;
+  }
+}
+
+/** null forgets it: a new backup folder holds nothing yet, so the first copy goes there at once. */
+export function rememberFolderBackup(at: number | null) {
+  try {
+    if (at === null) window.localStorage.removeItem(LAST_FOLDER_BACKUP_KEY);
+    else window.localStorage.setItem(LAST_FOLDER_BACKUP_KEY, String(at));
+  } catch {
+    // Without storage the next full backup goes into the folder as soon as the page opens, which does no harm.
   }
 }
 

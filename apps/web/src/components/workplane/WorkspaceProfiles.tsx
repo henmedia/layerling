@@ -30,6 +30,7 @@ export function WorkspaceProfiles({
   suggestedName,
   onWorkspaceChange,
   onSnapChange,
+  forNewDesigns = false,
 }: {
   workspace: WorkplaneWorkspaceSettings;
   snap: GridSize;
@@ -37,6 +38,8 @@ export function WorkspaceProfiles({
   suggestedName: string | null;
   onWorkspaceChange: (next: WorkplaneWorkspaceSettings) => void;
   onSnapChange: (next: GridSize) => void;
+  /** On the start page a profile becomes the default for new designs whole, units and plate included. */
+  forNewDesigns?: boolean;
 }) {
   const [profiles, setProfiles] = useState<WorkspaceProfile[]>([]);
   const [chosen, setChosen] = useState("");
@@ -55,7 +58,7 @@ export function WorkspaceProfiles({
   const apply = (name: string) => {
     const profile = profiles.find((entry) => entry.name === name);
     if (!profile) return;
-    const next = workspaceWithSavedDefault(workspace, profile.workspace);
+    const next = forNewDesigns ? profile.workspace : workspaceWithSavedDefault(workspace, profile.workspace);
     onWorkspaceChange(next);
     if (next.units === profile.workspace.units) onSnapChange(profile.snap);
     setMessage(t("profiles.applied", { name }));

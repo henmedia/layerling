@@ -6,16 +6,20 @@ function cadEdgeEndpoint(edge: CadModifierEdge, end: "start" | "end") {
   return new THREE.Vector3(edge.points[offset], edge.points[offset + 1], edge.points[offset + 2]);
 }
 
-function cadEdgeTangentAt(edge: CadModifierEdge, endpoint: THREE.Vector3) {
+/**
+ * The directions in which the edge leaves `endpoint`, pointing away from it along the edge. A closed edge (a full
+ * circle, a closed spline) starts and ends there and so leaves it both ways.
+ */
+function cadEdgeTangentsAt(edge: CadModifierEdge, endpoint: THREE.Vector3, tolerance: number) {
   const start = cadEdgeEndpoint(edge, "start");
   const end = cadEdgeEndpoint(edge, "end");
-  if (endpoint.distanceToSquared(start) <= endpoint.distanceToSquared(end)) {
-    const next = new THREE.Vector3(edge.points[3], edge.points[4], edge.points[5]);
-    return next.sub(start).normalize();
-  }
-  const offset = Math.max(0, edge.points.length - 6);
-  const previous = new THREE.Vector3(edge.points[offset], edge.points[offset + 1], edge.points[offset + 2]);
-  return previous.sub(end).normalize();
+  const fromStart = () => new THREE.Vector3(edge.points[3], edge.points[4], edge.points[5]).sub(start).normalize();
+  const fromEnd = () => {
+    const offset = Math.max(0, edge.points.length - 6);
+    return new THREE.Vector3(edge.points[offset], edge.points[offset + 1], edge.points[offset + 2]).sub(end).normalize();
+  };
+  if (edge.points.length > 6 && start.distanceTo(end) <= tolerance) return [fromStart(), fromEnd()];
+  return [endpoint.distanceToSquared(start) <= endpoint.distanceToSquared(end) ? fromStart() : fromEnd()];
 }
 
 /**
@@ -91,9 +95,13 @@ export function tangentCadEdgeChain(edges: CadModifierEdge[], startIds: number |
     }));
     sharedAt.forEach((shared, candidate) => {
       if (selected.has(candidate.id)) return;
-      const a = cadEdgeTangentAt(edge, shared);
-      const b = cadEdgeTangentAt(candidate, shared);
-      const deviation = (Math.acos(Math.max(-1, Math.min(1, Math.abs(a.dot(b))))) * 180) / Math.PI;
+      // Both directions point away from the shared end: an edge that runs on smoothly leaves it the opposite way
+      // (dot = -1). The same way (dot = +1) is a fold back, the tip of a thin wedge, and no chain.
+      let straightest = 1;
+      for (const a of cadEdgeTangentsAt(edge, shared, tolerance)) {
+        for (const b of cadEdgeTangentsAt(candidate, shared, tolerance)) straightest = Math.min(straightest, a.dot(b));
+      }
+      const deviation = (Math.acos(Math.max(-1, Math.min(1, -straightest))) * 180) / Math.PI;
       if (deviation <= 16) {
         selected.add(candidate.id);
         queue.push(candidate.id);

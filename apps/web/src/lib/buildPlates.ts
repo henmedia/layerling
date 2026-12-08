@@ -1,5 +1,5 @@
 import { bedOverhangs, shapeBedFootprint, type BedOverhang } from "@/lib/printBed";
-import { isNonSolidShape } from "@/lib/workplaneShapes";
+import { isNonSolidShape, normalizeDegrees } from "@/lib/workplaneShapes";
 import type { WorkplaneShape, WorkplaneWorkspaceSettings } from "@/types/layerling";
 import { MAX_BUILD_PLATES, MAX_PLATE_NAME_LENGTH, normalizePlateNames, normalizePlatesPerRow } from "@/lib/buildPlateNames";
 
@@ -117,6 +117,12 @@ export function shapesOnPlateFrame(workspace: PlateWorkspace, shapes: readonly W
   return shapesOnPlate(workspace, shapes, index).map((shape) => shapeMovedBetweenPlates(workspace, shape, index, 0));
 }
 
+/** The middles of the plates (x, z) for the layer check when the design has more than one, else null (round 23). */
+export function layerCheckPlateCenters(workspace: PlateWorkspace): Array<[number, number]> | null {
+  const count = plateCount(workspace);
+  return count > 1 ? Array.from({ length: count }, (_, index) => [plateCenterX(workspace, index), plateCenterZ(workspace, index)]) : null;
+}
+
 export function shapesOnPlate(workspace: PlateWorkspace, shapes: readonly WorkplaneShape[], index: number): WorkplaneShape[] {
   return shapes.filter((shape) => plateOfShape(workspace, shape) === index);
 }
@@ -131,6 +137,41 @@ export function platesExtentX(workspace: PlateWorkspace): { minX: number; maxX: 
 export function platesExtentZ(workspace: PlateWorkspace): { minZ: number; maxZ: number } {
   const half = workspace.depth / 2;
   return { minZ: -half, maxZ: plateCenterZ(workspace, plateCount(workspace) - 1) + half };
+}
+
+/**
+ * A point on the plate floor kept within reach of all plates, not only the first (Discussion #2323): a note or a
+ * measuring point set beside the bodies on plate 2 was pulled back to the first plate's right edge.
+ */
+export function clampToPlates(workspace: PlateWorkspace, x: number, z: number): { x: number; z: number } {
+  const { minX, maxX } = platesExtentX(workspace);
+  const { minZ, maxZ } = platesExtentZ(workspace);
+  return { x: Math.min(maxX, Math.max(minX, x)), z: Math.min(maxZ, Math.max(minZ, z)) };
+}
+
+/** Whether the floor point lies on one of the plates, not in a gap between them or beyond them. */
+export function isPointOnAnyPlate(workspace: PlateWorkspace, x: number, z: number): boolean {
+  const index = plateIndexAt(workspace, x, z);
+  return Math.abs(x - plateCenterX(workspace, index)) <= workspace.width / 2
+    && Math.abs(z - plateCenterZ(workspace, index)) <= workspace.depth / 2;
+}
+
+/** The plate under the middle of all the bodies together; 0 with one plate or no bodies. */
+export function plateOfShapes(workspace: PlateWorkspace, shapes: readonly WorkplaneShape[]): number {
+  if (plateCount(workspace) <= 1 || shapes.length === 0) return 0;
+  let minX = Infinity;
+  let maxX = -Infinity;
+  let minZ = Infinity;
+  let maxZ = -Infinity;
+  for (const shape of shapes) {
+    const footprint = shapeBedFootprint(shape);
+    minX = Math.min(minX, footprint.minX);
+    maxX = Math.max(maxX, footprint.maxX);
+    minZ = Math.min(minZ, footprint.minZ);
+    maxZ = Math.max(maxZ, footprint.maxZ);
+  }
+  if (!Number.isFinite(minX) || !Number.isFinite(minZ)) return 0;
+  return plateIndexAt(workspace, (minX + maxX) / 2, (minZ + maxZ) / 2);
 }
 
 /** What the plates `from` to `to` cover together, on X and Z. */
@@ -163,20 +204,7 @@ export function shapeMovedBy(shape: WorkplaneShape, dx: number, dz: number): Wor
  * design or another one (Discussion #2124), as an import does (#1514).
  */
 export function shapesOntoFirstPlate(workspace: PlateWorkspace, shapes: WorkplaneShape[]): WorkplaneShape[] {
-  if (plateCount(workspace) <= 1 || shapes.length === 0) return shapes;
-  let minX = Infinity;
-  let maxX = -Infinity;
-  let minZ = Infinity;
-  let maxZ = -Infinity;
-  for (const shape of shapes) {
-    const footprint = shapeBedFootprint(shape);
-    minX = Math.min(minX, footprint.minX);
-    maxX = Math.max(maxX, footprint.maxX);
-    minZ = Math.min(minZ, footprint.minZ);
-    maxZ = Math.max(maxZ, footprint.maxZ);
-  }
-  if (!Number.isFinite(minX) || !Number.isFinite(minZ)) return shapes;
-  const index = plateIndexAt(workspace, (minX + maxX) / 2, (minZ + maxZ) / 2);
+  const index = plateOfShapes(workspace, shapes);
   if (index <= 0) return shapes;
   const dx = plateCenterX(workspace, index);
   const dz = plateCenterZ(workspace, index);
@@ -317,24 +345,34 @@ export type PlatePacking = {
   plateCount: number;
   /** Bodies that did not fit: larger than a plate, or past the last plate the design can hold. They stay where they were. */
   leftOver: string[];
+  /** Those of `leftOver` that would fit a plate but found no room left on the plates they could go to. */
+  noRoom: string[];
 };
 
 /**
  * "Arrange on plates": the bodies `ids` laid out row by row from the plates' back left corner, the largest
  * first, PLATE_PACK_MARGIN apart and from the edges, onto the plates in turn and onto new ones while the
  * design can hold more. A round plate packs into the square inside its circle. The bodies keep their
- * turn and height; only where they stand on the plate changes.
+ * turn and height; only where they stand on the plate changes. With `onto` only those plates are filled,
+ * in that order, and with `bed` only the printer's bed in the middle of each plate (Discussion #2242).
  */
 export function packOntoPlates(
   workspace: PlateWorkspace,
   shapes: readonly WorkplaneShape[],
   ids: ReadonlySet<string>,
-  options: { round?: boolean; margin?: number } = {},
+  options: { round?: boolean; margin?: number; onto?: readonly number[]; bed?: { width: number; depth: number } } = {},
 ): PlatePacking {
   const margin = options.margin ?? PLATE_PACK_MARGIN;
-  const usableWidth = options.round ? workspace.width * Math.SQRT1_2 : workspace.width;
-  const usableDepth = options.round ? workspace.width * Math.SQRT1_2 : workspace.depth;
-  const chosen = shapes.filter((shape) => ids.has(shape.id) && !isNonSolidShape(shape));
+  const area = options.bed ?? workspace;
+  const usableWidth = options.round ? area.width * Math.SQRT1_2 : area.width;
+  const usableDepth = options.round ? area.width * Math.SQRT1_2 : area.depth;
+  const solid = shapes.filter((shape) => ids.has(shape.id) && !isNonSolidShape(shape));
+  // A locked body holds still (Lock), and so does every body that is not being arranged: each stays where it
+  // is, and the others are packed round it, not on top of it (round 23).
+  const chosen = solid.filter((shape) => !shape.locked);
+  const held = shapes
+    .filter((shape) => !isNonSolidShape(shape) && (!ids.has(shape.id) || shape.locked))
+    .map((shape) => shapeBedFootprint(shape));
   const sized = chosen.map((shape) => {
     const footprint = shapeBedFootprint(shape);
     return { shape, footprint, width: footprint.maxX - footprint.minX, depth: footprint.maxZ - footprint.minZ };
@@ -343,7 +381,10 @@ export function packOntoPlates(
   sized.sort((a, b) => b.depth - a.depth || b.width - a.width || a.shape.id.localeCompare(b.shape.id));
   const placed = new Map<string, { dx: number; dz: number }>();
   const leftOver: string[] = [];
-  let plate = 0;
+  const noRoom: string[] = [];
+  const order = options.onto ?? Array.from({ length: MAX_BUILD_PLATES }, (_, index) => index);
+  let step = 0;
+  let plate = order[0];
   let cursorX = margin;
   let rowTop = margin;
   let rowDepth = 0;
@@ -353,24 +394,45 @@ export function packOntoPlates(
       leftOver.push(item.shape.id);
       continue;
     }
-    if (cursorX + item.width > usableWidth - margin + 1e-6) {
-      cursorX = margin;
-      rowTop += rowDepth + margin;
-      rowDepth = 0;
+    let left = 0;
+    let back = 0;
+    const before = { step, plate, cursorX, rowTop, rowDepth };
+    for (;;) {
+      if (cursorX + item.width > usableWidth - margin + 1e-6) {
+        cursorX = margin;
+        rowTop += rowDepth + margin;
+        rowDepth = 0;
+      }
+      if (rowTop + item.depth > usableDepth - margin + 1e-6) {
+        step += 1;
+        plate = order[step];
+        cursorX = margin;
+        rowTop = margin;
+        rowDepth = 0;
+      }
+      if (step >= order.length) break;
+      // From the plate's back left corner (smallest X and Z), in the frame of plate `plate`.
+      const plateLeft = plateCenterX(workspace, plate) - usableWidth / 2;
+      left = plateLeft + cursorX;
+      back = plateCenterZ(workspace, plate) - usableDepth / 2 + rowTop;
+      // Past a locked body in the way, keeping the gap to it; then the row, or the plate, may run out.
+      let past = -Infinity;
+      for (const footprint of held) {
+        if (left < footprint.maxX + margin - 1e-6 && left + item.width > footprint.minX - margin + 1e-6
+          && back < footprint.maxZ + margin - 1e-6 && back + item.depth > footprint.minZ - margin + 1e-6) {
+          past = Math.max(past, footprint.maxX + margin);
+        }
+      }
+      if (past === -Infinity) break;
+      cursorX = past - plateLeft;
     }
-    if (rowTop + item.depth > usableDepth - margin + 1e-6) {
-      plate += 1;
-      cursorX = margin;
-      rowTop = margin;
-      rowDepth = 0;
-    }
-    if (plate >= MAX_BUILD_PLATES) {
+    if (step >= order.length) {
+      // No room left for this one: the smaller ones after it go on where the packing stood.
+      ({ step, plate, cursorX, rowTop, rowDepth } = before);
       leftOver.push(item.shape.id);
+      noRoom.push(item.shape.id);
       continue;
     }
-    // From the plate's back left corner (smallest X and Z), in the frame of plate `plate`.
-    const left = plateCenterX(workspace, plate) - usableWidth / 2 + cursorX;
-    const back = plateCenterZ(workspace, plate) - usableDepth / 2 + rowTop;
     placed.set(item.shape.id, { dx: left - item.footprint.minX, dz: back - item.footprint.minZ });
     cursorX += item.width + margin;
     rowDepth = Math.max(rowDepth, item.depth);
@@ -384,6 +446,92 @@ export function packOntoPlates(
     }),
     plateCount: Math.min(MAX_BUILD_PLATES, usedPlates),
     leftOver,
+    noRoom,
   };
+}
+
+/**
+ * The plates no solid body stands on, as if the design had all it can hold: a body past its last plate stands where a
+ * new one would go. Rulers, notes and pictures take no plate, as Arrange on plates packs over them.
+ */
+function platesFree(workspace: PlateWorkspace, shapes: readonly WorkplaneShape[]): number[] {
+  const all = { ...workspace, plates: Array<string>(MAX_BUILD_PLATES).fill("") };
+  const taken = new Set(shapes.filter((shape) => !isNonSolidShape(shape)).map((shape) => plateOfShape(all, shape)));
+  return Array.from({ length: MAX_BUILD_PLATES }, (_, index) => index).filter((index) => !taken.has(index));
+}
+
+/**
+ * How many plates bodies of their own could still take beside `shapes` (Split to fit the printer, Discussion #2242),
+ * or null where the plates, the workplane's size, are smaller than `bed`.
+ */
+export function freePlates(workspace: PlateWorkspace, shapes: readonly WorkplaneShape[], bed: { width: number; depth: number }): number | null {
+  return workspace.width < bed.width - 1e-6 || workspace.depth < bed.depth - 1e-6 ? null : platesFree(workspace, shapes).length;
+}
+
+/**
+ * The bodies `ids`, each in the middle of a plate of its own (Discussion #2242): the plates nothing stands on, in order,
+ * then new ones at the end. A body is turned to the nearest quarter, and a quarter more where it fits `bed` only that
+ * way. The bodies moved, the names of the plates the design then has and the plates the bodies took, or null when it
+ * cannot hold a plate for each body or one fits the bed neither way.
+ */
+export function shapesOntoOwnPlates(
+  workspace: PlateWorkspace,
+  shapes: readonly WorkplaneShape[],
+  ids: readonly string[],
+  bed: { width: number; depth: number; round?: boolean },
+): { shapes: WorkplaneShape[]; plates: string[]; used: number[] } | null {
+  const own = new Set(ids);
+  const used = platesFree(workspace, shapes.filter((shape) => !own.has(shape.id))).slice(0, ids.length);
+  if (used.length < ids.length) return null;
+  const plates = Array.from({ length: Math.max(plateCount(workspace), used[used.length - 1] + 1) }, (_, index) => plateName(workspace, index));
+  const after = { ...workspace, plates };
+  const placed = new Map<string, WorkplaneShape>();
+  for (const [index, id] of ids.entries()) {
+    const shape = shapes.find((candidate) => candidate.id === id);
+    if (!shape) return null;
+    // In the middle of the first plate, the first of the two turns that fits the bed; a hidden body is measured as shown.
+    const quarter = Math.round(shape.rotation / 90) * 90;
+    const centred = [quarter, quarter + 90].map((rotation) => {
+      const turned = { ...shape, rotation: normalizeDegrees(rotation) };
+      const footprint = shapeBedFootprint(turned);
+      return shapeMovedBy(turned, -(footprint.minX + footprint.maxX) / 2, -(footprint.minZ + footprint.maxZ) / 2);
+    }).find((candidate) => bedOverhangs([{ ...candidate, hidden: false }], bed.width, bed.depth, undefined, bed.round).length === 0);
+    if (!centred) return null;
+    placed.set(id, shapeMovedBy(centred, plateCenterX(after, used[index]), plateCenterZ(after, used[index])));
+  }
+  return { shapes: shapes.map((shape) => placed.get(shape.id) ?? shape), plates, used };
+}
+
+/**
+ * The bodies `pieces` each on a plate of its own (shapesOntoOwnPlates), and their `parts` (keys, clips, strips) packed
+ * on the bed round them, onto the same plates, then onto the plates nothing else stands on, new ones among them; a part
+ * too long to pack as it lies is packed turned a quarter, or else takes a plate of its own. Null when the design cannot
+ * hold the plates: no part is left where it was.
+ */
+export function piecesOntoOwnPlates(
+  workspace: PlateWorkspace,
+  shapes: readonly WorkplaneShape[],
+  pieces: readonly string[],
+  parts: readonly string[],
+  bed: { width: number; depth: number; round?: boolean },
+): { shapes: WorkplaneShape[]; plates: string[] } | null {
+  const partIds = new Set(parts);
+  // The parts still lie where the plate was: they take no plate.
+  const own = shapesOntoOwnPlates(workspace, shapes.filter((shape) => !partIds.has(shape.id)), pieces, bed);
+  if (!own) return null;
+  const withPlates = { ...workspace, plates: own.plates };
+  const onto = [...own.used, ...platesFree(withPlates, own.shapes)];
+  const moved = new Map(own.shapes.map((shape) => [shape.id, shape]));
+  const names = (count: number) => Array.from({ length: count }, (_, index) => plateName(withPlates, index));
+  // The parts of a plate turned at an angle are squared as the pieces are.
+  const squared = (shape: WorkplaneShape) => (partIds.has(shape.id) ? { ...shape, rotation: normalizeDegrees(Math.round(shape.rotation / 90) * 90) } : shape);
+  let packed = packOntoPlates(withPlates, shapes.map((shape) => moved.get(shape.id) ?? squared(shape)), partIds, { round: bed.round, onto, bed });
+  if (packed.leftOver.length) {
+    const left = new Set(packed.leftOver);
+    const turned = packed.shapes.map((shape) => (left.has(shape.id) ? { ...shape, rotation: normalizeDegrees(shape.rotation + 90) } : shape));
+    packed = packOntoPlates({ ...workspace, plates: names(packed.plateCount) }, turned, left, { round: bed.round, onto, bed });
+  }
+  if (!packed.leftOver.length) return { shapes: packed.shapes, plates: names(packed.plateCount) };
+  return shapesOntoOwnPlates({ ...workspace, plates: names(packed.plateCount) }, packed.shapes, packed.leftOver, bed);
 }
 

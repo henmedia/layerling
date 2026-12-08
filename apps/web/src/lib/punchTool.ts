@@ -1,4 +1,5 @@
 import type { ManifoldToplevel } from "manifold-3d";
+import { EdgeTable } from "@/lib/edgeTable";
 import { cadShapeFromSketchProfile } from "@/lib/editorSketchCad";
 import type { MeshData, Vec3 } from "@/lib/editorMeshCore";
 import { placementWorkplaneFromSurface } from "@/lib/placementWorkplane";
@@ -70,35 +71,62 @@ type CrossSection = InstanceType<ManifoldToplevel["CrossSection"]>;
  * of several parts (a group) count too, each part being closed.
  */
 export function meshIsClosed(mesh: MeshData) {
-  const ids = new Map<string, number>();
+  const { vertices, faces } = mesh;
+  // The places found so far, each by its three rounded numbers, in flat lists: a text per corner of every triangle
+  // took a third of the outline's time on a hundred thousand triangles.
+  let capacity = 4;
+  while (capacity < vertices.length * 2) capacity <<= 1;
+  const mask = capacity - 1;
+  const table = new Int32Array(capacity).fill(-1);
+  const places = new Float64Array(vertices.length * 3);
+  let placeCount = 0;
+  // The place of each corner number, found once: -1 while it has not been asked for.
+  const placeOf = new Int32Array(vertices.length).fill(-1);
+  // Minus zero and zero are one place, and so is every number that is none, as they were as texts.
+  const same = (a: number, b: number) => a === b || (a !== a && b !== b);
   const idOf = (index: number) => {
-    const [x, y, z] = mesh.vertices[index];
-    const key = `${Math.round(x * 1e4)},${Math.round(y * 1e4)},${Math.round(z * 1e4)}`;
-    let id = ids.get(key);
-    if (id === undefined) {
-      id = ids.size;
-      ids.set(key, id);
+    const known = placeOf[index];
+    if (known >= 0) return known;
+    const [x, y, z] = vertices[index];
+    const rx = Math.round(x * 1e4), ry = Math.round(y * 1e4), rz = Math.round(z * 1e4);
+    let slot = (Math.imul(rx | 0, 73856093) ^ Math.imul(ry | 0, 19349663) ^ Math.imul(rz | 0, 83492791)) & mask;
+    for (;;) {
+      const id = table[slot];
+      if (id === -1) break;
+      if (same(places[id * 3], rx) && same(places[id * 3 + 1], ry) && same(places[id * 3 + 2], rz)) {
+        placeOf[index] = id;
+        return id;
+      }
+      slot = (slot + 1) & mask;
     }
+    const id = placeCount++;
+    table[slot] = id;
+    places[id * 3] = rx;
+    places[id * 3 + 1] = ry;
+    places[id * 3 + 2] = rz;
+    placeOf[index] = id;
     return id;
   };
-  const corners = mesh.faces.map((face) => face.map(idOf));
-  const span = ids.size + 1;
-  const edges = new Map<number, number>();
-  for (const [a, b, c] of corners) {
-    for (const [from, to] of [[a, b], [b, c], [c, a]]) {
-      if (from === to) continue;
-      const reverse = to * span + from;
-      const open = edges.get(reverse);
-      if (open) {
-        if (open === 1) edges.delete(reverse);
-        else edges.set(reverse, open - 1);
-      } else {
-        const key = from * span + to;
-        edges.set(key, (edges.get(key) ?? 0) + 1);
-      }
-    }
+  // Every edge's runs one way less its runs the other way; the surface is closed when no edge is left with any.
+  const edges = new EdgeTable(faces.length * 3);
+  const balance = new Int32Array(edges.capacity);
+  let open = 0;
+  const run = (from: number, to: number) => {
+    if (from === to) return;
+    const slot = edges.slot(from, to);
+    const before = balance[slot];
+    const after = before + (from < to ? 1 : -1);
+    balance[slot] = after;
+    if (before === 0) open += 1;
+    else if (after === 0) open -= 1;
+  };
+  for (const face of faces) {
+    const a = idOf(face[0]), b = idOf(face[1]), c = idOf(face[2]);
+    run(a, b);
+    run(b, c);
+    run(c, a);
   }
-  return edges.size === 0;
+  return open === 0;
 }
 
 /** How many triangles are joined in one go: one union over hundreds of thousands takes many times longer than unions of a few thousand joined afterwards. */

@@ -24,9 +24,12 @@ export function SettingsFileButtons({
   snap,
   onWorkspaceChange,
   onSnapChange,
+  forNewDesigns = false,
 }: {
   workspace: WorkplaneWorkspaceSettings;
   snap: GridSize;
+  /** On the start page the file becomes the default for new designs whole, units and plate included. */
+  forNewDesigns?: boolean;
   onWorkspaceChange: (next: WorkplaneWorkspaceSettings) => void;
   onSnapChange: (next: GridSize) => void;
 }) {
@@ -53,6 +56,12 @@ export function SettingsFileButtons({
       return;
     }
     applySettingsFile(parsed);
+    if (forNewDesigns) {
+      if (parsed.workspace) onWorkspaceChange(parsed.workspace);
+      if (parsed.snap) onSnapChange(parsed.snap);
+      setMessage(t("workspace.importSettingsDone"));
+      return;
+    }
     const next = workspaceWithSavedDefault(workspace, parsed.workspace);
     onWorkspaceChange(next);
     if (next.units === workspace.units) onSnapChange(parsed.snap);

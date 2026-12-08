@@ -2,7 +2,6 @@ import * as THREE from "three";
 import { placeColoredParts } from "@/lib/coloredImport";
 import { reportedMeshExtent } from "@/lib/importedMeshBase";
 import { createLocalId } from "@/lib/localIds";
-import { zUpToLayerling } from "@/lib/meshCoordinates";
 import type { MeshPlacement } from "@/lib/stlImport";
 import type { WorkplaneShape } from "@/types/layerling";
 
@@ -43,10 +42,12 @@ function projectedFace(points: readonly THREE.Vector3[], normal: THREE.Vector3) 
 function triangulateFace(points: readonly THREE.Vector3[]) {
   if (points.length === 3) return [[0, 1, 2] as const];
 
+  // A polygon with no area or one that cannot be triangulated is left out, as a flat triangle adds nothing either: one such
+  // face no longer stops the whole import; a file with nothing readable left still says so (Antigravity, round 20).
   const polygonNormal = faceNormal(points);
-  if (polygonNormal.lengthSq() <= 1e-20) throw new Error("OBJ contains a degenerate polygon face");
+  if (polygonNormal.lengthSq() <= 1e-20) return [];
   const triangles = THREE.ShapeUtils.triangulateShape(projectedFace(points, polygonNormal), []);
-  if (!triangles.length) throw new Error("OBJ contains a polygon face that could not be triangulated");
+  if (!triangles.length) return [];
 
   return triangles.map(([a, b, c]) => {
     const triangleNormal = new THREE.Vector3()
@@ -130,13 +131,12 @@ function importedObjShapeFromTriangles(
 
   const centerX = (minX + maxX) / 2;
   const centerZ = (minZ + maxZ) / 2;
-  const positions: number[] = [];
+  // At its full length from the start: a list that grows is copied over and over on the way.
+  const positions = new Array<number>(rawPositions.length);
   for (let index = 0; index < rawPositions.length; index += 3) {
-    positions.push(
-      rawPositions[index] - centerX,
-      rawPositions[index + 1] - minY,
-      rawPositions[index + 2] - centerZ,
-    );
+    positions[index] = rawPositions[index] - centerX;
+    positions[index + 1] = rawPositions[index + 1] - minY;
+    positions[index + 2] = rawPositions[index + 2] - centerZ;
   }
 
   // The file's own normals, when every corner has one. Without them none are kept, as for an STL: the view works
@@ -259,27 +259,34 @@ function parseObjParts(source: string, materialColors: ReadonlyMap<string, strin
   let faceCount = 0;
   let vertexColorParts = 0;
 
-  source.split(/\r?\n/).forEach((sourceLine) => {
-    const line = sourceLine.split("#", 1)[0].trim();
+  // Line by line off the text itself: split into lines first, a file of a million lines was a million texts more
+  // at once, on top of the file.
+  const readLine = (sourceLine: string) => {
+    const comment = sourceLine.indexOf("#");
+    const line = (comment < 0 ? sourceLine : sourceLine.slice(0, comment)).trim();
     if (!line) return;
     const fields = line.split(/\s+/);
     const keyword = fields[0];
 
     if (keyword === "v") {
       if (fields.length < 4) throw new Error("OBJ contains an invalid vertex");
-      const values = fields.slice(1, 4).map(Number);
-      if (values.some((value) => !Number.isFinite(value))) throw new Error("OBJ contains a non-finite vertex");
-      vertices.push(new THREE.Vector3(values[0], values[1], values[2]));
-      const rgb = fields.length >= 7 && !ignoreVertexColors ? fields.slice(4, 7).map(Number) : null;
-      vertexColors.push(rgb && rgb.every(Number.isFinite) ? hexColor(rgb[0], rgb[1], rgb[2]) : undefined);
+      const x = Number(fields[1]), y = Number(fields[2]), z = Number(fields[3]);
+      if (!Number.isFinite(x) || !Number.isFinite(y) || !Number.isFinite(z)) throw new Error("OBJ contains a non-finite vertex");
+      vertices.push(new THREE.Vector3(x, y, z));
+      if (fields.length >= 7 && !ignoreVertexColors) {
+        const r = Number(fields[4]), g = Number(fields[5]), b = Number(fields[6]);
+        vertexColors.push(Number.isFinite(r) && Number.isFinite(g) && Number.isFinite(b) ? hexColor(r, g, b) : undefined);
+      } else {
+        vertexColors.push(undefined);
+      }
       return;
     }
 
     if (keyword === "vn") {
       if (fields.length < 4) throw new Error("OBJ contains an invalid normal");
-      const values = fields.slice(1, 4).map(Number);
-      if (values.some((value) => !Number.isFinite(value))) throw new Error("OBJ contains a non-finite normal");
-      normals.push(new THREE.Vector3(values[0], values[1], values[2]).normalize());
+      const x = Number(fields[1]), y = Number(fields[2]), z = Number(fields[3]);
+      if (!Number.isFinite(x) || !Number.isFinite(y) || !Number.isFinite(z)) throw new Error("OBJ contains a non-finite normal");
+      normals.push(new THREE.Vector3(x, y, z).normalize());
       return;
     }
 
@@ -299,8 +306,10 @@ function parseObjParts(source: string, materialColors: ReadonlyMap<string, strin
         : undefined;
       return { vertexIndex, normalIndex };
     });
-    if (refs.length > 3 && refs[0].vertexIndex === refs[refs.length - 1].vertexIndex) refs.pop();
-    if (refs.length < 3) throw new Error("OBJ contains a degenerate face");
+    // A corner named twice in a row, also last and first, is one corner; a face left with fewer than three is skipped.
+    const corners = refs.filter((ref, index) => ref.vertexIndex !== refs[(index + refs.length - 1) % refs.length].vertexIndex);
+    if (corners.length < 3) return;
+    refs.splice(0, refs.length, ...corners);
 
     const vertexColor = vertexColors[refs[0].vertexIndex];
     const key = vertexColor ? `rgb:${vertexColor}` : material !== undefined ? `mtl:${material}` : "";
@@ -325,19 +334,27 @@ function parseObjParts(source: string, materialColors: ReadonlyMap<string, strin
       orientedTriangle.forEach((faceIndex) => {
         const ref = refs[faceIndex];
         const point = vertices[ref.vertexIndex];
-        const position: [number, number, number] = [point.x, point.y, point.z];
-        target.positions.push(...(zUp ? zUpToLayerling(position) : position));
+        // zUpToLayerling (meshCoordinates.ts) for a Z-up file, without a list per corner.
+        if (zUp) target.positions.push(point.x, point.z, -point.y);
+        else target.positions.push(point.x, point.y, point.z);
         if (ref.normalIndex === undefined) {
           target.completeNormals = false;
         } else {
           const normal = normals[ref.normalIndex];
-          const sourceNormal: [number, number, number] = [normal.x, normal.y, normal.z];
-          target.normals.push(...(zUp ? zUpToLayerling(sourceNormal) : sourceNormal));
+          if (zUp) target.normals.push(normal.x, normal.z, -normal.y);
+          else target.normals.push(normal.x, normal.y, normal.z);
         }
       });
       faceCount += 1;
     });
-  });
+  };
+  for (let from = 0; from <= source.length;) {
+    let to = source.indexOf("\n", from);
+    if (to < 0) to = source.length;
+    // A carriage return before the line's end goes with the blanks round the line.
+    readLine(source.slice(from, to));
+    from = to + 1;
+  }
 
   if (!vertices.length || !faceCount) {
     throw new Error("OBJ has no readable mesh geometry");
@@ -376,9 +393,11 @@ export function importedShapeFromObj(fileName: string, source: string, legacyAxe
 }
 
 function wholeShapeFromObjParts(fileName: string, parts: readonly ObjPart[], placement: MeshPlacement = {}): WorkplaneShape {
-  const positions = parts.flatMap((part) => part.positions);
+  // One part, as most files are: its lists as they are, not a copy of each.
+  const positions = parts.length === 1 ? parts[0].positions : parts.flatMap((part) => part.positions);
   const complete = parts.every((part) => partNormals(part));
-  return importedObjShapeFromTriangles(fileName, positions, complete ? parts.flatMap((part) => part.normals) : undefined, placement);
+  const normals = !complete ? undefined : parts.length === 1 ? parts[0].normals : parts.flatMap((part) => part.normals);
+  return importedObjShapeFromTriangles(fileName, positions, normals, placement);
 }
 
 export type ObjImportResult = {

@@ -25,10 +25,10 @@ project.lyl
 `project.json` contains these top-level sections:
 
 - `schema`, `formatVersion`, `minimumReaderVersion`, and `createdWithVersion`
-- `metadata`: project name, source project ID, units, and timestamps
+- `metadata`: project name, source project ID, units, timestamps, and the design's description from the start page when it has one (`description`, optional; older readers pass over it)
 - `assets`: path, type, byte length, SHA-256, source format, and media type
 - `states`: explicit root node IDs and editable object graphs for the active scene and undo/redo states
-- `history`: ordered state references, selection per state, the time each state was recorded (`recordedAt`, ISO 8601, optional - older packages carry none), and current undo/redo index
+- `history`: ordered state references, selection per state, the time each state was recorded (`recordedAt`, ISO 8601, optional - older packages carry none), for a step that changed the build plates together with the bodies the plate names before and after it (`plates: { before, after }`, optional - a step without it leaves the plates, as in older packages), and current undo/redo index
 - `sketches`: sketch/extrusion indexes
 - `features`: supported group, subtraction, intersection, mirror, sketch-extrusion, sketch-revolve, sketch-sweep, fillet, chamfer, and delete-face operations used by the active project
 - `groups`: explicit parent/member references and operation type
@@ -92,7 +92,7 @@ A surface texture or a vase can take its relief from a picture of one's own. The
 - Imported STL, OBJ, 3MF, SVG, and STEP sources, stored once and reused by instances
 - Exact imported STEP data, current exact CAD B-Rep, display edges, chamfer/fillet settings, and reversible edge-treatment history
 - Attachments, the files kept with the design (version 3), in the order they are listed, with their names and their exact bytes
-- Custom fonts used by texts and Gridfinity bins' letters, embedded in `project.json` (at most 64 fonts) as a subset of the characters they use, and for a bin also the "H" its letters are sized on, so the file opens with its lettering on another computer; 1.145.0 does not open a design with a bin in such a font
+- Custom fonts used by texts, tag backs, the texts of surface textures and Gridfinity bins' letters, embedded in `project.json` (at most 64 fonts) as a subset of the characters they use and of A to Z and a to z, on which their letters are sized and spaced, so the file opens with its lettering on another computer; 1.145.0 does not open a design with a bin in such a font
 - Undo and redo states according to the export choice: Unlimited, 100, 50, or 30 recent actions, the custom limit set in the workspace settings, or None (the current state only, for sharing a file without its steps). Unlimited means every state still retained by the editor, including available redo states.
 - Workspace units, grid/snap settings, dimensions, and active offset workplane
 

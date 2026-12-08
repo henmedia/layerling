@@ -112,15 +112,25 @@ describe("a fillet past sharp inner corners", () => {
     }
   });
 
-  it("refuses a body the kernel calls valid though its faces cross", async () => {
+  it("does not hand out a body whose faces cross", async () => {
     vi.stubGlobal("WebAssembly", WebAssembly);
     await import("@/workers/cadModifier.worker");
-    // Two small discs that stand out only a little between two large ones: the fillet came out a sixth too large.
+    // Two small discs that stand out only a little between two large ones: the fillet came out a sixth too large,
+    // and the kernel called it valid, so the edge tool had to refuse it itself. From occt-wasm 5.22.2 on the kernel
+    // refuses that body, and the fillet goes through by rounding the inner corners first: closed, below the top,
+    // and smaller than the body by about the rounding of its 130 to 140 mm of edge (23 mm³).
     for (const discs of [[[5.89, 0.95, 27.88], [8.9, 1.19, 19.35], [16.76, 4.01, 16.56], [25.29, 3.52, 27.7]], [[1.39, 9.31, 27.02], [9.65, 2.36, 19.19], [20.14, 6.91, 16.23], [24.99, 9.21, 27.11]]]) {
       const ready = await ask({ type: "prepare", parts: await cloudParts(discs), sharpAngle: 25 });
       if (ready.type !== "ready") throw new Error("not ready");
       const top = ready.edges.filter((edge) => edge.selectable && heights(edge).every((y) => Math.abs(y - HEIGHT) < 1e-3));
-      await expect(ask({ type: "preview", kind: "fillet", edgeIds: top.map((edge) => edge.id), amount: 1, quality: "draft", chamferAngle: 45 })).rejects.toThrow(/invalid or overlapping/);
+      const whole = await ask({ type: "preview", kind: "exact", edgeIds: [], amount: 0, quality: "draft", chamferAngle: 45 });
+      const preview = await ask({ type: "preview", kind: "fillet", edgeIds: top.map((edge) => edge.id), amount: 1, quality: "draft", chamferAngle: 45 });
+      if (preview.type !== "preview" || whole.type !== "preview") throw new Error("no preview");
+      expect(preview.innerCorners?.count).toBeGreaterThan(0);
+      const taken = meshVolume(whole.positions, whole.indices) - meshVolume(preview.positions, preview.indices);
+      expect(taken).toBeGreaterThan(15);
+      expect(taken).toBeLessThan(30);
+      for (let at = 1; at < preview.positions.length; at += 3) expect(preview.positions[at]).toBeLessThanOrEqual(HEIGHT + 1e-4);
     }
   });
 

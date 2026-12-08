@@ -2,9 +2,11 @@ import * as THREE from "three";
 import { cuboidAlongAxes, type AlignAxes } from "@/lib/alignFrame";
 import { roundedAlignedValue } from "@/lib/alignRounding";
 import { meshAabb, meshForShape, shapeAabb, type Cuboid } from "@/lib/editorMeshCore";
+import { pulleySizedPatch } from "@/lib/pulleyGeometry";
 import { quaternionForShape } from "@/lib/geometryRotation";
 import { scaledHorizontalShapePatch } from "@/lib/scaleByPercent";
-import { canonicalizeShape, cleanNearZero, shapeDepth, shapeWidth } from "@/lib/workplaneShapes";
+import { bodyLocked } from "@/lib/shapeLock";
+import { canonicalizeShape, cleanNearZero, hasFixedSize, keepsRoundFootprint, shapeDepth, shapeWidth } from "@/lib/workplaneShapes";
 import type { AlignAxis, AlignTarget, WorkplaneShape } from "@/types/layerling";
 
 /**
@@ -153,10 +155,14 @@ export function ownSizeAlong(shape: WorkplaneShape, direction: Vec): OwnSize | n
  * by module) has one diameter, so its other side grows with it, as it does with the handles.
  */
 export function withOwnSizeScaled(shape: WorkplaneShape, size: OwnSize, factor: number): WorkplaneShape {
-  if (size === "height") return canonicalizeShape({ ...shape, height: Math.max(MIN_SIZE, shape.height * factor) });
-  const scaleX = size === "width" ? factor : 1;
-  const scaleZ = size === "depth" ? factor : 1;
-  const sized = canonicalizeShape({ ...shape, ...scaledHorizontalShapePatch(shape, scaleX, scaleZ) });
+  // A GT2 pulley (Discussion #1319) takes a size as teeth and belt width, the nearest it allows.
+  if (size === "height") return canonicalizeShape({ ...shape, ...pulleySizedPatch(shape, { height: Math.max(MIN_SIZE, shape.height * factor) }) });
+  // A round part scales both ways at once: one way only, a tapered cylinder came out round with an oval taper.
+  const round = keepsRoundFootprint(shape);
+  const scaleX = size === "width" || round ? factor : 1;
+  const scaleZ = size === "depth" || round ? factor : 1;
+  const sized = canonicalizeShape({ ...shape, ...pulleySizedPatch(shape, scaledHorizontalShapePatch(shape, scaleX, scaleZ)) });
+  if (shape.kind === "pulley" || round) return sized;
   const wanted = size === "width" ? shapeWidth(shape) * factor : shapeDepth(shape) * factor;
   const got = size === "width" ? shapeWidth(sized) : shapeDepth(sized);
   if (Math.abs(got - wanted) <= ALIGN_EPSILON) return sized;
@@ -246,7 +252,7 @@ export type SizedSelection = {
   skipped: number;
 };
 
-/** Every selected part, apart from the anchor and locked ones, stretched to the reference along `axis`. */
+/** Every selected part, apart from the anchor and those locked or of locked shape (#1277), stretched to the reference along `axis`. */
 export function sizedShapesForSelection(
   shapes: WorkplaneShape[],
   selectedIds: string[],
@@ -265,7 +271,7 @@ export function sizedShapesForSelection(
   let skipped = 0;
 
   const nextShapes = shapes.map((shape) => {
-    if (!selected.has(shape.id) || shape.locked || shape.id === anchorId) return shape;
+    if (!selected.has(shape.id) || bodyLocked(shape) || hasFixedSize(shape) || shape.id === anchorId) return shape;
     const bounds = boundsById.get(shape.id);
     if (!bounds || matches(bounds, reference, axis, target)) return shape;
     const wanted = wantedRange(bounds, reference, axis, target);
@@ -296,7 +302,7 @@ export function sizeAlignmentState(selection: WorkplaneShape[], anchorId: string
     return !bounds || shape.id === anchorId || matches(bounds, reference, axis, target);
   });
   const wouldChange = selection.some((shape) => {
-    if (shape.locked || shape.id === anchorId) return false;
+    if (bodyLocked(shape) || hasFixedSize(shape) || shape.id === anchorId) return false;
     const bounds = boundsById.get(shape.id);
     if (!bounds || matches(bounds, reference, axis, target)) return false;
     const wanted = wantedRange(bounds, reference, axis, target);

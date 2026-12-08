@@ -5,9 +5,10 @@ import { useEffect, useMemo, useState } from "react";
 import { GuideHelpLink } from "@/components/GuideHelpLink";
 import { WhatsNewList, WhatsNewNote } from "@/components/WhatsNewCard";
 import { t } from "@/lib/i18n";
-import { LYL_CREATED_WITH_VERSION } from "@/lib/lylProject";
+import { LYL_CREATED_WITH_VERSION } from "@/lib/lylConstants";
 import { useLanguage } from "@/lib/useLanguage";
 import { useMovablePanel } from "@/lib/useMovablePanel";
+import { useWhatsNewEntries } from "@/lib/useWhatsNew";
 import { latestWhatsNew, whatsNewBefore } from "@/lib/whatsNew";
 
 /**
@@ -23,10 +24,11 @@ import { latestWhatsNew, whatsNewBefore } from "@/lib/whatsNew";
  */
 export function WhatsNewWindow({ onClose }: { onClose: () => void }) {
   useLanguage();
-  const entries = useMemo(() => latestWhatsNew(LYL_CREATED_WITH_VERSION), []);
+  const { all, status } = useWhatsNewEntries();
+  const entries = useMemo(() => latestWhatsNew(LYL_CREATED_WITH_VERSION, all), [all]);
   const [showEarlier, setShowEarlier] = useState(false);
   const oldestShown = entries[entries.length - 1]?.version;
-  const earlier = useMemo(() => (oldestShown ? whatsNewBefore(oldestShown) : []), [oldestShown]);
+  const earlier = useMemo(() => (oldestShown ? whatsNewBefore(oldestShown, all) : []), [oldestShown, all]);
   const movable = useMovablePanel<HTMLDivElement>("layerling.editor.whatsNewPosition", { floatingStyle: { position: "absolute", margin: 0 } });
   const cardRef = movable.panelRef;
   const title = t("whatsNew.footerLink");
@@ -65,6 +67,8 @@ export function WhatsNewWindow({ onClose }: { onClose: () => void }) {
         <div className="workspace-modal-content">
           <div className="workspace-modal-body whats-new-window-body">
             <WhatsNewNote />
+            {status === "loading" ? <p aria-live="polite">{t("whatsNew.loading")}</p> : null}
+            {status === "failed" ? <p aria-live="polite">{t("whatsNew.unavailable")}</p> : null}
             <WhatsNewList entries={entries} />
             {showEarlier && earlier.length > 0 ? (
               <>

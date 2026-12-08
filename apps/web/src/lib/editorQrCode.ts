@@ -106,9 +106,14 @@ export async function regeneratedQrCodeShape(old: WorkplaneShape, settings: QrCo
     rotation: old.rotation,
     rotationX: old.rotationX,
     rotationZ: old.rotationZ,
+    mirrorX: old.mirrorX,
+    mirrorY: old.mirrorY,
+    mirrorZ: old.mirrorZ,
     hole: old.hole,
     locked: old.locked,
     hidden: old.hidden,
+    pinnedSizes: old.pinnedSizes,
+    pinnedSelections: old.pinnedSelections,
     // A code alone keeps the colour it was given; a plate is white with a dark code.
     color: settings.style === "code" && old.qrCode?.style === "code" ? old.color : built.color,
   });

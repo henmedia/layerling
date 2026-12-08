@@ -357,7 +357,8 @@ function buildSolid(cad: OcctKernel, seg: MeshSegmentation, topo: MeshTopology, 
           const flipped = cad.makeFaceOnSurface(base, cad.reverseShape(outer.wire));
           const other = sized(flipped);
           debug?.(`piece ${piece.id} ${piece.surface.kind}: area ${area.toFixed(2)}, flipped ${other.toFixed(2)}, mesh ${meshAreaOfPiece.toFixed(2)}`);
-          if (Math.abs(other - meshAreaOfPiece) < Math.abs(area - meshAreaOfPiece)) face = flipped;
+          // A face the kernel could not measure is no better than the other way round: the flipped one is taken then.
+          if (Number.isFinite(other) && (!Number.isFinite(area) || Math.abs(other - meshAreaOfPiece) < Math.abs(area - meshAreaOfPiece))) face = flipped;
         }
       }
       if (holes.length > 0) {
@@ -577,7 +578,9 @@ function ellipseEdges(cad: OcctKernel, e: Ellipse, pts: V3[], closed: boolean): 
     if (!closed) return [arc(pts[0], pts[Math.floor(pts.length / 2)], pts[pts.length - 1])];
     const half = Math.floor((pts.length - 1) / 2);
     return [arc(pts[0], pts[Math.floor(half / 2)], pts[half]), arc(pts[half], pts[Math.floor((half + pts.length - 1) / 2)], pts[0])];
-  } catch {
+  } catch (error) {
+    // An arc the kernel cannot make leaves the edge to be made of straight pieces; a kernel out of memory is no such case.
+    if (isKernelMemoryFault(error)) throw error;
     return null;
   }
 }

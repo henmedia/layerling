@@ -199,7 +199,11 @@ describe("a 3D mouse keeps its reversed directions for each way it is read (#187
     const kept = new Map<string, string>();
     const sent: string[] = [];
     vi.stubGlobal("window", {
-      localStorage: { getItem: (key: string) => kept.get(key) ?? null, setItem: (key: string, value: string) => void kept.set(key, value) },
+      localStorage: {
+        getItem: (key: string) => kept.get(key) ?? null,
+        setItem: (key: string, value: string) => void kept.set(key, value),
+        removeItem: (key: string) => void kept.delete(key),
+      },
       dispatchEvent: (event: Event) => sent.push(event.type) > 0,
     });
     return { kept, sent };
@@ -208,40 +212,38 @@ describe("a 3D mouse keeps its reversed directions for each way it is read (#187
 
   afterEach(() => vi.unstubAllGlobals());
 
-  it("starts a mouse read as a game controller from the directions ticked for WebHID", () => {
-    browser();
-    expect(readSpaceMouseInvert("pad")).toEqual(SPACE_MOUSE_NO_INVERT);
+  it("uses one shared set of reversed directions for WebHID and the game controller (#2257)", () => {
+    const { kept, sent } = browser();
+    expect(readSpaceMouseInvert()).toEqual(SPACE_MOUSE_NO_INVERT);
     saveSpaceMouseInvert(helicopter);
     expect(readSpaceMouseInvert()).toEqual(helicopter);
-    expect(readSpaceMouseInvert("hid")).toEqual(helicopter);
-    expect(readSpaceMouseInvert("pad")).toEqual(helicopter);
+    expect(JSON.parse(kept.get("layerling.spaceMouseInvert") ?? "")).toEqual(helicopter);
+    expect(sent).toEqual(["layerling:spacemouse-invert"]);
   });
 
-  it("keeps what is ticked for the game controller apart, and leaves the directions of WebHID as they were", () => {
-    const { kept, sent } = browser();
-    saveSpaceMouseInvert(helicopter, "hid");
-    // The device runs the other way round as a game controller: the person unticks two directions there.
-    saveSpaceMouseInvert({ ...helicopter, tilt: false, twist: false }, "pad");
-    expect(readSpaceMouseInvert("pad")).toEqual({ ...helicopter, tilt: false, twist: false });
-    expect(readSpaceMouseInvert("hid")).toEqual(helicopter);
-    // After Connect 3D mouse the old settings hold again, and a change there leaves the game controller's alone.
-    saveSpaceMouseInvert({ ...helicopter, zoom: false }, "hid");
-    expect(readSpaceMouseInvert("pad")).toEqual({ ...helicopter, tilt: false, twist: false });
-    // The key of the versions before stays the one of WebHID, so nothing ticked earlier is lost.
-    expect(JSON.parse(kept.get("layerling.spaceMouseInvert") ?? "")).toEqual({ ...helicopter, zoom: false });
-    expect(sent).toEqual(["layerling:spacemouse-invert", "layerling:spacemouse-invert", "layerling:spacemouse-invert"]);
+  it("ignores a stale game-controller key when the main key is saved, and cleans it up on save (#2257)", () => {
+    const { kept } = browser();
+    kept.set("layerling.spaceMouseInvert", JSON.stringify(helicopter));
+    kept.set("layerling.spaceMouseInvertPad", JSON.stringify(SPACE_MOUSE_NO_INVERT));
+    expect(readSpaceMouseInvert()).toEqual(helicopter);
+    saveSpaceMouseInvert({ ...helicopter, zoom: false });
+    expect(kept.has("layerling.spaceMouseInvertPad")).toBe(false);
+    expect(readSpaceMouseInvert()).toEqual({ ...helicopter, zoom: false });
+  });
+
+  it("falls back to the older game-controller key when only that one was ever saved", () => {
+    const { kept } = browser();
+    kept.set("layerling.spaceMouseInvertPad", JSON.stringify(helicopter));
+    expect(readSpaceMouseInvert()).toEqual(helicopter);
   });
 
   it("reads nothing reversed where the browser keeps nothing or something broken", () => {
     vi.stubGlobal("window", { localStorage: { getItem: () => { throw new Error("blocked"); }, setItem: () => { throw new Error("blocked"); } }, dispatchEvent: () => true });
-    expect(readSpaceMouseInvert("hid")).toEqual(SPACE_MOUSE_NO_INVERT);
-    expect(readSpaceMouseInvert("pad")).toEqual(SPACE_MOUSE_NO_INVERT);
+    expect(readSpaceMouseInvert()).toEqual(SPACE_MOUSE_NO_INVERT);
     const { kept } = browser();
-    kept.set("layerling.spaceMouseInvert", JSON.stringify(helicopter));
-    kept.set("layerling.spaceMouseInvertPad", "{not json");
-    expect(readSpaceMouseInvert("pad")).toEqual(helicopter);
+    kept.set("layerling.spaceMouseInvert", "{not json");
     kept.set("layerling.spaceMouseInvertPad", "null");
-    expect(readSpaceMouseInvert("pad")).toEqual(SPACE_MOUSE_NO_INVERT);
+    expect(readSpaceMouseInvert()).toEqual(SPACE_MOUSE_NO_INVERT);
   });
 });
 

@@ -16,7 +16,7 @@ Mais informações: [Onde ficam os teus projetos](chapter:files-and-saving#where
 
 ### Os meus projetos desapareceram. O que aconteceu?
 
-Os projetos ficam num único navegador de um único computador. Desaparecem quando os dados que o navegador guardava da página são apagados, e não aparecem noutro navegador nem noutro computador. O Safari no Mac, no iPhone e no iPad elimina os dados de uma página ao fim de sete dias sem visitas, a não ser que o layerling esteja instalado como aplicação. Se tiveres uma cópia de segurança, {{ui:dashboard.restoreBackup}} na página inicial recupera os projetos, com as respetivas pastas e imagens.
+Os projetos ficam num único navegador de um único computador. Desaparecem quando os dados que o navegador guardava da página são apagados, e não aparecem noutro navegador nem noutro computador. O Safari no Mac, no iPhone e no iPad elimina os dados de uma página ao fim de sete dias sem visitas, a não ser que o layerling esteja instalado como aplicação. Se tiveres uma cópia de segurança, {{ui:dashboard.restoreBackup}} na página inicial recupera os projetos, com as respetivas pastas e imagens. Se o cartão de um projeto continua lá, mas o conteúdo desapareceu, o layerling não o abre vazio, para que nada seja guardado por cima; recupere-o com {{ui:dashboard.restoreBackup}} ou {{ui:backups.title}}. Se houver projetos que perderam o conteúdo, {{ui:dashboard.backupAll}} indica-os antes da cópia, e a pasta de cópias fica como está, para que uma cópia mais antiga que ainda os contém não seja substituída.
 
 Mais informações: [Os teus projetos, a tua cópia de segurança](chapter:files-and-saving#your-designs-your-backup)
 
@@ -26,6 +26,18 @@ Mais informações: [Os teus projetos, a tua cópia de segurança](chapter:files
 
 Mais informações: [Versões anteriores](chapter:files-and-saving#earlier-versions)
 
+### Como faço uma cópia de segurança para uma pasta no iPhone ou iPad?
+
+No iPhone e no iPad, {{ui:dashboard.backupAll}} entrega o ficheiro ZIP ao menu de partilha. Escolhe "Guardar em Ficheiros" e uma pasta, por exemplo no iPad ou no iCloud Drive. Se o empacotamento demorar mais, um toque em {{ui:status.backupShareNow}} na mensagem abre o menu, porque o Safari exige um toque recente. Se fechares o menu sem guardar, a mensagem oferece {{ui:status.saveAsDownload}}. Como transferência, o Safari pergunta se queres transferir o ficheiro "em layerling.com"; quer dizer: de layerling.com.
+
+Mais informações: [Backing up and passing on](chapter:files-and-saving#backing-up-and-passing-on)
+
+### Faltam ficheiros do Dropbox no layerling num iPad. O que fazer?
+
+O layerling só vê o que a app Ficheiros mostra, porque a janela de ficheiros no iPad é a do sistema. Se lá faltarem pastas ou ficheiros embora a app Dropbox os mostre, abre o Dropbox no iPad, vai a Account → Settings → Files e escolhe “Convert all to classic integration”. Depois abre os Ficheiros e vê o Dropbox outra vez.
+
+Mais informações: [Backing up and passing on](chapter:files-and-saving#backing-up-and-passing-on)
+
 ### Que ZIPs de cópia de segurança preciso de guardar?
 
 Cada ZIP de {{ui:dashboard.backupAll}} contém todos os designs deste navegador nesse momento, com as suas pastas e as suas formas próprias, por isso o mais recente sozinho recupera tudo. Os ZIPs mais antigos só são precisos para um design que entretanto apagou ou para um estado anterior de um design. Guardar os últimos e um por mês é mais do que suficiente.
@@ -34,7 +46,7 @@ Mais informações: [Backing up and passing on](chapter:files-and-saving#backing
 
 ### Como levo um projeto para outro computador ou navegador?
 
-Guarda-o como ficheiro .lyl a partir da janela de exportação e abre esse ficheiro no outro computador a partir da página inicial. Para todos os projetos de uma vez, usa {{ui:dashboard.backupAll}} aqui e {{ui:dashboard.restoreBackup}} lá; os projetos que já existam não são adicionados duas vezes.
+Guarda-o como ficheiro .lyl a partir da janela de exportação e abre esse ficheiro no outro computador a partir da página inicial. Para todos os projetos de uma vez, usa {{ui:dashboard.backupAll}} aqui e {{ui:dashboard.restoreBackup}} lá; os projetos que já existam não são adicionados duas vezes. Se a cópia tem uma versão mais recente de um projeto que já existe, é-lhe perguntado: {{ui:backupDiffers.replace}} ou {{ui:backupDiffers.copy}}. Assim dois computadores mantêm-se iguais: {{ui:dashboard.backupAll}} num, {{ui:dashboard.restoreBackup}} no outro.
 
 Mais informações: [Fazer cópias de segurança e partilhar](chapter:files-and-saving#backing-up-and-passing-on)
 
@@ -43,6 +55,18 @@ Mais informações: [Fazer cópias de segurança e partilhar](chapter:files-and-
 Os projetos guardados nesse navegador são eliminados, tal como as versões anteriores que o layerling aí guardava. Um ZIP criado com {{ui:dashboard.backupAll}}, os teus ficheiros .lyl e uma pasta de cópias de segurança no teu disco não são afetados. Faz primeiro a cópia de segurança e só depois limpa.
 
 Mais informações: [Os teus projetos, a tua cópia de segurança](chapter:files-and-saving#your-designs-your-backup)
+
+### As minhas definições não ficam para novos projetos. O que faço?
+
+As alterações na janela de definições aplicam-se ao projeto aberto. Para que cada novo projeto, e cada ficheiro STL ou 3MF que abrir, comece com elas, prima {{ui:workspace.makeDefault}} no fundo da janela de definições; o botão mostra então {{ui:workspace.defaultSaved}}. {{ui:inspector.saveDefaults}} nas propriedades de uma forma guarda apenas o tamanho, as definições e a cor desse tipo de forma. Um ficheiro .lyl traz as suas próprias definições; {{ui:workspace.useMyDefault}} dá as suas a esse projeto. No layerling.com a predefinição fica no armazenamento do navegador, por isso limpar os dados do navegador, também ao fechá-lo, apaga-a.
+
+Mais informações: [A janela de definições](chapter:view-and-workplane#a-janela-de-definicoes)
+
+### Como reutilizo peças noutros desenhos?
+
+Uma peça que vai entrar em muitos desenhos guarda-se em {{ui:myShapes.title}}: selecione-a, abra a biblioteca de formas e clique em {{ui:myShapes.saveSelection}}. Depois pode inseri-la em qualquer desenho com um clique ou arrastando-a. Se as peças selecionadas devem antes passar a ser um desenho próprio, para começar algo novo a partir delas, use {{ui:newFromSelection.command}}; o desenho aberto fica como está.
+
+Mais informações: [Formas personalizadas](chapter:shapes#formas-personalizadas), [Novo desenho a partir da seleção](chapter:shapes#novo-desenho-a-partir-da-selecao)
 
 ### Como volto a um estado anterior?
 
@@ -66,7 +90,7 @@ Mais informações: [Fazer cópias de segurança e partilhar](chapter:files-and-
 
 ### Existe uma aplicação para transferir?
 
-O layerling instala-se a partir do navegador: fica então com um ícone e uma janela próprios e arranca sem rede. Não há nenhum instalador para transferir, e o original está apenas em layerling.com. **Não transfiras nem executes um instalador "layerling" de nenhum outro site:** não vem do layerling e pode conter software malicioso. Para executares a tua própria cópia, há um arranque rápido para Windows e uma imagem Docker.
+O layerling instala-se a partir do navegador: fica então com um ícone e uma janela próprios e arranca sem rede. Não há nenhum instalador para transferir, e também não haverá um para Windows, macOS, iOS, iPadOS, Linux ou qualquer outro sistema: a versão do navegador já funciona em quase todas as plataformas, uma versão para cada sistema teria de ser compilada de novo a cada atualização, isso custa dinheiro, e as aplicações para dispositivos Apple só podem ser compiladas em equipamento Apple. Essas versões não trariam vantagem alguma em desempenho, segurança ou qualquer outra coisa; antes pelo contrário: trariam lastro extra, porque cada uma teria de incluir o seu próprio servidor web. O original está apenas em layerling.com. **Não transfiras nem executes um instalador "layerling" para qualquer sistema vindo de outro site:** não vem do layerling e pode conter software malicioso. Para estares do lado seguro, obtém o layerling sempre e apenas em layerling.com. Para executares a tua própria cópia, há um arranque rápido para Windows e uma imagem Docker.
 
 Mais informações: [Instalar como aplicação](chapter:offline-and-install#installing-as-an-app) e [Executar por conta própria](chapter:offline-and-install#running-it-yourself)
 
@@ -93,6 +117,18 @@ Mais informações: [Dedos e caneta](chapter:tablet-and-touch#fingers-and-a-styl
 Porque a vista 3D não é suficientemente alta para uma só coluna; em duas, nenhum botão fica abaixo do limite inferior. Controlos maiores ({{ui:workspace.toolbarSize}}) precisam de mais altura: numa coluna, a barra pede uma janela do navegador com cerca de 1030 px de altura com controlos médios e cerca de 1430 px com grandes. Com {{ui:workspace.measureBar}} ativado, a barra tem menos três botões e fica numa coluna logo a partir de cerca de 920 px (médios) ou 1270 px (grandes).
 
 Mais informações: [A barra de vistas](chapter:view-and-workplane#the-view-bar)
+
+### O meu rato 3D não é reconhecido ou roda ao contrário. O que posso fazer?
+
+No Chrome ou no Edge, abre as definições, clica em {{ui:workspace.spaceMouseConnect}} em {{ui:workspace.controls}} e escolhe o dispositivo; só é necessário fazê-lo uma vez. Alguns ratos 3D também são reconhecidos pelo navegador como comandos de jogo: nesse caso, o layerling passa a usar o rato assim que moves o manípulo, sem esse clique. Uma direção invertida assinala-se por baixo do botão; cada uma das duas formas guarda as suas marcações à parte. Os botões adicionais do rato não são usados.
+
+Mais informações: [Navegar pela cena](chapter:view-and-workplane#moving-around)
+
+### Um clique em Cima no cubo de vista faz rodar todo o meu projeto. Porquê?
+
+Cima roda sempre a vista para que a frente da base fique em baixo. Se estava a olhar de trás ou de lado, o projeto dá a volta para lá chegar. Para manter a vista rodada como está, abra as definições e em {{ui:workspace.appearance}} ative {{ui:workspace.viewCubeKeepsTurn}}: Cima e Baixo, e as teclas [[5]] e [[6]], passam a olhar a direito para baixo ou para cima e mantêm a rotação, arredondada ao quarto de volta mais próximo.
+
+Mais informações: [Aspeto: a vista](chapter:view-and-workplane#appearance-the-view)
 
 ## IA
 
@@ -160,7 +196,7 @@ Mais informações: [Os teus projetos, a tua cópia de segurança](chapter:files
 
 ### O projeto não é guardado, embora o armazenamento esteja quase vazio. E agora?
 
-Então o armazenamento do navegador para layerling.com está danificado: recusa qualquer escrita apesar de haver espaço, e nem eliminar projetos nem uma atualização ajudam. Guarda primeiro os teus projetos: este exportando como .lyl, os outros com {{ui:dashboard.backupAll}} na página inicial. Depois elimina os dados do site layerling.com nas definições do navegador (no Chrome em `chrome://settings/content/all`; isto vale também para a app instalada), abre o layerling de novo e recupera tudo com {{ui:dashboard.restoreBackup}}. Se a mensagem voltar, vê quanto espaço livre resta no disco.
+Então o armazenamento do navegador para layerling.com está danificado: recusa qualquer escrita apesar de haver espaço, e nem eliminar projetos nem uma atualização ajudam. Guarda primeiro os teus projetos: este exportando como .lyl, os outros com {{ui:dashboard.backupAll}} na página inicial. Depois elimina os dados do site layerling.com nas definições do navegador (no Chrome em `chrome://settings/content/all`; isto vale também para a app instalada), abre o layerling de novo e recupera tudo com {{ui:dashboard.restoreBackup}}. Se a mensagem voltar, vê quanto espaço livre resta no disco. O aviso vermelho pode ser recolhido numa pequena faixa com a seta no canto superior direito e movido pela barra de título.
 
 Mais informações: [Os teus projetos, a tua cópia de segurança](chapter:files-and-saving#your-designs-your-backup)
 
@@ -222,15 +258,35 @@ Mais informações: [Verificar a impressão](chapter:printing#checking-the-print
 
 ### Como importo corretamente um SVG?
 
-Um SVG entra como um sólido de esboço, com 4 mm de altura, e os seus pontos podem ser alterados no modo de esboço. Escreve a largura em milímetros na janela de importação antes de importar; sem um número, mantém o seu próprio tamanho. Os contornos que se cruzam consigo próprios não podem tornar-se um sólido; ficam de fora e são contados: junta as partes sobrepostas e fecha os contornos no programa de desenho e importa novamente.
+Um SVG entra como um sólido de esboço, com 4 mm de altura, e os seus pontos podem ser alterados no modo de esboço. Escreve a largura em milímetros na janela de importação antes de importar; sem um número, mantém o seu próprio tamanho. Os contornos que se cruzam consigo próprios não podem tornar-se um sólido; ficam de fora e são contados: junta as partes sobrepostas e fecha os contornos no programa de desenho e importa novamente. Se os contornos não formam um corpo exato, o SVG entra como malha, e o editor avisa: uma malha não tem definições de preenchimento nem {{ui:nameTag.makeLayers}}.
 
 Mais informações: [Importar](chapter:files-and-saving#importing)
 
+### Como obtenho o contorno ou a silhueta de um SVG com várias cores?
+
+Um SVG com várias cores entra como um corpo por cor, por isso o preenchimento não pode ser definido para todos de uma vez. Selecione todas as partes e clique em {{ui:camera.sketchFromOutline}} na barra de visualização: o contorno conjunto visto de cima passa a ser um novo esboço, e {{ui:sketch.finishSketch}} transforma-o num corpo. Nas propriedades, {{ui:prop.sketchSilhouette}} deixa os furos de fora e {{ui:prop.sketchFill}} {{ui:prop.sketchFill.outside}} transforma-o numa linha exterior. As partes coloridas ficam como estão.
+
+Mais informações: [Importar](chapter:files-and-saving#importing)
+
+### Como torno maciço um modelo importado oco?
+
+Um modelo exportado com parede e interior vazio tem duas superfícies: a casca exterior e a interior. Seleciona-o e clica em {{ui:inspector.separateParts}} (também no menu do botão direito): a casca interior passa a ser um corpo próprio. Seleciona-a e apaga-a, e a casca exterior fica como corpo maciço. Não é preciso cortar.
+
+Mais informações: [Separating parts](chapter:solids-and-holes#separating-parts)
+
 ## Arredondamentos e chanfros
+
+### Como arredondo os cantos de uma caixa ou placa?
+
+Para uma peça nova, usa {{ui:shape.roundedBox}} de {{ui:library.section.basic}} em vez de {{ui:shape.box}}. {{ui:prop.cornerFillet}} nas propriedades, ou o ponto no modelo, define o raio dos quatro cantos verticais, e estes continuam redondos quando mudas o tamanho. {{ui:prop.topBottomFillet}} arredonda também as arestas de cima e de baixo; deixa-o em 0 para uma placa plana. Num corpo que já existe, seleciona-o, clica em {{ui:editor.tool.fillet}}, depois em {{ui:edge.verticalEdges}}, define o tamanho e clica em {{ui:edge.apply}}.
+
+Mais informações: [Chanfrar e arredondar arestas](chapter:edges-and-hollowing#chamfering-and-filleting-edges)
 
 ### Porque não é possível aplicar um arredondamento?
 
 Na maioria dos casos é demasiado grande para o local: entraria nas faces vizinhas, ou a aresta curva mais apertado do que o raio. Muitas vezes bastam um ou dois milímetros a menos, e em ângulos agudos um arredondamento precisa de mais espaço do que o raio faz supor. Se não for possível arredondar as arestas em conjunto, escolhe menos de cada vez; a aresta que está a impedir é desenhada a vermelho. {{ui:edge.findLargest}} procura a medida por ti.
+
+Para as arestas exteriores também há uma forma de contornar o problema: crie uma forma simples com o mesmo contorno e as mesmas medidas, como uma caixa ou uma cápsula, faça nela o chanfro ou o arredondamento, coloque-a exatamente sobre a sua peça, selecione as duas e clique em {{ui:editor.tool.intersect}}. Fica apenas o que as duas têm em comum, e assim a sua peça recebe as mesmas arestas. Deste modo só é possível retirar material.
 
 Mais informações: [Chanfrar e arredondar arestas](chapter:edges-and-hollowing#chamfering-and-filleting-edges)
 
@@ -246,6 +302,12 @@ O STL, o OBJ e o 3MF trazem apenas triângulos, e as ferramentas de arestas func
 
 Mais informações: [Converter uma malha importada em sólido exato](chapter:files-and-saving#making-an-imported-mesh-exact)
 
+### Porque ficam as cópias de um padrão circular tão afastadas?
+
+Um padrão circular roda as cópias em torno de um centro, e a distância da peça a esse centro é o raio. Se não definires um pivô de rotação, o centro é o meio da placa. Uma peça afastada do meio fica por isso com um círculo grande. Para um anel justo, põe {{ui:array.centerX}} e {{ui:array.centerY}} do padrão na posição da própria peça, ou clica numa face da peça com {{ui:editor.tool.rotationPivot}} antes de abrires o padrão.
+
+Mais informações: [Padrões: fileira e círculo](chapter:select-and-arrange#patterns-row-and-circle)
+
 ## Grupos, furos e medidas
 
 ### Porque é que os furos ficam ovais quando estico um grupo?
@@ -254,9 +316,27 @@ Um grupo redimensionado estica tudo o que contém, como se estivesse desenhado e
 
 Mais informações: [Redimensionar um grupo: manter furos e peças pequenas](chapter:solids-and-holes#resizing-a-group-keeping-holes-and-small-parts)
 
+### Porque é que o meu cilindro continua redondo quando puxo um lado?
+
+Um cilindro tem um só diâmetro, por isso cada pega muda os dois lados ao mesmo tempo, com {{ui:inspector.keepProportions}} ligado ou não. Para um oval, seleciona o cilindro e clica em {{ui:inspector.makeEllipse}} nas propriedades: passa a ser uma {{ui:shape.ellipse}}, o mesmo corpo, cujo comprimento e largura ajustas depois em separado. Um cilindro com chanfro, arredondamento ou parede, ou rodado ou agrupado, não pode ser mudado assim; nesses casos, usa a {{ui:shape.ellipse}} desde o início.
+
+Mais informações: [As definições da forma](chapter:shapes#the-shape-s-settings)
+
 ### Porque é que o agrupamento falha, ou porque é que o resultado tem falhas?
 
 Ou uma peça não está fechada, e a mensagem diz qual, ou duas peças quase se encontram sem se tocarem realmente. Desagrupa, alinha as peças com exatidão ou altera um pouco um tamanho ou uma posição, e volta a agrupar. As malhas muito densas acima do limite para cortar malhas importadas não são unidas de todo.
+
+Mais informações: [Agrupar](chapter:solids-and-holes#grouping)
+
+### Porque desapareceu uma peça quando agrupei?
+
+Num grupo, os furos cortam todos os sólidos do grupo em que tocam. Uma peça que vai dentro de um furo, como um casquilho numa furação, também é cortada se agrupares tudo de uma vez. Desfaz o grupo com [[Ctrl]]+[[Shift]]+[[G]], agrupa primeiro o corpo com os seus furos, depois seleciona esse grupo juntamente com a peça e agrupa de novo. Assim os furos do primeiro grupo só cortam o que está dentro dele.
+
+Mais informações: [Agrupar](chapter:solids-and-holes#grouping)
+
+### Porque não consigo desagrupar um grupo?
+
+O grupo ou conjunto está bloqueado, ou a sua forma está bloqueada (o cadeado ou o escudo no topo das definições está aceso e aparece um cadeado junto às pegas). Desbloqueie com [[Ctrl]]+[[L]] (ou [[Ctrl]]+[[Shift]]+[[L]] para o bloqueio de forma), ou clique no cadeado ou no escudo nas definições ou na lista de objetos; depois {{ui:editor.tool.ungroup}} ([[Ctrl]]+[[Shift]]+[[G]]) e {{ui:inspector.separateParts}} voltam a funcionar.
 
 Mais informações: [Agrupar](chapter:solids-and-holes#grouping)
 
@@ -278,6 +358,30 @@ Mais informações: [Olhar para trás: a vista do histórico](chapter:select-and
 
 Mais informações: [Formas](chapter:shapes#adding-a-shape)
 
+### Que altura tem um corpo feito a partir de um esboço, e como a altero?
+
+Não há um passo à parte para puxar o contorno para cima. {{ui:sketch.extrude}} define apenas em que se transforma o contorno, e {{ui:sketch.finishSketch}} cria então o corpo com 10 mm de altura. Selecione-o e altere {{ui:prop.height}} nas propriedades, como em qualquer outra forma.
+
+Mais informações: [Esboços](chapter:sketches#making-a-body-from-it)
+
+### Como faço um rebordo à volta de um nome, como um desvio no LightBurn?
+
+Selecione o texto e clique em {{ui:nameTag.makeLayers}} no topo das definições: as letras ficam por cima e por baixo ficam camadas mais largas, cada uma com a sua cor. Defina quanto cada camada ultrapassa as letras, retire camadas com **–**, assinale {{ui:nameTag.noHoles}} para uma base sem aberturas e acrescente {{ui:nameTag.keyring}} se precisar. Noutros sólidos, {{ui:editor.tool.offset}} com {{ui:offset.sideways}} assinalado aumenta apenas o contorno e mantém a altura.
+
+Mais informações: [Layers and name tags](chapter:text#layers-and-name-tags)
+
+### Como deixo o mesmo espaço entre as minhas peças?
+
+Seleciona três ou mais peças, prime [[L]] ({{ui:editor.tool.align}}) e clica no ponto mais largo com um traço de cada lado, junto ao ponto central de uma linha. O espaço entre arestas vizinhas fica igual em todo o lado, mesmo que as peças tenham tamanhos diferentes; a primeira e a última ficam onde estão. Se a caixa plana em que assentam também estiver selecionada e for mais comprida do que todas nessa direção, a distância até às bordas dela também fica igual. Para repetir uma peça com um espaçamento escrito por ti, usa {{ui:editor.tool.array}}.
+
+Mais informações: [Equal gaps](chapter:select-and-arrange#equal-gaps)
+
+### Como faço o fundo de um corpo esvaziado ficar mais grosso do que as suas paredes?
+
+{{ui:editor.tool.hollow}} dá às paredes e ao fundo a mesma espessura. Esvazie primeiro o corpo, depois selecione-o e abra {{ui:faceTool.title}} no grupo {{ui:editor.section.mirrorPattern}}, clique no lado de dentro do fundo, escolha {{ui:faceTool.direction.out}}, deixe {{ui:faceTool.inset}} em 0 e defina {{ui:faceTool.depth}} como a espessura extra, por exemplo 2 mm para um fundo de 4 mm sob paredes de 2 mm. Depois clique em {{ui:faceTool.apply}}. O tamanho exterior mantém-se como está.
+
+Mais informações: [Pushing a face out or in](chapter:select-and-arrange#pushing-a-face-out-or-in)
+
 ## Impressão e exportação
 
 ### STL, 3MF, OBJ ou STEP: qual escolho?
@@ -288,8 +392,10 @@ Mais informações: [Exportar](chapter:files-and-saving#exporting)
 
 ### Como passam as minhas cores para o fatiador?
 
-Exporta em 3MF. Cada sólido mantém a sua cor, e um sólido pintado com várias cores leva a pintura nas faces. Ao abrir, o Bambu Studio e o OrcaSlicer perguntam como as cores correspondem aos teus filamentos. A janela de exportação mostra as cores em {{ui:export.colors.title}}, numeradas pela ordem em que o laminador as transforma nos filamentos 1, 2, 3 …: se as cores saírem trocadas na impressão, vê que filamento recebeu cada número. Duas cores quase iguais continuam a dar dois filamentos; {{ui:export.colors.merge}} junta-as numa só.
+Exporta em 3MF. Cada sólido mantém a sua cor, e um sólido pintado com várias cores leva a pintura nas faces. Ao abrir, o Bambu Studio e o OrcaSlicer perguntam como as cores correspondem aos teus filamentos. Cada sólido chega com o filamento da sua cor, que podes alterar no laminador; um sólido de várias cores tem também as faces pintadas com os seus filamentos, pelo que o OrcaSlicer e os laminadores baseados nele também assumem essas cores. A janela de exportação mostra as cores em {{ui:export.colors.title}}, numeradas pela ordem em que o laminador as transforma nos filamentos 1, 2, 3 …: se as cores saírem trocadas na impressão, vê que filamento recebeu cada número. Duas cores quase iguais continuam a dar dois filamentos; {{ui:export.colors.merge}} junta-as numa só.
 Outras duas cores quaisquer juntam-se em {{ui:export.colors.combine}}: escolhe a cor que sai e a cor em que se torna. Assim desaparece também uma cor que pintaste por cima quase em todo o lado e cujos últimos restos ainda davam um filamento próprio.
+
+Se o seu fatiador, por exemplo o Creality Print, não aproveitar as cores de corpos separados, selecione todas as peças, clique em {{ui:editor.tool.group}}, ative {{ui:inspector.multicolor}} ([[Shift+M]]) e exporte novamente em 3MF.
 
 Mais informações: [Pintar com várias cores](chapter:shapes#painting-in-several-colours)
 
@@ -305,7 +411,21 @@ A peça ultrapassa a borda da base de impressão ou é mais alta do que a impres
 
 Mais informações: [Quando algo não cabe](chapter:printing#when-something-does-not-fit)
 
+### Por que os furos na lateral de uma impressão cedem em cima?
+
+Um furo deitado precisa de uma ponte em cima, e é ali que o filamento cede. Um furo com ponta em cima evita isso, porque cada camada se apoia na de baixo. Para um único furo, adicione a forma {{ui:shape.teardrop}}, transforme-a em furo e agrupe com a peça. Para muitos furos, abra {{ui:holePattern.title}} e escolha {{ui:holePattern.form.teardrop}} em {{ui:holePattern.form}}.
+
+Saiba mais: [Teardrop hole](chapter:threads-and-mechanics#teardrop-hole)
+
 ## Sobre o layerling
+
+### Como é construído o layerling e quanto custa?
+
+O layerling é desenvolvido a tempo inteiro, todos os dias, em conjunto com agentes de IA. Um agente constrói uma alteração, outros agentes analisam-na de forma independente, tentam encontrar erros e testam-na, e depois ela volta ao primeiro para ser corrigida. Isto repete-se ao longo de muitas rondas, e cada ronda demora muito, porque cada passo é verificado a sério antes de algo ser publicado. Os módulos que outros contribuíram para o layerling passam exatamente pelas mesmas verificações, tal como os relatos e os pull requests dos utilizadores: a IA trabalha em tudo isto.
+
+O layerling é gratuito, não precisa de conta e vai continuar gratuito. Fazê-lo é que não é gratuito: os agentes de IA por trás dele custam muito dinheiro todos os meses, e o layerling é um trabalho a tempo inteiro que também tem de dar para viver. Um [pequeno donativo](support:) ajuda a pagar tudo isto: o trabalho da IA, o servidor e o tempo do programador.
+
+Mais informações: [Executar por conta própria](chapter:offline-and-install#running-it-yourself)
 
 ### O layerling é gratuito? Posso vender o que desenho com ele?
 
@@ -320,3 +440,9 @@ Mais informações: [Executar por conta própria](chapter:offline-and-install#ru
 {{ui:editor.bugReport}}, no rodapé, guarda um ZIP com o projeto e um texto curto sobre a versão e o navegador; não contém nada de pessoal. Anexa-o no fórum ou nas discussões no GitHub. As perguntas e os pedidos são bem-vindos em ambos os locais.
 
 Mais informações: [Comunicar um erro](chapter:files-and-saving#reporting-a-bug) e [Ajuda e feedback](chapter:offline-and-install#help-and-feedback)
+
+### Onde posso transferir o logótipo do layerling?
+
+O símbolo, o logótipo com o nome para fundos claros e escuros e o ícone da aplicação estão disponíveis em SVG, PNG transparente e num único arquivo ZIP na [página de logótipos](/logos.html?lang=pt-pt). Pode usá-los à vontade em vídeos, tutoriais, artigos ou mensagens de fóruns sobre o layerling.
+
+Mais informações: [Ajuda e feedback](chapter:offline-and-install#help-and-feedback)

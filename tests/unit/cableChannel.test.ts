@@ -105,6 +105,70 @@ describe("finding a cable channel", () => {
     if (stiff.ok) expect(stiff.tight).toBe(true);
   });
 
+  it("goes round a hole that is not yet grouped with the body instead of through it (Discussion #2454)", () => {
+    // A block with a bore for an axle straight up through its middle, the bore still a hole of its own that sticks out
+    // above and below; the channel's ends face each other across the bore.
+    const block = boxTriangles(0, 0, 0, 50, 30, 40);
+    const asset = toolbarShapeAssets.find((entry) => entry.kind === "cylinder")!;
+    const bore = canonicalizeShape({ ...makeShapeFromAsset(asset, { x: 0, z: 0 }), x: 0, z: 0, elevation: -5, width: 16, depth: 16, height: 40, size: 16, hole: true });
+    const mesh = meshForShape(bore);
+    const boreTriangles = mesh.faces.flatMap((face) => face.flatMap((index) => mesh.vertices[index]));
+    const entry = { point: [-25, 15, 0] as Vec3, normal: [-1, 0, 0] as Vec3 };
+    const exit = { point: [25, 15, 0] as Vec3, normal: [1, 0, 0] as Vec3 };
+    const inBore = (path: CableChannelPath) => path.centreLine.filter((point) => Math.hypot(point[0], point[2]) < 8 + 2).length;
+    // Without the bore the way is straight and runs right through it.
+    const blind = findCableChannel(block, entry, exit, { diameter: 4 });
+    expect(blind.ok).toBe(true);
+    if (blind.ok) expect(inBore(blind)).toBeGreaterThan(0);
+    // With it, the bore counts as outside: the channel keeps its wall to the bore and to the block all the way round.
+    const grid = cableGrid(block, undefined, [boreTriangles])!;
+    expect(sampleDistance(grid, [0, 15, 0])).toBe(0);
+    expect(sampleDistance(grid, [0, 15, 14])).toBeGreaterThan(4);
+    const result = findCableChannel(grid, entry, exit, { diameter: 4 });
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    expect(inBore(result)).toBe(0);
+    expect(result.thin).toBe(false);
+    expect(result.minWall).toBeGreaterThanOrEqual(1.4);
+  });
+
+  it("finds no way when a hole of its own leaves no room round it", () => {
+    const block = boxTriangles(0, 0, 0, 50, 30, 20);
+    const asset = toolbarShapeAssets.find((entry) => entry.kind === "cylinder")!;
+    const bore = canonicalizeShape({ ...makeShapeFromAsset(asset, { x: 0, z: 0 }), x: 0, z: 0, elevation: -5, width: 16, depth: 16, height: 40, size: 16, hole: true });
+    const mesh = meshForShape(bore);
+    const grid = cableGrid(block, undefined, [mesh.faces.flatMap((face) => face.flatMap((index) => mesh.vertices[index]))])!;
+    const result = findCableChannel(grid, { point: [-25, 15, 0], normal: [-1, 0, 0] }, { point: [25, 15, 0], normal: [1, 0, 0] }, { diameter: 4 });
+    expect(result).toEqual({ ok: false, error: "noWay" });
+  });
+
+  it("takes the overlap of a grouped hole's parts out too", () => {
+    const block = boxTriangles(0, 0, 0, 80, 30, 30);
+    // Two boxes across the whole way, overlapping in the middle, as one hole's triangles.
+    const hole = [...boxTriangles(0, -2, -3, 6, 34, 30), ...boxTriangles(0, -2, 3, 6, 34, 30)];
+    const grid = cableGrid(block, undefined, [hole])!;
+    expect(sampleDistance(grid, [0, 15, 0])).toBe(0);
+    expect(grid.holes).toBe(1);
+    expect(findCableChannel(grid, { point: [-40, 15, 0], normal: [-1, 0, 0] }, { point: [40, 15, 0], normal: [1, 0, 0] }, { diameter: 4 })).toEqual({ ok: false, error: "noWay" });
+  });
+
+  it("does not jump over a hole at an end with its straight lead", () => {
+    const block = boxTriangles(0, 0, 0, 60, 30, 30);
+    for (const depth of [3, 8]) {
+      const hole = boxTriangles(-30 + depth / 2 - 1, 10, 0, depth + 2, 10, 10);
+      const grid = cableGrid(block, undefined, [hole])!;
+      expect(findCableChannel(grid, { point: [-30, 15, 0], normal: [-1, 0, 0] }, { point: [30, 15, 0], normal: [1, 0, 0] }, { diameter: 4 })).toEqual({ ok: false, error: "endTooThin" });
+    }
+  });
+
+  it("sees a small hole anywhere across a wide lead", () => {
+    const block = boxTriangles(0, 0, 0, 60, 30, 30);
+    const entry = { point: [-30, 15, 0] as Vec3, normal: [-1, 0, 0] as Vec3 };
+    const exit = { point: [30, 15, 0] as Vec3, normal: [1, 0, 0] as Vec3 };
+    const grid = cableGrid(block, undefined, [boxTriangles(-27, 14, 3, 2, 2, 4)])!;
+    expect(findCableChannel(grid, entry, exit, { diameter: 12, minWall: 1.5 })).toEqual({ ok: false, error: "endTooThin" });
+  });
+
   it("finds no way through a wall thinner than the channel and its walls", () => {
     const plate = boxTriangles(0, 0, 0, 80, 4, 40);
     const result = findCableChannel(plate, { point: [-40, 2, 0], normal: [-1, 0, 0] }, { point: [40, 2, 0], normal: [1, 0, 0] }, { diameter: 5 });

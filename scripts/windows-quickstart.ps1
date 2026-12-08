@@ -56,8 +56,14 @@ function Update-SessionPath {
 function Get-LayerlingPortState {
     # "layerling" when layerling already answers on port 3000, "other" when another
     # program holds the port, "free" otherwise.
+    # At most 15 s for the answer (WebClient waits 100 s on a program that takes the connection and says
+    # nothing); a layerling still compiling answers well within that.
     try {
-        $manifest = (New-Object Net.WebClient).DownloadString("http://127.0.0.1:3000/manifest.webmanifest")
+        $request = [Net.WebRequest]::Create("http://127.0.0.1:3000/manifest.webmanifest")
+        $request.Timeout = 15000
+        $request.ReadWriteTimeout = 15000
+        $response = $request.GetResponse()
+        try { $manifest = (New-Object IO.StreamReader($response.GetResponseStream())).ReadToEnd() } finally { $response.Close() }
         if ($manifest -match "layerling") { return "layerling" }
         return "other"
     } catch {
@@ -71,6 +77,12 @@ function Get-LayerlingPortState {
 }
 
 function Install-WithWinget([string]$id, [string]$displayName) {
+    # Asked only here, when something is missing: with Git and Node.js already installed the script needs no winget.
+    if (-not (Test-CommandExists "winget")) {
+        throw ("$displayName is missing, and winget, which would install it, was not found. winget ships with current " +
+            "Windows 10 and 11 as the 'App Installer' app: install it from the Microsoft Store " +
+            "(https://apps.microsoft.com/detail/9nblggh4nns1), or install $displayName yourself, then run this script again.")
+    }
     Write-Step "Installing $displayName..."
     winget install --id $id --exact --source winget --accept-package-agreements --accept-source-agreements --silent
     if ($LASTEXITCODE -ne 0) {
@@ -84,11 +96,6 @@ Write-Host "Installs what is missing, gets the app, and starts it." -ForegroundC
 
 # No "exit" anywhere in this script: run through "irm ... | iex" it would close the
 # user's PowerShell window before they could read why. "throw" stops just the script.
-if (-not (Test-CommandExists "winget")) {
-    throw ("winget was not found. It ships with current Windows 10 and 11 as the 'App Installer' app. " +
-        "Install it from the Microsoft Store, then run this script again: https://apps.microsoft.com/detail/9nblggh4nns1")
-}
-
 if (Test-CommandExists "git") {
     Write-Step "Git is already installed."
 } else {
@@ -178,11 +185,15 @@ if ($portState -eq "layerling") {
         $desktopLauncher = Join-Path ([Environment]::GetFolderPath("Desktop")) "Start layerling.cmd"
         # The real logic lives in the repo (scripts\start-layerling.cmd), so later fixes arrive
         # with every update; the desktop file only points at it.
+        # Written as UTF-8 without a byte order mark (which cmd would read as part of "@echo off"), and switched to
+        # UTF-8 before the path: written as ASCII, a user folder with an umlaut lost it ("J?rgen")
+        # and the shortcut found nothing.
         $launcherContent = @"
 @echo off
+chcp 65001 >nul
 call "$InstallPath\scripts\start-layerling.cmd"
 "@
-        Set-Content -Path $desktopLauncher -Value $launcherContent -Encoding ASCII
+        [System.IO.File]::WriteAllText($desktopLauncher, ($launcherContent -replace "`r?`n", "`r`n"), (New-Object System.Text.UTF8Encoding $false))
         Write-Host "Double-click '$desktopLauncher' any time you want to open layerling again -" -ForegroundColor Green
         Write-Host "no PowerShell needed for that." -ForegroundColor Green
 

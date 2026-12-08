@@ -1,0 +1,392 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="robots" content="index, follow" />
+    <title>layerling Logos &amp; Brand Assets</title>
+    <meta name="description" content="Download official layerling logos as SVG and transparent PNG for articles, videos, tutorials and community posts." />
+    <link rel="icon" href="/assets/layerling/layerling-logo.svg" />
+    <style>
+      :root {
+        color-scheme: light;
+        --ink: #231a11;
+        --muted: #7a6650;
+        --ground: #fbf8f0;
+        --card: #ffffff;
+        --edge: #ede4d4;
+        --chip-bg: #f6efe2;
+        --chip-ink: #5a4835;
+        --accent: #ad6206;
+        --accent-ink: #ffffff;
+      }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        padding: 0 16px 64px;
+        background: var(--ground);
+        color: var(--ink);
+        font: 15px/1.65 "Avenir Next", Avenir, "Helvetica Neue", Arial, sans-serif;
+      }
+      header {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        max-width: 760px;
+        margin: 0 auto;
+        padding: 18px 0;
+        border-bottom: 1px solid var(--edge);
+      }
+      header img { width: 40px; height: 40px; }
+      header a { color: inherit; text-decoration: none; }
+      .brand { flex: 1; }
+      .name { font-size: 21px; font-weight: 800; letter-spacing: -0.035em; }
+      .name .tld { font-size: 0.62em; font-weight: 800; letter-spacing: -0.02em; color: #c96a08; }
+      .claim { color: var(--muted); font-size: 12px; font-weight: 600; }
+      .lang {
+        font: inherit; font-size: 13px; font-weight: 600;
+        padding: 5px 10px; border-radius: 6px;
+        color: var(--ink); background: var(--card); border: 1px solid var(--edge); cursor: pointer;
+      }
+      main {
+        max-width: 760px;
+        margin: 28px auto 0;
+        padding: 26px 28px;
+        background: var(--card);
+        border: 1px solid var(--edge);
+        border-radius: 10px;
+      }
+      h1 { margin: 0 0 10px; font-size: 27px; letter-spacing: -0.02em; text-wrap: balance; }
+      h2 { margin: 26px 0 10px; font-size: 17px; letter-spacing: -0.01em; }
+      p { margin: 0 0 12px; }
+      a { color: var(--accent); }
+      .top-actions {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 12px;
+        margin: 18px 0 24px;
+      }
+      .btn-primary {
+        display: inline-flex; align-items: center; gap: 8px;
+        padding: 9px 18px; font-weight: 700; text-decoration: none;
+        color: var(--accent-ink); background: var(--accent); border-radius: 7px;
+      }
+      .btn-primary:hover { filter: brightness(1.08); }
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 14px;
+      }
+      .asset-card {
+        display: flex;
+        flex-direction: column;
+        border: 1px solid var(--edge);
+        border-radius: 9px;
+        overflow: hidden;
+      }
+      .stage {
+        height: 124px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 18px;
+        border-bottom: 1px solid var(--edge);
+      }
+      .stage-light {
+        background: #fafaf9;
+        background-image: radial-gradient(rgba(35, 26, 17, 0.08) 1px, transparent 1px);
+        background-size: 14px 14px;
+      }
+      .stage-dark {
+        background: #1b140d;
+        background-image: radial-gradient(rgba(250, 250, 249, 0.12) 1px, transparent 1px);
+        background-size: 14px 14px;
+      }
+      .stage img { max-width: 100%; max-height: 82px; width: auto; height: auto; display: block; }
+      .asset-body {
+        padding: 12px 14px 14px;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        flex: 1;
+      }
+      .asset-title { font-weight: 700; font-size: 15px; }
+      .asset-desc { color: var(--muted); font-size: 13px; line-height: 1.45; }
+      .downloads {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        margin-top: auto;
+        padding-top: 4px;
+      }
+      .dl {
+        display: inline-flex; align-items: center;
+        padding: 4px 10px;
+        font-size: 12px; font-weight: 700; text-decoration: none;
+        color: var(--chip-ink); background: var(--chip-bg);
+        border: 1px solid var(--edge); border-radius: 6px;
+      }
+      .dl:hover { border-color: var(--accent); color: var(--accent); }
+      .swatches {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 10px;
+      }
+      .swatch {
+        display: flex; align-items: center; gap: 10px;
+        padding: 8px 10px;
+        border: 1px solid var(--edge); border-radius: 8px;
+        background: transparent; color: var(--ink);
+        font: inherit; text-align: left; cursor: pointer;
+      }
+      .swatch:hover { border-color: var(--accent); }
+      .dot {
+        width: 24px; height: 24px; border-radius: 6px; flex-shrink: 0;
+        border: 1px solid rgba(0, 0, 0, 0.12);
+      }
+      .swatch-meta { display: flex; flex-direction: column; line-height: 1.25; min-width: 0; }
+      .swatch-hex { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px; font-weight: 700; }
+      .swatch-name { font-size: 12px; color: var(--muted); }
+      .note { color: var(--muted); font-size: 13px; margin-top: 18px; }
+      footer { max-width: 760px; margin: 20px auto 0; color: var(--muted); font-size: 13px; }
+      footer a { color: var(--muted); }
+      a:focus-visible, button:focus-visible, select:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+      @media (max-width: 600px) {
+        main { padding: 22px 18px; }
+        .grid { grid-template-columns: 1fr; }
+        .swatches { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      }
+      @media (prefers-color-scheme: dark) {
+        :root:not([data-theme="light"]) {
+          color-scheme: dark;
+          --ink: #f3ede3;
+          --muted: #a89179;
+          --ground: #1b140d;
+          --card: #2d2217;
+          --edge: #514130;
+          --chip-bg: #241b12;
+          --chip-ink: #d4c3b0;
+          --accent: #f3a452;
+          --accent-ink: #1b140d;
+        }
+        :root:not([data-theme="light"]) .name .tld { color: #ff9e2c; }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <a href="/"><img src="/assets/layerling/layerling-logo.svg" alt="" /></a>
+      <a class="brand" href="/">
+        <div class="name">layerling<span class="tld">.com</span></div>
+        <div class="claim" data-k="claim">Easy 3D CAD for 3D printing</div>
+      </a>
+      <select class="lang" id="lang" aria-label="Language">
+        <option value="en">English</option>
+        <option value="de">Deutsch</option>
+      </select>
+    </header>
+
+    <main>
+      <h1 data-k="h1">Logos &amp; brand assets</h1>
+      <p data-k="intro">Official layerling logos as scalable SVG and transparent PNG — ready for videos, tutorials, articles, forum posts and project pages.</p>
+
+      <div class="top-actions">
+        <a class="btn-primary" href="/assets/layerling/layerling-brand-kit.zip" download="layerling-brand-kit.zip" data-k="zipBtn">Download all logos (.zip)</a>
+        <span class="note" style="margin:0" data-k="zipHint">Includes all SVGs, PNGs and color codes.</span>
+      </div>
+
+      <div class="grid">
+        <section class="asset-card">
+          <div class="stage stage-light">
+            <img src="/assets/layerling/layerling-logo.svg" alt="layerling logo mark" />
+          </div>
+          <div class="asset-body">
+            <div class="asset-title" data-k="markTitle">Icon mark</div>
+            <div class="asset-desc" data-k="markDesc">Transparent background. Ideal for thumbnails, avatars and overlays.</div>
+            <div class="downloads">
+              <a class="dl" href="/assets/layerling/layerling-logo.svg" download="layerling-logo.svg">SVG</a>
+              <a class="dl" href="/assets/layerling/layerling-logo-512.png" download="layerling-logo-512.png">PNG 512 px</a>
+              <a class="dl" href="/assets/layerling/layerling-logo-1024.png" download="layerling-logo-1024.png">PNG 1024 px</a>
+            </div>
+          </div>
+        </section>
+
+        <section class="asset-card">
+          <div class="stage stage-light">
+            <img src="/assets/layerling/layerling-icon-512.png" alt="layerling app icon" style="border-radius:16px" />
+          </div>
+          <div class="asset-body">
+            <div class="asset-title" data-k="appTitle">App icon</div>
+            <div class="asset-desc" data-k="appDesc">Square tile with solid dark background for badges and app lists.</div>
+            <div class="downloads">
+              <a class="dl" href="/assets/layerling/layerling-icon.svg" download="layerling-icon.svg">SVG</a>
+              <a class="dl" href="/assets/layerling/layerling-icon-512.png" download="layerling-icon-512.png">PNG 512 px</a>
+            </div>
+          </div>
+        </section>
+
+        <section class="asset-card">
+          <div class="stage stage-light">
+            <img src="/assets/layerling/layerling-wordmark-light.svg" alt="layerling wordmark for light backgrounds" />
+          </div>
+          <div class="asset-body">
+            <div class="asset-title" data-k="wmLightTitle">Wordmark (light backgrounds)</div>
+            <div class="asset-desc" data-k="wmLightDesc">Icon and dark “layerling.com” lettering on transparent background.</div>
+            <div class="downloads">
+              <a class="dl" href="/assets/layerling/layerling-wordmark-light.svg" download="layerling-wordmark-light.svg">SVG</a>
+              <a class="dl" href="/assets/layerling/layerling-wordmark-light.png" download="layerling-wordmark-light.png">PNG 1460 px</a>
+            </div>
+          </div>
+        </section>
+
+        <section class="asset-card">
+          <div class="stage stage-dark">
+            <img src="/assets/layerling/layerling-wordmark-dark.svg" alt="layerling wordmark for dark backgrounds" />
+          </div>
+          <div class="asset-body">
+            <div class="asset-title" data-k="wmDarkTitle">Wordmark (dark backgrounds)</div>
+            <div class="asset-desc" data-k="wmDarkDesc">Icon and light “layerling.com” lettering on transparent background.</div>
+            <div class="downloads">
+              <a class="dl" href="/assets/layerling/layerling-wordmark-dark.svg" download="layerling-wordmark-dark.svg">SVG</a>
+              <a class="dl" href="/assets/layerling/layerling-wordmark-dark.png" download="layerling-wordmark-dark.png">PNG 1460 px</a>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <h2 data-k="colorsHeading">Brand colors</h2>
+      <div class="swatches">
+        <button class="swatch" type="button" data-hex="#ffc93c">
+          <span class="dot" style="background:#ffc93c"></span>
+          <span class="swatch-meta"><span class="swatch-hex">#ffc93c</span><span class="swatch-name" data-k="cTop">Top layer</span></span>
+        </button>
+        <button class="swatch" type="button" data-hex="#ff9e2c">
+          <span class="dot" style="background:#ff9e2c"></span>
+          <span class="swatch-meta"><span class="swatch-hex">#ff9e2c</span><span class="swatch-name" data-k="cMid">Middle layer</span></span>
+        </button>
+        <button class="swatch" type="button" data-hex="#ff5a47">
+          <span class="dot" style="background:#ff5a47"></span>
+          <span class="swatch-meta"><span class="swatch-hex">#ff5a47</span><span class="swatch-name" data-k="cBot">Bottom layer</span></span>
+        </button>
+        <button class="swatch" type="button" data-hex="#4a2c07">
+          <span class="dot" style="background:#4a2c07"></span>
+          <span class="swatch-meta"><span class="swatch-hex">#4a2c07</span><span class="swatch-name" data-k="cBase">Base</span></span>
+        </button>
+      </div>
+
+      <p class="note" data-k="usage">You are welcome to use these logos in articles, videos, tutorials, forum posts or project pages referring to layerling. Please keep the proportions intact and do not imply official endorsement.</p>
+    </main>
+
+    <footer>
+      <a href="/" data-k="back">Back to layerling</a>
+    </footer>
+
+    <script>
+      (function () {
+        var TEXTS = {
+          en: {
+            title: "layerling Logos & Brand Assets",
+            claim: "Easy 3D CAD for 3D printing",
+            h1: "Logos & brand assets",
+            intro: "Official layerling logos as scalable SVG and transparent PNG — ready for videos, tutorials, articles, forum posts and project pages.",
+            zipBtn: "Download all logos (.zip)",
+            zipHint: "Includes all SVGs, PNGs and color codes.",
+            markTitle: "Icon mark",
+            markDesc: "Transparent background. Ideal for thumbnails, avatars and overlays.",
+            appTitle: "App icon",
+            appDesc: "Square tile with solid dark background for badges and app lists.",
+            wmLightTitle: "Wordmark (light backgrounds)",
+            wmLightDesc: "Icon and dark \u201clayerling.com\u201d lettering on transparent background.",
+            wmDarkTitle: "Wordmark (dark backgrounds)",
+            wmDarkDesc: "Icon and light \u201clayerling.com\u201d lettering on transparent background.",
+            colorsHeading: "Brand colors",
+            cTop: "Top layer",
+            cMid: "Middle layer",
+            cBot: "Bottom layer",
+            cBase: "Base",
+            copied: "Copied!",
+            usage: "You are welcome to use these logos in articles, videos, tutorials, forum posts or project pages referring to layerling. Please keep the proportions intact and do not imply official endorsement.",
+            back: "Back to layerling"
+          },
+          de: {
+            title: "layerling Logos & Marken-Dateien",
+            claim: "Einfaches 3D-CAD f\u00fcr den 3D-Druck",
+            h1: "Logos & Marken-Dateien",
+            intro: "Die offiziellen layerling-Logos als skalierbares SVG und transparentes PNG \u2013 bereit f\u00fcr Videos, Anleitungen, Artikel, Forenbeitr\u00e4ge und Projektseiten.",
+            zipBtn: "Alle Logos herunterladen (.zip)",
+            zipHint: "Enth\u00e4lt alle SVGs, PNGs und Farbcodes.",
+            markTitle: "Bildmarke (Icon)",
+            markDesc: "Transparenter Hintergrund. Ideal f\u00fcr Thumbnails, Avatare und Einblendungen.",
+            appTitle: "App-Symbol",
+            appDesc: "Quadratische Kachel mit dunklem Hintergrund f\u00fcr Listen und Badges.",
+            wmLightTitle: "Wortmarke (heller Hintergrund)",
+            wmLightDesc: "Symbol und dunkler Schriftzug \u201elayerling.com\u201c auf transparentem Grund.",
+            wmDarkTitle: "Wortmarke (dunkler Hintergrund)",
+            wmDarkDesc: "Symbol und heller Schriftzug \u201elayerling.com\u201c auf transparentem Grund.",
+            colorsHeading: "Markenfarben",
+            cTop: "Obere Schicht",
+            cMid: "Mittlere Schicht",
+            cBot: "Untere Schicht",
+            cBase: "Basis",
+            copied: "Kopiert!",
+            usage: "Du darfst die Logos gerne in Artikeln, Videos, Anleitungen, Forenbeitr\u00e4gen oder Projektseiten verwenden, die sich auf layerling beziehen. Bitte verzerre die Proportionen nicht und erwecke keinen Eindruck einer offiziellen Partnerschaft.",
+            back: "Zur\u00fcck zu layerling"
+          }
+        };
+
+        var root = document.documentElement;
+        var select = document.getElementById("lang");
+        var current = "en";
+
+        function set(lang) {
+          current = TEXTS[lang] ? lang : "en";
+          root.lang = current;
+          document.title = TEXTS[current].title;
+          document.querySelectorAll("[data-k]").forEach(function (el) {
+            var key = el.getAttribute("data-k");
+            if (TEXTS[current][key]) el.textContent = TEXTS[current][key];
+          });
+          select.value = current;
+        }
+
+        select.addEventListener("change", function () { set(select.value); });
+
+        function pick(raw) {
+          if (!raw) return null;
+          var base = String(raw).toLowerCase().replace(/_/g, "-").split("-")[0];
+          return TEXTS[base] ? base : null;
+        }
+        var wanted = pick((/[?&]lang=([A-Za-z-]+)/.exec(location.search) || [])[1]);
+        if (!wanted) { try { wanted = pick(localStorage.getItem("layerling.language")); } catch (e) {} }
+        if (!wanted) {
+          var prefs = navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language];
+          for (var i = 0; i < prefs.length && !wanted; i++) wanted = pick(prefs[i]);
+        }
+        set(wanted || "en");
+
+        document.querySelectorAll(".swatch").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            var hex = btn.getAttribute("data-hex");
+            if (!hex || !navigator.clipboard) return;
+            navigator.clipboard.writeText(hex).then(function () {
+              var hexEl = btn.querySelector(".swatch-hex");
+              if (!hexEl) return;
+              var orig = hexEl.textContent;
+              hexEl.textContent = TEXTS[current].copied;
+              setTimeout(function () { hexEl.textContent = orig; }, 1100);
+            }).catch(function () {});
+          });
+        });
+
+        if (new Date().getMonth() === 11) {
+          var xmasLogo = "/assets/layerling/layerling-logo-xmas.svg";
+          var icon = document.querySelector('link[rel="icon"]');
+          if (icon) icon.setAttribute("href", xmasLogo);
+          var logo = document.querySelector('header img[src="/assets/layerling/layerling-logo.svg"]');
+          if (logo) logo.setAttribute("src", xmasLogo);
+        }
+      })();
+    </script>
+  </body>
+</html>

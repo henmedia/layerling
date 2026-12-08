@@ -56,9 +56,9 @@ describe("searching the shape library (#1170)", () => {
     expect(search("USB")).toEqual([expect.objectContaining({ id: "holes", total: 6, shapes: [expect.objectContaining({ id: "port" })] })]);
   });
 
-  it("shows what really matches for a word with several meanings: pipe is the cylinder and the tube", () => {
+  it("shows what really matches for a word with several meanings: pipe is the cylinder, the tube and the pipe clamp", () => {
     setLanguage("en", false);
-    expect(found("pipe")).toEqual(["cylinder", "tube"]);
+    expect(found("pipe")).toEqual(["cylinder", "tube", "pipeClamp"]);
   });
 
   it("finds by the name in the current language, by German words and by the English name in any language", async () => {
@@ -98,8 +98,8 @@ describe("searching the shape library (#1170)", () => {
 
   it("finds a shape by its own words, not by the name of its section, and nothing for a word no shape has", async () => {
     await setLanguage("de", false);
-    // The German section "Gefäße, Rohre & Übergänge" holds the vase too; "rohr" finds the tubes and the cylinder only.
-    expect(found("rohr")).toEqual(["cylinder", "tube", "bentTube"]);
+    // The German section "Gefäße, Rohre & Übergänge" holds the vase too; "rohr" finds the tubes, the cylinder and the pipe clamp (Rohrschelle) only.
+    expect(found("rohr")).toEqual(["cylinder", "tube", "bentTube", "pipeClamp"]);
     await setLanguage("en", false);
     expect(search("xyzzy")).toEqual([]);
     expect(search("   ")).toHaveLength(sections.length);

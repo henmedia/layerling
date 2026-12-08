@@ -147,16 +147,26 @@ export function shellStackSolid(kernel: OcctKernel, solid: ShapeHandle, height: 
         const start = (along === "x" ? middle.x : middle.z) - width / 2;
         // A point `o` outward of the face (negative: in) at height y, at the start of the width.
         const at2 = (o: number, y: number) => (along === "x" ? { x: start, y, z: face + out * o } : { x: face + out * o, y, z: start });
-        const points = [at2(1, from - under), at2(-inward, from), at2(-inward, to - inward), at2(0, to), at2(1, to)];
+        // In a box too low for the whole depth the 45 degree ceiling would come down below the floor: the outline would cross
+        // itself, or two of its corners would meet, and the kernel would add material or fail. The recess then goes in only
+        // as far as its height lets the ceiling slope, and its inner face drops away; the hump's sloped underside follows.
+        const reach = Math.min(inward, to - from - 0.05);
+        const below = under > 0 ? under - (inward - reach) : 0;
+        const points = reach < inward ? [at2(1, from - below), at2(-reach, from), at2(0, to), at2(1, to)] : [at2(1, from - under), at2(-inward, from), at2(-inward, to - inward), at2(0, to), at2(1, to)];
         const edges = points.map((point, index) => cad.makeLineEdge(point, points[(index + 1) % points.length]));
         return cad.extrude(cad.makeFace(cad.makeWire(edges)), along === "x" ? width : 0, 0, along === "z" ? width : 0);
       };
-      const sides = style.gripSides?.length ? style.gripSides : (["front"] as const);
-      const envelope = cad.common(original, cad.fuseAll(keep));
-      const recess = cad.fuseAll(sides.map((side) => profile(side, gripWidth, depth, low, high)));
-      const hump = cad.common(cad.fuseAll(sides.map((side) => profile(side, gripWidth + 2 * wall, depth + wall, at > 0 ? low - wall : low, high + wall * Math.SQRT2, at > 0 ? depth + wall + 1 : 0))), envelope);
-      body = cad.cut(cad.fuse(solids[0], hump), recess);
-      solids = cad.isSolid(body) ? [body] : cad.getSubShapes(body, "solid");
+      // A side too short to keep 2 mm at each end and still have half a millimetre of grip gets none: the kernel hangs or
+      // fails on a recess of no width, and turns one of less than none round (a box 4 mm across or less).
+      const roomy = (side: keyof typeof sideOf) => (sideOf[side].along === "x" ? box.xmax - box.xmin : box.zmax - box.zmin) - 4 > 0.5;
+      const sides = (style.gripSides?.length ? style.gripSides : (["front"] as const)).filter(roomy);
+      if (sides.length > 0) {
+        const envelope = cad.common(original, cad.fuseAll(keep));
+        const recess = cad.fuseAll(sides.map((side) => profile(side, gripWidth, depth, low, high)));
+        const hump = cad.common(cad.fuseAll(sides.map((side) => profile(side, gripWidth + 2 * wall, depth + wall, at > 0 ? low - wall : low, high + wall * Math.SQRT2, at > 0 ? depth + wall + 1 : 0))), envelope);
+        body = cad.cut(cad.fuse(solids[0], hump), recess);
+        solids = cad.isSolid(body) ? [body] : cad.getSubShapes(body, "solid");
+      }
     }
     body = cad.simplify(solids.length === 1 ? solids[0] : body);
     solids = cad.isSolid(body) ? [body] : cad.getSubShapes(body, "solid");

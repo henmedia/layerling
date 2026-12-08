@@ -64,6 +64,24 @@ export function cornerRadiusDragPatch(
 }
 
 /**
+ * The edge dot (the corner dot's partner): on the front, where the rounding of the top edges starts, dragged up and
+ * down by `delta` mm. Pulled down the rounding grows. It sets the top's rounding, which the bottom shares unless it
+ * has one of its own (bottomFillet). A plain Box's first pull turns it into a Rounded box with sharp corners.
+ */
+export function endRadiusDragPatch(
+  start: { kind: string; width?: number; depth?: number; size: number; height: number; topBottomFillet?: number; bottomFillet?: number },
+  delta: number,
+): { kind?: "roundedBox"; cornerFillet?: number; topBottomFillet: number } {
+  const plainBox = start.kind === "box";
+  const [top, bottom] = plainBox ? [0, 0] : normalizeEndFillets(start.topBottomFillet ?? DEFAULT_ROUNDED_BOX_TOP_BOTTOM_FILLET, start.bottomFillet, start.height);
+  const own = !plainBox && start.bottomFillet !== undefined && start.bottomFillet !== null;
+  // No further than the end the Rounded box draws: half the height when the two share, the height less the bottom's otherwise.
+  const largest = own ? Math.max(0, start.height - bottom) : start.height / 2;
+  const next = Math.round(Math.max(0, Math.min(largest, top - delta)) * 1e2) / 1e2;
+  return plainBox ? { kind: "roundedBox", cornerFillet: 0, topBottomFillet: next } : { topBottomFillet: next };
+}
+
+/**
  * The rounding of the top and of the bottom edges, in mm: `[top, bottom]`. A missing `bottomFillet` means the bottom
  * is rounded like the top (one shared value, each up to half the height, as it always was). With an own bottom the
  * two may not meet: the top is at most the height less the bottom, so one end can be rounded far more than the other.
@@ -236,76 +254,18 @@ function createExtrudedRoundedBox(
 }
 
 /**
- * Quality 1 with the top and bottom edges rounded too (#239): every one of the twelve edges is
- * one flat 45 degree chamfer and every corner one triangle. The grid of the full box cannot
- * give that - its arcs always have twice the pieces of the quality, so 1 became two.
+ * A box with its top or bottom edges rounded, drawn as rings one above the other: at every step of an end's
+ * quarter arc the outline moves in by `inset`, and the corner radius shrinks by as much (the outline set in
+ * is the same rounded rectangle with a smaller radius, sharp once the inset passes the corner radius). So the
+ * top and bottom rounds are true quarter circles of their own radius whatever the corner radius is - also with
+ * sharp upright edges - and the rings are what the exact body's top round cuts (tests/e2e/roundedBoxEnds).
  *
- * Built as the box's inner core pushed out by an octahedron: per octant the three points where
- * the axes leave it (A along x, B along y, C along z), joined by a triangle across each corner,
- * a quad along each edge and a quad on each face.
+ * Quality 1 is the flat chamfer (#239): one ring where an end's chamfer starts and one at the end, so each
+ * of the twelve edges is one flat piece, 45 degrees at the top and bottom edges.
+ *
+ * An end rounded further than half the shorter side is drawn in only that far: its arc becomes that much of an ellipse.
  */
-function createChamferedBox(width: number, depth: number, height: number, rc: number, rtop: number, rbottom: number): THREE.BufferGeometry {
-  const innerX = width / 2 - rc;
-  const innerZ = depth / 2 - rc;
-  const signs = [1, -1];
-  const point = (kind: "A" | "B" | "C", sx: number, sy: number, sz: number) => new THREE.Vector3(
-    (innerX + (kind === "A" ? rc : 0)) * sx,
-    // The top's core corner lies rtop below the top, the bottom's rbottom above the bottom.
-    sy > 0 ? height - rtop + (kind === "B" ? rtop : 0) : rbottom - (kind === "B" ? rbottom : 0),
-    (innerZ + (kind === "C" ? rc : 0)) * sz,
-  );
-
-  const centre = new THREE.Vector3(0, height / 2, 0);
-  const vertices: number[] = [];
-  const triangle = (a: THREE.Vector3, b: THREE.Vector3, c: THREE.Vector3) => {
-    const normal = new THREE.Vector3().subVectors(b, a).cross(new THREE.Vector3().subVectors(c, a));
-    // A fully rounded side leaves slivers of no area; they would only confuse the normals.
-    if (normal.lengthSq() < 1e-14) return;
-    const middle = new THREE.Vector3().add(a).add(b).add(c).divideScalar(3);
-    // The body is convex, so a triangle faces outward when it points away from the centre.
-    const outward = normal.dot(middle.sub(centre)) >= 0;
-    (outward ? [a, b, c] : [a, c, b]).forEach((p) => vertices.push(p.x, p.y, p.z));
-  };
-  const quad = (a: THREE.Vector3, b: THREE.Vector3, c: THREE.Vector3, d: THREE.Vector3) => {
-    triangle(a, b, c);
-    triangle(a, c, d);
-  };
-
-  for (const sx of signs) {
-    for (const sy of signs) {
-      for (const sz of signs) {
-        triangle(point("A", sx, sy, sz), point("B", sx, sy, sz), point("C", sx, sy, sz));
-      }
-    }
-  }
-  for (const s1 of signs) {
-    for (const s2 of signs) {
-      // The edges along z (between A and B), along x (B and C) and along y (A and C).
-      quad(point("A", s1, s2, 1), point("B", s1, s2, 1), point("B", s1, s2, -1), point("A", s1, s2, -1));
-      quad(point("B", 1, s1, s2), point("C", 1, s1, s2), point("C", -1, s1, s2), point("B", -1, s1, s2));
-      quad(point("A", s1, 1, s2), point("C", s1, 1, s2), point("C", s1, -1, s2), point("A", s1, -1, s2));
-    }
-  }
-  for (const s of signs) {
-    quad(point("A", s, 1, 1), point("A", s, 1, -1), point("A", s, -1, -1), point("A", s, -1, 1));
-    quad(point("B", 1, s, 1), point("B", 1, s, -1), point("B", -1, s, -1), point("B", -1, s, 1));
-    quad(point("C", 1, 1, s), point("C", 1, -1, s), point("C", -1, -1, s), point("C", -1, 1, s));
-  }
-
-  const geometry = new THREE.BufferGeometry();
-  geometry.setAttribute("position", new THREE.Float32BufferAttribute(vertices, 3));
-  geometry.computeVertexNormals();
-  const creased = toCreasedNormals(geometry, THREE.MathUtils.degToRad(30));
-  geometry.dispose();
-  creased.computeBoundingBox();
-  creased.computeBoundingSphere();
-  return creased;
-}
-
-/**
- * Erzeugt einen allseitig verrundeten Quader (sowohl vertikale Ecken als auch Deckel/Boden-Kanten).
- */
-function createFullRoundedBox(
+function createLayeredRoundedBox(
   width: number,
   depth: number,
   height: number,
@@ -314,45 +274,123 @@ function createFullRoundedBox(
   rbottom: number,
   q: number,
 ): THREE.BufferGeometry {
-  const segX = q * 2 + 1;
-  const segZ = q * 2 + 1;
-  const segY = q * 2 + 1;
+  type RingPoint = { x: number; y: number; z: number };
+  type Slice = { y: number; inset: number };
 
-  const baseGeo = new THREE.BoxGeometry(1, 1, 1, segX, segY, segZ);
-  const nonIndexed = baseGeo.toNonIndexed();
-  baseGeo.dispose();
+  const halfW = width / 2;
+  const halfD = depth / 2;
+  const maxInset = Math.min(halfW, halfD);
+  const insetTop = Math.min(rtop, maxInset);
+  const insetBottom = Math.min(rbottom, maxInset);
+  // A quarter arc has twice the pieces of the quality, as this body always had; the chamfer of quality 1 is the one piece.
+  const arcSteps = q === 1 ? 1 : q * 2;
 
-  const pos = nonIndexed.attributes.position.array;
+  // The angles of an end's quarter arc, from the wall (0) to the flat end (90 degrees).
+  const endAngles = (insetEnd: number): number[] => {
+    const angles: number[] = [];
+    for (let step = 0; step <= arcSteps; step += 1) angles.push((Math.PI / 2) * (step / arcSteps));
+    // Where the end is drawn in further than the corner radius, the corner turns sharp partway up the arc: a ring of its own there.
+    if (arcSteps > 1 && rc > 1e-4 && rc < insetEnd - 1e-4) {
+      const seam = Math.acos(1 - rc / insetEnd);
+      if (angles.every((angle) => Math.abs(angle - seam) > 1e-4)) {
+        angles.push(seam);
+        angles.sort((a, b) => a - b);
+      }
+    }
+    return angles;
+  };
 
-  const innerX = width / 2 - rc;
-  const innerZ = depth / 2 - rc;
-
-  const halfSegX = 0.5 / segX;
-  const halfSegY = 0.5 / segY;
-  const halfSegZ = 0.5 / segZ;
-
-  const normal = new THREE.Vector3();
-  const v = new THREE.Vector3();
-
-  for (let i = 0; i < pos.length; i += 3) {
-    v.set(pos[i], pos[i + 1], pos[i + 2]);
-    normal.copy(v);
-    normal.x -= Math.sign(normal.x) * halfSegX;
-    normal.y -= Math.sign(normal.y) * halfSegY;
-    normal.z -= Math.sign(normal.z) * halfSegZ;
-
-    normal.normalize();
-
-    pos[i] = innerX * Math.sign(v.x) + normal.x * rc;
-    // The top's rounding starts rtop below the top, the bottom's rbottom above the bottom; a flat end has radius 0 and lies in its plane.
-    pos[i + 1] = v.y > 0 ? height - rtop + normal.y * rtop : rbottom + normal.y * rbottom;
-    pos[i + 2] = innerZ * Math.sign(v.z) + normal.z * rc;
+  const slices: Slice[] = [];
+  const pushSlice = (y: number, inset: number) => {
+    const last = slices[slices.length - 1];
+    // With no wall left between the two ends, the bottom's last ring is the top's first.
+    if (last && Math.abs(last.y - y) < 1e-7 && Math.abs(last.inset - inset) < 1e-7) return;
+    slices.push({ y, inset });
+  };
+  if (rbottom > 1e-4) {
+    for (const angle of endAngles(insetBottom).reverse()) pushSlice(rbottom * (1 - Math.sin(angle)), insetBottom * (1 - Math.cos(angle)));
+  } else {
+    pushSlice(0, 0);
+  }
+  if (rtop > 1e-4) {
+    for (const angle of endAngles(insetTop)) pushSlice(height - rtop + rtop * Math.sin(angle), insetTop * (1 - Math.cos(angle)));
+  } else {
+    pushSlice(height, 0);
   }
 
-  nonIndexed.computeVertexNormals();
-  const creased = toCreasedNormals(nonIndexed, THREE.MathUtils.degToRad(30));
-  nonIndexed.dispose();
+  // Every ring has the same number of points, so each joins the next point for point; a sharp corner repeats its point.
+  const cornerSteps = rc > 1e-4 ? arcSteps : 0;
+  // The corner's signs of x and z, and the angles its arc runs through.
+  const corners: Array<[number, number, number, number]> = [
+    [1, 1, Math.PI / 2, 0],
+    [1, -1, 0, -Math.PI / 2],
+    [-1, -1, -Math.PI / 2, -Math.PI],
+    [-1, 1, -Math.PI, -(3 * Math.PI) / 2],
+  ];
+  // No -0 and no 1e-17 where 0 is meant: points that are the same are then the same to the last digit.
+  const clean = (value: number) => (Math.abs(value) < 1e-9 ? 0 : value);
+  const ringPoints = ({ y, inset }: Slice): RingPoint[] => {
+    const w = clean(Math.max(0, halfW - inset));
+    const d = clean(Math.max(0, halfD - inset));
+    const r = clean(Math.min(w, d, Math.max(0, rc - inset)));
+    const points: RingPoint[] = [];
+    for (const [sx, sz, from, to] of corners) {
+      for (let step = 0; step <= cornerSteps; step += 1) {
+        if (r <= 1e-7) {
+          points.push({ x: clean(sx * w), y: clean(y), z: clean(sz * d) });
+          continue;
+        }
+        const angle = from + ((to - from) * step) / cornerSteps;
+        points.push({ x: clean(sx * (w - r) + r * Math.cos(angle)), y: clean(y), z: clean(sz * (d - r) + r * Math.sin(angle)) });
+      }
+    }
+    return points;
+  };
 
+  const samePoint = (a: RingPoint, b: RingPoint) => Math.abs(a.x - b.x) < 1e-7 && Math.abs(a.y - b.y) < 1e-7 && Math.abs(a.z - b.z) < 1e-7;
+  const vertices: number[] = [];
+  const triangle = (a: RingPoint, b: RingPoint, c: RingPoint) => {
+    // Where a corner turned sharp or a ring closed to a line or a point, a piece has no area: left out.
+    if (samePoint(a, b) || samePoint(b, c) || samePoint(c, a)) return;
+    vertices.push(a.x, a.y, a.z, b.x, b.y, b.z, c.x, c.y, c.z);
+  };
+
+  const rings = slices.map(ringPoints);
+  const ringLength = rings[0].length;
+  for (let row = 0; row + 1 < rings.length; row += 1) {
+    const lower = rings[row];
+    const upper = rings[row + 1];
+    for (let at = 0; at < ringLength; at += 1) {
+      const next = (at + 1) % ringLength;
+      triangle(lower[at], lower[next], upper[next]);
+      triangle(lower[at], upper[next], upper[at]);
+    }
+  }
+
+  // The flat ends, as a fan around the middle (the outline is convex). An end rounded to a ridge or a point has none.
+  const cap = (ring: RingPoint[], y: number, upward: boolean) => {
+    const outline: RingPoint[] = [];
+    for (const point of ring) {
+      const last = outline[outline.length - 1];
+      if (!last || !samePoint(last, point)) outline.push(point);
+    }
+    if (outline.length > 1 && samePoint(outline[0], outline[outline.length - 1])) outline.pop();
+    if (outline.length < 3) return;
+    const centre: RingPoint = { x: 0, y, z: 0 };
+    for (let at = 0; at < outline.length; at += 1) {
+      const a = outline[at];
+      const b = outline[(at + 1) % outline.length];
+      if (upward) triangle(centre, a, b);
+      else triangle(centre, b, a);
+    }
+  };
+  cap(rings[0], 0, false);
+  cap(rings[rings.length - 1], height, true);
+
+  const geometry = new THREE.BufferGeometry();
+  geometry.setAttribute("position", new THREE.Float32BufferAttribute(vertices, 3));
+  const creased = toCreasedNormals(geometry, THREE.MathUtils.degToRad(30));
+  geometry.dispose();
   creased.computeBoundingBox();
   creased.computeBoundingSphere();
   return creased;
@@ -391,9 +429,5 @@ export function createRoundedBoxGeometry({
     return createExtrudedRoundedBox(safeW, safeD, safeH, rc, q, cornerFillets);
   }
 
-  if (q === 1) {
-    return createChamferedBox(safeW, safeD, safeH, rc, rtop, rbottom);
-  }
-
-  return createFullRoundedBox(safeW, safeD, safeH, rc, rtop, rbottom, q);
+  return createLayeredRoundedBox(safeW, safeD, safeH, rc, rtop, rbottom, q);
 }

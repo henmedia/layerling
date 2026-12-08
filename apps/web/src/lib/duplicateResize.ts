@@ -1,3 +1,4 @@
+import { pulleySizedPatch } from "@/lib/pulleyGeometry";
 import { scaledHorizontalShapePatch } from "@/lib/scaleByPercent";
 import { shapeDepth, shapeWidth } from "@/lib/workplaneShapes";
 import type { WorkplaneShape } from "@/types/layerling";
@@ -30,5 +31,6 @@ export function isSameSize(factors: SizeFactors) {
  */
 export function resizedCopy(shape: WorkplaneShape, factors: SizeFactors): WorkplaneShape {
   if (isSameSize(factors)) return shape;
-  return { ...shape, ...scaledHorizontalShapePatch(shape, factors.width, factors.depth), height: shape.height * factors.height };
+  // A GT2 pulley (Discussion #1319) grows by its teeth and belt width, or its box went back to what they make.
+  return { ...shape, ...pulleySizedPatch(shape, { ...scaledHorizontalShapePatch(shape, factors.width, factors.depth), height: shape.height * factors.height }) };
 }

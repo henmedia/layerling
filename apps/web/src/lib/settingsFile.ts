@@ -1,6 +1,7 @@
 import { normalizeAppThemePreference, type AppThemePreference } from "@/lib/appTheme";
 import { CUSTOM_SHORTCUTS_STORAGE_KEY, normalizeCustomShortcuts, type CustomShortcuts } from "@/lib/customShortcuts";
-import { normalizePrinterPlay, PRINTER_PLAYS_STORAGE_KEY } from "@/lib/printerPlay";
+import { FAVORITE_TOOLS_STORAGE_KEY, normalizeFavoriteTools, type FavoriteTools } from "@/lib/favoriteTools";
+import { normalizePrinterPlay, PRINTER_PLAY_STORAGE_KEY, PRINTER_PLAYS_STORAGE_KEY } from "@/lib/printerPlay";
 import { normalizeRibbonHidden, RIBBON_HIDDEN_STORAGE_KEY } from "@/lib/ribbonHidden";
 import { normalizeRibbonOrder, RIBBON_ORDER_STORAGE_KEY } from "@/lib/ribbonOrder";
 import { normalizeViewBars, VIEW_BARS_STORAGE_KEY } from "@/lib/viewBars";
@@ -11,6 +12,7 @@ import { normalizeToolbarSize, TOOLBAR_SIZE_STORAGE_KEY, type ToolbarSize } from
 import { normalizeViewCubePosition, VIEW_CUBE_POSITION_STORAGE_KEY, type ViewCubePosition } from "@/lib/viewCubePosition";
 import { normalizeWorkspaceProfiles, readWorkspaceProfiles, type WorkspaceProfile } from "@/lib/workspaceProfiles";
 import { APP_THEME_STORAGE_KEY } from "@/lib/appTheme";
+import { CONFIRM_TAB_CLOSE_STORAGE_KEY, normalizeConfirmTabClose } from "@/lib/confirmTabClose";
 import { DEFAULT_SNAP_GRID, normalizeSnapGrid, normalizeWorkspaceSettings } from "@/lib/workplaneSettings";
 import type { GridSize, WorkplaneWorkspaceSettings } from "@/types/layerling";
 
@@ -33,6 +35,11 @@ export type BrowserSettings = {
   /** The play of each printer, from the printer's id to millimetres. */
   printerPlays: Record<string, number>;
   /**
+   * The play kept without a printer, the one every printer without its own uses (null: not measured). Always written;
+   * read from a file only when it has it, so a file saved before it was written leaves this browser's alone.
+   */
+  printerPlay?: number | null;
+  /**
    * Your own keys (Discussion #1399), by command. Always written; read from a file only when it has them, so a file
    * saved before they existed leaves the keys of this browser alone.
    */
@@ -45,8 +52,12 @@ export type BrowserSettings = {
   ribbonToolOrder?: Record<string, string[]>;
   /** How each group folds (Discussion #1551); read only from a file that has it. */
   ribbonFold?: Record<string, string>;
+  /** The favourites and their bar (Discussion #2327); read only from a file that has them. */
+  favoriteTools?: FavoriteTools;
   /** Whether the view bar is shown and whether the measuring tools have a bar of their own (#2073). */
   viewBars?: { viewBar: boolean; measureBar: boolean };
+  /** "Ask before closing the tab" of this browser (Discussion #2450); only when it chose, read only from a file that has it. */
+  confirmTabClose?: boolean;
   /** The named workspace profiles (#850); read only from a file that has them. */
   workspaceProfiles?: WorkspaceProfile[];
 };
@@ -127,20 +138,30 @@ export function readBrowserSettings(storage: Pick<Storage, "getItem"> | null): B
   } catch {
     ribbonFold = {};
   }
+  let favoriteTools: FavoriteTools;
+  try {
+    favoriteTools = normalizeFavoriteTools(JSON.parse(readText(storage, FAVORITE_TOOLS_STORAGE_KEY) ?? "null"));
+  } catch {
+    favoriteTools = normalizeFavoriteTools(null);
+  }
   const workspaceProfiles = readWorkspaceProfiles(storage);
+  const confirmTabClose = normalizeConfirmTabClose(readText(storage, CONFIRM_TAB_CLOSE_STORAGE_KEY));
   return {
     theme: normalizeAppThemePreference(readText(storage, APP_THEME_STORAGE_KEY)),
     toolbarSize: normalizeToolbarSize(readText(storage, TOOLBAR_SIZE_STORAGE_KEY)),
     viewCubePosition: normalizeViewCubePosition(readText(storage, VIEW_CUBE_POSITION_STORAGE_KEY)),
     shapeColors: normalizeShapeColors(readText(storage, SHAPE_COLORS_STORAGE_KEY)),
     printerPlays,
+    printerPlay: normalizePrinterPlay(readText(storage, PRINTER_PLAY_STORAGE_KEY)),
     customShortcuts,
     ribbonHidden,
     ribbonOrder,
     ribbonToolOrder: { ...ribbonToolOrder } as Record<string, string[]>,
     ribbonFold: { ...ribbonFold },
     viewBars: { ...normalizeViewBars(viewBars) },
+    favoriteTools,
     ...(workspaceProfiles.length ? { workspaceProfiles } : {}),
+    ...(confirmTabClose === null ? {} : { confirmTabClose }),
   };
 }
 
@@ -195,6 +216,7 @@ export function parseSettingsFile(text: string): SettingsFile | null {
       viewCubePosition: normalizeViewCubePosition(browser.viewCubePosition),
       shapeColors: typeof browser.shapeColors === "boolean" ? browser.shapeColors : true,
       printerPlays: normalizePrinterPlays(browser.printerPlays),
+      ...("printerPlay" in browser ? { printerPlay: normalizePrinterPlay(browser.printerPlay) } : {}),
       ...("customShortcuts" in browser ? { customShortcuts: normalizeCustomShortcuts(browser.customShortcuts) } : {}),
       ...("ribbonHidden" in browser ? { ribbonHidden: normalizeRibbonHidden(browser.ribbonHidden) } : {}),
       ...("ribbonOrder" in browser ? { ribbonOrder: normalizeRibbonOrder(browser.ribbonOrder) } : {}),
@@ -202,6 +224,8 @@ export function parseSettingsFile(text: string): SettingsFile | null {
       ...("ribbonFold" in browser ? { ribbonFold: { ...normalizeRibbonFold(browser.ribbonFold) } } : {}),
       ...("workspaceProfiles" in browser ? { workspaceProfiles: normalizeWorkspaceProfiles(browser.workspaceProfiles) } : {}),
       ...("viewBars" in browser ? { viewBars: { ...normalizeViewBars(browser.viewBars) } } : {}),
+      ...("favoriteTools" in browser ? { favoriteTools: normalizeFavoriteTools(browser.favoriteTools) } : {}),
+      ...(typeof browser.confirmTabClose === "boolean" ? { confirmTabClose: browser.confirmTabClose } : {}),
     },
   };
 }

@@ -1,7 +1,12 @@
 import { describe, expect, it } from "vitest";
 import { DEFAULT_GRIDFINITY_SWALLOWTAIL_CLEARANCE, GRIDFINITY_LIP_HEIGHT, GRIDFINITY_SWALLOWTAIL_KEY_THICKNESS, GRIDFINITY_SWALLOWTAIL_LIP_HEIGHT, MAX_GRIDFINITY_SWALLOWTAIL_CLEARANCE, gridfinityClipOutline, gridfinityPlan, gridfinitySwallowtailKeyOutline, gridfinityTriangles } from "@/lib/gridfinityGeometry";
 import { gridfinityPartSolid } from "@/lib/gridfinitySolid";
-import { cad, bin, plate, meshVolume, trianglesVolume, meshBounds, overlap, material, expectBuilt } from "./helpers/gridfinityHarness";
+import { cadModifierGridfinityForShape } from "@/lib/cadProfileExtrusion";
+import { applyCadTransform } from "@/lib/cadModifierRuntime";
+import { rememberManifoldRuntime } from "@/lib/manifoldHandle";
+import { canonicalizeShape } from "@/lib/workplaneShapes";
+import type { WorkplaneShape } from "@/types/layerling";
+import { cad, runtime, bin, plate, meshVolume, trianglesVolume, meshBounds, overlap, material, expectBuilt } from "./helpers/gridfinityHarness";
 
 
 /*
@@ -32,6 +37,39 @@ describe("exact Gridfinity bodies", () => {
     expectBuilt(plate({ width: 504, depth: 504, gridfinityLargePlate: true, gridfinitySwallowtail: true }));
   });
 
+  it("builds plates with magnet holes as one valid solid with the mesh's volume and box (Discussion #2236)", () => {
+    const magnets = (fields: Record<string, unknown> = {}) => plate({ height: 8.6, gridfinityMagnets: true, ...fields });
+    for (const part of [
+      magnets({ width: 42, depth: 42 }),
+      magnets(),
+      magnets({ width: 126, depth: 84 }),
+      magnets({ gridfinitySwallowtail: true }),
+      magnets({ gridfinityClipNotches: true }),
+      magnets({ width: 104, depth: 62, gridfinityPaddingBack: 10, gridfinityPaddingFront: 10, gridfinityPaddingLeft: 10, gridfinityPaddingRight: 10, gridfinityCornerRadius: 0 }),
+      magnets({ width: 126, depth: 126, gridfinityPaddingBack: 21, gridfinityPaddingFront: 21, gridfinityPaddingLeft: 21, gridfinityPaddingRight: 21, gridfinityHalfCells: true }),
+    ]) expectBuilt(part);
+    // Each hole lies where the plan has it, as the mesh draws it, on a plate that is not the same front and back: open from
+    // 1.3 mm up to the socket.
+    const halfRow = magnets({ depth: 63, gridfinityPaddingBack: 21, gridfinityHalfCells: true });
+    const solid = expectBuilt(halfRow);
+    gridfinityPlan(halfRow).magnetHoles.forEach((hole) => expect(material(solid, hole.x, hole.z, 1.3, 3.5), `${hole.x} ${hole.z}`).toBeLessThan(1e-4));
+    // 84 x 42 with arcs of 4 mm on the 3.6 mm floor, less 8 round holes of 6.5 x 2.4 mm.
+    const added = Math.abs(cad.getVolume(gridfinityPartSolid(cad, magnets()))) - Math.abs(cad.getVolume(gridfinityPartSolid(cad, plate())));
+    expect(added).toBeCloseTo((84 * 42 - (4 - Math.PI) * 16) * 3.6 - 8 * Math.PI * 3.25 ** 2 * 2.4, 1);
+  });
+
+  it("builds a plate of 12 x 12 units with its 576 magnet holes in the same cut as its sockets", () => {
+    expectBuilt(plate({ width: 504, depth: 504, height: 8.6, gridfinityLargePlate: true, gridfinityMagnets: true }));
+  });
+
+  it("seats a bin with magnets in a plate with magnets as in a plain one, 0.25 mm up on its floor", () => {
+    const b = gridfinityPartSolid(cad, bin({ gridfinityMagnets: true }));
+    const p = gridfinityPartSolid(cad, plate({ height: 8.6, gridfinityMagnets: true }));
+    const seated = cad.translate(b, 0, 3.6 + 0.25, 0);
+    expect(overlap(seated, p)).toBeLessThan(0.01);
+    expect(overlap(cad.translate(seated, 0.3, 0, 0), p)).toBeGreaterThan(1);
+  });
+
   it("builds Swallowtail plates with Corner pockets only as one valid solid, the pockets left only at the corners", () => {
     const corners = { gridfinitySwallowtail: true, gridfinitySwallowtailCorners: true };
     expectBuilt(plate({ width: 229.5, depth: 229.5, gridfinityPaddingLeft: 19.5, gridfinityPaddingFront: 19.5, ...corners }));
@@ -42,6 +80,21 @@ describe("exact Gridfinity bodies", () => {
     for (const [fields, fewer] of [[{ width: 126, depth: 84 }, 2], [{ width: 210, depth: 210 }, 12]] as const) {
       expect(volume(plate({ ...fields, ...corners })) - volume(plate({ ...fields, gridfinitySwallowtail: true })), JSON.stringify(fields)).toBeCloseTo(fewer * 111.46, 4);
     }
+  });
+
+  it("builds padding strips as one valid solid with the mesh's volume and box, square where they meet the next part (Discussion #2236)", () => {
+    const cells = [-105, -63, -21, 21, 63, 105];
+    for (const fields of [
+      { gridfinityStrip: { back: cells } },
+      { gridfinityStrip: { back: cells, left: [0], right: [0] }, gridfinitySwallowtail: true },
+      { gridfinityStrip: { back: cells, left: [0], right: [0] }, gridfinityClipNotches: true, gridfinityClipCount: 7 },
+      { gridfinityStrip: { back: cells, right: [0] }, gridfinitySwallowtail: true, gridfinityMagnets: true },
+      { gridfinityStrip: { back: cells }, gridfinityClipNotches: true, gridfinitySwallowtail: true, gridfinityCornerRadius: 1 },
+    ]) {
+      expectBuilt(plate({ width: 252, depth: 20, ...fields }));
+    }
+    // A side strip, 20 mm wide and 230 deep, joined to its plates along its right and to the next strip across its end.
+    expectBuilt(plate({ width: 20, depth: 230, gridfinitySwallowtail: true, gridfinityStrip: { back: [0], right: [-94, -52, -10, 32, 74, 105] } }));
   });
 
   it("builds plates with the GridFlock puzzle as one valid solid with the mesh's volume and box, set off as the mesh is", () => {
@@ -78,6 +131,12 @@ describe("exact Gridfinity bodies", () => {
     const rightBody = cad.translate(right, 21 - 0.24, 0, 0);
     expect(overlap(leftBody, rightBody)).toBeLessThan(0.15);
     expect(cad.getBoundingBox(leftBody).xmax).toBeCloseTo(1.18, 2);
+    // As the editor places it (Discussion #2232): 4 x 4 units with the puzzle on the right are 168 + 1.18 mm wide in a box
+    // of 169.19, not stretched by 169.19 / 168 to 170.378 mm. The puzzle is in the part only once Manifold has loaded.
+    rememberManifoldRuntime(runtime);
+    const piece = cadModifierGridfinityForShape(canonicalizeShape({ id: "p", name: "plate", kind: "gridfinity", x: 0, z: 0, elevation: 0, size: 168, rotation: 0, color: "#4f7fa8", ...plate({ width: 169.19, depth: 168, gridfinityPuzzle: true, gridfinityPuzzleSides: ["right"] }) } as WorkplaneShape))!;
+    const placed = cad.getBoundingBox(applyCadTransform(cad, gridfinityPartSolid(cad, piece), piece.transform));
+    expect(placed.xmax - placed.xmin).toBeCloseTo(169.18, 2);
   });
 
   it("builds plates with clip notches as one valid solid with the mesh's volume and box, and leaves the clip's wall and room", () => {
@@ -125,6 +184,13 @@ describe("exact Gridfinity bodies", () => {
       expect(taken, JSON.stringify(part)).toBeGreaterThan(0.999);
       expect(taken, JSON.stringify(part)).toBeLessThan(1.001);
     }
+    // A side whose half cells reach it is cut for its pockets and notches as well (Discussion #2236): two of each at the
+    // back of 2 x 1 units, about 111 and 100 mm3 each, against the same plate 0.01 mm deeper there, whose side has none.
+    const joining = { gridfinitySwallowtail: true, gridfinityClipNotches: true, gridfinityHalfCells: true };
+    const reaching = expectBuilt(plate({ depth: 63, gridfinityPaddingBack: 21, ...joining }));
+    const deeper = gridfinityPartSolid(cad, plate({ depth: 63.01, gridfinityPaddingBack: 21.01, ...joining }));
+    expect(Math.abs(cad.getVolume(deeper)) - Math.abs(cad.getVolume(reaching))).toBeGreaterThan(400);
+    expectBuilt(plate({ width: 84, depth: 84, gridfinityPaddingBack: 21, gridfinityPaddingFront: 21, gridfinityPaddingLeft: 21, gridfinityPaddingRight: 21, ...joining }));
     // 0.01 mm left outside a row: a border that thin has edges shorter than 0.01 mm at the corners, as a padding of
     // 0.01 mm has, but the plate is still one valid solid with the mesh's volume.
     for (const thin of [

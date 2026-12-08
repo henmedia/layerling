@@ -1,6 +1,6 @@
 import type { FontData } from "three/examples/jsm/loaders/FontLoader.js";
-import { checkedTypefaceData, isCustomFontId, type CustomTypeface } from "@/lib/customFonts";
-import { registerCustomFont } from "@/lib/textFonts";
+import { checkedTypefaceData, isCustomFontId, repairedTypefaceData, type CustomTypeface } from "@/lib/customFonts";
+import { customFontEntry, registerCustomFont } from "@/lib/textFonts";
 
 /*
  * Fonts of one's own are kept in this browser's IndexedDB, already read into the typeface format,
@@ -74,12 +74,42 @@ export async function storedCustomFonts(): Promise<Array<{ id: string; name: str
  * database (a private window, say) there are simply none, and a damaged entry is skipped.
  */
 export async function loadStoredCustomFonts() {
+  followOtherTabs();
+  await registerStoredFonts(false);
+}
+
+/** Whether this tab listens for fonts another tab keeps. */
+let followingOtherTabs = false;
+
+/**
+ * A font another tab adds is registered here as well, so it is in the font lists and its texts draw without reopening
+ * the editor. Only fonts this tab does not have complete yet: registering again would draw every text in it anew.
+ */
+function followOtherTabs() {
+  if (followingOtherTabs || typeof BroadcastChannel === "undefined") return;
+  followingOtherTabs = true;
+  try {
+    const channel = new BroadcastChannel(CHANGE_CHANNEL);
+    channel.onmessage = () => void registerStoredFonts(true);
+  } catch {
+    // Other tabs' fonts come the next time the editor starts.
+  }
+}
+
+async function registerStoredFonts(onlyMissing: boolean) {
   try {
     const all = (await withStore<StoredFont[]>("readonly", (store) => store.getAll() as IDBRequest<StoredFont[]>)) ?? [];
     for (const font of all) {
       try {
         if (!isCustomFontId(font?.id) || typeof font.name !== "string") continue;
-        registerCustomFont({ id: font.id, name: font.name, data: checkedTypefaceData(font.data, font.name) }, true);
+        if (onlyMissing && customFontEntry(font.id)?.complete) continue;
+        const checked = checkedTypefaceData(font.data, font.name);
+        // A font read by an earlier version may have filled counters and lost marks; put right once and kept so.
+        const data = repairedTypefaceData(checked);
+        registerCustomFont({ id: font.id, name: font.name, data }, true);
+        if (data !== checked) {
+          void withStore("readwrite", (store) => store.put({ id: font.id, name: font.name, addedAt: font.addedAt, data } satisfies StoredFont)).catch(() => undefined);
+        }
       } catch {
         // One damaged font must not keep the others away.
       }

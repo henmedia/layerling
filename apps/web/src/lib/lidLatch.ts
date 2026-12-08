@@ -198,3 +198,9 @@ export function lidLatchInPlaceParts(measures: LidLatchMeasures, plateBottom: nu
   const ring = { centre: [spacing, reach] as [number, number], outside: rim, hole };
   return { profile: lidLatchClipProfile(measures, hole), ring, foot, clear };
 }
+
+/** The measures of a latch as a shape of its own (latchShape.ts) for a width and a grip, either of them left open. */
+export function latchShapeMeasures(width: unknown, grip: unknown): LidLatchMeasures {
+  const given = (value: unknown): value is number => typeof value === "number" && Number.isFinite(value);
+  return lidLatchMeasures(given(width) ? width : DEFAULT_LID_LATCH_WIDTH, given(grip) ? grip : DEFAULT_LID_LATCH_GRIP);
+}

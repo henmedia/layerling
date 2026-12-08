@@ -99,10 +99,10 @@ AI:n arbetar med samma funktioner som du, via samma väg som din användning i r
 | `layerling_shape_settings` | ger inställningarna för en eller flera sorters former, med enheter och gränser; AI:n slår upp dem innan den ställer in dem |
 | `layerling_create_shape` | skapar en form: låda, cylinder, text (även längs båge), gänga, kugghjul, skisskropp och alla de andra |
 | `layerling_import_file` | importerar en fil som importfönstret gör: en färgad OBJ eller 3MF som en kropp per färg, en 3MF med flera objekt som en kropp per objekt |
-| `layerling_add_font` | lägger till ett eget typsnitt för text från en TrueType-, OpenType- eller WOFF-fil; det stannar i webbläsaren och en design behåller bara de bokstäver den använder |
+| `layerling_add_font` | lägger till ett eget typsnitt för text från en TrueType-, OpenType- eller WOFF-fil; det stannar i webbläsaren och en design behåller bara A till Z, a till z och de andra bokstäver den använder |
 | `layerling_list_fonts` | listar de inbyggda typsnitten och dina egna typsnitt, med id och namn |
 | `layerling_import_mesh` | tar in ett triangelnät i designen |
-| `layerling_update_object` | ändrar mått, position, färg, namn, solid eller hål och allt annat som utgör formen, inklusive en texts bokstavskant |
+| `layerling_update_object` | ändrar mått, position, färg, namn, solid eller hål och allt annat som utgör formen, inklusive en texts bokstavskant; mappen i objektlistan |
 | `layerling_align_objects` | riktar in objekt mot varandra |
 | `layerling_scale_objects` | skalar objekt med en procentsats, tillsammans eller vart och ett på sin plats, eller till en modellskala som 1:87 |
 | `layerling_lay_flat` | lägger ett objekt med en yta mot plattan |
@@ -111,7 +111,7 @@ AI:n arbetar med samma funktioner som du, via samma väg som din användning i r
 | `layerling_thread_insert` | gör hålet för en värmeinsatt gänginsats (M2 till M8, 1/4-20 eller din egen storlek) i en plan yta eller på utsidan av väggen på en cylinder eller ett rör, efter att ha kontrollerat att väggen bredvid hålet och djupet bakom det räcker; hålet stannar kvar som hål grupperat med kroppen |
 | `layerling_magnet_pocket` | skär en ficka för en rund magnet (2 × 1 till 12 × 3 mm eller egen storlek) med en smalare limgrop under i en plan yta eller ytterväggen på en cylinder eller ett rör, efter samma kontroll, och samma ficka mittemot i delen som ligger an; var och en förblir ett hål grupperat med sin del |
 | `layerling_sweep_sketch` | drar ett rektangulärt eller runt tvärsnitt längs en bana av punkter som en enda exakt kropp; en sluten bana ger en ring |
-| `layerling_push_face` | skjuter ut en plan yta eller skär in en ficka i den, med indrag från kanten och hörnradie; den nya delen blir en skisskropp grupperad med kroppen, eller en egen fri kropp med `separate` |
+| `layerling_push_face` | skjuter ut en plan yta eller skär in en ficka i den, eller flera ytor på samma kropp samtidigt (`targetFaces`), med indrag från kanten och hörnradie; den nya delen blir en skisskropp grupperad med kroppen, eller en egen fri kropp med `separate` |
 | `layerling_paint` | målar delar av en kropp i egna färger för flerfärgsutskrift (Måla): fyll en yta ända ut till dess skarpa kanter, en rund fläck eller en lasso ritad i en platt vy; sudda, rensa allt; sparas med kroppen och skrivs till en 3MF som målade ytor |
 | `layerling_support_rib` | ställer en tunn stödribba under den undre ytan på en del som skrivs ut lutad på en kant, med bryggor som är ett lager höga (Stödribba) |
 | `layerling_stencil_bridges` | håller fast delarna i en platta med genomskuren text som annars skulle falla ut, med bryggor grupperade med plattan, så breda och höga som ställts in (Schablonbryggor) |
@@ -137,7 +137,7 @@ AI:n arbetar med samma funktioner som du, via samma väg som din användning i r
 | `layerling_apply_edge_treatment` | fasar eller rundar av valda kanter |
 | `layerling_change_edge_treatment` | ger en befintlig fasning eller avrundning ett annat mått; de nyare läggs på igen |
 | `layerling_hollow_object` | gröper ur en kropp med jämntjock vägg |
-| `layerling_cut_out` | skär ut en solid ur en annan så att de passar: delen blir kvar, en kopia utökad med spelrummet dras ifrån den andra kroppen |
+| `layerling_cut_out` | skär ut en solid ur en annan så att de passar: delen blir kvar, en kopia utökad med spelrummet dras ifrån den andra kroppen; med `keepBoth` är delen en skärform och kroppen skärs i två delar på plats |
 | `layerling_punch` | stansar konturen av en solid, sedd längs x, y eller z, rakt igenom en annan; stansen ligger kvar och behöver inte röra vid den |
 | `layerling_offset_object` | bygger spelrummet för en presspassning: förstorar eller krymper en solid, lägger till den förstorade kopian som ett hål, eller flyttar bara sidorna |
 | `layerling_list_faces` | listar ytorna på en exakt kropp |
@@ -148,8 +148,10 @@ AI:n arbetar med samma funktioner som du, via samma väg som din användning i r
 | `layerling_text_block` | gör ett textblock: en text blir den första av flera rader, var och en egen text under den ovanför, vänster-, mitt- eller högerjusterad, varje rad lika stor eller mindre |
 | `layerling_layer_icon` | gör om en SVG-ikon (filens text, eller en extruderad skisskropp) till en ikonskylt i lager för flerfärgsutskrift – ikonen, bredare kanter, en platta utan hål – eller bygger om en med ny bredd eller nya lager; med ett antal fylls plattan med kopior; `flush` sänker lagren i det understa så att alla färger slutar i en plan yta (true, false eller ett djup på 0,2 till 5 mm) |
 | `layerling_create_qr_code` | gör en QR-kod av en text eller webbadress, som {{ui:shape.qrCode}} i formbiblioteket – enbart koden, upphöjd på en platta eller graverad, med felkorrigering, bredd, höjd, fri zon och som hål vid behov; varnar när en modul hamnar under 0,8 mm |
+| `layerling_create_tool_insert` | skapar en insats med fickor formade efter verktyg, som {{ui:shape.toolInsert}} i formbiblioteket – från ett foto av verktygen på ett pappersark (A4, Letter och andra storlekar, eller med arkets hörn angivna) eller från en SVG-ritning, med utrymmet runt verktygen, fickornas djup, botten, greppurtag, och som block för en låda eller utdragslåda eller som Gridfinity-låda |
 | `layerling_create_sbc_board` | placerar ett SBC-kort i verklig storlek, som {{ui:shape.sbcBoard}} i formbiblioteket – Raspberry Pi 5, 4, 3 B+, Zero 2 W eller BIGTREETECH Pi, med sina hål och kontakter, spelrummet runt kantkontakterna, positionen och som hål för att skära ut ett chassi |
 | `layerling_create_fan` | placerar en fläkt i verklig storlek, som {{ui:shape.fan}} i formbiblioteket – 5015 radialfläkten eller 30 x 10 axialfläkten; inlopp, utlopp och skruvhål kan nå ut för att skära genom en vägg |
+| `layerling_create_folding_handle` | placerar ett fällbart bärhandtag, som {{ui:shape.foldingHandle}} i formbiblioteket: färdigmonterat utskrivet med fästen och tappar, på en yta eller försänkt i ett eget tråg |
 | `layerling_reference_image` | lägger till en referensbild från en bild, som {{ui:import.referenceImage}} gör, eller flyttar, vrider, kalibrerar (två punkter i bilden och deras verkliga avstånd), tonar ned eller låser en – ett hjälpmedel som aldrig exporteras eller skrivs ut; `trace` gör dess mörka eller ljusa del till en skisskropp som står på den |
 | `layerling_measure_section` | mäter på ett snittplan mellan två punkter som fäster mot konturen – väggtjocklek, mellanrum, passningar |
 | `layerling_show_overhangs` | slår på eller av överhängsskrafferingen, ställer in vinkeln och anger för varje kropp den yta som skulle behöva stöd |
@@ -169,11 +171,12 @@ AI:n arbetar med samma funktioner som du, via samma väg som din användning i r
 | `layerling_remove_notes` | tar bort anteckningar efter id |
 | `layerling_inspect_errors` | visar det senaste meddelandet och det senaste felet, plus sessionens meddelanden och fel |
 | `layerling_wrap_around_cylinder` | sveper en kropp som ligger plant, till exempel en SVG eller text, runt en cylinder, utåt eller inåt som en gravyr |
-| `layerling_take_rotation_as_zero` | använder ett vridet näts nuvarande läge som 0: kroppen står kvar, dess vinklar är 0 |
+| `layerling_take_rotation_as_zero` | använder ett vridet näts nuvarande läge som 0: kroppen står kvar, dess vinklar är 0; en vanlig grupp grupperas om där den står, dess delar behåller sina mått; med `point` och `normal` för en plan yta riktas ramen i stället efter den ytan utan att flytta kroppen (även vid 0°) |
 | `layerling_texture_surface` | lägger en ytstruktur på en kropp: spår, lättring, bikaka eller knoppar, för grepp eller för utseendet, och ändrar eller tar bort den senare |
 | `layerling_simplify_mesh` | minskar antalet trianglar i ett importerat nät, till en andel i procent eller till ett antal trianglar |
 | `layerling_make_exact` | gör om ett importerat nät till en exakt CAD-kropp: plan, cylindrar, koner, sfärer och torusar blir riktiga ytor, så att kanter rundas av rent och STEP bär dem vidare |
 | `layerling_save_custom_shape` | sparar kroppar som en egen form, på servern eller i webbläsaren, för att kunna infoga dem i andra designer |
+| `layerling_new_design_from_selection` | skapar en ny design med bara de markerade kropparna (eller `ids`) och lämnar den öppna designen oförändrad |
 | `layerling_list_custom_shapes` | listar de egna formerna på servern och i webbläsaren |
 | `layerling_insert_custom_shape` | infogar en egen form i den öppna designen, på en plats x/z om du vill |
 | `layerling_delete_custom_shape` | tar bort en egen form; redan infogade kroppar stannar kvar |
@@ -183,7 +186,7 @@ AI:n arbetar med samma funktioner som du, via samma väg som din användning i r
 | `layerling_set_section_view` | skär upp vyn längs ett plan för att titta inuti (endast vyn, ingenting skärs isär) |
 | `layerling_measurements` | visar eller döljer måttbandets mätningar och listar dem med sina längder, döljer eller visar måtten runt markeringen som [[Q]], och skriver in en längd för en av dem, vilket flyttar kroppen i dess ände precis som ett klick på dess siffra |
 | `layerling_measure_angle` | mäter en vinkel som gradskivan: vid hörnet mellan tre punkter eller mellan två plana ytor, och visar den i vyn |
-| `layerling_saved_view` | sparar den aktuella vyn under tangenten 7, 8, 9 eller 0 och går tillbaka till den, som Skift+tangent och själva tangenten (endast vyn); anger också startvyn för nya designer |
+| `layerling_saved_view` | sparar den aktuella vyn under tangenten 7, 8, 9 eller 0 och går tillbaka till den, som Skift+tangent och själva tangenten (endast vyn); anger också startvyn för nya designer; med frame zoomar den så att de angivna objekten, eller alla synliga, fyller vyn, som F |
 | `layerling_build_plates` | listar, lägger till, namnger, ordnar och tar bort byggplattorna, flyttar objekt till en platta och ordnar dem på plattorna, som plattraden |
 | `layerling_clear_history` | raderar alla ångra-steg för gott, precis som historikvyns knapp ”Ta bort historik”; kräver `confirm: true` |
 | `layerling_delete_history_steps` | tar bort enskilda tillstånd i historiken för gott, aldrig det aktuella, som papperskorgen bredvid ett steg i historikvyns lista; kräver `steps` och `confirm: true` |
@@ -196,7 +199,7 @@ AI:n arbetar med samma funktioner som du, via samma väg som din användning i r
 | `layerling_sketch_from_face` | gör en skiss av konturen på en plan sida av ett objekt, med dess hål, liggande på den sidan: öppnad i redigeraren för att ändra, eller direkt byggd till en kropp med en angiven höjd |
 | `layerling_sketch_from_outline` | gör en skiss av konturen av hela objekt sedda rakt mot det aktuella arbetsplanet, liggande på det: öppnad i redigeraren för att ändras eller byggd direkt till en kropp med given höjd |
 | `layerling_export_drawing` | gör verkstadsritningen från exporten ”2D”: tre vyer i skala 1:1 på ett ISO-blad med yttermått och en tabell över de runda hålen, som SVG-text eller PDF |
-| `layerling_export_mesh` | skriver exportfönstrets fil som STL, 3MF, OBJ, SVG (vy ovanifrån, fotavtryck, synliga kanter eller den aktuella vyn som linjer) eller DXF för laserskärning, från samma kroppar; till en sökväg på den här datorn, eller som base64 |
+| `layerling_export_mesh` | skriver exportfönstrets fil som STL, 3MF, OBJ, STEP, SVG (vy ovanifrån, fotavtryck, synliga kanter eller den aktuella vyn som linjer) eller DXF för laserskärning, från samma kroppar; till en sökväg på den här datorn, eller som base64 |
 | `layerling_save_project` | sparar hela den redigerbara designen som en .lyl-fil på en sökväg på den dator där MCP-servern körs, utan dialog; en befintlig fil ersätts bara med `overwrite`, den skrivs via en temporär fil, och målet för Ctrl+S i redigeraren förblir som det är |
 | `layerling_open_project` | öppnar en sparad .lyl-fil från en sökväg på den dator där MCP-servern körs som en ny design, precis som när du själv öppnar filen; den nya designen är inte kopplad till filen, så ändringar skrivs tillbaka med `layerling_save_project` till samma sökväg med `overwrite` |
 | `layerling_list_attachments` | listar filerna som är bifogade till designen (namn, typ, storlek), som panelen Bilagor visar dem |

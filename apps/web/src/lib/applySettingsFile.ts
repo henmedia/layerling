@@ -2,13 +2,15 @@
 
 import { setAppTheme } from "@/lib/appTheme";
 import { writeCustomShortcuts } from "@/lib/customShortcuts";
-import { setPrinterPlayFor } from "@/lib/printerPlay";
+import { writeFavoriteTools } from "@/lib/favoriteTools";
+import { replacePrinterPlays, setPrinterPlayFor } from "@/lib/printerPlay";
 import { writeRibbonFold } from "@/lib/ribbonFold";
 import { writeRibbonHidden } from "@/lib/ribbonHidden";
 import { writeRibbonOrder } from "@/lib/ribbonOrder";
 import { writeRibbonToolOrder } from "@/lib/ribbonToolOrder";
 import { buildSettingsFile, readBrowserSettings, type SettingsFile } from "@/lib/settingsFile";
 import { setShapeColors } from "@/lib/shapeColors";
+import { setConfirmTabClose } from "@/lib/confirmTabClose";
 import { setToolbarSize } from "@/lib/toolbarSize";
 import { setViewCubePosition } from "@/lib/viewCubePosition";
 import { writeViewBars } from "@/lib/viewBars";
@@ -27,7 +29,10 @@ export function applySettingsFile(file: SettingsFile) {
   setToolbarSize(file.browser.toolbarSize);
   setViewCubePosition(file.browser.viewCubePosition);
   setShapeColors(file.browser.shapeColors);
-  for (const [printer, play] of Object.entries(file.browser.printerPlays)) setPrinterPlayFor(printer, play);
+  // The file's plays per printer take the place of this browser's (every settings file has them), and its play
+  // without a printer, where it has one: a file saved before that was written leaves this browser's as it is.
+  replacePrinterPlays(file.browser.printerPlays);
+  if (file.browser.printerPlay !== undefined) setPrinterPlayFor("", file.browser.printerPlay);
   // A file from before your own keys existed has none and leaves this browser's keys as they are.
   if (file.browser.customShortcuts) writeCustomShortcuts(file.browser.customShortcuts);
   if (file.browser.ribbonHidden) writeRibbonHidden(file.browser.ribbonHidden);
@@ -35,6 +40,8 @@ export function applySettingsFile(file: SettingsFile) {
   if (file.browser.ribbonToolOrder) writeRibbonToolOrder(file.browser.ribbonToolOrder);
   if (file.browser.ribbonFold) writeRibbonFold(file.browser.ribbonFold);
   if (file.browser.viewBars) writeViewBars(file.browser.viewBars);
+  if (file.browser.favoriteTools) writeFavoriteTools(file.browser.favoriteTools);
+  if (typeof file.browser.confirmTabClose === "boolean") setConfirmTabClose(file.browser.confirmTabClose);
   // The file's profiles come to the ones of this browser; one of the same name is taken from the file. This
   // browser's own stay in any case: when both together are more than the list holds, it is the file's new
   // ones at the end that do not fit, not your own.

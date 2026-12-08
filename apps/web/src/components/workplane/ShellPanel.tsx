@@ -1,6 +1,6 @@
 "use client";
 
-import { MAX_SHELL_INSERT_PLAY, MIN_SHELL_INSERT_PLAY, SHELL_INSERT_PLAY } from "@/lib/shellInsert";
+import { MAX_SHELL_INSERT_KNOB_SIZE, MAX_SHELL_INSERT_PLAY, MIN_SHELL_INSERT_KNOB_SIZE, MIN_SHELL_INSERT_PLAY, MIN_SHELL_TRAY_HEIGHT, SHELL_INSERT_KNOB_KINDS, SHELL_INSERT_KNOB_SIZE, SHELL_INSERT_PLAY, shellInsertKnobSize } from "@/lib/shellInsert";
 import { NoticeHelpLink } from "@/components/NoticeHelpLink";
 import { useState } from "react";
 import { GuideHelpLink } from "@/components/GuideHelpLink";
@@ -13,8 +13,9 @@ import { formatLengthWithUnit } from "@/lib/measurementUnits";
 import { useLanguage } from "@/lib/useLanguage";
 import { SHELL_STACK_GRIP_AT_MAX, SHELL_STACK_GRIP_HEIGHT_MAX, SHELL_STACK_GRIP_HEIGHT_MIN, SHELL_STACK_GRIP_SIDES, DEFAULT_SHELL_STACK_GRIP, DEFAULT_SHELL_STACK_GRIP_DEPTH, DEFAULT_SHELL_STACK_HEIGHT, SHELL_STACK_GRIP_DEPTH_MAX, SHELL_STACK_GRIP_DEPTH_MIN, SHELL_STACK_GRIP_MAX, SHELL_STACK_GRIP_MIN, SHELL_STACK_MAX_HEIGHT, SHELL_STACK_MIN_HEIGHT, SHELL_STACK_MIN_WALL, type ShellStackFoot } from "@/lib/shellStackLimits";
 import { ShellScoopsEditor, ShellWallsEditor, shellGridWalls } from "@/components/workplane/ShellWallsEditor";
-import { MAX_SHELL_POCKETS, type ShellPocket, MAX_SHELL_SCOOP_RADIUS, MIN_SHELL_SCOOP_RADIUS, SHELL_SCOOP_RADIUS, MAX_SHELL_DIVIDERS, MAX_SHELL_DIVIDER_THICKNESS, MIN_SHELL_DIVIDER_HEIGHT, MIN_SHELL_DIVIDER_THICKNESS, SHELL_DIVIDER_THICKNESS, type ShellDividers } from "@/lib/shellGridLimits";
-import { DEFAULT_SHELL_SHELF_SPACING, DEFAULT_SHELL_SHELF_WIDTH, SHELL_SHELF_MAX_SPACING, SHELL_SHELF_MIN_SPACING, SHELL_SHELF_STEP, clampShellShelfCount, shellShelfMaxCount, SHELL_SHELF_MAX_HEIGHT, SHELL_SHELF_MAX_WIDTH, SHELL_SHELF_MIN_HEIGHT, SHELL_SHELF_MIN_WIDTH, shellShelfDrop } from "@/lib/shellShelfLimits";
+import { MAX_SHELL_POCKETS, type ShellPocket, MAX_SHELL_SCOOP_RADIUS, MIN_SHELL_SCOOP_RADIUS, SHELL_SCOOP_RADIUS, MAX_SHELL_DIVIDERS, MAX_SHELL_DIVIDER_THICKNESS, MIN_SHELL_DIVIDER_HEIGHT, MIN_SHELL_DIVIDER_THICKNESS, SHELL_DIVIDER_THICKNESS, shellDrawerOffered, type ShellDividers } from "@/lib/shellGridLimits";
+import { DEFAULT_SHELL_SHELF_SPACING, DEFAULT_SHELL_SHELF_WIDTH, SHELL_SHELF_MAX_SPACING, SHELL_SHELF_MIN_SPACING, SHELL_SHELF_STEP, clampShellShelfCount, shellShelfEntry, shellShelfMaxCount, SHELL_SHELF_MAX_HEIGHT, SHELL_SHELF_MAX_WIDTH, SHELL_SHELF_MIN_HEIGHT, SHELL_SHELF_MIN_WIDTH, shellShelfDrop } from "@/lib/shellShelfLimits";
+import { DEFAULT_SHELL_OPEN_WALL, SHELL_OPEN_WALL_MAX_CELL, SHELL_OPEN_WALL_MAX_SEED, SHELL_OPEN_WALL_MAX_WEB, SHELL_OPEN_WALL_MIN_CELL, SHELL_OPEN_WALL_MIN_WEB, type ShellOpenWall } from "@/lib/shellOpenWall";
 import { MIN_SHELL_WALL, SHELL_SIDES, shellOpeningsFor, shellOpenSides } from "@/lib/shellLimits";
 import type { ShellEdges, ShellOpenings, WorkplaneWorkspaceSettings } from "@/types/layerling";
 
@@ -37,6 +38,9 @@ export function ShellPanel({
   targetName,
   thickness,
   maxThickness,
+  floor = null,
+  maxFloor = 0,
+  onFloorChange,
   openings,
   edges,
   stack,
@@ -58,12 +62,15 @@ export function ShellPanel({
   pocketParts = [],
   onAddPocket,
   dividerFullHeight = 0,
+  trayFullHeight = 0,
   shelf,
   shelfHeight,
   shelfSlope = false,
   shelfCount = 1,
   shelfSpacing = DEFAULT_SHELL_SHELF_SPACING,
   shelfOffered,
+  openWall = null,
+  onOpenWallChange,
   workspace,
   busy,
   previewBusy = false,
@@ -94,6 +101,12 @@ export function ShellPanel({
   targetName: string;
   thickness: number;
   maxThickness: number;
+  /** A floor of its own in mm (#2466), or null for one as thick as the wall. */
+  floor?: number | null;
+  /** The thickest floor the body allows. */
+  maxFloor?: number;
+  /** Left out where the floor cannot be set (the bottom open, a stacking foot or a Gridfinity floor). */
+  onFloorChange?: (value: number | null) => void;
   openings: ShellOpenings;
   edges: ShellEdges;
   /** The height in mm of the collar and the groove that let one box stand on the next; 0 for none. */
@@ -125,18 +138,23 @@ export function ShellPanel({
   onAddPocket?: (partId: string) => void;
   /** About how high the dividers stand at full height, over the floor, in mm: the most the height slider offers. */
   dividerFullHeight?: number;
+  /** How high a loose tray without dividers stands at most, over where it lies, in mm: up to where a lid's lip begins. */
+  trayFullHeight?: number;
   /** The width in mm of the ledge round the inside of the wall for a plate to rest on; 0 for none (#1663). */
   shelf: number;
   /** How high in mm the top of the ledge lies above the inside of the floor. */
   shelfHeight: number;
   /** The underside of the ledge falls at 45 degrees to the wall, so it prints without supports (#1981). */
   shelfSlope?: boolean;
-  /** How many ledges up the wall, each one above a step narrower (Discussion #2065). */
+  /** How many ledges up the wall (Discussion #2065): each one above a step narrower from the top, all one width from an open side (#2188). */
   shelfCount?: number;
   /** How far in mm the top of each ledge lies above the top of the one below it. */
   shelfSpacing?: number;
-  /** The ledge is offered only with the top as the one open side. */
+  /** The ledge is offered with the top as the one open side, or with one side or two facing sides open instead (#2188). */
   shelfOffered: boolean;
+  /** Voronoi cells cut right through the wall (Discussion #1880); null for a closed wall. */
+  openWall?: ShellOpenWall | null;
+  onOpenWallChange?: (value: ShellOpenWall | null) => void;
   workspace: WorkplaneWorkspaceSettings;
   busy: boolean;
   /** The preview is being built for the settings as they are now (Discussion #1811). */
@@ -179,6 +197,95 @@ export function ShellPanel({
     onDividersChange(next.manual || next.x + next.z > 0 || (next.scoops?.length ?? 0) > 0 || left.length > 0 ? next : null);
   };
   const openSides = shellOpenSides(openings);
+  // Where the plates come in: from an open side every ledge keeps its width, so the count does not depend on it (#2188).
+  const shelfEntry = shellShelfEntry(openSides) ?? "top";
+  // A box open at one upright side, with the top open as well or closed: its loose tray closes that side and is a drawer
+  // (Discussions #2221, #2256). Closed at the top, it slides in at that side under the top.
+  const drawerOffered = !stackOffered && shellDrawerOffered(openSides);
+  const roofed = drawerOffered && !openSides.includes("top");
+  // Without dividers the insert is a plain tray to lift out (Discussion #2193); Dividers then gives it compartments. It is
+  // offered with the dividers, and by itself for a box open at one side as well as the top, where it is a drawer.
+  const trayFields = gridCells === 0 && !(dividers && (dividers.manual === true || dividers.x + dividers.z > 0)) ? (<>
+      <label className="edge-modifier-field offset-copy shell-insert">
+        <input
+          type="checkbox"
+          checked={dividers?.insert === true}
+          disabled={busy}
+          data-testid="shell-tray"
+          // Switched off, scoops and shaped pockets in a box without dividers stay as they are.
+          onChange={(event) => onDividersChange(event.target.checked
+            ? { ...(dividers ?? { x: 0, z: 0 }), insert: true }
+            : dividers?.scoops?.length || dividers?.pockets?.length ? { ...dividers, insert: undefined } : null)}
+        />
+        <span>{t("shell.tray")}</span>
+      </label>
+      {dividers?.insert ? (<>
+        <EdgeModifierSlider
+          label={t("shell.insertPlay")}
+          value={dividers.insertPlay ?? SHELL_INSERT_PLAY}
+          min={MIN_SHELL_INSERT_PLAY}
+          max={MAX_SHELL_INSERT_PLAY}
+          step={0.05}
+          workspace={workspace}
+          length
+          disabled={busy}
+          onChange={(value) => onDividersChange({ ...dividers, insertPlay: value })}
+        />
+        {trayFullHeight > MIN_SHELL_TRAY_HEIGHT ? (
+          <EdgeModifierSlider
+            label={t("shell.trayHeight")}
+            value={Math.min(dividers.height ?? trayFullHeight, trayFullHeight)}
+            min={MIN_SHELL_TRAY_HEIGHT}
+            max={trayFullHeight}
+            step={0.5}
+            workspace={workspace}
+            length
+            disabled={busy}
+            // Up at the full height it is the full height again, so the tray follows the box when the box changes.
+            onChange={(value) => {
+              const { height: _height, ...rest } = dividers;
+              onDividersChange(value >= trayFullHeight - 0.1 ? rest : { ...rest, height: value });
+            }}
+          />
+        ) : null}
+        <span className="shell-openings-summary">{t(roofed ? "shell.trayRoofHint" : "shell.trayHint")}</span>
+        {shelf > 0 ? <span className="shell-openings-summary">{t("shell.trayOnShelfHint")}</span> : null}
+        {/* In a box open at one side as well the tray is a drawer, with a knob to pull it out by (Discussion #2221). */}
+        {shellDrawerOffered(openSides) ? (() => {
+          // The knob is no larger than the tray's wall is high; the slider ends there.
+          const tall = Math.min(dividers.height ?? trayFullHeight, trayFullHeight);
+          const largest = shellInsertKnobSize(MAX_SHELL_INSERT_KNOB_SIZE, tall);
+          return (<>
+            <span>{t("shell.trayKnob")}</span>
+            {/* Three choices side by side, where the other rows of this window have two. */}
+            <div className="shell-opening-options shell-tray-knob" role="group" aria-label={t("shell.trayKnob")} data-testid="shell-tray-knob" style={{ gridTemplateColumns: "repeat(3, minmax(0, 1fr))" }}>
+              {([null, ...SHELL_INSERT_KNOB_KINDS] as const).map((kind) => {
+                const pressed = (dividers.insertKnob ?? null) === kind;
+                return (
+                  <button key={kind ?? "none"} type="button" aria-pressed={pressed} className={pressed ? "active" : ""} disabled={busy} onClick={() => onDividersChange({ ...dividers, insertKnob: kind ?? undefined })}>
+                    {t(kind === "knob" ? "shell.trayKnob.knob" : kind === "bar" ? "shell.trayKnob.bar" : "shell.trayKnob.none")}
+                  </button>
+                );
+              })}
+            </div>
+            {dividers.insertKnob && largest > MIN_SHELL_INSERT_KNOB_SIZE ? (
+              <EdgeModifierSlider
+                label={t("shell.trayKnobSize")}
+                value={Math.min(dividers.insertKnobSize ?? SHELL_INSERT_KNOB_SIZE, largest)}
+                min={MIN_SHELL_INSERT_KNOB_SIZE}
+                max={largest}
+                step={0.5}
+                workspace={workspace}
+                length
+                disabled={busy}
+                onChange={(value) => onDividersChange({ ...dividers, insertKnobSize: value })}
+              />
+            ) : null}
+            <span className="shell-openings-summary">{t(dividers.insertKnob && largest <= 0 ? "shell.trayKnobNoRoomHint" : "shell.trayKnobHint")}</span>
+          </>);
+        })() : <span className="shell-openings-summary">{t("shell.trayDrawerHint")}</span>}
+      </>) : null}
+    </>) : null;
   const title = t("shell.title");
   return (
     <MovableToolPanel className="edge-modifier-panel shell-panel" ariaLabel={title}>
@@ -190,7 +297,7 @@ export function ShellPanel({
         </div>
         <div className="panel-header-actions">
           <GuideHelpLink section="hollowing" />
-          <button type="button" aria-label={t("shell.cancel")} onClick={onCancel}><X size={20} /></button>
+          <button type="button" aria-label={t("shell.cancel")} disabled={busy} onClick={onCancel}><X size={20} /></button>
         </div>
       </div>
 
@@ -254,7 +361,45 @@ export function ShellPanel({
           </div>
           <span className="shell-openings-summary">{openSides.length === 0 ? t("shell.sidesNone") : t("shell.sidesHint")}</span>
         </div>
+
+        {/* A floor thicker or thinner than the wall (Discussion #2466). */}
+        {onFloorChange ? (
+          <div className="edge-modifier-field shell-openings shell-floor" role="group" aria-label={t("shell.floor")} data-testid="shell-floor">
+            <span>{t("shell.floor")}</span>
+            <div className="shell-opening-options">
+              <button
+                type="button"
+                aria-pressed={floor !== null}
+                className={floor !== null ? "active" : ""}
+                disabled={busy}
+                onClick={() => onFloorChange(floor !== null ? null : Math.max(MIN_WALL, Math.min(Math.max(MIN_WALL, maxFloor), Number((thickness * 2).toFixed(1)))))}
+              >
+                {t("shell.floorOwn")}
+              </button>
+            </div>
+            {floor !== null ? (
+              <EdgeModifierSlider
+                label={t("shell.floorThickness")}
+                value={Math.min(floor, Math.max(MIN_WALL, maxFloor))}
+                min={MIN_WALL}
+                max={Math.max(MIN_WALL, maxFloor)}
+                step={WALL_STEP}
+                workspace={workspace}
+                length
+                disabled={busy}
+                onChange={onFloorChange}
+              />
+            ) : null}
+            <span className="shell-openings-summary">{floor !== null ? t("shell.floorHint") : t("shell.floorOffHint")}</span>
+          </div>
+        ) : null}
       </>
+
+      {drawerOffered ? (
+        <div className="edge-modifier-field shell-openings shell-dividers" role="group" aria-label={t("shell.tray")} data-testid="shell-drawer">
+          {trayFields}
+        </div>
+      ) : null}
 
       {stackOffered ? (<>
         <div className="edge-modifier-field shell-openings shell-grid" role="group" aria-label={t("shell.grid")}>
@@ -459,6 +604,7 @@ export function ShellPanel({
               <span className="shell-openings-summary">{t("shell.insertHint")}</span>
             </>) : null}
           </>) : null}
+          {trayFields}
           <span className="shell-openings-summary">{t(gridCells > 0 ? "shell.dividersNoGrid" : "shell.dividersHint")}</span>
           {gridCells === 0 ? <span className="shell-openings-summary">{t("shell.onBoxHint")}</span> : null}
         </div>
@@ -509,14 +655,14 @@ export function ShellPanel({
                   {pocketParts.map((part) => <option key={part.id} value={part.id}>{part.name}</option>)}
                 </select>
                 <div className="shell-walls-actions">
-                  <button type="button" disabled={busy || (dividers?.pockets?.length ?? 0) >= MAX_SHELL_POCKETS} data-testid="shell-pocket-add" onClick={() => onAddPocket(pocketParts.some((part) => part.id === pocketPart) ? pocketPart! : pocketParts[0].id)}>
+                  <button type="button" disabled={busy || (dividers?.pockets?.length ?? 0) >= MAX_SHELL_POCKETS} title={(dividers?.pockets?.length ?? 0) >= MAX_SHELL_POCKETS ? t("status.shellPocketFull", { count: MAX_SHELL_POCKETS }) : undefined} data-testid="shell-pocket-add" onClick={() => onAddPocket(pocketParts.some((part) => part.id === pocketPart) ? pocketPart! : pocketParts[0].id)}>
                     {t("shell.pocketMake")}
                   </button>
                 </div>
               </div>
             ) : null}
             {dividers?.pockets?.length ? (<>
-              <span className="shell-openings-summary">{t("shell.pocketsCount", { count: dividers.pockets.length })}</span>
+              <span className="shell-openings-summary">{t("shell.pocketsCount", { count: dividers.pockets.length, max: MAX_SHELL_POCKETS })}</span>
               <EdgeModifierSlider
                 label={t("shell.pocketFill")}
                 value={Math.min(dividers.pocketFill ?? dividerFullHeight, dividerFullHeight)}
@@ -725,17 +871,17 @@ export function ShellPanel({
               {onShelfCountChange ? (
                 <EdgeModifierSlider
                   label={t("shell.shelfCount")}
-                  value={clampShellShelfCount(shelfCount, shelf)}
+                  value={clampShellShelfCount(shelfCount, shelf, shelfEntry)}
                   min={1}
-                  max={Math.max(2, shellShelfMaxCount(shelf))}
+                  max={Math.max(2, shellShelfMaxCount(shelf, shelfEntry))}
                   step={1}
                   workspace={workspace}
                   decimals={0}
-                  disabled={busy || shellShelfMaxCount(shelf) < 2}
-                  onChange={(value) => onShelfCountChange(clampShellShelfCount(value, shelf))}
+                  disabled={busy || shellShelfMaxCount(shelf, shelfEntry) < 2}
+                  onChange={(value) => onShelfCountChange(clampShellShelfCount(value, shelf, shelfEntry))}
                 />
               ) : null}
-              {onShelfSpacingChange && clampShellShelfCount(shelfCount, shelf) > 1 ? (
+              {onShelfSpacingChange && clampShellShelfCount(shelfCount, shelf, shelfEntry) > 1 ? (
                 <EdgeModifierSlider
                   label={t("shell.shelfSpacing")}
                   value={shelfSpacing}
@@ -764,15 +910,83 @@ export function ShellPanel({
               ) : null}
             </>
           ) : null}
-          <span className="shell-openings-summary">{t("shell.shelfHint")}</span>
+          <span className="shell-openings-summary">{t(shelfEntry === "side" ? "shell.shelfSideHint" : "shell.shelfHint")}</span>
           {shelf > 0 && onShelfCountChange ? (
-            <span className="shell-openings-summary" data-testid="shell-shelf-count-hint">{shellShelfMaxCount(shelf) < 2
+            <span className="shell-openings-summary" data-testid="shell-shelf-count-hint">{shelfEntry === "side"
+              ? t("shell.shelfCountSideHint")
+              : shellShelfMaxCount(shelf, shelfEntry) < 2
               ? t("shell.shelfCountNarrowHint", { width: formatLengthWithUnit(SHELL_SHELF_MIN_WIDTH + SHELL_SHELF_STEP, workspace) })
               : t("shell.shelfCountHint", { step: formatLengthWithUnit(SHELL_SHELF_STEP, workspace) })}</span>
           ) : null}
           {shelf > 0 && onShelfSlopeChange ? (
             <span className="shell-openings-summary">{shelfSlope ? t("shell.shelfSlopeOnHint", { drop: formatLengthWithUnit(shellShelfDrop(shelf, true), workspace) }) : t("shell.shelfSlopeHint")}</span>
           ) : null}
+        </div>
+      ) : null}
+
+      {onOpenWallChange ? (
+        <div className="edge-modifier-field shell-openings shell-open-wall" role="group" aria-label={t("shell.openWall")}>
+          <span>{t("shell.openWall")}</span>
+          <div className="shell-opening-options">
+            <button
+              type="button"
+              aria-pressed={openWall !== null}
+              className={openWall ? "active" : ""}
+              disabled={busy}
+              data-testid="shell-open-wall"
+              onClick={() => onOpenWallChange(openWall ? null : { ...DEFAULT_SHELL_OPEN_WALL })}
+            >
+              {t("shell.openWallVoronoi")}
+            </button>
+          </div>
+          {openWall ? (
+            <>
+              <EdgeModifierSlider
+                label={t("shell.openWallCell")}
+                value={openWall.cell}
+                min={SHELL_OPEN_WALL_MIN_CELL}
+                max={SHELL_OPEN_WALL_MAX_CELL}
+                step={0.5}
+                workspace={workspace}
+                length
+                disabled={busy}
+                onChange={(value) => onOpenWallChange({ ...openWall, cell: value, web: Math.min(openWall.web, value * 0.6) })}
+              />
+              <EdgeModifierSlider
+                label={t("shell.openWallWeb")}
+                value={openWall.web}
+                min={SHELL_OPEN_WALL_MIN_WEB}
+                max={Math.max(SHELL_OPEN_WALL_MIN_WEB + WALL_STEP, Math.min(SHELL_OPEN_WALL_MAX_WEB, openWall.cell * 0.6))}
+                step={WALL_STEP}
+                workspace={workspace}
+                length
+                disabled={busy}
+                onChange={(value) => onOpenWallChange({ ...openWall, web: value })}
+              />
+              <div className="shell-opening-options">
+                <button
+                  type="button"
+                  disabled={busy}
+                  data-testid="shell-open-wall-shuffle"
+                  onClick={() => onOpenWallChange({ ...openWall, seed: (openWall.seed % SHELL_OPEN_WALL_MAX_SEED) + 1 })}
+                >
+                  {t("shell.openWallShuffle")}
+                </button>
+              </div>
+              <label className="edge-modifier-field offset-copy">
+                <input
+                  type="checkbox"
+                  checked={openWall.supportFree === true}
+                  disabled={busy}
+                  data-testid="shell-open-wall-support-free"
+                  onChange={(event) => onOpenWallChange({ ...openWall, supportFree: event.target.checked || undefined })}
+                />
+                <span>{t("shell.openWallSupportFree")}</span>
+              </label>
+              {openWall.supportFree ? <span className="shell-openings-summary">{t("shell.openWallSupportFreeHint")}</span> : null}
+            </>
+          ) : null}
+          <span className="shell-openings-summary">{openWall ? `${t("shell.openWallOnHint")} ${t("shell.openWallFloorHint")} ${t("shell.openWallExcludesHint")}` : t("shell.openWallHint")}</span>
         </div>
       ) : null}
 
@@ -809,7 +1023,7 @@ export function ShellPanel({
       ) : null}
       {error ? <div className="edge-modifier-error" role="alert">{shellErrorMessage(error, roundedEdgesHint)} <NoticeHelpLink message={shellErrorMessage(error, roundedEdgesHint)} /></div> : busy ? <span className="shell-openings-summary" role="status"><LoaderCircle className="edge-modifier-spinner" size={15} />{t("shell.working")}</span> : previewBusy ? <span className="shell-openings-summary shell-preview-status" role="status"><LoaderCircle className="edge-modifier-spinner" size={15} />{t("edge.previewBusy")}</span> : null}
       <div className="edge-modifier-footer">
-        <button type="button" className="secondary" onClick={onCancel}>{t("common.cancel")}</button>
+        <button type="button" className="secondary" disabled={busy} onClick={onCancel}>{t("common.cancel")}</button>
         <button type="button" className="primary" disabled={busy} onClick={onApply}>
           {busy ? <LoaderCircle className="edge-modifier-spinner" size={17} /> : <Check size={17} />}
           {busy ? t("shell.working") : t("shell.apply")}

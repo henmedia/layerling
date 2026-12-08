@@ -7,6 +7,8 @@ summary: Start layerling like a normal program, even without a network, and how 
 
 layerling can be installed like a normal program. It then gets an icon and a window of its own, without an address bar. After the first visit it starts even **without internet**. Your designs stay on your computer. Installing is worth it: the app starts faster, because it does not have to be loaded again each time, it works without internet and it spares the server. You lose nothing, as layerling still tells you when a new version is out. This also protects your designs: Safari on the Mac and on iPhone and iPad clears the stored data of a website that has not been visited for seven days, but not that of an installed app.
 
+The first time, layerling stores its offline copy (about 100 MB) in the background. As soon as it is complete, a card at the bottom right says {{ui:offlineReady.title}}. Wait for it before you disconnect for the first time.
+
 On the start page a hint with {{ui:installHint.install}} appears if your browser can do it. Otherwise:
 
 - **Chrome and Edge:** Click the install icon at the right of the address bar, or choose "Install as app" in the browser menu.
@@ -29,6 +31,8 @@ When layerling is open in several tabs, they look out for each other: if another
 ## Language and appearance
 
 You choose the language at the top right, from the language list. The colour scheme beside it offers {{ui:theme.short.system}} (follows the operating system), {{ui:theme.short.light}}, {{ui:theme.short.dark}} and {{ui:theme.short.graphite}}, a neutral dark grey.
+
+If you need only a few, {{ui:common.languageChoose}} at the end of the list keeps just those you tick; {{ui:common.languageShowAll}} brings them all back.
 
 ## Running it yourself
 

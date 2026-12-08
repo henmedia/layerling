@@ -39,7 +39,39 @@ Drag the cube to turn the view around, just like dragging with the right mouse b
 
 ### The view bar
 
-At the left edge is a narrow bar. From the top:
+At the left edge is a narrow bar. Every button, from the top, at a glance; the button above the table prints the table on one sheet to keep next to the computer, or saves it as a PDF:
+
+{{print-table}}
+
+| | Button | What it does | Key |
+|---|---|---|---|
+| {{icon:house}} | {{ui:camera.home}} | The whole scene in view | [[Home]] |
+| {{icon:crosshair}} | {{ui:camera.focusSelection}} | Zooms to the selection; with nothing selected, the whole scene | [[F]] |
+| {{icon:plus}} | {{ui:camera.zoomIn}} | Zooms in a step | [[+]] |
+| {{icon:minus}} | {{ui:camera.zoomOut}} | Zooms out a step | [[−]] |
+| {{icon:rotate-3d}} | {{ui:camera.touchRotate}} | One finger turns the view, also on a shape (touch screens only) |  |
+| {{icon:pointer}} | {{ui:camera.touchHandles.all}} | Which handles a finger reaches: all, moving, size, turning or none (touch screens only) |  |
+| {{icon:cuboid}} | {{ui:camera.orthographic}} | Flat view without perspective, or back | [[O]] |
+| {{icon:picture-in-picture-2}} | {{ui:camera.secondView}} | A second view in a window of its own |  |
+| {{icon:ViewScrollbarsIcon}} | {{ui:camera.showScrollbars}} | Scrollbars that slide the view |  |
+| {{icon:GridEyeIcon}} | {{ui:camera.hideWorkplane}} | Hides the plate and its grid, to look from below |  |
+| {{icon:sliders-vertical}} | {{ui:detail.title}} | How much is drawn around the model: notes, dimensions, grid and more | [[V]] held shows all |
+| {{icon:panels-top-left}} | {{ui:camera.placeWorkplane}} | Puts the workplane on a face | [[W]] |
+| {{icon:square-dashed-mouse-pointer}} | {{ui:camera.sketchFromFace}} | A sketch from the outline of a face you click |  |
+| {{icon:scan}} | {{ui:camera.sketchFromOutline}} | A sketch from the outline of the selection |  |
+| {{icon:scan-eye}} | {{ui:camera.lookOntoWorkplane}} | Turns the view square onto the workplane | [[P]] |
+| {{icon:eye}} | {{ui:camera.hideFaceWorkplane}} | Hides the workplane on a face (only while it lies on one) |  |
+| {{icon:arrow-down-to-line}} | {{ui:camera.resetWorkplane}} | Puts the workplane back on the base plate (only while it lies on a face) | [[Alt]]+[[W]] |
+| {{icon:slice}} | {{ui:camera.sectionView}} | Cuts the view open to look inside |  |
+| {{icon:ruler-dimension-line}} | {{ui:camera.tapeTools}} | Measures between points and edges |  |
+| {{icon:FramingSquareIcon}} | {{ui:camera.cornerRulerTool}} | Lays a framing square with a scale at a corner |  |
+| {{icon:ProtractorIcon}} | {{ui:camera.protractor}} | Measures an angle between points or faces |  |
+| {{icon:ToolbarNoteIcon}} | {{ui:editor.tool.note}} | Places a note on the design | [[N]] |
+| {{icon:eye}} | {{ui:visibility.notes}} | Shows or hides the notes and reference points | [[Shift]]+[[N]] |
+
+Some buttons show only where they can be used: the two for fingers on a touch screen, the second view on a computer, and the eye and the arrow of the workplane while it lies on a face. With {{ui:workspace.measureBar}} on, the tape measure, the framing square, the protractor and the section view stand in a bar of their own instead.
+
+In more detail:
 
 - {{ui:camera.home}} brings the whole scene back into view. The key is [[Home]]; [[F]] does it too when nothing is selected.
 - {{ui:camera.focusSelection}} zooms to the selection ([[F]] or [[Shift]]+[[F]]); with nothing selected it brings the whole scene into view, as [[F]] does.
@@ -117,12 +149,13 @@ When a design holds more than one plate can print, a box with its lid and insert
 - A new sketch on the plate starts on the active plate too: the sketch area shows that plate with the bodies on it, and the finished body stands there.
 - {{ui:plates.moveLeft}} and {{ui:plates.moveRight}} change the order, the bodies moving with their plate. {{ui:plates.remove}} takes the active plate away; its bodies go onto the first plate at the same spot.
 - {{ui:plates.arrange}} lays the selected bodies, or all of them, out row by row on the plates, the largest first, 5 mm apart, and adds plates while they are needed. A body larger than a plate stays where it is.
+  A selection starts on the plate it stands on, or on the active plate when it spans several, and goes on onto the following plates, never back onto earlier ones; what finds no room there stays where it is.
 - {{ui:plates.perRow}}, the list beside it, sets how many plates stand in a row: eight plates can stand as two rows of four. The next row lies in front, and the bodies move with their plates. Undo takes back the bodies' move only, not the rows, so change the rows back in the list instead.
 - {{ui:plates.export}} writes the active plate as a 3MF in one click, under the plate's name and whatever is selected. [[Shift]] and a click opens the export window with that plate chosen, for another format.
 - With a printer chosen, every body is checked against its own plate, and the build height counts from the lowest body on that plate. A plate with a body that does not fit shows its number in red.
 - In the properties, X counts from the middle of the body's own plate.
 
-The export window then offers {{ui:export.plates}}: all plates in one file, side by side as in the design; one file per plate, packed in a ZIP (STL, 3MF and OBJ); or a single plate, set where the first plate is. A slicer opens every file as one plate, so to print the plates one after another, take the files per plate. Moving bodies between plates and arranging them can be undone; adding, naming, ordering and removing plates is kept with the design but not undone.
+The export window then offers {{ui:export.plates}}: all plates in one file, side by side as in the design; one file per plate, packed in a ZIP (STL, 3MF and OBJ); or a single plate, set where the first plate is. A slicer opens every file as one plate, so to print the plates one after another, take the files per plate. In OrcaSlicer, Arrange on a 3MF of all plates puts bodies too large to share a plate one to a plate. Moving bodies between plates and arranging them can be undone; adding, naming, ordering and removing plates is kept with the design but not undone.
 
 ## Grid and snapping
 
@@ -133,7 +166,7 @@ A short click with the middle mouse button, without moving the mouse, opens the 
 
 ### The settings window
 
-The cogwheel in the title row ({{ui:editor.workspaceSettings}}) opens the settings. On the left are nine areas: {{ui:workspace.appearance}}, {{ui:workspace.controls}}, {{ui:workspace.output}}, {{ui:workspace.ribbon}}, {{ui:workspace.measurement}}, {{ui:workspace.workplane}}, {{ui:workspace.shapeDefaults}}, {{ui:workspace.history}} and {{ui:backups.settingsTitle}}. A change counts at once. {{ui:workspace.makeDefault}} at the bottom saves the current settings as the default, so that a new design starts with them. A file you open brings its own settings; {{ui:workspace.useMyDefault}} next to it puts your saved colours, grid and the rest on the open design, keeping its units. If your default has a printer, that printer comes along with its plate size; without one the design keeps its plate and printer. {{ui:workspace.close}} at the top right closes the window. This part goes through the settings one by one.
+The cogwheel in the title row ({{ui:editor.workspaceSettings}}) opens the settings. On the left are nine areas: {{ui:workspace.appearance}}, {{ui:workspace.controls}}, {{ui:workspace.output}}, {{ui:workspace.ribbon}}, {{ui:workspace.measurement}}, {{ui:workspace.workplane}}, {{ui:workspace.shapeDefaults}}, {{ui:workspace.history}} and {{ui:backups.settingsTitle}}. A change counts at once. {{ui:workspace.makeDefault}} at the bottom saves the current settings as the default, so that a new design starts with them. A file you open brings its own settings; {{ui:workspace.useMyDefault}} next to it puts your saved colours, grid and the rest on the open design, keeping its units. If your default has a printer, that printer comes along with its plate size; without one the design keeps its plate and printer. {{ui:workspace.close}} at the top right closes the window. This part goes through the settings one by one. On the start page, {{ui:dashboard.settings}} at the top opens the same window without a design: there a change goes straight into your default for new designs, and the buttons that move settings between a design and the default are left out. The areas that belong to this browser, such as {{ui:backups.settingsTitle}}, are the same in both.
 
 {{ui:profiles.title}} above it keep several sets of settings, one for each printer for example. {{ui:profiles.save}} saves the settings of the window under a name, up to twelve in this browser; {{ui:profiles.apply}} puts them on the open design like {{ui:workspace.useMyDefault}}, the printer with its plate and the snap step included. The settings file carries them along.
 
@@ -157,7 +190,9 @@ The cogwheel in the title row ({{ui:editor.workspaceSettings}}) opens the settin
 
 What you take out only leaves the ribbon: the command search ([[Ctrl]]+[[K]]) still finds it, and its key still runs it. The arrows next to a group move it up or down the list, and so along the ribbon; {{ui:workspace.ribbonResetOrder}} brings back the order it came with. The arrows beside a button move it the same way inside its group. Help always stays. The Shapes group moves and can be taken out like any other; its panel still opens from the command search. The choice is kept in this browser and goes into the file of {{ui:workspace.exportSettings}}. It applies to the 3D editor; the sketch has a bar of its own. There {{ui:editor.group.clipboard}} and {{ui:editor.group.history}} stand at the front, as long as they stand before {{ui:editor.group.shapes}} in the 3D ribbon; moved behind {{ui:editor.group.shapes}}, they stay behind {{ui:sketch.group.select}}.
 
-{{ui:workspace.ribbonFold}}, below {{ui:workspace.ribbonGroupShown}} in a group's list, sets what the group does when the window has no room for all of them. {{ui:workspace.ribbonFoldAuto}} is how it comes: the groups used least fold first. {{ui:workspace.ribbonFoldAlways}} keeps the group folded into its one button even in a wide window, so it takes little room and is still at hand. {{ui:workspace.ribbonFoldKeep}} lets it fold only after all the others. {{ui:workspace.ribbonResetOrder}} brings back this choice too. {{ui:editor.section.mirrorPattern}}, {{ui:editor.section.splitShape}}, {{ui:editor.section.edgesWalls}} and {{ui:editor.section.surface}} are four groups of their own: each moves, folds and can be taken out by itself.
+{{ui:workspace.ribbonFold}}, below {{ui:workspace.ribbonGroupShown}} in a group's list, sets what the group does when the window has no room for all of them. {{ui:workspace.ribbonFoldAuto}} is how it comes: the groups used least fold first. {{ui:workspace.ribbonFoldAlways}} keeps the group folded into its one button even in a wide window, so it takes little room and is still at hand. {{ui:workspace.ribbonFoldKeep}} lets it fold only after all the others. {{ui:workspace.ribbonResetOrder}} brings back this choice too. {{ui:editor.section.mirrorPattern}}, {{ui:editor.section.splitShape}}, {{ui:editor.section.edgesWalls}} and {{ui:editor.section.surface}} are four groups of their own: each moves, folds and can be taken out by itself. {{ui:workspace.ribbonFoldAll}} at the top of the list folds every group at once, so the ribbon stays short and each group opens under the mouse; {{ui:workspace.ribbonUnfoldAll}} undoes it.
+
+{{ui:favorites.title}} gathers the tools you use most from any group in one place. Right-click a button of the ribbon or a shape of the library and choose {{ui:favorites.add}}; on a tablet, hold it for a moment instead. The star beside a button in the list above does the same. The favourites stand as a group of their own beside {{ui:editor.group.file}}. Drag its name down into the view and they float over the view as a bar like the measure bar: its first button folds it, a drag on that button moves it, and let go over the ribbon it goes back there. The grip at its lower right corner sets how many buttons stand side by side, from one column to one row. Drag a favourite onto another to change the order (on a tablet, hold it for a moment, then move it), or right-click it. A favourite stays even when you take its button out of its own group. Everything is kept in this browser and goes into the file of {{ui:workspace.exportSettings}}.
 
 ### Appearance: fast mode
 
@@ -221,6 +256,8 @@ The sketch view has its own colours: {{ui:workspace.sketchBackground}} for the w
 
 {{ui:workspace.showStepNotices}}: after a step such as a union, a short message beside the view cube says what was done and offers {{ui:shortcuts.undo}}. Switched off, these messages stay away; messages that want something from you or report a problem still appear, and {{ui:editor.tool.undo}} in the ribbon still names the step when you point at it.
 
+{{ui:workspace.showHoverHints}}: the small labels that appear when the mouse rests on a button, a handle or an arrow. Switched off, they stay away everywhere; the question marks and the command search ([[Ctrl]]+[[K]]) still explain the tools. With them off, {{ui:workspace.hoverHintsOffOnWorkplaneOnly}} below keeps the labels in the ribbon, the view bar and the windows and takes them away only over the 3D view and the sketch.
+
 {{ui:workspace.viewCubeKeepsTurn}}: a click on Top or Bottom of the view cube, or the keys 5 and 6, looks straight down or up and keeps the view turned as it stands, rounded to the nearest quarter turn. If you were looking at the plate from the right, the right side stays at the bottom. Off, as it starts, the front is always at the bottom.
 
 {{ui:workspace.startView}} sets the angle a new design opens in and {{ui:camera.home}} goes back to. Turn and zoom the view the way you like it, then click {{ui:workspace.startViewUseCurrent}}; {{ui:workspace.startViewStandard}} brings back the usual view from the front right. It holds for every design in this browser. A design you open again still opens the way you left it.
@@ -257,7 +294,7 @@ If the grid has disappeared, say because a colour was set to that of the plate, 
 
 ### Shape defaults
 
-Under {{ui:workspace.shapeDefaults}} you choose a shape with {{ui:workspace.shape}} and set how it starts when you add it: its width, length and height. {{ui:workspace.useAppDefaults}} takes the shape back to what the app starts it with. Shapes with settings of their own show them under {{ui:workspace.shapeDetails}}. The values apply to new shapes, not to those already on the plate. {{ui:workspace.customLimit}} sets a ceiling of your own for how large the handles and the properties may make that shape; left blank, the usual limits stay.
+Under {{ui:workspace.shapeDefaults}} you choose a shape with {{ui:workspace.shape}} and set how it starts when you add it: its colour, width, length and height. The colour is the same one that {{ui:inspector.saveDefaults}} in the shape's properties keeps. {{ui:workspace.useAppDefaults}} takes the shape back to what the app starts it with. Shapes with settings of their own show them under {{ui:workspace.shapeDetails}}. The values apply to new shapes, not to those already on the plate. {{ui:workspace.customLimit}} sets a ceiling of your own for how large the handles and the properties may make that shape; left blank, the usual limits stay.
 
 ### Saved history
 

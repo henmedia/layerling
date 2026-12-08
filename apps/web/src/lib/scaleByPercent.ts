@@ -1,7 +1,10 @@
 import * as THREE from "three";
 import { quaternionForShape } from "@/lib/geometryRotation";
+import { pulleySizedPatch } from "@/lib/pulleyGeometry";
 import { starSettingsForSize } from "@/lib/starGeometry";
-import { cleanNearZero, resizedShapeSize, shapeDepth, shapeHasTaper, shapeTaperDimensions, shapeWidth } from "@/lib/workplaneShapes";
+import { textFontsLoaded } from "@/lib/textFonts";
+import { curvedTextPatch } from "@/lib/textGeometry";
+import { cleanNearZero, hasFixedSize, resizedShapeSize, shapeDepth, shapeHasTaper, shapeTaperDimensions, shapeWidth } from "@/lib/workplaneShapes";
 import type { WorkplaneShape } from "@/types/layerling";
 
 const MIN_SIZE = 0.01;
@@ -16,6 +19,29 @@ export const SCALE_PERCENT_MAX = 1000;
  */
 export type ScaleByPercentMode = "together" | "each";
 
+/**
+ * The measures a body keeps in millimetres beside its footprint, stretched with it: the top radius of a cone, the top
+ * face of a pyramid and the lean of the top. Left as they were, a cone at a quarter of its size had its old top on a
+ * quarter of the base, and a cone made wider had its round top squeezed across. A cone's top is drawn with its
+ * footprint's own stretch along the depth, so it follows the width alone.
+ */
+export function footprintFollowerPatch(shape: WorkplaneShape, scaleX: number, scaleZ: number): Partial<WorkplaneShape> {
+  const patch: Partial<WorkplaneShape> = {};
+  if (shape.kind === "cone" && shape.topRadius !== undefined) patch.topRadius = Math.max(0, shape.topRadius * scaleX);
+  if (shape.kind === "pyramid") {
+    if (shape.topWidth !== undefined && shape.topWidth > 0) patch.topWidth = shape.topWidth * scaleX;
+    if (shape.topDepth !== undefined && shape.topDepth > 0) patch.topDepth = shape.topDepth * scaleZ;
+  }
+  // An open box frame (boxFrame.ts) keeps its bars when the box is scaled: its openings follow the box's own sides.
+  if ((shape.kind === "box" || shape.kind === "roundedBox") && shape.boxFrame) {
+    if (shape.boxFrameX) patch.boxFrameX = shape.boxFrameX * scaleX;
+    if (shape.boxFrameY) patch.boxFrameY = shape.boxFrameY * scaleZ;
+  }
+  if (shape.extrudeTopOffsetX) patch.extrudeTopOffsetX = shape.extrudeTopOffsetX * scaleX;
+  if (shape.extrudeTopOffsetZ) patch.extrudeTopOffsetZ = shape.extrudeTopOffsetZ * scaleZ;
+  return patch;
+}
+
 /** The footprint fields that change when a body is stretched sideways - the same the handles change. */
 export function scaledHorizontalShapePatch(shape: WorkplaneShape, scaleX: number, scaleZ: number): Partial<WorkplaneShape> {
   const width = Math.max(MIN_SIZE, shapeWidth(shape) * scaleX);
@@ -24,9 +50,11 @@ export function scaledHorizontalShapePatch(shape: WorkplaneShape, scaleX: number
     width,
     depth,
     size: resizedShapeSize(width, depth),
+    ...footprintFollowerPatch(shape, scaleX, scaleZ),
   };
   if (shape.kind === "cone") {
-    patch.baseRadius = width / 2;
+    // A cone on its tip (base radius 0, from MCP or a script) stays on its tip: its top radius follows the width.
+    patch.baseRadius = shape.baseRadius === 0 ? 0 : width / 2;
   }
   if (shape.kind === "star") {
     Object.assign(patch, starSettingsForSize({ ...shape, width: shapeWidth(shape), depth: shapeDepth(shape) }, width, depth));
@@ -37,6 +65,12 @@ export function scaledHorizontalShapePatch(shape: WorkplaneShape, scaleX: number
     patch.taperBottomWidth = Math.max(MIN_SIZE, taper.bottomWidth * scaleX);
     patch.taperTopDepth = Math.max(MIN_SIZE, taper.topDepth * scaleZ);
     patch.taperBottomDepth = Math.max(MIN_SIZE, taper.bottomDepth * scaleZ);
+  }
+  // Curved text is its radius and letter size, and its box follows them: scaled by its box alone it kept both, drawn
+  // to fit for now, and fell back to its old size at the next change of the text. Its letters can only be measured
+  // once the fonts are here.
+  if (shape.kind === "text" && shape.textCurved && textFontsLoaded()) {
+    return curvedTextPatch(shape, patch);
   }
   return patch;
 }
@@ -85,6 +119,22 @@ export function scaleShapesByPercent(
   const together = worldBoxOfShapes(shapes);
   const patches: Array<{ id: string; patch: Partial<WorkplaneShape> }> = [];
   for (const shape of shapes) {
+    // A part of one size (the Slot Peg) is not scaled: on its own it stays, in a layout it moves with it, its underside
+    // as far above the layout's bottom as the scale says, so it never ends up under the plate.
+    if (hasFixedSize(shape)) {
+      if (mode === "each" || shapes.length === 1) continue;
+      const middle = together.getCenter(new THREE.Vector3());
+      const bottom = worldBoxOfShapes([shape]).min.y;
+      patches.push({
+        id: shape.id,
+        patch: {
+          x: cleanNearZero(middle.x + (shape.x - middle.x) * factor, 0.0005),
+          z: cleanNearZero(middle.z + (shape.z - middle.z) * factor, 0.0005),
+          elevation: cleanNearZero((shape.elevation ?? 0) + together.min.y + (bottom - together.min.y) * factor - bottom, 0.0005),
+        },
+      });
+      continue;
+    }
     const sizes = [shapeWidth(shape), shapeDepth(shape), shape.height].map((size) => size * factor);
     if (sizes.some((size) => size < MIN_SIZE)) return { ok: false, reason: "tooSmall", name: shape.name };
     if (sizes.some((size) => size > maxSize(shape) + 1e-9)) return { ok: false, reason: "tooLarge", name: shape.name };
@@ -95,15 +145,18 @@ export function scaleShapesByPercent(
     const centre = new THREE.Vector3(shape.x, (shape.elevation ?? 0) + shape.height / 2, shape.z);
     const next = from.clone().add(centre.sub(from).multiplyScalar(factor));
     const height = shape.height * factor;
+    // A GT2 pulley (Discussion #1319) is its teeth and belt width: its box set alone went back to what they make.
+    // The bottom stays where the scale puts it, whatever height the belt width then gives.
     patches.push({
       id: shape.id,
-      patch: {
+      patch: pulleySizedPatch(shape, {
         ...scaledHorizontalShapePatch(shape, factor, factor),
+        ...((shape.kind === "box" || shape.kind === "roundedBox") && shape.boxFrame && shape.boxFrameZ ? { boxFrameZ: shape.boxFrameZ * factor } : {}),
         height,
         x: cleanNearZero(next.x, 0.0005),
         z: cleanNearZero(next.z, 0.0005),
         elevation: cleanNearZero(next.y - height / 2, 0.0005),
-      },
+      }),
     });
   }
   return { ok: true, patches };

@@ -1,6 +1,6 @@
 import { bytesToBase64 } from "@/lib/surfaceTextureImages";
 import { OWN_PICTURE_SIZE, OWN_TEXT_LENGTH, normalizeOwnPicture, type VaseOwnPicture } from "@/lib/vase/vase-own-picture.mjs";
-import type { VaseSettings } from "@/lib/vaseSettings";
+import { vaseFeetCountPatch, type VaseSettings } from "@/lib/vaseSettings";
 
 /**
  * One's own picture or a text as a relief on a vase (the vase's pattern "bild"): what the editor does for
@@ -88,5 +88,11 @@ export function vaseSettingsFromRequest(requested: Record<string, unknown> | und
   const merged: Record<string, unknown> = { ...had, ...requested };
   const picture = requested?.patternImage;
   if (picture && typeof picture === "object" && typeof (picture as { data?: unknown }).data !== "string") merged.patternImage = had?.patternImage ?? null;
+  // A count of recesses for feet without a start angle: half a step round, unless the vase has an angle of its own.
+  const feet = Number(requested?.rubberFeet);
+  if (requested?.rubberFootStartAngle === undefined && Number.isFinite(feet)) {
+    const { rubberFootStartAngle } = vaseFeetCountPatch(had, feet);
+    if (rubberFootStartAngle !== undefined) merged.rubberFootStartAngle = rubberFootStartAngle;
+  }
   return vaseSettingsWithTextPicture(merged as Partial<VaseSettings>, had) as Record<string, unknown>;
 }

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { editorHistoryEntry } from "@/lib/editorHistory";
-import { compactProjectShapeState, hydrateProjectShapeState, nextProjectRevision, reconcileLoadedProjectShapeCacheEntry } from "@/lib/projectShapePersistence";
+import { compactProjectShapeState, hydrateProjectShapeState, nextProjectRevision, reconcileLoadedProjectShapeCacheEntry, settledProjectSaves } from "@/lib/projectShapePersistence";
 import type { WorkplaneShape } from "@/types/layerling";
 
 function importedShape(): WorkplaneShape {
@@ -111,5 +111,55 @@ describe("the revision of an edit (Discussion #1652)", () => {
 
   it("ignores revisions that are not numbers", () => {
     expect(nextProjectRevision(now, 0, Number.NaN, Number.POSITIVE_INFINITY, undefined)).toBe(now);
+  });
+});
+
+describe("waiting for a design's saves before it is removed", () => {
+  const tick = () => new Promise((resolve) => setImmediate(resolve));
+
+  it("settles at once when nothing is being saved", async () => {
+    await expect(settledProjectSaves({}, "design")).resolves.toBeUndefined();
+  });
+
+  it("waits for the save that is still writing, so the removal comes after it", async () => {
+    const order: string[] = [];
+    let finishSave = () => {};
+    const queues: Record<string, Promise<unknown>> = {
+      design: new Promise<void>((resolve) => { finishSave = resolve; }).then(() => { order.push("saved"); }),
+    };
+    const removal = settledProjectSaves(queues, "design").then(() => { order.push("removed"); });
+    await tick();
+    expect(order).toEqual([]);
+    finishSave();
+    await removal;
+    expect(order).toEqual(["saved", "removed"]);
+  });
+
+  it("waits for a save queued behind the one that was writing", async () => {
+    const order: string[] = [];
+    let finishFirst = () => {};
+    let finishSecond = () => {};
+    const first = new Promise<void>((resolve) => { finishFirst = resolve; }).then(() => { order.push("first"); });
+    const queues: Record<string, Promise<unknown>> = { design: first };
+    const removal = settledProjectSaves(queues, "design").then(() => { order.push("removed"); });
+    // As page.tsx queues it: the next save waits for the one before and takes its place in the queue.
+    queues.design = first.then(() => new Promise<void>((resolve) => { finishSecond = resolve; })).then(() => { order.push("second"); });
+    finishFirst();
+    await tick();
+    expect(order).toEqual(["first"]);
+    finishSecond();
+    await removal;
+    expect(order).toEqual(["first", "second", "removed"]);
+  });
+
+  it("goes on after a save that failed, and when the queue's entry was taken away meanwhile", async () => {
+    const queues: Record<string, Promise<unknown>> = { design: Promise.reject(new Error("no room")) };
+    await expect(settledProjectSaves(queues, "design")).resolves.toBeUndefined();
+    let finish = () => {};
+    queues.other = new Promise<void>((resolve) => { finish = resolve; });
+    const removal = settledProjectSaves(queues, "other");
+    delete queues.other;
+    finish();
+    await expect(removal).resolves.toBeUndefined();
   });
 });

@@ -246,15 +246,15 @@ export function pattiesGeometryFromPlan(plan: PattiesPlan, settings: PattiesSett
   }
 
   const loops = [outline, ...figures];
-  // The plate's top with the figures left open; a stencil's bottom is the same face.
-  const pierced = pattiesFaceTriangles(outline, figures);
 
   if (mode === "stencil") {
     const low = [outline, ...lowFigures].map((loop) => mesh.ring(loop, 0));
     const high = [outline, ...highFigures].map((loop) => mesh.ring(loop, top));
-    // Sloping openings sit elsewhere on each face, so each face has its own triangles.
-    mesh.face(shift ? pattiesFaceTriangles(outline, lowFigures) : pierced, loops, low, false);
-    mesh.face(shift ? pattiesFaceTriangles(outline, highFigures) : pierced, loops, high, true);
+    // Straight openings: top and bottom are the same face. Sloping ones sit elsewhere on each face, so each face has
+    // its own triangles, and the shared face is not made at all.
+    const pierced = shift ? null : pattiesFaceTriangles(outline, figures);
+    mesh.face(pierced ?? pattiesFaceTriangles(outline, lowFigures), loops, low, false);
+    mesh.face(pierced ?? pattiesFaceTriangles(outline, highFigures), loops, high, true);
     mesh.wall(outline.length, low[0], high[0], true);
     figures.forEach((loop, index) => mesh.wall(loop.length, low[index + 1], high[index + 1], false));
     return mesh.geometry();
@@ -272,7 +272,8 @@ export function pattiesGeometryFromPlan(plan: PattiesPlan, settings: PattiesSett
   const caps = figures.map((loop) => mesh.ring(loop, figureTop));
   mesh.face(pattiesFaceTriangles(outline, []), [outline], [bottom], false);
   mesh.wall(outline.length, bottom, edge, true);
-  mesh.face(pierced, loops, [edge, ...around], true);
+  // The plate's top with the figures left open.
+  mesh.face(pattiesFaceTriangles(outline, figures), loops, [edge, ...around], true);
   figures.forEach((loop, index) => {
     if (raised) mesh.wall(loop.length, around[index], caps[index], true);
     else mesh.wall(loop.length, caps[index], around[index], false);

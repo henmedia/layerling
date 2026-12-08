@@ -10,7 +10,7 @@ import { normalizeHexColor, placeColoredParts } from "@/lib/coloredImport";
 // A 3MF file is a ZIP archive containing (at minimum):
 //   3D/3dmodel.model  — UTF-8 XML with vertices and triangles
 //
-// Coordinate system: millimetres, Z-up (same as slicers).
+// Coordinate system: Z-up (same as slicers), in the unit the <model> element names (millimetres when it names none).
 // We apply the same zUpToLayerling transform used for STL/OBJ.
 // ---------------------------------------------------------------------------
 
@@ -31,6 +31,27 @@ function parseMatrix(attr: string | null): Matrix4x3 {
   return values as unknown as Matrix4x3;
 }
 
+/**
+ * Millimetres per unit of a model file (3MF Core, ST_Unit). Each model file of a package names its own unit: Blender
+ * writes metres, Fusion 360 can write inches or centimetres, and read as millimetres such a part came in 1000, 25.4
+ * or 10 times too small.
+ */
+const MILLIMETRES_PER_UNIT = new Map([["micron", 0.001], ["millimeter", 1], ["centimeter", 10], ["inch", 25.4], ["foot", 304.8], ["meter", 1000]]);
+
+function modelUnitScale(doc: Document) {
+  // No unit, or one the specification does not know, is millimetres: as the file was read so far.
+  return MILLIMETRES_PER_UNIT.get(doc.documentElement?.getAttribute("unit") ?? "") ?? 1;
+}
+
+/**
+ * A transform in millimetres: only its offset is a length, in the unit of the file the transform is written in. The
+ * vertices it moves are scaled by the unit of their own file, which may be another one.
+ */
+function transformInMillimetres(m: Matrix4x3, unitScale: number): Matrix4x3 {
+  if (unitScale === 1 || m === IDENTITY_M) return m;
+  return [m[0], m[1], m[2], m[3], m[4], m[5], m[6], m[7], m[8], m[9] * unitScale, m[10] * unitScale, m[11] * unitScale];
+}
+
 function applyMatrix(m: Matrix4x3, x: number, y: number, z: number): [number, number, number] {
   // 3MF row-major 3×4: [m00..m02 | m10..m12 | m20..m22 | m30..m32]
   return [
@@ -49,14 +70,28 @@ function isIdentity(m: Matrix4x3) {
   );
 }
 
+/** Whether the transform mirrors: the determinant of its 3×3 part is negative. */
+function mirrors(m: Matrix4x3) {
+  if (isIdentity(m)) return false;
+  return m[0] * (m[4] * m[8] - m[5] * m[7]) - m[1] * (m[3] * m[8] - m[5] * m[6]) + m[2] * (m[3] * m[7] - m[4] * m[6]) < 0;
+}
+
 /** Farben und Namen einer Modelldatei, nach ihren Ressourcen-ids. */
 type PropertyGroups = {
   colorGroups: Map<string, Array<string | undefined>>;
   baseMaterials: Map<string, Array<{ name?: string; color?: string }>>;
 };
 
-/** One model file of the package, with its objects by id. */
-type ModelPart = { objects: Map<string, Element>; doc: Document; properties: PropertyGroups };
+/** One model file of the package, with its objects by id and the millimetres one of its units is long. */
+type ModelPart = { objects: Map<string, Element>; doc: Document; properties: PropertyGroups; unitScale: number };
+
+export type ThreeMfReadOptions = {
+  /**
+   * Read every number as millimetres, whatever unit the file names: how every 3MF was read before the unit counted.
+   * A design keeps the file and reads it again when it opens; one saved with that reading opens with it.
+   */
+  ignoreUnit?: boolean;
+};
 
 /** How deep components may nest before we assume a loop. */
 const MAX_COMPONENT_DEPTH = 16;
@@ -67,9 +102,10 @@ function localName(element: Element) {
 
 /** Elemente nach ihrem Namen ohne Praefix - die Materials-Erweiterung schreibt `m:colorgroup`. */
 function elementsByLocalName(root: Document | Element, name: string) {
-  // Asked by name first, prefixed or not, instead of walking every element of a mesh of millions.
-  const named = [...root.getElementsByTagNameNS("*", name)];
-  if (named.length) return named;
+  // Asked by name, prefixed or not, instead of walking every element of a mesh of millions. None found is an answer
+  // too: a file in one colour has no colorgroup, and looking again by walking every vertex and triangle took longer
+  // than everything else. Only a document that cannot be asked by name is walked.
+  if (typeof root.getElementsByTagNameNS === "function") return [...root.getElementsByTagNameNS("*", name)];
   return [...root.getElementsByTagName("*")].filter((element) => localName(element) === name);
 }
 
@@ -100,14 +136,14 @@ function parseXml(bytes: Uint8Array, what: string) {
   return doc;
 }
 
-function parseModelPart(bytes: Uint8Array): ModelPart {
+function parseModelPart(bytes: Uint8Array, options: ThreeMfReadOptions): ModelPart {
   const doc = parseXml(bytes, "3MF XML");
   const objects = new Map<string, Element>();
   doc.querySelectorAll("object").forEach((el) => {
     const id = el.getAttribute("id");
     if (id) objects.set(id, el);
   });
-  return { doc, objects, properties: parseProperties(doc) };
+  return { doc, objects, properties: parseProperties(doc), unitScale: options.ignoreUnit ? 1 : modelUnitScale(doc) };
 }
 
 /** The production extension's p:path, which names another model file of the package. */
@@ -344,18 +380,30 @@ function extractObjectMesh(
   const meshEl = objectEl.querySelector("mesh");
   if (!meshEl) return;
 
+  const unitScale = part.unitScale;
   const vertexEls = meshEl.querySelectorAll("vertices > vertex");
-  const vertices: [number, number, number][] = [];
-  for (let i = 0; i < vertexEls.length; i++) {
+  // Three numbers per vertex in one list, already turned to layerling's Y up (zUpToLayerling): a list per vertex
+  // and three more per triangle were millions of small arrays for a large mesh.
+  const vertexCount = vertexEls.length;
+  const vertices = new Float64Array(vertexCount * 3);
+  const plain = isIdentity(transform);
+  for (let i = 0; i < vertexCount; i++) {
     const el = vertexEls[i];
-    const x = Number(el.getAttribute("x"));
-    const y = Number(el.getAttribute("y"));
-    const z = Number(el.getAttribute("z"));
+    // In millimetres before the transform, whose offset is in millimetres too.
+    const x = Number(el.getAttribute("x")) * unitScale;
+    const y = Number(el.getAttribute("y")) * unitScale;
+    const z = Number(el.getAttribute("z")) * unitScale;
     if (!Number.isFinite(x) || !Number.isFinite(y) || !Number.isFinite(z)) {
       throw new Error("3MF contains a non-finite vertex");
     }
-    vertices.push(isIdentity(transform) ? [x, y, z] : applyMatrix(transform, x, y, z));
+    const [zx, zy, zz] = zUpToLayerling(plain ? [x, y, z] : applyMatrix(transform, x, y, z));
+    vertices[i * 3] = zx;
+    vertices[i * 3 + 1] = zy;
+    vertices[i * 3 + 2] = zz;
   }
+  // A mirroring transform (the item's and the components' taken together) turns every triangle to look inwards:
+  // its corners are read the other way round, so the body is not inside out.
+  const mirrored = mirrors(transform);
 
   const objectPid = objectEl.getAttribute("pid");
   const objectPindex = Number(objectEl.getAttribute("pindex") ?? 0);
@@ -384,18 +432,23 @@ function extractObjectMesh(
   for (let i = 0; i < triangleEls.length; i++) {
     const el = triangleEls[i];
     const v1 = Number(el.getAttribute("v1"));
-    const v2 = Number(el.getAttribute("v2"));
-    const v3 = Number(el.getAttribute("v3"));
-    if (v1 < 0 || v1 >= vertices.length || v2 < 0 || v2 >= vertices.length || v3 < 0 || v3 >= vertices.length) {
+    const second = Number(el.getAttribute("v2"));
+    const third = Number(el.getAttribute("v3"));
+    const v2 = mirrored ? third : second;
+    const v3 = mirrored ? second : third;
+    // A corner that is no whole number (a word, a fraction) names no vertex either.
+    if (!Number.isInteger(v1) || !Number.isInteger(v2) || !Number.isInteger(v3)
+      || v1 < 0 || v1 >= vertexCount || v2 < 0 || v2 >= vertexCount || v3 < 0 || v3 >= vertexCount) {
       throw new Error("3MF triangle references out-of-range vertex");
     }
     // Ein Modifier aus PrusaSlicer steckt im selben Netz; er druckt nicht.
     const volume = volumes?.find((entry) => i >= entry.first && i <= entry.last);
     if (volume?.skip) continue;
-    const [ax, ay, az] = zUpToLayerling(vertices[v1]);
-    const [bx, by, bz] = zUpToLayerling(vertices[v2]);
-    const [cx, cy, cz] = zUpToLayerling(vertices[v3]);
-    out.positions.push(ax, ay, az, bx, by, bz, cx, cy, cz);
+    out.positions.push(
+      vertices[v1 * 3], vertices[v1 * 3 + 1], vertices[v1 * 3 + 2],
+      vertices[v2 * 3], vertices[v2 * 3 + 1], vertices[v2 * 3 + 2],
+      vertices[v3 * 3], vertices[v3 * 3 + 1], vertices[v3 * 3 + 2],
+    );
     out.items.push(context.item);
 
     // Erst die Farbe am Dreieck, dann die am Objekt, dann das Filament aus
@@ -419,7 +472,7 @@ function extractObjectMesh(
  * their projects - in another model file of the package (p:path). Components
  * may nest.
  */
-function gatherMeshes(files: Record<string, Uint8Array>, mainKey: string, main: ModelPart, slicer: SlicerFilaments | null): ColoredTriangles {
+function gatherMeshes(files: Record<string, Uint8Array>, mainKey: string, main: ModelPart, slicer: SlicerFilaments | null, options: ThreeMfReadOptions): ColoredTriangles {
   const out: ColoredTriangles = { positions: [], items: [], itemNames: [], itemObjectIds: [], keys: [], colors: new Map(), painted: 0 };
   const parts = new Map<string, ModelPart>([[mainKey.toLowerCase(), main]]);
   const keyByLowerCase = new Map(Object.keys(files).map((key) => [key.toLowerCase(), key]));
@@ -428,7 +481,7 @@ function gatherMeshes(files: Record<string, Uint8Array>, mainKey: string, main: 
     if (cached) return cached;
     const key = keyByLowerCase.get(path);
     if (!key) return null;
-    const part = parseModelPart(files[key]);
+    const part = parseModelPart(files[key], options);
     parts.set(path, part);
     return part;
   };
@@ -451,8 +504,9 @@ function gatherMeshes(files: Record<string, Uint8Array>, mainKey: string, main: 
       // (Bambu Studio und OrcaSlicer schreiben sie als type="other").
       if (!printable(compObj)) return;
       // Component first, then the transform of whatever contains it. The
-      // first level of components are the slicer's parts of the object.
-      addObject(targetPart, targetPath, compObj, combineTransforms(transform, parseMatrix(comp.getAttribute("transform"))), depth + 1, {
+      // first level of components are the slicer's parts of the object. The component's offset is in the unit of the
+      // file it is written in, not of the file its object is in.
+      addObject(targetPart, targetPath, compObj, combineTransforms(transform, transformInMillimetres(parseMatrix(comp.getAttribute("transform")), part.unitScale)), depth + 1, {
         buildObjectId: context.buildObjectId,
         item: context.item,
         partId: context.partId ?? compId,
@@ -483,7 +537,7 @@ function gatherMeshes(files: Record<string, Uint8Array>, mainKey: string, main: 
     const item = items[i];
     const objectId = item.getAttribute("objectid");
     if (!objectId) continue;
-    const transform = parseMatrix(item.getAttribute("transform"));
+    const transform = transformInMillimetres(parseMatrix(item.getAttribute("transform")), main.unitScale);
 
     const objectEl = main.objects.get(objectId);
     if (!objectEl) continue;
@@ -525,8 +579,10 @@ function combineTransforms(outer: Matrix4x3, inner: Matrix4x3): Matrix4x3 {
   return result as unknown as Matrix4x3;
 }
 
-function readPackage(buffer: ArrayBuffer) {
-  // 1. Unzip
+function readPackage(buffer: ArrayBuffer, options: ThreeMfReadOptions = {}) {
+  // 1. Unzip. A file of 0 bytes is not damaged but empty: Chrome and Edge make the file when it is picked, and an export
+  // that gave up after that left it so (#2510).
+  if (buffer.byteLength === 0) throw new Error("3MF file is empty (0 bytes)");
   let files: ReturnType<typeof unzipSync>;
   try {
     files = unzipSync(new Uint8Array(buffer));
@@ -542,9 +598,10 @@ function readPackage(buffer: ArrayBuffer) {
 
   // 3. Parse XML and gather all triangles with their colours
   const slicer = readSlicerFilaments(files);
-  const triangles = gatherMeshes(files, modelKey, parseModelPart(files[modelKey]), slicer);
+  const triangles = gatherMeshes(files, modelKey, parseModelPart(files[modelKey], options), slicer, options);
   if (!triangles.positions.length) throw new Error("3MF file contains no readable geometry");
-  // 4. The slicer's colour changes by height, by object (Discussion #2108).
+  // 4. The slicer's colour changes by height, by object (Discussion #2108). The slicers keep them in millimetres,
+  // whatever unit the model names.
   const heightChanges = readHeightColourChanges(files, [...new Set(triangles.itemObjectIds)], slicer?.colors ?? []);
   return { ...triangles, heightChanges };
 }
@@ -553,9 +610,9 @@ function readPackage(buffer: ArrayBuffer) {
  * Die ganze Datei als ein Koerper, wie bisher. Darueber baut eine .lyl einen
  * einteiligen 3MF-Import aus der mitgespeicherten Datei wieder auf.
  */
-export function importedShapeFrom3mf(fileName: string, buffer: ArrayBuffer): WorkplaneShape {
+export function importedShapeFrom3mf(fileName: string, buffer: ArrayBuffer, options: ThreeMfReadOptions = {}): WorkplaneShape {
   // Normals computed from triangle positions
-  return importedShapeFromTriangleSoup(fileName, readPackage(buffer).positions, undefined, "3mf");
+  return importedShapeFromTriangleSoup(fileName, readPackage(buffer, options).positions, undefined, "3mf");
 }
 
 export type ThreeMfImportResult = {

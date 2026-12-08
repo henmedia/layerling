@@ -1,6 +1,6 @@
 import { strToU8, zip, zipSync } from "fflate";
-import { layerlingToZUp, type MeshPoint } from "@/lib/meshCoordinates";
-import { weldMeshVertices } from "@/lib/objExport";
+import type { MeshPoint } from "@/lib/meshCoordinates";
+import { weldExportBody, type ExportSoup } from "@/lib/objExport";
 import { TextChunks } from "@/lib/textChunks";
 
 // ---------------------------------------------------------------------------
@@ -25,24 +25,30 @@ export type ThreeMfExportMesh = {
   faces: readonly (readonly [number, number, number])[];
 };
 
-export const THREE_MF_MEDIA_TYPE = "model/3mf";
+/** A body of a mesh's points and faces, or an imported mesh as its triangles stand (ExportSoup in objExport.ts). */
+export type ThreeMfExportBody = ThreeMfExportMesh | ExportSoup;
+
+export { THREE_MF_MEDIA_TYPE } from "@/lib/threemfMediaType";
 const MODEL_PATH = "3D/3dmodel.model";
 const CORE_NAMESPACE = "http://schemas.microsoft.com/3dmanufacturing/core/2015/02";
 const MATERIAL_NAMESPACE = "http://schemas.microsoft.com/3dmanufacturing/material/2015/02";
 const MODEL_RELATIONSHIP = "http://schemas.microsoft.com/3dmanufacturing/2013/01/3dmodel";
+const THUMBNAIL_PATH = "Metadata/thumbnail.png";
+const THUMBNAIL_RELATIONSHIP = "http://schemas.openxmlformats.org/package/2006/relationships/metadata/thumbnail";
 const DEFAULT_COLOR = "#D97813";
 
-const CONTENT_TYPES = `<?xml version="1.0" encoding="UTF-8"?>
+// The package picture (3MF Core, "Package thumbnail"), as PrusaSlicer writes it: file browsers and slicers show it.
+const contentTypes = (thumbnail: boolean) => `<?xml version="1.0" encoding="UTF-8"?>
 <Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">
   <Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>
   <Default Extension="model" ContentType="application/vnd.ms-package.3dmanufacturing-3dmodel+xml"/>
-</Types>
+${thumbnail ? '  <Default Extension="png" ContentType="image/png"/>\n' : ""}</Types>
 `;
 
-const ROOT_RELATIONSHIPS = `<?xml version="1.0" encoding="UTF-8"?>
+const rootRelationships = (thumbnail: boolean) => `<?xml version="1.0" encoding="UTF-8"?>
 <Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
   <Relationship Target="/${MODEL_PATH}" Id="rel0" Type="${MODEL_RELATIONSHIP}"/>
-</Relationships>
+${thumbnail ? `  <Relationship Target="/${THUMBNAIL_PATH}" Id="rel1" Type="${THUMBNAIL_RELATIONSHIP}"/>\n` : ""}</Relationships>
 `;
 
 function escapeXml(value: string) {
@@ -78,23 +84,30 @@ function coordinate(value: number) {
 }
 
 /**
- * The colours are written twice, on purpose. The core `basematerials` group,
- * which each object points at, is what most programs read. Bambu Studio and
- * OrcaSlicer do not read it from files they did not write themselves; they
- * read the Materials extension's `m:colorgroup`, but only when the triangles
- * point at it, and then offer to map the colours onto filaments. So every
- * triangle names the colour group too. A program that knows neither simply
- * sees the geometry.
+ * The colours are written twice. The core `basematerials` group still lists
+ * them, but since #2332 no object or triangle points at it any more: a reader
+ * that knows only the core specification sees the geometry without colours.
+ * The colours themselves are in the Materials extension. Bambu Studio and OrcaSlicer
+ * do not read it from files they did not write themselves; they read the
+ * Materials extension's colour groups, one filament per group in the order of
+ * the groups, and give an object the filament of the group the object points
+ * at (bbs_3mf.cpp). So every colour has a `m:colorgroup` of its own, each
+ * object points at the group of its colour, and every triangle names the group
+ * of its colour too. A program that knows neither simply sees the geometry.
  *
  * OrcaSlicer and the slicers built on it do not read a colour per triangle,
- * though (#1308), so when a body has several colours, every triangle in the
- * file is also painted with its colour's filament in their own `paint_color`,
- * which PrusaSlicer 2.9 reads too, up to 15 colours, and from which Bambu
- * Studio 2.9 takes the filaments instead of asking. The filaments follow the
- * colour group's order, up to 32; past that a face is left unpainted and prints
- * with filament 1. A file without such a body stays as it was.
+ * though (#1308). So a body of more than one colour also has each triangle
+ * painted with its colour's filament in their own `paint_color`, which
+ * PrusaSlicer 2.9 reads too, up to 15 colours, and from which Bambu Studio 2.9
+ * takes the filaments instead of asking. The filaments follow the order of the
+ * colours, up to 32; past that a face is left unpainted and prints with the
+ * body's filament. A body of one colour is not painted (#2332): painted faces
+ * win over the filament chosen for the object in the slicer, and the slicer
+ * guessed the colour change inside from the painted surface instead of the
+ * bodies. The filament of its object gives it its colour (#2314), and that one
+ * the slicer lets you change.
  */
-export function exportMeshesTo3mf(meshes: readonly ThreeMfExportMesh[], metadata: ThreeMfMetadata = {}): Uint8Array {
+export function exportMeshesTo3mf(meshes: readonly ThreeMfExportBody[], metadata: ThreeMfMetadata = {}): Uint8Array {
   return zipSync(threeMfPackageFiles(meshes, metadata), THREE_MF_ZIP_OPTIONS);
 }
 
@@ -102,7 +115,7 @@ export function exportMeshesTo3mf(meshes: readonly ThreeMfExportMesh[], metadata
  * The same file, packed by fflate's workers: for a 300,000-triangle export packing took 1.3 s of
  * the page's main thread. Where those workers cannot start, it is packed here as before.
  */
-export async function exportMeshesTo3mfAsync(meshes: readonly ThreeMfExportMesh[], metadata: ThreeMfMetadata = {}): Promise<Uint8Array> {
+export async function exportMeshesTo3mfAsync(meshes: readonly ThreeMfExportBody[], metadata: ThreeMfMetadata = {}): Promise<Uint8Array> {
   const files = threeMfPackageFiles(meshes, metadata);
   try {
     return await new Promise<Uint8Array>((resolve, reject) => {
@@ -119,21 +132,35 @@ const THREE_MF_ZIP_OPTIONS = { level: 6 } as const;
  * `colorOrder`: the order the colours go into the file, and so the slicer's filaments (exportColorOrder): the order the
  * export window shows. Colours it does not name come after them, as they turn up.
  */
-export type ThreeMfMetadata = { title?: string; colorOrder?: readonly string[] };
+export type ThreeMfMetadata = { title?: string; colorOrder?: readonly string[]; /** PNG bytes of the design's picture. */ thumbnail?: Uint8Array };
 
-function threeMfPackageFiles(meshes: readonly ThreeMfExportMesh[], metadata: ThreeMfMetadata) {
-  const found = [...new Set(meshes.flatMap((mesh) => [displayColor(mesh.color), ...(mesh.faceColors ?? []).map(displayColor)]))];
+function threeMfPackageFiles(meshes: readonly ThreeMfExportBody[], metadata: ThreeMfMetadata) {
+  const bodies = meshes
+    .map((mesh) => ({ mesh, faceColors: "faceColors" in mesh ? mesh.faceColors : undefined, welded: weldExportBody(mesh) }))
+    .filter(({ welded }) => welded.faceCount > 0);
+  if (bodies.length === 0) {
+    throw new Error("3MF export needs at least one body with triangles");
+  }
+  // A body's own colour counts only where a face of it shows it: a Multicolor group colours every face with its parts'
+  // colours, and its own, hidden one became a filament of its own that nothing printed with.
+  const found = [...new Set(bodies.flatMap(({ mesh, faceColors, welded }) => {
+    const base = displayColor(mesh.color);
+    if (!faceColors?.length) return [base];
+    // Each colour once before it is normalised: a body of a million faces has a handful of colours.
+    const used = [...new Set(Array.from(welded.kept, (face) => faceColors[face] || mesh.color))].map(displayColor);
+    return used.includes(base) ? [base, ...used] : used;
+  }))];
   const ordered = [...new Set((metadata.colorOrder ?? []).map((color) => displayColor(color)))].filter((color) => found.includes(color));
   const colors = [...ordered, ...found.filter((color) => !ordered.includes(color))];
   const items: string[] = [];
-  const colorGroupId = meshes.length + 2; // after the material group (1) and the objects (2...)
-  const painted = meshes.some(({ faceColors = [] }) => faceColors.some((color) => color !== faceColors[0] && displayColor(color) !== displayColor(faceColors[0])));
-  const paints = painted ? colors.map((_, index) => paintColor(index + 1)) : [];
+  // After the material group (1) and the objects (2...): the colour groups, one per colour, in the colours' order.
+  const colorGroupId = (colorIndex: number) => bodies.length + 2 + colorIndex;
+  const paints = colors.length > 1 ? colors.map((_, index) => paintColor(index + 1)) : [];
 
   const materials = colors
     .map((color, index) => `<base name="${escapeXml(`Color ${index + 1}`)}" displaycolor="${color}"/>`)
     .join("");
-  const colorGroup = colors.map((color) => `<m:color color="${color}FF"/>`).join("");
+  const colorGroups = colors.map((color, index) => `  <m:colorgroup id="${colorGroupId(index)}"><m:color color="${color}"/></m:colorgroup>\n`).join("");
   const title = metadata.title?.trim() ? `  <metadata name="Title">${escapeXml(metadata.title.trim())}</metadata>\n` : "";
   // Written piece by piece into bytes (textChunks.ts): the model of a large mesh is not held as one text.
   const model = new TextChunks();
@@ -142,34 +169,44 @@ function threeMfPackageFiles(meshes: readonly ThreeMfExportMesh[], metadata: Thr
 ${title}  <metadata name="Application">layerling</metadata>
  <resources>
   <basematerials id="1">${materials}</basematerials>
-  <m:colorgroup id="${colorGroupId}">${colorGroup}</m:colorgroup>
-`);
+${colorGroups}`);
 
-  meshes.forEach((mesh, index) => {
-    const welded = weldMeshVertices(mesh);
-    if (welded.faces.length === 0) return;
+  bodies.forEach(({ mesh, faceColors, welded }, index) => {
     const id = index + 2; // 1 is the material group
-    const colorIndex = colors.indexOf(displayColor(mesh.color));
+    // A body whose own colour is on none of its faces points at the colour of its first face.
+    const ownIndex = colors.indexOf(displayColor(mesh.color));
+    const colorIndex = ownIndex >= 0 ? ownIndex : colors.indexOf(displayColor(faceColors?.[welded.kept[0]]));
     const name = escapeXml(mesh.name || `Body ${index + 1}`);
-    model.write(`${items.length ? "\n" : ""}  <object id="${id}" type="model" name="${name}" pid="1" pindex="${colorIndex}"><mesh><vertices>`);
-    for (const vertex of welded.vertices) {
-      const [x, y, z] = layerlingToZUp(vertex);
-      model.write(`<vertex x="${coordinate(x)}" y="${coordinate(y)}" z="${coordinate(z)}"/>`);
+    // A body without colours of its faces is all in its own: no list of a colour per triangle is made for it, which
+    // was a list of half a million entries for a large imported mesh.
+    const triangleColors = faceColors?.length ? Array.from(welded.kept.subarray(0, welded.faceCount), (sourceFace) => {
+      const faceColor = faceColors[sourceFace];
+      return faceColor ? colors.indexOf(displayColor(faceColor)) : colorIndex;
+    }) : null;
+    // Only a body of several colours is painted (#2332). One that is not prints in its object's filament: the colour its
+    // faces show, even where its own colour is another one that some other body brought into the file.
+    const painted = triangleColors ? triangleColors.some((triangleColor) => triangleColor !== triangleColors[0]) : false;
+    // A body of several colours keeps its own colour for the object only where a face of it shows that colour.
+    const objectColor = !triangleColors || !triangleColors.length ? colorIndex : triangleColors.includes(ownIndex) ? ownIndex : triangleColors[0];
+    const plainTriangle = ` pid="${colorGroupId(colorIndex)}" p1="0"/>`;
+    model.write(`${items.length ? "\n" : ""}  <object id="${id}" type="model" name="${name}" pid="${colorGroupId(objectColor)}" pindex="0"><mesh><vertices>`);
+    for (let at = 0; at < welded.vertexCount * 3; at += 3) {
+      // layerlingToZUp, without a list per point.
+      model.write(`<vertex x="${coordinate(welded.vertices[at])}" y="${coordinate(-welded.vertices[at + 2])}" z="${coordinate(welded.vertices[at + 1])}"/>`);
     }
     model.write("</vertices><triangles>");
-    welded.faces.forEach(([a, b, c], face) => {
-      const faceColor = mesh.faceColors?.[welded.kept[face]];
-      const triangleColor = faceColor ? colors.indexOf(displayColor(faceColor)) : colorIndex;
-      const paint = paints[triangleColor];
-      model.write(`<triangle v1="${a}" v2="${b}" v3="${c}" pid="${colorGroupId}" p1="${triangleColor}"${paint ? ` paint_color="${paint}"` : ""}/>`);
-    });
+    for (let face = 0; face < welded.faceCount; face += 1) {
+      if (!triangleColors) {
+        model.write(`<triangle v1="${welded.faces[face * 3]}" v2="${welded.faces[face * 3 + 1]}" v3="${welded.faces[face * 3 + 2]}"${plainTriangle}`);
+        continue;
+      }
+      const triangleColor = triangleColors[face];
+      const paint = painted ? paints[triangleColor] : undefined;
+      model.write(`<triangle v1="${welded.faces[face * 3]}" v2="${welded.faces[face * 3 + 1]}" v3="${welded.faces[face * 3 + 2]}" pid="${colorGroupId(triangleColor)}" p1="0"${paint ? ` paint_color="${paint}"` : ""}/>`);
+    }
     model.write("</triangles></mesh></object>");
     items.push(`  <item objectid="${id}"/>`);
   });
-
-  if (items.length === 0) {
-    throw new Error("3MF export needs at least one body with triangles");
-  }
 
   model.write(`
  </resources>
@@ -179,9 +216,12 @@ ${items.join("\n")}
 </model>
 `);
 
+  const thumbnail = metadata.thumbnail?.byteLength ? metadata.thumbnail : null;
   return {
-    "[Content_Types].xml": strToU8(CONTENT_TYPES),
-    "_rels/.rels": strToU8(ROOT_RELATIONSHIPS),
+    "[Content_Types].xml": strToU8(contentTypes(Boolean(thumbnail))),
+    "_rels/.rels": strToU8(rootRelationships(Boolean(thumbnail))),
     [MODEL_PATH]: model.bytes(),
+    // A PNG is packed already: stored as it is.
+    ...(thumbnail ? { [THUMBNAIL_PATH]: [thumbnail, { level: 0 }] as [Uint8Array, { level: 0 }] } : {}),
   };
 }

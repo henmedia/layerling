@@ -3,9 +3,11 @@ import manifoldModule from "manifold-3d";
 import type { WorkplaneShape } from "@/types/layerling";
 import { buildGroupedShapeFromSelection } from "@/lib/editorBooleans";
 import { boundsForShapes } from "@/lib/editorMeshCore";
-import { lidBodyUp, lidGroupBody, lidGroupBodyResized, lidGroupStretched, lidOnOtherEndOnly, lidOnTop, lidPlaceAgain, lidSitsOnTop, lidToChange, lidsAllOnTop } from "@/lib/lidGroup";
+import { isLidBox, lidBodyUnderTexture, lidBodyUp, lidGroupBody, lidGroupBodyResized, lidGroupStretched, lidOnOtherEndOnly, lidOnTop, lidPlaceAgain, lidSitsOnTop, lidToChange, lidsAllOnTop } from "@/lib/lidGroup";
 import { rememberManifoldRuntime } from "@/lib/manifoldHandle";
 import { sceneShape } from "@/lib/shapeCatalog";
+import { normalizeSurfaceTexture } from "@/lib/surfaceTexture";
+import { surfaceTexturedShape } from "@/lib/surfaceTextureShape";
 import { canonicalizeShape, resizedShapeSize, shapeDepth, shapeWidth } from "@/lib/workplaneShapes";
 
 /**
@@ -196,5 +198,74 @@ describe("which end of its body a lid sits on", () => {
     const second = lidFor(turned, "second");
     expect(lidOnTop([turned, lid, second], turned)?.id).toBe("second");
     expect(lidToChange([turned, lid, second], turned, isBox)).toBeNull();
+  });
+});
+
+/**
+ * Issue #2252: a Gridfinity bin is open at the top as it is made, not hollowed. Grouped with a lid's magnet pockets, the
+ * Lid tool must still find it in the group and change that lid, where it made a second lid beside the first.
+ */
+describe("a Gridfinity bin grouped with its lid's parts", () => {
+  const bin = (id: string, extra: Partial<WorkplaneShape> = {}) =>
+    sceneShape({ id, name: "Bin", kind: "gridfinity", color: "#4f7fa8", x: 0, z: 0, elevation: 0, width: 83.5, depth: 41.5, height: 25.4, gridfinityType: "bin", gridfinityLip: true, ...extra });
+
+  it("is taken as the box by the Lid tool, a baseplate and a hole are not", () => {
+    expect(isLidBox(bin("b"))).toBe(true);
+    expect(isLidBox(bin("t", { gridfinityType: "tray" }))).toBe(true);
+    expect(isLidBox(bin("p", { gridfinityType: "baseplate" }))).toBe(false);
+    expect(isLidBox(bin("h", { hole: true }))).toBe(false);
+    expect(isLidBox(part("plain", "Box", 0, 0, 10, 10, 10))).toBe(false);
+  });
+
+  it("gets its lid changed instead of a second one", async () => {
+    const built = await buildGroupedShapeFromSelection([
+      bin("bin"),
+      part("pocket", "Magnet pocket 1", -37.4, 16.4, 6.2, 6.2, 3.2, 23.2, { hole: true }),
+    ], 2_000_000);
+    if (!built.group) throw new Error("no group");
+    const group = canonicalizeShape({ ...built.group, groupOperation: "group", name: "Bin" });
+    const lid = { ...part("lid", "Bin lid", 93.5, 0, 83.5, 41.5, 7), lidFor: { body: group.id, options: {}, up: lidBodyUp(group) } };
+    const change = lidToChange([group, lid], group);
+    expect(change?.lid.id).toBe("lid");
+    // The bin itself, under the group's id and name, where it stands: the lid is made again for it.
+    expect(change?.bare).toMatchObject({ id: group.id, name: "Bin", kind: "gridfinity", gridfinityType: "bin" });
+    expect([change!.bare.x, change!.bare.z, change!.bare.elevation ?? 0]).toEqual([expect.closeTo(0, 3), expect.closeTo(0, 3), expect.closeTo(0, 3)]);
+    expect(shapeWidth(change!.bare)).toBeCloseTo(83.5, 3);
+    // Hollow and a resize keep to hollowed boxes: they find no box in the group.
+    expect(lidGroupBody(group)).toBeNull();
+  });
+});
+
+/**
+ * A box with a hinged lid that was textured afterwards (Discussion #2281): the texture made one mesh of the box and the
+ * hinge's knuckles, so the box under the texture is what the lid is changed on - not the textured mesh, whose knuckles and
+ * relief left no straight wall for a hinge.
+ */
+describe("the lid of a textured box", () => {
+  const textured = (body: WorkplaneShape) =>
+    surfaceTexturedShape(body, [0, 0, 0, 10, 0, 0, 0, 10, 0], normalizeSurfaceTexture({ pattern: "honeycomb" }))!;
+
+  it("is changed on the box under the texture, under the textured body's id", async () => {
+    const group = await lidGroup();
+    const lid = { ...part("lid", "Box lid", 320, 50, 100, 70, 3), lidFor: { body: group.id, options: {}, up: lidBodyUp(group) } };
+    const body = textured(group);
+    expect(body.groupedShapes).toBeUndefined();
+    const plain = lidBodyUnderTexture(body);
+    expect(plain.id).toBe(body.id);
+    expect(plain.surfaceTexture).toBeUndefined();
+    expect(plain.groupedShapes?.length).toBe(3);
+    const change = lidToChange([body, lid], plain, isBox);
+    expect(change?.lid.id).toBe("lid");
+    // The box alone, without the knuckles: the lid and its hinge are made again for it.
+    expect(change?.bare).toMatchObject({ id: body.id, name: "Box" });
+    expect(change?.bare.groupedShapes).toBeUndefined();
+    expect(shapeDepth(change!.bare)).toBeCloseTo(70, 3);
+  });
+
+  it("leaves a body without a texture, or one whose texture cannot be changed, as it is", async () => {
+    const group = await lidGroup();
+    expect(lidBodyUnderTexture(group)).toBe(group);
+    const locked = { ...textured(group), locked: true };
+    expect(lidBodyUnderTexture(locked)).toBe(locked);
   });
 });

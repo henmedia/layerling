@@ -109,6 +109,8 @@ function readPairs(text: string): Pair[] {
     const code = Number.parseInt(lines[index].trim(), 10);
     if (!Number.isFinite(code)) throw new DxfImportError("unreadable", "The DXF file could not be read");
     pairs.push([code, lines[index + 1].trim()]);
+    // What follows the end mark (blank lines, say) is not part of the drawing (Antigravity round 25).
+    if (code === 0 && pairs[pairs.length - 1][1] === "EOF") break;
   }
   return pairs;
 }
@@ -369,6 +371,8 @@ type Collected = { loops: Piece[][]; open: Piece[][]; skipped: Record<string, nu
 
 const tooComplex = () => new DxfImportError("tooComplex", "The DXF has too many lines and curves for a sketch");
 
+const WCS_TYPES = new Set(["LINE", "ELLIPSE", "SPLINE"]);
+
 const OUTLINE_TYPES = new Set(["LINE", "ARC", "CIRCLE", "ELLIPSE", "LWPOLYLINE", "POLYLINE", "SPLINE", "INSERT"]);
 
 function transformPiece(matrix: Matrix, piece: Piece): Piece {
@@ -397,7 +401,8 @@ function collect(drawing: Drawing, entities: readonly Entity[], matrix: Matrix, 
       skip(`${entity.type} (3D)`);
       continue;
     }
-    const place = multiply(matrix, ocs);
+    // LINE, ELLIPSE and SPLINE are written in world coordinates; only the others lie in their OCS (round 23).
+    const place = WCS_TYPES.has(entity.type) ? matrix : multiply(matrix, ocs);
     const add = (pieces: Piece[], closed: boolean) => {
       if ((out.pieces += pieces.length) > MAX_DXF_COLLECTED_PIECES) throw tooComplex();
       const placed = pieces.map((piece) => transformPiece(place, piece));
@@ -421,7 +426,9 @@ function collect(drawing: Drawing, entities: readonly Entity[], matrix: Matrix, 
         const center = point(10, 20);
         const major = point(11, 21);
         const ratio = num(first(entity, 40), 1);
-        const minor = { x: -major.y * ratio, y: major.x * ratio };
+        // The minor axis is the extrusion crossed with the major one: drawn with its extrusion down, it points the other way.
+        const turn = num(first(entity, 230), 1) < 0 ? -1 : 1;
+        const minor = { x: -major.y * ratio * turn, y: major.x * ratio * turn };
         const t0 = num(first(entity, 41), 0);
         const sweep = arcSweep(num(first(entity, 42), Math.PI * 2) - t0, 1e-12);
         const whole = Math.abs(sweep - Math.PI * 2) < 1e-9;
@@ -565,9 +572,11 @@ function joinRuns(runs: Piece[][], tolerance: number) {
     if (used[index]) continue;
     used[index] = true;
     const chain = unique[index].slice();
+    // The box round the chain grows with it: measured from scratch at each run, thousands of tiny runs took minutes.
+    const box = growExtent(emptyExtent(), chain);
     // A chain closes where it comes back to its start - but not while all of it still lies within the tolerance
     // of its start: a few tiny pieces in a row would close on themselves and take nothing round.
-    const closes = () => distance(chain[0].start, chain[chain.length - 1].end) <= tolerance && ringExtent(chain) > 2 * tolerance;
+    const closes = () => distance(chain[0].start, chain[chain.length - 1].end) <= tolerance && extentSize(box) > 2 * tolerance;
     let closed = closes();
     while (!closed) {
       const tail = chain[chain.length - 1].end;
@@ -576,7 +585,9 @@ function joinRuns(runs: Piece[][], tolerance: number) {
       used[found.run] = true;
       const next = found.atEnd ? unique[found.run].slice().reverse().map(reversed) : unique[found.run].slice();
       next[0] = { ...next[0], start: tail };
-      chain.push(...next);
+      // One by one: a run of a hundred thousand pieces handed over at once ran out of stack.
+      for (const piece of next) chain.push(piece);
+      growExtent(box, next);
       closed = closes();
     }
     if (closed) {
@@ -589,12 +600,33 @@ function joinRuns(runs: Piece[][], tolerance: number) {
   return { loops, open: left };
 }
 
+type Extent = { minX: number; maxX: number; minY: number; maxY: number };
+
+const emptyExtent = (): Extent => ({ minX: Number.POSITIVE_INFINITY, maxX: Number.NEGATIVE_INFINITY, minY: Number.POSITIVE_INFINITY, maxY: Number.NEGATIVE_INFINITY });
+
+/** The box grown round the pieces' ends and handles. Point by point: all of a long ring at once ran out of stack. */
+function growExtent(box: Extent, pieces: readonly Piece[]) {
+  const take = (point: DxfImportPoint | undefined) => {
+    if (!point) return;
+    box.minX = Math.min(box.minX, point.x);
+    box.maxX = Math.max(box.maxX, point.x);
+    box.minY = Math.min(box.minY, point.y);
+    box.maxY = Math.max(box.maxY, point.y);
+  };
+  for (const piece of pieces) {
+    take(piece.start);
+    take(piece.end);
+    take(piece.c1);
+    take(piece.c2);
+  }
+  return box;
+}
+
+const extentSize = (box: Extent) => Math.hypot(box.maxX - box.minX, box.maxY - box.minY);
+
 /** How far a ring reaches: the diagonal of the box round its ends and handles. */
 function ringExtent(ring: readonly Piece[]) {
-  const points = ring.flatMap((piece) => [piece.start, piece.end, ...(piece.c1 ? [piece.c1] : []), ...(piece.c2 ? [piece.c2] : [])]);
-  const xs = points.map((point) => point.x);
-  const ys = points.map((point) => point.y);
-  return Math.hypot(Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys));
+  return extentSize(growExtent(emptyExtent(), ring));
 }
 
 /** A ring needs three pieces to be a closed sketch outline: halve the longest until it has them. */

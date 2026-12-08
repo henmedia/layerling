@@ -191,6 +191,36 @@ describe("a name tag with text on its back", () => {
     expect((fill.min[1] + fill.max[1]) / 2).toBeGreaterThan((letters.min[1] + letters.max[1]) / 2 + 0.2);
   });
 
+  it("a single line stays exactly in the middle of the letters, made smaller where it does not fit there", () => {
+    const name = text({ text: "Timi", width: 40, depth: 10, size: 40 });
+    const parts = textLayerShapes(name, layers, [], null, null, { text: "20/438-5456", size: 4, depth: 0.8, fill: "#ffffff" });
+    const back = parts[2].textBack!;
+    expect(back.clipped).toBeUndefined();
+    const middle = (part: WorkplaneShape) => {
+      const box = partSolid(part).boundingBox();
+      return { x: (box.min[0] + box.max[0]) / 2, z: (box.min[1] + box.max[1]) / 2 };
+    };
+    expect(middle(parts[3]).x).toBeCloseTo(middle(parts[0]).x, 1);
+    expect(middle(parts[3]).z).toBeCloseTo(middle(parts[0]).z, 1);
+  });
+
+  it("the back can have a font of its own; without one it takes the tag's", () => {
+    const script = text({ text: "Name", width: 40, depth: 10, size: 40, font: "Script" });
+    const back: TagBack = { text: "plazabokor@mail.com", size: 4, depth: 0.8, fill: "#ffffff" };
+    const same = textLayerShapes(script, layers, [], null, null, back);
+    const own = textLayerShapes(script, layers, [], null, null, { ...back, ownFont: "Sans" });
+    expect(same[2].textBack?.font).toBe("Script");
+    expect(own[2].textBack?.font).toBe("Sans");
+    expect(own[2].textBack?.ownFont).toBe("Sans");
+    expect(same[2].textBack?.ownFont).toBeUndefined();
+    // Plain letters are narrower than the script, so the same line is made less small, and the fill differs.
+    expect(own[2].textBack?.fitted ?? 4).toBeGreaterThan(same[2].textBack?.fitted ?? 4);
+    expect(partSolid(own[3]).volume()).not.toBeCloseTo(partSolid(same[3]).volume(), 1);
+    // Read back from the layers as it was set, and kept by normalizeTagBack.
+    expect(textLayersOf(textLayerShapes(script, layers, [], null, null, { ...back, ownFont: "Sans" }))?.back?.ownFont).toBe("Sans");
+    expect(normalizeTagBack({ ...back, font: "Script", ownFont: "Sans" })).toMatchObject({ font: "Sans", ownFont: "Sans" });
+  });
+
   it("text too wide for the tag is made smaller until it fits, not under 2.5 mm, and the tag says how small", () => {
     const name = text({ text: "Name", width: 50, depth: 14, size: 50 });
     const mail = (size: number): TagBack => ({ text: "06 30 123 4567\nsomeone@example.com", size, depth: 0.8, fill: "#ffffff" });
@@ -278,6 +308,17 @@ describe("a name tag with text on its back", () => {
     const restored = (await importLylProject(exported)).shapes;
     const stack = textLayersOf(restored)!;
     expect(stack.back).toMatchObject({ text: BACK.text, depth: 0.8, fill: "#ffffff" });
+  });
+
+  it("a .lyl file keeps the font picked for the back", async () => {
+    const parts = textLayerShapes(text({ font: "Script" }), layers, [], null, null, { ...BACK, ownFont: "Sans" });
+    const exported = await exportLylProject({
+      projectId: "project-back-font", projectName: "Back", createdAt: 1_700_000_000_000, modifiedAt: 1_700_000_100_000,
+      shapes: parts, history: [editorHistoryEntry(parts, [])], historyIndex: 0, assets: [],
+      workspace: DEFAULT_WORKPLANE_WORKSPACE, snapGrid: DEFAULT_SNAP_GRID, placementElevation: 0,
+    });
+    const stack = textLayersOf((await importLylProject(exported)).shapes)!;
+    expect(stack.back).toMatchObject({ ownFont: "Sans", font: "Sans" });
   });
 });
 

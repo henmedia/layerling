@@ -1,0 +1,305 @@
+/*
+ * Dimensions picked by hand on the 2D drawing (forum, Lofo 628562): the button in the export window's 2D tab and
+ * the window with one view at a time to click on. Large, over the editor area, moved by its title bar and made
+ * larger or smaller from its corner, like the vase drawing window.
+ */
+.export-drawing-dimensions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  margin-top: 10px;
+}
+
+.export-drawing-dimensions .export-drawing-info-hint {
+  flex: 1 1 160px;
+}
+
+.edge-modifier-panel.drawing-dimensions-window {
+  top: calc(var(--editor-toolbar-height) + 62px);
+  left: 84px;
+  right: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: min(1040px, calc(100vw - 84px - 24px));
+  min-width: min(520px, calc(100vw - 16px));
+  max-width: calc(100vw - 16px);
+  height: calc(100dvh - var(--editor-toolbar-height) - var(--editor-footer-height) - 76px);
+  min-height: 380px;
+  max-height: calc(100dvh - var(--editor-toolbar-height) - 16px);
+  overflow: hidden;
+  resize: both;
+  z-index: 48;
+}
+
+.drawing-dimensions-window:focus {
+  outline: none;
+}
+
+.drawing-dimensions-body {
+  display: flex;
+  flex: 1;
+  gap: 12px;
+  min-height: 0;
+}
+
+.drawing-dimensions-main {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  min-height: 0;
+}
+
+.drawing-dimensions-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+}
+
+.drawing-dimensions-views {
+  flex: 1 1 280px;
+}
+
+.drawing-dimensions-orientation {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.drawing-dimensions-orientation select {
+  padding: 4px 6px;
+  border: 1px solid var(--border-strong);
+  border-radius: 6px;
+  background: var(--panel);
+  color: inherit;
+  font: inherit;
+  font-weight: 400;
+}
+
+.drawing-dimensions-hint {
+  margin: 0;
+}
+
+.drawing-dimensions-board {
+  display: flex;
+  flex: 1;
+  align-items: stretch;
+  justify-content: stretch;
+  min-height: 0;
+  border: 1px solid var(--border-strong);
+  border-radius: 8px;
+  background: #ffffff;
+  overflow: hidden;
+}
+
+.drawing-dimensions-board svg {
+  flex: 1;
+  width: 100%;
+  height: 100%;
+  cursor: crosshair;
+  touch-action: none;
+  user-select: none;
+}
+
+.drawing-dimensions-message {
+  margin: auto;
+  padding: 16px;
+  color: #5d4731;
+  font-size: 13px;
+  text-align: center;
+}
+
+/* The sheet is black on white in both themes, as it prints. */
+.drawing-dimensions-edge,
+.drawing-dimensions-hidden,
+.drawing-dimensions-centre line,
+.drawing-dimensions-line,
+.drawing-dimensions-overall,
+.drawing-dimensions-hover,
+.drawing-dimensions-rubber {
+  fill: none;
+  stroke: #1f1a14;
+  vector-effect: non-scaling-stroke;
+}
+
+.drawing-dimensions-edge {
+  stroke-width: 1.4px;
+}
+
+.drawing-dimensions-hidden {
+  stroke: #8a7d6e;
+  stroke-width: 1px;
+  stroke-dasharray: 5 3;
+}
+
+.drawing-dimensions-centre line {
+  stroke: #8a7d6e;
+  stroke-width: 0.8px;
+  stroke-dasharray: 8 3 2 3;
+}
+
+.drawing-dimensions-line {
+  stroke-width: 1px;
+}
+
+.drawing-dimensions-overall {
+  stroke: #b3a796;
+  stroke-width: 0.8px;
+}
+
+text.drawing-dimensions-overall {
+  fill: #b3a796;
+  stroke: none;
+}
+
+text.drawing-dimensions-line {
+  fill: #1f1a14;
+  stroke: none;
+}
+
+.drawing-dimensions-text {
+  font-family: Helvetica, Arial, sans-serif;
+}
+
+.drawing-dimensions-own.chosen .drawing-dimensions-line,
+.drawing-dimensions-own.preview .drawing-dimensions-line {
+  stroke: #dd7906;
+  stroke-width: 1.6px;
+}
+
+.drawing-dimensions-own.chosen text.drawing-dimensions-line,
+.drawing-dimensions-own.preview text.drawing-dimensions-line {
+  fill: #dd7906;
+  stroke: none;
+}
+
+.drawing-dimensions-snap {
+  fill: #ffffff;
+  stroke: #dd7906;
+  stroke-width: 1px;
+  vector-effect: non-scaling-stroke;
+  pointer-events: none;
+}
+
+.drawing-dimensions-hover {
+  stroke: #dd7906;
+  stroke-width: 3px;
+  pointer-events: none;
+}
+
+.drawing-dimensions-picked {
+  fill: #dd7906;
+  stroke: none;
+  pointer-events: none;
+}
+
+.drawing-dimensions-rubber {
+  stroke: #dd7906;
+  stroke-width: 1px;
+  stroke-dasharray: 4 3;
+  pointer-events: none;
+}
+
+.drawing-dimensions-list {
+  display: flex;
+  flex: 0 0 220px;
+  flex-direction: column;
+  gap: 8px;
+  min-height: 0;
+  overflow-y: auto;
+  font-size: 12px;
+}
+
+.drawing-dimensions-list ol {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.drawing-dimensions-list li {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+}
+
+.drawing-dimensions-list li.chosen {
+  border-color: var(--primary);
+}
+
+.drawing-dimensions-list li.stale {
+  opacity: 0.6;
+}
+
+.drawing-dimensions-entry {
+  display: grid;
+  flex: 1;
+  grid-template-columns: 18px minmax(0, 1fr) auto;
+  gap: 6px;
+  align-items: center;
+  min-width: 0;
+  padding: 4px 6px;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.drawing-dimensions-entry span:nth-child(2) {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.drawing-dimensions-entry span:last-child {
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+}
+
+.drawing-dimensions-remove {
+  display: inline-flex;
+  padding: 4px;
+  border: 0;
+  border-radius: 5px;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+
+.drawing-dimensions-remove:hover,
+.drawing-dimensions-entry:hover {
+  background: var(--tile-hover);
+}
+
+.drawing-dimensions-action {
+  padding: 5px 8px;
+  border: 1px solid var(--border-strong);
+  border-radius: 6px;
+  background: var(--panel);
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+@media (max-width: 760px) {
+  .drawing-dimensions-body {
+    flex-direction: column;
+  }
+
+  .drawing-dimensions-list {
+    flex: 0 0 auto;
+    max-height: 30%;
+  }
+}

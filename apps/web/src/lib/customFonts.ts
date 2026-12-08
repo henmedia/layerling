@@ -21,7 +21,7 @@ import { sha256Hex } from "@/lib/projectAssets";
  *   would make bodies that run through each other. A merged letter has straight pieces where
  *   it had curves, fine enough not to show.
  *
- * A design keeps only the letters its texts use (typefaceSubset), never the whole file.
+ * A design keeps only A to Z, a to z and the other letters its texts use (typefaceSubset), never the whole file.
  */
 
 export const CUSTOM_FONT_PREFIX = "custom:";
@@ -187,32 +187,155 @@ export function normalizeGlyphContours(contours: Contour[], runtime?: ManifoldTo
     try {
       const filled = section.area();
       if (Math.abs(filled - total) > Math.max(1e-6, total * 1e-4)) {
-        // The merged outline: manifold gives outers counter-clockwise, the typeface format wants them clockwise.
+        // The merged outline: manifold gives outers counter-clockwise and holes clockwise, the typeface
+        // format wants both the other way round. A hole left clockwise would be read as a second
+        // letter body, and the counter of an A, a or e would come out filled.
         // Slivers a hundredth of a font unit wide go; they only trouble the CAD kernel.
         const simplified = section.simplify(0.01);
         const polygons = simplified.toPolygons();
         simplified.delete();
-        return polygons
+        const loops = polygons
           .filter((polygon) => polygon.length >= 3)
           .map((polygon) => {
             const points = polygon.map(([x, y]) => ({ x, y }));
-            const ordered = signedArea(points) > 0 ? [...points].reverse() : points;
-            return { start: ordered[0], segments: ordered.slice(1).map((point) => ({ type: "L" as const, x: point.x, y: point.y })) };
+            return { points, area: signedArea(points) };
           });
+        const outers = loops.filter((loop) => loop.area > 0).map((loop) => ({ ...loop, holes: [] as Point[][] }));
+        // Each hole is written right after the outer it lies in (the smallest that holds it): three.js
+        // gives a hole to the body before it where it cannot tell, as with an island inside a counter.
+        for (const hole of loops.filter((loop) => loop.area < 0)) {
+          const home = outers
+            .filter((outer) => pointInPolygon(hole.points[0], outer.points))
+            .sort((a, b) => a.area - b.area)[0] ?? outers[0];
+          home?.holes.push(hole.points);
+        }
+        return outers.flatMap((outer) => [outer.points, ...outer.holes]).map((points) => {
+          const ordered = [...points].reverse();
+          return { start: ordered[0], segments: ordered.slice(1).map((point) => ({ type: "L" as const, x: point.x, y: point.y })) };
+        });
       }
     } finally {
       section.delete();
     }
   }
-  // Outer or hole by how many other contours hold it; an outer runs clockwise (negative area).
-  // A contour without area left over here encloses nothing and is dropped.
-  return sampled.filter((entry) => Math.abs(entry.area) > 1e-6).map((entry, index, kept) => {
-    const probe = entry.points[0];
-    const depth = kept.filter((other, otherIndex) => otherIndex !== index && Math.abs(other.area) > Math.abs(entry.area) && pointInPolygon(probe, other.points)).length;
-    const wantsClockwise = depth % 2 === 0;
-    const isClockwise = entry.area < 0;
-    return wantsClockwise === isClockwise ? entry.contour : reverseContour(entry.contour);
+  return orientedByNesting(sampled).map((entry) => entry.contour);
+}
+
+type SampledContour = { contour: Contour; points: Point[]; area: number };
+
+/**
+ * Each contour turned the way its place asks for: outer or hole by how many other contours hold it, an outer
+ * clockwise (negative area). A contour without area encloses nothing and is dropped.
+ * "Holds" goes by most of a contour's points, not by one: an ogonek or cedilla that only touches
+ * its letter starts on the letter's edge, and judged by that point alone it was taken for a hole.
+ */
+function orientedByNesting(sampled: SampledContour[]) {
+  const boxed = sampled.filter((entry) => Math.abs(entry.area) > 1e-6).map((entry) => {
+    const xs = entry.points.map((point) => point.x);
+    const ys = entry.points.map((point) => point.y);
+    return { ...entry, minX: Math.min(...xs), maxX: Math.max(...xs), minY: Math.min(...ys), maxY: Math.max(...ys) };
   });
+  return boxed.map((entry, index, kept) => {
+    const holders = kept.filter((other, otherIndex) =>
+      otherIndex !== index
+      && Math.abs(other.area) > Math.abs(entry.area)
+      && other.minX <= entry.minX && other.maxX >= entry.maxX && other.minY <= entry.minY && other.maxY >= entry.maxY
+      && entry.points.filter((point) => pointInPolygon(point, other.points)).length * 2 > entry.points.length);
+    const wantsClockwise = holders.length % 2 === 0;
+    const turned = wantsClockwise !== entry.area < 0;
+    return { contour: turned ? reverseContour(entry.contour) : entry.contour, turned, hole: !wantsClockwise, holders: holders.map((holder) => kept.indexOf(holder)), size: Math.abs(entry.area) };
+  });
+}
+
+/** The contours of a typeface outline string, or null when it is not one this module wrote. */
+function contoursFromOutline(outline: string): Contour[] | null {
+  const tokens = outline.split(" ").filter(Boolean);
+  const contours: Contour[] = [];
+  let current: Contour | null = null;
+  let at = 0;
+  const numbers = (count: number) => {
+    const values = tokens.slice(at + 1, at + 1 + count).map(Number);
+    at += 1 + count;
+    return values.length === count && values.every(Number.isFinite) ? values : null;
+  };
+  while (at < tokens.length) {
+    const command = tokens[at];
+    if (command === "m") {
+      const values = numbers(2);
+      if (!values) return null;
+      current = { start: { x: values[0], y: values[1] }, segments: [] };
+      contours.push(current);
+    } else if (!current) {
+      return null;
+    } else if (command === "l") {
+      const values = numbers(2);
+      if (!values) return null;
+      current.segments.push({ type: "L", x: values[0], y: values[1] });
+    } else if (command === "q") {
+      const values = numbers(4);
+      if (!values) return null;
+      current.segments.push({ type: "Q", x: values[0], y: values[1], x1: values[2], y1: values[3] });
+    } else if (command === "b") {
+      const values = numbers(6);
+      if (!values) return null;
+      current.segments.push({ type: "C", x: values[0], y: values[1], x1: values[2], y1: values[3], x2: values[4], y2: values[5] });
+    } else {
+      return null;
+    }
+  }
+  return contours;
+}
+
+/** Set on a typeface whose outlines are known to be turned right; one without it is looked through once. */
+const OUTLINES_CHECKED = 2;
+
+/**
+ * A typeface read by an earlier version, put right. Two faults went into the stored outlines then: the counters
+ * of a merged letter ran the same way round as its body and came out filled (A, B, O, a, e in a font whose strokes
+ * overlap), and a mark that only touches its letter (the ogonek of a-ogonek) was written as a hole and vanished.
+ * The original file is not kept, so the stored outlines are turned as their nesting asks; a glyph that is right
+ * stays untouched. Returns the same object when nothing was to do.
+ */
+export function repairedTypefaceData(data: FontData): FontData {
+  const marked = data as FontData & { outlinesChecked?: number };
+  if (marked.outlinesChecked === OUTLINES_CHECKED) return data;
+  const glyphs: Record<string, TypefaceGlyph> = {};
+  for (const [character, glyph] of Object.entries(data.glyphs as Record<string, TypefaceGlyph>)) {
+    glyphs[character] = glyph;
+    if (typeof glyph?.o !== "string" || !glyph.o) continue;
+    const contours = contoursFromOutline(glyph.o);
+    if (!contours || contours.length < 2) continue;
+    const sampled = contours.map((contour) => {
+      const points = sampleContour(contour);
+      return { contour, points, area: signedArea(points) };
+    });
+    // A contour without area is never written; one here means the outline came from elsewhere.
+    if (sampled.some((entry) => entry.points.length < 3 || Math.abs(entry.area) <= 1e-6)) continue;
+    const oriented = orientedByNesting(sampled);
+    if (!oriented.some((entry) => entry.turned)) continue;
+    // Each hole right after the smallest body that holds it, as a letter read now is written.
+    const bodies = oriented.map((entry, index) => ({ entry, index })).filter(({ entry }) => !entry.hole);
+    const written: Contour[] = [];
+    const placed = new Set<number>();
+    for (const body of bodies) {
+      written.push(body.entry.contour);
+      oriented.forEach((entry, index) => {
+        if (!entry.hole || placed.has(index)) return;
+        const home = entry.holders.filter((holder) => !oriented[holder].hole).sort((a, b) => oriented[a].size - oriented[b].size)[0];
+        if (home !== body.index) return;
+        written.push(entry.contour);
+        placed.add(index);
+      });
+    }
+    oriented.forEach((entry, index) => {
+      if (entry.hole && !placed.has(index)) written.push(entry.contour);
+    });
+    // three.js keeps the outline it has read on the glyph itself; a copy of it would go on drawing the old one.
+    const fresh = { ...glyph, o: outlineString(written) } as TypefaceGlyph & { _cachedOutline?: unknown };
+    delete fresh._cachedOutline;
+    glyphs[character] = fresh;
+  }
+  return { ...data, glyphs, outlinesChecked: OUTLINES_CHECKED } as FontData;
 }
 
 const round = (value: number) => String(Math.round(value * 100) / 100);
@@ -338,7 +461,45 @@ function addArabicForms(font: OpentypeFont, byCharacter: Map<number, OpentypeGly
  * decompressor this does not carry, and a collection (.ttc) holds several fonts; both are refused
  * with a reason.
  */
-export type CustomFontScript = "japanese" | "simplified" | "traditional";
+export type CustomFontScript = "japanese" | "simplified" | "traditional" | "korean";
+
+const HANGUL_FIRST = 0xac00;
+const HANGUL_COUNT = 11172;
+
+/** The Hangul syllables, U+AC00 to U+D7A3. */
+function hangulSyllables() {
+  return Array.from({ length: HANGUL_COUNT }, (_, index) => String.fromCharCode(HANGUL_FIRST + index));
+}
+
+/**
+ * How rare a Hangul syllable is, from about 0 (가, 나) to 6.5, by how rare its first consonant,
+ * vowel and final are: the 11,172 syllables do not all fit into MAX_CUSTOM_FONT_CHARACTERS, so the
+ * rarest combinations (a doubled first consonant with a rare vowel and a double final) are left out,
+ * while 한, 하, 없, 않, 읽, 왜, 괜, 됐 are kept. Null for anything else.
+ */
+export function hangulRarity(char: string): number | null {
+  const index = (char.codePointAt(0) ?? 0) - HANGUL_FIRST;
+  if (index < 0 || index >= HANGUL_COUNT) return null;
+  const first = Math.floor(index / 588);
+  const vowel = Math.floor((index % 588) / 28);
+  const final = index % 28;
+  // ㄲ ㄸ ㅃ ㅆ ㅉ ㅋ
+  const firstRarity = [1, 4, 8, 10, 13, 15].includes(first) ? 0.7 : 0;
+  // ㅏ ㅓ ㅗ ㅜ ㅡ ㅣ, then ㅐ ㅔ ㅕ, the rarest ㅒ ㅙ ㅞ, the rest between.
+  const vowelRarity = [0, 4, 8, 13, 18, 20].includes(vowel) ? 0 : [1, 5, 6].includes(vowel) ? 0.3 : [3, 10, 15].includes(vowel) ? 2 : 1;
+  // None; ㄱ ㄴ ㄹ ㅇ; ㅁ ㅂ ㅅ ㅆ; ㄷ ㅈ ㅊ ㅌ ㅍ ㅎ and the common double finals ㄶ ㄺ ㄻ ㄼ ㅀ ㅄ; ㄲ ㅋ; the rest.
+  const finalRarity = final === 0 ? 0
+    : [1, 4, 8, 21].includes(final) ? 1
+      : [16, 17, 19, 20].includes(final) ? 1.5
+        : [6, 7, 9, 10, 11, 15, 18, 22, 23, 25, 26, 27].includes(final) ? 2.5
+          : [2, 24].includes(final) ? 2.8 : 3.5;
+  return firstRarity + vowelRarity + finalRarity;
+}
+
+/** Arabic letters and the forms addArabicForms makes for them (#294): kept ahead of rarer characters. */
+function isArabicCode(code: number) {
+  return (code >= 0x0600 && code <= 0x06ff) || (code >= 0x0750 && code <= 0x077f) || (code >= 0xfb50 && code <= 0xfdff) || (code >= 0xfe70 && code <= 0xfeff);
+}
 
 /** The share of `characters` a font has. */
 function coverage(has: ReadonlySet<string>, characters: Iterable<string>) {
@@ -367,7 +528,10 @@ export function customFontScript(has: ReadonlySet<string>, language = typeof nav
   const traditionalOnly = [...big5.level1].filter((char) => !japanese.has(char) && !gbAll.has(char));
   const simplified = coverage(has, simplifiedOnly) >= 0.8;
   const traditional = coverage(has, traditionalOnly) >= 0.8;
+  const korean = coverage(has, hangulSyllables()) >= 0.8;
   const lang = language.toLowerCase();
+  // A Korean font has the Hangul syllables; a pan-CJK one with them too goes by the browser's language.
+  if (korean && (lang.startsWith("ko") || (!simplified && !traditional))) return "korean";
   if (simplified && traditional) {
     if (lang.startsWith("ja")) return "japanese";
     return /^zh-(tw|hk|mo|hant)/.test(lang) ? "traditional" : "simplified";
@@ -392,14 +556,30 @@ export function customFontRanks(has: ReadonlySet<string>, language?: string): (c
   for (let code = 0xa0; code <= 0xff; code++) latin.push(String.fromCharCode(code));
   const gb = gb2312Characters();
   const big5 = big5Characters();
-  if (script === "simplified") tiers.push([...latin, ...gb.symbols, ...gb.level1], gb.level2, japaneseCommon, big5.level1);
-  else if (script === "traditional") tiers.push([...latin, ...gb.symbols, ...big5.level1], japaneseCommon, big5.level2, gb.level1);
-  else tiers.push(japaneseCommon, level2JapaneseCharacters());
+  // Arabic letters with the forms made for them: in a large font they came after the CJK block by code point and were cut off.
+  const arabic = has.has("\u0627") ? [...has].filter((char) => isArabicCode(char.codePointAt(0) ?? 0)) : [];
+  let hangulTier = -1;
+  if (script === "simplified") tiers.push([...latin, ...gb.symbols, ...gb.level1], arabic, gb.level2, japaneseCommon, big5.level1);
+  else if (script === "traditional") tiers.push([...latin, ...gb.symbols, ...big5.level1], arabic, japaneseCommon, big5.level2, gb.level1);
+  else if (script === "korean") {
+    const jamo: string[] = [];
+    for (let code = 0x3131; code <= 0x318e; code++) jamo.push(String.fromCharCode(code));
+    for (let code = 0x3000; code <= 0x303f; code++) jamo.push(String.fromCharCode(code));
+    tiers.push([...latin, ...jamo], arabic);
+    // The syllables come next, the common ones first (hangulRarity); hanja after them.
+    hangulTier = tiers.length;
+    tiers.push([]);
+  } else tiers.push(japaneseCommon, arabic, level2JapaneseCharacters());
   const rankOf = new Map<string, number>();
   tiers.forEach((tier, index) => {
     for (const char of tier) if (!rankOf.has(char)) rankOf.set(char, index);
   });
-  return (char) => rankOf.get(char) ?? tiers.length;
+  return (char) => {
+    const known = rankOf.get(char);
+    if (known !== undefined) return known;
+    const rarity = hangulTier >= 0 ? hangulRarity(char) : null;
+    return rarity !== null ? hangulTier + rarity / 10 : tiers.length;
+  };
 }
 
 export async function typefaceFromFontFile(bytes: ArrayBuffer, fileName: string, runtime?: ManifoldToplevel): Promise<CustomTypeface> {
@@ -452,6 +632,7 @@ export async function typefaceFromFontFile(bytes: ArrayBuffer, fileName: string,
     boundingBox: head ? { xMin: head.xMin, yMin: head.yMin, xMax: head.xMax, yMax: head.yMax } : { xMin: 0, yMin: font.descender, xMax: resolution, yMax: font.ascender },
     resolution,
     original_font_information: { format: 0, fullName: name },
+    outlinesChecked: OUTLINES_CHECKED,
   } as unknown as FontData;
   return { id: await customFontId(bytes), name, data };
 }

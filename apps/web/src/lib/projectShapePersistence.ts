@@ -1,4 +1,5 @@
-import { immutableResourceFingerprint, type EditorHistoryEntry } from "@/lib/editorHistory";
+import type { EditorHistoryEntry } from "@/lib/editorHistory";
+import { immutableResourceFingerprint } from "@/lib/resourceSignature";
 import type { WorkplaneShape } from "@/types/layerling";
 
 export type ImportedMeshResource = NonNullable<WorkplaneShape["importedMesh"]>;
@@ -37,6 +38,21 @@ export function idleStoredProjectIds(
   is: { active: string | null; saving: (id: string) => boolean; unsaved: (id: string) => boolean; stored: (id: string) => boolean },
 ): string[] {
   return ids.filter((id) => id !== is.active && !is.saving(id) && !is.unsaved(id) && is.stored(id));
+}
+
+/**
+ * Settles once no save of this design is writing any more: the one on its way, and any that was queued behind it in
+ * the meantime. Removing a design from the browser waits for this, or a save still writing would bring it back
+ * (page.tsx keeps the queue's newest save per design and takes the entry away when that one is through).
+ */
+export async function settledProjectSaves(queues: Readonly<Record<string, Promise<unknown> | undefined>>, projectId: string): Promise<void> {
+  for (;;) {
+    const pending = queues[projectId];
+    if (!pending) return;
+    await pending.catch(() => undefined);
+    const now = queues[projectId];
+    if (!now || now === pending) return;
+  }
 }
 
 type CompactProjectShapeState = {

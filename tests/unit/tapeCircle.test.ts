@@ -12,8 +12,12 @@ import {
   resizedRoundEdge,
   pointAcrossCircle,
   pointOnCircle,
+  roundArcsOfEdgePath,
   roundEdgeMeasure,
 } from "@/lib/tapeCircle";
+import { createSlotGeometry } from "@/lib/slotGeometry";
+import { fastEdgesGeometry } from "@/lib/fastEdgesGeometry";
+import { chainTapeLineSegments } from "@/components/workplane/viewportTape";
 
 /** A ring of `count` points on a circle, as a display edge has them; `closed` repeats the first point at the end. */
 function ring(center: THREE.Vector3, radius: number, count: number, closed = true, normal = new THREE.Vector3(0, 1, 0), span = Math.PI * 2) {
@@ -258,5 +262,84 @@ describe("a measured round edge whose body made it wider or narrower (Discussion
     expect(resizedRoundEdge(old, [ring(middle, 2.1, 48, true, new THREE.Vector3(1, 1, 0))])).toBeNull();
     expect(resizedRoundEdge(old, [])).toBeNull();
     expect(resizedRoundEdge(ring(middle, 2, 24, false, new THREE.Vector3(0, 1, 0), Math.PI), [ring(middle, 2.1, 48)])).toBeNull();
+  });
+});
+
+describe("the round stretches of an edge, for Point to point (Discussion #2497)", () => {
+  /** The outline of a capsule seen from above, at height 10: two half circles joined by straight sides, closed. */
+  const capsuleOutline = (half: number, radius: number, steps: number, smallRadius = radius) => {
+    const points: THREE.Vector3[] = [new THREE.Vector3(-half, 10, -smallRadius)];
+    for (let step = 0; step <= steps; step += 1) {
+      const angle = -Math.PI / 2 + (step / steps) * Math.PI;
+      points.push(new THREE.Vector3(half + Math.cos(angle) * radius, 10, Math.sin(angle) * radius));
+    }
+    for (let step = 0; step <= steps; step += 1) {
+      const angle = Math.PI / 2 + (step / steps) * Math.PI;
+      points.push(new THREE.Vector3(-half + Math.cos(angle) * smallRadius, 10, Math.sin(angle) * smallRadius));
+    }
+    return points;
+  };
+
+  it("finds the middle of each end of a capsule", () => {
+    const arcs = roundArcsOfEdgePath(capsuleOutline(10, 10, 24));
+    expect(arcs).toHaveLength(2);
+    const centres = arcs.map((arc) => arc.center.x).sort((a, b) => a - b);
+    expect(centres[0]).toBeCloseTo(-10, 4);
+    expect(centres[1]).toBeCloseTo(10, 4);
+    arcs.forEach((arc) => {
+      expect(arc.center.y).toBeCloseTo(10, 4);
+      expect(arc.center.z).toBeCloseTo(0, 4);
+      expect(arc.radius).toBeCloseTo(10, 4);
+    });
+  });
+
+  it("finds both ends where they are of unequal size", () => {
+    const arcs = roundArcsOfEdgePath(capsuleOutline(10, 10, 24, 4));
+    expect(arcs.map((arc) => Math.round(arc.radius * 1000) / 1000).sort((a, b) => a - b)).toEqual([4, 10]);
+  });
+
+  it("finds no arc in a rectangle or a hexagon, whose corners lie on a circle too", () => {
+    const rectangle = [[-5, -3], [5, -3], [5, 3], [-5, 3], [-5, -3]].map(([x, z]) => new THREE.Vector3(x, 0, z));
+    expect(roundArcsOfEdgePath(rectangle)).toEqual([]);
+    expect(roundArcsOfEdgePath(ring(new THREE.Vector3(), 5, 6))).toEqual([]);
+    expect(roundArcsOfEdgePath([new THREE.Vector3(0, 0, 0), new THREE.Vector3(1, 0, 0), new THREE.Vector3(2, 0, 0), new THREE.Vector3(3, 0, 0)])).toEqual([]);
+  });
+
+  it("finds each end once, wherever a closed outline begins (Antigravity on #2497)", () => {
+    for (const steps of [4, 6, 12]) {
+      const ring = capsuleOutline(10, 10, steps);
+      for (let start = 0; start < ring.length; start += 1) {
+        const turned = [...ring.slice(start), ...ring.slice(0, start)];
+        turned.push(turned[0].clone());
+        const centres = roundArcsOfEdgePath(turned).map((arc) => Math.round(arc.center.x)).sort((a, b) => a - b);
+        expect(centres, `steps ${steps}, start ${start}`).toEqual([-10, 10]);
+      }
+    }
+  });
+
+  it("finds the ends of coarse capsules from their drawn edges", () => {
+    for (const sides of [8, 10, 12, 16, 18, 24, 48]) {
+      const geometry = createSlotGeometry({ width: 40, depth: 20, height: 10, sides });
+      const edges = fastEdgesGeometry(geometry, 25).getAttribute("position");
+      const segments: Array<[THREE.Vector3, THREE.Vector3]> = [];
+      for (let index = 0; index + 1 < edges.count; index += 2) {
+        segments.push([new THREE.Vector3().fromBufferAttribute(edges, index), new THREE.Vector3().fromBufferAttribute(edges, index + 1)]);
+      }
+      const arcs = chainTapeLineSegments(segments, 47).flatMap((path) => (roundEdgeMeasure(path)?.full ? [] : roundArcsOfEdgePath(path)));
+      // Two ends, at the top and at the bottom.
+      expect(arcs, `sides ${sides}`).toHaveLength(4);
+      arcs.forEach((arc) => {
+        expect(Math.abs(arc.center.x)).toBeCloseTo(10, 3);
+        expect(arc.center.z).toBeCloseTo(0, 3);
+      });
+    }
+  });
+
+  it("finds a tilted arc far from the origin", () => {
+    const normal = new THREE.Vector3(0.3, 1, 0.4).normalize();
+    const centre = new THREE.Vector3(120, 30, -80);
+    const arcs = roundArcsOfEdgePath(ring(centre, 6, 9, false, normal, Math.PI / 2));
+    expect(arcs).toHaveLength(1);
+    expect(arcs[0].center.distanceTo(centre)).toBeLessThan(1e-4);
   });
 });

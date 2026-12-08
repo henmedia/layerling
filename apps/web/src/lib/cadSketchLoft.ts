@@ -132,7 +132,7 @@ type Corner = { x: number; z: number };
 /** The corners of an outline made only of straight pieces, in the order it runs, or null where it has a curve. */
 function straightCorners(path: OrderedCadSketchPath | undefined): Corner[] | null {
   if (!path || !path.closed || path.steps.length < 3) return null;
-  if (path.steps.some(({ segment, from, to }) => segment.kind !== "line" || from.handleOut || to.handleIn)) return null;
+  if (path.steps.some(({ segment, from, to }) => (segment.kind ?? "line") !== "line" || from.handleOut || to.handleIn)) return null;
   return path.steps.map(({ from }) => ({ x: from.x, z: from.z }));
 }
 
@@ -165,34 +165,183 @@ function cornerAt(corners: readonly Corner[], shares: readonly number[], share: 
 /** Two corners closer than this share of the outline's length are one. */
 const SAME_SHARE = 1e-3;
 
+/** The corners of a sketch's outline where its body stands, seen from above. */
+function placedCorners(corners: readonly Corner[], matrix: readonly number[]): Corner[] {
+  return corners.map((corner) => ({
+    x: matrix[0] * corner.x + matrix[2] * corner.z + matrix[3],
+    z: matrix[8] * corner.x + matrix[10] * corner.z + matrix[11],
+  }));
+}
+
+function signedArea(corners: readonly Corner[]) {
+  let sum = 0;
+  for (let index = 0; index < corners.length; index += 1) {
+    const next = corners[(index + 1) % corners.length];
+    sum += corners[index].x * next.z - next.x * corners[index].z;
+  }
+  return sum / 2;
+}
+
+/** Even steps tried as the upper outline's start besides those that bring a corner over a corner. */
+const SHIFT_STEPS = 64;
+/** With more pairs of corners than this, only the upper outline's own corners and the even steps are tried. */
+const SHIFT_PAIRS = 4096;
+
+/**
+ * How far along the upper outline the point lies that belongs over the start of the lower one. Each outline starts
+ * where it was drawn, and turned or mirrored that is somewhere else; joined start to start the walls then run askew
+ * and the body is the thinner for it. The start is the one whose walls run straightest: the section halfway up is
+ * the largest then (its area tells the volume of straight walls exactly, whatever lies between the outlines' middles).
+ * Tried are the starts that bring a corner over a corner, and even steps between; of equally good ones the nearest
+ * to the upper outline's own start wins, so outlines that already start together stay as they are.
+ */
+function bestUpperShift(lower: readonly Corner[], lowerShares: readonly number[], upper: readonly Corner[], upperShares: readonly number[]) {
+  const candidates = new Set<number>([0]);
+  for (let index = 1; index < SHIFT_STEPS; index += 1) candidates.add(index / SHIFT_STEPS);
+  for (const share of upperShares) candidates.add(share);
+  if (lowerShares.length * upperShares.length <= SHIFT_PAIRS) {
+    for (const up of upperShares) for (const low of lowerShares) candidates.add((((up - low) % 1) + 1) % 1);
+  }
+  const lowerAt = lowerShares.map((share, index) => ({ share, point: lower[index] }));
+  // Twice the part of the middle section's area that depends on the start: the lower outline's pieces against the upper one's.
+  const between = (shift: number) => {
+    const stops = [
+      ...lowerAt.map(({ share, point }) => ({ share, low: point, up: cornerAt(upper, upperShares, (share + shift) % 1) })),
+      ...upperShares.map((own, index) => {
+        const share = (((own - shift) % 1) + 1) % 1;
+        return { share, low: cornerAt(lower, lowerShares, share), up: upper[index] };
+      }),
+    ].sort((a, b) => a.share - b.share);
+    let sum = 0;
+    for (let index = 0; index < stops.length; index += 1) {
+      const here = stops[index];
+      const next = stops[(index + 1) % stops.length];
+      sum += here.low.x * next.up.z - next.up.x * here.low.z + here.up.x * next.low.z - next.low.x * here.up.z;
+    }
+    return sum;
+  };
+  const same = 1e-9 * Math.max(1e-9, Math.sqrt(Math.abs(signedArea(lower) * signedArea(upper))));
+  const fromStart = (shift: number) => Math.min(shift, 1 - shift);
+  let bestShift = 0;
+  let best = Number.NEGATIVE_INFINITY;
+  for (const shift of [...candidates].sort((a, b) => fromStart(a) - fromStart(b))) {
+    const value = between(shift);
+    if (value > best + same) {
+      best = value;
+      bestShift = shift;
+    }
+  }
+  return bestShift;
+}
+
 /**
  * The two outlines as wires with the same number of straight pieces, each piece running to its partner. The kernel
  * joins the pieces of two outlines one to one in the order they come, so outlines with a different number of corners
  * (ten against eight, say) loft crosswise or not at all. Every corner of either outline therefore gets a partner on
- * the other, at the same share of the way along it. Null where an outline has a curve or the counts already match:
+ * the other, at the same share of the way along it. The shares are counted where the bodies stand: both outlines run
+ * the same way round there, also when one is mirrored or was drawn the other way, and the upper one starts over the
+ * start of the lower one, also when it is turned. Null where an outline has a curve or the counts already match:
  * those are lofted as they are.
  */
-function matchedWires(cad: OcctKernel, lower: OrderedCadSketchPath | undefined, upper: OrderedCadSketchPath | undefined): [ShapeHandle, ShapeHandle] | null {
-  const lowerCorners = straightCorners(lower);
-  const upperCorners = straightCorners(upper);
-  if (!lowerCorners || !upperCorners || lowerCorners.length === upperCorners.length) return null;
+function matchedWires(
+  cad: OcctKernel,
+  lower: OrderedCadSketchPath | undefined,
+  lowerMatrix: readonly number[],
+  upper: OrderedCadSketchPath | undefined,
+  upperMatrix: readonly number[],
+): [ShapeHandle, ShapeHandle] | null {
+  const lowerDrawn = straightCorners(lower);
+  const upperDrawn = straightCorners(upper);
+  if (!lowerDrawn || !upperDrawn || lowerDrawn.length === upperDrawn.length) return null;
+  const lowerCorners = placedCorners(lowerDrawn, lowerMatrix);
+  const upperCorners = placedCorners(upperDrawn, upperMatrix);
+  if (signedArea(lowerCorners) < 0) lowerCorners.reverse();
+  if (signedArea(upperCorners) < 0) upperCorners.reverse();
   const lowerShares = cornerShares(lowerCorners);
-  const upperShares = cornerShares(upperCorners);
+  const upperOwnShares = cornerShares(upperCorners);
+  const shift = bestUpperShift(lowerCorners, lowerShares, upperCorners, upperOwnShares);
+  const upperShares = upperOwnShares.map((share) => (((share - shift) % 1) + 1) % 1);
   const shares: number[] = [];
   for (const share of [...lowerShares, ...upperShares].sort((a, b) => a - b)) {
     if (shares.length === 0 || share - shares[shares.length - 1] > SAME_SHARE) shares.push(share);
   }
-  const wireOf = (corners: Corner[], own: number[]) => {
-    const points = shares.map((share) => {
-      const index = own.findIndex((value) => Math.abs(value - share) <= SAME_SHARE);
-      return index >= 0 ? corners[index] : cornerAt(corners, own, share);
+  // The last share and the first are neighbours too, round the start.
+  if (shares.length > 1 && 1 - shares[shares.length - 1] + shares[0] <= SAME_SHARE) shares.pop();
+  const pointsOf = (corners: Corner[], matching: number[], own: number[], start: number) => {
+    // A corner goes to one share only. Two shares that lie closer than SAME_SHARE on either side of it (a tiny bevel
+    // on the other outline) both took it, and the piece between them had no length; the second one now gets the
+    // point at its own share, a little further along.
+    const taken = new Set<number>();
+    return shares.map((share) => {
+      const index = matching.findIndex((value, at) => {
+        if (taken.has(at)) return false;
+        const apart = Math.abs(value - share);
+        return Math.min(apart, 1 - apart) <= SAME_SHARE;
+      });
+      if (index < 0) return cornerAt(corners, own, (share + start) % 1);
+      taken.add(index);
+      return corners[index];
     });
-    return cad.makeWire(points.map((point, index) => {
-      const next = points[(index + 1) % points.length];
-      return cad.makeLineEdge({ x: point.x, y: 0, z: point.z }, { x: next.x, y: 0, z: next.z });
-    }));
   };
-  return [wireOf(lowerCorners, lowerShares), wireOf(upperCorners, upperShares)];
+  const lowerPoints = pointsOf(lowerCorners, lowerShares, lowerShares, 0);
+  const upperPoints = pointsOf(upperCorners, upperShares, upperOwnShares, shift);
+  const first = keptStart(lowerPoints, upperPoints);
+  const wireOf = (points: Corner[], y: number) => {
+    const edges = points.map((_, index) => {
+      const point = points[(first + index) % points.length];
+      const next = points[(first + index + 1) % points.length];
+      return cad.makeLineEdge({ x: point.x, y, z: point.z }, { x: next.x, y, z: next.z });
+    });
+    try {
+      return cad.makeWire(edges);
+    } finally {
+      edges.forEach((edge) => cad.release(edge));
+    }
+  };
+  return [wireOf(lowerPoints, lowerMatrix[7]), wireOf(upperPoints, upperMatrix[7])];
+}
+
+/** The middle of a closed outline's line, each piece counting by its length, as the kernel takes a wire's. */
+function lineMiddle(points: readonly Corner[]): Corner {
+  let x = 0;
+  let z = 0;
+  let total = 0;
+  points.forEach((point, index) => {
+    const next = points[(index + 1) % points.length];
+    const length = Math.hypot(next.x - point.x, next.z - point.z);
+    x += ((point.x + next.x) / 2) * length;
+    z += ((point.z + next.z) / 2) * length;
+    total += length;
+  });
+  return total > 0 ? { x: x / total, z: z / total } : { x: 0, z: 0 };
+}
+
+/**
+ * The partners to begin both wires with. The kernel does not join two closed wires from their first points: it lays
+ * the middle of one on the middle of the other and begins the second wire at its corner nearest to the first point
+ * of the first, and all the pieces after it shift along. The wires therefore begin with the partners that lie
+ * nearest to each other that way, by the widest margin over the next corner, so the kernel finds the same pair.
+ */
+function keptStart(lower: readonly Corner[], upper: readonly Corner[]) {
+  const lowerMiddle = lineMiddle(lower);
+  const upperMiddle = lineMiddle(upper);
+  const around = upper.map((point) => ({ x: point.x - upperMiddle.x, z: point.z - upperMiddle.z }));
+  let first = 0;
+  let widest = Number.NEGATIVE_INFINITY;
+  lower.forEach((point, index) => {
+    const x = point.x - lowerMiddle.x;
+    const z = point.z - lowerMiddle.z;
+    let other = Number.POSITIVE_INFINITY;
+    around.forEach((corner, at) => {
+      if (at !== index) other = Math.min(other, Math.hypot(corner.x - x, corner.z - z));
+    });
+    const margin = other - Math.hypot(around[index].x - x, around[index].z - z);
+    if (margin > widest + 1e-9) {
+      widest = margin;
+      first = index;
+    }
+  });
+  return first;
 }
 
 /** The directions, seen from the middle of a wire, in which its corners (the ends of its pieces) lie, in radians. */
@@ -299,8 +448,8 @@ export function buildSketchLoftSolid(cad: OcctKernel, bottom: SketchLoftSection,
   const upper = { outer: placed(cad, upperLoops.outer, upperMatrix), holes: upperLoops.holes.map((hole) => placed(cad, hole, upperMatrix)) };
   // Outlines with a different number of corners get partners for each other's corners first.
   const wiresOf = (a: Loop, b: Loop): [ShapeHandle, ShapeHandle] => {
-    const matched = matchedWires(cad, a.path, b.path);
-    return matched ? [cad.transform(matched[0], lowerMatrix), cad.transform(matched[1], upperMatrix)] : matchedByDirection(cad, a.wire, b.wire);
+    // Built where the bodies stand, so these need no placing.
+    return matchedWires(cad, a.path, lowerMatrix, b.path, upperMatrix) ?? matchedByDirection(cad, a.wire, b.wire);
   };
   let result = loftedSolid(cad, ...wiresOf(lower.outer, upper.outer));
   for (const [hole, partner] of pairedHoles(lower.holes, upper.holes)) {

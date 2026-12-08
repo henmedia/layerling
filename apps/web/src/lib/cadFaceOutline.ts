@@ -1,4 +1,5 @@
 import type { OcctKernel, ShapeHandle } from "occt-wasm";
+import { isKernelMemoryFault } from "@/lib/kernelFault";
 
 /*
  * A flat face whose mesh covers more than its outline (#740). A fillet at a size the thinnest part of
@@ -148,7 +149,9 @@ function planeFaceStrays(cad: OcctKernel, faces: ShapeHandle[]) {
     let outline: V3[] | null;
     try {
       outline = straightOutline(cad, face);
-    } catch {
+    } catch (error) {
+      // A kernel whose memory broke reaches the worker, which starts a fresh one (Antigravity).
+      if (isKernelMemoryFault(error)) throw error;
       continue;
     }
     if (!outline || outline.length < 5) continue;
@@ -156,7 +159,9 @@ function planeFaceStrays(cad: OcctKernel, faces: ShapeHandle[]) {
     let covered: number;
     try {
       covered = meshArea(cad, face);
-    } catch {
+    } catch (error) {
+      // A kernel whose memory broke reaches the worker, which starts a fresh one (Antigravity).
+      if (isKernelMemoryFault(error)) throw error;
       continue;
     }
     if (Math.abs(covered - expected) > Math.max(MIN_AREA_DIFFERENCE, expected * AREA_TOLERANCE)) return true;

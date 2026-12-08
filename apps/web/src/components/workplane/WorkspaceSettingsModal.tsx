@@ -6,6 +6,8 @@ import type { GuideSection } from "@/lib/guideLinks";
 import { MAX_OVERHANG_ANGLE, MIN_OVERHANG_ANGLE } from "@/lib/overhangLimits";
 import { ArchiveRestore, ArrowDownWideNarrow, Box as BoxIcon, ChevronDown, ChevronUp, Download, GripVertical, Grid3X3, History, MousePointer2, Palette, PanelTop, Plus, RotateCcw, Ruler, Search, Trash2, X, type LucideIcon } from "lucide-react";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { useModalDialog } from "@/lib/useModalDialog";
+import { isSaveShortcut } from "@/lib/keyPressed";
 import { useSettingsSearch } from "@/lib/useSettingsSearch";
 import { useMovablePanel } from "@/lib/useMovablePanel";
 import { SpaceMouseSetting } from "@/components/workplane/SpaceMouseSetting";
@@ -23,6 +25,8 @@ import { useToolbarSize } from "@/lib/useToolbarSize";
 import { useSimpleMode } from "@/lib/useSimpleMode";
 import { useShapeColors } from "@/lib/useShapeColors";
 import { setShapeColors } from "@/lib/shapeColors";
+import { confirmTabCloseOn, setConfirmTabClose } from "@/lib/confirmTabClose";
+import { useConfirmTabClose } from "@/lib/useConfirmTabClose";
 import { isSimpleModeFixed, setSimpleMode } from "@/lib/simpleMode";
 import { useViewCubePosition } from "@/lib/useViewCubePosition";
 import { useViewBars, writeViewBars } from "@/lib/viewBars";
@@ -33,6 +37,7 @@ import { torusTessellation } from "@/lib/torusTessellation";
 import { printerPresetById } from "@/lib/printBed";
 import { PRINTER_PRESETS } from "@/lib/printerPresets.generated";
 import { maxDovetailNeckWidth } from "@/lib/dovetailGeometry";
+import { DEFAULT_SKADIS_LABEL_HEIGHT, DEFAULT_SKADIS_LABEL_THICKNESS, DEFAULT_SKADIS_NOTCH_WIDTH, DEFAULT_SKADIS_NOTCH_DEPTH, MIN_SKADIS_LABEL, MAX_SKADIS_LABEL, MIN_SKADIS_LABEL_THICKNESS, MAX_SKADIS_LABEL_THICKNESS, MIN_SKADIS_NOTCH_WIDTH, MAX_SKADIS_NOTCH_WIDTH, MIN_SKADIS_NOTCH_DEPTH, MAX_SKADIS_NOTCH_DEPTH, DEFAULT_SKADIS_ARM, DEFAULT_SKADIS_ARM_THICKNESS, DEFAULT_SKADIS_FILLET, DEFAULT_SKADIS_FORK_GAP, DEFAULT_SKADIS_OPENING, DEFAULT_SKADIS_TIP, MAX_SKADIS_ARM, MAX_SKADIS_ARM_THICKNESS, MAX_SKADIS_FILLET, MAX_SKADIS_FORK_GAP, MAX_SKADIS_OPENING, MAX_SKADIS_ROUND, MAX_SKADIS_TIP, MIN_SKADIS_ARM, MIN_SKADIS_ARM_THICKNESS, MIN_SKADIS_FORK_GAP, MIN_SKADIS_OPENING } from "@/lib/skadisGeometry";
 import {
   DEFAULT_THREAD_CLEARANCE,
   DEFAULT_THREAD_BOLT_CLEARANCE,
@@ -106,6 +111,8 @@ import type { BentTubeProfile, CustomSnapGrid, GearProfile, GearType, GridSize, 
 import { DEFAULT_LOFT } from "@/lib/loftGeometry";
 import { DEFAULT_GRIDFINITY_TRAY_SIZE, normalizeGridfinityType } from "@/lib/gridfinityGeometry";
 import { selectWholeValue } from "@/lib/numberField";
+import { normalizeHexColor } from "@/lib/coloredImport";
+import { SOLID_COLORS } from "@/lib/solidColors";
 import { capturePointer } from "@/lib/pointerCapture";
 import { DEFAULT_PULLEY_BELT_WIDTH, DEFAULT_PULLEY_BORE, DEFAULT_PULLEY_FLANGE, DEFAULT_PULLEY_FLANGE_RISE, DEFAULT_PULLEY_HUB_DIAMETER, DEFAULT_PULLEY_HUB_HEIGHT, DEFAULT_PULLEY_TEETH, MAX_PULLEY_BELT_WIDTH, MAX_PULLEY_FLANGE, MAX_PULLEY_FLANGE_RISE, MAX_PULLEY_HUB_HEIGHT, MAX_PULLEY_TEETH, MIN_PULLEY_BELT_WIDTH, MIN_PULLEY_FLANGE_RISE, MIN_PULLEY_TEETH } from "@/lib/pulleyGeometry";
 import { MAX_TEXT_LENGTH } from "@/lib/textLength";
@@ -237,7 +244,7 @@ const BENT_TUBE_PROFILE_OPTIONS: Array<{ value: BentTubeProfile; label: MessageK
   { value: "octagon", label: "bentTube.profileOctagon" },
 ];
 
-type ShapeSpecialNumberKey = "steps" | "sides" | "bevel" | "segments" | "topRadius" | "baseRadius" | "teeth" | "toothSize" | "toothWidth" | "centerHoleSize" | "helixAngle" | "helixQuality" | "gearPressureAngle" | "gearBacklash" | "gearRim" | "threadDiameter" | "threadPitch" | "threadClearance" | "threadBoltClearance" | "threadAxialClearance" | "threadQuality" | "threadChamfer" | "threadHeadChamfer" | "springTurns" | "springWire" | "springInner" | "springQuality" | "topWidth" | "topDepth" | "starPoints" | "starInnerSize" | "starOuterFillet" | "starInnerFillet" | "starQuality" | "heartTipFillet" | "heartQuality" | "crescentThickness" | "crescentTipFillet" | "crescentQuality" | "honeycombCellSize" | "honeycombWallThickness" | "honeycombFrameWidth" | "dovetailNeckWidth" | "dovetailClearance" | "hingeKnuckles" | "hingePinDiameter" | "hingeLeafThickness" | "hingeClearance" | "screwHoleShaft" | "screwHoleHeadDepth" | "screwHoleAngle" | "cornerFillet" | "topBottomFillet" | "roundedBoxQuality" | "bentTubeSize" | "bentTubeWall" | "bentTubeQuality" | "knurlCount" | "knurlDepth" | "knurlAngle" | "knurlChamfer"
+type ShapeSpecialNumberKey = "steps" | "sides" | "bevel" | "segments" | "topRadius" | "baseRadius" | "teeth" | "toothSize" | "toothWidth" | "centerHoleSize" | "helixAngle" | "helixQuality" | "gearPressureAngle" | "gearBacklash" | "gearRim" | "threadDiameter" | "threadPitch" | "threadClearance" | "threadBoltClearance" | "threadAxialClearance" | "threadQuality" | "threadChamfer" | "threadHeadChamfer" | "springTurns" | "springWire" | "springInner" | "springQuality" | "topWidth" | "topDepth" | "starPoints" | "starInnerSize" | "starOuterFillet" | "starInnerFillet" | "starQuality" | "heartTipFillet" | "heartQuality" | "crescentThickness" | "crescentTipFillet" | "crescentQuality" | "honeycombCellSize" | "honeycombWallThickness" | "honeycombFrameWidth" | "dovetailNeckWidth" | "dovetailClearance" | "skadisClearance" | "skadisFillet" | "skadisRound" | "skadisArm" | "skadisArmThickness" | "skadisTip" | "skadisOpening" | "skadisForkGap" | "skadisLabelHeight" | "skadisLabelThickness" | "skadisNotchWidth" | "skadisNotchDepth" | "hingeKnuckles" | "hingePinDiameter" | "hingeLeafThickness" | "hingeClearance" | "screwHoleShaft" | "screwHoleHeadDepth" | "screwHoleAngle" | "cornerFillet" | "topBottomFillet" | "roundedBoxQuality" | "bentTubeSize" | "bentTubeWall" | "bentTubeQuality" | "knurlCount" | "knurlDepth" | "knurlAngle" | "knurlChamfer"
   | "loftBottomWidth" | "loftBottomDepth" | "loftTopWidth" | "loftTopDepth" | "loftWall"
   | "pulleyBeltWidth" | "pulleyFlange" | "pulleyFlangeRise" | "pulleyHubHeight" | "pulleyHubDiameter";
 type ShapeSpecialField =
@@ -380,8 +387,8 @@ function specialFieldsForShape(
     const toothSize = customization.toothSize ?? defaults.toothSize ?? 2.5;
     const toothPitch = gearToothPitch(dimensions.width, dimensions.depth, teeth);
     const gearProfile = customization.gearProfile ?? defaults.gearProfile ?? "involute";
-    const centerHoleLimits = gearCenterHoleLimits(dimensions.width, dimensions.depth, toothSize, { teeth, gearProfile });
     const gearType = customization.gearType ?? defaults.gearType ?? "spur";
+    const centerHoleLimits = gearCenterHoleLimits(dimensions.width, dimensions.depth, toothSize, { teeth, gearProfile, gearType });
     const fields: ShapeSpecialField[] = [
       { type: "select", key: "gearType", label: t("inspector.gearType"), defaultValue: defaults.gearType ?? "spur", options: GEAR_TYPE_OPTIONS.map((option) => ({ value: option.value, label: t(option.label) })) },
       { type: "select", key: "gearProfile", label: t("prop.gearProfile"), defaultValue: defaults.gearProfile ?? "involute", options: GEAR_PROFILE_OPTIONS.map((option) => ({ value: option.value, label: t(option.label) })) },
@@ -484,6 +491,22 @@ function specialFieldsForShape(
       { type: "number", key: "dovetailClearance", label: t("prop.dovetailClearance"), defaultValue: defaults.dovetailClearance ?? 0.2, min: 0, max: 2, step: 0.05, unit: "mm" },
     ];
   }
+  if (kind === "skadis") {
+    return [
+      { type: "number", key: "skadisClearance", label: t("prop.skadisClearance"), defaultValue: defaults.skadisClearance ?? 0.2, min: 0, max: 1, step: 0.05, unit: "mm" },
+      { type: "number", key: "skadisFillet", label: t("prop.skadisFillet"), defaultValue: defaults.skadisFillet ?? DEFAULT_SKADIS_FILLET, min: 0, max: MAX_SKADIS_FILLET, step: 0.1, unit: "mm" },
+      { type: "number", key: "skadisRound", label: t("prop.skadisRound"), defaultValue: defaults.skadisRound ?? 0, min: 0, max: MAX_SKADIS_ROUND, step: 0.1, unit: "mm" },
+      { type: "number", key: "skadisArm", label: t("prop.skadisArm"), defaultValue: defaults.skadisArm ?? DEFAULT_SKADIS_ARM, min: MIN_SKADIS_ARM, max: MAX_SKADIS_ARM, step: 1, unit: "mm" },
+      { type: "number", key: "skadisArmThickness", label: t("prop.skadisArmThickness"), defaultValue: defaults.skadisArmThickness ?? DEFAULT_SKADIS_ARM_THICKNESS, min: MIN_SKADIS_ARM_THICKNESS, max: MAX_SKADIS_ARM_THICKNESS, step: 0.5, unit: "mm" },
+      { type: "number", key: "skadisTip", label: t("prop.skadisTip"), defaultValue: defaults.skadisTip ?? DEFAULT_SKADIS_TIP, min: 0, max: MAX_SKADIS_TIP, step: 0.5, unit: "mm" },
+      { type: "number", key: "skadisOpening", label: t("prop.skadisOpening"), defaultValue: defaults.skadisOpening ?? DEFAULT_SKADIS_OPENING, min: MIN_SKADIS_OPENING, max: MAX_SKADIS_OPENING, step: 0.5, unit: "mm" },
+      { type: "number", key: "skadisForkGap", label: t("prop.skadisForkGap"), defaultValue: defaults.skadisForkGap ?? DEFAULT_SKADIS_FORK_GAP, min: MIN_SKADIS_FORK_GAP, max: MAX_SKADIS_FORK_GAP, step: 0.5, unit: "mm" },
+      { type: "number", key: "skadisLabelHeight", label: t("prop.skadisLabelHeight"), defaultValue: defaults.skadisLabelHeight ?? DEFAULT_SKADIS_LABEL_HEIGHT, min: MIN_SKADIS_LABEL, max: MAX_SKADIS_LABEL, step: 0.5, unit: "mm" },
+      { type: "number", key: "skadisLabelThickness", label: t("prop.skadisLabelThickness"), defaultValue: defaults.skadisLabelThickness ?? DEFAULT_SKADIS_LABEL_THICKNESS, min: MIN_SKADIS_LABEL_THICKNESS, max: MAX_SKADIS_LABEL_THICKNESS, step: 0.1, unit: "mm" },
+      { type: "number", key: "skadisNotchWidth", label: t("prop.skadisNotchWidth"), defaultValue: defaults.skadisNotchWidth ?? DEFAULT_SKADIS_NOTCH_WIDTH, min: MIN_SKADIS_NOTCH_WIDTH, max: MAX_SKADIS_NOTCH_WIDTH, step: 0.5, unit: "mm" },
+      { type: "number", key: "skadisNotchDepth", label: t("prop.skadisNotchDepth"), defaultValue: defaults.skadisNotchDepth ?? DEFAULT_SKADIS_NOTCH_DEPTH, min: MIN_SKADIS_NOTCH_DEPTH, max: MAX_SKADIS_NOTCH_DEPTH, step: 0.5, unit: "mm" },
+    ];
+  }
   if (kind === "heart") {
     return [
       { type: "number", key: "heartTipFillet", label: t("prop.heartTipFillet"), defaultValue: defaults.heartTipFillet ?? 0, min: 0, max: 20, unit: "mm" },
@@ -555,6 +578,7 @@ export function WorkspaceSettingsModal({
   onMakeDefault,
   onMakeFitTest,
   onClose,
+  forNewDesigns = false,
 }: {
   workspace: WorkspaceSettings;
   snap: GridSize;
@@ -577,6 +601,11 @@ export function WorkspaceSettingsModal({
   /** Puts the fit test on the plate (fitTest.ts); the window closes for it. */
   onMakeFitTest?: () => void;
   onClose: () => void;
+  /**
+   * Opened from the start page (Discussion #2450): no design is open, so the window edits this browser's default for
+   * new designs, saved at once, and the buttons that move settings between a design and the default are left out.
+   */
+  forNewDesigns?: boolean;
 }) {
   const [defaultSaved, setDefaultSaved] = useState(false);
   // A default saved earlier or just now: what "Use my default" puts on this design (#754).
@@ -593,6 +622,8 @@ export function WorkspaceSettingsModal({
   const showsSection = (section: WorkspaceSettingsSection) => searching || activeSection === section;
   const toolbarSize = useToolbarSize();
   const shapeColors = useShapeColors();
+  // For the whole browser, not the design (Discussion #2450).
+  const confirmTabClose = confirmTabCloseOn(useConfirmTabClose(), workspace.confirmTabClose);
   const viewCubePosition = useViewCubePosition();
   const viewBars = useViewBars();
   const [selectedShapeKind, setSelectedShapeKind] = useState<ShapeKind>(toolbarShapeAssets[0].kind);
@@ -712,6 +743,14 @@ export function WorkspaceSettingsModal({
       ? { baseRadius: nextValue, width: nextValue * 2 }
       : { [field.key]: nextValue });
   };
+  // The app's own colour is not stored, so the kind goes on following it (as with "Save as default").
+  const setShapeDefaultColor = (rawColor: string) => {
+    const nextColor = normalizeHexColor(rawColor);
+    if (!nextColor) return;
+    patchShapeCustomization(selectedShapeKind, {
+      color: nextColor === normalizeHexColor(selectedShapeAsset.color) ? undefined : nextColor,
+    });
+  };
   const setShapeSpecialText = (field: Extract<ShapeSpecialField, { type: "text" }>, rawValue: string) => {
     const nextValue = rawValue.slice(0, field.maxLength);
     patchShapeCustomization(selectedShapeKind, { [field.key]: nextValue || undefined });
@@ -808,6 +847,9 @@ export function WorkspaceSettingsModal({
     patchWorkspace({ historyLimit: next });
   };
 
+  const dialogRef = useRef<HTMLDivElement>(null);
+  useModalDialog(dialogRef, { onEscape: onClose, ownEscapeInside: true });
+
   // The window takes the focus when it opens, so its keys are its own from the first one on.
   useEffect(() => {
     movable.panelRef.current?.focus();
@@ -817,15 +859,16 @@ export function WorkspaceSettingsModal({
 
   return (
     <div
+      ref={dialogRef}
       className="workspace-modal"
       role="dialog"
       aria-modal="true"
-      aria-label={t("workspace.title")}
+      aria-label={forNewDesigns ? t("workspace.titleNewDesigns") : t("workspace.title")}
       // Editor and viewport both listen for keys on the window; while the settings are open no key works on the
       // design behind them, and Escape closes the settings (in the search field it empties the search first).
       onKeyDown={(event) => {
         // Saving stays with the editor.
-        if ((event.ctrlKey || event.metaKey) && !event.shiftKey && !event.altKey && event.key.toLowerCase() === "s") return;
+        if (isSaveShortcut(event)) return;
         event.stopPropagation();
         if (event.key === "Escape" && !event.nativeEvent.isComposing) {
           event.preventDefault();
@@ -841,7 +884,7 @@ export function WorkspaceSettingsModal({
         onPointerDown={(event) => event.stopPropagation()}
       >
         <header className="workspace-modal-header movable" title={t("panel.moveHint")} {...movable.handleProps}>
-          <strong>{t("workspace.title")}</strong>
+          <strong>{forNewDesigns ? t("workspace.titleNewDesigns") : t("workspace.title")}</strong>
           <div className="panel-header-actions">
             <GuideHelpLink section={searching ? "settingsSearch" : SETTINGS_HELP_SECTION[activeSection]} />
             <button aria-label={t("workspace.close")} onClick={onClose}>
@@ -1085,11 +1128,31 @@ export function WorkspaceSettingsModal({
                     onChange={(showRotationAngles) => patchWorkspace({ showRotationAngles })}
                   />
                   <WorkspaceToggle
+                    label={t("workspace.rotationArrowsOnPlate")}
+                    description={t("workspace.rotationArrowsOnPlateHint")}
+                    checked={workspace.rotationArrowsOnPlate}
+                    onChange={(rotationArrowsOnPlate) => patchWorkspace({ rotationArrowsOnPlate })}
+                  />
+                  <WorkspaceToggle
                     label={t("workspace.showSlideArrows")}
                     description={t("workspace.showSlideArrowsHint")}
                     checked={workspace.showSlideArrows}
                     onChange={(showSlideArrows) => patchWorkspace({ showSlideArrows })}
                   />
+                  <WorkspaceToggle
+                    label={t("workspace.showHoverHints")}
+                    description={t("workspace.showHoverHintsHint")}
+                    checked={workspace.showHoverHints}
+                    onChange={(showHoverHints) => patchWorkspace({ showHoverHints })}
+                  />
+                  {workspace.showHoverHints ? null : (
+                    <WorkspaceToggle
+                      label={t("workspace.hoverHintsOffOnWorkplaneOnly")}
+                      description={t("workspace.hoverHintsOffOnWorkplaneOnlyHint")}
+                      checked={workspace.hoverHintsOffOnWorkplaneOnly}
+                      onChange={(hoverHintsOffOnWorkplaneOnly) => patchWorkspace({ hoverHintsOffOnWorkplaneOnly })}
+                    />
+                  )}
                   <WorkspaceToggle
                     label={t("workspace.startInPerspective")}
                     checked={startInPerspective}
@@ -1443,8 +1506,8 @@ export function WorkspaceSettingsModal({
                   <WorkspaceToggle
                     label={t("workspace.confirmTabClose")}
                     description={t("workspace.confirmTabCloseHint")}
-                    checked={workspace.confirmTabClose}
-                    onChange={(confirmTabClose) => patchWorkspace({ confirmTabClose })}
+                    checked={confirmTabClose}
+                    onChange={setConfirmTabClose}
                   />
                 </section>
               ) : null}
@@ -1737,6 +1800,15 @@ export function WorkspaceSettingsModal({
                         <span>{t("workspace.useAppDefaults")}</span>
                       </button>
                     </div>
+                    {/* The colour a new shape of this kind starts with: the same value "Save as default" keeps (#2280). */}
+                    <ColorSettingControl
+                      key={`${selectedShapeKind}-color`}
+                      label={t("inspector.color")}
+                      color={selectedShapeCustomization.color ?? selectedShapeAsset.color}
+                      defaultColor={selectedShapeAsset.color}
+                      presets={SOLID_COLORS}
+                      onChange={setShapeDefaultColor}
+                    />
                     <div className="workspace-shape-dimensions">
                       {selectedShapeDimensionKeys.map((key) => (
                         <label data-help={t("workspace.shapeDefaults")} key={`${selectedShapeKind}-${key}`}>
@@ -1849,7 +1921,7 @@ export function WorkspaceSettingsModal({
 
               {showsSection("backups") ? (
                 <section className="workspace-settings-section" data-settings-section="backups">
-                  <FileBackupSettingsSection />
+                  <FileBackupSettingsSection canShowBackups={!forNewDesigns} />
                 </section>
               ) : null}
 
@@ -1919,11 +1991,12 @@ export function WorkspaceSettingsModal({
                 onWorkspaceChange({ ...next, scale: normalizeScaleForUnits(next.units, next.scale) });
               }}
               onSnapChange={onSnapChange}
+              forNewDesigns={forNewDesigns}
             />
             <div className="workspace-modal-footer">
-              <span className="workspace-footer-hint">{t("workspace.footerHint")}</span>
+              <span className="workspace-footer-hint">{forNewDesigns ? t("workspace.footerHintNewDesigns", { button: t("workspace.useMyDefault") }) : t("workspace.footerHint")}</span>
               <div className="workspace-footer-buttons">
-                {savedDefault ? (
+                {savedDefault && !forNewDesigns ? (
                   <button
                     className="make-default-button"
                     title={t("workspace.useMyDefaultHint")}
@@ -1936,8 +2009,8 @@ export function WorkspaceSettingsModal({
                     {t("workspace.useMyDefault")}
                   </button>
                 ) : null}
-                <SettingsFileButtons workspace={workspace} snap={snap} onWorkspaceChange={onWorkspaceChange} onSnapChange={onSnapChange} />
-                <button
+                <SettingsFileButtons workspace={workspace} snap={snap} onWorkspaceChange={onWorkspaceChange} onSnapChange={onSnapChange} forNewDesigns={forNewDesigns} />
+                {forNewDesigns ? null : <button
                   className="make-default-button"
                   onClick={() => {
                     onMakeDefault();
@@ -1945,7 +2018,7 @@ export function WorkspaceSettingsModal({
                   }}
                 >
                   {defaultSaved ? t("workspace.defaultSaved") : t("workspace.makeDefault")}
-                </button>
+                </button>}
               </div>
             </div>
           </div>
@@ -2171,6 +2244,8 @@ function ColorSettingControl({
       <div
         ref={popoverRef}
         className="workspace-color-popover"
+        // Tab goes round inside it while it has the focus (useModalDialog), as the settings behind it are a dialog.
+        data-modal-popover=""
         role="group"
         aria-label={label}
         onKeyDown={(event) => {

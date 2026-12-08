@@ -85,9 +85,9 @@ describe("keeping the fields", () => {
     writeDrawnBy("Lothar");
     expect(readDesignDrawingInfo("p1")).toEqual({ number: "Z-1", revision: "A" });
     expect(readDesignDrawingInfo("p2")).toEqual({ number: "", revision: "" });
-    expect(drawingInfoFor("p2")).toEqual({ number: "", revision: "", drawnBy: "Lothar" });
+    expect(drawingInfoFor("p2")).toEqual({ number: "", revision: "", drawnBy: "Lothar", dimensions: [] });
     // A field given for one drawing (MCP) wins over the kept one, an empty one clears it for that drawing.
-    expect(drawingInfoFor("p1", { revision: "C", drawnBy: "" })).toEqual({ number: "Z-1", revision: "C", drawnBy: "" });
+    expect(drawingInfoFor("p1", { revision: "C", drawnBy: "" })).toEqual({ number: "Z-1", revision: "C", drawnBy: "", dimensions: [] });
     writeDesignDrawingInfo("p1", { number: "", revision: "" });
     writeDrawnBy(" ");
     expect(window.localStorage.getItem("layerling.drawingInfo.p1")).toBeNull();

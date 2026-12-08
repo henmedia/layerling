@@ -63,3 +63,21 @@ export function revolveAxisShift(
   const shift = toWorld(before, scaleX, scaleZ).sub(toWorld(after, nextScaleX, nextScaleZ));
   return { x: shift.x, y: shift.y, z: shift.z };
 }
+
+/**
+ * Where a revolved body's axis stands in the world's x/z, taking its turn, mirror and resizing into account
+ * (Discussion #2344): for a full turn this is the body's own x/z, and for a partial sweep it follows the axis offset.
+ */
+export function revolveAxisWorld(shape: WorkplaneShape, profile: SketchProfile | undefined = shape.sketchProfile): { x: number; z: number } {
+  if (!profile) return { x: shape.x, z: shape.z };
+  const offset = revolveAxisOffset(profile, shape.sketchRevolve);
+  if (Math.abs(offset.x) < 1e-9 && Math.abs(offset.z) < 1e-9) return { x: shape.x, z: shape.z };
+  const baseWidth = shape.cadBrep && shape.cadBrepFrame ? shape.cadBrepFrame.width : shape.importedMesh?.baseWidth;
+  const baseDepth = shape.cadBrep && shape.cadBrepFrame ? shape.cadBrepFrame.depth : shape.importedMesh?.baseDepth;
+  const scaleX = baseWidth && baseWidth > 1e-3 ? shape.width / baseWidth : 1;
+  const scaleZ = baseDepth && baseDepth > 1e-3 ? shape.depth / baseDepth : 1;
+  const mirror = new THREE.Vector3(mirrorSign(shape.mirrorX), mirrorSign(shape.mirrorY), mirrorSign(shape.mirrorZ));
+  const turn = quaternionForShape(shape);
+  const worldOffset = new THREE.Vector3(offset.x * scaleX, 0, offset.z * scaleZ).multiply(mirror).applyQuaternion(turn);
+  return { x: shape.x + worldOffset.x, z: shape.z + worldOffset.z };
+}

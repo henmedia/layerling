@@ -1,5 +1,5 @@
 import { restoreGroupedChildren } from "@/lib/editorBooleans";
-import { cloneWorkplaneShapeTreeWithFreshIds } from "@/lib/workplaneShapes";
+import { cloneWorkplaneShapesWithFreshIds } from "@/lib/workplaneShapes";
 import type { WorkplaneShape } from "@/types/layerling";
 
 /**
@@ -43,12 +43,14 @@ function containsShape(shapes: readonly WorkplaneShape[], id: string): boolean {
  */
 export function broughtBackShapes(shapes: readonly WorkplaneShape[], ids: readonly string[]): WorkplaneShape[] {
   const wanted = [...new Set(ids)];
-  return wanted.flatMap((id) => {
+  const picked = wanted.flatMap((id) => {
     const insidePicked = wanted.some((other) => other !== id && containsShape(findShapeInHistoryState(shapes, other)?.groupedShapes ?? [], id));
     if (insidePicked) return [];
     const shape = findShapeInHistoryState(shapes, id);
-    return shape ? [cloneWorkplaneShapeTreeWithFreshIds(shape, "restore")] : [];
+    return shape ? [shape] : [];
   });
+  // Copied together, so a lid or a rib brought back with its body is that copy's (Antigravity round 29).
+  return cloneWorkplaneShapesWithFreshIds(picked, "restore");
 }
 
 type HistoryStatePart = { id: string; name: string; kind: string; parts?: HistoryStatePart[] };

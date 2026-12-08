@@ -10,6 +10,7 @@ import { rememberCommand, searchCommands } from "@/lib/commandSearch";
 import { t } from "@/lib/i18n";
 import { useLanguage } from "@/lib/useLanguage";
 import { useMovablePanel } from "@/lib/useMovablePanel";
+import { useModalDialog } from "@/lib/useModalDialog";
 
 /** One entry of the command search: what the toolbar and its menus can do. */
 export type PaletteCommand = {
@@ -24,6 +25,8 @@ export type PaletteCommand = {
   /** A picture instead of an icon, for shapes. */
   image?: string;
   enabled: boolean;
+  /** Why a disabled command cannot run right now (e.g. locked selection), shown as tooltip and when tried. */
+  reason?: string | null;
   /** A tool that is switched on right now. */
   active?: boolean;
   /** Only listed once something is typed, like the bodies of a design - too many for the empty list. */
@@ -65,7 +68,7 @@ export function CommandPalette({ commands, onClose }: { commands: PaletteCommand
   const listRef = useRef<HTMLUListElement | null>(null);
   const [query, setQuery] = useState("");
   const [index, setIndex] = useState(0);
-  const [blocked, setBlocked] = useState(false);
+  const [blockedReason, setBlockedReason] = useState<string | null>(null);
   const [recentIds, setRecentIds] = useState<string[]>(readRecent);
   const typing = query.trim().length > 0;
   // An empty field lists what was used last on top, then everything in toolbar
@@ -94,7 +97,7 @@ export function CommandPalette({ commands, onClose }: { commands: PaletteCommand
   const choose = (command: PaletteCommand | undefined) => {
     if (!command) return;
     if (!command.enabled) {
-      setBlocked(true);
+      setBlockedReason(command.reason || t("palette.disabled"));
       return;
     }
     if (!command.transient) {
@@ -109,7 +112,7 @@ export function CommandPalette({ commands, onClose }: { commands: PaletteCommand
 
   const move = (step: number) => {
     if (results.length === 0) return;
-    setBlocked(false);
+    setBlockedReason(null);
     setIndex((value) => (Math.min(value, results.length - 1) + step + results.length) % results.length);
   };
 
@@ -117,6 +120,10 @@ export function CommandPalette({ commands, onClose }: { commands: PaletteCommand
   const movable = useMovablePanel<HTMLDivElement>("layerling.editor.commandPalettePosition", {
     floatingStyle: { position: "absolute", margin: 0 },
   });
+  // Where the focus has left the search field after all (a click on the dimmed page round it, before the window
+  // closes), Escape still closes the window and Tab goes round its search field, help and close button (Antigravity,
+  // round 21). Keys from inside are this window's own (below).
+  useModalDialog(movable.panelRef, { onEscape: onClose, ownEscapeInside: true });
 
   return createPortal(
     <div className="command-palette-backdrop" onPointerDown={onClose}>
@@ -128,6 +135,11 @@ export function CommandPalette({ commands, onClose }: { commands: PaletteCommand
         aria-modal="true"
         aria-label={t("palette.title")}
         onPointerDown={(event) => event.stopPropagation()}
+        // A press on the grip, the list or the footer keeps the focus in the search field, so the arrows, Enter and
+        // Escape go on working (it fell to the page's body, where they reached nothing; Antigravity, round 21).
+        onMouseDown={(event) => {
+          if (!(event.target instanceof Element && event.target.closest("input, a, button"))) event.preventDefault();
+        }}
         // The editor and the viewport listen for keys on the window: while this
         // window is open every key stops here.
         onKeyDown={(event) => {
@@ -150,12 +162,11 @@ export function CommandPalette({ commands, onClose }: { commands: PaletteCommand
           } else if (event.key === "End" && results.length > 0) {
             event.preventDefault();
             setIndex(results.length - 1);
-          } else if (event.key === "Enter") {
+          } else if (event.key === "Enter" && event.target === inputRef.current) {
             event.preventDefault();
             choose(results[current]);
-          } else if (event.key === "Tab") {
-            event.preventDefault();
           }
+          // Tab goes on to the help and the close button, and round (useModalDialog): it used to stay in the field.
         }}
       >
         <div className="command-palette-grip movable" title={t("panel.moveHint")} {...movable.handleProps}>
@@ -179,7 +190,7 @@ export function CommandPalette({ commands, onClose }: { commands: PaletteCommand
             onChange={(event) => {
               setQuery(event.currentTarget.value);
               setIndex(0);
-              setBlocked(false);
+              setBlockedReason(null);
             }}
           />
           <GuideHelpLink section="commandSearch" />
@@ -204,6 +215,7 @@ export function CommandPalette({ commands, onClose }: { commands: PaletteCommand
                   role="option"
                   aria-selected={position === current}
                   aria-disabled={!command.enabled}
+                  title={!command.enabled && command.reason ? command.reason : undefined}
                   className={`command-palette-item${position === current ? " selected" : ""}${command.enabled ? "" : " disabled"}${command.active ? " active" : ""}`}
                   onPointerMove={() => {
                     if (position !== current) setIndex(position);
@@ -227,7 +239,7 @@ export function CommandPalette({ commands, onClose }: { commands: PaletteCommand
           </ul>
         )}
         <div className="command-palette-footer" aria-live="polite">
-          {blocked ? <span className="command-palette-blocked">{t("palette.disabled")}</span> : <span>{t("palette.hint")}</span>}
+          {blockedReason ? <span className="command-palette-blocked">{blockedReason}</span> : <span>{t("palette.hint")}</span>}
         </div>
       </div>
     </div>,

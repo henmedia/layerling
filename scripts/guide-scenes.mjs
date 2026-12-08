@@ -313,6 +313,52 @@ export const scenes = {
     await ctx.shot("curved-text");
   },
 
+  // A name tag turned over: the card's Back side with its text, and the text sunk into the underside.
+  async "name-tag-back"(ctx) {
+    await freshEditor(ctx);
+    // Capitals: the plate is one block then, and two lines fit on it.
+    const text = await create(ctx, { kind: "text", x: 0, z: 0, height: 2, text: "ANNA", color: "#ffffff" });
+    await ctx.mcp("layer_text", { id: text, keyring: true, back: { text: "0151 2345678\nanna@example.com", fill: "#ffffff" } });
+    await ctx.wait(2500);
+    const tag = (await ctx.mcp("get_scene")).shapes?.[0]?.id;
+    await select(ctx, [tag]);
+    await ctx.click(ctx.t("tagBack.back"));
+    await ctx.wait(800);
+    // With Back chosen the editor itself shows the tag turned over; from above its underside is seen.
+    await ctx.click(ctx.t("view.top"));
+    await quiet(ctx, 3000);
+    await ctx.shot("name-tag-back");
+  },
+
+  // Split into several pieces at once: four on a box 100 mm tall, as the chapter's example has it.
+  async "split-pieces"(ctx) {
+    await freshEditor(ctx);
+    const box = await create(ctx, { kind: "box", x: 0, z: 0, width: 40, depth: 40, height: 100, color: BLUE });
+    await select(ctx, [box]);
+    await ctx.click(ctx.t("camera.focusSelection")).catch(() => {});
+    await ctx.click(ctx.t("camera.zoomOut")).catch(() => {});
+    await ctx.click(ctx.t("editor.tool.split"));
+    await ctx.wait(1200);
+    // The field after the label "Pieces": setField would take the first field of the panel, the plane's position.
+    const set = await ctx.evaluate(`(() => {
+      const wanted = ${JSON.stringify(ctx.t("split.pieces"))};
+      const label = [...document.querySelectorAll("label, span, div, strong")].find((candidate) => candidate.children.length === 0 && candidate.textContent.trim() === wanted && candidate.getBoundingClientRect().width > 0);
+      if (!label) return "no label";
+      const input = [...document.querySelectorAll("input:not([type=range]):not([type=checkbox])")].find((candidate) => label.compareDocumentPosition(candidate) & Node.DOCUMENT_POSITION_FOLLOWING);
+      if (!input) return "no input";
+      input.focus();
+      Object.getOwnPropertyDescriptor(Object.getPrototypeOf(input), "value").set.call(input, "4");
+      input.dispatchEvent(new Event("input", { bubbles: true }));
+      input.dispatchEvent(new Event("change", { bubbles: true }));
+      input.blur();
+      label.scrollIntoView({ block: "center" });
+      return "ok";
+    })()`);
+    if (set !== "ok") throw new Error(`split-pieces: ${set}`);
+    await quiet(ctx, 2500);
+    await ctx.shot("split-pieces");
+  },
+
   async "thread-screw"(ctx) {
     await freshEditor(ctx);
     const screw = await create(ctx, { kind: "thread", threadRole: "screw", threadDiameter: 8, height: 30, color: ORANGE });
@@ -457,7 +503,8 @@ scenes["open-group"] = async (ctx) => {
 scenes["align"] = async (ctx) => {
   await freshEditor(ctx);
   const a = await create(ctx, { kind: "box", x: -20, z: -10, width: 30, depth: 20, height: 15, color: BLUE });
-  const b = await create(ctx, { kind: "cylinder", x: 25, z: 15, width: 24, depth: 24, height: 25, color: ORANGE });
+  // A box, not a cylinder: the outline of a selected cylinder is drawn as many thin lines and looks striped in the picture.
+  const b = await create(ctx, { kind: "box", x: 25, z: 15, width: 24, depth: 24, height: 25, color: ORANGE });
   await select(ctx, [a, b]);
   await ctx.click(ctx.t("editor.tool.align"));
   await ctx.wait(1200);
@@ -637,4 +684,20 @@ scenes["edge-lines"] = async (ctx) => {
   await select(ctx, []);
   await quiet(ctx);
   await ctx.shot("edge-lines");
+};
+
+scenes["motor-shaft-bore"] = async (ctx) => {
+  await freshEditor(ctx);
+  const pulley = await create(ctx, { kind: "pulley", x: 0, z: 0, color: ORANGE });
+  await select(ctx, [pulley]);
+  // A pulley is small beside the grid: zoom in so its toothed rim and bore can be seen.
+  for (let step = 0; step < 3; step += 1) await ctx.click(ctx.t("camera.zoomIn"));
+  await ctx.wait(1500);
+  // The shaft list names the motors in every language alike (NEMA 17, 28BYJ-48 ...), so the entry is found by its name.
+  await ctx.chooseOption("NEMA 17");
+  await ctx.wait(1000);
+  // The bore settings lie further down the property panel: bring them into the picture.
+  await ctx.evaluate(`(() => { const select = [...document.querySelectorAll("select")].find((s) => [...s.options].some((o) => o.textContent.includes("NEMA 17"))); select?.scrollIntoView({ block: "center" }); return true; })()`);
+  await quiet(ctx, 1500);
+  await ctx.shot("motor-shaft-bore");
 };

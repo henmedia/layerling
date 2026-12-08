@@ -1,0 +1,202 @@
+import { pathToFileURL } from "node:url";
+import { resolve } from "node:path";
+import { describe, expect, it } from "vitest";
+// The exact kernel (Manifold) loads its files relative to the page; in node they are the public folder.
+(globalThis as unknown as { window: unknown }).window = { location: { href: pathToFileURL(resolve("apps/web/public") + "/").href } };
+import { buildGroupedShapeFromSelection } from "@/lib/editorBooleans";
+import { libraryShapeAssets, makeShapeFromAsset, toolbarShapeAssets } from "@/lib/shapeCatalog";
+import { createSkadisGeometry, skadisBoxes, skadisFillets } from "@/lib/skadisGeometry";
+import type { WorkplaneShape } from "@/types/layerling";
+
+function volume(shape: WorkplaneShape) {
+  const positions = shape.importedMesh!.positions;
+  let total = 0;
+  for (let index = 0; index + 8 < positions.length; index += 9) {
+    const [ax, ay, az, bx, by, bz, cx, cy, cz] = positions.slice(index, index + 9);
+    total += ax * (by * cz - bz * cy) - ay * (bx * cz - bz * cx) + az * (bx * cy - by * cx);
+  }
+  return Math.abs(total / 6);
+}
+
+// A rounded corner fills its square less the fan of 8 straight pieces drawn from the quarter circle's middle.
+const filletArea = (r: number) => r * r - 4 * r * r * Math.sin(Math.PI / 16);
+const hookVolume = (shape: WorkplaneShape) => skadisBoxes(shape).reduce((sum, box) => sum + (box.x1 - box.x0) * (box.y1 - box.y0) * (box.z1 - box.z0), 0)
+  + skadisFillets(shape).reduce((sum, fillet) => sum + (fillet.x1 - fillet.x0) * filletArea(fillet.r), 0);
+
+describe("a Skådis hook in the editor's kernel (Discussion #1427)", () => {
+  it("is a closed body the kernel cuts: a screw hole through the plate takes the plate's material and nothing else", async () => {
+    const asset = toolbarShapeAssets.find((entry) => entry.kind === "skadis")!;
+    const hook = { ...makeShapeFromAsset(asset, { x: 0, z: 0 }), id: "hook", elevation: 0, width: 80, height: 50 } as WorkplaneShape;
+    // Two hooks at the top and, 40 mm below, two pegs.
+    expect(skadisBoxes(hook)).toHaveLength(1 + 2 * 3);
+    const plateFront = hook.depth! / 2;
+    // A hole 6 x 10 mm through the 4 mm plate, between the two columns of hooks, well clear of the pegs.
+    const hole = { id: "hole", name: "hole", kind: "box", color: "#999999", x: 0, z: plateFront - 2, elevation: 15, size: 6, width: 6, depth: 10, height: 10, rotation: 0, hole: true } as unknown as WorkplaneShape;
+    const result = await buildGroupedShapeFromSelection([hook, hole], 250_000);
+    expect(result.group?.importedMesh).toBeTruthy();
+    expect(volume(result.group!)).toBeCloseTo(hookVolume(hook) - 6 * 10 * 4, 0);
+  });
+
+  it("keeps its rounded inner corners through the kernel, as sharp ones", async () => {
+    const asset = toolbarShapeAssets.find((entry) => entry.kind === "skadis")!;
+    const base = { ...makeShapeFromAsset(asset, { x: 0, z: 0 }), elevation: 0, width: 80, height: 50 } as WorkplaneShape;
+    // A new hook rounds its corners; one per hook and peg: two columns of a hook and a peg.
+    expect(skadisFillets(base)).toHaveLength(4);
+    for (const skadisFillet of [0, 1, 2]) {
+      const hook = { ...base, id: `hook-${skadisFillet}`, skadisFillet } as WorkplaneShape;
+      // The same hole through the plate as above, between the columns, so the kernel takes the whole hook in.
+      const hole = { id: `hole-${skadisFillet}`, name: "hole", kind: "box", color: "#999999", x: 0, z: hook.depth! / 2 - 2, elevation: 15, size: 6, width: 6, depth: 10, height: 10, rotation: 0, hole: true } as unknown as WorkplaneShape;
+      const result = await buildGroupedShapeFromSelection([hook, hole], 250_000);
+      expect(result.group?.importedMesh, `r ${skadisFillet}`).toBeTruthy();
+      expect(volume(result.group!), `r ${skadisFillet}`).toBeCloseTo(hookVolume(hook) - 6 * 10 * 4, 0);
+    }
+  });
+});
+
+describe("a Skådis bin in the editor's kernel", () => {
+  it("is the round-cornered bin Manifold builds, and a hole through its front takes only the wall", async () => {
+    const asset = libraryShapeAssets.find((entry) => entry.id === "skadisBin")!;
+    const bin = { ...makeShapeFromAsset(asset, { x: 0, z: 0 }), id: "bin", elevation: 0 } as WorkplaneShape;
+    const front = bin.depth! / 2;
+    // 10 x 10 mm through the 2 mm front wall, in its flat middle, above the floor.
+    const hole = { id: "hole", name: "hole", kind: "box", color: "#999999", x: 0, z: front - 1, elevation: 20, size: 10, width: 10, depth: 10, height: 10, rotation: 0, hole: true } as unknown as WorkplaneShape;
+    const result = await buildGroupedShapeFromSelection([bin, hole], 250_000);
+    expect(result.group?.importedMesh).toBeTruthy();
+    // The bin as drawn once Manifold is there: its front corners round, not the plain square one.
+    const positions = createSkadisGeometry(bin).getAttribute("position").array as Float32Array;
+    let drawn = 0;
+    for (let i = 0; i < positions.length; i += 9) {
+      const [ax, ay, az, bx, by, bz, cx, cy, cz] = positions.slice(i, i + 9);
+      drawn += ax * (by * cz - bz * cy) - ay * (bx * cz - bz * cx) + az * (bx * cy - by * cx);
+    }
+    expect(volume(result.group!)).toBeCloseTo(drawn / 6 - 10 * 10 * 2, 0);
+  });
+});
+
+describe("a Wall-System slot back in the editor's kernel (Discussion #2449)", () => {
+  it("is the slotted plate Manifold builds, and a recess in its front takes only the material in front of the slots", async () => {
+    const asset = libraryShapeAssets.find((entry) => entry.id === "skadisRail")!;
+    const rail = { ...makeShapeFromAsset(asset, { x: 0, z: 0 }), id: "rail", elevation: 0 } as WorkplaneShape;
+    const front = rail.depth! / 2;
+    // A recess 10 x 10 mm, 1 mm into the front; 1.5 mm stand in front of the slots, so it does not reach them.
+    const hole = { id: "hole", name: "hole", kind: "box", color: "#999999", x: 0, z: front, elevation: 40, size: 10, width: 10, depth: 2, height: 10, rotation: 0, hole: true } as unknown as WorkplaneShape;
+    const result = await buildGroupedShapeFromSelection([rail, hole], 250_000);
+    expect(result.group?.importedMesh).toBeTruthy();
+    const positions = createSkadisGeometry(rail).getAttribute("position").array as Float32Array;
+    let drawn = 0;
+    for (let i = 0; i < positions.length; i += 9) {
+      const [ax, ay, az, bx, by, bz, cx, cy, cz] = positions.slice(i, i + 9);
+      drawn += ax * (by * cz - bz * cy) - ay * (bx * cz - bz * cx) + az * (bx * cy - by * cx);
+    }
+    // The slots are cut: the plate holds far less than its box.
+    expect(drawn / 6).toBeLessThan(rail.width * rail.height * rail.depth! * 0.6);
+    expect(volume(result.group!)).toBeCloseTo(drawn / 6 - 10 * 10 * 1, 0);
+  });
+});
+
+describe("an openGrid snap in the editor's kernel (Discussion #2492)", () => {
+  it("is the snap Manifold builds, and a holder drawn on its front joins it without overlap", async () => {
+    const asset = libraryShapeAssets.find((entry) => entry.id === "skadisOpenGridSnap")!;
+    const snap = { ...makeShapeFromAsset(asset, { x: 0, z: 0 }), id: "snap", elevation: 0 } as WorkplaneShape;
+    const front = snap.depth! / 2;
+    // A 10 mm cube standing on the snap's front, in its middle.
+    const holder = { id: "holder", name: "holder", kind: "box", color: "#999999", x: 0, z: front + 5, elevation: 8, size: 10, width: 10, depth: 10, height: 10, rotation: 0 } as unknown as WorkplaneShape;
+    // A hole well away from both, so that the group is built by the kernel as one body.
+    const away = { id: "away", name: "away", kind: "box", color: "#999999", x: 80, z: 0, elevation: 0, size: 5, width: 5, depth: 5, height: 5, rotation: 0, hole: true } as unknown as WorkplaneShape;
+    const result = await buildGroupedShapeFromSelection([snap, holder, away], 250_000);
+    expect(result.group?.importedMesh).toBeTruthy();
+    const positions = createSkadisGeometry(snap).getAttribute("position").array as Float32Array;
+    let drawn = 0;
+    for (let i = 0; i < positions.length; i += 9) {
+      const [ax, ay, az, bx, by, bz, cx, cy, cz] = positions.slice(i, i + 9);
+      drawn += ax * (by * cz - bz * cy) - ay * (bx * cz - bz * cx) + az * (bx * cy - by * cx);
+    }
+    // The slots behind the springing sides are cut: less than the 24.8 mm block, but most of it.
+    expect(drawn / 6).toBeLessThan(24.8 * 24.8 * 6.8);
+    expect(drawn / 6).toBeGreaterThan(24.8 * 24.8 * 6.8 * 0.8);
+    expect(volume(result.group!)).toBeCloseTo(drawn / 6 + 1000, 0);
+  });
+
+  it("builds the lite board as a closed body the kernel takes whole", async () => {
+    const asset = libraryShapeAssets.find((entry) => entry.id === "skadisOpenGrid")!;
+    const board = { ...makeShapeFromAsset(asset, { x: 0, z: 0 }), id: "board", elevation: 0, depth: 4 } as WorkplaneShape;
+    // A box beside the board and a hole well away from both: the group holds the board and the box unchanged.
+    const box = { id: "box", name: "box", kind: "box", color: "#999999", x: 100, z: 0, elevation: 0, size: 10, width: 10, depth: 10, height: 10, rotation: 0 } as unknown as WorkplaneShape;
+    const away = { id: "away", name: "away", kind: "box", color: "#999999", x: -120, z: 0, elevation: 0, size: 5, width: 5, depth: 5, height: 5, rotation: 0, hole: true } as unknown as WorkplaneShape;
+    const result = await buildGroupedShapeFromSelection([board, box, away], 250_000);
+    expect(result.group?.importedMesh).toBeTruthy();
+    const positions = createSkadisGeometry(board).getAttribute("position").array as Float32Array;
+    let drawn = 0;
+    for (let i = 0; i < positions.length; i += 9) {
+      const [ax, ay, az, bx, by, bz, cx, cy, cz] = positions.slice(i, i + 9);
+      drawn += ax * (by * cz - bz * cy) - ay * (bx * cz - bz * cx) + az * (bx * cy - by * cx);
+    }
+    expect(volume(result.group!)).toBeCloseTo(drawn / 6 + 1000, 0);
+  });
+});
+
+describe("a T-Clip seat in a part, in the editor's kernel (Discussion #2482)", () => {
+  /** The volume of a shape as Layerling draws it. */
+  const drawnVolume = (shape: WorkplaneShape) => {
+    const positions = createSkadisGeometry(shape).getAttribute("position").array as Float32Array;
+    let drawn = 0;
+    for (let i = 0; i < positions.length; i += 9) {
+      const [ax, ay, az, bx, by, bz, cx, cy, cz] = positions.slice(i, i + 9);
+      drawn += ax * (by * cz - bz * cy) - ay * (bx * cz - bz * cx) + az * (bx * cy - by * cx);
+    }
+    return drawn / 6;
+  };
+
+  it("sits in the hole of a plate grouped first, and is cut away when part, hole and seat are grouped at once", async () => {
+    const asset = libraryShapeAssets.find((entry) => entry.id === "skadisTClipSeat")!;
+    const made = makeShapeFromAsset(asset, { x: 0, z: 0 });
+    const size = made.width;
+    const thick = made.depth!;
+    // A plate 40 x 40 x 8 mm standing upright, its back at z = -4, with a square hole 28.3 mm wide through it.
+    const plate = { id: "plate", name: "plate", kind: "box", color: "#999999", x: 0, z: 0, elevation: 0, size: 40, width: 40, depth: 8, height: 40, rotation: 0 } as unknown as WorkplaneShape;
+    const opening = 28.3;
+    const hole = { id: "hole", name: "hole", kind: "box", color: "#999999", x: 0, z: 0, elevation: 20 - opening / 2, size: opening, width: opening, depth: 10, height: opening, rotation: 0, hole: true } as unknown as WorkplaneShape;
+    // The seat at the bottom of the hole, its back on the plate's back.
+    const seat = { ...made, id: "seat", z: -4 + thick / 2, elevation: 20 - size / 2 } as WorkplaneShape;
+    // The plate alone as the kernel builds it, with a hole well away from it.
+    const away = { id: "away", name: "away", kind: "box", color: "#999999", x: 80, z: 0, elevation: 0, size: 5, width: 5, depth: 5, height: 5, rotation: 0, hole: true } as unknown as WorkplaneShape;
+    const solid = volume((await buildGroupedShapeFromSelection([plate, away], 250_000)).group!);
+    // The kernel's cut comes within a cubic millimetre or so of the box sums.
+    const plateWithHole = await buildGroupedShapeFromSelection([plate, hole], 250_000);
+    expect(plateWithHole.group?.importedMesh).toBeTruthy();
+    expect(Math.abs(volume(plateWithHole.group!) - (solid - opening * opening * 8))).toBeLessThan(2);
+    const seatVolume = drawnVolume(seat);
+    expect(seatVolume).toBeGreaterThan(Math.PI * (size / 2) ** 2 * thick * 0.6);
+    const held = await buildGroupedShapeFromSelection([{ ...plateWithHole.group!, id: "plateWithHole" }, seat], 250_000);
+    expect(held.group?.importedMesh).toBeTruthy();
+    expect(Math.abs(volume(held.group!) - (solid - opening * opening * 8 + seatVolume))).toBeLessThan(2);
+    // All three at once: the hole takes the seat too, which is why the guide groups in two steps.
+    const atOnce = await buildGroupedShapeFromSelection([plate, hole, seat], 250_000);
+    expect(Math.abs(volume(atOnce.group!) - (solid - opening * opening * 8))).toBeLessThan(2);
+  });
+
+  it("builds the clip as one closed body the kernel takes whole", async () => {
+    const asset = libraryShapeAssets.find((entry) => entry.id === "skadisTClip")!;
+    const clip = { ...makeShapeFromAsset(asset, { x: 0, z: 0 }), id: "clip", elevation: 0 } as WorkplaneShape;
+    const away = { id: "away", name: "away", kind: "box", color: "#999999", x: 80, z: 0, elevation: 0, size: 5, width: 5, depth: 5, height: 5, rotation: 0, hole: true } as unknown as WorkplaneShape;
+    const result = await buildGroupedShapeFromSelection([clip, away], 250_000);
+    expect(result.group?.importedMesh).toBeTruthy();
+    expect(volume(result.group!)).toBeCloseTo(drawnVolume(clip), 0);
+  });
+});
+
+describe("a Nordic Board split for a print bed in the editor (Discussion #2478)", () => {
+  it("comes apart into its pieces with Separate Parts, each fitting the bed", async () => {
+    const { meshForShape } = await import("@/lib/editorMeshCore");
+    const { meshPartCount } = await import("@/lib/meshPartCount");
+    const { requestManifoldRuntime, loadedManifoldRuntime } = await import("@/lib/manifoldHandle");
+    requestManifoldRuntime();
+    for (let wait = 0; wait < 200 && !loadedManifoldRuntime(); wait += 1) await new Promise((done) => setTimeout(done, 50));
+    const asset = libraryShapeAssets.find((entry) => entry.id === "skadisBoard")!;
+    const board = { ...makeShapeFromAsset(asset, { x: 0, z: 0 }, { skadisSplitBed: 256, skadisSlotChamfer: 0.6 }), id: "board", elevation: 0, width: 500, height: 300 } as WorkplaneShape;
+    // Two pieces across and two up: 500 mm and 300 mm each need a cut on a 256 mm bed.
+    expect(meshPartCount(meshForShape(board), 0.0005)).toBe(4);
+    const whole = { ...board, skadisSplitBed: undefined } as WorkplaneShape;
+    expect(meshPartCount(meshForShape(whole), 0.0005)).toBe(1);
+  });
+});

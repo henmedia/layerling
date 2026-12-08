@@ -1,7 +1,7 @@
 import { createLocalId } from "@/lib/localIds";
 import { CUSTOM_SHAPE_FOLDER_DEPTH, FOLDER_PATH_SEPARATOR, folderAncestry, folderDescendantIds } from "@/lib/customShapeFolders";
 import { storeFolderNameProblem } from "@/lib/storeFolderName";
-import { backupEntryNames, CUSTOM_SHAPES_BACKUP_FOLDER, CUSTOM_SHAPES_MANIFEST, unpackCustomShapes, type BackupEntry } from "@/lib/projectBackup";
+import { backupEntryNames, CUSTOM_SHAPES_BACKUP_FOLDER, CUSTOM_SHAPES_MANIFEST, type BackupEntry } from "@/lib/projectBackupNames";
 import type { WorkplaneShape } from "@/types/layerling";
 
 /*
@@ -329,6 +329,7 @@ function manifestFolders(manifest: unknown) {
  * caller, which can draw a picture for them.
  */
 export async function restoreCustomShapesFromBackup(bytes: Uint8Array): Promise<{ added: number; skipped: number; unlisted: BackupEntry[] }> {
+  const { unpackCustomShapes } = await import("@/lib/projectBackup");
   const { entries, manifest } = unpackCustomShapes(bytes);
   if (entries.length === 0) return { added: 0, skipped: 0, unlisted: [] };
   const listed = new Map(manifestEntries(manifest).map((entry) => [entry.file, entry]));

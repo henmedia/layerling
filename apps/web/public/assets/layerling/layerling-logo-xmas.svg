@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="Layerling">
+  <title>Layerling</title>
+  <polygon points="32,2.5 34.1,7.1 39.2,7.6 35.4,11 36.5,16 32,13.4 27.5,16 28.6,11 24.8,7.6 29.9,7.1" fill="#ffc93c" stroke="#d97706" stroke-width="0.9" stroke-linejoin="round"/>
+  <rect x="20.5" y="17.5" width="23" height="10.5" rx="5.25" fill="#ffc93c"/>
+  <rect x="14" y="30" width="36" height="10.5" rx="5.25" fill="#ff9e2c"/>
+  <rect x="8" y="42.5" width="48" height="10.5" rx="5.25" fill="#ff5a47"/>
+  <rect x="27" y="54" width="10" height="4.5" rx="1.8" fill="#6b3e14"/>
+  <rect x="16" y="58.5" width="32" height="3.5" rx="1.75" fill="#4a2c07"/>
+</svg>

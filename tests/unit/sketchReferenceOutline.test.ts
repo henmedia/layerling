@@ -82,6 +82,28 @@ describe("the outline of a body under a sketch (#596)", () => {
     expect(points.some(([x]) => x > 25)).toBe(true);
   });
 
+  it("finds each part where the group's mesh holds it: a thread comes last there", () => {
+    // A thread first, then a hexagon: the group's mesh holds the hexagon first and the thread after it.
+    const group = shape({
+      kind: "mesh", x: 0, z: 0, width: 30, depth: 12, height: 20,
+      groupedShapes: [
+        shape({ id: "bolt", kind: "thread", x: -9, z: 0, width: 10, depth: 10, height: 20 }),
+        shape({ id: "hex", kind: "polygon", sides: 6, x: 9, z: 0, width: 12, depth: 12, height: 10 }),
+      ],
+    });
+    const points = corners(shapeMeshFootprint(group)?.outlineD ?? null);
+    // The hexagon is a path of its own right of the middle: its six corners (and the one that closes it), all within its
+    // 12 mm box; the thread's round outline left of it, within its 10 mm.
+    const right = points.filter(([x]) => x > 0);
+    expect(right.length).toBe(7);
+    expect(right.every(([x, z]) => x > 2.5 && x < 16 && Math.abs(z) <= 6.1)).toBe(true);
+    const left = points.filter(([x]) => x < 0);
+    expect(left.length).toBeGreaterThan(20);
+    expect(left.every(([x, z]) => x > -16 && x < -2.5 && Math.abs(z) <= 5.5)).toBe(true);
+    // No outline joins the two parts across the middle.
+    expect(points.some(([x]) => Math.abs(x) < 2)).toBe(false);
+  });
+
   it("shows each part of a group on a side face, also the part behind the plane (#778)", () => {
     // A bar of 40 x 10 x 10 and a thin post of 6 mm on top of it, grouped; the workplane lies on the bar's front face (z = 5).
     const group = shape({
@@ -186,9 +208,15 @@ describe("an imported mesh under a sketch is shown as it is seen from above (Dis
     expect(footprint?.fillD).toBe(footprint?.outlineD);
   });
 
-  it("keeps the face it stands on for a mesh the kernel does not take as closed", () => {
-    // One triangle of the cap's top left out: open, so no outline from above; the stem's bottom, as before.
+  it("shows a mesh with a small opening from above all the same, the opening capped (#791)", () => {
+    // One triangle of the cap's top left out.
     const open = [...box(-1, 1, 0, 5, -1, 1), ...box(-5, 5, 5, 7, -5, 5).slice(0, -9)];
+    expect(extent(importedMeshFootprint(imported(open))?.outlineD ?? null)).toEqual([15, 25, 5, 15]);
+  });
+
+  it("keeps the face it stands on for a mesh the kernel does not take as closed", () => {
+    // Half of the cap's triangles left out: open beyond a cap, so no outline from above; the stem's bottom, as before.
+    const open = [...box(-1, 1, 0, 5, -1, 1), ...box(-5, 5, 5, 7, -5, 5).slice(0, 54)];
     expect(extent(importedMeshFootprint(imported(open))?.outlineD ?? null)).toEqual([19, 21, 9, 11]);
   });
 });

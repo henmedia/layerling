@@ -420,13 +420,15 @@ export function buildTopology(seg: MeshSegmentation, forced: ForcedCuts = new Ma
     }
     return out;
   };
+  // The pieces' own surfaces, looked up once each instead of through every piece for each corner.
+  const pieceSurfaces = new Set(pieces.map((piece) => piece.surface));
   for (const chain of chains) {
     if (chain.closed) continue;
     for (const v of [chain.vertices[0], chain.vertices[chain.vertices.length - 1]]) {
       if (corners.has(v)) continue;
       const constraints = constraintsAt(v);
       // A corner on a cut plane lies where the mesh's jagged edge crossed it: it may move as far as a triangle is wide.
-      const onCut = constraints.some((c) => c.kind === "plane" && !pieces.some((piece) => piece.surface === c));
+      const onCut = constraints.some((c) => c.kind === "plane" && !pieceSurfaces.has(c));
       const maxMove = onCut ? seg.tolerance * 20 + 6 * spreadAround(v) : undefined;
       corners.set(v, constraints.length > 0 ? solveOnto(P[v], constraints, seg.tolerance, maxMove) ?? P[v] : P[v]);
     }

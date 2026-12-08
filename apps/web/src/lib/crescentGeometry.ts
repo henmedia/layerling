@@ -28,9 +28,13 @@ export function normalizeCrescentTipFillet(value?: number) {
 }
 
 export function normalizeCrescentThickness(value: number | undefined, width: number) {
-  const maxThick = Math.max(MIN_CRESCENT_THICKNESS, width * 0.85);
+  // The thickness stays below the width: a crescent 1 mm wide or narrower got the smallest thickness of 1 mm, which
+  // is all of its width or more - the inner circle then had no radius (0 / 0, every point NaN) or lay inside out.
+  // From 1 / 0.85 mm of width on nothing changes.
+  const maxThick = Math.max(0.005, Math.max(0.01, width) * 0.85);
+  const minThick = Math.min(MIN_CRESCENT_THICKNESS, maxThick);
   const defaultThick = width * 0.35;
-  return clamp(Number.isFinite(value) ? (value as number) : defaultThick, MIN_CRESCENT_THICKNESS, maxThick);
+  return clamp(Number.isFinite(value) ? (value as number) : defaultThick, minThick, maxThick);
 }
 
 export function crescentSettings(shape: Pick<WorkplaneShape, "width" | "depth" | "crescentThickness" | "crescentTipFillet" | "crescentQuality">) {

@@ -1,5 +1,6 @@
 import { isConstructionSegment } from "@/lib/sketchConstruction";
 import { nestOutlines } from "@/lib/sketchContainment";
+import { walkClosesRing } from "@/lib/sketchRingClosed";
 import type { SketchPoint, SketchProfile, SketchSegment } from "@/types/layerling";
 
 export type PathStep = { segment: SketchSegment; from: SketchPoint; to: SketchPoint };
@@ -17,10 +18,13 @@ export function orderedPaths(profile: SketchProfile): DisplayPath[] {
     return true;
   });
   const unvisited = new Set(valid.map((segment) => segment.id));
+  // The first segment of each id, as valid.find gave it, without walking the list for every path.
+  const validById = new Map<string, SketchSegment>();
+  valid.forEach((segment) => { if (!validById.has(segment.id)) validById.set(segment.id, segment); });
   const paths: DisplayPath[] = [];
   while (unvisited.size > 0) {
     const seedId = unvisited.values().next().value as string;
-    const seed = valid.find((segment) => segment.id === seedId);
+    const seed = validById.get(seedId);
     if (!seed) break;
     const component = new Set<string>();
     const queue = [seed.startId, seed.endId];
@@ -48,7 +52,7 @@ export function orderedPaths(profile: SketchProfile): DisplayPath[] {
       if (currentId === startId) break;
       points.push(to);
     }
-    paths.push({ id: seed.id, points, steps, closed: currentId === startId && steps.length >= 3 });
+    paths.push({ id: seed.id, points, steps, closed: currentId === startId && walkClosesRing(steps) });
   }
   return paths;
 }
@@ -75,7 +79,7 @@ export function pathEdges(paths: DisplayPath[]) {
   paths.forEach((path) => {
     path.steps.forEach((step) => {
       const controls = curveControls(step);
-      if (step.segment.kind === "line" || !controls.first || !controls.second) {
+      if ((step.segment.kind ?? "line") === "line" || !controls.first || !controls.second) {
         edges.push({ from: step.from, to: step.to });
         return;
       }

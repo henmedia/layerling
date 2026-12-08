@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from "vitest";
-import { setLanguage } from "@/lib/i18n";
+import { setLanguage, t } from "@/lib/i18n";
 import { ERROR_RULES, localizedError, looksEnglish } from "@/lib/userErrors";
 import { MESSAGES_DE } from "@/lib/messages.de";
 import { MESSAGES_EN } from "@/lib/messages.en";
@@ -15,6 +15,12 @@ describe("error messages for people", () => {
     expect(localizedError("OBJ contains a degenerate face")).toBe(MESSAGES_DE["error.objBroken"]);
   });
 
+  it("says a 3MF of 0 bytes is empty, not damaged (#2510)", () => {
+    setLanguage("de");
+    expect(localizedError("3MF file is empty (0 bytes)")).toBe(MESSAGES_DE["error.threemfZeroBytes"]);
+    expect(localizedError("3MF file could not be unzipped — is the file corrupt?")).toBe(MESSAGES_DE["error.threemfUnzip"]);
+  });
+
   it("shows the kernel's errors for Hirth joints, Gridfinity, STEP bodies, profiles, lofts and flat exports in German", () => {
     setLanguage("de");
     const cases: Array<[string, keyof typeof MESSAGES_DE]> = [
@@ -22,6 +28,9 @@ describe("error messages for people", () => {
       ["The exact Gridfinity body does not match the shape (width)", "error.exactBodyInvalid"],
       ["The imported STEP body does not match the shape (depth)", "error.exactBodyInvalid"],
       ["The Hirth joint is not a valid solid", "error.solidNotValid"],
+      ["The rounded ends of the box frame are not valid", "error.solidNotValid"],
+      ["The bore's flat lies outside it", "error.solidNotValid"],
+      ["The bore came out as 12 solids", "error.solidNotValid"],
       ["The Gridfinity body is not a valid solid", "error.solidNotValid"],
       ["The Hirth joint's crown sewed into 2 shells", "error.solidNotValid"],
       ["The Hirth joint with its bore came out as 3 solids", "error.solidNotValid"],
@@ -30,9 +39,9 @@ describe("error messages for people", () => {
       ["The chamfered ends of the lofted profile solid are not valid", "error.solidNotValid"],
       ["The repaired profile solid does not keep the outline's volume", "error.solidNotValid"],
       ["A loft through its sections did not become one solid", "error.solidNotValid"],
-      ["This Gridfinity part could not be built as an exact body, and its mesh is too dense for edge treatment. x", "error.solidNotValid"],
-      ["This shape could not be rebuilt as an exact CAD body, and its mesh is too dense for edge treatment. x", "error.solidNotValid"],
-      ["This imported STEP body could not be restored for edge treatment, and its mesh is too dense to use instead. x", "error.solidNotValid"],
+      ["This Gridfinity part could not be built as an exact body, and its mesh is too dense for edge treatment. x", "error.meshTooDenseForEdges"],
+      ["This shape could not be rebuilt as an exact CAD body, and its mesh is too dense for edge treatment. x", "error.meshTooDenseForEdges"],
+      ["This imported STEP body could not be restored for edge treatment, and its mesh is too dense to use instead. x", "error.meshTooDenseForEdges"],
       ["DXF export contains no readable contours", "error.svgProjectionEmpty"],
       ["SVG top view contains no visible edges", "error.svgProjectionEmpty"],
       ["The profile outline has a zero-length line", "error.primitiveDimensions"],
@@ -47,7 +56,14 @@ describe("error messages for people", () => {
       ["The Gridfinity bin came out as 2 solids", "error.solidNotValid"],
       ["The tapered thread narrows to its axis", "error.measuresOutOfRange"],
       ["The profile crosses the revolve axis", "error.revolveNoProfile"],
-      ["OpenCascade produced invalid sketch topology", "error.revolveNotValid"],
+      ["OpenCascade produced invalid sketch topology", "error.sketchNotValid"],
+      ["filletConcave: the scoop would cross itself. The radius is wider than a bend of an edge", "edge.concaveTooLarge"],
+      ["filletConcave: edge 0 does not lie between two faces", "edge.concaveEdgeNotSupported"],
+      ["filletConcave: the radius is too small", "edge.concaveTooSmall"],
+      ["filletConcave: the radius must be a positive number", "edge.concaveTooSmall"],
+      ["filletConcave: could not sweep a circle along the edges", "edge.errorFilletTogether"],
+      ["filletConcave: could not cut a scoop to its end face", "edge.errorFilletTogether"],
+      ["filletConcave: the scoop removed nothing", "edge.errorFilletTogether"],
       ["Drawing source contains no usable triangles", "error.drawingNoGeometry"],
       ["The lid cannot be built as an exact body", "lid.error.kernelUnknown"],
       ["The exact screw boss is not valid after placing it", "error.exactBodyInvalid"],
@@ -139,5 +155,34 @@ describe("a raw English text in a language without a word list of its own", () =
     setLanguage("de", false);
     expect(localizedError("Something odd happened in the kernel")).toContain("Something odd happened in the kernel");
     expect(localizedError("Something odd happened in the kernel")).not.toBe("Something odd happened in the kernel");
+  });
+
+  it("says the Hollow and Offset messages and names a kernel exception in the person's language (occt-wasm 5.24.1)", () => {
+    setLanguage("de");
+    expect(localizedError("The walls cannot be this thick for this body. Choose a thinner wall.")).toBe(MESSAGES_DE["shell.errorTooThick"]);
+    expect(localizedError("shell: shellWithJoin: operation failed, the depth is too large for this solid")).toBe(MESSAGES_DE["shell.errorTooThick"]);
+    expect(localizedError("This body cannot be hollowed with any wall thickness.")).toBe(MESSAGES_DE["shell.errorCannotHollow"]);
+    expect(localizedError("This body cannot be grown or shrunk by this distance. Choose a smaller distance.")).toBe(MESSAGES_DE["offset.errorFailed"]);
+    for (const raw of ["makeBox: Standard_DomainError", "fillet: StdFail_NotDone"]) {
+      const text = localizedError(raw);
+      expect(text).toContain(raw);
+      expect(text).not.toBe(raw);
+    }
+    // Worded twice, as the Hollow, Offset and edge panels do, it is wrapped once.
+    expect(localizedError(localizedError("draftPrism: Standard_DomainError"))).toBe(localizedError("draftPrism: Standard_DomainError"));
+    setLanguage("en");
+    expect(localizedError("makeCylinder: Standard_ConstructionError")).toBe("Something went wrong: makeCylinder: Standard_ConstructionError");
+    expect(localizedError(localizedError("cut: StdFail_NotDone"))).toBe("Something went wrong: cut: StdFail_NotDone");
+  });
+
+  it("leaves a message of the person's language alone once its numbers are filled in (Issue #1562)", async () => {
+    // Plain ASCII with "is" and "of": taken for English and wrapped as an unknown error, in the panel twice.
+    await setLanguage("nl", false);
+    const dense = t("offset.errorMeshTooDense", { count: "5.548", limit: "3.000" });
+    expect(dense).not.toContain("{count}");
+    expect(localizedError(dense)).toBe(dense);
+    expect(localizedError(localizedError(dense))).toBe(dense);
+    // A raw English text still gets the Dutch sentence round it.
+    expect(localizedError("The kernel could not build the body.")).not.toBe("The kernel could not build the body.");
   });
 });

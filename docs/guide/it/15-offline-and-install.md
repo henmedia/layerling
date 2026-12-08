@@ -7,6 +7,8 @@ summary: Avviare layerling come un normale programma anche senza connessione e u
 
 Puoi installare layerling come un normale programma. Avrà un’icona e una finestra proprie, senza barra degli indirizzi. Dopo la prima visita, si avvia anche **senza connessione Internet**. I tuoi progetti restano sul computer. Installare l’app è comodo: si avvia più rapidamente perché non deve essere ricaricata ogni volta, funziona offline e riduce il carico sul server. Non perdi gli aggiornamenti: layerling ti avvisa quando è disponibile una nuova versione. Questo protegge anche i tuoi progetti: Safari su Mac, iPhone e iPad cancella i dati salvati di un sito non visitato da sette giorni, ma non quelli di un'app installata.
 
+La prima volta layerling salva in background la sua copia per lavorare offline (circa 100 MB). Appena è completa, una scheda in basso a destra mostra {{ui:offlineReady.title}}. Aspettala prima di scollegarti per la prima volta.
+
 Se il browser lo consente, nella pagina iniziale compare l’avviso {{ui:installHint.install}}. In caso contrario:
 
 - **Chrome ed Edge:** fai clic sull’icona di installazione a destra della barra degli indirizzi oppure scegli «Installa come app» dal menu del browser.
@@ -29,6 +31,8 @@ Se layerling è aperto in più schede, queste si controllano a vicenda: quando u
 ## Lingua e aspetto
 
 Scegli la lingua nell’elenco in alto a destra. Accanto trovi il tema: {{ui:theme.short.system}} segue le impostazioni del sistema operativo, {{ui:theme.short.light}} e {{ui:theme.short.dark}} selezionano il tema chiaro o scuro, mentre {{ui:theme.short.graphite}} applica un grigio scuro neutro.
+
+Se te ne servono solo alcune, {{ui:common.languageChoose}} in fondo all'elenco tiene solo quelle che spunti; {{ui:common.languageShowAll}} le riporta tutte.
 
 ## Usare layerling sul proprio computer o server
 

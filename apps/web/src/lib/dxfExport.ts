@@ -78,19 +78,27 @@ export function cleanDxfLoop(points: readonly DxfPoint[]): Point[] {
     if (loop.length === 0 || distance(loop[loop.length - 1], point) > MIN_SIDE) loop.push(point);
   });
   while (loop.length > 1 && distance(loop[0], loop[loop.length - 1]) <= MIN_SIDE) loop.pop();
-  // Drop corners that lie on the line through their neighbours, until none is left.
+  // Drop corners that lie on the line through their neighbours, until none is left. Each pass walks the loop once
+  // and moves the corners that stay to the front: a corner is held against the last corner kept before it (the
+  // loop's last corner for the first one) and the corner after it (the first one kept for the last corner).
   let removed = true;
   while (removed && loop.length > 3) {
     removed = false;
-    for (let index = 0; index < loop.length && loop.length > 3; index += 1) {
-      const previous = loop[(index - 1 + loop.length) % loop.length];
-      const next = loop[(index + 1) % loop.length];
-      if (distanceToLine(loop[index], previous, next) < STRAIGHT_TOLERANCE) {
-        loop.splice(index, 1);
-        index -= 1;
+    const total = loop.length;
+    let kept = 0;
+    let read = 0;
+    for (; read < total && kept + total - read > 3; read += 1) {
+      const previous = kept > 0 ? loop[kept - 1] : loop[total - 1];
+      const next = read + 1 < total ? loop[read + 1] : loop[0];
+      if (distanceToLine(loop[read], previous, next) < STRAIGHT_TOLERANCE) {
         removed = true;
+      } else {
+        loop[kept] = loop[read];
+        kept += 1;
       }
     }
+    for (; read < total; read += 1, kept += 1) loop[kept] = loop[read];
+    loop.length = kept;
   }
   return loop;
 }
@@ -149,19 +157,27 @@ function fittedCircle(points: readonly Point[]) {
  * imported part: their corners wander a few thousandths of a millimetre either side of the line) and is let pass.
  */
 function runAround(points: readonly Point[], from: number, to: number, count: number, center: Point, radius: number) {
-  const steps: number[] = [];
   let total = 0;
+  // Whether a step forward (counter-clockwise) or a step back is longer than the tolerance.
+  let longForward = false;
+  let longBack = false;
+  const first = points[from % count];
+  let angleA = Math.atan2(first.y - center.y, first.x - center.x);
   for (let index = from; index < to; index += 1) {
-    const a = points[index % count];
     const b = points[(index + 1) % count];
-    const angle = Math.atan2(b.y - center.y, b.x - center.x) - Math.atan2(a.y - center.y, a.x - center.x);
+    const angleB = Math.atan2(b.y - center.y, b.x - center.x);
+    const angle = angleB - angleA;
     const step = Math.atan2(Math.sin(angle), Math.cos(angle));
-    steps.push(step);
+    if (Math.abs(step) * radius > DXF_FIT_TOLERANCE) {
+      if (step > 0) longForward = true;
+      else if (step < 0) longBack = true;
+    }
     total += step;
+    angleA = angleB;
   }
   const sign = Math.sign(total);
   if (sign === 0) return { sign: 0, total };
-  if (steps.some((step) => sign * step < 0 && Math.abs(step) * radius > DXF_FIT_TOLERANCE)) return { sign: 0, total };
+  if (sign > 0 ? longBack : sign < 0 ? longForward : false) return { sign: 0, total };
   return { sign, total };
 }
 
@@ -185,8 +201,40 @@ function wholeCircle(points: readonly Point[]) {
   return circle;
 }
 
-/** The arc from corner `from` to corner `to` (indices may run past the end of the loop), or null. */
-function arcRun(points: readonly Point[], from: number, to: number) {
+/**
+ * What is worked out once for each corner of a loop, since every run tried across the corner asks for it again:
+ * the length of the side from the corner to the next, whether the outline turns sharply at the corner (sharpTurn),
+ * whether that side is a straight side (straightSide), and how many corners on the next corner lies that is sharp
+ * or starts a straight side (the number of corners when there is none).
+ */
+type LoopCorners = { sides: Float64Array; sharp: Uint8Array; straight: Uint8Array; ahead: Int32Array };
+
+function loopCorners(points: readonly Point[]): LoopCorners {
+  const count = points.length;
+  const sides = new Float64Array(count);
+  const sharp = new Uint8Array(count);
+  const straight = new Uint8Array(count);
+  const ahead = new Int32Array(count);
+  for (let index = 0; index < count; index += 1) sides[index] = distance(points[index], points[(index + 1) % count]);
+  for (let index = 0; index < count; index += 1) {
+    sharp[index] = sharpTurn(points, index) ? 1 : 0;
+    straight[index] = straightSide(sides, index) ? 1 : 0;
+  }
+  // Twice round backwards, so every corner sees the next such corner, also the one past the end of the loop.
+  for (let index = count * 2 - 1, next = -1; index >= 0; index -= 1) {
+    const corner = index % count;
+    if (index < count) ahead[corner] = next < 0 ? count : Math.min(next - index, count);
+    if (sharp[corner] || straight[corner]) next = index;
+  }
+  return { sides, sharp, straight, ahead };
+}
+
+/**
+ * The arc from corner `from` to corner `to` (indices may run past the end of the loop), or null. The caller sees
+ * to it that no corner between the two turns sharply and no side of the run is a straight side (LoopCorners.ahead):
+ * such a run is never an arc.
+ */
+function arcRun(points: readonly Point[], sides: Float64Array, from: number, to: number) {
   const count = points.length;
   if (to - from < 2 || to - from >= count) return null;
   const at = (index: number) => points[index % count];
@@ -194,16 +242,12 @@ function arcRun(points: readonly Point[], from: number, to: number) {
   const end = at(to);
   const circle = circleThrough(start, at(Math.floor((from + to) / 2)), end);
   if (!circle || !isRoundCircle(circle.radius)) return null;
+  for (let index = from; index < to; index += 1) {
+    if (index > from && Math.abs(distance(at(index), circle.center) - circle.radius) > DXF_FIT_TOLERANCE) return null;
+    if (sagitta(sides[index % count], circle.radius) > DXF_ROUND_SAGITTA) return null;
+  }
   const { sign, total } = runAround(points, from, to, count, circle.center, circle.radius);
   if (sign === 0) return null;
-  for (let index = from; index < to; index += 1) {
-    const a = at(index);
-    const b = at(index + 1);
-    if (index > from && sharpTurn(points, index)) return null;
-    if (index > from && Math.abs(distance(a, circle.center) - circle.radius) > DXF_FIT_TOLERANCE) return null;
-    if (sagitta(distance(a, b), circle.radius) > DXF_ROUND_SAGITTA) return null;
-    if (straightSide(points, index)) return null;
-  }
   // An arc stays an arc; a loop that closes on itself is a circle and was caught before.
   if (Math.abs(total) >= Math.PI * 2 - 1e-6) return null;
   // Corners that lie on the straight line from start to end within the tolerance are a line, not an arc of a
@@ -214,11 +258,9 @@ function arcRun(points: readonly Point[], from: number, to: number) {
 }
 
 /** Whether the side from corner `index` to the next is far longer than both sides beside it (STRAIGHT_SIDE_RATIO). */
-function straightSide(points: readonly Point[], index: number) {
-  const count = points.length;
-  const at = (offset: number) => points[(((index + offset) % count) + count) % count];
-  const side = distance(at(0), at(1));
-  return side > STRAIGHT_SIDE_RATIO * Math.max(distance(at(-1), at(0)), distance(at(1), at(2)));
+function straightSide(sides: Float64Array, index: number) {
+  const count = sides.length;
+  return sides[index] > STRAIGHT_SIDE_RATIO * Math.max(sides[(index - 1 + count) % count], sides[(index + 1) % count]);
 }
 
 function degrees(radians: number) {
@@ -249,18 +291,60 @@ function sharpTurn(points: readonly Point[], index: number) {
  * next to it are short enough on that circle. A corner where this fails (a box corner, the tip of a star)
  * is where a run starts, so no arc is ever bent across it.
  */
-function smoothCorner(points: readonly Point[], index: number) {
+function smoothCorner(points: readonly Point[], corners: LoopCorners, index: number) {
   const count = points.length;
-  const previous = points[(index - 1 + count) % count];
-  const point = points[index];
-  const next = points[(index + 1) % count];
-  const circle = circleThrough(previous, point, next);
+  const before = (index - 1 + count) % count;
+  // A sharp corner or the end of a straight side is where a curve ends, however gently the outline bends there.
+  if (corners.sharp[index] || corners.straight[index] || corners.straight[before]) return false;
+  const circle = circleThrough(points[before], points[index], points[(index + 1) % count]);
   if (!circle || !isRoundCircle(circle.radius)) return false;
-  if (sharpTurn(points, index)) return false;
-  // The end of a straight side is where a curve ends, however gently the outline bends there.
-  if (straightSide(points, index) || straightSide(points, index - 1)) return false;
-  return sagitta(distance(previous, point), circle.radius) <= DXF_ROUND_SAGITTA && sagitta(distance(point, next), circle.radius) <= DXF_ROUND_SAGITTA;
+  return sagitta(corners.sides[before], circle.radius) <= DXF_ROUND_SAGITTA && sagitta(corners.sides[index], circle.radius) <= DXF_ROUND_SAGITTA;
 }
+
+/** The longest and the shortest stretch a run may span for flatRun to speak about it, in mm. */
+const FLAT_RUN_MAX = 100_000;
+const FLAT_RUN_MIN = 0.01;
+
+/**
+ * Whether no run of corners between `from` and `to` can be a bent arc (arcRun's `bent`): the corners follow one
+ * another along the line from the first to the last, each further on than the one before, and all of them lie in a
+ * band along that line that is narrower than DXF_FIT_TOLERANCE. A corner of a run inside the band then lies between
+ * the run's two ends along the band, so the line through those ends passes it within the band's width.
+ *
+ * The band is taken a millionth narrower than the tolerance and the stretch is held between FLAT_RUN_MIN and
+ * FLAT_RUN_MAX, so that rounding (below a billionth of a millimetre at these sizes) cannot tip the answer. False
+ * says nothing: the runs are then tried one by one.
+ */
+function flatRun(points: readonly Point[], from: number, to: number) {
+  const count = points.length;
+  const start = points[from % count];
+  const end = points[to % count];
+  const dx = end.x - start.x;
+  const dy = end.y - start.y;
+  const squared = dx * dx + dy * dy;
+  const length = Math.sqrt(squared);
+  if (!(length >= FLAT_RUN_MIN && length <= FLAT_RUN_MAX)) return false;
+  const widest = DXF_FIT_TOLERANCE * (1 - 1e-6) * length;
+  const leastStep = 1e-9 * squared;
+  let along = 0;
+  let low = 0;
+  let high = 0;
+  for (let index = from + 1; index <= to; index += 1) {
+    const point = points[index % count];
+    const px = point.x - start.x;
+    const py = point.y - start.y;
+    const here = px * dx + py * dy;
+    if (!(here - along >= leastStep)) return false;
+    along = here;
+    const off = px * dy - py * dx;
+    if (off < low) low = off;
+    else if (off > high) high = off;
+    if (!(high - low <= widest)) return false;
+  }
+  return true;
+}
+
+type ArcFromHere = { to: number; center: Point; radius: number; sign: number };
 
 /** One closed outline as lines, arcs and circles, in the order they run along it. */
 export function dxfLoopEntities(loop: readonly DxfPoint[]): DxfEntity[] {
@@ -274,30 +358,99 @@ export function dxfLoopEntities(loop: readonly DxfPoint[]): DxfEntity[] {
   }
   if (count < 3) return [{ type: "line", from: toTuple(points[0]), to: toTuple(points[1]) }];
 
+  const corners = loopCorners(points);
+  const { sides } = corners;
   // Start where a curve surely ends: of the corners that cannot sit inside a curve, the one next to the longest
   // side (the end of a straight side). A wobbly outline has such corners inside its curves as well.
-  const side = (index: number) => distance(points[(index + count - 1) % count], points[index]) + distance(points[index], points[(index + 1) % count]);
+  const side = (index: number) => sides[(index + count - 1) % count] + sides[index];
   let first = 0;
   for (let index = 0, longest = -1; index < count; index += 1) {
-    if (smoothCorner(points, index) || side(index) <= longest) continue;
+    if (smoothCorner(points, corners, index) || side(index) <= longest) continue;
     longest = side(index);
     first = index;
   }
   const entities: DxfEntity[] = [];
+  const line = (index: number) => {
+    entities.push({ type: "line", from: toTuple(points[index % count]), to: toTuple(points[(index + 1) % count]) });
+  };
   let index = first;
   const last = first + count;
+  // Runs that were tried ahead of their turn and failed: the corner the run started at, by the corner it ended at.
+  const failedFrom = new Int32Array(last + 1).fill(-1);
+  // Ends of runs that were stepped over, as pairs of the first and the last of each stretch.
+  const steppedOver: number[] = [];
+  const stride = DXF_ARC_MISSES + 1;
   while (index < last) {
-    let best: { to: number; center: Point; radius: number; sign: number } | null = null;
-    // The longest arc from here. A short run of a wobbly outline can fail where a longer one holds (three
-    // corners a few thousandths off give a poor circle), so a few failures in a row are looked past.
-    for (let to = index + 2, misses = 0; to <= last && misses <= DXF_ARC_MISSES; to += 1) {
-      const run = arcRun(points, index, to);
-      if (!run) {
-        misses += 1;
-        continue;
+    const from = index % count;
+    // No arc from here ends past the next sharp corner or the next start of a straight side, and none starts on a
+    // straight side.
+    const limit = Math.min(last, index + corners.ahead[from]);
+    if (limit - index < 2 || corners.straight[from]) {
+      line(index);
+      index += 1;
+      continue;
+    }
+    // A stretch that is flat all the way to that corner holds no bent arc, wherever in it a run starts: every side
+    // of it is a line.
+    if (flatRun(points, index, limit)) {
+      for (; index < limit; index += 1) line(index);
+      continue;
+    }
+    // A run of all corners is the whole loop, not an arc.
+    const end = Math.min(limit, index + count - 1);
+    // The longest arc from here: the last run that is a bent arc, before DXF_ARC_MISSES + 1 runs in a row fail. A
+    // short run of a wobbly outline can fail where a longer one holds (three corners a few thousandths off give a
+    // poor circle), so a few failures in a row are looked past.
+    //
+    // After a run that holds (ending at `held`) the search cannot stop before the run `stride` corners longer, so
+    // that one is tried at once. When it holds too, the runs between cannot have stopped the search; they are only
+    // looked at afterwards, and only when no bent arc was found further on. When it fails, the runs are tried one
+    // by one from `held`.
+    let best: ArcFromHere | null = null;
+    steppedOver.length = 0;
+    let held = index + 1;
+    for (let searching = true; searching;) {
+      const ahead = held + stride;
+      if (ahead <= end) {
+        const run = arcRun(points, sides, index, ahead);
+        if (run) {
+          if (run.bent) {
+            best = { to: ahead, center: run.center, radius: run.radius, sign: run.sign };
+            steppedOver.length = 0;
+          } else {
+            steppedOver.push(held + 1, ahead - 1);
+          }
+          held = ahead;
+          continue;
+        }
+        failedFrom[ahead] = index;
       }
-      misses = 0;
-      if (run.bent) best = { to, ...run };
+      searching = false;
+      for (let to = held + 1, misses = 0; to <= end && misses <= DXF_ARC_MISSES; to += 1) {
+        const run = failedFrom[to] === index ? null : arcRun(points, sides, index, to);
+        if (!run) {
+          misses += 1;
+          continue;
+        }
+        if (run.bent) {
+          best = { to, center: run.center, radius: run.radius, sign: run.sign };
+          steppedOver.length = 0;
+        }
+        held = to;
+        searching = true;
+        break;
+      }
+    }
+    // The runs stepped over after the last bent arc found, longest first: the first bent arc among them is the last
+    // one of all.
+    for (let pair = steppedOver.length - 2, found = false; pair >= 0 && !found; pair -= 2) {
+      for (let to = steppedOver[pair + 1]; to >= steppedOver[pair]; to -= 1) {
+        const run = arcRun(points, sides, index, to);
+        if (!run || !run.bent) continue;
+        best = { to, center: run.center, radius: run.radius, sign: run.sign };
+        found = true;
+        break;
+      }
     }
     if (best) {
       const a = points[index % count];
@@ -308,7 +461,7 @@ export function dxfLoopEntities(loop: readonly DxfPoint[]): DxfEntity[] {
       entities.push({ type: "arc", center: toTuple(best.center), radius: best.radius, startAngle, endAngle });
       index = best.to;
     } else {
-      entities.push({ type: "line", from: toTuple(points[index % count]), to: toTuple(points[(index + 1) % count]) });
+      line(index);
       index += 1;
     }
   }

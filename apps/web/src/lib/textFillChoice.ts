@@ -1,5 +1,6 @@
 import { DEFAULT_SKETCH_STROKE, MIN_SKETCH_STROKE_WIDTH, normalizeSketchStroke } from "@/lib/sketchStroke";
-import { textFillPatch } from "@/lib/textGeometry";
+import { textFillPatch, textKeyringOf } from "@/lib/textGeometry";
+import { shapeHasShapeDeform } from "@/lib/workplaneShapes";
 import type { ShellEdges, SketchStroke, SketchStrokeAlign, WorkplaneShape } from "@/types/layerling";
 
 /**
@@ -51,9 +52,13 @@ export function textLineSettingsInView(textStroke: unknown): boolean {
  * middle. Sharp edges give mitred corners, round ones round corners. Null for any other shape, a text
  * that already has a fill mode or rounded lettering, and a distance too small for a fill or too large
  * for the text's height. Sideways only (#1057), the text keeps its height and place.
+ * Null as well for a text the fill does not move with the letters: a taper, twist or lean is set against the
+ * box and the height, which both grow, and a key ring hole, its ear and the text on a tag's back keep their size
+ * and place - cut out with a clearance, the part then touched its own cavity. Those go through the kernel.
  */
 export function textOffsetAsFill(shape: WorkplaneShape, distance: number, shrink: boolean, edges: ShellEdges, sideways = false): WorkplaneShape | null {
   if (shape.kind !== "text" || normalizeSketchStroke(shape.textStroke) || (shape.bevel ?? 0) > 0) return null;
+  if (shapeHasShapeDeform(shape) || textKeyringOf(shape) || shape.textBack || shape.textBackFill) return null;
   const grownBy = sideways ? 0 : distance;
   const height = shape.height + (shrink ? -2 : 2) * grownBy;
   if (distance < MIN_SKETCH_STROKE_WIDTH || height <= 0) return null;

@@ -52,8 +52,34 @@ export type NestedRecord<T> = { item: T; polygon: readonly PlanePoint[]; area: n
  */
 export function nestOutlines<T>(records: ReadonlyArray<NestedRecord<T>>): Array<{ outer: T; holes: T[] }> {
   const sorted = [...records].sort((a, b) => b.area - a.area);
-  const contains = (outerIndex: number, innerIndex: number) =>
-    sorted[outerIndex].area > sorted[innerIndex].area && polygonInside(sorted[innerIndex].polygon, sorted[outerIndex].polygon);
+  // An outline reaching past another's box by more than the touching tolerance has a corner that is neither on it nor
+  // in it, which polygonInside would find point by point: the boxes tell it at once. Each pair is asked twice (depth,
+  // then the nearest solid around a hole), so the answer is kept (Antigravity, 04.12.2026).
+  const boxes = sorted.map(({ polygon }) => {
+    let minX = Infinity, maxX = -Infinity, minZ = Infinity, maxZ = -Infinity;
+    for (const point of polygon) {
+      if (point.x < minX) minX = point.x;
+      if (point.x > maxX) maxX = point.x;
+      if (point.z < minZ) minZ = point.z;
+      if (point.z > maxZ) maxZ = point.z;
+    }
+    return { minX, maxX, minZ, maxZ };
+  });
+  const BOX_SLACK = 1e-4;
+  const known = new Map<number, boolean>();
+  const contains = (outerIndex: number, innerIndex: number) => {
+    if (!(sorted[outerIndex].area > sorted[innerIndex].area)) return false;
+    const key = outerIndex * sorted.length + innerIndex;
+    const kept = known.get(key);
+    if (kept !== undefined) return kept;
+    const outer = boxes[outerIndex];
+    const inner = boxes[innerIndex];
+    const answer = inner.minX >= outer.minX - BOX_SLACK && inner.maxX <= outer.maxX + BOX_SLACK
+      && inner.minZ >= outer.minZ - BOX_SLACK && inner.maxZ <= outer.maxZ + BOX_SLACK
+      && polygonInside(sorted[innerIndex].polygon, sorted[outerIndex].polygon);
+    known.set(key, answer);
+    return answer;
+  };
   const depths = sorted.map((_record, index) => {
     let depth = 0;
     for (let other = 0; other < sorted.length; other += 1) {

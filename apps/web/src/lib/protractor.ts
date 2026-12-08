@@ -1,3 +1,5 @@
+import { GridWelder } from "@/lib/gridWeld";
+
 /**
  * The protractor (#1228): the angle at a corner between two points, and the angle between two faces.
  * The editor and MCP both measure with these, so the number on screen is the number MCP answers.
@@ -123,22 +125,72 @@ export function facetOfCurvedSurface(positions: ArrayLike<number>, region: reado
   }
   // Corners closer than this count as one; the mesh stores float32 positions.
   const weld = extent * 1e-6;
-  const corner = (triangle: number, index: number) => {
-    const offset = triangle * 9 + index * 3;
-    return `${Math.round(positions[offset] / weld)},${Math.round(positions[offset + 1] / weld)},${Math.round(positions[offset + 2] / weld)}`;
-  };
+  const grid = (value: number) => Math.round(value / weld);
   const normal = (triangle: number): ProtractorVector => {
     const o = triangle * 9;
     const u = { x: positions[o + 3] - positions[o], y: positions[o + 4] - positions[o + 1], z: positions[o + 5] - positions[o + 2] };
     const v = { x: positions[o + 6] - positions[o], y: positions[o + 7] - positions[o + 1], z: positions[o + 8] - positions[o + 2] };
     return { x: u.y * v.z - u.z * v.y, y: u.z * v.x - u.x * v.z, z: u.x * v.y - u.y * v.x };
   };
-  const inRegion = new Set(region);
-  const regionCorners = new Set(region.flatMap((triangle) => [0, 1, 2].map((index) => corner(triangle, index))));
+  // 1 marks a triangle of the patch, 2 one beside it that is worth looking at.
+  const mark = new Uint8Array(triangleCount);
+  // The box of the patch, two welds wider. A corner outside it cannot fall on the grid point of a corner of the
+  // patch: the grid number never falls as a coordinate grows, and the box's own sides are checked to lie on grid
+  // numbers beyond the patch's. Where they do not (a corner that is no number, coordinates too large for the grid
+  // to tell apart), every triangle is looked at.
+  const low = [0, 0, 0];
+  const high = [0, 0, 0];
+  let boxed = true;
+  for (let axis = 0; axis < 3; axis += 1) {
+    let min = Number.POSITIVE_INFINITY;
+    let max = Number.NEGATIVE_INFINITY;
+    for (let entry = 0; entry < region.length; entry += 1) {
+      const o = region[entry] * 9 + axis;
+      for (let corner = 0; corner < 9; corner += 3) {
+        min = Math.min(min, positions[o + corner]);
+        max = Math.max(max, positions[o + corner]);
+      }
+    }
+    low[axis] = min - 2 * weld;
+    high[axis] = max + 2 * weld;
+    if (!(grid(low[axis]) < grid(min) && grid(high[axis]) > grid(max))) boxed = false;
+  }
+  for (let entry = 0; entry < region.length; entry += 1) mark[region[entry]] = 1;
+  let candidates = 0;
+  for (let triangle = 0; triangle < triangleCount; triangle += 1) {
+    if (mark[triangle] === 1) continue;
+    if (boxed) {
+      // A neighbour shares two corners with the patch, so two of its corners lie in the box.
+      const o = triangle * 9;
+      let inside = 0;
+      for (let corner = 0; corner < 9; corner += 3) {
+        const x = positions[o + corner];
+        const y = positions[o + corner + 1];
+        const z = positions[o + corner + 2];
+        if (x >= low[0] && x <= high[0] && y >= low[1] && y <= high[1] && z >= low[2] && z <= high[2]) inside += 1;
+      }
+      if (inside < 2) continue;
+    }
+    mark[triangle] = 2;
+    candidates += 1;
+  }
+  if (candidates === 0) return false;
+  // The corners of the patch get the first numbers, so a corner with a number below `patchCorners` is one of them:
+  // the same as looking its rounded coordinates up as a text among the patch's, without a text per corner.
+  const welder = new GridWelder((region.length + candidates) * 3);
+  for (let entry = 0; entry < region.length; entry += 1) {
+    const o = region[entry] * 9;
+    for (let corner = 0; corner < 9; corner += 3) welder.id(grid(positions[o + corner]), grid(positions[o + corner + 1]), grid(positions[o + corner + 2]));
+  }
+  const patchCorners = welder.count;
   const faceNormal = normal(region[0]);
   for (let triangle = 0; triangle < triangleCount; triangle += 1) {
-    if (inRegion.has(triangle)) continue;
-    const shared = [0, 1, 2].filter((index) => regionCorners.has(corner(triangle, index))).length;
+    if (mark[triangle] !== 2) continue;
+    const o = triangle * 9;
+    let shared = 0;
+    for (let corner = 0; corner < 9; corner += 3) {
+      if (welder.id(grid(positions[o + corner]), grid(positions[o + corner + 1]), grid(positions[o + corner + 2])) < patchCorners) shared += 1;
+    }
     if (shared < 2) continue;
     const turn = angleOfDirections(faceNormal, normal(triangle));
     // The winding of display meshes is not always consistent, so a neighbour may point either way.

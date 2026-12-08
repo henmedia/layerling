@@ -6,12 +6,15 @@ import {
   placementWorkplaneCoordinates,
   placementWorkplaneFingerprint,
   placementWorkplaneFromSurface,
+  placementWorkplaneIsBase,
   placementWorkplaneLiesOnBase,
   placementWorkplanePlateShift,
   placementWorkplanePoint,
   snapPlacementWorkplaneOrigin,
   translationToWorkplane,
 } from "@/lib/placementWorkplane";
+import { alignAxesForWorkplane } from "@/lib/alignFrame";
+import { editorHistoryEntry } from "@/lib/editorHistory";
 
 describe("placement workplanes", () => {
   it("knows when a workplane lies in the plate's plane (#178)", () => {
@@ -210,5 +213,28 @@ describe("placementWorkplanePlateShift", () => {
     expect(placementWorkplanePlateShift({ ...base, origin: { x: 260, y: 0, z: 10 } })).toBeNull();
     expect(placementWorkplanePlateShift({ ...base, xAxis: { x: 0, y: 0, z: -1 }, zAxis: { x: 1, y: 0, z: 0 } })).toBeNull();
     expect(placementWorkplanePlateShift({ ...base, normal: { x: 0, y: 0, z: 1 } })).toBeNull();
+  });
+});
+
+describe("placementWorkplaneIsBase", () => {
+  // Turned by 45 degrees about the upright axis, at the plate's origin: only the two axes tell it from the plate.
+  const turned = placementWorkplaneFromSurface({ x: 0, y: 0, z: 0 }, { x: 0, y: 1, z: 0 }, { x: Math.SQRT1_2, y: 0, z: Math.SQRT1_2 });
+
+  it("takes the plate, and a plane rebuilt from the plate's own frame, as the base", () => {
+    expect(placementWorkplaneIsBase(horizontalPlacementWorkplane())).toBe(true);
+    expect(placementWorkplaneIsBase(placementWorkplaneFromSurface({ x: 0, y: 0, z: 0 }, { x: 0, y: 1, z: 0 }, { x: 1, y: 0, z: 0 }))).toBe(true);
+    expect(placementWorkplaneIsBase(normalizePlacementWorkplane(JSON.parse(JSON.stringify(horizontalPlacementWorkplane()))))).toBe(true);
+    expect(placementWorkplaneIsBase(horizontalPlacementWorkplane(5))).toBe(false);
+  });
+
+  it("does not take a plane turned on the plate's origin as the base", () => {
+    expect(placementWorkplaneLiesOnBase(turned)).toBe(true);
+    expect(placementWorkplaneIsBase(turned)).toBe(false);
+    // Aligning runs along its axes, as on the same plane a millimetre beside the origin.
+    expect(alignAxesForWorkplane(turned)?.x.x).toBeCloseTo(Math.SQRT1_2, 9);
+    // And a step of the history keeps it, so undo brings it back.
+    const entry = editorHistoryEntry([], [], [], turned);
+    expect(entry.placementWorkplane?.xAxis.z).toBeCloseTo(Math.SQRT1_2, 9);
+    expect(entry.fingerprint).not.toBe(editorHistoryEntry([], [], [], horizontalPlacementWorkplane()).fingerprint);
   });
 });

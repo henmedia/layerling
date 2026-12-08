@@ -3,6 +3,7 @@
 import { Fragment, useEffect, useLayoutEffect, useRef, useState, type Dispatch, type KeyboardEvent as ReactKeyboardEvent, type SetStateAction } from "react";
 import { createPortal } from "react-dom";
 import { GuideHelpLink } from "@/components/GuideHelpLink";
+import { markEscapeHandled } from "@/lib/escapeHandled";
 import { t } from "@/lib/i18n";
 import { measurementOptionLabel } from "@/lib/measurementUnits";
 import { customSnapGridLabel, snapGridOptions, snapGridOptionsForUnits } from "@/lib/workplaneSettings";
@@ -91,6 +92,8 @@ export function SnapGridPointerMenu({ x, y, onSnapChange, onClose, onUnitsChange
     const closeOnKey = (event: KeyboardEvent) => {
       if (event.key !== "Escape") return;
       event.preventDefault();
+      // The editor, which listens later, would otherwise drop the tool or the selection with the same key (round 24).
+      markEscapeHandled(event);
       onClose();
     };
     window.addEventListener("pointerdown", closeOutside, true);

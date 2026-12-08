@@ -1,3 +1,4 @@
+import { isConstructionSegment } from "@/lib/sketchConstruction";
 import type { SketchPoint, SketchProfile } from "@/types/layerling";
 
 export function cloneSketchProfile(profile: SketchProfile): SketchProfile {
@@ -17,6 +18,7 @@ export function cloneSketchProfile(profile: SketchProfile): SketchProfile {
     ...(profile.back ? { back: { ...profile.back } } : {}),
     ...(profile.backFill ? { backFill: true } : {}),
     ...(profile.sweepAnchor && profile.sweepAnchor !== "center" ? { sweepAnchor: profile.sweepAnchor } : {}),
+    ...(profile.sweepEndSize !== undefined && profile.sweepEndSize !== 100 ? { sweepEndSize: profile.sweepEndSize } : {}),
     ...(profile.notes ? { notes: profile.notes.map((note) => ({ ...note })) } : {}),
   };
 }
@@ -24,11 +26,25 @@ export function cloneSketchProfile(profile: SketchProfile): SketchProfile {
 export type OrderedSketchStep = { segment: SketchProfile["segments"][number]; from: SketchPoint; to: SketchPoint };
 export type OrderedSketchPath = { points: SketchPoint[]; steps: OrderedSketchStep[]; closed: boolean };
 
+/**
+ * The sketch as paths walked from point to point. The outline and the construction lines are walked
+ * apart, the outline first: a construction line that meets a corner is a helper beside the outline,
+ * not a branch of it - walked as one, it opened a closed outline at that corner. A sketch without
+ * construction lines gives the paths it always gave.
+ */
 export function orderedSketchPaths(profile: SketchProfile): OrderedSketchPath[] {
+  if (!profile.segments.some(isConstructionSegment)) return walkedSketchPaths(profile, profile.segments);
+  return [
+    ...walkedSketchPaths(profile, profile.segments.filter((segment) => !isConstructionSegment(segment))),
+    ...walkedSketchPaths(profile, profile.segments.filter(isConstructionSegment)),
+  ];
+}
+
+function walkedSketchPaths(profile: SketchProfile, segments: SketchProfile["segments"]): OrderedSketchPath[] {
   const pointById = new Map(profile.points.map((point) => [point.id, point]));
   const adjacency = new Map<string, Array<{ pointId: string; segment: SketchProfile["segments"][number] }>>();
   profile.points.forEach((point) => adjacency.set(point.id, []));
-  const validSegments = profile.segments.filter((segment) => {
+  const validSegments = segments.filter((segment) => {
     if (!pointById.has(segment.startId) || !pointById.has(segment.endId) || segment.startId === segment.endId) return;
     adjacency.get(segment.startId)?.push({ pointId: segment.endId, segment });
     adjacency.get(segment.endId)?.push({ pointId: segment.startId, segment });
@@ -93,7 +109,13 @@ function pathRunsWithSegments(steps: readonly OrderedSketchStep[], index: number
 export function withSmoothSketchHandles(profile: SketchProfile, onlyPointIds?: ReadonlySet<string>) {
   const next = cloneSketchProfile(profile);
   const points = new Map(next.points.map((point) => [point.id, point]));
+  // The handles of a point on the outline belong to the outline: a path of construction lines through
+  // it lays them only where the outline has straight lines alone and did not lay them itself.
+  const outlineCurveIds = new Set(next.segments.flatMap((segment) =>
+    !isConstructionSegment(segment) && (segment.kind ?? "line") !== "line" ? [segment.startId, segment.endId] : []));
+  const laidIds = new Set<string>();
   orderedSketchPaths(next).forEach((path) => {
+    const construction = path.steps.length > 0 && isConstructionSegment(path.steps[0].segment);
     // Which points: the ones asked for (the point button), or those on a smooth curve being drawn.
     const smoothPointIds = new Set<string>(onlyPointIds ?? []);
     if (!onlyPointIds) {
@@ -105,8 +127,12 @@ export function withSmoothSketchHandles(profile: SketchProfile, onlyPointIds?: R
     }
     path.points.forEach((sourcePoint, index) => {
       if (!smoothPointIds.has(sourcePoint.id)) return;
+      if (construction && (laidIds.has(sourcePoint.id) || outlineCurveIds.has(sourcePoint.id))) return;
       const point = points.get(sourcePoint.id);
-      if (!point) return;
+      // A locked point keeps its handles: laying them anew changed a locked outline, and the new curve or the
+      // deletion elsewhere was refused because of it (Antigravity round 26).
+      if (!point || point.locked) return;
+      laidIds.add(sourcePoint.id);
       const previous = path.closed ? path.points[(index - 1 + path.points.length) % path.points.length] : path.points[Math.max(0, index - 1)];
       const following = path.closed ? path.points[(index + 1) % path.points.length] : path.points[Math.min(path.points.length - 1, index + 1)];
       // The tangent runs the way the path is walked. A handle, though, belongs to a segment as it
@@ -194,7 +220,12 @@ export function sketchWithPointMode(profile: SketchProfile, id: string, mode: "c
     point.handleOut = undefined;
     next.segments = next.segments.map((segment) => segment.startId === id || segment.endId === id ? { ...segment, kind: "line" } : segment);
   } else {
-    next.segments = next.segments.map((segment) => segment.startId === id || segment.endId === id ? { ...segment, kind: "bezier" } : segment);
+    // On the outline only its own sides turn into curves: a construction line that meets the point stays the
+    // straight helper it is. A point that only construction lines use (a sweep path) bends those.
+    const onOutline = next.segments.some((segment) => !isConstructionSegment(segment) && (segment.startId === id || segment.endId === id));
+    const bends = (segment: SketchProfile["segments"][number]) =>
+      (segment.startId === id || segment.endId === id) && !(onOutline && isConstructionSegment(segment) && (segment.kind ?? "line") === "line");
+    next.segments = next.segments.map((segment) => bends(segment) ? { ...segment, kind: "bezier" } : segment);
     // The point's own handles along its neighbours; the segments around it then need the handle at
     // their other end too, or they would stay straight.
     // A point that already has two handles keeps their lengths; as a smooth point they are lined up (#347).
@@ -203,9 +234,50 @@ export function sketchWithPointMode(profile: SketchProfile, id: string, mode: "c
       point.handleIn = aligned.handleIn;
       point.handleOut = aligned.handleOut;
     } else if (!point.handleIn || !point.handleOut || mode === "smooth") next = withSmoothSketchHandles(next, new Set([id]));
-    next = withSegmentHandles(next, new Set(next.segments.filter((segment) => segment.startId === id || segment.endId === id).map((segment) => segment.id)));
+    next = withSegmentHandles(next, new Set(next.segments.filter(bends).map((segment) => segment.id)));
     const updated = next.points.find((entry) => entry.id === id);
     if (updated) updated.mode = mode;
   }
+  return next;
+}
+
+function hasRealHandle(point: Pick<SketchPoint, "x" | "z">, handle?: { x: number; z: number }) {
+  return Boolean(handle && (Math.abs(handle.x - point.x) >= 1e-9 || Math.abs(handle.z - point.z) >= 1e-9));
+}
+
+/**
+ * Whether a point in a multi-point selection can have its handles split (#2530) without turning a
+ * sharp corner between straight lines into a curve. Locked points, points already split, and points
+ * with no real handles are skipped. So is a corner with handles (a pie slice, a rounded corner): its handles
+ * are not coupled, so splitting them changed nothing but made an undo step (Antigravity round 28).
+ */
+export function canSplitSketchPoint(point: Pick<SketchPoint, "x" | "z" | "handleIn" | "handleOut" | "mode" | "locked">): boolean {
+  if (point.locked || point.mode !== "smooth") return false;
+  return hasRealHandle(point, point.handleIn) || hasRealHandle(point, point.handleOut);
+}
+
+/**
+ * Splits handles on every eligible point in `ids` in one step (#2530). Existing handles keep their
+ * exact positions so the shape does not change; adjacent `smooth` segments become `bezier` so later
+ * point edits do not re-smooth the split handles, while straight `line` segments stay untouched.
+ * Sharp corners without real handles, locked points, and points already split are skipped.
+ * Returns null when nothing changes.
+ */
+export function sketchWithSplitPoints(profile: SketchProfile, ids: readonly string[]): SketchProfile | null {
+  const targetIds = new Set(ids);
+  if (!targetIds.size) return null;
+  const splitIds = new Set<string>();
+  const next = cloneSketchProfile(profile);
+  for (const point of next.points) {
+    if (!targetIds.has(point.id) || !canSplitSketchPoint(point)) continue;
+    point.mode = "split";
+    splitIds.add(point.id);
+  }
+  if (!splitIds.size) return null;
+  next.segments = next.segments.map((segment) =>
+    segment.kind === "smooth" && (splitIds.has(segment.startId) || splitIds.has(segment.endId))
+      ? { ...segment, kind: "bezier" }
+      : segment,
+  );
   return next;
 }

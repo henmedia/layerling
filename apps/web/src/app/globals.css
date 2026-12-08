@@ -821,6 +821,9 @@ button {
 .dashboard-shell {
   width: 100vw;
   height: 100vh;
+  /* The visible height (darkwingbreydin, forum 628399): 100vh on an iPad counts Safari's bars as page, so the end of the
+     scrolling page lay under them and the bin of the lowest design could not be reached in landscape. */
+  height: 100dvh;
   min-width: 320px;
   overflow: auto;
   background: #faf7f3;
@@ -832,9 +835,9 @@ button {
   top: 0;
   z-index: 8;
   display: grid;
-  /* The brand track is never squeezed below its content: the search field
-     gives up width first, so the lockup cannot be clipped. */
-  grid-template-columns: minmax(max-content, 1fr) minmax(280px, 620px) minmax(0, 1fr);
+  /* Neither the brand nor the switches are squeezed below their content: the search field
+     gives up width first, so the lockup cannot be clipped and the switches never lie over the field. */
+  grid-template-columns: minmax(max-content, 1fr) minmax(280px, 620px) minmax(max-content, 1fr);
   gap: 28px;
   align-items: center;
   width: 100%;
@@ -893,6 +896,13 @@ button {
   white-space: nowrap;
 }
 
+.brand-tld {
+  font-size: 0.62em;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: #c96a08;
+}
+
 .dashboard-brand .dashboard-tagline {
   overflow: hidden;
   color: #7a6650;
@@ -945,6 +955,27 @@ button {
   font-size: 14px;
 }
 
+/* The X that empties the search, at the end of the field. */
+.dashboard-search-clear {
+  display: grid;
+  flex: 0 0 auto;
+  width: 28px;
+  height: 28px;
+  margin-inline-end: -6px;
+  padding: 0;
+  place-items: center;
+  border: 0;
+  border-radius: 6px;
+  color: inherit;
+  background: transparent;
+  cursor: pointer;
+}
+
+.dashboard-search-clear:hover,
+.dashboard-search-clear:focus-visible {
+  background: rgba(138, 116, 96, 0.18);
+}
+
 .dashboard-action-tile,
 .project-card,
 .dashboard-segmented button,
@@ -959,12 +990,23 @@ button {
 /* Exactly the space under the bar. A stale 64px here against a 70px bar left
    the page six pixels too tall and put a scrollbar on content that fits. */
 .dashboard-layout {
+  display: flex;
+  flex-direction: column;
   min-height: calc(100vh - var(--dashboard-topbar-height));
+  min-height: calc(100dvh - var(--dashboard-topbar-height));
 }
 
+/* The designs take the room the footer leaves, so with a few designs the footer stands at the bottom of the window
+   and with many after the last one (Discussion #2376). */
 .dashboard-main {
+  flex: 1 0 auto;
   min-width: 0;
   padding: 22px;
+}
+
+/* Out of the designs' section, so it keeps their side space; with their bottom space it stays 28px under them. */
+.dashboard-layout > .dashboard-legal {
+  margin: 6px 22px 22px;
 }
 
 /* The operator's legal pages, where a visitor expects them. */
@@ -1115,6 +1157,32 @@ html[data-theme="dark"] .dashboard-trademark {
   box-shadow: 0 8px 24px rgba(74, 40, 5, 0.12), 0 2px 6px rgba(74, 40, 5, 0.06);
 }
 
+.language-dropdown-menu {
+  max-height: calc(100vh - 64px);
+  max-height: calc(100dvh - 64px);
+  overflow-y: auto;
+}
+
+/* The start page's top bar stacks on narrow screens and pushes the menu further down. */
+@media (max-width: 860px) {
+  .dashboard-topbar .language-dropdown-menu {
+    max-height: calc(100vh - 160px);
+    max-height: calc(100dvh - 160px);
+  }
+}
+
+/* The choice of languages stays in reach at the foot of the scrolling list (Discussion #2432). */
+.language-menu-footer {
+  position: sticky;
+  bottom: -5px;
+  display: flex;
+  flex-direction: column;
+  margin: 4px -5px -5px;
+  padding: 4px 5px 5px;
+  background: inherit;
+  border-top: 1px solid rgba(128, 128, 128, 0.25);
+}
+
 .theme-dropdown-item {
   display: flex;
   align-items: center;
@@ -1133,7 +1201,12 @@ html[data-theme="dark"] .dashboard-trademark {
   transition: background-color 100ms ease, color 100ms ease;
 }
 
-.theme-dropdown-item:hover,
+.theme-dropdown-item:disabled {
+  cursor: default;
+  opacity: 0.55;
+}
+
+.theme-dropdown-item:not(:disabled):hover,
 .theme-dropdown-item:focus-visible {
   color: #3b2816;
   background: #f5ece0;
@@ -2585,7 +2658,10 @@ html[data-theme="dark"] .announcement-body li::marker {
   right: 12px;
   z-index: 4;
   display: grid;
-  width: 148px;
+  /* Wide enough for "Open without history" on one line on a card of the usual width, but never
+     wider than the card: at 148px the longer entries wrapped and stood out of line (Discussion #2278). */
+  width: min(216px, calc(100% - 20px));
+  min-width: 148px;
   gap: 3px;
   padding: 5px;
   color: #614931;
@@ -2595,17 +2671,37 @@ html[data-theme="dark"] .announcement-body li::marker {
   box-shadow: 0 10px 28px rgba(60, 43, 24, 0.18);
 }
 
+/* At the foot of the window the menu opens upwards and ends just above the button (Discussion #2318). */
+.project-card-menu.opens-up {
+  top: auto;
+  bottom: calc(100% - 8px);
+}
+
 .project-card-menu button {
   display: flex;
   align-items: center;
-  gap: 9px;
+  gap: 8px;
   min-height: 36px;
-  padding: 0 10px;
+  padding: 0 8px;
   color: inherit;
   background: transparent;
   border-radius: 5px;
   font-weight: 700;
   text-align: left;
+}
+
+/* A wrapping label squeezed the icon, so the texts no longer started in one line. */
+.project-card-menu button > svg {
+  flex-shrink: 0;
+}
+
+/* The toolbar's history icon takes the toolbar size (34px) instead of 16px and pushed its label
+   to the right (Discussion #2278). Its drawing fills less of its box than the other icons do,
+   so it is drawn larger and takes up the same 16px. */
+.project-card-menu button > .toolbar-vector-art-icon {
+  width: 22px;
+  height: 22px;
+  margin: -3px;
 }
 
 .project-card-menu button:hover,
@@ -2651,8 +2747,14 @@ html[data-theme="dark"] .announcement-body li::marker {
 }
 
 .dashboard-confirm-dialog header strong {
+  margin-inline-end: auto;
   color: #48331d;
   font-size: 16px;
+}
+
+.dashboard-confirm-dialog header a,
+.dashboard-confirm-dialog header button {
+  flex-shrink: 0;
 }
 
 .dashboard-confirm-dialog header button {
@@ -2713,14 +2815,16 @@ html[data-theme="dark"] .announcement-body li::marker {
 
 .dashboard-confirm-actions {
   display: flex;
+  flex-wrap: wrap;
   justify-content: flex-end;
   gap: 10px;
   padding: 0 18px 18px;
 }
 
 .dashboard-confirm-actions button {
-  height: 38px;
-  padding: 0 16px;
+  min-height: 38px;
+  padding: 7px 16px;
+  line-height: 1.25;
   font-weight: 600;
   border-radius: 6px;
 }
@@ -2729,6 +2833,14 @@ html[data-theme="dark"] .announcement-body li::marker {
   color: #6c5640;
   border: 1px solid #dccdbe;
   background: #ffffff;
+}
+
+/* "New folder" at the foot of a move dialog (Discussion #2502), apart from Cancel. */
+.dashboard-confirm-actions button.dashboard-move-new-folder {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  margin-inline-end: auto;
 }
 
 .dashboard-confirm-delete {
@@ -2787,6 +2899,7 @@ html[data-theme="dark"] .height-colours-swatch {
 }
 
 .empty-project-dialog header strong {
+  margin-inline-end: 0;
   font-size: 18px;
 }
 
@@ -2828,6 +2941,101 @@ html[data-theme="dark"] .height-colours-swatch {
 .dashboard-rename-dialog input:focus {
   border-color: #b56614;
   box-shadow: 0 0 0 3px rgba(126, 72, 14, 0.14);
+}
+
+/* The description of a design (Discussion #2278): a few lines, so a box that grows downwards. */
+.dashboard-description-dialog {
+  width: min(560px, calc(100vw - 32px));
+}
+
+.dashboard-description-dialog textarea {
+  width: 100%;
+  min-height: 160px;
+  padding: 10px 12px;
+  color: #48331d;
+  background: #ffffff;
+  border: 1px solid #c1aa92;
+  border-radius: 6px;
+  font: inherit;
+  font-weight: 400;
+  line-height: 1.45;
+  resize: vertical;
+  outline: none;
+}
+
+.dashboard-description-dialog textarea:focus {
+  border-color: #b56614;
+  box-shadow: 0 0 0 3px rgba(126, 72, 14, 0.14);
+}
+
+/* The mark in front of the date on a card that has a description; hovering shows the text. */
+.project-card-description-mark {
+  display: inline-flex;
+  margin-right: 4px;
+  vertical-align: -1px;
+  color: #b56614;
+}
+
+.dashboard-description-hint {
+  margin: 6px 0 0;
+  color: #96816a;
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+/* The description beside its card, formatted. It sets its place and its greatest height itself. */
+.design-description-popover {
+  position: fixed;
+  z-index: 60;
+  box-sizing: border-box;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 10px 12px;
+  background: #ffffff;
+  border: 1px solid #dccdbe;
+  border-radius: 8px;
+  box-shadow: 0 10px 28px rgba(71, 52, 31, 0.22);
+  text-align: start;
+}
+
+/* One view for each block the empty lines cut the text into; inside one, a line typed is a line. */
+.design-description-popover .markdown-view {
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.design-description-popover .markdown-view + .markdown-view {
+  margin-top: 9px;
+}
+
+.design-description-popover .markdown-view :is(p, ul, ol, blockquote, pre, .markdown-table) {
+  margin-top: 2px;
+  margin-bottom: 2px;
+}
+
+.design-description-popover .markdown-view :is(h1, h2, h3, h4, h5, h6) {
+  margin: 4px 0 2px;
+  font-size: 14px;
+}
+
+.design-description-popover .markdown-view h1 {
+  font-size: 15px;
+}
+
+.design-description-popover .markdown-view :is(h1, h2, h3, h4, h5, h6, strong) {
+  font-weight: 700;
+}
+
+.design-description-popover .markdown-view a {
+  text-decoration: underline;
+}
+
+html[data-theme="dark"] .design-description-popover .markdown-view a {
+  color: #f3a452;
+}
+
+html[data-theme="dark"] .dashboard-description-hint {
+  color: #bfae96;
 }
 
 .project-empty {
@@ -3193,10 +3401,11 @@ html[data-theme="dark"] .height-colours-swatch {
   background: #b9620c;
 }
 
-.edge-modifier-quick-actions button.active {
-  color: #9f5508;
-  background: #fff1e0;
-  border-color: #e08a2c;
+.edge-modifier-quick-actions button.active,
+.edge-modifier-quick-actions button.active:hover:not(:disabled) {
+  color: #5f3000;
+  background: #f6d9ae;
+  border-color: #d97813;
 }
 
 .edge-modifier-quick-actions button:disabled {
@@ -3205,7 +3414,8 @@ html[data-theme="dark"] .height-colours-swatch {
 }
 
 html[data-theme="dark"] .edge-modifier-quick-actions button:hover:not(:disabled),
-html[data-theme="dark"] .edge-modifier-footer button:hover:not(:disabled) {
+html[data-theme="dark"] .edge-modifier-footer button:hover:not(:disabled),
+html[data-theme="dark"] .edge-modifier-field.tool-roles button:hover:not(:disabled) {
   background: #43331f;
   border-color: #7a6450;
 }
@@ -3214,7 +3424,8 @@ html[data-theme="dark"] .edge-modifier-footer .primary:hover:not(:disabled) {
   background: #d98021;
 }
 
-html[data-theme="dark"] .edge-modifier-quick-actions button.active {
+html[data-theme="dark"] .edge-modifier-quick-actions button.active,
+html[data-theme="dark"] .edge-modifier-quick-actions button.active:hover:not(:disabled) {
   color: #f3a452;
   background: #3a2c16;
   border-color: #b9741f;
@@ -3282,6 +3493,18 @@ html[data-theme="dark"] .edge-modifier-quick-actions button.active {
   margin: 4px 0 8px;
   font-size: 11px;
   opacity: 0.8;
+}
+
+/* A random arrangement's seed with the dice beside it. */
+.hole-pattern-panel .hole-pattern-seed {
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  margin-top: 0;
+}
+
+.hole-pattern-seed button {
+  display: inline-flex;
+  align-items: center;
 }
 
 /* The top layer's colour: the label and a swatch on one line. */
@@ -3362,9 +3585,9 @@ html[data-theme="dark"] .model-scale-result {
 }
 
 .paint-eraser.active {
-  color: #9f5508;
-  background: #fff1e0;
-  border-color: #e08a2c;
+  color: #5f3000;
+  background: #f6d9ae;
+  border-color: #d97813;
 }
 
 .paint-panel .paint-count {
@@ -3434,9 +3657,9 @@ html[data-theme="dark"] .model-scale-result {
 }
 
 .shell-opening-options button.active {
-  color: #9f5508;
-  background: #fff1e0;
-  border-color: #e08a2c;
+  color: #5f3000;
+  background: #f6d9ae;
+  border-color: #d97813;
 }
 
 .shell-opening-options button:disabled {
@@ -3621,13 +3844,46 @@ html[data-theme="dark"] .shell-openings-summary {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 5px;
+  gap: 6px;
+  color: inherit;
+  font-weight: 400;
+}
+
+.edge-modifier-field.tool-roles .tool-role-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  line-height: 1.35;
+}
+
+.edge-modifier-field.tool-roles .tool-role-row strong {
+  font-weight: 700;
 }
 
 .edge-modifier-field.tool-roles button {
   display: inline-flex;
   align-items: center;
   gap: 6px;
+  margin-top: 2px;
+  min-height: 30px;
+  padding: 0 11px;
+  color: #745e48;
+  background: white;
+  border: 1px solid #d8c8b7;
+  border-radius: 7px;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.edge-modifier-field.tool-roles button:hover:not(:disabled) {
+  background: #f3e7d8;
+  border-color: #c9ae92;
+}
+
+.edge-modifier-field.tool-roles button:disabled {
+  cursor: default;
+  opacity: 0.55;
 }
 
 .edge-modifier-field select {
@@ -4225,6 +4481,11 @@ html[data-theme="dark"] .cable-channel-status.warning {
 .split-position-pick:disabled {
   cursor: default;
   opacity: 0.5;
+}
+
+/* Stretch's Flip direction (Discussion #2428) stands in the panel itself, not in the position's grid: it keeps the panel's gap. */
+.split-stretch-flip {
+  margin-top: 12px;
 }
 
 .split-position-control > input[type="range"] {
@@ -6893,9 +7154,10 @@ html[data-theme="dark"] .visibility-hidden-badge {
   background: var(--sketch-bg, #fcfbf8);
 }
 
+/* Below the title row in its usual spot (10 px gap, the row's 38 px and 8 px), which would cover its menus. */
 .sketch-mode-badge {
   position: absolute;
-  top: 8px;
+  top: 56px;
   left: 50%;
   z-index: 9;
   padding: 4px 10px;
@@ -6911,6 +7173,11 @@ html[data-theme="dark"] .visibility-hidden-badge {
 
 /* The badge picks what the sketch becomes (#655). */
 .sketch-mode-badge.switchable {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  width: max-content;
+  max-width: calc(100% - 16px);
   padding: 0;
   pointer-events: auto;
 }
@@ -6926,9 +7193,32 @@ html[data-theme="dark"] .visibility-hidden-badge {
   appearance: none;
 }
 
-.sketch-mode-badge.switchable select:focus-visible {
+.sketch-mode-badge.switchable :is(select, input):focus-visible {
   outline: 2px solid #ffffff;
   outline-offset: 1px;
+}
+
+.sketch-sweep-end-size {
+  display: inline-flex;
+  gap: 4px;
+  align-items: center;
+  padding: 0 10px;
+  white-space: nowrap;
+}
+
+.sketch-sweep-end-size input {
+  width: 4.5em;
+  padding: 1px 4px;
+  color: #1f2a24;
+  background: #ffffff;
+  border: 0;
+  border-radius: 4px;
+  font: inherit;
+  text-align: right;
+}
+
+.sketch-sweep-end-size input[aria-invalid="true"] {
+  color: #b3261e;
 }
 
 .sketch-mode-badge.switchable option {
@@ -7350,6 +7640,13 @@ html[data-theme="dark"] .sketch-shape-options .unit {
   vector-effect: non-scaling-stroke;
 }
 
+/* The stretch to a Bezier point being dragged out (#2286): solid like a finished line, a little stronger. */
+.sketch-preview-curve {
+  stroke: #603c17;
+  stroke-width: 3;
+  vector-effect: non-scaling-stroke;
+}
+
 .sketch-preview-line {
   stroke: #ce7416;
   stroke-width: 2;
@@ -7624,9 +7921,9 @@ html[data-theme="dark"] .sketch-shape-options .unit {
 }
 
 .sketch-point-actions button.active {
-  color: #8e5112;
-  background: #f7f2ea;
-  border-color: #e4c7a9;
+  color: #5f3000;
+  background: #f6d9ae;
+  border-color: #d97813;
 }
 
 .sketch-point-divider {
@@ -8161,8 +8458,8 @@ html[data-theme="dark"] .panel-grip:hover {
 }
 
 .camera-controls .section-tool-popover .section-axis-btn.active {
-  background: #ffffff;
-  color: #d27009;
+  background: #f6d9ae;
+  color: #5f3000;
   box-shadow: 0 1px 3px rgba(84, 59, 32, 0.15);
 }
 
@@ -8187,9 +8484,9 @@ html[data-theme="dark"] .panel-grip:hover {
 }
 
 .camera-controls .section-tool-popover .section-flip-btn.active {
-  background: #fff3e6;
-  border-color: #f0a256;
-  color: #d27009;
+  background: #f6d9ae;
+  border-color: #d97813;
+  color: #5f3000;
 }
 
 .section-popover-slider-row {
@@ -9056,6 +9353,14 @@ html[data-theme="dark"] .touch-multi-select {
   border-style: dashed;
 }
 
+/* How far the split plane's arrow has been dragged, beside the pointer (Discussion #2282). */
+.dimension-label.split-drag-readout {
+  transform: translate(16px, calc(-100% - 12px));
+  pointer-events: none;
+  cursor: default;
+  white-space: nowrap;
+}
+
 .move-dimension-overlay {
   position: absolute;
   inset: 0;
@@ -9534,6 +9839,7 @@ html[data-theme="dark"] .dimension-input.ruler-coordinate-input {
 
 .transform-overlay.hide-selection-chrome .transform-guides,
 .transform-overlay.hide-selection-chrome .dimension-label,
+.transform-overlay.hide-selection-chrome .dimension-pin,
 .transform-overlay.hide-selection-chrome .transform-handle,
 .transform-overlay.hide-selection-chrome .rotate-handle,
 .transform-overlay.hide-selection-chrome .slide-handle {
@@ -10180,7 +10486,8 @@ html:is([data-pointer="touch"], [data-pointer="pen"]) :has(> input[type="range"]
   stroke-width: 2.4;
 }
 
-.transform-overlay.locked .dimension-label:disabled {
+.transform-overlay.locked .dimension-label:disabled,
+.transform-overlay .dimension-label.bore {
   cursor: default;
 }
 
@@ -10936,14 +11243,15 @@ html[data-theme="dark"] .rotation-angle-badge {
 }
 
 .shape-inspector .edit-sketch-button:hover:not(:disabled),
-.shape-inspector .inspector-action-button:hover:not(:disabled) {
+.shape-inspector .inspector-action-button:hover:not(:disabled):not([aria-disabled="true"]) {
   color: #98540d;
   background: #f8f4ed;
   border-color: #d1995e;
 }
 
 .shape-inspector .edit-sketch-button:disabled,
-.shape-inspector .inspector-action-button:disabled {
+.shape-inspector .inspector-action-button:disabled,
+.shape-inspector .inspector-action-button[aria-disabled="true"] {
   opacity: 0.45;
   cursor: default;
 }
@@ -11435,6 +11743,12 @@ html[data-theme="dark"] .shell-walls-plan .shell-walls-plan-grip {
   cursor: default;
 }
 
+.property-subheading-action.active {
+  background: var(--accent, #2e678f);
+  border-color: var(--accent, #2e678f);
+  color: #ffffff;
+}
+
 .gear-type-property {
   display: grid;
   gap: 8px;
@@ -11472,10 +11786,11 @@ html[data-theme="dark"] .shell-walls-plan .shell-walls-plan-grip {
   border-color: #cd9860;
 }
 
-.gear-type-options button.selected {
-  color: #9f560b;
-  background: #f8f4ee;
-  border-color: #a96b2a;
+.gear-type-options button.selected,
+.gear-type-options button.selected:hover:not(:disabled) {
+  color: #5f3000;
+  background: #f6d9ae;
+  border-color: #d97813;
   box-shadow: 0 0 0 2px rgba(150, 77, 0, 0.12);
 }
 
@@ -12170,8 +12485,8 @@ html[data-theme="dark"] .mesh-compare-actions .secondary {
 }
 
 .surface-layers button.active {
-  color: #8a4504;
-  background: #ffe7cc;
+  color: #5f3000;
+  background: #f6d9ae;
   border-color: #d97813;
   box-shadow: inset 0 0 0 1px #d97813;
 }
@@ -12228,6 +12543,11 @@ html[data-theme="dark"] .mesh-compare-actions .secondary {
 
 .surface-texture-actions .cylinder-wrap-hint {
   margin: 0 10px;
+}
+
+/* Copy and paste a texture (Discussion #2333): the two buttons under "Remove texture", one under the other. */
+.surface-texture-copy {
+  display: grid;
 }
 
 /* The vase's drawing boards (card Draw): the vase tool's boards, in the editor's colours. */
@@ -12540,6 +12860,16 @@ html[data-theme="dark"] .property-hint {
   color: #bfae9a;
 }
 
+/* Why a value does not work as asked (Discussion #2402): in the warning colour, so it is not read past as a hint. */
+.property-hint.property-warning {
+  color: #a3521a;
+  font-weight: 700;
+}
+
+html[data-theme="dark"] .property-hint.property-warning {
+  color: #f0a45a;
+}
+
 /* Text on a tag's back: a drawer under the layers, opened by its own small header. */
 .shape-inspector .tag-back {
   display: grid;
@@ -12738,6 +13068,33 @@ html[data-theme="dark"] .shape-inspector .tag-side-switch {
   height: 100%;
   opacity: 0;
   cursor: pointer;
+}
+
+/* The swatch of a tag layer is a button now: it opens the basic colours under its row (Discussion #2210). */
+button.name-tag-swatch {
+  padding: 0;
+  appearance: none;
+}
+
+button.name-tag-swatch:disabled {
+  cursor: default;
+  opacity: 0.5;
+}
+
+.name-tag-color-pick {
+  padding: 10px 10px 12px;
+  background: rgba(255, 255, 255, 0.98);
+  border: 1px solid #ebe1d0;
+  border-radius: 8px;
+}
+
+.name-tag-color-pick .custom-color {
+  grid-column: 1 / -1;
+}
+
+html[data-theme="dark"] .name-tag-color-pick {
+  background: rgba(48, 37, 25, 0.98);
+  border-color: #564534;
 }
 
 .name-tag-measure {
@@ -13250,8 +13607,8 @@ html[data-theme="dark"] .font-picker-option.action {
 }
 
 .pattern-picker-grid button.selected {
-  color: #8a4504;
-  background: #ffe7cc;
+  color: #5f3000;
+  background: #f6d9ae;
   border-color: #d97813;
   box-shadow: inset 0 0 0 1px #d97813;
 }
@@ -13983,9 +14340,9 @@ html[data-theme="dark"] .pattern-picker-empty {
 }
 
 .workspace-printer-play-values button.active {
-  color: #9a520a;
-  background: #fbefe1;
-  border-color: #cf710f;
+  color: #5f3000;
+  background: #f6d9ae;
+  border-color: #d97813;
 }
 
 .workspace-printer-play-make,
@@ -15157,6 +15514,13 @@ html[data-theme="dark"] .workspace-reset-row button {
 }
 
 @media (max-width: 640px) {
+  /* The longer name of the default button breaks inside a narrow window instead of being cut off (Discussion #2382). */
+  .make-default-button {
+    white-space: normal;
+    max-width: 100%;
+    text-align: center;
+  }
+
   .workspace-modal {
     padding-top: 12px;
   }
@@ -15214,6 +15578,12 @@ html[data-theme="dark"] .workspace-reset-row button {
 
   .workspace-modal-footer {
     padding-inline: 16px;
+  }
+
+  /* Only the settings window: a tall footer scrolls inside itself instead of being cut off at the bottom (Discussion #2382). */
+  .workspace-modal-layout .workspace-modal-footer {
+    max-height: max(120px, 22vh);
+    overflow-y: auto;
   }
 
   .action-buttons button {
@@ -15405,6 +15775,7 @@ html[data-theme="dark"] .dashboard-select,
 html[data-theme="dark"] .dashboard-segmented,
 html[data-theme="dark"] .project-empty,
 html[data-theme="dark"] .project-card-menu,
+html[data-theme="dark"] .design-description-popover,
 html[data-theme="dark"] .dashboard-confirm-dialog {
   color: #eee4d4;
   background: #2d2217;
@@ -15654,6 +16025,7 @@ html[data-theme="dark"] .project-preview-loading {
 }
 
 html[data-theme="dark"] .dashboard-rename-dialog input,
+html[data-theme="dark"] .dashboard-description-dialog textarea,
 html[data-theme="dark"] .dashboard-confirm-cancel,
 html[data-theme="dark"] .dashboard-confirm-dialog header button {
   color: #f0e7d9;
@@ -15664,6 +16036,10 @@ html[data-theme="dark"] .dashboard-confirm-dialog header button {
 html[data-theme="dark"] .dashboard-topbar .dashboard-brand,
 html[data-theme="dark"] .dashboard-brand-name {
   color: #f3ede3;
+}
+
+html[data-theme="dark"] .brand-tld {
+  color: #ff9e2c;
 }
 
 html[data-theme="dark"] .dashboard-brand .dashboard-tagline {
@@ -15825,6 +16201,7 @@ html[data-theme="dark"] .top-action-body .import-drop-zone,
 html[data-theme="dark"] .edge-modifier-target,
 html[data-theme="dark"] .edge-modifier-quick-actions button,
 html[data-theme="dark"] .edge-modifier-footer .secondary,
+html[data-theme="dark"] .edge-modifier-field.tool-roles button,
 html[data-theme="dark"] .edge-modifier-field select,
 html[data-theme="dark"] .magnet-pocket-panel .edge-modifier-field input[type="text"],
 html[data-theme="dark"] .split-axis-control button,
@@ -16211,7 +16588,7 @@ html[data-theme="dark"] .shape-inspector .inspector-action-button {
 }
 
 html[data-theme="dark"] .shape-inspector .edit-sketch-button:hover:not(:disabled),
-html[data-theme="dark"] .shape-inspector .inspector-action-button:hover:not(:disabled) {
+html[data-theme="dark"] .shape-inspector .inspector-action-button:hover:not(:disabled):not([aria-disabled="true"]) {
   color: #f5efe5;
   background: #3b2c1d;
   border-color: #81684f;
@@ -16333,7 +16710,8 @@ html[data-theme="dark"] .gear-type-options button:hover:not(:disabled) {
   border-color: #81684f;
 }
 
-html[data-theme="dark"] .gear-type-options button.selected {
+html[data-theme="dark"] .gear-type-options button.selected,
+html[data-theme="dark"] .gear-type-options button.selected:hover:not(:disabled) {
   color: #ee9538;
   background: #322313;
   border-color: #cc8031;
@@ -17107,7 +17485,7 @@ html[data-theme="dark"] .theme-dropdown-item {
   color: #c9b49e;
 }
 
-html[data-theme="dark"] .theme-dropdown-item:hover,
+html[data-theme="dark"] .theme-dropdown-item:not(:disabled):hover,
 html[data-theme="dark"] .theme-dropdown-item:focus-visible {
   color: #f5eee4;
   background: #38291a;
@@ -17545,8 +17923,8 @@ html[data-theme="dark"] .theme-check {
 
 /* Sorted A to Z: the button stays lit, so the list's order does not come as a surprise (#1046). */
 .outliner-sort-button.active {
-  color: #ad6206;
-  background: #f6e7d2;
+  color: #5f3000;
+  background: #f6d9ae;
 }
 
 .outliner-search-wrap {
@@ -17793,7 +18171,8 @@ html[data-theme="dark"] .outliner-set-save {
 
 /* A long press on a row starts Select multiple; without this iOS selects the text or shows its own menu. */
 @media (any-pointer: coarse) {
-  .outliner-list > li.outliner-item {
+  .outliner-list > li.outliner-item,
+  .outliner-folder-list > li.outliner-item {
     -webkit-touch-callout: none;
     -webkit-user-select: none;
     user-select: none;
@@ -18369,12 +18748,14 @@ html[data-theme="dark"] .export-holes-only-warning svg {
 .unsaved-design-banner {
   position: fixed;
   bottom: 140px;
-  left: 50%;
+  /* Centred without a transform, which a moved panel's position cannot count from: the note is as wide as its text up
+     to 640 px, and a fixed width keeps it from being squeezed at the window's edge when it is moved there. */
+  left: max(16px, calc(50% - 320px));
   z-index: 42;
   display: flex;
   flex-direction: column;
   gap: 2px;
-  max-width: min(640px, calc(100vw - 32px));
+  width: min(640px, calc(100vw - 32px));
   padding: 10px 16px;
   color: #fff;
   font-size: 13px;
@@ -18382,11 +18763,89 @@ html[data-theme="dark"] .export-holes-only-warning svg {
   background: #c82031;
   border-radius: 10px;
   box-shadow: 0 6px 18px rgba(0, 0, 0, 0.25);
-  transform: translateX(-50%);
 }
 
 .unsaved-design-banner strong {
   font-size: 14px;
+}
+
+/* The title bar moves the note and holds the button that folds it to a strip (Facebook, 05.12.2026). */
+.unsaved-design-banner .unsaved-design-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: -4px -8px 2px 0;
+}
+
+.unsaved-design-banner .unsaved-design-header.movable {
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+}
+
+.unsaved-design-banner.moving .unsaved-design-header.movable {
+  cursor: grabbing;
+}
+
+.unsaved-design-banner .unsaved-design-fold {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  color: #fff;
+  background: rgba(255, 255, 255, 0.18);
+  border: 1px solid rgba(255, 255, 255, 0.55);
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.unsaved-design-banner .unsaved-design-fold:hover {
+  background: rgba(255, 255, 255, 0.32);
+}
+
+.unsaved-design-banner .unsaved-design-fold:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+}
+
+/* Folded: only the title and the button, in the lower left corner above the footer, off the middle of the work area and clear of the camera and favourites bars. Moved by hand, it
+   stays where it was put (the floating style gives left and top). */
+.unsaved-design-banner.folded:not(.floating) {
+  bottom: 42px;
+  left: 16px;
+}
+
+/* Steps right of the touch button for several parts and of the view cube when that stands in the lower left (Antigravity). */
+.layerling-editor:has(.touch-multi-select) .unsaved-design-banner.folded:not(.floating) {
+  left: 84px;
+  max-width: calc(100vw - 100px);
+}
+
+/* The view cube's gap goes before the touch button's: it is the wider one, and both clear the button. */
+@media (min-width: 641px) {
+  html[data-view-cube-position="bottom-left"] .layerling-editor .unsaved-design-banner.folded:not(.floating) {
+    left: 100px;
+    max-width: calc(100vw - 116px);
+  }
+}
+
+.unsaved-design-banner.folded {
+  width: max-content;
+  max-width: calc(100vw - 32px);
+  padding: 4px 6px 4px 12px;
+  border-radius: 999px;
+}
+
+.unsaved-design-banner.folded .unsaved-design-header {
+  margin: 0;
+}
+
+.unsaved-design-banner.folded strong {
+  font-size: 13px;
 }
 
 /* The browser's own words and its storage figures (#1639): smaller, and selectable to copy. */
@@ -18823,6 +19282,10 @@ html[data-theme="dark"] .color-keep-button[aria-pressed="true"] {
   color: #b42318;
 }
 
+.shape-context-menu button.disabled {
+  opacity: 0.5;
+}
+
 .shape-context-menu button.danger:hover,
 .shape-context-menu button.danger:focus-visible {
   color: #8f1a12;
@@ -19062,6 +19525,13 @@ html[data-theme="dark"] .color-recent {
   color: var(--muted-strong);
   font-size: 12px;
   line-height: 1.45;
+}
+
+/* The sizes of several parts (#2293): where they differ, the field says so in a word that must fit. */
+.selection-sizes .range-value-control input:placeholder-shown {
+  width: 84px;
+  font-size: 12px;
+  text-overflow: ellipsis;
 }
 
 /* A tool panel never runs off the bottom of the window (forum post 617808: the pattern panel in
@@ -19537,6 +20007,241 @@ html[data-theme="dark"] .qr-code-panel small.qr-code-warning {
   color: #ff8a70;
 }
 
+/* The tool insert window: the photo with the sheet's corners to drag, or the sheet seen from above with the
+   pockets, the insert's edge and the grip recesses. The picture is worked in, so it is larger than an icon's. */
+.tool-insert-panel .top-action-body {
+  max-height: calc(100vh - var(--editor-toolbar-height) - var(--editor-footer-height) - 96px);
+  overflow-y: auto;
+}
+
+.tool-insert-panel .tool-insert-preview {
+  position: relative;
+  height: 264px;
+  padding: 6px;
+}
+
+/* The button that shows the picture large, at the preview's top right corner. */
+.top-action-body .tool-insert-enlarge {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  display: grid;
+  width: 32px;
+  height: 32px;
+  min-height: 0;
+  place-items: center;
+  padding: 0;
+  color: #523c26;
+  background: rgba(255, 255, 255, 0.92);
+  border: 1px solid #ebe1cf;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.top-action-body .tool-insert-enlarge:hover {
+  border-color: #d07210;
+}
+
+.tool-insert-shown-large {
+  padding: 0 24px;
+  color: #8a7663;
+  font-size: 12px;
+  text-align: center;
+}
+
+/* The picture shown large over the editor (#2427), to set the grip recesses exactly. */
+.tool-insert-large {
+  position: fixed;
+  inset: 3vh 3vw;
+  z-index: 70;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  gap: 8px;
+  padding: 10px 12px 12px;
+  color: var(--foreground);
+  background: #fffdf9;
+  border: 1px solid #ebe1cf;
+  border-radius: 10px;
+  box-shadow: 0 18px 48px rgba(43, 30, 16, 0.28);
+}
+
+.tool-insert-large-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+}
+
+.tool-insert-large-bar small {
+  flex: 1 1 240px;
+  color: #8a7663;
+  font-size: 12px;
+}
+
+.tool-insert-large-bar .shell-openings {
+  flex: 0 1 auto;
+}
+
+.tool-insert-large-bar > button {
+  display: grid;
+  width: 32px;
+  height: 32px;
+  place-items: center;
+  margin-left: auto;
+  padding: 0;
+  color: #523c26;
+  background: #fff;
+  border: 1px solid #ebe1cf;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.tool-insert-large-picture {
+  display: grid;
+  min-height: 0;
+  place-items: center;
+  background: #fff;
+  border: 1px solid #ebe1cf;
+  border-radius: 8px;
+}
+
+.tool-insert-large-picture > svg {
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+  user-select: none;
+}
+
+.tool-insert-preview > svg {
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+  user-select: none;
+}
+
+.tool-insert-paper select {
+  height: 32px;
+  min-width: 0;
+  padding: 0 6px;
+  color: #523c26;
+  font: inherit;
+  background: #fff;
+  border: 1px solid #ebe4d7;
+  border-radius: 6px;
+}
+
+.tool-insert-panel .tool-insert-paper {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+}
+
+.tool-insert-pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.tool-insert-sheet-edge {
+  fill: rgba(208, 114, 16, 0.12);
+  stroke: #d07210;
+  stroke-width: 2;
+  vector-effect: non-scaling-stroke;
+}
+
+.tool-insert-corner {
+  fill: rgba(255, 255, 255, 0.55);
+  stroke: #d07210;
+  stroke-width: 2.5;
+  vector-effect: non-scaling-stroke;
+  cursor: grab;
+}
+
+.tool-insert-ground {
+  fill: #fff;
+  cursor: crosshair;
+}
+
+.tool-insert-edge {
+  fill: none;
+  stroke: #2f6fb3;
+  stroke-width: 1.5;
+  stroke-dasharray: 6 4;
+  vector-effect: non-scaling-stroke;
+}
+
+.tool-insert-pocket {
+  fill: rgba(208, 114, 16, 0.22);
+  stroke: #d07210;
+  stroke-width: 1.75;
+  vector-effect: non-scaling-stroke;
+}
+
+/* A pocket taken out: drawn faint and dashed, a click puts it back. */
+.tool-insert-pocket.dropped {
+  fill: rgba(120, 120, 120, 0.12);
+  stroke: #8a8f96;
+  stroke-dasharray: 4 3;
+}
+
+/* While pockets are taken out, the pointer says so. */
+svg.taking-out .tool-insert-ground {
+  cursor: pointer;
+}
+
+.tool-insert-grip {
+  fill: rgba(47, 111, 179, 0.3);
+  stroke: #2f6fb3;
+  stroke-width: 1.75;
+  vector-effect: non-scaling-stroke;
+  cursor: move;
+}
+
+.tool-insert-grip-middle {
+  fill: #2f6fb3;
+}
+
+/* Where a click would set a grip recess, as large as it will be. */
+.tool-insert-grip-ghost {
+  fill: rgba(47, 111, 179, 0.12);
+  stroke: #2f6fb3;
+  stroke-width: 1.25;
+  stroke-dasharray: 4 3;
+  vector-effect: non-scaling-stroke;
+}
+
+.top-action-body .tool-insert-clear {
+  justify-self: start;
+  padding: 4px 10px;
+  font-size: 12px;
+}
+
+.tool-insert-panel .tool-insert-size {
+  color: var(--foreground);
+  font-size: 12px;
+}
+
+html[data-theme="dark"] .tool-insert-paper select {
+  color: #ddccb9;
+  background: #35281b;
+  border-color: #5e4c3a;
+}
+
+html[data-theme="dark"] .tool-insert-large {
+  background: #2a2017;
+  border-color: #5e4c3a;
+}
+
+html[data-theme="dark"] .tool-insert-large-bar small,
+html[data-theme="dark"] .tool-insert-shown-large {
+  color: #bba893;
+}
+
+html[data-theme="dark"] .top-action-body .tool-insert-enlarge,
+html[data-theme="dark"] .tool-insert-large-bar > button {
+  color: #ddccb9;
+  background: #35281b;
+  border-color: #5e4c3a;
+}
+
 /* An update arrived while this page was open: offer to reload (lib/newVersionWatch.ts). */
 .new-version-notice {
   position: fixed;
@@ -19617,6 +20322,12 @@ html[data-theme="dark"] .qr-code-panel small.qr-code-warning {
   color: #ffffff;
   background: #c82031;
   border-color: #a81a29;
+}
+
+/* A panel whose code did not load (lib/lazyPanel.tsx): at the left, so the offer to reload can stand beside it. */
+.new-version-notice.lazy-panel-failed {
+  right: auto;
+  left: 16px;
 }
 
 /* Interactive Help (#424): while it is on the pointer is a question mark and whatever has a name
@@ -20543,10 +21254,11 @@ html[data-theme="dark"] .property-card > button.property-card-header:hover {
   touch-action: manipulation;
 }
 
-/* With a mouse the tool rail stands at the left edge; the switch goes beside it. */
+/* With a mouse the tool rail stands at the left edge; the switch goes beside it. The rail is two buttons wide (10 to about
+   110 pixels) and lies above the switch, so 76 pixels hid the first half of the label under it. */
 @media not all and (any-pointer: coarse) {
   .align-size-toggle {
-    left: 76px;
+    left: 122px;
     bottom: 16px;
   }
 }
@@ -21028,4 +21740,283 @@ html[data-theme="dark"] .layer-view-chart path {
 .paint-panel .paint-gaps > .paint-gaps-button:disabled {
   cursor: default;
   opacity: 0.55;
+}
+
+/* The material look at the bottom of the colour card (Discussion #1529): finishes as small chips, ready materials as swatches with their name. */
+.finish-choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.finish-choice {
+  padding: 4px 8px;
+  border: 1px solid rgba(68, 50, 31, 0.22);
+  border-radius: 999px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.finish-choice[aria-pressed="true"] {
+  border-color: #c4682c;
+  background: rgba(196, 104, 44, 0.14);
+  font-weight: 700;
+}
+
+.finish-presets {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 5px;
+}
+
+.finish-preset {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+  padding: 3px 6px 3px 3px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 12px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.finish-preset > span:last-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.finish-preset:hover:not(:disabled),
+.finish-choice:hover:not(:disabled) {
+  background: rgba(152, 132, 111, 0.12);
+}
+
+.finish-preset.selected {
+  border-color: #c4682c;
+}
+
+.finish-preset-swatch {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  border: 1px solid rgba(68, 50, 31, 0.22);
+  border-radius: 999px;
+  background: var(--shape-swatch);
+}
+
+/* A hint of the look on the swatch itself: a highlight for metal, rings for wood, mottling for stone. */
+.finish-preset[data-finish="metal"] .finish-preset-swatch,
+.finish-preset[data-finish="brushed"] .finish-preset-swatch {
+  background: radial-gradient(circle at 32% 28%, rgba(255, 255, 255, 0.85), transparent 45%), linear-gradient(160deg, var(--shape-swatch) 30%, rgba(0, 0, 0, 0.35)), var(--shape-swatch);
+}
+
+.finish-preset[data-finish="wood"] .finish-preset-swatch {
+  background: repeating-radial-gradient(circle at 0% 50%, transparent 0 3px, rgba(60, 30, 10, 0.28) 3px 4px), var(--shape-swatch);
+}
+
+.finish-preset[data-finish="stone"] .finish-preset-swatch {
+  background: radial-gradient(circle at 30% 60%, rgba(0, 0, 0, 0.22) 0 2px, transparent 3px), radial-gradient(circle at 70% 30%, rgba(0, 0, 0, 0.18) 0 2px, transparent 3px), linear-gradient(135deg, transparent 45%, rgba(0, 0, 0, 0.25) 50%, transparent 55%), var(--shape-swatch);
+}
+
+.finish-hint {
+  color: #84715d;
+  font-size: 11px;
+  line-height: 1.35;
+}
+
+html[data-theme="dark"] .finish-choice,
+html[data-theme="dark"] .finish-preset-swatch {
+  border-color: #6a5640;
+}
+
+html[data-theme="dark"] .finish-hint {
+  color: #b9a68f;
+}
+
+/* Lock, shield and eye in the properties header (#2413): larger, and a lock or hidden state is a filled orange button that stands out on any colour scheme. */
+.shape-inspector-header .inspector-header-actions .inspector-header-icon {
+  width: 28px;
+  height: 28px;
+  border-radius: 7px;
+}
+
+.shape-inspector-header .inspector-header-actions .inspector-header-icon > svg {
+  width: 20px;
+  height: 20px;
+}
+
+.shape-inspector-header .inspector-header-actions .inspector-header-icon.active,
+.shape-inspector-header.movable .inspector-header-actions .inspector-header-icon.active,
+html[data-theme="dark"] .shape-inspector-header.movable .inspector-header-actions .inspector-header-icon.active {
+  color: #ffffff;
+  background: #d3710c;
+}
+
+.shape-inspector-header .inspector-header-actions .inspector-header-icon.active:hover,
+.shape-inspector-header.movable .inspector-header-actions .inspector-header-icon.active:hover,
+html[data-theme="dark"] .shape-inspector-header.movable .inspector-header-actions .inspector-header-icon.active:hover {
+  color: #ffffff;
+  background: #b85f08;
+}
+
+/* The legal pages sit in the trademark line on the start page (Discussion #2450): a little room round their dots. */
+.dashboard-trademark .dashboard-legal-dot {
+  margin: 0 6px;
+}
+
+/* Pinned sizes (Discussion #2458): sizes that stay on screen and follow their body. */
+.pinned-size-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+}
+
+.pinned-size-guides {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.pinned-size-guides .dimension-line {
+  marker-start: url("#pinned-dimension-arrow");
+  marker-end: url("#pinned-dimension-arrow");
+}
+
+.pinned-size-guides marker path {
+  fill: rgba(33, 27, 20, 0.88);
+}
+
+html[data-theme="dark"] .pinned-size-guides .dimension-extension,
+html[data-theme="dark"] .pinned-size-guides .dimension-line {
+  stroke: rgba(240, 232, 222, 0.88);
+}
+
+html[data-theme="dark"] .pinned-size-guides marker path {
+  fill: rgba(240, 232, 222, 0.88);
+}
+
+.dimension-pin {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 11;
+  display: grid;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  place-items: center;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.94);
+  border: 1px solid rgba(235, 228, 220, 0.86);
+  color: #6b5a47;
+  cursor: pointer;
+  pointer-events: auto;
+  /* Beside the number's box, on its right; --pin-shift follows the width of the number. */
+  transform: translate3d(var(--overlay-x, 0), var(--overlay-y, 0), 0) translate(calc(-50% + var(--pin-shift, 36px)), -50%);
+  will-change: transform;
+  box-shadow: 0 1px 4px rgba(58, 40, 20, 0.09);
+}
+
+.dimension-pin svg {
+  width: 13px;
+  height: 13px;
+  fill: currentColor;
+}
+
+.dimension-pin:hover,
+.dimension-pin:focus-visible {
+  color: #e17709;
+  outline: none;
+}
+
+.dimension-pin.pinned {
+  color: #fff;
+  background: #e17709;
+  border-color: #b45a00;
+}
+
+html[data-theme="dark"] .dimension-pin:not(.pinned) {
+  background: rgba(44, 38, 32, 0.94);
+  border-color: rgba(120, 104, 88, 0.7);
+  color: #d8c9b8;
+}
+
+html[data-theme="dark"] .dimension-pin:not(.pinned):hover,
+html[data-theme="dark"] .dimension-pin:not(.pinned):focus-visible {
+  color: #e17709;
+}
+
+/* Folders of the object list (Discussion #2311). */
+.outliner-folder-icon {
+  flex: none;
+  color: #b7791f;
+}
+
+.outliner-folder-list {
+  list-style: none;
+  margin: 0;
+  padding: 0 0 0 16px;
+  border-top: 1px dashed #ede6da;
+  border-left: 3px solid #ede6da;
+}
+
+/* A selected folder shows its own line as selected; its objects mark themselves. */
+.outliner-item.outliner-folder.selected {
+  background: transparent;
+  box-shadow: none;
+}
+
+.outliner-item.outliner-folder.selected > .outliner-row-main {
+  background: #f6d9ae;
+  box-shadow: inset 4px 0 0 #d97a1c;
+}
+
+.outliner-item.outliner-folder:hover {
+  background: transparent;
+}
+
+.outliner-item.outliner-folder > .outliner-row-main:hover {
+  background: rgba(240, 234, 224, 0.6);
+}
+
+/* Only the buttons of the row under the mouse, not of every object in the folder. */
+.outliner-item.outliner-folder:hover .outliner-folder-list .outliner-item:not(:hover) .outliner-action-btn.rename-btn {
+  opacity: 0;
+}
+
+.outliner-item.outliner-folder.drop-before {
+  box-shadow: inset 0 2px 0 #d9832b;
+}
+
+.outliner-item.outliner-folder.drop-into {
+  box-shadow: inset 0 0 0 2px #d9832b;
+}
+
+html[data-theme="dark"] .outliner-folder-list {
+  border-color: #443a30;
+}
+
+html[data-theme="dark"] .outliner-item.outliner-folder.selected {
+  background: transparent;
+  box-shadow: none;
+}
+
+html[data-theme="dark"] .outliner-item.outliner-folder.selected > .outliner-row-main {
+  background: #5a4424;
+  box-shadow: inset 4px 0 0 #f6ad55;
+}
+
+html[data-theme="dark"] .outliner-item.outliner-folder > .outliner-row-main:hover {
+  background: rgba(48, 41, 34, 0.6);
 }

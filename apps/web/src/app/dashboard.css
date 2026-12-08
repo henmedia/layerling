@@ -598,3 +598,203 @@ html[data-theme="dark"] .whats-new-version .whats-new-points li {
 html[data-theme="dark"] .whats-new-guide-link {
   color: #f3a452;
 }
+
+/* Designs of a backup that are already here with a newer version in it: the list of their names, and a window that moves. */
+.backup-differs-dialog.dashboard-confirm-dialog {
+  width: min(520px, 100%);
+}
+
+.backup-differs-dialog.floating {
+  position: absolute;
+}
+
+.backup-differs-dialog > p {
+  padding-bottom: 8px;
+}
+
+.backup-differs-dialog .backup-differs-names {
+  max-height: min(220px, 32vh);
+  margin: 0;
+  padding: 0 18px 0 36px;
+  overflow: auto;
+  font-size: 14px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.backup-differs-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.backup-differs-dialog .dashboard-confirm-actions {
+  flex-wrap: wrap;
+}
+
+.backup-differs-dialog .dashboard-confirm-actions button {
+  height: auto;
+  min-height: 38px;
+}
+
+.backup-differs-dialog header.movable {
+  cursor: grab;
+  touch-action: none;
+}
+
+.backup-differs-dialog.moving header.movable {
+  cursor: grabbing;
+}
+
+/* The backup's state beside Settings (Discussion #2376): a small green shield while all is well, its line in a
+   bubble on a click; red with its name when a backup needs attention. */
+.backup-status {
+  position: relative;
+  display: inline-flex;
+}
+
+.backup-status-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 27px;
+  box-sizing: border-box;
+  padding: 0 8px;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.backup-status-button.active {
+  color: #3f8a55;
+}
+
+.backup-status-button.active:hover,
+.backup-status-button.active:focus-visible,
+.backup-status-button.active.open {
+  background: #f0e4d2;
+}
+
+.backup-status-button.problem {
+  color: #fff;
+  background: #c4322b;
+  border-color: #a3241e;
+}
+
+.backup-status-button.problem:hover,
+.backup-status-button.problem:focus-visible {
+  background: #a3241e;
+}
+
+.backup-status-popover {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  z-index: 40;
+  display: flex;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+  width: min(380px, 80vw);
+  padding: 12px 14px;
+  color: #4b4f55;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.5;
+  background: #fff;
+  border: 1px solid #d5d8dc;
+  border-radius: 10px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18);
+}
+
+.backup-status-popover > strong {
+  flex: 1 0 100%;
+  color: #3f8a55;
+}
+
+.backup-status-popover > span {
+  flex: 1;
+  min-width: 0;
+}
+
+html[data-theme="dark"] .backup-status-button.active {
+  color: #7cc48f;
+}
+
+html[data-theme="dark"] .backup-status-button.active:hover,
+html[data-theme="dark"] .backup-status-button.active:focus-visible,
+html[data-theme="dark"] .backup-status-button.active.open {
+  background: #3a2c16;
+}
+
+html[data-theme="dark"] .backup-status-button.problem {
+  color: #fff;
+  background: #c4322b;
+  border-color: #e5484d;
+}
+
+html[data-theme="dark"] .backup-status-popover {
+  color: #c9ccd1;
+  background: #24272b;
+  border-color: #3b4046;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+}
+
+html[data-theme="dark"] .backup-status-popover > strong {
+  color: #7cc48f;
+}
+
+/* Where the bar has no room for the shield's name it is left to screen readers: beside the search field it pushed
+   the switches out of the window. */
+@media (max-width: 1150px) {
+  .backup-status-button.problem span {
+    display: none;
+  }
+}
+
+/* In a narrow window the search field gives up width for the shield, so the switches stay inside. */
+@media (min-width: 861px) and (max-width: 1150px) {
+  .dashboard-shell > .dashboard-topbar {
+    grid-template-columns: minmax(max-content, 1fr) minmax(140px, 620px) minmax(max-content, 1fr);
+    gap: 16px;
+  }
+}
+
+/* Where the bar wraps, the switches may wrap too, and the bubble spans the bar instead of reaching out of the window
+   from the button's edge. The footer counts the bar's real height. */
+@media (max-width: 860px) {
+  .dashboard-topbar-actions {
+    flex-wrap: wrap;
+    justify-content: flex-end;
+  }
+
+  .backup-status {
+    position: static;
+  }
+
+  .backup-status-popover {
+    top: 100%;
+    left: 9px;
+    right: 9px;
+    width: auto;
+  }
+
+  .dashboard-shell {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .dashboard-shell > .dashboard-topbar {
+    flex: none;
+  }
+
+  .dashboard-shell > .dashboard-layout {
+    flex: 1 0 auto;
+    min-height: 0;
+  }
+}

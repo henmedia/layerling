@@ -1,4 +1,5 @@
 
+import { shapeFinish } from "@/lib/shapeFinish";
 import { paintColors } from "@/lib/paint";
 import { loftMeasures } from "@/lib/loftGeometry";
 import { roundSideCount } from "@/lib/roundSideCount";
@@ -14,6 +15,7 @@ import { type LayerlingMcpShapeSummary } from "@/lib/layerlingMcpProtocol";
 import { vaseSettingsWithoutPictureData } from "@/lib/vaseRelief";
 import { vaseSettingsChanges } from "@/lib/vaseSettings";
 import { normalizePatties } from "@/lib/pattiesPattern";
+import { normalizePictureFrameSettings } from "@/lib/pictureFrame/frameSettings";
 import { GRIDFINITY_LABEL_FONTS, gridfinityOutlinePoints } from "@/lib/gridfinityGeometry";
 import type { ShapeKind, SketchProfile, WorkplaneShape } from "@/types/layerling";
 
@@ -102,10 +104,16 @@ function mcpShapeSettings(shape: WorkplaneShape): Record<string, string | number
       // Eine Liste passt nicht in die flache Auskunft; als Text geht sie
       // hinaus und wird so auch wieder angenommen.
       settings[key] = JSON.stringify(value);
+    } else if (key === "gridfinityStrip" && value && typeof value === "object") {
+      // A padding strip's joins (Discussion #2236) as text, taken back so too.
+      settings[key] = JSON.stringify(value);
     } else if (key === "vase" && value && typeof value === "object") {
       // The vase's many settings go out as text too, only those that differ from the defaults; one's own picture for a
       // relief by its size alone (given back so, the vase keeps the picture it has).
       settings[key] = JSON.stringify(vaseSettingsWithoutPictureData(vaseSettingsChanges(value)));
+    } else if (key === "pictureFrame" && value && typeof value === "object") {
+      // A picture frame's settings go out whole, as text: sent back as they are, they give the same frame.
+      settings[key] = JSON.stringify(normalizePictureFrameSettings(shape.pictureFrame));
     } else if (key === "patties" && shape.patties) {
       // A pattern plate's settings go out whole, as text: sent back as they are, they give the same plate.
       settings[key] = JSON.stringify(normalizePatties(shape.patties));
@@ -127,6 +135,33 @@ function mcpShapeSettings(shape: WorkplaneShape): Record<string, string | number
   return Object.keys(settings).length > 0 ? settings : undefined;
 }
 
+export type McpFacePoint = { point: PivotPoint; normal: PivotPoint };
+
+/** The point on a face and its normal in an MCP call, or null unless both are there and the normal has a direction. */
+export function mcpFacePoint(value: unknown): McpFacePoint | null {
+  const { point, normal } = (value ?? {}) as Record<string, unknown>;
+  const vec3 = (entry: unknown) => (Array.isArray(entry) && entry.length === 3 && entry.every((part) => typeof part === "number" && Number.isFinite(part))
+    ? { x: entry[0] as number, y: entry[1] as number, z: entry[2] as number }
+    : null);
+  const [at, out] = [vec3(point), vec3(normal)];
+  return at && out && out.x ** 2 + out.y ** 2 + out.z ** 2 >= 1e-12 ? { point: at, normal: out } : null;
+}
+
+/** The faces push_face takes as a list: a side's name or a point and normal each; null when it takes just the one face. */
+export function mcpPushFaceTargets(params: Record<string, unknown>): Array<string | McpFacePoint> | null {
+  const { targetFaces } = params;
+  if (targetFaces === undefined || targetFaces === null) return null;
+  if (!Array.isArray(targetFaces) || targetFaces.length === 0) throw new Error("targetFaces must list at least one face");
+  if ([params.targetFace, params.point, params.normal].some((value) => value !== undefined && value !== null)) {
+    throw new Error("Give targetFaces, or targetFace or point and normal for one face, not both");
+  }
+  return targetFaces.map((entry: unknown, index) => {
+    const face = typeof entry === "string" ? entry : mcpFacePoint(entry);
+    if (!face) throw new Error(`targetFaces[${index}] must be a side (top, bottom, left, right, front or back), or { point: [x, y, z], normal: [x, y, z] }`);
+    return face;
+  });
+}
+
 export function mcpShapeSummary(shape: WorkplaneShape): LayerlingMcpShapeSummary {
   return {
     id: shape.id,
@@ -137,6 +172,7 @@ export function mcpShapeSummary(shape: WorkplaneShape): LayerlingMcpShapeSummary
     locked: Boolean(shape.locked),
     ...(shape.shapeLocked ? { shapeLocked: true } : {}),
     hidden: Boolean(shape.hidden),
+    ...(shape.listFolder ? { folder: shape.listFolder } : {}),
     position: {
       x: shape.x,
       z: shape.z,
@@ -181,6 +217,7 @@ export function mcpShapeSummary(shape: WorkplaneShape): LayerlingMcpShapeSummary
     ...(shape.textBack ? { textBack: shape.textBack } : {}),
     ...(shape.textBackFill ? { textBackFill: true } : {}),
     ...(shape.transparent ? { transparent: true } : {}),
+    ...(shapeFinish(shape) ? { finish: shapeFinish(shape) } : {}),
     ...(shape.multicolor ? { multicolor: true } : {}),
     // A lid and an insert say which body they were made for.
     ...(shape.lidFor ? { lidFor: shape.lidFor.body } : {}),
@@ -192,6 +229,7 @@ export function mcpShapeSummary(shape: WorkplaneShape): LayerlingMcpShapeSummary
     ...(shape.qrCode ? { qrCode: shape.qrCode } : {}),
     ...(shape.sbcBoard ? { sbcBoard: shape.sbcBoard } : {}),
     ...(shape.fan ? { fan: shape.fan } : {}),
+    ...(shape.foldingHandle ? { foldingHandle: shape.foldingHandle } : {}),
     // A surface texture: its settings, the masks as a count, and whether the body under it is kept to change or remove it.
     ...(shape.surfaceTexture ? { surfaceTexture: { ...shape.surfaceTexture, masks: shape.surfaceTexture.masks.length, changeable: Boolean(surfaceTextureEntry(shape)) } } : {}),
     ...(shape.surfaceTextureLayers?.length ? { surfaceTextureLayers: shape.surfaceTextureLayers.map((layer) => ({ pattern: layer.pattern, faces: layer.faces.length, ...(layer.region ? { region: layer.region.points.length } : {}) })) } : {}),

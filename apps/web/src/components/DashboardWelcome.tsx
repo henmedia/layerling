@@ -37,7 +37,7 @@ export function useWelcomeHidden() {
  * to look at, and folded to one line once designs exist; the cross puts it away for good, and the
  * footer link brings it back, open and in view.
  */
-export function DashboardWelcome({ open, offline, onHide }: { open: boolean; offline: boolean; onHide: () => void }) {
+export function DashboardWelcome({ open, onHide }: { open: boolean; onHide: () => void }) {
   // The cross sits beside the fold, not in it: inside a closed <details> it would be hidden too.
   return (
     <div className="dashboard-welcome-frame" id="welcome">
@@ -47,7 +47,7 @@ export function DashboardWelcome({ open, offline, onHide }: { open: boolean; off
           <span className="dashboard-welcome-summary-hint">{t("welcome.teaserHint")}</span>
         </summary>
         <div className="dashboard-welcome-body">
-          <WelcomeGuideBody tr={t} offline={offline} />
+          <WelcomeGuideBody tr={t} />
         </div>
       </details>
       <button className="dashboard-welcome-hide" type="button" aria-label={t("welcome.hide")} title={t("welcome.hide")} onClick={onHide}>

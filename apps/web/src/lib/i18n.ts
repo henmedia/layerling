@@ -40,8 +40,13 @@ export function createCatalogueStore(
   const loaded: Partial<Record<string, Catalogue>> = { ...initial };
   const loading = new Map<string, Promise<void>>();
   const sentenceSets = new Map<string, Set<string>>();
+  const templateLists = new Map<string, RegExp[]>();
   return {
-    /** Whether a text is one of a language's own sentences, as it stands. */
+    /**
+     * Whether a text is one of a language's own sentences, as it stands or with its {placeholders} filled in: a Dutch
+     * message with a count in it, plain ASCII with "is" and "of", was taken for English and wrapped as an unknown error
+     * (Issue #1562).
+     */
     hasSentence(language: string, text: string): boolean {
       const catalogue = loaded[language];
       if (!catalogue) return false;
@@ -50,7 +55,15 @@ export function createCatalogueStore(
         sentences = new Set(Object.values(catalogue));
         sentenceSets.set(language, sentences);
       }
-      return sentences.has(text);
+      if (sentences.has(text)) return true;
+      let templates = templateLists.get(language);
+      if (!templates) {
+        templates = Object.values(catalogue)
+          .filter((sentence) => /\{\w+\}/.test(sentence) && sentence.replace(/\{\w+\}/g, "").trim().length >= 12)
+          .map((sentence) => new RegExp(`^${sentence.split(/\{\w+\}/).map((part) => part.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join(".+?")}$`, "s"));
+        templateLists.set(language, templates);
+      }
+      return templates.some((template) => template.test(text));
     },
     isLoaded: (language: string) => Boolean(loaded[language]),
     /** Fetches a language's sentences once; resolves when they are there. */
@@ -82,23 +95,29 @@ export function createCatalogueStore(
 const LOADERS: Partial<Record<Language, CatalogueLoader>> = {
   cs: () => import("@/lib/messages.cs").then((module) => module.MESSAGES_CS),
   nl: () => import("@/lib/messages.nl").then((module) => module.MESSAGES_NL),
+  nb: () => import("@/lib/messages.nb").then((module) => module.MESSAGES_NB),
   da: () => import("@/lib/messages.da").then((module) => module.MESSAGES_DA),
   es: () => import("@/lib/messages.es").then((module) => module.MESSAGES_ES),
   fr: () => import("@/lib/messages.fr").then((module) => module.MESSAGES_FR),
+  ms: () => import("@/lib/messages.ms").then((module) => module.MESSAGES_MS),
   // Polish is a separate chunk: only browsers that pick Polish download it.
   pl: () => import("@/lib/messages.pl").then((module) => module.MESSAGES_PL),
   "pt-br": () => import("@/lib/messages.pt-br").then((module) => module.MESSAGES_PT_BR),
   "pt-pt": () => import("@/lib/messages.pt-pt").then((module) => module.MESSAGES_PT_PT),
   // Russian is a separate chunk as well: the fork adds it, the author has no Russian.
   ru: () => import("@/lib/messages.ru").then((module) => module.MESSAGES_RU),
+  ro: () => import("@/lib/messages.ro").then((module) => module.MESSAGES_RO),
   sl: () => import("@/lib/messages.sl").then((module) => module.MESSAGES_SL),
   sv: () => import("@/lib/messages.sv").then((module) => module.MESSAGES_SV),
+  fi: () => import("@/lib/messages.fi").then((module) => module.MESSAGES_FI),
   tr: () => import("@/lib/messages.tr").then((module) => module.MESSAGES_TR),
   hu: () => import("@/lib/messages.hu").then((module) => module.MESSAGES_HU),
   it: () => import("@/lib/messages.it").then((module) => module.MESSAGES_IT),
   he: () => import("@/lib/messages.he").then((module) => module.MESSAGES_HE),
   ar: () => import("@/lib/messages.ar").then((module) => module.MESSAGES_AR),
   ja: () => import("@/lib/messages.ja").then((module) => module.MESSAGES_JA),
+  th: () => import("@/lib/messages.th").then((module) => module.MESSAGES_TH),
+  ko: () => import("@/lib/messages.ko").then((module) => module.MESSAGES_KO),
   "zh-cn": () => import("@/lib/messages.zh-cn").then((module) => module.MESSAGES_ZH_CN),
   "zh-tw": () => import("@/lib/messages.zh-tw").then((module) => module.MESSAGES_ZH_TW),
 };

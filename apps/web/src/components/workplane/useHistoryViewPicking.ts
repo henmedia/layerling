@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { formatHistoryStateTime } from "@/components/workplane/HistoryViewOverlay";
+import { formatHistoryStateTime } from "@/components/workplane/historyViewNames";
 import { historyStateAt, type EditorHistoryEntry, type ResolvedHistoryState } from "@/lib/editorHistory";
 import { broughtBackShapes, historyStateClockLabel, historyViewLevels } from "@/lib/historyRestore";
 import { t } from "@/lib/i18n";

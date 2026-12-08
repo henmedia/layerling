@@ -1,0 +1,281 @@
+import * as THREE from "three";
+import { IndexedMesh } from "@/lib/enclosureMesh";
+import { pipeClampHexPoints, pipeClampPlan, type PipeClampFields, type PipeClampPlan } from "@/lib/pipeClampPlan";
+
+/* The pipe clamp's display mesh; its measures are in pipeClampPlan.ts. */
+
+export * from "@/lib/pipeClampPlan";
+
+type Pt2 = { x: number; z: number };
+
+/** Sample a circular arc around (0, 0) from `from` to `to` (radians), excluding endpoints. */
+function sampleArc(radius: number, from: number, to: number, circleSides: number): Pt2[] {
+  const span = Math.abs(to - from);
+  const steps = Math.max(2, Math.ceil((span / (2 * Math.PI)) * circleSides));
+  const points: Pt2[] = [];
+  for (let i = 1; i < steps; i += 1) {
+    const angle = from + ((to - from) * i) / steps;
+    points.push({ x: radius * Math.cos(angle), z: radius * Math.sin(angle) });
+  }
+  return points;
+}
+
+/** Triangulate a 2D polygon with optional holes and push triangles to `mesh` with outward normal. */
+function pushPlanarCap(
+  mesh: IndexedMesh,
+  outerIds: number[],
+  outer2d: THREE.Vector2[],
+  holeIdsList: number[][],
+  hole2dList: THREE.Vector2[][],
+  normal: [number, number, number],
+) {
+  const allIds = [...outerIds, ...holeIdsList.flat()];
+  const tris = THREE.ShapeUtils.triangulateShape(outer2d, hole2dList);
+  const p = mesh.positions;
+  for (const [ia, ib, ic] of tris) {
+    const a = allIds[ia], b = allIds[ib], c = allIds[ic];
+    const ax = p[a * 3], ay = p[a * 3 + 1], az = p[a * 3 + 2];
+    const bx = p[b * 3] - ax, by = p[b * 3 + 1] - ay, bz = p[b * 3 + 2] - az;
+    const cx = p[c * 3] - ax, cy = p[c * 3 + 1] - ay, cz = p[c * 3 + 2] - az;
+    const nx = by * cz - bz * cy;
+    const ny = bz * cx - bx * cz;
+    const nz = bx * cy - by * cx;
+    if (nx * normal[0] + ny * normal[1] + nz * normal[2] >= 0) mesh.tri(a, b, c);
+    else mesh.tri(a, c, b);
+  }
+}
+
+/** Add a ring extrusion from y = 0 to y = H for a 2D outline, omitting vertical walls on open seam edges. */
+function addRingExtrusion(
+  mesh: IndexedMesh,
+  outline: Pt2[],
+  zShift: number,
+  H: number,
+  openSeamKey: (a: Pt2, b: Pt2) => boolean,
+  seamVertices: Map<string, [number, number]>,
+) {
+  const keyOf = (pt: Pt2) => `${Math.round(pt.x * 1e5)},${Math.round(pt.z * 1e5)}`;
+  const bottom: number[] = [];
+  const top: number[] = [];
+  const pts2d: THREE.Vector2[] = [];
+
+  for (const pt of outline) {
+    const b = mesh.point(pt.x, 0, pt.z + zShift);
+    const t = mesh.point(pt.x, H, pt.z + zShift);
+    bottom.push(b);
+    top.push(t);
+    pts2d.push(new THREE.Vector2(pt.x, pt.z + zShift));
+    seamVertices.set(keyOf(pt), [b, t]);
+  }
+
+  // Top (+Y) and bottom (-Y) caps.
+  pushPlanarCap(mesh, top, pts2d, [], [], [0, 1, 0]);
+  pushPlanarCap(mesh, bottom, pts2d, [], [], [0, -1, 0]);
+
+  // Side walls (skip open seam edges where ear blocks attach).
+  const n = outline.length;
+  for (let i = 0; i < n; i += 1) {
+    const j = (i + 1) % n;
+    if (openSeamKey(outline[i], outline[j])) continue;
+    mesh.quad(bottom[i], bottom[j], top[j], top[i]);
+  }
+}
+
+/**
+ * Add one rectangular ear block between z = seamZ and z = endZ, x between xInner and xOuter,
+ * sharing its 4 seam vertices with the ring extrusion, with the clearance hole and optional pocket along X.
+ */
+function addEarBlock(
+  mesh: IndexedMesh,
+  plan: PipeClampPlan,
+  side: -1 | 1,
+  zSign: -1 | 1,
+  seamVertices: Map<string, [number, number]>,
+  holeSides: number,
+) {
+  const { halfGap, earOuterX, rOut, earOuterZ, zScrew, zShift, height: H, yScrew, fastener, sinkHead, nutPocket, headDepth, nutDepth } = plan;
+  const seamRawZ = zSign * rOut;
+  const endRawZ = zSign * earOuterZ;
+  const seamZ = seamRawZ + zShift;
+  const endZ = endRawZ + zShift;
+  const screwZ = zSign * zScrew + zShift;
+
+  const xInner = side * halfGap;
+  const xOuter = side * earOuterX;
+  const keyOf = (x: number, z: number) => `${Math.round(x * 1e5)},${Math.round(z * 1e5)}`;
+  const [innerSeamB, innerSeamT] = seamVertices.get(keyOf(xInner, seamRawZ))!;
+  const [outerSeamB, outerSeamT] = seamVertices.get(keyOf(xOuter, seamRawZ))!;
+
+  const innerEndB = mesh.point(xInner, 0, endZ);
+  const innerEndT = mesh.point(xInner, H, endZ);
+  const outerEndB = mesh.point(xOuter, 0, endZ);
+  const outerEndT = mesh.point(xOuter, H, endZ);
+
+  // Outer Z end face, top (+Y) face, bottom (-Y) face.
+  mesh.quad(innerEndB, outerEndB, outerEndT, innerEndT);
+  mesh.quad(innerSeamT, outerSeamT, outerEndT, innerEndT);
+  mesh.quad(innerSeamB, innerEndB, outerEndB, outerSeamB);
+
+  const rShaft = fastener.shaft / 2;
+  const circleLoopAt = (x: number, r: number) => {
+    const ids: number[] = [];
+    const pts: THREE.Vector2[] = [];
+    for (let k = 0; k < holeSides; k += 1) {
+      const a = (2 * Math.PI * k) / holeSides;
+      const y = yScrew + r * Math.cos(a);
+      const z = screwZ + r * Math.sin(a);
+      ids.push(mesh.point(x, y, z));
+      pts.push(new THREE.Vector2(y, z));
+    }
+    return { ids, pts };
+  };
+
+  const hexLoopAt = (x: number) => {
+    const raw = pipeClampHexPoints(yScrew, screwZ, fastener.nutAcrossFlats, fastener.nutAcrossCorners);
+    const ids = raw.map(([y, z]) => mesh.point(x, y, z));
+    const pts = raw.map(([y, z]) => new THREE.Vector2(y, z));
+    return { ids, pts };
+  };
+
+  const connectRings = (ringA: number[], ringB: number[]) => {
+    const m = ringA.length;
+    for (let k = 0; k < m; k += 1) {
+      const next = (k + 1) % m;
+      mesh.quad(ringA[k], ringA[next], ringB[next], ringB[k]);
+    }
+  };
+
+  // Inner X face (facing the gap, normal = -side along X) always has the clearance hole.
+  const innerShaft = circleLoopAt(xInner, rShaft);
+  const innerRectIds = [innerSeamB, innerEndB, innerEndT, innerSeamT];
+  const innerRect2d = [
+    new THREE.Vector2(0, seamZ),
+    new THREE.Vector2(0, endZ),
+    new THREE.Vector2(H, endZ),
+    new THREE.Vector2(H, seamZ),
+  ];
+  pushPlanarCap(mesh, innerRectIds, innerRect2d, [innerShaft.ids], [innerShaft.pts], [-side, 0, 0]);
+
+  const outerRectIds = [outerSeamB, outerEndB, outerEndT, outerSeamT];
+  const outerRect2d = [
+    new THREE.Vector2(0, seamZ),
+    new THREE.Vector2(0, endZ),
+    new THREE.Vector2(H, endZ),
+    new THREE.Vector2(H, seamZ),
+  ];
+
+  // Left ear (side === -1) holds the optional round head counterbore; right ear (side === +1) holds the optional hex nut pocket.
+  if (side === -1 && sinkHead && headDepth > 0) {
+    const xSeat = xOuter + headDepth; // towards gap (less negative X)
+    const outerHead = circleLoopAt(xOuter, fastener.headDiameter / 2);
+    const seatHead = circleLoopAt(xSeat, fastener.headDiameter / 2);
+    const seatShaft = circleLoopAt(xSeat, rShaft);
+    pushPlanarCap(mesh, outerRectIds, outerRect2d, [outerHead.ids], [outerHead.pts], [side, 0, 0]);
+    connectRings(outerHead.ids, seatHead.ids);
+    pushPlanarCap(mesh, seatHead.ids, seatHead.pts, [seatShaft.ids], [seatShaft.pts], [side, 0, 0]);
+    connectRings(seatShaft.ids, innerShaft.ids);
+  } else if (side === 1 && nutPocket && nutDepth > 0) {
+    const xSeat = xOuter - nutDepth; // towards gap (smaller positive X)
+    const outerNut = hexLoopAt(xOuter);
+    const seatNut = hexLoopAt(xSeat);
+    const seatShaft = circleLoopAt(xSeat, rShaft);
+    pushPlanarCap(mesh, outerRectIds, outerRect2d, [outerNut.ids], [outerNut.pts], [side, 0, 0]);
+    connectRings(outerNut.ids, seatNut.ids);
+    pushPlanarCap(mesh, seatNut.ids, seatNut.pts, [seatShaft.ids], [seatShaft.pts], [side, 0, 0]);
+    connectRings(seatShaft.ids, innerShaft.ids);
+  } else {
+    const outerShaft = circleLoopAt(xOuter, rShaft);
+    pushPlanarCap(mesh, outerRectIds, outerRect2d, [outerShaft.ids], [outerShaft.pts], [side, 0, 0]);
+    connectRings(outerShaft.ids, innerShaft.ids);
+  }
+}
+
+/** Build the closed, watertight display mesh for the pipe clamp (standing on y = 0, centred in x and z). */
+export function pipeClampMesh(fields: PipeClampFields, sides = 64) {
+  const plan = pipeClampPlan(fields);
+  const { rIn, rOut, halfGap, earOuterX, zShift, height: H, parts } = plan;
+  const mesh = new IndexedMesh();
+  const circleSides = Math.max(24, Math.round(sides));
+  const holeSides = Math.max(16, Math.round(circleSides / 2));
+
+  const zIn = Math.sqrt(Math.max(0, rIn * rIn - halfGap * halfGap));
+  const isSeamAt = (targetZ: number) => (a: Pt2, b: Pt2) =>
+    Math.abs(a.z - targetZ) < 1e-6 &&
+    Math.abs(b.z - targetZ) < 1e-6 &&
+    Math.abs(Math.abs(a.x) - halfGap) < 1e-6 !== Math.abs(Math.abs(b.x) - halfGap) < 1e-6;
+
+  if (parts === "onePiece") {
+    const seamVertices = new Map<string, [number, number]>();
+    const outline: Pt2[] = [];
+    // Right gap wall to seam at z = -rOut, then open seam across right ear to x = earOuterX.
+    outline.push({ x: halfGap, z: -zIn });
+    outline.push({ x: halfGap, z: -rOut });
+    outline.push({ x: earOuterX, z: -rOut });
+
+    if (earOuterX < rOut - 1e-3) {
+      const zJoin = Math.sqrt(rOut * rOut - earOuterX * earOuterX);
+      const aRight = Math.atan2(-zJoin, earOuterX);
+      const aLeft = Math.atan2(-zJoin, -earOuterX) + 2 * Math.PI;
+      outline.push({ x: earOuterX, z: -zJoin });
+      outline.push(...sampleArc(rOut, aRight, aLeft, circleSides));
+      outline.push({ x: -earOuterX, z: -zJoin });
+    } else if (earOuterX > rOut + 1e-3) {
+      const alpha = Math.acos(rOut / earOuterX);
+      outline.push({ x: earOuterX, z: 0 });
+      outline.push({ x: rOut * Math.cos(alpha), z: rOut * Math.sin(alpha) });
+      outline.push(...sampleArc(rOut, alpha, Math.PI - alpha, circleSides));
+      outline.push({ x: -rOut * Math.cos(alpha), z: rOut * Math.sin(alpha) });
+      outline.push({ x: -earOuterX, z: 0 });
+    } else {
+      outline.push({ x: rOut, z: 0 });
+      outline.push(...sampleArc(rOut, 0, Math.PI, circleSides));
+      outline.push({ x: -rOut, z: 0 });
+    }
+
+    // Left ear seam back to left gap wall, down to inner bore, and inner bore arc back to right gap wall.
+    outline.push({ x: -earOuterX, z: -rOut });
+    outline.push({ x: -halfGap, z: -rOut });
+    outline.push({ x: -halfGap, z: -zIn });
+    const aInLeft = Math.atan2(-zIn, -halfGap) + 2 * Math.PI;
+    const aInRight = Math.atan2(-zIn, halfGap);
+    outline.push(...sampleArc(rIn, aInLeft, aInRight, circleSides));
+
+    addRingExtrusion(mesh, outline, zShift, H, isSeamAt(-rOut), seamVertices);
+    addEarBlock(mesh, plan, -1, -1, seamVertices, holeSides);
+    addEarBlock(mesh, plan, 1, -1, seamVertices, holeSides);
+  } else {
+    // Two separate halves: right half (side = +1) and left half (side = -1), each with top (-Z) and bottom (+Z) ears.
+    const aIn = Math.atan2(zIn, halfGap);
+    const openSeam = (a: Pt2, b: Pt2) => isSeamAt(-rOut)(a, b) || isSeamAt(rOut)(a, b);
+    for (const side of [-1, 1] as const) {
+      const seamVertices = new Map<string, [number, number]>();
+      const outline: Pt2[] = [];
+      outline.push({ x: side * halfGap, z: -rOut });
+      outline.push({ x: side * earOuterX, z: -rOut });
+      if (earOuterX < rOut - 1e-3) {
+        const zJoin = Math.sqrt(rOut * rOut - earOuterX * earOuterX);
+        const aOut = Math.atan2(zJoin, earOuterX);
+        outline.push({ x: side * earOuterX, z: -zJoin });
+        if (side === 1) outline.push(...sampleArc(rOut, -aOut, aOut, circleSides));
+        else outline.push(...sampleArc(rOut, Math.PI + aOut, Math.PI - aOut, circleSides));
+        outline.push({ x: side * earOuterX, z: zJoin });
+      }
+      outline.push({ x: side * earOuterX, z: rOut });
+      outline.push({ x: side * halfGap, z: rOut });
+      outline.push({ x: side * halfGap, z: zIn });
+      if (side === 1) outline.push(...sampleArc(rIn, aIn, -aIn, circleSides));
+      else outline.push(...sampleArc(rIn, Math.PI - aIn, Math.PI + aIn, circleSides));
+      outline.push({ x: side * halfGap, z: -zIn });
+
+      addRingExtrusion(mesh, outline, zShift, H, openSeam, seamVertices);
+      addEarBlock(mesh, plan, side, -1, seamVertices, holeSides);
+      addEarBlock(mesh, plan, side, 1, seamVertices, holeSides);
+    }
+  }
+
+  return { mesh, plan };
+}
+
+export function createPipeClampGeometry(fields: PipeClampFields, sides = 64): THREE.BufferGeometry {
+  return pipeClampMesh(fields, sides).mesh.geometry(30);
+}

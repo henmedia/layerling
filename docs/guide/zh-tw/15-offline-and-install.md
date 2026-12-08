@@ -7,6 +7,8 @@ summary: 像一般程式一樣啟動 layerling，即使沒有網路也行，以�
 
 layerling 可以像一般程式一樣安裝。安裝後它會有自己的圖示和視窗，沒有網址列。第一次造訪之後，即使**沒有網路**也能啟動。你的設計留在自己的電腦上。值得安裝：應用程式啟動更快，因為不必每次都重新載入；沒有網路也能用，還能減輕伺服器的負擔。你什麼都不會失去，layerling 仍會在新版本推出時通知你。 這也能保護你的設計：Mac、iPhone 和 iPad 上的 Safari 會清除七天未造訪的網站所儲存的資料，但不會清除已安裝 App 的資料。
 
+第一次使用時，layerling 會在背景儲存離線副本（約 100 MB）。儲存完成後，右下角的卡片會顯示 {{ui:offlineReady.title}}。第一次中斷網路前請等它出現。
+
 如果你的瀏覽器支援，起始頁上會出現帶有 {{ui:installHint.install}} 的提示。否則：
 
 - **Chrome 與 Edge：** 點擊網址列右側的安裝圖示，或在瀏覽器選單中選擇「安裝為應用程式」。
@@ -29,6 +31,8 @@ layerling 同時在好幾個分頁開啟時，它們會互相留意：如果另�
 ## 語言與外觀
 
 在右上角從語言清單中選擇語言。旁邊的配色方案提供 {{ui:theme.short.system}}（跟隨作業系統）、{{ui:theme.short.light}}、{{ui:theme.short.dark}} 與 {{ui:theme.short.graphite}}，一種中性的深灰色。
+
+如果只需要幾種語言，清單末尾的{{ui:common.languageChoose}}只保留你勾選的語言；{{ui:common.languageShowAll}}可恢復全部。
 
 ## 自行執行
 

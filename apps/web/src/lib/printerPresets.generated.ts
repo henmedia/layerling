@@ -3,6 +3,7 @@
 // UltiMaker S3: https://ultimaker.com/de/3d-printers/s-series/ultimaker-s3/
 // Prusa CORE One INDX: plate as its owner gave it in Discussion #1648.
 // Bambu Lab H3C: https://bambulab.com/en/support/buying-guide
+// Bambu Lab P3C: https://bambulab.com/en-us/p3c/faq
 // Build plate width x depth and maximum print height in millimetres, for the
 // printer's standard 0.4 mm nozzle profile. A round plate (a delta printer's)
 // is as wide and deep as its diameter.
@@ -26,6 +27,7 @@ export const PRINTER_PRESETS: readonly PrinterPreset[] = [
   {"id":"bambu-lab-p1p","vendor":"Bambu Lab","model":"P1P","width":256,"depth":256,"height":250},
   {"id":"bambu-lab-p1s","vendor":"Bambu Lab","model":"P1S","width":256,"depth":256,"height":250},
   {"id":"bambu-lab-p2s","vendor":"Bambu Lab","model":"P2S","width":256,"depth":256,"height":256},
+  {"id":"bambu-lab-p3c","vendor":"Bambu Lab","model":"P3C","width":256,"depth":256,"height":260},
   {"id":"bambu-lab-x1","vendor":"Bambu Lab","model":"X1","width":256,"depth":256,"height":250},
   {"id":"bambu-lab-x1-carbon","vendor":"Bambu Lab","model":"X1 Carbon","width":256,"depth":256,"height":250},
   {"id":"bambu-lab-x1e","vendor":"Bambu Lab","model":"X1E","width":256,"depth":256,"height":250},

@@ -1,3 +1,5 @@
+import type { ShellSide } from "@/types/layerling";
+
 /* What the shelf ledge of a hollowed box offers; no kernel in here, so the panel can use it. */
 
 /** How thick the ledge is, in mm. */
@@ -50,16 +52,36 @@ export const SHELL_SHELF_MIN_SPACING = 10;
 export const SHELL_SHELF_MAX_SPACING = 200;
 export const DEFAULT_SHELL_SHELF_SPACING = 40;
 
-/** How many ledges a lowest ledge of this width leaves room for, each one above `SHELL_SHELF_STEP` narrower and none narrower than the least width. */
-export function shellShelfMaxCount(width: number) {
+/*
+ * Where the plates come in (Discussion #2188). Through the open top each ledge above must be a step narrower, as said
+ * above. A box open at the front instead, or at any one side, or at two sides facing each other, is a bookcase or a
+ * doll's house: its plates slide in level from the open side, so every ledge keeps the full width and far more of them
+ * fit. The ledges then run along the walls that are left.
+ */
+export type ShellShelfEntry = "top" | "side";
+export const SHELL_SHELF_MAX_COUNT_SIDE = 20;
+
+/** How the plates get onto the ledges of a body hollowed with these sides open; null where it takes no ledge. */
+export function shellShelfEntry(openSides: readonly ShellSide[]): ShellShelfEntry | null {
+  const key = [...openSides].sort().join(",");
+  if (key === "top") return "top";
+  return key === "front" || key === "back" || key === "left" || key === "right" || key === "back,front" || key === "left,right" ? "side" : null;
+}
+
+/**
+ * How many ledges a lowest ledge of this width leaves room for. From the top each one above is `SHELL_SHELF_STEP`
+ * narrower and none narrower than the least width; from the side they all keep the width.
+ */
+export function shellShelfMaxCount(width: number, entry: ShellShelfEntry = "top") {
+  if (entry === "side") return SHELL_SHELF_MAX_COUNT_SIDE;
   const steps = Math.floor((clampShellShelfWidth(width) - SHELL_SHELF_MIN_WIDTH) / SHELL_SHELF_STEP + 1e-6);
   return Math.min(SHELL_SHELF_MAX_COUNT, steps + 1);
 }
 
 /** The number of ledges kept to what a lowest ledge of `width` leaves room for; missing or nonsense is one. */
-export function clampShellShelfCount(value: number | undefined, width: number) {
+export function clampShellShelfCount(value: number | undefined, width: number, entry: ShellShelfEntry = "top") {
   if (typeof value !== "number" || !Number.isFinite(value)) return 1;
-  return Math.min(shellShelfMaxCount(width), Math.max(1, Math.round(value)));
+  return Math.min(shellShelfMaxCount(width, entry), Math.max(1, Math.round(value)));
 }
 
 /** The spacing of the ledges kept to what is offered. */
@@ -69,12 +91,13 @@ export function clampShellShelfSpacing(value: number | undefined) {
 }
 
 /** Each ledge's width and the height of its top above the inside of the floor, from the lowest up. */
-export function shellShelfLevels(width: number, height: number, count?: number, spacing?: number) {
+export function shellShelfLevels(width: number, height: number, count?: number, spacing?: number, entry: ShellShelfEntry = "top") {
   const lowest = clampShellShelfWidth(width);
   const first = clampShellShelfHeight(height);
   const gap = clampShellShelfSpacing(spacing);
-  return Array.from({ length: clampShellShelfCount(count, lowest) }, (_, index) => ({
-    width: Math.round((lowest - index * SHELL_SHELF_STEP) * 10) / 10,
+  const step = entry === "side" ? 0 : SHELL_SHELF_STEP;
+  return Array.from({ length: clampShellShelfCount(count, lowest, entry) }, (_, index) => ({
+    width: Math.round((lowest - index * step) * 10) / 10,
     height: Math.round((first + index * gap) * 10) / 10,
   }));
 }

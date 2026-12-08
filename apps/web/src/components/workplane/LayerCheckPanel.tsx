@@ -3,11 +3,11 @@
 import { AlertOctagon, AlertTriangle, Check, ChevronDown, ChevronUp, CircleCheck, Layers, LoaderCircle, Pause, Play, RefreshCw, Square, Wrench, X } from "lucide-react";
 import { useEffect, useMemo, useRef, type KeyboardEvent, type PointerEvent } from "react";
 import { GuideHelpLink } from "@/components/GuideHelpLink";
-import { formatClearanceLength } from "@/components/workplane/ClearancePanel";
+import { formatClearanceLength } from "@/components/workplane/checkResultPlaces";
 import { EdgeModifierSlider } from "@/components/workplane/EdgeModifierPanel";
 import { findingKindName, findingLine, findingRemedy } from "@/components/workplane/findingText";
 import { MovableToolPanel } from "@/components/workplane/MovableToolPanel";
-import { formatPrintCheckArea } from "@/components/workplane/PrintCheckPanel";
+import { formatPrintCheckArea } from "@/components/workplane/checkResultPlaces";
 import { pressedKey } from "@/lib/keyPressed";
 import { formatEstimateNumber } from "@/lib/editorBooleans";
 import { countFindings, filterFindings, type Finding, type FindingKind } from "@/lib/findings";
@@ -54,7 +54,7 @@ export type LayerCheckToolState = {
   view: LayerViewState;
 };
 
-export const LAYER_VIEW_DEFAULTS: LayerViewState = { open: false, layer: 1, mode: "upTo", from: 1, ghost: true, playing: false, speed: 10 };
+export { LAYER_VIEW_DEFAULTS } from "@/components/workplane/panelDefaults";
 
 type Limited = keyof typeof LAYER_CHECK_LIMITS;
 

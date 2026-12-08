@@ -1,9 +1,12 @@
 "use client";
 
-import { Check, ChevronDown, Globe } from "lucide-react";
+import { Check, ChevronDown, Globe, ListChecks } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { LANGUAGES, LANGUAGE_NAMES, setLanguage, t } from "@/lib/i18n";
+import { visibleLanguages, writeLanguageList } from "@/lib/languageList";
 import { useLanguage } from "@/lib/useLanguage";
+import { markEscapeHandled } from "@/lib/escapeHandled";
+import { moveMenuFocus } from "@/lib/menuKeys";
 
 /**
  * The language list sits at the top right, where one looks for it on a web page - on the start
@@ -11,33 +14,61 @@ import { useLanguage } from "@/lib/useLanguage";
  * languages fit; each is named in its own language, as a person who cannot read the interface
  * yet has to find theirs. A language that is not built in is fetched when chosen; the list
  * shows the choice at once and the interface follows when its sentences have arrived.
+ * Whoever needs only two or three of them picks those (Discussion #2432): the list then shows
+ * just the chosen ones and the language in use, and one button brings all of them back.
  */
 export function LanguageSwitch() {
   const language = useLanguage();
   const [isOpen, setIsOpen] = useState(false);
   const [choice, setChoice] = useState<string | null>(null);
+  const [picking, setPicking] = useState(false);
+  const [chosen, setChosen] = useState<readonly string[] | null>(null);
   const containerRef = useRef<HTMLDivElement>(null);
+  const doneRef = useRef<HTMLButtonElement>(null);
+  const buttonRef = useRef<HTMLButtonElement>(null);
+  const menuRef = useRef<HTMLDivElement>(null);
   const shown = choice ?? language;
+
+  useEffect(() => {
+    if (isOpen) setChosen(visibleLanguages());
+    else setPicking(false);
+  }, [isOpen]);
+
+  const toggleLanguage = (option: string) => {
+    const now: readonly string[] = chosen ? [...chosen, language] : LANGUAGES;
+    const next = LANGUAGES.filter((code) => (code === option ? !now.includes(code) : now.includes(code)));
+    if (next.length === 0) return;
+    const list = next.length === LANGUAGES.length ? null : next;
+    setChosen(list);
+    writeLanguageList(list);
+  };
 
   useEffect(() => {
     if (!isOpen) return;
     const handlePointerDown = (event: PointerEvent) => {
       if (containerRef.current && !containerRef.current.contains(event.target as Node)) setIsOpen(false);
     };
+    // Ahead of the editor (capture), which would otherwise take the selection away with the same key; the focus goes
+    // back to the button when it was in the list (Antigravity, round 21).
     const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setIsOpen(false);
+      if (event.key !== "Escape" || event.isComposing) return;
+      event.preventDefault();
+      markEscapeHandled(event);
+      if (containerRef.current?.contains(document.activeElement)) buttonRef.current?.focus();
+      setIsOpen(false);
     };
     window.addEventListener("pointerdown", handlePointerDown);
-    window.addEventListener("keydown", handleKeyDown);
+    window.addEventListener("keydown", handleKeyDown, true);
     return () => {
       window.removeEventListener("pointerdown", handlePointerDown);
-      window.removeEventListener("keydown", handleKeyDown);
+      window.removeEventListener("keydown", handleKeyDown, true);
     };
   }, [isOpen]);
 
   return (
-    <div className="theme-switch language-switch" ref={containerRef}>
+    <div className="theme-switch language-switch" ref={containerRef} onKeyDown={(event) => { if (isOpen) moveMenuFocus(menuRef.current, event); }}>
       <button
+        ref={buttonRef}
         type="button"
         className={`theme-switch-button${isOpen ? " active" : ""}`}
         onClick={() => setIsOpen((open) => !open)}
@@ -52,28 +83,53 @@ export function LanguageSwitch() {
       </button>
 
       {isOpen ? (
-        <div className="theme-dropdown-menu language-dropdown-menu" role="menu" aria-label={t("common.language")}>
-          {LANGUAGES.map((option) => {
+        <div ref={menuRef} className="theme-dropdown-menu language-dropdown-menu" role="menu" aria-label={t("common.language")}>
+          {LANGUAGES.filter((option) => picking || !chosen || chosen.includes(option) || option === language).map((option) => {
             const isSelected = option === shown;
+            const isListed = !chosen || chosen.includes(option) || option === language;
             return (
               <button
                 key={option}
                 type="button"
-                role="menuitemradio"
-                aria-checked={isSelected}
+                role={picking ? "menuitemcheckbox" : "menuitemradio"}
+                aria-checked={picking ? isListed : isSelected}
+                disabled={picking && option === language}
                 lang={option}
-                className={`theme-dropdown-item${isSelected ? " active" : ""}`}
+                className={`theme-dropdown-item${isSelected && !picking ? " active" : ""}`}
                 onClick={() => {
+                  if (picking) {
+                    toggleLanguage(option);
+                    return;
+                  }
                   setChoice(option);
                   setIsOpen(false);
                   void setLanguage(option).finally(() => setChoice(null));
                 }}
               >
                 <span className="theme-item-label">{LANGUAGE_NAMES[option]}</span>
-                {isSelected ? <Check size={13} className="theme-check" aria-hidden="true" /> : null}
+                {(picking ? isListed : isSelected) ? <Check size={13} className="theme-check" aria-hidden="true" /> : null}
               </button>
             );
           })}
+          <div className="language-menu-footer">
+            {picking ? (
+              <>
+                {chosen ? (
+                  <button type="button" role="menuitem" className="theme-dropdown-item" onClick={() => { setChosen(null); writeLanguageList(null); doneRef.current?.focus(); }}>
+                    <span className="theme-item-label">{t("common.languageShowAll")}</span>
+                  </button>
+                ) : null}
+                <button type="button" role="menuitem" className="theme-dropdown-item active" ref={doneRef} onClick={() => setPicking(false)}>
+                  <span className="theme-item-label">{t("common.languageDone")}</span>
+                </button>
+              </>
+            ) : (
+              <button type="button" role="menuitem" className="theme-dropdown-item" onClick={() => setPicking(true)}>
+                <ListChecks size={13} aria-hidden="true" />
+                <span className="theme-item-label">{t("common.languageChoose")}</span>
+              </button>
+            )}
+          </div>
         </div>
       ) : null}
     </div>

@@ -4,10 +4,13 @@ import type { CadModifierPrimitivePart } from "@/lib/cadModifierTypes";
 import { meshYawDegrees, mirrorSign, preservesEdgeTreatmentSize, resizedImportedCoordinates, shapeDepth, shapeHasShapeDeform, shapeWidth } from "@/lib/workplaneShapes";
 import { drawnRound, ROUND_FROM_SIDES, ROUND_FROM_SPHERE_STEPS, ROUND_FROM_TORUS_SIDES, ROUND_FROM_TORUS_STEPS } from "@/lib/roundness";
 import { shapeDrillPointAngle } from "@/lib/drillPoint";
+import { shapeCornerReliefDiameter } from "@/lib/cornerRelief";
+import { shapeBoxFrame } from "@/lib/boxFrame";
+import { shapeCylinderSlice } from "@/lib/cylinderAngle";
 import { torusTessellation } from "@/lib/torusTessellation";
 import { roundSideCount } from "@/lib/roundSideCount";
 import { sphereTessellation } from "@/lib/sphereTessellation";
-import { torusTubeRatio, torusTubeThickness } from "@/lib/torusShape";
+import { MAX_TORUS_ANGLE, normalizeTorusAngle, torusCavityRadius, torusTubeRatio, torusTubeThickness } from "@/lib/torusShape";
 
 export type BakedCadMetadataFrame = {
   centerX: number;
@@ -115,13 +118,26 @@ export function cadModifierPrimitiveForAnalyticShape(shape: WorkplaneShape): Cad
   const finalTransform = isIdentityCadTransform(transform) ? undefined : transform;
 
   if (shape.kind === "box") {
+    // A box hole with corner relief (Discussion #2296) is its outline pushed up (cadProfileExtrusion.ts).
+    if (shapeCornerReliefDiameter(shape) > 0) return null;
+    // A box with a rounded radius (only older files carry one) is drawn round: it keeps its mesh.
+    if ((shape.radius ?? 0) > 0) return null;
+    // An open frame stays the kernel's box, with the opening cut through it in all three directions.
+    const frame = shapeBoxFrame(shape);
     return {
       kind: "box",
       width,
       depth,
       height,
+      ...(frame ? { frame } : {}),
       transform: finalTransform,
     };
+  }
+
+  // A Rounded box made a frame is the kernel's frame too, its outline rounded at the corners.
+  if (shape.kind === "roundedBox") {
+    const frame = shapeBoxFrame(shape);
+    if (frame) return { kind: "box", width, depth, height, frame, transform: finalTransform };
   }
 
   if (shape.kind === "cylinder") {
@@ -129,6 +145,8 @@ export function cadModifierPrimitiveForAnalyticShape(shape: WorkplaneShape): Cad
     if (Math.abs(width - depth) > 1e-4 || shapeDrillPointAngle(shape) !== undefined) {
       return null;
     }
+    // A slice of a cylinder is its outline pushed up (cadProfileExtrusion.ts).
+    if (shapeCylinderSlice(shape) !== undefined) return null;
     // A cylinder drawn with few sides is a prism (a hexagon bar, say), not a
     // round cylinder: cadProfileExtrusion.ts builds it from the display's corners.
     if (!drawnRound(shape.sides, ROUND_FROM_SIDES, Math.round(roundSideCount(shape.sides, width, depth)), width, depth)) {
@@ -152,10 +170,12 @@ export function cadModifierPrimitiveForAnalyticShape(shape: WorkplaneShape): Cad
     if (Math.abs(width - depth) > 1e-4) {
       return null;
     }
-    const baseRadius = width / 2;
+    // A base radius of 0 is a cone standing on its tip, as its mesh is drawn (THREE.CylinderGeometry(top, 0)): the
+    // top radius then counts in millimetres. Taken as "no base radius" it became a full cylinder of the width.
+    const baseRadius = shape.baseRadius === 0 ? 0 : width / 2;
     const topScale = shape.baseRadius ? (shape.topRadius ?? 0) / shape.baseRadius : 0;
     const topRadius = Math.max(0, shape.baseRadius ? baseRadius * topScale : (shape.topRadius ?? 0));
-    if (!Number.isFinite(baseRadius) || baseRadius <= 0 || !Number.isFinite(topRadius) || topRadius < 0) {
+    if (!Number.isFinite(baseRadius) || baseRadius < 0 || !Number.isFinite(topRadius) || topRadius < 0 || !(baseRadius > 0 || topRadius > 0)) {
       return null;
     }
     // Drawn with few sides it is a pyramid, and its display mesh already has the flat faces.
@@ -242,10 +262,17 @@ export function cadModifierPrimitiveForAnalyticShape(shape: WorkplaneShape): Cad
       ))
       .multiply(new THREE.Matrix4().makeScale(mirrorSign(shape.mirrorX), mirrorSign(shape.mirrorY), mirrorSign(shape.mirrorZ)));
     const centeredTransform = cadTransformFromMatrix(centeredMatrix);
+    // Part of the tube's cut, or a hollow tube like a swim ring: still the kernel's exact surfaces, turned from the cut.
+    const sectionAngle = normalizeTorusAngle(shape.torusAngle);
+    const ringAngle = normalizeTorusAngle(shape.torusRingAngle);
+    const cavityRadius = torusCavityRadius(tubeRadius, shape.torusHollow, shape.torusWall);
     return {
       kind: "torus",
       majorRadius,
       minorRadius: tubeRadius,
+      ...(sectionAngle < MAX_TORUS_ANGLE ? { sectionAngle } : {}),
+      ...(ringAngle < MAX_TORUS_ANGLE ? { ringAngle } : {}),
+      ...(cavityRadius > 0 ? { cavityRadius } : {}),
       width,
       depth,
       height,
@@ -313,6 +340,7 @@ export function cadModifierPrimitiveForBakedShape(shape: WorkplaneShape): CadMod
       width: primitive.width,
       depth: primitive.depth,
       height: primitive.height,
+      ...(primitive.boxFrame ? { frame: primitive.boxFrame } : {}),
       transform: finalTransform,
     };
   }
@@ -362,6 +390,9 @@ export function cadModifierPrimitiveForBakedShape(shape: WorkplaneShape): CadMod
       kind: "torus",
       majorRadius,
       minorRadius: tubeRadius,
+      ...(primitive.sectionAngle !== undefined ? { sectionAngle: primitive.sectionAngle } : {}),
+      ...(primitive.ringAngle !== undefined ? { ringAngle: primitive.ringAngle } : {}),
+      ...(primitive.cavityRadius !== undefined ? { cavityRadius: primitive.cavityRadius } : {}),
       width: primitive.width,
       depth: primitive.depth,
       height: primitive.height,
@@ -485,9 +516,16 @@ function bakeCadPrimitiveFrameForShapeTransform(shape: WorkplaneShape, frame: Ba
     depth: primitive.depth,
     height: primitive.height,
     ...(primitive.kind === "cylinder" ? { radius: primitive.radius } : {}),
+    ...(primitive.kind === "box" && primitive.frame ? { boxFrame: primitive.frame } : {}),
     ...(primitive.kind === "cone" ? { baseRadius: primitive.baseRadius, topRadius: primitive.topRadius } : {}),
     ...(primitive.kind === "sphere" ? { radius: primitive.radius } : {}),
-    ...(primitive.kind === "torus" ? { majorRadius: primitive.majorRadius, minorRadius: primitive.minorRadius } : {}),
+    ...(primitive.kind === "torus" ? {
+      majorRadius: primitive.majorRadius,
+      minorRadius: primitive.minorRadius,
+      ...(primitive.sectionAngle !== undefined ? { sectionAngle: primitive.sectionAngle } : {}),
+      ...(primitive.ringAngle !== undefined ? { ringAngle: primitive.ringAngle } : {}),
+      ...(primitive.cavityRadius !== undefined ? { cavityRadius: primitive.cavityRadius } : {}),
+    } : {}),
     frame: {
       x: frame.centerX,
       z: frame.centerZ,

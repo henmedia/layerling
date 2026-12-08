@@ -41,7 +41,7 @@ describe("shape catalog", () => {
     expect(kinds).toContain("heart");
     expect(kinds).toContain("crescent");
 
-    // Star, heart and crescent close the list with the pattern plate, just before the ruler.
+    // Star, heart and crescent close the list with the pattern plate, the picture frame and the window frame, just before the ruler.
     const starIndex = kinds.indexOf("star");
     const heartIndex = kinds.indexOf("heart");
     const crescentIndex = kinds.indexOf("crescent");
@@ -50,7 +50,10 @@ describe("shape catalog", () => {
     expect(heartIndex).toBe(starIndex + 1);
     expect(crescentIndex).toBe(heartIndex + 1);
     expect(pattiesIndex).toBe(crescentIndex + 1);
-    expect(rulerIndex).toBe(pattiesIndex + 1);
+    expect(kinds.indexOf("pictureFrame")).toBe(pattiesIndex + 1);
+    expect(kinds.indexOf("windowFrame")).toBe(pattiesIndex + 2);
+    expect(kinds.indexOf("pipeClamp")).toBe(pattiesIndex + 3);
+    expect(rulerIndex).toBe(pattiesIndex + 4);
     expect(rulerIndex).toBe(kinds.length - 1);
   });
 
@@ -67,6 +70,8 @@ describe("shape catalog", () => {
   it("puts Gridfinity right after the spring", () => {
     const kinds = toolbarShapeAssets.map((asset) => asset.kind);
     expect(kinds.indexOf("gridfinity")).toBe(kinds.indexOf("spring") + 1);
+    // The Skådis hook (Discussion #1427), the other storage system, follows it.
+    expect(kinds.indexOf("skadis")).toBe(kinds.indexOf("gridfinity") + 1);
   });
 
   it("exposes the Hirth joint, GT2 pulley, knurl, hinge, dovetail and the enclosure parts between gear and the decorative shapes in the toolbar catalog", () => {

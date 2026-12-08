@@ -120,6 +120,8 @@ function layoutMeasures(shape: WorkplaneShape) {
  */
 export function textLetterSize(shape: WorkplaneShape): number {
   if (shape.textCurved) return Math.max(0.5, shape.textSize ?? DEFAULT_TEXT_SIZE);
+  // An emptied text has no letters to measure: the size it had stays in `textSize` (Discussion #2397).
+  if (isBlankText(shape) && shape.textSize) return Math.max(0.5, shape.textSize);
   const measures = layoutMeasures(shape);
   const letters = textLetterBox(shape);
   // A stretched text (#382) has the height of its box: that is how tall its capitals stand.
@@ -199,6 +201,46 @@ export function textKerningPatch(shape: WorkplaneShape, kerning: boolean): Parti
 }
 
 /**
+ * A name tag's finished width: the letters' width and the widest layer's extra width either side - the bottom layer's width
+ * without a key ring tab, as for an icon tag (Discussion #2059). Null for a text it does not hold for: curved, stretched or set top to bottom (there the width is one letter's, not the tag's).
+ */
+export function nameTagFinishedWidth(source: WorkplaneShape, layers: readonly { grow: number }[]): number | null {
+  if (source.textCurved || source.textStretch || source.textVertical) return null;
+  return Math.round((source.width + 2 * Math.max(0, ...layers.map((layer) => layer.grow))) * 1000) / 1000;
+}
+
+/**
+ * The letter size that makes a name tag `finished` mm wide (nameTagFinishedWidth), kept within `min` to `max`: the letters'
+ * width grows with the letter size, so it follows from the width they have now. Null where there is no finished width.
+ */
+export function nameTagLetterSizeFor(source: WorkplaneShape, layers: readonly { grow: number }[], finished: number, min = MIN_LETTER_SIZE, max = MAX_LETTER_SIZE): number | null {
+  const now = nameTagFinishedWidth(source, layers);
+  const perSize = source.width / textLetterSize(source);
+  if (now === null || !(perSize > 0) || !Number.isFinite(perSize)) return null;
+  return Math.min(max, Math.max(min, (finished - (now - source.width)) / perSize));
+}
+
+function isBlankText(shape: WorkplaneShape) {
+  return !(shape.text ?? "").trim();
+}
+
+/**
+ * The change that makes a straight text say `text` and keeps its letter size. A text with nothing in it has no letters
+ * to measure, so the size is kept in `textSize` while it is empty, and the next words come back at the same size:
+ * before, they came back at about twice the size (Discussion #2397).
+ */
+export function textWordsPatch(shape: WorkplaneShape, text: string): Partial<WorkplaneShape> {
+  const size = textLetterSize(shape);
+  const next = { ...shape, text } as WorkplaneShape;
+  return { ...textLetterSizePatch(next, size), ...refilledTextPatch(shape, next) };
+}
+
+/** A straight text that gets words again no longer needs the size it kept while it was empty. */
+export function refilledTextPatch(before: WorkplaneShape, after: WorkplaneShape): Partial<WorkplaneShape> {
+  return !after.textCurved && isBlankText(before) && !isBlankText(after) ? { textSize: undefined } : {};
+}
+
+/**
  * The change that makes the capitals of a text `size` mm tall: a straight text gets the box its
  * line needs at that size, the fill's and an ear's reach added, so other words or another font keep the
  * size; curved text takes it as its letter size.
@@ -211,7 +253,9 @@ export function textLetterSizePatch(shape: WorkplaneShape, size: number): Partia
   // A stretched text (#382) keeps the width of its box and changes only its depth.
   const width = shape.textStretch ? textLetterBox(shape).width : measures.width * scale;
   // Round the letters the fill's reach all round, and a key ring's ear on its side.
-  return textBoxAroundLetters(shape, { width, depth: measures.depth * scale });
+  const box = textBoxAroundLetters(shape, { width, depth: measures.depth * scale });
+  // An empty text has no letters to show the size by: it keeps it, for the words typed next (Discussion #2397).
+  return isBlankText(shape) ? { ...box, textSize: Number(letterSize.toFixed(3)) } : box;
 }
 /**
  * Whether a layer of this name tag or icon tag has a step of its own (a surface texture, rounded or bevelled edges,

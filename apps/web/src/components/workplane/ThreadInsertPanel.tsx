@@ -23,6 +23,7 @@ export function ThreadInsertPanel({
   result,
   ready,
   busy,
+  made,
   coordinates,
   centerAvailable,
   onPreset,
@@ -44,6 +45,8 @@ export function ThreadInsertPanel({
   result: ThreadInsertResult | null;
   ready: boolean;
   busy: boolean;
+  /** How many holes were made since the tool opened: it stays open for the next spot. */
+  made: number;
   /** Where the spot is, in mm from the lower left corner of a flat face's extent; null on a round wall. */
   coordinates: Coordinates | null;
   centerAvailable: boolean;
@@ -74,7 +77,7 @@ export function ThreadInsertPanel({
   const status = !spec
     ? t("threadInsert.invalidSize")
     : !ready
-      ? t("threadInsert.step.pick")
+      ? made > 0 ? t("threadInsert.step.next", { count: made }) : t("threadInsert.step.pick")
       : !result || result.invalid
         ? t("threadInsert.invalidMeasure")
         : result.allowed
@@ -169,7 +172,7 @@ export function ThreadInsertPanel({
 
       <div className="edge-modifier-footer">
         <button type="button" className="secondary" onClick={ready ? onRepick : onCancel}>
-          {ready ? t("threadInsert.repick") : t("common.cancel")}
+          {ready ? t("threadInsert.repick") : made > 0 ? t("threadInsert.done") : t("common.cancel")}
         </button>
         <button type="button" className="primary" disabled={!allowed || busy} onClick={onApply}>
           <Check size={17} />

@@ -337,7 +337,9 @@ export async function splitBoltForShape(shape: WorkplaneShape, given?: Partial<B
     // Where the head is, on a screw (on whichever end).
     let head: { end: number; inward: number; drive: number; driveRadius: number } | null = null;
     if ((shape.threadRole ?? "rod") === "screw") {
-      const near = (y: number) => keep(body.slice(y)).area();
+      // Manifold slices at a height in z; turned +90° about x, the body's y becomes z (Antigravity round 24).
+      const up = keep(body.rotate([90, 0, 0]));
+      const near = (y: number) => keep(up.slice(y)).area();
       const headLow = near(y0 + settings.headHeight / 2) >= near(y1 - settings.headHeight / 2);
       head = {
         end: headLow ? y0 : y1,

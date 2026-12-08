@@ -56,6 +56,12 @@ describe("a note on an extruded sketch", () => {
     near(noteAnchorWorld(extruded(), anchor), { x: 40, y: 10, z: -15 });
   });
 
+  it("opens at the size of a sketch that was scaled since the body was built (Antigravity on #2431)", () => {
+    const base = sketchNoteFrame(extruded(), "extrude", square);
+    const scaled = sketchNoteFrame(extruded(), "extrude", square, undefined, [2, 3, 2]);
+    expect(scaled.size).toEqual([base.size[0] * 2, base.size[1] * 3, base.size[2] * 2]);
+  });
+
   it("comes back to the same spot in the sketch, resized in 3D as well", () => {
     const anchor = sketchNoteAnchor({ x: 12, z: 28 }, frame);
     const stretched = sketchNoteFrame(extruded({ width: 80, height: 30 }), "extrude", square);

@@ -79,7 +79,8 @@ export function keptPartsForResize(group: WorkplaneShape): { parts: WorkplaneSha
     size: [shapeWidth(child), child.height, shapeDepth(child)],
     axes: groupPartAxes(child),
   })));
-  const restored = restoreGroupedChildren({ ...group, rotation: 0, rotationX: 0, rotationZ: 0 }, placements);
+  // Shown: a hidden group's parts would come back hidden and be left out of its cut; the rebuilt group stays hidden.
+  const restored = restoreGroupedChildren({ ...group, hidden: false, rotation: 0, rotationX: 0, rotationZ: 0 }, placements);
   return {
     parts: restored.map((part, index) => threadAsChosen(part, children[index])),
     shrunk: placements.filter((placement) => placement.shrunk).length,

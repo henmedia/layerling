@@ -11,6 +11,7 @@ import {
   readChapters,
   readShortcutGroups,
   readToolIcons,
+  readGuideIcons,
   renderBlocks,
   renderInline,
   slugify,
@@ -33,6 +34,7 @@ async function contextFor(language: (typeof LANGUAGES)[number]) {
     messages: await loadMessages(language),
     values: await loadValues(),
     toolIcons: await readToolIcons(),
+    icons: await readGuideIcons((await readChapters("en")).map((chapter) => chapter.body)),
     imageSize: () => null,
     references: { uiKeys: new Set<string>(), shots: new Set<string>(), chapters: new Set<string>() },
   };

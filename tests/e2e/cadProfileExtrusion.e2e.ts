@@ -224,6 +224,20 @@ describe("exact profile extrusions with the real OCCT kernel", () => {
     expectExactBody(shape("crescent", { width: 30, depth: 60, crescentThickness: 8, crescentTipFillet: 2, crescentQuality: 64 }), 6);
   });
 
+  // 1 mm wide or narrower, the smallest thickness of 1 mm was all of the crescent's width or more: no outline.
+  it("builds a crescent 1 mm wide and a narrower one", () => {
+    expectExactBody(shape("crescent", { width: 1, depth: 1, size: 1, crescentThickness: 14, crescentTipFillet: 0, crescentQuality: 64 }), 4);
+    expectExactBody(shape("crescent", { width: 1, depth: 1, size: 1, crescentThickness: 14, crescentTipFillet: 0.5, crescentQuality: 32 }), 6);
+    expectExactBody(shape("crescent", { width: 0.8, depth: 2, size: 2, crescentTipFillet: 0, crescentQuality: 64 }), 4);
+  });
+
+  // The valleys on the line between two tips: nothing to round there, the body is the pentagon through the tips.
+  it("builds a star whose valleys lie on the line between its tips, the valleys set to be rounded", () => {
+    const starInnerSize = 40 * Math.cos(Math.PI / 5);
+    expectExactBody(shape("star", { starPoints: 5, starInnerSize, starInnerFillet: 5 }), 12, 2.5 * 400 * Math.sin((2 * Math.PI) / 5) * 10);
+    expectExactBody(shape("star", { starPoints: 5, starInnerSize, starOuterFillet: 2, starInnerFillet: 5 }), 17);
+  });
+
   it("builds a honeycomb plate with every cell as a hole", () => {
     const source = shape("honeycomb", { width: 60, depth: 60, height: 3, honeycombCellSize: 8, honeycombWallThickness: 1.6, honeycombFrameWidth: 3 });
     const { profile } = profileOf(source);

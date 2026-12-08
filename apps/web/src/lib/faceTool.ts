@@ -100,6 +100,25 @@ export function insetFaceProfile(runtime: ManifoldToplevel, outline: FaceOutline
   return { points, segments };
 }
 
+/** A face picked in the tool; the part shown on it has the same id. */
+export type FaceToolPick = { id: string; face: PerforableFace };
+
+/** Whether two picks, read from the same triangles of the body, are on one face. */
+export function sameFace(face: Pick<PerforableFace, "triangles">, other: Pick<PerforableFace, "hit">) {
+  return other.hit !== undefined && Boolean(face.triangles?.includes(other.hit));
+}
+
+/** The picked faces after a click on a face: a picked one goes, another one is added. */
+export function toggledFacePick(picked: FaceToolPick[], pick: FaceToolPick): FaceToolPick[] {
+  const left = picked.filter((other) => !sameFace(other.face, pick.face));
+  return left.length < picked.length ? left : [...picked, pick];
+}
+
+/** The faces' shared limit for a pocket: the body behind the face it is thinnest behind, so every face gets the same depth. */
+export function facesThickness(faces: { thickness: number }[]) {
+  return Math.min(...faces.map((face) => face.thickness));
+}
+
 /** The settings as they are built on a face: a pocket goes no deeper than the body behind the face. */
 export function faceToolSettingsOn(face: { thickness: number }, settings: FaceToolSettings): FaceToolSettings {
   if (settings.direction === "out" || settings.depth <= face.thickness) return settings;

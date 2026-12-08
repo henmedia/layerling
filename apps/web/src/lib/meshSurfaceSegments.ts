@@ -1,3 +1,5 @@
+import { EdgeTable } from "@/lib/edgeTable";
+import { GridWelder } from "@/lib/gridWeld";
 import { touchPlanesToCylinders } from "@/lib/meshSurfaceTouch";
 import {
   type AnalyticSurface,
@@ -71,20 +73,16 @@ export type SegmentationOptions = {
 
 /** Corners at the same place (to a tenth of a micrometre) become one point. */
 export function weldMesh(positions: ArrayLike<number>, indices?: ArrayLike<number>): WeldedMesh {
-  const keyToId = new Map<string, number>();
+  const count = indices ? indices.length : Math.floor(positions.length / 3);
+  // The corners numbered on the grid as they come, as a text of the three rounded numbers in a Map numbered them.
+  const welder = new GridWelder(count);
   const points: V3[] = [];
   const idOf = (corner: number) => {
-    const p: V3 = [positions[corner * 3], positions[corner * 3 + 1], positions[corner * 3 + 2]];
-    const key = `${Math.round(p[0] * 1e4)},${Math.round(p[1] * 1e4)},${Math.round(p[2] * 1e4)}`;
-    let id = keyToId.get(key);
-    if (id === undefined) {
-      id = points.length;
-      keyToId.set(key, id);
-      points.push(p);
-    }
+    const x = positions[corner * 3], y = positions[corner * 3 + 1], z = positions[corner * 3 + 2];
+    const id = welder.id(Math.round(x * 1e4), Math.round(y * 1e4), Math.round(z * 1e4));
+    if (welder.added) points.push([x, y, z]);
     return id;
   };
-  const count = indices ? indices.length : Math.floor(positions.length / 3);
   const triangles: [number, number, number][] = [];
   for (let k = 0; k + 2 < count; k += 3) {
     const a = idOf(indices ? indices[k] : k), b = idOf(indices ? indices[k + 1] : k + 1), c = idOf(indices ? indices[k + 2] : k + 2);
@@ -95,24 +93,33 @@ export function weldMesh(positions: ArrayLike<number>, indices?: ArrayLike<numbe
 
 /** Each triangle's neighbour across each of its edges, or null when an edge is not shared by exactly two. */
 function adjacency(mesh: WeldedMesh): Int32Array | null {
-  const V = mesh.points.length;
-  const byEdge = new Map<number, number[]>();
-  mesh.triangles.forEach((tri, t) => {
+  const triangles = mesh.triangles;
+  // Each edge's first side kept in a flat table; the second side meets it there, a third ends the search.
+  const edges = new EdgeTable(triangles.length * 3);
+  const firstSide = new Int32Array(edges.capacity);
+  const sides = new Uint8Array(edges.capacity);
+  const neighbors = new Int32Array(triangles.length * 3).fill(-1);
+  let open = 0;
+  for (let t = 0; t < triangles.length; t += 1) {
+    const tri = triangles[t];
     for (let k = 0; k < 3; k += 1) {
-      const a = tri[k], b = tri[(k + 1) % 3];
-      const key = a < b ? a * V + b : b * V + a;
-      const list = byEdge.get(key);
-      if (list) list.push(t * 3 + k);
-      else byEdge.set(key, [t * 3 + k]);
+      const slot = edges.slot(tri[k], tri[(k + 1) % 3]);
+      if (sides[slot] === 0) {
+        sides[slot] = 1;
+        firstSide[slot] = t * 3 + k;
+        open += 1;
+      } else if (sides[slot] === 1) {
+        sides[slot] = 2;
+        const first = firstSide[slot];
+        neighbors[first] = t;
+        neighbors[t * 3 + k] = Math.floor(first / 3);
+        open -= 1;
+      } else {
+        return null;
+      }
     }
-  });
-  const neighbors = new Int32Array(mesh.triangles.length * 3).fill(-1);
-  for (const list of byEdge.values()) {
-    if (list.length !== 2) return null;
-    neighbors[list[0]] = Math.floor(list[1] / 3);
-    neighbors[list[1]] = Math.floor(list[0] / 3);
   }
-  return neighbors;
+  return open === 0 ? neighbors : null;
 }
 
 const DEG = Math.PI / 180;
@@ -453,7 +460,11 @@ export function segmentMesh(mesh: WeldedMesh, options: SegmentationOptions = {})
     return s;
   };
   const attempted = new Set<number>();
-  const remaining = [...Array(T).keys()].filter(isFree).sort((a, b) => interiorScore(b) - interiorScore(a));
+  // Each triangle's score once, not twice per comparison of the sort (Antigravity, 04.12.2026; the same order).
+  const scores = new Float64Array(T);
+  const free = [...Array(T).keys()].filter(isFree);
+  for (const t of free) scores[t] = interiorScore(t);
+  const remaining = free.sort((a, b) => scores[b] - scores[a]);
   function interiorScore(t: number) {
     let score = 0;
     for (let k = 0; k < 3; k += 1) if (crease(t, k) < SMOOTH_ANGLE) score += 1;
@@ -559,14 +570,20 @@ export function segmentMesh(mesh: WeldedMesh, options: SegmentationOptions = {})
   for (const seed of byArea) {
     if (!isFree(seed)) continue;
     const { tris, plane } = growPlane(seed, isFree, COPLANAR_ANGLE);
-    // A facet of a freeform area: one or two small triangles with only shallow creases round them.
-    let sharp = false;
-    for (const t of tris) for (let k = 0; k < 3; k += 1) {
-      const o = neighbors[t * 3 + k];
-      if (!tris.includes(o) && crease(t, k) > SMOOTH_ANGLE) sharp = true;
+    // A facet of a freeform area: one or two small triangles with only shallow creases round them. Only such a piece
+    // is looked at: asking every triangle of a large flat face whether each neighbour is one of its own took a
+    // quarter of a second for 15,000 triangles, for an answer that was not read.
+    let facet = false;
+    if (tris.length <= 2) {
+      let sharp = false;
+      for (const t of tris) for (let k = 0; k < 3; k += 1) {
+        const o = neighbors[t * 3 + k];
+        if (!tris.includes(o) && crease(t, k) > SMOOTH_ANGLE) sharp = true;
+      }
+      const area = tris.reduce((sum, t) => sum + areas[t], 0);
+      facet = !sharp && area < totalArea * 0.005;
     }
-    const area = tris.reduce((sum, t) => sum + areas[t], 0);
-    addRegion(plane, tris, !sharp && tris.length <= 2 && area < totalArea * 0.005);
+    addRegion(plane, tris, facet);
   }
   // The tentative flat pieces that no curved face took are back above; drop the emptied ones.
   const live = regions.filter((r) => r.triangles.some((t) => regionOfTriangle[t] === r.id));
@@ -592,7 +609,11 @@ export function segmentMesh(mesh: WeldedMesh, options: SegmentationOptions = {})
     const apart = new Set<string>();
     for (const r of live) {
       if (r.facet) continue;
-      for (const t of r.triangles) for (let k = 0; k < 3; k += 1) {
+      // Its own triangles as they were when its turn came: what it takes in below is added to the same list.
+      const own = r.triangles;
+      const ownCount = own.length;
+      for (let at = 0; at < ownCount; at += 1) for (let k = 0; k < 3; k += 1) {
+        const t = own[at];
         const other = regionOfTriangle[neighbors[t * 3 + k]];
         if (other === r.id) continue;
         const a = find(r.id), b = find(other);
@@ -616,8 +637,10 @@ export function segmentMesh(mesh: WeldedMesh, options: SegmentationOptions = {})
         if (joined) {
           ra.surface = joined;
           parent.set(b, a);
-          ra.triangles = ra.triangles.concat(rb.triangles);
-          pointsOf.set(a, pointsOf.get(a)!.concat(pointsOf.get(b)!));
+          // Added to the lists as they are: a new list for each of a ring's seventy bands copied the ring seventy times.
+          for (const t of rb.triangles) ra.triangles.push(t);
+          const points = pointsOf.get(a)!;
+          for (const point of pointsOf.get(b)!) points.push(point);
           grownBy.set(a, (grownBy.get(a) ?? 0) + 1);
         } else {
           apart.add(pair);
@@ -747,6 +770,27 @@ export function segmentMesh(mesh: WeldedMesh, options: SegmentationOptions = {})
   // 20 mm keeps between its 9 mm roundings), taken with the last strip of each rounding as one wide cylinder: three
   // rows of corners always lie on some circle, so the fit proves nothing. Each rounding's strip lies on its own
   // rounding as well; given back, what is left is flat and is the plane it was (PR #2048: 28 faces for 26).
+  // A neighbour's area and the side it faces, added up once and again only after it was given triangles: adding them up
+  // at every edge of the strip, each time over all the neighbour's triangles, took most of a second for a strip of 500
+  // triangles beside a face of 20,000.
+  const areaOfFace = new Map<number, number>();
+  const signOfFace = new Map<number, number>();
+  const faceArea = (r: MeshRegion) => {
+    let area = areaOfFace.get(r.id);
+    if (area === undefined) {
+      area = r.triangles.reduce((sum, u) => sum + areas[u], 0);
+      areaOfFace.set(r.id, area);
+    }
+    return area;
+  };
+  const faceSign = (r: MeshRegion) => {
+    let sign = signOfFace.get(r.id);
+    if (sign === undefined) {
+      sign = Math.sign(r.triangles.reduce((sum, u) => sum + dot(surfaceNormal(r.surface, centroids[u]), normals[u]) * areas[u], 0)) || 1;
+      signOfFace.set(r.id, sign);
+    }
+    return sign;
+  };
   for (const small of merged) {
     if (small.facet || small.surface.kind === "plane" || small.triangles.length === 0 || overdue()) continue;
     const smallArea = small.triangles.reduce((sum, t) => sum + areas[t], 0);
@@ -761,9 +805,8 @@ export function segmentMesh(mesh: WeldedMesh, options: SegmentationOptions = {})
           const o = neighbors[t * 3 + k];
           const other = merged[moves.get(o) ?? regionOfTriangle[o]];
           if (other === small || other.facet || other.surface.kind === "plane" || crease(t, k) >= SMOOTH_ANGLE) continue;
-          if (other.triangles.reduce((sum, u) => sum + areas[u], 0) < smallArea) continue;
-          const sign = Math.sign(other.triangles.reduce((sum, u) => sum + dot(surfaceNormal(other.surface, centroids[u]), normals[u]) * areas[u], 0)) || 1;
-          if (worstOff(other.surface, t) <= tolerance && facesTheSurface(other.surface, t, sign) && chordOff(other.surface, t) <= chordLimit) {
+          if (faceArea(other) < smallArea) continue;
+          if (worstOff(other.surface, t) <= tolerance && facesTheSurface(other.surface, t, faceSign(other)) && chordOff(other.surface, t) <= chordLimit) {
             moves.set(t, other.id);
             changed = true;
             break;
@@ -778,9 +821,13 @@ export function segmentMesh(mesh: WeldedMesh, options: SegmentationOptions = {})
     for (const [t, id] of moves) {
       regionOfTriangle[t] = id;
       merged[id].triangles.push(t);
+      areaOfFace.delete(id);
+      signOfFace.delete(id);
     }
     small.triangles = rest;
     small.surface = plane;
+    areaOfFace.delete(small.id);
+    signOfFace.delete(small.id);
   }
   const kept = merged.filter((r) => r.triangles.length > 0);
   const renumber = new Map(kept.map((r, i) => [r.id, i]));

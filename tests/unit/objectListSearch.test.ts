@@ -154,7 +154,8 @@ describe("the object list panel", () => {
   });
 
   it("sorts its rows and the parts of groups in the chosen order", () => {
-    expect(panel).toContain("const listedShapes = sortShapes(filteredShapes)");
+    // Kept between renders and sorted again when the list, the order or the language changes (AG round 22).
+    expect(panel).toContain("const listedShapes = useMemo(() => sortShapes(filteredShapes), [filteredShapes, order, language])");
     expect(panel).toContain("sortShapes(parts).flatMap(");
   });
 });

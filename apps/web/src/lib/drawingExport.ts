@@ -1,13 +1,21 @@
 import * as THREE from "three";
 import { drawingInfoText, type DrawingInfo, type DrawingPrintPaper } from "@/lib/drawingInfo";
+import { GridWelder } from "@/lib/gridWeld";
 import { drawingRotation, projectDrawingMeshes, type DrawingMesh, type DrawingPoint, type DrawingPoint3, type DrawingProjection } from "@/lib/drawingProjection";
+import { dimensionRoom, drawingDimensionPrimitives, HALF_WIDTH_KANA, resolveDrawingDimensions, sheetTextWidth, WIDE_SHEET_LETTER, type ResolvedDrawingDimension } from "@/lib/drawingDimensions";
 
 export type DrawingHole = { center: DrawingPoint; diameter: number };
 type Stroke = { kind: "line"; a: DrawingPoint; b: DrawingPoint; width: number; dash?: number[] };
 type Label = { kind: "text"; at: DrawingPoint; text: string; size: number; anchor?: "middle" };
 type Primitive = Stroke | Label;
-/** `id` is the letter of the view in the bore table (F, T, R); `name` is what the sheet calls it. */
-export type DrawingView = { id: "F" | "T" | "R"; name: string; projection: DrawingProjection; holes: DrawingHole[] };
+/**
+ * `id` is the letter of the view in the bore table (F, T, R); `name` is what the sheet calls it. `dimensions` are the
+ * ones picked by hand that still fit the view (drawingDimensions.ts), `room` how far they reach past its overall size.
+ */
+export type DrawingView = {
+  id: "F" | "T" | "R"; name: string; projection: DrawingProjection; holes: DrawingHole[];
+  dimensions?: ResolvedDrawingDimension[]; room?: { left: number; right: number; top: number; bottom: number };
+};
 /** One sheet: its size in mm and what is drawn on it. */
 export type DrawingSheet = {
   width: number; height: number; primitives: Primitive[];
@@ -17,8 +25,13 @@ export type DrawingSheet = {
 /**
  * The drawing on one sheet, all three views (the SVG), and `pages`, the sheets the PDF is printed
  * on: that same sheet, or pages of the printer's paper with the views split over them when the one sheet is bigger.
+ * Where the PDF's fonts cannot write the sheet's words, the pages are in English (drawingLabelsForPdf).
  */
-export type GeneratedDrawing = DrawingSheet & { title: string; views: DrawingView[]; pages: DrawingSheet[] };
+export type GeneratedDrawing = DrawingSheet & {
+  title: string; views: DrawingView[]; pages: DrawingSheet[];
+  /** The dimensions picked by hand that are drawn, and how many were left out because they no longer fit the part. */
+  dimensions: ResolvedDrawingDimension[]; droppedDimensions: number;
+};
 
 /** The words on the sheet. English is the default; the editor hands in the interface language's own. */
 export type DrawingLabels = {
@@ -55,24 +68,65 @@ export function findDrawingHoles(meshes: readonly DrawingMesh[], rotation: Drawi
   const matrix = drawingRotation(rotation);
   const holes: DrawingHole[] = [];
   for (const mesh of meshes) {
-    const vertices = mesh.vertices.map((p) => new THREE.Vector3(...p).applyMatrix4(matrix).sub(new THREE.Vector3(...center)));
-    const weld = new Map<string, number>();
-    const ids = vertices.map((p, i) => {
-      const key = p.toArray().map((v) => Math.round(v * 100000)).join(",");
-      if (!weld.has(key)) weld.set(key, i);
-      return weld.get(key)!;
-    });
+    // The corners turned into the view and moved to its middle, in flat lists and number for number as
+    // THREE.Vector3.applyMatrix4 and sub give them: a vector per corner and two more per triangle, and a text per
+    // corner to weld them, were most of the time here, three times per drawing and with up to 400,000 triangles.
+    const e = matrix.elements;
+    const count = mesh.vertices.length;
+    const vx = new Float64Array(count);
+    const vy = new Float64Array(count);
+    const vz = new Float64Array(count);
+    for (let i = 0; i < count; i += 1) {
+      const point = mesh.vertices[i]!;
+      const x = point[0], y = point[1], z = point[2];
+      const w = 1 / (e[3]! * x + e[7]! * y + e[11]! * z + e[15]!);
+      vx[i] = (e[0]! * x + e[4]! * y + e[8]! * z + e[12]!) * w - center[0];
+      vy[i] = (e[1]! * x + e[5]! * y + e[9]! * z + e[13]!) * w - center[1];
+      vz[i] = (e[2]! * x + e[6]! * y + e[10]! * z + e[14]!) * w - center[2];
+    }
+    // The upright wall triangles first; a body without any (most bodies seen from most sides) is done here.
+    const wallFaces: number[] = [];
+    const wallNormals: THREE.Vector3[] = [];
+    const wallMidpoints: THREE.Vector3[] = [];
+    for (let f = 0; f < mesh.faces.length; f += 1) {
+      const face = mesh.faces[f]!;
+      const ia = face[0], ib = face[1], ic = face[2];
+      const ux = vx[ib]! - vx[ia]!, uy = vy[ib]! - vy[ia]!, uz = vz[ib]! - vz[ia]!;
+      const wx = vx[ic]! - vx[ia]!, wy = vy[ic]! - vy[ia]!, wz = vz[ic]! - vz[ia]!;
+      const nx = uy * wz - uz * wy, ny = uz * wx - ux * wz, nz = ux * wy - uy * wx;
+      const lengthSq = nx * nx + ny * ny + nz * nz;
+      if (lengthSq < 1e-18) continue;
+      const scale = 1 / (Math.sqrt(lengthSq) || 1);
+      if (Math.abs(nz * scale) > 1e-5) continue;
+      wallFaces.push(f);
+      wallNormals.push(new THREE.Vector3(nx * scale, ny * scale, nz * scale));
+      wallMidpoints.push(new THREE.Vector3((vx[ia]! + vx[ib]! + vx[ic]!) * (1 / 3), (vy[ia]! + vy[ib]! + vy[ic]!) * (1 / 3), (vz[ia]! + vz[ib]! + vz[ic]!) * (1 / 3)));
+    }
+    if (wallFaces.length === 0) continue;
+    // Corners at the same place (to 1/100000 mm) are one: the first of them, counted over all corners of the mesh.
+    const welder = new GridWelder(count);
+    const firstOf: number[] = [];
+    const ids = new Int32Array(count);
+    for (let i = 0; i < count; i += 1) {
+      const id = welder.id(Math.round(vx[i]! * 100000), Math.round(vy[i]! * 100000), Math.round(vz[i]! * 100000));
+      if (welder.added) firstOf.push(i);
+      ids[i] = firstOf[id]!;
+    }
+    const corner = new Map<number, THREE.Vector3>();
+    const vertices = (id: number) => {
+      let point = corner.get(id);
+      if (!point) {
+        point = new THREE.Vector3(vx[id], vy[id], vz[id]);
+        corner.set(id, point);
+      }
+      return point;
+    };
     const walls: { ids: number[]; normal: THREE.Vector3; midpoint: THREE.Vector3 }[] = [];
     const adjacent = new Map<number, number[]>();
-    mesh.faces.forEach((face) => {
-      const [a, b, c] = face.map((i) => vertices[i]!);
-      const normal = b.clone().sub(a).cross(c.clone().sub(a));
-      if (normal.lengthSq() < 1e-18) return;
-      normal.normalize();
-      if (Math.abs(normal.z) > 1e-5) return;
-      const index = walls.length;
-      const faceIds = face.map((i) => ids[i]!);
-      walls.push({ ids: faceIds, normal, midpoint: a.clone().add(b).add(c).multiplyScalar(1 / 3) });
+    wallFaces.forEach((f, index) => {
+      const face = mesh.faces[f]!;
+      const faceIds = [ids[face[0]]!, ids[face[1]]!, ids[face[2]]!];
+      walls.push({ ids: faceIds, normal: wallNormals[index]!, midpoint: wallMidpoints[index]! });
       faceIds.forEach((id) => { const list = adjacent.get(id) ?? []; list.push(index); adjacent.set(id, list); });
     });
     const visited = new Set<number>();
@@ -86,7 +140,7 @@ export function findDrawingHoles(meshes: readonly DrawingMesh[], rotation: Drawi
       }
       const points = new Map<string, THREE.Vector3>();
       component.forEach((i) => walls[i]!.ids.forEach((id) => {
-        const p = vertices[id]!;
+        const p = vertices(id);
         points.set(`${Math.round(p.x * 100000)},${Math.round(p.y * 100000)}`, p);
       }));
       const ring = [...points.values()];
@@ -141,6 +195,10 @@ type SheetPlan = {
   /** What the title block calls the sheet, null for one grown past A0; `rank` orders the sheets by size. */
   paper: string | null; rank: number;
   leftCell: number; rightCell: number; upperRow: number; lowerRow: number;
+  /** How far the dimensions picked by hand reach above the tallest view of each row: the views sit that far down. */
+  upperAbove: number; lowerAbove: number;
+  /** What each row keeps under its tallest view: room for the overall size, caption and dimensions below. */
+  upperBelow: number; lowerBelow: number;
   tableInCell: boolean; tableWidth: number; tableHeight: number;
 };
 
@@ -165,21 +223,37 @@ function boreTableSize(rows: readonly DrawingBoreRow[], labels: DrawingLabels) {
  * PRINT_PAPERS), the sheet is that paper, and views that do not fit it are no plan at all.
  */
 function planSheet(views: readonly DrawingView[], table: { width: number; height: number }, onPaper: (typeof PRINT_PAPERS)[DrawingPrintPaper] | null): SheetPlan | null {
-  const view = (id: DrawingView["id"]) => views.find((entry) => entry.id === id)?.projection;
+  const entry = (id: DrawingView["id"]) => views.find((candidate) => candidate.id === id);
+  const view = (id: DrawingView["id"]) => entry(id)?.projection;
   const front = view("F"), top = view("T"), side = view("R");
-  const upperRow = front || side ? Math.max(front?.height ?? 0, side?.height ?? 0) + ROW_EXTRA : 0;
-  const rightCell = front || top ? Math.max(CELL_MIN, (front?.width ?? 0) + 32, (top?.width ?? 0) + 32) : 0;
-  const sideCell = side ? Math.max(CELL_MIN, side.width + 32) : 0;
+  // Dimensions picked by hand widen a view's cell on both sides (it stays centred) and its row above and below.
+  const cellWidth = (id: DrawingView["id"]) => {
+    const found = entry(id);
+    if (!found) return 0;
+    const room = found.room;
+    return found.projection.width + 2 * Math.max(16, (room?.left ?? 0) + 4, (room?.right ?? 0) + 4);
+  };
+  const rowOf = (ids: DrawingView["id"][]) => {
+    const inRow = ids.map(entry).filter((found): found is DrawingView => Boolean(found));
+    if (!inRow.length) return { height: 0, above: 0, below: 0 };
+    const above = Math.max(0, ...inRow.map((found) => (found.room?.top ? found.room.top + 3 : 0)));
+    const below = Math.max(ROW_EXTRA, ...inRow.map((found) => (found.room?.bottom ? found.room.bottom + 10 : 0)));
+    return { height: above + Math.max(...inRow.map((found) => found.projection.height)) + below, above, below };
+  };
+  const upper = rowOf(["F", "R"]), lower = rowOf(["T"]);
+  const upperRow = upper.height;
+  const rightCell = front || top ? Math.max(CELL_MIN, cellWidth("F"), cellWidth("T")) : 0;
+  const sideCell = side ? Math.max(CELL_MIN, cellWidth("R")) : 0;
   const plans: SheetPlan[] = [];
   for (const tableInCell of table.height && top ? [true, false] : [false]) {
     const leftCell = Math.max(sideCell, tableInCell ? table.width : 0);
-    const lowerRow = top ? Math.max(top.height + ROW_EXTRA, tableInCell ? table.height : 0) : 0;
+    const lowerRow = top ? Math.max(lower.height, tableInCell ? table.height : 0) : 0;
     const requiredWidth = LEFT + leftCell + (leftCell && rightCell ? GAP : 0) + rightCell + MARGIN;
     const requiredHeight = 15 + upperRow + (upperRow && lowerRow ? GAP : 0) + lowerRow + (tableInCell ? 0 : table.height) + 6 + TITLE_HEIGHT + MARGIN;
     // The table under the views runs from the left frame; it needs that width too.
     const tableRoom = tableInCell ? 0 : LEFT + table.width + MARGIN;
     const fits = (w: number, h: number) => w >= Math.max(requiredWidth, tableRoom) && h >= requiredHeight;
-    const layout = { leftCell, rightCell, upperRow, lowerRow, tableInCell, tableWidth: table.width, tableHeight: table.height };
+    const layout = { leftCell, rightCell, upperRow, lowerRow, upperAbove: upper.above, lowerAbove: lower.above, upperBelow: upper.below, lowerBelow: lower.below, tableInCell, tableWidth: table.width, tableHeight: table.height };
     if (onPaper) {
       // A page for the printer is that paper itself, the views spread over it.
       if (fits(onPaper.width, onPaper.height)) plans.push({ width: onPaper.width, height: onPaper.height, paper: onPaper.name, rank: 0, ...layout });
@@ -214,38 +288,63 @@ export function generateDrawing(
     const projection = projectDrawingMeshes(meshes, rotation);
     return { id, name, projection, holes: findDrawingHoles(meshes, rotation, projection.center) };
   });
-  const printerPaper = PRINT_PAPERS[printPaper] ?? PRINT_PAPERS.A4;
-  const sheetFor = (subset: DrawingView[], onPaper: typeof printerPaper | null) => {
-    const rows = drawingBoreRows({ views: subset });
-    const plan = planSheet(subset, boreTableSize(rows, labels), onPaper);
-    return plan ? { subset, rows, plan } : null;
-  };
-  const whole = sheetFor(views, null)!;
-  // The pages a PDF is printed on, each exactly the printer's paper - a browser fits any other page
-  // size to the paper and the drawing would no longer be 1:1. A drawing bigger than the paper is
-  // split over pages of it, as long as each page's views fit one: front and side, then the top; or
-  // front and top, then the side; or one view a page. Otherwise the one bigger sheet.
-  const byId = (ids: string) => views.filter((entry) => ids.includes(entry.id));
-  let pagePlans: Array<NonNullable<typeof whole>> = [whole];
-  for (const split of [["FTR"], ["FR", "T"], ["FT", "R"], ["F", "T", "R"]]) {
-    const planned = split.map((ids) => sheetFor(byId(ids), printerPaper));
-    if (planned.every(Boolean)) {
-      pagePlans = planned as Array<NonNullable<typeof whole>>;
-      break;
-    }
+  // The dimensions picked by hand (forum, Lofo 628562) that still fit the views; each view gets its own.
+  const { resolved: dimensions, dropped: droppedDimensions } = resolveDrawingDimensions(views, info.dimensions ?? []);
+  for (const view of views) {
+    view.dimensions = dimensions.filter((dimension) => dimension.view === view.id);
+    if (view.dimensions.length) view.room = dimensionRoom(view.projection, view.dimensions.flatMap((dimension) => drawingDimensionPrimitives(view.projection, dimension)));
   }
-  const draw = (entry: NonNullable<typeof whole>, sheetNumber: number, sheetCount: number) =>
-    drawSheet(entry.subset, entry.rows, entry.plan, title, labels, info, today, sheetNumber, sheetCount);
-  const single = draw(whole, 1, 1);
-  const pages = pagePlans[0] === whole ? [single] : pagePlans.map((entry, index) => draw(entry, index + 1, pagePlans.length));
-  return { ...single, title, views, pages };
+  const printerPaper = PRINT_PAPERS[printPaper] ?? PRINT_PAPERS.A4;
+  // The sheet and the PDF's pages of these views in these words; only this part depends on the words.
+  const layout = (sheetViews: DrawingView[], sheetLabels: DrawingLabels) => {
+    const sheetFor = (subset: DrawingView[], onPaper: typeof printerPaper | null) => {
+      const rows = drawingBoreRows({ views: subset });
+      const plan = planSheet(subset, boreTableSize(rows, sheetLabels), onPaper);
+      return plan ? { subset, rows, plan } : null;
+    };
+    const whole = sheetFor(sheetViews, null)!;
+    // The pages a PDF is printed on, each exactly the printer's paper - a browser fits any other page
+    // size to the paper and the drawing would no longer be 1:1. A drawing bigger than the paper is
+    // split over pages of it, as long as each page's views fit one: front and side, then the top; or
+    // front and top, then the side; or one view a page. Otherwise the one bigger sheet.
+    const byId = (ids: string) => sheetViews.filter((entry) => ids.includes(entry.id));
+    let pagePlans: Array<NonNullable<typeof whole>> = [whole];
+    for (const split of [["FTR"], ["FR", "T"], ["FT", "R"], ["F", "T", "R"]]) {
+      const planned = split.map((ids) => sheetFor(byId(ids), printerPaper));
+      if (planned.every(Boolean)) {
+        pagePlans = planned as Array<NonNullable<typeof whole>>;
+        break;
+      }
+    }
+    const draw = (entry: NonNullable<typeof whole>, sheetNumber: number, sheetCount: number) =>
+      drawSheet(entry.subset, entry.rows, entry.plan, title, sheetLabels, info, today, sheetNumber, sheetCount);
+    const single = draw(whole, 1, 1);
+    return { single, pages: pagePlans[0] === whole ? [single] : pagePlans.map((entry, index) => draw(entry, index + 1, pagePlans.length)) };
+  };
+  const { single, pages } = layout(views, labels);
+  // Words the PDF's fonts have no letters for (Russian, Arabic, Hebrew, Thai: Antigravity round 28) came out as
+  // "?????" all over the PDF; its pages are then laid out in English. The SVG keeps the interface language.
+  const pdfLabels = drawingLabelsForPdf(labels);
+  const pdfPages = pdfLabels === labels ? pages : layout(views.map((view) => ({ ...view, name: pdfLabels[VIEW_LABEL[view.id]] })), pdfLabels).pages;
+  return { ...single, title, views, pages: pdfPages, dimensions, droppedDimensions };
+}
+
+const VIEW_LABEL = { F: "front", T: "top", R: "right" } as const;
+
+/**
+ * The words for the PDF: these, when the PDF can write every letter of them - in Helvetica (WinAnsi, accents taken
+ * off where it has no such letter) or in an East Asian font - otherwise the English ones.
+ */
+export function drawingLabelsForPdf(labels: DrawingLabels): DrawingLabels {
+  const words = Object.values(labels).flat().join("");
+  return [...words].every((c) => c === "?" || pdfText(c) !== "?" || eastAsianFont(c, undefined) !== null) ? labels : DRAWING_LABELS_EN;
 }
 
 function drawSheet(
   views: readonly DrawingView[], boreRows: readonly DrawingBoreRow[], plan: SheetPlan, title: string, labels: DrawingLabels,
   info: Partial<DrawingInfo>, today: Date, sheetNumber: number, sheetCount: number,
 ): DrawingSheet {
-  const { width, height, paper, leftCell, rightCell, upperRow, lowerRow, tableInCell } = plan;
+  const { width, height, paper, leftCell, rightCell, upperRow, lowerRow, upperAbove, lowerAbove, upperBelow, lowerBelow, tableInCell } = plan;
   // PDF's default user-space maximum is 200 inches per side.
   if (width > 5080 || height > 5080) throw new Error("The 1:1 drawing exceeds 5,080 mm. Select a smaller part.");
   const primitives: Primitive[] = [];
@@ -269,8 +368,10 @@ function drawSheet(
   const frontX = LEFT + (leftCell ? leftWidth + columnGap : 0) + rightWidth / 2;
   const upperTop = 15 + rowSpace;
   const lowerTop = upperTop + (upperRow ? upperRow + rowSpace : 0);
-  const upperY = upperTop + (upperRow - ROW_EXTRA) / 2;
-  const lowerY = lowerTop + (lowerRow - ROW_EXTRA) / 2;
+  // Each row's views stand in the middle of what is left of the row once the room for dimensions above and the
+  // overall size, caption and dimensions below is kept; a taller bore table beside the top view centres it.
+  const upperY = upperTop + upperAbove + (upperRow - upperAbove - upperBelow) / 2;
+  const lowerY = lowerTop + lowerAbove + (lowerRow - lowerAbove - lowerBelow) / 2;
 
   rectangle(LEFT, MARGIN, width - LEFT - MARGIN, height - MARGIN * 2, 0.45);
   for (let zone = 0; zone < 4; zone++) {
@@ -296,10 +397,17 @@ function drawSheet(
     line([x1 + 1, y0], [dx + 2, y0]); line([x1 + 1, y1], [dx + 2, y1]);
     line([dx, y0], [dx, y1]); arrow([dx, y0], [0, 1]); arrow([dx, y1], [0, -1]);
     text([dx + 1.5, (y0 + y1) / 2], dimension(p.height));
+    // The dimensions picked by hand, then the caption below everything the view has under it.
+    for (const dimension of view.dimensions ?? []) {
+      for (const primitive of drawingDimensionPrimitives(p, dimension)) {
+        if (primitive.kind === "line") primitives.push({ ...primitive, a: translate(primitive.a), b: translate(primitive.b) });
+        else primitives.push({ ...primitive, at: translate(primitive.at) });
+      }
+    }
     const captionTitle = title.length > 36 ? `${title.slice(0, 33)}...` : title;
     const caption = `${captionTitle} — ${view.name} · 1:1`;
     const cellWidth = view.id === "R" ? leftWidth : rightWidth;
-    text([ox, y1 + 20], caption, Math.min(3, (cellWidth - 8) / textWidth(caption)), "middle");
+    text([ox, y1 + Math.max(20, (view.room?.bottom ?? 0) + 7)], caption, Math.min(3, (cellWidth - 8) / textWidth(caption)), "middle");
     view.holes.forEach((hole, i) => {
       const [hx, hy] = translate(hole.center);
       const extent = hole.diameter / 2 + 2;
@@ -355,11 +463,8 @@ function drawSheet(
   return { width, height, primitives, paper };
 }
 
-// Helvetica advance widths (in ems) keep centered captions consistent in PDF/SVG.
-function textWidth(value: string): number {
-  const widths = [278,278,355,556,556,889,667,191,333,333,389,584,278,333,278,278,556,556,556,556,556,556,556,556,556,556,278,278,584,584,584,556,1015,667,667,722,722,667,611,778,722,278,500,667,556,833,722,778,667,778,722,667,611,722,667,944,667,667,611,278,278,278,469,556,333,556,556,500,556,556,278,556,556,222,222,500,222,833,556,556,556,556,333,500,278,556,500,722,500,500,500,334,260,334,584];
-  return [...value].reduce((sum, c) => sum + (c === "—" ? 1000 : c === "·" ? 278 : widths[c.charCodeAt(0) - 32] ?? 556) / 1000, 0);
-}
+// Helvetica advance widths, shared with the dimensions (drawingDimensions.ts).
+const textWidth = sheetTextWidth;
 
 function xml(value: string) {
   return value.replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&apos;");
@@ -387,7 +492,7 @@ function pdfText(value: string) {
     // Standard Helvetica lacks some Czech/Polish letters. Keep their base letter
     // readable in PDF rather than writing '?'; SVG retains the original Unicode.
     const printable = extras[c] !== undefined || c.codePointAt(0)! <= 255
-      ? c : c.normalize("NFD").replace(/\p{M}/gu, "").replace(/Ł/g, "L").replace(/ł/g, "l");
+      ? c : c.normalize("NFD").replace(/\p{M}/gu, "").replace(/Ł/g, "L").replace(/ł/g, "l").replace(/ı/g, "i");
     const code = extras[printable] ?? printable.codePointAt(0)!;
     if (code > 255 || code < 32) return "?";
     if (code > 126) return `\\${code.toString(8).padStart(3, "0")}`;
@@ -395,25 +500,100 @@ function pdfText(value: string) {
   }).join("");
 }
 
-/** Direct vector PDF download, using the same millimetre primitives as SVG: one page per sheet of `pages`. */
-export function drawingToPdf(drawing: GeneratedDrawing): Uint8Array {
+/**
+ * The East Asian PDF fonts: the standard CJK fonts of PDF readers (Adobe's Japan1, GB1, CNS1 and Korea1 character
+ * collections), named and not embedded, so the reader supplies the letters as it does for Helvetica.
+ */
+type EastAsianFont = "ja" | "zh-cn" | "zh-tw" | "ko";
+const EAST_ASIAN_FONTS: Record<EastAsianFont, { name: string; encoding: string; ordering: string; supplement: number; widths: string; descriptor: string }> = {
+  "ja": { name: "HeiseiKakuGo-W5", encoding: "UniJIS-UCS2-H", ordering: "Japan1", supplement: 2, widths: " /W [231 632 500]", descriptor: "/Flags 4 /FontBBox [-92 -250 1010 922] /ItalicAngle 0 /Ascent 752 /Descent -221 /CapHeight 737 /StemV 114" },
+  "zh-cn": { name: "STSong-Light", encoding: "UniGB-UCS2-H", ordering: "GB1", supplement: 2, widths: "", descriptor: "/Flags 6 /FontBBox [-25 -254 1000 880] /ItalicAngle 0 /Ascent 752 /Descent -271 /CapHeight 737 /StemV 58" },
+  "zh-tw": { name: "MSung-Light", encoding: "UniCNS-UCS2-H", ordering: "CNS1", supplement: 1, widths: "", descriptor: "/Flags 6 /FontBBox [-160 -249 1015 888] /ItalicAngle 0 /Ascent 752 /Descent -271 /CapHeight 737 /StemV 58" },
+  "ko": { name: "HYGothic-Medium", encoding: "UniKS-UCS2-H", ordering: "Korea1", supplement: 1, widths: "", descriptor: "/Flags 4 /FontBBox [-6 -145 1003 880] /ItalicAngle 0 /Ascent 752 /Descent -271 /CapHeight 737 /StemV 58" },
+};
+const EAST_ASIAN_ORDER: EastAsianFont[] = ["ja", "zh-cn", "zh-tw", "ko"];
+const HANGUL = /[\u1100-\u11ff\u3131-\u318e\ua960-\ua97f\uac00-\ud7a3\ud7b0-\ud7ff\uffa0-\uffdc]/u;
+const KANA = /[\u3041-\u30ff\u31f0-\u31ff\u32d0-\u32fe\uff61-\uff9f]/u;
+
+/**
+ * The East Asian font a letter is written in, or null for Helvetica. Hangul is Korean and kana Japanese whatever the
+ * interface language; the Han letters and punctuation the scripts share follow the interface language, since a
+ * Chinese 图 and a Japanese 図 come from different fonts (Japanese where the language says nothing).
+ */
+function eastAsianFont(c: string, language: string | undefined): EastAsianFont | null {
+  if (HANGUL.test(c)) return "ko";
+  if (KANA.test(c)) return "ja";
+  if (!WIDE_SHEET_LETTER.test(c) && !HALF_WIDTH_KANA.test(c)) return null;
+  return language === "zh-cn" || language === "zh-tw" || language === "ko" ? language : "ja";
+}
+
+/**
+ * UCS-2 codes as a hex string, for the UCS2 encodings of the East Asian fonts: every UTF-16 code unit, so a letter
+ * outside the Basic Multilingual Plane keeps both halves rather than leaving the string with a lone high surrogate.
+ */
+export const ucs2Hex = (value: string) => `<${Array.from({ length: value.length }, (_, i) => value.charCodeAt(i).toString(16).toUpperCase().padStart(4, "0")).join("")}>`;
+
+/**
+ * A line of text as runs of Helvetica (/F1) and the East Asian fonts (/F2 ...): those letters cannot be written in
+ * WinAnsi, so they go in their own font.
+ */
+function pdfTextRuns(value: string, size: string, language: string | undefined, fontKey: (font: EastAsianFont) => string) {
+  const runs: Array<{ font: EastAsianFont | null; text: string }> = [];
+  for (const c of value) {
+    const font = eastAsianFont(c, language);
+    const last = runs[runs.length - 1];
+    if (last && last.font === font) last.text += c;
+    else runs.push({ font, text: c });
+  }
+  return runs.map((run) => run.font ? `/${fontKey(run.font)} ${size} Tf ${ucs2Hex(run.text)} Tj` : `/F1 ${size} Tf (${pdfText(run.text)}) Tj`).join(" ");
+}
+
+/**
+ * A document information string: plain when every letter is printable Latin-1 (where PDFDocEncoding and WinAnsi
+ * agree), otherwise UTF-16BE, so Cyrillic, Greek, Polish, East Asian titles and dashes or quotes stay readable.
+ */
+function pdfInfoText(value: string) {
+  if ([...value].every((c) => { const code = c.codePointAt(0)!; return (code >= 32 && code <= 126) || (code >= 160 && code <= 255); })) return `(${pdfText(value)})`;
+  return `<FEFF${[...value].map((c) => c.charCodeAt(0) < 32 ? "" : [...Array(c.length).keys()].map((i) => c.charCodeAt(i).toString(16).toUpperCase().padStart(4, "0")).join("")).join("")}>`;
+}
+
+/**
+ * Direct vector PDF download, using the same millimetre primitives as SVG: one page per sheet of `pages`.
+ * `language`, the interface language, picks the font of the Han letters (Japanese, Simplified or Traditional Chinese, Korean).
+ */
+export function drawingToPdf(drawing: GeneratedDrawing, language?: string): Uint8Array {
   const pt = 72 / 25.4;
   const n = (mm: number) => number(mm * pt);
   const sheets = drawing.pages.length ? drawing.pages : [drawing];
+  // Only the East Asian fonts a sheet has letters of, so other PDFs stay as they were.
+  const used = new Set<EastAsianFont>();
+  for (const sheet of sheets) for (const p of sheet.primitives) if (p.kind === "text") for (const c of p.text) { const font = eastAsianFont(c, language); if (font) used.add(font); }
+  const fontsUsed = EAST_ASIAN_ORDER.filter((font) => used.has(font));
+  const fontKey = (font: EastAsianFont) => `F${2 + fontsUsed.indexOf(font)}`;
   const streams = sheets.map((sheet) => sheet.primitives.map((p) => p.kind === "line"
     ? `${n(p.width)} w [${(p.dash ?? []).map(n).join(" ")}] 0 d ${n(p.a[0])} ${n(sheet.height - p.a[1])} m ${n(p.b[0])} ${n(sheet.height - p.b[1])} l S`
-    : `BT /F1 ${n(p.size)} Tf 1 0 0 1 ${n(p.at[0] - (p.anchor === "middle" ? textWidth(p.text) * p.size / 2 : 0))} ${n(sheet.height - p.at[1])} Tm (${pdfText(p.text)}) Tj ET`).join("\n") + "\n");
-  // 1 catalog, 2 pages, 3 font, 4 info, then a page and its content for each sheet.
+    : `BT 1 0 0 1 ${n(p.at[0] - (p.anchor === "middle" ? textWidth(p.text) * p.size / 2 : 0))} ${n(sheet.height - p.at[1])} Tm ${pdfTextRuns(p.text, n(p.size), language, fontKey)} ET`).join("\n") + "\n");
+  // 1 catalog, 2 pages, 3 font, 4 info, then a page and its content for each sheet, then three for each East Asian font.
   const pageId = (index: number) => 5 + index * 2;
+  const fontId = (index: number) => pageId(sheets.length) + index * 3;
+  const fonts = ["/F1 3 0 R", ...fontsUsed.map((font, index) => `/${fontKey(font)} ${fontId(index)} 0 R`)].join(" ");
   const objects = [
     "<< /Type /Catalog /Pages 2 0 R /ViewerPreferences << /PrintScaling /None >> >>",
     `<< /Type /Pages /Kids [${sheets.map((_, index) => `${pageId(index)} 0 R`).join(" ")}] /Count ${sheets.length} >>`,
     "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>",
-    `<< /Title (${pdfText(drawing.title)}) /Creator (Layerling) >>`,
+    `<< /Title ${pdfInfoText(drawing.title)} /Creator (Layerling) >>`,
     ...sheets.flatMap((sheet, index) => [
-      `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${n(sheet.width)} ${n(sheet.height)}] /Resources << /Font << /F1 3 0 R >> >> /Contents ${pageId(index) + 1} 0 R >>`,
+      `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${n(sheet.width)} ${n(sheet.height)}] /Resources << /Font << ${fonts} >> >> /Contents ${pageId(index) + 1} 0 R >>`,
       `<< /Length ${streams[index]!.length} >>\nstream\n${streams[index]}endstream`,
     ]),
+    ...fontsUsed.flatMap((key, index) => {
+      const font = EAST_ASIAN_FONTS[key];
+      return [
+        `<< /Type /Font /Subtype /Type0 /BaseFont /${font.name}-${font.encoding} /Encoding /${font.encoding} /DescendantFonts [${fontId(index) + 1} 0 R] >>`,
+        `<< /Type /Font /Subtype /CIDFontType0 /BaseFont /${font.name} /CIDSystemInfo << /Registry (Adobe) /Ordering (${font.ordering}) /Supplement ${font.supplement} >> /FontDescriptor ${fontId(index) + 2} 0 R /DW 1000${font.widths} >>`,
+        `<< /Type /FontDescriptor /FontName /${font.name} ${font.descriptor} >>`,
+      ];
+    }),
   ];
   let output = "%PDF-1.4\n";
   const offsets = [0];

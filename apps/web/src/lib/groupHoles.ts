@@ -1,4 +1,5 @@
 import type { WorkplaneShape } from "@/types/layerling";
+import { shapeCylinderSlice } from "@/lib/cylinderAngle";
 import { restoreGroupedChildren } from "@/lib/editorBooleans";
 import { shapeDepth, shapeWidth } from "@/lib/workplaneShapes";
 
@@ -19,12 +20,12 @@ function middleOf(part: WorkplaneShape): Point3 {
 
 /** A cylinder hole that is round, not stretched into an ellipse. */
 export function isRoundHole(part: WorkplaneShape) {
-  return part.kind === "cylinder" && Boolean(part.hole) && Math.abs(shapeWidth(part) - shapeDepth(part)) < 1e-3;
+  return part.kind === "cylinder" && Boolean(part.hole) && shapeCylinderSlice(part) === undefined && Math.abs(shapeWidth(part) - shapeDepth(part)) < 1e-3;
 }
 
 /** Whether the holes inside this part may be changed through the group around it. */
 export function opensForHoles(part: WorkplaneShape) {
-  return Boolean(part.groupedShapes?.length) && part.groupOperation !== "bundle" && !part.sbcBoard && !part.fan && !part.qrCode && !part.layeredText && !part.layeredIcon;
+  return Boolean(part.groupedShapes?.length) && part.groupOperation !== "bundle" && !part.sbcBoard && !part.fan && !part.foldingHandle && !part.qrCode && !part.layeredText && !part.layeredIcon;
 }
 
 export function groupRoundHoles(group: WorkplaneShape, prefix: number[] = []): GroupHole[] {

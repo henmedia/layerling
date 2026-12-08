@@ -1,6 +1,7 @@
 import type { Mesh, OcctKernel, ShapeHandle } from "occt-wasm";
 import type { CadModifierDeflection } from "@/lib/cadModifierTypes";
 import { isCadModifierWasmMemoryFault } from "@/lib/cadModifierRuntime";
+import { EdgeTable } from "@/lib/edgeTable";
 
 /**
  * Surface kinds the edge tool meshes with the looser angle of a small
@@ -120,30 +121,72 @@ function releaseMeshed(cad: OcctKernel, body: MeshedBody) {
 
 /** Whether a mesh has an edge that is not shared by exactly two triangles, its corners compared as they are. */
 export function cadMeshHasOpenEdges(mesh: Pick<Mesh, "positions" | "indices" | "triangleCount">): boolean {
-  // Every face brings its own copies of the corners on its edges: one number per distinct point first.
-  const pointIds = new Map<string, number>();
-  const vertexPoint = new Int32Array(mesh.positions.length / 3);
-  for (let vertex = 0; vertex < vertexPoint.length; vertex += 1) {
-    const key = `${mesh.positions[vertex * 3]},${mesh.positions[vertex * 3 + 1]},${mesh.positions[vertex * 3 + 2]}`;
-    let id = pointIds.get(key);
-    if (id === undefined) {
-      id = pointIds.size;
-      pointIds.set(key, id);
+  // Every face brings its own copies of the corners on its edges: one number per distinct point first. The points
+  // are told apart as a text of their three numbers told them apart - every digit counts, -0 is 0, NaN meets NaN -
+  // but in flat tables: the text and a Map entry per point and per edge took most of the time on a large mesh.
+  const positions = mesh.positions;
+  const vertexPoint = new Int32Array(positions.length / 3);
+  const total = vertexPoint.length;
+  let capacity = 4;
+  while (capacity < total * 2) capacity <<= 1;
+  const mask = capacity - 1;
+  const table = new Int32Array(capacity).fill(-1);
+  for (let vertex = 0; vertex < total; vertex += 1) {
+    const x = positions[vertex * 3];
+    const y = positions[vertex * 3 + 1];
+    const z = positions[vertex * 3 + 2];
+    let hash = Math.imul(exactNumberHash(x), 0x9e3779b1);
+    hash = Math.imul(hash ^ exactNumberHash(y), 0x85ebca6b);
+    hash = Math.imul(hash ^ exactNumberHash(z), 0xc2b2ae35);
+    hash ^= hash >>> 16;
+    hash = Math.imul(hash, 0x85ebca6b);
+    hash ^= hash >>> 13;
+    hash &= mask;
+    for (;;) {
+      const entry = table[hash];
+      if (entry === -1) {
+        table[hash] = vertex;
+        vertexPoint[vertex] = vertex;
+        break;
+      }
+      if (sameExactNumber(positions[entry * 3], x) && sameExactNumber(positions[entry * 3 + 1], y) && sameExactNumber(positions[entry * 3 + 2], z)) {
+        vertexPoint[vertex] = entry;
+        break;
+      }
+      hash = (hash + 1) & mask;
     }
-    vertexPoint[vertex] = id;
   }
-  const points = pointIds.size;
-  const uses = new Map<number, number>();
+  // An edge is whole when exactly two triangles use it: `single` counts the edges used once so far.
+  const edges = new EdgeTable(mesh.triangleCount * 3);
+  const uses = new Uint8Array(edges.capacity);
+  let single = 0;
   for (let triangle = 0; triangle < mesh.triangleCount; triangle += 1) {
     for (let side = 0; side < 3; side += 1) {
       const a = vertexPoint[mesh.indices[triangle * 3 + side]];
       const b = vertexPoint[mesh.indices[triangle * 3 + ((side + 1) % 3)]];
-      const key = a < b ? a * points + b : b * points + a;
-      uses.set(key, (uses.get(key) ?? 0) + 1);
+      const slot = edges.slot(a, b);
+      const count = uses[slot] + 1;
+      // A third triangle at an edge: it can never come back to two.
+      if (count > 2) return true;
+      uses[slot] = count;
+      single += count === 1 ? 1 : -1;
     }
   }
-  for (const count of uses.values()) if (count !== 2) return true;
-  return false;
+  return single !== 0;
+}
+
+const exactNumberBits = new Float64Array(1);
+const exactNumberWords = new Uint32Array(exactNumberBits.buffer);
+
+/** A hash of a number as it is, every bit of it: -0 as 0 and every NaN alike, as their texts are alike. */
+function exactNumberHash(value: number) {
+  if (value !== value) return 0x7fc00000;
+  exactNumberBits[0] = value + 0;
+  return exactNumberWords[0] ^ Math.imul(exactNumberWords[1], 0x27d4eb2f);
+}
+
+function sameExactNumber(a: number, b: number) {
+  return a === b || (a !== a && b !== b);
 }
 
 /** How closely the faces are sewn together again; a looser sewing left the same gaps in #651. */

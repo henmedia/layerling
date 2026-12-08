@@ -39,6 +39,9 @@ export function withSegmentsConstruction(profile: SketchProfile, ids: ReadonlySe
 
 type Plane = { x: number; z: number };
 
+/** How near, in mm, a crossing lies to a point or another crossing to count as that one. */
+const SAME_CROSSING = 1e-6;
+
 /** Where two straight pieces cross, null when they miss or run side by side. */
 export function crossingOfPieces(a: readonly [Plane, Plane], b: readonly [Plane, Plane]): Plane | null {
   const [p, p2] = a;
@@ -70,15 +73,39 @@ export function constructionCrossings(profile: SketchProfile): Plane[] {
     return start && end ? [{ segment, start, end }] : [];
   });
   const crossings: Plane[] = [];
-  const known = (point: Plane) => crossings.some((entry) => Math.hypot(entry.x - point.x, entry.z - point.z) < 1e-6)
-    || profile.points.some((entry) => Math.hypot(entry.x - point.x, entry.z - point.z) < 1e-6);
+  // Points and crossings found so far, in cells twice the distance at which two count as one: a point that near lies
+  // in the same cell or a neighbouring one, so only those are gone through, not every point of the sketch for every
+  // crossing (Antigravity, round 22). Which crossings come out, and in what order, is as before.
+  const cells = new Map<string, Plane[]>();
+  const cellOf = (value: number) => Math.floor(value / (2 * SAME_CROSSING));
+  const remember = (point: Plane) => {
+    const key = `${cellOf(point.x)}:${cellOf(point.z)}`;
+    const cell = cells.get(key);
+    if (cell) cell.push(point);
+    else cells.set(key, [point]);
+  };
+  const known = (point: Plane) => {
+    const column = cellOf(point.x);
+    const row = cellOf(point.z);
+    for (let dx = -1; dx <= 1; dx += 1) {
+      for (let dz = -1; dz <= 1; dz += 1) {
+        const cell = cells.get(`${column + dx}:${row + dz}`);
+        if (cell?.some((entry) => Math.hypot(entry.x - point.x, entry.z - point.z) < SAME_CROSSING)) return true;
+      }
+    }
+    return false;
+  };
+  profile.points.forEach(remember);
   straight.forEach((first, index) => {
     if (!isConstructionSegment(first.segment)) return;
     straight.forEach((second, otherIndex) => {
       // Two construction lines are looked at once, from the one that comes first.
       if (otherIndex === index || (isConstructionSegment(second.segment) && otherIndex < index)) return;
       const crossing = crossingOfPieces([first.start, first.end], [second.start, second.end]);
-      if (crossing && !known(crossing)) crossings.push(crossing);
+      if (crossing && !known(crossing)) {
+        crossings.push(crossing);
+        remember(crossing);
+      }
     });
   });
   return crossings;

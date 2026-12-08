@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { forEachShapeWorldPoint } from "@/lib/editorMeshCore";
 import { quaternionForShape } from "@/lib/geometryRotation";
 import { heightPatchKeepingBase } from "@/lib/rotationPivot";
 import { patchWithResizeAnchor } from "@/components/workplane/viewportResize";
@@ -65,6 +66,93 @@ describe("a height change keeps the base of a turned body in place (forum, DrJon
     expect(heightPatchKeepingBase(turned, same)).toBe(same);
     const width = { width: 30 };
     expect(heightPatchKeepingBase(turned, width)).toBe(width);
+  });
+});
+
+/** The lowest and highest level of a body's mesh along its own turned up axis, and its lowest point in the world. */
+function slab(shape: WorkplaneShape) {
+  const up = new THREE.Vector3(0, 1, 0).applyQuaternion(quaternionForShape(shape));
+  let low = Infinity;
+  let high = -Infinity;
+  let minY = Infinity;
+  forEachShapeWorldPoint(shape, (x, y, z) => {
+    const level = x * up.x + y * up.y + z * up.z;
+    low = Math.min(low, level);
+    high = Math.max(high, level);
+    minY = Math.min(minY, y);
+  });
+  return { low, high, minY };
+}
+
+/** A lopsided imported body: a wide base and a small top face pushed into one corner. */
+function lopsidedMesh(): Partial<WorkplaneShape> {
+  const base = [[-10, 0, -10], [10, 0, -10], [10, 0, 10], [-10, 0, 10]];
+  const top = [[2, 10, 2], [10, 10, 2], [10, 10, 10], [2, 10, 10]];
+  const corners: number[][] = [];
+  const quad = (a: number[], b: number[], c: number[], d: number[]) => corners.push(a, b, c, a, c, d);
+  quad(base[0], base[1], base[2], base[3]);
+  quad(top[0], top[1], top[2], top[3]);
+  for (let side = 0; side < 4; side += 1) quad(base[side], base[(side + 1) % 4], top[(side + 1) % 4], top[side]);
+  return {
+    kind: "mesh",
+    importedMesh: { positions: corners.flat(), baseWidth: 20, baseDepth: 20, baseHeight: 10, triangleCount: corners.length / 3, sourceFormat: "json" },
+  };
+}
+
+describe("a height change keeps the base of a mirrored body in place too", () => {
+  const kinds: Partial<WorkplaneShape>[] = [{}, { kind: "cone", baseRadius: 10, topRadius: 2 }, lopsidedMesh()];
+  const turns: Partial<WorkplaneShape>[] = [{ rotation: 30 }, { rotationX: 45 }, { rotationZ: 30, rotation: 20 }, { rotationX: 90, rotation: 291.8, rotationZ: 90 }];
+  const mirrors: Partial<WorkplaneShape>[] = [{}, { mirrorY: true }, { mirrorX: true }, { mirrorZ: true }, { mirrorX: true, mirrorY: true, mirrorZ: true }];
+
+  it("leaves a mirrored body that is only turned about its own axis at its elevation, as one that is not turned", () => {
+    const before = box({ rotation: 30, mirrorY: true, elevation: 0 });
+    const patch = heightPatchKeepingBase(before, { height: 20 });
+    // It went down to -10: the mirror had turned the up axis round.
+    expect(patch.elevation).toBeCloseTo(0, 6);
+    expect(patch.x).toBeCloseTo(before.x, 6);
+    expect(patch.z).toBeCloseTo(before.z, 6);
+    expect(heightPatchKeepingBase(box({ mirrorY: true, elevation: 0 }), { height: 20 }).elevation).toBeUndefined();
+  });
+
+  it("keeps the base of a leaning body mirrored in Y where it was", () => {
+    const before = box({ rotationX: 45, mirrorY: true });
+    const after = { ...before, ...heightPatchKeepingBase(before, { height: 20 }) };
+    // The base went 10 mm along the axis and the top stayed.
+    expect(baseCentre(after).distanceTo(baseCentre(before))).toBeLessThan(1e-6);
+    expect(topCentre(after).distanceTo(topCentre(before))).toBeCloseTo(10, 6);
+  });
+
+  it("holds the lower face of the mesh itself, for a box, a cone and an import, turned and mirrored any way", () => {
+    for (const kind of kinds) for (const turn of turns) for (const mirror of mirrors) {
+      const before = box({ ...kind, ...turn, ...mirror });
+      const after = { ...before, ...heightPatchKeepingBase(before, { height: 20 }) };
+      const a = slab(before);
+      const b = slab(after);
+      expect(b.low).toBeCloseTo(a.low, 4);
+      expect(b.high).toBeCloseTo(a.high + 10, 4);
+      // The body moves along its own axis only.
+      const move = new THREE.Vector3(after.x - before.x, (after.elevation ?? 0) + 10 - ((before.elevation ?? 0) + 5), after.z - before.z);
+      const up = new THREE.Vector3(0, 1, 0).applyQuaternion(quaternionForShape(before));
+      expect(move.addScaledVector(up, -5).length()).toBeLessThan(1e-6);
+    }
+  });
+
+  it("keeps the top of a mirrored body after a pull on the lower handle", () => {
+    const before = box({ rotationX: 45, mirrorY: true });
+    const after = { ...before, ...heightPatchKeepingBase(before, { height: 20 }, "top") };
+    expect(slab(after).high).toBeCloseTo(slab(before).high, 4);
+    expect(topCentre(after).distanceTo(topCentre(before))).toBeLessThan(1e-6);
+  });
+
+  it("still keeps the base when the patch carries the turn along, as update_object over the bridge does", () => {
+    const before = box({ rotationX: 30 });
+    // The turn the body already has, sent again: the base must not slide.
+    const same = { ...before, ...heightPatchKeepingBase(before, { height: 20, rotationX: 30 }) };
+    expect(baseCentre(same).distanceTo(baseCentre(before))).toBeLessThan(1e-6);
+    // A new turn with the height: the height is changed first, on the base, and the body then turns about its middle.
+    const turned = heightPatchKeepingBase(before, { height: 20, rotationX: 60 });
+    const grown = heightPatchKeepingBase(before, { height: 20 });
+    expect(turned).toEqual({ ...grown, rotationX: 60 });
   });
 });
 

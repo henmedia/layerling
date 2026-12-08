@@ -1,3 +1,6 @@
+import { MAX_SHELL_INSERT_KNOB_SIZE, MIN_SHELL_INSERT_KNOB_SIZE, SHELL_INSERT_KNOB_KINDS, SHELL_INSERT_KNOB_SIZE, type ShellInsertKnobKind } from "@/lib/shellInsert";
+import { shellShelfEntry } from "@/lib/shellShelfLimits";
+import type { ShellSide } from "@/types/layerling";
 import { DEFAULT_GRIDFINITY_DIVIDER_THICKNESS, GRIDFINITY_BASEPLATE_HEIGHT, GRIDFINITY_MAGNET_DEPTH, GRIDFINITY_DRAWER_CLEARANCE, GRIDFINITY_FLOOR, GRIDFINITY_GRID, MAX_GRIDFINITY_DIVIDER_THICKNESS, MAX_GRIDFINITY_LARGE_PLATE_UNITS, MIN_GRIDFINITY_DIVIDER_HEIGHT, MIN_GRIDFINITY_DIVIDER_THICKNESS } from "@/lib/gridfinityGeometry";
 
 /* What the Gridfinity floor, the fit to the grid and the dividers of a hollowed box offer; no kernel in here, so the panel can use it. */
@@ -52,15 +55,21 @@ export const MAX_SHELL_DIVIDER_WALLS = 40;
  * turned about its height, in degrees, so that across and along stay the box's own when it is turned more than an
  * eighth of a turn; the dividers always follow the box's inside, whichever way it is turned.
  */
-export type ShellDividers = { x: number; z: number; height?: number; thickness?: number; manual?: boolean; walls?: ShellDividerWall[]; angle?: number; scoops?: ShellScoop[]; scoopRadius?: number; pockets?: ShellPocket[]; pocketFill?: number; insert?: boolean; insertPlay?: number };
+export type ShellDividers = { x: number; z: number; height?: number; thickness?: number; manual?: boolean; walls?: ShellDividerWall[]; angle?: number; scoops?: ShellScoop[]; scoopRadius?: number; pockets?: ShellPocket[]; pocketFill?: number; insert?: boolean; insertPlay?: number; insertKnob?: ShellInsertKnobKind; insertKnobSize?: number };
 /**
  * A shaped pocket: the box is filled solid above its floor (pocketFill mm high, to the rim when unset) and the outline
  * of a part is cut into that filling, `depth` mm deep from its top, so the part lies in a pocket of its own shape.
  * `points` are the outline in mm from the left and the back of the inside.
  */
 export type ShellPocket = { points: { x: number; z: number }[]; depth: number };
-export const MAX_SHELL_POCKETS = 12;
+export const MAX_SHELL_POCKETS = 48;
 export const MAX_SHELL_POCKET_POINTS = 400;
+/**
+ * The kernel's time follows the corners of all outlines together, not the number of pockets (about 5 ms a corner): what
+ * the editor traces is thinned so that a box stays near this many, with never fewer than the minimum for one outline.
+ */
+export const SHELL_POCKET_POINT_BUDGET = 4800;
+export const MIN_SHELL_POCKET_POINT_TARGET = 64;
 export const POCKETS_FAILED_MESSAGE = "The shaped pockets could not be built on this body. Remove the last one or choose another part.";
 /**
  * A finger scoop: the floor of the compartment that holds the point (x, z in mm from the left and the back of the
@@ -126,18 +135,34 @@ export function normalizeShellDividers(value: unknown): ShellDividers | null {
     out.pockets = cut;
     if (typeof pocketFill === "number" && Number.isFinite(pocketFill) && pocketFill > 0) out.pocketFill = Math.round(Math.min(1e4, Math.max(1, pocketFill)) * 1000) / 1000;
   }
-  // The dividers as a loose insert (shellInsert.ts): only where there are dividers. The box is then hollowed without them,
-  // and without scoops and shaped pockets, which need compartments that are part of the box; they stay stored.
-  const { insert, insertPlay } = value as Record<string, unknown>;
-  if (insert === true && (out.manual ? list.length : out.x + out.z) > 0) {
+  // The dividers as a loose insert (shellInsert.ts). The box is then hollowed without them, and without scoops and
+  // shaped pockets, which need compartments that are part of the box; they stay stored. Without any dividers the insert
+  // is a plain tray (Discussion #2193), `height` then being how high its wall stands.
+  // A tray in a box open at one side as well is a drawer, and may carry a knob or a grip bar to pull it out by
+  // (Discussion #2221): `insertKnob`, and `insertKnobSize` where it is not the usual 16 mm.
+  const { insert, insertPlay, insertKnob, insertKnobSize } = value as Record<string, unknown>;
+  if (insert === true) {
     out.insert = true;
     if (typeof insertPlay === "number" && Number.isFinite(insertPlay)) {
       const play = Math.min(1, Math.max(0.05, Math.round(insertPlay * 1000) / 1000));
       if (Math.abs(play - 0.25) > 1e-9) out.insertPlay = play;
     }
+    if (SHELL_INSERT_KNOB_KINDS.includes(insertKnob as ShellInsertKnobKind)) {
+      out.insertKnob = insertKnob as ShellInsertKnobKind;
+      if (typeof insertKnobSize === "number" && Number.isFinite(insertKnobSize)) {
+        const size = Math.min(MAX_SHELL_INSERT_KNOB_SIZE, Math.max(MIN_SHELL_INSERT_KNOB_SIZE, Math.round(insertKnobSize * 10) / 10));
+        if (Math.abs(size - SHELL_INSERT_KNOB_SIZE) > 1e-9) out.insertKnobSize = size;
+      }
+    }
   }
-  // Dividers there are, or scoops or shaped pockets alone in a box without dividers.
-  return (out.manual ? list.length : out.x + out.z) > 0 || dips.length > 0 || cut.length > 0 ? out : null;
+  // Dividers there are, or scoops or shaped pockets alone in a box without dividers, or a loose tray without dividers.
+  return shellDividerCount(out) > 0 || dips.length > 0 || cut.length > 0 || out.insert === true ? out : null;
+}
+
+/** How many dividers these settings stand for: the walls set by hand, or those across and along. */
+export function shellDividerCount(dividers: Pick<ShellDividers, "x" | "z" | "manual" | "walls"> | null | undefined) {
+  if (!dividers) return 0;
+  return dividers.manual ? dividers.walls?.length ?? 0 : dividers.x + dividers.z;
 }
 
 /** A list in the tool's settings as it was sent (walls, scoops, pockets): the list itself, or the text of one; anything else is no list. */
@@ -220,4 +245,35 @@ export function shellGridEstimate(width: number, depth: number, wall: number) {
   const columns = across(width);
   const rows = across(depth);
   return { columns, rows, max: Math.min(MAX_SHELL_GRID_CELLS, columns * rows) };
+}
+
+/**
+ * Whether a box with these open sides takes a loose tray as a drawer: open at one upright side, with the top open as
+ * well (Discussion #2221) or closed over it (Discussion #2256), where the tray slides in at that side under the top.
+ * Not with the bottom open, which leaves the tray nothing to stand on.
+ */
+export function shellDrawerOffered(sides: readonly ShellSide[]) {
+  const upright = sides.filter((side) => side !== "top" && side !== "bottom");
+  return upright.length === 1 && !sides.includes("bottom");
+}
+
+/**
+ * What of a box's dividers and shelf ledge stays when its openings change. Dividers are only for a box with the top as
+ * its one open side (`topOnly`). A loose tray without dividers stays for a box open at one upright side, with the top or
+ * without it, where it is a drawer (Discussions #2221, #2256), and only there keeps its knob: back to the top alone the
+ * knob goes, and its size with it, which the window no longer shows. A shelf ledge stays only for the openings the
+ * window offers one at; otherwise it would stay on out of sight.
+ */
+export function shellKeptForOpenings(sides: readonly ShellSide[], dividers: ShellDividers | null | undefined, shelf: number) {
+  const topOnly = sides.length === 1 && sides[0] === "top";
+  let kept: ShellDividers | null | undefined = null;
+  if (topOnly) {
+    if (dividers && (dividers.insertKnob || dividers.insertKnobSize !== undefined)) {
+      const { insertKnob: _knob, insertKnobSize: _size, ...rest } = dividers;
+      kept = rest;
+    } else kept = dividers;
+  } else if (shellDrawerOffered(sides) && dividers?.insert === true && shellDividerCount(dividers) === 0) {
+    kept = { x: 0, z: 0, insert: true, ...(dividers.insertPlay !== undefined ? { insertPlay: dividers.insertPlay } : {}), ...(dividers.height !== undefined ? { height: dividers.height } : {}), ...(dividers.insertKnob ? { insertKnob: dividers.insertKnob } : {}), ...(dividers.insertKnobSize !== undefined ? { insertKnobSize: dividers.insertKnobSize } : {}) };
+  }
+  return { topOnly, dividers: kept, shelf: shellShelfEntry(sides) === null ? 0 : shelf };
 }

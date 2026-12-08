@@ -39,7 +39,39 @@ Dra i kuben för att vrida vyn runt modellen, på samma sätt som med höger mus
 
 ### Vyfältet
 
-Längs vänsterkanten sitter en smal list. Uppifrån och ned:
+Vid vänsterkanten finns ett smalt fält. Alla dess knappar uppifrån och ned i en överblick; knappen ovanför tabellen skriver ut tabellen på ett ark att ha vid datorn, eller sparar den som PDF:
+
+{{print-table}}
+
+| | Knapp | Vad den gör | Tangent |
+|---|---|---|---|
+| {{icon:house}} | {{ui:camera.home}} | Hela scenen i bild | [[Home]] |
+| {{icon:crosshair}} | {{ui:camera.focusSelection}} | Zoomar till markeringen; utan markering hela scenen | [[F]] |
+| {{icon:plus}} | {{ui:camera.zoomIn}} | Zoomar in ett steg | [[+]] |
+| {{icon:minus}} | {{ui:camera.zoomOut}} | Zoomar ut ett steg | [[−]] |
+| {{icon:rotate-3d}} | {{ui:camera.touchRotate}} | Ett finger vrider vyn, även på en form (bara pekskärmar) |  |
+| {{icon:pointer}} | {{ui:camera.touchHandles.all}} | Vilka handtag ett finger når: alla, flytta, storlek, vrida eller inga (bara pekskärmar) |  |
+| {{icon:cuboid}} | {{ui:camera.orthographic}} | Platt vy utan perspektiv, eller tillbaka | [[O]] |
+| {{icon:picture-in-picture-2}} | {{ui:camera.secondView}} | En andra vy i ett eget fönster |  |
+| {{icon:ViewScrollbarsIcon}} | {{ui:camera.showScrollbars}} | Rullningslister som flyttar vyn |  |
+| {{icon:GridEyeIcon}} | {{ui:camera.hideWorkplane}} | Döljer plattan med rutnätet, för att titta underifrån |  |
+| {{icon:sliders-vertical}} | {{ui:detail.title}} | Hur mycket som ritas runt modellen: anteckningar, mått, rutnät och mer | [[V]] nedtryckt visar allt |
+| {{icon:panels-top-left}} | {{ui:camera.placeWorkplane}} | Lägger arbetsplanet på en yta | [[W]] |
+| {{icon:square-dashed-mouse-pointer}} | {{ui:camera.sketchFromFace}} | En skiss från konturen av en yta du klickar på |  |
+| {{icon:scan}} | {{ui:camera.sketchFromOutline}} | En skiss från markeringens kontur |  |
+| {{icon:scan-eye}} | {{ui:camera.lookOntoWorkplane}} | Vrider vyn rakt mot arbetsplanet | [[P]] |
+| {{icon:eye}} | {{ui:camera.hideFaceWorkplane}} | Döljer arbetsplanet på en yta (bara medan det ligger på en) |  |
+| {{icon:arrow-down-to-line}} | {{ui:camera.resetWorkplane}} | Lägger tillbaka arbetsplanet på basplattan (bara medan det ligger på en yta) | [[Alt]]+[[W]] |
+| {{icon:slice}} | {{ui:camera.sectionView}} | Skär upp vyn för att titta in |  |
+| {{icon:ruler-dimension-line}} | {{ui:camera.tapeTools}} | Mäter mellan punkter och kanter |  |
+| {{icon:FramingSquareIcon}} | {{ui:camera.cornerRulerTool}} | Lägger en vinkelhake med skala mot ett hörn |  |
+| {{icon:ProtractorIcon}} | {{ui:camera.protractor}} | Mäter en vinkel mellan punkter eller ytor |  |
+| {{icon:ToolbarNoteIcon}} | {{ui:editor.tool.note}} | Sätter en anteckning på designen | [[N]] |
+| {{icon:eye}} | {{ui:visibility.notes}} | Visar eller döljer anteckningar och referenspunkter | [[Shift]]+[[N]] |
+
+Vissa knappar finns bara där de kan användas: de två för fingrar på en pekskärm, den andra vyn på en dator, och ögat och pilen för arbetsplanet medan det ligger på en yta. Med {{ui:workspace.measureBar}} påslaget står måttband, vinkelhake, gradskiva och snittvy i ett eget fält.
+
+Mer utförligt:
 
 - {{ui:camera.home}} tar tillbaka hela scenen i bild. Tangenten är [[Home]]; [[F]] gör samma sak när inget är markerat.
 - {{ui:camera.focusSelection}} zoomar till markeringen ([[F]] eller [[Shift]]+[[F]]); när inget är markerat visas hela scenen, precis som [[F]].
@@ -117,12 +149,13 @@ När en design innehåller mer än en enda byggplatta rymmer – till exempel en
 - En ny skiss på plattan börjar också på den aktiva plattan: skissytan visar den plattan med kropparna på den, och den färdiga kroppen hamnar där.
 - {{ui:plates.moveLeft}} och {{ui:plates.moveRight}} ändrar ordningen så att kropparna följer med sin platta. {{ui:plates.remove}} tar bort den aktiva plattan; dess kroppar flyttas till första plattan på motsvarande ställe.
 - {{ui:plates.arrange}} lägger ut de markerade kropparna, eller alla kroppar, rad för rad på plattorna med de största först och 5 mm mellanrum, och skapar fler plattor vid behov. En kropp som är större än en platta står kvar där den är.
+  En markering börjar på plattan den står på, eller på den aktiva plattan när den ligger på flera, och fortsätter på följande plattor, aldrig tillbaka till tidigare; det som inte får plats där står kvar där det är.
 - {{ui:plates.perRow}}, listan bredvid, bestämmer hur många plattor som står i en rad: åtta plattor kan stå i två rader om fyra. Nästa rad ligger framför, och kropparna flyttas med sin platta. Ångra tar bara tillbaka kropparnas flyttning, inte raderna; ställ tillbaka dem i listan.
 - {{ui:plates.export}} skriver den aktiva plattan som 3MF med ett klick, under plattans namn och oavsett vad som är markerat. [[Shift]] och ett klick öppnar exportfönstret med den plattan vald, för ett annat format.
 - Med en skrivare vald kontrolleras varje kropp mot sin egen platta, och utskriftshöjden räknas från den lägsta kroppen på den plattan. En platta med en kropp som inte får plats får sin siffra i rött.
 - I egenskaperna räknas X från mitten av kroppens egen platta.
 
-Exportfönstret erbjuder sedan {{ui:export.plates}}: alla plattor i en fil, sida vid sida som i designen; en fil per platta, packat i en ZIP-fil (STL, 3MF och OBJ); eller en enskild platta placerad där den första står. En slicer öppnar varje fil som en platta, så välj en fil per platta om du vill skriva ut dem i tur och ordning. Att flytta kroppar mellan plattor och ordna dem går att ångra; att lägga till, namnge, sortera och ta bort plattor sparas i designen men ingår inte i ångra.
+Exportfönstret erbjuder sedan {{ui:export.plates}}: alla plattor i en fil, sida vid sida som i designen; en fil per platta, packat i en ZIP-fil (STL, 3MF och OBJ); eller en enskild platta placerad där den första står. En slicer öppnar varje fil som en platta, så välj en fil per platta om du vill skriva ut dem i tur och ordning. I OrcaSlicer lägger ”Arrangera” i en 3MF med alla plattor en kropp per platta när kropparna inte får plats tillsammans på en platta. Att flytta kroppar mellan plattor och ordna dem går att ångra; att lägga till, namnge, sortera och ta bort plattor sparas i designen men ingår inte i ångra.
 
 ## Rutnät och fästning
 
@@ -133,7 +166,7 @@ Ett kort klick med musens mittenknapp, utan att röra musen, öppnar fäst menyn
 
 ### Inställningsfönstret
 
-Kugghjulet i rubrikraden ({{ui:editor.workspaceSettings}}) öppnar inställningarna. Till vänster finns nio områden: {{ui:workspace.appearance}}, {{ui:workspace.controls}}, {{ui:workspace.output}}, {{ui:workspace.ribbon}}, {{ui:workspace.measurement}}, {{ui:workspace.workplane}}, {{ui:workspace.shapeDefaults}}, {{ui:workspace.history}} och {{ui:backups.settingsTitle}}. Ändringar börjar gälla direkt. {{ui:workspace.makeDefault}} längst ned sparar nuvarande inställningar som standard så att nya designer startar med dem. En fil du öppnar bär med sig sina egna inställningar; {{ui:workspace.useMyDefault}} bredvid lägger dina sparade färger, rutnät och övriga val på den öppna designen med dess enheter intakta. Om din standard har en vald skrivare följer den skrivaren med inklusive plattstorleken; utan skrivare behåller designen sin egen platta och skrivare. {{ui:workspace.close}} uppe till höger stänger fönstret. Här följer alla inställningar i ordning.
+Kugghjulet i rubrikraden ({{ui:editor.workspaceSettings}}) öppnar inställningarna. Till vänster finns nio områden: {{ui:workspace.appearance}}, {{ui:workspace.controls}}, {{ui:workspace.output}}, {{ui:workspace.ribbon}}, {{ui:workspace.measurement}}, {{ui:workspace.workplane}}, {{ui:workspace.shapeDefaults}}, {{ui:workspace.history}} och {{ui:backups.settingsTitle}}. Ändringar börjar gälla direkt. {{ui:workspace.makeDefault}} längst ned sparar nuvarande inställningar som standard så att nya designer startar med dem. En fil du öppnar bär med sig sina egna inställningar; {{ui:workspace.useMyDefault}} bredvid lägger dina sparade färger, rutnät och övriga val på den öppna designen med dess enheter intakta. Om din standard har en vald skrivare följer den skrivaren med inklusive plattstorleken; utan skrivare behåller designen sin egen platta och skrivare. {{ui:workspace.close}} uppe till höger stänger fönstret. Här följer alla inställningar i ordning. På startsidan öppnar {{ui:dashboard.settings}} högst upp samma fönster utan en design: där går varje ändring direkt in i din standard för nya designer, och knapparna som flyttar inställningar mellan en design och standarden saknas. Områdena som hör till den här webbläsaren, t.ex. {{ui:backups.settingsTitle}}, är desamma i båda.
 
 {{ui:profiles.title}} ovanför håller flera uppsättningar inställningar, till exempel en per skrivare. {{ui:profiles.save}} sparar fönstrets inställningar under ett namn, upp till tolv i den här webbläsaren; {{ui:profiles.apply}} lägger dem på den öppna designen som {{ui:workspace.useMyDefault}}, med skrivaren och dess platta och snäppsteget. Inställningsfilen tar dem med sig.
 
@@ -157,7 +190,9 @@ Kugghjulet i rubrikraden ({{ui:editor.workspaceSettings}}) öppnar inställninga
 
 Det du döljer försvinner bara från verktygsfältet: kommandosökningen ([[Ctrl]]+[[K]]) hittar det fortfarande och dess tangent fungerar lika bra som förr. Pilarna vid en grupp flyttar den upp eller ned i listan, och därmed längs verktygsfältet; {{ui:workspace.ribbonResetOrder}} återställer standardordningen. Pilarna vid en knapp flyttar den på samma sätt inom sin grupp. Hjälp stannar alltid kvar. Gruppen Former kan flyttas och döljas som övriga grupper; dess panel går ändå att öppna via kommandosökningen. Valet lagras i den här webbläsaren och följer med i filen från {{ui:workspace.exportSettings}}. Det gäller 3D-redigeraren; skissläget har ett eget verktygsfält. Där står {{ui:editor.group.clipboard}} och {{ui:editor.group.history}} först, så länge de står före {{ui:editor.group.shapes}} i 3D-menyfliksområdet; flyttade efter {{ui:editor.group.shapes}} stannar de efter {{ui:sketch.group.select}}.
 
-{{ui:workspace.ribbonFold}}, under {{ui:workspace.ribbonGroupShown}} i en grupps lista, styr hur gruppen beter sig när fönstret inte rymmer alla. {{ui:workspace.ribbonFoldAuto}} är standard: de minst använda grupperna fälls ihop först. {{ui:workspace.ribbonFoldAlways}} håller gruppen hopfälld till sin knapp även i breda fönster så att den tar liten plats men ändå är nära. {{ui:workspace.ribbonFoldKeep}} gör att den fälls ihop först sist av alla. {{ui:workspace.ribbonResetOrder}} återställer det valet också. {{ui:editor.section.mirrorPattern}}, {{ui:editor.section.splitShape}}, {{ui:editor.section.edgesWalls}} och {{ui:editor.section.surface}} är fyra egna grupper som var för sig kan flyttas, fällas ihop och döljas.
+{{ui:workspace.ribbonFold}}, under {{ui:workspace.ribbonGroupShown}} i en grupps lista, styr hur gruppen beter sig när fönstret inte rymmer alla. {{ui:workspace.ribbonFoldAuto}} är standard: de minst använda grupperna fälls ihop först. {{ui:workspace.ribbonFoldAlways}} håller gruppen hopfälld till sin knapp även i breda fönster så att den tar liten plats men ändå är nära. {{ui:workspace.ribbonFoldKeep}} gör att den fälls ihop först sist av alla. {{ui:workspace.ribbonResetOrder}} återställer det valet också. {{ui:editor.section.mirrorPattern}}, {{ui:editor.section.splitShape}}, {{ui:editor.section.edgesWalls}} och {{ui:editor.section.surface}} är fyra egna grupper som var för sig kan flyttas, fällas ihop och döljas. {{ui:workspace.ribbonFoldAll}} högst upp i listan fäller ihop alla grupper på en gång, så att verktygsfältet förblir kort och varje grupp öppnas under musen; {{ui:workspace.ribbonUnfoldAll}} ångrar det.
+
+{{ui:favorites.title}} samlar verktygen du använder mest, från alla grupper, på ett ställe. Högerklicka på en knapp i verktygsfältet eller en form i biblioteket och välj {{ui:favorites.add}}; på en surfplatta håller du i stället ned den en stund. Stjärnan vid en knapp i listan ovan gör samma sak. Favoriterna står som en egen grupp bredvid {{ui:editor.group.file}}. Dra dess namn ned i vyn, så svävar de över vyn som en list, likt mätlisten: den första knappen fäller ihop den, att dra i den knappen flyttar den, och släppt över verktygsfältet går den tillbaka dit. Greppet nere till höger bestämmer hur många knappar som står bredvid varandra, från en kolumn till en rad. Dra en favorit till en annan för att ändra ordningen (på en surfplatta håller du ned den en stund och flyttar den sedan), eller högerklicka på den. En favorit finns kvar även om du tar bort dess knapp från dess egen grupp. Allt sparas i den här webbläsaren och följer med i filen från {{ui:workspace.exportSettings}}.
 
 ### Utseende: snabbläge
 
@@ -221,6 +256,8 @@ Skissläget har sina egna färger: {{ui:workspace.sketchBackground}} för områd
 
 {{ui:workspace.showStepNotices}}: efter ett steg som en förening säger ett kort meddelande bredvid vykuben vad som gjordes och erbjuder {{ui:shortcuts.undo}}. Avstängt visas inte dessa meddelanden; meddelanden som vill något av dig eller rapporterar ett problem visas fortfarande, och {{ui:editor.tool.undo}} i menyfliksområdet nämner fortfarande steget när du pekar på det.
 
+{{ui:workspace.showHoverHints}}: de små skyltar som visas när musen vilar på en knapp, ett handtag eller en pil. Avstängda uteblir de överallt; frågetecknen och kommandosökningen ([[Ctrl]]+[[K]]) förklarar fortfarande verktygen. När de är avstängda behåller {{ui:workspace.hoverHintsOffOnWorkplaneOnly}} nedanför hjälptexterna i verktygsfältet, vyfältet och fönstren och tar bort dem bara över 3D-vyn och skissen.
+
 {{ui:workspace.viewCubeKeepsTurn}}: ett klick på Ovan eller Under på vykuben, eller tangenterna 5 och 6, tittar rakt ned eller upp och låter vyn vara vriden som den står, avrundad till närmaste kvarts varv. Tittade du på plattan från höger stannar högersidan nederst. Avstängt, som från början, ligger framsidan alltid nederst.
 
 {{ui:workspace.startView}} ställer in vinkeln som en ny design öppnas i och som {{ui:camera.home}} går tillbaka till. Vrid och zooma vyn som du vill ha den och klicka på {{ui:workspace.startViewUseCurrent}}; {{ui:workspace.startViewStandard}} återställer den vanliga vyn snett framifrån höger. Det gäller för varje design i den här webbläsaren. En design som du öppnar igen öppnas ändå som du lämnade den.
@@ -257,7 +294,7 @@ Om rutnätet har försvunnit, till exempel för att det fick samma färg som pla
 
 ### Formstandarder
 
-Under {{ui:workspace.shapeDefaults}} väljer du en form med {{ui:workspace.shape}} och anger vilka startmått den ska ha när du lägger till den: bredd, längd och höjd. {{ui:workspace.useAppDefaults}} återställer formen till appens ursprungliga mått. Former med egna specialinställningar visar dem under {{ui:workspace.shapeDetails}}. Värdena gäller för nya former, inte för de som redan ligger på plattan. {{ui:workspace.customLimit}} sätter en egen maxgräns för hur stor handtagen och egenskaperna kan göra formen; lämnas det tomt gäller de vanliga gränserna.
+Under {{ui:workspace.shapeDefaults}} väljer du en form med {{ui:workspace.shape}} och anger hur den börjar när du lägger till den: färg, bredd, längd och höjd. Färgen är densamma som {{ui:inspector.saveDefaults}} sparar i formens egenskaper. {{ui:workspace.useAppDefaults}} återställer formen till appens ursprungliga mått. Former med egna specialinställningar visar dem under {{ui:workspace.shapeDetails}}. Värdena gäller för nya former, inte för de som redan ligger på plattan. {{ui:workspace.customLimit}} sätter en egen maxgräns för hur stor handtagen och egenskaperna kan göra formen; lämnas det tomt gäller de vanliga gränserna.
 
 ### Sparad historik
 

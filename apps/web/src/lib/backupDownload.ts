@@ -1,13 +1,96 @@
 import { listServerCustomShapes, readServerCustomShape } from "@/lib/customShapesServer";
-import { importLylProject } from "@/lib/lylProject";
+import { isAppleTouchDevice } from "@/lib/fileAccept";
 import { packCustomShapesBackup, type CustomShapeBackupItem } from "@/lib/myShapes";
-import { backupEntryPaths, backupFolderPaths, backupThumbnailPath, createBackupWriter, type BackupEntry } from "@/lib/projectBackup";
+import type { createBackupWriter } from "@/lib/projectBackup";
+import { backupEntryPaths, backupFolderPaths, backupThumbnailPath, type BackupEntry } from "@/lib/projectBackupNames";
 import { SHARED_PROJECTS_ENDPOINT } from "@/lib/sharedProjectsEndpoint";
 
 /*
  * The browser side of a backup: card pictures as PNG bytes, the ZIP handed over as a download, and
  * the designs of the server gathered into the same kind of ZIP as the browser's own.
  */
+
+/**
+ * The picture of the design as its card shows it, for the file it is saved in (#1226), or "" when the view cannot give
+ * one: a view of no size (a hidden tab) throws at once. The file then goes without it; saving never fails over it.
+ */
+export async function capturedDesignPicture(onlyIds?: readonly string[], deadlineMs?: number): Promise<string> {
+  try {
+    const picture = Promise.resolve(window.layerlingCaptureCanvasAsync?.(onlyIds) ?? "");
+    if (deadlineMs === undefined) return await picture;
+    picture.catch(() => undefined);
+    // A canvas of a hidden tab or a minimised window never gives its picture back (toBlob waits for a frame).
+    return await Promise.race([picture, new Promise<string>((resolve) => setTimeout(() => resolve(""), deadlineMs))]);
+  } catch {
+    return "";
+  }
+}
+
+/** How long an export waits for the picture of its 3MF before it goes without one. */
+export const EXPORT_PICTURE_DEADLINE_MS = 2500;
+
+/**
+ * The picture a 3MF carries, of only the shapes in it (one file per plate shows its plate); none for other formats or
+ * when the view gives none. Square, as PrusaSlicer writes it: macOS Quick Look stretched the wide card picture into a
+ * square, so it is set in the middle of one, the sides filled with its own background.
+ */
+export async function exportThumbnail(format: string, shapes: readonly { id: string; hidden?: boolean; imagePlate?: unknown }[]): Promise<Uint8Array | undefined> {
+  if (format !== "3mf") return undefined;
+  // Like the file: no hidden shapes, no reference images. Nothing left shows nothing (an empty list would show all).
+  const shown = shapes.filter((shape) => !shape.hidden && !shape.imagePlate);
+  if (shown.length === 0) return undefined;
+  // The whole picture (capture, decoding, drawing, PNG) waits at most this long: any of its steps can stand still in a hidden tab.
+  return withinDeadline(squareThumbnail(shown.map((shape) => shape.id)), EXPORT_PICTURE_DEADLINE_MS);
+}
+
+function withinDeadline<T>(work: Promise<T | undefined>, deadlineMs: number): Promise<T | undefined> {
+  work.catch(() => undefined);
+  return Promise.race([work, new Promise<undefined>((resolve) => setTimeout(() => resolve(undefined), deadlineMs))]);
+}
+
+async function squareThumbnail(ids: readonly string[]): Promise<Uint8Array | undefined> {
+  const picture = await capturedDesignPicture(ids);
+  if (!picture) return undefined;
+  try {
+    const image = new Image();
+    image.src = picture;
+    await image.decode();
+    const side = Math.max(image.width, image.height);
+    const canvas = document.createElement("canvas");
+    canvas.width = side;
+    canvas.height = side;
+    const context = canvas.getContext("2d", { alpha: false });
+    if (!context) return undefined;
+    context.drawImage(image, 0, 0);
+    context.fillStyle = `rgb(${cornerColor(context, image.width, image.height).join(", ")})`;
+    context.fillRect(0, 0, side, side);
+    context.drawImage(image, Math.round((side - image.width) / 2), Math.round((side - image.height) / 2));
+    const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/png"));
+    return blob ? new Uint8Array(await blob.arrayBuffer()) : undefined;
+  } catch {
+    return undefined; // The file goes without a picture; an export never fails over it.
+  }
+}
+
+/**
+ * The colour the picture's four corners share most: a single pixel can sit on a grid line or the plate's edge, which
+ * would paint the whole margin in the line's colour.
+ */
+function cornerColor(context: CanvasRenderingContext2D, width: number, height: number): [number, number, number] {
+  const block = Math.max(1, Math.min(8, width, height));
+  const count = new Map<number, number>();
+  for (const [x, y] of [[0, 0], [width - block, 0], [0, height - block], [width - block, height - block]]) {
+    const data = context.getImageData(x, y, block, block).data;
+    for (let index = 0; index < data.length; index += 4) {
+      const key = (data[index] << 16) | (data[index + 1] << 8) | data[index + 2];
+      count.set(key, (count.get(key) ?? 0) + 1);
+    }
+  }
+  let best = 0;
+  let bestCount = -1;
+  for (const [key, n] of count) if (n > bestCount) { best = key; bestCount = n; }
+  return [(best >> 16) & 255, (best >> 8) & 255, best & 255];
+}
 
 /** The card picture as a PNG the server will take, or nothing. */
 export async function projectThumbnailBlob(thumbnailUrl: string | null | undefined): Promise<Blob | null> {
@@ -60,6 +143,57 @@ export function downloadBackup(zip: Blob, fileName: string) {
   window.setTimeout(() => URL.revokeObjectURL(url), 10_000);
 }
 
+/**
+ * On an iPhone or iPad a backup goes out through the share sheet, where "Save to Files" lets one pick the folder,
+ * instead of as a download: Safari asks about every download with its own "Do you want to download ... on
+ * layerling.com?", which reads as if the file went to the website (mail from Jürgen Keller, 03.12.2026). The ZIP as
+ * the file to share, or null where the share sheet cannot take it - every other device, and an older iOS - and the
+ * download stays.
+ */
+export function backupShareFile(zip: Blob, fileName: string, nav: Navigator | undefined = typeof navigator === "undefined" ? undefined : navigator): File | null {
+  if (!nav || !isAppleTouchDevice(nav.userAgent, nav.maxTouchPoints)) return null;
+  if (typeof nav.share !== "function" || typeof nav.canShare !== "function") return null;
+  const file = new File([zip], fileName, { type: "application/zip" });
+  try {
+    return nav.canShare({ files: [file] }) ? file : null;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * What became of a backup handed to the share sheet: "saved" once something took it, "cancelled" when the sheet was
+ * closed without that, "needsTap" when the browser wants a fresh tap first (the tap on Back up is too long ago after
+ * the designs were packed), "failed" for anything else, which the download then covers.
+ */
+export type BackupShareResult = "saved" | "cancelled" | "needsTap" | "failed";
+
+export function backupShareErrorResult(error: unknown): Exclude<BackupShareResult, "saved"> {
+  const name = typeof error === "object" && error !== null && "name" in error ? String((error as { name: unknown }).name) : "";
+  if (name === "AbortError") return "cancelled";
+  if (name === "NotAllowedError") return "needsTap";
+  return "failed";
+}
+
+export async function shareBackupFile(file: File, nav: Navigator = navigator): Promise<BackupShareResult> {
+  try {
+    await nav.share({ files: [file] });
+    return "saved";
+  } catch (error) {
+    return backupShareErrorResult(error);
+  }
+}
+
+/**
+ * The message after a backup, with "1 design" and "1 custom shape" in the singular (mail from Jürgen Keller,
+ * 03.12.2026: "1 Entwürfe in ... gesichert").
+ */
+export function backupDoneKey(count: number, shapes: number) {
+  if (!shapes) return count === 1 ? "notice.backupDoneOne" : "notice.backupDone";
+  if (count === 1) return shapes === 1 ? "notice.backupDoneWithShapesOneEach" : "notice.backupDoneWithShapesOneDesign";
+  return shapes === 1 ? "notice.backupDoneWithShapesOneShape" : "notice.backupDoneWithShapes";
+}
+
 type BackupWriter = ReturnType<typeof createBackupWriter>;
 
 type StoreDesign = { fileName: string; name: string; path?: string; thumbnailUrl?: string };
@@ -110,6 +244,7 @@ export async function serverCustomShapesBackupEntries() {
   const shapes: CustomShapeBackupItem[] = [];
   for (const shape of listed.shapes) {
     const bytes = await readServerCustomShape(shape);
+    const { importLylProject } = await import("@/lib/lylProject");
     const bodies = (await importLylProject(bytes)).shapes;
     const thumbnail = await projectThumbnailPngBytes(shape.thumbnailUrl);
     shapes.push({

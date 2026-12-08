@@ -1,4 +1,7 @@
 import type { PattiesMotif } from "@/types/layerling";
+import { DEFAULT_PATTIES_MOTIF, PATTIES_MOTIF_MAX_LOOPS, PATTIES_MOTIF_MAX_POINTS } from "@/lib/pattiesSettings";
+
+export { DEFAULT_PATTIES_MOTIF, PATTIES_MOTIFS, PATTIES_MOTIF_MAX_LOOPS, PATTIES_MOTIF_MAX_POINTS, PATTIES_READY_MOTIFS, normalizePattiesMotifLoops } from "@/lib/pattiesSettings";
 
 /**
  * Patties: the figures the motif pattern repeats. A motif is one or more closed outlines inside a circle of
@@ -9,15 +12,6 @@ import type { PattiesMotif } from "@/types/layerling";
  */
 
 export type MotifPoint = { x: number; y: number };
-
-export const PATTIES_MOTIFS = ["heart", "drop", "moon", "cross", "leaf", "paw", "custom"] as const satisfies readonly PattiesMotif[];
-/** The ready motifs, without one's own. */
-export const PATTIES_READY_MOTIFS = PATTIES_MOTIFS.filter((motif) => motif !== "custom");
-export const DEFAULT_PATTIES_MOTIF: PattiesMotif = "heart";
-
-/** A motif of one's own keeps at most this many points and outlines: it is drawn once for every place in the pattern. */
-export const PATTIES_MOTIF_MAX_POINTS = 200;
-export const PATTIES_MOTIF_MAX_LOOPS = 16;
 
 const TAU = Math.PI * 2;
 
@@ -119,21 +113,6 @@ export function pattiesMotifFromRings(rings: readonly (readonly MotifPoint[])[],
   return loops.map((loop) => loop.flatMap((p) => [Math.round(p.x * 1e4) / 1e4, Math.round(p.y * 1e4) / 1e4]));
 }
 
-/** A motif of one's own as it is stored, checked: lists of numbers in pairs, inside the circle. Undefined when it is none. */
-export function normalizePattiesMotifLoops(value: unknown): number[][] | undefined {
-  if (!Array.isArray(value)) return undefined;
-  const loops: number[][] = [];
-  let points = 0;
-  for (const entry of value.slice(0, PATTIES_MOTIF_MAX_LOOPS)) {
-    if (!Array.isArray(entry) || entry.length < 6 || entry.length % 2 !== 0) continue;
-    if (!entry.every((number) => typeof number === "number" && Number.isFinite(number) && Math.abs(number) <= 1.0001)) continue;
-    points += entry.length / 2;
-    if (points > PATTIES_MOTIF_MAX_POINTS * 2) break;
-    loops.push(entry.map((number) => Math.round(number * 1e4) / 1e4));
-  }
-  return loops.length ? loops : undefined;
-}
-
 function arc(cx: number, cy: number, radius: number, from: number, to: number, steps: number): MotifPoint[] {
   return Array.from({ length: steps + 1 }, (_, i) => {
     const a = from + ((to - from) * i) / steps;
@@ -175,6 +154,22 @@ function ready(motif: Exclude<PattiesMotif, "custom">): MotifPoint[][] {
       const pad = Array.from({ length: 28 }, (_, i) => ({ x: 0.5 * Math.cos((i / 28) * TAU), y: -0.34 + 0.4 * Math.sin((i / 28) * TAU) }));
       const toe = (x: number, y: number) => arc(x, y, 0.18, 0, TAU, 14).slice(0, -1);
       return [pad, toe(-0.68, 0.16), toe(-0.26, 0.66), toe(0.26, 0.66), toe(0.68, 0.16)];
+    }
+    case "hexagon":
+      // Six even sides with a corner at the top, the way the polygon outline of the plate stands (Discussion #2055).
+      return [Array.from({ length: 6 }, (_, i) => {
+        const a = Math.PI / 2 + (i / 6) * TAU;
+        return { x: Math.cos(a), y: Math.sin(a) };
+      })];
+    case "star": {
+      // Five points with one at the top. The inward corners sit a little further out than in a drawn pentagram,
+      // so the arms stay wide enough to print and to cut cleanly from a thin stencil.
+      const inner = 0.45;
+      return [Array.from({ length: 10 }, (_, i) => {
+        const a = Math.PI / 2 + (i / 10) * TAU;
+        const r = i % 2 ? inner : 1;
+        return { x: r * Math.cos(a), y: r * Math.sin(a) };
+      })];
     }
   }
 }

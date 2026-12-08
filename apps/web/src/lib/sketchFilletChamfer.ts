@@ -60,6 +60,17 @@ export function getCornerGeometryInfo(profile: SketchProfile, pointId: string): 
   return { point, seg1, seg2, p1, p2, v1, v2, len1, len2, angleRad };
 }
 
+/**
+ * Whether the new side between the two cut-back sides has to run from the second to the first. A point has one
+ * handle for the curve that starts at it and one for the curve that ends there, so the new side goes on in the
+ * direction the outline runs: where the first side starts at the corner and the second ends there (the first point
+ * of a closed outline), a side laid from the first to the second would start where the first side starts, and take
+ * the handle that side needs once it is bent.
+ */
+function runsAgainstTheSides(seg1: SketchSegment, seg2: SketchSegment, pointId: string) {
+  return seg1.startId === pointId && seg2.endId === pointId;
+}
+
 export function canApplySketchCornerTreatment(profile: SketchProfile, pointId: string): boolean {
   return getCornerGeometryInfo(profile, pointId) !== null;
 }
@@ -77,7 +88,9 @@ export function applySketchChamfer(
 
   const { point, seg1, seg2, v1, v2, len1, len2 } = info;
   const maxDistance = maxSetback !== undefined ? Math.min(maxSetback, Math.min(len1, len2) * 0.999) : Math.min(len1, len2) * 0.9;
-  const d = Math.max(0.1, Math.min(distance, maxDistance));
+  if (!(maxDistance > 1e-4) || !Number.isFinite(distance)) return null;
+  // At least a tenth of a millimetre, but never more than the sides leave: on a very short side the tenth overshot it.
+  const d = Math.min(maxDistance, Math.max(Math.min(0.1, maxDistance), distance));
 
   const idA = createId("sketch-point");
   const idB = createId("sketch-point");
@@ -97,10 +110,11 @@ export function applySketchChamfer(
   };
 
   const newSegmentId = createId("sketch-segment");
+  const reverse = runsAgainstTheSides(seg1, seg2, pointId);
   const newSegment: SketchSegment = {
     id: newSegmentId,
-    startId: idA,
-    endId: idB,
+    startId: reverse ? idB : idA,
+    endId: reverse ? idA : idB,
     kind: "line",
   };
 
@@ -122,7 +136,13 @@ export function applySketchChamfer(
     return seg;
   });
 
-  const nextPoints = profile.points.filter((p) => p.id !== pointId).concat([ptA, ptB]);
+  // A construction line ending in the corner keeps its point there; without it the line pointed at nothing. A locked
+  // corner stays locked, so the lock check sees the change (Antigravity round 26).
+  const keptForConstruction = profile.segments.some((s) => s.construction && (s.startId === pointId || s.endId === pointId));
+  const nextPoints = (keptForConstruction
+    ? profile.points.map((p) => (p.id === pointId ? { id: p.id, x: p.x, z: p.z, mode: "corner" as const, ...(p.locked ? { locked: true } : {}) } : p))
+    : profile.points.filter((p) => p.id !== pointId)
+  ).concat([ptA, ptB]);
   const nextSegments = [...updatedSegments, newSegment];
 
   return {
@@ -154,7 +174,9 @@ export function applySketchFillet(
 
   const requestedT = radius / tanHalf;
   const maxT = maxSetback !== undefined ? Math.min(maxSetback, Math.min(len1, len2) * 0.999) : Math.min(len1, len2) * 0.9;
-  const t = Math.max(0.1, Math.min(requestedT, maxT));
+  if (!(maxT > 1e-4) || !Number.isFinite(requestedT)) return null;
+  // At least a tenth of a millimetre, but never more than the sides leave: on a very short side the tenth overshot it.
+  const t = Math.min(maxT, Math.max(Math.min(0.1, maxT), requestedT));
   const effectiveR = t * tanHalf;
 
   // Bezier handle length k = (4/3) * tan(beta / 4) * R
@@ -172,12 +194,14 @@ export function applySketchFillet(
   // Handle at B points towards corner P (direction -v2)
   const handleB = { x: posB.x - k * v2.x, z: posB.z - k * v2.z };
 
+  // The same curve either way round: laid from B to A it reads B's out handle and A's in handle.
+  const reverse = runsAgainstTheSides(seg1, seg2, pointId);
   const ptA: SketchPoint = {
     id: idA,
     x: posA.x,
     z: posA.z,
     mode: "split",
-    handleOut: handleA,
+    ...(reverse ? { handleIn: handleA } : { handleOut: handleA }),
   };
 
   const ptB: SketchPoint = {
@@ -185,14 +209,14 @@ export function applySketchFillet(
     x: posB.x,
     z: posB.z,
     mode: "split",
-    handleIn: handleB,
+    ...(reverse ? { handleOut: handleB } : { handleIn: handleB }),
   };
 
   const newSegmentId = createId("sketch-segment");
   const newSegment: SketchSegment = {
     id: newSegmentId,
-    startId: idA,
-    endId: idB,
+    startId: reverse ? idB : idA,
+    endId: reverse ? idA : idB,
     kind: "bezier",
   };
 
@@ -214,7 +238,13 @@ export function applySketchFillet(
     return seg;
   });
 
-  const nextPoints = profile.points.filter((p) => p.id !== pointId).concat([ptA, ptB]);
+  // A construction line ending in the corner keeps its point there; without it the line pointed at nothing. A locked
+  // corner stays locked, so the lock check sees the change (Antigravity round 26).
+  const keptForConstruction = profile.segments.some((s) => s.construction && (s.startId === pointId || s.endId === pointId));
+  const nextPoints = (keptForConstruction
+    ? profile.points.map((p) => (p.id === pointId ? { id: p.id, x: p.x, z: p.z, mode: "corner" as const, ...(p.locked ? { locked: true } : {}) } : p))
+    : profile.points.filter((p) => p.id !== pointId)
+  ).concat([ptA, ptB]);
   const nextSegments = [...updatedSegments, newSegment];
 
   return {

@@ -19,6 +19,8 @@ export type LayerlingMcpShapeSummary = {
   /** Lock shape (#1277): moves, turns and groups, but keeps its size, settings, name and body. */
   shapeLocked?: boolean;
   hidden: boolean;
+  /** The folder of the object list the object lies in. */
+  folder?: string;
   position: {
     x: number;
     z: number;
@@ -78,6 +80,8 @@ export type LayerlingMcpShapeSummary = {
   textBack?: TagBack;
   textBackFill?: boolean;
   transparent?: boolean;
+  /** The material look in the 3D view (Discussion #1529), when the object has one. */
+  finish?: WorkplaneShape["finish"];
   multicolor?: boolean;
   /** The id of the body a lid or an insert was made for. */
   lidFor?: string;
@@ -88,6 +92,7 @@ export type LayerlingMcpShapeSummary = {
   qrCode?: WorkplaneShape["qrCode"];
   sbcBoard?: WorkplaneShape["sbcBoard"];
   fan?: WorkplaneShape["fan"];
+  foldingHandle?: WorkplaneShape["foldingHandle"];
   /** A surface texture: its settings, the masks as a count, and whether it can still be changed. */
   surfaceTexture?: Record<string, unknown> & { masks: number; changeable: boolean };
   surfaceTextureLayers?: { pattern: unknown; faces: number; region?: number }[];
@@ -178,6 +183,7 @@ export type LayerlingMcpCommandName =
   | "simplify_mesh"
   | "make_exact"
   | "save_custom_shape"
+  | "new_design_from_selection"
   | "list_custom_shapes"
   | "insert_custom_shape"
   | "delete_custom_shape"
@@ -212,8 +218,10 @@ export type LayerlingMcpCommandName =
   | "text_block"
   | "layer_icon"
   | "create_qr_code"
+  | "create_tool_insert"
   | "create_sbc_board"
   | "create_fan"
+  | "create_folding_handle"
   | "reference_image"
   | "set_section_view"
   | "set_history_view"

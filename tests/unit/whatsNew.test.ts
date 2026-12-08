@@ -5,7 +5,6 @@ import {
   lastSeenVersion,
   latestWhatsNew,
   parseVersion,
-  WHATS_NEW,
   WHATS_NEW_BASELINE,
   WHATS_NEW_MANUAL_VERSIONS,
   WHATS_NEW_MAX_VERSIONS,
@@ -18,6 +17,7 @@ import {
   type WhatsNewEntry,
   type WhatsNewItem,
 } from "@/lib/whatsNew";
+import { WHATS_NEW } from "@/lib/whatsNewEntries";
 import { GUIDE_CHAPTERS, GUIDE_SECTIONS } from "@/lib/guideLinks";
 
 const entry = (version: string): WhatsNewEntry => ({
@@ -149,6 +149,16 @@ describe("topics", () => {
     const raw = [{ version: "1.2.3", items: [{ ...card("a"), topic: { en: "Vase", de: "Die Vase" } }, { ...card("b"), topic: 7 }] }];
     const [entryRead] = parseWhatsNewEntries(raw);
     expect(entryRead.items.map((item) => item.topic)).toEqual([{ en: "Vase", de: "Die Vase" }, undefined]);
+  });
+
+  it("names nobody on a card: no thanks line, in any language", () => {
+    const waiting = JSON.parse(readFileSync("docs/whatsNew-unreleased.json", "utf8")) as WhatsNewItem[];
+    const thanks = /\b(thanks to|dank an|danke an)\b/i;
+    for (const items of [...WHATS_NEW.map((entryItem) => entryItem.items), waiting]) {
+      for (const item of items) {
+        for (const text of [...Object.values(item.title), ...Object.values(item.body)]) expect(text, item.title.en).not.toMatch(thanks);
+      }
+    }
   });
 
   it("is on all cards of a version or on none, in both languages, and each topic in one place", () => {

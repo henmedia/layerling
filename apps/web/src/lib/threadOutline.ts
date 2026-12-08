@@ -23,16 +23,29 @@ export type ThreadOutlineTier = { from: number; to: number; outline: ThreadOutli
 const TWO_PI = Math.PI * 2;
 
 /**
- * The six lobes of a star knob and the scallops between them, as shares of its radius. A scallop must meet the rim
+ * The lobes of a star knob and the scallops between them, as shares of its radius: six unless set (Discussion #2498). A scallop must meet the rim
  * nearer the axis than where a ray from the axis touches it (centre squared at least rim squared plus scallop squared),
  * or the ray would leave the knob and come back into a sliver of rim beyond the scallop, which no radius per angle draws.
  */
 export const KNOB_LOBES = 6;
-const KNOB_SCALLOP_CENTER = 1.12;
-const KNOB_SCALLOP_RADIUS = 0.4;
+export const MIN_KNOB_LOBES = 3;
+export const MAX_KNOB_LOBES = 12;
+export const KNOB_SCALLOP_CENTER = 1.12;
+export const KNOB_SCALLOP_RADIUS = 0.4;
+/** A scallop smaller than this share of the knob's radius hardly dents the rim. */
+export const MIN_KNOB_SCALLOP_RADIUS = 0.2;
 
-export function knobOutline(radius: number): ThreadOutline {
-  return { kind: "knob", radius, lobes: KNOB_LOBES, scallopCenter: radius * KNOB_SCALLOP_CENTER, scallopRadius: radius * KNOB_SCALLOP_RADIUS };
+/**
+ * The largest scallop a knob of `lobes` takes, as a share of its radius: a tenth of the way from one scallop to the next
+ * stays rim, and half the radius keeps the rule above.
+ */
+export function maxKnobScallopShare(lobes: number) {
+  const half = (0.9 * Math.PI) / lobes;
+  return Math.min(0.5, Math.sqrt(1 + KNOB_SCALLOP_CENTER ** 2 - 2 * KNOB_SCALLOP_CENTER * Math.cos(half)));
+}
+
+export function knobOutline(radius: number, lobes = KNOB_LOBES, share = KNOB_SCALLOP_RADIUS): ThreadOutline {
+  return { kind: "knob", radius, lobes, scallopCenter: radius * KNOB_SCALLOP_CENTER, scallopRadius: radius * share };
 }
 
 function wrap(angle: number) {

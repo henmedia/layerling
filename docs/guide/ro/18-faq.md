@@ -1,0 +1,448 @@
+---
+title: Întrebări frecvente
+summary: Răspunsuri scurte la ce se întreabă cel mai des, despre salvare, modele mari, rotunjiri, IA și printare, fiecare cu trimiterea către explicația completă.
+contents: questions
+---
+
+Fiecare răspuns este scurt și se încheie cu locul din acest ghid unde este explicat pe larg. Caseta de căutare din partea de sus găsește o întrebare după oricare cuvânt din ea.
+
+## Salvare și copii de siguranță
+
+### Unde sunt stocate proiectele mele și există un cloud?
+
+În browser, pe propriul tău calculator. Nu există cont și nici cloud, nu se încarcă nimic, iar fiecare modificare se salvează singură. Cine rulează layerling pe un server propriu poate păstra proiectele și într-un dosar partajat de acolo.
+
+Mai mult: [Unde se află proiectele tale](chapter:files-and-saving#where-your-designs-live)
+
+### Proiectele mele au dispărut. Ce s-a întâmplat?
+
+Proiectele se află într-un singur browser, pe un singur calculator. Ele dispar când datele browserului pentru pagină au fost șterse și nu apar în alt browser sau pe alt calculator. Safari pe Mac, iPhone și iPad șterge datele unei pagini după șapte zile fără vreo vizită, dacă layerling nu este instalat ca aplicație. Dacă ai o copie de siguranță, {{ui:dashboard.restoreBackup}} din pagina de start readuce proiectele, cu dosarele și imaginile lor. Dacă fișa unui design este încă acolo, dar conținutul a dispărut, layerling nu îl deschide gol, ca să nu se salveze nimic peste el; adu-l înapoi cu {{ui:dashboard.restoreBackup}} sau {{ui:backups.title}}. Dacă unele proiecte și-au pierdut conținutul, {{ui:dashboard.backupAll}} le numește înainte de copiere, iar dosarul de copii rămâne cum este, ca o copie mai veche care încă le conține să nu fie suprascrisă.
+
+Mai mult: [Proiectele tale, copia ta de siguranță](chapter:files-and-saving#your-designs-your-backup)
+
+### Cum fac o copie de siguranță a tuturor proiectelor, inclusiv automat într-un dosar?
+
+{{ui:dashboard.backupAll}} din pagina de start împachetează toate proiectele într-un singur fișier ZIP. În plus, layerling păstrează singur versiunile anterioare ale fiecărui proiect, iar în Chrome și Edge poate scrie fiecare dintre ele într-un dosar ales de tine, ca fișier .lyl. Versiunile păstrate în browser dispar odată cu datele browserului, deci nu înlocuiesc ZIP-ul sau dosarul.
+
+Mai mult: [Versiuni anterioare](chapter:files-and-saving#earlier-versions)
+
+### Cum fac o copie de siguranță într-un dosar pe iPhone sau iPad?
+
+Pe iPhone sau iPad, {{ui:dashboard.backupAll}} trimite fișierul ZIP către meniul de partajare. Alege acolo „Save to Files” și un dosar, de exemplu pe iPad sau în iCloud Drive. Dacă împachetarea durează mai mult, o atingere pe {{ui:status.backupShareNow}} din mesaj deschide meniul, deoarece Safari cere pentru asta o atingere nouă. Dacă închizi meniul fără să salvezi, mesajul oferă {{ui:status.saveAsDownload}}. Ca descărcare, Safari întreabă „Do you want to download … on layerling.com?”; asta înseamnă descărcare de la layerling.com.
+
+Mai mult: [Copii de siguranță și transmitere](chapter:files-and-saving#backing-up-and-passing-on)
+
+### Fișierele din Dropbox lipsesc în layerling pe un iPad. Ce fac?
+
+layerling vede doar ce arată aplicația Fișiere, pentru că fereastra de fișiere de pe un iPad este cea a sistemului. Dacă acolo lipsesc foldere sau fișiere, deși aplicația Dropbox le arată, deschide Dropbox pe iPad, mergi la Account → Settings → Files și alege „Convert all to classic integration”. Apoi deschide Fișiere și uită-te din nou la Dropbox.
+
+Mai mult: [Copii de siguranță și transmitere](chapter:files-and-saving#backing-up-and-passing-on)
+
+### Ce ZIP-uri de copie de siguranță trebuie să păstrez?
+
+Fiecare ZIP de la {{ui:dashboard.backupAll}} conține toate proiectele acestui browser din momentul respectiv, cu dosarele lor și cu formele tale personalizate, deci cel mai nou ZIP singur readuce totul. ZIP-urile mai vechi sunt necesare doar pentru un proiect șters între timp sau pentru o stare mai veche a unui proiect. Ajung ultimele câteva și unul pe lună.
+
+Mai mult: [Copii de siguranță și transmitere](chapter:files-and-saving#backing-up-and-passing-on)
+
+### Cum duc un proiect pe alt calculator sau în alt browser?
+
+Salvează-l ca fișier .lyl din fereastra de export și deschide acel fișier pe celălalt calculator din pagina de start. Pentru toate proiectele odată, folosește {{ui:dashboard.backupAll}} aici și {{ui:dashboard.restoreBackup}} acolo; proiectele care există deja nu sunt adăugate de două ori. Dacă copia de siguranță conține o versiune mai nouă a unui proiect care există deja, ești întrebat: {{ui:backupDiffers.replace}} sau {{ui:backupDiffers.copy}}. Astfel două calculatoare rămân sincronizate: {{ui:dashboard.backupAll}} pe unul, {{ui:dashboard.restoreBackup}} pe celălalt.
+
+Mai mult: [Copii de siguranță și transmitere](chapter:files-and-saving#backing-up-and-passing-on)
+
+### Ce se întâmplă când șterg datele browserului?
+
+Proiectele stocate în acel browser sunt șterse, la fel și versiunile anterioare păstrate acolo de layerling. Un ZIP de la {{ui:dashboard.backupAll}}, fișierele tale .lyl și un dosar de copii de siguranță de pe disc nu sunt afectate. Fă mai întâi o copie de siguranță, apoi șterge.
+
+Mai mult: [Proiectele tale, copia ta de siguranță](chapter:files-and-saving#your-designs-your-backup)
+
+### Setările mele nu rămân pentru proiectele noi. Ce fac?
+
+Modificările din fereastra de setări se aplică proiectului deschis. Ca fiecare proiect nou și fiecare fișier STL sau 3MF pe care îl deschizi să înceapă cu ele, apasă {{ui:workspace.makeDefault}} jos în fereastra de setări; butonul arată apoi {{ui:workspace.defaultSaved}}. {{ui:inspector.saveDefaults}} din proprietățile unei forme păstrează doar mărimea, setările și culoarea acelui tip de formă. Un fișier .lyl își aduce propriile setări; {{ui:workspace.useMyDefault}} îi dă unui astfel de proiect setările tale. Pe layerling.com implicitul stă în stocarea browserului, așa că ștergerea datelor browserului, și la închidere, îl elimină.
+
+Mai mult: [Fereastra de setări](chapter:view-and-workplane#fereastra-de-setari)
+
+### Cum refolosesc piese în alte proiecte?
+
+O piesă pe care o vrei în multe proiecte se păstrează la {{ui:myShapes.title}}: selecteaz-o, deschide biblioteca de forme și apasă {{ui:myShapes.saveSelection}}. Apoi o pui în orice proiect cu un clic sau prin tragere. Dacă piesele selectate trebuie mai degrabă să devină un proiect separat, de la care pornești ceva nou, folosește {{ui:newFromSelection.command}}; proiectul deschis rămâne cum este.
+
+Mai mult: [Forme proprii](chapter:shapes#forme-proprii), [Proiect nou din selecție](chapter:shapes#proiect-nou-din-selectie)
+
+### Cum mă întorc la o stare anterioară?
+
+Anularea merge înapoi pas cu pas. Vederea istoricului arată fiecare pas cu un cursor, fără să modifice proiectul, și poate crea un proiect nou din oricare dintre ei. Pentru o stare de mai devreme azi sau de săptămâna trecută, lista versiunilor anterioare deschide o versiune veche ca proiect nou și lasă proiectul curent neschimbat.
+
+Mai mult: [Privire înapoi: vederea istoricului](chapter:select-and-arrange#looking-back-the-history-view) și [Versiuni anterioare](chapter:files-and-saving#earlier-versions)
+
+### Pot salva STL și 3MF direct în dosarul proiectului meu? Și cum primesc din nou o descărcare?
+
+În Chrome și Edge, prima exportare a unui proiect întreabă unde să salveze, iar exporturile următoare scriu în același fișier fără să mai întrebe. Firefox și Safari descarcă întotdeauna. Dacă vrei o descărcare de fiecare dată, activează {{ui:workspace.stlAsDownload}} în setări.
+
+Mai mult: [Exportul](chapter:files-and-saving#exporting)
+
+### Dialogul de salvare s-a închis și nu există niciun fișier. De ce?
+
+Browserul raportează un dialog pe care nu l-a putut folosi la fel ca unul anulat de tine, iar un fișier blocat de un program antivirus nu poate fi scris nici el. Mesajul de sus oferă atunci {{ui:status.saveAsDownload}}, care pune fișierul în descărcările tale. Ca să sari definitiv peste dialog, activează {{ui:workspace.lylAsDownload}} și {{ui:workspace.stlAsDownload}} în setări.
+
+Mai mult: [Copii de siguranță și transmitere](chapter:files-and-saving#backing-up-and-passing-on)
+
+## Instalare și actualizări
+
+### Există o aplicație de descărcat?
+
+layerling se instalează din browser: apoi are o pictogramă și o fereastră proprie și pornește fără rețea. Nu există niciun program de instalare de descărcat și nici nu va exista unul pentru Windows, macOS, iOS, iPadOS, Linux sau alt sistem: versiunea din browser rulează deja aproape pe orice platformă, pentru fiecare sistem ar trebui construită din nou câte o versiune la fiecare actualizare, asta costă bani, iar aplicațiile pentru dispozitivele Apple se pot construi doar pe echipamente Apple. Asemenea versiuni nu ar aduce niciun avantaj la performanță, la securitate sau în alt fel, mai degrabă contrariul: ar aduce o povară în plus, pentru că fiecare ar trebui să includă propriul server web. Originalul se află doar la layerling.com. **Nu descărca și nu rula un program de instalare „layerling”, pentru niciun sistem, de pe alt site:** nu provine de la layerling și poate conține malware. Ca să fii în siguranță, ia layerling întotdeauna numai de la layerling.com. Pentru a-ți rula propria copie există o pornire rapidă pentru Windows și o imagine Docker.
+
+Mai mult: [Instalarea ca aplicație](chapter:offline-and-install#installing-as-an-app) și [Rularea pe cont propriu](chapter:offline-and-install#running-it-yourself)
+
+### Funcționează layerling fără internet?
+
+Da, după prima vizită pornește fără rețea, cel mai bine instalat ca aplicație. Un singur lucru se încarcă abia când este nevoie de el prima dată: nucleul CAD, pentru prima exportare STEP, cam 22 MB.
+
+Mai mult: [Instalarea ca aplicație](chapter:offline-and-install#installing-as-an-app)
+
+### Cum primesc o actualizare?
+
+Singură. O pagină deschisă observă o versiune nouă și afișează un card cu noutățile; {{ui:newVersion.reload}} salvează mai întâi proiectul deschis și apoi încarcă versiunea nouă. Și pagina de start arată o versiune mai nouă.
+
+Mai mult: [Actualizări](chapter:offline-and-install#updates)
+
+### Ce browsere și tablete funcționează?
+
+Chrome, Edge, Firefox și Safari, pe calculator, tabletă sau telefon; vederea 3D are nevoie de WebGL. Câteva lucruri le pot face doar Chrome și Edge: scrierea în propriile fișiere și dosare, dosarul de copii de siguranță și deschiderea fișierelor .lyl cu dublu clic. Pe tabletă, degetul face ce face butonul stâng al mouse-ului. Brave poate scrie și el în propriile fișiere și în dosarul de copii de siguranță, după ce deschizi `brave://flags`, setezi **File System Access API** pe Enabled și repornești Brave; acolo este dezactivat de la început.
+
+Mai mult: [Degete și stylus](chapter:tablet-and-touch#fingers-and-a-stylus)
+
+### De ce bara mea de vizualizare este pe două coloane?
+
+Pentru că vederea 3D nu este destul de înaltă pentru ea pe o singură coloană; pe două, niciunul dintre butoane nu ajunge sub marginea de jos. Comenzile mai mari ({{ui:workspace.toolbarSize}}) cer mai multă înălțime: pe o singură coloană, bara are nevoie de o fereastră de browser înaltă de circa 1030 px cu comenzi medii și de circa 1430 px cu comenzi mari. Cu {{ui:workspace.measureBar}} activat, bara are cu trei butoane mai puțin și rămâne pe o coloană de la circa 920 px cu comenzi medii și de la circa 1270 px cu comenzi mari.
+
+Mai mult: [Bara de vizualizare](chapter:view-and-workplane#the-view-bar)
+
+### Mouse-ul meu 3D nu este recunoscut sau se mișcă în sens greșit. Ce pot face?
+
+În Chrome sau Edge, deschide setările și, la {{ui:workspace.controls}}, fă clic pe {{ui:workspace.spaceMouseConnect}}, apoi alege dispozitivul; asta este necesar o singură dată. Browserul găsește unele mouse-uri 3D și ca dispozitiv de joc: layerling preia atunci un astfel de mouse îndată ce miști capacul, fără acel clic. O direcție care se simte inversată o bifezi sub buton; cele două sensuri își păstrează separat direcțiile bifate. Butoanele suplimentare ale mouse-ului nu sunt folosite.
+
+Mai mult: [Deplasarea prin scenă](chapter:view-and-workplane#moving-around)
+
+### Un clic pe Sus la cubul de vizualizare rotește tot proiectul meu. De ce?
+
+Sus rotește întotdeauna vederea astfel încât partea din față a platformei să fie jos. Dacă te uitai din spate sau dintr-o parte, proiectul se rotește ca să ajungă acolo. Ca să păstrezi vederea rotită așa cum este, deschide setările și, la {{ui:workspace.appearance}}, activează {{ui:workspace.viewCubeKeepsTurn}}: Sus și Jos, precum și tastele [[5]] și [[6]], privesc atunci drept în jos sau în sus și păstrează rotația, rotunjită la cel mai apropiat sfert de tură.
+
+Mai mult: [Aspect: vederea](chapter:view-and-workplane#appearance-the-view)
+
+## IA
+
+### Care este cea mai simplă cale de a configura o IA?
+
+Dă unei IA care poate lucra pe calculatorul tău adresa `https://github.com/henmedia/layerling` și cere-i să configureze layerling cu serverul lui MCP pentru tine. Are nevoie de un program precum fila Code din aplicația Claude, Claude Code, Codex, Antigravity sau Grok Build. Pentru Windows și Mac, ghidul are și pașii unul câte unul.
+
+Mai mult: [Pas cu pas pentru începători](chapter:ai-with-mcp#step-by-step-for-beginners)
+
+### De ce nu poate IA să ajungă la layerling.com?
+
+Puntea dintre IA și editor există doar într-o copie de layerling care rulează pe propriul tău calculator. Pe layerling.com este mereu dezactivată, iar un chat din browser nu poate instala nimic. Deci IA are nevoie de layerling pornit local și de un program care vorbește MCP.
+
+Mai mult: [Configurarea](chapter:ai-with-mcp#setting-up)
+
+### Este aplicația instalată o copie locală?
+
+Nu, dacă ai instalat-o de la layerling.com: este în continuare layerling.com, într-o fereastră proprie, chiar dacă pornește și fără internet. O copie locală are un mic server care rulează pe calculatorul tău, iar IA vorbește cu editorul prin el folosind MCP; aplicația web nu are un astfel de server. După pornirea rapidă, propria ta copie rulează la `http://127.0.0.1:3000/`.
+
+Mai mult: [Configurarea](chapter:ai-with-mcp#setting-up)
+
+### Care IA funcționează și cât costă?
+
+Orice program care vorbește MCP; ghidul descrie Claude, Codex, Antigravity și Grok Build. Un chat de pe un site web sau dintr-o aplicație de telefon nu poate ajunge la layerling, fiindcă nu poate porni nimic pe calculatorul tău. layerling în sine nu costă nimic. Cât costă IA depinde de furnizorul ei: fila Code din aplicația Claude, de exemplu, face parte din planurile Claude cu plată.
+
+Mai mult: [Configurarea](chapter:ai-with-mcp#setting-up)
+
+### Gemini CLI nu mai funcționează – ce fac acum?
+
+Din iunie 2026, Google nu mai permite conturilor personale să folosească Gemini CLI. Alege în schimb Google Antigravity, aplicația sau instrumentul ei din linia de comandă `agy`: găsește singur skill-ul layerling în dosarul proiectului, iar serverul MCP se pune în configurația lui globală.
+
+Mai mult: [Antigravity](chapter:ai-with-mcp#antigravity)
+
+### Cum primește propria mea copie actualizări?
+
+Dacă o pornești cu scurtătura „Start layerling”, ea aduce de fiecare dată la pornire versiunea cea mai nouă, inclusiv serverul MCP. Dacă a fost pornită altfel, de exemplu de IA cu `npm run dev`, rămâne așa cum este: de acum înainte pornește-o cu scurtătura sau cere IA să actualizeze layerling (`git pull` și `npm install`) și pornește-o din nou. Repornește apoi clientul IA, ca să vadă instrumentele noi. Cât timp layerling încă rulează, scurtătura doar îl deschide din nou: închide mai întâi fereastra „layerling server”. Fereastra pe care o deschide scurtătura spune dacă s-a actualizat sau de ce a sărit peste actualizare, de exemplu pentru că fișierele din dosar au fost modificate. Ca să păstrezi versiunea așa cum este și să sari peste actualizare, creează un fișier gol numit no-update.txt în dosarul layerling; șterge-l ca să primești din nou actualizări. Nu ai nevoie de fișierul zip din notele de lansare.
+
+Mai mult: [Configurarea](chapter:ai-with-mcp#setting-up)
+
+### Ce date ajung la furnizorul IA?
+
+Ce citește IA: obiectele proiectului deschis și imaginile vederii pe care le face. Acestea ajung la furnizorul programului tău de IA, ca orice altceva scrii acolo. Puntea în sine rulează pe calculatorul tău, iar fără o IA nimic nu pleacă de pe el.
+
+Mai mult: [Ce poate face IA](chapter:ai-with-mcp#what-the-ai-can-do)
+
+## Memorie, viteză și istoric
+
+### De ce devine layerling lent cu STL-ul meu?
+
+Un STL este o plasă (mesh) de triunghiuri, iar una foarte mare încetinește editorul, consumă multă memorie și face salvarea lentă. layerling spune asta după import, de la 400.000 de triunghiuri într-o singură plasă sau un milion în tot proiectul. Simplifică mai întâi plasa, importă doar piesele de care ai nevoie sau construiește piesa din formele proprii ale layerling.
+
+Mai mult: [Plase mari](chapter:files-and-saving#large-meshes)
+
+### De ce lipsesc pași din istoricul meu?
+
+Două lucruri îl scurtează. Setarea {{ui:workspace.savedHistory}} păstrează 100 de pași per proiect, dacă nu o schimbi, iar cei mai vechi sunt eliminați. Și când un proiect este prea mare ca să fie salvat cu tot istoricul, layerling îl salvează cu jumătate din pași, apoi din nou cu jumătate, și te anunță. Proiectul în sine este întotdeauna salvat întreg.
+
+Mai mult: [Istoric salvat](chapter:view-and-workplane#saved-history)
+
+### Ce fac când spațiul de stocare al browserului este plin?
+
+Nu închide și nu reîncărca fila: cele mai noi modificări ale tale se află doar acolo. Păstrează mai întâi o copie cu exportul ca .lyl. Apoi fă loc: șterge pași în vederea istoricului, elimină proiectele de care nu mai ai nevoie sau fă-le copii de siguranță și șterge-le.
+
+Mai mult: [Proiectele tale, copia ta de siguranță](chapter:files-and-saving#your-designs-your-backup)
+
+### Proiectul nu se salvează, deși spațiul de stocare este aproape gol. Ce fac?
+
+Atunci spațiul de stocare al browserului pentru layerling.com este deteriorat: refuză orice scriere, deși există loc, și nici ștergerea proiectelor, nici o actualizare nu ajută. Păstrează mai întâi proiectele: pe acesta cu exportul ca .lyl, pe celelalte cu {{ui:dashboard.backupAll}} din pagina de start. Apoi șterge datele site-ului layerling.com din setările browserului (în Chrome la `chrome://settings/content/all`; asta acoperă și aplicația instalată), deschide din nou layerling și readu totul cu {{ui:dashboard.restoreBackup}}. Dacă mesajul revine, verifică cât spațiu liber a rămas pe disc. Mesajul roșu poate fi restrâns într-o bandă mică cu săgeata din dreapta sus și mutat de bara sa de titlu.
+
+Mai mult: [Proiectele tale, copia ta de siguranță](chapter:files-and-saving#your-designs-your-backup)
+
+### Cât de mare poate fi un proiect?
+
+Nu există un singur număr; depinde de locul unde este păstrat proiectul. În browser, limita o stabilește browserul, nu layerling: Chrome și Edge lasă un site să folosească până la 60 % din disc, de obicei mulți gigaocteți pentru toate proiectele tale la un loc. Un proiect, ca .lyl sau salvat dintr-o bucată, poate avea până la 512 MB împachetat și 1 GB despachetat, iar o singură plasă importată până la circa 3,3 milioane de triunghiuri. Cu stocare pe server, pe propriul tău server, 512 MB per proiect. Ceea ce face un proiect mare este mai ales istoricul lui, deoarece fiecare pas își păstrează plasele.
+
+Mai mult: [Copii de siguranță și transmitere](chapter:files-and-saving#backing-up-and-passing-on)
+
+### Proiectul meu este prea mare ca să se salveze. Ce fac?
+
+Istoricul și plasele lui ocupă împreună prea mult loc. layerling a încercat deja cu mai puțini pași de istoric înainte să spună asta. Șterge istoricul în vederea istoricului, simplifică cele mai grele plase importate sau salvează un .lyl doar cu starea curentă. Nota roșie despre asta din editor are butonul {{ui:historyView.delete}}, deci nu e nevoie să deschizi vederea istoricului pentru asta. Dacă mesajul spune că un obiect este prea mare, o singură plasă sau un fișier importat depășește ce poate conține un fișier de proiect: atunci istoricul nu este de vină, iar singurul ajutor este simplificarea acelei plase sau scoaterea obiectului.
+
+Mai mult: [Copii de siguranță și transmitere](chapter:files-and-saving#backing-up-and-passing-on) și [Simplificarea unei plase importate](chapter:files-and-saving#simplifying-an-imported-mesh)
+
+### Browserul a rămas fără memorie. Ce ajută?
+
+Se întâmplă cu plase de milioane de triunghiuri, unde un pas are nevoie de mai multă memorie decât primește o filă de browser. Redu triunghiurile plaselor importate cu {{ui:editor.tool.simplify}}, închide alte file și încearcă din nou. Un istoric mai scurt ajută și el, când se întâmplă la salvare. Nota roșie din editor oferă {{ui:historyView.delete}} pentru asta.
+
+Mai mult: [Plase mari](chapter:files-and-saving#large-meshes)
+
+### Un proiect se deschide foarte încet sau deloc. Ce pot face?
+
+De obicei istoricul lui de pași de anulare a crescut foarte mult. {{ui:dashboard.openWithoutHistory}} din meniul proiectului, în pagina de start, citește doar starea curentă; șterge definitiv pașii anteriori, așa că fă mai întâi o copie de siguranță a proiectului, dacă vrei să-i păstrezi. O versiune anterioară din copiile de siguranță se deschide ca proiect nou.
+
+Mai mult: [Copii de siguranță și transmitere](chapter:files-and-saving#backing-up-and-passing-on)
+
+### layerling se sacadează. Ce setări ajută?
+
+{{ui:workspace.fastMode}} din setări dezactivează umbrele, liniile de muchii de pe toate corpurile și inerția camerei și desenează vederea doar la rezoluția ecranului. Verifică dacă browserul folosește placa video: `chrome://gpu` sau `edge://gpu` ar trebui să spună „Hardware accelerated” lângă WebGL. Plasele mari importate sunt cealaltă cauză frecventă.
+
+Mai mult: [Când layerling pare lent](chapter:view-and-workplane#when-layerling-feels-slow)
+
+### Editorul stă pe loc sau calculează mult timp. Aștept sau reîncarc?
+
+Așteaptă mai întâi. Tăierile, grupurile și lucrul cu muchiile se calculează în fundal, iar {{ui:status.computing}} apare cât timp rulează; lucrările lungi, cum ar fi scobirea, se opresc singure cu un mesaj și nu modifică nimic. Dacă nucleul CAD a trebuit repornit, mesajul spune asta și nu este nevoie de reîncărcare. Reîncărcarea este sigură, deoarece fiecare modificare se salvează singură, cu o excepție: cât timp apare notificarea roșie {{ui:notice.designNotSavedTitle}}, exportă mai întâi un .lyl.
+
+Mai mult: [Când layerling pare lent](chapter:view-and-workplane#when-layerling-feels-slow)
+
+### Vederea 3D rămâne goală sau un mesaj spune că nu a putut porni. Ce fac?
+
+Browserul nu a putut porni WebGL, care desenează vederea 3D. Cauza se află în browser sau în driverul plăcii video, nu în proiectul tău, iar proiectele tale stocate nu sunt șterse. Închide alte file cu conținut 3D și repornește browserul, activează accelerarea hardware, permite WebGL dacă o setare de confidențialitate sau o extensie îl blochează și actualizează browserul și driverul plăcii video. Alt browser este un test rapid.
+
+Mai mult: [Când layerling pare lent](chapter:view-and-workplane#when-layerling-feels-slow)
+
+## Modele importate
+
+### „Simplificare plasă” sau „Fă exact”: care dintre ele?
+
+{{ui:editor.tool.simplify}} păstrează o parte din triunghiuri, deci un model greu devine mai ușor; rămâne o plasă. {{ui:editor.tool.makeExact}} reconstruiește un model făcut din plane, cilindri, conuri și sfere ca un corp CAD real, astfel încât rotunjirile și teșiturile urmează muchii curate, iar o exportare STEP conține fețe reale. Acceptă până la 400.000 de triunghiuri; o figurină sau o scanare rămâne plasă. Pentru o piesă tehnică mare: simplifică mai întâi, cu {{ui:simplify.keepEdges}} activat, apoi fă-o exactă.
+
+Mai mult: [Simplificarea unei plase importate](chapter:files-and-saving#simplifying-an-imported-mesh) și [Transformarea unei plase importate în corp exact](chapter:files-and-saving#making-an-imported-mesh-exact)
+
+### De ce eșuează o tăiere sau de ce plasa mea „nu este etanșă”?
+
+Un corp poate fi tăiat doar dacă suprafața lui este închisă. Dacă o plasă importată are goluri, layerling numește piesa și numărul de muchii deschise și o lasă deoparte. Găurile mici le închide singur; cele mai mari trebuie reparate în programul din care provine modelul sau într-un instrument de reparare a plaselor. Verificarea la printare arată care corp este deschis.
+
+Mai mult: [Verificarea printării](chapter:printing#checking-the-print)
+
+### Cum import corect un SVG?
+
+Un SVG intră ca un corp de schiță, înalt de 4 mm, iar punctele lui pot fi modificate în modul schiță. Scrie lățimea în milimetri în fereastra de import înainte de a importa; fără un număr, își păstrează propria dimensiune. Conturile care se intersectează cu ele însele nu pot deveni un corp solid, sunt lăsate deoparte și numărate: unește piesele care se suprapun și închide conturile în programul de desen, apoi importă din nou. Conturile care nu se construiesc într-un corp exact aduc SVG-ul ca plasă, iar editorul spune asta: o plasă nu are setări de umplere și nici {{ui:nameTag.makeLayers}}.
+
+Mai mult: [Importul](chapter:files-and-saving#importing)
+
+### Cum obțin conturul sau silueta unui SVG în mai multe culori?
+
+Un SVG în mai multe culori intră ca un corp pentru fiecare culoare, deci umplerea lui nu poate fi setată pentru toate odată. Selectează toate piesele lui și fă clic pe {{ui:camera.sketchFromOutline}} în bara de vizualizare: conturul lor unit, văzut de sus, devine o schiță nouă, iar {{ui:sketch.finishSketch}} o face corp. În proprietățile ei, {{ui:prop.sketchSilhouette}} lasă găurile deoparte, iar {{ui:prop.sketchFill}} {{ui:prop.sketchFill.outside}} o transformă într-o linie exterioară. Piesele colorate rămân așa cum sunt.
+
+Mai mult: [Umplere și siluetă](chapter:sketches#fill-and-silhouette)
+
+### Cum fac plin un model importat gol pe dinăuntru?
+
+Un model exportat cu perete și interior gol are două suprafețe: învelișul exterior și cel interior. Selectează-l și fă clic pe {{ui:inspector.separateParts}} (se găsește și în meniul de la clic dreapta): învelișul interior devine un corp separat. Selectează-l și șterge-l, iar învelișul exterior rămâne ca un corp plin. Nu este nevoie de nicio tăietură.
+
+Mai mult: [Separarea pieselor](chapter:solids-and-holes#separarea-pieselor)
+
+## Rotunjiri și teșituri
+
+### Cum rotunjesc colțurile unei cutii sau ale unei plăci?
+
+Pentru o piesă nouă, ia {{ui:shape.roundedBox}} din {{ui:library.section.basic}} în loc de {{ui:shape.box}}. {{ui:prop.cornerFillet}} din proprietățile ei, sau punctul de pe model, stabilește raza celor patru colțuri verticale, iar ele rămân rotunde când schimbi dimensiunea. {{ui:prop.topBottomFillet}} rotunjește și muchiile de sus și de jos; las-o pe 0 pentru o placă plată. Pe un corp care există deja, selectează-l, fă clic pe {{ui:editor.tool.fillet}}, apoi pe {{ui:edge.verticalEdges}}, stabilește dimensiunea și fă clic pe {{ui:edge.apply}}.
+
+Mai mult: [Teșirea și rotunjirea muchiilor](chapter:edges-and-hollowing#chamfering-and-filleting-edges)
+
+### De ce nu se poate aplica o rotunjire?
+
+De obicei este prea mare pentru acel loc: ar intra în fețele vecine sau muchia se curbează mai strâns decât raza. Un milimetru sau doi mai puțin ajută adesea, iar la unghiuri ascuțite o rotunjire are nevoie de mai mult loc decât sugerează raza ei. Dacă muchiile nu pot fi rotunjite împreună, ia mai puține odată; muchia care încurcă este desenată în roșu. {{ui:edge.findLargest}} caută dimensiunea pentru tine.
+
+Pentru muchiile exterioare există și o cale ocolitoare: construiește o formă simplă cu același contur și aceeași dimensiune, cum ar fi o cutie sau o capsulă, teșește-o sau rotunjește-o, așază-o exact peste piesa ta, selectează-le pe amândouă și fă clic pe {{ui:editor.tool.intersect}}. Rămâne doar ce au ele în comun, deci piesa ta primește aceleași muchii. Aceasta poate doar să scoată material.
+
+Mai mult: [Teșirea și rotunjirea muchiilor](chapter:edges-and-hollowing#chamfering-and-filleting-edges)
+
+### De ce au dispărut rotunjirile mele după ce am schimbat schița?
+
+După {{ui:inspector.editSketch}}, corpul este construit din nou și are muchii noi. layerling pune din nou rotunjirile și teșiturile pe muchiile care se află unde se aflau cele vechi, atâta timp cât corpul are tot atâtea muchii ca înainte. Cu un colț în plus sau în minus, ele sunt lăsate deoparte, iar mesajul spune câte. Anularea aduce totul înapoi.
+
+Mai mult: [Transformarea ei în corp](chapter:sketches#making-a-body-from-it)
+
+### De ce nu pot alege unele muchii ale unui model importat?
+
+STL, OBJ și 3MF aduc doar triunghiuri, iar instrumentele pentru muchii lucrează pe plase de până la 4.000 de triunghiuri. {{ui:editor.tool.makeExact}} transformă o piesă tehnică într-un corp CAD real, la care o alezare are o margine rotundă unică pe care o rotunjire o poate urma. Un fișier STEP aduce geometrie exactă de la început.
+
+Mai mult: [Transformarea unei plase importate în corp exact](chapter:files-and-saving#making-an-imported-mesh-exact)
+
+### De ce sunt copiile unui model circular atât de departe una de alta?
+
+Un model circular rotește copiile în jurul unui centru, iar distanța piesei față de acest centru este raza. Dacă nu setezi un pivot de rotație, centrul este mijlocul plăcii. O piesă aflată departe de mijloc primește de aceea un cerc mare. Pentru un inel strâns setează {{ui:array.centerX}} și {{ui:array.centerY}} ale modelului la poziția piesei însăși sau fă clic pe o față a piesei cu {{ui:editor.tool.rotationPivot}} înainte de a deschide modelul.
+
+Mai mult: [Modele repetate: rând și cerc](chapter:select-and-arrange#modele-repetate-rand-si-cerc)
+
+## Grupuri, găuri și dimensiuni
+
+### De ce devin găurile ovale când întind un grup?
+
+Un grup redimensionat întinde tot ce conține, ca și cum ar fi desenat pe cauciuc. Alege {{ui:inspector.groupResizeKeepParts}} la {{ui:inspector.groupResize}} în setările grupului: piesele care străbat grupul se întind, iar găurile și piesele mici își păstrează dimensiunea și distanța față de latura mai apropiată.
+
+Mai mult: [Redimensionarea unui grup: păstrarea găurilor și a pieselor mici](chapter:solids-and-holes#resizing-a-group-keeping-holes-and-small-parts)
+
+### De ce cilindrul meu rămâne rotund când trag de o latură?
+
+Un cilindru are un singur diametru, deci orice mâner schimbă ambele laturi odată, indiferent dacă {{ui:inspector.keepProportions}} este activat sau nu. Pentru un oval, selectează cilindrul și fă clic pe {{ui:inspector.makeEllipse}} în proprietățile lui: devine o {{ui:shape.ellipse}}, același corp, a cărui lungime și lățime le stabilești apoi separat. Un cilindru cu teșitură, rotunjire sau perete, ori unul rotit sau grupat, nu poate fi schimbat astfel; pentru acestea ia {{ui:shape.ellipse}} de la început.
+
+Mai mult: [Setările formei](chapter:shapes#the-shape-s-settings)
+
+### De ce eșuează gruparea sau de ce rezultatul are goluri?
+
+Fie o piesă nu este închisă, lucru pe care mesajul îl numește, fie două piese aproape se ating fără să se atingă cu adevărat. Desparte grupul, aliniază exact piesele sau schimbă puțin o dimensiune ori o poziție și grupează din nou. Plasele foarte dense, peste limita pentru tăierea plaselor importate, nu sunt unite deloc.
+
+Mai mult: [Gruparea](chapter:solids-and-holes#grouping)
+
+### De ce a dispărut o piesă când am grupat-o?
+
+Într-un grup, găurile taie fiecare corp solid din el pe care îl ating. O piesă care aparține în interiorul unei găuri, de exemplu o bucșă într-o alezare, este tăiată și ea dacă grupezi totul într-un singur pas. Desfă din nou grupul cu [[Ctrl]]+[[Shift]]+[[G]], grupează mai întâi corpul cu găurile lui, apoi selectează acel grup împreună cu piesa și grupează din nou. Găurile primului grup taie atunci doar ce se află în el.
+
+Mai mult: [Gruparea](chapter:solids-and-holes#grouping)
+
+### De ce nu pot degrupa un grup?
+
+Grupul sau pachetul este blocat, ori forma sa este blocată (lacătul sau scutul din partea de sus a setărilor este aprins, iar lângă mânere apare un lacăt). Deblochează-l cu [[Ctrl]]+[[L]] (sau [[Ctrl]]+[[Shift]]+[[L]] pentru blocarea formei), ori fă clic pe lacăt sau scut în setări sau în lista de obiecte; apoi {{ui:editor.tool.ungroup}} ([[Ctrl]]+[[Shift]]+[[G]]) și {{ui:inspector.separateParts}} funcționează din nou.
+
+Mai mult: [Gruparea](chapter:solids-and-holes#grouping)
+
+### Cum schimb o piesă din interiorul unui grup?
+
+Selectează grupul și apasă [[E]] sau fă dublu clic pe el. Piesele stau atunci separat și pot fi modificate; la terminare, grupul este construit din nou. Rotunjirile și teșiturile aplicate întregului grup se pierd când acesta este reconstruit.
+
+Mai mult: [Editarea unui grup](chapter:solids-and-holes#editing-a-group)
+
+### Cum readuc o piesă dintr-o stare anterioară?
+
+Deschide vederea istoricului, mută cursorul la starea în care piesa mai exista, fă clic pe piesă și alege {{ui:historyView.bringBack}}. O copie ajunge în proiectul curent așa cum era și unde era, cu ora în nume.
+
+Mai mult: [Privire înapoi: vederea istoricului](chapter:select-and-arrange#looking-back-the-history-view)
+
+### Cum fac o gaură exact în mijlocul unui triunghi?
+
+{{ui:editor.tool.align}} centrează pe caseta din jurul unei forme. La un triunghi, mijlocul acelei casete nu este punctul aflat la aceeași distanță de toate trei colțurile, adică locul unde îi este locul unui ax sau unui șurub. Pentru un {{ui:shape.polygon}} cu trei laturi egale, centrează gaura cu {{ui:editor.tool.align}} de la stânga la dreapta și din față în spate, apoi mut-o cu {{ui:prop.length}} împărțit la 6 spre latura plată care merge de-a lungul {{ui:prop.width}}. Fă asta înainte să rotești triunghiul. Toate cele trei laturi sunt egale când {{ui:prop.length}} este {{ui:prop.width}} înmulțit cu 0,866: la o lățime de 30 mm, lungimea este de 25,98 mm, iar gaura se mută cu 4,33 mm.
+
+Mai mult: [Plasarea și ajustarea formelor](chapter:shapes#adding-a-shape)
+
+### Cât de înalt este un corp dintr-o schiță și cum schimb asta?
+
+Nu există un pas separat pentru ridicarea conturului. {{ui:sketch.extrude}} spune doar în ce se transformă conturul, iar {{ui:sketch.finishSketch}} construiește apoi corpul cu înălțimea de 10 mm. Selectează-l și schimbă {{ui:prop.height}} în proprietățile lui, ca la orice altă formă.
+
+Mai mult: [Transformarea ei în corp](chapter:sketches#making-a-body-from-it)
+
+### Cum obțin un chenar în jurul unui nume, ca o decalare în LightBurn?
+
+Selectează textul și fă clic pe {{ui:nameTag.makeLayers}} în partea de sus a setărilor lui: literele rămân deasupra, iar sub ele se află straturi mai late, în culori proprii. Stabilește cât depășește fiecare strat literele, scoate straturi cu **–**, bifează {{ui:nameTag.noHoles}} pentru un suport fără deschideri și adaugă un {{ui:nameTag.keyring}} dacă ai nevoie de unul. Pentru alte corpuri, {{ui:editor.tool.offset}} cu {{ui:offset.sideways}} bifat mărește doar conturul și păstrează înălțimea.
+
+Mai mult: [Straturi și etichete cu nume](chapter:text#layers-and-name-tags)
+
+### Cum obțin același spațiu între piesele mele?
+
+Selectează trei sau mai multe piese, apasă [[L]] ({{ui:editor.tool.align}}) și fă clic pe punctul mai lat cu o bară pe fiecare parte, lângă punctul din mijloc al unei linii. Spațiul dintre muchiile vecine este atunci același peste tot, chiar dacă piesele diferă ca dimensiune; prima și ultima rămân unde sunt. Dacă este selectată și caseta plată pe care stau și ea este mai lungă în acea direcție decât toate, și distanța până la marginile ei este aceeași. Pentru a repeta o piesă la o distanță pe care o scrii tu, folosește {{ui:editor.tool.array}}.
+
+Mai mult: [Goluri egale](chapter:select-and-arrange#equal-gaps)
+
+### Cum fac fundul unui corp scobit mai gros decât pereții lui?
+
+{{ui:editor.tool.hollow}} dă pereților și fundului aceeași grosime. Scobește mai întâi corpul, apoi selectează-l și deschide {{ui:faceTool.title}} din grupul {{ui:editor.section.mirrorPattern}}, fă clic pe interiorul fundului, alege {{ui:faceTool.direction.out}}, lasă {{ui:faceTool.inset}} la 0 și stabilește {{ui:faceTool.depth}} la grosimea suplimentară, de exemplu 2 mm pentru un fund de 4 mm sub pereți de 2 mm. Apoi fă clic pe {{ui:faceTool.apply}}. Dimensiunea exterioară rămâne neschimbată.
+
+Mai mult: [Împingerea unei fețe în afară sau înăuntru](chapter:select-and-arrange#pushing-a-face-out-or-in)
+
+## Printare și export
+
+### STL, 3MF, OBJ sau STEP: pe care să-l aleg?
+
+Pentru imprimantă, 3MF sau STL. 3MF păstrează fiecare corp ca piesă separată, cu numele și culoarea ei; STL este o singură plasă (mesh) într-o singură culoare. OBJ poartă și el culorile. STEP este pentru alte programe CAD: conține geometria exactă, cu rotunjiri și teșituri.
+
+Mai mult: [Exportul](chapter:files-and-saving#exporting)
+
+### Cum ajung culorile mele în slicer?
+
+Exportă 3MF. Fiecare corp își păstrează culoarea, iar un corp pictat în mai multe culori poartă vopseaua pe fețele sale. Bambu Studio și OrcaSlicer te întreabă la deschidere cum se asociază culorile cu filamentele tale. Fiecare corp intră pe filamentul culorii sale, pe care îl poți schimba în slicer; un corp cu mai multe culori are, în plus, fețele pictate cu filamentele lor, așa că OrcaSlicer și slicerele construite pe el preiau și aceste culori. Fereastra de export listează culorile sub {{ui:export.colors.title}}, numerotate în ordinea în care slicerul le face filamentele 1, 2, 3 …: dacă la printare culorile ies inversate, verifică ce filament a primit fiecare număr. Două culori care arată aproape la fel devin totuși două filamente; {{ui:export.colors.merge}} le face una singură.
+Orice alte două se pot uni sub {{ui:export.colors.combine}}: alege culoarea care dispare și pe cea în care se transformă. Asta elimină și o culoare pe care ai acoperit-o aproape peste tot, dar ale cărei ultime puncte rămase tot formau un filament separat.
+
+Dacă slicerul tău, de exemplu Creality Print, nu preia culorile corpurilor separate, selectează toate piesele, fă clic pe {{ui:editor.tool.group}}, activează {{ui:inspector.multicolor}} ([[Shift+M]]) și exportă din nou 3MF.
+
+Mai mult: [Pictarea în mai multe culori](chapter:shapes#painting-in-several-colours)
+
+### Piesele mele nu se potrivesc una în alta. Cât joc au nevoie?
+
+De obicei 0,2 până la 0,4 mm, în funcție de imprimantă. Testul de potrivire îl măsoară: printează placa mică cu șapte găuri, găsește cea mai strâmtă gaură în care știftul încă se rotește și introdu această valoare ca joc al imprimantei tale. Capacele, cozile de rândunică și filetele noi pornesc apoi de la ea.
+
+Mai mult: [Jocul imprimantei tale: testul de potrivire](chapter:printing#your-printer-s-play-the-fit-test)
+
+### De ce spune layerling că o piesă nu încape în imprimantă?
+
+Piesa iese peste marginea platformei sau este mai înaltă decât poate construi imprimanta aleasă. Este doar un avertisment și poate fi închis. Alege-ți imprimanta în setări sau taie o piesă prea mare cu {{ui:editor.tool.split}}.
+
+Mai mult: [Când ceva nu încape](chapter:printing#when-something-does-not-fit)
+
+### De ce se lasă în sus găurile din lateralul unei piese printate?
+
+O gaură așezată orizontal trebuie acoperită printr-un pod la partea de sus, iar filamentul se lasă acolo. O gaură cu vârf în partea de sus evită asta, fiindcă fiecare strat se sprijină pe cel de dedesubt. Pentru o singură gaură, adaugă forma {{ui:shape.teardrop}}, transform-o în gaură și grupeaz-o cu piesa. Pentru multe găuri, deschide {{ui:holePattern.title}} și alege {{ui:holePattern.form.teardrop}} la {{ui:holePattern.form}}.
+
+Mai mult: [Gaura în formă de picătură](chapter:threads-and-mechanics#teardrop-hole)
+
+## Despre layerling
+
+### Cum este construit layerling și cât costă?
+
+layerling este dezvoltat cu normă întreagă, în fiecare zi, împreună cu agenți AI. Un agent construiește o modificare, alți agenți o privesc independent, încearcă să găsească greșeli și o testează, apoi ea se întoarce la primul ca să fie corectată. Asta se repetă prin multe runde, iar fiecare rundă durează mult, pentru că fiecare pas este verificat temeinic înainte să iasă ceva. Modulele pe care alții le-au adus în layerling trec prin exact aceleași verificări, la fel și rapoartele și pull requests ale utilizatorilor: AI-ul lucrează la toate acestea.
+
+layerling este gratuit, nu cere cont și va rămâne gratuit. Dar a-l face nu este gratuit: agenții AI din spatele lui costă foarte mulți bani în fiecare lună, iar layerling este o muncă cu normă întreagă, care trebuie să aducă și un trai. O [mică donație](support:) ajută să se plătească toate acestea: munca AI-ului, serverul și timpul dezvoltatorului.
+
+Mai mult: [Rularea pe cont propriu](chapter:offline-and-install#running-it-yourself)
+
+### Este layerling gratuit și pot vinde ce proiectez cu el?
+
+layerling este software liber, sub licența AGPL-3.0, fără cont. Licența privește programul: cine modifică layerling și îl oferă altora printr-o rețea trebuie să ofere și codul sursă. Nu impune nicio condiție pentru modelele pe care le creezi. Fonturile și modelele pe care le imporți își păstrează propriile licențe.
+
+Dacă vrei să sprijini proiectul, o [mică donație](support:) ajută la costurile serverului și ale dezvoltării. Este voluntară și nimic din layerling nu depinde de ea.
+
+Mai mult: [Rularea pe cont propriu](chapter:offline-and-install#running-it-yourself)
+
+### Cum raportez o eroare sau cer o funcție?
+
+{{ui:editor.bugReport}} din subsol salvează un ZIP cu proiectul și un scurt text despre versiune și browser; nu conține nimic personal. Atașează-l pe forum sau în discuțiile de pe GitHub. Întrebările și dorințele sunt binevenite în ambele locuri.
+
+Mai mult: [Raportarea unei erori](chapter:files-and-saving#reporting-a-bug) și [Ajutor și feedback](chapter:offline-and-install#help-and-feedback)
+
+### De unde pot descărca logoul layerling?
+
+Simbolul, logoul cu nume pentru fundaluri deschise și închise și pictograma aplicației sunt disponibile ca SVG, PNG transparent și într-o singură arhivă ZIP pe [pagina cu logouri](/logos.html?lang=ro). Le poți folosi în videoclipuri, tutoriale, articole sau postări pe forumuri despre layerling.
+
+Mai mult: [Ajutor și feedback](chapter:offline-and-install#help-and-feedback)

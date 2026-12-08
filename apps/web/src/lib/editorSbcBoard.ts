@@ -15,7 +15,7 @@ import {
   type SbcSolidRole,
 } from "@/lib/sbcBoards";
 import { makeShapeFromAsset, toolbarShapeAssets } from "@/lib/shapeCatalog";
-import { canonicalizeShape } from "@/lib/workplaneShapes";
+import { canonicalizeShape, mirrorSign } from "@/lib/workplaneShapes";
 import type { ShapeKind, WorkplaneShape } from "@/types/layerling";
 
 /** The parts' colours: metal connectors, black headers and buttons, dark chips, silver shields, dark openings, gold pins. */
@@ -181,7 +181,10 @@ export async function regeneratedSbcBoardShape(old: WorkplaneShape, settings: Sb
       THREE.MathUtils.degToRad(old.rotationZ ?? 0),
       "XYZ",
     ));
-    const shift = before.anchor.clone().sub(after.anchor).applyQuaternion(turn);
+    const shift = before.anchor.clone().sub(after.anchor)
+      // A mirrored one keeps its mirror, and the anchor's offset mirrors with it (Antigravity round 25).
+      .multiply(new THREE.Vector3(mirrorSign(old.mirrorX), mirrorSign(old.mirrorY), mirrorSign(old.mirrorZ)))
+      .applyQuaternion(turn);
     const middleHeight = (old.elevation ?? 0) + before.height / 2 + shift.y;
     place = { x: old.x + shift.x, z: old.z + shift.z, elevation: middleHeight - after.height / 2 };
   }
@@ -193,8 +196,13 @@ export async function regeneratedSbcBoardShape(old: WorkplaneShape, settings: Sb
     rotation: old.rotation,
     rotationX: old.rotationX,
     rotationZ: old.rotationZ,
+    mirrorX: old.mirrorX,
+    mirrorY: old.mirrorY,
+    mirrorZ: old.mirrorZ,
     hole: old.hole,
     locked: old.locked,
     hidden: old.hidden,
+    pinnedSizes: old.pinnedSizes,
+    pinnedSelections: old.pinnedSelections,
   });
 }

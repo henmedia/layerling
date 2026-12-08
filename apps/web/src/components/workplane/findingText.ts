@@ -1,5 +1,5 @@
-import { formatClearanceLength } from "@/components/workplane/ClearancePanel";
-import { formatPrintCheckArea } from "@/components/workplane/PrintCheckPanel";
+import { formatClearanceLength } from "@/components/workplane/checkResultPlaces";
+import { formatPrintCheckArea } from "@/components/workplane/checkResultPlaces";
 import { formatEstimateNumber } from "@/lib/editorBooleans";
 import type { Finding } from "@/lib/findings";
 import { t } from "@/lib/i18n";
