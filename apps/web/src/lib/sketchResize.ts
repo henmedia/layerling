@@ -100,13 +100,26 @@ function mappedSketchProfile(
   };
 }
 
-/** The sketch stretched about the middle of its points by `x` across and `z` along. */
-export function stretchedSketchProfile(profile: SketchProfile, x: number, z: number): SketchProfile {
+/** The midpoint of the sketch's points, about which `stretchedSketchProfile` scales it. */
+function sketchPointsMidpoint(profile: SketchProfile) {
   const xs = profile.points.map((point) => point.x);
   const zs = profile.points.map((point) => point.z);
-  const centerX = xs.length ? (Math.min(...xs) + Math.max(...xs)) / 2 : 0;
-  const centerZ = zs.length ? (Math.min(...zs) + Math.max(...zs)) / 2 : 0;
-  const map = (point: { x: number; z: number }) => ({ x: centerX + (point.x - centerX) * x, z: centerZ + (point.z - centerZ) * z });
+  return {
+    x: xs.length ? (Math.min(...xs) + Math.max(...xs)) / 2 : 0,
+    z: zs.length ? (Math.min(...zs) + Math.max(...zs)) / 2 : 0,
+  };
+}
+
+/** A point in the sketch moved by the same stretch `stretchedSketchProfile` applies. */
+export function stretchedSketchPoint(profile: SketchProfile, point: { x: number; z: number }, x: number, z: number) {
+  const center = sketchPointsMidpoint(profile);
+  return { x: center.x + (point.x - center.x) * x, z: center.z + (point.z - center.z) * z };
+}
+
+/** The sketch stretched about the middle of its points by `x` across and `z` along. */
+export function stretchedSketchProfile(profile: SketchProfile, x: number, z: number): SketchProfile {
+  const center = sketchPointsMidpoint(profile);
+  const map = (point: { x: number; z: number }) => ({ x: center.x + (point.x - center.x) * x, z: center.z + (point.z - center.z) * z });
   return mappedSketchProfile(profile, map, x, z, profile.stroke ? { ...profile.stroke } : undefined);
 }
 

@@ -316,7 +316,7 @@ import { movedWithEditedOutline, placedLikeExisting, placeSketchShape, sketchBod
 import { notesWithSketchNotes, sketchNoteFrame, sketchNotesFromBody } from "@/lib/sketchNotes";
 import { useSketchNotes } from "@/lib/useSketchNotes";
 import { useEditorNotes } from "@/lib/useEditorNotes";
-import { separatesBySketch, sketchOutlineParts } from "@/lib/sketchOutlineParts";
+import { separatesBySketch, sketchPartAxes, sketchPartsForBody } from "@/lib/sketchOutlineParts";
 import { sketchOutlineBounds } from "@/lib/sketchKeyring";
 import { meshSlicePath, planeCutsPoints } from "@/lib/sketchSlice";
 import { projectedEdgesPath } from "@/lib/sketchEdges";
@@ -2970,18 +2970,14 @@ function separateArchPartPieces(shape: WorkplaneShape) {
  */
 async function separateSketchBodyParts(baked: WorkplaneShape) {
   const shape = sketchPoseOf(baked);
-  const profiles = shape.sketchProfile ? sketchOutlineParts(shape.sketchProfile) : [];
-  if (profiles.length < 2) return [];
-  const quaternion = quaternionForShape(shape);
-  const xAxis = new THREE.Vector3(1, 0, 0).applyQuaternion(quaternion);
-  const zAxis = new THREE.Vector3(0, 0, 1).applyQuaternion(quaternion);
-  const axes = { x: [xAxis.x, xAxis.y, xAxis.z] as const, z: [zAxis.x, zAxis.y, zAxis.z] as const };
-  const anchor = sketchBodyAnchor(shape);
+  const plan = sketchPartsForBody(shape);
+  if (!plan) return [];
+  const axes = sketchPartAxes(shape);
   const parts: WorkplaneShape[] = [];
-  for (const [index, profile] of profiles.entries()) {
+  for (const [index, profile] of plan.profiles.entries()) {
     const extrusion = await cadShapeFromSketchProfile(profile, shape.height, shape);
     const placed = placedLikeExisting(extrusion, shape);
-    const part = movedWithEditedOutline(placed, shape, anchor, { x: extrusion.x, z: extrusion.z }, axes);
+    const part = movedWithEditedOutline(placed, shape, plan.anchor, { x: extrusion.x, z: extrusion.z }, axes);
     parts.push(index === 0 ? part : canonicalizeShape({ ...part, id: createLocalId("sketch-extrusion") }));
   }
   return parts;
