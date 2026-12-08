@@ -22,6 +22,8 @@ export type ModelSplitPlane = {
    * where the count puts them.
    */
   others?: ModelSplitPlane[];
+  /** The planes stand where Split to fit puts them (splitFit.ts), so the view leaves out the arrow as for `others`, a single one too. */
+  fixed?: boolean;
 };
 
 /**

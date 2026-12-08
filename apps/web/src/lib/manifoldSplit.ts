@@ -1,5 +1,6 @@
 import type { ManifoldToplevel, Mat4 } from "manifold-3d";
 import { hasThickness } from "@/lib/manifoldSkin";
+import type { SplitFitDivider } from "@/lib/splitFit";
 import { BREAKAWAY_BASE, breakawayNubSize, breakawayNubSpan, breakawayPlateSize, breakawaySocketDiameter } from "@/lib/breakawayBase";
 import {
   connectorEndPlay,
@@ -244,7 +245,7 @@ export type SplitLip = { bore: SectionRing[]; width: number; depth: number };
  * hair either side of the plane. A connector needs both - a plane laid on a step's face meets one half wider than the
  * other, and only what they share is face against face.
  */
-export function splitCutFacePieces(runtime: ManifoldToplevel, positive: ManifoldSolid, negative: ManifoldSolid, frame: SplitPlaneFrame, position: number, created: Disposable[]) {
+export function splitCutFacePieces(runtime: ManifoldToplevel, positive: ManifoldSolid, negative: ManifoldSolid, frame: SplitPlaneFrame, position: number, created: Disposable[], dividers: readonly SplitFitDivider[] = []) {
   const toFrame = toSplitFrame(frame);
   // Each is listed as it is made, here and below, so a failure in the next step leaves none behind.
   const above = positive.transform(toFrame);
@@ -255,11 +256,60 @@ export function splitCutFacePieces(runtime: ManifoldToplevel, positive: Manifold
   created.push(upper);
   const lower = below.slice(position - SECTION_STEP);
   created.push(lower);
-  const face = runtime.CrossSection.intersection(upper, lower);
-  created.push(face);
+  const whole = runtime.CrossSection.intersection(upper, lower);
+  created.push(whole);
+  const face = withoutDividerStrips(runtime, whole, frame, position, dividers, created);
   const pieces = face.decompose();
   created.push(...pieces);
   return pieces.filter((piece) => piece.area() > 1e-6).map((piece) => piece.toPolygons() as SectionRing[]);
+}
+
+/** Half the width of the strip a divider takes off a cut face when its connectors need no clearance from it, in mm: enough to part the face. */
+const DIVIDER_HALF_WIDTH = SECTION_STEP / 2;
+
+/**
+ * A cut face with a strip taken off along each divider (splitFit.ts): where a crossing plane of Split to fit meets the
+ * face, `clear` either side of it. The face then comes apart into the pieces the crossing planes will leave of it, and
+ * each gets its connectors of its own, kept from the strip's edge as from any edge, so no peg stands where the next cut
+ * goes and no hole reaches the holes of the crossing cut. A divider parallel to the face does not meet it.
+ */
+function withoutDividerStrips(runtime: ManifoldToplevel, face: CrossSectionSolid, frame: SplitPlaneFrame, position: number, dividers: readonly SplitFitDivider[], created: Disposable[]) {
+  if (!dividers.length) return face;
+  const dot = (a: readonly number[], b: readonly number[]) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+  const bounds = face.bounds();
+  // How far from the frame's origin the face reaches: a strip as long as that either side of its foot crosses all of it.
+  const faceReach = Math.hypot(Math.max(Math.abs(bounds.min[0]), Math.abs(bounds.max[0])), Math.max(Math.abs(bounds.min[1]), Math.abs(bounds.max[1])));
+  const strips: [number, number][][] = [];
+  for (const divider of dividers) {
+    const length = Math.hypot(divider.normal[0], divider.normal[1], divider.normal[2]);
+    if (!(length > 0)) continue;
+    const normal = divider.normal.map((value) => value / length);
+    // The divider in the face's frame: (alongU, alongV) . (a, b) = target, a line across the face.
+    const alongU = dot(normal, frame.u);
+    const alongV = dot(normal, frame.v);
+    const across = Math.hypot(alongU, alongV);
+    if (across < 1e-9) continue;
+    const target = divider.position / length - position * dot(normal, frame.n);
+    const [du, dv] = [alongU / across, alongV / across];
+    const distance = target / across;
+    // The strip is as wide as the clearance either side of the line, measured in the face, where the divider meets it slanted.
+    const half = Math.max(DIVIDER_HALF_WIDTH, divider.clear / across);
+    const reach = faceReach + Math.abs(distance) + 10;
+    const [cu, cv] = [du * distance, dv * distance];
+    const [tu, tv] = [-dv, du];
+    strips.push([
+      [cu - tu * reach - du * half, cv - tv * reach - dv * half],
+      [cu + tu * reach - du * half, cv + tv * reach - dv * half],
+      [cu + tu * reach + du * half, cv + tv * reach + dv * half],
+      [cu - tu * reach + du * half, cv - tv * reach + dv * half],
+    ]);
+  }
+  if (!strips.length) return face;
+  const cutters = new runtime.CrossSection(strips, "NonZero");
+  created.push(cutters);
+  const parted = face.subtract(cutters);
+  created.push(parted);
+  return parted;
 }
 
 /** A round solid about the frame's z axis, from its profile: radius and height pairs, counter-clockwise. */
@@ -352,11 +402,12 @@ function halfWithinRoom(half: ManifoldSolid, normal: readonly [number, number, n
  * Where the connectors go on the cut face of these two halves (splitConnectors.ts), with those left out where a half is
  * too thin for its hole: a hole, a little wall beside it and a skin below its floor must lie in the half. A plug's peg
  * stands out of its half and needs only the face. With `room` (a cut into several pieces) a half counts only as far as
- * its room reaches.
+ * its room reaches. With `dividers` (Split to fit, splitFit.ts) the face is parted where the crossing cuts will go, and
+ * the connectors keep clear of them.
  */
-export function planSplitConnectors(runtime: ManifoldToplevel, wholePositive: ManifoldSolid, wholeNegative: ManifoldSolid, normal: readonly [number, number, number], position: number, options: SplitConnectorOptions, created: Disposable[], room?: SplitConnectorRoom): SplitConnectorPlan {
+export function planSplitConnectors(runtime: ManifoldToplevel, wholePositive: ManifoldSolid, wholeNegative: ManifoldSolid, normal: readonly [number, number, number], position: number, options: SplitConnectorOptions, created: Disposable[], room?: SplitConnectorRoom, dividers?: readonly SplitFitDivider[]): SplitConnectorPlan {
   const frame = splitPlaneFrame(normal);
-  const pieces = splitCutFacePieces(runtime, wholePositive, wholeNegative, frame, position, created);
+  const pieces = splitCutFacePieces(runtime, wholePositive, wholeNegative, frame, position, created, dividers);
   const positive = room ? halfWithinRoom(wholePositive, normal, position, room.above, 1, created) : wholePositive;
   const negative = room ? halfWithinRoom(wholeNegative, normal, position, room.below, -1, created) : wholeNegative;
   if (options.kind === "dovetail") return planSplitDovetails(runtime, positive, frame, position, pieces, options, created);

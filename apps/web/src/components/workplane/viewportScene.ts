@@ -1341,8 +1341,9 @@ export function syncSplitPlane(state: ThreeState | null, plane: ModelSplitPlane 
   cross.renderOrder = 902;
   root.add(cross);
 
-  // Into more pieces the planes stand where the count puts them (Discussion #2244): no arrow to drag them by.
-  const evenly = Boolean(plane.others?.length);
+  // Into more pieces the planes stand where the count puts them (Discussion #2244), and to fit the printer where the plate
+  // puts them: no arrow to drag them by.
+  const evenly = Boolean(plane.fixed || plane.others?.length);
   const normalLength = Math.max(8, size * 0.18);
   const headLength = Math.max(2.5, normalLength * 0.18);
   // The arrow (Issue #2429): the orange of the other handles, with a light halo all round as the rotate arrows have, so it
