@@ -1,10 +1,29 @@
 import type { WorkplaneShape } from "@/types/layerling";
 import { importedShapeFromTriangleSoup } from "@/lib/stlImport";
-import { loadBrepWithOcct } from "@/lib/brepKernel";
+import { loadBrepWithOcct, occtKernel } from "@/lib/brepKernel";
 
 export async function importedShapeFromStep(fileName: string, buffer: ArrayBuffer): Promise<WorkplaneShape> {
   const brep = await loadBrepWithOcct();
+  // The read model, its turned and its moved copy - three whole B-reps of the file - go once the file is read: brepjs
+  // lets its shapes go only when the garbage collector finds them, which the kernel's own memory does not prompt
+  // (Antigravity round 24; the export does the same, lib/stepExport.ts). Only in a worker, which runs one job after
+  // another: on the page, the awaits below let other work make kernel shapes in between, and those would go too.
+  const occt = typeof window === "undefined" ? occtKernel() : null;
+  const mark = occt?.checkpoint();
+  try {
+    return await readStep(brep, fileName, buffer);
+  } finally {
+    if (occt && mark !== undefined && occtKernel() === occt) {
+      try {
+        occt.releaseSince(mark);
+      } catch {
+        // A kernel that broke during the read was dropped by the caller; the error that stopped it is the one to report.
+      }
+    }
+  }
+}
 
+async function readStep(brep: Awaited<ReturnType<typeof loadBrepWithOcct>>, fileName: string, buffer: ArrayBuffer): Promise<WorkplaneShape> {
   const imported = await brep.importSTEP(new Blob([buffer]));
   if (!imported.ok) {
     throw new Error(`Could not read STEP: ${String(imported.error.message ?? imported.error)}`);
