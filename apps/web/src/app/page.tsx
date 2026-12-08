@@ -5184,7 +5184,7 @@ function Dashboard({
         <a className="dashboard-brand" href="./" aria-label={t("brand.home")}>
           <img src={brandLogoSrc} alt="" />
           <span className="dashboard-brand-text">
-            <span className="dashboard-brand-name">layerling</span>
+            <span className="dashboard-brand-name">layerling<span className="brand-tld">.com</span></span>
             <span className="dashboard-tagline">{t("brand.tagline")}</span>
           </span>
         </a>

@@ -896,6 +896,13 @@ button {
   white-space: nowrap;
 }
 
+.brand-tld {
+  font-size: 0.62em;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: #c96a08;
+}
+
 .dashboard-brand .dashboard-tagline {
   overflow: hidden;
   color: #7a6650;
@@ -16029,6 +16036,10 @@ html[data-theme="dark"] .dashboard-confirm-dialog header button {
 html[data-theme="dark"] .dashboard-topbar .dashboard-brand,
 html[data-theme="dark"] .dashboard-brand-name {
   color: #f3ede3;
+}
+
+html[data-theme="dark"] .brand-tld {
+  color: #ff9e2c;
 }
 
 html[data-theme="dark"] .dashboard-brand .dashboard-tagline {

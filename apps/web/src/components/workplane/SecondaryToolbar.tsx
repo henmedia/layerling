@@ -2138,7 +2138,7 @@ export function SecondaryToolbar({
         <div className="toolbar-brand">
           <img src={brandLogoSrc} alt="Layerling" />
           <span className="toolbar-brand-text">
-            <span className="toolbar-brand-name">layerling</span>
+            <span className="toolbar-brand-name">layerling<span className="brand-tld">.com</span></span>
             <span className="toolbar-brand-tagline">{t("brand.tagline")}</span>
           </span>
         </div>

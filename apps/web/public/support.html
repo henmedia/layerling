@@ -41,6 +41,7 @@
       header a { color: inherit; text-decoration: none; }
       .brand { flex: 1; }
       .name { font-size: 21px; font-weight: 800; letter-spacing: -0.035em; }
+      .name .tld { font-size: 0.62em; font-weight: 800; letter-spacing: -0.02em; color: #c96a08; }
       .claim { color: var(--muted); font-size: 12px; font-weight: 600; }
       .lang { display: flex; gap: 4px; }
       .lang button {
@@ -116,6 +117,7 @@
           --accent: #f3a452;
           --accent-ink: #1b140d;
         }
+        :root:not([data-theme="light"]) .name .tld { color: #ff9e2c; }
       }
     </style>
   </head>
@@ -123,7 +125,7 @@
     <header>
       <a href="/"><img src="/assets/layerling/layerling-logo.svg" alt="" /></a>
       <a class="brand" href="/">
-        <div class="name">layerling</div>
+        <div class="name">layerling<span class="tld">.com</span></div>
         <div class="claim" data-k="claim">Easy 3D CAD for 3D printing</div>
       </a>
       <select class="lang" id="lang" aria-label="Language"></select>

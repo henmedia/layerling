@@ -41,6 +41,7 @@
       header a { color: inherit; text-decoration: none; }
       .brand { flex: 1; }
       .name { font-size: 21px; font-weight: 800; letter-spacing: -0.035em; }
+      .name .tld { font-size: 0.62em; font-weight: 800; letter-spacing: -0.02em; color: #c96a08; }
       .claim { color: var(--muted); font-size: 12px; font-weight: 600; }
       .lang {
         font: inherit; font-size: 13px; font-weight: 600;
@@ -169,6 +170,7 @@
           --accent: #f3a452;
           --accent-ink: #1b140d;
         }
+        :root:not([data-theme="light"]) .name .tld { color: #ff9e2c; }
       }
     </style>
   </head>
@@ -176,7 +178,7 @@
     <header>
       <a href="/"><img src="/assets/layerling/layerling-logo.svg" alt="" /></a>
       <a class="brand" href="/">
-        <div class="name">layerling</div>
+        <div class="name">layerling<span class="tld">.com</span></div>
         <div class="claim" data-k="claim">Easy 3D CAD for 3D printing</div>
       </a>
       <select class="lang" id="lang" aria-label="Language">
@@ -230,10 +232,10 @@
           </div>
           <div class="asset-body">
             <div class="asset-title" data-k="wmLightTitle">Wordmark (light backgrounds)</div>
-            <div class="asset-desc" data-k="wmLightDesc">Icon and dark “layerling” lettering on transparent background.</div>
+            <div class="asset-desc" data-k="wmLightDesc">Icon and dark “layerling.com” lettering on transparent background.</div>
             <div class="downloads">
               <a class="dl" href="/assets/layerling/layerling-wordmark-light.svg" download="layerling-wordmark-light.svg">SVG</a>
-              <a class="dl" href="/assets/layerling/layerling-wordmark-light.png" download="layerling-wordmark-light.png">PNG 1200 px</a>
+              <a class="dl" href="/assets/layerling/layerling-wordmark-light.png" download="layerling-wordmark-light.png">PNG 1460 px</a>
             </div>
           </div>
         </section>
@@ -244,10 +246,10 @@
           </div>
           <div class="asset-body">
             <div class="asset-title" data-k="wmDarkTitle">Wordmark (dark backgrounds)</div>
-            <div class="asset-desc" data-k="wmDarkDesc">Icon and light “layerling” lettering on transparent background.</div>
+            <div class="asset-desc" data-k="wmDarkDesc">Icon and light “layerling.com” lettering on transparent background.</div>
             <div class="downloads">
               <a class="dl" href="/assets/layerling/layerling-wordmark-dark.svg" download="layerling-wordmark-dark.svg">SVG</a>
-              <a class="dl" href="/assets/layerling/layerling-wordmark-dark.png" download="layerling-wordmark-dark.png">PNG 1200 px</a>
+              <a class="dl" href="/assets/layerling/layerling-wordmark-dark.png" download="layerling-wordmark-dark.png">PNG 1460 px</a>
             </div>
           </div>
         </section>
@@ -295,9 +297,9 @@
             appTitle: "App icon",
             appDesc: "Square tile with solid dark background for badges and app lists.",
             wmLightTitle: "Wordmark (light backgrounds)",
-            wmLightDesc: "Icon and dark \u201clayerling\u201d lettering on transparent background.",
+            wmLightDesc: "Icon and dark \u201clayerling.com\u201d lettering on transparent background.",
             wmDarkTitle: "Wordmark (dark backgrounds)",
-            wmDarkDesc: "Icon and light \u201clayerling\u201d lettering on transparent background.",
+            wmDarkDesc: "Icon and light \u201clayerling.com\u201d lettering on transparent background.",
             colorsHeading: "Brand colors",
             cTop: "Top layer",
             cMid: "Middle layer",
@@ -319,9 +321,9 @@
             appTitle: "App-Symbol",
             appDesc: "Quadratische Kachel mit dunklem Hintergrund f\u00fcr Listen und Badges.",
             wmLightTitle: "Wortmarke (heller Hintergrund)",
-            wmLightDesc: "Symbol und dunkler Schriftzug \u201elayerling\u201c auf transparentem Grund.",
+            wmLightDesc: "Symbol und dunkler Schriftzug \u201elayerling.com\u201c auf transparentem Grund.",
             wmDarkTitle: "Wortmarke (dunkler Hintergrund)",
-            wmDarkDesc: "Symbol und heller Schriftzug \u201elayerling\u201c auf transparentem Grund.",
+            wmDarkDesc: "Symbol und heller Schriftzug \u201elayerling.com\u201c auf transparentem Grund.",
             colorsHeading: "Markenfarben",
             cTop: "Obere Schicht",
             cMid: "Mittlere Schicht",

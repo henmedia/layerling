@@ -1,10 +1,10 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 80" width="300" height="80" role="img" aria-label="layerling">
-  <title>layerling</title>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 365 80" width="365" height="80" role="img" aria-label="layerling.com">
+  <title>layerling.com</title>
   <g transform="translate(8 8)">
     <rect x="18" y="10" width="28" height="13" rx="6.5" fill="#ffc93c"/>
     <rect x="13" y="25.5" width="38" height="13" rx="6.5" fill="#ff9e2c"/>
     <rect x="8" y="41" width="48" height="13" rx="6.5" fill="#ff5a47"/>
     <rect x="6" y="56.5" width="52" height="5" rx="2.5" fill="#4a2c07"/>
   </g>
-  <text x="84" y="55" fill="#fafaf9" font-family="'Avenir Next', Avenir, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="48" font-weight="800" letter-spacing="-1.6">layerling</text>
+  <text x="84" y="55" font-family="'Avenir Next', Avenir, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-weight="800" letter-spacing="-1.6"><tspan font-size="48" fill="#fafaf9">layerling</tspan><tspan font-size="26" font-weight="800" letter-spacing="-0.5" fill="#ff9e2c">.com</tspan></text>
 </svg>

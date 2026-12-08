@@ -39,19 +39,19 @@ if (rects.length === 0) {
   process.exit(1);
 }
 
-function buildWordmarkSvg(textColor) {
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 80" width="300" height="80" role="img" aria-label="layerling">
-  <title>layerling</title>
+function buildWordmarkSvg(textColor, tldColor) {
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 365 80" width="365" height="80" role="img" aria-label="layerling.com">
+  <title>layerling.com</title>
   <g transform="translate(8 8)">
     ${rects.join("\n    ")}
   </g>
-  <text x="84" y="55" fill="${textColor}" font-family="'Avenir Next', Avenir, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="48" font-weight="800" letter-spacing="-1.6">layerling</text>
+  <text x="84" y="55" font-family="'Avenir Next', Avenir, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-weight="800" letter-spacing="-1.6"><tspan font-size="48" fill="${textColor}">layerling</tspan><tspan font-size="26" font-weight="800" letter-spacing="-0.5" fill="${tldColor}">.com</tspan></text>
 </svg>
 `;
 }
 
-const wordmarkLightSvg = buildWordmarkSvg("#231a11");
-const wordmarkDarkSvg = buildWordmarkSvg("#fafaf9");
+const wordmarkLightSvg = buildWordmarkSvg("#231a11", "#c96a08");
+const wordmarkDarkSvg = buildWordmarkSvg("#fafaf9", "#ff9e2c");
 
 writeFileSync(join(assetsDir, "layerling-wordmark-light.svg"), wordmarkLightSvg, "utf8");
 writeFileSync(join(assetsDir, "layerling-wordmark-dark.svg"), wordmarkDarkSvg, "utf8");
@@ -117,20 +117,20 @@ function renderTransparentPng(svgContent, width, height, outPath) {
 
 renderTransparentPng(logoSvg, 512, 512, join(assetsDir, "layerling-logo-512.png"));
 renderTransparentPng(logoSvg, 1024, 1024, join(assetsDir, "layerling-logo-1024.png"));
-renderTransparentPng(wordmarkLightSvg, 1200, 320, join(assetsDir, "layerling-wordmark-light.png"));
-renderTransparentPng(wordmarkDarkSvg, 1200, 320, join(assetsDir, "layerling-wordmark-dark.png"));
+renderTransparentPng(wordmarkLightSvg, 1460, 320, join(assetsDir, "layerling-wordmark-light.png"));
+renderTransparentPng(wordmarkDarkSvg, 1460, 320, join(assetsDir, "layerling-wordmark-dark.png"));
 
-const readmeTxt = `layerling Brand Kit
-===================
+const readmeTxt = `layerling.com Brand Kit
+=======================
 
 Included files:
 - layerling-logo.svg            Icon mark (vector, transparent background)
 - layerling-logo-512.png        Icon mark (512x512 PNG, transparent)
 - layerling-logo-1024.png       Icon mark (1024x1024 PNG, transparent)
-- layerling-wordmark-light.svg  Icon + "layerling" for light backgrounds (vector)
-- layerling-wordmark-light.png  Icon + "layerling" for light backgrounds (1200x320 PNG)
-- layerling-wordmark-dark.svg   Icon + "layerling" for dark backgrounds (vector)
-- layerling-wordmark-dark.png   Icon + "layerling" for dark backgrounds (1200x320 PNG)
+- layerling-wordmark-light.svg  Icon + "layerling.com" for light backgrounds (vector)
+- layerling-wordmark-light.png  Icon + "layerling.com" for light backgrounds (1460x320 PNG)
+- layerling-wordmark-dark.svg   Icon + "layerling.com" for dark backgrounds (vector)
+- layerling-wordmark-dark.png   Icon + "layerling.com" for dark backgrounds (1460x320 PNG)
 - layerling-icon-512.png        App icon on solid dark tile (512x512 PNG)
 
 Brand colors:
@@ -138,8 +138,8 @@ Brand colors:
 - Middle layer (orange): #ff9e2c
 - Bottom layer (coral):  #ff5a47
 - Base (dark brown):     #4a2c07
-- Wordmark (light bg):   #231a11
-- Wordmark (dark bg):    #fafaf9
+- Wordmark (light bg):   #231a11 (.com accent: #c96a08)
+- Wordmark (dark bg):    #fafaf9 (.com accent: #ff9e2c)
 
 Usage:
 You are welcome to use these logos in articles, videos, tutorials, forum posts,
