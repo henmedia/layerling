@@ -242,6 +242,26 @@
   },
   {
     "topic": {
+      "de": "Formen und Werkzeuge",
+      "en": "Shapes and tools",
+      "ar": "الأشكال والأدوات"
+    },
+    "title": {
+      "de": "Einschraubdeckel: durchgehend offen als Gewindering",
+      "en": "Screw-in lid: open through as a threaded ring",
+      "ar": "الغطاء اللولبي الداخلي: مفتوح من الطرفين كحلقة لولبية"
+    },
+    "body": {
+      "de": "Mit „Durchgehend offen (Gewindering)“ geht das Loch im Zapfen durch die Platte. So schraubst du Rohrstücke aneinander, und das Rohr bleibt innen durchgehend offen.",
+      "en": "With Open through (threaded ring) the plug's hole goes on through the plate. Pieces of a tube then screw into each other, and the tube stays open all the way through.",
+      "ar": "مع خيار «مفتوح من الطرفين (حلقة لولبية)» يمتد ثقب السدادة عبر اللوحة، فتُربط قطع الأنبوب ببعضها ويبقى الأنبوب مفتوحًا من أوله إلى آخره."
+    },
+    "guide": {
+      "section": "lid"
+    }
+  },
+  {
+    "topic": {
       "de": "Wall-System",
       "en": "Wall-System",
       "ar": "Wall-System"
