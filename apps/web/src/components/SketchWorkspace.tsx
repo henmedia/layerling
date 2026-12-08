@@ -74,7 +74,7 @@ import { capturePointer } from "@/lib/pointerCapture";
 import { useMiddleClick } from "@/lib/middleClick";
 import { sketchBoardSize, sketchFarthestReach, sketchMinZoom, sketchPointerReach } from "@/lib/sketchBoard";
 import { arcPreviewPoints, arcThroughThreePoints, type SketchArcEnd } from "@/lib/sketchArc";
-import { constrainToAngle, sketchLineAngle, sketchPolarPoint, splitTypedLine } from "@/lib/sketchPolar";
+import { alignPointOnAxis, constrainToAngleWithAlignment, sketchLineAngle, sketchPolarPoint, splitTypedLine } from "@/lib/sketchPolar";
 import { canSplitSketchPoint } from "@/lib/sketchSmoothHandles";
 
 export type { SketchPrimitive } from "@/lib/sketchPrimitives";
@@ -1661,9 +1661,30 @@ export function SketchWorkspace({
   };
 
   // Shift while drawing turns the new line to the nearest 15°, horizontal and vertical among
-  // them (#194); dragging with Shift still keeps to one axis.
-  const constrainDrawing = (origin: { x: number; z: number }, point: { x: number; z: number }) =>
-    constrainToAngle(origin, point, 15, snapStep(snap));
+  // them (#194), and still snaps to the crossing with another sketch point's x or z unless Alt is held (#2526).
+  const constrainDrawing = (
+    origin: { x: number; z: number },
+    event: { clientX: number; clientY: number; altKey?: boolean },
+    fallbackPoint: { x: number; z: number },
+  ) => {
+    const raw = unsnappedPointFromEvent(event) ?? fallbackPoint;
+    const alignReach = event.altKey ? 0 : ALIGN_SNAP_PX * screenUnit;
+    return constrainToAngleWithAlignment(origin, raw, displayProfile.points, alignReach, 15, snapStep(snap), reach);
+  };
+
+  // Shift while dragging a single point keeps it on one axis and snaps along the free axis to another
+  // sketch point's x or z unless Alt is held (#2526).
+  const constrainPointDrag = (
+    origin: { x: number; z: number },
+    event: { clientX: number; clientY: number; altKey?: boolean },
+    point: { x: number; z: number },
+    ownPointId: string,
+  ) => {
+    const raw = unsnappedPointFromEvent(event) ?? point;
+    const alignReach = event.altKey ? 0 : ALIGN_SNAP_PX * screenUnit;
+    const targets = alignReach > 0 ? displayProfile.points.filter((entry) => entry.id !== ownPointId) : [];
+    return alignPointOnAxis(origin, point, raw, targets, alignReach, reach);
+  };
 
   const pointFromEvent = (event: { clientX: number; clientY: number; altKey?: boolean }) => {
     const local = unsnappedPointFromEvent(event);
@@ -1907,7 +1928,7 @@ export function SketchWorkspace({
     event.preventDefault();
     if (tool === "bezier") {
       capturePointer(event.currentTarget, event.pointerId);
-      const startPoint = event.shiftKey && activePoint ? constrainDrawing(activePoint, point) : point;
+      const startPoint = event.shiftKey && activePoint ? constrainDrawing(activePoint, event, point) : point;
       setPointerAction({ kind: "bezier", pointerId: event.pointerId, origin: startPoint, current: startPoint });
     } else if (tool === "select" || (tool === "erase" && onEraseMany)) {
       capturePointer(event.currentTarget, event.pointerId);
@@ -1917,9 +1938,9 @@ export function SketchWorkspace({
       pickArcPoint(point);
     } else if (tool === "line" || tool === "smooth" || tool === "measure") {
       const clickPoint = event.shiftKey && activePoint && ["line", "smooth"].includes(tool)
-        ? constrainDrawing(activePoint, point)
+        ? constrainDrawing(activePoint, event, point)
         : event.shiftKey && pendingMeasurementStart && tool === "measure"
-        ? constrainDrawing(pendingMeasurementStart, point)
+        ? constrainDrawing(pendingMeasurementStart, event, point)
         : point;
       onPlanePoint(clickPoint);
     }
@@ -1956,7 +1977,7 @@ export function SketchWorkspace({
         : !pointerAction && pendingMeasurementStart && tool === "measure"
         ? pendingMeasurementStart
         : null;
-    const hoverPoint = event.shiftKey && drawingOrigin && point ? constrainDrawing(drawingOrigin, point) : point;
+    const hoverPoint = event.shiftKey && drawingOrigin && point ? constrainDrawing(drawingOrigin, event, point) : point;
     setHover(hoverPoint);
     if (cruisePrimitive && !pointerAction) {
       setCruiseSpot(dropPointFromEvent(event));
@@ -1981,6 +2002,8 @@ export function SketchWorkspace({
         ? unsnappedPointFromEvent(event) ?? point
         : unsnapped && pointerAction.kind === "resize-selection" && pointerAction.grab
         ? resizePointerOnGrid(unsnapped, pointerAction.grab, snapStep(snap), reach.halfWidth, reach.halfDepth)
+        : event.shiftKey && pointerAction.kind === "move-point"
+        ? constrainPointDrag(pointerAction.origin, event, point, pointerAction.pointId)
         : event.shiftKey && lockOrigin ? constrainToAxis(lockOrigin, point) : point;
       // The frame centre and moving points of a moved selection snap to the ends, middles, centres and
       // crossings of the rest of the sketch (#1236, #2526). Shift keeps to an axis instead, Alt moves on the grid only.
@@ -2368,8 +2391,9 @@ export function SketchWorkspace({
 
   useEffect(() => {
     const syncShiftConstrain = (shiftKey: boolean) => {
-      if (!lastPointerRef.current) return;
-      const point = pointFromEvent(lastPointerRef.current);
+      const pointer = lastPointerRef.current;
+      if (!pointer) return;
+      const point = pointFromEvent(pointer);
       if (!point) return;
       if (!keyboardCursorRef.current) {
         const drawingOrigin =
@@ -2378,7 +2402,7 @@ export function SketchWorkspace({
             : !pointerAction && pendingMeasurementStart && tool === "measure"
             ? pendingMeasurementStart
             : null;
-        const hoverPoint = shiftKey && drawingOrigin ? constrainDrawing(drawingOrigin, point) : point;
+        const hoverPoint = shiftKey && drawingOrigin ? constrainDrawing(drawingOrigin, pointer, point) : point;
         setHover(hoverPoint);
       }
       if (pointerAction) {
@@ -2388,20 +2412,29 @@ export function SketchWorkspace({
         // A point pressed but not yet dragged stays where it is under Shift too (#1801).
         const pressedOnly = pointerAction.kind === "move-point" && !pointerAction.dragging;
         if (lockOrigin && !pressedOnly) {
-          setPointerAction((prev) => prev ? { ...prev, current: shiftKey ? constrainToAxis(lockOrigin, point) : point, ...(prev.kind === "move-selection" && shiftKey ? { snappedTarget: null } : {}) } : null);
+          const nextCurrent = shiftKey
+            ? (pointerAction.kind === "move-point"
+              ? constrainPointDrag(lockOrigin, pointer, point, pointerAction.pointId)
+              : constrainToAxis(lockOrigin, point))
+            : point;
+          setPointerAction((prev) => prev ? { ...prev, current: nextCurrent, ...(prev.kind === "move-selection" && shiftKey ? { snappedTarget: null } : {}) } : null);
         } else if (pointerAction.kind === "resize-selection") {
           setPointerAction((prev) => prev?.kind === "resize-selection" ? { ...prev, proportional: shiftKey } : prev);
         }
       }
     };
-    const syncAltModifier = (altKey: boolean) => {
+    const syncAltModifier = (altKey: boolean, shiftKey: boolean) => {
       if (pointerAction?.kind === "resize-selection") {
         setPointerAction((prev) => prev?.kind === "resize-selection" ? { ...prev, fromCenter: altKey } : prev);
       }
-      if (cruisePrimitive && lastPointerRef.current) {
+      if (lastPointerRef.current) {
         const nextPointer = { clientX: lastPointerRef.current.clientX, clientY: lastPointerRef.current.clientY, altKey };
         lastPointerRef.current = nextPointer;
-        setCruiseSpot(dropPointFromEvent(nextPointer));
+        if (cruisePrimitive) {
+          setCruiseSpot(dropPointFromEvent(nextPointer));
+        } else if (!pointerAction || pointerAction.kind === "move-point" || pointerAction.kind === "bezier") {
+          syncShiftConstrain(shiftKey);
+        }
       }
     };
 
@@ -2409,7 +2442,7 @@ export function SketchWorkspace({
       if (event.key === "Shift") {
         syncShiftConstrain(true);
       } else if (event.key === "Alt") {
-        syncAltModifier(true);
+        syncAltModifier(true, event.shiftKey);
       }
       const target = event.target;
       if (target instanceof HTMLElement && (target.isContentEditable || ["INPUT", "TEXTAREA", "SELECT"].includes(target.tagName))) return;
@@ -2528,7 +2561,7 @@ export function SketchWorkspace({
       if (event.key === "Shift") {
         syncShiftConstrain(false);
       } else if (event.key === "Alt") {
-        syncAltModifier(false);
+        syncAltModifier(false, event.shiftKey);
       }
     };
     window.addEventListener("keydown", handleKeyDown);
@@ -2538,7 +2571,7 @@ export function SketchWorkspace({
       window.removeEventListener("keyup", handleKeyUp);
     };
   // eslint-disable-next-line react-hooks/exhaustive-deps -- editSelectionByKey and pickArcPoint are rebuilt from sketch state, which is listed
-  }, [activePoint, arcPicks, cruisePrimitive, focusSelection, onAddArc, onMoveHandle, onPlanePoint, onSetPointMode, onSetPointsMode, onCurveSegment, onCurveSegments, onStraightenSegment, onStraightenSegments, selectedLines, selectedCornerIds, canCurveLines, canStraightenLines, onSelectTool, onTransformPoints, onUpdateImage, pendingMeasurementStart, pointerAction, profile, reach.halfDepth, reach.halfWidth, chooseSnap, resetView, selected, selectedHandle, snap, tool, typedLine, workspace.customSnapGrids, workspace.depth, workspace.gridMajorInterval, workspace.units, workspace.width, board.depth, board.width]);
+  }, [activePoint, arcPicks, cruisePrimitive, focusSelection, onAddArc, onMoveHandle, onPlanePoint, onSetPointMode, onSetPointsMode, onCurveSegment, onCurveSegments, onStraightenSegment, onStraightenSegments, selectedLines, selectedCornerIds, canCurveLines, canStraightenLines, onSelectTool, onTransformPoints, onUpdateImage, pendingMeasurementStart, pointerAction, profile, reach.halfDepth, reach.halfWidth, screenUnit, chooseSnap, resetView, selected, selectedHandle, snap, tool, typedLine, workspace.customSnapGrids, workspace.depth, workspace.gridMajorInterval, workspace.units, workspace.width, board.depth, board.width]);
 
   const beginEntityDrag = (event: ReactPointerEvent<SVGElement>, action: PointerAction) => {
     if (event.button !== 0) return;
