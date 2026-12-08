@@ -752,12 +752,23 @@ export type SplitConnectorTally = {
   tooSmall: number;
   /** Connectors left out where a half is thinner than the hole's depth and its floor. */
   tooThin: number;
+  /** The shallowest lip depth actually used (mm), when at least one lip was made shallower than set. */
+  lipDepth?: number;
 };
 
 export const NO_CONNECTORS: SplitConnectorTally = { placed: 0, faces: 0, tooSmall: 0, tooThin: 0 };
 
 export function addConnectorTallies(a: SplitConnectorTally, b: SplitConnectorTally): SplitConnectorTally {
-  return { placed: a.placed + b.placed, faces: a.faces + b.faces, tooSmall: a.tooSmall + b.tooSmall, tooThin: a.tooThin + b.tooThin };
+  const lipDepth = a.lipDepth !== undefined && b.lipDepth !== undefined
+    ? Math.min(a.lipDepth, b.lipDepth)
+    : a.lipDepth ?? b.lipDepth;
+  return {
+    placed: a.placed + b.placed,
+    faces: a.faces + b.faces,
+    tooSmall: a.tooSmall + b.tooSmall,
+    tooThin: a.tooThin + b.tooThin,
+    ...(lipDepth !== undefined ? { lipDepth } : {}),
+  };
 }
 
 /** The pieces of a cut face that have an outline, in a fixed order whatever order they came in: by where they lie. */

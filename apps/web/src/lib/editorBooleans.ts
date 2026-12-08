@@ -1373,9 +1373,12 @@ export function withConnectorsNote(message: string, kind: SplitConnectorKind, ta
       ? t(kind === "dovetail" ? "status.splitNoDovetailPieces" : kind === "lip" ? "status.splitNoLipPieces" : "status.splitNoConnectorsPieces")
       : t(kind === "dovetail" ? "status.splitNoDovetail" : kind === "lip" ? "status.splitNoLip" : "status.splitNoConnectors"))
     : kind === "lip"
-      ? (pieces
-        ? (count === 1 ? t("status.splitLipOnePieces") : t("status.splitLipManyPieces", { count }))
-        : (count === 1 ? t("status.splitLipOne") : t("status.splitLipMany", { count })))
+      ? (() => {
+        const base = pieces
+          ? (count === 1 ? t("status.splitLipOnePieces") : t("status.splitLipManyPieces", { count }))
+          : (count === 1 ? t("status.splitLipOne") : t("status.splitLipMany", { count }));
+        return tally.lipDepth !== undefined ? `${base} ${t("split.lipMadeShallower", { depth: tally.lipDepth.toFixed(1) })}` : base;
+      })()
     : kind === "dowels" && filament !== undefined
       ? (count === 1 ? t("status.splitFilamentOne", { length: formatFilamentLength(filament) }) : t("status.splitFilamentMany", { count, length: formatFilamentLength(filament) }))
     : kind === "dowels"

@@ -67,7 +67,7 @@ const kindButtons = (panel: HTMLElement) => [...panel.querySelectorAll<HTMLButto
 // The connectors' own fields: Pieces stands above them for every split (Discussion #2244).
 const fieldLabels = (panel: HTMLElement) => [...panel.querySelectorAll(".split-panel .range-property-name")].map((label) => label.textContent).filter((label) => label !== "Pieces");
 const summary = (panel: HTMLElement) => [...panel.querySelectorAll(".split-connector-summary span")].map((line) => line.textContent);
-const done = (tally: Partial<{ placed: number; faces: number; tooSmall: number; tooThin: number }>, holes = 0): SplitConnectorPreviewState => ({
+const done = (tally: Partial<{ placed: number; faces: number; tooSmall: number; tooThin: number; lipDepth?: number }>, holes = 0): SplitConnectorPreviewState => ({
   state: "done", tally: { placed: 0, faces: 1, tooSmall: 0, tooThin: 0, ...tally }, holes, points: [],
 });
 
@@ -199,6 +199,27 @@ describe("the Split panel's connectors", () => {
     const none = mount({ kind: "lip", lipWidth: 2 }, done({ placed: 0, faces: 1, tooSmall: 1 }));
     expect(text(none.panel)).not.toContain("0: half of the wall");
     expect(summary(none.panel)[0]).toContain("No lip fits");
+    act(() => root?.unmount());
+    // When the lip was made shallower to stay inside a narrowing wall, the panel reports the depth used.
+    const shallower = mount({ kind: "lip" }, done({ placed: 1, faces: 1, lipDepth: 4.8 }));
+    expect(summary(shallower.panel)).toEqual(["Room for 1 on the cut face.", "Made shallower to fit: 4.8 mm deep."]);
+    act(() => root?.unmount());
+    // When the cut face wall is thick enough but narrows too quickly behind it, the panel says so instead of claiming < 1.8 mm.
+    const noDepth = mount({ kind: "lip" }, done({ placed: 0, faces: 1, tooSmall: 0, tooThin: 1 }));
+    expect(summary(noDepth.panel)).toEqual(["No lip fits, so the parts will be split without. Behind the cut face the wall narrows too quickly or the half is too short for a recess."]);
+    act(() => root?.unmount());
+    // Mixed results (some placed + some tooThin, or tooSmall + tooThin) use the lip-specific tooThin sentence, not the dowel one.
+    const mixedPlaced = mount({ kind: "lip" }, done({ placed: 1, faces: 2, tooSmall: 0, tooThin: 1 }));
+    expect(summary(mixedPlaced.panel)).toEqual([
+      "Room for 1 on 2 cut faces.",
+      "1 left out where the wall narrows too quickly behind the cut face or the half is too short for a recess.",
+    ]);
+    act(() => root?.unmount());
+    const mixedNone = mount({ kind: "lip" }, done({ placed: 0, faces: 2, tooSmall: 1, tooThin: 1 }));
+    expect(summary(mixedNone.panel)).toEqual([
+      "No lip fits, so the parts will be split without. A lip needs a hollow cut face with a wall of about 1.8 mm round the opening; a narrower lip may fit.",
+      "1 left out where the wall narrows too quickly behind the cut face or the half is too short for a recess.",
+    ]);
   });
 
   it("says when the tongues were turned across or made smaller to fit (Discussion #2129)", () => {

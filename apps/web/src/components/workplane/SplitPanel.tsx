@@ -101,9 +101,10 @@ export function splitConnectorSummary(
   if (preview.state !== "done") return [];
   const { tally, holes } = preview;
   const dovetail = kind === "dovetail";
+  const lipNoDepth = kind === "lip" && tally.faces > 0 && tally.placed === 0 && tally.tooSmall === 0 && tally.tooThin > 0;
   const lines: string[] = [];
   if (tally.faces > 0 && tally.placed === 0) {
-    lines.push(t(dovetail ? "split.dovetailNoRoom" : kind === "lip" ? "split.lipNoRoom" : "split.connectorsNoRoom"));
+    lines.push(t(dovetail ? "split.dovetailNoRoom" : lipNoDepth ? "split.lipNoDepth" : kind === "lip" ? "split.lipNoRoom" : "split.connectorsNoRoom"));
     if (filamentTip && kind === "dowels") lines.push(t("split.dowelFilamentTip", { label: t("split.dowelFilament") }));
   } else if (tally.placed > 0) {
     lines.push(tally.faces === 1 ? t("split.connectorsFitOne", { count: tally.placed }) : t("split.connectorsFitMany", { count: tally.placed, faces: tally.faces }));
@@ -114,10 +115,13 @@ export function splitConnectorSummary(
     if (chosen && asSet && (chosen.dovetailWidth < asSet.dovetailWidth - 1e-6 || chosen.dovetailDepth < asSet.dovetailDepth - 1e-6)) {
       lines.push(t("split.dovetailMadeSmaller", { width: chosen.dovetailWidth.toFixed(1), depth: chosen.dovetailDepth.toFixed(1) }));
     }
+    if (kind === "lip" && tally.lipDepth !== undefined) {
+      lines.push(t("split.lipMadeShallower", { depth: tally.lipDepth.toFixed(1) }));
+    }
     if (tally.tooSmall === 1) lines.push(t(dovetail ? "split.dovetailTooSmallOne" : kind === "lip" ? "split.lipTooSmallOne" : "split.connectorsTooSmallOne"));
     else if (tally.tooSmall > 1) lines.push(t(dovetail ? "split.dovetailTooSmallMany" : kind === "lip" ? "split.lipTooSmallMany" : "split.connectorsTooSmallMany", { count: tally.tooSmall }));
   }
-  if (tally.tooThin > 0) lines.push(t("split.connectorsTooThin", { count: tally.tooThin }));
+  if (tally.tooThin > 0 && !lipNoDepth) lines.push(t(kind === "lip" ? "split.lipTooThin" : "split.connectorsTooThin", { count: tally.tooThin }));
   if (holes > 0) lines.push(t("split.connectorsHoles"));
   return lines;
 }

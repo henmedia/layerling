@@ -1,7 +1,7 @@
 import { pathToFileURL } from "node:url";
 import path from "node:path";
 import { beforeAll, describe, expect, it } from "vitest";
-import { buildGroupedShapeFromSelection, buildIntersectionShapeFromSelection, previewSplitConnectors, splitShapeByPlane } from "@/lib/editorBooleans";
+import { buildGroupedShapeFromSelection, buildIntersectionShapeFromSelection, previewSplitConnectors, splitShapeByPlane, withConnectorsNote } from "@/lib/editorBooleans";
 import { meshForShape, setManifoldAssetBase } from "@/lib/editorMeshCore";
 import { MAX_AUTO_LIP_WIDTH, SPLIT_CONNECTOR_DEFAULTS, lipWidthFor, normalizeSplitConnectorOptions } from "@/lib/splitConnectors";
 import type { WorkplaneShape } from "@/types/layerling";
@@ -146,10 +146,290 @@ describe("a tube split with a lip", () => {
     }
   });
 
-  it("leaves out a lip whose recess would go through a short half", async () => {
-    const result = await splitShapeByPlane(await tube(20, 12), { ...across, position: 36 }, lip);
+  it("makes a lip shallower on a short half, and leaves it out when even 2 mm would go through", async () => {
+    const shallow = await splitShapeByPlane(await tube(20, 12), { ...across, position: 36 }, lip);
+    if (!shallow.parts) throw new Error(shallow.error);
+    expect(shallow.connectors).toMatchObject({ placed: 1, tooThin: 0, lipDepth: 3.4 });
+    expect(shallow.parts[1].height).toBeCloseTo(36 + 3.4 - 0.3, 2);
+
+    const tooShort = await splitShapeByPlane(await tube(20, 12), { ...across, position: 38 }, lip);
+    if (!tooShort.parts) throw new Error(tooShort.error);
+    expect(tooShort.connectors).toMatchObject({ placed: 0, tooThin: 1 });
+  });
+
+  it("keeps a hollowed sphere intact when split above its middle, and reports the shallower depth", async () => {
+    // 80 mm hollow sphere with 4 mm wall (outer R=40, inner R=36, centre at y=40).
+    const built = await buildGroupedShapeFromSelection([
+      shape("outer", "sphere", 80, 80),
+      shape("bore", "sphere", 72, 72, { elevation: 4, hole: true }),
+    ], 400_000);
+    if (!built.group) throw new Error("no hollow sphere");
+
+    // First split below the middle (y=28): full depth fits.
+    const first = await splitShapeByPlane(built.group, { axis: "y", normal: [0, 1, 0], position: 28 }, lip);
+    if (!first.parts) throw new Error(first.error);
+    expect(first.connectors).toMatchObject({ placed: 1, faces: 1, tooSmall: 0, tooThin: 0 });
+    expect(first.connectors?.lipDepth).toBeUndefined();
+    expect([shells(first.parts[0]), shells(first.parts[1])]).toEqual([1, 1]);
+
+    // Second split on the upper part above the middle (y=56): prefers a sturdier >= 1.2 mm lip (>= 3 mm deep) over a thin 0.8 mm lip.
+    const second = await splitShapeByPlane(first.parts[0], { axis: "y", normal: [0, 1, 0], position: 56 }, lip);
+    if (!second.parts) throw new Error(second.error);
+    const [cap, middle] = second.parts;
+    expect(second.connectors).toMatchObject({ placed: 1, faces: 1, tooSmall: 0, tooThin: 0 });
+    expect(second.connectors?.lipDepth).toBeDefined();
+    expect(second.connectors!.lipDepth!).toBeGreaterThanOrEqual(3);
+    expect(second.connectors!.lipDepth!).toBeLessThan(4.2);
+    // Both halves stay one connected body each.
+    expect([shells(cap), shells(middle)]).toEqual([1, 1]);
+    // Put back together they share no material.
+    const shared = await buildIntersectionShapeFromSelection([cap, middle], 400_000);
+    expect(shared.group).toBeNull();
+    // Outer wall beside the recess stays at least 0.8 mm thick at the recess floor.
+    const recessDepth = second.connectors!.lipDepth!;
+    const [recessInner, recessOuter] = radii(cap, 56 + recessDepth);
+    expect(recessOuter - recessInner).toBeGreaterThanOrEqual(0.8 - 0.05);
+
+    // Preview reports the same shallower depth and a lip width of at least ~1.2 mm.
+    const preview = await previewSplitConnectors([first.parts[0]], { axis: "y", normal: [0, 1, 0], position: 56 }, lip);
+    expect(preview.tally).toEqual(second.connectors);
+    const lipRadii = preview.lips!.map((ring) => Math.max(...ring.map(([x, , z]) => Math.hypot(x, z)))).sort((a, b) => a - b);
+    expect(lipRadii[1] - lipRadii[0]).toBeGreaterThanOrEqual(1.18);
+    // Post-split status message mentions the shallower depth.
+    expect(withConnectorsNote("Split into 2.", "lip", second.connectors)).toContain(`${recessDepth.toFixed(1)} mm`);
+
+    // On a thinner 3 mm hollow sphere at y=56, >= 1.2 mm cannot reach 3 mm depth, so it falls back to thinner/shallower down to 2 mm.
+    const thinner = await buildGroupedShapeFromSelection([
+      shape("outer", "sphere", 80, 80),
+      shape("bore", "sphere", 74, 74, { elevation: 3, hole: true }),
+    ], 400_000);
+    const steep = await splitShapeByPlane(thinner.group!, { axis: "y", normal: [0, 1, 0], position: 56 }, lip);
+    if (!steep.parts) throw new Error(steep.error);
+    expect(steep.connectors).toMatchObject({ placed: 1, faces: 1, tooSmall: 0, tooThin: 0 });
+    expect(steep.connectors!.lipDepth!).toBeGreaterThanOrEqual(2);
+    expect(steep.connectors!.lipDepth!).toBeLessThan(3);
+    expect([shells(steep.parts[0]), shells(steep.parts[1])]).toEqual([1, 1]);
+  });
+
+  it("ignores through-openings (windows, round holes, slots, corner windows) instead of shrinking or dropping the lip", async () => {
+    // 4x4 mm box window through one wall at x=8, starting 1 mm or 2.5 mm above the cut face.
+    for (const startOffset of [1, 2.5]) {
+      const built = await buildGroupedShapeFromSelection([
+        shape("outer", "cylinder", 20, 40),
+        shape("bore", "cylinder", 12, 60, { elevation: -10, hole: true }),
+        shape("window", "box", 6, 4, { x: 8, depth: 4, elevation: 20 + startOffset, hole: true }),
+      ], 400_000);
+      const result = await splitShapeByPlane(built.group!, across, lip);
+      if (!result.parts) throw new Error(result.error);
+      expect([startOffset, result.connectors]).toEqual([startOffset, { placed: 1, faces: 1, tooSmall: 0, tooThin: 0 }]);
+      expect([startOffset, shells(result.parts[0]), shells(result.parts[1])]).toEqual([startOffset, 1, 1]);
+      const shared = await buildIntersectionShapeFromSelection(result.parts, 400_000);
+      expect(shared.group).toBeNull();
+    }
+
+    // Round transverse hole (cylinder along X through one wall).
+    const roundHole = await buildGroupedShapeFromSelection([
+      shape("outer", "cylinder", 20, 40),
+      shape("bore", "cylinder", 12, 60, { elevation: -10, hole: true }),
+      shape("port", "cylinder", 4, 8, { x: 8, elevation: 21, rotationZ: 90, hole: true }),
+    ], 400_000);
+    const roundRes = await splitShapeByPlane(roundHole.group!, across, lip);
+    if (!roundRes.parts) throw new Error(roundRes.error);
+    expect(roundRes.connectors).toEqual({ placed: 1, faces: 1, tooSmall: 0, tooThin: 0 });
+    expect([shells(roundRes.parts[0]), shells(roundRes.parts[1])]).toEqual([1, 1]);
+    expect((await buildIntersectionShapeFromSelection(roundRes.parts, 400_000)).group).toBeNull();
+
+    // Slot starting just above the cut face going all the way up.
+    const slotted = await buildGroupedShapeFromSelection([
+      shape("outer", "cylinder", 20, 40),
+      shape("bore", "cylinder", 12, 60, { elevation: -10, hole: true }),
+      shape("slot", "box", 6, 25, { x: 8, depth: 3, elevation: 20.5, hole: true }),
+    ], 400_000);
+    const slotRes = await splitShapeByPlane(slotted.group!, across, lip);
+    if (!slotRes.parts) throw new Error(slotRes.error);
+    expect(slotRes.connectors).toEqual({ placed: 1, faces: 1, tooSmall: 0, tooThin: 0 });
+    expect([shells(slotRes.parts[0]), shells(slotRes.parts[1])]).toEqual([1, 1]);
+    expect((await buildIntersectionShapeFromSelection(slotRes.parts, 400_000)).group).toBeNull();
+
+    // Square tube with a window right next to its corner.
+    const squareWin = await buildGroupedShapeFromSelection([
+      shape("outer", "box", 24, 40),
+      shape("bore", "box", 16, 60, { elevation: -10, hole: true }),
+      shape("window", "box", 6, 4, { x: 10, z: 6, depth: 4, elevation: 21.5, hole: true }),
+    ], 400_000);
+    const sqRes = await splitShapeByPlane(squareWin.group!, across, lip);
+    if (!sqRes.parts) throw new Error(sqRes.error);
+    expect(sqRes.connectors).toEqual({ placed: 1, faces: 1, tooSmall: 0, tooThin: 0 });
+    expect([shells(sqRes.parts[0]), shells(sqRes.parts[1])]).toEqual([1, 1]);
+    expect((await buildIntersectionShapeFromSelection(sqRes.parts, 400_000)).group).toBeNull();
+  });
+
+  it("ignores off-center windows, oblique round holes, and paired windows while still catching narrowing walls and grooves on open slices", async () => {
+    // Off-center parallel box windows (side walls not aimed at the bore center).
+    for (const win of [
+      shape("h", "box", 12, 4, { x: 8, z: 3, depth: 4, elevation: 22.5, hole: true }),
+      shape("h", "box", 14, 4, { x: 7, z: 2.5, depth: 4, elevation: 21, hole: true }),
+    ]) {
+      const built = await buildGroupedShapeFromSelection([
+        shape("outer", "cylinder", 20, 40),
+        shape("bore", "cylinder", 12, 60, { elevation: -10, hole: true }),
+        win,
+      ], 400_000);
+      const result = await splitShapeByPlane(built.group!, across, lip);
+      if (!result.parts) throw new Error(result.error);
+      expect(result.connectors).toEqual({ placed: 1, faces: 1, tooSmall: 0, tooThin: 0 });
+      expect([shells(result.parts[0]), shells(result.parts[1])]).toEqual([1, 1]);
+      expect((await buildIntersectionShapeFromSelection(result.parts, 400_000)).group).toBeNull();
+    }
+
+    // Obliquely drilled round hole (rotated 25 deg around Y in the horizontal plane).
+    const obliqueHole = await buildGroupedShapeFromSelection([
+      shape("outer", "cylinder", 20, 40),
+      shape("bore", "cylinder", 12, 60, { elevation: -10, hole: true }),
+      shape("oblique", "cylinder", 4, 16, { x: 7, z: 1.5, elevation: 21, rotation: 25, rotationZ: 90, hole: true }),
+    ], 400_000);
+    const obliqueRes = await splitShapeByPlane(obliqueHole.group!, across, lip);
+    if (!obliqueRes.parts) throw new Error(obliqueRes.error);
+    expect(obliqueRes.connectors).toEqual({ placed: 1, faces: 1, tooSmall: 0, tooThin: 0 });
+    expect([shells(obliqueRes.parts[0]), shells(obliqueRes.parts[1])]).toEqual([1, 1]);
+    expect((await buildIntersectionShapeFromSelection(obliqueRes.parts, 400_000)).group).toBeNull();
+
+    // Two windows side by side separated by a narrow pillar.
+    const twoWindows = await buildGroupedShapeFromSelection([
+      shape("outer", "cylinder", 20, 40),
+      shape("bore", "cylinder", 12, 60, { elevation: -10, hole: true }),
+      shape("w1", "box", 12, 4, { x: 8, z: -3, depth: 4, elevation: 21.5, hole: true }),
+      shape("w2", "box", 12, 4, { x: 8, z: 3, depth: 4, elevation: 21.5, hole: true }),
+    ], 400_000);
+    const twoRes = await splitShapeByPlane(twoWindows.group!, across, lip);
+    if (!twoRes.parts) throw new Error(twoRes.error);
+    expect(twoRes.connectors).toEqual({ placed: 1, faces: 1, tooSmall: 0, tooThin: 0 });
+    expect([shells(twoRes.parts[0]), shells(twoRes.parts[1])]).toEqual([1, 1]);
+    expect((await buildIntersectionShapeFromSelection(twoRes.parts, 400_000)).group).toBeNull();
+
+    // Hollow sphere cap WITH a window in the lip band must still shallow and never break through the outer wall.
+    const sphereWithWindow = await buildGroupedShapeFromSelection([
+      shape("outer", "sphere", 80, 80),
+      shape("bore", "sphere", 72, 72, { elevation: 4, hole: true }),
+      shape("win", "box", 16, 4, { x: 34, z: 4, depth: 4, elevation: 57, hole: true }),
+    ], 400_000);
+    const capRes = await splitShapeByPlane(sphereWithWindow.group!, { axis: "y", normal: [0, 1, 0], position: 56 }, lip);
+    if (!capRes.parts) throw new Error(capRes.error);
+    expect(capRes.connectors).toMatchObject({ placed: 1, faces: 1, tooSmall: 0, tooThin: 0 });
+    expect(capRes.connectors!.lipDepth).toBeDefined();
+    expect(capRes.connectors!.lipDepth!).toBeGreaterThanOrEqual(3);
+    expect(capRes.connectors!.lipDepth!).toBeLessThan(4.2);
+    expect([shells(capRes.parts[0]), shells(capRes.parts[1])]).toEqual([1, 1]);
+    expect((await buildIntersectionShapeFromSelection(capRes.parts, 400_000)).group).toBeNull();
+    const [capRecessIn, capRecessOut] = radii(capRes.parts[0], 56 + capRes.connectors!.lipDepth!);
+    expect(capRecessOut - capRecessIn).toBeGreaterThanOrEqual(0.8 - 0.05);
+
+    // Narrow 0.6 mm exterior groove at the same height as an open window must still shallow the lip.
+    const grooveRing = await buildGroupedShapeFromSelection([
+      shape("gOuter", "cylinder", 22, 0.6, { elevation: 24.2 }),
+      shape("gInner", "cylinder", 14, 2, { elevation: 23.5, hole: true }),
+    ], 400_000);
+    const grooveAndWindow = await buildGroupedShapeFromSelection([
+      shape("outer", "cylinder", 20, 40),
+      shape("bore", "cylinder", 12, 60, { elevation: -10, hole: true }),
+      shape("win", "box", 12, 4, { x: 8, z: 3, depth: 4, elevation: 22.5, hole: true }),
+      { ...grooveRing.group!, hole: true },
+    ], 400_000);
+    const gwRes = await splitShapeByPlane(grooveAndWindow.group!, across, lip);
+    if (!gwRes.parts) throw new Error(gwRes.error);
+    expect(gwRes.connectors).toMatchObject({ placed: 1, faces: 1, tooSmall: 0, tooThin: 0 });
+    expect(gwRes.connectors!.lipDepth!).toBeLessThanOrEqual(3.6);
+    expect([shells(gwRes.parts[0]), shells(gwRes.parts[1])]).toEqual([1, 1]);
+
+    // Short half (roof at y = 40) with a window in the lip band must still shallow to 3.4 mm.
+    const shortWithWindow = await buildGroupedShapeFromSelection([
+      shape("outer", "cylinder", 20, 40),
+      shape("bore", "cylinder", 12, 60, { elevation: -10, hole: true }),
+      shape("win", "box", 12, 3, { x: 8, z: 2.5, depth: 4, elevation: 36.5, hole: true }),
+    ], 400_000);
+    const shortRes = await splitShapeByPlane(shortWithWindow.group!, { ...across, position: 36 }, lip);
+    if (!shortRes.parts) throw new Error(shortRes.error);
+    expect(shortRes.connectors).toMatchObject({ placed: 1, faces: 1, tooSmall: 0, tooThin: 0, lipDepth: 3.4 });
+    expect([shells(shortRes.parts[0]), shells(shortRes.parts[1])]).toEqual([1, 1]);
+  });
+
+  it("catches a narrow 0.6 mm exterior groove between 1 mm grid heights so the recess never cuts through", async () => {
+    // Groove at y = 24.2..24.8 (between 4 mm and 5 mm above cut), leaving 1 mm outer wall (R_out = 7 vs R_in = 6).
+    const grooveRing = await buildGroupedShapeFromSelection([
+      shape("gOuter", "cylinder", 22, 0.6, { elevation: 24.2 }),
+      shape("gInner", "cylinder", 14, 2, { elevation: 23.5, hole: true }),
+    ], 400_000);
+    const tubeWithMidGroove = await buildGroupedShapeFromSelection([
+      shape("outer", "cylinder", 20, 40),
+      shape("bore", "cylinder", 12, 60, { elevation: -10, hole: true }),
+      { ...grooveRing.group!, hole: true },
+    ], 400_000);
+    const midRes = await splitShapeByPlane(tubeWithMidGroove.group!, across, lip);
+    if (!midRes.parts) throw new Error(midRes.error);
+    expect(midRes.connectors).toMatchObject({ placed: 1, faces: 1, tooSmall: 0, tooThin: 0 });
+    // Stops before the groove (4.2 - 0.6 floor skin = 3.6 mm) and keeps the plus half in one piece.
+    expect(midRes.connectors!.lipDepth!).toBeLessThanOrEqual(3.6);
+    expect([shells(midRes.parts[0]), shells(midRes.parts[1])]).toEqual([1, 1]);
+
+    // Same 0.6 mm groove at y = 22.2..22.8 (only 2.2 mm above cut): even a 2 mm lip + 0.6 mm floor reaches it -> tooThin.
+    const lowGrooveRing = await buildGroupedShapeFromSelection([
+      shape("gOuter", "cylinder", 22, 0.6, { elevation: 22.2 }),
+      shape("gInner", "cylinder", 14, 2, { elevation: 21.5, hole: true }),
+    ], 400_000);
+    const tubeWithLowGroove = await buildGroupedShapeFromSelection([
+      shape("outer", "cylinder", 20, 40),
+      shape("bore", "cylinder", 12, 60, { elevation: -10, hole: true }),
+      { ...lowGrooveRing.group!, hole: true },
+    ], 400_000);
+    const lowRes = await splitShapeByPlane(tubeWithLowGroove.group!, across, lip);
+    if (!lowRes.parts) throw new Error(lowRes.error);
+    expect(lowRes.connectors).toMatchObject({ placed: 0, faces: 1, tooSmall: 0, tooThin: 1 });
+    expect([shells(lowRes.parts[0]), shells(lowRes.parts[1])]).toEqual([1, 1]);
+  });
+
+  it("keeps a user-specified lipWidth and adjusts depth first, counting tooThin when even 2 mm cannot fit", async () => {
+    const built = await buildGroupedShapeFromSelection([
+      shape("outer", "sphere", 80, 80),
+      shape("bore", "sphere", 72, 72, { elevation: 4, hole: true }),
+    ], 400_000);
+    if (!built.group) throw new Error("no hollow sphere");
+    const plane = { axis: "y" as const, normal: [0, 1, 0] as [number, number, number], position: 56 };
+
+    // lipWidth 1.5 fits in the cut face (4.41 mm wall) and at a shallower depth (~3.7 mm).
+    const fixed = await splitShapeByPlane(built.group, plane, { ...lip, lipWidth: 1.5 });
+    if (!fixed.parts) throw new Error(fixed.error);
+    expect(fixed.connectors).toMatchObject({ placed: 1, tooSmall: 0, tooThin: 0 });
+    expect(fixed.connectors!.lipDepth).toBeGreaterThanOrEqual(2);
+    expect(fixed.connectors!.lipDepth).toBeLessThan(lip.depth);
+    expect([shells(fixed.parts[0]), shells(fixed.parts[1])]).toEqual([1, 1]);
+    // Preview ring outer radius reflects the requested 1.5 mm width (bore R ~ 32.25 -> ~33.75).
+    const preview = await previewSplitConnectors([built.group], plane, { ...lip, lipWidth: 1.5 });
+    const reach = preview.lips!.map((ring) => Math.max(...ring.map(([x, , z]) => Math.hypot(x, z)))).sort((a, b) => a - b);
+    expect(reach[1] - reach[0]).toBeCloseTo(1.5, 1);
+
+    // lipWidth 3.0 fits in the cut face (3.0 + 0.2 + 0.8 = 4.0 <= 4.41), but narrows out before 2 mm depth -> tooThin, not tooSmall.
+    const impossible = await splitShapeByPlane(built.group, plane, { ...lip, lipWidth: 3 });
+    if (!impossible.parts) throw new Error(impossible.error);
+    expect(impossible.connectors).toMatchObject({ placed: 0, faces: 1, tooSmall: 0, tooThin: 1 });
+  });
+
+  it("handles a tilted cut through a hollow sphere above its middle without breaking the outer wall", async () => {
+    const built = await buildGroupedShapeFromSelection([
+      shape("outer", "sphere", 80, 80),
+      shape("bore", "sphere", 72, 72, { elevation: 4, hole: true }),
+    ], 400_000);
+    if (!built.group) throw new Error("no hollow sphere");
+    const angle = (20 * Math.PI) / 180;
+    const normal: [number, number, number] = [Math.sin(angle), Math.cos(angle), 0];
+    // Plane 16 mm above sphere centre (0, 40, 0) along the tilted normal.
+    const position = 40 * normal[1] + 16;
+    const result = await splitShapeByPlane(built.group, { axis: "y", normal, position }, lip);
     if (!result.parts) throw new Error(result.error);
-    expect(result.connectors).toMatchObject({ placed: 0, tooThin: 1 });
+    expect(result.connectors).toMatchObject({ placed: 1, faces: 1, tooSmall: 0, tooThin: 0 });
+    expect(result.connectors!.lipDepth).toBeLessThan(lip.depth);
+    expect([shells(result.parts[0]), shells(result.parts[1])]).toEqual([1, 1]);
+    const shared = await buildIntersectionShapeFromSelection(result.parts, 400_000);
+    expect(shared.group).toBeNull();
   });
 
   it("shows the ring's two edges in the preview", async () => {

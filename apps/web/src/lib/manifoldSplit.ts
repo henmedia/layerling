@@ -18,6 +18,8 @@ import {
   fromSplitFrame,
   lipWidthFor,
   MAX_LIP_WIDTH,
+  MIN_CONNECTOR_DEPTH,
+  MIN_LIP_WIDTH,
   fromTongues,
   placeSplitConnectors,
   placeSplitDovetails,
@@ -234,8 +236,8 @@ export type SplitConnectorPlan = {
   tally: SplitConnectorTally;
 };
 
-/** A lip on one cut face: the holes of the face as outlines of their own, in the plane's frame, and the ring's width. */
-export type SplitLip = { bore: SectionRing[]; width: number };
+/** A lip on one cut face: the holes of the face as outlines of their own, in the plane's frame, the ring's width and its recess depth. */
+export type SplitLip = { bore: SectionRing[]; width: number; depth: number };
 
 /**
  * The cut face as separate pieces, each its outline and holes in the plane's frame: where both halves have material, a
@@ -416,30 +418,47 @@ const LIP_OUTLINE_TOLERANCE = 0.002;
 const LIP_BORE_OVERLAP = 0.01;
 /** The thinnest wall is looked for up to this, in mm: far more than any lip is wide. */
 const LIP_WALL_SEARCH = 2 * MAX_LIP_WIDTH + 2;
+/** How far apart (mm) the plus half is sliced along the recess depth to check that the outer wall stays thick enough. */
+const LIP_WALL_SAMPLE_STEP = 1;
+/** Maximum number of vertex-derived sample heights added inside the recess band so preview stays fast on fine meshes. */
+const LIP_MAX_VERTEX_SAMPLES = 32;
+/** Minimum gap (mm) between two distinct vertex Z levels considered separate. */
+const LIP_Z_BUCKET = 1e-3;
+/** Precision (mm) when rounding an automatically shallowed lip depth down so it stays within the safe range. */
+const LIP_DEPTH_STEP = 0.1;
+/** With automatic lip width, prefer keeping at least this lip width (mm) down to PREFERRED_AUTO_LIP_DEPTH before thinning further. */
+const PREFERRED_AUTO_LIP_WIDTH = 1.2;
+const PREFERRED_AUTO_LIP_DEPTH = 3;
+/** Minimum dot product between an outward bore ray and a slice edge's outward normal for an exit to count as an outer wall rather than an opening's side wall (~53°, so square-tube 45° miter corners at ~0.71 still count). */
+const LIP_OPEN_EXIT_DOT_MIN = 0.6;
 
 const ringArea = (ring: SectionRing) => ring.reduce((sum, [x, y], index) => {
   const [nx, ny] = ring[(index + 1) % ring.length];
   return sum + x * ny - nx * y;
 }, 0) / 2;
 
+type CrossSectionSolid = InstanceType<ManifoldToplevel["CrossSection"]>;
+type BoreRay = { origin: readonly [number, number]; dir: FramePoint };
+
+/** Whether `grown` lies wholly inside `against` (up to sliver tolerance). */
+function staysInsideSection(grown: CrossSectionSolid, against: CrossSectionSolid) {
+  const past = grown.subtract(against);
+  try {
+    return past.area() <= 1e-4;
+  } finally {
+    past.delete();
+  }
+}
+
 /**
  * The thinnest wall of a piece round its bore, in mm, up to LIP_WALL_SEARCH: how far the bore's outline can move out
- * before it passes the piece's outer outline.
+ * before it passes `around`.
  */
-function thinnestWall(runtime: ManifoldToplevel, outer: SectionRing, bore: SectionRing[], created: Disposable[]) {
-  const around = new runtime.CrossSection([outer as [number, number][]], "Positive");
-  created.push(around);
-  const inner = new runtime.CrossSection(bore as [number, number][][], "Positive");
-  created.push(inner);
+function thinnestWallBetween(around: CrossSectionSolid, inner: CrossSectionSolid) {
   const stays = (distance: number) => {
     const grown = inner.offset(distance, "Miter", LIP_MITER);
     try {
-      const past = grown.subtract(around);
-      try {
-        return past.area() <= 1e-4;
-      } finally {
-        past.delete();
-      }
+      return staysInsideSection(grown, around);
     } finally {
       grown.delete();
     }
@@ -455,23 +474,379 @@ function thinnestWall(runtime: ManifoldToplevel, outer: SectionRing, bore: Secti
   return low;
 }
 
+/**
+ * Outward rays from each CCW bore ring, parameterized directly in offset-distance mm: unit normals along edges and
+ * miter bisectors at sharp convex corners. Used only on slices where a through-opening (window, hole, slot) opens the
+ * ring so `inner` is no longer enclosed by the filled outer polygon.
+ */
+function boreOutwardRays(bore: SectionRing[]): BoreRay[][] {
+  return bore.map((ring) => {
+    const rays: BoreRay[] = [];
+    const count = ring.length;
+    if (count < 3) return rays;
+    const edgeNormals: FramePoint[] = [];
+    for (let index = 0; index < count; index += 1) {
+      const [ax, ay] = ring[index];
+      const [bx, by] = ring[(index + 1) % count];
+      const dx = bx - ax;
+      const dy = by - ay;
+      const len = Math.hypot(dx, dy);
+      if (len < 1e-6) {
+        edgeNormals.push([0, 0]);
+        continue;
+      }
+      const nx = dy / len;
+      const ny = -dx / len;
+      edgeNormals.push([nx, ny]);
+      const segments = Math.max(1, Math.ceil(len / 1.0));
+      for (let step = 0; step < segments; step += 1) {
+        const frac = (step + 0.5) / segments;
+        rays.push({ origin: [ax + dx * frac, ay + dy * frac], dir: [nx, ny] });
+      }
+    }
+    for (let index = 0; index < count; index += 1) {
+      const prev = edgeNormals[(index + count - 1) % count];
+      const next = edgeNormals[index];
+      if ((prev[0] === 0 && prev[1] === 0) || (next[0] === 0 && next[1] === 0)) continue;
+      const dot = prev[0] * next[0] + prev[1] * next[1];
+      const cross = prev[0] * next[1] - prev[1] * next[0];
+      if (cross > 1e-3 && dot < 0.99) {
+        const denom = 1 + dot;
+        if (denom > 1e-6) {
+          let mx = (prev[0] + next[0]) / denom;
+          let my = (prev[1] + next[1]) / denom;
+          const mLen = Math.hypot(mx, my);
+          if (mLen > LIP_MITER) {
+            mx = (mx / mLen) * LIP_MITER;
+            my = (my / mLen) * LIP_MITER;
+          }
+          rays.push({ origin: ring[index], dir: [mx, my] });
+        }
+      }
+    }
+    return rays;
+  });
+}
+
+/**
+ * Thinnest wall remaining on a slice with a through-opening. Rays that pass through an opening (no solid wall in
+ * `[0, maxSearch]`, or exiting through an opening's side wall rather than an outward-facing outer edge) are ignored;
+ * if any bore ring has no outward outer-wall hit on any ray (e.g. roof or shrunk inside bore), returns 0.
+ */
+function openSliceWallThickness(rings: SectionRing[], rayGroups: BoreRay[][], maxSearch: number): number {
+  if (rings.length === 0) return 0;
+  let thinnest = maxSearch;
+  const hits: { t: number; dot: number }[] = [];
+  for (const rays of rayGroups) {
+    let solidRays = 0;
+    for (const { origin: [px, py], dir: [vx, vy] } of rays) {
+      const dirLenSq = vx * vx + vy * vy;
+      const dirLen = Math.sqrt(dirLenSq);
+      hits.length = 0;
+      for (const ring of rings) {
+        const count = ring.length;
+        for (let index = 0; index < count; index += 1) {
+          const [ax, ay] = ring[index];
+          const [bx, by] = ring[(index + 1) % count];
+          const ca = vx * (ay - py) - vy * (ax - px);
+          const cb = vx * (by - py) - vy * (bx - px);
+          if ((ca <= 0 && cb > 0) || (cb <= 0 && ca > 0)) {
+            const dx = bx - ax;
+            const dy = by - ay;
+            const edgeLen = Math.hypot(dx, dy);
+            const frac = ca / (ca - cb);
+            const ix = ax + frac * dx - px;
+            const iy = ay + frac * dy - py;
+            hits.push({
+              t: (ix * vx + iy * vy) / dirLenSq,
+              dot: edgeLen > 0 && dirLen > 0 ? (cb - ca) / (dirLen * edgeLen) : 0,
+            });
+          }
+        }
+      }
+      if (hits.length < 2) continue;
+      hits.sort((a, b) => a.t - b.t);
+      let found: number | null = null;
+      for (let index = 0; index + 1 < hits.length; index += 2) {
+        const start = hits[index].t;
+        const exit = hits[index + 1];
+        if (exit.t <= 1e-4) continue;
+        if (start >= maxSearch) break;
+        if (exit.t - Math.max(0, start) <= 1e-4) continue;
+        // Exits through an opening's side wall face sideways relative to the ray, not outward like an outer wall.
+        if (exit.dot >= LIP_OPEN_EXIT_DOT_MIN) found = exit.t;
+        break;
+      }
+      if (found === null) continue;
+      solidRays += 1;
+      if (found < thinnest) thinnest = found;
+    }
+    if (solidRays === 0) return 0;
+  }
+  return thinnest;
+}
+
+/**
+ * Candidate sample heights (offset above `position`) inside `(SECTION_STEP, maxBand)`. Combines the 1 mm baseline grid
+ * with vertex heights and midpoints between consecutive vertex heights so narrow grooves cannot slip between slices,
+ * while capping vertex-derived samples on fine meshes so preview stays responsive.
+ */
+function lipBandOffsets(framed: ManifoldSolid, position: number, maxBand: number): number[] {
+  const result = new Set<number>();
+  const add = (offset: number) => {
+    if (offset > SECTION_STEP + 1e-4 && offset < maxBand - 1e-4) {
+      result.add(Math.round(offset * 1000) / 1000);
+    }
+  };
+  if (maxBand <= SECTION_STEP + 1e-4) return [];
+  const gridSteps = Math.max(1, Math.ceil((maxBand - SECTION_STEP) / LIP_WALL_SAMPLE_STEP));
+  for (let index = 1; index < gridSteps; index += 1) {
+    add(SECTION_STEP + ((maxBand - SECTION_STEP) * index) / gridSteps);
+  }
+  const mesh = framed.getMesh();
+  const rawLevels: number[] = [];
+  try {
+    const { vertProperties, numProp } = mesh;
+    const minZ = position + SECTION_STEP;
+    const maxZ = position + maxBand;
+    for (let index = 2; index < vertProperties.length; index += numProp) {
+      const z = vertProperties[index];
+      if (z >= minZ - LIP_Z_BUCKET && z <= maxZ + LIP_Z_BUCKET) {
+        rawLevels.push(z - position);
+      }
+    }
+  } finally {
+    (mesh as { delete?: () => void }).delete?.();
+  }
+  if (rawLevels.length > 0) {
+    rawLevels.sort((a, b) => a - b);
+    const levels: number[] = [];
+    for (const level of rawLevels) {
+      if (levels.length === 0 || level - levels[levels.length - 1] > LIP_Z_BUCKET) {
+        levels.push(level);
+      }
+    }
+    const candidates: number[] = [];
+    let previous = SECTION_STEP;
+    for (const level of levels) {
+      if (level > previous + LIP_Z_BUCKET) candidates.push((previous + level) / 2);
+      if (level > SECTION_STEP + LIP_Z_BUCKET && level < maxBand - LIP_Z_BUCKET) candidates.push(level);
+      previous = Math.max(previous, level);
+    }
+    if (maxBand > previous + LIP_Z_BUCKET) candidates.push((previous + maxBand) / 2);
+
+    if (candidates.length <= LIP_MAX_VERTEX_SAMPLES) {
+      for (const offset of candidates) add(offset);
+    } else {
+      // Uniformly cover the band in Z so dense vertex clusters cannot starve other heights.
+      const span = maxBand - SECTION_STEP;
+      for (let bin = 0; bin < LIP_MAX_VERTEX_SAMPLES; bin += 1) {
+        const target = SECTION_STEP + ((bin + 0.5) * span) / LIP_MAX_VERTEX_SAMPLES;
+        let low = 0;
+        let high = candidates.length - 1;
+        while (low < high) {
+          const mid = (low + high) >> 1;
+          if (candidates[mid] < target) low = mid + 1;
+          else high = mid;
+        }
+        const pick = low > 0 && Math.abs(candidates[low - 1] - target) < Math.abs(candidates[low] - target) ? candidates[low - 1] : candidates[low];
+        add(pick);
+      }
+    }
+  }
+  return [...result].sort((a, b) => a - b);
+}
+
+/** Largest depth in `[minDepth, maxDepth]` (rounded down to `LIP_DEPTH_STEP`) for which `fits` holds, or null. */
+function searchMaxLipDepth(minDepth: number, maxDepth: number, fits: (depth: number) => boolean): number | null {
+  if (fits(maxDepth)) return maxDepth;
+  if (maxDepth <= minDepth + 1e-9 || !fits(minDepth)) return null;
+  let low = minDepth;
+  let high = maxDepth;
+  for (let step = 0; step < 10; step += 1) {
+    const middle = (low + high) / 2;
+    if (fits(middle)) low = middle;
+    else high = middle;
+  }
+  let rounded = Math.max(minDepth, Math.floor(low / LIP_DEPTH_STEP + 1e-9) * LIP_DEPTH_STEP);
+  const nextStep = Math.round((rounded + LIP_DEPTH_STEP) * 10) / 10;
+  if (nextStep <= maxDepth + 1e-9 && fits(nextStep)) rounded = nextStep;
+  return Math.round(rounded * 10) / 10;
+}
+
 function planSplitLips(runtime: ManifoldToplevel, positive: ManifoldSolid, frame: SplitPlaneFrame, position: number, pieces: SectionRing[][], options: SplitConnectorOptions, created: Disposable[]): SplitConnectorPlan {
   const framed = positive.transform(toSplitFrame(frame));
   created.push(framed);
   const reach = framed.boundingBox().max[2] - position;
+  const bandOffsets = lipBandOffsets(framed, position, Math.min(reach, options.depth + CONNECTOR_FLOOR_SKIN));
+  const sideOffsetsFor = (depth: number) => {
+    const offsets = [depth];
+    for (let index = bandOffsets.length - 1; index >= 0; index -= 1) {
+      const offset = bandOffsets[index];
+      if (offset > SECTION_STEP + 1e-4 && offset < depth - 1e-4) offsets.push(offset);
+    }
+    offsets.push(SECTION_STEP);
+    return offsets;
+  };
+  const floorOffsetsFor = (depth: number) => {
+    const top = Math.max(depth, depth + CONNECTOR_FLOOR_SKIN - SECTION_STEP);
+    const offsets = [top];
+    for (let index = bandOffsets.length - 1; index >= 0; index -= 1) {
+      const offset = bandOffsets[index];
+      if (offset > depth + 1e-4 && offset < top - 1e-4) offsets.push(offset);
+    }
+    offsets.push(depth + CONNECTOR_FLOOR_SKIN / 2);
+    return offsets;
+  };
+  // Filled outer silhouette of the plus half at height `z` (holes ignored so an expanding bore never masks the outer wall).
+  const outerCache = new Map<number, { section: CrossSectionSolid; rings: SectionRing[] }>();
+  const outerAt = (z: number) => {
+    const key = Math.round(z * 1000);
+    const cached = outerCache.get(key);
+    if (cached) return cached;
+    const slice = framed.slice(z);
+    let rings: SectionRing[];
+    let section: CrossSectionSolid;
+    try {
+      rings = (slice.toPolygons() as SectionRing[]).filter((ring) => ringArea(ring) > 0);
+      section = new runtime.CrossSection(rings as [number, number][][], "Positive");
+    } finally {
+      slice.delete();
+    }
+    created.push(section);
+    const entry = { section, rings };
+    outerCache.set(key, entry);
+    return entry;
+  };
   const lips: SplitLip[] = [];
   let tooSmall = 0;
   let tooThin = 0;
+  let shallowest: number | undefined;
+  const minWidth = options.lipWidth > 0 ? options.lipWidth : MIN_LIP_WIDTH;
   for (const rings of pieces) {
     const outer = rings.find((ring) => ringArea(ring) > 0);
     // A hole runs the other way round than its piece; turned about it is the outline of the bore.
     const bore = rings.filter((ring) => ringArea(ring) < 0).map((ring) => [...ring].reverse() as unknown as SectionRing);
-    const width = outer && bore.length ? lipWidthFor(thinnestWall(runtime, outer, bore, created), options) : null;
-    if (width === null) tooSmall += 1;
-    else if (reach < options.depth + CONNECTOR_FLOOR_SKIN) tooThin += 1;
-    else lips.push({ bore, width });
+    if (!outer || !bore.length) {
+      tooSmall += 1;
+      continue;
+    }
+    const around = new runtime.CrossSection([outer as [number, number][]], "Positive");
+    created.push(around);
+    const inner = new runtime.CrossSection(bore as [number, number][][], "Positive");
+    created.push(inner);
+    const cutFaceWall = thinnestWallBetween(around, inner);
+    const cutFaceWidth = lipWidthFor(cutFaceWall, options);
+    if (cutFaceWidth === null) {
+      tooSmall += 1;
+      continue;
+    }
+    let rayGroups: BoreRay[][] | null = null;
+    const openWallCache = new Map<number, number>();
+    const openWallAt = (z: number, entry: { rings: SectionRing[] }) => {
+      const key = Math.round(z * 1000);
+      const cached = openWallCache.get(key);
+      if (cached !== undefined) return cached;
+      if (!rayGroups) rayGroups = boreOutwardRays(bore);
+      const measured = openSliceWallThickness(entry.rings, rayGroups, cutFaceWall);
+      openWallCache.set(key, measured);
+      return measured;
+    };
+    const sliceFits = (z: number, requiredWall: number, requiredGrown: CrossSectionSolid) => {
+      const entry = outerAt(z);
+      if (staysInsideSection(requiredGrown, entry.section)) return true;
+      // Closed ring without a through-opening: the outer wall truly narrowed past `requiredGrown`.
+      if (staysInsideSection(inner, entry.section)) return false;
+      // Open slice (window/hole/slot through the wall, or roof/shrunk): ignore openings and measure remaining wall.
+      return openWallAt(z, entry) >= requiredWall - 1e-4;
+    };
+    const makeFits = (sideWall: number, floorWall: number) => {
+      const sideGrown = inner.offset(sideWall, "Miter", LIP_MITER);
+      created.push(sideGrown);
+      const floorGrown = inner.offset(floorWall, "Miter", LIP_MITER);
+      created.push(floorGrown);
+      return (depth: number) => {
+        if (depth + CONNECTOR_FLOOR_SKIN > reach + 1e-6) return false;
+        for (const offset of sideOffsetsFor(depth)) {
+          if (!sliceFits(position + offset, sideWall, sideGrown)) return false;
+        }
+        for (const offset of floorOffsetsFor(depth)) {
+          if (!sliceFits(position + offset, floorWall, floorGrown)) return false;
+        }
+        return true;
+      };
+    };
+
+    const widthAtDepth = (depth: number) => {
+      let sideEnvelope = around;
+      let openSideWall = cutFaceWall;
+      for (const offset of sideOffsetsFor(depth)) {
+        const z = position + offset;
+        const entry = outerAt(z);
+        if (staysInsideSection(sideEnvelope, entry.section)) continue;
+        if (staysInsideSection(inner, entry.section)) {
+          sideEnvelope = sideEnvelope.intersect(entry.section);
+          created.push(sideEnvelope);
+        } else {
+          openSideWall = Math.min(openSideWall, openWallAt(z, entry));
+        }
+      }
+      const closedSideWall = sideEnvelope === around ? cutFaceWall : thinnestWallBetween(sideEnvelope, inner);
+      const wallSide = Math.min(closedSideWall, openSideWall);
+      const fromSide = lipWidthFor(wallSide, options);
+      if (fromSide === null) return null;
+      const recessGrown = inner.offset(fromSide + options.clearance, "Miter", LIP_MITER);
+      created.push(recessGrown);
+      let floorEnvelope: CrossSectionSolid | null = null;
+      let openFloorWall = cutFaceWall;
+      for (const offset of floorOffsetsFor(depth)) {
+        const z = position + offset;
+        const entry = outerAt(z);
+        if (staysInsideSection(recessGrown, entry.section)) continue;
+        if (staysInsideSection(inner, entry.section)) {
+          floorEnvelope = floorEnvelope ? floorEnvelope.intersect(entry.section) : entry.section;
+          if (floorEnvelope !== entry.section) created.push(floorEnvelope);
+        } else {
+          openFloorWall = Math.min(openFloorWall, openWallAt(z, entry));
+        }
+      }
+      const closedFloorWall = floorEnvelope ? thinnestWallBetween(floorEnvelope, inner) : cutFaceWall;
+      const wallFloor = Math.min(closedFloorWall, openFloorWall);
+      if (wallFloor >= fromSide + options.clearance - 1e-4) return fromSide;
+      return lipWidthFor(Math.min(wallSide, wallFloor + MIN_LIP_WIDTH), options);
+    };
+
+    const minSideWall = minWidth + options.clearance + MIN_LIP_WIDTH;
+    const minFloorWall = minWidth + options.clearance;
+    let depth: number | null = null;
+    if (options.lipWidth === 0) {
+      const preferredWidth = Math.min(PREFERRED_AUTO_LIP_WIDTH, cutFaceWidth);
+      const preferredMinDepth = Math.min(PREFERRED_AUTO_LIP_DEPTH, options.depth);
+      const preferredSideWall = Math.min(cutFaceWall, Math.max(minSideWall, 2 * preferredWidth + options.clearance - 1e-4));
+      const preferredFloorWall = Math.min(cutFaceWall, Math.max(preferredWidth + options.clearance, 2 * preferredWidth + options.clearance - MIN_LIP_WIDTH) - 1e-4);
+      depth = searchMaxLipDepth(preferredMinDepth, options.depth, makeFits(preferredSideWall, preferredFloorWall));
+    }
+    if (depth === null) {
+      depth = searchMaxLipDepth(MIN_CONNECTOR_DEPTH, options.depth, makeFits(minSideWall, minFloorWall));
+    }
+    const width = depth !== null ? widthAtDepth(depth) : null;
+    if (depth === null || width === null) {
+      tooThin += 1;
+      continue;
+    }
+    lips.push({ bore, width, depth });
+    if (depth < options.depth - 1e-6) {
+      shallowest = shallowest === undefined ? depth : Math.min(shallowest, depth);
+    }
   }
-  return { frame, position, points: [], tongues: [], lips, tally: { placed: lips.length, faces: pieces.length, tooSmall, tooThin } };
+  return {
+    frame,
+    position,
+    points: [],
+    tongues: [],
+    lips,
+    tally: { placed: lips.length, faces: pieces.length, tooSmall, tooThin, ...(shallowest !== undefined ? { lipDepth: shallowest } : {}) },
+  };
 }
 
 /** The ring between the bore, shrunk by `into`, and the bore grown by `out`. */
@@ -506,18 +881,20 @@ function applySplitLips(runtime: ManifoldToplevel, positive: ManifoldSolid, nega
     created.push(moved);
     return moved;
   };
-  const height = options.depth - connectorEndPlay(options.clearance);
+  const endPlay = connectorEndPlay(options.clearance);
+  const recessInto = options.clearance + LIP_BORE_OVERLAP;
   const stands: ManifoldSolid[] = [];
   const recesses: ManifoldSolid[] = [];
   for (const lip of plan.lips ?? []) {
+    const height = lip.depth - endPlay;
     const lead = Math.min(LIP_LEAD, lip.width / 3);
     stands.push(
       slab(lipRing(runtime, lip, lip.width, LIP_BORE_OVERLAP, created), -CONNECTOR_OVERLAP, height - LIP_LEAD_DEPTH),
       slab(lipRing(runtime, lip, lip.width - lead, LIP_BORE_OVERLAP, created), height - LIP_LEAD_DEPTH - CONNECTOR_OVERLAP, height),
     );
     recesses.push(
-      slab(lipRing(runtime, lip, lip.width + options.clearance, LIP_BORE_OVERLAP, created), -CONNECTOR_OVERLAP, options.depth),
-      slab(lipRing(runtime, lip, lip.width + options.clearance + lead, LIP_BORE_OVERLAP, created), -CONNECTOR_OVERLAP, LIP_LEAD_DEPTH),
+      slab(lipRing(runtime, lip, lip.width + options.clearance, recessInto, created), -CONNECTOR_OVERLAP, lip.depth),
+      slab(lipRing(runtime, lip, lip.width + options.clearance + lead, recessInto, created), -CONNECTOR_OVERLAP, LIP_LEAD_DEPTH),
     );
   }
   // Cut out of the other half, so only where the body has material: a lip stops at a hole in the wall, follows a wall
