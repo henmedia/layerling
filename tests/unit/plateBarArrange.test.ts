@@ -3,8 +3,9 @@ import { act, createElement, useRef } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, describe, expect, it } from "vitest";
 import { PlateBar } from "@/components/workplane/PlateBar";
-import { useBuildPlates } from "@/components/workplane/useBuildPlates";
+import { plateDisplayLabel, useBuildPlates } from "@/components/workplane/useBuildPlates";
 import { plateCenterX, plateOfShape } from "@/lib/buildPlates";
+import { MAX_BUILD_PLATES } from "@/lib/buildPlateNames";
 import { t } from "@/lib/i18n";
 import { DEFAULT_SNAP_GRID, DEFAULT_WORKPLANE_WORKSPACE } from "@/lib/workplaneSettings";
 import type { WorkplaneShape, WorkplaneWorkspaceSettings } from "@/types/layerling";
@@ -31,6 +32,7 @@ type Commit = { shapes: WorkplaneShape[]; message?: string };
 function mount(shapes: WorkplaneShape[], selected: string[] = [], workspace: WorkplaneWorkspaceSettings = { ...DEFAULT_WORKPLANE_WORKSPACE, plates: ["", ""] }) {
   const commits: Commit[] = [];
   const workspaces: WorkplaneWorkspaceSettings[] = [];
+  const notices: string[] = [];
   function Harness() {
     const workspaceRef = useRef(workspace);
     const snapGridRef = useRef(DEFAULT_SNAP_GRID);
@@ -48,7 +50,7 @@ function mount(shapes: WorkplaneShape[], selected: string[] = [], workspace: Wor
       roundPlate: false,
       commitShapes: (next, _selection, message) => commits.push({ shapes: next, message }),
       updateWorkspace: ({ workspace: next }) => workspaces.push(next),
-      setNotice: () => {},
+      setNotice: (message) => notices.push(message),
     });
     return createElement(PlateBar, {
       plates: plates.plates,
@@ -75,7 +77,7 @@ function mount(shapes: WorkplaneShape[], selected: string[] = [], workspace: Wor
   const label = selected.length ? t("plates.arrangeSelected", { count: selected.length }) : t("plates.arrange");
   const button = [...container.querySelectorAll<HTMLButtonElement>("button")].find((entry) => entry.textContent?.trim() === label)!;
   const plateTab = (index: number) => container!.querySelectorAll<HTMLButtonElement>('[role="tab"]')[index]!;
-  return { button, plateTab, commits, workspaces, workspace };
+  return { button, plateTab, commits, workspaces, notices, workspace };
 }
 
 describe("Arrange on plates button", () => {
@@ -115,6 +117,8 @@ describe("Arrange on plates button", () => {
     expect(plateOfShape(workspace, a)).toBe(1);
     expect(plateOfShape(workspace, b)).toBe(1);
     expect(a.x !== b.x || a.z !== b.z).toBe(true);
+    // The message names the plate they went onto, not the design's two plates.
+    expect(commits[0].message).toBe(t("status.platesArrangedOnPlate", { count: 2, plate: plateDisplayLabel(workspace, 1) }));
   });
 
   it("spills a selection on plate 2 onto plate 3 rather than back onto plate 1", () => {
@@ -146,5 +150,28 @@ describe("Arrange on plates button", () => {
     act(() => button.click());
     expect(commits).toHaveLength(1);
     expect(commits[0].shapes.map((shape) => plateOfShape(workspace, shape))).toEqual([1, 1]);
+  });
+
+  const lastPlates = (): WorkplaneWorkspaceSettings => ({ ...DEFAULT_WORKPLANE_WORKSPACE, width: 200, depth: 200, plates: Array<string>(MAX_BUILD_PLATES).fill("") });
+
+  it("says a selection on the last plate found no room, not that it is larger than a plate", () => {
+    const workspace = lastPlates();
+    const last = plateCenterX(workspace, MAX_BUILD_PLATES - 1);
+    const { button, commits } = mount([box("a", last, 0, 150, 150), box("b", last, 0, 150, 150)], ["a", "b"], workspace);
+    act(() => button.click());
+    expect(commits).toHaveLength(1);
+    const message = commits[0].message ?? "";
+    expect(message).toContain(t("status.platesArrangedNoRoom", { count: 1 }));
+    expect(message).not.toContain(t("status.platesArrangedLeftOver", { count: 1 }));
+    expect(commits[0].shapes.map((shape) => plateOfShape(workspace, shape))).toEqual([MAX_BUILD_PLATES - 1, MAX_BUILD_PLATES - 1]);
+  });
+
+  it("says there is no room when nothing of the selection fits on its plate or after it", () => {
+    const workspace = lastPlates();
+    const last = plateCenterX(workspace, MAX_BUILD_PLATES - 1);
+    const { button, commits, notices } = mount([box("held", last, 0, 190, 190), box("a", last, 0, 150, 150)], ["a"], workspace);
+    act(() => button.click());
+    expect(commits).toHaveLength(0);
+    expect(notices).toEqual([t("status.platesArrangeNoRoom")]);
   });
 });

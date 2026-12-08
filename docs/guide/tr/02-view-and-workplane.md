@@ -149,6 +149,7 @@ Bir tasarım tek bir tablanın basabileceğinden fazlasını içerdiğinde — �
 - Tabla üzerinde yeni bir eskiz de etkin tablada başlar: eskiz alanı o tablayı üzerindeki gövdelerle birlikte gösterir ve biten gövde orada durur.
 - {{ui:plates.moveLeft}} ve {{ui:plates.moveRight}} sırayı değiştirir; gövdeler tablalarıyla birlikte taşınır. {{ui:plates.remove}} etkin tablayı kaldırır; üzerindeki gövdeler aynı konumuyla ilk tablaya gider.
 - {{ui:plates.arrange}} seçili gövdeleri veya tümünü en büyükten başlayarak 5 mm aralıklarla tablalara satır satır yerleştirir ve gerektikçe yeni tabla ekler. Bir tabladan büyük olan gövde olduğu yerde kalır.
+  Seçim, üzerinde durduğu tabladan veya birden çok tablaya yayılmışsa etkin tabladan başlar ve sonraki tablalarda devam eder, hiçbir zaman öncekilere dönmez; orada yer bulamayan olduğu yerde kalır.
 - Yanındaki {{ui:plates.perRow}} listesi bir satırda kaç tablanın duracağını belirler: sekiz tabla dörderli iki satır halinde durabilir. Sonraki satır önde yer alır ve gövdeler tablalarıyla birlikte taşınır. Geri alma yalnızca gövdelerin hareketini geri alır, satırları değil; bu nedenle satır sayısını listeden geri değiştirin.
 - {{ui:plates.export}}, seçili ne olursa olsun etkin tablayı tek tıklamayla tablanın adıyla bir 3MF olarak yazar. Başka bir biçim için [[Shift]] ile tıklamak dışa aktarma penceresini o tabla seçili halde açar.
 - Bir yazıcı seçiliyse her gövde kendi tablasına göre kontrol edilir ve baskı yüksekliği o tabladaki en alçak gövdeden itibaren sayılır. Sığmayan bir gövde içeren tablanın numarası kırmızı görünür.

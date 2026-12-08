@@ -153,6 +153,8 @@ describe("build plates side by side (Discussion #456)", () => {
     const huge = box("huge", 7, 3, 150, 20);
     const packed = packOntoPlates(one, [huge], new Set(["huge"]));
     expect(packed.leftOver).toEqual(["huge"]);
+    // Too large, not short of room: it is not among noRoom.
+    expect(packed.noRoom).toEqual([]);
     expect(packed.shapes[0]).toBe(huge);
   });
 
@@ -314,6 +316,7 @@ describe("each piece on a plate of its own (Discussion #2242)", () => {
     const parts = [box("deep", 500, 500, 20, 90), box("small", 500, 500, 20, 10)];
     const packed = packOntoPlates({ width: 100, depth: 100 }, [mine, ...parts], new Set(["deep", "small"]), { onto: [0] });
     expect(packed.leftOver).toEqual(["deep"]);
+    expect(packed.noRoom).toEqual(["deep"]);
     expect(shapeBedFootprint(packed.shapes[2] as WorkplaneShape).minZ).toBeCloseTo(5);
   });
 

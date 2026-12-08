@@ -204,25 +204,32 @@ export function useBuildPlates({
       : undefined;
     const packed = packOntoPlates(workspaceNow, shapesRef.current, ids, { round: roundPlate, onto });
     const moved = packable - packed.leftOver.length;
+    // Left over for want of room on the plates from `startPlate` on, not for being larger than a plate.
+    const noRoom = packed.noRoom.length;
+    const tooLarge = packed.leftOver.length - noRoom;
     if (moved <= 0) {
       const onlyLocked = packable === 0 && shapesRef.current.some((shape) => ids.has(shape.id) && !isNonSolidShape(shape) && shape.locked);
-      setNotice(t(onlyLocked ? "status.objectLocked" : "status.platesArrangeNothing"), true);
+      setNotice(t(onlyLocked ? "status.objectLocked" : noRoom > 0 ? "status.platesArrangeNoRoom" : "status.platesArrangeNothing"), true);
       return { arranged: 0, plates: plateCount(workspaceNow), leftOver: packed.leftOver };
     }
     const names = Array.from({ length: packed.plateCount }, (_, index) => plateName(workspaceNow, index));
     if (packed.plateCount !== plateCount(workspaceNow)) writePlates(names);
-    const leftOver = packed.leftOver.length ? ` ${t("status.platesArrangedLeftOver", { count: packed.leftOver.length })}` : "";
-    commitShapes(packed.shapes, selection, t("status.platesArranged", { count: moved, plates: packed.plateCount }) + leftOver);
+    const afterWorkspace = { ...workspaceNow, plates: names };
+    const leftOverSet = new Set(packed.leftOver);
+    const movedPlates = [...new Set(packed.shapes
+      .filter((shape) => ids.has(shape.id) && !isNonSolidShape(shape) && !shape.locked && !leftOverSet.has(shape.id))
+      .map((shape) => plateOfShape(afterWorkspace, shape)))].sort((a, b) => a - b);
+    const leftOver = (tooLarge > 0 ? ` ${t("status.platesArrangedLeftOver", { count: tooLarge })}` : "")
+      + (noRoom > 0 ? ` ${t("status.platesArrangedNoRoom", { count: noRoom })}` : "");
+    // A selection names the plates it went onto: "on Plate 2", not the design's plate count.
+    const arranged = selection.length > 0 && movedPlates.length === 1
+      ? t("status.platesArrangedOnPlate", { count: moved, plate: plateDisplayLabel(afterWorkspace, movedPlates[0]) })
+      : t("status.platesArranged", { count: moved, plates: selection.length > 0 ? movedPlates.length : packed.plateCount });
+    commitShapes(packed.shapes, selection, arranged + leftOver);
     setWanted(true);
     setHidden(false);
-    if (selection.length > 0) {
-      const afterWorkspace = { ...workspaceNow, plates: names };
-      const leftOverSet = new Set(packed.leftOver);
-      const movedPlates = packed.shapes
-        .filter((shape) => ids.has(shape.id) && !isNonSolidShape(shape) && !shape.locked && !leftOverSet.has(shape.id))
-        .map((shape) => plateOfShape(afterWorkspace, shape));
-      if (movedPlates.length > 0) frame(Math.min(...movedPlates), Math.max(...movedPlates));
-      else frame(startPlate);
+    if (selection.length > 0 && movedPlates.length > 0) {
+      frame(movedPlates[0], movedPlates[movedPlates.length - 1]);
     } else {
       frame(0, packed.plateCount - 1);
     }

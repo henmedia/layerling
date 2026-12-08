@@ -345,6 +345,8 @@ export type PlatePacking = {
   plateCount: number;
   /** Bodies that did not fit: larger than a plate, or past the last plate the design can hold. They stay where they were. */
   leftOver: string[];
+  /** Those of `leftOver` that would fit a plate but found no room left on the plates they could go to. */
+  noRoom: string[];
 };
 
 /**
@@ -379,6 +381,7 @@ export function packOntoPlates(
   sized.sort((a, b) => b.depth - a.depth || b.width - a.width || a.shape.id.localeCompare(b.shape.id));
   const placed = new Map<string, { dx: number; dz: number }>();
   const leftOver: string[] = [];
+  const noRoom: string[] = [];
   const order = options.onto ?? Array.from({ length: MAX_BUILD_PLATES }, (_, index) => index);
   let step = 0;
   let plate = order[0];
@@ -427,6 +430,7 @@ export function packOntoPlates(
       // No room left for this one: the smaller ones after it go on where the packing stood.
       ({ step, plate, cursorX, rowTop, rowDepth } = before);
       leftOver.push(item.shape.id);
+      noRoom.push(item.shape.id);
       continue;
     }
     placed.set(item.shape.id, { dx: left - item.footprint.minX, dz: back - item.footprint.minZ });
@@ -442,6 +446,7 @@ export function packOntoPlates(
     }),
     plateCount: Math.min(MAX_BUILD_PLATES, usedPlates),
     leftOver,
+    noRoom,
   };
 }
 
