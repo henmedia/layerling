@@ -75,11 +75,13 @@ Mărește pentru detalii fine: cu cât te uiți mai de aproape, cu atât linia u
 
 > Cifrele aleg o unealtă cât timp nu se desenează nicio linie; când se desenează una, ele reprezintă lungimea ei (vezi mai jos). Cu {{ui:sketch.select}} și linii sau puncte selectate, aceleași taste le modifică pe acestea: [[1]] face liniile drepte și punctele colțuri, [[2]] transformă liniile în curbe, iar [[3]] face punctele netede. Fără nimic selectat, ele aleg unealta ca înainte.
 
+> În timp ce o linie, o curbă sau un arc este în curs de desenare, tastele săgeți mută următorul punct cu un pas de grilă ([[Shift]] pentru un pas mai mare, [[Alt]] pentru un pas fin), afișând previzualizarea, lungimea și unghiul ca de obicei; [[Enter]] plasează punctul acolo, iar mișcarea mouse-ului redă controlul indicatorului.
+
 ### Forme
 
 ::: {{ui:sketch.addShape}}
 Alege un contur gata făcut: {{ui:sketch.rectangle}}, {{ui:sketch.circle}}, {{ui:sketch.ellipse}}, {{ui:sketch.halfCircle}}, {{ui:sketch.pieSlice}}, {{ui:sketch.boltCircle}} (un disc cu găuri), {{ui:sketch.triangle}}, {{ui:sketch.hexagon}}, un {{ui:sketch.polygon}} sau o {{ui:sketch.star}}.
-Fă clic pe el ca să-l așezi în originea schiței sau trage-l din meniu unde vrei.
+Fă clic pe el ca să-l porți cu indicatorul și fă clic unde vrei să-l așezi (cu {{ui:workspace.cruise}} oprit, ajunge în originea schiței; [[Esc]] anulează), sau trage-l din meniu unde vrei. Forma nouă rămâne selectată imediat.
 În partea de jos a meniului, {{ui:sketch.polygonSides}} stabilește numărul de laturi ale poligonului și de vârfuri ale stelei, iar {{ui:sketch.starInner}} cât de adânc ajung văile stelei spre mijloc (10 până la 90 la sută din raza exterioară).
 => Ambele se aplică următoarei forme pe care o adaugi.
 => Ca orice formă de schiță, ele sunt apoi puncte de colț obișnuite, așa că le poți muta, rotunji sau teși una câte una.
@@ -100,16 +102,16 @@ Desenează în schimb o linie peste altele, iar layerling pune un punct la fieca
 Fă clic pe un punct sau pe o linie și trage-l ca să-l muți.
 Fă clic în interiorul unui contur închis ca să selectezi întregul contur; în interiorul unei găuri, alege gaura.
 => Îl poți trage sau redimensiona imediat.
-Ține apăsat [[Shift]] și fă clic ca să adaugi un punct sau o linie la selecție sau s-o scoți din nou, astfel încât să poți muta mai multe împreună.
-Trage un chenar peste spațiul gol ca să selectezi tot ce se află în el.
+Ține apăsat [[Shift]] și fă clic ca să adaugi un punct, o linie sau un contur închis la selecție sau să-l scoți din nou, astfel încât să poți muta mai multe împreună.
+Trage un chenar peste spațiul gol ca să selectezi tot ce se află în el; ține apăsat [[Shift]] în timp ce tragi ca să adaugi la selecție.
 Trage o linie ca să o muți de cele două capete ale ei sau, dacă face parte dintr-o selecție, de toată selecția.
 Tastele săgeată mută selecția cu un pas de grilă, iar [[Shift]] împreună cu ele cu un pas mai mare.
 Ține apăsat [[Shift]] în timp ce tragi ca să menții mutarea pe o singură axă.
 :::
 
 ::: Cadrul din jurul selecției
-Trage de un mâner de colț ca să modifici lățimea și înălțimea împreună; ține apăsat [[Shift]] ca să păstrezi proporțiile.
-Trage de un mâner lateral ca să modifici o singură direcție.
+Trage de un mâner de colț ca să modifici lățimea și înălțimea împreună; ține apăsat [[Shift]] ca să păstrezi proporțiile și [[Alt]] ca să redimensionezi în jurul centrului (combinabil cu [[Shift]]).
+Trage de un mâner lateral ca să modifici o singură direcție (cu [[Alt]], simetric în jurul centrului).
 Fă clic pe pastila de lățime sau de înălțime ca să tastezi o nouă dimensiune, și ca sumă („60+12.5”) sau în procente („150%”).
 Trage săgețile curbe din afara colțurilor ca să rotești întreaga selecție în jurul mijlocului ei.
 => Numărul de deasupra cursorului arată unghiul; cu [[Shift]] apăsat, se mișcă în pași de 15°.
@@ -218,7 +220,7 @@ Selectează o linie dreaptă și fă clic pe {{ui:sketch.curveLine}} în bara ca
 
 Valorile pot fi și tastate. Un punct selectat arată {{ui:sketch.selectionX}} și {{ui:sketch.selectionY}} în bară: unde se află, în mm față de originea schiței, cu Y crescând în sus. Fă clic pe un mâner și bara arată în schimb {{ui:sketch.handleX}} și {{ui:sketch.handleY}}: unde se află mânerul față de propriul lui punct. Pe un punct neted, mânerul opus se rotește odată cu el. Dă mânerului corespunzător de pe cealaltă parte același Y și X cu semn opus, iar curba iese exact oglindită; {{ui:sketch.mirror}} oglindește o jumătate întreagă dintr-odată.
 
-Ca să aliniezi două linii drepte, selectează-o pe cea care trebuie să se rotească și fă clic pe {{ui:sketch.makeParallel}} sau {{ui:sketch.makePerpendicular}} în bară, apoi fă clic pe cealaltă linie. Linia selectată se rotește în jurul unuia dintre capetele ei până devine paralelă sau perpendiculară pe cealaltă, oricare ar fi unghiul, și își păstrează lungimea; cealaltă linie rămâne unde este. Unde cele două linii se întâlnesc într-un colț, se rotește în jurul acelui colț. Este un pas unic: nimic nu rămâne legat, așa că oricare dintre linii poate fi mutată ulterior.
+Ca să aliniezi două linii drepte, selectează-o pe cea care trebuie să se rotească și fă clic pe {{ui:sketch.makeParallel}} sau {{ui:sketch.makePerpendicular}} în bară, apoi fă clic pe cealaltă linie. Linia selectată se rotește în jurul unuia dintre capetele ei până devine paralelă sau perpendiculară pe cealaltă, oricare ar fi unghiul, și își păstrează lungimea; cealaltă linie rămâne unde este. Pe o latură dreaptă a unui contur închis, întreaga formă se rotește în jurul acelui capăt, păstrându-și forma. Unde cele două linii se întâlnesc într-un colț, se rotește în jurul acelui colț. Este un pas unic: nimic nu rămâne legat, așa că oricare dintre linii poate fi mutată ulterior.
 
 ![Latura de jos a conturului în formă de L, curbată, cu cele două mânere la capete.](shot:sketch-curve)
 
@@ -252,7 +254,7 @@ O linie de construcție te ajută să plasezi puncte fără a deveni parte din c
 - O linie pe care ai desenat-o deja devine linie de construcție când faci clic pe ea și alegi {{ui:sketch.makeConstruction}}. {{ui:sketch.makeSolid}} o face din nou linie normală.
 - Punctele noi se fixează acolo unde o linie de construcție se încrucișează cu altă linie, un inel albastru arată asta, și la capetele liniei de construcție. Așa pui un colț la mijloc, la o distanță fixă de o muchie sau la o intersecție, fără calcule.
 - Punctele noi se fixează și la mijlocul fiecărei linii drepte a schiței, la centrul fiecărui cerc și colț rotunjit și la mijloacele laturilor unui corp afișat dedesubt. Un punct care este tras ignoră mijlocul propriilor linii.
-- O selecție pe care o tragi se fixează cu mijlocul ei: centrul unui cerc sau mijlocul unui dreptunghi ajunge pe capetele, colțurile și mijloacele celorlalte linii, pe centrele cercurilor, unde se încrucișează liniile de construcție și pe colțurile unui corp aflat dedesubt; un inel albastru arată unde. O formă trasă din {{ui:sketch.addShape}} ajunge cu mijlocul ei și pe aceste puncte. Ține apăsat [[Alt]] ca să rămâi doar pe grilă.
+- O selecție pe care o tragi se fixează cu mijlocul ei și cu propriile puncte: ajung pe capetele, colțurile și mijloacele celorlalte linii, pe centrele cercurilor și ale altor contururi închise, unde se încrucișează liniile de construcție și pe colțurile unui corp aflat dedesubt; un inel albastru arată unde. O formă așezată sau trasă din {{ui:sketch.addShape}} ajunge cu mijlocul ei și pe aceste puncte. Ține apăsat [[Alt]] ca să rămâi doar pe grilă.
 - {{ui:sketch.fromMiddle}} din grupul {{ui:sketch.group.draw}} desenează o linie din mijlocul ei: fă clic mai întâi pe mijloc, apoi pe capăt, iar linia merge la aceeași lungime spre cealaltă parte. Mijlocul devine un punct de sine stătător. Fă clic din nou pe buton ca să desenezi linii normale.
 - O linie de construcție nu taie conturul în bucăți acolo unde îl intersectează. La rotire, poate sta și în dreapta axei.
 

@@ -3906,6 +3906,9 @@ export function LayerlingEditor({
   const [cruiseAsset, setCruiseAsset] = useState<ShapeAsset | null>(null);
   const cruiseAssetRef = useRef<ShapeAsset | null>(null);
   cruiseAssetRef.current = cruiseAsset;
+  const [sketchCruisePrimitive, setSketchCruisePrimitive] = useState<SketchPrimitive | null>(null);
+  const sketchCruisePrimitiveRef = useRef<SketchPrimitive | null>(null);
+  sketchCruisePrimitiveRef.current = sketchCruisePrimitive;
   // Parts picked up with C, until a click sets them down on a face or Esc puts them back (#195).
   const [carryIds, setCarryIds] = useState<string[] | null>(null);
   const carryIdsRef = useRef<string[] | null>(null);
@@ -3995,6 +3998,10 @@ export function LayerlingEditor({
     if (!cruiseAsset) return;
     setNotice(t("status.cruisePlace", { name: shapeAssetLabel(cruiseAsset) }), true);
   }, [cruiseAsset, editorLanguage, setNotice]);
+  useEffect(() => {
+    if (!sketchCruisePrimitive) return;
+    setNotice(t("status.cruisePlace", { name: t(`sketch.${sketchCruisePrimitive}`) }), true);
+  }, [sketchCruisePrimitive, editorLanguage, setNotice]);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   // Left open on an iPad, which greys out files of types it does not know (#219).
   const projectFileAccept = useFileAccept(".lyl,.skf");
@@ -4106,6 +4113,9 @@ export function LayerlingEditor({
     return () => window.removeEventListener("keydown", onKeyDown, true);
   }, []);
   const [sketchActive, setSketchActive] = useState(false);
+  useEffect(() => {
+    if (!sketchActive && sketchCruisePrimitiveRef.current) setSketchCruisePrimitive(null);
+  }, [sketchActive]);
   const [activeSketchWorkplane, setActiveSketchWorkplane] = useState<PlacementWorkplane>(
     () => normalizePlacementWorkplane(initialPlacementWorkplane, initialPlacementElevation),
   );
@@ -4857,8 +4867,9 @@ export function LayerlingEditor({
     setCruiseAsset(asset);
   }, [closeSplit, invalidateCadModifierSession]);
   const stopCruise = useCallback(() => {
-    if (!cruiseAssetRef.current) return;
+    if (!cruiseAssetRef.current && !sketchCruisePrimitiveRef.current) return;
     setCruiseAsset(null);
+    setSketchCruisePrimitive(null);
     setNotice("");
   }, [setNotice]);
   const modifierAvailableEdgeIds = useMemo(
@@ -5928,8 +5939,9 @@ export function LayerlingEditor({
       workspaceSettingsRef.current = nextWorkspace;
       // Plates of another size (another printer) or in other rows: the bodies on the later plates keep their spot on theirs (#456).
       if (buildPlateCount(workspaceBefore) > 1 && !platesLieAlike(workspaceBefore, nextWorkspace)) plateResizeRef.current?.(workspaceBefore, nextWorkspace);
-      if (!nextWorkspace.clickToPlaceShapes && cruiseAssetRef.current) {
+      if (!nextWorkspace.clickToPlaceShapes && (cruiseAssetRef.current || sketchCruisePrimitiveRef.current)) {
         setCruiseAsset(null);
+        setSketchCruisePrimitive(null);
         setNotice("");
       }
       snapGridRef.current = settings.snap;
@@ -6404,6 +6416,7 @@ export function LayerlingEditor({
     sketchEditTurnRef.current = turn ?? null;
     const initial = cloneSketchProfile(turn ? turnedSketchProfile(own, turn, "toPlate") : own);
     setCruiseAsset(null);
+    setSketchCruisePrimitive(null);
     setNoteMode(false);
     setWorkplaneMode(false);
     setActiveSketchWorkplane(sketchWorkplaneOnActivePlate(normalizePlacementWorkplane(workplaneOverride ?? placementWorkplaneRef.current), operation, Boolean(workplaneOverride || editingId)));
@@ -6922,7 +6935,13 @@ export function LayerlingEditor({
       };
       commitSketchProfile(next, t("status.sketchPrimitiveAdded", { shape: t(`sketch.${primitive}`) }));
       setSketchActivePointId(null);
-      setSketchSelection(null);
+      setSketchSelection({
+        kind: "multiple",
+        pointIds: points.map((point) => point.id),
+        segmentIds: segments.map((segment) => segment.id),
+        imageIds: [],
+      });
+      setSketchCruisePrimitive(null);
       setSketchTool("select");
     },
     [commitSketchProfile, sketchProfile, sketchShapeOptions, workspaceSettings.shapeCustomizations],
@@ -7109,10 +7128,14 @@ export function LayerlingEditor({
 
   /** The Erase button with something selected erases it, instead of only dropping the selection (#519). */
   const chooseSketchTool = useCallback((tool: SketchTool) => {
+    if (sketchCruisePrimitiveRef.current) {
+      setSketchCruisePrimitive(null);
+      setNotice("");
+    }
     const eraseSelection = tool === "erase" && sketchTool !== "erase" && Boolean(sketchSelection);
     setActiveSketchTool(tool);
     if (eraseSelection) deleteSelectedSketchEntity();
-  }, [deleteSelectedSketchEntity, setActiveSketchTool, sketchSelection, sketchTool]);
+  }, [deleteSelectedSketchEntity, setActiveSketchTool, setNotice, sketchSelection, sketchTool]);
 
   // The button and Ctrl+I. A new sketch starts with the line tool, and the button stayed grey until Select
   // was chosen (#833): it switches to Select itself, as a click on the arrow would, and opens the picker.
@@ -24170,8 +24193,11 @@ export function LayerlingEditor({
       if (sketchActive && toolbarMode === "sketch") {
         handleSketchEditorKey(event, {
           escape: () => {
-            // As in 3D: first the tool goes down, then the selection (#664).
-            if (noteMode) {
+            // As in 3D: first a carried shape or tool goes down, then the selection (#664, #2526).
+            if (sketchCruisePrimitiveRef.current) {
+              setSketchCruisePrimitive(null);
+              setNotice("");
+            } else if (noteMode) {
               setNoteMode(false);
               setNotice("");
             } else if (sketchEscapeAction(sketchTool) === "selectTool") {
@@ -25007,7 +25033,14 @@ export function LayerlingEditor({
         onStartSketch={(operation) => beginSketch(operation)}
         onEditSketch={beginSketchEdit}
         onSketchTool={chooseSketchTool}
-        onSketchPrimitive={(primitive) => addSketchPrimitive(primitive, { x: 0, z: 0 })}
+        onSketchPrimitive={(primitive) => {
+          if (workspaceSettings.clickToPlaceShapes) {
+            setNoteMode(false);
+            setSketchCruisePrimitive(primitive);
+            return;
+          }
+          addSketchPrimitive(primitive, { x: 0, z: 0 });
+        }}
         sketchShapeOptions={sketchShapeOptions}
         onSketchShapeOptions={setSketchShapeOptions}
         onSketchImage={openSketchImagePicker}
@@ -25275,6 +25308,8 @@ export function LayerlingEditor({
             onRemoveNote={sketchNotes.remove}
             fromMiddle={sketchFromMiddle}
             onAddPrimitive={addSketchPrimitive}
+            cruisePrimitive={sketchCruisePrimitive}
+            primitiveOptions={sketchShapeOptions}
             onAddArc={addSketchArc}
             onFreehandStroke={addSketchFreehand}
             onPointPress={pressSketchPoint}
@@ -25285,6 +25320,14 @@ export function LayerlingEditor({
             }}
             onToggleSelect={(entity) => {
               const next = toggleSketchSelection(sketchSelection, entity);
+              setSketchSelection(next);
+              setSketchActivePointId(null);
+              const count = sketchSelectionCount(next);
+              setNotice(count === 0
+                ? t("status.sketchSelectionCleared")
+                : count === 1 ? t("status.sketchSelectedOne") : t("status.sketchSelectedMany", { count }));
+            }}
+            onSetSelection={(next) => {
               setSketchSelection(next);
               setSketchActivePointId(null);
               const count = sketchSelectionCount(next);

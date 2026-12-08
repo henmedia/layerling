@@ -75,11 +75,13 @@ Einen Strich an einem offenen Ende beginnen oder enden lassen, um diese Linie fo
 
 > Die Ziffern wählen ein Werkzeug, solange keine Linie gezeichnet wird; während einer Linie sind sie ihre Länge (siehe unten). Mit dem Werkzeug {{ui:sketch.select}} und ausgewählten Linien oder Punkten ändern dieselben Tasten stattdessen die Auswahl: [[1]] macht Linien gerade und Punkte zu Ecken, [[2]] macht Linien zu Kurven und [[3]] macht Punkte weich. Ohne Auswahl wählen sie wie bisher das Werkzeug.
 
+> Während eine Linie, Kurve oder ein Bogen im Entstehen ist, bewegen die Pfeiltasten den nächsten Punkt um einen Rasterschritt (mit [[Shift]] einen größeren, mit [[Alt]] einen feinen Schritt) samt Gummiband, Länge und Winkel; [[Enter]] setzt den Punkt dort, und sobald die Maus sich wieder bewegt, übernimmt der Zeiger.
+
 ### Formen
 
 ::: {{ui:sketch.addShape}}
 Einen fertigen Umriss wählen: {{ui:sketch.rectangle}}, {{ui:sketch.circle}}, {{ui:sketch.ellipse}}, {{ui:sketch.halfCircle}}, {{ui:sketch.pieSlice}}, {{ui:sketch.boltCircle}} (eine Scheibe mit Bohrungen), {{ui:sketch.triangle}}, {{ui:sketch.hexagon}}, ein {{ui:sketch.polygon}} oder einen {{ui:sketch.star}}.
-Ein Klick setzt die Form in den Ursprung der Skizze, oder ziehe sie aus dem Menü dorthin, wo sie hin soll.
+Ein Klick hängt die Form an den Zeiger und ein weiterer Klick setzt sie ab (ist {{ui:workspace.cruise}} aus, landet sie im Ursprung der Skizze; [[Esc]] bricht ab), oder ziehe sie aus dem Menü dorthin, wo sie hin soll. Die neue Form bleibt direkt ausgewählt.
 Unten im Menü legt {{ui:sketch.polygonSides}} die Zahl der Seiten des Vielecks und der Zacken des Sterns fest, {{ui:sketch.starInner}}, wie tief die Täler des Sterns zur Mitte hin reichen (10 bis 90 Prozent des Außenradius).
 => Beides gilt für die nächste Form, die du einfügst.
 => Wie jede Skizzenform sind sie danach ganz gewöhnliche Eckpunkte, du kannst sie einzeln verschieben, verrunden oder fasen.
@@ -100,16 +102,16 @@ Zeichnest du dagegen eine Linie quer über andere, setzt layerling an jeder Kreu
 Punkte und Linien anklicken und ziehen, um sie zu verschieben.
 In einen geschlossenen Umriss klicken, um den ganzen Umriss zu wählen; in einem Loch wird das Loch gewählt.
 => Du kannst ihn gleich verschieben oder skalieren.
-Mit [[Umschalt]] nimmst du per Klick weitere Punkte und Linien dazu oder wieder weg, so dass du mehrere auf einmal verschieben kannst.
-Einen Rahmen über freie Fläche ziehen, um alles darin zu wählen.
+Mit [[Umschalt]] nimmst du per Klick weitere Punkte, Linien oder geschlossene Umrisse dazu oder wieder weg, so dass du mehrere auf einmal verschieben kannst.
+Einen Rahmen über freie Fläche ziehen, um alles darin zu wählen; mit [[Umschalt]] beim Ziehen ergänzt der Rahmen die Auswahl.
 Eine Linie ziehen: Sie wandert an ihren beiden Enden, oder die ganze Auswahl, wenn sie zu einer gehört.
 Die Pfeiltasten verschieben die Auswahl um einen Rasterschritt, mit [[Umschalt]] um einen größeren.
 [[Umschalt]] beim Ziehen hält die Bewegung auf einer Achse.
 :::
 
 ::: Der Rahmen um die Auswahl
-An einem Eckgriff ziehen, um Breite und Höhe zugleich zu ändern; mit gehaltener [[Umschalt]]-Taste im gleichen Verhältnis.
-An einem Seitengriff ziehen, um nur eine Richtung zu ändern.
+An einem Eckgriff ziehen, um Breite und Höhe zugleich zu ändern; mit gehaltener [[Umschalt]]-Taste im gleichen Verhältnis, mit [[Alt]] symmetrisch um die Mitte (auch zusammen mit [[Umschalt]]).
+An einem Seitengriff ziehen, um nur eine Richtung zu ändern (mit [[Alt]] symmetrisch um die Mitte).
 Die Maßblase für Breite oder Höhe anklicken und ein neues Maß eintippen, gern auch als Rechnung („60+12,5“) oder in Prozent („150%“).
 An den gebogenen Pfeilen an den Ecken ziehen, um die ganze Auswahl um ihre Mitte zu drehen.
 => Die Zahl über dem Mauszeiger zeigt den Winkel; mit gehaltener [[Umschalt]]-Taste dreht sie in 15°-Schritten.
@@ -218,7 +220,7 @@ Wähle eine gerade Linie und klicke in der Leiste, die erscheint, auf {{ui:sketc
 
 Werte lassen sich auch eintippen. Ein gewählter Punkt zeigt in der Leiste {{ui:sketch.selectionX}} und {{ui:sketch.selectionY}}: wo er liegt, in mm vom Ursprung der Skizze, Y zählt nach oben. Klick auf einen Griff, dann zeigt die Leiste stattdessen {{ui:sketch.handleX}} und {{ui:sketch.handleY}}: wo der Griff von seinem Punkt aus liegt. An einem glatten Punkt dreht der Gegengriff mit. Gibst du dem passenden Griff auf der anderen Seite dasselbe Y und das X mit umgekehrtem Vorzeichen, wird die Kurve genau gespiegelt; eine ganze Hälfte auf einmal spiegelt {{ui:sketch.mirror}}.
 
-Um zwei gerade Linien zueinander auszurichten, wähle die Linie, die sich drehen soll, klicke in der Leiste auf {{ui:sketch.makeParallel}} oder {{ui:sketch.makePerpendicular}} und dann auf die andere Linie. Die gewählte Linie dreht sich um eines ihrer Enden, bis sie parallel oder rechtwinklig zur anderen läuft, in jedem Winkel, und behält ihre Länge; die andere Linie bleibt, wo sie ist. Treffen sich die beiden Linien in einer Ecke, dreht sie sich um diese Ecke. Es ist ein einmaliger Schritt: Es bleibt nichts verknüpft, beide Linien lassen sich danach frei bewegen.
+Um zwei gerade Linien zueinander auszurichten, wähle die Linie, die sich drehen soll, klicke in der Leiste auf {{ui:sketch.makeParallel}} oder {{ui:sketch.makePerpendicular}} und dann auf die andere Linie. Die gewählte Linie dreht sich um eines ihrer Enden, bis sie parallel oder rechtwinklig zur anderen läuft, in jedem Winkel, und behält ihre Länge; die andere Linie bleibt, wo sie ist. Bei einer geraden Seite eines geschlossenen Umrisses dreht sich die ganze Form um dieses Ende, so dass ihre Gestalt erhalten bleibt. Treffen sich die beiden Linien in einer Ecke, dreht sie sich um diese Ecke. Es ist ein einmaliger Schritt: Es bleibt nichts verknüpft, beide Linien lassen sich danach frei bewegen.
 
 ![Die untere Seite des L-förmigen Umrisses zu einer Kurve gebogen, mit ihren zwei Griffen an den Enden.](shot:sketch-curve)
 
@@ -252,7 +254,7 @@ Eine Hilfslinie hilft dir beim Setzen von Punkten, ohne zum Körper zu gehören.
 - Eine schon gezeichnete Linie machst du zur Hilfslinie, indem du sie anklickst und {{ui:sketch.makeConstruction}} wählst. {{ui:sketch.makeSolid}} macht sie wieder zu einer normalen Linie.
 - Neue Punkte rasten dort ein, wo eine Hilfslinie eine andere Linie kreuzt, ein blauer Ring zeigt es, und an den Enden der Hilfslinie. So legst du eine Ecke auf eine Mitte, in einen festen Abstand von der Kante oder auf einen Schnittpunkt, ohne zu rechnen.
 - Neue Punkte rasten auch in der Mitte jeder geraden Linie der Skizze ein, im Mittelpunkt jedes Kreises und jeder abgerundeten Ecke und in den Mitten der Seiten eines Körpers, der darunter gezeigt wird. Ein Punkt, den du gerade ziehst, ignoriert die Mitte seiner eigenen Linien.
-- Eine Auswahl, die du ziehst, rastet mit ihrer Mitte ein: Der Mittelpunkt eines Kreises oder die Mitte eines Rechtecks landet auf den Enden, Ecken und Mitten der übrigen Linien, auf Kreismittelpunkten, auf Kreuzungen von Hilfslinien und auf den Ecken eines Körpers darunter; ein blauer Ring zeigt die Stelle. Eine Form, die du aus {{ui:sketch.addShape}} hereinziehst, landet mit ihrer Mitte ebenfalls auf diesen Punkten. Mit gedrückter [[Alt]]-Taste bleibt es beim Raster.
+- Eine Auswahl, die du ziehst, rastet mit ihrer Mitte und ihren eigenen Punkten ein: Sie landen auf den Enden, Ecken und Mitten der übrigen Linien, auf Mittelpunkten von Kreisen und anderen geschlossenen Umrissen, auf Kreuzungen von Hilfslinien und auf den Ecken eines Körpers darunter; ein blauer Ring zeigt die Stelle. Eine Form, die du aus {{ui:sketch.addShape}} absetzt oder hereinziehst, landet mit ihrer Mitte ebenfalls auf diesen Punkten. Mit gedrückter [[Alt]]-Taste bleibt es beim Raster.
 - {{ui:sketch.fromMiddle}} in der Gruppe {{ui:sketch.group.draw}} zeichnet eine Linie von ihrer Mitte aus: Klicke erst die Mitte an, dann das Ende, und die Linie ist zur anderen Seite gleich lang. Die Mitte wird ein eigener Punkt. Mit einem weiteren Klick auf den Knopf zeichnest du wieder normale Linien.
 - Eine Hilfslinie schneidet den Umriss dort nicht auseinander, wo sie ihn kreuzt. Beim Rotieren darf sie auch rechts von der Achse liegen.
 

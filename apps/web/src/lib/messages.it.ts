@@ -1896,6 +1896,7 @@ export const MESSAGES_IT: Partial<Record<MessageKey, string>> = {
   "shortcuts.sketchTraceKeys": "Ricalco e ritaglio su un’immagine: chiudi la linea tracciata o scartala",
   "shortcuts.sketchEditKeys": "Con Seleziona e una selezione: 1 dritto, 2 curva, 3 morbido",
   "shortcuts.sketchHandleNudge": "Sposta di un passo della griglia il punto di controllo della curva selezionato (Maiusc: passo più ampio)",
+  "shortcuts.sketchDrawCursor": "Durante il disegno: sposta il punto successivo di un passo di griglia (Maiusc: passo più grande, Alt: un quinto); Invio posiziona il punto",
   "shortcuts.sketchAxisLock": "Durante il trascinamento: vincola lo spostamento a un solo asse",
   "shortcuts.sketchGridOnly": "Mentre metti o trascini un punto: solo sulla griglia, senza agganciarsi ad angoli e punti medi",
   "shortcuts.sketchAngleSnap": "Durante il disegno: aggancia la nuova linea a incrementi di 15°",

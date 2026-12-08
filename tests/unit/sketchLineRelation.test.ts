@@ -127,4 +127,69 @@ describe("relateSketchLine", () => {
     };
     expect(relateSketchLine(square, "cd", "ab", "parallel")).toEqual({ ok: false, reason: "already" });
   });
+
+  it("rotates the whole closed shape (points and curve handles) about the pivot end (#2526)", () => {
+    // A closed rectangle (p1-p2-p3-p4) with a curve handle on p1, plus a slanted reference line at 30 deg.
+    const rectWithRef: SketchProfile = {
+      points: [
+        { id: "r1", x: 0, z: 0 },
+        { id: "r2", x: 40, z: 23.09401076758503 },
+        { id: "p1", x: 10, z: 50, handleIn: { x: 10, z: 55 } },
+        { id: "p2", x: 30, z: 50 },
+        { id: "p3", x: 30, z: 60 },
+        { id: "p4", x: 10, z: 60 },
+      ],
+      segments: [
+        { id: "ref", startId: "r1", endId: "r2" },
+        { id: "s1", startId: "p1", endId: "p2" },
+        { id: "s2", startId: "p2", endId: "p3" },
+        { id: "s3", startId: "p3", endId: "p4" },
+        { id: "s4", startId: "p4", endId: "p1" },
+      ],
+    };
+    const result = relateSketchLine(rectWithRef, "s1", "ref", "parallel");
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    // Pivot p1 stays fixed; s1 becomes parallel to ref.
+    expect(pointOf(result.points, "p1").x).toBeCloseTo(10, 9);
+    expect(pointOf(result.points, "p1").z).toBeCloseTo(50, 9);
+    expect(Math.abs(cross(direction(result.points, "p1", "p2"), direction(result.points, "r1", "r2")))).toBeLessThan(1e-9);
+    // Rectangle keeps its right angles and side lengths (whole shape rotated rigidly).
+    const s1 = direction(result.points, "p1", "p2");
+    const s2 = direction(result.points, "p2", "p3");
+    const s3 = direction(result.points, "p3", "p4");
+    const s4 = direction(result.points, "p4", "p1");
+    expect(s1.length).toBeCloseTo(20, 9);
+    expect(s2.length).toBeCloseTo(10, 9);
+    expect(s3.length).toBeCloseTo(20, 9);
+    expect(s4.length).toBeCloseTo(10, 9);
+    expect(Math.abs(dot(s1, s2))).toBeLessThan(1e-9);
+    expect(Math.abs(dot(s2, s3))).toBeLessThan(1e-9);
+    // Curve handle on pivot p1 rotated along with the shape (was at (10, 55), i.e. 5mm along +Z from p1).
+    const h = pointOf(result.points, "p1").handleIn!;
+    expect(Math.hypot(h.x - 10, h.z - 50)).toBeCloseTo(5, 9);
+    expect(h.x).toBeCloseTo(10 - 5 * Math.sin(Math.PI / 6), 6);
+    expect(h.z).toBeCloseTo(50 + 5 * Math.cos(Math.PI / 6), 6);
+  });
+
+  it("refuses to rotate a closed shape when another of its points is locked (#2526)", () => {
+    const lockedRect: SketchProfile = {
+      points: [
+        { id: "r1", x: 0, z: 0 },
+        { id: "r2", x: 40, z: 20 },
+        { id: "p1", x: 10, z: 50 },
+        { id: "p2", x: 30, z: 50 },
+        { id: "p3", x: 30, z: 60, locked: true },
+        { id: "p4", x: 10, z: 60 },
+      ],
+      segments: [
+        { id: "ref", startId: "r1", endId: "r2" },
+        { id: "s1", startId: "p1", endId: "p2" },
+        { id: "s2", startId: "p2", endId: "p3" },
+        { id: "s3", startId: "p3", endId: "p4" },
+        { id: "s4", startId: "p4", endId: "p1" },
+      ],
+    };
+    expect(relateSketchLine(lockedRect, "s1", "ref", "parallel")).toEqual({ ok: false, reason: "locked" });
+  });
 });

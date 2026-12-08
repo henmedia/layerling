@@ -219,6 +219,7 @@ const SHORTCUT_GROUPS: ShortcutGroup[] = [
       { combos: ["Alt+Enter"], label: "shortcuts.sketchDimensionSymmetric" },
       { combos: ["← / → / ↑ / ↓", "Shift+← / → / ↑ / ↓", "Alt+← / → / ↑ / ↓"], label: "shortcuts.sketchNudge" },
       { combos: ["← / → / ↑ / ↓", "Shift+← / → / ↑ / ↓", "Alt+← / → / ↑ / ↓"], label: "shortcuts.sketchHandleNudge" },
+      { combos: ["← / → / ↑ / ↓", "Shift+← / → / ↑ / ↓", "Alt+← / → / ↑ / ↓", "Enter"], label: "shortcuts.sketchDrawCursor" },
       { combos: ["1", "2", "3", "4", "5"], label: "shortcuts.sketchTools" },
       { combos: ["1", "2", "3"], label: "shortcuts.sketchEditKeys" },
       { combos: ["Enter", "Esc"], label: "shortcuts.sketchTraceKeys" },

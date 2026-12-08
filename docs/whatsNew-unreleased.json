@@ -302,6 +302,26 @@
   },
   {
     "topic": {
+      "de": "Skizzen",
+      "en": "Sketches",
+      "ar": "الرسوم التخطيطية"
+    },
+    "title": {
+      "de": "Skizze: verhält sich wie die 3D-Ansicht",
+      "en": "Sketch: behaves like the 3D view",
+      "ar": "الرسم التخطيطي: يتصرف مثل العرض ثلاثي الأبعاد"
+    },
+    "body": {
+      "de": "Formen aus dem Formen-Menü folgen bei eingeschaltetem Ablegen per Klick dem Zeiger als Vorschau und bleiben nach dem Einfügen ausgewählt. Alt beim Ziehen eines Griffs skaliert symmetrisch um die Mitte, Shift-Klick in eine geschlossene Form oder ein Shift-Auswahlrahmen ergänzt die Auswahl, beim Verschieben rasten auch die eigenen Punkte und die Mitten anderer geschlossener Formen ein, und Parallel/Rechtwinklig dreht eine geschlossene Form im Ganzen.",
+      "en": "Shapes from the Shapes menu follow the pointer as a preview when click-to-place (Cruise) is on and stay selected after being added. Holding Alt while dragging a handle resizes about the centre, Shift-click inside a closed shape or a Shift-drag box adds to the selection, moving a selection snaps its own points and other closed shapes' centres too, and Make parallel / perpendicular rotates a closed shape as a whole.",
+      "ar": "تتبع الأشكال من قائمة الأشكال المؤشر كمعاينة عند تفعيل الوضع بالنقر وتبقى محددة بعد إضافتها. يؤدي الضغط على Alt أثناء سحب المقبض إلى تغيير الحجم حول المركز، ويضيف النقر مع Shift داخل شكل مغلق أو مربع التحديد مع Shift إلى التحديد، كما يلتقط التحريك نقاط الشكل نفسه ومراكز الأشكال المغلقة الأخرى، وتدير أداتا التوازي والتعامد الشكل المغلق بالكامل."
+    },
+    "guide": {
+      "chapter": "sketches"
+    }
+  },
+  {
+    "topic": {
       "de": "Startseite",
       "en": "Start page",
       "ar": "صفحة البداية"

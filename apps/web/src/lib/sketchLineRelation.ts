@@ -1,3 +1,4 @@
+import { orderedPaths } from "@/lib/sketchPaths";
 import type { SketchPoint, SketchProfile, SketchSegment } from "@/types/layerling";
 
 /*
@@ -68,6 +69,15 @@ export function relateSketchLine(
   else [pivot, moving] = [line.start, line.end];
   if (moving.locked) return { ok: false, reason: "locked" };
 
+  const closedPath = orderedPaths(profile).find((path) => path.closed && path.steps.some((step) => step.segment.id === segmentId));
+  // On a closed shape, turn the whole shape about the pivot so its form stays intact (#2526).
+  // If the reference shares another point of the same closed shape (e.g. another side of the same polygon),
+  // fall back to turning only this line so the reference never moves.
+  const rotateWholePath = Boolean(closedPath && !closedPath.points.some((point) => point.id !== pivot.id && onReference(point)));
+  if (rotateWholePath && closedPath!.points.some((point) => point.id !== pivot.id && point.locked)) {
+    return { ok: false, reason: "locked" };
+  }
+
   const along: Vec = { x: reference.end.x - reference.start.x, z: reference.end.z - reference.start.z };
   const base = Math.atan2(along.z, along.x) + (relation === "perpendicular" ? Math.PI / 2 : 0);
   const current = Math.atan2(moving.z - pivot.z, moving.x - pivot.x);
@@ -82,6 +92,28 @@ export function relateSketchLine(
   const second = turn(base + Math.PI);
   const rotation = Math.abs(first) <= Math.abs(second) ? first : second;
   if (Math.abs(rotation) < 1e-9) return { ok: false, reason: "already" };
+
+  if (rotateWholePath && closedPath) {
+    const pathPointIds = new Set(closedPath.points.map((point) => point.id));
+    const cos = Math.cos(rotation);
+    const sin = Math.sin(rotation);
+    const turnPoint = (p: Vec): Vec => {
+      const rx = p.x - pivot.x;
+      const rz = p.z - pivot.z;
+      return { x: pivot.x + rx * cos - rz * sin, z: pivot.z + rx * sin + rz * cos };
+    };
+    const points = profile.points.map((point) => {
+      if (!pathPointIds.has(point.id)) return point;
+      const pos = point.id === pivot.id ? { x: point.x, z: point.z } : turnPoint(point);
+      return {
+        ...point,
+        ...pos,
+        handleIn: point.handleIn ? turnPoint(point.handleIn) : point.handleIn,
+        handleOut: point.handleOut ? turnPoint(point.handleOut) : point.handleOut,
+      };
+    });
+    return { ok: true, points };
+  }
 
   const length = Math.hypot(moving.x - pivot.x, moving.z - pivot.z);
   const angle = current + rotation;

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { sketchSelectedPointIds, sketchSelectedSegmentIds, sketchSelectionCount, toggleSketchSelection } from "@/lib/sketchSelection";
+import { addSketchSelectionGroup, sketchSelectedPointIds, sketchSelectedSegmentIds, sketchSelectionCount, toggleSketchSelection, toggleSketchSelectionGroup } from "@/lib/sketchSelection";
 
 describe("toggleSketchSelection (Shift+click in the sketch)", () => {
   it("selects a point or line when nothing is selected", () => {
@@ -116,5 +116,30 @@ describe("the corners and lines of a selection (#283)", () => {
   it("leaves out a selection that holds a picture", () => {
     expect(sketchSelectedPointIds({ kind: "multiple", pointIds: ["a", "b"], segmentIds: [], imageIds: ["img"] })).toEqual([]);
     expect(sketchSelectedSegmentIds({ kind: "multiple", pointIds: [], segmentIds: ["ab", "bc"], imageIds: ["img"] })).toEqual([]);
+  });
+});
+
+describe("Shift-click closed shape and Shift-box selection (#2526)", () => {
+  it("adds a closed shape to an existing selection and removes it when already selected", () => {
+    const first = { kind: "multiple" as const, pointIds: ["a1", "a2", "a3"], segmentIds: ["sa1", "sa2", "sa3"], imageIds: [] };
+    const both = toggleSketchSelectionGroup(first, ["b1", "b2", "b3"], ["sb1", "sb2", "sb3"]);
+    expect(both).toEqual({
+      kind: "multiple",
+      pointIds: ["a1", "a2", "a3", "b1", "b2", "b3"],
+      segmentIds: ["sa1", "sa2", "sa3", "sb1", "sb2", "sb3"],
+      imageIds: [],
+    });
+    // Shift-clicking the second shape again removes it, leaving the first shape selected.
+    expect(toggleSketchSelectionGroup(both, ["b1", "b2", "b3"], ["sb1", "sb2", "sb3"])).toEqual(first);
+    // Shift-clicking the only selected shape clears the selection.
+    expect(toggleSketchSelectionGroup(first, ["a1", "a2", "a3"], ["sa1", "sa2", "sa3"])).toBeNull();
+  });
+
+  it("adds boxed items to the existing selection with Shift-marquee without duplicating", () => {
+    const first = { kind: "point" as const, id: "a1" };
+    const added = addSketchSelectionGroup(first, ["a1", "b1"], ["sb1"]);
+    expect(added).toEqual({ kind: "multiple", pointIds: ["a1", "b1"], segmentIds: ["sb1"], imageIds: [] });
+    // Empty box leaves selection untouched.
+    expect(addSketchSelectionGroup(added, [], [])).toBe(added);
   });
 });

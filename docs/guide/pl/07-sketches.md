@@ -73,11 +73,13 @@ Zacznij albo zakończ pociągnięcie na otwartym końcu, aby przedłużyć tę l
 
 > Cyfry wybierają narzędzie, dopóki nie jest rysowana żadna linia. W trakcie rysowania są jej długością (zobacz niżej). Gdy aktywne jest {{ui:sketch.select}} i zaznaczone są linie lub punkty, te same klawisze je zmieniają: [[1]] prostuje linie i robi z punktów narożniki, [[2]] zamienia linie w krzywe, a [[3]] wygładza punkty. Gdy nic nie jest zaznaczone, wybierają narzędzie jak wcześniej.
 
+> Podczas rysowania linii, krzywej lub łuku strzałki przesuwają kolejny punkt o jeden krok siatki ([[Shift]] o większy krok, [[Alt]] o drobny krok), pokazując podgląd z długością i kątem jak zwykle; [[Enter]] stawia punkt w tym miejscu, a poruszenie myszą oddaje sterowanie wskaźnikowi.
+
 ### Kształty
 
 ::: {{ui:sketch.addShape}}
 Wybierz gotowy kontur: {{ui:sketch.rectangle}}, {{ui:sketch.circle}}, {{ui:sketch.ellipse}}, {{ui:sketch.halfCircle}}, {{ui:sketch.pieSlice}}, {{ui:sketch.boltCircle}} (tarcza z otworami), {{ui:sketch.triangle}}, {{ui:sketch.hexagon}}, {{ui:sketch.polygon}} albo {{ui:sketch.star}}.
-Kliknij go, aby umieścić go w początku układu szkicu, albo przeciągnij go z menu tam, gdzie chcesz.
+Kliknij go, aby przenieść go kursorem i kliknij w wybranym miejscu (gdy {{ui:workspace.cruise}} jest wyłączone, trafia do początku układu szkicu; [[Esc]] anuluje), albo przeciągnij go z menu tam, gdzie chcesz. Nowy kształt pozostaje od razu zaznaczony.
 Na dole menu {{ui:sketch.polygonSides}} ustawia liczbę boków wielokąta i ramion gwiazdy, a {{ui:sketch.starInner}} to, jak głęboko wcięcia gwiazdy sięgają do środka (od 10 do 90 procent promienia zewnętrznego).
 => Oba dotyczą następnego dodanego kształtu.
 => Jak każdy kształt szkicu, potem są to zwykłe punkty narożne, więc możesz je osobno przesuwać, zaokrąglać i fazować.
@@ -98,16 +100,16 @@ Jeśli natomiast narysujesz linię w poprzek innych, layerling postawi punkt na 
 Kliknij punkt albo linię i przeciągnij, aby ją przesunąć.
 Kliknij wewnątrz zamkniętego konturu, aby zaznaczyć cały kontur. Wewnątrz otworu wybiera otwór.
 => Od razu możesz go przeciągnąć albo zmienić jego rozmiar.
-Przytrzymaj [[Shift]] i kliknij, aby dodać punkt albo linię do zaznaczenia albo je z niego usunąć, więc możesz przesuwać kilka naraz.
-Przeciągnij ramkę po pustym miejscu, aby zaznaczyć wszystko w niej.
+Przytrzymaj [[Shift]] i kliknij, aby dodać punkt, linię albo zamknięty kontur do zaznaczenia lub je z niego usunąć, więc możesz przesuwać kilka naraz.
+Przeciągnij ramkę po pustym miejscu, aby zaznaczyć wszystko w niej; przytrzymaj [[Shift]], aby dodać do zaznaczenia.
 Przeciągnij linię, aby przesunąć ją za oba końce, albo całe zaznaczenie, jeśli do niego należy.
 Klawisze strzałek przesuwają zaznaczenie o jeden krok siatki, z [[Shift]] o większy.
 Przytrzymaj [[Shift]] podczas przeciągania, aby ruch został na jednej osi.
 :::
 
 ::: Ramka wokół zaznaczenia
-Przeciągnij uchwyt narożny, aby zmienić szerokość i wysokość razem. Przytrzymaj [[Shift]], aby zachować proporcje.
-Przeciągnij uchwyt na boku, aby zmienić tylko jeden kierunek.
+Przeciągnij uchwyt narożny, aby zmienić szerokość i wysokość razem; przytrzymaj [[Shift]], aby zachować proporcje, i [[Alt]], aby skalować względem środka (można łączyć ze [[Shift]]).
+Przeciągnij uchwyt na boku, aby zmienić tylko jeden kierunek (z [[Alt]] symetrycznie względem środka).
 Kliknij etykietę szerokości albo wysokości, aby wpisać nowy rozmiar, także jako sumę („60+12.5”) albo w procentach („150%”).
 Przeciągnij zakrzywione strzałki przy narożnikach, aby obrócić całe zaznaczenie wokół jego środka.
 => Liczba nad wskaźnikiem pokazuje kąt, a z wciśniętym [[Shift]] obrót idzie co 15°.
@@ -216,7 +218,7 @@ Zaznacz prostą linię i kliknij {{ui:sketch.curveLine}} na pasku, który się p
 
 Wartości można też wpisać. Zaznaczony punkt pokazuje na pasku {{ui:sketch.selectionX}} i {{ui:sketch.selectionY}}: gdzie leży, w mm od początku szkicu, Y liczone w górę. Kliknij uchwyt, a pasek pokaże zamiast tego {{ui:sketch.handleX}} i {{ui:sketch.handleY}}: gdzie leży uchwyt względem swojego punktu. W gładkim punkcie przeciwny uchwyt obraca się razem z nim. Daj odpowiadającemu uchwytowi po drugiej stronie to samo Y i X z przeciwnym znakiem, a krzywa wyjdzie dokładnie lustrzana; {{ui:sketch.mirror}} odbija całą połowę naraz.
 
-Aby dopasować do siebie dwie proste linie, zaznacz tę, która ma się obrócić, kliknij na pasku {{ui:sketch.makeParallel}} lub {{ui:sketch.makePerpendicular}}, a potem drugą linię. Zaznaczona linia obraca się wokół jednego ze swoich końców, aż będzie równoległa lub prostopadła do drugiej, pod dowolnym kątem, i zachowuje długość; druga linia zostaje na miejscu. Jeśli obie linie spotykają się w narożniku, obraca się wokół tego narożnika. To jednorazowy krok: nic nie pozostaje powiązane, więc potem można swobodnie przesuwać każdą z linii.
+Aby dopasować do siebie dwie proste linie, zaznacz tę, która ma się obrócić, kliknij na pasku {{ui:sketch.makeParallel}} lub {{ui:sketch.makePerpendicular}}, a potem drugą linię. Zaznaczona linia obraca się wokół jednego ze swoich końców, aż będzie równoległa lub prostopadła do drugiej, pod dowolnym kątem, i zachowuje długość; druga linia zostaje na miejscu. Na prostym boku zamkniętego konturu obraca się cały kształt wokół tego końca, zachowując swoją postać. Jeśli obie linie spotykają się w narożniku, obraca się wokół tego narożnika. To jednorazowy krok: nic nie pozostaje powiązane, więc potem można swobodnie przesuwać każdą z linii.
 
 ![Dolny bok konturu w kształcie litery L wygięty w krzywą, z dwoma uchwytami na końcach.](shot:sketch-curve)
 
@@ -250,7 +252,7 @@ Linia konstrukcyjna pomaga stawiać punkty, nie stając się częścią bryły. 
 - Już narysowana linia staje się konstrukcyjna, gdy ją klikniesz i wybierzesz {{ui:sketch.makeConstruction}}. {{ui:sketch.makeSolid}} zmienia ją z powrotem w zwykłą linię.
 - Nowe punkty przyciągają się do miejsc, w których linia konstrukcyjna przecina inną linię (pokazuje to niebieskie kółko), oraz do końców linii konstrukcyjnej. Tak postawisz narożnik na środku, w stałej odległości od krawędzi albo na przecięciu, bez liczenia.
 - Nowe punkty przyciągają się też do środka każdej prostej linii szkicu, do środka każdego okręgu i zaokrąglonego narożnika oraz do środków boków bryły pokazanej pod spodem. Przeciągany punkt pomija środek własnych linii.
-- Przeciągane zaznaczenie przyciąga się swoim środkiem: środek okręgu albo prostokąta trafia na końce, narożniki i środki innych linii, na środki okręgów, na przecięcia linii konstrukcyjnych i na narożniki bryły pod spodem, a niebieski pierścień pokazuje gdzie. Kształt przeciągnięty z {{ui:sketch.addShape}} też ląduje środkiem na tych punktach. Przytrzymaj [[Alt]], aby trzymać się tylko siatki.
+- Przeciągane zaznaczenie przyciąga się swoim środkiem oraz własnymi punktami: trafiają na końce, narożniki i środki innych linii, na środki okręgów i innych zamkniętych konturów, na przecięcia linii konstrukcyjnych i na narożniki bryły pod spodem, a niebieski pierścień pokazuje gdzie. Kształt postawiony lub przeciągnięty z {{ui:sketch.addShape}} też ląduje środkiem na tych punktach. Przytrzymaj [[Alt]], aby trzymać się tylko siatki.
 - {{ui:sketch.fromMiddle}} w grupie {{ui:sketch.group.draw}} rysuje linię od jej środka: najpierw kliknij środek, potem koniec, a linia pobiegnie na tę samą długość w drugą stronę. Środek staje się osobnym punktem. Kliknij przycisk ponownie, aby rysować zwykłe linie.
 - Linia konstrukcyjna nie rozcina konturu tam, gdzie go przecina. Przy obracaniu może leżeć także na prawo od osi.
 

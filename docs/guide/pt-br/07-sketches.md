@@ -75,15 +75,17 @@ Comece ou termine um traço numa ponta aberta para continuar aquela linha; assim
 
 > Os dígitos escolhem uma ferramenta enquanto nenhuma linha está sendo desenhada; enquanto uma estiver, eles definem o comprimento dela (veja abaixo). Com {{ui:sketch.select}} e linhas ou pontos selecionados, as mesmas teclas alteram a seleção: [[1]] deixa as linhas retas e os pontos como cantos, [[2]] transforma as linhas em curvas e [[3]] deixa os pontos suaves. Sem nada selecionado, elas escolhem a ferramenta como antes.
 
+> Enquanto uma linha, curva ou arco está em andamento, as setas movem o próximo ponto um passo da grade ([[Shift]] para um passo maior, [[Alt]] para um passo fino), mostrando a prévia, o comprimento e o ângulo como de costume; [[Enter]] coloca o ponto ali, e mover o mouse novamente devolve o controle ao ponteiro.
+
 ### Formas
 
 ::: {{ui:sketch.addShape}}
 Escolha um contorno pronto: {{ui:sketch.rectangle}}, {{ui:sketch.circle}}, {{ui:sketch.ellipse}}, {{ui:sketch.halfCircle}}, {{ui:sketch.pieSlice}}, {{ui:sketch.boltCircle}} (um disco com furos), {{ui:sketch.triangle}}, {{ui:sketch.hexagon}}, um {{ui:sketch.polygon}} ou uma {{ui:sketch.star}}.
-Clique nele para colocá-lo na origem do esboço, ou arraste-o do menu para onde você quiser.
+Clique nele para carregá-lo com o ponteiro e clique onde você quiser colocá-lo (com {{ui:workspace.cruise}} desativado, ele cai na origem do esboço; [[Esc]] cancela), ou arraste-o do menu para onde você quiser. A nova forma fica selecionada imediatamente.
 Na parte inferior do menu, {{ui:sketch.polygonSides}} define o número de lados do polígono e de pontas da estrela, e {{ui:sketch.starInner}} define quão fundo entram os vales da estrela em direção ao centro (10 a 90 por cento do raio externo).
 => Ambos valem para a próxima forma que você adicionar.
 => Como toda forma de esboço, depois eles são pontos de canto comuns, então você pode movê-los, arredondá-los ou chanfrá-los um por um.
-> O retângulo começa com a largura e a profundidade definidas para a caixa em {{ui:workspace.shapeDefaults}} nas configurações; o círculo e o oval, com a largura do cilindro lá; sem um padrão seu, e nas demais formas, eles começam com 20 mm de largura.
+> O retângulo começa com a largura e a profundidade definidas para a caixa em {{ui:workspace.shapeDefaults}} nas configurações; o círculo e a elipse, com a largura do cilindro lá; sem um padrão seu, e nas demais formas, eles começam com 20 mm de largura.
 :::
 
 ::: Contornos sobrepostos
@@ -100,16 +102,16 @@ Se, em vez disso, você desenhar uma linha atravessando outras, o layerling colo
 Clique em um ponto ou linha e arraste para movê-lo.
 Clique dentro de um contorno fechado para selecionar o contorno inteiro; dentro de um furo, seleciona o furo.
 => Você pode arrastá-lo ou redimensioná-lo na hora.
-Segure [[Shift]] e clique para adicionar um ponto ou uma linha à seleção ou removê-lo de novo, assim você pode mover vários juntos.
-Arraste uma caixa sobre um espaço vazio para selecionar tudo o que estiver dentro dela.
+Segure [[Shift]] e clique para adicionar um ponto, uma linha ou um contorno fechado à seleção ou removê-lo de novo, assim você pode mover vários juntos.
+Arraste uma caixa sobre um espaço vazio para selecionar tudo o que estiver dentro dela; segure [[Shift]] enquanto arrasta para adicionar à seleção.
 Arraste uma linha para movê-la pelas duas pontas, ou toda a seleção se ela fizer parte de uma.
 As setas do teclado movem a seleção em um passo da grade; com [[Shift]], em um passo maior.
 Segure [[Shift]] enquanto arrasta para manter o movimento em um eixo.
 :::
 
 ::: A moldura em volta da seleção
-Arraste uma alça de canto para mudar largura e altura juntas; segure [[Shift]] para manter as proporções.
-Arraste uma alça lateral para mudar apenas uma direção.
+Arraste uma alça de canto para mudar largura e altura juntas; segure [[Shift]] para manter as proporções e [[Alt]] para redimensionar em torno do centro (combinável com [[Shift]]).
+Arraste uma alça lateral para mudar apenas uma direção (com [[Alt]], simetricamente em torno do centro).
 Clique na etiqueta de largura ou altura para digitar um novo tamanho, inclusive como soma ("60+12,5") ou em porcentagem ("150%").
 Arraste as setas curvas além dos cantos para girar toda a seleção em torno do centro dela.
 => O número sobre o ponteiro mostra o ângulo; com [[Shift]] pressionada, gira em passos de 15°.
@@ -218,7 +220,7 @@ Selecione uma linha reta e clique em {{ui:sketch.curveLine}} na barra que aparec
 
 Os valores também podem ser digitados. Um ponto selecionado mostra {{ui:sketch.selectionX}} e {{ui:sketch.selectionY}} na barra: onde ele está, em mm a partir da origem do esboço, com Y contando para cima. Clique em uma alça e a barra mostra {{ui:sketch.handleX}} e {{ui:sketch.handleY}}: onde a alça está em relação ao próprio ponto. Em um ponto suave, a alça oposta gira junto. Dê à alça correspondente do outro lado o mesmo Y e o X com o sinal oposto, e a curva sai exatamente espelhada; {{ui:sketch.mirror}} espelha uma metade inteira de uma vez.
 
-Para alinhar duas linhas retas, selecione a que deve girar e clique em {{ui:sketch.makeParallel}} ou {{ui:sketch.makePerpendicular}} na barra; depois clique na outra linha. A linha selecionada gira em torno de uma de suas pontas até ficar paralela ou em ângulo reto com a outra, qualquer que seja o ângulo, e mantém o próprio comprimento; a outra linha fica onde está. Onde as duas linhas se encontram em um canto, ela gira em torno desse canto. É um passo único: nada fica vinculado, então qualquer uma das linhas pode ser movida depois.
+Para alinhar duas linhas retas, selecione a que deve girar e clique em {{ui:sketch.makeParallel}} ou {{ui:sketch.makePerpendicular}} na barra; depois clique na outra linha. A linha selecionada gira em torno de uma de suas pontas até ficar paralela ou em ângulo reto com a outra, qualquer que seja o ângulo, e mantém o próprio comprimento; a outra linha fica onde está. Em um lado reto de um contorno fechado, toda a forma gira em torno dessa ponta, mantendo seu formato intacto. Onde as duas linhas se encontram em um canto, ela gira em torno desse canto. É um passo único: nada fica vinculado, então qualquer uma das linhas pode ser movida depois.
 
 ![O lado de baixo do contorno em L curvado em um arco, com as duas alças nas pontas.](shot:sketch-curve)
 
@@ -252,7 +254,7 @@ Uma linha de construção ajuda a posicionar pontos sem fazer parte do corpo. El
 - Uma linha que você já desenhou vira linha de construção quando você clica nela e escolhe {{ui:sketch.makeConstruction}}. {{ui:sketch.makeSolid}} a transforma em linha normal de novo.
 - Novos pontos se encaixam onde uma linha de construção cruza outra linha — um anel azul mostra o ponto — e nas pontas da linha de construção. É assim que você coloca um canto num ponto médio, a uma distância fixa de uma borda ou em um cruzamento, sem fazer contas.
 - Novos pontos também se encaixam no meio de cada linha reta do esboço, no centro de cada círculo e canto arredondado e nos meios dos lados de um corpo mostrado por baixo. Um ponto enquanto está sendo arrastado ignora o meio das próprias linhas.
-- Uma seleção que você arrasta se encaixa pelo centro: o centro de um círculo ou o meio de um retângulo cai sobre as pontas, os cantos e os meios das outras linhas, sobre os centros dos círculos, onde linhas de construção se cruzam e sobre os cantos de um corpo por baixo; um anel azul mostra onde. Uma forma arrastada a partir de {{ui:sketch.addShape}} também cai com o centro nesses pontos. Segure [[Alt]] para seguir apenas a grade.
+- Uma seleção que você arrasta se encaixa pelo centro e pelos seus próprios pontos: eles caem sobre as pontas, os cantos e os meios das outras linhas, sobre os centros de círculos e outros contornos fechados, onde linhas de construção se cruzam e sobre os cantos de um corpo por baixo; um anel azul mostra onde. Uma forma colocada ou arrastada a partir de {{ui:sketch.addShape}} também cai com o centro nesses pontos. Segure [[Alt]] para seguir apenas a grade.
 - {{ui:sketch.fromMiddle}} no grupo {{ui:sketch.group.draw}} desenha uma linha a partir do meio: clique primeiro no meio e depois na ponta, e a linha se estende pelo mesmo comprimento para o outro lado. O meio vira um ponto próprio. Clique no botão de novo para voltar a desenhar linhas normais.
 - Uma linha de construção não divide o contorno onde o atravessa. Na revolução, ela também pode ficar à direita do eixo.
 

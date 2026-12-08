@@ -75,15 +75,17 @@ Aloita tai päätä veto avoimesta päästä jatkaaksesi kyseistä viivaa, jollo
 
 > Numeronäppäimet valitsevat työkalun niin kauan kuin viivaa ei piirretä; piirtämisen aikana ne syöttävät viivan pituuden (katso jäljempänä). Kun työkalu {{ui:sketch.select}} on käytössä ja viivoja tai pisteitä on valittuna, samat näppäimet muuttavat niitä: [[1]] tekee viivoista suoria ja pisteistä kulmapisteitä, [[2]] muuttaa viivat kaariksi ja [[3]] muuttaa pisteet pehmeiksi. Kun mitään ei ole valittuna, ne valitsevat työkalun kuten ennenkin.
 
+> Kun viiva, käyrä tai kaari on kesken, nuolinäppäimet siirtävät seuraavaa pistettä yhden ruudukkoaskeleen ([[Shift]] suurempi askel, [[Alt]] hieno askel) ja näyttävät esikatselun, pituuden ja kulman tavalliseen tapaan; [[Enter]] asettaa pisteen, ja hiiren liikuttaminen palauttaa ohjauksen osoittimelle.
+
 ### Muodot
 
 ::: {{ui:sketch.addShape}}
 Valitse valmis ääriviiva: {{ui:sketch.rectangle}}, {{ui:sketch.circle}}, {{ui:sketch.ellipse}}, {{ui:sketch.halfCircle}}, {{ui:sketch.pieSlice}}, {{ui:sketch.boltCircle}} (reikäinen kiekko), {{ui:sketch.triangle}}, {{ui:sketch.hexagon}}, {{ui:sketch.polygon}} tai {{ui:sketch.star}}.
-Napsauta sitä asettaaksesi sen luonnoksen origoon tai vedä se valikosta haluamaasi kohtaan.
+Napsauta sitä kantaaksesi sitä osoittimen mukana ja napsauta haluamaasi kohtaan (kun {{ui:workspace.cruise}} on pois päältä, se asettuu luonnoksen origoon; [[Esc]] peruuttaa), tai vedä se valikosta haluamaasi kohtaan. Uusi muoto pysyy heti valittuna.
 Valikon alaosassa asetus {{ui:sketch.polygonSides}} määrittää monikulmion sivujen ja tähden sakaroiden määrän, ja {{ui:sketch.starInner}} säätää kuinka syvälle sisään tähden lovet ulottuvat (10–90 prosenttia ulkosäteestä).
 => Molemmat vaikuttavat seuraavaan lisäämääsi muotoon.
 => Kuten kaikki luonnosmuodot, ne ovat jälkikäteen tavallisia kulmapisteitä, joten voit siirtää, pyöristää tai viistää niitä yksi kerrallaan.
-> Suorakulmio aloittaa sillä leveydellä ja syvyydellä, jotka laatikolle on määritetty asetusten kohdassa {{ui:workspace.shapeDefaults}}, ja ympyrä sekä ovaali vastaavasti sylinterin leveydellä; ilman omaa oletusarvoa – sekä muilla muodoilla – niiden koko on aluksi 20 mm.
+> Suorakulmio aloittaa sillä leveydellä ja syvyydellä, jotka laatikolle on määritetty asetusten kohdassa {{ui:workspace.shapeDefaults}}, ja ympyrä sekä ellipsi vastaavasti sylinterin leveydellä; ilman omaa oletusarvoa – sekä muilla muodoilla – niiden koko on aluksi 20 mm.
 :::
 
 ::: Päällekkäiset ääriviivat
@@ -100,16 +102,16 @@ Jos sen sijaan piirrät viivan muiden viivojen yli, layerling lisää pisteen jo
 Napsauta pistettä tai viivaa ja siirrä sitä vetämällä.
 Napsauta suljetun ääriviivan sisäpuolelta valitaksesi koko ääriviivan; reiän sisällä napsautus valitsee reiän.
 => Voit siirtää sitä tai muuttaa sen kokoa heti.
-Pidä [[Shift]] painettuna ja napsauta lisätäksesi pisteen tai viivan valintaan tai poistaaksesi sen siitä, jolloin voit siirtää useita yhdessä.
-Vedä valintaruutu tyhjän alueen yli valitaksesi kaiken sen sisällä olevan.
+Pidä [[Shift]] painettuna ja napsauta lisätäksesi pisteen, viivan tai suljetun ääriviivan valintaan tai poistaaksesi sen siitä, jolloin voit siirtää useita yhdessä.
+Vedä valintaruutu tyhjän alueen yli valitaksesi kaiken sen sisällä olevan; pidä [[Shift]] painettuna lisätäksesi valintaan.
 Vedä viivaa siirtääksesi sitä molemmista päistään – tai koko valintaa, jos viiva kuuluu siihen.
 Nuolinäppäimet siirtävät valintaa yhden ruudukkoaskeleen verran, ja yhdessä näppäimen [[Shift]] kanssa suuremman askeleen.
 Pidä [[Shift]] painettuna vetämisen aikana pitääksesi liikkeen yhdellä akselilla.
 :::
 
 ::: Valinnan ympärillä oleva kehys
-Vedä kulmakahvasta muuttaaksesi leveyttä ja korkeutta yhdessä; pidä [[Shift]] painettuna säilyttääksesi mittasuhteet.
-Vedä sivukahvasta muuttaaksesi kokoa vain yhteen suuntaan.
+Vedä kulmakahvasta muuttaaksesi leveyttä ja korkeutta yhdessä; pidä [[Shift]] painettuna säilyttääksesi mittasuhteet ja [[Alt]] muuttaaksesi kokoa keskikohdan ympäri (voidaan yhdistää [[Shift]]-näppäimeen).
+Vedä sivukahvasta muuttaaksesi kokoa vain yhteen suuntaan ([[Alt]]-näppäimellä symmetrisesti keskikohdan ympäri).
 Napsauta leveys- tai korkeuskenttää kirjoittaaksesi uuden mitan, myös laskutoimituksena (”60+12,5”) tai prosentteina (”150%”).
 Vedä kulmien ulkopuolella olevista kaarevista nuolista kääntääksesi koko valintaa keskikohtansa ympäri.
 => Osoittimen yläpuolella oleva luku näyttää kulman; kun [[Shift]] on painettuna, kierto etenee 15° askelin.
@@ -218,7 +220,7 @@ Valitse suora viiva ja napsauta esiin tulevassa palkissa {{ui:sketch.curveLine}}
 
 Arvot voi myös kirjoittaa suoraan. Valitun pisteen kohdalla palkissa näkyvät kentät {{ui:sketch.selectionX}} ja {{ui:sketch.selectionY}}: pisteen sijainti millimetreinä luonnoksen origosta, ja Y kasvaa ylöspäin. Napsauta kahvaa, niin palkissa näkyvät niiden sijaan kentät {{ui:sketch.handleX}} ja {{ui:sketch.handleY}}: kahvan sijainti omasta pisteestään mitattuna. Pehmeässä pisteessä vastakkainen kahva kääntyy mukana. Anna toisen puolen vastaavalle kahvalle sama Y ja vastakkaismerkkinen X, niin kaaresta tulee täysin peilattu; toiminto {{ui:sketch.mirror}} peilaa koko puoliskon kerralla.
 
-Jos haluat kohdistaa kaksi suoraa viivaa toisiinsa, valitse käännettävä viiva ja napsauta palkissa {{ui:sketch.makeParallel}} tai {{ui:sketch.makePerpendicular}}, ja napsauta sitten toista viivaa. Valittu viiva kääntyy toisen päätepisteensä ympäri, kunnes se on yhdensuuntainen tai suorassa kulmassa toiseen viivaan nähden lähtökulmasta riippumatta, ja säilyttää pituutensa; toinen viiva pysyy paikallaan. Jos viivat kohtaavat kulmassa, se kääntyy kyseisen kulman ympäri. Tämä on kertaluonteinen vaihe: mitään ei jää linkitetyksi, joten kumpaakin viivaa voi siirtää jälkikäteen.
+Jos haluat kohdistaa kaksi suoraa viivaa toisiinsa, valitse käännettävä viiva ja napsauta palkissa {{ui:sketch.makeParallel}} tai {{ui:sketch.makePerpendicular}}, ja napsauta sitten toista viivaa. Valittu viiva kääntyy toisen päätepisteensä ympäri, kunnes se on yhdensuuntainen tai suorassa kulmassa toiseen viivaan nähden lähtökulmasta riippumatta, ja säilyttää pituutensa; toinen viiva pysyy paikallaan. Suljetun ääriviivan suoralla sivulla koko muoto kääntyy kyseisen pään ympäri, jotta sen muoto säilyy. Jos viivat kohtaavat kulmassa, se kääntyy kyseisen kulman ympäri. Tämä on kertaluonteinen vaihe: mitään ei jää linkitetyksi, joten kumpaakin viivaa voi siirtää jälkikäteen.
 
 ![L-muotoisen ääriviivan alasivu taivutettuna kaareksi, ja sen molemmat kahvat päissä.](shot:sketch-curve)
 
@@ -252,7 +254,7 @@ Apuviiva auttaa asettamaan pisteitä muuttumatta osaksi kappaletta. Se piirretä
 - Jo piirtämäsi viiva muuttuu apuviivaksi, kun napsautat sitä ja valitset {{ui:sketch.makeConstruction}}. Painike {{ui:sketch.makeSolid}} muuttaa sen taas tavalliseksi viivaksi.
 - Uudet pisteet tarttuvat apuviivan ja toisen viivan leikkauskohtaan – sininen rengas näyttää sen – sekä apuviivan päihin. Näin asetat kulman keskikohtaan, tietylle etäisyydelle reunasta tai leikkauspisteeseen laskematta.
 - Uudet pisteet tarttuvat myös luonnoksen jokaisen suoran viivan keskikohtaan, jokaisen ympyrän ja pyöristetyn kulman keskipisteeseen sekä alla näkyvän kappaleen sivujen keskikohtiin. Vedettävä piste jättää huomiotta omien viivojensa keskikohdan.
-- Vetämäsi valinta tarttuu keskikohdastaan: ympyrän keskipiste tai suorakulmion keskikohta osuu muiden viivojen päihin, kulmiin ja keskikohtiin, ympyröiden keskipisteisiin, apuviivojen leikkauskohtiin sekä alla olevan kappaleen kulmiin; sininen rengas näyttää kohdan. Myös valikosta {{ui:sketch.addShape}} vedetty muoto asettuu keskikohdaltaan näihin pisteisiin. Pidä [[Alt]] painettuna noudattaaksesi vain ruudukkoa.
+- Vetämäsi valinta tarttuu keskikohdastaan ja omista pisteistään: ne osuvat muiden viivojen päihin, kulmiin ja keskikohtiin, ympyröiden ja muiden suljettujen ääriviivojen keskipisteisiin, apuviivojen leikkauskohtiin sekä alla olevan kappaleen kulmiin; sininen rengas näyttää kohdan. Myös valikosta {{ui:sketch.addShape}} asetettu tai vedetty muoto asettuu keskikohdaltaan näihin pisteisiin. Pidä [[Alt]] painettuna noudattaaksesi vain ruudukkoa.
 - Ryhmässä {{ui:sketch.group.draw}} oleva {{ui:sketch.fromMiddle}} piirtää viivan sen keskeltä: napsauta ensin keskikohtaa ja sitten päätä, niin viiva jatkuu saman verran toiselle puolelle. Keskikohdasta tulee oma pisteensä. Napsauta painiketta uudelleen piirtääksesi taas tavallisia viivoja.
 - Apuviiva ei katkaise ääriviivaa kohdassa, jossa se leikkaa sen. Pyöräytyksessä se saa sijaita myös akselin oikealla puolella.
 

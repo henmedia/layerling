@@ -1,6 +1,6 @@
 import { circularArcCenter } from "@/lib/sketchCircularArc";
 import { constructionCrossings } from "@/lib/sketchConstruction";
-import { cubicPoint } from "@/lib/sketchPaths";
+import { cubicPoint, orderedPaths } from "@/lib/sketchPaths";
 import type { SketchPoint, SketchProfile } from "@/types/layerling";
 
 type Plane = { x: number; z: number };
@@ -34,6 +34,14 @@ export function sketchSnapPoints(profile: SketchProfile, exceptPointId?: string 
     }
     const center = circularArcCenter(start, first, second, end);
     if (center) add(center);
+  });
+  // The frame middle of every closed outline (rectangles, polygons, stars...), so moving shapes and drawn points
+  // can snap to a shape's centre, not only to circles (#2526).
+  orderedPaths(profile).forEach((path) => {
+    if (!path.closed) return;
+    if (exceptPointId && path.points.some((point) => point.id === exceptPointId)) return;
+    const centre = movingSelectionCentre(profile, path.points);
+    if (centre) add(centre);
   });
   // A middle that is a point already is not listed again; it snaps as a point.
   profile.points.forEach((point) => found.delete(`${round(point.x)}:${round(point.z)}`));
@@ -107,4 +115,76 @@ export function snappedSelectionTarget(centre: Plane, delta: Plane, targets: rea
     }
   });
   return nearest;
+}
+
+/** Cap on how many moving points are checked against snap targets while dragging a large selection (#2526). */
+export const MAX_MOVING_SNAP_POINTS = 64;
+
+/**
+ * The points of a moved selection that can snap to targets (#2526): the frame centre first, then the selection's
+ * own points. On large outlines only corners and open ends are checked, capped at `maxPoints` so dragging stays fast.
+ */
+export function movingSelectionSnapOrigins(
+  profile: SketchProfile,
+  startPoints: readonly SketchPoint[],
+  maxPoints = MAX_MOVING_SNAP_POINTS,
+): Plane[] {
+  const origins: Plane[] = [];
+  const seen = new Set<string>();
+  const add = (point: Plane) => {
+    const x = round(point.x);
+    const z = round(point.z);
+    const key = `${x}:${z}`;
+    if (seen.has(key)) return;
+    seen.add(key);
+    origins.push({ x: point.x, z: point.z });
+  };
+  const centre = movingSelectionCentre(profile, startPoints);
+  if (centre) add(centre);
+  if (startPoints.length <= maxPoints) {
+    startPoints.forEach(add);
+    return origins;
+  }
+  const degree = new Map<string, number>();
+  profile.segments.forEach((segment) => {
+    degree.set(segment.startId, (degree.get(segment.startId) ?? 0) + 1);
+    degree.set(segment.endId, (degree.get(segment.endId) ?? 0) + 1);
+  });
+  const preferred = startPoints.filter((point) => point.mode !== "smooth" || (degree.get(point.id) ?? 0) !== 2);
+  const pool = preferred.length > 0 ? preferred : startPoints;
+  if (pool.length <= maxPoints) {
+    pool.forEach(add);
+    return origins;
+  }
+  const step = pool.length / maxPoints;
+  for (let index = 0; index < maxPoints; index += 1) {
+    add(pool[Math.floor(index * step)]!);
+  }
+  return origins;
+}
+
+/**
+ * Checks the frame centre and moving points (`origins`) against `targets` and returns the nearest snap within
+ * `reach` together with the adjusted move `delta` that lands that origin on the target (#2526).
+ */
+export function snappedSelectionMove(
+  origins: readonly Plane[],
+  delta: Plane,
+  targets: readonly Plane[],
+  reach: number,
+): { delta: Plane; target: Plane } | null {
+  let best: { delta: Plane; target: Plane } | null = null;
+  let bestDistance = reach;
+  for (const origin of origins) {
+    const movedX = origin.x + delta.x;
+    const movedZ = origin.z + delta.z;
+    for (const target of targets) {
+      const distance = Math.hypot(target.x - movedX, target.z - movedZ);
+      if (distance <= reach && (best === null || distance < bestDistance)) {
+        best = { delta: { x: target.x - origin.x, z: target.z - origin.z }, target };
+        bestDistance = distance;
+      }
+    }
+  }
+  return best;
 }

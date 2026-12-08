@@ -1783,6 +1783,7 @@ export const MESSAGES_ZH_TW: Partial<Record<MessageKey, string>> = {
   "shortcuts.sketchTraceKeys": "在圖片上描摹和裁切：封閉已畫的線，或捨棄它",
   "shortcuts.sketchEditKeys": "使用選取工具並有選取項目時：1 直線，2 曲線，3 平滑",
   "shortcuts.sketchHandleNudge": "將點擊的曲線控制點移動一個網格步距（Shift：較大步距，Alt：五分之一步距）",
+  "shortcuts.sketchDrawCursor": "繪製時：將下一個點移動一個網格步距（Shift：較大步距，Alt：五分之一步距）；Enter 放置該點",
   "shortcuts.sketchAxisLock": "拖曳時：讓移動只沿一個軸向",
   "shortcuts.sketchGridOnly": "放置或拖曳點時：只對齊格線，不吸附到角點和中點",
   "shortcuts.sketchAngleSnap": "繪製時：以 15° 為間隔吸附新線條",

@@ -75,11 +75,13 @@ Mulakan atau tamatkan coretan pada hujung terbuka untuk menyambung garis itu, su
 
 > Digit memilih alat selagi tiada garis sedang dilukis; semasa garis sedang dilukis, digit menjadi panjangnya (lihat di bawah). Dengan {{ui:sketch.select}} dan garis atau titik dipilih, kekunci yang sama menukarnya pula: [[1]] menjadikan garis lurus dan titik sebagai bucu, [[2]] menukar garis menjadi lengkung dan [[3]] menjadikan titik licin. Apabila tiada apa-apa dipilih, ia memilih alat seperti sebelumnya.
 
+> Semasa garisan, lengkung atau lengkok sedang dilukis, kekunci anak panah menggerakkan titik seterusnya satu langkah grid ([[Shift]] untuk langkah lebih besar, [[Alt]] untuk langkah halus), dengan garis pratonton, panjang dan sudut seperti biasa; [[Enter]] meletakkan titik di situ, dan menggerakkan tetikus semula menyerahkan kawalan kembali kepada penuding.
+
 ### Bentuk
 
 ::: {{ui:sketch.addShape}}
 Pilih garis luar siap guna: {{ui:sketch.rectangle}}, {{ui:sketch.circle}}, {{ui:sketch.ellipse}}, {{ui:sketch.halfCircle}}, {{ui:sketch.pieSlice}}, {{ui:sketch.boltCircle}} (cakera berlubang), {{ui:sketch.triangle}}, {{ui:sketch.hexagon}}, {{ui:sketch.polygon}} atau {{ui:sketch.star}}.
-Kliknya untuk meletakkannya di titik asal lakaran, atau seretnya dari menu ke tempat yang anda mahu.
+Kliknya untuk membawanya bersama penuding lalu klik tempat yang anda mahu (jika {{ui:workspace.cruise}} dimatikan, ia diletakkan di titik asal lakaran; [[Esc]] membatalkan), atau seretnya dari menu ke tempat yang anda mahu. Bentuk baharu kekal dipilih serta-merta.
 Di bahagian bawah menu, {{ui:sketch.polygonSides}} menetapkan bilangan sisi poligon dan bucu bintang, manakala {{ui:sketch.starInner}} menetapkan sejauh mana lembah bintang masuk ke arah tengah (10 hingga 90 peratus daripada jejari luar).
 => Kedua-duanya terpakai pada bentuk seterusnya yang anda tambah.
 => Seperti setiap bentuk lakaran, kesemuanya merupakan titik bucu biasa selepas itu, jadi anda boleh mengalih, membulatkan atau menyerongkannya satu demi satu.
@@ -100,16 +102,16 @@ Sebaliknya, lukis satu garis merentasi garis lain, dan layerling akan meletakkan
 Klik titik atau garis dan seretnya untuk mengalihkannya.
 Klik di dalam garis luar tertutup untuk memilih keseluruhan garis luar; di dalam lubang ia memilih lubang itu.
 => Anda boleh menyeret atau mengubah saiznya serta-merta.
-Tahan [[Shift]] dan klik untuk menambah titik atau garis ke dalam pilihan atau mengeluarkannya semula, supaya anda boleh mengalihkan beberapa item bersama.
-Seret kotak merentasi ruang kosong untuk memilih semua yang berada di dalamnya.
+Tahan [[Shift]] dan klik untuk menambah titik, garis atau garis luar tertutup ke dalam pilihan atau mengeluarkannya semula, supaya anda boleh mengalihkan beberapa item bersama.
+Seret kotak merentasi ruang kosong untuk memilih semua yang berada di dalamnya; tahan [[Shift]] semasa menyeret untuk menambah ke pilihan.
 Seret garis untuk mengalihkannya mengikut kedua-dua hujungnya, atau keseluruhan pilihan jika ia sebahagian daripadanya.
 Kekunci anak panah menggerakkan pilihan sebanyak satu langkah grid, manakala [[Shift]] bersamanya menggerakkannya dengan langkah yang lebih besar.
 Tahan [[Shift]] semasa anda menyeret untuk mengekalkan pergerakan pada satu paksi.
 :::
 
 ::: Bingkai di sekeliling pilihan
-Seret pemegang bucu untuk menukar lebar dan tinggi bersama-sama; tahan [[Shift]] untuk mengekalkan nisbah.
-Seret pemegang sisi untuk menukar satu arah sahaja.
+Seret pemegang bucu untuk menukar lebar dan tinggi bersama-sama; tahan [[Shift]] untuk mengekalkan nisbah dan [[Alt]] untuk mengubah saiz mengelilingi pusat (boleh digabungkan dengan [[Shift]]).
+Seret pemegang sisi untuk menukar satu arah sahaja (dengan [[Alt]], secara simetri mengelilingi pusat).
 Klik pil lebar atau tinggi untuk menaip saiz baharu, juga sebagai hasil tambah ("60+12.5") atau dalam peratus ("150%").
 Seret anak panah melengkung di luar bucu untuk memutar keseluruhan pilihan mengelilingi titik tengahnya.
 => Angka di atas penunjuk menunjukkan sudut; apabila [[Shift]] ditahan, ia bergerak dalam langkah 15°.
@@ -218,7 +220,7 @@ Pilih garis lurus dan klik {{ui:sketch.curveLine}} pada bar yang muncul: sisi it
 
 Nilai boleh ditaip juga. Titik yang dipilih menunjukkan {{ui:sketch.selectionX}} dan {{ui:sketch.selectionY}} pada bar: kedudukannya dalam mm dari titik asal lakaran, dengan Y mengira ke atas. Klik satu pemegang dan bar menunjukkan {{ui:sketch.handleX}} dan {{ui:sketch.handleY}} pula: kedudukan pemegang dari titiknya sendiri. Pada titik licin, pemegang bertentangan ikut berpusing. Berikan pemegang padanan di sebelah satu lagi nilai Y yang sama dan nilai X dengan tanda bertentangan, dan lengkung terhasil terpantul dengan tepat; {{ui:sketch.mirror}} memantulkan seluruh separuh sekaligus.
 
-Untuk menjajarkan dua garis lurus, pilih garis yang patut diputar dan klik {{ui:sketch.makeParallel}} atau {{ui:sketch.makePerpendicular}} pada bar, kemudian klik garis yang satu lagi. Garis yang dipilih berputar mengelilingi salah satu hujungnya sehingga ia selari atau bersudut tegak dengan garis yang satu lagi, walau apa pun sudutnya, dan mengekalkan panjangnya; garis yang satu lagi kekal di tempatnya. Apabila kedua-dua garis bertemu pada satu bucu, ia berputar mengelilingi bucu itu. Ia adalah langkah sekali sahaja: tiada apa yang kekal berpaut, jadi mana-mana garis boleh dialihkan selepas itu.
+Untuk menjajarkan dua garis lurus, pilih garis yang patut diputar dan klik {{ui:sketch.makeParallel}} atau {{ui:sketch.makePerpendicular}} pada bar, kemudian klik garis yang satu lagi. Garis yang dipilih berputar mengelilingi salah satu hujungnya sehingga ia selari atau bersudut tegak dengan garis yang satu lagi, walau apa pun sudutnya, dan mengekalkan panjangnya; garis yang satu lagi kekal di tempatnya. Pada sisi lurus garis luar tertutup, keseluruhan bentuk berputar mengelilingi hujung itu supaya bentuknya kekal utuh. Apabila kedua-dua garis bertemu pada satu bucu, ia berputar mengelilingi bucu itu. Ia adalah langkah sekali sahaja: tiada apa yang kekal berpaut, jadi mana-mana garis boleh dialihkan selepas itu.
 
 ![Sisi bawah garis luar berbentuk L dibengkokkan menjadi lengkung, dengan kedua-dua pemegangnya di hujung.](shot:sketch-curve)
 
@@ -252,7 +254,7 @@ Garisan binaan membantu anda meletakkan titik tanpa menjadi sebahagian daripada 
 - Garisan yang telah anda lukis menjadi garisan binaan apabila anda mengkliknya dan memilih {{ui:sketch.makeConstruction}}. {{ui:sketch.makeSolid}} menjadikannya garisan biasa semula.
 - Titik baharu melekap pada tempat garisan binaan bersilang dengan garisan lain, gegelang biru menunjukkannya, dan pada hujung garisan binaan. Begitulah cara anda meletakkan bucu pada bahagian tengah, pada jarak tetap dari tepi atau pada persilangan, tanpa perlu mengira.
 - Titik baharu juga melekap pada bahagian tengah setiap garisan lurus dalam lakaran, pada pusat setiap bulatan dan bucu bulat, serta pada bahagian tengah sisi jasad yang ditunjukkan di bawahnya. Titik yang sedang diseret mengabaikan bahagian tengah garisannya sendiri.
-- Pilihan yang anda seret melekap dengan bahagian tengahnya: pusat bulatan atau bahagian tengah segi empat tepat mendarat pada hujung, bucu dan bahagian tengah garisan lain, pada pusat bulatan, tempat garisan binaan bersilang dan pada bucu jasad di bawahnya; gegelang biru menunjukkan lokasinya. Bentuk yang diseret masuk daripada {{ui:sketch.addShape}} juga mendarat dengan bahagian tengahnya pada titik-titik ini. Tahan [[Alt]] untuk kekal pada grid sahaja.
+- Pilihan yang anda seret melekap dengan bahagian tengahnya serta titik-titiknya sendiri: ia mendarat pada hujung, bucu dan bahagian tengah garisan lain, pada pusat bulatan dan garis luar tertutup lain, tempat garisan binaan bersilang dan pada bucu jasad di bawahnya; gegelang biru menunjukkan lokasinya. Bentuk yang diletakkan atau diseret masuk daripada {{ui:sketch.addShape}} juga mendarat dengan bahagian tengahnya pada titik-titik ini. Tahan [[Alt]] untuk kekal pada grid sahaja.
 - {{ui:sketch.fromMiddle}} dalam kumpulan {{ui:sketch.group.draw}} melukis garisan dari bahagian tengahnya: klik bahagian tengah dahulu, kemudian hujungnya, dan garisan memanjang dengan panjang yang sama ke sebelah lagi. Bahagian tengah itu menjadi titiknya sendiri. Klik butang itu sekali lagi untuk melukis garisan biasa.
 - Garisan binaan tidak memotong garisan luar di tempat ia bersilang dengannya. Semasa memutar, ia juga boleh terletak di sebelah kanan paksi.
 

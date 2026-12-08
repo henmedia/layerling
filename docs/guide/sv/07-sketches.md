@@ -73,15 +73,17 @@ Börja eller sluta ett drag vid en öppen ände för att fortsätta den linjen, 
 
 > Siffertangenterna väljer ett verktyg så länge ingen linje ritas; medan en linje ritas anger de i stället dess längd (se nedan). När {{ui:sketch.select}} är aktivt och linjer eller punkter är markerade ändrar samma tangenter dem i stället: [[1]] gör linjer raka och punkter till hörn, [[2]] gör linjer till kurvor och [[3]] gör punkter mjuka. När inget är markerat väljer de verktyg precis som förut.
 
+> Medan en linje, kurva eller båge ritas flyttar piltangenterna nästa punkt ett rutnätssteg ([[Shift]] för ett större steg, [[Alt]] för ett fint steg), med förhandsvisning, längd och vinkel som vanligt; [[Enter]] placerar punkten där, och när du rör musen igen tar pekaren över.
+
 ### Former
 
 ::: {{ui:sketch.addShape}}
 Välj en färdig kontur: {{ui:sketch.rectangle}}, {{ui:sketch.circle}}, {{ui:sketch.ellipse}}, {{ui:sketch.halfCircle}}, {{ui:sketch.pieSlice}}, {{ui:sketch.boltCircle}} (en skiva med hål), {{ui:sketch.triangle}}, {{ui:sketch.hexagon}}, en {{ui:sketch.polygon}} eller en {{ui:sketch.star}}.
-Klicka på den för att lägga den i skissens origo, eller dra den från menyn dit du vill ha den.
+Klicka på den för att bära den med pekaren och klicka där den ska hamna (med {{ui:workspace.cruise}} av hamnar den i skissens origo; [[Esc]] avbryter), eller dra den från menyn dit du vill ha den. Den nya formen förblir markerad direkt.
 Längst ned i menyn ställer {{ui:sketch.polygonSides}} in antalet sidor på polygonen och antalet spetsar på stjärnan, och {{ui:sketch.starInner}} hur djupt stjärnans dalar går in mot mitten (10 till 90 procent av ytterradien).
 => Båda gäller för nästa form du lägger till.
 => Liksom alla skissformer består de sedan av vanliga hörnpunkter, så du kan flytta, runda av eller fasa dem ett i taget.
-> Rektangeln startar med den bredd och det djup som ställts in för lådan under {{ui:workspace.shapeDefaults}} i inställningarna, cirkeln och ovalen med cylinderns bredd där; utan egna standardvärden, och för övriga former, är de 20 mm breda.
+> Rektangeln startar med den bredd och det djup som ställts in för lådan under {{ui:workspace.shapeDefaults}} i inställningarna, cirkeln och ellipsen med cylinderns bredd där; utan egna standardvärden, och för övriga former, är de 20 mm breda.
 :::
 
 ::: Överlappande konturer
@@ -98,16 +100,16 @@ Ritar du i stället en linje tvärs över andra lägger layerling en punkt vid v
 Klicka på en punkt eller en linje och dra den för att flytta den.
 Klicka inuti en sluten kontur för att markera hela konturen; inuti ett hål markerar det hålet.
 => Du kan dra den eller ändra storlek på den direkt.
-Håll ned [[Shift]] och klicka för att lägga till en punkt eller linje i markeringen eller ta bort den igen, så att du kan flytta flera tillsammans.
-Dra en ram över en tom yta för att markera allt inuti den.
+Håll ned [[Shift]] och klicka för att lägga till en punkt, en linje eller en sluten kontur i markeringen eller ta bort den igen, så att du kan flytta flera tillsammans.
+Dra en ram över en tom yta för att markera allt inuti den; håll ned [[Shift]] medan du drar för att lägga till i markeringen.
 Dra i en linje för att flytta den med båda dess ändpunkter, eller hela markeringen om den ingår i en.
 Piltangenterna flyttar markeringen ett rutnätssteg i taget, tillsammans med [[Shift]] ett större steg.
 Håll ned [[Shift]] medan du drar för att hålla flytten längs en axel.
 :::
 
 ::: Ramen runt markeringen
-Dra i ett hörnhandtag för att ändra bredd och höjd samtidigt; håll ned [[Shift]] för att behålla proportionerna.
-Dra i ett sidohandtag för att ändra bara ena riktningen.
+Dra i ett hörnhandtag för att ändra bredd och höjd samtidigt; håll ned [[Shift]] för att behålla proportionerna och [[Alt]] för att skala kring mitten (kan kombineras med [[Shift]]).
+Dra i ett sidohandtag för att ändra bara ena riktningen (med [[Alt]] symmetriskt kring mitten).
 Klicka på måttfältet för bredd eller höjd för att skriva in en ny storlek, även som en summa (”60+12,5”) eller i procent (”150%”).
 Dra i de böjda pilarna utanför hörnen för att vrida hela markeringen runt sin mitt.
 => Siffran ovanför pekaren visar vinkeln; med [[Shift]] nedtryckt flyttas den i steg om 15°.
@@ -216,7 +218,7 @@ Markera en rak linje och klicka på {{ui:sketch.curveLine}} i listen som dyker u
 
 Värden kan skrivas in också. En markerad punkt visar {{ui:sketch.selectionX}} och {{ui:sketch.selectionY}} i listen: var den ligger, i mm från skissens origo, med Y räknat uppåt. Klicka på ett handtag så visar listen i stället {{ui:sketch.handleX}} och {{ui:sketch.handleY}}: var handtaget ligger i förhållande till sin egen punkt. På en mjuk punkt vrider det motsatta handtaget med. Ge motsvarande handtag på andra sidan samma Y och X med omvänt tecken så blir kurvan exakt speglad; {{ui:sketch.mirror}} speglar en hel halva på en gång.
 
-För att rikta in två raka linjer mot varandra markerar du den som ska vridas, klickar på {{ui:sketch.makeParallel}} eller {{ui:sketch.makePerpendicular}} i fältet och sedan på den andra linjen. Den markerade linjen vrids kring en av sina ändar tills den går parallellt med eller vinkelrätt mot den andra, i vilken vinkel som helst, och behåller sin längd; den andra linjen stannar där den är. Möts linjerna i ett hörn vrids den kring det hörnet. Det är ett engångssteg: inget förblir länkat, så båda linjerna kan flyttas fritt efteråt.
+För att rikta in två raka linjer mot varandra markerar du den som ska vridas, klickar på {{ui:sketch.makeParallel}} eller {{ui:sketch.makePerpendicular}} i fältet och sedan på den andra linjen. Den markerade linjen vrids kring en av sina ändar tills den går parallellt med eller vinkelrätt mot den andra, i vilken vinkel som helst, och behåller sin längd; den andra linjen stannar där den är. På en rak sida av en sluten kontur vrids hela formen kring den änden så att formen bevaras. Möts linjerna i ett hörn vrids den kring det hörnet. Det är ett engångssteg: inget förblir länkat, så båda linjerna kan flyttas fritt efteråt.
 
 ![Undersidan av den L-formade konturen böjd till en kurva, med sina två handtag i ändarna.](shot:sketch-curve)
 
@@ -250,7 +252,7 @@ En konstruktionslinje hjälper dig att placera punkter utan att bli en del av kr
 - En linje du redan ritat blir en konstruktionslinje när du klickar på den och väljer {{ui:sketch.makeConstruction}}. {{ui:sketch.makeSolid}} gör den till en vanlig linje igen.
 - Nya punkter fäster där en konstruktionslinje korsar en annan linje – en blå ring visar det – och mot konstruktionslinjens ändpunkter. Så sätter du ett hörn på en mittpunkt, på ett bestämt avstånd från en kant eller i en korsning, utan att räkna.
 - Nya punkter fäster även mot mitten av varje rak linje i skissen, mot centrum av varje cirkel och avrundat hörn samt mot sidornas mittpunkter på en kropp som skymtar under. En punkt som dras bortser från mitten av sina egna linjer.
-- En markering som du drar fäster med sin mitt: centrum på en cirkel eller mitten på en rektangel hamnar på ändpunkter, hörn och mittpunkter hos övriga linjer, på cirklars centrum, där konstruktionslinjer korsas och på hörnen hos en kropp undertill; en blå ring visar var. En form som dras in från {{ui:sketch.addShape}} hamnar också med sin mitt på dessa punkter. Håll ned [[Alt]] för att bara följa rutnätet.
+- En markering som du drar fäster med både sin mitt och sina egna punkter: de hamnar på ändpunkter, hörn och mittpunkter hos övriga linjer, på centrum hos cirklar och andra slutna konturer, där konstruktionslinjer korsas och på hörnen hos en kropp undertill; en blå ring visar var. En form som placeras eller dras in från {{ui:sketch.addShape}} hamnar också med sin mitt på dessa punkter. Håll ned [[Alt]] för att bara följa rutnätet.
 - {{ui:sketch.fromMiddle}} i gruppen {{ui:sketch.group.draw}} ritar en linje från dess mitt: klicka i mitten först och sedan i ändpunkten, så löper linjen lika långt åt andra hållet. Mitten blir en egen punkt. Klicka på knappen igen för att rita vanliga linjer.
 - En konstruktionslinje skär inte sönder konturen där den korsar den. Vid rotation får den även ligga till höger om axeln.
 

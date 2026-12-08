@@ -75,11 +75,13 @@ Inicia ou termina um traço numa extremidade aberta para dar continuidade a essa
 
 > Os algarismos escolhem uma ferramenta enquanto não estiver nenhuma linha a ser desenhada; enquanto estiver uma a ser desenhada, definem o seu comprimento (ver abaixo). Com {{ui:sketch.select}} e linhas ou pontos selecionados, as mesmas teclas alteram-nos em vez disso: [[1]] torna as linhas retas e os pontos em cantos, [[2]] transforma linhas em curvas e [[3]] torna os pontos suaves. Sem nada selecionado, escolhem a ferramenta como antes.
 
+> Enquanto uma linha, curva ou arco está em curso, as setas movem o ponto seguinte um passo de grelha ([[Shift]] para um passo maior, [[Alt]] para um passo fino), mostrando a pré-visualização, o comprimento e o ângulo como habitualmente; [[Enter]] coloca o ponto aí, e mover o rato novamente devolve o controlo ao ponteiro.
+
 ### Formas
 
 ::: {{ui:sketch.addShape}}
 Escolhe um contorno pronto: {{ui:sketch.rectangle}}, {{ui:sketch.circle}}, {{ui:sketch.ellipse}}, {{ui:sketch.halfCircle}}, {{ui:sketch.pieSlice}}, {{ui:sketch.boltCircle}} (um disco com furos), {{ui:sketch.triangle}}, {{ui:sketch.hexagon}}, um {{ui:sketch.polygon}} ou uma {{ui:sketch.star}}.
-Clica nele para o colocar na origem do esboço, ou arrasta-o do menu para onde quiseres.
+Clica nele para o levar com o ponteiro e clica onde o quiseres colocar (com {{ui:workspace.cruise}} desativado, fica na origem do esboço; [[Esc]] cancela), ou arrasta-o do menu para onde quiseres. A nova forma permanece logo selecionada.
 Na parte inferior do menu, {{ui:sketch.polygonSides}} define o número de lados do polígono e de pontas da estrela, e {{ui:sketch.starInner}} a profundidade com que os reentrantes da estrela entram em direção ao centro (10 a 90 por cento do raio exterior).
 => Ambos aplicam-se à próxima forma que adicionares.
 => Tal como todas as formas de esboço, depois são pontos de canto normais, pelo que podes movê-los, arredondá-los ou chanfrá-los um a um.
@@ -100,16 +102,16 @@ Em alternativa, desenha uma linha a atravessar outras e o layerling coloca um po
 Clica num ponto ou numa linha e arrasta-o para o mover.
 Clica dentro de um contorno fechado para selecionar todo o contorno; dentro de um furo, seleciona o furo.
 => Podes arrastá-lo ou redimensioná-lo imediatamente.
-Mantém [[Shift]] premida e clica para adicionar um ponto ou uma linha à seleção ou removê-lo novamente, para poderes mover vários em conjunto.
-Arrasta uma caixa sobre um espaço vazio para selecionar tudo o que estiver lá dentro.
+Mantém [[Shift]] premida e clica para adicionar um ponto, uma linha ou um contorno fechado à seleção ou removê-lo novamente, para poderes mover vários em conjunto.
+Arrasta uma caixa sobre um espaço vazio para selecionar tudo o que estiver lá dentro; mantém [[Shift]] premida para adicionar à seleção.
 Arrasta uma linha para a mover pelas suas duas extremidades, ou toda a seleção se fizer parte de uma.
 As teclas de setas movem a seleção um passo da grelha; com [[Shift]], um passo maior.
 Mantém [[Shift]] premida enquanto arrastas para manter o movimento num único eixo.
 :::
 
 ::: A moldura em torno da seleção
-Arrasta uma pega de canto para alterar a largura e a altura em conjunto; mantém [[Shift]] premida para manter as proporções.
-Arrasta uma pega lateral para alterar apenas numa direção.
+Arrasta uma pega de canto para alterar a largura e a altura em conjunto; mantém [[Shift]] premida para manter as proporções e [[Alt]] para redimensionar em torno do centro (combinável com [[Shift]]).
+Arrasta uma pega lateral para alterar apenas numa direção (com [[Alt]], simetricamente em torno do centro).
 Clica na etiqueta da largura ou da altura para escrever um novo tamanho, também como soma ("60+12.5") ou em percentagem ("150%").
 Arrasta as setas curvas para além dos cantos para rodar toda a seleção em torno do seu centro.
 => O valor sobre o ponteiro mostra o ângulo; com [[Shift]] premida, move-se em passos de 15°.
@@ -218,7 +220,7 @@ Seleciona uma linha reta e clica em {{ui:sketch.curveLine}} na barra que aparece
 
 Também é possível escrever valores. Um ponto selecionado mostra {{ui:sketch.selectionX}} e {{ui:sketch.selectionY}} na barra: onde se encontra, em mm a partir da origem do esboço, com o Y a contar para cima. Clica numa pega e a barra mostra {{ui:sketch.handleX}} e {{ui:sketch.handleY}} em vez disso: onde a pega se encontra em relação ao seu próprio ponto. Num ponto suave, a pega oposta roda em conjunto. Dá à pega correspondente do outro lado o mesmo Y e o X com o sinal oposto, e a curva sai exatamente espelhada; {{ui:sketch.mirror}} espelha toda uma metade de uma só vez.
 
-Para alinhar duas linhas retas, seleciona a que deve rodar e clica em {{ui:sketch.makeParallel}} ou {{ui:sketch.makePerpendicular}} na barra e depois clica na outra linha. A linha selecionada roda em torno de uma das suas extremidades até ficar paralela ou em ângulo reto com a outra, seja qual for o ângulo, e mantém o seu comprimento; a outra linha fica onde está. Quando as duas linhas se encontram num canto, roda em torno desse canto. É um passo pontual: nada fica ligado, pelo que qualquer uma das linhas pode ser movida depois.
+Para alinhar duas linhas retas, seleciona a que deve rodar e clica em {{ui:sketch.makeParallel}} ou {{ui:sketch.makePerpendicular}} na barra e depois clica na outra linha. A linha selecionada roda em torno de uma das suas extremidades até ficar paralela ou em ângulo reto com a outra, seja qual for o ângulo, e mantém o seu comprimento; a outra linha fica onde está. Num lado reto de um contorno fechado, toda a forma roda em torno dessa extremidade mantendo o seu formato intacto. Quando as duas linhas se encontram num canto, roda em torno desse canto. É um passo pontual: nada fica ligado, pelo que qualquer uma das linhas pode ser movida depois.
 
 ![O lado inferior do contorno em L curvado, com as suas duas pegas nas extremidades.](shot:sketch-curve)
 
@@ -252,7 +254,7 @@ Uma linha de construção ajuda-te a colocar pontos sem fazer parte do corpo. É
 - Uma linha que já desenhaste torna-se uma linha de construção quando clicas nela e escolhes {{ui:sketch.makeConstruction}}. {{ui:sketch.makeSolid}} torna-a novamente uma linha normal.
 - Os novos pontos encaixam onde uma linha de construção cruza outra linha — um anel azul mostra-o — e nas extremidades da linha de construção. É assim que colocas um canto num ponto médio, a uma distância fixa de uma aresta ou num cruzamento, sem fazer contas.
 - Os novos pontos também encaixam no meio de cada linha reta do esboço, no centro de cada círculo e canto arredondado e nos meios dos lados de um corpo mostrado por baixo. Um ponto que está a ser arrastado ignora o meio das suas próprias linhas.
-- Uma seleção que arrastas encaixa pelo seu centro: o centro de um círculo ou o meio de um retângulo assenta nas extremidades, cantos e meios das outras linhas, nos centros dos círculos, onde as linhas de construção se cruzam e nos cantos de um corpo por baixo; um anel azul mostra onde. Uma forma arrastada a partir de {{ui:sketch.addShape}} também assenta pelo seu centro nestes pontos. Mantém [[Alt]] premido para ficar apenas na grelha.
+- Uma seleção que arrastas encaixa pelo seu centro e pelos seus próprios pontos: assentam nas extremidades, cantos e meios das outras linhas, nos centros de círculos e outros contornos fechados, onde as linhas de construção se cruzam e nos cantos de um corpo por baixo; um anel azul mostra onde. Uma forma colocada ou arrastada a partir de {{ui:sketch.addShape}} também assenta pelo seu centro nestes pontos. Mantém [[Alt]] premido para ficar apenas na grelha.
 - {{ui:sketch.fromMiddle}} no grupo {{ui:sketch.group.draw}} desenha uma linha a partir do seu ponto médio: clica primeiro no meio e depois na extremidade, e a linha estende-se com o mesmo comprimento para o outro lado. O ponto médio passa a ser um ponto próprio. Clica novamente no botão para desenhar linhas normais.
 - Uma linha de construção não divide o contorno onde o cruza. Numa revolução também pode ficar à direita do eixo.
 

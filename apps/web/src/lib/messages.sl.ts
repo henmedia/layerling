@@ -1483,6 +1483,7 @@ export const MESSAGES_SL: Partial<Record<MessageKey, string>> = {
   "shortcuts.sketchTraceKeys": "Prerisovanje in odrez na sliki: zapri položeno črto ali jo zavrzi",
   "shortcuts.sketchEditKeys": "Z orodjem Izberi in izborom: 1 ravno, 2 krivulja, 3 gladko",
   "shortcuts.sketchHandleNudge": "Premakni kliknjeni ročaj krivulje za en korak mreže (Shift: večji korak, Alt: petina koraka)",
+  "shortcuts.sketchDrawCursor": "Med risanjem: premakni naslednjo točko za en korak mreže (Shift: večji korak, Alt: petina); Enter postavi točko",
   "shortcuts.sketchAxisLock": "Med vlečenjem: omeji premik na eno os",
   "shortcuts.sketchGridOnly": "Pri postavljanju ali vlečenju točke: samo na mrežo, brez pripenjanja na vogale in sredine",
   "shortcuts.sketchDimensionSymmetric": "V polju dolžine črte: raste na obe strani",

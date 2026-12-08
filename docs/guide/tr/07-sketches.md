@@ -75,11 +75,13 @@ O çizgiyi sürdürmek için açık bir uçtan başlayın veya açık bir uçta 
 
 > Rakamlar, hiçbir çizgi çizilmiyorken bir aracı seçer; bir çizgi çizilirken ise çizginin uzunluğunu belirler (aşağıya bakın). {{ui:sketch.select}} etkinleştirilip çizgiler veya noktalar seçiliyken aynı tuşlar bunun yerine seçimi değiştirir: [[1]] çizgileri düzleştirir ve noktaları köşe yapar, [[2]] çizgileri eğriye çevirir ve [[3]] noktaları yumuşatır. Hiçbir şey seçili değilken eskisi gibi aracı seçerler.
 
+> Bir çizgi, eğri veya yay çizilirken ok tuşları sonraki noktayı bir ızgara adımı kaydırır ([[Shift]] daha büyük adım, [[Alt]] ince adım) ve önizleme çizgisi ile uzunluk ve açıyı her zamanki gibi gösterir; [[Enter]] noktayı oraya yerleştirir, fareyi yeniden hareket ettirdiğinizde kontrol işaretçiye döner.
+
 ### Şekiller
 
 ::: {{ui:sketch.addShape}}
 Hazır bir dış hat seçin: {{ui:sketch.rectangle}}, {{ui:sketch.circle}}, {{ui:sketch.ellipse}}, {{ui:sketch.halfCircle}}, {{ui:sketch.pieSlice}}, {{ui:sketch.boltCircle}} (delikli bir disk), {{ui:sketch.triangle}}, {{ui:sketch.hexagon}}, {{ui:sketch.polygon}} veya {{ui:sketch.star}}.
-Çizimin başlangıç noktasına yerleştirmek için tıklayın ya da menüden istediğiniz yere sürükleyin.
+İşaretçiyle taşımak için tıklayın ve yerleştirmek istediğiniz yere tıklayın ({{ui:workspace.cruise}} kapalıysa çizimin başlangıç noktasına yerleşir; [[Esc]] iptal eder) ya da menüden istediğiniz yere sürükleyin. Yeni şekil hemen seçili kalır.
 Menünün alt kısmındaki {{ui:sketch.polygonSides}} çokgenin kenar sayısını ve yıldızın köşe sayısını, {{ui:sketch.starInner}} ise yıldızın girintilerinin merkeze doğru ne kadar derinleşeceğini (dış yarıçapın yüzde 10 ila 90'ı) belirler.
 => Her ikisi de ekleyeceğiniz bir sonraki şekle uygulanır.
 => Her çizim şekli gibi bunlar da sonradan sıradan köşe noktalarıdır; dolayısıyla bunları tek tek taşıyabilir, yuvarlayabilir veya pah kırabilirsiniz.
@@ -100,16 +102,16 @@ Bunun yerine diğer çizgilerin üzerinden bir çizgi çizerseniz layerling her 
 Bir noktaya veya çizgiye tıklayıp sürükleyerek taşıyın.
 Dış hattın tamamını seçmek için kapalı bir dış hattın içine tıklayın; bir deliğin içine tıklamak deliği seçer.
 => Doğrudan sürükleyebilir veya yeniden boyutlandırabilirsiniz.
-Bir noktayı veya çizgiyi seçime eklemek ya da tekrar çıkarmak için [[Shift]] tuşunu basılı tutup tıklayın; böylece birkaçını birlikte taşıyabilirsiniz.
-İçindeki her şeyi seçmek için boş bir alan üzerinde bir kutu sürükleyin.
+Bir noktayı, çizgiyi veya kapalı bir dış hattı seçime eklemek ya da tekrar çıkarmak için [[Shift]] tuşunu basılı tutup tıklayın; böylece birkaçını birlikte taşıyabilirsiniz.
+İçindeki her şeyi seçmek için boş bir alan üzerinde bir kutu sürükleyin; sürüklerken [[Shift]] tuşunu basılı tutarak seçime ekleyin.
 Bir çizgiyi iki ucundan taşımak veya bir seçimin parçasıysa seçimin tamamını taşımak için çizgiyi sürükleyin.
 Ok tuşları seçimi bir ızgara adımı, [[Shift]] ile birlikte ise daha büyük bir adım taşır.
 Taşımayı tek bir eksende tutmak için sürüklerken [[Shift]] tuşunu basılı tutun.
 :::
 
 ::: Seçimin etrafındaki çerçeve
-Genişliği ve yüksekliği birlikte değiştirmek için bir köşe tutamacını sürükleyin; oranları korumak için [[Shift]] tuşunu basılı tutun.
-Yalnızca tek bir yönü değiştirmek için bir kenar tutamacını sürükleyin.
+Genişliği ve yüksekliği birlikte değiştirmek için bir köşe tutamacını sürükleyin; oranları korumak için [[Shift]], merkeze göre ölçeklemek için [[Alt]] tuşunu basılı tutun ([[Shift]] ile birlikte kullanılabilir).
+Yalnızca tek bir yönü değiştirmek için bir kenar tutamacını sürükleyin ([[Alt]] ile merkeze göre simetrik).
 Yeni bir boyut yazmak için genişlik veya yükseklik kutucuğuna tıklayın; toplam ("60+12.5") veya yüzde ("150%") olarak da yazabilirsiniz.
 Seçimin tamamını kendi merkezi etrafında döndürmek için köşelerin ötesindeki kıvrımlı okları sürükleyin.
 => İşaretçinin üzerindeki sayı açıyı gösterir; [[Shift]] basılı tutulduğunda 15° adımlarla döner.
@@ -218,7 +220,7 @@ Düz bir çizgi seçin ve beliren çubukta {{ui:sketch.curveLine}} düğmesine t
 
 Değerler de yazılabilir. Seçili bir nokta çubukta {{ui:sketch.selectionX}} ve {{ui:sketch.selectionY}} değerlerini gösterir: Y yukarı doğru sayılmak üzere noktanın çizimin başlangıç noktasından mm cinsinden nerede durduğunu belirtir. Bir tutamaca tıkladığınızda çubuk bunun yerine {{ui:sketch.handleX}} ve {{ui:sketch.handleY}} değerlerini gösterir: tutamacın kendi noktasından ne kadar uzakta durduğunu belirtir. Yumuşak bir noktada karşıdaki tutamaç da birlikte döner. Diğer taraftaki eşleşen tutamaca aynı Y değerini ve ters işaretli X değerini verirseniz eğri tam simetrik çıkar; {{ui:sketch.mirror}} ise bir yarının tamamını tek seferde aynalar.
 
-İki düz çizgiyi hizalamak için dönmesi gerekeni seçip çubukta {{ui:sketch.makeParallel}} veya {{ui:sketch.makePerpendicular}} düğmesine tıklayın, ardından diğer çizgiye tıklayın. Seçili çizgi, açı ne olursa olsun diğerine paralel veya dik konuma gelene kadar uçlarından biri etrafında döner ve uzunluğunu korur; diğer çizgi yerinde kalır. İki çizgi bir köşede buluşuyorsa o köşe etrafında döner. Bu tek seferlik bir adımdır: hiçbir şey birbirine bağlı kalmaz, bu nedenle her iki çizgi de sonradan taşınabilir.
+İki düz çizgiyi hizalamak için dönmesi gerekeni seçip çubukta {{ui:sketch.makeParallel}} veya {{ui:sketch.makePerpendicular}} düğmesine tıklayın, ardından diğer çizgiye tıklayın. Seçili çizgi, açı ne olursa olsun diğerine paralel veya dik konuma gelene kadar uçlarından biri etrafında döner ve uzunluğunu korur; diğer çizgi yerinde kalır. Kapalı bir dış hattın düz bir kenarında, şeklin tamamı biçimini koruyarak o uç etrafında döner. İki çizgi bir köşede buluşuyorsa o köşe etrafında döner. Bu tek seferlik bir adımdır: hiçbir şey birbirine bağlı kalmaz, bu nedenle her iki çizgi de sonradan taşınabilir.
 
 ![L şeklindeki dış hattın alt kenarı uçlarındaki iki tutamaçla bir eğriye bükülmüş.](shot:sketch-curve)
 
@@ -252,7 +254,7 @@ Yardımcı çizgi, gövdenin bir parçası olmadan noktaları yerleştirmenize y
 - Önceden çizdiğiniz bir çizgiye tıklayıp {{ui:sketch.makeConstruction}} seçeneğini seçtiğinizde o çizgi yardımcı çizgiye dönüşür. {{ui:sketch.makeSolid}} ise onu yeniden normal çizgi yapar.
 - Yeni noktalar, bir yardımcı çizginin başka bir çizgiyle kesiştiği yere (bunu mavi bir halka gösterir) ve yardımcı çizginin uçlarına yakalanır. Böylece bir köşeyi hesaplama yapmadan bir orta noktaya, bir kenardan sabit bir uzaklığa veya bir kesişime yerleştirebilirsiniz.
 - Yeni noktalar ayrıca eskizdeki her düz çizginin orta noktasına, her dairenin ve yuvarlatılmış köşenin merkezine ve altta gösterilen gövdenin kenarlarının orta noktalarına da yakalanır. Sürüklenen bir nokta, kendi çizgilerinin orta noktasını yok sayar.
-- Sürüklediğiniz bir seçim, orta noktasından yakalanır: Bir dairenin merkezi veya bir dikdörtgenin orta noktası diğer çizgilerin uçlarına, köşelerine ve orta noktalarına, daire merkezlerine, yardımcı çizgilerin kesiştiği yerlere ve alttaki gövdenin köşelerine oturur; mavi bir halka tam konumu gösterir. {{ui:sketch.addShape}} içinden sürüklenip getirilen bir şekil de bu noktalara orta noktasından oturur. Yalnızca ızgaraya bağlı kalmak için [[Alt]] tuşunu basılı tutun.
+- Sürüklediğiniz bir seçim, hem orta noktasından hem de kendi noktalarından yakalanır: diğer çizgilerin uçlarına, köşelerine ve orta noktalarına, dairelerin ve diğer kapalı dış hatların merkezlerine, yardımcı çizgilerin kesiştiği yerlere ve alttaki gövdenin köşelerine oturur; mavi bir halka tam konumu gösterir. {{ui:sketch.addShape}} içinden yerleştirilen veya sürüklenen bir şekil de bu noktalara orta noktasından oturur. Yalnızca ızgaraya bağlı kalmak için [[Alt]] tuşunu basılı tutun.
 - {{ui:sketch.group.draw}} grubundaki {{ui:sketch.fromMiddle}}, bir çizgiyi orta noktasından çizmenizi sağlar: Önce orta noktaya, ardından uca tıklayın; çizgi diğer tarafa da aynı uzunlukta uzanır. Orta nokta kendi başına bir nokta haline gelir. Normal çizgiler çizmek için düğmeye yeniden tıklayın.
 - Bir yardımcı çizgi, dış hattı kestiği yerden bölmez. Döndürme işleminde eksenin sağında da bulunabilir.
 

@@ -1913,6 +1913,7 @@ export const MESSAGES_AR: Partial<Record<MessageKey, string>> = {
   "shortcuts.sketchTraceKeys": "التتبع والقص على الصورة: إغلاق الخط المرسوم أو تجاهله",
   "shortcuts.sketchEditKeys": "مع أداة التحديد ووجود تحديد: 1 مستقيم، 2 منحنى، 3 ناعم",
   "shortcuts.sketchHandleNudge": "تحريك مقبض المنحنى الذي نقرت عليه بخطوة شبكة واحدة (Shift: خطوة أكبر، Alt: خُمسها)",
+  "shortcuts.sketchDrawCursor": "أثناء الرسم: تحريك النقطة التالية بخطوة شبكة واحدة (Shift: خطوة أكبر، Alt: خُمسها)؛ Enter يضع النقطة",
   "shortcuts.sketchAxisLock": "أثناء السحب: إبقاء الحركة على محور واحد",
   "shortcuts.sketchGridOnly": "عند وضع نقطة أو سحبها: على الشبكة فقط، دون الالتقاط على الزوايا والمنتصفات",
   "shortcuts.sketchAngleSnap": "أثناء الرسم: التقاط الخط الجديد بخطوات 15°",

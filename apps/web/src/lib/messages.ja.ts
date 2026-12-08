@@ -1823,6 +1823,7 @@ export const MESSAGES_JA: Partial<Record<MessageKey, string>> = {
   "shortcuts.sketchTraceKeys": "画像の「トレース」と「切り取る」で: 引いた線を閉じる、またはやめる",
   "shortcuts.sketchEditKeys": "「選択」で何か選んでいるとき: 1 直線、2 曲線、3 滑らか",
   "shortcuts.sketchHandleNudge": "クリックした曲線のハンドルを1グリッド刻み動かす（Shift: 大きく動かす）",
+  "shortcuts.sketchDrawCursor": "描画中：次の点をグリッド 1 ステップ動かす（Shift：大きいステップ、Alt：その 5 分の 1）、Enter で点を確定",
   "shortcuts.sketchAxisLock": "ドラッグ中: 移動を1軸に固定",
   "shortcuts.sketchGridOnly": "点を置く・ドラッグするとき：グリッドのみに合わせ、角や中点にはスナップしない",
   "shortcuts.sketchAngleSnap": "描画中: 新しい線を15°刻みにスナップ",

@@ -57,4 +57,40 @@ describe("stretching selected sketch points (round 15)", () => {
     expect(resizeSketchPoints(points, bounds, "nw", { x: -10, z: 5 }, true)).toMatchObject([{ x: -10, z: -20 }, { x: 10, z: 20 }]);
     expect(resizeSketchPoints(points, bounds, "s", { x: 0, z: 40 }, true)).toMatchObject([{ x: -5, z: 0, handleOut: { x: 3, z: 4 } }, { x: 15, z: 40 }]);
   });
+
+  it("resizes symmetrically about the centre when Alt (fromCenter) is active (#2526)", () => {
+    // Box from (0, 0) to (10, 20): centre at (5, 10), half-width 5, half-depth 10.
+    const points: SketchPoint[] = [{ id: "a", x: 0, z: 0, handleOut: { x: 4, z: 2 } }, { id: "b", x: 10, z: 20 }];
+    const bounds = boundsOf(points);
+    // Pulling east handle from 10 to 15 doubles width (halfX = 10 -> scaleX = 2), Z unchanged, centre stays (5, 10).
+    expect(resizeSketchPoints(points, bounds, "e", { x: 15, z: 10 }, false, true)).toMatchObject([
+      { x: -5, z: 0, handleOut: { x: 3, z: 2 } },
+      { x: 15, z: 20 },
+    ]);
+    // Pulling se corner to (15, 25) scales X by 2 and Z by 1.5 about (5, 10).
+    expect(resizeSketchPoints(points, bounds, "se", { x: 15, z: 25 }, false, true)).toMatchObject([
+      { x: -5, z: -5, handleOut: { x: 3, z: -2 } },
+      { x: 15, z: 25 },
+    ]);
+    // Combinable with Shift (proportional): se corner to (15, 25) takes max scale = 2 on both axes about (5, 10).
+    expect(resizeSketchPoints(points, bounds, "se", { x: 15, z: 25 }, true, true)).toMatchObject([
+      { x: -5, z: -10, handleOut: { x: 3, z: -6 } },
+      { x: 15, z: 30 },
+    ]);
+    // Side handle + Shift + Alt: pulling north handle from 0 to -10 (halfZ = 20 -> scale = 2) scales both axes about (5, 10).
+    expect(resizeSketchPoints(points, bounds, "n", { x: 5, z: -10 }, true, true)).toMatchObject([
+      { x: -5, z: -10, handleOut: { x: 3, z: -6 } },
+      { x: 15, z: 30 },
+    ]);
+  });
+
+  it("keeps points in one line in place when resized from centre without moving the handle (#2526)", () => {
+    const points = upright();
+    const bounds = boundsOf(points);
+    const next = resizeSketchPoints(points, bounds, "e", { x: 3, z: 10 }, false, true);
+    expect(next[0].x).toBeCloseTo(3, 9);
+    expect(next[1].x).toBeCloseTo(3, 9);
+    expect(next[0].z).toBeCloseTo(0, 9);
+    expect(next[1].z).toBeCloseTo(20, 9);
+  });
 });
