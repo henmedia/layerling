@@ -374,7 +374,7 @@ Odprtine si razdelijo, kar ostane, in so vse enako velike. Vrstica pod {{ui:wind
 
 Primer: 18 × 8 mm s 3 odprtinami drugo ob drugi, robom 1 mm in prečkami 0,8 mm da odprtine 4,8 × 6 mm.
 
-### Objemka za cev
+## Objemka za cev
 
 {{ui:shape.pipeClamp}} objame cev ali palico in se zategne z vijakom in matico. Najdeš jo v {{ui:library.section.connections}}. Leži plosko, kot se tiska: os cevi je navpična, vijak pa vodoraven.
 

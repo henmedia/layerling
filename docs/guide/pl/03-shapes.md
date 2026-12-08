@@ -374,7 +374,7 @@ Otwory dzielą to, co zostaje, i są równe. Wiersz pod {{ui:windowFrame.divider
 
 Przykład: 18 × 8 mm z 3 otworami obok siebie, obrzeżem 1 mm i słupkami 0,8 mm daje otwory 4,8 × 6 mm.
 
-### Obejma rurowa
+## Obejma rurowa
 
 {{ui:shape.pipeClamp}} obejmuje rurę lub pręt i zaciska się śrubą z nakrętką. Znajdziesz ją w {{ui:library.section.connections}}. Leży płasko tak jak do druku: oś rury jest pionowa, a śruba pozioma.
 

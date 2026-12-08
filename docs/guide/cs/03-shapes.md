@@ -370,7 +370,7 @@ Otvory si dělí, co zbývá, a jsou všechny stejně velké. Řádek pod {{ui:w
 
 Příklad: 18 × 8 mm se 3 otvory vedle sebe, okrajem 1 mm a příčkami 0,8 mm dává otvory 4,8 × 6 mm.
 
-### Trubková objímka
+## Trubková objímka
 
 {{ui:shape.pipeClamp}} obepíná trubku nebo tyč a stahuje se šroubem a maticí. Najdeš ji v {{ui:library.section.connections}}. Leží naplocho tak, jak se tiskne: osa trubky vede svisle a šroub vodorovně.
 

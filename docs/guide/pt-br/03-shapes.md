@@ -374,7 +374,7 @@ Os vãos dividem o que sobra e têm todos o mesmo tamanho. A linha sob {{ui:wind
 
 Exemplo: 18 × 8 mm com 3 vãos lado a lado, borda de 1 mm e divisórias de 0,8 mm dão vãos de 4,8 × 6 mm.
 
-### Abraçadeira de tubo
+## Abraçadeira de tubo
 
 {{ui:shape.pipeClamp}} envolve um tubo ou barra e aperta com parafuso e porca. Fica em {{ui:library.section.connections}}. Ela fica deitada como será impressa, com o eixo do tubo vertical e o parafuso horizontal.
 

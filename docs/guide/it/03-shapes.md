@@ -370,7 +370,7 @@ Le aperture si dividono ciò che resta e sono tutte uguali. La riga sotto {{ui:w
 
 Esempio: 18 × 8 mm con 3 aperture affiancate, un bordo di 1 mm e montanti di 0,8 mm danno aperture di 4,8 × 6 mm.
 
-### Fascetta per tubo
+## Fascetta per tubo
 
 {{ui:shape.pipeClamp}} avvolge un tubo o una barra e si stringe con vite e dado. Si trova in {{ui:library.section.connections}}. Poggia in piano come si stampa, con l'asse del tubo verticale e la vite orizzontale.
 

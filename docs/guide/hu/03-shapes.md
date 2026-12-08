@@ -374,7 +374,7 @@ A nyílások elosztják, ami marad, és mind egyforma méretűek. A {{ui:windowF
 
 Példa: 18 × 8 mm, 3 nyílás egymás mellett, 1 mm szegély és 0,8 mm osztók 4,8 × 6 mm-es nyílásokat adnak.
 
-### Csőbilincs
+## Csőbilincs
 
 A {{ui:shape.pipeClamp}} csövet vagy rudat fog közre csavarral és anyával. A {{ui:library.section.connections}} csoportban találod. Fekve áll, ahogy nyomtatódik: a cső függőleges, a csavar vízszintes.
 

@@ -1897,6 +1897,8 @@ export const MESSAGES_IT: Partial<Record<MessageKey, string>> = {
   "shortcuts.sketchEditKeys": "Con Seleziona e una selezione: 1 dritto, 2 curva, 3 morbido",
   "shortcuts.sketchHandleNudge": "Sposta di un passo della griglia il punto di controllo della curva selezionato (Maiusc: passo più ampio)",
   "shortcuts.sketchDrawCursor": "Durante il disegno: sposta il punto successivo di un passo di griglia (Maiusc: passo più grande, Alt: un quinto); Invio posiziona il punto",
+  "shortcuts.sketchShiftSelect": "Con Seleziona: aggiungere un punto, una linea o una forma alla selezione o toglierla; con Maiusc un riquadro aggiunge ciò che contiene",
+  "shortcuts.sketchResizeHandle": "Trascinando un angolo della cornice di selezione: Maiusc mantiene le proporzioni, Alt ridimensiona attorno al centro",
   "shortcuts.sketchAxisLock": "Durante il trascinamento: vincola lo spostamento a un solo asse",
   "shortcuts.sketchGridOnly": "Mentre metti o trascini un punto: solo sulla griglia, senza agganciarsi ad angoli e punti medi",
   "shortcuts.sketchAngleSnap": "Durante il disegno: aggancia la nuova linea a incrementi di 15°",

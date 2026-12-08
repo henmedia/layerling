@@ -375,7 +375,7 @@ Die Öffnungen teilen sich, was übrig bleibt, und sind alle gleich groß. Die Z
 
 Beispiel: 18 × 8 mm mit 3 Öffnungen nebeneinander, 1 mm Rand und 0,8 mm Stegen gibt Öffnungen von 4,8 × 6 mm.
 
-### Rohrschelle
+## Rohrschelle
 
 {{ui:shape.pipeClamp}} umschließt ein Rohr oder eine Stange und wird mit Schraube und Mutter festgezogen. Du findest sie unter {{ui:library.section.connections}}. Sie liegt flach auf dem Druckbett, so wie sie gedruckt wird: das Rohr steht senkrecht, die Schraube liegt waagerecht.
 

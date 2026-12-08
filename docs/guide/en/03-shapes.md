@@ -374,7 +374,7 @@ The openings share what is left and are all the same size. The line under {{ui:w
 
 Example: 18 × 8 mm with 3 openings side by side, a 1 mm border and 0.8 mm dividers gives openings of 4.8 × 6 mm.
 
-### Pipe clamp
+## Pipe clamp
 
 {{ui:shape.pipeClamp}} wraps round a pipe or rod and clamps tight with a screw and nut. You find it under {{ui:library.section.connections}}. It lies flat as it prints, with the pipe running straight up and the screw horizontal.
 

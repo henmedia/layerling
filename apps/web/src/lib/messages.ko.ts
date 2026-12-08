@@ -1816,6 +1816,8 @@ export const MESSAGES_KO: Partial<Record<MessageKey, string>> = {
   "shortcuts.sketchEditKeys": "선택 모드에서 무언가 선택된 상태일 때: 1 직선, 2 곡선, 3 부드러운 곡선",
   "shortcuts.sketchHandleNudge": "클릭한 곡선 핸들을 그리드 한 칸씩 이동 (Shift: 크게 이동, Alt: 1/5칸 이동)",
   "shortcuts.sketchDrawCursor": "그리는 중: 다음 점을 격자 한 칸 이동(Shift: 더 큰 간격, Alt: 5분의 1 간격), Enter로 점 배치",
+  "shortcuts.sketchShiftSelect": "선택 도구에서: 점, 선, 도형을 선택에 추가하거나 빼기. Shift와 함께 끄는 상자는 안에 든 것을 추가",
+  "shortcuts.sketchResizeHandle": "선택 틀의 모서리를 끌 때: Shift는 비율 유지, Alt는 가운데를 기준으로 크기 조절",
   "shortcuts.sketchAxisLock": "드래그 중: 한 축 방향으로만 이동",
   "shortcuts.sketchGridOnly": "점을 찍거나 드래그하는 동안: 그리드에만 스냅(모서리 및 중점 스냅 끄기)",
   "shortcuts.sketchAngleSnap": "그리는 동안: 새 선을 15° 단위로 스냅",

@@ -374,7 +374,7 @@ Les ouvertures se partagent ce qui reste et ont toutes la même taille. La ligne
 
 Exemple : 18 × 8 mm avec 3 ouvertures côte à côte, une bordure de 1 mm et des meneaux de 0,8 mm donnent des ouvertures de 4,8 × 6 mm.
 
-### Collier de serrage
+## Collier de serrage
 
 {{ui:shape.pipeClamp}} entoure un tube ou une tige et se serre avec une vis et un écrou. Vous le trouvez sous {{ui:library.section.connections}}. Il repose à plat comme à l'impression, axe du tube vertical et vis horizontale.
 

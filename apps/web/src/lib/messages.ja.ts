@@ -1824,6 +1824,8 @@ export const MESSAGES_JA: Partial<Record<MessageKey, string>> = {
   "shortcuts.sketchEditKeys": "「選択」で何か選んでいるとき: 1 直線、2 曲線、3 滑らか",
   "shortcuts.sketchHandleNudge": "クリックした曲線のハンドルを1グリッド刻み動かす（Shift: 大きく動かす）",
   "shortcuts.sketchDrawCursor": "描画中：次の点をグリッド 1 ステップ動かす（Shift：大きいステップ、Alt：その 5 分の 1）、Enter で点を確定",
+  "shortcuts.sketchShiftSelect": "選択ツールで：点、線、図形を選択に追加または選択から外す。Shift を押しながらの範囲選択は中身を追加",
+  "shortcuts.sketchResizeHandle": "選択枠の角をドラッグ中：Shift で縦横比を保持、Alt で中心を基準にサイズ変更",
   "shortcuts.sketchAxisLock": "ドラッグ中: 移動を1軸に固定",
   "shortcuts.sketchGridOnly": "点を置く・ドラッグするとき：グリッドのみに合わせ、角や中点にはスナップしない",
   "shortcuts.sketchAngleSnap": "描画中: 新しい線を15°刻みにスナップ",

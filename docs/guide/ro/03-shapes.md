@@ -374,7 +374,7 @@ Ochiurile își împart ce rămâne și sunt toate la fel de mari. Rândul de su
 
 Exemplu: 18 × 8 mm cu 3 ochiuri unul lângă altul, o margine de 1 mm și montanți de 0,8 mm dau ochiuri de 4,8 × 6 mm.
 
-### Colier de țeavă
+## Colier de țeavă
 
 {{ui:shape.pipeClamp}} cuprinde o țeavă sau o tijă și se strânge cu șurub și piuliță. Îl găsești la {{ui:library.section.connections}}. Stă culcat așa cum se imprimă, cu axa țevii verticală și șurubul orizontal.
 

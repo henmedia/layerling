@@ -370,7 +370,7 @@ De openingen delen wat overblijft en zijn allemaal even groot. De regel onder {{
 
 Voorbeeld: 18 × 8 mm met 3 openingen naast elkaar, een rand van 1 mm en stijlen van 0,8 mm geeft openingen van 4,8 × 6 mm.
 
-### Buisklem
+## Buisklem
 
 {{ui:shape.pipeClamp}} klemt om een buis of stang met een bout en moer. Je vindt hem onder {{ui:library.section.connections}}. Hij ligt plat zoals hij print, met de buis verticaal en de schroef horizontaal.
 

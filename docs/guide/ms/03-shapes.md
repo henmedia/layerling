@@ -374,7 +374,7 @@ Bukaan berkongsi baki ruang dan semuanya sama saiz. Baris di bawah {{ui:windowFr
 
 Contoh: 18 × 8 mm dengan 3 bukaan sebelah-menyebelah, tepi 1 mm dan pemisah 0.8 mm memberi bukaan 4.8 × 6 mm.
 
-### Pengapit paip
+## Pengapit paip
 
 {{ui:shape.pipeClamp}} membalut paip atau rod dan diketatkan dengan skru serta nat. Anda menemuinya di bawah {{ui:library.section.connections}}. Ia terletak rata seperti dicetak, dengan paksi paip menegak dan skru mendatar.
 

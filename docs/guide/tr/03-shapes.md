@@ -374,7 +374,7 @@ Açıklıklar kalanı paylaşır ve hepsi aynı boydadır. {{ui:windowFrame.divi
 
 Örnek: yan yana 3 açıklıklı, 1 mm kenarlı ve 0,8 mm kayıtlı 18 × 8 mm'lik bir çerçeve 4,8 × 6 mm açıklıklar verir.
 
-### Boru kelepçesi
+## Boru kelepçesi
 
 {{ui:shape.pipeClamp}} bir boru veya çubuğu sarar ve vida ile somunla sıkılır. {{ui:library.section.connections}} bölümündedir. Yazdırıldığı gibi düz durur: boru ekseni dikey, vida yataydır.
 

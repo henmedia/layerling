@@ -374,7 +374,7 @@ Aukot jakavat sen, mitä jää, ja ovat kaikki samankokoisia. Rivi kohdan {{ui:w
 
 Esimerkki: 18 × 8 mm, 3 aukkoa vierekkäin, 1 mm reuna ja 0,8 mm välipuitteet antavat 4,8 × 6 mm:n aukot.
 
-### Putkikiinnike
+## Putkikiinnike
 
 {{ui:shape.pipeClamp}} kiertyy putken tai tangon ympärille ja kiristetään ruuvilla ja mutterilla. Löydät sen kohdasta {{ui:library.section.connections}}. Se makaa tasaisesti tulostusasennossa putki pystysuorassa ja ruuvi vaakasuorassa.
 

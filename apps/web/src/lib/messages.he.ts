@@ -1832,6 +1832,8 @@ export const MESSAGES_HE: Partial<Record<MessageKey, string>> = {
   "shortcuts.sketchEditKeys": "עם בחירה ועם משהו שנבחר: 1 ישר, 2 עקום, 3 חלק",
   "shortcuts.sketchHandleNudge": "הזזת ידית עקומה שנלחצה בצעד רשת אחד (Shift: צעד גדול יותר, Alt: חמישית ממנו)",
   "shortcuts.sketchDrawCursor": "בזמן שרטוט: הזזת הנקודה הבאה בצעד רשת אחד (Shift: צעד גדול יותר, Alt: חמישית ממנו); Enter מציב את הנקודה",
+  "shortcuts.sketchShiftSelect": "עם בחירה: הוספת נקודה, קו או צורה לבחירה או הוצאתם ממנה; עם Shift מסגרת מוסיפה את מה שבתוכה",
+  "shortcuts.sketchResizeHandle": "בגרירת פינה של מסגרת הבחירה: Shift שומר על הפרופורציות, Alt משנה גודל סביב המרכז",
   "shortcuts.sketchAxisLock": "בזמן גרירה: שמירת ההזזה על ציר אחד",
   "shortcuts.sketchGridOnly": "בזמן הצבה או גרירה של נקודה: על הרשת בלבד, בלי הצמדה לפינות ולאמצעים",
   "shortcuts.sketchAngleSnap": "בזמן ציור: הצמדת הקו החדש בצעדים של 15°",

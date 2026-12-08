@@ -374,7 +374,7 @@ Plasser delene først, og gi så veggen overflatestrukturen sin: murstein, stein
 
 Eksempel: 18 × 8 mm med 3 åpninger side om side, 1 mm kant og 0,8 mm sprosser gir åpninger på 4,8 × 6 mm.
 
-### Rørklemme
+## Rørklemme
 
 {{ui:shape.pipeClamp}} omslutter et rør eller en stang og strammes med skrue og mutter. Du finner den under {{ui:library.section.connections}}. Den ligger flatt slik den printes, med røret loddrett og skruen vannrett.
 

@@ -374,7 +374,7 @@ Los huecos se reparten lo que queda y tienen todos el mismo tamaño. La línea b
 
 Ejemplo: 18 × 8 mm con 3 huecos uno al lado del otro, un borde de 1 mm y parteluces de 0,8 mm dan huecos de 4,8 × 6 mm.
 
-### Abrazadera de tubo
+## Abrazadera de tubo
 
 {{ui:shape.pipeClamp}} rodea un tubo o barra y se aprieta con tornillo y tuerca. La encuentras en {{ui:library.section.connections}}. Reposa plana tal como se imprime, con el eje del tubo vertical y el tornillo horizontal.
 

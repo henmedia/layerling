@@ -379,7 +379,7 @@ Placér delene først, og giv så væggen dens overflademønster: mursten, sten,
 
 Eksempel: 18 × 8 mm med 3 åbninger side om side, 1 mm kant og 0,8 mm sprosser giver åbninger på 4,8 × 6 mm.
 
-### Rørbøjle
+## Rørbøjle
 
 {{ui:shape.pipeClamp}} slutter om et rør eller en stang og spændes med skrue og møtrik. Du finder den under {{ui:library.section.connections}}. Den ligger fladt, som den printes, med røret lodret og skruen vandret.
 

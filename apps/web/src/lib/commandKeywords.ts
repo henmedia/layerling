@@ -186,6 +186,9 @@ export const SHAPE_KEYWORDS: Readonly<Record<string, readonly string[]>> = {
   rib: ["rib", "gusset", "stiffener", "web", "brace", "rippe", "versteifung", "knotenblech", "stützrippe", "stuetzrippe", "steg", "verstärkung", "verstaerkung"],
   ellipse: ["oval", "elliptic", "ovale", "elliptisch"],
   vase: ["pot", "planter", "bowl", "cup", "vase mode", "topf", "blumentopf", "schale", "becher", "gefäß", "gefaess"],
+  // The vase's own library entries for a plant pot and a lampshade (shapeCatalog.ts).
+  planter: ["planter", "plant pot", "flower pot", "pot", "drain hole", "drainage", "saucer", "blumentopf", "pflanztopf", "übertopf", "uebertopf", "topf", "abflussloch", "untersetzer", "pot de fleurs", "maceta", "vaso", "bloempot", "doniczka", "горшок"],
+  lampshade: ["lamp shade", "lamp", "light", "shade", "pendant", "bulb", "socket", "e27", "e14", "lampenschirm", "lampe", "leuchte", "schirm", "fassung", "abat-jour", "pantalla", "paralume", "lampenkap", "abażur", "абажур"],
   iconTag: ["icon", "symbol", "emoji", "badge", "tag", "keychain", "symbolschild", "anhänger", "anhaenger", "plakette"],
   sector: ["pie", "pie slice", "arc", "ring segment", "curved slot", "kreissektor", "körcikk", "gyűrűcikk", "ívelt hosszlyuk"],
   crescent: ["moon", "half moon", "sickle", "mond", "halbmond", "sichel", "croissant"],

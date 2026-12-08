@@ -1816,6 +1816,8 @@ export const MESSAGES_TH: Partial<Record<MessageKey, string>> = {
   "shortcuts.sketchEditKeys": "เมื่อใช้เลือกและมีบางอย่างถูกเลือก: 1 ตรง 2 โค้ง 3 เรียบ",
   "shortcuts.sketchHandleNudge": "ย้ายจุดจับเส้นโค้งที่คลิกหนึ่งขั้นของกริด (Shift: ขั้นที่ใหญ่ขึ้น Alt: หนึ่งในห้าของขั้น)",
   "shortcuts.sketchDrawCursor": "ขณะวาด: เลื่อนจุดถัดไปทีละหนึ่งขั้นกริด (Shift: ขั้นใหญ่ขึ้น, Alt: หนึ่งในห้า); Enter วางจุด",
+  "shortcuts.sketchShiftSelect": "ด้วยเครื่องมือเลือก: เพิ่มจุด เส้น หรือรูปทรงเข้าในส่วนที่เลือกหรือเอาออก กด Shift แล้วลากกรอบเพื่อเพิ่มสิ่งที่อยู่ในกรอบ",
+  "shortcuts.sketchResizeHandle": "ขณะลากมุมของกรอบที่เลือก: Shift คงสัดส่วนไว้ Alt ปรับขนาดรอบจุดกึ่งกลาง",
   "shortcuts.sketchAxisLock": "ขณะลาก: ให้ย้ายตามแกนเดียว",
   "shortcuts.sketchGridOnly": "ขณะวางหรือลากจุด: ยึดติดกับกริดเท่านั้น ไม่ยึดติดกับมุมและกึ่งกลาง",
   "shortcuts.sketchAngleSnap": "ขณะวาด: ยึดติดเส้นใหม่ทีละ 15°",

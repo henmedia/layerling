@@ -2023,6 +2023,8 @@ export const MESSAGES_CS: Record<MessageKey, string> = {
   "shortcuts.sketchEditKeys": "S nástrojem Vybrat a výběrem: 1 rovně, 2 křivka, 3 hladce",
   "shortcuts.sketchHandleNudge": "Posunout kliknutý úchyt křivky o krok mřížky (Shift: větší krok, Alt: jeho pětina)",
   "shortcuts.sketchDrawCursor": "Při kreslení: posunout další bod o jeden krok mřížky (Shift: větší krok, Alt: pětina); Enter bod umístí",
+  "shortcuts.sketchShiftSelect": "S nástrojem Výběr: přidat bod, čáru nebo tvar do výběru nebo ho z něj odebrat; se Shiftem rámeček přidá, co obsahuje",
+  "shortcuts.sketchResizeHandle": "Při tažení rohu rámečku výběru: Shift zachová poměry, Alt mění velikost kolem středu",
   "shortcuts.sketchAxisLock": "Při tažení omezit posun na jednu osu",
   "shortcuts.sketchGridOnly": "Při kladení nebo tažení bodu: jen na mřížku, bez přichycení k rohům a středům",
   "shortcuts.sketchAngleSnap": "Při kreslení přichytávat novou úsečku po 15°",

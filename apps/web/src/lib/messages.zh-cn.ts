@@ -1784,6 +1784,8 @@ export const MESSAGES_ZH_CN: Partial<Record<MessageKey, string>> = {
   "shortcuts.sketchEditKeys": "使用选择工具并有选中项时：1 直线，2 曲线，3 平滑",
   "shortcuts.sketchHandleNudge": "将点中的曲线控制柄移动一个网格步距（Shift：更大步距，Alt：五分之一步距）",
   "shortcuts.sketchDrawCursor": "绘制时：将下一个点移动一个网格步距（Shift：更大步距，Alt：五分之一步距）；Enter 放置该点",
+  "shortcuts.sketchShiftSelect": "使用选择工具：将点、线或形状加入选择或从中移除；按住 Shift 拖框会加入框内内容",
+  "shortcuts.sketchResizeHandle": "拖动选择框的角时：Shift 保持比例，Alt 以中心为基准缩放",
   "shortcuts.sketchAxisLock": "拖动时：让移动只沿一个轴",
   "shortcuts.sketchGridOnly": "放置或拖动点时：只对齐网格，不吸附到角点和中点",
   "shortcuts.sketchAngleSnap": "绘制时：按 15° 步距吸附新直线",
