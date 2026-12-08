@@ -77,6 +77,9 @@ export function relateSketchLine(
   if (rotateWholePath && closedPath!.points.some((point) => point.id !== pivot.id && point.locked)) {
     return { ok: false, reason: "locked" };
   }
+  // The pivot stays where it is, but its handles turn with the shape, or its curves would bend: a locked pivot with
+  // handles cannot do that (Antigravity round 26).
+  if (rotateWholePath && pivot.locked && (pivot.handleIn || pivot.handleOut)) return { ok: false, reason: "locked" };
 
   const along: Vec = { x: reference.end.x - reference.start.x, z: reference.end.z - reference.start.z };
   const base = Math.atan2(along.z, along.x) + (relation === "perpendicular" ? Math.PI / 2 : 0);

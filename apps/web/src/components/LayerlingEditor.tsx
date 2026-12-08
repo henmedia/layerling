@@ -5572,8 +5572,9 @@ export function LayerlingEditor({
       rows: 3,
       rowSpacing: Math.round((bounds.maxZ - bounds.minZ + 5) * 2) / 2,
       angle: 360,
-      centerX: activeRotationPivot ? activeRotationPivot.x : 0,
-      centerY: activeRotationPivot ? -activeRotationPivot.z : 0,
+      // Without a pivot, the middle of the plate the selection stands on (plate 2 and on, too).
+      centerX: activeRotationPivot ? activeRotationPivot.x : plateCenterX(workspaceSettingsRef.current, plateOfShapes(workspaceSettingsRef.current, selectedShapes)),
+      centerY: activeRotationPivot ? -activeRotationPivot.z : -plateCenterZ(workspaceSettingsRef.current, plateOfShapes(workspaceSettingsRef.current, selectedShapes)),
       rotateCopies: true,
       rise: 0,
       radiusChange: 0,
@@ -15180,6 +15181,10 @@ export function LayerlingEditor({
       if (layerCheckAbortRef.current !== controller) return;
       setLayerCheckTool((current) => current ? {
         ...current, result, running: false, progress: 1, error: null, checked: new Map(source.map((shape) => [shape.id, shape])), activeId: null,
+        // A filter whose kind or part the new findings no longer have would leave an empty list, with the filter bar
+        // gone when one finding is left: let it go.
+        filterKind: current.filterKind && result.findings.some((finding) => finding.kind === current.filterKind) ? current.filterKind : "",
+        filterPart: current.filterPart && result.findings.some((finding) => finding.partIds.includes(current.filterPart)) ? current.filterPart : "",
         view: { ...current.view, layer: Math.min(Math.max(1, current.view.layer), Math.max(1, result.layers.length)), playing: false },
       } : current);
     } catch (error) {
@@ -17516,6 +17521,11 @@ export function LayerlingEditor({
     setNotice(t("status.buildingSectionSketch"), true);
     try {
       const made = await sectionSketchAt(settings);
+      // The History view may have been opened while the sketch was worked out (Antigravity round 26).
+      if (historyViewStateRef.current) {
+        setNotice(t("status.historyViewBlocksEdits"));
+        return;
+      }
       beginSketch("extrude", made.profile, null, undefined, made.workplane);
       const parts = [t("status.sectionSketchStarted", { count: made.outlines })];
       if (made.openLeftOut > 0) parts.push(t("status.sectionSketchOpen", { count: made.openLeftOut }));
@@ -17565,6 +17575,11 @@ export function LayerlingEditor({
     setNotice(t("status.buildingSectionSketch"), true);
     try {
       const made = await faceSketchAt(workplane, shapeId, point);
+      // The History view may have been opened while the sketch was worked out (Antigravity round 26).
+      if (historyViewStateRef.current) {
+        setNotice(t("status.historyViewBlocksEdits"));
+        return;
+      }
       beginSketch("extrude", made.profile, null, undefined, made.workplane);
       const parts = [t("status.faceSketchStarted", { count: made.outlines })];
       if (made.openLeftOut > 0) parts.push(t("status.sectionSketchOpen", { count: made.openLeftOut }));
@@ -17594,6 +17609,11 @@ export function LayerlingEditor({
   }, []);
 
   const sketchFromOutline = useCallback(async () => {
+    // The History view shows an earlier state; the live selection behind it is hidden (Antigravity round 26).
+    if (historyViewStateRef.current) {
+      setNotice(t("status.historyViewBlocksEdits"));
+      return;
+    }
     if (sketchActive) {
       setNotice(t("status.sectionSketchFinishFirst"), true);
       return;
@@ -17606,6 +17626,11 @@ export function LayerlingEditor({
     setNotice(t("status.buildingSectionSketch"), true);
     try {
       const made = await outlineSketchAt(ids, placementWorkplaneRef.current);
+      // The History view may have been opened while the sketch was worked out (Antigravity round 26).
+      if (historyViewStateRef.current) {
+        setNotice(t("status.historyViewBlocksEdits"));
+        return;
+      }
       beginSketch("extrude", made.profile, null, undefined, made.workplane);
       setNotice(t("status.outlineSketchStarted", { count: made.outlines }));
     } catch (error) {
@@ -17713,6 +17738,14 @@ export function LayerlingEditor({
     // What the exports and the cut read: in the History view the state shown, as the export window does (Antigravity
     // round 25). Actions that change the design are refused there, so for them this is the design itself.
     const viewedShapes = () => historyViewStateRef.current?.shapes ?? shapesRef.current;
+    // The same for the analyses that only read (Antigravity round 26): the live selection is hidden behind the History
+    // view, so there they fall back to the whole state shown, and its build plates are those of that state.
+    const viewedSelection = () => (historyViewStateRef.current ? [] : selectedIdsRef.current);
+    const viewedWorkspace = () => {
+      const view = historyViewStateRef.current;
+      return view ? { ...workspaceSettingsRef.current, plates: platesAcrossHistory(historyRef.current, historyIndexRef.current, view.index, workspaceSettingsRef.current.plates).plates } : workspaceSettingsRef.current;
+    };
+    const findViewedShape = (id: unknown) => (typeof id === "string" ? viewedShapes().find((shape) => shape.id === id) ?? null : null);
     // Object ids as a tool was given them. Left out means "the selection" where a tool says so, and only then: an empty
     // list, an entry that is no id or an id the design does not have is refused, instead of quietly acting on what
     // happens to be selected or on the ids that are left.
@@ -21048,7 +21081,7 @@ export function LayerlingEditor({
       }
 
       if (command.action === "list_edges") {
-        const target = findShape(params.id);
+        const target = findViewedShape(params.id);
         if (!target) throw new Error("Object not found");
         invalidateCadModifierSession();
         const sharpAngle = Math.max(1, Math.min(CAD_MODIFIER_MAX_SHARP_ANGLE, mcpNumber(params.sharpAngle, 25)));
@@ -21058,7 +21091,7 @@ export function LayerlingEditor({
       }
 
       if (command.action === "list_faces") {
-        const target = findShape(params.id);
+        const target = findViewedShape(params.id);
         if (!target) throw new Error("Object not found");
         invalidateCadModifierSession();
         const { response } = await prepareCadModifierForMcp(target, 25, { faces: true });
@@ -21352,10 +21385,10 @@ export function LayerlingEditor({
           overhangsVisibleRef.current = params.enabled;
         }
         const angle = workspaceSettingsRef.current.overhangAngle;
-        const requestedIds = mcpObjectIds(params.ids ?? params.id);
+        const requestedIds = mcpObjectIds(params.ids ?? params.id, "ids", viewedShapes());
         // Every visible body covers the others, also when only some of them are asked for (#2139).
-        const cover = overhangCover(currentShapes());
-        const objects = overhangBodies(currentShapes(), requestedIds).map((shape) => {
+        const cover = overhangCover(viewedShapes());
+        const objects = overhangBodies(viewedShapes(), requestedIds).map((shape) => {
           const found = bodyOverhang(shape, angle, Infinity, cover);
           return {
             id: shape.id,
@@ -21480,9 +21513,9 @@ export function LayerlingEditor({
 
       if (command.action === "estimate_print") {
         // Dieselbe Rechnung wie das Feld "Material" im Exportfenster.
-        const requestedIds = mcpObjectIds(params.ids ?? params.id);
-        const pickIds = requestedIds.length ? requestedIds : selectedIdsRef.current;
-        const source = pickIds.length ? currentShapes().filter((shape) => pickIds.includes(shape.id)) : currentShapes();
+        const requestedIds = mcpObjectIds(params.ids ?? params.id, "ids", viewedShapes());
+        const pickIds = requestedIds.length ? requestedIds : viewedSelection();
+        const source = pickIds.length ? viewedShapes().filter((shape) => pickIds.includes(shape.id)) : viewedShapes();
         if (requestedIds.length && source.length === 0) throw new Error("No matching objects to estimate");
         if (params.material !== undefined && !(PRINT_MATERIALS as readonly unknown[]).includes(params.material)) {
           throw new Error(`material must be one of ${PRINT_MATERIALS.join(", ")}`);
@@ -21529,9 +21562,9 @@ export function LayerlingEditor({
 
       if (command.action === "check_clearance") {
         // The same check as the panel: it only reads the design.
-        const requestedIds = mcpObjectIds(params.ids ?? params.id);
-        const pickIds = requestedIds.length ? requestedIds : selectedIdsRef.current;
-        const source = pickIds.length ? currentShapes().filter((shape) => pickIds.includes(shape.id)) : currentShapes();
+        const requestedIds = mcpObjectIds(params.ids ?? params.id, "ids", viewedShapes());
+        const pickIds = requestedIds.length ? requestedIds : viewedSelection();
+        const source = pickIds.length ? viewedShapes().filter((shape) => pickIds.includes(shape.id)) : viewedShapes();
         if (requestedIds.length && source.length === 0) throw new Error("No matching objects to check");
         for (const [key, [min, max]] of [["threshold", CLEARANCE_THRESHOLD_LIMITS], ["searchLength", [0.1, 100]]] as const) {
           const value = params[key];
@@ -21565,18 +21598,18 @@ export function LayerlingEditor({
 
       if (command.action === "check_layers") {
         // The same check as the Print analysis window: it only reads the design.
-        const requestedIds = mcpObjectIds(params.ids ?? params.id);
-        const pickIds = requestedIds.length ? requestedIds : selectedIdsRef.current;
-        const source = pickIds.length ? currentShapes().filter((shape) => pickIds.includes(shape.id)) : currentShapes();
+        const requestedIds = mcpObjectIds(params.ids ?? params.id, "ids", viewedShapes());
+        const pickIds = requestedIds.length ? requestedIds : viewedSelection();
+        const source = pickIds.length ? viewedShapes().filter((shape) => pickIds.includes(shape.id)) : viewedShapes();
         if (requestedIds.length && source.length === 0) throw new Error("No matching objects to check");
         if (!clearanceSourceShapes(source).length) throw new Error("Nothing to check: no visible solid body");
-        const printer = printerPresetById(workspaceSettingsRef.current.printer);
+        const printer = printerPresetById(viewedWorkspace().printer);
         const given = (key: string) => (typeof params[key] === "number" ? params[key] as number : undefined);
         const result = await checkLayersOffThread(source, {
           ...readLayerCheckSettings(readPrintCheckSettings().nozzle),
           ...Object.fromEntries(["layerHeight", "nozzle", "overhangHint", "overhangProblem", "bridgeSpan", "minWall"].flatMap((key) => (given(key) === undefined ? [] : [[key, given(key)]]))),
           buildVolume: printer ? [printer.width, printer.depth, printer.height] : null,
-          plateCenters: layerCheckPlateCenters(workspaceSettingsRef.current),
+          plateCenters: layerCheckPlateCenters(viewedWorkspace()),
         });
         const mm = (value: number) => Number(value.toFixed(3));
         const units = { units: workspaceSettingsRef.current.units, scale: workspaceSettingsRef.current.scale };
@@ -21629,9 +21662,9 @@ export function LayerlingEditor({
 
       if (command.action === "check_print") {
         // The same check as the panel: it only reads the design. The overhangs at the angle "Show overhangs" uses.
-        const requestedIds = mcpObjectIds(params.ids ?? params.id);
-        const pickIds = requestedIds.length ? requestedIds : selectedIdsRef.current;
-        const source = pickIds.length ? currentShapes().filter((shape) => pickIds.includes(shape.id)) : currentShapes();
+        const requestedIds = mcpObjectIds(params.ids ?? params.id, "ids", viewedShapes());
+        const pickIds = requestedIds.length ? requestedIds : viewedSelection();
+        const source = pickIds.length ? viewedShapes().filter((shape) => pickIds.includes(shape.id)) : viewedShapes();
         if (requestedIds.length && source.length === 0) throw new Error("No matching objects to check");
         const [minNozzle, maxNozzle] = PRINT_CHECK_NOZZLE_LIMITS;
         if (params.nozzle !== undefined && !(typeof params.nozzle === "number" && params.nozzle >= minNozzle && params.nozzle <= maxNozzle)) throw new Error(`nozzle must be a number from ${minNozzle} to ${maxNozzle} (mm)`);
@@ -21759,7 +21792,7 @@ export function LayerlingEditor({
           if (!Array.isArray(params.faces) || params.faces.length !== 2) throw new Error("faces must be two entries, each { id, faceId } from layerling_list_faces");
           const faces: Array<{ shapeId: string; point: { x: number; y: number; z: number }; normal: { x: number; y: number; z: number } }> = [];
           for (const entry of params.faces as Array<{ id?: unknown; faceId?: unknown }>) {
-            const target = findShape(entry?.id);
+            const target = findViewedShape(entry?.id);
             if (!target) throw new Error("Object not found");
             invalidateCadModifierSession();
             const { response } = await prepareCadModifierForMcp(target, 25, { faces: true });
@@ -21885,7 +21918,8 @@ export function LayerlingEditor({
         const startView = params.startView as "save" | "reset" | undefined;
         // frame: F on these objects, or on every visible one without ids, keeping the angle, so a picture taken next shows them whole.
         if (params.ids !== undefined && params.frame !== true) throw new Error("ids goes with frame: true");
-        const frame = params.frame === true ? mcpObjectIds(params.ids) : undefined;
+        // The ids of the state shown, also in the History view (Antigravity round 26).
+        const frame = params.frame === true ? mcpObjectIds(params.ids, "ids", viewedShapes()) : undefined;
         const result = window.layerlingSavedViews({ ...(save !== undefined ? { save } : {}), ...(show !== undefined ? { show } : {}), ...(startView ? { startView } : {}), ...(params.lookOntoWorkplane === true ? { ontoWorkplane: true } : {}), ...(frame ? { frame } : {}) });
         if (show !== undefined && !result.shown) throw new Error(`No view is saved under ${SAVED_VIEW_KEYS[show]}; save one first with save: "${SAVED_VIEW_KEYS[show]}"`);
         return result;
@@ -25814,6 +25848,7 @@ export function LayerlingEditor({
           targetName={selectedShapes.length === 1 ? selectedShapes[0].name : t("array.targetMany", { count: selectedShapes.length })}
           settings={arraySettingsResolved(arrayTool, selectedShapes, shapes)}
           workspace={workspaceSettings}
+          plateCenter={{ x: plateCenterX(workspaceSettings, plateOfShapes(workspaceSettings, selectedShapes)), y: -plateCenterZ(workspaceSettings, plateOfShapes(workspaceSettings, selectedShapes)) }}
           pivotSet={Boolean(activeRotationPivot)}
           fitBody={arrayFitBody ? { id: arrayFitBody.id, name: arrayFitBody.name } : null}
           fitGap={arrayFitSpans ? arrayFitGap(arrayFitSpans.piece, arrayFitSpans.body).gap : null}

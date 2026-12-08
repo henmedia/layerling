@@ -136,10 +136,11 @@ export function applySketchChamfer(
     return seg;
   });
 
-  // A construction line ending in the corner keeps its point there; without it the line pointed at nothing.
+  // A construction line ending in the corner keeps its point there; without it the line pointed at nothing. A locked
+  // corner stays locked, so the lock check sees the change (Antigravity round 26).
   const keptForConstruction = profile.segments.some((s) => s.construction && (s.startId === pointId || s.endId === pointId));
   const nextPoints = (keptForConstruction
-    ? profile.points.map((p) => (p.id === pointId ? { id: p.id, x: p.x, z: p.z, mode: "corner" as const } : p))
+    ? profile.points.map((p) => (p.id === pointId ? { id: p.id, x: p.x, z: p.z, mode: "corner" as const, ...(p.locked ? { locked: true } : {}) } : p))
     : profile.points.filter((p) => p.id !== pointId)
   ).concat([ptA, ptB]);
   const nextSegments = [...updatedSegments, newSegment];
@@ -237,10 +238,11 @@ export function applySketchFillet(
     return seg;
   });
 
-  // A construction line ending in the corner keeps its point there; without it the line pointed at nothing.
+  // A construction line ending in the corner keeps its point there; without it the line pointed at nothing. A locked
+  // corner stays locked, so the lock check sees the change (Antigravity round 26).
   const keptForConstruction = profile.segments.some((s) => s.construction && (s.startId === pointId || s.endId === pointId));
   const nextPoints = (keptForConstruction
-    ? profile.points.map((p) => (p.id === pointId ? { id: p.id, x: p.x, z: p.z, mode: "corner" as const } : p))
+    ? profile.points.map((p) => (p.id === pointId ? { id: p.id, x: p.x, z: p.z, mode: "corner" as const, ...(p.locked ? { locked: true } : {}) } : p))
     : profile.points.filter((p) => p.id !== pointId)
   ).concat([ptA, ptB]);
   const nextSegments = [...updatedSegments, newSegment];

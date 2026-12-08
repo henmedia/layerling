@@ -129,7 +129,9 @@ export function withSmoothSketchHandles(profile: SketchProfile, onlyPointIds?: R
       if (!smoothPointIds.has(sourcePoint.id)) return;
       if (construction && (laidIds.has(sourcePoint.id) || outlineCurveIds.has(sourcePoint.id))) return;
       const point = points.get(sourcePoint.id);
-      if (!point) return;
+      // A locked point keeps its handles: laying them anew changed a locked outline, and the new curve or the
+      // deletion elsewhere was refused because of it (Antigravity round 26).
+      if (!point || point.locked) return;
       laidIds.add(sourcePoint.id);
       const previous = path.closed ? path.points[(index - 1 + path.points.length) % path.points.length] : path.points[Math.max(0, index - 1)];
       const following = path.closed ? path.points[(index + 1) % path.points.length] : path.points[Math.min(path.points.length - 1, index + 1)];

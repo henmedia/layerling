@@ -136,16 +136,27 @@ function authenticated_user_folder(): ?string
     $identity = null;
 
     $serverKey = 'HTTP_' . strtoupper(str_replace('-', '_', $headerName));
-    if (isset($_SERVER[$serverKey]) && is_string($_SERVER[$serverKey])) {
+    if (strtoupper(str_replace('-', '_', $headerName)) === 'REMOTE_USER') {
+        // REMOTE_USER is what the web server's own login (Basic Auth and the like)
+        // set. A client can also send a "Remote-User" request header, which lands
+        // in HTTP_REMOTE_USER: when the server set a user, that one wins, so a
+        // signed-in user cannot pick someone else's folder. Only without a server
+        // login (a proxy in front passes the header) is the header read below.
+        foreach (['REMOTE_USER', 'REDIRECT_REMOTE_USER'] as $key) {
+            if (isset($_SERVER[$key]) && is_string($_SERVER[$key]) && trim($_SERVER[$key]) !== '') {
+                $identity = $_SERVER[$key];
+                break;
+            }
+        }
+    }
+    if ($identity === null && isset($_SERVER[$serverKey]) && is_string($_SERVER[$serverKey])) {
         $identity = $_SERVER[$serverKey];
-    } elseif (isset($_SERVER[$headerName]) && is_string($_SERVER[$headerName])) {
+    } elseif ($identity === null && isset($_SERVER[$headerName]) && is_string($_SERVER[$headerName])) {
         $identity = $_SERVER[$headerName];
-    } else {
+    } elseif ($identity === null) {
         $upper = strtoupper(str_replace('-', '_', $headerName));
         if (isset($_SERVER[$upper]) && is_string($_SERVER[$upper])) {
             $identity = $_SERVER[$upper];
-        } elseif ($upper === 'REMOTE_USER' && isset($_SERVER['REDIRECT_REMOTE_USER']) && is_string($_SERVER['REDIRECT_REMOTE_USER'])) {
-            $identity = $_SERVER['REDIRECT_REMOTE_USER'];
         } elseif (function_exists('getallheaders')) {
             $all = getallheaders();
             if (is_array($all)) {

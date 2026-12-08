@@ -30,6 +30,7 @@ export function ArrayPanel({
   targetName,
   settings,
   workspace,
+  plateCenter,
   pivotSet,
   fitBody,
   fitGap,
@@ -43,6 +44,8 @@ export function ArrayPanel({
   /** With a fit to a body already worked out into the spacings. */
   settings: ArraySettings;
   workspace: WorkplaneWorkspaceSettings;
+  /** The middle of the selection's build plate, as centerX/centerY count: the centre shows and is typed from there. */
+  plateCenter: { x: number; y: number };
   /** A rotation pivot is set - the circle centre was taken from it. */
   pivotSet: boolean;
   /** The body the row can be spread over (#1037): the one chosen, or else the one under the pieces; none, no choice. */
@@ -252,23 +255,23 @@ export function ArrayPanel({
           />
           <EdgeModifierSlider
             label={t("array.centerX")}
-            value={settings.centerX}
+            value={settings.centerX - plateCenter.x}
             min={-halfPlate}
             max={halfPlate}
             step={0.5}
             workspace={workspace}
             length
-            onChange={(value) => onChange({ centerX: value })}
+            onChange={(value) => onChange({ centerX: value + plateCenter.x })}
           />
           <EdgeModifierSlider
             label={t("array.centerY")}
-            value={settings.centerY}
+            value={settings.centerY - plateCenter.y}
             min={-halfPlate}
             max={halfPlate}
             step={0.5}
             workspace={workspace}
             length
-            onChange={(value) => onChange({ centerY: value })}
+            onChange={(value) => onChange({ centerY: value + plateCenter.y })}
           />
           <div className="edge-modifier-field shell-openings" role="radiogroup" aria-label={t("array.rotateCopies")}>
             <span>{t("array.rotateCopies")}</span>
