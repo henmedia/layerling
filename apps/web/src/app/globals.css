@@ -12853,6 +12853,16 @@ html[data-theme="dark"] .property-hint {
   color: #bfae9a;
 }
 
+/* Why a value does not work as asked (Discussion #2402): in the warning colour, so it is not read past as a hint. */
+.property-hint.property-warning {
+  color: #a3521a;
+  font-weight: 700;
+}
+
+html[data-theme="dark"] .property-hint.property-warning {
+  color: #f0a45a;
+}
+
 /* Text on a tag's back: a drawer under the layers, opened by its own small header. */
 .shape-inspector .tag-back {
   display: grid;
