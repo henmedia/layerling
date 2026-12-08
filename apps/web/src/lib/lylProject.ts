@@ -5,7 +5,7 @@ import { normalizeFlushLayer } from "@/lib/flushLayers";
 import { customFontEntry, registerCustomFont } from "@/lib/textFonts";
 import { Inflate, strFromU8, strToU8, unzip } from "fflate";
 import { boundedProjectZip, forgetDeflatedProjectEntries, type LazyZipFile } from "@/lib/boundedProjectZip";
-import { editorHistoryEntry, forgetStringSignatures, hydrateEditorHistoryState, type EditorHistoryEntry } from "@/lib/editorHistory";
+import { editorHistoryEntry, forgetStringSignatures, hydrateEditorHistoryState, normalizeHistoryPlateChange, withHistoryPlateChange, type EditorHistoryEntry, type HistoryPlateChange } from "@/lib/editorHistory";
 import { normalizePlacementWorkplane, placementWorkplaneIsBase, type PlacementWorkplane } from "@/lib/placementWorkplane";
 import { importedShapeFromObj } from "@/lib/objImport";
 import { normalizeProjectAsset, sha256Hex } from "@/lib/projectAssets";
@@ -265,6 +265,8 @@ export type LylProjectDocumentV1 = {
       workplane?: PlacementWorkplane;
       /** When the state was recorded, ISO 8601. States from before this field exists have none. */
       recordedAt?: string;
+      /** The build plates' names before and after this step, for a step that changed them with the bodies; most have none. */
+      plates?: HistoryPlateChange;
     }>;
     index: number;
   };
@@ -1278,7 +1280,7 @@ export async function exportLylProject(input: LylProjectExportInput) {
     // `hydrated` entries are already canonical and fingerprinted; only a state that
     // needed an ID repair has to be measured again.
     const idsWereRepaired = repaired.some((shape, index) => shape !== entry.shapes[index]);
-    return idsWereRepaired ? editorHistoryEntry(repaired, entry.selectedIds, normalizeNotes(entry.notes), entry.placementWorkplane, entry.at) : entry;
+    return idsWereRepaired ? withHistoryPlateChange(editorHistoryEntry(repaired, entry.selectedIds, normalizeNotes(entry.notes), entry.placementWorkplane, entry.at), entry.plateChange) : entry;
   });
   const builder = new LylArchiveBuilder();
   const stateShapes = exportEntries.map((entry) => entry.shapes);
@@ -1336,6 +1338,7 @@ export async function exportLylProject(input: LylProjectExportInput) {
       selectedObjectIds: [...entry.selectedIds],
       ...(entry.placementWorkplane ? { workplane: entry.placementWorkplane } : {}),
       ...(typeof entry.at === "number" && Number.isFinite(entry.at) ? { recordedAt: new Date(entry.at).toISOString() } : {}),
+      ...(entry.plateChange ? { plates: entry.plateChange } : {}),
     });
   }
 
@@ -3004,13 +3007,14 @@ async function restoreV1(document: LylProjectDocumentV1, assetById: Map<string, 
     restoredStates.set(state.id, shapes);
     restoredNotes.set(state.id, normalizeNotes(state.notes));
   }
-  const history = document.history.entries.map((entry) => editorHistoryEntry(
+  // A plate change that cannot be read is left out: the step then leaves the plates, as every step of an older file does.
+  const history = document.history.entries.map((entry) => withHistoryPlateChange(editorHistoryEntry(
     restoredStates.get(entry.stateId) ?? [],
     entry.selectedObjectIds,
     restoredNotes.get(entry.stateId) ?? [],
     entry.workplane,
     historyRecordedAt(entry.recordedAt),
-  ));
+  ), normalizeHistoryPlateChange(entry.plates)));
   const shapes = restoredStates.get(document.sceneStateId) ?? [];
   const notes = restoredNotes.get(document.sceneStateId) ?? [];
   const placementWorkplane = normalizePlacementWorkplane(document.editor.placementWorkplane, document.editor.placementElevation);

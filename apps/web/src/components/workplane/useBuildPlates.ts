@@ -23,6 +23,7 @@ import type { BedOverhang } from "@/lib/printBed";
 import { isNonSolidShape } from "@/lib/workplaneShapes";
 import type { GridSize, WorkplaneShape, WorkplaneWorkspaceSettings } from "@/types/layerling";
 import type { PlateBarPlate } from "@/components/workplane/PlateBar";
+import { historyPlateChange, type HistoryPlateChange } from "@/lib/editorHistory";
 
 /** "Plate 2", or "Plate 2: Lid" for a plate with a name of its own. */
 export function plateDisplayLabel(workspace: Pick<WorkplaneWorkspaceSettings, "width" | "depth" | "plates">, index: number) {
@@ -58,7 +59,8 @@ export function useBuildPlates({
   selectedCount: number;
   overhangs: readonly BedOverhang[];
   roundPlate: boolean;
-  commitShapes: (next: WorkplaneShape[], selection?: string | string[] | null, message?: string) => void;
+  /** `plateChange`: what the step did to the plates, so Undo puts them back with the bodies (Antigravity round 24). */
+  commitShapes: (next: WorkplaneShape[], selection?: string | string[] | null, message?: string, plateChange?: HistoryPlateChange) => void;
   updateWorkspace: (settings: { workspace: WorkplaneWorkspaceSettings; snap: GridSize }) => void;
   setNotice: (message: string, warn?: boolean) => void;
 }) {
@@ -133,9 +135,10 @@ export function useBuildPlates({
   const move = useCallback((index: number, to: number) => {
     // Named before the plates are written: afterwards another plate stands at `index`.
     const label = plateDisplayLabel(workspaceRef.current, index);
+    const platesBefore = workspaceRef.current.plates;
     const result = platesMoved(workspaceRef.current, shapesRef.current, index, to);
     writePlates(result.plates);
-    commitShapes(result.shapes, selectedIdsRef.current, t("status.plateMoved", { plate: label, number: to + 1 }));
+    commitShapes(result.shapes, selectedIdsRef.current, t("status.plateMoved", { plate: label, number: to + 1 }), historyPlateChange(platesBefore, workspaceRef.current.plates));
     activeRef.current = to;
     setActive(to);
     frame(to);
@@ -150,7 +153,7 @@ export function useBuildPlates({
     writePlates(result.plates);
     commitShapes(result.shapes, selectedIdsRef.current, onIt > 0
       ? t("status.plateRemovedMoved", { plate: label, count: onIt, target: plateDisplayLabel({ ...before, plates: result.plates }, 0) })
-      : t("status.plateRemoved", { plate: label }));
+      : t("status.plateRemoved", { plate: label }), historyPlateChange(before.plates, workspaceRef.current.plates));
     const next = Math.max(0, Math.min(index, plateCount({ ...before, plates: result.plates }) - 1));
     activeRef.current = next;
     setActive(next);
@@ -161,6 +164,7 @@ export function useBuildPlates({
     const ids = new Set(only ?? selectedIdsRef.current);
     if (!ids.size) return null;
     let workspaceNow = workspaceRef.current;
+    const platesBefore = workspaceNow.plates;
     let index = target;
     if (target < 0) {
       const names = platesWithAdded(workspaceNow);
@@ -175,7 +179,7 @@ export function useBuildPlates({
       setHidden(false);
     }
     const next = shapesMovedToPlate(workspaceNow, shapesRef.current, ids, index);
-    commitShapes(next, [...ids], t("status.movedToPlate", { count: ids.size, plate: plateDisplayLabel(workspaceNow, index) }));
+    commitShapes(next, [...ids], t("status.movedToPlate", { count: ids.size, plate: plateDisplayLabel(workspaceNow, index) }), historyPlateChange(platesBefore, workspaceRef.current.plates));
     activeRef.current = index;
     setActive(index);
     frame(index);
@@ -227,7 +231,7 @@ export function useBuildPlates({
     const arranged = selection.length > 0 && movedPlates.length === 1
       ? t("status.platesArrangedOnPlate", { count: moved, plate: plateDisplayLabel(afterWorkspace, movedPlates[0]) })
       : t("status.platesArranged", { count: moved, plates: selection.length > 0 ? movedPlates.length : packed.plateCount });
-    commitShapes(packed.shapes, selection, arranged + leftOver);
+    commitShapes(packed.shapes, selection, arranged + leftOver, historyPlateChange(workspaceNow.plates, workspaceRef.current.plates));
     setWanted(true);
     setHidden(false);
     if (selection.length > 0 && movedPlates.length > 0) {

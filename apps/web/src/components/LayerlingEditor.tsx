@@ -227,7 +227,7 @@ import { HISTORY_PAGE_STEPS } from "@/lib/historyStepping";
 import { historyViewMcpCommand } from "./workplane/historyViewMcp";
 import { attachmentsFingerprint } from "@/lib/projectAttachments";
 import { ATTACHMENT_MCP_READ_ACTIONS, attachmentMcpCommand, attachmentMcpList } from "@/lib/projectAttachmentsMcp";
-import { appendEditorHistorySnapshot, boundedEditorHistoryState, canonicalShapeList, continuesKeyRun, type KeyRun, editorHistoryBranch, editorHistoryEntry, editorHistoryForExport, historyEntryShapes, historyStateAt, historyWithUnfinishedState, hydrateEditorHistoryState, notesForHistoryIndex, projectSceneFingerprint, projectShapesFingerprint, workplaneForHistoryIndex, type EditorHistoryEntry, type EditorHistoryState } from "@/lib/editorHistory";
+import { appendEditorHistorySnapshot, boundedEditorHistoryState, canonicalShapeList, continuesKeyRun, type KeyRun, editorHistoryBranch, editorHistoryEntry, editorHistoryForExport, historyEntryShapes, historyPlateChange, historyStateAt, historyWithPlateChangesFolded, historyWithUnfinishedState, hydrateEditorHistoryState, notesForHistoryIndex, platesAcrossHistory, projectSceneFingerprint, projectShapesFingerprint, withHistoryPlateChange, workplaneForHistoryIndex, type EditorHistoryEntry, type EditorHistoryState, type HistoryPlateChange } from "@/lib/editorHistory";
 import { deleteHistoryEntries, formatHistoryBytes, historyFreedBytes, historyIndexAfterDelete, historyStepSizes, largeHistoryNotice } from "@/lib/historyStepSizes";
 import { snapShapeFootprintToVisibleGrid, visibleGridStep } from "@/lib/gridSnap";
 import { composedShapeRotation, geometryRotationDegreesForShortcut, geometryRotationDelta, rotatedGeometryShapePatch } from "@/lib/geometryRotation";
@@ -5847,18 +5847,6 @@ export function LayerlingEditor({
     return result.changed;
   }, []);
 
-  const appendHistorySnapshot = useCallback(
-    (
-      nextShapes: WorkplaneShape[],
-      nextSelection: string[],
-      nextNotes: WorkplaneNote[] = notesRef.current,
-      nextWorkplane: PlacementWorkplane = placementWorkplaneRef.current,
-      replaceCurrent = false,
-    ) =>
-      appendHistoryEntry(editorHistoryEntry(nextShapes, nextSelection, nextNotes, nextWorkplane), replaceCurrent),
-    [appendHistoryEntry],
-  );
-
   const finalizeInteractionHistory = useCallback(() => {
     const startFingerprint = interactionHistoryStartRef.current;
     const hadChanges = interactionHistoryChangedRef.current;
@@ -5993,7 +5981,7 @@ export function LayerlingEditor({
   renderedNotesRef.current = notes;
 
   const commitShapes = useCallback(
-    (next: WorkplaneShape[], nextSelection: string | string[] | null = renderedSelectionRef.current, message?: string, keyRunKey?: string, amendNewest = false) => {
+    (next: WorkplaneShape[], nextSelection: string | string[] | null = renderedSelectionRef.current, message?: string, keyRunKey?: string, amendNewest = false, plateChange?: HistoryPlateChange) => {
       // Solange der Verlaufsblick offen ist, zeigt die Flaeche nicht den
       // Entwurf. Eine Aenderung, die jetzt noch durchkaeme - ueber einen
       // Umweg, den die Leiste nicht kennt -, traefe etwas, das keiner sieht.
@@ -6036,7 +6024,8 @@ export function LayerlingEditor({
       // `amendNewest` finishes the newest step instead of adding one, so Undo takes both back together.
       const replaceCurrent = (amendNewest && currentIndex === historyRef.current.length - 1)
         || (keyRunKey !== undefined && continuesKeyRun(keyRunRef.current, keyRunKey, now, historyRef.current[currentIndex], currentIndex === historyRef.current.length - 1));
-      const changed = appendHistorySnapshot(canonicalNext, validSelection, nextNotes, placementWorkplaneRef.current, replaceCurrent);
+      // A step that changes the build plates with the bodies carries what it did to them, for Undo (Antigravity round 24).
+      const changed = appendHistoryEntry(withHistoryPlateChange(editorHistoryEntry(canonicalNext, validSelection, nextNotes, placementWorkplaneRef.current), plateChange), replaceCurrent);
       if (keyRunKey !== undefined) {
         // Only a step the keys just made can be replaced by the next press.
         const newest = historyRef.current[historyIndexRef.current];
@@ -6051,8 +6040,23 @@ export function LayerlingEditor({
         syncProjectShapes(canonicalNext);
       }
     },
-    [appendHistorySnapshot, setOpenGroupLevels, syncProjectShapes],
+    [appendHistoryEntry, setOpenGroupLevels, syncProjectShapes],
   );
+  // The build plates' steps hand over what they did to the plates with the bodies.
+  const commitPlateShapes = useCallback(
+    (next: WorkplaneShape[], selection?: string | string[] | null, message?: string, plateChange?: HistoryPlateChange) =>
+      commitShapes(next, selection, message, undefined, false, plateChange),
+    [commitShapes],
+  );
+  /**
+   * Undo and Redo put the build plates back as the steps between `from` and `to` left them; steps that did not change
+   * the plates (and every step of a history stored before steps carried this) leave them as they are.
+   */
+  const restoreHistoryPlates = useCallback((entries: readonly EditorHistoryEntry[], from: number, to: number) => {
+    const result = platesAcrossHistory(entries, from, to, workspaceSettingsRef.current.plates);
+    if (!result.changed) return;
+    updateProjectWorkspaceSettings({ workspace: { ...workspaceSettingsRef.current, plates: result.plates }, snap: snapGridRef.current });
+  }, [updateProjectWorkspaceSettings]);
 
   // Several build plates side by side (Discussion #456): the bar, the active plate and what its buttons do.
   const buildPlates = useBuildPlates({
@@ -6065,7 +6069,7 @@ export function LayerlingEditor({
     selectedCount: selectedIds.length,
     overhangs,
     roundPlate: bedPrinter?.round === true,
-    commitShapes,
+    commitShapes: commitPlateShapes,
     updateWorkspace: updateProjectWorkspaceSettings,
     setNotice,
   });
@@ -8424,13 +8428,14 @@ export function LayerlingEditor({
     setSelectedIds(nextSelection);
     setPlacementWorkplane(nextWorkplane);
     setPlacementElevation(nextElevation);
+    restoreHistoryPlates(currentHistory, currentIndex, nextIndex);
     // Forced: a step that only took back a note or the workplane leaves the shapes as they were, and would not be saved.
     syncProjectShapes(nextShapes, true);
     setNotice(modifierCancelled
       ? t("status.edgeCancelledUndo")
       : workplaneChanged ? t(placementWorkplaneIsBase(nextWorkplane) ? "status.undoWorkplaneBase" : "status.undoWorkplaneFace")
         : undoneStep ? t("status.undoneStep", { step: historyStepText(undoneStep, workspaceSettingsRef.current.accuracy) }) : t("status.undo"));
-  }, [invalidateCadModifierSession, openGroupCount, setOpenGroupLevels, syncProjectShapes]);
+  }, [invalidateCadModifierSession, openGroupCount, restoreHistoryPlates, setOpenGroupLevels, syncProjectShapes]);
 
   const redo = useCallback(() => {
     if (projectInteractionActiveRef.current) {
@@ -8471,13 +8476,14 @@ export function LayerlingEditor({
     setSelectedIds(nextSelection);
     setPlacementWorkplane(nextWorkplane);
     setPlacementElevation(nextElevation);
+    restoreHistoryPlates(currentHistory, currentIndex, nextIndex);
     // Forced: a step that only took back a note or the workplane leaves the shapes as they were, and would not be saved.
     syncProjectShapes(nextShapes, true);
     setNotice(modifierCancelled
       ? t("status.edgeCancelledRedo")
       : workplaneChanged ? t(placementWorkplaneIsBase(nextWorkplane) ? "status.redoWorkplaneBase" : "status.redoWorkplaneFace")
         : redoneStep ? t("status.redoneStep", { step: historyStepText(redoneStep, workspaceSettingsRef.current.accuracy) }) : t("status.redo"));
-  }, [invalidateCadModifierSession, openGroupCount, setOpenGroupLevels, syncProjectShapes]);
+  }, [invalidateCadModifierSession, openGroupCount, restoreHistoryPlates, setOpenGroupLevels, syncProjectShapes]);
 
   /**
    * Der Verlaufsblick oeffnet beim aktuellen Stand; von dort fuehrt der Schieber
@@ -8583,7 +8589,8 @@ export function LayerlingEditor({
         historyIndex: branch.index,
         assets: projectAssetsRef.current,
         attachments: projectAttachmentsRef.current,
-        workspace: workspaceSettingsRef.current,
+        // The build plates as that state had them, where later steps changed them with the bodies.
+        workspace: { ...workspaceSettingsRef.current, plates: platesAcrossHistory(historyRef.current, historyIndexRef.current, view.index, workspaceSettingsRef.current.plates).plates },
         snapGrid,
         placementElevation: view.placementElevation,
         placementWorkplane: view.placementWorkplane,
@@ -16617,9 +16624,10 @@ export function LayerlingEditor({
       // Each piece on a plate of its own (Discussion #2242): worked out first, so a design that cannot hold the plates is left as it is.
       const onPlates = piecesOntoOwnPlates(workspaceSettingsRef.current, scene, pieces.map((piece) => piece.id), [...stripShapes, ...keys, ...clips].map((part) => part.id), printer);
       if (!onPlates) return fail(t("status.gridfinitySplitOwnPlatesFull", { max: MAX_BUILD_PLATES }));
-      // The plates before the bodies, as Arrange on plates writes them.
+      // The plates before the bodies, as Arrange on plates writes them; Undo takes both back.
+      const platesBefore = workspaceSettingsRef.current.plates;
       showPlates(onPlates.plates);
-      commitShapes(onPlates.shapes, made.map((piece) => piece.id), t("status.gridfinitySplitOwnPlates", { count: pieces.length, printer: printerName }));
+      commitShapes(onPlates.shapes, made.map((piece) => piece.id), t("status.gridfinitySplitOwnPlates", { count: pieces.length, printer: printerName }), undefined, false, historyPlateChange(platesBefore, workspaceSettingsRef.current.plates));
       const placed = new Map(onPlates.shapes.map((shape) => [shape.id, shape]));
       const settled = (list: WorkplaneShape[]) => list.map((shape) => placed.get(shape.id) ?? shape);
       return { ok: true as const, pieces: settled(pieces), strips: settled(stripShapes), keys: settled(keys), clips: settled(clips) };
@@ -17653,7 +17661,10 @@ export function LayerlingEditor({
     }
     const before = historyRef.current;
     const freed = historyFreedBytes(before, indices);
-    const result = deleteHistoryEntries(before, historyIndexRef.current, indices);
+    // What a deleted step did to the build plates goes to the next step that stays, so Undo over the gap puts them back.
+    const going = deleteHistoryEntries(before, historyIndexRef.current, indices);
+    if (!going) return 0;
+    const result = deleteHistoryEntries(historyWithPlateChangesFolded(before, going.removed), historyIndexRef.current, going.removed);
     if (!result) return 0;
     const kept = new Set(result.entries.map((entry) => entry.fingerprint));
     openGroupHistoryRef.current.forEach((_levels, fingerprint) => {
