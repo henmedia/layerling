@@ -248,6 +248,7 @@ import { useCustomShapes } from "@/lib/useCustomShapes";
 import { MyShapesSection } from "@/components/workplane/MyShapesSection";
 import { searchCustomShapes } from "@/lib/customShapeSearch";
 import { addLineIntersectionPoints, onlyMovesPoints, splitSketchSegment } from "@/lib/sketchPointRefinement";
+import { addedPrimitiveSelection } from "@/lib/sketchPrimitiveSelection";
 import { sketchFinishProblems } from "@/lib/sketchCadProfile";
 import { joinOpenEnds, openEndPoints } from "@/lib/sketchPointJoin";
 import { mirrorSketchSelection, SKETCH_MIRROR_HORIZONTAL, SKETCH_MIRROR_VERTICAL, sketchMirrorAxisThroughSegment } from "@/lib/sketchMirror";
@@ -6933,12 +6934,19 @@ export function LayerlingEditor({
         points: [...sketchProfile.points, ...points],
         segments: [...sketchProfile.segments, ...segments],
       };
-      commitSketchProfile(next, t("status.sketchPrimitiveAdded", { shape: t(`sketch.${primitive}`) }));
+      // Turned away over a locked outline (#653): nothing was added, so nothing new is selected and the tool stays.
+      if (!commitSketchProfile(next, t("status.sketchPrimitiveAdded", { shape: t(`sketch.${primitive}`) }))) return;
       setSketchActivePointId(null);
-      setSketchSelection({
-        kind: "multiple",
+      // As the sketch now holds it: lines split where they cross others are selected with all their pieces.
+      const committed = sketchHistoryRef.current[sketchHistoryIndexRef.current] ?? next;
+      const added = addedPrimitiveSelection(committed, sketchProfile, {
         pointIds: points.map((point) => point.id),
         segmentIds: segments.map((segment) => segment.id),
+      });
+      setSketchSelection({
+        kind: "multiple",
+        pointIds: added.pointIds,
+        segmentIds: added.segmentIds,
         imageIds: [],
       });
       setSketchCruisePrimitive(null);

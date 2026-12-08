@@ -131,9 +131,11 @@ export function useBuildPlates({
   }, [workspaceRef, writePlates]);
 
   const move = useCallback((index: number, to: number) => {
+    // Named before the plates are written: afterwards another plate stands at `index`.
+    const label = plateDisplayLabel(workspaceRef.current, index);
     const result = platesMoved(workspaceRef.current, shapesRef.current, index, to);
     writePlates(result.plates);
-    commitShapes(result.shapes, selectedIdsRef.current, t("status.plateMoved", { plate: plateDisplayLabel(workspaceRef.current, index), number: to + 1 }));
+    commitShapes(result.shapes, selectedIdsRef.current, t("status.plateMoved", { plate: label, number: to + 1 }));
     activeRef.current = to;
     setActive(to);
     frame(to);
