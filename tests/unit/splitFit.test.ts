@@ -135,7 +135,7 @@ describe("Split to fit: where the planes go", () => {
     if (long?.status !== "ready") throw new Error(String(long?.status));
     expect(long.turned).toBe(true);
     expect(long.axes.map((entry) => entry.count)).toEqual([3, 1, 1]);
-    expect(splitFitPieceFits({ width: long.pieceSize.x, depth: long.pieceSize.y, height: 20 }, bed(140, 200), 5)).toBe(true);
+    expect(splitFitPieceFits({ width: long.pieceSize.x, depth: long.pieceSize.y, height: 20 }, bed(140, 200))).toBe(true);
     // As many pieces either way: as it lies, without the note.
     expect(splitFitPlan(corners(300, 100, 20), bed(160, 200), 5, 0)).not.toHaveProperty("turned");
     // A square or round plate is the same turned.
