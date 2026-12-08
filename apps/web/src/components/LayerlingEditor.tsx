@@ -17423,7 +17423,8 @@ export function LayerlingEditor({
   const sectionMeshCacheRef = useRef<{ shapes: WorkplaneShape[]; made: ReturnType<typeof makeSectionMeshes> } | null>(null);
   /** The bodies the section view cuts, built once for as long as the design stays as it is. */
   const sectionMeshes = useCallback(() => {
-    const shapesNow = shapesRef.current;
+    // In the History view the state shown is cut, for the view, its measurements and the SVG (Antigravity round 25).
+    const shapesNow = historyViewStateRef.current?.shapes ?? shapesRef.current;
     let cache = sectionMeshCacheRef.current;
     if (!cache || cache.shapes !== shapesNow) {
       cache = { shapes: shapesNow, made: makeSectionMeshes(shapesNow) };
@@ -17696,16 +17697,19 @@ export function LayerlingEditor({
   const executeMcpCommand = useCallback(async (command: LayerlingMcpCommand): Promise<unknown> => {
     const params = command.params ?? {};
     const currentShapes = () => shapesRef.current;
+    // What the exports and the cut read: in the History view the state shown, as the export window does (Antigravity
+    // round 25). Actions that change the design are refused there, so for them this is the design itself.
+    const viewedShapes = () => historyViewStateRef.current?.shapes ?? shapesRef.current;
     // Object ids as a tool was given them. Left out means "the selection" where a tool says so, and only then: an empty
     // list, an entry that is no id or an id the design does not have is refused, instead of quietly acting on what
     // happens to be selected or on the ids that are left.
-    const mcpObjectIds = (value: unknown, name = "ids"): string[] => {
+    const mcpObjectIds = (value: unknown, name = "ids", pool: readonly WorkplaneShape[] = currentShapes()): string[] => {
       if (value === undefined || value === null) return [];
       const list: unknown[] = Array.isArray(value) ? value : [value];
       if (list.length === 0 || list.some((entry) => typeof entry !== "string" || entry.length === 0)) {
         throw new Error(`${name} must be a list of object ids, and not an empty one`);
       }
-      const known = new Set(currentShapes().map((shape) => shape.id));
+      const known = new Set(pool.map((shape) => shape.id));
       const unknownId = list.find((entry) => !known.has(entry as string));
       if (unknownId !== undefined) throw new Error(`No object with the id ${String(unknownId)}`);
       return list as string[];
@@ -21279,7 +21283,7 @@ export function LayerlingEditor({
           ? mcpNumber(params.offset, 0)
           : current?.enabled && current.axis === axis
             ? current.offset
-            : getSectionBounds(currentShapes(), axis, workspaceSettings.width, workspaceSettings.depth).center;
+            : getSectionBounds(viewedShapes(), axis, workspaceSettings.width, workspaceSettings.depth).center;
         // The section as it is set, turned to the workplane or the view (#644): only when no axis or offset is given.
         const frame = axisParam === undefined && params.offset === undefined && current?.enabled ? current.frame ?? null : null;
         const readPoint = (value: unknown, name: string): [number, number, number] => {
@@ -21937,7 +21941,7 @@ export function LayerlingEditor({
           ? mcpNumber(params.offset, 0)
           : current?.enabled && current.axis === axis
             ? current.offset
-            : getSectionBounds(currentShapes(), axis, workspaceSettings.width, workspaceSettings.depth).center;
+            : getSectionBounds(viewedShapes(), axis, workspaceSettings.width, workspaceSettings.depth).center;
         const frame = axisParam === undefined && params.offset === undefined && current?.enabled ? current.frame ?? null : null;
         const built = await buildSectionSvg(axis, offset, frame);
         return {
@@ -22020,7 +22024,7 @@ export function LayerlingEditor({
           ? mcpNumber(params.offset, 0)
           : current?.enabled && current.axis === axis
             ? current.offset
-            : getSectionBounds(currentShapes(), axis, workspaceSettings.width, workspaceSettings.depth).center;
+            : getSectionBounds(viewedShapes(), axis, workspaceSettings.width, workspaceSettings.depth).center;
         const flipped = params.flipped !== undefined ? params.flipped === true : followsView ? current?.flipped === true : false;
         const frame = followsView ? current?.frame ?? null : null;
         const height = params.height === undefined ? null : mcpNumber(params.height, 0);
@@ -22047,10 +22051,10 @@ export function LayerlingEditor({
       if (command.action === "export_drawing") {
         // The drawing the export window makes: three views at 1:1 with the overall sizes and the round
         // bores, from the same bodies as the export. ids limit it to those objects (holes still cut).
-        const ids = mcpObjectIds(params.ids);
+        const ids = mcpObjectIds(params.ids, "ids", viewedShapes());
         const format = params.format === undefined ? "svg" : mcpString(params.format, "svg").toLowerCase();
         if (format !== "svg" && format !== "pdf") throw new Error("format must be svg or pdf");
-        const all = currentShapes();
+        const all = viewedShapes();
         const chosen = ids.length ? all.filter((shape) => ids.includes(shape.id)) : all;
         if (ids.length && chosen.length === 0) throw new Error("None of the ids is an object in this design");
         // drawingNumber, revision and drawnBy fill the title block for this drawing only; left out, the ones kept for the design go in.
@@ -22111,11 +22115,16 @@ export function LayerlingEditor({
         const viewLines = params.lines === undefined ? "edges" : mcpString(params.lines, "edges").toLowerCase();
         if (viewLines !== "edges" && viewLines !== "hidden" && viewLines !== "outline" && viewLines !== "mesh") throw new Error("lines must be edges, hidden, outline or mesh");
         if (format === "dxf" && svgView === "edges") throw new Error("A DXF for laser cutting has no edges view: inner edges would be cut. Use silhouette or footprint");
-        const ids = mcpObjectIds(params.ids);
+        const exportView = historyViewStateRef.current;
+        const ids = mcpObjectIds(params.ids, "ids", viewedShapes());
         // plate: only that build plate (#456), counted from 1, moved onto the first plate's spot as the export window writes it.
-        const platesNow = buildPlateCount(workspaceSettingsRef.current);
+        // In the History view the plates as the shown state had them.
+        const plateSettings = exportView
+          ? { ...workspaceSettingsRef.current, plates: platesAcrossHistory(historyRef.current, historyIndexRef.current, exportView.index, workspaceSettingsRef.current.plates).plates }
+          : workspaceSettingsRef.current;
+        const platesNow = buildPlateCount(plateSettings);
         if (params.plate !== undefined && (!Number.isInteger(Number(params.plate)) || Number(params.plate) < 1 || Number(params.plate) > platesNow)) throw new Error(`plate must be a plate number from 1 to ${platesNow}`);
-        const all = params.plate !== undefined ? shapesOnPlateFrame(workspaceSettingsRef.current, currentShapes(), Number(params.plate) - 1) : currentShapes();
+        const all = params.plate !== undefined ? shapesOnPlateFrame(plateSettings, viewedShapes(), Number(params.plate) - 1) : viewedShapes();
         const chosen = ids.length ? all.filter((shape) => ids.includes(shape.id)) : all;
         if (ids.length && chosen.length === 0) throw new Error("None of the ids is an object in this design");
         const scoped = ids.length ? [...chosen, ...all.filter((shape) => shape.hole && !chosen.some((picked) => picked.id === shape.id))] : chosen;
