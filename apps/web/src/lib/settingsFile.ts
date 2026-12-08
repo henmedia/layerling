@@ -1,7 +1,7 @@
 import { normalizeAppThemePreference, type AppThemePreference } from "@/lib/appTheme";
 import { CUSTOM_SHORTCUTS_STORAGE_KEY, normalizeCustomShortcuts, type CustomShortcuts } from "@/lib/customShortcuts";
 import { FAVORITE_TOOLS_STORAGE_KEY, normalizeFavoriteTools, type FavoriteTools } from "@/lib/favoriteTools";
-import { normalizePrinterPlay, PRINTER_PLAYS_STORAGE_KEY } from "@/lib/printerPlay";
+import { normalizePrinterPlay, PRINTER_PLAY_STORAGE_KEY, PRINTER_PLAYS_STORAGE_KEY } from "@/lib/printerPlay";
 import { normalizeRibbonHidden, RIBBON_HIDDEN_STORAGE_KEY } from "@/lib/ribbonHidden";
 import { normalizeRibbonOrder, RIBBON_ORDER_STORAGE_KEY } from "@/lib/ribbonOrder";
 import { normalizeViewBars, VIEW_BARS_STORAGE_KEY } from "@/lib/viewBars";
@@ -34,6 +34,11 @@ export type BrowserSettings = {
   shapeColors: boolean;
   /** The play of each printer, from the printer's id to millimetres. */
   printerPlays: Record<string, number>;
+  /**
+   * The play kept without a printer, the one every printer without its own uses (null: not measured). Always written;
+   * read from a file only when it has it, so a file saved before it was written leaves this browser's alone.
+   */
+  printerPlay?: number | null;
   /**
    * Your own keys (Discussion #1399), by command. Always written; read from a file only when it has them, so a file
    * saved before they existed leaves the keys of this browser alone.
@@ -147,6 +152,7 @@ export function readBrowserSettings(storage: Pick<Storage, "getItem"> | null): B
     viewCubePosition: normalizeViewCubePosition(readText(storage, VIEW_CUBE_POSITION_STORAGE_KEY)),
     shapeColors: normalizeShapeColors(readText(storage, SHAPE_COLORS_STORAGE_KEY)),
     printerPlays,
+    printerPlay: normalizePrinterPlay(readText(storage, PRINTER_PLAY_STORAGE_KEY)),
     customShortcuts,
     ribbonHidden,
     ribbonOrder,
@@ -210,6 +216,7 @@ export function parseSettingsFile(text: string): SettingsFile | null {
       viewCubePosition: normalizeViewCubePosition(browser.viewCubePosition),
       shapeColors: typeof browser.shapeColors === "boolean" ? browser.shapeColors : true,
       printerPlays: normalizePrinterPlays(browser.printerPlays),
+      ...("printerPlay" in browser ? { printerPlay: normalizePrinterPlay(browser.printerPlay) } : {}),
       ...("customShortcuts" in browser ? { customShortcuts: normalizeCustomShortcuts(browser.customShortcuts) } : {}),
       ...("ribbonHidden" in browser ? { ribbonHidden: normalizeRibbonHidden(browser.ribbonHidden) } : {}),
       ...("ribbonOrder" in browser ? { ribbonOrder: normalizeRibbonOrder(browser.ribbonOrder) } : {}),

@@ -440,3 +440,9 @@ Mer: [Kjøre det selv](chapter:offline-and-install#running-it-yourself)
 Knappen {{ui:editor.bugReport}} i bunnteksten lagrer en ZIP-fil med designet og en kort tekst om versjon og nettleser; det ligger ingenting personlig i den. Legg den ved i forumet eller i diskusjonene på GitHub. Spørsmål og ønsker er velkomne begge steder.
 
 Mer: [Melde inn en feil](chapter:files-and-saving#reporting-a-bug) og [Hjelp og tilbakemelding](chapter:offline-and-install#help-and-feedback)
+
+### Hvor kan jeg laste ned layerling-logoen?
+
+Bildemerket, ordmerket for lyse og mørke bakgrunner og appikonet finnes som SVG, gjennomsiktig PNG og samlet i en ZIP-fil på [logosiden](/logos.html?lang=nb). Du kan gjerne bruke dem i videoer, veiledninger, artikler eller foruminnlegg om layerling.
+
+Mer: [Hjelp og tilbakemelding](chapter:offline-and-install#help-and-feedback)

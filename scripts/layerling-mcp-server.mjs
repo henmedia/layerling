@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 
+import { randomUUID } from "node:crypto";
 import { mkdir, readFile, rename, rm, stat, writeFile } from "node:fs/promises";
 import { basename, dirname, resolve as resolvePath } from "node:path";
 import { creatableShapeKinds, lookupSettingSchema, tools } from "./layerling-mcp-tools.mjs";
@@ -347,7 +348,7 @@ async function callTool(name, args) {
       await mkdir(dirname(target), { recursive: true });
       // Written beside it first and then put in its place, as save_project does: a file cut short never takes the place
       // of the one there was.
-      const temporary = `${target}.${process.pid}.tmp`;
+      const temporary = `${target}.${process.pid}.${randomUUID()}.tmp`;
       try {
         await writeFile(temporary, Buffer.from(base64, "base64"));
         await rename(temporary, target);
@@ -368,7 +369,7 @@ async function callTool(name, args) {
       const data = await bridgeCommand("save_project", rest, 180000);
       const { base64, ...summary } = data;
       await mkdir(dirname(target), { recursive: true });
-      const temporary = `${target}.${process.pid}.tmp`;
+      const temporary = `${target}.${process.pid}.${randomUUID()}.tmp`;
       try {
         await writeFile(temporary, Buffer.from(base64, "base64"));
         await rename(temporary, target);

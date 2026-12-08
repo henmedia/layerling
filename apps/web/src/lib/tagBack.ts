@@ -1,5 +1,6 @@
 import type { CrossSection, ManifoldToplevel } from "manifold-3d";
-import { textFont } from "@/lib/textFonts";
+import { shapeText } from "@/lib/arabicShaping";
+import { ensureJapaneseGlyphs, textFont } from "@/lib/textFonts";
 import type { TagBack } from "@/types/layerling";
 
 /**
@@ -272,13 +273,19 @@ function capitalAtOne(font: ReturnType<typeof textFont>) {
 export function tagBackRegion(runtime: ManifoldToplevel, keep: (section: CrossSection) => CrossSection, back: TagBack, middle: { x: number; z: number }): CrossSection | null {
   const lines = tagBackLines(back.text);
   if (!lines.length) return null;
+  // Kana or kanji: fetch the Japanese face if it is not here yet (the view draws again when it is), as for the front.
+  ensureJapaneseGlyphs(back.text);
   const font = textFont(back.font);
+  const fontGlyphs = (font.data as { glyphs?: Record<string, unknown> }).glyphs ?? {};
   const scale = back.size / capitalAtOne(font);
   const pitch = back.size * LINE_PITCH;
   const pieces: CrossSection[] = [];
   lines.forEach((line, row) => {
     if (!line) return;
-    const glyphs = font.generateShapes(line, scale).map((glyph) => glyph.extractPoints(CURVE_SEGMENTS));
+    // Arabic and Hebrew shaped and turned round like the front's (displayTextOf): the mirroring below only turns the
+    // letters for reading from the back, it does not put a right-to-left line in reading order.
+    const drawn = shapeText(line, (char) => Boolean(fontGlyphs[char]));
+    const glyphs = font.generateShapes(drawn, scale).map((glyph) => glyph.extractPoints(CURVE_SEGMENTS));
     let minX = Infinity;
     let maxX = -Infinity;
     glyphs.forEach(({ shape }) => shape.forEach((point) => {

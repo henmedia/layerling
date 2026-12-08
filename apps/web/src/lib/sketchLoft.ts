@@ -7,6 +7,7 @@ import { isIconLayerBody } from "@/lib/iconTag";
 import { createLocalId } from "@/lib/localIds";
 import { silhouetteSketchProfile } from "@/lib/sketchCadProfile";
 import { keyringSketchProfile, sketchOutlineBounds } from "@/lib/sketchKeyring";
+import { sketchPoseOf } from "@/lib/sketchPlacement";
 import { sketchBodyStretch, stretchedSketchProfile } from "@/lib/sketchResize";
 import { strokedSketchProfile } from "@/lib/sketchStroke";
 import { canonicalizeShape } from "@/lib/workplaneShapes";
@@ -22,7 +23,12 @@ import type { SketchProfile, WorkplaneShape } from "@/types/layerling";
 /** About half a degree: a body tipped by less than that still lies flat. */
 const FLAT = 0.5;
 
-const tipped = (shape: WorkplaneShape) => Math.abs(shape.rotationX ?? 0) > FLAT || Math.abs(shape.rotationZ ?? 0) > FLAT;
+// Read where the sketch lies: an edge treatment bakes a body's turn into its exact body and keeps it in its sketch pose
+// (Antigravity round 28).
+const tipped = (shape: WorkplaneShape) => {
+  const posed = sketchPoseOf(shape);
+  return Math.abs(posed.rotationX ?? 0) > FLAT || Math.abs(posed.rotationZ ?? 0) > FLAT;
+};
 
 export type SketchLoftPair = { ok: true; lower: WorkplaneShape; upper: WorkplaneShape } | { ok: false; reason: string };
 
@@ -31,8 +37,9 @@ export function sketchLoftPair(shapes: readonly WorkplaneShape[]): SketchLoftPai
   if (shapes.length !== 2 || !shapes.every(isIconLayerBody) || shapes.some((shape) => shape.hole)) return { ok: false, reason: t("status.loftNeedsSketches") };
   if (shapes.some(tipped)) return { ok: false, reason: t("status.loftTipped") };
   const [a, b] = shapes;
-  const bottom = (shape: WorkplaneShape) => shape.elevation ?? 0;
-  const lowerFirst = bottom(a) < bottom(b) - 1e-6 || (Math.abs(bottom(a) - bottom(b)) <= 1e-6 && bottom(a) + a.height <= bottom(b) + b.height);
+  const bottom = (shape: WorkplaneShape) => sketchPoseOf(shape).elevation ?? 0;
+  const top = (shape: WorkplaneShape) => bottom(shape) + sketchPoseOf(shape).height;
+  const lowerFirst = bottom(a) < bottom(b) - 1e-6 || (Math.abs(bottom(a) - bottom(b)) <= 1e-6 && top(a) <= top(b));
   return lowerFirst ? { ok: true, lower: a, upper: b } : { ok: true, lower: b, upper: a };
 }
 
@@ -46,7 +53,9 @@ export function canSketchLoft(shapes: readonly WorkplaneShape[]) {
  * goes as it is drawn with its width, for the kernel to widen; `filled` is its area as straight pieces, which
  * also gives the middle the body stands on.
  */
-async function loftSection(shape: WorkplaneShape & { sketchProfile: SketchProfile }, y: number): Promise<SketchLoftSection & { filled: SketchProfile }> {
+async function loftSection(body: WorkplaneShape & { sketchProfile: SketchProfile }, y: number): Promise<SketchLoftSection & { filled: SketchProfile }> {
+  // Placed and turned where its sketch lies, also when an edge treatment baked the turn in (Antigravity round 28).
+  const shape = sketchPoseOf(body) as WorkplaneShape & { sketchProfile: SketchProfile };
   const stretch = sketchBodyStretch(shape);
   let profile = stretch ? stretchedSketchProfile(shape.sketchProfile, stretch.x, stretch.z) : shape.sketchProfile;
   if (profile.keyring) profile = keyringSketchProfile(await getManifoldRuntime(), profile) ?? profile;
@@ -83,8 +92,8 @@ export async function buildSketchLoftFromSelection(shapes: readonly WorkplaneSha
   const { lower, upper } = pair;
   try {
     const body = await cadShapeFromSketchLoft(
-      await loftSection(lower as WorkplaneShape & { sketchProfile: SketchProfile }, lower.elevation ?? 0),
-      await loftSection(upper as WorkplaneShape & { sketchProfile: SketchProfile }, (upper.elevation ?? 0) + upper.height),
+      await loftSection(lower as WorkplaneShape & { sketchProfile: SketchProfile }, sketchPoseOf(lower).elevation ?? 0),
+      await loftSection(upper as WorkplaneShape & { sketchProfile: SketchProfile }, (sketchPoseOf(upper).elevation ?? 0) + sketchPoseOf(upper).height),
     );
     const group = canonicalizeShape({
       ...body,

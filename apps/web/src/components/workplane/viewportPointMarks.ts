@@ -41,6 +41,8 @@ function markTexture(color: string) {
   }
   const texture = new THREE.CanvasTexture(canvas);
   texture.colorSpace = THREE.SRGBColorSpace;
+  // Kept for every scene: the scene's disposal leaves it (disposeMaterialResource), the next one draws it again.
+  texture.userData.cached = true;
   dotTextures.set(color, texture);
   return texture;
 }

@@ -129,14 +129,20 @@ export async function deleteServerCustomShape(shape: ServerShapeRef) {
   if (!response.ok) throw await failure(response, "Could not delete the shape on the server");
 }
 
-/** There is no renaming a file in the store, so it is a copy under the new name, then away with the old one. */
+/**
+ * Renames the file in the store, picture and description along, in one step: a change of spelling only ("halter" to
+ * "Halter") works on a file system that ignores case too, and nothing is left behind twice when a step fails.
+ */
 export async function renameServerCustomShape(shape: ServerShapeRef, name: string, takenMessage: string) {
   const target = customShapeFileName(name);
   if (target === shape.fileName) return;
-  const response = await fetch(query(shape.folder, shape.fileName, { copyTo: target }), { method: "POST", headers: { "If-Match": `"${shape.revision}"` } });
-  if (response.status === 409) throw new Error(takenMessage);
+  const response = await fetch(query(shape.folder, shape.fileName, { renameFileTo: target }), { method: "POST", headers: { "If-Match": `"${shape.revision}"` } });
+  // Both refusals are a 409; only the one about a changed file names the revision it found.
+  if (response.status === 409) {
+    const payload = await response.clone().json().catch(() => ({})) as { currentRevision?: string };
+    if (payload.currentRevision === undefined) throw new Error(takenMessage);
+  }
   if (!response.ok) throw await failure(response, "Could not rename the shape on the server");
-  await deleteServerCustomShape(shape);
 }
 
 /** Into a folder, or with `null` back to the top; its picture goes along. A name taken there is refused. */

@@ -429,6 +429,8 @@ function resizeShapeFromFrameHandleBox(
     nextDepth = clamp.depth;
     flipX = false;
     flipZ = false;
+    // Shift on a corner must not grow its height either (the clamp's width along the pipe), as the frame stays put.
+    uniformScale = 1;
   }
   const heightAnchorY = altKey ? frame.center.y : selectionWorldYBounds(frame).min;
 

@@ -440,3 +440,9 @@ layerling 是采用 AGPL-3.0 许可证的自由软件，无需账户。该许可
 页脚中的 {{ui:editor.bugReport}} 会保存一个 ZIP，里面有该设计和一段关于版本与浏览器的简短文字；其中不含任何个人信息。请把它附在论坛或 GitHub 的讨论区里。两处都欢迎提问和提出愿望。
 
 更多：[报告问题](chapter:files-and-saving#reporting-a-bug)和[帮助与反馈](chapter:offline-and-install#help-and-feedback)
+
+### 在哪里可以下载 layerling 的标志？
+
+图形标志、适用于浅色和深色背景的文字标志以及应用图标，都可以在[标志页面](/logos.html?lang=zh-cn)下载，提供 SVG、透明背景 PNG 和一个完整的 ZIP 压缩包。欢迎在介绍 layerling 的视频、教程、文章或论坛帖子中使用。
+
+更多：[帮助与反馈](chapter:offline-and-install#help-and-feedback)

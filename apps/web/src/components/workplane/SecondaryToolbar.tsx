@@ -8,13 +8,13 @@ import { ProjectNameField } from "@/components/workplane/ProjectNameField";
 import { comboLabel } from "@/lib/keyNames";
 import { pressedKey } from "@/lib/keyPressed";
 import { copiedSurfaceTexture } from "@/lib/surfaceTextureMemory";
-import { editorKeysHeld } from "@/lib/editorKeyTargets";
-import { markEscapeHandled } from "@/lib/escapeHandled";
+import { editorKeysHeld, modalHoldsKeys } from "@/lib/editorKeyTargets";
+import { escapeWasHandled, markEscapeHandled } from "@/lib/escapeHandled";
 import { FOCUS_MODE_CHANGE_EVENT, FOCUS_MODE_SHORTCUT } from "@/lib/focusMode";
 import { ShapeMenuPanel } from "@/components/workplane/ShapeMenuPanel";
 import { ShapeLibraryList } from "@/components/workplane/ShapeLibraryList";
 import { storeRecentShape } from "@/lib/shapeLibrarySections";
-import { AlertTriangle, ClipboardPaste, Copy, PanelLeft, ArchiveRestore, ArrowDownToLine, ArrowLeftRight, BookmarkPlus, ArrowUpFromLine, BookOpen, Check, CircleHelp, Percent, Circle as CircleIcon, Eye, EyeOff, FilePlus2, Hexagon as HexagonIcon, FolderPlus, ListTree, Maximize2, Minimize2, Palette, Pentagon as PentagonIcon, Pin, PinOff, Rotate3d, Route as RouteIcon, ScanEye, Search, Sparkles, Square as SquareIcon, Star as StarIcon, Triangle as TriangleIcon, X } from "lucide-react";
+import { AlertTriangle, ClipboardPaste, Copy, Eraser, PanelLeft, ArchiveRestore, ArrowDownToLine, ArrowLeftRight, BookmarkPlus, ArrowUpFromLine, BookOpen, Check, CircleHelp, Percent, Circle as CircleIcon, Eye, EyeOff, FilePlus2, Hexagon as HexagonIcon, FolderPlus, ListTree, Maximize2, Minimize2, Palette, Pentagon as PentagonIcon, Pin, PinOff, Rotate3d, Route as RouteIcon, ScanEye, Search, Sparkles, Split, Square as SquareIcon, Star as StarIcon, Triangle as TriangleIcon, X } from "lucide-react";
 import { OPEN_FILE_BACKUPS_EVENT } from "@/lib/fileBackups";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type MouseEvent as ReactMouseEvent, type PointerEvent as ReactPointerEvent } from "react";
 import { createPortal } from "react-dom";
@@ -23,6 +23,7 @@ import { wheelNextValue } from "@/lib/wheelValueStep";
 import type { ComponentType, ReactNode, SVGProps } from "react";
 import { getLanguage, t, type MessageKey } from "@/lib/i18n";
 import { useLanguage } from "@/lib/useLanguage";
+import { useBrandLogoSrc } from "@/lib/useBrandLogoSrc";
 import { useSimpleMode } from "@/lib/useSimpleMode";
 import { simpleModeKeepsShape, simpleModeKeepsTool } from "@/lib/simpleMode";
 import { getEditorProfile, profileToolVisible } from "@/lib/editorProfile";
@@ -308,6 +309,8 @@ export function SecondaryToolbar({
   onSketchConstruction,
   sketchFromMiddle,
   onSketchFromMiddle,
+  sketchBezierSplit,
+  onSketchBezierSplit,
   sketchStrokeActive,
   onSketchStroke,
   onStartSketch,
@@ -400,6 +403,8 @@ export function SecondaryToolbar({
   canCopySurfaceTexture = false,
   onCopySurfaceTexture,
   onPasteSurfaceTexture,
+  canRemoveSurfaceTexture = false,
+  onRemoveSurfaceTexture,
   canPaint,
   onPaint,
   paintActive,
@@ -435,6 +440,7 @@ export function SecondaryToolbar({
   onWhatsNew,
   onInteractiveHelp,
   interactiveHelpActive,
+  interactionActiveRef,
   onGuide,
   noteMode,
   notesVisible,
@@ -518,6 +524,8 @@ export function SecondaryToolbar({
   onSketchConstruction?: () => void;
   sketchFromMiddle?: boolean;
   onSketchFromMiddle?: () => void;
+  sketchBezierSplit?: boolean;
+  onSketchBezierSplit?: () => void;
   sketchStrokeActive?: boolean;
   onSketchStroke?: () => void;
   onStartSketch: (operation: SketchOperation) => void;
@@ -626,6 +634,8 @@ export function SecondaryToolbar({
   onCopySurfaceTexture?: () => void;
   /** Pastes the texture copied last onto every selected body that can take it. */
   onPasteSurfaceTexture?: () => void;
+  canRemoveSurfaceTexture?: boolean;
+  onRemoveSurfaceTexture?: () => void;
   /** One solid body selected that can be painted (paint.ts). */
   canPaint: boolean;
   /** Opens or closes the paint tool for the selected body. */
@@ -668,6 +678,8 @@ export function SecondaryToolbar({
   onWhatsNew?: () => void;
   onInteractiveHelp: () => void;
   interactiveHelpActive: boolean;
+  /** True while a drag of the mouse changes the design (the editor's projectInteractionActiveRef): no key of your own runs then. */
+  interactionActiveRef?: { readonly current: boolean };
   onGuide: () => void;
   noteMode: boolean;
   notesVisible: boolean;
@@ -981,16 +993,22 @@ export function SecondaryToolbar({
   // here, through the same entry the search would run. The listener sits before every other one (capture on the
   // window) and stops the key when it is one of yours, so nothing else answers it as well. It keeps out of the way
   // where the editor's own keys do: in a text field, behind a window that holds the keys, behind the project overview,
-  // while a body is split, and while the list waits for a key to set.
+  // while a body is split, while a drag changes the design, while the Interactive Help explains the commands instead of
+  // running them (Antigravity, round 28), and while the list waits for a key to set.
   const buildPaletteCommandsRef = useRef<() => PaletteCommand[]>(() => []);
+  const commandOfferedRef = useRef<(id: string) => boolean>(() => true);
   const onNoticeRef = useRef(onNotice);
   onNoticeRef.current = onNotice;
   const splitActiveRef = useRef(Boolean(splitActive));
   splitActiveRef.current = Boolean(splitActive);
+  const interactiveHelpActiveRef = useRef(interactiveHelpActive);
+  interactiveHelpActiveRef.current = interactiveHelpActive;
+  const interactionActiveRefRef = useRef(interactionActiveRef);
+  interactionActiveRefRef.current = interactionActiveRef;
   useEffect(() => {
     const runOwnKey = (event: KeyboardEvent) => {
       runCustomShortcutKey(event, () => buildPaletteCommandsRef.current(), {
-        blocked: splitActiveRef.current,
+        blocked: splitActiveRef.current || interactiveHelpActiveRef.current || Boolean(interactionActiveRefRef.current?.current),
         unavailable: (command) => onNoticeRef.current?.(command.reason || t("customKeys.unavailable", { command: command.label })),
       });
     };
@@ -1019,13 +1037,19 @@ export function SecondaryToolbar({
     const closeOnEscape = (event: KeyboardEvent) => {
       // An Esc that takes back what an input method is composing in the shape search is not one for the panel.
       if (event.isComposing) return;
-      if (event.key === "Escape" && !shapesPinnedRef.current) setShapesOpen(false);
+      if (event.key !== "Escape" || shapesPinnedRef.current) return;
+      // Emptying the search or ending a rename in My shapes keeps the panel, and a dialog above it has the key itself.
+      if (event.defaultPrevented || escapeWasHandled(event) || modalHoldsKeys()) return;
+      // On the document: after React's handlers in the panel, ahead of the editor's listener on the window, which
+      // would otherwise take the selection away too (round 24).
+      markEscapeHandled(event);
+      setShapesOpen(false);
     };
     window.addEventListener("pointerdown", closeOnPointerDown);
-    window.addEventListener("keydown", closeOnEscape);
+    document.addEventListener("keydown", closeOnEscape);
     return () => {
       window.removeEventListener("pointerdown", closeOnPointerDown);
-      window.removeEventListener("keydown", closeOnEscape);
+      document.removeEventListener("keydown", closeOnEscape);
     };
   }, [shapesOpen]);
   useEffect(() => {
@@ -1078,6 +1102,7 @@ export function SecondaryToolbar({
   // Die Leiste haengt an der Sprache: ohne dieses Abonnement bliebe sie stehen,
   // falls sie spaeter einmal memoisiert wird.
   useLanguage();
+  const brandLogoSrc = useBrandLogoSrc();
   // The simple mode (#695) shows the tools of a workshop only; the others stay in the lists the command search and the keys read.
   const profile = getEditorProfile();
   const availableInRibbon = (id: string) => profileToolVisible(profile, id, !simpleMode || simpleModeKeepsTool(id));
@@ -1297,7 +1322,9 @@ export function SecondaryToolbar({
   const buildPaletteCommands = (): PaletteCommand[] => {
     // A key of your own is shown where the command's usual key would be.
     const ownKeys = readCustomShortcuts();
-    return buildAllPaletteCommands().map((command) => {
+    // What the profile hides or the simple mode keeps away, a search or a key of your own does not reach either
+    // (Antigravity, round 29): the ribbon decides, as it does for the favourites.
+    return buildAllPaletteCommands().filter((command) => commandOfferedRef.current(command.id)).map((command) => {
       const shown = ownKeys[command.id] ? { ...command, shortcut: ownKeys[command.id].combo } : command;
       return historyViewActive && !HISTORY_VIEW_COMMANDS.has(command.id)
         ? { ...shown, enabled: false, reason: t("editor.needs.historyView") }
@@ -1372,6 +1399,7 @@ export function SecondaryToolbar({
         plain("notes", t("visibility.notes"), t("editor.group.visibility"), true, onToggleNotes, { icon: notesVisible ? Eye : EyeOff, active: notesVisible }),
         plain("sketch-construction", t("sketch.construction"), drawGroup, true, () => onSketchConstruction?.(), { icon: ToolbarConstructionLineIcon, active: Boolean(sketchConstruction), keywords: ["construction", "guide", "helper", "hilfslinie", "hilfs", "konstruktion"] }),
         plain("sketch-from-middle", t("sketch.fromMiddle"), drawGroup, true, () => onSketchFromMiddle?.(), { icon: ToolbarMiddleLineIcon, active: Boolean(sketchFromMiddle), keywords: ["middle", "center", "centre", "mitte", "mittellinie", "symmetric", "symmetrisch"] }),
+        plain("sketch-bezier-split", t("sketch.bezierSplit"), drawGroup, true, () => onSketchBezierSplit?.(), { icon: Split, active: Boolean(sketchBezierSplit), keywords: ["bezier", "split", "handles", "cusp", "independent", "griffe", "trennen", "anfasser", "embroidery"] }),
         ...sketchShapeMenuItems.map(({ primitive, label, icon }) => plain(
           `sketch-shape-${primitive}`,
           t("palette.addShape", { shape: t(label) }),
@@ -1448,6 +1476,7 @@ export function SecondaryToolbar({
       // Copy and paste a texture as commands of their own, so they can go on keys of your own too (Discussion #2333).
       ...(onCopySurfaceTexture ? [plain("surface-texture-copy", t("inspector.surfaceCopy"), t(modifySectionLabel("surface")), canCopySurfaceTexture, onCopySurfaceTexture, { icon: Copy })] : []),
       ...(onPasteSurfaceTexture ? [plain("surface-texture-paste", t("inspector.surfacePaste"), t(modifySectionLabel("surface")), hasSelection && copiedSurfaceTexture() !== null, onPasteSurfaceTexture, { icon: ClipboardPaste })] : []),
+      ...(onRemoveSurfaceTexture ? [plain("surface-texture-remove", t("inspector.surfaceRemove"), t(modifySectionLabel("surface")), canRemoveSurfaceTexture, onRemoveSurfaceTexture, { icon: Eraser })] : []),
       plain("carry", t("contextMenu.carry"), t("editor.group.arrange"), canModifySelection, onCarryOntoFace, { icon: ArrowDownToLine }),
       plain("scalePercent", t("scalePercent.title"), t("editor.group.modify"), canModifySelection, onScalePercent, { icon: Percent, active: scalePercentActive }),
       ...arrangeTools.map((tool) => fromTool(tool, t("editor.group.arrange"))),
@@ -1576,6 +1605,13 @@ export function SecondaryToolbar({
     if (!LIBRARY_TOOL_IDS.has(shape.id)) favoriteLabels[`shape-${shape.id}`] = shapeAssetMenuLabel(shape).replace(/\s+/g, " ");
   });
   setFavoriteToolLabels(favoriteLabels);
+  commandOfferedRef.current = (id: string) => {
+    if (!profileToolVisible(profile, id, true)) return false;
+    if (id.startsWith("shape-")) return !simpleMode || simpleModeKeepsShape(id.slice("shape-".length));
+    const source = favoriteSources.get(id);
+    return !source || availableInRibbon(id) || (source.group === "clipboard" && profileToolVisible(profile, id, true))
+      || (source.group === "visibility" && !simpleMode) || source.group === "manage" || source.group === "shapes";
+  };
   const favoriteItems: FavoriteItem[] = toolbarMode === "geometry" ? favorites.ids.flatMap((id): FavoriteItem[] => {
     const source = favoriteSources.get(id);
     // As in their groups: Clipboard follows the profile, Visibility is there unless the simple mode hides the whole
@@ -1917,6 +1953,9 @@ export function SecondaryToolbar({
                     <button className={`toolbar-icon sketch-tool-icon sketch-from-middle-toggle ${sketchFromMiddle ? "active" : ""}`} type="button" aria-pressed={Boolean(sketchFromMiddle)} aria-label={t("sketch.fromMiddle")} title={t("sketch.fromMiddleHint")} onClick={onSketchFromMiddle}>
                       <ToolbarMiddleLineIcon />
                     </button>
+                    <button className={`toolbar-icon sketch-tool-icon sketch-bezier-split-toggle ${sketchBezierSplit ? "active" : ""}`} type="button" aria-pressed={Boolean(sketchBezierSplit)} aria-label={t("sketch.bezierSplit")} title={t("sketch.bezierSplitHint")} onClick={onSketchBezierSplit}>
+                      <Split />
+                    </button>
                   </div>
                 </div>
                 <div className="toolbar-section toolbar-shapes-section sketch-shapes-section" data-group="shapes" ref={shapesMenuRef} {...shapesHoverProps}>
@@ -2129,9 +2168,9 @@ export function SecondaryToolbar({
         {/* The brand, in the same corner as on the start page. Not a link:
             leaving the editor is not something to trigger by accident. */}
         <div className="toolbar-brand">
-          <img src="/assets/layerling/layerling-logo.svg" alt="Layerling" />
+          <img src={brandLogoSrc} alt="Layerling" />
           <span className="toolbar-brand-text">
-            <span className="toolbar-brand-name">layerling</span>
+            <span className="toolbar-brand-name">layerling<span className="brand-tld">.com</span></span>
             <span className="toolbar-brand-tagline">{t("brand.tagline")}</span>
           </span>
         </div>

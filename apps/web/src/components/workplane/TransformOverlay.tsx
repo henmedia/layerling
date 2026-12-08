@@ -52,6 +52,35 @@ import { touchModeShowsHandle } from "@/lib/touchHandleMode";
 import { useTouchSecondTap } from "@/lib/touchSecondTap";
 import { visibleWorkArea, type VisibleWorkArea } from "@/lib/visibleWorkArea";
 
+/**
+ * Whether a pointer may move or end a drag: the one that began it, or any while nothing is dragged. A second finger or
+ * the pen put down or lifted mid-drag must not take the drag over nor end it (Antigravity, round 28). `held` says
+ * whether a pointer is still down: a drag whose pointer was lifted where its end never arrived is anyone's to end.
+ */
+export function pointerOwnsDrag(drag: { pointerId: number } | null | undefined, pointerId: number, held: (pointerId: number) => boolean = () => true) {
+  return !drag || drag.pointerId === pointerId || !held(drag.pointerId);
+}
+
+/** Keeps `held` to the pointers down anywhere on the page now, mouse, pen and finger (for pointerOwnsDrag). */
+export function useHeldPointers(held: { current: Set<number> }) {
+  useEffect(() => {
+    const pointers = held.current;
+    const down = (event: PointerEvent) => pointers.add(event.pointerId);
+    const up = (event: PointerEvent) => pointers.delete(event.pointerId);
+    const clear = () => pointers.clear();
+    window.addEventListener("pointerdown", down, true);
+    window.addEventListener("pointerup", up, true);
+    window.addEventListener("pointercancel", up, true);
+    window.addEventListener("blur", clear);
+    return () => {
+      window.removeEventListener("pointerdown", down, true);
+      window.removeEventListener("pointerup", up, true);
+      window.removeEventListener("pointercancel", up, true);
+      window.removeEventListener("blur", clear);
+    };
+  }, [held]);
+}
+
 /** Below this many screen pixels across, the handles of a touch screen lose their wide catch zone (#574). */
 const SMALL_BODY_SCREEN_PX = 80;
 
@@ -161,7 +190,31 @@ export function TransformOverlay({
   const rememberHandlePress = (event: { clientX: number; clientY: number; timeStamp: number }, fields: LinkedFieldId[]) => {
     handlePressRef.current = fields.length ? { x: event.clientX, y: event.clientY, time: event.timeStamp, fields } : null;
   };
+  // The pointer dragging a handle: another finger or the pen on a handle moves and ends nothing meanwhile. It is let go
+  // wherever that pointer is lifted, so a handle drawn anew under it mid-drag does not keep it.
+  const dragPointerRef = useRef<number | null>(null);
+  useEffect(() => {
+    const ended = (event: PointerEvent) => {
+      if (event.pointerId === dragPointerRef.current) dragPointerRef.current = null;
+    };
+    window.addEventListener("pointerup", ended, true);
+    window.addEventListener("pointercancel", ended, true);
+    return () => {
+      window.removeEventListener("pointerup", ended, true);
+      window.removeEventListener("pointercancel", ended, true);
+    };
+  }, []);
+  const foreignPointer = (event: { pointerId: number }) => !pointerOwnsDrag(dragPointerRef.current === null ? null : { pointerId: dragPointerRef.current }, event.pointerId);
+  const beginTransform = (...[kind, key, event]: Parameters<typeof onBeginTransform>) => {
+    onBeginTransform(kind, key, event);
+    // The viewport takes the press (and prevents its default) only when a drag begins.
+    if (event.defaultPrevented) dragPointerRef.current = event.pointerId;
+  };
+  const moveTransform = (event: { pointerId: number; clientX: number; clientY: number; shiftKey: boolean; altKey: boolean }) => {
+    if (!foreignPointer(event)) onMoveTransform(event.clientX, event.clientY, event.shiftKey, event.altKey);
+  };
   const finishTransform = (event: Parameters<typeof onFinishTransform>[0]) => {
+    if (foreignPointer(event)) return;
     // A handle can be drawn anew under the pointer while it is dragged, so its hover is let go too.
     setLinkedFields("hover", []);
     setLinkedFields("drag", []);
@@ -237,14 +290,15 @@ export function TransformOverlay({
           aria-hidden="true"
           viewBox={`0 0 ${box.width} ${box.height}`}
           preserveAspectRatio="none"
+          style={{ touchAction: "none" }}
           onPointerDown={(event) => {
-            if (event.button === 0) {
-              onBeginTransform("rotate", `rotate-wheel-${rotationWheelAxis}`, event);
+            if (event.button === 0 && !foreignPointer(event)) {
+              beginTransform("rotate", `rotate-wheel-${rotationWheelAxis}`, event);
             }
           }}
-          onPointerMove={(event) => onMoveTransform(event.clientX, event.clientY, event.shiftKey, event.altKey)}
-          onPointerUp={onFinishTransform}
-          onPointerCancel={onFinishTransform}
+          onPointerMove={moveTransform}
+          onPointerUp={(event) => !foreignPointer(event) && onFinishTransform(event)}
+          onPointerCancel={(event) => !foreignPointer(event) && onFinishTransform(event)}
         >
           <g transform={`matrix(${plane.a} ${plane.b} ${plane.c} ${plane.d} ${plane.x} ${plane.y})`}>
             <circle className="rotation-protractor-outer" cx="0" cy="0" r="94" />
@@ -420,7 +474,7 @@ export function TransformOverlay({
             setLinkedFields("hover", []);
           }}
           onPointerDown={(event) => {
-            if (event.button !== 0 || locked) {
+            if (event.button !== 0 || locked || foreignPointer(event)) {
               return;
             }
             onPinMeasure(handleMeasureKey(handle));
@@ -428,9 +482,9 @@ export function TransformOverlay({
             setLinkedFields("drag", fields, true);
             // The lift arrow and a corner open their numbers beside the body on a click; the others hand it to the field.
             rememberHandlePress(event, handle.kind === "lift" || handle.className.split(/\s+/).includes("corner") ? [] : fields);
-            onBeginTransform(handle.kind, handle.key, event);
+            beginTransform(handle.kind, handle.key, event);
           }}
-          onPointerMove={(event) => onMoveTransform(event.clientX, event.clientY, event.shiftKey, event.altKey)}
+          onPointerMove={moveTransform}
           onPointerUp={finishTransform}
           onPointerCancel={finishTransform}
           onClick={(event) => {
@@ -461,12 +515,12 @@ export function TransformOverlay({
           onPointerEnter={() => setLinkedFields("hover", linkedFieldsForHandle("rotate", handle.key, handle.className))}
           onPointerLeave={() => setLinkedFields("hover", [])}
           onPointerDown={(event) => {
-            if (event.button === 0 && !locked) {
+            if (event.button === 0 && !locked && !foreignPointer(event)) {
               setLinkedFields("drag", linkedFieldsForHandle("rotate", handle.key, handle.className), true);
-              onBeginTransform("rotate", handle.key, event);
+              beginTransform("rotate", handle.key, event);
             }
           }}
-          onPointerMove={(event) => onMoveTransform(event.clientX, event.clientY, event.shiftKey, event.altKey)}
+          onPointerMove={moveTransform}
           onPointerUp={finishTransform}
           onPointerCancel={finishTransform}
           onClick={(event) => {
@@ -502,14 +556,14 @@ export function TransformOverlay({
           }}
           onPointerLeave={() => setLinkedFields("hover", [])}
           onPointerDown={(event) => {
-            if (event.button === 0) {
+            if (event.button === 0 && !foreignPointer(event)) {
               const fields = linkedFieldsForHandle("slide", handle.key, handle.className);
               setLinkedFields("drag", fields, true);
               rememberHandlePress(event, fields);
-              onBeginTransform("slide", handle.key, event);
+              beginTransform("slide", handle.key, event);
             }
           }}
-          onPointerMove={(event) => onMoveTransform(event.clientX, event.clientY, event.shiftKey, event.altKey)}
+          onPointerMove={moveTransform}
           onPointerUp={finishTransform}
           onPointerCancel={finishTransform}
           onClick={(event) => event.stopPropagation()}

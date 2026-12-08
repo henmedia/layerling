@@ -50,6 +50,12 @@ export async function GET(request: Request) {
 }
 
 export async function POST(request: Request) {
+  // Without remote use the role does not matter: turn the request away before
+  // reading its body at all (the production 404, the non-local 403).
+  if (!mcpRemoteSettings().requested) {
+    const blocked = localOnly(request);
+    if (blocked) return blocked;
+  }
   let body: LayerlingMcpApiPayload | null = null;
   try {
     body = (await request.json()) as LayerlingMcpApiPayload;

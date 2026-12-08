@@ -440,3 +440,9 @@ Meer: [Zelf draaien](chapter:offline-en-installeren#zelf-draaien)
 {{ui:editor.bugReport}} in de voettekst slaat een ZIP-bestand op met het ontwerp en een korte tekst over de versie en de browser; er staat niets persoonlijks in. Voeg het toe op het forum of in de discussies op GitHub. Vragen en wensen zijn op beide plekken welkom.
 
 Meer: [Een fout melden](chapter:bestanden-en-opslaan#een-fout-melden) en [Hulp en feedback](chapter:offline-en-installeren#hulp-en-feedback)
+
+### Waar kan ik het logo van layerling downloaden?
+
+Het beeldmerk, het woordmerk voor lichte en donkere achtergronden en het app-pictogram staan als SVG, transparante PNG en als één ZIP-archief op de [logopagina](/logos.html?lang=nl). Gebruik ze gerust in video's, uitleg, artikelen of forumberichten over layerling.
+
+Meer: [Hulp en feedback](chapter:offline-en-installeren#hulp-en-feedback)

@@ -440,3 +440,9 @@ Pour en savoir plus : [Exécutez-le vous-même](chapter:offline-and-install#exec
 {{ui:editor.bugReport}}, dans le pied de page, enregistre un ZIP contenant le design et un court texte sur la version et le navigateur ; il ne contient rien de personnel. Joignez-le sur le forum ou dans les discussions sur GitHub. Les questions et les souhaits sont les bienvenus aux deux endroits.
 
 Pour en savoir plus : [Signaler un bug](chapter:files-and-saving#signaler-un-bug) et [Aide et commentaires](chapter:offline-and-install#aide-et-commentaires)
+
+### Où puis-je télécharger le logo layerling ?
+
+Le symbole, le logo avec le nom pour fonds clairs et sombres et l’icône de l’application sont disponibles en SVG, en PNG transparent et dans une archive ZIP sur la [page des logos](/logos.html?lang=fr). Vous pouvez les utiliser dans des vidéos, des tutoriels, des articles ou des messages de forum à propos de layerling.
+
+Pour en savoir plus : [Aide et commentaires](chapter:offline-and-install#aide-et-commentaires)

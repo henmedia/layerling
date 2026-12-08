@@ -8,6 +8,7 @@ import {
   forgetExportFile,
   linkedLylFile,
   linkedExportFile,
+  linkedExportName,
   lylFileAccessSupported,
   lylFileChangedElsewhere,
   lylFileStamp,
@@ -138,14 +139,19 @@ describe("saving into a file of the user's choosing (#251)", () => {
   it("keeps a design's 3MF apart from its STL", () => {
     const stl = fakeHandle({ name: "bracket.stl" }).handle;
     const threeMf = fakeHandle({ name: "bracket.3mf" }).handle;
-    rememberExportFile("a", "stl", stl);
-    rememberExportFile("a", "3mf", threeMf);
+    rememberExportFile("a", "stl", stl, "Long Enclosure Left Side.stl");
+    rememberExportFile("a", "3mf", threeMf, "Long Enclosure Left Side.3mf");
     expect(linkedExportFile("a", "stl")).toBe(stl);
+    expect(linkedExportName("a", "stl")).toBe("Long Enclosure Left Side.stl");
     expect(linkedExportFile("a", "3mf")).toBe(threeMf);
+    expect(linkedExportName("a", "3mf")).toBe("Long Enclosure Left Side.3mf");
     forgetExportFile("a", "3mf");
     expect(linkedExportFile("a", "3mf")).toBeNull();
+    expect(linkedExportName("a", "3mf")).toBeNull();
     expect(linkedExportFile("a", "stl")).toBe(stl);
+    expect(linkedExportName("a", "stl")).toBe("Long Enclosure Left Side.stl");
     forgetExportFile("a", "stl");
+    expect(linkedExportName("a", "stl")).toBeNull();
   });
 
   it("asks for a place with the suggested name and the same folder memory as the open dialog", async () => {
@@ -183,6 +189,25 @@ describe("saving into a file of the user's choosing (#251)", () => {
     expect(options.id).toBe("layerling-exports");
     expect(JSON.stringify(options.types)).toContain(".3mf");
     expect(JSON.stringify(options.types)).not.toContain(".stl");
+  });
+
+  it("suggests a shortened name to the save picker when the base name exceeds 64 characters (#2345)", async () => {
+    const longBase = "Very Long Printable Enclosure Assembly With Cable Management Channels v2";
+    const { handle } = fakeHandle({ name: "short.stl" });
+    const save = vi.fn(async () => handle);
+    pickers().showSaveFilePicker = save;
+
+    await pickExportFileToSave(`${longBase}.stl`, "stl");
+    await pickLylFileToSave(`${longBase}.lyl`);
+
+    const stlSuggested = ((save.mock.calls[0] as unknown as [Record<string, unknown>])[0]).suggestedName as string;
+    const lylSuggested = ((save.mock.calls[1] as unknown as [Record<string, unknown>])[0]).suggestedName as string;
+    expect(stlSuggested.endsWith(".stl")).toBe(true);
+    expect(stlSuggested.slice(0, -4).length).toBeLessThanOrEqual(64);
+    expect(stlSuggested.endsWith("Channels v2.stl")).toBe(true);
+    expect(lylSuggested.endsWith(".lyl")).toBe(true);
+    expect(lylSuggested.slice(0, -4).length).toBeLessThanOrEqual(64);
+    expect(lylSuggested.endsWith("Channels v2.lyl")).toBe(true);
   });
 
   it("treats a closed dialog as no choice, not as an error", async () => {

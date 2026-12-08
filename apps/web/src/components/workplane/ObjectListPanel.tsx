@@ -24,6 +24,7 @@ import {
 import { afterListFolder, listEntries, listFolderNames, MAX_LIST_FOLDER_NAME, normalizeListFolderName, type ListEntry } from "@/lib/listFolders";
 import { objectListAnchor, objectListClickSelection } from "@/lib/objectListSelection";
 import { shapesOnPlate, type PlateWorkspace } from "@/lib/buildPlates";
+import { groupHeld } from "@/lib/shapeLock";
 import type { WorkplaneShape } from "@/types/layerling";
 
 export interface ObjectListPanelProps {
@@ -439,15 +440,18 @@ export function ObjectListPanel({
   const listedShapes = useMemo(() => sortShapes(filteredShapes), [filteredShapes, order, language]);
 
   // The rows: a folder where its first object stands; sorted by name, the folders come first, A to Z.
+  // Only whether there are folders counts here: the editor hands a new `folders` object on every render, which must not
+  // sort the list again each time (Antigravity, round 29).
+  const foldersOn = Boolean(folders);
   const entries = useMemo(() => {
-    const list = folders ? listEntries(listedShapes) : listedShapes.map((shape): ListEntry<WorkplaneShape> => ({ shape }));
+    const list = foldersOn ? listEntries(listedShapes) : listedShapes.map((shape): ListEntry<WorkplaneShape> => ({ shape }));
     if (order !== "name") return list;
     const collator = new Intl.Collator(language, { numeric: true, sensitivity: "base" });
     return [
       ...list.flatMap((entry) => (entry.folder === undefined ? [] : [entry])).sort((a, b) => collator.compare(a.folder, b.folder)),
       ...list.filter((entry) => entry.folder === undefined),
     ];
-  }, [listedShapes, folders, order, language]);
+  }, [listedShapes, foldersOn, order, language]);
   const folderOpen = (folder: string) => Boolean(query) || !closedFolders.includes(folder);
   /** The objects with a row of their own on screen, top to bottom: what a Shift-click runs over. */
   const shownIds = entries.flatMap((entry) => (entry.folder === undefined ? [entry.shape.id] : folderOpen(entry.folder) ? entry.shapes.map((shape) => shape.id) : []));
@@ -964,7 +968,7 @@ export function ObjectListPanel({
           </div>
 
           <div className="outliner-row-actions">
-            {isGroup && onOpenGroup && (!openParts.size || openParts.has(shape.id)) ? (
+            {isGroup && onOpenGroup && !groupHeld(shape) && (!openParts.size || openParts.has(shape.id)) ? (
               <button
                 type="button"
                 className="outliner-action-btn open-group-btn"
@@ -1037,7 +1041,7 @@ export function ObjectListPanel({
 
         {isGroup && isExpanded && shape.groupedShapes ? (
           <ul className="outliner-children-list">
-            {renderGroupParts(shape.groupedShapes, 0, !query || shapeMatches(shape), (!openParts.size || openParts.has(shape.id)) && !shape.locked ? shape : undefined)}
+            {renderGroupParts(shape.groupedShapes, 0, !query || shapeMatches(shape), (!openParts.size || openParts.has(shape.id)) && !groupHeld(shape) ? shape : undefined)}
           </ul>
         ) : null}
       </li>

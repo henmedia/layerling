@@ -47,6 +47,23 @@ describe("vase drain holes", () => {
     expect(drains({ ...pot, drainHoles: 3, drainRingDiameter: 400 })).toHaveLength(1);
   });
 
+  it("gives the reasons on their own for the hole rows, also for a ring the bottom chooses", () => {
+    // sealyons' test (Discussion #2402): middle hole 12 mm, five holes of 10 mm around it on a circle of 5 mm.
+    const tested = floorLayout({ ...pot, drainHoles: 6, drainDiameter: 10, drainCenterDiameter: 12, drainRingDiameter: 5 });
+    expect(tested.drains).toHaveLength(1);
+    expect(tested.drainNotes).toEqual(["Die Löcher auf dem Lochkreis laufen in das Mittelloch – den Lochkreis mindestens 26 mm groß wählen."]);
+    for (const note of tested.drainNotes) expect(tested.notes).toContain(note);
+    expect(vaseNote(tested.drainNotes[0])).toBe("The holes around run into the middle hole – make the hole circle at least 26 mm.");
+    // The count is said by the rows already, so it stays out of the reasons.
+    expect(tested.drainNotes.some((note) => note.startsWith("Nur "))).toBe(false);
+    // With the circle left at 0 the bottom's size chooses it; too many holes for it are explained as well.
+    const crowded = floorLayout({ ...pot, drainCenter: "nein", drainHoles: 20, drainDiameter: 10, drainRingDiameter: 0 });
+    expect(crowded.drains.length).toBeLessThan(20);
+    expect(crowded.drainNotes.some((note) => note.startsWith("Auf dem Lochkreis stehen die Löcher zu dicht"))).toBe(true);
+    // Everything fits: no reasons.
+    expect(floorLayout({ ...pot, drainHoles: 5, drainDiameter: 6, drainCenterDiameter: 10, drainRingDiameter: 60 }).drainNotes).toEqual([]);
+  });
+
   it("keeps the holes of settings saved before, and lets more than 13 holes be asked for", () => {
     // Saved before Discussion #2402: no middle diameter and no start angle; the ring starts at 0.4 rad as it did.
     const old = normalizeParams({ drainHoles: 5, drainDiameter: 9 });

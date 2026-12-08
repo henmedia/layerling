@@ -202,7 +202,7 @@ describe("pasting a copied texture without the card", () => {
     expect(heard).toEqual(["bark", undefined]);
   });
 
-  it("reads Alt+C and Alt+V, also by the key's place, and nothing else", () => {
+  it("reads Alt+C, Alt+V and Alt+X, also by the key's place, and nothing else", () => {
     const press = (over: Partial<KeyboardEvent>) => ({ key: "", code: "", ctrlKey: false, metaKey: false, altKey: true, shiftKey: false, ...over }) as KeyboardEvent;
     expect(surfaceTextureClipboardKey(press({ key: "c", code: "KeyC" }))).toBe("copy");
     expect(surfaceTextureClipboardKey(press({ key: "v", code: "KeyV" }))).toBe("paste");
@@ -212,7 +212,12 @@ describe("pasting a copied texture without the card", () => {
     expect(surfaceTextureClipboardKey(press({ key: "v", code: "KeyV", altKey: false }))).toBeNull();
     expect(surfaceTextureClipboardKey(press({ key: "v", code: "KeyV", ctrlKey: true }))).toBeNull();
     expect(surfaceTextureClipboardKey(press({ key: "V", code: "KeyV", shiftKey: true }))).toBeNull();
-    expect(surfaceTextureClipboardKey(press({ key: "x", code: "KeyX" }))).toBeNull();
+    // Alt+X takes the texture off (Discussion #2333); Option+X on a Mac writes "≈".
+    expect(surfaceTextureClipboardKey(press({ key: "x", code: "KeyX" }))).toBe("remove");
+    expect(surfaceTextureClipboardKey(press({ key: "≈", code: "KeyX" }))).toBe("remove");
+    expect(surfaceTextureClipboardKey(press({ key: "x", code: "KeyX", altKey: false }))).toBeNull();
+    expect(surfaceTextureClipboardKey(press({ key: "x", code: "KeyX", ctrlKey: true }))).toBeNull();
+    expect(surfaceTextureClipboardKey(press({ key: "z", code: "KeyZ" }))).toBeNull();
   });
 
 });

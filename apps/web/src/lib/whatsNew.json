@@ -8093,10 +8093,10 @@
           "ar": "الحشوات الملولبة: الثقب، مفحوصًا أولًا"
         },
         "body": {
-          "de": "Das neue Werkzeug „Gewindeeinsatz“ bohrt das Loch für einen Einschmelzeinsatz (M2 bis M8, 1/4-20 oder eigene Größe) genau dort, wo du klickst, in ebene Flächen und in runde Wände. Vorher prüft es, ob neben dem Loch genug Wand und dahinter genug Tiefe bleibt: Ein grüner Ring heißt los, ein roter sperrt das Loch. Von @markopo1982.",
-          "en": "The new Thread insert tool makes the hole for a heat-set insert (M2 to M8, 1/4-20 or a size of your own) exactly where you click, on flat faces and on round walls. First it checks that there is enough wall beside the hole and enough depth behind it: a green ring means go, a red one blocks the hole. By @markopo1982.",
-          "da": "Det nye værktøj Gevindindsats laver hullet til en varmeindsats (M2 til M8, 1/4-20 eller en størrelse af din egen) præcis, hvor du klikker, på flade flader og runde vægge, og tjekker først, at væggen ved siden af hullet og dybden bagved rækker: en grøn ring betyder kør, en rød blokerer hullet. Af @markopo1982.",
-          "ar": "تنشئ أداة «حشوة ملولبة» الجديدة الثقب لحشوة ملولبة حرارية (من M2 إلى M8 أو 1/4-20 أو مقاس خاص بك) بالضبط حيث تنقر، على الوجوه المسطحة وعلى الجدران الدائرية. وتتحقق أولًا من أن الجدار بجانب الثقب والعمق خلفه كافيان: الحلقة الخضراء تعني المتابعة، والحمراء تمنع الثقب. من @markopo1982."
+          "de": "Das neue Werkzeug „Gewindeeinsatz“ bohrt das Loch für einen Einschmelzeinsatz (M2 bis M8, 1/4-20 oder eigene Größe) genau dort, wo du klickst, in ebene Flächen und in runde Wände. Vorher prüft es, ob neben dem Loch genug Wand und dahinter genug Tiefe bleibt: Ein grüner Ring heißt los, ein roter sperrt das Loch.",
+          "en": "The new Thread insert tool makes the hole for a heat-set insert (M2 to M8, 1/4-20 or a size of your own) exactly where you click, on flat faces and on round walls. First it checks that there is enough wall beside the hole and enough depth behind it: a green ring means go, a red one blocks the hole.",
+          "da": "Det nye værktøj Gevindindsats laver hullet til en varmeindsats (M2 til M8, 1/4-20 eller en størrelse af din egen) præcis, hvor du klikker, på flade flader og runde vægge, og tjekker først, at væggen ved siden af hullet og dybden bagved rækker: en grøn ring betyder kør, en rød blokerer hullet.",
+          "ar": "تنشئ أداة «حشوة ملولبة» الجديدة الثقب لحشوة ملولبة حرارية (من M2 إلى M8 أو 1/4-20 أو مقاس خاص بك) بالضبط حيث تنقر، على الوجوه المسطحة وعلى الجدران الدائرية. وتتحقق أولًا من أن الجدار بجانب الثقب والعمق خلفه كافيان: الحلقة الخضراء تعني المتابعة، والحمراء تمنع الثقب."
         },
         "guide": {
           "section": "threadInsert"
@@ -10669,10 +10669,10 @@
           "ar": "غطاء منزلق بإطار"
         },
         "body": {
-          "de": "Beim Schiebedeckel gibt es „Rahmen über dem Deckel“: Der Deckel sitzt dann etwas unter dem Rand, die Wände bleiben ringsum voll hoch, und er gleitet durch einen Schlitz in der Wand hinein. Von @marcus040473.",
-          "en": "The slide-in lid has Frame above the lid: the lid then sits a little below the rim, the walls keep their full height all round, and it slides in through a slot in the wall. By @marcus040473.",
-          "da": "Skydelåget har Ramme over låget: låget sidder så lidt under kanten, væggene beholder deres fulde højde hele vejen rundt, og det glider ind gennem en slids i væggen. Af @marcus040473.",
-          "ar": "صار في الغطاء المنزلق «إطار فوق الغطاء»: يقع الغطاء عندها أدنى من الحافة قليلًا، وتحتفظ الجدران بكامل ارتفاعها من كل الجهات، وينزلق إلى الداخل عبر شقّ في الجدار. بواسطة @marcus040473."
+          "de": "Beim Schiebedeckel gibt es „Rahmen über dem Deckel“: Der Deckel sitzt dann etwas unter dem Rand, die Wände bleiben ringsum voll hoch, und er gleitet durch einen Schlitz in der Wand hinein.",
+          "en": "The slide-in lid has Frame above the lid: the lid then sits a little below the rim, the walls keep their full height all round, and it slides in through a slot in the wall.",
+          "da": "Skydelåget har Ramme over låget: låget sidder så lidt under kanten, væggene beholder deres fulde højde hele vejen rundt, og det glider ind gennem en slids i væggen.",
+          "ar": "صار في الغطاء المنزلق «إطار فوق الغطاء»: يقع الغطاء عندها أدنى من الحافة قليلًا، وتحتفظ الجدران بكامل ارتفاعها من كل الجهات، وينزلق إلى الداخل عبر شقّ في الجدار."
         }
       },
       {
@@ -22585,9 +22585,9 @@
           "cs": "Rozdělení: tažení roviny a výběr plochy"
         },
         "body": {
-          "de": "Die Schnittebene lässt sich am Pfeil ziehen, und „Fläche wählen“ legt sie auf eine beliebige Fläche. Von @gogades.",
-          "en": "The split plane can be dragged by its arrow, and \"Pick face\" lays it on any face. By @gogades.",
-          "cs": "Řeznou rovinu lze posunout za šipku a položit na libovolnou plochu nástrojem Vybrat plochu. Autor: @gogades."
+          "de": "Die Schnittebene lässt sich am Pfeil ziehen, und „Fläche wählen“ legt sie auf eine beliebige Fläche.",
+          "en": "The split plane can be dragged by its arrow, and \"Pick face\" lays it on any face.",
+          "cs": "Řeznou rovinu lze posunout za šipku a položit na libovolnou plochu nástrojem Vybrat plochu."
         }
       },
       {
@@ -22614,9 +22614,9 @@
           "cs": "Vlastní kroky přichytávání"
         },
         "body": {
-          "de": "In den Arbeitsflächen-Einstellungen legst du ein eigenes Rastermaß an, zum Beispiel 2,54 mm für Platinen. Das Einrast-Menü bietet es ganz, halb und viertel an. Von @rmpel.",
-          "en": "In the workspace settings you can add a snap measure of your own, such as 2.54 mm for circuit boards. The snap menu offers it whole, halved and quartered. By @rmpel.",
-          "cs": "V nastavení přidejte rozměr, například 2,54 mm pro plošné spoje. Nabídka nabídne celý krok, polovinu a čtvrtinu. Autor: @rmpel."
+          "de": "In den Arbeitsflächen-Einstellungen legst du ein eigenes Rastermaß an, zum Beispiel 2,54 mm für Platinen. Das Einrast-Menü bietet es ganz, halb und viertel an.",
+          "en": "In the workspace settings you can add a snap measure of your own, such as 2.54 mm for circuit boards. The snap menu offers it whole, halved and quartered.",
+          "cs": "V nastavení přidejte rozměr, například 2,54 mm pro plošné spoje. Nabídka nabídne celý krok, polovinu a čtvrtinu."
         }
       },
       {

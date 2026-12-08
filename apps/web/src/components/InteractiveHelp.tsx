@@ -4,6 +4,8 @@ import { useEffect, useRef, useState } from "react";
 import { X } from "lucide-react";
 import { GuideHelpLink } from "@/components/GuideHelpLink";
 import { guideHref } from "@/lib/guideLinks";
+import { comboFromKeyPress, commandForCombo, readCustomShortcuts, takenKeys, type KeyOwner } from "@/lib/customShortcuts";
+import { isTypingTarget, modalHoldsKeys } from "@/lib/editorKeyTargets";
 import { loadGuideIndex, lookupHelp, resolveHelpTarget, type HelpResult } from "@/lib/guideHelp";
 import { getLanguage, t } from "@/lib/i18n";
 import { useLanguage } from "@/lib/useLanguage";
@@ -19,6 +21,34 @@ const BLOCKED_TOUCH_EVENTS = ["touchstart", "touchend"] as const;
 
 /** A key that goes on doing its job: it moves the focus, or presses the button that has it. */
 const FREE_KEYS = new Set(["Tab", "Enter", " ", "Shift", "Control", "Meta", "Alt", "F1"]);
+/**
+ * Keys with Ctrl or Alt that leave the design as it is, so they go on in the mode too: save, copy, the command search
+ * (a window of its own, which the mode leaves alone) and focus mode. Every other one waits like a plain key, as the
+ * mode explains a command instead of running it (Antigravity, round 28): Ctrl+D, Ctrl+Z or Alt+X changed the design.
+ */
+const FREE_COMBOS = new Set(["Ctrl+S", "Ctrl+C", "Ctrl+K", "Ctrl+Shift+F"]);
+
+let editorCombos: ReadonlyMap<string, KeyOwner> | null = null;
+/** Whether the editor answers the combo itself: it keeps the browser's own use of it (Ctrl+D, a bookmark) away then. */
+function editorTakesCombo(combo: string) {
+  editorCombos ??= takenKeys([]);
+  return editorCombos.get(combo)?.kind === "editor" || commandForCombo(readCustomShortcuts(), combo) !== null;
+}
+
+/**
+ * What the mode does with a key pressed outside its window: "exit" for Esc, "pass" for one that moves the focus or
+ * changes nothing, "hold" for one that waits. A held key the editor would have answered also keeps the browser's own
+ * use of it away (`quiet`), as the editor does, unless a text field has the focus and the key edits its text.
+ */
+export function helpKeyAction(event: Pick<KeyboardEvent, "key" | "code" | "ctrlKey" | "metaKey" | "altKey" | "shiftKey" | "target">): { action: "exit" | "pass" | "hold"; quiet: boolean } {
+  if (event.key === "Escape") return { action: "exit", quiet: true };
+  if (FREE_KEYS.has(event.key)) return { action: "pass", quiet: false };
+  const modified = event.ctrlKey || event.metaKey || event.altKey;
+  if (!modified) return { action: "hold", quiet: false };
+  const combo = comboFromKeyPress(event);
+  if (combo && FREE_COMBOS.has(combo)) return { action: "pass", quiet: false };
+  return { action: "hold", quiet: Boolean(combo && editorTakesCombo(combo)) && !isTypingTarget(event.target) };
+}
 
 type Asked =
   | { state: "nothing" }
@@ -80,7 +110,9 @@ export function InteractiveHelp({ onExit }: { onExit: () => void }) {
 
   useEffect(() => {
     document.body.classList.add("help-mode");
-    const outside = (event: Event) => !(event.target instanceof Element && event.target.closest(EXEMPT));
+    // An open dialog (the command search, the settings, a question) is used as it is: the mode lets go of every click and
+    // key while one is open, so its fields, buttons and Esc work, also on a tablet without an Esc key (Antigravity, round 28).
+    const outside = (event: Event) => !modalHoldsKeys() && !(event.target instanceof Element && event.target.closest(EXEMPT));
 
     const block = (event: Event) => {
       if (!outside(event)) return;
@@ -120,6 +152,11 @@ export function InteractiveHelp({ onExit }: { onExit: () => void }) {
 
     const hover = (event: PointerEvent) => {
       if (event.pointerType === "touch") return;
+      if (modalHoldsKeys()) {
+        setHover(null);
+        document.body.classList.remove("help-void");
+        return;
+      }
       const under = elementAt(event.clientX, event.clientY, document.elementFromPoint(event.clientX, event.clientY));
       if (!under || under.closest(EXEMPT)) {
         setHover(null);
@@ -133,7 +170,10 @@ export function InteractiveHelp({ onExit }: { onExit: () => void }) {
     };
 
     const keys = (event: KeyboardEvent) => {
-      if (event.key === "Escape") {
+      // A dialog keeps its keys, Esc too: it closes the dialog first, the next Esc leaves the mode.
+      if (modalHoldsKeys()) return;
+      const { action, quiet } = helpKeyAction(event);
+      if (action === "exit") {
         event.preventDefault();
         event.stopPropagation();
         event.stopImmediatePropagation();
@@ -141,9 +181,10 @@ export function InteractiveHelp({ onExit }: { onExit: () => void }) {
         return;
       }
       // Keys that would change the design wait; the ones that move through the page and press the focused button go on.
-      if (FREE_KEYS.has(event.key) || event.ctrlKey || event.metaKey || event.altKey) return;
+      if (action === "pass") return;
       // The button that switched the mode on keeps the focus; the keys it gets are not its own either.
       if (event.target instanceof Element && event.target.closest("[data-help-window]")) return;
+      if (quiet) event.preventDefault();
       event.stopPropagation();
       event.stopImmediatePropagation();
     };

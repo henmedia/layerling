@@ -1,6 +1,10 @@
+import * as THREE from "three";
+import { quaternionForShape } from "@/lib/geometryRotation";
 import { cadSketchRegions, silhouetteSketchProfile } from "@/lib/sketchCadProfile";
 import { isConstructionSegment } from "@/lib/sketchConstruction";
-import { sketchBodyStretch } from "@/lib/sketchResize";
+import { sketchBodyAnchor, type SketchAnchor } from "@/lib/sketchPlacement";
+import { sketchBodyStretch, stretchedSketchPoint, stretchedSketchProfile } from "@/lib/sketchResize";
+import { mirrorSign } from "@/lib/workplaneShapes";
 import type { SketchProfile, WorkplaneShape } from "@/types/layerling";
 
 /**
@@ -36,13 +40,37 @@ export function sketchOutlineParts(profile: SketchProfile): SketchProfile[] {
 }
 
 /**
+ * The outlines and sketch-space anchor for taking an extruded sketch body apart (#669, Discussion #2521).
+ * If the body was resized since its exact body was built, the sketch and its anchor are stretched by the
+ * same stretch before splitting so every part comes out at the body's current size and place.
+ */
+export function sketchPartsForBody(shape: WorkplaneShape): { profiles: SketchProfile[]; anchor: SketchAnchor } | null {
+  if (!shape.sketchProfile) return null;
+  const stretch = sketchBodyStretch(shape);
+  const source = stretch ? stretchedSketchProfile(shape.sketchProfile, stretch.x, stretch.z) : shape.sketchProfile;
+  const profiles = sketchOutlineParts(source);
+  if (profiles.length < 2) return null;
+  const anchor = stretch && shape.cadBrepFrame
+    ? stretchedSketchPoint(shape.sketchProfile, { x: shape.cadBrepFrame.x, z: shape.cadBrepFrame.z }, stretch.x, stretch.z)
+    : sketchBodyAnchor(shape);
+  return { profiles, anchor };
+}
+
+/** Where a sketch body's sketch X and Z axes point in the world, mirrors included. */
+export function sketchPartAxes(shape: WorkplaneShape) {
+  const quaternion = quaternionForShape(shape);
+  const xAxis = new THREE.Vector3(mirrorSign(shape.mirrorX), 0, 0).applyQuaternion(quaternion);
+  const zAxis = new THREE.Vector3(0, 0, mirrorSign(shape.mirrorZ)).applyQuaternion(quaternion);
+  return { x: [xAxis.x, xAxis.y, xAxis.z] as const, z: [zAxis.x, zAxis.y, zAxis.z] as const };
+}
+
+/**
  * Whether an extruded sketch body comes apart by its sketch rather than by its triangles: its
  * outlines are rebuilt one by one, so every part stays an exact body with its own sketch. A body
- * stretched since, or with rounded or chamfered edges, would lose that in the rebuild and is
- * taken apart as a mesh.
+ * with rounded or chamfered edges would lose those in the rebuild and is taken apart as a mesh.
  */
 export function separatesBySketch(shape: WorkplaneShape) {
   if (!shape.sketchProfile || (shape.sketchOperation ?? (shape.sketchRevolve ? "revolve" : "extrude")) !== "extrude") return false;
-  if (shape.locked || shape.hole || shape.groupedShapes?.length || shape.edgeTreatments?.length || sketchBodyStretch(shape)) return false;
+  if (shape.locked || shape.hole || shape.groupedShapes?.length || shape.edgeTreatments?.length) return false;
   return sketchOutlineParts(shape.sketchProfile).length > 1;
 }

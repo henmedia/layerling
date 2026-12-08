@@ -275,6 +275,10 @@ Tablica ma szczeliny 5 × 15 mm w kolumnach co 20 mm, co druga kolumna 20 mm wy�
 
 {{ui:shape.skadisOpenGridSnap}} wciska się w komórkę od przodu i zatrzaskuje się za wąską częścią żeber; jego przód jest równo z płytą. Przyłóż do jego przodu to, co ma trzymać, i zgrupuj oba, jak przy haku. Pełny (6,8 mm) wypełnia komórkę pełnej płyty, Lite (3,4 mm) pasuje do obu płyt. Drukuj snap leżący na przodzie; jeśli wchodzi za ciasno, lekko go przeszlifuj albo wydrukuj w skali 99,5 %.
 
+### T-Clip
+
+{{ui:shape.skadisTClip}} i {{ui:shape.skadisTClipSeat}} trzymają część na tablicy bez haczyków: część drukuje się bez podpór i zdejmuje się ćwierć obrotem. Odwzorowują Skådis T-Clip System od Line Arc Line (CC BY 4.0) i płaskie klipsy od tchoupshop (CC BY-SA 4.0) według wymiarów ich opublikowanych plików, więc pasują też klipsy i gniazda wydrukowane stamtąd. Tam, gdzie część ma wisieć, wytnij w niej okrągły otwór 28,28 mm walcem jako otworem i włóż gniazdo na jego dno: tyłem do tablicy, szczeliną pionowo nad szczeliną tablicy. Najpierw zgrupuj część z otworem, a dopiero potem z gniazdem, inaczej otwór wytnie też gniazdo. Wydrukuj klips na leżąco, wsuń go pionowo przez gniazdo w szczelinę tablicy i obróć o ćwierć: jego stopka leży wtedy w poprzek za tablicą, a główka dociska gniazdo. W {{ui:prop.skadisOpenGridType}} {{ui:skadis.tClipStandard}} ma uchwyt do obracania ręką; {{ui:skadis.tClipFlush}} kończy się w gnieździe, więc nic nie wystaje z otworu. {{ui:prop.skadisBoard}} ustala długość klipsa: 5 mm dla niemalowanej tablicy IKEA, około 5,4 mm dla malowanej.
+
 ## Zawias
 
 {{ui:shape.hinge}} drukuje się w jednym kawałku i potem się porusza (print-in-place): dwa skrzydełka leżące płasko na płycie, otwarte, z naprzemiennymi tulejami na jednej osi między nimi. Sworzeń należy do tylnego skrzydełka i przechodzi z luzem przez tuleje przedniego. Ustawiasz {{ui:prop.hingeLength}}, {{ui:prop.hingeOpenWidth}} i {{ui:prop.hingeKnuckleDiameter}}, a do tego liczbę: {{ui:prop.hingeKnuckles}} (nieparzystą, żeby sworzeń był trzymany na obu końcach), {{ui:prop.hingePinDiameter}} i {{ui:prop.hingeLeafThickness}}.

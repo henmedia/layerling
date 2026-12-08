@@ -440,3 +440,9 @@ Več: [Lastno upravljanje](chapter:offline-in-namestitev#lastno-upravljanje)
 {{ui:editor.bugReport}} v nogi strani shrani datoteko ZIP z načrtom in kratkim besedilom o različici in brskalniku; osebnih podatkov v njej ni. Priloži jo na forumu ali v razpravah na GitHubu. Vprašanja in želje so dobrodošli na obeh mestih.
 
 Več: [Prijava napake](chapter:datoteke-in-shranjevanje#prijava-napake) in [Pomoč in povratne informacije](chapter:offline-in-namestitev#pomoc-in-povratne-informacije)
+
+### Kje lahko prenesem logotip layerling?
+
+Slikovni znak, napis za svetla in temna ozadja ter ikona aplikacije so na [strani z logotipi](/logos.html?lang=sl) na voljo kot SVG, prosojni PNG in v enem arhivu ZIP. Z veseljem jih uporabi v videih, vodičih, člankih ali objavah na forumih o layerling.
+
+Več: [Pomoč in povratne informacije](chapter:offline-in-namestitev#pomoc-in-povratne-informacije)

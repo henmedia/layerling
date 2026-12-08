@@ -257,7 +257,7 @@ function helicalRevolve(runtime: ManifoldToplevel, section: InstanceType<Manifol
       disposable.push(straight);
       const oriented = direction > 0 ? straight.mirror([0, 0, 1]) : straight;
       if (oriented !== straight) disposable.push(oriented);
-      pieces.push(oriented.warp((vertex) => {
+      const piece = oriented.warp((vertex) => {
         // The ends land exactly where the neighbouring piece starts, a whole turn on the axis.
         const along = -vertex[2] * direction;
         const angle = along >= length - 1e-12 ? to : from + along;
@@ -266,11 +266,13 @@ function helicalRevolve(runtime: ManifoldToplevel, section: InstanceType<Manifol
         vertex[0] = radius * Math.cos(onAxis);
         vertex[1] = direction * radius * Math.sin(onAxis);
         vertex[2] = height + (pitch * angle) / turn;
-      }));
+      });
+      // Freed with the rest even when a later piece fails (Antigravity round 25); the caller frees the result too.
+      disposable.push(piece);
+      pieces.push(piece);
     }
   });
   if (pieces.length === 1) return pieces[0];
-  disposable.push(...pieces);
   return runtime.Manifold.union(pieces);
 }
 

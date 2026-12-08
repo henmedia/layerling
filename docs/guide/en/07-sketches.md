@@ -48,6 +48,7 @@ Click a point and drag in the direction the line should carry on, as with the pe
 > Coming from Tinkercad and just want to click points? Take the {{ui:sketch.smooth}}.
 > The first stretch only bends at its start if you drag at the first point too. Just clicked, the line leaves that point straight; to bend it later, select the point with {{ui:sketch.select}} and drag its handle.
 > A point you only click pulls nothing: between two clicked points the line stays straight, as in Tinkercad. Its handles are still shown, so you can bend it later.
+> With {{ui:sketch.bezierSplit}} switched on in the Draw group, new dragged Bezier points start with split handles right away: both handles still pull out symmetrically while you drag, then each side adjusts on its own, and layerling remembers the switch.
 :::
 
 ::: icon=smooth {{ui:sketch.smooth}} | [[3]]
@@ -75,11 +76,13 @@ Begin or end a stroke at an open end to carry that line on, so a shape can be dr
 
 > The digits pick a tool as long as no line is being drawn; while one is, they are its length (see below). With {{ui:sketch.select}} and lines or points selected, the same keys change them instead: [[1]] makes lines straight and points corners, [[2]] turns lines into curves and [[3]] makes points smooth. With nothing selected they pick the tool as before.
 
+> While a line, curve or arc is in progress, the arrow keys move the next point by one grid step ([[Shift]] for a larger step, [[Alt]] for a fine step), showing the preview line with its length and angle as usual; [[Enter]] places the point there, and moving the mouse again hands control back to the pointer.
+
 ### Shapes
 
 ::: {{ui:sketch.addShape}}
 Pick a ready-made outline: {{ui:sketch.rectangle}}, {{ui:sketch.circle}}, {{ui:sketch.ellipse}}, {{ui:sketch.halfCircle}}, {{ui:sketch.pieSlice}}, {{ui:sketch.boltCircle}} (a disc with holes), {{ui:sketch.triangle}}, {{ui:sketch.hexagon}}, a {{ui:sketch.polygon}} or a {{ui:sketch.star}}.
-Click it to put it at the origin of the sketch, or drag it from the menu to where you want it.
+Click it to carry it on the pointer and click where it should go (with {{ui:workspace.cruise}} off, it lands at the origin of the sketch; [[Esc]] cancels), or drag it from the menu to where you want it. The new shape stays selected straight away.
 At the bottom of the menu, {{ui:sketch.polygonSides}} sets the number of sides of the polygon and of points of the star, and {{ui:sketch.starInner}} how deep the star's valleys reach in towards the middle (10 to 90 percent of the outer radius).
 => Both apply to the next shape you add.
 => Like every sketch shape they are ordinary corner points afterwards, so you can move, round or chamfer them one by one.
@@ -100,16 +103,16 @@ Draw a line across others instead, and layerling puts a point at every crossing.
 Click a point or a line and drag it to move it.
 Click inside a closed outline to select the whole outline; inside a hole it picks the hole.
 => You can drag or resize it straight away.
-Hold [[Shift]] and click to add a point or line to the selection or take it away again, so you can move several together.
-Drag a box over empty space to select everything in it.
+Hold [[Shift]] and click to add a point, a line or a closed outline to the selection or take it away again, so you can move several together.
+Drag a box over empty space to select everything in it; hold [[Shift]] while dragging to add to the selection.
 Drag a line to move it by its two ends, or all of the selection if it is part of one.
 The arrow keys move the selection by one grid step, [[Shift]] with them by a larger one.
 Hold [[Shift]] while you drag to keep the move on one axis.
 :::
 
 ::: The frame round the selection
-Drag a corner handle to change width and height together; hold [[Shift]] to keep the proportions.
-Drag a side handle to change one direction only.
+Drag a corner handle to change width and height together; hold [[Shift]] to keep the proportions, and [[Alt]] to resize about the centre (combinable with [[Shift]]).
+Drag a side handle to change one direction only (with [[Alt]], symmetrically about the centre).
 Click the width or height pill to type a new size, also as a sum ("60+12.5") or in percent ("150%").
 Drag the curved arrows beyond the corners to turn the whole selection about its middle.
 => The figure over the pointer shows the angle; with [[Shift]] held it moves in steps of 15°.
@@ -214,11 +217,11 @@ The angle counts counterclockwise from the right: 0° to the right, 90° up, 180
 
 ## Curving a straight side
 
-Select a straight line and click {{ui:sketch.curveLine}} in the bar that appears: the side bows out into a curve, as in Tinkercad, and shows its two handles. Drag them to shape the curve; the further out a handle stands, the stronger the bend. Under the pointer a handle turns orange, and it also catches a click just beside it, so a template image underneath does not move by mistake. {{ui:sketch.straightenLine}} makes the side straight again. A point you select can be made round with {{ui:sketch.smooth}}: it gets handles of its own and the lines next to it become curves. With three or more points selected, {{ui:sketch.curveThroughPoints}} in the bar lays one flowing curve from the first of them to the last, through every point in between, the way the {{ui:sketch.smooth}} tool draws one; the lines beyond the two ends stay as they are. Other programs call this "Fit curve" or "Fit point spline". The two differ: {{ui:sketch.curveLine}} bends each selected side on its own and keeps the corners between them, for an arch on one side; {{ui:sketch.curveThroughPoints}} runs one curve through the points with no corners left, for smoothing a jagged traced edge. Click a handle and it lights up: the arrow keys then move it by one grid step, with [[Shift]] by a larger step, so you can set a curve precisely.
+Select a straight line and click {{ui:sketch.curveLine}} in the bar that appears: the side bows out into a curve, as in Tinkercad, and shows its two handles. Drag them to shape the curve; the further out a handle stands, the stronger the bend. Under the pointer a handle turns orange, and it also catches a click just beside it, so a template image underneath does not move by mistake. {{ui:sketch.straightenLine}} makes the side straight again. A point you select can be made round with {{ui:sketch.smooth}}: it gets handles of its own and the lines next to it become curves. With three or more points selected, {{ui:sketch.curveThroughPoints}} in the bar lays one flowing curve from the first of them to the last, through every point in between, the way the {{ui:sketch.smooth}} tool draws one; the lines beyond the two ends stay as they are. Other programs call this "Fit curve" or "Fit point spline". The two differ: {{ui:sketch.curveLine}} bends each selected side on its own and keeps the corners between them, for an arch on one side; {{ui:sketch.curveThroughPoints}} runs one curve through the points with no corners left, for smoothing a jagged traced edge. Click a handle and it lights up: the arrow keys then move it by one grid step, with [[Shift]] by a larger step, so you can set a curve precisely. {{ui:sketch.splitHandles}} in the bar splits the handles of a selected curved point or of several selected points and lines at once in one undo step without changing the shape; sharp corners without handles and locked points are left untouched.
 
 Values can be typed too. A selected point shows {{ui:sketch.selectionX}} and {{ui:sketch.selectionY}} in the bar: where it lies, in mm from the sketch's origin, with Y counting up. Click a handle and the bar shows {{ui:sketch.handleX}} and {{ui:sketch.handleY}} instead: where the handle lies from its own point. On a smooth point the opposite handle turns along. Give the matching handle on the other side the same Y and the X with the opposite sign, and the curve comes out exactly mirrored; {{ui:sketch.mirror}} mirrors a whole half at once.
 
-To line up two straight lines, select the one that should turn and click {{ui:sketch.makeParallel}} or {{ui:sketch.makePerpendicular}} in the bar, then click the other line. The selected line turns about one of its ends until it runs parallel or at a right angle to the other one, whatever the angle, and keeps its length; the other line stays where it is. Where the two lines meet at a corner, it turns about that corner. It is a one-time step: nothing stays linked, so either line can be moved afterwards.
+To line up two straight lines, select the one that should turn and click {{ui:sketch.makeParallel}} or {{ui:sketch.makePerpendicular}} in the bar, then click the other line. The selected line turns about one of its ends until it runs parallel or at a right angle to the other one, whatever the angle, and keeps its length; the other line stays where it is. On a straight side of a closed outline, the whole shape turns about that end so its form stays intact. Where the two lines meet at a corner, it turns about that corner. It is a one-time step: nothing stays linked, so either line can be moved afterwards.
 
 ![The bottom side of the L-shaped outline bent into a curve, with its two handles at the ends.](shot:sketch-curve)
 
@@ -252,7 +255,7 @@ A construction line helps you place points without becoming part of the body. It
 - A line you have drawn already becomes a construction line when you click it and choose {{ui:sketch.makeConstruction}}. {{ui:sketch.makeSolid}} makes it a normal line again.
 - New points snap to where a construction line crosses another line, a blue ring shows it, and to the ends of the construction line. That is how you put a corner on a middle, at a fixed distance from an edge or on a crossing, without calculating.
 - New points also snap to the middle of every straight line of the sketch, to the centre of every circle and rounded corner, and to the middles of the sides of a body shown underneath. A point that is being dragged ignores the middle of its own lines.
-- A selection you drag snaps with its middle: the centre of a circle or the middle of a rectangle lands on the ends, corners and middles of the other lines, on the centres of circles, where construction lines cross and on the corners of a body underneath; a blue ring shows where. A shape dragged in from {{ui:sketch.addShape}} lands with its middle on these points too. Hold [[Alt]] to keep to the grid only.
+- A selection you drag snaps with its middle and its own points: they land on the ends, corners and middles of the other lines, on the centres of circles and other closed outlines, where construction lines cross and on the corners of a body underneath; a blue ring shows where. A shape carried or dragged in from {{ui:sketch.addShape}} lands with its middle on these points too. Hold [[Alt]] to keep to the grid only.
 - {{ui:sketch.fromMiddle}} in the {{ui:sketch.group.draw}} group draws a line from its middle: click the middle first, then the end, and the line runs the same length to the other side. The middle becomes a point of its own. Click the button again to draw normal lines.
 - A construction line does not cut the outline apart where it crosses it. When revolving it may lie to the right of the axis too.
 
@@ -270,7 +273,7 @@ The button with the layers in the view bar has three states: the parts with all 
 
 With {{ui:inspector.editSketch}} you can return to the sketch at any time to change it. A double click on the body does the same, as in Tinkercad (a locked body stays closed); {{ui:workspace.doubleClickOpensSketch}} in the settings switches that off. The body is built anew, with new edges. Its fillets and chamfers are laid again on the edges that lie where theirs lay, as long as the new body has as many edges as the old one: a point moved, a side made longer. With a corner more or less they are left out, and the message says how many; a hollowing, an offset or deleted faces always go. Undo brings everything back. A body you turned or moved in the 3D editor opens where it stands on the plate, turned as you see it there and on the plate's grid; only a tilted or mirrored body opens in its own frame.
 
-A sketch with several outlines makes one body, and outlines that overlap merge in it. To have every outline on its own, select the body and click {{ui:inspector.separateParts}}: each outer outline becomes a body of its own, with the holes that lie in it, and keeps the body's height, colour and place. Each part has its own sketch to edit, with the construction lines, so you can raise or lower the parts one by one and join or cut them afterwards. Edge treatments block this, as does a body stretched since: it is then taken apart as a mesh.
+A sketch with several outlines makes one body, and outlines that overlap merge in it. To have every outline on its own, select the body and click {{ui:inspector.separateParts}}: each outer outline becomes a body of its own, with the holes that lie in it, and keeps the body's height, colour and place. Each part has its own sketch to edit, with the construction lines, so you can raise or lower the parts one by one and join or cut them afterwards. Edge treatments block this: it is then taken apart as a mesh.
 
 **Another kind of body from the same sketch:** the badge at the top of the sketch says what it becomes, {{ui:sketch.modeBadgeExtrude}}, {{ui:sketch.modeBadgeRevolve}} or {{ui:sketch.modeBadgeSweep}}. Click it and pick another, also while you edit an existing body: an imported SVG, which comes in extruded, becomes a vase or a knob when you switch it to {{ui:sketch.modeBadgeRevolve}}. An outline reaching across the axis moves left until its right edge lies on the axis, so the half cross-section of an SVG turns about its straight side; [[Ctrl]]+[[Z]] takes the move back. When you finish, the new body takes the old one's place, name and colour, its foot at the same height. Edge treatments go, as with every edit of a sketch.
 

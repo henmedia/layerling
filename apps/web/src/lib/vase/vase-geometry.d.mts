@@ -111,6 +111,8 @@ export function floorLayout(input?: unknown): {
   floor: number;
   slope: number;
   drains: unknown[];
+  /** Why drain holes are left out, in German as the other notes (vaseNote translates them); also in `notes`. */
+  drainNotes: string[];
   blind: unknown[];
   legs: unknown[];
   cutoutZone: unknown;

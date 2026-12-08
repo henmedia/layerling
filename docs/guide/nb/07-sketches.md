@@ -48,6 +48,7 @@ Klikk på et punkt og dra i den retningen linjen skal fortsette, som med penneve
 > Kommer du fra Tinkercad og bare vil klikke punkter? Bruk verktøyet {{ui:sketch.smooth}}.
 > Det første stykket bøyer seg bare ved starten hvis du drar ved det første punktet også. Hvis du bare klikker, går linjen rett ut fra det punktet; for å bøye den senere velger du punktet med {{ui:sketch.select}} og drar i håndtaket.
 > Et punkt du bare klikker på, drar ikke i linjen: mellom to klikkede punkter forblir linjen rett, som i Tinkercad. Håndtakene vises likevel, slik at du kan bøye den senere.
+> Når {{ui:sketch.bezierSplit}} er slått på i tegnegruppen, får nye trukne Bézier-punkter delte håndtak med en gang: mens du drar trekkes begge symmetrisk ut som vanlig, deretter justeres hver side for seg, og layerling husker bryteren.
 :::
 
 ::: icon=smooth {{ui:sketch.smooth}} | [[3]]
@@ -75,15 +76,17 @@ Begynn eller avslutt et strøk ved en åpen ende for å fortsette den linjen, sl
 
 > Talltastene velger et verktøy så lenge ingen linje blir tegnet; mens du tegner en linje, angir de lengden på den (se nedenfor). Med verktøyet {{ui:sketch.select}} og linjer eller punkter valgt endrer de samme tastene dem i stedet: [[1]] gjør linjer rette og punkter til hjørner, [[2]] gjør linjer til kurver, og [[3]] gjør punkter jevne. Når ingenting er valgt, velger de verktøy som før.
 
+> Mens en linje, kurve eller bue er under tegning, flytter piltastene neste punkt ett rutenettsteg ([[Shift]] for større steg, [[Alt]] for fint steg), med forhåndsvisning, lengde og vinkel som vanlig; [[Enter]] plasserer punktet der, og når du beveger musen igjen, tar pekeren over.
+
 ### Former
 
 ::: {{ui:sketch.addShape}}
 Velg et ferdig omriss: {{ui:sketch.rectangle}}, {{ui:sketch.circle}}, {{ui:sketch.ellipse}}, {{ui:sketch.halfCircle}}, {{ui:sketch.pieSlice}}, {{ui:sketch.boltCircle}} (en skive med hull), {{ui:sketch.triangle}}, {{ui:sketch.hexagon}}, {{ui:sketch.polygon}} eller {{ui:sketch.star}}.
-Klikk på formen for å plassere den i skissens origo, eller dra den fra menyen dit du vil ha den.
+Klikk på formen for å bære den med pekeren og klikk der den skal ligge (er {{ui:workspace.cruise}} av, havner den i skissens origo; [[Esc]] avbryter), eller dra den fra menyen dit du vil ha den. Den nye formen forblir valgt med én gang.
 Nederst i menyen angir {{ui:sketch.polygonSides}} antall sider på polygonet og antall spisser på stjernen, og {{ui:sketch.starInner}} hvor dypt inn mot midten stjernens fordypninger går (10 til 90 prosent av ytre radius).
 => Begge gjelder for den neste formen du legger til.
 => Som alle skisseformer består de av vanlige hjørnepunkter etterpå, slik at du kan flytte, avrunde eller fase dem ett og ett.
-> Rektangelet starter med bredden og dybden som er angitt for boksen under {{ui:workspace.shapeDefaults}} i innstillingene, og sirkelen og ovalen starter med bredden til sylinderen der; uten en egen standardverdi, og for de andre formene, starter de med en bredde på 20 mm.
+> Rektangelet starter med bredden og dybden som er angitt for boksen under {{ui:workspace.shapeDefaults}} i innstillingene, og sirkelen og ellipsen starter med bredden til sylinderen der; uten en egen standardverdi, og for de andre formene, starter de med en bredde på 20 mm.
 :::
 
 ::: Overlappende omriss
@@ -100,16 +103,16 @@ Tegner du derimot en linje tvers over andre, legger layerling inn et punkt i hve
 Klikk på et punkt eller en linje og dra for å flytte.
 Klikk inne i et lukket omriss for å velge hele omrisset; klikker du inne i et hull, velger du hullet.
 => Du kan dra eller endre størrelsen på det med én gang.
-Hold inne [[Shift]] og klikk for å legge et punkt eller en linje til i utvalget eller ta det ut igjen, slik at du kan flytte flere sammen.
-Dra en boks over tomt område for å velge alt inni den.
+Hold inne [[Shift]] og klikk for å legge et punkt, en linje eller et lukket omriss til i utvalget eller ta det ut igjen, slik at du kan flytte flere sammen.
+Dra en boks over tomt område for å velge alt inni den; hold inne [[Shift]] mens du drar for å legge til i utvalget.
 Dra en linje for å flytte den sammen med de to endepunktene sine, eller hele utvalget hvis den er en del av et utvalg.
 Piltastene flytter utvalget ett trinn på rutenettet, og sammen med [[Shift]] et større trinn.
 Hold inne [[Shift]] mens du drar for å holde flyttingen langs én akse.
 :::
 
 ::: Rammen rundt utvalget
-Dra i et hjørnehåndtak for å endre bredde og høyde samtidig; hold inne [[Shift]] for å beholde proporsjonene.
-Dra i et sidehåndtak for å endre bare én retning.
+Dra i et hjørnehåndtak for å endre bredde og høyde samtidig; hold inne [[Shift]] for å beholde proporsjonene og [[Alt]] for å skalere om midten (kan kombineres med [[Shift]]).
+Dra i et sidehåndtak for å endre bare én retning (med [[Alt]] symmetrisk om midten).
 Klikk på målboblen for bredde eller høyde for å skrive inn en ny størrelse, også som et regnestykke («60+12,5») eller i prosent («150%»).
 Dra i de buede pilene utenfor hjørnene for å rotere hele utvalget rundt midten.
 => Tallet over pekeren viser vinkelen; med [[Shift]] holdt inne går det i trinn på 15°.
@@ -214,11 +217,11 @@ Vinkelen teller mot klokken fra høyre: 0° til høyre, 90° opp, 180° til vens
 
 ## Bøye en rett side
 
-Velg en rett linje og klikk på {{ui:sketch.curveLine}} på linjen som dukker opp: siden bøyer seg ut til en kurve, som i Tinkercad, og viser de to håndtakene sine. Dra i dem for å forme kurven; jo lenger ut et håndtak står, desto kraftigere blir buen. Under pekeren blir et håndtak oransje, og det fanger også opp et klikk rett ved siden av seg, slik at et malbilde under ikke flyttes ved en feil. {{ui:sketch.straightenLine}} gjør siden rett igjen. Et punkt du velger, kan gjøres jevnt med {{ui:sketch.smooth}}: det får egne håndtak, og linjene ved siden av blir kurver. Med tre eller flere punkter valgt legger {{ui:sketch.curveThroughPoints}} på linjen én flytende kurve fra det første punktet til det siste, gjennom hvert punkt imellom, slik verktøyet {{ui:sketch.smooth}} tegner en; linjene utenfor de to endene blir værende som de er. Andre programmer kaller dette «Fit curve» eller «Fit point spline». De to fungerer forskjellig: {{ui:sketch.curveLine}} bøyer hver valgte side for seg og beholder hjørnene mellom dem, for eksempel for en bue på én side; {{ui:sketch.curveThroughPoints}} legger én kurve gjennom punktene uten hjørner igjen, for å glatte ut en taggete sporet kant. Klikk på et håndtak så lyser det opp: piltastene flytter det da ett trinn på rutenettet, og med [[Shift]] et større trinn, slik at du kan stille inn en kurve nøyaktig.
+Velg en rett linje og klikk på {{ui:sketch.curveLine}} på linjen som dukker opp: siden bøyer seg ut til en kurve, som i Tinkercad, og viser de to håndtakene sine. Dra i dem for å forme kurven; jo lenger ut et håndtak står, desto kraftigere blir buen. Under pekeren blir et håndtak oransje, og det fanger også opp et klikk rett ved siden av seg, slik at et malbilde under ikke flyttes ved en feil. {{ui:sketch.straightenLine}} gjør siden rett igjen. Et punkt du velger, kan gjøres jevnt med {{ui:sketch.smooth}}: det får egne håndtak, og linjene ved siden av blir kurver. Med tre eller flere punkter valgt legger {{ui:sketch.curveThroughPoints}} på linjen én flytende kurve fra det første punktet til det siste, gjennom hvert punkt imellom, slik verktøyet {{ui:sketch.smooth}} tegner en; linjene utenfor de to endene blir værende som de er. Andre programmer kaller dette «Fit curve» eller «Fit point spline». De to fungerer forskjellig: {{ui:sketch.curveLine}} bøyer hver valgte side for seg og beholder hjørnene mellom dem, for eksempel for en bue på én side; {{ui:sketch.curveThroughPoints}} legger én kurve gjennom punktene uten hjørner igjen, for å glatte ut en taggete sporet kant. Klikk på et håndtak så lyser det opp: piltastene flytter det da ett trinn på rutenettet, og med [[Shift]] et større trinn, slik at du kan stille inn en kurve nøyaktig. {{ui:sketch.splitHandles}} i linjen deler håndtakene på et valgt kurvepunkt eller på flere valgte punkter og linjer samtidig i ett angretrinn uten å endre formen; skarpe hjørner uten håndtak og låste punkter hoppes over.
 
 Verdier kan også skrives inn. Et valgt punkt viser {{ui:sketch.selectionX}} og {{ui:sketch.selectionY}} på linjen: hvor det ligger, i mm fra skissens origo, der Y teller oppover. Klikk på et håndtak, så viser linjen {{ui:sketch.handleX}} og {{ui:sketch.handleY}} i stedet: hvor håndtaket ligger ut fra sitt eget punkt. På et jevnt punkt roterer det motsatte håndtaket med. Gi det tilsvarende håndtaket på den andre siden samme Y og X med motsatt fortegn, så blir kurven nøyaktig speilvendt; {{ui:sketch.mirror}} speiler en hel halvdel på én gang.
 
-For å rette inn to rette linjer velger du den som skal roteres og klikker på {{ui:sketch.makeParallel}} eller {{ui:sketch.makePerpendicular}} på linjen, og klikker deretter på den andre linjen. Den valgte linjen dreier seg rundt en av endene sine til den ligger parallelt med eller i rett vinkel på den andre, uansett vinkel, og beholder lengden sin; den andre linjen blir liggende der den er. Der de to linjene møtes i et hjørne, dreier den seg rundt det hjørnet. Det er et engangstrinn: ingenting forblir koblet sammen, så begge linjene kan flyttes etterpå.
+For å rette inn to rette linjer velger du den som skal roteres og klikker på {{ui:sketch.makeParallel}} eller {{ui:sketch.makePerpendicular}} på linjen, og klikker deretter på den andre linjen. Den valgte linjen dreier seg rundt en av endene sine til den ligger parallelt med eller i rett vinkel på den andre, uansett vinkel, og beholder lengden sin; den andre linjen blir liggende der den er. På en rett side av et lukket omriss dreier hele formen seg rundt den enden slik at formen bevares. Der de to linjene møtes i et hjørne, dreier den seg rundt det hjørnet. Det er et engangstrinn: ingenting forblir koblet sammen, så begge linjene kan flyttes etterpå.
 
 ![Undersiden av det L-formede omrisset bøyd til en kurve, med de to håndtakene i endene.](shot:sketch-curve)
 
@@ -252,7 +255,7 @@ En konstruksjonslinje hjelper deg med å plassere punkter uten å bli en del av 
 - En linje du allerede har tegnet, blir en konstruksjonslinje når du klikker på den og velger {{ui:sketch.makeConstruction}}. {{ui:sketch.makeSolid}} gjør den til en vanlig linje igjen.
 - Nye punkter fester seg der en konstruksjonslinje krysser en annen linje – en blå ring viser det – og til endene på konstruksjonslinjen. Slik plasserer du et hjørne på en midte, i en fast avstand fra en kant eller i et kryss, uten å regne.
 - Nye punkter fester seg også til midten av hver rette linje i skissen, til sentrum av hver sirkel og hvert avrundede hjørne, og til midten av sidene på et legeme som vises under. Et punkt som dras, ignorerer midten av sine egne linjer.
-- Et utvalg du drar, fester seg med midten: sentrum av en sirkel eller midten av et rektangel lander på endene, hjørnene og midtpunktene til de andre linjene, på sentrum av sirkler, der konstruksjonslinjer krysser, og på hjørnene til et legeme under; en blå ring viser hvor. En form som dras inn fra {{ui:sketch.addShape}}, lander også med midten sin på disse punktene. Hold inne [[Alt]] for bare å følge rutenettet.
+- Et utvalg du drar, fester seg med både midten og sine egne punkter: de lander på endene, hjørnene og midtpunktene til de andre linjene, på sentrum av sirkler og andre lukkede omriss, der konstruksjonslinjer krysser, og på hjørnene til et legeme under; en blå ring viser hvor. En form som plasseres eller dras inn fra {{ui:sketch.addShape}}, lander også med midten sin på disse punktene. Hold inne [[Alt]] for bare å følge rutenettet.
 - {{ui:sketch.fromMiddle}} i gruppen {{ui:sketch.group.draw}} tegner en linje fra midten: klikk på midten først, deretter enden, så går linjen like langt ut til den andre siden. Midten blir et eget punkt. Klikk på knappen igjen for å tegne vanlige linjer.
 - En konstruksjonslinje deler ikke omrisset der den krysser det. Ved rotasjon kan den også ligge til høyre for aksen.
 
@@ -270,7 +273,7 @@ Knappen med lagene på visningslinjen har tre tilstander: delene med alle kanten
 
 Med {{ui:inspector.editSketch}} kan du når som helst gå tilbake til skissen for å endre den. Et dobbeltklikk på legemet gjør det samme, som i Tinkercad (et låst legeme forblir lukket); valget {{ui:workspace.doubleClickOpensSketch}} i innstillingene slår av dette. Legemet bygges på nytt, med nye kanter. Avrundingene og fasene legges på nytt på kantene som ligger der de gamle lå, så lenge det nye legemet har like mange kanter som det gamle: et flyttet punkt eller en forlenget side. Med ett hjørne mer eller mindre utelates de, og meldingen sier hvor mange; en utholing, en forskyvning eller slettede flater forsvinner alltid. Angre henter alt tilbake. Et legeme du har rotert eller flyttet i 3D-editoren, åpnes der det står på platen, dreid slik du ser det der og på platens rutenett; bare et vippet eller speilet legeme åpner seg i sin egen ramme.
 
-En skisse med flere omriss gir ett legeme, og omriss som overlapper hverandre, smelter sammen i det. For å få hvert omriss for seg velger du legemet og klikker på {{ui:inspector.separateParts}}: hvert ytre omriss blir et eget legeme, med hullene som ligger inni det, og beholder legemets høyde, farge og plass. Hver del har sin egen skisse å redigere, med konstruksjonslinjene, slik at du kan heve eller senke delene én etter én og slå sammen eller skjære ut etterpå. Kantbehandlinger hindrer dette, og det samme gjør et legeme som er strukket i ettertid: det deles da opp som et nett.
+En skisse med flere omriss gir ett legeme, og omriss som overlapper hverandre, smelter sammen i det. For å få hvert omriss for seg velger du legemet og klikker på {{ui:inspector.separateParts}}: hvert ytre omriss blir et eget legeme, med hullene som ligger inni det, og beholder legemets høyde, farge og plass. Hver del har sin egen skisse å redigere, med konstruksjonslinjene, slik at du kan heve eller senke delene én etter én og slå sammen eller skjære ut etterpå. Kantbehandlinger hindrer dette: legemet deles da opp som et nett.
 
 **En annen type legeme fra den samme skissen:** merket øverst i skissen sier hva den blir: {{ui:sketch.modeBadgeExtrude}}, {{ui:sketch.modeBadgeRevolve}} eller {{ui:sketch.modeBadgeSweep}}. Klikk på det og velg en annen, også mens du redigerer et eksisterende legeme: en importert SVG, som kommer inn som ekstrudert, blir en vase eller en knott når du bytter den til {{ui:sketch.modeBadgeRevolve}}. Et omriss som når over aksen, flyttes mot venstre til høyre kant ligger på aksen, slik at det halve tverrsnittet av en SVG dreies rundt den rette siden sin; [[Ctrl]]+[[Z]] tar flyttingen tilbake. Når du fullfører, tar det nye legemet plassen, navnet og fargen til det gamle, med foten i samme høyde. Kantbehandlinger forsvinner, som ved enhver redigering av en skisse.
 

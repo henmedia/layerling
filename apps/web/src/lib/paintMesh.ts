@@ -45,6 +45,8 @@ export type PaintedMesh = {
   cut: boolean;
   /** Whether every stroke that needed a cut got one (true when none needed it): what a stroke laid on later carries on from. */
   cutOk?: boolean;
+  /** How many strokes were cut into the mesh by the kernel (not those that coloured whole faces instead). */
+  cuts?: number;
 };
 
 /** Faces turned away from a circle's normal by more than this many degrees stop it: the back of a thin wall, a side face it grazes. */
@@ -248,6 +250,8 @@ export function paintLassoStroke(shape: WorkplaneShape, view: PaintLassoView, ou
  * A body's strokes moved into the frame of another body standing where it stands: a group cut into one body
  * that is built again (its parts changed in an open group) has a frame of its own, standing on its new lowest
  * point. Each stroke goes through the world, as it lies on the old body now, and keeps the new body's size.
+ * The stretch the body had since a stroke was made is taken into its widths too, as paintMeshWithStrokes
+ * stretches the stroke's volume with the body: else a resized body built anew had its paint narrow again.
  */
 export function rebasePaintStrokes(strokes: readonly PaintStroke[], from: WorkplaneShape, to: WorkplaneShape): PaintStroke[] {
   const into = paintBodyMatrix(to).invert().multiply(paintBodyMatrix(from));
@@ -257,20 +261,108 @@ export function rebasePaintStrokes(strokes: readonly PaintStroke[], from: Workpl
     const point = (value: PaintVec3 | undefined) => (value ? new THREE.Vector3(...value).multiply(stretch).applyMatrix4(into).toArray() : undefined);
     const along = (value: PaintVec3 | undefined) => (value ? new THREE.Vector3(...value).multiply(stretch).transformDirection(into).toArray() : undefined);
     const normal = stroke.normal ? new THREE.Vector3(...stroke.normal).divide(stretch).transformDirection(into).toArray() : undefined;
+    // A lasso seen at a slant on a stretched body is seen along new directions that no longer stand square on each other.
+    const lasso = stretchedLassoFrame(stroke, stretch);
+    const turn = (value: THREE.Vector3) => value.clone().transformDirection(into).toArray();
     const moved = normalizePaintStroke({
       ...stroke,
+      ...stretchedPaintWidths(stroke, stretch),
       size: size3(to),
       point: point(stroke.point),
       normal,
       origin: point(stroke.origin),
-      right: along(stroke.right),
-      up: along(stroke.up),
-      forward: along(stroke.forward),
+      right: lasso ? turn(lasso.right) : along(stroke.right),
+      up: lasso ? turn(lasso.up) : along(stroke.up),
+      forward: lasso ? turn(lasso.forward) : along(stroke.forward),
+      ...(lasso ? { outline: lasso.outline } : {}),
       path: stroke.path?.map((entry) => point(entry)),
       normals: stroke.normals?.map((entry) => new THREE.Vector3(...entry).divide(stretch).transformDirection(into).toArray()),
     });
     return moved ? [moved] : [];
   });
+}
+
+/**
+ * A stroke's widths as the body's `stretch` draws them (its volume is stretched with the body, paintMeshWithStrokes),
+ * for a stroke that is to keep them with no stretch of its own: a band's height along its normal, a brush line's width
+ * across the line on the surface (brushWidthFactor); a lasso's outline goes with its view (stretchedLassoFrame). A circle's patch and a ball become an ellipse under a stretch that is not the same on every axis; they
+ * keep a round one of the same area on the surface. Nothing changes without a stretch.
+ */
+function stretchedPaintWidths(stroke: PaintStroke, stretch: THREE.Vector3): Partial<PaintStroke> {
+  if (Math.abs(stretch.x - 1) < 1e-9 && Math.abs(stretch.y - 1) < 1e-9 && Math.abs(stretch.z - 1) < 1e-9) return {};
+  // A unit normal's surface is stretched in area by det(S)·|S⁻¹n|; a round patch on it keeps that area.
+  const surface = (value: PaintVec3) => Math.sqrt(stretch.x * stretch.y * stretch.z * new THREE.Vector3(...value).normalize().divide(stretch).length());
+  if (stroke.mode === "height" && stroke.normal && stroke.band !== undefined) {
+    // The slab between two planes across n stands 1/|S⁻¹n| times as far apart once stretched.
+    return { band: stroke.band / new THREE.Vector3(...stroke.normal).normalize().divide(stretch).length() };
+  }
+  if (stroke.mode === "circle" && stroke.normal && stroke.diameter !== undefined) return { diameter: stroke.diameter * surface(stroke.normal) };
+  if (stroke.mode === "brush" && stroke.path?.length) {
+    const path = stroke.path.map((entry) => new THREE.Vector3(...entry));
+    const tangent = new THREE.Vector3();
+    const factors = path.map((_, index) => {
+      const normal = stroke.normals?.[index];
+      if (!normal) return Math.cbrt(stretch.x * stretch.y * stretch.z);
+      tangent.subVectors(path[Math.min(index + 1, path.length - 1)], path[Math.max(index - 1, 0)]);
+      return brushWidthFactor(new THREE.Vector3(...normal), tangent, stretch) ?? surface(normal);
+    });
+    const widths = path.map((_, index) => brushDiameter(stroke, index) * factors[index]);
+    const mean = factors.reduce((sum, factor) => sum + factor, 0) / factors.length;
+    const even = factors.every((factor) => Math.abs(factor - factors[0]) < 1e-6);
+    return {
+      diameter: (stroke.diameter ?? 0) * (even ? factors[0] : mean),
+      ...(stroke.diameters || !even ? { diameters: widths } : {}),
+    };
+  }
+  return {};
+}
+
+/**
+ * How much wider a brush line is across itself once its body is stretched, at a point with this surface normal where
+ * the line runs along `tangent` (both in the stroke's frame). The width w = n × t lies on the surface across the line;
+ * stretched, S·w no longer stands square on the stretched line S·t, and the line is as wide as the part of S·w across
+ * it: |S·t × S·w| / |S·t|. Null where the line runs nowhere on the surface (a single point, or straight along n).
+ */
+export function brushWidthFactor(normal: THREE.Vector3, tangent: THREE.Vector3, stretch: THREE.Vector3): number | null {
+  const n = normal.clone().normalize();
+  const along = tangent.clone().addScaledVector(n, -tangent.dot(n));
+  if (n.lengthSq() < 1e-12 || along.lengthSq() < 1e-12) return null;
+  along.normalize();
+  const width = n.clone().cross(along);
+  const line = along.multiply(stretch);
+  return line.clone().cross(width.multiply(stretch)).length() / line.length();
+}
+
+/**
+ * A lasso's view of its body once the body is `stretch`ed, for a stroke that is to paint the same with no stretch of
+ * its own: the stretch tilts the view's right, up and forward away from square, so a new square frame is built round
+ * the stretched line of sight, and each corner of the outline is taken where its line of sight (stretched with the
+ * body) crosses that frame's plane (1 mm in front of the eye in perspective; straight along the line of sight
+ * otherwise). Directions in the stretched frame, of length 1. Null without a stretch or for no lasso.
+ */
+export function stretchedLassoFrame(stroke: PaintStroke, stretch: THREE.Vector3) {
+  if (stroke.mode !== "lasso" || !stroke.outline || !stroke.right || !stroke.up || !stroke.forward) return null;
+  if (Math.abs(stretch.x - 1) < 1e-9 && Math.abs(stretch.y - 1) < 1e-9 && Math.abs(stretch.z - 1) < 1e-9) return null;
+  const right = new THREE.Vector3(...stroke.right).normalize().multiply(stretch);
+  const up = new THREE.Vector3(...stroke.up).normalize().multiply(stretch);
+  const look = new THREE.Vector3(...stroke.forward).normalize().multiply(stretch);
+  const forward = look.clone().normalize();
+  // Square again round the line of sight, turned as the old right and up were.
+  const across = right.clone().addScaledVector(forward, -right.dot(forward)).normalize();
+  const high = up.clone().addScaledVector(forward, -up.dot(forward)).addScaledVector(across, -up.dot(across)).normalize();
+  const ray = new THREE.Vector3();
+  const outline: Array<[number, number]> = [];
+  for (const [x, y] of stroke.outline) {
+    ray.copy(right).multiplyScalar(x).addScaledVector(up, y);
+    if (stroke.perspective) {
+      ray.add(look);
+      const depth = ray.dot(forward);
+      if (depth <= 1e-9) return null;
+      ray.divideScalar(depth);
+    }
+    outline.push([ray.dot(across), ray.dot(high)]);
+  }
+  return { right: across, up: high, forward, outline };
 }
 
 /** Whether every edge of the faces is used once each way: a closed mesh, turned consistently. */
@@ -1224,6 +1316,7 @@ export function paintMeshWithStrokes(runtime: ManifoldToplevel | null, source: M
   // Whether the mesh is closed as it is now: a cut leaves it closed, or it is not taken.
   const closed = shared.closed;
   let cut = canCut;
+  let cuts = 0;
   let skipped = 0;
   const reachFor = (box: THREE.Box3) => PAINT_SEED_REACH + PAINT_SEED_SHARE * box.getSize(new THREE.Vector3()).length();
   for (const stroke of strokes) {
@@ -1274,6 +1367,7 @@ export function paintMeshWithStrokes(runtime: ManifoldToplevel | null, source: M
             if (result) {
               mesh = result.mesh;
               inside = result.inside;
+              cuts += 1;
             }
           }
         } catch {
@@ -1349,7 +1443,7 @@ export function paintMeshWithStrokes(runtime: ManifoldToplevel | null, source: M
   // No stroke cut the mesh: it is as closeSeams left it. When that is a closed one, closeSeams would leave it as it is the
   // next time too - every corner is alone on its place of the grid and in use, no face has shrunk to a line, no edge is open.
   if (mesh.positions === shared.positions && shared.closed && faces.every(([a, b, c]) => a !== b && b !== c && c !== a)) sharedMeshes.set(vertices, faces);
-  return { vertices, faces, colors: mesh.colors, skipped, cut: cut && strokes.some((stroke) => stroke.mode !== "fill" && stroke.mode !== "gaps"), cutOk: cut || !strokes.some((stroke) => stroke.mode !== "fill" && stroke.mode !== "gaps") };
+  return { vertices, faces, colors: mesh.colors, skipped, cuts, cut: cut && strokes.some((stroke) => stroke.mode !== "fill" && stroke.mode !== "gaps"), cutOk: cut || !strokes.some((stroke) => stroke.mode !== "fill" && stroke.mode !== "gaps") };
 }
 
 const MAX_PAINTED_MESHES = 16;
@@ -1397,6 +1491,7 @@ export function paintedBodyMesh(shape: WorkplaneShape): PaintedMesh | null {
     painted = {
       ...added,
       skipped: earlier.painted.skipped + added.skipped,
+      cuts: (earlier.painted.cuts ?? 0) + (added.cuts ?? 0),
       cutOk,
       cut: cutOk && strokes.some((stroke) => stroke.mode !== "fill" && stroke.mode !== "gaps"),
     };
@@ -1434,6 +1529,77 @@ export function paintedWorldMesh(shape: WorkplaneShape): { mesh: MeshData; faceC
   const faceColors = painted.colors.map((color) => color ?? shape.color);
   paintedExportColors.set(mesh, faceColors);
   return { mesh, faceColors };
+}
+
+/**
+ * Another mesh cut along a painted body's strokes, as the body's own mesh is (paintMeshWithStrokes): a group showing
+ * its parts' colours goes into a file as one mesh, and a patch of a part's paint smaller than one of its faces has no
+ * faces of its own to take the paint's colour unless the strokes are cut into it too. `placement` takes the body's
+ * place (where meshForShape stands it) to where `mesh` lies. Only the cuts are kept: which colour each face takes is
+ * for the part it belongs to to say (multicolorExportSolids). Null when no stroke cuts anything.
+ */
+export function cutMeshAlongPaint(runtime: ManifoldToplevel, mesh: MeshData, shape: WorkplaneShape, placement: THREE.Matrix4): MeshData | null {
+  if (!shape.paint?.length || !canPaintShape(shape) || !shape.paint.some((stroke) => stroke.mode !== "fill" && stroke.mode !== "gaps")) return null;
+  const toWorld = placement.clone().multiply(paintBodyMatrix(shape));
+  const determinant = toWorld.determinant();
+  if (!Number.isFinite(determinant) || Math.abs(determinant) < 1e-12) return null;
+  // Mirrored on the way, the faces are turned back so the kernel takes the mesh as a solid.
+  const turn = (faces: readonly (readonly [number, number, number])[]) => faces.map(([a, b, c]) => (determinant < 0 ? [a, c, b] : [a, b, c]) as [number, number, number]);
+  const toBody = toWorld.clone().invert();
+  const point = new THREE.Vector3();
+  const local: MeshData = {
+    name: mesh.name,
+    vertices: mesh.vertices.map(([x, y, z]) => point.set(x, y, z).applyMatrix4(toBody).toArray() as Vec3),
+    faces: turn(mesh.faces as Array<[number, number, number]>),
+  };
+  const strokes = shape.paint;
+  const cut = (part: MeshData) => {
+    const painted = paintMeshWithStrokes(runtime, part, strokes, size3(shape));
+    // Only a stroke the kernel cut in counts: closeSeams alone (shrunk faces dropped) changes the count of faces too, and
+    // a mesh it tidied without a cut is no reason to skip the part's own faces (Antigravity round 29).
+    return painted.faces.length && (painted.cuts ?? 0) > 0 ? painted : null;
+  };
+  const placedBack = (cutMesh: { vertices: Vec3[]; faces: [number, number, number][] }): MeshData => ({
+    name: mesh.name,
+    vertices: cutMesh.vertices.map(([x, y, z]) => point.set(x, y, z).applyMatrix4(toWorld).toArray() as Vec3),
+    faces: turn(cutMesh.faces),
+  });
+  const whole = cut(local);
+  if (whole) return placedBack(whole);
+  // A group of parts laid side by side is no closed mesh as a whole (where two parts touch, faces lie on each other):
+  // the faces of the painted part's own (each a hair inside it) are cut on their own, the rest stays as it is.
+  const own = facesInsideBody(local, paintBaseMesh(shape));
+  if (own.length < 4 || own.length === local.faces.length) return null;
+  const ownFaces = new Set(own);
+  const part = cut({ name: local.name, vertices: local.vertices, faces: own.map((face) => local.faces[face]) });
+  if (!part) return null;
+  const base = part.vertices.length;
+  return placedBack({
+    vertices: [...part.vertices, ...local.vertices],
+    faces: [...part.faces, ...local.faces.filter((_, face) => !ownFaces.has(face)).map(([a, b, c]) => [a + base, b + base, c + base] as [number, number, number])],
+  });
+}
+
+/** The faces of a mesh whose middle, a hair inside the face, lies inside a closed body (counted along a slanted ray). */
+function facesInsideBody(mesh: MeshData, body: MeshData): number[] {
+  const positions = new Float32Array(body.vertices.length * 3);
+  body.vertices.forEach(([x, y, z], index) => positions.set([x, y, z], index * 3));
+  const geometry = new THREE.BufferGeometry();
+  geometry.setAttribute("position", new THREE.BufferAttribute(positions, 3));
+  geometry.setIndex(body.faces.flat());
+  const bvh = new MeshBVH(geometry);
+  const ray = new THREE.Ray(new THREE.Vector3(), new THREE.Vector3(0.5773, 0.5774, 0.5775).normalize());
+  const triangle = new THREE.Triangle();
+  const normal = new THREE.Vector3();
+  const inside: number[] = [];
+  mesh.faces.forEach(([a, b, c], face) => {
+    triangle.set(new THREE.Vector3(...mesh.vertices[a]), new THREE.Vector3(...mesh.vertices[b]), new THREE.Vector3(...mesh.vertices[c]));
+    if (triangle.getArea() < 1e-12) return;
+    triangle.getMidpoint(ray.origin).addScaledVector(triangle.getNormal(normal), -0.02);
+    if (bvh.raycast(ray, THREE.DoubleSide).length % 2 === 1) inside.push(face);
+  });
+  geometry.dispose();
+  return inside;
 }
 
 /** Faces this close to a painted face (mm) and turned the same way take its colour when a cut or a join made the mesh anew. */

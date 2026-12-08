@@ -156,7 +156,8 @@ export function mirrorSketchSelection(
 
   const mirrored: SketchPoint[] = copied.points
     .filter((point) => !onAxis(point.id))
-    .map((point) => {
+    .map(({ locked: _locked, ...point }) => {
+      // The mirror image is a new outline, free to move: the lock stays with the original (Antigravity round 26).
       // In a piece laid the other way round every curve starts where it ended, so the two handles change places.
       const swapped = reversedPointIds.has(point.id);
       const handleIn = swapped ? point.handleOut : point.handleIn;

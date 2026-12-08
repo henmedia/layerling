@@ -1333,7 +1333,9 @@ export async function buildGuide({ log = console.log } = {}) {
     result.pages.unshift({ path: indexPath, alternates: indexAlternates });
   }
 
-  const urls = [{ path: "/", alternates: {} }, ...result.pages];
+  // The support and logo pages are indexed and linked from every guide; each is one page that picks its language
+  // itself (?lang= only chooses it), so each goes in once.
+  const urls = [{ path: "/", alternates: {} }, { path: "/support.html", alternates: {} }, { path: "/logos.html", alternates: {} }, ...result.pages];
   const entry = ({ path, alternates }) => {
     const links = Object.entries(withDefaultLanguage(alternates)).map(([code, href]) => `\n    <xhtml:link rel="alternate" hreflang="${code}" href="${SITE}${href}"/>`).join("");
     return `  <url>\n    <loc>${SITE}${path}</loc>${links}\n  </url>`;

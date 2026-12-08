@@ -1,6 +1,7 @@
 import * as THREE from "three";
 import { cadBrepTransformForShape, cadTransformFromMatrix, cadTransformToMatrix } from "@/lib/cadBakeMetadata";
 import { quaternionForShape } from "@/lib/geometryRotation";
+import { heightPatchKeepingBase } from "@/lib/rotationPivot";
 import {
   placementPatchForNewShape,
   placementWorkplanePoint,
@@ -24,13 +25,39 @@ export function placeSketchShape(
   });
 }
 
-/** A rebuilt sketch body put where the body it replaces stands, turned and mirrored as that one. */
+/**
+ * Where a body rebuilt at another height stands so that its base stays where the old one's was. A body turns about its
+ * middle, so on a tilted one (a sketch on a side wall) the same x, z and elevation would slide the base along the body's
+ * own up axis by half the change (Antigravity round 27): the middle is moved along that axis instead, as the height
+ * slider does (heightPatchKeepingBase). An upright body, one only turned about the vertical, and a revolve, whose edit
+ * puts its axis back itself, keep x, z and elevation as they are.
+ */
+export function placeKeepingSketchBase(existing: WorkplaneShape, height: number): { x: number; z: number; elevation: number } {
+  if (existing.sketchRevolve || existing.sketchOperation === "revolve") return { x: existing.x, z: existing.z, elevation: existing.elevation ?? 0 };
+  return placeKeepingBase(existing, height);
+}
+
+/**
+ * placeKeepingSketchBase for any body, a revolve included: the middle of its base - the foot its sketch's workplane lies
+ * on, for an extrusion, a sweep and a revolve alike - stays where it was at the new height.
+ */
+export function placeKeepingBase(existing: WorkplaneShape, height: number): { x: number; z: number; elevation: number } {
+  const kept = { x: existing.x, z: existing.z, elevation: existing.elevation ?? 0 };
+  if (!Number.isFinite(height) || Math.abs(height - existing.height) < 1e-9) return kept;
+  const up = new THREE.Vector3(0, 1, 0).applyQuaternion(quaternionForShape(existing));
+  if (Math.abs(up.y - 1) < 1e-9) return kept;
+  const patch = heightPatchKeepingBase(existing, { height });
+  return typeof patch.x === "number" && typeof patch.z === "number" && typeof patch.elevation === "number"
+    ? { x: patch.x, z: patch.z, elevation: patch.elevation }
+    : kept;
+}
+
+/** A rebuilt sketch body put where the body it replaces stands, turned and mirrored as that one, its base kept. */
 export function placedLikeExisting(shape: WorkplaneShape, existing: WorkplaneShape) {
+  const revolve = shape.sketchRevolve || shape.sketchOperation === "revolve";
   return canonicalizeShape({
     ...shape,
-    x: existing.x,
-    z: existing.z,
-    elevation: existing.elevation ?? 0,
+    ...(revolve ? { x: existing.x, z: existing.z, elevation: existing.elevation ?? 0 } : placeKeepingSketchBase(existing, shape.height)),
     rotation: existing.rotation,
     rotationX: existing.rotationX ?? 0,
     rotationZ: existing.rotationZ ?? 0,
@@ -74,7 +101,7 @@ export function sketchBodyAnchor(shape: WorkplaneShape): SketchAnchor {
  */
 export function movedWithEditedOutline(
   placed: WorkplaneShape,
-  existing: WorkplaneShape,
+  _existing: WorkplaneShape,
   before: SketchAnchor,
   after: SketchAnchor,
   axes: { x: readonly [number, number, number]; z: readonly [number, number, number] },
@@ -82,11 +109,13 @@ export function movedWithEditedOutline(
   const dx = after.x - before.x;
   const dz = after.z - before.z;
   if (Math.abs(dx) < 1e-9 && Math.abs(dz) < 1e-9) return placed;
+  // From where `placed` stands, not `existing`: placedLikeExisting put it there with the base kept when the height
+  // changed (Antigravity round 27); at the same height the two stand alike.
   return canonicalizeShape({
     ...placed,
-    x: existing.x + axes.x[0] * dx + axes.z[0] * dz,
-    z: existing.z + axes.x[2] * dx + axes.z[2] * dz,
-    elevation: (existing.elevation ?? 0) + axes.x[1] * dx + axes.z[1] * dz,
+    x: placed.x + axes.x[0] * dx + axes.z[0] * dz,
+    z: placed.z + axes.x[2] * dx + axes.z[2] * dz,
+    elevation: (placed.elevation ?? 0) + axes.x[1] * dx + axes.z[1] * dz,
   });
 }
 

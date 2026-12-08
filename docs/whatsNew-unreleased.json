@@ -182,6 +182,66 @@
   },
   {
     "topic": {
+      "de": "Formen und Werkzeuge",
+      "en": "Shapes and tools",
+      "ar": "الأشكال والأدوات"
+    },
+    "title": {
+      "de": "Vase: warum ein Ablaufloch fehlt",
+      "en": "Vase: why a drain hole is missing",
+      "ar": "المزهرية: لماذا ينقص ثقب تصريف"
+    },
+    "body": {
+      "de": "Passen Ablauflöcher nicht in den Boden, steht der Grund jetzt gleich unter den Feldern der Löcher. Auch bei Beinen und Fußmulden sagt ein Hinweis, was los ist.",
+      "en": "When drain holes do not fit the bottom, the reason now stands right under the hole settings. Legs and foot recesses explain themselves too.",
+      "ar": "عندما لا تتسع القاعدة لثقوب التصريف يظهر السبب الآن مباشرة تحت إعدادات الثقوب، وتوضح تلميحات أمر الأرجل وتجاويف القدم أيضًا."
+    },
+    "guide": {
+      "section": "vase"
+    }
+  },
+  {
+    "topic": {
+      "de": "Formen und Werkzeuge",
+      "en": "Shapes and tools",
+      "ar": "الأشكال والأدوات"
+    },
+    "title": {
+      "de": "Oberfläche: gleichmäßig über die Kugel",
+      "en": "Surface texture: evenly spread over a ball",
+      "ar": "ملمس السطح: توزيع متساوٍ على الكرة"
+    },
+    "body": {
+      "de": "Neu neben „Um eine Achse“, „Rundum“ und „Flach, entlang der Achse“: „Gleichmäßig verteilt“. Waben, Noppen, Zellen, Hammerschlag und Topografie werden auf einer Kugel oben nicht mehr zusammengedrückt, sondern sind so groß wie in der Mitte. Mit „Oben glatt bis“ auf 0 reicht das Muster bis ganz nach oben.",
+      "en": "New beside \"Around an axis\", \"All round\" and \"Flat, along the axis\": \"Evenly spread\". Honeycomb, bumps, cells, hammered and topographic are no longer squeezed at the top of a ball but are as large there as round the middle. With \"Top smooth to\" at 0 the pattern reaches the very top.",
+      "ar": "خيار جديد بجانب «حول محور» و«من كل الجهات» و«مسطح، على طول المحور»: «موزّع بالتساوي». لم تعد نقوش خلايا النحل والنتوءات والخلايا والمطروق والطبوغرافي تنضغط أعلى الكرة، بل تبدو هناك بالحجم نفسه كما في الوسط. وعند ضبط «القمة ملساء حتى» على 0 يصل النقش إلى القمة تمامًا."
+    },
+    "guide": {
+      "section": "surfaceTexture"
+    }
+  },
+  {
+    "topic": {
+      "de": "Formen und Werkzeuge",
+      "en": "Shapes and tools",
+      "ar": "الأشكال والأدوات"
+    },
+    "title": {
+      "de": "Oberfläche mit Alt+X entfernen",
+      "en": "Remove a texture with Alt+X",
+      "ar": "أزل النسيج بـ Alt+X"
+    },
+    "body": {
+      "de": "Neben Kopieren und Einfügen steht im Rechtsklickmenü jetzt „Oberfläche entfernen“, auch für mehrere Körper auf einmal.",
+      "en": "Beside copy and paste, the right-click menu now has Remove texture, for several bodies at once too.",
+      "ar": "إلى جانب النسخ واللصق أصبح في قائمة النقر الأيمن خيار إزالة النسيج، ولعدة أجسام دفعة واحدة أيضًا."
+    },
+    "guide": {
+      "section": "surfaceTexture"
+    }
+  },
+  {
+    "topic": {
       "de": "Wall-System",
       "en": "Wall-System",
       "ar": "Wall-System"
@@ -222,6 +282,26 @@
   },
   {
     "topic": {
+      "de": "Wall-System",
+      "en": "Wall-System",
+      "ar": "Wall-System"
+    },
+    "title": {
+      "de": "T-Clips fürs Nordic Board",
+      "en": "T-Clips for the Nordic Board",
+      "ar": "مشابك T للوح Nordic"
+    },
+    "body": {
+      "de": "Neu sind der T-Clip und sein Sitz: Teile ohne Haken drucken, den Clip durchstecken, eine Vierteldrehung, fertig. Auch bündig.",
+      "en": "New are the T-Clip and its seat: print parts without hooks, push the clip through and give it a quarter turn. A flush kind too.",
+      "ar": "الجديد مشبك T ومقعده: اطبع القطع بلا خطافات، وأدخل المشبك ثم لفه ربع دورة. ويوجد نوع مستوٍ أيضًا."
+    },
+    "guide": {
+      "section": "skadis"
+    }
+  },
+  {
+    "topic": {
       "de": "Skizzen",
       "en": "Sketches",
       "ar": "الرسومات التخطيطية"
@@ -238,6 +318,46 @@
     },
     "guide": {
       "section": "sketchCorners"
+    }
+  },
+  {
+    "topic": {
+      "de": "Skizzen",
+      "en": "Sketches",
+      "ar": "الرسومات التخطيطية"
+    },
+    "title": {
+      "de": "Skizze: getrennte Bézier-Griffe direkt beim Zeichnen und für mehrere Punkte",
+      "en": "Sketch: split Bezier handles while drawing and for several points",
+      "ar": "الرسم التخطيطي: فصل مقابض بيزييه أثناء الرسم ولعدة نقاط"
+    },
+    "body": {
+      "de": "Der neue Schalter „Bézier-Griffe trennen“ in der Zeichengruppe setzt neue gezogene Bézier-Punkte gleich mit unabhängigen Griffen – beim Ziehen symmetrisch wie gewohnt, danach lässt sich jede Seite für sich verstellen. Der Schalter bleibt gemerkt. Außerdem trennt „Getrennt“ in der Auswahlleiste jetzt auch die Griffe mehrerer ausgewählter Punkte oder Linien in einem Schritt, ohne die Form zu ändern.",
+      "en": "The new \"Split Bezier handles\" toggle in the Draw group starts new dragged Bezier points with independent handles right away — pulled symmetrically as you drag, then adjustable on each side on its own, and remembered across sessions. \"Split\" in the selection bar now also splits the handles of several selected points or lines at once in one undo step without changing the shape.",
+      "ar": "يضع المفتاح الجديد «فصل مقابض بيزييه» في مجموعة الرسم نقاط بيزييه الجديدة المسحوبة بمقابض مستقلة فورًا — تمتد بتماثل أثناء السحب ثم يُعدَّل كل جانب على حدة، ويتذكر المحرر هذا الإعداد. كما يفصل زر «مفصول» في شريط التحديد الآن مقابض عدة نقاط أو خطوط محددة دفعة واحدة في خطوة تراجع واحدة دون تغيير الشكل."
+    },
+    "guide": {
+      "section": "sketchCurve"
+    }
+  },
+  {
+    "topic": {
+      "de": "Skizzen",
+      "en": "Sketches",
+      "ar": "الرسوم التخطيطية"
+    },
+    "title": {
+      "de": "Skizze: verhält sich wie die 3D-Ansicht",
+      "en": "Sketch: behaves like the 3D view",
+      "ar": "الرسم التخطيطي: يتصرف مثل العرض ثلاثي الأبعاد"
+    },
+    "body": {
+      "de": "Formen aus dem Formen-Menü folgen bei eingeschaltetem Ablegen per Klick dem Zeiger als Vorschau und bleiben nach dem Einfügen ausgewählt. Alt beim Ziehen eines Griffs skaliert symmetrisch um die Mitte, Shift-Klick in eine geschlossene Form oder ein Shift-Auswahlrahmen ergänzt die Auswahl, beim Verschieben rasten auch die eigenen Punkte und die Mitten anderer geschlossener Formen ein, und Parallel/Rechtwinklig dreht eine geschlossene Form im Ganzen.",
+      "en": "Shapes from the Shapes menu follow the pointer as a preview when click-to-place (Cruise) is on and stay selected after being added. Holding Alt while dragging a handle resizes about the centre, Shift-click inside a closed shape or a Shift-drag box adds to the selection, moving a selection snaps its own points and other closed shapes' centres too, and Make parallel / perpendicular rotates a closed shape as a whole.",
+      "ar": "تتبع الأشكال من قائمة الأشكال المؤشر كمعاينة عند تفعيل الوضع بالنقر وتبقى محددة بعد إضافتها. يؤدي الضغط على Alt أثناء سحب المقبض إلى تغيير الحجم حول المركز، ويضيف النقر مع Shift داخل شكل مغلق أو مربع التحديد مع Shift إلى التحديد، كما يلتقط التحريك نقاط الشكل نفسه ومراكز الأشكال المغلقة الأخرى، وتدير أداتا التوازي والتعامد الشكل المغلق بالكامل."
+    },
+    "guide": {
+      "chapter": "sketches"
     }
   },
   {

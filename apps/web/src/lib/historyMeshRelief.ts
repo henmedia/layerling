@@ -237,6 +237,11 @@ function largeMeshes(shapes: readonly WorkplaneShape[]): Mesh[] {
     const mesh = shape.importedMesh;
     if (mesh && !states.has(mesh) && Array.isArray(mesh.positions) && mesh.positions.length >= HISTORY_RELIEF_MIN_NUMBERS) found.add(mesh);
     shape.groupedShapes?.forEach(visit);
+    // A textured or rounded body keeps the mesh it had before in its edge history: that mesh is still held too
+    // (Antigravity round 29), and a stand-in for it in an older step would sit beside it instead of letting it go.
+    shape.edgeTreatmentHistory?.forEach((entry) => {
+      if (entry?.before) visit(entry.before);
+    });
   };
   shapes.forEach(visit);
   const list = [...found];
@@ -254,6 +259,15 @@ function withStandIns(shape: WorkplaneShape, leaving: ReadonlySet<Mesh>, adoptMe
   if (shape.groupedShapes?.length) {
     const parts = shape.groupedShapes.map((part) => withStandIns(part, leaving, adoptMesh));
     if (parts.some((part, index) => part !== shape.groupedShapes?.[index])) next = { ...next, groupedShapes: parts };
+  }
+  const history = shape.edgeTreatmentHistory;
+  if (history?.length) {
+    const entries = history.map((entry) => {
+      if (!entry?.before) return entry;
+      const before = withStandIns(entry.before, leaving, adoptMesh);
+      return before === entry.before ? entry : { ...entry, before };
+    });
+    if (entries.some((entry, index) => entry !== history[index])) next = { ...next, edgeTreatmentHistory: entries };
   }
   return next;
 }
@@ -327,6 +341,15 @@ function withPlainMeshes(shape: WorkplaneShape, adoptMesh: (from: Mesh, to: Mesh
   if (shape.groupedShapes?.length) {
     const parts = shape.groupedShapes.map((part) => withPlainMeshes(part, adoptMesh));
     if (parts.some((part, index) => part !== shape.groupedShapes?.[index])) next = { ...next, groupedShapes: parts };
+  }
+  const history = shape.edgeTreatmentHistory;
+  if (history?.length) {
+    const entries = history.map((entry) => {
+      if (!entry?.before) return entry;
+      const before = withPlainMeshes(entry.before, adoptMesh);
+      return before === entry.before ? entry : { ...entry, before };
+    });
+    if (entries.some((entry, index) => entry !== history[index])) next = { ...next, edgeTreatmentHistory: entries };
   }
   return next;
 }

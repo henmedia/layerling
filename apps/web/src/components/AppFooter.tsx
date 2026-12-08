@@ -265,6 +265,9 @@ export function AppFooter({
             ...legalLinks(language).map((link) => (
               <a key={link.href} href={link.href}>{link.label}</a>
             )),
+            <a key="logos" href={`/logos.html?lang=${encodeURIComponent(language)}`}>
+              Logos
+            </a>,
             <span key="trademark">{t("footer.trademark")}</span>,
           ])}
         </p>

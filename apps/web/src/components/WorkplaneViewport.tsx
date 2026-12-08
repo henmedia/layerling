@@ -80,7 +80,8 @@ import { EDGE_ON_WORKPLANE_SINE, edgeOnWorkplanePoint, horizontalPlacementWorkpl
 import { capturePointer } from "@/lib/pointerCapture";
 import { useMiddleClick } from "@/lib/middleClick";
 import { printerPresetById } from "@/lib/printBed";
-import { clampToPlates, isPointOnAnyPlate, plateCount, plateName, platesBounds, platesExtentX, platesExtentZ } from "@/lib/buildPlates";
+import { clampToPlates, isPointOnAnyPlate, plateCount, plateName, platesBounds, platesExtentX, platesExtentZ, type PlateWorkspace } from "@/lib/buildPlates";
+import { originDimensionOrigin, workplaneSnapCenters } from "@/lib/plateOrigins";
 import { GuideHelpLink } from "@/components/GuideHelpLink";
 import { heightWithFaceOnGrid, liftDeltaOnGrid, liftGeometryForFrame, type SelectionFrame } from "@/lib/liftGeometry";
 import { slideAxisForHandle, slideAxisVector } from "@/lib/slideArrows";
@@ -105,7 +106,7 @@ import { TouchMultiSelectButton } from "@/components/workplane/TouchMultiSelectB
 import { showsTouchMultiSelect } from "@/lib/touchMultiSelect";
 import { cornerRadiusDragPatch, endRadiusDragPatch } from "@/lib/roundedBoxGeometry";
 import { narrowCrossWidth, narrowEndWidth, normalizeSlopeSide, SLOPE_MIN_END, slopeAlongWidth, slopeEndHeight } from "@/lib/slopeAlong";
-import { TransformOverlay, continuousSnappedWheelRotation, rotationNeedleAngle, getElevationMeasureKey, measureKeyForHandle, ROTATION_WHEEL_SHIFT_SNAP_DEGREES, ROTATION_WHEEL_SNAP_DEGREES, snappedRotationDelta, snappedWheelRotation, type DimensionMark, type EditingCorner, type EditingDimension, type EditingRotation, type PinnedRotationWheelView, type RotationAxis, type RotationPlaneView, type RotationReadout, type TransformHandleKind, type TransformOverlayState } from "@/components/workplane/TransformOverlay";
+import { TransformOverlay, pointerOwnsDrag, useHeldPointers, continuousSnappedWheelRotation, rotationNeedleAngle, getElevationMeasureKey, measureKeyForHandle, ROTATION_WHEEL_SHIFT_SNAP_DEGREES, ROTATION_WHEEL_SNAP_DEGREES, snappedRotationDelta, snappedWheelRotation, type DimensionMark, type EditingCorner, type EditingDimension, type EditingRotation, type PinnedRotationWheelView, type RotationAxis, type RotationPlaneView, type RotationReadout, type TransformHandleKind, type TransformOverlayState } from "@/components/workplane/TransformOverlay";
 import { type AlignAxes, type FrameCuboid } from "@/lib/alignFrame";
 import type { AlignAxis, AlignHandleStatus, AlignSpread, AlignTarget, GridSize, MeasurementAccuracy, ShapeAsset, WorkplaneNote, WorkplaneNoteAnchor, WorkplaneShape, WorkplaneWorkspaceSettings } from "@/types/layerling";
 import { referencePoints } from "@/lib/workplaneNotes";
@@ -1171,6 +1172,7 @@ function syncOriginDimensionOverlay(
   state: ThreeState | null,
   shapes: WorkplaneShape[] | null,
   workplane: PlacementWorkplane,
+  workspace: PlateWorkspace,
   accuracy: MeasurementAccuracy,
   theme: ResolvedAppTheme,
   overlayRef: MutableRefObject<OriginDimensionOverlayData | null>,
@@ -1179,7 +1181,8 @@ function syncOriginDimensionOverlay(
   if (!state) {
     return;
   }
-  const frame = shapes?.length ? originFrameForShapes(shapes, workplane, accuracy) : null;
+  // On the plain plate a body measures to the middle of its own build plate, not across the gap to the first (round 27).
+  const frame = shapes?.length ? originFrameForShapes(shapes, { ...workplane, origin: originDimensionOrigin(workspace, workplane, shapes) }, accuracy) : null;
   syncOriginDimensionWorldLines(state, frame, theme);
   const rect = state.renderer.domElement.getBoundingClientRect();
   const next = frame && (frame.distanceX !== null || frame.distanceZ !== null)
@@ -1350,13 +1353,13 @@ function isWorldHorizontalWorkplane(workplane: PlacementWorkplane) {
 /**
  * What a moved selection snaps to: every other body that shows, the reference points while the notes
  * show, and the middle of the workplane, so a part can be put in its centre along X, Y or both (Discussion #1266).
+ * On the plain plate that is the middle of every build plate, not only the first (Antigravity, round 27).
  */
-function moveSnapTargets(shapes: WorkplaneShape[], moved: Set<string>, points: Array<{ x: number; z: number }>, workplane: PlacementWorkplane): SnapBox[] {
+function moveSnapTargets(shapes: WorkplaneShape[], moved: Set<string>, points: Array<{ x: number; z: number }>, workplane: PlacementWorkplane, workspace: PlateWorkspace): SnapBox[] {
   return [
     ...shapes.filter((entry) => !moved.has(entry.id) && !entry.hidden).map(worldSnapBox),
     // A reference point is a box with no size: its edges and centre are one line.
-    ...points.map((point) => ({ minX: point.x, maxX: point.x, minZ: point.z, maxZ: point.z })),
-    { minX: workplane.origin.x, maxX: workplane.origin.x, minZ: workplane.origin.z, maxZ: workplane.origin.z },
+    ...[...points, ...workplaneSnapCenters(workspace, workplane)].map((point) => ({ minX: point.x, maxX: point.x, minZ: point.z, maxZ: point.z })),
   ];
 }
 
@@ -1385,12 +1388,13 @@ function resizeSnapForHandle(
   moved: Set<string>,
   points: Array<{ x: number; z: number }>,
   workplane: PlacementWorkplane,
+  workspace: PlateWorkspace,
 ): TransformDragState["resizeSnap"] {
   if (!isWorldHorizontalWorkplane(workplane) || (!signs.x && !signs.z)) return undefined;
   if (Math.abs(frame.yAxis.y) < 1 - 1e-6) return undefined;
   const single = signs.x && signs.z && moved.size === 1 ? shapes.find((entry) => moved.has(entry.id)) : undefined;
   if (single && !cornerKeepsBothSides(single)) return undefined;
-  const boxes = moveSnapTargets(shapes, moved, points, workplane);
+  const boxes = moveSnapTargets(shapes, moved, points, workplane, workspace);
   const skip = wallRaySkip(shapes, moved);
   const sides = (["x", "z"] as const).filter((frameAxis) => signs[frameAxis]).map((frameAxis) => resizeSnapForSide(state, frame, signs, frameAxis, boxes, skip));
   if (!sides.every((side) => side !== undefined)) return undefined;
@@ -2492,6 +2496,10 @@ export function WorkplaneViewport({
    * gemeinsam schieben verschieben.
    */
   const touchPointersRef = useRef<Map<number, { x: number; y: number }>>(new Map());
+  // Every pointer down anywhere on the page, mouse, pen and finger: a drag whose pointer is no longer down (its end
+  // went elsewhere) does not keep a second finger or the pen from the view (pointerOwnsDrag, Antigravity round 28).
+  const pointersHeldRef = useRef<Set<number>>(new Set());
+  useHeldPointers(pointersHeldRef);
   const rightPressRef = useRef<RightPress | null>(null);
   /** Solange wahr, gehoert jeder Finger der Kamera und nichts wird ausgewaehlt. */
   const cameraTouchRef = useRef(false);
@@ -2840,16 +2848,31 @@ export function WorkplaneViewport({
   // a surface texture's region keeps where the press landed on the face (`region`).
   const paintLassoRef = useRef<{ pointerId: number; points: Array<[number, number]>; region?: LayFlatPick } | null>(null);
   const [paintLassoPoints, setPaintLassoPoints] = useState<string | null>(null);
-  // The tool closed or turned to another mode: a brush line or a magnetic lasso half drawn goes with it.
-  useEffect(() => {
-    if (paintPick?.mode !== "brush" && paintPick?.mode !== "circle" && paintBrushRef.current) {
+  const onInteractionActiveChangeRef = useRef(onInteractionActiveChange);
+  onInteractionActiveChangeRef.current = onInteractionActiveChange;
+  /**
+   * Throws away a brush line or a lasso being drawn with the button held, painting nothing (Antigravity, round 27): the
+   * press said the editor was busy, so this says it is free again, or undo, Escape and saving stayed blocked.
+   */
+  const dropPaintStroke = useCallback((which: "brush" | "lasso") => {
+    if (which === "brush" ? !paintBrushRef.current : !paintLassoRef.current) return false;
+    if (which === "brush") {
       paintBrushRef.current = null;
       setPaintBrushMarks(null);
-      const state = threeRef.current;
-      if (state) state.controls.enabled = true;
+    } else {
+      paintLassoRef.current = null;
+      setPaintLassoPoints(null);
     }
+    const state = threeRef.current;
+    if (state) state.controls.enabled = true;
+    onInteractionActiveChangeRef.current?.(false);
+    return true;
+  }, []);
+  // The tool closed or turned to another mode: a brush line or a magnetic lasso half drawn goes with it.
+  useEffect(() => {
+    if (paintPick?.mode !== "brush" && paintPick?.mode !== "circle") dropPaintStroke("brush");
     if (paintPick?.mode !== "magnet" && paintMagnetRef.current) endPaintMagnet(false);
-  }, [endPaintMagnet, paintPick?.mode]);
+  }, [dropPaintStroke, endPaintMagnet, paintPick?.mode]);
   // The magnetic lasso's keys, ahead of the editor's: Enter closes it, Backspace takes the last click back, Escape throws it away.
   const magnetDrafting = paintMagnetDraw !== null;
   useEffect(() => {
@@ -2882,12 +2905,9 @@ export function WorkplaneViewport({
   }, [endPaintMagnet, magnetDrafting, showPaintMagnet]);
   // The tool closed or turned to another mode: a lasso half drawn goes with it.
   useEffect(() => {
-    if (paintPick?.mode === "lasso" || surfaceRegionDrawing || !paintLassoRef.current) return;
-    paintLassoRef.current = null;
-    setPaintLassoPoints(null);
-    const state = threeRef.current;
-    if (state) state.controls.enabled = true;
-  }, [paintPick?.mode, surfaceRegionDrawing]);
+    if (paintPick?.mode === "lasso" || surfaceRegionDrawing) return;
+    dropPaintStroke("lasso");
+  }, [dropPaintStroke, paintPick?.mode, surfaceRegionDrawing]);
   const cadFacePickRef = useRef(cadFacePick);
   cadFacePickRef.current = cadFacePick;
   const cadFaceHoverRef = useRef<number | null>(null);
@@ -3156,6 +3176,7 @@ export function WorkplaneViewport({
       threeRef.current,
       originDimensionShapeFor(shapesRef.current),
       placementWorkplaneRef.current,
+      workspaceRef.current,
       workspaceRef.current.accuracy,
       resolvedThemeRef.current,
       originDimensionOverlayRef,
@@ -3570,6 +3591,7 @@ export function WorkplaneViewport({
         threeRef.current,
         originDimensionShapeFor(shapes),
         placementWorkplaneRef.current,
+        workspaceRef.current,
         workspaceRef.current.accuracy,
         resolvedThemeRef.current,
         originDimensionOverlayRef,
@@ -3670,6 +3692,7 @@ export function WorkplaneViewport({
         threeRef.current,
         originDimensionShapeFor(shapesRef.current, selectedIds),
         placementWorkplaneRef.current,
+        workspaceRef.current,
         workspaceRef.current.accuracy,
         resolvedThemeRef.current,
         originDimensionOverlayRef,
@@ -4440,6 +4463,7 @@ export function WorkplaneViewport({
           state,
           originDimensionShapeFor(previewShapes),
           placementWorkplaneRef.current,
+          workspaceRef.current,
           workspaceRef.current.accuracy,
           resolvedThemeRef.current,
           originDimensionOverlayRef,
@@ -4772,7 +4796,7 @@ export function WorkplaneViewport({
   }, [toRawPlanePoint]);
   const toPlanePoint = useCallback((clientX: number, clientY: number) => toPlanePointAtY(clientX, clientY, 0), [toPlanePointAtY]);
 
-  const dragReachCacheRef = useRef<{ shapes: readonly WorkplaneShape[]; width: number; depth: number; x: number; z: number } | null>(null);
+  const dragReachCacheRef = useRef<{ shapes: readonly WorkplaneShape[]; width: number; depth: number; plates: readonly string[] | undefined; platesPerRow: number | undefined; x: number; z: number } | null>(null);
   /**
    * Where the pointer meets a workplane while a part is dragged on it. Seen edge-on, as from the front
    * with the plate level, the ray misses the workplane or meets it far behind, and a dragged part stuck
@@ -4800,9 +4824,10 @@ export function WorkplaneViewport({
     // die Grenze faengt nur den flachen Blick ab, bei dem der Strahl die Ebene weit draussen trifft.
     // Sie reicht auch um einen Entwurf, der groesser ist als die Platte (#673).
     let cached = dragReachCacheRef.current;
-    if (!cached || cached.shapes !== shapesRef.current || cached.width !== bounds.width || cached.depth !== bounds.depth) {
+    // With several plates it reaches past the last one too (Antigravity, round 27).
+    if (!cached || cached.shapes !== shapesRef.current || cached.width !== bounds.width || cached.depth !== bounds.depth || cached.plates !== bounds.plates || cached.platesPerRow !== bounds.platesPerRow) {
       const reach = dragReach(bounds, shapesRef.current.map(worldSnapBox));
-      cached = { shapes: shapesRef.current, width: bounds.width, depth: bounds.depth, x: reach.x, z: reach.z };
+      cached = { shapes: shapesRef.current, width: bounds.width, depth: bounds.depth, plates: bounds.plates, platesPerRow: bounds.platesPerRow, x: reach.x, z: reach.z };
       dragReachCacheRef.current = cached;
     }
     return placementWorkplanePoint(
@@ -5506,6 +5531,8 @@ export function WorkplaneViewport({
       if (event.button !== 0) {
         return;
       }
+      // A second finger or the pen on another handle leaves the drag of the first alone (Antigravity, round 28).
+      if (!pointerOwnsDrag(transformRef.current, event.pointerId, (id) => pointersHeldRef.current.has(id))) return;
       clearMoveDimensions();
       const ids = selectedIdsRef.current;
       const activeWorkplane = placementWorkplaneRef.current;
@@ -5610,13 +5637,13 @@ export function WorkplaneViewport({
       const slideSnap = slideMoving
         ? {
             moving: slideMoving,
-            targets: moveSnapTargets(shapesRef.current, new Set(frame.ids), notesVisibleRef.current ? referencePoints(notesRef.current) : [], activeWorkplane),
+            targets: moveSnapTargets(shapesRef.current, new Set(frame.ids), notesVisibleRef.current ? referencePoints(notesRef.current) : [], activeWorkplane, workspaceRef.current),
             walls: wallSnapForSelection(shapesRef.current, new Set(frame.ids)),
             guideY: activeWorkplane.origin.y,
           }
         : undefined;
       const resizeSnap = kind === "scale" && scaleSigns && state && workspaceRef.current.objectSnap
-        ? resizeSnapForHandle(state, frame, scaleSigns, shapesRef.current, new Set(frame.ids), notesVisibleRef.current ? referencePoints(notesRef.current) : [], activeWorkplane)
+        ? resizeSnapForHandle(state, frame, scaleSigns, shapesRef.current, new Set(frame.ids), notesVisibleRef.current ? referencePoints(notesRef.current) : [], activeWorkplane, workspaceRef.current)
         : undefined;
       rememberResizeAnchor(shape.id, kind, resizeHandleKey);
       event.preventDefault();
@@ -6332,11 +6359,14 @@ export function WorkplaneViewport({
     if (!transform) {
       return;
     }
+    // Only the pointer that took the handle lets it go: a second finger lifted mid-drag is not its end (Antigravity, round 28).
+    if (!pointerOwnsDrag(transform, event.pointerId, (id) => pointersHeldRef.current.has(id))) return;
     if (event.currentTarget.hasPointerCapture(transform.pointerId)) {
       event.currentTarget.releasePointerCapture(transform.pointerId);
     }
-    // A cancelled Alt drag makes no copy (#2403).
-    if (event.type === "pointercancel" && transform.duplicate) {
+    // A cancelled drag (the palm taken for a touch, a gesture of the system) is taken back as Esc does:
+    // the shapes go back where they were and an Alt drag makes no copy (#2403, Antigravity round 28).
+    if (event.type === "pointercancel") {
       cancelActiveDragRef.current();
       return;
     }
@@ -6380,6 +6410,8 @@ export function WorkplaneViewport({
     onInteractionActiveChange?.(false);
     bakeRotatedShapes.forEach((id) => onUpdateShape(id, { bakeTransform: true }));
   }, [onInteractionActiveChange, onUpdateShape, settleLiftMoveDimension, settleSlide, settleTransformDuplicate, suppressCornerEditAfterDrag, suppressLiftEditAfterDrag]);
+  const finishTransformRef = useRef(finishTransform);
+  finishTransformRef.current = finishTransform;
 
   // The calculation a box was last set from (#180), while it still gives the body's size; the
   // box then opens on the formula instead of the number, as the Properties field does.
@@ -8083,6 +8115,9 @@ export function WorkplaneViewport({
           return;
         }
       }
+      // While a handle or the split plane is dragged, another finger or the pen on the view does nothing: it neither
+      // turns the view nor clears the selection under the drag (Antigravity, round 28).
+      if (!pointerOwnsDrag(transformRef.current, event.pointerId, (id) => pointersHeldRef.current.has(id)) || !pointerOwnsDrag(splitDragRef.current, event.pointerId, (id) => pointersHeldRef.current.has(id))) return;
       // The right button turns the view; only a press that stayed within a few
       // pixels and was not ended by the hanging-drag guard opens the menu
       // (finishDrag, #2507). A pen's barrel button reports as button 2 of a
@@ -8767,6 +8802,7 @@ export function WorkplaneViewport({
           dragged,
           notesVisibleRef.current ? referencePoints(notesRef.current) : [],
           activeWorkplane,
+          workspaceRef.current,
         );
         dragRef.current.wallSnap = wallSnapForSelection(shapesRef.current, dragged);
       }
@@ -8841,12 +8877,16 @@ export function WorkplaneViewport({
       if (cameraTouchRef.current) return;
       // A mouse that moves with no button held cannot be dragging: its release never reached us (a Magic Mouse
       // does that now and then, #1540). End the move, handle drag, box or lasso where it is, as the release would.
+      // Only the mouse's own drag: a pen or finger dragging is not ended by the mouse moving about (Antigravity, round 29).
+      const mouseOwns = (active: { pointerId: number } | null) => active !== null && active.pointerId === event.pointerId;
       if (
         event.pointerType === "mouse" &&
         event.buttons === 0 &&
-        (dragRef.current || transformRef.current || marqueeRef.current || paintLassoRef.current || paintBrushRef.current)
+        (mouseOwns(dragRef.current) || mouseOwns(transformRef.current) || mouseOwns(marqueeRef.current) || mouseOwns(paintLassoRef.current) || mouseOwns(paintBrushRef.current))
       ) {
-        finishDragRef.current?.(event);
+        // A handle drag ends as its own release would: an Alt copy is made and the snap lines go (Antigravity, round 27).
+        if (transformRef.current && !paintLassoRef.current && !paintBrushRef.current) finishTransformRef.current(event);
+        else finishDragRef.current?.(event);
         return;
       }
       cruiseFreeRef.current = event.altKey;
@@ -9025,6 +9065,8 @@ export function WorkplaneViewport({
       if (tapeMoveModeRef.current) return;
       const transform = transformRef.current;
       if (transform) {
+        // Another finger or the pen on the view moves no handle the first one drags (Antigravity, round 29).
+        if (!pointerOwnsDrag(transform, event.pointerId, (id) => pointersHeldRef.current.has(id))) return;
         updateTransform(event.clientX, event.clientY, event.shiftKey, event.altKey);
         if (threeRef.current) {
           threeRef.current.needsRender = true;
@@ -9034,6 +9076,7 @@ export function WorkplaneViewport({
 
       const marquee = marqueeRef.current;
       if (marquee) {
+        if (!pointerOwnsDrag(marquee, event.pointerId, (id) => pointersHeldRef.current.has(id))) return;
         const state = threeRef.current;
         if (!state) {
           return;
@@ -9051,6 +9094,7 @@ export function WorkplaneViewport({
       if (!drag) {
         return;
       }
+      if (!pointerOwnsDrag(drag, event.pointerId, (id) => pointersHeldRef.current.has(id))) return;
       // A shaky click or double click must not nudge the part: it moves once the pointer has
       // gone a few pixels, and then follows it from where the drag began (#150).
       if (!drag.started) {
@@ -9284,6 +9328,8 @@ export function WorkplaneViewport({
    * Says whether there was something to cancel.
    */
   const cancelActiveDrag = useCallback(() => {
+    // A brush line or lasso being drawn goes, painting nothing (Antigravity, round 27).
+    if (dropPaintStroke("brush") || dropPaintStroke("lasso")) return true;
     const state = threeRef.current;
     const transform = transformRef.current;
     if (transform) {
@@ -9298,7 +9344,10 @@ export function WorkplaneViewport({
       setRotationReadout(null);
       setPinnedMeasureKey(null);
       setHoverMeasureKey(null);
+      // The way shown and the snap lines of the drag go with it (Antigravity, round 27).
+      clearMoveDimensions();
       if (state) {
+        syncObjectSnapGuides(state, [], 0);
         setSelectionHelpersVisible(state, true);
         state.controls.enabled = true;
         state.needsRender = true;
@@ -9314,7 +9363,7 @@ export function WorkplaneViewport({
       return true;
     }
     return false;
-  }, [cancelGestureForCamera, onCancelInteraction, onInteractionActiveChange]);
+  }, [cancelGestureForCamera, clearMoveDimensions, dropPaintStroke, onCancelInteraction, onInteractionActiveChange]);
   const cancelActiveDragRef = useRef(cancelActiveDrag);
   cancelActiveDragRef.current = cancelActiveDrag;
 
@@ -9360,7 +9409,8 @@ export function WorkplaneViewport({
           // Three points that span a few pixels make a shape; a click without a drag paints nothing.
           const xs = lasso.points.map(([x]) => x);
           const ys = lasso.points.map(([, y]) => y);
-          if (lasso.points.length >= 3 && Math.max(...xs) - Math.min(...xs) + Math.max(...ys) - Math.min(...ys) > 6) {
+          // A cancelled press paints nothing, as for the brush (Antigravity, round 28).
+          if (event.type !== "pointercancel" && lasso.points.length >= 3 && Math.max(...xs) - Math.min(...xs) + Math.max(...ys) - Math.min(...ys) > 6) {
             // A lasso of the paint tool is smoothed as its panel says; a surface texture's region is laid as drawn.
             const smooth = !lasso.region ? paintPickRef.current?.smooth ?? 0 : 0;
             const drawn = paintLassoInView(state, smooth ? smoothOutline(lasso.points, smooth, true) : lasso.points);
@@ -9439,8 +9489,14 @@ export function WorkplaneViewport({
       }
       const transform = transformRef.current;
       if (transform) {
+        // Another finger let go is no end of the handle drag (Antigravity, round 28).
+        if (!pointerOwnsDrag(transform, event.pointerId, (id) => pointersHeldRef.current.has(id))) return;
         if (event.currentTarget.hasPointerCapture(transform.pointerId)) {
           event.currentTarget.releasePointerCapture(transform.pointerId);
+        }
+        if (event.type === "pointercancel") {
+          cancelActiveDragRef.current();
+          return;
         }
         // The overlay is gone (Delete, ungroup) and no copy is made: the stand-in pictures go (#2403).
         transform.duplicate?.standIns.forEach((standIn) => standIn.removeFromParent());
@@ -9469,6 +9525,7 @@ export function WorkplaneViewport({
         if (transform.kind === "scale" && transform.hasMoved) {
           suppressCornerEditAfterDrag();
         }
+        if (transform.resizeSnap && state) syncObjectSnapGuides(state, [], 0);
         transformRef.current = null;
         setActiveRotationWheel(false);
         setActiveTransformKind(null);
@@ -9485,8 +9542,15 @@ export function WorkplaneViewport({
 
       const marquee = marqueeRef.current;
       if (marquee) {
+        if (!pointerOwnsDrag(marquee, event.pointerId, (id) => pointersHeldRef.current.has(id))) return;
         if (event.currentTarget.hasPointerCapture(marquee.pointerId)) {
           event.currentTarget.releasePointerCapture(marquee.pointerId);
+        }
+        if (event.type === "pointercancel") {
+          // A cancelled box selects nothing and clears nothing.
+          cancelGestureForCamera();
+          if (state) state.controls.enabled = true;
+          return;
         }
         marqueeRef.current = null;
         setMarqueeFromState(null);
@@ -9529,6 +9593,8 @@ export function WorkplaneViewport({
       if (!drag) {
         return;
       }
+      // Another pointer let go while the one moving the bodies is still down: the move goes on (Antigravity, round 29).
+      if (!pointerOwnsDrag(drag, event.pointerId, (id) => pointersHeldRef.current.has(id))) return;
       // A move begun by another finger that never came back up here is no move of this one: letting it end
       // would write its start places over whatever happened since, such as a body set down on a face (#619).
       if (drag.pointerId !== event.pointerId) {
@@ -9538,6 +9604,13 @@ export function WorkplaneViewport({
 
       if (event.currentTarget.hasPointerCapture(drag.pointerId)) {
         event.currentTarget.releasePointerCapture(drag.pointerId);
+      }
+      if (event.type === "pointercancel") {
+        // A cancelled move puts the bodies back where they were, as Esc does (Antigravity, round 28).
+        onCancelInteraction?.();
+        cancelGestureForCamera();
+        if (state) state.controls.enabled = true;
+        return;
       }
 
       if (state) syncObjectSnapGuides(state, [], 0);
@@ -9601,7 +9674,7 @@ export function WorkplaneViewport({
       }
       onInteractionActiveChange?.(false);
     },
-    [cancelGestureForCamera, clearMoveDimensions, onAlignAnchorChange, onDuplicateShapesMoved, onInteractionActiveChange, onSelectShape, onUpdateShape, rememberResizeAnchor, setMarqueeFromState, settleSlide, shapesInMarquee, suppressCornerEditAfterDrag, suppressLiftEditAfterDrag, onShapeContextMenu, pickShape, shapeStackAt, menuPointsAt, insideSelectionFrame],
+    [cancelGestureForCamera, clearMoveDimensions, onAlignAnchorChange, onCancelInteraction, onDuplicateShapesMoved, onInteractionActiveChange, onSelectShape, onUpdateShape, rememberResizeAnchor, setMarqueeFromState, settleSlide, shapesInMarquee, suppressCornerEditAfterDrag, suppressLiftEditAfterDrag, onShapeContextMenu, pickShape, shapeStackAt, menuPointsAt, insideSelectionFrame],
   );
   finishDragRef.current = finishDrag;
 
@@ -10290,7 +10363,7 @@ export function WorkplaneViewport({
     if (!viewEscapeRef) return;
     viewEscapeRef.current = () => {
       // A drag in progress keeps the key for the handler below, which cancels the drag.
-      if (transformRef.current || dragRef.current || marqueeRef.current || gridfinityDividerDragRef.current) return false;
+      if (transformRef.current || dragRef.current || marqueeRef.current || gridfinityDividerDragRef.current || paintBrushRef.current || paintLassoRef.current) return false;
       return escapeViewToolRef.current();
     };
     return () => {
@@ -10318,7 +10391,7 @@ export function WorkplaneViewport({
 
       const key = pressedKey(event);
       let nextSnap: GridSize | null;
-      if (event.key === "Escape" && (transformRef.current || dragRef.current || marqueeRef.current || gridfinityDividerDragRef.current)) {
+      if (event.key === "Escape" && (transformRef.current || dragRef.current || marqueeRef.current || paintBrushRef.current || paintLassoRef.current || gridfinityDividerDragRef.current)) {
         event.preventDefault();
         markEscapeHandled(event);
         cancelActiveDragRef.current();
@@ -10851,6 +10924,12 @@ export function WorkplaneViewport({
     </div>
   );
 
+  // The parts of a multiple selection for its inspector, found through a set instead of a search per part (Antigravity,
+  // round 29), and kept while neither changes, so the inspector's size fields are not worked out again on every render.
+  const selectedShapesForInspector = useMemo(() => {
+    const ids = new Set(selectedIds);
+    return shapes.filter((shape) => ids.has(shape.id));
+  }, [shapes, selectedIds]);
   const transformOverlayShown = !workplaneMode && !splitActive && !pivotPickMode && !layFlatPickMode && !mateFacePick && !matePointPick?.picking && !cadFacePick && !paintPick && !surfaceRegionDrawing && Boolean(transformOverlay) && !alignMode && !mirrorMode && !tapeMode && !tapeDeleteMode && !tapeMoveMode && !modifierActive;
   return (
     <main className="workplane-stage">
@@ -11505,7 +11584,7 @@ export function WorkplaneViewport({
 
       {selectedIds.length > 1 && !splitActive && !modifierActive && !tapeMode && !tapeDeleteMode && !tapeMoveMode && onSelectionHole && onSelectionColor && onSelectionLock ? (
         <SelectionInspector
-          shapes={shapes.filter((shape) => selectedIds.includes(shape.id))}
+          shapes={selectedShapesForInspector}
           onSetHole={onSelectionHole}
           onSetColor={onSelectionColor}
           onUpdateShapes={onSelectionUpdateShapes}

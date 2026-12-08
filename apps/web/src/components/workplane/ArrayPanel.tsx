@@ -22,6 +22,17 @@ const ROW_AXES = [
 ] as const;
 
 /**
+ * The range of a circle centre's field, counted from the middle of the selection's build plate: as far as the
+ * inspector lets a pivot go (1.5 plates either way), and always round the centre it holds, so leaving the field
+ * without typing never moves a centre set further out (the slider's field keeps what it takes inside its range).
+ */
+export function arrayCenterRange(value: number, plate: number) {
+  const reach = plate * 1.5;
+  const at = Number.isFinite(value) ? value : 0;
+  return { min: Math.min(-reach, at), max: Math.max(reach, at) };
+}
+
+/**
  * Repeating the selection n times in a row, a grid or around a circle. The copies
  * show on the workplane while the numbers change and only land in the design
  * with "Create".
@@ -30,6 +41,7 @@ export function ArrayPanel({
   targetName,
   settings,
   workspace,
+  plateCenter,
   pivotSet,
   fitBody,
   fitGap,
@@ -43,6 +55,8 @@ export function ArrayPanel({
   /** With a fit to a body already worked out into the spacings. */
   settings: ArraySettings;
   workspace: WorkplaneWorkspaceSettings;
+  /** The middle of the selection's build plate, as centerX/centerY count: the centre shows and is typed from there. */
+  plateCenter: { x: number; y: number };
   /** A rotation pivot is set - the circle centre was taken from it. */
   pivotSet: boolean;
   /** The body the row can be spread over (#1037): the one chosen, or else the one under the pieces; none, no choice. */
@@ -58,7 +72,10 @@ export function ArrayPanel({
 }) {
   useLanguage();
   const title = t("array.title");
-  const halfPlate = Math.max(workspace.width, workspace.depth) / 2;
+  const centerX = settings.centerX - plateCenter.x;
+  const centerY = settings.centerY - plateCenter.y;
+  const centerXRange = arrayCenterRange(centerX, workspace.width);
+  const centerYRange = arrayCenterRange(centerY, workspace.depth);
   const grid = settings.mode === "grid" ? arrayGridSize(settings) : null;
   const help = settings.mode === "row" ? "array.helpRow" : grid ? "array.helpGrid" : pivotSet ? "array.helpCirclePivot" : "array.helpCircle";
   return (
@@ -252,23 +269,23 @@ export function ArrayPanel({
           />
           <EdgeModifierSlider
             label={t("array.centerX")}
-            value={settings.centerX}
-            min={-halfPlate}
-            max={halfPlate}
+            value={centerX}
+            min={centerXRange.min}
+            max={centerXRange.max}
             step={0.5}
             workspace={workspace}
             length
-            onChange={(value) => onChange({ centerX: value })}
+            onChange={(value) => onChange({ centerX: value + plateCenter.x })}
           />
           <EdgeModifierSlider
             label={t("array.centerY")}
-            value={settings.centerY}
-            min={-halfPlate}
-            max={halfPlate}
+            value={centerY}
+            min={centerYRange.min}
+            max={centerYRange.max}
             step={0.5}
             workspace={workspace}
             length
-            onChange={(value) => onChange({ centerY: value })}
+            onChange={(value) => onChange({ centerY: value + plateCenter.y })}
           />
           <div className="edge-modifier-field shell-openings" role="radiogroup" aria-label={t("array.rotateCopies")}>
             <span>{t("array.rotateCopies")}</span>

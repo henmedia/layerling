@@ -20,11 +20,11 @@ import { acceleratedRaycast, computeBoundsTree } from "three-mesh-bvh";
 import { findPatternPeriod, patternCopies, PATTERN_PERIOD_MIN, type StretchFill, type StretchOptions } from "@/lib/stretchPattern";
 import { groupCanKeepParts, groupedContentScale, groupedPartSizeScale, scaleGroupedVertices, type GroupPartPlacement } from "@/lib/groupScale";
 import { applySplitConnectors, dovetailSizeOf, dropSplitSlivers, lipOutlines, planSplitConnectors, splitByPlaneClearOfFaces, unionSplitManifoldComponents } from "@/lib/manifoldSplit";
-import { paintedWorldMesh } from "@/lib/paintMesh";
+import { cutMeshAlongPaint, paintedWorldMesh } from "@/lib/paintMesh";
 import { addConnectorTallies, NO_CONNECTORS, splitFramePoint, tongueOutlines, type SplitConnectorKind, type SplitConnectorOptions, type SplitConnectorTally, type SplitTongueOutline } from "@/lib/splitConnectors";
 import { splitAxisLabel, splitPlaneIntersectsPoints, splitShapeFromWorldPositions, type ModelSplitPlane } from "@/lib/modelSplit";
 import { starSettingsForSize } from "@/lib/starGeometry";
-import { canonicalizeShape, hasFixedSize, cleanRotationDegrees, isNonSolidShape, meshYawDegrees, mirrorSign, normalizeDegrees, resizedImportedCoordinates, resizedShapeSize, shapeDepth, shapeHasShapeDeform, shapeHasTaper, shapeTaperDimensions, shapeWidth, withHoleMode } from "@/lib/workplaneShapes";
+import { canonicalizeShape, hasFixedSize, cleanRotationDegrees, isNonSolidShape, meshYawDegrees, mirrorSign, normalizeDegrees, preservesEdgeTreatmentSize, resizedImportedCoordinates, resizedShapeSize, shapeDepth, shapeHasShapeDeform, shapeHasTaper, shapeTaperDimensions, shapeWidth, withHoleMode } from "@/lib/workplaneShapes";
 import { closedMeshVolume } from "@/lib/cadProfileExtrusion";
 import { meshSurfaceAreas } from "@/lib/printEstimate";
 import { createLocalId, derivedLocalId } from "@/lib/localIds";
@@ -37,7 +37,8 @@ import { shapeBoxFrame } from "@/lib/boxFrame";
 import { shapeCylinderSlice } from "@/lib/cylinderAngle";
 import { shapeCornerReliefDiameter } from "@/lib/cornerRelief";
 import { tubeBeforeEdgeTreatments } from "@/lib/edgeTreatmentHistory";
-import { type Vec3, type MeshData, type Cuboid, type ShapeUpdatePatch, type ManifoldSolid, CUTTER_PADDING, CUTTER_LATERAL_PADDING, POINT_TOLERANCE, CUTTER_RESIDUAL_INSET, MIN_SHAPE_DIMENSION, IMPORTED_FALLBACK_BOOLEAN_TRIANGLE_LIMIT, COPLANAR_BOOLEAN_RESCUE_DEGREES, cleanModelDimension, getManifoldRuntime, transformMesh, meshForShape, groupedContentMesh, deformFrameOf, appendMeshData, formatTriangleCount, shapeAabb, boundsForShapesOfVertices, boundsForCuboids, meshAabb, geometryFromMeshData, positionsFromGeometryDrawRange, boundsForPositions, positionsDifferFromMeshData, geometryDiffersFromMeshData, positionsBoundaryEdges, meshDataPositions, midpoint, localGroupBounds, groupIsResized } from "@/lib/editorMeshCore";
+import { customFontRevision, fontChangeCount, textFontsLoaded } from "@/lib/textFonts";
+import { type Vec3, type MeshData, type Cuboid, type ShapeUpdatePatch, type ManifoldSolid, CUTTER_PADDING, CUTTER_LATERAL_PADDING, POINT_TOLERANCE, CUTTER_RESIDUAL_INSET, MIN_SHAPE_DIMENSION, IMPORTED_FALLBACK_BOOLEAN_TRIANGLE_LIMIT, COPLANAR_BOOLEAN_RESCUE_DEGREES, cleanModelDimension, getManifoldRuntime, transformMesh, meshForShape, groupedContentMesh, groupedThreadAtStretch, deformFrameOf, appendMeshData, formatTriangleCount, shapeAabb, boundsForShapesOfVertices, boundsForCuboids, meshAabb, geometryFromMeshData, positionsFromGeometryDrawRange, boundsForPositions, positionsDifferFromMeshData, geometryDiffersFromMeshData, positionsBoundaryEdges, meshDataPositions, midpoint, localGroupBounds, groupIsResized } from "@/lib/editorMeshCore";
 
 export type GroupBuildResult = {
   group: WorkplaneShape | null;
@@ -1903,8 +1904,10 @@ export async function exportBodiesWithLooseHoles(visible: readonly WorkplaneShap
   const solids = visible.filter((shape) => !shape.hole && !isNonSolidShape(shape));
   // A file that keeps colours (3MF, OBJ) takes a painted body cut along its paint (paintMesh.ts), the kernel loaded
   // first so the strokes are cut in rather than coloured on whole faces. An STL stays one colour and as it was.
-  if (options.painted && solids.some((shape) => shape.paint?.length)) await getManifoldRuntime().catch(() => null);
-  const meshes = solids.map((shape) => (options.painted ? paintedWorldMesh(shape)?.mesh : undefined) ?? meshForShape(shape));
+  // The parts of a group that shows its parts' colours keep their paint too (multicolorExportSolids).
+  const painted = (list: readonly WorkplaneShape[]): boolean => list.some((shape) => Boolean(shape.paint?.length) || painted(shape.groupedShapes ?? []));
+  if (options.painted && painted(solids)) await getManifoldRuntime().catch(() => null);
+  const meshes = solids.map((shape) => (options.painted ? paintedWorldMesh(shape)?.mesh ?? paintCutGroupMesh(shape) : undefined) ?? meshForShape(shape));
   const holes = visible.filter((shape) => shape.hole && !isNonSolidShape(shape));
   const untouched = { solids, meshes, cut: solids.map(() => false), holeCutsFailed: 0 };
   if (holes.length === 0 || solids.length === 0) return untouched;
@@ -2114,7 +2117,8 @@ export function visibleExportShapes(source: readonly WorkplaneShape[]) {
   return { visible, hiddenNote };
 }
 
-export type PartColorSolid = { probe: THREE.Mesh; box: THREE.Box3; color: string };
+/** `faceColors`: a painted part's colour for each face of its probe, its own where no paint lies. */
+export type PartColorSolid = { probe: THREE.Mesh; box: THREE.Box3; color: string; faceColors?: string[] };
 
 /**
  * The parts of a group that shows each part in its own colour (Multicolor), as solids in the
@@ -2134,10 +2138,10 @@ export function multicolorExportSolids(shape: WorkplaneShape): PartColorSolid[] 
   }
   if (!showsOwnPartColors(shape)) return null;
   const colors = new Set<string>();
-  collectPartColors(shape, colors);
+  collectPartColors(shape, colors, true);
   if (colors.size < 2) return null;
   const meshes = partColorMeshes(shape);
-  return meshes.length ? meshes.map(({ mesh, color }) => partColorSolid(mesh, color)) : null;
+  return meshes.length ? meshes.map(({ mesh, color, faceColors }) => partColorSolid(mesh, color, faceColors)) : null;
 }
 
 /**
@@ -2190,17 +2194,25 @@ function hasOwnFaceColors(shape: WorkplaneShape): boolean {
   if (shape.paint?.length || gridfinityLabelColor(shape)) return true;
   if (!showsOwnPartColors(shape)) return false;
   const colors = new Set<string>();
-  collectPartColors(shape, colors);
+  collectPartColors(shape, colors, true);
   return colors.size >= 2;
 }
 
-/** The colours a group shows, down through the groups and bundles inside it that show their parts' colours too. */
-function collectPartColors(shape: WorkplaneShape, into: Set<string>) {
+/**
+ * The colours a group shows, down through the groups and bundles inside it that show their parts' colours too; with
+ * `paint`, its parts' paint as well (whether its faces take colours of their own, not the one colour it goes in).
+ */
+function collectPartColors(shape: WorkplaneShape, into: Set<string>, paint = false) {
   (shape.groupedShapes ?? []).filter((part) => !part.hole && !part.hidden).forEach((part) => {
     const letters = gridfinityLabelColor(part);
     if (letters) into.add(letters);
-    if (showsOwnPartColors(part)) collectPartColors(part, into);
-    else into.add(part.color);
+    if (showsOwnPartColors(part)) collectPartColors(part, into, paint);
+    else {
+      into.add(part.color);
+      if (paint) part.paint?.forEach((stroke) => {
+        if (stroke.color) into.add(stroke.color);
+      });
+    }
   });
 }
 
@@ -2209,7 +2221,15 @@ function collectPartColors(shape: WorkplaneShape, into: Set<string>) {
  * group on the plate, in its group's frame for a group inside another one. A part that shows its own parts' colours
  * gives those parts instead of one mesh in its own colour, so an Icon tag in a Multicolor group keeps its layers (#1398).
  */
-function partColorMeshes(shape: WorkplaneShape): Array<{ mesh: MeshData; color: string }> {
+/** A painted part of a group showing its parts' colours, and how a mesh in its place is put where the group's mesh lies. */
+type PaintedPartPlacement = { part: WorkplaneShape; place: (local: MeshData) => MeshData; affine: boolean };
+
+function partColorMeshes(
+  shape: WorkplaneShape,
+  painted?: PaintedPartPlacement[],
+  outer: (mesh: MeshData) => MeshData = (mesh) => mesh,
+  outerAffine = true,
+): Array<{ mesh: MeshData; color: string; faceColors?: string[] }> {
   const parts = (shape.groupedShapes ?? []).filter((part) => !part.hole && !part.hidden);
   const imported = shape.importedMesh;
   let lowest = Number.POSITIVE_INFINITY;
@@ -2231,30 +2251,91 @@ function partColorMeshes(shape: WorkplaneShape): Array<{ mesh: MeshData; color: 
     : imported
       ? deformFrameOf(importedVertices(imported.positions.map((value, index) => (index % 3 === 1 ? value - shift : value))))
       : deformFrameOf(groupedContentMesh(shape, true).vertices);
-  const meshes: Array<{ mesh: MeshData; color: string }> = [];
-  const add = (local: MeshData, color: string) => {
-    if (local.faces.length === 0) return;
-    let vertices: Vec3[];
-    if (imported) {
-      vertices = importedVertices(local.vertices.flatMap(([x, y, z]) => [x, y - shift, z]));
-    } else {
-      vertices = scaleGroupedVertices(local.vertices, scale!) as Vec3[];
-    }
-    meshes.push({ mesh: transformMesh({ name: local.name, vertices, faces: local.faces }, shape, frame), color });
+  const meshes: Array<{ mesh: MeshData; color: string; faceColors?: string[] }> = [];
+  const own = (local: MeshData) => {
+    const vertices = imported
+      ? importedVertices(local.vertices.flatMap(([x, y, z]) => [x, y - shift, z]))
+      : scaleGroupedVertices(local.vertices, scale!) as Vec3[];
+    return transformMesh({ name: local.name, vertices, faces: local.faces }, shape, frame);
   };
+  const add = (local: MeshData, color: string, faceColors?: string[]) => {
+    if (local.faces.length === 0) return;
+    meshes.push({ mesh: own(local), color, ...(faceColors ? { faceColors } : {}) });
+  };
+  // A cut group resized keeping its treated edges their size stretches its mesh round them: no one matrix places its parts.
+  const affine = outerAffine && !shapeHasShapeDeform(shape) && !(imported && preservesEdgeTreatmentSize(shape));
   parts.forEach((part) => {
     // A bin's letters in their own colour come before the bin, as for a bin on its own; here the bin stays its mesh, as
     // the group's other parts lie in its box.
     const color = gridfinityLabelColor(part);
     if (color) gridfinityLetterMeshes(part).forEach((letter) => add(transformMesh(letter, part), color));
-    if (showsOwnPartColors(part)) partColorMeshes(part).forEach((inner) => add(inner.mesh, inner.color));
-    else add(meshForShape(part), part.color);
+    if (showsOwnPartColors(part)) {
+      partColorMeshes(part, painted, (mesh) => outer(own(mesh)), affine).forEach((inner) => add(inner.mesh, inner.color, inner.faceColors));
+      return;
+    }
+    // A painted part goes as its mesh cut along its paint (paintMesh.ts), placed as meshForShape places it, a colour per face.
+    const paintedMesh = part.paint?.length ? paintedWorldMesh(part) : null;
+    if (!paintedMesh) {
+      add(meshForShape(part), part.color);
+      return;
+    }
+    painted?.push({ part, place: (mesh) => outer(own(mesh)), affine });
+    // Placed colour by colour: a twisted group slices the faces it turns into bands, and each band keeps its colour.
+    const byColor = new Map<string, number[]>();
+    paintedMesh.faceColors.forEach((color, face) => byColor.set(color, [...(byColor.get(color) ?? []), face]));
+    const vertices: Vec3[] = [];
+    const faces: Array<[number, number, number]> = [];
+    const faceColors: string[] = [];
+    byColor.forEach((list, color) => {
+      const used = new Map<number, number>();
+      const patchVertices: Vec3[] = [];
+      const patchFaces = list.map((face) => paintedMesh.mesh.faces[face].map((corner) => {
+        if (!used.has(corner)) {
+          used.set(corner, patchVertices.length);
+          patchVertices.push(paintedMesh.mesh.vertices[corner]);
+        }
+        return used.get(corner)!;
+      }) as [number, number, number]);
+      const placed = own({ name: paintedMesh.mesh.name, vertices: patchVertices, faces: patchFaces });
+      const base = vertices.length;
+      vertices.push(...placed.vertices);
+      placed.faces.forEach(([a, b, c]) => {
+        faces.push([a + base, b + base, c + base]);
+        faceColors.push(color);
+      });
+    });
+    if (faces.length) meshes.push({ mesh: { name: paintedMesh.mesh.name, vertices, faces }, color: part.color, faceColors });
   });
   return meshes;
 }
 
-/** A body in the world as a solid to ask "is this point in it". */
-function partColorSolid(world: MeshData, color: string): PartColorSolid {
+/**
+ * A group showing its parts' colours as it goes into a file, cut along the paint of its painted parts, so a patch of
+ * paint smaller than one of the group's faces has faces of its own to take its colour (exportFaceColors). Null when it
+ * has none, or before the kernel is there. A part in a tapered or twisted group stands where no one matrix puts it: its
+ * paint colours the group's faces as they are, each by the part's painted face nearest to it.
+ */
+function paintCutGroupMesh(shape: WorkplaneShape): MeshData | null {
+  if (!showsOwnPartColors(shape)) return null;
+  const runtime = loadedManifoldRuntime();
+  if (!runtime) return null;
+  const painted: PaintedPartPlacement[] = [];
+  partColorMeshes(shape, painted);
+  let mesh: MeshData | null = null;
+  for (const { part, place, affine } of painted) {
+    if (!affine) continue;
+    // Where the group puts the corners of a unit box: the matrix from the part's place to the group's mesh.
+    const corners = place({ name: "frame", vertices: [[0, 0, 0], [1, 0, 0], [0, 1, 0], [0, 0, 1]], faces: [[0, 1, 2], [0, 2, 3], [0, 3, 1], [1, 3, 2]] }).vertices;
+    if (corners.length !== 4) continue;
+    const [origin, x, y, z] = corners.map((corner) => new THREE.Vector3(...corner));
+    const placement = new THREE.Matrix4().makeBasis(x.sub(origin), y.sub(origin), z.sub(origin)).setPosition(origin);
+    mesh = cutMeshAlongPaint(runtime, mesh ?? meshForShape(shape), part, placement) ?? mesh;
+  }
+  return mesh;
+}
+
+/** A body in the world as a solid to ask "is this point in it"; a painted one with the colour of each of its faces. */
+function partColorSolid(world: MeshData, color: string, faceColors?: string[]): PartColorSolid {
   const positions = new Float32Array(world.faces.length * 9);
   world.faces.forEach((face, faceIndex) => face.forEach((point, corner) => {
     const vertex = world.vertices[point];
@@ -2266,7 +2347,18 @@ function partColorSolid(world: MeshData, color: string): PartColorSolid {
   computeBoundsTree.call(geometry, { targetLeafSize: 12 });
   const probe = new THREE.Mesh(geometry, new THREE.MeshBasicMaterial({ side: THREE.DoubleSide }));
   probe.raycast = acceleratedRaycast;
-  return { probe, box: geometry.boundingBox ?? new THREE.Box3(), color };
+  return { probe, box: geometry.boundingBox ?? new THREE.Box3(), color, ...(faceColors && faceColors.length === world.faces.length ? { faceColors } : {}) };
+}
+
+/** The colour a part gives a point a hair inside one of its faces: a painted part's that of its face nearest to it. */
+function partColorAt(solid: PartColorSolid, point: THREE.Vector3): string {
+  if (!solid.faceColors) return solid.color;
+  const geometry = solid.probe.geometry as THREE.BufferGeometry & { boundsTree?: { closestPointToPoint(point: THREE.Vector3): { faceIndex: number } | null } };
+  const hit = geometry.boundsTree?.closestPointToPoint(point);
+  if (!hit) return solid.color;
+  // The tree may lay its own index over the faces (one per face of the solid, three corners each): back to the face.
+  const face = geometry.index ? Math.floor(geometry.index.getX(hit.faceIndex * 3) / 3) : hit.faceIndex;
+  return solid.faceColors[face] ?? solid.color;
 }
 
 const PART_COLOR_PROBE = new THREE.Vector3(0.5773, 0.5774, 0.5775).normalize();
@@ -2301,9 +2393,9 @@ export function exportFaceColors(mesh: MeshData, solids: PartColorSolid[], fallb
     // Flush faces of two parts: the kernel can lay one triangle over their overlap and one part's own ground. The part
     // covering all of it owns it, as in the view; between equals the first, the one higher in the Objects list (#2212).
     if (containing.length > 1) {
-      return ownerCoveringTriangle(containing, a, b, c, normal, 0.02, raycaster, (left, right) => solids.indexOf(left) - solids.indexOf(right)).color;
+      return partColorAt(ownerCoveringTriangle(containing, a, b, c, normal, 0.02, raycaster, (left, right) => solids.indexOf(left) - solids.indexOf(right)), point);
     }
-    if (containing.length === 1) return containing[0].color;
+    if (containing.length === 1) return partColorAt(containing[0], point);
     let best: PartColorSolid | null = null;
     let bestDistance = near;
     for (const solid of solids) {
@@ -2313,7 +2405,7 @@ export function exportFaceColors(mesh: MeshData, solids: PartColorSolid[], fallb
         bestDistance = distance;
       }
     }
-    return best?.color ?? fallback;
+    return best ? partColorAt(best, point) : fallback;
   });
 }
 
@@ -2818,6 +2910,258 @@ function displayMergeSolids(parts: WorkplaneShape[]): WorkplaneShape[] | null {
     solids.push(...opened);
   }
   return solids;
+}
+
+const MERGED_PLAIN_GROUP_CACHE_LIMIT = 32;
+const mergedPlainGroupContentCache = new Map<string, MeshData | null>();
+
+const MERGED_GROUP_KEY_SKIP = new Set([
+  "id",
+  "name",
+  "color",
+  "multicolor",
+  "locked",
+  "shapeLocked",
+  "transparent",
+  "finish",
+  "paint",
+  "listFolder",
+  "pinnedSizes",
+  "pinnedSelections",
+  "formulas",
+  "edgeTreatmentHistory",
+  "gridfinityLabelColor",
+  "breakawayBase",
+  "stencilBridge",
+  "supportRibFor",
+  "moldOf",
+  "surfaceTexture",
+  "surfaceTextureLayers",
+  "surfaceTextureMask",
+  "surfaceFillOf",
+]);
+
+const importedPositionsHashCache = new WeakMap<readonly number[], string>();
+const hashFloat64 = new Float64Array(1);
+const hashUint32 = new Uint32Array(hashFloat64.buffer);
+
+/** Full-content 64-bit hash over every coordinate in `positions`, remembered per array instance. */
+function importedPositionsHash(positions: readonly number[]): string {
+  const cached = importedPositionsHashCache.get(positions);
+  if (cached !== undefined) return cached;
+  let h1 = 0x811c9dc5;
+  let h2 = 0x9e3779b9;
+  for (let i = 0; i < positions.length; i += 1) {
+    const value = positions[i];
+    hashFloat64[0] = value === 0 ? 0 : value;
+    const lo = hashUint32[0];
+    const hi = hashUint32[1];
+    h1 = Math.imul(h1 ^ lo, 0x01000193);
+    h1 = Math.imul(h1 ^ hi, 0x01000193);
+    h2 = Math.imul(h2 ^ hi, 0x85ebca6b);
+    h2 = Math.imul(h2 ^ lo, 0xc2b2ae35);
+    h2 = (h2 << 13) | (h2 >>> 19);
+  }
+  const digest = `${(h1 >>> 0).toString(16).padStart(8, "0")}${(h2 >>> 0).toString(16).padStart(8, "0")}`;
+  importedPositionsHashCache.set(positions, digest);
+  return digest;
+}
+
+function importedMeshFingerprint(mesh: NonNullable<WorkplaneShape["importedMesh"]>) {
+  return [
+    mesh.triangleCount,
+    mesh.baseWidth,
+    mesh.baseDepth,
+    mesh.baseHeight,
+    mesh.positions.length,
+    importedPositionsHash(mesh.positions),
+  ];
+}
+
+function mergedGroupPartKey(part: WorkplaneShape): Record<string, unknown> {
+  const out: Record<string, unknown> = {};
+  for (const key of Object.keys(part).sort()) {
+    if (MERGED_GROUP_KEY_SKIP.has(key)) continue;
+    const value = (part as unknown as Record<string, unknown>)[key];
+    if (value === undefined) continue;
+    if (key === "importedMesh" && part.importedMesh) {
+      out[key] = importedMeshFingerprint(part.importedMesh);
+    } else if (key === "groupedShapes" && part.groupedShapes) {
+      out[key] = part.groupedShapes.map(mergedGroupPartKey);
+    } else {
+      out[key] = value;
+    }
+  }
+  // Font-backed children (text and Gridfinity shelf labels) build stand-ins or omit glyphs until built-in,
+  // custom, or CJK fonts finish loading; fold the live font state into the key so the union rebuilds then.
+  if (part.kind === "text") {
+    out.__fontState = [
+      textFontsLoaded(),
+      fontChangeCount(),
+      customFontRevision(part.font),
+      part.textBack ? customFontRevision(part.textBack.font) : 0,
+    ];
+  } else if (part.kind === "gridfinity") {
+    out.__fontState = [
+      textFontsLoaded(),
+      fontChangeCount(),
+      customFontRevision(part.gridfinityLabelFont),
+    ];
+  }
+  return out;
+}
+
+function mergedPlainGroupKey(shape: WorkplaneShape): string {
+  return JSON.stringify({
+    width: shapeWidth(shape),
+    depth: shapeDepth(shape),
+    height: shape.height,
+    base: [shape.groupedBaseWidth, shape.groupedBaseDepth, shape.groupedBaseHeight],
+    children: (shape.groupedShapes ?? []).map(mergedGroupPartKey),
+  });
+}
+
+function cacheMergedPlainGroupContent(key: string, mesh: MeshData | null) {
+  mergedPlainGroupContentCache.delete(key);
+  mergedPlainGroupContentCache.set(key, mesh);
+  while (mergedPlainGroupContentCache.size > MERGED_PLAIN_GROUP_CACHE_LIMIT) {
+    const oldest = mergedPlainGroupContentCache.keys().next().value;
+    if (oldest === undefined) break;
+    mergedPlainGroupContentCache.delete(oldest);
+  }
+}
+
+/**
+ * Whether `shape` is a plain solid group (no pre-merged importedMesh, not a hole, not a bundle/hull/loft/intersection,
+ * and containing no visible holes or non-plain groups at any depth). Hidden parts are ignored here and omitted from
+ * the merged body.
+ */
+function isPlainSolidGroup(shape: WorkplaneShape): boolean {
+  if (!shape.groupedShapes?.length || shape.hole || shape.importedMesh) return false;
+  if (shape.groupOperation && shape.groupOperation !== "group") return false;
+  return shape.groupedShapes.every((child) => {
+    if (child.hidden) return true;
+    if (child.hole) return false;
+    if (child.groupedShapes?.length && !child.importedMesh) {
+      if (child.groupOperation && child.groupOperation !== "group") return false;
+      return isPlainSolidGroup(child);
+    }
+    return true;
+  });
+}
+
+/**
+ * Whether `shape` is a plain solid group whose visible parts need a Manifold union to form one closed solid
+ * (for surface texturing, face picking and region drawing): at least two visible parts, or one visible nested
+ * plain group that itself needs merging.
+ */
+export function needsPlainGroupMerge(shape: WorkplaneShape): boolean {
+  if (!isPlainSolidGroup(shape)) return false;
+  const visible = (shape.groupedShapes ?? []).filter((child) => !child.hidden);
+  if (visible.length >= 2) return true;
+  return visible.length === 1 && needsPlainGroupMerge(visible[0]);
+}
+
+function mergedPlainGroupContentMesh(shape: WorkplaneShape, runtime: ManifoldToplevel): MeshData | null {
+  const key = mergedPlainGroupKey(shape);
+  if (mergedPlainGroupContentCache.has(key)) {
+    const cached = mergedPlainGroupContentCache.get(key) ?? null;
+    mergedPlainGroupContentCache.delete(key);
+    mergedPlainGroupContentCache.set(key, cached);
+    return cached;
+  }
+
+  const children = shape.groupedShapes ?? [];
+  const visible = children.filter((child) => !child.hidden);
+  if (visible.length === 0) return null;
+
+  const stretch = groupedContentScale(shape, localGroupBounds(children));
+  const unstretched = Math.abs(stretch[0] - 1) <= 1e-6 && Math.abs(stretch[1] - 1) <= 1e-6 && Math.abs(stretch[2] - 1) <= 1e-6;
+
+  if (visible.length === 1) {
+    const inner = mergedPlainGroupMeshWithRuntime(visible[0], runtime);
+    if (!inner) {
+      cacheMergedPlainGroupContent(key, null);
+      return null;
+    }
+    const mesh: MeshData = unstretched
+      ? { name: shape.name, vertices: inner.vertices, faces: inner.faces }
+      : { name: shape.name, vertices: scaleGroupedVertices(inner.vertices, stretch), faces: inner.faces };
+    cacheMergedPlainGroupContent(key, mesh);
+    return mesh;
+  }
+
+  // Canonical order so selection order cannot change coplanar triangulation.
+  const canonical = [...visible].sort((left, right) => left.id.localeCompare(right.id));
+  const prepared: MeshData[] = [];
+  let totalTriangles = 0;
+  for (const child of canonical) {
+    let mesh: MeshData;
+    if (child.kind === "thread") {
+      mesh = meshForShape(groupedThreadAtStretch(child, stretch));
+    } else if (needsPlainGroupMerge(child)) {
+      const inner = mergedPlainGroupMeshWithRuntime(child, runtime) ?? meshForShape(child);
+      mesh = unstretched ? inner : { ...inner, vertices: scaleGroupedVertices(inner.vertices, stretch) };
+    } else {
+      const raw = meshForShape(child);
+      mesh = unstretched ? raw : { ...raw, vertices: scaleGroupedVertices(raw.vertices, stretch) };
+    }
+    totalTriangles += mesh.faces.length;
+    if (totalTriangles > IMPORTED_FALLBACK_BOOLEAN_TRIANGLE_LIMIT) {
+      cacheMergedPlainGroupContent(key, null);
+      return null;
+    }
+    prepared.push(mesh);
+  }
+
+  const created: ManifoldSolid[] = [];
+  try {
+    const parts: ManifoldSolid[] = [];
+    for (const mesh of prepared) {
+      const solid = normalizedMeshManifold(runtime, mesh, created);
+      if (!solid || solid.status() !== "NoError" || solid.numTri() < 1) {
+        if (solid && !created.includes(solid)) disposeManifold(solid);
+        cacheMergedPlainGroupContent(key, null);
+        return null;
+      }
+      parts.push(solid);
+      created.push(solid);
+    }
+
+    let result = runtime.Manifold.union(parts);
+    created.push(result);
+    if (result.status() !== "NoError" || result.numTri() < 1) {
+      cacheMergedPlainGroupContent(key, null);
+      return null;
+    }
+    result = foldedThinWalls(result, result, MERGE_SLIVER_TOLERANCE, created);
+    const mesh = manifoldMeshToMeshData(result.getMesh(), shape.name);
+    cacheMergedPlainGroupContent(key, mesh.faces.length > 0 ? mesh : null);
+    return mesh.faces.length > 0 ? mesh : null;
+  } catch {
+    cacheMergedPlainGroupContent(key, null);
+    return null;
+  } finally {
+    Array.from(new Set(created)).forEach(disposeManifold);
+  }
+}
+
+function mergedPlainGroupMeshWithRuntime(shape: WorkplaneShape, runtime: ManifoldToplevel): MeshData | null {
+  if (!needsPlainGroupMerge(shape)) return null;
+  const content = mergedPlainGroupContentMesh(shape, runtime);
+  if (!content || !content.faces.length) return null;
+  return transformMesh(content, shape);
+}
+
+/**
+ * Returns one merged, closed solid mesh (in the editor's inside frame) for a plain solid group, with hidden parts
+ * omitted, stretches applied, and the group's own taper/twist/rotation/position applied via `transformMesh`.
+ * Returns null if `shape` does not need merging, Manifold is not loaded yet, or the kernel cannot close a part.
+ */
+export function mergedPlainGroupMesh(shape: WorkplaneShape): MeshData | null {
+  const runtime = loadedManifoldRuntime();
+  if (!runtime) return null;
+  return mergedPlainGroupMeshWithRuntime(shape, runtime);
 }
 
 /** All parts of a bundle with the bundles in it opened too, so their holes and solids count as the bundle's own. */
@@ -4088,8 +4432,10 @@ export async function splitShapeIntoHeightBands(shape: WorkplaneShape, plan: Hei
       const [above, below] = splitByPlaneClearOfFaces(rest, [0, 1, 0], bottom + change.height);
       created.push(above, below);
       const lower = dropSplitSlivers(runtime, below);
+      // Kept for freeing before the upper half is worked on, which may fail (Antigravity round 25).
+      created.push(...lower.created);
       const upper = dropSplitSlivers(runtime, above);
-      created.push(...lower.created, ...upper.created);
+      created.push(...upper.created);
       if (lower.solid && lower.solid.status() === "NoError" && lower.solid.numTri() > 0) bands.push({ solid: lower.solid, color });
       rest = upper.solid && upper.solid.status() === "NoError" && upper.solid.numTri() > 0 ? upper.solid : null;
       color = change.color;

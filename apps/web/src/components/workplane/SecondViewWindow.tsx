@@ -345,6 +345,8 @@ export function SecondViewWindow({ popup, showHoverHints = true, hoverHintsOffOn
       rig.needsRender = false;
       renderer.shadowMap.enabled = state.renderer.shadowMap.enabled;
       if (renderer.getPixelRatio() !== state.renderer.getPixelRatio()) renderer.setPixelRatio(state.renderer.getPixelRatio());
+      // The layer view cuts the design off below the layer it shows, here as there (Antigravity round 25).
+      renderer.clippingPlanes = state.renderer.clippingPlanes;
       // The handles and guides stand where the 3D view's camera needs them; this view shows the design.
       rig.camera.layers.mask = state.camera.layers.mask & ~(1 << RENDER_LAYER_HELPERS);
       fitCameraDepthRange(rig.camera, controls.target);

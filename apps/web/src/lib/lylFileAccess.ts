@@ -5,6 +5,7 @@
  * download, as before.
  */
 
+import { shortenPickerFileName } from "@/lib/exportNames";
 import { LYL_MEDIA_TYPE } from "@/lib/lylConstants";
 
 /** What of a file handle is used here - the browser's type is not in the TypeScript library yet. */
@@ -71,7 +72,7 @@ export async function pickLylFileToSave(suggestedName: string): Promise<LylFileH
   const picker = filePickerWindow().showSaveFilePicker;
   if (!picker) return null;
   try {
-    return await picker({ id: PICKER_ID, suggestedName, types: lylTypes });
+    return await picker({ id: PICKER_ID, suggestedName: shortenPickerFileName(suggestedName), types: lylTypes });
   } catch (error) {
     if (isPickerCancelled(error)) return null;
     throw error;
@@ -88,11 +89,22 @@ export const isSlicerExportFormat = (format: string): format is SlicerExportForm
  * asking. STL first (#251); 3MF the same way, asked by mail (28.11.2026): exports into the project folder, not Downloads.
  */
 const linkedExportFiles = new Map<string, LylFileHandle>();
+const linkedExportNames = new Map<string, string>();
 const exportFileKey = (projectId: string, format: SlicerExportFormat) => `${format}:${projectId}`;
 
-export const rememberExportFile = (projectId: string, format: SlicerExportFormat, handle: LylFileHandle) => void linkedExportFiles.set(exportFileKey(projectId, format), handle);
+export const rememberExportFile = (projectId: string, format: SlicerExportFormat, handle: LylFileHandle, requestedName?: string) => {
+  const key = exportFileKey(projectId, format);
+  linkedExportFiles.set(key, handle);
+  if (requestedName) linkedExportNames.set(key, requestedName);
+  else linkedExportNames.delete(key);
+};
 export const linkedExportFile = (projectId: string, format: SlicerExportFormat) => linkedExportFiles.get(exportFileKey(projectId, format)) ?? null;
-export const forgetExportFile = (projectId: string, format: SlicerExportFormat) => void linkedExportFiles.delete(exportFileKey(projectId, format));
+export const linkedExportName = (projectId: string, format: SlicerExportFormat) => linkedExportNames.get(exportFileKey(projectId, format)) ?? null;
+export const forgetExportFile = (projectId: string, format: SlicerExportFormat) => {
+  const key = exportFileKey(projectId, format);
+  linkedExportFiles.delete(key);
+  linkedExportNames.delete(key);
+};
 
 /** Slicer files usually live apart from the designs, so their dialog remembers its own folder. */
 const EXPORT_PICKER_ID = "layerling-exports";
@@ -107,7 +119,7 @@ export async function pickExportFileToSave(suggestedName: string, format: Slicer
   const picker = filePickerWindow().showSaveFilePicker;
   if (!picker) return null;
   try {
-    return await picker({ id: EXPORT_PICKER_ID, suggestedName, types: exportFileTypes[format] });
+    return await picker({ id: EXPORT_PICKER_ID, suggestedName: shortenPickerFileName(suggestedName), types: exportFileTypes[format] });
   } catch (error) {
     if (isPickerCancelled(error)) return null;
     throw error;
@@ -289,9 +301,12 @@ export async function writeBackupTarget(target: BackupTarget, zip: Blob, downloa
   return await download(target.fileName, zip);
 }
 
-/** A picked file that is left empty after all (nothing to back up) is removed again, where the browser can. */
+/**
+ * A picked file that is left empty after all (nothing to back up, or the backup failed) is removed again, where the
+ * browser can. Only an empty one: an older backup picked to be replaced keeps its content until a new one is written.
+ */
 export async function dropBackupTarget(target: BackupTarget) {
-  await target.handle?.remove?.().catch(() => undefined);
+  if (target.handle) await dropEmptyFile(target.handle);
 }
 
 /** The import dialog of the overview: any of the listed endings, and the handles of what was chosen. */

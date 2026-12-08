@@ -36,14 +36,22 @@ export function clickedHandles(from: Pt | null, point: Pt): { handleIn: Pt } | n
  * `dragged` is what the pointer pulled out of `pointId` (the same handles the tool gives a new point), null for a
  * plain click. `activeId` is the point the chain runs from, null when `pointId` starts it. Null when nothing changes.
  */
-export function withBezierHandles(profile: SketchProfile, pointId: string, dragged: Handles | null, activeId: string | null): SketchProfile | null {
+export function withBezierHandles(
+  profile: SketchProfile,
+  pointId: string,
+  dragged: Handles | null,
+  activeId: string | null,
+  mode: "smooth" | "split" = "smooth",
+): SketchProfile | null {
   const next = cloneSketchProfile(profile);
   const point = next.points.find((entry) => entry.id === pointId);
   if (!point) return null;
   const active = activeId && activeId !== pointId ? next.points.find((entry) => entry.id === activeId) ?? null : null;
   let changed = false;
   const pulled = dragged && !isDegenerateHandle(point, dragged.handleOut) ? dragged : null;
-  const hadHandles = Boolean(point.handleIn || point.handleOut);
+  // Handles lying on the point (from a click, or the start's from withBezierStartHandle) pull nothing and do not count:
+  // a drag on such a point still makes it smooth or split (Antigravity round 28).
+  const hadHandles = !isDegenerateHandle(point, point.handleIn) || !isDegenerateHandle(point, point.handleOut);
   // The side that ends here needs the incoming handle, the one that starts here the outgoing one; a drag sets the
   // facing one and fills the other with its mirror image only when it is missing.
   if (activeId) {
@@ -61,7 +69,7 @@ export function withBezierHandles(profile: SketchProfile, pointId: string, dragg
     changed = true;
     if (isDegenerateHandle(point, point.handleIn)) point.handleIn = pulled.handleIn;
   }
-  if (pulled && !hadHandles) point.mode = "smooth";
+  if (pulled && !hadHandles) point.mode = mode;
   if (active && !active.handleOut) {
     // The start the side runs from pulls nothing, clicked or dragged at this end, see withBezierStartHandle.
     active.handleOut = { x: active.x, z: active.z };

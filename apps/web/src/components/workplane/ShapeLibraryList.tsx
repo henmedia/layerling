@@ -2,6 +2,7 @@
 
 import { Fragment, useEffect, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { ChevronDown, ChevronRight, Search, X } from "lucide-react";
+import { markEscapeHandled } from "@/lib/escapeHandled";
 import { t } from "@/lib/i18n";
 import {
   RECENT_SHAPES_EVENT,
@@ -83,6 +84,8 @@ export function ShapeLibraryList<T extends LibraryShape>({
     if (event.key === "Escape" && query) {
       event.preventDefault();
       event.stopPropagation();
+      // The panel's own Esc listener on the document runs after this one and must leave the panel open.
+      markEscapeHandled(event.nativeEvent);
       setQuery("");
     }
   };

@@ -9,6 +9,7 @@ import {
   placementWorkplaneIsBase,
   type PlacementWorkplane,
 } from "@/lib/placementWorkplane";
+import { normalizePlateNames } from "@/lib/buildPlateNames";
 import {
   COMPACT_RESOURCE_KEYS,
   COMPACT_STRING_KEYS,
@@ -39,6 +40,13 @@ export type EditorHistoryEntry = {
    */
   placementWorkplane?: PlacementWorkplane;
   /**
+   * What this step did to the build plates (their names, which also give their count), for the steps that change
+   * them together with the bodies: moving or removing a plate, moving bodies onto a new one, arranging on plates.
+   * Undo puts `before` back, Redo `after`. A step without it leaves the plates as they are, as every step did before
+   * (Antigravity round 24): plates added or renamed on their own are no steps.
+   */
+  plateChange?: HistoryPlateChange;
+  /**
    * Wann dieser Stand entstanden ist, in Millisekunden seit 1970. Neue Staende
    * bekommen die Zeit beim Anlegen; aeltere Projekte tragen sie nicht, und der
    * Verlaufsblick zeigt dann nur die Nummer des Standes.
@@ -52,6 +60,90 @@ export type EditorHistoryState = {
   entries: EditorHistoryEntry[];
   index: number;
 };
+
+/** The plate names before and after a step; an empty list is the one plate without a name. */
+export type HistoryPlateChange = { before: string[]; after: string[] };
+
+function plateNameList(value: unknown): string[] | null {
+  if (value === undefined || value === null) return [];
+  if (!Array.isArray(value)) return null;
+  const names = normalizePlateNames(value);
+  return names ? [...names] : [];
+}
+
+/** A step's plate change as stored, or undefined when it is none or cannot be read. */
+export function normalizeHistoryPlateChange(value: unknown): HistoryPlateChange | undefined {
+  if (!value || typeof value !== "object") return undefined;
+  const before = plateNameList((value as { before?: unknown }).before);
+  const after = plateNameList((value as { after?: unknown }).after);
+  if (!before || !after || before.join("\0") === after.join("\0") && before.length === after.length) return undefined;
+  return { before, after };
+}
+
+/** The plate change of a step from the names before and after it; undefined when the plates stayed as they were. */
+export function historyPlateChange(before: readonly string[] | undefined, after: readonly string[] | undefined): HistoryPlateChange | undefined {
+  return normalizeHistoryPlateChange({ before: before ? [...before] : [], after: after ? [...after] : [] });
+}
+
+/** The entry with this plate change, or the entry itself without one. */
+export function withHistoryPlateChange(entry: EditorHistoryEntry, change: HistoryPlateChange | undefined): EditorHistoryEntry {
+  const normalized = normalizeHistoryPlateChange(change);
+  return normalized ? { ...entry, plateChange: normalized } : entry;
+}
+
+/**
+ * The plate names after going from state `from` to state `to` of the history, starting from `current` (the names now):
+ * back, the `before` of the earliest step taken back that changed the plates; forward, the `after` of the latest step
+ * done again that did. `changed` is false when no step on the way touched the plates.
+ */
+export function platesAcrossHistory(
+  entries: readonly Pick<EditorHistoryEntry, "plateChange">[],
+  from: number,
+  to: number,
+  current: readonly string[] | undefined,
+): { plates: string[] | undefined; changed: boolean } {
+  let found: string[] | undefined;
+  if (to < from) {
+    for (let index = from; index > to; index -= 1) {
+      const change = normalizeHistoryPlateChange(entries[index]?.plateChange);
+      if (change) found = change.before;
+    }
+  } else {
+    for (let index = from + 1; index <= to; index += 1) {
+      const change = normalizeHistoryPlateChange(entries[index]?.plateChange);
+      if (change) found = change.after;
+    }
+  }
+  if (!found) return { plates: current ? [...current] : undefined, changed: false };
+  return { plates: normalizePlateNames(found), changed: true };
+}
+
+/**
+ * Before states are deleted from the history: the plate change of a deleted step goes to the next step that stays, so
+ * Undo over the gap still puts the plates back (a step that stays and changed them too keeps its own `after`). A
+ * deleted step with no step after it that stays takes its change along. The list given is not changed.
+ */
+export function historyWithPlateChangesFolded(entries: EditorHistoryEntry[], removed: Iterable<number>): EditorHistoryEntry[] {
+  const gone = new Set(removed);
+  let carried: HistoryPlateChange | undefined;
+  let result: EditorHistoryEntry[] | null = null;
+  entries.forEach((entry, index) => {
+    const own = normalizeHistoryPlateChange(entry.plateChange);
+    if (gone.has(index)) {
+      if (own) carried = { before: carried?.before ?? own.before, after: own.after };
+      return;
+    }
+    if (!carried) return;
+    const merged = normalizeHistoryPlateChange({ before: carried.before, after: own?.after ?? carried.after });
+    carried = undefined;
+    result ??= entries.slice();
+    const next: EditorHistoryEntry = { ...entry };
+    if (merged) next.plateChange = merged;
+    else delete next.plateChange;
+    result[index] = next;
+  });
+  return result ?? entries;
+}
 
 export function serializedSceneSignature(shapes: WorkplaneShape[]) {
   const countedObjects = new Set<object>();
@@ -219,7 +311,14 @@ export function editorHistoryEntry(
   at?: number,
 ): EditorHistoryEntry {
   const canonicalShapes = canonicalShapeList(shapes);
-  const validSelection = selectedIds.filter((id, index) => selectedIds.indexOf(id) === index && canonicalShapes.some((shape) => shape.id === id));
+  // Sets instead of a search per selected part (Antigravity, round 29): the first of each id stays, in its order.
+  const present = new Set(canonicalShapes.map((shape) => shape.id));
+  const seen = new Set<string>();
+  const validSelection = selectedIds.filter((id) => {
+    if (seen.has(id) || !present.has(id)) return false;
+    seen.add(id);
+    return true;
+  });
   const canonicalNotes = normalizeNotes(notes);
   const normalizedWorkplane = workplane ? normalizePlacementWorkplane(workplane) : undefined;
   const signature = sceneSignature(canonicalShapes);
@@ -261,7 +360,8 @@ export function historyStateAt(entries: EditorHistoryEntry[], requestedIndex: nu
   const index = Math.min(Math.max(0, Math.round(requestedIndex)), entries.length - 1);
   const entry = entries[index];
   const shapes = historyEntryShapes(entry).map(canonicalizeShape);
-  const selectedIds = (entry?.selectedIds ?? []).filter((id) => shapes.some((shape) => shape.id === id));
+  const present = new Set(shapes.map((shape) => shape.id));
+  const selectedIds = (entry?.selectedIds ?? []).filter((id) => present.has(id));
   const placementWorkplane = normalizePlacementWorkplane(entry?.placementWorkplane);
   const horizontal = Math.abs(placementWorkplane.normal.x) < 1e-6
     && Math.abs(placementWorkplane.normal.y - 1) < 1e-6
@@ -358,7 +458,9 @@ export function appendEditorHistorySnapshot(
 ) {
   const index = Math.min(Math.max(0, requestedIndex), Math.max(0, entries.length - 1));
   const current = entries[index];
-  if (current?.fingerprint === entry.fingerprint) {
+  // A step that changed only the build plates (an empty plate removed or moved) is a step all the same: without it,
+  // Undo past it would put back bodies on plates that are gone (Antigravity round 24, R2).
+  if (current?.fingerprint === entry.fingerprint && !normalizeHistoryPlateChange(entry.plateChange)) {
     const selectionChanged = current.selectedIds.join("\0") !== entry.selectedIds.join("\0");
     return {
       entries: selectionChanged ? entries.map((candidate, candidateIndex) => candidateIndex === index ? { ...candidate, selectedIds: entry.selectedIds } : candidate) : entries,
@@ -372,9 +474,19 @@ export function appendEditorHistorySnapshot(
   const stamped: EditorHistoryEntry = typeof entry.at === "number" && Number.isFinite(entry.at) ? entry : { ...entry, at: now };
   if (replaceCurrent && index > 0 && index === entries.length - 1) {
     const before = entries[index - 1];
-    const nextEntries = before.fingerprint === entry.fingerprint
+    // The step replaced keeps what it did to the plates: one step from the plates before it to the ones after both.
+    const replacedPlates = normalizeHistoryPlateChange(current?.plateChange);
+    const ownPlates = normalizeHistoryPlateChange(stamped.plateChange);
+    let replacing = stamped;
+    if (replacedPlates) {
+      const { plateChange: _own, ...rest } = stamped;
+      void _own;
+      replacing = withHistoryPlateChange(rest, { before: replacedPlates.before, after: ownPlates?.after ?? replacedPlates.after });
+    }
+    // Back where the step before stood, and the plates too: no step is left.
+    const nextEntries = before.fingerprint === entry.fingerprint && !replacing.plateChange
       ? entries.slice(0, index)
-      : [...entries.slice(0, index), stamped];
+      : [...entries.slice(0, index), replacing];
     return { entries: nextEntries, index: nextEntries.length - 1, changed: true };
   }
   const bounded = boundedEditorHistory([...entries.slice(0, index + 1), stamped], limit);
@@ -432,6 +544,7 @@ const hydratedEntryCache = new WeakMap<object, {
   selectedIds: unknown;
   notes: unknown;
   placementWorkplane: unknown;
+  plateChange: unknown;
   at: unknown;
   /** Only matters for an entry without a workplane of its own: the one it was read with. */
   inheritedWorkplane: string | null;
@@ -478,24 +591,27 @@ export function hydrateEditorHistoryState(
         && cached.selectedIds === entry.selectedIds
         && cached.notes === entry.notes
         && cached.placementWorkplane === entry.placementWorkplane
+        && cached.plateChange === entry.plateChange
         && cached.at === entry.at
         && cached.inheritedWorkplane === inherited
       ) {
         return cached.result;
       }
-      const result = editorHistoryEntry(
+      // A step's plate change rides along; a history stored before steps carried one has none, and leaves the plates.
+      const result = withHistoryPlateChange(editorHistoryEntry(
         Array.isArray(entry?.shapes) ? entry.shapes : [],
         Array.isArray(entry?.selectedIds) ? entry.selectedIds.filter((id): id is string => typeof id === "string") : [],
         normalizeNotes(entry?.notes),
         entry?.placementWorkplane ?? fallbackWorkplane,
         typeof entry?.at === "number" && Number.isFinite(entry.at) ? entry.at : undefined,
-      );
+      ), normalizeHistoryPlateChange(entry?.plateChange));
       if (cacheable) {
         hydratedEntryCache.set(entry, {
           shapes: entry.shapes,
           selectedIds: entry.selectedIds,
           notes: entry.notes,
           placementWorkplane: entry.placementWorkplane,
+          plateChange: entry.plateChange,
           at: entry.at,
           inheritedWorkplane: inherited,
           result,

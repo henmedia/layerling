@@ -24,6 +24,7 @@ import { RENDER_LAYER_HELPERS, type ShapeRenderRecord, type ThreeState, setObjec
 import { RENDER_LAYER_MODIFIERS, RENDER_LAYER_PREVIEWS, clamp, pullModifierEdgeTowardCamera, WORKPLANE_LABEL_FONT_STACK } from "./viewportShapeObjects";
 import { CAMERA_DAMPING_PER_60HZ_FRAME } from "@/lib/cameraInertia";
 import { markSyntheticCameraDragRelease } from "@/lib/rightClick";
+import { resizePickHighlights } from "@/components/workplane/historyPickHighlight";
 
 export const WORKPLANE_WIDTH = 200;
 export const WORKPLANE_DEPTH = 140;
@@ -200,6 +201,7 @@ export function createThreeScene(host: HTMLDivElement): ThreeState {
         });
       });
     });
+    resizePickHighlights(state, width, height);
     state.needsRender = true;
   };
 

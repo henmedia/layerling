@@ -15,6 +15,7 @@ import { strokedSketchProfile } from "@/lib/sketchStroke";
 import { sketchBackInfo } from "@/lib/flushSketch";
 import { cloneSketchProfile } from "@/lib/sketchSmoothHandles";
 import { normalizeTagBack, tagBackDepthFor } from "@/lib/tagBack";
+import { loadGlyphsForText } from "@/lib/textFonts";
 import type { FreeKeyring, SketchProfile, TagBack, WorkplaneShape } from "@/types/layerling";
 import { getManifoldRuntime } from "@/lib/editorMeshCore";
 import { groupedShape, restoreGroupedChildren } from "@/lib/editorBooleans";
@@ -173,6 +174,8 @@ export async function layeredIconShape(area: SketchProfile, layers: readonly Tex
   }
   // Where the fill stands against the icon's middle, whether the text was made smaller to fit and whether letters past
   // the outline were cut off all the same (the card says so).
+  // Kana or kanji on the back: the CAD body below is baked once, so its letters must be here first, or "?" stays in it for good.
+  if (backSunk) await loadGlyphsForText(backSunk.text);
   const backInfo = backSunk ? sketchBackInfo(await getManifoldRuntime(), iconLayerProfile(area, layers[bottomIndex], holes[bottomIndex], undefined, backSunk)) : null;
   const backText = backSunk ? { ...backSunk, ...(backInfo?.clipped ? { clipped: true } : {}), ...(backInfo?.size !== undefined ? { fitted: backInfo.size } : {}) } : undefined;
   // A layer the change leaves as it was (the same outline, height and place) is taken over as it is, not built again:
@@ -265,9 +268,10 @@ export function recoloredTagLayers(tag: WorkplaneShape, ids: readonly string[], 
 
 /**
  * Copies of a tag in a grid on the plate (the icon tag's count): `count` of them centred on the
- * plate's middle, as many to a row as its width takes, the first being the tag itself.
+ * plate's middle, as many to a row as its width takes, the first being the tag itself. `middle` is
+ * where that plate's middle lies: on plate 2 and on not at 0, 0 (Antigravity round 27).
  */
-export function iconTagCopies(tag: WorkplaneShape, count: number, plate: { width: number; depth: number }): WorkplaneShape[] {
+export function iconTagCopies(tag: WorkplaneShape, count: number, plate: { width: number; depth: number }, middle: { x: number; z: number } = { x: 0, z: 0 }): WorkplaneShape[] {
   const footprint = shapeBedFootprint(tag);
   const size = { width: footprint.maxX - footprint.minX, depth: footprint.maxZ - footprint.minZ };
   // The grid places footprints; the tag's own point may sit off the middle of its footprint.
@@ -275,8 +279,8 @@ export function iconTagCopies(tag: WorkplaneShape, count: number, plate: { width
   const offsetZ = tag.z - (footprint.minZ + footprint.maxZ) / 2;
   return iconTagGrid(normalizeIconTagCount(count), size, plate).map((spot, index) => canonicalizeShape({
     ...(index === 0 ? tag : cloneWorkplaneShapeTreeWithFreshIds(tag, `copy${index}`)),
-    x: Math.round((spot.x + offsetX) * 1000) / 1000,
-    z: Math.round((spot.z + offsetZ) * 1000) / 1000,
+    x: Math.round((middle.x + spot.x + offsetX) * 1000) / 1000,
+    z: Math.round((middle.z + spot.z + offsetZ) * 1000) / 1000,
   }));
 }
 

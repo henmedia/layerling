@@ -9,21 +9,7 @@ export type SketchSelection =
 
 export type SketchSelectableEntity = { kind: "point" | "segment"; id: string };
 
-/**
- * Shift+click in the sketch: adds a point or line to the selection, or takes it
- * out if it is already in. What is left collapses to the plain single kinds, so
- * one remaining point still gets the point tools (corner, smooth, split) and
- * nothing left means no selection at all.
- */
-export function toggleSketchSelection(selected: SketchSelection, entity: SketchSelectableEntity): SketchSelection {
-  const pointIds = selected?.kind === "multiple" ? [...selected.pointIds] : selected?.kind === "point" ? [selected.id] : [];
-  const segmentIds = selected?.kind === "multiple" ? [...selected.segmentIds] : selected?.kind === "segment" ? [selected.id] : [];
-  const imageIds = selected?.kind === "multiple" ? [...(selected.imageIds ?? [])] : selected?.kind === "image" ? [selected.id] : [];
-  const ids = entity.kind === "point" ? pointIds : segmentIds;
-  const index = ids.indexOf(entity.id);
-  if (index >= 0) ids.splice(index, 1);
-  else ids.push(entity.id);
-
+function collapseSketchSelection(pointIds: string[], segmentIds: string[], imageIds: string[]): SketchSelection {
   const count = pointIds.length + segmentIds.length + imageIds.length;
   if (count === 0) return null;
   if (count === 1) {
@@ -32,6 +18,92 @@ export function toggleSketchSelection(selected: SketchSelection, entity: SketchS
     return { kind: "image", id: imageIds[0] };
   }
   return { kind: "multiple", pointIds, segmentIds, imageIds };
+}
+
+function splitSketchSelection(selected: SketchSelection) {
+  return {
+    pointIds: selected?.kind === "multiple" ? [...selected.pointIds] : selected?.kind === "point" ? [selected.id] : [],
+    segmentIds: selected?.kind === "multiple" ? [...selected.segmentIds] : selected?.kind === "segment" ? [selected.id] : [],
+    imageIds: selected?.kind === "multiple" ? [...(selected.imageIds ?? [])] : selected?.kind === "image" ? [selected.id] : [],
+  };
+}
+
+/**
+ * Shift+click in the sketch: adds a point or line to the selection, or takes it
+ * out if it is already in. What is left collapses to the plain single kinds, so
+ * one remaining point still gets the point tools (corner, smooth, split) and
+ * nothing left means no selection at all.
+ */
+export function toggleSketchSelection(selected: SketchSelection, entity: SketchSelectableEntity): SketchSelection {
+  const { pointIds, segmentIds, imageIds } = splitSketchSelection(selected);
+  const ids = entity.kind === "point" ? pointIds : segmentIds;
+  const index = ids.indexOf(entity.id);
+  if (index >= 0) ids.splice(index, 1);
+  else ids.push(entity.id);
+  return collapseSketchSelection(pointIds, segmentIds, imageIds);
+}
+
+/**
+ * Shift+click inside a closed shape (#2526): adds all of its points and lines to the selection,
+ * or removes them all if every one of them is already selected.
+ */
+export function toggleSketchSelectionGroup(
+  selected: SketchSelection,
+  groupPointIds: readonly string[],
+  groupSegmentIds: readonly string[],
+): SketchSelection {
+  if (!groupPointIds.length && !groupSegmentIds.length) return selected;
+  const { pointIds, segmentIds, imageIds } = splitSketchSelection(selected);
+  const pointSet = new Set(pointIds);
+  const segmentSet = new Set(segmentIds);
+  const allSelected = groupPointIds.every((id) => pointSet.has(id)) && groupSegmentIds.every((id) => segmentSet.has(id));
+  if (allSelected) {
+    const removePoints = new Set(groupPointIds);
+    const removeSegments = new Set(groupSegmentIds);
+    return collapseSketchSelection(
+      pointIds.filter((id) => !removePoints.has(id)),
+      segmentIds.filter((id) => !removeSegments.has(id)),
+      imageIds,
+    );
+  }
+  for (const id of groupPointIds) {
+    if (!pointSet.has(id)) {
+      pointSet.add(id);
+      pointIds.push(id);
+    }
+  }
+  for (const id of groupSegmentIds) {
+    if (!segmentSet.has(id)) {
+      segmentSet.add(id);
+      segmentIds.push(id);
+    }
+  }
+  return collapseSketchSelection(pointIds, segmentIds, imageIds);
+}
+
+/** Shift+marquee box in the sketch (#2526): adds the boxed points and lines to the current selection. */
+export function addSketchSelectionGroup(
+  selected: SketchSelection,
+  groupPointIds: readonly string[],
+  groupSegmentIds: readonly string[],
+): SketchSelection {
+  if (!groupPointIds.length && !groupSegmentIds.length) return selected;
+  const { pointIds, segmentIds, imageIds } = splitSketchSelection(selected);
+  const pointSet = new Set(pointIds);
+  const segmentSet = new Set(segmentIds);
+  for (const id of groupPointIds) {
+    if (!pointSet.has(id)) {
+      pointSet.add(id);
+      pointIds.push(id);
+    }
+  }
+  for (const id of groupSegmentIds) {
+    if (!segmentSet.has(id)) {
+      segmentSet.add(id);
+      segmentIds.push(id);
+    }
+  }
+  return collapseSketchSelection(pointIds, segmentIds, imageIds);
 }
 
 /**

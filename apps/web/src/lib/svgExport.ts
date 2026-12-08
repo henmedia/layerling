@@ -333,17 +333,33 @@ function bodyLines(segments: ReadonlyArray<readonly [DrawingPoint, DrawingPoint]
   return [...loops, ...lines];
 }
 
-/** Drops the points a line passes straight through: the pieces a split left behind. */
-function withoutStraightPoints(line: SvgPolyline): SvgPolyline {
+/**
+ * Drops the points a line passes straight through: the pieces a split left behind. Each point is held against the last
+ * point kept before it (the line's last point for the first one of a loop) and the point after it (the first one kept
+ * for the last point of a loop), as cleanDxfLoop in dxfExport.ts does: held against its first neighbours, every point
+ * of a finely meshed gentle arc passed at once and the arc became its chord. A point where the line turns back (the
+ * tip of a spike) stays, and a loop keeps at least three points.
+ */
+export function withoutStraightPoints(line: SvgPolyline): SvgPolyline {
   const points = line.points;
-  const kept = points.filter((point, index) => {
-    if (!line.closed && (index === 0 || index === points.length - 1)) return true;
-    const before = points[(index - 1 + points.length) % points.length]!;
-    const after = points[(index + 1) % points.length]!;
-    const span = Math.hypot(after[0] - before[0], after[1] - before[1]);
-    const off = span > 0 ? Math.abs((point[0] - before[0]) * (after[1] - before[1]) - (point[1] - before[1]) * (after[0] - before[0])) / span : 0;
-    return off > 1e-6;
-  });
+  const total = points.length;
+  if (total < 3) return line;
+  const kept: DrawingPoint[] = [];
+  for (let index = 0; index < total; index += 1) {
+    const point = points[index]!;
+    const isEnd = !line.closed && (index === 0 || index === total - 1);
+    const roomLeft = !line.closed || kept.length + total - index - 1 >= 3;
+    if (!isEnd && roomLeft) {
+      const before = kept.length > 0 ? kept[kept.length - 1]! : points[total - 1]!;
+      const after = index + 1 < total ? points[index + 1]! : kept[0]!;
+      const span = Math.hypot(after[0] - before[0], after[1] - before[1]);
+      const off = span > 0 ? Math.abs((point[0] - before[0]) * (after[1] - before[1]) - (point[1] - before[1]) * (after[0] - before[0])) / span : 0;
+      const ahead = (point[0] - before[0]) * (after[0] - point[0]) + (point[1] - before[1]) * (after[1] - point[1]);
+      const repeat = point[0] === before[0] && point[1] === before[1];
+      if (repeat || (span > 0 && off <= 1e-6 && ahead >= 0)) continue;
+    }
+    kept.push(point);
+  }
   return { ...line, points: kept };
 }
 

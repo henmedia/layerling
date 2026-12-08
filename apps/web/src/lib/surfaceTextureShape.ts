@@ -11,7 +11,8 @@
 
 import { isBuildMessage, reportWorkerBuild } from "@/lib/buildStamp";
 import { cloneWorkplaneShapeSnapshot, compactEdgeTreatmentHistory, edgeTreatmentAppliedFrame, restoreShapeBeforeEdgeTreatment } from "@/lib/edgeTreatmentHistory";
-import { MIN_SHAPE_DIMENSION, cleanModelDimension, meshAabb, meshForShape } from "@/lib/editorMeshCore";
+import { MIN_SHAPE_DIMENSION, cleanModelDimension, getManifoldRuntime, meshAabb, meshForShape } from "@/lib/editorMeshCore";
+import { loadedManifoldRuntime } from "@/lib/manifoldHandle";
 import { t, type MessageKey } from "@/lib/i18n";
 import { createLocalId } from "@/lib/localIds";
 import {
@@ -46,7 +47,7 @@ import {
   type SurfaceTextureCapEdge,
   type SurfaceTextureCapStyle,
 } from "@/lib/surfaceTexture";
-import { groupedShape } from "@/lib/editorBooleans";
+import { groupedShape, mergedPlainGroupMesh, needsPlainGroupMerge } from "@/lib/editorBooleans";
 import { canonicalizeShape, cleanNearZero, isNonSolidShapeKind } from "@/lib/workplaneShapes";
 import type { EdgeTreatmentHistoryEntry, ShapeKind, WorkplaneShape } from "@/types/layerling";
 
@@ -194,8 +195,8 @@ export const SURFACE_TEXTURE_LABELS: {
   bumpShape: { dome: "surfaceTexture.bumpDome", pointed: "surfaceTexture.bumpCone", round: "surfaceTexture.bumpSoft", flat: "surfaceTexture.bumpFlat" },
   bumpGrid: { staggered: "surfaceTexture.bumpGridStaggered", straight: "surfaceTexture.bumpGridStraight" },
   direction: { inward: "surfaceTexture.inward", outward: "surfaceTexture.outward", both: "surfaceTexture.both" },
-  projection: { auto: "surfaceTexture.auto", cylinder: "surfaceTexture.cylinder", allRound: "surfaceTexture.allRound", flat: "surfaceTexture.flatProjection" },
-  projectionHint: { auto: "surfaceTexture.autoHint", cylinder: "surfaceTexture.cylinderHint", allRound: "surfaceTexture.allRoundHint", flat: "surfaceTexture.flatHint" },
+  projection: { auto: "surfaceTexture.auto", cylinder: "surfaceTexture.cylinder", allRound: "surfaceTexture.allRound", flat: "surfaceTexture.flatProjection", even: "surfaceTexture.even" },
+  projectionHint: { auto: "surfaceTexture.autoHint", cylinder: "surfaceTexture.cylinderHint", allRound: "surfaceTexture.allRoundHint", flat: "surfaceTexture.flatHint", even: "surfaceTexture.evenHint" },
   detail: { coarse: "surfaceTexture.coarse", medium: "surfaceTexture.medium", fine: "surfaceTexture.fine" },
   mask: { none: "surfaceTexture.maskNone", exclude: "surfaceTexture.maskExclude", only: "surfaceTexture.maskOnly" },
   topoStyle: { lines: "surfaceTexture.topoStyleLines", terraces: "surfaceTexture.topoStyleTerraces" },
@@ -367,7 +368,7 @@ export function surfaceTextureMasksFor(target: WorkplaneShape, shapes: readonly 
 
 /** The body's triangles as the texture takes them: nine numbers each, where they stand in the design (inside frame). */
 export function surfaceTextureInput(shape: WorkplaneShape) {
-  const mesh = meshForShape(shape);
+  const mesh = mergedPlainGroupMesh(shape) ?? meshForShape(shape);
   const out = new Float64Array(mesh.faces.length * 9);
   mesh.faces.forEach((face, index) => {
     for (let k = 0; k < 3; k += 1) {
@@ -378,6 +379,22 @@ export function surfaceTextureInput(shape: WorkplaneShape) {
     }
   });
   return out;
+}
+
+/** Whether `surfaceTextureInput(shape)` can run synchronously without waiting for the Manifold runtime. */
+export function surfaceTextureInputReady(shape: WorkplaneShape): boolean {
+  return !needsPlainGroupMerge(shape) || Boolean(loadedManifoldRuntime());
+}
+
+/**
+ * The body's triangles as the texture takes them, waiting for the Manifold runtime first when `shape` is a plain
+ * solid group that needs unioning so app callers never silently fall back to the unmerged parts.
+ */
+export async function surfaceTextureInputAsync(shape: WorkplaneShape): Promise<Float64Array> {
+  if (!surfaceTextureInputReady(shape)) {
+    await getManifoldRuntime();
+  }
+  return surfaceTextureInput(shape);
 }
 
 /** Texture a body's triangles here and now (tests, and where no worker can run). */

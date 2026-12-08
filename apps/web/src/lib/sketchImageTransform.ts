@@ -172,28 +172,32 @@ export function cropImage(start: SketchImage, handle: ResizeHandle, point: Vec2)
   // The whole picture in mm, as it would be with nothing cut away.
   const fullWidth = start.width / Math.max(MIN_CROP_REMAINDER, 1 - crop.left - crop.right);
   const fullDepth = start.depth / Math.max(MIN_CROP_REMAINDER, 1 - crop.top - crop.bottom);
+  // What is left shown: never less than the share normalizeImageCrop keeps, or the shown part would be squeezed
+  // into a narrower strip than its share and "Uncrop" would work out a picture too small (Antigravity round 26).
+  const minWidth = Math.max(MIN_IMAGE_SIZE, MIN_CROP_REMAINDER * fullWidth);
+  const minDepth = Math.max(MIN_IMAGE_SIZE, MIN_CROP_REMAINDER * fullDepth);
   let minX = -start.width / 2;
   let maxX = start.width / 2;
   let minZ = -start.depth / 2;
   let maxZ = start.depth / 2;
   const next = { ...crop };
   if (handle.includes("w")) {
-    const edge = Math.min(Math.max(local.x, minX - crop.left * fullWidth), maxX - MIN_IMAGE_SIZE);
+    const edge = Math.min(Math.max(local.x, minX - crop.left * fullWidth), maxX - minWidth);
     next.left = Math.max(0, crop.left + (edge - minX) / fullWidth);
     minX = edge;
   }
   if (handle.includes("e")) {
-    const edge = Math.max(Math.min(local.x, maxX + crop.right * fullWidth), minX + MIN_IMAGE_SIZE);
+    const edge = Math.max(Math.min(local.x, maxX + crop.right * fullWidth), minX + minWidth);
     next.right = Math.max(0, crop.right + (maxX - edge) / fullWidth);
     maxX = edge;
   }
   if (handle.includes("n")) {
-    const edge = Math.min(Math.max(local.z, minZ - crop.top * fullDepth), maxZ - MIN_IMAGE_SIZE);
+    const edge = Math.min(Math.max(local.z, minZ - crop.top * fullDepth), maxZ - minDepth);
     next.top = Math.max(0, crop.top + (edge - minZ) / fullDepth);
     minZ = edge;
   }
   if (handle.includes("s")) {
-    const edge = Math.max(Math.min(local.z, maxZ + crop.bottom * fullDepth), minZ + MIN_IMAGE_SIZE);
+    const edge = Math.max(Math.min(local.z, maxZ + crop.bottom * fullDepth), minZ + minDepth);
     next.bottom = Math.max(0, crop.bottom + (maxZ - edge) / fullDepth);
     maxZ = edge;
   }

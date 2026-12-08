@@ -297,7 +297,14 @@ export async function checkClearance(source: readonly WorkplaneShape[], given: P
   const parts: Part[] = [];
   try {
     for (const shape of shapes) {
-      const solid = shapeToManifoldSolid(runtime, shape, created);
+      // An open mesh too large to cap is refused as "Not manifold" (#1711, as in checkPrint): skip that body like
+      // one the kernel cannot read, instead of the whole check failing.
+      let solid: ManifoldSolid | null = null;
+      try {
+        solid = shapeToManifoldSolid(runtime, shape, created);
+      } catch {
+        solid = null;
+      }
       if (!solid) continue;
       created.push(solid);
       if (solid.status() !== "NoError" || solid.numTri() === 0) continue;

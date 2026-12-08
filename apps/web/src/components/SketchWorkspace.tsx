@@ -3,6 +3,7 @@
 import { referenceImageOpacity } from "@/lib/referenceImage";
 import { pressedDigit, pressedKey } from "@/lib/keyPressed";
 import { previewLabelSpot } from "@/lib/sketchPreviewLabel";
+import { canPlaceKeyboardCursor, drawingOriginForKeyboard, stepDrawingCursor } from "@/lib/sketchKeyboardDraw";
 import { pointCoordinateLabel, pointCoordinateLabelSpot, pointDragStarted } from "@/lib/sketchPointHover";
 import { AlignCenterHorizontal, AlignCenterVertical, AlignEndHorizontal, AlignEndVertical, AlignStartHorizontal, AlignStartVertical, Check, ChevronUp, CornerDownRight, Crop, Crosshair, Eye, EyeOff, FlipHorizontal2, FlipVertical2, Home, Layers, Link, Link2Off, LockKeyhole, LockKeyholeOpen, Magnet, Minus, Plus, Ruler, RulerDimensionLine, Scissors, Slash, Spline, Split, Trash2, WandSparkles, Waves, X } from "lucide-react";
 import { bezierClickPreviewPath, displayedHandle, handleAtOffset, handleOffset, isDegenerateHandle } from "@/lib/sketchBezierHandles";
@@ -15,6 +16,7 @@ import { SnapGridPointerMenu } from "@/components/workplane/SnapGridMenu";
 import { SketchRevolvePreview } from "@/components/SketchRevolvePreview";
 import { SketchNotes } from "@/components/SketchNotes";
 import { DetailLevelControl } from "@/components/workplane/DetailLevelControl";
+import { pointerOwnsDrag, useHeldPointers } from "@/components/workplane/TransformOverlay";
 import { setDetail } from "@/lib/detailLevel";
 import { useDetailLevel, useDetailPeekKey } from "@/lib/useDetailLevel";
 import { SketchLockBadge, SketchRotateHandles, SketchTurnRing } from "@/components/SketchHandles";
@@ -28,7 +30,7 @@ import { ViewScrollbarsIcon } from "@/components/ViewScrollbarsIcon";
 import { readViewScrollbars, storeViewScrollbars } from "@/lib/viewScroll";
 import { CAMERA_BAR_PANEL, CameraBarHandle, useCameraBarPeek } from "@/components/workplane/CameraBarHandle";
 import { constructionCrossings } from "@/lib/sketchConstruction";
-import { movingSelectionCentre, outlineSideMiddles, selectionSnapTargets, sketchSnapPoints, snappedSelectionTarget } from "@/lib/sketchSnapPoints";
+import { movingSelectionSnapOrigins, outlineSideMiddles, selectionSnapTargets, sketchSnapPoints, snappedSelectionMove, snappedSelectionTarget } from "@/lib/sketchSnapPoints";
 import { movingPointSnap, movingPointSnapTargets } from "@/lib/sketchMovingPointSnap";
 import { canApplySketchCornerTreatment } from "@/lib/sketchFilletChamfer";
 import { readSketchCornerSize } from "@/lib/sketchCornerMemory";
@@ -43,7 +45,7 @@ import { DEFAULT_SKETCH_BACKGROUND, DEFAULT_SKETCH_GRID_COLOR, DEFAULT_SKETCH_PL
 import { closestPointOnSketchSegment, type SketchSegmentPlacement } from "@/lib/sketchPointRefinement";
 import { isChainDrawingTool, isSketchPanGesture, rightClickEndsChain, SKETCH_MANUAL_MAX_ZOOM, SKETCH_MAX_ZOOM, SKETCH_WHEEL_ZOOM_BOOST, SKETCH_MIN_ZOOM, sketchPinchZoomFactor, sketchWheelZoomFactor, zoomSketchViewAt, type SketchView } from "@/lib/sketchPointerControls";
 import { pickTouchTarget, type TouchCandidate } from "@/lib/sketchTouch";
-import { isSketchPrimitive, type SketchPrimitive } from "@/lib/sketchPrimitives";
+import { isSketchPrimitive, sketchPrimitiveGeometry, sketchPrimitiveStartSize, type SketchPrimitive, type SketchPrimitiveOptions } from "@/lib/sketchPrimitives";
 import { groupedContentRanges, meshForShape } from "@/lib/editorMeshCore";
 import { mirrorSign, resizedImportedMeshPositions } from "@/lib/workplaneShapes";
 import { loadedManifoldRuntime, manifoldRevision, onManifoldReady, requestManifoldRuntime } from "@/lib/manifoldHandle";
@@ -66,13 +68,14 @@ import { selectWholeValue } from "@/lib/numberField";
 import { isSweepEndSize, MAX_SWEEP_END_SIZE, MIN_SWEEP_END_SIZE } from "@/lib/sweepSketch";
 import { GuideHelpLink } from "@/components/GuideHelpLink";
 import { displayY, insideZ } from "@/lib/displayAxes";
-import { clampNudge, constrainToAxis, sketchSegmentDragPointIds, sketchSelectedPointIds, sketchSelectedSegmentIds, sketchSelectionMovePointIds, type SketchSelectableEntity, type SketchSelection } from "@/lib/sketchSelection";
+import { addSketchSelectionGroup, clampNudge, constrainToAxis, sketchSegmentDragPointIds, sketchSelectedPointIds, sketchSelectedSegmentIds, sketchSelectionMovePointIds, toggleSketchSelectionGroup, type SketchSelectableEntity, type SketchSelection } from "@/lib/sketchSelection";
 import { closedPathAt, closedPathRegions, cubicPoint, curveControls, isInsideEdges, orderedPaths, pathEdges, type DisplayPath, type PlaneEdge } from "@/lib/sketchPaths";
 import { capturePointer } from "@/lib/pointerCapture";
 import { useMiddleClick } from "@/lib/middleClick";
 import { sketchBoardSize, sketchFarthestReach, sketchMinZoom, sketchPointerReach } from "@/lib/sketchBoard";
 import { arcPreviewPoints, arcThroughThreePoints, type SketchArcEnd } from "@/lib/sketchArc";
 import { constrainToAngle, sketchLineAngle, sketchPolarPoint, splitTypedLine } from "@/lib/sketchPolar";
+import { canSplitSketchPoint } from "@/lib/sketchSmoothHandles";
 
 export type { SketchPrimitive } from "@/lib/sketchPrimitives";
 export type SketchTool = "line" | "arc" | "bezier" | "smooth" | "freehand" | SketchPrimitive | "select" | "refine" | "erase" | "measure";
@@ -114,6 +117,10 @@ type SketchWorkspaceProps = {
   fromMiddle?: boolean;
   onPlanePoint: (point: { x: number; z: number }, handles?: { handleIn: { x: number; z: number }; handleOut: { x: number; z: number } }) => void;
   onAddPrimitive: (primitive: SketchPrimitive, center: { x: number; z: number }) => void;
+  /** Shape carried on the pointer when Cruise is on (#2526): preview follows pointer, click places it. */
+  cruisePrimitive?: SketchPrimitive | null;
+  /** Polygon/star options used to draw the cruised shape preview at the same size/sides as placement. */
+  primitiveOptions?: SketchPrimitiveOptions;
   /** The three-point arc (#643): first the two ends, then a point the arc runs through. */
   onAddArc?: (start: SketchArcEnd, through: { x: number; z: number }, end: SketchArcEnd) => void;
   /** Freehand (#1280): the line drawn with the pen, a finger or the mouse, unsnapped, and the size of a screen pixel in mm. */
@@ -127,6 +134,8 @@ type SketchWorkspaceProps = {
   onEraseMany?: (pointIds: string[], segmentIds: string[]) => void;
   /** Shift+click with Select: adds the point or line to the selection, or takes it out. */
   onToggleSelect: (entity: SketchSelectableEntity) => void;
+  /** Replaces the selection directly (used by Shift+click on a closed shape and Shift+box, #2526). */
+  onSetSelection?: (next: SketchSelection) => void;
   onSelectImage: (id: string) => void;
   onUpdateImage: (id: string, patch: Partial<SketchImage>, message?: string, keyRunKey?: string) => void;
   onDeleteImage: (id: string) => void;
@@ -143,8 +152,8 @@ type SketchWorkspaceProps = {
   onSelectTool?: (tool: SketchTool) => void;
   onInsertPoint: (segmentId: string, point: { x: number; z: number }, amount: number) => void;
   onSetPointMode: (id: string, mode: "corner" | "smooth" | "split") => void;
-  /** Several points at once, one undo step: the keys 1 and 3 on a selection (#347). */
-  onSetPointsMode?: (ids: string[], mode: "corner" | "smooth") => void;
+  /** Several points at once, one undo step: the keys 1 and 3 (#347), and Split handles (#2530). */
+  onSetPointsMode?: (ids: string[], mode: "corner" | "smooth" | "split") => void;
   /** One smooth curve from the first selected point to the last, through those between (3 or more points). */
   onCurveThroughPoints?: (ids: string[]) => void;
   /** Bends a straight side into a curve with handles, or makes a curved side straight again. */
@@ -199,8 +208,8 @@ type PointerAction =
   | { kind: "bezier"; pointerId: number; origin: { x: number; z: number }; current: { x: number; z: number } }
   // `press` is where the pointer went down on the screen; the point only follows once the pointer has left the reach of a click (`dragging`, #1801).
   | { kind: "move-point"; pointerId: number; pointId: string; origin: { x: number; z: number }; current: { x: number; z: number }; press: { x: number; y: number }; dragging: boolean }
-  | { kind: "move-selection"; pointerId: number; origin: { x: number; z: number }; current: { x: number; z: number }; startPoints: SketchPoint[]; fromBox?: boolean }
-  | { kind: "resize-selection"; pointerId: number; handle: ResizeHandle; current: { x: number; z: number }; startPoints: SketchPoint[]; bounds: SelectionBounds; proportional?: boolean; grab?: { x: number; z: number } }
+  | { kind: "move-selection"; pointerId: number; origin: { x: number; z: number }; current: { x: number; z: number }; startPoints: SketchPoint[]; fromBox?: boolean; snappedTarget?: { x: number; z: number } | null }
+  | { kind: "resize-selection"; pointerId: number; handle: ResizeHandle; current: { x: number; z: number }; startPoints: SketchPoint[]; bounds: SelectionBounds; proportional?: boolean; fromCenter?: boolean; grab?: { x: number; z: number } }
   | { kind: "move-handle"; pointerId: number; pointId: string; handle: "in" | "out"; current: { x: number; z: number }; press: { x: number; y: number }; dragging: boolean }
   | { kind: "pan"; pointerId: number; clientX: number; clientY: number }
   | { kind: "marquee"; pointerId: number; origin: { x: number; z: number }; current: { x: number; z: number }; clientX: number; clientY: number }
@@ -825,6 +834,8 @@ export function SketchWorkspace({
   onPlanePoint,
   fromMiddle,
   onAddPrimitive,
+  cruisePrimitive = null,
+  primitiveOptions,
   onAddArc,
   onFreehandStroke,
   onPointPress,
@@ -833,6 +844,7 @@ export function SketchWorkspace({
   onSelectMany,
   onEraseMany,
   onToggleSelect,
+  onSetSelection,
   onSelectImage,
   onUpdateImage,
   onDeleteImage,
@@ -931,6 +943,8 @@ export function SketchWorkspace({
     // Only the ends clicked so far go, ahead of the editor, which would otherwise put the tool down too (#664,
     // Antigravity, round 20).
     const cancel = (event: KeyboardEvent) => {
+      // The interactive help takes the keys while it is open (Antigravity, round 28).
+      if (document.body.classList.contains("help-mode")) return;
       if (event.key !== "Escape" || editorKeysHeld()) return;
       markEscapeHandled(event);
       setArcPicks([]);
@@ -954,6 +968,8 @@ export function SketchWorkspace({
     setSelectedHandle(null);
   }, [selected, tool]);
   const lastPointerRef = useRef<{ clientX: number; clientY: number; altKey?: boolean } | null>(null);
+  // True while arrow keys are steering the next drawing point (#2526); moving the pointer hands control back.
+  const keyboardCursorRef = useRef(false);
   /** The last press on a line with Select; a second one on the same spot is a double click (#593). */
   const linePressRef = useRef<{ id: string; x: number; y: number; at: number } | null>(null);
   const [refinePreview, setRefinePreview] = useState<{ segmentId: string; placement: SketchSegmentPlacement } | null>(null);
@@ -961,6 +977,9 @@ export function SketchWorkspace({
   // A freehand stroke (#1280) in progress: its samples in a ref, not in state, so no move of a fast pen is lost
   // between two renders, and its preview drawn straight into the polyline, without rendering the workspace.
   const freehandRef = useRef<{ pointerId: number; samples: Array<{ x: number; z: number }> } | null>(null);
+  // The pointers down now: a drag whose pointer went up where its end never arrived does not hold the plate (round 28).
+  const pointersHeldRef = useRef<Set<number>>(new Set());
+  useHeldPointers(pointersHeldRef);
   const freehandLineRef = useRef<SVGPolylineElement>(null);
   // The reference image's crop mode and calibration (#216): both belong to the selected image.
   const [cropMode, setCropMode] = useState(false);
@@ -1123,7 +1142,7 @@ export function SketchWorkspace({
       return { ...profile, points: profile.points.map((point) => movedById.get(point.id) ?? point) };
     }
     if (pointerAction?.kind === "resize-selection") {
-      const resized = resizeSketchPoints(pointerAction.startPoints, pointerAction.bounds, pointerAction.handle, resizeTarget(pointerAction), pointerAction.proportional || keepProportions);
+      const resized = resizeSketchPoints(pointerAction.startPoints, pointerAction.bounds, pointerAction.handle, resizeTarget(pointerAction), pointerAction.proportional || keepProportions, Boolean(pointerAction.fromCenter));
       const resizedById = new Map(resized.map((point) => [point.id, point]));
       return { ...profile, points: profile.points.map((point) => resizedById.get(point.id) ?? point) };
     }
@@ -1232,6 +1251,8 @@ export function SketchWorkspace({
   useEffect(() => {
     if (!cropMode && !calibration && !tracing) return;
     const onKey = (event: KeyboardEvent) => {
+      // The interactive help takes the keys while it is open (Antigravity, round 28).
+      if (document.body.classList.contains("help-mode")) return;
       if (editorKeysHeld()) return;
       // Cut away and the magnetic lasso: Enter closes the line laid, Escape throws it away before it leaves Trace.
       if (event.key === "Enter" && traceDraftLength >= 3) {
@@ -1307,6 +1328,8 @@ export function SketchWorkspace({
   useEffect(() => {
     if (!mirrorOpen) return;
     const onKey = (event: KeyboardEvent) => {
+      // The interactive help takes the keys while it is open (Antigravity, round 28).
+      if (document.body.classList.contains("help-mode")) return;
       if (event.key !== "Escape" || editorKeysHeld()) return;
       markEscapeHandled(event);
       if (mirrorPicking) setMirrorPicking(false);
@@ -1328,6 +1351,8 @@ export function SketchWorkspace({
   useEffect(() => {
     if (!relatePicking) return;
     const onKey = (event: KeyboardEvent) => {
+      // The interactive help takes the keys while it is open (Antigravity, round 28).
+      if (document.body.classList.contains("help-mode")) return;
       if (event.key !== "Escape" || editorKeysHeld()) return;
       markEscapeHandled(event);
       setRelatePicking(null);
@@ -1361,6 +1386,11 @@ export function SketchWorkspace({
   const manyCorners = selected?.kind === "multiple" && selectedCornerIds.some((id) => canApplySketchCornerTreatment(displayProfile, id));
   const manyLines = selected?.kind === "multiple" && selectedLines.length > 0 && Boolean(onCurveSegments && onStraightenSegments);
   const canCurveThroughPoints = selected?.kind === "multiple" && Boolean(onCurveThroughPoints) && selectedCornerIds.length >= 3 && curveStretches(displayProfile, selectedCornerIds).length > 0;
+  const multiSplitPointIds = selected?.kind === "multiple" && !selected.imageIds?.length ? sketchSelectionMovePointIds(displayProfile, selected) : [];
+  const canSplitPoints = selected?.kind === "multiple" && Boolean(onSetPointsMode) && multiSplitPointIds.some((id) => {
+    const point = displayProfile.points.find((entry) => entry.id === id);
+    return Boolean(point && canSplitSketchPoint(point));
+  });
   const handleApplyCorner = () => {
     if (selectedCornerIds.length === 0 || !activeCornerDialog) return;
     const val = cornerDraft === null ? readSketchCornerSize(activeCornerDialog) : parseLengthMm(cornerDraft);
@@ -1772,6 +1802,14 @@ export function SketchWorkspace({
   const rightPressRef = useRef<{ x: number; y: number } | null>(null);
 
   const handlePanPointerDownCapture = (event: ReactPointerEvent<SVGSVGElement>) => {
+    // A second finger or the pen while another pointer drags, pans or draws does nothing: it neither takes the drag
+    // over nor starts one of its own (Antigravity, round 28).
+    const held = (id: number) => pointersHeldRef.current.has(id);
+    if (!pointerOwnsDrag(pointerAction, event.pointerId, held) || !pointerOwnsDrag(freehandRef.current, event.pointerId, held)) {
+      event.preventDefault();
+      event.stopPropagation();
+      return;
+    }
     emptyPressRef.current = null;
     viewSlide.stop();
     // With the note tool, a click anywhere - on a line as well - puts the note there, and nothing else happens.
@@ -1781,6 +1819,17 @@ export function SketchWorkspace({
       event.stopPropagation();
       setEditingNoteId(onAddNote!(notePoint));
       return;
+    }
+    // With Cruise on, a left-click anywhere places the carried shape there (Discussion #2526).
+    if (cruisePrimitive && event.button === 0) {
+      const landing = dropPointFromEvent(event);
+      if (landing) {
+        event.preventDefault();
+        event.stopPropagation();
+        setCruiseSpot(null);
+        onAddPrimitive(cruisePrimitive, landing.point);
+        return;
+      }
     }
     if (event.button === 2) rightPressRef.current = { x: event.clientX, y: event.clientY };
     if (isSketchPanGesture(event, workspace.mouseScheme)) beginPan(event);
@@ -1847,6 +1896,7 @@ export function SketchWorkspace({
   };
 
   const handlePlanePointerDown = (event: ReactPointerEvent<SVGSVGElement>) => {
+    keyboardCursorRef.current = false;
     if (event.button === 1) {
       beginPan(event);
       return;
@@ -1876,8 +1926,13 @@ export function SketchWorkspace({
   };
 
   const handlePointerMove = (event: ReactPointerEvent<SVGSVGElement>) => {
+    const prevPointer = lastPointerRef.current;
+    const pointerMoved = !prevPointer || prevPointer.clientX !== event.clientX || prevPointer.clientY !== event.clientY;
     lastPointerRef.current = { clientX: event.clientX, clientY: event.clientY, altKey: event.altKey };
+    if (pointerMoved) keyboardCursorRef.current = false;
     if (extendFreehand(event)) return;
+    // Only the pointer that began a drag moves it: a second finger made it jump between the two (Antigravity, round 28).
+    if (pointerAction && pointerAction.pointerId !== event.pointerId) return;
     if (pointerAction?.kind === "pan") {
       const matrix = svgRef.current?.getScreenCTM();
       const scaleX = matrix ? Math.max(0.0001, Math.hypot(matrix.a, matrix.b)) : 1;
@@ -1903,6 +1958,9 @@ export function SketchWorkspace({
         : null;
     const hoverPoint = event.shiftKey && drawingOrigin && point ? constrainDrawing(drawingOrigin, point) : point;
     setHover(hoverPoint);
+    if (cruisePrimitive && !pointerAction) {
+      setCruiseSpot(dropPointFromEvent(event));
+    }
     // A click on a point is never quite still: the point stays where it is until the pointer has clearly moved (#1801).
     // A curve handle the same: clicked to select it, it is not moved onto the pointer's grid point (and no step is written).
     const startsPointDrag = (pointerAction?.kind === "move-point" || pointerAction?.kind === "move-handle") && !pointerAction.dragging;
@@ -1924,20 +1982,25 @@ export function SketchWorkspace({
         : unsnapped && pointerAction.kind === "resize-selection" && pointerAction.grab
         ? resizePointerOnGrid(unsnapped, pointerAction.grab, snapStep(snap), reach.halfWidth, reach.halfDepth)
         : event.shiftKey && lockOrigin ? constrainToAxis(lockOrigin, point) : point;
-      // The middle of a moved selection - a circle's centre, a rectangle's middle - snaps to the ends, middles and
-      // crossings of the rest of the sketch (#1236). Shift keeps to an axis instead, Alt moves on the grid only.
-      if (pointerAction.kind === "move-selection" && moveSnap?.centre && !event.shiftKey && !event.altKey) {
+      // The frame centre and moving points of a moved selection snap to the ends, middles, centres and
+      // crossings of the rest of the sketch (#1236, #2526). Shift keeps to an axis instead, Alt moves on the grid only.
+      let snappedTarget: { x: number; z: number } | null = null;
+      if (pointerAction.kind === "move-selection" && moveSnap?.origins.length && !event.shiftKey && !event.altKey) {
         const free = unsnappedPointFromEvent(event);
-        const target = free
-          ? snappedSelectionTarget(moveSnap.centre, { x: free.x - pointerAction.origin.x, z: free.z - pointerAction.origin.z }, moveSnap.targets, REFERENCE_SNAP_PX * screenUnit)
+        const match = free
+          ? snappedSelectionMove(moveSnap.origins, { x: free.x - pointerAction.origin.x, z: free.z - pointerAction.origin.z }, moveSnap.targets, REFERENCE_SNAP_PX * screenUnit)
           : null;
-        if (target) current = { x: pointerAction.origin.x + target.x - moveSnap.centre.x, z: pointerAction.origin.z + target.z - moveSnap.centre.z };
+        if (match) {
+          current = { x: pointerAction.origin.x + match.delta.x, z: pointerAction.origin.z + match.delta.z };
+          snappedTarget = match.target;
+        }
       }
       setPointerAction({
         ...pointerAction,
         current,
         ...(startsPointDrag ? { dragging: true } : {}),
-        ...(pointerAction.kind === "resize-selection" ? { proportional: event.shiftKey } : {}),
+        ...(pointerAction.kind === "move-selection" ? { snappedTarget } : {}),
+        ...(pointerAction.kind === "resize-selection" ? { proportional: event.shiftKey, fromCenter: event.altKey } : {}),
         ...(pointerAction.kind === "rotate-image" || pointerAction.kind === "rotate-selection" ? { snap: event.shiftKey } : {}),
       } as PointerAction);
     }
@@ -1972,7 +2035,17 @@ export function SketchWorkspace({
       const clickPoint = clicked ? unsnappedPointFromEvent(event) : null;
       const shape = clickPoint ? closedPathAt(clickPoint, paths) : null;
       if (shape) {
-        onSelectMany(shape.points.map((point) => point.id), shape.steps.map((step) => step.segment.id), []);
+        const shapePointIds = shape.points.map((point) => point.id);
+        const shapeSegmentIds = shape.steps.map((step) => step.segment.id);
+        if (event.shiftKey && onSetSelection) {
+          onSetSelection(toggleSketchSelectionGroup(selected, shapePointIds, shapeSegmentIds));
+        } else {
+          onSelectMany(shapePointIds, shapeSegmentIds, []);
+        }
+        setPointerAction(null);
+        return;
+      }
+      if (clicked && event.shiftKey) {
         setPointerAction(null);
         return;
       }
@@ -1987,7 +2060,11 @@ export function SketchWorkspace({
         const end = pointById.get(segment.endId);
         return Boolean(start && end && (contains(start) || contains(end) || contains({ x: (start.x + end.x) / 2, z: (start.z + end.z) / 2 })));
       }).map((segment) => segment.id);
-      onSelectMany(pointIds, segmentIds, []);
+      if (event.shiftKey && onSetSelection) {
+        onSetSelection(addSketchSelectionGroup(selected, pointIds, segmentIds));
+      } else {
+        onSelectMany(pointIds, segmentIds, []);
+      }
       setPointerAction(null);
       return;
     }
@@ -2012,7 +2089,7 @@ export function SketchWorkspace({
         t("sketch.shapeMoved"),
       );
     } else if (action.kind === "resize-selection") {
-      onTransformPoints(resizeSketchPoints(action.startPoints, action.bounds, action.handle, resizeTarget(action), action.proportional || keepProportionsRef.current), t("sketch.shapeResized"));
+      onTransformPoints(resizeSketchPoints(action.startPoints, action.bounds, action.handle, resizeTarget(action), action.proportional || keepProportionsRef.current, Boolean(action.fromCenter)), t("sketch.shapeResized"));
     } else if (action.kind === "move-point") {
       onMovePoint(action.pointId, action.current);
     } else if (action.kind === "move-handle") {
@@ -2223,6 +2300,8 @@ export function SketchWorkspace({
       flushSync(() => handOverKeyNudgeRef.current());
     };
     const onKeyDown = (event: KeyboardEvent) => {
+      // The interactive help takes the keys while it is open (Antigravity, round 28).
+      if (document.body.classList.contains("help-mode")) return;
       if (ARROW_KEYS.has(event.key)) {
         arrowKeysDownRef.current.add(event.key);
         stopTimer();
@@ -2272,19 +2351,36 @@ export function SketchWorkspace({
     handOverKeyNudgeRef.current();
   }, [selected, selectedHandle, tool]);
 
+  const hasKeyboardDrawing = Boolean(
+    drawingOriginForKeyboard({
+      tool,
+      activePoint,
+      arcPicks,
+      pendingMeasurementStart,
+      hasPointerAction: Boolean(pointerAction),
+      hasTypedLine: Boolean(typedLine),
+      hasCruisePrimitive: Boolean(cruisePrimitive),
+    }),
+  );
+  useEffect(() => {
+    if (!hasKeyboardDrawing) keyboardCursorRef.current = false;
+  }, [hasKeyboardDrawing]);
+
   useEffect(() => {
     const syncShiftConstrain = (shiftKey: boolean) => {
       if (!lastPointerRef.current) return;
       const point = pointFromEvent(lastPointerRef.current);
       if (!point) return;
-      const drawingOrigin =
-        !pointerAction && activePoint && ["line", "bezier", "smooth"].includes(tool)
-          ? activePoint
-          : !pointerAction && pendingMeasurementStart && tool === "measure"
-          ? pendingMeasurementStart
-          : null;
-      const hoverPoint = shiftKey && drawingOrigin ? constrainDrawing(drawingOrigin, point) : point;
-      setHover(hoverPoint);
+      if (!keyboardCursorRef.current) {
+        const drawingOrigin =
+          !pointerAction && activePoint && ["line", "bezier", "smooth"].includes(tool)
+            ? activePoint
+            : !pointerAction && pendingMeasurementStart && tool === "measure"
+            ? pendingMeasurementStart
+            : null;
+        const hoverPoint = shiftKey && drawingOrigin ? constrainDrawing(drawingOrigin, point) : point;
+        setHover(hoverPoint);
+      }
       if (pointerAction) {
         const lockOrigin = pointerAction.kind === "move-point" || pointerAction.kind === "move-selection" || pointerAction.kind === "bezier"
           ? pointerAction.origin
@@ -2292,16 +2388,28 @@ export function SketchWorkspace({
         // A point pressed but not yet dragged stays where it is under Shift too (#1801).
         const pressedOnly = pointerAction.kind === "move-point" && !pointerAction.dragging;
         if (lockOrigin && !pressedOnly) {
-          setPointerAction((prev) => prev ? { ...prev, current: shiftKey ? constrainToAxis(lockOrigin, point) : point } : null);
+          setPointerAction((prev) => prev ? { ...prev, current: shiftKey ? constrainToAxis(lockOrigin, point) : point, ...(prev.kind === "move-selection" && shiftKey ? { snappedTarget: null } : {}) } : null);
         } else if (pointerAction.kind === "resize-selection") {
           setPointerAction((prev) => prev?.kind === "resize-selection" ? { ...prev, proportional: shiftKey } : prev);
         }
+      }
+    };
+    const syncAltModifier = (altKey: boolean) => {
+      if (pointerAction?.kind === "resize-selection") {
+        setPointerAction((prev) => prev?.kind === "resize-selection" ? { ...prev, fromCenter: altKey } : prev);
+      }
+      if (cruisePrimitive && lastPointerRef.current) {
+        const nextPointer = { clientX: lastPointerRef.current.clientX, clientY: lastPointerRef.current.clientY, altKey };
+        lastPointerRef.current = nextPointer;
+        setCruiseSpot(dropPointFromEvent(nextPointer));
       }
     };
 
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Shift") {
         syncShiftConstrain(true);
+      } else if (event.key === "Alt") {
+        syncAltModifier(true);
       }
       const target = event.target;
       if (target instanceof HTMLElement && (target.isContentEditable || ["INPUT", "TEXTAREA", "SELECT"].includes(target.tagName))) return;
@@ -2350,6 +2458,15 @@ export function SketchWorkspace({
         });
         return;
       }
+      const keyboardDrawingOrigin = drawingOriginForKeyboard({
+        tool,
+        activePoint,
+        arcPicks,
+        pendingMeasurementStart,
+        hasPointerAction: Boolean(pointerAction),
+        hasTypedLine: Boolean(typedLine),
+        hasCruisePrimitive: Boolean(cruisePrimitive),
+      });
       if (pressedKey(event) === "f" && event.shiftKey) {
         event.preventDefault();
         focusSelection();
@@ -2374,6 +2491,27 @@ export function SketchWorkspace({
         // are its length (above), so they only come here when no line is in progress.
         event.preventDefault();
         onSelectTool(SKETCH_TOOL_KEYS[toolDigit]);
+      } else if (keyboardDrawingOrigin && ARROW_KEYS.has(event.key)) {
+        // While a drawing tool has a pending next point, arrow keys steer the drawing cursor by the grid step
+        // (Shift = larger step, Alt = fine step), and Enter places the point there (#2526).
+        const step = keyboardNudgeStep(snap, event.shiftKey, keyboardNudgeCoarseFactor(workspace), event.altKey);
+        const next = stepDrawingCursor(hoverRef.current, keyboardDrawingOrigin, event.key, step, reach.halfWidth, reach.halfDepth);
+        if (!next) return;
+        event.preventDefault();
+        keyboardCursorRef.current = true;
+        hoverRef.current = next;
+        setHover(next);
+      } else if (event.key === "Enter" && keyboardDrawingOrigin && keyboardCursorRef.current && canPlaceKeyboardCursor(hoverRef.current, keyboardDrawingOrigin)) {
+        event.preventDefault();
+        const cursor = hoverRef.current;
+        if (tool === "arc") {
+          const existing = profile.points.find((entry) => Math.hypot(entry.x - cursor.x, entry.z - cursor.z) < 0.0001);
+          pickArcPoint(existing ? { x: existing.x, z: existing.z, pointId: existing.id } : cursor);
+        } else if (tool === "bezier") {
+          onPlanePoint(cursor, { handleIn: cursor, handleOut: cursor });
+        } else {
+          onPlanePoint(cursor);
+        }
       } else if (tool === "select" && !pointerAction && ["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"].includes(event.key)) {
         // Fine moves, as on the workplane: one grid step, or a coarser one with
         // Shift. What moves is the selection - points, the ends of lines, an image.
@@ -2389,6 +2527,8 @@ export function SketchWorkspace({
     const handleKeyUp = (event: KeyboardEvent) => {
       if (event.key === "Shift") {
         syncShiftConstrain(false);
+      } else if (event.key === "Alt") {
+        syncAltModifier(false);
       }
     };
     window.addEventListener("keydown", handleKeyDown);
@@ -2397,8 +2537,8 @@ export function SketchWorkspace({
       window.removeEventListener("keydown", handleKeyDown);
       window.removeEventListener("keyup", handleKeyUp);
     };
-  // eslint-disable-next-line react-hooks/exhaustive-deps -- editSelectionByKey is rebuilt from the selection, which is listed
-  }, [activePoint, focusSelection, onMoveHandle, onSetPointMode, onSetPointsMode, onCurveSegment, onCurveSegments, onStraightenSegment, onStraightenSegments, selectedLines, selectedCornerIds, canCurveLines, canStraightenLines, onSelectTool, onTransformPoints, onUpdateImage, pendingMeasurementStart, pointerAction, profile, chooseSnap, resetView, selected, selectedHandle, snap, tool, workspace.customSnapGrids, workspace.depth, workspace.units, workspace.width, board.depth, board.width]);
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- editSelectionByKey and pickArcPoint are rebuilt from sketch state, which is listed
+  }, [activePoint, arcPicks, cruisePrimitive, focusSelection, onAddArc, onMoveHandle, onPlanePoint, onSetPointMode, onSetPointsMode, onCurveSegment, onCurveSegments, onStraightenSegment, onStraightenSegments, selectedLines, selectedCornerIds, canCurveLines, canStraightenLines, onSelectTool, onTransformPoints, onUpdateImage, pendingMeasurementStart, pointerAction, profile, reach.halfDepth, reach.halfWidth, chooseSnap, resetView, selected, selectedHandle, snap, tool, typedLine, workspace.customSnapGrids, workspace.depth, workspace.gridMajorInterval, workspace.units, workspace.width, board.depth, board.width]);
 
   const beginEntityDrag = (event: ReactPointerEvent<SVGElement>, action: PointerAction) => {
     if (event.button !== 0) return;
@@ -2687,16 +2827,28 @@ export function SketchWorkspace({
   const moveSnap = useMemo(() => {
     if (!movingStartPoints) return null;
     return {
-      centre: movingSelectionCentre(profile, movingStartPoints),
+      origins: movingSelectionSnapOrigins(profile, movingStartPoints),
       targets: [...referenceSnapPoints, ...selectionSnapTargets(profile, new Set(movingStartPoints.map((point) => point.id)))],
     };
   }, [movingStartPoints, profile, referenceSnapPoints]);
-  const movedCentre = pointerAction?.kind === "move-selection" && moveSnap?.centre
-    ? { x: moveSnap.centre.x + pointerAction.current.x - pointerAction.origin.x, z: moveSnap.centre.z + pointerAction.current.z - pointerAction.origin.z }
-    : null;
-  const movedCentreSnapped = movedCentre && moveSnap
-    ? moveSnap.targets.find((point) => Math.abs(point.x - movedCentre.x) < 1e-6 && Math.abs(point.z - movedCentre.z) < 1e-6) ?? null
-    : null;
+  const moveSnapTarget = pointerAction?.kind === "move-selection" ? pointerAction.snappedTarget ?? null : null;
+  const [cruiseSpot, setCruiseSpot] = useState<{ point: { x: number; z: number }; snapped: boolean } | null>(null);
+  useEffect(() => {
+    if (!cruisePrimitive) setCruiseSpot(null);
+  }, [cruisePrimitive]);
+  const cruisePreviewPaths = useMemo(() => {
+    if (!cruisePrimitive || !cruiseSpot) return [];
+    let count = 0;
+    const start = sketchPrimitiveStartSize(cruisePrimitive, workspace.shapeCustomizations);
+    const geom = sketchPrimitiveGeometry(
+      cruisePrimitive,
+      cruiseSpot.point,
+      (prefix) => `cruise-${prefix}-${count++}`,
+      start.size,
+      { ...primitiveOptions, depth: start.depth },
+    );
+    return orderedPaths({ points: geom.points, segments: geom.segments }).map((path) => pathData(path));
+  }, [cruisePrimitive, cruiseSpot, primitiveOptions, workspace.shapeCustomizations]);
   // A shape dragged in from the Shapes menu lands with its middle on a point of the sketch too, its ends and
   // corners among them (#1236), and the ring shows where while it is dragged. Alt drops it on the grid.
   const dropPointFromEvent = (event: { clientX: number; clientY: number; altKey: boolean }) => {
@@ -2968,12 +3120,16 @@ export function SketchWorkspace({
           }}
           onPointerCancel={(event) => {
             endFreehand(event, false);
+            // A cancelled drag is dropped, nothing written; another pointer's cancel leaves it alone (Antigravity, round 28).
+            if (pointerAction?.pointerId !== event.pointerId) return;
+            if (event.currentTarget.hasPointerCapture(event.pointerId)) event.currentTarget.releasePointerCapture(event.pointerId);
             setPointerAction(null);
           }}
           onPointerLeave={() => {
             lastPointerRef.current = null;
-            if (!pointerAction) setHover(null);
+            if (!pointerAction && !keyboardCursorRef.current) setHover(null);
             setRefinePreview(null);
+            setCruiseSpot(null);
           }}
           onWheel={handleWheel}
           onDoubleClick={(event) => {
@@ -3360,14 +3516,22 @@ export function SketchWorkspace({
                       return;
                     }
                     if (event.button === 0 && event.shiftKey) {
-                      // The box covers the lines inside it (points sit above it), so a
-                      // Shift+click looks underneath for the line that was meant.
+                      // The box covers the lines and closed shapes inside it (points sit above it), so a
+                      // Shift+click looks underneath for the line that was meant, or starts a marquee
+                      // so Shift+click inside a closed shape toggles it and Shift+drag adds the box (#2526).
                       event.preventDefault();
                       event.stopPropagation();
                       const segmentId = document.elementsFromPoint(event.clientX, event.clientY)
                         .find((element) => element.getAttribute("data-sketch-entity") === "segment")
                         ?.getAttribute("data-segment-id");
-                      if (segmentId) onToggleSelect({ kind: "segment", id: segmentId });
+                      if (segmentId) {
+                        onToggleSelect({ kind: "segment", id: segmentId });
+                        return;
+                      }
+                      const point = pointFromEvent(event);
+                      if (!point || !svgRef.current) return;
+                      capturePointer(svgRef.current, event.pointerId);
+                      setPointerAction({ kind: "marquee", pointerId: event.pointerId, origin: point, current: point, clientX: event.clientX, clientY: event.clientY });
                       return;
                     }
                     if (event.button !== 0 || selected?.kind !== "multiple") return;
@@ -3426,7 +3590,7 @@ export function SketchWorkspace({
                       const startPoints = selected.pointIds.map((id) => profile.points.find((entry) => entry.id === id)).filter((entry): entry is SketchPoint => Boolean(entry)).map((entry) => ({ ...entry, handleIn: entry.handleIn ? { ...entry.handleIn } : undefined, handleOut: entry.handleOut ? { ...entry.handleOut } : undefined }));
                       const bounds = boundsForSketchPoints(startPoints, profile.segments);
                       if (!bounds) return;
-                      beginEntityDrag(event, { kind: "resize-selection", pointerId: event.pointerId, handle: handle.id, current: { x: handle.x, z: handle.z }, grab: handle.grab, startPoints, bounds });
+                      beginEntityDrag(event, { kind: "resize-selection", pointerId: event.pointerId, handle: handle.id, current: { x: handle.x, z: handle.z }, grab: handle.grab, startPoints, bounds, proportional: event.shiftKey, fromCenter: event.altKey });
                     }}
                   >
                     {selectionLocked ? <title>{t("status.objectLocked")}</title> : null}
@@ -3498,8 +3662,14 @@ export function SketchWorkspace({
           {alignGuides.map((guide, index) => <line key={`align-${index}`} className="sketch-align-guide" x1={guide.from.x} y1={guide.from.z} x2={guide.to.x} y2={guide.to.z} pointerEvents="none" />)}
           {openEndMarks?.map((mark, index) => <circle key={`open-${index}`} className="sketch-open-end" data-testid="sketch-open-end" cx={mark.x} cy={mark.z} r={9 * screenUnit} pointerEvents="none" />)}
           {hover && hoverOnReference && pointerAction?.kind !== "move-selection" ? <circle className="sketch-reference-snap" cx={hover.x} cy={hover.z} r={7 * screenUnit} pointerEvents="none" /> : null}
-          {movedCentreSnapped ? <circle className="sketch-reference-snap" cx={movedCentreSnapped.x} cy={movedCentreSnapped.z} r={7 * screenUnit} pointerEvents="none" /> : null}
+          {moveSnapTarget ? <circle className="sketch-reference-snap" cx={moveSnapTarget.x} cy={moveSnapTarget.z} r={7 * screenUnit} pointerEvents="none" /> : null}
           {dropSnap ? <circle className="sketch-reference-snap" cx={dropSnap.x} cy={dropSnap.z} r={7 * screenUnit} pointerEvents="none" /> : null}
+          {cruisePreviewPaths.length ? (
+            <g className="sketch-cruise-preview" data-testid="sketch-cruise-preview" pointerEvents="none">
+              {cruisePreviewPaths.map((d, index) => <path key={`cruise-${index}`} className="sketch-preview-line" d={d} fill="none" />)}
+              {cruiseSpot?.snapped ? <circle className="sketch-reference-snap" cx={cruiseSpot.point.x} cy={cruiseSpot.point.z} r={7 * screenUnit} /> : null}
+            </g>
+          ) : null}
           {activePoint && previewEnd && pointerAction?.kind !== "bezier" && ["line", "bezier", "smooth"].includes(tool) ? (() => {
             // With the Bezier tool the next side is shown as a click would draw it: bent when the last point has a
             // handle, as in Tinkercad. Before, a straight line ran to the pointer and the curve only showed after
@@ -4054,7 +4224,7 @@ export function SketchWorkspace({
           )}
         </div>
       ) : null}
-      {(manyCorners || manyLines || canCurveThroughPoints || (selected?.kind === "multiple" && onMirror)) && tool === "select" && !mirrorOpen ? (
+      {(manyCorners || manyLines || canCurveThroughPoints || canSplitPoints || (selected?.kind === "multiple" && onMirror)) && tool === "select" && !mirrorOpen ? (
         <div className="sketch-point-actions" aria-label={t("sketch.pointActions")}>
           {activeCornerDialog && manyCorners ? (
             cornerDialogContent
@@ -4091,6 +4261,12 @@ export function SketchWorkspace({
                 <>
                   {manyCorners || manyLines ? <span className="sketch-point-divider" /> : null}
                   <button type="button" title={t("sketch.curveThroughPointsHint")} onClick={() => onCurveThroughPoints?.(selectedCornerIds)}><Waves /><span>{t("sketch.curveThroughPoints")}</span></button>
+                </>
+              ) : null}
+              {canSplitPoints ? (
+                <>
+                  {manyCorners || manyLines || canCurveThroughPoints ? <span className="sketch-point-divider" /> : null}
+                  <button type="button" title={t("sketch.splitHandles")} onClick={() => onSetPointsMode?.(multiSplitPointIds, "split")}><Split /><span>{t("sketch.split")}</span></button>
                 </>
               ) : null}
               {mirrorButton}

@@ -1,5 +1,6 @@
 import type { WorkplaneShape } from "@/types/layerling";
 import { tubeInnerDiameter } from "@/lib/tubeDiameters";
+import { localIdBase } from "@/lib/localIds";
 import { shapeHasShapeDeform } from "@/lib/workplaneShapes";
 
 /** The sizes of a body that can be pinned on screen (Discussion #2458): its three sizes, and the bore of a round tube or ring. */
@@ -63,6 +64,40 @@ export function pinnedSelectionsOf(shape: Pick<WorkplaneShape, "pinnedSelections
   });
 }
 
+/** The bodies of a pool by id, and by the id they had before any grouping (localIds.ts). */
+type MemberIndex = { exact: Set<string>; byBase: Map<string, string> };
+
+function memberIndex(pool: readonly WorkplaneShape[]): MemberIndex {
+  const exact = new Set(pool.map((shape) => shape.id));
+  const byBase = new Map<string, string>();
+  for (const shape of pool) {
+    if (shape.id.includes("-bore-")) continue;
+    const base = localIdBase(shape.id);
+    if (!byBase.has(base)) byBase.set(base, shape.id);
+  }
+  return { exact, byBase };
+}
+
+/**
+ * The bodies of a pool that the ids of an entry name: by their id, or, for a body that was grouped and ungrouped
+ * again since and so has an id derived from its own (localIds.ts), by the id it had before (Antigravity round 29), as
+ * named selections find theirs (selectionSets.ts). The holes a tool put into a body carry such an ending too and are
+ * not the body. Keyed by the entry's id.
+ */
+function entryMembers(ids: readonly string[], { exact, byBase }: MemberIndex): Map<string, string> {
+  const found = new Map<string, string>();
+  for (const id of ids) {
+    const live = exact.has(id) ? id : id.includes("-bore-") ? undefined : byBase.get(localIdBase(id));
+    if (live) found.set(id, live);
+  }
+  return found;
+}
+
+/** The ids of the bodies of the pool an entry names, once each. */
+function standingIds(ids: readonly string[], index: MemberIndex): string[] {
+  return [...new Set(entryMembers(ids, index).values())];
+}
+
 /**
  * The entries of a selection of several bodies: the one under its key, and those made for more bodies of which these
  * are the ones still standing (shown) in the design, so a pin outlives a deleted or hidden body and is not made twice.
@@ -71,12 +106,12 @@ function selectionPinEntries(shapes: readonly WorkplaneShape[], ids: readonly st
   const members = [...new Set(ids)];
   if (members.length < 2) return [];
   const key = selectionPinKey(members);
-  const present = new Set(shapes.filter((shape) => !shape.hidden).map((shape) => shape.id));
+  const shown = memberIndex(shapes.filter((shape) => !shape.hidden));
   const found = new Map<string, PinnedSelection>();
   for (const id of members) {
     for (const entry of pinnedSelectionsOf(shapes.find((shape) => shape.id === id))) {
       if (found.has(entry.key)) continue;
-      const standing = entry.ids.filter((member) => present.has(member));
+      const standing = standingIds(entry.ids, shown);
       if (entry.key === key || (standing.length === members.length && members.every((member) => standing.includes(member)))) found.set(entry.key, entry);
     }
   }
@@ -114,6 +149,12 @@ export function toggleSelectionPinChanges(
     const entry = entries[0] ?? { key: selectionPinKey(members), ids: [...members].sort(), axes: [] };
     updated.set(entry.key, { ...entry, axes: SELECTION_AXES.filter((each) => each === axis || entry.axes.includes(each)) });
   }
+  // Ids of bodies grouped and ungrouped since are the ones they have now (entryMembers), so the change reaches them.
+  const everyBody = memberIndex(shapes);
+  for (const [key, entry] of updated) {
+    const live = entryMembers(entry.ids, everyBody);
+    updated.set(key, { ...entry, ids: [...new Set(entry.ids.map((id) => live.get(id) ?? id))] });
+  }
   const touched = new Set([...updated.values()].flatMap((entry) => entry.ids));
   return [...touched].flatMap((id) => {
     const shape = shapes.find((candidate) => candidate.id === id);
@@ -130,12 +171,15 @@ export function toggleSelectionPinChanges(
  * two or more do. A copy keeps the entry of the bodies it was copied from, but its own id is not among their ids.
  */
 export function livePinnedSelections(shapes: readonly WorkplaneShape[]): Array<{ key: string; ids: string[]; axes: PinnedSelectionAxis[] }> {
-  const present = new Set(shapes.filter((shape) => !shape.hidden).map((shape) => shape.id));
+  const shown = memberIndex(shapes.filter((shape) => !shape.hidden));
   const found = new Map<string, { key: string; ids: string[]; axes: PinnedSelectionAxis[] }>();
   for (const shape of shapes) {
     for (const entry of pinnedSelectionsOf(shape)) {
-      if (found.has(entry.key) || !entry.ids.includes(shape.id)) continue;
-      const ids = entry.ids.filter((id) => present.has(id));
+      if (found.has(entry.key)) continue;
+      // A body grouped and ungrouped again since is found by the id it had (entryMembers).
+      const own = localIdBase(shape.id);
+      if (!entry.ids.some((id) => id === shape.id || (!id.includes("-bore-") && !shape.id.includes("-bore-") && localIdBase(id) === own))) continue;
+      const ids = standingIds(entry.ids, shown);
       if (ids.length > 1) found.set(entry.key, { key: entry.key, ids, axes: entry.axes });
     }
   }

@@ -193,6 +193,15 @@ export function toggleCameraProjection(state: CameraRig) {
   next.lookAt(target);
   next.updateProjectionMatrix();
   fitCameraDepthRange(next, target);
+  // What rides on the camera (the "Soft light" light, #812, viewportScene.ts) moves to the new one, and the new one
+  // takes the old one's place in the scene: left behind, the light stayed frozen where the old camera last looked.
+  // The second view's camera is in no scene and carries nothing.
+  const parent = current.parent;
+  if (parent) {
+    while (current.children.length > 0) next.add(current.children[0]);
+    parent.remove(current);
+    parent.add(next);
+  }
   next.updateMatrixWorld();
   state.camera = next;
   state.controls.object = next;

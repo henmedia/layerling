@@ -74,13 +74,14 @@ export function forgetSurfaceTexture(): void {
 
 /**
  * What a key press does to a texture (Discussion #2333): Alt+C copies the selected body's, Alt+V pastes it onto the
- * selected bodies; null for any other press. The key's place counts too, as Option turns the letter into another
+ * selected bodies, Alt+X takes the texture off them; null for any other press. The key's place counts too, as Option turns the letter into another
  * character on a Mac. Ctrl and Shift stay out: Ctrl+Alt is AltGr on many keyboards.
  */
-export function surfaceTextureClipboardKey(event: Pick<KeyboardEvent, "key" | "code" | "ctrlKey" | "metaKey" | "altKey" | "shiftKey">): "copy" | "paste" | null {
+export function surfaceTextureClipboardKey(event: Pick<KeyboardEvent, "key" | "code" | "ctrlKey" | "metaKey" | "altKey" | "shiftKey">): "copy" | "paste" | "remove" | null {
   if (!event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return null;
   const key = pressedKey(event);
   if (key === "c" || event.code === "KeyC") return "copy";
   if (key === "v" || event.code === "KeyV") return "paste";
+  if (key === "x" || event.code === "KeyX") return "remove";
   return null;
 }

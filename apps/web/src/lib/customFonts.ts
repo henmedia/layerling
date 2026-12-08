@@ -461,7 +461,45 @@ function addArabicForms(font: OpentypeFont, byCharacter: Map<number, OpentypeGly
  * decompressor this does not carry, and a collection (.ttc) holds several fonts; both are refused
  * with a reason.
  */
-export type CustomFontScript = "japanese" | "simplified" | "traditional";
+export type CustomFontScript = "japanese" | "simplified" | "traditional" | "korean";
+
+const HANGUL_FIRST = 0xac00;
+const HANGUL_COUNT = 11172;
+
+/** The Hangul syllables, U+AC00 to U+D7A3. */
+function hangulSyllables() {
+  return Array.from({ length: HANGUL_COUNT }, (_, index) => String.fromCharCode(HANGUL_FIRST + index));
+}
+
+/**
+ * How rare a Hangul syllable is, from about 0 (가, 나) to 6.5, by how rare its first consonant,
+ * vowel and final are: the 11,172 syllables do not all fit into MAX_CUSTOM_FONT_CHARACTERS, so the
+ * rarest combinations (a doubled first consonant with a rare vowel and a double final) are left out,
+ * while 한, 하, 없, 않, 읽, 왜, 괜, 됐 are kept. Null for anything else.
+ */
+export function hangulRarity(char: string): number | null {
+  const index = (char.codePointAt(0) ?? 0) - HANGUL_FIRST;
+  if (index < 0 || index >= HANGUL_COUNT) return null;
+  const first = Math.floor(index / 588);
+  const vowel = Math.floor((index % 588) / 28);
+  const final = index % 28;
+  // ㄲ ㄸ ㅃ ㅆ ㅉ ㅋ
+  const firstRarity = [1, 4, 8, 10, 13, 15].includes(first) ? 0.7 : 0;
+  // ㅏ ㅓ ㅗ ㅜ ㅡ ㅣ, then ㅐ ㅔ ㅕ, the rarest ㅒ ㅙ ㅞ, the rest between.
+  const vowelRarity = [0, 4, 8, 13, 18, 20].includes(vowel) ? 0 : [1, 5, 6].includes(vowel) ? 0.3 : [3, 10, 15].includes(vowel) ? 2 : 1;
+  // None; ㄱ ㄴ ㄹ ㅇ; ㅁ ㅂ ㅅ ㅆ; ㄷ ㅈ ㅊ ㅌ ㅍ ㅎ and the common double finals ㄶ ㄺ ㄻ ㄼ ㅀ ㅄ; ㄲ ㅋ; the rest.
+  const finalRarity = final === 0 ? 0
+    : [1, 4, 8, 21].includes(final) ? 1
+      : [16, 17, 19, 20].includes(final) ? 1.5
+        : [6, 7, 9, 10, 11, 15, 18, 22, 23, 25, 26, 27].includes(final) ? 2.5
+          : [2, 24].includes(final) ? 2.8 : 3.5;
+  return firstRarity + vowelRarity + finalRarity;
+}
+
+/** Arabic letters and the forms addArabicForms makes for them (#294): kept ahead of rarer characters. */
+function isArabicCode(code: number) {
+  return (code >= 0x0600 && code <= 0x06ff) || (code >= 0x0750 && code <= 0x077f) || (code >= 0xfb50 && code <= 0xfdff) || (code >= 0xfe70 && code <= 0xfeff);
+}
 
 /** The share of `characters` a font has. */
 function coverage(has: ReadonlySet<string>, characters: Iterable<string>) {
@@ -490,7 +528,10 @@ export function customFontScript(has: ReadonlySet<string>, language = typeof nav
   const traditionalOnly = [...big5.level1].filter((char) => !japanese.has(char) && !gbAll.has(char));
   const simplified = coverage(has, simplifiedOnly) >= 0.8;
   const traditional = coverage(has, traditionalOnly) >= 0.8;
+  const korean = coverage(has, hangulSyllables()) >= 0.8;
   const lang = language.toLowerCase();
+  // A Korean font has the Hangul syllables; a pan-CJK one with them too goes by the browser's language.
+  if (korean && (lang.startsWith("ko") || (!simplified && !traditional))) return "korean";
   if (simplified && traditional) {
     if (lang.startsWith("ja")) return "japanese";
     return /^zh-(tw|hk|mo|hant)/.test(lang) ? "traditional" : "simplified";
@@ -515,14 +556,30 @@ export function customFontRanks(has: ReadonlySet<string>, language?: string): (c
   for (let code = 0xa0; code <= 0xff; code++) latin.push(String.fromCharCode(code));
   const gb = gb2312Characters();
   const big5 = big5Characters();
-  if (script === "simplified") tiers.push([...latin, ...gb.symbols, ...gb.level1], gb.level2, japaneseCommon, big5.level1);
-  else if (script === "traditional") tiers.push([...latin, ...gb.symbols, ...big5.level1], japaneseCommon, big5.level2, gb.level1);
-  else tiers.push(japaneseCommon, level2JapaneseCharacters());
+  // Arabic letters with the forms made for them: in a large font they came after the CJK block by code point and were cut off.
+  const arabic = has.has("\u0627") ? [...has].filter((char) => isArabicCode(char.codePointAt(0) ?? 0)) : [];
+  let hangulTier = -1;
+  if (script === "simplified") tiers.push([...latin, ...gb.symbols, ...gb.level1], arabic, gb.level2, japaneseCommon, big5.level1);
+  else if (script === "traditional") tiers.push([...latin, ...gb.symbols, ...big5.level1], arabic, japaneseCommon, big5.level2, gb.level1);
+  else if (script === "korean") {
+    const jamo: string[] = [];
+    for (let code = 0x3131; code <= 0x318e; code++) jamo.push(String.fromCharCode(code));
+    for (let code = 0x3000; code <= 0x303f; code++) jamo.push(String.fromCharCode(code));
+    tiers.push([...latin, ...jamo], arabic);
+    // The syllables come next, the common ones first (hangulRarity); hanja after them.
+    hangulTier = tiers.length;
+    tiers.push([]);
+  } else tiers.push(japaneseCommon, arabic, level2JapaneseCharacters());
   const rankOf = new Map<string, number>();
   tiers.forEach((tier, index) => {
     for (const char of tier) if (!rankOf.has(char)) rankOf.set(char, index);
   });
-  return (char) => rankOf.get(char) ?? tiers.length;
+  return (char) => {
+    const known = rankOf.get(char);
+    if (known !== undefined) return known;
+    const rarity = hangulTier >= 0 ? hangulRarity(char) : null;
+    return rarity !== null ? hangulTier + rarity / 10 : tiers.length;
+  };
 }
 
 export async function typefaceFromFontFile(bytes: ArrayBuffer, fileName: string, runtime?: ManifoldToplevel): Promise<CustomTypeface> {

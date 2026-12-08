@@ -1791,6 +1791,8 @@ export function floorLayout(input) {
   const open = hollow && (lamp === 'puck' || lamp === 'sockel' || lamp === 'wand' || (lamp === 'keine' && p.bottom === 0))
   const foot = hollow && !open ? Math.min(p.footHeight, p.height * 0.4) : 0
   const blind = []
+  // Why drain holes are left out, also kept in `notes` (see below).
+  const drainNotes = []
   // The hole for the lamp socket is made further down: sockets and recesses keep off it from the start.
   const socketHole = lamp === 'haengend' || lamp === 'stehend' ? { cx: 0, cy: 0, r: p.lampHole / 2 } : null
   const offSocket = (c) => !socketHole || apart(socketHole, c, 2)
@@ -1974,10 +1976,13 @@ export function floorLayout(input) {
       if (clear(c)) drains.push(c)
     }
     if (drains.length < p.drainHoles) notes.push(drains.length ? `Nur ${drains.length} Ablauflöcher passen in den Boden.` : 'Kein Ablaufloch passt in den Boden – kleiner wählen.')
-    if (set && overMiddle) notes.push(`Die Löcher auf dem Lochkreis laufen in das Mittelloch – den Lochkreis mindestens ${fmtMm(Math.ceil(2 * (middle.r + r + 2)))} mm groß wählen.`)
-    if (set && tooClose) notes.push(`Auf dem Lochkreis stehen die Löcher zu dicht – den Lochkreis größer oder weniger Löcher wählen (mindestens ${fmtMm(Math.ceil((2 * r + 2) / Math.sin(Math.PI / Math.max(2, ring))))} mm).`)
-    if (set && outside) notes.push('Der Lochkreis reicht über den Boden hinaus – den Lochkreis kleiner wählen.')
-    if (overFoot) notes.push('Ein Ablaufloch läuft in eine Mulde für Gummifüße und entfällt – Lochkreis, Fußkreis oder einen der Startwinkel anders wählen.')
+    // The reasons also come back on their own (Discussion #2402), so the editor can show them right at the hole rows
+    // and not only in the print report further down. A ring that the bottom's size chooses can be too tight as well.
+    if (set && overMiddle) drainNotes.push(`Die Löcher auf dem Lochkreis laufen in das Mittelloch – den Lochkreis mindestens ${fmtMm(Math.ceil(2 * (middle.r + r + 2)))} mm groß wählen.`)
+    if (tooClose) drainNotes.push(`Auf dem Lochkreis stehen die Löcher zu dicht – den Lochkreis größer oder weniger Löcher wählen (mindestens ${fmtMm(Math.ceil((2 * r + 2) / Math.sin(Math.PI / Math.max(2, ring))))} mm).`)
+    if (set && outside) drainNotes.push('Der Lochkreis reicht über den Boden hinaus – den Lochkreis kleiner wählen.')
+    if (overFoot) drainNotes.push('Ein Ablaufloch läuft in eine Mulde für Gummifüße und entfällt – Lochkreis, Fußkreis oder einen der Startwinkel anders wählen.')
+    notes.push(...drainNotes)
     slope = Math.min(p.floorSlope, Math.max(0, floor - 1.2))
     if (p.floorSlope > slope + 1e-9) notes.push(`Gefälle auf ${slope.toFixed(1).replace('.', ',')} mm begrenzt (Boden ${floor.toFixed(1).replace('.', ',')} mm).`)
   } else if (!hollow && p.drainHoles > 0) notes.push('Ablauflöcher gibt es nur bei einer hohlen Vase.')
@@ -2031,7 +2036,7 @@ export function floorLayout(input) {
       else notes.push(`${lw} Wichtig: „Slice gap closing radius“ (PrusaSlicer, OrcaSlicer, Bambu Studio) auf höchstens ${mm(Math.max(0.001, p.slitWidth / 2 - 0.005), 3)} mm stellen – sonst schließt der Slicer die ${mm(p.slitWidth)}-mm-Schlitze und druckt eine einfache Wand.`)
     }
   }
-  return { shape, foot, floor, slope, drains, blind, legs, peg, notes, cutoutZone, notchZone, reinforce, lamp, teapot, dock, wall: shape.wall }
+  return { shape, foot, floor, slope, drains, drainNotes, blind, legs, peg, notes, cutoutZone, notchZone, reinforce, lamp, teapot, dock, wall: shape.wall }
 }
 
 /**

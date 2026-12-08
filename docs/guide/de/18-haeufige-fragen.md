@@ -440,3 +440,9 @@ Mehr dazu: [Selbst betreiben](chapter:offline-und-installieren#selbst-betreiben)
 {{ui:editor.bugReport}} in der Fußzeile speichert eine ZIP-Datei mit dem Entwurf und einem kurzen Text zu Version und Browser; Persönliches steht nicht darin. Hänge sie im Forum oder in den Diskussionen auf GitHub an. Fragen und Wünsche sind an beiden Orten willkommen.
 
 Mehr dazu: [Einen Fehler melden](chapter:dateien-und-speichern#einen-fehler-melden) und [Hilfe und Rückmeldung](chapter:offline-und-installieren#hilfe-und-rueckmeldung)
+
+### Wo kann ich das layerling-Logo herunterladen?
+
+Die Bildmarke, die Wortmarke für helle und dunkle Hintergründe sowie das App-Symbol gibt es als SVG, transparentes PNG und als Komplettpaket (ZIP) auf der [Logo-Seite](/logos.html?lang=de). Du kannst sie gerne in Videos, Anleitungen, Artikeln oder Forenbeiträgen zu layerling verwenden.
+
+Mehr dazu: [Hilfe und Rückmeldung](chapter:offline-und-installieren#hilfe-und-rueckmeldung)

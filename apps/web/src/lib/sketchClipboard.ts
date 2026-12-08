@@ -69,7 +69,9 @@ export function pasteSketchClipboard(
 ) {
   const shift = (value: { x: number; z: number }) => ({ x: value.x + offset.x, z: value.z + offset.z });
   const pointIdMap = new Map(clipboard.points.map((point) => [point.id, createId("sketch-point")]));
-  const points = clipboard.points.map((point) => ({
+  // A copy is free to move, as a pasted picture is: the lock of a locked outline stays with the original
+  // (Antigravity round 26).
+  const points = clipboard.points.map(({ locked: _locked, ...point }) => ({
     ...point,
     ...shift(point),
     id: pointIdMap.get(point.id)!,

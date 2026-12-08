@@ -28,7 +28,7 @@ export const GUIDE_CHAPTERS = {
   // Frequent questions, each answered in a few sentences with the way into the chapters.
   faq: { de: "haeufige-fragen", en: "faq", cs: "faq", es: "faq", hu: "faq", nl: "veelgestelde-vragen", ru: "faq", sl: "pogosta-vprasanja" },
   // Everything layerling can do in one list; the start page and the README link to it.
-  features: { de: "alles-auf-einen-blick", en: "features", nl: "alles-in-een-oogopslag", ru: "features", cs: "features" },
+  features: { de: "alles-auf-einen-blick", en: "features", nl: "alles-in-een-oogopslag", ru: "features", cs: "features", sl: "vse-na-prvi-pogled" },
 } as const satisfies Record<string, { en: string } & Partial<Record<Language, string>>>;
 
 export type GuideChapter = keyof typeof GUIDE_CHAPTERS;
@@ -103,6 +103,7 @@ export const GUIDE_SECTIONS = {
   // The heading is "Wall-System" in every language.
   pictureFrame: { chapter: "shapes", en: "a-picture-frame", cs: "ramecek-na-obrazky", da: "en-billedramme", de: "ein-bilderrahmen", es: "un-marco-de-fotos", fi: "kuvakehys", fr: "un-cadre-photo", hu: "egy-kepkeret", it: "una-cornice", ms: "bingkai-gambar", nb: "en-bilderamme", nl: "een-fotolijst", pl: "ramka-na-zdjecie", "pt-br": "um-porta-retrato", "pt-pt": "uma-moldura", ro: "o-rama-foto", ru: "ramka-dlya-foto", sl: "okvir-za-sliko", sv: "en-tavelram", tr: "bir-resim-cercevesi" },
   windowFrame: { chapter: "shapes", en: "a-window-frame", cs: "okenni-ram", da: "en-vinduesramme", de: "ein-fensterrahmen", es: "un-marco-de-ventana", fi: "ikkunankehys", fr: "un-cadre-de-fenetre", hu: "ablakkeret", it: "un-telaio-di-finestra", ms: "bingkai-tingkap", nb: "en-vindusramme", nl: "een-raamkozijn", pl: "rama-okienna", "pt-br": "um-caixilho-de-janela", "pt-pt": "um-caixilho-de-janela", ro: "o-rama-de-fereastra", ru: "okonnaya-rama", sl: "okenski-okvir", sv: "en-foensterram", tr: "bir-pencere-cercevesi" },
+  modelHouses: { chapter: "shapes", en: "building-parts-for-model-houses", cs: "stavebni-dily-pro-modely-domu", da: "bygningsdele-til-modelhuse", de: "bauteile-fuer-modellhaeuser", es: "piezas-para-casas-en-miniatura", fi: "rakennusosia-pienoistaloihin", fr: "elements-pour-maisons-miniatures", hu: "epueletelemek-maketthazakhoz", it: "elementi-per-case-in-miniatura", ms: "bahagian-bangunan-untuk-rumah-model", nb: "bygningsdeler-til-modellhus", nl: "bouwdelen-voor-modelhuizen", pl: "elementy-budynkow-do-makiet-domow", "pt-br": "pecas-de-construcao-para-casas-em-miniatura", "pt-pt": "pecas-de-construcao-para-casas-em-miniatura", ro: "elemente-de-constructie-pentru-case-in-miniatura", ru: "detali-dlya-modeley-domov", sl: "gradbeni-deli-za-modelne-hise", sv: "husdelar-foer-modellhus", tr: "maket-evler-icin-yap-parcalar" },
   pipeClamp: { chapter: "shapes", en: "pipe-clamp", cs: "trubkova-objimka", da: "r-rb-jle", de: "rohrschelle", es: "abrazadera-de-tubo", fi: "putkikiinnike", fr: "collier-de-serrage", hu: "csobilincs", it: "fascetta-per-tubo", ms: "pengapit-paip", nb: "r-rklemme", nl: "buisklem", pl: "obejma-rurowa", "pt-br": "abracadeira-de-tubo", "pt-pt": "abracadeira-de-tubo", ro: "colier-de-teava", ru: "khomut-dlya-truby", sl: "objemka-za-cev", sv: "roerklaemma", tr: "boru-kelepcesi" },
   skadis: { chapter: "threads", "pt-br": "wall-system", de: "wall-system", en: "wall-system", nl: "wall-system", ru: "wall-system", cs: "wall-system", sl: "wall-system", hu: "wall-system", es: "wall-system", sv: "wall-system" },
   gridfinity: { chapter: "threads", "pt-br": "gridfinity", de: "gridfinity", en: "gridfinity", nl: "gridfinity", ru: "gridfinity", cs: "gridfinity", sl: "gridfinity", hu: "gridfinity", es: "gridfinity", sv: "gridfinity" },
@@ -271,6 +272,8 @@ export function guideSectionForShape(shape: GuideShape): GuideSection {
       return "windowFrame";
     case "pipeClamp":
       return "pipeClamp";
+    case "archPart":
+      return "modelHouses";
     case "honeycomb":
       // No longer a shape of its own: the hole pattern tool took its place (#223).
       return "holePattern";

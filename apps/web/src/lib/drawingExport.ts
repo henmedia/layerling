@@ -25,6 +25,7 @@ export type DrawingSheet = {
 /**
  * The drawing on one sheet, all three views (the SVG), and `pages`, the sheets the PDF is printed
  * on: that same sheet, or pages of the printer's paper with the views split over them when the one sheet is bigger.
+ * Where the PDF's fonts cannot write the sheet's words, the pages are in English (drawingLabelsForPdf).
  */
 export type GeneratedDrawing = DrawingSheet & {
   title: string; views: DrawingView[]; pages: DrawingSheet[];
@@ -294,30 +295,49 @@ export function generateDrawing(
     if (view.dimensions.length) view.room = dimensionRoom(view.projection, view.dimensions.flatMap((dimension) => drawingDimensionPrimitives(view.projection, dimension)));
   }
   const printerPaper = PRINT_PAPERS[printPaper] ?? PRINT_PAPERS.A4;
-  const sheetFor = (subset: DrawingView[], onPaper: typeof printerPaper | null) => {
-    const rows = drawingBoreRows({ views: subset });
-    const plan = planSheet(subset, boreTableSize(rows, labels), onPaper);
-    return plan ? { subset, rows, plan } : null;
-  };
-  const whole = sheetFor(views, null)!;
-  // The pages a PDF is printed on, each exactly the printer's paper - a browser fits any other page
-  // size to the paper and the drawing would no longer be 1:1. A drawing bigger than the paper is
-  // split over pages of it, as long as each page's views fit one: front and side, then the top; or
-  // front and top, then the side; or one view a page. Otherwise the one bigger sheet.
-  const byId = (ids: string) => views.filter((entry) => ids.includes(entry.id));
-  let pagePlans: Array<NonNullable<typeof whole>> = [whole];
-  for (const split of [["FTR"], ["FR", "T"], ["FT", "R"], ["F", "T", "R"]]) {
-    const planned = split.map((ids) => sheetFor(byId(ids), printerPaper));
-    if (planned.every(Boolean)) {
-      pagePlans = planned as Array<NonNullable<typeof whole>>;
-      break;
+  // The sheet and the PDF's pages of these views in these words; only this part depends on the words.
+  const layout = (sheetViews: DrawingView[], sheetLabels: DrawingLabels) => {
+    const sheetFor = (subset: DrawingView[], onPaper: typeof printerPaper | null) => {
+      const rows = drawingBoreRows({ views: subset });
+      const plan = planSheet(subset, boreTableSize(rows, sheetLabels), onPaper);
+      return plan ? { subset, rows, plan } : null;
+    };
+    const whole = sheetFor(sheetViews, null)!;
+    // The pages a PDF is printed on, each exactly the printer's paper - a browser fits any other page
+    // size to the paper and the drawing would no longer be 1:1. A drawing bigger than the paper is
+    // split over pages of it, as long as each page's views fit one: front and side, then the top; or
+    // front and top, then the side; or one view a page. Otherwise the one bigger sheet.
+    const byId = (ids: string) => sheetViews.filter((entry) => ids.includes(entry.id));
+    let pagePlans: Array<NonNullable<typeof whole>> = [whole];
+    for (const split of [["FTR"], ["FR", "T"], ["FT", "R"], ["F", "T", "R"]]) {
+      const planned = split.map((ids) => sheetFor(byId(ids), printerPaper));
+      if (planned.every(Boolean)) {
+        pagePlans = planned as Array<NonNullable<typeof whole>>;
+        break;
+      }
     }
-  }
-  const draw = (entry: NonNullable<typeof whole>, sheetNumber: number, sheetCount: number) =>
-    drawSheet(entry.subset, entry.rows, entry.plan, title, labels, info, today, sheetNumber, sheetCount);
-  const single = draw(whole, 1, 1);
-  const pages = pagePlans[0] === whole ? [single] : pagePlans.map((entry, index) => draw(entry, index + 1, pagePlans.length));
-  return { ...single, title, views, pages, dimensions, droppedDimensions };
+    const draw = (entry: NonNullable<typeof whole>, sheetNumber: number, sheetCount: number) =>
+      drawSheet(entry.subset, entry.rows, entry.plan, title, sheetLabels, info, today, sheetNumber, sheetCount);
+    const single = draw(whole, 1, 1);
+    return { single, pages: pagePlans[0] === whole ? [single] : pagePlans.map((entry, index) => draw(entry, index + 1, pagePlans.length)) };
+  };
+  const { single, pages } = layout(views, labels);
+  // Words the PDF's fonts have no letters for (Russian, Arabic, Hebrew, Thai: Antigravity round 28) came out as
+  // "?????" all over the PDF; its pages are then laid out in English. The SVG keeps the interface language.
+  const pdfLabels = drawingLabelsForPdf(labels);
+  const pdfPages = pdfLabels === labels ? pages : layout(views.map((view) => ({ ...view, name: pdfLabels[VIEW_LABEL[view.id]] })), pdfLabels).pages;
+  return { ...single, title, views, pages: pdfPages, dimensions, droppedDimensions };
+}
+
+const VIEW_LABEL = { F: "front", T: "top", R: "right" } as const;
+
+/**
+ * The words for the PDF: these, when the PDF can write every letter of them - in Helvetica (WinAnsi, accents taken
+ * off where it has no such letter) or in an East Asian font - otherwise the English ones.
+ */
+export function drawingLabelsForPdf(labels: DrawingLabels): DrawingLabels {
+  const words = Object.values(labels).flat().join("");
+  return [...words].every((c) => c === "?" || pdfText(c) !== "?" || eastAsianFont(c, undefined) !== null) ? labels : DRAWING_LABELS_EN;
 }
 
 function drawSheet(
@@ -472,7 +492,7 @@ function pdfText(value: string) {
     // Standard Helvetica lacks some Czech/Polish letters. Keep their base letter
     // readable in PDF rather than writing '?'; SVG retains the original Unicode.
     const printable = extras[c] !== undefined || c.codePointAt(0)! <= 255
-      ? c : c.normalize("NFD").replace(/\p{M}/gu, "").replace(/Ł/g, "L").replace(/ł/g, "l");
+      ? c : c.normalize("NFD").replace(/\p{M}/gu, "").replace(/Ł/g, "L").replace(/ł/g, "l").replace(/ı/g, "i");
     const code = extras[printable] ?? printable.codePointAt(0)!;
     if (code > 255 || code < 32) return "?";
     if (code > 126) return `\\${code.toString(8).padStart(3, "0")}`;
@@ -507,8 +527,11 @@ function eastAsianFont(c: string, language: string | undefined): EastAsianFont |
   return language === "zh-cn" || language === "zh-tw" || language === "ko" ? language : "ja";
 }
 
-/** UCS-2 codes as a hex string, for the UCS2 encodings of the East Asian fonts. */
-const ucs2Hex = (value: string) => `<${[...value].map((c) => c.charCodeAt(0).toString(16).toUpperCase().padStart(4, "0")).join("")}>`;
+/**
+ * UCS-2 codes as a hex string, for the UCS2 encodings of the East Asian fonts: every UTF-16 code unit, so a letter
+ * outside the Basic Multilingual Plane keeps both halves rather than leaving the string with a lone high surrogate.
+ */
+export const ucs2Hex = (value: string) => `<${Array.from({ length: value.length }, (_, i) => value.charCodeAt(i).toString(16).toUpperCase().padStart(4, "0")).join("")}>`;
 
 /**
  * A line of text as runs of Helvetica (/F1) and the East Asian fonts (/F2 ...): those letters cannot be written in

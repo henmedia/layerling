@@ -1,5 +1,51 @@
 export type ProjectExportFormat = "stl" | "3mf" | "obj" | "step" | "svg" | "dxf" | "pdf" | "png" | "lyl" | "zip";
 
+/** Maximum base-name length suggested to the browser's save picker (#2345): leaves room for deep Windows folder paths. */
+export const MAX_PICKER_BASE_LENGTH = 64;
+const PICKER_TAIL_LENGTH = 16;
+const PICKER_ELLIPSIS = "…";
+
+/** Prefix of `text` of at most `maxUnits` UTF-16 code units, never splitting a surrogate pair. */
+function sliceStartSafe(text: string, maxUnits: number): string {
+  let out = "";
+  for (const ch of text) {
+    if (out.length + ch.length > maxUnits) break;
+    out += ch;
+  }
+  return out;
+}
+
+/** Suffix of `text` of at most `maxUnits` UTF-16 code units, never splitting a surrogate pair. */
+function sliceEndSafe(text: string, maxUnits: number): string {
+  const chars = Array.from(text);
+  let length = 0;
+  let start = chars.length;
+  while (start > 0 && length + chars[start - 1].length <= maxUnits) {
+    start -= 1;
+    length += chars[start].length;
+  }
+  return chars.slice(start).join("");
+}
+
+/**
+ * Shortens a suggested file name for `showSaveFilePicker` so its base name is at most 64 characters (#2345).
+ * Keeps the start and the last ~16 characters so distinguishing endings like "v2" or "- Plate 2" survive.
+ */
+export function shortenPickerFileName(fileName: string): string {
+  const dot = fileName.lastIndexOf(".");
+  const rawBase = dot > 0 ? fileName.slice(0, dot) : fileName;
+  const ext = dot > 0 ? fileName.slice(dot) : "";
+  const cleanBase = rawBase.replace(/[. ]+$/g, "");
+  if (cleanBase.length <= MAX_PICKER_BASE_LENGTH) {
+    return `${cleanBase || "layerling design"}${ext}`;
+  }
+  const tail = sliceEndSafe(cleanBase, PICKER_TAIL_LENGTH).replace(/^ +/g, "");
+  const headBudget = MAX_PICKER_BASE_LENGTH - PICKER_ELLIPSIS.length - tail.length;
+  const head = sliceStartSafe(cleanBase, headBudget).replace(/[. ]+$/g, "");
+  const shortened = (head ? `${head}${PICKER_ELLIPSIS}${tail}` : tail).replace(/[. ]+$/g, "");
+  return `${shortened || "layerling design"}${ext}`;
+}
+
 export function projectExportFileName(projectName: string, format: ProjectExportFormat) {
   const safeProjectName = projectName
     .trim()
@@ -57,10 +103,25 @@ export function exportNameWithoutEnding(name: string, format: "stl" | "3mf") {
  * been saved: every later export went into the linked file, whatever was typed (a model and its
  * liner exported one after the other ended up in the same file - reported by mail, 15.10.2026). The name the window starts
  * with, the project name, and the name of the linked file itself keep writing into the link.
+ * When the save picker shortened the suggested name (#2345) and the user kept that suggestion,
+ * `linkedRequestedName` lets the unshortened name still match the link without overriding a custom dialog rename.
  */
-export function exportNameAsksForNewFile(typedName: string, projectName: string, linkedFileName: string | null | undefined, format: "stl" | "3mf" = "stl") {
+export function exportNameAsksForNewFile(
+  typedName: string,
+  projectName: string,
+  linkedFileName: string | null | undefined,
+  format: "stl" | "3mf" = "stl",
+  linkedRequestedName?: string | null,
+) {
   if (!linkedFileName) return false;
-  const fileOf = (name: string) => projectExportFileName(exportNameWithoutEnding(name, format), format).toLowerCase();
-  const typed = fileOf(typedName);
-  return typed !== fileOf(projectName) && typed !== linkedFileName.toLowerCase();
+  const fileOf = (name: string) => projectExportFileName(exportNameWithoutEnding(name, format), format);
+  const typed = fileOf(typedName).toLowerCase();
+  const linkedLower = linkedFileName.toLowerCase();
+  const requested = linkedRequestedName ? fileOf(linkedRequestedName) : null;
+  const matchesShortenedRequest = requested !== null
+    && linkedLower === shortenPickerFileName(requested).toLowerCase()
+    && typed === requested.toLowerCase();
+  return typed !== fileOf(projectName).toLowerCase()
+    && typed !== linkedLower
+    && !matchesShortenedRequest;
 }
