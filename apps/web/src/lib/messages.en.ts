@@ -3538,6 +3538,7 @@ export const MESSAGES_EN = {
   "archPart.allStyles": "All styles",
   "archPart.search": "Search parts",
   "archPart.noMatch": "No part matches.",
+  "archPart.tileCount": "{style}: {count} parts in this style, {total} in all",
   "archPart.width": "Part width",
   "archPart.height": "Part height",
   "archPart.sizeHint": "Width and height build the part anew, so arches and bricks keep their shape. Dragging the box only stretches it.",

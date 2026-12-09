@@ -3521,6 +3521,7 @@ export const MESSAGES_PT_PT: Partial<Record<MessageKey, string>> = {
   "archPart.allStyles": "Todos os estilos",
   "archPart.search": "Pesquisar peças",
   "archPart.noMatch": "Nenhuma peça corresponde.",
+  "archPart.tileCount": "{style}: {count} peças neste estilo, {total} no total",
   "archPart.width": "Largura da peça",
   "archPart.height": "Altura da peça",
   "archPart.sizeHint": "A largura e a altura reconstroem a peça, por isso os arcos e os tijolos mantêm a forma. Arrastar a moldura apenas a estica.",

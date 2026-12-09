@@ -346,6 +346,8 @@ Portas, janelas, fachadas de loja, águas-furtadas, chaminés, gárgulas e placa
 - {{ui:archPart.barWidth}} (janelas e portas com caixilhos): a largura dos caixilhos. Sem um valor próprio, eles seguem o tamanho e ficam finos numa janela pequena. Para um bico de 0,4 mm, use 0,8 a 1 mm, e eles imprimem até numa janela de 12 × 8 mm. Diminua a janela com {{ui:archPart.width}} e {{ui:archPart.height}}: puxar a caixa também estica os caixilhos.
 - {{ui:archPart.textBothSides}} (placas penduradas): o texto fica nos dois lados da placa e pode ser lido dos dois sentidos da rua. A placa continua imprimindo deitada de lado sem suportes.
 
+O número no canto de um bloco diz quantas peças o estilo tem; deixe o ponteiro sobre o bloco para vê-lo ao lado das 60 no total.
+
 Uma peça nova fica deitada de costas, sobre o lado que é colado: é também assim que ela imprime melhor. Passe-a sobre uma parede e ela pousa em pé na parede, como toda forma nova pousa na face sob o ponteiro; uma peça que você já tem vai para lá com [[C]]. Uma água-furtada pousa do mesmo jeito sobre um telhado inclinado. Uma placa pendurada e uma chaminé também oferecem {{ui:archPart.posePrint}} em {{ui:archPart.pose}}.
 
 Posicione as peças primeiro e depois dê à parede sua textura de superfície: tijolos, pedras, tábuas e enxaimel terminam de forma limpa em volta de cada peça na parede, com {{ui:archPart.clearance}} a mais, e a peça fica sobre um leito liso. {{ui:archPart.smoothTexture}} desliga isso para uma peça. Se você mover uma peça depois, faça a textura de novo.

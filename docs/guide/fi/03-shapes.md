@@ -346,6 +346,8 @@ Ovet, ikkunat, liikkeiden julkisivut, kattolyhdyt, savupiiput, vesisylkijät ja 
 - {{ui:archPart.barWidth}} (puitteelliset ikkunat ja ovet): kuinka leveitä puitteet ovat. Ilman omaa arvoa ne seuraavat kokoa ja ohenevat pienessä ikkunassa. 0,4 mm:n suuttimelle aseta 0,8–1 mm, niin ne tulostuvat 12 × 8 mm:n ikkunassakin. Pienennä ikkunaa kentillä {{ui:archPart.width}} ja {{ui:archPart.height}}: kehyksestä vetäminen venyttää myös puitteita.
 - {{ui:archPart.textBothSides}} (riippukyltit): teksti on kyltin molemmilla puolilla ja luettavissa kadun kummastakin suunnasta. Kyltti tulostuu silti kyljellään ilman tukia.
 
+Ruudun kulmassa oleva luku kertoo, montako osaa sen tyylissä on; pidä osoitinta ruudun päällä, niin näet sen ja kaikkien 60 osan määrän.
+
 Uusi osa makaa selällään, sillä puolella, joka liimataan kiinni: niin se myös tulostuu parhaiten. Vie se seinän päälle, niin se asettuu seinälle pystyyn, kuten jokainen uusi muoto asettuu osoittimen alla olevalle pinnalle; jo olemassa olevan osan viet sinne näppäimellä [[C]]. Kattolyhty asettuu samalla tavalla viistolle katolle. Riippuva kyltti ja savupiippu tarjoavat kohdassa {{ui:archPart.pose}} myös vaihtoehdon {{ui:archPart.posePrint}}.
 
 Aseta osat ensin ja anna sitten seinälle sen pintakuviointi: tiilet, kivet, laudat ja ristikkorakenne päättyvät siististi jokaisen seinällä olevan osan ympärille, {{ui:archPart.clearance}} kauempana, ja osa istuu sileällä alustalla. {{ui:archPart.smoothTexture}} kytkee tämän pois yhdeltä osalta. Jos siirrät osaa myöhemmin, tee kuviointi uudelleen.

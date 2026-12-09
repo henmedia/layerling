@@ -2566,6 +2566,7 @@ export const MESSAGES_SL: Partial<Record<MessageKey, string>> = {
   "archPart.allStyles": "Vsi slogi",
   "archPart.search": "Išči del",
   "archPart.noMatch": "Noben del se ne ujema.",
+  "archPart.tileCount": "{style}: delov v tem slogu: {count}, skupaj: {total}",
   "archPart.width": "Širina dela",
   "archPart.height": "Višina dela",
   "archPart.sizeHint": "Širina in višina zgradita del na novo, zato loki in opeke ohranijo obliko. Vlečenje okvirja ga le raztegne.",

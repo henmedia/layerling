@@ -346,6 +346,8 @@ Doors, windows, shop fronts, dormers, chimneys, gargoyles and signs for a model 
 - {{ui:archPart.barWidth}} (windows and doors with muntins): how wide the bars are. Without a value of its own they follow the size and get thin on a small window. For a 0.4 mm nozzle set 0.8 to 1 mm, and they print even on a 12 × 8 mm window. Make the window smaller with {{ui:archPart.width}} and {{ui:archPart.height}} for this: pulling at the box stretches the bars too.
 - {{ui:archPart.textBothSides}} (hanging signs): the text stands on both sides of the board, readable from either way along the street. The sign still prints flat on its side without supports.
 
+The number on a tile's corner says how many parts its style has; hold the pointer over the tile to see it next to the 60 in all.
+
 A new part lies on its back, the side that is glued on: that is also how it prints best. Move it over a wall and it lands on the wall upright, as every new shape lands on the face under the pointer; a part you already have goes there with [[C]]. A dormer lands on a sloped roof the same way. A hanging sign and a chimney also offer {{ui:archPart.posePrint}} under {{ui:archPart.pose}}.
 
 Place the parts first, then give the wall its surface texture: bricks, stones, boards and half-timbering end cleanly round every part on the wall, the {{ui:archPart.clearance}} further out, and the part sits on a smooth bed. {{ui:archPart.smoothTexture}} switches this off for one part. If you move a part later, make the texture again.

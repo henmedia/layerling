@@ -346,6 +346,8 @@ Dører, vinduer, butikkfasader, arker, skorsteiner, gargoyler og skilt til et mo
 - {{ui:archPart.barWidth}} (vinduer og dører med sprosser): hvor brede sprossene er. Uten egen verdi følger de størrelsen og blir tynne på et lite vindu. For en 0,4 mm dyse setter du 0,8 til 1 mm, så kan de skrives ut selv på et vindu på 12 × 8 mm. Gjør vinduet mindre med {{ui:archPart.width}} og {{ui:archPart.height}}: å dra i rammen strekker også sprossene.
 - {{ui:archPart.textBothSides}} (hengeskilt): teksten står på begge sider av skiltet og kan leses fra begge retninger i gaten. Skiltet skrives fortsatt ut flatt på siden uten støtte.
 
+Tallet i hjørnet av en flis viser hvor mange deler stilen har; hold pekeren over flisen for å se det ved siden av de 60 i alt.
+
 En ny del ligger på ryggen, på siden som limes på: slik skrives den også best ut. Før den over en vegg, så lander den oppreist på veggen, slik hver ny form lander på flaten under pekeren; en del du allerede har, flytter du dit med [[C]]. En ark lander på samme måte på et skrått tak. Et hengeskilt og en skorstein tilbyr også {{ui:archPart.posePrint}} under {{ui:archPart.pose}}.
 
 Plasser delene først, og gi så veggen overflatestrukturen sin: murstein, stein, bord og bindingsverk slutter pent rundt hver del på veggen, {{ui:archPart.clearance}} lenger ute, og delen sitter på et glatt leie. {{ui:archPart.smoothTexture}} slår dette av for én del. Flytter du en del senere, lager du strukturen på nytt.

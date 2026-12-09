@@ -3521,6 +3521,7 @@ export const MESSAGES_TH: Partial<Record<MessageKey, string>> = {
   "archPart.allStyles": "ทุกสไตล์",
   "archPart.search": "ค้นหาชิ้นส่วน",
   "archPart.noMatch": "ไม่มีชิ้นส่วนที่ตรงกัน",
+  "archPart.tileCount": "{style}: ชิ้นส่วนในสไตล์นี้ {count} ชิ้น จากทั้งหมด {total} ชิ้น",
   "archPart.width": "ความกว้างชิ้นส่วน",
   "archPart.height": "ความสูงชิ้นส่วน",
   "archPart.sizeHint": "ความกว้างและความสูงจะสร้างชิ้นส่วนใหม่ ซุ้มโค้งและอิฐจึงคงรูปทรงไว้ ส่วนการลากกรอบจะแค่ยืดชิ้นส่วนเท่านั้น",

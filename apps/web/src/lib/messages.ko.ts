@@ -3521,6 +3521,7 @@ export const MESSAGES_KO: Partial<Record<MessageKey, string>> = {
   "archPart.allStyles": "모든 스타일",
   "archPart.search": "부품 검색",
   "archPart.noMatch": "맞는 부품이 없습니다.",
+  "archPart.tileCount": "{style}: 이 스타일의 부품 {count}개, 전체 {total}개",
   "archPart.width": "부품 너비",
   "archPart.height": "부품 높이",
   "archPart.sizeHint": "너비와 높이를 바꾸면 부품을 새로 만들기 때문에 아치와 벽돌의 모양이 유지됩니다. 테두리를 끌면 늘어나기만 합니다.",

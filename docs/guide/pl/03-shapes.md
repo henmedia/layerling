@@ -346,6 +346,8 @@ Drzwi, okna, witryny sklepowe, lukarny, kominy, gargulce i szyldy do makiety dom
 - {{ui:archPart.barWidth}} (okna i drzwi ze szprosami): jak szerokie są szprosy. Bez własnej wartości zależą od rozmiaru i w małym oknie robią się cienkie. Dla dyszy 0,4 mm ustaw 0,8 do 1 mm, a wydrukują się nawet w oknie 12 × 8 mm. Zmniejszaj okno przez {{ui:archPart.width}} i {{ui:archPart.height}}: ciągnięcie za ramkę rozciąga też szprosy.
 - {{ui:archPart.textBothSides}} (szyldy wiszące): tekst jest po obu stronach tablicy i da się go przeczytać z obu kierunków ulicy. Szyld nadal drukuje się płasko na boku bez podpór.
 
+Liczba w rogu kafelka mówi, ile części ma jego styl; przytrzymaj wskaźnik nad kafelkiem, aby zobaczyć ją obok łącznej liczby 60.
+
 Nowy element leży na plecach, na stronie, którą się przykleja: tak też najlepiej się drukuje. Przesuń go nad ścianę, a stanie na niej pionowo, tak jak każdy nowy kształt ląduje na powierzchni pod kursorem; element, który już masz, przeniesiesz tam klawiszem [[C]]. Lukarna tak samo ląduje na skośnym dachu. Szyld wiszący i komin oferują w polu {{ui:archPart.pose}} także {{ui:archPart.posePrint}}.
 
 Najpierw rozmieść elementy, potem nadaj ścianie fakturę powierzchni: cegły, kamienie, deski i mur pruski kończą się czysto wokół każdego elementu na ścianie, z odstępem {{ui:archPart.clearance}}, a element leży na gładkim podłożu. {{ui:archPart.smoothTexture}} wyłącza to dla jednego elementu. Jeśli później przesuniesz element, utwórz fakturę ponownie.

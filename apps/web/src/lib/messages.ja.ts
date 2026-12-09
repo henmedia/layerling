@@ -3529,6 +3529,7 @@ export const MESSAGES_JA: Partial<Record<MessageKey, string>> = {
   "archPart.allStyles": "すべてのスタイル",
   "archPart.search": "パーツをさがす",
   "archPart.noMatch": "合うパーツがありません。",
+  "archPart.tileCount": "{style}：このスタイルのパーツ {count} 個（全 {total} 個）",
   "archPart.width": "パーツの幅",
   "archPart.height": "パーツの高さ",
   "archPart.sizeHint": "幅と高さを変えるとパーツが作り直されるので、アーチやレンガの形がくずれません。枠をドラッグすると引き伸ばされるだけです。",

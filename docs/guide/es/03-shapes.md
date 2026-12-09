@@ -346,6 +346,8 @@ Puertas, ventanas, escaparates, buhardillas, chimeneas, gárgolas y letreros par
 - {{ui:archPart.barWidth}} (ventanas y puertas con parteluces): el ancho de los parteluces. Sin un valor propio siguen el tamaño y quedan finos en una ventana pequeña. Para una boquilla de 0,4 mm pon de 0,8 a 1 mm y se imprimen incluso en una ventana de 12 × 8 mm. Reduce la ventana con {{ui:archPart.width}} y {{ui:archPart.height}}: tirar del marco también estira los parteluces.
 - {{ui:archPart.textBothSides}} (letreros colgantes): el texto aparece en ambas caras del letrero y se lee desde los dos sentidos de la calle. El letrero sigue imprimiéndose plano de costado sin soportes.
 
+El número en la esquina de una casilla indica cuántas piezas tiene su estilo; deja el puntero sobre la casilla para verlo junto a las 60 en total.
+
 Una pieza nueva está tumbada de espaldas, sobre el lado que se pega: así es también como mejor se imprime. Pásala sobre una pared y se coloca en ella de pie, igual que toda forma nueva se coloca en la cara bajo el puntero; una pieza que ya tienes llega allí con [[C]]. Una buhardilla se coloca igual sobre un tejado inclinado. Un letrero colgante y una chimenea ofrecen también {{ui:archPart.posePrint}} en {{ui:archPart.pose}}.
 
 Coloca primero las piezas y luego da a la pared su textura de superficie: ladrillos, piedras, tablas y entramado terminan limpiamente alrededor de cada pieza de la pared, con la {{ui:archPart.clearance}} de más, y la pieza se apoya en un lecho liso. {{ui:archPart.smoothTexture}} lo desactiva para una pieza. Si mueves una pieza después, vuelve a crear la textura.

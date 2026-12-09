@@ -3602,6 +3602,7 @@ export const MESSAGES_IT: Partial<Record<MessageKey, string>> = {
   "archPart.allStyles": "Tutti gli stili",
   "archPart.search": "Cerca elemento",
   "archPart.noMatch": "Nessun elemento corrisponde.",
+  "archPart.tileCount": "{style}: {count} elementi in questo stile, {total} in tutto",
   "archPart.width": "Larghezza dell'elemento",
   "archPart.height": "Altezza dell'elemento",
   "archPart.sizeHint": "Larghezza e altezza ricostruiscono l'elemento, così archi e mattoni mantengono la forma. Trascinare il riquadro lo stira soltanto.",

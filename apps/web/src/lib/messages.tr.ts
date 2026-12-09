@@ -3521,6 +3521,7 @@ export const MESSAGES_TR: Partial<Record<MessageKey, string>> = {
   "archPart.allStyles": "Tüm stiller",
   "archPart.search": "Parça ara",
   "archPart.noMatch": "Eşleşen parça yok.",
+  "archPart.tileCount": "{style}: bu tarzda {count} parça, toplam {total}",
   "archPart.width": "Parça genişliği",
   "archPart.height": "Parça yüksekliği",
   "archPart.sizeHint": "Genişlik ve yükseklik parçayı yeniden oluşturur, böylece kemerler ve tuğlalar biçimini korur. Çerçeveyi sürüklemek onu yalnızca uzatır.",

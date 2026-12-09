@@ -3609,6 +3609,7 @@ export const MESSAGES_SV: Partial<Record<MessageKey, string>> = {
   "archPart.allStyles": "Alla stilar",
   "archPart.search": "Sök del",
   "archPart.noMatch": "Ingen del passar.",
+  "archPart.tileCount": "{style}: {count} delar i den här stilen, {total} totalt",
   "archPart.width": "Delens bredd",
   "archPart.height": "Delens höjd",
   "archPart.sizeHint": "Bredd och höjd bygger delen på nytt, så valv och tegel behåller sin form. Att dra i ramen sträcker den bara.",

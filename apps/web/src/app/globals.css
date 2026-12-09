@@ -5730,6 +5730,28 @@ html[data-theme="dark"] .toolbar-title-help .action-icon-button.active svg path 
   pointer-events: none;
 }
 
+/* A building part's tile stands for its whole style: the number of parts in it sits on the picture's corner
+   (Issue #2510), so the nine tiles do not read as nine parts. Inside the picture it stays with "icons only" too. */
+.shape-menu-item .shape-menu-thumb .shape-menu-count {
+  position: absolute;
+  right: -4px;
+  bottom: -2px;
+  z-index: 1;
+  min-width: 18px;
+  max-width: none;
+  height: 18px;
+  padding: 0 4px;
+  border-radius: 9px;
+  background: #b45a0c;
+  color: #fff;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 18px;
+  text-align: center;
+  white-space: nowrap;
+  box-shadow: 0 0 0 1.5px var(--panel, #fff);
+}
+
 /* The setting "Shapes in colour" (lib/shapeColors.ts): off leaves the grey pictures. */
 html[data-shape-colors="off"] .shape-menu-item .shape-menu-thumb::after {
   display: none;
