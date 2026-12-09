@@ -321,7 +321,8 @@ function sketchSelectionBounds(selected: SketchSelection, profile: SketchProfile
   imageIds.forEach((id) => {
     const image = images.find((entry) => entry.id === id);
     if (!image) return;
-    extent.push({ x: image.x - image.width / 2, z: image.z - image.depth / 2 }, { x: image.x + image.width / 2, z: image.z + image.depth / 2 });
+    // Its turned corners (round 35, 29.3): the box of the unturned picture cut off the corners of one turned by 45 degrees.
+    extent.push(...imageCorners(image));
   });
   if (extent.length === 0) return null;
   // A loop, not Math.min(...list): selecting a large imported outline gives more samples than a call takes (round 31).
@@ -1291,6 +1292,12 @@ export function SketchWorkspace({
       // The interactive help takes the keys while it is open (Antigravity, round 28).
       if (document.body.classList.contains("help-mode")) return;
       if (editorKeysHeld()) return;
+      // A field being typed in takes its own Enter and Escape (round 35, 29.1): Enter takes the number typed, it does not
+      // close the lasso half drawn. Escape stays with the field too, and the editor is kept from putting the tool down.
+      if (typingInField(event.target)) {
+        if (event.key === "Escape") markEscapeHandled(event);
+        return;
+      }
       // Cut away and the magnetic lasso: Enter closes the line laid, Escape throws it away before it leaves Trace.
       if (event.key === "Enter" && traceDraftLength >= 3) {
         event.preventDefault();
@@ -5034,7 +5041,13 @@ export function SketchImageRange({
   const formatValue = isLength ? formatDimension : whole ? formatWholeNumber : formatPlainNumber;
   const [draft, setDraft] = useState(formatValue(shownValue, accuracy));
   useEffect(() => setDraft(formatValue(shownValue, accuracy)), [accuracy, shownValue, formatValue]);
+  // Escape throws the typed text away: the blur that follows must not take it after all (round 35, 29.2).
+  const cancelledRef = useRef(false);
   const commit = () => {
+    if (cancelledRef.current) {
+      cancelledRef.current = false;
+      return;
+    }
     const parsed = isLength ? parseLengthMm(draft) : parseMeasurementInput(draft);
     const value = clamp(Number.isFinite(parsed) ? parsed : shownValue, min, Math.max(max, typedMax));
     const next = whole ? Math.round(value) : value;
@@ -5057,7 +5070,17 @@ export function SketchImageRange({
           disabled={disabled}
           onChange={(event) => setDraft(event.currentTarget.value)}
           onBlur={commit}
-          onKeyDown={(event) => { if (event.key === "Enter") event.currentTarget.blur(); }}
+          onKeyDown={(event) => {
+            if (event.key === "Enter") event.currentTarget.blur();
+            else if (event.key === "Escape") {
+              event.preventDefault();
+              event.stopPropagation();
+              markEscapeHandled(event.nativeEvent);
+              cancelledRef.current = true;
+              setDraft(formatValue(shownValue, accuracy));
+              event.currentTarget.blur();
+            }
+          }}
         />
         <span>{isLength ? currentLengthUnitLabel() : suffix}</span>
       </div>
@@ -5086,7 +5109,13 @@ function SketchImagePositionField({
   const formatted = formatDimension(value, accuracy);
   const [draft, setDraft] = useState(formatted);
   useEffect(() => setDraft(formatted), [formatted]);
+  // Escape throws the typed text away: the blur that follows must not take it after all (round 35, 29.2).
+  const cancelledRef = useRef(false);
   const commit = () => {
+    if (cancelledRef.current) {
+      cancelledRef.current = false;
+      return;
+    }
     const parsed = parseLengthMm(draft);
     const next = Number.isFinite(parsed) ? parsed : value;
     onChange(next);
@@ -5104,10 +5133,27 @@ function SketchImagePositionField({
         disabled={disabled}
         onChange={(event) => setDraft(event.currentTarget.value)}
         onBlur={commit}
-        onKeyDown={(event) => { if (event.key === "Enter") event.currentTarget.blur(); }}
+        onKeyDown={(event) => {
+          if (event.key === "Enter") event.currentTarget.blur();
+          else if (event.key === "Escape") {
+            event.preventDefault();
+            event.stopPropagation();
+            markEscapeHandled(event.nativeEvent);
+            cancelledRef.current = true;
+            setDraft(formatted);
+            event.currentTarget.blur();
+          }
+        }}
       />
     </label>
   );
+}
+
+/** Whether a key goes to a field the user types in (text, number, a list), which then handles Enter and Escape itself. */
+function typingInField(target: EventTarget | null) {
+  if (!(target instanceof HTMLElement)) return false;
+  if (target.isContentEditable || target instanceof HTMLTextAreaElement || target instanceof HTMLSelectElement) return true;
+  return target instanceof HTMLInputElement && !["checkbox", "radio", "range", "button", "submit", "reset", "color", "file"].includes(target.type);
 }
 
 /**

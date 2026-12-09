@@ -201,7 +201,9 @@ export async function layeredIconShape(area: SketchProfile, layers: readonly Tex
   const depth = flushes[0]?.depth;
   const below = iconLayerElevations(layers, 0, depth);
   const heightOf = (index: number) => (depth !== undefined && index < layers.length - 1 ? depth : layers[index].height);
-  const holes = iconLayerKeyrings(area, layers, keyring);
+  // The kernel measures layers widened with sharp or cut corners, for the key ring hole and the layers' middles.
+  const runtime = layers.some((layer) => layer.grow > 0 && (layer.join ?? "round") !== "round") ? await getManifoldRuntime() : null;
+  const holes = iconLayerKeyrings(area, layers, keyring, runtime);
   // Text on the back (tagBack.ts) on the bottom layer, as deep as that layer allows under a flush pocket.
   const bottomIndex = layers.length - 1;
   const backRead = back ? normalizeTagBack(back) : undefined;
@@ -219,7 +221,6 @@ export async function layeredIconShape(area: SketchProfile, layers: readonly Tex
   // A layer the change leaves as it was (the same outline, height and place) is taken over as it is, not built again:
   // text typed on the back then builds the bottom layer only.
   const before = new Map(previous.map((part) => [part.id, part]));
-  const runtime = layers.some((layer) => layer.grow > 0 && (layer.join ?? "round") !== "round") ? await getManifoldRuntime() : null;
   const parts = await Promise.all(layers.map(async (layer, index) => {
     const height = heightOf(index);
     const profile = iconLayerProfile(area, layer, holes[index], flushes[index], index === bottomIndex ? backText : undefined);

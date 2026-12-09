@@ -152,34 +152,48 @@ export async function joinedMeshExportFile(shapes: readonly WorkplaneShape[], fo
     // Each body whole, as it is drawn and as its loose holes left it: nothing joined, nothing cut for another's colour.
     ? keptExportMeshes(meshes, wasCut)
     : await (format === "stl" ? unionOverlappingExportMeshes(cutSolids, meshes, wasCut) : colorSeparatedExportMeshes(cutSolids, meshes, wasCut));
+  // The part probes of a source are built once per export, however many pieces it was cut into, and freed at the end
+  // even when a step throws (round 35, 17.2).
+  const probesBySource = new Map<number, ReturnType<typeof multicolorExportSolids>>();
+  const probesOf = (sourceIndex: number) => {
+    if (!probesBySource.has(sourceIndex)) {
+      const source = cutSolids[sourceIndex];
+      probesBySource.set(sourceIndex, source ? multicolorExportSolids(source) : null);
+    }
+    return probesBySource.get(sourceIndex) ?? null;
+  };
   const partFaceColors = (mesh: MeshData, sourceIndex: number) => {
     const source = cutSolids[sourceIndex];
     const painted = paintedExportFaceColors(mesh, source);
     if (painted) return painted;
-    const solids = source ? multicolorExportSolids(source) : null;
+    const solids = source ? probesOf(sourceIndex) : null;
     if (!source || !solids) return undefined;
-    const colors = exportFaceColors(mesh, solids, source.color);
-    solids.forEach(({ probe }) => {
-      disposeBoundsTree.call(probe.geometry);
-      probe.geometry.dispose();
-      (probe.material as THREE.Material).dispose();
-    });
-    return colors;
+    return exportFaceColors(mesh, solids, source.color);
   };
   let bytes: Uint8Array;
-  if (format === "stl") {
-    bytes = new Uint8Array(exportMeshesToStl(joined.meshes));
-  } else if (format === "3mf") {
-    const bodies = joined.meshes.map((mesh, index) => {
-      const source = cutSolids[joined.quellen[index]];
-      // A Multicolor group of parts in one colour goes in that colour, as it is shown, not in its own hidden one.
-      return { ...mesh, name: source?.name || mesh.name, color: resolvedExportColor(source), faceColors: partFaceColors(mesh, joined.quellen[index]) };
-    });
-    // The colours in the order the export window lists them: the slicer's filaments 1, 2, 3 ...
-    bytes = await exportMeshesTo3mfAsync(bodies, { title, colorOrder: exportColorOrder(shapes), thumbnail });
-  } else {
-    const bodies = joined.meshes.map((mesh, index) => ({ ...mesh, color: resolvedExportColor(cutSolids[joined.quellen[index]]), faceColors: partFaceColors(mesh, joined.quellen[index]) }));
-    bytes = exportMeshesToObjBytes(bodies);
+  try {
+    if (format === "stl") {
+      bytes = new Uint8Array(exportMeshesToStl(joined.meshes));
+    } else if (format === "3mf") {
+      const bodies = joined.meshes.map((mesh, index) => {
+        const source = cutSolids[joined.quellen[index]];
+        // A Multicolor group of parts in one colour goes in that colour, as it is shown, not in its own hidden one.
+        return { ...mesh, name: source?.name || mesh.name, color: resolvedExportColor(source), faceColors: partFaceColors(mesh, joined.quellen[index]) };
+      });
+      // The colours in the order the export window lists them: the slicer's filaments 1, 2, 3 ...
+      bytes = await exportMeshesTo3mfAsync(bodies, { title, colorOrder: exportColorOrder(shapes), thumbnail });
+    } else {
+      const bodies = joined.meshes.map((mesh, index) => ({ ...mesh, color: resolvedExportColor(cutSolids[joined.quellen[index]]), faceColors: partFaceColors(mesh, joined.quellen[index]) }));
+      bytes = exportMeshesToObjBytes(bodies);
+    }
+  } finally {
+    for (const solids of probesBySource.values()) {
+      solids?.forEach(({ probe }) => {
+        disposeBoundsTree.call(probe.geometry);
+        probe.geometry.dispose();
+        (probe.material as THREE.Material).dispose();
+      });
+    }
   }
   return {
     bytes,

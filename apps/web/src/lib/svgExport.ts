@@ -10,6 +10,9 @@ export type SvgProjectionLayer = {
 
 function xmlEscape(value: string) {
   return value
+    // Control characters other than tab, line feed and carriage return are not allowed in XML 1.0 at all,
+    // not even escaped: a name holding one would make the whole file unreadable.
+    .replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, "")
     .replace(/&/g, "&amp;")
     .replace(/</g, "&lt;")
     .replace(/>/g, "&gt;")

@@ -46,14 +46,31 @@ export function shortenPickerFileName(fileName: string): string {
   return `${shortened || "layerling design"}${ext}`;
 }
 
-export function projectExportFileName(projectName: string, format: ProjectExportFormat) {
-  const safeProjectName = projectName
+const MAX_EXPORT_BASE_LENGTH = 120;
+
+function cleanExportName(name: string) {
+  return name
     .trim()
     .replace(/[<>:"/\\|?*\u0000-\u001f]/g, "-")
     .replace(/\s+/g, " ")
-    .replace(/[. ]+$/g, "")
-    .slice(0, 120);
+    .replace(/[. ]+$/g, "");
+}
+
+export function projectExportFileName(projectName: string, format: ProjectExportFormat) {
+  const safeProjectName = cleanExportName(projectName).slice(0, MAX_EXPORT_BASE_LENGTH);
   return `${safeProjectName || "layerling design"}.${format}`;
+}
+
+/**
+ * A name with a suffix that must survive the length limit of `projectExportFileName`, such as " - Plate 2" of
+ * "One file per plate": the name is shortened before the suffix, so that long names do not give every plate
+ * the same file name in the ZIP (round 35, 20.2).
+ */
+export function projectNameWithSuffix(projectName: string, suffix: string) {
+  const tail = `${/^\s/.test(suffix) ? " " : ""}${cleanExportName(suffix)}`;
+  const room = Math.max(1, MAX_EXPORT_BASE_LENGTH - tail.length);
+  const head = sliceStartSafe(cleanExportName(projectName), room).replace(/[. ]+$/g, "");
+  return `${head || "layerling design"}${tail}`;
 }
 
 /** Whether a design's name is still one the start page gave it: "Untitled design {number}" in the language shown. */

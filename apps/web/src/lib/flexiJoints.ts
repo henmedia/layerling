@@ -1,5 +1,5 @@
 import type { ManifoldToplevel, Mat4 } from "manifold-3d";
-import { shapeToManifoldSolid, disposeManifold } from "@/lib/editorBooleans";
+import { paddedCutterShape, shapeToManifoldSolid, disposeManifold } from "@/lib/editorBooleans";
 import { getManifoldRuntime, type ManifoldSolid } from "@/lib/editorMeshCore";
 import { numberLocale, t } from "@/lib/i18n";
 import { createLocalId } from "@/lib/localIds";
@@ -725,8 +725,11 @@ export type FlexiShapesResult =
  * between them. The links are meshes named after the first body and keep its colour.
  */
 export async function articulateShapes(targets: readonly WorkplaneShape[], given: FlexiOptions): Promise<FlexiShapesResult> {
-  const solids = targets.filter((shape) => !shape.hole && !isNonSolidShape(shape));
-  const holes = targets.filter((shape) => shape.hole);
+  // A hidden body is left out, as the export leaves it out; holes stick out a hair, as the mould and the lid cut them
+  // (Antigravity, rounds 34 and 35), so one flush with a face leaves no skin over it.
+  const shown = targets.filter((shape) => !shape.hidden);
+  const solids = shown.filter((shape) => !shape.hole && !isNonSolidShape(shape));
+  const holes = shown.filter((shape) => shape.hole).map(paddedCutterShape);
   if (!solids.length) return { links: null, error: t("flexi.error.needsBody") };
   const created: ManifoldSolid[] = [];
   try {

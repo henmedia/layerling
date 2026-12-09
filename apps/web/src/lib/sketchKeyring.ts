@@ -144,7 +144,9 @@ export function keyringSketchProfile(runtime: ManifoldToplevel, profile: SketchP
     if (plain.stroke) {
       const stroked = strokedSketchProfile(runtime, outline);
       if (!stroked) return null;
-      outline = plain.silhouette ? silhouetteSketchProfile(stroked) : stroked;
+      // Only a "Wider" line fills what it closes (#215); a frame drawn inside, centred or outside keeps its inner wall,
+      // as the sketch is built without a hole (sketchStroke.ts, editorSketchCad.ts; round 35, 5.3).
+      outline = plain.silhouette && plain.stroke.align === "grow" ? silhouetteSketchProfile(stroked) : stroked;
     }
     const loops = orderedCadSketchPaths(outline).filter((path) => path.closed).map(sampledPath).filter((loop) => loop.length >= 3);
     if (!loops.length) return null;

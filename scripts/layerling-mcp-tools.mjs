@@ -538,7 +538,17 @@ export const shapeSettingSchema = {
 };
 
 /** Alles, was in `settings` stehen darf, mit Beschreibung. */
-export const lookupSettingSchema = { ...shapeSettingSchema, ...threadSizeSetting };
+/**
+ * Was read_scene in `settings` neben den Einstellungen meldet, aber nur Lesehilfe oder Abkuerzung ist (Antigravity,
+ * Runde 35): `sidesFollowSize` neben `sides`, `washer` an einer Normscheibe. Wie threadSize nicht in
+ * `shapeSettingSchema`; beide Werkzeuge nehmen sie, damit ein zurueckgeschickter Block nicht abgewiesen wird.
+ */
+export const readBackSettings = {
+  sidesFollowSize: { type: "boolean", description: "Round bodies that take sides: read_scene reports true beside sides when no side count is fixed and the number shown follows the size. Passed back with it (a settings block read back), the count keeps following the size and the sides beside it is not fixed; true on its own takes a fixed side count away. A sides given directly in the same call wins and fixes the count." },
+  washer: { type: "string", enum: ["M1.6", "M2", "M2.5", "M3", "M3.5", "M4", "M5", "M6", "M8", "M10", "M12", "M14", "M16", "M20", "M24", "M30"], description: "Tube only: a washer for this screw size to ISO 7089, normal series - outer diameter, bore and thickness, e.g. M5 is 10 mm across with a 5.3 mm bore, 1 mm thick. read_scene reports it on a washer whose measures are still the standard's. A width, depth, height or bevel given as well wins over the standard measure." },
+};
+
+export const lookupSettingSchema = { ...shapeSettingSchema, ...threadSizeSetting, ...readBackSettings };
 const directSettings = Object.fromEntries(directSettingKeys.map((key) => [key, lookupSettingSchema[key]]));
 const settingsProperty = {
   type: "object",
@@ -856,6 +866,7 @@ export const tools = [
         rotationZ: { type: "number" },
         ...directSettings,
         settings: settingsProperty,
+        washer: { type: "string", enum: ["M1.6", "M2", "M2.5", "M3", "M3.5", "M4", "M5", "M6", "M8", "M10", "M12", "M14", "M16", "M20", "M24", "M30"], description: "Tube only: make it the washer for this screw size to ISO 7089, normal series - outer diameter, bore and thickness of the standard, as read_scene reports it on a washer. A width, depth, height or bevel given as well wins over the standard measure." },
         vaseParts: { type: "boolean", description: "Vase only: true also lays out the vase's accessories (legs to plug in, a stand, a saucer, an insert, a lid, as its settings ask for) as objects of their own beside it, ready to print; the ones laid out for this vase before are replaced. Returns them as parts; accessories this vase does not allow (an insert through a narrow neck) are listed as notPossible." },
         vaseAssembled: { type: "boolean", description: "Vase only: true puts the vase's accessories together round it instead of laying them out for printing - the saucer under it, the insert in it, the lid on it, a wall holder behind it - to look at how they fit; the vase is raised onto its saucer, legs, stand or a lamp's base. Returns collisions: the pairs that overlap by more than a play of 0.2 mm (a and b, the vase or an accessory, and overlapMm), empty when everything fits. The parts sit inside one another then: to print, lay them out again with vaseParts: true, which sets the vase down again." },
         gridfinityKeys: { type: "boolean", description: "Gridfinity baseplate with gridfinitySwallowtail only (#1061): true also lays out the plate's keys in front of it, flat on its level, as sketch bodies ready to print: one for each pocket at its back and right, so that every pocket across a seam with the next plate gets one. Each key is 1.4 mm thick, the pocket less gridfinitySwallowtailClearance on every side (14 x 10 mm less twice that), with a slot of 1.2 x 4.5 mm into each end. Returns them as parts; a second call lays them out again, and the keys laid out for the plate before are removed. Unless the object is a baseplate with gridfinitySwallowtail and pockets at its back or right (sides without padding or with exactly 21 mm of padding and gridfinityHalfCells), the call fails before changing anything; keys that cannot be made after that come back in notPossible with the reason." },
@@ -1244,7 +1255,7 @@ export const tools = [
   },
   {
     name: "layerling_intersect_objects",
-    description: "Keep only what the given objects have in common, like the editor's Intersection button. Pass two or more solids (each counts as it looks, a group with its holes) or solids and holes (all solids against all holes). The result replaces the operands and can be opened like a group; no overlap leaves nothing and reports empty.",
+    description: "Keep only what the given objects have in common, like the editor's Intersection button. Pass two or more solids (each counts as it looks, a group with its holes) or solids and holes (all solids against all holes). The result replaces the operands and can be opened like a group; with no overlap the objects stay as they are, as the button leaves them (#372), and the answer reports empty.",
     inputSchema: {
       ...editorTargetSchema,
       required: ["ids"],
@@ -2789,7 +2800,7 @@ export const tools = [
   },
   {
     name: "layerling_set_history_view",
-    description: "Look back at an earlier state of the project, like the editor's History view: the workplane shows that state while the real design stays untouched. Give `index` (0 is the oldest state, the last one is the current design) to open the view at that state or move it, `open: false` to close it, or no settings to read where it stands. While it is open, tools that change the design answer with an error - close it first; reading (layerling_list_edges, layerling_list_faces and layerling_list_fonts too), `layerling_capture_image` (a picture of the shown state) and the section view still work. The analyses (edges, faces, angles, overhangs, material estimate, fit, print and layer checks), framing a saved view and the exports read the state shown, by its ids; without ids they take that whole state, as the live selection is hidden there. `layerling_read_scene` keeps describing the live design. Returns the state shown, how many there are and its bodies; a group lists its `parts` at every depth, whose ids `layerling_restore_from_history` takes. Every answer also has undoStep and redoStep: what undo and redo would take back or bring again from the design's own state, as a sentence with the measure in brackets where the step has one (\"Rounded the edges of Box (5 mm)\"); lastStep and nextStep carry measures the same way. With `steps: true` it also lists every state with the step that led to it (`steps`, newest last), as the History view's list does, each with `freesBytes`: about how much deleting that state alone would free (a mesh that several states share counts for none of them alone), and `historyBytes` for the whole history.",
+    description: "Look back at an earlier state of the project, like the editor's History view: the workplane shows that state while the real design stays untouched. Give `index` (0 is the oldest state, the last one is the current design) to open the view at that state or move it, `open: false` to close it, or no settings to read where it stands. While it is open, tools that change the design answer with an error - close it first; reading (layerling_list_edges, layerling_list_faces and layerling_list_fonts too), `layerling_capture_image` (a picture of the shown state) and the section view still work. The analyses (edges, faces, angles, overhangs, material estimate, fit, print and layer checks), framing a saved view and the exports read the state shown, by its ids; without ids they take that whole state, as the live selection is hidden there. `layerling_read_scene` describes the state shown too, with its build plates and no selection (the live selection is hidden there). Returns the state shown, how many there are and its bodies; a group lists its `parts` at every depth, whose ids `layerling_restore_from_history` takes. Every answer also has undoStep and redoStep: what undo and redo would take back or bring again from the design's own state, as a sentence with the measure in brackets where the step has one (\"Rounded the edges of Box (5 mm)\"); lastStep and nextStep carry measures the same way. With `steps: true` it also lists every state with the step that led to it (`steps`, newest last), as the History view's list does, each with `freesBytes`: about how much deleting that state alone would free (a mesh that several states share counts for none of them alone), and `historyBytes` for the whole history.",
     inputSchema: {
       ...editorTargetSchema,
       properties: {

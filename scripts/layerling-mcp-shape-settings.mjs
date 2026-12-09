@@ -13,6 +13,7 @@ export const bodySettingKeys = ["taperTopWidth", "taperTopDepth", "taperBottomWi
 export const settingKinds = {
   sides: ["cylinder", "slot", "ellipse", "polygon", "roof", "cone", "pyramid", "roundRoof", "curvedCone", "torus", "tube", "counterbore", "countersink", "doubleCountersink", "finishingWasher", "teardrop"],
   steps: ["sphere", "halfSphere", "paraboloid", "torus"],
+  washer: ["tube"],
   bevel: ["tube", "text"],
   segments: ["text"],
   topRadius: ["cone"],
@@ -359,8 +360,11 @@ export const settingKinds = {
   textFlipped: ["text"],
 };
 
+// read_scene reports it beside `sides` (Antigravity, round 35): wherever sides is, it can come back.
+settingKinds.sidesFollowSize = settingKinds.sides;
+
 /** Diese stehen weiter direkt an den beiden Werkzeugen: oft gebraucht, und die KI sieht das Format. */
-export const directSettingKeys = ["sides", "steps", "text", "font", "threadSize"];
+export const directSettingKeys = ["sides", "sidesFollowSize", "steps", "text", "font", "threadSize"];
 
 /*
  * Gridfinity hat mehr Einstellungen als jede andere Form: alle zusammen waren rund 50 KB. Antigravity legt eine so
@@ -480,5 +484,10 @@ export function flattenShapeSettings(args, { schema, toolProperties, kind }) {
       `Do not guess: layerling_shape_settings describes them. Nothing was changed.`,
     );
   }
-  return { ...settings, ...flat };
+  // A side count read back beside sidesFollowSize: true is only the number drawn at this size, not a fixed one;
+  // sent back, it must not pin the count (Antigravity, round 35). A sides given directly fixes it and wins.
+  const given = { ...settings };
+  if (flat.sides !== undefined) delete given.sidesFollowSize;
+  else if (given.sidesFollowSize === true) delete given.sides;
+  return { ...given, ...flat };
 }

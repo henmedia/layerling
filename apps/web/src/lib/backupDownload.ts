@@ -35,10 +35,11 @@ export const EXPORT_PICTURE_DEADLINE_MS = 2500;
  * when the view gives none. Square, as PrusaSlicer writes it: macOS Quick Look stretched the wide card picture into a
  * square, so it is set in the middle of one, the sides filled with its own background.
  */
-export async function exportThumbnail(format: string, shapes: readonly { id: string; hidden?: boolean; imagePlate?: unknown }[]): Promise<Uint8Array | undefined> {
+export async function exportThumbnail(format: string, shapes: readonly { id: string; kind?: string; hole?: boolean; hidden?: boolean; imagePlate?: unknown }[]): Promise<Uint8Array | undefined> {
   if (format !== "3mf") return undefined;
-  // Like the file: no hidden shapes, no reference images. Nothing left shows nothing (an empty list would show all).
-  const shown = shapes.filter((shape) => !shape.hidden && !shape.imagePlate);
+  // Like the file: no hidden shapes, no reference images, no rulers and no loose holes (the file holds none of them).
+  // Nothing left shows nothing (an empty list would show all).
+  const shown = shapes.filter((shape) => !shape.hidden && !shape.imagePlate && shape.kind !== "ruler" && !shape.hole);
   if (shown.length === 0) return undefined;
   // The whole picture (capture, decoding, drawing, PNG) waits at most this long: any of its steps can stand still in a hidden tab.
   return withinDeadline(squareThumbnail(shown.map((shape) => shape.id)), EXPORT_PICTURE_DEADLINE_MS);

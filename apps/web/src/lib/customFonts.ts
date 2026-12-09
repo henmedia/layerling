@@ -210,8 +210,12 @@ export function normalizeGlyphContours(contours: Contour[], runtime?: ManifoldTo
         // letter body, and the counter of an A, a or e would come out filled.
         // Slivers a hundredth of a font unit wide go; they only trouble the CAD kernel.
         const simplified = section.simplify(0.01);
-        const polygons = simplified.toPolygons();
-        simplified.delete();
+        let polygons: ReturnType<typeof simplified.toPolygons>;
+        try {
+          polygons = simplified.toPolygons();
+        } finally {
+          simplified.delete();
+        }
         const loops = polygons
           .filter((polygon) => polygon.length >= 3)
           .map((polygon) => {
