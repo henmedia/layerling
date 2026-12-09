@@ -53,7 +53,9 @@ async function failure(response: Response, fallback: string) {
 
 /** The file a shape is kept under: its name, made safe for every file system. */
 export function customShapeFileName(name: string) {
-  const base = name.replace(/[\\/:*?"<>|\u0000-\u001f]/g, "-").replace(/\s+/g, " ").trim().replace(/^\.+/, "").slice(0, 100) || "Shape";
+  // Dots and spaces in front both go, and a space the cut leaves at the end, as the server takes the name
+  // (Antigravity round 35): otherwise ". Halter" was " Halter.lyl" here and "Halter.lyl" there.
+  const base = name.replace(/[\\/:*?"<>|\u0000-\u001f]/g, "-").replace(/\s+/g, " ").trim().replace(/^[.\s]+/, "").slice(0, 100).trim() || "Shape";
   return `${base}.lyl`;
 }
 

@@ -1279,7 +1279,9 @@ export async function POST(request: Request) {
     }
     if (savedRevision !== project.revision) await fs.unlink(sharedDescriptionPath(folder, fileName, savedRevision)).catch(() => undefined);
     return NextResponse.json(
-      { project: { ...withDescription(project, description), name: summary.projectName } },
+      // Named by its file, as in the listing and as store.php answers (Antigravity round 35); the name inside the
+      // package can differ from the file's.
+      { project: withDescription(project, description) },
       { status: currentStat || legacyStat ? 200 : 201, headers: { "Cache-Control": "no-store", ETag: `"${project.revision}"` } },
     );
   } catch (error) {

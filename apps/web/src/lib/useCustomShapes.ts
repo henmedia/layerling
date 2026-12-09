@@ -240,6 +240,8 @@ export function useCustomShapes(options: CustomShapesOptions) {
 
   const insertMyShape = useCallback(async (id: string, point?: PlacementPoint) => {
     const sourceProjectId = projectInfoRef.current.projectId;
+    // Refused before the package is read; addInsertedBodies asks again for a History view opened meanwhile (Antigravity round 35).
+    if (historyViewStateRef.current) throw new Error(t("status.historyViewBlocksEdits"));
     const name = customShapeName(id);
     const restored = await importLylProject(await readCustomShapePackage(id));
     if (projectInfoRef.current.projectId !== sourceProjectId) throw new Error(t("status.pasteCancelled"));
@@ -546,8 +548,11 @@ export function useCustomShapes(options: CustomShapesOptions) {
       await deleteMyShapeEntry(entry.id);
       return { deleted: entry.id };
     }
+    // A coordinate left out stays where a shape put in without a spot lands, as with create_shape, not at 0
+    // (Antigravity round 35).
+    const base = options.newShapeOrigin?.(placementWorkplaneRef.current) ?? placementWorkplaneRef.current.origin;
     const point = params.x !== undefined || params.z !== undefined
-      ? { x: number(params.x, 0), y: placementWorkplaneRef.current.origin.y, z: number(params.z, 0) }
+      ? { x: number(params.x, base.x), y: placementWorkplaneRef.current.origin.y, z: number(params.z, base.z) }
       : undefined;
     const inserted = await insertMyShape(entry.id, point);
     return { objects: inserted.map(mcpShapeSummary) };
