@@ -19,12 +19,14 @@ export function resolveOffsetCopyRole(params: { asHole?: unknown; copyAs?: unkno
 
 /**
  * Applies the chosen solid/hole role to the offset body produced by `offsetShape`.
- * In-place offsets (`copyRole === null`) are returned unchanged.
+ * In-place offsets (`copyRole === null`) are returned unchanged. A copy stands where the original stands, so the sizes
+ * pinned on the original are not pinned on it again: the two sets of labels were drawn over each other (round 35).
  */
 export function finishOffsetCopy(offset: WorkplaneShape, copyRole: OffsetCopyRole | null): WorkplaneShape {
-  if (copyRole === "hole") return canonicalizeShape(withHoleMode(offset, true));
-  if (copyRole === "solid") return canonicalizeShape(withHoleMode(offset, false, colorForParts(offset, undefined)));
-  return offset;
+  if (!copyRole) return offset;
+  const unpinned = offset.pinnedSizes === undefined ? offset : { ...offset, pinnedSizes: undefined };
+  if (copyRole === "hole") return canonicalizeShape(withHoleMode(unpinned, true));
+  return canonicalizeShape(withHoleMode(unpinned, false, colorForParts(unpinned, undefined)));
 }
 
 /**

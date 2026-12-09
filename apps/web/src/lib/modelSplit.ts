@@ -273,8 +273,10 @@ export function swapSplitRotation(rotation: SplitRotation): SplitRotation {
 
 /**
  * Turns a split plane's normal by 180 degrees without moving the plane in space (Discussion #2560): the rotation flips
- * via `swapSplitRotation`, the position follows the reversed normal through the same pivot so the cut stays in place,
- * and a matching picked face flips with it so the "From face" distance stays consistent.
+ * via `swapSplitRotation`, the position turns with the reversed normal (the same plane: n . x = p is -n . x = -p), and a
+ * matching picked face flips with it so the "From face" distance stays consistent. The point the plane turns about
+ * stays as it was: taken from the plane's middle instead, a plane moved and then tilted jumped by millimetres when it
+ * was tilted back after the swap, and one held at the part's end by a tilt was put somewhere else (Antigravity round 35).
  */
 export function swapSplitPlane<
   T extends {
@@ -289,12 +291,7 @@ export function swapSplitPlane<
   current: T,
 ): { rotation: SplitRotation; position: number; pivot: [number, number, number]; pickedFace: T["pickedFace"] } | null {
   const nextRotation = swapSplitRotation(current.rotation);
-  const centered = modelSplitPlane(points, current.axis, undefined, nextRotation);
-  if (!centered) return null;
-  const nextPosition = centered.normal[0] * current.pivot[0]
-    + centered.normal[1] * current.pivot[1]
-    + centered.normal[2] * current.pivot[2];
-  const plane = modelSplitPlane(points, current.axis, nextPosition, nextRotation);
+  const plane = modelSplitPlane(points, current.axis, -current.position || 0, nextRotation);
   if (!plane) return null;
   const pickedFace = current.pickedFace
     && current.pickedFace.axis === current.axis
@@ -302,7 +299,7 @@ export function swapSplitPlane<
     && current.pickedFace.rotation[1] === current.rotation[1]
     ? { axis: current.axis, rotation: nextRotation, position: -current.pickedFace.position || 0 }
     : current.pickedFace;
-  return { rotation: nextRotation, position: plane.position, pivot: plane.origin, pickedFace };
+  return { rotation: nextRotation, position: plane.position, pivot: current.pivot, pickedFace };
 }
 
 export function modelSplitPlane(points: readonly Point3[], axis: AlignAxis, requestedPosition?: number, rotation: SplitRotation = NO_SPLIT_ROTATION): ModelSplitPlane | null {
@@ -536,6 +533,9 @@ export function splitShapeFromWorldPositions(source: WorkplaneShape, positions: 
     },
     locked: false,
     hidden: source.hidden,
+    // Drawn as the body was, as its colour is: a see-through or wood-look part came out of the split plain (round 35).
+    ...(source.finish !== undefined ? { finish: source.finish } : {}),
+    ...(source.transparent !== undefined ? { transparent: source.transparent } : {}),
     // A split hole leaves two holes, so both halves still cut once grouped.
     ...(source.hole ? { hole: true } : {}),
   };

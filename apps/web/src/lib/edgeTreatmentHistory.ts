@@ -1,5 +1,6 @@
 import { bentTubeSettings, normalizeBentTubeInnerProfile } from "@/lib/bentTubeGeometry";
-import { canonicalizeShape, hollowStretchSincePicture } from "@/lib/workplaneShapes";
+import { PRESERVED_SHAPE_METADATA_KEYS } from "@/lib/shapeMetadataCarry";
+import { canonicalizeShape, hollowStretchSincePicture, withHoleMode } from "@/lib/workplaneShapes";
 import type { EdgeTreatmentHistoryEntry, WorkplaneShape } from "@/types/layerling";
 
 export function edgeTreatmentAppliedFrame(shape: WorkplaneShape): NonNullable<EdgeTreatmentHistoryEntry["appliedFrame"]> {
@@ -224,20 +225,15 @@ export function restoreShapeBeforeEdgeTreatment(shape: WorkplaneShape, entry: Ed
   const toggleMirror = (beforeValue: boolean | undefined, currentValue: boolean | undefined, appliedValue: boolean | undefined) => (
     Boolean(beforeValue) !== (Boolean(currentValue) !== Boolean(appliedValue))
   ) || undefined;
-  return canonicalizeShape({
+  const restored: WorkplaneShape = {
     ...before,
     id: shape.id,
     name: shape.name,
     color: shape.color,
     hole: shape.hole || undefined,
-    locked: shape.locked,
-    hidden: shape.hidden,
-    // How it is drawn and filed now, not when the step was laid (Antigravity round 31, 38).
-    transparent: shape.transparent,
-    finish: shape.finish,
-    listFolder: shape.listFolder,
-    pinnedSizes: shape.pinnedSizes,
-    pinnedSelections: shape.pinnedSelections,
+    // How it is drawn and filed now, its locks, pins and links, not as they were when the step was laid: a body
+    // locked or linked after its fillet lost that again when the fillet was taken back (Antigravity round 31, 38, 35).
+    ...currentMetadata(shape),
     x: applied ? before.x + shape.x - applied.x : before.x,
     z: applied ? before.z + shape.z - applied.z : before.z,
     // Kept by its middle, as x and z are: a body turned before it was baked has its bottom elsewhere, and kept by
@@ -256,7 +252,24 @@ export function restoreShapeBeforeEdgeTreatment(shape: WorkplaneShape, entry: Ed
     mirrorY: applied ? toggleMirror(before.mirrorY, shape.mirrorY, applied.mirrorY) : before.mirrorY,
     mirrorZ: applied ? toggleMirror(before.mirrorZ, shape.mirrorZ, applied.mirrorZ) : before.mirrorZ,
     edgeTreatmentHistory: earlierHistory?.length ? earlierHistory : undefined,
-  });
+  };
+  // The body was switched between solid and hole after the step was laid (Offset's solid copy of a hole group, or the
+  // Solid/Hole switch on a treated group): the parts kept in the picture still had the old mode, so a solid group
+  // came apart into holes when it was ungrouped (Antigravity round 35).
+  return canonicalizeShape(Boolean(before.hole) !== Boolean(shape.hole) ? withHoleMode(restored, Boolean(shape.hole)) : restored);
+}
+
+/**
+ * The fields of PRESERVED_SHAPE_METADATA_KEYS as the body has them now, left out ones included, so an older picture
+ * brings none back. The texture mask stays with the picture: it belongs to the body before it was baked.
+ */
+function currentMetadata(shape: WorkplaneShape): Partial<WorkplaneShape> {
+  const fields: Partial<WorkplaneShape> = {};
+  for (const key of PRESERVED_SHAPE_METADATA_KEYS) {
+    if (key === "surfaceTextureMask") continue;
+    (fields as Record<string, unknown>)[key] = shape[key];
+  }
+  return fields;
 }
 
 /**
