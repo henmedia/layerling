@@ -1835,6 +1835,35 @@ async function footprintLoops(shapes: readonly WorkplaneShape[]) {
  * the line where it comes out. Null for a design with more edges or triangles than the drawing's projection takes:
  * the export then writes the silhouette and says why.
  */
+/**
+ * What exporting a selection writes (Antigravity round 31, 37): the selected bodies with the loose holes that reach
+ * them, as the 2D drawing and MCP export_mesh take holes along, so a hole that cuts a selected part still cuts it in
+ * the file. Loose holes far from the selection stay out (they would cut nothing, and the 3MF picture would frame them).
+ * When all selected solids stand on one build plate past the first, the lot moves onto the first plate's spot, as
+ * the export of a whole plate does, so the slicer finds the parts on its bed instead of hundreds of mm beside it.
+ */
+function selectionExportShapes(workspace: WorkplaneWorkspaceSettings, selected: readonly WorkplaneShape[], all: readonly WorkplaneShape[]): WorkplaneShape[] {
+  const chosen = new Set(selected.map((shape) => shape.id));
+  const solids = selected.filter((shape) => !shape.hole);
+  const reach = solids.map(shapeBedFootprint);
+  const margin = 1e-3;
+  const reaching = all.filter((shape) => {
+    if (!shape.hole || chosen.has(shape.id)) return false;
+    const hole = shapeBedFootprint(shape);
+    return reach.some((box) => hole.minX <= box.maxX + margin && hole.maxX >= box.minX - margin && hole.minZ <= box.maxZ + margin && hole.maxZ >= box.minZ - margin);
+  });
+  const scoped = [...selected, ...reaching];
+  if (buildPlateCount(workspace) <= 1) return scoped;
+  // The plate is decided by the bodies that are written: hidden ones stay out of the file.
+  const deciding = solids.filter((shape) => !shape.hidden);
+  if (deciding.length === 0) return scoped;
+  const plate = plateOfShape(workspace, deciding[0]);
+  if (plate === 0 || deciding.some((shape) => plateOfShape(workspace, shape) !== plate)) return scoped;
+  const dx = plateCenterX(workspace, 0) - plateCenterX(workspace, plate);
+  const dz = plateCenterZ(workspace, 0) - plateCenterZ(workspace, plate);
+  return scoped.map((shape) => shapeMovedBy(shape, dx, dz));
+}
+
 async function visibleEdgesSvg(shapes: readonly WorkplaneShape[], title: string) {
   const { solids, meshes: cut, cut: wasCut } = await exportBodiesWithLooseHoles(shapes);
   const { meshes, quellen } = await colorSeparatedExportMeshes(solids, cut, wasCut);
@@ -6189,10 +6218,11 @@ export function LayerlingEditor({
   // that plate's bodies, as exportSource exports them (round 23).
   const exportTargetShapes = useMemo(() => {
     if (historyViewState) return historyViewState.shapes;
-    if (hasSelection) return selectedShapes;
+    // With the window open, what exportSource writes: the loose holes that cut the selection count in the estimate.
+    if (hasSelection) return topPanel === "export" ? selectionExportShapes(workspaceSettings, selectedShapes, shapes) : selectedShapes;
     const plate = buildPlates.exportPlate;
     return typeof plate === "number" && buildPlates.count > 1 ? shapesOnPlate(workspaceSettings, shapes, plate) : shapes;
-  }, [buildPlates.count, buildPlates.exportPlate, hasSelection, historyViewState, selectedShapes, shapes, workspaceSettings]);
+  }, [buildPlates.count, buildPlates.exportPlate, hasSelection, historyViewState, selectedShapes, shapes, topPanel, workspaceSettings]);
   const exportableShapeCount = useMemo(() => exportTargetShapes.filter((shape) => !shape.hole && !shape.hidden).length, [exportTargetShapes]);
   const exportHiddenCount = useMemo(() => exportTargetShapes.filter((shape) => shape.hidden).length, [exportTargetShapes]);
   // The colours of a 3MF in the order of the slicer's filaments, shown in the export window.
@@ -23180,7 +23210,8 @@ export function LayerlingEditor({
     // One build plate chosen in the export window (#456): its bodies, moved onto the first plate's spot.
     const plate = buildPlates.exportPlate;
     if (!hasSelection && typeof plate === "number" && buildPlates.count > 1) return { shapes: shapesOnPlateFrame(workspaceSettingsRef.current, shapes, plate), selection: false };
-    return { shapes: hasSelection ? selectedShapes : shapes, selection: hasSelection };
+    // A selection takes the loose holes that cut it along, and moves off a later plate onto the first (round 31, 37).
+    return hasSelection ? { shapes: selectionExportShapes(workspaceSettingsRef.current, selectedShapes, shapes), selection: true } : { shapes, selection: false };
   }, [buildPlates.count, buildPlates.exportPlate, hasSelection, selectedShapes, shapes]);
 
   /**
@@ -23477,7 +23508,8 @@ export function LayerlingEditor({
     setNotice(t("status.buildingDrawing"), true);
     try {
       const title = exportName.trim() || projectName;
-      const { drawing, hiddenNote } = await buildDrawing(source, shapes, title, info, printPaper);
+      // exportSource already has the loose holes that reach a selection, moved with it: no unmoved ones from the scene.
+      const { drawing, hiddenNote } = await buildDrawing(source, source.shapes, title, info, printPaper);
       if (!drawing) {
         setNotice(hiddenNote ? t("status.exportOnlyHidden") : t(source.selection ? "status.selectSolidBeforeExport" : "status.addSolidBeforeExport"));
         return;
@@ -23496,7 +23528,7 @@ export function LayerlingEditor({
     } finally {
       setDrawingExporting(false);
     }
-  }, [buildDrawing, deliverExportFile, drawingExporting, exportSource, projectName, shapes]);
+  }, [buildDrawing, deliverExportFile, drawingExporting, exportSource, projectName]);
 
   /**
    * The views the 2D export would draw now, without dimensions of one's own: the window that picks them draws on
@@ -23504,10 +23536,10 @@ export function LayerlingEditor({
    */
   const loadDrawingViews = useCallback(async () => {
     const source = exportSource();
-    const { drawing, hiddenNote } = await buildDrawing(source, shapes, projectName, { dimensions: [] });
+    const { drawing, hiddenNote } = await buildDrawing(source, source.shapes, projectName, { dimensions: [] });
     if (!drawing) throw new Error(hiddenNote ? t("status.exportOnlyHidden") : t(source.selection ? "status.selectSolidBeforeExport" : "status.addSolidBeforeExport"));
     return { views: drawing.views, selection: source.selection };
-  }, [buildDrawing, exportSource, projectName, shapes]);
+  }, [buildDrawing, exportSource, projectName]);
 
   const exportStepDesign = useCallback(async (exportName: string, destination: ExportDestination = "download") => {
     if (stepExporting) {

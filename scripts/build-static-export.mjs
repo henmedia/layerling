@@ -28,6 +28,7 @@ run(["scripts/copy-manifold.mjs"]);
 // Both load .ts files, which newer Node versions mention on every run (#819).
 run(["--disable-warning=MODULE_TYPELESS_PACKAGE_JSON", "scripts/build-japanese-typeface.mjs"]);
 run(["--disable-warning=MODULE_TYPELESS_PACKAGE_JSON", "scripts/build-guide.mjs"]);
+run(["--disable-warning=MODULE_TYPELESS_PACKAGE_JSON", "scripts/split-whats-new.mjs"]);
 run(["scripts/generate-graphite-theme.mjs"]);
 // Next.js 16 builds with Turbopack unless told otherwise. The CAD worker is
 // bundled by webpack, and the check below looks for its webpack runtime, so

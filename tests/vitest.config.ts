@@ -19,6 +19,8 @@ export default defineConfig({
   test: {
     environment: "node",
     include: ["tests/unit/**/*.test.ts"],
+    // German is a language fetched on demand: loaded before every file, as the tests switch to it synchronously.
+    setupFiles: ["tests/germanLoaded.setup.ts"],
     maxWorkers: shareTheMachine(),
     // GitHub's runners are slower: a test of 4 seconds here ran past vitest's 5 there.
     testTimeout: process.env.CI ? 20_000 : 5_000,

@@ -31,6 +31,8 @@ apps/web/public/guide-ja/
 apps/web/public/sitemap.xml
 # The Graphite theme is generated from globals.css by the same runs (scripts/generate-graphite-theme.mjs, #2470).
 apps/web/public/assets/theme/graphite-theme.css
+# "What's new" in one language each is cut from apps/web/src/lib/whatsNew.json by the same runs (scripts/split-whats-new.mjs).
+apps/web/public/whats-new/
 
 # Environment files
 .env

@@ -1609,7 +1609,12 @@ export default function Home() {
     migrateLegacyStorageKeys(window.localStorage);
     // Die erste Darstellung ist immer englisch, damit sie zum ausgelieferten
     // HTML passt; die gespeicherte oder erkannte Sprache greift direkt danach.
-    setLanguage(detectLanguage(), false);
+    // Every language but English is a file of its own (German too since Antigravity round 31): the start page waits
+    // for it, at most LANGUAGE_WAIT_MS, so a German visitor does not see it in English for a moment first.
+    const languageReady = Promise.race([
+      setLanguage(detectLanguage(), false),
+      new Promise<void>((resolve) => window.setTimeout(resolve, LANGUAGE_WAIT_MS)),
+    ]);
     // Left behind by the retired Challenges tutorials; nothing reads it now.
     window.localStorage.removeItem("layerling.activeChallengeTutorial");
     // The design name stays in the toolbar; the old switch is gone.
@@ -1722,7 +1727,7 @@ export default function Home() {
       setEditorStarted(true);
       setView("editor");
     }
-    setMounted(true);
+    void languageReady.then(() => setMounted(true));
   }, [startEditorTransition]);
 
   // And a default saved here goes to the store, for the other browsers.
@@ -6772,6 +6777,9 @@ function ProjectPreview({ accent, thumbnailUrl, loading = false }: { accent: Das
  * visitor sees open on the page, kept out of sight only for the moment until
  * the app replaces it.
  */
+/** The longest the start page waits for the visitor's language before it shows itself in English. */
+const LANGUAGE_WAIT_MS = 3000;
+
 function StaticIntro() {
   return (
     // Hidden text for search engines and link previews, in both languages. Chrome read the German
@@ -6785,12 +6793,8 @@ function StaticIntro() {
         <h2>{translate("en", "welcome.teaserTitle")}</h2>
         <WelcomeGuideBody tr={(key) => translate("en", key)} />
       </section>
-      <noscript>
-        <section lang="de">
-          <h2>{translate("de", "welcome.teaserTitle")}</h2>
-          <WelcomeGuideBody tr={(key) => translate("de", key)} />
-        </section>
-      </noscript>
+      {/* The German half is written by the layout (GermanStaticIntro): it reads the German sentences on the server,
+          which this page no longer carries (Antigravity round 31). */}
     </main>
   );
 }
