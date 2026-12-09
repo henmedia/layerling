@@ -172,6 +172,7 @@ export const SURFACE_TEXTURE_LABELS: {
     bumps: "surfaceTexture.bumps",
     cells: "surfaceTexture.cells",
     hammered: "surfaceTexture.hammered",
+    wrinkle: "surfaceTexture.wrinkle",
     topographic: "surfaceTexture.topographic",
     bricks: "surfaceTexture.bricks",
     siding: "surfaceTexture.siding",
