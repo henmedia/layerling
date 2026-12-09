@@ -105,3 +105,17 @@ describe("MCP sizes (36)", () => {
     expect(sweepPathFromParams([[0, 0], [100, 0]])).toHaveLength(2);
   });
 });
+
+describe("round 33, second look", () => {
+  it("drops a lid's parts that were not taken into the new design", () => {
+    const shapes = [body("b1"), body("p1"), body("p2"), body("lid", { lidFor: { body: "b1", options: {}, parts: ["p1", "p2"] } })];
+    const made = buildDesignFromSelection({ shapes, selectedIds: ["b1", "p1", "lid"], assets: [], workspace: DEFAULT_WORKPLANE_WORKSPACE, snapGrid: 1 })!;
+    expect(made.shapes.find((shape) => shape.id === "lid")?.lidFor?.parts).toEqual(["p1"]);
+  });
+
+  it("does not carry a texture mask onto a textured body or a mesh", () => {
+    const mask = body("m", { surfaceTextureMask: "exclude" });
+    expect(carryPreservedShapeMetadata(mask, body("m", { kind: "mesh", importedMesh: { positions: new Float32Array(9), baseWidth: 1, baseDepth: 1, baseHeight: 1, triangleCount: 1, sourceFormat: "json" } } as Partial<WorkplaneShape>)).surfaceTextureMask).toBeUndefined();
+    expect(carryPreservedShapeMetadata(mask, body("m")).surfaceTextureMask).toBe("exclude");
+  });
+});

@@ -87,6 +87,12 @@ function withoutLinksOutside(shapes: WorkplaneShape[]): WorkplaneShape[] {
     const next: WorkplaneShape = { ...shape, ...(shape.groupedShapes ? { groupedShapes: shape.groupedShapes.map(cleaned) } : {}) };
     if (next.moldOf && !present.has(next.moldOf.master)) delete next.moldOf;
     if (next.lidFor && !present.has(next.lidFor.body)) delete next.lidFor;
+    else if (next.lidFor?.parts) {
+      const parts = next.lidFor.parts.filter((id) => present.has(id));
+      next.lidFor = { ...next.lidFor };
+      if (parts.length) next.lidFor.parts = parts;
+      else delete next.lidFor.parts;
+    }
     if (next.insertFor && !present.has(next.insertFor.body)) delete next.insertFor;
     if (next.supportRibFor !== undefined && !bases.has(next.supportRibFor)) delete next.supportRibFor;
     for (const key of ["vasePartOf", "surfaceFillOf", "gridfinityKeyOf", "gridfinityClipOf", "gridfinityLabelOf"] as const) {

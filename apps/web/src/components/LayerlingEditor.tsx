@@ -16382,9 +16382,11 @@ export function LayerlingEditor({
     openGroupBusyRef.current = true;
     setOpenGroupBusy(true);
     try {
-      // Parts all moved into one folder take the group there (Antigravity round 33).
+      // Parts all moved into one folder take the group there (Antigravity round 33) - only when that is a move made
+      // while the group was open: parts may still remember a folder from before they were grouped.
       const shared = commonListFolder(parts);
-      const result = await rebuildGroupFromParts(shared && shared !== original.listFolder ? { ...original, listFolder: shared } : original, parts);
+      const moved = shared && shared !== original.listFolder && shared !== commonListFolder(original.groupedShapes ?? []);
+      const result = await rebuildGroupFromParts(moved ? { ...original, listFolder: shared } : original, parts);
       if (
         projectInfoRef.current.projectId !== sourceProjectId ||
         projectShapesFingerprint(shapesRef.current) !== sourceFingerprint ||

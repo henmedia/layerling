@@ -1253,10 +1253,12 @@ export async function POST(request: Request) {
       await removeSharedThumbnails(folder, legacyFileName);
     }
     const savedStat = await fs.stat(filePath);
-    const project = projectRecord(fileName, savedStat, Boolean(thumbnailBytes), folderPath);
+    // Only a picture that reached its place is announced, as store.php does.
+    const thumbnailWritten = Boolean(thumbnailBytes) && !temporaryThumbnailPath;
+    const project = projectRecord(fileName, savedStat, thumbnailWritten, folderPath);
     // Moving the file can change its modification time, so the thumbnail is
     // named after the revision the project ended up with.
-    if (thumbnailBytes && savedRevision !== project.revision) {
+    if (thumbnailWritten && savedRevision !== project.revision) {
       await fs.rename(sharedThumbnailPath(folder, fileName, savedRevision), sharedThumbnailPath(folder, fileName, project.revision)).catch(() => undefined);
     }
     // Every picture of the contents that were just replaced goes, also one that another computer wrote under

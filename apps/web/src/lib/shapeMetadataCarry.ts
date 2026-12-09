@@ -38,6 +38,8 @@ export function carryPreservedShapeMetadata(before: WorkplaneShape, rebuilt: Wor
   let next = rebuilt;
   for (const key of PRESERVED_SHAPE_METADATA_KEYS) {
     if (before[key] === undefined || rebuilt[key] !== undefined) continue;
+    // A textured body or a mesh is no texture mask (offersSurfaceTextureMask): the flag would stay on it unseen.
+    if (key === "surfaceTextureMask" && (rebuilt.surfaceTexture || rebuilt.importedMesh)) continue;
     if (next === rebuilt) next = { ...rebuilt };
     (next as Record<string, unknown>)[key] = before[key];
   }

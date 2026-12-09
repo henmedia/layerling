@@ -176,7 +176,7 @@ export function EdgeModifierSlider({
     if (!editing) {
       setDraft(formatSliderValue(controlValue, workspace.accuracy, controlStep, shownDecimals));
     }
-  }, [controlStep, controlValue, editing, workspace.accuracy]);
+  }, [controlStep, controlValue, editing, shownDecimals, workspace.accuracy]);
 
   const toModelValue = (nextValue: number) => length ? displayToMillimeters(nextValue, workspace) : nextValue;
 
@@ -199,6 +199,8 @@ export function EdgeModifierSlider({
     const next = clamp(wheelNextValue(current, direction, wheelBaseStep(controlMin, controlMax, controlStep, length && unitLabel === "in"), keys), controlMin, controlMax);
     const shown = formatSliderValue(next, workspace.accuracy, controlStep, shownDecimals);
     wheelShownRef.current = shown;
+    // The value has changed under the field: typing back what it opened with is a change again.
+    openedWithRef.current = null;
     setDraft(shown);
     onChange(clamp(toModelValue(next), safeMin, safeMax));
   });
@@ -226,6 +228,7 @@ export function EdgeModifierSlider({
   const handleSliderChange = (nextValue: number) => {
     const next = clamp(Number.isFinite(nextValue) ? nextValue : controlMin, controlMin, controlMax);
     onChange(clamp(toModelValue(next), safeMin, safeMax));
+    openedWithRef.current = null;
     setDraft(formatSliderValue(next, workspace.accuracy, controlStep, shownDecimals));
   };
 
