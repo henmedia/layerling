@@ -351,6 +351,8 @@ Døre, vinduer, butiksfacader, kviste, skorstene, gargoiler og skilte til et mod
 - {{ui:archPart.barWidth}} (vinduer og døre med sprosser): hvor brede sprosserne er. Uden egen værdi følger de størrelsen og bliver tynde på et lille vindue. Til en 0,4 mm dyse sætter du 0,8 til 1 mm, så kan de printes selv på et vindue på 12 × 8 mm. Gør vinduet mindre med {{ui:archPart.width}} og {{ui:archPart.height}}: træk i rammen strækker også sprosserne.
 - {{ui:archPart.textBothSides}} (hængeskilte): teksten står på begge sider af skiltet og kan læses fra begge retninger på gaden. Skiltet printes stadig fladt på siden uden støtte.
 
+Tallet i en flises hjørne viser, hvor mange dele dens stil har; hold markøren over flisen for at se det ved siden af de 60 i alt.
+
 En ny del ligger på ryggen, på den side der limes på: sådan printes den også bedst. Før den hen over en væg, så lander den oprejst på væggen, ligesom enhver ny form lander på fladen under markøren; en del du allerede har, flytter du derhen med [[C]]. En kvist lander på samme måde på et skråt tag. Et hængeskilt og en skorsten tilbyder også {{ui:archPart.posePrint}} under {{ui:archPart.pose}}.
 
 Placér delene først, og giv så væggen dens overflademønster: mursten, sten, brædder og bindingsværk slutter pænt rundt om hver del på væggen, med {{ui:archPart.clearance}} afstand, og delen sidder på et glat leje. {{ui:archPart.smoothTexture}} slår det fra for én del. Flytter du en del senere, så lav mønstret igen.

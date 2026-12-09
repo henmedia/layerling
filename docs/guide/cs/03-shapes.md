@@ -342,6 +342,8 @@ Dveře, okna, výlohy, vikýře, komíny, chrliče a vývěsní štíty pro mode
 - {{ui:archPart.barWidth}} (okna a dveře s příčkami): jak široké jsou příčky. Bez vlastní hodnoty se řídí velikostí a na malém okně jsou tenké. Pro trysku 0,4 mm nastav 0,8 až 1 mm, pak se vytisknou i na okně 12 × 8 mm. Zmenšuj okno pomocí {{ui:archPart.width}} a {{ui:archPart.height}}: tažení za rámeček natáhne i příčky.
 - {{ui:archPart.textBothSides}} (vývěsní štíty): text je na obou stranách desky a je čitelný z obou směrů ulice. Štít se stále tiskne naplocho na boku bez podpor.
 
+Číslo v rohu dlaždice říká, kolik dílů má její styl; když na dlaždici podržíte ukazatel, uvidíte ho vedle celkového počtu 60.
+
 Nový díl leží na zádech, na straně, která se lepí: tak se také nejlépe tiskne. Přejeď s ním nad stěnu a postaví se na ni svisle, tak jako každý nový tvar přistane na ploše pod ukazatelem; díl, který už máš, tam přesuneš klávesou [[C]]. Vikýř přistane stejně na šikmé střeše. Vývěsní štít a komín nabízejí v poli {{ui:archPart.pose}} také {{ui:archPart.posePrint}}.
 
 Nejdřív rozmísti díly, potom dej stěně texturu povrchu: cihly, kameny, prkna a hrázděné zdivo čistě končí kolem každého dílu na stěně, o {{ui:archPart.clearance}} dál, a díl sedí na hladkém lůžku. {{ui:archPart.smoothTexture}} to pro jeden díl vypne. Když díl později posuneš, vytvoř texturu znovu.

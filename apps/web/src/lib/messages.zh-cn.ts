@@ -3491,6 +3491,7 @@ export const MESSAGES_ZH_CN: Partial<Record<MessageKey, string>> = {
   "archPart.allStyles": "所有风格",
   "archPart.search": "搜索构件",
   "archPart.noMatch": "没有匹配的构件。",
+  "archPart.tileCount": "{style}：此风格共 {count} 个部件，全部共 {total} 个",
   "archPart.width": "构件宽度",
   "archPart.height": "构件高度",
   "archPart.sizeHint": "宽度和高度会重新生成构件，拱和砖块保持原有形状。拖动边框只会拉伸它。",

@@ -3523,6 +3523,7 @@ export const MESSAGES_NB: Partial<Record<MessageKey, string>> = {
   "archPart.allStyles": "Alle stiler",
   "archPart.search": "Søk i deler",
   "archPart.noMatch": "Ingen deler passer.",
+  "archPart.tileCount": "{style}: {count} deler i denne stilen, {total} i alt",
   "archPart.width": "Bredde på delen",
   "archPart.height": "Høyde på delen",
   "archPart.sizeHint": "Bredde og høyde bygger delen på nytt, så buer og murstein beholder formen. Å dra i rammen bare strekker den.",

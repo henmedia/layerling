@@ -346,6 +346,8 @@ Pintu, tingkap, muka kedai, tingkap loteng, cerobong, gargoyle dan papan tanda u
 - {{ui:archPart.barWidth}} (tingkap dan pintu berjejari): selebar mana jejarinya. Tanpa nilai sendiri ia mengikut saiz dan menjadi nipis pada tingkap kecil. Untuk muncung 0.4 mm tetapkan 0.8 hingga 1 mm, dan ia boleh dicetak walaupun pada tingkap 12 × 8 mm. Kecilkan tingkap dengan {{ui:archPart.width}} dan {{ui:archPart.height}}: menarik kotak juga meregangkan jejari.
 - {{ui:archPart.textBothSides}} (papan tanda tergantung): teks terdapat pada kedua-dua belah papan dan boleh dibaca dari kedua-dua arah jalan. Papan tanda masih dicetak rata pada sisinya tanpa penyokong.
 
+Nombor di sudut jubin menunjukkan berapa banyak bahagian dalam gayanya; letakkan penuding di atas jubin untuk melihatnya bersama jumlah keseluruhan 60.
+
 Bahagian baharu terbaring di atas belakangnya, iaitu sisi yang dilekatkan: begitu juga ia paling baik dicetak. Gerakkan ia ke atas dinding dan ia mendarat tegak pada dinding, sama seperti setiap bentuk baharu mendarat pada permukaan di bawah penuding; bahagian yang sudah ada boleh dipindahkan ke situ dengan [[C]]. Tingkap loteng mendarat pada bumbung condong dengan cara yang sama. Papan tanda gantung dan cerobong juga menawarkan {{ui:archPart.posePrint}} di bawah {{ui:archPart.pose}}.
 
 Letakkan bahagian dahulu, kemudian berikan dinding tekstur permukaannya: bata, batu, papan dan rangka kayu separuh timber berakhir dengan kemas di sekeliling setiap bahagian pada dinding, sejauh {{ui:archPart.clearance}} ke luar, dan bahagian duduk di atas alas yang licin. {{ui:archPart.smoothTexture}} mematikan ciri ini untuk satu bahagian. Jika anda mengalihkan bahagian kemudian, buat semula tekstur itu.

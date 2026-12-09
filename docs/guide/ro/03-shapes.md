@@ -346,6 +346,8 @@ Uși, ferestre, vitrine, lucarne, coșuri de fum, garguie și firme pentru o cas
 - {{ui:archPart.barWidth}} (ferestre și uși cu șprosuri): cât de late sunt șprosurile. Fără o valoare proprie urmează mărimea și devin subțiri la o fereastră mică. Pentru o duză de 0,4 mm pune 0,8 până la 1 mm, și se imprimă chiar și la o fereastră de 12 × 8 mm. Micșorează fereastra cu {{ui:archPart.width}} și {{ui:archPart.height}}: tragerea de cadru întinde și șprosurile.
 - {{ui:archPart.textBothSides}} (firme suspendate): textul apare pe ambele fețe ale plăcii și se citește din ambele direcții ale străzii. Firma se imprimă în continuare culcată pe o parte, fără suporturi.
 
+Numărul din colțul unei plăcuțe arată câte piese are stilul ei; ține cursorul deasupra plăcuței ca să-l vezi lângă totalul de 60.
+
 Un element nou stă culcat pe spate, pe partea care se lipește: așa se și printează cel mai bine. Mută-l peste un perete și se așază vertical pe perete, așa cum orice formă nouă se așază pe fața de sub cursor; un element pe care îl ai deja ajunge acolo cu [[C]]. O lucarnă se așază la fel pe un acoperiș înclinat. O firmă suspendată și un coș de fum oferă și {{ui:archPart.posePrint}} sub {{ui:archPart.pose}}.
 
 Așază întâi elementele, apoi dă-i peretelui textura de suprafață: cărămizile, pietrele, scândurile și Fachwerk-ul se termină curat în jurul fiecărui element de pe perete, cu {{ui:archPart.clearance}} mai departe, iar elementul stă pe un pat neted. {{ui:archPart.smoothTexture}} dezactivează asta pentru un element. Dacă muți un element mai târziu, refă textura.

@@ -3619,6 +3619,7 @@ export const MESSAGES_ES: Partial<Record<MessageKey, string>> = {
   "archPart.allStyles": "Todos los estilos",
   "archPart.search": "Buscar pieza",
   "archPart.noMatch": "Ninguna pieza coincide.",
+  "archPart.tileCount": "{style}: {count} piezas en este estilo, {total} en total",
   "archPart.width": "Ancho de la pieza",
   "archPart.height": "Alto de la pieza",
   "archPart.sizeHint": "El ancho y el alto construyen la pieza de nuevo, así los arcos y ladrillos mantienen su forma. Tirar del marco solo la estira.",

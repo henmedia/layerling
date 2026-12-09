@@ -3995,6 +3995,7 @@ export const MESSAGES_DA: Partial<Record<MessageKey, string>> = {
   "archPart.allStyles": "Alle stilarter",
   "archPart.search": "Søg efter del",
   "archPart.noMatch": "Ingen del passer.",
+  "archPart.tileCount": "{style}: {count} dele i denne stil, {total} i alt",
   "archPart.width": "Delens bredde",
   "archPart.height": "Delens højde",
   "archPart.sizeHint": "Bredde og højde bygger delen på ny, så buer og mursten bevarer deres form. At trække i rammen strækker den kun.",

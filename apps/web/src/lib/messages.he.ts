@@ -3539,6 +3539,7 @@ export const MESSAGES_HE: Partial<Record<MessageKey, string>> = {
   "archPart.allStyles": "כל הסגנונות",
   "archPart.search": "חיפוש רכיבים",
   "archPart.noMatch": "אין רכיב מתאים.",
+  "archPart.tileCount": "{style}: {count} חלקים בסגנון הזה, {total} בסך הכול",
   "archPart.width": "רוחב הרכיב",
   "archPart.height": "גובה הרכיב",
   "archPart.sizeHint": "רוחב וגובה בונים את הרכיב מחדש, כך שקשתות ולבנים שומרות על צורתן. גרירת המסגרת רק מותחת אותו.",

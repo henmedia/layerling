@@ -3626,6 +3626,7 @@ export const MESSAGES_AR: Partial<Record<MessageKey, string>> = {
   "archPart.allStyles": "كل الطرازات",
   "archPart.search": "ابحث عن جزء",
   "archPart.noMatch": "لا يوجد جزء مطابق.",
+  "archPart.tileCount": "{style}: عدد الأجزاء في هذا النمط {count}، والمجموع {total}",
   "archPart.width": "عرض الجزء",
   "archPart.height": "ارتفاع الجزء",
   "archPart.sizeHint": "العرض والارتفاع يبنيان الجزء من جديد، فتحافظ الأقواس والطوب على شكلها. سحب الإطار يمطّه فقط.",

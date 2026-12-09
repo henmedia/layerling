@@ -3526,6 +3526,7 @@ export const MESSAGES_FR: Partial<Record<MessageKey, string>> = {
   "archPart.allStyles": "Tous les styles",
   "archPart.search": "Chercher un élément",
   "archPart.noMatch": "Aucun élément ne correspond.",
+  "archPart.tileCount": "{style} : {count} éléments dans ce style, {total} en tout",
   "archPart.width": "Largeur de l'élément",
   "archPart.height": "Hauteur de l'élément",
   "archPart.sizeHint": "La largeur et la hauteur reconstruisent l'élément : les arcs et les briques gardent leur forme. Tirer le cadre ne fait que l'étirer.",

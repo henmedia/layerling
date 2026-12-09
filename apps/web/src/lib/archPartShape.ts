@@ -63,6 +63,15 @@ export const ARCH_PART_LIBRARY_ENTRIES: readonly { id: string; category: string;
   { id: "archPart-roof", category: "dach", model: "satteldachgaube", color: "#8f4f3f" },
 ];
 
+/**
+ * How many parts a library entry's style has (Issue #2510): a tile stands for its whole style, and without the number
+ * the nine tiles read as nine parts rather than the 60 they are. 0 for an id that is no building part's entry.
+ */
+export function archPartEntryPartCount(assetId: string): number {
+  const category = ARCH_PART_LIBRARY_ENTRIES.find((entry) => entry.id === assetId)?.category;
+  return category ? MODELS.filter((model) => model.cat === category).length : 0;
+}
+
 /** The model a library entry puts in (the kind's own entry: the round-arched window). */
 export function archPartEntryModel(assetId: string): string {
   return ARCH_PART_LIBRARY_ENTRIES.find((entry) => entry.id === assetId)?.model ?? ARCH_PART_DEFAULT_MODEL;

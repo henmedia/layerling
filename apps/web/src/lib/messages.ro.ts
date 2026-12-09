@@ -3523,6 +3523,7 @@ export const MESSAGES_RO: Partial<Record<MessageKey, string>> = {
   "archPart.allStyles": "Toate stilurile",
   "archPart.search": "Caută elemente",
   "archPart.noMatch": "Niciun element nu se potrivește.",
+  "archPart.tileCount": "{style}: piese în acest stil: {count}, în total: {total}",
   "archPart.width": "Lățimea elementului",
   "archPart.height": "Înălțimea elementului",
   "archPart.sizeHint": "Lățimea și înălțimea reconstruiesc elementul, așa că arcadele și cărămizile își păstrează forma. Tragerea de cadru doar îl întinde.",

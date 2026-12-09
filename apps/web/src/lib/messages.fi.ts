@@ -3523,6 +3523,7 @@ export const MESSAGES_FI: Partial<Record<MessageKey, string>> = {
   "archPart.allStyles": "Kaikki tyylit",
   "archPart.search": "Etsi osia",
   "archPart.noMatch": "Mikään osa ei sovi.",
+  "archPart.tileCount": "{style}: tässä tyylissä {count} osaa, yhteensä {total}",
   "archPart.width": "Osan leveys",
   "archPart.height": "Osan korkeus",
   "archPart.sizeHint": "Leveys ja korkeus rakentavat osan uudelleen, joten kaaret ja tiilet säilyttävät muotonsa. Kehyksestä vetäminen vain venyttää sitä.",

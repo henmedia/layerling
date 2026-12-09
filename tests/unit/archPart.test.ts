@@ -8,6 +8,7 @@ import {
   archPartAutoBarWidth,
   archPartBarWidthMax,
   archPartBuild,
+  archPartEntryPartCount,
   archPartModelText,
   archPartNaturalSize,
   archPartOffers,
@@ -334,6 +335,16 @@ describe("building parts (archPart)", () => {
       expect(shape.height).toBeCloseTo(natural.height, 6);
       expect(ARCH_PART_MODELS.find((model) => model.id === entry.model)?.cat).toBe(entry.category);
     }
+  });
+
+  it("counts the parts behind each style's tile, together all of the catalogue (Issue #2510)", () => {
+    const counts = ARCH_PART_LIBRARY_ENTRIES.map((entry) => archPartEntryPartCount(entry.id));
+    for (const count of counts) expect(count).toBeGreaterThan(0);
+    expect(counts.reduce((sum, count) => sum + count, 0)).toBe(ARCH_PART_MODELS.length);
+    expect(ARCH_PART_MODELS.length).toBe(60);
+    expect(archPartEntryPartCount("archPart-cottage")).toBe(ARCH_PART_MODELS.filter((model) => model.cat === "cottage").length);
+    expect(archPartEntryPartCount("windowFrame")).toBe(0);
+    expect(archPartEntryPartCount("")).toBe(0);
   });
 
   it("is called after the part it is, not after its style's tile", () => {

@@ -346,6 +346,8 @@ Vrata, okna, izložbe, strešne frčade, dimniki, bruhalniki in izveski za model
 - {{ui:archPart.barWidth}} (okna in vrata s prečkami): kako široke so prečke. Brez lastne vrednosti sledijo velikosti in so na majhnem oknu tanke. Za šobo 0,4 mm nastavi 0,8 do 1 mm, pa se natisnejo tudi na oknu 12 × 8 mm. Okno pomanjšaj z {{ui:archPart.width}} in {{ui:archPart.height}}: vlečenje za okvir raztegne tudi prečke.
 - {{ui:archPart.textBothSides}} (viseči napisi): besedilo je na obeh straneh table in berljivo iz obeh smeri ulice. Napis se še vedno natisne ležeče na boku brez podpor.
 
+Številka v kotu ploščice pove, koliko delov ima njen slog; če kazalec zadržite nad ploščico, jo vidite poleg skupnega števila 60.
+
 Nov del leži na hrbtu, na strani, ki se prilepi: tako se tudi najbolje natisne. Pelji ga nad steno in pristane na njej pokonci, tako kot vsaka nova oblika pristane na ploskvi pod kazalcem; del, ki ga že imaš, tja preneseš s [[C]]. Frčada enako pristane na poševni strehi. Izvesek in dimnik pod {{ui:archPart.pose}} ponujata tudi {{ui:archPart.posePrint}}.
 
 Najprej postavi dele, nato steni daj površinski vzorec: opeke, kamni, deske in predalčje se čisto končajo okoli vsakega dela na steni, za {{ui:archPart.clearance}} dlje, in del sedi na gladki podlagi. {{ui:archPart.smoothTexture}} to za en del izklopi. Če del pozneje premakneš, naredi vzorec znova.

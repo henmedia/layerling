@@ -3529,6 +3529,7 @@ export const MESSAGES_HU: Partial<Record<MessageKey, string>> = {
   "archPart.allStyles": "Minden stílus",
   "archPart.search": "Elemek keresése",
   "archPart.noMatch": "Nincs illeszkedő elem.",
+  "archPart.tileCount": "{style}: ebben a stílusban {count} elem, összesen {total}",
   "archPart.width": "Elem szélessége",
   "archPart.height": "Elem magassága",
   "archPart.sizeHint": "A szélesség és a magasság újraépíti az elemet, így az ívek és a téglák megtartják a formájukat. A keret húzása csak megnyújtja.",

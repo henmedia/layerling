@@ -3505,6 +3505,7 @@ export const MESSAGES_PL: Partial<Record<MessageKey, string>> = {
   "archPart.allStyles": "Wszystkie style",
   "archPart.search": "Szukaj elementu",
   "archPart.noMatch": "Żaden element nie pasuje.",
+  "archPart.tileCount": "{style}: części w tym stylu: {count}, wszystkich: {total}",
   "archPart.width": "Szerokość elementu",
   "archPart.height": "Wysokość elementu",
   "archPart.sizeHint": "Szerokość i wysokość budują element od nowa, więc łuki i cegły zachowują kształt. Przeciąganie ramki tylko go rozciąga.",

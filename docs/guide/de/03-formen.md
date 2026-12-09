@@ -347,6 +347,8 @@ Türen, Fenster, Ladenfronten, Gauben, Kamine, Wasserspeier und Schilder für ei
 - {{ui:archPart.barWidth}} (Fenster und Türen mit Sprossen): Wie breit die Sprossen sind. Ohne eigenen Wert richten sie sich nach der Größe und werden an einem kleinen Fenster schmal. Für eine 0,4-mm-Düse stell 0,8 bis 1 mm ein, dann drucken sie auch an einem Fenster von 12 × 8 mm. Verkleinere das Fenster dafür mit {{ui:archPart.width}} und {{ui:archPart.height}}: Ziehen am Rahmen streckt auch die Sprossen mit.
 - {{ui:archPart.textBothSides}} (Aushängeschilder): Der Text steht auf beiden Seiten der Tafel und ist aus beiden Richtungen der Straße lesbar. Das Schild druckt weiter flach auf der Seite ohne Stützen.
 
+Die Zahl an der Ecke einer Kachel sagt, wie viele Teile ihr Stil hat; mit dem Zeiger über der Kachel steht sie neben den 60 insgesamt.
+
 Ein neues Bauteil liegt auf dem Rücken, der Seite, die angeklebt wird: So druckt es auch am besten. Fährst du damit über eine Wand, landet es aufrecht auf ihr, wie jede neue Form auf der Fläche unter dem Zeiger landet; ein Teil, das schon da ist, bringst du mit [[C]] dorthin. Eine Gaube landet genauso auf einem schrägen Dach. Ein Aushängeschild und ein Kamin bieten unter {{ui:archPart.pose}} auch {{ui:archPart.posePrint}}.
 
 Setz zuerst die Bauteile, dann gib der Wand ihre Oberfläche: Ziegel, Steine, Bretter und Fachwerk enden sauber um jedes Bauteil auf der Wand, um den {{ui:archPart.clearance}} weiter außen, und das Teil sitzt auf einem glatten Bett. {{ui:archPart.smoothTexture}} schaltet das für ein Teil ab. Verschiebst du später ein Teil, mach die Oberfläche neu.

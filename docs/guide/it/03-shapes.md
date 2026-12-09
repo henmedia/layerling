@@ -342,6 +342,8 @@ Porte, finestre, vetrine, abbaini, camini, doccioni e insegne per una casa in mi
 - {{ui:archPart.barWidth}} (finestre e porte con traversine): quanto sono larghe le traversine. Senza un valore proprio seguono la dimensione e diventano sottili su una finestra piccola. Per un ugello da 0,4 mm imposta da 0,8 a 1 mm: si stampano anche su una finestra di 12 × 8 mm. Rimpicciolisci la finestra con {{ui:archPart.width}} e {{ui:archPart.height}}: tirare il riquadro allunga anche le traversine.
 - {{ui:archPart.textBothSides}} (insegne a bandiera): il testo è su entrambe le facce dell'insegna, leggibile da entrambe le direzioni della strada. L'insegna si stampa ancora piatta sul fianco senza supporti.
 
+Il numero nell'angolo di una casella dice quanti elementi ha il suo stile; tieni il puntatore sulla casella per vederlo accanto ai 60 in tutto.
+
 Un elemento nuovo è sdraiato sul dorso, il lato che si incolla: è anche il modo in cui si stampa meglio. Passalo sopra un muro e vi si posa in piedi, come ogni forma nuova si posa sulla faccia sotto il puntatore; un elemento che hai già ci arriva con [[C]]. Un abbaino si posa allo stesso modo su un tetto inclinato. Un'insegna sporgente e un camino offrono anche {{ui:archPart.posePrint}} in {{ui:archPart.pose}}.
 
 Posiziona prima gli elementi, poi dai al muro la sua trama di superficie: mattoni, pietre, assi e graticcio finiscono puliti attorno a ogni elemento sul muro, con il {{ui:archPart.clearance}} in più, e l'elemento poggia su un letto liscio. {{ui:archPart.smoothTexture}} lo disattiva per un elemento. Se sposti un elemento in seguito, rifai la trama.

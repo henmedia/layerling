@@ -3637,6 +3637,7 @@ export const MESSAGES_CS: Record<MessageKey, string> = {
   "archPart.allStyles": "Všechny styly",
   "archPart.search": "Hledat díl",
   "archPart.noMatch": "Žádný díl neodpovídá.",
+  "archPart.tileCount": "{style}: dílů v tomto stylu: {count}, celkem: {total}",
   "archPart.width": "Šířka dílu",
   "archPart.height": "Výška dílu",
   "archPart.sizeHint": "Šířka a výška postaví díl znovu, takže oblouky a cihly si zachovají tvar. Tažení rámečku ho jen roztáhne.",

@@ -42,7 +42,8 @@ import { guideHref } from "@/lib/guideLinks";
 import { readCustomShortcuts, runCustomShortcutKey, setCustomShortcutCommandSource } from "@/lib/customShortcuts";
 import { LanguageSwitch } from "@/components/LanguageSwitch";
 import { ThemeSwitch } from "@/components/ThemeSwitch";
-import { libraryShapeAssets, shapeAssetColor, shapeAssetLabel, shapeAssetMenuLabel, type ToolbarShapeAsset } from "@/lib/shapeCatalog";
+import { libraryShapeAssets, shapeAssetColor, shapeAssetLabel, shapeAssetMenuLabel, shapeAssetTileTitle, type ToolbarShapeAsset } from "@/lib/shapeCatalog";
+import { archPartEntryPartCount } from "@/lib/archPartShape";
 import type { CadModifierKind } from "@/lib/cadModifierTypes";
 import type { ShapeAsset, SketchOperation, WorkplaneWorkspaceSettings } from "@/types/layerling";
 import type { TopPanel } from "./TopActionPanel";
@@ -1198,14 +1199,17 @@ export function SecondaryToolbar({
   const renderToolButton = (tool: ToolbarTool) => toolButton(tool, false);
   /** One shape of the library: a click puts it in, a drag drops it where it is let go, a tap does on a touch screen. */
   function shapeTile(shape: ToolbarShapeAsset) {
+    // A building part's tile stands for its whole style: the number on it says how many parts that is (Issue #2510).
+    const partCount = shape.kind === "archPart" ? archPartEntryPartCount(shape.id) : 0;
+    const tileTitle = shapeAssetTileTitle(shape);
     return (
       <button
         className="shape-menu-item"
         key={shape.id}
         type="button"
         data-favorite-id={LIBRARY_TOOL_IDS.has(shape.id) ? undefined : `shape-${shape.id}`}
-        title={shapeAssetMenuLabel(shape).replace(/\s+/g, " ")}
-        aria-label={shapeAssetMenuLabel(shape).replace(/\s+/g, " ")}
+        title={tileTitle}
+        aria-label={tileTitle}
         style={{ "--shape-default-color": shapeAssetColor(shape, shapeCustomizations[shape.kind]) } as CSSProperties}
         draggable={!coarsePointer && !LIBRARY_TOOL_IDS.has(shape.id)}
         disabled={LIBRARY_TOOL_IDS.has(shape.id) && !canHolePattern && !threadInsertActive && hasSelection}
@@ -1276,6 +1280,7 @@ export function SecondaryToolbar({
           style={{ "--shape-icon": `url(/${shape.menuIcon.replace(/^\/+/, "")})` } as CSSProperties}
         >
           <img src={shape.menuIcon} alt="" draggable={false} />
+          {partCount > 0 ? <span className="shape-menu-count" aria-hidden="true">{partCount}</span> : null}
         </span>
         <span className={shapeAssetMenuLabel(shape).split(/\s+/).some((word) => word.length > 13) ? "long-word" : undefined}>{shapeAssetMenuLabel(shape)}</span>
       </button>

@@ -3539,6 +3539,7 @@ export const MESSAGES_DE: Record<MessageKey, string> = {
   "archPart.allStyles": "Alle Stile",
   "archPart.search": "Bauteil suchen",
   "archPart.noMatch": "Kein Bauteil passt.",
+  "archPart.tileCount": "{style}: {count} Teile in diesem Stil, {total} insgesamt",
   "archPart.width": "Breite des Bauteils",
   "archPart.height": "Höhe des Bauteils",
   "archPart.sizeHint": "Breite und Höhe bauen das Teil neu, so bleiben Bögen und Steine schön. Am Rahmen ziehen streckt es nur.",

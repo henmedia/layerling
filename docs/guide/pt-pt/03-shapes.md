@@ -346,6 +346,8 @@ Portas, janelas, montras, trapeiras, chaminés, gárgulas e tabuletas para uma c
 - {{ui:archPart.barWidth}} (janelas e portas com caixilhos): a largura dos caixilhos. Sem um valor próprio, seguem o tamanho e ficam finos numa janela pequena. Para um bico de 0,4 mm, define 0,8 a 1 mm, e imprimem mesmo numa janela de 12 × 8 mm. Diminui a janela com {{ui:archPart.width}} e {{ui:archPart.height}}: puxar a caixa também estica os caixilhos.
 - {{ui:archPart.textBothSides}} (tabuletas suspensas): o texto fica nos dois lados da tabuleta e lê-se de ambos os sentidos da rua. A tabuleta continua a imprimir deitada de lado sem suportes.
 
+O número no canto de um mosaico indica quantas peças tem o seu estilo; deixe o ponteiro sobre o mosaico para o ver ao lado das 60 no total.
+
 Uma peça nova está deitada de costas, sobre o lado que se cola: é também assim que imprime melhor. Passa-a por cima de uma parede e ela pousa de pé na parede, tal como qualquer forma nova pousa na face por baixo do ponteiro; uma peça que já tens vai para lá com [[C]]. Uma trapeira pousa da mesma forma num telhado inclinado. Uma tabuleta suspensa e uma chaminé também oferecem {{ui:archPart.posePrint}} em {{ui:archPart.pose}}.
 
 Coloca primeiro as peças e depois dá à parede a sua textura de superfície: tijolos, pedras, tábuas e estrutura de madeira aparente terminam de forma limpa à volta de cada peça na parede, com {{ui:archPart.clearance}} a mais, e a peça assenta numa base lisa. {{ui:archPart.smoothTexture}} desliga isto para uma peça. Se moveres uma peça mais tarde, faz a textura de novo.

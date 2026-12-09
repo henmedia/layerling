@@ -346,6 +346,8 @@ Dörrar, fönster, butiksfasader, takkupor, skorstenar, vattenkastare och skylta
 - {{ui:archPart.barWidth}} (fönster och dörrar med spröjs): hur breda spröjsen är. Utan eget värde följer de storleken och blir tunna på ett litet fönster. För ett 0,4 mm munstycke ställer du in 0,8 till 1 mm, så går de att skriva ut även på ett fönster på 12 × 8 mm. Gör fönstret mindre med {{ui:archPart.width}} och {{ui:archPart.height}}: att dra i ramen sträcker även spröjsen.
 - {{ui:archPart.textBothSides}} (hängskyltar): texten står på båda sidor av skylten och kan läsas från båda hållen längs gatan. Skylten skrivs fortfarande ut platt på sidan utan stöd.
 
+Siffran i rutans hörn visar hur många delar stilen har; håll pekaren över rutan för att se den bredvid de 60 totalt.
+
 En ny del ligger på rygg, på sidan som limmas fast: så skrivs den också ut bäst. För den över en vägg så landar den upprätt på väggen, precis som varje ny form landar på ytan under pekaren; en del du redan har flyttar du dit med [[C]]. En takkupa landar på samma sätt på ett lutande tak. En hängande skylt och en skorsten erbjuder också {{ui:archPart.posePrint}} under {{ui:archPart.pose}}.
 
 Placera delarna först och ge sedan väggen dess ytmönster: tegel, sten, brädor och korsvirke slutar rent runt varje del på väggen, med {{ui:archPart.clearance}} till, och delen sitter på en slät bädd. {{ui:archPart.smoothTexture}} stänger av det för en del. Flyttar du en del senare, gör mönstret på nytt.

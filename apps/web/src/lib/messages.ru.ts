@@ -3535,6 +3535,7 @@ export const MESSAGES_RU: Partial<Record<MessageKey, string>> = {
   "archPart.allStyles": "Все стили",
   "archPart.search": "Найти деталь",
   "archPart.noMatch": "Подходящей детали нет.",
+  "archPart.tileCount": "{style}: деталей в этом стиле: {count}, всего: {total}",
   "archPart.width": "Ширина детали",
   "archPart.height": "Высота детали",
   "archPart.sizeHint": "Ширина и высота строят деталь заново, так арки и кирпичи сохраняют форму. Если тянуть рамку, деталь только растягивается.",

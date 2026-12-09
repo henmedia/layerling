@@ -3540,6 +3540,7 @@ export const MESSAGES_NL: Record<MessageKey, string> = {
   "archPart.allStyles": "Alle stijlen",
   "archPart.search": "Bouwdeel zoeken",
   "archPart.noMatch": "Geen bouwdeel past.",
+  "archPart.tileCount": "{style}: {count} onderdelen in deze stijl, {total} in totaal",
   "archPart.width": "Breedte van het bouwdeel",
   "archPart.height": "Hoogte van het bouwdeel",
   "archPart.sizeHint": "Breedte en hoogte bouwen het deel opnieuw, zo houden bogen en stenen hun vorm. Aan het kader trekken rekt het alleen uit.",

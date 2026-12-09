@@ -3523,6 +3523,7 @@ export const MESSAGES_MS: Partial<Record<MessageKey, string>> = {
   "archPart.allStyles": "Semua gaya",
   "archPart.search": "Cari bahagian",
   "archPart.noMatch": "Tiada bahagian yang sepadan.",
+  "archPart.tileCount": "{style}: {count} bahagian dalam gaya ini, {total} kesemuanya",
   "archPart.width": "Lebar bahagian",
   "archPart.height": "Tinggi bahagian",
   "archPart.sizeHint": "Lebar dan tinggi membina semula bahagian, jadi gerbang dan bata kekal bentuknya. Menyeret bingkai hanya meregangkannya.",

@@ -346,6 +346,8 @@ Bir maket ev veya model demiryolu düzeni için kapılar, pencereler, dükkân c
 - {{ui:archPart.barWidth}} (kayıtlı pencere ve kapılar): kayıtların ne kadar geniş olduğu. Kendi değeri yoksa boyuta uyarlar ve küçük bir pencerede incelirler. 0,4 mm nozul için 0,8 ile 1 mm ayarla; 12 × 8 mm'lik bir pencerede bile basılırlar. Pencereyi {{ui:archPart.width}} ve {{ui:archPart.height}} ile küçült: çerçeveden çekmek kayıtları da uzatır.
 - {{ui:archPart.textBothSides}} (asma tabelalar): yazı tabelanın iki yüzünde de yer alır, sokağın iki yönünden okunur. Tabela yine yan yatırılarak desteksiz basılır.
 
+Bir kutucuğun köşesindeki sayı, o tarzda kaç parça olduğunu gösterir; işaretçiyi kutucuğun üzerinde tutunca toplam 60 ile birlikte görünür.
+
 Yeni bir parça sırtüstü, yapıştırılan yüzü üzerinde yatar: en iyi yazdırıldığı konum da budur. Onu bir duvarın üzerine getirdiğinizde duvara dik olarak oturur; tıpkı her yeni şeklin işaretçinin altındaki yüzeye oturması gibi. Zaten var olan bir parçayı oraya [[C]] ile taşırsınız. Bir çatı penceresi de eğimli bir çatıya aynı şekilde oturur. Asılı bir tabela ve bir baca, {{ui:archPart.pose}} altında {{ui:archPart.posePrint}} seçeneğini de sunar.
 
 Önce parçaları yerleştirin, ardından duvara yüzey dokusunu verin: tuğlalar, taşlar, tahtalar ve ahşap karkas, duvardaki her parçanın çevresinde {{ui:archPart.clearance}} kadar dışarıda temiz bir şekilde biter ve parça pürüzsüz bir yatağın üzerinde durur. {{ui:archPart.smoothTexture}} bunu tek bir parça için kapatır. Bir parçayı sonradan taşırsanız dokuyu yeniden oluşturun.

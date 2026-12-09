@@ -346,6 +346,8 @@ Ajtók, ablakok, kirakatok, tetőablakok, kémények, vízköpők és cégérek 
 - {{ui:archPart.barWidth}} (osztólécekkel rendelkező ablakok és ajtók): milyen szélesek a lécek. Saját érték nélkül a mérethez igazodnak, és kis ablakon vékonyak lesznek. 0,4 mm-es fúvókához állíts 0,8–1 mm-t, így egy 12 × 8 mm-es ablakon is kinyomtathatók. Az ablakot a {{ui:archPart.width}} és a {{ui:archPart.height}} mezővel kicsinyítsd: a keret húzása a léceket is megnyújtja.
 - {{ui:archPart.textBothSides}} (cégérek): a szöveg a tábla mindkét oldalán ott van, az utca mindkét irányából olvasható. A cégér továbbra is az oldalán fekve, támasz nélkül nyomtatható.
 
+A csempe sarkában lévő szám megmutatja, hány elem tartozik a stílusához; ha a mutatót a csempe fölött tartja, mellette az összes 60 is látszik.
+
 Egy új elem a hátán fekszik, azon az oldalon, amelyet felragasztasz: így nyomtatható a legjobban is. Vidd egy fal fölé, és függőlegesen áll rá a falra, ahogy minden új alakzat a mutató alatti felületre kerül; egy meglévő elemet a [[C]] billentyűvel viszel oda. A tetőablak ugyanígy kerül a ferde tetőre. A függő cégér és a kémény a {{ui:archPart.pose}} mezőben {{ui:archPart.posePrint}} lehetőséget is kínál.
 
 Előbb helyezd el az elemeket, utána add meg a fal felületi mintáját: a téglák, kövek, deszkák és a favázas rész szépen véget érnek minden elem körül a falon, {{ui:archPart.clearance}} távolsággal, és az elem sima ágyon ül. A {{ui:archPart.smoothTexture}} ezt egy elemnél kikapcsolja. Ha később elmozdítasz egy elemet, készítsd el újra a mintát.
