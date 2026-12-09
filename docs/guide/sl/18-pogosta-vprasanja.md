@@ -390,6 +390,12 @@ Več: [Enaki razmiki](chapter:izbiranje-in-razporejanje#enaki-razmiki)
 
 Več: [Vlečenje ploskve navzven ali navznoter](chapter:izbiranje-in-razporejanje#vlecenje-ploskve-navzven-ali-navznoter)
 
+### Kako izberem, katera polovica pri rezanju dobi čepe?
+
+Pri {{ui:split.connectors.plugs}}, {{ui:split.connectors.lip}} in {{ui:split.connectors.dovetail}} stojijo čepi, rob ali pero vedno na polovici za puščico rezalne ravnine (minus polovici), luknje, poglobitev ali utor pa so v polovici, kamor kaže puščica (plus polovici). Klikni {{ui:split.swapSides}} v oknu {{ui:split.title}}, da ravnino na mestu obrneš za 180° — polovici zamenjata vlogi brez premika reza.
+
+Več: [Rezanje](chapter:telesa-in-luknje#rezanje)
+
 ## Tiskanje in izvoz
 
 ### STL, 3MF, OBJ ali STEP: kaj izbrati?

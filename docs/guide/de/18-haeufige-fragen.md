@@ -390,6 +390,12 @@ Ein Kreismuster dreht die Kopien um einen Mittelpunkt, und der Abstand des Teils
 
 Mehr dazu: [Muster: Reihe und Kreis](chapter:auswaehlen-und-anordnen#muster-reihe-und-kreis)
 
+### Wie wähle ich, welche Hälfte beim Teilen die Zapfen bekommt?
+
+Bei {{ui:split.connectors.plugs}}, {{ui:split.connectors.lip}} und {{ui:split.connectors.dovetail}} sitzen Zapfen, Kragen oder Feder immer auf der Hälfte hinter dem Pfeil der Schnittebene (der Minus-Hälfte), und Löcher, Aussparung oder Nut in der Hälfte, auf die der Pfeil zeigt (der Plus-Hälfte). Klicke im Fenster {{ui:split.title}} auf {{ui:split.swapSides}}, um die Ebene an Ort und Stelle um 180° zu drehen – die Hälften tauschen die Rollen, ohne dass der Schnitt sich verschiebt.
+
+Mehr dazu: [Teilen](chapter:koerper-und-aussparungen#teilen)
+
 ## Drucken und Export
 
 ### STL, 3MF, OBJ oder STEP: Was nehme ich?

@@ -151,6 +151,8 @@ Ein Hinweis: Fasen und Verrundungen, die du auf die **ganze** Gruppe gelegt hatt
 
 Zum Drucken legst du die Hälfte mit der Nut auf ihre Schnittfläche und druckst die Hälfte mit der Leiste andersherum, die Schnittfläche oben: Dann neigen sich die Flanken der Leiste nur um ihren Winkel nach außen, und das geht ohne Stützen.
 
+Bei {{ui:split.connectors.plugs}}, {{ui:split.connectors.lip}} und {{ui:split.connectors.dovetail}} sitzen Zapfen, Kragen oder Feder immer auf der Hälfte hinter dem Pfeil der Ebene (der Minus-Hälfte), während Löcher, Aussparung oder Nut in die Hälfte kommen, auf die der Pfeil zeigt (die Plus-Hälfte). Ein Klick auf {{ui:split.swapSides}} dreht die Ebene an Ort und Stelle um, sodass beide Hälften die Rollen tauschen, ohne dass der Schnitt wandert.
+
 {{ui:split.connectors.magnets}} setzt in jede Hälfte eine Tasche für einen runden Magneten, genau gegenüber über den Schnitt, jede mit einer schmaleren Klebermulde darunter, wie sie das Werkzeug {{ui:magnetPocket.title}} macht (im Kapitel über Auswählen und Anordnen). Die Hälften halten zusammen und gehen trotzdem wieder auseinander: eine Figur zum Bemalen, eine Dose, die aufgeht. {{ui:magnetPocket.size}} bietet gängige Magnete von 2 × 1 bis 12 × 3 mm, oder stelle {{ui:magnetPocket.diameter}} und {{ui:magnetPocket.height}} ein; {{ui:split.connectorClearance}} ist die Luft rund um den Magneten. Jede Tasche braucht in ihrer Hälfte eine Wand daneben und eine Haut darunter, sonst bleibt diese Stelle frei. Halte jedes Magnetpaar vor dem Eindrücken zusammen, sodass es sich anzieht.
 
 Aussparungen werden ohne Verbinder geteilt.

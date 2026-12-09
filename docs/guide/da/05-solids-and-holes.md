@@ -152,6 +152,8 @@ En bemærkning: fas og rund du har lagt på **hele** gruppen mistes ved genopbyg
 
 Til printning lægger du halvdelen med noten på sin snitflade og printer halvdelen med listen omvendt, med snitfladen opad: så hælder listens flanker kun udad med deres vinkel, og det kan printes uden støtte.
 
+Ved {{ui:split.connectors.plugs}}, {{ui:split.connectors.lip}} og {{ui:split.connectors.dovetail}} sidder tapperne, kanten eller fjer altid på halvdelen bag planets pil (minushalvdelen), mens hullerne, fordybningen eller noten kommer i den halvdel, pilen peger mod (plushalvdelen). Klik på {{ui:split.swapSides}} for at vende planet på stedet, så halvdelene bytter roller uden at flytte snittet.
+
 {{ui:split.connectors.magnets}} sætter en lomme til en rund magnet i hver halvdel, lige over for hinanden over snittet, hver med en smallere limbrønd under, som værktøjet {{ui:magnetPocket.title}} laver dem. Halvdelene holder sammen og kan stadig skilles ad. {{ui:magnetPocket.size}} tilbyder almindelige magneter fra 2 × 1 til 12 × 3 mm, eller indstil {{ui:magnetPocket.diameter}} og {{ui:magnetPocket.height}}; {{ui:split.connectorClearance}} er luften omkring magneten. Et sted uden nok væg eller tykkelse springes over. Hold hvert par sammen, så det tiltrækker, før du trykker det i.
 
 Former, der er huller, deles uden samling.

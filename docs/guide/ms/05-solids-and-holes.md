@@ -151,6 +151,8 @@ Satu nota: filet dan serongan yang anda letakkan pada **keseluruhan** kumpulan a
 
 Untuk mencetak, baringkan belah yang beralur pada muka potongannya, dan cetak belah yang berlidah secara terbalik, dengan muka potongannya di atas: sisi lidah kemudian condong keluar tidak lebih daripada sudutnya, yang boleh dicetak tanpa sokongan.
 
+Dengan {{ui:split.connectors.plugs}}, {{ui:split.connectors.lip}} dan {{ui:split.connectors.dovetail}}, pasak, bibir atau lidah sentiasa berada pada separuh di belakang anak panah satah (separuh minus), manakala lubang, lekuk atau alur berada pada separuh yang ditunjuk anak panah (separuh plus). Klik {{ui:split.swapSides}} untuk memusingkan satah di tempatnya supaya kedua-dua separuh bertukar peranan tanpa mengalihkan potongan.
+
 {{ui:split.connectors.magnets}} meletakkan poket untuk magnet bulat ke dalam setiap belah, berhadapan merentasi potongan, setiap satunya dengan telaga gam yang lebih sempit di bawahnya, seperti yang dibuat oleh alat {{ui:magnetPocket.title}} (dalam bab mengenai memilih dan menyusun). Kedua-dua belah bercantum erat dan masih boleh dipisahkan: figura untuk dicat, kotak yang boleh dibuka. {{ui:magnetPocket.size}} menawarkan magnet biasa dari 2 × 1 hingga 12 × 3 mm, atau tetapkan {{ui:magnetPocket.diameter}} dan {{ui:magnetPocket.height}}; {{ui:split.connectorClearance}} ialah ruang di sekeliling magnet. Setiap poket memerlukan dinding di sebelahnya dan kulit di bawahnya dalam belahnya, jika tidak tempat itu ditinggalkan. Rapatkan setiap pasang magnet supaya ia saling menarik sebelum menekannya masuk.
 
 Lubang dibelah tanpa penyambung.

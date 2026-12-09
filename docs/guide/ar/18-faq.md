@@ -390,6 +390,12 @@ Chrome وEdge وFirefox وSafari، على كمبيوتر أو جهاز لوحي 
 
 للمزيد: [دفع وجه للخارج أو الداخل](chapter:select-and-arrange#pushing-a-face-out-or-in)
 
+### كيف أختار أي نصف من التقسيم يحصل على الأوتاد؟
+
+في {{ui:split.connectors.plugs}} و{{ui:split.connectors.lip}} و{{ui:split.connectors.dovetail}} تكون الأوتاد أو الشفة أو اللسان دائمًا على النصف خلف سهم مستوى القطع (النصف السالب)، وتذهب الثقوب أو التجويف أو المجرى إلى النصف الذي يشير إليه السهم (النصف الموجب). انقر {{ui:split.swapSides}} في نافذة {{ui:split.title}} لإدارة المستوى في مكانه 180 درجة؛ فتتبادل النصفان الأدوار دون تحريك القطع.
+
+للمزيد: [التقسيم](chapter:solids-and-holes#splitting)
+
 ## الطباعة والتصدير
 
 ### STL أم 3MF أم OBJ أم STEP: أيها أختار؟

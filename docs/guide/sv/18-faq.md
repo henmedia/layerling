@@ -390,6 +390,12 @@ Mer: [Lika mellanrum](chapter:select-and-arrange#lika-mellanrum)
 
 Mer: [Dra ut eller trycka in en yta](chapter:select-and-arrange#dra-ut-eller-trycka-in-en-yta)
 
+### Hur väljer jag vilken halva vid delning som får tapparna?
+
+Med {{ui:split.connectors.plugs}}, {{ui:split.connectors.lip}} och {{ui:split.connectors.dovetail}} sitter tapparna, kanten eller fjädern alltid på halvan bakom snittplanets pil (minushalvan), och hålen, urtaget eller spåret hamnar i halvan som pilen pekar mot (plushalvan). Klicka på {{ui:split.swapSides}} i fönstret {{ui:split.title}} för att vända planet 180° på plats — halvorna byter roller utan att snittet flyttas.
+
+Mer: [Dela](chapter:solids-and-holes#dela)
+
 ## Utskrift och export
 
 ### STL, 3MF, OBJ eller STEP: vilken ska jag välja?

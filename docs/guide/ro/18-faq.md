@@ -390,6 +390,12 @@ Mai mult: [Goluri egale](chapter:select-and-arrange#equal-gaps)
 
 Mai mult: [Împingerea unei fețe în afară sau înăuntru](chapter:select-and-arrange#pushing-a-face-out-or-in)
 
+### Cum aleg ce jumătate a unei divizări primește știfturile?
+
+La {{ui:split.connectors.plugs}}, {{ui:split.connectors.lip}} și {{ui:split.connectors.dovetail}}, știfturile, bordura sau pana stau întotdeauna pe jumătatea din spatele săgeții planului de tăiere (jumătatea minus), iar găurile, locașul sau canalul intră în jumătatea spre care arată săgeata (jumătatea plus). Apasă {{ui:split.swapSides}} în fereastra {{ui:split.title}} pentru a întoarce planul cu 180° pe loc — cele două jumătăți își schimbă rolurile fără a muta tăietura.
+
+Mai mult: [Divizare](chapter:solids-and-holes#divizare)
+
 ## Printare și export
 
 ### STL, 3MF, OBJ sau STEP: pe care să-l aleg?

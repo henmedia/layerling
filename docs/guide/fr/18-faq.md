@@ -390,6 +390,12 @@ Pour en savoir plus : [Espacement égal](chapter:select-and-arrange#espacement-e
 
 Pour en savoir plus : [Tirer une face vers l'extérieur ou l'intérieur](chapter:select-and-arrange#tirer-une-face-vers-l-exterieur-ou-l-interieur)
 
+### Comment choisir quelle moitié d'un fractionnement reçoit les tenons ?
+
+Avec {{ui:split.connectors.plugs}}, {{ui:split.connectors.lip}} et {{ui:split.connectors.dovetail}}, les tenons, la lèvre ou la languette se trouvent toujours sur la moitié derrière la flèche du plan de coupe (la moitié moins), et les trous, le logement ou la rainure dans la moitié vers laquelle pointe la flèche (la moitié plus). Cliquez sur {{ui:split.swapSides}} dans la fenêtre {{ui:split.title}} pour retourner le plan de 180° sur place : les deux moitiés échangent leurs rôles sans déplacer la coupe.
+
+Pour en savoir plus : [Fractionnement](chapter:solids-and-holes#fractionnement)
+
 ## Impression et export
 
 ### STL, 3MF, OBJ ou STEP : lequel choisir ?

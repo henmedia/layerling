@@ -390,6 +390,12 @@ Dairesel çoğaltma, kopyaları bir merkez etrafında döndürür ve parçadan o
 
 Daha fazla bilgi: [Çoğaltmalar: sıra ve daire](chapter:select-and-arrange#patterns-row-and-circle)
 
+### Bölmede hangi yarının pimleri alacağını nasıl seçerim?
+
+{{ui:split.connectors.plugs}}, {{ui:split.connectors.lip}} ve {{ui:split.connectors.dovetail}} ile pimler, dudak veya dil her zaman kesim düzleminin okunun arkasındaki yarıda (eksi yarıda), delikler, oyuk veya oluk ise okun gösterdiği yarıda (artı yarıda) yer alır. {{ui:split.title}} penceresinde {{ui:split.swapSides}} düğmesine tıklayarak düzlemi yerinde 180° çevirin — kesim kaymadan iki yarı rollerini değiştirir.
+
+Ayrıntılar: [Bölme](chapter:solids-and-holes#boelme)
+
 ## Yazdırma ve dışa aktarma
 
 ### STL, 3MF, OBJ veya STEP: hangisi?

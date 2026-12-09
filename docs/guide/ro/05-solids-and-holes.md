@@ -151,6 +151,8 @@ O observație: rotunjirile și teșiturile pe care le-ai pus pe **întregul** gr
 
 Pentru printare, așază jumătatea cu canalul pe fața ei de tăietură și printează jumătatea cu limba invers, cu fața de tăietură în sus: flancurile limbii se înclină atunci spre exterior cu cel mult unghiul lor, ceea ce se printează fără suporturi.
 
+La {{ui:split.connectors.plugs}}, {{ui:split.connectors.lip}} și {{ui:split.connectors.dovetail}}, știfturile, bordura sau pana stau întotdeauna pe jumătatea din spatele săgeții planului (jumătatea minus), iar găurile, locașul sau canalul intră în jumătatea spre care arată săgeata (jumătatea plus). Apasă {{ui:split.swapSides}} pentru a întoarce planul pe loc și a schimba rolurile fără a muta tăietura.
+
 {{ui:split.connectors.magnets}} pune câte un locaș pentru un magnet rotund în fiecare jumătate, față în față peste tăietură, fiecare cu un puț de adeziv mai îngust dedesubt, așa cum le face unealta {{ui:magnetPocket.title}} (în capitolul despre selectare și aranjare). Jumătățile se țin împreună și totuși se pot desface: o figurină pentru pictat, o cutie care se deschide. {{ui:magnetPocket.size}} oferă magneți uzuali de la 2 × 1 la 12 × 3 mm, sau setează {{ui:magnetPocket.diameter}} și {{ui:magnetPocket.height}}; {{ui:split.connectorClearance}} este spațiul din jurul magnetului. Fiecare locaș are nevoie de un perete lângă el și de o piele dedesubt în jumătatea lui, altfel locul respectiv este omis. Pune fiecare pereche de magneți împreună astfel încât să se atragă, înainte de a-i apăsa înăuntru.
 
 Găurile se divizează fără conectori.

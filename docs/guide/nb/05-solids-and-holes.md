@@ -151,6 +151,8 @@ Valget {{ui:split.connectors.dovetail}} holder halvdelene sammen uten lim, akkur
 
 Når du skal skrive ut, legger du halvdelen med sporet på snittflaten sin, og skriver ut halvdelen med tungen opp ned med snittflaten øverst: da skråner flankene på tungen ikke mer enn sin egen vinkel, noe som kan skrives ut uten støtte.
 
+Med {{ui:split.connectors.plugs}}, {{ui:split.connectors.lip}} og {{ui:split.connectors.dovetail}} står tappene, kanten eller fjæren alltid på halvdelen bak pilen på planet (minushalvdelen), mens hullene, forsenkningen eller sporet kommer i halvdelen pilen peker mot (plushalvdelen). Klikk {{ui:split.swapSides}} for å snu planet på stedet slik at halvdelene bytter roller uten at snittet flytter seg.
+
 Valget {{ui:split.connectors.magnets}} lager en lomme til en rund magnet i hver halvdel, rett overfor hverandre på tvers av snittet, hver med en smalere limbrønn under, slik verktøyet {{ui:magnetPocket.title}} lager dem (i kapittelet om å velge og ordne). Halvdelene holder sammen, men kan likevel tas fra hverandre – praktisk for en figur som skal males, eller en boks som skal kunne åpnes. {{ui:magnetPocket.size}} tilbyr vanlige magnetstørrelser fra 2 × 1 til 12 × 3 mm, eller du kan angi {{ui:magnetPocket.diameter}} og {{ui:magnetPocket.height}}; {{ui:split.connectorClearance}} er klaringen rundt magneten. Hver lomme trenger en vegg ved siden av og et tynt lag materiale under seg i halvdelen sin, ellers hoppes det stedet over. Hold hvert magnetpar sammen slik at de tiltrekker hverandre før du presser dem på plass.
 
 Hull deles uten koblinger.

@@ -151,6 +151,8 @@ A note: fillets and chamfers you had put on the **whole** group are lost on rebu
 
 For printing, lay the half with the groove on its cut face, and print the half with the tongue the other way up, its cut face on top: the tongue's flanks then lean out by no more than their angle, which prints without supports.
 
+With {{ui:split.connectors.plugs}}, {{ui:split.connectors.lip}} and {{ui:split.connectors.dovetail}}, the pegs, lip or tongue always stand on the half behind the plane's arrow (the minus half) and the holes, recess or groove go into the half the arrow points to (the plus half). Click {{ui:split.swapSides}} to turn the plane round in place so the two halves swap roles without moving the cut.
+
 {{ui:split.connectors.magnets}} puts a pocket for a round magnet into each half, face to face across the cut, each with a narrower glue well below it, as the {{ui:magnetPocket.title}} tool makes them (in the chapter on selecting and arranging). The halves hold together and still come apart: a figure for painting, a box that opens. {{ui:magnetPocket.size}} offers common magnets from 2 × 1 to 12 × 3 mm, or set {{ui:magnetPocket.diameter}} and {{ui:magnetPocket.height}}; {{ui:split.connectorClearance}} is the room round the magnet. Each pocket needs a wall beside it and a skin below it in its half, or that spot is left out. Put each pair of magnets together so they attract before pressing them in.
 
 Holes are split without connectors.

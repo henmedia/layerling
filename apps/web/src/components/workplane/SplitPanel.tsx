@@ -251,6 +251,7 @@ export function SplitPanel({
   onAlignToWorkplane,
   onRotationChange,
   onPositionChange,
+  onSwapSides = () => undefined,
   onConnectorsChange,
   onApply,
   onCancel,
@@ -310,6 +311,8 @@ export function SplitPanel({
   onAlignToWorkplane: (direction: SplitWorkplaneDirection) => void;
   onRotationChange: (index: 0 | 1, rotation: number) => void;
   onPositionChange: (position: number) => void;
+  /** Turns the plane round by 180 degrees in place so the two halves swap roles (Discussion #2560). */
+  onSwapSides?: () => void;
   onConnectorsChange: (patch: Partial<SplitConnectorOptions>) => void;
   onApply: () => void;
   onCancel: () => void;
@@ -558,6 +561,17 @@ export function SplitPanel({
           onChange={(value) => onPiecesChange(clampSplitPieces(value))}
         />
         {evenly ? <p className="split-panel-help">{t("split.piecesHelp", { count: pieces })}</p> : null}
+        {/* Which half gets the pegs, lip or dovetail tongue (Discussion #2560): turns the plane round in place. */}
+        <button
+          type="button"
+          className="split-position-pick split-swap-sides"
+          title={t(connectors.kind === "none" ? "split.swapSidesPlainHint" : "split.swapSidesHint")}
+          disabled={busy}
+          onClick={onSwapSides}
+        >
+          <ArrowLeftRight size={17} aria-hidden="true" />
+          <span>{t("split.swapSides")}</span>
+        </button>
       </>) : null}
 
       {mode === "stretch" ? (<>

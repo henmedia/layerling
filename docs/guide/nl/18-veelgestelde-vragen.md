@@ -390,6 +390,12 @@ Meer: [Gelijke tussenruimte](chapter:selecteren-en-schikken#gelijke-tussenruimte
 
 Meer: [Een vlak naar buiten of naar binnen trekken](chapter:selecteren-en-schikken#een-vlak-naar-buiten-of-naar-binnen-trekken)
 
+### Hoe kies ik welke helft bij het splitsen de pennen krijgt?
+
+Bij {{ui:split.connectors.plugs}}, {{ui:split.connectors.lip}} en {{ui:split.connectors.dovetail}} staan de pennen, de rand of de tong altijd op de helft achter de pijl van het snijvlak (de min-helft), en de gaten, uitsparing of groef in de helft waar de pijl naartoe wijst (de plus-helft). Klik in het venster {{ui:split.title}} op {{ui:split.swapSides}} om het vlak ter plekke 180° om te draaien — de twee helften wisselen van rol zonder dat de snede verschuift.
+
+Meer: [Splitsen](chapter:lichamen-en-gaten#splitsen)
+
 ## Printen en exporteren
 
 ### STL, 3MF, OBJ of STEP: welke kies ik?

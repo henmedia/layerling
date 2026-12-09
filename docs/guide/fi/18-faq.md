@@ -390,6 +390,12 @@ Työkalu {{ui:editor.tool.hollow}} tekee seinämistä ja pohjasta samanpaksuiset
 
 Lisätietoja: [Pinnan työntäminen ulos tai sisään](chapter:select-and-arrange#pushing-a-face-out-or-in)
 
+### Miten valitsen, kumpi puolisko saa tapit jaettaessa?
+
+Liittimillä {{ui:split.connectors.plugs}}, {{ui:split.connectors.lip}} ja {{ui:split.connectors.dovetail}} tapit, huullos tai kieleke tulevat aina leikkaustason nuolen takana olevalle puoliskolle (miinuspuoliskolle) ja reiät, syvennys tai ura puoliskolle, johon nuoli osoittaa (pluspuoliskolle). Napsauta {{ui:split.swapSides}} ikkunassa {{ui:split.title}} kääntääksesi tason 180° paikallaan — puoliskot vaihtavat rooleja leikkauksen siirtymättä.
+
+Lisätietoja: [Jakaminen](chapter:solids-and-holes#jakaminen)
+
 ## Tulostaminen ja vienti
 
 ### STL, 3MF, OBJ vai STEP: minkä valitsen?

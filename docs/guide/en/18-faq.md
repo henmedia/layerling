@@ -390,6 +390,12 @@ A circle pattern turns the copies around a centre, and the distance from the par
 
 More: [Patterns: row and circle](chapter:select-and-arrange#patterns-row-and-circle)
 
+### How do I choose which half of a split gets the pegs?
+
+With {{ui:split.connectors.plugs}}, {{ui:split.connectors.lip}} and {{ui:split.connectors.dovetail}}, the pegs, lip or tongue always stand on the half behind the cut plane's arrow (the minus half) and the holes, recess or groove go into the half the arrow points to (the plus half). Click {{ui:split.swapSides}} in the {{ui:split.title}} window to turn the plane round by 180° in place — the two halves swap roles without moving the cut.
+
+More: [Splitting](chapter:solids-and-holes#splitting)
+
 ## Printing and export
 
 ### STL, 3MF, OBJ or STEP: which one?

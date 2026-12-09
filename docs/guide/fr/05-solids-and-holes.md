@@ -147,6 +147,8 @@ Les {{ui:split.connectors}} réalignent les moitiés, comme le font les outils d
 
 Pour l'impression, posez la moitié à rainure sur sa face de coupe, et imprimez la moitié à languette dans l'autre sens, face de coupe en haut : les flancs de la languette ne s'écartent alors que de leur angle, ce qui s'imprime sans supports.
 
+Avec {{ui:split.connectors.plugs}}, {{ui:split.connectors.lip}} et {{ui:split.connectors.dovetail}}, les tenons, la lèvre ou la languette se trouvent toujours sur la moitié derrière la flèche du plan (la moitié moins), et les trous, le logement ou la rainure dans la moitié vers laquelle pointe la flèche (la moitié plus). Cliquez sur {{ui:split.swapSides}} pour retourner le plan sur place et échanger les rôles sans déplacer la coupe.
+
 {{ui:split.connectors.magnets}} met dans chaque moitié un logement pour un aimant rond, face à face de part et d’autre de la coupe, chacun avec un puits de colle plus étroit dessous, comme l’outil {{ui:magnetPocket.title}}. Les moitiés tiennent ensemble et se séparent encore. {{ui:magnetPocket.size}} propose des aimants courants de 2 × 1 à 12 × 3 mm, ou réglez {{ui:magnetPocket.diameter}} et {{ui:magnetPocket.height}} ; {{ui:split.connectorClearance}} est le jeu autour de l’aimant. Un endroit sans paroi ni épaisseur suffisantes est laissé de côté. Assemblez chaque paire pour qu’elle s’attire avant de l’enfoncer.
 
 Les formes en mode Trou sont divisées sans connecteurs.

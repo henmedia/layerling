@@ -147,6 +147,8 @@ Let op: afrondingen en afschuiningen die je op de **hele** groep had gezet, gaan
 
 Leg voor het printen de helft met de groef op zijn snijvlak, en print de helft met de richel andersom, met het snijvlak boven: de flanken van de richel hellen dan niet verder naar buiten dan hun hoek, en dat print zonder ondersteuning.
 
+Bij {{ui:split.connectors.plugs}}, {{ui:split.connectors.lip}} en {{ui:split.connectors.dovetail}} staan de pennen, de rand of de tong altijd op de helft achter de pijl van het vlak (de min-helft), terwijl de gaten, uitsparing of groef in de helft komen waar de pijl naartoe wijst (de plus-helft). Klik op {{ui:split.swapSides}} om het vlak ter plekke om te draaien, zodat beide helften van rol wisselen zonder de snede te verplaatsen.
+
 {{ui:split.connectors.magnets}} zet in elke helft een kamer voor een ronde magneet, recht tegenover elkaar over de snede, elk met een smaller lijmputje eronder, zoals het gereedschap {{ui:magnetPocket.title}} ze maakt. De helften houden samen en gaan toch uit elkaar. {{ui:magnetPocket.size}} biedt gangbare magneten van 2 × 1 tot 12 × 3 mm, of stel {{ui:magnetPocket.diameter}} en {{ui:magnetPocket.height}} in; {{ui:split.connectorClearance}} is de speling rond de magneet. Een plek zonder genoeg wand of dikte wordt overgeslagen. Houd elk paar tegen elkaar zodat het aantrekt voordat je het indrukt.
 
 Vormen die een gat zijn, worden zonder verbinders gesplitst.

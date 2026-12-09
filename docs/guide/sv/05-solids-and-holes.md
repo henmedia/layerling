@@ -151,6 +151,8 @@ Obs: avrundningar och fasningar som du hade lagt på **hela** gruppen går förl
 
 För utskrift lägger du halvan med spåret på sin snittyta, och skriver ut halvan med tungan upp och ned med snittytan uppåt: då lutar tungans sidor bara med sin egen vinkel och kan skrivas ut utan stöd.
 
+Med {{ui:split.connectors.plugs}}, {{ui:split.connectors.lip}} och {{ui:split.connectors.dovetail}} sitter tapparna, kanten eller fjädern alltid på halvan bakom planets pil (minushalvan), medan hålen, urtaget eller spåret hamnar i halvan som pilen pekar mot (plushalvan). Klicka på {{ui:split.swapSides}} för att vända planet på plats så att halvorna byter roller utan att snittet flyttas.
+
 {{ui:split.connectors.magnets}} sätter en ficka för en rund magnet i varje halva, mittemot varandra över snittet, var och en med en smalare limgrop under, som verktyget {{ui:magnetPocket.title}} gör dem. Halvorna håller ihop och går ändå isär. {{ui:magnetPocket.size}} erbjuder vanliga magneter från 2 × 1 till 12 × 3 mm, eller ställ in {{ui:magnetPocket.diameter}} och {{ui:magnetPocket.height}}; {{ui:split.connectorClearance}} är spelet runt magneten. En plats utan tillräcklig vägg eller tjocklek hoppas över. Håll ihop varje par så att det drar innan du trycker i det.
 
 Hål delas utan kopplingar.

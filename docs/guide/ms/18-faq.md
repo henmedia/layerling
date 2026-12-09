@@ -390,6 +390,12 @@ Corak bulatan memutarkan salinan mengelilingi satu pusat, dan jarak dari bahagia
 
 Lagi: [Corak: baris dan bulatan](chapter:select-and-arrange#patterns-row-and-circle)
 
+### Bagaimanakah cara memilih separuh pembelahan mana yang mendapat pasak?
+
+Dengan {{ui:split.connectors.plugs}}, {{ui:split.connectors.lip}} dan {{ui:split.connectors.dovetail}}, pasak, bibir atau lidah sentiasa berada pada separuh di belakang anak panah satah potongan (separuh minus) dan lubang, lekuk atau alur berada pada separuh yang ditunjuk anak panah (separuh plus). Klik {{ui:split.swapSides}} dalam tetingkap {{ui:split.title}} untuk memusingkan satah 180° di tempatnya — kedua-dua separuh bertukar peranan tanpa mengalihkan potongan.
+
+Lagi: [Pembelahan](chapter:solids-and-holes#pembelahan)
+
 ## Pencetakan dan eksport
 
 ### STL, 3MF, OBJ atau STEP: yang mana satu?

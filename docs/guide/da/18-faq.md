@@ -390,6 +390,12 @@ Mere: [Lige store mellemrum](chapter:select-and-arrange#lige-store-mellemrum)
 
 Mere: [Skub en flade ud eller ind](chapter:select-and-arrange#skub-en-flade-ud-eller-ind)
 
+### Hvordan vælger jeg, hvilken halvdel af en deling der får tapperne?
+
+Ved {{ui:split.connectors.plugs}}, {{ui:split.connectors.lip}} og {{ui:split.connectors.dovetail}} sidder tapperne, kanten eller fjer altid på halvdelen bag snitplanets pil (minushalvdelen), og hullerne, fordybningen eller noten i den halvdel, pilen peger mod (plushalvdelen). Klik på {{ui:split.swapSides}} i vinduet {{ui:split.title}} for at vende planet 180° på stedet — så bytter halvdelene roller uden at flytte snittet.
+
+Mere: [Deling](chapter:solids-and-holes#deling)
+
 ## Print og eksport
 
 ### STL, 3MF, OBJ eller STEP: hvilken skal jeg vælge?

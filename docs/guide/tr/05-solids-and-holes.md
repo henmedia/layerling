@@ -151,6 +151,8 @@ Bir not: **tüm** gruba uygulamış olduğunuz yuvarlatmalar ve pahlar yeniden o
 
 Yazdırmak için oluklu yarıyı kesim yüzeyi üzerine yatırın, dilli yarıyı ise ters çevirip kesim yüzeyi üste gelecek şekilde yazdırın: böylece dilin yan yüzeyleri en fazla kendi açıları kadar dışa eğilir ve bu da destek olmadan yazdırılır.
 
+{{ui:split.connectors.plugs}}, {{ui:split.connectors.lip}} ve {{ui:split.connectors.dovetail}} ile pimler, dudak veya dil her zaman düzlemin okunun arkasındaki yarıda (eksi yarıda), delikler, oyuk veya oluk ise okun gösterdiği yarıda (artı yarıda) yer alır. Kesimi kaydırmadan iki yarının rollerini değiştirmek için {{ui:split.swapSides}} düğmesine tıklayın.
+
 {{ui:split.connectors.magnets}}, seçme ve düzenleme bölümündeki {{ui:magnetPocket.title}} aracının yaptığı gibi her iki yarıya kesim boyunca karşılıklı gelecek şekilde yuvarlak bir mıknatıs yuvası açar; her yuvanın altında daha dar bir yapıştırıcı çukuru bulunur. Yarılar birbirini tutar ama yine de ayrılabilir: boyamak için bir figür, açılan bir kutu gibi. {{ui:magnetPocket.size}} 2 × 1 ile 12 × 3 mm arasında yaygın mıknatıslar sunar veya {{ui:magnetPocket.diameter}} ve {{ui:magnetPocket.height}} değerlerini kendiniz ayarlayabilirsiniz; {{ui:split.connectorClearance}} mıknatısın etrafındaki boşluk payıdır. Her yuva kendi yarısında yanında bir duvara ve altında bir kabuk kalınlığına ihtiyaç duyar, aksi hâlde o nokta atlanır. Her mıknatıs çiftini bastırarak yerleştirmeden önce birbirini çekecek şekilde bir araya getirin.
 
 Delikler bağlantısız bölünür.

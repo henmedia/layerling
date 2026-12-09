@@ -150,6 +150,8 @@ A(z) {{ui:split.connectors.dovetail}} ragasztó nélkül tartja össze a feleket
 
 Nyomtatáshoz a horonyos felet fektesd a vágott lapjára, a lécest pedig fordítva nyomtasd, a vágott lappal felfelé: így a léc oldalai csak a szögükkel dőlnek kifelé, ami támasz nélkül nyomtatható.
 
+A {{ui:split.connectors.plugs}}, {{ui:split.connectors.lip}} és {{ui:split.connectors.dovetail}} kötéseknél a csapok, a perem vagy a csapnyelv mindig a sík nyila mögötti félre (a mínusz félre) kerülnek, a furatok, a mélyedés vagy a horony pedig arra a félre, amerre a nyíl mutat (a plusz félre). A {{ui:split.swapSides}} gomb a helyén megfordítja a síkot, így a két fél szerepet cserél anélkül, hogy a vágás elmozdulna.
+
 A {{ui:split.connectors.magnets}} mindkét félbe egy kerek mágnes fészkét teszi, egymással szemben a vágáson át, mindegyik alatt keskenyebb ragasztóüreggel, ahogy a {{ui:magnetPocket.title}} eszköz készíti (a kijelölésről és elrendezésről szóló fejezetben). A felek összetartanak, mégis szétszedhetők: egy festendő figura, egy nyitható doboz. A {{ui:magnetPocket.size}} szokásos mágneseket kínál 2 × 1 és 12 × 3 mm között, vagy állítsd be a {{ui:magnetPocket.diameter}} és {{ui:magnetPocket.height}} értékét; a {{ui:split.connectorClearance}} a hézag a mágnes körül. Minden fészeknek a saját felében fal kell maga mellett és anyagréteg maga alatt, különben az a hely kimarad. Bepréselés előtt tedd össze mindegyik párt, hogy vonzzák egymást.
 
 A lyukak összekötők nélkül válnak ketté.

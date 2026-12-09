@@ -151,6 +151,8 @@ Liitin {{ui:split.connectors.dovetail}} pitää puoliskot yhdessä ilman liimaa,
 
 Tulostamista varten aseta urallinen puolisko leikkauspinnalleen ja tulosta kielekkeellinen puolisko toisin päin, leikkauspinta ylöspäin: silloin kielekkeen kyljet kallistuvat ulospäin enintään oman kulmansa verran, mikä tulostuu ilman tukia.
 
+Liittimillä {{ui:split.connectors.plugs}}, {{ui:split.connectors.lip}} ja {{ui:split.connectors.dovetail}} tapit, huullos tai kieleke tulevat aina tason nuolen takana olevalle puoliskolle (miinuspuoliskolle) ja reiät, syvennys tai ura puoliskolle, johon nuoli osoittaa (pluspuoliskolle). Napsauta {{ui:split.swapSides}} kääntääksesi tason ympäri paikallaan, jolloin puoliskot vaihtavat rooleja leikkauksen siirtymättä.
+
 Liitin {{ui:split.connectors.magnets}} tekee kumpaankin puoliskoon taskun pyöreälle magneetille täsmälleen vastakkain leikkauksen yli, ja kummankin alle kapeamman liimasyvennyksen samaan tapaan kuin työkalu {{ui:magnetPocket.title}} (valintaa ja järjestämistä käsittelevässä luvussa). Puoliskot pysyvät yhdessä mutta irtoavat silti toisistaan: kätevää esimerkiksi maalattavalle figuurille tai avattavalle rasialle. {{ui:magnetPocket.size}} tarjoaa yleisimmät magneettikoot (2 × 1 – 12 × 3 mm), tai voit asettaa mitat itse kenttiin {{ui:magnetPocket.diameter}} ja {{ui:magnetPocket.height}}; {{ui:split.connectorClearance}} määrittää magneetin ympärille jäävän tilan. Jokainen tasku vaatii puoliskossaan seinämän vierelleen ja ohuen pohjan alleen, tai kyseinen kohta jätetään pois. Laita kukin magneettipari ensin yhteen niin, että ne vetävät toisiaan puoleensa, ennen kuin painat ne paikoilleen.
 
 Reiät jaetaan ilman liittimiä.

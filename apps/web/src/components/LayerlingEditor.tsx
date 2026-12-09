@@ -188,7 +188,7 @@ import { zipSync } from "fflate";
 import { PlateBar } from "@/components/workplane/PlateBar";
 import { PATTERN_PERIOD_MAX, PATTERN_PERIOD_MIN, type StretchFill, type StretchOptions } from "@/lib/stretchPattern";
 import type { SplitConnectorPreviewState, SplitMode, SplitWorkplaneDirection } from "./workplane/SplitPanel";
-import { MAX_SPLIT_PIECES, NO_SPLIT_ROTATION, clampSplitPieces, flipSplitPlaneSide, modelSplitPieces, modelSplitPlane, nudgeSplitPosition, snapSplitPositionToVertices, splitArrowDirection, splitOrientationForNormal, splitPositionAlongWorkplane, splitAxisFromLabel, splitAxisLabel, splitShapeFromWorldPositions, splitRotationAxes, type SplitRotation } from "@/lib/modelSplit";
+import { MAX_SPLIT_PIECES, NO_SPLIT_ROTATION, clampSplitPieces, flipSplitPlaneSide, modelSplitPieces, modelSplitPlane, nudgeSplitPosition, snapSplitPositionToVertices, splitArrowDirection, splitOrientationForNormal, splitPositionAlongWorkplane, splitAxisFromLabel, splitAxisLabel, splitShapeFromWorldPositions, splitRotationAxes, swapSplitPlane, swapSplitRotation, type SplitRotation } from "@/lib/modelSplit";
 import { rememberSplitConnectors, splitConnectorStart } from "@/lib/splitConnectorMemory";
 import { clampSplitFitBedHeight, clampSplitFitBedSide, clampSplitFitMargin, MAX_SPLIT_FIT_PIECES, SPLIT_FIT_BED_MAX, SPLIT_FIT_BED_MIN, SPLIT_FIT_MARGIN_MAX, splitFitBedOf, splitFitConnectorNeedsOneDirection, splitFitConnectorOverhang, splitFitConnectorReach, splitFitDirections, splitFitPieceFits, splitFitPieceSize, splitFitPlan, splitSessionWithMode, SPLIT_FIT_MARGIN_DEFAULT, type SplitFitBed, type SplitFitPlan } from "@/lib/splitFit";
 import { connectorHoleRadius, connectorPinGhost, filamentDowelLength, filamentDowels, normalizeSplitConnectorOptions, splitConnectorDefaults, splitMagnetPocket, DOWEL_FILAMENT_DIAMETER, SPLIT_CONNECTOR_KINDS, type SplitConnectorOptions, type SplitConnectorTally } from "@/lib/splitConnectors";
@@ -9508,6 +9508,15 @@ export function LayerlingEditor({
         + centeredPlane.normal[2] * current.pivot[2];
       const plane = modelSplitPlane(splitTargetPoints, current.axis, position, nextRotation);
       return plane ? { ...current, rotation: nextRotation, position: plane.position, error: null } : current;
+    });
+  }, [splitTargetPoints]);
+
+  // Turns the plane round by 180 degrees in place so the other half gets the pegs, lip or dovetail tongue (Discussion #2560).
+  const swapSplitSides = useCallback(() => {
+    setSplitSession((current) => {
+      if (!current || current.busy) return current;
+      const swapped = swapSplitPlane(splitTargetPoints, current);
+      return swapped ? { ...current, ...swapped, error: null } : current;
     });
   }, [splitTargetPoints]);
 
@@ -21807,6 +21816,10 @@ export function LayerlingEditor({
         if (params.stretchSide !== undefined && params.stretchSide !== "plus" && params.stretchSide !== "minus") throw new Error("stretchSide must be plus or minus");
         if (params.stretchSide !== undefined && stretch === undefined) throw new Error("stretchSide goes with stretch");
         const stretchMinus = params.stretchSide === "minus";
+        // Turn the plane round in place so the other half gets the pegs, lip or dovetail tongue (Discussion #2560).
+        if (params.swapSides !== undefined && typeof params.swapSides !== "boolean") throw new Error("swapSides must be true or false");
+        const swapSides = params.swapSides === true;
+        if (swapSides && stretch !== undefined) throw new Error("swapSides goes with splitting - for stretch, use stretchSide");
         // What fills the length (Discussions #2493, #2494), as the panel's Fill with: cut (default), pattern or replace.
         if (params.stretchFill !== undefined && params.stretchFill !== "cut" && params.stretchFill !== "pattern" && params.stretchFill !== "replace") throw new Error("stretchFill must be cut, pattern or replace");
         if (params.stretchFill !== undefined && stretch === undefined) throw new Error("stretchFill goes with stretch");
@@ -21872,7 +21885,7 @@ export function LayerlingEditor({
         const bedFields = ["bedWidth", "bedDepth", "bedHeight", "bedMargin"] as const;
         if (params.fitPrinter !== true && bedFields.some((field) => params[field] !== undefined)) throw new Error("bedWidth, bedDepth, bedHeight and bedMargin go with fitPrinter");
         if (params.fitPrinter === true) {
-          const clash = ["axis", "position", "rotationX", "rotationY", "rotationZ", "alongWorkplane", "pieces", "stretch"].find((field) => params[field] !== undefined);
+          const clash = ["axis", "position", "rotationX", "rotationY", "rotationZ", "alongWorkplane", "pieces", "stretch", "swapSides"].find((field) => params[field] !== undefined);
           if (clash) throw new Error(`fitPrinter puts the planes where the plate needs them - leave out ${clash}`);
           const badBedField = bedFields.find((field) => params[field] !== undefined && !(typeof params[field] === "number" && Number.isFinite(params[field])));
           if (badBedField) throw new Error(`${badBedField} must be a number of millimetres`);
@@ -21967,14 +21980,15 @@ export function LayerlingEditor({
         if (requestedPosition !== undefined && (requestedPosition <= range.min || requestedPosition >= range.max)) {
           throw new Error(`position must lie inside the objects, between ${Number(range.min.toFixed(3))} and ${Number(range.max.toFixed(3))}`);
         }
-        const plane = (pieces > 2 ? modelSplitPieces(points, axis, pieces, rotation) : null) ?? modelSplitPlane(points, axis, requestedPosition, rotation) ?? range;
+        const effectiveRotation = swapSides ? swapSplitRotation(rotation) : rotation;
+        const plane = (pieces > 2 ? modelSplitPieces(points, axis, pieces, effectiveRotation) : null) ?? modelSplitPlane(points, axis, requestedPosition, rotation) ?? range;
         const sourceFingerprint = projectShapesFingerprint(currentShapes());
         const sourceProjectId = projectInfoRef.current.projectId;
         const stillCurrent = () => projectInfoRef.current.projectId === sourceProjectId && projectShapesFingerprint(currentShapes()) === sourceFingerprint;
         const asked = connectors.kind === "none" ? undefined : connectors;
         const outcome = plane.others?.length
           ? await splitShapesIntoPieces(targets, [plane, ...plane.others], (cutTargets, next) => splitShapesByPlaneOffThread(cutTargets, next, stillCurrent, geometryAbortRef.current?.signal, asked, undefined, rebuildStretchedGroupRef.current))
-          : await splitShapesByPlaneOffThread(targets, stretchMinus ? flipSplitPlaneSide(plane) : plane, stillCurrent, geometryAbortRef.current?.signal, asked, stretch, rebuildStretchedGroupRef.current, mcpStretchOptions);
+          : await splitShapesByPlaneOffThread(targets, (stretchMinus || swapSides) ? flipSplitPlaneSide(plane) : plane, stillCurrent, geometryAbortRef.current?.signal, asked, stretch, rebuildStretchedGroupRef.current, mcpStretchOptions);
         if (outcome.status === "stale") throw new Error("The scene changed while splitting; run the command again");
         if (outcome.status === "failed") throw new Error(t(stretch === undefined ? "split.error.failed" : "split.error.stretchFailed", { name: outcome.shape.name, detail: outcome.error }));
         if (outcome.splitCount === 0) throw new Error("The plane does not cut through any of the objects - move it with position");
@@ -22011,6 +22025,7 @@ export function LayerlingEditor({
           axis: splitAxisLabel(axis).toLowerCase(),
           ...Object.fromEntries(rotationAxes.map((rotationAxis, index) => [`rotation${splitAxisLabel(rotationAxis)}`, rotation[index]])),
           position: plane.position,
+          ...(swapSides ? { swapSides: true } : {}),
           ...(plane.others?.length ? { pieces, positions: [plane, ...plane.others].map((each) => each.position) } : {}),
           min: plane.min,
           max: plane.max,
@@ -27536,6 +27551,7 @@ export function LayerlingEditor({
           onAlignToWorkplane={alignSplitToWorkplane}
           onRotationChange={changeSplitRotation}
           onPositionChange={(position) => changeSplitPosition(position + splitPlateOffset)}
+          onSwapSides={swapSplitSides}
           onConnectorsChange={changeSplitConnectors}
           onApply={() => void applySplit()}
           onCancel={cancelSplit}

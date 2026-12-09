@@ -151,6 +151,8 @@ Opomba: posnetja in zaokrožitve, ki si jih položil na **celotno** skupino, se 
 
 Za tisk položi polovico z utorom na njeno ploskev reza, polovico z letvijo pa natisni obrnjeno, s ploskvijo reza zgoraj: boka letve se tedaj nagibata navzven le za svoj kot, kar se natisne brez podpor.
 
+Pri {{ui:split.connectors.plugs}}, {{ui:split.connectors.lip}} in {{ui:split.connectors.dovetail}} stojijo čepi, rob ali pero vedno na polovici za puščico ravnine (minus polovici), luknje, poglobitev ali utor pa so v polovici, kamor kaže puščica (plus polovici). Klikni {{ui:split.swapSides}}, da ravnino obrneš na mestu in polovici zamenjata vlogi brez premika reza.
+
 {{ui:split.connectors.magnets}} v vsako polovico postavi ležišče za okrogel magnet, nasproti čez rez, vsako z ožjo jamico za lepilo pod njim, kot jih naredi orodje {{ui:magnetPocket.title}}. Polovici držita skupaj in se vseeno razstavita. {{ui:magnetPocket.size}} ponuja običajne magnete od 2 × 1 do 12 × 3 mm, ali nastavi {{ui:magnetPocket.diameter}} in {{ui:magnetPocket.height}}; {{ui:split.connectorClearance}} je zračnost okoli magneta. Mesto brez dovolj stene ali debeline se izpusti. Pred vtiskanjem vsak par sestavi, da se privlači.
 
 Oblike, ki so luknje, se razdelijo brez spojnikov.

@@ -149,6 +149,8 @@ summary: 简单的形状如何变成内孔、槽和凹槽，以及之后如何�
 
 打印时，把带槽的半块切面朝下放置，带榫舌的半块则反过来打印，切面朝上：这样榫舌的侧面向外倾斜不超过其角度，无需支撑即可打印。
 
+使用 {{ui:split.connectors.plugs}}、{{ui:split.connectors.lip}} 和 {{ui:split.connectors.dovetail}} 时，凸销、止口或榫舌始终位于平面箭头后方的一半（负侧），孔、凹槽或榫槽则位于箭头指向的一半（正侧）。点击 {{ui:split.swapSides}} 可原地翻转平面，在不移动切面的情况下互换两半的角色。
+
 {{ui:split.connectors.magnets}} 会在每一半上各挖一个圆形磁铁槽，隔着切面正面相对，每个槽下方都有较窄的胶槽，和 {{ui:magnetPocket.title}} 工具做的一样。两半吸在一起，又能分开。{{ui:magnetPocket.size}} 提供 2 × 1 到 12 × 3 毫米的常见磁铁，也可以设置 {{ui:magnetPocket.diameter}} 和 {{ui:magnetPocket.height}}；{{ui:split.connectorClearance}} 是磁铁四周的间隙。壁厚或厚度不够的位置会被跳过。压入前先把每对合在一起确认相吸。
 
 孔对象分割时不带连接件。

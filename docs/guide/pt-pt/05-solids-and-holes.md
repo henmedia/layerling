@@ -151,6 +151,8 @@ Nota: os boleados e chanfros que tiveres aplicado ao grupo **inteiro** perdem-se
 
 Para imprimir, deita a metade com a ranhura sobre a face de corte e imprime a metade com a lingueta ao contrário, com a face de corte virada para cima: os flancos da lingueta inclinam-se no máximo pelo seu ângulo, o que imprime sem suportes.
 
+Com {{ui:split.connectors.plugs}}, {{ui:split.connectors.lip}} e {{ui:split.connectors.dovetail}}, os pinos, o rebordo ou a lingueta ficam sempre na metade atrás da seta do plano (a metade menos), e os furos, o rebaixo ou o rasgo vão na metade para onde a seta aponta (a metade mais). Clique em {{ui:split.swapSides}} para virar o plano no lugar e trocar os papéis sem mover o corte.
+
 {{ui:split.connectors.magnets}} cria um alojamento para um íman redondo em cada metade, frente a frente através do corte, cada um com um poço de cola mais estreito por baixo, tal como os cria a ferramenta {{ui:magnetPocket.title}} (no capítulo sobre selecionar e organizar). As metades ficam presas entre si e continuam a poder separar-se: uma figura para pintar, uma caixa que abre. {{ui:magnetPocket.size}} oferece ímanes comuns de 2 × 1 a 12 × 3 mm, ou define {{ui:magnetPocket.diameter}} e {{ui:magnetPocket.height}}; {{ui:split.connectorClearance}} é a folga à volta do íman. Cada alojamento precisa de uma parede ao lado e de uma camada por baixo na respetiva metade, ou esse ponto é omitido. Junta cada par de ímanes para confirmar que se atraem antes de os pressionares para dentro.
 
 Os furos são divididos sem conectores.

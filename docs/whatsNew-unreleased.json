@@ -101,6 +101,26 @@
   },
   {
     "topic": {
+      "en": "Splitting",
+      "de": "Teilen",
+      "ar": "التقسيم"
+    },
+    "title": {
+      "en": "Split: swap which half gets the pegs and which gets the holes",
+      "de": "Teilen: tauschen, welche Hälfte Zapfen und welche Löcher bekommt",
+      "ar": "التقسيم: تبديل النصف الذي يحصل على الأوتاد والنصف الذي يحصل على الثقوب"
+    },
+    "body": {
+      "en": "The Split window now has a \"Swap sides\" button that turns the cut plane round by 180° without moving it. With Plugs, Lip or Dovetail connectors, the two halves swap which one carries the pegs, lip or tongue and which gets the holes, recess or groove, and the preview updates immediately. Press it again to switch back.",
+      "de": "Das Teilen-Fenster hat jetzt die Schaltfläche „Seiten tauschen“, die die Schnittebene an Ort und Stelle um 180° dreht. Bei Zapfen, Kragen oder Schwalbenschwanz tauschen die beiden Hälften, welche die Zapfen, den Kragen oder die Feder trägt und welche die Löcher, Aussparung oder Nut bekommt, und die Vorschau folgt sofort. Ein weiterer Klick dreht sie wieder zurück.",
+      "ar": "تضم نافذة التقسيم الآن زر «تبديل الجانبين» الذي يدير مستوى القطع 180° في مكانه دون تحريكه. مع موصلات الأوتاد أو الشفة أو ذيل الحمامة، يتبادل النصفان أيهما يحمل الأوتاد أو الشفة أو اللسان وأيهما يحصل على الثقوب أو التجويف أو المجرى، وتتحدث المعاينة فورًا. انقره مجددًا للعودة."
+    },
+    "guide": {
+      "section": "splitting"
+    }
+  },
+  {
+    "topic": {
       "en": "Gridfinity",
       "de": "Gridfinity",
       "ar": "Gridfinity"

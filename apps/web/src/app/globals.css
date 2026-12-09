@@ -4492,8 +4492,9 @@ html[data-theme="dark"] .cable-channel-status.warning {
   opacity: 0.5;
 }
 
-/* Stretch's Flip direction (Discussion #2428) stands in the panel itself, not in the position's grid: it keeps the panel's gap. */
-.split-stretch-flip {
+/* Stretch's Flip direction (Discussion #2428) and Split's Swap sides (Discussion #2560) stand in the panel itself, not in the position's grid: they keep the panel's gap. */
+.split-stretch-flip,
+.split-swap-sides {
   margin-top: 12px;
 }
 

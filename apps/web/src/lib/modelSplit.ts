@@ -259,6 +259,52 @@ export function flipSplitPlaneSide<T extends { normal: [number, number, number];
   };
 }
 
+/**
+ * Turns a split plane's normal by 180 degrees while keeping both angles in [-180, 180] (Discussion #2560): adding or
+ * subtracting 180 on the first rotation axis negates `rotatedSplitNormal` for every split axis and every pair of angles
+ * (including ±90°), and pressing it twice returns the original rotation.
+ */
+export function swapSplitRotation(rotation: SplitRotation): SplitRotation {
+  const clampedFirst = Math.max(-180, Math.min(180, rotation[0]));
+  const clampedSecond = Math.max(-180, Math.min(180, rotation[1]));
+  const first = clampedFirst > 0 ? clampedFirst - 180 : clampedFirst + 180;
+  return [Object.is(first, -0) ? 0 : first, Object.is(clampedSecond, -0) ? 0 : clampedSecond];
+}
+
+/**
+ * Turns a split plane's normal by 180 degrees without moving the plane in space (Discussion #2560): the rotation flips
+ * via `swapSplitRotation`, the position follows the reversed normal through the same pivot so the cut stays in place,
+ * and a matching picked face flips with it so the "From face" distance stays consistent.
+ */
+export function swapSplitPlane<
+  T extends {
+    axis: AlignAxis;
+    rotation: SplitRotation;
+    position: number;
+    pivot: [number, number, number];
+    pickedFace?: { axis: AlignAxis; rotation: SplitRotation; position: number } | null;
+  },
+>(
+  points: readonly Point3[],
+  current: T,
+): { rotation: SplitRotation; position: number; pivot: [number, number, number]; pickedFace: T["pickedFace"] } | null {
+  const nextRotation = swapSplitRotation(current.rotation);
+  const centered = modelSplitPlane(points, current.axis, undefined, nextRotation);
+  if (!centered) return null;
+  const nextPosition = centered.normal[0] * current.pivot[0]
+    + centered.normal[1] * current.pivot[1]
+    + centered.normal[2] * current.pivot[2];
+  const plane = modelSplitPlane(points, current.axis, nextPosition, nextRotation);
+  if (!plane) return null;
+  const pickedFace = current.pickedFace
+    && current.pickedFace.axis === current.axis
+    && current.pickedFace.rotation[0] === current.rotation[0]
+    && current.pickedFace.rotation[1] === current.rotation[1]
+    ? { axis: current.axis, rotation: nextRotation, position: -current.pickedFace.position || 0 }
+    : current.pickedFace;
+  return { rotation: nextRotation, position: plane.position, pivot: plane.origin, pickedFace };
+}
+
 export function modelSplitPlane(points: readonly Point3[], axis: AlignAxis, requestedPosition?: number, rotation: SplitRotation = NO_SPLIT_ROTATION): ModelSplitPlane | null {
   if (points.length === 0) return null;
   const frame = splitFrame(points, axis, rotation);

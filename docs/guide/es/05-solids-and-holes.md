@@ -151,6 +151,8 @@ Los {{ui:split.connectors}} vuelven a alinear las mitades, como hacen las herram
 
 Para imprimir, apoya la mitad con la ranura sobre su cara de corte e imprime la mitad con la lengüeta al revés, con la cara de corte arriba: así los flancos de la lengüeta no se inclinan hacia fuera más que su ángulo, lo que se imprime sin soportes.
 
+Con {{ui:split.connectors.plugs}}, {{ui:split.connectors.lip}} y {{ui:split.connectors.dovetail}}, las espigas, el labio o la lengüeta van siempre en la mitad detrás de la flecha del plano (la mitad menos), y los orificios, el rebaje o la ranura en la mitad a la que apunta la flecha (la mitad más). Haz clic en {{ui:split.swapSides}} para girar el plano en su sitio e intercambiar los papeles sin mover el corte.
+
 {{ui:split.connectors.magnets}} pone en cada mitad un alojamiento para un imán redondo, uno frente al otro a través del corte, cada uno con un pozo de pegamento más estrecho debajo, como la herramienta {{ui:magnetPocket.title}}. Las mitades se sujetan y aun así se separan. {{ui:magnetPocket.size}} ofrece imanes comunes de 2 × 1 a 12 × 3 mm, o ajusta {{ui:magnetPocket.diameter}} y {{ui:magnetPocket.height}}; {{ui:split.connectorClearance}} es la holgura alrededor del imán. Un lugar sin pared o grosor suficientes se omite. Junta cada par para que se atraiga antes de meterlo.
 
 Los orificios se dividen sin conectores.

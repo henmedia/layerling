@@ -149,6 +149,8 @@ I {{ui:split.connectors}} riallineano le metà, come fanno gli strumenti di tagl
 
 Per la stampa appoggia la metà con la scanalatura sulla sua faccia di taglio e stampa la metà con la linguetta al contrario, con la faccia di taglio in alto: i fianchi della linguetta si inclinano allora verso l'esterno solo del loro angolo, e si stampa senza supporti.
 
+Con {{ui:split.connectors.plugs}}, {{ui:split.connectors.lip}} e {{ui:split.connectors.dovetail}}, perni, battuta o linguetta stanno sempre sulla metà dietro la freccia del piano (la metà meno), mentre fori, incasso o scanalatura vanno nella metà verso cui punta la freccia (la metà più). Fai clic su {{ui:split.swapSides}} per ruotare il piano sul posto e scambiare i ruoli senza spostare il taglio.
+
 {{ui:split.connectors.magnets}} mette in ogni metà una sede per un magnete tondo, una di fronte all’altra attraverso il taglio, ognuna con un pozzetto per la colla più stretto sotto, come lo strumento {{ui:magnetPocket.title}}. Le metà restano unite e si separano comunque. {{ui:magnetPocket.size}} offre magneti comuni da 2 × 1 a 12 × 3 mm, oppure imposta {{ui:magnetPocket.diameter}} e {{ui:magnetPocket.height}}; {{ui:split.connectorClearance}} è il gioco attorno al magnete. Un punto senza parete o spessore sufficienti viene saltato. Avvicina ogni coppia perché si attragga prima di inserirla.
 
 Gli oggetti foro si dividono senza connettori.

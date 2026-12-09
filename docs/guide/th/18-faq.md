@@ -390,6 +390,12 @@ Chrome, Edge, Firefox และ Safari ทั้งบนคอมพิวเ�
 
 เพิ่มเติม: [แพตเทิร์น: แถวและวงกลม](chapter:select-and-arrange#patterns-row-and-circle)
 
+### จะเลือกได้อย่างไรว่าซีกไหนของการตัดแบ่งจะได้เดือย?
+
+สำหรับ {{ui:split.connectors.plugs}}, {{ui:split.connectors.lip}} และ {{ui:split.connectors.dovetail}} เดือย ขอบ หรือลิ้นจะอยู่บนซีกด้านหลังลูกศรของระนาบตัดเสมอ (ซีกลบ) ส่วนรู ร่องรับ หรือรางจะอยู่ในซีกที่ลูกศรชี้ไป (ซีกบวก) คลิก {{ui:split.swapSides}} ในหน้าต่าง {{ui:split.title}} เพื่อกลับระนาบ 180° อยู่กับที่ ทั้งสองซีกจะสลับบทบาทกันโดยไม่เลื่อนแนวตัด
+
+เพิ่มเติม: [การตัดแบ่ง](chapter:solids-and-holes#splitting)
+
 ## การพิมพ์และการส่งออก
 
 ### STL, 3MF, OBJ หรือ STEP: ควรเลือกแบบไหน

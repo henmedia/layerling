@@ -147,6 +147,8 @@ Upozornění: zkosení a zaoblení provedená na **celém** sloučeném tělese 
 
 Pro tisk položte polovinu s drážkou na její plochu řezu a polovinu s lištou tiskněte obráceně, plochou řezu nahoru: boky lišty se pak odklánějí ven jen o svůj úhel, a to se vytiskne bez podpor.
 
+U {{ui:split.connectors.plugs}}, {{ui:split.connectors.lip}} a {{ui:split.connectors.dovetail}} stojí kolíky, límec nebo pero vždy na polovině za šipkou roviny (mínusové polovině), zatímco otvory, vybrání nebo drážka jsou v polovině, kam šipka ukazuje (plusové polovině). Kliknutím na {{ui:split.swapSides}} otočíte rovinu na místě, takže si poloviny role vymění, aniž by se řez posunul.
+
 {{ui:split.connectors.magnets}} dá do každé poloviny kapsu na kulatý magnet, naproti sobě přes řez, každou s užší jamkou na lepidlo pod ní, jak je dělá nástroj {{ui:magnetPocket.title}}. Poloviny drží pohromadě, a přesto jdou rozebrat. {{ui:magnetPocket.size}} nabízí běžné magnety od 2 × 1 do 12 × 3 mm, nebo nastavte {{ui:magnetPocket.diameter}} a {{ui:magnetPocket.height}}; {{ui:split.connectorClearance}} je vůle kolem magnetu. Místo bez dostatečné stěny nebo tloušťky se vynechá. Před vtlačením přiložte každý pár k sobě, aby se přitahoval.
 
 Výřezy se rozdělují bez spojovacích prvků.

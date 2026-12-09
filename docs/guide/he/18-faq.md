@@ -390,6 +390,12 @@ STL, OBJ ו-3MF מביאים רק משולשים, וכלי הקצוות עובד
 
 עוד: [דחיפת פאה החוצה או פנימה](chapter:select-and-arrange#pushing-a-face-out-or-in)
 
+### איך בוחרים איזה חצי בפיצול יקבל את הפינים?
+
+ב-{{ui:split.connectors.plugs}}, {{ui:split.connectors.lip}} ו-{{ui:split.connectors.dovetail}}, הפינים, השפה או הלשונית עומדים תמיד על החצי שמאחורי החץ של מישור החיתוך (החצי המינוס), והחורים, השקע או החריץ נכנסים לחצי שהחץ מצביע אליו (החצי הפלוס). לחצו על {{ui:split.swapSides}} בחלון {{ui:split.title}} כדי לסובב את המישור ב-180° במקום — שני החצאים מחליפים תפקידים בלי להזיז את החיתוך.
+
+עוד: [פיצול](chapter:solids-and-holes#splitting)
+
 ## הדפסה וייצוא
 
 ### STL,‏ 3MF,‏ OBJ או STEP: איזה מהם?

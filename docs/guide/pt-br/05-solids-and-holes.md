@@ -151,6 +151,8 @@ Uma observação: arredondamentos e chanfros que você aplicou no grupo de uniã
 
 Para imprimir, apoie a metade com a ranhura sobre a sua face de corte e imprima a metade com a lingueta ao contrário, com a face de corte para cima: assim os flancos da lingueta se inclinam para fora só pelo seu ângulo, o que se imprime sem suportes.
 
+Com {{ui:split.connectors.plugs}}, {{ui:split.connectors.lip}} e {{ui:split.connectors.dovetail}}, os pinos, o rebordo ou a lingueta ficam sempre na metade atrás da seta do plano (a metade menos), e os furos, o rebaixo ou o rasgo vão na metade para onde a seta aponta (a metade mais). Clique em {{ui:split.swapSides}} para virar o plano no lugar e inverter os papéis sem mover o corte.
+
 {{ui:split.connectors.magnets}} coloca em cada metade um alojamento para um ímã redondo, um de frente para o outro através do corte, cada um com um poço de cola mais estreito embaixo, como a ferramenta {{ui:magnetPocket.title}} os faz (no capítulo sobre selecionar e organizar). As metades ficam presas uma à outra e ainda assim se separam: uma figura para pintar, uma caixa que abre. {{ui:magnetPocket.size}} oferece ímãs comuns de 2 × 1 a 12 × 3 mm, ou você define {{ui:magnetPocket.diameter}} e {{ui:magnetPocket.height}}; {{ui:split.connectorClearance}} é a folga em volta do ímã. Cada alojamento precisa de uma parede ao lado e de uma camada de material embaixo na sua metade; senão aquele ponto fica de fora. Junte cada par de ímãs para que se atraiam antes de prensá-los.
 
 Furos são divididos sem conectores.
