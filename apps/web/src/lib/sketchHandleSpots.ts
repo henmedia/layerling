@@ -40,10 +40,20 @@ export function rotateHandleSpots(corners: PlateSpot[], centre: PlateSpot, gap: 
  * that is on screen. Null when none of the picture is.
  */
 export function lockBadgeSpot(corner: PlateSpot, corners: PlateSpot[], view: PlateRect, inset: number): PlateSpot | null {
-  const minX = Math.max(view.minX, Math.min(...corners.map((entry) => entry.x)));
-  const maxX = Math.min(view.maxX, Math.max(...corners.map((entry) => entry.x)));
-  const minZ = Math.max(view.minZ, Math.min(...corners.map((entry) => entry.z)));
-  const maxZ = Math.min(view.maxZ, Math.max(...corners.map((entry) => entry.z)));
+  let rawMinX = Infinity;
+  let rawMaxX = -Infinity;
+  let rawMinZ = Infinity;
+  let rawMaxZ = -Infinity;
+  for (const entry of corners) {
+    if (entry.x < rawMinX) rawMinX = entry.x;
+    if (entry.x > rawMaxX) rawMaxX = entry.x;
+    if (entry.z < rawMinZ) rawMinZ = entry.z;
+    if (entry.z > rawMaxZ) rawMaxZ = entry.z;
+  }
+  const minX = Math.max(view.minX, rawMinX);
+  const maxX = Math.min(view.maxX, rawMaxX);
+  const minZ = Math.max(view.minZ, rawMinZ);
+  const maxZ = Math.min(view.maxZ, rawMaxZ);
   if (minX >= maxX || minZ >= maxZ) return null;
   return { x: clamp(corner.x + inset, minX + inset, maxX - inset), z: clamp(corner.z + inset, minZ + inset, maxZ - inset) };
 }

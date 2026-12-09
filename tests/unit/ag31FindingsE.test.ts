@@ -5,6 +5,10 @@ import { orderedCadSketchPaths } from "@/lib/sketchCadProfile";
 import { addLineIntersectionPoints } from "@/lib/sketchPointRefinement";
 import { sketchBodyAnchor, sketchPoseOf, sketchToWorldMatrix } from "@/lib/sketchPlacement";
 import { movingSelectionCentre, sketchSnapPoints } from "@/lib/sketchSnapPoints";
+import { scaledRevolveSketchProfile, stretchedSketchProfile } from "@/lib/sketchResize";
+import { findSketchOutlineIntersection } from "@/lib/sketchProfileValidation";
+import { sketchNoteFrame } from "@/lib/sketchNotes";
+import { lockBadgeSpot } from "@/lib/sketchHandleSpots";
 import type { SketchProfile, WorkplaneShape } from "@/types/layerling";
 
 /* Antigravity round 31, fork E: sketch. */
@@ -196,5 +200,44 @@ describe("31.3: a curve drawn together to a spot is dropped like a side of no le
     const paths = orderedCadSketchPaths(profile);
     expect(paths).toHaveLength(1);
     expect(paths[0].steps).toHaveLength(4);
+  });
+});
+
+describe("28 follow-up: remaining sketch bounds helpers avoid argument-spread stack limits", () => {
+  it("stretches, scales, validates, frames notes, and places lock badges above 130,000 points", () => {
+    const count = 135_000;
+    const points = Array.from({ length: count }, (_, index) => ({
+      id: `p${index}`,
+      x: index % 2 === 0 ? -25 : 25,
+      z: index < count / 2 ? -10 : 30,
+    }));
+    const profile: SketchProfile = { points, segments: [] };
+    const stretched = stretchedSketchProfile(profile, 2, 0.5);
+    expect(stretched.points[0].x).toBe(-50);
+    expect(stretched.points[1].x).toBe(50);
+    expect(stretched.points[0].z).toBe(0);
+    expect(stretched.points[count - 1].z).toBe(20);
+
+    const revolved = scaledRevolveSketchProfile(profile, 2, 3);
+    expect(revolved.points[0].z).toBe(-90);
+    expect(revolved.points[count - 1].z).toBe(30);
+
+    const body: WorkplaneShape = {
+      id: "r", name: "R", kind: "mesh", color: "#fff", x: 0, z: 0, elevation: 0, rotation: 0, width: 50, depth: 50, height: 40, size: 50,
+    };
+    const frame = sketchNoteFrame(body, "revolve", profile);
+    expect(frame.kind === "revolve" && frame.middle).toBe(10);
+
+    const badge = lockBadgeSpot({ x: -20, z: -5 }, points, { minX: -100, maxX: 100, minZ: -100, maxZ: 100 }, 2);
+    expect(badge).toEqual({ x: -18, z: -3 });
+
+    const bigRing = [
+      { x: 0, y: 0 },
+      { x: 10, y: 10 },
+      { x: 0, y: 10 },
+      { x: 10, y: 0 },
+      ...Array.from({ length: count }, (_, index) => ({ x: 20 + index * 0.001, y: (index % 2) * 0.1 })),
+    ];
+    expect(findSketchOutlineIntersection([bigRing])).not.toBeNull();
   });
 });
