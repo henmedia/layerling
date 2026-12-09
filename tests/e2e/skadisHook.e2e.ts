@@ -200,3 +200,20 @@ describe("a Nordic Board split for a print bed in the editor (Discussion #2478)"
     expect(meshPartCount(meshForShape(whole), 0.0005)).toBe(1);
   });
 });
+
+describe("a Nordic Joiner in the editor's kernel (Discussion #2533)", () => {
+  it("is a closed body the kernel takes in whole, and a screw hole through the plate between the pegs takes only the plate", async () => {
+    const asset = libraryShapeAssets.find((entry) => entry.id === "skadisJoiner")!;
+    const joiner = { ...makeShapeFromAsset(asset, { x: 0, z: 0 }), id: "joiner", elevation: 0 } as WorkplaneShape;
+    const plate = joiner.depth! - joiner.skadisBoard!;
+    // A hole 4 mm square through the plate at the seam, between the pegs: the plate's material there and nothing else.
+    const hole = { id: "hole", name: "hole", kind: "box", color: "#999999", x: 0, z: -joiner.depth! / 2 + plate / 2, elevation: 40, size: 4, width: 4, depth: plate + 2, height: 4, rotation: 0, hole: true } as unknown as WorkplaneShape;
+    const result = await buildGroupedShapeFromSelection([joiner, hole], 250_000);
+    expect(result.group?.importedMesh).toBeTruthy();
+    // The joiner whole, through the kernel with the same hole moved clear of it.
+    const clear = await buildGroupedShapeFromSelection([joiner, { ...hole, id: "clear", x: 200 } as WorkplaneShape], 250_000);
+    const whole = volume(clear.group!);
+    expect(whole).toBeGreaterThan(60 * 120 * plate);
+    expect(volume(result.group!)).toBeCloseTo(whole - 4 * 4 * plate, 0);
+  });
+});

@@ -537,8 +537,8 @@ export type SkadisExtraKey = "skadisLabel" | "skadisLabelWidth" | "skadisLabelHe
  * board without slots), and the viewport draws them again once it is there (manifoldRevision in the cache key).
  */
 
-export type SkadisPart = "hook" | "bin" | "cup" | "board" | "label" | "rail" | "railPeg" | "openGrid" | "openGridSnap" | "tClip" | "tClipSeat";
-export const SKADIS_PARTS: readonly SkadisPart[] = ["hook", "bin", "cup", "board", "label", "rail", "railPeg", "openGrid", "openGridSnap", "tClip", "tClipSeat"];
+export type SkadisPart = "hook" | "bin" | "cup" | "board" | "label" | "rail" | "railPeg" | "openGrid" | "openGridSnap" | "tClip" | "tClipSeat" | "joiner";
+export const SKADIS_PARTS: readonly SkadisPart[] = ["hook", "bin", "cup", "board", "label", "rail", "railPeg", "openGrid", "openGridSnap", "tClip", "tClipSeat", "joiner"];
 
 export function normalizeSkadisPart(value?: string | null): SkadisPart {
   return SKADIS_PARTS.includes(value as SkadisPart) ? (value as SkadisPart) : "hook";
@@ -567,6 +567,13 @@ export const SKADIS_BOARD_STEP = SKADIS_PITCH / 2;
 /** The least room between a slot and the board's edge. */
 const BOARD_EDGE = 7.5;
 
+/** The joiner's plate (Discussion #2533): its least thickness and the thickness a new joiner starts with, in mm. */
+export const MIN_SKADIS_JOINER_PLATE = 1.5;
+export const DEFAULT_SKADIS_JOINER_PLATE = 3;
+/** The plate beyond the outermost pegs, and the smallest joiner: two columns of pegs and the plate round them. */
+export const SKADIS_JOINER_MARGIN = 4;
+export const MIN_SKADIS_JOINER = 2 * SKADIS_JOINER_MARGIN + SKADIS_SLOT_WIDTH + SKADIS_BOARD_STEP;
+
 /** The size a part starts with from the library. */
 export const SKADIS_PART_START: Record<Exclude<SkadisPart, "hook">, { width: number; height: number; holder: number }> = {
   bin: { width: 80, height: 50, holder: 50 },
@@ -584,6 +591,8 @@ export const SKADIS_PART_START: Record<Exclude<SkadisPart, "hook">, { width: num
   // The standard T-Clip lying flat for a 5 mm board, and its seat standing as it hangs.
   tClip: { width: 28.27, height: 4.8, holder: 18.6 },
   tClipSeat: { width: 28.28, height: 28.28, holder: 5.4 },
+  // A joiner for two boards side by side: two columns of slots, three slots high, behind a 5 mm board.
+  joiner: { width: 60, height: 120, holder: DEFAULT_SKADIS_JOINER_PLATE + DEFAULT_SKADIS_BOARD },
 };
 
 export function normalizeSkadisWall(value?: number) {
@@ -646,6 +655,7 @@ export function skadisMinimumSize(part: SkadisPart, wall?: number) {
   if (part === "openGridSnap") return { width: OPEN_GRID_SNAP_OUTER, height: OPEN_GRID_SNAP_OUTER };
   if (part === "tClip") return { width: T_CLIP_FLUSH_WIDTH, height: T_CLIP_THICKNESS };
   if (part === "tClipSeat") return { width: T_CLIP_SEAT_DIAMETER, height: T_CLIP_SEAT_DIAMETER };
+  if (part === "joiner") return { width: MIN_SKADIS_JOINER, height: MIN_SKADIS_JOINER };
   const across = 2 * normalizeSkadisWall(wall) + 1;
   return { width: Math.max(MIN_SKADIS_WIDTH, across), height: MIN_SKADIS_HEIGHT };
 }
@@ -1344,12 +1354,12 @@ function ellipse(cx: number, cy: number, rx: number, ry: number, steps = 96): Ri
 type Solid = ReturnType<ManifoldToplevel["Manifold"]["cube"]>;
 
 /**
- * Whether the part has no hooks on its back: the board, the label, the slot back and its peg, openGrid's parts, and the
- * T-Clip with its seat.
+ * Whether the part has no hooks on its back: the board, the label, the slot back and its peg, openGrid's parts, the
+ * T-Clip with its seat, and the joiner.
  */
 export function skadisPartWithoutHooks(part?: string | null) {
   const value = normalizeSkadisPart(part);
-  return value === "board" || value === "label" || value === "rail" || value === "railPeg" || value === "openGrid" || value === "openGridSnap" || value === "tClip" || value === "tClipSeat";
+  return value === "board" || value === "label" || value === "rail" || value === "railPeg" || value === "openGrid" || value === "openGridSnap" || value === "tClip" || value === "tClipSeat" || value === "joiner";
 }
 
 /**
@@ -1384,6 +1394,7 @@ function skadisPartPlan(options: SkadisGeometryOptions) {
   const corner = normalizeSkadisCornerRadius(options.skadisCornerRadius);
   const holder = skadisHolderDepth(options.depth ?? 0, gap);
   const depth = part === "board" ? Math.max(normalizeSkadisBoard(options.skadisBoard), options.depth ?? 0)
+    : part === "joiner" ? Math.max(normalizeSkadisBoard(options.skadisBoard) + MIN_SKADIS_JOINER_PLATE, options.depth ?? 0)
     : part === "label" ? Math.max(MIN_SKADIS_LABEL, options.depth ?? 0)
       : part === "rail" ? normalizeSkadisRailDepth(options.depth)
         : fixed ? fixed.depth
@@ -1406,6 +1417,7 @@ function skadisPlainBoxes(options: SkadisGeometryOptions): SkadisBox[] {
   }
   if (plan.part === "label" || plan.part === "rail" || plan.part === "openGrid" || plan.part === "openGridSnap" || plan.part === "tClipSeat") return [{ x0: -width / 2, x1: width / 2, y0: 0, y1: height, z0: -front, z1: front }];
   if (plan.part === "tClip") return tClipPlainBoxes(tClipIsFlush(width), plan.depth);
+  if (plan.part === "joiner") return skadisJoinerPlainBoxes(width, height, plan.depth, normalizeSkadisBoard(options.skadisBoard), plan.gap);
   if (plan.part === "railPeg") {
     const neck = SKADIS_RAIL_PEG_NECK / 2;
     return [{ x0: -neck, x1: neck, y0: 0, y1: height, z0: -neck, z1: neck }];
@@ -1614,6 +1626,7 @@ function skadisPartSolid(runtime: ManifoldToplevel, options: SkadisGeometryOptio
     return tClipSolid(runtime, flush, tClipBoard(flush, plan.depth), keep);
   }
   if (plan.part === "tClipSeat") return tClipSeatSolid(runtime, keep);
+  if (plan.part === "joiner") return skadisJoinerSolid(runtime, width, height, plan.depth, normalizeSkadisBoard(options.skadisBoard), gap, keep);
 
   if (plan.part === "board") {
     const board = normalizeSkadisBoard(options.skadisBoard);
@@ -1948,6 +1961,106 @@ function tClipSeatSolid(runtime: ManifoldToplevel, keep: Keep): Solid {
   const cone = keep(keep(Manifold.cylinder(coneHeight + 1, T_CLIP_SEAT_CONE_BOTTOM / 2, T_CLIP_SEAT_CONE_TOP / 2 + slope, 96)).translate([0, 0, T_CLIP_SEAT_SLOT_DEPTH]));
   const seat = keep(disc.subtract(keep(Manifold.union([slot, cone]))));
   return keep(seat.translate([0, radius, -thickness / 2]));
+}
+
+/*
+ * The joiner (Discussion #2533): a flat plate that sits behind the seam where two finished boards meet, with pegs that
+ * go from behind into the slots of both boards, so the boards stay in line and their slots keep one grid across the
+ * seam. It stands as it hangs: the plate at the back (-z), against the wall, the pegs pointing forward through the
+ * boards and ending flush with their front. Printed lying on its plate, the pegs stand upright and need no supports.
+ *
+ * The seam runs through the plate's middle, along its longer side: a tall joiner joins boards side by side, a wide one
+ * boards one above the other. The pegs sit on the boards' grid, columns and rows 20 mm apart with a slot on every
+ * second place, centred on the plate, and in every slot the plate covers, except where a slot would lie closer to the
+ * seam than a board's slots lie to its edge.
+ * When the grid carries on across the seam, the slots of both boards lie on it, wherever along the seam the joiner
+ * sits. Each peg is the slot less the room per side, with its tip chamfered so it finds the slot.
+ */
+/** The chamfer round a peg's tip. */
+const JOINER_TIP = 0.5;
+
+export type SkadisJoinerLayout = {
+  /** Whether the seam runs up the plate (boards side by side) or across it (boards one above the other). */
+  seam: "vertical" | "horizontal";
+  /** The centres of the pegs, y from the plate's bottom. */
+  pegs: Array<{ x: number; y: number }>;
+  /** The pegs on either side of the seam: left and right, or below and above. */
+  first: number;
+  second: number;
+  /** The peg's width and height. */
+  pegWidth: number;
+  pegHeight: number;
+};
+
+/** The joiner's pegs: the grid's places the plate covers, less those across the seam. */
+export function skadisJoinerLayout(width: number, height: number, clearance?: number): SkadisJoinerLayout {
+  const gap = normalizeSkadisClearance(clearance);
+  const pegWidth = Math.max(1, SKADIS_SLOT_WIDTH - 2 * gap);
+  const pegHeight = Math.max(1, SKADIS_SLOT_HEIGHT - 2 * gap);
+  const seam = width <= height ? "vertical" : "horizontal";
+  const columns = Math.max(1, Math.floor((width - 2 * SKADIS_JOINER_MARGIN - pegWidth) / SKADIS_BOARD_STEP + 1e-9) + 1);
+  const places = Math.max(1, Math.floor((height - 2 * SKADIS_JOINER_MARGIN - pegHeight) / SKADIS_BOARD_STEP + 1e-9) + 1);
+  const xAt = (i: number) => (i - (columns - 1) / 2) * SKADIS_BOARD_STEP;
+  const yAt = (k: number) => (k - (places - 1) / 2) * SKADIS_BOARD_STEP;
+  // A board keeps at least BOARD_EDGE between a slot and its edge, so no slot lies closer than that to the seam.
+  const crosses = (x: number, y: number) => (seam === "vertical" ? Math.abs(x) < SKADIS_SLOT_WIDTH / 2 + BOARD_EDGE - 1e-6 : Math.abs(y) < SKADIS_SLOT_HEIGHT / 2 + BOARD_EDGE - 1e-6);
+  // Either half of the grid fits the boards; the one with more pegs, and of two alike the one with a peg at the bottom
+  // left, is taken.
+  const pick = (parity: number) => {
+    const pegs: Array<{ x: number; y: number }> = [];
+    for (let i = 0; i < columns; i += 1) {
+      for (let k = 0; k < places; k += 1) if ((i + k) % 2 === parity && !crosses(xAt(i), yAt(k))) pegs.push({ x: xAt(i), y: yAt(k) });
+    }
+    return pegs;
+  };
+  const even = pick(0);
+  const odd = pick(1);
+  const centred = odd.length > even.length ? odd : even;
+  const along = (peg: { x: number; y: number }) => (seam === "vertical" ? peg.x : peg.y);
+  return {
+    seam,
+    pegs: centred.map(({ x, y }) => ({ x, y: height / 2 + y })),
+    first: centred.filter((peg) => along(peg) < 0).length,
+    second: centred.filter((peg) => along(peg) > 0).length,
+    pegWidth,
+    pegHeight,
+  };
+}
+
+/** The joiner's plate thickness: the depth less the board the pegs pass through. */
+export function skadisJoinerPlate(depth: number, board?: number) {
+  return Math.max(MIN_SKADIS_JOINER_PLATE, depth - normalizeSkadisBoard(board));
+}
+
+/** The joiner drawn plain from boxes: the plate and a square peg in every slot. */
+function skadisJoinerPlainBoxes(width: number, height: number, depth: number, board: number, clearance: number): SkadisBox[] {
+  const layout = skadisJoinerLayout(width, height, clearance);
+  const front = depth / 2;
+  const plateFront = front - board;
+  return [
+    { x0: -width / 2, x1: width / 2, y0: 0, y1: height, z0: -front, z1: plateFront },
+    ...layout.pegs.map(({ x, y }) => ({ x0: x - layout.pegWidth / 2, x1: x + layout.pegWidth / 2, y0: y - layout.pegHeight / 2, y1: y + layout.pegHeight / 2, z0: plateFront - 0.01, z1: front })),
+  ];
+}
+
+/** The joiner built by Manifold: the plate with rounded corners and the pegs, round at their ends like the slots. */
+function skadisJoinerSolid(runtime: ManifoldToplevel, width: number, height: number, depth: number, board: number, clearance: number, keep: Keep): Solid {
+  const { Manifold } = runtime;
+  const layout = skadisJoinerLayout(width, height, clearance);
+  const front = depth / 2;
+  const plateFront = front - board;
+  const corner = Math.min(3, width / 4, height / 4);
+  const plate = keep(keep(Manifold.extrude([counterClockwise(roundedRectangle(-width / 2, 0, width / 2, height, [corner, corner, corner, corner]))], plateFront + front)).translate([0, 0, -front]));
+  const half = layout.pegWidth / 2;
+  const tip = Math.min(JOINER_TIP, half / 2, board / 2);
+  const ring = (grow: number) => roundedRectangle(-half - grow, -layout.pegHeight / 2 - grow, half + grow, layout.pegHeight / 2 + grow, [half + grow, half + grow, half + grow, half + grow]);
+  // One peg from inside the plate to the front, its last `tip` narrowing by as much all round, moved to every slot.
+  const peg = keep(Manifold.hull([
+    ...ring(0).map(([x, y]) => [x, y, plateFront - 0.5] as Vec3),
+    ...ring(0).map(([x, y]) => [x, y, front - tip] as Vec3),
+    ...ring(-tip).map(([x, y]) => [x, y, front] as Vec3),
+  ]));
+  return keep(Manifold.union([plate, ...layout.pegs.map(({ x, y }) => keep(peg.translate([x, y, 0])))]));
 }
 
 function geometryFromSolid(solid: Solid) {
