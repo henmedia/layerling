@@ -308,6 +308,12 @@ Krožno polje vrti kopije okoli središča, razdalja dela do tega središča pa 
 
 Več: [Polja: vrsta in krog](chapter:izbiranje-in-razporejanje#polja-vrsta-in-krog)
 
+### Kako posnamem ali zaokrožim odprtine na telesu s površinsko teksturo ali gosto mrežo?
+
+{{ui:inspector.surfaceTexture}} spremeni obliko v gosto trikotniško mrežo nad mejo 4.000 trikotnikov orodij {{ui:editor.tool.chamfer}} in {{ui:editor.tool.fillet}}, {{ui:editor.tool.simplify}} pod 4.000 trikotnikov pa bi uničil drobne utore ali vzorce. Teksturo zato nanesi šele na koncu: razdruži skupino, klikni {{ui:inspector.surfaceRemove}} ([[Alt+X]]), da dobiš gladko natančno obliko nazaj, združi jo z luknjami, uporabi {{ui:editor.tool.chamfer}} ali {{ui:editor.tool.fillet}} na robovih in šele na koncu znova nanesi {{ui:inspector.surfaceTexture}} (pusti {{ui:inspector.surfaceInside}} izklopljeno ali z {{ui:inspector.surfaceFacesPick}} izberi le zunanje stene). Pri uvoženi mreži STL postavi {{ui:shape.cylinder}} kot luknjo poravnano z vrhom odprtine in z višino posnetja, pod {{ui:inspector.taper}} vklopi {{ui:inspector.keepProportions}}, nastavi {{ui:prop.topWidth}} za dvakratnik posnetja širše od {{ui:prop.bottomWidth}} ter združi, da neposredno v mrežo vrežeš 45°-posnetje.
+
+Več: [Površinska tekstura](chapter:oblike#povrsinska-tekstura) in [Posnetje in zaokrožitev robov](chapter:robovi-in-izdolbljenje#posnetje-in-zaokrozitev-robov)
+
 ## Skupine, luknje in mere
 
 ### Zakaj luknje postanejo ovalne, ko raztegnem skupino?

@@ -302,6 +302,12 @@ STL, OBJ dan 3MF hanya membawa segi tiga, dan alat tepi berfungsi pada mesh sehi
 
 Lagi: [Menjadikan mesh yang diimport tepat](chapter:files-and-saving#making-an-imported-mesh-exact)
 
+### Bagaimana saya membuat chamfer atau membulatkan bukaan pada jasad dengan tekstur permukaan atau mesh padat?
+
+{{ui:inspector.surfaceTexture}} menukar bentuk menjadi mesh segi tiga padat melebihi had 4,000 segi tiga bagi {{ui:editor.tool.chamfer}} dan {{ui:editor.tool.fillet}}, manakala {{ui:editor.tool.simplify}} sehingga 4,000 segi tiga akan merosakkan alur atau corak halus. Sebaliknya, letakkan tekstur pada langkah terakhir: nyahkumpul, klik {{ui:inspector.surfaceRemove}} ([[Alt+X]]) untuk mendapatkan semula bentuk tepat yang licin, kumpulkannya dengan lubang, jalankan {{ui:editor.tool.chamfer}} atau {{ui:editor.tool.fillet}} pada bibir bukaan, kemudian gunakan {{ui:inspector.surfaceTexture}} semula pada penghujung (biarkan {{ui:inspector.surfaceInside}} dimatikan atau gunakan {{ui:inspector.surfaceFacesPick}} supaya hanya dinding luar mendapat corak). Pada mesh STL yang diimport, letakkan {{ui:shape.cylinder}} sebagai lubang selari dengan permukaan atas bukaan pada ketinggian chamfer, hidupkan {{ui:inspector.keepProportions}} di bawah {{ui:inspector.taper}}, jadikan {{ui:prop.topWidth}} lebih lebar daripada {{ui:prop.bottomWidth}} sebanyak dua kali saiz chamfer, dan kumpulkan untuk memotong serongan 45° terus ke dalam mesh.
+
+Lagi: [Tekstur permukaan](chapter:shapes#tekstur-permukaan) dan [Membuat chamfer dan fillet pada tepi](chapter:edges-and-hollowing#chamfering-and-filleting-edges)
+
 ## Kumpulan, lubang dan saiz
 
 ### Mengapa lubang menjadi bujur apabila saya meregangkan kumpulan?

@@ -308,6 +308,12 @@ STL, OBJ, 3MF 파일은 삼각형 정보만 담고 있으며, 모서리 도구�
 
 자세히: [패턴: 행과 원형](chapter:select-and-arrange#patterns-row-and-circle)
 
+### 표면 텍스처가 있거나 메시가 조밀한 바디의 구멍 가장자리를 모따기하거나 둥글게 하려면?
+
+{{ui:inspector.surfaceTexture}}를 적용하면 형상이 {{ui:editor.tool.chamfer}} 및 {{ui:editor.tool.fillet}}의 4,000개 삼각형 한도를 넘는 조밀한 메시로 바뀌며, {{ui:editor.tool.simplify}}로 4,000개 이하로 줄이면 세밀한 홈이나 패턴이 망가집니다. 대신 텍스처를 가장 마지막에 적용하세요. 그룹을 해제하고 {{ui:inspector.surfaceRemove}}([[Alt+X]])로 매끄러운 정밀 형상을 되돌린 뒤 구멍과 먼저 그룹화하여 가장자리에 {{ui:editor.tool.chamfer}} 또는 {{ui:editor.tool.fillet}}를 적용하고, 마지막에 {{ui:inspector.surfaceTexture}}를 다시 입히면 됩니다({{ui:inspector.surfaceInside}}를 끄거나 {{ui:inspector.surfaceFacesPick}}로 외벽만 선택). 가져온 STL 메시라면 구멍으로 설정한 {{ui:shape.cylinder}}를 개구부 윗면에 맞춰 모따기 높이로 놓고, {{ui:inspector.taper}}에서 {{ui:inspector.keepProportions}}를 켠 다음 {{ui:prop.topWidth}}를 {{ui:prop.bottomWidth}}보다 모따기 값의 두 배만큼 크게 해 그룹화하면 메시에 45° 모따기를 바로 깎아낼 수 있습니다.
+
+자세히 보기: [표면 텍스처](chapter:shapes#a-surface-texture) 및 [모서리 모따기와 모깎기](chapter:edges-and-hollowing#chamfering-and-filleting-edges)
+
 ## 그룹, 구멍 및 크기
 
 ### 그룹을 늘리면 구멍이 타원형이 되는 이유는 무엇인가요?

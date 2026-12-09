@@ -308,6 +308,12 @@ Et cirkelmønster drejer kopierne rundt om et centrum, og delens afstand til cen
 
 Mere: [Mønstre: række og cirkel](chapter:select-and-arrange#m-nstre-r-kke-og-cirkel)
 
+### Hvordan faser eller afrunder jeg åbninger på et emne med overfladestruktur eller et tæt mesh?
+
+{{ui:inspector.surfaceTexture}} gør en form til et tæt trekantsnet over grænsen på 4.000 trekanter i {{ui:editor.tool.chamfer}} og {{ui:editor.tool.fillet}}, og {{ui:editor.tool.simplify}} ned til 4.000 trekanter ville ødelægge fine riller eller mønstre. Læg i stedet strukturen på til sidst: ophæv grupperingen, klik på {{ui:inspector.surfaceRemove}} ([[Alt+X]]) for at få den glatte eksakte form tilbage, gruppér den med hullerne, brug {{ui:editor.tool.chamfer}} eller {{ui:editor.tool.fillet}} på kanterne, og påfør {{ui:inspector.surfaceTexture}} til allersidst (lad {{ui:inspector.surfaceInside}} være slået fra, eller brug {{ui:inspector.surfaceFacesPick}}, så kun ydersiderne får mønstret). På et importeret STL-mesh kan du sætte en {{ui:shape.cylinder}} som hul flugtende med åbningen, sætte højden til fasens mål, slå {{ui:inspector.keepProportions}} til under {{ui:inspector.taper}}, gøre {{ui:prop.topWidth}} to gange fasen bredere end {{ui:prop.bottomWidth}} og gruppere for at skære en 45°-fas direkte i meshet.
+
+Mere: [Overfladestruktur](chapter:shapes#overfladestruktur) og [Fasning og runding af kanter](chapter:edges-and-hollowing#fasning-og-runding-af-kanter)
+
 ## Grupper, huller og størrelser
 
 ### Hvorfor bliver huller ovale, når jeg strækker en gruppe?

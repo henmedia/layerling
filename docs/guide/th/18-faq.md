@@ -302,6 +302,12 @@ Chrome, Edge, Firefox และ Safari ทั้งบนคอมพิวเ�
 
 เพิ่มเติม: [การแปลงเมชที่นำเข้าเป็นรูปทรงแม่นยำ](chapter:files-and-saving#making-an-imported-mesh-exact)
 
+### จะลบมุมหรือมนขอบช่องเปิดบนรูปทรงที่มีลวดลายพื้นผิวหรือเมชความละเอียดสูงได้อย่างไร?
+
+{{ui:inspector.surfaceTexture}} จะแปลงรูปทรงเป็นเมชสามเหลี่ยมหนาแน่นเกินขีดจำกัด 4,000 สามเหลี่ยมของ {{ui:editor.tool.chamfer}} และ {{ui:editor.tool.fillet}} และการใช้ {{ui:editor.tool.simplify}} ลดลงเหลือ 4,000 สามเหลี่ยมจะทำให้ร่องหรือลวดลายละเอียดเสียหาย ให้ใส่ลวดลายเป็นขั้นตอนสุดท้ายแทน: แยกกลุ่ม คลิก {{ui:inspector.surfaceRemove}} ([[Alt+X]]) เพื่อนำรูปทรงแม่นยำผิวเรียบกลับมา รวมกลุ่มกับรูเจาะ ใช้ {{ui:editor.tool.chamfer}} หรือ {{ui:editor.tool.fillet}} ที่ขอบช่องเปิด แล้วค่อยใช้ {{ui:inspector.surfaceTexture}} อีกครั้งในตอนท้าย (ปิด {{ui:inspector.surfaceInside}} ไว้ หรือใช้ {{ui:inspector.surfaceFacesPick}} เพื่อเลือกลวดลายเฉพาะผนังด้านนอก) สำหรับเมช STL ที่นำเข้า ให้วาง {{ui:shape.cylinder}} เป็นรูเจาะเสมอขอบบนของช่องเปิดโดยตั้งความสูงเท่าขนาดลบมุม เปิด {{ui:inspector.keepProportions}} ใต้ {{ui:inspector.taper}} ตั้งค่า {{ui:prop.topWidth}} ให้กว้างกว่า {{ui:prop.bottomWidth}} เป็นสองเท่าของขนาดลบมุม แล้วรวมกลุ่มเพื่อตัดมุมเอียง 45° ลงในเมชโดยตรง
+
+เพิ่มเติม: [ลวดลายพื้นผิว](chapter:shapes#a-surface-texture) และ [การลบมุมและการมนขอบ](chapter:edges-and-hollowing#chamfering-and-filleting-edges)
+
 ## กลุ่ม รูเจาะ และขนาด
 
 ### ทำไมรูเจาะถึงกลายเป็นวงรีเมื่อฉันยืดกลุ่ม

@@ -302,6 +302,12 @@ STL, OBJ und 3MF bringen nur Dreiecke mit, und die Kantenwerkzeuge arbeiten an N
 
 Mehr dazu: [Ein importiertes Netz exakt machen](chapter:dateien-und-speichern#ein-importiertes-netz-exakt-machen)
 
+### Wie fase oder runde ich Öffnungen an einem Körper mit Oberfläche oder dichtem Netz?
+
+{{ui:inspector.surfaceTexture}} verwandelt eine Form in ein dichtes Dreiecksnetz oberhalb der 4.000-Dreiecke-Grenze von {{ui:editor.tool.chamfer}} und {{ui:editor.tool.fillet}}, und {{ui:editor.tool.simplify}} bis unter 4.000 Dreiecke würde feine Rillen oder Muster zerstören. Bringe die Oberfläche stattdessen ganz zum Schluss auf: Gruppierung aufheben, mit {{ui:inspector.surfaceRemove}} ([[Alt+X]]) die glatte exakte Form zurückholen, sie mit den Aussparungen gruppieren, die Ränder mit {{ui:editor.tool.chamfer}} oder {{ui:editor.tool.fillet}} bearbeiten und erst am Ende {{ui:inspector.surfaceTexture}} wieder aufbringen ({{ui:inspector.surfaceInside}} auslassen oder mit {{ui:inspector.surfaceFacesPick}} nur die Außenwände wählen). Bei einem importierten STL-Netz setzt du einen {{ui:shape.cylinder}} als Aussparung bündig in die Öffnung, gibst ihm die Fasenhöhe, schaltest unter {{ui:inspector.taper}} {{ui:inspector.keepProportions}} ein, machst {{ui:prop.topWidth}} um die doppelte Fase größer als {{ui:prop.bottomWidth}} und gruppierst – das schneidet eine saubere 45°-Fase direkt ins Netz.
+
+Mehr dazu: [Eine Oberfläche aufbringen](chapter:formen#eine-oberflaeche-aufbringen) und [Kanten fasen und verrunden](chapter:kanten-und-aushoehlen#kanten-fasen-und-verrunden)
+
 ## Gruppen, Löcher und Maße
 
 ### Warum werden Löcher oval, wenn ich eine Gruppe in die Länge ziehe?

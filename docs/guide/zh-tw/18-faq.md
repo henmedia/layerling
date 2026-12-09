@@ -308,6 +308,12 @@ STL、OBJ 和 3MF 只帶來三角形，而邊緣工具只能處理最多 4,000 �
 
 更多： [陣列：直線與圓周](chapter:select-and-arrange#patterns-row-and-circle)
 
+### 如何為帶有表面紋理或高密度網格的實體上的開口做倒角或圓角？
+
+{{ui:inspector.surfaceTexture}} 會將形狀變成超過 {{ui:editor.tool.chamfer}} 與 {{ui:editor.tool.fillet}} 4,000 個三角形上限的密集網格，而用 {{ui:editor.tool.simplify}} 減到 4,000 個三角形又會破壞精細凹槽或紋樣。請改為最後再加紋理：先取消群組，點擊 {{ui:inspector.surfaceRemove}}（[[Alt+X]]）恢復光滑的精確實體，將其與孔群組後對開口邊緣執行 {{ui:editor.tool.chamfer}} 或 {{ui:editor.tool.fillet}}，最後再重新套用 {{ui:inspector.surfaceTexture}}（關閉 {{ui:inspector.surfaceInside}}，或用 {{ui:inspector.surfaceFacesPick}} 僅選擇外壁）。對於匯入的 STL 網格，可將設為孔的 {{ui:shape.cylinder}} 與開口頂面齊平放置並將高度設為倒角尺寸，在 {{ui:inspector.taper}} 下開啟 {{ui:inspector.keepProportions}}，讓 {{ui:prop.topWidth}} 比 {{ui:prop.bottomWidth}} 大兩倍倒角值後再群組，即可直接在網格上切出 45° 倒角。
+
+更多：[表面紋理](chapter:shapes#a-surface-texture)和[為邊做倒角與圓角](chapter:edges-and-hollowing#chamfering-and-filleting-edges)
+
 ## 群組、孔與尺寸
 
 ### 為什麼拉長群組時孔會變成橢圓？

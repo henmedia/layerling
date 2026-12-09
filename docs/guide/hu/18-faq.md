@@ -308,6 +308,12 @@ A körminta a másolatokat egy középpont körül forgatja, és a darab távols
 
 Továbbiak: [Ismétlés: sor és kör](chapter:select-and-arrange#ismetles-sor-es-koer)
 
+### Hogyan törhetem le vagy kerekíthetem le a nyílások peremét felületi textúrájú vagy sűrű hálójú testen?
+
+A {{ui:inspector.surfaceTexture}} sűrű háromszöghálóvá alakítja az alakzatot a {{ui:editor.tool.chamfer}} és a {{ui:editor.tool.fillet}} 4 000 háromszöges határa fölött, a {{ui:editor.tool.simplify}} 4 000 háromszögre pedig tönkretenné a finom bordákat vagy mintákat. Vigye fel inkább a textúrát utoljára: bontsa fel a csoportot, a {{ui:inspector.surfaceRemove}} ([[Alt+X]]) gombbal állítsa vissza a sima pontos alakzatot, csoportosítsa a furatokkal, alkalmazza a peremekre a {{ui:editor.tool.chamfer}} vagy {{ui:editor.tool.fillet}} eszközt, majd a legvégén tegye vissza a {{ui:inspector.surfaceTexture}} mintát (hagyja kikapcsolva a {{ui:inspector.surfaceInside}} opciót, vagy a {{ui:inspector.surfaceFacesPick}} segítségével csak a külső falakat válassza ki). Importált STL-hálón helyezzen egy furatnak állított {{ui:shape.cylinder}} elemet a nyílás tetejével egy síkba a letörés magasságával, a {{ui:inspector.taper}} alatt kapcsolja be a {{ui:inspector.keepProportions}} lehetőséget, állítsa a {{ui:prop.topWidth}} értékét a letörés kétszeresével nagyobbra a {{ui:prop.bottomWidth}} értékénél, és csoportosítson a 45°-os élletörés közvetlen kivágásához.
+
+Bővebben: [Felületi textúra](chapter:shapes#felueleti-textura) és [Élek letörése és lekerekítése](chapter:edges-and-hollowing#elek-letoerese-es-lekerekitese)
+
 ## Csoportok, lyukak és méretek
 
 ### Miért lesznek oválisak a lyukak, amikor megnyújtok egy csoportot?

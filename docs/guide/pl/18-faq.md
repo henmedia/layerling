@@ -308,6 +308,12 @@ Szyk kołowy obraca kopie wokół środka, a odległość elementu od tego środ
 
 Więcej: [Szyki: rząd i okrąg](chapter:select-and-arrange#szyki-rzad-i-okrag)
 
+### Jak sfazować lub zaokrąglić otwory w bryle z teksturą powierzchni lub gęstą siatką?
+
+{{ui:inspector.surfaceTexture}} zamienia kształt w gęstą siatkę trójkątów powyżej limitu 4000 trójkątów narzędzi {{ui:editor.tool.chamfer}} i {{ui:editor.tool.fillet}}, a uproszczenie przez {{ui:editor.tool.simplify}} do 4000 trójkątów zniszczyłoby drobne rowki lub wzory. Nałóż teksturę dopiero na końcu: rozgrupuj, kliknij {{ui:inspector.surfaceRemove}} ([[Alt+X]]), aby odzyskać gładką dokładną bryłę, zgrupuj ją z otworami, użyj {{ui:editor.tool.chamfer}} lub {{ui:editor.tool.fillet}} na krawędziach i dopiero na sam koniec ponownie zastosuj {{ui:inspector.surfaceTexture}} (zostaw {{ui:inspector.surfaceInside}} wyłączone lub przez {{ui:inspector.surfaceFacesPick}} wskaż tylko ścianki zewnętrzne). Na zaimportowanej siatce STL ustaw {{ui:shape.cylinder}} jako otwór równo z górą otworu o wysokości fazy, pod {{ui:inspector.taper}} włącz {{ui:inspector.keepProportions}}, ustaw {{ui:prop.topWidth}} większe od {{ui:prop.bottomWidth}} o podwójną fazę i zgrupuj, aby wyciąć fazę 45° bezpośrednio w siatce.
+
+Więcej: [Tekstura powierzchni](chapter:shapes#tekstura-powierzchni) i [Fazowanie i zaokrąglanie krawędzi](chapter:edges-and-hollowing#fazowanie-i-zaokraglanie-krawedzi)
+
 ## Grupy, otwory i wymiary
 
 ### Dlaczego otwory robią się owalne, gdy rozciągam grupę?

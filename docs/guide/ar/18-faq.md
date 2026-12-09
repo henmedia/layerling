@@ -308,6 +308,12 @@ Chrome وEdge وFirefox وSafari، على كمبيوتر أو جهاز لوحي 
 
 المزيد: [الأنماط: صف ودائرة](chapter:select-and-arrange#patterns-row-and-circle)
 
+### كيف أشطف أو أنعّم حواف الفتحات في مجسم ذي نسيج سطح أو شبكة كثيفة؟
+
+يحوّل {{ui:inspector.surfaceTexture}} الشكل إلى شبكة مثلثات كثيفة تتجاوز حد 4,000 مثلث لأداتي {{ui:editor.tool.chamfer}} و{{ui:editor.tool.fillet}}، وتقليل الشبكة عبر {{ui:editor.tool.simplify}} إلى 4,000 مثلث سيتلف الأخاديد والنقوش الدقيقة. طبّق النسيج في الخطوة الأخيرة بدلًا من ذلك: فكّ التجميع، وانقر {{ui:inspector.surfaceRemove}} ([[Alt+X]]) لاستعادة الشكل الدقيق الأملس، ثم اجمعه مع الثقوب وطبّق {{ui:editor.tool.chamfer}} أو {{ui:editor.tool.fillet}} على الحواف، وأعد تطبيق {{ui:inspector.surfaceTexture}} في النهاية (اترك {{ui:inspector.surfaceInside}} متوقفًا أو استخدم {{ui:inspector.surfaceFacesPick}} لقصر النقش على الجدران الخارجية). أما في شبكة STL مستوردة، فضَع {{ui:shape.cylinder}} كثقب بمحاذاة سطح الفتحة بارتفاع يساوي مقدار الشطف، وفعّل {{ui:inspector.keepProportions}} تحت {{ui:inspector.taper}} واجعل {{ui:prop.topWidth}} أكبر من {{ui:prop.bottomWidth}} بضعف الشطف ثم اجمعهما لقطع شطف بزاوية 45° مباشرةً في الشبكة.
+
+للمزيد: [نسيج السطح](chapter:shapes#a-surface-texture) و[شطف الحواف وتنعيمها](chapter:edges-and-hollowing#chamfering-and-filleting-edges)
+
 ## المجموعات والثقوب والمقاسات
 
 ### لماذا تصبح الثقوب بيضاوية عندما أمطّ مجموعة؟

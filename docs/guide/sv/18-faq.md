@@ -308,6 +308,12 @@ Ett cirkelmönster vrider kopiorna runt en mittpunkt, och delens avstånd till m
 
 Mer: [Mönster: rad och cirkel](chapter:select-and-arrange#moenster-rad-och-cirkel)
 
+### Hur fasar eller avrundar jag öppningar på en kropp med ytstruktur eller ett tätt nät?
+
+{{ui:inspector.surfaceTexture}} gör om en form till ett tätt triangelnät över gränsen på 4 000 trianglar för {{ui:editor.tool.chamfer}} och {{ui:editor.tool.fillet}}, och {{ui:editor.tool.simplify}} ner till 4 000 trianglar skulle förstöra fina räfflor eller mönster. Lägg i stället på strukturen sist: dela upp gruppen, klicka på {{ui:inspector.surfaceRemove}} ([[Alt+X]]) för att få tillbaka den släta exakta formen, gruppera den med hålen, kör {{ui:editor.tool.chamfer}} eller {{ui:editor.tool.fillet}} på kanterna och lägg på {{ui:inspector.surfaceTexture}} igen på slutet (lämna {{ui:inspector.surfaceInside}} av eller välj bara ytterväggarna med {{ui:inspector.surfaceFacesPick}}). På ett importerat STL-nät sätter du en {{ui:shape.cylinder}} som hål i liv med öppningen med fasens höjd, slår på {{ui:inspector.keepProportions}} under {{ui:inspector.taper}}, gör {{ui:prop.topWidth}} dubbelt så mycket bredare än {{ui:prop.bottomWidth}} som fasen och grupperar för att skära en 45°-fas direkt i nätet.
+
+Mer: [En ytstruktur](chapter:shapes#en-ytstruktur) och [Fasa och avrunda kanter](chapter:edges-and-hollowing#fasa-och-avrunda-kanter)
+
 ## Grupper, hål och storlekar
 
 ### Varför blir hål ovala när jag sträcker ut en grupp?

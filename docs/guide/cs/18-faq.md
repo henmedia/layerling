@@ -308,6 +308,12 @@ Kruhový vzor otáčí kopie kolem středu a vzdálenost dílu od tohoto středu
 
 Více: [Opakování v řadě a po kružnici](chapter:select-and-arrange#opakovani-v-rade-a-po-kruznici)
 
+### Jak zkosím nebo zaoblím otvory na tělese s povrchovou texturou nebo hustou sítí?
+
+{{ui:inspector.surfaceTexture}} promění tvar v hustou trojúhelníkovou síť nad hranicí 4 000 trojúhelníků nástrojů {{ui:editor.tool.chamfer}} a {{ui:editor.tool.fillet}} a {{ui:editor.tool.simplify}} pod 4 000 trojúhelníků by zničilo jemné drážky či vzory. Naneste proto texturu až nakonec: zrušte sloučení, kliknutím na {{ui:inspector.surfaceRemove}} ([[Alt+X]]) vraťte hladký přesný tvar, slučte jej s otvory, upravte okraje pomocí {{ui:editor.tool.chamfer}} nebo {{ui:editor.tool.fillet}} a teprve na závěr znovu použijte {{ui:inspector.surfaceTexture}} (nechte {{ui:inspector.surfaceInside}} vypnuté nebo přes {{ui:inspector.surfaceFacesPick}} vyberte jen vnější stěny). U importované sítě STL vložte {{ui:shape.cylinder}} jako díru zarovnanou s ústím otvoru, nastavte výšku na velikost zkosení, pod {{ui:inspector.taper}} zapněte {{ui:inspector.keepProportions}}, zvětšete {{ui:prop.topWidth}} oproti {{ui:prop.bottomWidth}} o dvojnásobek zkosení a slučte – tím vyříznete čisté 45° zkosení přímo do sítě.
+
+Více: [Povrchová textura](chapter:shapes#povrchova-textura) a [Zkosení a zaoblení hran](chapter:edges-and-hollowing#zkoseni-a-zaobleni-hran)
+
 ## Sloučení, otvory a rozměry
 
 ### Proč se z otvorů stanou ovály, když natáhnu sloučení?

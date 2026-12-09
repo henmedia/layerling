@@ -308,6 +308,12 @@ Um padrão circular roda as cópias em torno de um centro, e a distância da pe�
 
 Mais informações: [Padrões: fileira e círculo](chapter:select-and-arrange#patterns-row-and-circle)
 
+### Como chanfrar ou arredondar aberturas num corpo com textura de superfície ou malha densa?
+
+{{ui:inspector.surfaceTexture}} transforma a forma numa malha densa acima do limite de 4.000 triângulos de {{ui:editor.tool.chamfer}} e {{ui:editor.tool.fillet}}, e reduzir até 4.000 triângulos com {{ui:editor.tool.simplify}} estragaria as caneluras ou padrões finos. Aplica antes a textura no fim: desagrupa, clica em {{ui:inspector.surfaceRemove}} ([[Alt+X]]) para recuperar a forma exata lisa, agrupa-a com os furos, usa {{ui:editor.tool.chamfer}} ou {{ui:editor.tool.fillet}} nos rebordos e volta a aplicar {{ui:inspector.surfaceTexture}} como último passo (deixa {{ui:inspector.surfaceInside}} desligado ou usa {{ui:inspector.surfaceFacesPick}} para limitar o padrão às paredes exteriores). Numa malha STL importada, coloca um {{ui:shape.cylinder}} como furo faceado com o topo da abertura e com a altura do chanfro, ativa {{ui:inspector.keepProportions}} em {{ui:inspector.taper}}, torna {{ui:prop.topWidth}} maior do que {{ui:prop.bottomWidth}} no dobro do chanfro e agrupa para cortar um chanfro de 45° diretamente na malha.
+
+Mais informações: [Uma textura de superfície](chapter:shapes#uma-textura-de-superficie) e [Chanfrar e arredondar arestas](chapter:edges-and-hollowing#chamfering-and-filleting-edges)
+
 ## Grupos, furos e medidas
 
 ### Porque é que os furos ficam ovais quando estico um grupo?

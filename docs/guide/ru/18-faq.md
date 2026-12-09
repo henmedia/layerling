@@ -308,6 +308,12 @@ STL, OBJ и 3MF содержат только треугольники, а ин�
 
 Подробнее: [Массивы: ряд и круг](chapter:select-and-arrange#massivy-ryad-i-krug)
 
+### Как снять фаску или скруглить края отверстий на теле с текстурой поверхности или плотной сеткой?
+
+{{ui:inspector.surfaceTexture}} превращает форму в плотную треугольную сетку свыше порога в 4 000 треугольников у {{ui:editor.tool.chamfer}} и {{ui:editor.tool.fillet}}, а упрощение через {{ui:editor.tool.simplify}} до 4 000 треугольников испортит мелкие рёбра и узоры. Наносите текстуру последним шагом: разгруппируйте, нажмите {{ui:inspector.surfaceRemove}} ([[Alt+X]]), чтобы вернуть гладкое точное тело, сгруппируйте его с отверстиями, обработайте кромки через {{ui:editor.tool.chamfer}} или {{ui:editor.tool.fillet}} и лишь в конце снова примените {{ui:inspector.surfaceTexture}} (оставьте {{ui:inspector.surfaceInside}} выключенным или выберите через {{ui:inspector.surfaceFacesPick}} только наружные стенки). На импортированной сетке STL поставьте {{ui:shape.cylinder}} как отверстие вровень с верхним краем высотой в размер фаски, включите {{ui:inspector.keepProportions}} в разделе {{ui:inspector.taper}}, сделайте {{ui:prop.topWidth}} больше {{ui:prop.bottomWidth}} на удвоенную фаску и сгруппируйте — это вырежет чистую фаску 45° прямо в сетке.
+
+Подробнее: [Текстура поверхности](chapter:shapes#tekstura-poverkhnosti) и [Фаска и скругление кромок](chapter:edges-and-hollowing#faska-i-skruglenie-kromok)
+
 ## Группы, отверстия и размеры
 
 ### Почему отверстия становятся овальными, когда я растягиваю группу?

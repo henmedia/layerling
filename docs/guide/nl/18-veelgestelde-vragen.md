@@ -308,6 +308,12 @@ Een cirkelpatroon draait de kopieën rond een middelpunt, en de afstand van het 
 
 Meer: [Patronen: rij en cirkel](chapter:selecteren-en-schikken#patronen-rij-en-cirkel)
 
+### Hoe schuin ik openingen af of rond ik ze af op een lichaam met een oppervlaktestructuur of dichte mesh?
+
+{{ui:inspector.surfaceTexture}} verandert een vorm in een dichte driehoeksmesh boven de grens van 4.000 driehoeken van {{ui:editor.tool.chamfer}} en {{ui:editor.tool.fillet}}, en {{ui:editor.tool.simplify}} terugbrengen tot 4.000 driehoeken zou fijne groeven of patronen verpesten. Breng de structuur daarom pas als laatste aan: hef de groep op, klik op {{ui:inspector.surfaceRemove}} ([[Alt+X]]) om de gladde exacte vorm terug te krijgen, groepeer die met de gaten, pas {{ui:editor.tool.chamfer}} of {{ui:editor.tool.fillet}} toe op de randen en zet {{ui:inspector.surfaceTexture}} er pas aan het einde weer op (laat {{ui:inspector.surfaceInside}} uit of kies met {{ui:inspector.surfaceFacesPick}} alleen de buitenwanden). Bij een geïmporteerde STL-mesh zet je een {{ui:shape.cylinder}} als gat gelijk met de bovenkant van de opening met de hoogte van de afschuining, schakel je onder {{ui:inspector.taper}} {{ui:inspector.keepProportions}} in, maak je {{ui:prop.topWidth}} tweemaal de afschuining breder dan {{ui:prop.bottomWidth}} en groepeer je om direct een 45°-afschuining in de mesh te snijden.
+
+Meer: [Een oppervlaktestructuur aanbrengen](chapter:vormen#een-oppervlaktestructuur-aanbrengen) en [Randen afschuinen en afronden](chapter:randen-en-uithollen#randen-afschuinen-en-afronden)
+
 ## Groepen, gaten en maten
 
 ### Waarom worden gaten ovaal als ik een groep uitrek?

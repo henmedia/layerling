@@ -308,6 +308,12 @@ Un modèle circulaire fait tourner les copies autour d'un centre, et la distance
 
 Plus : [Modèles : rangée et cercle](chapter:select-and-arrange#modeles-rangee-et-cercle)
 
+### Comment chanfreiner ou arrondir des ouvertures sur un corps avec une texture de surface ou un maillage dense ?
+
+{{ui:inspector.surfaceTexture}} transforme une forme en un maillage dense dépassant la limite de 4 000 triangles de {{ui:editor.tool.chamfer}} et {{ui:editor.tool.fillet}}, et descendre à 4 000 triangles avec {{ui:editor.tool.simplify}} détruirait les rainures ou motifs fins. Appliquez plutôt la texture en dernier : dissociez, cliquez sur {{ui:inspector.surfaceRemove}} ([[Alt+X]]) pour retrouver la forme exacte lisse, groupez-la avec les trous, appliquez {{ui:editor.tool.chamfer}} ou {{ui:editor.tool.fillet}} sur les bords, puis remettez {{ui:inspector.surfaceTexture}} à la fin (laissez {{ui:inspector.surfaceInside}} désactivé ou utilisez {{ui:inspector.surfaceFacesPick}} pour ne texturer que les parois extérieures). Sur un maillage STL importé, placez un {{ui:shape.cylinder}} en trou au ras de l'ouverture avec la hauteur du chanfrein, activez {{ui:inspector.keepProportions}} sous {{ui:inspector.taper}}, rendez {{ui:prop.topWidth}} plus large que {{ui:prop.bottomWidth}} de deux fois le chanfrein et groupez pour tailler un chanfrein à 45° directement dans le maillage.
+
+Pour en savoir plus : [Une texture de surface](chapter:shapes#une-texture-de-surface) et [Chanfreinage et congés des bords](chapter:edges-and-hollowing#chanfreinage-et-conges-des-bords)
+
 ## Groupes, trous et dimensions
 
 ### Pourquoi les trous deviennent-ils ovales quand j'étire un groupe ?

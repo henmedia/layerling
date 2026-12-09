@@ -308,6 +308,12 @@ STL、OBJ 和 3MF 只带来三角形，而边缘工具只能处理最多 4,000 �
 
 更多： [阵列：直线与圆周](chapter:select-and-arrange#patterns-row-and-circle)
 
+### 如何为带有表面纹理或高密度网格的实体上的开口做倒角或圆角？
+
+{{ui:inspector.surfaceTexture}} 会将形状变成超过 {{ui:editor.tool.chamfer}} 与 {{ui:editor.tool.fillet}} 4,000 个三角形上限的密集网格，而用 {{ui:editor.tool.simplify}} 减到 4,000 个三角形又会破坏精细凹槽或纹样。请改为最后再加纹理：先取消组合，点击 {{ui:inspector.surfaceRemove}}（[[Alt+X]]）恢复光滑的精确实体，将其与孔组合后对开口边缘执行 {{ui:editor.tool.chamfer}} 或 {{ui:editor.tool.fillet}}，最后再重新应用 {{ui:inspector.surfaceTexture}}（关闭 {{ui:inspector.surfaceInside}}，或用 {{ui:inspector.surfaceFacesPick}} 仅选择外壁）。对于导入的 STL 网格，可将设为孔的 {{ui:shape.cylinder}} 与开口顶面齐平放置并将高度设为倒角尺寸，在 {{ui:inspector.taper}} 下开启 {{ui:inspector.keepProportions}}，让 {{ui:prop.topWidth}} 比 {{ui:prop.bottomWidth}} 大两倍倒角值后再组合，即可直接在网格上切出 45° 倒角。
+
+更多：[表面纹理](chapter:shapes#a-surface-texture)和[为边做倒角与圆角](chapter:edges-and-hollowing#chamfering-and-filleting-edges)
+
 ## 分组、孔与尺寸
 
 ### 为什么拉伸分组时孔会变成椭圆？

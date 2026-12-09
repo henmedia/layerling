@@ -308,6 +308,12 @@ Ympyräkuvio kääntää kopioita keskipisteen ympäri, ja kappaleen etäisyys k
 
 Lisää: [Kuviot: rivi ja ympyrä](chapter:select-and-arrange#kuviot-rivi-ja-ympyrae)
 
+### Miten viistän tai pyöristän aukkojen reunat kappaleessa, jossa on pintakuviointi tai tiheä verkko?
+
+{{ui:inspector.surfaceTexture}} muuttaa muodon tiheäksi kolmioverkoksi yli työkalujen {{ui:editor.tool.chamfer}} ja {{ui:editor.tool.fillet}} 4 000 kolmion rajan, ja {{ui:editor.tool.simplify}} 4 000 kolmioon pilaisi hienot urat tai kuviot. Lisää pintakuviointi sen sijaan vasta viimeisenä: pura ryhmä, palauta sileä tarkka muoto napsauttamalla {{ui:inspector.surfaceRemove}} ([[Alt+X]]), ryhmittele se reikien kanssa, viistä tai pyöristä reunat työkaluilla {{ui:editor.tool.chamfer}} tai {{ui:editor.tool.fillet}} ja lisää {{ui:inspector.surfaceTexture}} lopuksi (jätä {{ui:inspector.surfaceInside}} pois päältä tai valitse {{ui:inspector.surfaceFacesPick}} -toiminnolla vain ulkoseinät). Tuodussa STL-verkossa aseta {{ui:shape.cylinder}} reikänä aukon yläpinnan tasalle viisteen korkuisena, kytke {{ui:inspector.taper}} -kohdasta {{ui:inspector.keepProportions}} päälle, aseta {{ui:prop.topWidth}} kahta viistettä leveämmäksi kuin {{ui:prop.bottomWidth}} ja ryhmittele leikataksesi 45° viisteen suoraan verkkoon.
+
+Lisätietoja: [Pintakuviointi](chapter:shapes#pintakuviointi) ja [Särmien viistäminen ja pyöristäminen](chapter:edges-and-hollowing#chamfering-and-filleting-edges)
+
 ## Ryhmät, reiät ja mitat
 
 ### Miksi reiät venyvät soikeiksi, kun venytän ryhmää?

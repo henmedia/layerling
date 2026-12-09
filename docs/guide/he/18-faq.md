@@ -308,6 +308,12 @@ STL, OBJ ו-3MF מביאים רק משולשים, וכלי הקצוות עובד
 
 עוד: [דגמים חוזרים: שורה ומעגל](chapter:select-and-arrange#patterns-row-and-circle)
 
+### איך יוצרים שיפוע או עיגול בפתחים של גוף עם מרקם משטח או רשת צפופה?
+
+{{ui:inspector.surfaceTexture}} הופך צורה לרשת משולשים צפופה מעבר למגבלת 4,000 המשולשים של {{ui:editor.tool.chamfer}} ו-{{ui:editor.tool.fillet}}, ושימוש ב-{{ui:editor.tool.simplify}} עד 4,000 משולשים יהרוס חריצים או דוגמאות עדינות. החילו את המרקם בסוף במקום זאת: בטלו קיבוץ, לחצו על {{ui:inspector.surfaceRemove}} ([[Alt+X]]) כדי להחזיר את הצורה המדויקת החלקה, קבצו אותה עם החורים, הפעילו {{ui:editor.tool.chamfer}} או {{ui:editor.tool.fillet}} על שפות הפתחים והחילו שוב את {{ui:inspector.surfaceTexture}} בשלב האחרון (השאירו את {{ui:inspector.surfaceInside}} כבוי או השתמשו ב-{{ui:inspector.surfaceFacesPick}} כדי שהדוגמה תופיע רק על הדפנות החיצוניות). ברשת STL מיובאת הציבו {{ui:shape.cylinder}} כחור בגובה פני הפתח ובעומק השיפוע הרצוי, הפעילו את {{ui:inspector.keepProportions}} תחת {{ui:inspector.taper}}, הגדילו את {{ui:prop.topWidth}} ביחס ל-{{ui:prop.bottomWidth}} בשיעור כפול מהשיפוע וקבצו כדי לחתוך שיפוע של 45° ישירות ברשת.
+
+עוד: [מרקם משטח](chapter:shapes#a-surface-texture) ו-[שיפוע ועיגול של קצוות](chapter:edges-and-hollowing#chamfering-and-filleting-edges)
+
 ## קבוצות, חורים וגדלים
 
 ### למה חורים הופכים לאליפטיים כשאני מותח קבוצה?

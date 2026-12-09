@@ -302,6 +302,12 @@ STL, OBJ and 3MF bring only triangles, and the edge tools work on meshes of up t
 
 More: [Making an imported mesh exact](chapter:files-and-saving#making-an-imported-mesh-exact)
 
+### How do I chamfer or round openings on a body with a surface texture or a dense mesh?
+
+{{ui:inspector.surfaceTexture}} turns a shape into a dense triangle mesh above the 4,000-triangle limit of {{ui:editor.tool.chamfer}} and {{ui:editor.tool.fillet}}, and {{ui:editor.tool.simplify}} down to 4,000 triangles would ruin fine grooves or patterns. Apply the texture last instead: ungroup, click {{ui:inspector.surfaceRemove}} ([[Alt+X]]) to get the plain exact shape back, group it with the holes, run {{ui:editor.tool.chamfer}} or {{ui:editor.tool.fillet}} on the rims, and put {{ui:inspector.surfaceTexture}} back on at the end (leave {{ui:inspector.surfaceInside}} off or use {{ui:inspector.surfaceFacesPick}} so only the outer walls get the pattern). On an imported STL mesh, place a {{ui:shape.cylinder}} as a hole flush with the opening, set its height to the chamfer size, switch {{ui:inspector.keepProportions}} on under {{ui:inspector.taper}}, make {{ui:prop.topWidth}} wider than {{ui:prop.bottomWidth}} by twice the chamfer, and group to cut a 45° bevel straight into the mesh.
+
+More: [A surface texture](chapter:shapes#a-surface-texture) and [Chamfering and filleting edges](chapter:edges-and-hollowing#chamfering-and-filleting-edges)
+
 ## Groups, holes and sizes
 
 ### Why do holes become oval when I stretch a group?
