@@ -1,1 +1,19 @@
-[]
+[
+  {
+    "topic": {
+      "en": "Fixes",
+      "de": "Fehlerbehebungen",
+      "ar": "إصلاحات"
+    },
+    "title": {
+      "en": "Pivot snap on fine meshes 5 times faster, bundles export as drawn",
+      "de": "Drehpunkt-Fangen auf feinen Netzen 5-mal schneller, Bündel exportieren wie gezeichnet",
+      "ar": "التقاط نقطة الدوران على الشبكات الدقيقة أسرع 5 مرات، والحِزم تُصدَّر كما تُرسم"
+    },
+    "body": {
+      "en": "Some single steps on large bodies need far less work (not layerling as a whole):\n– Shift-dragging the rotation pivot over a curved mesh of 200,000 triangles: about 5 times faster (under 1 instead of 4.6 seconds for 20 facets, measured).\n– Checking a closed mesh with 120 inner hollows: about 8 times faster (0.46 instead of 3.8 seconds, measured).\n– The first save after a large mesh was kept smaller in an old undo step: about 25 times faster (under 10 instead of 140 ms, measured).\n– Overhang figures with 200 bodies on the plate: about 3 times faster.\n\nA hole inside a bundle no longer cuts the bundle's own parts in STL, 3MF, OBJ, SVG and the 2D drawing. Swap sides keeps the split plane in place after a tilt, a stretched body keeps its links and folder, and vase accessories follow a turned or mirrored vase. SVG files with style classes or clip paths import as they look, and a 3MF or OBJ with an empty marker part still opens. \"One file per plate\" stops on a failed plate instead of saving a partial ZIP. The History view closes every open tool window, and Esc in a toolbar group or the backup note no longer drops the tool behind it.",
+      "de": "Einzelne Arbeitsschritte bei großen Körpern brauchen deutlich weniger Rechenarbeit (nicht layerling insgesamt):\n– Drehpunkt mit Umschalt über ein gekrümmtes Netz mit 200.000 Dreiecken ziehen: etwa 5-mal schneller (unter 1 statt 4,6 Sekunden für 20 Facetten, gemessen).\n– Prüfung eines geschlossenen Netzes mit 120 inneren Hohlräumen: etwa 8-mal schneller (0,46 statt 3,8 Sekunden, gemessen).\n– Erstes Speichern, nachdem ein großes Netz in einem alten Rückgängig-Schritt verkleinert abgelegt wurde: etwa 25-mal schneller (unter 10 statt 140 ms, gemessen).\n– Überhangwerte mit 200 Körpern auf der Platte: etwa 3-mal schneller.\n\nEin Loch in einem Bündel schneidet beim Export in STL, 3MF, OBJ, SVG und der 2D-Zeichnung nicht mehr die eigenen Teile des Bündels. Seiten tauschen lässt die Schnittebene nach dem Kippen an ihrem Platz, ein gestreckter Körper behält Verknüpfungen und Ordner, und Vasen-Zubehör folgt einer gedrehten oder gespiegelten Vase. SVG-Dateien mit Stilklassen oder Schnittpfaden werden so übernommen, wie sie aussehen, und eine 3MF oder OBJ mit leerem Markierungsteil lässt sich trotzdem öffnen. „Eine Datei pro Platte“ bricht bei einer fehlerhaften Platte ab, statt ein unvollständiges ZIP zu speichern. Die Verlaufsansicht schließt alle offenen Werkzeugfenster, und Esc in einer Werkzeuggruppe oder im Sicherungshinweis legt das Werkzeug dahinter nicht mehr ab.",
+      "ar": "بعض الخطوات المنفردة على الأجسام الكبيرة صارت تحتاج إلى عمل أقل بكثير (وليس layerling ككل):\n– سحب نقطة الدوران مع Shift فوق شبكة منحنية من 200,000 مثلث: أسرع بنحو 5 مرات (أقل من ثانية بدلًا من 4.6 ثانية لعشرين وجهًا، مقاسة).\n– فحص شبكة مغلقة فيها 120 تجويفًا داخليًا: أسرع بنحو 8 مرات (0.46 بدلًا من 3.8 ثانية، مقاسة).\n– أول حفظ بعد أن حُفظت شبكة كبيرة مصغّرة في خطوة تراجع قديمة: أسرع بنحو 25 مرة (أقل من 10 بدلًا من 140 ملّي ثانية، مقاسة).\n– قيم البروز مع 200 جسم على اللوح: أسرع بنحو 3 مرات.\n\nلم يعد الثقب داخل الحزمة يقطع أجزاء الحزمة نفسها عند التصدير إلى STL و3MF وOBJ وSVG والرسم ثنائي الأبعاد. يُبقي تبديل الجانبين مستوى القطع في مكانه بعد الإمالة، ويحتفظ الجسم الممدود بروابطه ومجلده، وتتبع ملحقات المزهرية المزهريةَ المدوّرة أو المعكوسة. تُستورد ملفات SVG ذات فئات الأنماط أو مسارات القص كما تبدو، ويُفتح ملف 3MF أو OBJ فيه جزء علامة فارغ. يتوقف «ملف لكل لوح» عند لوح فاشل بدلًا من حفظ ملف ZIP ناقص. يغلق عرض السجل كل نوافذ الأدوات المفتوحة، ولم يعد Esc في مجموعة أدوات أو في ملاحظة النسخ الاحتياطي يُسقط الأداة التي خلفه."
+    }
+  }
+]
