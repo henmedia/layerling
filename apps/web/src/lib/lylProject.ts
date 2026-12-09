@@ -2624,6 +2624,17 @@ function validateShapeDefinition(definition: Record<string, unknown>, label: str
   if (kind === "bentTube" || parametricKind === "bentTube") {
     validateBentTubeDefinition(definition, label);
   }
+  if (kind === "tube" || kind === "ring" || parametricKind === "tube" || parametricKind === "ring") {
+    if (definition.bentTubeProfile !== undefined && !BENT_TUBE_PROFILE_VALUES.has(definition.bentTubeProfile as string)) {
+      throw new Error(`${label}.bentTubeProfile is invalid`);
+    }
+    if (definition.bentTubeInnerProfile !== undefined && definition.bentTubeInnerProfile !== "none" && !BENT_TUBE_PROFILE_VALUES.has(definition.bentTubeInnerProfile as string)) {
+      throw new Error(`${label}.bentTubeInnerProfile is invalid`);
+    }
+    if (definition.washer !== undefined && typeof definition.washer !== "boolean") {
+      throw new Error(`${label}.washer must be true or false`);
+    }
+  }
   if (kind === "port" && definition.portProfile !== undefined && !PORT_PROFILES.includes(definition.portProfile as PortProfile)) {
     throw new Error(`${label}.portProfile is not supported`);
   }

@@ -3781,6 +3781,7 @@ export const MESSAGES_CS: Record<MessageKey, string> = {
   "shape.countersink": "Kuželové zahloubení",
   "shape.doubleCountersink": "Oboustranné kuželové zahloubení",
   "shape.finishingWasher": "Ozdobná podložka",
+  "shape.washer": "Podložka",
   "prop.finishingWasherSizeHint": "Nastaví otvor, sedlo a velikost podložky pod zápustný šroub této velikosti: průchozí otvor podle ISO 273, střední, sedlo jako zahloubení podle ISO 15065 s 90°.",
   "prop.finishingWasherSeatDepth": "Hloubka sedla",
   "shape.thread": "Závit",

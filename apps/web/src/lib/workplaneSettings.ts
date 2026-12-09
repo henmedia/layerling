@@ -512,7 +512,18 @@ export function normalizeShapeCustomizations(value: unknown, fallback: ShapeCust
       entry.curvedConeBend = optionalShapeNumber(source.curvedConeBend, fallbackEntry?.curvedConeBend, -1, 1);
     }
     if (kind === "tube" || kind === "ring") {
-      entry.bevel = optionalShapeNumber(source.bevel, fallbackEntry?.bevel, 0.5, 20);
+      entry.bevel = optionalShapeNumber(source.bevel, fallbackEntry?.bevel, 0.2, 250);
+      const profiles = ["round", "square", "hexagon", "octagon"];
+      entry.bentTubeProfile = source.bentTubeProfile === undefined
+        ? fallbackEntry?.bentTubeProfile
+        : profiles.includes(source.bentTubeProfile)
+          ? source.bentTubeProfile
+          : fallbackEntry?.bentTubeProfile;
+      entry.bentTubeInnerProfile = source.bentTubeInnerProfile === undefined
+        ? fallbackEntry?.bentTubeInnerProfile
+        : source.bentTubeInnerProfile === "none" || profiles.includes(source.bentTubeInnerProfile)
+          ? source.bentTubeInnerProfile
+          : fallbackEntry?.bentTubeInnerProfile;
     }
     // The switch came only from the panel: the AI bridge's tubeBoreHole fell away here and the bore never cut (#1067).
     if (kind === "tube" || kind === "ring" || kind === "bentTube") {

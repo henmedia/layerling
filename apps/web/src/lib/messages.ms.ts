@@ -3667,6 +3667,7 @@ export const MESSAGES_MS: Partial<Record<MessageKey, string>> = {
   "shape.countersink": "Lubang countersink",
   "shape.doubleCountersink": "Countersink berganda",
   "shape.finishingWasher": "Sesendal kemasan",
+  "shape.washer": "Sesendal",
   "prop.finishingWasherSizeHint": "Menetapkan lubang, tempat duduk dan saiz sesendal di bawah skru kepala benam dengan saiz ini: lubang kelegaan mengikut ISO 273, sederhana; tempat duduk mengikut countersink ISO 15065 pada 90°.",
   "prop.finishingWasherSeatDepth": "Kedalaman tempat duduk",
   "shape.thread": "Ulir",

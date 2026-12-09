@@ -14,6 +14,7 @@ import { polygonFlatAngle, regularPolygonFootprintScale } from "@/lib/regularPol
 import { roundSideCount } from "@/lib/roundSideCount";
 import { drawnRound, ROUND_FROM_BENT_TUBE_QUALITY, ROUND_FROM_HALF_SPHERE_STEPS, ROUND_FROM_ROOF_SIDES, ROUND_FROM_SIDES, ROUND_FROM_SPHERE_STEPS } from "@/lib/roundness";
 import { bentTubeLocalPlacement, bentTubePathPieces, bentTubeProfileRadii, bentTubeSelfIntersects, bentTubeSettings, profilePoints as bentTubeProfilePoints } from "@/lib/bentTubeGeometry";
+import { tubeProfileRadii, tubeProfileScale, tubeProfilesOf, tubeUsesProfiledGeometry } from "@/lib/tubeProfile";
 import { sphereTessellation } from "@/lib/sphereTessellation";
 import { normalizeStarInnerFillet, normalizeStarInnerSize, normalizeStarOuterFillet, normalizeStarPoints } from "@/lib/starGeometry";
 import { normalizeHeartTipFillet } from "@/lib/heartGeometry";
@@ -1183,12 +1184,25 @@ export function cadProfileForShapeKind(shape: WorkplaneShape, designedRound = fa
     case "tube":
     case "ring": {
       // createBooleanHollowCylinderGeometry: never fewer than 12 corners.
+      const count = Math.max(12, Math.round(roundSideCount(shape.sides, width, depth)));
+      if (tubeUsesProfiledGeometry(shape)) {
+        const { profile, innerProfile } = tubeProfilesOf(shape);
+        const { size, scaleX, scaleZ } = tubeProfileScale(profile, width, depth);
+        const radii = tubeProfileRadii(profile, innerProfile, size, shape.bevel ?? 4, count);
+        const loopFor = (kind: typeof profile, radius: number) => (
+          kind === "round" && drawnRound(shape.sides, ROUND_FROM_SIDES, count, width, depth)
+            ? ellipseLoop(radius * scaleX, radius * scaleZ)
+            : polygonLoop(bentTubeProfilePoints(kind, radius, count).map(([x, z]) => ({ x: x * scaleX, z: z * scaleZ })))
+        );
+        const outer = loopFor(profile, radii.outer);
+        const inner = innerProfile !== "none" && radii.inner !== null ? loopFor(innerProfile, radii.inner) : null;
+        return { loops: inner ? [outer, inner] : [outer] };
+      }
       const outerX = width / 2;
       const outerZ = depth / 2;
       const wall = Math.min(Math.max(shape.bevel ?? 4, 0.1), Math.max(0.1, Math.min(outerX, outerZ) - 0.1));
       const innerX = Math.max(0.1, outerX - wall);
       const innerZ = Math.max(0.1, outerZ - wall);
-      const count = Math.max(12, Math.round(roundSideCount(shape.sides, width, depth)));
       if (drawnRound(shape.sides, ROUND_FROM_SIDES, count, width, depth)) return { loops: [ellipseLoop(outerX, outerZ), ellipseLoop(innerX, innerZ)] };
       const ring = (rx: number, rz: number) => polygonLoop(Array.from({ length: count }, (_, index) => {
         const angle = (index / count) * Math.PI * 2;

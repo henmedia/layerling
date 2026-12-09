@@ -3673,6 +3673,7 @@ export const MESSAGES_PT_BR: Partial<Record<MessageKey, string>> = {
   "shape.countersink": "Escareado",
   "shape.doubleCountersink": "Escareado duplo",
   "shape.finishingWasher": "Arruela de acabamento",
+  "shape.washer": "Arruela",
   "prop.finishingWasherSizeHint": "Define o furo, o assento e o tamanho da arruela sob um parafuso de cabeça escareada deste tamanho: furo passante médio conforme a ISO 273 e assento igual ao escareado da ISO 15065 a 90°.",
   "prop.finishingWasherSeatDepth": "Profundidade do assento",
   "shape.thread": "Rosca",

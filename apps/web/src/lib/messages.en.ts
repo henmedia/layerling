@@ -3684,6 +3684,7 @@ export const MESSAGES_EN = {
   "shape.countersink": "Countersink",
   "shape.doubleCountersink": "Double Countersink",
   "shape.finishingWasher": "Finishing Washer",
+  "shape.washer": "Washer",
   "prop.finishingWasherSizeHint": "Sets bore, seat and size for the washer under a countersunk screw of this size: clearance hole to ISO 273, medium, seat as the countersink to ISO 15065 at 90°.",
   "prop.finishingWasherSeatDepth": "Seat depth",
   "shape.thread": "Thread",

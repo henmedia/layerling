@@ -48,6 +48,7 @@ import { createCornerReliefBoxGeometry, shapeCornerReliefDiameter } from "@/lib/
 import { boxFrameHeightFollowerPatch, shapeBoxFrame } from "@/lib/boxFrame";
 import { shapeCylinderSlice } from "@/lib/cylinderAngle";
 import { createBentTubeGeometry, createBentTubeSegmentGeometry } from "@/lib/bentTubeGeometry";
+import { createProfiledTubeGeometry, tubeProfilesOf, tubeUsesProfiledGeometry } from "@/lib/tubeProfile";
 import { createThreadGeometry } from "@/lib/threadGeometry";
 import { createSpringGeometry } from "@/lib/springGeometry";
 import { textDisplayGeometry } from "@/lib/textFill";
@@ -2972,7 +2973,13 @@ export function createShapeObject(
       break;
     case "ring":
     case "tube":
-      addMesh(group, sharedShapeGeometry(geometryCacheKey, () => createHollowCylinderGeometry(width, height, depth, shape.bevel ?? 4, roundSideCount(shape.sides, width, depth))), material, shape);
+      addMesh(group, sharedShapeGeometry(geometryCacheKey, () => {
+        if (tubeUsesProfiledGeometry(shape)) {
+          const { profile, innerProfile } = tubeProfilesOf(shape);
+          return createProfiledTubeGeometry(width, height, depth, shape.bevel ?? 4, roundSideCount(shape.sides, width, depth), profile, innerProfile);
+        }
+        return createHollowCylinderGeometry(width, height, depth, shape.bevel ?? 4, roundSideCount(shape.sides, width, depth));
+      }), material, shape);
       break;
     case "star":
       addMesh(group, sharedShapeGeometry(geometryCacheKey, () => createStarGeometry({

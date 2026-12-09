@@ -3748,6 +3748,7 @@ export const MESSAGES_IT: Partial<Record<MessageKey, string>> = {
   "shape.countersink": "Foro svasato",
   "shape.doubleCountersink": "Doppia svasatura",
   "shape.finishingWasher": "Rondella di finitura",
+  "shape.washer": "Rondella",
   "prop.finishingWasherSizeHint": "Imposta foro, sede e dimensioni della rondella sotto una vite svasata di questa misura: foro di passaggio secondo ISO 273, medio; sede svasata a 90° secondo ISO 15065.",
   "prop.finishingWasherSeatDepth": "Profondità della sede",
   "shape.thread": "Filettatura",

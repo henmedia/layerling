@@ -3667,6 +3667,7 @@ export const MESSAGES_RO: Partial<Record<MessageKey, string>> = {
   "shape.countersink": "Lărgire conică",
   "shape.doubleCountersink": "Lărgire conică dublă",
   "shape.finishingWasher": "Șaibă de finisare",
+  "shape.washer": "Șaibă",
   "prop.finishingWasherSizeHint": "Setează gaura, locașul și dimensiunea șaibei de sub un șurub cu cap înecat de această mărime: gaură de trecere conform ISO 273, medie, locaș ca lărgirea conică conform ISO 15065 la 90°.",
   "prop.finishingWasherSeatDepth": "Adâncimea locașului",
   "shape.thread": "Filet",

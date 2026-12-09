@@ -3683,6 +3683,7 @@ export const MESSAGES_HE: Partial<Record<MessageKey, string>> = {
   "shape.countersink": "שקיעה קונית",
   "shape.doubleCountersink": "שקיעה קונית כפולה",
   "shape.finishingWasher": "דסקית שקועה",
+  "shape.washer": "דסקית",
   "prop.finishingWasherSizeHint": "קובע קדח, מושב וגודל לדסקית שמתחת לבורג שקוע בגודל הזה: חור מעבר לפי ISO 273, בינוני, מושב כשקיעה קונית לפי ISO 15065 ב-90°.",
   "prop.finishingWasherSeatDepth": "עומק המושב",
   "shape.thread": "הברגה",

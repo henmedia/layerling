@@ -3667,6 +3667,7 @@ export const MESSAGES_KO: Partial<Record<MessageKey, string>> = {
   "shape.countersink": "카운터싱크",
   "shape.doubleCountersink": "양면 카운터싱크",
   "shape.finishingWasher": "피니싱 와셔",
+  "shape.washer": "와셔",
   "prop.finishingWasherSizeHint": "이 규격의 접시머리 나사 아래에 들어가는 와셔의 내경, 안착부 및 크기를 설정합니다. 여유 구멍은 ISO 273 보통급, 안착부는 ISO 15065 기준 90° 카운터싱크를 따릅니다.",
   "prop.finishingWasherSeatDepth": "안착부 깊이",
   "shape.thread": "나사산",

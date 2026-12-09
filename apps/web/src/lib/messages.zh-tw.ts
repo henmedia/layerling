@@ -3635,6 +3635,7 @@ export const MESSAGES_ZH_TW: Partial<Record<MessageKey, string>> = {
   "shape.countersink": "錐形沉頭孔",
   "shape.doubleCountersink": "雙面錐形沉頭孔",
   "shape.finishingWasher": "裝飾墊圈",
+  "shape.washer": "墊圈",
   "prop.finishingWasherSizeHint": "為此規格沉頭螺絲下的墊圈設定孔、座與尺寸：通孔依 ISO 273 中等，座依 ISO 15065 的 90° 沉孔。",
   "prop.finishingWasherSeatDepth": "座深",
   "shape.thread": "螺紋",

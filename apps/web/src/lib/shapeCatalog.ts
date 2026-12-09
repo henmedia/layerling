@@ -225,8 +225,11 @@ import {
   DEFAULT_BENT_TUBE_QUALITY,
   DEFAULT_BENT_TUBE_SIZE,
   DEFAULT_BENT_TUBE_WALL,
+  normalizeBentTubeInnerProfile,
+  normalizeBentTubeProfile,
   normalizedBentTubeFields,
 } from "@/lib/bentTubeGeometry";
+import { DEFAULT_WASHER_SIZE, washerTubeFields } from "@/lib/washerSizes";
 import { getLanguage, t, type MessageKey } from "@/lib/i18n";
 import { pictureFrameNaturalSize } from "@/lib/pictureFrameShape";
 import { DEFAULT_WINDOW_FRAME_BORDER, DEFAULT_WINDOW_FRAME_COLUMNS, DEFAULT_WINDOW_FRAME_DIVIDER, DEFAULT_WINDOW_FRAME_ROWS, DEFAULT_WINDOW_FRAME_SIZE, normalizeWindowFrameBar, normalizeWindowFrameCount } from "@/lib/windowFrameLayout";
@@ -315,6 +318,7 @@ const SHAPE_LABEL_KEYS: Record<string, MessageKey> = {
   counterbore: "shape.counterbore",
   countersink: "shape.countersink",
   doubleCountersink: "shape.doubleCountersink",
+  washer: "shape.washer",
   finishingWasher: "shape.finishingWasher",
   thread: "shape.thread",
   spring: "shape.spring",
@@ -546,6 +550,18 @@ export const lampshadeAsset: ToolbarShapeAsset = {
   kind: "vase",
   color: "#e9dfc8",
 };
+/**
+ * A flat washer to ISO 7089 (Discussion #2556): a straight tube started in M6 measures and marked as a washer,
+ * shown in Connections beside the finishing washer so users looking for a washer find it there.
+ */
+export const washerAsset: ToolbarShapeAsset = {
+  id: "washer",
+  name: "Washer",
+  src: "assets/editor/shape-icons-gray/washer.png",
+  menuIcon: "assets/editor/shape-icons-gray/washer.png",
+  kind: "tube",
+  color: "#9aa4ae",
+};
 /** The use a vase's library entry starts it with. */
 const VASE_ASSET_PURPOSES: Record<string, string> = { planter: "topf", lampshade: "lampe" };
 
@@ -678,7 +694,7 @@ export const archPartLibraryAssets: ToolbarShapeAsset[] = ARCH_PART_LIBRARY_ENTR
   color: entry.color,
 }));
 
-export const libraryShapeAssets: ToolbarShapeAsset[] = [threadInsertLibraryAsset, magnetPocketLibraryAsset, ...toolbarShapeAssets.flatMap((asset) => (asset.id === "text" ? [asset, nameTagAsset, iconTagAsset, qrCodeAsset] : asset.id === "gridfinity" ? [asset, toolInsertAsset] : asset.id === "port" ? [asset, sbcBoardAsset, fanAsset] : asset.id === "hinge" ? [asset, foldingHandleAsset] : asset.id === "vase" ? [asset, planterAsset, lampshadeAsset] : asset.id === "skadis" ? [asset, skadisBinAsset, skadisCupAsset, skadisBoardAsset, skadisRailAsset, skadisRailPegAsset, skadisOpenGridAsset, skadisOpenGridSnapAsset, skadisTClipAsset, skadisTClipSeatAsset, skadisJoinerAsset] : asset.id === "round-roof" ? [roofAsset, asset] : asset.id === "archPart" ? [asset, ...archPartLibraryAssets] : asset.id === "doubleCountersink" ? [] : [asset]))];
+export const libraryShapeAssets: ToolbarShapeAsset[] = [threadInsertLibraryAsset, magnetPocketLibraryAsset, ...toolbarShapeAssets.flatMap((asset) => (asset.id === "text" ? [asset, nameTagAsset, iconTagAsset, qrCodeAsset] : asset.id === "gridfinity" ? [asset, toolInsertAsset] : asset.id === "port" ? [asset, sbcBoardAsset, fanAsset] : asset.id === "hinge" ? [asset, foldingHandleAsset] : asset.id === "finishingWasher" ? [washerAsset, asset] : asset.id === "vase" ? [asset, planterAsset, lampshadeAsset] : asset.id === "skadis" ? [asset, skadisBinAsset, skadisCupAsset, skadisBoardAsset, skadisRailAsset, skadisRailPegAsset, skadisOpenGridAsset, skadisOpenGridSnapAsset, skadisTClipAsset, skadisTClipSeatAsset, skadisJoinerAsset] : asset.id === "round-roof" ? [roofAsset, asset] : asset.id === "archPart" ? [asset, ...archPartLibraryAssets] : asset.id === "doubleCountersink" ? [] : [asset]))];
 
 /**
  * The colour a new shape of this asset starts with: the asset's own, unless the shape
@@ -1537,9 +1553,19 @@ export function makeShapeFromAsset(
   const skadisStart = skadisPart && skadisPart !== "hook" ? SKADIS_PART_START[skadisPart] : undefined;
   // A hook with a holder (a request names the style; a saved default never does) starts as deep as the holder needs.
   const skadisStyle = skadisPart === "hook" ? normalizeSkadisHookStyle(customization.skadisHookStyle) : "standard";
+  const isWasherAsset = asset.kind === "tube" && asset.id === "washer";
+  const washerStart = isWasherAsset ? washerTubeFields(DEFAULT_WASHER_SIZE) : null;
+  const tubeProfile = (asset.kind === "tube" || asset.kind === "ring") && !isWasherAsset
+    ? normalizeBentTubeProfile(customization.bentTubeProfile)
+    : undefined;
+  const tubeInnerProfile = (asset.kind === "tube" || asset.kind === "ring") && !isWasherAsset
+    ? normalizeBentTubeInnerProfile(customization.bentTubeInnerProfile)
+    : undefined;
   const defaults = asset.kind === "spring" && customization.springForm === "flat" ? (customization.springPattern === "spiral" ? spiralSpringDimensions(customization) : FLAT_SPRING_DIMENSIONS)
     : asset.kind === "polygon" && customization.polygonFlat ? flatPolygonDefaultDimensions(customization.sides)
-      : vaseStart?.size ? { width: vaseStart.size.width, depth: vaseStart.size.width, height: vaseStart.size.height }
+      : washerStart ? { width: washerStart.width, depth: washerStart.depth, height: washerStart.height }
+        : tubeProfile === "hexagon" ? { width: 20 / Math.cos(Math.PI / 6), depth: 20, height: 10 }
+          : vaseStart?.size ? { width: vaseStart.size.width, depth: vaseStart.size.width, height: vaseStart.size.height }
         : skadisStyle !== "standard" ? { width: DEFAULT_SKADIS_WIDTH, height: DEFAULT_SKADIS_HEIGHT, depth: skadisDepthForPlate(DEFAULT_SKADIS_PLATE, normalizeSkadisClearance(customization.skadisClearance), skadisArmReach({ skadisHookStyle: skadisStyle, skadisArm: customization.skadisArm })) }
         // A board without screw holes has no bosses behind it (skadisSpacer): it is only as deep as the board itself.
         : skadisStart ? { width: skadisStart.width, height: skadisStart.height, depth: skadisPart === "board" && customization.skadisScrewHoles === false ? normalizeSkadisBoard(customization.skadisBoard) : skadisPart === "joiner" ? DEFAULT_SKADIS_JOINER_PLATE + normalizeSkadisBoard(customization.skadisBoard) : skadisPartWithoutHooks(skadisPart) ? skadisStart.holder : skadisDepthForHolder(skadisStart.holder, normalizeSkadisClearance(customization.skadisClearance)) }
@@ -1689,7 +1715,7 @@ export function makeShapeFromAsset(
   // A cone given only its radii (MCP, scripts) is as wide as its base, or its top when it stands on its tip.
   const coneBase = asset.kind === "cone" ? customization.baseRadius : undefined;
   const coneDiameter = coneBase === undefined ? undefined : coneBase > 0 ? coneBase * 2 : (customization.topRadius ?? 0) > 0 ? (customization.topRadius as number) * 2 : undefined;
-  const naturalWidth = pulleyFields?.width ?? gearSize?.width ?? gridfinityFootprint?.width ?? loftFootprint?.width ?? bentTubeFootprint?.width ?? threadFootprint?.width ?? customization.width ?? coneDiameter ?? defaults.width;
+  const naturalWidth = washerStart?.width ?? pulleyFields?.width ?? gearSize?.width ?? gridfinityFootprint?.width ?? loftFootprint?.width ?? bentTubeFootprint?.width ?? threadFootprint?.width ?? customization.width ?? coneDiameter ?? defaults.width;
   // A rib on its foot (Discussion #1307) keeps its own thickness, a new one's four lines; its box is the foot's width,
   // three times the rib unless a depth was asked for.
   const ribOnFoot = asset.kind === "rib" && customization.ribFoot === true;
@@ -1698,8 +1724,8 @@ export function makeShapeFromAsset(
   // A cylinder is always circular - depth follows width here too, so it never
   // snaps between insert and first render (canonicalizeShape enforces this
   // again afterwards as the actual safety net).
-  const depth = asset.kind === "cylinder" ? naturalWidth : pulleyFields?.depth ?? gearSize?.depth ?? gridfinityFootprint?.depth ?? loftFootprint?.depth ?? bentTubeFootprint?.depth ?? threadFootprint?.depth ?? ribFootDepth ?? customization.depth ?? coneDiameter ?? defaults.depth;
-  const height = pulleyFields?.height ?? gridfinityFootprint?.height ?? bentTubeFootprint?.height ?? customization.height ?? (threadDefaults ? threadNaturalHeight(threadDefaults) : defaults.height);
+  const depth = asset.kind === "cylinder" ? naturalWidth : washerStart?.depth ?? pulleyFields?.depth ?? gearSize?.depth ?? gridfinityFootprint?.depth ?? loftFootprint?.depth ?? bentTubeFootprint?.depth ?? threadFootprint?.depth ?? ribFootDepth ?? customization.depth ?? coneDiameter ?? defaults.depth;
+  const height = washerStart?.height ?? pulleyFields?.height ?? gridfinityFootprint?.height ?? bentTubeFootprint?.height ?? customization.height ?? (threadDefaults ? threadNaturalHeight(threadDefaults) : defaults.height);
   // On an oval foot the box is the ellipse's: the new rib is as long as without, the box longer by what reaches past
   // its ends, unless a width was asked for, which is the box's as a depth asked for is the foot's width.
   const ribFootShape = asset.kind === "rib" && (customization.ribFootShape === "square" || customization.ribFootShape === "oval") ? customization.ribFootShape : undefined;
@@ -1764,6 +1790,7 @@ export function makeShapeFromAsset(
     torusWall: asset.kind === "torus" && (customization.torusWall ?? 0) > 0 ? customization.torusWall : undefined,
     // A tube saved as default with its bore cutting through what it stands in starts that way.
     tubeBoreHole: (asset.kind === "tube" || asset.kind === "ring" || asset.kind === "bentTube") && customization.tubeBoreHole ? true : undefined,
+    washer: (asset.kind === "tube" || asset.kind === "ring") && (isWasherAsset || customization.washer === true) ? true : undefined,
     // Saved as default: a capsule's smaller end (two equal ends are no setting), a cove's edge thickness and radius.
     slotEndRatio: asset.kind === "slot" && customization.slotEndRatio !== undefined && normalizeSlotEndRatio(customization.slotEndRatio) < 1 ? normalizeSlotEndRatio(customization.slotEndRatio) : undefined,
     archPartModel: asset.kind === "archPart" ? archPartEntryModel(asset.id) : undefined,
@@ -1771,7 +1798,7 @@ export function makeShapeFromAsset(
     coveLand: asset.kind === "cove" ? normalizeCoveLand(width, height, customization.coveLand) : undefined,
     coveRadius: asset.kind === "cove" ? normalizeCoveRadius(width, height, customization.coveRadius, normalizeCoveLand(width, height, customization.coveLand) ?? 0) : undefined,
     sides: asset.kind === "cylinder" || asset.kind === "ellipse" || asset.kind === "slot" || asset.kind === "cone" || asset.kind === "curvedCone" || asset.kind === "tube" || asset.kind === "ring" || asset.kind === "counterbore" || asset.kind === "countersink" || asset.kind === "doubleCountersink" || asset.kind === "finishingWasher" || asset.kind === "teardrop" || asset.kind === "torus" ? customization.sides : asset.kind === "roundRoof" ? customization.sides ?? 64 : asset.kind === "pyramid" ? customization.sides ?? 4 : asset.kind === "polygon" ? customization.sides ?? 6 : undefined,
-    bevel: asset.kind === "cylinder" || asset.kind === "ellipse" || asset.kind === "slot" ? 0 : asset.kind === "tube" || asset.kind === "ring" ? customization.bevel ?? 4 : asset.kind === "text" ? customization.bevel : undefined,
+    bevel: asset.kind === "cylinder" || asset.kind === "ellipse" || asset.kind === "slot" ? 0 : asset.kind === "tube" || asset.kind === "ring" ? (washerStart ? washerStart.bevel : customization.bevel ?? 4) : asset.kind === "text" ? customization.bevel : undefined,
     segments: asset.kind === "cylinder" || asset.kind === "ellipse" || asset.kind === "slot" ? 1 : asset.kind === "text" ? customization.segments : undefined,
     topRadius: asset.kind === "cone" ? customization.topRadius ?? 0 : undefined,
     baseRadius: asset.kind === "cone" ? customization.baseRadius ?? width / 2 : undefined,
@@ -2057,7 +2084,12 @@ export function makeShapeFromAsset(
       })()
     : null,
   { roundedBoxQuality: asset.kind === "roundedBox" ? normalizeRoundedBoxQuality(customization.roundedBoxQuality ?? DEFAULT_ROUNDED_BOX_QUALITY) : undefined },
-  bentTube,
+  bentTube ?? ((asset.kind === "tube" || asset.kind === "ring") && ((tubeProfile && tubeProfile !== "round") || (tubeInnerProfile && tubeInnerProfile !== "round"))
+    ? {
+        ...(tubeProfile && tubeProfile !== "round" ? { bentTubeProfile: tubeProfile } : {}),
+        ...(tubeInnerProfile && tubeInnerProfile !== "round" ? { bentTubeInnerProfile: tubeInnerProfile } : {}),
+      }
+    : null),
   loftMeasures ? loftFieldsFromMeasures(loftMeasures) : null,
   { locked: false, hidden: false });
   // Curved text from saved defaults gets its box from its letters (#2196), as switching the curve on does; with the

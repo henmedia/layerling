@@ -1,5 +1,6 @@
 
 import { bentTubeParameterPatch, bentTubeProfileRadii, bentTubeSettings } from "@/lib/bentTubeGeometry";
+import { tubeProfileFootprint, tubeProfileInnerSize, tubeProfileScale, tubeProfilesOf, tubeUsesProfiledGeometry } from "@/lib/tubeProfile";
 import { BUNDLE_SCOPE_BASE } from "@/lib/cadModifierGroups";
 import { removeLooseSplinters, type DrawnMesh } from "@/lib/meshSplinters";
 import { closeSmallMeshHoles } from "@/lib/meshHoleFill";
@@ -305,7 +306,8 @@ function pointInsideHoleShape(point: Vec3, shape: WorkplaneShape, strictInterior
       return false;
     }
 
-    if (shape.kind === "cylinder" || shape.kind === "ellipse" || shape.kind === "sphere" || shape.kind === "halfSphere" || shape.kind === "paraboloid" || shape.kind === "curvedCone" || shape.kind === "cone" || shape.kind === "torus" || shape.kind === "tube" || shape.kind === "ring") {
+    const isRoundTube = (shape.kind === "tube" || shape.kind === "ring") && tubeProfilesOf(shape).profile === "round";
+    if (shape.kind === "cylinder" || shape.kind === "ellipse" || shape.kind === "sphere" || shape.kind === "halfSphere" || shape.kind === "paraboloid" || shape.kind === "curvedCone" || shape.kind === "cone" || shape.kind === "torus" || isRoundTube) {
       const nx = local.x / Math.max(POINT_TOLERANCE, innerHalfWidth);
       const nz = local.z / Math.max(POINT_TOLERANCE, innerHalfDepth);
       return nx * nx + nz * nz < 1;
@@ -321,7 +323,8 @@ function pointInsideHoleShape(point: Vec3, shape: WorkplaneShape, strictInterior
     return localY < 0 && pointInDrillPoint(shape, local.x, localY, local.z, POINT_TOLERANCE);
   }
 
-  if (shape.kind === "cylinder" || shape.kind === "ellipse" || shape.kind === "sphere" || shape.kind === "halfSphere" || shape.kind === "paraboloid" || shape.kind === "curvedCone" || shape.kind === "cone" || shape.kind === "torus" || shape.kind === "tube" || shape.kind === "ring") {
+  const isRoundTube = (shape.kind === "tube" || shape.kind === "ring") && tubeProfilesOf(shape).profile === "round";
+  if (shape.kind === "cylinder" || shape.kind === "ellipse" || shape.kind === "sphere" || shape.kind === "halfSphere" || shape.kind === "paraboloid" || shape.kind === "curvedCone" || shape.kind === "cone" || shape.kind === "torus" || isRoundTube) {
     const nx = local.x / Math.max(POINT_TOLERANCE, halfWidth);
     const nz = local.z / Math.max(POINT_TOLERANCE, halfDepth);
     return nx * nx + nz * nz <= 1.0001;
@@ -4373,6 +4376,29 @@ function splitBoreTubeParts(shape: WorkplaneShape): WorkplaneShape[] {
   if (tube) return [{ ...shape, tubeBoreHole: undefined }, ...splitBoreTubeParts({ ...tube, tubeBoreHole: true }).slice(1)];
   if (shape.tubeBoreHole === true && !shape.hole && !shape.importedMesh && shape.kind === "bentTube") return splitBentTubeBore(shape);
   if (shape.tubeBoreHole !== true || shape.hole || shape.importedMesh || (shape.kind !== "tube" && shape.kind !== "ring")) return [shape];
+  if (tubeUsesProfiledGeometry(shape)) {
+    const { profile, innerProfile } = tubeProfilesOf(shape);
+    if (innerProfile === "none") return [shape];
+    const outerWidth = shapeWidth(shape);
+    const outerDepth = shapeDepth(shape);
+    const { size, scaleX, scaleZ } = tubeProfileScale(profile, outerWidth, outerDepth);
+    const innerSize = tubeProfileInnerSize(profile, innerProfile, size, shape.bevel ?? 4, shape.sides ?? 64);
+    if (innerSize === null) return [shape];
+    const innerBox = tubeProfileFootprint(innerProfile, innerSize);
+    const width = innerBox.width * scaleX;
+    const depth = innerBox.depth * scaleZ;
+    if (!(width > 0.05) || !(depth > 0.05)) return [shape];
+    const { tubeBoreHole: _flag, bevel: _wall, ...rest } = shape;
+    const boreTaper: Partial<WorkplaneShape> = {};
+    if (shape.taperTopWidth !== undefined && outerWidth > 1e-6) boreTaper.taperTopWidth = shape.taperTopWidth * (width / outerWidth);
+    if (shape.taperBottomWidth !== undefined && outerWidth > 1e-6) boreTaper.taperBottomWidth = shape.taperBottomWidth * (width / outerWidth);
+    if (shape.taperTopDepth !== undefined && outerDepth > 1e-6) boreTaper.taperTopDepth = shape.taperTopDepth * (depth / outerDepth);
+    if (shape.taperBottomDepth !== undefined && outerDepth > 1e-6) boreTaper.taperBottomDepth = shape.taperBottomDepth * (depth / outerDepth);
+    return [
+      { ...rest, bentTubeProfile: profile, bentTubeInnerProfile: "none" },
+      { ...rest, ...boreTaper, id: derivedLocalId(shape.id, "bore"), kind: "tube", hole: true, bentTubeProfile: innerProfile, bentTubeInnerProfile: "none", width, depth, size: Math.max(width, depth), slopeSpan: { width: outerWidth, depth: outerDepth } },
+    ];
+  }
   const wall = Math.max(0, shape.bevel ?? 4);
   const width = shape.width - 2 * wall;
   const depth = (shape.depth ?? shape.width) - 2 * wall;

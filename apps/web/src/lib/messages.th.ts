@@ -3667,6 +3667,7 @@ export const MESSAGES_TH: Partial<Record<MessageKey, string>> = {
   "shape.countersink": "รูเตเปอร์",
   "shape.doubleCountersink": "รูเตเปอร์สองด้าน",
   "shape.finishingWasher": "แหวนรองหัวเตเปอร์",
+  "shape.washer": "แหวนรอง",
   "prop.finishingWasherSizeHint": "ตั้งรู ที่รองหัว และขนาดของแหวนรองใต้สกรูหัวเตเปอร์ขนาดนี้: รูเผื่อตาม ISO 273 แบบกลาง ที่รองหัวเหมือนรูเตเปอร์ตาม ISO 15065 ที่ 90°",
   "prop.finishingWasherSeatDepth": "ความลึกที่รองหัว",
   "shape.thread": "เกลียว",

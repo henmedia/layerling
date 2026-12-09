@@ -3672,6 +3672,7 @@ export const MESSAGES_FR: Partial<Record<MessageKey, string>> = {
   "shape.countersink": "Trou fraisé",
   "shape.doubleCountersink": "Trou doublement fraisé",
   "shape.finishingWasher": "Rondelle cuvette",
+  "shape.washer": "Rondelle",
   "prop.finishingWasherSizeHint": "Règle le perçage, l'assise et la taille de la rondelle sous une vis à tête fraisée de cette taille : trou de passage ISO 273, moyen, assise comme le fraisage ISO 15065 à 90°.",
   "prop.finishingWasherSeatDepth": "Profondeur de l'assise",
   "shape.thread": "Filetage",

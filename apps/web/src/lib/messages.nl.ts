@@ -3684,6 +3684,7 @@ export const MESSAGES_NL: Record<MessageKey, string> = {
   "shape.countersink": "Verzinking",
   "shape.doubleCountersink": "Dubbele verzinking",
   "shape.finishingWasher": "Rozet",
+  "shape.washer": "Sluitring",
   "prop.finishingWasherSizeHint": "Stelt boring, zitting en maat in voor de rozet onder een verzonken schroef van deze maat: doorgaand gat volgens ISO 273, middel, zitting als de verzinking volgens ISO 15065 met 90°.",
   "prop.finishingWasherSeatDepth": "Zittingdiepte",
   "shape.thread": "Schroefdraad",

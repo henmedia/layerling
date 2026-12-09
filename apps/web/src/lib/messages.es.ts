@@ -3763,6 +3763,7 @@ export const MESSAGES_ES: Partial<Record<MessageKey, string>> = {
   "shape.countersink": "Avellanado",
   "shape.doubleCountersink": "Doble avellanado",
   "shape.finishingWasher": "Arandela embellecedora",
+  "shape.washer": "Arandela",
   "prop.finishingWasherSizeHint": "Fija el agujero, el asiento y el tamaño de la arandela bajo un tornillo avellanado de esta medida: agujero pasante según ISO 273, medio, y el asiento como el avellanado según ISO 15065 a 90°.",
   "prop.finishingWasherSeatDepth": "Profundidad del asiento",
   "shape.thread": "Rosca",

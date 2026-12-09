@@ -10,7 +10,7 @@ import { createStarGeometry } from "@/lib/starGeometry";
 import { createHeartGeometry } from "@/lib/heartGeometry";
 import { createCrescentGeometry } from "@/lib/crescentGeometry";
 import { createCurvedConeGeometry } from "@/lib/curvedCone";
-import { createParaboloidGeometry } from "@/lib/roundBodyGeometry";
+import { createBooleanHollowCylinderGeometry, createParaboloidGeometry } from "@/lib/roundBodyGeometry";
 import { createCoveGeometry } from "@/lib/coveGeometry";
 import { createSlotGeometry } from "@/lib/slotGeometry";
 import { createDovetailGeometry } from "@/lib/dovetailGeometry";
@@ -565,6 +565,19 @@ describe("palette icons", () => {
       azimuth: 35,
       elevation: 32,
       build: () => createScrewHoleGeometry({ kind: "doubleCountersink", width: 16, depth: 16, height: 20, screwHoleShaft: 8, screwHoleAngle: 90 }),
+    });
+    render({
+      // Flat washer (ISO 7089 M6 proportions, Discussion #2556): slightly angled from above so the flat ring and bore read clearly.
+      name: "apps/web/public/assets/editor/shape-icons-gray/washer.png",
+      height: 4,
+      lay: false,
+      azimuth: 35,
+      elevation: 40,
+      build: () => {
+        const g = createBooleanHollowCylinderGeometry(30, 4, 30, 7, 96);
+        g.computeVertexNormals();
+        return g;
+      },
     });
     render({
       // Schraeg von oben, damit Woelbung und Senkung zu sehen sind.

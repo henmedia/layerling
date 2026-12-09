@@ -1,4 +1,5 @@
 import { shapeCylinderSlice } from "@/lib/cylinderAngle";
+import { tubeProfilesOf } from "@/lib/tubeProfile";
 import { roundSideCount } from "@/lib/roundSideCount";
 import { MIN_AUTOMATIC_SIDES } from "@/lib/roundness";
 import { MAX_SECTOR_ANGLE, normalizeSectorAngle, SECTOR_SEGMENTS_PER_TURN } from "@/lib/sectorGeometry";
@@ -19,8 +20,11 @@ function cornersAround(shape: WorkplaneShape, width: number, depth: number) {
     case "curvedCone":
     case "ellipse":
     case "tube":
-    case "ring":
+    case "ring": {
+      const { profile, innerProfile } = tubeProfilesOf(shape);
+      if (profile !== "round" || (innerProfile !== "round" && innerProfile !== "none")) return 0;
       return roundSideCount(shape.sides, width, depth);
+    }
     // A slot as wide as it is long is a circle of two half ends, each cut as slotGeometry cuts them.
     case "slot":
       return Math.max(4, Math.round(roundSideCount(shape.sides, width, depth) / 2)) * 2;

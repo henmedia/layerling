@@ -2711,6 +2711,7 @@ export const MESSAGES_SL: Partial<Record<MessageKey, string>> = {
   "shape.countersink": "Stožčasti vgrez",
   "shape.doubleCountersink": "Dvostranski stožčasti vgrez",
   "shape.finishingWasher": "Okrasna podložka",
+  "shape.washer": "Podložka",
   "prop.finishingWasherSizeHint": "Nastavi izvrtino, sedež in velikost podložke pod vijak z ugreznjeno glavo te velikosti: prehodna izvrtina po ISO 273, srednja, sedež kot vgrez po ISO 15065 z 90°.",
   "prop.finishingWasherSeatDepth": "Globina sedeža",
   "shape.thread": "Navoj",

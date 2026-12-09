@@ -31,7 +31,7 @@ export const SHAPE_LIBRARY_SECTIONS: readonly { id: Exclude<ShapeLibrarySectionI
   { id: "basic", shapes: ["box", "roundedBox", "cylinder", "slot", "ellipse", "polygon", "wedge", "cove", "sphere", "cone", "curvedCone", "pyramid", "roof", "round-roof", "half-sphere", "paraboloid", "torus", "sector"] },
   { id: "vessels", shapes: ["loft", "tube", "bentTube", "vase", "planter", "lampshade"] },
   { id: "holes", shapes: ["counterbore", "countersink", "teardrop", "port", "threadInsert", "magnetPocket"] },
-  { id: "connections", shapes: ["thread", "finishingWasher", "hinge", "foldingHandle", "dovetail", "pipeClamp"] },
+  { id: "connections", shapes: ["thread", "washer", "finishingWasher", "hinge", "foldingHandle", "dovetail", "pipeClamp"] },
   { id: "enclosure", shapes: ["screwBoss", "snapFit", "latch", "rib"] },
   { id: "mechanics", shapes: ["spring", "gear", "hirth", "pulley"] },
   { id: "systems", shapes: ["gridfinity", "toolInsert", "sbcBoard", "fan"] },

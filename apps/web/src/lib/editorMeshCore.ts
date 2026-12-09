@@ -43,6 +43,7 @@ import { shapeBoxFrame } from "@/lib/boxFrame";
 import { createBoxFrameWithEndsGeometry } from "@/lib/boxFrameEnds";
 import { shapeCylinderSlice } from "@/lib/cylinderAngle";
 import { createHoneycombGeometry } from "@/lib/honeycombGeometry";
+import { createProfiledTubeGeometry, tubeProfilesOf, tubeUsesProfiledGeometry } from "@/lib/tubeProfile";
 import { createRoundedBoxGeometry, DEFAULT_ROUNDED_BOX_QUALITY } from "@/lib/roundedBoxGeometry";
 import { createBentTubeGeometry } from "@/lib/bentTubeGeometry";
 import { createPrismGeometry } from "@/lib/prismGeometry";
@@ -518,7 +519,12 @@ function geometryMeshForShape(shape: WorkplaneShape): MeshData | null {
       break;
     case "ring":
     case "tube":
-      geometry = createBooleanHollowCylinderGeometry(width, height, depth, shape.bevel ?? 4, roundSideCount(shape.sides, width, depth));
+      if (tubeUsesProfiledGeometry(shape)) {
+        const { profile, innerProfile } = tubeProfilesOf(shape);
+        geometry = createProfiledTubeGeometry(width, height, depth, shape.bevel ?? 4, roundSideCount(shape.sides, width, depth), profile, innerProfile);
+      } else {
+        geometry = createBooleanHollowCylinderGeometry(width, height, depth, shape.bevel ?? 4, roundSideCount(shape.sides, width, depth));
+      }
       break;
     case "star":
       geometry = createStarGeometry({

@@ -1,4 +1,4 @@
-import { bentTubeSettings } from "@/lib/bentTubeGeometry";
+import { bentTubeSettings, normalizeBentTubeInnerProfile } from "@/lib/bentTubeGeometry";
 import { canonicalizeShape, hollowStretchSincePicture } from "@/lib/workplaneShapes";
 import type { EdgeTreatmentHistoryEntry, WorkplaneShape } from "@/types/layerling";
 
@@ -140,7 +140,7 @@ export function tubeBeforeEdgeTreatments(shape: WorkplaneShape): WorkplaneShape 
   const first = shape.edgeTreatmentHistory?.[0];
   if (!shape.importedMesh || shape.groupedShapes?.length || !first) return null;
   const before = first.before;
-  const hollow = before.kind === "tube" || before.kind === "ring" || (before.kind === "bentTube" && bentTubeSettings(before).innerProfile !== "none");
+  const hollow = ((before.kind === "tube" || before.kind === "ring") && normalizeBentTubeInnerProfile(before.bentTubeInnerProfile) !== "none") || (before.kind === "bentTube" && bentTubeSettings(before).innerProfile !== "none");
   return hollow ? restoreShapeBeforeEdgeTreatment(shape, first) : null;
 }
 

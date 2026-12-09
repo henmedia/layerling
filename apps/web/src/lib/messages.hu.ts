@@ -3673,6 +3673,7 @@ export const MESSAGES_HU: Partial<Record<MessageKey, string>> = {
   "shape.countersink": "Kúpos süllyesztés",
   "shape.doubleCountersink": "Kétoldali kúpos süllyesztés",
   "shape.finishingWasher": "Díszalátét",
+  "shape.washer": "Alátét",
   "prop.finishingWasherSizeHint": "Beállítja a furatot, a fészket és a méretet egy ilyen méretű süllyesztett fejű csavar alá kerülő alátéthez: átmenő furat az ISO 273 szerint, közepes, a fészek a kúpos süllyesztéshez hasonlóan az ISO 15065 szerint 90°-kal.",
   "prop.finishingWasherSeatDepth": "Fészek mélysége",
   "shape.thread": "Menet",

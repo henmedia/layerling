@@ -3667,6 +3667,7 @@ export const MESSAGES_NB: Partial<Record<MessageKey, string>> = {
   "shape.countersink": "Konisk senking",
   "shape.doubleCountersink": "Dobbel konisk senking",
   "shape.finishingWasher": "Senkeskive",
+  "shape.washer": "Skive",
   "prop.finishingWasherSizeHint": "Angir senterhull, sete og størrelse for skiven under en senkeskrue av denne dimensjonen: frigangshull etter ISO 273, middels, sete som konisk senking etter ISO 15065 på 90°.",
   "prop.finishingWasherSeatDepth": "Setedybde",
   "shape.thread": "Gjenge",

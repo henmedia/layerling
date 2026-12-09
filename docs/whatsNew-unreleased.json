@@ -1,6 +1,26 @@
 [
   {
     "topic": {
+      "en": "Shapes",
+      "de": "Formen",
+      "ar": "الأشكال"
+    },
+    "title": {
+      "en": "Washer in Connections, and profiles for the straight Tube",
+      "de": "Unterlegscheibe unter Verbindungen und Profile für das gerade Rohr",
+      "ar": "حلقة في قسم التوصيلات ومقاطع للأنبوب المستقيم"
+    },
+    "body": {
+      "en": "The flat ISO 7089 Washer now has its own card in the Connections section (starting at M6), while the plain Tube no longer shows the Washer size list. The straight Tube also gains the same Profile and Inner profile choices as the Bent Tube — Round, Square, Hexagon and Octagon (measured across flats), plus None (solid) inside — so you can build hex tubes with a round bore directly as exact CAD bodies.",
+      "de": "Die flache Unterlegscheibe nach ISO 7089 hat jetzt eine eigene Karte unter Verbindungen (startet bei M6), und das normale Rohr zeigt die Unterlegscheibengröße nicht mehr an. Gleichzeitig bekommt das gerade Rohr dieselben Auswahlfelder für Profil und Innenprofil wie das gebogene Rohr – Rund, Quadrat, Sechskant und Achteck (als Schlüsselweite gemessen) sowie Keines (voll) innen –, sodass z. B. ein Sechskantrohr mit runder Bohrung direkt als exakter CAD-Körper entsteht.",
+      "ar": "أصبحت الحلقة المسطحة وفق ISO 7089 تملك بطاقتها الخاصة في قسم التوصيلات (تبدأ بمقاس M6)، ولم يعد الأنبوب العادي يعرض قائمة مقاس الحلقة. كما حصل الأنبوب المستقيم على خيارات المقطع والمقطع الداخلي نفسها الموجودة في الأنبوب المنحني — دائري ومربع وسداسي وثماني، إضافة إلى بدون (مصمت) في الداخل — لبناء أنابيب سداسية بثقب دائري مباشرة كأجسام CAD دقيقة."
+    },
+    "guide": {
+      "chapter": "shapes"
+    }
+  },
+  {
+    "topic": {
       "en": "Edges",
       "de": "Kanten",
       "ar": "الحواف"

@@ -3649,6 +3649,7 @@ export const MESSAGES_PL: Partial<Record<MessageKey, string>> = {
   "shape.countersink": "Pogłębienie stożkowe",
   "shape.doubleCountersink": "Podwójne pogłębienie stożkowe",
   "shape.finishingWasher": "Rozeta",
+  "shape.washer": "Podkładka",
   "prop.finishingWasherSizeHint": "Ustawia otwór, gniazdo i rozmiar rozety pod śrubę z łbem stożkowym tej wielkości: otwór przejściowy wg ISO 273, średni, gniazdo jak pogłębienie wg ISO 15065 pod kątem 90°.",
   "prop.finishingWasherSeatDepth": "Głębokość gniazda",
   "shape.thread": "Gwint",

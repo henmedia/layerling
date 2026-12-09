@@ -3683,6 +3683,7 @@ export const MESSAGES_DE: Record<MessageKey, string> = {
   "shape.countersink": "Senkbohrung",
   "shape.doubleCountersink": "Doppelsenkung",
   "shape.finishingWasher": "Rosette",
+  "shape.washer": "Unterlegscheibe",
   "prop.finishingWasherSizeHint": "Setzt Bohrung, Sitz und Größe der Rosette für eine Senkkopfschraube dieser Größe: Durchgangsbohrung nach ISO 273, mittel, Sitz wie die Senkung nach ISO 15065 mit 90°.",
   "prop.finishingWasherSeatDepth": "Sitztiefe",
   "shape.thread": "Gewinde",

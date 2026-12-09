@@ -3667,6 +3667,7 @@ export const MESSAGES_FI: Partial<Record<MessageKey, string>> = {
   "shape.countersink": "Kartioupotus",
   "shape.doubleCountersink": "Kaksoiskartioupotus",
   "shape.finishingWasher": "Upotusaluslevy",
+  "shape.washer": "Aluslevy",
   "prop.finishingWasherSizeHint": "Asettaa tämänkokoisen uppokantaruuvin aluslevyn reiän, istukan ja koon: läpikulkureikä standardin ISO 273 keskisarjan mukaan ja istukka standardin ISO 15065 mukaisena 90° kartioupotuksena.",
   "prop.finishingWasherSeatDepth": "Istukan syvyys",
   "shape.thread": "Kierre",

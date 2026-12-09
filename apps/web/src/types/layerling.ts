@@ -674,6 +674,8 @@ export type ShapeCustomization = {
   portClearance?: number;
   bentTubeProfile?: BentTubeProfile;
   bentTubeInnerProfile?: BentTubeInnerProfile;
+  /** Straight tube: created as a flat washer (ISO 7089, Discussion #2556), so its size list stays available even when edited by hand. */
+  washer?: boolean;
   bentTubeSize?: number;
   bentTubeWall?: number;
   bentTubeQuality?: number;
@@ -1990,6 +1992,8 @@ export type WorkplaneShape = {
   roundedBoxQuality?: number;
   bentTubeProfile?: BentTubeProfile;
   bentTubeInnerProfile?: BentTubeInnerProfile;
+  /** Straight tube: created as a flat washer (ISO 7089, Discussion #2556), so its size list stays available even when edited by hand. */
+  washer?: boolean;
   bentTubeSize?: number;
   bentTubeWall?: number;
   bentTubeQuality?: number;

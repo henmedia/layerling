@@ -3667,6 +3667,7 @@ export const MESSAGES_TR: Partial<Record<MessageKey, string>> = {
   "shape.countersink": "Konik havşa",
   "shape.doubleCountersink": "Çift havşa",
   "shape.finishingWasher": "Rozet pul",
+  "shape.washer": "Pul",
   "prop.finishingWasherSizeHint": "Bu boyuttaki havşa başlı vida altındaki pul için delik, yuva ve boyutu ayarlar: ISO 273 orta geçme deliği, 90° açılı ISO 15065 havşa yuvası.",
   "prop.finishingWasherSeatDepth": "Yuva derinliği",
   "shape.thread": "Diş",

@@ -3667,6 +3667,7 @@ export const MESSAGES_PT_PT: Partial<Record<MessageKey, string>> = {
   "shape.countersink": "Escareado cónico",
   "shape.doubleCountersink": "Escareado cónico duplo",
   "shape.finishingWasher": "Anilha de acabamento",
+  "shape.washer": "Anilha",
   "prop.finishingWasherSizeHint": "Define o furo, o assento e as dimensões da anilha para um parafuso de cabeça escareada deste tamanho: furo de passagem segundo a ISO 273, série média, e assento a 90° como o escareado da ISO 15065.",
   "prop.finishingWasherSeatDepth": "Profundidade do assento",
   "shape.thread": "Rosca",

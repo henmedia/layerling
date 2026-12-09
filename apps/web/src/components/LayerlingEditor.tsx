@@ -283,6 +283,7 @@ import { clipboardShape, displayShapeName, hasOwnShapeName, iconTagAsset, qrCode
 import { storeRecentShape } from "@/lib/shapeLibrarySections";
 import { PORT_PRESET_ORDER, PORT_PRESETS, portPresetSize, type PortPreset } from "@/lib/portGeometry";
 import { WASHER_SIZE_ORDER, isWasherSize, washerTubeFields } from "@/lib/washerSizes";
+import { tubeProfileFootprint, tubeProfileSize, tubeProfilesOf } from "@/lib/tubeProfile";
 import { finishingWasherFields, finishingWasherSizes, isFinishingWasherSize, isScrewHoleSize, screwHoleFields, screwHoleSizesFor, type ScrewHoleSize } from "@/lib/screwHoleSizes";
 import { NUT_POCKET_SIZE_ORDER, isNutPocketSize, nutPocketFields } from "@/lib/nutPocketSizes";
 import { THREE_MF_MEDIA_TYPE } from "@/lib/threemfMediaType";
@@ -18690,7 +18691,7 @@ export function LayerlingEditor({
               ...withPrinterPlay(asset.kind, mcpShapeCustomization(
                 asset.kind,
                 portPreset ? { cornerFillet: portPreset.corner, portProfile: portPreset.profile, ...shapeParams }
-                  : washer ? { bevel: washer.bevel, ...shapeParams }
+                  : washer ? { bevel: washer.bevel, washer: true, ...shapeParams }
                   : screwHole ? {
                     screwHoleShaft: screwHole.screwHoleShaft,
                     ...(screwHole.screwHoleHeadDepth !== undefined ? { screwHoleHeadDepth: screwHole.screwHoleHeadDepth } : {}),
@@ -19119,6 +19120,16 @@ export function LayerlingEditor({
         Object.assign(patch, mcpGridfinityOverhangPatch(target, patch, params));
         // An outline (#1061) sets the plate's box and place after everything else that sizes it.
         Object.assign(patch, mcpGridfinityOutlinePatch({ ...target, ...patch }, params));
+        if ((target.kind === "tube" || target.kind === "ring") && (params.bentTubeProfile !== undefined || params.bentTubeInnerProfile !== undefined)) {
+          const prev = tubeProfilesOf(target);
+          const next = tubeProfilesOf({ ...target, ...patch });
+          if (patch.bentTubeProfile === "round") patch.bentTubeProfile = undefined;
+          if (patch.bentTubeInnerProfile === "round") patch.bentTubeInnerProfile = undefined;
+          if (prev.profile !== next.profile && params.width === undefined && params.depth === undefined && params.size === undefined) {
+            const box = tubeProfileFootprint(next.profile, tubeProfileSize(prev.profile, shapeWidth(target), shapeDepth(target)));
+            Object.assign(patch, { width: box.width, depth: box.depth, size: resizedShapeSize(box.width, box.depth) });
+          }
+        }
         if (target.kind === "bentTube" && MCP_BENT_TUBE_KEYS.some((key) => params[key] !== undefined)) {
           const withSettings = { ...target, ...patch };
           const requested = {

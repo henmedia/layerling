@@ -6842,6 +6842,7 @@ export const MESSAGES_DA: Partial<Record<MessageKey, string>> = {
   "ruler.occlude.on": "Former skjuler linealen (klik for at holde den synlig)",
   "shape.doubleCountersink": "Dobbelt forsænkning",
   "shape.finishingWasher": "Rosetskive",
+  "shape.washer": "Spændeskive",
   "prop.finishingWasherSizeHint": "Sætter boring, sæde og størrelse for skiven under en undersænket skrue af denne størrelse: frigangshul efter ISO 273, middel, sædet som undersænkningen efter ISO 15065 ved 90°.",
   "prop.finishingWasherSeatDepth": "Sædets dybde",
   "shell.errorRoundedEdges": "Denne kasse har rundede top- og bundkanter, og væggen skal være tydeligt tyndere end den afrunding. Vælg en tyndere væg, eller sæt afrundingen af top- og bundkanterne til 0 før du huler den ud. Hvis det stadig fejler, gemmer \"Fejlmelding\" i footeren designet til en rapport.",

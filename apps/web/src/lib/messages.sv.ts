@@ -3755,6 +3755,7 @@ export const MESSAGES_SV: Partial<Record<MessageKey, string>> = {
   "shape.countersink": "Försänkning",
   "shape.doubleCountersink": "Dubbel försänkning",
   "shape.finishingWasher": "Rosettbricka",
+  "shape.washer": "Bricka",
   "prop.finishingWasherSizeHint": "Ställer in hål, säte och storlek för brickan under en försänkt skruv i denna storlek: frigångshål enligt ISO 273, medel, säte som försänkningen enligt ISO 15065 vid 90°.",
   "prop.finishingWasherSeatDepth": "Sätesdjup",
   "shape.thread": "Gänga",

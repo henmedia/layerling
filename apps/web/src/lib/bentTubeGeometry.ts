@@ -463,7 +463,7 @@ function signedArea(points: Profile2D) {
  * with the walls. Returns index pairs into the outer ring (>= 0) and the inner
  * ring (encoded as -1 - index), each triangle counter-clockwise in (u, v).
  */
-function capTriangles(profiles: BentTubeProfiles): Array<[number, number, number]> {
+export function capTriangles(profiles: BentTubeProfiles): Array<[number, number, number]> {
   const outer = profiles.outer.map(([x, y]) => new THREE.Vector2(x, y));
   const refs: number[] = profiles.outer.map((_point, index) => index);
   const holes: THREE.Vector2[][] = [];

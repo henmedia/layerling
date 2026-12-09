@@ -3675,6 +3675,7 @@ export const MESSAGES_JA: Partial<Record<MessageKey, string>> = {
   "shape.countersink": "皿穴",
   "shape.doubleCountersink": "両側皿穴",
   "shape.finishingWasher": "化粧座金",
+  "shape.washer": "ワッシャー",
   "prop.finishingWasherSizeHint": "このサイズの皿ねじの下に入れる座金の、穴、座面、大きさを決めます。穴はISO 273の中級のバカ穴、座面はISO 15065の90°の皿穴に合わせます。",
   "prop.finishingWasherSeatDepth": "座面の深さ",
   "shape.thread": "ねじ",

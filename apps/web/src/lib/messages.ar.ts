@@ -3770,6 +3770,7 @@ export const MESSAGES_AR: Partial<Record<MessageKey, string>> = {
   "shape.countersink": "ثقب غاطس",
   "shape.doubleCountersink": "ثقب غاطس مزدوج",
   "shape.finishingWasher": "حلقة تشطيب",
+  "shape.washer": "حلقة",
   "prop.finishingWasherSizeHint": "يضبط الثقب والمقعد والحجم للحلقة تحت برغي غاطس بهذا المقاس: ثقب خلوص وفق ISO 273، متوسط، والمقعد كالتغطيس وفق ISO 15065 بزاوية 90°.",
   "prop.finishingWasherSeatDepth": "عمق المقعد",
   "shape.thread": "سن لولبي",
