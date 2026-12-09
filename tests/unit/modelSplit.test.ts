@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { SPLIT_AXIS_DISPLAY_ORDER, modelSplitPlane, splitAxisFromLabel, splitAxisLabel, splitPlaneIntersectsPoints, snapSplitPositionToVertices, splitOrientationForNormal, splitPositionAlongWorkplane, splitPositionFromShown, splitRotationAxes, splitShapeFromWorldPositions, splitShownDistance, splitShownPosition } from "@/lib/modelSplit";
+import { SPLIT_AXIS_DISPLAY_ORDER, modelSplitPlane, nudgeSplitPosition, splitArrowDirection, splitAxisFromLabel, splitAxisLabel, splitPlaneIntersectsPoints, snapSplitPositionToVertices, splitOrientationForNormal, splitPositionAlongWorkplane, splitPositionFromShown, splitRotationAxes, splitShapeFromWorldPositions, splitShownDistance, splitShownPosition } from "@/lib/modelSplit";
+import { keyboardNudgeCoarseFactor, keyboardNudgeStep } from "@/lib/workplaneSettings";
 import type { WorkplaneShape } from "@/types/layerling";
 
 const source: WorkplaneShape = {
@@ -224,5 +225,33 @@ describe("model split helpers", () => {
     for (const axis of ["x", "y", "z"] as const) {
       expect(splitShownDistance(axis, 3, 7.5)).toBe(splitShownPosition(axis, 7.5) - splitShownPosition(axis, 3));
     }
+  });
+
+  it("nudges the split plane by arrow-key steps across X, Y, Z, inch grids and clamps to bounds (Discussion #2547)", () => {
+    expect(["ArrowLeft", "ArrowDown", "ArrowRight", "ArrowUp", "Enter", "a"].map(splitArrowDirection)).toEqual([-1, -1, 1, 1, 0, 0]);
+
+    // X and Z (internal y): positive shown delta increases internal position; clamps at ends without wrap.
+    expect(nudgeSplitPosition("x", 0, -10, 10, 1)).toBe(1);
+    expect(nudgeSplitPosition("x", 0, -10, 10, -1)).toBe(-1);
+    expect(nudgeSplitPosition("x", 9.5, -10, 10, 1)).toBe(10);
+    expect(nudgeSplitPosition("x", 10, -10, 10, 1)).toBe(10);
+    expect(nudgeSplitPosition("x", -9.5, -10, 10, -1)).toBe(-10);
+    expect(nudgeSplitPosition("y", 10, 0, 20, 5)).toBe(15);
+    expect(nudgeSplitPosition("y", 2, 0, 20, -5)).toBe(0);
+
+    // Y (internal z): shown position is negated, so ArrowRight (+shown) decreases internal z and clamps cleanly.
+    expect(nudgeSplitPosition("z", 0, -10, 10, 1)).toBe(-1);
+    expect(splitShownPosition("z", nudgeSplitPosition("z", 0, -10, 10, 1))).toBe(1);
+    expect(nudgeSplitPosition("z", -9.5, -10, 10, 1)).toBe(-10);
+    expect(nudgeSplitPosition("z", 9.5, -10, 10, -1)).toBe(10);
+
+    // Works with Shift (coarse), Alt (fine) and Imperial snap grids (mm internally).
+    const inchWorkspace = { units: "Imperial", gridMajorInterval: 5 as const };
+    const inchStep = keyboardNudgeStep("1/8 in", false, keyboardNudgeCoarseFactor(inchWorkspace), false);
+    const inchCoarse = keyboardNudgeStep("1/8 in", true, keyboardNudgeCoarseFactor(inchWorkspace), false);
+    const inchFine = keyboardNudgeStep("1/8 in", false, keyboardNudgeCoarseFactor(inchWorkspace), true);
+    expect(nudgeSplitPosition("x", 0, -25.4, 25.4, inchStep)).toBeCloseTo(3.175, 6);
+    expect(nudgeSplitPosition("x", 0, -25.4, 25.4, inchCoarse)).toBeCloseTo(15.875, 6);
+    expect(nudgeSplitPosition("x", 0, -25.4, 25.4, inchFine)).toBeCloseTo(0.635, 6);
   });
 });

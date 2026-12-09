@@ -816,6 +816,7 @@ export function SplitPanel({
 
       {/* The plane's arrow, Pick face and the tilts: none of them is there when the plate puts the planes. */}
       {fit ? null : <p className="split-panel-help">{t("split.help")}</p>}
+      {fit || evenly ? null : <p className="split-panel-help">{t("split.arrowKeysHint")}</p>}
       {error ? <div className="split-panel-error" role="alert">{error}</div> : null}
 
       <div className="split-panel-footer">

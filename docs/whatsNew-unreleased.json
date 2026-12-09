@@ -21,6 +21,26 @@
   },
   {
     "topic": {
+      "en": "Splitting",
+      "de": "Teilen",
+      "ar": "التقسيم"
+    },
+    "title": {
+      "en": "Split: move the plane with the arrow keys",
+      "de": "Teilen: Ebene mit den Pfeiltasten verschieben",
+      "ar": "التقسيم: تحريك المستوى بمفاتيح الأسهم"
+    },
+    "body": {
+      "en": "While Split or Stretch is open, the arrow keys move the cut plane along its axis by the same snap-grid step as nudging a body: Left and Down towards lower positions, Right and Up towards higher ones, with Shift for a coarser step and Alt for a finer one. Holding a key moves the plane smoothly to the ends of the body without touching the undo history until you apply.",
+      "de": "Solange Teilen oder Strecken geöffnet ist, verschieben die Pfeiltasten die Schnittebene entlang ihrer Achse im selben Schritt des Fangrasters wie beim Verschieben eines Körpers: Links und Runter zu kleineren Werten, Rechts und Hoch zu größeren, mit Umschalt grob und mit Alt fein. Gedrückt gehalten wandert die Ebene flüssig bis an die Enden des Körpers, ohne den Verlauf vor dem Anwenden zu ändern.",
+      "ar": "عند فتح «تقسيم» أو «تمديد»، تحرّك مفاتيح الأسهم مستوى القطع على طول محوره بنفس خطوة شبكة الالتقاط المستخدمة لتحريك المجسم: اليسار والأسفل نحو القيم الأصغر، واليمين والأعلى نحو القيم الأكبر، مع Shift لخطوة أكبر وAlt لخطوة أدق. الاستمرار في الضغط يحرّك المستوى بسلاسة حتى طرفي المجسم دون تعديل سجل التراجع قبل التطبيق."
+    },
+    "guide": {
+      "section": "splitting"
+    }
+  },
+  {
+    "topic": {
       "en": "Gridfinity",
       "de": "Gridfinity",
       "ar": "Gridfinity"

@@ -73,6 +73,33 @@ export function splitShownDistance(axis: AlignAxis, start: number, position: num
   return splitShownPosition(axis, position) - splitShownPosition(axis, start);
 }
 
+/** Which way an arrow key moves the split plane as the panel's Position counts it (Discussion #2547). */
+export function splitArrowDirection(key: string): -1 | 0 | 1 {
+  if (key === "ArrowRight" || key === "ArrowUp") return 1;
+  if (key === "ArrowLeft" || key === "ArrowDown") return -1;
+  return 0;
+}
+
+/**
+ * Moves a split plane's internal position by `shownDelta` millimetres as the panel counts it (positive towards higher
+ * shown positions, negative towards lower) and clamps it to the plane's `[min, max]` range (Discussion #2547).
+ */
+export function nudgeSplitPosition(
+  axis: AlignAxis,
+  position: number,
+  min: number,
+  max: number,
+  shownDelta: number,
+): number {
+  if (!Number.isFinite(position) || !Number.isFinite(min) || !Number.isFinite(max)) return position;
+  const low = Math.min(min, max);
+  const high = Math.max(min, max);
+  const delta = Number.isFinite(shownDelta) ? shownDelta : 0;
+  const next = splitPositionFromShown(axis, splitShownPosition(axis, position) + delta);
+  const clamped = Math.min(high, Math.max(low, next));
+  return Object.is(clamped, -0) ? 0 : clamped;
+}
+
 export function splitAxisNormal(axis: AlignAxis): [number, number, number] {
   return axis === "x" ? [1, 0, 0] : axis === "y" ? [0, 1, 0] : [0, 0, 1];
 }

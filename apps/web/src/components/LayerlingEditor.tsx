@@ -188,7 +188,7 @@ import { zipSync } from "fflate";
 import { PlateBar } from "@/components/workplane/PlateBar";
 import { PATTERN_PERIOD_MAX, PATTERN_PERIOD_MIN, type StretchFill, type StretchOptions } from "@/lib/stretchPattern";
 import type { SplitConnectorPreviewState, SplitMode, SplitWorkplaneDirection } from "./workplane/SplitPanel";
-import { MAX_SPLIT_PIECES, NO_SPLIT_ROTATION, clampSplitPieces, flipSplitPlaneSide, modelSplitPieces, modelSplitPlane, snapSplitPositionToVertices, splitOrientationForNormal, splitPositionAlongWorkplane, splitAxisFromLabel, splitAxisLabel, splitShapeFromWorldPositions, splitRotationAxes, type SplitRotation } from "@/lib/modelSplit";
+import { MAX_SPLIT_PIECES, NO_SPLIT_ROTATION, clampSplitPieces, flipSplitPlaneSide, modelSplitPieces, modelSplitPlane, nudgeSplitPosition, snapSplitPositionToVertices, splitArrowDirection, splitOrientationForNormal, splitPositionAlongWorkplane, splitAxisFromLabel, splitAxisLabel, splitShapeFromWorldPositions, splitRotationAxes, type SplitRotation } from "@/lib/modelSplit";
 import { rememberSplitConnectors, splitConnectorStart } from "@/lib/splitConnectorMemory";
 import { clampSplitFitBedHeight, clampSplitFitBedSide, clampSplitFitMargin, MAX_SPLIT_FIT_PIECES, SPLIT_FIT_BED_MAX, SPLIT_FIT_BED_MIN, SPLIT_FIT_MARGIN_MAX, splitFitBedOf, splitFitConnectorNeedsOneDirection, splitFitConnectorOverhang, splitFitConnectorReach, splitFitDirections, splitFitPieceFits, splitFitPieceSize, splitFitPlan, splitSessionWithMode, SPLIT_FIT_MARGIN_DEFAULT, type SplitFitBed, type SplitFitPlan } from "@/lib/splitFit";
 import { connectorHoleRadius, connectorPinGhost, filamentDowelLength, filamentDowels, normalizeSplitConnectorOptions, splitConnectorDefaults, splitMagnetPocket, DOWEL_FILAMENT_DIAMETER, SPLIT_CONNECTOR_KINDS, type SplitConnectorOptions, type SplitConnectorTally } from "@/lib/splitConnectors";
@@ -9131,6 +9131,23 @@ export function LayerlingEditor({
       return plane ? { ...current, position: plane.position, pivot: plane.origin, error: null } : current;
     });
   }, [splitTargetPoints]);
+
+  // Arrow keys move the plane by the same snap-grid step as nudging a body, without touching history (Discussion #2547).
+  const nudgeSplitBy = useCallback((shownDelta: number) => {
+    if (!Number.isFinite(shownDelta) || shownDelta === 0) return;
+    setSplitSession((current) => {
+      if (!current || current.busy || current.picking) return current;
+      if (current.mode === "fit" || (current.mode === "split" && current.pieces > 2)) return current;
+      const currentPlane = modelSplitPlane(splitTargetPoints, current.axis, current.position, current.rotation);
+      if (!currentPlane) return current;
+      const nextPosition = nudgeSplitPosition(current.axis, currentPlane.position, currentPlane.min, currentPlane.max, shownDelta);
+      if (nextPosition === current.position) return current;
+      const nextPlane = modelSplitPlane(splitTargetPoints, current.axis, nextPosition, current.rotation);
+      return nextPlane ? { ...current, position: nextPlane.position, pivot: nextPlane.origin, error: null } : current;
+    });
+  }, [splitTargetPoints]);
+  const nudgeSplitByRef = useRef(nudgeSplitBy);
+  nudgeSplitByRef.current = nudgeSplitBy;
 
   const toggleSplitPick = useCallback(() => {
     if (!splitSession || splitSession.busy) return;
@@ -24761,6 +24778,15 @@ export function LayerlingEditor({
       else raiseSelectedRef.current(rise, false, alongShape);
     });
   });
+  // Repeats of a held arrow key in Split/Stretch move once a frame, by their sum (Discussion #2547).
+  const splitNudgeBatchRef = useRef<ReturnType<typeof createKeyRepeatBatch> | null>(null);
+  splitNudgeBatchRef.current ??= createKeyRepeatBatch(({ x: shownDelta }) => {
+    nudgeSplitByRef.current(shownDelta);
+  });
+  const splitSessionOpen = splitSession !== null;
+  useEffect(() => {
+    if (!splitSessionOpen) splitNudgeBatchRef.current?.cancel();
+  }, [splitSessionOpen]);
   // Alt stays with the editor, so the browser's menu does not take the focus mid-drag (#2302).
   useEffect(() => {
     window.addEventListener("keydown", keepAltFromBrowser);
@@ -24773,6 +24799,7 @@ export function LayerlingEditor({
   useEffect(() => {
     const flush = () => {
       keyRepeatBatchRef.current?.flush();
+      splitNudgeBatchRef.current?.flush();
       finishLiveRunRef.current();
     };
     window.addEventListener("keyup", flush);
@@ -24781,6 +24808,7 @@ export function LayerlingEditor({
       window.removeEventListener("keyup", flush);
       window.removeEventListener("blur", flush);
       keyRepeatBatchRef.current?.cancel();
+      splitNudgeBatchRef.current?.cancel();
     };
   }, []);
 
@@ -24856,6 +24884,14 @@ export function LayerlingEditor({
       }
 
       if (splitSession) {
+        if (!shortcut && !splitSession.busy && !splitSession.picking && splitSession.mode !== "fit" && !(splitSession.mode === "split" && splitSession.pieces > 2)) {
+          const direction = splitArrowDirection(event.key);
+          if (direction !== 0) {
+            event.preventDefault();
+            const step = keyboardNudgeStep(snapGridRef.current, event.shiftKey, keyboardNudgeCoarseFactor(workspaceSettingsRef.current), event.altKey);
+            splitNudgeBatchRef.current?.add({ x: direction * step, z: 0, rise: 0 }, event.repeat);
+          }
+        }
         return;
       }
 
