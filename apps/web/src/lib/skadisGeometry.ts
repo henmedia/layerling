@@ -1401,7 +1401,10 @@ function skadisPartPlan(options: SkadisGeometryOptions) {
   const floor = Math.min(normalizeSkadisFloor(options.skadisFloor, part), Math.max(0, height - 1));
   const corner = normalizeSkadisCornerRadius(options.skadisCornerRadius);
   const holder = skadisHolderDepth(options.depth ?? 0, gap);
-  const depth = part === "board" ? Math.max(normalizeSkadisBoard(options.skadisBoard), options.depth ?? 0)
+  // The board is as deep as it is built, the board and the bosses behind it: without screw holes (no bosses) or past
+  // the bosses' greatest length its depth was the box's, and the board stood off its middle, turning and mirroring
+  // round the wrong point (Antigravity round 34). With screw holes inside the bosses' reach it is the same as before.
+  const depth = part === "board" ? normalizeSkadisBoard(options.skadisBoard) + skadisSpacer({ depth: Math.max(normalizeSkadisBoard(options.skadisBoard), options.depth ?? 0), skadisBoard: options.skadisBoard, skadisScrewHoles: options.skadisScrewHoles })
     : part === "joiner" ? Math.max(normalizeSkadisBoard(options.skadisBoard) + MIN_SKADIS_JOINER_PLATE, options.depth ?? 0)
     : part === "label" ? Math.max(MIN_SKADIS_LABEL, options.depth ?? 0)
       : part === "rail" ? normalizeSkadisRailDepth(options.depth)
@@ -1413,6 +1416,18 @@ function skadisPartPlan(options: SkadisGeometryOptions) {
   const fillet = hooked ? normalizeSkadisFillet(options.skadisFillet, gap) : 0;
   const round = hooked ? normalizeSkadisRound(options.skadisRound, gap) : 0;
   return { part, wall, width, height, gap, floor, corner, holder, depth, front, plateBack: front - holder, fillet, round };
+}
+
+/**
+ * The box a parametric Wall-System part is built in: its width and height held to the part's least size, as the mesh
+ * is (skadisPartPlan), and its depth too for the parts whose depth the plan sets. The board keeps the depth it was
+ * given, which sets its bosses' length when screw holes are turned on again. canonicalizeShape keeps the shape's box
+ * to it, so a part scaled below its least size turns and mirrors round its mesh's middle (Antigravity round 34).
+ */
+export function skadisBoxSize(shape: SkadisGeometryOptions): { width: number; height: number; depth: number } {
+  const plan = skadisPartPlan(shape);
+  const depth = plan.part === "board" ? Math.max(normalizeSkadisBoard(shape.skadisBoard), shape.depth ?? 0) : plan.depth;
+  return { width: plan.width, height: plan.height, depth };
 }
 
 /** The bin, cup or board drawn plain from boxes, while Manifold is not there yet. */

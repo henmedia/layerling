@@ -12,6 +12,7 @@ import { buildSketchRevolveMesh, normalizeSketchRevolveSettings } from "@/lib/sk
 import { placementWorkplaneCoordinates, type PlacementWorkplane } from "@/lib/placementWorkplane";
 import { silhouetteSketchProfile } from "@/lib/sketchCadProfile";
 import { cubicPoint } from "@/lib/sketchPaths";
+import { solidSketchProfile } from "@/lib/sketchConstruction";
 import { sweepPlan, type SweepProblem } from "@/lib/cadSketchSweep";
 import type { MessageKey } from "@/lib/messages.en";
 import { SKETCH_LOFT_FAILED, SKETCH_LOFT_HOLES, SKETCH_LOFT_OUTLINES, SKETCH_LOFT_STROKE_UNSUPPORTED, type SketchLoftSection } from "@/lib/cadSketchLoft";
@@ -790,10 +791,11 @@ export function sketchBodyOperation(shape: WorkplaneShape): SketchOperation {
  */
 export function sketchProfileLeftOfAxis(profile: SketchProfile): SketchProfile {
   if (!profile.points.length) return profile;
-  // A loop, not Math.max(...list): an imported outline can have more points than a call takes (round 31).
-  let shift = -Infinity;
-  profile.points.forEach((point) => { if (point.x > shift) shift = point.x; });
-  if (shift <= 1e-6) return profile;
+  // How far the outline reaches right: without construction lines, which stand anywhere (#229), and with its curves, which
+  // may bulge past their ends (Antigravity, round 34). A construction line 10 mm to the right moved a solid profile 10 mm off
+  // the axis and made a ring of it. sketchOutlineExtent loops, no Math.max(...list) (round 31).
+  const shift = sketchOutlineExtent(solidSketchProfile(profile)).maxX;
+  if (!(shift > 1e-6)) return profile;
   const move = (point: { x: number; z: number }) => ({ x: point.x - shift, z: point.z });
   return {
     ...profile,

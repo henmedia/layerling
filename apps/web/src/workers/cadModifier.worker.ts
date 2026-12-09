@@ -1495,15 +1495,21 @@ async function bearbeiteAnfrage(request: CadModifierWorkerRequest, halter: { cad
       let treatedEdges: ShapeHandle[] | null = null;
       let secondTry = false;
       if (request.kind === "shell") {
-        component = threadShellCore && baseSolids.length === 1
-          ? shellThreadByCore(activeCad, solid, threadShellCore, request.amount, request.shellOpenings ?? "none", request.shellEdges)
-          : (request.shellLoftCavity && baseSolids.length === 1 ? shellLoftByCavity(activeCad, solid, request.shellLoftCavity, request.amount, request.shellOpenings ?? "none") : null)
-            ?? shellSolid(activeCad, solid, request.amount, request.shellOpenings ?? "none", request.shellEdges);
+        // A threaded rod or screw is hollowed through its core, a loft through its own cavity; the floor of its own
+        // hollows them the same way (Antigravity round 34: the plain shell over a thread ran past the time limit).
+        const core = threadShellCore;
+        const loftCavity = request.shellLoftCavity;
+        const ownHollow: ((thickness: number) => ShapeHandle | null) | undefined = baseSolids.length !== 1
+          ? undefined
+          : core
+            ? (thickness) => shellThreadByCore(activeCad, solid, core, thickness, request.shellOpenings ?? "none", request.shellEdges)
+            : loftCavity ? (thickness) => shellLoftByCavity(activeCad, solid, loftCavity, thickness, request.shellOpenings ?? "none") : undefined;
+        component = ownHollow?.(request.amount) ?? shellSolid(activeCad, solid, request.amount, request.shellOpenings ?? "none", request.shellEdges);
         // A floor of its own (#2466) goes in before everything that stands on the floor. A stacking foot or a Gridfinity
         // floor sets the floor itself.
         const floor = request.shellStack || normalizeShellGrid(request.shellGrid) ? null : normalizeShellFloor(request.shellFloor, request.amount, request.shellOpenings ?? "none");
         if (floor !== null) {
-          const floored = shellFloorSolid(activeCad, solid, component, request.amount, floor, request.shellOpenings ?? "none", request.shellEdges);
+          const floored = shellFloorSolid(activeCad, solid, component, request.amount, floor, request.shellOpenings ?? "none", request.shellEdges, ownHollow);
           if (floored !== component) activeCad.release(component);
           component = floored;
         }

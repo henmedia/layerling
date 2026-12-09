@@ -1075,6 +1075,34 @@ function lassoVolume(runtime: ManifoldToplevel, stroke: PaintStroke, frameBox: T
   return { solid, frame };
 }
 
+type LassoOutline = { xs: Float64Array; ys: Float64Array; minX: number; maxX: number; minY: number; maxY: number };
+const lassoOutlines = new WeakMap<ReadonlyArray<readonly [number, number]>, LassoOutline>();
+
+/** A lasso's outline as flat numbers with its box, worked out once per outline (insideLasso is asked once per face). */
+function lassoOutlineOf(outline: ReadonlyArray<readonly [number, number]>): LassoOutline {
+  const known = lassoOutlines.get(outline);
+  if (known) return known;
+  const xs = new Float64Array(outline.length);
+  const ys = new Float64Array(outline.length);
+  let minX = Infinity;
+  let maxX = -Infinity;
+  let minY = Infinity;
+  let maxY = -Infinity;
+  for (let index = 0; index < outline.length; index += 1) {
+    const x = outline[index][0];
+    const y = outline[index][1];
+    xs[index] = x;
+    ys[index] = y;
+    if (x < minX) minX = x;
+    if (x > maxX) maxX = x;
+    if (y < minY) minY = y;
+    if (y > maxY) maxY = y;
+  }
+  const made = { xs, ys, minX, maxX, minY, maxY };
+  lassoOutlines.set(outline, made);
+  return made;
+}
+
 /** Whether a point in the stroke's frame lies in the lasso's shape as seen from its eye (winding count, as the kernel fills it). */
 function insideLasso(stroke: PaintStroke, point: THREE.Vector3) {
   // Asked once per face of the body, so worked out in plain numbers: four vectors were made for each face.
@@ -1090,11 +1118,17 @@ function insideLasso(stroke: PaintStroke, point: THREE.Vector3) {
   const scale = stroke.perspective ? 1 / depth : 1;
   const x = (relativeX * rightX + relativeY * rightY + relativeZ * rightZ) * scale;
   const y = (relativeX * upX + relativeY * upY + relativeZ * upZ) * scale;
-  const outline = stroke.outline!;
+  const { xs, ys, minX, maxX, minY, maxY } = lassoOutlineOf(stroke.outline!);
+  // Outside the outline's box the winding count is 0: no edge's span holds the height, or every edge is passed on one side.
+  if (x < minX || x > maxX || y < minY || y > maxY) return false;
+  const count = xs.length;
   let winding = 0;
-  for (let index = 0; index < outline.length; index += 1) {
-    const [x1, y1] = outline[index];
-    const [x2, y2] = outline[(index + 1) % outline.length];
+  for (let index = 0; index < count; index += 1) {
+    const next = index + 1 === count ? 0 : index + 1;
+    const x1 = xs[index];
+    const y1 = ys[index];
+    const x2 = xs[next];
+    const y2 = ys[next];
     if (y1 <= y) {
       if (y2 > y && (x2 - x1) * (y - y1) - (x - x1) * (y2 - y1) > 0) winding += 1;
     } else if (y2 <= y && (x2 - x1) * (y - y1) - (x - x1) * (y2 - y1) < 0) {
@@ -1175,6 +1209,8 @@ function cutAlong(runtime: ManifoldToplevel, mesh: WorkMesh, volume: Manifold): 
 
 /** The faces a lasso's eye saw: turned towards it, with nothing of the body between them and it. */
 function seenFaces(mesh: WorkMesh, normals: Float64Array, candidates: Uint8Array, eye: THREE.Vector3 | null, look: THREE.Vector3) {
+  // A lasso that missed the body: nothing to look for, so no tree over the whole mesh is built.
+  if (!candidates.includes(1)) return new Uint8Array(candidates.length);
   const geometry = new THREE.BufferGeometry();
   geometry.setAttribute("position", new THREE.Float32BufferAttribute(mesh.positions, 3));
   geometry.setIndex(mesh.faces);

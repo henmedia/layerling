@@ -1,11 +1,11 @@
 import * as THREE from "three";
 import {
   bentTubeProfileRadii,
-  bentTubeWallLimits,
   capTriangles,
+  MIN_BENT_TUBE_QUALITY,
+  MIN_BENT_TUBE_WALL,
   normalizeBentTubeInnerProfile,
   normalizeBentTubeProfile,
-  normalizeBentTubeQuality,
   profilePoints,
 } from "@/lib/bentTubeGeometry";
 import { toCreasedNormals } from "@/lib/creasedNormals";
@@ -70,13 +70,30 @@ export function tubeProfileSize(profile: BentTubeProfile, width: number, depth: 
   return Math.max(0.2, Math.min(width / aspect.width, depth / aspect.depth));
 }
 
+/**
+ * The number of corners a round profile is drawn with: the tube's own side
+ * count (never fewer than 12), as createProfiledTubeGeometry and the exact
+ * profile draw it. The Bent Tube rounds its quality to a multiple of 4 up to
+ * 96; a straight tube is drawn with its exact count, so the walls are measured
+ * on that count too - a 14-sided outline measured as 16 let an inner
+ * polygon's corners poke through its flats (report round 34, 2.1).
+ */
 function profileQuality(sides: number): number {
-  return normalizeBentTubeQuality(Math.min(96, Math.max(12, Math.round(sides))));
+  return Number.isFinite(sides) ? Math.max(MIN_BENT_TUBE_QUALITY, Math.round(sides)) : 64;
 }
 
-/** Wall limits reused directly from the Bent Tube. */
+/** Bent Tube's least opening radius (not exported there). */
+const MIN_TUBE_INNER_RADIUS = 0.1;
+
+/**
+ * Wall limits as the Bent Tube's (bentTubeWallLimits), but on the tube's own
+ * corner count: the round outline's flats lie at cos(pi / count) of its radius.
+ */
 export function tubeProfileWallLimits(profile: BentTubeProfile, innerProfile: BentTubeInnerProfile, size: number, sides = 64) {
-  return bentTubeWallLimits(profile, innerProfile, size, profileQuality(sides));
+  const count = profileQuality(sides);
+  const half = size / 2;
+  const available = profile === "round" && innerProfile !== "round" ? half * Math.cos(Math.PI / count) : half;
+  return { min: MIN_BENT_TUBE_WALL, max: Math.max(MIN_BENT_TUBE_WALL, available - MIN_TUBE_INNER_RADIUS) };
 }
 
 /** Outer and inner circumradii reused directly from the Bent Tube. */
@@ -88,7 +105,7 @@ export function tubeProfileRadii(
   sides = 64,
 ): { outer: number; inner: number | null; wall: number } {
   const quality = profileQuality(sides);
-  const limits = bentTubeWallLimits(profile, innerProfile, size, quality);
+  const limits = tubeProfileWallLimits(profile, innerProfile, size, quality);
   const clampedWall = Math.min(limits.max, Math.max(limits.min, wall));
   const radii = bentTubeProfileRadii({
     profile,
@@ -125,7 +142,7 @@ export function tubeProfileWallForInnerSize(
   sides = 64,
 ): number {
   const quality = profileQuality(sides);
-  const limits = bentTubeWallLimits(profile, innerProfile, size, quality);
+  const limits = tubeProfileWallLimits(profile, innerProfile, size, quality);
   let wall: number;
   if (innerProfile === profile) {
     wall = (size - innerSize) / 2;

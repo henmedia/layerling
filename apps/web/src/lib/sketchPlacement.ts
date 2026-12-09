@@ -8,6 +8,8 @@ import {
   type PlacementWorkplane,
 } from "@/lib/placementWorkplane";
 import { sketchBodyStretch } from "@/lib/sketchResize";
+import { solidSketchProfile } from "@/lib/sketchConstruction";
+import { cubicPoint } from "@/lib/sketchPaths";
 import { canonicalizeShape, cleanRotationDegrees } from "@/lib/workplaneShapes";
 import type { SketchPose, WorkplaneShape } from "@/types/layerling";
 
@@ -86,19 +88,32 @@ export function sketchBodyAnchor(shape: WorkplaneShape): SketchAnchor {
   if (shape.sketchPose) return { ...shape.sketchPose.anchor };
   const frame = shape.cadBrepFrame;
   if (shape.cadBrep && frame && !sketchBodyStretch(shape)) return { x: frame.x, z: frame.z };
-  const points = shape.sketchProfile?.points ?? [];
-  if (!points.length) return { x: 0, z: 0 };
-  // A loop, not Math.min(...list): an imported outline can have more points than a call takes (round 31).
+  if (!shape.sketchProfile?.points.length) return { x: 0, z: 0 };
+  // The outline the body was built from: without construction lines (#229) and with its curves, 16 steps a curve, as the
+  // body's own middle is (Antigravity, round 34). A construction line off to one side or a bulging curve put the sketch
+  // beside the body. A loop, not Math.min(...list): an imported outline can have more points than a call takes (round 31).
+  const profile = solidSketchProfile(shape.sketchProfile);
+  const points = profile.points.length ? profile.points : shape.sketchProfile.points;
   let minX = Infinity;
   let maxX = -Infinity;
   let minZ = Infinity;
   let maxZ = -Infinity;
-  points.forEach((point) => {
+  const take = (point: { x: number; z: number }) => {
     if (point.x < minX) minX = point.x;
     if (point.x > maxX) maxX = point.x;
     if (point.z < minZ) minZ = point.z;
     if (point.z > maxZ) maxZ = point.z;
-  });
+  };
+  points.forEach(take);
+  if (profile.points.length) {
+    const byId = new Map(profile.points.map((point) => [point.id, point]));
+    profile.segments.forEach((segment) => {
+      const start = byId.get(segment.startId);
+      const end = byId.get(segment.endId);
+      if (!start || !end || (segment.kind ?? "line") === "line" || !start.handleOut || !end.handleIn) return;
+      for (let index = 1; index < 16; index += 1) take(cubicPoint(start, start.handleOut, end.handleIn, end, index / 16));
+    });
+  }
   return { x: (minX + maxX) / 2, z: (minZ + maxZ) / 2 };
 }
 

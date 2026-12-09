@@ -6,7 +6,7 @@ import { flushLayersFor, nameTagOffsets, textLayerShapes, textLayersOf, type Nam
 import { refilledTextPatch, textLetterSize, textLetterSizePatch } from "@/lib/nameTag";
 import { ICON_TAG_LAYERS, iconLayerElevations, iconLayerKeyrings, iconLayerProfile, iconLayersOf, iconSourceProfile, iconTagGrid, isIconLayerBody, MAX_ICON_TAG_WIDTH, MIN_ICON_TAG_WIDTH, normalizeIconTagCount, scaledIconProfile, type IconLayerStack, type IconTagPlace } from "@/lib/iconTag";
 import { shapeBedFootprint } from "@/lib/printBed";
-import { freeKeyringAt, freeKeyringCenter, KEYRING_HOLE_EDGE_DISTANCE, keyringEarRadius, MAX_KEYRING_DIAMETER, MIN_KEYRING_DIAMETER } from "@/lib/textGeometry";
+import { freeKeyringAt, freeKeyringCenter, freeKeyringExtent, KEYRING_HOLE_EDGE_DISTANCE, keyringEarRadius, MAX_KEYRING_DIAMETER, MIN_KEYRING_DIAMETER } from "@/lib/textGeometry";
 import { canonicalizeShape, cloneWorkplaneShapeTreeWithFreshIds, shapeDepth, shapeWidth } from "@/lib/workplaneShapes";
 import { holdsShapeLock } from "@/lib/shapeLock";
 import { createLocalId, localIdBase } from "@/lib/localIds";
@@ -24,6 +24,33 @@ import { restoreShapeBeforeEdgeTreatment } from "@/lib/edgeTreatmentHistory";
 import { cadShapeFromSketchProfile } from "@/lib/editorSketchCad";
 import { iconFileName } from "@/lib/pictureIcon";
 import { isSurfacePatternBundle } from "@/lib/surfaceTextureShape";
+import type { ManifoldToplevel } from "manifold-3d";
+
+/**
+ * How far a layer's middle stands off the icon's middle: a body stands by the middle of its extent. A layer widened
+ * with round corners reaches as far on every side, and only its ear moves the middle (iconEarOffset); one widened with
+ * sharp or cut corners reaches further past a sharp point of the icon than past a flat side, so its middle moves by
+ * that too, and the icon would sit off the middle of its border.
+ */
+function iconLayerMiddleOffset(runtime: ManifoldToplevel | null, area: SketchProfile, layer: TextLayer, hole: NonNullable<SketchProfile["keyring"]> | undefined): { x: number; z: number } {
+  const roundOffset = () => (hole?.ear ? iconEarOffset(area, layer.grow, hole) : { x: 0, z: 0 });
+  const join = layer.join ?? "round";
+  if (!runtime || !(layer.grow > 0) || join === "round") return roundOffset();
+  const bounds = sketchOutlineBounds(area);
+  const grown = strokedSketchProfile(runtime, { points: area.points, segments: area.segments, stroke: { width: layer.grow, align: "grow", join, cap: "flat" } });
+  const plate = grown ? sketchOutlineBounds(grown) : null;
+  if (!bounds || !plate) return roundOffset();
+  const full = { ...plate };
+  if (hole?.ear) {
+    const radius = keyringEarRadius(hole.diameter);
+    const ear = hole.free ? freeKeyringExtent(hole.diameter, hole.free) : { minX: -radius, maxX: radius, minZ: -radius, maxZ: radius };
+    full.minX = Math.min(full.minX, hole.x + ear.minX);
+    full.maxX = Math.max(full.maxX, hole.x + ear.maxX);
+    full.minZ = Math.min(full.minZ, hole.z + ear.minZ);
+    full.maxZ = Math.max(full.maxZ, hole.z + ear.maxZ);
+  }
+  return { x: (full.minX + full.maxX) / 2 - (bounds.minX + bounds.maxX) / 2, z: (full.minZ + full.maxZ) / 2 - (bounds.minZ + bounds.maxZ) / 2 };
+}
 
 /**
  * The settings panel offers wrapping only where it is what people want: an
@@ -192,12 +219,13 @@ export async function layeredIconShape(area: SketchProfile, layers: readonly Tex
   // A layer the change leaves as it was (the same outline, height and place) is taken over as it is, not built again:
   // text typed on the back then builds the bottom layer only.
   const before = new Map(previous.map((part) => [part.id, part]));
+  const runtime = layers.some((layer) => layer.grow > 0 && (layer.join ?? "round") !== "round") ? await getManifoldRuntime() : null;
   const parts = await Promise.all(layers.map(async (layer, index) => {
     const height = heightOf(index);
     const profile = iconLayerProfile(area, layer, holes[index], flushes[index], index === bottomIndex ? backText : undefined);
     // A body stands by the middle of its extent: the layer with the ear is moved back so that the icon stays where it was.
     const hole = holes[index];
-    const earOffset = hole?.ear ? iconEarOffset(area, layer.grow, hole) : { x: 0, z: 0 };
+    const earOffset = iconLayerMiddleOffset(runtime, area, layer, hole);
     const middle = new THREE.Vector3(earOffset.x, 0, earOffset.z).applyQuaternion(turn)
       .add(new THREE.Vector3(place.x, place.elevation, place.z))
       .addScaledVector(up, below[index] + height / 2);

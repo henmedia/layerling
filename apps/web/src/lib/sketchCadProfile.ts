@@ -320,6 +320,25 @@ function signedArea(points: Array<{ x: number; z: number }>) {
   }, 0) / 2;
 }
 
+type OutlineBox = { minX: number; maxX: number; minZ: number; maxZ: number };
+
+function outlineBox(polygon: ReadonlyArray<{ x: number; z: number }>): OutlineBox {
+  let minX = Infinity, maxX = -Infinity, minZ = Infinity, maxZ = -Infinity;
+  for (const point of polygon) {
+    if (point.x < minX) minX = point.x;
+    if (point.x > maxX) maxX = point.x;
+    if (point.z < minZ) minZ = point.z;
+    if (point.z > maxZ) maxZ = point.z;
+  }
+  return { minX, maxX, minZ, maxZ };
+}
+
+/** Can the outline in `inner` lie inside `outer` at all, by their boxes (with the slack of nestOutlines)? */
+function boxWithin(inner: OutlineBox, outer: OutlineBox) {
+  const slack = 1e-4;
+  return inner.minX >= outer.minX - slack && inner.maxX <= outer.maxX + slack && inner.minZ >= outer.minZ - slack && inner.maxZ <= outer.maxZ + slack;
+}
+
 /**
  * The sketch without its holes (#197, the usual Silhouette): only the closed outlines no larger
  * one holds stay, with the open lines; every outline inside them - holes and islands in holes -
@@ -334,8 +353,13 @@ export function silhouetteSketchProfile(profile: SketchProfile): SketchProfile {
     })
     .filter((record) => record.polygon.length >= 3 && record.area > 1e-8);
   const dropped = new Set<string>();
-  closed.forEach((record) => {
-    const held = closed.some((other) => other !== record && other.area > record.area && polygonInside(record.polygon, other.polygon));
+  // An outline reaching past another's box by more than the touching tolerance (1e-5) is not inside it: the boxes tell it at
+  // once, as in nestOutlines; an SVG with many holes asked every pair corner by corner (Antigravity, round 34).
+  const boxes = closed.map((record) => outlineBox(record.polygon));
+  closed.forEach((record, index) => {
+    const box = boxes[index];
+    const held = closed.some((other, otherIndex) => other !== record && other.area > record.area
+      && boxWithin(box, boxes[otherIndex]) && polygonInside(record.polygon, other.polygon));
     if (held) record.path.steps.forEach((step) => dropped.add(step.segment.id));
   });
   if (!dropped.size) return profile;

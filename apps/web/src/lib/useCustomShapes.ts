@@ -224,14 +224,17 @@ export function useCustomShapes(options: CustomShapesOptions) {
    * after the ones already here (so numbered on from them), all in one undo step.
    */
   const addInsertedBodies = (assets: ProjectAsset[], placed: { shapes: WorkplaneShape[]; notes: WorkplaneNote[]; dropped: number }, message: string) => {
+    // The History view takes no new bodies: refused before the source files are added, which nothing would take back,
+    // and said as an error, so "Insert into this design" does not report the bodies as in (Antigravity round 34).
+    if (historyViewStateRef.current) throw new Error(t("status.historyViewBlocksEdits"));
     if (assets.length > 0) {
       const nextAssets = dedupeProjectAssets([...projectAssetsRef.current, ...assets]);
       projectAssetsRef.current = nextAssets;
       setProjectAssets(nextAssets);
     }
-    if (placed.notes.length > 0 && !historyViewStateRef.current) notesRef.current = [...notesRef.current, ...placed.notes];
+    if (placed.notes.length > 0) notesRef.current = [...notesRef.current, ...placed.notes];
     commitShapes([...shapesRef.current, ...placed.shapes], placed.shapes.map((shape) => shape.id), message);
-    if (placed.dropped > 0 && !historyViewStateRef.current) setNotice(t("status.noteLimitReached", { count: NOTE_COUNT_LIMIT }));
+    if (placed.dropped > 0) setNotice(t("status.noteLimitReached", { count: NOTE_COUNT_LIMIT }));
     return placed.shapes;
   };
 
@@ -251,6 +254,10 @@ export function useCustomShapes(options: CustomShapesOptions) {
    */
   const insertDesignFile = useCallback(async (file: File) => {
     const sourceProjectId = projectInfoRef.current.projectId;
+    if (historyViewStateRef.current) {
+      setNotice(t("status.historyViewBlocksEdits"));
+      return false;
+    }
     setNotice(t("status.validatingFile", { name: file.name }), true);
     try {
       const restored = await importLylProject(await file.arrayBuffer());

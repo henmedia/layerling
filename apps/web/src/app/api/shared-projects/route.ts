@@ -808,6 +808,9 @@ async function renameProjectFile(root: string, folder: string, requestedName: st
 
     const renamedStat = await fs.stat(newPath);
     const renamedRevision = revisionForStat(renamedStat);
+    // What a design of the new name left here, deleted outside the app, is not this one's: pictures are also found by
+    // size, so an old one could show for it (as moving does, Antigravity round 34).
+    if (!sameFile) await removeSharedThumbnails(folder, newFileName);
     const thumbnail = await findSharedThumbnail(folder, fileName, currentStat);
     let hasThumbnail = false;
     if (thumbnail) {
@@ -883,6 +886,8 @@ async function copyProject(root: string, folder: string, requestedName: string, 
 
     const copyStat = await fs.stat(copyPath);
     const copyRevision = revisionForStat(copyStat);
+    // What a design of this name left here, deleted outside the app, is not the copy's (as moving does).
+    await removeSharedThumbnails(folder, copyFileName);
     const thumbnail = await findSharedThumbnail(folder, fileName, currentStat);
     let hasThumbnail = false;
     if (thumbnail) {

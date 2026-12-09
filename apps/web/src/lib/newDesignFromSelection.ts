@@ -71,9 +71,11 @@ export function defaultSelectionDesignName(
  */
 /**
  * The bodies with their links to bodies not taken along dropped: a mold half alone in the new design pointed at a
- * master that is not there and kept the mold tool refusing for good (Antigravity round 33).
+ * master that is not there and kept the mold tool refusing for good (Antigravity round 33). The states kept for
+ * undoing an edge treatment are cleaned the same way, and pinned sizes keep only the bodies taken along, a pin of
+ * fewer than two dropped, as copying does (round 34). Used for a selection exported as .lyl and a custom shape too.
  */
-function withoutLinksOutside(shapes: WorkplaneShape[]): WorkplaneShape[] {
+export function withoutLinksOutside(shapes: WorkplaneShape[]): WorkplaneShape[] {
   const present = new Set<string>();
   // A rib names its part by the part's id base (localIdBase), as it was before any grouping.
   const bases = new Set<string>();
@@ -84,7 +86,11 @@ function withoutLinksOutside(shapes: WorkplaneShape[]): WorkplaneShape[] {
   };
   shapes.forEach(collect);
   const cleaned = (shape: WorkplaneShape): WorkplaneShape => {
-    const next: WorkplaneShape = { ...shape, ...(shape.groupedShapes ? { groupedShapes: shape.groupedShapes.map(cleaned) } : {}) };
+    const next: WorkplaneShape = {
+      ...shape,
+      ...(shape.groupedShapes ? { groupedShapes: shape.groupedShapes.map(cleaned) } : {}),
+      ...(shape.edgeTreatmentHistory ? { edgeTreatmentHistory: shape.edgeTreatmentHistory.map((entry) => ({ ...entry, before: cleaned(entry.before) })) } : {}),
+    };
     if (next.moldOf && !present.has(next.moldOf.master)) delete next.moldOf;
     if (next.lidFor && !present.has(next.lidFor.body)) delete next.lidFor;
     else if (next.lidFor?.parts) {
@@ -97,6 +103,19 @@ function withoutLinksOutside(shapes: WorkplaneShape[]): WorkplaneShape[] {
     if (next.supportRibFor !== undefined && !bases.has(next.supportRibFor)) delete next.supportRibFor;
     for (const key of ["vasePartOf", "surfaceFillOf", "gridfinityKeyOf", "gridfinityClipOf", "gridfinityLabelOf"] as const) {
       if (next[key] !== undefined && !present.has(next[key]!)) delete next[key];
+    }
+    if (next.pinnedSelections) {
+      // A pin finds its bodies by id, or by id base when they were grouped and ungrouped since (as copying does).
+      const taken = (id: string) => present.has(id) || (!id.includes("-bore-") && bases.has(localIdBase(id)));
+      const pins = next.pinnedSelections.flatMap((entry) => {
+        if (!entry || !Array.isArray(entry.ids)) return [];
+        const members = entry.ids.filter(taken);
+        if (members.length === entry.ids.length) return [entry];
+        const sorted = [...new Set(members)].sort();
+        return sorted.length > 1 ? [{ ...entry, key: sorted.join("|"), ids: sorted }] : [];
+      });
+      if (pins.length) next.pinnedSelections = pins;
+      else delete next.pinnedSelections;
     }
     return next;
   };

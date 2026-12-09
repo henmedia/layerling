@@ -3,6 +3,7 @@
 import { ArchiveRestore, ChevronLeft, ChevronRight, CornerLeftUp, Download, FilePlus2, FolderOpen, ListOrdered, LoaderCircle, Pause, Play, RotateCcw, Trash2, X } from "lucide-react";
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { GuideHelpLink } from "@/components/GuideHelpLink";
+import { markEscapeHandled } from "@/lib/escapeHandled";
 import { pressedKey } from "@/lib/keyPressed";
 import type { EditorHistoryEntry } from "@/lib/editorHistory";
 import type { HistoryStepDescription } from "@/lib/historyStepDescription";
@@ -265,7 +266,11 @@ export function HistoryViewOverlay({
         if (event.key === "Escape") {
           event.preventDefault();
           event.stopPropagation();
-          onClose();
+          markEscapeHandled(event.nativeEvent);
+          // An open question about deleting is cancelled first; the next Escape closes the view.
+          if (confirmingSteps) setConfirmingSteps(null);
+          else if (confirmingDelete) setConfirmingDelete(false);
+          else onClose();
         } else if (!event.ctrlKey && !event.metaKey && !event.altKey && historyKeyTarget(event.key, index, max, liveIndex) !== null) {
           // Page Up/Down jump ten states, Home and End to the oldest and the current one (#688).
           event.preventDefault();

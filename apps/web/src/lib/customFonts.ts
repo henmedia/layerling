@@ -71,10 +71,21 @@ function signedArea(points: Point[]) {
   return area / 2;
 }
 
+/** The box round some points, by a loop (a spread of a long contour can overflow the call stack). */
+function pointsBox(points: readonly Point[]) {
+  let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+  for (const point of points) {
+    if (point.x < minX) minX = point.x;
+    if (point.x > maxX) maxX = point.x;
+    if (point.y < minY) minY = point.y;
+    if (point.y > maxY) maxY = point.y;
+  }
+  return { minX, maxX, minY, maxY };
+}
+
 function boxArea(points: Point[]) {
-  const xs = points.map((point) => point.x);
-  const ys = points.map((point) => point.y);
-  return (Math.max(...xs) - Math.min(...xs)) * (Math.max(...ys) - Math.min(...ys));
+  const box = pointsBox(points);
+  return (box.maxX - box.minX) * (box.maxY - box.minY);
 }
 
 function sampleContour(contour: Contour, steps = CURVE_SAMPLES): Point[] {
@@ -181,7 +192,14 @@ export function normalizeGlyphContours(contours: Contour[], runtime?: ManifoldTo
   if (runtime) {
     // Without overlaps the non-zero fill covers exactly what the contours add up to. A single
     // contour can overlap too, crossing itself - an ampersand in a variable font does.
-    const total = Math.abs(sampled.reduce((sum, entry) => sum + entry.area, 0));
+    // A contour that stands apart from all others (the dot of an ! or ?) is filled whichever way it turns, so it
+    // adds its area as it is; summed with signs, one turned against the rest looked like an overlap, and the
+    // letter lost its curves to the merged outline.
+    const boxes = sampled.map((entry) => pointsBox(entry.points));
+    const apart = boxes.map((box, index) => boxes.every((other, otherIndex) => otherIndex === index
+      || other.maxX < box.minX || other.minX > box.maxX || other.maxY < box.minY || other.minY > box.maxY));
+    const total = Math.abs(sampled.reduce((sum, entry, index) => (apart[index] ? sum : sum + entry.area), 0))
+      + sampled.reduce((sum, entry, index) => (apart[index] ? sum + Math.abs(entry.area) : sum), 0);
     const polygons = sampled.map((entry) => entry.points.map((point) => [point.x, point.y] as [number, number]));
     const section = new runtime.CrossSection(polygons, "NonZero");
     try {
@@ -230,11 +248,7 @@ type SampledContour = { contour: Contour; points: Point[]; area: number };
  * its letter starts on the letter's edge, and judged by that point alone it was taken for a hole.
  */
 function orientedByNesting(sampled: SampledContour[]) {
-  const boxed = sampled.filter((entry) => Math.abs(entry.area) > 1e-6).map((entry) => {
-    const xs = entry.points.map((point) => point.x);
-    const ys = entry.points.map((point) => point.y);
-    return { ...entry, minX: Math.min(...xs), maxX: Math.max(...xs), minY: Math.min(...ys), maxY: Math.max(...ys) };
-  });
+  const boxed = sampled.filter((entry) => Math.abs(entry.area) > 1e-6).map((entry) => ({ ...entry, ...pointsBox(entry.points) }));
   return boxed.map((entry, index, kept) => {
     const holders = kept.filter((other, otherIndex) =>
       otherIndex !== index
@@ -355,8 +369,17 @@ export function outlineString(contours: Contour[]) {
 }
 
 function contoursBounds(contours: Contour[]) {
-  const xs = contours.flatMap((contour) => [contour.start.x, ...contour.segments.map((segment) => segment.x)]);
-  return xs.length ? { min: Math.min(...xs), max: Math.max(...xs) } : { min: 0, max: 0 };
+  let min = Infinity;
+  let max = -Infinity;
+  for (const contour of contours) {
+    if (contour.start.x < min) min = contour.start.x;
+    if (contour.start.x > max) max = contour.start.x;
+    for (const segment of contour.segments) {
+      if (segment.x < min) min = segment.x;
+      if (segment.x > max) max = segment.x;
+    }
+  }
+  return min <= max ? { min, max } : { min: 0, max: 0 };
 }
 
 /** Explains why a file could not be read, in words the editor can show. */

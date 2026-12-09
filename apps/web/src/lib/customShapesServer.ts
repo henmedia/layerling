@@ -102,13 +102,18 @@ export async function saveServerCustomShape(name: string, bytes: Uint8Array, thu
   await ensureFolder();
   const fileName = customShapeFileName(name);
   const body = bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength) as ArrayBuffer;
-  const form = new FormData();
-  form.append("project", new Blob([body], { type: LYL_MEDIA_TYPE }), fileName);
-  if (thumbnailDataUrl.startsWith("data:image/png")) {
-    const thumbnail = await (await fetch(thumbnailDataUrl)).blob();
-    if (thumbnail.size > 0) form.append("thumbnail", thumbnail, `${fileName}.png`);
+  const project = new Blob([body], { type: LYL_MEDIA_TYPE });
+  const thumbnail = thumbnailDataUrl.startsWith("data:image/png") ? await (await fetch(thumbnailDataUrl)).blob() : null;
+  // Both endpoints refuse a form without a picture (and without a description); a shape without a picture (from a ZIP,
+  // a ruler, no WebGL) goes up as the bare package, which both accept (Antigravity round 34).
+  let upload: BodyInit = project;
+  if (thumbnail && thumbnail.size > 0) {
+    const form = new FormData();
+    form.append("project", project, fileName);
+    form.append("thumbnail", thumbnail, `${fileName}.png`);
+    upload = form;
   }
-  const response = await fetch(query(folder, fileName), { method: "POST", headers: { "If-None-Match": "*" }, body: form });
+  const response = await fetch(query(folder, fileName), { method: "POST", headers: { "If-None-Match": "*" }, body: upload });
   if (response.status === 409 || response.status === 412) throw new Error(takenMessage);
   if (!response.ok) throw await failure(response, "Could not save the shape on the server");
   const payload = await response.json() as { project?: Omit<ServerCustomShape, "folder"> };
@@ -149,7 +154,11 @@ export async function renameServerCustomShape(shape: ServerShapeRef, name: strin
 export async function moveServerCustomShape(shape: ServerShapeRef, folder: string | null, takenMessage: string) {
   if ((shape.folder ?? null) === folder) return;
   const response = await fetch(query(shape.folder, shape.fileName, { moveTo: folderPath(folder) }), { method: "POST", headers: { "If-Match": `"${shape.revision}"` } });
-  if (response.status === 409) throw new Error(takenMessage);
+  // As with renaming: only the refusal about a changed file names the revision it found; that one says so itself.
+  if (response.status === 409) {
+    const payload = await response.clone().json().catch(() => ({})) as { currentRevision?: string };
+    if (payload.currentRevision === undefined) throw new Error(takenMessage);
+  }
   if (!response.ok) throw await failure(response, "Could not move the shape on the server");
 }
 

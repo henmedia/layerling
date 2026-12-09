@@ -1189,8 +1189,10 @@ export function cadProfileForShapeKind(shape: WorkplaneShape, designedRound = fa
         const { profile, innerProfile } = tubeProfilesOf(shape);
         const { size, scaleX, scaleZ } = tubeProfileScale(profile, width, depth);
         const radii = tubeProfileRadii(profile, innerProfile, size, shape.bevel ?? 4, count);
+        // STEP (designedRound) writes the round outline round, but keeps the side count the walls were measured
+        // on (asDesignedRound leaves it), so the opening is the one the display shows (report round 34, 2.3).
         const loopFor = (kind: typeof profile, radius: number) => (
-          kind === "round" && drawnRound(shape.sides, ROUND_FROM_SIDES, count, width, depth)
+          kind === "round" && (designedRound || drawnRound(shape.sides, ROUND_FROM_SIDES, count, width, depth))
             ? ellipseLoop(radius * scaleX, radius * scaleZ)
             : polygonLoop(bentTubeProfilePoints(kind, radius, count).map(([x, z]) => ({ x: x * scaleX, z: z * scaleZ })))
         );
@@ -1421,6 +1423,9 @@ const SIDED_ROUND_KINDS = new Set<WorkplaneShape["kind"]>(["cylinder", "ellipse"
  */
 export function asDesignedRound(shape: WorkplaneShape): WorkplaneShape {
   if (!SIDED_ROUND_KINDS.has(shape.kind)) return shape;
+  // A profiled straight tube measures its walls on its side count (a round outline's flats), so the count stays:
+  // cadProfileForShapeKind draws its round loops round when asked for the designed shape.
+  if ((shape.kind === "tube" || shape.kind === "ring") && tubeUsesProfiledGeometry(shape)) return { ...shape, steps: undefined };
   return { ...shape, sides: undefined, steps: undefined };
 }
 
@@ -1440,7 +1445,7 @@ const LOFTABLE_KINDS = new Set<WorkplaneShape["kind"]>(["box", "cylinder", "elli
  * those are lofted smoothly through sections a few degrees apart
  * (profileExtrusionSolid).
  */
-function deformedLoftProfile(shape: WorkplaneShape, width: number, depth: number): CadModifierProfilePart | null {
+function deformedLoftProfile(shape: WorkplaneShape, width: number, depth: number, designedRound?: boolean): CadModifierProfilePart | null {
   if (!LOFTABLE_KINDS.has(shape.kind)) return null;
   let loops: CadModifierProfileLoop[];
   let capChamfer: { radius: number; size: number } | undefined;
@@ -1451,7 +1456,7 @@ function deformedLoftProfile(shape: WorkplaneShape, width: number, depth: number
   } else {
     // A round cylinder has no outline of its own (it is an analytic
     // primitive); as an ellipse it gets the same circle, or its drawn polygon.
-    const base = cadProfileForShapeKind(shape.kind === "cylinder" && shapeCylinderSlice(shape) === undefined ? { ...shape, kind: "ellipse" } : shape);
+    const base = cadProfileForShapeKind(shape.kind === "cylinder" && shapeCylinderSlice(shape) === undefined ? { ...shape, kind: "ellipse" } : shape, designedRound);
     if (!base || base.frame || base.capFillet || base.capFilletBottom !== undefined) return null;
     loops = base.loops;
     capChamfer = base.capChamfer;
@@ -1488,6 +1493,10 @@ function deformedLoftProfile(shape: WorkplaneShape, width: number, depth: number
   if (Math.abs(twist) > 1e-6) {
     part.twist = twist;
     const pivot = extrudeTwistPivot(shape, width, depth);
+    // The chamfer's turned bound stays on the vertical through the origin (it only leans); a twist about a pivot
+    // of its own swings the top sections off it, and the bound would cut a notch or the top away (report round 34,
+    // 18). Such a body keeps its display mesh.
+    if (part.capChamfer && pivot && Math.hypot(pivot.x, pivot.z) > 1e-6) return null;
     part.twistCenter = pivot ?? { x: centerX, z: centerZ };
     part.twistLean = { x: offsetX, z: offsetZ };
     // Fine grooves need sections closer than the standard step, or the smooth loft swings out between them.
@@ -1714,7 +1723,7 @@ export function cadModifierProfileForShape(shape: WorkplaneShape, options: { des
   }
   if (shapeHasShapeDeform(shape)) {
     try {
-      return deformedLoftProfile(shape, width, depth);
+      return deformedLoftProfile(shape, width, depth, options.designedRound);
     } catch {
       return null;
     }

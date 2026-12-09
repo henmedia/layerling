@@ -3975,28 +3975,36 @@ export function buildPartColoredMeshGeometry(
   // When the same ground belongs to several parts (faces lying flush on top of each other), the part higher in the
   // Objects list wins, as the 3MF export decides it (Issue #2212). Selection order is deliberately not a colour rule.
   const stablePartOrder = (left: (typeof solids)[number], right: (typeof solids)[number]) => left.order - right.order;
-  const insideOf = (point: THREE.Vector3) => {
-    const containing = solids.filter((solid) => {
-      if (!solid.box.containsPoint(point)) return false;
-      raycaster.set(point, PART_COLOR_PROBE_DIRECTION);
-      return raycaster.intersectObject(solid.probe, false).length % 2 === 1;
-    });
-    return containing.sort(stablePartOrder)[0] ?? null;
-  };
+  // The solids are listed in part order already (a part's own pieces after one another), and a stable sort kept that
+  // order: the first one that holds the point is the one sorting picked, without casting rays through the rest.
+  const insideOf = (point: THREE.Vector3) => solids.find((solid) => {
+    if (!solid.box.containsPoint(point)) return false;
+    raycaster.set(point, PART_COLOR_PROBE_DIRECTION);
+    return raycaster.intersectObject(solid.probe, false).length % 2 === 1;
+  }) ?? null;
   const nearestTo = (point: THREE.Vector3) => solids.reduce((best, solid) => {
     const distance = solid.box.distanceToPoint(point);
     const bestDistance = best.box.distanceToPoint(point);
     return distance < bestDistance - 1e-8 || (Math.abs(distance - bestDistance) <= 1e-8 && stablePartOrder(solid, best) < 0) ? solid : best;
   }, solids[0]);
+  const probeOffset = Math.max(1e-3, inset * 2);
+  const surfaceMatch = Math.max(0.01, probeOffset * 1.5);
+  // Only the nearest hit counts, and only one within the match is taken: a ray of its own that stops at the first
+  // surface and goes no further than that (with room over the ties below), not one through every wall behind.
+  const surfaceRay = new THREE.Raycaster();
+  (surfaceRay as THREE.Raycaster & { firstHitOnly?: boolean }).firstHitOnly = true;
+  surfaceRay.far = probeOffset + surfaceMatch + 1e-5;
+  const surfaceOrigin = new THREE.Vector3();
+  const surfaceDirection = new THREE.Vector3();
+  const surfaceInside = new THREE.Vector3();
   const surfaceOwnerOf = (point: THREE.Vector3, faceNormal: THREE.Vector3) => {
-    const probeOffset = Math.max(1e-3, inset * 2);
-    const origin = point.clone().addScaledVector(faceNormal, probeOffset);
-    raycaster.set(origin, faceNormal.clone().negate());
+    surfaceOrigin.copy(point).addScaledVector(faceNormal, probeOffset);
+    surfaceRay.set(surfaceOrigin, surfaceDirection.copy(faceNormal).negate());
     let best: (typeof solids)[number] | null = null;
     let bestError = Number.POSITIVE_INFINITY;
     for (const solid of solids) {
       if (!solid.box.containsPoint(point) && solid.box.distanceToPoint(point) > probeOffset * 2) continue;
-      const hit = raycaster.intersectObject(solid.probe, false)[0];
+      const hit = surfaceRay.intersectObject(solid.probe, false)[0];
       if (!hit) continue;
       const error = Math.abs(hit.distance - probeOffset);
       if (error < bestError - 1e-7 || (Math.abs(error - bestError) <= 1e-7 && best && stablePartOrder(solid, best) < 0)) {
@@ -4006,13 +4014,17 @@ export function buildPartColoredMeshGeometry(
     }
     // A genuine contributor should have a source surface at the output triangle. If mesh tolerances
     // prevent that match, fall back to a stable geometric probe rather than source triangle IDs.
-    return best && bestError <= Math.max(0.01, probeOffset * 1.5) ? best : insideOf(point.clone().addScaledVector(faceNormal, -inset)) ?? nearestTo(point);
+    return best && bestError <= surfaceMatch ? best : insideOf(surfaceInside.copy(point).addScaledVector(faceNormal, -inset)) ?? nearestTo(point);
   };
   // A triangle whose middle lies in several parts can still reach ground that only one of them covers: the kernel
   // joins flush faces and lays long triangles across the overlap and one part's own ground (Issue #2212). The part
   // that covers the whole triangle owns it; points spread over the triangle tell which one does.
   const coveringOwnerOf = (pa: THREE.Vector3, pb: THREE.Vector3, pc: THREE.Vector3, faceNormal: THREE.Vector3, centre: THREE.Vector3) => {
     const inner = centre.clone().addScaledVector(faceNormal, -inset);
+    // Fewer than two boxes hold the point (most faces of a group): no rays are cast, the answer is no.
+    let boxes = 0;
+    for (const solid of solids) if (solid.box.containsPoint(inner)) boxes += 1;
+    if (boxes < 2) return null;
     const candidates = solids.filter((solid) => {
       if (!solid.box.containsPoint(inner)) return false;
       raycaster.set(inner, PART_COLOR_PROBE_DIRECTION);

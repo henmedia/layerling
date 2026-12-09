@@ -1,4 +1,4 @@
-import { MIN_SKADIS_JOINER, MIN_SKADIS_JOINER_PLATE, normalizeSkadisBoard, normalizeSkadisPart, skadisFixedSize } from "@/lib/skadisGeometry";
+import { MIN_SKADIS_JOINER, MIN_SKADIS_JOINER_PLATE, normalizeSkadisBoard, normalizeSkadisPart, skadisBoxSize, skadisFixedSize } from "@/lib/skadisGeometry";
 import { pipeClampPlan } from "@/lib/pipeClampPlan";
 import { createLocalId, localIdBase } from "@/lib/localIds";
 import { repairClampedMeshBase } from "@/lib/importedMeshBase";
@@ -681,10 +681,22 @@ export function fallbackSolidColor(shape: WorkplaneShape) {
  * included. A mixed group - a body with its cut-outs - keeps every part's own
  * state, so switching it to a hole and back never turns the cut-outs solid.
  */
+/**
+ * Whether a part cuts as a hole in its group: a hole, or a tube, ring or bent tube whose bore cuts as one (#892), which
+ * is a solid and a hole at once. A group of a box and such a tube, set as a hole, keeps both as they are, as its mesh
+ * is cut; made holes both, the box cut as a full block and the tube's middle was gone (Antigravity round 34).
+ */
+export function cutsAsHoleInGroup(child: WorkplaneShape): boolean {
+  return Boolean(child.hole) || (child.tubeBoreHole === true && (child.kind === "tube" || child.kind === "ring" || child.kind === "bentTube"));
+}
+
+/** The Wall-System parts whose box canonicalizeShape keeps to the size they are built at (skadisBoxSize). */
+const SKADIS_PLANNED_BOX_PARTS: ReadonlySet<string> = new Set(["board", "rail", "label", "bin", "cup"]);
+
 export function withHoleMode(shape: WorkplaneShape, hole: boolean, parentColor?: string): WorkplaneShape {
   const color = parentColor ?? shape.color;
   const children = shape.groupedShapes;
-  const mixed = Boolean(children?.some((child) => child.hole) && children?.some((child) => !child.hole));
+  const mixed = Boolean(children?.some(cutsAsHoleInGroup) && children?.some((child) => !child.hole));
   return {
     ...shape,
     hole,
@@ -770,6 +782,18 @@ export function canonicalizeShape(unrepaired: WorkplaneShape): WorkplaneShape {
     const depth = Math.max(normalizeSkadisBoard(next.skadisBoard) + MIN_SKADIS_JOINER_PLATE, next.depth);
     if (width !== next.width || depth !== next.depth) Object.assign(next, { width, depth, size: resizedShapeSize(width, depth) });
     next.height = Math.max(MIN_SKADIS_JOINER, next.height);
+  }
+  // The other Wall-System parts are built no smaller than their least sizes either (the board 30 x 30, the rail, label,
+  // bin and cup): the box says so too, or a board scaled to 5 mm high turned round 2.5 mm while its mesh stood 30 mm
+  // high and went under the plate (Antigravity round 34). The board keeps the depth it was given (skadisBoxSize). The
+  // hook is measured by its own plan (plate, hooks and arm), not this one, and is left as it was.
+  if (shape.kind === "skadis" && SKADIS_PLANNED_BOX_PARTS.has(normalizeSkadisPart(next.skadisPart)) && !shape.importedMesh && !shape.cadBrep && !shape.groupedShapes?.length) {
+    const box = skadisBoxSize(next);
+    const depth = next.depth ?? next.width;
+    // Only where the least size holds it: a sum of the plan's own (the hook's depth) may differ in the last digit.
+    const grows = (wanted: number, given: number) => wanted > given + 1e-9 || wanted < given - 1e-9;
+    if (grows(box.width, next.width) || grows(box.depth, depth)) Object.assign(next, { width: box.width, depth: box.depth, size: resizedShapeSize(box.width, box.depth) });
+    if (grows(box.height, next.height)) next.height = box.height;
   }
   // A GT2 pulley (Discussion #1319): the teeth, the belt width, the flanges and the hub set its box.
   if (shape.kind === "pulley") Object.assign(next, pulleyFootprint(next));

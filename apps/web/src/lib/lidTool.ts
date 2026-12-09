@@ -1,5 +1,5 @@
 import type { CrossSection, ManifoldToplevel, Mat4 } from "manifold-3d";
-import { shapeToManifoldSolid, disposeManifold, restoreGroupedChildren, type GroupBuildResult, type RebuildStretchedGroup } from "@/lib/editorBooleans";
+import { paddedCutterShape, shapeToManifoldSolid, disposeManifold, restoreGroupedChildren, type GroupBuildResult, type RebuildStretchedGroup } from "@/lib/editorBooleans";
 import { getManifoldRuntime, type ManifoldSolid } from "@/lib/editorMeshCore";
 import { numberLocale, t } from "@/lib/i18n";
 import { createLocalId, localIdBase } from "@/lib/localIds";
@@ -14,6 +14,7 @@ import { printerPlayStart } from "@/lib/printerPlay";
 import { DEFAULT_SHELL_STACK_HEIGHT, SHELL_STACK_FOOT_CHAMFER } from "@/lib/shellStackLimits";
 import { makeShapeFromAsset, sceneShape } from "@/lib/shapeCatalog";
 import { roundSideCount } from "@/lib/roundSideCount";
+import { tubeProfilesOf } from "@/lib/tubeProfile";
 import { screwBossSize } from "@/lib/screwBoss";
 import { screwHoleFields } from "@/lib/screwHoleSizes";
 import { canonicalizeShape, isNonSolidShape, shapeHasShapeDeform, shellRebuildEntry } from "@/lib/workplaneShapes";
@@ -1341,7 +1342,17 @@ function standsUpright(shape: WorkplaneShape) {
 
 /** A round primitive the editor resizes exactly: not turned over on its side, not tapered, twisted or sloped. */
 function neckFitPrimitive(shape: WorkplaneShape) {
-  return NECK_FIT_KINDS.includes(shape.kind) && !shape.importedMesh && !shape.groupedShapes?.length && standsUpright(shape) && !shapeHasShapeDeform(shape);
+  return NECK_FIT_KINDS.includes(shape.kind) && !shape.importedMesh && !shape.groupedShapes?.length && standsUpright(shape) && !shapeHasShapeDeform(shape) && roundTube(shape);
+}
+
+/**
+ * A tube or ring is round across only with the round profile outside and a round bore or none (#2556 gave the straight
+ * tube square, hexagonal and octagonal profiles); a washer is no neck. Other kinds pass.
+ */
+function roundTube(shape: WorkplaneShape) {
+  if (shape.kind !== "tube" && shape.kind !== "ring") return true;
+  const { profile, innerProfile } = tubeProfilesOf(shape);
+  return !shape.washer && profile === "round" && (innerProfile === "round" || innerProfile === "none");
 }
 
 /**
@@ -5868,7 +5879,8 @@ export function lidPreviewParts(result: Extract<LidShapeResult, { lid: Workplane
  */
 function lidBody(runtime: ManifoldToplevel, targets: readonly WorkplaneShape[], created: ManifoldSolid[]): ManifoldSolid | null {
   const solids = targets.filter((shape) => !shape.hole && !isNonSolidShape(shape));
-  const holes = targets.filter((shape) => shape.hole);
+  // Padded as a grouped cut pads them (Antigravity round 34): a hole flush with the top left a skin over the opening.
+  const holes = targets.filter((shape) => shape.hole).map(paddedCutterShape);
   const closed = (part: ManifoldSolid | null): part is ManifoldSolid => Boolean(part && part.status() === "NoError" && part.numTri() > 0);
   const builtParts = solids.map((shape) => shapeToManifoldSolid(runtime, shape, created));
   const builtCutters = holes.map((shape) => shapeToManifoldSolid(runtime, shape, created));

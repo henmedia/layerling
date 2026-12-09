@@ -3,7 +3,7 @@ import * as THREE from "three";
 import { MeshBVH } from "three-mesh-bvh";
 import type { ClearanceVec3 } from "@/lib/clearanceCheck";
 import { boxAround, type Finding, type FindingLevel } from "@/lib/findings";
-import { shapeToManifoldSolid } from "@/lib/editorBooleans";
+import { paddedCutterShape, shapeToManifoldSolid } from "@/lib/editorBooleans";
 import { getManifoldRuntime, type ManifoldSolid } from "@/lib/editorMeshCore";
 import { numberLocale, t } from "@/lib/i18n";
 import { createLocalId } from "@/lib/localIds";
@@ -2614,7 +2614,9 @@ export type MoldShapeResult = { parts: WorkplaneShape[]; notes: string[]; analys
 /** The master's solid from the shapes: the bodies joined, the holes among them taken off. */
 function masterOf(runtime: ManifoldToplevel, targets: readonly WorkplaneShape[], created: ManifoldSolid[]) {
   const solids = targets.filter((shape) => !shape.hole && !isNonSolidShape(shape));
-  const holes = targets.filter((shape) => shape.hole);
+  // Padded as a grouped cut pads them (Antigravity round 34): a hole flush with the master's top left a skin a few
+  // thousandths of a millimetre thin over its cavity, and the mold half above fell apart round a loose core.
+  const holes = targets.filter((shape) => shape.hole).map(paddedCutterShape);
   const ok = (part: ManifoldSolid | null): part is ManifoldSolid => Boolean(part && part.status() === "NoError" && part.numTri() > 0);
   const built = solids.map((shape) => shapeToManifoldSolid(runtime, shape, created));
   const cutters = holes.map((shape) => shapeToManifoldSolid(runtime, shape, created));

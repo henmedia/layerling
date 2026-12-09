@@ -8,6 +8,7 @@ import { notesAttachedToShapes, notesForInsertedShapes, shapeIdMapping, translat
 import { canonicalizeShape, cloneWorkplaneShapesWithFreshIds } from "@/lib/workplaneShapes";
 import type { ProjectAsset, WorkplaneNote, WorkplaneShape } from "@/types/layerling";
 import { withListFolder } from "@/lib/listFolders";
+import { withoutLinksOutside } from "@/lib/newDesignFromSelection";
 
 /*
  * A custom shape on its way into the library and back out (#109): the bodies
@@ -26,7 +27,8 @@ export function customShapeFingerprint(shapes: WorkplaneShape[]) {
 /** Bodies packed as a custom shape: centred on the origin, standing on the plate, with a preview and the notes pinned to them. */
 export async function packCustomShape(parts: WorkplaneShape[], name: string, assets: ProjectAsset[], notes: WorkplaneNote[], settings: PackSettings) {
   const box = boundsForShapes(parts);
-  const kept = shapesForLibrary(parts, box);
+  // A shape on the server may be opened like a design: links to bodies not saved with it are dropped (Antigravity round 34).
+  const kept = shapesForLibrary(withoutLinksOutside(parts), box);
   const { dx, dy, dz } = libraryOffset(box);
   const now = Date.now();
   const bytes = await exportLylProject({

@@ -51,18 +51,80 @@ function tangentAtEnd(cad: OcctKernel, edge: ShapeHandle, at: Vec3) {
   }
 }
 
+/** `target.push(...items)` without spreading: a spread of more than about 125,000 handles overflows the call stack. */
+function pushEach<T>(target: T[], items: readonly T[]) {
+  for (const item of items) target.push(item);
+}
+
+/**
+ * Where each edge sits among the solid's edges (`getSubShapes` order), or null when one of them is not the solid's own.
+ */
+function edgeIndicesIn(cad: OcctKernel, solid: ShapeHandle, edges: ShapeHandle[]) {
+  const indices: number[] = [];
+  for (const edge of edges) {
+    const index = cad.subShapesIndexed(solid, edge, "edge")[0] ?? -1;
+    if (index < 0) return null;
+    indices.push(index);
+  }
+  return indices;
+}
+
+/**
+ * `smoothlyContinuedEdges` by position in the solid (Antigravity round 34): one kernel call says which edges meet at each
+ * vertex, where the hashes asked the kernel for every edge's vertices of the whole body, one call each. The edges come
+ * out in the same order, the picked ones as they were handed in. Null when a picked edge is not one of the solid's.
+ */
+function smoothlyContinuedEdgesIndexed(cad: OcctKernel, solid: ShapeHandle, edges: ShapeHandle[], bodyEdges: ShapeHandle[], owned: ShapeHandle[]) {
+  const picked = edgeIndicesIn(cad, solid, edges);
+  if (!picked) return null;
+  const vertexEdges = cad.ancestorsIndexed(solid, "vertex", "edge");
+  const handleOf = new Map<number, ShapeHandle>();
+  picked.forEach((index, at) => {
+    if (!handleOf.has(index)) handleOf.set(index, edges[at]);
+  });
+  const edgeAt = (index: number) => handleOf.get(index) ?? bodyEdges[index];
+  const reached: number[] = [];
+  const isReached = new Set<number>();
+  const reach = (index: number) => {
+    if (isReached.has(index)) return;
+    isReached.add(index);
+    reached.push(index);
+  };
+  picked.forEach(reach);
+  const limit = Math.cos((SMOOTH_CONTINUATION_DEGREES * Math.PI) / 180);
+  for (let at = 0; at < reached.length; at += 1) {
+    const edge = edgeAt(reached[at]);
+    const vertices = cad.getSubShapes(edge, "vertex");
+    pushEach(owned, vertices);
+    const vertexIndices = cad.subShapesIndexed(solid, edge, "vertex");
+    vertices.forEach((vertex, which) => {
+      const vertexIndex = vertexIndices[which] ?? -1;
+      if (vertexIndex < 0 || vertexIndex + 1 >= vertexEdges.offsets.length) return;
+      const position = cad.vertexPosition(vertex);
+      const own = tangentAtEnd(cad, edge, position);
+      if (!own) return;
+      for (let entry = vertexEdges.offsets[vertexIndex]; entry < vertexEdges.offsets[vertexIndex + 1]; entry += 1) {
+        const other = vertexEdges.values[entry];
+        if (isReached.has(other)) continue;
+        const tangent = tangentAtEnd(cad, bodyEdges[other], position);
+        if (tangent && Math.abs(own.x * tangent.x + own.y * tangent.y + own.z * tangent.z) >= limit) reach(other);
+      }
+    });
+  }
+  return { indices: reached, edges: reached.map(edgeAt) };
+}
+
 /**
  * The picked edges and every edge of the body that runs on from them smoothly. OpenCascade chamfers and fillets such a
  * chain as a whole, whichever of its edges was picked (#161), so the faces along all of it are reshaped. Worked out on the
  * kernel's own curves, not on the page's polylines: those bend at every point and would take faceted circles along too.
+ * By hash: only where a picked edge is not found in the solid by position.
  */
-function smoothlyContinuedEdges(cad: OcctKernel, solid: ShapeHandle, edges: ShapeHandle[], owned: ShapeHandle[]) {
-  const bodyEdges = cad.getSubShapes(solid, "edge");
-  owned.push(...bodyEdges);
+function smoothlyContinuedEdges(cad: OcctKernel, edges: ShapeHandle[], bodyEdges: ShapeHandle[], owned: ShapeHandle[]) {
   const atVertex = new Map<number, Array<{ vertex: ShapeHandle; edge: ShapeHandle }>>();
   for (const edge of bodyEdges) {
     const vertices = cad.getSubShapes(edge, "vertex");
-    owned.push(...vertices);
+    pushEach(owned, vertices);
     for (const vertex of vertices) {
       const hash = cad.hashCode(vertex, HASH_UPPER_BOUND);
       const bucket = atVertex.get(hash);
@@ -86,7 +148,7 @@ function smoothlyContinuedEdges(cad: OcctKernel, solid: ShapeHandle, edges: Shap
   for (let index = 0; index < reached.length; index += 1) {
     const edge = reached[index];
     const vertices = cad.getSubShapes(edge, "vertex");
-    owned.push(...vertices);
+    pushEach(owned, vertices);
     for (const vertex of vertices) {
       const at = cad.vertexPosition(vertex);
       const own = tangentAtEnd(cad, edge, at);
@@ -138,30 +200,60 @@ function withinReach(cad: OcctKernel, face: ShapeHandle, edges: ShapeHandle, rea
  * was refused at every size, since its chamfer trims that rounding across the short edge between them). Only the faces
  * that would count as lost are measured, each once against all the edges together, so a body of many faces or edges
  * costs no more than before.
+ *
+ * Which faces share a vertex with the treated edges and which came through as the same face is asked by position, a
+ * few calls for the whole body (Antigravity round 34: on a mesh body of 20,000 faces the hashes asked the kernel for
+ * every face's vertices, one call each). By hash only where a picked edge is not found in the solid; there a face the
+ * result kept is passed over before its vertices are asked for.
  */
 export function cadTreatmentLostFaces(cad: OcctKernel, solid: ShapeHandle, edges: ShapeHandle[], result: ShapeHandle, reach: number) {
   const owned: ShapeHandle[] = [];
-  const treatedEdges = smoothlyContinuedEdges(cad, solid, edges, owned);
-  const treatedVertices = treatedEdges.flatMap((edge) => cad.getSubShapes(edge, "vertex"));
-  const bodyFaces = cad.getSubShapes(solid, "face");
-  const resultFaces = cad.getSubShapes(result, "face");
-  const faceVertices: ShapeHandle[] = [];
   let edgeCompound: ShapeHandle | null = null;
   try {
+    const bodyEdges = cad.getSubShapes(solid, "edge");
+    pushEach(owned, bodyEdges);
+    const bodyFaces = cad.getSubShapes(solid, "face");
+    pushEach(owned, bodyFaces);
+    const indexed = smoothlyContinuedEdgesIndexed(cad, solid, edges, bodyEdges, owned);
+    if (indexed) {
+      const vertexFaces = cad.ancestorsIndexed(solid, "vertex", "face");
+      const touched = new Uint8Array(bodyFaces.length);
+      for (const edge of indexed.edges) {
+        for (const vertex of cad.subShapesIndexed(solid, edge, "vertex")) {
+          if (vertex < 0 || vertex + 1 >= vertexFaces.offsets.length) continue;
+          for (let entry = vertexFaces.offsets[vertex]; entry < vertexFaces.offsets[vertex + 1]; entry += 1) touched[vertexFaces.values[entry]] = 1;
+        }
+      }
+      const kept = cad.subShapesIndexed(result, solid, "face");
+      let lost = 0;
+      for (let index = 0; index < bodyFaces.length; index += 1) {
+        if (touched[index] || (kept[index] ?? -1) >= 0) continue;
+        edgeCompound ??= cad.makeCompound(indexed.edges);
+        if (!withinReach(cad, bodyFaces[index], edgeCompound, reach)) lost += 1;
+      }
+      return lost;
+    }
+    const treatedEdges = smoothlyContinuedEdges(cad, edges, bodyEdges, owned);
+    const treatedVertices: ShapeHandle[] = [];
+    for (const edge of treatedEdges) pushEach(treatedVertices, cad.getSubShapes(edge, "vertex"));
+    pushEach(owned, treatedVertices);
+    const resultFaces = cad.getSubShapes(result, "face");
+    pushEach(owned, resultFaces);
     const treated = bucketByHash(cad, treatedVertices);
     const kept = bucketByHash(cad, resultFaces);
     let lost = 0;
     for (const face of bodyFaces) {
+      if ((kept.get(cad.hashCode(face, HASH_UPPER_BOUND)) ?? []).some((other) => cad.isSame(face, other))) continue;
       const vertices = cad.getSubShapes(face, "vertex");
-      faceVertices.push(...vertices);
+      pushEach(owned, vertices);
       const touched = vertices.some((vertex) => (treated.get(cad.hashCode(vertex, HASH_UPPER_BOUND)) ?? []).some((other) => cad.isSame(vertex, other)));
       if (touched) continue;
-      if ((kept.get(cad.hashCode(face, HASH_UPPER_BOUND)) ?? []).some((other) => cad.isSame(face, other))) continue;
       edgeCompound ??= cad.makeCompound(treatedEdges);
       if (!withinReach(cad, face, edgeCompound, reach)) lost += 1;
     }
     return lost;
   } finally {
-    release(cad, [...treatedVertices, ...bodyFaces, ...resultFaces, ...faceVertices, ...owned, ...(edgeCompound ? [edgeCompound] : [])]);
+    release(cad, owned);
+    if (edgeCompound) release(cad, [edgeCompound]);
   }
 }

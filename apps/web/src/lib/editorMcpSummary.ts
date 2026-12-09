@@ -3,6 +3,9 @@ import { shapeFinish } from "@/lib/shapeFinish";
 import { paintColors } from "@/lib/paint";
 import { loftMeasures } from "@/lib/loftGeometry";
 import { roundSideCount } from "@/lib/roundSideCount";
+import { tubeProfileHasRoundCurve, tubeProfilesOf } from "@/lib/tubeProfile";
+import { tubeInnerDiameter } from "@/lib/tubeDiameters";
+import { washerSizeFor } from "@/lib/washerSizes";
 import { customFontList } from "@/lib/textFonts";
 import { isCustomFontId } from "@/lib/customFonts";
 import { shapeDepth, shapeWidth } from "@/lib/workplaneShapes";
@@ -122,7 +125,10 @@ function mcpShapeSettings(shape: WorkplaneShape): Record<string, string | number
   // Steht keine Seitenzahl im Objekt, folgt sie der Groesse. Dann gehoert hier
   // hin, wie viele Seiten gerade wirklich gezeichnet werden - und der Hinweis,
   // dass die Zahl mitwandert, sobald das Objekt waechst.
-  if (MCP_FOLLOWING_SIDE_KINDS.has(shape.kind) && shape.sides === undefined) {
+  // A straight tube or ring all of square, hexagonal or octagonal faces (#2556) has no round side to count (Antigravity, round 34).
+  const tubeProfiles = shape.kind === "tube" || shape.kind === "ring" ? tubeProfilesOf(shape) : null;
+  const roundSides = !tubeProfiles || tubeProfileHasRoundCurve(tubeProfiles.profile, tubeProfiles.innerProfile);
+  if (MCP_FOLLOWING_SIDE_KINDS.has(shape.kind) && shape.sides === undefined && roundSides) {
     settings.sides = roundSideCount(undefined, shapeWidth(shape), shapeDepth(shape));
     settings.sidesFollowSize = true;
   }
@@ -132,6 +138,12 @@ function mcpShapeSettings(shape: WorkplaneShape): Record<string, string | number
   // der Name aus dem Groessenmenue sagt es, und er laesst sich zuruecksenden.
   const threadSize = mcpThreadSizeName(shape);
   if (threadSize) settings.threadSize = threadSize;
+  // A washer by its screw size, as create_shape takes it (`washer`, #2556), when its measures are still the standard's.
+  if (shape.kind === "tube" && shape.washer && tubeProfiles?.profile === "round" && tubeProfiles.innerProfile === "round") {
+    const width = shapeWidth(shape);
+    const washer = Math.abs(width - shapeDepth(shape)) < 0.01 ? washerSizeFor(width, tubeInnerDiameter(width, shape.bevel ?? 4), shape.height) : null;
+    if (washer) settings.washer = washer;
+  }
   return Object.keys(settings).length > 0 ? settings : undefined;
 }
 

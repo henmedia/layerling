@@ -4597,7 +4597,13 @@ export function WorkplaneViewport({
     };
   }, []);
 
-  const emptyPressRef = useViewportDoubleClick({ threeRef, hostRef, shapesRef, selectedIdsRef, workspaceRef, pivotPickModeRef, drawnWorkplane, onEditSketch, onOpenGroup });
+  // While a tool takes clicks on bodies, its double click (closing the magnet lasso) is its own.
+  const toolBlocksDoubleClick = () => Boolean(
+    paintPickRef.current || surfaceRegionDrawingRef.current || modifierActiveRef.current || cadFacePickRef.current
+    || layFlatPickModeRef.current || mateFacePickRef.current || matePointPickRef.current || splitActiveRef.current
+    || tapeModeRef.current || protractorOpenRef.current || cornerRulerModeRef.current || noteModeRef.current || imageCalibrationIdRef.current,
+  );
+  const emptyPressRef = useViewportDoubleClick({ threeRef, hostRef, shapesRef, selectedIdsRef, workspaceRef, pivotPickModeRef, toolBlocksDoubleClick, drawnWorkplane, onEditSketch, onOpenGroup });
 
   useEffect(() => {
     // Each design opens in the projection the app preference asks for. The

@@ -1336,7 +1336,9 @@ export type SvgPage = { x: number; y: number; width: number; height: number };
 export function svgPageOfDrawing(source: string): SvgPage | null {
   const tag = /<svg\b[^>]*>/i.exec(source)?.[0];
   if (!tag) return null;
-  const attribute = (name: string) => new RegExp(`\\b${name}\\s*=\\s*["']([^"']*)["']`, "i").exec(tag)?.[1];
+  // The attribute itself, after a space: \b also matched behind the hyphen of stroke-width, and a drawing with
+  // stroke-width="1.5" and no viewBox took a page 1.5 wide (Antigravity, round 34).
+  const attribute = (name: string) => new RegExp(`\\s${name}\\s*=\\s*["']([^"']*)["']`, "i").exec(tag)?.[1];
   const viewBox = attribute("viewBox");
   if (viewBox) {
     const [x, y, width, height] = viewBox.trim().split(/[\s,]+/).map(Number);

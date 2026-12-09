@@ -754,6 +754,11 @@ function springFields(customization: ShapeCustomization, width: number, depth: n
   };
 }
 
+/** A hexagonal tube or ring at its kind's size: that size across the flats, its corners further out along the width. */
+function hexagonTubeStart(base: { width: number; depth: number; height: number }) {
+  return { width: base.depth / Math.cos(Math.PI / 6), depth: base.depth, height: base.height };
+}
+
 export function shapeAssetDefaultDimensions(kind: ShapeKind) {
   if (kind === "thread") {
     const settings = threadSettings({});
@@ -1525,8 +1530,27 @@ export function clipboardShape(entry: unknown): WorkplaneShape | null {
   const shape = entry as Partial<WorkplaneShape>;
   const { name, kind, color } = shape;
   if (typeof name !== "string" || typeof kind !== "string" || typeof color !== "string") return null;
-  return canonicalizeShape({ ...sceneShape({ ...shape, name, kind, color }), ...shape, name, kind, color });
+  // Text from the system clipboard may come from anywhere (LAYERLING/1). A kind the editor does not know, no colour or a
+  // size that is no size would sit in the scene and make the design's file unreadable when it is opened again, as the
+  // file's check refuses it (Antigravity, round 34). Copies the editor made pass as before.
+  if (!KNOWN_SHAPE_KINDS[kind as ShapeKind] || !color.trim()) return null;
+  const read = canonicalizeShape({ ...sceneShape({ ...shape, name, kind, color }), ...shape, name, kind, color });
+  const sizes = [read.width ?? read.size, read.depth ?? read.size, read.height];
+  if (!sizes.every((value) => Number.isFinite(value) && value > 0 && value <= 1e9)) return null;
+  if (![read.x, read.z, read.size, read.rotation].every((value) => Number.isFinite(value))) return null;
+  return read;
 }
+
+/** Every kind of body the editor builds; a Record so the compiler names any kind left out or added. */
+const KNOWN_SHAPE_KINDS: Record<ShapeKind, true> = {
+  box: true, roundedBox: true, cylinder: true, slot: true, ellipse: true, sphere: true, sketch: true, scribble: true, cone: true, pyramid: true,
+  roof: true, text: true, roundRoof: true, halfSphere: true, paraboloid: true, curvedCone: true, torus: true, tube: true, bentTube: true,
+  star: true, heart: true, crescent: true, sector: true, gear: true, hirth: true, pulley: true, patties: true, honeycomb: true, hinge: true,
+  knurl: true, dovetail: true, skadis: true, screwBoss: true, snapFit: true, latch: true, rib: true, counterbore: true, countersink: true,
+  doubleCountersink: true, finishingWasher: true, teardrop: true, port: true, loft: true, vase: true, thread: true, spring: true,
+  gridfinity: true, ring: true, wedge: true, cove: true, archPart: true, pictureFrame: true, windowFrame: true, pipeClamp: true,
+  polygon: true, icosahedron: true, ruler: true, mesh: true,
+};
 
 /**
  * A new Polygon with a flat side in front (Discussion #1787) starts regular too: the hexagon's default footprint
@@ -1564,7 +1588,8 @@ export function makeShapeFromAsset(
   const defaults = asset.kind === "spring" && customization.springForm === "flat" ? (customization.springPattern === "spiral" ? spiralSpringDimensions(customization) : FLAT_SPRING_DIMENSIONS)
     : asset.kind === "polygon" && customization.polygonFlat ? flatPolygonDefaultDimensions(customization.sides)
       : washerStart ? { width: washerStart.width, depth: washerStart.depth, height: washerStart.height }
-        : tubeProfile === "hexagon" ? { width: 20 / Math.cos(Math.PI / 6), depth: 20, height: 10 }
+        // A hexagonal tube starts at its kind's size across the flats and its kind's height (Antigravity, round 34).
+        : tubeProfile === "hexagon" ? hexagonTubeStart(shapeAssetDefaultDimensions(asset.kind))
           : vaseStart?.size ? { width: vaseStart.size.width, depth: vaseStart.size.width, height: vaseStart.size.height }
         : skadisStyle !== "standard" ? { width: DEFAULT_SKADIS_WIDTH, height: DEFAULT_SKADIS_HEIGHT, depth: skadisDepthForPlate(DEFAULT_SKADIS_PLATE, normalizeSkadisClearance(customization.skadisClearance), skadisArmReach({ skadisHookStyle: skadisStyle, skadisArm: customization.skadisArm })) }
         // A board without screw holes has no bosses behind it (skadisSpacer): it is only as deep as the board itself.
@@ -2146,7 +2171,7 @@ const GENERATED_NAME_KEYS: Record<string, MessageKey> = {
  * "Sketch extrusion") is shown in the interface language. The stored name
  * does not change, so switching the language switches these names along.
  */
-export function displayShapeName(shape: Pick<WorkplaneShape, "name" | "kind" | "polygonRoof" | "archPartModel">): string {
+export function displayShapeName(shape: Pick<WorkplaneShape, "name" | "kind" | "polygonRoof" | "archPartModel" | "washer">): string {
   const name = shape.name?.trim() ?? "";
   const generated = GENERATED_NAME_KEYS[name];
   if (generated) return t(generated);
@@ -2156,11 +2181,13 @@ export function displayShapeName(shape: Pick<WorkplaneShape, "name" | "kind" | "
   const asset = toolbarShapeAssets.find((entry) => entry.kind === shape.kind && entry.name === name) ?? libraryShapeAssets.find((entry) => entry.kind === shape.kind && entry.name === name);
   if (asset) return shapeAssetLabel(asset);
   if (!name && shape.kind === "polygon" && shape.polygonRoof) return shapeAssetLabel(roofAsset);
+  // A washer is a tube underneath (#2556): without a name it is still called a washer.
+  if (!name && shape.kind === "tube" && shape.washer) return shapeAssetLabel(washerAsset);
   return name || shapeAssetLabel({ id: shape.kind, name: shape.kind });
 }
 
 /** Whether the shape carries a name somebody gave it, not one the editor handed out ("Box", "Group"). */
-export function hasOwnShapeName(shape: Pick<WorkplaneShape, "name" | "kind" | "polygonRoof">): boolean {
+export function hasOwnShapeName(shape: Pick<WorkplaneShape, "name" | "kind" | "polygonRoof" | "washer">): boolean {
   const name = shape.name?.trim() ?? "";
   if (!name || GENERATED_NAME_KEYS[name]) return false;
   return ![...toolbarShapeAssets, ...libraryShapeAssets].some((entry) => entry.kind === shape.kind && (entry.name === name || shapeAssetLabel(entry) === name));
@@ -2172,7 +2199,7 @@ export function hasOwnShapeName(shape: Pick<WorkplaneShape, "name" | "kind" | "p
  * so confirming it untouched must not pin "Quader" onto a shape stored as
  * "Box". An emptied field stores "", which shows the default name again.
  */
-export function renamedShapeName(shape: Pick<WorkplaneShape, "name" | "kind" | "polygonRoof">, draft: string): string | undefined {
+export function renamedShapeName(shape: Pick<WorkplaneShape, "name" | "kind" | "polygonRoof" | "washer">, draft: string): string | undefined {
   const trimmed = draft.trim();
   return trimmed === displayShapeName(shape) ? undefined : trimmed;
 }

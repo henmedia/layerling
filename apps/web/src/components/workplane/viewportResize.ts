@@ -14,7 +14,7 @@ import { boxFrameHeightFollowerPatch } from "@/lib/boxFrame";
 import { POSITION_TYPED_LIMIT } from "@/lib/workplaneSettings";
 import { heightPatchKeepingBase, shapeIsTurned } from "@/lib/rotationPivot";
 import { MIN_SKADIS_JOINER, MIN_SKADIS_JOINER_PLATE, normalizeSkadisBoard, normalizeSkadisPart } from "@/lib/skadisGeometry";
-import { canonicalizeShape, cleanNearZero, keepsRoundFootprint, proportionalResizeScale, resizedImportedMeshPositions, resizedShapeSize, shapeDepth, shapeHasTaper, shapeWidth } from "@/lib/workplaneShapes";
+import { canonicalizeShape, cleanNearZero, keepsRoundFootprint, mirroredAxisCount, mirrorSign, proportionalResizeScale, resizedImportedMeshPositions, resizedShapeSize, shapeDepth, shapeHasTaper, shapeWidth } from "@/lib/workplaneShapes";
 import { type DimensionMark, type RotationAxis, type RotationPlaneView, type RotationWheelView, type TransformHandleKind } from "@/components/workplane/TransformOverlay";
 import type { WorkplaneShape } from "@/types/layerling";
 import { directionIsOwnShapeAxis } from "@/lib/geometryRotation";
@@ -636,9 +636,14 @@ export function resizeImportedShapeAlongFrameNormal(
   const min = new THREE.Vector3(Number.POSITIVE_INFINITY, Number.POSITIVE_INFINITY, Number.POSITIVE_INFINITY);
   const max = new THREE.Vector3(Number.NEGATIVE_INFINITY, Number.NEGATIVE_INFINITY, Number.NEGATIVE_INFINITY);
 
+  // The mirror is baked in with the turn (it sits between the turn and the mesh, as the view draws it); an odd
+  // number of mirrored axes turns the triangles inside out, so their second and third corners swap.
+  const mirrorX = mirrorSign(shape.mirrorX);
+  const mirrorY = mirrorSign(shape.mirrorY);
+  const mirrorZ = mirrorSign(shape.mirrorZ);
   for (let index = 0; index + 2 < positions.length; index += 3) {
     point
-      .set(positions[index], positions[index + 1] - shape.height / 2, positions[index + 2])
+      .set(positions[index] * mirrorX, (positions[index + 1] - shape.height / 2) * mirrorY, positions[index + 2] * mirrorZ)
       .applyQuaternion(quaternion)
       .add(shapeCenterWorld)
       .applyMatrix4(deformation);
@@ -649,6 +654,15 @@ export function resizeImportedShapeAlongFrameNormal(
 
   if (![min.x, min.y, min.z, max.x, max.y, max.z].every(Number.isFinite)) {
     return null;
+  }
+  if (mirroredAxisCount(shape) % 2 === 1) {
+    for (let start = 0; start + 8 < worldPositions.length; start += 9) {
+      for (let axis = 0; axis < 3; axis += 1) {
+        const second = worldPositions[start + 3 + axis];
+        worldPositions[start + 3 + axis] = worldPositions[start + 6 + axis];
+        worldPositions[start + 6 + axis] = second;
+      }
+    }
   }
 
   const centerX = (min.x + max.x) / 2;
@@ -730,6 +744,13 @@ export function resizeImportedShapeAlongFrameNormal(
     sketchProfile: undefined,
     sketchOperation: undefined,
     sketchRevolve: undefined,
+    // A group stretched aslant is a mesh now: its parts, unstretched, would come back on opening it.
+    groupedShapes: undefined,
+    groupOperation: undefined,
+    groupedBaseWidth: undefined,
+    groupedBaseDepth: undefined,
+    groupedBaseHeight: undefined,
+    groupResize: undefined,
   };
 }
 

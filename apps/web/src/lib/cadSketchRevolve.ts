@@ -17,7 +17,17 @@ const AXIS_TOLERANCE = 1e-6;
 export function revolveProfileFitsAxis(sketch: SketchProfile) {
   // A construction line may stand anywhere; only the outline counts (#229).
   const profile = solidSketchProfile(sketch);
-  return profile.points.some((point) => point.x < -AXIS_TOLERANCE);
+  if (profile.points.some((point) => point.x < -AXIS_TOLERANCE)) return true;
+  // A dome or a half circle has both ends on the axis and only its curve to the left of it: a curve whose handle lies
+  // left of the axis runs left of it next to that end (Antigravity, round 34). Before, such a profile fell back to a mesh.
+  const byId = new Map(profile.points.map((point) => [point.id, point]));
+  return profile.segments.some((segment) => {
+    if ((segment.kind ?? "line") === "line") return false;
+    const start = byId.get(segment.startId);
+    const end = byId.get(segment.endId);
+    if (!start?.handleOut || !end?.handleIn) return false;
+    return start.handleOut.x < -AXIS_TOLERANCE || end.handleIn.x < -AXIS_TOLERANCE;
+  });
 }
 
 /** Whether `point` lies on the straight line through `from` and `to`, within a thousandth of a millimetre. */

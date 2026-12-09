@@ -1482,6 +1482,27 @@ export default function Home() {
   /** The newest list, for work that resumes after waiting on a save. */
   const projectsRef = useRef(projects);
   projectsRef.current = projects;
+  /**
+   * A step against a design's server file, run after the one still on its way (save, rename): each reads the file name
+   * and revision the step before it left, so an autosave during a rename does not post to the old name, and a rename
+   * after an autosave does not ask for the old revision (Antigravity round 34).
+   */
+  const queueSharedStep = (projectId: string, step: () => Promise<SharedProject | undefined>) => {
+    const previous = sharedSavesRef.current[projectId];
+    const run = (previous ? previous.catch(() => undefined) : Promise.resolve(undefined)).then(step);
+    const tracked = run.catch(() => undefined);
+    sharedSavesRef.current[projectId] = tracked;
+    void tracked.then(() => {
+      if (sharedSavesRef.current[projectId] === tracked) delete sharedSavesRef.current[projectId];
+    });
+    return run;
+  };
+  /** The binding a queued step left, written to the list at once so the next queued step reads it before the next render. */
+  const setSharedBindingNow = (projectId: string, binding: NonNullable<DashboardProject["sharedProject"]>) => {
+    const update = (list: DashboardProject[]) => list.map((project) => (project.id === projectId ? { ...project, sharedProject: binding } : project));
+    projectsRef.current = update(projectsRef.current);
+    setProjects(update);
+  };
   const [projectSaveFailure, setProjectSaveFailure] = useState<{ message: string; at: number; historyTrimmed?: boolean } | null>(null);
   // Designs whose newest state could not be stored (#1652): the revision that failed, until a newer save gets through. While
   // one is listed, closing or reloading the tab asks first, and the editor keeps a red note up.
@@ -2838,52 +2859,52 @@ export default function Home() {
   }, [projects, refreshSharedProjects]);
 
   const saveActiveProjectToShared = useCallback(async ({ exportName, bytes, thumbnailDataUrl, targetFileName, detached }: { exportName: string; bytes: Uint8Array; thumbnailDataUrl: string; targetFileName?: string; detached?: boolean }) => {
-    const activeProject = projects.find((project) => project.id === activeProjectId);
-    if (!activeProject) throw new Error(t("status.sharedNoProject"));
-    // An earlier state from the History view goes into a new file only: never over the design's own server file, and
-    // the design stays tied to that one (Antigravity round 30).
-    const { fileName, saveBackToSource } = sharedProjectSaveTarget({
-      projectName: activeProject.name,
-      exportName,
-      binding: detached ? undefined : activeProject.sharedProject,
-      targetFileName,
-    });
-    // Back into its own folder, or into the one currently open in the store.
-    const targetPath = saveBackToSource ? (activeProject.sharedProject?.path ?? "") : sharedPathRef.current;
-    const headers: Record<string, string> = {};
-    if (saveBackToSource && activeProject.sharedProject) headers["If-Match"] = `"${activeProject.sharedProject.revision}"`;
-    else headers["If-None-Match"] = "*";
+    const projectId = activeProjectId;
+    if (!projectId || !projects.some((project) => project.id === projectId)) throw new Error(t("status.sharedNoProject"));
     const body = bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength) as ArrayBuffer;
     const thumbnailResponse = await fetch(thumbnailDataUrl);
     const thumbnail = await thumbnailResponse.blob();
     if (thumbnail.type !== "image/png" || thumbnail.size === 0) throw new Error("Could not prepare the shared project thumbnail");
-    const formData = new FormData();
-    formData.append("project", new Blob([body], { type: LYL_MEDIA_TYPE }), fileName);
-    formData.append("thumbnail", thumbnail, `${fileName}.png`);
-    const description = readDesignDescription(activeProject.id);
-    if (description) formData.append("description", description);
-    const upload = (async () => {
+    let failure: (Error & { conflict?: boolean }) | null = null;
+    // Queued behind a rename or an earlier save still on its way: the name and revision are read when it is this one's turn.
+    const savedProject = await queueSharedStep(projectId, async () => {
+      const activeProject = projectsRef.current.find((project) => project.id === projectId);
+      if (!activeProject) {
+        failure = new Error(t("status.sharedNoProject"));
+        return undefined;
+      }
+      // An earlier state from the History view goes into a new file only: never over the design's own server file, and
+      // the design stays tied to that one (Antigravity round 30).
+      const { fileName, saveBackToSource } = sharedProjectSaveTarget({
+        projectName: activeProject.name,
+        exportName,
+        binding: detached ? undefined : activeProject.sharedProject,
+        targetFileName,
+      });
+      // Back into its own folder, or into the one currently open in the store.
+      const targetPath = saveBackToSource ? (activeProject.sharedProject?.path ?? "") : sharedPathRef.current;
+      const headers: Record<string, string> = {};
+      if (saveBackToSource && activeProject.sharedProject) headers["If-Match"] = `"${activeProject.sharedProject.revision}"`;
+      else headers["If-None-Match"] = "*";
+      const formData = new FormData();
+      formData.append("project", new Blob([body], { type: LYL_MEDIA_TYPE }), fileName);
+      formData.append("thumbnail", thumbnail, `${fileName}.png`);
+      const description = readDesignDescription(activeProject.id);
+      if (description) formData.append("description", description);
       const response = await fetch(`${SHARED_PROJECTS_ENDPOINT}?${storeQuery(targetPath, fileName)}`, { method: "POST", headers, body: formData });
       const payload = await response.json().catch(() => ({})) as { error?: string; project?: SharedProject };
-      return { response, payload };
-    })();
-    const tracked = upload.then(({ response, payload }) => (response.ok ? payload.project : undefined), () => undefined);
-    sharedSavesRef.current[activeProject.id] = tracked;
-    void tracked.then(() => {
-      if (sharedSavesRef.current[activeProject.id] === tracked) delete sharedSavesRef.current[activeProject.id];
+      if (!response.ok || !payload.project) {
+        failure = new Error(payload.error ?? t("notice.saveSharedFailed"));
+        // 409 and 412 mean somebody else changed the file; retrying would either
+        // overwrite their work or fail again. Everything else may be temporary.
+        failure.conflict = response.status === 409 || response.status === 412;
+        return undefined;
+      }
+      const saved = payload.project;
+      if (!detached) setSharedBindingNow(projectId, { fileName: saved.fileName, revision: saved.revision, path: saved.path ?? targetPath });
+      return saved;
     });
-    const { response, payload } = await upload;
-    if (!response.ok || !payload.project) {
-      const failure = new Error(payload.error ?? t("notice.saveSharedFailed"));
-      // 409 and 412 mean somebody else changed the file; retrying would either
-      // overwrite their work or fail again. Everything else may be temporary.
-      (failure as Error & { conflict?: boolean }).conflict = response.status === 409 || response.status === 412;
-      throw failure;
-    }
-    const savedProject = payload.project;
-    if (!detached) setProjects((current) => current.map((project) => project.id === activeProject.id
-      ? { ...project, sharedProject: { fileName: savedProject.fileName, revision: savedProject.revision, path: savedProject.path ?? targetPath } }
-      : project));
+    if (failure || !savedProject) throw failure ?? new Error(t("notice.saveSharedFailed"));
     await refreshSharedProjects();
     return t("notice.savedToServer", { name: savedProject.name });
   }, [activeProjectId, projects, refreshSharedProjects]);
@@ -3483,7 +3504,7 @@ export default function Home() {
         writeBackupProgress({ index, total, name });
       });
       // As in the browser's backup, a shape that cannot be read does not cost the designs.
-      const shapes = await serverCustomShapesBackupEntries().catch(() => ({ entries: [], count: 0 }));
+      const shapes = await serverCustomShapesBackupEntries().catch(() => ({ entries: [], count: 0, skipped: [] as string[] }));
       shapes.entries.forEach((entry) => writer.add(entry.name, entry.bytes));
       // The settings are this browser's, as in the browser's backup (Discussion #1678).
       try {
@@ -3499,7 +3520,9 @@ export default function Home() {
       }
       const finished = () => {
         const done = backupDoneNotice(count, shapes.count, target.fileName);
-        setDashboardNotice(skipped.length ? `${done} ${t("notice.backupSkipped", { count: skipped.length, names: skipped.join("; ") })}` : done);
+        // Shapes that could not be read are named too, as in the browser's backup (Antigravity round 34).
+        const left = [...skipped, ...shapes.skipped];
+        setDashboardNotice(left.length ? `${done} ${t("notice.backupSkipped", { count: left.length, names: left.join("; ") })}` : done);
       };
       if (await writeBackupTarget(target, writer.finish(), (name, zip) => handOverBackup(name, zip, finished))) finished();
     } catch (error) {
@@ -4117,13 +4140,17 @@ export default function Home() {
       writeDesignDrawingInfo(copy.id, readDesignDrawingInfo(source.id));
       writeDesignDescription(copy.id, readDesignDescription(source.id));
       await saveProjectShapes(copy.id, entry, projectShapeSaveContext(copy));
-      // With new designs on the server, the copy goes there too, beside a server original or into the open folder.
-      const { project: placed, problem } = await placeNewDesign(copy, source.sharedProject?.path ?? sharedPathRef.current);
+      const picture = await projectThumbnailDataUrl(source.thumbnailUrl);
+      // With new designs on the server, the copy goes there too, beside a server original or into the open folder. The
+      // picture goes up with it, or the server's card stays without one (Antigravity round 34); the card here gets its
+      // own below, as before.
+      const placement = await placeNewDesign(picture ? { ...copy, thumbnailUrl: picture } : copy, source.sharedProject?.path ?? sharedPathRef.current);
+      const placed: DashboardProject = { ...placement.project, thumbnailUrl: null };
+      const { problem } = placement;
       setProjectShapesById((current) => ({ ...current, [placed.id]: entry }));
       setProjects((current) => [placed, ...current]);
       if (placed.sharedProject) void refreshSharedProjects();
       if (open) openEditor(placed.id, { allowMissingFromStorage: true });
-      const picture = await projectThumbnailDataUrl(source.thumbnailUrl);
       // Das Bild ist Beiwerk: Bleibt es aus, steht die Kopie eben mit der
       // Ersatzflaeche da, statt dass das Duplizieren als gescheitert gilt.
       if (picture) {
@@ -4172,8 +4199,11 @@ export default function Home() {
     };
     const entry = projectShapeCacheEntryFromEditor(now, request.shapes, request.history, request.historyIndex, request.assets, request.attachments);
     await saveProjectShapes(copy.id, entry, projectShapeSaveContext(copy));
-    // With new designs on the server, the state goes there too, beside a server original or into the open folder.
-    const { project: placed, problem } = await placeNewDesign(copy, source?.sharedProject?.path ?? sharedPathRef.current);
+    // With new designs on the server, the state goes there too, beside a server original or into the open folder, with
+    // its picture (Antigravity round 34); the card here gets the picture below, as before.
+    const placement = await placeNewDesign(request.thumbnailDataUrl ? { ...copy, thumbnailUrl: request.thumbnailDataUrl } : copy, source?.sharedProject?.path ?? sharedPathRef.current);
+    const placed: DashboardProject = { ...placement.project, thumbnailUrl: null };
+    const { problem } = placement;
     setProjectShapesById((current) => ({ ...current, [placed.id]: entry }));
     setProjects((current) => [placed, ...current]);
     if (placed.sharedProject) void refreshSharedProjects();
@@ -4192,8 +4222,7 @@ export default function Home() {
     setProjects((current) =>
       current.map((project) => (project.id === projectId ? { ...project, name: nextName, updatedAt: Date.now() } : project)),
     );
-    const binding = projects.find((project) => project.id === projectId)?.sharedProject;
-    if (binding && nextName !== binding.fileName.replace(/\.(lyl|skf)$/i, "")) void renameSharedProjectFile(projectId, binding, nextName);
+    if (projects.find((project) => project.id === projectId)?.sharedProject) void renameSharedProjectFile(projectId, nextName);
   };
 
   /**
@@ -4201,25 +4230,27 @@ export default function Home() {
    * the working copy follows with the file's new name and revision (#265). A name that is taken
    * leaves the file as it is; the name inside the design still changes.
    */
-  const renameSharedProjectFile = async (projectId: string, binding: NonNullable<DashboardProject["sharedProject"]>, name: string) => {
+  const renameSharedProjectFile = async (projectId: string, name: string) => {
     try {
-      const query = new URLSearchParams(storeQuery(binding.path ?? "", binding.fileName));
-      query.set("renameFileTo", name);
-      const response = await fetch(`${SHARED_PROJECTS_ENDPOINT}?${query.toString()}`, {
-        method: "POST",
-        headers: { "If-Match": `"${binding.revision}"` },
+      // After a save still on its way, with the file name and revision that save left (Antigravity round 34).
+      await queueSharedStep(projectId, async () => {
+        const binding = projectsRef.current.find((project) => project.id === projectId)?.sharedProject;
+        if (!binding || name === binding.fileName.replace(/\.(lyl|skf)$/i, "")) return undefined;
+        const query = new URLSearchParams(storeQuery(binding.path ?? "", binding.fileName));
+        query.set("renameFileTo", name);
+        const response = await fetch(`${SHARED_PROJECTS_ENDPOINT}?${query.toString()}`, {
+          method: "POST",
+          headers: { "If-Match": `"${binding.revision}"` },
+        });
+        const payload = await response.json().catch(() => ({})) as { project?: SharedProject; error?: string };
+        if (!response.ok || !payload.project) throw new Error(payload.error ?? "Could not rename the shared project");
+        const renamed = payload.project;
+        setSharedBindingNow(projectId, { ...binding, fileName: renamed.fileName, revision: renamed.revision });
+        const wasRenamed = (project: SharedProject) => project.fileName === binding.fileName && (project.path ?? "") === (binding.path ?? "");
+        setSharedProjects((current) => current.map((project) => (wasRenamed(project) ? { ...project, ...renamed } : project)));
+        setSharedSearch((current) => current && { ...current, projects: current.projects.map((project) => (wasRenamed(project) ? { ...project, ...renamed } : project)) });
+        return renamed;
       });
-      const payload = await response.json().catch(() => ({})) as { project?: SharedProject; error?: string };
-      if (!response.ok || !payload.project) throw new Error(payload.error ?? "Could not rename the shared project");
-      const renamed = payload.project;
-      setProjects((current) => current.map((project) => (
-        project.id === projectId && project.sharedProject
-          ? { ...project, sharedProject: { ...project.sharedProject, fileName: renamed.fileName, revision: renamed.revision } }
-          : project
-      )));
-      setSharedProjects((current) => current.map((project) => (
-        project.fileName === binding.fileName && (project.path ?? "") === (binding.path ?? "") ? { ...project, ...renamed } : project
-      )));
     } catch (error) {
       setDashboardNotice(error instanceof Error ? localizedError(error.message) : t("notice.renameSharedFailed"));
     }

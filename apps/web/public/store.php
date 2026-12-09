@@ -1032,7 +1032,8 @@ function handle_create_folder(string $root, string $folder, string $name): void
         fail('That folder name is not allowed', 400);
     }
     $target = $folder . DIRECTORY_SEPARATOR . $name;
-    if (is_dir($target)) {
+    // A file of that name is in the way as much as a folder (and is a 409 in the Node route too).
+    if (file_exists($target)) {
         fail('A folder of that name is already there', 409);
     }
     if (!@mkdir($target, 0775)) {
@@ -1753,6 +1754,11 @@ function handle_rename_file(string $root, string $folder, string $requestedName)
         fail('The project vanished right after it was renamed', 500);
     }
     $renamedRevision = revision_for($renamedStat);
+    // What a design of the new name left here, deleted outside the app, is not this one's: pictures are also found by
+    // size, so an old one could show for it (as moving does, Antigravity round 34).
+    if (!$sameFile) {
+        remove_thumbnails($folder, $newFileName);
+    }
     $thumbnail = find_thumbnail($folder, $fileName, $currentStat);
     $hasThumbnail = false;
     if ($thumbnail !== null) {
@@ -1832,6 +1838,8 @@ function handle_copy(string $root, string $folder, string $requestedName): void
         fail('The copy vanished right after it was written', 500);
     }
     $copyRevision = revision_for($copyStat);
+    // What a design of this name left here, deleted outside the app, is not the copy's (as moving does).
+    remove_thumbnails($folder, $copyFileName);
     $thumbnail = find_thumbnail($folder, $fileName, $currentStat);
     $hasThumbnail = false;
     if ($thumbnail !== null) {

@@ -4,7 +4,7 @@ import { X } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { GuideHelpLink } from "@/components/GuideHelpLink";
 import { MovableToolPanel } from "@/components/workplane/MovableToolPanel";
-import { t } from "@/lib/i18n";
+import { numberLocale, t } from "@/lib/i18n";
 import { localizedError } from "@/lib/userErrors";
 import { parseMeasurementInput } from "@/lib/measurementUnits";
 import {
@@ -36,7 +36,8 @@ import { useLanguage } from "@/lib/useLanguage";
 const RECOVERY: Record<QrErrorCorrection, number> = { L: 7, M: 15, Q: 25, H: 30 };
 
 const errorText = (reason: unknown) => (reason instanceof Error ? localizedError(reason.message) : String(reason));
-const formatMm = (value: number) => (Math.round(value * 100) / 100).toLocaleString(undefined, { maximumFractionDigits: 2 });
+// In the app's language, not the browser's: the separator matches the rest of the editor's numbers.
+const formatMm = (value: number) => (Math.round(value * 100) / 100).toLocaleString(numberLocale(), { maximumFractionDigits: 2 });
 
 /**
  * The QR code window (#553): the shape library's QR code opens it. Type a text or an address, choose
@@ -100,7 +101,8 @@ export function QrCodePanel({ onClose, onCreate }: {
   const chooseSizeBy = (next: "width" | "module") => {
     if (next === sizeBy) return;
     // The number turns into the other measure, so the code keeps its size.
-    if (next === "module" && moduleSize) setSize(formatMm(moduleSize).replace(",", "."));
+    // The field takes a plain number (no grouping or other digits a locale may write).
+    if (next === "module" && moduleSize) setSize(String(Math.round(moduleSize * 100) / 100));
     if (next === "width" && widthOk) setSize(String(Math.round(width * 100) / 100));
     setSizeBy(next);
   };

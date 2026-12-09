@@ -2069,6 +2069,12 @@ function getShapePropertiesWithAppLimits(shape: WorkplaneShape, onUpdate: ShapeI
     const diameter = patch.width ?? value;
     return { ...patch, width: diameter, depth: diameter, size: resizedShapeSize(diameter, diameter) };
   };
+  // Width and depth both set, the taper scaled on both ways: writing the depth raw beside widthPatch left the taper's
+  // depths where they were (Antigravity, round 34).
+  const footprintPatch = (nextWidth: number, nextDepth: number): Partial<WorkplaneShape> => {
+    const patch = { ...depthPatch(nextDepth), ...widthPatch(nextWidth) };
+    return { ...patch, size: resizedShapeSize(patch.width ?? nextWidth, patch.depth ?? nextDepth) };
+  };
   const setCylinderDiameter = (value: number) => {
     onUpdate(roundPatch(value), { resizeAxis: "width" });
   };
@@ -4857,13 +4863,14 @@ function getShapePropertiesWithAppLimits(shape: WorkplaneShape, onUpdate: ShapeI
       const nextSize = tubeProfileSize(nextProfile, nextWidth, nextDepth);
       const nextLimits = tubeProfileWallLimits(nextProfile, innerProfile, nextSize, roundSideCount(shape.sides, nextWidth, nextDepth));
       const clampedWall = clamp(wall, nextLimits.min, nextLimits.max);
+      // Every measure here is worked out for the new profile: "Keep proportions" must not scale the others along by the
+      // width's step, or a round tube turned hexagonal grew in depth and height too (Antigravity, round 34).
+      // `angle` is the update option that keeps the proportions out while the width's side still anchors.
       onUpdate({
         bentTubeProfile: nextProfile === "round" ? undefined : nextProfile,
-        ...widthPatch(nextWidth),
-        depth: nextDepth,
-        size: resizedShapeSize(nextWidth, nextDepth),
+        ...footprintPatch(nextWidth, nextDepth),
         ...(innerProfile !== "none" ? { bevel: clampedWall } : {}),
-      }, { resizeAxis: "width" });
+      }, { resizeAxis: "width", angle: true });
     };
     const setInnerProfile = (nextInner: BentTubeInnerProfile) => {
       const currentSize = tubeProfileSize(profile, width, depth);
@@ -4906,9 +4913,9 @@ function getShapePropertiesWithAppLimits(shape: WorkplaneShape, onUpdate: ShapeI
         const next = tubeAfterTyped(measure, value, { outer: width, wall }, tubeTyped(shape.id));
         rememberTubeTyped(shape.id, measure, next);
         if (next.outer === width) onUpdate({ bevel: next.wall, ...keepWasher });
-        else onUpdate({ ...widthPatch(next.outer), depth: next.outer, size: resizedShapeSize(next.outer, next.outer), bevel: next.wall, ...keepWasher }, { resizeAxis: "width" });
+        else onUpdate({ ...footprintPatch(next.outer, next.outer), bevel: next.wall, ...keepWasher }, { resizeAxis: "width" });
       };
-      const setTubeHeight = showWasher ? (nextHeight: number) => onUpdate({ height: nextHeight, washer: true }) : setHeight;
+      const setTubeHeight = showWasher ? (nextHeight: number) => onUpdate({ height: nextHeight, washer: true }, { resizeAxis: "height" }) : setHeight;
       const innerKeepsWall = tubeKeptMeasure("inner", { outer: width, wall }, tubeTyped(shape.id)) === "wall";
       // A washer is a tube of its screw size's measures (ISO 7089, #1052, #2556): one choice sets all three.
       const applyWasher = (value: string) => {
@@ -4916,12 +4923,13 @@ function getShapePropertiesWithAppLimits(shape: WorkplaneShape, onUpdate: ShapeI
           const asset = shapeDefaultsAsset(shape.kind);
           if (!asset) return;
           const fresh = makeShapeFromAsset(asset);
-          onUpdate({ ...widthPatch(shapeWidth(fresh)), depth: shapeDepth(fresh), size: resizedShapeSize(shapeWidth(fresh), shapeDepth(fresh)), height: fresh.height, bevel: fresh.bevel, washer: undefined }, { resizeAxis: "width" });
+          onUpdate({ ...footprintPatch(shapeWidth(fresh), shapeDepth(fresh)), height: fresh.height, bevel: fresh.bevel, washer: undefined }, { resizeAxis: "width", angle: true });
           return;
         }
         if (!isWasherSize(value)) return;
         const washer = washerTubeFields(value);
-        onUpdate({ ...widthPatch(washer.width), depth: washer.depth, size: resizedShapeSize(washer.width, washer.depth), height: washer.height, bevel: washer.bevel, washer: true }, { resizeAxis: "width" });
+        // A standard size sets all three measures: none of them is scaled along by "Keep proportions" (Antigravity, round 34).
+        onUpdate({ ...footprintPatch(washer.width, washer.depth), height: washer.height, bevel: washer.bevel, washer: true }, { resizeAxis: "width", angle: true });
       };
       const washerProperty: ShapePropertyConfig[] = showWasher
         ? [{
@@ -5000,11 +5008,7 @@ function getShapePropertiesWithAppLimits(shape: WorkplaneShape, onUpdate: ShapeI
         max: 160,
         onChange: (nextSize) => {
           const box = tubeProfileFootprint(profile, nextSize);
-          const patch: Partial<WorkplaneShape> = {
-            ...widthPatch(box.width),
-            depth: box.depth,
-            size: resizedShapeSize(box.width, box.depth),
-          };
+          const patch: Partial<WorkplaneShape> = footprintPatch(box.width, box.depth);
           if (innerProfile !== "none") {
             const nextLimits = tubeProfileWallLimits(profile, innerProfile, nextSize, roundSideCount(shape.sides, box.width, box.depth));
             patch.bevel = clamp(wall, nextLimits.min, nextLimits.max);
@@ -8329,8 +8333,9 @@ export function ShapeInspector({
                 </button>
               </>
             ) : null}
-            {/* The Roof (#1931) is a polygon underneath: its sizes saved as defaults would turn every new polygon into a triangle. */}
-            {onShapeDefaultsChange && propertyDefaults && !shape.polygonRoof ? (
+            {/* The Roof (#1931) is a polygon underneath: its sizes saved as defaults would turn every new polygon into a triangle.
+                A Washer (#2556) is a tube underneath: its sizes would turn every new tube into a flat washer. */}
+            {onShapeDefaultsChange && propertyDefaults && !shape.polygonRoof && !shape.washer ? (
               <div className="property-defaults-actions">
                 <button type="button" disabled={frozen || sameDefaults} title={t("inspector.saveDefaultsHint")} onClick={() => onShapeDefaultsChange(shape.kind, defaultsToSave)}>
                   {t("inspector.saveDefaults")}

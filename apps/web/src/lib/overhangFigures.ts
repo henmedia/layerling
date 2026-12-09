@@ -101,10 +101,12 @@ function insidePart(part: CoveringPart, point: Point) {
   }
   const tree = coveringTree(part);
   let votes = 0;
-  for (const direction of COVER_RAYS) {
+  for (let ray = 0; ray < COVER_RAYS.length; ray += 1) {
     coverRay.origin.set(point[0], point[1], point[2]);
-    coverRay.direction.copy(direction);
+    coverRay.direction.copy(COVER_RAYS[ray]);
     if (tree.raycast(coverRay, THREE.DoubleSide).length % 2 === 1) votes += 1;
+    // Two of three decide: once two agree, the third cannot change the answer.
+    if (ray === 1 && votes !== 1) break;
   }
   return votes >= 2;
 }
@@ -172,6 +174,9 @@ export function bodyOverhang(shape: WorkplaneShape, angle: number, startsWithinM
   let lowestY: number | null = null;
   let steepestDegrees: number | null = null;
   for (const mesh of meshes) {
+    // Only faces that begin within `startsWithinMm` of the plate count: a mesh that lies wholly higher has none, and
+    // is not read at all (the orientation of its faces alone takes a walk over all of them).
+    if (Number.isFinite(startsWithinMm) && lowestVertexY(mesh.vertices) > startsWithinMm) continue;
     const ownerOf = (face: number) => {
       let key = mesh.owners[0].key;
       for (const run of mesh.owners) if (run.from <= face) key = run.key;
@@ -186,6 +191,12 @@ export function bodyOverhang(shape: WorkplaneShape, angle: number, startsWithinM
     if (found.steepestDegrees !== null) steepestDegrees = steepestDegrees === null ? found.steepestDegrees : Math.max(steepestDegrees, found.steepestDegrees);
   }
   return { id: shape.id, name: shape.name, areaMm2, lowestY, steepestDegrees };
+}
+
+function lowestVertexY(vertices: readonly Vec3[]) {
+  let lowest = Infinity;
+  for (let index = 0; index < vertices.length; index += 1) if (vertices[index][1] < lowest) lowest = vertices[index][1];
+  return lowest;
 }
 
 /** The overhang an edge treatment makes right where the body lies on the plate: its steepest angle against the limit. */
@@ -209,14 +220,19 @@ const PLATE_EDGE_AREA_GROWTH = 2;
  * treatment adds counts, so a ball that overhangs there anyway says nothing about its edges. Null when the treated
  * edge prints as it is.
  */
-let plateBefore: { shape: WorkplaneShape; angle: number; found: BodyOverhang } | null = null;
+// Kept per body, not in one place for the module: that held the last body tried, with its mesh, after it was gone.
+const plateBefore = new WeakMap<WorkplaneShape, { angle: number; found: BodyOverhang }>();
 
 export function plateEdgeOverhang(before: WorkplaneShape, after: WorkplaneShape, angle: number): PlateEdgeOverhang | null {
   const treated = bodyOverhang(after, angle, OVERHANG_PLATE_TOLERANCE);
   if (treated.steepestDegrees === null || treated.areaMm2 <= 0) return null;
   // The body before does not change while its edges are tried out: read once, not at every step of the preview.
-  if (plateBefore?.shape !== before || plateBefore.angle !== angle) plateBefore = { shape: before, angle, found: bodyOverhang(before, angle, OVERHANG_PLATE_TOLERANCE) };
-  const untreated = plateBefore.found;
+  let known = plateBefore.get(before);
+  if (!known || known.angle !== angle) {
+    known = { angle, found: bodyOverhang(before, angle, OVERHANG_PLATE_TOLERANCE) };
+    plateBefore.set(before, known);
+  }
+  const untreated = known.found;
   if (treated.areaMm2 <= untreated.areaMm2 * PLATE_EDGE_AREA_GROWTH + PLATE_EDGE_AREA_NOISE) return null;
   return { angle, degrees: treated.steepestDegrees };
 }

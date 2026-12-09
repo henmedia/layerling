@@ -27,7 +27,7 @@ import { shapeBedFootprint } from "@/lib/printBed";
 import { MAX_SPLIT_FIT_PIECES, SPLIT_FIT_AXES, splitFitCell, splitFitConnectorNeedsOneDirection, splitFitDirections, splitFitDividers, splitFitPieceAcross, splitFitPieceFits, splitFitPieceName, splitFitPieceSize, type SplitFitAxisPlan, type SplitFitBed, type SplitFitDivider, type SplitFitPlan } from "@/lib/splitFit";
 import { MAX_SPLIT_PIECES, splitAxisLabel, splitPlaneIntersectsPoints, splitShapeFromWorldPositions, type ModelSplitPlane } from "@/lib/modelSplit";
 import { starSettingsForSize } from "@/lib/starGeometry";
-import { canonicalizeShape, hasFixedSize, cleanRotationDegrees, isNonSolidShape, meshYawDegrees, mirrorSign, normalizeDegrees, preservesEdgeTreatmentSize, resizedImportedCoordinates, resizedShapeSize, shapeDepth, shapeHasShapeDeform, shapeHasTaper, shapeTaperDimensions, shapeWidth, withHoleMode } from "@/lib/workplaneShapes";
+import { canonicalizeShape, cutsAsHoleInGroup, hasFixedSize, cleanRotationDegrees, isNonSolidShape, meshYawDegrees, mirrorSign, normalizeDegrees, preservesEdgeTreatmentSize, resizedImportedCoordinates, resizedShapeSize, shapeDepth, shapeHasShapeDeform, shapeHasTaper, shapeTaperDimensions, shapeWidth, withHoleMode } from "@/lib/workplaneShapes";
 import { closedMeshVolume } from "@/lib/cadProfileExtrusion";
 import { meshSurfaceAreas } from "@/lib/printEstimate";
 import { createLocalId, derivedLocalId } from "@/lib/localIds";
@@ -93,7 +93,7 @@ function introducesOpenCutBoundary(resultPositions: number[], sourceMesh: MeshDa
   return resultCutBoundaries > sourceCutBoundaries + Math.max(4, Math.floor(sourceCutBoundaries * 0.25));
 }
 
-function paddedCutterShape(shape: WorkplaneShape): WorkplaneShape {
+export function paddedCutterShape(shape: WorkplaneShape): WorkplaneShape {
   // The hole sticks out a hair at both ends, so one that ends flush with a face leaves no skin.
   const height = shape.height + CUTTER_PADDING * 2;
   // Its width and depth stay as typed but for a thousandth of a millimetre: padding them by 0.05 cut a
@@ -2117,13 +2117,26 @@ async function unionOverlappingExportMeshesRaw(shapes: WorkplaneShape[], meshes:
  * already did. Only the holes that go along count: with a selection, the selected ones.
  * A body cut away entirely drops out; one whose cut fails stays whole and is counted.
  */
+/** The kernel, loaded if it is not yet, or null where it cannot load (no page to load it from); never throws. */
+async function manifoldRuntimeIfAny() {
+  const loaded = loadedManifoldRuntime();
+  if (loaded) return loaded;
+  try {
+    return await getManifoldRuntime();
+  } catch {
+    return null;
+  }
+}
+
 export async function exportBodiesWithLooseHoles(visible: readonly WorkplaneShape[], options: { painted?: boolean } = {}) {
   const solids = visible.filter((shape) => !shape.hole && !isNonSolidShape(shape));
   // A file that keeps colours (3MF, OBJ) takes a painted body cut along its paint (paintMesh.ts), the kernel loaded
   // first so the strokes are cut in rather than coloured on whole faces. An STL stays one colour and as it was.
   // The parts of a group that shows its parts' colours keep their paint too (multicolorExportSolids).
-  const painted = (list: readonly WorkplaneShape[]): boolean => list.some((shape) => Boolean(shape.paint?.length) || painted(shape.groupedShapes ?? []));
-  if (options.painted && painted(solids)) await getManifoldRuntime().catch(() => null);
+  // The kernel is loaded first for every export, not only a painted one: in a fresh worker (after an aborted or timed-out
+  // job) a Skadis board, a Gridfinity bin, an arch or a box frame were otherwise built as their stand-ins, a board
+  // without holes and a bin without walls (Antigravity round 34). Once loaded this is the same promise again.
+  await manifoldRuntimeIfAny();
   const meshes = solids.map((shape) => (options.painted ? paintedWorldMesh(shape)?.mesh ?? paintCutGroupMesh(shape) : undefined) ?? meshForShape(shape));
   const holes = visible.filter((shape) => shape.hole && !isNonSolidShape(shape));
   const untouched = { solids, meshes, cut: solids.map(() => false), holeCutsFailed: 0 };
@@ -2918,6 +2931,8 @@ export async function unionOverlappingExportMeshes(shapes: WorkplaneShape[], mes
  * bundle inside them, as it is drawn.
  */
 export async function faceReadMesh(shape: WorkplaneShape): Promise<MeshData> {
+  // With the kernel there, as for the export: before it, bodies built with it are their stand-ins (exportBodiesWithLooseHoles).
+  await manifoldRuntimeIfAny();
   const mesh = meshForShape(shape);
   if (!faceReadJoins(shape)) return mesh;
   return (await unionOverlappingExportMeshes([shape], [mesh])).meshes[0];
@@ -4255,7 +4270,31 @@ export function restoreGroupedChildren(group: WorkplaneShape, placements?: reado
       mirrorZ: Boolean(child.mirrorZ) !== Boolean(group.mirrorZ) || undefined,
       hidden: group.hidden ? true : child.hidden,
     };
-    return canonicalizeShape(group.hole && !children.some((c) => c.hole) ? withHoleMode(restored, true) : restored);
+    return canonicalizeShape(group.hole && !children.some(cutsAsHoleInGroup) ? withHoleMode(restored, true) : restored);
+  });
+}
+
+/**
+ * Whether `restoreGroupedChildren` gives back the body a group is drawn as. A group resized after it was made is drawn
+ * with its parts' meshes stretched; opened, each part takes the new size by its own measures. Mostly that is the same
+ * body with its roundings kept, but not for a part turned off the group's axes under an uneven stretch (the stretch
+ * shears it, the opened part stays square: a turned square hole cut both walls of a widened box, Antigravity round 34)
+ * nor for a part of one size, which the opened group keeps as it is while the drawing stretches it. Such a group is
+ * left whole where its exact parts would be built from it (STEP, the edge tool).
+ */
+export function groupOpensAsDrawn(group: WorkplaneShape): boolean {
+  if (!group.groupedShapes?.length || !groupIsResized(group)) return true;
+  const [sx, sy, sz] = groupedContentScale(group, localGroupBounds(group.groupedShapes));
+  const even = (a: number, b: number) => Math.abs(a - b) <= 1e-6 * Math.max(1, Math.abs(a), Math.abs(b));
+  return group.groupedShapes.every((child) => {
+    if (child.hidden) return true;
+    if (hasFixedSize(child)) return false;
+    // Each of the part's own axes along one of the group's, or the stretch even over the axes it mixes.
+    return groupPartAxes(child).every((axis) => {
+      const used = [Math.abs(axis[0]) > 1e-4, Math.abs(axis[1]) > 1e-4, Math.abs(axis[2]) > 1e-4];
+      const factors = [sx, sy, sz].filter((_, index) => used[index]);
+      return factors.every((factor) => even(factor, factors[0]));
+    });
   });
 }
 
@@ -4285,7 +4324,9 @@ export function restoreGroupedChildrenForEdges(group: WorkplaneShape, scope: num
     const cutParts = grandChildren.flatMap(splitBoreTube);
     // Only while its mesh is still nothing but its parts. Every computed group carries its mesh, so that alone says
     // nothing; baking an edge treatment, a deform or a simplification drops the parts, and texture, wrap or vase stay out.
+    // A resized group whose opened parts are not the body it is drawn as (groupOpensAsDrawn) goes as its mesh.
     const plainParts = grandChildren.length > 0
+      && groupOpensAsDrawn(child)
       && !shapeHasShapeDeform(child)
       && !child.edgeTreatments?.length
       && !child.cadBrep
@@ -4311,6 +4352,7 @@ export function restoreGroupedChildrenForEdges(group: WorkplaneShape, scope: num
     // own hole came out of a chamfer with the hole filled (#1164).
     const opensAsBundle = grandChildren.length > 0
       && child.groupOperation === "bundle"
+      && groupOpensAsDrawn(child)
       && !shapeHasShapeDeform(child)
       && !child.hole
       && !child.edgeTreatments?.length
@@ -4382,7 +4424,10 @@ function splitBoreTubeParts(shape: WorkplaneShape): WorkplaneShape[] {
     const outerWidth = shapeWidth(shape);
     const outerDepth = shapeDepth(shape);
     const { size, scaleX, scaleZ } = tubeProfileScale(profile, outerWidth, outerDepth);
-    const innerSize = tubeProfileInnerSize(profile, innerProfile, size, shape.bevel ?? 4, shape.sides ?? 64);
+    // The tube is drawn with the side count of its outer size (`roundSideCount`, as the display and the CAD body take it);
+    // the bore takes the same count, or with no count set it followed its own, smaller size and left thin rings standing.
+    const outerSides = roundSideCount(shape.sides, outerWidth, outerDepth);
+    const innerSize = tubeProfileInnerSize(profile, innerProfile, size, shape.bevel ?? 4, outerSides);
     if (innerSize === null) return [shape];
     const innerBox = tubeProfileFootprint(innerProfile, innerSize);
     const width = innerBox.width * scaleX;
@@ -4396,7 +4441,7 @@ function splitBoreTubeParts(shape: WorkplaneShape): WorkplaneShape[] {
     if (shape.taperBottomDepth !== undefined && outerDepth > 1e-6) boreTaper.taperBottomDepth = shape.taperBottomDepth * (depth / outerDepth);
     return [
       { ...rest, bentTubeProfile: profile, bentTubeInnerProfile: "none" },
-      { ...rest, ...boreTaper, id: derivedLocalId(shape.id, "bore"), kind: "tube", hole: true, bentTubeProfile: innerProfile, bentTubeInnerProfile: "none", width, depth, size: Math.max(width, depth), slopeSpan: { width: outerWidth, depth: outerDepth } },
+      { ...rest, ...boreTaper, id: derivedLocalId(shape.id, "bore"), kind: "tube", hole: true, bentTubeProfile: innerProfile, bentTubeInnerProfile: "none", sides: outerSides, width, depth, size: Math.max(width, depth), slopeSpan: { width: outerWidth, depth: outerDepth } },
     ];
   }
   const wall = Math.max(0, shape.bevel ?? 4);

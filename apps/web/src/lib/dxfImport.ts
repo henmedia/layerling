@@ -305,7 +305,7 @@ function splineSpan(degree: number, knots: readonly number[], points: ReadonlyAr
  * A SPLINE as cubic pieces: each knot span cut into pieces that run through the curve's points with its
  * tangents there. For a non-rational spline of degree 3 or less one piece per span is the span itself.
  */
-function splinePieces(entity: Entity): Piece[] {
+function splinePieces(entity: Entity, closed = false): Piece[] {
   const degree = Math.round(num(first(entity, 71), 3));
   const knots = all(entity, 40).map((value) => num(value));
   const xs = all(entity, 10).map((value) => num(value));
@@ -347,6 +347,14 @@ function splinePieces(entity: Entity): Piece[] {
         });
       }
     }
+    // A spline flagged closed whose knots do not bring it back to its start (a periodic one written without its
+    // wrapped ends) is closed with a straight piece, as the flag says; it was taken as an open line and left out
+    // (Antigravity, round 34).
+    if (closed && pieces.length > 0) {
+      const start = pieces[0].start;
+      const end = pieces[pieces.length - 1].end;
+      if (Math.hypot(start.x - end.x, start.y - end.y) >= 1e-6) pieces.push({ start: end, end: start });
+    }
     return pieces;
   }
   // Only fit points: a smooth curve through them (Catmull-Rom), as a drawing program shows it.
@@ -354,6 +362,20 @@ function splinePieces(entity: Entity): Piece[] {
   const fy = all(entity, 21).map((value) => num(value));
   const fits = Array.from({ length: Math.min(fx.length, fy.length) }, (_, index) => ({ x: fx[index], y: fy[index] }));
   const pieces: Piece[] = [];
+  // A closed spline's fit points need not repeat the first at the end: the curve then runs on round to it, its
+  // neighbours taken round the ring (Antigravity, round 34); it was an open line and left out. One that repeats it is
+  // drawn as before.
+  const gap = fits.length > 2 ? Math.hypot(fits[0].x - fits[fits.length - 1].x, fits[0].y - fits[fits.length - 1].y) : 0;
+  if (closed && fits.length >= 3 && gap >= 1e-6) {
+    for (let index = 0; index < fits.length; index += 1) {
+      const p0 = fits[(index - 1 + fits.length) % fits.length];
+      const p1 = fits[index];
+      const p2 = fits[(index + 1) % fits.length];
+      const p3 = fits[(index + 2) % fits.length];
+      pieces.push({ start: p1, c1: { x: p1.x + (p2.x - p0.x) / 6, y: p1.y + (p2.y - p0.y) / 6 }, c2: { x: p2.x - (p3.x - p1.x) / 6, y: p2.y - (p3.y - p1.y) / 6 }, end: p2 });
+    }
+    return pieces;
+  }
   for (let index = 0; index + 1 < fits.length; index += 1) {
     const p0 = fits[Math.max(0, index - 1)];
     const p1 = fits[index];
@@ -480,8 +502,9 @@ function collect(drawing: Drawing, entities: readonly Entity[], matrix: Matrix, 
         break;
       }
       case "SPLINE": {
-        const pieces = splinePieces(entity);
-        const closed = (Math.round(num(first(entity, 70))) & 1) === 1 && pieces.length > 0
+        const flaggedClosed = (Math.round(num(first(entity, 70))) & 1) === 1;
+        const pieces = splinePieces(entity, flaggedClosed);
+        const closed = flaggedClosed && pieces.length > 0
           && Math.hypot(pieces[0].start.x - pieces[pieces.length - 1].end.x, pieces[0].start.y - pieces[pieces.length - 1].end.y) < 1e-6;
         add(pieces, closed);
         break;
@@ -819,10 +842,26 @@ function dxfParts(
     });
     return Math.abs(sum) / 2;
   });
-  const inside = (inner: number, outer: number) => inner !== outer && areas[outer] > areas[inner] && polygonInside(polygons[inner], polygons[outer]);
+  // An outline reaching past another's box by more than the touching tolerance (1e-5) is not inside it: the boxes tell it at
+  // once, as in nestOutlines; a perforated plate of 600 holes asked every pair corner by corner (Antigravity, round 34).
+  const boxes = polygons.map((polygon) => {
+    let minX = Infinity, maxX = -Infinity, minZ = Infinity, maxZ = -Infinity;
+    for (const point of polygon) {
+      if (point.x < minX) minX = point.x;
+      if (point.x > maxX) maxX = point.x;
+      if (point.z < minZ) minZ = point.z;
+      if (point.z > maxZ) maxZ = point.z;
+    }
+    return { minX, maxX, minZ, maxZ };
+  });
+  const BOX_SLACK = 1e-4;
+  const boxWithin = (inner: number, outer: number) => boxes[inner].minX >= boxes[outer].minX - BOX_SLACK && boxes[inner].maxX <= boxes[outer].maxX + BOX_SLACK
+    && boxes[inner].minZ >= boxes[outer].minZ - BOX_SLACK && boxes[inner].maxZ <= boxes[outer].maxZ + BOX_SLACK;
+  const inside = (inner: number, outer: number) => inner !== outer && areas[outer] > areas[inner] && boxWithin(inner, outer) && polygonInside(polygons[inner], polygons[outer]);
   const containers = rings.map((_, index) => rings.map((__, other) => other).filter((other) => inside(index, other)));
   const depth = containers.map((list) => list.length);
-  const hasInside = rings.map((_, index) => containers.some((list) => list.includes(index)));
+  const hasInside = rings.map(() => false);
+  containers.forEach((list) => list.forEach((outer) => { hasInside[outer] = true; }));
   const solids: SketchProfile[] = [];
   const holes: SketchProfile[] = [];
   const roundHoles: DxfRoundHole[] = [];
