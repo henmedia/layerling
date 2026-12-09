@@ -1,7 +1,6 @@
-import { cornerTriangles } from "@/lib/cornerTriangles";
 import { facetOfCurvedSurface } from "@/lib/protractor";
 import { planarFaceCentroidOf, planarFaceTriangles, type PivotPoint } from "@/lib/rotationPivot";
-import { roundFaceTriangles } from "@/lib/roundFaceAxis";
+import { roundFaceTriangles, triangleGraph } from "@/lib/roundFaceAxis";
 
 /** Facets of one smooth surface turn less than this against their neighbour. */
 const SMOOTH_TURN = Math.cos((40 * Math.PI) / 180);
@@ -36,45 +35,18 @@ export function pivotSnapCentre(positions: ArrayLike<number>, hitTriangle: numbe
 function surfaceTip(positions: ArrayLike<number>, hitTriangle: number): PivotPoint | null {
   const triangleCount = Math.floor(positions.length / 9);
   if (hitTriangle < 0 || hitTriangle >= triangleCount) return null;
-  const normals = new Float64Array(triangleCount * 3);
-  const usable = new Uint8Array(triangleCount);
-  let extent = 1;
-  const low = [Infinity, Infinity, Infinity];
-  const high = [-Infinity, -Infinity, -Infinity];
-  for (let triangle = 0; triangle < triangleCount; triangle += 1) {
-    const o = triangle * 9;
-    const ux = positions[o + 3] - positions[o];
-    const uy = positions[o + 4] - positions[o + 1];
-    const uz = positions[o + 5] - positions[o + 2];
-    const vx = positions[o + 6] - positions[o];
-    const vy = positions[o + 7] - positions[o + 1];
-    const vz = positions[o + 8] - positions[o + 2];
-    const nx = uy * vz - uz * vy;
-    const ny = uz * vx - ux * vz;
-    const nz = ux * vy - uy * vx;
-    const length = Math.hypot(nx, ny, nz);
-    if (length > 0) {
-      usable[triangle] = 1;
-      normals[triangle * 3] = nx / length;
-      normals[triangle * 3 + 1] = ny / length;
-      normals[triangle * 3 + 2] = nz / length;
-    }
-    for (let corner = 0; corner < 9; corner += 3) {
-      for (let axis = 0; axis < 3; axis += 1) {
-        low[axis] = Math.min(low[axis], positions[o + corner + axis]);
-        high[axis] = Math.max(high[axis], positions[o + corner + axis]);
-      }
-    }
-  }
-  if (!usable[hitTriangle]) return null;
-  extent = Math.max(extent, high[0] - low[0], high[1] - low[1], high[2] - low[2]);
-  // Corners closer than this count as one; the mesh stores float32 positions.
-  const weld = extent * 1e-6;
-  const { cornerId, start, around } = cornerTriangles(positions, triangleCount, weld, (triangle) => usable[triangle] === 1);
+  // The graph kept for the same world corners (round 35, 8): normals, areas (usable = has an area), the corners.
+  const graph = triangleGraph(positions);
+  const { normals, areas } = graph;
+  if (!(areas[hitTriangle] > 0)) return null;
+  const { cornerId, start, around } = graph.corners;
   const dot = (a: number, b: number) =>
     normals[a * 3] * normals[b * 3] + normals[a * 3 + 1] * normals[b * 3 + 1] + normals[a * 3 + 2] * normals[b * 3 + 2];
 
-  const surface = new Set<number>([hitTriangle]);
+  // Marks and counts in typed lists instead of a Set and a Map per hover (round 35, 8); the same order, so the same tip.
+  const inSurface = new Uint8Array(triangleCount);
+  const surface: number[] = [hitTriangle];
+  inSurface[hitTriangle] = 1;
   const queue = [hitTriangle];
   while (queue.length) {
     const triangle = queue.pop() as number;
@@ -82,27 +54,29 @@ function surfaceTip(positions: ArrayLike<number>, hitTriangle: number): PivotPoi
       const id = cornerId[triangle * 3 + corner];
       for (let at = start[id]; at < start[id + 1]; at += 1) {
         const other = around[at];
-        if (surface.has(other) || dot(other, triangle) < SMOOTH_TURN) continue;
-        surface.add(other);
+        if (inSurface[other] || dot(other, triangle) < SMOOTH_TURN) continue;
+        inSurface[other] = 1;
+        surface.push(other);
         queue.push(other);
       }
     }
   }
 
-  const shared = new Map<number, { count: number; triangle: number; corner: number }>();
-  surface.forEach((triangle) => {
+  // Each corner place counted, in the order the places are first met; the first with the highest count wins.
+  const count = new Int32Array(start.length);
+  const first: number[] = [];
+  for (const triangle of surface) {
     for (let corner = 0; corner < 3; corner += 1) {
       const key = cornerId[triangle * 3 + corner];
-      const entry = shared.get(key);
-      if (entry) entry.count += 1;
-      else shared.set(key, { count: 1, triangle, corner });
+      if (count[key] === 0) first.push(triangle * 3 + corner);
+      count[key] += 1;
     }
-  });
-  let tip: { count: number; triangle: number; corner: number } | null = null;
-  shared.forEach((entry) => {
-    if (!tip || entry.count > tip.count) tip = entry;
-  });
-  const found = tip as { count: number; triangle: number; corner: number } | null;
+  }
+  let found: { count: number; triangle: number; corner: number } | null = null;
+  for (const place of first) {
+    const placeCount = count[cornerId[place]];
+    if (!found || placeCount > found.count) found = { count: placeCount, triangle: Math.floor(place / 3), corner: place % 3 };
+  }
   if (!found || found.count < MIN_TIP_FACETS) return null;
   const o = found.triangle * 9 + found.corner * 3;
   return { x: positions[o], y: positions[o + 1], z: positions[o + 2] };

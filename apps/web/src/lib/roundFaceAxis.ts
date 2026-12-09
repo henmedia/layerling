@@ -31,16 +31,25 @@ export function roundFaceTriangles(positions: ArrayLike<number>, hitTriangle: nu
   return roundFaceFromGraph(roundFaceGraph(positions), positions, hitTriangle);
 }
 
-/** What every search for a round face on the same triangles needs: their normals, their areas and which meet at each corner. */
-type RoundFaceGraph = { normals: Float64Array; areas: Float64Array; corners: CornerTriangles };
+/**
+ * What every search for a face on the same triangles needs: their unit normals (0 where a triangle has no area), their
+ * areas, the size of their box (its longest side, at least 1) and which meet at each corner (made when first asked for,
+ * with corners closer than a millionth of that size counted as one, and only triangles with an area listed).
+ */
+export type RoundFaceGraph = { readonly normals: Float64Array; readonly areas: Float64Array; readonly extent: number; readonly corners: CornerTriangles };
 
 const roundFaceGraphs = new WeakMap<object, RoundFaceGraph>();
 
 /**
  * The graph of a set of triangles, kept for the same typed array: hovering a curved face crosses one triangle after
  * another of the same mesh, and building it each time was most of the hover's time (Antigravity round 33). The world
- * corners the viewport passes are kept and not written into; new corners are a new array.
+ * corners the viewport passes are kept and not written into; new corners are a new array. The flat-face search, the
+ * pivot's tip search and the protractor's curved-facet test read the same graph (round 35, 8); nobody writes into it.
  */
+export function triangleGraph(positions: ArrayLike<number>): RoundFaceGraph {
+  return roundFaceGraph(positions);
+}
+
 function roundFaceGraph(positions: ArrayLike<number>): RoundFaceGraph {
   if (!(positions instanceof Float64Array)) return roundFaceGraphNow(positions);
   const kept = roundFaceGraphs.get(positions);
@@ -85,7 +94,16 @@ function roundFaceGraphNow(positions: ArrayLike<number>): RoundFaceGraph {
   extent = Math.max(extent, high[0] - low[0], high[1] - low[1], high[2] - low[2]);
   // Corners closer than this count as one; the mesh stores float32 positions.
   const weld = extent * 1e-6;
-  return { normals, areas, corners: cornerTriangles(positions, triangleCount, weld, (triangle) => areas[triangle] > 0) };
+  let corners: CornerTriangles | null = null;
+  return {
+    normals,
+    areas,
+    extent,
+    get corners() {
+      corners ??= cornerTriangles(positions, triangleCount, weld, (triangle) => areas[triangle] > 0);
+      return corners;
+    },
+  };
 }
 
 /** Normals as good as the same: the triangles of one flat face, whatever the last bits of their normals say. */

@@ -1559,13 +1559,22 @@ function trimmedUprightProfile(shape: WorkplaneShape, width: number, depth: numb
   }
   const alongWidth = slopeAlongWidth(side);
   // A tube's bore split off as a hole is trimmed by the tube's top line, which runs on past it at both ends (#1698).
-  const half = Math.max(alongWidth ? width : depth, slopeLengths(shape, alongWidth).span) / 2;
-  const keepAt = keptEndAt(side, half);
-  const farAt = -keepAt;
+  const own = alongWidth ? width : depth;
+  const nominalHalf = Math.max(own, slopeLengths(shape, alongWidth).span) / 2;
+  // The display spans the slope over the body's real extent along the axis (slopeMesh reads the mesh's bounds), which a
+  // corner fillet or a turned polygon makes shorter than its width or depth: the trim is stretched onto that extent the
+  // same way, or the exact body would stand millimetres off the display at the far end (round 35, 19).
+  const reach = loopsExtentAlong(base.loops, alongWidth ? "x" : "z");
+  const fits = !reach || (Math.abs(reach.low + own / 2) <= 1e-6 * Math.max(1, own) && Math.abs(reach.high - own / 2) <= 1e-6 * Math.max(1, own));
+  const scale = fits || !reach ? 1 : (reach.high - reach.low) / Math.max(1e-9, own);
+  const centre = fits || !reach ? 0 : (reach.low + reach.high) / 2;
+  const half = nominalHalf * scale;
+  const keepAt = centre + keptEndAt(side, half);
+  const farAt = centre - keptEndAt(side, half);
   const outward = Math.sign(farAt - keepAt);
   // The outline reaches past both ends, level, so no face of it lies on one of the body's.
   const margin = Math.max(1, half);
-  const at = alongAt(keepAt, curve.length);
+  const at = alongAt(keepAt, curve.length, farAt);
   const straight = slopeSectionCount(curve) === 1;
   const start = { x: keepAt - outward * margin, z: -1 };
   const segments: CadModifierProfileSegment[] = [
@@ -1593,9 +1602,66 @@ function trimmedUprightProfile(shape: WorkplaneShape, width: number, depth: numb
   return part;
 }
 
-/** Where along an axis a distance s (mm) from the kept end lies: the kept end at keepAt, the far end at -keepAt. */
-function alongAt(keepAt: number, length: number) {
-  return (s: number) => keepAt + ((-keepAt - keepAt) * s) / Math.max(1e-9, length);
+/** Where along an axis a distance s (mm) from the kept end lies: the kept end at keepAt, the far end at farAt (-keepAt unless given). */
+function alongAt(keepAt: number, length: number, farAt = -keepAt) {
+  return (s: number) => keepAt + ((farAt - keepAt) * s) / Math.max(1e-9, length);
+}
+
+/**
+ * How far the outlines reach along x or z, exactly: lines by their ends, arcs by their quarter points, Bezier curves
+ * (quadratic, cubic) by where their derivative is zero. Null for a curve of higher degree or no loop.
+ */
+function loopsExtentAlong(loops: readonly CadModifierProfileLoop[], axis: "x" | "z"): { low: number; high: number } | null {
+  let low = Infinity;
+  let high = -Infinity;
+  const add = (value: number) => {
+    if (value < low) low = value;
+    if (value > high) high = value;
+  };
+  for (const loop of loops) {
+    let from = { x: loop.x, z: loop.z };
+    add(from[axis]);
+    for (const segment of loop.segments) {
+      add(segment[axis]);
+      if (segment.kind === "arc") {
+        const [minX, minZ, maxX, maxZ] = profileLoopBounds({ x: segment.x, z: segment.z, segments: [segment] });
+        add(axis === "x" ? minX : minZ);
+        add(axis === "x" ? maxX : maxZ);
+      } else if (segment.kind === "bezier") {
+        const points = [from[axis], ...segment.controls.map((control) => control[axis]), segment[axis]];
+        if (points.length > 4) return null;
+        const valueAt = (t: number) => {
+          let row = points;
+          while (row.length > 1) row = row.slice(1).map((value, index) => row[index] + (value - row[index]) * t);
+          return row[0];
+        };
+        const roots: number[] = [];
+        if (points.length === 3) {
+          const denominator = points[0] - 2 * points[1] + points[2];
+          if (Math.abs(denominator) > 1e-15) roots.push((points[0] - points[1]) / denominator);
+        } else if (points.length === 4) {
+          const [p0, p1, p2, p3] = points;
+          const a = -p0 + 3 * p1 - 3 * p2 + p3;
+          const b = 2 * (p0 - 2 * p1 + p2);
+          const c = p1 - p0;
+          if (Math.abs(a) < 1e-15) {
+            if (Math.abs(b) > 1e-15) roots.push(-c / b);
+          } else {
+            const discriminant = b * b - 4 * a * c;
+            if (discriminant >= 0) {
+              const root = Math.sqrt(discriminant);
+              roots.push((-b + root) / (2 * a), (-b - root) / (2 * a));
+            }
+          }
+        }
+        roots.forEach((t) => {
+          if (t > 0 && t < 1) add(valueAt(t));
+        });
+      }
+      from = { x: segment.x, z: segment.z };
+    }
+  }
+  return Number.isFinite(low) && Number.isFinite(high) && high > low ? { low, high } : null;
 }
 
 /** The kept end's coordinate along the outline's axis for a side (back is the small z, left the small x). */
@@ -2400,7 +2466,24 @@ export function closedMeshFaceOrientation(vertices: ReadonlyArray<readonly [numb
     pieceVolume.push(piece);
     pieceClosed.push(closed);
   }
-  const cavity = pieceVolume.length > 1 ? enclosedCavities(vertices, faces, orientation, pieceOf, pieceVolume, pieceClosed) : undefined;
+  /** Whether a closed piece's faces, turned as the walk turned them, agree across every edge (an orientable shell). */
+  const agreesEverywhere = (faceList: readonly number[]) => {
+    for (const index of faceList) {
+      const face = faces[index];
+      for (let corner = 0; corner < 3; corner += 1) {
+        const a = ids[face[corner]];
+        const b = ids[face[(corner + 1) % 3]];
+        if (a === b) continue;
+        const slot = slotOf(a, b);
+        if (edgeSecond[slot] === -1 || more.has(slot)) return false;
+        const other = edgeFirst[slot] === index ? edgeSecond[slot] : edgeFirst[slot];
+        if (other === index) return false;
+        if (runs(other, a, b) * orientation[other] !== -runs(index, a, b) * orientation[index]) return false;
+      }
+    }
+    return true;
+  };
+  const cavity = pieceVolume.length > 1 ? enclosedCavities(vertices, faces, orientation, pieceOf, pieceVolume, pieceClosed, agreesEverywhere) : undefined;
   const flip = new Int8Array(faceCount);
   // A cavity's triangles face into the cavity: its shell then encloses a negative volume.
   for (let index = 0; index < faceCount; index += 1) {
@@ -2412,6 +2495,121 @@ export function closedMeshFaceOrientation(vertices: ReadonlyArray<readonly [numb
 
 /** Above this many closed shells the cavity search is left out (it compares the shells in pairs). */
 const CAVITY_SEARCH_SHELL_LIMIT = 4000;
+
+/** Below this many faces a shell is asked by its solid angles alone: the grid would cost more than it saves. */
+const RAY_GRID_MIN_FACES = 64;
+const RAY_GRID_CELLS = 64;
+
+type RayGrid = {
+  y0: number;
+  z0: number;
+  y1: number;
+  z1: number;
+  cellY: number;
+  cellZ: number;
+  tolerance: number;
+  /** Where each cell's faces start in `items` (cell = iy * RAY_GRID_CELLS + iz), and their end in the next entry. */
+  start: Int32Array;
+  items: Int32Array;
+  /** Each face's three corners as the walk turned them, x y z, nine numbers per face in the shell's order. */
+  corners: Float64Array;
+};
+
+function rayGrid(
+  vertices: ReadonlyArray<readonly [number, number, number]>,
+  faces: ReadonlyArray<readonly [number, number, number]>,
+  orientation: Int8Array,
+  list: readonly number[],
+  bounds: Float64Array,
+  piece: number,
+): RayGrid | null {
+  const y0 = bounds[piece * 6 + 1];
+  const z0 = bounds[piece * 6 + 2];
+  const y1 = bounds[piece * 6 + 4];
+  const z1 = bounds[piece * 6 + 5];
+  const scale = Math.max(Math.abs(bounds[piece * 6]), Math.abs(bounds[piece * 6 + 3]), Math.abs(y0), Math.abs(y1), Math.abs(z0), Math.abs(z1), 1e-9);
+  if (!(y1 - y0 > 0) || !(z1 - z0 > 0)) return null;
+  const cellY = (y1 - y0) / RAY_GRID_CELLS;
+  const cellZ = (z1 - z0) / RAY_GRID_CELLS;
+  const corners = new Float64Array(list.length * 9);
+  const range = new Int32Array(list.length * 4);
+  const count = new Int32Array(RAY_GRID_CELLS * RAY_GRID_CELLS + 1);
+  const cellOf = (value: number, low: number, size: number) => Math.min(RAY_GRID_CELLS - 1, Math.max(0, Math.floor((value - low) / size)));
+  for (let k = 0; k < list.length; k += 1) {
+    const index = list[k];
+    const face = faces[index];
+    const order = orientation[index] === 1 ? [face[0], face[1], face[2]] : [face[0], face[2], face[1]];
+    let minY = Infinity, maxY = -Infinity, minZ = Infinity, maxZ = -Infinity;
+    for (let corner = 0; corner < 3; corner += 1) {
+      const [x, y, z] = vertices[order[corner]];
+      corners[k * 9 + corner * 3] = x;
+      corners[k * 9 + corner * 3 + 1] = y;
+      corners[k * 9 + corner * 3 + 2] = z;
+      if (y < minY) minY = y;
+      if (y > maxY) maxY = y;
+      if (z < minZ) minZ = z;
+      if (z > maxZ) maxZ = z;
+    }
+    const iy0 = cellOf(minY, y0, cellY), iy1 = cellOf(maxY, y0, cellY), iz0 = cellOf(minZ, z0, cellZ), iz1 = cellOf(maxZ, z0, cellZ);
+    range.set([iy0, iy1, iz0, iz1], k * 4);
+    for (let iy = iy0; iy <= iy1; iy += 1) for (let iz = iz0; iz <= iz1; iz += 1) count[iy * RAY_GRID_CELLS + iz + 1] += 1;
+  }
+  for (let cell = 1; cell < count.length; cell += 1) count[cell] += count[cell - 1];
+  const start = count.slice();
+  const items = new Int32Array(count[count.length - 1]);
+  for (let k = 0; k < list.length; k += 1) {
+    for (let iy = range[k * 4]; iy <= range[k * 4 + 1]; iy += 1) {
+      for (let iz = range[k * 4 + 2]; iz <= range[k * 4 + 3]; iz += 1) items[count[iy * RAY_GRID_CELLS + iz]++] = k;
+    }
+  }
+  return { y0, z0, y1, z1, cellY, cellZ, tolerance: 1e-7 * scale, start, items, corners };
+}
+
+/** The winding number of the shell round `point` by a ray along +x, or null where the ray grazes and the solid angles must decide. */
+function rayGridWinding(grid: RayGrid, point: readonly [number, number, number]): number | null {
+  const [px, py, pz] = point;
+  const { tolerance } = grid;
+  if (py < grid.y0 - tolerance || py > grid.y1 + tolerance || pz < grid.z0 - tolerance || pz > grid.z1 + tolerance) return 0;
+  if (py <= grid.y0 + tolerance || py >= grid.y1 - tolerance || pz <= grid.z0 + tolerance || pz >= grid.z1 - tolerance) return null;
+  const iy = Math.min(RAY_GRID_CELLS - 1, Math.max(0, Math.floor((py - grid.y0) / grid.cellY)));
+  const iz = Math.min(RAY_GRID_CELLS - 1, Math.max(0, Math.floor((pz - grid.z0) / grid.cellZ)));
+  const cell = iy * RAY_GRID_CELLS + iz;
+  const c9 = grid.corners;
+  let winding = 0;
+  for (let item = grid.start[cell]; item < grid.start[cell + 1]; item += 1) {
+    const at = grid.items[item] * 9;
+    const ax = c9[at], ay = c9[at + 1], az = c9[at + 2];
+    const bx = c9[at + 3], by = c9[at + 4], bz = c9[at + 5];
+    const cx = c9[at + 6], cy = c9[at + 7], cz = c9[at + 8];
+    // Twice the area of the face seen along x, signed: the x part of its normal.
+    const area = (by - ay) * (cz - az) - (bz - az) * (cy - ay);
+    const e0 = (by - ay) * (pz - az) - (bz - az) * (py - ay);
+    const e1 = (cy - by) * (pz - bz) - (cz - bz) * (py - by);
+    const e2 = (ay - cy) * (pz - cz) - (az - cz) * (py - cy);
+    const sign = area > 0 ? 1 : area < 0 ? -1 : 0;
+    const l0 = Math.hypot(by - ay, bz - az), l1 = Math.hypot(cy - by, cz - bz), l2 = Math.hypot(ay - cy, az - cz);
+    if (sign === 0) {
+      // A face seen edge on: the ray misses it unless it runs along it, which the edges round it tell.
+      const reach = Math.max(l0, l1, l2);
+      const d0 = l0 > 0 ? Math.abs(e0) / l0 : Math.hypot(py - ay, pz - az);
+      if (reach === 0 ? Math.hypot(py - ay, pz - az) <= tolerance : d0 <= tolerance || (l1 > 0 && Math.abs(e1) / l1 <= tolerance) || (l2 > 0 && Math.abs(e2) / l2 <= tolerance)) {
+        const minY = Math.min(ay, by, cy), maxY = Math.max(ay, by, cy), minZ = Math.min(az, bz, cz), maxZ = Math.max(az, bz, cz);
+        if (py >= minY - tolerance && py <= maxY + tolerance && pz >= minZ - tolerance && pz <= maxZ + tolerance) return null;
+      }
+      continue;
+    }
+    const d0 = (sign * e0) / Math.max(l0, 1e-300);
+    const d1 = (sign * e1) / Math.max(l1, 1e-300);
+    const d2 = (sign * e2) / Math.max(l2, 1e-300);
+    const nearest = Math.min(d0, d1, d2);
+    if (nearest < -tolerance) continue;
+    if (nearest <= tolerance) return null;
+    const x = (e1 * ax + e2 * bx + e0 * cx) / area;
+    if (Math.abs(x - px) <= tolerance) return null;
+    if (x > px) winding += sign;
+  }
+  return winding;
+}
 
 /**
  * Which pieces of a mesh are the walls of a closed cavity: a closed shell that lies inside an odd number of other
@@ -2427,6 +2625,7 @@ function enclosedCavities(
   pieceOf: Int32Array,
   pieceVolume: number[],
   pieceClosed: boolean[],
+  agreesEverywhere: (faceList: readonly number[]) => boolean = () => false,
 ) {
   const pieceCount = pieceVolume.length;
   const cavity = new Array<boolean>(pieceCount).fill(false);
@@ -2466,7 +2665,7 @@ function enclosedCavities(
     return true;
   };
   /** Whether `point` lies inside the closed shell `piece`, by its winding number (solid angles summed). */
-  const inside = (point: readonly [number, number, number], piece: number) => {
+  const insideBySolidAngle = (point: readonly [number, number, number], piece: number) => {
     let sum = 0;
     for (const index of facesOf.get(piece) as number[]) {
       const face = faces[index];
@@ -2482,6 +2681,26 @@ function enclosedCavities(
       sum += 2 * Math.atan2(triple, below);
     }
     return Math.abs(sum / (4 * Math.PI)) > 0.5;
+  };
+  /*
+   * A large orientable shell asked about more than once (a fine outer hull round many small cavities) answers by a ray
+   * along +x instead: its faces in a 64 x 64 grid over (y, z), each face the ray passes through counting +1 or -1 by
+   * which way it faces, which sums to the same winding number. Where the ray grazes an edge or a corner, or the point
+   * lies on a face, the solid angles decide as before (round 35, 12).
+   */
+  const grids = new Map<number, RayGrid | null>();
+  const inside = (point: readonly [number, number, number], piece: number) => {
+    let grid = grids.get(piece);
+    if (grid === undefined) {
+      const list = facesOf.get(piece) as number[];
+      grid = list.length > RAY_GRID_MIN_FACES && agreesEverywhere(list) ? rayGrid(vertices, faces, orientation, list, bounds, piece) : null;
+      grids.set(piece, grid);
+    }
+    if (grid) {
+      const winding = rayGridWinding(grid, point);
+      if (winding !== null) return Math.abs(winding) > 0.5;
+    }
+    return insideBySolidAngle(point, piece);
   };
   for (const piece of shells) {
     // The middle of the piece's first face stands for it: shells that are walls of one solid do not cross.

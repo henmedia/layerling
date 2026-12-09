@@ -65,7 +65,9 @@ export function sectionCapMesh(loops: readonly SectionLoop[]): SectionCapMesh {
     const holeContours = holes.map((hole) => hole.points.map((point) => new THREE.Vector2(point.u, point.v)));
     const faces = THREE.ShapeUtils.triangulateShape(contour, holeContours);
     const base = points.length;
-    points.push(...loop.points, ...holes.flatMap((hole) => hole.points));
+    // Loops, not spreads: a spread of some 125,000 points throws "Maximum call stack size exceeded" in V8 (fine scan meshes).
+    for (const point of loop.points) points.push(point);
+    for (const hole of holes) for (const point of hole.points) points.push(point);
     faces.forEach(([a, b, c]) => triangles.push(base + a, base + b, base + c));
   });
   return { points, triangles };
