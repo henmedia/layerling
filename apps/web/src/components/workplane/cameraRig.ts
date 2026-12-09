@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import type { ThreeState } from "@/components/workplane/ViewportOverlays";
-import { orthographicFramingZoom, perspectiveFramingDistance } from "@/lib/cameraFraming";
+import { orthographicBoxFramingZoom, orthographicFramingZoom, perspectiveBoxFramingDistance, perspectiveFramingDistance, type CameraFramingBasis } from "@/lib/cameraFraming";
 import { orbitOffsetByDrag, poleDirectionKeepingTurn, viewCubeAngles, viewCubeYawNear, viewFaceDirection, type ViewCubeFace } from "@/lib/viewCubeDrag";
 import { cameraTurn, cameraTurnOffset, pivotSlide, pivotSlidePoint, prefersReducedMotion, type CameraTurn } from "@/lib/viewCubeTransition";
 import { readStartView, type DesignView } from "@/lib/designView";
@@ -383,6 +383,20 @@ export function frameObjects(state: CameraRig & Pick<ThreeState, "shapeRecords">
   return bounds;
 }
 
+const ORIGIN = new THREE.Vector3(0, 0, 0);
+
+function cameraBasisForDirection(direction: THREE.Vector3, cameraUp: THREE.Vector3): CameraFramingBasis {
+  const right = new THREE.Vector3();
+  const up = new THREE.Vector3();
+  const forward = new THREE.Vector3();
+  new THREE.Matrix4().lookAt(direction, ORIGIN, cameraUp).extractBasis(right, up, forward);
+  return {
+    right: [right.x, right.y, right.z],
+    up: [up.x, up.y, up.z],
+    forward: [forward.x, forward.y, forward.z],
+  };
+}
+
 /** Zooms to a box from the side the camera looks from now (F). */
 export function frameBounds(state: CameraRig, bounds: THREE.Box3) {
   state.cameraTurn = null;
@@ -409,6 +423,45 @@ export function frameBounds(state: CameraRig, bounds: THREE.Box3) {
   // constrainCamera keeps the orbit target on the plate on every frame, as far out as this
   // part: one parked beyond the plate edge is centred too, as in Tinkercad (#352). The house
   // button takes the allowance back.
+  state.focusReach = bounds.clone();
+  state.controls.target.copy(center);
+  state.camera.lookAt(center);
+  state.camera.updateProjectionMatrix();
+  state.controls.update();
+  state.needsRender = true;
+}
+
+/**
+ * Frames `bounds` against the viewport's real width and height from the camera's current angle (after
+ * finishing any view-cube turn under way), so a wide grid of build plates fills a widescreen monitor
+ * instead of shrinking inside a bounding sphere fitted to the screen's height.
+ */
+export function frameBoundsToView(state: CameraRig, bounds: THREE.Box3) {
+  if (state.cameraTurn) stepCameraTurn(state, Number.POSITIVE_INFINITY);
+  const center = bounds.getCenter(new THREE.Vector3());
+  const size = bounds.getSize(new THREE.Vector3());
+  const halfExtents: [number, number, number] = size.x <= 0 && size.y <= 0 && size.z <= 0
+    ? [0.5, 0.5, 0.5]
+    : [Math.max(0, size.x / 2), Math.max(0, size.y / 2), Math.max(0, size.z / 2)];
+  const canvas = state.renderer.domElement;
+  const aspect = canvas.clientWidth / Math.max(1, canvas.clientHeight);
+  const offset = state.camera.position.clone().sub(state.controls.target);
+  const direction = offset.lengthSq() > 0
+    ? offset.clone().normalize()
+    : CAMERA_HOME.clone().sub(CAMERA_TARGET).normalize();
+  const basis = cameraBasisForDirection(direction, state.camera.up);
+
+  if (state.camera instanceof THREE.OrthographicCamera) {
+    const halfHeight = Math.max(0.001, (state.camera.top - state.camera.bottom) / 2);
+    const zoom = orthographicBoxFramingZoom(halfExtents, basis, halfHeight, aspect);
+    const range = orthographicZoomRange(state.camera);
+    if (zoom) state.camera.zoom = clamp(zoom, range.min, range.max);
+    state.camera.position.copy(center).add(direction.multiplyScalar(clamp(offset.length(), CAMERA_MIN_DISTANCE, CAMERA_MAX_DISTANCE)));
+  } else {
+    const distance = clamp(perspectiveBoxFramingDistance(halfExtents, basis, CAMERA_FOV, aspect), CAMERA_MIN_DISTANCE, CAMERA_MAX_DISTANCE);
+    state.camera.position.copy(center).add(direction.multiplyScalar(distance));
+  }
+
   state.focusReach = bounds.clone();
   state.controls.target.copy(center);
   state.camera.lookAt(center);
