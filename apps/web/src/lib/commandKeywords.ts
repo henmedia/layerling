@@ -72,6 +72,7 @@ export const COMMAND_KEYWORDS: Readonly<Record<string, readonly string[]>> = {
   export: ["export", "save", "download", "print", "stl", "3mf", "step", "speichern", "drucken", "lyl", "drawing", "pdf", "zeichnung", "plan"],
   settings: ["settings", "options", "units", "grid", "einstellungen", "optionen", "einheit", "mm", "zoll"],
   "focus-mode": ["focus mode", "full screen", "fullscreen", "zen", "distraction free", "more room", "small screen", "laptop", "hide header", "hide footer", "fokusmodus", "vollbild", "mehr platz", "kleiner bildschirm", "kopfzeile ausblenden", "fusszeile ausblenden", "fußzeile ausblenden"],
+  "toggle-workplane": ["hide", "show", "toggle", "workplane", "work plane", "build plate", "plate", "grid", "underside", "below", "bottom", "arbeitsebene", "druckplatte", "raster", "gitter", "ausblenden", "einblenden", "unterseite"],
   "look-onto-workplane": ["look at", "normal to", "perpendicular", "square", "top view", "plan view", "face on", "camera", "senkrecht", "draufsicht", "kamera", "ansicht", "arbeitsebene"],
   "interactive-help": ["help", "interactive", "what is this", "explain", "question mark", "hilfe", "interaktiv", "was ist das", "erklaeren", "erklären", "fragezeichen"],
   "user-guide": ["user guide", "full guide", "manual", "handbook", "documentation", "docs", "help", "anleitung", "handbuch", "hilfe", "dokumentation"],

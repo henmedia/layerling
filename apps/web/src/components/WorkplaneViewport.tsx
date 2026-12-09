@@ -4598,6 +4598,13 @@ export function WorkplaneViewport({
     return () => window.removeEventListener("layerling:look-onto-workplane", look);
   }, [lookOntoWorkplane]);
 
+  // The command "Hide workplane" of the command search and of keys of one's own (Discussion #2545): the same switch as the eye over the grid.
+  useEffect(() => {
+    const toggle = () => setWorkplaneLayerHidden((current) => !current);
+    window.addEventListener("layerling:toggle-workplane", toggle);
+    return () => window.removeEventListener("layerling:toggle-workplane", toggle);
+  }, []);
+
   const { saveView, showSavedView } = useDesignViews({
     threeRef, projectIdRef, viewCubeRef, designViewRestoredRef, orthographicView, setOrthographicView, onNotice,
   });
