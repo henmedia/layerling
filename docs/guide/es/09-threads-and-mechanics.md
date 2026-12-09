@@ -126,6 +126,8 @@ Un {{ui:shape.bentTube}} consta de hasta doce tramos: un trozo recto seguido de 
 
 Con un perfil redondo ajustas el {{ui:prop.outerDiameter}}; con uno cuadrado, hexagonal u octogonal, el {{ui:prop.bentTubeAcrossFlats}}. Si el interior tiene el mismo perfil, aparece también el {{ui:prop.innerDiameter}} o el {{ui:prop.bentTubeInnerAcrossFlats}}; escríbelo y el {{ui:prop.bentTubeWall}} se ajusta. {{ui:prop.quality}} va primero, donde el tubo simple tiene sus lados: fija cuántas esquinas tiene un perfil redondo y lo finas que se dividen las curvas. Un tubo curvado con un {{ui:prop.bentTubeBendAngle}} de 0° es un tubo recto, así que así consigues también un tubo cuadrado, hexagonal u octogonal.
 
+El perfil {{ui:bentTube.profileRectangle}} es una ranura plana: su {{ui:prop.height}} y su {{ui:prop.width}} se ajustan por separado. Al principio su ancho queda de través, del lado de la primera curva. El interior puede ser redondo, cuadrado, hexagonal, octogonal o macizo.
+
 ## Recubrimiento
 
 El {{ui:shape.loft}} une un contorno de abajo con otro de arriba, como la solevación de Fusion: un adaptador de manguera de un diámetro a otro, un ventilador cuadrado sobre un conducto redondo, un pie que se va volviendo redondo hacia arriba. Para cada extremo eliges {{ui:prop.loftBottomOutline}} y {{ui:prop.loftTopOutline}}: {{ui:loft.round}}, {{ui:loft.rectangle}} con {{ui:prop.loftBottomCorner}}, o {{ui:loft.polygon}} con su número de vértices, además de la anchura y la longitud de cada extremo y la altura. {{ui:prop.loftOffsetX}} y {{ui:prop.loftOffsetZ}} desplazan de lado el extremo superior para una transición oblicua; el extremo inferior se queda donde está.

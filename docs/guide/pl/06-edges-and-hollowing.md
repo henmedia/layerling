@@ -243,6 +243,8 @@ W części {{ui:mold.mix}} okno podaje, co przygotować do zalewania, cokolwiek 
 
 Gdy okno jest otwarte, bryła jest przezroczysta, z kanałem w środku i znacznikiem na każdym końcu. Okno podaje długość kanału, jego najciaśniejszy łuk i najcieńszą ściankę, na czerwono, gdy łuk albo ścianka musiały być mniejsze niż żądane. Pomaga wtedy mniejsza wartość {{ui:cable.minBend}} albo inne wejście lub wyjście. {{ui:cable.pickAgain}} przenosi koniec. {{ui:cable.apply}} wycina kanał: staje się {{ui:shape.bentTube}} jako otwór, zgrupowaną z bryłą, więc bryła zostaje dokładna, a po rozgrupowaniu rurę można jeszcze zmienić. Wygięta rura ma najwyżej jedenaście łuków. Droga, która potrzebuje więcej, prosi o inne wejście albo wyjście. Dopóki panel jest otwarty, droga jest wyszukiwana ponownie po przesunięciu otworu; po {{ui:cable.apply}} rura pozostaje bez zmian. Aby ominęła otwór przesunięty później, usuń kanał i utwórz go ponownie.
 
+{{ui:cable.shape}} określa przekrój: {{ui:cable.shapeRound}}, {{ui:cable.shapeSquare}} z jego {{ui:cable.side}} albo {{ui:cable.shapeSlot}}, płaski prostokąt na taśmę, pasek lub sznurek, z {{ui:cable.thickness}} i {{ui:cable.slotWidth}}. Szczelina leży płasko przy wejściu; {{ui:cable.upright}} stawia ją pionowo. {{ui:cable.level}} przesuwa wyjście w górę lub w dół jego ściany na wysokość wejścia, więc kanał przez ścianę wychodzi poziomo. Kilka otworów w rzędzie: zrób jeden, rozgrupuj, powtórz rurkę przez {{ui:editor.tool.array}} i znów użyj {{ui:editor.tool.group}} z bryłą.
+
 ## Odsuwanie brył
 
 Każdą ścianę bryły można przesunąć o tę samą odległość na zewnątrz lub do środka. Tego potrzebuje pasowanie, pokrywka lub połączenie zatrzaskowe: luz 0,1-0,3 mm dookoła, podczas gdy detale zostają na miejscu, czego skalowanie nie daje.

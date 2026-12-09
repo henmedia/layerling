@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { cableChannelShapeFields, cableGrid, findCableChannel, normalizeCableOptions, sampleDistance, type CableChannelPath, type Vec3 } from "@/lib/cableChannel";
+import { cableChannelShapeFields, cableGrid, findCableChannel, levelCableEnd, normalizeCableOptions, sampleDistance, type CableChannelPath, type Vec3 } from "@/lib/cableChannel";
 import { meshForShape } from "@/lib/editorMeshCore";
 import { makeShapeFromAsset, toolbarShapeAssets } from "@/lib/shapeCatalog";
 import { canonicalizeShape } from "@/lib/workplaneShapes";
@@ -15,9 +15,9 @@ function boxTriangles(x: number, y: number, z: number, width: number, height: nu
 const close = (a: Vec3, b: Vec3, tolerance: number) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]) <= tolerance;
 
 /** The channel's tube as Layerling draws it: its mesh from the shape fields, in the world. */
-function tubeMesh(path: CableChannelPath, diameter: number) {
+function tubeMesh(path: CableChannelPath) {
   const asset = toolbarShapeAssets.find((entry) => entry.kind === "bentTube")!;
-  const shape = canonicalizeShape({ ...makeShapeFromAsset(asset, { x: 0, z: 0 }), ...cableChannelShapeFields(path, diameter) } as WorkplaneShape);
+  const shape = canonicalizeShape({ ...makeShapeFromAsset(asset, { x: 0, z: 0 }), ...cableChannelShapeFields(path) } as WorkplaneShape);
   return meshForShape(shape).vertices as Vec3[];
 }
 
@@ -69,7 +69,7 @@ describe("finding a cable channel", () => {
     const result = findCableChannel(box, entry, exit, { diameter: 6, minBend: 18 });
     expect(result.ok).toBe(true);
     if (!result.ok) return;
-    const vertices = tubeMesh(result, 6);
+    const vertices = tubeMesh(result);
     // Every vertex of the tube Layerling draws lies on its wall, 3 mm from the centre line the search found.
     const line = result.centreLine;
     const toLine = (p: Vec3) => {
@@ -176,7 +176,95 @@ describe("finding a cable channel", () => {
   });
 
   it("keeps its settings in range", () => {
-    expect(normalizeCableOptions({ diameter: 0.2, minBend: 0, minWall: 99 })).toEqual({ diameter: 1, minBend: 0.6, minWall: 10 });
-    expect(normalizeCableOptions({})).toEqual({ diameter: 5, minBend: 25, minWall: 1.5 });
+    const shaped = { shape: "round", width: 12, upright: false, level: false };
+    expect(normalizeCableOptions({ diameter: 0.2, minBend: 0, minWall: 99 })).toEqual({ diameter: 1, ...shaped, minBend: 0.6, minWall: 10 });
+    expect(normalizeCableOptions({})).toEqual({ diameter: 5, ...shaped, minBend: 25, minWall: 1.5 });
+    // An unknown shape is round; a slot's width stays in range, and its bend must clear its corners.
+    expect(normalizeCableOptions({ shape: "star" as never }).shape).toBe("round");
+    const slot = normalizeCableOptions({ shape: "slot", diameter: 2, width: 99, minBend: 1 });
+    expect(slot.width).toBe(60);
+    expect(slot.minBend).toBeGreaterThan(Math.hypot(2, 60) / 2);
+  });
+});
+
+describe("the channel's cross-section (Discussion #2525)", () => {
+  // A plate 12 mm thick, 80 wide and 60 deep: a flat ribbon slot fits through it lying flat, a round channel as wide does not.
+  const plate = boxTriangles(0, 0, 0, 80, 12, 60);
+  const entry = { point: [-40, 6, 0] as Vec3, normal: [-1, 0, 0] as Vec3 };
+  const exit = { point: [40, 6, 0] as Vec3, normal: [1, 0, 0] as Vec3 };
+
+  /** The tube's vertices in the world, and how far each lies from the plate's top and bottom. */
+  const heights = (path: CableChannelPath) => tubeMesh(path).map((vertex) => vertex[1]);
+
+  it("cuts a flat slot through a thin plate, lying flat, as wide as asked", () => {
+    const result = findCableChannel(plate, entry, exit, { shape: "slot", diameter: 3, width: 20 });
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    expect(result.profile).toEqual({ profile: "rectangle", size: 3, width: 20 });
+    expect(result.thin).toBe(false);
+    expect(result.segments).toHaveLength(1);
+    const fields = cableChannelShapeFields(result);
+    expect(fields.bentTubeProfile).toBe("rectangle");
+    expect(fields.bentTubeProfileWidth).toBe(20);
+    // Lying flat: the slot is 3 mm high in the middle of the plate and 20 mm across it.
+    const ys = heights(result);
+    expect(Math.max(...ys) - Math.min(...ys)).toBeCloseTo(3, 1);
+    const zs = tubeMesh(result).map((vertex) => vertex[2]);
+    expect(Math.max(...zs) - Math.min(...zs)).toBeCloseTo(20, 1);
+    // A round channel 20 mm across finds no room in 12 mm.
+    expect(findCableChannel(plate, entry, exit, { diameter: 20 }).ok).toBe(false);
+  });
+
+  it("stands the slot upright when asked, and reports the thin wall when it no longer fits", () => {
+    const block = boxTriangles(0, 0, 0, 80, 40, 60);
+    const upright = findCableChannel(block, { point: [-40, 20, 0], normal: [-1, 0, 0] }, { point: [40, 20, 0], normal: [1, 0, 0] }, { shape: "slot", diameter: 3, width: 20, upright: true });
+    expect(upright.ok).toBe(true);
+    if (!upright.ok) return;
+    const ys = heights(upright);
+    expect(Math.max(...ys) - Math.min(...ys)).toBeCloseTo(20, 1);
+    // Upright through the thin plate it would break out of the top and the bottom: no way that keeps the wall.
+    const through = findCableChannel(plate, entry, exit, { shape: "slot", diameter: 3, width: 20, upright: true });
+    expect(!through.ok || through.thin).toBe(true);
+  });
+
+  it("makes a square channel that keeps its wall at the corners", () => {
+    const block = boxTriangles(0, 0, 0, 80, 40, 40);
+    const result = findCableChannel(block, { point: [-40, 12, 0], normal: [-1, 0, 0] }, { point: [20, 40, 0], normal: [0, 1, 0] }, { shape: "square", diameter: 6, minBend: 20 });
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    expect(result.profile.profile).toBe("square");
+    expect(result.thin).toBe(false);
+    expect(result.minWall).toBeGreaterThanOrEqual(1.4);
+    expect(result.segments.length).toBeGreaterThan(1);
+  });
+});
+
+describe("an exit at the entry's height (Discussion #2525)", () => {
+  const box = boxTriangles(0, 0, 0, 80, 40, 40);
+
+  it("moves the exit up or down its face to the entry's height", () => {
+    const entry = { point: [-40, 12, 5] as Vec3, normal: [-1, 0, 0] as Vec3 };
+    const level = levelCableEnd(box, entry, { point: [40, 30, -6], normal: [1, 0, 0] });
+    expect(level.point[0]).toBeCloseTo(40, 6);
+    expect(level.point[1]).toBeCloseTo(12, 6);
+    expect(level.point[2]).toBeCloseTo(-6, 6);
+    expect(level.normal[0]).toBeCloseTo(1, 6);
+    // Through the body it now runs level all the way: sideways only, never up or down.
+    const result = findCableChannel(box, entry, level, { diameter: 5 });
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    expect(result.exit.point[1]).toBeCloseTo(12, 6);
+    for (const point of result.centreLine) expect(Math.abs(point[1] - 12)).toBeLessThan(0.05);
+  });
+
+  it("leaves an exit on the top where it is", () => {
+    const exit = { point: [10, 40, 3] as Vec3, normal: [0, 1, 0] as Vec3 };
+    expect(levelCableEnd(box, { point: [-40, 12, 0], normal: [-1, 0, 0] }, exit)).toBe(exit);
+  });
+
+  it("stays on the face when the entry's height is above it", () => {
+    const level = levelCableEnd(box, { point: [-40, 90, 0], normal: [-1, 0, 0] }, { point: [40, 20, 0], normal: [1, 0, 0] });
+    expect(level.point[0]).toBeCloseTo(40, 6);
+    expect(level.point[1]).toBeCloseTo(40, 6);
   });
 });

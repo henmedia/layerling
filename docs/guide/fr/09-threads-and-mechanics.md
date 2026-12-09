@@ -126,6 +126,8 @@ Un {{ui:shape.bentTube}} comprend jusqu'à douze sections : une pièce droite s
 
 Pour un profil rond, tu règles le {{ui:prop.outerDiameter}} ; pour un profil carré, hexagonal ou octogonal, la {{ui:prop.bentTubeAcrossFlats}}. Si l'intérieur a le même profil, le {{ui:prop.innerDiameter}} ou la {{ui:prop.bentTubeInnerAcrossFlats}} s'affiche aussi ; saisis-le et l'{{ui:prop.bentTubeWall}} suit. {{ui:prop.quality}} vient en premier, là où le tube simple a ses côtés : elle fixe le nombre de coins d'un profil rond et la finesse des coudes. Un tube coudé dont l'{{ui:prop.bentTubeBendAngle}} vaut 0° est un tube droit : c'est aussi ainsi que tu obtiens un tube carré, hexagonal ou octogonal.
 
+Le profil {{ui:bentTube.profileRectangle}} est une fente plate : sa {{ui:prop.height}} et sa {{ui:prop.width}} se règlent séparément. Au départ, sa largeur est en travers, du côté du premier coude. L'intérieur peut être rond, carré, hexagonal, octogonal ou plein.
+
 ## Lissage
 
 Le {{ui:shape.loft}} joint un contour en bas à un autre en haut, comme un loft dans Fusion : un adaptateur de tuyau d'un diamètre à un autre, un ventilateur carré sur un conduit rond, un support qui tourne vers le haut. Pour chaque extrémité, vous choisissez {{ui:prop.loftBottomOutline}} et {{ui:prop.loftTopOutline}} : {{ui:loft.round}}, {{ui:loft.rectangle}} avec {{ui:prop.loftBottomCorner}}, ou {{ui:loft.polygon}} avec son nombre de coins, plus la largeur et la longueur de chaque extrémité et la hauteur. {{ui:prop.loftOffsetX}} et {{ui:prop.loftOffsetZ}} déplacent l'extrémité supérieure latéralement pour une transition inclinée ; l'extrémité inférieure reste là où elle est.

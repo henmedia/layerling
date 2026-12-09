@@ -3,7 +3,7 @@ import { act, createElement } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { CableChannelPanel, type CableChannelPanelResult } from "@/components/workplane/CableChannelPanel";
-import { CABLE_DEFAULTS } from "@/lib/cableChannel";
+import { CABLE_DEFAULTS, type CableChannelOptions } from "@/lib/cableChannel";
 import { setLanguage } from "@/lib/i18n";
 import { DEFAULT_WORKPLANE_WORKSPACE } from "@/lib/workplaneSettings";
 
@@ -23,15 +23,16 @@ afterEach(() => {
   root = null;
 });
 
-function mount(props: { entrySet?: boolean; exitSet?: boolean; picking?: "entry" | "exit" | null; result?: CableChannelPanelResult }) {
+function mount(props: { entrySet?: boolean; exitSet?: boolean; picking?: "entry" | "exit" | null; result?: CableChannelPanelResult; settings?: Partial<CableChannelOptions> }) {
   const calls: string[] = [];
+  const changes: Array<Partial<CableChannelOptions>> = [];
   container = document.createElement("div");
   document.body.appendChild(container);
   root = createRoot(container);
   act(() => {
     root!.render(createElement(CableChannelPanel, {
       targetName: "Deer",
-      settings: CABLE_DEFAULTS,
+      settings: { ...CABLE_DEFAULTS, ...props.settings },
       entrySet: props.entrySet ?? false,
       exitSet: props.exitSet ?? false,
       picking: props.picking ?? null,
@@ -39,13 +40,16 @@ function mount(props: { entrySet?: boolean; exitSet?: boolean; picking?: "entry"
       workspace: DEFAULT_WORKPLANE_WORKSPACE,
       busy: false,
       error: null,
-      onChange: () => calls.push("change"),
+      onChange: (patch) => {
+        calls.push("change");
+        changes.push(patch);
+      },
       onPick: (end) => calls.push(`pick:${end}`),
       onApply: () => calls.push("apply"),
       onCancel: () => calls.push("cancel"),
     }));
   });
-  return { panel: container, calls };
+  return { panel: container, calls, changes };
 }
 
 const text = (panel: HTMLElement) => panel.textContent ?? "";
@@ -95,5 +99,33 @@ describe("the cable channel's panel", () => {
     const { panel } = mount({ entrySet: true, exitSet: true, result: { state: "error", message: "No way found that keeps the wall." } });
     expect(panel.querySelector("[role=alert]")!.textContent).toBe("No way found that keeps the wall.");
     expect(applyButton(panel).disabled).toBe(true);
+  });
+
+  it("offers round, square and a slot, with the sizes each needs (Discussion #2525)", () => {
+    const { panel, changes } = mount({ entrySet: true, exitSet: true });
+    const shapes = [...panel.querySelectorAll<HTMLButtonElement>("[role=radio]")];
+    expect(shapes.map((button) => button.textContent)).toEqual(["Round", "Square", "Slot"]);
+    expect(shapes[0].getAttribute("aria-checked")).toBe("true");
+    // Round: a diameter and no slot settings; coming out level can be asked for with every shape.
+    expect(text(panel)).toContain("Diameter");
+    expect(text(panel)).not.toContain("Slot width");
+    expect(panel.querySelector("[data-testid=cable-level]")).not.toBeNull();
+    act(() => shapes[2].click());
+    act(() => panel.querySelector<HTMLInputElement>("[data-testid=cable-level]")!.click());
+    expect(changes).toEqual([{ shape: "slot" }, { level: true }]);
+  });
+
+  it("asks a slot for its thickness, its width and whether it stands upright", () => {
+    const { panel, changes } = mount({ entrySet: true, exitSet: true, settings: { shape: "slot" } });
+    for (const label of ["Thickness", "Slot width", "Stand the slot upright", "Exit at the entry's height"]) expect(text(panel)).toContain(label);
+    expect(text(panel)).not.toContain("Diameter");
+    act(() => panel.querySelector<HTMLInputElement>("[data-testid=cable-upright]")!.click());
+    expect(changes).toEqual([{ upright: true }]);
+    act(() => root!.unmount());
+    root = null;
+    container?.remove();
+    const square = mount({ settings: { shape: "square" } }).panel;
+    expect(text(square)).toContain("Side");
+    expect(text(square)).not.toContain("Slot width");
   });
 });

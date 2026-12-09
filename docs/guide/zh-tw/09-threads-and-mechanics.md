@@ -126,6 +126,8 @@ G 規格是符合 ISO 228-1 的平行惠氏管螺紋，常見於水、瓦斯、�
 
 圓形截面設定{{ui:prop.outerDiameter}}，方形、六邊形或八邊形截面設定{{ui:prop.bentTubeAcrossFlats}}。內部截面相同時，還會顯示{{ui:prop.innerDiameter}}或{{ui:prop.bentTubeInnerAcrossFlats}}；輸入它，{{ui:prop.bentTubeWall}}會隨之調整。{{ui:prop.quality}}排在最前，位於普通管子顯示邊數的位置：它決定圓形截面有幾個角，以及彎曲部分分得多細。{{ui:prop.bentTubeBendAngle}}為 0° 的彎管就是直管，因此也可以用它做出方管、六角管或八角管。
 
+{{ui:bentTube.profileRectangle}} 截面是扁平的槽：{{ui:prop.height}} 和 {{ui:prop.width}} 分別設定。起點處寬度橫放，位於第一個彎的一側。內部可以是圓形、方形、六邊形、八邊形或實心。
+
 ## 放樣
 
 {{ui:shape.loft}} 把底部的一個輪廓接到頂部的另一個輪廓，就像 Fusion 的放樣：從一種直徑接到另一種直徑的軟管接頭、把方形風扇接到圓管上、向上逐漸變圓的支架。每一端你選擇 {{ui:prop.loftBottomOutline}} 與 {{ui:prop.loftTopOutline}}：{{ui:loft.round}}、帶 {{ui:prop.loftBottomCorner}} 的 {{ui:loft.rectangle}}，或帶角數的 {{ui:loft.polygon}}，再加上每一端的寬度、長度與高度。{{ui:prop.loftOffsetX}} 與 {{ui:prop.loftOffsetZ}} 把頂端向側面移動，做出傾斜過渡；底端留在原處。

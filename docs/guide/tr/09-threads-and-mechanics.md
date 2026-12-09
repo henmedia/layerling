@@ -126,6 +126,8 @@ Bir {{ui:shape.bentTube}} en fazla on iki bölümden oluşur: düz bir parça ve
 
 Yuvarlak bir profil için {{ui:prop.outerDiameter}}, kare, altıgen veya sekizgen bir profil için ise {{ui:prop.bentTubeAcrossFlats}} değerini belirlersiniz. İç kısım da aynı profile sahipse {{ui:prop.innerDiameter}} veya {{ui:prop.bentTubeInnerAcrossFlats}} da görünür; bunu yazdığınızda {{ui:prop.bentTubeWall}} otomatik olarak buna göre hesaplanır. Düz boruda kenar sayısının bulunduğu yerde ilk olarak {{ui:prop.quality}} yer alır: yuvarlak bir profilin kaç köşeye sahip olacağını ve bükümlerin ne kadar ince bölüneceğini belirler. {{ui:prop.bentTubeBendAngle}} değeri 0° olan bir bükülmüş boru düz borudur; yani kare, altıgen veya sekizgen bir boruyu da bu şekilde elde edersiniz.
 
+{{ui:bentTube.profileRectangle}} profili düz bir yarıktır: {{ui:prop.height}} ve {{ui:prop.width}} ayrı ayrı ayarlanır. Başta genişliği enine, ilk bükümün tarafında durur. İçi yuvarlak, kare, altıgen, sekizgen veya dolu olabilir.
+
 ## Geçiş (loft)
 
 {{ui:shape.loft}}, Fusion'daki loft gibi alttaki bir dış hattı üstteki başka bir dış hatla birleştirir: bir çaptan diğerine geçen bir hortum adaptörü, yuvarlak bir kanala oturan kare bir fan, tepeye doğru yuvarlaklaşan bir ayak. Her iki uç için {{ui:prop.loftBottomOutline}} ve {{ui:prop.loftTopOutline}} seçersiniz: {{ui:loft.round}}, {{ui:prop.loftBottomCorner}} ile {{ui:loft.rectangle}} veya köşe sayısıyla {{ui:loft.polygon}}; ayrıca her iki ucun genişliği ve uzunluğu ile yükseklik ayarlanır. {{ui:prop.loftOffsetX}} ve {{ui:prop.loftOffsetZ}}, eğik bir geçiş için üst ucu yana doğru kaydırır; alt uç olduğu yerde kalır.

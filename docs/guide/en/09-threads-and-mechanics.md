@@ -126,6 +126,8 @@ A {{ui:shape.bentTube}} consists of up to twelve sections: a straight piece foll
 
 For a round profile you set the {{ui:prop.outerDiameter}}, for a square, hexagonal or octagonal one the {{ui:prop.bentTubeAcrossFlats}}. If the inside has the same profile, the {{ui:prop.innerDiameter}} or the {{ui:prop.bentTubeInnerAcrossFlats}} shows as well; type it and the {{ui:prop.bentTubeWall}} follows. {{ui:prop.quality}} comes first, where the plain tube has its sides: it sets how many corners a round profile has and how finely the bends are divided. A bent tube whose {{ui:prop.bentTubeBendAngle}} is 0° is a straight tube, so this is also how you get a square, hexagonal or octagonal tube.
 
+The {{ui:bentTube.profileRectangle}} profile is a flat slot: its {{ui:prop.height}} and its {{ui:prop.width}} are set apart. At the start its width lies across, on the side of the first bend. The inside can be round, square, hexagonal or octagonal, or solid.
+
 ## Loft
 
 The {{ui:shape.loft}} joins one outline at the bottom to another at the top, like a loft in Fusion: a hose adapter from one diameter to another, a square fan onto a round duct, a stand that turns round towards the top. For each end you pick {{ui:prop.loftBottomOutline}} and {{ui:prop.loftTopOutline}}: {{ui:loft.round}}, {{ui:loft.rectangle}} with {{ui:prop.loftBottomCorner}}, or {{ui:loft.polygon}} with its number of corners, plus the width and length of each end and the height. {{ui:prop.loftOffsetX}} and {{ui:prop.loftOffsetZ}} move the top end sideways for a slanted transition; the bottom end stays where it is.

@@ -126,6 +126,8 @@ Pod {{ui:prop.springForm}} postane vzmet ploščata ({{ui:spring.flat}}): trak, 
 
 Pri okroglem profilu nastaviš {{ui:prop.outerDiameter}}, pri kvadratnem, šesterokotnem ali osmerokotnem {{ui:prop.bentTubeAcrossFlats}}. Če ima notranjost enak profil, se prikaže tudi {{ui:prop.innerDiameter}} ali {{ui:prop.bentTubeInnerAcrossFlats}}; vpiši ga in {{ui:prop.bentTubeWall}} mu sledi. {{ui:prop.quality}} je na vrhu, kjer ima navadna cev stranice: določa, koliko oglišč ima okrogel profil in kako fino so razdeljeni zavoji. Ukrivljena cev z vrednostjo {{ui:prop.bentTubeBendAngle}} 0° je ravna cev, tako dobiš tudi kvadratno, šesterokotno ali osmerokotno cev.
 
+Profil {{ui:bentTube.profileRectangle}} je ploščata reža: {{ui:prop.height}} in {{ui:prop.width}} se nastavita posebej. Na začetku širina leži počez, na strani prvega upogiba. Znotraj je lahko okrogel, kvadraten, šestkoten, osemkoten ali poln.
+
 ## Prehod
 
 {{ui:shape.loft}} poveže obris spodaj z drugim zgoraj, kot loft v Fusionu: adapter za cev z enega premera na drugega, kvadraten ventilator na okroglo cev, podstavek, ki zgoraj postane okrogel. Za oba konca izbereš {{ui:prop.loftBottomOutline}} in {{ui:prop.loftTopOutline}}: {{ui:loft.round}}, {{ui:loft.rectangle}} z {{ui:prop.loftBottomCorner}} ali {{ui:loft.polygon}} z njegovim številom oglišč, poleg tega širino in dolžino vsakega konca ter višino. Z {{ui:prop.loftOffsetX}} in {{ui:prop.loftOffsetZ}} zgornji konec sedi stransko premaknjen, za poševen prehod; spodnji konec pri tem ostane.

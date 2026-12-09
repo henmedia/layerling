@@ -106,6 +106,8 @@ describe("bent tube: exact body", () => {
     ["a square tube, rolled", { bentTubeProfile: "square", bentTubeInnerProfile: "square", bentTubeSize: 12, bentTubeWall: 2, bentTubeSegments: [s(25, 90, 15, 30), s(25, 45, 15, 45), s(10, 0, 15)] }],
     ["a hexagon bar bent back on itself", { bentTubeProfile: "hexagon", bentTubeInnerProfile: "none", bentTubeSegments: [s(5, 180, 8), s(5, 0, 8)] }],
     ["an octagon outside, round inside, bend first", { bentTubeProfile: "octagon", bentTubeInnerProfile: "round", bentTubeSize: 14, bentTubeWall: 2, bentTubeSegments: [s(0, 120, 20, 0), s(20, 0, 20)] }],
+    // A flat slot for a ribbon (Discussion #2525), bent across its flat side and then rolled on its edge.
+    ["a rectangle with a round opening, rolled", { bentTubeProfile: "rectangle", bentTubeInnerProfile: "round", bentTubeSize: 4, bentTubeProfileWidth: 16, bentTubeWall: 0.8, bentTubeSegments: [s(15, 90, 12, 90), s(10, 60, 15), s(10, 0, 15)] }],
     ["a round tube with a square opening", { bentTubeProfile: "round", bentTubeInnerProfile: "square", bentTubeSize: 16, bentTubeWall: 2, bentTubeSegments: [s(15, 60, 25), s(15, 0, 25)] }],
     // A 180 degree bend ends in the plane it starts in: its far end is no joint, whether it comes first or last.
     ["a hexagon tube ending in a 180 degree bend", { bentTubeProfile: "hexagon", bentTubeInnerProfile: "octagon", bentTubeSize: 30, bentTubeWall: 4.5, bentTubeSegments: [s(0, 90, 52.26), s(15, 180, 26.13, 37)] }],
@@ -126,7 +128,10 @@ describe("bent tube: exact body", () => {
     const outerRadius = settings.bentTubeProfile === "round" ? settings.bentTubeSize / 2 : (settings.bentTubeSize / 2) / Math.cos(Math.PI / (settings.bentTubeProfile === "square" ? 4 : settings.bentTubeProfile === "hexagon" ? 6 : 8));
     const loops = (cadModifierProfileForShape(source) as CadModifierProfilePart).loops;
     expect(loops.length).toBe(settings.bentTubeInnerProfile === "none" ? 1 : 2);
-    const outerArea = sectionArea(settings.bentTubeProfile, outerRadius, settings.bentTubeQuality);
+    // A rectangle is its height times its width; the regular profiles follow from their corner circle.
+    const outerArea = settings.bentTubeProfile === "rectangle"
+      ? settings.bentTubeSize * (settings.bentTubeProfileWidth ?? settings.bentTubeSize)
+      : sectionArea(settings.bentTubeProfile, outerRadius, settings.bentTubeQuality);
     const innerRadius = bentTubeProfileRadii(bentTubeSettings(source)).inner;
     const innerArea = settings.bentTubeInnerProfile === "none" || innerRadius === null ? 0 : sectionArea(settings.bentTubeInnerProfile, innerRadius, settings.bentTubeQuality);
     const volume = cad.getVolume(solid);

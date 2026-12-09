@@ -126,6 +126,8 @@ summary: براغي وصواميل وثقوب ملولبة تتطابق معًا
 
 للمقطع الدائري تضبط {{ui:prop.outerDiameter}}، وللمقطع المربع أو السداسي أو الثماني {{ui:prop.bentTubeAcrossFlats}}. إذا كان للداخل المقطع نفسه، يظهر أيضًا {{ui:prop.innerDiameter}} أو {{ui:prop.bentTubeInnerAcrossFlats}}؛ اكتبه فيتبعه {{ui:prop.bentTubeWall}}. يأتي {{ui:prop.quality}} أولًا، في مكان عدد الأضلاع في الأنبوب العادي: يحدد عدد زوايا المقطع الدائري ومدى دقة تقسيم الانحناءات. الأنبوب المنحني الذي {{ui:prop.bentTubeBendAngle}} فيه 0° هو أنبوب مستقيم، وهكذا تحصل أيضًا على أنبوب مربع أو سداسي أو ثماني.
 
+المقطع {{ui:bentTube.profileRectangle}} شق مسطح: يُضبط {{ui:prop.height}} و{{ui:prop.width}} كلٌّ على حدة. في البداية يكون العرض بالعرض، في جهة الانحناء الأول. ويمكن أن يكون الداخل دائريًا أو مربعًا أو سداسيًا أو ثمانيًا أو مصمتًا.
+
 ## الانتقال
 
 {{ui:shape.loft}} يصل حدًا خارجيًا في الأسفل بآخر في الأعلى، مثل Loft في Fusion: وصلة خرطوم من قطر إلى آخر، أو مروحة مربعة على مجرى هواء دائري، أو حامل يتحول إلى شكل مستدير نحو الأعلى. ولكل طرف تختار {{ui:prop.loftBottomOutline}} و{{ui:prop.loftTopOutline}}: {{ui:loft.round}}، أو {{ui:loft.rectangle}} مع {{ui:prop.loftBottomCorner}}، أو {{ui:loft.polygon}} مع عدد زواياه، بالإضافة إلى عرض كل طرف وطوله والارتفاع. و{{ui:prop.loftOffsetX}} و{{ui:prop.loftOffsetZ}} يزيحان الطرف العلوي جانبيًا لانتقال مائل؛ ويبقى الطرف السفلي في مكانه.

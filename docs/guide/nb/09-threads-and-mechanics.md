@@ -126,6 +126,8 @@ Et {{ui:shape.bentTube}} består av opptil tolv segmenter: et rett stykke etterf
 
 For en rund profil stiller du inn {{ui:prop.outerDiameter}}, for en kvadratisk, sekskantet eller åttekantet profil {{ui:prop.bentTubeAcrossFlats}}. Hvis innsiden har samme profil, vises også {{ui:prop.innerDiameter}} eller {{ui:prop.bentTubeInnerAcrossFlats}}; skriver du den inn, følger {{ui:prop.bentTubeWall}} etter. {{ui:prop.quality}} kommer først, der det rette røret har sidene sine: den bestemmer hvor mange kanter en rund profil har og hvor fint bøyene deles inn. Et bøyd rør der {{ui:prop.bentTubeBendAngle}} er 0° blir et rett rør, så det er også slik du kan lage et kvadratisk, sekskantet eller åttekantet rør.
 
+Profilen {{ui:bentTube.profileRectangle}} er en flat spalte: {{ui:prop.height}} og {{ui:prop.width}} stilles inn hver for seg. I starten ligger bredden på tvers, på siden av den første bøyen. Innvendig kan den være rund, firkantet, sekskantet, åttekantet eller massiv.
+
 ## Loft
 
 Formen {{ui:shape.loft}} forbinder ett omriss i bunnen med et annet i toppen, som et loft i Fusion: en slangeovergang fra én diameter til en annen, en firkantet vifte til en rund kanal, eller en fot som går over til å bli rund øverst. For hver ende velger du {{ui:prop.loftBottomOutline}} og {{ui:prop.loftTopOutline}}: {{ui:loft.round}}, {{ui:loft.rectangle}} med {{ui:prop.loftBottomCorner}}, eller {{ui:loft.polygon}} med sitt antall hjørner, i tillegg til bredden og lengden på hver ende og høyden. {{ui:prop.loftOffsetX}} og {{ui:prop.loftOffsetZ}} flytter toppenden sidelengs for en skrå overgang; bunnenden blir stående der den er.

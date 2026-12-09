@@ -62,8 +62,8 @@ export type ShapeKind =
 export type PortProfile = "rounded" | "hdmi" | "miniHdmi" | "microHdmi" | "displayPort" | "miniDisplayPort" | "xt60" | "xt30" | "mt60" | "dsub9";
 
 /** Cross-section of a bent tube; the inner one may also be "none" for a solid tube. */
-export type BentTubeProfile = "round" | "square" | "hexagon" | "octagon";
-export type BentTubeInnerProfile = BentTubeProfile | "none";
+export type BentTubeProfile = "round" | "square" | "hexagon" | "octagon" | "rectangle";
+export type BentTubeInnerProfile = Exclude<BentTubeProfile, "rectangle"> | "none";
 
 /**
  * One link of a bent tube: a straight run of `length`, then a circular bend of
@@ -674,6 +674,8 @@ export type ShapeCustomization = {
   bentTubeProfile?: BentTubeProfile;
   bentTubeInnerProfile?: BentTubeInnerProfile;
   bentTubeSize?: number;
+  /** The rectangle profile's width in mm; its height is bentTubeSize. */
+  bentTubeProfileWidth?: number;
   bentTubeWall?: number;
   bentTubeQuality?: number;
   text?: string;
@@ -1989,6 +1991,8 @@ export type WorkplaneShape = {
   bentTubeProfile?: BentTubeProfile;
   bentTubeInnerProfile?: BentTubeInnerProfile;
   bentTubeSize?: number;
+  /** The rectangle profile's width in mm; its height is bentTubeSize. */
+  bentTubeProfileWidth?: number;
   bentTubeWall?: number;
   bentTubeQuality?: number;
   bentTubeSegments?: BentTubeSegment[];

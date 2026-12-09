@@ -126,6 +126,8 @@ V nabídce {{ui:prop.springForm}} se z pružiny stane plochá pružina ({{ui:spr
 
 U kulatého profilu nastavuješ {{ui:prop.outerDiameter}}, u čtvercového, šestihranného nebo osmihranného {{ui:prop.bentTubeAcrossFlats}}. Má-li vnitřek stejný profil, zobrazí se také {{ui:prop.innerDiameter}} nebo {{ui:prop.bentTubeInnerAcrossFlats}}; když ho zadáš, {{ui:prop.bentTubeWall}} se přizpůsobí. {{ui:prop.quality}} je nahoře, kde má obyčejná trubka strany: určuje, kolik rohů má kulatý profil a jak jemně jsou rozdělené ohyby. Ohnutá trubka s hodnotou {{ui:prop.bentTubeBendAngle}} 0° je rovná trubka, takže tak získáš i čtyřhrannou, šestihrannou nebo osmihrannou trubku.
 
+Profil {{ui:bentTube.profileRectangle}} je plochá štěrbina: {{ui:prop.height}} a {{ui:prop.width}} se nastavují zvlášť. Na začátku leží šířka napříč, na straně prvního ohybu. Uvnitř může být kulatý, čtvercový, šestiúhelníkový, osmiúhelníkový nebo plný.
+
 ## Propojení profilů
 
 {{ui:shape.loft}} propojí dolní a horní obrys podobně jako loft ve Fusion: redukci hadice, čtvercový ventilátor s kruhovým potrubím nebo stojánek měnící průřez. Pro {{ui:prop.loftBottomOutline}} a {{ui:prop.loftTopOutline}} vybíráte {{ui:loft.round}}, {{ui:loft.rectangle}} s {{ui:prop.loftBottomCorner}} nebo {{ui:loft.polygon}} s počtem rohů. Nastavíte rozměry obou konců a výšku. {{ui:prop.loftOffsetX}} a {{ui:prop.loftOffsetZ}} posunou horní konec do strany, spodní zůstává.

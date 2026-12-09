@@ -126,6 +126,8 @@ G サイズは ISO 228-1 に沿ったウィット規格の平行管用ねじで�
 
 丸い断面では{{ui:prop.outerDiameter}}を、四角・六角・八角では{{ui:prop.bentTubeAcrossFlats}}を設定します。内側も同じ形のときは{{ui:prop.innerDiameter}}や{{ui:prop.bentTubeInnerAcrossFlats}}も表示され、入力すると{{ui:prop.bentTubeWall}}もそれに合わせて変わります。いちばん上にはふつうのパイプの辺の数と同じ場所に{{ui:prop.quality}}があり、丸い断面の角の数と曲がりをどれだけ細かく分けるかを決めます。{{ui:prop.bentTubeBendAngle}}が 0° の曲がりパイプはまっすぐなパイプになるので、この方法で四角いパイプ、六角パイプ、八角パイプも作れます。
 
+{{ui:bentTube.profileRectangle}} の断面は平たいスリットです。{{ui:prop.height}} と {{ui:prop.width}} を別々に設定します。始まりでは幅が横向きで、最初の曲がりの側にあります。内側は丸・四角・六角・八角、または中実にできます。
+
 ## ロフト
 
 {{ui:shape.loft}}は、Fusion のロフトのように底面の輪郭と上面の別の輪郭をつなぎます。たとえば太さのちがうホースをつなぐアダプターや、四角いファンから丸いダクトへのつなぎ、上に向かって丸くなるスタンドが作れます。上下それぞれに{{ui:prop.loftBottomOutline}}と{{ui:prop.loftTopOutline}}を選びます（{{ui:loft.round}}、{{ui:prop.loftBottomCorner}}付きの{{ui:loft.rectangle}}、角数を決める{{ui:loft.polygon}}）。そこに上下の幅・長さと高さを設定します。{{ui:prop.loftOffsetX}}と{{ui:prop.loftOffsetZ}}で上面を横にずらすとななめにつなげられ、底面はその場にとどまります。

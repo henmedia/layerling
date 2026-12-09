@@ -126,6 +126,8 @@ Um {{ui:shape.bentTube}} é composto por até doze segmentos: um troço reto seg
 
 Para um perfil circular defines o {{ui:prop.outerDiameter}}; para um quadrado, hexagonal ou octogonal, a {{ui:prop.bentTubeAcrossFlats}}. Se o interior tiver o mesmo perfil, aparece também {{ui:prop.innerDiameter}} ou {{ui:prop.bentTubeInnerAcrossFlats}}; escreve-o e a {{ui:prop.bentTubeWall}} acompanha. {{ui:prop.quality}} surge em primeiro lugar, onde o tubo simples tem os seus lados: define quantos vértices tem um perfil circular e com que detalhe as curvas são divididas. Um tubo curvo cujo {{ui:prop.bentTubeBendAngle}} seja 0° é um tubo reto, pelo que é também assim que obténs um tubo quadrado, hexagonal ou octogonal.
 
+O perfil {{ui:bentTube.profileRectangle}} é uma ranhura achatada: a sua {{ui:prop.height}} e a sua {{ui:prop.width}} definem-se em separado. No início a largura fica atravessada, do lado da primeira curva. O interior pode ser redondo, quadrado, sextavado, oitavado ou maciço.
+
 ## Transição entre perfis
 
 A {{ui:shape.loft}} une um contorno na base a outro no topo, como um loft no Fusion: um adaptador de mangueira de um diâmetro para outro, uma ventoinha quadrada para uma conduta redonda, um suporte que se torna redondo em direção ao topo. Para cada extremidade escolhes {{ui:prop.loftBottomOutline}} e {{ui:prop.loftTopOutline}}: {{ui:loft.round}}, {{ui:loft.rectangle}} com {{ui:prop.loftBottomCorner}}, ou {{ui:loft.polygon}} com o respetivo número de vértices, além da largura e do comprimento de cada extremidade e da altura. {{ui:prop.loftOffsetX}} e {{ui:prop.loftOffsetZ}} deslocam a extremidade superior para o lado para uma transição inclinada; a extremidade inferior mantém-se onde está.

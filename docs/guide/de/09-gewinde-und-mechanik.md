@@ -126,6 +126,8 @@ Ein {{ui:shape.bentTube}} besteht aus bis zu zwölf Abschnitten: ein gerades St�
 
 Bei rundem Profil stellst du den {{ui:prop.outerDiameter}} ein, bei quadratischem, sechs- oder achteckigem die {{ui:prop.bentTubeAcrossFlats}}. Hat das Innere dasselbe Profil, erscheint auch {{ui:prop.innerDiameter}} beziehungsweise {{ui:prop.bentTubeInnerAcrossFlats}}; tippst du das Maß ein, folgt die {{ui:prop.bentTubeWall}}. {{ui:prop.quality}} steht oben, wo das einfache Rohr seine Seiten hat: Sie legt fest, wie viele Ecken ein rundes Profil hat und wie fein die Biegungen unterteilt sind. Ein gebogenes Rohr mit einem {{ui:prop.bentTubeBendAngle}} von 0° ist ein gerades Rohr; so bekommst du auch ein Vierkant-, Sechskant- oder Achtkantrohr.
 
+Das Profil {{ui:bentTube.profileRectangle}} ist ein flacher Schlitz: {{ui:prop.height}} und {{ui:prop.width}} werden getrennt eingestellt. Am Anfang liegt die Breite quer, auf der Seite der ersten Biegung. Innen kann es rund, eckig, sechseckig, achteckig oder voll sein.
+
 ## Übergang
 
 Der {{ui:shape.loft}} verbindet einen Umriss unten mit einem anderen oben, wie ein Loft in Fusion: ein Schlauchadapter von einem Durchmesser auf einen anderen, ein eckiger Lüfter auf ein rundes Rohr, ein Sockel, der nach oben rund wird. Für beide Enden wählst du {{ui:prop.loftBottomOutline}} und {{ui:prop.loftTopOutline}}: {{ui:loft.round}}, {{ui:loft.rectangle}} mit {{ui:prop.loftBottomCorner}} oder {{ui:loft.polygon}} mit seiner Eckenzahl, dazu Breite und Länge jedes Endes und die Höhe. Mit {{ui:prop.loftOffsetX}} und {{ui:prop.loftOffsetZ}} sitzt das obere Ende seitlich versetzt, für einen schrägen Übergang; das untere Ende bleibt dabei stehen.

@@ -126,6 +126,8 @@ Egy {{ui:shape.bentTube}} legfeljebb tizenkét szakaszból áll: egy egyenes dar
 
 Kerek profilnál a {{ui:prop.outerDiameter}} értéket, négyzetes, hat- vagy nyolcszögletes profilnál a {{ui:prop.bentTubeAcrossFlats}} értéket állítod be. Ha a belső rész profilja ugyanaz, megjelenik a {{ui:prop.innerDiameter}} vagy a {{ui:prop.bentTubeInnerAcrossFlats}} is; ha beírod, a {{ui:prop.bentTubeWall}} követi. A {{ui:prop.quality}} van elöl, ahol a sima csőnek az oldalai vannak: megadja, hány sarka van a kerek profilnak, és milyen finoman oszlanak fel a hajlítások. Az a hajlított cső, amelynek {{ui:prop.bentTubeBendAngle}} értéke 0°, egyenes cső, így kaphatsz négyzetes, hat- vagy nyolcszögletes csövet is.
 
+A(z) {{ui:bentTube.profileRectangle}} profil lapos rés: {{ui:prop.height}} és {{ui:prop.width}} külön állítható. Az elején a szélessége keresztben fekszik, az első hajlítás oldalán. Belül lehet kerek, négyzetes, hatszögletű, nyolcszögletű vagy tömör.
+
 ## Átmenet
 
 Az {{ui:shape.loft}} egy alsó körvonalat köt össze egy felsővel, mint a loft a Fusionben: egy tömlőcsatlakozó egyik átmérőről a másikra, egy négyzetes ventilátor egy kerek csőre, egy állvány, amely felfelé kerekre vált. Mindkét végnél kiválasztod az {{ui:prop.loftBottomOutline}} és a {{ui:prop.loftTopOutline}} értékét: {{ui:loft.round}}, {{ui:loft.rectangle}} az {{ui:prop.loftBottomCorner}} értékkel, vagy {{ui:loft.polygon}} a sarkai számával, valamint mindkét vég szélességét és hosszát, és a magasságot. A {{ui:prop.loftOffsetX}} és a {{ui:prop.loftOffsetZ}} oldalra tolja a felső véget ferde átmenethez; az alsó vég a helyén marad.
