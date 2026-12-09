@@ -1505,7 +1505,7 @@ export const MESSAGES_FI: Partial<Record<MessageKey, string>> = {
   "offset.distance": "Etäisyys",
   "offset.edges": "Ulkokulmat",
   "offset.edgesHint": "Pyöristetty pitää siirretyn pinnan pyöreänä ulkokulmissa; terävä jatkaa pintoja, kunnes ne kohtaavat.",
-  "offset.copy": "Säilytä alkuperäinen ja lisää siirretty kappale reikänä",
+  "offset.copy": "Säilytä alkuperäinen ja lisää siirretty kappale",
   "offset.copyRole": "Lisätyn kappaleen rooli",
   "offset.copyAsHole": "Lisätty kappale on reikä",
   "offset.copyAsSolid": "Lisätty kappale on umpinainen, alkuperäisestä tulee reikä",

@@ -1505,7 +1505,7 @@ export const MESSAGES_TR: Partial<Record<MessageKey, string>> = {
   "offset.distance": "Mesafe",
   "offset.edges": "Dış köşeler",
   "offset.edgesHint": "Yuvarlak, dış köşelerde ötelenen yüzeyi yuvarlak tutar; keskin, yüzlerin buluşana kadar devam etmesini sağlar.",
-  "offset.copy": "Aslı sakla ve ötelenen gövdeyi delik olarak ekle",
+  "offset.copy": "Aslı sakla ve ötelenen gövdeyi ekle",
   "offset.copyRole": "Eklenen gövdenin rolü",
   "offset.copyAsHole": "Eklenen gövde deliktir",
   "offset.copyAsSolid": "Eklenen gövde katıdır, aslı deliğe dönüşür",

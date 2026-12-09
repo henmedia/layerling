@@ -1511,7 +1511,7 @@ export const MESSAGES_PT_BR: Partial<Record<MessageKey, string>> = {
   "offset.distance": "Distância",
   "offset.edges": "Cantos externos",
   "offset.edgesHint": "Arredondado mantém redonda a superfície deslocada nos cantos externos; vivo deixa as faces seguirem até se encontrarem.",
-  "offset.copy": "Manter o original e adicionar o sólido deslocado como buraco",
+  "offset.copy": "Manter o original e adicionar o sólido deslocado",
   "offset.copyRole": "Função do corpo adicionado",
   "offset.copyAsHole": "O corpo adicionado é um buraco",
   "offset.copyAsSolid": "O corpo adicionado é sólido, o original vira o buraco",

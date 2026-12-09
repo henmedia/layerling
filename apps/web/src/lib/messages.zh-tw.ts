@@ -1473,7 +1473,7 @@ export const MESSAGES_ZH_TW: Partial<Record<MessageKey, string>> = {
   "offset.distance": "距離",
   "offset.edges": "外角",
   "offset.edgesHint": "圓角會讓偏移後的曲面在外角保持圓滑；尖角則讓各面延伸直到相交。",
-  "offset.copy": "保留原件，並把偏移後的實體作為孔加入",
+  "offset.copy": "保留原件，並加入偏移後的實體",
   "offset.copyRole": "新增實體的角色",
   "offset.copyAsHole": "新增實體為孔",
   "offset.copyAsSolid": "新增實體為實體，原件變為孔",

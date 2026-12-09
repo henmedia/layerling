@@ -1588,7 +1588,7 @@ export const MESSAGES_SV: Partial<Record<MessageKey, string>> = {
   "offset.distance": "Avstånd",
   "offset.edges": "Yttre hörn",
   "offset.edgesHint": "Avrundat håller den förskjutna ytan rund vid yttre hörn; skarpt låter ytorna fortsätta tills de möts.",
-  "offset.copy": "Behåll originalet och lägg till den förskjutna kroppen som ett hål",
+  "offset.copy": "Behåll originalet och lägg till den förskjutna kroppen",
   "offset.copyRole": "Roll för den tillagda kroppen",
   "offset.copyAsHole": "Tillagd kropp är ett hål",
   "offset.copyAsSolid": "Tillagd kropp är solid, originalet blir ett hål",

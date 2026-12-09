@@ -1521,7 +1521,7 @@ export const MESSAGES_HE: Partial<Record<MessageKey, string>> = {
   "offset.distance": "מרחק",
   "offset.edges": "פינות חיצוניות",
   "offset.edgesHint": "«מעוגלים» שומר את המשטח המוסט עגול בפינות חיצוניות; «חדים» ממשיך את הפאות עד שהן נפגשות.",
-  "offset.copy": "לשמור את המקור ולהוסיף את הגוף המוסט כחור",
+  "offset.copy": "לשמור את המקור ולהוסיף את הגוף המוסט",
   "offset.copyRole": "תפקיד הגוף שנוסף",
   "offset.copyAsHole": "הגוף שנוסף הוא חור",
   "offset.copyAsSolid": "הגוף שנוסף מוצק, המקור הופך לחור",

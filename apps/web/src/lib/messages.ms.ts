@@ -1505,7 +1505,7 @@ export const MESSAGES_MS: Partial<Record<MessageKey, string>> = {
   "offset.distance": "Jarak",
   "offset.edges": "Sudut luar",
   "offset.edgesHint": "«Bulat» mengekalkan permukaan ofset membulat pada sudut luar; «Tajam» memanjangkan permukaan sehingga bertemu.",
-  "offset.copy": "Kekalkan badan asal dan tambah badan ofset sebagai lubang",
+  "offset.copy": "Kekalkan badan asal dan tambah badan ofset",
   "offset.copyRole": "Peranan badan yang ditambah",
   "offset.copyAsHole": "Badan yang ditambah ialah lubang",
   "offset.copyAsSolid": "Badan yang ditambah ialah pepejal, asal menjadi lubang",

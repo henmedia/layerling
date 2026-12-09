@@ -1505,7 +1505,7 @@ export const MESSAGES_NB: Partial<Record<MessageKey, string>> = {
   "offset.distance": "Avstand",
   "offset.edges": "Ytre hjørner",
   "offset.edgesHint": "«Avrundet» holder den forskjøvne overflaten rund i ytre hjørner; «Skarp» lar flatene fortsette til de møtes.",
-  "offset.copy": "Behold originalen og legg til det forskjøvne legemet som et hull",
+  "offset.copy": "Behold originalen og legg til det forskjøvne legemet",
   "offset.copyRole": "Rollen til det nye legemet",
   "offset.copyAsHole": "Nytt legeme er et hull",
   "offset.copyAsSolid": "Nytt legeme er solid, originalen blir et hull",

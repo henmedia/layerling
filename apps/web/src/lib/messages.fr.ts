@@ -1507,7 +1507,7 @@ export const MESSAGES_FR: Partial<Record<MessageKey, string>> = {
   "offset.distance": "Distance",
   "offset.edges": "Coins extérieurs",
   "offset.edgesHint": "Arrondi garde la surface décalée ronde aux coins extérieurs ; vif laisse les faces se prolonger jusqu'à ce qu'elles se rencontrent.",
-  "offset.copy": "Garder l'original et ajouter le corps décalé comme trou",
+  "offset.copy": "Garder l'original et ajouter le corps décalé",
   "offset.copyRole": "Rôle du corps ajouté",
   "offset.copyAsHole": "Le corps ajouté est un trou",
   "offset.copyAsSolid": "Le corps ajouté est plein, l'original devient un trou",

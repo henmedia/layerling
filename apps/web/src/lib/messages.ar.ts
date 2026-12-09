@@ -1603,7 +1603,7 @@ export const MESSAGES_AR: Partial<Record<MessageKey, string>> = {
   "offset.distance": "المسافة",
   "offset.edges": "الزوايا الخارجية",
   "offset.edgesHint": "«مستدير» يُبقي السطح المُزاح مستديرًا عند الزوايا الخارجية؛ «حاد» يمدّ الأوجه حتى تلتقي.",
-  "offset.copy": "الاحتفاظ بالأصل وإضافة الجسم المُزاح كثقب",
+  "offset.copy": "الاحتفاظ بالأصل وإضافة الجسم المُزاح",
   "offset.copyRole": "دور الجسم المُضاف",
   "offset.copyAsHole": "الجسم المُضاف يكون ثقبًا",
   "offset.copyAsSolid": "الجسم المُضاف مصمت والأصل يصبح ثقبًا",

@@ -1513,7 +1513,7 @@ export const MESSAGES_JA: Partial<Record<MessageKey, string>> = {
   "offset.distance": "距離",
   "offset.edges": "外側の角",
   "offset.edgesHint": "「丸め」は外側の角でオフセット面を丸く保ち、「シャープ」は面が交わるまで延長します。",
-  "offset.copy": "元を残し、オフセットしたボディを穴として追加",
+  "offset.copy": "元を残し、オフセットしたボディを追加",
   "offset.copyRole": "追加されるボディの役割",
   "offset.copyAsHole": "追加するボディを穴にする",
   "offset.copyAsSolid": "追加するボディをソリッドにし、元を穴にする",

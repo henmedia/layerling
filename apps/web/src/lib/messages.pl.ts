@@ -1482,7 +1482,7 @@ export const MESSAGES_PL: Partial<Record<MessageKey, string>> = {
   "offset.distance": "Odległość",
   "offset.edges": "Narożniki zewnętrzne",
   "offset.edgesHint": "Zaokrąglone utrzymuje odsuniętą powierzchnię okrągłą na zewnętrznych narożach; ostre pozwala ścianom biec dalej, aż się spotkają.",
-  "offset.copy": "Zachowaj oryginał i dodaj odsuniętą bryłę jako otwór",
+  "offset.copy": "Zachowaj oryginał i dodaj odsuniętą bryłę",
   "offset.copyRole": "Rola dodanej bryły",
   "offset.copyAsHole": "Dodana bryła jest otworem",
   "offset.copyAsSolid": "Dodana bryła jest pełna, oryginał staje się otworem",

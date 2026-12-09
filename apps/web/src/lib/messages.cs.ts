@@ -1717,7 +1717,7 @@ export const MESSAGES_CS: Record<MessageKey, string> = {
   "offset.distance": "Vzdálenost",
   "offset.edges": "Vnější rohy",
   "offset.edgesHint": "Zaoblené drží odsazený povrch na vnějších rozích kulatý; ostré nechá plochy pokračovat, dokud se nepotkají.",
-  "offset.copy": "Ponechat originál a přidat odsazené těleso jako díru",
+  "offset.copy": "Ponechat originál a přidat odsazené těleso",
   "offset.copyRole": "Role přidaného tělesa",
   "offset.copyAsHole": "Přidané těleso je díra",
   "offset.copyAsSolid": "Přidané těleso je plné, originál se změní na díru",

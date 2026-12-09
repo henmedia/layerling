@@ -1505,7 +1505,7 @@ export const MESSAGES_KO: Partial<Record<MessageKey, string>> = {
   "offset.distance": "거리",
   "offset.edges": "바깥쪽 모서리",
   "offset.edgesHint": "둥글게는 바깥쪽 모서리의 오프셋 표면을 둥글게 유지하고, 날카롭게는 면이 서로 만날 때까지 연장합니다.",
-  "offset.copy": "원본을 유지하고 오프셋된 바디를 구멍으로 추가",
+  "offset.copy": "원본을 유지하고 오프셋된 바디를 추가",
   "offset.copyRole": "추가되는 바디의 역할",
   "offset.copyAsHole": "추가되는 바디를 구멍으로",
   "offset.copyAsSolid": "추가되는 바디는 솔리드, 원본이 구멍이 됨",

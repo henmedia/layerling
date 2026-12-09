@@ -1596,7 +1596,7 @@ export const MESSAGES_ES: Partial<Record<MessageKey, string>> = {
   "offset.distance": "Distancia",
   "offset.edges": "Esquinas exteriores",
   "offset.edgesHint": "Redondeado mantiene redonda la superficie desfasada en las esquinas exteriores; afilado deja que las caras sigan hasta encontrarse.",
-  "offset.copy": "Conservar el original y añadir el cuerpo desfasado como orificio",
+  "offset.copy": "Conservar el original y añadir el cuerpo desfasado",
   "offset.copyRole": "Función del cuerpo añadido",
   "offset.copyAsHole": "El cuerpo añadido es un orificio",
   "offset.copyAsSolid": "El cuerpo añadido es sólido, el original se convierte en orificio",

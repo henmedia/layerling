@@ -1517,7 +1517,7 @@ export const MESSAGES_EN = {
   "offset.distance": "Distance",
   "offset.edges": "Outer corners",
   "offset.edgesHint": "Rounded keeps the offset surface round at outer corners; sharp lets the faces run on until they meet.",
-  "offset.copy": "Keep the original and add the offset body as a hole",
+  "offset.copy": "Keep the original and add the offset body as a new body",
   "offset.copyRole": "Role of the added body",
   "offset.copyAsHole": "Added body is a hole",
   "offset.copyAsSolid": "Added body is solid, the original becomes the hole",

@@ -1516,7 +1516,7 @@ export const MESSAGES_DE: Record<MessageKey, string> = {
   "offset.distance": "Abstand",
   "offset.edges": "Außenecken",
   "offset.edgesHint": "Gerundet hält die versetzte Fläche an Außenecken rund; scharf lässt die Flächen weiterlaufen, bis sie sich treffen.",
-  "offset.copy": "Original behalten und den versetzten Körper als Loch hinzufügen",
+  "offset.copy": "Original behalten und den versetzten Körper als neuen Körper hinzufügen",
   "offset.copyRole": "Rolle des neuen Körpers",
   "offset.copyAsHole": "Neuer Körper ist ein Loch",
   "offset.copyAsSolid": "Neuer Körper ist massiv, das Original wird zum Loch",

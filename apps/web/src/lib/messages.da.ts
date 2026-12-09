@@ -2278,7 +2278,7 @@ export const MESSAGES_DA: Partial<Record<MessageKey, string>> = {
   "offset.distance": "Afstand",
   "offset.edges": "Ydre hjørner",
   "offset.edgesHint": "Afrundet holder den forskudte flade rund i ydre hjørner; skarp lader fladerne løbe videre, til de mødes.",
-  "offset.copy": "Behold originalen og tilføj det forskudte legeme som hul",
+  "offset.copy": "Behold originalen og tilføj det forskudte legeme",
   "offset.copyRole": "Rolle for det tilføjede legeme",
   "offset.copyAsHole": "Nyt legeme er et hul",
   "offset.copyAsSolid": "Nyt legeme er massivt, originalen bliver til hul",

@@ -1511,7 +1511,7 @@ export const MESSAGES_HU: Partial<Record<MessageKey, string>> = {
   "offset.distance": "Távolság",
   "offset.edges": "Külső sarkok",
   "offset.edgesHint": "A lekerekített kerekre hagyja az eltolt felületet a külső sarkoknál; az éles tovább viszi a lapokat, míg találkoznak.",
-  "offset.copy": "Az eredeti marad, az eltolt testet lyukként adja hozzá",
+  "offset.copy": "Az eredeti marad, az eltolt testet újként adja hozzá",
   "offset.copyRole": "A hozzáadott test szerepe",
   "offset.copyAsHole": "A hozzáadott test lyuk",
   "offset.copyAsSolid": "A hozzáadott test tömör, az eredeti lyuk lesz",

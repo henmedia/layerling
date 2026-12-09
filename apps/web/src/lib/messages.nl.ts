@@ -1516,7 +1516,7 @@ export const MESSAGES_NL: Record<MessageKey, string> = {
   "offset.distance": "Afstand",
   "offset.edges": "Buitenhoeken",
   "offset.edgesHint": "Afgerond houdt het verschoven oppervlak rond bij buitenhoeken; scherp laat de vlakken doorlopen tot ze elkaar raken.",
-  "offset.copy": "Het origineel houden en het verschoven lichaam als gat toevoegen",
+  "offset.copy": "Het origineel houden en het verschoven lichaam toevoegen",
   "offset.copyRole": "Rol van het toegevoegde lichaam",
   "offset.copyAsHole": "Toegevoegd lichaam is een gat",
   "offset.copyAsSolid": "Toegevoegd lichaam is massief, het origineel wordt het gat",

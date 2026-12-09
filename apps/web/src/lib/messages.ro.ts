@@ -1505,7 +1505,7 @@ export const MESSAGES_RO: Partial<Record<MessageKey, string>> = {
   "offset.distance": "Distanță",
   "offset.edges": "Colțuri exterioare",
   "offset.edgesHint": "Rotunjit păstrează suprafața decalată rotundă la colțurile exterioare; ascuțit lasă fețele să continue până se întâlnesc.",
-  "offset.copy": "Păstrează originalul și adaugă corpul decalat ca gaură",
+  "offset.copy": "Păstrează originalul și adaugă corpul decalat",
   "offset.copyRole": "Rolul corpului adăugat",
   "offset.copyAsHole": "Corpul adăugat este o gaură",
   "offset.copyAsSolid": "Corpul adăugat este solid, originalul devine gaură",
