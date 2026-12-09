@@ -3017,7 +3017,7 @@ const SITE_BEHIND = new Int32Array(1);
  * measures it in the pattern's plane. Infinity where the cell has no neighbour; the cell behind goes into SITE_BEHIND.
  */
 function siteBorder(sites: SurfaceSites, a: number, x: number, y: number, z: number, nx: number, ny: number, nz: number) {
-  const P = sites.points, N = sites.normals;
+  const P = sites.points, N = sites.normals, across = sites.nearAcross;
   const ax = P[a * 3], ay = P[a * 3 + 1], az = P[a * 3 + 2];
   const da = (ax - x) ** 2 + (ay - y) ** 2 + (az - z) ** 2;
   let best = Infinity;
@@ -3025,7 +3025,7 @@ function siteBorder(sites: SurfaceSites, a: number, x: number, y: number, z: num
   for (let q = sites.nearStart[a]; q < sites.nearStart[a + 1]; q += 1) {
     const b = sites.nearList[q] * 3;
     if (N[b] * nx + N[b + 1] * ny + N[b + 2] * nz <= SITES_FACING) continue;
-    const d = ((P[b] - x) ** 2 + (P[b + 1] - y) ** 2 + (P[b + 2] - z) ** 2 - da) / (2 * (Math.hypot(P[b] - ax, P[b + 1] - ay, P[b + 2] - az) || 1));
+    const d = ((P[b] - x) ** 2 + (P[b + 1] - y) ** 2 + (P[b + 2] - z) ** 2 - da) / (across ? across[q] : 2 * (Math.hypot(P[b] - ax, P[b + 1] - ay, P[b + 2] - az) || 1));
     if (d < best) {
       best = d;
       SITE_BEHIND[0] = sites.nearList[q];

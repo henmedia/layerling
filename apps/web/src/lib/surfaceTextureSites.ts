@@ -31,6 +31,8 @@ export type SurfaceSites = {
   /** Per point the points within `reach` of it, nearest first (from, to), for the borders between their cells. */
   nearStart: Uint32Array;
   nearList: Uint32Array;
+  /** Per entry of nearList: twice the distance between the two points (1 when they lie on one spot), for siteBorder. */
+  nearAcross?: Float64Array;
 };
 
 /**
@@ -87,6 +89,18 @@ function gridOver(points: Float64Array, count: number, size: number, min: number
   return { size, origin, dims, start, items };
 }
 
+/** Taken off every gap below, in cells: a point's cell is found by rounding, so it may lie a hair outside it. */
+const GAP_SLACK = 1e-9;
+
+/**
+ * How far a place at `f` (in cells along one axis) lies from cell `c` of `dims` along it, in cells, a hair less (see
+ * GAP_SLACK). The first and last cells reach on without end, as they hold the points beyond the grid.
+ */
+function cellGap(f: number, c: number, dims: number) {
+  const gap = c > 0 && f < c ? c - f : c < dims - 1 && f > c + 1 ? f - c - 1 : 0;
+  return gap > GAP_SLACK ? gap - GAP_SLACK : 0;
+}
+
 /**
  * The point nearest to (x, y, z) among those facing the way (nx, ny, nz) does, -1 when none lies within `within` mm.
  * Searched cell ring by cell ring, so far only as the nearest one found yet could still be beaten.
@@ -97,26 +111,47 @@ function nearestIn(grid: Grid, points: Float64Array, normals: Float64Array, x: n
   const ci = Math.floor(fi), cj = Math.floor(fj), ck = Math.floor(fk);
   let best = -1, bestD = within * within;
   const rings = Math.ceil(within / size);
+  // When the place lies inside the grid, a point in ring `ring` lies at least (ring - 1) cells plus the way to the
+  // nearest wall of this cell away (the cells on the grid's rim hold the points beyond it, but those lie further out).
+  // A hair less, as a point's cell is worked out by rounding too.
+  const inside = ci >= 0 && ci < dims[0] && cj >= 0 && cj < dims[1] && ck >= 0 && ck < dims[2];
+  const minWall = inside ? Math.max(0, Math.min(fi - ci, ci + 1 - fi, fj - cj, cj + 1 - fj, fk - ck, ck + 1 - fk) - GAP_SLACK) : 0;
+  // bestD in cells squared, for the gaps.
+  const size2 = size * size;
+  let limit = bestD / size2;
   for (let ring = 0; ring <= rings; ring += 1) {
-    // A point in ring `ring` lies at least (ring - 1) cells away plus the way to this cell's wall.
     if (ring > 1 && ((ring - 1) * size) ** 2 > bestD) break;
+    if (ring > 0 && (ring - 1 + minWall) ** 2 > limit) break;
     const k0 = Math.max(0, ck - ring), k1 = Math.min(dims[2] - 1, ck + ring);
     const j0 = Math.max(0, cj - ring), j1 = Math.min(dims[1] - 1, cj + ring);
     const i0 = Math.max(0, ci - ring), i1 = Math.min(dims[0] - 1, ci + ring);
     for (let k = k0; k <= k1; k += 1) {
       const kEdge = Math.abs(k - ck) === ring;
+      // How far the place lies from this cell, in cells: no point in it can be nearer (see cellGap).
+      const gk = cellGap(fk, k, dims[2]);
+      const dk = gk * gk;
+      if (dk > limit) continue;
       for (let j = j0; j <= j1; j += 1) {
         const jEdge = kEdge || Math.abs(j - cj) === ring;
+        const gj = cellGap(fj, j, dims[1]);
+        const dkj = dk + gj * gj;
+        if (dkj > limit) continue;
         for (let i = i0; i <= i1; i += 1) {
           if (!jEdge && Math.abs(i - ci) !== ring) continue;
           const c = (k * dims[1] + j) * dims[0] + i;
-          for (let q = start[c]; q < start[c + 1]; q += 1) {
+          const q1 = start[c + 1];
+          let q = start[c];
+          if (q === q1) continue;
+          const gi = cellGap(fi, i, dims[0]);
+          if (dkj + gi * gi > limit) continue;
+          for (; q < q1; q += 1) {
             const s = items[q] * 3;
             const dx = points[s] - x, dy = points[s + 1] - y, dz = points[s + 2] - z;
             const d = dx * dx + dy * dy + dz * dz;
             if (d >= bestD) continue;
             if (normals[s] * nx + normals[s + 1] * ny + normals[s + 2] * nz <= FACING) continue;
             bestD = d;
+            limit = bestD / size2;
             best = items[q];
           }
         }
@@ -513,6 +548,14 @@ export function surfaceSites(mesh: { vertices: ArrayLike<number>; indices: Array
       sites.nearStart[s + 1] = lists.length;
     }
     sites.nearList = Uint32Array.from(lists);
+    const across = new Float64Array(lists.length);
+    for (let s = 0; s < n; s += 1) {
+      for (let q = sites.nearStart[s]; q < sites.nearStart[s + 1]; q += 1) {
+        const o = lists[q] * 3;
+        across[q] = 2 * (Math.hypot(sitePoints[o] - sitePoints[s * 3], sitePoints[o + 1] - sitePoints[s * 3 + 1], sitePoints[o + 2] - sitePoints[s * 3 + 2]) || 1);
+      }
+    }
+    sites.nearAcross = across;
   }
   return sites;
 }

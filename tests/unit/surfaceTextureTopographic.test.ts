@@ -105,10 +105,13 @@ describe("the topographic pattern", () => {
   });
 
   it("has no step anywhere along a line's flanks", () => {
+    // One expect for the worst step: an expect per sample ran over half a million times.
     for (const profile of ["round", "pointed"] as const) {
+      let worstStep = 0;
       for (const row of frontValues({ profile }, 0.02)) {
-        for (let i = 1; i < row.length; i += 1) expect(Math.abs(row[i] - row[i - 1])).toBeLessThan(0.12);
+        for (let i = 1; i < row.length; i += 1) worstStep = Math.max(worstStep, Math.abs(row[i] - row[i - 1]));
       }
+      expect(worstStep).toBeLessThan(0.12);
     }
   });
 
