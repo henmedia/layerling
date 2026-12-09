@@ -182,8 +182,11 @@ export function bodyOverhang(shape: WorkplaneShape, angle: number, startsWithinM
       for (const run of mesh.owners) if (run.from <= face) key = run.key;
       return key;
     };
-    const share = cover && cover.parts.length > 1
-      ? (corners: readonly [Point, Point, Point], outward: Point, face: number) => openShare(cover, ownerOf(face), corners, outward)
+    // Only parts whose box comes near this mesh's box can cover one of its faces: the others are left out once here,
+    // not at every face pointing down (200 bodies standing apart asked all 200 for each of their faces).
+    const nearCover = cover && cover.parts.length > 1 ? coverNear(cover, mesh.vertices, mesh.owners) : null;
+    const share = nearCover
+      ? (corners: readonly [Point, Point, Point], outward: Point, face: number) => openShare(nearCover, ownerOf(face), corners, outward)
       : undefined;
     const found = overhangArea(mesh.vertices, mesh.faces, angle, 0, mesh.footMm, startsWithinMm, share);
     areaMm2 += found.areaMm2;
@@ -191,6 +194,32 @@ export function bodyOverhang(shape: WorkplaneShape, angle: number, startsWithinM
     if (found.steepestDegrees !== null) steepestDegrees = steepestDegrees === null ? found.steepestDegrees : Math.max(steepestDegrees, found.steepestDegrees);
   }
   return { id: shape.id, name: shape.name, areaMm2, lowestY, steepestDegrees };
+}
+
+/**
+ * The parts of the cover whose box, widened by the step a face is read at, meets the box of these vertices; null when
+ * none but the mesh's own single part does, as then every face is open (the same as reading with no cover).
+ */
+function coverNear(cover: OverhangCover, vertices: readonly Vec3[], owners: ReadonlyArray<{ key: string }>): OverhangCover | null {
+  let minX = Infinity, minY = Infinity, minZ = Infinity, maxX = -Infinity, maxY = -Infinity, maxZ = -Infinity;
+  for (let index = 0; index < vertices.length; index += 1) {
+    const vertex = vertices[index];
+    if (vertex[0] < minX) minX = vertex[0];
+    if (vertex[0] > maxX) maxX = vertex[0];
+    if (vertex[1] < minY) minY = vertex[1];
+    if (vertex[1] > maxY) maxY = vertex[1];
+    if (vertex[2] < minZ) minZ = vertex[2];
+    if (vertex[2] > maxZ) maxZ = vertex[2];
+  }
+  // A NaN corner leaves the box unknown: keep every part, as before.
+  if (!(minX <= maxX && minY <= maxY && minZ <= maxZ)) return cover;
+  const parts = cover.parts.filter((part) => (
+    maxX >= part.min[0] - COVER_STEP_MM && minX <= part.max[0] + COVER_STEP_MM
+    && maxY >= part.min[1] - COVER_STEP_MM && minY <= part.max[1] + COVER_STEP_MM
+    && maxZ >= part.min[2] - COVER_STEP_MM && minZ <= part.max[2] + COVER_STEP_MM
+  ));
+  if (!parts.length || (owners.length === 1 && parts.every((part) => part.key === owners[0].key))) return null;
+  return { parts, byKey: cover.byKey };
 }
 
 function lowestVertexY(vertices: readonly Vec3[]) {

@@ -506,21 +506,25 @@ function shellsOf(positions: ArrayLike<number>, pieces: ArrayLike<number>): Shel
   }
   const closed: Shells["closed"] = [];
   const rest: number[] = [];
+  // Appended in a loop: spread into push, a piece of more than about 130,000 triangles overflows the call stack (V8).
+  const append = (into: number[], items: readonly number[]) => {
+    for (let index = 0; index < items.length; index += 1) into.push(items[index]);
+  };
   for (const [piece, triangles] of byPiece) {
     if (piece < 0) {
-      rest.push(...triangles);
+      append(rest, triangles);
       continue;
     }
     const shell = welded(positions, triangles);
     if (shell.closed) closed.push(shell);
-    else rest.push(...triangles);
+    else append(rest, triangles);
   }
   const open: number[] = [];
   // Loose triangles and pieces left open may still close together (a pyramid roof drawn face by face).
   for (const group of connectedGroups(positions, rest)) {
     const shell = welded(positions, group);
     if (shell.closed) closed.push(shell);
-    else open.push(...group);
+    else append(open, group);
   }
   return { closed, open };
 }

@@ -768,6 +768,8 @@ function rateFaces(runtime: ManifoldToplevel, master: ManifoldSolid, seen: FaceV
   };
   let zp: number;
   let found = true;
+  // The parting face's area where the widest level was cut already: the same cut, not made a second time.
+  let partingArea: number | undefined;
   if (parting === null) {
     const levels = Array.from({ length: 41 }, (_, index) => z0 + (height * index * 2.5) / 100);
     const rated = levels.map((z) => ({ z, undercut: undercutAt(Math.min(z1 - 0.02, Math.max(z0 + 0.02, z))) }));
@@ -779,6 +781,7 @@ function rateFaces(runtime: ManifoldToplevel, master: ManifoldSolid, seen: FaceV
     const width = (value: number) => Math.round((value / widest) * 100);
     best.sort((a, b) => width(b.area) - width(a.area) || Math.abs(a.z - (z0 + z1) / 2) - Math.abs(b.z - (z0 + z1) / 2));
     zp = best[0].z;
+    partingArea = best[0].area;
     found = least < MOLD_UNDERCUT_TRIFLE_MM2;
   } else {
     zp = z0 + (height * parting) / 100;
@@ -805,7 +808,7 @@ function rateFaces(runtime: ManifoldToplevel, master: ManifoldSolid, seen: FaceV
     corners,
     rating: {
       axis, parting: Math.round(((zp - z0) / height) * 1000) / 10, partingFound: found, undercutMm2: undercut, undercutPercent: surface > 0 ? (undercut / surface) * 100 : 0,
-      draftMm2: draft, partingArea: sliceArea(zp),
+      draftMm2: draft, partingArea: partingArea ?? sliceArea(zp),
     },
   };
 }
@@ -1363,9 +1366,15 @@ function seamSpot(area: CrossSection, axis: 0 | 1): [number, number] | null {
   if (!points.length) return null;
   let low = Number.POSITIVE_INFINITY;
   for (const point of points) if (point[axis] < low) low = point[axis];
-  const near = points.filter((point) => point[axis] <= low + 0.2);
-  const across = near.map((point) => point[1 - axis]);
-  return [low, (Math.min(...across) + Math.max(...across)) / 2];
+  // In a loop: spread into Math.min, a fine outline's points overflow the call stack (from about 130,000 in V8).
+  let least = Number.POSITIVE_INFINITY;
+  let most = Number.NEGATIVE_INFINITY;
+  for (const point of points) {
+    if (!(point[axis] <= low + 0.2)) continue;
+    least = Math.min(least, point[1 - axis]);
+    most = Math.max(most, point[1 - axis]);
+  }
+  return [low, (least + most) / 2];
 }
 
 /** A part turned for printing: degrees about X, Y and Z. */
@@ -1757,11 +1766,15 @@ export function moldForSolid(runtime: ManifoldToplevel, body: ManifoldSolid, giv
       const parting0 = options.autoParting ? null : options.parting;
       const candidates: MoldAxis[] = free ? [...MOLD_AXES, "free"] : [...MOLD_AXES];
       const rated = candidates.map((candidate) => {
-        const oriented = keep(created, master.transform(openingFrame(candidate, options).to));
+        // The master turned into this opening's frame, made only when a rating is not in the memo or the turned master
+        // is used (the chosen direction): a copy of the whole master per direction before every memo look-up cost more
+        // than the look-up saved.
+        let turned: ManifoldSolid | undefined;
+        const orientedOf = () => (turned ??= keep(created, master.transform(openingFrame(candidate, options).to)));
         const faces = four
-          ? rememberedRating(memo, sidesKey(candidate), () => rateSides(oriented, candidate, sideMargin))
-          : rememberedRating(memo, `faces|${turnKey(candidate)}|${parting0}|${options.draftLimit}`, () => rateFaces(runtime, oriented, rememberedVisibility(memo, turnKey(candidate), () => seeFaces(oriented)), candidate, parting0, options.draftLimit, created));
-        return { axis: candidate, oriented, faces };
+          ? rememberedRating(memo, sidesKey(candidate), () => rateSides(orientedOf(), candidate, sideMargin))
+          : rememberedRating(memo, `faces|${turnKey(candidate)}|${parting0}|${options.draftLimit}`, () => rateFaces(runtime, orientedOf(), rememberedVisibility(memo, turnKey(candidate), () => seeFaces(orientedOf())), candidate, parting0, options.draftLimit, created));
+        return { axis: candidate, get oriented() { return orientedOf(); }, faces };
       });
       const best = rated.filter((entry) => entry.axis !== "free").sort((a, b) => {
         const ua = a.faces.rating.undercutMm2;

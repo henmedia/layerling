@@ -662,7 +662,7 @@ function bounds(mesh: WorkMesh) {
  * The face a stroke's point lies on: the nearest one to it whose normal is within 60° of the stroke's,
  * as long as it is near enough to be the same surface. Faces in `only` alone count when it is given.
  */
-function seedFace(mesh: WorkMesh, normals: Float64Array, point: THREE.Vector3, normal: THREE.Vector3, reach: number, only?: Uint8Array) {
+function seedFace(mesh: WorkMesh, normals: Float64Array, point: THREE.Vector3, normal: THREE.Vector3, reach: number, only?: Uint8Array, onlyList?: Int32Array) {
   const triangle = new THREE.Triangle();
   const closest = new THREE.Vector3();
   const p = mesh.positions;
@@ -670,8 +670,11 @@ function seedFace(mesh: WorkMesh, normals: Float64Array, point: THREE.Vector3, n
   let bestDistance = Number.POSITIVE_INFINITY;
   let bestFacing = -2;
   const pointSize = Math.abs(point.x) + Math.abs(point.y) + Math.abs(point.z);
-  for (let face = 0; face < mesh.faces.length / 3; face += 1) {
-    if (only && !only[face]) continue;
+  // `onlyList`: the faces of `only` in rising order, so a mesh of which few faces count is not walked whole for each seed.
+  const total = onlyList ? onlyList.length : mesh.faces.length / 3;
+  for (let at = 0; at < total; at += 1) {
+    const face = onlyList ? onlyList[at] : at;
+    if (!onlyList && only && !only[face]) continue;
     const facing = normals[face * 3] * normal.x + normals[face * 3 + 1] * normal.y + normals[face * 3 + 2] * normal.z;
     if (facing < 0.5) continue;
     const a = mesh.faces[face * 3] * 3;
@@ -719,6 +722,24 @@ function spread(mesh: WorkMesh, neighbours: Int32Array, seed: number, passes: (f
     }
   }
   return reached;
+}
+
+/**
+ * Like spread, but marks the faces reached in `region` itself and goes no further than a face marked there already:
+ * a face marked by an earlier seed had everything beyond it reached then, when `passes` asks of the face entered alone.
+ */
+function spreadInto(region: Uint8Array, neighbours: Int32Array, seed: number, passes: (to: number) => boolean) {
+  region[seed] = 1;
+  const queue = [seed];
+  while (queue.length) {
+    const face = queue.pop()!;
+    for (let corner = 0; corner < 3; corner += 1) {
+      const next = neighbours[face * 3 + corner];
+      if (next < 0 || region[next] || !passes(next)) continue;
+      region[next] = 1;
+      queue.push(next);
+    }
+  }
 }
 
 /** Turns a matrix of three's into the column-major list the kernel takes. */
@@ -1311,12 +1332,16 @@ function brushRegion(mesh: WorkMesh, normals: Float64Array, inside: Uint8Array, 
   const region = new Uint8Array(inside.length);
   const step = Math.max(1, Math.ceil(points.length / PAINT_BRUSH_SEEDS));
   const seeds = points.map((_, index) => index).filter((index) => index % step === 0 || index === points.length - 1);
+  // The faces inside, listed once: on a large mesh with a small cut each seed would walk all its faces again.
+  let insideCount = 0;
+  for (let face = 0; face < inside.length; face += 1) if (inside[face]) insideCount += 1;
+  const insideFaces = new Int32Array(insideCount);
+  for (let face = 0, at = 0; face < inside.length; face += 1) if (inside[face]) insideFaces[at++] = face;
   let found = false;
   for (const index of seeds) {
-    const seed = seedFace(mesh, normals, points[index], pointNormals[index], reach, inside);
+    const seed = seedFace(mesh, normals, points[index], pointNormals[index], reach, inside, insideFaces);
     if (seed < 0 || region[seed]) continue;
-    const reached = spread(mesh, neighbours, seed, (_, to) => inside[to] === 1 && faces(to));
-    for (let face = 0; face < reached.length; face += 1) if (reached[face]) region[face] = 1;
+    spreadInto(region, neighbours, seed, (to) => inside[to] === 1 && faces(to));
     found = true;
   }
   return found ? region : null;
@@ -1616,13 +1641,24 @@ export function cutMeshAlongPaint(runtime: ManifoldToplevel, mesh: MeshData, sha
   });
 }
 
+/** The corners of the faces in one flat list, without first making a list of every number (`faces.flat()`). */
+function flatFaceIndices(faces: readonly (readonly [number, number, number])[]) {
+  const indices = new Uint32Array(faces.length * 3);
+  for (let face = 0; face < faces.length; face += 1) {
+    indices[face * 3] = faces[face][0];
+    indices[face * 3 + 1] = faces[face][1];
+    indices[face * 3 + 2] = faces[face][2];
+  }
+  return indices;
+}
+
 /** The faces of a mesh whose middle, a hair inside the face, lies inside a closed body (counted along a slanted ray). */
 function facesInsideBody(mesh: MeshData, body: MeshData): number[] {
   const positions = new Float32Array(body.vertices.length * 3);
   body.vertices.forEach(([x, y, z], index) => positions.set([x, y, z], index * 3));
   const geometry = new THREE.BufferGeometry();
   geometry.setAttribute("position", new THREE.BufferAttribute(positions, 3));
-  geometry.setIndex(body.faces.flat());
+  geometry.setIndex(new THREE.BufferAttribute(flatFaceIndices(body.faces), 1));
   const bvh = new MeshBVH(geometry);
   const ray = new THREE.Ray(new THREE.Vector3(), new THREE.Vector3(0.5773, 0.5774, 0.5775).normalize());
   const triangle = new THREE.Triangle();
@@ -1657,7 +1693,7 @@ export function paintedExportFaceColors(mesh: MeshData, shape: WorkplaneShape | 
   painted.mesh.vertices.forEach(([x, y, z], index) => positions.set([x, y, z], index * 3));
   const geometry = new THREE.BufferGeometry();
   geometry.setAttribute("position", new THREE.BufferAttribute(positions, 3));
-  geometry.setIndex(painted.mesh.faces.flat());
+  geometry.setIndex(new THREE.BufferAttribute(flatFaceIndices(painted.mesh.faces), 1));
   // Indirect, so the tree leaves the faces in their order and a hit's face is the painted mesh's own.
   const bvh = new MeshBVH(geometry, { indirect: true });
   const triangle = new THREE.Triangle();
