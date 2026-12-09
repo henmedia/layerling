@@ -7,7 +7,7 @@ import { threadFootprintPatch } from "@/lib/threadGeometry";
 import { pulleyFootprint } from "@/lib/pulleyGeometry";
 import { GRIDFINITY_OVERHANG_KEYS, GRIDFINITY_PADDING_KEYS, normalizeGridfinityOverhang, gridfinityCompartmentLabelsEqual, gridfinityCompartmentSplitsEqual, gridfinityDividerPositionsEqual, gridfinityFootprintPatch, gridfinityOpeningsEqual, gridfinityOutlinesEqual, gridfinityPuzzleFit, gridfinityStripsEqual, normalizeGridfinityPadding, normalizeGridfinityPuzzleSides, normalizeGridfinityStrip, normalizeGridfinityType } from "@/lib/gridfinityGeometry";
 import { MCP_SHAPE_SETTING_KEYS } from "@/lib/mcpShapeSettings";
-import { bentTubeSegmentsEqual } from "@/lib/bentTubeGeometry";
+import { bentTubeSegmentsEqual, normalizeBentTubeInnerProfile } from "@/lib/bentTubeGeometry";
 import { vaseSettingsEqual } from "@/lib/vaseSettings";
 import { qrSettingsEqual } from "@/lib/qrCode";
 import { pattiesSettingsEqual } from "@/lib/pattiesPattern";
@@ -687,7 +687,13 @@ export function fallbackSolidColor(shape: WorkplaneShape) {
  * is cut; made holes both, the box cut as a full block and the tube's middle was gone (Antigravity round 34).
  */
 export function cutsAsHoleInGroup(child: WorkplaneShape): boolean {
-  return Boolean(child.hole) || (child.tubeBoreHole === true && (child.kind === "tube" || child.kind === "ring" || child.kind === "bentTube"));
+  if (child.hole) return true;
+  if (child.tubeBoreHole !== true) return false;
+  // A filleted or chamfered tube is a mesh whose bore still cuts (splitBoreTube reads the tube it was); a solid tube
+  // ("none" inside) with the flag left over has no bore to cut with (Antigravity round 35).
+  const base = child.importedMesh && !child.groupedShapes?.length ? child.edgeTreatmentHistory?.[0]?.before : child;
+  if (!base || (base.kind !== "tube" && base.kind !== "ring" && base.kind !== "bentTube")) return false;
+  return normalizeBentTubeInnerProfile(base.bentTubeInnerProfile) !== "none";
 }
 
 /** The Wall-System parts whose box canonicalizeShape keeps to the size they are built at (skadisBoxSize). */
@@ -898,7 +904,7 @@ function sketchRevolveEqual(a: WorkplaneShape["sketchRevolve"], b: WorkplaneShap
 export function sketchStrokesEqual(a: SketchStroke | undefined, b: SketchStroke | undefined) {
   if (a === b) return true;
   if (!a || !b) return false;
-  return a.width === b.width && a.align === b.align && a.join === b.join && a.cap === b.cap;
+  return a.width === b.width && a.align === b.align && a.join === b.join && a.cap === b.cap && (a.edge ?? 0) === (b.edge ?? 0);
 }
 
 /** Two lists of numbers that hold the same values (a missing list equals only a missing one). */
@@ -1042,6 +1048,7 @@ export function workplaneShapesEqual(a: WorkplaneShape, b: WorkplaneShape) {
     a.parametricSource?.rotationZ === b.parametricSource?.rotationZ &&
     a.parametricSource?.width === b.parametricSource?.width &&
     a.parametricSource?.height === b.parametricSource?.height &&
+    a.parametricSource?.depth === b.parametricSource?.depth &&
     a.springTurns === b.springTurns &&
     a.springWire === b.springWire &&
     a.springHand === b.springHand &&
@@ -1380,7 +1387,13 @@ export function workplaneShapesEqual(a: WorkplaneShape, b: WorkplaneShape) {
     a.transparent === b.transparent &&
     JSON.stringify(a.pinnedSizes ?? null) === JSON.stringify(b.pinnedSizes ?? null) &&
     JSON.stringify(a.pinnedSelections ?? null) === JSON.stringify(b.pinnedSelections ?? null) &&
-    a.finish === b.finish
+    a.finish === b.finish &&
+    // Antigravity round 35: a change of only one of these was taken for no change and dropped.
+    a.listFolder === b.listFolder &&
+    JSON.stringify(a.moldOf ?? null) === JSON.stringify(b.moldOf ?? null) &&
+    Boolean(a.layeredText) === Boolean(b.layeredText) &&
+    Boolean(a.layeredIcon) === Boolean(b.layeredIcon) &&
+    Boolean(a.keyringTab) === Boolean(b.keyringTab)
   );
 }
 

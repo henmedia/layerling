@@ -5,6 +5,7 @@ import { isBuildMessage, reportWorkerBuild } from "@/lib/buildStamp";
 import { createKernelGate, isKernelStatusMessage, type KernelGate } from "@/lib/cadKernelGate";
 import { cloneSketchProfile } from "@/lib/sketchSmoothHandles";
 import { canonicalizeShape, cleanNearZero, shapeDepth, shapeWidth } from "@/lib/workplaneShapes";
+import { carryPreservedShapeMetadata } from "@/lib/shapeMetadataCarry";
 import { SKETCH_CAD_DEFLECTION } from "@/lib/cadModifierRuntime";
 import { createLocalId } from "@/lib/localIds";
 import { revolveProfileFitsAxis } from "@/lib/cadSketchRevolve";
@@ -632,6 +633,8 @@ export function shapeFromCadMesh(
       sourceFormat: "json",
     },
     imagePlate: undefined,
+    // A mesh is no texture mask (offersSurfaceTextureMask): the flag would stay on it unseen (Antigravity round 35).
+    surfaceTextureMask: undefined,
     cadBrep: brep,
     cadMeshDeflection: deflection ?? source.cadMeshDeflection,
     cadBrepFrame: {
@@ -847,7 +850,9 @@ export async function sketchBodyAsOperation(
       ? await cadShapeFromSketchSweep(profile, null)
       : await cadShapeFromSketchProfile(profile, 10, null);
   if (!built) return null;
-  return canonicalizeShape({
+  // Under the same id the body keeps its folder, look and links too (carryPreservedShapeMetadata): without its
+  // folder the object list took the switch for taking it out of the folder (Antigravity round 35).
+  return canonicalizeShape(carryPreservedShapeMetadata(existing, {
     ...built,
     id: existing.id,
     name: existing.name,
@@ -858,5 +863,5 @@ export async function sketchBodyAsOperation(
     hidden: existing.hidden,
     pinnedSizes: existing.pinnedSizes,
     pinnedSelections: existing.pinnedSelections,
-  });
+  }));
 }
