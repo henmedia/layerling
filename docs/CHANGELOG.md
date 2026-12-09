@@ -6,6 +6,8 @@ code still carries it - so a lower number further down is older, not newer.
 
 ## Unreleased
 
+## 1.197.0
+
 ### Shapes and tools
 
 - **Split: "Swap sides" button to choose which half gets the pegs or holes (Discussion #2560, suggested by @aphill52e):** The **Split** window now has a **Swap sides** button below **Pieces** (above **Connectors**) that turns the cut plane's normal by 180° in place without moving the cut: with **Plugs**, **Lip** or **Dovetail**, the two halves swap which one carries the pegs, lip or tongue and which gets the holes, recess or groove; without connectors, the arrow flips and the halves swap their `+` and `-` names. Works across axis planes, picked faces (keeping the **From face** distance consistent), tilted and custom-rotated planes, and multi-piece cuts; pressing it twice returns the original plane, and the connector pin ghosts and plane arrow follow immediately. MCP: `layerling_split_objects` accepts `swapSides: true`. Texts, guide chapter 5 and FAQ updated in all 27 languages. Tests in `modelSplit.test.ts`, `splitPanelConnectors.e2e.ts` and `splitConnectors.e2e.ts`.
