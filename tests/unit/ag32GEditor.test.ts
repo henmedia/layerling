@@ -108,7 +108,7 @@ describe("picking, keys and plates (20, 21)", () => {
   it("the plate bar and plate moves wait for split, edge tool and open groups", () => {
     expect(editor).toContain("disabled={Boolean(historyViewState || splitSession || edgeModifier)}");
     expect(editor).toContain("onRemove={(index) => { if (!refusePlateChangeInOpenGroup()) buildPlates.remove(index); }}");
-    expect(editor).toContain('(op === "remove" || op === "move") && openGroupsRef.current.length');
+    expect(editor).toContain('(op === "remove" || op === "move" || op === "move_objects" || op === "arrange" || op === "layout") && openGroupsRef.current.length');
   });
 
   it("Escape used elsewhere does not close split or edge tool; the small windows close with it", () => {

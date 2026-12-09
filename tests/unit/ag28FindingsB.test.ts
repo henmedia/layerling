@@ -128,8 +128,9 @@ describe("copies of parts once grouped (round 28, finding 7)", () => {
     // Copied side by side as loose objects, too.
     const [loosePart, looseRib] = cloneWorkplaneShapesWithFreshIds([shape(derivedLocalId("part-2", "ungroup")), shape("rib-2", { supportRibFor: "part-2" })], "copy");
     expect(supportRibHolds(loosePart!, looseRib!)).toBe(true);
+    // A rib copied alone leaves its part behind, so it drops the link (round 33, 24.2).
     const lone = cloneWorkplaneShapeTreeWithFreshIds(rib, "copy");
-    expect(lone.supportRibFor).toBe("part-1");
+    expect(lone.supportRibFor).toBeUndefined();
   });
 
   it("leaves the base of ids already stored as it was", () => {
