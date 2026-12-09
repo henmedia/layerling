@@ -564,6 +564,8 @@ function solveWithLead(grid: CableGrid, entry: CableEnd, exit: CableEnd, options
     const inner = Math.acos(Math.max(-1, Math.min(1, dot(u, v))));
     const turn = Math.PI - inner;
     if (turn < 1e-3) continue;
+    // A way that turns straight back has no bend that could round it.
+    if (turn > Math.PI - 1e-2) return { ok: false, error: "noWay" };
     // A straight lead at the surface may be used up whole, a piece between two bends half each.
     const before = len(sub(corners[i - 1], corners[i])) * (i === 1 ? 1 : 0.5);
     const after = len(sub(corners[i + 1], corners[i])) * (i === corners.length - 2 ? 1 : 0.5);
@@ -713,7 +715,9 @@ export function findCableChannel(triangles: ArrayLike<number> | CableGrid, entry
   const grid = "inside" in triangles ? triangles : cableGrid(triangles);
   if (!grid) return { ok: false, error: "noBody" };
   const reach = cableReach(settings);
-  if (len(sub(entry.point, exit.point)) < reach.outer * 4) return { ok: false, error: "endsTooClose" };
+  // As close as two narrow sides allow: a flat slot goes through a wall thinner than it is wide.
+  const span = len(sub(entry.point, exit.point));
+  if (span < reach.inner * 4) return { ok: false, error: "endsTooClose" };
   let best: CableChannelPath | null = null;
   let failure: CableChannelError = "endTooThin";
   // An angular cross-section is searched for as wide as its corners first, then as wide as its narrow side; the walks
@@ -724,7 +728,9 @@ export function findCableChannel(triangles: ArrayLike<number> | CableGrid, entry
   for (const radius of radii) {
     const walks = new Map<number, number[] | null>();
     for (const lead of LEADS) for (const spare of SPARES) for (const tolerance of [1.5, 3]) {
-      const result = solveWithLead(grid, { point: entry.point, normal: unit(entry.normal) }, { point: exit.point, normal: unit(exit.normal) }, settings, radius, Math.max(lead, 2 * reach.outer), tolerance, spare, walks);
+      // The two straight leads never meet: through a thin wall each runs in at most a little under half the way.
+      const straightIn = Math.min(Math.max(lead, 2 * radius), span * 0.45);
+      const result = solveWithLead(grid, { point: entry.point, normal: unit(entry.normal) }, { point: exit.point, normal: unit(exit.normal) }, settings, radius, straightIn, tolerance, spare, walks);
       if (!result.ok) {
         if (failure !== "noWay" && failure !== "tooWinding") failure = result.error;
         continue;

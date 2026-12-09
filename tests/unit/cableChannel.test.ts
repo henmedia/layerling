@@ -227,6 +227,33 @@ describe("the channel's cross-section (Discussion #2525)", () => {
     expect(!through.ok || through.thin).toBe(true);
   });
 
+  it("goes straight through a wall thinner than the slot is wide, and a round cable through a thin wall", () => {
+    // A wall 16 mm thick: the leads stop short of each other, so the channel is one straight piece, not a reversal.
+    const wall = boxTriangles(0, 0, 0, 16, 40, 60);
+    const ends = [{ point: [-8, 20, 0] as Vec3, normal: [-1, 0, 0] as Vec3 }, { point: [8, 20, 0] as Vec3, normal: [1, 0, 0] as Vec3 }] as const;
+    for (const options of [{ shape: "slot" as const, diameter: 3, width: 20 }, { diameter: 5 }]) {
+      const result = findCableChannel(wall, ends[0], ends[1], options);
+      expect(result.ok).toBe(true);
+      if (!result.ok) continue;
+      expect(result.segments).toHaveLength(1);
+      expect(result.length).toBeCloseTo(16, 0);
+      expect(result.thin).toBe(false);
+    }
+  });
+
+  it("bends a flat ribbon slot from a side up into the top", () => {
+    const block = boxTriangles(0, 0, 0, 70, 30, 50);
+    const result = findCableChannel(block, { point: [-35, 9, 0], normal: [-1, 0, 0] }, { point: [15, 30, 0], normal: [0, 1, 0] }, { shape: "slot", diameter: 2, width: 20, minBend: 12 });
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    expect(result.thin).toBe(false);
+    expect(result.tight).toBe(false);
+    expect(result.segments.length).toBeGreaterThan(1);
+    // The ribbon lies flat and bends across its thin side: the tube stays 20 mm deep all the way.
+    const zs = tubeMesh(result).map((vertex) => vertex[2]);
+    expect(Math.max(...zs) - Math.min(...zs)).toBeCloseTo(20, 1);
+  });
+
   it("makes a square channel that keeps its wall at the corners", () => {
     const block = boxTriangles(0, 0, 0, 80, 40, 40);
     const result = findCableChannel(block, { point: [-40, 12, 0], normal: [-1, 0, 0] }, { point: [20, 40, 0], normal: [0, 1, 0] }, { shape: "square", diameter: 6, minBend: 20 });

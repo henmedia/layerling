@@ -1583,6 +1583,7 @@ export function makeShapeFromAsset(
     bentTubeProfile: customization.bentTubeProfile,
     bentTubeInnerProfile: customization.bentTubeInnerProfile,
     bentTubeSize: customization.bentTubeSize,
+    bentTubeProfileWidth: customization.bentTubeProfileWidth,
     bentTubeWall: customization.bentTubeWall,
     bentTubeQuality: customization.bentTubeQuality,
   }) : null;

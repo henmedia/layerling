@@ -771,6 +771,11 @@ describe("the rectangle profile (Discussion #2525)", () => {
     expect(entry.bentTubeProfile).toBe("rectangle");
     expect(entry.bentTubeProfileWidth).toBe(25);
     expect(entry.bentTubeInnerProfile).toBeUndefined();
+    // A new bent tube from that default is the rectangle, as wide as remembered.
+    const asset = toolbarShapeAssets.find((candidate) => candidate.kind === "bentTube")!;
+    const made = makeShapeFromAsset(asset, undefined, { bentTubeProfile: "rectangle", bentTubeProfileWidth: 25, bentTubeSize: 3 });
+    expect(made.bentTubeProfileWidth).toBe(25);
+    expect(made.depth).toBeCloseTo(bentTubeNaturalDimensions({ ...made, bentTubeProfileWidth: 25 }).depth, 6);
   });
 });
 
