@@ -353,11 +353,16 @@ export function SecondViewWindow({ popup, showHoverHints = true, hoverHintsOffOn
       rig.camera.updateMatrixWorld();
       syncViewCube(rig, cubeRef.current);
       const plateVisible = state.workplaneLayer.visible;
+      // The 3D view's own switch puts the plates away on the layer's children; this view has a switch of its own and
+      // decides alone, so the plates are shown or hidden here whatever the 3D view does (Discussion #2545).
+      const plateChildren = state.workplaneLayer.children.map((child) => [child, child.visible] as const);
       state.workplaneLayer.visible = !workplaneHiddenRef.current;
+      for (const [child] of plateChildren) if (child.userData.faceWorkplane !== true) child.visible = !workplaneHiddenRef.current;
       try {
         renderFrame({ renderer, scene: state.scene, camera: rig.camera, shapeLayer: state.shapeLayer, shapeRecords: state.shapeRecords, sectionPlane: state.sectionPlane });
       } finally {
         state.workplaneLayer.visible = plateVisible;
+        for (const [child, visible] of plateChildren) child.visible = visible;
       }
     };
     frameId = popup.requestAnimationFrame(animate);
