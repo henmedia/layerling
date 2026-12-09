@@ -30,6 +30,7 @@ describe("the second view and the plate switch of the 3D view (Antigravity round
   it("decides alone about the plates it draws and gives the children their state back", () => {
     const second = read("components/workplane/SecondViewWindow.tsx");
     expect(second).toContain("const plateChildren = state.workplaneLayer.children.map((child) => [child, child.visible] as const);");
+    expect(second).toContain("state.workplaneLayer.visible = true;");
     expect(second).toContain("child.visible = !workplaneHiddenRef.current");
     expect(second).toContain("for (const [child, visible] of plateChildren) child.visible = visible;");
   });
