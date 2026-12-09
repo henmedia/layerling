@@ -62,7 +62,7 @@ type Point = { x: number; z: number };
 type Arc = { cx: number; cz: number; rx: number; rz: number; start: number; end: number };
 type Corner = { start: Point; end: Point; arc?: Arc };
 
-export const CAD_PROFILE_SHAPE_KINDS = new Set<WorkplaneShape["kind"]>(["polygon", "star", "heart", "crescent", "slot", "honeycomb", "windowFrame", "gear", "pulley", "knurl", "dovetail", "teardrop", "port", "counterbore", "countersink", "doubleCountersink", "finishingWasher", "ellipse", "cylinder", "tube", "ring", "halfSphere", "paraboloid", "curvedCone", "sphere", "cone", "pyramid", "wedge", "cove", "roundRoof", "roundedBox", "text", "bentTube", "loft", "spring", "vase"]);
+export const CAD_PROFILE_SHAPE_KINDS = new Set<WorkplaneShape["kind"]>(["polygon", "star", "heart", "crescent", "slot", "honeycomb", "windowFrame", "gear", "pulley", "knurl", "dovetail", "teardrop", "port", "counterbore", "countersink", "doubleCountersink", "finishingWasher", "ellipse", "cylinder", "tube", "ring", "halfSphere", "paraboloid", "curvedCone", "sphere", "cone", "pyramid", "wedge", "roof", "cove", "roundRoof", "roundedBox", "text", "bentTube", "loft", "spring", "vase"]);
 
 function shortestAngleDelta(from: number, to: number) {
   let delta = to - from;
@@ -1129,6 +1129,12 @@ export function cadProfileForShapeKind(shape: WorkplaneShape, designedRound = fa
       const half = width / 2;
       return { loops: [polygonLoop([{ x: -half, z: 0 }, { x: half, z: 0 }, { x: half, z: shape.height }])], frame: alongDepthFrame(depth) };
     }
+    case "roof": {
+      // A gable roof (createBooleanRoofGeometry): the triangle with its ridge over the middle, pushed along the depth like the
+      // wedge, so a STEP export and the edge tool get it exact (Antigravity round 33).
+      const half = width / 2;
+      return { loops: [polygonLoop([{ x: -half, z: 0 }, { x: half, z: 0 }, { x: 0, z: shape.height }])], frame: alongDepthFrame(depth) };
+    }
     case "cove": {
       // The wedge's triangle with its slope hollowed out by one arc (coveGeometry): the arc from the top of the upright side down to the end of the bottom side, then the corner.
       const half = width / 2;
@@ -1411,7 +1417,7 @@ export function asDesignedRound(shape: WorkplaneShape): WorkplaneShape {
  * top point stays straight: the body is the ruled loft between the two ends,
  * exactly. Text is left out - it reaches the edge tool glyph by glyph.
  */
-const LOFTABLE_KINDS = new Set<WorkplaneShape["kind"]>(["box", "cylinder", "ellipse", "polygon", "tube", "ring", "slot", "star", "heart", "crescent", "honeycomb", "dovetail", "roundedBox", "knurl"]);
+const LOFTABLE_KINDS = new Set<WorkplaneShape["kind"]>(["box", "cylinder", "ellipse", "polygon", "tube", "ring", "slot", "star", "heart", "crescent", "honeycomb", "windowFrame", "dovetail", "roundedBox", "knurl"]);
 
 /**
  * The tapered, leaning or twisted shape as a loft between its bottom and top

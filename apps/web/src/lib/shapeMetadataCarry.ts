@@ -22,6 +22,12 @@ export const PRESERVED_SHAPE_METADATA_KEYS = [
   "surfaceFillOf",
   "stencilBridge",
   "breakawayBase",
+  // Antigravity round 33: the vase's parts, Gridfinity's keys, clips and labels, and a texture mask.
+  "vasePartOf",
+  "gridfinityKeyOf",
+  "gridfinityClipOf",
+  "gridfinityLabelOf",
+  "surfaceTextureMask",
 ] as const satisfies ReadonlyArray<keyof WorkplaneShape>;
 
 /**

@@ -40,13 +40,16 @@ function matchLevels(lower: EdgeRing[], upper: EdgeRing[]): number[] | null {
   const matches: number[] = [];
   for (const ring of upper) {
     const outer = signedArea(ring) > 0;
+    // An outer ring belongs to the smallest fuller ring round it; a hole to the largest fuller hole inside it: in a
+    // letter with an island in its hole and a hole in that island (®, 回) the island's small hole lies inside the
+    // big hole too, and taking the smallest matched it there (Antigravity round 33).
     let found = -1;
-    let foundArea = Infinity;
+    let foundArea = outer ? Infinity : -Infinity;
     lower.forEach((candidate, index) => {
       if ((signedArea(candidate) > 0) !== outer || taken.has(index)) return;
       const contains = outer ? inside(ring[0], candidate) : inside(candidate[0], ring);
       const area = Math.abs(signedArea(candidate));
-      if (contains && area < foundArea) {
+      if (contains && (outer ? area < foundArea : area > foundArea)) {
         found = index;
         foundArea = area;
       }

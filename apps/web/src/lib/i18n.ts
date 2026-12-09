@@ -164,9 +164,18 @@ export function getLanguage(): Language {
   return current;
 }
 
+/** The language the person chose themselves in this visit, or null (Antigravity round 33). */
+let chosen: Language | null = null;
+
+/** The language chosen by hand in this visit, even where the browser keeps no storage; null when none was. */
+export function chosenLanguage(): Language | null {
+  return chosen;
+}
+
 function applyLanguage(language: Language, persist: boolean) {
-  if (language === current) return;
-  current = language;
+  // A choice is kept even when it is the language already shown: English picked while the browser's own language was
+  // still loading was never stored, and the next visit went back to the browser's (Antigravity round 33).
+  if (persist) chosen = language;
   if (persist && typeof window !== "undefined") {
     try {
       window.localStorage.setItem(LANGUAGE_STORAGE_KEY, language);
@@ -174,6 +183,8 @@ function applyLanguage(language: Language, persist: boolean) {
       // A browser that refuses storage still gets the language for this visit.
     }
   }
+  if (language === current) return;
+  current = language;
   // Screen readers and hyphenation read this, not just the eye - and the
   // server always renders "en", so a stored German choice has to correct it
   // here, once, on the one path every language change already takes.

@@ -467,7 +467,7 @@ export function DrawingDimensionsWindow({
             })}
           </ol>
           {staleCount ? (
-            <button type="button" className="drawing-dimensions-action" onClick={() => change(dimensions.filter((_, i) => fitting[i]))}>
+            <button type="button" className="drawing-dimensions-action" onClick={() => { change(dimensions.filter((_, i) => fitting[i])); setChosen(null); }}>
               {t("drawingDimensions.removeStale", { count: staleCount })}
             </button>
           ) : null}

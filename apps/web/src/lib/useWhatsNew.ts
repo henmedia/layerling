@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { detectLanguage, getLanguage, type Language } from "@/lib/i18n";
+import { chosenLanguage, detectLanguage, getLanguage, type Language } from "@/lib/i18n";
 import { useLanguage } from "@/lib/useLanguage";
 import { compareVersions, lastSeenVersion, latestWhatsNew, loadedWhatsNewEntries, loadWhatsNew, whatsNewSince, type WhatsNewEntry } from "@/lib/whatsNew";
 
@@ -24,7 +24,8 @@ export type WhatsNewView = {
  */
 function whatsNewLanguage(): Language {
   const language = getLanguage();
-  return language === "en" ? detectLanguage() : language;
+  // English chosen by hand is English, also where the browser stores nothing (Antigravity round 33).
+  return language === "en" && chosenLanguage() !== "en" ? detectLanguage() : language;
 }
 
 const NO_ENTRIES: readonly WhatsNewEntry[] = [];

@@ -1297,19 +1297,23 @@ function handle_save(string $root, string $folder): void
             @mkdir($thumbnailsRoot, 0775, true);
         }
         $pendingThumbnail = thumbnail_path($folder, $fileName, $savedRevision);
-        // Removed again unless the project below makes it into place.
-        cleanup_later($pendingThumbnail);
+        // Written beside its place first and moved there only once the project is: written straight onto its name,
+        // a failed move in the same second at the same size took away the picture the project already had
+        // (Antigravity round 33). Removed again unless the project below makes it into place.
+        $temporaryThumbnail = $pendingThumbnail . '.' . bin2hex(random_bytes(4)) . '.tmp';
+        cleanup_later($temporaryThumbnail);
         // A picture that could not be written (the folder belongs to someone else) is not announced below:
         // the design is saved without one instead of showing a broken picture.
-        $thumbnailWritten = @file_put_contents($pendingThumbnail, $thumbnailBytes) !== false;
+        $thumbnailWritten = @file_put_contents($temporaryThumbnail, $thumbnailBytes) !== false;
     }
 
     if (!@rename($temporaryPath, $filePath)) {
         fail('The finished project could not be moved into place', 500);
     }
     cleanup_now($temporaryPath);
-    if ($thumbnailBytes !== null) {
-        cleanup_now(thumbnail_path($folder, $fileName, $savedRevision));
+    if ($thumbnailBytes !== null && $thumbnailWritten) {
+        $thumbnailWritten = @rename($temporaryThumbnail, thumbnail_path($folder, $fileName, $savedRevision));
+        if ($thumbnailWritten) cleanup_now($temporaryThumbnail);
     }
     if ($legacyStat !== null) {
         // The .lyl holds it now: the .skf goes, with its pictures and description.

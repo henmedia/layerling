@@ -1131,6 +1131,9 @@ function cachedUnplacedMesh(shape: WorkplaneShape) {
 function rememberUnplacedMesh(shape: WorkplaneShape, mesh: MeshData) {
   // A building part built before the kernel arrived is its pieces as they are, not yet one body: built again then.
   if (shape.kind === "archPart" && !loadedManifoldRuntime()) return;
+  // So are a Skadis part, a Gridfinity bin and a box with a frame: before the kernel they are a plain stand-in (no slots,
+  // shelves, dividers or round ends), which every later reader of the mesh would have kept (Antigravity round 33).
+  if ((shape.kind === "skadis" || shape.kind === "gridfinity" || shape.kind === "box" || shape.kind === "roundedBox") && !loadedManifoldRuntime()) return;
   if (((shape.kind === "text" || lettered(shape)) && !textFontsLoaded()) || mesh.vertices.length > MAX_UNPLACED_MESH_VERTICES) return;
   unplacedMeshCache.push({ shape: { ...shape }, mesh: { name: mesh.name, vertices: mesh.vertices, faces: mesh.faces.map(([a, b, c]) => [a, b, c]) }, fontState: unplacedFontState(shape) });
   let vertexCount = unplacedMeshCache.reduce((sum, entry) => sum + entry.mesh.vertices.length, 0);

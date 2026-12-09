@@ -155,9 +155,19 @@ export function sectionPointFromFrame(point: readonly [number, number, number], 
 }
 
 /** A mesh moved into the frame, so slicing it across a frame axis is the same as across a world axis. */
+const meshesInFrame = new WeakMap<object, { key: string; moved: unknown }>();
+
 export function sectionMeshInFrame<T extends { vertices: ReadonlyArray<readonly [number, number, number]> }>(mesh: T, frame?: SectionFrame | null): T {
   if (!frame) return mesh;
-  return { ...mesh, vertices: mesh.vertices.map((vertex) => sectionPointToFrame(vertex, frame)) };
+  // The same mesh in the same frame is the same object at each slider step, so its welded corners are kept too
+  // (sectionSvg.ts weldMesh; Antigravity round 33). A frame that moved gives a new one.
+  const { origin, xAxis, yAxis, zAxis } = frame;
+  const key = [origin, xAxis, yAxis, zAxis].map((v) => `${v.x},${v.y},${v.z}`).join(";");
+  const kept = meshesInFrame.get(mesh);
+  if (kept && kept.key === key) return kept.moved as T;
+  const moved = { ...mesh, vertices: mesh.vertices.map((vertex) => sectionPointToFrame(vertex, frame)) };
+  meshesInFrame.set(mesh, { key, moved });
+  return moved;
 }
 
 /**

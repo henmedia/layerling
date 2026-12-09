@@ -34,7 +34,23 @@ export function roundFaceTriangles(positions: ArrayLike<number>, hitTriangle: nu
 /** What every search for a round face on the same triangles needs: their normals, their areas and which meet at each corner. */
 type RoundFaceGraph = { normals: Float64Array; areas: Float64Array; corners: CornerTriangles };
 
+const roundFaceGraphs = new WeakMap<object, RoundFaceGraph>();
+
+/**
+ * The graph of a set of triangles, kept for the same typed array: hovering a curved face crosses one triangle after
+ * another of the same mesh, and building it each time was most of the hover's time (Antigravity round 33). The world
+ * corners the viewport passes are kept and not written into; new corners are a new array.
+ */
 function roundFaceGraph(positions: ArrayLike<number>): RoundFaceGraph {
+  if (!(positions instanceof Float64Array)) return roundFaceGraphNow(positions);
+  const kept = roundFaceGraphs.get(positions);
+  if (kept) return kept;
+  const graph = roundFaceGraphNow(positions);
+  roundFaceGraphs.set(positions, graph);
+  return graph;
+}
+
+function roundFaceGraphNow(positions: ArrayLike<number>): RoundFaceGraph {
   const triangleCount = Math.floor(positions.length / 9);
   const normals = new Float64Array(triangleCount * 3);
   const areas = new Float64Array(triangleCount);

@@ -13,7 +13,8 @@ import { footprintFollowerPatch, scaledHorizontalShapePatch, worldBoxOfShapes } 
 import { boxFrameHeightFollowerPatch } from "@/lib/boxFrame";
 import { POSITION_TYPED_LIMIT } from "@/lib/workplaneSettings";
 import { heightPatchKeepingBase, shapeIsTurned } from "@/lib/rotationPivot";
-import { cleanNearZero, keepsRoundFootprint, proportionalResizeScale, resizedImportedMeshPositions, resizedShapeSize, shapeDepth, shapeHasTaper, shapeWidth } from "@/lib/workplaneShapes";
+import { MIN_SKADIS_JOINER, MIN_SKADIS_JOINER_PLATE, normalizeSkadisBoard, normalizeSkadisPart } from "@/lib/skadisGeometry";
+import { canonicalizeShape, cleanNearZero, keepsRoundFootprint, proportionalResizeScale, resizedImportedMeshPositions, resizedShapeSize, shapeDepth, shapeHasTaper, shapeWidth } from "@/lib/workplaneShapes";
 import { type DimensionMark, type RotationAxis, type RotationPlaneView, type RotationWheelView, type TransformHandleKind } from "@/components/workplane/TransformOverlay";
 import type { WorkplaneShape } from "@/types/layerling";
 import { directionIsOwnShapeAxis } from "@/lib/geometryRotation";
@@ -27,6 +28,30 @@ function isParametricPipeClamp(shape: WorkplaneShape) {
 }
 
 /** Which of a body's own measures runs along `axis`, when one does; null for a slant. */
+function isParametricJoiner(shape: WorkplaneShape) {
+  return shape.kind === "skadis" && normalizeSkadisPart(shape.skadisPart) === "joiner" && !shape.importedMesh && !shape.cadBrep && !shape.groupedShapes?.length;
+}
+
+/**
+ * The least own sizes a body is built at, where canonicalizeShape holds them: the Nordic Joiner (PR #2551). A handle
+ * that pulls it smaller stops there, or the middle moved for a size that was put back and the joiner slid or rose off
+ * the plate (Antigravity round 33).
+ */
+function leastOwnSizes(shape: WorkplaneShape): { width: number; height: number; depth: number } | null {
+  if (!isParametricJoiner(shape)) return null;
+  return { width: MIN_SKADIS_JOINER, height: MIN_SKADIS_JOINER, depth: normalizeSkadisBoard(shape.skadisBoard) + MIN_SKADIS_JOINER_PLATE };
+}
+
+/**
+ * The body as it will be built after a change, for measuring where it then stands: canonicalizeShape puts back a pipe
+ * clamp's or a joiner's sizes, so a frame measured from the size asked placed it off the plate (Antigravity round 33).
+ * Other bodies are measured as asked, as before.
+ */
+export function builtDraft(shape: WorkplaneShape, patch: Partial<WorkplaneShape>): WorkplaneShape {
+  const draft = { ...shape, ...patch } as WorkplaneShape;
+  return isParametricPipeClamp(shape) || isParametricJoiner(shape) ? canonicalizeShape(draft) : draft;
+}
+
 function ownMeasureAlong(shape: WorkplaneShape, axis: THREE.Vector3): "width" | "height" | "depth" | null {
   const turn = quaternionForShape(shape);
   const direction = axis.clone().normalize();
@@ -220,7 +245,7 @@ export function patchWithPreservedWorldYEdge(shape: WorkplaneShape, patch: Parti
     return patch;
   }
   const startBounds = selectionWorldYBounds(startFrame);
-  const draftShape = { ...shape, ...patch };
+  const draftShape = builtDraft(shape, patch);
   const draftFrame = selectionFrameForShapes([draftShape], [shape.id]);
   if (!draftFrame) {
     return patch;
@@ -239,7 +264,7 @@ export function patchWithPreservedWorldYEdge(shape: WorkplaneShape, patch: Parti
  */
 export function patchKeepingWorldCenter(shape: WorkplaneShape, patch: Partial<WorkplaneShape>) {
   const startFrame = selectionFrameForShapes([shape], [shape.id]);
-  const draftShape = { ...shape, ...patch };
+  const draftShape = builtDraft(shape, patch);
   const draftFrame = selectionFrameForShapes([draftShape], [shape.id]);
   if (!startFrame || !draftFrame) {
     return patch;
@@ -314,7 +339,7 @@ export function patchWithResizeAnchor(
     return patchWithPreservedWorldBottom(shape, patch);
   }
 
-  const draftShape = { ...shape, ...patch };
+  const draftShape = builtDraft(shape, patch);
   const draftFrame = selectionFrameForShapes([draftShape], [shape.id]);
   const width = Math.max(MIN_SHAPE_SIZE, draftFrame?.width ?? patch.width ?? shapeWidth(shape));
   const depth = Math.max(MIN_SHAPE_SIZE, draftFrame?.depth ?? patch.depth ?? shapeDepth(shape));
@@ -482,6 +507,15 @@ function resizeShapeFromFrameHandleBox(
       if (z.fixed) flipZ = false;
     }
     uniformScale = 1;
+  }
+  const least = leastOwnSizes(shape);
+  if (least && (signs.x || signs.z)) {
+    const held = (axis: THREE.Vector3, next: number) => {
+      const own = ownMeasureAlong(shape, axis);
+      return own ? Math.max(least[own], next) : next;
+    };
+    if (signs.x) nextWidth = held(frame.xAxis, nextWidth);
+    if (signs.z) nextDepth = held(frame.zAxis, nextDepth);
   }
   const heightAnchorY = altKey ? frame.center.y : selectionWorldYBounds(frame).min;
 
@@ -731,11 +765,15 @@ function resizeShapeAlongFrameNormalBox(
   if (pipeClampMeasure === "width" || pipeClampMeasure === "depth") return {};
   // A Gridfinity bin is whole height units (a tray's height is free): the height is rounded before the fixed face is kept.
   // A pipe clamp's height never drops below what its screw hole and pockets need (Discussion #2523), turned or not.
+  const least = leastOwnSizes(shape);
+  const leastMeasure = least ? ownMeasureAlong(shape, frame.yAxis) : null;
   const frameHeight = shape.kind === "gridfinity" && !shape.rotationX && !shape.rotationZ
     ? gridfinityFootprintPatch({ ...shape, height: Math.abs(nextFrameHeight) }).height
     : pipeClampMeasure === "height"
       ? pipeClampPlan({ ...shape, height: Math.abs(nextFrameHeight) }).height
-      : nextFrameHeight;
+      : least && leastMeasure
+        ? Math.max(least[leastMeasure], Math.abs(nextFrameHeight))
+        : nextFrameHeight;
   // Negative past the other face: the centre crosses the fixed face, the sizes stay positive.
   const scale = frameHeight / Math.max(MIN_SHAPE_SIZE, frame.height);
   const currentCenter = shapeCenter(shape);
@@ -1011,7 +1049,7 @@ export function turnedItemScalePatch(
   });
   const startBottom = worldBoxOfShapes([shape]).min.y;
   const wantedBottom = heightAnchorY + (startBottom - heightAnchorY) * uniformScale;
-  const delta = wantedBottom - worldBoxOfShapes([{ ...shape, ...patch } as WorkplaneShape]).min.y;
+  const delta = wantedBottom - worldBoxOfShapes([builtDraft(shape, patch)]).min.y;
   return {
     ...patch,
     x: cleanNearZero(center.x, 0.0005),

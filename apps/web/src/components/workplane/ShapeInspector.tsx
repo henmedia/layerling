@@ -13190,17 +13190,17 @@ export function SelectionInspector({
         </p>
       ) : null}
       {fitModule && onUpdateShapes ? (
-        <button type="button" className="inspector-action-button selection-gear-fit" disabled={anyLocked} title={t("inspector.gearPairFitHint")} onClick={fitGearPair}>
+        <button type="button" className="inspector-action-button selection-gear-fit" disabled={anyLocked || shapes.some(holdsShapeLock)} title={t("inspector.gearPairFitHint")} onClick={fitGearPair}>
           {t("inspector.gearPairFitApply")}
         </button>
       ) : null}
       {gearPairOff && onUpdateShapes ? ([0, 1] as const).map((index) => (
-        <button key={shapes[index].id} type="button" className="inspector-action-button selection-gear-fit" disabled={anyLocked} title={t("inspector.gearPairKeepHint")} onClick={() => keepGear(index)}>
+        <button key={shapes[index].id} type="button" className="inspector-action-button selection-gear-fit" disabled={anyLocked || shapes.some(holdsShapeLock)} title={t("inspector.gearPairKeepHint")} onClick={() => keepGear(index)}>
           {t("inspector.gearPairKeep", { name: displayShapeName(shapes[index]) })}
         </button>
       )) : null}
       {outlineSource && onFitGridfinityOutline ? (
-        <button type="button" className="inspector-action-button" disabled={anyLocked} title={t("inspector.gridfinityOutlineFitHint")} onClick={() => void onFitGridfinityOutline(outlinePlates[0].id, outlineSource.id)}>
+        <button type="button" className="inspector-action-button" disabled={anyLocked || holdsShapeLock(outlinePlates[0])} title={t("inspector.gridfinityOutlineFitHint")} onClick={() => void onFitGridfinityOutline(outlinePlates[0].id, outlineSource.id)}>
           {t("inspector.gridfinityOutlineFit")}
         </button>
       ) : null}

@@ -128,11 +128,11 @@ export async function importedStepFileWithXcaf(fileName: string, buffer: ArrayBu
     // as surface models (#830: 85 entries holding 390 bodies, the screws of a part under one entry). Each becomes a part.
     const bodiesOf = (shape: Leaf["shape"]): Array<Leaf["shape"]> => {
       const solids = kernel.getSubShapes(shape, "solid");
-      handles.push(...solids);
+      for (const solid of solids) handles.push(solid);
       if (solids.length > 1) return solids;
       if (solids.length === 0) {
         const shells = kernel.getSubShapes(shape, "shell");
-        handles.push(...shells);
+        for (const shell of shells) handles.push(shell);
         if (shells.length > 1) return shells;
       }
       return [shape];

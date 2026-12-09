@@ -1231,11 +1231,20 @@ export async function POST(request: Request) {
       } finally {
         await thumbnailHandle.close();
       }
-      await fs.rename(temporaryThumbnailPath, sharedThumbnailPath(folder, fileName, savedRevision));
-      temporaryThumbnailPath = "";
     }
     await fs.rename(temporaryPath, filePath);
     temporaryPath = "";
+    // The picture goes to its place once the project is there: moved first, a failed move left it behind under a name
+    // no project had, or over the picture the project already had (Antigravity round 33).
+    if (temporaryThumbnailPath) {
+      // The project is saved by now: a picture that cannot follow is left out (and removed below), not a failed save.
+      try {
+        await fs.rename(temporaryThumbnailPath, sharedThumbnailPath(folder, fileName, savedRevision));
+        temporaryThumbnailPath = "";
+      } catch {
+        // see above
+      }
+    }
     if (legacyStat) {
       // The .lyl holds it now: the .skf goes, with its pictures and description.
       await fs.unlink(legacyPath).catch((error) => {

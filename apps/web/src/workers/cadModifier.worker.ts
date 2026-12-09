@@ -509,7 +509,7 @@ function reconstructMeshSolid(cad: OcctKernel, part: CadModifierMeshPart) {
       const restored = cad.fromBREP(kept.brep);
       if (cad.isSolid(restored) && cadShapeIsValid(cad, restored)) {
         if (kept.report) exactReports.push(kept.report);
-        else if (facetedMeshSolid(cad, part, restored)) facetedMeshSolids += 1;
+        if (kept.report ? facetedReport(kept.report) : facetedMeshSolid(cad, part, restored)) facetedMeshSolids += 1;
         return restored;
       }
     } catch (error) {
@@ -520,7 +520,7 @@ function reconstructMeshSolid(cad: OcctKernel, part: CadModifierMeshPart) {
   const rebuilt = rebuiltMeshSolid(cad, part);
   const solid = rebuilt.solid;
   if (rebuilt.report) exactReports.push(rebuilt.report);
-  else if (facetedMeshSolid(cad, part, solid)) facetedMeshSolids += 1;
+  if (rebuilt.report ? facetedReport(rebuilt.report) : facetedMeshSolid(cad, part, solid)) facetedMeshSolids += 1;
   if (key !== null) {
     try {
       meshSolids.set(key, { brep: storedBrep(cad, solid), report: rebuilt.report });
@@ -593,6 +593,13 @@ function facetedMeshSolid(cad: OcctKernel, part: CadModifierMeshPart, solid: Sha
   const triangles = part.indices ? part.indices.length / 3 : 0;
   if (triangles < FACETED_MIN_TRIANGLES) return false;
   return faceCount(cad, solid) * 2 > triangles;
+}
+/**
+ * The same judgement from an exact rebuild's own counts, without asking the kernel again: one round hole found in a
+ * freeform mesh made the rebuild "exact" while the rest stayed one face per triangle (Antigravity round 33).
+ */
+function facetedReport(report: CadModifierExactReport) {
+  return report.triangles >= FACETED_MIN_TRIANGLES && report.faces * 2 > report.triangles;
 }
 /** Below this, a mesh is a simple body whose faces are worth picking as they are. */
 const FACETED_MIN_TRIANGLES = 48;
@@ -743,7 +750,9 @@ function plainMeshSolid(cad: OcctKernel, part: CadModifierMeshPart) {
     }
 
     const faces = cad.getSubShapes(imported, "face");
-    made.push(...faces);
+    // One at a time: a dense mesh's faces past the argument limit threw before any was kept, and none was freed
+    // (Antigravity round 33).
+    for (const face of faces) made.push(face);
     if (faces.length === 0) throw new Error("The selected object has no closed faces");
     for (const tolerance of [1e-5, 1e-4, 1e-3, 1e-2]) {
       try {
@@ -756,7 +765,7 @@ function plainMeshSolid(cad: OcctKernel, part: CadModifierMeshPart) {
         if (cad.isSolid(candidate) && cadShapeIsValid(cad, candidate)) return (result = candidate);
         // A mesh of several loose pieces (a group of holes, two bodies grouped side by side) sews to one
         // shell per piece, which is no single solid; each piece becomes a solid and they are joined (#394).
-        const joined = joinedShellSolids(cad, candidate);
+        const joined = joinedShellSolids(cad, candidate, kept);
         if (joined) return (result = joined);
       } catch (error) {
         if (isFatalKernelFault(error)) throw error;
@@ -773,22 +782,25 @@ function plainMeshSolid(cad: OcctKernel, part: CadModifierMeshPart) {
  * The solids of a sewn mesh that came out as several closed shells, fused into one body. Null when
  * there is only one shell or one of them is not closed - then the mesh really is open.
  */
-function joinedShellSolids(cad: OcctKernel, sewn: ShapeHandle) {
-  const shells = cad.isShell(sewn) ? [sewn] : cad.getSubShapes(sewn, "shell");
+function joinedShellSolids(cad: OcctKernel, sewn: ShapeHandle, keep: (handle: ShapeHandle) => ShapeHandle) {
+  // Every handle made on the way is handed to `keep`, so the caller frees all but the result, also when this gives up
+  // (Antigravity round 33: shells, solids and the fuse steps stayed in the worker's arena).
+  const shells = cad.isShell(sewn) ? [sewn] : cad.getSubShapes(sewn, "shell").map(keep);
   if (shells.length < 2) return null;
   const solids: ShapeHandle[] = [];
   for (const shell of shells) {
-    let solid = cad.makeSolid(shell);
-    if (!(cad.getVolume(solid) > 0)) solid = cad.makeSolid(cad.reverseShape(shell));
+    let solid = keep(cad.makeSolid(shell));
+    if (!(cad.getVolume(solid) > 0)) solid = keep(cad.makeSolid(keep(cad.reverseShape(shell))));
     if (!(cad.getVolume(solid) > 0) || !cadShapeIsValid(cad, solid)) return null;
     solids.push(solid);
   }
   let joined = solids[0];
   for (let index = 1; index < solids.length; index += 1) {
-    joined = cad.fuse(joined, solids[index]);
+    joined = keep(cad.fuse(joined, solids[index]));
   }
-  joined = cad.unifySameDomain(cad.simplify(joined));
-  return cad.getSubShapes(joined, "solid").length > 0 && cadShapeIsValid(cad, joined) ? joined : null;
+  joined = keep(cad.unifySameDomain(keep(cad.simplify(joined))));
+  const pieces = cad.getSubShapes(joined, "solid").map(keep);
+  return pieces.length > 0 && cadShapeIsValid(cad, joined) ? joined : null;
 }
 
 /**
@@ -854,6 +866,9 @@ function combinedScope(cad: OcctKernel, parts: CadModifierMeshPart[], depth: num
 }
 
 function reconstructParts(cad: OcctKernel, parts: CadModifierMeshPart[], guardedFuse = false): ShapeHandle {
+  // Each try counts its own parts: a retry after releaseSession rebuilds them all again (Antigravity round 33).
+  exactReports = [];
+  facetedMeshSolids = 0;
   // A hole on its own, or a group of holes only, is the body to treat itself (#1055): it stays a
   // hole in the scene, and here it is built like a solid.
   const holesOnly = parts.length > 0 && parts.every((part) => part.hole);
@@ -924,7 +939,10 @@ function isDisplayCadEdge(edge: CollectedCadEdgeGeometry) {
 function treatmentDetailFaceAreaLimit(faceAreas: number[]) {
   const finiteAreas = faceAreas.filter((area) => Number.isFinite(area) && area > 1e-8);
   if (finiteAreas.length === 0) return 0;
-  return Math.max(1e-8, Math.max(...finiteAreas) * 0.3);
+  // A loop, not a spread: a body of more than ~125,000 faces overflowed the call stack (Antigravity round 33).
+  let largest = 0;
+  for (const area of finiteAreas) if (area > largest) largest = area;
+  return Math.max(1e-8, largest * 0.3);
 }
 
 function touchesTreatmentDetailFace(edge: CollectedCadEdgeGeometry, areaLimit: number) {

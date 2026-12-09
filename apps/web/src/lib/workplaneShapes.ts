@@ -161,6 +161,9 @@ export function cloneWorkplaneShapesWithFreshIds(shapes: readonly WorkplaneShape
     };
     const part = shape.supportRibFor ? bases.get(shape.supportRibFor) : undefined;
     if (part) next.supportRibFor = part;
+    // A rib copied without its body is a rib of nothing: kept, its link let the copy pass through the original body
+    // in the clearance and print checks (Antigravity round 33).
+    else delete next.supportRibFor;
     if (shape.lidFor) {
       const body = ids.get(shape.lidFor.body);
       const parts = shape.lidFor.parts?.flatMap((each) => ids.get(each) ?? []);

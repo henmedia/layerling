@@ -348,8 +348,8 @@ describe("gridfinity bin overhang: saved, passed on and reached through the MCP"
       expect(tapeShapeTopologyKey(changed), key).toContain('"labelKernel":1');
     }
     for (const plain of [overhung, { ...overhung, gridfinityOverhangChamfer: 0, gridfinityOverhangSolid: false, gridfinityOverhangLipOnGrid: false }]) {
-      expect(shapeGeometrySignature(plain)).not.toContain('"labelKernel"');
-      expect(tapeShapeTopologyKey(plain)).not.toContain('"labelKernel"');
+      expect(shapeGeometrySignature(plain)).toContain('"labelKernel":1') // every Gridfinity shape waits for Manifold (Antigravity round 33);
+      expect(tapeShapeTopologyKey(plain)).toContain('"labelKernel":1') // every Gridfinity shape waits for Manifold (Antigravity round 33);
     }
     expect(cadModifierGridfinityForShape({ ...overhung, gridfinityOverhangChamfer: 3, gridfinityOverhangSolid: true })).toMatchObject({ gridfinityOverhangRight: 19.75, gridfinityOverhangChamfer: 3, gridfinityOverhangSolid: true });
   });

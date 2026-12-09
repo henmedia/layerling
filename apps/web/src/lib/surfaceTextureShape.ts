@@ -48,7 +48,9 @@ import {
   type SurfaceTextureCapStyle,
 } from "@/lib/surfaceTexture";
 import { groupedShape, mergedPlainGroupMesh, needsPlainGroupMerge } from "@/lib/editorBooleans";
-import { canonicalizeShape, cleanNearZero, isNonSolidShapeKind } from "@/lib/workplaneShapes";
+import { canonicalizeShape, cleanNearZero, isNonSolidShape } from "@/lib/workplaneShapes";
+import { holdsShapeLock } from "@/lib/shapeLock";
+import { carryPreservedShapeMetadata } from "@/lib/shapeMetadataCarry";
 import type { EdgeTreatmentHistoryEntry, ShapeKind, WorkplaneShape } from "@/types/layerling";
 
 export type SurfaceTextureWorkerRequest = {
@@ -273,7 +275,8 @@ export function surfacePatternLabel(pattern: SurfaceTexturePattern) {
 
 /** Whether a texture can go on this shape: one solid body, not locked, and not textured already (a texture is changed instead). */
 export function canTextureSurface(shape: WorkplaneShape | null | undefined) {
-  return Boolean(shape && !shape.locked && !shape.surfaceTexture && shape.groupOperation !== "bundle" && !isNonSolidShapeKind(shape.kind));
+  // A reference image is a box that is no body, and a shape lock holds the surface too (Antigravity round 33).
+  return Boolean(shape && !shape.locked && !holdsShapeLock(shape) && !shape.surfaceTexture && shape.groupOperation !== "bundle" && !isNonSolidShape(shape));
 }
 
 /**
@@ -301,7 +304,7 @@ export function shapeUnderSurfaceTexture(shape: WorkplaneShape): WorkplaneShape 
  * for the bundle a body and its pattern as a part of its own make, which carries their texture.
  */
 export function offersSurfaceTexture(shape: WorkplaneShape | null | undefined) {
-  return Boolean(shape && (shape.groupOperation !== "bundle" || isSurfacePatternBundle(shape)) && !isNonSolidShapeKind(shape.kind));
+  return Boolean(shape && (shape.groupOperation !== "bundle" || isSurfacePatternBundle(shape)) && !isNonSolidShape(shape));
 }
 
 /** Kinds of body that can be a texture mask: convex ones, which the planes of their faces describe exactly. */
@@ -309,7 +312,7 @@ export const SURFACE_TEXTURE_MASK_KINDS: readonly ShapeKind[] = ["box", "rounded
 
 /** Whether this body can be a texture mask (it carries no texture itself). */
 export function offersSurfaceTextureMask(shape: WorkplaneShape | null | undefined) {
-  return Boolean(shape && SURFACE_TEXTURE_MASK_KINDS.includes(shape.kind) && !shape.groupedShapes?.length && !shape.surfaceTexture && !shape.importedMesh);
+  return Boolean(shape && SURFACE_TEXTURE_MASK_KINDS.includes(shape.kind) && !shape.imagePlate && !shape.groupedShapes?.length && !shape.surfaceTexture && !shape.importedMesh);
 }
 
 /**
@@ -556,6 +559,8 @@ export function surfaceTextureGoldShape(body: WorkplaneShape, positions: ArrayLi
     ...placedMesh(positions),
     surfaceFillOf: body.id,
     hidden: body.hidden,
+    // The gold goes in the folder of its body (Antigravity round 33).
+    listFolder: body.listFolder,
   });
 }
 
@@ -606,8 +611,9 @@ export function surfaceTexturedShape(shape: WorkplaneShape, positions: ArrayLike
     pinnedSelections: shape.pinnedSelections,
   });
   // The body under the relief is kept as a fillet keeps the body before it, with the frame the
-  // textured body stands in: moved, turned or scaled later, the body comes back the same way.
-  return canonicalizeShape({
+  // textured body stands in: moved, turned or scaled later, the body comes back the same way. Built again under its own
+  // id, it keeps its folder in the object list, its look and its links (Antigravity round 33).
+  return carryPreservedShapeMetadata(shape, canonicalizeShape({
     ...textured,
     edgeTreatmentHistory: [
       ...compactEdgeTreatmentHistory(shape.edgeTreatmentHistory),
@@ -619,7 +625,7 @@ export function surfaceTexturedShape(shape: WorkplaneShape, positions: ArrayLike
         appliedFrame: edgeTreatmentAppliedFrame(textured),
       },
     ],
-  });
+  }));
 }
 
 /**
@@ -663,7 +669,7 @@ export function surfacePatternBundle(
     pinnedSizes: shape.pinnedSizes,
     pinnedSelections: shape.pinnedSelections,
   });
-  return canonicalizeShape({
+  return carryPreservedShapeMetadata(shape, canonicalizeShape({
     ...bundle,
     edgeTreatmentHistory: [
       ...compactEdgeTreatmentHistory(shape.edgeTreatmentHistory),
@@ -675,7 +681,7 @@ export function surfacePatternBundle(
         appliedFrame: edgeTreatmentAppliedFrame(bundle),
       },
     ],
-  });
+  }));
 }
 
 /** The pattern part of such a bundle (its second part), or null. */

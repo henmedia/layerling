@@ -1376,10 +1376,11 @@ export function SketchWorkspace({
   useEffect(() => {
     setCornerDialog(null);
   }, [selectedPoint?.id, setCornerDialog]);
-  // Fresh each time the dialog opens or changes tool, whether from the bar at the point or from the toolbar.
+  // Fresh each time the dialog opens or changes tool, whether from the bar at the point or from the toolbar - and when
+  // the units change: a typed "4" meant 4 mm, and Enter after switching to inches applied 101.6 mm (Antigravity round 33).
   useLayoutEffect(() => {
     setCornerDraft(null);
-  }, [activeCornerDialog]);
+  }, [activeCornerDialog, workspace.units]);
 
   // One corner, or several selected ones that get the same radius or distance at once (#269).
   const selectedCornerIds = sketchSelectedPointIds(selected);

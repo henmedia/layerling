@@ -1,6 +1,7 @@
 import { normalizePlateNames } from "@/lib/buildPlateNames";
 import { plateCount, plateOfShape, platesRemoved } from "@/lib/buildPlates";
 import { cloneJsonShape } from "@/lib/edgeTreatmentHistory";
+import { localIdBase } from "@/lib/localIds";
 import { horizontalPlacementWorkplane, type PlacementWorkplane } from "@/lib/placementWorkplane";
 import type { GridSize, ProjectAsset, WorkplaneShape, WorkplaneWorkspaceSettings } from "@/types/layerling";
 
@@ -68,6 +69,34 @@ export function defaultSelectionDesignName(
  * Returns `null` when nothing in `shapes` matches `selectedIds`, so an empty
  * design is never created.
  */
+/**
+ * The bodies with their links to bodies not taken along dropped: a mold half alone in the new design pointed at a
+ * master that is not there and kept the mold tool refusing for good (Antigravity round 33).
+ */
+function withoutLinksOutside(shapes: WorkplaneShape[]): WorkplaneShape[] {
+  const present = new Set<string>();
+  // A rib names its part by the part's id base (localIdBase), as it was before any grouping.
+  const bases = new Set<string>();
+  const collect = (shape: WorkplaneShape) => {
+    present.add(shape.id);
+    bases.add(localIdBase(shape.id));
+    shape.groupedShapes?.forEach(collect);
+  };
+  shapes.forEach(collect);
+  const cleaned = (shape: WorkplaneShape): WorkplaneShape => {
+    const next: WorkplaneShape = { ...shape, ...(shape.groupedShapes ? { groupedShapes: shape.groupedShapes.map(cleaned) } : {}) };
+    if (next.moldOf && !present.has(next.moldOf.master)) delete next.moldOf;
+    if (next.lidFor && !present.has(next.lidFor.body)) delete next.lidFor;
+    if (next.insertFor && !present.has(next.insertFor.body)) delete next.insertFor;
+    if (next.supportRibFor !== undefined && !bases.has(next.supportRibFor)) delete next.supportRibFor;
+    for (const key of ["vasePartOf", "surfaceFillOf", "gridfinityKeyOf", "gridfinityClipOf", "gridfinityLabelOf"] as const) {
+      if (next[key] !== undefined && !present.has(next[key]!)) delete next[key];
+    }
+    return next;
+  };
+  return shapes.map(cleaned);
+}
+
 export function buildDesignFromSelection(input: {
   shapes: readonly WorkplaneShape[];
   selectedIds: readonly string[];
@@ -80,7 +109,7 @@ export function buildDesignFromSelection(input: {
   const picked = input.shapes.filter((shape) => wanted.has(shape.id));
   if (picked.length === 0) return null;
 
-  let shapes = picked.map((shape) => cloneJsonShape(shape));
+  let shapes = withoutLinksOutside(picked.map((shape) => cloneJsonShape(shape)));
   const usedAssets = selectProjectAssetsForShapes(input.assets, shapes);
   const workspace: WorkplaneWorkspaceSettings = {
     ...input.workspace,

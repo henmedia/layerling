@@ -22,7 +22,7 @@ import { JOINED_FACE_REACH, litFaceHolds, nearestFaceTriangle, planarFaceTriangl
 import { roundFaceTriangles } from "@/lib/roundFaceAxis";
 import { flatOrRoundFaceTriangles } from "@/lib/holePatternShapes";
 import { isReferenceImage, referenceImageFacingAxis } from "@/lib/referenceImage";
-import { aimPickRay, firstShapeHit, RENDER_LAYER_SHAPES } from "@/components/workplane/viewportPicking";
+import { aimPickRay, firstShapeHit, RENDER_LAYER_SHAPES, worldTrianglePositions } from "@/components/workplane/viewportPicking";
 import { type ThreeState, type RotationHandleSide, type RotationHandleSides, syncTransformGuideWorldLines, formatMeasure, findShapeObject, disposeChildren } from "@/components/workplane/ViewportOverlays";
 import { MIN_SHAPE_SIZE, RENDER_LAYER_PREVIEWS, clamp, selectionFrameForShapes, shapeResourceId } from "./viewportShapeObjects";
 import { shapeCornerReliefDiameter } from "@/lib/cornerRelief";
@@ -1483,13 +1483,9 @@ export function syncLayFlatHover(
     positions = joined;
     triangles = (round === "either" ? flatOrRoundFaceTriangles(joined, joinedTriangle) : planarFaceTriangles(joined, joinedTriangle))?.triangles ?? [joinedTriangle];
   } else if (cornerCount <= 600000) {
-    const world = new Float64Array(cornerCount * 3);
-    for (let offset = 0; offset < cornerCount; offset += 1) {
-      worldCorner(offset);
-      world[offset * 3] = corner.x;
-      world[offset * 3 + 1] = corner.y;
-      world[offset * 3 + 2] = corner.z;
-    }
+    // The mesh's world corners as the picking keeps them: the same numbers, built again only when the mesh or its place
+    // changed, not for every triangle crossed (Antigravity round 33).
+    const world = worldTrianglePositions(mesh as THREE.Mesh<THREE.BufferGeometry>);
     positions = world;
     triangles = (round === "either"
       ? flatOrRoundFaceTriangles(world, hit.faceIndex)

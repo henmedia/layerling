@@ -167,7 +167,9 @@ function splitFitPlanAsLaid(points: ReadonlyArray<readonly [number, number, numb
   const round = splitFitPlanOnCircle(points, bed, margin, overhang);
   const usable = (plan: SplitFitPlan | null) => plan?.status === "ready" || plan?.status === "fits" ? plan : null;
   const [onSquare, onCircle] = [usable(square), usable(round)];
-  if (!onCircle) return square;
+  // Where the circle found cuts across but refused them (too high, too many pieces), that is the answer: the square's
+  // "no room" across was only the smaller room of the square (Antigravity round 33).
+  if (!onCircle) return onSquare ?? round ?? square;
   return onSquare && onSquare.total < onCircle.total ? square : onCircle;
 }
 

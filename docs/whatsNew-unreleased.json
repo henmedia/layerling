@@ -115,5 +115,22 @@
       "de": "Der Export eines großen bemalten Teils hängt nicht mehr: Bei 60.000 bemalten Dreiecken dauerte das Sortieren der Farben mehrere Sekunden, jetzt wenige Millisekunden. In einer Skizze mit Tausenden gewählten Punkten reagieren Auswahl und Überfahren etwa 23-mal schneller (18 statt 420 ms, gemessen). Auf den Drucker zuschneiden zerschneidet auf einer runden Platte kein Teil mehr, das so in den Kreis passt. Defekte oder viel zu große DXF-, SVG-, OBJ- und 3MF-Dateien werden mit einer Meldung abgelehnt, statt die Seite einzufrieren. Ein älteres .skf-Projekt lässt sich wieder auf den Server zurückspeichern, und Esc in den Feldern beim Teilen verlässt das Feld, sodass die Pfeiltasten die Ebene wieder verschieben.",
       "ar": "لم يعد تصدير جزء كبير ملوّن يتوقف: مع 60,000 مثلث ملوّن كان فرز الألوان يستغرق عدة ثوانٍ، والآن بضعة أجزاء من الألف من الثانية. في رسم تخطيطي فيه آلاف النقاط المحددة صار التحديد والمرور بالمؤشر أسرع بنحو 23 مرة (18 بدلًا من 420 ملّي ثانية، مقاسة). لم يعد «التقسيم ليناسب الطابعة» على لوح دائري يقطع جزءًا يتسع للدائرة كما هو. تُرفض ملفات DXF وSVG وOBJ و3MF التالفة أو الكبيرة جدًا برسالة بدلًا من تجميد الصفحة. يمكن مجددًا حفظ مشروع ‎.skf‎ قديم على الخادم، ومفتاح Esc في حقول التقسيم يغادر الحقل فتعود مفاتيح الأسهم لتحريك المستوى."
     }
+  },
+  {
+    "topic": {
+      "en": "Fixes",
+      "de": "Fehlerbehebungen",
+      "ar": "إصلاحات"
+    },
+    "title": {
+      "en": "Fractions in sums, exact values kept, roofs as exact bodies",
+      "de": "Brüche in Rechnungen, genaue Werte bleiben, Dächer als exakte Körper",
+      "ar": "الكسور في الحسابات، والقيم الدقيقة محفوظة، والأسطح المائلة أجسام دقيقة"
+    },
+    "body": {
+      "en": "Typing a difference with a fraction in a size field works it out right again: 100 - 10/2 gives 95 and 2 - 5/8 gives 1⅜, while 1-5/8 and 1 5/8 still mean 1⅝. Tabbing through a field in the fillet, clearance or split windows keeps the exact value instead of the rounded one. A gable roof and a tapered window frame are now exact bodies for STEP export and the edge tool, and bodies rebuilt by a texture or an offset stay in their folder of the object list.",
+      "de": "Eine Differenz mit Bruch in einem Maßfeld wird wieder richtig gerechnet: 100 - 10/2 ergibt 95 und 2 - 5/8 ergibt 1⅜, während 1-5/8 und 1 5/8 weiter 1⅝ bedeuten. Wer in den Fenstern für Verrundung, Spiel oder Teilen mit Tab durch ein Feld geht, behält den genauen Wert statt des gerundeten. Ein Satteldach und ein verjüngter Fensterrahmen sind jetzt exakte Körper für den STEP-Export und das Kantenwerkzeug, und Körper, die eine Oberfläche oder ein Versatz neu aufbaut, bleiben in ihrem Ordner der Objektliste.",
+      "ar": "عاد طرح الكسور في حقول المقاسات يُحسب بشكل صحيح: ‎100 - 10/2‎ يعطي 95 و‎2 - 5/8‎ يعطي 1⅜، بينما يبقى ‎1-5/8‎ و‎1 5/8‎ بمعنى 1⅝. التنقل بمفتاح Tab عبر حقل في نوافذ التنعيم أو الخلوص أو التقسيم يحافظ على القيمة الدقيقة بدل القيمة المقرّبة. أصبح السطح الجملوني وإطار النافذة المستدق جسمين دقيقين لتصدير STEP وأداة الحواف، وتبقى الأجسام التي يعيد الملمس أو الإزاحة بناءها في مجلدها في قائمة الكائنات."
+    }
   }
 ]

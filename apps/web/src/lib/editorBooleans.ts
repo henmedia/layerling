@@ -2352,13 +2352,14 @@ function stretchedPartMeshShape(part: WorkplaneShape, world: MeshData): Workplan
 }
 
 export function visibleExportShapes(source: readonly WorkplaneShape[]) {
-  // A reference image (#680) is a guide, never part of an export, a section or an estimate.
-  const bodies = source.filter((shape) => !shape.imagePlate);
+  // A reference image (#680) is a guide, never part of an export, a section or an estimate; nor is the 3D ruler
+  // (Antigravity round 33).
+  const bodies = source.filter((shape) => !isNonSolidShape(shape));
   const shown = bodies.filter((shape) => !shape.hidden);
   const hidden = bodies.length - shown.length;
   const visible = expandBundles(shown);
   const hiddenNote = hidden === 0 ? "" : hidden === 1 ? t("status.exportHiddenSkippedOne") : t("status.exportHiddenSkippedMany", { count: hidden });
-  return { visible, hiddenNote };
+  return { visible, hiddenNote, hiddenCount: hidden };
 }
 
 /** `faceColors`: a painted part's colour for each face of its probe, its own where no paint lies. */
@@ -2418,7 +2419,7 @@ export function exportColorOrder(source: readonly WorkplaneShape[]): string[] {
     shape.paint?.forEach((stroke) => add(stroke.color));
   };
   // visibleExportShapes without building the letters of resized bundles (expandBundlesForColors).
-  expandBundlesForColors(source.filter((shape) => !shape.imagePlate && !shape.hidden)).forEach(visit);
+  expandBundlesForColors(source.filter((shape) => !isNonSolidShape(shape) && !shape.hidden)).forEach(visit);
   return order;
 }
 

@@ -1527,13 +1527,25 @@ export default function Home() {
   }, []);
 
   const refreshSharedProjects = useCallback(async (path?: string) => {
-    const wanted = path ?? sharedPathRef.current;
+    let wanted = path ?? sharedPathRef.current;
     setSharedSearchNonce((current) => current + 1);
     setSharedProjectsLoading(true);
     try {
-      const query = wanted ? `?path=${encodeURIComponent(wanted)}` : "";
-      const response = await fetch(`${SHARED_PROJECTS_ENDPOINT}${query}`, { cache: "no-store" });
-      const payload = await response.json() as { enabled?: boolean; path?: string; total?: number; folders?: SharedFolder[]; projects?: SharedProject[]; error?: string };
+      type Listing = { enabled?: boolean; path?: string; total?: number; folders?: SharedFolder[]; projects?: SharedProject[]; error?: string };
+      let response: Response;
+      let payload: Listing;
+      for (;;) {
+        const query = wanted ? `?path=${encodeURIComponent(wanted)}` : "";
+        response = await fetch(`${SHARED_PROJECTS_ENDPOINT}${query}`, { cache: "no-store" });
+        payload = await response.json() as Listing;
+        // A folder deleted or renamed in another tab answers 404 without "enabled": that hid the whole server tab.
+        // The folder above it is shown instead (Antigravity round 33).
+        if (response.status === 404 && wanted) {
+          wanted = parentStorePath(wanted);
+          continue;
+        }
+        break;
+      }
       sharedEnabledRef.current = Boolean(payload.enabled);
       setSharedProjectsEnabled(Boolean(payload.enabled));
       if (typeof payload.total === "number") setSharedTotal(payload.total);
@@ -2643,7 +2655,7 @@ export default function Home() {
         && (project.sharedProject?.path ?? "") === where && project.sharedProject.revision === loaded.revision;
       projects.filter(follows).forEach((project) => writeDesignDescription(project.id, text));
       setProjects((current) => current.map((project) => project.sharedProject && follows(project)
-        ? { ...project, sharedProject: { ...project.sharedProject, revision: saved.revision } }
+        ? { ...project, sharedProject: { ...project.sharedProject, fileName: saved.fileName || project.sharedProject.fileName, revision: saved.revision } }
         : project));
       await refreshSharedProjects();
       return true;

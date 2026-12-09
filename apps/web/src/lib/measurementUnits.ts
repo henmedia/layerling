@@ -81,11 +81,15 @@ const VULGAR_BY_EIGHTHS: Record<number, string> = { 1: "⅛", 2: "¼", 3: "⅜",
  */
 function parseFractionInput(value: string) {
   const text = value.trim().replace(/ /g, " ");
-  const vulgar = /^(-?)(?:(\d+)[\s-]*)?([½¼¾⅛⅜⅝⅞])$/.exec(text);
-  if (vulgar) return (vulgar[1] ? -1 : 1) * (Number(vulgar[2] ?? 0) + VULGAR_FRACTIONS[vulgar[3]]);
-  const plain = /^(-?)(?:(\d+)[\s-]+)?(\d+)\/(\d+)$/.exec(text);
-  if (!plain || Number(plain[4]) === 0) return null;
-  return (plain[1] ? -1 : 1) * (Number(plain[2] ?? 0) + Number(plain[3]) / Number(plain[4]));
+  // A whole number and its fraction are joined by spaces or by one hyphen standing alone ("1-5/8"), and the hyphen
+  // only before a proper inch fraction: "2 - 5/8", "20-6/2" and "100 - 10/2" are differences (Antigravity round 33).
+  const vulgar = /^(-?)(?:(\d+)(\s*|-))?([½¼¾⅛⅜⅝⅞])$/.exec(text);
+  if (vulgar) return (vulgar[1] ? -1 : 1) * (Number(vulgar[2] ?? 0) + VULGAR_FRACTIONS[vulgar[4]]);
+  const plain = /^(-?)(?:(\d+)(\s+|-))?(\d+)\/(\d+)$/.exec(text);
+  if (!plain || Number(plain[5]) === 0) return null;
+  const [numerator, denominator] = [Number(plain[4]), Number(plain[5])];
+  if (plain[3] === "-" && !(numerator > 0 && numerator < denominator && [2, 4, 8, 16, 32, 64].includes(denominator))) return null;
+  return (plain[1] ? -1 : 1) * (Number(plain[2] ?? 0) + numerator / denominator);
 }
 
 /**
@@ -191,7 +195,7 @@ function looksLikeArithmetic(compact: string) {
 /** Whether typed text is a calculation worth remembering (#180): arithmetic that works out, not a plain number, fraction or percentage. */
 export function isArithmeticInput(text: string) {
   const compact = text.trim().replace(/[\s\u00a0]/g, "");
-  if (!compact || compact.endsWith("%") || parseFractionInput(compact) !== null || !looksLikeArithmetic(compact)) return false;
+  if (!compact || compact.endsWith("%") || parseFractionInput(text) !== null || !looksLikeArithmetic(compact)) return false;
   return Number.isFinite(evaluateArithmetic(text));
 }
 

@@ -77,6 +77,11 @@ export function pivotAfterJoin(drawn: PivotPoint, face: { point: PivotPoint; nor
 export function planarFaceCentroid(positions: ArrayLike<number>, hitTriangle: number): PivotPoint | null {
   const face = planarFaceTriangles(positions, hitTriangle);
   if (!face) return null;
+  return planarFaceCentroidOf(positions, face);
+}
+
+/** The centre of area of a face already found, so a caller that has it does not search the mesh for it again. */
+export function planarFaceCentroidOf(positions: ArrayLike<number>, face: { triangles: number[]; areas: ArrayLike<number> }): PivotPoint | null {
   let weight = 0;
   let cx = 0;
   let cy = 0;

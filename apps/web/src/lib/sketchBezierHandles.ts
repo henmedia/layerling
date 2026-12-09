@@ -48,6 +48,15 @@ export function withBezierHandles(
   if (!point) return null;
   const active = activeId && activeId !== pointId ? next.points.find((entry) => entry.id === activeId) ?? null : null;
   let changed = false;
+  // A locked corner keeps what it has: a side may start or end there, but a handle added to it - even one lying on it -
+  // counted as a change to the locked outline, and the whole side was refused (Antigravity round 33).
+  if (point.locked) {
+    if (active && !active.locked && !active.handleOut) {
+      active.handleOut = { x: active.x, z: active.z };
+      return next;
+    }
+    return null;
+  }
   const pulled = dragged && !isDegenerateHandle(point, dragged.handleOut) ? dragged : null;
   // Handles lying on the point (from a click, or the start's from withBezierStartHandle) pull nothing and do not count:
   // a drag on such a point still makes it smooth or split (Antigravity round 28).
@@ -70,7 +79,7 @@ export function withBezierHandles(
     if (isDegenerateHandle(point, point.handleIn)) point.handleIn = pulled.handleIn;
   }
   if (pulled && !hadHandles) point.mode = mode;
-  if (active && !active.handleOut) {
+  if (active && !active.locked && !active.handleOut) {
     // The start the side runs from pulls nothing, clicked or dragged at this end, see withBezierStartHandle.
     active.handleOut = { x: active.x, z: active.z };
     changed = true;
@@ -89,7 +98,7 @@ export function withBezierHandles(
 export function withBezierStartHandle(profile: SketchProfile, activeId: string | null): SketchProfile {
   if (!activeId) return profile;
   const active = profile.points.find((entry) => entry.id === activeId);
-  if (!active || active.handleOut) return profile;
+  if (!active || active.handleOut || active.locked) return profile;
   const handleOut = { x: active.x, z: active.z };
   return { ...profile, points: profile.points.map((entry) => (entry.id === activeId ? { ...entry, handleOut } : entry)) };
 }

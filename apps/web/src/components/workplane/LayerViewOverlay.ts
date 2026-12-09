@@ -66,11 +66,28 @@ export function layerFillPositions(polygons: readonly number[][], z: number): nu
   const outers = polygons.filter((flat) => flat.length >= 6 && signedArea(flat) > 0);
   const holes = polygons.filter((flat) => flat.length >= 6 && signedArea(flat) < 0);
   const holesOf = new Map<number[], number[][]>(outers.map((outer) => [outer, []]));
+  // Each outline's box and area once; a hole is only tested against outlines whose box holds its first point
+  // (Antigravity round 33). The same owner as before: the smallest outline round it.
+  const outerInfo = outers.map((outer) => {
+    let [minX, maxX, minY, maxY] = [Infinity, -Infinity, Infinity, -Infinity];
+    for (let index = 0; index + 1 < outer.length; index += 2) {
+      const [x, y] = [outer[index], outer[index + 1]];
+      if (x < minX) minX = x;
+      if (x > maxX) maxX = x;
+      if (y < minY) minY = y;
+      if (y > maxY) maxY = y;
+    }
+    return { outer, area: Math.abs(signedArea(outer)), minX, maxX, minY, maxY };
+  });
   for (const hole of holes) {
-    const owner = outers
-      .filter((outer) => insidePolygon(hole[0], hole[1], outer))
-      .sort((a, b) => Math.abs(signedArea(a)) - Math.abs(signedArea(b)))[0];
-    if (owner) holesOf.get(owner)!.push(hole);
+    const [x, y] = [hole[0], hole[1]];
+    let owner: (typeof outerInfo)[number] | null = null;
+    for (const info of outerInfo) {
+      if (x < info.minX || x > info.maxX || y < info.minY || y > info.maxY) continue;
+      if (owner && info.area >= owner.area) continue;
+      if (insidePolygon(x, y, info.outer)) owner = info;
+    }
+    if (owner) holesOf.get(owner.outer)!.push(hole);
   }
   const positions: number[] = [];
   const vectors = (flat: number[]) => {

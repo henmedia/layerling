@@ -678,6 +678,7 @@ export function textEdgeGeometry(runtime: ManifoldToplevel, shape: WorkplaneShap
       indexed.setAttribute("position", new THREE.Float32BufferAttribute(skin.positions, 3));
       indexed.setIndex(skin.indices);
       const geometry = toCreasedNormals(indexed, THREE.MathUtils.degToRad(12));
+      indexed.dispose();
       geometry.computeBoundingBox();
       return keepEdgeHeight(geometry, edge);
     }
@@ -766,6 +767,7 @@ function textEdgeSlabGeometry(
   indexed.setAttribute("position", new THREE.Float32BufferAttribute(positions, 3));
   indexed.setIndex(Array.from(mesh.triVerts));
   const geometry = toCreasedNormals(indexed, THREE.MathUtils.degToRad(12));
+  indexed.dispose();
   geometry.computeBoundingBox();
   return geometry;
 }

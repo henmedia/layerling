@@ -1,6 +1,6 @@
 import { LYL_CREATED_WITH_VERSION, LYL_MEDIA_TYPE, LYL_THUMBNAIL_FILE } from "@/lib/lylConstants";
 export { LYL_CREATED_WITH_VERSION, LYL_MEDIA_TYPE, LYL_THUMBNAIL_FILE };
-import { checkedTypefaceData, customFontName, isCustomFontId, repairedTypefaceData, textCharacters, typefaceSubset } from "@/lib/customFonts";
+import { checkedTypefaceData, customFontName, isCustomFontId, repairedTypefaceData, sanitizeStoredTypefaceData, textCharacters, typefaceSubset } from "@/lib/customFonts";
 import { normalizeFlushLayer } from "@/lib/flushLayers";
 import { customFontEntry, registerCustomFont } from "@/lib/textFonts";
 import { Inflate, inflate, inflateSync, strFromU8, strToU8 } from "fflate";
@@ -266,8 +266,18 @@ function validateFonts(fonts: unknown) {
     const font = objectRecord(raw, `fonts[${index}]`);
     if (!isCustomFontId(font.id)) throw new Error(`fonts[${index}].id is invalid`);
     const name = customFontName(stringValue(font.name, `fonts[${index}].name`), "Font");
+    const label = `fonts[${index}].typeface`;
+    let checked: ReturnType<typeof checkedTypefaceData>;
+    try {
+      checked = checkedTypefaceData(font.typeface, label);
+    } catch {
+      // Designs saved before the stricter check may carry `ascender: null` (a NaN written as JSON) or one
+      // oversized glyph; mend them as the browser's font store does instead of refusing the whole design
+      // (Antigravity round 33). A font with no drawable glyph left is still refused.
+      checked = checkedTypefaceData(sanitizeStoredTypefaceData(font.typeface), label);
+    }
     // Letters written by an earlier version may have filled counters; they are put right as they come in.
-    return { id: font.id, name, data: repairedTypefaceData(checkedTypefaceData(font.typeface, `fonts[${index}].typeface`)) };
+    return { id: font.id, name, data: repairedTypefaceData(checked) };
   });
 }
 

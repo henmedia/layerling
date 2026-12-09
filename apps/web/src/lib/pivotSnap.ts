@@ -1,6 +1,6 @@
 import { cornerTriangles } from "@/lib/cornerTriangles";
 import { facetOfCurvedSurface } from "@/lib/protractor";
-import { planarFaceCentroid, planarFaceTriangles, type PivotPoint } from "@/lib/rotationPivot";
+import { planarFaceCentroidOf, planarFaceTriangles, type PivotPoint } from "@/lib/rotationPivot";
 import { roundFaceTriangles } from "@/lib/roundFaceAxis";
 
 /** Facets of one smooth surface turn less than this against their neighbour. */
@@ -20,12 +20,13 @@ export function pivotSnapCentre(positions: ArrayLike<number>, hitTriangle: numbe
   const round = roundFaceTriangles(positions, hitTriangle);
   if (round) return { ...round.axis.point };
   const flat = planarFaceTriangles(positions, hitTriangle);
-  if (flat && flat.triangles.length >= 2) return planarFaceCentroid(positions, hitTriangle);
+  // The face found is used as it is: planarFaceCentroid searched the whole mesh for it a second time (Antigravity round 33).
+  if (flat && flat.triangles.length >= 2) return planarFaceCentroidOf(positions, flat);
   // A face of one triangle may be the side of a pointed surface whose facets meet in a tip; else it has its middle, as
   // long as no neighbour bends gently away from it (#2173).
   const tip = surfaceTip(positions, hitTriangle);
   if (tip || !flat || facetOfCurvedSurface(positions, flat.triangles)) return tip;
-  return planarFaceCentroid(positions, hitTriangle);
+  return planarFaceCentroidOf(positions, flat);
 }
 
 /**

@@ -62,6 +62,7 @@ function stepList(context: HistoryViewMcpContext, params: Record<string, unknown
 export function historyViewMcpCommand(action: string, params: Record<string, unknown>, context: HistoryViewMcpContext): unknown {
   if (action === "clear_history") {
     if (params.confirm !== true) throw new Error("clear_history deletes every undo step for good; pass confirm: true to do it");
+    if (context.busy()) throw new Error("Finish the current action before clearing the history");
     const removed = context.clearHistory();
     return { cleared: true, removedSteps: removed, states: context.entries().length };
   }
