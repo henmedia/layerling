@@ -7,7 +7,7 @@ summary: Di mana reka bentuk anda disimpan, cara membuat sandarannya, format yan
 
 layerling menyimpan segala-galanya di dalam pelayar pada komputer anda. Tiada akaun diperlukan dan tiada apa-apa yang dimuat naik. (Dengan salinan yang anda hoskan sendiri, reka bentuk sebaliknya boleh disimpan dalam folder kongsi pada pelayan; lihat bahagian mengenai folder kongsi di bawah.) Setiap perubahan disimpan secara automatik. Gambar pratonton pada halaman mula menunjukkan paparan terakhir yang anda lihat sebelum kembali dengan {{ui:editor.homeDashboard}}. Jika anda membuka layerling dalam pelayar yang sama beberapa hari kemudian, semuanya masih ada.
 
-Jika anda kembali ke halaman mula daripada reka bentuk yang masih kosong, layerling akan bertanya sama ada anda mahu menyimpannya. {{ui:confirm.yes}} atau [[Enter]] menyimpannya, manakala {{ui:confirm.no}} membuangnya supaya reka bentuk kosong tidak bertimbun. Bagi reka bentuk dalam folder kongsi pada pelayan, {{ui:confirm.no}} memadamkan fail tersebut daripada pelayan untuk semua pengguna yang menggunakannya.
+Jika anda kembali ke halaman mula daripada reka bentuk yang masih kosong, layerling akan bertanya sama ada anda mahu menyimpannya. {{ui:confirm.keep}} atau [[Enter]] menyimpannya, manakala {{ui:confirm.delete}} membuangnya supaya reka bentuk kosong tidak bertimbun. Bagi reka bentuk dalam folder kongsi pada pelayan, {{ui:confirm.delete}} memadamkan fail tersebut daripada pelayan untuk semua pengguna yang menggunakannya.
 
 Terdapat satu kekurangannya: sesiapa yang mengosongkan storan pelayar atau bertukar ke komputer lain akan kehilangan reka bentuk tersebut. **Oleh itu, sandarkan kerja penting anda ke dalam fail.**
 

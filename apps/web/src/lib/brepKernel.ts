@@ -30,8 +30,15 @@ export function occtKernel() {
  * garbage, so the next loadBrepWithOcct starts a fresh one.
  */
 export function dropOcctKernel() {
+  const broken = rawKernel;
   brepReady = null;
   rawKernel = null;
+  // Its memory is let go of now rather than whenever the finalizer runs: brepjs holds it until the next load.
+  try {
+    (broken as unknown as { [key: symbol]: (() => void) | undefined } | null)?.[Symbol.dispose]?.();
+  } catch {
+    // a broken kernel may fail even here
+  }
 }
 
 export async function loadBrepWithOcct(): Promise<Brep> {

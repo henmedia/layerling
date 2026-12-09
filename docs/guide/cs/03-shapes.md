@@ -151,7 +151,7 @@ Krok přichytávání vpravo dole můžete měnit kdykoliv.
 
 ## Vlastní tvary
 
-Opakovaně používaný držák, úchop nebo desku uložte do {{ui:myShapes.title}}. Jsou nahoře v knihovně nad {{ui:myShapes.basicShapes}} a dají se sbalit šipkou.
+Opakovaně používaný držák, úchop nebo desku uložte do {{ui:myShapes.title}}. Jsou nahoře v knihovně nad {{ui:library.section.basic}} a dají se sbalit šipkou.
 
 1. Vyberte jedno či více těles, výřezů, sloučených celků nebo importovaných modelů.
 2. Otevřete knihovnu, zvolte {{ui:myShapes.saveSelection}}, pojmenujte tvar a potvrďte {{ui:common.save}}.

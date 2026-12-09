@@ -7,7 +7,7 @@ summary: Gdzie mieszkają Twoje projekty, jak robić ich kopie zapasowe, jakie f
 
 layerling zapisuje wszystko w przeglądarce na Twoim komputerze. Nie ma konta i nic nie jest wysyłane. (W kopii, którą hostujesz sam, projekty mogą zamiast tego leżeć we wspólnym folderze na serwerze, zobacz część o wspólnym folderze niżej.) Każda zmiana zapisuje się sama. Obrazek podglądu na stronie startowej pokazuje widok, który miałeś przed sobą, gdy wracałeś przez {{ui:editor.homeDashboard}}. Jeśli otworzysz layerling w tej samej przeglądarce po kilku dniach, wszystko tam będzie.
 
-Jeśli wracasz na stronę startową z projektu, w którym nic nie ma, layerling pyta, czy go zachować. {{ui:confirm.yes}} albo [[Enter]] go zachowuje, {{ui:confirm.no}} go usuwa, więc puste projekty się nie gromadzą. Dla projektu we wspólnym folderze na serwerze {{ui:confirm.no}} usuwa plik z serwera, dla wszystkich, którzy z niego korzystają.
+Jeśli wracasz na stronę startową z projektu, w którym nic nie ma, layerling pyta, czy go zachować. {{ui:confirm.keep}} albo [[Enter]] go zachowuje, {{ui:confirm.delete}} go usuwa, więc puste projekty się nie gromadzą. Dla projektu we wspólnym folderze na serwerze {{ui:confirm.delete}} usuwa plik z serwera, dla wszystkich, którzy z niego korzystają.
 
 Ma to swoją wadę: kto wyczyści pamięć przeglądarki albo przesiądzie się na inny komputer, traci projekty. **Dlatego ważną pracę zapisuj w kopii zapasowej do pliku.**
 

@@ -155,7 +155,7 @@ El paso de ajuste está abajo a la derecha del editor y puedes cambiarlo en cual
 
 ## Formas personalizadas
 
-Un soporte, una empuñadura o una placa base que necesitas una y otra vez se guarda en {{ui:myShapes.title}}. Están arriba del todo en la biblioteca de formas, encima de {{ui:myShapes.basicShapes}}, y se pliegan con su flecha.
+Un soporte, una empuñadura o una placa base que necesitas una y otra vez se guarda en {{ui:myShapes.title}}. Están arriba del todo en la biblioteca de formas, encima de {{ui:library.section.basic}}, y se pliegan con su flecha.
 
 1. Selecciona uno o varios cuerpos; también valen orificios, grupos o un modelo importado.
 2. Abre la biblioteca de formas y haz clic en {{ui:myShapes.saveSelection}}. Escribe un nombre y confirma con {{ui:common.save}}.

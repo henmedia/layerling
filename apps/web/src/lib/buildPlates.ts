@@ -385,8 +385,32 @@ export function packOntoPlates(
   const baseHeld = shapes
     .filter((shape) => !isNonSolidShape(shape) && (!ids.has(shape.id) || shape.locked))
     .map((shape) => shapeBedFootprint(shape));
-  const sized = chosen.map((shape) => {
-    const footprint = shapeBedFootprint(shape);
+  const overlap = (a: BedFootprint, b: BedFootprint) => Math.max(0, Math.min(a.maxX, b.maxX) - Math.max(a.minX, b.minX)) * Math.max(0, Math.min(a.maxZ, b.maxZ) - Math.max(a.minZ, b.minZ));
+  const own = chosen.map((shape) => ({ shape, footprint: shapeBedFootprint(shape) }));
+  // A loose hole travels with the chosen body it lies over most, and the room it takes past that body's edge is
+  // packed with it: left out, a neighbour was packed into it and cut on export.
+  const hostOf = new Map<string, string>();
+  const holeFootprints = new Map<string, BedFootprint>();
+  for (const hole of looseHoles) {
+    const footprint = shapeBedFootprint(hole);
+    holeFootprints.set(hole.id, footprint);
+    let best: { id: string; area: number } | null = null;
+    for (const item of own) {
+      const area = overlap(footprint, item.footprint);
+      if (area > 0 && (!best || area > best.area)) best = { id: item.shape.id, area };
+    }
+    if (best) hostOf.set(hole.id, best.id);
+  }
+  const sized = own.map(({ shape, footprint: bodyFootprint }) => {
+    const footprint = { ...bodyFootprint };
+    for (const [holeId, host] of hostOf) {
+      if (host !== shape.id) continue;
+      const hole = holeFootprints.get(holeId) as BedFootprint;
+      footprint.minX = Math.min(footprint.minX, hole.minX);
+      footprint.maxX = Math.max(footprint.maxX, hole.maxX);
+      footprint.minZ = Math.min(footprint.minZ, hole.minZ);
+      footprint.maxZ = Math.max(footprint.maxZ, hole.maxZ);
+    }
     return { shape, footprint, width: footprint.maxX - footprint.minX, depth: footprint.maxZ - footprint.minZ };
   });
   // Deepest first, then widest: rows fill evenly and a long part does not end up alone on a plate.
@@ -463,10 +487,15 @@ export function packOntoPlates(
   const { placed, usedPlates } = packing;
   const leftOver = sized.filter((item) => stays.has(item.shape.id)).map((item) => item.shape.id);
   const noRoom = leftOver.filter((id) => !tooLarge.has(id));
-  // A loose hole goes with the packed body it lies over most, so it still cuts that body.
-  const overlap = (a: BedFootprint, b: BedFootprint) => Math.max(0, Math.min(a.maxX, b.maxX) - Math.max(a.minX, b.minX)) * Math.max(0, Math.min(a.maxZ, b.maxZ) - Math.max(a.minZ, b.minZ));
+  // A loose hole goes with the packed body it lies over most, so it still cuts that body; when that one stayed, with
+  // the packed one it lies over most.
   for (const hole of looseHoles) {
-    const footprint = shapeBedFootprint(hole);
+    const hostMove = placed.get(hostOf.get(hole.id) ?? "");
+    if (hostMove) {
+      placed.set(hole.id, hostMove);
+      continue;
+    }
+    const footprint = holeFootprints.get(hole.id) as BedFootprint;
     let best: { move: { dx: number; dz: number }; area: number } | null = null;
     for (const item of sized) {
       const move = placed.get(item.shape.id);

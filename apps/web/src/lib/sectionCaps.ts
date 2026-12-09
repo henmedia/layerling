@@ -188,8 +188,19 @@ export function sectionHatchTexels(size = 32) {
   return data;
 }
 
+/**
+ * The hatch never changes, so one texture per size is kept and marked cached (disposeMaterialResource leaves it):
+ * the cut faces are built anew at every step of the section slider, and each made, mipmapped and uploaded a new
+ * texture of its own (Antigravity round 31).
+ */
+const hatchTextures = new Map<number, THREE.DataTexture>();
+
 export function sectionHatchTexture(size = 32) {
+  const kept = hatchTextures.get(size);
+  if (kept) return kept;
   const texture = new THREE.DataTexture(sectionHatchTexels(size), size, size, THREE.RGBAFormat);
+  texture.userData.cached = true;
+  hatchTextures.set(size, texture);
   texture.wrapS = THREE.RepeatWrapping;
   texture.wrapT = THREE.RepeatWrapping;
   texture.magFilter = THREE.LinearFilter;

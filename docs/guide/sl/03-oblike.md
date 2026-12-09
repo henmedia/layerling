@@ -155,7 +155,7 @@ Korak mreže je spodaj desno v urejevalniku in ga lahko kadarkoli spremeniš.
 
 ## Oblike po meri
 
-Držalo, ročaj ali osnovna plošča, ki jo potrebuješ znova in znova, pride med {{ui:myShapes.title}}. Stoje na seznamu oblik čisto na vrhu, nad {{ui:myShapes.basicShapes}}, in jih lahko zložiš s puščico.
+Držalo, ročaj ali osnovna plošča, ki jo potrebuješ znova in znova, pride med {{ui:myShapes.title}}. Stoje na seznamu oblik čisto na vrhu, nad {{ui:library.section.basic}}, in jih lahko zložiš s puščico.
 
 1. Označi eno ali več teles, tudi luknje, skupine ali uvožen model.
 2. Odpri seznam oblik in klikni {{ui:myShapes.saveSelection}}. Vpiši ime in potrdi z {{ui:common.save}}.

@@ -677,6 +677,8 @@ export function ShellPanel({
                   onDividersChange(value >= dividerFullHeight - 1e-6 ? rest : { ...rest, pocketFill: value });
                 }}
               />
+              {/* Translated in every language and never shown (Antigravity, round 31). */}
+              <span className="shell-openings-summary">{t("shell.pocketFillHint")}</span>
               <EdgeModifierSlider
                 label={t("shell.pocketDepth")}
                 value={Math.min(dividers.pockets[dividers.pockets.length - 1].depth, Math.max(1, dividerFullHeight))}

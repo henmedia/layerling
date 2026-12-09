@@ -155,7 +155,7 @@ Pasul de fixare se află în dreapta jos în editor și poate fi schimbat oricâ
 
 ## Forme proprii
 
-Un suport, un mâner sau o placă de bază de care ai nevoie iar și iar intră în {{ui:myShapes.title}}. Acestea stau în partea de sus a bibliotecii de forme, deasupra {{ui:myShapes.basicShapes}}, și se strâng cu săgeata lor.
+Un suport, un mâner sau o placă de bază de care ai nevoie iar și iar intră în {{ui:myShapes.title}}. Acestea stau în partea de sus a bibliotecii de forme, deasupra {{ui:library.section.basic}}, și se strâng cu săgeata lor.
 
 1. Selectează unul sau mai multe corpuri, găuri, grupuri, inclusiv un model importat.
 2. Deschide biblioteca de forme și fă clic pe {{ui:myShapes.saveSelection}}. Introdu un nume și confirmă cu {{ui:common.save}}.

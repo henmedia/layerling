@@ -207,7 +207,9 @@ export async function importModelFiles(
       // The project keeps a traced picture as the SVG of its outline.
       let assetName = file.name;
       let assetType = file.type;
-      const buffer = bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength) as ArrayBuffer;
+      // The file's own buffer, whole: the readers only read it, and one sent to the worker is copied on the way
+      // anyway. A second copy of it here cost the file's size again on the page (Antigravity round 31).
+      const buffer = bytes.buffer as ArrayBuffer;
       let shape: WorkplaneShape;
       // Eine farbige OBJ oder 3MF wird zu einem Koerper je Farbe, eine 3MF mit
       // mehreren Objekten zu einem je Objekt. Die tragen ihr Netz dann selbst;

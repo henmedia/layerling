@@ -155,7 +155,7 @@ Festetrinnet finner du nederst til høyre i editoren, og det kan endres når som
 
 ## Egne former
 
-En holder, et grep eller en grunnplate som du trenger om og om igjen, hører hjemme under {{ui:myShapes.title}}. De ligger øverst i formbiblioteket, over {{ui:myShapes.basicShapes}}, og foldes sammen med pilen sin.
+En holder, et grep eller en grunnplate som du trenger om og om igjen, hører hjemme under {{ui:myShapes.title}}. De ligger øverst i formbiblioteket, over {{ui:library.section.basic}}, og foldes sammen med pilen sin.
 
 1. Velg ett eller flere legemer, hull, grupper eller også en importert modell.
 2. Åpne formbiblioteket og klikk på {{ui:myShapes.saveSelection}}. Skriv inn et navn og bekreft med {{ui:common.save}}.

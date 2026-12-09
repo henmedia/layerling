@@ -11,7 +11,7 @@ export type CadSketchRegion = { outer: OrderedCadSketchPath; holes: OrderedCadSk
 const EMPTY_SIDE = 1e-4;
 
 /**
- * The sketch without sides of no length - a point dragged onto its neighbour - whose two ends become one point, so
+ * The sketch without sides of no length - a point dragged onto its neighbour, a curve drawn together to a spot - whose two ends become one point, so
  * the outline stays closed and the kernel is never asked for an edge it cannot make (it answered
  * "makeLineEdge: construction failed").
  */
@@ -24,13 +24,21 @@ function withoutEmptySides(profile: SketchProfile): SketchProfile {
     return at;
   };
   const dropped = new Set<string>();
+  const near = (a: { x: number; z: number }, b: { x: number; z: number }) => Math.hypot(a.x - b.x, a.z - b.z) <= EMPTY_SIDE;
   for (const segment of profile.segments) {
-    if (isConstructionSegment(segment) || (segment.kind ?? "line") !== "line") continue;
+    if (isConstructionSegment(segment)) continue;
     const from = kept(segment.startId);
     const to = kept(segment.endId);
     const a = pointById.get(from);
     const b = pointById.get(to);
-    if (!a || !b || Math.hypot(a.x - b.x, a.z - b.z) > EMPTY_SIDE) continue;
+    if (!a || !b || !near(a, b)) continue;
+    // A curve drawn together to nothing - its ends and both its handles on one spot - is no edge either (round 31);
+    // one whose handles reach out is a loop and stays. A curve without both handles is built as a line.
+    if ((segment.kind ?? "line") !== "line") {
+      const first = pointById.get(segment.startId)?.handleOut;
+      const second = pointById.get(segment.endId)?.handleIn;
+      if (first && second && !(near(first, a) && near(second, a))) continue;
+    }
     dropped.add(segment.id);
     if (from !== to) mergedInto.set(to, from);
   }

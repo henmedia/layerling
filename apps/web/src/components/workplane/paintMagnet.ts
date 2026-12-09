@@ -153,8 +153,11 @@ export function paintMagnetPicture(state: ThreeState, shapeId: string): PaintMag
     scene.matrixWorldAutoUpdate = false;
     return renderPixels(state, scene, size.width, size.height);
   };
+  // With the section view on, the pictures are cut as the view is: the lasso clung to the edges of the part cut away
+  // (Antigravity, round 31).
+  const clippingPlanes = state.sectionPlane ? [state.sectionPlane] : null;
   try {
-    const normalMaterial = new THREE.MeshNormalMaterial({ side: THREE.DoubleSide });
+    const normalMaterial = new THREE.MeshNormalMaterial({ side: THREE.DoubleSide, clippingPlanes });
     made.push(normalMaterial);
     const turns = picture(rect.width, rect.height, { width, height, data: draw(() => normalMaterial) });
     const flatMaterials = new Map<string, THREE.MeshBasicMaterial>();
@@ -163,7 +166,7 @@ export function paintMagnetPicture(state: ThreeState, shapeId: string): PaintMag
       const key = color ? color.getHexString() : "none";
       let material = flatMaterials.get(key);
       if (!material) {
-        material = new THREE.MeshBasicMaterial({ color: color ? color.clone() : 0xffffff, side: THREE.DoubleSide });
+        material = new THREE.MeshBasicMaterial({ color: color ? color.clone() : 0xffffff, side: THREE.DoubleSide, clippingPlanes });
         made.push(material);
         flatMaterials.set(key, material);
       }

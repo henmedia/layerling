@@ -156,7 +156,7 @@ Der Rasterschritt steht unten rechts im Editor und lässt sich jederzeit ändern
 
 ## Eigene Formen
 
-Ein Halter, ein Griff oder eine Grundplatte, die du immer wieder brauchst, kommt zu den {{ui:myShapes.title}}. Sie stehen in der Formenliste ganz oben, über den {{ui:myShapes.basicShapes}}, und lassen sich mit dem Pfeil zuklappen.
+Ein Halter, ein Griff oder eine Grundplatte, die du immer wieder brauchst, kommt zu den {{ui:myShapes.title}}. Sie stehen in der Formenliste ganz oben, über den {{ui:library.section.basic}}, und lassen sich mit dem Pfeil zuklappen.
 
 1. Markiere einen oder mehrere Körper, auch Aussparungen, Gruppen oder ein importiertes Modell.
 2. Öffne die Formenliste und klicke auf {{ui:myShapes.saveSelection}}. Gib einen Namen ein und bestätige mit {{ui:common.save}}.

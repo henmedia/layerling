@@ -155,7 +155,7 @@ The snap step is at the bottom right of the editor and can be changed at any tim
 
 ## Custom shapes
 
-A holder, a grip or a base plate you need again and again goes into the {{ui:myShapes.title}}. They sit at the top of the shape library, above the {{ui:myShapes.basicShapes}}, and fold away with their arrow.
+A holder, a grip or a base plate you need again and again goes into the {{ui:myShapes.title}}. They sit at the top of the shape library, above the {{ui:library.section.basic}}, and fold away with their arrow.
 
 1. Select one or more bodies, holes, groups or an imported model included.
 2. Open the shape library and click {{ui:myShapes.saveSelection}}. Enter a name and confirm with {{ui:common.save}}.

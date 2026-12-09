@@ -70,7 +70,7 @@ import { tapeAddAfterClick, tapeMenuOpensMeasuring } from "@/lib/tapeMenu";
 import { rememberCameraView, useDesignViews } from "@/components/workplane/cameraViews";
 import { timedCameraDamping } from "@/lib/cameraInertia";
 import { fitCameraDepthRange, frameBounds, frameObjects, panCameraTo, resetCamera, selectionBounds, startViewOf, setCameraOntoPlane, setCameraToViewDirection, setCameraToViewFace, setViewCubeKeepsTurn, stepCameraTurn, syncViewCube, toggleCameraProjection, zoomCameraBy } from "@/components/workplane/cameraRig";
-import { disposeCutPreviewResources, renderFrame } from "@/components/workplane/renderFrame";
+import { cameraSideOfPlane, disposeCutPreviewResources, renderFrame } from "@/components/workplane/renderFrame";
 import { DIMENSION_FORMULA_FIELDS, formulaMatchesMillimeters, formulaToRemember, withFieldFormula } from "@/lib/fieldFormulas";
 import { displayToMillimeters, formatLengthMm, lengthDisplayUnit, measurementOptionLabel, millimetersToDisplay, parseLengthMm, parseMeasurementInput, resolveLengthMm, setLengthUnit } from "@/lib/measurementUnits";
 import { computeCornerRulerRelativeCoordinates, cornerRulerArmLength, cornerRulerElevationArmLength, toggledCornerRulerArms, cornerRulerAxisModes, cornerRulerPlateArms, cornerRulerFrameForWorkplane, cornerRulerShiftVector, pointAlongRuler, rotateCornerRulerFrame, rulerDimensionMatch, toggledCornerRulerAxis, toggledCornerRulerMode, type CornerRulerAxis, type RulerDimensionField } from "@/lib/rulerDimensions";
@@ -140,7 +140,7 @@ import { pasteWorkplaneAt, useViewportDoubleClick, viewCentreAt } from "@/compon
 import { aimPickRay, firstShapeHit, moveSnapWalls, paintLassoInView, pickImagePoint, pickLayFlatFace, pickMateFace, pickPaintFace, pickFaceCentre, pickRotationPivot, pickShapeAt, pointerRayFor, shapesUnderPointer, rayPointOnRotationPlane, RENDER_LAYER_SHAPES, splitAxisParameter, usePickOnlyPointer, WALL_RAYS_ACROSS, WALL_RAYS_UP, wallRaySkip, wallSnapForSelection, worldTrianglePositions, type LayFlatPick, type PickOnlySelection } from "@/components/workplane/viewportPicking";
 import { fastEdgesGeometry } from "@/lib/fastEdgesGeometry";
 import { RENDER_LAYER_HELPERS, setObjectRenderLayer, type PointCardOffset, type ThreeState, type MoveDimensionSession, type NoteOverlayState, type TapePoint, type TapeAttachment, type TapeEdgeAttachment, type TapeModel, type TapeOverlayState, type TapeCandidate, type DragItem, quaternionForShape, projectToScreen, syncMoveDimensionWorldLines, tapeShapeDimensions, tapePointWorld, tapeEdgeWorldPoints, tapeSegmentWorldPoints, tapeLengthMoverOf, tapeLengthRefusalText, syncTapeOverlay, tapeSegmentLengths, syncNoteOverlay, NoteOverlay, TapeOverlay, type RulerDimensionOverlayItem, type RulerDimensionOverlayState, syncRulerDimensionOverlay, RulerDimensionOverlay, type CornerRulerInstance, type CornerRulerOverlayState, syncCornerRulerToolOverlay, CornerRulerToolOverlay, syncOriginDimensionWorldLines, shapeCenter, shapeLocalExtents, projectShapeExtent, projectShapesExtent, type OriginDimensionFrame, formatMeasure, findShapeObject, releaseSharedShapeMaterials, disposeChildren, disposeObject } from "@/components/workplane/ViewportOverlays";
-import { MIN_SHAPE_SIZE, RENDER_LAYER_PREVIEWS, overhangUniforms, setEdgeLineStyle, setStrongHoles, setTextureLookShape, setRulerInchScale, MODIFIER_EDGE_DEPTH_PULL, clamp, selectionFrameForShapes, refreshFrozenObjectMatrix, updateShapeObjectTransform, applySectionClipping, rebuildShapes, rebuildModifierEdges, setModifierEdgeHover, rebuildSelectionHelpers, cadFacePickLayerMesh, syncCadFaceLayer, syncBentTubeSegment, TRANSPARENT_SOLID_OPACITY, createShapeObject, onGroupDisplayReady, tagsShownTurnedNow, suspendTagTurn, turnTagsShown, shownShapes } from "./workplane/viewportShapeObjects";
+import { MIN_SHAPE_SIZE, RENDER_LAYER_PREVIEWS, overhangUniforms, setEdgeLineStyle, setStrongHoles, setTextureLookShape, setRulerInchScale, MODIFIER_EDGE_DEPTH_PULL, clamp, selectionFrameForShapes, refreshFrozenObjectMatrix, updateShapeObjectTransform, applySectionClipping, rebuildShapes, rebuildModifierEdges, setModifierEdgeHover, rebuildSelectionHelpers, cadFacePickLayerMesh, syncCadFaceLayer, syncBentTubeSegment, TRANSPARENT_SOLID_OPACITY, createShapeObject, onGroupDisplayReady, tagsShownTurnedNow, suspendTagTurn, turnTagsShown, shownShapes, rulerMarkSizePatch, firstShapeById } from "./workplane/viewportShapeObjects";
 import { movePivotToDepthUnder, WorkspaceSettings, createThreeScene, rebuildWorkplane, showWorkplanePlates, syncWorkplaneHoverPreview, syncShapeWorkplanePreview, updateSectionPlaneHelper, syncSplitPlane, type SplitConnectorMarks, disposeViewportScene } from "./workplane/viewportScene";
 import { pointInsideOutline } from "@/lib/screenHull";
 import { editorKeysHeld, isNonTextControl, isTypingTarget } from "@/lib/editorKeyTargets";
@@ -2192,17 +2192,18 @@ export function WorkplaneViewport({
     return ["X", "Y", "Z"].map((axis, index) => `${axis} ${angles[index]}°`).join(" · ");
   }, [selectedIds, shapes, workspace.showRotationAngles]);
   // One locked shape holds the whole selection still, as beginTransform refuses it.
+  const shapesById = useMemo(() => firstShapeById(shapes), [shapes]);
   const selectionLocked = useMemo(
-    () => selectedIds.some((id) => shapes.find((shape) => shape.id === id)?.locked),
-    [selectedIds, shapes],
+    () => selectedIds.some((id) => shapesById.get(id)?.locked),
+    [selectedIds, shapesById],
   );
   // Lock shape (#1277): the selection moves and turns, but its size handles stay away.
   const selectionSizeLocked = useMemo(
     () => selectedIds.some((id) => {
-      const shape = shapes.find((entry) => entry.id === id);
+      const shape = shapesById.get(id);
       return holdsShapeLock(shape) || hasFixedSize(shape);
     }),
-    [selectedIds, shapes],
+    [selectedIds, shapesById],
   );
   // The lone selected body is the one whose sizes can be pinned from the labels beside it (Discussion #2458).
   const selectedPinTarget = useMemo(
@@ -3854,7 +3855,11 @@ export function WorkplaneViewport({
         const current = threeRef.current;
         const now = runner.wanted();
         // The face of a design that has changed since, or of a section that is off, is not shown.
-        if (current && now && now.shapes === wish.shapes && now.cutFace === wish.cutFace) buildSectionCaps(current, bodies, wish.axis, wish.offset, wish.frame, wish.cutFace);
+        if (current && now && now.shapes === wish.shapes && now.cutFace === wish.cutFace) {
+          buildSectionCaps(current, bodies, wish.axis, wish.offset, wish.frame, wish.cutFace);
+          // The layer view cuts with a plane of its own: the section view's face would stand in the room where no cut is.
+          if (current.sectionCapGroup && layerViewRef.current) current.sectionCapGroup.visible = false;
+        }
       },
       (a, b) => a.axis === b.axis && a.offset === b.offset && a.frame === b.frame && a.shapes === b.shapes && a.cutFace === b.cutFace,
     );
@@ -5610,7 +5615,8 @@ export function WorkplaneViewport({
       if (kind === "slide" && !slideVector) {
         return;
       }
-      const slideFromBelow = Boolean(state && state.camera.position.clone().sub(frame.center).dot(lift.axis) < 0);
+      // By the way the camera looks, for a flat camera too (renderFrame.ts, Antigravity round 31).
+      const slideFromBelow = Boolean(state && cameraSideOfPlane(state.camera, frame.center, lift.axis) < 0);
       const liftAxis = slideVector
         ? new THREE.Vector3(slideVector.x, slideVector.y, slideVector.z).normalize()
         : kind === "lift" ? lift.axis : narrowAxis ?? (kind === "height" ? dotFrame.yAxis.clone().normalize() : undefined);
@@ -6828,6 +6834,10 @@ export function WorkplaneViewport({
 
   const beginRulerDimensionEdit = useCallback((item: RulerDimensionOverlayItem) => {
     if (!item.field) return;
+    // A locked body, or one whose size is locked or fixed, takes no size from the ruler either, as its handles
+    // stay away (Antigravity, round 31).
+    const shape = shapesRef.current.find((entry) => entry.id === item.shapeId);
+    if (!shape || shape.locked || holdsShapeLock(shape) || hasFixedSize(shape)) return;
     setRulerDimensionEditing({ shapeId: item.shapeId, field: item.field, x: item.labelX, y: item.labelY, value: formatMeasure(item.value, workspaceRef.current.accuracy), base: item.value });
   }, []);
 
@@ -6837,15 +6847,14 @@ export function WorkplaneViewport({
     if (!edit) return;
     const shape = shapesRef.current.find((entry) => entry.id === edit.shapeId);
     const value = resolveMeasureMm(edit.value, edit.base);
-    if (shape && Number.isFinite(value) && value > 0) {
-      const nextValue = Math.max(MIN_SHAPE_SIZE, value);
-      if (edit.field === "width") {
-        onUpdateShape(edit.shapeId, { width: nextValue, size: resizedShapeSize(nextValue, shapeDepth(shape)) });
-      } else if (edit.field === "depth") {
-        onUpdateShape(edit.shapeId, { depth: nextValue, size: resizedShapeSize(shapeWidth(shape), nextValue) });
-      } else {
-        onUpdateShape(edit.shapeId, { height: nextValue });
-      }
+    if (shape && !shape.locked && !holdsShapeLock(shape) && !hasFixedSize(shape) && Number.isFinite(value) && value > 0) {
+      const customLimit = workspaceRef.current.shapeCustomizations[shape.kind]?.maxDimension;
+      const nextValue = Math.min(customLimit ?? Number.POSITIVE_INFINITY, Math.max(MIN_SHAPE_SIZE, value));
+      // As a size typed at the body's own marks: a round body stays round, what hangs on the footprint follows, and a
+      // calculation rides along with the size it set while a plain number clears the old one (Antigravity, round 31).
+      const patch = rulerMarkSizePatch(shape, edit.field, nextValue);
+      const formula = formulaToRemember(edit.value);
+      onUpdateShape(edit.shapeId, shape.formulas || formula ? { ...patch, formulas: withFieldFormula(shape.formulas, DIMENSION_FORMULA_FIELDS[edit.field], formula) } : patch);
     }
   }, [onUpdateShape, rulerDimensionEditing]);
 
@@ -8096,7 +8105,9 @@ export function WorkplaneViewport({
       // touches the view) is not ended or taken over by this one. A second finger on a drag a finger makes still hands
       // the view to the camera (Antigravity, round 30).
       const heldPointer = (id: number) => pointersHeldRef.current.has(id);
-      const foreignDragHeld = [dragRef.current, marqueeRef.current].some((drag) => drag
+      // A brush line, a lasso or the mold's direction being drawn by a held pen or mouse counts the same: a palm on the
+      // view took the press over and began a new line, and the pen's was lost (Antigravity, round 31).
+      const foreignDragHeld = [dragRef.current, marqueeRef.current, paintBrushRef.current, paintLassoRef.current, moldDragRef.current].some((drag) => drag
         && !pointerOwnsDrag(drag, event.pointerId, heldPointer)
         && !(event.pointerType === "touch" && touchPointersRef.current.has(drag.pointerId)));
       // Ein Finger ist fuer den Browser die linke Taste. Ab dem zweiten gehoert
@@ -8125,6 +8136,11 @@ export function WorkplaneViewport({
         // Wer gerade an einem Anfasser zieht, meint auch das - dann bleibt
         // alles, wie es ist.
         if (wantsCamera && !transformRef.current && !splitDragRef.current && !foreignDragHeld) {
+          // A brush line or lasso a finger began is no line once a second finger turns the view: lifting the first finger
+          // painted what it had drawn so far (Antigravity, round 31). The mold's direction stays where it was dragged.
+          dropPaintStroke("brush");
+          dropPaintStroke("lasso");
+          moldDragRef.current = null;
           cancelGestureForCamera();
           cameraTouchRef.current = true;
           if (!touchMultiSelectActiveRef.current) updateTouchMultiSelectVisible(false);
@@ -8736,7 +8752,6 @@ export function WorkplaneViewport({
           if (!dragShape || dragShape.locked) {
             return null;
           }
-          const helper = findSelectionHelper(state, dragId);
           const visual = findShapeObject(state, dragId);
           return {
             id: dragId,
@@ -8748,8 +8763,9 @@ export function WorkplaneViewport({
             nextElevation: dragShape.elevation ?? 0,
             startVisualY: visual?.position.y ?? (dragShape.elevation ?? 0) + dragShape.height / 2,
             visual,
-            helper,
-            helperBox: helper ? helper.box.clone() : null,
+            // No box helper is drawn for a selection any more (its frame is the ground footprint), so there is none to move.
+            helper: null,
+            helperBox: null,
             hadPreviewSimplified: false,
           };
         })
@@ -8877,6 +8893,7 @@ export function WorkplaneViewport({
       beginLongPress,
       cancelLongPress,
       updateTouchMultiSelectVisible,
+      dropPaintStroke,
     ],
   );
 
@@ -8899,7 +8916,8 @@ export function WorkplaneViewport({
       if (
         event.pointerType === "mouse" &&
         event.buttons === 0 &&
-        (mouseOwns(dragRef.current) || mouseOwns(transformRef.current) || mouseOwns(marqueeRef.current) || mouseOwns(paintLassoRef.current) || mouseOwns(paintBrushRef.current))
+        // The split plane and the mold's direction too: their lost release left the camera off (Antigravity, round 31).
+        (mouseOwns(dragRef.current) || mouseOwns(transformRef.current) || mouseOwns(marqueeRef.current) || mouseOwns(paintLassoRef.current) || mouseOwns(paintBrushRef.current) || mouseOwns(splitDragRef.current) || mouseOwns(moldDragRef.current))
       ) {
         // A handle drag ends as its own release would: an Alt copy is made and the snap lines go (Antigravity, round 27).
         if (transformRef.current && !paintLassoRef.current && !paintBrushRef.current) finishTransformRef.current(event);
@@ -10014,6 +10032,9 @@ export function WorkplaneViewport({
     plane.normal.set(0, -1, 0);
     plane.constant = layerView.top + 1e-4;
     applySectionClipping(state, plane);
+    // The section view's cut face stays where its own plane was, uncut by the layer's (Antigravity, round 31): hidden
+    // while the layer view is open, back when it closes and the section view's plane is back.
+    if (state.sectionCapGroup) state.sectionCapGroup.visible = false;
     syncLayerViewOverlay(state, layerView);
   }, [layerView]);
   useEffect(() => {
@@ -10022,6 +10043,7 @@ export function WorkplaneViewport({
     saveLayerViewCamera(state);
     return () => {
       syncLayerViewOverlay(state, null);
+      if (state.sectionCapGroup) state.sectionCapGroup.visible = true;
       syncSectionClippingState(sectionSettingsRef.current);
       restoreLayerViewCamera(state);
       syncViewCube(state, viewCubeRef.current);
@@ -11919,24 +11941,10 @@ function pickCadFace(state: ThreeState, pick: CadFacePick, clientX: number, clie
   }
 }
 
-function findSelectionHelper(state: ThreeState, id: string) {
-  const helper = state.helperLayer.children.find((child) => child.userData.shapeId === id);
-  return helper instanceof THREE.Box3Helper ? helper : null;
-}
-
-function findSelectedGroundFootprint(state: ThreeState, id: string) {
-  return state.helperLayer.children.find((child) => child.name === "SelectedGroundFootprint" && child.userData.shapeId === id) ?? null;
-}
-
 function applyDragItemPreview(state: ThreeState, item: DragItem) {
   if (!item.visual || !item.visual.parent) {
     item.visual = findShapeObject(state, item.id);
   }
-  if (!item.helper || !item.helper.parent) {
-    item.helper = findSelectionHelper(state, item.id);
-    item.helperBox = item.helper ? item.helper.box.clone() : null;
-  }
-
   if (item.visual) {
     if (!item.hadPreviewSimplified) {
       setComplexEdgeVisibility(item.visual, false);
@@ -11946,16 +11954,6 @@ function applyDragItemPreview(state: ThreeState, item: DragItem) {
     item.visual.position.y = item.startVisualY + item.nextElevation - item.startElevation;
     item.visual.position.z = item.nextZ;
     refreshFrozenObjectMatrix(item.visual);
-  }
-
-  if (item.helper && item.helperBox) {
-    item.helper.box.copy(item.helperBox);
-    item.helper.box.translate(new THREE.Vector3(
-      item.nextX - item.startX,
-      item.nextElevation - item.startElevation,
-      item.nextZ - item.startZ,
-    ));
-    refreshFrozenObjectMatrix(item.helper);
   }
 }
 
@@ -11967,8 +11965,14 @@ function refreshDragPreviewObjects(state: ThreeState | null, drag: DragState | n
 }
 
 function updateSelectedGroundFootprintPreviews(state: ThreeState, drag: DragState) {
+  // One pass over the helper layer for the whole drag, not one per dragged body and move (Antigravity, round 31).
+  const footprints = new Map<string, THREE.Object3D>();
+  state.helperLayer.children.forEach((child) => {
+    const id = child.userData.shapeId;
+    if (child.name === "SelectedGroundFootprint" && typeof id === "string" && !footprints.has(id)) footprints.set(id, child);
+  });
   drag.items.forEach((item) => {
-    const footprint = findSelectedGroundFootprint(state, item.id);
+    const footprint = footprints.get(item.id);
     if (!footprint) {
       return;
     }

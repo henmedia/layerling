@@ -155,7 +155,7 @@ Toiminnot {{ui:editor.tool.copy}}, {{ui:editor.tool.paste}} ja {{ui:editor.tool.
 
 ## Omat muodot
 
-Pidike, kahva tai pohjalevy, jota tarvitset yhä uudelleen, kuuluu osioon {{ui:myShapes.title}}. Ne sijaitsevat muotokirjaston yläosassa kohdan {{ui:myShapes.basicShapes}} yläpuolella, ja ne taittuvat piiloon nuolestaan.
+Pidike, kahva tai pohjalevy, jota tarvitset yhä uudelleen, kuuluu osioon {{ui:myShapes.title}}. Ne sijaitsevat muotokirjaston yläosassa kohdan {{ui:library.section.basic}} yläpuolella, ja ne taittuvat piiloon nuolestaan.
 
 1. Valitse yksi tai useampi kappale, reikä, ryhmä tai vaikka tuotu malli.
 2. Avaa muotokirjasto ja napsauta {{ui:myShapes.saveSelection}}. Anna nimi ja vahvista painikkeella {{ui:common.save}}.

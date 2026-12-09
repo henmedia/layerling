@@ -4,6 +4,7 @@ import { packCustomShapesBackup, type CustomShapeBackupItem } from "@/lib/myShap
 import type { createBackupWriter } from "@/lib/projectBackup";
 import { backupEntryPaths, backupFolderPaths, backupThumbnailPath, type BackupEntry } from "@/lib/projectBackupNames";
 import { SHARED_PROJECTS_ENDPOINT } from "@/lib/sharedProjectsEndpoint";
+import type { WorkplaneShape } from "@/types/layerling";
 
 /*
  * The browser side of a backup: card pictures as PNG bytes, the ZIP handed over as a download, and
@@ -238,15 +239,26 @@ export async function writeServerBackup(writer: BackupWriter, fallbackName: stri
  */
 export async function serverCustomShapesBackupEntries() {
   const listed = await listServerCustomShapes();
-  if (!listed || listed.shapes.length === 0) return { entries: [] as BackupEntry[], count: 0 };
+  if (!listed || listed.shapes.length === 0) return { entries: [] as BackupEntry[], count: 0, skipped: [] as string[] };
   // The fingerprint needs the mesh code, which the start page does not load otherwise.
   const { customShapeFingerprint } = await import("@/lib/customShapePackage");
   const shapes: CustomShapeBackupItem[] = [];
+  const skipped: string[] = [];
   for (const shape of listed.shapes) {
-    const bytes = await readServerCustomShape(shape);
-    const { importLylProject } = await import("@/lib/lylProject");
-    const bodies = (await importLylProject(bytes)).shapes;
-    const thumbnail = await projectThumbnailPngBytes(shape.thumbnailUrl);
+    // One shape that cannot be read (damaged, or deleted meanwhile) is left out and named, as a design is in
+    // writeServerBackup; before, it cost the backup every other shape (Antigravity round 31).
+    let bytes: Uint8Array;
+    let bodies: WorkplaneShape[];
+    try {
+      bytes = await readServerCustomShape(shape);
+      const { importLylProject } = await import("@/lib/lylProject");
+      bodies = (await importLylProject(bytes)).shapes;
+    } catch {
+      skipped.push(shape.name);
+      continue;
+    }
+    // Without its picture it is still kept.
+    const thumbnail = await projectThumbnailPngBytes(shape.thumbnailUrl).catch(() => null);
     shapes.push({
       bytes,
       name: shape.name,
@@ -257,5 +269,5 @@ export async function serverCustomShapesBackupEntries() {
       ...(shape.folder ? { folder: shape.folder } : {}),
     });
   }
-  return { entries: packCustomShapesBackup(shapes, listed.folders), count: shapes.length };
+  return { entries: packCustomShapesBackup(shapes, listed.folders), count: shapes.length, skipped };
 }

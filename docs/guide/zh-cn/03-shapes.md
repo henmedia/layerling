@@ -151,7 +151,7 @@ layerling 里的每个零件都从一个形状开始。用这些形状，你可�
 
 ## 自定义形状
 
-需要反复使用的支架、手柄或底板，可以放进 {{ui:myShapes.title}}。它们位于形状库顶部、{{ui:myShapes.basicShapes}} 上方，可用箭头收起。
+需要反复使用的支架、手柄或底板，可以放进 {{ui:myShapes.title}}。它们位于形状库顶部、{{ui:library.section.basic}} 上方，可用箭头收起。
 
 1. 选择一个或多个实体、孔、分组，也可以包含导入的模型。
 2. 打开形状库并单击 {{ui:myShapes.saveSelection}}。输入名称，用 {{ui:common.save}} 确认。

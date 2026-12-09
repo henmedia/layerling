@@ -522,7 +522,7 @@ function reconstructMeshSolid(cad: OcctKernel, part: CadModifierMeshPart) {
   if (key !== null) {
     try {
       meshSolids.set(key, { brep: storedBrep(cad, solid), report: rebuilt.report });
-      while (meshSolids.size > MESH_SOLID_KEPT) meshSolids.delete(meshSolids.keys().next().value as string);
+      while (meshSolids.size > MESH_SOLID_KEPT || (meshSolids.size > 1 && meshSolidChars() > MESH_SOLID_KEPT_CHARS)) meshSolids.delete(meshSolids.keys().next().value as string);
     } catch (error) {
       if (isFatalKernelFault(error)) throw error;
     }
@@ -537,6 +537,14 @@ function reconstructMeshSolid(cad: OcctKernel, part: CadModifierMeshPart) {
  */
 const MESH_SOLID_KEPT = 4;
 const meshSolids = new Map<string, { brep: string; report?: CadModifierExactReport }>();
+/** All kept BREP text together, in characters (two bytes each): four sewn meshes of a large import held hundreds of MB. */
+const MESH_SOLID_KEPT_CHARS = 32_000_000;
+
+function meshSolidChars() {
+  let chars = 0;
+  for (const kept of meshSolids.values()) chars += kept.brep.length;
+  return chars;
+}
 
 /** What identifies a mesh part: its own triangles, however they got there. Null when the part carries no mesh. */
 function meshSolidKey(part: CadModifierMeshPart) {

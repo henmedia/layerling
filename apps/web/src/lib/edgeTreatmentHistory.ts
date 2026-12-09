@@ -22,6 +22,8 @@ export function edgeTreatmentAppliedFrame(shape: WorkplaneShape): NonNullable<Ed
 type HeavyParts = {
   importedMesh?: WorkplaneShape["importedMesh"];
   cadDisplayEdges?: WorkplaneShape["cadDisplayEdges"];
+  cadBrep?: string;
+  imageDataUrl?: string;
   groupedShapes?: HeavyParts[];
   before?: HeavyParts[];
 };
@@ -41,6 +43,16 @@ function withoutHeavyParts(shape: WorkplaneShape): { light: WorkplaneShape; heav
     heavy.cadDisplayEdges = shape.cadDisplayEdges;
     light.cadDisplayEdges = 0 as unknown as WorkplaneShape["cadDisplayEdges"];
   }
+  // Text never changes either: an exact body's BREP (up to tens of MB) and a picture plate's data URL were escaped and
+  // read back again for every remembered "before" at every further fillet.
+  if (typeof shape.cadBrep === "string") {
+    heavy.cadBrep = shape.cadBrep;
+    light.cadBrep = 0 as unknown as string;
+  }
+  if (shape.imagePlate && typeof shape.imagePlate.dataUrl === "string") {
+    heavy.imageDataUrl = shape.imagePlate.dataUrl;
+    light.imagePlate = { ...shape.imagePlate, dataUrl: 0 as unknown as string };
+  }
   if (shape.groupedShapes) {
     const parts = shape.groupedShapes.map(withoutHeavyParts);
     light.groupedShapes = parts.map((part) => part.light);
@@ -57,6 +69,8 @@ function withoutHeavyParts(shape: WorkplaneShape): { light: WorkplaneShape; heav
 function putHeavyPartsBack(shape: WorkplaneShape, heavy: HeavyParts) {
   if (heavy.importedMesh) shape.importedMesh = heavy.importedMesh;
   if (heavy.cadDisplayEdges) shape.cadDisplayEdges = heavy.cadDisplayEdges;
+  if (heavy.cadBrep !== undefined) shape.cadBrep = heavy.cadBrep;
+  if (heavy.imageDataUrl !== undefined && shape.imagePlate) shape.imagePlate.dataUrl = heavy.imageDataUrl;
   heavy.groupedShapes?.forEach((part, index) => putHeavyPartsBack(shape.groupedShapes![index], part));
   heavy.before?.forEach((before, index) => putHeavyPartsBack(shape.edgeTreatmentHistory![index].before, before));
 }
@@ -218,6 +232,10 @@ export function restoreShapeBeforeEdgeTreatment(shape: WorkplaneShape, entry: Ed
     hole: shape.hole || undefined,
     locked: shape.locked,
     hidden: shape.hidden,
+    // How it is drawn and filed now, not when the step was laid (Antigravity round 31, 38).
+    transparent: shape.transparent,
+    finish: shape.finish,
+    listFolder: shape.listFolder,
     pinnedSizes: shape.pinnedSizes,
     pinnedSelections: shape.pinnedSelections,
     x: applied ? before.x + shape.x - applied.x : before.x,

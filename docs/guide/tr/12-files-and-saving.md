@@ -7,7 +7,7 @@ summary: Tasarımlarınızın nerede bulunduğu, onları nasıl yedekleyeceğini
 
 layerling her şeyi bilgisayarınızdaki tarayıcıda saklar. Hesap yoktur ve hiçbir şey karşıya yüklenmez. (Kendi barındırdığınız bir kopyada tasarımlar bunun yerine sunucudaki paylaşılan bir klasörde bulunabilir; aşağıdaki paylaşılan klasör bölümüne bakın.) Her değişiklik kendiliğinden kaydedilir. Başlangıç sayfasındaki önizleme resmi, {{ui:editor.homeDashboard}} ile geri döndüğünüzde önünüzde en son duran görünümü gösterir. Günler sonra aynı tarayıcıda layerling'i açtığınızda her şey yerli yerindedir.
 
-İçinde hiçbir şey olmayan bir tasarımdan başlangıç sayfasına dönerseniz layerling bunu saklamak isteyip istemediğinizi sorar. {{ui:confirm.yes}} veya [[Enter]] bunu korur, {{ui:confirm.no}} ise kaldırır; böylece boş tasarımlar birikmez. Sunucudaki paylaşılan bir klasörde yer alan bir tasarımda {{ui:confirm.no}}, dosyayı sunucudan, onu kullanan herkes için siler.
+İçinde hiçbir şey olmayan bir tasarımdan başlangıç sayfasına dönerseniz layerling bunu saklamak isteyip istemediğinizi sorar. {{ui:confirm.keep}} veya [[Enter]] bunu korur, {{ui:confirm.delete}} ise kaldırır; böylece boş tasarımlar birikmez. Sunucudaki paylaşılan bir klasörde yer alan bir tasarımda {{ui:confirm.delete}}, dosyayı sunucudan, onu kullanan herkes için siler.
 
 Bunun bir dezavantajı vardır: tarayıcı depolama alanını temizleyen veya başka bir bilgisayara geçen kişi tasarımlarını kaybeder. **Bu yüzden önemli çalışmalarınızı bir dosyaya yedekleyin.**
 

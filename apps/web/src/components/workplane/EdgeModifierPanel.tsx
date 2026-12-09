@@ -185,6 +185,9 @@ export function EdgeModifierSlider({
     if (autoFocus) numberInputRef.current?.focus();
   }, [autoFocus]);
   const wheelShownRef = useRef<string | null>(null);
+  // Escape leaves the field with its value as it was. It stayed in the field, still taking keys, and what was typed
+  // after it - or the rounded reading - was handed on when the field was left later (Antigravity, round 31).
+  const cancelledRef = useRef(false);
   useWheelField(numberInputRef, editing && !disabled, ({ direction, keys }) => {
     const parsed = parseMeasurementInput(draft);
     const current = Number.isFinite(parsed) ? parsed : controlValue;
@@ -230,6 +233,7 @@ export function EdgeModifierSlider({
             disabled={disabled}
             onFocus={(event) => {
               wheelShownRef.current = null;
+              cancelledRef.current = false;
               setDraft(formatSliderValue(controlValue, workspace.accuracy, controlStep, decimals));
               setEditing(true);
               selectWholeValue(event.currentTarget);
@@ -238,7 +242,13 @@ export function EdgeModifierSlider({
               wheelShownRef.current = null;
               setDraft(event.currentTarget.value);
             }}
-            onBlur={commitDraft}
+            onBlur={() => {
+              if (cancelledRef.current) {
+                cancelledRef.current = false;
+                return;
+              }
+              commitDraft();
+            }}
             onKeyDown={(event) => {
               if (event.key === "Enter") {
                 event.preventDefault();
@@ -253,8 +263,11 @@ export function EdgeModifierSlider({
               } else if (event.key === "Escape") {
                 event.preventDefault();
                 event.stopPropagation();
+                wheelShownRef.current = null;
+                cancelledRef.current = true;
                 setDraft(formatSliderValue(controlValue, workspace.accuracy, controlStep, decimals));
                 setEditing(false);
+                event.currentTarget.blur();
               }
             }}
           />

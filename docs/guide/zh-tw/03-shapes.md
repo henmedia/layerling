@@ -151,7 +151,7 @@ layerling 的每個零件都從一個形狀開始。其餘一切都是由形狀�
 
 ## 自訂形狀
 
-需要反覆使用的支架、握把或底板，可以放進 {{ui:myShapes.title}}。它們位於形狀庫最上方、{{ui:myShapes.basicShapes}} 之上，可用箭頭收起。
+需要反覆使用的支架、握把或底板，可以放進 {{ui:myShapes.title}}。它們位於形狀庫最上方、{{ui:library.section.basic}} 之上，可用箭頭收起。
 
 1. 選取一個或多個實體、孔、群組，也可以包含匯入的模型。
 2. 開啟形狀庫並點擊 {{ui:myShapes.saveSelection}}。輸入名稱，再按 {{ui:common.save}} 確認。

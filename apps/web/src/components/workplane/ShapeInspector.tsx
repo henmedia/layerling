@@ -9,7 +9,7 @@ import { guideChapterForShape, guideSectionForShape } from "@/lib/guideLinks";
 import { useInspectorCard } from "@/lib/inspectorCards";
 import { Scissors, AlignCenter, Amphora, Boxes, ClipboardPaste, Cone, ChevronDown, ChevronUp, Copy, Cylinder, Download, Eraser, Eye, EyeOff, FolderOpen, Grid3x3, ImageUp, Lamp, Lasso, Layers, Link2, Lock, Minus, Move3d, MousePointerClick, Pencil, Plus, RefreshCw, RotateCcw, Rotate3d, Ruler, Shield, ShieldCheck, Shrink, SlidersHorizontal, Spline, Split, Sprout, Tags, Trash2, TrendingDown, Unlock, Waves, X } from "lucide-react";
 import { firstInnerShapeLocked, groupHeld, holdsShapeLock } from "@/lib/shapeLock";
-import { selectionSizeFields, selectionTakesSizes } from "@/lib/selectionSizes";
+import { allowsTypedAboveSliderMax, selectionSizeFields, selectionTakesSizes } from "@/lib/selectionSizes";
 import { createPortal } from "react-dom";
 import { boltPinDiameter, boltSplitFits } from "@/lib/boltSplit";
 import { Fragment, createContext, useCallback, useContext, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode, type PointerEvent as ReactPointerEvent, type Dispatch, type SetStateAction } from "react";
@@ -862,6 +862,11 @@ type RangePropertyConfig = {
   /** The directions of the scene this size runs in ("width length"): the handles of those frame the row (Discussion #2245). */
   runs?: string;
   onChange: (value: number) => void;
+  /**
+   * Its own reset, set only while the value is the part's own: back to a value worked out by itself (a building part's
+   * automatic muntin width), which no typed number can give (Antigravity, round 31).
+   */
+  onReset?: () => void;
 };
 
 type TogglePropertyConfig = {
@@ -1368,7 +1373,11 @@ function archPartProperties(shape: WorkplaneShape, onUpdate: ShapeInspectorUpdat
     range("archPartHeight", t("archPart.height"), params.h, ARCH_PART_LIMITS.height, 0.5, t("archPart.sizeHint")),
     range("archPartRelief", t("archPart.relief"), params.relief, ARCH_PART_LIMITS.relief, 0.1),
     range("archPartPanes", text.panes || t("archPart.panes"), params.panes, ARCH_PART_LIMITS.panes, 1),
-    ...(archPartShowsBarWidth(model, params.panes) ? [range("archPartBarWidth", t("archPart.barWidth"), params.barWidth ?? archPartAutoBarWidth(params), [ARCH_PART_LIMITS.barWidth[0], archPartBarWidthMax(params)], 0.05, t("archPart.barWidthHint"))] : []),
+    // A width of its own goes back to the automatic one by its reset arrow: no typed value can give "automatic" (Antigravity, round 31).
+    ...(archPartShowsBarWidth(model, params.panes) ? [{
+      ...range("archPartBarWidth", t("archPart.barWidth"), params.barWidth ?? archPartAutoBarWidth(params), [ARCH_PART_LIMITS.barWidth[0], archPartBarWidthMax(params)], 0.05, t("archPart.barWidthHint")),
+      onReset: params.barWidth === undefined ? undefined : () => set({ archPartBarWidth: undefined }),
+    } as ShapePropertyConfig] : []),
     ...(offers.arch ? [range("archPartArch", t("archPart.arch"), params.arch, ARCH_PART_LIMITS.arch, 1)] : []),
     ...(offers.roof ? [range("archPartRoofAngle", t("archPart.roofAngle"), params.roofAngle, ARCH_PART_LIMITS.roofAngle, 1)] : []),
     ...(offers.text ? [{
@@ -11818,9 +11827,10 @@ function ShapePropertyRows({
       return <ToggleProperty {...property} key={property.id} disabled={disabled || property.disabled} onReset={onReset} />;
     }
     const differs = typeof fallback === "number" && Math.abs(fallback - property.value) > Math.max(1e-6, (property.step ?? 0.01) / 10);
-    const onReset = differs ? () => property.onChange(fallback as number) : undefined;
+    const ownReset = disabled || property.disabled ? undefined : property.onReset;
+    const onReset = ownReset ?? (differs ? () => property.onChange(fallback as number) : undefined);
     // A double click on the slider goes back to the default, also when the first click of it has just moved the value.
-    const onDefault = typeof fallback === "number" ? () => property.onChange(fallback) : undefined;
+    const onDefault = ownReset ?? (typeof fallback === "number" ? () => property.onChange(fallback) : undefined);
     return <RangeProperty {...property} key={property.id} workspace={workspace} disabled={disabled || property.disabled} onReset={onReset} onDefault={onDefault} formula={formulas?.[property.id]} onFormula={onFormula ? (text) => onFormula(property.id, text) : undefined} onInteractionActiveChange={onInteractionActiveChange} />;
   });
   // Toggles with a layout are pushed together, back to back, and drawn in one box of it.
@@ -11946,19 +11956,28 @@ export function SnapGridControl({
  * wieder frei, wenn das Feld verschwindet, waehrend es noch den Fokus hat.
  * Chrome meldet dann kein `blur` - die Sperre blieb stehen, und jede weitere
  * Aenderung wurde nur vorgemerkt, nie gespeichert (Diskussion #87).
+ *
+ * Holds the editor's interaction while a control of this row is in use. One row has several (the number field, the
+ * slider, the name to drag), each holding under its own name: the field's blur when the slider below it is pressed
+ * released the slider's hold in the middle of its drag, and every step became a change of its own (Antigravity,
+ * round 31). The editor hears only when the first takes hold and when the last lets go.
  */
 function useInteractionHold(onInteractionActiveChange?: (active: boolean) => void) {
-  const heldRef = useRef(false);
+  const heldRef = useRef(new Set<string>());
   const callbackRef = useRef(onInteractionActiveChange);
   callbackRef.current = onInteractionActiveChange;
   useEffect(() => () => {
-    if (!heldRef.current) return;
-    heldRef.current = false;
+    if (!heldRef.current.size) return;
+    heldRef.current.clear();
     callbackRef.current?.(false);
   }, []);
-  return useCallback((active: boolean) => {
-    heldRef.current = active;
-    callbackRef.current?.(active);
+  return useCallback((active: boolean, source = "field") => {
+    const held = heldRef.current;
+    const wasHeld = held.size > 0;
+    if (active) held.add(source);
+    else held.delete(source);
+    // A repeated hold or release by one control said nothing new before either: the editor only starts or ends once.
+    if (wasHeld !== held.size > 0) callbackRef.current?.(held.size > 0);
   }, []);
 }
 
@@ -12236,7 +12255,7 @@ export function RangeProperty({
     sliderReleaseTimerRef.current = window.setTimeout(() => { draggingSliderRef.current = false; }, 120);
   };
   // A cylinder's diameter and a cone's radii too (drucktipps3d forum: a cylinder of 198 mm was cut to 160).
-  const allowsAboveSliderMax = ["length", "width", "height", "diameter", "baseRadius", "topRadius", "outerDiameter", "innerDiameter", "starOuterSize", "starInnerSize", "crescentThickness", "honeycombCellSize", "honeycombWallThickness", "honeycombFrameWidth", "pattiesGap", "pattiesFrame", "pattiesChamfer", "pattiesFanTop", "pattiesFanBottom", "pattiesFanSide", "bentTubeSize", "bentTubeBendRadius", "coveRadius"].includes(id) || id.endsWith("Length") || id.endsWith("Width");
+  const allowsAboveSliderMax = allowsTypedAboveSliderMax(id);
   const isLength = propertyUsesLengthUnit(id);
   const accuracy = workspace.accuracy;
   // A position can be typed beyond the slider, on both sides (#425).
@@ -12279,7 +12298,9 @@ export function RangeProperty({
       holdInteraction(false);
       return;
     }
-    if (onPercent && draft.trim().endsWith("%") && RELATIVE_SIZE_PROPERTY_IDS.has(id)) {
+    // Only the sizes card of several parts hands `onPercent`; there every size field takes a share (Antigravity, round 31:
+    // "150%" in the wall of several tubes did nothing).
+    if (onPercent && draft.trim().endsWith("%")) {
       const percent = parseMeasurementInput(draft.trim().slice(0, -1).trim());
       if (Number.isFinite(percent) && percent > 0) onPercent(percent);
       setEditing(false);
@@ -12333,7 +12354,7 @@ export function RangeProperty({
     if (event.currentTarget.hasPointerCapture(event.pointerId)) event.currentTarget.releasePointerCapture(event.pointerId);
     if (!scrub.moved) return;
     scrubbedRef.current = true;
-    holdInteraction(false);
+    holdInteraction(false, "scrub");
   };
   // Up and Down in the focused field do the same as the wheel: one step, Shift a larger one, Alt a finer one (#749, MartinShake).
   // In a size or position field Shift steps by the snap grid; with the grid off it stays ten steps.
@@ -12437,7 +12458,7 @@ export function RangeProperty({
             if (!scrub.moved) {
               if (Math.abs(dx) < SCRUB_START_PX) return;
               scrub.moved = true;
-              holdInteraction(true);
+              holdInteraction(true, "scrub");
             }
             const base = wheelBaseStep(controlMin, controlMax, controlStep, unit === "in");
             const shiftStep = isLength && snapStepMm > 0 ? millimetersToDisplay(snapStepMm, workspace) : undefined;
@@ -12521,21 +12542,29 @@ export function RangeProperty({
           step={controlStep}
           value={sliderValue}
           disabled={disabled}
-          onFocus={() => holdInteraction(true)}
-          onBlur={() => holdInteraction(false)}
+          onFocus={() => holdInteraction(true, "slider")}
+          onBlur={() => holdInteraction(false, "slider")}
           onPointerDown={() => {
             window.clearTimeout(sliderReleaseTimerRef.current);
             draggingSliderRef.current = true;
             sliderFromRef.current = controlValue;
-            holdInteraction(true);
+            holdInteraction(true, "slider");
+            // A button let go outside the slider never reaches it: the window hears it, so the slider's hold cannot stay.
+            const letGo = () => {
+              window.removeEventListener("pointerup", letGo, true);
+              window.removeEventListener("pointercancel", letGo, true);
+              holdInteraction(false, "slider");
+            };
+            window.addEventListener("pointerup", letGo, true);
+            window.addEventListener("pointercancel", letGo, true);
           }}
           onPointerUp={() => {
             endSliderDrag();
-            holdInteraction(false);
+            holdInteraction(false, "slider");
           }}
           onPointerCancel={() => {
             endSliderDrag();
-            holdInteraction(false);
+            holdInteraction(false, "slider");
           }}
           onChange={(event) => handleSliderChange(Number(event.currentTarget.value))}
           onDoubleClick={() => onDefault?.()}

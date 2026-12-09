@@ -2063,9 +2063,8 @@ const BUNDLE_STRETCH_TOLERANCE = 1e-6;
 function bundleExportParts(bundle: WorkplaneShape): WorkplaneShape[] {
   const parts = restoreGroupedChildren(bundle);
   const children = bundle.groupedShapes ?? [];
-  if (bundle.importedMesh || shapeHasShapeDeform(bundle) || !children.some((child) => child.kind === "text")) return parts;
-  const stretch = groupedContentScale(bundle, localGroupBounds(children));
-  if (stretch.every((factor) => Math.abs(factor - 1) <= BUNDLE_STRETCH_TOLERANCE)) return parts;
+  const stretch = bundleTextStretch(bundle);
+  if (!stretch) return parts;
   return parts.map((part, index) => {
     const child = children[index];
     if (child.kind !== "text") return part;
@@ -2075,6 +2074,37 @@ function bundleExportParts(bundle: WorkplaneShape): WorkplaneShape[] {
     if (stretched) stretchedTextBodies.add(stretched);
     return stretched ?? part;
   });
+}
+
+/** How a resized bundle with texts stretches them (bundleExportParts writes those texts as meshes), or null. */
+function bundleTextStretch(bundle: WorkplaneShape): [number, number, number] | null {
+  const children = bundle.groupedShapes ?? [];
+  if (bundle.importedMesh || shapeHasShapeDeform(bundle) || !children.some((child) => child.kind === "text")) return null;
+  const stretch = groupedContentScale(bundle, localGroupBounds(children));
+  if (stretch.every((factor) => Math.abs(factor - 1) <= BUNDLE_STRETCH_TOLERANCE)) return null;
+  return [stretch[0], stretch[1], stretch[2]];
+}
+
+/**
+ * A bundle's parts as bundleExportParts gives them, for their colours only: a stretched text keeps its colour, hole
+ * and hidden mark there and loses its paint, so here it loses the paint without its letters being built. The export
+ * window asked for the colours after every change of the scene, and built every resized name tag's letters for it
+ * (Antigravity round 31).
+ */
+function bundleColorParts(bundle: WorkplaneShape): WorkplaneShape[] {
+  const parts = restoreGroupedChildren(bundle);
+  if (!bundleTextStretch(bundle)) return parts;
+  const children = bundle.groupedShapes ?? [];
+  return parts.map((part, index) => (children[index]?.kind === "text" && part.paint ? { ...part, paint: undefined } : part));
+}
+
+/** expandBundles for colours only (bundleColorParts). */
+function expandBundlesForColors(source: readonly WorkplaneShape[]): WorkplaneShape[] {
+  return source.flatMap((shape) => (
+    shape.groupOperation === "bundle" && shape.groupedShapes?.length && !keptWholeForItsDeform(shape)
+      ? expandBundlesForColors(bundleColorParts(shape).map((part) => (shape.multicolor === false ? { ...part, color: shape.color, multicolor: false, gridfinityLabelColor: undefined, paint: undefined } : part))).filter((part) => !part.hidden)
+      : [shape]
+  ));
 }
 
 /**
@@ -2192,7 +2222,8 @@ export function exportColorOrder(source: readonly WorkplaneShape[]): string[] {
     add(gridfinityBuiltLabelColor(shape));
     shape.paint?.forEach((stroke) => add(stroke.color));
   };
-  visibleExportShapes(source).visible.forEach(visit);
+  // visibleExportShapes without building the letters of resized bundles (expandBundlesForColors).
+  expandBundlesForColors(source.filter((shape) => !shape.imagePlate && !shape.hidden)).forEach(visit);
   return order;
 }
 
@@ -2932,7 +2963,16 @@ function displayMergeSolids(parts: WorkplaneShape[]): WorkplaneShape[] | null {
 }
 
 const MERGED_PLAIN_GROUP_CACHE_LIMIT = 32;
+/** Points the kept merged groups may hold together: 32 groups of 250k points held hundreds of MB (Antigravity round 31). */
+const MERGED_PLAIN_GROUP_CACHE_VERTICES = 1_500_000;
 const mergedPlainGroupContentCache = new Map<string, MeshData | null>();
+let mergedPlainGroupCacheVertices = 0;
+
+/** Forgets the kept merged groups: the editor calls it when it closes (Antigravity round 31), tests between cases. */
+export function clearMergedPlainGroupContentCache() {
+  mergedPlainGroupContentCache.clear();
+  mergedPlainGroupCacheVertices = 0;
+}
 
 const MERGED_GROUP_KEY_SKIP = new Set([
   "id",
@@ -3041,11 +3081,17 @@ function mergedPlainGroupKey(shape: WorkplaneShape): string {
 }
 
 function cacheMergedPlainGroupContent(key: string, mesh: MeshData | null) {
+  const before = mergedPlainGroupContentCache.get(key);
+  if (before) mergedPlainGroupCacheVertices -= before.vertices.length;
   mergedPlainGroupContentCache.delete(key);
   mergedPlainGroupContentCache.set(key, mesh);
-  while (mergedPlainGroupContentCache.size > MERGED_PLAIN_GROUP_CACHE_LIMIT) {
+  if (mesh) mergedPlainGroupCacheVertices += mesh.vertices.length;
+  // The newest stays even when it alone is over the points: it is the one being drawn.
+  while (mergedPlainGroupContentCache.size > MERGED_PLAIN_GROUP_CACHE_LIMIT
+    || (mergedPlainGroupContentCache.size > 1 && mergedPlainGroupCacheVertices > MERGED_PLAIN_GROUP_CACHE_VERTICES)) {
     const oldest = mergedPlainGroupContentCache.keys().next().value;
-    if (oldest === undefined) break;
+    if (oldest === undefined || oldest === key) break;
+    mergedPlainGroupCacheVertices -= mergedPlainGroupContentCache.get(oldest)?.vertices.length ?? 0;
     mergedPlainGroupContentCache.delete(oldest);
   }
 }

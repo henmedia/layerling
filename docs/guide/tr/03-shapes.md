@@ -155,7 +155,7 @@ Kenetlenme adımı düzenleyicinin sağ alt köşesindedir ve istendiği zaman d
 
 ## Özel şekiller
 
-Tekrar tekrar ihtiyaç duyduğunuz bir tutucu, tutamak veya taban plakası {{ui:myShapes.title}} bölümüne kaydedilir. Bunlar şekil kütüphanesinin en üstünde, {{ui:myShapes.basicShapes}} üzerinde yer alır ve oklarıyla kapatılıp açılabilir.
+Tekrar tekrar ihtiyaç duyduğunuz bir tutucu, tutamak veya taban plakası {{ui:myShapes.title}} bölümüne kaydedilir. Bunlar şekil kütüphanesinin en üstünde, {{ui:library.section.basic}} üzerinde yer alır ve oklarıyla kapatılıp açılabilir.
 
 1. İçe aktarılmış bir model de dahil olmak üzere bir veya daha fazla gövde, delik ya da grup seçin.
 2. Şekil kütüphanesini açın ve {{ui:myShapes.saveSelection}} düğmesine tıklayın. Bir ad girin ve {{ui:common.save}} ile onaylayın.

@@ -155,7 +155,7 @@ O incremento de encaixe fica no canto inferior direito do editor e pode ser alte
 
 ## Formas personalizadas
 
-Um suporte, uma empunhadura ou uma placa de base de que você precisa toda hora vai para {{ui:myShapes.title}}. Elas ficam no topo da biblioteca de formas, acima de {{ui:myShapes.basicShapes}}, e se recolhem pela seta delas.
+Um suporte, uma empunhadura ou uma placa de base de que você precisa toda hora vai para {{ui:myShapes.title}}. Elas ficam no topo da biblioteca de formas, acima de {{ui:library.section.basic}}, e se recolhem pela seta delas.
 
 1. Selecione um ou mais sólidos, buracos, grupos ou até um modelo importado.
 2. Abra a biblioteca de formas e clique em {{ui:myShapes.saveSelection}}. Digite um nome e confirme com {{ui:common.save}}.

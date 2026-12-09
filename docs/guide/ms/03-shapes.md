@@ -155,7 +155,7 @@ Langkah lekap berada di bahagian bawah kanan editor dan boleh diubah pada bila-b
 
 ## Bentuk tersuai
 
-Pemegang, genggaman atau plat tapak yang anda perlukan berulang kali dimasukkan ke dalam {{ui:myShapes.title}}. Ia berada di bahagian atas pustaka bentuk, di atas {{ui:myShapes.basicShapes}}, dan boleh dilipat menggunakan anak panahnya.
+Pemegang, genggaman atau plat tapak yang anda perlukan berulang kali dimasukkan ke dalam {{ui:myShapes.title}}. Ia berada di bahagian atas pustaka bentuk, di atas {{ui:library.section.basic}}, dan boleh dilipat menggunakan anak panahnya.
 
 1. Pilih satu atau lebih jasad, lubang, kumpulan atau termasuk model yang diimport.
 2. Buka pustaka bentuk dan klik {{ui:myShapes.saveSelection}}. Masukkan nama dan sahkan dengan {{ui:common.save}}.

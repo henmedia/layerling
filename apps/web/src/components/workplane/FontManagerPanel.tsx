@@ -9,7 +9,7 @@ import { GuideHelpLink } from "@/components/GuideHelpLink";
 import { deleteStoredCustomFont, onStoredCustomFontsChanged, storedCustomFonts } from "@/lib/customFontStore";
 import { t } from "@/lib/i18n";
 import { listSystemFonts, systemFontsNeedHttps, systemFontsSupported, SystemFontsDeniedError, type SystemFont } from "@/lib/systemFonts";
-import { customFontList, onCustomFontsChanged } from "@/lib/textFonts";
+import { customFontList, onCustomFontsChanged, unregisterCustomFont } from "@/lib/textFonts";
 import { useLanguage } from "@/lib/useLanguage";
 
 /** Shown at once from a long list of installed fonts; the search narrows the rest. */
@@ -25,6 +25,7 @@ import { customFontErrorMessage, addCustomFontFile } from "@/lib/customFontFile"
  */
 export function FontManagerPanel({
   canApply,
+  fontsInUse,
   loadRuntime,
   onUse,
   onNotice,
@@ -32,6 +33,11 @@ export function FontManagerPanel({
 }: {
   /** A text is selected: a new font goes onto it straight away. */
   canApply: boolean;
+  /**
+   * The fonts of one's own the open design's texts use. Given, a font removed from the browser that none of them uses
+   * leaves the list too; one in use stays as "from this design", so the design keeps it.
+   */
+  fontsInUse?: () => ReadonlySet<string>;
   loadRuntime: () => Promise<ManifoldToplevel>;
   onUse: (id: string) => void;
   onNotice: (message: string) => void;
@@ -233,6 +239,7 @@ export function FontManagerPanel({
                   onClick={() => {
                     void deleteStoredCustomFont(font.id).then(() => {
                       setStoredIds((current) => new Set([...current].filter((id) => id !== font.id)));
+                      if (fontsInUse && !fontsInUse().has(font.id)) unregisterCustomFont(font.id);
                       onNotice(t("font.removed", { name: font.name }));
                     });
                   }}

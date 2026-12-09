@@ -35,7 +35,7 @@ const HINT_COLOR = "#f2c230";
 const PROBLEM_COLOR = "#e5484d";
 const GHOST_COLOR = "#9aa4b2";
 
-type Saved = { position: THREE.Vector3; target: THREE.Vector3; zoom: number; up: THREE.Vector3 };
+type Saved = { position: THREE.Vector3; target: THREE.Vector3; zoom: number; up: THREE.Vector3; flat: boolean };
 const groups = new WeakMap<ThreeState, THREE.Group>();
 const savedCameras = new WeakMap<ThreeState, Saved>();
 const lowerPlanes = new WeakMap<ThreeState, THREE.Plane>();
@@ -179,7 +179,7 @@ export function syncLayerViewOverlay(state: ThreeState, view: LayerView | null) 
 export function saveLayerViewCamera(state: ThreeState) {
   if (savedCameras.has(state)) return;
   const camera = state.camera;
-  savedCameras.set(state, { position: camera.position.clone(), target: state.controls.target.clone(), zoom: camera.zoom, up: camera.up.clone() });
+  savedCameras.set(state, { position: camera.position.clone(), target: state.controls.target.clone(), zoom: camera.zoom, up: camera.up.clone(), flat: Boolean((camera as THREE.OrthographicCamera).isOrthographicCamera) });
 }
 
 /** Puts the camera back where it was when the layer view opened. */
@@ -190,7 +190,9 @@ export function restoreLayerViewCamera(state: ThreeState) {
   state.cameraTurn = null;
   state.camera.position.copy(saved.position);
   state.camera.up.copy(saved.up);
-  state.camera.zoom = saved.zoom;
+  // A flat camera's zoom is its size on screen; put on a perspective camera (the projection switched while the layer
+  // view was open) it blew the view up several times over (Antigravity, round 31). Only the same kind of camera takes it.
+  if (saved.flat === Boolean((state.camera as THREE.OrthographicCamera).isOrthographicCamera)) state.camera.zoom = saved.zoom;
   state.controls.target.copy(saved.target);
   state.camera.lookAt(saved.target);
   state.camera.updateProjectionMatrix();

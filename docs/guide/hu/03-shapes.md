@@ -155,7 +155,7 @@ A {{ui:editor.tool.copy}}, a {{ui:editor.tool.paste}} és a {{ui:editor.tool.dup
 
 ## Saját alakzatok
 
-Egy újra és újra szükséges tartó, fogantyú vagy alaplap a {{ui:myShapes.title}} közé kerül. Ezek az alakzattár tetején vannak, az {{ui:myShapes.basicShapes}} fölött, és a nyilukkal összecsukhatók.
+Egy újra és újra szükséges tartó, fogantyú vagy alaplap a {{ui:myShapes.title}} közé kerül. Ezek az alakzattár tetején vannak, az {{ui:library.section.basic}} fölött, és a nyilukkal összecsukhatók.
 
 1. Jelölj ki egy vagy több testet, akár lyukakat, csoportokat vagy importált modellt is.
 2. Nyisd meg az alakzattárat, és kattints a {{ui:myShapes.saveSelection}} gombra. Adj meg egy nevet, és erősítsd meg a {{ui:common.save}} gombbal.

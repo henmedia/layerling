@@ -155,7 +155,7 @@ O passo de encaixe encontra-se no canto inferior direito do editor e pode ser al
 
 ## Formas personalizadas
 
-Um suporte, uma pega ou uma placa de base de que precisas repetidamente vai para {{ui:myShapes.title}}. Ficam no topo da biblioteca de formas, acima de {{ui:myShapes.basicShapes}}, e recolhem-se com a respetiva seta.
+Um suporte, uma pega ou uma placa de base de que precisas repetidamente vai para {{ui:myShapes.title}}. Ficam no topo da biblioteca de formas, acima de {{ui:library.section.basic}}, e recolhem-se com a respetiva seta.
 
 1. Seleciona um ou mais corpos, furos, grupos ou mesmo um modelo importado.
 2. Abre a biblioteca de formas e clica em {{ui:myShapes.saveSelection}}. Introduz um nome e confirma com {{ui:common.save}}.

@@ -7,7 +7,7 @@ summary: Var dina designer bor, hur du säkerhetskopierar dem, vilka format laye
 
 layerling sparar allt i webbläsaren på din dator. Det finns inget konto och ingenting laddas upp. (Med en kopia som du driver själv kan designerna i stället ligga i en delad mapp på servern; se avsnittet om den delade mappen längre ned.) Varje ändring sparas automatiskt. Förhandsgranskningsbilden på startsidan visar den vy du senast hade framför dig när du gick tillbaka med {{ui:editor.homeDashboard}}. Öppnar du layerling igen i samma webbläsare flera dagar senare finns allt kvar.
 
-Om du går tillbaka till startsidan från en tom design frågar layerling om den ska behållas. {{ui:confirm.yes}} eller [[Enter]] behåller den, {{ui:confirm.no}} tar bort den så att tomma designer inte samlas på hög. För en design i en delad mapp på en server tar {{ui:confirm.no}} bort filen från servern för alla som använder den.
+Om du går tillbaka till startsidan från en tom design frågar layerling om den ska behållas. {{ui:confirm.keep}} eller [[Enter]] behåller den, {{ui:confirm.delete}} tar bort den så att tomma designer inte samlas på hög. För en design i en delad mapp på en server tar {{ui:confirm.delete}} bort filen från servern för alla som använder den.
 
 Det har en baksida: den som rensar webbläsarens lagring eller byter till en annan dator förlorar designerna. **Säkerhetskopiera därför viktigt arbete till en fil.**
 

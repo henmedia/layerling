@@ -95,7 +95,8 @@ export function shapesWithColorReplaced(shapes: readonly WorkplaneShape[], from:
     let next = shape;
     const patch = (fields: Partial<WorkplaneShape>) => { next = { ...next, ...fields }; };
     if (same(shape.color)) patch({ color: to });
-    if (same(shape.gridfinityLabelColor)) patch({ gridfinityLabelColor: to });
+    // A bin's label colour only where its letters are built, as the colours are counted (#2509).
+    if (same(gridfinityBuiltLabelColor(shape))) patch({ gridfinityLabelColor: to });
     if (shape.paint?.some((stroke) => same(stroke.color))) patch({ paint: shape.paint.map((stroke) => (same(stroke.color) ? { ...stroke, color: to } : stroke)) });
     return next;
   };

@@ -151,7 +151,7 @@ Il passo di aggancio si trova nell’angolo inferiore destro dell’editor e pu�
 
 ## Forme personalizzate
 
-Un supporto, un’impugnatura o una piastra di base che ti serve spesso può essere salvato in {{ui:myShapes.title}}. Le forme personalizzate si trovano in cima alla libreria, sopra {{ui:myShapes.basicShapes}}, e puoi comprimere l’elenco con la freccia.
+Un supporto, un’impugnatura o una piastra di base che ti serve spesso può essere salvato in {{ui:myShapes.title}}. Le forme personalizzate si trovano in cima alla libreria, sopra {{ui:library.section.basic}}, e puoi comprimere l’elenco con la freccia.
 
 1. Seleziona uno o più corpi, fori, gruppi o anche un modello importato.
 2. Apri la libreria delle forme e fai clic su {{ui:myShapes.saveSelection}}. Inserisci un nome e conferma con {{ui:common.save}}.

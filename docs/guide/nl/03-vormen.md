@@ -151,7 +151,7 @@ De snapstap staat rechtsonder in de editor en kun je op elk moment veranderen.
 
 ## Eigen vormen
 
-Een houder, een handgreep of een grondplaat die je steeds opnieuw nodig hebt, gaat in de {{ui:myShapes.title}}. Die staan bovenaan de vormenbibliotheek, boven de {{ui:myShapes.basicShapes}}, en klappen in met hun pijltje.
+Een houder, een handgreep of een grondplaat die je steeds opnieuw nodig hebt, gaat in de {{ui:myShapes.title}}. Die staan bovenaan de vormenbibliotheek, boven de {{ui:library.section.basic}}, en klappen in met hun pijltje.
 
 1. Selecteer een of meer lichamen, gaten, groepen, een geïmporteerd model inbegrepen.
 2. Open de vormenbibliotheek en klik op {{ui:myShapes.saveSelection}}. Voer een naam in en bevestig met {{ui:common.save}}.

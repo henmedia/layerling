@@ -150,7 +150,7 @@ import { groupsStretchedInstead, groupsToKeepParts, keptPartsGroup } from "@/lib
 import { offersGroupResize } from "@/lib/groupScale";
 import { addCustomFontFile, customFontErrorMessage } from "@/lib/customFontFile";
 import { onFontManagerRequested } from "@/lib/fontManagerEvents";
-import { customFontList, onCustomFontsChanged, textFontLabel } from "@/lib/textFonts";
+import { customFontList, fontChangeCount, onCustomFontsChanged, textFontLabel, textFontsLoaded } from "@/lib/textFonts";
 import { isCustomFontId } from "@/lib/customFonts";
 import { storedCustomFonts } from "@/lib/customFontStore";
 import type { ScalePercentSettings } from "./workplane/ScalePercentPanel";
@@ -204,7 +204,7 @@ import { canonicalizeShape, cloneWorkplaneShapeTreeWithFreshIds, cloneWorkplaneS
 import { normalizeRibStyle, ribFootSwitch, ribGussetWallKeepingPlace, ribLengthKeepingPatch, ribThicknessOnFootPatch } from "@/lib/rib";
 import { pasteCenteringShift, pasteNudged } from "@/lib/pasteCentering";
 import { faceWorkplaneCenteringShift, workplaneCenteringOffset } from "@/lib/workplaneCentering";
-import { projectShapesExtent } from "@/components/workplane/ViewportOverlays";
+import { projectShapesExtent, pruneUnusedSharedViewportResources } from "@/components/workplane/ViewportOverlays";
 import { bakeCadMetadataForShapeTransform, cadBrepTransformForShape, cadModifierPrimitiveForAnalyticShape, cadModifierPrimitiveForBakedShape, importedStepPartForShape } from "@/lib/cadBakeMetadata";
 import { hasOneToOneCadComponentMapping } from "@/lib/cadModifierGroups";
 import { cadGridfinitySegmentCount, cadModifierEnclosureForShape, cadModifierGridfinityForShape, cadModifierHelicalGearForShape, cadModifierHirthForShape, cadModifierProfileForShape, cadModifierSpringForShape, cadModifierThreadForShape, cadProfileExpectation, cadProfileSegmentCount, textGlyphProfiles, withinExactProfileLimit } from "@/lib/cadProfileExtrusion";
@@ -265,7 +265,7 @@ import { revolveAxisShift, revolveAxisWorld } from "@/lib/revolveAxis";
 import { buildSketchRevolveMesh, DEFAULT_SKETCH_REVOLVE_SETTINGS, normalizeSketchRevolveSettings, type SketchRevolveMesh } from "@/lib/sketchRevolve";
 import { AppFooter } from "@/components/AppFooter";
 import { useFileAccept } from "@/lib/fileAccept";
-import { exportLylProject, LYL_CREATED_WITH_VERSION, LYL_MEDIA_TYPE, lylThumbnailFiles } from "@/lib/lylProject";
+import { clipboardFonts, customFontIdsUsed, exportLylProject, registerClipboardFonts, LYL_CREATED_WITH_VERSION, LYL_MEDIA_TYPE, lylThumbnailFiles } from "@/lib/lylProject";
 import { capturedDesignPicture, exportThumbnail, projectThumbnailPngBytes } from "@/lib/backupDownload";
 import { isBuildMessage, reportWorkerBuild } from "@/lib/buildStamp";
 import { createKernelGate, isKernelStatusMessage, warmKernelMessage, type KernelGate } from "@/lib/cadKernelGate";
@@ -362,8 +362,9 @@ import { FACE_SKETCH_DEPTH, MAX_SECTION_SKETCH_SEGMENTS, outlineSketchProfile, s
 import { workplaneOutlineLoops } from "@/lib/outlineSketch";
 import { FOOTPRINT_CUT_HEIGHT, footprintCutOffset, projectSectionPoint, SECTION_VIEW_FACE, sectionSvgDocument, sliceMeshContours } from "@/lib/sectionSvg";
 import type { AlignAxis, AlignHandleStatus, AlignSpread, AlignTarget, EdgeTreatmentFeature, EdgeTreatmentHistoryEntry, GridSize, ParametricSource, ProjectAsset, ProjectAttachment, ShapeAsset, ShapeCustomization, ShapeKind, SketchImage, SketchOperation, SketchPoint, SketchProfile, SketchRevolveSettings, SketchSegment, ShellEdges, ShellOpenings, ShellSide, SweepAnchor, WorkplaneNote, WorkplaneShape, WorkplaneWorkspaceSettings } from "@/types/layerling";
-import { type MeshData, type Cuboid, type ShapeUpdatePatch, type ManifoldSolid, MIN_SHAPE_DIMENSION, resetManifoldRuntime, cleanModelDimension, getManifoldRuntime, meshForShape, importedMeshDeformFrame, importedPieceMesh, forEachShapeWorldPoint, importedMeshWorldPositions, meshReachAlong, formatTriangleCount, boundsForShapes, boundsForCuboids, meshAabb, boundsForPositions, quantizedPointKey, sameShapeApartFromPlacement } from "@/lib/editorMeshCore";
-import { meshPartCount, meshPartCountOfPositions } from "@/lib/meshPartCount";
+import { type MeshData, type Cuboid, type ShapeUpdatePatch, type ManifoldSolid, MIN_SHAPE_DIMENSION, resetManifoldRuntime, cleanModelDimension, getManifoldRuntime, meshForShape, clearUnplacedMeshCache, importedMeshDeformFrame, importedPieceMesh, forEachShapeWorldPoint, importedMeshWorldPositions, meshReachAlong, formatTriangleCount, boundsForShapes, boundsForCuboids, meshAabb, boundsForPositions, quantizedPointKey, sameShapeApartFromPlacement } from "@/lib/editorMeshCore";
+import { meshPartCount, meshPartCountOfPositions, withCavitiesJoined } from "@/lib/meshPartCount";
+import { carryPreservedShapeMetadata } from "@/lib/shapeMetadataCarry";
 import { meshOffsetPositionsOffThread, openWallPositionsOffThread, overhangFiguresOffThread, splitBoltOffThread } from "@/lib/geometryWorker";
 import { DEFAULT_SHELL_OPEN_WALL, SHELL_OPEN_WALL_MAX_CELLS, normalizeShellOpenWall, type ShellOpenWall } from "@/lib/shellOpenWall";
 import { MESH_OFFSET_MAX_TRIANGLES, offersMeshOffset } from "@/lib/meshOffset";
@@ -372,7 +373,7 @@ import { roundedAlignedValue } from "@/lib/alignRounding";
 import { buildSketchLoftFromSelection, canSketchLoft } from "@/lib/sketchLoft";
 import { alignBounds, sizeAlignmentState, sizedShapesForSelection } from "@/lib/alignSize";
 import { ALIGN_PLATE_ID, alignPlateShape, distributedShapesForSelection, distributionState, type DistributeProblem, type DistributeResult } from "@/lib/alignDistribute";
-import { cloneAsGroupChild, meshDataToManifoldMesh, shapeToManifoldSolid, splitShapesIntoPieces, withSplitConnectorRooms, mergeSplitConnectorPreviews, withClosedHolesNote, withConnectorsNote, stretchNotice, stretchLengthLabel, type RebuildStretchedGroup, MAX_STRETCH_LENGTH, DEFAULT_STRETCH_LENGTH, exportBodiesWithLooseHoles, formatSectionOffset, SECTION_SEEN_FROM_KEYS, visibleExportShapes, colorSeparatedExportMeshes, exportColorOrder, disposeManifold, canIntersectShapes, buildIntersectionShapeFromSelection, canHullShapes, buildHullShapeFromSelection, groupedShape, quaternionForShape, rotationFromQuaternion, cleanShapePatch, restoreGroupedChildren, restoreGroupedChildrenForEdges, openEdgesAddedByEdgeTreatment, resolvedExportColor } from "@/lib/editorBooleans";
+import { clearMergedPlainGroupContentCache, cloneAsGroupChild, meshDataToManifoldMesh, shapeToManifoldSolid, splitShapesIntoPieces, withSplitConnectorRooms, mergeSplitConnectorPreviews, withClosedHolesNote, withConnectorsNote, stretchNotice, stretchLengthLabel, type RebuildStretchedGroup, MAX_STRETCH_LENGTH, DEFAULT_STRETCH_LENGTH, exportBodiesWithLooseHoles, formatSectionOffset, SECTION_SEEN_FROM_KEYS, visibleExportShapes, colorSeparatedExportMeshes, exportColorOrder, disposeManifold, canIntersectShapes, buildIntersectionShapeFromSelection, canHullShapes, buildHullShapeFromSelection, groupedShape, quaternionForShape, rotationFromQuaternion, cleanShapePatch, restoreGroupedChildren, restoreGroupedChildrenForEdges, openEdgesAddedByEdgeTreatment, resolvedExportColor } from "@/lib/editorBooleans";
 import { handleViewArrowKey } from "@/lib/viewArrowKeys";
 import { createKeyRepeatBatch } from "@/lib/keyRepeatBatch";
 import { shapeAxisKeyHeld } from "@/lib/shapeAxisKey";
@@ -743,6 +744,7 @@ const SEPARATE_PARTS_VERTEX_TOLERANCE = 0.0005;
 function parseClipboardShapes(serialized: string): ClipboardPayload<WorkplaneShape> | null {
   const payload = decodeClipboardPayload(serialized);
   if (!payload) return null;
+  registerClipboardFonts(payload.fonts);
   const shapes = payload.shapes.flatMap((entry) => {
     const shape = clipboardShape(entry);
     return shape ? [shape] : [];
@@ -825,7 +827,8 @@ function writeSharedClipboard(shapes: WorkplaneShape[], copiedAt: number) {
     return;
   }
   pageClipboard = { copiedAt, shapes };
-  const serialized = encodeClipboardPayload(serializeShapesForSync(shapes), copiedAt);
+  const fonts = clipboardFonts(shapes);
+  const serialized = encodeClipboardPayload(serializeShapesForSync(shapes), copiedAt, fonts.length ? JSON.stringify(fonts) : undefined);
   try {
     if (serialized.length > LOCAL_CLIPBOARD_LIMIT) {
       // Too large for the small local storage: an older copy must not stay
@@ -1378,7 +1381,8 @@ async function restoreEdgeTreatmentInShape(shape: WorkplaneShape, path: number[]
   }
 
   return {
-    shape: canonicalizeShape({
+    // What the list of fields forgets (finish, see-through, list folder, links) comes along too (Antigravity round 31).
+    shape: carryPreservedShapeMetadata(shape, canonicalizeShape({
       ...rebuilt.group,
       id: shape.id,
       name: shape.name,
@@ -1394,7 +1398,7 @@ async function restoreEdgeTreatmentInShape(shape: WorkplaneShape, path: number[]
       multicolor: shape.multicolor,
       edgeTreatments: shape.edgeTreatments,
       edgeTreatmentHistory: shape.edgeTreatmentHistory?.length ? compactEdgeTreatmentHistory(shape.edgeTreatmentHistory) : undefined,
-    }),
+    })),
     label: restoredChild.label,
   };
 }
@@ -2699,7 +2703,7 @@ function cylinderWrappedShape(shape: WorkplaneShape, requestedDiameter: number, 
   const rawHeight = Math.max(MIN_SHAPE_DIMENSION, result.height);
   const size = cleanModelDimension(rawSize);
   const middleRadius = diameter / 2 + (inward ? -result.thickness / 2 : result.thickness / 2);
-  return canonicalizeShape({
+  return carryPreservedShapeMetadata(shape, canonicalizeShape({
     id: shape.id,
     name: shape.name,
     kind: "mesh",
@@ -2728,7 +2732,7 @@ function cylinderWrappedShape(shape: WorkplaneShape, requestedDiameter: number, 
     hidden: shape.hidden,
     pinnedSizes: shape.pinnedSizes,
     pinnedSelections: shape.pinnedSelections,
-  });
+  }));
 }
 
 function canWrapAroundCylinder(shape: WorkplaneShape | null | undefined) {
@@ -2816,7 +2820,8 @@ function offersMeshSimplify(shape: WorkplaneShape | null | undefined) {
 
 function separateMeshParts(shape: WorkplaneShape) {
   const mesh = meshForShape(shape);
-  const components = meshFaceComponents(mesh).filter((component) => component.length > 0);
+  // A closed cavity stays with the shell around it: torn out it became a body turned inside out (Antigravity round 31).
+  const components = withCavitiesJoined(mesh, meshFaceComponents(mesh).filter((component) => component.length > 0), SEPARATE_PARTS_VERTEX_TOLERANCE);
   if (components.length <= 1) return [];
   return components
     .map((component, index) => meshComponentShape(shape, mesh, component, index, components.length))
@@ -2893,11 +2898,24 @@ function cadModifierSourceParts(shape: WorkplaneShape) {
 const importedPartCounts = new WeakMap<object, number>();
 // The same for a shape built from its settings: moving, turning or picking a vase counted its 200,000
 // triangles again (0.2 s at every step of a drag), and a spring or a gear the same way.
-const builtPartCounts: Array<{ shape: WorkplaneShape; count: number }> = [];
+// A text is kept too once its fonts are there, with the state of its letters (Antigravity round 31): counted before the
+// fonts or the kernel arrived it stands in for itself.
+const builtPartCounts: Array<{ shape: WorkplaneShape; count: number; fontState: string }> = [];
+
+function builtPartFontState(shape: WorkplaneShape) {
+  return shape.kind === "text" ? `${fontChangeCount()}:${loadedManifoldRuntime() ? 1 : 0}` : "";
+}
 
 /** Stand-ins for "no edges", the same arrays at every render, so the workplane does not draw the edge lines again for nothing. */
 const NO_MODIFIER_EDGES: CadModifierEdge[] = [];
 const NO_EDGE_IDS: number[] = [];
+
+/** The parts "Separate parts" makes of a mesh: its loose pieces, a closed cavity counted with the shell around it. */
+function partsApartFromCavities(mesh: MeshData) {
+  const count = meshPartCount(mesh, SEPARATE_PARTS_VERTEX_TOLERANCE);
+  if (count <= 1) return count;
+  return withCavitiesJoined(mesh, meshFaceComponents(mesh).filter((component) => component.length > 0), SEPARATE_PARTS_VERTEX_TOLERANCE).length;
+}
 
 function separablePartCount(shape: WorkplaneShape) {
   if (bodyLocked(shape) || shape.hole) return 0;
@@ -2909,11 +2927,13 @@ function separablePartCount(shape: WorkplaneShape) {
   // its joined mesh (it has one).
   if (shape.kind === "archPart" && !shape.importedMesh) return archPartPieceCount(shape);
   if (!shape.importedMesh) {
-    // Text stands in for itself until its font has loaded, so it is counted each time.
-    const known = shape.kind === "text" ? undefined : builtPartCounts.find((entry) => sameShapeApartFromPlacement(entry.shape, shape));
+    // Text stands in for itself until its font has loaded, so it is counted each time until then.
+    const keep = shape.kind !== "text" || textFontsLoaded();
+    const fontState = builtPartFontState(shape);
+    const known = keep ? builtPartCounts.find((entry) => entry.fontState === fontState && sameShapeApartFromPlacement(entry.shape, shape)) : undefined;
     if (known) return known.count;
-    const count = meshPartCount(meshForShape(shape), SEPARATE_PARTS_VERTEX_TOLERANCE);
-    if (shape.kind !== "text") builtPartCounts.push({ shape: { ...shape }, count });
+    const count = partsApartFromCavities(meshForShape(shape));
+    if (keep) builtPartCounts.push({ shape: { ...shape }, count, fontState });
     if (builtPartCounts.length > 24) builtPartCounts.shift();
     return count;
   }
@@ -2921,7 +2941,8 @@ function separablePartCount(shape: WorkplaneShape) {
   if (cached !== undefined) return cached;
   // An import is counted on its numbers as they lie: the first click on a mesh of a million triangles took a second.
   const flat = importedMeshWorldPositions(shape);
-  const count = flat ? meshPartCountOfPositions(flat, SEPARATE_PARTS_VERTEX_TOLERANCE) : meshPartCount(meshForShape(shape), SEPARATE_PARTS_VERTEX_TOLERANCE);
+  const loose = flat ? meshPartCountOfPositions(flat, SEPARATE_PARTS_VERTEX_TOLERANCE) : meshPartCount(meshForShape(shape), SEPARATE_PARTS_VERTEX_TOLERANCE);
+  const count = loose > 1 ? partsApartFromCavities(meshForShape(shape)) : loose;
   importedPartCounts.set(shape.importedMesh, count);
   return count;
 }
@@ -3590,14 +3611,17 @@ export function LayerlingEditor({
   onThemePreferenceChange?: (preference: AppThemePreference) => void;
 } = {}) {
   const initialSceneRef = useRef<WorkplaneShape[] | null>(null);
-  if (initialSceneRef.current === null) {
+  // Set once the states below have taken the opening scene and history: from then on the two refs let go of them, or a
+  // deleted import and cleared history steps stayed in memory until the design closed (Antigravity round 31).
+  const initialStateTakenRef = useRef(false);
+  if (initialSceneRef.current === null && !initialStateTakenRef.current) {
     initialSceneRef.current = initialShapes.map(canonicalizeShape);
   }
   const initialNormalizedWorkplane = normalizePlacementWorkplane(initialPlacementWorkplane, initialPlacementElevation);
   const initialHistoryStateRef = useRef<EditorHistoryState | null>(null);
-  if (initialHistoryStateRef.current === null) {
+  if (initialHistoryStateRef.current === null && !initialStateTakenRef.current) {
     initialHistoryStateRef.current = hydrateEditorHistoryState(
-      initialSceneRef.current,
+      initialSceneRef.current ?? [],
       initialHistory,
       initialHistoryIndex,
       normalizeWorkspaceSettings(initialWorkspace).historyLimit,
@@ -3642,6 +3666,11 @@ export function LayerlingEditor({
   const [systemClipboardSupported, setSystemClipboardSupported] = useState(false);
   const [history, setHistory] = useState<EditorHistoryEntry[]>(() => (initialHistoryStateRef.current as EditorHistoryState).entries);
   const [historyIndex, setHistoryIndex] = useState(() => (initialHistoryStateRef.current as EditorHistoryState).index);
+  useEffect(() => {
+    initialStateTakenRef.current = true;
+    initialSceneRef.current = null;
+    initialHistoryStateRef.current = null;
+  }, []);
   /**
    * Der Verlaufsblick: welcher Stand gerade gezeigt wird, null ausserhalb. Er
    * aendert das Projekt nicht - die Arbeitsflaeche zeigt derweil nur einen
@@ -3860,6 +3889,8 @@ export function LayerlingEditor({
   useEffect(() => {
     // The faces read for the magnet's partner are whole meshes: kept while the tool is open (clicking face after face), let go after.
     if (!threadInsertOpen) magnetPartnerTrianglesRef.current.clear();
+    // The picked face's triangles likewise (Antigravity round 31).
+    if (!threadInsertOpen) threadInsertTrianglesRef.current = null;
   }, [threadInsertOpen]);
   const [threadInsertPreset, setThreadInsertPreset] = useState(THREAD_INSERT_DEFAULT);
   const [threadInsertDiameter, setThreadInsertDiameter] = useState("7");
@@ -4703,7 +4734,15 @@ export function LayerlingEditor({
   }, [projectCreatedAt, projectId, projectName]);
 
   // The editor closed: its merged group bodies go with it. (Another design opened lets go of them where it is loaded.)
-  useEffect(() => () => forgetGroupDisplayMeshes(), []);
+  useEffect(() => () => {
+    forgetGroupDisplayMeshes();
+    // The meshes kept for this design go with it (Antigravity round 31): they held hundreds of MB on the start page.
+    clearUnplacedMeshCache();
+    clearMergedPlainGroupContentCache();
+    builtPartCounts.length = 0;
+    // After the viewport below has let go of its shared geometries (React cleans this effect up first).
+    window.setTimeout(() => pruneUnusedSharedViewportResources(), 0);
+  }, []);
 
   // The MCP bridge renames the project the way the pencil beside its name does (Discussion #1483).
   const onProjectNameChangeRef = useRef(onProjectNameChange);
@@ -6034,6 +6073,9 @@ export function LayerlingEditor({
   renderedSelectionRef.current = selectedIds;
   const renderedNotesRef = useRef(notes);
   renderedNotesRef.current = notes;
+  // Why the last commit was refused (History view open, a shape lock held), so a command run through MCP can answer
+  // with the refusal instead of reporting a change that never happened (Antigravity round 31).
+  const commitRefusalRef = useRef<string | null>(null);
 
   const commitShapes = useCallback(
     (next: WorkplaneShape[], nextSelection: string | string[] | null = renderedSelectionRef.current, message?: string, keyRunKey?: string, amendNewest = false, plateChange?: HistoryPlateChange) => {
@@ -6041,6 +6083,7 @@ export function LayerlingEditor({
       // Entwurf. Eine Aenderung, die jetzt noch durchkaeme - ueber einen
       // Umweg, den die Leiste nicht kennt -, traefe etwas, das keiner sieht.
       if (historyViewStateRef.current) {
+        commitRefusalRef.current = t("status.historyViewBlocksEdits");
         setNotice(t("status.historyViewBlocksEdits"));
         return;
       }
@@ -6052,12 +6095,15 @@ export function LayerlingEditor({
       if (!openGroupTransitionRef.current) {
         const held = shapeLockBroken(shapesRef.current, canonicalNext);
         if (held) {
+          commitRefusalRef.current = t("status.shapeLockHeld", { name: displayShapeName(held) });
           setNotice(t("status.shapeLockHeld", { name: displayShapeName(held) }));
           return;
         }
       }
       const requestedSelection = Array.isArray(nextSelection) ? nextSelection : nextSelection ? [nextSelection] : [];
-      const validSelection = requestedSelection.filter((id, index) => requestedSelection.indexOf(id) === index && canonicalNext.some((shape) => shape.id === id));
+      // Sets, not nested scans: a large selection made this quadratic (Antigravity round 31). Same ids in the same order.
+      const nextIds = new Set(canonicalNext.map((shape) => shape.id));
+      const validSelection = [...new Set(requestedSelection)].filter((id) => nextIds.has(id));
       // A note whose body goes away moves to the new body under it, or stays where it stands.
       const levels = openGroupsRef.current;
       const nextNotes = notesAfterShapeChange(notesRef.current, shapesRef.current, canonicalNext, new Set(levels.map((level) => level.original.id)), openGroupTransitionRef.current);
@@ -6150,7 +6196,10 @@ export function LayerlingEditor({
   const exportableShapeCount = useMemo(() => exportTargetShapes.filter((shape) => !shape.hole && !shape.hidden).length, [exportTargetShapes]);
   const exportHiddenCount = useMemo(() => exportTargetShapes.filter((shape) => shape.hidden).length, [exportTargetShapes]);
   // The colours of a 3MF in the order of the slicer's filaments, shown in the export window.
-  const exportColors = useMemo(() => exportColorOrder(exportTargetShapes), [exportTargetShapes]);
+  // Worked out only while the export window is open: the order builds text bundles' meshes, and a closed window would
+  // pay for that after every change of the bodies or the selection (Antigravity round 31).
+  const exportWindowOpen = topPanel === "export";
+  const exportColors = useMemo(() => (exportWindowOpen ? exportColorOrder(exportTargetShapes) : []), [exportTargetShapes, exportWindowOpen]);
   // Only what changed is committed and told: a colour only locked or hidden bodies carry stays, and says why.
   const commitExportColorChange = (next: WorkplaneShape[], from: string, to: string) => {
     if (!next.some((shape, index) => shape !== shapesRef.current[index])) {
@@ -6626,6 +6675,19 @@ export function LayerlingEditor({
     setToolbarMode("geometry");
     setNotice(t("status.sketchCancelled"));
   }, []);
+
+  // A closed sketch lets go of its outline and its undo steps, with the reference pictures in them; until the next
+  // sketch began they stayed in memory (Antigravity round 31). The next sketch starts from its own profile anyway.
+  useEffect(() => {
+    if (sketchActive) return;
+    if (sketchHistoryRef.current.length === 1 && !sketchHasWork(sketchHistoryRef.current[0])) return;
+    const blank = emptySketchProfile();
+    sketchHistoryRef.current = [cloneSketchProfile(blank)];
+    sketchHistoryIndexRef.current = 0;
+    setSketchProfile(blank);
+    setSketchHistory(sketchHistoryRef.current);
+    setSketchHistoryIndex(0);
+  }, [sketchActive]);
 
   const sketchNotes = useSketchNotes({ profile: sketchProfile, commit: commitSketchProfile, notes, editedId: editingSketchShapeId, onPlaced: () => setNoteMode(false), setNotice });
 
@@ -7170,12 +7232,18 @@ export function LayerlingEditor({
       const pointIds = new Set(sketchSelection.pointIds);
       const segmentIds = new Set(sketchSelection.segmentIds);
       const imageIds = new Set(sketchSelection.imageIds ?? []);
+      // A locked reference image stays, as it does when deleted on its own (Antigravity round 31).
+      const lockedImages = (sketchProfile.images ?? []).filter((image) => image.locked && imageIds.has(image.id));
+      if (lockedImages.length && pointIds.size === 0 && segmentIds.size === 0 && lockedImages.length === imageIds.size) {
+        setNotice(t("status.unlockImageDelete"));
+        return;
+      }
       commitSketchProfile({
         ...sketchProfile,
         points: sketchProfile.points.filter((point) => !pointIds.has(point.id)),
         segments: sketchProfile.segments.filter((segment) => !segmentIds.has(segment.id) && !pointIds.has(segment.startId) && !pointIds.has(segment.endId)),
-        images: (sketchProfile.images ?? []).filter((image) => !imageIds.has(image.id)),
-      }, t("status.sketchSelectionRemoved"));
+        images: (sketchProfile.images ?? []).filter((image) => image.locked || !imageIds.has(image.id)),
+      }, lockedImages.length ? `${t("status.sketchSelectionRemoved")}. ${t("status.unlockImageDelete")}` : t("status.sketchSelectionRemoved"));
       setSketchActivePointId(null);
       setSketchSelection(null);
     }
@@ -7866,7 +7934,13 @@ export function LayerlingEditor({
     const stretch = sketchBodyStretch(current);
     const source = stretch ? stretchedSketchProfile(profile, stretch.x, stretch.z) : profile;
     const extrusion = await cadShapeFromSketchProfile(source, current.height, current);
-    return placeSketchShape(extrusion, placementWorkplaneRef.current, current);
+    const placed = placeSketchShape(extrusion, placementWorkplaneRef.current, current);
+    // A fill that grows the outline on one side (a key ring's eye, a line round it) moves its middle: the body is moved
+    // by as much, as finishing a sketch does, so the outline stays where it stood (Antigravity round 31). Only where the
+    // body knows the middle it was built with (its pose or its exact frame) and is not stretched: the outline's points
+    // alone leave out what the old fill added, and moving by that would shift a body that stood right.
+    const builtMiddleKnown = Boolean(current.sketchPose || (current.cadBrep && current.cadBrepFrame));
+    return stretch || !builtMiddleKnown ? placed : movedWithEditedOutline(placed, current, sketchBodyAnchor(current), { x: extrusion.x, z: extrusion.z }, sketchPartAxes(current));
   }, []);
   const scheduleSketchFillUpdate = useCallback((id: string, profile: SketchProfile) => {
     const previousTimer = sketchFillUpdateTimerRef.current.get(id);
@@ -7918,7 +7992,7 @@ export function LayerlingEditor({
       widthScale,
       depthScale,
     );
-    return canonicalizeShape({
+    return carryPreservedShapeMetadata(current, canonicalizeShape({
       ...generated,
       id: current.id,
       name: current.name,
@@ -7942,7 +8016,7 @@ export function LayerlingEditor({
       pinnedSizes: current.pinnedSizes,
       pinnedSelections: current.pinnedSelections,
       sketchRevolve: settings,
-    });
+    }));
   }, []);
 
   const scheduleRevolveShapeUpdate = useCallback((id: string, settings: SketchRevolveSettings) => {
@@ -11560,6 +11634,17 @@ export function LayerlingEditor({
    */
   /** The body hollowed without its open wall, for the settings in `key`: changing only the cells cuts it again. */
   const openWallClosedRef = useRef<{ key: string; shape: Promise<WorkplaneShape> } | null>(null);
+  // What these tools keep for quick changes while open (a hollowed body, the cable search's grid) goes when they close;
+  // keepHollowing reads the preview's body before it closes the tool (Antigravity round 31).
+  const shellToolOpen = shellTool !== null;
+  useEffect(() => {
+    if (shellToolOpen) return;
+    openWallClosedRef.current = null;
+    shellPreviewBuiltRef.current = null;
+  }, [shellToolOpen]);
+  useEffect(() => {
+    if (!cableToolOpen) cableGridRef.current = null;
+  }, [cableToolOpen]);
   const hollowedWithTool = useCallback((target: WorkplaneShape, tool: NonNullable<typeof shellTool>): Promise<WorkplaneShape> => {
     const { thickness, openings, edges } = tool;
     const stack = tool.stack ?? 0;
@@ -17645,18 +17730,24 @@ export function LayerlingEditor({
 
   const mcpSceneSnapshot = useCallback((includeRawShapes = false): LayerlingMcpSceneSummary & { rawShapes?: WorkplaneShape[] } => {
     const projectInfo = projectInfoRef.current;
-    const currentShapes = shapesRef.current;
+    // In the History view the state shown, with its build plates and without the live selection hidden behind it, as
+    // the exports, the analyses and the view read it (Antigravity round 31).
+    const view = historyViewStateRef.current;
+    const currentShapes = view ? view.shapes : shapesRef.current;
+    const workspace = view
+      ? { ...workspaceSettingsRef.current, plates: platesAcrossHistory(historyRef.current, historyIndexRef.current, view.index, workspaceSettingsRef.current.plates).plates }
+      : workspaceSettingsRef.current;
     return {
       projectId: projectInfo.projectId,
       projectName: projectInfo.projectName,
       notice: noticeRef.current || t("status.ready"),
-      selectedIds: selectedIdsRef.current,
+      selectedIds: view ? [] : selectedIdsRef.current,
       shapeCount: currentShapes.length,
-      workspace: workspaceSettingsRef.current,
+      workspace,
       snap: initialSnap ?? null,
       // With several build plates (#456) each object says which one it stands on, counted from 1.
-      shapes: buildPlateCount(workspaceSettingsRef.current) > 1
-        ? currentShapes.map((shape) => ({ ...mcpShapeSummary(shape), plate: plateOfShape(workspaceSettingsRef.current, shape) + 1 }))
+      shapes: buildPlateCount(workspace) > 1
+        ? currentShapes.map((shape) => ({ ...mcpShapeSummary(shape), plate: plateOfShape(workspace, shape) + 1 }))
         : currentShapes.map(mcpShapeSummary),
       // The innermost level, as before nesting existed; openGroups has every level, outermost first.
       openGroup: openGroupsRef.current.length ? mcpOpenGroupSummary(openGroupsRef.current.at(-1)!) : null,
@@ -18068,7 +18159,7 @@ export function LayerlingEditor({
       if (command.action === "list_objects") {
         // sort "name" gives the object list's A to Z order: named shapes first, the rest as added (#1046).
         const order = isObjectListOrder(params.sort) ? params.sort : "added";
-        const listed = sortObjectList(currentShapes(), order, hasOwnShapeName, displayShapeName, getLanguage());
+        const listed = sortObjectList(viewedShapes(), order, hasOwnShapeName, displayShapeName, getLanguage());
         return { objects: listed.map(mcpShapeSummary) };
       }
 
@@ -20115,6 +20206,11 @@ export function LayerlingEditor({
           if (!isReferenceImage(target)) throw new Error("That object is not a reference image");
           if (target.locked && params.locked !== false && ["x", "z", "rotation", "calibrate", "opacity", "name"].some((key) => params[key] !== undefined)) {
             throw new Error("The reference image is locked; pass locked: false to change it");
+          }
+          // Its shape lock holds size and name: the commit would refuse the change, and the answer would report a
+          // calibration or name that never happened (Antigravity round 31).
+          if (holdsShapeLock(target) && (params.calibrate !== undefined || (typeof params.name === "string" && params.name.trim()))) {
+            throw new Error(t("status.shapeLockHeld", { name: displayShapeName(target) }));
           }
           image = target;
           status = t("status.mcpReferenceImageChanged");
@@ -22791,7 +22887,13 @@ export function LayerlingEditor({
           const command = payload?.command;
           if (command) {
             try {
+              commitRefusalRef.current = null;
               const data = await executeMcpCommandRef.current?.(command);
+              // The editor refused the change on its way in (the History view was opened meanwhile, a shape lock):
+              // the command did not happen, whatever its handler built (Antigravity round 31).
+              const refused = commitRefusalRef.current;
+              commitRefusalRef.current = null;
+              if (refused) throw new Error(refused);
               submitResult(command.id, true, data);
             } catch (error) {
               submitResult(command.id, false, undefined, error instanceof Error ? localizedError(error.message) : String(error));
@@ -23605,7 +23707,9 @@ export function LayerlingEditor({
       /** A message about the save with the note on the history after it, as a sentence of its own. */
       const withTrimmedNote = (text: string) => (trimmedNote ? `${/[.!?。]$/.test(text) ? text : `${text}.`} ${trimmedNote}` : text);
       if (target === "shared" && onSaveSharedProject) {
-        setNotice(withTrimmedNote(await onSaveSharedProject({ exportName: exportName.trim() || projectName, bytes, thumbnailDataUrl, detached: savingHistoryView })), Boolean(trimmedNote));
+        // Only the selected objects are a new design of their own as well: never over this design's server file, and
+        // this design stays tied to its own (Antigravity round 31).
+        setNotice(withTrimmedNote(await onSaveSharedProject({ exportName: exportName.trim() || projectName, bytes, thumbnailDataUrl, detached: savingHistoryView || Boolean(partShapes) })), Boolean(trimmedNote));
       } else if (fileHandle) {
         // The file as it is on the disk stays as a backup before it is written over; a backup that fails does not
         // stop the save.
@@ -26275,6 +26379,8 @@ export function LayerlingEditor({
       {fontManagerOpen ? (
         <FontManagerPanel
           canApply={selectedShapes.some(takesCustomFont) || Boolean(selectedNameTag)}
+          // A font removed from the browser leaves the list unless a text of the design or of its undo steps uses it.
+          fontsInUse={() => customFontIdsUsed([shapesRef.current, ...historyRef.current.map((entry) => entry.shapes)])}
           loadRuntime={getManifoldRuntime}
           onUse={applyCustomFontToSelection}
           onNotice={(message) => setNotice(message)}

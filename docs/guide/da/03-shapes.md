@@ -159,7 +159,7 @@ Snap-trinnet er nederst til højre i editoren og kan ændres når som helst.
 
 ## Egne former
 
-En holder, et greb eller en grundplade du har brug for igen og igen kommer i {{ui:myShapes.title}}. De sidder øverst i formbiblioteket, over {{ui:myShapes.basicShapes}}, og folder sig væk med deres pil.
+En holder, et greb eller en grundplade du har brug for igen og igen kommer i {{ui:myShapes.title}}. De sidder øverst i formbiblioteket, over {{ui:library.section.basic}}, og folder sig væk med deres pil.
 
 1. Vælg en eller flere former, huller, grupper eller en importeret model inkluderet.
 2. Åbn formbiblioteket og klik på {{ui:myShapes.saveSelection}}. Indtast et navn og bekræft med {{ui:common.save}}.

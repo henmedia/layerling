@@ -7,7 +7,7 @@ summary: Hvor designene dine ligger, hvordan du sikkerhetskopierer dem, hvilke f
 
 layerling lagrer alt i nettleseren på datamaskinen din. Det finnes ingen konto, og ingenting lastes opp. (Med en kopi du drifter selv, kan designene i stedet ligge i en delt mappe på serveren; se avsnittet om den delte mappen lenger ned.) Hver endring lagrer seg selv. Forhåndsbildet på startsiden viser den visningen du sist hadde foran deg da du gikk tilbake med {{ui:editor.homeDashboard}}. Åpner du layerling i den samme nettleseren dager senere, er alt der fortsatt.
 
-Hvis du går tilbake til startsiden fra et design med ingenting i, spør layerling om det skal beholdes. {{ui:confirm.yes}} eller [[Enter]] beholder det, mens {{ui:confirm.no}} fjerner det, slik at tomme design ikke hoper seg opp. For et design i en delt mappe på en server sletter {{ui:confirm.no}} filen fra serveren – for alle som bruker den.
+Hvis du går tilbake til startsiden fra et design med ingenting i, spør layerling om det skal beholdes. {{ui:confirm.keep}} eller [[Enter]] beholder det, mens {{ui:confirm.delete}} fjerner det, slik at tomme design ikke hoper seg opp. For et design i en delt mappe på en server sletter {{ui:confirm.delete}} filen fra serveren – for alle som bruker den.
 
 Det har en bakside: den som tømmer nettleserlageret eller bytter til en annen datamaskin, mister designene. **Ta derfor sikkerhetskopi av viktig arbeid til en fil.**
 

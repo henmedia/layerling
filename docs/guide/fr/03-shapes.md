@@ -155,7 +155,7 @@ L'étape d'accrochage se trouve en bas à droite de l'éditeur et peut être mod
 
 ## Formes personnalisées
 
-Un support, une poignée ou une plaque de base dont vous avez besoin encore et encore rentre dans le {{ui:myShapes.title}}. Ils se trouvent en haut de la bibliothèque de formes, au-dessus du {{ui:myShapes.basicShapes}}, et se replient avec leur flèche.
+Un support, une poignée ou une plaque de base dont vous avez besoin encore et encore rentre dans le {{ui:myShapes.title}}. Ils se trouvent en haut de la bibliothèque de formes, au-dessus du {{ui:library.section.basic}}, et se replient avec leur flèche.
 
 1. Sélectionnez un ou plusieurs corps, trous, groupes ou un modèle importé inclus.
 2. Ouvrez la bibliothèque de formes et cliquez sur {{ui:myShapes.saveSelection}}. Saisissez un nom et confirmez avec {{ui:common.save}}.

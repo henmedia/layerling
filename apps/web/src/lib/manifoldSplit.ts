@@ -357,7 +357,10 @@ function halfWithinRoom(half: ManifoldSolid, normal: readonly [number, number, n
 export function planSplitConnectors(runtime: ManifoldToplevel, wholePositive: ManifoldSolid, wholeNegative: ManifoldSolid, normal: readonly [number, number, number], position: number, options: SplitConnectorOptions, created: Disposable[], room?: SplitConnectorRoom): SplitConnectorPlan {
   const frame = splitPlaneFrame(normal);
   const pieces = splitCutFacePieces(runtime, wholePositive, wholeNegative, frame, position, created);
-  const positive = room ? halfWithinRoom(wholePositive, normal, position, room.above, 1, created) : wholePositive;
+  // Plugs, dovetails and lips go into the half above only: the neighbouring cut's peg, tongue or lip stands out of
+  // the same slice instead of into it, so this cut's recess may take the slice all the way, not half (round 31).
+  const oneSided = options.kind === "plugs" || options.kind === "dovetail" || options.kind === "lip";
+  const positive = room ? halfWithinRoom(wholePositive, normal, position, oneSided ? room.above * 2 : room.above, 1, created) : wholePositive;
   const negative = room ? halfWithinRoom(wholeNegative, normal, position, room.below, -1, created) : wholeNegative;
   if (options.kind === "dovetail") return planSplitDovetails(runtime, positive, frame, position, pieces, options, created);
   if (options.kind === "lip") return planSplitLips(runtime, positive, frame, position, pieces, options, created);

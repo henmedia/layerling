@@ -323,9 +323,15 @@ function sketchSelectionBounds(selected: SketchSelection, profile: SketchProfile
     extent.push({ x: image.x - image.width / 2, z: image.z - image.depth / 2 }, { x: image.x + image.width / 2, z: image.z + image.depth / 2 });
   });
   if (extent.length === 0) return null;
-  const xs = extent.map((point) => point.x);
-  const zs = extent.map((point) => point.z);
-  return { minX: Math.min(...xs), maxX: Math.max(...xs), minZ: Math.min(...zs), maxZ: Math.max(...zs) };
+  // A loop, not Math.min(...list): selecting a large imported outline gives more samples than a call takes (round 31).
+  const bounds = { minX: Infinity, maxX: -Infinity, minZ: Infinity, maxZ: -Infinity };
+  extent.forEach((point) => {
+    if (point.x < bounds.minX) bounds.minX = point.x;
+    if (point.x > bounds.maxX) bounds.maxX = point.x;
+    if (point.z < bounds.minZ) bounds.minZ = point.z;
+    if (point.z > bounds.maxZ) bounds.maxZ = point.z;
+  });
+  return bounds;
 }
 
 /** Am rechten Rand angedockt wie die Einstellungen im 3D-Editor; weggezogen schweben sie. */

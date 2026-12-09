@@ -155,7 +155,7 @@ Krok przyciągania jest w prawym dolnym rogu edytora i możesz go zmienić w ka�
 
 ## Własne kształty
 
-Uchwyt, rączka albo płyta bazowa, których potrzebujesz raz po raz, trafiają do sekcji {{ui:myShapes.title}}. Znajdziesz ją na górze biblioteki kształtów, nad sekcją {{ui:myShapes.basicShapes}}, a jej strzałka ją zwija.
+Uchwyt, rączka albo płyta bazowa, których potrzebujesz raz po raz, trafiają do sekcji {{ui:myShapes.title}}. Znajdziesz ją na górze biblioteki kształtów, nad sekcją {{ui:library.section.basic}}, a jej strzałka ją zwija.
 
 1. Zaznacz jedną lub więcej brył, także otwory, grupy albo zaimportowany model.
 2. Otwórz bibliotekę kształtów i kliknij {{ui:myShapes.saveSelection}}. Wpisz nazwę i potwierdź przyciskiem {{ui:common.save}}.

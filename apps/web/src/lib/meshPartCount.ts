@@ -57,3 +57,86 @@ function partsOfCorners(faceCount: number, cornerCount: number, cornerOf: (face:
   }
   return count;
 }
+
+/**
+ * The parts "Separate parts" should make of a mesh's loose pieces (`components`, face lists as meshFaceComponents finds
+ * them), with the walls of a closed cavity kept with the body around them: a body hollowed with no opening is an outer
+ * shell and an inner one wound inward. Counted as two parts, separating tore the cavity off as a body of negative
+ * volume and left the outer one solid. A closed piece that encloses a negative volume as stored, inside a closed piece
+ * of positive volume (its winding number at the middle of the piece's first face), joins the smallest such piece. A
+ * body merely lying inside another (wound the same way) stays a part of its own. Pieces in the order of their first
+ * face, as `components` has them.
+ */
+export function withCavitiesJoined(mesh: MeshData, components: number[][], tolerance: number): number[][] {
+  if (components.length < 2) return components;
+  const { faces, vertices } = mesh;
+  const { ids } = weldOnGrid(vertices, tolerance);
+  const facts = components.map((component) => {
+    let volume = 0;
+    const min = [Infinity, Infinity, Infinity];
+    const max = [-Infinity, -Infinity, -Infinity];
+    const edges = new Map<string, number>();
+    for (const index of component) {
+      const face = faces[index];
+      const [a, b, c] = [vertices[face[0]], vertices[face[1]], vertices[face[2]]];
+      volume += (a[0] * (b[1] * c[2] - b[2] * c[1]) - a[1] * (b[0] * c[2] - b[2] * c[0]) + a[2] * (b[0] * c[1] - b[1] * c[0])) / 6;
+      for (const point of [a, b, c]) {
+        for (let axis = 0; axis < 3; axis += 1) {
+          if (point[axis] < min[axis]) min[axis] = point[axis];
+          if (point[axis] > max[axis]) max[axis] = point[axis];
+        }
+      }
+      for (let corner = 0; corner < 3; corner += 1) {
+        const p = ids[face[corner]];
+        const q = ids[face[(corner + 1) % 3]];
+        if (p === q) continue;
+        const key = p < q ? `${p},${q}` : `${q},${p}`;
+        edges.set(key, (edges.get(key) ?? 0) + 1);
+      }
+    }
+    let closed = edges.size > 0;
+    for (const uses of edges.values()) {
+      if (uses !== 2) {
+        closed = false;
+        break;
+      }
+    }
+    return { volume, min, max, closed };
+  });
+  /** Whether `point` lies inside the closed piece `piece` as stored (solid angles summed, outward winding positive). */
+  const inside = (point: readonly number[], piece: number) => {
+    let sum = 0;
+    for (const index of components[piece]) {
+      const face = faces[index];
+      const a = vertices[face[0]], b = vertices[face[1]], c = vertices[face[2]];
+      const ax = a[0] - point[0], ay = a[1] - point[1], az = a[2] - point[2];
+      const bx = b[0] - point[0], by = b[1] - point[1], bz = b[2] - point[2];
+      const cx = c[0] - point[0], cy = c[1] - point[1], cz = c[2] - point[2];
+      const la = Math.hypot(ax, ay, az), lb = Math.hypot(bx, by, bz), lc = Math.hypot(cx, cy, cz);
+      const triple = ax * (by * cz - bz * cy) - ay * (bx * cz - bz * cx) + az * (bx * cy - by * cx);
+      const below = la * lb * lc + (ax * bx + ay * by + az * bz) * lc + (ax * cx + ay * cy + az * cz) * lb + (bx * cx + by * cy + bz * cz) * la;
+      sum += 2 * Math.atan2(triple, below);
+    }
+    return sum / (4 * Math.PI) > 0.5;
+  };
+  const host = new Int32Array(components.length).fill(-1);
+  facts.forEach((fact, piece) => {
+    if (!fact.closed || !(fact.volume < 0)) return;
+    const face = faces[components[piece][0]];
+    const point = [0, 1, 2].map((axis) => (vertices[face[0]][axis] + vertices[face[1]][axis] + vertices[face[2]][axis]) / 3);
+    let best = -1;
+    facts.forEach((other, index) => {
+      if (index === piece || !other.closed || !(other.volume > -fact.volume)) return;
+      for (let axis = 0; axis < 3; axis += 1) if (fact.min[axis] < other.min[axis] || fact.max[axis] > other.max[axis]) return;
+      if (best !== -1 && other.volume >= facts[best].volume) return;
+      if (inside(point, index)) best = index;
+    });
+    host[piece] = best;
+  });
+  if (host.every((index) => index === -1)) return components;
+  const joined = components.map((component, piece) => (host[piece] === -1 ? [...component] : null));
+  host.forEach((index, piece) => {
+    if (index !== -1) joined[index]!.push(...components[piece]);
+  });
+  return joined.filter((component): component is number[] => component !== null);
+}

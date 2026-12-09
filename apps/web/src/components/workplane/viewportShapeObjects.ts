@@ -11,9 +11,10 @@ import { type ResolvedAppTheme } from "@/lib/appTheme";
 import { createGearGeometry } from "@/lib/gearGeometry";
 import { createHirthGeometry } from "@/lib/hirthGeometry";
 import { createPattiesGeometry } from "@/lib/pattiesGeometry";
-import { createPulleyGeometry } from "@/lib/pulleyGeometry";
+import { createPulleyGeometry, pulleySizedPatch } from "@/lib/pulleyGeometry";
 import { createFinishingWasherGeometry } from "@/lib/finishingWasherGeometry";
 import { createStarGeometry } from "@/lib/starGeometry";
+import { scaledHorizontalShapePatch } from "@/lib/scaleByPercent";
 import { createHeartGeometry } from "@/lib/heartGeometry";
 import { createCrescentGeometry } from "@/lib/crescentGeometry";
 import { createSectorGeometry } from "@/lib/sectorGeometry";
@@ -44,7 +45,7 @@ import { createHoneycombGeometry } from "@/lib/honeycombGeometry";
 import { boxFrameNeedsMeshKernel, createBoxFrameWithEndsGeometry } from "@/lib/boxFrameEnds";
 import { createRoundedBoxGeometry, DEFAULT_ROUNDED_BOX_QUALITY } from "@/lib/roundedBoxGeometry";
 import { createCornerReliefBoxGeometry, shapeCornerReliefDiameter } from "@/lib/cornerRelief";
-import { shapeBoxFrame } from "@/lib/boxFrame";
+import { boxFrameHeightFollowerPatch, shapeBoxFrame } from "@/lib/boxFrame";
 import { shapeCylinderSlice } from "@/lib/cylinderAngle";
 import { createBentTubeGeometry, createBentTubeSegmentGeometry } from "@/lib/bentTubeGeometry";
 import { createThreadGeometry } from "@/lib/threadGeometry";
@@ -80,7 +81,7 @@ import {
 import { paintedBodyMesh } from "@/lib/paintMesh";
 import { shapeHasAlongDeform, slopePositions } from "@/lib/slopeAlong";
 import { DEFAULT_EDGE_LINE_COLOR } from "@/lib/workplaneGrid";
-import { deformsAboutOrigin, extrudeTwistPivot, mirroredAxisCount, mirrorSign, preservesEdgeTreatmentSize, resizedImportedCoordinates, resizedImportedMeshPositions, shapeDepth, shapeExtrudeDeformAt, shapeHasExtrudeDeform, shapeHasShapeDeform, shapeHasTaper, shapeSupportsTaper, shapeTaperDimensions, shapeTaperScaleAt, shapeWidth } from "@/lib/workplaneShapes";
+import { keepsRoundFootprint, deformsAboutOrigin, extrudeTwistPivot, mirroredAxisCount, mirrorSign, preservesEdgeTreatmentSize, resizedImportedCoordinates, resizedImportedMeshPositions, shapeDepth, shapeExtrudeDeformAt, shapeHasExtrudeDeform, shapeHasShapeDeform, shapeHasTaper, shapeSupportsTaper, shapeTaperDimensions, shapeTaperScaleAt, shapeWidth } from "@/lib/workplaneShapes";
 import { sphereTessellation } from "@/lib/sphereTessellation";
 import { torusTessellation } from "@/lib/torusTessellation";
 import { torusBaseGeometry, torusSectionGeometry } from "@/lib/torusGeometry";
@@ -293,9 +294,15 @@ export function setTextureLookShape(shapeId: string | null) {
   return changed;
 }
 
+/**
+ * The parts of a body looked at for its texture, as groupChildAppearance hands them out: a bundle that carries a
+ * pattern (isSurfacePatternBundle) draws its parts on their own, under their own ids (Antigravity, round 31).
+ */
+const textureLookParts = new WeakSet<WorkplaneShape>();
+
 /** Whether this body is drawn for a look at its texture; a hole stays a hole. */
-function drawnForTextureLook(shape: WorkplaneShape) {
-  return textureLookShapeId !== null && shape.id === textureLookShapeId && !shape.hole;
+export function drawnForTextureLook(shape: WorkplaneShape) {
+  return textureLookShapeId !== null && (shape.id === textureLookShapeId || textureLookParts.has(shape)) && !shape.hole;
 }
 
 export function setEdgeLineStyle(enabled: boolean, color: string) {
@@ -1436,6 +1443,16 @@ export function lyingFrameAxes(shape: WorkplaneShape, workplane: PlacementWorkpl
   return { xAxis, yAxis: up, zAxis, dimensions: { x: first.name, y: upright.name, z: second.name } };
 }
 
+/**
+ * The shapes by id, the first of each id as `find` gives it, for lookups of a whole selection: one pass instead of
+ * a pass over every shape for every selected id (Antigravity, round 31).
+ */
+export function firstShapeById(shapes: readonly WorkplaneShape[], keep: (shape: WorkplaneShape) => boolean = () => true) {
+  const byId = new Map<string, WorkplaneShape>();
+  for (const shape of shapes) if (!byId.has(shape.id) && keep(shape)) byId.set(shape.id, shape);
+  return byId;
+}
+
 export function selectionFrameForShapes(
   shapes: WorkplaneShape[],
   selectedIds: string[],
@@ -1443,7 +1460,8 @@ export function selectionFrameForShapes(
   /** The box along the workplane's own axes, however the shapes are turned: for rotation arrows that stay with the plate. */
   onWorkplaneAxes = false,
 ): SelectionFrame | null {
-  const selected = selectedIds.map((id) => shapes.find((shape) => shape.id === id)).filter((shape): shape is WorkplaneShape => Boolean(shape && !shape.hidden));
+  const byId = firstShapeById(shapes);
+  const selected = selectedIds.map((id) => byId.get(id)).filter((shape): shape is WorkplaneShape => Boolean(shape && !shape.hidden));
   if (selected.length === 0) {
     return null;
   }
@@ -1699,10 +1717,13 @@ export function syncShapeObjectAppearance(
     // A group merged into one mesh shows its parts' colours through the colours of its vertices: the
     // material has to keep reading them, or the whole group turns into one colour on the next sync.
     const material = sharedShapeMaterial(shape, Boolean(surface.geometry.getAttribute("color")) && !shape.hole);
+    // A ruler keeps its scale on top: with the plain material its ticks and numbers were gone after a change of
+    // colour, see-through or the edge lines (Antigravity, round 31).
     const nextMaterial = shape.kind === "box" && shape.imagePlate && !shape.hole
       ? createImagePlateMaterials(shape, material, onTextureReady)
-      : surface.geometry.userData.paintColors ? paintMaterials(shape, material, surface.geometry)
-        : shape.kind === "gridfinity" ? gridfinityMaterials(shape, material, surface.geometry) : material;
+      : shape.kind === "ruler" ? createRulerMaterials(shape, material)
+        : surface.geometry.userData.paintColors ? paintMaterials(shape, material, surface.geometry)
+          : shape.kind === "gridfinity" ? gridfinityMaterials(shape, material, surface.geometry) : material;
     const currentMaterials = Array.isArray(surface.material) ? surface.material : null;
     const sameMaterial = Array.isArray(nextMaterial)
       ? Boolean(currentMaterials && nextMaterial.every((entry, index) => currentMaterials[index] === entry))
@@ -1720,9 +1741,28 @@ export function syncShapeObjectAppearance(
   freezeStaticObjectMatrices(object);
 }
 
+/**
+ * The size typed at a mark of the ruler (it measures along the body's own sides): the same fields a size mark on the
+ * body changes, with the middle kept. A round body stays round, and what hangs on the footprint (a cone's top, a
+ * pyramid's top, a star's points, a pulley's teeth) follows; the field went alone before, and a cylinder turned oval
+ * though its panel still showed one diameter (Antigravity, round 31).
+ */
+export function rulerMarkSizePatch(shape: WorkplaneShape, field: "width" | "depth" | "height", nextValue: number): Partial<WorkplaneShape> {
+  if (field === "height") return pulleySizedPatch(shape, { height: nextValue, ...boxFrameHeightFollowerPatch(shape, nextValue) });
+  const round = keepsRoundFootprint(shape);
+  const scaleX = field === "width" || round ? nextValue / Math.max(MIN_SHAPE_SIZE, shapeWidth(shape)) : 1;
+  const scaleZ = field === "depth" || round ? nextValue / Math.max(MIN_SHAPE_SIZE, shapeDepth(shape)) : 1;
+  // As the size marks on the body do it for a tapered body (dimensionSizePatchFor in WorkplaneViewport.tsx).
+  return pulleySizedPatch(shape, scaledHorizontalShapePatch(shape, scaleX, scaleZ));
+}
+
 export function applySectionClipping(state: ThreeState | null, plane: THREE.Plane | null) {
   if (!state) return;
   state.sectionPlane = plane;
+  // A bounds tree stops at a body's first hit; with the section view on, that hit can lie in the part cut away and
+  // every ray through the cut (selecting, the tape, the protractor, placing on an inner wall) found nothing behind it.
+  // So every hit is needed while the plane is on (Antigravity, round 31; pickCadFace did this on its own).
+  (state.raycaster as THREE.Raycaster & { firstHitOnly?: boolean }).firstHitOnly = !plane;
   const planes = plane ? [plane] : null;
 
   state.shapeLayer.traverse((child) => {
@@ -2046,8 +2086,9 @@ export function rebuildSelectionHelpers(
   }
 
   disposeChildren(state.helperLayer);
+  const byId = firstShapeById(shapes, (entry) => !entry.hidden);
   selectedIds.forEach((id) => {
-    const shape = shapes.find((entry) => entry.id === id && !entry.hidden);
+    const shape = byId.get(id);
     if (!shape) {
       return;
     }
@@ -2286,6 +2327,12 @@ export function retainSharedShapeGeometry(mesh: THREE.Mesh, geometry: THREE.Buff
 
 /** A group hands its hole or see-through state down to every child it draws. */
 export function groupChildAppearance(group: WorkplaneShape, child: WorkplaneShape): WorkplaneShape {
+  const shown = groupChildLook(group, child);
+  if (drawnForTextureLook(group)) textureLookParts.add(shown);
+  return shown;
+}
+
+function groupChildLook(group: WorkplaneShape, child: WorkplaneShape): WorkplaneShape {
   if (group.hole) return { ...child, hole: true, color: "#b8c2cc" };
   // One colour for the whole group, nested groups included.
   // A part's paint shows where the part stays a body of its own, in a bundle; a group's own paint is the group's (paint.ts).

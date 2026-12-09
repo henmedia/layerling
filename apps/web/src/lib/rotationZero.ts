@@ -7,7 +7,8 @@ import type { PlacementWorkplane } from "@/lib/placementWorkplane";
 import { facetOfCurvedSurface } from "@/lib/protractor";
 import { carryShapePivot, nearestFaceTriangle, planarFaceTriangles, shapeIsTurned } from "@/lib/rotationPivot";
 import { roundFaceTriangles } from "@/lib/roundFaceAxis";
-import { groupHeld } from "@/lib/shapeLock";
+import { carryPreservedShapeMetadata } from "@/lib/shapeMetadataCarry";
+import { groupHeld, holdsShapeLock } from "@/lib/shapeLock";
 import { cleanNearZero, cleanRotationDegrees, meshYawDegrees, shapeDepth, shapeHasShapeDeform, shapeWidth } from "@/lib/workplaneShapes";
 import type { WorkplaneNote, WorkplaneShape } from "@/types/layerling";
 
@@ -58,6 +59,8 @@ export function canTakeGroupRotationAsZero(shape: WorkplaneShape) {
   return (shape.groupedShapes?.length ?? 0) >= 2 && !shape.groupedShapes?.some((part) => part.locked)
     && (shape.groupOperation ?? "group") === "group"
     && !groupHeld(shape)
+    // A part of locked shape inside: the group's box changes with its new frame, which the lock refuses on commit.
+    && !holdsShapeLock(shape)
     // A QR code, SBC board, fan or folding handle is made again from its card in its own frame: with the turn in its parts it would lose it.
     && !shape.layeredText && !shape.layeredIcon && !shape.qrCode && !shape.sbcBoard && !shape.fan && !shape.foldingHandle
     && !shape.edgeTreatments?.length && !shape.edgeTreatmentHistory?.length
@@ -139,7 +142,7 @@ export function groupAlignedToFrame(before: WorkplaneShape, rebuilt: WorkplaneSh
   const pivotVec = new THREE.Vector3(pivot.x, pivot.y, pivot.z);
   const rebuiltCenter = new THREE.Vector3(rebuilt.x, (rebuilt.elevation ?? 0) + rebuilt.height / 2, rebuilt.z);
   const worldCenter = pivotVec.clone().add(rebuiltCenter.sub(pivotVec).applyQuaternion(turn));
-  return carryShapePivot(before, {
+  return carryShapePivot(before, carryPreservedShapeMetadata(before, {
     ...rebuilt,
     id: before.id,
     name: before.name,
@@ -165,7 +168,7 @@ export function groupAlignedToFrame(before: WorkplaneShape, rebuilt: WorkplaneSh
     rotationX: targetFrame.rotationX,
     rotationZ: targetFrame.rotationZ,
     formulas: undefined,
-  });
+  }));
 }
 
 /** The body where it stands, with its turn in its mesh; null when it cannot be done or there is no turn. */

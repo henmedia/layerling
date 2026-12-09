@@ -8,6 +8,7 @@ import { ICON_TAG_LAYERS, iconLayerElevations, iconLayerKeyrings, iconLayerProfi
 import { shapeBedFootprint } from "@/lib/printBed";
 import { freeKeyringAt, freeKeyringCenter, KEYRING_HOLE_EDGE_DISTANCE, keyringEarRadius, MAX_KEYRING_DIAMETER, MIN_KEYRING_DIAMETER } from "@/lib/textGeometry";
 import { canonicalizeShape, cloneWorkplaneShapeTreeWithFreshIds, shapeDepth, shapeWidth } from "@/lib/workplaneShapes";
+import { holdsShapeLock } from "@/lib/shapeLock";
 import { createLocalId, localIdBase } from "@/lib/localIds";
 import { importedShapeFromSvg } from "@/lib/svgImport";
 import { sketchProfileFromSvg, svgSketchMatchesMesh } from "@/lib/svgSketch";
@@ -32,7 +33,8 @@ import { isSurfacePatternBundle } from "@/lib/surfaceTextureShape";
  */
 /** A text, or a stack of text layers, that the layers card (#215) can work on. */
 export function offersTextLayers(shape: WorkplaneShape | null | undefined) {
-  if (!shape || shape.locked || shape.importedMesh || shape.cadBrep) return false;
+  // A tag of locked shape (#1277) keeps its words and layers: the card's change was refused only on commit.
+  if (!shape || shape.locked || holdsShapeLock(shape) || shape.importedMesh || shape.cadBrep) return false;
   if (shape.kind === "text") return !shape.cylinderWrap;
   return Boolean(shape.layeredText && shape.groupOperation === "bundle" && shape.groupedShapes?.length);
 }
@@ -59,19 +61,28 @@ export function tagLayerUnderTexture(shape: WorkplaneShape): WorkplaneShape {
   return first ? restoreShapeBeforeEdgeTreatment(shape, first) : shape;
 }
 
+/** How the tag it replaces was drawn and filed (a material look, see-through, its list folder): built again, it lost them. */
+function keptLooks(keep: Partial<Pick<WorkplaneShape, "finish" | "transparent" | "listFolder">>): Partial<WorkplaneShape> {
+  return {
+    ...(keep.finish !== undefined ? { finish: keep.finish } : {}),
+    ...(keep.transparent !== undefined ? { transparent: keep.transparent } : {}),
+    ...(keep.listFolder !== undefined ? { listFolder: keep.listFolder } : {}),
+  };
+}
+
 /**
  * A text's layers as one shape: a bundle flagged as layered text, or, with one layer only, that
  * text itself. `keepId` and `name` carry over from the shape it replaces.
  */
-export function layeredTextShape(source: WorkplaneShape, layers: readonly TextLayer[], ids: (string | undefined)[], keepId: string, keep: Pick<WorkplaneShape, "locked" | "hidden" | "name" | "pinnedSizes" | "pinnedSelections">, previousText?: string, keyring: NameTagKeyring | null = null, flush: TagFlush | null = null, back: TagBack | null = null): WorkplaneShape {
+export function layeredTextShape(source: WorkplaneShape, layers: readonly TextLayer[], ids: (string | undefined)[], keepId: string, keep: Pick<WorkplaneShape, "locked" | "hidden" | "name" | "pinnedSizes" | "pinnedSelections"> & Partial<Pick<WorkplaneShape, "finish" | "transparent" | "listFolder">>, previousText?: string, keyring: NameTagKeyring | null = null, flush: TagFlush | null = null, back: TagBack | null = null): WorkplaneShape {
   const words = (source.text ?? "TEXT").trim() || "Text";
   // The stack is named after its words unless somebody gave it a name of its own.
   const name = !keep.name || keep.name === "Bundle" || keep.name === "Text" || keep.name === previousText ? words : keep.name;
   const parts = textLayerShapes(source, layers, ids, keyring, flush, back);
-  if (parts.length === 1) return canonicalizeShape({ ...parts[0], id: keepId, name, locked: keep.locked, hidden: keep.hidden, pinnedSizes: keep.pinnedSizes, pinnedSelections: keep.pinnedSelections });
+  if (parts.length === 1) return canonicalizeShape({ ...parts[0], id: keepId, name, locked: keep.locked, hidden: keep.hidden, pinnedSizes: keep.pinnedSizes, pinnedSelections: keep.pinnedSelections, ...keptLooks(keep) });
   const group = groupedShape(parts);
   if (!group) throw new Error("Could not build the text layers");
-  return canonicalizeShape({ ...group, id: keepId, name, groupOperation: "bundle", layeredText: true, locked: keep.locked, hidden: keep.hidden, pinnedSizes: keep.pinnedSizes, pinnedSelections: keep.pinnedSelections });
+  return canonicalizeShape({ ...group, id: keepId, name, groupOperation: "bundle", layeredText: true, locked: keep.locked, hidden: keep.hidden, pinnedSizes: keep.pinnedSizes, pinnedSelections: keep.pinnedSelections, ...keptLooks(keep) });
 }
 
 /**
@@ -120,7 +131,7 @@ export function nameTagsFor(stack: { source: WorkplaneShape; layers: readonly Te
  * tag card can work on. A revolved sketch, a group or a locked body has no such card.
  */
 export function offersIconLayers(shape: WorkplaneShape | null | undefined) {
-  if (!shape || shape.locked || shape.cylinderWrap) return false;
+  if (!shape || shape.locked || holdsShapeLock(shape) || shape.cylinderWrap) return false;
   if (isIconLayerBody(shape)) return !shape.edgeTreatments?.length;
   return Boolean(shape.layeredIcon && shape.groupOperation === "bundle" && shape.groupedShapes?.length);
 }
@@ -153,7 +164,7 @@ export async function iconTagArea(source: SketchProfile, currentWidth: number, w
  * kernel, centred on the icon's middle, the bottom one on the place's elevation and each next
  * on the one below; a bundle flagged as an icon tag, or with one layer only, that body itself.
  */
-export async function layeredIconShape(area: SketchProfile, layers: readonly TextLayer[], place: IconTagPlace, ids: (string | undefined)[], keepId: string, keep: Pick<WorkplaneShape, "locked" | "hidden" | "name" | "pinnedSizes" | "pinnedSelections">, keyring: NameTagKeyring | null = null, flush: TagFlush | null = null, back: TagBack | null = null, previous: readonly WorkplaneShape[] = []): Promise<WorkplaneShape> {
+export async function layeredIconShape(area: SketchProfile, layers: readonly TextLayer[], place: IconTagPlace, ids: (string | undefined)[], keepId: string, keep: Pick<WorkplaneShape, "locked" | "hidden" | "name" | "pinnedSizes" | "pinnedSelections"> & Partial<Pick<WorkplaneShape, "finish" | "transparent" | "listFolder">>, keyring: NameTagKeyring | null = null, flush: TagFlush | null = null, back: TagBack | null = null, previous: readonly WorkplaneShape[] = []): Promise<WorkplaneShape> {
   const name = keep.name || "Icon tag";
   // The place is the middle of the underside; the layers stack along the tag's own up, out of a side face too (#696).
   const turn = quaternionForShape(place);
@@ -238,10 +249,10 @@ export async function layeredIconShape(area: SketchProfile, layers: readonly Tex
       rotationZ: place.rotationZ,
     }));
   }
-  if (parts.length === 1) return canonicalizeShape({ ...parts[0], id: keepId, name, locked: keep.locked, hidden: keep.hidden, pinnedSizes: keep.pinnedSizes, pinnedSelections: keep.pinnedSelections });
+  if (parts.length === 1) return canonicalizeShape({ ...parts[0], id: keepId, name, locked: keep.locked, hidden: keep.hidden, pinnedSizes: keep.pinnedSizes, pinnedSelections: keep.pinnedSelections, ...keptLooks(keep) });
   const group = groupedShape(parts);
   if (!group) throw new Error("Could not build the icon layers");
-  return canonicalizeShape({ ...group, id: keepId, name, groupOperation: "bundle", layeredIcon: true, locked: keep.locked, hidden: keep.hidden, pinnedSizes: keep.pinnedSizes, pinnedSelections: keep.pinnedSelections });
+  return canonicalizeShape({ ...group, id: keepId, name, groupOperation: "bundle", layeredIcon: true, locked: keep.locked, hidden: keep.hidden, pinnedSizes: keep.pinnedSizes, pinnedSelections: keep.pinnedSelections, ...keptLooks(keep) });
 }
 
 /**
@@ -449,7 +460,7 @@ export function keyringTabTag(tab: WorkplaneShape, shapes: readonly WorkplaneSha
   let best: WorkplaneShape | null = null;
   let bestDistance = Infinity;
   for (const shape of shapes) {
-    if (shape.id === tab.id || shape.locked || shape.hidden || shape.groupOperation !== "bundle" || !(shape.layeredText || shape.layeredIcon)) continue;
+    if (shape.id === tab.id || shape.locked || holdsShapeLock(shape) || shape.hidden || shape.groupOperation !== "bundle" || !(shape.layeredText || shape.layeredIcon)) continue;
     const to = middle(shape);
     const distance = Math.hypot(to.x - from.x, to.z - from.z);
     if (distance < bestDistance) {

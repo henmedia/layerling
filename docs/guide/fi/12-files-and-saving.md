@@ -7,7 +7,7 @@ summary: Missä suunnitelmasi säilyvät, miten varmuuskopioit ne, mitä tiedost
 
 layerling tallentaa kaiken omalla tietokoneellasi olevaan selaimeen. Käyttäjätiliä ei ole, eikä mitään lähetetä verkkoon. (Itse ylläpitämälläsi versiolla suunnitelmat voivat sen sijaan sijaita palvelimen jaetussa kansiossa; katso jaettua kansiota käsittelevä jakso alempana.) Jokainen muutos tallentuu itsestään. Aloitussivun esikatselukuva näyttää sen näkymän, joka sinulla oli viimeksi edessäsi, kun palasit takaisin painikkeella {{ui:editor.homeDashboard}}. Jos avaat layerling-ohjelman samassa selaimessa päivien kuluttua, kaikki on tallella.
 
-Jos palaat aloitussivulle suunnitelmasta, jossa ei ole mitään, layerling kysyy, säilytetäänkö se. Vaihtoehto {{ui:confirm.yes}} tai [[Enter]] säilyttää sen, ja {{ui:confirm.no}} poistaa sen, jotta tyhjiä suunnitelmia ei kerry. Palvelimen jaetussa kansiossa olevalle suunnitelmalle valinta {{ui:confirm.no}} poistaa tiedoston palvelimelta kaikilta sitä käyttäviltä.
+Jos palaat aloitussivulle suunnitelmasta, jossa ei ole mitään, layerling kysyy, säilytetäänkö se. Vaihtoehto {{ui:confirm.keep}} tai [[Enter]] säilyttää sen, ja {{ui:confirm.delete}} poistaa sen, jotta tyhjiä suunnitelmia ei kerry. Palvelimen jaetussa kansiossa olevalle suunnitelmalle valinta {{ui:confirm.delete}} poistaa tiedoston palvelimelta kaikilta sitä käyttäviltä.
 
 Tällä on kääntöpuolensa: jos tyhjennät selaimen tallennustilan tai vaihdat toiseen tietokoneeseen, menetät suunnitelmasi. **Varmuuskopioi siis tärkeät työt tiedostoon.**
 

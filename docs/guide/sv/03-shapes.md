@@ -155,7 +155,7 @@ Fäststeget ligger längst ned till höger i redigeraren och kan ändras när so
 
 ## Egna former
 
-En hållare, ett grepp eller en bottenplatta du behöver gång på gång hör hemma i {{ui:myShapes.title}}. De sitter överst i formbiblioteket, ovanför {{ui:myShapes.basicShapes}}, och fälls ihop med sin pil.
+En hållare, ett grepp eller en bottenplatta du behöver gång på gång hör hemma i {{ui:myShapes.title}}. De sitter överst i formbiblioteket, ovanför {{ui:library.section.basic}}, och fälls ihop med sin pil.
 
 1. Markera en eller flera kroppar, hål, grupper eller även en importerad modell.
 2. Öppna formbiblioteket och klicka på {{ui:myShapes.saveSelection}}. Ange ett namn och bekräfta med {{ui:common.save}}.

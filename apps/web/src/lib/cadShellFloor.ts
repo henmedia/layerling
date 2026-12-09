@@ -43,7 +43,10 @@ export function shellFloorSolid(kernel: OcctKernel, original: ShapeHandle, body:
       const drop = wall - floor;
       let thin: ShapeHandle;
       try {
-        thin = shellSolid(cad, original, floor, openings, edges);
+        // The plain kernel: shellSolid lets go of its own in-between shapes, and its last call (shell, offset) is not
+        // one `tracking` notes, so through the proxy those were let go of twice and the hollowed body never.
+        thin = shellSolid(kernel, original, floor, openings, edges);
+        if (thin !== original && thin !== body) made.push(thin);
       } catch (error) {
         // A fault in the kernel's memory must reach the worker, which starts a fresh kernel; anything else is the floor failing.
         if (isKernelMemoryFault(error)) throw error;

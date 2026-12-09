@@ -508,8 +508,15 @@ function contoursFromRings(rings: TracePoint[][], sourceAt: (depth: number) => T
  * by the share of the pixel they reach.
  */
 function coverPolygon(polygon: readonly TracePoint[], width: number, height: number, cover: Float32Array) {
-  const minY = Math.max(0, Math.floor(Math.min(...polygon.map((point) => point.y))));
-  const maxY = Math.min(height - 1, Math.ceil(Math.max(...polygon.map((point) => point.y))));
+  // A loop, not Math.min(...list): a traced outline can have more points than a call takes (round 31).
+  let lowest = Infinity;
+  let highest = -Infinity;
+  polygon.forEach((point) => {
+    if (point.y < lowest) lowest = point.y;
+    if (point.y > highest) highest = point.y;
+  });
+  const minY = Math.max(0, Math.floor(lowest));
+  const maxY = Math.min(height - 1, Math.ceil(highest));
   const row = new Float32Array(width);
   for (let y = minY; y <= maxY; y += 1) {
     row.fill(0);
@@ -604,9 +611,24 @@ function contoursFor(picture: PreparedPicture, part: TracePart, threshold: numbe
     outlines = all.filter((contour) => contour.depth === 0 || contour.source === "cut");
     holes = all.filter((contour) => contour.depth > 0 && contour.source !== "cut");
   }
-  picture.contours.set(key, outlines);
-  picture.contours.set(`${key}:holes`, holes);
+  rememberTraced(picture.contours, key, outlines);
+  rememberTraced(picture.contours, `${key}:holes`, holes);
   return { outlines, holes };
+}
+
+/**
+ * How many traces of one picture are kept for going back to them: every step of the threshold slider is a trace of its
+ * own, and they all stayed while the picture was open (Antigravity round 31). The oldest goes first.
+ */
+const TRACES_KEPT = 64;
+
+function rememberTraced<T>(cache: Map<string, T>, key: string, value: T) {
+  cache.delete(key);
+  cache.set(key, value);
+  while (cache.size > TRACES_KEPT) {
+    const oldest = cache.keys().next().value as string;
+    cache.delete(oldest);
+  }
 }
 
 /** A padded field with what the regions taken in cover, taken in: scaled so a pixel half covered lies at the level, which puts the line on the region's edge. */
@@ -696,7 +718,7 @@ function areaContour(picture: PreparedPicture, area: TraceArea, tolerance: numbe
       if (outer) contour = { ...outer, depth: 1, key: `a:${area.id}`, source: "area" };
     }
   }
-  picture.areas.set(cacheKey, contour);
+  rememberTraced(picture.areas, cacheKey, contour);
   return contour;
 }
 
