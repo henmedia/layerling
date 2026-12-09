@@ -29,7 +29,7 @@ The MCP server talks to the app through `/api/layerling-mcp`. Open editor tabs h
 
 Codex can use this folder as a skill and the MCP server as tools. Install the folder under `~/.codex/skills/layerling-mcp-skill` and configure the MCP server in Codex.
 
-Claude Code reads this same file directly from the repo: it looks for skills under `.claude/skills/<name>/SKILL.md`, so a copy lives at `.claude/skills/layerling-mcp-skill/SKILL.md` (kept identical to this one by a test, not a symlink - a symlink checked out on Windows without Developer Mode turns into a text file containing the path instead of loading). The repo's `.mcp.json` registers the stdio server project-scoped, so Claude Code starts it automatically; nothing needs installing by hand.
+Claude Code reads this same file directly from the repo: it looks for skills under `.claude/skills/<name>/SKILL.md`, so a copy lives at `.claude/skills/layerling-mcp-skill/SKILL.md` (kept identical by a test, not a symlink - on Windows without Developer Mode a symlink checks out as a text file holding the path). The repo's `.mcp.json` registers the stdio server project-scoped, so Claude Code starts it automatically; nothing needs installing by hand.
 
 Claude Desktop does not read either kind of skill file, but it can use the same `scripts/layerling-mcp-server.mjs` MCP server through Claude's `mcpServers` JSON config. Use the repository README for client setup examples.
 
@@ -99,7 +99,7 @@ layerling_list_objects({ editorNumber })
 ## Pictures
 
 - Use `layerling_capture_image` for viewport PNGs. `face` can be `current`, `home`, `top`, `bottom`, `front`, `back`, `right`, or `left`, or an edge or corner of the view cube as neighbouring faces joined with `-`: `front-right` looks between two sides, `front-right-top` diagonally from a corner (often the clearest single picture of a part). These use the same camera/view-cube orientation logic as the editor UI. `clean: true` gives the bodies alone at twice the resolution.
-- After creating or heavily modifying an object, use vision when available. Capture at least one useful viewport image; for 3D geometry, prefer `home` plus any needed orthographic-style faces such as `top`, `front`, or `right`. Inspect the rendered result against the user's requirements before saying the task is done.
+- After creating or heavily modifying an object, use vision when available. Capture at least one viewport image; for 3D geometry, prefer `home` plus needed faces such as `top`, `front`, or `right`. Inspect the rendered result against the user's requirements before saying the task is done.
 - Do not rely only on numeric scene data when the user asked for a physical object. Use numeric checks for dimensions and visual checks for whether the model reads correctly.
 - To look inside a part (wall thickness after hollowing, a thread in its nut, parts fitting into each other), cut the view open with `layerling_set_section_view` and capture; `layerling_measure_section` measures on the cut. Switch it off with `enabled: false` when done. Only the view is cut, never the design or the exports.
 - To see the underside, hide the plate with `layerling_show_workplane({ visible: false })`, capture `bottom`, and show it again.
@@ -140,7 +140,7 @@ Changing and placing
 Combining and cutting
 - `group_objects`, `ungroup_objects`, `boolean_cut`, `intersect_objects`, `hull_objects`, `bundle_objects` (hold together without merging).
 - `open_group` / `close_group`, `add_to_group` / `take_out_of_group`.
-- `separate_parts` (a building part comes apart into one mesh per colour: frame, leaf, glass, sign, letters), `split_objects` (cut in two with a plane, with dowels, plugs or a dovetail, or with `pieces` into up to 10 pieces of the same length, or `fitPrinter` to fit the printer's plate; with `stretch` longer or shorter at the plane instead, and with `stretchFill` "pattern" a honeycomb or knurl repeated rather than drawn out, or "replace" a texture after a plain ring taken away with the length kept), `split_bolt` (a printed screw split for printing), `cut_out` (one solid out of another so they fit, or with `keepBoth` cut in two in place along it), `punch` (an outline through another body), `offset_object`.
+- `separate_parts` (a building part comes apart into one mesh per colour: frame, leaf, glass, sign, letters), `split_objects` (cut in two with a plane, with dowels, plugs or a dovetail, or with `pieces` into up to 10 pieces of the same length, or `fitPrinter` to fit the plate; with `stretch` longer or shorter at the plane instead, and with `stretchFill` "pattern" a honeycomb or knurl repeated rather than drawn out, or "replace" a texture after a plain ring taken away with the length kept), `split_bolt` (a printed screw split for printing), `cut_out` (one solid out of another so they fit, or with `keepBoth` cut in two in place along it), `punch` (an outline through another body), `offset_object`.
 
 Body features
 - `list_edges`, `apply_edge_treatment`, `change_edge_treatment` - chamfer, fillet, chamfillet.
