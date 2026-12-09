@@ -1,6 +1,26 @@
 [
   {
     "topic": {
+      "en": "Edges",
+      "de": "Kanten",
+      "ar": "الحواف"
+    },
+    "title": {
+      "en": "Fillet & chamfer: pick a face to take all its edges",
+      "de": "Verrunden & Fasen: Fläche wählen für alle ihre Kanten",
+      "ar": "التنعيم والشطف: اختيار وجه لأخذ كل حوافه"
+    },
+    "body": {
+      "en": "The Fillet and Chamfer window now has a \"Pick a face\" button beside the quick-selection buttons. Turn it on and click any face — such as the inner floor of a box with many holes — to pick all of its sharp edges at once, both the outer rim and every hole in it. Hold Shift or Ctrl to add or remove a face's edges, and press Esc or click the button again to return to picking single edges.",
+      "de": "Das Fenster für Verrunden und Fasen hat jetzt die Schaltfläche „Fläche wählen“ neben den Schnellwahl-Knöpfen. Schalte sie ein und klicke eine beliebige Fläche an – etwa den Innenboden einer Box mit vielen Löchern –, um alle ihre scharfen Kanten auf einmal zu wählen, Außenrand und jedes Loch darin. Mit Umschalt oder Strg fügst du die Kanten einer Fläche hinzu oder nimmst sie wieder heraus; Esc oder ein erneuter Klick kehrt zur einzelnen Kantenwahl zurück.",
+      "ar": "يضم إطار التنعيم والشطف الآن زر «اختيار وجه» إلى جانب أزرار الاختيار السريع. فعّله وانقر أي وجه — مثل قاع صندوق فيه عدة ثقوب — لاختيار كل حوافه الحادة دفعة واحدة، المحيط الخارجي وكل ثقب فيه. اضغط Shift أو Ctrl لإضافة حواف وجه أو إزالتها، واضغط Esc أو انقر الزر مجددًا للعودة إلى اختيار الحواف الفردية."
+    },
+    "guide": {
+      "section": "edgeTreatment"
+    }
+  },
+  {
+    "topic": {
       "en": "History view",
       "de": "Verlaufsansicht",
       "ar": "عرض السجل"

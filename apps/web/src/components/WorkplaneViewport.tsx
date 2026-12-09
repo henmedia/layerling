@@ -465,9 +465,9 @@ type WorkplaneViewportProps = {
    */
   surfaceRegionDrawing?: boolean;
   onSurfaceRegionLasso?: (start: LayFlatPick, view: PaintLassoView, outline: Array<[number, number]>) => void;
-  /** "Delete face" waiting for clicks on faces of the prepared body; a click toggles the face, with Shift its whole wall (#1797). */
+  /** "Delete face" or edge-tool face pick waiting for clicks on faces of the prepared body (#451, #1797, #2554). */
   cadFacePick?: CadFacePick | null;
-  onCadFacePick?: (faceId: number, wall: boolean) => void;
+  onCadFacePick?: (faceId: number, wall: boolean, ctrl?: boolean) => void;
   onNoteAdd?: (note: { x: number; y: number; z: number; anchor?: WorkplaneNoteAnchor }) => string | null;
   /** Puts reference points in the scene; answers with the ids it made (none if they are there already). */
   onAddReferencePoints?: (positions: ReferencePosition[]) => string[];
@@ -3941,6 +3941,7 @@ export function WorkplaneViewport({
 
   useEffect(() => {
     if (!cadFacePick) cadFaceHoverRef.current = null;
+    else setHoverModifierEdgeId(null);
     syncCadFaceLayer(threeRef.current, cadFacePick, resolvedTheme, cadFaceHoverRef.current);
   }, [cadFacePick, resolvedTheme]);
 
@@ -8233,6 +8234,12 @@ export function WorkplaneViewport({
 
       if (modifierActive) {
         event.preventDefault();
+        if (cadFacePickRef.current) {
+          const faceId = pickCadFace(state, cadFacePickRef.current, event.clientX, event.clientY);
+          if (faceId !== null) onCadFacePick?.(faceId, event.shiftKey, event.ctrlKey || event.metaKey);
+          else turnInTool();
+          return;
+        }
         const edgeId = pickModifierEdge(event.clientX, event.clientY);
         if (edgeId !== null) onModifierEdgeToggle?.(edgeId, event.shiftKey);
         else turnInTool();
@@ -8421,7 +8428,7 @@ export function WorkplaneViewport({
       if (cadFacePickRef.current) {
         event.preventDefault();
         const faceId = pickCadFace(state, cadFacePickRef.current, event.clientX, event.clientY);
-        if (faceId !== null) onCadFacePick?.(faceId, event.shiftKey);
+        if (faceId !== null) onCadFacePick?.(faceId, event.shiftKey, event.ctrlKey || event.metaKey);
         else turnInTool();
         return;
       }

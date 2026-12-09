@@ -1005,7 +1005,7 @@ function collectEdges(cad: OcctKernel, shape: ShapeHandle, sharpAngle: number, s
         if (isKernelMemoryFault(error)) throw error;
         curveType = "unknown";
       }
-      return { id, points, ...classification, curveType, surfaceTypes, faceAreas };
+      return { id, points, ...classification, faceIds, curveType, surfaceTypes, faceAreas };
     }).filter((edge) => edge.points.length >= 6);
     const edges: CollectedCadEdge[] = collectedEdges.map((edge) => {
       const display = treatmentAreaLimit > 0 ? isModifierDisplayCadEdge(edge, treatmentAreaLimit) : isDisplayCadEdge(edge);
@@ -1366,11 +1366,13 @@ function prepareSession(activeCad: OcctKernel, request: Extract<CadModifierWorke
   edgeOwners = componentOwners(activeCad, baseShape, edgeHandles, "edge", "A CAD edge could not be mapped to its solid component; restart the edge tool");
   edgeInfos = collected.edges.map((edge) => ({ ...edge, owner: edgeOwners[edge.id] ?? 0 }));
   let faces: CadModifierFaces | undefined;
-  if (request.faces) {
-    faceHandles = activeCad.getSubShapes(baseShape, "face");
-    faceOwners = componentOwners(activeCad, baseShape, faceHandles, "face", "A CAD face could not be mapped to its solid component; restart the tool");
+  if (request.faces || request.faceMesh) {
+    if (request.faces) {
+      faceHandles = activeCad.getSubShapes(baseShape, "face");
+      faceOwners = componentOwners(activeCad, baseShape, faceHandles, "face", "A CAD face could not be mapped to its solid component; restart the tool");
+    }
     faces = {
-      list: cadFaceList(activeCad, baseShape).map((face) => ({ ...face, owner: faceOwners[face.id] ?? 0 })),
+      list: request.faces ? cadFaceList(activeCad, baseShape).map((face) => ({ ...face, owner: faceOwners[face.id] ?? 0 })) : [],
       ...(request.faceMesh ? { mesh: cadFaceTessellation(activeCad, baseShape, tessellationOptions(cadModifierTessellationDeflection("standard", 1))) } : {}),
     };
   }

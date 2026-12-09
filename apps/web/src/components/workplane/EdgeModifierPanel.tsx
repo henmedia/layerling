@@ -334,6 +334,10 @@ export function EdgeModifierPanel({
   onSelectVertical,
   onSelectHorizontal,
   activeQuickSelection = [],
+  facePickMode = false,
+  facePickAvailable = false,
+  facePickDisabledReason = null,
+  onFacePickModeChange,
   onClear,
   onRemoveFeature,
   onEditFeature,
@@ -394,6 +398,12 @@ export function EdgeModifierPanel({
   onSelectHorizontal?: (add: boolean) => void;
   /** Which of the quick buttons made the edges picked now, to light it up (#517). */
   activeQuickSelection?: ReadonlyArray<"all" | "top" | "bottom" | "vertical" | "horizontal">;
+  /** Whether clicking a face in the viewport picks all of its sharp edges (#2554). */
+  facePickMode?: boolean;
+  /** False for mesh bodies without exact CAD faces: the toggle is disabled with a tooltip. */
+  facePickAvailable?: boolean;
+  facePickDisabledReason?: string | null;
+  onFacePickModeChange?: (active: boolean) => void;
   onClear: () => void;
   onRemoveFeature: (id: string) => void;
   /** Takes a treatment back and opens the tool again with its value and edges (#227). */
@@ -441,7 +451,7 @@ export function EdgeModifierPanel({
       </div>
 
       <div className="edge-modifier-selection-help">
-        {!prepared ? t("edge.loading") : busy ? t("edge.previewBusy") : t("edge.selectionHelp")}
+        {!prepared ? t("edge.loading") : busy ? t("edge.previewBusy") : facePickMode ? t("edge.pickFaceHelp") : t("edge.selectionHelp")}
       </div>
 
       <div className="edge-modifier-quick-actions" title={t("edge.quickAddHint")}>
@@ -450,6 +460,18 @@ export function EdgeModifierPanel({
         {onSelectBottom ? <button type="button" className={activeQuickSelection.includes("bottom") ? "active" : ""} aria-pressed={activeQuickSelection.includes("bottom")} disabled={!prepared} title={t("edge.bottomEdgesHint")} onClick={(event) => onSelectBottom(event.shiftKey || event.ctrlKey || event.metaKey)}>{t("edge.bottomEdges")}</button> : null}
         {onSelectVertical ? <button type="button" className={activeQuickSelection.includes("vertical") ? "active" : ""} aria-pressed={activeQuickSelection.includes("vertical")} disabled={!prepared} title={t("edge.verticalEdgesHint")} onClick={(event) => onSelectVertical(event.shiftKey || event.ctrlKey || event.metaKey)}>{t("edge.verticalEdges")}</button> : null}
         {onSelectHorizontal ? <button type="button" className={activeQuickSelection.includes("horizontal") ? "active" : ""} aria-pressed={activeQuickSelection.includes("horizontal")} disabled={!prepared} title={t("edge.horizontalEdgesHint")} onClick={(event) => onSelectHorizontal(event.shiftKey || event.ctrlKey || event.metaKey)}>{t("edge.horizontalEdges")}</button> : null}
+        {onFacePickModeChange ? (
+          <button
+            type="button"
+            className={facePickMode ? "active" : ""}
+            aria-pressed={facePickMode}
+            disabled={!prepared || !facePickAvailable}
+            title={!prepared || facePickAvailable ? t("edge.pickFaceHint") : (facePickDisabledReason ?? t("edge.pickFaceDisabledMesh"))}
+            onClick={() => onFacePickModeChange(!facePickMode)}
+          >
+            {t("edge.pickFace")}
+          </button>
+        ) : null}
         <button type="button" disabled={!prepared} onClick={onClear}>{t("edge.clear")}</button>
       </div>
 

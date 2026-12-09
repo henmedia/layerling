@@ -13,6 +13,8 @@ export type CadModifierKind = "chamfer" | "chamfillet" | "fillet" | "shell" | "d
 export type CadModifierEdge = {
   id: number;
   owner?: number;
+  /** The CAD faces (getSubShapes order) adjacent to this edge, for face-based edge picking (#2554). */
+  faceIds?: number[];
   points: number[];
   display: boolean;
   selectable: boolean;

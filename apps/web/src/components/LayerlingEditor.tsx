@@ -317,6 +317,7 @@ import type { RasterPart } from "@/lib/rasterTrace";
 import { DEFAULT_SKETCH_STROKE, normalizeSketchStroke, strokedSketchProfile } from "@/lib/sketchStroke";
 import { bottomCadModifierEdgeIds, horizontalCadModifierEdgeIds, topCadModifierEdgeIds, verticalCadModifierEdgeIds } from "@/lib/topEdges";
 import { tangentCadEdgeChain } from "@/lib/cadEdgeChain";
+import { pickFaceEdgesSelection } from "@/lib/cadFaceEdges";
 import { revolveEditVerticalTurn, sketchEditTurn, sketchEditTurnOnPlate, turnedSketchProfile, type SketchEditTurn } from "@/lib/sketchEditTurn";
 import { movedWithEditedOutline, placedLikeExisting, placeSketchShape, sketchBodyAnchor, sketchPoseOf, type SketchAnchor } from "@/lib/sketchPlacement";
 import { notesWithSketchNotes, sketchNoteFrame, sketchNotesFromBody } from "@/lib/sketchNotes";
@@ -600,6 +601,10 @@ type EdgeModifierSession = {
   sizeRefusedError?: string | null;
   // That search is running.
   searchingLargest?: boolean;
+  // Picking a face in the viewport to take all its sharp edges (#2554).
+  facePickMode?: boolean;
+  faceMesh?: CadModifierFaces["mesh"] | null;
+  facePickDisabledReason?: string | null;
   preview: WorkplaneShape | null;
   componentPreviews: EdgeModifierComponentPreview[];
 };
@@ -4523,6 +4528,8 @@ export function LayerlingEditor({
           return {
             ...current,
             edges: message.edges,
+            faceMesh: message.faces?.mesh ?? null,
+            facePickMode: false,
             sharpAngle: gesenkteSchwelle ?? current.sharpAngle,
             selectedEdgeIds: presetEdgeIds,
             ...(presetValues ?? {}),
@@ -5111,6 +5118,27 @@ export function LayerlingEditor({
     ids.forEach((edgeId) => remove ? next.delete(edgeId) : next.add(edgeId));
     setEdgeModifier((latest) => latest ? { ...latest, sharpAngle, selectedEdgeIds: [...next], preview: null, busy: next.size > 0, error: next.size ? null : t("edge.selectAtLeastOne") } : latest);
     if (notice) setNotice(notice, true);
+  }, []);
+  const pickModifierFaceEdges = useCallback((faceId: number, shift: boolean, ctrl = false) => {
+    const current = edgeModifierRef.current;
+    if (!current?.prepared || current.busy || !current.facePickMode) return;
+    const result = pickFaceEdgesSelection(current.edges, current.selectedEdgeIds, faceId, current.sharpAngle, current.tangentChain, shift || ctrl);
+    if (result.matchedCount === 0) {
+      const msg = t("edge.noFaceEdgesAtThreshold");
+      if (current.selectedEdgeIds.length === 0) {
+        setEdgeModifier((latest) => latest ? { ...latest, error: msg } : latest);
+      }
+      setNotice(msg, true);
+      return;
+    }
+    setEdgeModifier((latest) => latest ? {
+      ...latest,
+      selectedEdgeIds: result.edgeIds,
+      quickKeys: undefined,
+      preview: null,
+      busy: result.edgeIds.length > 0,
+      error: result.edgeIds.length ? null : t("edge.selectAtLeastOne"),
+    } : latest);
   }, []);
   // Edges the CAD kernel will treat too: OpenCascade takes a picked edge together with every
   // edge that runs on from it smoothly, whatever was clicked (#161).
@@ -9627,6 +9655,10 @@ export function LayerlingEditor({
     setMirrorMode(false);
     splitRunRef.current += 1;
     setSplitSession(null);
+    const meshPart = partInputs.find((part) => Boolean(part.mesh));
+    const facePickDisabledReason = meshPart
+      ? (meshPart.shape.cadBrep && meshPart.shape.cadBrepFrame ? t("edge.pickFaceDisabledResized") : t("edge.pickFaceDisabledMesh"))
+      : null;
     setEdgeModifier({
       kind,
       edges: [],
@@ -9639,6 +9671,9 @@ export function LayerlingEditor({
       ...(onlyVisibleEdges !== undefined ? { onlyVisibleEdges } : {}),
       ...(kind === "fillet" && kept.concave !== undefined ? { concave: kept.concave } : {}),
       preserveEdgeSize: selectedShape.edgeResizeMode === "preserve",
+      facePickMode: false,
+      faceMesh: null,
+      facePickDisabledReason,
       busy: true,
       prepared: false,
       error: null,
@@ -9664,6 +9699,7 @@ export function LayerlingEditor({
       parts,
       sharpAngle: 25,
       suppressTreatmentDetailEdges: appliedEdgeTreatmentCount > 0,
+      ...(meshPart ? {} : { faceMesh: true }),
     }, parts.flatMap((part) => part.positions && part.indices ? [part.positions.buffer, part.indices.buffer] : []));
     if (prepareRequestId === null) {
       const message = cadModifierWorkerFailureMessage();
@@ -12766,6 +12802,10 @@ export function LayerlingEditor({
         event.preventDefault();
         // Only the edge tool goes down; the selection stays for the next key (Antigravity, round 20).
         markEscapeHandled(event);
+        if (edgeModifier.facePickMode) {
+          setEdgeModifier((current) => current ? { ...current, facePickMode: false } : current);
+          return;
+        }
         cancelEdgeModifier();
       } else if (event.key === "Enter" && edgeModifier.preview && edgeModifier.selectedEdgeIds.length > 0 && !edgeModifier.busy && !edgeModifier.error) {
         const target = event.target instanceof HTMLElement ? event.target : null;
@@ -14898,16 +14938,25 @@ export function LayerlingEditor({
         selectedFaceIds: [...deleteFaceTool.selectedFaceIds, ...deleteFaceTakenAlong],
         bodyColor: deleteFaceBodyColor,
       }
-    : surfaceFacePick && !deleteFaceTool
+    : edgeModifier?.prepared && edgeModifier.facePickMode && edgeModifier.faceMesh && selectedShape
       ? {
-          shapeId: surfaceFacePick.shapeId,
-          positions: surfaceFacePick.pick.positions,
-          indices: surfaceFacePick.pick.indices,
-          triangleFaces: surfaceFacePick.pick.triangleFaces,
-          selectedFaceIds: surfaceTexturePickedFaceIds(surfaceFacePick.pick, surfaceFacePick.faces).filter((id) => id >= 0),
-          bodyColor: surfaceFacePick.shape.color,
+          shapeId: selectedShape.id,
+          positions: edgeModifier.faceMesh.positions,
+          indices: edgeModifier.faceMesh.indices,
+          triangleFaces: edgeModifier.faceMesh.triangleFaces,
+          selectedFaceIds: [],
+          bodyColor: selectedShape.color,
         }
-      : null, [deleteFaceBodyColor, deleteFaceTakenAlong, deleteFaceTool, surfaceFacePick]);
+      : surfaceFacePick && !deleteFaceTool
+        ? {
+            shapeId: surfaceFacePick.shapeId,
+            positions: surfaceFacePick.pick.positions,
+            indices: surfaceFacePick.pick.indices,
+            triangleFaces: surfaceFacePick.pick.triangleFaces,
+            selectedFaceIds: surfaceTexturePickedFaceIds(surfaceFacePick.pick, surfaceFacePick.faces).filter((id) => id >= 0),
+            bodyColor: surfaceFacePick.shape.color,
+          }
+        : null, [deleteFaceBodyColor, deleteFaceTakenAlong, deleteFaceTool, edgeModifier?.faceMesh, edgeModifier?.facePickMode, edgeModifier?.prepared, selectedShape, surfaceFacePick]);
 
   // Picking faces for the texture (#954): on the body the texture is made on - under a texture there is - where the
   // selected body stands. Started again with other faces (all of them again) on the same body, the faces it has stay.
@@ -26338,7 +26387,7 @@ export function LayerlingEditor({
           onPaintResize={resizePaint}
           onPaintLasso={paintLasso}
           cadFacePick={historyViewState ? null : cadFacePick}
-          onCadFacePick={deleteFaceTool ? toggleDeleteFace : toggleSurfaceFace}
+          onCadFacePick={deleteFaceTool ? toggleDeleteFace : edgeModifier?.facePickMode ? pickModifierFaceEdges : toggleSurfaceFace}
           onNoteAdd={addNote}
           onAddReferencePoints={addReferencePoints}
           onRemoveAllReferencePoints={removeAllReferencePoints}
@@ -27189,6 +27238,13 @@ export function LayerlingEditor({
           onSelectVertical={(add) => selectQuickEdges("vertical", verticalCadModifierEdgeIds, "edge.noVerticalEdges", add)}
           onSelectHorizontal={(add) => selectQuickEdges("horizontal", horizontalCadModifierEdgeIds, "edge.noHorizontalEdges", add)}
           activeQuickSelection={modifierQuickSelection}
+          facePickMode={edgeModifier.facePickMode === true}
+          facePickAvailable={Boolean(edgeModifier.faceMesh)}
+          facePickDisabledReason={edgeModifier.facePickDisabledReason ?? null}
+          onFacePickModeChange={(active) => {
+            setEdgeModifier((current) => current?.prepared && current.faceMesh ? { ...current, facePickMode: active } : current);
+            if (active) setNotice(t("edge.pickFaceHelp"), true);
+          }}
           onClear={() => setEdgeModifier((current) => current?.prepared ? { ...current, selectedEdgeIds: [], preview: null, busy: false, error: t("edge.selectAtLeastOne") } : current)}
           onRemoveFeature={removeEdgeTreatment}
           onEditFeature={editEdgeTreatment}
