@@ -21,6 +21,46 @@
   },
   {
     "topic": {
+      "en": "Shapes",
+      "de": "Formen",
+      "ar": "الأشكال"
+    },
+    "title": {
+      "en": "Wall-System: Nordic Joiner for two finished boards",
+      "de": "Wall-System: Nordic Joiner für zwei fertige Bretter",
+      "ar": "نظام الجدار: وصلة Nordic لوحين جاهزين"
+    },
+    "body": {
+      "en": "A new Wall-System part, the Nordic Joiner, is a flat plate that sits behind the seam of two finished pegboards (IKEA boards or Nordic Boards printed apart). Its pegs go from behind into the slots of both boards and end flush with the front, so the boards stay in line and the slots keep one grid across the seam. Set the size, board thickness, plate thickness and room per side in the inspector; it prints lying down without supports.",
+      "de": "Neu im Wall-System: der Nordic Joiner, eine flache Platte hinter der Fuge zweier fertiger Lochbretter (IKEA-Bretter oder getrennt gedruckte Nordic Boards). Ihre Zapfen gehen von hinten in die Schlitze beider Bretter und enden bündig mit der Vorderseite, sodass die Bretter fluchten und die Schlitze über die Fuge hinweg ein Raster behalten. Größe, Brettdicke, Plattendicke und Spiel je Seite stellst du im Inspektor ein; gedruckt wird liegend ohne Stützen.",
+      "ar": "قطعة جديدة في نظام الجدار: وصلة Nordic، وهي لوحة مسطحة توضع خلف الفاصل بين لوحي ثقوب جاهزين (ألواح IKEA أو ألواح Nordic مطبوعة منفصلة). تدخل أوتادها من الخلف في فتحات اللوحين وتنتهي في مستوى الواجهة، فيبقى اللوحان على استقامة واحدة وتحافظ الفتحات على شبكة واحدة عبر الفاصل. تضبط الحجم وسماكة اللوح وسماكة الصفيحة والتخلخل لكل جانب في المفتش؛ وتُطبع مستلقية دون دعامات."
+    },
+    "guide": {
+      "chapter": "shapes"
+    }
+  },
+  {
+    "topic": {
+      "en": "Shapes",
+      "de": "Formen",
+      "ar": "الأشكال"
+    },
+    "title": {
+      "en": "Building parts: each style tile shows how many parts it holds",
+      "de": "Bauteile: Jede Stilkachel zeigt, wie viele Teile sie enthält",
+      "ar": "أجزاء المباني: كل بلاطة نمط تُظهر عدد أجزائها"
+    },
+    "body": {
+      "en": "The building-parts library shows one tile per style, which made it look like nine parts instead of 60. Each tile now carries the number of its parts on the picture's corner, and its tooltip says it in words, next to the 60 in all.",
+      "de": "Die Bauteil-Bibliothek zeigt eine Kachel je Stil, sodass es aussah, als gäbe es neun statt 60 Teile. Jede Kachel trägt jetzt die Zahl ihrer Teile an der Bildecke, und ihr Hinweistext nennt sie in Worten, neben den 60 insgesamt.",
+      "ar": "تعرض مكتبة أجزاء المباني بلاطة واحدة لكل نمط، فبدت وكأنها تسعة أجزاء لا 60. تحمل كل بلاطة الآن عدد أجزائها على زاوية الصورة، وتذكره تلميحتها بالكلمات إلى جانب الإجمالي 60."
+    },
+    "guide": {
+      "chapter": "shapes"
+    }
+  },
+  {
+    "topic": {
       "en": "Edges",
       "de": "Kanten",
       "ar": "الحواف"
@@ -121,6 +161,26 @@
   },
   {
     "topic": {
+      "en": "Splitting",
+      "de": "Teilen",
+      "ar": "التقسيم"
+    },
+    "title": {
+      "en": "Split: Fit printer cuts a big part into pieces that fit your plate",
+      "de": "Teilen: Auf den Drucker zuschneiden zerlegt ein großes Teil in Stücke, die auf die Platte passen",
+      "ar": "التقسيم: «ملاءمة الطابعة» يقسم القطعة الكبيرة إلى أجزاء تناسب لوحة الطباعة"
+    },
+    "body": {
+      "en": "Split has a third mode next to Split and Stretch: Fit printer. It cuts a part that is too big for your printer into as few pieces as fit its plate, in X, Y and Z at once. The plate comes from the printer in the design's settings, or you set width, depth (or diameter), height and margin for this cut. Connectors keep clear of the crossing cuts, and on a rectangular plate a part turned by 90° is tried too.",
+      "de": "Teilen hat neben Teilen und Strecken einen dritten Modus: Auf den Drucker zuschneiden. Er zerlegt ein Teil, das für deinen Drucker zu groß ist, in möglichst wenige Stücke, die auf seine Platte passen, in X, Y und Z zugleich. Die Platte kommt vom Drucker in den Einstellungen des Entwurfs, oder du gibst Breite, Tiefe (oder Durchmesser), Höhe und Rand für diesen Schnitt an. Verbinder halten Abstand zu den sich kreuzenden Schnitten, und auf einer rechteckigen Platte wird das Teil auch um 90° gedreht probiert.",
+      "ar": "أصبح للتقسيم وضع ثالث إلى جانب التقسيم والتمديد: «ملاءمة الطابعة». يقطع القطعة الأكبر من طابعتك إلى أقل عدد ممكن من الأجزاء التي تناسب لوحتها، في X وY وZ معًا. تؤخذ اللوحة من الطابعة المحددة في إعدادات التصميم، أو تحدد العرض والعمق (أو القطر) والارتفاع والهامش لهذا القطع. تبتعد الموصلات عن القطوع المتقاطعة، وعلى لوحة مستطيلة تُجرَّب القطعة مدارة بزاوية 90° أيضًا."
+    },
+    "guide": {
+      "section": "splitting"
+    }
+  },
+  {
+    "topic": {
       "en": "Gridfinity",
       "de": "Gridfinity",
       "ar": "Gridfinity"
@@ -137,6 +197,26 @@
     },
     "guide": {
       "section": "gridfinity"
+    }
+  },
+  {
+    "topic": {
+      "en": "Surface",
+      "de": "Oberfläche",
+      "ar": "السطح"
+    },
+    "title": {
+      "en": "Surface texture: Wrinkle paint",
+      "de": "Oberflächentextur: Knitterlack",
+      "ar": "نسيج السطح: طلاء متجعد"
+    },
+    "body": {
+      "en": "A new surface pattern, Wrinkle paint: the fine, winding ridges that wrinkle paint leaves on a valve cover or an old instrument case, packed close and running every way. Like Grain it needs no projection, so there is no seam and no stretching. Width, profile and the arrangement number work as for the other patterns.",
+      "de": "Neues Oberflächenmuster Knitterlack: die feinen, gewundenen Rippen, die Knitterlack auf einem Ventildeckel oder einem alten Instrumentenkoffer hinterlässt, dicht gepackt und in alle Richtungen laufend. Wie Maserung braucht es keine Projektion, es gibt also keine Naht und keine Dehnung. Breite, Profil und Anordnungsnummer wirken wie bei den anderen Mustern.",
+      "ar": "نمط سطح جديد: الطلاء المتجعد، وهو التموجات الدقيقة المتعرجة التي يتركها الطلاء المتجعد على غطاء صمام أو علبة آلة قديمة، متقاربة وتمتد في كل اتجاه. مثل نمط الألياف لا يحتاج إلى إسقاط، فلا توجد درزة ولا تمدد. يعمل العرض والمقطع ورقم الترتيب كما في الأنماط الأخرى."
+    },
+    "guide": {
+      "section": "surfaceTexture"
     }
   },
   {
