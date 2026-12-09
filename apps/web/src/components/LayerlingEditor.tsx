@@ -190,7 +190,8 @@ import { PATTERN_PERIOD_MAX, PATTERN_PERIOD_MIN, type StretchFill, type StretchO
 import type { SplitConnectorPreviewState, SplitMode, SplitWorkplaneDirection } from "./workplane/SplitPanel";
 import { MAX_SPLIT_PIECES, NO_SPLIT_ROTATION, clampSplitPieces, flipSplitPlaneSide, modelSplitPieces, modelSplitPlane, snapSplitPositionToVertices, splitOrientationForNormal, splitPositionAlongWorkplane, splitAxisFromLabel, splitAxisLabel, splitShapeFromWorldPositions, splitRotationAxes, type SplitRotation } from "@/lib/modelSplit";
 import { rememberSplitConnectors, splitConnectorStart } from "@/lib/splitConnectorMemory";
-import { connectorHoleRadius, connectorPinGhost, filamentDowelLength, filamentDowels, normalizeSplitConnectorOptions, splitConnectorDefaults, splitMagnetPocket, DOWEL_FILAMENT_DIAMETER, SPLIT_CONNECTOR_KINDS, type SplitConnectorOptions } from "@/lib/splitConnectors";
+import { clampSplitFitBedHeight, clampSplitFitBedSide, clampSplitFitMargin, MAX_SPLIT_FIT_PIECES, SPLIT_FIT_BED_MAX, SPLIT_FIT_BED_MIN, SPLIT_FIT_MARGIN_MAX, splitFitBedOf, splitFitConnectorNeedsOneDirection, splitFitConnectorOverhang, splitFitConnectorReach, splitFitDirections, splitFitPieceFits, splitFitPieceSize, splitFitPlan, splitSessionWithMode, SPLIT_FIT_MARGIN_DEFAULT, type SplitFitBed, type SplitFitPlan } from "@/lib/splitFit";
+import { connectorHoleRadius, connectorPinGhost, filamentDowelLength, filamentDowels, normalizeSplitConnectorOptions, splitConnectorDefaults, splitMagnetPocket, DOWEL_FILAMENT_DIAMETER, SPLIT_CONNECTOR_KINDS, type SplitConnectorOptions, type SplitConnectorTally } from "@/lib/splitConnectors";
 import { fileBackupName } from "@/lib/fileBackupRules";
 import { historyStateNameSuffix, requestHistoryStepList } from "./workplane/historyViewNames";
 import { useHistoryViewPicking } from "./workplane/useHistoryViewPicking";
@@ -373,7 +374,7 @@ import { roundedAlignedValue } from "@/lib/alignRounding";
 import { buildSketchLoftFromSelection, canSketchLoft } from "@/lib/sketchLoft";
 import { alignBounds, sizeAlignmentState, sizedShapesForSelection } from "@/lib/alignSize";
 import { ALIGN_PLATE_ID, alignPlateShape, distributedShapesForSelection, distributionState, type DistributeProblem, type DistributeResult } from "@/lib/alignDistribute";
-import { clearMergedPlainGroupContentCache, cloneAsGroupChild, meshDataToManifoldMesh, shapeToManifoldSolid, splitShapesIntoPieces, withSplitConnectorRooms, mergeSplitConnectorPreviews, withClosedHolesNote, withConnectorsNote, stretchNotice, stretchLengthLabel, type RebuildStretchedGroup, MAX_STRETCH_LENGTH, DEFAULT_STRETCH_LENGTH, exportBodiesWithLooseHoles, formatSectionOffset, SECTION_SEEN_FROM_KEYS, visibleExportShapes, colorSeparatedExportMeshes, exportColorOrder, disposeManifold, canIntersectShapes, buildIntersectionShapeFromSelection, canHullShapes, buildHullShapeFromSelection, groupedShape, quaternionForShape, rotationFromQuaternion, cleanShapePatch, restoreGroupedChildren, restoreGroupedChildrenForEdges, openEdgesAddedByEdgeTreatment, resolvedExportColor } from "@/lib/editorBooleans";
+import { clearMergedPlainGroupContentCache, cloneAsGroupChild, meshDataToManifoldMesh, shapeToManifoldSolid, splitShapesIntoPieces, splitShapesIntoGrid, splitFitPlaneGroups, splitFitNotice, splitFitPiecesOverBed, splitFitRefusal, withSplitConnectorRooms, mergeSplitConnectorPreviews, withClosedHolesNote, withConnectorsNote, stretchNotice, stretchLengthLabel, type RebuildStretchedGroup, MAX_STRETCH_LENGTH, DEFAULT_STRETCH_LENGTH, exportBodiesWithLooseHoles, formatSectionOffset, SECTION_SEEN_FROM_KEYS, visibleExportShapes, colorSeparatedExportMeshes, exportColorOrder, disposeManifold, canIntersectShapes, buildIntersectionShapeFromSelection, canHullShapes, buildHullShapeFromSelection, groupedShape, quaternionForShape, rotationFromQuaternion, cleanShapePatch, restoreGroupedChildren, restoreGroupedChildrenForEdges, openEdgesAddedByEdgeTreatment, resolvedExportColor } from "@/lib/editorBooleans";
 import { handleViewArrowKey } from "@/lib/viewArrowKeys";
 import { createKeyRepeatBatch } from "@/lib/keyRepeatBatch";
 import { shapeAxisKeyHeld } from "@/lib/shapeAxisKey";
@@ -647,6 +648,10 @@ type SplitSession = {
   stretchPeriod: number;
   /** How many pieces Split cuts into, 2 for the one plane (Discussion #2244); more spreads the planes evenly. */
   pieces: number;
+  /** Split to fit (splitFit.ts): the plate the pieces must fit, from the printer chosen or the workplane, and set in the panel. */
+  fitBed: SplitFitBed;
+  /** How far each piece stays from the plate's edges, in mm. */
+  fitMargin: number;
   /**
    * The face Pick face last laid the plane on (Discussion #2282): while the plane keeps that turn, the panel shows how
    * far it stands from the face and takes a distance from it, so "25 below the top" needs no sums.
@@ -4912,14 +4917,30 @@ export function LayerlingEditor({
     [shapes, splitTargetKey],
   );
   const splitTargetPoints = useMemo(() => splitTargetShapes.flatMap((shape) => meshForShape(shape).vertices), [splitTargetShapes]);
+  // Split to fit (splitFit.ts): where the plate puts the planes, with the room the connectors chosen take off it.
+  const splitFitConnectorKey = splitSession?.mode === "fit" ? JSON.stringify(splitSession.connectors) : "";
+  const splitFit = useMemo<SplitFitPlan | null>(
+    () => splitSession?.mode === "fit"
+      ? splitFitPlan(splitTargetPoints, splitSession.fitBed, splitSession.fitMargin, splitFitConnectorOverhang(splitSession.connectors))
+      : null,
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- the connectors are read through their key
+    [splitSession?.mode, splitSession?.fitBed.width, splitSession?.fitBed.depth, splitSession?.fitBed.height, splitSession?.fitBed.round, splitSession?.fitMargin, splitFitConnectorKey, splitTargetPoints],
+  );
   const splitPlane = useMemo(
     // More than two pieces spread their planes evenly over the selection (Discussion #2244); the position is not used then.
+    // To fit the printer the planes stand where the plate puts them, in all three directions: the first with the rest as
+    // its others, none of them dragged.
     () => splitSession
-      ? (splitSession.mode === "split" ? modelSplitPieces(splitTargetPoints, splitSession.axis, splitSession.pieces, splitSession.rotation) : null)
+      ? (splitSession.mode === "fit" && splitFit?.status === "ready" && splitFit.planes.length
+        ? { ...splitFit.planes[0], others: splitFit.planes.slice(1), fixed: true }
+        : null)
+        ?? (splitSession.mode === "split" ? modelSplitPieces(splitTargetPoints, splitSession.axis, splitSession.pieces, splitSession.rotation) : null)
         ?? modelSplitPlane(splitTargetPoints, splitSession.axis, splitSession.position, splitSession.rotation)
       : null,
-    [splitSession?.axis, splitSession?.position, splitSession?.rotation[0], splitSession?.rotation[1], splitSession?.mode, splitSession?.pieces, splitTargetPoints],
+    [splitSession?.axis, splitSession?.position, splitSession?.rotation[0], splitSession?.rotation[1], splitSession?.mode, splitSession?.pieces, splitTargetPoints, splitFit],
   );
+  // To fit the printer with nothing to cut, the view shows no plane at all.
+  const splitViewPlane = splitSession?.mode === "fit" && !splitPlane?.fixed ? null : splitPlane;
   // The split window counts the plane's position from the middle of the plate the parts stand on, as the inspector
   // counts X and Z (Antigravity round 27): on plate 2 and on the plane's own position less that middle along its normal.
   const splitPlateIndex = useMemo(() => (splitTargetShapes.length ? plateOfShapes(workspaceSettings, splitTargetShapes) : 0), [splitTargetShapes, workspaceSettings]);
@@ -9086,6 +9107,8 @@ export function LayerlingEditor({
       stretchFill: "cut",
       stretchPeriod: 0,
       pieces: 2,
+      fitBed: splitFitBedOf(printerPresetById(workspaceSettingsRef.current.printer), workspaceSettingsRef.current),
+      fitMargin: SPLIT_FIT_MARGIN_DEFAULT,
     });
     setNotice(t("status.splitReady"));
   }, [refuseLockedSelection, cancelSplit, canSplitSelection, invalidateCadModifierSession, selectedShapes, splitSession, refuseBodyLockedSelection]);
@@ -9180,8 +9203,9 @@ export function LayerlingEditor({
    */
   const [splitConnectorPreview, setSplitConnectorPreview] = useState<SplitConnectorPreviewState>({ state: "idle" });
   const splitConnectorAbortRef = useRef<AbortController | null>(null);
-  const splitConnectorQuestion = splitSession && !splitSession.busy && splitSession.mode === "split" && splitSession.connectors.kind !== "none" && splitPlane
-    ? JSON.stringify([splitSession.connectors, splitPlane.normal, splitPlane.position, splitPlane.others?.map((other) => other.position), splitSession.targetIds, splitSession.sourceFingerprint])
+  const splitConnectorQuestion = splitSession && !splitSession.busy && splitSession.connectors.kind !== "none" && splitPlane
+    && (splitSession.mode === "split" || (splitSession.mode === "fit" && splitPlane.fixed))
+    ? JSON.stringify([splitSession.mode, splitSession.connectors, splitPlane.normal, splitPlane.position, splitPlane.others?.map((other) => [other.axis, other.position]), splitSession.targetIds, splitSession.sourceFingerprint])
     : "";
   useEffect(() => {
     splitConnectorAbortRef.current?.abort();
@@ -9196,11 +9220,14 @@ export function LayerlingEditor({
     const { connectors } = splitSession;
     // Into more pieces, every plane's connectors, added up (Discussion #2244): each plane meets the selection where it
     // meets the piece it will cut, and checks connector depth within the slice it bounds, as the split does.
-    const planes = withSplitConnectorRooms([splitPlane, ...(splitPlane.others ?? [])].map((plane) => ({ axis: plane.axis, normal: plane.normal, position: plane.position })));
+    // To fit the printer, the planes of each direction among themselves, the other directions' as dividers (splitFit.ts).
+    const planes = splitSession.mode === "fit"
+      ? splitFitPlaneGroups([splitPlane, ...(splitPlane.others ?? [])], splitFitConnectorReach(connectors)).flat()
+      : withSplitConnectorRooms([splitPlane, ...(splitPlane.others ?? [])].map((plane) => ({ axis: plane.axis, normal: plane.normal, position: plane.position })));
     const targets = splitTargetShapes;
     const timer = window.setTimeout(() => {
       Promise.all(planes.map((plane) => previewSplitConnectorsOffThread(targets, plane, connectors, controller.signal))).then((previews) => {
-        if (!controller.signal.aborted) setSplitConnectorPreview({ state: "done", ...mergeSplitConnectorPreviews(previews) });
+        if (!controller.signal.aborted) setSplitConnectorPreview({ state: "done", ...mergeSplitConnectorPreviews(previews, planes.map((plane) => plane.normal)) });
       }, () => {
         if (!controller.signal.aborted) setSplitConnectorPreview({ state: "idle" });
       });
@@ -9218,7 +9245,7 @@ export function LayerlingEditor({
     if (splitSession.connectors.kind === "lip") return splitConnectorPreview.lips?.length ? { points: [], radius: 0, lips: splitConnectorPreview.lips } : null;
     const radius = splitSession.connectors.kind === "magnets" ? splitMagnetPocket(splitSession.connectors).pocketDiameter / 2 : connectorHoleRadius(splitSession.connectors);
     // Dowels, pieces of filament and pegs also lie through the plane as see-through bodies (Discussion #2251).
-    return splitConnectorPreview.points.length ? { points: splitConnectorPreview.points, radius, pin: connectorPinGhost(splitSession.connectors) } : null;
+    return splitConnectorPreview.points.length ? { points: splitConnectorPreview.points, normals: splitConnectorPreview.normals, radius, pin: connectorPinGhost(splitSession.connectors) } : null;
   }, [splitConnectorPreview, splitSession]);
 
   /*
@@ -9286,6 +9313,15 @@ export function LayerlingEditor({
       return;
     }
 
+    // To fit the printer only a plan that cuts goes ahead; why another does not stands in the panel already.
+    if (session.mode === "fit") {
+      const refusal = splitFitRefusal(splitFit, session.connectors);
+      if (refusal) {
+        setSplitSession((current) => current ? { ...current, error: refusal } : current);
+        return;
+      }
+    }
+
     const runId = splitRunRef.current + 1;
     splitRunRef.current = runId;
     setSplitSession({ ...session, busy: true, error: null, picking: false });
@@ -9298,8 +9334,12 @@ export function LayerlingEditor({
     const stretchOptions = stretch !== undefined ? stretchOptionsOf(session) : undefined;
     const connectors = stretch !== undefined || session.connectors.kind === "none" ? undefined : session.connectors;
     const stillCurrent = () => splitRunRef.current === runId && sourceContextIsCurrent();
-    // Into more pieces, one plane after the other, the lowest first, all in one undo step (Discussion #2244).
-    const outcome = stretch === undefined && plane.others?.length
+    const fit = session.mode === "fit" ? splitFit : null;
+    // To fit the printer: X, then Y, then Z, each direction one plane after the other, all in one undo step (splitFit.ts).
+    const outcome = fit && fit.status === "ready"
+      ? await splitShapesIntoGrid(splitTargetShapes, splitFitPlaneGroups([plane, ...(plane.others ?? [])], connectors ? splitFitConnectorReach(connectors) : 0), fit.axes, (targets, next) => splitShapesByPlaneOffThread(targets, next, stillCurrent, splitAbort.signal, connectors, undefined, rebuildStretchedGroupRef.current))
+      // Into more pieces, one plane after the other, the lowest first, all in one undo step (Discussion #2244).
+      : stretch === undefined && plane.others?.length
       ? await splitShapesIntoPieces(splitTargetShapes, [plane, ...plane.others], (targets, next) => splitShapesByPlaneOffThread(targets, next, stillCurrent, splitAbort.signal, connectors, undefined, rebuildStretchedGroupRef.current))
       : await splitShapesByPlaneOffThread(splitTargetShapes, stretch !== undefined && session.stretchFlipped ? flipSplitPlaneSide(plane) : plane, stillCurrent, splitAbort.signal, connectors, stretch, rebuildStretchedGroupRef.current, stretchOptions);
     if (splitRunRef.current !== runId) return;
@@ -9329,6 +9369,11 @@ export function LayerlingEditor({
     const nextShapes = replaceInFolders(shapesRef.current, replacements);
     const nextSelection = [...replacements.values()].flat().map((shape) => shape.id);
     setSplitSession(null);
+    if (fit) {
+      const madeParts = [...replacements.values()].flat();
+      commitShapes(nextShapes, nextSelection, splitFitNotice(madeParts, session.fitBed, withClosedHolesNote(t("status.splitFitDone", { count: madeParts.filter((part) => !part.hole).length }), closedHoles), session.connectors, outcome.connectors));
+      return;
+    }
     if (stretch !== undefined) {
       commitShapes(nextShapes, nextSelection, withClosedHolesNote(stretchNotice(stretch, splitCount, stretchLengthLabel(stretch), stretchOptions?.fill, outcome.pattern), closedHoles));
       return;
@@ -9340,7 +9385,7 @@ export function LayerlingEditor({
         ? t("status.splitOne", { count: nextSelection.length })
         : t("status.splitMany", { count: splitCount, bodies: nextSelection.length }), closedHoles), session.connectors.kind, outcome.connectors, filamentDowels(session.connectors) ? filamentDowelLength(session.connectors) : undefined, Boolean(plane.others?.length)),
     );
-  }, [commitShapes, splitPlane, splitSession, splitTargetShapes]);
+  }, [commitShapes, splitFit, splitPlane, splitSession, splitTargetShapes]);
 
   useEffect(() => {
     if (!splitSession) return;
@@ -21388,6 +21433,105 @@ export function LayerlingEditor({
           magnetWell: params.magnetWell,
           lipWidth: params.lipWidth,
         }, splitConnectorDefaults(getPrinterPlay()));
+        // What the connectors came to, for the answer: the settings used and the tally.
+        const connectorAnswer = (tally?: SplitConnectorTally) =>
+          (connectors.kind === "none" ? {} : {
+            connectors: {
+              kind: connectors.kind,
+              count: connectors.count,
+              ...(connectors.kind === "dovetail"
+                ? { width: connectors.dovetailWidth, depth: connectors.dovetailDepth, angle: connectors.dovetailAngle, direction: connectors.dovetailAutoTurn ? "automatic" : connectors.dovetailTurn, chamfers: connectors.dovetailChamfers }
+                : connectors.kind === "magnets"
+                  ? (() => {
+                    const pocket = splitMagnetPocket(connectors);
+                    return { magnetDiameter: connectors.magnetDiameter, magnetHeight: connectors.magnetHeight, magnetWell: connectors.magnetWell, pocketDiameter: pocket.pocketDiameter, pocketDepth: pocket.pocketDepth, wellDiameter: pocket.wellDiameter, wellDepth: pocket.wellDepth };
+                  })()
+                  : filamentDowels(connectors)
+                    ? { diameter: DOWEL_FILAMENT_DIAMETER, holeDiameter: Math.round(2 * connectorHoleRadius(connectors) * 1000) / 1000, depth: connectors.depth, filamentLength: filamentDowelLength(connectors) }
+                    : connectors.kind === "lip"
+                      ? { depth: connectors.depth, lipWidth: connectors.lipWidth }
+                      : { diameter: connectors.diameter, depth: connectors.depth }),
+              ...(connectors.kind === "dowels" ? { dowelBase: connectors.dowelBase && !connectors.dowelFilament, dowelFilament: connectors.dowelFilament } : {}),
+              clearance: connectors.clearance,
+              ...(tally ?? { placed: 0, faces: 0, tooSmall: 0, tooThin: 0 }),
+            },
+          });
+        // To fit the printer (splitFit.ts), as the panel's Fit printer: the plate puts the planes, in X, Y and Z at once.
+        if (params.fitPrinter !== undefined && typeof params.fitPrinter !== "boolean") throw new Error("fitPrinter must be true or false");
+        const bedFields = ["bedWidth", "bedDepth", "bedHeight", "bedMargin"] as const;
+        if (params.fitPrinter !== true && bedFields.some((field) => params[field] !== undefined)) throw new Error("bedWidth, bedDepth, bedHeight and bedMargin go with fitPrinter");
+        if (params.fitPrinter === true) {
+          const clash = ["axis", "position", "rotationX", "rotationY", "rotationZ", "alongWorkplane", "pieces", "stretch"].find((field) => params[field] !== undefined);
+          if (clash) throw new Error(`fitPrinter puts the planes where the plate needs them - leave out ${clash}`);
+          const badBedField = bedFields.find((field) => params[field] !== undefined && !(typeof params[field] === "number" && Number.isFinite(params[field])));
+          if (badBedField) throw new Error(`${badBedField} must be a number of millimetres`);
+          const side = (field: "bedWidth" | "bedDepth") => {
+            const value = params[field] as number;
+            if (value < SPLIT_FIT_BED_MIN || value > SPLIT_FIT_BED_MAX) throw new Error(`${field} must be from ${SPLIT_FIT_BED_MIN} to ${SPLIT_FIT_BED_MAX} mm`);
+            return value;
+          };
+          if (params.bedHeight !== undefined && (params.bedHeight as number) !== 0 && ((params.bedHeight as number) < SPLIT_FIT_BED_MIN || (params.bedHeight as number) > SPLIT_FIT_BED_MAX)) {
+            throw new Error(`bedHeight must be 0 (no build height) or from ${SPLIT_FIT_BED_MIN} to ${SPLIT_FIT_BED_MAX} mm`);
+          }
+          if (params.bedMargin !== undefined && ((params.bedMargin as number) < 0 || (params.bedMargin as number) > SPLIT_FIT_MARGIN_MAX)) throw new Error(`bedMargin must be from 0 to ${SPLIT_FIT_MARGIN_MAX} mm`);
+          const printer = printerPresetById(workspaceSettingsRef.current.printer);
+          const start = splitFitBedOf(printer, workspaceSettingsRef.current);
+          if (start.round && params.bedDepth !== undefined) throw new Error("The printer's plate is round - give its diameter as bedWidth, no bedDepth");
+          const width = params.bedWidth !== undefined ? side("bedWidth") : start.width;
+          const bed: SplitFitBed = {
+            ...start,
+            width,
+            depth: start.round ? width : params.bedDepth !== undefined ? side("bedDepth") : start.depth,
+            height: params.bedHeight !== undefined ? params.bedHeight as number : start.height,
+          };
+          const margin = params.bedMargin !== undefined ? params.bedMargin as number : SPLIT_FIT_MARGIN_DEFAULT;
+          const points = targets.flatMap((shape) => meshForShape(shape).vertices);
+          const plan = splitFitPlan(points, bed, margin, splitFitConnectorOverhang(connectors));
+          if (!plan) throw new Error("The objects have no printable geometry to split");
+          if (plan.status === "fits") throw new Error("The objects fit the plate as they are - there is nothing to cut");
+          if (plan.status === "noRoom") throw new Error(`No room is left on the plate along ${splitAxisLabel(plan.axis)}: the margin and the connectors take all of it - lower bedMargin or choose shorter connectors`);
+          if (plan.status === "tooMany") {
+            throw new Error(plan.axis
+              ? `That would be ${plan.total} pieces along ${splitAxisLabel(plan.axis)}; at most ${MAX_SPLIT_PIECES} in one direction - choose a larger plate or scale the objects down`
+              : `That would be ${plan.total} pieces; at most ${MAX_SPLIT_FIT_PIECES} at once - choose a larger plate or scale the objects down`);
+          }
+          if (splitFitConnectorNeedsOneDirection(connectors.kind) && splitFitDirections(plan) > 1) {
+            throw new Error(`A ${connectors.kind} runs across the whole cut face, so it only goes with objects cut in one direction - these need cuts in ${splitFitDirections(plan)}; choose dowels, plugs or magnets`);
+          }
+          const sourceFingerprint = projectShapesFingerprint(currentShapes());
+          const sourceProjectId = projectInfoRef.current.projectId;
+          const stillCurrent = () => projectInfoRef.current.projectId === sourceProjectId && projectShapesFingerprint(currentShapes()) === sourceFingerprint;
+          const asked = connectors.kind === "none" ? undefined : connectors;
+          const outcome = await splitShapesIntoGrid(targets, splitFitPlaneGroups(plan.planes, asked ? splitFitConnectorReach(asked) : 0), plan.axes, (cutTargets, next) => splitShapesByPlaneOffThread(cutTargets, next, stillCurrent, geometryAbortRef.current?.signal, asked, undefined, rebuildStretchedGroupRef.current));
+          if (outcome.status === "stale") throw new Error("The scene changed while splitting; run the command again");
+          if (outcome.status === "failed") throw new Error(t("split.error.failed", { name: outcome.shape.name, detail: outcome.error }));
+          if (outcome.splitCount === 0) throw new Error("The planes do not cut through any of the objects");
+          const parts = [...outcome.replacements.values()].flat();
+          commitShapes(
+            replaceInFolders(currentShapes(), outcome.replacements),
+            parts.map((shape) => shape.id),
+            splitFitNotice(parts, bed, withClosedHolesNote(t("status.splitFitDone", { count: parts.filter((part) => !part.hole).length }), outcome.closedHoles), connectors, outcome.connectors),
+          );
+          const count = (axis: AlignAxis) => plan.axes.find((entry) => entry.axis === axis)?.count ?? 1;
+          const positionsOf = (axis: AlignAxis) => plan.axes.find((entry) => entry.axis === axis)?.positions ?? [];
+          const overBed = splitFitPiecesOverBed(parts, bed);
+          return {
+            fitPrinter: true,
+            bed: { width: bed.width, ...(bed.round ? { round: true } : { depth: bed.depth }), height: bed.height, margin, printer: printer ? `${printer.vendor} ${printer.model}` : null },
+            grid: { x: count("x"), y: count("z"), z: count("y") },
+            pieces: plan.total,
+            ...(plan.turned ? { turned: true } : {}),
+            // In the numbers layerling_read_scene reports: position.x for x, position.z for y, elevation for z.
+            positions: { x: positionsOf("x"), y: positionsOf("z"), z: positionsOf("y") },
+            connectorOverhang: splitFitConnectorOverhang(connectors),
+            splitIds: [...outcome.replacements.keys()],
+            ...(outcome.closedHoles ? { closedHoles: outcome.closedHoles } : {}),
+            allFit: overBed.length === 0,
+            ...(overBed.length ? { overBed: overBed.map((part) => ({ id: part.id, name: part.name })) } : {}),
+            ...connectorAnswer(outcome.connectors),
+            objects: parts.map(mcpShapeSummary),
+          };
+        }
         const workplane = placementWorkplaneRef.current;
         const workplaneDirection = alongWorkplane === "parallel" ? workplane.normal : alongWorkplane === "acrossX" ? workplane.xAxis : alongWorkplane === "acrossY" ? workplane.zAxis : null;
         const workplaneOrientation = workplaneDirection ? splitOrientationForNormal([workplaneDirection.x, workplaneDirection.y, workplaneDirection.z]) : null;
@@ -21459,27 +21603,7 @@ export function LayerlingEditor({
           max: plane.max,
           splitIds: [...outcome.replacements.keys()],
           ...(outcome.closedHoles ? { closedHoles: outcome.closedHoles } : {}),
-          ...(connectors.kind === "none" ? {} : {
-            connectors: {
-              kind: connectors.kind,
-              count: connectors.count,
-              ...(connectors.kind === "dovetail"
-                ? { width: connectors.dovetailWidth, depth: connectors.dovetailDepth, angle: connectors.dovetailAngle, direction: connectors.dovetailAutoTurn ? "automatic" : connectors.dovetailTurn, chamfers: connectors.dovetailChamfers }
-                : connectors.kind === "magnets"
-                  ? (() => {
-                    const pocket = splitMagnetPocket(connectors);
-                    return { magnetDiameter: connectors.magnetDiameter, magnetHeight: connectors.magnetHeight, magnetWell: connectors.magnetWell, pocketDiameter: pocket.pocketDiameter, pocketDepth: pocket.pocketDepth, wellDiameter: pocket.wellDiameter, wellDepth: pocket.wellDepth };
-                  })()
-                  : filamentDowels(connectors)
-                    ? { diameter: DOWEL_FILAMENT_DIAMETER, holeDiameter: Math.round(2 * connectorHoleRadius(connectors) * 1000) / 1000, depth: connectors.depth, filamentLength: filamentDowelLength(connectors) }
-                    : connectors.kind === "lip"
-                      ? { depth: connectors.depth, lipWidth: connectors.lipWidth }
-                      : { diameter: connectors.diameter, depth: connectors.depth }),
-              ...(connectors.kind === "dowels" ? { dowelBase: connectors.dowelBase && !connectors.dowelFilament, dowelFilament: connectors.dowelFilament } : {}),
-              clearance: connectors.clearance,
-              ...(outcome.connectors ?? { placed: 0, faces: 0, tooSmall: 0, tooThin: 0 }),
-            },
-          }),
+          ...connectorAnswer(outcome.connectors),
           objects: parts.map(mcpShapeSummary),
         };
       }
@@ -26000,7 +26124,7 @@ export function LayerlingEditor({
           mirrorMode={mirrorMode}
           mirrorReferenceShapes={shapes}
           splitActive={Boolean(splitSession) || historyViewState !== null}
-          splitPlane={splitPlane}
+          splitPlane={splitViewPlane}
           splitConnectorMarks={splitConnectorMarks}
           splitStretchLength={splitSession && splitSession.mode === "stretch" ? splitSession.stretch : null}
           splitStretchFlipped={Boolean(splitSession && splitSession.mode === "stretch" && splitSession.stretchFlipped)}
@@ -26913,7 +27037,24 @@ export function LayerlingEditor({
           workplaneAlignable={!placementWorkplaneIsBase(placementWorkplane)}
           pieces={splitSession.pieces}
           onPiecesChange={changeSplitPieces}
-          onModeChange={(mode) => setSplitSession((current) => current && !current.busy ? { ...current, mode, error: null } : current)}
+          fitBed={splitSession.fitBed}
+          fitBedSource={bedPrinter ? t("split.fitBedFromPrinter", { printer: `${bedPrinter.vendor} ${bedPrinter.model}` }) : t("split.fitBedFromWorkplane")}
+          fitMargin={splitSession.fitMargin}
+          fitPlan={splitFit}
+          fitOverhang={splitFitConnectorOverhang(splitSession.connectors)}
+          fitRefusal={splitSession.mode === "fit" ? splitFitRefusal(splitFit, splitSession.connectors) : null}
+          onFitBedChange={(patch) => setSplitSession((current) => current && !current.busy ? {
+            ...current,
+            fitBed: {
+              ...current.fitBed,
+              ...(patch.width !== undefined ? { width: clampSplitFitBedSide(patch.width) } : {}),
+              ...(patch.depth !== undefined ? { depth: clampSplitFitBedSide(patch.depth) } : {}),
+              ...(patch.height !== undefined ? { height: clampSplitFitBedHeight(patch.height, current.fitBed.height) } : {}),
+            },
+            error: null,
+          } : current)}
+          onFitMarginChange={(margin) => setSplitSession((current) => current && !current.busy ? { ...current, fitMargin: clampSplitFitMargin(margin), error: null } : current)}
+          onModeChange={(mode) => setSplitSession((current) => current && !current.busy ? splitSessionWithMode(current, mode) : current)}
           onStretchChange={(value) => setSplitSession((current) => current && !current.busy ? { ...current, stretch: Math.max(-MAX_STRETCH_LENGTH, Math.min(MAX_STRETCH_LENGTH, value)), error: null } : current)}
           onPickToggle={toggleSplitPick}
           onAxisChange={changeSplitAxis}

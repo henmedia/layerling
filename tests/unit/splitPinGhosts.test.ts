@@ -45,6 +45,16 @@ describe("syncSplitPlane's see-through pins", () => {
     expect(body?.position.clone().sub(new THREE.Vector3(...points[0])).dot(normal)).toBeCloseTo(2.85, 9);
   });
 
+  it("turns each ring and pin onto the plane its point lies on, where the planes of Fit printer face different ways", () => {
+    const up: [number, number, number] = [0, 1, 0];
+    const { ghosts, rings } = drawn({ points, normals: [[1, 0, 0], up], radius: 0.975, pin: { radius: 0.875, above: 5.5, below: 5.5 } });
+    const bodies = (ghosts?.children ?? []).filter((child): child is THREE.Mesh => child instanceof THREE.Mesh);
+    expect(new THREE.Vector3(0, 1, 0).applyQuaternion(bodies[1].quaternion).distanceTo(new THREE.Vector3(...up))).toBeCloseTo(0, 9);
+    const discs = (rings?.children ?? []).filter((child): child is THREE.Mesh => child instanceof THREE.Mesh);
+    expect(new THREE.Vector3(0, 0, 1).applyQuaternion(discs[1].quaternion).distanceTo(new THREE.Vector3(...up))).toBeCloseTo(0, 9);
+    expect(new THREE.Vector3(0, 0, 1).applyQuaternion(discs[0].quaternion).distanceTo(new THREE.Vector3(1, 0, 0))).toBeCloseTo(0, 9);
+  });
+
   it("draws only the rings where there is no pin, as for magnets", () => {
     expect(drawn({ points, radius: 3, pin: null }).ghosts).toBeUndefined();
     expect(drawn({ points, radius: 3 }).rings?.children).toHaveLength(4);
