@@ -43,6 +43,8 @@
  * - Knitting, rope, basket weave, carbon (twill), grain and an image (a grey
  *   height map, see surfaceTextureImages.ts): refined evenly, finer where the
  *   value jumps; round the axis a weave and carbon are cut along their bands too.
+ * - Wrinkle paint: winding ridges in space, like grain without a projection;
+ *   refined evenly.
  * - Bark and wood grain (see surfaceTextureWood.ts): refined evenly too. The
  *   grain is a solid, like grain: a piece of wood with its annual rings round
  *   a pith, so the ends of a log show the rings that match its sides.
@@ -113,7 +115,7 @@ import {
   type SurfaceTextureOwnImage,
 } from "@/lib/surfaceTextureImages";
 
-export const SURFACE_TEXTURE_PATTERNS = ["grooves", "knurl", "honeycomb", "bumps", "cells", "hammered", "topographic", "bricks", "siding", "timber", "stones", "roof", "squares", "triangles", "knit", "rope", "weave", "bark", "wood", "carbon", "grain", "image", "cracks", "text"] as const;
+export const SURFACE_TEXTURE_PATTERNS = ["grooves", "knurl", "honeycomb", "bumps", "cells", "hammered", "wrinkle", "topographic", "bricks", "siding", "timber", "stones", "roof", "squares", "triangles", "knit", "rope", "weave", "bark", "wood", "carbon", "grain", "image", "cracks", "text"] as const;
 export type SurfaceTexturePattern = (typeof SURFACE_TEXTURE_PATTERNS)[number];
 /** Cross-section of a groove or joint: round (cosine), pointed (V) or flat (a flat floor with steep flanks). */
 /** round: a soft bell; pointed: a V (a cone on a bump); flat: a flat floor or top; dome: a half circle (half a ball on a bump). */
@@ -945,6 +947,9 @@ export function normalizeSurfaceTexture(input: unknown): SurfaceTextureSettings 
   if (out.pattern === "wood" && source.ringWidth === undefined) out.ringWidth = WOOD_RINGS[out.woodType];
   // Laid evenly is only for patterns without a direction (see SURFACE_TEXTURE_EVEN_PATTERNS): another one is laid as the body asks.
   if (out.projection === "even" && !SURFACE_TEXTURE_EVEN_PATTERNS.includes(out.pattern)) out.projection = "auto";
+  // Wrinkle paint lies in space and asks for no projection: its grid is laid as the body asks, so a projection left over
+  // from another pattern (all round on a cup) cannot keep a round body from having its strips cut (see cutStrips).
+  if (out.pattern === "wrinkle") out.projection = "auto";
   out.masks = normalizeSurfaceTextureMasks(source.masks);
   out.region = normalizeSurfaceTextureRegion(source.region);
   // A region is the layer's place: faces picked as well would not count.
@@ -969,6 +974,9 @@ export const SURFACE_TEXTURE_STARTERS: Partial<Record<SurfaceTexturePattern, Par
   cells: { spacing: 9, depth: 0.8, width: 0.22, profile: "round" },
   // Hammered dents soft as a hammer's round face leaves them, about 7 mm across: the look of a hand-hammered mug.
   hammered: { spacing: 5, depth: 0.5, profile: "round" },
+  // Wrinkle paint (Discussion #2535): soft ridges standing out, about 2.5 mm apart and 1.2 mm wide at their foot (three
+  // nozzle lines).
+  wrinkle: { spacing: 3, depth: 0.4, width: 0.4, profile: "round", direction: "outward" },
   // Contour lines raised like the ink of a map, about 1.2 mm wide and 4 mm apart: a line three nozzle widths prints.
   topographic: { spacing: 4, depth: 0.4, width: 0.3, profile: "round", direction: "outward" },
   // Bricks run into a box's corners: kept smooth there, the corner stood in a strip of its own between two walls.
@@ -2229,6 +2237,51 @@ function grain(x: number, y: number, z: number, size: number, seed: number) {
   return clamp((n - 0.2) / 0.6, 0, 1);
 }
 
+/** Wrinkle paint's field: two octaves of noise in space, their coordinates bent by a coarser noise so the lines wind. */
+function wrinkleField(x: number, y: number, z: number) {
+  const wx = x + WRINKLE_WARP * (valueNoise(0.45 * x + 5.2, 0.45 * y, 0.45 * z) - 0.5);
+  const wy = y + WRINKLE_WARP * (valueNoise(0.45 * x, 0.45 * y + 9.7, 0.45 * z) - 0.5);
+  const wz = z + WRINKLE_WARP * (valueNoise(0.45 * x, 0.45 * y, 0.45 * z + 13.1) - 0.5);
+  return WRINKLE_LEVELS * (0.75 * valueNoise(wx, wy, wz) + 0.25 * valueNoise(2.3 * wx + 23, 2.3 * wy, 2.3 * wz));
+}
+
+/** How far the coarse noise bends wrinkle paint's field, in its cells, and how many ridges one rise of the field holds. */
+const WRINKLE_WARP = 1.4;
+const WRINKLE_LEVELS = 5;
+/** The least slope of the field taken: where it is nearly level the ridges would grow wide and flat. */
+const WRINKLE_SLOPE = 0.4;
+/** A turn that lays no axis of the noise along x, y or z (about 40 degrees round (1, 2, 3)), as rows of a matrix. */
+const WRINKLE_TURN = (() => {
+  const [ax, ay, az] = [1, 2, 3].map((c) => c / Math.sqrt(14));
+  const c = Math.cos(0.7), sn = Math.sin(0.7), t = 1 - c;
+  return [
+    [t * ax * ax + c, t * ax * ay - sn * az, t * ax * az + sn * ay],
+    [t * ax * ay + sn * az, t * ay * ay + c, t * ay * az - sn * ax],
+    [t * ax * az - sn * ay, t * ay * az + sn * ax, t * az * az + c],
+  ];
+})();
+
+/**
+ * Wrinkle paint (Discussion #2535): the fine, winding ridges the paint leaves on a valve cover or an old instrument case,
+ * packed close and running every way. They are the level lines of a bent noise in space (no projection, so no seam and no
+ * stretching, as grain), every whole number of the field one ridge. The distance to the nearest is its offset from that
+ * number over the field's slope, so a ridge is about as wide wherever it runs: `width` its share of the noise's cell
+ * (`size` mm), with the profile across it. 0 to 1.
+ */
+function wrinkleValue(x: number, y: number, z: number, size: number, width: number, seed: number, profile: SurfaceTextureProfile) {
+  // Turned against the axes first: the noise's lattice runs along them, and on a box's flat side its ridges came out in
+  // straight runs and right angles, like a circuit board. Another seed: the same field further along, as grain's.
+  const [r0, r1, r2] = WRINKLE_TURN;
+  const px = (r0[0] * x + r0[1] * y + r0[2] * z) / size + 7919 * (seed - 1);
+  const py = (r1[0] * x + r1[1] * y + r1[2] * z) / size;
+  const pz = (r2[0] * x + r2[1] * y + r2[2] * z) / size;
+  const field = wrinkleField(px, py, pz);
+  const e = 0.05;
+  const slope = Math.hypot(wrinkleField(px + e, py, pz) - field, wrinkleField(px, py + e, pz) - field, wrinkleField(px, py, pz + e) - field) / e;
+  const distance = Math.abs(field - Math.round(field)) / Math.max(slope, WRINKLE_SLOPE);
+  return surfaceFalloff(distance / (0.5 * clamp(width, 0.02, 1)), profile);
+}
+
 /** Mirrored tiles: 0 to 1, then back to 0, and so on. */
 function mirrorTile(t: number) {
   const f = t - 2 * Math.floor(t / 2);
@@ -2761,7 +2814,7 @@ function beadValue(c: number, along: number, length: number, s: SurfaceTextureSe
  * rings, folded over one in rows), a border, or nothing (null: sharp).
  */
 function capEdgeMode(s: SurfaceTextureSettings, layout: SurfaceTextureLayout): "over" | "fold" | "bead" | null {
-  if (!layout.flatCaps || stuckOn(s) || s.pattern === "cracks" || s.pattern === "grain" || s.pattern === "wood" || s.pattern === "roof") return null;
+  if (!layout.flatCaps || stuckOn(s) || s.pattern === "cracks" || s.pattern === "grain" || s.pattern === "wrinkle" || s.pattern === "wood" || s.pattern === "roof") return null;
   const canRunOver = RING_PATTERNS.includes(s.pattern) && (!layout.outline || layout.outline.ringable);
   if (s.capEdge === "bead") return "bead";
   if (!canRunOver || s.capEdge === "sharp") return null;
@@ -3037,6 +3090,7 @@ export function surfaceTextureValueAt(x: number, y: number, z: number, nx: numbe
   if (s.pattern === "cracks") return layout.crack ? crackValue(layout.crack, x, y, z, nx, ny, nz, s.profile) : 0;
   // Grain is noise in space: no projection. So is wood, a piece cut from a trunk.
   if (s.pattern === "grain") return grain(x, y, z, s.spacing, s.seed);
+  if (s.pattern === "wrinkle") return wrinkleValue(x, y, z, s.spacing, s.width, s.seed, s.profile);
   if (s.pattern === "wood") return layout.wood ? woodValue(s.woodType, layout.wood, x, y, z, s.ringWidth, s.woodWobble, s.seed, [nx, ny, nz]) : 0;
   // A roof is laid up the slope of every face, whichever way it looks (see roofAt).
   if (s.pattern === "roof") return roofAt(x, y, z, nx, ny, nz, s, layout);
@@ -3826,7 +3880,7 @@ function wrapsOutline(s: SurfaceTextureSettings, outline: SurfaceOutline) {
   // Squares and triangles likewise: each side of a box holds them in its own plane, as set.
   // Half-timbering and stone walls too: posts on both sides of a box's corners, stones that end at them.
   if (s.pattern === "bricks" || s.pattern === "timber" || s.pattern === "stones" || tilePattern(s)) return !sidesAlongAxes(outline);
-  return !stuckOn(s) && !["cracks", "grain", "bark", "wood"].includes(s.pattern);
+  return !stuckOn(s) && !["cracks", "grain", "wrinkle", "bark", "wood"].includes(s.pattern);
 }
 
 /** Whether every side of an outline runs along one of the two axes across (within about 2 degrees). */
@@ -4002,7 +4056,7 @@ function stripesAreCut(s: SurfaceTextureSettings) {
  * weave and crossing bands, the bricks' bond, joint and courses (not how unevenly they lie: that only moves their faces).
  */
 function patternExtras(s: SurfaceTextureSettings, layout: SurfaceTextureLayout) {
-  if (s.pattern === "cells" || s.pattern === "grain" || s.pattern === "hammered") return [s.seed];
+  if (s.pattern === "cells" || s.pattern === "grain" || s.pattern === "wrinkle" || s.pattern === "hammered") return [s.seed];
   if (s.pattern === "topographic") return [s.seed, s.topoStyle];
   if (s.pattern === "bumps") return [s.bumpGrid];
   if (s.pattern === "carbon") return [s.carbonWeave, s.carbonCross];
@@ -4043,9 +4097,12 @@ function targetEdge(s: SurfaceTextureSettings) {
   // (see stoneCuts), finer, every grid triangle cost as many more there.
   // Hammered dents: their rims and the ridges between them run across the grid at every angle; at a third of a dent
   // across they ran over the grid's triangles in a zigzag that showed as teeth along every rim.
+  // Wrinkle paint: a ridge's foot is `width` of the noise's cell wide and runs across the grid at every angle: five points
+  // across it at medium detail, and no flanks refined after (see refineFlanks) - its ridges are flanks nearly everywhere,
+  // and refining them spent the budget before a round body was done, its ridges there coming out in blocks.
   // Topographic: a line is a share of the spacing wide and runs across the grid at every angle: about four points
   // across it at medium detail, or it ran over the grid's triangles in steps.
-  const size = s.pattern === "stones" ? s.spacing / 0.8 : s.pattern === "bricks" ? Math.min(s.spacing, s.brickHeight) : s.pattern === "bark" ? s.spacing / BARK_STARTS[s.barkType].detail : s.pattern === "wood" ? s.ringWidth : s.pattern === "grain" ? s.spacing / 2 : s.pattern === "knit" ? s.spacing / 2.2 : s.pattern === "rope" ? s.spacing / 1.5 : s.pattern === "weave" ? s.spacing / 2 : s.pattern === "hammered" ? s.spacing / 2.2 : s.pattern === "topographic" ? s.spacing * clamp(s.width, 0.15, 1) * 1.9 : s.pattern === "carbon" ? Math.min(s.spacing, s.carbonCross || s.spacing) * (s.projection === "cylinder" ? 2 : 0.5) : s.spacing;
+  const size = s.pattern === "stones" ? s.spacing / 0.8 : s.pattern === "bricks" ? Math.min(s.spacing, s.brickHeight) : s.pattern === "bark" ? s.spacing / BARK_STARTS[s.barkType].detail : s.pattern === "wood" ? s.ringWidth : s.pattern === "grain" ? s.spacing / 2 : s.pattern === "wrinkle" ? s.spacing * clamp(s.width, 0.15, 1) : s.pattern === "knit" ? s.spacing / 2.2 : s.pattern === "rope" ? s.spacing / 1.5 : s.pattern === "weave" ? s.spacing / 2 : s.pattern === "hammered" ? s.spacing / 2.2 : s.pattern === "topographic" ? s.spacing * clamp(s.width, 0.15, 1) * 1.9 : s.pattern === "carbon" ? Math.min(s.spacing, s.carbonCross || s.spacing) * (s.projection === "cylinder" ? 2 : 0.5) : s.spacing;
   return (size / steps) * narrow;
 }
 
@@ -8198,7 +8255,8 @@ export function createSurfaceTextureSession(positions: ArrayLike<number>) {
       mesh.limited = mesh.indices.length / 3 > maxTriangles;
     } else {
       // Honeycomb is cut along its joints afterwards and bumps get their flanks refined: they leave half the budget for that.
-      const budget = Math.floor(maxTriangles / 2);
+      // Wrinkle paint's flanks are not refined (see targetEdge): its even grid takes the whole budget.
+      const budget = s.pattern === "wrinkle" ? maxTriangles : Math.floor(maxTriangles / 2);
       // A flat top or bottom round the axis that is not cut: refined in the plane with flips (see refinePlanar), not
       // by halving the strips CAD gives it in.
       const capFree = caps && !straight ? Uint8Array.from(caps, (k) => (k === 255 ? 0 : 1)) : null;
@@ -8210,8 +8268,9 @@ export function createSurfaceTextureSession(positions: ArrayLike<number>) {
       // on the even one. Half-timbering's plaster grid and a stone wall's likewise: halved, a tower 100 mm across came out
       // in three times the triangles, which the beams' and stones' cuts then cut again. An image's too (Discussion #1347):
       // halved, a cylinder 50 mm across spent the budget on slivers and came out twice as coarse as asked, Fine no finer
-      // than Medium, and the picture's outlines in steps of that grid.
-      if ((s.pattern === "bark" || s.pattern === "timber" || s.pattern === "stones" || s.pattern === "image") && s.projection === "cylinder" && !layout.outline) start = cutStrips(start, s, layout, edge, smooth.faces);
+      // than Medium, and the picture's outlines in steps of that grid. Wrinkle paint too: halved, a cup 40 mm across spent
+      // the budget on slivers, and its ridges came out in blocks.
+      if ((s.pattern === "bark" || s.pattern === "timber" || s.pattern === "stones" || s.pattern === "image" || s.pattern === "wrinkle") && s.projection === "cylinder" && !layout.outline) start = cutStrips(start, s, layout, edge, smooth.faces);
       // Bricks, squares and the other patterns cut along their joints leave out triangles with a corner on the axis too,
       // and refine so coarsely that a pointed top stayed plain (see openTips).
       if (cellsAreCut(s)) start = openTips(start, s, layout, roundSkip);
@@ -8385,7 +8444,7 @@ export function createSurfaceTextureSession(positions: ArrayLike<number>) {
     if (s.pattern === "weave" && s.projection === "cylinder" && !mesh.limited) mesh = weaveCuts(mesh, s, layout, maxTriangles, smooth.faces);
     if (s.pattern === "carbon" && s.projection === "cylinder" && !mesh.limited) mesh = carbonCuts(mesh, s, layout, maxTriangles, smooth.faces);
     if (s.projection === "cylinder" && layout.outline?.corners.length && standsOut(s) && !mesh.limited) mesh = cornerCuts(mesh, s, layout, maxTriangles, smooth.faces);
-    if (!slice && !cracks && !stones && !stuckOn(s) && !mesh.limited && !cellSliced) mesh = refineFlanks(mesh, s, layout, edge / 2.5, maxTriangles, cutFaces);
+    if (!slice && !cracks && !stones && !stuckOn(s) && s.pattern !== "wrinkle" && !mesh.limited && !cellSliced) mesh = refineFlanks(mesh, s, layout, edge / 2.5, maxTriangles, cutFaces);
     // Bumps laid evenly: cut round their rims, after their flanks were refined. A rim cut first had its sides halved by
     // the refining, and a point between two corners of the rim lies inside the bump: it stood up, a tooth on the rim.
     if (sitesAreCut(s) && s.pattern === "bumps" && !mesh.limited) {

@@ -127,7 +127,7 @@ describe("the surface texture card in a shape's settings", () => {
     act(() => patternField(panel).click());
     const tiles = patternTiles(panel);
     expect(tiles.map((tile) => tile.textContent)).toEqual([
-      "Grooves", "Knurling", "Honeycomb", "Bumps", "Cells", "Hammered", "Topographic", "Bricks", "Siding", "Half-timbering", "Stone wall", "Roof", "Squares", "Triangles", "Knitting", "Rope", "Basket weave", "Bark", "Wood grain", "Carbon (twill)", "Grain", "Image", "Cracks (kintsugi)", "Text (stuck on)",
+      "Grooves", "Knurling", "Honeycomb", "Bumps", "Cells", "Hammered", "Wrinkle paint", "Topographic", "Bricks", "Siding", "Half-timbering", "Stone wall", "Roof", "Squares", "Triangles", "Knitting", "Rope", "Basket weave", "Bark", "Wood grain", "Carbon (twill)", "Grain", "Image", "Cracks (kintsugi)", "Text (stuck on)",
     ]);
     expect(tiles.map((tile) => tile.querySelector("img")?.getAttribute("src"))).toEqual(SURFACE_TEXTURE_PATTERNS.map((pattern) => `assets/editor/surface-patterns/${pattern}.png`));
     expect(tiles.filter((tile) => tile.getAttribute("aria-selected") === "true").map((tile) => tile.textContent)).toEqual(["Knurling"]);
@@ -344,6 +344,25 @@ describe("the surface texture card in a shape's settings", () => {
     expect(selectWith(panel, "round")?.value).toBe("round");
     await act(async () => button(panel, "Apply texture")!.click());
     expect(calls.applied[0]).toMatchObject({ pattern: "hammered", spacing: 5, depth: 0.5, width: 0.6, profile: "round", direction: "inward", seed: 7 });
+  });
+
+  it("lays wrinkle paint: raised soft ridges from the start, in space without a projection, their width and arrangement, and hands them to the editor (#2535)", async () => {
+    const { panel, calls } = mount(cylinder);
+    choosePattern(panel, "Wrinkle paint");
+    expect(patternField(panel).querySelector("img")?.getAttribute("src")).toBe("assets/editor/surface-patterns/wrinkle.png");
+    expect(rangeNamed(panel, "Wrinkle size")?.value).toBe("3.00");
+    expect(rangeNamed(panel, "Depth")?.value).toBe("0.40");
+    expect(rangeNamed(panel, "Arrangement")?.value).toBe("1");
+    expect(card(panel).textContent).toContain("Fine, winding ridges as wrinkle paint leaves them");
+    // It lies in space as grain does: no projection to choose, a word on why instead.
+    expect(selectWith(panel, "cylinder")).toBeFalsy();
+    expect(card(panel).textContent).toContain("Wrinkle paint lies in space like grain");
+    type(rangeNamed(panel, "Arrangement")!, "5");
+    act(() => button(panel, "More")!.click());
+    expect(rangeNamed(panel, "Ridge width (%)")?.value).toBe("40");
+    expect(selectWith(panel, "round")?.value).toBe("round");
+    await act(async () => button(panel, "Apply texture")!.click());
+    expect(calls.applied[0]).toMatchObject({ pattern: "wrinkle", spacing: 3, depth: 0.4, width: 0.4, profile: "round", direction: "outward", seed: 5 });
   });
 
   it("lays a map's contour lines or terraces: raised from the start, the kind with its depth, the arrangement, and hands them to the editor (#1892)", async () => {
