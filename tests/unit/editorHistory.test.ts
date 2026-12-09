@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { appendEditorHistorySnapshot, boundedEditorHistory, continuesKeyRun, KEY_RUN_GAP_MS, editorHistoryBranch, editorHistoryEntry, editorHistoryForExport, historyStateAt, hydrateEditorHistoryState, immutableResourceFingerprint, projectShapesFingerprint } from "@/lib/editorHistory";
+import { appendEditorHistorySnapshot, boundedEditorHistory, continuesKeyRun, KEY_RUN_GAP_MS, editorHistoryBranch, editorHistoryEntry, editorHistoryForExport, historyStateAt, hydrateEditorHistoryState, immutableResourceFingerprint, jumpEditorHistoryState, projectShapesFingerprint } from "@/lib/editorHistory";
 import type { WorkplaneShape } from "@/types/layerling";
 import { canonicalizeShape } from "@/lib/workplaneShapes";
 
@@ -312,6 +312,39 @@ describe("history view", () => {
     expect(limited.index).toBe(1);
 
     expect(editorHistoryBranch([], 0)).toEqual({ entries: [], index: 0 });
+  });
+
+  it("jumps back and forward without cutting the history list (Discussion #2555)", () => {
+    const entries = [0, 1, 2, 3, 4].map((step) => editorHistoryEntry([box({ x: step })], []));
+
+    // Jump back several steps: history list stays untouched so redo still reaches steps 2..4.
+    const back = jumpEditorHistoryState(entries, 4, 1);
+    expect(back.changed).toBe(true);
+    expect(back.direction).toBe(-1);
+    expect(back.index).toBe(1);
+    expect(back.entries).toBe(entries);
+    expect(back.entries).toHaveLength(5);
+    expect(historyStateAt(back.entries, back.index + 1)?.shapes[0].x).toBe(2);
+
+    // Jump forward into states that were undone: history list stays untouched so undo reaches 0..2.
+    const forward = jumpEditorHistoryState(back.entries, back.index, 3);
+    expect(forward.changed).toBe(true);
+    expect(forward.direction).toBe(1);
+    expect(forward.index).toBe(3);
+    expect(forward.entries).toBe(entries);
+    expect(historyStateAt(forward.entries, forward.index - 1)?.shapes[0].x).toBe(2);
+
+    // No-op when already at the requested state.
+    const same = jumpEditorHistoryState(entries, 3, 3);
+    expect(same.changed).toBe(false);
+    expect(same.direction).toBe(0);
+    expect(same.index).toBe(3);
+    expect(same.entries).toBe(entries);
+
+    // Out-of-range targets clamp to the bounds and empty history is a no-op.
+    expect(jumpEditorHistoryState(entries, 2, -5)).toEqual({ entries, index: 0, changed: true, direction: -1 });
+    expect(jumpEditorHistoryState(entries, 2, 99)).toEqual({ entries, index: 4, changed: true, direction: 1 });
+    expect(jumpEditorHistoryState([], 0, 0)).toEqual({ entries: [], index: 0, changed: false, direction: 0 });
   });
 });
 

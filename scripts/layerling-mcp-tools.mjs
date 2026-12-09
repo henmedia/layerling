@@ -2794,6 +2794,7 @@ export const tools = [
         ...editorTargetSchema.properties,
         open: { type: "boolean", description: "false closes the view; true (or an index) opens it." },
         index: { type: "number", description: "The state to show, 0 = oldest. Clamped to the existing states." },
+        apply: { type: "boolean", description: "true closes the view and makes `index` (or the shown state) the current design, like clicking \"Go to this state\" (keeps the full history so undo and redo still work)." },
         steps: { type: "boolean", description: "true adds `steps`: every state's index with the step that led to it, as a sentence, and what deleting it would free (`freesBytes`)." },
       },
     },

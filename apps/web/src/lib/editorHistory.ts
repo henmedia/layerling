@@ -393,6 +393,23 @@ export function editorHistoryBranch(
 }
 
 /**
+ * Jumps the current position of the history to `requestedIndex` without cutting
+ * the list: steps jumped over stay for Redo (after jumping back) or Undo (after
+ * jumping forward). Returns `changed: false` when already at that state or empty.
+ */
+export function jumpEditorHistoryState(
+  entries: EditorHistoryEntry[],
+  currentIndex: number,
+  requestedIndex: number,
+): EditorHistoryState & { changed: boolean; direction: -1 | 0 | 1 } {
+  if (entries.length === 0) return { entries, index: 0, changed: false, direction: 0 };
+  const from = Math.min(Math.max(0, Math.round(currentIndex)), entries.length - 1);
+  const to = Math.min(Math.max(0, Math.round(requestedIndex)), entries.length - 1);
+  if (to === from) return { entries, index: from, changed: false, direction: 0 };
+  return { entries, index: to, changed: true, direction: to < from ? -1 : 1 };
+}
+
+/**
  * Die Arbeitsebene des Standes, auf den ein Verlauf gerade zeigt.
  */
 export function workplaneForHistoryIndex(

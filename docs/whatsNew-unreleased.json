@@ -1,6 +1,26 @@
 [
   {
     "topic": {
+      "en": "History view",
+      "de": "Verlaufsansicht",
+      "ar": "عرض السجل"
+    },
+    "title": {
+      "en": "History view: go straight to any state",
+      "de": "Verlaufsansicht: direkt zu einem Stand springen",
+      "ar": "عرض السجل: الانتقال مباشرةً إلى أي حالة"
+    },
+    "body": {
+      "en": "The History view bar now has a \"Go to this state\" button. Pick an earlier (or undone) step with the slider or the step list and click it to close the view and make that state the current design at once, just as if you had pressed Undo or Redo the right number of times. The history list is kept intact, so Redo and Undo still reach every step you jumped over.",
+      "de": "Die Leiste der Verlaufsansicht hat jetzt die Schaltfläche „Zu diesem Stand springen“. Wähle mit dem Schieber oder der Schrittliste einen früheren (oder rückgängig gemachten) Schritt und klicke darauf, um die Ansicht zu schließen und diesen Stand auf einen Schlag zum aktuellen Entwurf zu machen – genau als hättest du entsprechend oft Rückgängig oder Wiederherstellen gedrückt. Der Verlauf bleibt dabei vollständig erhalten, sodass Wiederherstellen und Rückgängig weiterhin jeden übersprungenen Schritt erreichen.",
+      "ar": "تضم شريط عرض السجل الآن زر «الانتقال إلى هذه الحالة». اختر خطوة سابقة (أو مُتراجَعًا عنها) عبر شريط التمرير أو قائمة الخطوات واضغط على الزر لإغلاق العرض وجعل تلك الحالة التصميم الحالي دفعة واحدة، تمامًا كما لو ضغطت على التراجع أو الإعادة بالعدد المناسب من المرات. يبقى السجل كاملًا دون اقتطاع، بحيث تظل الإعادة والتراجع تصلان إلى كل خطوة تم تجاوزها."
+    },
+    "guide": {
+      "section": "historyView"
+    }
+  },
+  {
+    "topic": {
       "en": "Gridfinity",
       "de": "Gridfinity",
       "ar": "Gridfinity"

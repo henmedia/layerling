@@ -1,6 +1,6 @@
 "use client";
 
-import { ArchiveRestore, ChevronLeft, ChevronRight, CornerLeftUp, Download, FilePlus2, FolderOpen, ListOrdered, LoaderCircle, Pause, Play, Trash2, X } from "lucide-react";
+import { ArchiveRestore, ChevronLeft, ChevronRight, CornerLeftUp, Download, FilePlus2, FolderOpen, ListOrdered, LoaderCircle, Pause, Play, RotateCcw, Trash2, X } from "lucide-react";
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { GuideHelpLink } from "@/components/GuideHelpLink";
 import { pressedKey } from "@/lib/keyPressed";
@@ -75,6 +75,7 @@ export function HistoryViewOverlay({
   onOpenGroup,
   onBackOut,
   onIndexChange,
+  onGoToState,
   onExport,
   onCreateProject,
   onDeleteHistory,
@@ -112,6 +113,8 @@ export function HistoryViewOverlay({
   /** Closes the innermost open group again. */
   onBackOut: () => void;
   onIndexChange: (index: number) => void;
+  /** Closes the view and makes the shown state the current design, keeping the history list intact. */
+  onGoToState: () => void;
   onExport: () => void;
   onCreateProject: () => void;
   /** Wirft den ganzen Verlauf weg; der Entwurf behaelt seinen jetzigen Stand (#246). */
@@ -507,6 +510,18 @@ export function HistoryViewOverlay({
         <button type="button" className="secondary" onClick={onExport}>
           <Download size={16} aria-hidden="true" />
           {t("historyView.export")}
+        </button>
+        <button
+          type="button"
+          className="secondary"
+          disabled={distance === 0}
+          aria-label={t("historyView.goTo")}
+          title={distance === 0 ? t("historyView.goToCurrent") : t("historyView.goToHint")}
+          data-testid="history-view-go-to"
+          onClick={onGoToState}
+        >
+          <RotateCcw size={16} aria-hidden="true" />
+          {t("historyView.goTo")}
         </button>
         <button type="button" className="primary" disabled={creating || !canCreateProject} title={canCreateProject ? undefined : t("status.historyProjectUnavailable")} onClick={onCreateProject}>
           {creating ? <LoaderCircle size={16} className="history-view-spinner" aria-hidden="true" /> : <FilePlus2 size={16} aria-hidden="true" />}

@@ -232,7 +232,7 @@ import { HISTORY_PAGE_STEPS } from "@/lib/historyStepping";
 import { historyViewMcpCommand } from "./workplane/historyViewMcp";
 import { attachmentsFingerprint } from "@/lib/projectAttachments";
 import { ATTACHMENT_MCP_READ_ACTIONS, attachmentMcpCommand, attachmentMcpList } from "@/lib/projectAttachmentsMcp";
-import { appendEditorHistorySnapshot, boundedEditorHistoryState, canonicalShapeList, continuesKeyRun, type KeyRun, editorHistoryBranch, editorHistoryEntry, editorHistoryForExport, historyEntryShapes, historyPlateChange, historyStateAt, historyWithPlateChangesFolded, historyWithUnfinishedState, hydrateEditorHistoryState, notesForHistoryIndex, platesAcrossHistory, projectSceneFingerprint, projectShapesFingerprint, withHistoryPlateChange, workplaneForHistoryIndex, type EditorHistoryEntry, type EditorHistoryState, type HistoryPlateChange } from "@/lib/editorHistory";
+import { appendEditorHistorySnapshot, boundedEditorHistoryState, canonicalShapeList, continuesKeyRun, type KeyRun, editorHistoryBranch, editorHistoryEntry, editorHistoryForExport, historyEntryShapes, historyPlateChange, historyStateAt, historyWithPlateChangesFolded, historyWithUnfinishedState, hydrateEditorHistoryState, jumpEditorHistoryState, notesForHistoryIndex, platesAcrossHistory, projectSceneFingerprint, projectShapesFingerprint, withHistoryPlateChange, workplaneForHistoryIndex, type EditorHistoryEntry, type EditorHistoryState, type HistoryPlateChange } from "@/lib/editorHistory";
 import { deleteHistoryEntries, formatHistoryBytes, historyFreedBytes, historyIndexAfterDelete, historyStepSizes, largeHistoryNotice } from "@/lib/historyStepSizes";
 import { snapShapeFootprintToVisibleGrid, visibleGridStep } from "@/lib/gridSnap";
 import { composedShapeRotation, geometryRotationDegreesForShortcut, geometryRotationDelta, rotatedGeometryShapePatch } from "@/lib/geometryRotation";
@@ -8593,6 +8593,35 @@ export function LayerlingEditor({
     return () => document.removeEventListener("paste", handlePaste);
   }, []);
 
+  /**
+   * Moves the live design to `targetIndex` in the history without cutting the list:
+   * restores bodies, selection, open groups, notes, workplane, elevation, build plates
+   * and syncs the saved project. Used by Undo, Redo and "Go to this state".
+   */
+  const applyHistoryIndex = useCallback((currentHistory: EditorHistoryEntry[], currentIndex: number, targetIndex: number) => {
+    const resolved = historyStateAt(currentHistory, targetIndex);
+    if (!resolved) return null;
+    // A workplane that comes back or goes away is a step of its own - say so (#246).
+    const workplaneChanged = placementWorkplaneFingerprint(resolved.placementWorkplane) !== placementWorkplaneFingerprint(placementWorkplaneRef.current);
+    historyIndexRef.current = resolved.index;
+    shapesRef.current = resolved.shapes;
+    selectedIdsRef.current = resolved.selectedIds;
+    notesRef.current = resolved.notes;
+    placementWorkplaneRef.current = resolved.placementWorkplane;
+    placementElevationRef.current = resolved.placementElevation;
+    setHistoryIndex(resolved.index);
+    setShapes(resolved.shapes);
+    setOpenGroupLevels(openGroupHistoryRef.current.get(resolved.entry.fingerprint) ?? []);
+    setNotes(resolved.notes);
+    setSelectedIds(resolved.selectedIds);
+    setPlacementWorkplane(resolved.placementWorkplane);
+    setPlacementElevation(resolved.placementElevation);
+    restoreHistoryPlates(currentHistory, currentIndex, resolved.index);
+    // Forced: a step that only took back a note or the workplane leaves the shapes as they were, and would not be saved.
+    syncProjectShapes(resolved.shapes, true);
+    return { resolved, workplaneChanged };
+  }, [restoreHistoryPlates, setOpenGroupLevels, syncProjectShapes]);
+
   const undo = useCallback(() => {
     if (projectInteractionActiveRef.current) {
       setNotice(t("status.finishBeforeUndo"));
@@ -8606,40 +8635,14 @@ export function LayerlingEditor({
       return;
     }
     const nextIndex = currentIndex - 1;
-    const entry = currentHistory[nextIndex];
-    const undoneStep = modifierCancelled ? null : describeHistoryStep(entry, currentHistory[currentIndex], openGroupCount);
-    const nextShapes = historyEntryShapes(entry).map(canonicalizeShape);
-    const nextSelection = (entry?.selectedIds ?? []).filter((id) => nextShapes.some((shape) => shape.id === id));
-    const nextNotes = normalizeNotes(entry?.notes);
-    const nextWorkplane = normalizePlacementWorkplane(entry?.placementWorkplane);
-    // A workplane that comes back or goes away is a step of its own - say so (#246).
-    const workplaneChanged = placementWorkplaneFingerprint(nextWorkplane) !== placementWorkplaneFingerprint(placementWorkplaneRef.current);
-    const nextElevation = Math.abs(nextWorkplane.normal.x) < 1e-6
-      && Math.abs(nextWorkplane.normal.y - 1) < 1e-6
-      && Math.abs(nextWorkplane.normal.z) < 1e-6
-      ? nextWorkplane.origin.y
-      : 0;
-    historyIndexRef.current = nextIndex;
-    shapesRef.current = nextShapes;
-    selectedIdsRef.current = nextSelection;
-    notesRef.current = nextNotes;
-    placementWorkplaneRef.current = nextWorkplane;
-    placementElevationRef.current = nextElevation;
-    setHistoryIndex(nextIndex);
-    setShapes(nextShapes);
-    setOpenGroupLevels((entry && openGroupHistoryRef.current.get(entry.fingerprint)) ?? []);
-    setNotes(nextNotes);
-    setSelectedIds(nextSelection);
-    setPlacementWorkplane(nextWorkplane);
-    setPlacementElevation(nextElevation);
-    restoreHistoryPlates(currentHistory, currentIndex, nextIndex);
-    // Forced: a step that only took back a note or the workplane leaves the shapes as they were, and would not be saved.
-    syncProjectShapes(nextShapes, true);
+    const undoneStep = modifierCancelled ? null : describeHistoryStep(currentHistory[nextIndex], currentHistory[currentIndex], openGroupCount);
+    const applied = applyHistoryIndex(currentHistory, currentIndex, nextIndex);
+    if (!applied) return;
     setNotice(modifierCancelled
       ? t("status.edgeCancelledUndo")
-      : workplaneChanged ? t(placementWorkplaneIsBase(nextWorkplane) ? "status.undoWorkplaneBase" : "status.undoWorkplaneFace")
+      : applied.workplaneChanged ? t(placementWorkplaneIsBase(applied.resolved.placementWorkplane) ? "status.undoWorkplaneBase" : "status.undoWorkplaneFace")
         : undoneStep ? t("status.undoneStep", { step: historyStepText(undoneStep, workspaceSettingsRef.current.accuracy) }) : t("status.undo"));
-  }, [invalidateCadModifierSession, openGroupCount, restoreHistoryPlates, setOpenGroupLevels, syncProjectShapes]);
+  }, [applyHistoryIndex, invalidateCadModifierSession, openGroupCount]);
 
   const redo = useCallback(() => {
     if (projectInteractionActiveRef.current) {
@@ -8654,40 +8657,35 @@ export function LayerlingEditor({
     }
     const modifierCancelled = invalidateCadModifierSession();
     const nextIndex = currentIndex + 1;
-    const entry = currentHistory[nextIndex];
-    const redoneStep = modifierCancelled ? null : describeHistoryStep(currentHistory[currentIndex], entry, openGroupCount);
-    const nextShapes = historyEntryShapes(entry).map(canonicalizeShape);
-    const nextSelection = (entry?.selectedIds ?? []).filter((id) => nextShapes.some((shape) => shape.id === id));
-    const nextNotes = normalizeNotes(entry?.notes);
-    const nextWorkplane = normalizePlacementWorkplane(entry?.placementWorkplane);
-    // A workplane that comes back or goes away is a step of its own - say so (#246).
-    const workplaneChanged = placementWorkplaneFingerprint(nextWorkplane) !== placementWorkplaneFingerprint(placementWorkplaneRef.current);
-    const nextElevation = Math.abs(nextWorkplane.normal.x) < 1e-6
-      && Math.abs(nextWorkplane.normal.y - 1) < 1e-6
-      && Math.abs(nextWorkplane.normal.z) < 1e-6
-      ? nextWorkplane.origin.y
-      : 0;
-    historyIndexRef.current = nextIndex;
-    shapesRef.current = nextShapes;
-    selectedIdsRef.current = nextSelection;
-    notesRef.current = nextNotes;
-    placementWorkplaneRef.current = nextWorkplane;
-    placementElevationRef.current = nextElevation;
-    setHistoryIndex(nextIndex);
-    setShapes(nextShapes);
-    setOpenGroupLevels((entry && openGroupHistoryRef.current.get(entry.fingerprint)) ?? []);
-    setNotes(nextNotes);
-    setSelectedIds(nextSelection);
-    setPlacementWorkplane(nextWorkplane);
-    setPlacementElevation(nextElevation);
-    restoreHistoryPlates(currentHistory, currentIndex, nextIndex);
-    // Forced: a step that only took back a note or the workplane leaves the shapes as they were, and would not be saved.
-    syncProjectShapes(nextShapes, true);
+    const redoneStep = modifierCancelled ? null : describeHistoryStep(currentHistory[currentIndex], currentHistory[nextIndex], openGroupCount);
+    const applied = applyHistoryIndex(currentHistory, currentIndex, nextIndex);
+    if (!applied) return;
     setNotice(modifierCancelled
       ? t("status.edgeCancelledRedo")
-      : workplaneChanged ? t(placementWorkplaneIsBase(nextWorkplane) ? "status.redoWorkplaneBase" : "status.redoWorkplaneFace")
+      : applied.workplaneChanged ? t(placementWorkplaneIsBase(applied.resolved.placementWorkplane) ? "status.redoWorkplaneBase" : "status.redoWorkplaneFace")
         : redoneStep ? t("status.redoneStep", { step: historyStepText(redoneStep, workspaceSettingsRef.current.accuracy) }) : t("status.redo"));
-  }, [invalidateCadModifierSession, openGroupCount, restoreHistoryPlates, setOpenGroupLevels, syncProjectShapes]);
+  }, [applyHistoryIndex, invalidateCadModifierSession, openGroupCount]);
+
+  const goToHistoryState = useCallback((requestedIndex: number) => {
+    if (projectInteractionActiveRef.current) {
+      setNotice(t("status.finishBeforeHistory"));
+      return false;
+    }
+    const currentHistory = historyRef.current;
+    const currentIndex = historyIndexRef.current;
+    const jump = jumpEditorHistoryState(currentHistory, currentIndex, requestedIndex);
+    if (!jump.changed) return false;
+    invalidateCadModifierSession();
+    setHistoryViewIndex(null);
+    setTopPanel(null);
+    historyViewStateRef.current = null;
+    const targetStep = describeHistoryStep(currentHistory[jump.index - 1], currentHistory[jump.index], openGroupCount);
+    const applied = applyHistoryIndex(currentHistory, currentIndex, jump.index);
+    if (!applied) return false;
+    const step = historyStepText(targetStep, workspaceSettingsRef.current.accuracy);
+    setNotice(t(jump.direction < 0 ? "status.wentBackToStep" : "status.wentForwardToStep", { step }));
+    return true;
+  }, [applyHistoryIndex, invalidateCadModifierSession, openGroupCount]);
 
   /**
    * Der Verlaufsblick oeffnet beim aktuellen Stand; von dort fuehrt der Schieber
@@ -18215,6 +18213,7 @@ export function LayerlingEditor({
         openView: openHistoryView,
         closeView: closeHistoryView,
         showState: setHistoryViewIndex,
+        goToState: goToHistoryState,
         busy: () => projectInteractionActiveRef.current,
         clearHistory,
         deleteSteps: deleteHistorySteps,
@@ -26381,6 +26380,7 @@ export function LayerlingEditor({
           onOpenGroup={historyView.openPickedGroup}
           onBackOut={historyView.backOut}
           onIndexChange={(index) => setHistoryViewIndex(Math.min(Math.max(0, index), Math.max(0, history.length - 1)))}
+          onGoToState={() => goToHistoryState(historyViewState.index)}
           onExport={() => setTopPanel((current) => (current === "export" ? null : "export"))}
           onCreateProject={() => void createProjectFromHistoryState()}
           onDeleteHistory={clearHistory}
