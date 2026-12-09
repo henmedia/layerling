@@ -5,7 +5,7 @@ import { normalizeFlushLayer } from "@/lib/flushLayers";
 import { customFontEntry, registerCustomFont } from "@/lib/textFonts";
 import { Inflate, inflate, inflateSync, strFromU8, strToU8 } from "fflate";
 import { boundedProjectZip, forgetDeflatedProjectEntries, type LazyZipFile } from "@/lib/boundedProjectZip";
-import { editorHistoryEntry, forgetStringSignatures, hydrateEditorHistoryState, normalizeHistoryPlateChange, withHistoryPlateChange, type EditorHistoryEntry, type HistoryPlateChange } from "@/lib/editorHistory";
+import { editorHistoryEntry, forgetStringSignatures, hydrateEditorHistoryState, normalizeHistoryPlateChange, onHistoryMeshAdoption, withHistoryPlateChange, type EditorHistoryEntry, type HistoryPlateChange } from "@/lib/editorHistory";
 import { normalizePlacementWorkplane, placementWorkplaneIsBase, type PlacementWorkplane } from "@/lib/placementWorkplane";
 import { normalizeProjectAsset, sha256Hex } from "@/lib/projectAssets";
 import { canonicalizeShape } from "@/lib/workplaneShapes";
@@ -696,6 +696,30 @@ function encodedAssetPayload(resource: object, encode: () => Uint8Array, lazy = 
   });
   return pending;
 }
+
+/**
+ * A large mesh that an old history step keeps smaller is a new object there (historyMeshRelief.ts), and so is the
+ * plain mesh made of it again on Undo. Their numbers are bit for bit those of the mesh, so its encoded payload holds
+ * for them: without this the first save after each change unpacked the whole mesh again, encoded and hashed it
+ * (a save with a 300,000-triangle mesh took 133–148 ms instead of 4–7 ms, measured in Node). Only the hash and size are taken over; the file itself is encoded from
+ * the new object when the save writes it, so the old mesh is not held here.
+ */
+function adoptEncodedMeshPayload(from: object, to: object) {
+  if (encodedAssetPayloads.has(to)) return;
+  const known = encodedAssetPayloads.get(from);
+  if (!known) return;
+  const mesh = to as NonNullable<WorkplaneShape["importedMesh"]>;
+  const pending = known.then(({ bytes, sha256 }): EncodedAssetPayload => ({
+    sha256,
+    bytes: { byteLength: bytes.byteLength, read: () => encodeMeshCache(mesh) },
+  }));
+  encodedAssetPayloads.set(to, pending);
+  pending.catch(() => {
+    if (encodedAssetPayloads.get(to) === pending) encodedAssetPayloads.delete(to);
+  });
+}
+
+onHistoryMeshAdoption(adoptEncodedMeshPayload);
 
 // The exact-CAD text of a body (its B-rep) is a string, which a WeakMap cannot
 // key, yet every undo state of an unchanged body carries the very same string.
@@ -1806,6 +1830,17 @@ function validateShapeDefinition(definition: Record<string, unknown>, label: str
   // The folder of the object list it lies in (lib/listFolders).
   if (definition.listFolder !== undefined && typeof definition.listFolder !== "string") throw new Error(`${label}.listFolder must be a name`);
   if (definition.supportRibFor !== undefined && typeof definition.supportRibFor !== "string") throw new Error(`${label}.supportRibFor must be an id`);
+  // The other links to one body the editor writes as an id (a vase part, a texture fill, a bin's key, clip and swap label).
+  for (const field of ["vasePartOf", "surfaceFillOf", "gridfinityKeyOf", "gridfinityClipOf", "gridfinityLabelOf"] as const) {
+    if (definition[field] !== undefined && typeof definition[field] !== "string") throw new Error(`${label}.${field} must be an id`);
+  }
+  // A Rounded box's own corner radii (Discussion #1470), also on a box frame made of one.
+  if (definition.cornerFillets !== undefined) {
+    const corners = definition.cornerFillets;
+    if (!Array.isArray(corners) || corners.length !== 4 || !corners.every((radius) => typeof radius === "number" && Number.isFinite(radius) && radius >= 0 && radius <= 1e6)) {
+      throw new Error(`${label}.cornerFillets must be four radii`);
+    }
+  }
   // A mold part's master, group and settings (lib/moldTool).
   if (definition.moldOf !== undefined) {
     const mold = objectRecord(definition.moldOf, `${label}.moldOf`);

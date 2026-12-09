@@ -215,6 +215,7 @@ import {
   DEFAULT_ROUNDED_BOX_TOP_BOTTOM_FILLET,
   DEFAULT_ROUNDED_BOX_QUALITY,
   normalizeCornerFillet,
+  normalizeCornerFillets,
   normalizeEndFillets,
   normalizeRoundedBoxQuality,
 } from "@/lib/roundedBoxGeometry";
@@ -2095,6 +2096,8 @@ export function makeShapeFromAsset(
       : asset.kind === "port" ? normalizePortCorner(customization.cornerFillet, width, height, customization.portProfile)
         // A polygon's rounded corners (roundedPolygonGeometry.ts); left out while they are sharp.
         : asset.kind === "polygon" && (customization.cornerFillet ?? 0) > 0 ? normalizePolygonCornerRadius(customization.cornerFillet, width, depth, customization.sides ?? 6, Boolean(customization.polygonFlat)) : undefined,
+    // A Rounded box's own corner radii saved with the defaults (Discussion #1470), each fitted to the new box.
+    cornerFillets: asset.kind === "roundedBox" ? normalizeCornerFillets(customization.cornerFillets, Math.min(width, depth) / 2) : undefined,
     // A polygon with a flat side in front (Discussion #1787); left out when off, as the editor leaves it.
     polygonFlat: asset.kind === "polygon" && customization.polygonFlat ? true : undefined,
     polygonRoof: asset.kind === "polygon" && customization.polygonRoof ? true : undefined,

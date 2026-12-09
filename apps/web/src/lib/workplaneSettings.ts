@@ -456,6 +456,13 @@ function optionalShapeNumber(value: unknown, fallback: number | undefined, min: 
   return integer ? Math.round(normalized) : normalized;
 }
 
+/** Four corner radii of a Rounded box, each a finite number clamped to 0 … half the largest size; anything else is none. */
+function shapeCornerFillets(value: unknown): [number, number, number, number] | undefined {
+  if (!Array.isArray(value) || value.length !== 4) return undefined;
+  if (!value.every((radius) => typeof radius === "number" && Number.isFinite(radius))) return undefined;
+  return value.map((radius: number) => Math.min(MAX_CUSTOM_SHAPE_DIMENSION / 2, Math.max(0, radius))) as [number, number, number, number];
+}
+
 function optionalShapeText(value: unknown, fallback: string | undefined, maxLength: number) {
   if (value === undefined) return fallback;
   if (typeof value !== "string") return fallback;
@@ -831,6 +838,8 @@ export function normalizeShapeCustomizations(value: unknown, fallback: ShapeCust
       entry.cornerFillet = optionalShapeNumber(source.cornerFillet, fallbackEntry?.cornerFillet, 0, MAX_CUSTOM_SHAPE_DIMENSION / 2);
       entry.topBottomFillet = optionalShapeNumber(source.topBottomFillet, fallbackEntry?.topBottomFillet, 0, MAX_CUSTOM_SHAPE_DIMENSION / 2);
       entry.bottomFillet = optionalShapeNumber(source.bottomFillet, fallbackEntry?.bottomFillet, 0, MAX_CUSTOM_SHAPE_DIMENSION / 2);
+      // Own radii for the four corners (Discussion #1470); "Save as default" dropped them here.
+      entry.cornerFillets = source.cornerFillets === undefined ? fallbackEntry?.cornerFillets : shapeCornerFillets(source.cornerFillets) ?? fallbackEntry?.cornerFillets;
       entry.roundedBoxQuality = optionalShapeNumber(source.roundedBoxQuality, fallbackEntry?.roundedBoxQuality, 1, 32, true);
     }
     if (kind === "bentTube") {

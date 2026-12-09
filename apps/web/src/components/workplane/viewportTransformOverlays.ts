@@ -507,7 +507,9 @@ export function syncTransformOverlay(
     if (!cornerShape) return [];
     const largest = Math.min(dotFrame.max.x - dotFrame.min.x, dotFrame.max.z - dotFrame.min.z) / 2;
     // With flat top and bottom a Rounded box may give each corner its own radius: then every corner has a dot.
-    const flat = (cornerShape.topBottomFillet ?? 0) <= 1e-4;
+    // Flat at both ends, as the inspector asks (round 35): a round bottom with a flat top keeps the one corner radius.
+    const [topEnd, bottomEnd] = normalizeEndFillets(cornerShape.topBottomFillet ?? DEFAULT_ROUNDED_BOX_TOP_BOTTOM_FILLET, cornerShape.bottomFillet, cornerShape.height);
+    const flat = topEnd <= 1e-4 && bottomEnd <= 1e-4;
     const own = flat ? normalizeCornerFillets(cornerShape.cornerFillets, largest) : undefined;
     const corners = own
       ? own.map((radius, index) => ({ key: `corner-radius-${index}`, radius, sx: CORNER_SIGNS[index].sx, sz: CORNER_SIGNS[index].sz }))

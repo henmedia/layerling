@@ -521,6 +521,7 @@ import { useLanguage } from "@/lib/useLanguage";
 import { type GroupHoleChange, groupRoundHoles, holeCircles } from "@/lib/groupHoles";
 import { FOCUS_BAR_ROOM, focusBarOverPanels } from "@/lib/focusMode";
 import { useMovablePanel, type MovablePanelOptions } from "@/lib/useMovablePanel";
+import { useModalDialog } from "@/lib/useModalDialog";
 import { boundsForShapes, meshAabb } from "@/lib/editorMeshCore";
 import { undersideOffset } from "@/lib/positionUnderside";
 import { MAX_BUILD_PLATES, plateOffsetOfShape, plateOffsetZOfShape } from "@/lib/buildPlates";
@@ -2657,8 +2658,9 @@ function getShapePropertiesWithAppLimits(shape: WorkplaneShape, onUpdate: ShapeI
           onChange: (value) => onUpdate({ topBottomFillet: normalizeTopBottomFillet(value, shape.height / 2) }),
         }];
 
-    // Own radii for each corner: with flat ends only (rounded ends round every corner alike).
-    const flatEnds = topBottomFillet <= 1e-4;
+    // Own radii for each corner: with flat ends only (rounded ends round every corner alike). Both ends count, as in
+    // the display and the exact body: a bottom of its own rounded while the top is flat ignores the own radii.
+    const flatEnds = topFillet <= 1e-4 && bottomFillet <= 1e-4;
     const ownCorners = flatEnds ? normalizeCornerFillets(shape.cornerFillets, Math.min(width, depth) / 2) : undefined;
     const sharedRadius = normalizeCornerFillet(cornerFillet, Math.min(width, depth) / 2);
     const cornerRows: ShapePropertyConfig[] = ownCorners
@@ -9292,6 +9294,57 @@ function LayerRows({ layers, firstLabel, inlayDepth, workspace, disabled, onChan
  * them and does not ask. `guard` runs a change now or holds it for the question; Cancel drops it
  * and `resetKey` puts the card's fields back to the tag as it stands.
  */
+/**
+ * The question whether to go on although the tag's layers are counted in print layers. A window that can be moved
+ * aside (it sat right over the tag in the view) and holds Tab and Escape while it is open: after a click on the dimmed
+ * page round it, Escape no longer reached it and cleared the selection behind it (Antigravity round 35). Mounted only
+ * while the question is open.
+ */
+function LayerStepsQuestion({ onCancel, onContinue }: { onCancel: () => void; onContinue: () => void }) {
+  const movable = useMovablePanel<HTMLDivElement>("layerling.inspector.layerStepsQuestionPosition");
+  const dialogRef = useRef<HTMLElement>(null);
+  useModalDialog(dialogRef, { onEscape: onCancel, focusOnOpen: movable.panelRef, ownEscapeInside: true });
+  return (
+    <section
+      ref={dialogRef}
+      className="dashboard-confirm-overlay"
+      role="alertdialog"
+      aria-modal="true"
+      aria-labelledby="tag-steps-title"
+      onKeyDown={(event) => {
+        // No key reaches the editor behind the question.
+        event.stopPropagation();
+        if (event.key !== "Escape") return;
+        event.preventDefault();
+        onCancel();
+      }}
+    >
+      <div
+        ref={movable.panelRef}
+        className={`dashboard-confirm-dialog ${movable.moved ? "floating" : ""} ${movable.dragging ? "moving" : ""}`}
+        style={movable.style}
+        tabIndex={-1}
+      >
+        <header className="movable" title={t("panel.moveHint")} {...movable.handleProps}>
+          <strong id="tag-steps-title">{t("nameTag.layerStepsTitle")}</strong>
+          <button type="button" aria-label={t("confirm.cancel")} onClick={onCancel}>
+            <X size={18} />
+          </button>
+        </header>
+        <p>{t("nameTag.layerStepsAsk")}</p>
+        <div className="dashboard-confirm-actions">
+          <button className="dashboard-confirm-cancel" type="button" autoFocus data-testid="tag-steps-cancel" onClick={onCancel}>
+            {t("confirm.cancel")}
+          </button>
+          <button className="dashboard-confirm-delete" type="button" data-testid="tag-steps-continue" onClick={onContinue}>
+            {t("nameTag.layerStepsContinue")}
+          </button>
+        </div>
+      </div>
+    </section>
+  );
+}
+
 function useLayerStepsGuard(layerSteps: boolean) {
   const [pending, setPending] = useState<(() => void) | null>(null);
   const [resetKey, setResetKey] = useState(0);
@@ -9304,37 +9357,7 @@ function useLayerStepsGuard(layerSteps: boolean) {
     setResetKey((key) => key + 1);
   };
   const dialog = pending ? (
-    <section
-      className="dashboard-confirm-overlay"
-      role="alertdialog"
-      aria-modal="true"
-      aria-labelledby="tag-steps-title"
-      onKeyDown={(event) => {
-        // No key reaches the editor behind the question.
-        event.stopPropagation();
-        if (event.key !== "Escape") return;
-        event.preventDefault();
-        cancel();
-      }}
-    >
-      <div className="dashboard-confirm-dialog">
-        <header>
-          <strong id="tag-steps-title">{t("nameTag.layerStepsTitle")}</strong>
-          <button type="button" aria-label={t("confirm.cancel")} onClick={cancel}>
-            <X size={18} />
-          </button>
-        </header>
-        <p>{t("nameTag.layerStepsAsk")}</p>
-        <div className="dashboard-confirm-actions">
-          <button className="dashboard-confirm-cancel" type="button" autoFocus data-testid="tag-steps-cancel" onClick={cancel}>
-            {t("confirm.cancel")}
-          </button>
-          <button className="dashboard-confirm-delete" type="button" data-testid="tag-steps-continue" onClick={() => { const run = pending; setPending(null); run(); }}>
-            {t("nameTag.layerStepsContinue")}
-          </button>
-        </div>
-      </div>
-    </section>
+    <LayerStepsQuestion onCancel={cancel} onContinue={() => { const run = pending; setPending(null); run(); }} />
   ) : null;
   return { guard, dialog, held: Boolean(pending), resetKey };
 }
