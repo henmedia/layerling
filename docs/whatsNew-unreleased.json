@@ -41,6 +41,26 @@
   },
   {
     "topic": {
+      "en": "Edges",
+      "de": "Kanten",
+      "ar": "الحواف"
+    },
+    "title": {
+      "en": "Offset body: turn the original into the hole and keep the offset copy solid",
+      "de": "Körper versetzen: Original wird zum Loch, die versetzte Kopie bleibt massiv",
+      "ar": "إزاحة الجسم: تحويل الأصل إلى ثقب وإبقاء النسخة المُزاحة مصمتة"
+    },
+    "body": {
+      "en": "With \"Keep the original\" ticked in the Offset body window, you can now choose between \"Added body is a hole\" (as before) and \"Added body is solid, the original becomes the hole\". When you design a cutout first — such as the body of a calculator or a tool — growing it in solid mode turns the original into a hole and adds the outer body around it in one step, ready to cut out or group afterwards.",
+      "de": "Ist im Fenster „Körper versetzen“ die Option „Original behalten“ angehakt, kannst du jetzt zwischen „Neuer Körper ist ein Loch“ (wie bisher) und „Neuer Körper ist massiv, das Original wird zum Loch“ wählen. Entwirfst du zuerst den Ausschnitt – etwa die Form eines Taschenrechners oder Werkzeugs –, macht das Vergrößern im Massiv-Modus das Original zum Loch und legt den äußeren Körper in einem Schritt darum, bereit zum Ausschneiden oder Gruppieren.",
+      "ar": "عند تفعيل «الاحتفاظ بالأصل» في نافذة إزاحة الجسم، يمكنك الآن الاختيار بين «الجسم المُضاف يكون ثقبًا» (كما كان سابقًا) و«الجسم المُضاف مصمت والأصل يصبح ثقبًا». عندما تصمّم التجويف أولًا — مثل شكل آلة حاسبة أو أداة — فإن تكبيره في الوضع المصمت يحوّل الأصل إلى ثقب ويضيف الجسم الخارجي حوله في خطوة واحدة، جاهزًا للقص أو التجميع لاحقًا."
+    },
+    "guide": {
+      "section": "offset"
+    }
+  },
+  {
+    "topic": {
       "en": "History view",
       "de": "Verlaufsansicht",
       "ar": "عرض السجل"

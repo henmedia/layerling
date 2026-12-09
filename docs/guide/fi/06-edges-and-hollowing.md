@@ -254,6 +254,8 @@ Kappaleen jokaista pintaa voidaan siirtää saman verran ulos- tai sisäänpäin
 4. Valitse {{ui:offset.copy}} säilyttääksesi alkuperäisen osan ennallaan ja saadaksesi kasvatetun kappaleen kopiona, joka on jo valmiiksi reikä. Ryhmitä kyseinen reikä vastakappaleen kanssa, niin se leikkaa juuri valitsemasi välyksen.
 5. Napsauta painiketta {{ui:offset.apply}}.
 
+Kun {{ui:offset.copy}} on valittuna, voit vaihtaa valintaan {{ui:offset.copyAsSolid}}: alkuperäisestä tulee reikä ja siirretty kopio lisätään umpinaisena alkuperäisen värissä. Tämä sopii, kun suunnittelet ensin reiän — esimerkiksi laskimen tai työkalun muodon — ja haluat kotelon sen ympärille yhdellä kertaa (toimii sekä kasvatuksessa että kutistuksessa); molemmat pysyvät erillisinä kappaleina myöhempää leikkausta tai ryhmittelyä varten.
+
 Valitse useita kappaleita, niin työkalu siirtää jokaista erikseen samalla etäisyydellä ja samoilla asetuksilla; jokainen tulos pysyy omana kappaleenaan. Se sopii moniin pieniin reikiin, joille kaikille halutaan sama väljyys. Jos yhtä ei voi siirtää, mitään ei muuteta ja ikkuna nimeää sen.
 
 Valitse {{ui:offset.sideways}}, kun vain ääriviivan pitää kasvaa tai kutistua: sivut liikkuvat etäisyyden verran, kun taas kaikki tasaiset ylä- ja alapinnat pysyvät korkeudellaan. Kyltti saa reunan ympärilleen, jalusta levenee eikä kappale kasva korkeutta. Porrastetussa kappaleessa jokainen porras säilyttää oman korkeutensa. Myös ääriviivojensa kautta siirretty teksti säilyttää silloin korkeutensa.

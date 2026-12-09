@@ -254,6 +254,8 @@ Hver flade på et legeme kan flyttes den samme afstand, udad eller indad. Det er
 4. Sæt hak ved {{ui:offset.copy}} for at beholde delen, som den er, og få det forstørrede legeme som en kopi, der allerede er et hul. Grupper hullet med modstykket, så skærer det præcis det spillerum, du valgte.
 5. Klik på {{ui:offset.apply}}.
 
+Med {{ui:offset.copy}} slået til kan du skifte til {{ui:offset.copyAsSolid}}: originalen bliver til et hul, og den forskudte kopi tilføjes som et massivt legeme i originalens farve. Det passer, når du først har tegnet hullet — for eksempel en lommeregner eller et værktøj — og vil have kassen omkring det i ét trin (både ved forstørrelse og formindskelse); begge legemer forbliver adskilte, så du kan skære eller gruppere dem bagefter.
+
 Markér flere legemer, så forskyder værktøjet hvert af dem for sig, med samme afstand og de samme indstillinger; hvert resultat forbliver et legeme for sig. Det passer til mange små huller, der alle skal have samme frigang. Kan ét af dem ikke forskydes, ændres ingen, og vinduet nævner det.
 
 Sæt flueben ved {{ui:offset.sideways}}, når kun omridset skal vokse eller skrumpe: siderne flytter sig med afstanden, mens hver flad over- og underside bliver i sin højde. Et skilt får en kant hele vejen rundt, en sokkel bliver bredere, og legemet bliver ikke højere. På et trappeformet legeme beholder hvert trin sin egen højde. En tekst, der forskydes via sine omrids, beholder så også sin højde.

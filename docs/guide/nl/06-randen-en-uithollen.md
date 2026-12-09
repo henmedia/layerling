@@ -253,6 +253,8 @@ Elk vlak van een lichaam kan over dezelfde afstand naar buiten of naar binnen wo
 4. Vink {{ui:offset.copy}} aan om het onderdeel te houden en het vergrote lichaam als kopie te krijgen die al een gat is. Groepeer dat gat met het tegenstuk en het snijdt precies de speling die je koos.
 5. Klik op {{ui:offset.apply}}.
 
+Met {{ui:offset.copy}} aangevinkt kun je overschakelen op {{ui:offset.copyAsSolid}}: het origineel wordt een gat en de verschoven kopie wordt massief toegevoegd in de kleur van het origineel. Dat is handig wanneer je eerst het gat ontwerpt — bijvoorbeeld de vorm van een rekenmachine of gereedschap — en de behuizing eromheen in één stap wilt (bij vergroten én verkleinen); beide blijven los om daarna uit te snijden of te groeperen.
+
 Selecteer meerdere lichamen en het gereedschap verschuift elk afzonderlijk, over dezelfde afstand en met dezelfde instellingen; elk resultaat blijft een eigen lichaam. Dat past bij veel kleine gaten die allemaal evenveel speling moeten krijgen. Kan er één niet worden verschoven, dan verandert er niets en noemt het venster het.
 
 Vink {{ui:offset.sideways}} aan als alleen de omtrek moet groeien of krimpen: de zijkanten schuiven de afstand op, terwijl elke vlakke boven- en onderkant op zijn hoogte blijft. Een bord krijgt rondom een rand, een sokkel wordt breder en het lichaam wordt niet hoger. Bij een getrapt lichaam houdt elke trede zijn eigen hoogte. Een tekst die via zijn omtrekken wordt verschoven, houdt dan ook zijn hoogte.

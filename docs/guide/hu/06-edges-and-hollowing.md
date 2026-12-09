@@ -254,6 +254,8 @@ A test minden lapja ugyanannyival tolható el kifelé vagy befelé. Erre van sz�
 4. Pipáld be az {{ui:offset.copy}} jelölőt, hogy az alkatrész maradjon, a megnagyobbított test pedig másolatként jöjjön létre, amely már lyuk. Csoportosítsd ezt a lyukat a párjával, és pontosan a választott játékot vágja ki.
 5. Kattints az {{ui:offset.apply}} gombra.
 
+Ha a {{ui:offset.copy}} be van pipálva, átválthatsz a {{ui:offset.copyAsSolid}} módra: az eredeti lyuk lesz, az eltolt másolat pedig tömör testként, az eredeti színében kerül mellé. Ez akkor hasznos, ha először a lyukat tervezed meg — például egy számológép vagy szerszám alakját —, és egy lépésben szeretnéd köré a házat (nagyításhoz és kicsinyítéshez egyaránt); mindkettő külön marad későbbi kivágáshoz vagy csoportosításhoz.
+
 Jelölj ki több testet, és az eszköz mindegyiket külön tolja el, ugyanannyival és ugyanazokkal a beállításokkal; minden eredmény külön test marad. Ez sok kis furatnál jó, amelyeknek mind ugyanannyi hézag kell. Ha az egyiket nem lehet eltolni, egyik sem változik, és az ablak megnevezi.
 
 Pipáld be a(z) {{ui:offset.sideways}} lehetőséget, ha csak a körvonalnak kell nőnie vagy zsugorodnia: az oldalak a távolsággal elmozdulnak, minden sík felső és alsó lap a magasságán marad. Egy tábla körben szegélyt kap, egy talp szélesebb lesz, és a test nem lesz magasabb. Lépcsős testnél minden lépcső megtartja a saját magasságát. A körvonalain át eltolt szöveg ilyenkor szintén megtartja a magasságát.

@@ -254,6 +254,8 @@ Hver flate på et legeme kan flyttes med den samme avstanden, utover eller innov
 4. Kryss av for {{ui:offset.copy}} for å beholde delen som den er og få det utvidede legemet som en kopi som allerede er et hull. Grupper det hullet med delen som møter den, så skjærer det ut nøyaktig klaringen du valgte.
 5. Klikk på {{ui:offset.apply}}.
 
+Når {{ui:offset.copy}} er huket av, kan du bytte til {{ui:offset.copyAsSolid}}: originalen blir et hull, og den forskjøvne kopien legges til som et solid legeme i originalens farge. Det passer når du tegner hullet først — for eksempel formen til en kalkulator eller et verktøy — og vil ha boksen rundt i ett steg (både ved forstørrelse og forminsking); begge forblir adskilte for å skjæres ut eller grupperes etterpå.
+
 Marker flere legemer, så forskyver verktøyet hvert av dem for seg, med samme avstand og de samme innstillingene; hvert resultat blir et eget legeme. Det passer for mange små hull som alle skal få samme klaring. Hvis ett ikke kan forskyves, endres ingen, og vinduet nevner det.
 
 Kryss av for {{ui:offset.sideways}} når bare omrisset skal utvides eller krympes: sidene flyttes med avstanden, mens hver flat topp- og bunnflate beholder høyden sin. Et skilt får en ramme hele veien rundt, en sokkel blir bredere, og legemet blir ikke høyere. På et trinnformet legeme beholder hvert trinn sin egen høyde. En tekst som forskyves via omrissene sine, beholder også høyden da.

@@ -254,6 +254,8 @@ Każdą ścianę bryły można przesunąć o tę samą odległość na zewnątrz
 4. Zaznacz {{ui:offset.copy}}, aby zachować część bez zmian, a powiększoną bryłę dostać jako kopię, która już jest otworem. Zgrupuj ten otwór z częścią współpracującą, a wytnie dokładnie wybrany luz.
 5. Kliknij {{ui:offset.apply}}.
 
+Przy zaznaczonej opcji {{ui:offset.copy}} możesz przełączyć na {{ui:offset.copyAsSolid}}: oryginał staje się otworem, a odsunięta kopia jest dodawana jako pełna bryła w kolorze oryginału. Przydaje się to, gdy najpierw projektujesz otwór — na przykład kształt kalkulatora lub narzędzia — i chcesz od razu otrzymać obudowę wokół niego (działa przy powiększaniu i zmniejszaniu); obie bryły pozostają osobne do późniejszego wycięcia lub zgrupowania.
+
 Zaznacz kilka brył, a narzędzie przesunie każdą osobno, o tę samą odległość i z tymi samymi ustawieniami; każdy wynik pozostaje osobną bryłą. Przydaje się przy wielu małych otworach, które mają dostać taki sam luz. Jeśli jednej nie da się przesunąć, żadna się nie zmieni, a okno poda jej nazwę.
 
 Zaznacz {{ui:offset.sideways}}, gdy ma rosnąć lub maleć tylko obrys: boki przesuwają się o odległość, a każda płaska górna i dolna ściana zostaje na swojej wysokości. Tabliczka dostaje obramowanie dookoła, podstawa robi się szersza, a bryła nie staje się wyższa. W bryle schodkowej każdy stopień zachowuje swoją wysokość. Tekst odsuwany przez swoje obrysy też zachowuje wtedy swoją wysokość.

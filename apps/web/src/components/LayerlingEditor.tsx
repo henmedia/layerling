@@ -200,6 +200,7 @@ import { NewDesignFromSelectionDialog } from "./workplane/NewDesignFromSelection
 import { buildDesignFromSelection, defaultSelectionDesignName } from "@/lib/newDesignFromSelection";
 import { renderMyShapeThumbnail } from "@/lib/myShapeThumbnail";
 import { nextSelectionTransparency } from "@/lib/selectionTransparency";
+import { applyOffsetResultsToShapes, finishOffsetCopy, resolveOffsetCopyRole, type OffsetCopyRole } from "@/lib/offsetCopy";
 import { shapesWithPatchesInTurn } from "@/lib/shapePatchesInTurn";
 import { canonicalizeShape, cloneWorkplaneShapeTreeWithFreshIds, cloneWorkplaneShapesWithFreshIds, normalizeGroupResize, cleanNearZero, cleanRotationDegrees, isNonSolidShape, meshYawDegrees, preservesEdgeTreatmentSize, serializeShapesForSync, shapeDepth, shapeExtrudeDeformPatch, shapeHasShapeDeform, shapeHasTaper, shapeHasExtrudeDeform, shapeTaperPatch, resizedShapeSize, shapeTransformShouldRemainEditable, shapeWidth, shapeWithParametricSource, patchTouchesBodyParameters, withHoleMode, workplaneShapesEqual, shellNeedingRebuild, shellRebuildEntry, hollowStretchSincePicture, shellRebuildReference, edgeTreatmentsAfterShell } from "@/lib/workplaneShapes";
 import { normalizeRibStyle, ribFootSwitch, ribGussetWallKeepingPlace, ribLengthKeepingPatch, ribThicknessOnFootPatch } from "@/lib/rib";
@@ -4318,7 +4319,7 @@ export function LayerlingEditor({
    * finishes after its panel was closed (another tool opened) is dropped, not laid into the design nobody waits on.
    */
   const shellRunRef = useRef(0);
-  const [shellTool, setShellTool] = useState<{ mode?: "offset"; shrink?: boolean; sideways?: boolean; keepCopy?: boolean; thickness: number; openings: ShellOpenings; edges: ShellEdges; stack?: number; stackFoot?: ShellStackFoot | null; gridCells?: number; gridFit?: boolean; gridMagnets?: boolean; gridScrews?: boolean; gridColumns?: number; gridRows?: number; dividers?: ShellDividers | null; shelf?: number; shelfHeight?: number; shelfSlope?: boolean; shelfCount?: number; shelfSpacing?: number; floor?: number | null; openWall?: ShellOpenWall | null; busy: boolean; error: string | null } | null>(null);
+  const [shellTool, setShellTool] = useState<{ mode?: "offset"; shrink?: boolean; sideways?: boolean; keepCopy?: boolean; copyAs?: OffsetCopyRole; thickness: number; openings: ShellOpenings; edges: ShellEdges; stack?: number; stackFoot?: ShellStackFoot | null; gridCells?: number; gridFit?: boolean; gridMagnets?: boolean; gridScrews?: boolean; gridColumns?: number; gridRows?: number; dividers?: ShellDividers | null; shelf?: number; shelfHeight?: number; shelfSlope?: boolean; shelfCount?: number; shelfSpacing?: number; floor?: number | null; openWall?: ShellOpenWall | null; busy: boolean; error: string | null } | null>(null);
   const shellToolKind = shellTool ? (shellTool.mode ?? "hollow") : null;
   useEffect(() => {
     shellRunRef.current += 1;
@@ -6574,7 +6575,7 @@ export function LayerlingEditor({
     if (feature.kind === "shell") {
       setShellTool({ thickness: feature.amount, openings: feature.openings ?? "top", edges: feature.shellEdges ?? "round", ...(feature.shellStack ? { stack: feature.shellStack } : {}), ...(feature.shellStackFoot ? { stackFoot: feature.shellStackFoot } : {}), ...(feature.shellGrid ? { gridCells: feature.shellGrid.cells, gridFit: feature.shellGrid.fit === true, gridMagnets: feature.shellGrid.magnets === true, gridScrews: feature.shellGrid.screws === true } : {}), ...(feature.shellDividers ? { dividers: feature.shellDividers } : {}), ...(feature.shellShelf ? { shelf: feature.shellShelf, shelfHeight: feature.shellShelfHeight ?? DEFAULT_SHELL_SHELF_HEIGHT, ...(feature.shellShelfSlope ? { shelfSlope: true } : {}), ...(feature.shellShelfCount ? { shelfCount: feature.shellShelfCount, shelfSpacing: feature.shellShelfSpacing } : {}) } : {}), ...(feature.shellFloor ? { floor: feature.shellFloor } : {}), busy: false, error: null });
     } else if (feature.kind === "offset") {
-      setShellTool({ mode: "offset", thickness: feature.amount, shrink: feature.offsetShrink === true, sideways: feature.offsetSideways === true, keepCopy: false, openings: "none", edges: feature.shellEdges ?? "round", busy: false, error: null });
+      setShellTool({ mode: "offset", thickness: feature.amount, shrink: feature.offsetShrink === true, sideways: feature.offsetSideways === true, keepCopy: false, copyAs: "hole", openings: "none", edges: feature.shellEdges ?? "round", busy: false, error: null });
     } else if (feature.kind !== "surfaceTexture") {
       edgeEditRequestRef.current = {
         shapeId: restored.shape.id,
@@ -10284,17 +10285,19 @@ export function LayerlingEditor({
   }, [invalidateCadModifierSession, prepareCadModifierForMcp, postCadModifierRequestAsync]);
 
   /**
-   * Offset (#919): every face of the body moved by `distance`, out or in. With `keepCopy` the body stays as it is and the
-   * offset one is a copy of it, kept as a hole: the clearance to cut a press fit with. `asMesh` says the body went the
-   * mesh way, its edges round whatever was asked.
+   * Offset (#919, #2559): every face of the body moved by `distance`, out or in. With `keepCopy` (true/"hole") the
+   * body stays as it is and the offset one is a copy kept as a hole: the clearance to cut a press fit with. With
+   * `"solid"` the offset copy comes out solid (the caller turns the original into a hole). `asMesh` says the body went
+   * the mesh way, its edges round whatever was asked.
    */
-  const offsetShape = useCallback(async (target: WorkplaneShape, distance: number, shrink: boolean, edges: ShellEdges, keepCopy: boolean, sideways = false): Promise<{ shape: WorkplaneShape; asMesh: boolean }> => {
+  const offsetShape = useCallback(async (target: WorkplaneShape, distance: number, shrink: boolean, edges: ShellEdges, keepCopy: boolean | OffsetCopyRole, sideways = false): Promise<{ shape: WorkplaneShape; asMesh: boolean }> => {
     // As Hollow refuses them: the mesh way below never reaches its check, and a locked texture lost its lock.
     if (bodyLocked(target) || isNonSolidShape(target)) throw new Error("Select one unlocked object to hollow");
-    const source = keepCopy ? cloneWorkplaneShapeTreeWithFreshIds(target, "offset") : target;
+    const copyRole: OffsetCopyRole | null = keepCopy === "solid" ? "solid" : keepCopy ? "hole" : null;
+    const source = copyRole ? cloneWorkplaneShapeTreeWithFreshIds(target, "offset") : target;
     const sourceFingerprint = projectShapesFingerprint([target]);
     const sourceProjectId = projectInfoRef.current.projectId;
-    const finished = (offset: WorkplaneShape, asMesh: boolean) => ({ shape: keepCopy ? withHoleMode(offset, true) : offset, asMesh });
+    const finished = (offset: WorkplaneShape, asMesh: boolean) => ({ shape: finishOffsetCopy(offset, copyRole), asMesh });
     // The kernel cannot offset a body of flat triangles at all, however few (Issue #1562): a ball is rolled over the mesh
     // instead, which always gives round edges. Null when that gives no body either.
     const meshOffset = async () => {
@@ -10486,7 +10489,7 @@ export function LayerlingEditor({
     }
     if (edgeModifier) invalidateCadModifierSession();
     closeSplit();
-    setShellTool({ mode: "offset", shrink: false, keepCopy: false, thickness: 0.2, openings: "none", edges: "round", busy: false, error: null });
+    setShellTool({ mode: "offset", shrink: false, keepCopy: false, copyAs: "hole", thickness: 0.2, openings: "none", edges: "round", busy: false, error: null });
   }, [refuseLockedSelection, closeSplit, edgeModifier, invalidateCadModifierSession, selectedShape, selectedShapes, shellTool, refuseBodyLockedSelection]);
 
   /**
@@ -11958,6 +11961,7 @@ export function LayerlingEditor({
     if (shellTool.mode === "offset") {
       const shrink = shellTool.shrink === true;
       const keepCopy = shellTool.keepCopy === true;
+      const copyRole: OffsetCopyRole | null = keepCopy ? (shellTool.copyAs === "solid" ? "solid" : "hole") : null;
       const size = `${shrink ? "-" : "+"}${Number(thickness.toFixed(2))}`;
       // Every selected body, one after the other (the CAD worker holds one body at a time) with the same settings; one
       // that fails stops the lot and nothing is changed (Discussion #2379). Each result stays a body of its own.
@@ -11968,7 +11972,7 @@ export function LayerlingEditor({
           // The panel closed or another tool opened: the bodies still to come are not offset for nobody.
           if (shellRunRef.current !== run) return made;
           try {
-            const { shape: offset, asMesh } = await offsetShape(one, thickness, shrink, edges, keepCopy, shellTool.sideways === true);
+            const { shape: offset, asMesh } = await offsetShape(one, thickness, shrink, edges, copyRole ?? false, shellTool.sideways === true);
             made.push({ target: one, offset, asMesh });
           } catch (error) {
             // Translated once here; the panel shows the text as it is (a name in front must not be lost or wrapped again).
@@ -11991,16 +11995,17 @@ export function LayerlingEditor({
             const raw = "The object or project changed while it was being hollowed; try again";
             throw new Error(cadModifierUserErrorMessage(raw) ?? raw);
           }
-          const byId = new Map(results.map((entry) => [entry.target.id, entry.offset]));
           // A body offset in place may come back unturned, its turn baked into its mesh: its pinned notes stay where they were.
-          if (!keepCopy && !historyViewStateRef.current) {
+          if (!copyRole && !historyViewStateRef.current) {
             for (const entry of results) notesRef.current = notesOnNewFrame(notesRef.current, entry.target, entry.offset);
           }
           const many = results.length > 1;
-          const done = keepCopy
-            ? t(many ? "status.offsetCopyMany" : "status.offsetCopy", { size, count: results.length })
-            : t(many ? (shrink ? "status.offsetShrunkMany" : "status.offsetGrownMany") : (shrink ? "status.offsetShrunk" : "status.offsetGrown"), { size: Number(thickness.toFixed(2)), count: results.length });
-          const next = keepCopy ? [...shapesRef.current, ...results.map((entry) => entry.offset)] : shapesRef.current.map((candidate) => byId.get(candidate.id) ?? candidate);
+          const done = copyRole === "solid"
+            ? t(many ? "status.offsetCopySolidMany" : "status.offsetCopySolid", { size, count: results.length })
+            : copyRole === "hole"
+              ? t(many ? "status.offsetCopyMany" : "status.offsetCopy", { size, count: results.length })
+              : t(many ? (shrink ? "status.offsetShrunkMany" : "status.offsetGrownMany") : (shrink ? "status.offsetShrunk" : "status.offsetGrown"), { size: Number(thickness.toFixed(2)), count: results.length });
+          const next = applyOffsetResultsToShapes(shapesRef.current, results, copyRole);
           commitShapes(
             next,
             results.map((entry) => entry.offset.id),
@@ -21967,18 +21972,21 @@ export function LayerlingEditor({
         if (target.groupOperation === "bundle") throw new Error("A bundle is not one body; group it (layerling_group_objects) or offset its parts one by one");
         const distance = Math.min(10, Math.max(0.01, mcpNumber(params.distance, 0.2)));
         const shrink = params.shrink === true;
-        const asHole = params.asHole === true;
+        const copyRole = resolveOffsetCopyRole(params);
+        const asHole = copyRole === "hole";
         const sideways = params.sideways === true;
         const edges: ShellEdges = params.edges === "sharp" ? "sharp" : "round";
-        const { shape: offset, asMesh } = await offsetShape(target, distance, shrink, edges, asHole, sideways);
-        if (!asHole && !historyViewStateRef.current) notesRef.current = notesOnNewFrame(notesRef.current, target, offset);
+        const { shape: offset, asMesh } = await offsetShape(target, distance, shrink, edges, copyRole ?? false, sideways);
+        if (!copyRole && !historyViewStateRef.current) notesRef.current = notesOnNewFrame(notesRef.current, target, offset);
+        const nextShapes = applyOffsetResultsToShapes(shapesRef.current, [{ target, offset }], copyRole);
         commitShapes(
-          asHole ? [...shapesRef.current, offset] : shapesRef.current.map((candidate) => candidate.id === target.id ? offset : candidate),
+          nextShapes,
           offset.id,
           t("status.offsetMcp", { size: `${shrink ? "-" : "+"}${Number(distance.toFixed(2))}` }),
         );
+        const updatedOriginal = copyRole === "solid" ? nextShapes.find((candidate) => candidate.id === target.id) : undefined;
         // A mesh the kernel could not offset was offset as a mesh, with round edges (Issue #1562).
-        return { object: mcpShapeSummary(offset), distance, shrink, sideways, edges: asMesh ? "round" : edges, asHole, ...(asMesh ? { asMesh: true } : {}) };
+        return { object: mcpShapeSummary(offset), ...(updatedOriginal ? { original: mcpShapeSummary(updatedOriginal) } : {}), distance, shrink, sideways, edges: asMesh ? "round" : edges, asHole, ...(copyRole ? { copyAs: copyRole } : {}), ...(asMesh ? { asMesh: true } : {}) };
       }
 
       if (command.action === "cut_out") {
@@ -27181,6 +27189,7 @@ export function LayerlingEditor({
           shrink={shellTool.shrink === true}
           sideways={shellTool.sideways === true}
           keepCopy={shellTool.keepCopy === true}
+          copyAs={shellTool.copyAs ?? "hole"}
           edges={shellTool.edges}
           workspace={workspaceSettings}
           busy={shellTool.busy}
@@ -27194,6 +27203,7 @@ export function LayerlingEditor({
           onShrinkChange={(value) => setShellTool((current) => current ? { ...current, shrink: value, error: null } : current)}
           onSidewaysChange={(value) => setShellTool((current) => current ? { ...current, sideways: value, error: null } : current)}
           onKeepCopyChange={(value) => setShellTool((current) => current ? { ...current, keepCopy: value, error: null } : current)}
+          onCopyAsChange={(value) => setShellTool((current) => current ? { ...current, copyAs: value, error: null } : current)}
           onEdgesChange={(value) => setShellTool((current) => current ? { ...current, edges: value, error: null } : current)}
           onApply={applyShellTool}
           onCancel={() => setShellTool(null)}

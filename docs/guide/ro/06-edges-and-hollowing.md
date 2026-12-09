@@ -254,6 +254,8 @@ Fiecare față a unui corp poate fi mutată cu aceeași distanță, în afară s
 4. Bifează {{ui:offset.copy}} ca să păstrezi piesa așa cum este și să obții corpul mărit ca o copie care este deja o gaură. Grupează acea gaură cu piesa de îmbinare și ea taie exact jocul pe care l-ai ales.
 5. Fă clic pe {{ui:offset.apply}}.
 
+Cu {{ui:offset.copy}} bifat poți comuta la {{ui:offset.copyAsSolid}}: originalul devine o gaură, iar copia decalată se adaugă ca solid în culoarea originalului. Este util când proiectezi mai întâi gaura — de pildă forma unui calculator sau a unei unelte — și vrei carcasa din jurul ei într-un singur pas (atât la mărire, cât și la micșorare); ambele rămân separate pentru a le decupa sau grupa ulterior.
+
 Selectează mai multe corpuri, iar instrumentul decalează fiecare corp separat, cu aceeași distanță și aceleași setări; fiecare rezultat rămâne un corp de sine stătător. Se potrivește pentru multe găuri mici care trebuie să primească toate aceeași toleranță. Dacă unul nu poate fi decalat, niciunul nu se schimbă, iar fereastra îl numește.
 
 Bifează {{ui:offset.sideways}} când doar conturul trebuie să crească sau să se micșoreze: laturile se mută cu distanța aleasă, în timp ce fiecare față de sus și de jos plată rămâne la înălțimea ei. Un panou primește un chenar peste tot în jur, o bază devine mai lată, iar corpul nu devine mai înalt. La un corp în trepte, fiecare treaptă își păstrează propria înălțime. Un text decalat prin contururile lui își păstrează atunci și el înălțimea.

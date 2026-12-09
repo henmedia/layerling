@@ -254,6 +254,8 @@ Setiap muka pada sesuatu jasad boleh digerakkan dengan jarak yang sama, sama ada
 4. Tandakan {{ui:offset.copy}} untuk mengekalkan bahagian asal seadanya dan mendapatkan jasad yang dibesarkan sebagai salinan yang sudah menjadi lubang. Kumpulkan lubang itu dengan bahagian pasangannya dan ia akan memotong kelegaan mengikut ukuran yang anda pilih.
 5. Klik {{ui:offset.apply}}.
 
+Apabila {{ui:offset.copy}} ditandakan, anda boleh bertukar kepada {{ui:offset.copyAsSolid}}: badan asal menjadi lubang dan salinan ofset ditambah sebagai pepejal dalam warna asal. Ini sesuai apabila anda mereka lubang dahulu — seperti bentuk kalkulator atau alat — dan mahukan bekas di sekelilingnya dalam satu langkah (untuk pembesaran dan pengecilan); kedua-duanya kekal berasingan untuk dipotong atau dikumpulkan kemudian.
+
 Pilih beberapa jasad dan alat ini akan mengofset setiap satunya secara berasingan, dengan jarak dan tetapan yang sama; setiap hasil kekal sebagai jasad tersendiri. Ini sesuai untuk banyak lubang kecil yang kesemuanya perlu diberi ruang yang sama. Jika salah satu daripadanya tidak dapat diofset, tiada satu pun yang diubah dan tetingkap akan menamakan jasad tersebut.
 
 Tandakan {{ui:offset.sideways}} apabila hanya garis luar yang perlu membesar atau mengecil: bahagian sisi bergerak mengikut jarak yang ditetapkan, manakala setiap bahagian atas dan bawah yang rata kekal pada ketinggiannya. Papan tanda mendapat jidar di sekelilingnya, tapak menjadi lebih lebar, dan jasad tidak menjadi lebih tinggi. Pada jasad bertingkat, setiap tingkat mengekalkan ketinggiannya sendiri. Teks yang diofset melalui garis luarnya juga mengekalkan ketinggiannya.

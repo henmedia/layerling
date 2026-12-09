@@ -254,6 +254,8 @@ Jede Fläche eines Körpers lässt sich um dieselbe Strecke nach außen oder inn
 4. Setze den Haken bei {{ui:offset.copy}}, um das Teil zu behalten und den vergrößerten Körper als Kopie zu bekommen, die schon ein Loch ist. Gruppiere dieses Loch mit dem Gegenstück, und es schneidet genau das Spiel, das du gewählt hast.
 5. Klicke auf {{ui:offset.apply}}.
 
+Ist {{ui:offset.copy}} angehakt, kannst du auf {{ui:offset.copyAsSolid}} umschalten: Das Original wird zum Loch und die versetzte Kopie kommt massiv in der Farbe des Originals dazu. Das passt, wenn du zuerst das Loch entwirfst – etwa die Form eines Taschenrechners oder Werkzeugs – und das Gehäuse darum in einem Schritt brauchst (klappt beim Vergrößern wie beim Verkleinern); beide Körper bleiben getrennt, zum anschließenden Ausschneiden oder Gruppieren.
+
 Markiere mehrere Körper, und das Werkzeug versetzt jeden für sich, um dieselbe Strecke und mit denselben Einstellungen; jedes Ergebnis bleibt ein eigener Körper. Das passt zu vielen kleinen Löchern, die alle gleich viel Spiel bekommen sollen. Lässt sich einer nicht versetzen, bleibt alles unverändert, und das Fenster nennt ihn.
 
 Setze den Haken bei {{ui:offset.sideways}}, wenn nur der Umriss wachsen oder schrumpfen soll: Die Seiten wandern um den Abstand, jede flache Ober- und Unterseite bleibt auf ihrer Höhe. Ein Schild bekommt ringsum einen Rand, ein Sockel wird breiter, und der Körper wird nicht höher. Bei einem abgestuften Körper behält jede Stufe ihre eigene Höhe. Ein Text, der über seine Umrisse versetzt wird, behält dann ebenfalls seine Höhe.

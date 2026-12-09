@@ -254,6 +254,8 @@ Cada cara de un cuerpo puede moverse la misma distancia, hacia fuera o hacia den
 4. Marca {{ui:offset.copy}} para conservar la pieza tal cual y obtener el cuerpo agrandado como una copia que ya es un orificio. Agrupa ese orificio con la pieza que encaja y corta exactamente la holgura elegida.
 5. Haz clic en {{ui:offset.apply}}.
 
+Con {{ui:offset.copy}} marcado puedes cambiar a {{ui:offset.copyAsSolid}}: el original se convierte en orificio y la copia desfasada se añade como sólido con el color del original. Esto sirve cuando diseñas primero el hueco —por ejemplo la forma de una calculadora o una herramienta— y quieres la caja alrededor en un solo paso (tanto al agrandar como al encoger); ambos siguen separados para recortarlos o agruparlos después.
+
 Selecciona varios cuerpos y la herramienta desplaza cada uno por separado, con la misma distancia y los mismos ajustes; cada resultado sigue siendo un cuerpo propio. Es útil para muchos agujeros pequeños que deben tener todos la misma holgura. Si uno no se puede desplazar, no se cambia ninguno y la ventana lo nombra.
 
 Marca {{ui:offset.sideways}} cuando solo deba crecer o encoger el contorno: los lados se mueven la distancia, y cada cara plana de arriba y de abajo se queda a su altura. Un cartel recibe un borde alrededor, una base se ensancha y el cuerpo no se hace más alto. En un cuerpo escalonado, cada escalón conserva su altura. Un texto que se desfasa a través de sus contornos también conserva entonces su altura.

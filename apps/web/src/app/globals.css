@@ -3695,6 +3695,21 @@ html[data-theme="dark"] .shell-openings-summary {
   margin-top: 2px;
 }
 
+.offset-copy-role {
+  margin-top: -4px;
+  padding-left: 22px;
+}
+
+.shell-opening-options.offset-copy-options {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.shell-opening-options.offset-copy-options button {
+  text-align: left;
+  padding: 6px 10px;
+  line-height: 1.3;
+}
+
 .edge-modifier-history-actions {
   display: grid;
   gap: 6px;

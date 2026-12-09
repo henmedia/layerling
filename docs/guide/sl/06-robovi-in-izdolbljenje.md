@@ -254,6 +254,8 @@ Vsako ploskev telesa lahko premakneš za isto razdaljo navzven ali navznoter. To
 4. Obkljukaj {{ui:offset.copy}}, da del ostane, kakršen je, povečano telo pa dobiš kot kopijo, ki je že luknja. To luknjo združi v skupino s protikosom in izreže natanko zračnost, ki si jo izbral.
 5. Klikni {{ui:offset.apply}}.
 
+Ko je obkljukano {{ui:offset.copy}}, lahko preklopiš na {{ui:offset.copyAsSolid}}: izvirnik postane luknja, odmaknjena kopija pa se doda kot polno telo v barvi izvirnika. To pride prav, ko najprej narišeš luknjo — denimo obliko kalkulatorja ali orodja — in želiš ohišje okoli nje v enem koraku (pri povečanju in zmanjšanju); obe telesi ostaneta ločeni za poznejši izrez ali združitev v skupino.
+
 Izberi več teles in orodje vsako premakne posebej, za isto razdaljo in z istimi nastavitvami; vsak rezultat ostane samostojno telo. To je primerno za veliko majhnih lukenj, ki naj vse dobijo enak odmik. Če ene ni mogoče premakniti, se nobena ne spremeni, okno pa jo poimenuje.
 
 Označi {{ui:offset.sideways}}, ko naj se poveča ali zmanjša le obris: stranice se premaknejo za razdaljo, vsaka ravna zgornja in spodnja ploskev pa ostane na svoji višini. Tabla dobi rob naokoli, podstavek postane širši, telo pa ne postane višje. Pri stopničastem telesu vsaka stopnica obdrži svojo višino. Tudi besedilo, ki se odmakne prek svojih obrisov, takrat obdrži svojo višino.

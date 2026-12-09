@@ -254,6 +254,8 @@ Every face of a body can be moved by the same distance, out or in. That is what 
 4. Tick {{ui:offset.copy}} to keep the part as it is and get the grown body as a copy that already is a hole. Group that hole with the mating part and it cuts exactly the clearance you chose.
 5. Click {{ui:offset.apply}}.
 
+With {{ui:offset.copy}} ticked, you can switch to {{ui:offset.copyAsSolid}}: the original turns into a hole and the offset copy is added as a solid in the original's colour. That fits when you design the hole first — say the body of a calculator or a tool — and want the box around it in one step (for grow and shrink alike); both stay separate bodies, ready to cut out or group afterwards.
+
 Select several bodies and the tool offsets each of them on its own, by the same distance and with the same settings; every result stays a body of its own. That suits many small holes that should all get the same room. If one of them cannot be offset, none is changed and the window names it.
 
 Tick {{ui:offset.sideways}} when only the outline should grow or shrink: the sides move by the distance, while every flat top and bottom stays at its height. A sign gets a border all round, a base gets wider, and the body does not get taller. On a stepped body each step keeps its own height. A text that is offset through its outlines keeps its height then too.

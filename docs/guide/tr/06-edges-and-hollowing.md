@@ -254,6 +254,8 @@ Bir gövdenin her yüzeyi dışa veya içe doğru aynı mesafe kadar kaydırıla
 4. Parçayı olduğu gibi koruyup büyütülmüş gövdeyi doğrudan delik olarak ayarlanmış bir kopya şeklinde almak için {{ui:offset.copy}} kutusunu işaretleyin. Bu deliği karşı parça ile gruplandırdığınızda, tam olarak seçtiğiniz pay kadar kesim yapar.
 5. {{ui:offset.apply}} düğmesine tıklayın.
 
+{{ui:offset.copy}} işaretliyken {{ui:offset.copyAsSolid}} seçeneğine geçebilirsiniz: asıl gövde deliğe dönüşür ve ötelenen kopya aslın renginde katı gövde olarak eklenir. Önce deliği — örneğin bir hesap makinesi veya alet gövdesini — tasarlayıp etrafındaki kutuyu tek adımda oluşturmak için uygundur (büyütme ve küçültmede de çalışır); her ikisi de sonradan kesmek veya gruplamak üzere ayrı kalır.
+
 Birden fazla gövde seçerseniz araç her birini kendi başına, aynı mesafe ve aynı ayarlarla öteler; ortaya çıkan her sonuç ayrı bir gövde olarak kalır. Bu, hepsine aynı pay verilmesi gereken çok sayıda küçük delik için idealdir. İçlerinden biri ötelenemezse hiçbirinde değişiklik yapılmaz ve pencere sorunlu gövdenin adını gösterir.
 
 Yalnızca dış hatların büyümesi veya küçülmesi gerektiğinde {{ui:offset.sideways}} kutusunu işaretleyin: yan yüzeyler belirlenen mesafe kadar kayarken tüm düz üst ve alt yüzeyler kendi yüksekliğinde kalır. Böylece bir tabelanın çevresine çerçeve eklenir, bir taban genişler ve gövdenin boyu uzamaz. Basamaklı bir gövdede her basamak kendi yüksekliğini korur. Dış hatları üzerinden ötelenen bir metin de bu durumda yüksekliğini korur.

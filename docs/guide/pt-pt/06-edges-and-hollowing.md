@@ -254,6 +254,8 @@ Todas as faces de um corpo podem ser movidas pela mesma distância, para fora ou
 4. Marca {{ui:offset.copy}} para manter a peça como está e obter o corpo ampliado como uma cópia que já é um furo. Agrupa esse furo com a peça de encaixe e ele recorta exatamente a folga que escolheste.
 5. Clica em {{ui:offset.apply}}.
 
+Com {{ui:offset.copy}} marcado, podes mudar para {{ui:offset.copyAsSolid}}: o original torna-se um furo e a cópia desfasada é adicionada como sólido na cor do original. Serve quando desenhas primeiro o furo — por exemplo o corpo de uma calculadora ou ferramenta — e queres a caixa à volta num só passo (tanto ao ampliar como ao reduzir); ambos ficam separados para recortar ou agrupar depois.
+
 Seleciona vários corpos e a ferramenta desloca cada um deles individualmente, pela mesma distância e com as mesmas definições; cada resultado continua a ser um corpo próprio. Isto é ideal para muitos furos pequenos que devem ficar todos com a mesma folga. Se um deles não puder ser deslocado, nenhum é alterado e a janela indica o seu nome.
 
 Marca {{ui:offset.sideways}} quando apenas o contorno deve crescer ou encolher: os lados movem-se pela distância definida, enquanto cada topo e base planos permanecem à sua altura. Uma placa ganha uma borda a toda a volta, uma base fica mais larga e o corpo não fica mais alto. Num corpo em degraus, cada degrau mantém a sua própria altura. Um texto que seja deslocado através dos seus contornos também mantém então a sua altura.

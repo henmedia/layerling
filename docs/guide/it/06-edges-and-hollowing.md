@@ -254,6 +254,8 @@ Ogni faccia di un corpo può essere spostata della stessa distanza, verso l'este
 4. Spunta {{ui:offset.copy}} per tenere il pezzo com'è e ottenere il corpo ingrandito come copia che è già un vuoto. Raggruppa quel vuoto con il pezzo da accoppiare e taglia esattamente il gioco scelto.
 5. Clicca su {{ui:offset.apply}}.
 
+Con {{ui:offset.copy}} spuntato puoi passare a {{ui:offset.copyAsSolid}}: l'originale diventa un vuoto e la copia con offset viene aggiunta come solido nel colore dell'originale. Torna utile quando progetti prima il foro — ad esempio il corpo di una calcolatrice o di un utensile — e vuoi la custodia intorno in un solo passo (sia ingrandendo sia riducendo); i due corpi restano separati per ritagliarli o raggrupparli dopo.
+
 Seleziona più corpi e lo strumento sposta ciascuno per conto suo, della stessa distanza e con le stesse impostazioni; ogni risultato resta un corpo a sé. È utile per tanti piccoli fori che devono avere tutti lo stesso gioco. Se uno non si può spostare, non cambia nessuno e la finestra lo nomina.
 
 Spunta {{ui:offset.sideways}} quando deve crescere o restringersi solo il contorno: i lati si spostano della distanza, mentre ogni faccia piana sopra e sotto resta alla sua altezza. Un'insegna riceve un bordo tutto intorno, una base si allarga e il corpo non diventa più alto. In un corpo a gradini ogni gradino mantiene la propria altezza. Anche un testo spostato tramite i suoi contorni mantiene allora la sua altezza.

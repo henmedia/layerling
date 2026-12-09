@@ -254,6 +254,8 @@ Varje yta på en kropp kan flyttas lika långt utåt eller inåt. Det behövs f�
 4. Bocka för {{ui:offset.copy}} om du vill behålla delen som den är och få den förstorade kroppen som en kopia som redan är ett hål. Gruppera det hålet med motparten så skär det ut exakt det spelrum du valde.
 5. Klicka på {{ui:offset.apply}}.
 
+Med {{ui:offset.copy}} ibockat kan du byta till {{ui:offset.copyAsSolid}}: originalet blir ett hål och den förskjutna kopian läggs till som en solid kropp i originalets färg. Det passar när du ritar hålet först — till exempel formen av en miniräknare eller ett verktyg — och vill ha lådan runt det i ett steg (både vid förstoring och förminskning); båda förblir separata för att skäras ut eller grupperas efteråt.
+
 Markera flera kroppar så förskjuter verktyget var och en för sig, med samma avstånd och samma inställningar; varje resultat förblir en egen kropp. Det passar för många små hål som alla ska få samma spel. Går en inte att förskjuta ändras ingen, och fönstret nämner den.
 
 Bocka för {{ui:offset.sideways}} när bara konturen i sidled ska växa eller krympa: sidoytorna flyttas med avståndet medan alla plana ovan- och undersidor behåller sin höjd. En skylt får en bredare bård runtom, en fotplatta blir bredare och kroppen växer inte på höjden. På en trappstegsformad kropp behåller varje steg sin höjd. En text som förskjuts via sina konturer behåller också sin höjd då.

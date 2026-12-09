@@ -253,6 +253,8 @@ Každou plochu tělesa lze posunout o stejnou vzdálenost ven nebo dovnitř. To 
 4. Zaškrtni {{ui:offset.copy}}, aby díl zůstal, jak je, a zvětšené těleso vzniklo jako kopie, která už je dírou. Seskup tuto díru s protikusem a vyřízne přesně vůli, kterou jsi zvolil.
 5. Klikni na {{ui:offset.apply}}.
 
+Se zaškrtnutou volbou {{ui:offset.copy}} lze přepnout na {{ui:offset.copyAsSolid}}: originál se změní na díru a odsazená kopie se přidá jako plné těleso v barvě originálu. To se hodí, když nejdřív navrhnete samotnou díru — třeba tvar kalkulačky nebo nástroje — a chcete kolem ní v jednom kroku obal (funguje při zvětšení i zmenšení); obě tělesa zůstanou samostatná a pak je vyříznete nebo seskupíte.
+
 Označ několik těles a nástroj posune každé zvlášť o stejnou vzdálenost a se stejným nastavením; každý výsledek zůstane samostatným tělesem. Hodí se to pro mnoho malých otvorů, které mají všechny dostat stejnou vůli. Nejde-li některé posunout, nezmění se žádné a okno ho pojmenuje.
 
 Zaškrtni {{ui:offset.sideways}}, když se má zvětšit nebo zmenšit jen obrys: boky se posunou o vzdálenost, každá rovná horní a spodní plocha zůstane ve své výšce. Cedule dostane okraj dokola, podstavec se rozšíří a těleso nebude vyšší. U stupňovitého tělesa si každý stupeň ponechá svou výšku. Text, který se odsazuje přes své obrysy, si pak také ponechá svou výšku.
