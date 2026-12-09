@@ -586,6 +586,9 @@ function solveWithLead(grid: CableGrid, entry: CableEnd, exit: CableEnd, options
       const r = options.minBend * (3 - (2 * step) / 40);
       if (r <= fits + 1e-9 && arcKeepsWall(r)) { chosen = r; break; }
     }
+    // No bend the cross-section allows fits between its neighbours (a wide slot near the surface): the bend would reach
+    // back past them and push the rest of the channel off its way, so this way is not taken.
+    if (chosen === null && fits < smallestBend(options) - 1e-6) return { ok: false, error: "noWay" };
     if (chosen === null) chosen = Math.max(smallestBend(options), Math.min(options.minBend, fits));
     const { enter, leave } = arc(chosen);
     bends.push({ corner: i, radius: chosen, enter, leave, turn });
@@ -650,7 +653,8 @@ function buildChain(grid: CableGrid, entry: CableEnd, exit: CableEnd, options: C
     const wanted = unit(sub(next, mul(tangent, dot(next, tangent))));
     const roll = Math.atan2(dot(cross(bendDirection, wanted), tangent), dot(bendDirection, wanted));
     segments.push({
-      length: Math.max(0, len(sub(bend.enter, from))),
+      // Along the way, so a bend that would start behind the last one never counts as a straight piece ahead.
+      length: Math.max(0, dot(sub(bend.enter, from), tangent)),
       bendAngle: (bend.turn * 180) / Math.PI,
       bendRadius: bend.radius,
       roll: (roll * 180) / Math.PI,

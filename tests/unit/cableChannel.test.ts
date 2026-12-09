@@ -254,6 +254,21 @@ describe("the channel's cross-section (Discussion #2525)", () => {
     expect(Math.max(...zs) - Math.min(...zs)).toBeCloseTo(20, 1);
   });
 
+  it("never pushes a wide slot off its way where its bend does not fit, and ends at the exit when it is made", () => {
+    const block = boxTriangles(0, 0, 0, 50, 50, 50);
+    // A 50 mm wide slot from low on the side to the top near it: the way found before ended 10 mm beside the exit.
+    const exit = { point: [-5, 50, 0] as Vec3, normal: [0, 1, 0] as Vec3 };
+    let made = 0;
+    for (const width of [30, 50]) {
+      const result = findCableChannel(block, { point: [-25, 8, 0], normal: [-1, 0, 0] }, exit, { shape: "slot", diameter: 3, width, minBend: 1 });
+      if (!result.ok) continue;
+      made += 1;
+      // The tube ends a millimetre outside the exit, wherever the bends had to go.
+      expect(close(result.centreLine[result.centreLine.length - 1], [-5, 51, 0], 0.05)).toBe(true);
+    }
+    expect(made).toBeGreaterThan(0);
+  });
+
   it("makes a square channel that keeps its wall at the corners", () => {
     const block = boxTriangles(0, 0, 0, 80, 40, 40);
     const result = findCableChannel(block, { point: [-40, 12, 0], normal: [-1, 0, 0] }, { point: [20, 40, 0], normal: [0, 1, 0] }, { shape: "square", diameter: 6, minBend: 20 });
