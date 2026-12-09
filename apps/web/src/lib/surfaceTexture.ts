@@ -947,6 +947,9 @@ export function normalizeSurfaceTexture(input: unknown): SurfaceTextureSettings 
   if (out.pattern === "wood" && source.ringWidth === undefined) out.ringWidth = WOOD_RINGS[out.woodType];
   // Laid evenly is only for patterns without a direction (see SURFACE_TEXTURE_EVEN_PATTERNS): another one is laid as the body asks.
   if (out.projection === "even" && !SURFACE_TEXTURE_EVEN_PATTERNS.includes(out.pattern)) out.projection = "auto";
+  // Wrinkle paint lies in space and asks for no projection: its grid is laid as the body asks, so a projection left over
+  // from another pattern (all round on a cup) cannot keep a round body from having its strips cut (see cutStrips).
+  if (out.pattern === "wrinkle") out.projection = "auto";
   out.masks = normalizeSurfaceTextureMasks(source.masks);
   out.region = normalizeSurfaceTextureRegion(source.region);
   // A region is the layer's place: faces picked as well would not count.

@@ -19,6 +19,19 @@ function box(w: number, h: number, d: number): number[] {
   return quads.flatMap(([a, b, c, d]) => [...a, ...b, ...c, ...a, ...c, ...d]);
 }
 
+/** A closed cylinder standing on the plate (inside frame, y up), wound outward. */
+function cylinder(r: number, h: number, segments = 96): number[] {
+  const out: number[] = [];
+  const at = (a: number, y: number) => [r * Math.cos(a), y, r * Math.sin(a)];
+  for (let k = 0; k < segments; k += 1) {
+    const a0 = (2 * Math.PI * k) / segments, a1 = (2 * Math.PI * (k + 1)) / segments;
+    out.push(...at(a0, 0), ...at(a0, h), ...at(a1, h), ...at(a0, 0), ...at(a1, h), ...at(a1, 0));
+    out.push(0, h, 0, ...at(a1, h), ...at(a0, h));
+    out.push(0, 0, 0, ...at(a0, 0), ...at(a1, 0));
+  }
+  return out;
+}
+
 const layoutFor = (s: SurfaceTextureSettings) => makeSurfaceTextureLayout(prepareSurfaceBase(insideToScreenPositions(box(20, 20, 20))), s);
 
 /** The values on a square of a plane, `n` x `n` points 0.1 mm apart. */
@@ -70,6 +83,16 @@ describe("wrinkle paint as a surface texture (Discussion #2535)", () => {
       expect(surfaceTextureValueAt(10, y, z, 1, 0, 0, s, layout)).toBeCloseTo(surfaceTextureValueAt(10, y, z, 0, 1, 0, s, layout), 9);
     }
   });
+
+  it("asks for no projection: one left over from another pattern is laid as the body asks, the same grid as the default", () => {
+    expect(normalizeSurfaceTexture({ pattern: "wrinkle", projection: "allRound" }).projection).toBe("auto");
+    expect(normalizeSurfaceTexture({ pattern: "wrinkle", projection: "flat" }).projection).toBe("auto");
+    const cup = cylinder(20, 30);
+    const plain = applySurfaceTexture(cup, { pattern: "wrinkle" }, { maxTriangles: 250_000 });
+    const leftOver = applySurfaceTexture(cup, { pattern: "wrinkle", projection: "allRound" }, { maxTriangles: 250_000 });
+    expect(leftOver.stats.projection).toBe(plain.stats.projection);
+    expect(leftOver.indices.length).toBe(plain.indices.length);
+  }, 120_000);
 
   it("makes a closed body on a box, the ridges standing out no further than the depth", () => {
     const result = applySurfaceTexture(box(20, 20, 20), { pattern: "wrinkle" }, { maxTriangles: 250_000 });
