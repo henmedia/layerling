@@ -6354,7 +6354,7 @@ export const MESSAGES_SV: Partial<Record<MessageKey, string>> = {
   "workspace.footerHintNewDesigns": "Ingen design är öppen: det du ändrar här är din standard för nya designer och sparas direkt. En design du redan har behåller sina egna inställningar; ”{button}” i dess inställningar tar över dessa.",
   "workspace.makeDefault": "Gör till standard för nya designer",
   "workspace.useMyDefault": "Använd min standard",
-  "workspace.useMyDefaultHint": "Lägger de färger, det rutnät och de övriga inställningar du sparade med ”Gör till standard för nya designer” på den här designen. En skrivare i din standard följer med tillsammans med sin plattstorlek; enheterna behålls.",
+  "workspace.useMyDefaultHint": "Lägger de färger, det rutnät, den noggrannhet, det fäst mot rutnät och de övriga inställningar du sparade med ”Gör till standard för nya designer” på den här designen (noggrannhet och fäst mot rutnät när enheterna stämmer). En skrivare i din standard följer med tillsammans med sin plattstorlek; enheter och skala behålls.",
   "profiles.title": "Profiler",
   "profiles.choose": "Välj en profil",
   "profiles.apply": "Använd profil",

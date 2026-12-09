@@ -6264,7 +6264,7 @@ export const MESSAGES_PT_PT: Partial<Record<MessageKey, string>> = {
   "workspace.footerHintNewDesigns": "Nenhum projeto está aberto: o que mudares aqui é a tua predefinição para novos projetos e é guardado de imediato. Um projeto que já tens mantém as suas definições; «{button}» nas definições dele adota estas.",
   "workspace.makeDefault": "Guardar como predefinição para novos projetos",
   "workspace.useMyDefault": "Usar a minha predefinição",
-  "workspace.useMyDefaultHint": "Aplica a este projeto as cores, a grelha e as restantes definições que guardaste com “Guardar como predefinição para novos projetos”. O tamanho da base, a impressora e as unidades mantêm-se.",
+  "workspace.useMyDefaultHint": "Aplica a este projeto as cores, a grelha, a precisão, o passo de ajuste à grelha e as restantes definições que guardaste com “Guardar como predefinição para novos projetos” (precisão e passo de ajuste à grelha quando as unidades coincidem). Uma impressora guardada na predefinição vem com o tamanho da sua base; unidades e escala mantêm-se.",
   "profiles.title": "Perfis",
   "profiles.choose": "Escolher um perfil",
   "profiles.apply": "Usar perfil",

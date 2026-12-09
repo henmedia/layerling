@@ -6283,7 +6283,7 @@ export const MESSAGES_NL: Record<MessageKey, string> = {
   "workspace.footerHintNewDesigns": "Er is geen ontwerp open: wat je hier verandert, is je standaard voor nieuwe ontwerpen en wordt meteen opgeslagen. Een bestaand ontwerp houdt zijn eigen instellingen; \"{button}\" in zijn instellingen neemt deze over.",
   "workspace.makeDefault": "Als standaard instellen voor nieuwe ontwerpen",
   "workspace.useMyDefault": "Mijn standaard gebruiken",
-  "workspace.useMyDefaultHint": "Zet de kleuren, het raster en de andere instellingen die je met „Als standaard instellen voor nieuwe ontwerpen” hebt bewaard op dit ontwerp. Een printer in je standaard komt mee met de grootte van zijn bed; de eenheden blijven.",
+  "workspace.useMyDefaultHint": "Zet de kleuren, het raster, de nauwkeurigheid, het uitlijnraster en de andere instellingen die je met „Als standaard instellen voor nieuwe ontwerpen” hebt bewaard op dit ontwerp (nauwkeurigheid en uitlijnraster bij dezelfde eenheden). Een printer in je standaard komt mee met de grootte van zijn bed; eenheden en schaal blijven.",
   "profiles.title": "Profielen",
   "profiles.choose": "Kies een profiel",
   "profiles.apply": "Profiel gebruiken",

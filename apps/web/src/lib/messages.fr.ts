@@ -6267,7 +6267,7 @@ export const MESSAGES_FR: Partial<Record<MessageKey, string>> = {
   "workspace.footerHintNewDesigns": "Aucun projet n'est ouvert : ce que vous changez ici est votre réglage par défaut pour les nouveaux projets, enregistré aussitôt. Un projet existant garde ses propres réglages ; «{button}» dans ses réglages reprend ceux-ci.",
   "workspace.makeDefault": "Enregistrer par défaut pour les nouveaux designs",
   "workspace.useMyDefault": "Utiliser mon réglage par défaut",
-  "workspace.useMyDefaultHint": "Applique à ce design les couleurs, la grille et les autres réglages enregistrés avec « Enregistrer par défaut pour les nouveaux designs ». Une imprimante enregistrée par défaut vient avec la taille de son plateau ; les unités restent.",
+  "workspace.useMyDefaultHint": "Applique à ce design les couleurs, la grille, la précision, la grille d'accrochage et les autres réglages enregistrés avec « Enregistrer par défaut pour les nouveaux designs » (la précision et la grille d'accrochage quand les unités correspondent). Une imprimante enregistrée par défaut vient avec la taille de son plateau ; les unités et l'échelle restent.",
   "profiles.title": "Profils",
   "profiles.choose": "Choisir un profil",
   "profiles.apply": "Utiliser le profil",

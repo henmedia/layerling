@@ -6283,7 +6283,7 @@ export const MESSAGES_EN = {
   "workspace.footerHintNewDesigns": "No design is open: what you change here is your default for new designs and is saved at once. A design you already have keeps its own settings; \"{button}\" in its settings takes these over.",
   "workspace.makeDefault": "Save as default for new designs",
   "workspace.useMyDefault": "Use my default",
-  "workspace.useMyDefaultHint": "Puts the colours, grid and other settings you saved with “Save as default for new designs” on this design. A printer in your default comes along with its plate size; the units stay.",
+  "workspace.useMyDefaultHint": "Puts the colours, grid, accuracy, snap grid and other settings you saved with “Save as default for new designs” on this design (accuracy and snap grid when the units match). A printer in your default comes along with its plate size; units and scale stay.",
   "profiles.title": "Profiles",
   "profiles.choose": "Choose a profile",
   "profiles.apply": "Use profile",

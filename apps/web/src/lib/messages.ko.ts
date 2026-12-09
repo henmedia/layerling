@@ -6264,7 +6264,7 @@ export const MESSAGES_KO: Partial<Record<MessageKey, string>> = {
   "workspace.footerHintNewDesigns": "열린 디자인이 없습니다. 여기서 바꾼 내용은 새 디자인의 기본값이 되며 바로 저장됩니다. 이미 있는 디자인은 자신의 설정을 유지하며, 그 설정의 \"{button}\"으로 이것을 가져올 수 있습니다.",
   "workspace.makeDefault": "새 디자인의 기본값으로 설정",
   "workspace.useMyDefault": "내 기본값 사용",
-  "workspace.useMyDefaultHint": "“새 디자인의 기본값으로 설정”으로 저장한 색상, 그리드 및 기타 설정을 이 디자인에 적용합니다. 기본값에 프린터가 포함되어 있으면 해당 플레이트 크기도 함께 적용되며 단위는 유지됩니다.",
+  "workspace.useMyDefaultHint": "“새 디자인의 기본값으로 설정”으로 저장한 색상, 그리드, 정밀도, 스냅 그리드 및 기타 설정을 이 디자인에 적용합니다(정밀도와 스냅 그리드는 단위가 같을 때). 기본값에 프린터가 포함되어 있으면 해당 플레이트 크기도 함께 적용되며 단위와 배율은 유지됩니다.",
   "profiles.title": "프로필",
   "profiles.choose": "프로필 선택",
   "profiles.apply": "프로필 사용",

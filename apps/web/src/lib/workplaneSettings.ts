@@ -1284,8 +1284,8 @@ export function resetGridInSavedDefault(storage: Storage | null = browserStorage
  * "Use my default" (#754): the look the user saved with "Make default" - colours, grid, shadows, camera, shape
  * starts - put on the design that is open, which a file brings with its own. A printer in the saved default comes
  * along with its plate, since that is the printer the user prints on (#850); without one the design keeps its plate
- * and printer. The units and how they are shown stay with the design. The grid spacing stays too when the saved
- * default counts in other units, since it is a length in those.
+ * and printer. Units, inch format and scale stay with the design. Accuracy and grid spacing come along when the saved
+ * default counts in the same units (Discussion #2541), and stay with the design when it counts in other units.
  */
 export function workspaceWithSavedDefault(current: WorkplaneWorkspaceSettings, saved: WorkplaneWorkspaceSettings): WorkplaneWorkspaceSettings {
   const sameUnits = saved.units === current.units;
@@ -1302,8 +1302,7 @@ export function workspaceWithSavedDefault(current: WorkplaneWorkspaceSettings, s
     units: current.units,
     inchFormat: current.inchFormat,
     scale: current.scale,
-    accuracy: current.accuracy,
-    ...(sameUnits ? {} : { gridBlockPreset: current.gridBlockPreset, gridBlockSize: current.gridBlockSize }),
+    ...(sameUnits ? {} : { accuracy: current.accuracy, gridBlockPreset: current.gridBlockPreset, gridBlockSize: current.gridBlockSize }),
   };
 }
 

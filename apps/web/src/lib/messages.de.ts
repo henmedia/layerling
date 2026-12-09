@@ -6282,7 +6282,7 @@ export const MESSAGES_DE: Record<MessageKey, string> = {
   "workspace.footerHintNewDesigns": "Es ist kein Entwurf offen: Was du hier änderst, ist deine Vorgabe für neue Entwürfe und wird sofort gespeichert. Ein vorhandener Entwurf behält seine eigenen Einstellungen; „{button}“ in seinen Einstellungen übernimmt diese.",
   "workspace.makeDefault": "Als Vorgabe für neue Entwürfe sichern",
   "workspace.useMyDefault": "Meine Vorgabe verwenden",
-  "workspace.useMyDefaultHint": "Legt die Farben, das Raster und die übrigen Einstellungen, die du mit „Als Vorgabe für neue Entwürfe sichern“ gespeichert hast, auf diesen Entwurf. Ein Drucker in der Vorgabe kommt mit seiner Plattengröße mit; die Einheiten bleiben.",
+  "workspace.useMyDefaultHint": "Legt die Farben, das Raster, Genauigkeit, Einrastraster und die übrigen Einstellungen, die du mit „Als Vorgabe für neue Entwürfe sichern“ gespeichert hast, auf diesen Entwurf (Genauigkeit und Einrastraster bei gleichen Einheiten). Ein Drucker in der Vorgabe kommt mit seiner Plattengröße mit; Einheiten und Maßstab bleiben.",
   "profiles.title": "Profile",
   "profiles.choose": "Profil wählen",
   "profiles.apply": "Profil verwenden",

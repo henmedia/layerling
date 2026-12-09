@@ -6288,7 +6288,7 @@ export const MESSAGES_PL: Partial<Record<MessageKey, string>> = {
   "workspace.footerHintNewDesigns": "Żaden projekt nie jest otwarty: to, co tu zmienisz, jest domyślne dla nowych projektów i zapisuje się od razu. Istniejący projekt zachowuje własne ustawienia; „{button}” w jego ustawieniach przejmuje te.",
   "workspace.makeDefault": "Ustaw jako domyślne dla nowych projektów",
   "workspace.useMyDefault": "Użyj moich domyślnych",
-  "workspace.useMyDefaultHint": "Nakłada na ten projekt kolory, siatkę i inne ustawienia zapisane przyciskiem „Ustaw jako domyślne dla nowych projektów”. Drukarka z ustawień domyślnych przychodzi razem z rozmiarem swojego stołu, a jednostki zostają.",
+  "workspace.useMyDefaultHint": "Nakłada na ten projekt kolory, siatkę, dokładność, siatkę przyciągania i inne ustawienia zapisane przyciskiem „Ustaw jako domyślne dla nowych projektów” (dokładność i siatka przyciągania przy tych samych jednostkach). Drukarka z ustawień domyślnych przychodzi razem z rozmiarem swojego stołu, a jednostki i skala zostają.",
   "profiles.title": "Profile",
   "profiles.choose": "Wybierz profil",
   "profiles.apply": "Użyj profilu",

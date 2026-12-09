@@ -6005,7 +6005,7 @@ export const MESSAGES_DA: Partial<Record<MessageKey, string>> = {
   "workspace.footerHintNewDesigns": "Intet design er åbent: det, du ændrer her, er din standard for nye designs og gemmes med det samme. Et eksisterende design beholder sine egne indstillinger; \"{button}\" i dets indstillinger overtager disse.",
   "workspace.makeDefault": "Gør til standard for nye designs",
   "workspace.useMyDefault": "Brug min standard",
-  "workspace.useMyDefaultHint": "Lægger de farver, gitteret og andre indstillinger, du gemte med „Gør til standard for nye designs“, på dette design. En printer i standarden kommer med sin pladestørrelse; enhederne bliver ikke ændret.",
+  "workspace.useMyDefaultHint": "Lægger de farver, gitteret, præcision, snap-gitter og andre indstillinger, du gemte med „Gør til standard for nye designs“, på dette design (præcision og snap-gitter ved samme enheder). En printer i standarden kommer med sin pladestørrelse; enheder og skala bliver ikke ændret.",
   "profiles.title": "Profiler",
   "profiles.choose": "Vælg en profil",
   "profiles.apply": "Brug profil",

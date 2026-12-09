@@ -2005,12 +2005,22 @@ export function WorkspaceSettingsModal({
                       const next = workspaceWithSavedDefault(workspace, savedDefault.workspace);
                       setGridBlockSizeDraft(next.gridBlockSize.toFixed(next.accuracy));
                       onWorkspaceChange({ ...next, scale: normalizeScaleForUnits(next.units, next.scale) });
+                      if (savedDefault.workspace.units === workspace.units) onSnapChange(savedDefault.snap);
                     }}
                   >
                     {t("workspace.useMyDefault")}
                   </button>
                 ) : null}
-                <SettingsFileButtons workspace={workspace} snap={snap} onWorkspaceChange={onWorkspaceChange} onSnapChange={onSnapChange} forNewDesigns={forNewDesigns} />
+                <SettingsFileButtons
+                  workspace={workspace}
+                  snap={snap}
+                  onWorkspaceChange={(next) => {
+                    setGridBlockSizeDraft(next.gridBlockSize.toFixed(next.accuracy));
+                    onWorkspaceChange({ ...next, scale: normalizeScaleForUnits(next.units, next.scale) });
+                  }}
+                  onSnapChange={onSnapChange}
+                  forNewDesigns={forNewDesigns}
+                />
                 {forNewDesigns ? null : <button
                   className="make-default-button"
                   onClick={() => {

@@ -6362,7 +6362,7 @@ export const MESSAGES_ES: Partial<Record<MessageKey, string>> = {
   "workspace.footerHintNewDesigns": "No hay ningún diseño abierto: lo que cambies aquí es tu configuración predeterminada para diseños nuevos y se guarda al instante. Un diseño que ya tienes conserva sus propios ajustes; «{button}» en sus ajustes toma estos.",
   "workspace.makeDefault": "Fijar por defecto para diseños nuevos",
   "workspace.useMyDefault": "Usar mis ajustes",
-  "workspace.useMyDefaultHint": "Aplica a este diseño los colores, la cuadrícula y los demás ajustes que guardaste con «Fijar por defecto para diseños nuevos». Si en tus ajustes por defecto hay una impresora, se aplica también el tamaño de su cama; las unidades no cambian.",
+  "workspace.useMyDefaultHint": "Aplica a este diseño los colores, la cuadrícula, la precisión, la cuadrícula de ajuste y los demás ajustes que guardaste con «Fijar por defecto para diseños nuevos» (la precisión y la cuadrícula de ajuste cuando coinciden las unidades). Si en tus ajustes por defecto hay una impresora, se aplica también el tamaño de su cama; las unidades y la escala no cambian.",
   "profiles.title": "Perfiles",
   "profiles.choose": "Elegir un perfil",
   "profiles.apply": "Usar perfil",

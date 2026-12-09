@@ -6270,7 +6270,7 @@ export const MESSAGES_PT_BR: Partial<Record<MessageKey, string>> = {
   "workspace.footerHintNewDesigns": "Nenhum design está aberto: o que você muda aqui é o seu padrão para novos designs e é salvo na hora. Um design que você já tem mantém as próprias configurações; \"{button}\" nas configurações dele adota estas.",
   "workspace.makeDefault": "Tornar padrão para novos projetos",
   "workspace.useMyDefault": "Usar minha configuração padrão",
-  "workspace.useMyDefaultHint": "Aplica a este projeto as cores, a grade e as outras configurações que você salvou com “Tornar padrão para novos projetos”. Uma impressora salva no padrão vem junto com o tamanho da mesa dela; as unidades continuam como estão.",
+  "workspace.useMyDefaultHint": "Aplica a este projeto as cores, a grade, a precisão, a grade de encaixe e as outras configurações que você salvou com “Tornar padrão para novos projetos” (precisão e grade de encaixe quando as unidades coincidem). Uma impressora salva no padrão vem junto com o tamanho da mesa dela; unidades e escala continuam como estão.",
   "profiles.title": "Perfis",
   "profiles.choose": "Escolher um perfil",
   "profiles.apply": "Usar perfil",

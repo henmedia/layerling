@@ -6272,7 +6272,7 @@ export const MESSAGES_JA: Partial<Record<MessageKey, string>> = {
   "workspace.footerHintNewDesigns": "デザインは開いていません。ここで変えた内容は新しいデザインの既定になり、すぐに保存されます。すでにあるデザインは自分の設定を保ちます。その設定の「{button}」でこれを取り込めます。",
   "workspace.makeDefault": "新しいデザインの初期値にする",
   "workspace.useMyDefault": "自分の初期値を使う",
-  "workspace.useMyDefaultHint": "「新しいデザインの初期値にする」で保存した色、グリッド、そのほかの設定を、このデザインに使います。初期値にプリンターが入っていれば、そのプレートの大きさもいっしょに使います。単位はそのままです。",
+  "workspace.useMyDefaultHint": "「新しいデザインの初期値にする」で保存した色、グリッド、精度、スナップグリッド、そのほかの設定を、このデザインに使います（精度とスナップグリッドは単位が同じとき）。初期値にプリンターが入っていれば、そのプレートの大きさもいっしょに使います。単位と縮尺はそのままです。",
   "profiles.title": "プロファイル",
   "profiles.choose": "プロファイルを選ぶ",
   "profiles.apply": "プロファイルを使う",

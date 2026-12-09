@@ -6264,7 +6264,7 @@ export const MESSAGES_TR: Partial<Record<MessageKey, string>> = {
   "workspace.footerHintNewDesigns": "Açık bir tasarım yok: burada değiştirdikleriniz yeni tasarımlar için varsayılanınız olur ve hemen kaydedilir. Var olan bir tasarım kendi ayarlarını korur; ayarlarındaki \"{button}\" bunları alır.",
   "workspace.makeDefault": "Yeni tasarımlar için varsayılan yap",
   "workspace.useMyDefault": "Varsayılanımı kullan",
-  "workspace.useMyDefaultHint": "“Yeni tasarımlar için varsayılan olarak kaydet” ile kaydettiğiniz renkleri, ızgarayı ve diğer ayarları bu tasarıma uygular. Varsayılanınızdaki yazıcı, tabla boyutuyla birlikte gelir; birimler olduğu gibi kalır.",
+  "workspace.useMyDefaultHint": "“Yeni tasarımlar için varsayılan yap” ile kaydettiğiniz renkleri, ızgarayı, hassasiyeti, yakalama ızgarasını ve diğer ayarları bu tasarıma uygular (birimler aynıysa hassasiyet ve yakalama ızgarası da gelir). Varsayılanınızdaki yazıcı, tabla boyutuyla birlikte gelir; birimler ve ölçek olduğu gibi kalır.",
   "profiles.title": "Profiller",
   "profiles.choose": "Bir profil seçin",
   "profiles.apply": "Profili kullan",

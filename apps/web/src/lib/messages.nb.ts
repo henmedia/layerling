@@ -6264,7 +6264,7 @@ export const MESSAGES_NB: Partial<Record<MessageKey, string>> = {
   "workspace.footerHintNewDesigns": "Ingen design er åpent: det du endrer her, er standarden din for nye design og lagres med en gang. Et design du allerede har, beholder sine egne innstillinger; «{button}» i innstillingene tar over disse.",
   "workspace.makeDefault": "Gjør til standard for nye design",
   "workspace.useMyDefault": "Bruk min standard",
-  "workspace.useMyDefaultHint": "Legger fargene, rutenettet og de andre innstillingene du lagret med «Gjør til standard for nye design» på dette designet. En skriver i standarden din følger med sammen med størrelsen på utskriftsplaten; enhetene beholdes.",
+  "workspace.useMyDefaultHint": "Legger fargene, rutenettet, nøyaktigheten, festerutenettet og de andre innstillingene du lagret med «Gjør til standard for nye design» på dette designet (nøyaktighet og festerutenett når enhetene er like). En skriver i standarden din følger med sammen med størrelsen på utskriftsplaten; enheter og skala beholdes.",
   "profiles.title": "Profiler",
   "profiles.choose": "Velg en profil",
   "profiles.apply": "Bruk profil",

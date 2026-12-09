@@ -35,11 +35,39 @@ describe("using the saved default on an open design", () => {
     expect(workspaceWithSavedDefault(fromFile, mine).gridBlockSize).toBe(mine.gridBlockSize);
   });
 
-  it("keeps the design's grid spacing and units when the saved default counts in other units", () => {
-    const imperial = { ...mine, units: "Imperial", gridBlockSize: 25.4, gridBlockPreset: "1 in" };
-    const next = workspaceWithSavedDefault(fromFile, imperial);
-    expect(next.units).toBe(fromFile.units);
+  // Discussion #2541: accuracy comes along when the units match, and stays with the design when they differ.
+  it("takes accuracy and custom snap grids when the units are the same, keeping units, inch format and scale", () => {
+    const detailed = {
+      ...mine,
+      accuracy: 3 as const,
+      inchFormat: "decimal" as const,
+      scale: "1:100 (meters)",
+      customSnapGrids: [{ name: "Peg", size: 7.5 }],
+    };
+    const metricDesign = {
+      ...fromFile,
+      accuracy: 1 as const,
+      inchFormat: "fraction" as const,
+      scale: "1:10 (centimeters)",
+    };
+    const next = workspaceWithSavedDefault(metricDesign, detailed);
+    expect(next.accuracy).toBe(3);
+    expect(next.customSnapGrids).toEqual([{ name: "Peg", size: 7.5 }]);
+    expect(next.units).toBe(metricDesign.units);
+    expect(next.inchFormat).toBe("fraction");
+    expect(next.scale).toBe("1:10 (centimeters)");
+  });
+
+  it("keeps the design's grid spacing, accuracy, units, inch format and scale when the saved default counts in other units", () => {
+    const imperial = { ...mine, units: "Imperial", inchFormat: "decimal" as const, scale: "1:12 (feet)", accuracy: 3 as const, gridBlockSize: 25.4, gridBlockPreset: "1 in" };
+    const metricDesign = { ...fromFile, accuracy: 1 as const, scale: "1:10 (centimeters)" };
+    const next = workspaceWithSavedDefault(metricDesign, imperial);
+    expect(next.units).toBe(metricDesign.units);
+    expect(next.inchFormat).toBe(metricDesign.inchFormat);
+    expect(next.scale).toBe("1:10 (centimeters)");
+    expect(next.accuracy).toBe(1);
     expect(next.gridBlockSize).toBe(20);
+    expect(next.gridBlockPreset).toBe("Custom");
     expect(next.gridColor).toBe("#3366ff");
   });
 });

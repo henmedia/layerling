@@ -6264,7 +6264,7 @@ export const MESSAGES_FI: Partial<Record<MessageKey, string>> = {
   "workspace.footerHintNewDesigns": "Mitään suunnitelmaa ei ole auki: tässä tekemäsi muutokset ovat oletuksesi uusille suunnitelmille ja tallentuvat heti. Olemassa oleva suunnitelma pitää omat asetuksensa; sen asetusten \"{button}\" ottaa nämä käyttöön.",
   "workspace.makeDefault": "Aseta oletukseksi uusille suunnitelmille",
   "workspace.useMyDefault": "Käytä omaa oletustani",
-  "workspace.useMyDefaultHint": "Ottaa tässä suunnitelmassa käyttöön värit, ruudukon ja muut asetukset, jotka tallensit toiminnolla ”Aseta oletukseksi uusille suunnitelmille”. Oletuksessa oleva tulostin tulee alustakokoineen mukaan; yksiköt pysyvät ennallaan.",
+  "workspace.useMyDefaultHint": "Ottaa tässä suunnitelmassa käyttöön värit, ruudukon, tarkkuuden, kohdistusruudukon ja muut asetukset, jotka tallensit toiminnolla ”Aseta oletukseksi uusille suunnitelmille” (tarkkuus ja kohdistusruudukko, kun yksiköt ovat samat). Oletuksessa oleva tulostin tulee alustakokoineen mukaan; yksiköt ja mittakaava pysyvät ennallaan.",
   "profiles.title": "Profiilit",
   "profiles.choose": "Valitse profiili",
   "profiles.apply": "Käytä profiilia",

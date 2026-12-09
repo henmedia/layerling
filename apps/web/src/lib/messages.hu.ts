@@ -6270,7 +6270,7 @@ export const MESSAGES_HU: Partial<Record<MessageKey, string>> = {
   "workspace.footerHintNewDesigns": "Nincs nyitott terv: amit itt módosítasz, az az új tervek alapértelmezése, és azonnal mentődik. A meglévő tervek megtartják a saját beállításaikat; a beállításaikban az „{button}” átveszi ezeket.",
   "workspace.makeDefault": "Legyen alapértelmezett új terveknél",
   "workspace.useMyDefault": "Saját alapbeállításom használata",
-  "workspace.useMyDefaultHint": "A „Legyen alapértelmezett új terveknél” gombbal mentett színeket, rácsot és többi beállítást teszi erre a tervre. Az alapbeállításodban szereplő nyomtató a tárgyasztala méretével együtt jön; a mértékegységek maradnak.",
+  "workspace.useMyDefaultHint": "A „Legyen alapértelmezett új terveknél” gombbal mentett színeket, rácsot, pontosságot, illesztőrácsot és többi beállítást teszi erre a tervre (a pontosságot és az illesztőrácsot azonos mértékegységek esetén). Az alapbeállításodban szereplő nyomtató a tárgyasztala méretével együtt jön; a mértékegységek és a méretarány maradnak.",
   "profiles.title": "Profilok",
   "profiles.choose": "Profil választása",
   "profiles.apply": "Profil használata",

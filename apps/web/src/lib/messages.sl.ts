@@ -4782,7 +4782,7 @@ export const MESSAGES_SL: Partial<Record<MessageKey, string>> = {
   "workspace.footerHintNewDesigns": "Noben načrt ni odprt: kar spremenite tukaj, je vaša privzeta nastavitev za nove načrte in se takoj shrani. Obstoječi načrt obdrži svoje nastavitve; »{button}« v njegovih nastavitvah prevzame te.",
   "workspace.makeDefault": "Nastavi kot privzeto za nove projekte",
   "workspace.useMyDefault": "Uporabi mojo privzeto",
-  "workspace.useMyDefaultHint": "Na ta osnutek uporabi barve, mrežo in druge nastavitve, shranjene z „Nastavi kot privzeto za nove projekte“. Tiskalnik iz privzetih nastavitev pride skupaj z velikostjo svoje plošče; enote ostanejo.",
+  "workspace.useMyDefaultHint": "Na ta osnutek uporabi barve, mrežo, natančnost, mrežo pripenjanja in druge nastavitve, shranjene z „Nastavi kot privzeto za nove projekte“ (natančnost in mreža pripenjanja pri enakih enotah). Tiskalnik iz privzetih nastavitev pride skupaj z velikostjo svoje plošče; enote in merilo ostanejo.",
   "profiles.title": "Profili",
   "profiles.choose": "Izberi profil",
   "profiles.apply": "Uporabi profil",

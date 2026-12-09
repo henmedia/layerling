@@ -6345,7 +6345,7 @@ export const MESSAGES_IT: Partial<Record<MessageKey, string>> = {
   "workspace.footerHintNewDesigns": "Nessun progetto è aperto: ciò che cambi qui è la tua impostazione predefinita per i nuovi progetti e viene salvato subito. Un progetto esistente mantiene le sue impostazioni; \"{button}\" nelle sue impostazioni riprende queste.",
   "workspace.makeDefault": "Imposta come predefinito per i nuovi progetti",
   "workspace.useMyDefault": "Usa le mie impostazioni predefinite",
-  "workspace.useMyDefaultHint": "Applica a questo progetto i colori, la griglia e le altre impostazioni salvate con «Imposta come predefinito per i nuovi progetti». La dimensione della piastra, la stampante e le unità di misura restano invariate.",
+  "workspace.useMyDefaultHint": "Applica a questo progetto i colori, la griglia, la precisione, la griglia di aggancio e le altre impostazioni salvate con «Imposta come predefinito per i nuovi progetti» (precisione e griglia di aggancio quando le unità coincidono). Una stampante nelle impostazioni predefinite viene portata insieme alle dimensioni della sua piastra; unità e scala restano invariate.",
   "profiles.title": "Profili",
   "profiles.choose": "Scegli un profilo",
   "profiles.apply": "Usa profilo",

@@ -6264,7 +6264,7 @@ export const MESSAGES_MS: Partial<Record<MessageKey, string>> = {
   "workspace.footerHintNewDesigns": "Tiada reka bentuk dibuka: apa yang anda ubah di sini ialah lalai anda untuk reka bentuk baharu dan disimpan serta-merta. Reka bentuk sedia ada mengekalkan tetapannya sendiri; \"{button}\" dalam tetapannya mengambil tetapan ini.",
   "workspace.makeDefault": "Jadikan lalai untuk reka bentuk baharu",
   "workspace.useMyDefault": "Gunakan lalai saya",
-  "workspace.useMyDefaultHint": "Gunakan warna, grid dan tetapan lain yang anda simpan melalui “Jadikan lalai untuk reka bentuk baharu” pada reka bentuk ini. Jika pencetak dalam tetapan lalai anda digunakan, saiz Platformnya turut dibawa; unit kekal sama.",
+  "workspace.useMyDefaultHint": "Gunakan warna, grid, ketepatan, grid snap dan tetapan lain yang anda simpan melalui “Jadikan lalai untuk reka bentuk baharu” pada reka bentuk ini (ketepatan dan grid snap apabila unit sepadan). Jika pencetak dalam tetapan lalai anda digunakan, saiz platformnya turut dibawa; unit dan skala kekal sama.",
   "profiles.title": "Profil",
   "profiles.choose": "Pilih profil",
   "profiles.apply": "Gunakan profil",

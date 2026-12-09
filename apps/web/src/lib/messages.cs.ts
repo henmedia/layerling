@@ -6262,7 +6262,7 @@ export const MESSAGES_CS: Record<MessageKey, string> = {
   "workspace.footerHintNewDesigns": "Není otevřen žádný návrh: co zde změníte, je vaše výchozí nastavení pro nové návrhy a uloží se hned. Existující návrh si ponechá vlastní nastavení; „{button}“ v jeho nastavení převezme tato.",
   "workspace.makeDefault": "Nastavit jako výchozí pro nové projekty",
   "workspace.useMyDefault": "Použít moji výchozí",
-  "workspace.useMyDefaultHint": "Použije na tento návrh barvy, mřížku a další nastavení uložená přes „Nastavit jako výchozí pro nové projekty“. Tiskárna uložená ve výchozím nastavení přijde i s velikostí své desky; jednotky zůstanou.",
+  "workspace.useMyDefaultHint": "Použije na tento návrh barvy, mřížku, přesnost, krok přichytávání a další nastavení uložená přes „Nastavit jako výchozí pro nové projekty“ (přesnost a krok přichytávání při stejných jednotkách). Tiskárna uložená ve výchozím nastavení přijde i s velikostí své desky; jednotky a měřítko zůstanou.",
   "profiles.title": "Profily",
   "profiles.choose": "Vyberte profil",
   "profiles.apply": "Použít profil",

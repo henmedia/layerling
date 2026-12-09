@@ -6272,7 +6272,7 @@ export const MESSAGES_ZH_TW: Partial<Record<MessageKey, string>> = {
   "workspace.footerHintNewDesigns": "目前沒有開啟設計：你在這裡所做的變更是新設計的預設設定，會立即儲存。既有的設計保留自己的設定；在其設定中點「{button}」即可套用這些設定。",
   "workspace.makeDefault": "設為新設計的預設",
   "workspace.useMyDefault": "使用我的預設值",
-  "workspace.useMyDefaultHint": "把你用「設為新設計的預設」儲存的顏色、網格和其他設定套用到這個設計。預設值中的印表機會連同其平台尺寸一起帶入；單位保持不變。",
+  "workspace.useMyDefaultHint": "把你用「設為新設計的預設」儲存的顏色、網格、精度、吸附網格和其他設定套用到這個設計（單位相同時會一併套用精度和吸附網格）。預設值中的印表機會連同其平台尺寸一起帶入；單位和比例保持不變。",
   "profiles.title": "設定檔",
   "profiles.choose": "選擇設定檔",
   "profiles.apply": "使用設定檔",

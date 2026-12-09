@@ -6264,7 +6264,7 @@ export const MESSAGES_RO: Partial<Record<MessageKey, string>> = {
   "workspace.footerHintNewDesigns": "Niciun proiect nu este deschis: ce schimbi aici este setarea ta implicită pentru proiectele noi și se salvează imediat. Un proiect existent își păstrează setările; „{button}” din setările lui le preia pe acestea.",
   "workspace.makeDefault": "Fă implicit pentru proiectele noi",
   "workspace.useMyDefault": "Folosește valoarea mea implicită",
-  "workspace.useMyDefaultHint": "Aplică acestui proiect culorile, grila și celelalte setări salvate cu „Fă implicit pentru proiectele noi”. O imprimantă din valoarea ta implicită vine cu mărimea platformei ei; unitățile rămân.",
+  "workspace.useMyDefaultHint": "Aplică acestui proiect culorile, grila, precizia, grila de fixare și celelalte setări salvate cu „Fă implicit pentru proiectele noi” (precizia și grila de fixare când unitățile coincid). O imprimantă din valoarea ta implicită vine cu mărimea platformei ei; unitățile și scara rămân.",
   "profiles.title": "Profiluri",
   "profiles.choose": "Alege un profil",
   "profiles.apply": "Folosește profilul",

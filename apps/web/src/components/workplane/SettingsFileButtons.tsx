@@ -64,7 +64,7 @@ export function SettingsFileButtons({
     }
     const next = workspaceWithSavedDefault(workspace, parsed.workspace);
     onWorkspaceChange(next);
-    if (next.units === workspace.units) onSnapChange(parsed.snap);
+    if (next.units === parsed.workspace.units) onSnapChange(parsed.snap);
     setMessage(t("workspace.importSettingsDone"));
   };
 
