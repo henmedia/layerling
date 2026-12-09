@@ -64,7 +64,9 @@ export function buildRevolvedSketchSolid(cad: OcctKernel, sketch: SketchProfile,
   if (!revolveProfileFitsAxis(profile)) throw new Error("The profile crosses the revolve axis");
   const regions = cadSketchRegions(profile);
   if (regions.length === 0) throw new Error("No closed profile found. Draw at least one closed loop and ensure it has no degenerate (zero-area) geometry.");
-  const maxZ = Math.max(...profile.points.flatMap((point) => [point.z, point.handleIn?.z ?? point.z, point.handleOut?.z ?? point.z]));
+  // A loop, not a spread: a traced or imported outline with tens of thousands of points overflows the call stack.
+  let maxZ = Number.NEGATIVE_INFINITY;
+  for (const point of profile.points) maxZ = Math.max(maxZ, point.z, point.handleIn?.z ?? point.z, point.handleOut?.z ?? point.z);
   const sweep = Math.abs(sweepAngle);
   const angle = Math.min(2 * Math.PI, (sweep * Math.PI) / 180);
   const rotation = sweepAngle < 0 ? startAngle + sweepAngle : startAngle;

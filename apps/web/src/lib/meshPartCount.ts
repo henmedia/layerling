@@ -136,7 +136,10 @@ export function withCavitiesJoined(mesh: MeshData, components: number[][], toler
   if (host.every((index) => index === -1)) return components;
   const joined = components.map((component, piece) => (host[piece] === -1 ? [...component] : null));
   host.forEach((index, piece) => {
-    if (index !== -1) joined[index]!.push(...components[piece]);
+    if (index === -1) return;
+    // A loop, not a spread: a cavity of some 125,000 triangles overflows the call stack.
+    const into = joined[index]!;
+    for (const face of components[piece]) into.push(face);
   });
   return joined.filter((component): component is number[] => component !== null);
 }

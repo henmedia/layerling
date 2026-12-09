@@ -1570,6 +1570,10 @@ export function syncSplitPlane(state: ThreeState | null, plane: ModelSplitPlane 
         const gap = Math.min(2, arrowLength / 4);
         [[end, along], [start, along.clone().negate()]].forEach(([from, way]) => {
           const arrow = new THREE.ArrowHelper(way, from.clone().add(lift).addScaledVector(way, gap), arrowLength, arrowColor, arrowLength * 0.35, arrowLength * 0.25);
+          // three.js gives every ArrowHelper the same line and cone geometry; clearing the split layer disposes what it
+          // holds, so each arrow gets copies of its own (the shared ones were only uploaded again, Antigravity round 32).
+          arrow.line.geometry = arrow.line.geometry.clone();
+          arrow.cone.geometry = arrow.cone.geometry.clone();
           arrow.traverse((part) => {
             const material = (part as THREE.Mesh).material as THREE.Material | undefined;
             if (material) {

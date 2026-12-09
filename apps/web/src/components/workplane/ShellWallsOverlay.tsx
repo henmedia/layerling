@@ -7,6 +7,7 @@ import { projectToScreen, type ThreeState } from "@/components/workplane/Viewpor
 import { shellWallDragged, type ShellWallsPick } from "@/components/workplane/ShellWallsPlan";
 import { MAX_SHELL_DIVIDER_WALLS, type ShellDividerWall, type ShellScoop } from "@/lib/shellGridLimits";
 import { shellScoopOf, shellScoopsWith, shellSplitWall, shellWallEnds, shellWallRoom, type ShellWallRoom } from "@/lib/shellWalls";
+import { setPickRayFromCamera } from "@/lib/cameraRay";
 import { t } from "@/lib/i18n";
 import { formatCurrentLengthShort } from "@/lib/measurementUnits";
 import type { WorkplaneShape } from "@/types/layerling";
@@ -110,7 +111,9 @@ function pointerInRoom(state: ThreeState, shape: WorkplaneShape, clientX: number
   const pointer = new THREE.Vector2(((clientX - rect.left) / rect.width) * 2 - 1, -((clientY - rect.top) / rect.height) * 2 + 1);
   const raycaster = new THREE.Raycaster();
   state.camera.updateMatrixWorld();
-  raycaster.setFromCamera(pointer, state.camera);
+  // In the flat view (O) the camera's near plane lies in front of it: the ray starts there, or a box top behind the
+  // camera's position was never hit and the walls stuck (Antigravity, round 32).
+  setPickRayFromCamera(raycaster, pointer, state.camera);
   const plane = new THREE.Plane().setFromCoplanarPoints(frame.toWorld(0, 0), frame.toWorld(1, 0), frame.toWorld(0, 1));
   const hit = raycaster.ray.intersectPlane(plane, new THREE.Vector3());
   return hit ? frame.fromWorld(hit) : null;

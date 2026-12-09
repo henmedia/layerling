@@ -1384,19 +1384,16 @@ export function SketchWorkspace({
   // One corner, or several selected ones that get the same radius or distance at once (#269).
   const selectedCornerIds = sketchSelectedPointIds(selected);
   // Points and lines selected together (a frame, a click inside a shape): one bar for both kinds of tool (#283).
-  const selectedLines = sketchSelectedSegmentIds(selected)
-    .map((id) => displayProfile.segments.find((segment) => segment.id === id))
-    .filter((segment): segment is SketchSegment => Boolean(segment));
-  const canCurveLines = selectedLines.some((segment) => !isSegmentCurved(displayProfile, segment));
-  const canStraightenLines = selectedLines.some((segment) => isSegmentCurved(displayProfile, segment) || (segment.kind ?? "line") !== "line");
-  const manyCorners = selected?.kind === "multiple" && selectedCornerIds.some((id) => canApplySketchCornerTreatment(displayProfile, id));
+  // What the selection allows, worked out once per sketch and selection and not on every hover, pan or drag frame,
+  // with the points and lines looked up by id: a frame round a traced outline of 3,000 points took 352 ms a render
+  // that way, 1.9 ms now (Antigravity, round 32, measured in Node).
+  const hasCurveThroughPoints = Boolean(onCurveThroughPoints);
+  const hasSetPointsMode = Boolean(onSetPointsMode);
+  const { selectedLines, canCurveLines, canStraightenLines, manyCorners, canCurveThroughPoints, multiSplitPointIds, canSplitPoints } = useMemo(
+    () => sketchSelectionAbilities(displayProfile, selected, hasCurveThroughPoints, hasSetPointsMode),
+    [displayProfile, selected, hasCurveThroughPoints, hasSetPointsMode],
+  );
   const manyLines = selected?.kind === "multiple" && selectedLines.length > 0 && Boolean(onCurveSegments && onStraightenSegments);
-  const canCurveThroughPoints = selected?.kind === "multiple" && Boolean(onCurveThroughPoints) && selectedCornerIds.length >= 3 && curveStretches(displayProfile, selectedCornerIds).length > 0;
-  const multiSplitPointIds = selected?.kind === "multiple" && !selected.imageIds?.length ? sketchSelectionMovePointIds(displayProfile, selected) : [];
-  const canSplitPoints = selected?.kind === "multiple" && Boolean(onSetPointsMode) && multiSplitPointIds.some((id) => {
-    const point = displayProfile.points.find((entry) => entry.id === id);
-    return Boolean(point && canSplitSketchPoint(point));
-  });
   const handleApplyCorner = () => {
     if (selectedCornerIds.length === 0 || !activeCornerDialog) return;
     const val = cornerDraft === null ? readSketchCornerSize(activeCornerDialog) : parseLengthMm(cornerDraft);
@@ -2814,7 +2811,8 @@ export function SketchWorkspace({
     referenceShapes.filter((shape) => !shape.hidden).forEach((shape) => {
       const slice = referenceSlices?.[shape.id];
       if (slice) {
-        points.push(...svgPathPoints(slice));
+        // A loop, not a spread: a section through a large mesh gives more points than a call takes (Antigravity, round 32).
+        for (const point of svgPathPoints(slice)) points.push(point);
         return;
       }
       const footprint = referenceFootprints.get(shape.id);
@@ -2827,7 +2825,7 @@ export function SketchWorkspace({
         : isRoundReference(shape)
           ? [{ x: shape.x, z: shape.z }, { x: shape.x - halfWidth, z: shape.z }, { x: shape.x + halfWidth, z: shape.z }, { x: shape.x, z: shape.z - halfDepth }, { x: shape.x, z: shape.z + halfDepth }]
           : rectangleReferencePoints(shape.x, shape.z, halfWidth, halfDepth);
-      points.push(...local.map(turn));
+      for (const point of local) points.push(turn(point));
     });
     // Rounded, so a corner at 0 is 0 and not 7e-15.
     return points.map((point) => ({ x: Number(point.x.toFixed(4)) || 0, z: Number(point.z.toFixed(4)) || 0 }));
@@ -5067,4 +5065,54 @@ function SketchImagePositionField({
       />
     </label>
   );
+}
+
+/**
+ * What the sketch's selection bar may offer, as the bar read it before (Antigravity, round 32): the same helpers,
+ * each given only the points and lines it looks at, found through maps instead of a search of the whole sketch per
+ * selected point or line. The first point or line of an id wins, as `find` did.
+ */
+export function sketchSelectionAbilities(profile: SketchProfile, selected: SketchSelection, curveThroughPoints: boolean, setPointsMode: boolean) {
+  const pointById = new Map<string, SketchPoint>();
+  for (const point of profile.points) if (!pointById.has(point.id)) pointById.set(point.id, point);
+  const segmentById = new Map<string, SketchSegment>();
+  const segmentsAtPoint = new Map<string, SketchSegment[]>();
+  for (const segment of profile.segments) {
+    if (!segmentById.has(segment.id)) segmentById.set(segment.id, segment);
+    for (const id of segment.startId === segment.endId ? [segment.startId] : [segment.startId, segment.endId]) {
+      const list = segmentsAtPoint.get(id);
+      if (list) list.push(segment);
+      else segmentsAtPoint.set(id, [segment]);
+    }
+  }
+  const pointsOf = (ids: readonly string[]) => {
+    const points: SketchPoint[] = [];
+    for (const id of ids) {
+      const point = pointById.get(id);
+      if (point && !points.includes(point)) points.push(point);
+    }
+    return points;
+  };
+  // The segment's two ends only: all `isSegmentCurved` reads.
+  const curved = (segment: SketchSegment) => isSegmentCurved({ ...profile, points: pointsOf([segment.startId, segment.endId]) }, segment);
+  // The point, its lines and their far ends: all the corner test reads.
+  const cornerAllowed = (id: string) => {
+    const segments = segmentsAtPoint.get(id) ?? [];
+    const ends = segments.flatMap((segment) => [segment.startId, segment.endId]);
+    return canApplySketchCornerTreatment({ ...profile, points: pointsOf([id, ...ends]), segments }, id);
+  };
+  const selectedCornerIds = sketchSelectedPointIds(selected);
+  const selectedLines = sketchSelectedSegmentIds(selected)
+    .map((id) => segmentById.get(id))
+    .filter((segment): segment is SketchSegment => Boolean(segment));
+  const canCurveLines = selectedLines.some((segment) => !curved(segment));
+  const canStraightenLines = selectedLines.some((segment) => curved(segment) || (segment.kind ?? "line") !== "line");
+  const manyCorners = selected?.kind === "multiple" && selectedCornerIds.some(cornerAllowed);
+  const canCurveThroughPoints = selected?.kind === "multiple" && curveThroughPoints && selectedCornerIds.length >= 3 && curveStretches(profile, selectedCornerIds).length > 0;
+  const multiSplitPointIds = selected?.kind === "multiple" && !selected.imageIds?.length ? sketchSelectionMovePointIds(profile, selected) : [];
+  const canSplitPoints = selected?.kind === "multiple" && setPointsMode && multiSplitPointIds.some((id) => {
+    const point = pointById.get(id);
+    return Boolean(point && canSplitSketchPoint(point));
+  });
+  return { selectedLines, canCurveLines, canStraightenLines, manyCorners, canCurveThroughPoints, multiSplitPointIds, canSplitPoints };
 }

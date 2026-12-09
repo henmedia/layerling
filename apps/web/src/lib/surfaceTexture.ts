@@ -6772,7 +6772,9 @@ export function surfaceTextureRegionFromLasso(
     const across = dir[0] * face[0] + dir[1] * face[1] + dir[2] * face[2];
     if (Math.abs(across) < 1e-9) continue;
     const t = (offset - (from[0] * face[0] + from[1] * face[1] + from[2] * face[2])) / across;
-    if (t <= 0) continue;
+    // Only an eye has a behind. A flat view's camera may stand inside the body (its depth range reaches behind it, see
+    // fitCameraDepthRange): a face behind the camera's position is still in the picture there (Antigravity round 32).
+    if (view.perspective && t <= 0) continue;
     const [u, v] = surfaceTextureRegionPoint(face, middle, from.map((f, k) => f + t * dir[k]));
     points.push([Math.round(u * 1000) / 1000, Math.round(v * 1000) / 1000]);
   }

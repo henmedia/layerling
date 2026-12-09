@@ -23,7 +23,7 @@ import { applySplitConnectors, dovetailSizeOf, dropSplitSlivers, lipOutlines, pl
 import { cutMeshAlongPaint, paintedWorldMesh } from "@/lib/paintMesh";
 import { addConnectorTallies, filamentDowelLength, filamentDowels, NO_CONNECTORS, splitFramePoint, tongueOutlines, type SplitConnectorKind, type SplitConnectorOptions, type SplitConnectorTally, type SplitTongueOutline } from "@/lib/splitConnectors";
 import { shapeBedFootprint } from "@/lib/printBed";
-import { MAX_SPLIT_FIT_PIECES, SPLIT_FIT_AXES, splitFitCell, splitFitConnectorNeedsOneDirection, splitFitDirections, splitFitDividers, splitFitPieceFits, splitFitPieceName, splitFitPieceSize, type SplitFitAxisPlan, type SplitFitBed, type SplitFitDivider, type SplitFitPlan } from "@/lib/splitFit";
+import { MAX_SPLIT_FIT_PIECES, SPLIT_FIT_AXES, splitFitCell, splitFitConnectorNeedsOneDirection, splitFitDirections, splitFitDividers, splitFitPieceAcross, splitFitPieceFits, splitFitPieceName, splitFitPieceSize, type SplitFitAxisPlan, type SplitFitBed, type SplitFitDivider, type SplitFitPlan } from "@/lib/splitFit";
 import { MAX_SPLIT_PIECES, splitAxisLabel, splitPlaneIntersectsPoints, splitShapeFromWorldPositions, type ModelSplitPlane } from "@/lib/modelSplit";
 import { starSettingsForSize } from "@/lib/starGeometry";
 import { canonicalizeShape, hasFixedSize, cleanRotationDegrees, isNonSolidShape, meshYawDegrees, mirrorSign, normalizeDegrees, preservesEdgeTreatmentSize, resizedImportedCoordinates, resizedShapeSize, shapeDepth, shapeHasShapeDeform, shapeHasTaper, shapeTaperDimensions, shapeWidth, withHoleMode } from "@/lib/workplaneShapes";
@@ -1433,8 +1433,10 @@ export function splitFitRefusal(plan: SplitFitPlan | null, connectors: Pick<Spli
 export function splitFitPiecesOverBed(parts: readonly WorkplaneShape[], bed: SplitFitBed): WorkplaneShape[] {
   return parts.filter((part) => {
     if (part.hole || part.hidden) return false;
-    const size = splitFitPieceSize(meshForShape(part).vertices);
-    return size !== null && !splitFitPieceFits(size, bed);
+    const vertices = meshForShape(part).vertices;
+    const size = splitFitPieceSize(vertices);
+    // On a round plate the piece's own outline decides, not its box: a round piece fits a plate its box's diagonal does not.
+    return size !== null && !splitFitPieceFits(size, bed, bed.round ? splitFitPieceAcross(vertices) : undefined);
   });
 }
 
@@ -1470,6 +1472,11 @@ export type SplitShapesOutcome =
     status: "done";
     replacements: Map<string, WorkplaneShape[]>;
     splitCount: number;
+    /**
+     * How many pieces the cut made, the dowels left out (Antigravity round 32): the solids, or the holes when only holes
+     * were cut. A stretch counts the parts it made.
+     */
+    pieceCount: number;
     closedHoles: number;
     /** What the connectors came to, when the split was asked for them. */
     connectors?: SplitConnectorTally;
@@ -1637,6 +1644,12 @@ async function splitGroupByParts(
   return first && second ? { parts: [first, second], closedHoles } : null;
 }
 
+/** How many pieces a cut made (SplitShapesOutcome.pieceCount): its solids, or its holes when it cut only holes. */
+function splitPieceCount(pieces: readonly WorkplaneShape[]) {
+  const solids = pieces.filter((piece) => !piece.hole).length;
+  return solids > 0 ? solids : pieces.length;
+}
+
 /**
  * Splits every target the plane crosses; `stillCurrent` is asked after each one. `splitOne` makes
  * each cut, off the page in the editor (lib/geometryWorker.ts), the test whether the plane crosses
@@ -1653,6 +1666,8 @@ export async function splitShapesByPlane(
   stretchOptions?: StretchOptions,
 ): Promise<SplitShapesOutcome> {
   const replacements = new Map<string, WorkplaneShape[]>();
+  // The pieces each cut made, its dowels (after the two halves) left out; a stretch's parts as they are.
+  const made: WorkplaneShape[] = [];
   let splitCount = 0;
   let closedHoles = 0;
   let pattern: StretchPattern | undefined;
@@ -1687,6 +1702,7 @@ export async function splitShapesByPlane(
     if (!stillCurrent()) return { status: "stale" };
     if (!result.parts) return { status: "failed", shape, error: result.error ?? t("split.error.failedDefault") };
     replacements.set(shape.id, result.parts);
+    for (const part of stretch === undefined ? result.parts.slice(0, 2) : result.parts) made.push(part);
     splitCount += 1;
     firstStretched ??= shape;
     closedHoles += result.closedHoles ?? 0;
@@ -1694,7 +1710,7 @@ export async function splitShapesByPlane(
     if (tally && "connectors" in result && result.connectors) tally = addConnectorTallies(tally, result.connectors);
   }
   if (stretchOptions?.fill === "pattern" && firstStretched && !pattern) return { status: "failed", shape: firstStretched, error: t("split.error.patternNotFound") };
-  return { status: "done", replacements, splitCount, closedHoles, ...(tally ? { connectors: tally } : {}), ...(pattern ? { pattern } : {}) };
+  return { status: "done", replacements, splitCount, pieceCount: splitPieceCount(made), closedHoles, ...(tally ? { connectors: tally } : {}), ...(pattern ? { pattern } : {}) };
 }
 
 /**
@@ -1722,6 +1738,25 @@ export async function splitShapesIntoPieces(
   planes: readonly SplitPlaneArgs[],
   runCut: (targets: WorkplaneShape[], plane: SplitPlaneArgs) => Promise<SplitShapesOutcome>,
 ): Promise<SplitShapesOutcome> {
+  const outcome = await cutIntoPieces(targets, planes, runCut);
+  if (outcome.status !== "done") return outcome;
+  const { status, replacements, splitCount, pieceCount, closedHoles, connectors } = outcome;
+  return { status, replacements, splitCount, pieceCount, closedHoles, ...(connectors ? { connectors } : {}) };
+}
+
+/** A cut into pieces with each target's pieces and dowels apart, by the target's id (cutIntoPieces). */
+type PiecesOutcome = Exclude<SplitShapesOutcome, { status: "done" }>
+  | (Extract<SplitShapesOutcome, { status: "done" }> & { piecesOf: Map<string, WorkplaneShape[]>; dowelsOf: Map<string, WorkplaneShape[]> });
+
+/**
+ * splitShapesIntoPieces with each target's pieces and dowels apart as well (`piecesOf`, `dowelsOf`, by the target's id),
+ * so Split to fit tells them apart by where they came from, not by their names.
+ */
+async function cutIntoPieces(
+  targets: readonly WorkplaneShape[],
+  planes: readonly SplitPlaneArgs[],
+  runCut: (targets: WorkplaneShape[], plane: SplitPlaneArgs) => Promise<SplitShapesOutcome>,
+): Promise<PiecesOutcome> {
   type Pending = { shape: WorkplaneShape; source: WorkplaneShape };
   let pending: Pending[] = targets.map((shape) => ({ shape, source: shape }));
   const pieces = new Map<string, WorkplaneShape[]>();
@@ -1751,6 +1786,8 @@ export async function splitShapesIntoPieces(
     });
   }
   const replacements = new Map<string, WorkplaneShape[]>();
+  const piecesOf = new Map<string, WorkplaneShape[]>();
+  const dowelsOf = new Map<string, WorkplaneShape[]>();
   pending.forEach(({ shape, source }) => {
     const below = pieces.get(source.id);
     if (!below) return;
@@ -1767,8 +1804,11 @@ export async function splitShapesIntoPieces(
       return moved;
     });
     replacements.set(source.id, [...named, ...dowels]);
+    piecesOf.set(source.id, named);
+    dowelsOf.set(source.id, dowels);
   });
-  return { status: "done", replacements, splitCount: replacements.size, closedHoles, ...(tally ? { connectors: tally } : {}) };
+  const pieceCount = splitPieceCount([...piecesOf.values()].flat());
+  return { status: "done", replacements, splitCount: replacements.size, pieceCount, closedHoles, ...(tally ? { connectors: tally } : {}), piecesOf, dowelsOf };
 }
 
 /**
@@ -1795,7 +1835,7 @@ export async function splitShapesIntoGrid(
   let tally: SplitConnectorTally | undefined;
   for (const planes of passes) {
     if (!planes.length) continue;
-    const outcome = await splitShapesIntoPieces(entries.map((entry) => entry.shape), planes, runCut);
+    const outcome = await cutIntoPieces(entries.map((entry) => entry.shape), planes, runCut);
     if (outcome.status !== "done") {
       if (outcome.status === "failed") {
         const source = entries.find((entry) => entry.shape.id === outcome.shape.id)?.source ?? outcome.shape;
@@ -1805,20 +1845,18 @@ export async function splitShapesIntoGrid(
     }
     closedHoles += outcome.closedHoles;
     if (outcome.connectors) tally = addConnectorTallies(tally ?? NO_CONNECTORS, outcome.connectors);
+    const { piecesOf, dowelsOf } = outcome;
     entries = entries.flatMap((entry) => {
-      const parts = outcome.replacements.get(entry.shape.id);
-      if (!parts) return [entry];
+      const cut = piecesOf.get(entry.shape.id);
+      if (!cut) return [entry];
       cutSources.add(entry.source.id);
-      // splitShapesIntoPieces gives the pieces first, then the dowels, which it names as dowels.
-      const dowelName = t("split.dowelsName", { name: entry.shape.name });
-      const firstDowel = parts.findIndex((part) => part.name === dowelName);
-      const piecesOf = firstDowel < 0 ? parts : parts.slice(0, firstDowel);
-      const dowels = firstDowel < 0 ? [] : parts.slice(firstDowel);
+      const dowels = dowelsOf.get(entry.shape.id) ?? [];
       if (dowels.length) loose.set(entry.source.id, [...(loose.get(entry.source.id) ?? []), ...dowels]);
-      return piecesOf.map((shape) => ({ shape, source: entry.source }));
+      return cut.map((shape) => ({ shape, source: entry.source }));
     });
   }
   const replacements = new Map<string, WorkplaneShape[]>();
+  const gridPieces: WorkplaneShape[] = [];
   for (const target of targets) {
     if (!cutSources.has(target.id)) continue;
     const named = entries
@@ -1843,8 +1881,9 @@ export async function splitShapesIntoGrid(
       return moved;
     });
     replacements.set(target.id, [...named, ...dowels]);
+    gridPieces.push(...named);
   }
-  return { status: "done", replacements, splitCount: replacements.size, closedHoles, ...(tally ? { connectors: tally } : {}) };
+  return { status: "done", replacements, splitCount: replacements.size, pieceCount: splitPieceCount(gridPieces), closedHoles, ...(tally ? { connectors: tally } : {}) };
 }
 
 /**
@@ -2488,7 +2527,12 @@ function partColorMeshes(
     painted?.push({ part, place: (mesh) => outer(own(mesh)), affine });
     // Placed colour by colour: a twisted group slices the faces it turns into bands, and each band keeps its colour.
     const byColor = new Map<string, number[]>();
-    paintedMesh.faceColors.forEach((color, face) => byColor.set(color, [...(byColor.get(color) ?? []), face]));
+    // Each face added to its colour's list in place: copying the list for every face took seconds on a large painted part.
+    paintedMesh.faceColors.forEach((color, face) => {
+      const list = byColor.get(color);
+      if (list) list.push(face);
+      else byColor.set(color, [face]);
+    });
     const vertices: Vec3[] = [];
     const faces: Array<[number, number, number]> = [];
     const faceColors: string[] = [];
@@ -2504,7 +2548,8 @@ function partColorMeshes(
       }) as [number, number, number]);
       const placed = own({ name: paintedMesh.mesh.name, vertices: patchVertices, faces: patchFaces });
       const base = vertices.length;
-      vertices.push(...placed.vertices);
+      // One by one: spread as arguments, a patch of some hundred thousand corners overflowed the call stack.
+      for (const vertex of placed.vertices) vertices.push(vertex);
       placed.faces.forEach(([a, b, c]) => {
         faces.push([a + base, b + base, c + base]);
         faceColors.push(color);

@@ -605,6 +605,11 @@ export async function typefaceFromFontFile(bytes: ArrayBuffer, fileName: string,
     }
   }
   addArabicForms(font, byCharacter);
+  // A character map may name numbers that are no character (a 32-bit cmap allows them): String.fromCodePoint threw a
+  // bare RangeError for them instead of "font-unreadable" (Antigravity round 32). They are left out.
+  for (const code of [...byCharacter.keys()]) {
+    if (!Number.isInteger(code) || code < 0 || code > 0x10ffff) byCharacter.delete(code);
+  }
   const rank = customFontRanks(new Set([...byCharacter.keys()].map((code) => String.fromCodePoint(code))));
   const codes = [...byCharacter.keys()].sort((a, b) => rank(String.fromCodePoint(a)) - rank(String.fromCodePoint(b)) || a - b).slice(0, MAX_CUSTOM_FONT_CHARACTERS);
   const glyphs: Record<string, TypefaceGlyph> = {};
@@ -673,6 +678,8 @@ export function checkedTypefaceData(raw: unknown, label: string): FontData {
   if (!box || typeof box !== "object") throw new Error(`${label}.boundingBox is missing`);
   ["xMin", "yMin", "xMax", "yMax"].forEach((key) => finite(box[key], `boundingBox.${key}`));
   finite(data.underlineThickness ?? 0, "underlineThickness");
+  if (data.ascender !== undefined) finite(data.ascender, "ascender");
+  if (data.descender !== undefined) finite(data.descender, "descender");
   const glyphs = data.glyphs as Record<string, unknown> | undefined;
   if (!glyphs || typeof glyphs !== "object") throw new Error(`${label}.glyphs is missing`);
   const entries = Object.entries(glyphs);
@@ -687,6 +694,9 @@ export function checkedTypefaceData(raw: unknown, label: string): FontData {
     if (glyph.o !== undefined) {
       if (typeof glyph.o !== "string" || glyph.o.length > MAX_GLYPH_OUTLINE_LENGTH) throw new Error(`${label} has an invalid outline`);
       if (!/^[mlqb0-9eE.\- ]*$/.test(glyph.o)) throw new Error(`${label} has an outline with unknown commands`);
+      // Each command with its count of numbers, each a finite one: "m 1e400 0" passed the characters above and drew
+      // from infinity (Antigravity round 32).
+      if (glyph.o.trim() && !contoursFromOutline(glyph.o)) throw new Error(`${label} has an invalid outline`);
     }
   }
   return data as unknown as FontData;

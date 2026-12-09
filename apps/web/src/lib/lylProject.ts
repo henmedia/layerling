@@ -1286,6 +1286,7 @@ function unzipArchive(bytes: Uint8Array, wanted?: (name: string) => boolean) {
       if (eocd < 0) throw new Error("invalid zip data");
       const entryCount = view.getUint16(eocd + 10, true);
       let offset = view.getUint32(eocd + 16, true);
+      const seen = new Set<string>();
       for (let index = 0; index < entryCount; index += 1) {
         const method = view.getUint16(offset + 10, true);
         const packedSize = view.getUint32(offset + 20, true);
@@ -1296,7 +1297,15 @@ function unzipArchive(bytes: Uint8Array, wanted?: (name: string) => boolean) {
         const name = strFromU8(bytes.subarray(offset + 46, offset + 46 + nameLength), !(view.getUint16(offset + 8, true) & 2048));
         offset += 46 + nameLength + view.getUint16(offset + 30, true) + view.getUint16(offset + 32, true);
         if (wanted && !wanted(name)) continue;
+        // The same checks as unzipBounded (Antigravity round 32): a local header where the directory points, the packed
+        // bytes inside the file, a stored entry as long as the directory says (its limits were checked on that size),
+        // and no name twice (inspectZipBeforeExpansion reads names as UTF-8, here a name without the flag is Latin-1).
+        if (local + 30 > bytes.byteLength || view.getUint32(local, true) !== 0x04034b50) throw new Error(`'${name}' is damaged`);
         const start = local + 30 + view.getUint16(local + 26, true) + view.getUint16(local + 28, true);
+        if (start + packedSize > bytes.byteLength) throw new Error(`'${name}' is damaged`);
+        if (method === 0 && packedSize !== expanded) throw new Error(`'${name}' holds more than its directory says`);
+        if (seen.has(name)) throw new Error(".lyl package contains an unsafe or duplicate file path");
+        seen.add(name);
         if (method === 0) files[name] = bytes.slice(start, start + packedSize);
         else if (method !== 8) throw new Error(`unknown compression type ${method}`);
         else if (expanded < 524_288 || packedSize > 0.8 * expanded) files[name] = inflateSync(bytes.subarray(start, start + packedSize), { out: new Uint8Array(expanded) });
@@ -1315,14 +1324,21 @@ function unzipArchive(bytes: Uint8Array, wanted?: (name: string) => boolean) {
       }
       const entry = large[next++];
       let terminate: () => void = () => undefined;
-      terminate = inflate(entry.packed, { size: entry.expanded, consume: true }, (error, data) => {
-        running.delete(terminate);
-        if (error) fail(error);
-        else {
-          files[entry.name] = data;
-          startNext();
-        }
-      });
+      // fflate starts its worker right here: where that throws (no workers allowed), the workers already running are
+      // ended and the promise rejected, instead of an error out of a worker's callback that leaves it pending for good.
+      try {
+        terminate = inflate(entry.packed, { size: entry.expanded, consume: true }, (error, data) => {
+          running.delete(terminate);
+          if (error) fail(error);
+          else {
+            files[entry.name] = data;
+            startNext();
+          }
+        });
+      } catch (error) {
+        fail(error);
+        return;
+      }
       running.add(terminate);
     };
     for (let slot = 0; slot < Math.min(UNZIP_WORKERS, large.length); slot += 1) startNext();

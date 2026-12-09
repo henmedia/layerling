@@ -565,6 +565,8 @@ export type CadFaceInfo = {
 export type CadModifierFaces = {
   list: Array<CadFaceInfo & { owner: number }>;
   mesh?: { positions: Float32Array; indices: Uint32Array; triangleFaces: Int32Array };
+  /** Set instead of `mesh` when a part fell back to its triangles (no exact faces to pick): "faceted". */
+  meshUnavailable?: "faceted";
 };
 
 /** Faces a mesh was rebuilt with as an exact solid, by kind; facets are flat pieces of a freeform area. */

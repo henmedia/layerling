@@ -21,6 +21,23 @@ import { quaternionForShape, shapeCenter } from "@/components/workplane/Viewport
 import { MIN_SHAPE_SIZE, boxDimensionsAlongAxes, clamp, selectionFrameForShapes } from "./viewportShapeObjects";
 import { framePoint, frameLocalPoint, selectionFrameCorners } from "./viewportTransformOverlays";
 
+/** A pipe clamp built from its settings (Discussion #2523): canonicalizeShape keeps its width and depth and its least height. */
+function isParametricPipeClamp(shape: WorkplaneShape) {
+  return shape.kind === "pipeClamp" && !shape.importedMesh && !shape.cadBrep && !shape.groupedShapes?.length;
+}
+
+/** Which of a body's own measures runs along `axis`, when one does; null for a slant. */
+function ownMeasureAlong(shape: WorkplaneShape, axis: THREE.Vector3): "width" | "height" | "depth" | null {
+  const turn = quaternionForShape(shape);
+  const direction = axis.clone().normalize();
+  const own = [
+    { name: "width" as const, vector: new THREE.Vector3(1, 0, 0) },
+    { name: "height" as const, vector: new THREE.Vector3(0, 1, 0) },
+    { name: "depth" as const, vector: new THREE.Vector3(0, 0, 1) },
+  ];
+  return own.find((entry) => Math.abs(entry.vector.applyQuaternion(turn).dot(direction)) > 0.999)?.name ?? null;
+}
+
 export const MIN_ELEVATION = -POSITION_TYPED_LIMIT;
 export const MAX_ELEVATION = POSITION_TYPED_LIMIT;
 export type ResizeSigns = { x: number; z: number };
@@ -250,6 +267,18 @@ export function patchWithResizeAnchor(
   axis: ShapeInspectorUpdateOptions["resizeAxis"] | DimensionMark["axis"],
   anchor: ResizeAnchorMemory | null,
 ) {
+  // A pipe clamp's sizes as it will be built, before the side that stays is worked out: canonicalizeShape puts back its
+  // width and depth and its least height, and the anchor was placed for the size asked (Antigravity, round 32).
+  if (isParametricPipeClamp(shape) && ("width" in patch || "depth" in patch || "height" in patch)) {
+    const plan = pipeClampPlan({ ...shape, ...patch });
+    patch = {
+      ...patch,
+      ...("width" in patch ? { width: plan.width } : {}),
+      ...("depth" in patch ? { depth: plan.depth } : {}),
+      ...("height" in patch ? { height: plan.height } : {}),
+      ...("size" in patch ? { size: resizedShapeSize(plan.width, plan.depth) } : {}),
+    };
+  }
   // Eine eingetippte Position ist selbst der Wunsch; die Unterkante
   // festzuhalten wuerde die neue Hoehe gleich wieder zuruecksetzen.
   if ("elevation" in patch || "x" in patch || "z" in patch) {
@@ -430,6 +459,28 @@ function resizeShapeFromFrameHandleBox(
     flipX = false;
     flipZ = false;
     // Shift on a corner must not grow its height either (the clamp's width along the pipe), as the frame stays put.
+    uniformScale = 1;
+  }
+  // Lying on its side (a pipe that runs across), the same: a handle along its fixed width or depth keeps the size it has,
+  // one along its own height is held at the least height. Before, the middle was placed for the stretched size,
+  // canonicalizeShape put the size back, and the clamp slid across the plate (Antigravity, round 32).
+  if (lying && isParametricPipeClamp(shape) && (signs.x || signs.z)) {
+    const fitted = (axis: THREE.Vector3, current: number, next: number) => {
+      const own = ownMeasureAlong(shape, axis);
+      if (own === "height") return { size: pipeClampPlan({ ...shape, height: next }).height, fixed: false };
+      if (own) return { size: current, fixed: true };
+      return { size: next, fixed: false };
+    };
+    if (signs.x) {
+      const x = fitted(frame.xAxis, width, nextWidth);
+      nextWidth = x.size;
+      if (x.fixed) flipX = false;
+    }
+    if (signs.z) {
+      const z = fitted(frame.zAxis, depth, nextDepth);
+      nextDepth = z.size;
+      if (z.fixed) flipZ = false;
+    }
     uniformScale = 1;
   }
   const heightAnchorY = altKey ? frame.center.y : selectionWorldYBounds(frame).min;
@@ -674,11 +725,15 @@ function resizeShapeAlongFrameNormalBox(
     return importedPatch;
   }
 
+  // A pipe clamp keeps its width and depth whichever way it lies: the handle along one of them changes nothing, or the
+  // middle moved for a size canonicalizeShape puts back and the clamp rose off the plate (Antigravity, round 32).
+  const pipeClampMeasure = isParametricPipeClamp(shape) ? ownMeasureAlong(shape, frame.yAxis) : null;
+  if (pipeClampMeasure === "width" || pipeClampMeasure === "depth") return {};
   // A Gridfinity bin is whole height units (a tray's height is free): the height is rounded before the fixed face is kept.
-  // A pipe clamp's height never drops below what its screw hole and pockets need (Discussion #2523).
+  // A pipe clamp's height never drops below what its screw hole and pockets need (Discussion #2523), turned or not.
   const frameHeight = shape.kind === "gridfinity" && !shape.rotationX && !shape.rotationZ
     ? gridfinityFootprintPatch({ ...shape, height: Math.abs(nextFrameHeight) }).height
-    : shape.kind === "pipeClamp" && !shape.importedMesh && !shape.cadBrep && !shape.groupedShapes?.length && !shape.rotationX && !shape.rotationZ
+    : pipeClampMeasure === "height"
       ? pipeClampPlan({ ...shape, height: Math.abs(nextFrameHeight) }).height
       : nextFrameHeight;
   // Negative past the other face: the centre crosses the fixed face, the sizes stay positive.
@@ -848,7 +903,8 @@ export function scaleSelectionItems(
  * stretched one fills its box), as gridfinityFootprintPatch and textFitScale decide.
  */
 export function cornerKeepsBothSides(shape: WorkplaneShape) {
-  if (keepsRoundFootprint(shape) || shape.kind === "thread") return false;
+  // A pipe clamp keeps its width and depth (Discussion #2523).
+  if (keepsRoundFootprint(shape) || shape.kind === "thread" || isParametricPipeClamp(shape)) return false;
   if (shape.kind === "gridfinity") {
     const type = normalizeGridfinityType(shape.gridfinityType);
     return type === "tray" || (type === "baseplate" && Boolean(normalizeGridfinityOutline(shape.gridfinityOutline)));

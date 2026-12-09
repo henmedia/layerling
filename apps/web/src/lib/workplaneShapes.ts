@@ -1,4 +1,4 @@
-import { skadisFixedSize } from "@/lib/skadisGeometry";
+import { MIN_SKADIS_JOINER, MIN_SKADIS_JOINER_PLATE, normalizeSkadisBoard, normalizeSkadisPart, skadisFixedSize } from "@/lib/skadisGeometry";
 import { pipeClampPlan } from "@/lib/pipeClampPlan";
 import { createLocalId, localIdBase } from "@/lib/localIds";
 import { repairClampedMeshBase } from "@/lib/importedMeshBase";
@@ -760,6 +760,14 @@ export function canonicalizeShape(unrepaired: WorkplaneShape): WorkplaneShape {
   // seat in one size (Discussion #2482).
   const fixedSize = shape.kind === "skadis" ? skadisFixedSize(next) : null;
   if (fixedSize) Object.assign(next, { ...fixedSize, size: resizedShapeSize(fixedSize.width, fixedSize.depth) });
+  // The Nordic Joiner (PR #2551) is built no smaller than its least size and its board plus the least plate: its box says
+  // so too, or the selection frame, footprint, align and read_scene would differ from the mesh after a grip drag.
+  if (shape.kind === "skadis" && normalizeSkadisPart(next.skadisPart) === "joiner" && !shape.importedMesh && !shape.cadBrep && !shape.groupedShapes?.length) {
+    const width = Math.max(MIN_SKADIS_JOINER, next.width);
+    const depth = Math.max(normalizeSkadisBoard(next.skadisBoard) + MIN_SKADIS_JOINER_PLATE, next.depth);
+    if (width !== next.width || depth !== next.depth) Object.assign(next, { width, depth, size: resizedShapeSize(width, depth) });
+    next.height = Math.max(MIN_SKADIS_JOINER, next.height);
+  }
   // A GT2 pulley (Discussion #1319): the teeth, the belt width, the flanges and the hub set its box.
   if (shape.kind === "pulley") Object.assign(next, pulleyFootprint(next));
   // A pipe clamp (Discussion #2523): its box is always the clamp's own width, depth and minimum-clamped height.

@@ -279,7 +279,9 @@ export function cameraSideOfPlane(camera: THREE.Camera, point: THREE.Vector3, no
 
 function orderPlatesForView(scene: THREE.Scene, camera: THREE.Camera) {
   let activePlate: THREE.Object3D | null = null;
-  scene.traverse((object) => {
+  // Only plates that are drawn: the view bar's switch hides them on their parent layer, and a hidden plate must not cut
+  // see-through bodies in two (Antigravity, round 32).
+  scene.traverseVisible((object) => {
     if (object.name === "WorkplaneBase") {
       activePlate = object;
       object.renderOrder = -10;
@@ -436,8 +438,8 @@ export function showFaceMarksThroughPlates(scene: THREE.Object3D, camera: THREE.
   if (markBox.isEmpty()) return null;
 
   const opened: THREE.Material[] = [];
-  scene.traverse((object) => {
-    if (!PLATE_NAMES.has(object.name) || !object.visible) return;
+  scene.traverseVisible((object) => {
+    if (!PLATE_NAMES.has(object.name)) return;
     const material = (object as THREE.Mesh).material;
     if (!material || Array.isArray(material) || !material.depthWrite) return;
     object.updateWorldMatrix(true, false);

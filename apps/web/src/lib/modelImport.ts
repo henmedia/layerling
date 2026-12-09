@@ -27,6 +27,9 @@ export type ImportFailure = { fileName: string; reason: string };
  * andere Programme ihre OBJ, mit der .mtl daneben) wird ausgepackt, und .mtl-Dateien
  * sind keine eigenen Teile, sondern die Farben fuer die OBJ daneben.
  */
+/** What the model files of an imported ZIP may unpack to together, as its directory claims it. */
+const IMPORT_ZIP_UNPACKED_BYTES = 1024 * 1024 * 1024;
+
 async function prepareImportFiles(files: readonly File[]) {
   const expanded: File[] = [];
   const failures: ImportFailure[] = [];
@@ -36,8 +39,16 @@ async function prepareImportFiles(files: readonly File[]) {
       continue;
     }
     try {
+      // fflate makes room for each file at the size its directory gives before inflating it: a ZIP whose files claim
+      // gigabytes took the page down instead of being refused (Antigravity round 32). 1 GB together, as for a .lyl.
+      let claimed = 0;
       const entries = unzipSync(new Uint8Array(await file.arrayBuffer()), {
-        filter: (entry) => !entry.name.endsWith("/") && /\.(obj|mtl|stl|3mf|svg|step|stp|dxf)$/i.test(entry.name) && !/(^|\/)__MACOSX\//.test(entry.name),
+        filter: (entry) => {
+          if (entry.name.endsWith("/") || !/\.(obj|mtl|stl|3mf|svg|step|stp|dxf)$/i.test(entry.name) || /(^|\/)__MACOSX\//.test(entry.name)) return false;
+          claimed += entry.originalSize;
+          if (claimed > IMPORT_ZIP_UNPACKED_BYTES) throw new Error("ZIP unpacks to more than 1 GB");
+          return true;
+        },
       });
       const inside = Object.entries(entries).map(([name, bytes]) => new File([bytes as BlobPart], name.split("/").pop() || name));
       if (!inside.some((entry) => !/\.mtl$/i.test(entry.name))) {

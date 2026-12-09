@@ -68,8 +68,29 @@ export const ARCH_PART_LIBRARY_ENTRIES: readonly { id: string; category: string;
  * the nine tiles read as nine parts rather than the 60 they are. 0 for an id that is no building part's entry.
  */
 export function archPartEntryPartCount(assetId: string): number {
-  const category = ARCH_PART_LIBRARY_ENTRIES.find((entry) => entry.id === assetId)?.category;
-  return category ? MODELS.filter((model) => model.cat === category).length : 0;
+  return archPartEntryParts().get(assetId)?.length ?? 0;
+}
+
+let entryParts: ReadonlyMap<string, readonly ArchPartModel[]> | null = null;
+/** Each library entry's parts, gathered once (the tiles ask on every render of the toolbar). */
+function archPartEntryParts(): ReadonlyMap<string, readonly ArchPartModel[]> {
+  if (entryParts) return entryParts;
+  const byCategory = new Map<string, ArchPartModel[]>();
+  for (const model of MODELS) {
+    const list = byCategory.get(model.cat);
+    if (list) list.push(model);
+    else byCategory.set(model.cat, [model]);
+  }
+  entryParts = new Map(ARCH_PART_LIBRARY_ENTRIES.map((entry) => [entry.id, byCategory.get(entry.category) ?? []]));
+  return entryParts;
+}
+
+/**
+ * The names of the parts behind a library entry, German and English: the shape search finds a style's tile by a part in
+ * it ("Kran", "Hoist", "Wimperg") as well as by the words of its style.
+ */
+export function archPartEntryPartNames(assetId: string): string[] {
+  return (archPartEntryParts().get(assetId) ?? []).flatMap((model) => [model.name, model.enName]);
 }
 
 /** The model a library entry puts in (the kind's own entry: the round-arched window). */

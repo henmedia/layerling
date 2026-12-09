@@ -985,6 +985,8 @@ export function SecondaryToolbar({
       if (!(event.ctrlKey || event.metaKey) || event.shiftKey || event.altKey || pressedKey(event) !== "k") return;
       // Not over a dialog that holds the keys, nor behind the start page (Antigravity, round 20).
       if (editorKeysHeld()) return;
+      // Nor while a body is split or a drag changes the design, as the keys of your own below (Antigravity, round 32).
+      if (splitActiveRef.current || interactionActiveRefRef.current?.current) return;
       event.preventDefault();
       openPaletteRef.current();
     };

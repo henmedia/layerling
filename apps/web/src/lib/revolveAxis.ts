@@ -14,8 +14,15 @@ export function revolveAxisOffset(profile: SketchProfile, settings?: Partial<Ske
   const normalized = normalizeSketchRevolveSettings(settings);
   const radii = sketchProfileToRevolvePolygons(profile, normalized).flatMap((polygon) => polygon.map((point) => point[0]));
   if (radii.length === 0 || Math.abs(normalized.sweepAngle) >= 360) return { x: 0, z: 0 };
-  const inner = Math.max(0, Math.min(...radii));
-  const outer = Math.max(0, Math.max(...radii));
+  // Loops, not spreads: a long outline overflows the call stack.
+  let smallest = Number.POSITIVE_INFINITY;
+  let largest = Number.NEGATIVE_INFINITY;
+  for (const radius of radii) {
+    smallest = Math.min(smallest, radius);
+    largest = Math.max(largest, radius);
+  }
+  const inner = Math.max(0, smallest);
+  const outer = Math.max(0, largest);
   const sweep = Math.abs(normalized.sweepAngle);
   const first = normalized.sweepAngle < 0 ? normalized.startAngle + normalized.sweepAngle : normalized.startAngle;
   const last = first + sweep;

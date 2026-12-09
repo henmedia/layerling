@@ -25,6 +25,10 @@ export function ellipsePieces(curve: THREE.EllipseCurve): SvgPiece[] {
   // The sweep exactly as EllipseCurve.getPoint works it out.
   const twoPi = Math.PI * 2;
   let delta = curve.aEndAngle - curve.aStartAngle;
+  // Angles that are no number, or so large that taking a turn off changes nothing, never left the loops below (Antigravity
+  // round 32). Beyond a few turns the remainder is taken at once, exactly; up to there the loops run as EllipseCurve's.
+  if (!Number.isFinite(delta)) return [];
+  if (Math.abs(delta) > 4 * twoPi) delta %= twoPi;
   const samePoints = Math.abs(delta) < Number.EPSILON;
   while (delta < 0) delta += twoPi;
   while (delta > twoPi) delta -= twoPi;

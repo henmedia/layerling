@@ -1,4 +1,5 @@
 import type { OcctKernel, ShapeHandle } from "occt-wasm";
+import { isKernelMemoryFault } from "@/lib/kernelFault";
 
 /**
  * The box frame (boxFrame.ts) as the kernel's exact body: the box, standing on y = 0 round the y axis, less three
@@ -136,6 +137,8 @@ function roundedEnds(cad: OcctKernel, made: ShapeHandle[], body: ShapeHandle, he
   try {
     return roundBoth(top, bottom);
   } catch (error) {
+    // A kernel whose memory broke is not asked again: the error goes to the worker, which starts a fresh one.
+    if (isKernelMemoryFault(error)) throw error;
     // An end rounded to exactly half the narrower side leaves no flat cap where it meets the opposite side's round,
     // and the kernel refuses; 0.01 mm less is the first radius it takes (Antigravity, PR #2443).
     const cap = halfNarrow - 0.01;

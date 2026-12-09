@@ -509,6 +509,7 @@ function reconstructMeshSolid(cad: OcctKernel, part: CadModifierMeshPart) {
       const restored = cad.fromBREP(kept.brep);
       if (cad.isSolid(restored) && cadShapeIsValid(cad, restored)) {
         if (kept.report) exactReports.push(kept.report);
+        else if (facetedMeshSolid(cad, part, restored)) facetedMeshSolids += 1;
         return restored;
       }
     } catch (error) {
@@ -519,6 +520,7 @@ function reconstructMeshSolid(cad: OcctKernel, part: CadModifierMeshPart) {
   const rebuilt = rebuiltMeshSolid(cad, part);
   const solid = rebuilt.solid;
   if (rebuilt.report) exactReports.push(rebuilt.report);
+  else if (facetedMeshSolid(cad, part, solid)) facetedMeshSolids += 1;
   if (key !== null) {
     try {
       meshSolids.set(key, { brep: storedBrep(cad, solid), report: rebuilt.report });
@@ -573,6 +575,27 @@ const EXACT_REQUEST_BUDGET_MS = 90000;
 /** While a prepare runs: whether it is Make exact, and what its mesh parts were rebuilt from. */
 let exactRequested = false;
 let exactReports: CadModifierExactReport[] = [];
+/**
+ * Mesh parts of this prepare rebuilt from their triangles without an exact report that kept a face per triangle
+ * (facetedMeshSolid): their faces are facets, not the body's faces. An exact part (profile, thread, STEP...) that fell
+ * back to its mesh, or a group whose exact union failed, can land here; picking "a face" on it would take a facet
+ * (Antigravity round 32).
+ */
+let facetedMeshSolids = 0;
+
+/**
+ * Whether a mesh part rebuilt without an exact report kept (nearly) a face per triangle. Coplanar triangles are joined
+ * into whole flat faces on the way (planarMeshFaces, unifySameDomain), so a flat-sided mesh body (a box, a bracket)
+ * has real faces to pick; a curved or free-form one keeps its triangles as faces. Measured on the result, so it holds
+ * for whichever way built it and for a solid restored from the cache.
+ */
+function facetedMeshSolid(cad: OcctKernel, part: CadModifierMeshPart, solid: ShapeHandle) {
+  const triangles = part.indices ? part.indices.length / 3 : 0;
+  if (triangles < FACETED_MIN_TRIANGLES) return false;
+  return faceCount(cad, solid) * 2 > triangles;
+}
+/** Below this, a mesh is a simple body whose faces are worth picking as they are. */
+const FACETED_MIN_TRIANGLES = 48;
 
 /** The reports of a prepare's mesh parts added up, or undefined when none was rebuilt exactly. */
 function sumExactReports(reports: CadModifierExactReport[]): CadModifierExactReport | undefined {
@@ -1351,6 +1374,7 @@ function prepareSession(activeCad: OcctKernel, request: Extract<CadModifierWorke
   releaseSession(activeCad);
   exactRequested = request.exact === true;
   exactReports = [];
+  facetedMeshSolids = 0;
   try {
     baseShape = reconstructPartsWithFallback(activeCad, request.parts);
   } finally {
@@ -1371,9 +1395,12 @@ function prepareSession(activeCad: OcctKernel, request: Extract<CadModifierWorke
       faceHandles = activeCad.getSubShapes(baseShape, "face");
       faceOwners = componentOwners(activeCad, baseShape, faceHandles, "face", "A CAD face could not be mapped to its solid component; restart the tool");
     }
+    // The edge tool's "pick a face" (no face list asked for) gets no picking mesh when the body is facets: a click
+    // would take one triangle's edges. Delete face (which asks for the list) keeps its mesh as before.
+    const facetsOnly = request.faceMesh && !request.faces && facetedMeshSolids > 0;
     faces = {
       list: request.faces ? cadFaceList(activeCad, baseShape).map((face) => ({ ...face, owner: faceOwners[face.id] ?? 0 })) : [],
-      ...(request.faceMesh ? { mesh: cadFaceTessellation(activeCad, baseShape, tessellationOptions(cadModifierTessellationDeflection("standard", 1))) } : {}),
+      ...(facetsOnly ? { meshUnavailable: "faceted" as const } : request.faceMesh ? { mesh: cadFaceTessellation(activeCad, baseShape, tessellationOptions(cadModifierTessellationDeflection("standard", 1))) } : {}),
     };
   }
   return {

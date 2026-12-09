@@ -5734,7 +5734,7 @@ html[data-theme="dark"] .toolbar-title-help .action-icon-button.active svg path 
    (Issue #2510), so the nine tiles do not read as nine parts. Inside the picture it stays with "icons only" too. */
 .shape-menu-item .shape-menu-thumb .shape-menu-count {
   position: absolute;
-  right: -4px;
+  inset-inline-end: -4px;
   bottom: -2px;
   z-index: 1;
   min-width: 18px;

@@ -159,6 +159,78 @@ export function splitFitPlan(points: ReadonlyArray<readonly [number, number, num
 }
 
 function splitFitPlanAsLaid(points: ReadonlyArray<readonly [number, number, number]>, bed: SplitFitBed, margin: number, overhang: number): SplitFitPlan | null {
+  const square = splitFitPlanOnSquare(points, bed, margin, overhang);
+  if (!bed.round) return square;
+  // A round plate is planned on its circle (Antigravity round 32): the square in it is only the room of a piece that is
+  // as wide as deep, and a part that fits the circle whole, or a strip, was cut for nothing. The square's plan stays the
+  // answer when the circle finds none, so its "no room" and "too many" read as before.
+  const round = splitFitPlanOnCircle(points, bed, margin, overhang);
+  const usable = (plan: SplitFitPlan | null) => plan?.status === "ready" || plan?.status === "fits" ? plan : null;
+  const [onSquare, onCircle] = [usable(square), usable(round)];
+  if (!onCircle) return square;
+  return onSquare && onSquare.total < onCircle.total ? square : onCircle;
+}
+
+/**
+ * The plan on a round plate: the pieces' footprints, rectangles of the part's reach over the count, must lie inside the
+ * circle the margin leaves (their diagonal no longer than its diameter), and the part fits whole when the smallest circle
+ * round its own points does. Of the counts along X and Y that fit, the fewest pieces, and of as many the squarest.
+ */
+function splitFitPlanOnCircle(points: ReadonlyArray<readonly [number, number, number]>, bed: SplitFitBed, margin: number, overhang: number): SplitFitPlan | null {
+  const reach = Math.min(bed.width, bed.depth) - 2 * clampSplitFitMargin(margin);
+  if (!(reach > FIT_TOLERANCE)) return null;
+  const rangeX = modelSplitPlane(points, "x");
+  const rangeZ = modelSplitPlane(points, "z");
+  const rangeY = modelSplitPlane(points, "y");
+  if (!rangeX || !rangeZ || !rangeY) return null;
+  const [ex, ez] = [rangeX.max - rangeX.min, rangeZ.max - rangeZ.min];
+  const stand = Math.max(0, overhang);
+  type Choice = { cx: number; cz: number; px: number; pz: number };
+  let best: Choice | null = null;
+  if (enclosingCircleDiameter(points) <= reach + FIT_TOLERANCE) best = { cx: 1, cz: 1, px: ex, pz: ez };
+  else {
+    for (let cx = 1; cx <= MAX_SPLIT_PIECES; cx += 1) {
+      const px = cx === 1 ? ex : ex / cx + stand;
+      if (px > reach + FIT_TOLERANCE) continue;
+      const across = Math.sqrt(Math.max(0, reach * reach - px * px));
+      let choice: Choice;
+      if (ez <= across + FIT_TOLERANCE) choice = { cx, cz: 1, px, pz: ez };
+      else {
+        const room = across - stand;
+        if (!(room > FIT_TOLERANCE)) continue;
+        const cz = Math.max(1, Math.ceil(ez / room - FIT_TOLERANCE));
+        if (cz > MAX_SPLIT_PIECES) continue;
+        choice = { cx, cz, px, pz: ez / cz + stand };
+      }
+      const total = choice.cx * choice.cz;
+      if (!best || total < best.cx * best.cz || (total === best.cx * best.cz && Math.max(choice.px, choice.pz) < Math.max(best.px, best.pz) - FIT_TOLERANCE)) best = choice;
+    }
+  }
+  if (!best) return null;
+  const { cx, cz, px, pz } = best;
+  // The room along one direction is what the circle leaves beside the other direction's piece, less the connector where it is cut.
+  const roomBeside = (other: number, cut: boolean) => Math.sqrt(Math.max(0, reach * reach - other * other)) - (cut ? stand : 0);
+  const axes: SplitFitAxisPlan[] = [];
+  for (const axis of SPLIT_FIT_AXES) {
+    if (axis === "y") {
+      const extent = rangeY.max - rangeY.min;
+      const bedRoom = splitFitBedRoom(bed, "y", clampSplitFitMargin(margin));
+      const fitsWhole = extent <= bedRoom + FIT_TOLERANCE;
+      const room = fitsWhole ? bedRoom : bedRoom - stand;
+      if (!fitsWhole && !(room > FIT_TOLERANCE)) return { status: "noRoom", axis, room: Math.max(0, room) };
+      const count = fitsWhole ? 1 : Math.max(1, Math.ceil(extent / room - FIT_TOLERANCE));
+      if (count > MAX_SPLIT_PIECES) return { status: "tooMany", total: count, axis };
+      axes.push({ axis, min: rangeY.min, max: rangeY.max, room, count, positions: count > 1 ? splitPiecePositions(rangeY.min, rangeY.max, count) : [] });
+      continue;
+    }
+    const [range, count, room] = axis === "x" ? [rangeX, cx, roomBeside(pz, cx > 1)] : [rangeZ, cz, roomBeside(px, cz > 1)];
+    axes.push({ axis, min: range.min, max: range.max, room, count, positions: count > 1 ? splitPiecePositions(range.min, range.max, count) : [] });
+  }
+  return finishedSplitFitPlan(points, axes);
+}
+
+/** The plan on a rectangular plate, or a round one's square: each direction on its own. */
+function splitFitPlanOnSquare(points: ReadonlyArray<readonly [number, number, number]>, bed: SplitFitBed, margin: number, overhang: number): SplitFitPlan | null {
   const axes: SplitFitAxisPlan[] = [];
   for (const axis of SPLIT_FIT_AXES) {
     const range = modelSplitPlane(points, axis);
@@ -173,6 +245,10 @@ function splitFitPlanAsLaid(points: ReadonlyArray<readonly [number, number, numb
     if (count > MAX_SPLIT_PIECES) return { status: "tooMany", total: count, axis };
     axes.push({ axis, min: range.min, max: range.max, room, count, positions: count > 1 ? splitPiecePositions(range.min, range.max, count) : [] });
   }
+  return finishedSplitFitPlan(points, axes);
+}
+
+function finishedSplitFitPlan(points: ReadonlyArray<readonly [number, number, number]>, axes: SplitFitAxisPlan[]): SplitFitPlan {
   const total = axes.reduce((product, entry) => product * entry.count, 1);
   if (total > MAX_SPLIT_FIT_PIECES) return { status: "tooMany", total };
   const planes = axes.flatMap((entry) => entry.positions
@@ -253,12 +329,87 @@ export function splitFitPieceSize(vertices: ReadonlyArray<readonly [number, numb
 
 /**
  * Whether a piece fits the plate: as it lies or turned a quarter on it, within the plate (not the margin, which is room
- * to spare), and no taller than the build height. On a round plate its footprint's diagonal must fit the diameter.
+ * to spare), and no taller than the build height. On a round plate the smallest circle round its footprint, `across`
+ * (splitFitPieceAcross), must fit the diameter; without it, the footprint's diagonal, which asks too much of a round piece.
  */
-export function splitFitPieceFits(size: SplitFitPieceSize, bed: SplitFitBed) {
+export function splitFitPieceFits(size: SplitFitPieceSize, bed: SplitFitBed, across?: number) {
   if (bed.height > 0 && size.height > bed.height + MEASURE_TOLERANCE) return false;
-  if (bed.round) return Math.hypot(size.width, size.depth) <= Math.min(bed.width, bed.depth) + MEASURE_TOLERANCE;
+  if (bed.round) return (across ?? Math.hypot(size.width, size.depth)) <= Math.min(bed.width, bed.depth) + MEASURE_TOLERANCE;
   const lies = size.width <= bed.width + MEASURE_TOLERANCE && size.depth <= bed.depth + MEASURE_TOLERANCE;
   const turned = size.width <= bed.depth + MEASURE_TOLERANCE && size.depth <= bed.width + MEASURE_TOLERANCE;
   return lies || turned;
+}
+
+/** How wide a piece's footprint is on a round plate: the diameter of the smallest circle round its points in X and Y (the scene's x and z), in mm. */
+export function splitFitPieceAcross(vertices: ReadonlyArray<readonly [number, number, number]>) {
+  return enclosingCircleDiameter(vertices);
+}
+
+type FlatPoint = readonly [number, number];
+
+/** The points' outline in x and z (the scene's ground), counter-clockwise, without the points inside it (monotone chain). */
+function groundHull(points: ReadonlyArray<readonly [number, number, number]>): FlatPoint[] {
+  const flat = points.map((point): FlatPoint => [point[0], point[2]]).sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+  if (flat.length < 3) return flat;
+  const cross = (o: FlatPoint, a: FlatPoint, b: FlatPoint) => (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]);
+  const lower: FlatPoint[] = [];
+  for (const point of flat) {
+    while (lower.length >= 2 && cross(lower[lower.length - 2], lower[lower.length - 1], point) <= 0) lower.pop();
+    lower.push(point);
+  }
+  const upper: FlatPoint[] = [];
+  for (let index = flat.length - 1; index >= 0; index -= 1) {
+    const point = flat[index];
+    while (upper.length >= 2 && cross(upper[upper.length - 2], upper[upper.length - 1], point) <= 0) upper.pop();
+    upper.push(point);
+  }
+  return [...lower.slice(0, -1), ...upper.slice(0, -1)];
+}
+
+type Circle = { x: number; z: number; r: number };
+
+function circleOfTwo(a: FlatPoint, b: FlatPoint): Circle {
+  return { x: (a[0] + b[0]) / 2, z: (a[1] + b[1]) / 2, r: Math.hypot(a[0] - b[0], a[1] - b[1]) / 2 };
+}
+
+/** The circle through three points, or the widest of the pairs' circles when they lie on a line. */
+function circleOfThree(a: FlatPoint, b: FlatPoint, c: FlatPoint): Circle {
+  const d = 2 * (a[0] * (b[1] - c[1]) + b[0] * (c[1] - a[1]) + c[0] * (a[1] - b[1]));
+  if (Math.abs(d) < 1e-12) {
+    return [circleOfTwo(a, b), circleOfTwo(a, c), circleOfTwo(b, c)].reduce((wide, next) => (next.r > wide.r ? next : wide));
+  }
+  const [sa, sb, sc] = [a[0] * a[0] + a[1] * a[1], b[0] * b[0] + b[1] * b[1], c[0] * c[0] + c[1] * c[1]];
+  const x = (sa * (b[1] - c[1]) + sb * (c[1] - a[1]) + sc * (a[1] - b[1])) / d;
+  const z = (sa * (c[0] - b[0]) + sb * (a[0] - c[0]) + sc * (b[0] - a[0])) / d;
+  return { x, z, r: Math.hypot(a[0] - x, a[1] - z) };
+}
+
+/**
+ * The diameter of the smallest circle round the points in x and z (Welzl, iterative), on their outline only. The outline
+ * is taken in a shuffled order of a fixed seed, so the time stays near linear and the same points give the same answer.
+ */
+function enclosingCircleDiameter(points: ReadonlyArray<readonly [number, number, number]>) {
+  const hull = groundHull(points);
+  if (hull.length === 0) return 0;
+  let seed = 0x2545f491;
+  for (let index = hull.length - 1; index > 0; index -= 1) {
+    seed = (Math.imul(seed, 1103515245) + 12345) >>> 0;
+    const other = seed % (index + 1);
+    [hull[index], hull[other]] = [hull[other], hull[index]];
+  }
+  const slack = 1e-9;
+  const inside = (circle: Circle, point: FlatPoint) => Math.hypot(point[0] - circle.x, point[1] - circle.z) <= circle.r * (1 + 1e-12) + slack;
+  let circle: Circle = { x: hull[0][0], z: hull[0][1], r: 0 };
+  for (let i = 1; i < hull.length; i += 1) {
+    if (inside(circle, hull[i])) continue;
+    circle = { x: hull[i][0], z: hull[i][1], r: 0 };
+    for (let j = 0; j < i; j += 1) {
+      if (inside(circle, hull[j])) continue;
+      circle = circleOfTwo(hull[i], hull[j]);
+      for (let k = 0; k < j; k += 1) {
+        if (!inside(circle, hull[k])) circle = circleOfThree(hull[i], hull[j], hull[k]);
+      }
+    }
+  }
+  return 2 * circle.r;
 }

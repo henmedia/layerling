@@ -78,6 +78,11 @@ const DXF_MIN_PIECE = 1e-6;
  */
 export const MAX_DXF_COLLECTED_PIECES = 200_000;
 const MAX_DXF_ENTITY_VISITS = 1_000_000;
+/**
+ * de Boor steps one SPLINE may take, about a second (measured in Node: degree 2,000 is 16 M steps and 1.2 s). The most
+ * pieces of degree 3 need 3.2 M, of degree 7 (four pieces a span) 12.8 M.
+ */
+const MAX_DXF_SPLINE_STEPS = 16_000_000;
 
 /** $INSUNITS: millimetres per unit and the unit's name. 0 is "unitless". */
 const UNITS: Record<number, [number, string]> = {
@@ -309,9 +314,14 @@ function splinePieces(entity: Entity): Piece[] {
   const count = Math.min(xs.length, ys.length);
   if (count >= degree + 1 && knots.length === count + degree + 1 && degree >= 1) {
     const rational = weightsGiven.length === count && weightsGiven.some((weight) => Math.abs(weight - 1) > 1e-12);
+    const split = rational || degree > 3 ? 4 : 1;
+    // Each piece costs two de Boor pyramids of (degree + 1)^2 steps: a few kilobytes with a very high degree kept the
+    // page busy for minutes before the piece limit was ever counted (Antigravity round 32). Refused up front instead,
+    // well above any drawing program's splines (degree 3 to 11, a few thousand spans).
+    const pieceCount = (count - degree) * split;
+    if (pieceCount > MAX_DXF_COLLECTED_PIECES || pieceCount * (degree + 1) * (degree + 1) > MAX_DXF_SPLINE_STEPS) throw tooComplex();
     const weights = rational ? weightsGiven : new Array(count).fill(1);
     const homogeneous = Array.from({ length: count }, (_, index) => [xs[index] * weights[index], ys[index] * weights[index], weights[index]]);
-    const split = rational || degree > 3 ? 4 : 1;
     const pieces: Piece[] = [];
     for (let k = degree; k < count; k += 1) {
       const a = knots[k];
@@ -741,6 +751,9 @@ export function sketchProfileFromDxf(text: string): DxfImportResult {
       maxY = Math.max(maxY, y);
     }
   });
+  // Units and nested block scales multiply (up to 16 deep): numbers that run past what a double holds come out as
+  // infinite and the middle as NaN, a sketch of points nowhere (Antigravity round 32).
+  if (![minX, maxX, minY, maxY].every(Number.isFinite)) throw new DxfImportError("unreadable", "The DXF holds coordinates too large to read");
   const centreX = (minX + maxX) / 2;
   const centreY = (minY + maxY) / 2;
   // DXF's y runs to the back, the plate's z to the front.

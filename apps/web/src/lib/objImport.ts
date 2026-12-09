@@ -233,14 +233,22 @@ function colorFromMaterialName(name: string) {
  */
 export const MAX_OBJ_VERTEX_COLOR_PARTS = 64;
 
+/**
+ * Bodies from `usemtl` materials at most: a file that switches among thousands of them would come in as thousands of
+ * bodies and stall the scene, the object list and the history (Antigravity round 32). Above it the file comes in as one
+ * body, as with too many vertex colours, and says so with the same words.
+ */
+export const MAX_OBJ_MATERIAL_PARTS = 1000;
+
 class ObjVertexColorOverflow extends Error {}
+class ObjMaterialOverflow extends Error {}
 
 /**
  * Liest die Dreiecke einer OBJ und ordnet sie nach Farbe: Eckpunktfarben
  * (`v x y z r g b`, so schreibt layerling selbst) gehen vor, sonst das
  * Material aus `usemtl`. Ohne beides bleibt alles ein Teil.
  */
-function parseObjParts(source: string, materialColors: ReadonlyMap<string, string>, legacyAxes = false, ignoreVertexColors = false) {
+function parseObjParts(source: string, materialColors: ReadonlyMap<string, string>, legacyAxes = false, ignoreVertexColors = false, ignoreMaterials = false) {
   // Nur sehr alte Exporte waren Z-oben und sagen das im Kopf. Seit 1.0.0
   // schreibt layerling Y-oben wie jedes OBJ-Programm; die erkannte Kopfzeile
   // allein drehte die eigene Datei beim Wiedereinlesen auf die Seite.
@@ -258,6 +266,7 @@ function parseObjParts(source: string, materialColors: ReadonlyMap<string, strin
   let material: string | undefined;
   let faceCount = 0;
   let vertexColorParts = 0;
+  let materialParts = 0;
 
   // Line by line off the text itself: split into lines first, a file of a million lines was a million texts more
   // at once, on top of the file.
@@ -312,14 +321,16 @@ function parseObjParts(source: string, materialColors: ReadonlyMap<string, strin
     refs.splice(0, refs.length, ...corners);
 
     const vertexColor = vertexColors[refs[0].vertexIndex];
-    const key = vertexColor ? `rgb:${vertexColor}` : material !== undefined ? `mtl:${material}` : "";
+    const faceMaterial = ignoreMaterials ? undefined : material;
+    const key = vertexColor ? `rgb:${vertexColor}` : faceMaterial !== undefined ? `mtl:${faceMaterial}` : "";
     let part = parts.get(key);
     if (!part) {
       if (vertexColor && (vertexColorParts += 1) > MAX_OBJ_VERTEX_COLOR_PARTS) throw new ObjVertexColorOverflow();
+      if (!vertexColor && faceMaterial !== undefined && (materialParts += 1) > MAX_OBJ_MATERIAL_PARTS) throw new ObjMaterialOverflow();
       part = {
         key,
-        color: vertexColor ?? (material !== undefined ? materialColors.get(material) ?? colorFromMaterialName(material) : undefined),
-        material: vertexColor ? undefined : material,
+        color: vertexColor ?? (faceMaterial !== undefined ? materialColors.get(faceMaterial) ?? colorFromMaterialName(faceMaterial) : undefined),
+        material: vertexColor ? undefined : faceMaterial,
         positions: [],
         normals: [],
         completeNormals: true,
@@ -362,13 +373,21 @@ function parseObjParts(source: string, materialColors: ReadonlyMap<string, strin
   return [...parts.values()].filter((part) => part.positions.length >= 9);
 }
 
-/** Wie `parseObjParts`, aber mit der Grenze fuer Eckpunktfarben: darueber ohne sie noch einmal lesen. */
+/**
+ * Wie `parseObjParts`, aber mit den Grenzen fuer Eckpunktfarben und Materialien: was darueber geht, wird ohne diese
+ * Farben noch einmal gelesen (ein Koerper, wenn beides wegfaellt).
+ */
 function parseObjPartsLimited(source: string, materialColors: ReadonlyMap<string, string>, legacyAxes = false) {
-  try {
-    return { parts: parseObjParts(source, materialColors, legacyAxes), droppedVertexColors: false };
-  } catch (error) {
-    if (!(error instanceof ObjVertexColorOverflow)) throw error;
-    return { parts: parseObjParts(source, materialColors, legacyAxes, true), droppedVertexColors: true };
+  let ignoreVertexColors = false;
+  let ignoreMaterials = false;
+  for (;;) {
+    try {
+      return { parts: parseObjParts(source, materialColors, legacyAxes, ignoreVertexColors, ignoreMaterials), droppedVertexColors: ignoreVertexColors || ignoreMaterials };
+    } catch (error) {
+      if (error instanceof ObjVertexColorOverflow && !ignoreVertexColors) ignoreVertexColors = true;
+      else if (error instanceof ObjMaterialOverflow && !ignoreMaterials) ignoreMaterials = true;
+      else throw error;
+    }
   }
 }
 

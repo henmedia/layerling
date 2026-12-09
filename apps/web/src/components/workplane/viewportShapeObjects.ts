@@ -3279,7 +3279,15 @@ export function cloneOwnMaterial<T extends THREE.Material>(material: T): T {
 
 export function createRulerMaterials(shape: WorkplaneShape, sideMaterial: THREE.MeshStandardMaterial) {
   const sideMaterials = Array.from({ length: 5 }, (_, index) => (index === 0 ? sideMaterial : cloneOwnMaterial(sideMaterial)));
-  const topMaterial = new THREE.MeshStandardMaterial({ color: "#ffffff", roughness: 0.55, metalness: 0 });
+  // See-through like its sides (Ctrl+T): the scale on top stayed solid before (Antigravity, round 32).
+  const topMaterial = new THREE.MeshStandardMaterial({
+    color: "#ffffff",
+    roughness: 0.55,
+    metalness: 0,
+    transparent: sideMaterial.transparent,
+    opacity: sideMaterial.opacity,
+    depthWrite: sideMaterial.depthWrite,
+  });
   const texture = createRulerTickTexture(shapeWidth(shape), shapeDepth(shape), shape.color, rulerInchScale);
   if (texture) topMaterial.map = texture;
   return [sideMaterials[0], sideMaterials[1], topMaterial, sideMaterials[2], sideMaterials[3], sideMaterials[4]];
@@ -3837,6 +3845,20 @@ export function getPreservedImportedMeshGeometry(shape: WorkplaneShape) {
 
 // Per mesh and per set of parts; a moved or resized group reuses the colours, and so do parts alike but for their pins.
 export const partColoredGeometryCache = new WeakMap<object, Map<number | string, THREE.BufferGeometry | null>>();
+/**
+ * Colourings kept per mesh, the most recently used last. Each is a colour array as long as the mesh (with cut faces its
+ * own points too), and every colour a part went through on the colour picker was kept for as long as the mesh lived
+ * (Antigravity, round 32). One dropped from here that is still drawn stays drawn and is disposed when it leaves the
+ * scene, as any cached geometry; asked for again, it is built again. Not fewer: copies of one group share its mesh, and
+ * more copies in different colours than kept here build their colours anew at every rebuild of the view.
+ */
+export const MAX_PART_COLORINGS_PER_MESH = 8;
+
+/** An attribute over the same array, so its graphics buffer belongs to this geometry alone. */
+function ownAttributeView(attribute: THREE.BufferAttribute | THREE.InterleavedBufferAttribute) {
+  if (!(attribute instanceof THREE.BufferAttribute)) return attribute;
+  return new THREE.BufferAttribute(attribute.array, attribute.itemSize, attribute.normalized);
+}
 
 /**
  * The parts' key for the part colours: with a painted part also the kernel's revision, as its paint colours whole
@@ -3865,9 +3887,19 @@ export function getPartColoredMeshGeometry(shape: WorkplaneShape): THREE.BufferG
     partColoredGeometryCache.set(mesh, byParts);
   }
   const key = partColorKey(parts);
-  if (byParts.has(key)) return byParts.get(key) ?? null;
+  if (byParts.has(key)) {
+    const kept = byParts.get(key) ?? null;
+    byParts.delete(key);
+    byParts.set(key, kept);
+    return kept;
+  }
   const geometry = buildPartColoredMeshGeometry(mesh, parts);
   byParts.set(key, geometry);
+  while (byParts.size > MAX_PART_COLORINGS_PER_MESH) {
+    const oldest = byParts.keys().next().value;
+    if (oldest === undefined) break;
+    byParts.delete(oldest);
+  }
   return geometry;
 }
 
@@ -4042,8 +4074,12 @@ export function buildPartColoredMeshGeometry(
   const geometry = new THREE.BufferGeometry();
   const normals = base.getAttribute("normal");
   if (splitPieces.size === 0) {
-    geometry.setAttribute("position", positions);
-    if (normals) geometry.setAttribute("normal", normals);
+    // The plain mesh's arrays, but in attributes of its own: the view's buffers are kept per attribute, and a coloured
+    // copy that shared them with the plain mesh and the other colours could never be disposed while any of them was
+    // drawn (cachedGeometryRelease skips a geometry whose attributes are drawn elsewhere). Its colour buffer stayed
+    // and the sweep came back every few seconds for as long as the group was shown (Antigravity, round 32).
+    geometry.setAttribute("position", ownAttributeView(positions));
+    if (normals) geometry.setAttribute("normal", ownAttributeView(normals));
     geometry.setAttribute("color", new THREE.Float32BufferAttribute(colors, 3));
   } else {
     // Rebuilt triangle by triangle: the untouched ones are copied, the cut ones become their pieces.

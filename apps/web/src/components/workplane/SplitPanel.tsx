@@ -40,6 +40,7 @@ import { useLanguage } from "@/lib/useLanguage";
 import { SPLIT_FIT_BED_MAX, SPLIT_FIT_BED_MIN, SPLIT_FIT_MARGIN_MAX, splitFitConnectorNeedsOneDirection, splitFitDirections, type SplitFitBed, type SplitFitPlan } from "@/lib/splitFit";
 import { usePrinterPlay } from "@/lib/usePrinterPlay";
 import { selectWholeValue } from "@/lib/numberField";
+import { markEscapeHandled } from "@/lib/escapeHandled";
 import type { AlignAxis, WorkplaneWorkspaceSettings } from "@/types/layerling";
 import { PATTERN_PERIOD_MAX, type StretchFill } from "@/lib/stretchPattern";
 
@@ -156,7 +157,14 @@ function SplitFaceOffsetField({ value, unit, accuracy, step, disabled, onCommit 
   useEffect(() => {
     if (!editing) setDraft(formatted);
   }, [formatted, editing]);
+  // Escape drops what was typed: the blur it ends with must not take the draft after all (Antigravity round 32).
+  const cancelledRef = useRef(false);
   const commit = () => {
+    if (cancelledRef.current) {
+      cancelledRef.current = false;
+      setEditing(false);
+      return;
+    }
     const parsed = parseMeasurementInput(draft);
     if (Number.isFinite(parsed)) onCommit(parsed);
     setEditing(false);
@@ -187,8 +195,13 @@ function SplitFaceOffsetField({ value, unit, accuracy, step, disabled, onCommit 
             } else if (event.key === "Escape") {
               event.preventDefault();
               event.stopPropagation();
+              markEscapeHandled(event.nativeEvent);
               setDraft(formatted);
               setEditing(false);
+              // Out of the field, so the arrow keys move the plane again and the next Escape closes the panel.
+              cancelledRef.current = true;
+              event.currentTarget.blur();
+              cancelledRef.current = false;
             }
           }}
         />
@@ -341,7 +354,14 @@ export function SplitPanel({
     setPositionDraft(shown);
     applyDisplayPosition(next);
   });
+  const positionCancelledRef = useRef(false);
   const commitPositionDraft = () => {
+    if (positionCancelledRef.current) {
+      positionCancelledRef.current = false;
+      positionWheelShownRef.current = null;
+      setPositionEditing(false);
+      return;
+    }
     if (positionWheelShownRef.current !== null && positionDraft === positionWheelShownRef.current) {
       positionWheelShownRef.current = null;
       setPositionEditing(false);
@@ -466,8 +486,12 @@ export function SplitPanel({
                 } else if (event.key === "Escape") {
                   event.preventDefault();
                   event.stopPropagation();
+                  markEscapeHandled(event.nativeEvent);
                   setPositionDraft(formattedPosition);
                   setPositionEditing(false);
+                  positionCancelledRef.current = true;
+                  event.currentTarget.blur();
+                  positionCancelledRef.current = false;
                 }
               }}
             />
@@ -912,7 +936,14 @@ function SplitRotationControl({
     setDraft(shown);
     onChange(next);
   });
+  const cancelledRef = useRef(false);
   const commitDraft = () => {
+    if (cancelledRef.current) {
+      cancelledRef.current = false;
+      wheelShownRef.current = null;
+      setEditing(false);
+      return;
+    }
     if (wheelShownRef.current !== null && draft === wheelShownRef.current) {
       wheelShownRef.current = null;
       setEditing(false);
@@ -956,8 +987,12 @@ function SplitRotationControl({
               } else if (event.key === "Escape") {
                 event.preventDefault();
                 event.stopPropagation();
+                markEscapeHandled(event.nativeEvent);
                 setDraft(formatted);
                 setEditing(false);
+                cancelledRef.current = true;
+                event.currentTarget.blur();
+                cancelledRef.current = false;
               }
             }}
           />

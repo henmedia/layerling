@@ -1244,7 +1244,8 @@ function handle_save(string $root, string $folder): void
         fail('That is not a .lyl project package', 400);
     }
 
-    $fileName = safe_project_file_name((string) ($_GET['fileName'] ?? ''));
+    $requestedFileName = (string) ($_GET['fileName'] ?? '');
+    $fileName = safe_project_file_name($requestedFileName);
     $filePath = $folder . DIRECTORY_SEPARATOR . $fileName;
     acquire_lock($filePath);
 
@@ -1253,11 +1254,32 @@ function handle_save(string $root, string $folder): void
     $expectedRevision = unquote_etag($_SERVER['HTTP_IF_MATCH'] ?? null);
     $createOnly = ($_SERVER['HTTP_IF_NONE_MATCH'] ?? '') === '*';
 
-    if ($currentStat !== null && ($createOnly || $expectedRevision === null || $expectedRevision !== $currentRevision)) {
-        fail('The shared project changed after you opened it. Reload it or save under a different name.', 409, ['currentRevision' => $currentRevision]);
+    // A project saved before the rename is an .skf, and saving writes .lyl: saving it back replaces the .skf by an
+    // .lyl of the same name, checked against the .skf's revision (as route.ts; Antigravity round 32).
+    $legacyFileName = $expectedRevision !== null && preg_match('/\.skf$/i', trim($requestedFileName)) === 1
+        ? existing_project_file_name($requestedFileName)
+        : '';
+    $legacyPath = $legacyFileName === '' ? '' : $folder . DIRECTORY_SEPARATOR . $legacyFileName;
+    if ($legacyPath !== '') {
+        acquire_lock($legacyPath);
     }
-    if ($currentStat === null && $expectedRevision !== null) {
-        fail('The shared project no longer exists. Save it under a different name.', 409);
+    $legacyStat = $legacyPath === '' ? null : regular_file_stat($legacyPath);
+    if ($legacyStat !== null) {
+        $legacyRevision = revision_for($legacyStat);
+        if ($expectedRevision !== $legacyRevision) {
+            fail('The shared project changed after you opened it. Reload it or save under a different name.', 409, ['currentRevision' => $legacyRevision]);
+        }
+        // An .lyl of that name beside it is another project, which the .skf must not be written over.
+        if ($currentStat !== null) {
+            fail('A project of that name is already in this folder. Save it under a different name.', 409);
+        }
+    } else {
+        if ($currentStat !== null && ($createOnly || $expectedRevision === null || $expectedRevision !== $currentRevision)) {
+            fail('The shared project changed after you opened it. Reload it or save under a different name.', 409, ['currentRevision' => $currentRevision]);
+        }
+        if ($currentStat === null && $expectedRevision !== null) {
+            fail('The shared project no longer exists. Save it under a different name.', 409);
+        }
     }
 
     $temporaryPath = $folder . DIRECTORY_SEPARATOR . '.' . $fileName . '.' . bin2hex(random_bytes(8)) . '.tmp';
@@ -1289,6 +1311,11 @@ function handle_save(string $root, string $folder): void
     if ($thumbnailBytes !== null) {
         cleanup_now(thumbnail_path($folder, $fileName, $savedRevision));
     }
+    if ($legacyStat !== null) {
+        // The .lyl holds it now: the .skf goes, with its pictures and description.
+        @unlink($legacyPath);
+        remove_thumbnails($folder, $legacyFileName);
+    }
 
     $savedStat = regular_file_stat($filePath);
     if ($savedStat === null) {
@@ -1319,7 +1346,7 @@ function handle_save(string $root, string $folder): void
     }
 
     $record = with_description(project_record($fileName, $savedStat, $thumbnailWritten, folder_key($root, $folder)), $description);
-    send_json(['project' => $record], $currentStat === null ? 201 : 200, ['ETag' => '"' . $record['revision'] . '"']);
+    send_json(['project' => $record], $currentStat === null && $legacyStat === null ? 201 : 200, ['ETag' => '"' . $record['revision'] . '"']);
 }
 
 /** The name an export is written under: a clean stem and one of the known extensions, or null. */

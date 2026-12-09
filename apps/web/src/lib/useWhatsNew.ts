@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { getLanguage } from "@/lib/i18n";
+import { detectLanguage, getLanguage, type Language } from "@/lib/i18n";
 import { useLanguage } from "@/lib/useLanguage";
 import { compareVersions, lastSeenVersion, latestWhatsNew, loadedWhatsNewEntries, loadWhatsNew, whatsNewSince, type WhatsNewEntry } from "@/lib/whatsNew";
 
@@ -16,6 +16,16 @@ export type WhatsNewView = {
   /** The version this browser last saw, or null when the list was opened by hand. */
   from: string | null;
 };
+
+/**
+ * The language the list is fetched in. On the first visit the start page's effects run while the detected language is
+ * still being fetched (every language but English is a file of its own), so `getLanguage()` still says English: asking
+ * for that would fetch en.json and then, when the card draws in German, de.json too (Antigravity round 32).
+ */
+function whatsNewLanguage(): Language {
+  const language = getLanguage();
+  return language === "en" ? detectLanguage() : language;
+}
 
 const NO_ENTRIES: readonly WhatsNewEntry[] = [];
 
@@ -91,7 +101,7 @@ export function useWhatsNew(current: string) {
     }
     if (compareVersions(seen, current) >= 0) return;
     let live = true;
-    void loadWhatsNew(getLanguage()).then((all) => {
+    void loadWhatsNew(whatsNewLanguage()).then((all) => {
       if (!live) return;
       const entries = whatsNewSince(seen, current, all);
       // No entries also when the list could not be fetched: then nothing is remembered, so it comes next time.
@@ -106,7 +116,7 @@ export function useWhatsNew(current: string) {
   useEffect(() => {
     let live = true;
     const showAgain = () => {
-      void loadWhatsNew(getLanguage()).then((all) => {
+      void loadWhatsNew(whatsNewLanguage()).then((all) => {
         const entries = latestWhatsNew(current, all);
         if (live && entries.length > 0) setView((previous) => previous ?? { entries, from: null });
       });

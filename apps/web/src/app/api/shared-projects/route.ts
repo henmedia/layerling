@@ -1132,6 +1132,7 @@ export async function POST(request: Request) {
   if (!sameOriginRequest(request)) return NextResponse.json({ error: "Shared projects only accept same-origin saves" }, { status: 403 });
 
   let lock: HeldLock | null = null;
+  let legacyLock: HeldLock | null = null;
   let temporaryPath = "";
   let temporaryThumbnailPath = "";
   try {
@@ -1168,7 +1169,8 @@ export async function POST(request: Request) {
     const { projectBytes: bytes, thumbnailBytes, description } = await sharedProjectRequestBytes(request, requestLimit);
     if (bytes.byteLength > LYL_LIMITS.archiveBytes) return NextResponse.json({ error: ".lyl file exceeds the shared storage size limit" }, { status: 413 });
     const summary = await inspectLylProjectPackage(bytes, { bounded: true });
-    const fileName = safeProjectFileName(requestUrl.searchParams.get("fileName") ?? summary.projectName);
+    const requestedFileName = requestUrl.searchParams.get("fileName") ?? summary.projectName;
+    const fileName = safeProjectFileName(requestedFileName);
     const filePath = path.join(folder, fileName);
     temporaryPath = path.join(folder, `.${fileName}.${randomUUID()}.tmp`);
 
@@ -1178,14 +1180,35 @@ export async function POST(request: Request) {
     const currentRevision = currentStat ? revisionForStat(currentStat) : null;
     const expectedRevision = unquoteEtag(request.headers.get("if-match"));
     const createOnly = request.headers.get("if-none-match") === "*";
-    if (currentStat && (createOnly || !expectedRevision || expectedRevision !== currentRevision)) {
-      return NextResponse.json(
-        { error: "The shared project changed after you opened it. Reload it or save under a different name.", currentRevision },
-        { status: 409 },
-      );
-    }
-    if (!currentStat && expectedRevision) {
-      return NextResponse.json({ error: "The shared project no longer exists. Save it under a different name." }, { status: 409 });
+    // A project saved before the rename is an .skf, and saving writes .lyl: saving it back replaces the .skf by an
+    // .lyl of the same name. Its revision is the .skf's, so that is the file the If-Match is checked against; before,
+    // the .lyl was looked for, not found, and every save of such a project was refused as gone (Antigravity round 32).
+    const legacyFileName = expectedRevision && /\.skf$/i.test(requestedFileName.trim()) ? existingProjectFileName(requestedFileName) : "";
+    const legacyPath = legacyFileName ? path.join(folder, legacyFileName) : "";
+    if (legacyPath) legacyLock = await acquireLock(legacyPath);
+    const legacyStat = legacyPath ? await regularFileStat(legacyPath) : null;
+    if (legacyStat) {
+      const legacyRevision = revisionForStat(legacyStat);
+      if (expectedRevision !== legacyRevision) {
+        return NextResponse.json(
+          { error: "The shared project changed after you opened it. Reload it or save under a different name.", currentRevision: legacyRevision },
+          { status: 409 },
+        );
+      }
+      // An .lyl of that name beside it is another project, which the .skf must not be written over.
+      if (currentStat) {
+        return NextResponse.json({ error: "A project of that name is already in this folder. Save it under a different name." }, { status: 409 });
+      }
+    } else {
+      if (currentStat && (createOnly || !expectedRevision || expectedRevision !== currentRevision)) {
+        return NextResponse.json(
+          { error: "The shared project changed after you opened it. Reload it or save under a different name.", currentRevision },
+          { status: 409 },
+        );
+      }
+      if (!currentStat && expectedRevision) {
+        return NextResponse.json({ error: "The shared project no longer exists. Save it under a different name." }, { status: 409 });
+      }
     }
 
     const temporaryHandle = await fs.open(temporaryPath, "wx");
@@ -1213,6 +1236,13 @@ export async function POST(request: Request) {
     }
     await fs.rename(temporaryPath, filePath);
     temporaryPath = "";
+    if (legacyStat) {
+      // The .lyl holds it now: the .skf goes, with its pictures and description.
+      await fs.unlink(legacyPath).catch((error) => {
+        if ((error as NodeJS.ErrnoException).code !== "ENOENT") throw error;
+      });
+      await removeSharedThumbnails(folder, legacyFileName);
+    }
     const savedStat = await fs.stat(filePath);
     const project = projectRecord(fileName, savedStat, Boolean(thumbnailBytes), folderPath);
     // Moving the file can change its modification time, so the thumbnail is
@@ -1234,13 +1264,13 @@ export async function POST(request: Request) {
     if (savedRevision !== project.revision) await fs.unlink(sharedDescriptionPath(folder, fileName, savedRevision)).catch(() => undefined);
     return NextResponse.json(
       { project: { ...withDescription(project, description), name: summary.projectName } },
-      { status: currentStat ? 200 : 201, headers: { "Cache-Control": "no-store", ETag: `"${project.revision}"` } },
+      { status: currentStat || legacyStat ? 200 : 201, headers: { "Cache-Control": "no-store", ETag: `"${project.revision}"` } },
     );
   } catch (error) {
     return failureResponse(error, "Could not save shared project", 400);
   } finally {
     if (temporaryPath) await fs.unlink(temporaryPath).catch(() => undefined);
     if (temporaryThumbnailPath) await fs.unlink(temporaryThumbnailPath).catch(() => undefined);
-    await releaseLocks(lock);
+    await releaseLocks(lock, legacyLock);
   }
 }
