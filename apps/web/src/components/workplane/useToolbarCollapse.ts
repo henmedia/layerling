@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, type RefObject } from "react";
 import { groupsToCollapse } from "@/lib/toolbarCollapse";
 import { subscribeToToolbarSize } from "@/lib/toolbarSize";
+import { escapeWasHandled, markEscapeHandled } from "@/lib/escapeHandled";
 
 /** How long the pointer rests on a folded group before it opens, and how long it may be away before it closes, in ms. */
 const OPEN_DELAY = 120;
@@ -126,14 +127,19 @@ export function useToolbarCollapse(contentRef: RefObject<HTMLElement | null>, en
       if (!(event.target instanceof Node) || !content.contains(event.target)) closeAll();
       else if (!folded(event.target)) closeAll();
     };
+    // An Escape that closes an opened group is used up, so the tool or the selection behind it stays (round 35);
+    // with no group open it goes on to the editor. On document, so it runs before the editor's listener on window.
     const onKey = (event: KeyboardEvent) => {
-      if (event.key === "Escape") closeAll();
+      if (event.key !== "Escape" || event.defaultPrevented || escapeWasHandled(event)) return;
+      if (!content.querySelector(".toolbar-section[data-open]")) return;
+      closeAll();
+      markEscapeHandled(event);
     };
     content.addEventListener("pointerover", onPointerOver);
     content.addEventListener("pointerout", onPointerOut);
     content.addEventListener("click", onClick);
     document.addEventListener("pointerdown", onOutside, true);
-    window.addEventListener("keydown", onKey);
+    document.addEventListener("keydown", onKey);
     return () => {
       observer?.disconnect();
       stopSizeChange();
@@ -142,7 +148,7 @@ export function useToolbarCollapse(contentRef: RefObject<HTMLElement | null>, en
       content.removeEventListener("pointerout", onPointerOut);
       content.removeEventListener("click", onClick);
       document.removeEventListener("pointerdown", onOutside, true);
-      window.removeEventListener("keydown", onKey);
+      document.removeEventListener("keydown", onKey);
     };
   }, [contentRef]);
 }

@@ -214,6 +214,11 @@ export type SelectionFacts = {
   isMesh: boolean;
   /** Two sketch or SVG bodies a loft can join. */
   loftable: boolean;
+  /**
+   * Something selected is of locked shape (Ctrl+Shift+L) or holds such a part: it can be moved and turned but not
+   * changed, so a tool that would change it names that lock instead of asking for a body (round 35).
+   */
+  bodyLocked?: boolean;
 };
 
 /** Whether the selection has all a tool needs but being unlocked, so that the lock is what stops it. */
@@ -238,7 +243,9 @@ export function missingForTool(tool: { id: string; enabled: boolean; needs?: Too
   if (tool.enabled) return null;
   if (historyViewActive && tool.id !== "history") return t("editor.needs.historyView");
   if (!tool.needs) return null;
-  return facts.locked && onlyLockMissing(tool.needs, facts) ? t("editor.needs.locked") : needText(tool.needs);
+  if (facts.locked && onlyLockMissing(tool.needs, facts)) return t("editor.needs.locked");
+  if (facts.bodyLocked && onlyLockMissing(tool.needs, facts)) return t("status.shapeLockRefused");
+  return needText(tool.needs);
 }
 
 /**

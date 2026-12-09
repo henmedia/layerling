@@ -148,6 +148,9 @@ export function ToolInsertPanel({ workspace, onClose, onCreate }: {
   const [error, setError] = useState("");
   const fieldRef = useRef<{ picture: ToolPicture; sensitivity: number; field: ToolField } | null>(null);
   const gripCountRef = useRef(0);
+  // The sheet read out when the photo was chosen: the picture below takes it as it is for the same photo, corners
+  // and paper, instead of reading the sheet out of the photo a second time.
+  const chosenSheetRef = useRef<{ photo: RasterPixels; corners: PaperCorners; format: PaperFormat; width: number; height: number; picture: ToolPicture | null } | null>(null);
   const change = (patch: Partial<ToolInsertSettings>) => {
     setError("");
     setSettings((current) => ({ ...current, ...patch }));
@@ -165,6 +168,8 @@ export function ToolInsertPanel({ workspace, onClose, onCreate }: {
     try {
       if (source.kind === "drawing") return drawingWidthOk ? toolDrawingPicture(source.drawing, widthValue) : null;
       if (!corners || !customOk) return null;
+      const chosen = chosenSheetRef.current;
+      if (chosen && chosen.photo === source.photo && chosen.corners === corners && chosen.format === format && Object.is(chosen.width, customWidth) && Object.is(chosen.height, customHeight)) return chosen.picture;
       return toolPhotoSheet(source.photo, { format, width: customWidth, height: customHeight }, corners).picture;
     } catch {
       return null;
@@ -214,6 +219,7 @@ export function ToolInsertPanel({ workspace, onClose, onCreate }: {
       if (isPictureFile(file)) {
         const photo = await picturePixels(file, TOOL_PHOTO_SIDE);
         const sheet = toolPhotoSheet(photo, { format, width: customWidth, height: customHeight });
+        chosenSheetRef.current = { photo, corners: sheet.corners, format, width: customWidth, height: customHeight, picture: sheet.picture };
         setSource({ kind: "photo", photo, url: pixelsUrl(photo) });
         setCorners(sheet.corners);
         setSheetFound(sheet.found);

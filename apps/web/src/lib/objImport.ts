@@ -391,6 +391,19 @@ function parseObjPartsLimited(source: string, materialColors: ReadonlyMap<string
   }
 }
 
+/** Whether a part's triangles span more than one point, as `importedObjShapeFromTriangles` needs to read them. */
+function objPartHasExtent(positions: readonly number[]) {
+  if (positions.length < 9 || positions.length % 9 !== 0) return false;
+  let minX = Infinity, minY = Infinity, minZ = Infinity, maxX = -Infinity, maxY = -Infinity, maxZ = -Infinity;
+  for (let index = 0; index < positions.length; index += 3) {
+    minX = Math.min(minX, positions[index]); maxX = Math.max(maxX, positions[index]);
+    minY = Math.min(minY, positions[index + 1]); maxY = Math.max(maxY, positions[index + 1]);
+    minZ = Math.min(minZ, positions[index + 2]); maxZ = Math.max(maxZ, positions[index + 2]);
+  }
+  const size = Math.max(maxX - minX, maxY - minY, maxZ - minZ);
+  return Number.isFinite(size) && size > 0;
+}
+
 function partNormals(part: ObjPart) {
   return part.completeNormals && part.normals.length === part.positions.length ? part.normals : undefined;
 }
@@ -437,11 +450,18 @@ export type ObjImportResult = {
 export function importedShapesFromObj(fileName: string, source: string, mtlSources: readonly string[] = [], placement: MeshPlacement = {}): ObjImportResult {
   const materialColors = new Map<string, string>();
   mtlSources.forEach((mtl) => parseMtlColors(mtl).forEach((color, name) => materialColors.set(name, color)));
-  const { parts, droppedVertexColors } = parseObjPartsLimited(source, materialColors);
-  const missingMaterialColors = parts.some((part) => part.material !== undefined && !part.color);
+  const { parts: allParts, droppedVertexColors } = parseObjPartsLimited(source, materialColors);
+  const missingMaterialColors = allParts.some((part) => part.material !== undefined && !part.color);
+  // A part with no size (a marker whose triangles all fell onto one point) would stop the whole file with
+  // "geometry is empty": it is left out while a part with a size is left (Antigravity, round 35).
+  const readable = allParts.length > 1 ? allParts.filter((part) => objPartHasExtent(part.positions)) : allParts;
+  const parts = readable.length ? readable : allParts;
+  const leftAlone = allParts.length > 1 && parts.length === 1;
 
   if (parts.length <= 1) {
-    const whole = wholeShapeFromObjParts(fileName, parts, placement);
+    const read = wholeShapeFromObjParts(fileName, parts, placement);
+    // That part alone carries its own mesh: reading the whole file again would take the left-out parts back in.
+    const whole = leftAlone ? { ...read, importedMesh: { ...read.importedMesh!, sourceFormat: "json" as const } } : read;
     const color = parts[0]?.color;
     // Eine eigene OBJ traegt ihr Netz selbst: die .lyl baut OBJ-Quellen in der
     // alten Achsen-Lesart nach (siehe `legacyAxes`).

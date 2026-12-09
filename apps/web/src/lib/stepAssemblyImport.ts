@@ -167,10 +167,13 @@ export async function importedStepFileWithXcaf(fileName: string, buffer: ArrayBu
       if (mesh.triangleCount === 0) return null;
       const positions: number[] = [];
       const normals: number[] = [];
+      // Normals only where the kernel gave one per corner, as the plain STEP read takes them: missing ones would be
+      // read as NaN, and a mesh without normals has them worked out from its triangles.
+      const hasNormals = mesh.normals.length === mesh.positions.length;
       for (let index = 0; index < mesh.indices.length; index += 1) {
         const vertex = mesh.indices[index] * 3;
         positions.push(mesh.positions[vertex], mesh.positions[vertex + 1], mesh.positions[vertex + 2]);
-        normals.push(mesh.normals[vertex], mesh.normals[vertex + 1], mesh.normals[vertex + 2]);
+        if (hasNormals) normals.push(mesh.normals[vertex], mesh.normals[vertex + 1], mesh.normals[vertex + 2]);
       }
       let minX = Infinity, maxX = -Infinity, minY = Infinity, minZ = Infinity, maxZ = -Infinity;
       for (let index = 0; index < positions.length; index += 3) {

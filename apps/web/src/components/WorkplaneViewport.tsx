@@ -13,6 +13,7 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, typ
 import { boxEdgeTargets, objectSnapOffset, shiftSnapBox, wallLines, type EdgeSnapTarget, type MoveWallSnap, type ObjectSnapGuide, type SnapBox } from "@/lib/objectSnap";
 import { dragReach } from "@/lib/dragReach";
 import { useMovablePanel, type MovablePanelOptions } from "@/lib/useMovablePanel";
+import { useModalDialog } from "@/lib/useModalDialog";
 import { useViewBars } from "@/lib/viewBars";
 import { computeSectionPlaneVector, DEFAULT_SECTION_SETTINGS, getSectionBounds, SECTION_AXES_SHOWN, sectionAxisLetter, sectionAxisVector, sectionFineWindow, sectionFrameFromView, sectionFrameFromWorkplane, sectionOffsetAtEnd, sectionOffsetInFrame, sectionPlacementWorkplane, sectionPointFromFrame, sectionPointToFrame, type SectionFrame, type SectionOrientation, type SectionPlaneAxis, type SectionPlaneSettings } from "@/lib/sectionView";
 import { projectSectionPoint, type SectionBody, type SectionLoop, type SectionPoint } from "@/lib/sectionSvg";
@@ -4601,7 +4602,11 @@ export function WorkplaneViewport({
   const toolBlocksDoubleClick = () => Boolean(
     paintPickRef.current || surfaceRegionDrawingRef.current || modifierActiveRef.current || cadFacePickRef.current
     || layFlatPickModeRef.current || mateFacePickRef.current || matePointPickRef.current || splitActiveRef.current
-    || tapeModeRef.current || protractorOpenRef.current || cornerRulerModeRef.current || noteModeRef.current || imageCalibrationIdRef.current,
+    || tapeModeRef.current || protractorOpenRef.current || cornerRulerModeRef.current || noteModeRef.current || imageCalibrationIdRef.current
+    // Deleting or moving tape points, measuring in the section, picking mould openings, placing a workplane or the
+    // face for a sketch, and carrying a new shape: their clicks are theirs too (round 35).
+    || tapeDeleteModeRef.current || tapeMoveModeRef.current || sectionMeasureModeRef.current || moldPreviewRef.current?.openingPick
+    || workplaneModeRef.current || faceSketchPickRef.current || cruiseAssetRef.current || carryIdsRef.current?.length,
   );
   const emptyPressRef = useViewportDoubleClick({ threeRef, hostRef, shapesRef, selectedIdsRef, workspaceRef, pivotPickModeRef, toolBlocksDoubleClick, drawnWorkplane, onEditSketch, onOpenGroup });
 
@@ -9514,10 +9519,16 @@ export function WorkplaneViewport({
         if (state) {
           state.controls.enabled = true;
           // Three points that span a few pixels make a shape; a click without a drag paints nothing.
-          const xs = lasso.points.map(([x]) => x);
-          const ys = lasso.points.map(([, y]) => y);
+          // Spans by a loop, not by spreading every point into Math.max (that throws past some 125,000 points; round 35).
+          let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+          for (const [x, y] of lasso.points) {
+            if (x < minX) minX = x;
+            if (x > maxX) maxX = x;
+            if (y < minY) minY = y;
+            if (y > maxY) maxY = y;
+          }
           // A cancelled press paints nothing, as for the brush (Antigravity, round 28).
-          if (event.type !== "pointercancel" && lasso.points.length >= 3 && Math.max(...xs) - Math.min(...xs) + Math.max(...ys) - Math.min(...ys) > 6) {
+          if (event.type !== "pointercancel" && lasso.points.length >= 3 && maxX - minX + maxY - minY > 6) {
             // A lasso of the paint tool is smoothed as its panel says; a surface texture's region is laid as drawn.
             const smooth = !lasso.region ? paintPickRef.current?.smooth ?? 0 : 0;
             const drawn = paintLassoInView(state, smooth ? smoothOutline(lasso.points, smooth, true) : lasso.points);
@@ -11792,43 +11803,61 @@ export function WorkplaneViewport({
         />
       ) : null}
 
-      {tapeClearPending ? (
-        <section
-          className="dashboard-confirm-overlay"
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="clear-tape-title"
-          onKeyDown={(event) => {
-            // No key reaches the editor behind the question; Escape only closes the question, not the tape measure.
-            event.stopPropagation();
-            if (event.key !== "Escape") return;
-            event.preventDefault();
-            setTapeClearPending(false);
-          }}
-        >
-          <div className="dashboard-confirm-dialog">
-            <header>
-              <strong id="clear-tape-title">{t("confirm.clearTapeTitle")}</strong>
-              <button type="button" aria-label={t("confirm.clearTapeCancel")} onClick={() => setTapeClearPending(false)}>
-                <X size={18} />
-              </button>
-            </header>
-            <p>{t("confirm.clearTapeBody")}</p>
-            <div className="dashboard-confirm-actions">
-              <button className="dashboard-confirm-cancel" type="button" autoFocus onClick={() => setTapeClearPending(false)}>
-                {t("confirm.cancel")}
-              </button>
-              <button className="dashboard-confirm-delete" type="button" onClick={confirmClearTape}>
-                {t("confirm.delete")}
-              </button>
-            </div>
-          </div>
-        </section>
-      ) : null}
+      {tapeClearPending ? <ClearTapeQuestion onCancel={() => setTapeClearPending(false)} onConfirm={confirmClearTape} /> : null}
       {touchMultiSelectAvailable ? (
         <TouchMultiSelectButton active={touchMultiSelectActive} onToggle={toggleTouchMultiSelect} />
       ) : null}
     </main>
+  );
+}
+
+/**
+ * Asked before all tape measurements are cleared. Mounted only while asked: it moves by its title bar like the other
+ * windows, keeps Tab inside, and Escape cancels also after a click on the dimmed page round it, without reaching the
+ * tape measure or the selection behind it (round 35).
+ */
+function ClearTapeQuestion({ onCancel, onConfirm }: { onCancel: () => void; onConfirm: () => void }) {
+  const movable = useMovablePanel<HTMLDivElement>("layerling.editor.clearTapePosition");
+  const dialogRef = useRef<HTMLElement>(null);
+  useModalDialog(dialogRef, { onEscape: onCancel, ownEscapeInside: true });
+  return (
+    <section
+      ref={dialogRef}
+      className="dashboard-confirm-overlay"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="clear-tape-title"
+      onKeyDown={(event) => {
+        // No key reaches the editor behind the question; Escape only closes the question, not the tape measure.
+        event.stopPropagation();
+        if (event.key !== "Escape") return;
+        event.preventDefault();
+        onCancel();
+      }}
+    >
+      <div
+        ref={movable.panelRef}
+        className={`dashboard-confirm-dialog ${movable.moved ? "floating" : ""} ${movable.dragging ? "moving" : ""}`}
+        style={movable.style}
+        tabIndex={-1}
+      >
+        <header className="movable" title={t("panel.moveHint")} {...movable.handleProps}>
+          <strong id="clear-tape-title">{t("confirm.clearTapeTitle")}</strong>
+          <button type="button" aria-label={t("confirm.clearTapeCancel")} onClick={onCancel}>
+            <X size={18} />
+          </button>
+        </header>
+        <p>{t("confirm.clearTapeBody")}</p>
+        <div className="dashboard-confirm-actions">
+          <button className="dashboard-confirm-cancel" type="button" autoFocus onClick={onCancel}>
+            {t("confirm.cancel")}
+          </button>
+          <button className="dashboard-confirm-delete" type="button" onClick={onConfirm}>
+            {t("confirm.delete")}
+          </button>
+        </div>
+      </div>
+    </section>
   );
 }
 

@@ -409,6 +409,10 @@ function extractObjectMesh(
       throw new Error("3MF contains a non-finite vertex");
     }
     const [zx, zy, zz] = zUpToLayerling(plain ? [x, y, z] : applyMatrix(transform, x, y, z));
+    // A transform of huge numbers can carry a finite corner past what a number holds (Antigravity, round 35).
+    if (!Number.isFinite(zx) || !Number.isFinite(zy) || !Number.isFinite(zz)) {
+      throw new Error("3MF contains a non-finite vertex");
+    }
     vertices[i * 3] = zx;
     vertices[i * 3 + 1] = zy;
     vertices[i * 3 + 2] = zz;
@@ -711,6 +715,19 @@ function heightPlans(triangles: ReturnType<typeof readPackage>, groups: Readonly
   return plans;
 }
 
+/** Whether a list of positions spans more than one point, as the mesh reader needs: a finite size above 0 along some axis. */
+function hasExtent(positions: readonly number[]) {
+  let minX = Infinity, minY = Infinity, minZ = Infinity, maxX = -Infinity, maxY = -Infinity, maxZ = -Infinity;
+  for (let index = 0; index < positions.length; index += 3) {
+    const x = Math.fround(positions[index]), y = Math.fround(positions[index + 1]), z = Math.fround(positions[index + 2]);
+    minX = Math.min(minX, x); maxX = Math.max(maxX, x);
+    minY = Math.min(minY, y); maxY = Math.max(maxY, y);
+    minZ = Math.min(minZ, z); maxZ = Math.max(maxZ, z);
+  }
+  const size = Math.max(maxX - minX, maxY - minY, maxZ - minZ);
+  return Number.isFinite(size) && size > 0;
+}
+
 /** The lowest point (Layerling's y) of each object in the build, and of each list of positions. */
 function lowestY(positions: readonly number[]) {
   let low = Infinity;
@@ -773,12 +790,26 @@ export function importedShapesFrom3mf(fileName: string, buffer: ArrayBuffer, pla
       for (let offset = index * 9; offset < index * 9 + 9; offset += 1) positions.push(triangles.positions[offset]);
     });
   }
+  // A part with no size (a marker whose triangles all fell onto one point or line) would stop the whole file with
+  // "geometry is empty": it is left out while a part with a size is left (Antigravity, round 35).
+  if (order.length > 1) {
+    const readable = order.filter(({ item, key }) => hasExtent(byGroup.get(`${item}|${key}`)!));
+    if (!readable.length) throw new Error("3MF file contains no readable geometry");
+    if (readable.length < order.length) order.splice(0, order.length, ...readable);
+  }
   const objects = new Set(order.map((group) => group.item)).size;
 
   if (order.length <= 1) {
-    const whole = importedShapeFromTriangleSoup(fileName, triangles.positions, undefined, "3mf", placement);
+    // One part left beside parts without a size: that part alone, carrying its own mesh, as a reading of the whole
+    // file again (a design rebuilt from the saved file) would take the left-out parts back in.
+    const leftAlone = byGroup.size > 1 && order.length === 1;
+    const positions = leftAlone ? byGroup.get(`${order[0].item}|${order[0].key}`)! : triangles.positions;
+    // Named as the file it is, not as an STL (the mesh reader's own words).
+    if (!hasExtent(positions)) throw new Error("3MF file contains no readable geometry");
+    const read = importedShapeFromTriangleSoup(fileName, positions, undefined, "3mf", placement);
+    const whole = leftAlone ? { ...read, importedMesh: { ...read.importedMesh!, sourceFormat: "json" as const } } : read;
     const color = triangles.colors.get(order[0]?.key ?? "")?.color;
-    const heightChanges = heightPlans(triangles, [{ item: order[0]?.item ?? 0, positions: triangles.positions, color: color ?? whole.color }]);
+    const heightChanges = heightPlans(triangles, [{ item: order[0]?.item ?? 0, positions, color: color ?? whole.color }]);
     return { shapes: [color ? { ...whole, color } : whole], split: false, objects, painted: triangles.painted, droppedColors, heightChanges };
   }
   const colorsIn = (item: number) => order.filter((group) => group.item === item).length;
