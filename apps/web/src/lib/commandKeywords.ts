@@ -151,6 +151,8 @@ export const SHAPE_KEYWORDS: Readonly<Record<string, readonly string[]>> = {
   // The T-Clip and its seat (Discussion #2482), turned a quarter in a Nordic board's slot.
   skadisTClip: ["skadis", "skådis", "ikea", "nordic", "wall-system", "wall system", "pegboard", "t-clip", "tclip", "t clip", "clip", "flush", "twist", "lock", "klammer", "klemme", "drehverschluss", "befestigung"],
   skadisTClipSeat: ["skadis", "skådis", "ikea", "nordic", "wall-system", "wall system", "pegboard", "t-clip", "tclip", "t clip", "seat", "socket", "mount", "sitz", "aufnahme", "sockel", "befestigung"],
+  // The joiner (Discussion #2533), behind the seam of two Nordic boards.
+  skadisJoiner: ["skadis", "skådis", "ikea", "nordic", "wall-system", "wall system", "pegboard", "joiner", "connector", "join", "seam", "link", "verbinder", "verbinden", "stoßkante", "plattenverbinder", "lochwand"],
   dovetail: ["queue d'aronde", "schwalbenschwanz", "trapezoid", "trapèze"],
   bentTube: ["tube courbé", "tube plié", "gebogenes rohr", "rohrbogen"],
   counterbore: ["lamage", "senkbohrung", "zylindersenkung", "drill point", "bohrerspitze", "slotted hole", "langloch", "chamfer", "fase", "chanfrein"],
