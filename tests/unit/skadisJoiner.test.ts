@@ -5,6 +5,7 @@ import {
   createSkadisGeometry,
   DEFAULT_SKADIS_JOINER_PLATE,
   MIN_SKADIS_JOINER,
+  MIN_SKADIS_JOINER_ACROSS,
   MIN_SKADIS_JOINER_PLATE,
   normalizeSkadisPart,
   SKADIS_PART_START,
@@ -99,6 +100,23 @@ describe("Nordic Joiner (Discussion #2533)", () => {
     expect(layout.second).toBeGreaterThan(0);
     // The rows 10 mm from the seam are too close for a board's slots; the joiner uses the ones 20 mm away.
     for (const peg of layout.pegs) expect(Math.abs(peg.y - 35)).toBe(20);
+  });
+
+  it("has a peg on both sides of the seam at every size from its smallest, whatever the room in the slot", () => {
+    expect(MIN_SKADIS_JOINER).toBe(43);
+    expect(MIN_SKADIS_JOINER_ACROSS).toBe(63);
+    for (const clearance of [0, 0.2, 1]) {
+      for (let width = MIN_SKADIS_JOINER; width <= 200; width += 3) {
+        for (let height = MIN_SKADIS_JOINER; height <= 200; height += 3) {
+          const layout = skadisJoinerLayout(width, height, clearance);
+          expect(Math.min(layout.first, layout.second), `${width} x ${height}, ${clearance}`).toBeGreaterThan(0);
+          expect(layout.first + layout.second).toBe(layout.pegs.length);
+        }
+      }
+    }
+    // A wide joiner too low for three places takes the seam up its middle instead of having no pegs.
+    expect(skadisJoinerLayout(120, 60, 0.2).seam).toBe("vertical");
+    expect(skadisJoinerLayout(120, MIN_SKADIS_JOINER_ACROSS, 0.2).seam).toBe("horizontal");
   });
 
   it("fits the slots of two Nordic Boards side by side, and of two one above the other, wherever along the seam it sits", () => {

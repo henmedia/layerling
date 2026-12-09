@@ -570,9 +570,17 @@ const BOARD_EDGE = 7.5;
 /** The joiner's plate (Discussion #2533): its least thickness and the thickness a new joiner starts with, in mm. */
 export const MIN_SKADIS_JOINER_PLATE = 1.5;
 export const DEFAULT_SKADIS_JOINER_PLATE = 3;
-/** The plate beyond the outermost pegs, and the smallest joiner: two columns of pegs and the plate round them. */
+/**
+ * The plate beyond the outermost pegs, and the smallest joiner: two columns and two places of pegs with the plate round
+ * them, so each side of a seam up the middle has a peg.
+ */
 export const SKADIS_JOINER_MARGIN = 4;
-export const MIN_SKADIS_JOINER = 2 * SKADIS_JOINER_MARGIN + SKADIS_SLOT_WIDTH + SKADIS_BOARD_STEP;
+export const MIN_SKADIS_JOINER = 2 * SKADIS_JOINER_MARGIN + SKADIS_SLOT_HEIGHT + SKADIS_BOARD_STEP;
+/**
+ * The least height of a joiner for boards one above the other: three places of pegs, since the middle one is too close
+ * to the seam. A wide joiner less tall than this takes the seam up its middle, so it never ends up without pegs.
+ */
+export const MIN_SKADIS_JOINER_ACROSS = 2 * SKADIS_JOINER_MARGIN + SKADIS_SLOT_HEIGHT + 2 * SKADIS_BOARD_STEP;
 
 /** The size a part starts with from the library. */
 export const SKADIS_PART_START: Record<Exclude<SkadisPart, "hook">, { width: number; height: number; holder: number }> = {
@@ -1970,7 +1978,7 @@ function tClipSeatSolid(runtime: ManifoldToplevel, keep: Keep): Solid {
  * boards and ending flush with their front. Printed lying on its plate, the pegs stand upright and need no supports.
  *
  * The seam runs through the plate's middle, along its longer side: a tall joiner joins boards side by side, a wide one
- * boards one above the other. The pegs sit on the boards' grid, columns and rows 20 mm apart with a slot on every
+ * at least MIN_SKADIS_JOINER_ACROSS tall boards one above the other. The pegs sit on the boards' grid, columns and rows 20 mm apart with a slot on every
  * second place, centred on the plate, and in every slot the plate covers, except where a slot would lie closer to the
  * seam than a board's slots lie to its edge.
  * When the grid carries on across the seam, the slots of both boards lie on it, wherever along the seam the joiner
@@ -1997,7 +2005,7 @@ export function skadisJoinerLayout(width: number, height: number, clearance?: nu
   const gap = normalizeSkadisClearance(clearance);
   const pegWidth = Math.max(1, SKADIS_SLOT_WIDTH - 2 * gap);
   const pegHeight = Math.max(1, SKADIS_SLOT_HEIGHT - 2 * gap);
-  const seam = width <= height ? "vertical" : "horizontal";
+  const seam = width > height && height >= MIN_SKADIS_JOINER_ACROSS - 1e-9 ? "horizontal" : "vertical";
   const columns = Math.max(1, Math.floor((width - 2 * SKADIS_JOINER_MARGIN - pegWidth) / SKADIS_BOARD_STEP + 1e-9) + 1);
   const places = Math.max(1, Math.floor((height - 2 * SKADIS_JOINER_MARGIN - pegHeight) / SKADIS_BOARD_STEP + 1e-9) + 1);
   const xAt = (i: number) => (i - (columns - 1) / 2) * SKADIS_BOARD_STEP;
