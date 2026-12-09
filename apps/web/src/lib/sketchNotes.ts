@@ -58,8 +58,15 @@ export function sketchNoteFrame(
     built = profile;
   }
   const bounds = sketchOutlineBounds(built);
-  const zs = profile.points.map((point) => point.z);
-  const middle = bounds ? (bounds.minZ + bounds.maxZ) / 2 : zs.length ? (Math.min(...zs) + Math.max(...zs)) / 2 : 0;
+  let minZ = Infinity;
+  let maxZ = -Infinity;
+  if (!bounds) {
+    for (const point of profile.points) {
+      if (point.z < minZ) minZ = point.z;
+      if (point.z > maxZ) maxZ = point.z;
+    }
+  }
+  const middle = bounds ? (bounds.minZ + bounds.maxZ) / 2 : Number.isFinite(minZ) ? (minZ + maxZ) / 2 : 0;
   const settings = normalizeSketchRevolveSettings(revolveSettings);
   const sweep = Math.abs(settings.sweepAngle);
   const first = settings.sweepAngle < 0 ? settings.startAngle + settings.sweepAngle : settings.startAngle;

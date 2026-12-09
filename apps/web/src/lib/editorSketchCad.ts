@@ -453,7 +453,8 @@ async function cadShapeFromSketchRevolve(
       locked: existing?.locked ?? false,
       hidden: existing?.hidden ?? false,
     } satisfies WorkplaneShape);
-    const shape = shapeFromCadMesh(source, response.positions, response.normals, response.indices, response.brep, response.deflection ?? SKETCH_CAD_DEFLECTION);
+    // Nothing of the stand-in frame is the revolve's own to keep (round 31).
+    const shape = shapeFromCadMesh(source, response.positions, response.normals, response.indices, response.brep, response.deflection ?? SKETCH_CAD_DEFLECTION, SNAP_NONE);
     if (!shape) return null;
     // Like the mesh revolve: the body stands at the origin (or where the edited one stood); the
     // exact body keeps its own frame, so it follows the move.

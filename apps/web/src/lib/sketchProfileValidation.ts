@@ -65,12 +65,19 @@ function segmentsIntersect(
 }
 
 function outlineEpsilon(outlines: readonly (readonly SketchOutlinePoint[])[]) {
-  const points = outlines.flatMap((outline) => [...outline]);
-  if (!points.length) return 1e-8;
-  const minX = Math.min(...points.map((point) => point.x));
-  const maxX = Math.max(...points.map((point) => point.x));
-  const minY = Math.min(...points.map((point) => point.y));
-  const maxY = Math.max(...points.map((point) => point.y));
+  let minX = Infinity;
+  let maxX = -Infinity;
+  let minY = Infinity;
+  let maxY = -Infinity;
+  for (const outline of outlines) {
+    for (const point of outline) {
+      if (point.x < minX) minX = point.x;
+      if (point.x > maxX) maxX = point.x;
+      if (point.y < minY) minY = point.y;
+      if (point.y > maxY) maxY = point.y;
+    }
+  }
+  if (!Number.isFinite(minX)) return 1e-8;
   return Math.max(1e-8, Math.hypot(maxX - minX, maxY - minY) * 1e-8);
 }
 
