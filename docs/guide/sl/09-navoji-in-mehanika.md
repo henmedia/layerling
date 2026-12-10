@@ -289,7 +289,7 @@ Za povezavo plošč, ki so že končane, na primer dveh plošč IKEA ali dveh lo
 
 ## Plošča VESA
 
-{{ui:shape.vesaPlate75}} in {{ui:shape.vesaPlate100}} (knjižnica oblik, pod {{ui:library.section.systems}}) sta ploščati plošči s štirimi luknjami pritrditve VESA MIS-D (FDMI), ki jo imajo monitorji in zasloni zadaj: 75 × 75 mm ali 100 × 100 mm od središča do središča, za vijake M4. Obe sta ista oblika; {{ui:vesaPlate.pattern}} v nastavitvah preklaplja med njima, plošča pa se poveča ali zmanjša za razliko, tako da rob okoli lukenj ostane. Plošča leži ravno, kot se tiska.
+{{ui:shape.vesaPlate}} (knjižnica oblik, pod {{ui:library.section.systems}}) je ploščata plošča s štirimi luknjami pritrditve VESA MIS-D (FDMI), ki jo imajo monitorji in zasloni zadaj: 75 × 75 mm ali 100 × 100 mm od središča do središča, za vijake M4. Nova plošča se začne z razmikom 75 mm; {{ui:vesaPlate.pattern}} v nastavitvah preklopi na 100, plošča pa se poveča ali zmanjša za razliko, tako da rob okoli lukenj ostane. Plošča leži ravno, kot se tiska.
 
 - {{ui:prop.width}} in {{ui:prop.length}} sta velikost plošče, {{ui:vesaPlate.thickness}} njena debelina (na začetku 5 mm). Nova plošča sega 10 mm čez zunanje luknje: 95 × 95 mm za 75, 120 × 120 mm za 100.
 - {{ui:vesaPlate.hole}} se začne pri 4,5 mm, vijak M4 z malo prostora za tisk. Za M3 poskusite 3,4 mm, za M5 5,5 mm; tiskalniki se razlikujejo, zato najprej natisnite preskusno ploščo.

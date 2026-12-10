@@ -289,7 +289,7 @@ Pokud by čepy spojky zabraly otvory, které chcete používat, {{ui:shape.skadi
 
 ## Deska VESA
 
-{{ui:shape.vesaPlate75}} a {{ui:shape.vesaPlate100}} (knihovna tvarů, sekce {{ui:library.section.systems}}) jsou ploché desky se čtyřmi otvory upevňovacího vzoru VESA MIS-D (FDMI), který mají monitory a displeje na zadní straně: 75 × 75 mm nebo 100 × 100 mm od středu ke středu, pro šrouby M4. Obě jsou stejný tvar; {{ui:vesaPlate.pattern}} v nastavení mezi nimi přepíná a deska se zvětší či zmenší o rozdíl, takže okraj kolem otvorů zůstane. Deska leží naplocho, tak jak se tiskne.
+{{ui:shape.vesaPlate}} (knihovna tvarů, sekce {{ui:library.section.systems}}) je plochá deska se čtyřmi otvory upevňovacího vzoru VESA MIS-D (FDMI), který mají monitory a displeje na zadní straně: 75 × 75 mm nebo 100 × 100 mm od středu ke středu, pro šrouby M4. Nová deska začíná se vzorem 75 mm; {{ui:vesaPlate.pattern}} v nastavení přepne na 100 a deska se zvětší či zmenší o rozdíl, takže okraj kolem otvorů zůstane. Deska leží naplocho, tak jak se tiskne.
 
 - {{ui:prop.width}} a {{ui:prop.length}} jsou rozměry desky, {{ui:vesaPlate.thickness}} její tloušťka (na začátku 5 mm). Nová deska sahá 10 mm za vnější otvory: 95 × 95 mm pro 75, 120 × 120 mm pro 100.
 - {{ui:vesaPlate.hole}} začíná na 4,5 mm, šroub M4 s malou vůlí pro tisk. Pro M3 zkuste 3,4 mm, pro M5 5,5 mm; tiskárny se liší, proto nejdřív vytiskněte zkušební desku.

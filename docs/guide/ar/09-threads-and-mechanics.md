@@ -289,7 +289,7 @@ summary: براغي وصواميل وثقوب ملولبة تتطابق معًا
 
 ## VESA plate
 
-The {{ui:shape.vesaPlate75}} and the {{ui:shape.vesaPlate100}} (shape library, under {{ui:library.section.systems}}) are flat plates with the four holes of the VESA MIS-D (FDMI) mounting pattern that monitors and displays carry on their back: 75 × 75 mm or 100 × 100 mm, measured from centre to centre, for M4 screws. Both are the same shape; {{ui:vesaPlate.pattern}} in the settings switches between the two, and the plate grows or shrinks by the difference so the margin round the holes stays. The plate lies flat as it prints.
+The {{ui:shape.vesaPlate}} (shape library, under {{ui:library.section.systems}}) is a flat plate with the four holes of the VESA MIS-D (FDMI) mounting pattern that monitors and displays carry on their back: 75 × 75 mm or 100 × 100 mm, measured from centre to centre, for M4 screws. A new plate starts with the 75 mm pattern; {{ui:vesaPlate.pattern}} in the settings switches to 100, and the plate grows or shrinks by the difference so the margin round the holes stays. The plate lies flat as it prints.
 
 - {{ui:prop.width}} and {{ui:prop.length}} are the plate's size, {{ui:vesaPlate.thickness}} its thickness (5 mm to begin with). A new plate reaches 10 mm past the outer holes: 95 × 95 mm for 75, 120 × 120 mm for 100.
 - {{ui:vesaPlate.hole}} starts at 4.5 mm, an M4 screw with some room for the print. For M3 try 3.4 mm, for M5 5.5 mm; printers differ, so print one plate and check the screws before you print the big part.

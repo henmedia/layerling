@@ -289,7 +289,7 @@ Le {{ui:shape.skadisTClip}} et le {{ui:shape.skadisTClipSeat}} tiennent une piè
 
 ## Plaque VESA
 
-{{ui:shape.vesaPlate75}} et {{ui:shape.vesaPlate100}} (bibliothèque de formes, sous {{ui:library.section.systems}}) sont des plaques plates avec les quatre trous de la fixation VESA MIS-D (FDMI) que portent les moniteurs et écrans à l'arrière : 75 × 75 mm ou 100 × 100 mm d'axe en axe, pour des vis M4. C'est la même forme ; {{ui:vesaPlate.pattern}} dans les réglages passe de l'une à l'autre et la plaque s'agrandit ou rétrécit de la différence, de sorte que la marge autour des trous reste. La plaque est à plat, comme elle s'imprime.
+La {{ui:shape.vesaPlate}} (bibliothèque de formes, sous {{ui:library.section.systems}}) est une plaque plate avec les quatre trous de la fixation VESA MIS-D (FDMI) que portent les moniteurs et écrans à l'arrière : 75 × 75 mm ou 100 × 100 mm d'axe en axe, pour des vis M4. Une nouvelle plaque commence avec l'entraxe de 75 mm ; {{ui:vesaPlate.pattern}} dans les réglages passe à 100 et la plaque s'agrandit ou rétrécit de la différence, de sorte que la marge autour des trous reste. La plaque est à plat, comme elle s'imprime.
 
 - {{ui:prop.width}} et {{ui:prop.length}} sont les dimensions de la plaque, {{ui:vesaPlate.thickness}} son épaisseur (5 mm au départ). Une nouvelle plaque dépasse de 10 mm les trous extérieurs : 95 × 95 mm pour 75, 120 × 120 mm pour 100.
 - {{ui:vesaPlate.hole}} commence à 4,5 mm, une vis M4 avec un peu de jeu pour l'impression. Pour M3 essayez 3,4 mm, pour M5 5,5 mm ; les imprimantes diffèrent, imprimez donc d'abord une plaque d'essai.

@@ -6,6 +6,10 @@ code still carries it - so a lower number further down is older, not newer.
 
 ## Unreleased
 
+### Shapes and tools
+
+- **One VESA plate card instead of two (Discussion #2590, Bav-Peek):** The library had a card for 75 × 75 and one for 100 × 100, although the hole pattern is a setting of the plate. There is one card now, **VESA plate**, starting with the 75 mm pattern; **Hole pattern** in its settings switches to 100. Plates already placed, saved defaults and MCP (`vesaSpacing`) work as before, and the command search still finds it by "vesa 100".
+
 ## 1.198.0
 
 ### Shapes and tools

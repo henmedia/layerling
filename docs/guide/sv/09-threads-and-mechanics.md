@@ -289,7 +289,7 @@ Om skarvens tappar skulle ta upp slitsar du vill använda fogar {{ui:shape.skadi
 
 ## VESA-platta
 
-{{ui:shape.vesaPlate75}} och {{ui:shape.vesaPlate100}} (formbiblioteket, under {{ui:library.section.systems}}) är platta plattor med de fyra hålen i VESA MIS-D-fästet (FDMI) som bildskärmar har på baksidan: 75 × 75 mm eller 100 × 100 mm från mitt till mitt, för M4-skruvar. De är samma form; {{ui:vesaPlate.pattern}} i inställningarna växlar mellan dem och plattan blir större eller mindre med skillnaden, så att kanten runt hålen bevaras. Plattan ligger platt, som den skrivs ut.
+{{ui:shape.vesaPlate}} (formbiblioteket, under {{ui:library.section.systems}}) är en platt platta med de fyra hålen i VESA MIS-D-fästet (FDMI) som bildskärmar har på baksidan: 75 × 75 mm eller 100 × 100 mm från mitt till mitt, för M4-skruvar. En ny platta börjar med mönstret 75 mm; {{ui:vesaPlate.pattern}} i inställningarna växlar till 100 och plattan blir större eller mindre med skillnaden, så att kanten runt hålen bevaras. Plattan ligger platt, som den skrivs ut.
 
 - {{ui:prop.width}} och {{ui:prop.length}} är plattans storlek, {{ui:vesaPlate.thickness}} dess tjocklek (först 5 mm). En ny platta når 10 mm utanför de yttre hålen: 95 × 95 mm för 75, 120 × 120 mm för 100.
 - {{ui:vesaPlate.hole}} börjar på 4,5 mm, en M4-skruv med lite spel för utskriften. För M3 prova 3,4 mm, för M5 5,5 mm; skrivare skiljer sig, så skriv först ut en provplatta.

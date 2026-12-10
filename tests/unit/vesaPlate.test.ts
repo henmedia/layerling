@@ -8,7 +8,7 @@ import { exportLylProject, importLylProject } from "@/lib/lylProject";
 import { editorHistoryEntry } from "@/lib/editorHistory";
 import { DEFAULT_SNAP_GRID, DEFAULT_WORKPLANE_WORKSPACE, normalizeShapeCustomizations } from "@/lib/workplaneSettings";
 import { shapeDefaultsAsset, shapeDefaultsFromShape } from "@/lib/shapeDefaults";
-import { libraryShapeAssets, makeShapeFromAsset, shapeAssetDefaultDimensions, toolbarShapeAssets } from "@/lib/shapeCatalog";
+import { libraryShapeAssets, makeShapeFromAsset, shapeAssetDefaultDimensions, toolbarShapeAssets, vesaPlate100Asset } from "@/lib/shapeCatalog";
 import { SHAPE_LIBRARY_SECTIONS, shapeLibrarySections } from "@/lib/shapeLibrarySections";
 import { workplaneShapesEqual } from "@/lib/workplaneShapes";
 import { MCP_SHAPE_SETTING_KEYS } from "@/lib/mcpShapeSettings";
@@ -177,18 +177,19 @@ describe("VESA plate as a CAD body", () => {
 });
 
 describe("VESA plate in the library", () => {
-  it("has a card for each pattern, one shape kind, in Systems & templates", () => {
+  it("has one card, the pattern a setting of it, in Systems & templates", () => {
     const cards = libraryShapeAssets.filter((asset) => asset.kind === "vesaPlate");
-    expect(cards.map((asset) => asset.id)).toEqual(["vesaPlate75", "vesaPlate100"]);
+    expect(cards.map((asset) => asset.id)).toEqual(["vesaPlate75"]);
     expect(toolbarShapeAssets.filter((asset) => asset.kind === "vesaPlate")).toHaveLength(1);
-    expect(SHAPE_LIBRARY_SECTIONS.find((section) => section.id === "systems")!.shapes).toEqual(expect.arrayContaining(["vesaPlate75", "vesaPlate100"]));
-    const section = shapeLibrarySections(libraryShapeAssets).find((entry) => entry.shapes.some((card) => card.id === "vesaPlate100"));
+    expect(SHAPE_LIBRARY_SECTIONS.find((section) => section.id === "systems")!.shapes).toEqual(expect.arrayContaining(["vesaPlate75"]));
+    expect(SHAPE_LIBRARY_SECTIONS.find((section) => section.id === "systems")!.shapes).not.toContain("vesaPlate100");
+    const section = shapeLibrarySections(libraryShapeAssets).find((entry) => entry.shapes.some((card) => card.id === "vesaPlate75"));
     expect(section?.id).toBe("systems");
     expect(shapeAssetDefaultDimensions("vesaPlate")).toEqual({ width: 95, depth: 95, height: 5 });
   });
 
   it("starts each card with its pattern, thickness 5 mm, hole 4.5 mm and the size that pattern needs", () => {
-    const [small, large] = ["vesaPlate75", "vesaPlate100"].map((id) => makeShapeFromAsset(libraryShapeAssets.find((asset) => asset.id === id)!));
+    const [small, large] = [libraryShapeAssets.find((asset) => asset.id === "vesaPlate75")!, vesaPlate100Asset].map((asset) => makeShapeFromAsset(asset));
     expect(small).toMatchObject({ kind: "vesaPlate", vesaSpacing: 75, vesaHole: 4.5, vesaCorner: 5, width: 95, depth: 95, height: 5 });
     expect(large).toMatchObject({ kind: "vesaPlate", vesaSpacing: 100, vesaHole: 4.5, vesaCorner: 5, width: 120, depth: 120, height: 5 });
     // A request may name the pattern on the first card, and thickness, hole and size.
@@ -219,7 +220,7 @@ describe("VESA plate in the library", () => {
 
 // Regression tests for the findings of the audit of commit 9872ed3e2.
 describe("VESA plate: findings of the audit", () => {
-  const card = (id: string) => libraryShapeAssets.find((asset) => asset.id === id)!;
+  const card = (id: string) => (id === "vesaPlate100" ? vesaPlate100Asset : libraryShapeAssets.find((asset) => asset.id === id)!);
 
   it("takes 75 or 100 from a request and refuses anything else", () => {
     expect(requestedVesaSpacing(undefined)).toBeUndefined();
@@ -274,7 +275,7 @@ describe("VESA plate: findings of the audit", () => {
 describe("VESA plate: sizes in old saved defaults", () => {
   it("starts each card at its own size although an earlier version saved a width and depth for the kind", () => {
     const saved = normalizeShapeCustomizations({ vesaPlate: { width: 100, depth: 100, height: 6, vesaHole: 5.5, vesaCorner: 3 } } as never).vesaPlate!;
-    const asset = libraryShapeAssets.find((card) => card.id === "vesaPlate100")!;
+    const asset = vesaPlate100Asset;
     // Every path of saved defaults (insert, cruise, reset arrows) passes normalizeShapeCustomizations, which leaves the size out.
     const made = makeShapeFromAsset(asset, undefined, saved);
     expect(made).toMatchObject({ width: 120, depth: 120, height: 6, vesaHole: 5.5, vesaCorner: 3 });

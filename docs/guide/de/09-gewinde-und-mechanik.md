@@ -289,7 +289,7 @@ Der {{ui:shape.skadisOpenGridSnap}} wird von vorn in eine Zelle gedrückt und ra
 
 ## VESA-Platte
 
-Die {{ui:shape.vesaPlate75}} und die {{ui:shape.vesaPlate100}} (Formenbibliothek, unter {{ui:library.section.systems}}) sind flache Platten mit den vier Löchern des VESA-MIS-D-Lochbilds (FDMI), das Monitore und Displays auf der Rückseite tragen: 75 × 75 mm oder 100 × 100 mm, von Mitte zu Mitte gemessen, für M4-Schrauben. Beide sind dieselbe Form; {{ui:vesaPlate.pattern}} in den Einstellungen schaltet zwischen den beiden um, und die Platte wächst oder schrumpft um den Unterschied, damit der Rand um die Löcher bleibt. Die Platte liegt flach, so wie sie gedruckt wird.
+Die {{ui:shape.vesaPlate}} (Formenbibliothek, unter {{ui:library.section.systems}}) ist eine flache Platte mit den vier Löchern des VESA-MIS-D-Lochbilds (FDMI), das Monitore und Displays auf der Rückseite tragen: 75 × 75 mm oder 100 × 100 mm, von Mitte zu Mitte gemessen, für M4-Schrauben. Eine neue Platte beginnt mit dem Lochbild 75 mm; {{ui:vesaPlate.pattern}} in den Einstellungen schaltet auf 100 um, und die Platte wächst oder schrumpft um den Unterschied, damit der Rand um die Löcher bleibt. Die Platte liegt flach, so wie sie gedruckt wird.
 
 - {{ui:prop.width}} und {{ui:prop.length}} sind die Größe der Platte, {{ui:vesaPlate.thickness}} ihre Dicke (zu Anfang 5 mm). Eine neue Platte reicht 10 mm über die äußeren Löcher hinaus: 95 × 95 mm bei 75, 120 × 120 mm bei 100.
 - {{ui:vesaPlate.hole}} beginnt bei 4,5 mm, eine M4-Schraube mit etwas Spiel für den Druck. Für M3 probiere 3,4 mm, für M5 5,5 mm; Drucker unterscheiden sich, drucke also erst eine Platte und prüfe die Schrauben, bevor du das große Teil druckst.

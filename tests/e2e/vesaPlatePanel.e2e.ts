@@ -3,7 +3,7 @@ import { act, createElement } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeAll, describe, expect, it } from "vitest";
 import { ShapeInspector } from "@/components/workplane/ShapeInspector";
-import { libraryShapeAssets, makeShapeFromAsset } from "@/lib/shapeCatalog";
+import { libraryShapeAssets, makeShapeFromAsset, vesaPlate100Asset } from "@/lib/shapeCatalog";
 import { DEFAULT_SNAP_GRID, DEFAULT_WORKPLANE_WORKSPACE } from "@/lib/workplaneSettings";
 import type { WorkplaneShape } from "@/types/layerling";
 
@@ -28,7 +28,7 @@ afterEach(() => {
 });
 
 function mount(id = "vesaPlate75", fields: Partial<WorkplaneShape> = {}, onUpdate: (patch: Partial<WorkplaneShape>) => void = () => {}) {
-  const asset = libraryShapeAssets.find((entry) => entry.id === id)!;
+  const asset = id === "vesaPlate100" ? vesaPlate100Asset : libraryShapeAssets.find((entry) => entry.id === id)!;
   const shape = { ...makeShapeFromAsset(asset, { x: 0, z: 0, elevation: 0 }), ...fields } as WorkplaneShape;
   container = document.createElement("div");
   document.body.appendChild(container);
@@ -69,7 +69,7 @@ describe("the VESA plate in the settings panel", () => {
     expect(select.value).toBe("75");
   });
 
-  it("starts the 100 card on the 100 pattern and 120 mm", () => {
+  it("starts a plate of the 100 pattern at 120 mm", () => {
     const panel = mount("vesaPlate100");
     expect(panel.querySelector("select")!.value).toBe("100");
     expect(Number(field(panel, "Width").value)).toBe(120);

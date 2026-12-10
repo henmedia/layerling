@@ -289,7 +289,7 @@ De {{ui:shape.skadisTClip}} en de {{ui:shape.skadisTClipSeat}} houden een onderd
 
 ## VESA-plaat
 
-{{ui:shape.vesaPlate75}} en {{ui:shape.vesaPlate100}} (vormenbibliotheek, onder {{ui:library.section.systems}}) zijn platte platen met de vier gaten van het VESA MIS-D (FDMI) bevestigingspatroon dat monitoren en schermen aan de achterkant hebben: 75 × 75 mm of 100 × 100 mm hart op hart, voor M4-schroeven. Het is dezelfde vorm; {{ui:vesaPlate.pattern}} in de instellingen schakelt tussen beide en de plaat wordt met het verschil groter of kleiner, zodat de rand rond de gaten blijft. De plaat ligt plat, zoals ze wordt geprint.
+De {{ui:shape.vesaPlate}} (vormenbibliotheek, onder {{ui:library.section.systems}}) is een platte plaat met de vier gaten van het VESA MIS-D (FDMI) bevestigingspatroon dat monitoren en schermen aan de achterkant hebben: 75 × 75 mm of 100 × 100 mm hart op hart, voor M4-schroeven. Een nieuwe plaat begint met het patroon van 75 mm; {{ui:vesaPlate.pattern}} in de instellingen schakelt naar 100 en de plaat wordt met het verschil groter of kleiner, zodat de rand rond de gaten blijft. De plaat ligt plat, zoals ze wordt geprint.
 
 - {{ui:prop.width}} en {{ui:prop.length}} zijn de afmetingen van de plaat, {{ui:vesaPlate.thickness}} de dikte (eerst 5 mm). Een nieuwe plaat steekt 10 mm voorbij de buitenste gaten uit: 95 × 95 mm bij 75, 120 × 120 mm bij 100.
 - {{ui:vesaPlate.hole}} begint op 4,5 mm, een M4-schroef met wat speling voor het printen. Probeer voor M3 3,4 mm en voor M5 5,5 mm; printers verschillen, print dus eerst een proefplaat.
