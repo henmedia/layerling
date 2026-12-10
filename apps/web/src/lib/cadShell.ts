@@ -340,6 +340,11 @@ function shellBody(cad: OcctKernel, solid: ShapeHandle, thickness: number, openi
       const below = shellBelowSlopedTop(cad, solid, thickness, open, edges);
       if (below) return below;
     }
+    // A closed body of revolution through its section, before the kernel's offset is asked (#2598).
+    if (open.length === 0) {
+      const turned = shellByRevolution(cad, solid, thickness, joinTypes);
+      if (turned) return turned;
+    }
     const probe = Math.max(MIN_PROBE_WALL, Math.min(thickness / 4, PROBE_WALL));
     if (outlined === null && thickness > probe * 1.01) {
       const thin = shellByOutline(cad, solid, probe, openings, edges);
@@ -369,7 +374,68 @@ function shellBody(cad: OcctKernel, solid: ShapeHandle, thickness: number, openi
 }
 
 /**
- * The faces for the wire moved by `distance` outward (negative: inward), checked by their area; null when the kernel
+ * Hollows a closed body of revolution about the vertical axis through its box (a sphere pressed flat, a lens, a
+ * rounded puck) through its half section (#2598). The kernel's inward offset of such a body fails where its rim bends
+ * tighter than the wall is thick, after a dozen tries and up to a minute; the 2D offset of the section lets that corner
+ * sharpen as it should, and the cavity is the offset section turned once round. Null when the body is no body of
+ * revolution (its section turned again must give back its volume), or the cavity cannot be made; throws "too thick"
+ * when the section has no room left for a cavity.
+ */
+function shellByRevolution(cad: OcctKernel, solid: ShapeHandle, thickness: number, joinTypes: Array<JoinType.Arc | JoinType.Intersection>): ShapeHandle | null {
+  const box = cad.getBoundingBox(solid, false);
+  const width = box.xmax - box.xmin;
+  const depth = box.zmax - box.zmin;
+  const height = box.ymax - box.ymin;
+  if (!(width > 0 && height > 0) || Math.abs(width - depth) > Math.max(1e-6, width * 1e-6)) return null;
+  const cx = (box.xmin + box.xmax) / 2;
+  const cz = (box.zmin + box.zmax) / 2;
+  const kept: ShapeHandle[] = [];
+  const keep = (handle: ShapeHandle) => {
+    kept.push(handle);
+    return handle;
+  };
+  try {
+    const section = keep(cad.sectionPlane(solid, { x: cx, y: 0, z: cz }, { x: 0, y: 0, z: 1 }));
+    const edges = cad.getSubShapes(section, "edge").map(keep);
+    if (edges.length === 0) return null;
+    const outline = keep(cad.makeWire(edges));
+    const whole = keep(cad.makeFace(outline));
+    const slab = Math.max(width, height) * 4;
+    const rightHalf = keep(cad.translate(cad.makeBox(slab, slab, slab), cx, box.ymin - slab / 2 + height / 2, cz - slab / 2));
+    const half = (face: ShapeHandle) => keep(cad.common(face, rightHalf));
+    const axis = { point: { x: cx, y: 0, z: cz }, direction: { x: 0, y: 1, z: 0 } };
+    // Only a body that is the same all round is turned: its section turned once round has its volume.
+    const volume = cad.getVolume(solid);
+    const again = keep(cad.revolve(half(whole), axis, 2 * Math.PI));
+    if (!(Math.abs(cad.getVolume(again) - volume) <= Math.max(1e-6, volume * 1e-4))) return null;
+    // The section's own curves first; where the kernel's 2D offset gives up on them (an ellipse bending tighter than
+    // the wall is thick), the section as a fine run of straight pieces.
+    let inner = movedOutlineFaces(cad, outline, -thickness, joinTypes, keep);
+    if (!inner) {
+      const sampled = polygonWire(cad, outline, Math.min(0.05, Math.max(1e-3, thickness * 0.02)), keep);
+      inner = sampled ? movedOutlineFaces(cad, sampled, -thickness, [JoinType.Intersection], keep) : null;
+    }
+    if (!inner) throw new Error(TOO_THICK_MESSAGE);
+    for (const face of inner) {
+      const innerHalf = half(face);
+      if (!(cad.getSurfaceArea(innerHalf) > 1e-9)) continue;
+      const cavity = keep(cad.revolve(innerHalf, axis, 2 * Math.PI));
+      const result = cad.cut(solid, cavity);
+      const volumeAfter = shapeIsValid(cad, result) && isClosedSolid(cad, result) ? cad.getVolume(result) : 0;
+      if (volumeAfter > 0 && volumeAfter < volume * (1 - 1e-6)) return result;
+      cad.release(result);
+    }
+    return null;
+  } catch (error) {
+    if (mustSurface(error)) throw error;
+    if (error instanceof Error && error.message === TOO_THICK_MESSAGE) throw error;
+    return null;
+  } finally {
+    releaseAll(cad, kept);
+  }
+}
+
+/** The faces for the wire moved by `distance` outward (negative: inward), checked by their area; null when the kernel
  * cannot. Which way a wire moves depends on how it runs, so the way whose area changes as it should is the one. The
  * moved outline must lie where it should, too: a wire of many small arcs (an STL rebuilt with arcs) came back with
  * arcs of no length in it, its face was "valid" and still bigger than its own area, and every cut with it failed.
