@@ -1865,6 +1865,8 @@ function validateShapeDefinition(definition: Record<string, unknown>, label: str
   for (const field of ["vasePartOf", "surfaceFillOf", "gridfinityKeyOf", "gridfinityClipOf", "gridfinityLabelOf"] as const) {
     if (definition[field] !== undefined && typeof definition[field] !== "string") throw new Error(`${label}.${field} must be an id`);
   }
+  // The slot a swap label was laid out for: a wall, or a compartment as "column,row".
+  if (definition.gridfinityLabelShelf !== undefined && typeof definition.gridfinityLabelShelf !== "string") throw new Error(`${label}.gridfinityLabelShelf must be a name`);
   // A Rounded box's own corner radii (Discussion #1470), also on a box frame made of one.
   if (definition.cornerFillets !== undefined) {
     const corners = definition.cornerFillets;

@@ -282,7 +282,7 @@ function mcpGridfinityLabelColorPatch(value: unknown): Partial<Pick<WorkplaneSha
   if (value === undefined) return {};
   if (value === "") return { gridfinityLabelColor: undefined };
   const color = typeof value === "string" ? normalizeHexColor(value) : undefined;
-  if (!color) throw new Error("gridfinityLabelColor must be a hex colour, for example #d41721, or an empty string for the bin's own colour");
+  if (!color) throw new Error("gridfinityLabelColor must be a hex colour, for example #d41721, or an empty string for none");
   return { gridfinityLabelColor: color };
 }
 

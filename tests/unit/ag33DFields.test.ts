@@ -92,9 +92,9 @@ describe("a texture on a reference image or a shape-locked body (22)", () => {
 
 describe("what a body built again keeps (23)", () => {
   it("keeps its Gridfinity and vase links and its texture mask", () => {
-    const before = body("a", { vasePartOf: "v", gridfinityKeyOf: "k", gridfinityClipOf: "c", gridfinityLabelOf: "l", surfaceTextureMask: "exclude" });
+    const before = body("a", { vasePartOf: "v", gridfinityKeyOf: "k", gridfinityClipOf: "c", gridfinityLabelOf: "l", gridfinityLabelShelf: "back", surfaceTextureMask: "exclude" });
     const kept = carryPreservedShapeMetadata(before, body("a"));
-    expect([kept.vasePartOf, kept.gridfinityKeyOf, kept.gridfinityClipOf, kept.gridfinityLabelOf]).toEqual(["v", "k", "c", "l"]);
+    expect([kept.vasePartOf, kept.gridfinityKeyOf, kept.gridfinityClipOf, kept.gridfinityLabelOf, kept.gridfinityLabelShelf]).toEqual(["v", "k", "c", "l", "back"]);
     expect(kept.surfaceTextureMask).toBe("exclude");
   });
 });

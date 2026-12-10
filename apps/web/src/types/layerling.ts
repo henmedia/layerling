@@ -2282,6 +2282,8 @@ export type WorkplaneShape = {
   gridfinityClipOf?: string;
   /** A swappable label laid out for a Gridfinity bin: that bin's id, so laying them out again replaces it (Discussion #2509). */
   gridfinityLabelOf?: string;
+  /** Which of its bin's slots a swappable label was laid out for: a wall, or a compartment as "column,row" (Discussion #2509). */
+  gridfinityLabelShelf?: string;
   importedMesh?: {
     positions: number[];
     normals?: number[];

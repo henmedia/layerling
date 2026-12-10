@@ -93,5 +93,25 @@
     "guide": {
       "section": "protractor"
     }
+  },
+  {
+    "topic": {
+      "en": "Gridfinity",
+      "de": "Gridfinity",
+      "ar": "Gridfinity"
+    },
+    "title": {
+      "en": "Gridfinity: swappable labels print without supports and follow their shelf",
+      "de": "Gridfinity: austauschbare Etiketten ohne Stützen, und sie folgen ihrer Leiste",
+      "ar": "Gridfinity: ملصقات قابلة للتبديل تُطبع بلا دعامات وتتبع رفّها"
+    },
+    "body": {
+      "en": "The slot's lips and the corner in front of a shelf now slope at 45° underneath, so they print without supports, and each label's ends are bevelled at the top to match. Labels laid out with 1.197.0, 1.198.0 or 1.199.0 have square ends and do not fit a bin made now: lay them out again.\n\nLabels laid out now follow their shelf: change its width, length or text and the label is made again where it lies. Their letters show against the label, white or near black, unless you pick a colour for them.",
+      "de": "Die Lippen des Schlitzes und die Ecke vor einer Leiste sind unten jetzt um 45° abgeschrägt und lassen sich so ohne Stützen drucken, und die Enden jedes Etiketts sind oben passend abgeschrägt. Mit 1.197.0, 1.198.0 oder 1.199.0 angelegte Etiketten haben rechtwinklige Enden und passen nicht in einen jetzt erstellten Behälter: Lege sie neu an.\n\nAngelegte Etiketten folgen jetzt ihrer Leiste: Ändere Breite, Länge oder Text, und das Etikett entsteht neu, wo es liegt. Ihre Buchstaben heben sich weiß oder fast schwarz vom Etikett ab, solange du keine Farbe für sie wählst.",
+      "ar": "صارت شفتا الفتحة والزاوية أمام الرف مائلة بزاوية 45° من الأسفل، فتُطبع بلا دعامات، وطرفا كل ملصق مشطوفان من الأعلى ليطابقاها. الملصقات التي وُضعت بالإصدار 1.197.0 أو 1.198.0 أو 1.199.0 طرفاها مستقيمان ولا تناسب علبة تُصنع الآن: ضعها من جديد.\n\nالملصقات الموضوعة تتبع رفّها الآن: غيّر عرضه أو طوله أو نصه فيُصنع الملصق من جديد حيث هو. وتظهر حروفها على الملصق بالأبيض أو بشبه الأسود ما لم تختر لها لونًا."
+    },
+    "guide": {
+      "section": "gridfinity"
+    }
   }
 ]
