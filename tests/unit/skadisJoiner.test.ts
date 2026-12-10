@@ -178,7 +178,7 @@ describe("Nordic Joiner (Discussion #2533)", () => {
     expect(thick.depth).toBe(DEFAULT_SKADIS_JOINER_PLATE + 6);
     const ids = libraryShapeAssets.map((asset) => asset.id);
     expect(ids.indexOf("skadisJoiner")).toBe(ids.indexOf("skadisTClipSeat") + 1);
-    expect(SHAPE_LIBRARY_SECTIONS.find((section) => section.id === "wallSystem")?.shapes.at(-1)).toBe("skadisJoiner");
+    expect(SHAPE_LIBRARY_SECTIONS.find((section) => section.id === "wallSystem")?.shapes.at(-2)).toBe("skadisJoiner");
     expect(guideSectionForShape(made)).toBe("skadis");
     expect(displayShapeName(made)).toBe(shapeAssetLabel(libraryShapeAssets.find((asset) => asset.id === "skadisJoiner")!));
   });

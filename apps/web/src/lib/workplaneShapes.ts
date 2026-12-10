@@ -697,7 +697,7 @@ export function cutsAsHoleInGroup(child: WorkplaneShape): boolean {
 }
 
 /** The Wall-System parts whose box canonicalizeShape keeps to the size they are built at (skadisBoxSize). */
-const SKADIS_PLANNED_BOX_PARTS: ReadonlySet<string> = new Set(["board", "rail", "label", "bin", "cup"]);
+const SKADIS_PLANNED_BOX_PARTS: ReadonlySet<string> = new Set(["board", "rail", "label", "bin", "cup", "edgeJoiner"]);
 
 export function withHoleMode(shape: WorkplaneShape, hole: boolean, parentColor?: string): WorkplaneShape {
   const color = parentColor ?? shape.color;

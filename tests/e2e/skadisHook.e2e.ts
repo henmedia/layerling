@@ -217,3 +217,21 @@ describe("a Nordic Joiner in the editor's kernel (Discussion #2533)", () => {
     expect(volume(result.group!)).toBeCloseTo(whole - 4 * 4 * plate, 0);
   });
 });
+
+describe("a Nordic Edge Joiner in the editor's kernel (Discussion #2533)", () => {
+  it("is a closed body the kernel takes in whole, with the gap for the boards left open", async () => {
+    const { meshForShape } = await import("@/lib/editorMeshCore");
+    const { meshPartCount } = await import("@/lib/meshPartCount");
+    const asset = libraryShapeAssets.find((entry) => entry.id === "skadisEdgeJoiner")!;
+    const clip = { ...makeShapeFromAsset(asset, { x: 0, z: 0 }), id: "clip", elevation: 0 } as WorkplaneShape;
+    const away = { id: "away", name: "away", kind: "box", color: "#999999", x: 200, z: 0, elevation: 0, size: 4, width: 4, depth: 4, height: 4, rotation: 0, hole: true } as unknown as WorkplaneShape;
+    const result = await buildGroupedShapeFromSelection([clip, away], 250_000);
+    expect(result.group?.importedMesh).toBeTruthy();
+    expect(meshPartCount(meshForShape(result.group!), 0.0005)).toBe(1);
+    // Back, bridge and lip, a little less for the chamfers; far less than the box round it, whose gap is the board's.
+    const whole = volume(result.group!);
+    const box = clip.width * clip.height * clip.depth!;
+    expect(whole).toBeGreaterThan(60 * 3 * 25);
+    expect(whole).toBeLessThan(box - 60 * 5 * 10);
+  });
+});
