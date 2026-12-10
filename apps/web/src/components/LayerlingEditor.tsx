@@ -279,8 +279,9 @@ import { backupFileBeforeOverwrite, takeEditorBackupReminder } from "@/component
 import { copyNamePatterns, shapeNamesIn, withCopyName } from "@/lib/shapeCopyName";
 import { nameForNewGroup } from "@/lib/groupName";
 import { maxOf, minOf } from "@/lib/meshSurfaceFit";
+import { normalizeVesaSpacing, requestedVesaSpacing, vesaMinSize, DEFAULT_VESA_HOLE } from "@/lib/vesaPlate";
 import { normalizeSkadisBoard, normalizeSkadisHookStyle, normalizeSkadisPart, skadisArmReach, skadisDepthForPlate, skadisEdgeJoinerDepth, skadisEdgeJoinerPlate, skadisJoinerPlate, skadisPlateThickness } from "@/lib/skadisGeometry";
-import { clipboardShape, displayShapeName, hasOwnShapeName, iconTagAsset, qrCodeAsset, toolInsertAsset, makeShapeFromAsset, nameTagAsset, libraryAssetCustomization, libraryAssetTurnX, roofAsset, sbcBoardAsset, fanAsset, foldingHandleAsset, shapeAssetLabel, toolbarShapeAssets } from "@/lib/shapeCatalog";
+import { vesaPlate100Asset, clipboardShape, displayShapeName, hasOwnShapeName, iconTagAsset, qrCodeAsset, toolInsertAsset, makeShapeFromAsset, nameTagAsset, libraryAssetCustomization, libraryAssetTurnX, roofAsset, sbcBoardAsset, fanAsset, foldingHandleAsset, shapeAssetLabel, toolbarShapeAssets } from "@/lib/shapeCatalog";
 import { storeRecentShape } from "@/lib/shapeLibrarySections";
 import { PORT_PRESET_ORDER, PORT_PRESETS, portPresetSize, type PortPreset } from "@/lib/portGeometry";
 import { WASHER_SIZE_ORDER, isWasherSize, washerTubeFields } from "@/lib/washerSizes";
@@ -18895,7 +18896,9 @@ export function LayerlingEditor({
         const elevation = mcpNumber(params.elevation, placementElevation);
         // Die Farbe steht schon im Katalog; zwei fest eingetragene Farbwerte
         // waeren die dritte Stelle, an der eine neue Form vergessen wird.
-        const asset = roof ? roofAsset : toolbarShapeAssets.find((entry) => entry.kind === kind);
+        // A VESA plate for 100 mm starts from its own library card (its name and size), the other one from the first.
+        const vesaSpacing = kind === "vesaPlate" ? requestedVesaSpacing(params.vesaSpacing) : undefined;
+        const asset = roof ? roofAsset : vesaSpacing === 100 ? vesaPlate100Asset : toolbarShapeAssets.find((entry) => entry.kind === kind);
         const color = mcpString(params.color, asset?.color ?? "#d41721");
         const name = mcpString(params.name, kind === "sketch" ? "Sketch extrusion" : rawKind === "cube" ? "Cube" : asset?.name ?? "Box");
         // Nur was ausdruecklich verlangt wurde: sonst gilt das Mass, mit dem der
@@ -19332,6 +19335,18 @@ export function LayerlingEditor({
           const value = settings[key];
           if (value !== undefined) Object.assign(patch, { [key]: value });
         });
+        // A VESA plate's other pattern keeps the margin round the holes unless a size is asked for, as in the inspector.
+        if (target.kind === "vesaPlate" && params.vesaSpacing !== undefined) {
+          const spacing = requestedVesaSpacing(params.vesaSpacing)!;
+          const change = spacing - normalizeVesaSpacing(target.vesaSpacing);
+          patch.vesaSpacing = spacing;
+          if (change !== 0 && params.width === undefined && params.depth === undefined && params.size === undefined) {
+            const least = vesaMinSize(spacing, patch.vesaHole ?? target.vesaHole ?? DEFAULT_VESA_HOLE);
+            patch.width = Math.max(least, shapeWidth(target) + change);
+            patch.depth = Math.max(least, shapeDepth(target) + change);
+            patch.size = resizedShapeSize(patch.width, patch.depth);
+          }
+        }
         // The bore for a motor shaft (Discussion #2436): "round" clears the form, which the settings above leave
         // out, and a new form without a width starts from its own, as in the properties.
         if ((target.kind === "gear" || target.kind === "hirth" || target.kind === "pulley") && (params.boreForm === "round" || params.boreForm === "d" || params.boreForm === "doubleD")) {

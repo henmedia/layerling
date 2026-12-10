@@ -71,8 +71,11 @@ export function shapeDefaultsFromShape(shape: WorkplaneShape, existing: ShapeCus
   };
   // The colour counts as a setting of the kind, too: a new shape of it starts with the colour saved here.
   take("color", normalizeHexColor(shape.color), normalizeHexColor(app.color));
-  take("width", shapeWidth(shape), shapeWidth(app));
-  take("depth", shapeDepth(shape), shapeDepth(app));
+  // A VESA plate's size follows its pattern (95 or 120 mm to begin with): the card of the other pattern would take the wrong one.
+  if (shape.kind !== "vesaPlate") {
+    take("width", shapeWidth(shape), shapeWidth(app));
+    take("depth", shapeDepth(shape), shapeDepth(app));
+  }
   take("height", shape.height, app.height);
   SHAPE_DEFAULT_FIELDS.forEach((key) => take(key, (shape as Record<string, unknown>)[key], (app as Record<string, unknown>)[key]));
   const keptLimit = existing[shape.kind]?.maxDimension;

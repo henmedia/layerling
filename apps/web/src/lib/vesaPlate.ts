@@ -47,6 +47,13 @@ export function normalizeVesaSpacing(value: unknown): VesaSpacing {
   return finite(value) && Math.abs(value - 100) < 1e-6 ? 100 : DEFAULT_VESA_SPACING;
 }
 
+/** A hole pattern asked for from outside (an MCP request): 75 or 100 mm, anything else is refused; undefined when not asked for. */
+export function requestedVesaSpacing(value: unknown): 75 | 100 | undefined {
+  if (value === undefined) return undefined;
+  if (value === 75 || value === 100) return value;
+  throw new Error("vesaSpacing must be 75 or 100 (mm between the four holes, centre to centre)");
+}
+
 export function normalizeVesaHole(value: unknown) {
   return clamp(finite(value) ? value : DEFAULT_VESA_HOLE, MIN_VESA_HOLE, MAX_VESA_HOLE);
 }
@@ -83,6 +90,8 @@ export function vesaHoleCenters(spacing: number): VesaPoint[] {
  */
 export function maxVesaCorner(width: number, depth: number, spacing: number, hole: number) {
   const limit = Math.max(0, Math.min(width, depth) / 2);
+  // A plate too small for its holes is built closed: nothing to keep clear, only the half side limits the corner.
+  if (width < vesaMinSize(spacing, hole) - 1e-9 || depth < vesaMinSize(spacing, hole) - 1e-9) return limit;
   const reachX = (width - spacing) / 2;
   const reachZ = (depth - spacing) / 2;
   const radius = hole / 2;
@@ -123,9 +132,7 @@ export function vesaLayout(width: number, depth: number, fields: VesaFields): Ve
   const hole = normalizeVesaHole(fields.vesaHole);
   const minSize = vesaMinSize(spacing, hole);
   const fits = safeWidth >= minSize - 1e-9 && safeDepth >= minSize - 1e-9;
-  const corner = fits
-    ? normalizeVesaCorner(fields.vesaCorner, safeWidth, safeDepth, spacing, hole)
-    : clamp(finite(fields.vesaCorner) ? fields.vesaCorner : DEFAULT_VESA_CORNER, 0, Math.min(safeWidth, safeDepth) / 2);
+  const corner = normalizeVesaCorner(fields.vesaCorner, safeWidth, safeDepth, spacing, hole);
   return { width: safeWidth, depth: safeDepth, spacing, hole, corner, minSize, fits, holes: fits ? vesaHoleCenters(spacing) : [] };
 }
 
@@ -145,9 +152,15 @@ export function vesaOuterOutline(width: number, depth: number, corner: number): 
   for (const { cx, cz, from } of corners) {
     for (let step = 0; step <= CORNER_SEGMENTS; step += 1) {
       const angle = from + (step / CORNER_SEGMENTS) * (Math.PI / 2);
-      points.push({ x: cx + corner * Math.cos(angle), z: cz + corner * Math.sin(angle) });
+      const point = { x: cx + corner * Math.cos(angle), z: cz + corner * Math.sin(angle) };
+      // A corner as large as half the side ends where the next one starts: one vertex, not two on top of each other.
+      const last = points[points.length - 1];
+      if (!last || Math.hypot(point.x - last.x, point.z - last.z) > 1e-6) points.push(point);
     }
   }
+  const first = points[0];
+  const end = points[points.length - 1];
+  if (points.length > 1 && Math.hypot(first.x - end.x, first.z - end.z) <= 1e-6) points.pop();
   return points;
 }
 

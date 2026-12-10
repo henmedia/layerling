@@ -1,12 +1,13 @@
 import { describe, expect, it } from "vitest";
 import type { WorkplaneShape } from "@/types/layerling";
-import { createVesaPlateGeometry, DEFAULT_VESA_HOLE, maxVesaCorner, normalizeVesaCorner, normalizeVesaHole, normalizeVesaSpacing, vesaDefaultSize, vesaHoleCenters, vesaLayout, vesaMinSize, vesaOuterOutline } from "@/lib/vesaPlate";
+import { createVesaPlateGeometry, requestedVesaSpacing, DEFAULT_VESA_HOLE, maxVesaCorner, normalizeVesaCorner, normalizeVesaHole, normalizeVesaSpacing, vesaDefaultSize, vesaHoleCenters, vesaLayout, vesaMinSize, vesaOuterOutline } from "@/lib/vesaPlate";
 import { cadModifierProfileForShape, CAD_PROFILE_SHAPE_KINDS, closedMeshVolume } from "@/lib/cadProfileExtrusion";
 import { validateCadProfile } from "@/lib/cadProfileSolid";
 import { meshForShape } from "@/lib/editorMeshCore";
 import { exportLylProject, importLylProject } from "@/lib/lylProject";
 import { editorHistoryEntry } from "@/lib/editorHistory";
 import { DEFAULT_SNAP_GRID, DEFAULT_WORKPLANE_WORKSPACE } from "@/lib/workplaneSettings";
+import { shapeDefaultsFromShape } from "@/lib/shapeDefaults";
 import { libraryShapeAssets, makeShapeFromAsset, shapeAssetDefaultDimensions, toolbarShapeAssets } from "@/lib/shapeCatalog";
 import { SHAPE_LIBRARY_SECTIONS, shapeLibrarySections } from "@/lib/shapeLibrarySections";
 import { workplaneShapesEqual } from "@/lib/workplaneShapes";
@@ -213,5 +214,60 @@ describe("VESA plate in the library", () => {
     expect(restored.shapes[0]).toMatchObject({ kind: "vesaPlate", vesaSpacing: 100, vesaHole: 5.5, vesaCorner: 3 });
     await expect(pack([shape({ vesaHole: -1 })]).then(importLylProject)).rejects.toThrow(/vesaHole/);
     await expect(pack([shape({ vesaCorner: -1 })]).then(importLylProject)).rejects.toThrow(/vesaCorner/);
+  });
+});
+
+// Regression tests for the findings of the audit of commit 9872ed3e2.
+describe("VESA plate: findings of the audit", () => {
+  const card = (id: string) => libraryShapeAssets.find((asset) => asset.id === id)!;
+
+  it("takes 75 or 100 from a request and refuses anything else", () => {
+    expect(requestedVesaSpacing(undefined)).toBeUndefined();
+    expect(requestedVesaSpacing(75)).toBe(75);
+    expect(requestedVesaSpacing(100)).toBe(100);
+    for (const bad of [80, 0, "100", null, 99.9]) expect(() => requestedVesaSpacing(bad)).toThrow(/75 or 100/);
+    // The 100 card starts the 100 plate, with its own name and size: what create_shape now picks for vesaSpacing 100.
+    expect(makeShapeFromAsset(card("vesaPlate100"), undefined, { vesaHole: 5.5, vesaCorner: 8 })).toMatchObject({ vesaSpacing: 100, width: 120, depth: 120, vesaHole: 5.5, vesaCorner: 8, name: "VESA plate 100 x 100" });
+  });
+
+  it("does not carry the size of one card to the other with 'Save as default'", () => {
+    const hundred = makeShapeFromAsset(card("vesaPlate100"));
+    expect(shapeDefaultsFromShape(hundred)).toBeNull();
+    const seventyFiveBig = { ...makeShapeFromAsset(card("vesaPlate75")), width: 100, depth: 100 } as WorkplaneShape;
+    expect(shapeDefaultsFromShape(seventyFiveBig)).toBeNull();
+    // What is saved besides the size still is, and starts both cards.
+    const saved = shapeDefaultsFromShape({ ...hundred, vesaHole: 5.5, height: 8 } as WorkplaneShape)!;
+    expect(saved).toMatchObject({ vesaHole: 5.5, height: 8 });
+    expect(saved.width).toBeUndefined();
+    expect(makeShapeFromAsset(card("vesaPlate75"), undefined, saved)).toMatchObject({ width: 95, depth: 95, vesaHole: 5.5, height: 8 });
+    expect(makeShapeFromAsset(card("vesaPlate100"), undefined, saved)).toMatchObject({ width: 120, depth: 120, vesaHole: 5.5, height: 8 });
+  });
+
+  it("keeps the corner a closed plate has instead of snapping it to 0", () => {
+    const layout = vesaLayout(50, 50, { vesaSpacing: 75, vesaHole: 4.5, vesaCorner: 5 });
+    expect(layout.fits).toBe(false);
+    expect(layout.corner).toBe(5);
+    expect(maxVesaCorner(50, 50, 75, 4.5)).toBe(25);
+    expect(normalizeVesaCorner(5, 50, 50, 75, 4.5)).toBe(5);
+    expect(normalizeVesaCorner(40, 50, 50, 75, 4.5)).toBe(25);
+  });
+
+  it("has no doubled vertex when the corner is half a side, and the mesh stays closed with no empty triangle", () => {
+    for (const [width, depth, corner] of [[50, 50, 25], [40, 70, 20], [60, 30, 15]] as const) {
+      const outline = vesaOuterOutline(width, depth, corner);
+      outline.forEach((point, index) => {
+        const next = outline[(index + 1) % outline.length];
+        expect(Math.hypot(point.x - next.x, point.z - next.z), `${width}x${depth} r${corner} #${index}`).toBeGreaterThan(1e-6);
+      });
+      const mesh = meshForShape(shape({ width, depth, size: Math.max(width, depth), vesaCorner: corner }));
+      expectClosed(mesh);
+      for (const [a, b, c] of mesh.faces) {
+        const [pa, pb, pc] = [mesh.vertices[a], mesh.vertices[b], mesh.vertices[c]];
+        const u = pb.map((value, i) => value - pa[i]);
+        const v = pc.map((value, i) => value - pa[i]);
+        const area = Math.hypot(u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]) / 2;
+        expect(area).toBeGreaterThan(1e-9);
+      }
+    }
   });
 });
