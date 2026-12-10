@@ -264,3 +264,40 @@ describe("an even grid is kept off a twisted transition (#2584)", () => {
     expect(cadMeshHasOpenEdges(mesh)).toBe(false);
   }, 60000);
 });
+
+// Antigravity round 1 (#2584): an extruded curve cut slantwise keeps two straight sides of one length, but its top is a
+// stretched copy of its bottom; pairing their points by length in space cut through the surface (0.69 mm off).
+describe("straight strips on a slantwise cut extrusion", () => {
+  it("keeps every triangle near the surface", () => {
+    // One uneven Bezier curve from (0, 0) to (20, 0) over a straight line: a face with two parallel sides of one length.
+    const arch: SketchProfile = {
+      points: [
+        { id: "a", x: 0, z: 0, handleIn: { x: 3, z: 9 } },
+        { id: "b", x: 20, z: 0, handleOut: { x: 6, z: 2 } },
+      ],
+      segments: [
+        { id: "s0", kind: "line", startId: "a", endId: "b" },
+        { id: "s1", kind: "bezier", startId: "b", endId: "a" },
+      ],
+    };
+    const extruded = extrudedSketch(arch, 40);
+    const slab = cad.translate(cad.makeBox(60, 60, 60), -30, 20, -30);
+    const tool = cad.rotate(slab, { point: { x: 0, y: 20, z: 0 }, direction: { x: 1, y: 0, z: 0 } }, (-65 * Math.PI) / 180);
+    const solid = cad.cut(extruded, tool);
+    expect(cad.getVolume(solid)).toBeGreaterThan(1);
+    const faces = cad.getSubShapes(solid, "face");
+    const mesh = tessellateWithRuledStrips(cad, solid, options);
+    expect(mesh.triangleCount, "ruled strips used").toBeLessThan(cad.tessellate(solid, options).triangleCount);
+    const triangles = mesh.indices.length / 3;
+    let worst = 0;
+    for (let triangle = 0; triangle < triangles; triangle += Math.max(1, Math.floor(triangles / 150))) {
+      const [a, b, c] = [mesh.indices[triangle * 3], mesh.indices[triangle * 3 + 1], mesh.indices[triangle * 3 + 2]];
+      const at = (axis: number) => (mesh.positions[a * 3 + axis] + mesh.positions[b * 3 + axis] + mesh.positions[c * 3 + axis]) / 3;
+      const vertex = cad.makeVertex(at(0), at(1), at(2));
+      worst = Math.max(worst, Math.min(...faces.map((face) => cad.distanceBetween(vertex, face))));
+      cad.release(vertex);
+    }
+    expect(worst).toBeLessThan(0.15);
+    expect(cadMeshHasOpenEdges(mesh)).toBe(false);
+  });
+});

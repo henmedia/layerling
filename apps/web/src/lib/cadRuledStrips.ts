@@ -78,10 +78,19 @@ function borderLoop(triangles: ArrayLike<number>): number[] | null {
 }
 
 /** Each point's share of the way along the chain, by length. */
-function shares(positions: ArrayLike<number>, chain: number[]) {
+function shares(positions: ArrayLike<number>, chain: number[], along?: readonly number[]) {
   const lengths = [0];
   for (let index = 1; index < chain.length; index += 1) {
-    lengths.push(lengths[index - 1] + distance(pointAt(positions, chain[index - 1]), pointAt(positions, chain[index])));
+    const a = pointAt(positions, chain[index - 1]);
+    const b = pointAt(positions, chain[index]);
+    let step = distance(a, b);
+    if (along) {
+      // Without the part that runs along the sides.
+      const d = [b[0] - a[0], b[1] - a[1], b[2] - a[2]];
+      const dot = d[0] * along[0] + d[1] * along[1] + d[2] * along[2];
+      step = Math.hypot(d[0] - dot * along[0], d[1] - dot * along[1], d[2] - dot * along[2]);
+    }
+    lengths.push(lengths[index - 1] + step);
   }
   const total = lengths[lengths.length - 1];
   return total > 0 ? lengths.map((length) => length / total) : null;
@@ -142,8 +151,18 @@ export function ruledStripTriangles(
     if (side.some((vertex) => offLine(pointAt(positions, vertex), from, to) > tolerance)) return null;
   }
   if (bottom.length < 2 || top.length < 2 || bottom.length + top.length < 5) return null;
-  const bottomShares = shares(positions, bottom);
-  const topShares = shares(positions, top);
+  // Along the curve as seen along the sides: the top is the bottom moved along them, so the same share is the same
+  // point of the curve. Measured in space, a face cut slantwise (its sides of one length, its top a stretched copy of
+  // its bottom) paired the wrong points and the strips cut through the surface (Antigravity round 1, #2584).
+  const along = (() => {
+    const from = sides[0][0];
+    const to = sides[0][1];
+    const length = distance(from, to);
+    return length > 0 ? [(to[0] - from[0]) / length, (to[1] - from[1]) / length, (to[2] - from[2]) / length] : null;
+  })();
+  if (!along) return null;
+  const bottomShares = shares(positions, bottom, along);
+  const topShares = shares(positions, top, along);
   if (!bottomShares || !topShares) return null;
 
   // Zip the two curves together by their share of the way: matching points give straight strips.
@@ -333,6 +352,7 @@ export function isoGridTriangles(
 
   const newPositions: number[] = [];
   const newNormals: number[] = [];
+  const newUv: Array<{ u: number; v: number }> = [];
   const start = points.base + points.positions.length / 3;
   // Rows only use the kernel's border points and this face's new points.
   const point = (vertex: number): Point => (vertex < start ? pointAt(positions, vertex) : pointAt(newPositions, vertex - start));
@@ -350,6 +370,7 @@ export function isoGridTriangles(
       row.push(start + newPositions.length / 3);
       newPositions.push(p.x, p.y, p.z);
       newNormals.push(n.x, n.y, n.z);
+      newUv.push({ u, v });
     }
     row.push(right[j]);
     return row;
@@ -381,14 +402,24 @@ export function isoGridTriangles(
   // 12.8 mm off the surface. The middle of some of the triangles, taken to the surface, must lie close by, else the
   // kernel's triangles stay.
   if (Number.isFinite(maxSag)) {
+    const uvOf = (vertex: number) => (vertex < start ? uv.get(vertex)! : newUv[vertex - start]);
     const count = result.length / 3;
-    const stride = Math.max(1, Math.floor(count / 64));
-    for (let triangle = 0; triangle < count; triangle += stride) {
-      const [pa, pb, pc] = [point(result[triangle * 3]), point(result[triangle * 3 + 1]), point(result[triangle * 3 + 2])];
+    // Spread over the whole face: an even step can land on one column of a face with a whole number of rows, so the
+    // places come from the golden ratio, with the first and the last triangle.
+    const samples = new Set<number>([0, count - 1]);
+    for (let k = 1; k <= 62; k += 1) samples.add(Math.min(count - 1, Math.floor(((k * 0.6180339887498949) % 1) * count)));
+    for (const triangle of samples) {
+      const corner = [result[triangle * 3], result[triangle * 3 + 1], result[triangle * 3 + 2]];
+      const [pa, pb, pc] = corner.map(point);
       const middle = { x: (pa[0] + pb[0] + pc[0]) / 3, y: (pa[1] + pb[1] + pc[1]) / 3, z: (pa[2] + pb[2] + pc[2]) / 3 };
+      const [ua, ub, uc] = corner.map(uvOf);
+      // The surface at the middle of the three (u, v) is a point of it, so near the triangle's middle the triangle lies
+      // on the surface; only a triangle that fails that is looked for on the surface the slow way (uvFromPoint).
+      const near = cad.pointOnSurface(face, (ua.u + ub.u + uc.u) / 3, (ua.v + ub.v + uc.v) / 3);
+      if (Math.hypot(near.x - middle.x, near.y - middle.y, near.z - middle.z) <= maxSag) continue;
       const at = cad.uvFromPoint(face, middle);
       const on = cad.pointOnSurface(face, at.u, at.v);
-      if (Math.hypot(on.x - middle.x, on.y - middle.y, on.z - middle.z) > maxSag) return null;
+      if (!(Math.hypot(on.x - middle.x, on.y - middle.y, on.z - middle.z) <= maxSag)) return null;
     }
   }
   // Loops, not spreads: a large face overflows the call stack.
