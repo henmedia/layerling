@@ -376,6 +376,14 @@ A nyílások elosztják, ami marad, és mind egyforma méretűek. A {{ui:windowF
 
 Példa: 18 × 8 mm, 3 nyílás egymás mellett, 1 mm szegély és 0,8 mm osztók 4,8 × 6 mm-es nyílásokat adnak.
 
+### Hátvédős létra
+
+{{ui:shape.cagedLadder}} egy rögzített létra hátvéddel makett silókhoz, tartályokhoz és ipari épületekhez, milliméteres méreteiből felépítve. A {{ui:library.section.architecture}} alatt találod. Függőlegesen áll, mögötte a fal, és egyetlen összefüggő test. {{ui:cagedLadder.height}} a létra magassága: a magasabb létra több fokot és abroncsot kap. {{ui:cagedLadder.cage}} be- vagy kikapcsolja a hátvédet; az abroncsok a két végén és egyenletesen közöttük állnak.
+
+A {{ui:cagedLadder.firstRung}} alatti sor megadja a szabad szélességet, a fokok és abroncsok számát és a faltól mért mélységet, és figyelmeztet, ha valami nem fér el vagy vékonyabb 0,4 mm-nél.
+
+Példa: 45 mm magas, 4,8 mm széles, 0,65 mm-es szárak és fokok, 3 mm-enként egy fok 3 mm-től: 14 fok és 3,5 mm szabad hely; a 15 és 42 mm közötti, legfeljebb 9 mm-es abroncstávolságú hátvéd abroncsai 15, 24, 33 és 42 mm-nél vannak.
+
 ## Csőbilincs
 
 A {{ui:shape.pipeClamp}} csövet vagy rudat fog közre csavarral és anyával. A {{ui:library.section.connections}} csoportban találod. Fekve áll, ahogy nyomtatódik: a cső függőleges, a csavar vízszintes.

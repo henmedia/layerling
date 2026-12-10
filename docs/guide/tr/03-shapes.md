@@ -376,6 +376,14 @@ Açıklıklar kalanı paylaşır ve hepsi aynı boydadır. {{ui:windowFrame.divi
 
 Örnek: yan yana 3 açıklıklı, 1 mm kenarlı ve 0,8 mm kayıtlı 18 × 8 mm'lik bir çerçeve 4,8 × 6 mm açıklıklar verir.
 
+### Kafesli bir merdiven
+
+{{ui:shape.cagedLadder}}, maket silolar, tanklar ve sanayi yapıları için milimetre ölçülerinden oluşturulan, sırt koruma kafesli sabit bir merdivendir. Onu {{ui:library.section.architecture}} altında bulursunuz. Arkasında duvarla dik durur ve tek parça bir gövde olarak çıkar. {{ui:cagedLadder.height}} merdivenin yüksekliğidir: daha yüksek bir merdiven daha fazla basamak ve çember alır. {{ui:cagedLadder.cage}} kafesi açar veya kapatır; çemberler iki uçta ve aralarında eşit aralıklarla durur.
+
+{{ui:cagedLadder.firstRung}} altındaki satır serbest genişliği, basamak ve çember sayısını ve duvardan derinliği verir; bir şey sığmadığında veya 0,4 mm'den inceyse uyarır.
+
+Örnek: 45 mm yükseklik, 4,8 mm genişlik, 0,65 mm dikme ve basamaklar, 3 mm'den başlayarak her 3 mm'de bir basamak 14 basamak ve 3,5 mm boşluk verir; en fazla 9 mm aralıklı çemberlerle 15–42 mm arası bir kafesin çemberleri 15, 24, 33 ve 42 mm'dedir.
+
 ## Boru kelepçesi
 
 {{ui:shape.pipeClamp}} bir boru veya çubuğu sarar ve vida ile somunla sıkılır. {{ui:library.section.connections}} bölümündedir. Yazdırıldığı gibi düz durur: boru ekseni dikey, vida yataydır.

@@ -377,6 +377,14 @@ Die Öffnungen teilen sich, was übrig bleibt, und sind alle gleich groß. Die Z
 
 Beispiel: 18 × 8 mm mit 3 Öffnungen nebeneinander, 1 mm Rand und 0,8 mm Stegen gibt Öffnungen von 4,8 × 6 mm.
 
+### Eine Steigleiter mit Rückenschutz
+
+{{ui:shape.cagedLadder}} ist eine feste Leiter mit Käfig für Modell-Silos, Tanks und Industriebauten, gebaut aus ihren Maßen in Millimetern. Du findest sie unter {{ui:library.section.architecture}}. Sie steht aufrecht, die Wand hinter ihr, und ist ein einziger zusammenhängender Körper. {{ui:cagedLadder.height}} ist die Höhe der Leiter: Eine höhere Leiter bekommt mehr Sprossen und Bügel. {{ui:cagedLadder.cage}} schaltet den Käfig ein oder aus; seine Bügel sitzen an beiden Enden und gleichmäßig dazwischen.
+
+Die Zeile unter {{ui:cagedLadder.firstRung}} nennt die lichte Breite, die Zahl der Sprossen und Bügel und die Tiefe ab der Wand. Sie warnt, wenn etwas nicht passt oder dünner als 0,4 mm ist.
+
+Beispiel: 45 mm hoch, 4,8 mm breit, Holme und Sprossen 0,65 mm, Sprossen alle 3 mm ab 3 mm ergibt 14 Sprossen und 3,5 mm lichte Breite; ein Käfig von 15 bis 42 mm mit höchstens 9 mm Bügelabstand hat Bügel bei 15, 24, 33 und 42 mm.
+
 ## Rohrschelle
 
 {{ui:shape.pipeClamp}} umschließt ein Rohr oder eine Stange und wird mit Schraube und Mutter festgezogen. Du findest sie unter {{ui:library.section.connections}}. Sie liegt flach auf dem Druckbett, so wie sie gedruckt wird: das Rohr steht senkrecht, die Schraube liegt waagerecht.

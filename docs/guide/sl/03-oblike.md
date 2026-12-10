@@ -376,6 +376,14 @@ Odprtine si razdelijo, kar ostane, in so vse enako velike. Vrstica pod {{ui:wind
 
 Primer: 18 × 8 mm s 3 odprtinami drugo ob drugi, robom 1 mm in prečkami 0,8 mm da odprtine 4,8 × 6 mm.
 
+### Lestev z varovalnim košem
+
+{{ui:shape.cagedLadder}} je pritrjena lestev z varovalnim košem za modele silosov, rezervoarjev in industrijskih stavb, zgrajena iz mer v milimetrih. Najdete jo pod {{ui:library.section.architecture}}. Stoji pokonci, s steno za seboj, in je eno samo telo. {{ui:cagedLadder.height}} je višina lestve: višja lestev dobi več klinov in obročev. {{ui:cagedLadder.cage}} vklopi ali izklopi koš; obroči so na obeh koncih in enakomerno vmes.
+
+Vrstica pod {{ui:cagedLadder.firstRung}} pove svetlo širino, število klinov in obročev ter globino od stene in opozori, ko kaj ne gre ali je tanjše od 0,4 mm.
+
+Primer: 45 mm visoko, 4,8 mm široko, stranici in klini 0,65 mm, klin vsake 3 mm od 3 mm da 14 klinov in 3,5 mm svetlo; koš od 15 do 42 mm z obroči največ 9 mm narazen ima obroče na 15, 24, 33 in 42 mm.
+
 ## Objemka za cev
 
 {{ui:shape.pipeClamp}} objame cev ali palico in se zategne z vijakom in matico. Najdeš jo v {{ui:library.section.connections}}. Leži plosko, kot se tiska: os cevi je navpična, vijak pa vodoraven.

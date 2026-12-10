@@ -376,6 +376,14 @@ Aukot jakavat sen, mitä jää, ja ovat kaikki samankokoisia. Rivi kohdan {{ui:w
 
 Esimerkki: 18 × 8 mm, 3 aukkoa vierekkäin, 1 mm reuna ja 0,8 mm välipuitteet antavat 4,8 × 6 mm:n aukot.
 
+### Selkäsuojallinen tikas
+
+{{ui:shape.cagedLadder}} on kiinteä tikas selkäsuojalla pienoismallien siiloihin, säiliöihin ja teollisuusrakennuksiin, rakennettuna mitoistaan millimetreinä. Löydät sen kohdasta {{ui:library.section.architecture}}. Se seisoo pystyssä seinä takanaan ja on yksi yhtenäinen kappale. {{ui:cagedLadder.height}} on tikkaiden korkeus: korkeampi tikas saa enemmän puolia ja kaaria. {{ui:cagedLadder.cage}} ottaa selkäsuojan käyttöön tai pois; kaaret ovat molemmissa päissä ja tasaisesti niiden välissä.
+
+Rivi kohdan {{ui:cagedLadder.firstRung}} alla kertoo vapaan leveyden, puolien ja kaarien määrän ja syvyyden seinästä, ja varoittaa, kun jokin ei mahdu tai on ohuempi kuin 0,4 mm.
+
+Esimerkki: 45 mm korkea, 4,8 mm leveä, sivupuut ja puolat 0,65 mm, puola 3 mm:n välein 3 mm:stä antaa 14 puolaa ja 3,5 mm vapaata; selkäsuoja 15–42 mm kaarilla enintään 9 mm:n välein antaa kaaret kohtiin 15, 24, 33 ja 42 mm.
+
 ## Putkikiinnike
 
 {{ui:shape.pipeClamp}} kiertyy putken tai tangon ympärille ja kiristetään ruuvilla ja mutterilla. Löydät sen kohdasta {{ui:library.section.connections}}. Se makaa tasaisesti tulostusasennossa putki pystysuorassa ja ruuvi vaakasuorassa.

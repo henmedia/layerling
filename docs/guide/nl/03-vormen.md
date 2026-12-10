@@ -372,6 +372,14 @@ De openingen delen wat overblijft en zijn allemaal even groot. De regel onder {{
 
 Voorbeeld: 18 × 8 mm met 3 openingen naast elkaar, een rand van 1 mm en stijlen van 0,8 mm geeft openingen van 4,8 × 6 mm.
 
+### Een kooiladder
+
+{{ui:shape.cagedLadder}} is een vaste ladder met rugbescherming voor modelsilo's, tanks en industriegebouwen, opgebouwd uit zijn maten in millimeters. Je vindt hem onder {{ui:library.section.architecture}}. Hij staat rechtop met de muur erachter en is één samenhangend lichaam. {{ui:cagedLadder.height}} is de hoogte van de ladder: een hogere ladder krijgt meer sporten en hoepels. {{ui:cagedLadder.cage}} zet de kooi aan of uit; de hoepels zitten aan beide uiteinden en gelijkmatig daartussen.
+
+De regel onder {{ui:cagedLadder.firstRung}} geeft de vrije breedte, het aantal sporten en hoepels en de diepte vanaf de muur, en waarschuwt als iets niet past of dunner is dan 0,4 mm.
+
+Voorbeeld: 45 mm hoog, 4,8 mm breed, bomen en sporten 0,65 mm, elke 3 mm een sport vanaf 3 mm geeft 14 sporten en 3,5 mm vrij; een kooi van 15 tot 42 mm met hoepels hoogstens 9 mm uit elkaar heeft hoepels op 15, 24, 33 en 42 mm.
+
 ## Buisklem
 
 {{ui:shape.pipeClamp}} klemt om een buis of stang met een bout en moer. Je vindt hem onder {{ui:library.section.connections}}. Hij ligt plat zoals hij print, met de buis verticaal en de schroef horizontaal.

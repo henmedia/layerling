@@ -381,6 +381,14 @@ Placér delene først, og giv så væggen dens overflademønster: mursten, sten,
 
 Eksempel: 18 × 8 mm med 3 åbninger side om side, 1 mm kant og 0,8 mm sprosser giver åbninger på 4,8 × 6 mm.
 
+### En stige med rygbøjler
+
+{{ui:shape.cagedLadder}} er en fast stige med rygbeskyttelse til modelsiloer, tanke og industribygninger, bygget ud fra dens mål i millimeter. Du finder den under {{ui:library.section.architecture}}. Den står oprejst med væggen bag sig og bliver ét sammenhængende legeme. {{ui:cagedLadder.height}} er stigens højde: en højere stige får flere trin og bøjler. {{ui:cagedLadder.cage}} slår rygbeskyttelsen til eller fra; bøjlerne sidder i begge ender og jævnt imellem.
+
+Linjen under {{ui:cagedLadder.firstRung}} angiver den frie bredde, antallet af trin og bøjler og dybden fra væggen, og advarer, når noget ikke passer eller er tyndere end 0,4 mm.
+
+Eksempel: 45 mm høj, 4,8 mm bred, vanger og trin 0,65 mm, et trin hver 3. mm fra 3 mm giver 14 trin og 3,5 mm frit; en rygbeskyttelse fra 15 til 42 mm med bøjler højst 9 mm fra hinanden har bøjler ved 15, 24, 33 og 42 mm.
+
 ## Rørbøjle
 
 {{ui:shape.pipeClamp}} slutter om et rør eller en stang og spændes med skrue og møtrik. Du finder den under {{ui:library.section.connections}}. Den ligger fladt, som den printes, med røret lodret og skruen vandret.

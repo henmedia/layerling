@@ -372,6 +372,14 @@ Le aperture si dividono ciò che resta e sono tutte uguali. La riga sotto {{ui:w
 
 Esempio: 18 × 8 mm con 3 aperture affiancate, un bordo di 1 mm e montanti di 0,8 mm danno aperture di 4,8 × 6 mm.
 
+### Una scala alla marinara con gabbia
+
+{{ui:shape.cagedLadder}} è una scala fissa con gabbia di protezione per silos, serbatoi ed edifici industriali in scala, costruita dalle sue misure in millimetri. La trovi in {{ui:library.section.architecture}}. Sta in piedi, con il muro dietro, ed è un unico corpo. {{ui:cagedLadder.height}} è l'altezza della scala: una scala più alta ha più pioli e anelli. {{ui:cagedLadder.cage}} attiva o toglie la gabbia; i suoi anelli stanno alle due estremità e in modo uniforme tra di esse.
+
+La riga sotto {{ui:cagedLadder.firstRung}} indica la luce libera, il numero di pioli e anelli e la profondità dal muro, e avvisa quando qualcosa non ci sta o è più sottile di 0,4 mm.
+
+Esempio: 45 mm di altezza, 4,8 mm di larghezza, montanti e pioli da 0,65 mm, un piolo ogni 3 mm da 3 mm dà 14 pioli e 3,5 mm liberi; una gabbia da 15 a 42 mm con anelli al massimo a 9 mm ha anelli a 15, 24, 33 e 42 mm.
+
 ## Fascetta per tubo
 
 {{ui:shape.pipeClamp}} avvolge un tubo o una barra e si stringe con vite e dado. Si trova in {{ui:library.section.connections}}. Poggia in piano come si stampa, con l'asse del tubo verticale e la vite orizzontale.

@@ -372,6 +372,14 @@ layerling 里的每个零件都从一个形状开始。用这些形状，你可�
 
 例：18 × 8 mm，并排 3 个开口，边框 1 mm，窗棂 0.8 mm，得到 4.8 × 6 mm 的开口。
 
+### 带护笼爬梯
+
+{{ui:shape.cagedLadder}} 是用于模型筒仓、储罐和工业建筑的带护笼固定爬梯，按毫米尺寸生成。它在 {{ui:library.section.architecture}} 下。它直立放置，墙在其后，生成为一个连成一体的实体。{{ui:cagedLadder.height}} 是爬梯的高度：爬梯越高，踏棍和护圈越多。{{ui:cagedLadder.cage}} 打开或关闭护笼；护圈位于两端并在其间均匀分布。
+
+{{ui:cagedLadder.firstRung}} 下方的一行给出净宽、踏棍和护圈的数量以及离墙深度，并在有部件放不下或细于 0.4 mm 时发出警告。
+
+示例：高 45 mm、宽 4.8 mm、梯梁和踏棍 0.65 mm，从 3 mm 起每 3 mm 一根踏棍，得到 14 根踏棍和 3.5 mm 净宽；15 至 42 mm 的护笼、护圈间距不超过 9 mm 时，护圈位于 15、24、33 和 42 mm。
+
 ## 管夹
 
 {{ui:shape.pipeClamp}}包住管子或圆杆，用螺丝和螺母拧紧，位于{{ui:library.section.connections}}中。它按打印方向平放，管轴竖直，螺丝水平。

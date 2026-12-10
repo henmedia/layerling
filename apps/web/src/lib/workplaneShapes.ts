@@ -1260,6 +1260,25 @@ export function workplaneShapesEqual(a: WorkplaneShape, b: WorkplaneShape) {
     a.pipeClampSinkHead === b.pipeClampSinkHead &&
     a.pipeClampNutPocket === b.pipeClampNutPocket &&
     a.pipeClampParts === b.pipeClampParts &&
+    a.ladderWidth === b.ladderWidth &&
+    a.ladderRail === b.ladderRail &&
+    a.ladderRung === b.ladderRung &&
+    a.ladderRungSpacing === b.ladderRungSpacing &&
+    a.ladderFirstRung === b.ladderFirstRung &&
+    a.ladderBrackets === b.ladderBrackets &&
+    a.ladderBracketSetback === b.ladderBracketSetback &&
+    a.ladderBracketThickness === b.ladderBracketThickness &&
+    a.ladderBracketBottom === b.ladderBracketBottom &&
+    a.ladderBracketTop === b.ladderBracketTop &&
+    a.ladderCage === b.ladderCage &&
+    a.ladderCageStart === b.ladderCageStart &&
+    a.ladderCageEnd === b.ladderCageEnd &&
+    a.ladderCageWidth === b.ladderCageWidth &&
+    a.ladderCageDepth === b.ladderCageDepth &&
+    a.ladderHoopSpacing === b.ladderHoopSpacing &&
+    a.ladderHoopThickness === b.ladderHoopThickness &&
+    a.ladderCageBars === b.ladderCageBars &&
+    a.ladderBarThickness === b.ladderBarThickness &&
     a.torusTubeRatio === b.torusTubeRatio &&
     a.torusAngle === b.torusAngle &&
     a.torusRingAngle === b.torusRingAngle &&

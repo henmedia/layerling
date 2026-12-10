@@ -372,6 +372,14 @@ Otvory si dělí, co zbývá, a jsou všechny stejně velké. Řádek pod {{ui:w
 
 Příklad: 18 × 8 mm se 3 otvory vedle sebe, okrajem 1 mm a příčkami 0,8 mm dává otvory 4,8 × 6 mm.
 
+### Žebřík s ochranným košem
+
+{{ui:shape.cagedLadder}} je pevný žebřík s ochranným košem pro modely sil, nádrží a průmyslových budov, sestavený z rozměrů v milimetrech. Najdete ho v {{ui:library.section.architecture}}. Stojí svisle se stěnou za sebou a vzniká jako jedno souvislé těleso. {{ui:cagedLadder.height}} je výška žebříku: vyšší žebřík dostane víc příček a obručí. {{ui:cagedLadder.cage}} koš zapíná nebo vypíná; obruče jsou na obou koncích a rovnoměrně mezi nimi.
+
+Řádek pod {{ui:cagedLadder.firstRung}} uvádí světlou šířku, počet příček a obručí a hloubku od stěny a varuje, když se něco nevejde nebo je tenčí než 0,4 mm.
+
+Příklad: výška 45 mm, šířka 4,8 mm, štěříny a příčky 0,65 mm, příčka každé 3 mm od 3 mm dá 14 příček a světlost 3,5 mm; koš od 15 do 42 mm s obručemi nejvýš 9 mm od sebe má obruče na 15, 24, 33 a 42 mm.
+
 ## Trubková objímka
 
 {{ui:shape.pipeClamp}} obepíná trubku nebo tyč a stahuje se šroubem a maticí. Najdeš ji v {{ui:library.section.connections}}. Leží naplocho tak, jak se tiskne: osa trubky vede svisle a šroub vodorovně.
