@@ -6,6 +6,8 @@ code still carries it - so a lower number further down is older, not newer.
 
 ## Unreleased
 
+## 1.198.0
+
 ### Shapes and tools
 
 - **Caged ladder for model silos and tanks (Discussion #2571, jmmile; PR #2582 by @marcus040473):** A fixed ladder with rails, rungs, wall brackets and a safety cage of hoops and vertical bars, built from its measures in millimetres as one joined body, in the shape library under architecture. It stands upright with the wall behind it and the cage in front. The box's height is the ladder's height, so a taller ladder gets more rungs and hoops; the panel gives the clear width, the number of rungs and hoops, the depth from the wall and the hoops' heights, and warns when something does not fit or is thinner than a 0.4 mm nozzle line. A setting changed in the panel or through MCP (`ladder*`) keeps the ladder's foot at the wall. Saved in .lyl, texts in every language, a section in guide chapter 3. Antigravity round 1 to 3 kept a bar corner exactly on the wall once, cut a thick bar of a shallow cage at the wall and held the least size of the box.
