@@ -698,6 +698,9 @@ export function WorkspaceSettingsModal({
     ? ["height"]
     : selectedShapeKind === "thread"
     ? ["height"]
+    // A VESA plate's width and depth follow its pattern (the 75 and the 100 card start at 95 and 120 mm); only the thickness is free.
+    : selectedShapeKind === "vesaPlate"
+    ? ["height"]
     : selectedShapeKind === "cylinder"
       ? ["width", "height"]
       : ["width", "depth", "height"];

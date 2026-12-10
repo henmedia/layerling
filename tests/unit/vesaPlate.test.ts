@@ -6,9 +6,9 @@ import { validateCadProfile } from "@/lib/cadProfileSolid";
 import { meshForShape } from "@/lib/editorMeshCore";
 import { exportLylProject, importLylProject } from "@/lib/lylProject";
 import { editorHistoryEntry } from "@/lib/editorHistory";
-import { DEFAULT_SNAP_GRID, DEFAULT_WORKPLANE_WORKSPACE } from "@/lib/workplaneSettings";
+import { DEFAULT_SNAP_GRID, DEFAULT_WORKPLANE_WORKSPACE, normalizeShapeCustomizations } from "@/lib/workplaneSettings";
 import { shapeDefaultsFromShape } from "@/lib/shapeDefaults";
-import { libraryShapeAssets, makeShapeFromAsset, shapeAssetDefaultDimensions, toolbarShapeAssets } from "@/lib/shapeCatalog";
+import { libraryAssetCustomization, libraryShapeAssets, makeShapeFromAsset, shapeAssetDefaultDimensions, toolbarShapeAssets } from "@/lib/shapeCatalog";
 import { SHAPE_LIBRARY_SECTIONS, shapeLibrarySections } from "@/lib/shapeLibrarySections";
 import { workplaneShapesEqual } from "@/lib/workplaneShapes";
 import { MCP_SHAPE_SETTING_KEYS } from "@/lib/mcpShapeSettings";
@@ -269,5 +269,17 @@ describe("VESA plate: findings of the audit", () => {
         expect(area).toBeGreaterThan(1e-9);
       }
     }
+  });
+});
+describe("VESA plate: sizes in old saved defaults", () => {
+  it("starts each card at its own size although an earlier version saved a width and depth for the kind", () => {
+    const saved = normalizeShapeCustomizations({ vesaPlate: { width: 100, depth: 100, height: 6, vesaHole: 5.5, vesaCorner: 3 } } as never).vesaPlate!;
+    const asset = libraryShapeAssets.find((card) => card.id === "vesaPlate100")!;
+    // The way the editor and the viewport hand the saved defaults in.
+    const made = makeShapeFromAsset(asset, undefined, libraryAssetCustomization(asset, saved));
+    expect(made).toMatchObject({ width: 120, depth: 120, height: 6, vesaHole: 5.5, vesaCorner: 3 });
+    expect(vesaLayout(made.width as number, made.depth as number, made).fits).toBe(true);
+    const small = libraryShapeAssets.find((card) => card.id === "vesaPlate75")!;
+    expect(makeShapeFromAsset(small, undefined, libraryAssetCustomization(small, saved))).toMatchObject({ width: 95, depth: 95 });
   });
 });
