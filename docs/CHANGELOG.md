@@ -14,6 +14,10 @@ code still carries it - so a lower number further down is older, not newer.
 
 - **A hollowed transition no longer prints with paper-thin walls (Issue #2584, Newtonian55):** A transition from a 130 × 20 mm rounded rectangle to a 75 mm circle, hollowed with 2 mm, was a good body (its walls measured 1.95 to 2.06 mm, and STEP was right) but its print mesh had a wall of 0.009 mm over 3,600 mm² at about two thirds of the height. The cause was the even grid that meshes B-spline faces in rows (made for swept sketches, #1696): it paired the rows by length along the two long sides, which on the twisted sides of such a transition is not the surface's own pairing, so its triangles cut through the surface, up to 12.8 mm off it (824 triangles instead of the kernel's 32,000). The grid now checks some of its triangles against the surface (their middle taken to it must lie within twice the mesh tolerance) and a face that fails keeps the kernel's triangles. The Print check of the same design now finds no thin wall (before 0.009 mm), and the sweep of #1696 keeps its grid. Test: `cadRuledStrips.e2e.ts` (12.2 mm off before, under 0.15 mm now).
 
+### Sketch and text
+
+- **A revolve sketch shows the bodies of the active plate (Discussion #2593, kenweinert):** A new revolve sketch is drawn from the front around the middle of the first plate, so with plate 7 active its bodies lay far outside the view and could not be traced. They are shown round the active plate's middle now, where the finished body lands too.
+
 ## 1.198.0
 
 ### Shapes and tools
