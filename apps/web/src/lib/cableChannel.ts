@@ -639,7 +639,8 @@ function wallRoundOutline(grid: CableGrid, centre: Vec3, u: Vec3, v: Vec3, profi
   const planar = (coefficients: [number, number]): Vec3 => unit(add(mul(u, coefficients[0]), mul(v, coefficients[1])));
   const step = grid.step * 0.5, reach = 25;
   const rayWall = (from: Vec3, direction: Vec3) => {
-    // An outline point already outside the hull has no wall at all.
+    // An outline point already outside the hull has no wall at all. The grid cannot tell a wall below half its step from
+    // none (a 240 mm body, step 2 mm: 0 and 0.9 mm walls fill the same cubes), so such a wall counts as thin: the safe side.
     if (!insideAt(grid, from)) return 0;
     let travelled = 0;
     while (travelled < reach && insideAt(grid, add(from, mul(direction, travelled + step)))) travelled += step;
