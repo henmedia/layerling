@@ -3549,7 +3549,7 @@ function getShapePropertiesWithAppLimits(shape: WorkplaneShape, onUpdate: ShapeI
       properties.push(
         { type: "toggle", id: "gridfinityOutline", label: t("prop.gridfinityOutline"), value: true, onChange: removeOutline },
         { id: "length", label: t("prop.length"), value: plan.size.depth, min: MIN_GRIDFINITY_TRAY_SIZE, max: limit, onChange: setDepth },
-        { id: "width", label: t("prop.width"), value: plan.size.width, min: MIN_GRIDFINITY_TRAY_SIZE, max: limit, hint: [plan.cells.length > 0 ? t("gridfinity.outlineCells", { cells: plan.cells.length }) : t("gridfinity.outlineNoCells"), ...(needsLargePlate ? [t("gridfinity.outlineNeedsLargePlate", { size: gridfinityOutlineLimit({ ...shape, gridfinityLargePlate: false }) })] : [])].join(" "), onChange: setWidth },
+        { id: "width", label: t("prop.width"), value: plan.size.width, min: MIN_GRIDFINITY_TRAY_SIZE, max: limit, showHint: plan.cells.length === 0 || needsLargePlate, hint: [plan.cells.length > 0 ? t("gridfinity.outlineCells", { cells: plan.cells.length }) : t("gridfinity.outlineNoCells"), ...(needsLargePlate ? [t("gridfinity.outlineNeedsLargePlate", { size: gridfinityOutlineLimit({ ...shape, gridfinityLargePlate: false }) })] : [])].join(" "), onChange: setWidth },
       );
     } else if (plan.type === "tray") {
       // A tray (#837) has no grid: its size is free in mm, as a box's, as far as the printer's bed reaches (#1917).
@@ -3561,7 +3561,7 @@ function getShapePropertiesWithAppLimits(shape: WorkplaneShape, onUpdate: ShapeI
       );
       // The stacking rim (Discussion #2399): the bin's lip and a hollow foot; switched open on all four sides, no side carries the lip.
       const rimFits = gridfinityTrayRimFits(shape);
-      properties.push({ type: "toggle", id: "gridfinityTrayRim", label: t("prop.gridfinityTrayRim"), value: plan.rim, disabled: !rimFits, hint: t(rimFits ? "gridfinity.trayRimHint" : "gridfinity.trayRimOpenHint"), onChange: (value) => onUpdate({ gridfinityTrayRim: value }) });
+      properties.push({ type: "toggle", id: "gridfinityTrayRim", label: t("prop.gridfinityTrayRim"), value: plan.rim, disabled: !rimFits, hint: t(rimFits ? "gridfinity.trayRimHint" : "gridfinity.trayRimOpenHint"), showHint: !rimFits, onChange: (value) => onUpdate({ gridfinityTrayRim: value }) });
       if (plan.lip && !plan.filled) properties.push(lipChamfer());
     } else if (!plan.strip) {
       // A padding strip's size comes from the split, so it has no fields for it. A bin takes as many units as the
@@ -3613,7 +3613,7 @@ function getShapePropertiesWithAppLimits(shape: WorkplaneShape, onUpdate: ShapeI
       // Half cells (Discussion #2078): a row of 21 mm cells in each padding of 21 mm or more; the plate's box stays as it is.
       const on = shape.gridfinityHalfCells === true;
       const hint = on ? (plan.halfCells.length > 0 ? [t("gridfinity.halfCellsCount", { count: plan.halfCells.length }), t("gridfinity.halfCellsHint")] : [t("gridfinity.halfCellsNone")]) : [t("gridfinity.halfCellsHint")];
-      properties.push({ type: "toggle", id: "gridfinityHalfCells", label: t("prop.gridfinityHalfCells"), value: on, hint: hint.join(" "), onChange: (value) => onUpdate({ gridfinityHalfCells: value }) });
+      properties.push({ type: "toggle", id: "gridfinityHalfCells", label: t("prop.gridfinityHalfCells"), value: on, showHint: on && plan.halfCells.length === 0, hint: hint.join(" "), onChange: (value) => onUpdate({ gridfinityHalfCells: value }) });
       // The outer corners (#856): rounded less, down to square, for a drawer's square corners; the sockets keep theirs.
       properties.push({ id: "gridfinityCornerRadius", label: t("prop.gridfinityCornerRadius"), value: gridfinityCornerRadius({ ...shape, depth }), min: 0, max: GRIDFINITY_BASEPLATE_RADIUS, step: 0.1, hint: t("gridfinity.cornerRadiusHint"), onChange: (value) => onUpdate({ gridfinityCornerRadius: clamp(value, 0, GRIDFINITY_BASEPLATE_RADIUS) }) });
     }
@@ -3646,7 +3646,7 @@ function getShapePropertiesWithAppLimits(shape: WorkplaneShape, onUpdate: ShapeI
         // A partial opening is cut in the bin's own wall only: on a side with a solid overhang (ring) it stays closed.
         const closedOpening = overhang?.mode === "ring" && plan.notches.some((notch) => overhang.growth[notch.side] > 0);
         const hint = k === 0 ? [t("gridfinity.overhangHint"), ...(overhang ? [t("gridfinity.overhangOptionsHint"), ...(plan.lip ? [t("gridfinity.overhangLipOnGridHint")] : [])] : []), ...(closedOpening ? [t("gridfinity.overhangOpeningHint")] : [])].join(" ") : undefined;
-        properties.push({ id: GRIDFINITY_OVERHANG_KEYS[wall], label: t(label), value: overhang?.sides[wall] ?? 0, min: 0, max: MAX_GRIDFINITY_PADDING, step: 0.1, hint, onChange: update });
+        properties.push({ id: GRIDFINITY_OVERHANG_KEYS[wall], label: t(label), value: overhang?.sides[wall] ?? 0, min: 0, max: MAX_GRIDFINITY_PADDING, step: 0.1, hint, showHint: k === 0 && closedOpening, onChange: update });
       });
       if (overhang) {
         const fields = { ...shape, depth };
@@ -12065,6 +12065,7 @@ function GridfinityCompartmentsCard({
         value: stored?.side ?? "none",
         options: [{ value: "none", label: t("gridfinity.labelNone") }, ...sides.map(({ value, label }) => ({ value, label: t(label) }))],
         hint: leftOut ? t(COMPARTMENT_LABEL_LEFT_OUT_HINTS[leftOut]) : undefined,
+        showHint: Boolean(leftOut),
         onChange: (value) => {
           const side = GRIDFINITY_LABEL_SIDE_OPTIONS.find((option) => option.value === value)?.value;
           writeLabel(side ? { ...stored, column, row, side } : null);
@@ -12084,7 +12085,7 @@ function GridfinityCompartmentsCard({
         };
         // A shelf that comes out shorter than 4 mm is left out, which the row says rather than leave it unexplained.
         const tooShort = built.length < 100 && (built.length / 100) * 2 * (built.side === "back" || built.side === "front" ? builtCell.hx : builtCell.hz) < MIN_GRIDFINITY_COMPARTMENT_LABEL_MM;
-        properties.push({ id: "gridfinityCompartmentLabelLength", label: t("prop.gridfinityCompartmentLabelLength"), value: built.length, min: MIN_GRIDFINITY_COMPARTMENT_LABEL_LENGTH, max: 100, step: 1, hint: t(tooShort ? "gridfinity.compartmentLabelTooShortHint" : "gridfinity.compartmentLabelLengthHint"), onChange: (value) => change({ length: clamp(value, MIN_GRIDFINITY_COMPARTMENT_LABEL_LENGTH, 100) }) });
+        properties.push({ id: "gridfinityCompartmentLabelLength", label: t("prop.gridfinityCompartmentLabelLength"), value: built.length, min: MIN_GRIDFINITY_COMPARTMENT_LABEL_LENGTH, max: 100, step: 1, showHint: tooShort, hint: t(tooShort ? "gridfinity.compartmentLabelTooShortHint" : "gridfinity.compartmentLabelLengthHint"), onChange: (value) => change({ length: clamp(value, MIN_GRIDFINITY_COMPARTMENT_LABEL_LENGTH, 100) }) });
         if (built.length < 100) {
           const options = GRIDFINITY_LABEL_ALIGN_OPTIONS[built.side === "back" || built.side === "front" ? "across" : "deep"];
           properties.push({
@@ -12946,7 +12947,7 @@ export function RangeProperty({
             scrubbedRef.current = false;
             event.preventDefault();
           }}
-        >{label}{onReset ? <PropertyResetButton onClick={onReset} /> : null}{hint ? <PropertyInfoButton open={infoOpen} onToggle={() => setInfoOpen((current) => !current)} /> : null}</span>
+        >{label}{onReset ? <PropertyResetButton onClick={onReset} /> : null}{hint && !showHint ? <PropertyInfoButton open={infoOpen} onToggle={() => setInfoOpen((current) => !current)} /> : null}</span>
         <span className="range-value-control">
           <input
             id={numberInputId}
@@ -13075,7 +13076,7 @@ function TextProperty({ label, value, hint, showHint, disabled, maxLength = 24, 
   }, [value]);
   const row = (
     <label className="text-property">
-      <span>{label}{hint ? <PropertyInfoButton open={infoOpen} onToggle={() => setInfoOpen((current) => !current)} /> : null}</span>
+      <span>{label}{hint && !showHint ? <PropertyInfoButton open={infoOpen} onToggle={() => setInfoOpen((current) => !current)} /> : null}</span>
       <input
         ref={field}
         type="text"
@@ -13125,7 +13126,7 @@ function SelectProperty({ label, value, options, hint, showHint, fontSample, dis
   });
   return (
     <label className="select-property" htmlFor={selectId}>
-      <span>{label}{onReset ? <PropertyResetButton onClick={onReset} /> : null}{hint ? <PropertyInfoButton open={infoOpen} onToggle={() => setInfoOpen((current) => !current)} /> : null}</span>
+      <span>{label}{onReset ? <PropertyResetButton onClick={onReset} /> : null}{hint && !showHint ? <PropertyInfoButton open={infoOpen} onToggle={() => setInfoOpen((current) => !current)} /> : null}</span>
       <select id={selectId} value={value} disabled={disabled} onChange={(event) => onChange(event.currentTarget.value)}>
         {blocks.map((block) => (
           block.group ? (
@@ -13152,7 +13153,7 @@ function ColorProperty({ label, value, hint, showHint, disabled, onChange, onRes
   const [infoOpen, setInfoOpen] = useState(false);
   return (
     <div className="select-property">
-      <span>{label}{onReset ? <PropertyResetButton onClick={onReset} /> : null}{hint ? <PropertyInfoButton open={infoOpen} onToggle={() => setInfoOpen((current) => !current)} /> : null}</span>
+      <span>{label}{onReset ? <PropertyResetButton onClick={onReset} /> : null}{hint && !showHint ? <PropertyInfoButton open={infoOpen} onToggle={() => setInfoOpen((current) => !current)} /> : null}</span>
       <label className="name-tag-swatch" style={{ "--swatch": value } as CSSProperties} title={label}>
         <CustomColorInput color={value} disabled={disabled} onCommit={onChange} onInteractionActiveChange={onInteractionActiveChange} />
       </label>
@@ -13166,7 +13167,7 @@ function ToggleProperty({ label, value, area, sub, hint, showHint, disabled, onC
   const row = (
     <label className={`${area ? `check-property check-property-${area}` : "check-property"}${sub ? " check-property-sub" : ""}`}>
       <input type="checkbox" role="switch" checked={value} disabled={disabled} onChange={(event) => onChange(event.currentTarget.checked)} />
-      <span>{label}{onReset ? <PropertyResetButton onClick={onReset} /> : null}{hint ? <PropertyInfoButton open={infoOpen} onToggle={() => setInfoOpen((current) => !current)} /> : null}</span>
+      <span>{label}{onReset ? <PropertyResetButton onClick={onReset} /> : null}{hint && !showHint ? <PropertyInfoButton open={infoOpen} onToggle={() => setInfoOpen((current) => !current)} /> : null}</span>
     </label>
   );
   return hint ? <>{row}<p className="property-hint" hidden={!infoOpen && !showHint}>{hint}</p></> : row;
