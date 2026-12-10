@@ -129,4 +129,34 @@ describe("the lid preview in the view", () => {
     expect(view.scene.children).toHaveLength(0);
     expect(lidPreviewBounds(view)).toBeNull();
   });
+
+  it("draws what is cut out of the body darker and through it, over the rest (Discussion #2567)", () => {
+    const view = state();
+    syncLidPreviewOverlay(view, [{ shape: box("post", 0), role: "body" }, { shape: { ...box("dimples", 0), hole: true }, role: "cut" }]);
+    const [post, cut] = lidPreviewGroup(view)!.children;
+    expect(cut.userData.lidPreviewRole).toBe("cut");
+    const look = (object: THREE.Object3D) => {
+      const meshes: THREE.Mesh[] = [];
+      const lines: THREE.LineSegments[] = [];
+      object.traverse((child) => {
+        if (child instanceof THREE.Mesh) meshes.push(child);
+        else if (child instanceof THREE.LineSegments && child.visible) lines.push(child);
+      });
+      return { mesh: meshes[0], material: meshes[0].material as THREE.MeshLambertMaterial, lines };
+    };
+    const body = look(post);
+    const hole = look(cut);
+    expect(body.material.depthTest).toBe(true);
+    expect(hole.material.depthTest).toBe(false);
+    expect(hole.lines.length).toBeGreaterThan(0);
+    expect(hole.lines.every((line) => (line.material as THREE.LineBasicMaterial).depthTest === false)).toBe(true);
+    expect(hole.mesh.renderOrder).toBeGreaterThan(body.mesh.renderOrder);
+    // Darker than the parts that are added, so it reads as taken away.
+    const lightness = (material: THREE.MeshLambertMaterial) => material.color.getHSL({ h: 0, s: 0, l: 0 }).l;
+    expect(lightness(hole.material)).toBeLessThan(lightness(body.material));
+    const hits: THREE.Intersection[] = [];
+    hole.mesh.raycast(new THREE.Raycaster(new THREE.Vector3(0, 50, 0), new THREE.Vector3(0, -1, 0)), hits);
+    expect(hits).toEqual([]);
+    syncLidPreviewOverlay(view, null);
+  });
 });

@@ -5846,14 +5846,20 @@ export function lidHingedBefore(shape: WorkplaneShape): boolean {
   return (shape.groupedShapes ?? []).some((part) => (/-hinge-[^/]*$/.test(part.id) && !/-hinge-(pin|cuts|plugs)-/.test(part.id)) || lidHingedBefore(part));
 }
 
-/** A part of the lid panel's live preview: the lid, a part printed loose beside it, or one that goes onto the body. */
-export type LidPreviewPart = { shape: WorkplaneShape; role: "lid" | "loose" | "body" };
+/**
+ * A part of the lid panel's live preview: the lid, a part printed loose beside it, one that goes onto the body, or one
+ * that is cut out of the body.
+ */
+export type LidPreviewPart = { shape: WorkplaneShape; role: "lid" | "loose" | "body" | "cut" };
 
 /**
  * What the lid panel's live preview shows of a lid worked out (Discussion #2130): the lid where Make lid puts it, the
  * parts that print loose beside it (a hinge's pin and end plugs, the clips or sliders, a tether), and what goes onto the
  * body (a hinge's knuckles, the latches' cheeks and pins, a screw lid's thread, a bayonet's lugs, the magnets' posts and a
- * tether's bead). What is cut into the body (pockets, grooves, a notch, dimples) does not show: it is taken away, not added.
+ * tether's bead). Of what is cut into the body, the click bumps' dimples and the finger notches show too (Discussion
+ * #2567): they belong to what the lid's bumps and its lifting edge need on the box side, and the box side looked as if
+ * they were missing. They come as holes and are drawn as such, not as solids. The hinge's slots, the magnets' pockets and
+ * a slide-in lid's grooves stay out: they lie in the wall under the parts the preview shows already.
  */
 export function lidPreviewParts(result: Extract<LidShapeResult, { lid: WorkplaneShape }>): LidPreviewPart[] {
   const parts: LidPreviewPart[] = [{ shape: result.lid, role: "lid" }];
@@ -5870,6 +5876,7 @@ export function lidPreviewParts(result: Extract<LidShapeResult, { lid: Workplane
   add(result.bayonet?.lugs, "body");
   for (const post of result.magnets?.posts ?? []) add(post, "body");
   add(result.tether?.bead, "body");
+  for (const cut of [result.clickBumps?.dimples, result.handle?.notch]) if (cut) parts.push({ shape: cut, role: "cut" });
   return parts;
 }
 
