@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { withSmoothSketchHandles } from "@/lib/sketchSmoothHandles";
 import { curveSketchSegment, flipSketchSegmentCurve, isSegmentCurved, straightenSketchSegment } from "@/lib/sketchSegmentCurve";
 import type { SketchProfile } from "@/types/layerling";
 
@@ -163,5 +164,23 @@ describe("flipping the bow of a curved side (Discussion #2566)", () => {
     curved.points.find((p) => p.id === "a")!.handleIn = { x: -5, z: 3 };
     expect(flipSketchSegmentCurve(curved, "s0")!.points.find((p) => p.id === "a")!.mode).toBe("split");
     expect(flipSketchSegmentCurve(rectangle(), "s0")).toBeNull();
+  });
+
+  it("turns the sides of a Smooth Curve into plain curves, so a later smoothing does not lay the flip away (Antigravity round 1)", () => {
+    const points = [{ id: "a", x: 0, z: 0 }, { id: "b", x: 20, z: 15 }, { id: "c", x: 40, z: 0 }];
+    const smooth: SketchProfile = { points, segments: [{ id: "s0", kind: "smooth", startId: "a", endId: "b" }, { id: "s1", kind: "smooth", startId: "b", endId: "c" }] };
+    const laid = withSmoothSketchHandles(smooth);
+    const flipped = flipSketchSegmentCurve(laid, "s1")!;
+    expect(flipped.segments.map((s) => s.kind)).toEqual(["bezier", "bezier"]);
+    const b = flipped.points.find((p) => p.id === "b")!;
+    expect(withSmoothSketchHandles(flipped).points.find((p) => p.id === "b")!.handleOut).toEqual(b.handleOut);
+  });
+
+  it("returns null when both handles lie on the line between the ends, nothing to turn over", () => {
+    const flat: SketchProfile = {
+      points: [{ id: "a", x: 0, z: 0, handleOut: { x: 10, z: 0 }, mode: "smooth", handleIn: { x: -10, z: 0 } }, { id: "b", x: 30, z: 0, handleIn: { x: 20, z: 0 } }],
+      segments: [{ id: "s", kind: "bezier", startId: "a", endId: "b" }],
+    };
+    expect(flipSketchSegmentCurve(flat, "s")).toBeNull();
   });
 });

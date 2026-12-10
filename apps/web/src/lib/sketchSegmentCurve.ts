@@ -96,6 +96,9 @@ export function flipSketchSegmentCurve(profile: SketchProfile, segmentId: string
   if (length < 1e-6) return null;
   const ux = dx / length;
   const uz = dz / length;
+  // A handle that lies on the line between the ends mirrors onto itself: with both there, nothing would change.
+  const offChord = (handle: { x: number; z: number }) => Math.abs((handle.x - start.x) * uz - (handle.z - start.z) * ux) > 1e-9;
+  if (!offChord(start.handleOut) && !offChord(end.handleIn)) return null;
   const mirror = (handle: { x: number; z: number }) => {
     const vx = handle.x - start.x;
     const vz = handle.z - start.z;
@@ -104,10 +107,23 @@ export function flipSketchSegmentCurve(profile: SketchProfile, segmentId: string
   };
   start.handleOut = mirror(start.handleOut);
   end.handleIn = mirror(end.handleIn);
-  // A smooth point keeps its two handles in one line; the one that was turned over no longer lies in it.
+  // A smooth point keeps its two handles in one line; the one that was turned over may no longer lie in it.
   for (const point of [start, end]) {
-    if (point.mode === "smooth" && point.handleIn && point.handleOut) point.mode = "split";
+    if (point.mode !== "smooth" || !point.handleIn || !point.handleOut) continue;
+    const inX = point.handleIn.x - point.x;
+    const inZ = point.handleIn.z - point.z;
+    const outX = point.handleOut.x - point.x;
+    const outZ = point.handleOut.z - point.z;
+    const inLine = Math.abs(inX * outZ - inZ * outX) <= 1e-6 * Math.max(1, Math.hypot(inX, inZ) * Math.hypot(outX, outZ)) && inX * outX + inZ * outZ <= 0;
+    if (!inLine) point.mode = "split";
   }
+  // Sides drawn with the Smooth Curve tool have their handles laid anew whenever another smooth curve is added or a
+  // neighbour point is deleted, which would undo the flip; they stay as they are but become plain curves, as when
+  // points are split (Antigravity round 1).
+  next.segments = next.segments.map((entry) =>
+    entry.kind === "smooth" && (entry.id === segment.id || [entry.startId, entry.endId].some((id) => id === start.id || id === end.id))
+      ? { ...entry, kind: "bezier" as const }
+      : entry);
   return next;
 }
 
