@@ -7132,6 +7132,7 @@ export function ShapeInspector({
   alignFrameActive = false,
   onWrapAroundCylinder,
   onWrapPreview,
+  wrapBodyShape,
   onSurfaceTexture,
   onRemoveSurfaceTexture,
   surfaceTextureOpen,
@@ -7208,6 +7209,8 @@ export function ShapeInspector({
   onWrapAroundCylinder?: (diameter: number, inward: boolean, fullCircle: boolean) => void;
   /** The cylinder the wrap card shows while it is open (Discussion #2580); null when it closes. */
   onWrapPreview?: (preview: CylinderWrapPreview | null) => void;
+  /** The body as it is, without the source of a parametric shape laid over it: the wrap goes by its mesh. */
+  wrapBodyShape?: WorkplaneShape;
   /** Lays a surface texture onto this body; resolves when it is on (or could not be made). */
   onSurfaceTexture?: (settings: SurfaceTextureSettings) => Promise<void> | void;
   onRemoveSurfaceTexture?: () => void;
@@ -8636,6 +8639,7 @@ export function ShapeInspector({
           disabled={frozen}
           onWrap={onWrapAroundCylinder}
           onPreview={onWrapPreview}
+          bodyShape={wrapBodyShape}
           onInteractionActiveChange={onInteractionActiveChange}
         />
       ) : null}
@@ -10362,6 +10366,7 @@ function CylinderWrapCard({
   disabled,
   onWrap,
   onPreview,
+  bodyShape,
   onInteractionActiveChange,
 }: {
   shape: WorkplaneShape;
@@ -10369,6 +10374,8 @@ function CylinderWrapCard({
   disabled: boolean;
   onWrap: (diameter: number, inward: boolean, fullCircle: boolean) => void;
   onPreview?: (preview: CylinderWrapPreview | null) => void;
+  /** The body as it is, not with the source of a parametric shape laid over it: the wrap goes by its mesh. */
+  bodyShape?: WorkplaneShape;
   onInteractionActiveChange?: (active: boolean) => void;
 }) {
   const [open, setOpen] = useState(false);
@@ -10378,9 +10385,9 @@ function CylinderWrapCard({
   // the plate, tapered or leaning goes by its box, as the wrapping itself does (Antigravity on #2383).
   const fullCircleLength = useMemo(() => {
     if (!open || !fullCircle) return 0;
-    const bounds = boundsForShapes([shape]);
+    const bounds = boundsForShapes([bodyShape ?? shape]);
     return bounds && Number.isFinite(bounds.maxX - bounds.minX) ? bounds.maxX - bounds.minX : shapeWidth(shape);
-  }, [open, fullCircle, shape]);
+  }, [open, fullCircle, shape, bodyShape]);
   // A diameter the body just goes once around reads as the natural start; most
   // people then type the diameter of their cup or tube.
   const [diameter, setDiameter] = useState(() => Math.max(10, Math.round(shapeWidth(shape) / Math.PI * 1.25)));
@@ -10389,8 +10396,8 @@ function CylinderWrapCard({
   // stand: its axis lies behind the body's middle by the wall's middle radius, the lower rim at the body's bottom, the
   // height the body's depth (see cylinderWrappedShape).
   const preview = useMemo<CylinderWrapPreview | null>(() => {
-    if (!open || !onPreview) return null;
-    const bounds = boundsForShapes([shape]);
+    if (!open || !onPreview || shape.hidden) return null;
+    const bounds = boundsForShapes([bodyShape ?? shape]);
     if (!bounds) return null;
     const used = fullCircle ? fullCircleWrapDiameter(bounds.maxX - bounds.minX) : diameter;
     const thickness = bounds.maxY - bounds.minY;
@@ -10402,7 +10409,7 @@ function CylinderWrapCard({
       height: bounds.maxZ - bounds.minZ,
       radius,
     };
-  }, [open, onPreview, shape, fullCircle, diameter, inward]);
+  }, [open, onPreview, shape, bodyShape, fullCircle, diameter, inward]);
   useEffect(() => {
     onPreview?.(preview);
   }, [onPreview, preview]);

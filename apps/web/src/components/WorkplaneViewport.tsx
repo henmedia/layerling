@@ -4386,6 +4386,9 @@ export function WorkplaneViewport({
       ];
       const hidden = helpers.filter((object): object is THREE.Object3D => Boolean(object?.visible));
       hidden.forEach((object) => { object.visible = false; });
+      // Helpers drawn straight into the scene (the wrap card's cylinder, the previews) are on the helper layer.
+      const helpersWereOn = state.camera.layers.isEnabled(RENDER_LAYER_HELPERS);
+      state.camera.layers.disable(RENDER_LAYER_HELPERS);
       const background = state.scene.background;
       const clearColor = state.renderer.getClearColor(new THREE.Color());
       const clearAlpha = state.renderer.getClearAlpha();
@@ -4432,6 +4435,7 @@ export function WorkplaneViewport({
         state.scene.background = background;
         state.renderer.setClearColor(clearColor, clearAlpha);
         hidden.forEach((object) => { object.visible = true; });
+        if (helpersWereOn) state.camera.layers.enable(RENDER_LAYER_HELPERS);
         state.needsRender = true;
       }
     };
@@ -11691,6 +11695,7 @@ export function WorkplaneViewport({
           alignFrameActive={alignFrameActive}
           onWrapAroundCylinder={onWrapAroundCylinder}
           onWrapPreview={setCylinderWrapPreview}
+          wrapBodyShape={selectedShape}
           onSurfaceTexture={onSurfaceTexture}
           onRemoveSurfaceTexture={onRemoveSurfaceTexture}
           surfaceTextureOpen={surfaceTextureOpen}
