@@ -382,10 +382,13 @@ export function isoGridTriangles(
     return total > 0 ? lengths.map((value) => value / total) : null;
   };
   const result: number[] = [];
+  // Where each band of triangles between two rows starts, for the check on the surface below.
+  const bandStarts: number[] = [];
   let lowerShares = rowShares(rows[0]);
   for (let index = 0; index + 1 < rows.length; index += 1) {
     const upperShares = rowShares(rows[index + 1]);
     if (!lowerShares || !upperShares) return null;
+    bandStarts.push(result.length / 3);
     zipChains(rows[index], rows[index + 1], lowerShares, upperShares, result);
     lowerShares = upperShares;
   }
@@ -404,10 +407,17 @@ export function isoGridTriangles(
   if (Number.isFinite(maxSag)) {
     const uvOf = (vertex: number) => (vertex < start ? uv.get(vertex)! : newUv[vertex - start]);
     const count = result.length / 3;
-    // Spread over the whole face: an even step can land on one column of a face with a whole number of rows, so the
-    // places come from the golden ratio, with the first and the last triangle.
+    // Spread over the whole face: a grid of eight bands by eight places across, the first and the last of each
+    // included (an even step through all the triangles lands on one column when the rows are a whole number of
+    // times 64, and a golden-ratio step on a few of them when they are a Fibonacci number: Antigravity rounds 1 and 2).
     const samples = new Set<number>([0, count - 1]);
-    for (let k = 1; k <= 62; k += 1) samples.add(Math.min(count - 1, Math.floor(((k * 0.6180339887498949) % 1) * count)));
+    const bands = bandStarts.length;
+    for (let i = 0; i < Math.min(8, bands); i += 1) {
+      const band = Math.min(bands - 1, Math.round((i * (bands - 1)) / Math.max(1, Math.min(8, bands) - 1)));
+      const from = bandStarts[band];
+      const to = (band + 1 < bands ? bandStarts[band + 1] : count) - 1;
+      for (let j = 0; j < 8; j += 1) samples.add(from + Math.round(((to - from) * j) / 7));
+    }
     for (const triangle of samples) {
       const corner = [result[triangle * 3], result[triangle * 3 + 1], result[triangle * 3 + 2]];
       const [pa, pb, pc] = corner.map(point);
