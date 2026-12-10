@@ -3529,6 +3529,14 @@ html[data-theme="dark"] .edge-modifier-quick-actions button.active:hover:not(:di
   white-space: nowrap;
 }
 
+/* On the narrowest screens the longest label (16mm 1:19.05) is a few pixels wider than its button. */
+@media (max-width: 360px) {
+  .model-scale-presets button {
+    padding: 0 2px;
+    font-size: 11px;
+  }
+}
+
 .model-scale-result {
   margin: 8px 0 0;
   color: #6d5133;
