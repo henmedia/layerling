@@ -1,7 +1,8 @@
 import * as THREE from "three";
 import { normalizeHexColor } from "@/lib/coloredImport";
 import { GRIDFINITY_LABEL_TEXT_HEIGHT, GRIDFINITY_LABEL_TEXT_SINK, gridfinityHasLabelText, gridfinityLabelTextGiven, gridfinityPlan, normalizeGridfinityType, type GridfinityLabelLetters, type GridfinityShapeFields } from "@/lib/gridfinityGeometry";
-import { gridfinityLabelLetters } from "@/lib/gridfinityLabelText";
+import { gridfinityLabelGlyphs, gridfinityLabelLetters } from "@/lib/gridfinityLabelText";
+import { textFontsLoaded } from "@/lib/textFonts";
 import { pointInPolygon, type PlanePoint } from "@/lib/sketchContainment";
 import type { MeshData, Vec3 } from "@/lib/editorMeshCore";
 import { shapeDepth, shapeWidth } from "@/lib/workplaneShapes";
@@ -31,11 +32,16 @@ export function gridfinityLabelColor(shape: WorkplaneShape) {
 
 /**
  * That colour only when a shelf of the bin really carries letters: with a slot in every lettered shelf (#2509) the
- * letters go on the labels printed apart, and the bin must not ask the slicer for a filament it has no use for.
+ * letters go on the labels printed apart, and the bin must not ask the slicer for a filament it has no use for. Nor
+ * when every shelf leaves its text out, as its capitals would come out under 3 mm (Antigravity round 32): once the fonts
+ * are loaded, the letters built are asked; before, the shelves that take text.
  */
 export function gridfinityBuiltLabelColor(shape: WorkplaneShape) {
   const color = gridfinityLabelColor(shape);
-  return color && gridfinityHasLabelText({ ...shape, width: shapeWidth(shape), depth: shapeDepth(shape) }) ? color : undefined;
+  if (!color) return undefined;
+  const sized = { ...shape, width: shapeWidth(shape), depth: shapeDepth(shape) };
+  const lettered = textFontsLoaded() ? gridfinityLabelGlyphs(sized).length > 0 : gridfinityHasLabelText(sized);
+  return lettered ? color : undefined;
 }
 
 /**

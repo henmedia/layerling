@@ -211,6 +211,11 @@ function stretchedTo(shape: WorkplaneShape, size: OwnSize, axis: AlignAxis, want
     current = withOwnSizeScaled(current, size, wantedSize / extent);
     bounds = boundsOf(current, axes);
   }
+  // A part whose box is set by its own settings (a pipe clamp by its pipe, a Skadis part) does not grow: it was
+  // moved off its middle to the line's start instead. It is skipped, as one too small to stretch.
+  const reached = range(bounds, axis);
+  const began = range(start, axis);
+  if (Math.abs(reached.max - reached.min - wantedSize) > ALIGN_EPSILON && Math.abs((reached.max - reached.min) - (began.max - began.min)) <= ALIGN_EPSILON / 2) return null;
   const shift = { x: 0, y: 0, z: 0 };
   for (const along of ALIGN_AXES) {
     const now = range(bounds, along);

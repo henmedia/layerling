@@ -302,6 +302,12 @@ STL, OBJ und 3MF bringen nur Dreiecke mit, und die Kantenwerkzeuge arbeiten an N
 
 Mehr dazu: [Ein importiertes Netz exakt machen](chapter:dateien-und-speichern#ein-importiertes-netz-exakt-machen)
 
+### Wie fase oder runde ich Öffnungen an einem Körper mit Oberfläche oder dichtem Netz?
+
+{{ui:inspector.surfaceTexture}} verwandelt eine Form in ein dichtes Dreiecksnetz oberhalb der 4.000-Dreiecke-Grenze von {{ui:editor.tool.chamfer}} und {{ui:editor.tool.fillet}}, und {{ui:editor.tool.simplify}} bis unter 4.000 Dreiecke würde feine Rillen oder Muster zerstören. Bringe die Oberfläche stattdessen ganz zum Schluss auf: Gruppierung aufheben, mit {{ui:inspector.surfaceRemove}} ([[Alt+X]]) die glatte exakte Form zurückholen, sie mit den Aussparungen gruppieren, die Ränder mit {{ui:editor.tool.chamfer}} oder {{ui:editor.tool.fillet}} bearbeiten und erst am Ende {{ui:inspector.surfaceTexture}} wieder aufbringen ({{ui:inspector.surfaceInside}} auslassen oder mit {{ui:inspector.surfaceFacesPick}} nur die Außenwände wählen). Bei einem importierten STL-Netz setzt du einen {{ui:shape.cylinder}} als Aussparung bündig in die Öffnung, gibst ihm die Fasenhöhe, schaltest unter {{ui:inspector.taper}} {{ui:inspector.keepProportions}} ein, machst {{ui:prop.topWidth}} um die doppelte Fase größer als {{ui:prop.bottomWidth}} und gruppierst – das schneidet eine saubere 45°-Fase direkt ins Netz.
+
+Mehr dazu: [Eine Oberfläche aufbringen](chapter:formen#eine-oberflaeche-aufbringen) und [Kanten fasen und verrunden](chapter:kanten-und-aushoehlen#kanten-fasen-und-verrunden)
+
 ## Gruppen, Löcher und Maße
 
 ### Warum werden Löcher oval, wenn ich eine Gruppe in die Länge ziehe?
@@ -383,6 +389,12 @@ Mehr dazu: [Eine Fläche heraus- oder hineinziehen](chapter:auswaehlen-und-anord
 Ein Kreismuster dreht die Kopien um einen Mittelpunkt, und der Abstand des Teils zu diesem Mittelpunkt ist der Radius. Ohne gesetzten Drehpunkt ist der Mittelpunkt die Mitte der Platte, ein Teil abseits der Mitte bekommt also einen weiten Kreis. Für einen engen Ring setze {{ui:array.centerX}} und {{ui:array.centerY}} im Muster auf die eigene Position des Teils, oder klicke vor dem Öffnen des Musters mit {{ui:editor.tool.rotationPivot}} eine Fläche des Teils an.
 
 Mehr dazu: [Muster: Reihe und Kreis](chapter:auswaehlen-und-anordnen#muster-reihe-und-kreis)
+
+### Wie wähle ich, welche Hälfte beim Teilen die Zapfen bekommt?
+
+Bei {{ui:split.connectors.plugs}}, {{ui:split.connectors.lip}} und {{ui:split.connectors.dovetail}} sitzen Zapfen, Kragen oder Feder immer auf der Hälfte hinter dem Pfeil der Schnittebene (der Minus-Hälfte), und Löcher, Aussparung oder Nut in der Hälfte, auf die der Pfeil zeigt (der Plus-Hälfte). Klicke im Fenster {{ui:split.title}} auf {{ui:split.swapSides}}, um die Ebene an Ort und Stelle um 180° zu drehen – die Hälften tauschen die Rollen, ohne dass der Schnitt sich verschiebt.
+
+Mehr dazu: [Teilen](chapter:koerper-und-aussparungen#teilen)
 
 ## Drucken und Export
 

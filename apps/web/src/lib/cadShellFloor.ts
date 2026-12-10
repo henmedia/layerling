@@ -21,9 +21,14 @@ import { shellOpenSides } from "@/lib/shellLimits";
  * exactly the wall its inner corners are sharp edges of no length, and booleans with it hung in the kernel. Such a
  * hollowed body takes no floor (nor dividers or a shelf ledge): the kernel hands back a broken body, refused here.
  *
+ * `hollow` hollows the body before with another thickness the way `body` was hollowed, where that was not the kernel's
+ * plain shell: a threaded rod or screw through its core (#1687), a loft through its own cavity. A thinner floor takes
+ * it instead of the plain shell over the whole body, which ran past the worker's time limit on a thread (Antigravity
+ * round 34). Null from it falls back to the plain shell.
+ *
  * Hands back `body` itself when there is nothing to change; otherwise a new body the caller owns.
  */
-export function shellFloorSolid(kernel: OcctKernel, original: ShapeHandle, body: ShapeHandle, wall: number, floor: number, openings: ShellOpenings, edges: ShellEdges = "round"): ShapeHandle {
+export function shellFloorSolid(kernel: OcctKernel, original: ShapeHandle, body: ShapeHandle, wall: number, floor: number, openings: ShellOpenings, edges: ShellEdges = "round", hollow?: (thickness: number) => ShapeHandle | null): ShapeHandle {
   if (!shellFloorApplies(openings)) throw new Error(FLOOR_NEEDS_BOTTOM_MESSAGE);
   if (Math.abs(floor - wall) < 1e-3) return body;
   const made: ShapeHandle[] = [];
@@ -43,7 +48,10 @@ export function shellFloorSolid(kernel: OcctKernel, original: ShapeHandle, body:
       const drop = wall - floor;
       let thin: ShapeHandle;
       try {
-        thin = shellSolid(cad, original, floor, openings, edges);
+        // The plain kernel: shellSolid lets go of its own in-between shapes, and its last call (shell, offset) is not
+        // one `tracking` notes, so through the proxy those were let go of twice and the hollowed body never.
+        thin = hollow?.(floor) ?? shellSolid(kernel, original, floor, openings, edges);
+        if (thin !== original && thin !== body) made.push(thin);
       } catch (error) {
         // A fault in the kernel's memory must reach the worker, which starts a fresh kernel; anything else is the floor failing.
         if (isKernelMemoryFault(error)) throw error;

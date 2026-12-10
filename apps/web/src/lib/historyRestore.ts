@@ -49,8 +49,13 @@ export function broughtBackShapes(shapes: readonly WorkplaneShape[], ids: readon
     const shape = findShapeInHistoryState(shapes, id);
     return shape ? [shape] : [];
   });
-  // Copied together, so a lid or a rib brought back with its body is that copy's (Antigravity round 29).
-  return cloneWorkplaneShapesWithFreshIds(picked, "restore");
+  // Copied together, so a lid or a rib brought back with its body is that copy's (Antigravity round 29). What comes
+  // back is shown and picked: hidden then, it came back hidden and selected, which a hidden object never is (Antigravity round 33).
+  return cloneWorkplaneShapesWithFreshIds(picked, "restore").map((shape) => {
+    if (!shape.hidden) return shape;
+    const { hidden: _hidden, ...shown } = shape;
+    return shown;
+  });
 }
 
 type HistoryStatePart = { id: string; name: string; kind: string; parts?: HistoryStatePart[] };

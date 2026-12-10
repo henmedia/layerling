@@ -184,6 +184,45 @@ function cross(ax: number, az: number, bx: number, bz: number) {
   return ax * bz - az * bx;
 }
 
+/**
+ * The pairs of lines that can cross, in the order the plain double loop over `lines` met them (first index, then
+ * second), so points are made and ids handed out exactly as before (Antigravity round 31). Construction lines are left
+ * out: they never cut the outline (#229), the crossing is a place to snap to. Each line's box is widened by the
+ * stretch the crossing test allows past its ends (ENDPOINT_EPSILON of its length), so no pair the test would take is
+ * dropped; a sweep along x then skips the pairs whose boxes lie apart instead of trying every pair.
+ */
+function lineCandidatePairs(lines: readonly SketchSegment[], pointById: ReadonlyMap<string, SketchPoint>): Array<[number, number]> {
+  const boxes: Array<{ index: number; minX: number; maxX: number; minZ: number; maxZ: number }> = [];
+  lines.forEach((segment, index) => {
+    if (segment.construction) return;
+    const a = pointById.get(segment.startId)!;
+    const b = pointById.get(segment.endId)!;
+    const pad = ENDPOINT_EPSILON * (Math.hypot(b.x - a.x, b.z - a.z) + 1);
+    boxes.push({
+      index,
+      minX: Math.min(a.x, b.x) - pad,
+      maxX: Math.max(a.x, b.x) + pad,
+      minZ: Math.min(a.z, b.z) - pad,
+      maxZ: Math.max(a.z, b.z) + pad,
+    });
+  });
+  // A line with a coordinate that is not a number cannot be sorted into the sweep and is left out.
+  const usable = boxes.filter((box) => Number.isFinite(box.minX) && Number.isFinite(box.maxX) && Number.isFinite(box.minZ) && Number.isFinite(box.maxZ));
+  usable.sort((left, right) => left.minX - right.minX);
+  const pairs: Array<[number, number]> = [];
+  for (let first = 0; first < usable.length; first += 1) {
+    const one = usable[first];
+    for (let second = first + 1; second < usable.length; second += 1) {
+      const other = usable[second];
+      if (other.minX > one.maxX) break;
+      if (other.maxZ < one.minZ || other.minZ > one.maxZ) continue;
+      pairs.push(one.index < other.index ? [one.index, other.index] : [other.index, one.index]);
+    }
+  }
+  pairs.sort((left, right) => left[0] - right[0] || left[1] - right[1]);
+  return pairs;
+}
+
 export function addLineIntersectionPoints(profile: SketchProfile, createId: IdFactory) {
   const pointById = new Map(profile.points.map((point) => [point.id, point]));
   const lines = profile.segments.filter((segment) => isStraightSegment(segment) && pointById.has(segment.startId) && pointById.has(segment.endId));
@@ -191,7 +230,10 @@ export function addLineIntersectionPoints(profile: SketchProfile, createId: IdFa
   const addedPoints: SketchPoint[] = [];
 
   const pointNear = (position: { x: number; z: number }) => {
-    for (const point of [...profile.points, ...addedPoints]) {
+    for (const point of profile.points) {
+      if (Math.hypot(point.x - position.x, point.z - position.z) <= POINT_EPSILON) return point;
+    }
+    for (const point of addedPoints) {
       if (Math.hypot(point.x - position.x, point.z - position.z) <= POINT_EPSILON) return point;
     }
     return null;
@@ -206,56 +248,51 @@ export function addLineIntersectionPoints(profile: SketchProfile, createId: IdFa
     }
   };
 
-  for (let firstIndex = 0; firstIndex < lines.length; firstIndex += 1) {
+  for (const [firstIndex, secondIndex] of lineCandidatePairs(lines, pointById)) {
     const firstSegment = lines[firstIndex];
     const a = pointById.get(firstSegment.startId)!;
     const b = pointById.get(firstSegment.endId)!;
     const rx = b.x - a.x;
     const rz = b.z - a.z;
-    for (let secondIndex = firstIndex + 1; secondIndex < lines.length; secondIndex += 1) {
-      const secondSegment = lines[secondIndex];
-      // A construction line does not cut the outline where it crosses it (#229): the crossing is
-      // a place to snap to, and a point there is made when one is clicked.
-      if (firstSegment.construction || secondSegment.construction) continue;
-      if (
-        firstSegment.startId === secondSegment.startId ||
-        firstSegment.startId === secondSegment.endId ||
-        firstSegment.endId === secondSegment.startId ||
-        firstSegment.endId === secondSegment.endId
-      ) continue;
+    const secondSegment = lines[secondIndex];
+    if (
+      firstSegment.startId === secondSegment.startId ||
+      firstSegment.startId === secondSegment.endId ||
+      firstSegment.endId === secondSegment.startId ||
+      firstSegment.endId === secondSegment.endId
+    ) continue;
 
-      const c = pointById.get(secondSegment.startId)!;
-      const d = pointById.get(secondSegment.endId)!;
-      const sx = d.x - c.x;
-      const sz = d.z - c.z;
-      const denominator = cross(rx, rz, sx, sz);
-      const denominatorTolerance = ENDPOINT_EPSILON * Math.max(1, Math.hypot(rx, rz) * Math.hypot(sx, sz));
-      if (Math.abs(denominator) <= denominatorTolerance) continue;
+    const c = pointById.get(secondSegment.startId)!;
+    const d = pointById.get(secondSegment.endId)!;
+    const sx = d.x - c.x;
+    const sz = d.z - c.z;
+    const denominator = cross(rx, rz, sx, sz);
+    const denominatorTolerance = ENDPOINT_EPSILON * Math.max(1, Math.hypot(rx, rz) * Math.hypot(sx, sz));
+    if (Math.abs(denominator) <= denominatorTolerance) continue;
 
-      const qpx = c.x - a.x;
-      const qpz = c.z - a.z;
-      const firstAmount = cross(qpx, qpz, sx, sz) / denominator;
-      const secondAmount = cross(qpx, qpz, rx, rz) / denominator;
-      if (
-        firstAmount < -ENDPOINT_EPSILON || firstAmount > 1 + ENDPOINT_EPSILON ||
-        secondAmount < -ENDPOINT_EPSILON || secondAmount > 1 + ENDPOINT_EPSILON
-      ) continue;
+    const qpx = c.x - a.x;
+    const qpz = c.z - a.z;
+    const firstAmount = cross(qpx, qpz, sx, sz) / denominator;
+    const secondAmount = cross(qpx, qpz, rx, rz) / denominator;
+    if (
+      firstAmount < -ENDPOINT_EPSILON || firstAmount > 1 + ENDPOINT_EPSILON ||
+      secondAmount < -ENDPOINT_EPSILON || secondAmount > 1 + ENDPOINT_EPSILON
+    ) continue;
 
-      const clampedFirst = clamp01(firstAmount);
-      const clampedSecond = clamp01(secondAmount);
-      const position = lerpPoint(a, b, clampedFirst);
-      const firstEndpoint = clampedFirst <= ENDPOINT_EPSILON ? a : clampedFirst >= 1 - ENDPOINT_EPSILON ? b : null;
-      const secondEndpoint = clampedSecond <= ENDPOINT_EPSILON ? c : clampedSecond >= 1 - ENDPOINT_EPSILON ? d : null;
-      if (firstEndpoint && secondEndpoint) continue;
+    const clampedFirst = clamp01(firstAmount);
+    const clampedSecond = clamp01(secondAmount);
+    const position = lerpPoint(a, b, clampedFirst);
+    const firstEndpoint = clampedFirst <= ENDPOINT_EPSILON ? a : clampedFirst >= 1 - ENDPOINT_EPSILON ? b : null;
+    const secondEndpoint = clampedSecond <= ENDPOINT_EPSILON ? c : clampedSecond >= 1 - ENDPOINT_EPSILON ? d : null;
+    if (firstEndpoint && secondEndpoint) continue;
 
-      let intersectionPoint = firstEndpoint ?? secondEndpoint ?? pointNear(position);
-      if (!intersectionPoint) {
-        intersectionPoint = { id: createId("sketch-point"), ...position, mode: "corner" };
-        addedPoints.push(intersectionPoint);
-      }
-      addSplit(firstSegment, clampedFirst, intersectionPoint.id);
-      addSplit(secondSegment, clampedSecond, intersectionPoint.id);
+    let intersectionPoint = firstEndpoint ?? secondEndpoint ?? pointNear(position);
+    if (!intersectionPoint) {
+      intersectionPoint = { id: createId("sketch-point"), ...position, mode: "corner" };
+      addedPoints.push(intersectionPoint);
     }
+    addSplit(firstSegment, clampedFirst, intersectionPoint.id);
+    addSplit(secondSegment, clampedSecond, intersectionPoint.id);
   }
 
   if (!splits.size) return profile;

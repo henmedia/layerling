@@ -17,7 +17,17 @@ const AXIS_TOLERANCE = 1e-6;
 export function revolveProfileFitsAxis(sketch: SketchProfile) {
   // A construction line may stand anywhere; only the outline counts (#229).
   const profile = solidSketchProfile(sketch);
-  return profile.points.some((point) => point.x < -AXIS_TOLERANCE);
+  if (profile.points.some((point) => point.x < -AXIS_TOLERANCE)) return true;
+  // A dome or a half circle has both ends on the axis and only its curve to the left of it: a curve whose handle lies
+  // left of the axis runs left of it next to that end (Antigravity, round 34). Before, such a profile fell back to a mesh.
+  const byId = new Map(profile.points.map((point) => [point.id, point]));
+  return profile.segments.some((segment) => {
+    if ((segment.kind ?? "line") === "line") return false;
+    const start = byId.get(segment.startId);
+    const end = byId.get(segment.endId);
+    if (!start?.handleOut || !end?.handleIn) return false;
+    return start.handleOut.x < -AXIS_TOLERANCE || end.handleIn.x < -AXIS_TOLERANCE;
+  });
 }
 
 /** Whether `point` lies on the straight line through `from` and `to`, within a thousandth of a millimetre. */
@@ -64,7 +74,9 @@ export function buildRevolvedSketchSolid(cad: OcctKernel, sketch: SketchProfile,
   if (!revolveProfileFitsAxis(profile)) throw new Error("The profile crosses the revolve axis");
   const regions = cadSketchRegions(profile);
   if (regions.length === 0) throw new Error("No closed profile found. Draw at least one closed loop and ensure it has no degenerate (zero-area) geometry.");
-  const maxZ = Math.max(...profile.points.flatMap((point) => [point.z, point.handleIn?.z ?? point.z, point.handleOut?.z ?? point.z]));
+  // A loop, not a spread: a traced or imported outline with tens of thousands of points overflows the call stack.
+  let maxZ = Number.NEGATIVE_INFINITY;
+  for (const point of profile.points) maxZ = Math.max(maxZ, point.z, point.handleIn?.z ?? point.z, point.handleOut?.z ?? point.z);
   const sweep = Math.abs(sweepAngle);
   const angle = Math.min(2 * Math.PI, (sweep * Math.PI) / 180);
   const rotation = sweepAngle < 0 ? startAngle + sweepAngle : startAngle;

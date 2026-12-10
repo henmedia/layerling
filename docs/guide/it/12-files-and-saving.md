@@ -7,7 +7,7 @@ summary: Dove si trovano i progetti, come farne una copia di sicurezza, quali fo
 
 layerling salva tutto nel browser del tuo computer. Non serve un account e i dati non vengono caricati online. Ogni modifica viene salvata automaticamente. L’anteprima nella pagina iniziale mostra la vista che avevi davanti l’ultima volta che sei tornato alla schermata iniziale con {{ui:editor.homeDashboard}}. Se riapri layerling nello stesso browser anche dopo alcuni giorni, ritrovi tutto.
 
-Se torni alla pagina iniziale da un progetto vuoto, layerling ti chiede se vuoi conservarlo. {{ui:confirm.yes}} o [[Enter]] lo conserva; {{ui:confirm.no}} lo elimina, così i progetti vuoti non si accumulano. Se il progetto si trova in una cartella condivisa su un server, {{ui:confirm.no}} elimina il file dal server per tutti gli utenti.
+Se torni alla pagina iniziale da un progetto vuoto, layerling ti chiede se vuoi conservarlo. {{ui:confirm.keep}} o [[Enter]] lo conserva; {{ui:confirm.delete}} lo elimina, così i progetti vuoti non si accumulano. Se il progetto si trova in una cartella condivisa su un server, {{ui:confirm.delete}} elimina il file dal server per tutti gli utenti.
 
 Questo sistema ha un inconveniente: chi cancella i dati del browser o passa a un altro computer perde i progetti. **Fai quindi una copia di sicurezza dei lavori importanti in un file.**
 

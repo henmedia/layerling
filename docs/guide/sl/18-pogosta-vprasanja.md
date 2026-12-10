@@ -308,6 +308,12 @@ Krožno polje vrti kopije okoli središča, razdalja dela do tega središča pa 
 
 Več: [Polja: vrsta in krog](chapter:izbiranje-in-razporejanje#polja-vrsta-in-krog)
 
+### Kako posnamem ali zaokrožim odprtine na telesu s površinsko teksturo ali gosto mrežo?
+
+{{ui:inspector.surfaceTexture}} spremeni obliko v gosto trikotniško mrežo nad mejo 4.000 trikotnikov orodij {{ui:editor.tool.chamfer}} in {{ui:editor.tool.fillet}}, {{ui:editor.tool.simplify}} pod 4.000 trikotnikov pa bi uničil drobne utore ali vzorce. Teksturo zato nanesi šele na koncu: razdruži skupino, klikni {{ui:inspector.surfaceRemove}} ([[Alt+X]]), da dobiš gladko natančno obliko nazaj, združi jo z luknjami, uporabi {{ui:editor.tool.chamfer}} ali {{ui:editor.tool.fillet}} na robovih in šele na koncu znova nanesi {{ui:inspector.surfaceTexture}} (pusti {{ui:inspector.surfaceInside}} izklopljeno ali z {{ui:inspector.surfaceFacesPick}} izberi le zunanje stene). Pri uvoženi mreži STL postavi {{ui:shape.cylinder}} kot luknjo poravnano z vrhom odprtine in z višino posnetja, pod {{ui:inspector.taper}} vklopi {{ui:inspector.keepProportions}}, nastavi {{ui:prop.topWidth}} za dvakratnik posnetja širše od {{ui:prop.bottomWidth}} ter združi, da neposredno v mrežo vrežeš 45°-posnetje.
+
+Več: [Površinska tekstura](chapter:oblike#povrsinska-tekstura) in [Posnetje in zaokrožitev robov](chapter:robovi-in-izdolbljenje#posnetje-in-zaokrozitev-robov)
+
 ## Skupine, luknje in mere
 
 ### Zakaj luknje postanejo ovalne, ko raztegnem skupino?
@@ -383,6 +389,12 @@ Več: [Enaki razmiki](chapter:izbiranje-in-razporejanje#enaki-razmiki)
 {{ui:editor.tool.hollow}} da stenam in dnu enako debelino. Telo najprej izdolbi, nato ga izberi in odpri {{ui:faceTool.title}} v skupini {{ui:editor.section.mirrorPattern}}, klikni na notranjo stran dna, izberi {{ui:faceTool.direction.out}}, pusti {{ui:faceTool.inset}} pri 0 in nastavi {{ui:faceTool.depth}} na dodatno debelino, na primer 2 mm za 4 mm debelo dno pod 2 mm debelimi stenami. Nato klikni {{ui:faceTool.apply}}. Zunanje mere ostanejo take, kot so.
 
 Več: [Vlečenje ploskve navzven ali navznoter](chapter:izbiranje-in-razporejanje#vlecenje-ploskve-navzven-ali-navznoter)
+
+### Kako izberem, katera polovica pri rezanju dobi čepe?
+
+Pri {{ui:split.connectors.plugs}}, {{ui:split.connectors.lip}} in {{ui:split.connectors.dovetail}} stojijo čepi, rob ali pero vedno na polovici za puščico rezalne ravnine (minus polovici), luknje, poglobitev ali utor pa so v polovici, kamor kaže puščica (plus polovici). Klikni {{ui:split.swapSides}} v oknu {{ui:split.title}}, da ravnino na mestu obrneš za 180° — polovici zamenjata vlogi brez premika reza.
+
+Več: [Rezanje](chapter:telesa-in-luknje#rezanje)
 
 ## Tiskanje in izvoz
 

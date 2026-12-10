@@ -13,6 +13,8 @@ export type CadModifierKind = "chamfer" | "chamfillet" | "fillet" | "shell" | "d
 export type CadModifierEdge = {
   id: number;
   owner?: number;
+  /** The CAD faces (getSubShapes order) adjacent to this edge, for face-based edge picking (#2554). */
+  faceIds?: number[];
   points: number[];
   display: boolean;
   selectable: boolean;
@@ -563,6 +565,8 @@ export type CadFaceInfo = {
 export type CadModifierFaces = {
   list: Array<CadFaceInfo & { owner: number }>;
   mesh?: { positions: Float32Array; indices: Uint32Array; triangleFaces: Int32Array };
+  /** Set instead of `mesh` when a part fell back to its triangles (no exact faces to pick): "faceted". */
+  meshUnavailable?: "faceted";
 };
 
 /** Faces a mesh was rebuilt with as an exact solid, by kind; facets are flat pieces of a freeform area. */

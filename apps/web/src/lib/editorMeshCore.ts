@@ -31,7 +31,7 @@ import { createLoftGeometry } from "@/lib/loftGeometry";
 import { createHingeGeometry } from "@/lib/hingeGeometry";
 import { createGridfinityGeometry, gridfinityLabelTextGiven } from "@/lib/gridfinityGeometry";
 import { gridfinityLabelLetters } from "@/lib/gridfinityLabelText";
-import { customFontRevision, textFontsLoaded } from "@/lib/textFonts";
+import { customFontRevision, fontChangeCount, textFontsLoaded } from "@/lib/textFonts";
 import { createKnurlGeometry } from "@/lib/knurlGeometry";
 import { fittedVaseMesh } from "@/lib/vaseShape";
 import { createTeardropGeometry } from "@/lib/teardropGeometry";
@@ -43,6 +43,7 @@ import { shapeBoxFrame } from "@/lib/boxFrame";
 import { createBoxFrameWithEndsGeometry } from "@/lib/boxFrameEnds";
 import { shapeCylinderSlice } from "@/lib/cylinderAngle";
 import { createHoneycombGeometry } from "@/lib/honeycombGeometry";
+import { createProfiledTubeGeometry, tubeProfilesOf, tubeUsesProfiledGeometry } from "@/lib/tubeProfile";
 import { createRoundedBoxGeometry, DEFAULT_ROUNDED_BOX_QUALITY } from "@/lib/roundedBoxGeometry";
 import { createBentTubeGeometry } from "@/lib/bentTubeGeometry";
 import { createPrismGeometry } from "@/lib/prismGeometry";
@@ -518,7 +519,12 @@ function geometryMeshForShape(shape: WorkplaneShape): MeshData | null {
       break;
     case "ring":
     case "tube":
-      geometry = createBooleanHollowCylinderGeometry(width, height, depth, shape.bevel ?? 4, roundSideCount(shape.sides, width, depth));
+      if (tubeUsesProfiledGeometry(shape)) {
+        const { profile, innerProfile } = tubeProfilesOf(shape);
+        geometry = createProfiledTubeGeometry(width, height, depth, shape.bevel ?? 4, roundSideCount(shape.sides, width, depth), profile, innerProfile);
+      } else {
+        geometry = createBooleanHollowCylinderGeometry(width, height, depth, shape.bevel ?? 4, roundSideCount(shape.sides, width, depth));
+      }
       break;
     case "star":
       geometry = createStarGeometry({
@@ -1063,15 +1069,15 @@ export function groupedContentMesh(shape: WorkplaneShape, withHoles = false): Me
 
 // Moving or turning a spring built it again from scratch, about 300 ms each time it was aligned,
 // exported or split. The mesh before transformMesh does not depend on where the shape stands, so
-// the last ones are kept and found by the other fields. Text is left out: it builds a stand-in
-// until its font has loaded. Paint (paint.ts) lies on the mesh and does not change it.
+// the last ones are kept and found by the other fields. A text is kept once the fonts are there, with the
+// state its letters were built in (fontState). Paint (paint.ts) lies on the mesh and does not change it.
 // With them, the marks and switches that leave the body's own mesh as it is: hiding, locking or marking a large mesh
 // does not build it again (none of them is read while the mesh is built).
 const PLACEMENT_FIELDS = new Set(["id", "name", "color", "gridfinityLabelColor", "paint", "x", "z", "elevation", "rotation", "rotationX", "rotationZ",
   "breakawayBase", "stencilBridge", "supportRibFor", "moldOf", "locked", "shapeLocked", "hidden", "transparent", "multicolor", "listFolder"]);
 const MAX_UNPLACED_MESHES = 24;
 const MAX_UNPLACED_MESH_VERTICES = 1_500_000;
-const unplacedMeshCache: Array<{ shape: WorkplaneShape; mesh: MeshData; fontRevision: number }> = [];
+const unplacedMeshCache: Array<{ shape: WorkplaneShape; mesh: MeshData; fontState: string }> = [];
 
 /** Putting a group in a folder of the object list writes the name into its parts too, which leaves the body as it is. */
 function sameApartFromListFolder(a: readonly WorkplaneShape[] | undefined, b: readonly WorkplaneShape[] | undefined): boolean {
@@ -1107,11 +1113,22 @@ function lettered(shape: WorkplaneShape) {
   return shape.kind === "gridfinity" && gridfinityLabelTextGiven(shape);
 }
 
+/**
+ * What a body's mesh was built from besides its fields. A bin with letters: the revision of its font's letters.
+ * A text (Antigravity round 31; before, it was built again at every move): any font change - its own font, a back
+ * text's, the Japanese face arriving all count in fontChangeCount - and whether the kernel was there, as a filled
+ * or joined text draws plain letters until it is (textDisplayGeometry).
+ */
+function unplacedFontState(shape: WorkplaneShape) {
+  if (shape.kind === "text") return `${fontChangeCount()}:${loadedManifoldRuntime() ? 1 : 0}`;
+  return lettered(shape) ? String(customFontRevision(shape.gridfinityLabelFont)) : "";
+}
+
 function cachedUnplacedMesh(shape: WorkplaneShape) {
-  if (shape.kind === "text") return null;
-  // A bin with letters is only kept once the fonts are there (rememberUnplacedMesh), with the revision of its font's letters.
-  const letters = lettered(shape);
-  const index = unplacedMeshCache.findIndex((entry) => sameShapeApartFromPlacement(entry.shape, shape) && (!letters || entry.fontRevision === customFontRevision(shape.gridfinityLabelFont)));
+  // A text, or a bin with letters, is only kept once the fonts are there (rememberUnplacedMesh), with the state of its letters.
+  if (shape.kind === "text" && !textFontsLoaded()) return null;
+  const fontState = unplacedFontState(shape);
+  const index = unplacedMeshCache.findIndex((entry) => entry.fontState === fontState && sameShapeApartFromPlacement(entry.shape, shape));
   if (index < 0) return null;
   const [entry] = unplacedMeshCache.splice(index, 1);
   unplacedMeshCache.push(entry);
@@ -1121,8 +1138,11 @@ function cachedUnplacedMesh(shape: WorkplaneShape) {
 function rememberUnplacedMesh(shape: WorkplaneShape, mesh: MeshData) {
   // A building part built before the kernel arrived is its pieces as they are, not yet one body: built again then.
   if (shape.kind === "archPart" && !loadedManifoldRuntime()) return;
-  if (shape.kind === "text" || (lettered(shape) && !textFontsLoaded()) || mesh.vertices.length > MAX_UNPLACED_MESH_VERTICES) return;
-  unplacedMeshCache.push({ shape: { ...shape }, mesh: { name: mesh.name, vertices: mesh.vertices, faces: mesh.faces.map(([a, b, c]) => [a, b, c]) }, fontRevision: customFontRevision(shape.gridfinityLabelFont) });
+  // So are a Skadis part, a Gridfinity bin and a box with a frame: before the kernel they are a plain stand-in (no slots,
+  // shelves, dividers or round ends), which every later reader of the mesh would have kept (Antigravity round 33).
+  if ((shape.kind === "skadis" || shape.kind === "gridfinity" || shape.kind === "box" || shape.kind === "roundedBox") && !loadedManifoldRuntime()) return;
+  if (((shape.kind === "text" || lettered(shape)) && !textFontsLoaded()) || mesh.vertices.length > MAX_UNPLACED_MESH_VERTICES) return;
+  unplacedMeshCache.push({ shape: { ...shape }, mesh: { name: mesh.name, vertices: mesh.vertices, faces: mesh.faces.map(([a, b, c]) => [a, b, c]) }, fontState: unplacedFontState(shape) });
   let vertexCount = unplacedMeshCache.reduce((sum, entry) => sum + entry.mesh.vertices.length, 0);
   while (unplacedMeshCache.length > MAX_UNPLACED_MESHES || vertexCount > MAX_UNPLACED_MESH_VERTICES) {
     vertexCount -= unplacedMeshCache.shift()!.mesh.vertices.length;
@@ -1289,8 +1309,13 @@ type ImportedTurnedBox = {
   box: Cuboid;
 };
 
-/** The last such box of every imported mesh: a body that is only moved, lifted or recoloured keeps it. */
-const importedTurnedBoxes = new WeakMap<object, ImportedTurnedBox>();
+/**
+ * The last such boxes of every imported mesh, newest last: a body that is only moved, lifted or recoloured keeps
+ * its box. A list, as copies of one import share its mesh: a left and a mirrored right part, or four parts turned
+ * round a circle, took each other's single box and measured every corner again at each look (Antigravity round 31).
+ */
+const importedTurnedBoxes = new WeakMap<object, ImportedTurnedBox[]>();
+const MAX_TURNED_BOXES_PER_MESH = 16;
 
 /**
  * The box round an import's corners before the body's place is added to them (forEachImportedMeshWorldPoint without
@@ -1312,13 +1337,21 @@ function importedMeshTurnedBox(shape: WorkplaneShape): Cuboid | null {
   const mirrorX = mirrorSign(shape.mirrorX);
   const mirrorY = mirrorSign(shape.mirrorY);
   const mirrorZ = mirrorSign(shape.mirrorZ);
-  const kept = importedTurnedBoxes.get(mesh);
-  if (
-    kept && kept.width === width && kept.depth === depth && kept.height === height
-    && kept.rotationX === rotationX && kept.yaw === yaw && kept.rotationZ === rotationZ
-    && kept.mirrorX === mirrorX && kept.mirrorY === mirrorY && kept.mirrorZ === mirrorZ
-  ) {
-    return kept.box;
+  let keptList = importedTurnedBoxes.get(mesh);
+  if (!keptList) {
+    keptList = [];
+    importedTurnedBoxes.set(mesh, keptList);
+  }
+  for (let index = keptList.length - 1; index >= 0; index -= 1) {
+    const kept = keptList[index];
+    if (
+      kept.width === width && kept.depth === depth && kept.height === height
+      && kept.rotationX === rotationX && kept.yaw === yaw && kept.rotationZ === rotationZ
+      && kept.mirrorX === mirrorX && kept.mirrorY === mirrorY && kept.mirrorZ === mirrorZ
+    ) {
+      if (index !== keptList.length - 1) keptList.push(...keptList.splice(index, 1));
+      return kept.box;
+    }
   }
   const positions = mesh.positions;
   const baseWidth = Math.max(0.001, mesh.baseWidth);
@@ -1347,7 +1380,8 @@ function importedMeshTurnedBox(shape: WorkplaneShape): Cuboid | null {
     maxZ = Math.max(maxZ, vertex.z);
   }
   const box = { minX, maxX, minY, maxY, minZ, maxZ };
-  importedTurnedBoxes.set(mesh, { width, depth, height, rotationX, yaw, rotationZ, mirrorX, mirrorY, mirrorZ, box });
+  keptList.push({ width, depth, height, rotationX, yaw, rotationZ, mirrorX, mirrorY, mirrorZ, box });
+  if (keptList.length > MAX_TURNED_BOXES_PER_MESH) keptList.shift();
   return box;
 }
 

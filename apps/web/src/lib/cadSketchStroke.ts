@@ -40,7 +40,7 @@ function hasSpikeCorner(path: OrderedCadSketchPath): boolean {
  * the kernel cannot move it. An outline with a neck thinner than twice the way in comes back as several wires, one for each
  * piece the neck parts: a prism each, together. Moved out, a slot that closes leaves a wire around what it shut in: a hole.
  */
-function filledLoop(cad: OcctKernel, path: OrderedCadSketchPath, delta: number, join: number, height: number): ShapeHandle | null {
+function filledLoop(cad: OcctKernel, path: OrderedCadSketchPath, delta: number, join: number, height: number): ShapeHandle | null | "closed" {
   const owned: ShapeHandle[] = [];
   const keep = (handle: ShapeHandle) => {
     owned.push(handle);
@@ -52,7 +52,8 @@ function filledLoop(cad: OcctKernel, path: OrderedCadSketchPath, delta: number, 
     if (delta === 0) return cad.extrude(base, 0, height, 0);
     const offset = keep(cad.offsetWire2D(wire, delta, join));
     const pieces = cad.isWire(offset) ? [offset] : cad.getSubShapes(offset, "wire").map(keep);
-    if (pieces.length === 0) return null;
+    // Moved in so far that nothing is left: the kernel gives an empty compound. The caller decides what that means.
+    if (pieces.length === 0) return delta < 0 ? "closed" : null;
     let faces = pieces.map((piece) => keep(cad.makeFace(piece)));
     // A long outline that runs close past itself, as a traced QR code does, can come out crossing itself: the fuse then drops
     // the piece without a word and the rest is still a valid solid (#1195). The polygon stroke does it then.
@@ -83,11 +84,15 @@ function filledLoop(cad: OcctKernel, path: OrderedCadSketchPath, delta: number, 
 
 /** The material of one region - its outline and the holes in it - moved out by `delta` (the holes shrink then). */
 function regionPrism(cad: OcctKernel, region: ReturnType<typeof cadSketchRegions>[number], delta: number, join: number, height: number): ShapeHandle | null {
-  let solid = filledLoop(cad, region.outer, delta, join, height);
-  if (!solid) return null;
+  const filled = filledLoop(cad, region.outer, delta, join, height);
+  if (!filled || filled === "closed") return null;
+  let solid = filled;
   for (const hole of region.holes) {
     const hollow = filledLoop(cad, hole, -delta, join, height + 2);
-    if (!hollow) return null;
+    // A hole the widening has closed leaves nothing to cut, as in the widened text (cadProfileSolid.ts); before, the whole
+    // exact body was given up for the polygon stroke (Antigravity round 32). An outline that vanishes stays a failure.
+    if (hollow === "closed" && delta > 0) continue;
+    if (!hollow || hollow === "closed") return null;
     solid = cad.cut(solid, cad.translate(hollow, 0, -1, 0));
   }
   return solid;

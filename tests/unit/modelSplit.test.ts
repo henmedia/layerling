@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { SPLIT_AXIS_DISPLAY_ORDER, modelSplitPlane, splitAxisFromLabel, splitAxisLabel, splitPlaneIntersectsPoints, snapSplitPositionToVertices, splitOrientationForNormal, splitPositionAlongWorkplane, splitPositionFromShown, splitRotationAxes, splitShapeFromWorldPositions, splitShownDistance, splitShownPosition } from "@/lib/modelSplit";
+import { SPLIT_AXIS_DISPLAY_ORDER, modelSplitPlane, nudgeSplitPosition, splitArrowDirection, splitAxisFromLabel, splitAxisLabel, splitPlaneIntersectsPoints, snapSplitPositionToVertices, splitOrientationForNormal, splitPositionAlongWorkplane, splitPositionFromShown, splitRotationAxes, splitShapeFromWorldPositions, splitShownDistance, splitShownPosition, swapSplitPlane, swapSplitRotation } from "@/lib/modelSplit";
+import { keyboardNudgeCoarseFactor, keyboardNudgeStep } from "@/lib/workplaneSettings";
 import type { WorkplaneShape } from "@/types/layerling";
 
 const source: WorkplaneShape = {
@@ -224,5 +225,80 @@ describe("model split helpers", () => {
     for (const axis of ["x", "y", "z"] as const) {
       expect(splitShownDistance(axis, 3, 7.5)).toBe(splitShownPosition(axis, 7.5) - splitShownPosition(axis, 3));
     }
+  });
+
+  it("nudges the split plane by arrow-key steps across X, Y, Z, inch grids and clamps to bounds (Discussion #2547)", () => {
+    expect(["ArrowLeft", "ArrowDown", "ArrowRight", "ArrowUp", "Enter", "a"].map(splitArrowDirection)).toEqual([-1, -1, 1, 1, 0, 0]);
+
+    // X and Z (internal y): positive shown delta increases internal position; clamps at ends without wrap.
+    expect(nudgeSplitPosition("x", 0, -10, 10, 1)).toBe(1);
+    expect(nudgeSplitPosition("x", 0, -10, 10, -1)).toBe(-1);
+    expect(nudgeSplitPosition("x", 9.5, -10, 10, 1)).toBe(10);
+    expect(nudgeSplitPosition("x", 10, -10, 10, 1)).toBe(10);
+    expect(nudgeSplitPosition("x", -9.5, -10, 10, -1)).toBe(-10);
+    expect(nudgeSplitPosition("y", 10, 0, 20, 5)).toBe(15);
+    expect(nudgeSplitPosition("y", 2, 0, 20, -5)).toBe(0);
+
+    // Y (internal z): shown position is negated, so ArrowRight (+shown) decreases internal z and clamps cleanly.
+    expect(nudgeSplitPosition("z", 0, -10, 10, 1)).toBe(-1);
+    expect(splitShownPosition("z", nudgeSplitPosition("z", 0, -10, 10, 1))).toBe(1);
+    expect(nudgeSplitPosition("z", -9.5, -10, 10, 1)).toBe(-10);
+    expect(nudgeSplitPosition("z", 9.5, -10, 10, -1)).toBe(10);
+
+    // Works with Shift (coarse), Alt (fine) and Imperial snap grids (mm internally).
+    const inchWorkspace = { units: "Imperial", gridMajorInterval: 5 as const };
+    const inchStep = keyboardNudgeStep("1/8 in", false, keyboardNudgeCoarseFactor(inchWorkspace), false);
+    const inchCoarse = keyboardNudgeStep("1/8 in", true, keyboardNudgeCoarseFactor(inchWorkspace), false);
+    const inchFine = keyboardNudgeStep("1/8 in", false, keyboardNudgeCoarseFactor(inchWorkspace), true);
+    expect(nudgeSplitPosition("x", 0, -25.4, 25.4, inchStep)).toBeCloseTo(3.175, 6);
+    expect(nudgeSplitPosition("x", 0, -25.4, 25.4, inchCoarse)).toBeCloseTo(15.875, 6);
+    expect(nudgeSplitPosition("x", 0, -25.4, 25.4, inchFine)).toBeCloseTo(0.635, 6);
+  });
+
+  // Discussion #2560: "Swap sides" flips the normal by 180° in place, keeps rotations in [-180, 180], keeps pickedFace
+  // consistent, and pressing it twice restores the exact original plane.
+  it("swaps split plane sides without moving the plane and restores the original on a second swap", () => {
+    const points: Array<[number, number, number]> = [[-10, 0, -15], [20, 40, 25]];
+    const cases: Array<readonly [axis: "x" | "y" | "z", rotation: readonly [number, number], position: number]> = [
+      ["x", [0, 0], 5],
+      ["y", [0, 0], 15],
+      ["z", [0, 0], 4],
+      ["y", [30, -45], 12],
+      ["x", [-35, 60], -2],
+      ["z", [90, 25], 3],
+      ["y", [-90, -15], 8],
+      ["y", [180, 20], -15],
+    ];
+    for (const [axis, rotation, requestedPosition] of cases) {
+      const before = modelSplitPlane(points, axis, requestedPosition, rotation)!;
+      const pickedFace = { axis, rotation, position: before.position + 3 };
+      const once = swapSplitPlane(points, { axis, rotation, position: before.position, pivot: before.origin, pickedFace })!;
+      expect(once.rotation[0]).toBeGreaterThanOrEqual(-180);
+      expect(once.rotation[0]).toBeLessThanOrEqual(180);
+      expect(once.rotation[1]).toBeGreaterThanOrEqual(-180);
+      expect(once.rotation[1]).toBeLessThanOrEqual(180);
+
+      const flipped = modelSplitPlane(points, axis, once.position, once.rotation)!;
+      for (let i = 0; i < 3; i += 1) {
+        expect(flipped.normal[i]).toBeCloseTo(-before.normal[i], 9);
+        expect(flipped.origin[i]).toBeCloseTo(before.origin[i], 9);
+      }
+      expect(once.pickedFace).toEqual({ axis, rotation: once.rotation, position: -pickedFace.position || 0 });
+
+      const twice = swapSplitPlane(points, { axis, rotation: once.rotation, position: once.position, pivot: once.pivot, pickedFace: once.pickedFace })!;
+      expect(twice.rotation).toEqual(rotation);
+      expect(twice.position).toBeCloseTo(before.position, 9);
+      expect(twice.pickedFace?.rotation).toEqual(rotation);
+      expect(twice.pickedFace?.position).toBeCloseTo(pickedFace.position, 9);
+      const restored = modelSplitPlane(points, axis, twice.position, twice.rotation)!;
+      for (let i = 0; i < 3; i += 1) {
+        expect(restored.normal[i]).toBeCloseTo(before.normal[i], 9);
+        expect(restored.origin[i]).toBeCloseTo(before.origin[i], 9);
+      }
+    }
+    expect(swapSplitRotation([0, 0])).toEqual([180, 0]);
+    expect(swapSplitRotation([180, 0])).toEqual([0, 0]);
+    expect(swapSplitRotation([30, -45])).toEqual([-150, -45]);
+    expect(swapSplitRotation([-150, -45])).toEqual([30, -45]);
   });
 });

@@ -7,7 +7,7 @@ summary: Unde se află proiectele tale, cum le poți salva ca rezervă, ce forma
 
 layerling salvează totul în browserul de pe calculatorul tău. Nu există cont și nu se încarcă nimic pe un server. (Cu o copie găzduită de tine, proiectele pot fi păstrate în schimb într-un dosar partajat pe server; vezi mai jos secțiunea despre dosarul partajat.) Fiecare modificare se salvează singură. Imaginea de previzualizare de pe pagina de start arată vederea pe care ai avut-o ultima dată în față când te-ai întors cu {{ui:editor.homeDashboard}}. Dacă deschizi layerling în același browser după câteva zile, totul este acolo.
 
-Dacă te întorci la pagina de start dintr-un proiect în care nu este nimic, layerling te întreabă dacă să-l păstreze. {{ui:confirm.yes}} sau [[Enter]] îl păstrează, {{ui:confirm.no}} îl elimină, astfel încât proiectele goale să nu se adune. Pentru un proiect dintr-un dosar partajat pe un server, {{ui:confirm.no}} șterge fișierul de pe server, pentru toți cei care îl folosesc.
+Dacă te întorci la pagina de start dintr-un proiect în care nu este nimic, layerling te întreabă dacă să-l păstreze. {{ui:confirm.keep}} sau [[Enter]] îl păstrează, {{ui:confirm.delete}} îl elimină, astfel încât proiectele goale să nu se adune. Pentru un proiect dintr-un dosar partajat pe un server, {{ui:confirm.delete}} șterge fișierul de pe server, pentru toți cei care îl folosesc.
 
 Asta are un dezavantaj: cine șterge datele din browser sau trece pe alt calculator pierde proiectele. **Așadar, salvează lucrările importante ca rezervă într-un fișier.**
 

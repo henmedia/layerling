@@ -42,12 +42,17 @@ function finiteSize(value: unknown, label: string) {
   return value;
 }
 
+/** How far a path point may lie from the origin, as the MCP's other places and sizes (1e6 mm). */
+const MAX_PATH_COORDINATE = 1e6;
+
 /** The path points as given - [x, z] pairs or { x, z } objects - or an error sentence. */
 export function sweepPathFromParams(value: unknown): Array<{ x: number; z: number }> {
   if (!Array.isArray(value) || value.length < 2) throw new Error("path must be a list of at least two points, [x, z] or { x, z }, in mm");
   return value.map((entry) => {
     const point = Array.isArray(entry) ? { x: entry[0], z: entry[1] } : (entry as { x?: unknown; z?: unknown } | null) ?? {};
     if (typeof point.x !== "number" || typeof point.z !== "number" || !Number.isFinite(point.x) || !Number.isFinite(point.z)) throw new Error("every path point needs numbers x and z");
+    // A path out past a kilometre made a body the saved design could not be opened with again (Antigravity round 33).
+    if (Math.abs(point.x) > MAX_PATH_COORDINATE || Math.abs(point.z) > MAX_PATH_COORDINATE) throw new Error(`every path point must lie within ${MAX_PATH_COORDINATE} mm`);
     return { x: point.x, z: point.z };
   });
 }

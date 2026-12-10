@@ -509,6 +509,7 @@ function reconstructMeshSolid(cad: OcctKernel, part: CadModifierMeshPart) {
       const restored = cad.fromBREP(kept.brep);
       if (cad.isSolid(restored) && cadShapeIsValid(cad, restored)) {
         if (kept.report) exactReports.push(kept.report);
+        if (kept.report ? facetedReport(kept.report) : facetedMeshSolid(cad, part, restored)) facetedMeshSolids += 1;
         return restored;
       }
     } catch (error) {
@@ -519,10 +520,11 @@ function reconstructMeshSolid(cad: OcctKernel, part: CadModifierMeshPart) {
   const rebuilt = rebuiltMeshSolid(cad, part);
   const solid = rebuilt.solid;
   if (rebuilt.report) exactReports.push(rebuilt.report);
+  if (rebuilt.report ? facetedReport(rebuilt.report) : facetedMeshSolid(cad, part, solid)) facetedMeshSolids += 1;
   if (key !== null) {
     try {
       meshSolids.set(key, { brep: storedBrep(cad, solid), report: rebuilt.report });
-      while (meshSolids.size > MESH_SOLID_KEPT) meshSolids.delete(meshSolids.keys().next().value as string);
+      while (meshSolids.size > MESH_SOLID_KEPT || (meshSolids.size > 1 && meshSolidChars() > MESH_SOLID_KEPT_CHARS)) meshSolids.delete(meshSolids.keys().next().value as string);
     } catch (error) {
       if (isFatalKernelFault(error)) throw error;
     }
@@ -537,6 +539,14 @@ function reconstructMeshSolid(cad: OcctKernel, part: CadModifierMeshPart) {
  */
 const MESH_SOLID_KEPT = 4;
 const meshSolids = new Map<string, { brep: string; report?: CadModifierExactReport }>();
+/** All kept BREP text together, in characters (two bytes each): four sewn meshes of a large import held hundreds of MB. */
+const MESH_SOLID_KEPT_CHARS = 32_000_000;
+
+function meshSolidChars() {
+  let chars = 0;
+  for (const kept of meshSolids.values()) chars += kept.brep.length;
+  return chars;
+}
 
 /** What identifies a mesh part: its own triangles, however they got there. Null when the part carries no mesh. */
 function meshSolidKey(part: CadModifierMeshPart) {
@@ -565,6 +575,34 @@ const EXACT_REQUEST_BUDGET_MS = 90000;
 /** While a prepare runs: whether it is Make exact, and what its mesh parts were rebuilt from. */
 let exactRequested = false;
 let exactReports: CadModifierExactReport[] = [];
+/**
+ * Mesh parts of this prepare rebuilt from their triangles without an exact report that kept a face per triangle
+ * (facetedMeshSolid): their faces are facets, not the body's faces. An exact part (profile, thread, STEP...) that fell
+ * back to its mesh, or a group whose exact union failed, can land here; picking "a face" on it would take a facet
+ * (Antigravity round 32).
+ */
+let facetedMeshSolids = 0;
+
+/**
+ * Whether a mesh part rebuilt without an exact report kept (nearly) a face per triangle. Coplanar triangles are joined
+ * into whole flat faces on the way (planarMeshFaces, unifySameDomain), so a flat-sided mesh body (a box, a bracket)
+ * has real faces to pick; a curved or free-form one keeps its triangles as faces. Measured on the result, so it holds
+ * for whichever way built it and for a solid restored from the cache.
+ */
+function facetedMeshSolid(cad: OcctKernel, part: CadModifierMeshPart, solid: ShapeHandle) {
+  const triangles = part.indices ? part.indices.length / 3 : 0;
+  if (triangles < FACETED_MIN_TRIANGLES) return false;
+  return faceCount(cad, solid) * 2 > triangles;
+}
+/**
+ * The same judgement from an exact rebuild's own counts, without asking the kernel again: one round hole found in a
+ * freeform mesh made the rebuild "exact" while the rest stayed one face per triangle (Antigravity round 33).
+ */
+function facetedReport(report: CadModifierExactReport) {
+  return report.triangles >= FACETED_MIN_TRIANGLES && report.faces * 2 > report.triangles;
+}
+/** Below this, a mesh is a simple body whose faces are worth picking as they are. */
+const FACETED_MIN_TRIANGLES = 48;
 
 /** The reports of a prepare's mesh parts added up, or undefined when none was rebuilt exactly. */
 function sumExactReports(reports: CadModifierExactReport[]): CadModifierExactReport | undefined {
@@ -712,7 +750,9 @@ function plainMeshSolid(cad: OcctKernel, part: CadModifierMeshPart) {
     }
 
     const faces = cad.getSubShapes(imported, "face");
-    made.push(...faces);
+    // One at a time: a dense mesh's faces past the argument limit threw before any was kept, and none was freed
+    // (Antigravity round 33).
+    for (const face of faces) made.push(face);
     if (faces.length === 0) throw new Error("The selected object has no closed faces");
     for (const tolerance of [1e-5, 1e-4, 1e-3, 1e-2]) {
       try {
@@ -725,7 +765,7 @@ function plainMeshSolid(cad: OcctKernel, part: CadModifierMeshPart) {
         if (cad.isSolid(candidate) && cadShapeIsValid(cad, candidate)) return (result = candidate);
         // A mesh of several loose pieces (a group of holes, two bodies grouped side by side) sews to one
         // shell per piece, which is no single solid; each piece becomes a solid and they are joined (#394).
-        const joined = joinedShellSolids(cad, candidate);
+        const joined = joinedShellSolids(cad, candidate, kept);
         if (joined) return (result = joined);
       } catch (error) {
         if (isFatalKernelFault(error)) throw error;
@@ -742,22 +782,25 @@ function plainMeshSolid(cad: OcctKernel, part: CadModifierMeshPart) {
  * The solids of a sewn mesh that came out as several closed shells, fused into one body. Null when
  * there is only one shell or one of them is not closed - then the mesh really is open.
  */
-function joinedShellSolids(cad: OcctKernel, sewn: ShapeHandle) {
-  const shells = cad.isShell(sewn) ? [sewn] : cad.getSubShapes(sewn, "shell");
+function joinedShellSolids(cad: OcctKernel, sewn: ShapeHandle, keep: (handle: ShapeHandle) => ShapeHandle) {
+  // Every handle made on the way is handed to `keep`, so the caller frees all but the result, also when this gives up
+  // (Antigravity round 33: shells, solids and the fuse steps stayed in the worker's arena).
+  const shells = cad.isShell(sewn) ? [sewn] : cad.getSubShapes(sewn, "shell").map(keep);
   if (shells.length < 2) return null;
   const solids: ShapeHandle[] = [];
   for (const shell of shells) {
-    let solid = cad.makeSolid(shell);
-    if (!(cad.getVolume(solid) > 0)) solid = cad.makeSolid(cad.reverseShape(shell));
+    let solid = keep(cad.makeSolid(shell));
+    if (!(cad.getVolume(solid) > 0)) solid = keep(cad.makeSolid(keep(cad.reverseShape(shell))));
     if (!(cad.getVolume(solid) > 0) || !cadShapeIsValid(cad, solid)) return null;
     solids.push(solid);
   }
   let joined = solids[0];
   for (let index = 1; index < solids.length; index += 1) {
-    joined = cad.fuse(joined, solids[index]);
+    joined = keep(cad.fuse(joined, solids[index]));
   }
-  joined = cad.unifySameDomain(cad.simplify(joined));
-  return cad.getSubShapes(joined, "solid").length > 0 && cadShapeIsValid(cad, joined) ? joined : null;
+  joined = keep(cad.unifySameDomain(keep(cad.simplify(joined))));
+  const pieces = cad.getSubShapes(joined, "solid").map(keep);
+  return pieces.length > 0 && cadShapeIsValid(cad, joined) ? joined : null;
 }
 
 /**
@@ -823,6 +866,9 @@ function combinedScope(cad: OcctKernel, parts: CadModifierMeshPart[], depth: num
 }
 
 function reconstructParts(cad: OcctKernel, parts: CadModifierMeshPart[], guardedFuse = false): ShapeHandle {
+  // Each try counts its own parts: a retry after releaseSession rebuilds them all again (Antigravity round 33).
+  exactReports = [];
+  facetedMeshSolids = 0;
   // A hole on its own, or a group of holes only, is the body to treat itself (#1055): it stays a
   // hole in the scene, and here it is built like a solid.
   const holesOnly = parts.length > 0 && parts.every((part) => part.hole);
@@ -893,7 +939,10 @@ function isDisplayCadEdge(edge: CollectedCadEdgeGeometry) {
 function treatmentDetailFaceAreaLimit(faceAreas: number[]) {
   const finiteAreas = faceAreas.filter((area) => Number.isFinite(area) && area > 1e-8);
   if (finiteAreas.length === 0) return 0;
-  return Math.max(1e-8, Math.max(...finiteAreas) * 0.3);
+  // A loop, not a spread: a body of more than ~125,000 faces overflowed the call stack (Antigravity round 33).
+  let largest = 0;
+  for (const area of finiteAreas) if (area > largest) largest = area;
+  return Math.max(1e-8, largest * 0.3);
 }
 
 function touchesTreatmentDetailFace(edge: CollectedCadEdgeGeometry, areaLimit: number) {
@@ -997,7 +1046,7 @@ function collectEdges(cad: OcctKernel, shape: ShapeHandle, sharpAngle: number, s
         if (isKernelMemoryFault(error)) throw error;
         curveType = "unknown";
       }
-      return { id, points, ...classification, curveType, surfaceTypes, faceAreas };
+      return { id, points, ...classification, faceIds, curveType, surfaceTypes, faceAreas };
     }).filter((edge) => edge.points.length >= 6);
     const edges: CollectedCadEdge[] = collectedEdges.map((edge) => {
       const display = treatmentAreaLimit > 0 ? isModifierDisplayCadEdge(edge, treatmentAreaLimit) : isDisplayCadEdge(edge);
@@ -1343,6 +1392,7 @@ function prepareSession(activeCad: OcctKernel, request: Extract<CadModifierWorke
   releaseSession(activeCad);
   exactRequested = request.exact === true;
   exactReports = [];
+  facetedMeshSolids = 0;
   try {
     baseShape = reconstructPartsWithFallback(activeCad, request.parts);
   } finally {
@@ -1358,12 +1408,17 @@ function prepareSession(activeCad: OcctKernel, request: Extract<CadModifierWorke
   edgeOwners = componentOwners(activeCad, baseShape, edgeHandles, "edge", "A CAD edge could not be mapped to its solid component; restart the edge tool");
   edgeInfos = collected.edges.map((edge) => ({ ...edge, owner: edgeOwners[edge.id] ?? 0 }));
   let faces: CadModifierFaces | undefined;
-  if (request.faces) {
-    faceHandles = activeCad.getSubShapes(baseShape, "face");
-    faceOwners = componentOwners(activeCad, baseShape, faceHandles, "face", "A CAD face could not be mapped to its solid component; restart the tool");
+  if (request.faces || request.faceMesh) {
+    if (request.faces) {
+      faceHandles = activeCad.getSubShapes(baseShape, "face");
+      faceOwners = componentOwners(activeCad, baseShape, faceHandles, "face", "A CAD face could not be mapped to its solid component; restart the tool");
+    }
+    // The edge tool's "pick a face" (no face list asked for) gets no picking mesh when the body is facets: a click
+    // would take one triangle's edges. Delete face (which asks for the list) keeps its mesh as before.
+    const facetsOnly = request.faceMesh && !request.faces && facetedMeshSolids > 0;
     faces = {
-      list: cadFaceList(activeCad, baseShape).map((face) => ({ ...face, owner: faceOwners[face.id] ?? 0 })),
-      ...(request.faceMesh ? { mesh: cadFaceTessellation(activeCad, baseShape, tessellationOptions(cadModifierTessellationDeflection("standard", 1))) } : {}),
+      list: request.faces ? cadFaceList(activeCad, baseShape).map((face) => ({ ...face, owner: faceOwners[face.id] ?? 0 })) : [],
+      ...(facetsOnly ? { meshUnavailable: "faceted" as const } : request.faceMesh ? { mesh: cadFaceTessellation(activeCad, baseShape, tessellationOptions(cadModifierTessellationDeflection("standard", 1))) } : {}),
     };
   }
   return {
@@ -1440,15 +1495,21 @@ async function bearbeiteAnfrage(request: CadModifierWorkerRequest, halter: { cad
       let treatedEdges: ShapeHandle[] | null = null;
       let secondTry = false;
       if (request.kind === "shell") {
-        component = threadShellCore && baseSolids.length === 1
-          ? shellThreadByCore(activeCad, solid, threadShellCore, request.amount, request.shellOpenings ?? "none", request.shellEdges)
-          : (request.shellLoftCavity && baseSolids.length === 1 ? shellLoftByCavity(activeCad, solid, request.shellLoftCavity, request.amount, request.shellOpenings ?? "none") : null)
-            ?? shellSolid(activeCad, solid, request.amount, request.shellOpenings ?? "none", request.shellEdges);
+        // A threaded rod or screw is hollowed through its core, a loft through its own cavity; the floor of its own
+        // hollows them the same way (Antigravity round 34: the plain shell over a thread ran past the time limit).
+        const core = threadShellCore;
+        const loftCavity = request.shellLoftCavity;
+        const ownHollow: ((thickness: number) => ShapeHandle | null) | undefined = baseSolids.length !== 1
+          ? undefined
+          : core
+            ? (thickness) => shellThreadByCore(activeCad, solid, core, thickness, request.shellOpenings ?? "none", request.shellEdges)
+            : loftCavity ? (thickness) => shellLoftByCavity(activeCad, solid, loftCavity, thickness, request.shellOpenings ?? "none") : undefined;
+        component = ownHollow?.(request.amount) ?? shellSolid(activeCad, solid, request.amount, request.shellOpenings ?? "none", request.shellEdges);
         // A floor of its own (#2466) goes in before everything that stands on the floor. A stacking foot or a Gridfinity
         // floor sets the floor itself.
         const floor = request.shellStack || normalizeShellGrid(request.shellGrid) ? null : normalizeShellFloor(request.shellFloor, request.amount, request.shellOpenings ?? "none");
         if (floor !== null) {
-          const floored = shellFloorSolid(activeCad, solid, component, request.amount, floor, request.shellOpenings ?? "none", request.shellEdges);
+          const floored = shellFloorSolid(activeCad, solid, component, request.amount, floor, request.shellOpenings ?? "none", request.shellEdges, ownHollow);
           if (floored !== component) activeCad.release(component);
           component = floored;
         }

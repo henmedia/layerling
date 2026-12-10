@@ -7,7 +7,7 @@ summary: Onde ficam os seus projetos, como fazer backup deles, quais formatos o 
 
 layerling salva tudo no navegador do seu computador. Não há conta e nada é enviado para fora. (Com uma cópia hospedada por você mesmo, os projetos podem ficar em uma pasta compartilhada no servidor; veja a seção sobre a pasta compartilhada mais abaixo.) Cada alteração é salva sozinha. A imagem de pré-visualização na página inicial mostra a última vista que você tinha diante de si quando voltou com {{ui:editor.homeDashboard}}. Se você abrir o layerling no mesmo navegador dias depois, tudo ainda estará lá.
 
-Se você voltar para a página inicial a partir de um projeto sem nada dentro, o layerling pergunta se deve mantê-lo. {{ui:confirm.yes}} ou [[Enter]] o mantém, {{ui:confirm.no}} o remove, para que projetos vazios não se acumulem. Para um projeto em uma pasta compartilhada em um servidor, {{ui:confirm.no}} exclui o arquivo do servidor, para todos que o usam.
+Se você voltar para a página inicial a partir de um projeto sem nada dentro, o layerling pergunta se deve mantê-lo. {{ui:confirm.keep}} ou [[Enter]] o mantém, {{ui:confirm.delete}} o remove, para que projetos vazios não se acumulem. Para um projeto em uma pasta compartilhada em um servidor, {{ui:confirm.delete}} exclui o arquivo do servidor, para todos que o usam.
 
 Isso tem um lado negativo: quem limpa o armazenamento do navegador ou troca para outro computador perde os projetos. **Por isso, faça backup do trabalho importante em um arquivo.**
 

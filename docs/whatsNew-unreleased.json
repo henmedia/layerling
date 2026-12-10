@@ -1,42 +1,19 @@
 [
   {
     "topic": {
-      "en": "Gridfinity",
-      "de": "Gridfinity",
-      "ar": "Gridfinity"
-    },
-    "title": {
-      "en": "Gridfinity: swappable labels",
-      "de": "Gridfinity: austauschbare Etiketten",
-      "ar": "Gridfinity: ملصقات قابلة للتبديل"
-    },
-    "body": {
-      "en": "A bin's label shelves can take a label printed apart: switch on \"Swappable labels\" under the shelves' corner settings. Each shelf with room then has a slot in its top, open at its front edge, with a small lip over each end. Push the label in from the front, its ends under the lips, and it holds by itself.\n\n\"Add labels\" lays one out for each slot in front of the bin, 1 mm thick, with the shelf's text on it as a part of its own, ready for a second colour.",
-      "de": "Die Etikettenleisten eines Behälters können ein getrennt gedrucktes Etikett aufnehmen: unter den Einstellungen für die Ecken der Leisten „Austauschbare Etiketten“ einschalten. Jede Leiste mit genug Platz hat dann oben einen Schlitz, vorne an ihrer Kante offen, mit einer kleinen Lippe über jedem Ende. Von vorne hineingeschoben, mit den Enden unter den Lippen, hält das Etikett von selbst.\n\n„Etiketten anlegen“ legt für jeden Schlitz eines vor den Behälter, 1 mm dick, mit dem Text der Leiste darauf als eigenem Teil, bereit für eine zweite Farbe.",
-      "ar": "يمكن لرفوف الملصقات في العلبة أن تحمل ملصقًا يُطبع على حدة: فعّل «ملصقات قابلة للتبديل» تحت إعدادات زوايا الرفوف. يصبح لكل رف فيه متسع عندها شق في أعلاه، مفتوح من حافته الأمامية، مع شفة صغيرة فوق كل طرف. ادفع الملصق من الأمام، وطرفاه تحت الشفتين، فيثبت من تلقاء نفسه.\n\n«إضافة ملصقات» يضع ملصقًا لكل شق أمام العلبة، بسماكة 1 مم، وعليه نص الرف كجزء مستقل، جاهزًا للون ثانٍ."
-    },
-    "guide": {
-      "section": "gridfinity"
-    }
-  },
-  {
-    "topic": {
       "en": "Fixes",
       "de": "Fehlerbehebungen",
       "ar": "إصلاحات"
     },
     "title": {
-      "en": "Surface texture: Automatic spreads patterns evenly over a ball",
-      "de": "Oberfläche: Automatisch verteilt Muster gleichmäßig auf einer Kugel",
-      "ar": "ملمس السطح: «تلقائي» يوزّع النقوش بالتساوي على الكرة"
+      "en": "Pivot snap on fine meshes 5 times faster, bundles export as drawn",
+      "de": "Drehpunkt-Fangen auf feinen Netzen 5-mal schneller, Bündel exportieren wie gezeichnet",
+      "ar": "التقاط نقطة الدوران على الشبكات الدقيقة أسرع 5 مرات، والحِزم تُصدَّر كما تُرسم"
     },
     "body": {
-      "en": "With \"Laid on\" left at \"Automatic\", honeycomb, bumps, cells, hammered and topographic are now spread evenly over a ball, half sphere, ellipsoid, paraboloid or domed capsule instead of being squeezed into a star at the top. Cylinders, tubes, cups, boxes and directional patterns keep their previous layout.",
-      "de": "Steht „Aufgebracht“ auf „Automatisch“, werden Waben, Noppen, Zellen, Hammerschlag und Topografie auf einer Kugel, Halbkugel, einem Ellipsoid, Paraboloid oder abgerundeten Kapselenden jetzt gleichmäßig verteilt statt oben zusammengedrückt. Zylinder, Rohre, Becher, Quader und gerichtete Muster bleiben wie bisher.",
-      "ar": "عند ترك «طريقة الوضع» على «تلقائي»، أصبحت نقوش خلايا النحل والنتوءات والخلايا والمطروق والطبوغرافي تتوزّع بالتساوي على الكرة ونصف الكرة والإهليلجي والقطع المكافئ والأجسام المقبّبة بدل انضغاطها أعلى الكرة. وتبقى الأسطوانات والأنابيب والأكواب والصناديق والنقوش ذات الاتجاه كما كانت."
-    },
-    "guide": {
-      "section": "surfaceTexture"
+      "en": "Some single steps on large bodies need far less work (not layerling as a whole):\n– Shift-dragging the rotation pivot over a curved mesh of 200,000 triangles: about 5 times faster (under 1 instead of 4.6 seconds for 20 facets, measured).\n– Checking a closed mesh with 120 inner hollows: about 8 times faster (0.46 instead of 3.8 seconds, measured).\n– The first save after a large mesh was kept smaller in an old undo step: about 25 times faster (under 10 instead of 140 ms, measured).\n– Overhang figures with 200 bodies on the plate: about 3 times faster.\n\nA hole inside a bundle no longer cuts the bundle's own parts in STL, 3MF, OBJ, SVG and the 2D drawing. Swap sides keeps the split plane in place after a tilt, a stretched body keeps its links and folder, and vase accessories follow a turned or mirrored vase. SVG files with style classes or clip paths import as they look, and a 3MF or OBJ with an empty marker part still opens. \"One file per plate\" stops on a failed plate instead of saving a partial ZIP. The History view closes every open tool window, and Esc in a toolbar group or the backup note no longer drops the tool behind it.",
+      "de": "Einzelne Arbeitsschritte bei großen Körpern brauchen deutlich weniger Rechenarbeit (nicht layerling insgesamt):\n– Drehpunkt mit Umschalt über ein gekrümmtes Netz mit 200.000 Dreiecken ziehen: etwa 5-mal schneller (unter 1 statt 4,6 Sekunden für 20 Facetten, gemessen).\n– Prüfung eines geschlossenen Netzes mit 120 inneren Hohlräumen: etwa 8-mal schneller (0,46 statt 3,8 Sekunden, gemessen).\n– Erstes Speichern, nachdem ein großes Netz in einem alten Rückgängig-Schritt verkleinert abgelegt wurde: etwa 25-mal schneller (unter 10 statt 140 ms, gemessen).\n– Überhangwerte mit 200 Körpern auf der Platte: etwa 3-mal schneller.\n\nEin Loch in einem Bündel schneidet beim Export in STL, 3MF, OBJ, SVG und der 2D-Zeichnung nicht mehr die eigenen Teile des Bündels. Seiten tauschen lässt die Schnittebene nach dem Kippen an ihrem Platz, ein gestreckter Körper behält Verknüpfungen und Ordner, und Vasen-Zubehör folgt einer gedrehten oder gespiegelten Vase. SVG-Dateien mit Stilklassen oder Schnittpfaden werden so übernommen, wie sie aussehen, und eine 3MF oder OBJ mit leerem Markierungsteil lässt sich trotzdem öffnen. „Eine Datei pro Platte“ bricht bei einer fehlerhaften Platte ab, statt ein unvollständiges ZIP zu speichern. Die Verlaufsansicht schließt alle offenen Werkzeugfenster, und Esc in einer Werkzeuggruppe oder im Sicherungshinweis legt das Werkzeug dahinter nicht mehr ab.",
+      "ar": "بعض الخطوات المنفردة على الأجسام الكبيرة صارت تحتاج إلى عمل أقل بكثير (وليس layerling ككل):\n– سحب نقطة الدوران مع Shift فوق شبكة منحنية من 200,000 مثلث: أسرع بنحو 5 مرات (أقل من ثانية بدلًا من 4.6 ثانية لعشرين وجهًا، مقاسة).\n– فحص شبكة مغلقة فيها 120 تجويفًا داخليًا: أسرع بنحو 8 مرات (0.46 بدلًا من 3.8 ثانية، مقاسة).\n– أول حفظ بعد أن حُفظت شبكة كبيرة مصغّرة في خطوة تراجع قديمة: أسرع بنحو 25 مرة (أقل من 10 بدلًا من 140 ملّي ثانية، مقاسة).\n– قيم البروز مع 200 جسم على اللوح: أسرع بنحو 3 مرات.\n\nلم يعد الثقب داخل الحزمة يقطع أجزاء الحزمة نفسها عند التصدير إلى STL و3MF وOBJ وSVG والرسم ثنائي الأبعاد. يُبقي تبديل الجانبين مستوى القطع في مكانه بعد الإمالة، ويحتفظ الجسم الممدود بروابطه ومجلده، وتتبع ملحقات المزهرية المزهريةَ المدوّرة أو المعكوسة. تُستورد ملفات SVG ذات فئات الأنماط أو مسارات القص كما تبدو، ويُفتح ملف 3MF أو OBJ فيه جزء علامة فارغ. يتوقف «ملف لكل لوح» عند لوح فاشل بدلًا من حفظ ملف ZIP ناقص. يغلق عرض السجل كل نوافذ الأدوات المفتوحة، ولم يعد Esc في مجموعة أدوات أو في ملاحظة النسخ الاحتياطي يُسقط الأداة التي خلفه."
     }
   }
 ]

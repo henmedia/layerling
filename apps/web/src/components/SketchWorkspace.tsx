@@ -48,6 +48,7 @@ import { pickTouchTarget, type TouchCandidate } from "@/lib/sketchTouch";
 import { isSketchPrimitive, sketchPrimitiveGeometry, sketchPrimitiveStartSize, type SketchPrimitive, type SketchPrimitiveOptions } from "@/lib/sketchPrimitives";
 import { groupedContentRanges, meshForShape } from "@/lib/editorMeshCore";
 import { mirrorSign, resizedImportedMeshPositions } from "@/lib/workplaneShapes";
+import { tubeProfilesOf } from "@/lib/tubeProfile";
 import { loadedManifoldRuntime, manifoldRevision, onManifoldReady, requestManifoldRuntime } from "@/lib/manifoldHandle";
 import { meshTopSilhouette, silhouettePath, type SilhouetteLoop } from "@/lib/meshSilhouette";
 import { DEFAULT_SNAP_GRID, DEFAULT_WORKPLANE_WORKSPACE, keyboardNudgeCoarseFactor, keyboardNudgeStep, normalizeSnapGrid, normalizeWorkspaceSettings, snapGridForShortcut, snapGridOptions, snapGridStep as snapStep, orbitControlsZoomSpeed, zoomDistanceScale, ZOOM_STEP_IN, ZOOM_STEP_OUT } from "@/lib/workplaneSettings";
@@ -320,12 +321,19 @@ function sketchSelectionBounds(selected: SketchSelection, profile: SketchProfile
   imageIds.forEach((id) => {
     const image = images.find((entry) => entry.id === id);
     if (!image) return;
-    extent.push({ x: image.x - image.width / 2, z: image.z - image.depth / 2 }, { x: image.x + image.width / 2, z: image.z + image.depth / 2 });
+    // Its turned corners (round 35, 29.3): the box of the unturned picture cut off the corners of one turned by 45 degrees.
+    extent.push(...imageCorners(image));
   });
   if (extent.length === 0) return null;
-  const xs = extent.map((point) => point.x);
-  const zs = extent.map((point) => point.z);
-  return { minX: Math.min(...xs), maxX: Math.max(...xs), minZ: Math.min(...zs), maxZ: Math.max(...zs) };
+  // A loop, not Math.min(...list): selecting a large imported outline gives more samples than a call takes (round 31).
+  const bounds = { minX: Infinity, maxX: -Infinity, minZ: Infinity, maxZ: -Infinity };
+  extent.forEach((point) => {
+    if (point.x < bounds.minX) bounds.minX = point.x;
+    if (point.x > bounds.maxX) bounds.maxX = point.x;
+    if (point.z < bounds.minZ) bounds.minZ = point.z;
+    if (point.z > bounds.maxZ) bounds.maxZ = point.z;
+  });
+  return bounds;
 }
 
 /** Am rechten Rand angedockt wie die Einstellungen im 3D-Editor; weggezogen schweben sie. */
@@ -468,7 +476,10 @@ export function referenceShapeTurn(shape: Pick<WorkplaneShape, "rotation">) {
 }
 
 function isRoundReference(shape: WorkplaneShape) {
-  return ["cylinder", "sphere", "cone", "torus", "tube", "ring", "halfSphere"].includes(shape.kind);
+  // A straight tube or ring with a square, hexagonal or octagonal outside (#2556) is not round: its outline comes from its mesh,
+  // with its corners to snap to (Antigravity, round 34).
+  if (shape.kind === "tube" || shape.kind === "ring") return tubeProfilesOf(shape).profile === "round";
+  return ["cylinder", "sphere", "cone", "torus", "halfSphere"].includes(shape.kind);
 }
 
 /** The middle, the four corners and the middles of the four sides of a rectangular body shown underneath (#624). */
@@ -698,14 +709,31 @@ function groupMeshFootprint(shape: WorkplaneShape, mesh: ReturnType<typeof meshF
   }
   // A twisted or sloped group's mesh is cut into bands anew: its vertices are no longer the parts' in a row.
   if (!ranges.length || ranges[ranges.length - 1].end !== mesh.vertices.length) return null;
-  for (const { child, start, end } of ranges) {
+  // Each face goes to the part whose range holds its first corner, in one pass over the faces: going over all of them once per
+  // part took a group of 200 parts a third of a second (Antigravity, round 34). Ranges out of order or overlapping are asked
+  // part by part, as before.
+  const inOrder = ranges.every((range, index) => range.start <= range.end && (index === 0 || ranges[index - 1].end <= range.start));
+  const facesOfPart: number[][][] = ranges.map(() => []);
+  if (inOrder) {
+    for (const face of mesh.faces) {
+      const first = face[0];
+      let low = 0;
+      let high = ranges.length - 1;
+      while (low < high) {
+        const middle = (low + high + 1) >> 1;
+        if (ranges[middle].start <= first) low = middle;
+        else high = middle - 1;
+      }
+      if (first >= ranges[low].start && first < ranges[low].end) facesOfPart[low].push(face);
+    }
+  }
+  for (const [partIndex, { child, start, end }] of ranges.entries()) {
     const positions: number[] = [];
     let faces = 0;
-    mesh.faces.forEach((face) => {
-      if (face[0] >= start && face[0] < end) {
-        face.forEach((index) => positions.push(...mesh.vertices[index]));
-        faces += 1;
-      }
+    const partFaces = inOrder ? facesOfPart[partIndex] : mesh.faces.filter((face) => face[0] >= start && face[0] < end);
+    partFaces.forEach((face) => {
+      face.forEach((index) => positions.push(...mesh.vertices[index]));
+      faces += 1;
     });
     // A part with more triangles than an outline is worked out from shows as its own box, the others keep their outline.
     const part = faces > REFERENCE_OUTLINE_TRIANGLE_LIMIT
@@ -757,22 +785,23 @@ export function footprintOfPositions(
   const bottomTolerance = Math.max(0.025, height * 0.003);
   const points: Array<{ x: number; z: number }> = [];
   const triangles: number[][] = [];
-  const allProjected: Array<{ x: number; z: number }> = [];
+  const bottom = minY + bottomTolerance;
 
-  for (let index = 0; index + 8 < positions.length; index += 9) {
-    const ys = [positions[index + 1], positions[index + 4], positions[index + 7]];
-    const projected = [
-      project(positions[index], positions[index + 2]),
-      project(positions[index + 3], positions[index + 5]),
-      project(positions[index + 6], positions[index + 8]),
-    ];
-    allProjected.push(...projected);
-    if (!ys.every((value) => value <= minY + bottomTolerance) || triangleArea2d(projected[0], projected[1], projected[2]) <= tolerance) {
-      continue;
+  // Only the bottom triangles are projected here: the other corners are needed only when there is no flat bottom (below), and
+  // projecting all of a large mesh's corners first took most of the time (Antigravity, round 34).
+  if (!asSeen) {
+    for (let index = 0; index + 8 < positions.length; index += 9) {
+      if (!(positions[index + 1] <= bottom && positions[index + 4] <= bottom && positions[index + 7] <= bottom)) continue;
+      const projected = [
+        project(positions[index], positions[index + 2]),
+        project(positions[index + 3], positions[index + 5]),
+        project(positions[index + 6], positions[index + 8]),
+      ];
+      if (triangleArea2d(projected[0], projected[1], projected[2]) <= tolerance) continue;
+      const offset = points.length;
+      points.push(...projected);
+      triangles.push([offset, offset + 1, offset + 2]);
     }
-    const offset = points.length;
-    points.push(...projected);
-    triangles.push([offset, offset + 1, offset + 2]);
   }
 
   if (triangles.length > 0 && !asSeen) {
@@ -780,6 +809,15 @@ export function footprintOfPositions(
       fillD: triangles.length <= 5000 ? triangles.map((triangle) => trianglePath(triangle.map((index) => points[index]))).join(" ") : null,
       outlineD: boundaryPath(points, triangles, tolerance),
     };
+  }
+
+  const allProjected: Array<{ x: number; z: number }> = [];
+  for (let index = 0; index + 8 < positions.length; index += 9) {
+    allProjected.push(
+      project(positions[index], positions[index + 2]),
+      project(positions[index + 3], positions[index + 5]),
+      project(positions[index + 6], positions[index + 8]),
+    );
   }
 
   // No face lies on the plane: the body as it is seen from the plane. The triangles turned towards it cover that outline once,
@@ -1254,6 +1292,12 @@ export function SketchWorkspace({
       // The interactive help takes the keys while it is open (Antigravity, round 28).
       if (document.body.classList.contains("help-mode")) return;
       if (editorKeysHeld()) return;
+      // A field being typed in takes its own Enter and Escape (round 35, 29.1): Enter takes the number typed, it does not
+      // close the lasso half drawn. Escape stays with the field too, and the editor is kept from putting the tool down.
+      if (typingInField(event.target)) {
+        if (event.key === "Escape") markEscapeHandled(event);
+        return;
+      }
       // Cut away and the magnetic lasso: Enter closes the line laid, Escape throws it away before it leaves Trace.
       if (event.key === "Enter" && traceDraftLength >= 3) {
         event.preventDefault();
@@ -1370,27 +1414,25 @@ export function SketchWorkspace({
   useEffect(() => {
     setCornerDialog(null);
   }, [selectedPoint?.id, setCornerDialog]);
-  // Fresh each time the dialog opens or changes tool, whether from the bar at the point or from the toolbar.
+  // Fresh each time the dialog opens or changes tool, whether from the bar at the point or from the toolbar - and when
+  // the units change: a typed "4" meant 4 mm, and Enter after switching to inches applied 101.6 mm (Antigravity round 33).
   useLayoutEffect(() => {
     setCornerDraft(null);
-  }, [activeCornerDialog]);
+  }, [activeCornerDialog, workspace.units]);
 
   // One corner, or several selected ones that get the same radius or distance at once (#269).
   const selectedCornerIds = sketchSelectedPointIds(selected);
   // Points and lines selected together (a frame, a click inside a shape): one bar for both kinds of tool (#283).
-  const selectedLines = sketchSelectedSegmentIds(selected)
-    .map((id) => displayProfile.segments.find((segment) => segment.id === id))
-    .filter((segment): segment is SketchSegment => Boolean(segment));
-  const canCurveLines = selectedLines.some((segment) => !isSegmentCurved(displayProfile, segment));
-  const canStraightenLines = selectedLines.some((segment) => isSegmentCurved(displayProfile, segment) || (segment.kind ?? "line") !== "line");
-  const manyCorners = selected?.kind === "multiple" && selectedCornerIds.some((id) => canApplySketchCornerTreatment(displayProfile, id));
+  // What the selection allows, worked out once per sketch and selection and not on every hover, pan or drag frame,
+  // with the points and lines looked up by id: a frame round a traced outline of 3,000 points took 352 ms a render
+  // that way, 1.9 ms now (Antigravity, round 32, measured in Node).
+  const hasCurveThroughPoints = Boolean(onCurveThroughPoints);
+  const hasSetPointsMode = Boolean(onSetPointsMode);
+  const { selectedLines, canCurveLines, canStraightenLines, manyCorners, canCurveThroughPoints, multiSplitPointIds, canSplitPoints } = useMemo(
+    () => sketchSelectionAbilities(displayProfile, selected, hasCurveThroughPoints, hasSetPointsMode),
+    [displayProfile, selected, hasCurveThroughPoints, hasSetPointsMode],
+  );
   const manyLines = selected?.kind === "multiple" && selectedLines.length > 0 && Boolean(onCurveSegments && onStraightenSegments);
-  const canCurveThroughPoints = selected?.kind === "multiple" && Boolean(onCurveThroughPoints) && selectedCornerIds.length >= 3 && curveStretches(displayProfile, selectedCornerIds).length > 0;
-  const multiSplitPointIds = selected?.kind === "multiple" && !selected.imageIds?.length ? sketchSelectionMovePointIds(displayProfile, selected) : [];
-  const canSplitPoints = selected?.kind === "multiple" && Boolean(onSetPointsMode) && multiSplitPointIds.some((id) => {
-    const point = displayProfile.points.find((entry) => entry.id === id);
-    return Boolean(point && canSplitSketchPoint(point));
-  });
   const handleApplyCorner = () => {
     if (selectedCornerIds.length === 0 || !activeCornerDialog) return;
     const val = cornerDraft === null ? readSketchCornerSize(activeCornerDialog) : parseLengthMm(cornerDraft);
@@ -2795,11 +2837,22 @@ export function SketchWorkspace({
   // An imported mesh's outline from above needs the kernel: drawn again when it has loaded.
   const [kernelRevision, setKernelRevision] = useState(() => manifoldRevision());
   useEffect(() => onManifoldReady(() => setKernelRevision(manifoldRevision())), []);
-  const referenceFootprints = useMemo(
-    () => new Map(referenceShapes.map((shape) => [shape.id, importedMeshFootprint(shape) ?? shapeMeshFootprint(shape)])),
+  // Worked out when a body is first drawn, not for all of them on opening the sketch: hidden bodies and the ones shown by their
+  // section are never drawn from it, and a large hidden mesh held the sketch up (Antigravity, round 34).
+  const referenceFootprints = useMemo(() => {
+    const found = new Map<string, SketchReferenceFootprint | null>();
+    const byId = new Map(referenceShapes.map((shape) => [shape.id, shape]));
+    return {
+      get(id: string) {
+        if (found.has(id)) return found.get(id) ?? null;
+        const shape = byId.get(id);
+        const footprint = shape ? importedMeshFootprint(shape) ?? shapeMeshFootprint(shape) : null;
+        found.set(id, footprint);
+        return footprint;
+      },
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps -- kernelRevision only asks for the outlines again
-    [referenceShapes, kernelRevision],
-  );
+  }, [referenceShapes, kernelRevision]);
   // The corners of the bodies shown underneath, in sketch coordinates: where a point snaps to them.
   const referenceSnapPoints = useMemo(() => {
     const points: Array<{ x: number; z: number }> = [];
@@ -2808,7 +2861,8 @@ export function SketchWorkspace({
     referenceShapes.filter((shape) => !shape.hidden).forEach((shape) => {
       const slice = referenceSlices?.[shape.id];
       if (slice) {
-        points.push(...svgPathPoints(slice));
+        // A loop, not a spread: a section through a large mesh gives more points than a call takes (Antigravity, round 32).
+        for (const point of svgPathPoints(slice)) points.push(point);
         return;
       }
       const footprint = referenceFootprints.get(shape.id);
@@ -2821,7 +2875,7 @@ export function SketchWorkspace({
         : isRoundReference(shape)
           ? [{ x: shape.x, z: shape.z }, { x: shape.x - halfWidth, z: shape.z }, { x: shape.x + halfWidth, z: shape.z }, { x: shape.x, z: shape.z - halfDepth }, { x: shape.x, z: shape.z + halfDepth }]
           : rectangleReferencePoints(shape.x, shape.z, halfWidth, halfDepth);
-      points.push(...local.map(turn));
+      for (const point of local) points.push(turn(point));
     });
     // Rounded, so a corner at 0 is 0 and not 7e-15.
     return points.map((point) => ({ x: Number(point.x.toFixed(4)) || 0, z: Number(point.z.toFixed(4)) || 0 }));
@@ -3355,7 +3409,6 @@ export function SketchWorkspace({
           ) : null}
           <g className="sketch-reference-shapes" pointerEvents="none">
             {referenceShapes.filter((shape) => !partsHidden && !shape.hidden).map((shape) => {
-              const footprint = referenceFootprints.get(shape.id);
               const slice = referenceSlices?.[shape.id];
               if (slice) {
                 return (
@@ -3365,6 +3418,7 @@ export function SketchWorkspace({
                   </g>
                 );
               }
+              const footprint = referenceFootprints.get(shape.id);
               // A reference image of the 3D editor (#680, #2085) shows its picture, to draw over.
               const imageTransform = sketchReferenceImageTransform(shape, footprint);
               if (imageTransform !== null && shape.imagePlate?.dataUrl) {
@@ -4611,7 +4665,7 @@ function SketchImageInspector({
           <SketchImageRange label={t("sketch.imageHeight")} value={image.depth} min={0.5} max={sizeLimits.slider} typedMax={sizeLimits.typed} accuracy={accuracy} disabled={image.locked} onChange={updateDepth} />
           <SketchImageRange label={t("sketch.imageOpacity")} value={(image.opacity ?? 0.55) * 100} min={5} max={100} accuracy={1} suffix="%" disabled={image.locked} onChange={(opacity) => onUpdate({ opacity: opacity / 100 }, t("sketch.imageOpacityUpdated"))} />
           <SketchImagePositionField label={t("sketch.imagePositionX")} value={image.x} accuracy={accuracy} disabled={image.locked} onChange={(x) => onUpdate({ x }, t("sketch.imageMoved"))} />
-          <SketchImagePositionField label={t("sketch.imagePositionY")} value={image.z} accuracy={accuracy} disabled={image.locked} onChange={(z) => onUpdate({ z }, t("sketch.imageMoved"))} />
+          <SketchImagePositionField label={t("sketch.imagePositionY")} value={displayY(image.z)} accuracy={accuracy} disabled={image.locked} onChange={(y) => onUpdate({ z: insideZ(y) }, t("sketch.imageMoved"))} />
           <button className={`sketch-image-aspect-toggle ${image.lockAspect !== false ? "active" : ""}`} type="button" disabled={image.locked} onClick={() => onUpdate({ lockAspect: image.lockAspect === false }, t("sketch.imageAspectUpdated"))}>
             {image.lockAspect !== false ? <Link size={17} /> : <Link2Off size={17} />}
             <span>{image.lockAspect !== false ? t("sketch.aspectLocked") : t("sketch.aspectUnlocked")}</span>
@@ -4987,7 +5041,13 @@ export function SketchImageRange({
   const formatValue = isLength ? formatDimension : whole ? formatWholeNumber : formatPlainNumber;
   const [draft, setDraft] = useState(formatValue(shownValue, accuracy));
   useEffect(() => setDraft(formatValue(shownValue, accuracy)), [accuracy, shownValue, formatValue]);
+  // Escape throws the typed text away: the blur that follows must not take it after all (round 35, 29.2).
+  const cancelledRef = useRef(false);
   const commit = () => {
+    if (cancelledRef.current) {
+      cancelledRef.current = false;
+      return;
+    }
     const parsed = isLength ? parseLengthMm(draft) : parseMeasurementInput(draft);
     const value = clamp(Number.isFinite(parsed) ? parsed : shownValue, min, Math.max(max, typedMax));
     const next = whole ? Math.round(value) : value;
@@ -5010,7 +5070,17 @@ export function SketchImageRange({
           disabled={disabled}
           onChange={(event) => setDraft(event.currentTarget.value)}
           onBlur={commit}
-          onKeyDown={(event) => { if (event.key === "Enter") event.currentTarget.blur(); }}
+          onKeyDown={(event) => {
+            if (event.key === "Enter") event.currentTarget.blur();
+            else if (event.key === "Escape") {
+              event.preventDefault();
+              event.stopPropagation();
+              markEscapeHandled(event.nativeEvent);
+              cancelledRef.current = true;
+              setDraft(formatValue(shownValue, accuracy));
+              event.currentTarget.blur();
+            }
+          }}
         />
         <span>{isLength ? currentLengthUnitLabel() : suffix}</span>
       </div>
@@ -5039,7 +5109,13 @@ function SketchImagePositionField({
   const formatted = formatDimension(value, accuracy);
   const [draft, setDraft] = useState(formatted);
   useEffect(() => setDraft(formatted), [formatted]);
+  // Escape throws the typed text away: the blur that follows must not take it after all (round 35, 29.2).
+  const cancelledRef = useRef(false);
   const commit = () => {
+    if (cancelledRef.current) {
+      cancelledRef.current = false;
+      return;
+    }
     const parsed = parseLengthMm(draft);
     const next = Number.isFinite(parsed) ? parsed : value;
     onChange(next);
@@ -5057,8 +5133,75 @@ function SketchImagePositionField({
         disabled={disabled}
         onChange={(event) => setDraft(event.currentTarget.value)}
         onBlur={commit}
-        onKeyDown={(event) => { if (event.key === "Enter") event.currentTarget.blur(); }}
+        onKeyDown={(event) => {
+          if (event.key === "Enter") event.currentTarget.blur();
+          else if (event.key === "Escape") {
+            event.preventDefault();
+            event.stopPropagation();
+            markEscapeHandled(event.nativeEvent);
+            cancelledRef.current = true;
+            setDraft(formatted);
+            event.currentTarget.blur();
+          }
+        }}
       />
     </label>
   );
+}
+
+/** Whether a key goes to a field the user types in (text, number, a list), which then handles Enter and Escape itself. */
+function typingInField(target: EventTarget | null) {
+  if (!(target instanceof HTMLElement)) return false;
+  if (target.isContentEditable || target instanceof HTMLTextAreaElement || target instanceof HTMLSelectElement) return true;
+  return target instanceof HTMLInputElement && !["checkbox", "radio", "range", "button", "submit", "reset", "color", "file"].includes(target.type);
+}
+
+/**
+ * What the sketch's selection bar may offer, as the bar read it before (Antigravity, round 32): the same helpers,
+ * each given only the points and lines it looks at, found through maps instead of a search of the whole sketch per
+ * selected point or line. The first point or line of an id wins, as `find` did.
+ */
+export function sketchSelectionAbilities(profile: SketchProfile, selected: SketchSelection, curveThroughPoints: boolean, setPointsMode: boolean) {
+  const pointById = new Map<string, SketchPoint>();
+  for (const point of profile.points) if (!pointById.has(point.id)) pointById.set(point.id, point);
+  const segmentById = new Map<string, SketchSegment>();
+  const segmentsAtPoint = new Map<string, SketchSegment[]>();
+  for (const segment of profile.segments) {
+    if (!segmentById.has(segment.id)) segmentById.set(segment.id, segment);
+    for (const id of segment.startId === segment.endId ? [segment.startId] : [segment.startId, segment.endId]) {
+      const list = segmentsAtPoint.get(id);
+      if (list) list.push(segment);
+      else segmentsAtPoint.set(id, [segment]);
+    }
+  }
+  const pointsOf = (ids: readonly string[]) => {
+    const points: SketchPoint[] = [];
+    for (const id of ids) {
+      const point = pointById.get(id);
+      if (point && !points.includes(point)) points.push(point);
+    }
+    return points;
+  };
+  // The segment's two ends only: all `isSegmentCurved` reads.
+  const curved = (segment: SketchSegment) => isSegmentCurved({ ...profile, points: pointsOf([segment.startId, segment.endId]) }, segment);
+  // The point, its lines and their far ends: all the corner test reads.
+  const cornerAllowed = (id: string) => {
+    const segments = segmentsAtPoint.get(id) ?? [];
+    const ends = segments.flatMap((segment) => [segment.startId, segment.endId]);
+    return canApplySketchCornerTreatment({ ...profile, points: pointsOf([id, ...ends]), segments }, id);
+  };
+  const selectedCornerIds = sketchSelectedPointIds(selected);
+  const selectedLines = sketchSelectedSegmentIds(selected)
+    .map((id) => segmentById.get(id))
+    .filter((segment): segment is SketchSegment => Boolean(segment));
+  const canCurveLines = selectedLines.some((segment) => !curved(segment));
+  const canStraightenLines = selectedLines.some((segment) => curved(segment) || (segment.kind ?? "line") !== "line");
+  const manyCorners = selected?.kind === "multiple" && selectedCornerIds.some(cornerAllowed);
+  const canCurveThroughPoints = selected?.kind === "multiple" && curveThroughPoints && selectedCornerIds.length >= 3 && curveStretches(profile, selectedCornerIds).length > 0;
+  const multiSplitPointIds = selected?.kind === "multiple" && !selected.imageIds?.length ? sketchSelectionMovePointIds(profile, selected) : [];
+  const canSplitPoints = selected?.kind === "multiple" && setPointsMode && multiSplitPointIds.some((id) => {
+    const point = pointById.get(id);
+    return Boolean(point && canSplitSketchPoint(point));
+  });
+  return { selectedLines, canCurveLines, canStraightenLines, manyCorners, canCurveThroughPoints, multiSplitPointIds, canSplitPoints };
 }

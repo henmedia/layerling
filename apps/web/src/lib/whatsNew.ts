@@ -85,28 +85,56 @@ export function whatsNewBlocks(text: string): WhatsNewBlock[] {
 }
 export type WhatsNewEntry = { version: string; items: WhatsNewItem[] };
 
-let loadingWhatsNew: Promise<readonly WhatsNewEntry[]> | null = null;
-let loadedWhatsNew: readonly WhatsNewEntry[] | null = null;
+const loadingWhatsNew = new Map<Language, Promise<readonly WhatsNewEntry[]>>();
+const loadedWhatsNew = new Map<Language, readonly WhatsNewEntry[]>();
 
-/**
- * The highlights of every release (whatsNewEntries.ts), fetched the first time they are needed: they are about two
- * megabytes of text in every language, which the start page and the editor otherwise carried in their first load for
- * a list most visits never open. A failed fetch gives no entries and is tried again next time.
- */
-export function loadWhatsNew(): Promise<readonly WhatsNewEntry[]> {
-  loadingWhatsNew ??= import("./whatsNewEntries").then(
-    (module) => (loadedWhatsNew = module.WHATS_NEW),
-    () => {
-      loadingWhatsNew = null;
-      return [];
-    },
-  );
-  return loadingWhatsNew;
+/** The whole list in every language (whatsNewEntries.ts), when the list of one language cannot be fetched (offline, say). */
+function allLanguagesWhatsNew(): Promise<readonly WhatsNewEntry[]> {
+  return import("./whatsNewEntries").then((module) => module.WHATS_NEW);
 }
 
-/** The entries once loadWhatsNew has fetched them, null before or after a failed fetch: a list opened again draws at once. */
-export function loadedWhatsNewEntries() {
-  return loadedWhatsNew;
+/**
+ * The list in English and `language` only, as scripts/split-whats-new.mjs cuts it into public/whats-new/ on every build:
+ * the whole file is 2.3 MB in 27 languages, one language about 0.5 MB (Antigravity round 31). The name stays across
+ * versions, so the browser asks the server whether it changed.
+ */
+async function oneLanguageWhatsNew(language: Language): Promise<readonly WhatsNewEntry[]> {
+  const response = await fetch(`/whats-new/${language}.json`, { cache: "no-cache" });
+  if (!response.ok) throw new Error(`What's new: ${response.status}`);
+  const entries: unknown = await response.json();
+  if (!Array.isArray(entries) || entries.length === 0) throw new Error("What's new: no entries");
+  return entries as WhatsNewEntry[];
+}
+
+/**
+ * The highlights of every release in English and `language`, fetched the first time they are needed: all languages
+ * together are about two megabytes of text, which the start page and the editor otherwise carried in their first load
+ * for a list most visits never open. Where the list of the one language cannot be fetched, every language is loaded
+ * from the program's own files, as before; when that fails too there are no entries, tried again next time.
+ */
+export function loadWhatsNew(language: Language = "en"): Promise<readonly WhatsNewEntry[]> {
+  let loading = loadingWhatsNew.get(language);
+  if (!loading) {
+    loading = oneLanguageWhatsNew(language)
+      .catch(() => allLanguagesWhatsNew())
+      .then(
+        (entries) => {
+          loadedWhatsNew.set(language, entries);
+          return entries;
+        },
+        () => {
+          loadingWhatsNew.delete(language);
+          return [];
+        },
+      );
+    loadingWhatsNew.set(language, loading);
+  }
+  return loading;
+}
+
+/** The entries once loadWhatsNew has fetched them for `language`, null before or after a failed fetch: a list opened again draws at once. */
+export function loadedWhatsNewEntries(language: Language = "en") {
+  return loadedWhatsNew.get(language) ?? null;
 }
 
 /**

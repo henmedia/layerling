@@ -1,4 +1,4 @@
-import { skadisFixedSize } from "@/lib/skadisGeometry";
+import { MIN_SKADIS_JOINER, MIN_SKADIS_JOINER_PLATE, normalizeSkadisBoard, normalizeSkadisPart, skadisBoxSize, skadisFixedSize } from "@/lib/skadisGeometry";
 import { pipeClampPlan } from "@/lib/pipeClampPlan";
 import { createLocalId, localIdBase } from "@/lib/localIds";
 import { repairClampedMeshBase } from "@/lib/importedMeshBase";
@@ -7,7 +7,7 @@ import { threadFootprintPatch } from "@/lib/threadGeometry";
 import { pulleyFootprint } from "@/lib/pulleyGeometry";
 import { GRIDFINITY_OVERHANG_KEYS, GRIDFINITY_PADDING_KEYS, normalizeGridfinityOverhang, gridfinityCompartmentLabelsEqual, gridfinityCompartmentSplitsEqual, gridfinityDividerPositionsEqual, gridfinityFootprintPatch, gridfinityOpeningsEqual, gridfinityOutlinesEqual, gridfinityPuzzleFit, gridfinityStripsEqual, normalizeGridfinityPadding, normalizeGridfinityPuzzleSides, normalizeGridfinityStrip, normalizeGridfinityType } from "@/lib/gridfinityGeometry";
 import { MCP_SHAPE_SETTING_KEYS } from "@/lib/mcpShapeSettings";
-import { bentTubeSegmentsEqual } from "@/lib/bentTubeGeometry";
+import { bentTubeSegmentsEqual, normalizeBentTubeInnerProfile } from "@/lib/bentTubeGeometry";
 import { vaseSettingsEqual } from "@/lib/vaseSettings";
 import { qrSettingsEqual } from "@/lib/qrCode";
 import { pattiesSettingsEqual } from "@/lib/pattiesPattern";
@@ -161,6 +161,9 @@ export function cloneWorkplaneShapesWithFreshIds(shapes: readonly WorkplaneShape
     };
     const part = shape.supportRibFor ? bases.get(shape.supportRibFor) : undefined;
     if (part) next.supportRibFor = part;
+    // A rib copied without its body is a rib of nothing: kept, its link let the copy pass through the original body
+    // in the clearance and print checks (Antigravity round 33).
+    else delete next.supportRibFor;
     if (shape.lidFor) {
       const body = ids.get(shape.lidFor.body);
       const parts = shape.lidFor.parts?.flatMap((each) => ids.get(each) ?? []);
@@ -678,10 +681,28 @@ export function fallbackSolidColor(shape: WorkplaneShape) {
  * included. A mixed group - a body with its cut-outs - keeps every part's own
  * state, so switching it to a hole and back never turns the cut-outs solid.
  */
+/**
+ * Whether a part cuts as a hole in its group: a hole, or a tube, ring or bent tube whose bore cuts as one (#892), which
+ * is a solid and a hole at once. A group of a box and such a tube, set as a hole, keeps both as they are, as its mesh
+ * is cut; made holes both, the box cut as a full block and the tube's middle was gone (Antigravity round 34).
+ */
+export function cutsAsHoleInGroup(child: WorkplaneShape): boolean {
+  if (child.hole) return true;
+  if (child.tubeBoreHole !== true) return false;
+  // A filleted or chamfered tube is a mesh whose bore still cuts (splitBoreTube reads the tube it was); a solid tube
+  // ("none" inside) with the flag left over has no bore to cut with (Antigravity round 35).
+  const base = child.importedMesh && !child.groupedShapes?.length ? child.edgeTreatmentHistory?.[0]?.before : child;
+  if (!base || (base.kind !== "tube" && base.kind !== "ring" && base.kind !== "bentTube")) return false;
+  return normalizeBentTubeInnerProfile(base.bentTubeInnerProfile) !== "none";
+}
+
+/** The Wall-System parts whose box canonicalizeShape keeps to the size they are built at (skadisBoxSize). */
+const SKADIS_PLANNED_BOX_PARTS: ReadonlySet<string> = new Set(["board", "rail", "label", "bin", "cup"]);
+
 export function withHoleMode(shape: WorkplaneShape, hole: boolean, parentColor?: string): WorkplaneShape {
   const color = parentColor ?? shape.color;
   const children = shape.groupedShapes;
-  const mixed = Boolean(children?.some((child) => child.hole) && children?.some((child) => !child.hole));
+  const mixed = Boolean(children?.some(cutsAsHoleInGroup) && children?.some((child) => !child.hole));
   return {
     ...shape,
     hole,
@@ -760,6 +781,26 @@ export function canonicalizeShape(unrepaired: WorkplaneShape): WorkplaneShape {
   // seat in one size (Discussion #2482).
   const fixedSize = shape.kind === "skadis" ? skadisFixedSize(next) : null;
   if (fixedSize) Object.assign(next, { ...fixedSize, size: resizedShapeSize(fixedSize.width, fixedSize.depth) });
+  // The Nordic Joiner (PR #2551) is built no smaller than its least size and its board plus the least plate: its box says
+  // so too, or the selection frame, footprint, align and read_scene would differ from the mesh after a grip drag.
+  if (shape.kind === "skadis" && normalizeSkadisPart(next.skadisPart) === "joiner" && !shape.importedMesh && !shape.cadBrep && !shape.groupedShapes?.length) {
+    const width = Math.max(MIN_SKADIS_JOINER, next.width);
+    const depth = Math.max(normalizeSkadisBoard(next.skadisBoard) + MIN_SKADIS_JOINER_PLATE, next.depth);
+    if (width !== next.width || depth !== next.depth) Object.assign(next, { width, depth, size: resizedShapeSize(width, depth) });
+    next.height = Math.max(MIN_SKADIS_JOINER, next.height);
+  }
+  // The other Wall-System parts are built no smaller than their least sizes either (the board 30 x 30, the rail, label,
+  // bin and cup): the box says so too, or a board scaled to 5 mm high turned round 2.5 mm while its mesh stood 30 mm
+  // high and went under the plate (Antigravity round 34). The board keeps the depth it was given (skadisBoxSize). The
+  // hook is measured by its own plan (plate, hooks and arm), not this one, and is left as it was.
+  if (shape.kind === "skadis" && SKADIS_PLANNED_BOX_PARTS.has(normalizeSkadisPart(next.skadisPart)) && !shape.importedMesh && !shape.cadBrep && !shape.groupedShapes?.length) {
+    const box = skadisBoxSize(next);
+    const depth = next.depth ?? next.width;
+    // Only where the least size holds it: a sum of the plan's own (the hook's depth) may differ in the last digit.
+    const grows = (wanted: number, given: number) => wanted > given + 1e-9 || wanted < given - 1e-9;
+    if (grows(box.width, next.width) || grows(box.depth, depth)) Object.assign(next, { width: box.width, depth: box.depth, size: resizedShapeSize(box.width, box.depth) });
+    if (grows(box.height, next.height)) next.height = box.height;
+  }
   // A GT2 pulley (Discussion #1319): the teeth, the belt width, the flanges and the hub set its box.
   if (shape.kind === "pulley") Object.assign(next, pulleyFootprint(next));
   // A pipe clamp (Discussion #2523): its box is always the clamp's own width, depth and minimum-clamped height.
@@ -863,7 +904,7 @@ function sketchRevolveEqual(a: WorkplaneShape["sketchRevolve"], b: WorkplaneShap
 export function sketchStrokesEqual(a: SketchStroke | undefined, b: SketchStroke | undefined) {
   if (a === b) return true;
   if (!a || !b) return false;
-  return a.width === b.width && a.align === b.align && a.join === b.join && a.cap === b.cap;
+  return a.width === b.width && a.align === b.align && a.join === b.join && a.cap === b.cap && (a.edge ?? 0) === (b.edge ?? 0);
 }
 
 /** Two lists of numbers that hold the same values (a missing list equals only a missing one). */
@@ -1007,6 +1048,7 @@ export function workplaneShapesEqual(a: WorkplaneShape, b: WorkplaneShape) {
     a.parametricSource?.rotationZ === b.parametricSource?.rotationZ &&
     a.parametricSource?.width === b.parametricSource?.width &&
     a.parametricSource?.height === b.parametricSource?.height &&
+    a.parametricSource?.depth === b.parametricSource?.depth &&
     a.springTurns === b.springTurns &&
     a.springWire === b.springWire &&
     a.springHand === b.springHand &&
@@ -1034,6 +1076,7 @@ export function workplaneShapesEqual(a: WorkplaneShape, b: WorkplaneShape) {
     a.hingeKnuckles === b.hingeKnuckles &&
     a.hingeKnuckleWidth === b.hingeKnuckleWidth &&
     a.tubeBoreHole === b.tubeBoreHole &&
+    a.washer === b.washer &&
     a.hingeStyle === b.hingeStyle &&
     a.hingeConeSize === b.hingeConeSize &&
     a.hingeSnapGrip === b.hingeSnapGrip &&
@@ -1345,7 +1388,13 @@ export function workplaneShapesEqual(a: WorkplaneShape, b: WorkplaneShape) {
     a.transparent === b.transparent &&
     JSON.stringify(a.pinnedSizes ?? null) === JSON.stringify(b.pinnedSizes ?? null) &&
     JSON.stringify(a.pinnedSelections ?? null) === JSON.stringify(b.pinnedSelections ?? null) &&
-    a.finish === b.finish
+    a.finish === b.finish &&
+    // Antigravity round 35: a change of only one of these was taken for no change and dropped.
+    a.listFolder === b.listFolder &&
+    JSON.stringify(a.moldOf ?? null) === JSON.stringify(b.moldOf ?? null) &&
+    Boolean(a.layeredText) === Boolean(b.layeredText) &&
+    Boolean(a.layeredIcon) === Boolean(b.layeredIcon) &&
+    Boolean(a.keyringTab) === Boolean(b.keyringTab)
   );
 }
 

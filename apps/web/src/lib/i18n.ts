@@ -1,4 +1,3 @@
-import { MESSAGES_DE } from "@/lib/messages.de";
 import { MESSAGES_EN, type MessageKey } from "@/lib/messages.en";
 import {
   DEFAULT_LANGUAGE,
@@ -28,10 +27,11 @@ export type CatalogueLoader = () => Promise<Catalogue>;
 
 /**
  * The sentences of every language that has been loaded, and the way to fetch the others. English
- * is always there, it is what every other language falls back to; German is built in too, as
- * the server's page for search engines reads it. A language added after them is a file of its
- * own that the browser fetches only when someone chooses it, so a new language adds nothing to
- * the page everybody loads.
+ * is always there, it is what every other language falls back to. Every other language, German
+ * too, is a file of its own that the browser fetches only when someone chooses it, so a language
+ * adds nothing to the page everybody loads (German was built in until Antigravity round 31 and
+ * weighed some 640 KB of every visitor's first JavaScript; the German text for search engines is
+ * written by the server's layout, which reads the German sentences itself).
  */
 export function createCatalogueStore(
   initial: Partial<Record<string, Catalogue>>,
@@ -93,6 +93,7 @@ export function createCatalogueStore(
 
 /** Fetching a further language: one line per language that is not built in, `() => import("@/lib/messages.xx").then((module) => module.MESSAGES_XX)`. */
 const LOADERS: Partial<Record<Language, CatalogueLoader>> = {
+  de: () => import("@/lib/messages.de").then((module) => module.MESSAGES_DE),
   cs: () => import("@/lib/messages.cs").then((module) => module.MESSAGES_CS),
   nl: () => import("@/lib/messages.nl").then((module) => module.MESSAGES_NL),
   nb: () => import("@/lib/messages.nb").then((module) => module.MESSAGES_NB),
@@ -122,7 +123,20 @@ const LOADERS: Partial<Record<Language, CatalogueLoader>> = {
   "zh-tw": () => import("@/lib/messages.zh-tw").then((module) => module.MESSAGES_ZH_TW),
 };
 
-const catalogues = createCatalogueStore({ en: MESSAGES_EN, de: MESSAGES_DE }, LOADERS);
+const catalogues = createCatalogueStore({ en: MESSAGES_EN }, LOADERS);
+
+/**
+ * Fetches a language's sentences without switching to it; resolves when they are there, or at once for English and
+ * a language already loaded. A failed fetch rejects.
+ */
+export function ensureLanguageLoaded(language: Language): Promise<void> {
+  return catalogues.load(language);
+}
+
+/** Whether a language's sentences are there, so switching to it is immediate. */
+export function isLanguageLoaded(language: Language): boolean {
+  return catalogues.isLoaded(language);
+}
 
 /**
  * The current language lives in a module-level store rather than in React
@@ -150,9 +164,18 @@ export function getLanguage(): Language {
   return current;
 }
 
+/** The language the person chose themselves in this visit, or null (Antigravity round 33). */
+let chosen: Language | null = null;
+
+/** The language chosen by hand in this visit, even where the browser keeps no storage; null when none was. */
+export function chosenLanguage(): Language | null {
+  return chosen;
+}
+
 function applyLanguage(language: Language, persist: boolean) {
-  if (language === current) return;
-  current = language;
+  // A choice is kept even when it is the language already shown: English picked while the browser's own language was
+  // still loading was never stored, and the next visit went back to the browser's (Antigravity round 33).
+  if (persist) chosen = language;
   if (persist && typeof window !== "undefined") {
     try {
       window.localStorage.setItem(LANGUAGE_STORAGE_KEY, language);
@@ -160,6 +183,8 @@ function applyLanguage(language: Language, persist: boolean) {
       // A browser that refuses storage still gets the language for this visit.
     }
   }
+  if (language === current) return;
+  current = language;
   // Screen readers and hyphenation read this, not just the eye - and the
   // server always renders "en", so a stored German choice has to correct it
   // here, once, on the one path every language change already takes.
@@ -204,6 +229,13 @@ export function detectLanguage(): Language {
     if (language) return language;
   }
   return DEFAULT_LANGUAGE;
+}
+
+// In the browser the language the visitor will get starts loading as this module is read, before the start page
+// mounts: by the time it asks for it (setLanguage(detectLanguage())), the sentences are mostly there already.
+if (typeof window !== "undefined" && typeof document !== "undefined") {
+  const detected = detectLanguage();
+  if (!catalogues.isLoaded(detected)) void catalogues.load(detected).catch(() => undefined);
 }
 
 /**

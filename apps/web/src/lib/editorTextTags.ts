@@ -6,8 +6,9 @@ import { flushLayersFor, nameTagOffsets, textLayerShapes, textLayersOf, type Nam
 import { refilledTextPatch, textLetterSize, textLetterSizePatch } from "@/lib/nameTag";
 import { ICON_TAG_LAYERS, iconLayerElevations, iconLayerKeyrings, iconLayerProfile, iconLayersOf, iconSourceProfile, iconTagGrid, isIconLayerBody, MAX_ICON_TAG_WIDTH, MIN_ICON_TAG_WIDTH, normalizeIconTagCount, scaledIconProfile, type IconLayerStack, type IconTagPlace } from "@/lib/iconTag";
 import { shapeBedFootprint } from "@/lib/printBed";
-import { freeKeyringAt, freeKeyringCenter, KEYRING_HOLE_EDGE_DISTANCE, keyringEarRadius, MAX_KEYRING_DIAMETER, MIN_KEYRING_DIAMETER } from "@/lib/textGeometry";
+import { freeKeyringAt, freeKeyringCenter, freeKeyringExtent, KEYRING_HOLE_EDGE_DISTANCE, keyringEarRadius, MAX_KEYRING_DIAMETER, MIN_KEYRING_DIAMETER } from "@/lib/textGeometry";
 import { canonicalizeShape, cloneWorkplaneShapeTreeWithFreshIds, shapeDepth, shapeWidth } from "@/lib/workplaneShapes";
+import { holdsShapeLock } from "@/lib/shapeLock";
 import { createLocalId, localIdBase } from "@/lib/localIds";
 import { importedShapeFromSvg } from "@/lib/svgImport";
 import { sketchProfileFromSvg, svgSketchMatchesMesh } from "@/lib/svgSketch";
@@ -23,6 +24,33 @@ import { restoreShapeBeforeEdgeTreatment } from "@/lib/edgeTreatmentHistory";
 import { cadShapeFromSketchProfile } from "@/lib/editorSketchCad";
 import { iconFileName } from "@/lib/pictureIcon";
 import { isSurfacePatternBundle } from "@/lib/surfaceTextureShape";
+import type { ManifoldToplevel } from "manifold-3d";
+
+/**
+ * How far a layer's middle stands off the icon's middle: a body stands by the middle of its extent. A layer widened
+ * with round corners reaches as far on every side, and only its ear moves the middle (iconEarOffset); one widened with
+ * sharp or cut corners reaches further past a sharp point of the icon than past a flat side, so its middle moves by
+ * that too, and the icon would sit off the middle of its border.
+ */
+function iconLayerMiddleOffset(runtime: ManifoldToplevel | null, area: SketchProfile, layer: TextLayer, hole: NonNullable<SketchProfile["keyring"]> | undefined): { x: number; z: number } {
+  const roundOffset = () => (hole?.ear ? iconEarOffset(area, layer.grow, hole) : { x: 0, z: 0 });
+  const join = layer.join ?? "round";
+  if (!runtime || !(layer.grow > 0) || join === "round") return roundOffset();
+  const bounds = sketchOutlineBounds(area);
+  const grown = strokedSketchProfile(runtime, { points: area.points, segments: area.segments, stroke: { width: layer.grow, align: "grow", join, cap: "flat" } });
+  const plate = grown ? sketchOutlineBounds(grown) : null;
+  if (!bounds || !plate) return roundOffset();
+  const full = { ...plate };
+  if (hole?.ear) {
+    const radius = keyringEarRadius(hole.diameter);
+    const ear = hole.free ? freeKeyringExtent(hole.diameter, hole.free) : { minX: -radius, maxX: radius, minZ: -radius, maxZ: radius };
+    full.minX = Math.min(full.minX, hole.x + ear.minX);
+    full.maxX = Math.max(full.maxX, hole.x + ear.maxX);
+    full.minZ = Math.min(full.minZ, hole.z + ear.minZ);
+    full.maxZ = Math.max(full.maxZ, hole.z + ear.maxZ);
+  }
+  return { x: (full.minX + full.maxX) / 2 - (bounds.minX + bounds.maxX) / 2, z: (full.minZ + full.maxZ) / 2 - (bounds.minZ + bounds.maxZ) / 2 };
+}
 
 /**
  * The settings panel offers wrapping only where it is what people want: an
@@ -32,7 +60,8 @@ import { isSurfacePatternBundle } from "@/lib/surfaceTextureShape";
  */
 /** A text, or a stack of text layers, that the layers card (#215) can work on. */
 export function offersTextLayers(shape: WorkplaneShape | null | undefined) {
-  if (!shape || shape.locked || shape.importedMesh || shape.cadBrep) return false;
+  // A tag of locked shape (#1277) keeps its words and layers: the card's change was refused only on commit.
+  if (!shape || shape.locked || holdsShapeLock(shape) || shape.importedMesh || shape.cadBrep) return false;
   if (shape.kind === "text") return !shape.cylinderWrap;
   return Boolean(shape.layeredText && shape.groupOperation === "bundle" && shape.groupedShapes?.length);
 }
@@ -59,19 +88,28 @@ export function tagLayerUnderTexture(shape: WorkplaneShape): WorkplaneShape {
   return first ? restoreShapeBeforeEdgeTreatment(shape, first) : shape;
 }
 
+/** How the tag it replaces was drawn and filed (a material look, see-through, its list folder): built again, it lost them. */
+function keptLooks(keep: Partial<Pick<WorkplaneShape, "finish" | "transparent" | "listFolder">>): Partial<WorkplaneShape> {
+  return {
+    ...(keep.finish !== undefined ? { finish: keep.finish } : {}),
+    ...(keep.transparent !== undefined ? { transparent: keep.transparent } : {}),
+    ...(keep.listFolder !== undefined ? { listFolder: keep.listFolder } : {}),
+  };
+}
+
 /**
  * A text's layers as one shape: a bundle flagged as layered text, or, with one layer only, that
  * text itself. `keepId` and `name` carry over from the shape it replaces.
  */
-export function layeredTextShape(source: WorkplaneShape, layers: readonly TextLayer[], ids: (string | undefined)[], keepId: string, keep: Pick<WorkplaneShape, "locked" | "hidden" | "name" | "pinnedSizes" | "pinnedSelections">, previousText?: string, keyring: NameTagKeyring | null = null, flush: TagFlush | null = null, back: TagBack | null = null): WorkplaneShape {
+export function layeredTextShape(source: WorkplaneShape, layers: readonly TextLayer[], ids: (string | undefined)[], keepId: string, keep: Pick<WorkplaneShape, "locked" | "hidden" | "name" | "pinnedSizes" | "pinnedSelections"> & Partial<Pick<WorkplaneShape, "finish" | "transparent" | "listFolder">>, previousText?: string, keyring: NameTagKeyring | null = null, flush: TagFlush | null = null, back: TagBack | null = null): WorkplaneShape {
   const words = (source.text ?? "TEXT").trim() || "Text";
   // The stack is named after its words unless somebody gave it a name of its own.
   const name = !keep.name || keep.name === "Bundle" || keep.name === "Text" || keep.name === previousText ? words : keep.name;
   const parts = textLayerShapes(source, layers, ids, keyring, flush, back);
-  if (parts.length === 1) return canonicalizeShape({ ...parts[0], id: keepId, name, locked: keep.locked, hidden: keep.hidden, pinnedSizes: keep.pinnedSizes, pinnedSelections: keep.pinnedSelections });
+  if (parts.length === 1) return canonicalizeShape({ ...parts[0], id: keepId, name, locked: keep.locked, hidden: keep.hidden, pinnedSizes: keep.pinnedSizes, pinnedSelections: keep.pinnedSelections, ...keptLooks(keep) });
   const group = groupedShape(parts);
   if (!group) throw new Error("Could not build the text layers");
-  return canonicalizeShape({ ...group, id: keepId, name, groupOperation: "bundle", layeredText: true, locked: keep.locked, hidden: keep.hidden, pinnedSizes: keep.pinnedSizes, pinnedSelections: keep.pinnedSelections });
+  return canonicalizeShape({ ...group, id: keepId, name, groupOperation: "bundle", layeredText: true, locked: keep.locked, hidden: keep.hidden, pinnedSizes: keep.pinnedSizes, pinnedSelections: keep.pinnedSelections, ...keptLooks(keep) });
 }
 
 /**
@@ -120,7 +158,7 @@ export function nameTagsFor(stack: { source: WorkplaneShape; layers: readonly Te
  * tag card can work on. A revolved sketch, a group or a locked body has no such card.
  */
 export function offersIconLayers(shape: WorkplaneShape | null | undefined) {
-  if (!shape || shape.locked || shape.cylinderWrap) return false;
+  if (!shape || shape.locked || holdsShapeLock(shape) || shape.cylinderWrap) return false;
   if (isIconLayerBody(shape)) return !shape.edgeTreatments?.length;
   return Boolean(shape.layeredIcon && shape.groupOperation === "bundle" && shape.groupedShapes?.length);
 }
@@ -153,7 +191,7 @@ export async function iconTagArea(source: SketchProfile, currentWidth: number, w
  * kernel, centred on the icon's middle, the bottom one on the place's elevation and each next
  * on the one below; a bundle flagged as an icon tag, or with one layer only, that body itself.
  */
-export async function layeredIconShape(area: SketchProfile, layers: readonly TextLayer[], place: IconTagPlace, ids: (string | undefined)[], keepId: string, keep: Pick<WorkplaneShape, "locked" | "hidden" | "name" | "pinnedSizes" | "pinnedSelections">, keyring: NameTagKeyring | null = null, flush: TagFlush | null = null, back: TagBack | null = null, previous: readonly WorkplaneShape[] = []): Promise<WorkplaneShape> {
+export async function layeredIconShape(area: SketchProfile, layers: readonly TextLayer[], place: IconTagPlace, ids: (string | undefined)[], keepId: string, keep: Pick<WorkplaneShape, "locked" | "hidden" | "name" | "pinnedSizes" | "pinnedSelections"> & Partial<Pick<WorkplaneShape, "finish" | "transparent" | "listFolder">>, keyring: NameTagKeyring | null = null, flush: TagFlush | null = null, back: TagBack | null = null, previous: readonly WorkplaneShape[] = []): Promise<WorkplaneShape> {
   const name = keep.name || "Icon tag";
   // The place is the middle of the underside; the layers stack along the tag's own up, out of a side face too (#696).
   const turn = quaternionForShape(place);
@@ -163,7 +201,9 @@ export async function layeredIconShape(area: SketchProfile, layers: readonly Tex
   const depth = flushes[0]?.depth;
   const below = iconLayerElevations(layers, 0, depth);
   const heightOf = (index: number) => (depth !== undefined && index < layers.length - 1 ? depth : layers[index].height);
-  const holes = iconLayerKeyrings(area, layers, keyring);
+  // The kernel measures layers widened with sharp or cut corners, for the key ring hole and the layers' middles.
+  const runtime = layers.some((layer) => layer.grow > 0 && (layer.join ?? "round") !== "round") ? await getManifoldRuntime() : null;
+  const holes = iconLayerKeyrings(area, layers, keyring, runtime);
   // Text on the back (tagBack.ts) on the bottom layer, as deep as that layer allows under a flush pocket.
   const bottomIndex = layers.length - 1;
   const backRead = back ? normalizeTagBack(back) : undefined;
@@ -186,7 +226,7 @@ export async function layeredIconShape(area: SketchProfile, layers: readonly Tex
     const profile = iconLayerProfile(area, layer, holes[index], flushes[index], index === bottomIndex ? backText : undefined);
     // A body stands by the middle of its extent: the layer with the ear is moved back so that the icon stays where it was.
     const hole = holes[index];
-    const earOffset = hole?.ear ? iconEarOffset(area, layer.grow, hole) : { x: 0, z: 0 };
+    const earOffset = iconLayerMiddleOffset(runtime, area, layer, hole);
     const middle = new THREE.Vector3(earOffset.x, 0, earOffset.z).applyQuaternion(turn)
       .add(new THREE.Vector3(place.x, place.elevation, place.z))
       .addScaledVector(up, below[index] + height / 2);
@@ -238,10 +278,10 @@ export async function layeredIconShape(area: SketchProfile, layers: readonly Tex
       rotationZ: place.rotationZ,
     }));
   }
-  if (parts.length === 1) return canonicalizeShape({ ...parts[0], id: keepId, name, locked: keep.locked, hidden: keep.hidden, pinnedSizes: keep.pinnedSizes, pinnedSelections: keep.pinnedSelections });
+  if (parts.length === 1) return canonicalizeShape({ ...parts[0], id: keepId, name, locked: keep.locked, hidden: keep.hidden, pinnedSizes: keep.pinnedSizes, pinnedSelections: keep.pinnedSelections, ...keptLooks(keep) });
   const group = groupedShape(parts);
   if (!group) throw new Error("Could not build the icon layers");
-  return canonicalizeShape({ ...group, id: keepId, name, groupOperation: "bundle", layeredIcon: true, locked: keep.locked, hidden: keep.hidden, pinnedSizes: keep.pinnedSizes, pinnedSelections: keep.pinnedSelections });
+  return canonicalizeShape({ ...group, id: keepId, name, groupOperation: "bundle", layeredIcon: true, locked: keep.locked, hidden: keep.hidden, pinnedSizes: keep.pinnedSizes, pinnedSelections: keep.pinnedSelections, ...keptLooks(keep) });
 }
 
 /**
@@ -449,7 +489,7 @@ export function keyringTabTag(tab: WorkplaneShape, shapes: readonly WorkplaneSha
   let best: WorkplaneShape | null = null;
   let bestDistance = Infinity;
   for (const shape of shapes) {
-    if (shape.id === tab.id || shape.locked || shape.hidden || shape.groupOperation !== "bundle" || !(shape.layeredText || shape.layeredIcon)) continue;
+    if (shape.id === tab.id || shape.locked || holdsShapeLock(shape) || shape.hidden || shape.groupOperation !== "bundle" || !(shape.layeredText || shape.layeredIcon)) continue;
     const to = middle(shape);
     const distance = Math.hypot(to.x - from.x, to.z - from.z);
     if (distance < bestDistance) {

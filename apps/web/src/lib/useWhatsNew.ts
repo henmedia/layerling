@@ -1,6 +1,8 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import { chosenLanguage, detectLanguage, getLanguage, type Language } from "@/lib/i18n";
+import { useLanguage } from "@/lib/useLanguage";
 import { compareVersions, lastSeenVersion, latestWhatsNew, loadedWhatsNewEntries, loadWhatsNew, whatsNewSince, type WhatsNewEntry } from "@/lib/whatsNew";
 
 const LAST_SEEN_KEY = "layerling.lastSeenVersion";
@@ -15,6 +17,17 @@ export type WhatsNewView = {
   from: string | null;
 };
 
+/**
+ * The language the list is fetched in. On the first visit the start page's effects run while the detected language is
+ * still being fetched (every language but English is a file of its own), so `getLanguage()` still says English: asking
+ * for that would fetch en.json and then, when the card draws in German, de.json too (Antigravity round 32).
+ */
+function whatsNewLanguage(): Language {
+  const language = getLanguage();
+  // English chosen by hand is English, also where the browser stores nothing (Antigravity round 33).
+  return language === "en" && chosenLanguage() !== "en" ? detectLanguage() : language;
+}
+
 const NO_ENTRIES: readonly WhatsNewEntry[] = [];
 
 export type WhatsNewEntries = { all: readonly WhatsNewEntry[]; status: "loading" | "ready" | "failed" };
@@ -24,23 +37,27 @@ export type WhatsNewEntries = { all: readonly WhatsNewEntry[]; status: "loading"
  * first time) or when they could not be fetched, which `status` tells apart.
  */
 export function useWhatsNewEntries(): WhatsNewEntries {
-  const [state, setState] = useState<WhatsNewEntries>(() => {
-    const loaded = loadedWhatsNewEntries();
-    return loaded ? { all: loaded, status: "ready" } : { all: NO_ENTRIES, status: "loading" };
+  // In the interface language: each language is fetched on its own (with English for the cards it has not written),
+  // and changing the language fetches that one.
+  const language = useLanguage();
+  const [state, setState] = useState<WhatsNewEntries & { language: string }>(() => {
+    const loaded = loadedWhatsNewEntries(language);
+    return loaded ? { all: loaded, status: "ready", language } : { all: NO_ENTRIES, status: "loading", language };
   });
-  const ready = state.status === "ready";
+  const ready = state.status === "ready" && state.language === language;
   useEffect(() => {
     if (ready) return;
     let live = true;
-    void loadWhatsNew().then(() => {
-      const loaded = loadedWhatsNewEntries();
-      if (live) setState(loaded ? { all: loaded, status: "ready" } : { all: NO_ENTRIES, status: "failed" });
+    void loadWhatsNew(language).then(() => {
+      const loaded = loadedWhatsNewEntries(language);
+      if (live) setState(loaded ? { all: loaded, status: "ready", language } : { all: NO_ENTRIES, status: "failed", language });
     });
     return () => {
       live = false;
     };
-  }, [ready]);
-  return state;
+  }, [ready, language]);
+  // While another language comes, the list stays in the one it had.
+  return { all: state.all, status: state.status === "failed" && state.language !== language ? "loading" : state.status };
 }
 
 function readLastSeen() {
@@ -85,7 +102,7 @@ export function useWhatsNew(current: string) {
     }
     if (compareVersions(seen, current) >= 0) return;
     let live = true;
-    void loadWhatsNew().then((all) => {
+    void loadWhatsNew(whatsNewLanguage()).then((all) => {
       if (!live) return;
       const entries = whatsNewSince(seen, current, all);
       // No entries also when the list could not be fetched: then nothing is remembered, so it comes next time.
@@ -100,7 +117,7 @@ export function useWhatsNew(current: string) {
   useEffect(() => {
     let live = true;
     const showAgain = () => {
-      void loadWhatsNew().then((all) => {
+      void loadWhatsNew(whatsNewLanguage()).then((all) => {
         const entries = latestWhatsNew(current, all);
         if (live && entries.length > 0) setView((previous) => previous ?? { entries, from: null });
       });

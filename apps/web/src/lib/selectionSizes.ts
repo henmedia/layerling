@@ -3,8 +3,28 @@
  * holes get a new diameter in one go. Each part gets the value through the field of its own panel, so it is changed as
  * if it were selected alone and stays where it stands. Nothing links the parts afterwards.
  */
+import { POSITION_TYPED_LIMIT } from "@/lib/workplaneSettings";
 import { isNonSolidShape, shapeWithParametricSource } from "@/lib/workplaneShapes";
 import type { WorkplaneShape } from "@/types/layerling";
+
+const TYPED_ABOVE_SLIDER_MAX_IDS: ReadonlySet<string> = new Set([
+  "length", "width", "height", "diameter", "baseRadius", "topRadius", "outerDiameter", "innerDiameter", "starOuterSize", "starInnerSize",
+  "crescentThickness", "honeycombCellSize", "honeycombWallThickness", "honeycombFrameWidth", "pattiesGap", "pattiesFrame", "pattiesChamfer",
+  "pattiesFanTop", "pattiesFanBottom", "pattiesFanSide", "bentTubeSize", "bentTubeBendRadius", "coveRadius",
+]);
+
+/**
+ * Whether a typed value may go beyond the slider's end. A cylinder's diameter and a cone's radii too (drucktipps3d
+ * forum: a cylinder of 198 mm was cut to 160); such a value stops at POSITION_TYPED_LIMIT, any other at the slider's max.
+ */
+export function allowsTypedAboveSliderMax(id: string) {
+  return TYPED_ABOVE_SLIDER_MAX_IDS.has(id) || id.endsWith("Length") || id.endsWith("Width");
+}
+
+/** The highest value a field takes when typed, the same rule for one part and for a share of several (Antigravity, round 31). */
+export function typedSizeCeiling(id: string, sliderMax: number) {
+  return allowsTypedAboveSliderMax(id) ? Math.max(sliderMax, POSITION_TYPED_LIMIT) : sliderMax;
+}
 
 /**
  * The fields that are sizes, by the ids the panel of a single part gives them ("thickness" is the wall of a tube or
@@ -12,7 +32,7 @@ import type { WorkplaneShape } from "@/types/layerling";
  */
 export const SELECTION_SIZE_IDS: ReadonlySet<string> = new Set([
   "diameter", "outerDiameter", "innerDiameter", "length", "width", "height", "baseRadius", "topRadius", "thickness",
-  "screwHoleSize", "screwHoleShaft", "screwHoleHeadDepth", "screwHoleAngle", "threadSize", "threadLength",
+  "screwHoleSize", "screwHoleShaft", "screwHoleHeadDepth", "screwHoleAngle", "threadSize", "threadLength", "washerSize",
 ]);
 
 type SizeProperty =
@@ -99,7 +119,8 @@ export function selectionSizeFields(lists: ReadonlyArray<ReadonlyArray<{ id: str
       max: min <= max ? max : own.max,
       step: own.step,
       apply: (value) => ranges.forEach((entry) => entry.onChange(value)),
-      applyPercent: (percent) => ranges.forEach((entry) => entry.onChange(Math.max(entry.min, entry.value * (percent / 100)))),
+      // Each part's share stops where a value typed into its own field would (Antigravity, round 31: 100000% had no ceiling).
+      applyPercent: (percent) => ranges.forEach((entry) => entry.onChange(Math.min(typedSizeCeiling(own.id, entry.max), Math.max(entry.min, entry.value * (percent / 100))))),
     });
   }
   return fields;

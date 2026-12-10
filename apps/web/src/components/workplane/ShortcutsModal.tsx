@@ -243,6 +243,7 @@ const SHORTCUT_GROUPS: ShortcutGroup[] = [
     title: "editor.tool.split",
     mode: "geometry",
     shortcuts: [
+      { combos: ["← / → / ↑ / ↓", "Shift+← / → / ↑ / ↓", "Alt+← / → / ↑ / ↓"], label: "shortcuts.splitMovePlane" },
       { combos: ["Enter"], label: "shortcuts.splitApply" },
       { combos: ["Esc"], label: "shortcuts.splitCancel" },
     ],

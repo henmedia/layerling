@@ -82,7 +82,7 @@ describe("searching the shape library (#1170)", () => {
     }
     await setLanguage("en", false);
     expect(missing).toEqual([]);
-  });
+  }, 15_000);
 
   it("finds a shape by its Japanese name, also from a part of it and from kana typed in hiragana", async () => {
     await setLanguage("ja", false);

@@ -230,9 +230,22 @@ function sceneSignature(shapes: WorkplaneShape[]) {
  * What lets a stand-in of the history (historyMeshRelief.ts) count as the mesh it stands for: the same fingerprint
  * without reading its numbers, and a list of shapes holding stand-ins as canonical as the one it was made of.
  */
+const meshAdoptions: Array<HistoryReliefAdoption["mesh"]> = [];
+
+/**
+ * Lets another cache count a stand-in (or the plain mesh made of one) as the mesh it stands for. The project file
+ * registers its encoded mesh payloads here (lylProject.ts): without it the first save after a large mesh was kept
+ * smaller encoded and hashed the whole mesh again from the stand-in's numbers. Registered from there, as this file
+ * is loaded where the project file's code is not.
+ */
+export function onHistoryMeshAdoption(adopt: HistoryReliefAdoption["mesh"]) {
+  if (!meshAdoptions.includes(adopt)) meshAdoptions.push(adopt);
+}
+
 const historyReliefAdoption: HistoryReliefAdoption = {
   mesh: (from, to) => {
     if (!resourceSignatureCache.has(to)) resourceSignatureCache.set(to, objectResourceSignature(from));
+    for (const adopt of meshAdoptions) adopt(from, to);
   },
   shapes: (from, to) => {
     if (canonicalShapeLists.has(from)) canonicalShapeLists.add(to);
@@ -390,6 +403,23 @@ export function editorHistoryBranch(
   if (entries.length === 0) return { entries: [], index: 0 };
   const index = Math.min(Math.max(0, requestedIndex), entries.length - 1);
   return editorHistoryForExport(entries.slice(0, index + 1), index, limit);
+}
+
+/**
+ * Jumps the current position of the history to `requestedIndex` without cutting
+ * the list: steps jumped over stay for Redo (after jumping back) or Undo (after
+ * jumping forward). Returns `changed: false` when already at that state or empty.
+ */
+export function jumpEditorHistoryState(
+  entries: EditorHistoryEntry[],
+  currentIndex: number,
+  requestedIndex: number,
+): EditorHistoryState & { changed: boolean; direction: -1 | 0 | 1 } {
+  if (entries.length === 0) return { entries, index: 0, changed: false, direction: 0 };
+  const from = Math.min(Math.max(0, Math.round(currentIndex)), entries.length - 1);
+  const to = Math.min(Math.max(0, Math.round(requestedIndex)), entries.length - 1);
+  if (to === from) return { entries, index: from, changed: false, direction: 0 };
+  return { entries, index: to, changed: true, direction: to < from ? -1 : 1 };
 }
 
 /**

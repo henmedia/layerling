@@ -308,6 +308,12 @@ STL、OBJ 和 3MF 只带来三角形，而边缘工具只能处理最多 4,000 �
 
 更多： [阵列：直线与圆周](chapter:select-and-arrange#patterns-row-and-circle)
 
+### 如何为带有表面纹理或高密度网格的实体上的开口做倒角或圆角？
+
+{{ui:inspector.surfaceTexture}} 会将形状变成超过 {{ui:editor.tool.chamfer}} 与 {{ui:editor.tool.fillet}} 4,000 个三角形上限的密集网格，而用 {{ui:editor.tool.simplify}} 减到 4,000 个三角形又会破坏精细凹槽或纹样。请改为最后再加纹理：先取消组合，点击 {{ui:inspector.surfaceRemove}}（[[Alt+X]]）恢复光滑的精确实体，将其与孔组合后对开口边缘执行 {{ui:editor.tool.chamfer}} 或 {{ui:editor.tool.fillet}}，最后再重新应用 {{ui:inspector.surfaceTexture}}（关闭 {{ui:inspector.surfaceInside}}，或用 {{ui:inspector.surfaceFacesPick}} 仅选择外壁）。对于导入的 STL 网格，可将设为孔的 {{ui:shape.cylinder}} 与开口顶面齐平放置并将高度设为倒角尺寸，在 {{ui:inspector.taper}} 下开启 {{ui:inspector.keepProportions}}，让 {{ui:prop.topWidth}} 比 {{ui:prop.bottomWidth}} 大两倍倒角值后再组合，即可直接在网格上切出 45° 倒角。
+
+更多：[表面纹理](chapter:shapes#a-surface-texture)和[为边做倒角与圆角](chapter:edges-and-hollowing#chamfering-and-filleting-edges)
+
 ## 分组、孔与尺寸
 
 ### 为什么拉伸分组时孔会变成椭圆？
@@ -383,6 +389,12 @@ STL、OBJ 和 3MF 只带来三角形，而边缘工具只能处理最多 4,000 �
 {{ui:editor.tool.hollow}} 会让侧壁和底部厚度相同。先把物体掏空，然后选中它，在 {{ui:editor.section.mirrorPattern}} 组中打开 {{ui:faceTool.title}}，点击底部内侧，选择 {{ui:faceTool.direction.out}}，将 {{ui:faceTool.inset}} 保持为 0，并把 {{ui:faceTool.depth}} 设为额外增加的厚度，例如在 2 mm 的侧壁下做 4 mm 厚的底部，就设为 2 mm。然后点击 {{ui:faceTool.apply}}。外形尺寸保持不变。
 
 更多：[将面推出或推入 (Pushing a face out or in)](chapter:select-and-arrange#pushing-a-face-out-or-in)
+
+### 如何选择分割时哪一半带凸销？
+
+使用 {{ui:split.connectors.plugs}}、{{ui:split.connectors.lip}} 和 {{ui:split.connectors.dovetail}} 时，凸销、止口或榫舌始终位于切割平面箭头后方的一半（负侧），孔、凹槽或榫槽则位于箭头指向的一半（正侧）。点击 {{ui:split.title}} 窗口中的 {{ui:split.swapSides}}，即可原地将平面翻转 180°——在不移动切面的情况下互换两半的角色。
+
+更多：[分割](chapter:solids-and-holes#splitting)
 
 ## 打印与导出
 

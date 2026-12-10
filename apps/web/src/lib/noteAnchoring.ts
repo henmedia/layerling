@@ -50,7 +50,10 @@ export function noteAnchorFromWorld(shape: WorkplaneShape, point: Point): [numbe
 function distanceToSurface(shape: WorkplaneShape, point: THREE.Vector3) {
   const mesh = meshForShape(shape);
   if (!mesh.faces.length) return Number.POSITIVE_INFINITY;
-  const box = new THREE.Box3().setFromPoints(mesh.vertices.map(([x, y, z]) => new THREE.Vector3(x, y, z)));
+  // The box from the corners as they are, without a Vector3 for each of them.
+  const box = new THREE.Box3();
+  const corner = new THREE.Vector3();
+  for (const vertex of mesh.vertices) box.expandByPoint(corner.fromArray(vertex));
   if (box.expandByScalar(ON_SURFACE_TOLERANCE).containsPoint(point) === false) return Number.POSITIVE_INFINITY;
   const triangle = new THREE.Triangle();
   const closest = new THREE.Vector3();

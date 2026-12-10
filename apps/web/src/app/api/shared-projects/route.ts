@@ -808,6 +808,9 @@ async function renameProjectFile(root: string, folder: string, requestedName: st
 
     const renamedStat = await fs.stat(newPath);
     const renamedRevision = revisionForStat(renamedStat);
+    // What a design of the new name left here, deleted outside the app, is not this one's: pictures are also found by
+    // size, so an old one could show for it (as moving does, Antigravity round 34).
+    if (!sameFile) await removeSharedThumbnails(folder, newFileName);
     const thumbnail = await findSharedThumbnail(folder, fileName, currentStat);
     let hasThumbnail = false;
     if (thumbnail) {
@@ -883,6 +886,8 @@ async function copyProject(root: string, folder: string, requestedName: string, 
 
     const copyStat = await fs.stat(copyPath);
     const copyRevision = revisionForStat(copyStat);
+    // What a design of this name left here, deleted outside the app, is not the copy's (as moving does).
+    await removeSharedThumbnails(folder, copyFileName);
     const thumbnail = await findSharedThumbnail(folder, fileName, currentStat);
     let hasThumbnail = false;
     if (thumbnail) {
@@ -1132,6 +1137,7 @@ export async function POST(request: Request) {
   if (!sameOriginRequest(request)) return NextResponse.json({ error: "Shared projects only accept same-origin saves" }, { status: 403 });
 
   let lock: HeldLock | null = null;
+  let legacyLock: HeldLock | null = null;
   let temporaryPath = "";
   let temporaryThumbnailPath = "";
   try {
@@ -1168,7 +1174,8 @@ export async function POST(request: Request) {
     const { projectBytes: bytes, thumbnailBytes, description } = await sharedProjectRequestBytes(request, requestLimit);
     if (bytes.byteLength > LYL_LIMITS.archiveBytes) return NextResponse.json({ error: ".lyl file exceeds the shared storage size limit" }, { status: 413 });
     const summary = await inspectLylProjectPackage(bytes, { bounded: true });
-    const fileName = safeProjectFileName(requestUrl.searchParams.get("fileName") ?? summary.projectName);
+    const requestedFileName = requestUrl.searchParams.get("fileName") ?? summary.projectName;
+    const fileName = safeProjectFileName(requestedFileName);
     const filePath = path.join(folder, fileName);
     temporaryPath = path.join(folder, `.${fileName}.${randomUUID()}.tmp`);
 
@@ -1178,14 +1185,35 @@ export async function POST(request: Request) {
     const currentRevision = currentStat ? revisionForStat(currentStat) : null;
     const expectedRevision = unquoteEtag(request.headers.get("if-match"));
     const createOnly = request.headers.get("if-none-match") === "*";
-    if (currentStat && (createOnly || !expectedRevision || expectedRevision !== currentRevision)) {
-      return NextResponse.json(
-        { error: "The shared project changed after you opened it. Reload it or save under a different name.", currentRevision },
-        { status: 409 },
-      );
-    }
-    if (!currentStat && expectedRevision) {
-      return NextResponse.json({ error: "The shared project no longer exists. Save it under a different name." }, { status: 409 });
+    // A project saved before the rename is an .skf, and saving writes .lyl: saving it back replaces the .skf by an
+    // .lyl of the same name. Its revision is the .skf's, so that is the file the If-Match is checked against; before,
+    // the .lyl was looked for, not found, and every save of such a project was refused as gone (Antigravity round 32).
+    const legacyFileName = expectedRevision && /\.skf$/i.test(requestedFileName.trim()) ? existingProjectFileName(requestedFileName) : "";
+    const legacyPath = legacyFileName ? path.join(folder, legacyFileName) : "";
+    if (legacyPath) legacyLock = await acquireLock(legacyPath);
+    const legacyStat = legacyPath ? await regularFileStat(legacyPath) : null;
+    if (legacyStat) {
+      const legacyRevision = revisionForStat(legacyStat);
+      if (expectedRevision !== legacyRevision) {
+        return NextResponse.json(
+          { error: "The shared project changed after you opened it. Reload it or save under a different name.", currentRevision: legacyRevision },
+          { status: 409 },
+        );
+      }
+      // An .lyl of that name beside it is another project, which the .skf must not be written over.
+      if (currentStat) {
+        return NextResponse.json({ error: "A project of that name is already in this folder. Save it under a different name." }, { status: 409 });
+      }
+    } else {
+      if (currentStat && (createOnly || !expectedRevision || expectedRevision !== currentRevision)) {
+        return NextResponse.json(
+          { error: "The shared project changed after you opened it. Reload it or save under a different name.", currentRevision },
+          { status: 409 },
+        );
+      }
+      if (!currentStat && expectedRevision) {
+        return NextResponse.json({ error: "The shared project no longer exists. Save it under a different name." }, { status: 409 });
+      }
     }
 
     const temporaryHandle = await fs.open(temporaryPath, "wx");
@@ -1208,16 +1236,34 @@ export async function POST(request: Request) {
       } finally {
         await thumbnailHandle.close();
       }
-      await fs.rename(temporaryThumbnailPath, sharedThumbnailPath(folder, fileName, savedRevision));
-      temporaryThumbnailPath = "";
     }
     await fs.rename(temporaryPath, filePath);
     temporaryPath = "";
+    // The picture goes to its place once the project is there: moved first, a failed move left it behind under a name
+    // no project had, or over the picture the project already had (Antigravity round 33).
+    if (temporaryThumbnailPath) {
+      // The project is saved by now: a picture that cannot follow is left out (and removed below), not a failed save.
+      try {
+        await fs.rename(temporaryThumbnailPath, sharedThumbnailPath(folder, fileName, savedRevision));
+        temporaryThumbnailPath = "";
+      } catch {
+        // see above
+      }
+    }
+    if (legacyStat) {
+      // The .lyl holds it now: the .skf goes, with its pictures and description.
+      await fs.unlink(legacyPath).catch((error) => {
+        if ((error as NodeJS.ErrnoException).code !== "ENOENT") throw error;
+      });
+      await removeSharedThumbnails(folder, legacyFileName);
+    }
     const savedStat = await fs.stat(filePath);
-    const project = projectRecord(fileName, savedStat, Boolean(thumbnailBytes), folderPath);
+    // Only a picture that reached its place is announced, as store.php does.
+    const thumbnailWritten = Boolean(thumbnailBytes) && !temporaryThumbnailPath;
+    const project = projectRecord(fileName, savedStat, thumbnailWritten, folderPath);
     // Moving the file can change its modification time, so the thumbnail is
     // named after the revision the project ended up with.
-    if (thumbnailBytes && savedRevision !== project.revision) {
+    if (thumbnailWritten && savedRevision !== project.revision) {
       await fs.rename(sharedThumbnailPath(folder, fileName, savedRevision), sharedThumbnailPath(folder, fileName, project.revision)).catch(() => undefined);
     }
     // Every picture of the contents that were just replaced goes, also one that another computer wrote under
@@ -1233,14 +1279,16 @@ export async function POST(request: Request) {
     }
     if (savedRevision !== project.revision) await fs.unlink(sharedDescriptionPath(folder, fileName, savedRevision)).catch(() => undefined);
     return NextResponse.json(
-      { project: { ...withDescription(project, description), name: summary.projectName } },
-      { status: currentStat ? 200 : 201, headers: { "Cache-Control": "no-store", ETag: `"${project.revision}"` } },
+      // Named by its file, as in the listing and as store.php answers (Antigravity round 35); the name inside the
+      // package can differ from the file's.
+      { project: withDescription(project, description) },
+      { status: currentStat || legacyStat ? 200 : 201, headers: { "Cache-Control": "no-store", ETag: `"${project.revision}"` } },
     );
   } catch (error) {
     return failureResponse(error, "Could not save shared project", 400);
   } finally {
     if (temporaryPath) await fs.unlink(temporaryPath).catch(() => undefined);
     if (temporaryThumbnailPath) await fs.unlink(temporaryThumbnailPath).catch(() => undefined);
-    await releaseLocks(lock);
+    await releaseLocks(lock, legacyLock);
   }
 }

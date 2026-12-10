@@ -979,27 +979,60 @@ export function sectionOutline(p, steps = null) {
   return null
 }
 
-/** Ray from the centre in direction `th`: outermost crossing with the edges, and the number of crossings. */
-function castRay(outline, edges, th) {
-  const dx = Math.cos(th), dy = Math.sin(th)
+/** The outline's corners as flat numbers, for castMax and hasTwoHits. */
+function flatOutline(outline) {
   const m = outline.length
+  const xs = new Float64Array(m), ys = new Float64Array(m)
+  for (let i = 0; i < m; i++) {
+    xs[i] = outline[i][0]
+    ys[i] = outline[i][1]
+  }
+  return { xs, ys, m }
+}
+
+/**
+ * Ray from the centre in direction `th`: the outermost crossing with the edges (0 for none). With a small tolerance: a
+ * ray exactly through a corner must not slip past both edges (otherwise the radius there drops to the fallback value).
+ */
+function castMax(flat, edges, th) {
+  const dx = Math.cos(th), dy = Math.sin(th)
+  const { xs, ys, m } = flat
   let best = 0
-  const found = []
   for (const i of edges) {
-    const [x1, y1] = outline[i], [x2, y2] = outline[(i + 1) % m]
-    const ex = x2 - x1, ey = y2 - y1
+    const j = i + 1 === m ? 0 : i + 1
+    const x1 = xs[i], y1 = ys[i]
+    const ex = xs[j] - x1, ey = ys[j] - y1
     const den = dx * ey - dy * ex
     if (Math.abs(den) < 1e-14) continue
     const r = (x1 * ey - y1 * ex) / den
     const s = (x1 * dy - y1 * dx) / den
-    // With a small tolerance: a ray exactly through a corner must not slip past both edges
-    // (otherwise the radius there drops to the fallback value). The same corner counts only once.
+    if (s >= -1e-9 && s <= 1 + 1e-9 && r > 0 && r > best) best = r
+  }
+  return best
+}
+
+/**
+ * Whether the ray crosses the edges more than once, with castMax's tolerance; the same corner counts only once (a
+ * crossing within 1e-9 of the first one found). Stops at the second.
+ */
+function hasTwoHits(flat, edges, th) {
+  const dx = Math.cos(th), dy = Math.sin(th)
+  const { xs, ys, m } = flat
+  let first = NaN
+  for (const i of edges) {
+    const j = i + 1 === m ? 0 : i + 1
+    const x1 = xs[i], y1 = ys[i]
+    const ex = xs[j] - x1, ey = ys[j] - y1
+    const den = dx * ey - dy * ex
+    if (Math.abs(den) < 1e-14) continue
+    const r = (x1 * ey - y1 * ex) / den
+    const s = (x1 * dy - y1 * dx) / den
     if (s >= -1e-9 && s <= 1 + 1e-9 && r > 0) {
-      if (!found.some((f) => Math.abs(f - r) < 1e-9)) found.push(r)
-      if (r > best) best = r
+      if (first !== first) first = r
+      else if (!(Math.abs(first - r) < 1e-9)) return true
     }
   }
-  return [best, found.length]
+  return false
 }
 
 const BUCKETS = 512
@@ -1030,9 +1063,9 @@ function bucketEdges(outline) {
 
 /**
  * Edges by angle range for counting the crossings of a ray: every bucket holds, in rising order, at
- * least every edge that castRay can take as hit by a ray in that bucket - so the count is the same
+ * least every edge that castMax can take as hit by a ray in that bucket - so the count is the same
  * as over all edges. (The buckets of bucketEdges are tighter: a ray just beside a corner can miss the
- * edge that only the tolerance in castRay would still take.)
+ * edge that only the tolerance in castMax would still take.)
  * The tolerance lets a ray pass an edge's end by a billionth of the edge; seen from the centre that is
  * a tiny angle as long as the line of the edge keeps away from the centre, and two buckets of room
  * on each side are far more than enough. An edge whose line runs close by the centre (or one without
@@ -1100,14 +1133,15 @@ export function sectionTable(p) {
   } else if (p.section === 'vieleck' || p.section === 'gezeichnet') {
     const outline = sectionOutline(p)
     const { buckets, bucketOf } = bucketEdges(outline)
-    raw = (th) => castRay(outline, buckets[bucketOf(th)], th)[0]
+    const flat = flatOutline(outline)
+    raw = (th) => castMax(flat, buckets[bucketOf(th)], th)
     // (Not Math.max(...): an outline can have more points than a call takes arguments.)
     max = -Infinity
     for (const [x, y] of outline) max = Math.max(max, Math.hypot(x, y))
     const near = bucketEdgesForCount(outline, bucketOf)
     for (let k = 0; k < TABLE_SIZE && starShaped; k++) {
       const th = (2 * Math.PI * k) / TABLE_SIZE
-      if (castRay(outline, near[bucketOf(th)], th)[1] > 1) starShaped = false
+      if (hasTwoHits(flat, near[bucketOf(th)], th)) starShaped = false
     }
   } else raw = () => 1
   const table = new Float64Array(TABLE_SIZE)
@@ -1576,6 +1610,7 @@ export function vaseShape(input) {
   // Bottom rim with facets: the polygon of the lowest corners, exactly.
   const lowpolyRim = lowpoly ? Array.from({ length: p.lowpolyAround }, (_, j) => { const v = lowpolyVertex(0, j); return [v.r * Math.cos(v.theta), v.r * Math.sin(v.theta)] }) : null
   const lowpolyRimEdges = lowpoly ? lowpolyRim.map((_, i) => i) : null
+  const lowpolyRimFlat = lowpoly ? flatOutline(lowpolyRim) : null
   const slopeZ = (z) => (R(Math.min(H, z + 0.5)) - R(Math.max(0, z - 0.5))) / (Math.min(H, z + 0.5) - Math.max(0, z - 0.5))
   const dAngle = (2 * Math.PI) / TABLE_SIZE
   // (A pot for the wall has a flat back: its inner wall follows the outline, a round one would come through it.)
@@ -1610,7 +1645,7 @@ export function vaseShape(input) {
       return neck + lid.depth * threadDepthAt(theta, z, lid, p)
     }
   /** Outer rim of the bottom (with facets, the polygon of the lowest corners). */
-  const rimAt = (theta) => (lowpoly ? castRay(lowpolyRim, lowpolyRimEdges, theta)[0] || outerAt(theta, 0) * 0.5 : outerAt(theta, 0))
+  const rimAt = (theta) => (lowpoly ? castMax(lowpolyRimFlat, lowpolyRimEdges, theta) || outerAt(theta, 0) * 0.5 : outerAt(theta, 0))
   return { p, H, maxR, R, rotation, twistT, section, sectionAt, outerAt, minOuterAt, innerAt, baseInnerAt, rimAt, lowpolyVertex, lid, neck, wall }
 }
 

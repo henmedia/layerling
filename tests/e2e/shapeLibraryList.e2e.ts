@@ -6,7 +6,7 @@ import { MyShapesSection } from "@/components/workplane/MyShapesSection";
 import { ShapeLibraryList } from "@/components/workplane/ShapeLibraryList";
 import { searchCustomShapes } from "@/lib/customShapeSearch";
 import { setLanguage } from "@/lib/i18n";
-import { libraryShapeAssets, shapeAssetMenuLabel } from "@/lib/shapeCatalog";
+import { libraryShapeAssets, shapeAssetMenuLabel, shapeAssetTileTitle } from "@/lib/shapeCatalog";
 import { CLOSED_SECTIONS_STORAGE_KEY, SHAPE_LIBRARY_SECTIONS, storeRecentShape } from "@/lib/shapeLibrarySections";
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
@@ -241,5 +241,22 @@ describe("the custom shapes in the search and in order (Discussion #1537)", () =
     expect(sorted.indexOf("anchor")).toBeLessThan(sorted.indexOf("Moth"));
     expect(sorted.indexOf("Moth")).toBeLessThan(sorted.indexOf("Zebra"));
     expect(window.localStorage.getItem("layerling.myShapesOrder")).toBe("name");
+  });
+});
+
+describe("the building parts' tiles say how many parts they hold (Issue #2510)", () => {
+  it("names each style's count and the 60 in all, in the interface's language", async () => {
+    const cottage = libraryShapeAssets.find((shape) => shape.id === "archPart-cottage")!;
+    expect(shapeAssetTileTitle(cottage)).toBe("English cottage: 8 parts in this style, 60 in all");
+    expect(shapeAssetTileTitle(libraryShapeAssets.find((shape) => shape.id === "archPart")!)).toBe("Classic: 9 parts in this style, 60 in all");
+    // Other shapes keep their plain name.
+    const box = libraryShapeAssets.find((shape) => shape.kind === "box")!;
+    expect(shapeAssetTileTitle(box)).toBe(shapeAssetMenuLabel(box).replace(/\s+/g, " "));
+    await setLanguage("de", false);
+    try {
+      expect(shapeAssetTileTitle(cottage)).toMatch(/^.+: 8 Teile in diesem Stil, 60 insgesamt$/);
+    } finally {
+      await setLanguage("en", false);
+    }
   });
 });

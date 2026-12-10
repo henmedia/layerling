@@ -1032,7 +1032,8 @@ function handle_create_folder(string $root, string $folder, string $name): void
         fail('That folder name is not allowed', 400);
     }
     $target = $folder . DIRECTORY_SEPARATOR . $name;
-    if (is_dir($target)) {
+    // A file of that name is in the way as much as a folder (and is a 409 in the Node route too).
+    if (file_exists($target)) {
         fail('A folder of that name is already there', 409);
     }
     if (!@mkdir($target, 0775)) {
@@ -1244,7 +1245,8 @@ function handle_save(string $root, string $folder): void
         fail('That is not a .lyl project package', 400);
     }
 
-    $fileName = safe_project_file_name((string) ($_GET['fileName'] ?? ''));
+    $requestedFileName = (string) ($_GET['fileName'] ?? '');
+    $fileName = safe_project_file_name($requestedFileName);
     $filePath = $folder . DIRECTORY_SEPARATOR . $fileName;
     acquire_lock($filePath);
 
@@ -1253,11 +1255,32 @@ function handle_save(string $root, string $folder): void
     $expectedRevision = unquote_etag($_SERVER['HTTP_IF_MATCH'] ?? null);
     $createOnly = ($_SERVER['HTTP_IF_NONE_MATCH'] ?? '') === '*';
 
-    if ($currentStat !== null && ($createOnly || $expectedRevision === null || $expectedRevision !== $currentRevision)) {
-        fail('The shared project changed after you opened it. Reload it or save under a different name.', 409, ['currentRevision' => $currentRevision]);
+    // A project saved before the rename is an .skf, and saving writes .lyl: saving it back replaces the .skf by an
+    // .lyl of the same name, checked against the .skf's revision (as route.ts; Antigravity round 32).
+    $legacyFileName = $expectedRevision !== null && preg_match('/\.skf$/i', trim($requestedFileName)) === 1
+        ? existing_project_file_name($requestedFileName)
+        : '';
+    $legacyPath = $legacyFileName === '' ? '' : $folder . DIRECTORY_SEPARATOR . $legacyFileName;
+    if ($legacyPath !== '') {
+        acquire_lock($legacyPath);
     }
-    if ($currentStat === null && $expectedRevision !== null) {
-        fail('The shared project no longer exists. Save it under a different name.', 409);
+    $legacyStat = $legacyPath === '' ? null : regular_file_stat($legacyPath);
+    if ($legacyStat !== null) {
+        $legacyRevision = revision_for($legacyStat);
+        if ($expectedRevision !== $legacyRevision) {
+            fail('The shared project changed after you opened it. Reload it or save under a different name.', 409, ['currentRevision' => $legacyRevision]);
+        }
+        // An .lyl of that name beside it is another project, which the .skf must not be written over.
+        if ($currentStat !== null) {
+            fail('A project of that name is already in this folder. Save it under a different name.', 409);
+        }
+    } else {
+        if ($currentStat !== null && ($createOnly || $expectedRevision === null || $expectedRevision !== $currentRevision)) {
+            fail('The shared project changed after you opened it. Reload it or save under a different name.', 409, ['currentRevision' => $currentRevision]);
+        }
+        if ($currentStat === null && $expectedRevision !== null) {
+            fail('The shared project no longer exists. Save it under a different name.', 409);
+        }
     }
 
     $temporaryPath = $folder . DIRECTORY_SEPARATOR . '.' . $fileName . '.' . bin2hex(random_bytes(8)) . '.tmp';
@@ -1275,19 +1298,28 @@ function handle_save(string $root, string $folder): void
             @mkdir($thumbnailsRoot, 0775, true);
         }
         $pendingThumbnail = thumbnail_path($folder, $fileName, $savedRevision);
-        // Removed again unless the project below makes it into place.
-        cleanup_later($pendingThumbnail);
+        // Written beside its place first and moved there only once the project is: written straight onto its name,
+        // a failed move in the same second at the same size took away the picture the project already had
+        // (Antigravity round 33). Removed again unless the project below makes it into place.
+        $temporaryThumbnail = $pendingThumbnail . '.' . bin2hex(random_bytes(4)) . '.tmp';
+        cleanup_later($temporaryThumbnail);
         // A picture that could not be written (the folder belongs to someone else) is not announced below:
         // the design is saved without one instead of showing a broken picture.
-        $thumbnailWritten = @file_put_contents($pendingThumbnail, $thumbnailBytes) !== false;
+        $thumbnailWritten = @file_put_contents($temporaryThumbnail, $thumbnailBytes) !== false;
     }
 
     if (!@rename($temporaryPath, $filePath)) {
         fail('The finished project could not be moved into place', 500);
     }
     cleanup_now($temporaryPath);
-    if ($thumbnailBytes !== null) {
-        cleanup_now(thumbnail_path($folder, $fileName, $savedRevision));
+    if ($thumbnailBytes !== null && $thumbnailWritten) {
+        $thumbnailWritten = @rename($temporaryThumbnail, thumbnail_path($folder, $fileName, $savedRevision));
+        if ($thumbnailWritten) cleanup_now($temporaryThumbnail);
+    }
+    if ($legacyStat !== null) {
+        // The .lyl holds it now: the .skf goes, with its pictures and description.
+        @unlink($legacyPath);
+        remove_thumbnails($folder, $legacyFileName);
     }
 
     $savedStat = regular_file_stat($filePath);
@@ -1319,7 +1351,7 @@ function handle_save(string $root, string $folder): void
     }
 
     $record = with_description(project_record($fileName, $savedStat, $thumbnailWritten, folder_key($root, $folder)), $description);
-    send_json(['project' => $record], $currentStat === null ? 201 : 200, ['ETag' => '"' . $record['revision'] . '"']);
+    send_json(['project' => $record], $currentStat === null && $legacyStat === null ? 201 : 200, ['ETag' => '"' . $record['revision'] . '"']);
 }
 
 /** The name an export is written under: a clean stem and one of the known extensions, or null. */
@@ -1722,6 +1754,11 @@ function handle_rename_file(string $root, string $folder, string $requestedName)
         fail('The project vanished right after it was renamed', 500);
     }
     $renamedRevision = revision_for($renamedStat);
+    // What a design of the new name left here, deleted outside the app, is not this one's: pictures are also found by
+    // size, so an old one could show for it (as moving does, Antigravity round 34).
+    if (!$sameFile) {
+        remove_thumbnails($folder, $newFileName);
+    }
     $thumbnail = find_thumbnail($folder, $fileName, $currentStat);
     $hasThumbnail = false;
     if ($thumbnail !== null) {
@@ -1801,6 +1838,8 @@ function handle_copy(string $root, string $folder, string $requestedName): void
         fail('The copy vanished right after it was written', 500);
     }
     $copyRevision = revision_for($copyStat);
+    // What a design of this name left here, deleted outside the app, is not the copy's (as moving does).
+    remove_thumbnails($folder, $copyFileName);
     $thumbnail = find_thumbnail($folder, $fileName, $currentStat);
     $hasThumbnail = false;
     if ($thumbnail !== null) {

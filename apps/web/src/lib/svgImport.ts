@@ -334,6 +334,141 @@ export function expandSvgUseElements(source: string) {
   return new XMLSerializer().serializeToString(document);
 }
 
+/** The style properties the import reads, which a `<style>` rule may set. */
+const SVG_STYLE_PROPERTIES = new Set([
+  "fill", "fill-opacity", "fill-rule", "opacity", "stroke", "stroke-opacity", "stroke-width", "stroke-linejoin",
+  "stroke-linecap", "stroke-miterlimit", "visibility", "display",
+]);
+
+type SvgCssRule = { selector: { tag?: string; className?: string; id?: string }; specificity: number; order: number; declarations: [string, string][] };
+
+/**
+ * The rules of the drawing's `<style>` blocks with plain selectors (`rect`, `.cls-1`, `#logo`, lists of these),
+ * for the properties the import reads. Comments and at-rules (`@media`, `@font-face`) are left out, as are
+ * selectors with more parts, which no plain rule matches.
+ */
+function svgCssRules(root: Element): SvgCssRule[] {
+  const rules: SvgCssRule[] = [];
+  let order = 0;
+  for (const style of Array.from(root.getElementsByTagName("*")).filter((element) => element.localName === "style")) {
+    let text = (style.textContent ?? "").replace(/\/\*[\s\S]*?\*\//g, "");
+    // At-rules with a block, their nested braces included; then those that end with a semicolon.
+    for (let guard = 0; guard < 1000; guard += 1) {
+      const at = text.search(/@[\w-]+[^;{]*\{/);
+      if (at < 0) break;
+      let depth = 0;
+      let end = text.indexOf("{", at);
+      for (; end < text.length; end += 1) {
+        if (text[end] === "{") depth += 1;
+        else if (text[end] === "}" && --depth === 0) break;
+      }
+      text = text.slice(0, at) + text.slice(end + 1);
+    }
+    text = text.replace(/@[\w-]+[^;{]*;/g, "");
+    for (const match of text.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
+      const declarations: [string, string][] = [];
+      for (const part of match[2].split(";")) {
+        const colon = part.indexOf(":");
+        if (colon < 0) continue;
+        const property = part.slice(0, colon).trim().toLowerCase();
+        const value = part.slice(colon + 1).replace(/!\s*important\s*$/i, "").trim();
+        if (SVG_STYLE_PROPERTIES.has(property) && value) declarations.push([property, value]);
+      }
+      if (!declarations.length) continue;
+      for (const raw of match[1].split(",")) {
+        const selector = raw.trim();
+        const plain = selector.match(/^(?:([a-zA-Z][\w-]*)|\.(-?[_a-zA-Z][\w-]*)|#([\w-]+))$/);
+        if (!plain) continue;
+        const [, tag, className, id] = plain;
+        rules.push({
+          selector: tag ? { tag: tag.toLowerCase() } : className ? { className } : { id },
+          specificity: id ? 100 : className ? 10 : 1,
+          order: order++,
+          declarations,
+        });
+      }
+    }
+  }
+  return rules;
+}
+
+/**
+ * What SVGLoader does not do itself, done on the markup before it reads it (Antigravity, round 35):
+ * - The rules of `<style>` blocks are written onto the elements they match as presentation attributes. SVGLoader
+ *   reads them from the style sheet's `sheet`, which a document from DOMParser does not have, so the classes of an
+ *   Illustrator file (`.cls-1{fill:none}`) were lost: an unfilled frame came out filled. A rule outranks a
+ *   presentation attribute as in CSS; an inline `style` still outranks the rule, as SVGLoader reads it last.
+ * - A `<rect>`'s corner radii are clamped as SVG says: a missing one takes the other, neither is more than half its
+ *   side, a negative one counts as none; a rect of no width or height is not drawn. SVGLoader took a pill shape with
+ *   `rx="999"` as a loop crossing itself, nearly two metres across.
+ * Returns the source unchanged when it has neither or is not well-formed XML (the parse then says so).
+ */
+export function resolveSvgStylesAndRects(source: string) {
+  const hasStyle = /<style\b/i.test(source);
+  const hasRect = /<rect\b/i.test(source);
+  if ((!hasStyle && !hasRect) || typeof DOMParser === "undefined" || typeof XMLSerializer === "undefined") return source;
+  const document = new DOMParser().parseFromString(source, "image/svg+xml");
+  const root = document.documentElement;
+  if (!root || root.localName !== "svg" || document.getElementsByTagName("parsererror").length > 0) return source;
+  let changed = false;
+
+  const rules = hasStyle ? svgCssRules(root) : [];
+  if (rules.length) {
+    for (const element of Array.from(root.getElementsByTagName("*"))) {
+      if (element.localName === "style") continue;
+      const classes = new Set((element.getAttribute("class") ?? "").split(/\s+/).filter(Boolean));
+      const id = element.getAttribute("id");
+      const tag = element.localName.toLowerCase();
+      const winners = new Map<string, { value: string; specificity: number; order: number }>();
+      for (const rule of rules) {
+        const { selector } = rule;
+        const matches = selector.tag ? selector.tag === tag : selector.className ? classes.has(selector.className) : selector.id === id;
+        if (!matches) continue;
+        for (const [property, value] of rule.declarations) {
+          const won = winners.get(property);
+          if (!won || rule.specificity > won.specificity || (rule.specificity === won.specificity && rule.order > won.order)) {
+            winners.set(property, { value, specificity: rule.specificity, order: rule.order });
+          }
+        }
+      }
+      winners.forEach(({ value }, property) => {
+        if (element.getAttribute(property) === value) return;
+        element.setAttribute(property, value);
+        changed = true;
+      });
+    }
+  }
+
+  if (hasRect) {
+    for (const rect of Array.from(root.getElementsByTagName("*")).filter((element) => element.localName === "rect")) {
+      const width = svgLength(rect.getAttribute("width"));
+      const height = svgLength(rect.getAttribute("height"));
+      if (width === null || height === null) continue;
+      if (width <= 0 || height <= 0) {
+        rect.parentNode?.removeChild(rect);
+        changed = true;
+        continue;
+      }
+      const rxRaw = rect.getAttribute("rx");
+      const ryRaw = rect.getAttribute("ry");
+      if (rxRaw === null && ryRaw === null) continue;
+      const rxGiven = svgLength(rxRaw);
+      const ryGiven = svgLength(ryRaw);
+      // A radius that is no plain length (a percentage) is left to SVGLoader, as before.
+      if ((rxRaw !== null && rxGiven === null) || (ryRaw !== null && ryGiven === null)) continue;
+      const rxOwn = rxGiven !== null && rxGiven >= 0 ? rxGiven : null;
+      const ryOwn = ryGiven !== null && ryGiven >= 0 ? ryGiven : null;
+      const rx = Math.min(width / 2, rxOwn ?? ryOwn ?? 0);
+      const ry = Math.min(height / 2, ryOwn ?? rxOwn ?? 0);
+      if (rxGiven === rx && ryGiven === ry) continue;
+      rect.setAttribute("rx", String(rx));
+      rect.setAttribute("ry", String(ry));
+      changed = true;
+    }
+  }
+  return changed ? new XMLSerializer().serializeToString(document) : source;
+}
+
 function numericStyleValue(value: unknown, fallback = 1) {
   const parsed = typeof value === "number" ? value : Number.parseFloat(String(value ?? ""));
   return Number.isFinite(parsed) ? parsed : fallback;
@@ -368,9 +503,17 @@ function elementStyleValue(element: Element, property: string) {
   return typeof direct === "string" && direct ? direct : element.getAttribute(property);
 }
 
+/**
+ * Elements whose content is never drawn where it stands: a clip path, mask, pattern or marker is only a template
+ * for something else. SVGLoader skips only what lies in `<defs>`, and design tools (Figma, SVGO, Canva, Affinity)
+ * put clip paths straight under `<svg>` or `<g>`: their rectangle became a solid block (Antigravity, round 35).
+ */
+const NON_RENDERED_CONTAINERS = new Set(["defs", "clippath", "mask", "pattern", "marker", "symbol", "foreignobject"]);
+
 function elementOrAncestorSuppressesRendering(element: Element | null | undefined) {
   let current = element;
   while (current) {
+    if (NON_RENDERED_CONTAINERS.has(current.localName.toLowerCase())) return true;
     const display = elementStyleValue(current, "display")?.trim().toLowerCase();
     if (display === "none" || current.hasAttribute("hidden")) return true;
     const opacity = elementStyleValue(current, "opacity");
@@ -977,7 +1120,7 @@ export function svgProfilePaths(paths: readonly THREE.ShapePath[]) {
 export function parseSvgForImport(raw: string) {
   const source = resolveSvgTextEntities(raw);
   validateSvgSourcePreflight(source);
-  const parsed = svgLoader.parse(expandSvgUseElements(normalizeSvgUseReferences(normalizeSvgDocumentType(source))));
+  const parsed = svgLoader.parse(resolveSvgStylesAndRects(expandSvgUseElements(normalizeSvgUseReferences(normalizeSvgDocumentType(source)))));
   const parsedXml = parsed.xml as unknown as XMLDocument | Element;
   const root = "documentElement" in parsedXml ? parsedXml.documentElement : parsedXml;
   if (root.localName !== "svg" || root.querySelector("parsererror")) {
@@ -1336,7 +1479,9 @@ export type SvgPage = { x: number; y: number; width: number; height: number };
 export function svgPageOfDrawing(source: string): SvgPage | null {
   const tag = /<svg\b[^>]*>/i.exec(source)?.[0];
   if (!tag) return null;
-  const attribute = (name: string) => new RegExp(`\\b${name}\\s*=\\s*["']([^"']*)["']`, "i").exec(tag)?.[1];
+  // The attribute itself, after a space: \b also matched behind the hyphen of stroke-width, and a drawing with
+  // stroke-width="1.5" and no viewBox took a page 1.5 wide (Antigravity, round 34).
+  const attribute = (name: string) => new RegExp(`\\s${name}\\s*=\\s*["']([^"']*)["']`, "i").exec(tag)?.[1];
   const viewBox = attribute("viewBox");
   if (viewBox) {
     const [x, y, width, height] = viewBox.trim().split(/[\s,]+/).map(Number);

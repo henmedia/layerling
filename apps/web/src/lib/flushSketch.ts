@@ -2,7 +2,7 @@ import type { CrossSection, ManifoldToplevel } from "manifold-3d";
 import { flushLayerSolid } from "@/lib/flushLayers";
 import { cachedBackInside, fittedBackInside, tagLayerSolid } from "@/lib/tagBack";
 import { orderedCadSketchPaths, silhouetteSketchProfile } from "@/lib/sketchCadProfile";
-import { keyringSketchProfile } from "@/lib/sketchKeyring";
+import { keyringSketchProfile, sketchOutlineBounds } from "@/lib/sketchKeyring";
 import { sampledPath, strokedSketchProfile } from "@/lib/sketchStroke";
 import { customFontRevision } from "@/lib/textFonts";
 import type { SketchProfile } from "@/types/layerling";
@@ -19,7 +19,9 @@ function filledOutline(runtime: ManifoldToplevel, profile: SketchProfile): Sketc
   if (profile.stroke) {
     const stroked = strokedSketchProfile(runtime, outline);
     if (!stroked) return null;
-    outline = profile.silhouette ? silhouetteSketchProfile(stroked) : stroked;
+    // Only a "Wider" line fills what it closes (#215); a frame drawn inside, centred or outside keeps its inner wall,
+    // as the sketch is built without a hole (sketchStroke.ts, editorSketchCad.ts; round 35, 5.3).
+    outline = profile.silhouette && profile.stroke.align === "grow" ? silhouetteSketchProfile(stroked) : stroked;
   }
   return outline;
 }
@@ -75,7 +77,12 @@ export function sketchBackInfo(runtime: ManifoldToplevel, profile: SketchProfile
     const fitted = back.size !== undefined ? { size: back.size } : {};
     if (!back.region) return { offset: { x: 0, z: 0 }, clipped: back.clipped, ...fitted };
     const { min, max } = back.region.bounds();
-    return { offset: { x: (min[0] + max[0]) / 2 - back.middle.x, z: (min[1] + max[1]) / 2 - back.middle.z }, clipped: back.clipped, ...fitted };
+    // The offset is read against the middle of the icon's own outline (the sketch points before any widening): the
+    // layers are placed so that this middle stands on the place (iconLayerMiddleOffset), and a sharp or cut widening
+    // reaches further past a point than past a side, so the middle of the widened plate lies off it (round 35, 5.2).
+    const area = sketchOutlineBounds(profile);
+    const middle = area ? { x: (area.minX + area.maxX) / 2, z: (area.minZ + area.maxZ) / 2 } : back.middle;
+    return { offset: { x: (min[0] + max[0]) / 2 - middle.x, z: (min[1] + max[1]) / 2 - middle.z }, clipped: back.clipped, ...fitted };
   } finally {
     new Set(made).forEach((section) => section.delete());
   }

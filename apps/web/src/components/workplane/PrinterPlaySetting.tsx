@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
+import { markEscapeHandled } from "@/lib/escapeHandled";
 import { chooseFitTestPinBase, fitTestPinBaseChosen } from "@/lib/breakawayBase";
 import { fitTestLabel } from "@/lib/fitTest";
 import { numberLocale, t } from "@/lib/i18n";
@@ -18,8 +19,14 @@ export function PrinterPlaySetting({ onMakeFitTest, printer = "", printerName = 
   const [draft, setDraft] = useState<string | null>(null);
   const [pinBase, setPinBase] = useState(fitTestPinBaseChosen);
   const shown = draft ?? (play === null ? "" : play.toLocaleString(numberLocale(), { maximumFractionDigits: 3 }));
+  // Escape drops what was typed: the blur that may follow (the field is left, or the settings close) keeps nothing.
+  const cancelledRef = useRef(false);
   const commit = (text: string) => {
     setDraft(null);
+    if (cancelledRef.current) {
+      cancelledRef.current = false;
+      return;
+    }
     if (!text.trim()) {
       setPrinterPlayFor(printer, null);
       return;
@@ -43,11 +50,21 @@ export function PrinterPlaySetting({ onMakeFitTest, printer = "", printerName = 
           placeholder={t("workspace.printerPlayNone")}
           value={shown}
           onFocus={(event) => event.currentTarget.select()}
-          onChange={(event) => setDraft(event.currentTarget.value)}
+          onChange={(event) => {
+            cancelledRef.current = false;
+            setDraft(event.currentTarget.value);
+          }}
           onBlur={(event) => commit(event.currentTarget.value)}
           onKeyDown={(event) => {
             if (event.key === "Enter") event.currentTarget.blur();
-            if (event.key === "Escape") setDraft(null);
+            if (event.key === "Escape" && draft !== null) {
+              // Only the typing is undone; the settings stay open (a second Escape closes them).
+              event.preventDefault();
+              event.stopPropagation();
+              markEscapeHandled(event.nativeEvent);
+              cancelledRef.current = true;
+              setDraft(null);
+            }
           }}
         />
         <span>{t("workspace.printerPlayUnit")}</span>

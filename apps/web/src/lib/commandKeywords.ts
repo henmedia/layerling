@@ -1,3 +1,5 @@
+import { archPartEntryPartNames } from "@/lib/archPartShape";
+
 /**
  * Extra words the command search finds a command by, in both languages whatever
  * the interface language is - someone who knows "fillet" from another program
@@ -56,7 +58,7 @@ export const COMMAND_KEYWORDS: Readonly<Record<string, readonly string[]>> = {
   "surface-texture-copy": ["format painter", "copy texture", "copy pattern", "texture", "pattern", "surface", "oberfläche kopieren", "muster kopieren", "format übertragen", "textur"],
   "surface-texture-paste": ["format painter", "paste texture", "paste pattern", "apply texture", "texture", "pattern", "surface", "oberfläche einfügen", "muster einfügen", "format übertragen", "textur"],
   "surface-texture-remove": ["remove texture", "clear texture", "delete texture", "remove pattern", "plain", "texture", "pattern", "surface", "oberfläche entfernen", "textur entfernen", "muster entfernen", "textur"],
-  surfaceTexture: ["surface", "texture", "relief", "knurl", "knurling", "grip", "honeycomb", "bumps", "grooves", "cracks", "kintsugi", "oberfläche", "oberflaeche", "struktur", "muster", "rändel", "raendel", "waben", "noppen", "rillen", "risse", "griffig", "cells", "voronoi", "bricks", "brick", "wall", "half-timbering", "half timbering", "timber frame", "timber", "beams", "stone wall", "stones", "rubble", "fieldstone", "siding", "clapboard", "weatherboard", "boards", "planks", "cladding", "holzverkleidung", "bretter", "stülpschalung", "verschalung", "fachwerk", "balken", "roof", "roofing", "shingles", "shakes", "slate", "pantiles", "roof tiles", "standing seam", "dach", "dachziegel", "dachpfannen", "schindeln", "schiefer", "biberschwanz", "blechdach", "natursteinmauer", "naturstein", "bruchstein", "feldstein", "steinmauer", "squares", "square", "triangles", "triangle", "tiles", "quadrate", "dreiecke", "kacheln", "fliesen", "knit", "knitting", "rope", "weave", "basket", "carbon", "twill", "fibre", "fiber", "bark", "wood", "tree", "log", "rings", "grain", "image", "heightmap", "zellen", "ziegel", "mauer", "backstein", "strick", "seil", "geflecht", "korb", "köper", "koeper", "kohlefaser", "karbon", "borke", "rinde", "holz", "maserung", "jahresringe", "baum", "stamm", "körnung", "koernung", "bild", "multicolor", "multicolour", "two colors", "two colours", "mehrfarbig", "zweifarbig"],
+  surfaceTexture: ["surface", "texture", "relief", "knurl", "knurling", "grip", "honeycomb", "bumps", "grooves", "cracks", "kintsugi", "oberfläche", "oberflaeche", "struktur", "muster", "rändel", "raendel", "waben", "noppen", "rillen", "risse", "griffig", "cells", "voronoi", "bricks", "brick", "wall", "half-timbering", "half timbering", "timber frame", "timber", "beams", "stone wall", "stones", "rubble", "fieldstone", "siding", "clapboard", "weatherboard", "boards", "planks", "cladding", "holzverkleidung", "bretter", "stülpschalung", "verschalung", "fachwerk", "balken", "roof", "roofing", "shingles", "shakes", "slate", "pantiles", "roof tiles", "standing seam", "dach", "dachziegel", "dachpfannen", "schindeln", "schiefer", "biberschwanz", "blechdach", "natursteinmauer", "naturstein", "bruchstein", "feldstein", "steinmauer", "squares", "square", "triangles", "triangle", "tiles", "quadrate", "dreiecke", "kacheln", "fliesen", "knit", "knitting", "rope", "weave", "basket", "carbon", "twill", "fibre", "fiber", "bark", "wood", "tree", "log", "rings", "grain", "image", "heightmap", "zellen", "ziegel", "mauer", "backstein", "strick", "seil", "geflecht", "korb", "köper", "koeper", "kohlefaser", "karbon", "borke", "rinde", "holz", "maserung", "jahresringe", "baum", "stamm", "körnung", "koernung", "wrinkle", "wrinkle paint", "crinkle", "runzellack", "schrumpflack", "kräusellack", "kraeusellack", "bild", "multicolor", "multicolour", "two colors", "two colours", "mehrfarbig", "zweifarbig"],
   hollow: ["hollow", "shell", "aushoehlen", "aushöhlen", "wand", "wandstaerke", "wandstärke", "hohl"],
   cutOut: ["cut out", "subtract", "subtract copy", "mating part", "fit", "clearance", "tolerance", "sleeve", "socket", "female", "male", "ausschneiden", "abziehen", "subtrahieren", "gegenstück", "gegenstueck", "passung", "spiel", "aussparung", "hülse", "huelse"],
   punch: ["punch", "stamp", "silhouette", "outline", "project", "projection", "cut through", "shape through", "make hole", "stanzen", "stempel", "silhouette", "umriss", "projizieren", "durchstanzen", "loch machen"],
@@ -72,6 +74,7 @@ export const COMMAND_KEYWORDS: Readonly<Record<string, readonly string[]>> = {
   export: ["export", "save", "download", "print", "stl", "3mf", "step", "speichern", "drucken", "lyl", "drawing", "pdf", "zeichnung", "plan"],
   settings: ["settings", "options", "units", "grid", "einstellungen", "optionen", "einheit", "mm", "zoll"],
   "focus-mode": ["focus mode", "full screen", "fullscreen", "zen", "distraction free", "more room", "small screen", "laptop", "hide header", "hide footer", "fokusmodus", "vollbild", "mehr platz", "kleiner bildschirm", "kopfzeile ausblenden", "fusszeile ausblenden", "fußzeile ausblenden"],
+  "toggle-workplane": ["hide", "show", "toggle", "workplane", "work plane", "build plate", "plate", "grid", "underside", "below", "bottom", "arbeitsebene", "druckplatte", "raster", "gitter", "ausblenden", "einblenden", "unterseite"],
   "look-onto-workplane": ["look at", "normal to", "perpendicular", "square", "top view", "plan view", "face on", "camera", "senkrecht", "draufsicht", "kamera", "ansicht", "arbeitsebene"],
   "interactive-help": ["help", "interactive", "what is this", "explain", "question mark", "hilfe", "interaktiv", "was ist das", "erklaeren", "erklären", "fragezeichen"],
   "user-guide": ["user guide", "full guide", "manual", "handbook", "documentation", "docs", "help", "anleitung", "handbuch", "hilfe", "dokumentation"],
@@ -114,7 +117,7 @@ export const COMMAND_KEYWORDS: Readonly<Record<string, readonly string[]>> = {
 };
 
 /** The words of a shape, beyond its name: what people call it elsewhere. */
-export const SHAPE_KEYWORDS: Readonly<Record<string, readonly string[]>> = {
+const OWN_SHAPE_KEYWORDS: Readonly<Record<string, readonly string[]>> = {
   threadInsert: ["thread insert", "threaded insert", "heat set", "heat-set", "heat set insert", "brass insert", "insert nut", "screw insert", "m3 insert", "hole for insert", "gewindeeinsatz", "gewindeeinsätze", "gewindebuchse", "einpressmutter", "einschmelzmutter", "messingeinsatz", "schraubeneinsatz", "bohrung für einsatz"],
   magnetPocket: ["magnet", "magnets", "magnet pocket", "magnet hole", "neodymium", "top hat", "glue well", "joint magnet", "magnetic joint", "magnete", "magnettasche", "magnetloch", "zylinderhut", "aimant", "imán", "magneet", "magnes", "магнит", "磁铁", "磁鐵"],
   box: ["cube", "block", "quader", "wuerfel", "würfel", "rechteck"],
@@ -150,10 +153,13 @@ export const SHAPE_KEYWORDS: Readonly<Record<string, readonly string[]>> = {
   // The T-Clip and its seat (Discussion #2482), turned a quarter in a Nordic board's slot.
   skadisTClip: ["skadis", "skådis", "ikea", "nordic", "wall-system", "wall system", "pegboard", "t-clip", "tclip", "t clip", "clip", "flush", "twist", "lock", "klammer", "klemme", "drehverschluss", "befestigung"],
   skadisTClipSeat: ["skadis", "skådis", "ikea", "nordic", "wall-system", "wall system", "pegboard", "t-clip", "tclip", "t clip", "seat", "socket", "mount", "sitz", "aufnahme", "sockel", "befestigung"],
+  // The joiner (Discussion #2533), behind the seam of two Nordic boards.
+  skadisJoiner: ["skadis", "skådis", "ikea", "nordic", "wall-system", "wall system", "pegboard", "joiner", "connector", "join", "seam", "link", "verbinder", "verbinden", "stoßkante", "plattenverbinder", "lochwand"],
   dovetail: ["queue d'aronde", "schwalbenschwanz", "trapezoid", "trapèze"],
   bentTube: ["tube courbé", "tube plié", "gebogenes rohr", "rohrbogen"],
   counterbore: ["lamage", "senkbohrung", "zylindersenkung", "drill point", "bohrerspitze", "slotted hole", "langloch", "chamfer", "fase", "chanfrein"],
   countersink: ["fraisage", "kegelsenkung", "senkkopf", "double countersink", "both sides", "double fraisage", "doppelsenkung", "beidseitig", "drill point", "bohrerspitze", "slotted hole", "langloch", "recessed", "versenkt", "tiefer"],
+  washer: ["flat washer", "plain washer", "iso 7089", "din 125", "ring", "spacer", "shim", "rondelle", "unterlegscheibe", "beilagscheibe", "scheibe"],
   finishingWasher: ["rosette", "cup washer", "screw cup", "countersunk washer", "trim washer", "washer", "rondelle", "senkscheibe", "zierscheibe", "unterlegscheibe"],
   knurl: ["moletage", "moleté", "rändel", "rändelung"],
   teardrop: ["trou de larme", "tropfenbohrung", "larme"],
@@ -179,7 +185,7 @@ export const SHAPE_KEYWORDS: Readonly<Record<string, readonly string[]>> = {
   hinge: ["scharnier", "gelenk"],
   spring: ["coil", "feder", "spirale"],
   gridfinity: ["bin", "baseplate", "tray", "board game", "storage", "organizer", "organiser", "drawer", "box", "behaelter", "behälter", "bodenplatte", "schale", "einsatz", "spieleinsatz", "aufbewahrung", "sortierkasten", "schublade", "kiste"],
-  tube: ["pipe", "hollow cylinder", "washer", "rohr", "huelse", "hülse", "unterlegscheibe", "scheibe"],
+  tube: ["pipe", "hollow cylinder", "bushing", "sleeve", "rohr", "huelse", "hülse"],
   loft: ["loft", "transition", "adapter", "reducer", "funnel", "duct", "uebergang", "übergang", "trichter", "reduzierstueck", "reduzierstück", "eckig auf rund", "square to round"],
   torus: ["ring", "donut", "o-ring", "oring"],
   cove: ["hohlkehle", "kehle", "kehlleiste", "cove moulding", "cove molding", "scotia", "concave", "konkav", "inside corner", "innenecke", "fillet strip", "quarter hollow", "cavet", "congé", "gorge"],
@@ -208,6 +214,14 @@ export const SHAPE_KEYWORDS: Readonly<Record<string, readonly string[]>> = {
   heart: ["herz"],
   ruler: ["lineal", "measure", "messen"],
 };
+
+/**
+ * The words of a shape, beyond its name. A building part's tile is also found by the names of the parts in its style
+ * (archPartShape.ts, Issue #2510): the tile stands for all of them.
+ */
+export const SHAPE_KEYWORDS: Readonly<Record<string, readonly string[]>> = Object.fromEntries(
+  Object.entries(OWN_SHAPE_KEYWORDS).map(([id, words]) => [id, id.startsWith("archPart") ? [...words, ...archPartEntryPartNames(id)] : words]),
+);
 
 /** The keys that do what a toolbar button does, shown beside it in the command search. */
 export const COMMAND_SHORTCUTS: Readonly<Record<string, string>> = {

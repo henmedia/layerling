@@ -308,6 +308,12 @@ Uno schema circolare ruota le copie attorno a un centro, e la distanza del pezzo
 
 Altro: [Schemi: righe e cerchi](chapter:select-and-arrange#schemi-righe-e-cerchi)
 
+### Come posso smussare o arrotondare le aperture su un corpo con texture di superficie o una mesh fitta?
+
+{{ui:inspector.surfaceTexture}} trasforma una forma in una mesh fitta oltre il limite di 4.000 triangoli di {{ui:editor.tool.chamfer}} e {{ui:editor.tool.fillet}}, e ridurla a 4.000 triangoli con {{ui:editor.tool.simplify}} rovinerebbe scanalature o motivi sottili. Applica invece la texture per ultima: separa il gruppo, fai clic su {{ui:inspector.surfaceRemove}} ([[Alt+X]]) per riavere la forma esatta liscia, raggruppala con i fori, usa {{ui:editor.tool.chamfer}} o {{ui:editor.tool.fillet}} sui bordi e riapplica {{ui:inspector.surfaceTexture}} alla fine (lascia {{ui:inspector.surfaceInside}} disattivato o usa {{ui:inspector.surfaceFacesPick}} per applicare il motivo solo alle pareti esterne). Su una mesh STL importata, posiziona un {{ui:shape.cylinder}} come foro a filo dell'apertura con altezza pari allo smusso, attiva {{ui:inspector.keepProportions}} sotto {{ui:inspector.taper}}, imposta {{ui:prop.topWidth}} più largo di {{ui:prop.bottomWidth}} del doppio dello smusso e raggruppa per tagliare uno smusso a 45° direttamente nella mesh.
+
+Per saperne di più: [Una texture di superficie](chapter:shapes#una-texture-di-superficie) e [Smussare e raccordare gli spigoli](chapter:edges-and-hollowing#smussare-e-raccordare-gli-spigoli)
+
 ## Gruppi, fori e misure
 
 ### Perché i fori diventano ovali quando allungo un gruppo?
@@ -383,6 +389,12 @@ Per saperne di più: [Spaziatura uguale](chapter:select-and-arrange#spaziatura-u
 {{ui:editor.tool.hollow}} dà alle pareti e al fondo lo stesso spessore. Svuota prima il corpo, poi selezionalo e apri {{ui:faceTool.title}} nel gruppo {{ui:editor.section.mirrorPattern}}, fai clic sull’interno del fondo, scegli {{ui:faceTool.direction.out}}, lascia {{ui:faceTool.inset}} a 0 e imposta {{ui:faceTool.depth}} sullo spessore aggiuntivo, per esempio 2 mm per un fondo di 4 mm sotto pareti di 2 mm. Poi fai clic su {{ui:faceTool.apply}}. Le dimensioni esterne restano quelle che sono.
 
 Per saperne di più: [Estrudere una faccia verso l’esterno o l’interno](chapter:select-and-arrange#estrudere-una-faccia-verso-l-esterno-o-l-interno)
+
+### Come scelgo quale metà di una divisione riceve i perni?
+
+Con {{ui:split.connectors.plugs}}, {{ui:split.connectors.lip}} e {{ui:split.connectors.dovetail}}, perni, battuta o linguetta stanno sempre sulla metà dietro la freccia del piano di taglio (la metà meno), mentre fori, incasso o scanalatura vanno nella metà verso cui punta la freccia (la metà più). Fai clic su {{ui:split.swapSides}} nella finestra {{ui:split.title}} per ruotare il piano di 180° sul posto: le due metà si scambiano i ruoli senza spostare il taglio.
+
+Per saperne di più: [Dividere](chapter:solids-and-holes#dividere)
 
 ## Stampa ed esportazione
 

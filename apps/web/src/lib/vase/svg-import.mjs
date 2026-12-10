@@ -396,21 +396,30 @@ function simplifyClosed(poly, max) {
     const t = l > 0 ? Math.max(0, Math.min(1, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / l)) : 0
     return Math.hypot(p[0] - a[0] - t * dx, p[1] - a[1] - t * dy)
   }
+  // Per section between neighbouring kept points (from a to b, round the end): its largest deviation and where, the
+  // first of equal ones. Splitting a section changes only its two halves; the others keep what they found.
+  const sectionBest = (a, b) => {
+    let at = -1, d = 0
+    for (let i = (a + 1) % n; i !== b; i = (i + 1) % n) {
+      const e = segDist(poly[i], poly[a], poly[b])
+      if (e > d) { d = e; at = i }
+    }
+    return { a, b, at, d }
+  }
+  const sections = far === 0 ? [sectionBest(0, 0)] : [sectionBest(0, far), sectionBest(far, 0)]
   let count = 2
   while (count < max) {
-    // The largest deviation over all sections between kept points.
-    let best = -1, bestD = 0
-    const kept = []
-    for (let i = 0; i < n; i++) if (keep[i]) kept.push(i)
-    for (let k = 0; k < kept.length; k++) {
-      const a = kept[k], b = kept[(k + 1) % kept.length]
-      for (let i = (a + 1) % n; i !== b; i = (i + 1) % n) {
-        const d = segDist(poly[i], poly[a], poly[b])
-        if (d > bestD) { bestD = d; best = i }
-      }
+    // The largest deviation over all sections; of equal ones the first by index, as the points are gone through in order.
+    let pick = -1
+    for (let k = 0; k < sections.length; k++) {
+      const s = sections[k]
+      if (s.at < 0) continue
+      if (pick < 0 || s.d > sections[pick].d || (s.d === sections[pick].d && s.at < sections[pick].at)) pick = k
     }
-    if (best < 0 || bestD < 1e-4) break
-    keep[best] = 1
+    if (pick < 0 || sections[pick].d < 1e-4) break
+    const { a, b, at } = sections[pick]
+    keep[at] = 1
+    sections.splice(pick, 1, sectionBest(a, at), sectionBest(at, b))
     count++
   }
   const out = []

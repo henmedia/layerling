@@ -186,7 +186,9 @@ export function sketchProfileToRevolvePolygons(profile: SketchProfile, settings?
     return clipped.length >= 3 ? [clipped] : [];
   });
   if (paths.length === 0) return [];
-  const maxZ = Math.max(...paths.flatMap((points) => points.map((point) => point.z)));
+  // A loop, not Math.max(...list): a finely sampled outline has more points than a call takes (round 31).
+  let maxZ = -Infinity;
+  paths.forEach((points) => points.forEach((point) => { if (point.z > maxZ) maxZ = point.z; }));
   const toSectionPoint = (point: SampledPoint): Point2 => [-point.x, maxZ - point.z];
   return paths.flatMap((points) => {
     const sectionPoints = compactPolygon(points.map(toSectionPoint));

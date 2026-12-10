@@ -151,6 +151,6 @@ describe("the roof tile (#1931)", () => {
     const roofBranch = inspector.slice(inspector.indexOf("if (shape.polygonRoof) {"), inspector.indexOf("const nutPocketProperty"));
     expect(roofBranch).not.toContain('id: "sides"');
     expect(roofBranch).not.toContain('id: "polygonFlat"');
-    expect(inspector).toContain("onShapeDefaultsChange && propertyDefaults && !shape.polygonRoof ?");
+    expect(inspector).toContain("onShapeDefaultsChange && propertyDefaults && !shape.polygonRoof && !shape.washer ?");
   });
 });

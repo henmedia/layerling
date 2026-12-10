@@ -308,6 +308,12 @@ Un modèle circulaire fait tourner les copies autour d'un centre, et la distance
 
 Plus : [Modèles : rangée et cercle](chapter:select-and-arrange#modeles-rangee-et-cercle)
 
+### Comment chanfreiner ou arrondir des ouvertures sur un corps avec une texture de surface ou un maillage dense ?
+
+{{ui:inspector.surfaceTexture}} transforme une forme en un maillage dense dépassant la limite de 4 000 triangles de {{ui:editor.tool.chamfer}} et {{ui:editor.tool.fillet}}, et descendre à 4 000 triangles avec {{ui:editor.tool.simplify}} détruirait les rainures ou motifs fins. Appliquez plutôt la texture en dernier : dissociez, cliquez sur {{ui:inspector.surfaceRemove}} ([[Alt+X]]) pour retrouver la forme exacte lisse, groupez-la avec les trous, appliquez {{ui:editor.tool.chamfer}} ou {{ui:editor.tool.fillet}} sur les bords, puis remettez {{ui:inspector.surfaceTexture}} à la fin (laissez {{ui:inspector.surfaceInside}} désactivé ou utilisez {{ui:inspector.surfaceFacesPick}} pour ne texturer que les parois extérieures). Sur un maillage STL importé, placez un {{ui:shape.cylinder}} en trou au ras de l'ouverture avec la hauteur du chanfrein, activez {{ui:inspector.keepProportions}} sous {{ui:inspector.taper}}, rendez {{ui:prop.topWidth}} plus large que {{ui:prop.bottomWidth}} de deux fois le chanfrein et groupez pour tailler un chanfrein à 45° directement dans le maillage.
+
+Pour en savoir plus : [Une texture de surface](chapter:shapes#une-texture-de-surface) et [Chanfreinage et congés des bords](chapter:edges-and-hollowing#chanfreinage-et-conges-des-bords)
+
 ## Groupes, trous et dimensions
 
 ### Pourquoi les trous deviennent-ils ovales quand j'étire un groupe ?
@@ -383,6 +389,12 @@ Pour en savoir plus : [Espacement égal](chapter:select-and-arrange#espacement-e
 {{ui:editor.tool.hollow}} donne aux parois et au fond la même épaisseur. Évide d’abord le corps, sélectionne-le ensuite et ouvre {{ui:faceTool.title}} dans le groupe {{ui:editor.section.mirrorPattern}}, clique sur l’intérieur du fond, choisis {{ui:faceTool.direction.out}}, laisse {{ui:faceTool.inset}} à 0 et règle {{ui:faceTool.depth}} sur l’épaisseur supplémentaire, par exemple 2 mm pour un fond de 4 mm sous des parois de 2 mm. Clique ensuite sur {{ui:faceTool.apply}}. Les dimensions extérieures restent inchangées.
 
 Pour en savoir plus : [Tirer une face vers l'extérieur ou l'intérieur](chapter:select-and-arrange#tirer-une-face-vers-l-exterieur-ou-l-interieur)
+
+### Comment choisir quelle moitié d'un fractionnement reçoit les tenons ?
+
+Avec {{ui:split.connectors.plugs}}, {{ui:split.connectors.lip}} et {{ui:split.connectors.dovetail}}, les tenons, la lèvre ou la languette se trouvent toujours sur la moitié derrière la flèche du plan de coupe (la moitié moins), et les trous, le logement ou la rainure dans la moitié vers laquelle pointe la flèche (la moitié plus). Cliquez sur {{ui:split.swapSides}} dans la fenêtre {{ui:split.title}} pour retourner le plan de 180° sur place : les deux moitiés échangent leurs rôles sans déplacer la coupe.
+
+Pour en savoir plus : [Fractionnement](chapter:solids-and-holes#fractionnement)
 
 ## Impression et export
 

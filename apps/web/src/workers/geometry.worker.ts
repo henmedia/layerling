@@ -46,6 +46,9 @@ self.postMessage(buildMessage());
  * shapes along, and forgetting a kept mould master could delete it under a check still reading it.
  */
 let queue: Promise<void> = Promise.resolve();
+
+/** Tasks that read files or forget kept work: they build no body's display mesh, so they need not wait for Manifold. */
+const MANIFOLD_FREE_TASKS = new Set<GeometryWorkerRequest["task"]>(["stl", "obj", "step", "simplifyForget", "moldCheckForget"]);
 self.onmessage = (event: MessageEvent<GeometryWorkerRequest>) => {
   // A request that fails past its own catch (an answer that cannot be sent) must not stop the ones after it.
   queue = queue.then(() => handleRequest(event)).catch(() => undefined);
@@ -58,6 +61,12 @@ async function handleRequest(event: MessageEvent<GeometryWorkerRequest>) {
     await setLanguage(request.language, false);
     const received = new Map<unknown[], number>();
     const args = unpackValue(request.payload, request.buffers, [], received);
+    // A body's display mesh is built in full (Skadis holes, Gridfinity dividers, frames' round ends) only once
+    // Manifold has loaded, and a fresh worker - after a timeout or a called-off request - has not loaded it yet:
+    // without this an export, estimate, face read or overhang figure could take the stand-in mesh, and a STEP
+    // export would leave a Gridfinity bin out (report round 34, 19). Loaded once per worker; a failed load leaves
+    // the task as it was.
+    if (!MANIFOLD_FREE_TASKS.has(request.task)) await getManifoldRuntime().catch(() => null);
     let result: unknown;
     if (request.task === "group") {
       const { selected, triangleLimit } = args as { selected: WorkplaneShape[]; triangleLimit: number };

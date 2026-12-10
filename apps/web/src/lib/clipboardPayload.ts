@@ -21,11 +21,17 @@ export function copyViaSelectionField(length: number, hasClipboardApi: boolean) 
   return !hasClipboardApi || length <= LOCAL_CLIPBOARD_LIMIT;
 }
 
-export type ClipboardPayload<T> = { copiedAt: number; shapes: T[] };
+/**
+ * `fonts`: the own fonts the copied text uses that another tab may not have (one embedded in an opened .lyl and never
+ * stored in the browser), as the .lyl file carries them; without them a text pasted in another tab fell back to the
+ * standard font.
+ */
+export type ClipboardPayload<T> = { copiedAt: number; shapes: T[]; fonts?: unknown[] };
 
-/** The text for local storage and the system clipboard; `shapesJson` is the already serialised array. */
-export function encodeClipboardPayload(shapesJson: string, copiedAt: number) {
-  return `{"copiedAt":${Math.max(0, Math.floor(copiedAt))},"shapes":${shapesJson}}`;
+/** The text for local storage and the system clipboard; `shapesJson` (and `fontsJson`) the already serialised arrays. */
+export function encodeClipboardPayload(shapesJson: string, copiedAt: number, fontsJson?: string) {
+  const fonts = fontsJson && fontsJson !== "[]" ? `,"fonts":${fontsJson}` : "";
+  return `{"copiedAt":${Math.max(0, Math.floor(copiedAt))},"shapes":${shapesJson}${fonts}}`;
 }
 
 /** Reads what an earlier or current layerling wrote; a bare array (before stamps) counts as oldest. */
@@ -34,8 +40,11 @@ export function decodeClipboardPayload(text: string): ClipboardPayload<unknown> 
     const parsed = JSON.parse(text) as unknown;
     if (Array.isArray(parsed)) return { copiedAt: 0, shapes: parsed };
     if (parsed && typeof parsed === "object") {
-      const { copiedAt, shapes } = parsed as { copiedAt?: unknown; shapes?: unknown };
-      if (Array.isArray(shapes)) return { copiedAt: typeof copiedAt === "number" && Number.isFinite(copiedAt) ? copiedAt : 0, shapes };
+      const { copiedAt, shapes, fonts } = parsed as { copiedAt?: unknown; shapes?: unknown; fonts?: unknown };
+      if (Array.isArray(shapes)) {
+        const stamp = typeof copiedAt === "number" && Number.isFinite(copiedAt) ? copiedAt : 0;
+        return Array.isArray(fonts) && fonts.length ? { copiedAt: stamp, shapes, fonts } : { copiedAt: stamp, shapes };
+      }
     }
   } catch {
     // not ours

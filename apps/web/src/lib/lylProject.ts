@@ -1,13 +1,12 @@
 import { LYL_CREATED_WITH_VERSION, LYL_MEDIA_TYPE, LYL_THUMBNAIL_FILE } from "@/lib/lylConstants";
 export { LYL_CREATED_WITH_VERSION, LYL_MEDIA_TYPE, LYL_THUMBNAIL_FILE };
-import { checkedTypefaceData, customFontName, isCustomFontId, repairedTypefaceData, textCharacters, typefaceSubset } from "@/lib/customFonts";
+import { checkedTypefaceData, customFontName, isCustomFontId, repairedTypefaceData, sanitizeStoredTypefaceData, textCharacters, typefaceSubset } from "@/lib/customFonts";
 import { normalizeFlushLayer } from "@/lib/flushLayers";
 import { customFontEntry, registerCustomFont } from "@/lib/textFonts";
-import { Inflate, strFromU8, strToU8, unzip } from "fflate";
+import { Inflate, inflate, inflateSync, strFromU8, strToU8 } from "fflate";
 import { boundedProjectZip, forgetDeflatedProjectEntries, type LazyZipFile } from "@/lib/boundedProjectZip";
-import { editorHistoryEntry, forgetStringSignatures, hydrateEditorHistoryState, normalizeHistoryPlateChange, withHistoryPlateChange, type EditorHistoryEntry, type HistoryPlateChange } from "@/lib/editorHistory";
+import { editorHistoryEntry, forgetStringSignatures, hydrateEditorHistoryState, normalizeHistoryPlateChange, onHistoryMeshAdoption, withHistoryPlateChange, type EditorHistoryEntry, type HistoryPlateChange } from "@/lib/editorHistory";
 import { normalizePlacementWorkplane, placementWorkplaneIsBase, type PlacementWorkplane } from "@/lib/placementWorkplane";
-import { importedShapeFromObj } from "@/lib/objImport";
 import { normalizeProjectAsset, sha256Hex } from "@/lib/projectAssets";
 import { canonicalizeShape } from "@/lib/workplaneShapes";
 import { curvedTextMovedOver } from "@/lib/textGeometry";
@@ -31,8 +30,7 @@ import { FOLDING_HANDLE_LIMITS, FOLDING_HANDLE_MOUNTS } from "@/lib/foldingHandl
 import { pattiesSettingsProblem } from "@/lib/pattiesPattern";
 import { MAX_SBC_BUTTON_REACH, MAX_SBC_CLEARANCE, MAX_SBC_REACH, MAX_SBC_UP_REACH, MIN_SBC_UP_REACH, SBC_BOARD_ORDER } from "@/lib/sbcBoards";
 import { importedShapeFromStl, stlReadBeforeZUp, type StlReadOptions } from "@/lib/stlImport";
-import { decodeSvgBytes, importedShapeFromSvg } from "@/lib/svgImport";
-import { importedShapeFrom3mf, type ThreeMfReadOptions } from "@/lib/threemfImport";
+import type { ThreeMfReadOptions } from "@/lib/threemfImport";
 import { normalizeSelectionSets, readSelectionSets, type SelectionSet } from "@/lib/selectionSets";
 import { normalizeDesignView, normalizeSavedViews, readDesignView, readSavedViews, type DesignView, type SavedDesignViews } from "@/lib/designView";
 import { normalizeDesignDrawingInfo, readDesignDrawingInfo, type DesignDrawingInfo } from "@/lib/drawingInfo";
@@ -191,6 +189,40 @@ const LYL_MAX_FONTS = 64;
  * shelves that use it, in every undo state, so going back in the history still finds its letters.
  */
 function embeddedFonts(states: WorkplaneShape[][]): LylFontV1[] {
+  const characters = customFontCharacters(states);
+  const fonts: LylFontV1[] = [];
+  for (const [id, used] of characters) {
+    const entry = customFontEntry(id);
+    if (entry) fonts.push({ id, name: entry.name, typeface: typefaceSubset(entry.data, used) });
+  }
+  return fonts.sort((a, b) => a.id.localeCompare(b.id)).slice(0, LYL_MAX_FONTS);
+}
+
+/**
+ * The letters of the fonts of one's own that copied shapes use, for the clipboard: pasted in another tab or after a
+ * reload, a text in a font that came with an opened design (and was never kept in this browser) kept its font
+ * (Antigravity round 31).
+ */
+export function clipboardFonts(shapes: WorkplaneShape[]): LylFontV1[] {
+  return embeddedFonts([shapes]);
+}
+
+/** Registers the fonts a pasted clipboard brought along, as letters only; anything malformed is left out. */
+export function registerClipboardFonts(fonts: unknown[] | undefined) {
+  if (!fonts?.length) return;
+  try {
+    validateFonts(fonts).forEach((font) => registerCustomFont(font, false));
+  } catch {
+    // A clipboard written by hand or by another version: the texts fall back to the default font as before.
+  }
+}
+
+/** The fonts of one's own these states use (all of them, the undo states too): removing one of them from the browser keeps it for the design. */
+export function customFontIdsUsed(states: WorkplaneShape[][]): Set<string> {
+  return new Set(customFontCharacters(states).keys());
+}
+
+function customFontCharacters(states: WorkplaneShape[][]) {
   const characters = new Map<string, Set<string>>();
   const use = (font: string, texts: string[]) => {
     const glyphs = customFontEntry(font)?.data.glyphs as Record<string, unknown> | undefined;
@@ -224,12 +256,7 @@ function embeddedFonts(states: WorkplaneShape[][]): LylFontV1[] {
     shape.edgeTreatmentHistory?.forEach((entry) => visit(entry.before));
   };
   states.forEach((shapes) => shapes.forEach(visit));
-  const fonts: LylFontV1[] = [];
-  for (const [id, used] of characters) {
-    const entry = customFontEntry(id);
-    if (entry) fonts.push({ id, name: entry.name, typeface: typefaceSubset(entry.data, used) });
-  }
-  return fonts.sort((a, b) => a.id.localeCompare(b.id)).slice(0, LYL_MAX_FONTS);
+  return characters;
 }
 
 function validateFonts(fonts: unknown) {
@@ -239,8 +266,18 @@ function validateFonts(fonts: unknown) {
     const font = objectRecord(raw, `fonts[${index}]`);
     if (!isCustomFontId(font.id)) throw new Error(`fonts[${index}].id is invalid`);
     const name = customFontName(stringValue(font.name, `fonts[${index}].name`), "Font");
+    const label = `fonts[${index}].typeface`;
+    let checked: ReturnType<typeof checkedTypefaceData>;
+    try {
+      checked = checkedTypefaceData(font.typeface, label);
+    } catch {
+      // Designs saved before the stricter check may carry `ascender: null` (a NaN written as JSON) or one
+      // oversized glyph; mend them as the browser's font store does instead of refusing the whole design
+      // (Antigravity round 33). A font with no drawable glyph left is still refused.
+      checked = checkedTypefaceData(sanitizeStoredTypefaceData(font.typeface), label);
+    }
     // Letters written by an earlier version may have filled counters; they are put right as they come in.
-    return { id: font.id, name, data: repairedTypefaceData(checkedTypefaceData(font.typeface, `fonts[${index}].typeface`)) };
+    return { id: font.id, name, data: repairedTypefaceData(checked) };
   });
 }
 
@@ -659,6 +696,30 @@ function encodedAssetPayload(resource: object, encode: () => Uint8Array, lazy = 
   });
   return pending;
 }
+
+/**
+ * A large mesh that an old history step keeps smaller is a new object there (historyMeshRelief.ts), and so is the
+ * plain mesh made of it again on Undo. Their numbers are bit for bit those of the mesh, so its encoded payload holds
+ * for them: without this the first save after each change unpacked the whole mesh again, encoded and hashed it
+ * (a save with a 300,000-triangle mesh took 133–148 ms instead of 4–7 ms, measured in Node). Only the hash and size are taken over; the file itself is encoded from
+ * the new object when the save writes it, so the old mesh is not held here.
+ */
+function adoptEncodedMeshPayload(from: object, to: object) {
+  if (encodedAssetPayloads.has(to)) return;
+  const known = encodedAssetPayloads.get(from);
+  if (!known) return;
+  const mesh = to as NonNullable<WorkplaneShape["importedMesh"]>;
+  const pending = known.then(({ bytes, sha256 }): EncodedAssetPayload => ({
+    sha256,
+    bytes: { byteLength: bytes.byteLength, read: () => encodeMeshCache(mesh) },
+  }));
+  encodedAssetPayloads.set(to, pending);
+  pending.catch(() => {
+    if (encodedAssetPayloads.get(to) === pending) encodedAssetPayloads.delete(to);
+  });
+}
+
+onHistoryMeshAdoption(adoptEncodedMeshPayload);
 
 // The exact-CAD text of a body (its B-rep) is a string, which a WeakMap cannot
 // key, yet every undo state of an unchanged body carries the very same string.
@@ -1229,13 +1290,98 @@ function zipAsync(files: Record<string, Uint8Array | LazyZipFile>, level: NonNul
   return boundedProjectZip(files, level, stored, unchanging);
 }
 
-function unzipAsync(bytes: Uint8Array) {
+/** At most this many large entries are inflated in workers at the same time. */
+const UNZIP_WORKERS = 4;
+
+/**
+ * The files of a package (checked by inspectZipBeforeExpansion first), as fflate's `unzip` gives them, `wanted` ones
+ * only. fflate hands every entry of 512 KB and more to a worker of its own, all at once, as a view on the whole
+ * package that is cloned without a transfer list: each worker got a copy of the whole file, 35 workers x 80 MB for a
+ * large design (Antigravity round 31). Here each such entry goes as a copy of its own packed bytes, handed over, and
+ * no more than UNZIP_WORKERS at a time. Small or barely packed entries are inflated here, as fflate does.
+ */
+function unzipArchive(bytes: Uint8Array, wanted?: (name: string) => boolean) {
   return new Promise<ArchiveFiles>((resolve, reject) => {
-    unzip(bytes, (error, files) => {
-      if (error) reject(error);
-      else resolve(files);
-    });
+    const files: ArchiveFiles = {};
+    const large: Array<{ name: string; packed: Uint8Array; expanded: number }> = [];
+    const running = new Set<() => void>();
+    let failed = false;
+    const fail = (error: unknown) => {
+      if (failed) return;
+      failed = true;
+      running.forEach((terminate) => terminate());
+      running.clear();
+      reject(error instanceof Error ? error : new Error(String(error)));
+    };
+    try {
+      const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+      let eocd = bytes.byteLength - 22;
+      while (eocd >= 0 && view.getUint32(eocd, true) !== 0x06054b50) eocd -= 1;
+      if (eocd < 0) throw new Error("invalid zip data");
+      const entryCount = view.getUint16(eocd + 10, true);
+      let offset = view.getUint32(eocd + 16, true);
+      const seen = new Set<string>();
+      for (let index = 0; index < entryCount; index += 1) {
+        const method = view.getUint16(offset + 10, true);
+        const packedSize = view.getUint32(offset + 20, true);
+        const expanded = view.getUint32(offset + 24, true);
+        const nameLength = view.getUint16(offset + 28, true);
+        const local = view.getUint32(offset + 42, true);
+        // As fflate reads a name: UTF-8 only where the entry says so.
+        const name = strFromU8(bytes.subarray(offset + 46, offset + 46 + nameLength), !(view.getUint16(offset + 8, true) & 2048));
+        offset += 46 + nameLength + view.getUint16(offset + 30, true) + view.getUint16(offset + 32, true);
+        if (wanted && !wanted(name)) continue;
+        // The same checks as unzipBounded (Antigravity round 32): a local header where the directory points, the packed
+        // bytes inside the file, a stored entry as long as the directory says (its limits were checked on that size),
+        // and no name twice (inspectZipBeforeExpansion reads names as UTF-8, here a name without the flag is Latin-1).
+        if (local + 30 > bytes.byteLength || view.getUint32(local, true) !== 0x04034b50) throw new Error(`'${name}' is damaged`);
+        const start = local + 30 + view.getUint16(local + 26, true) + view.getUint16(local + 28, true);
+        if (start + packedSize > bytes.byteLength) throw new Error(`'${name}' is damaged`);
+        if (method === 0 && packedSize !== expanded) throw new Error(`'${name}' holds more than its directory says`);
+        if (seen.has(name)) throw new Error(".lyl package contains an unsafe or duplicate file path");
+        seen.add(name);
+        if (method === 0) files[name] = bytes.slice(start, start + packedSize);
+        else if (method !== 8) throw new Error(`unknown compression type ${method}`);
+        else if (expanded < 524_288 || packedSize > 0.8 * expanded) files[name] = inflateSync(bytes.subarray(start, start + packedSize), { out: new Uint8Array(expanded) });
+        else large.push({ name, packed: bytes.slice(start, start + packedSize), expanded });
+      }
+    } catch (error) {
+      fail(error);
+      return;
+    }
+    let next = 0;
+    const startNext = () => {
+      if (failed) return;
+      if (next >= large.length) {
+        if (running.size === 0) resolve(files);
+        return;
+      }
+      const entry = large[next++];
+      let terminate: () => void = () => undefined;
+      // fflate starts its worker right here: where that throws (no workers allowed), the workers already running are
+      // ended and the promise rejected, instead of an error out of a worker's callback that leaves it pending for good.
+      try {
+        terminate = inflate(entry.packed, { size: entry.expanded, consume: true }, (error, data) => {
+          running.delete(terminate);
+          if (error) fail(error);
+          else {
+            files[entry.name] = data;
+            startNext();
+          }
+        });
+      } catch (error) {
+        fail(error);
+        return;
+      }
+      running.add(terminate);
+    };
+    for (let slot = 0; slot < Math.min(UNZIP_WORKERS, large.length); slot += 1) startNext();
+    if (large.length === 0) resolve(files);
   });
+}
+
+function unzipAsync(bytes: Uint8Array) {
+  return unzipArchive(bytes);
 }
 
 /** Only the project.json of a package, or nothing when it cannot be read; the rest stays packed. */
@@ -1247,9 +1393,7 @@ function unzipProjectJson(bytes: Uint8Array) {
       resolve(null);
       return;
     }
-    unzip(bytes, { filter: (file) => file.name === "project.json" }, (error, files) => {
-      resolve(error ? null : files["project.json"] ?? null);
-    });
+    unzipArchive(bytes, (name) => name === "project.json").then((files) => resolve(files["project.json"] ?? null), () => resolve(null));
   });
 }
 
@@ -1691,6 +1835,17 @@ function validateShapeDefinition(definition: Record<string, unknown>, label: str
   // The folder of the object list it lies in (lib/listFolders).
   if (definition.listFolder !== undefined && typeof definition.listFolder !== "string") throw new Error(`${label}.listFolder must be a name`);
   if (definition.supportRibFor !== undefined && typeof definition.supportRibFor !== "string") throw new Error(`${label}.supportRibFor must be an id`);
+  // The other links to one body the editor writes as an id (a vase part, a texture fill, a bin's key, clip and swap label).
+  for (const field of ["vasePartOf", "surfaceFillOf", "gridfinityKeyOf", "gridfinityClipOf", "gridfinityLabelOf"] as const) {
+    if (definition[field] !== undefined && typeof definition[field] !== "string") throw new Error(`${label}.${field} must be an id`);
+  }
+  // A Rounded box's own corner radii (Discussion #1470), also on a box frame made of one.
+  if (definition.cornerFillets !== undefined) {
+    const corners = definition.cornerFillets;
+    if (!Array.isArray(corners) || corners.length !== 4 || !corners.every((radius) => typeof radius === "number" && Number.isFinite(radius) && radius >= 0 && radius <= 1e6)) {
+      throw new Error(`${label}.cornerFillets must be four radii`);
+    }
+  }
   // A mold part's master, group and settings (lib/moldTool).
   if (definition.moldOf !== undefined) {
     const mold = objectRecord(definition.moldOf, `${label}.moldOf`);
@@ -2473,8 +2628,8 @@ function validateShapeDefinition(definition: Record<string, unknown>, label: str
   }
   if (kind === "skadis") {
     // The bin, cup and board beside the hook; lenient the same way, the geometry clamps the values.
-    if (definition.skadisPart !== undefined && !["hook", "bin", "cup", "board", "label", "rail", "railPeg", "openGrid", "openGridSnap", "tClip", "tClipSeat"].includes(definition.skadisPart as string)) {
-      throw new Error(`${label}.skadisPart must be hook, bin, cup, board, label, rail, railPeg, openGrid, openGridSnap, tClip or tClipSeat`);
+    if (definition.skadisPart !== undefined && !["hook", "bin", "cup", "board", "label", "rail", "railPeg", "openGrid", "openGridSnap", "tClip", "tClipSeat", "joiner"].includes(definition.skadisPart as string)) {
+      throw new Error(`${label}.skadisPart must be hook, bin, cup, board, label, rail, railPeg, openGrid, openGridSnap, tClip, tClipSeat or joiner`);
     }
     for (const key of ["skadisWall", "skadisFloor", "skadisCornerRadius", "skadisBoard", "skadisLabelWidth", "skadisLabelHeight", "skadisLabelThickness", "skadisNotchWidth", "skadisNotchDepth", "skadisSlotChamfer", "skadisSplitBed"] as const) {
       if (definition[key] === undefined) continue;
@@ -2508,6 +2663,17 @@ function validateShapeDefinition(definition: Record<string, unknown>, label: str
     : undefined;
   if (kind === "bentTube" || parametricKind === "bentTube") {
     validateBentTubeDefinition(definition, label);
+  }
+  if (kind === "tube" || kind === "ring" || parametricKind === "tube" || parametricKind === "ring") {
+    if (definition.bentTubeProfile !== undefined && !BENT_TUBE_PROFILE_VALUES.has(definition.bentTubeProfile as string)) {
+      throw new Error(`${label}.bentTubeProfile is invalid`);
+    }
+    if (definition.bentTubeInnerProfile !== undefined && definition.bentTubeInnerProfile !== "none" && !BENT_TUBE_PROFILE_VALUES.has(definition.bentTubeInnerProfile as string)) {
+      throw new Error(`${label}.bentTubeInnerProfile is invalid`);
+    }
+    if (definition.washer !== undefined && typeof definition.washer !== "boolean") {
+      throw new Error(`${label}.washer must be true or false`);
+    }
   }
   if (kind === "port" && definition.portProfile !== undefined && !PORT_PROFILES.includes(definition.portProfile as PortProfile)) {
     throw new Error(`${label}.portProfile is not supported`);
@@ -2833,10 +2999,21 @@ async function defaultSourceImporter(asset: ProjectAsset, options: { stl?: StlRe
     }
     return importedShapeFromStl(asset.name, exactArrayBuffer(asset.bytes), options.stl).importedMesh as NonNullable<WorkplaneShape["importedMesh"]>;
   }
-  if (asset.sourceFormat === "obj") return importedShapeFromObj(asset.name, strFromU8(asset.bytes), true).importedMesh as NonNullable<WorkplaneShape["importedMesh"]>;
+  // The readers are loaded only when a mesh has to be built again from its file (Antigravity round 31): every other
+  // reader of a package (backups, the start page's cards, custom shapes) does without them.
+  if (asset.sourceFormat === "obj") {
+    const { importedShapeFromObj } = await import("@/lib/objImport");
+    return importedShapeFromObj(asset.name, strFromU8(asset.bytes), true).importedMesh as NonNullable<WorkplaneShape["importedMesh"]>;
+  }
   // Read as on import: CorelDRAW and some Windows tools save UTF-16 (#317), and the design keeps the file as it came.
-  if (asset.sourceFormat === "svg") return importedShapeFromSvg(asset.name, decodeSvgBytes(asset.bytes)).importedMesh as NonNullable<WorkplaneShape["importedMesh"]>;
-  if (asset.sourceFormat === "3mf") return importedShapeFrom3mf(asset.name, exactArrayBuffer(asset.bytes), options.threemf).importedMesh as NonNullable<WorkplaneShape["importedMesh"]>;
+  if (asset.sourceFormat === "svg") {
+    const { decodeSvgBytes, importedShapeFromSvg } = await import("@/lib/svgImport");
+    return importedShapeFromSvg(asset.name, decodeSvgBytes(asset.bytes)).importedMesh as NonNullable<WorkplaneShape["importedMesh"]>;
+  }
+  if (asset.sourceFormat === "3mf") {
+    const { importedShapeFrom3mf } = await import("@/lib/threemfImport");
+    return importedShapeFrom3mf(asset.name, exactArrayBuffer(asset.bytes), options.threemf).importedMesh as NonNullable<WorkplaneShape["importedMesh"]>;
+  }
   if (asset.sourceFormat === "step") {
     const { importedShapeFromStep } = await import("@/lib/stepImport");
     return (await importedShapeFromStep(asset.name, exactArrayBuffer(asset.bytes))).importedMesh as NonNullable<WorkplaneShape["importedMesh"]>;
@@ -3121,8 +3298,12 @@ function validateLegacyRuntimeShape(shape: WorkplaneShape, label: string) {
   if (cadBrep !== undefined && typeof cadBrep !== "string") throw new Error(`${label}.cadBrep is invalid`);
 }
 
+/**
+ * The package as bytes to read. Nothing here writes into them or hands their buffer over, and every file unpacked from
+ * them is a copy of its own: a copy of the whole package first only cost its size again (Antigravity round 31).
+ */
 function projectInputBytes(input: ArrayBuffer | Uint8Array) {
-  const bytes = input instanceof Uint8Array ? new Uint8Array(input) : new Uint8Array(input.slice(0));
+  const bytes = input instanceof Uint8Array ? input : new Uint8Array(input);
   if (!bytes.byteLength) throw new Error(".lyl file is empty");
   return bytes;
 }
@@ -3190,12 +3371,7 @@ function sceneOnlyLylDocument(raw: unknown): { document: Record<string, unknown>
 }
 
 function unzipOnly(bytes: Uint8Array, paths: Set<string>) {
-  return new Promise<ArchiveFiles>((resolve, reject) => {
-    unzip(bytes, { filter: (file) => paths.has(file.name) }, (error, files) => {
-      if (error) reject(error);
-      else resolve(files);
-    });
-  });
+  return unzipArchive(bytes, (name) => paths.has(name));
 }
 
 async function readPackagedLyl(bytes: Uint8Array, currentStateOnly = false, bounded = false) {

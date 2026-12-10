@@ -1,5 +1,5 @@
 import type { FontData } from "three/examples/jsm/loaders/FontLoader.js";
-import { checkedTypefaceData, isCustomFontId, repairedTypefaceData, type CustomTypeface } from "@/lib/customFonts";
+import { checkedTypefaceData, isCustomFontId, repairedTypefaceData, sanitizeStoredTypefaceData, type CustomTypeface } from "@/lib/customFonts";
 import { customFontEntry, registerCustomFont } from "@/lib/textFonts";
 
 /*
@@ -63,8 +63,9 @@ function announceChange() {
 /** The fonts kept in this browser, lightest first: id, name and when they came. */
 export async function storedCustomFonts(): Promise<Array<{ id: string; name: string; addedAt: number }>> {
   const all = (await withStore<StoredFont[]>("readonly", (store) => store.getAll() as IDBRequest<StoredFont[]>)) ?? [];
-  return all
-    .filter((font) => isCustomFontId(font?.id) && typeof font.name === "string")
+  const valid = all.filter((font) => isCustomFontId(font?.id) && typeof font.name === "string");
+  if (valid.some((font) => !customFontEntry(font.id)?.complete)) void registerStoredFonts(true);
+  return valid
     .map(({ id, name, addedAt }) => ({ id, name, addedAt }))
     .sort((a, b) => a.name.localeCompare(b.name));
 }
@@ -103,11 +104,18 @@ async function registerStoredFonts(onlyMissing: boolean) {
       try {
         if (!isCustomFontId(font?.id) || typeof font.name !== "string") continue;
         if (onlyMissing && customFontEntry(font.id)?.complete) continue;
-        const checked = checkedTypefaceData(font.data, font.name);
+        let checked: FontData;
+        try {
+          checked = checkedTypefaceData(font.data, font.name);
+        } catch {
+          // A single oversized ornament or NaN metric in one unused character previously discarded the whole
+          // stored font, leaving only a project's embedded A–Z subset so punctuation fell back to Sans.
+          checked = checkedTypefaceData(sanitizeStoredTypefaceData(font.data), font.name);
+        }
         // A font read by an earlier version may have filled counters and lost marks; put right once and kept so.
         const data = repairedTypefaceData(checked);
         registerCustomFont({ id: font.id, name: font.name, data }, true);
-        if (data !== checked) {
+        if (data !== font.data) {
           void withStore("readwrite", (store) => store.put({ id: font.id, name: font.name, addedAt: font.addedAt, data } satisfies StoredFont)).catch(() => undefined);
         }
       } catch {

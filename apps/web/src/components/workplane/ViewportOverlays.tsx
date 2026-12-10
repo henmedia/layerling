@@ -43,6 +43,9 @@ const RENDER_LAYER_SHAPES = 1;
 
 const MAX_SHARED_SHAPE_GEOMETRIES = 192;
 
+/** Points the shared geometries no body draws may hold together (each about 35 MB at a million). */
+const MAX_UNUSED_SHARED_GEOMETRY_VERTICES = 2_500_000;
+
 const MAX_SHARED_SHAPE_MATERIALS = 128;
 
 export const sharedShapeGeometryCache = new Map<string, { geometry: THREE.BufferGeometry; users: number }>();
@@ -2053,26 +2056,34 @@ export function syncCornerRulerWorldLines(state: ThreeState, rulers: CornerRuler
     }
     const geometry = new LineSegmentsGeometry();
     geometry.setPositions(lifted);
-    const material = new LineMaterial({
-      color: style.color,
-      linewidth: style.width,
-      worldUnits: false,
-      transparent: true,
-      opacity: style.opacity,
-      depthTest: ruler.occlude,
-      depthWrite: false,
-      alphaToCoverage: false,
-    });
-    if (style.dashed) {
-      material.dashed = true;
-      material.dashSize = 2.5;
-      material.gapSize = 2;
+    // One material per look, kept (marked cached, so disposeChildren leaves it): a new one at every step of a
+    // drag let three.js drop the compiled shaders with the old one and compile them again (Antigravity round 31).
+    const key = `ruler:${style.color}:${style.width}:${style.opacity}:${style.dashed ? 1 : 0}:${ruler.occlude ? 1 : 0}`;
+    let material = sharedOverlayMaterials.get(key) as LineMaterial | undefined;
+    if (!material) {
+      material = new LineMaterial({
+        color: style.color,
+        linewidth: style.width,
+        worldUnits: false,
+        transparent: true,
+        opacity: style.opacity,
+        depthTest: ruler.occlude,
+        depthWrite: false,
+        alphaToCoverage: false,
+      });
+      if (style.dashed) {
+        material.dashed = true;
+        material.dashSize = 2.5;
+        material.gapSize = 2;
+      }
+      // Lines on a plane that a plate or a body also lies in: the lines win the tie.
+      material.polygonOffset = true;
+      material.polygonOffsetFactor = -2;
+      material.polygonOffsetUnits = -2;
+      material.toneMapped = false;
+      material.userData.cached = true;
+      sharedOverlayMaterials.set(key, material);
     }
-    // Lines on a plane that a plate or a body also lies in: the lines win the tie.
-    material.polygonOffset = true;
-    material.polygonOffsetFactor = -2;
-    material.polygonOffsetUnits = -2;
-    material.toneMapped = false;
     material.resolution.set(Math.max(1, rect.width), Math.max(1, rect.height));
     const object = new LineSegments2(geometry, material);
     if (style.dashed) object.computeLineDistances();
@@ -2423,14 +2434,24 @@ const importedShapeProjectionBoundsCache = new WeakMap<object, Array<{ shape: Wo
 
 const MAX_PROJECTION_BOUNDS_PER_MESH = 16;
 
+/**
+ * Fields the measured bounds do not read: where the body stands, and its name, colour, marks and switches. With
+ * the id among the compared fields every copy of a mesh had an entry of its own, and twenty copies measured in
+ * one pass pushed each other out of the sixteen places, measuring all their points again every time
+ * (Antigravity round 31).
+ */
+const PROJECTION_BOUNDS_SKIP = new Set(["x", "z", "elevation", "id", "name", "color", "gridfinityLabelColor", "paint", "locked", "shapeLocked",
+  "hidden", "transparent", "multicolor", "finish", "listFolder", "formulas", "pinnedSizes", "pinnedSelections"]);
+
 function sameShapeApartFromPosition(a: WorkplaneShape, b: WorkplaneShape) {
   if (a === b) return true;
   const left = a as unknown as Record<string, unknown>;
   const right = b as unknown as Record<string, unknown>;
-  const keys = new Set([...Object.keys(left), ...Object.keys(right)]);
-  for (const key of keys) {
-    if (key === "x" || key === "z" || key === "elevation") continue;
-    if (left[key] !== right[key]) return false;
+  for (const key in left) {
+    if (!PROJECTION_BOUNDS_SKIP.has(key) && left[key] !== right[key]) return false;
+  }
+  for (const key in right) {
+    if (!PROJECTION_BOUNDS_SKIP.has(key) && !(key in left) && right[key] !== undefined) return false;
   }
   return true;
 }
@@ -2648,15 +2669,49 @@ function disposeSharedShapeGeometry(geometry: THREE.BufferGeometry) {
   geometry.dispose();
 }
 
-/** `keep`: a geometry just put in and not yet taken by its mesh, which must not go first. */
-export function trimSharedShapeGeometryCache(keep?: string) {
-  while (sharedShapeGeometryCache.size > MAX_SHARED_SHAPE_GEOMETRIES) {
-    const removable = [...sharedShapeGeometryCache.entries()].find(([key, entry]) => entry.users === 0 && key !== keep);
-    if (!removable) return;
-    const [key, entry] = removable;
+function sharedGeometryVertexCount(geometry: THREE.BufferGeometry) {
+  return geometry.getAttribute("position")?.count ?? 0;
+}
+
+/**
+ * At least the points of the unused shared geometries: raised whenever one becomes unused (put in, or let go
+ * by its last mesh), set to the true sum whenever it is counted. Only above the budget are they counted, so
+ * letting go of the bodies of a large scene does not walk the whole cache for each of them.
+ */
+let unusedSharedVerticesBound = 0;
+
+/**
+ * Keeps the shared geometries no body draws (users 0) within MAX_SHARED_SHAPE_GEOMETRIES entries and within
+ * MAX_UNUSED_SHARED_GEOMETRY_VERTICES points: a count alone let 192 states of a large mesh (each edit of a
+ * 300k-triangle body is a new one) hold their arrays and search trees (Antigravity round 31). The oldest go
+ * first (sharedShapeGeometry puts a geometry it hands out again at the end). `nowUnused`: the points of a
+ * geometry that has just become unused.
+ */
+function trimSharedGeometries(keep: string | undefined, nowUnused: number) {
+  unusedSharedVerticesBound += nowUnused;
+  if (sharedShapeGeometryCache.size <= MAX_SHARED_SHAPE_GEOMETRIES && unusedSharedVerticesBound <= MAX_UNUSED_SHARED_GEOMETRY_VERTICES) return;
+  let unusedVertices = 0;
+  let keptVertices = 0;
+  for (const [key, entry] of sharedShapeGeometryCache) {
+    if (entry.users !== 0) continue;
+    if (key === keep) keptVertices = sharedGeometryVertexCount(entry.geometry);
+    else unusedVertices += sharedGeometryVertexCount(entry.geometry);
+  }
+  const over = () => sharedShapeGeometryCache.size > MAX_SHARED_SHAPE_GEOMETRIES || unusedVertices + keptVertices > MAX_UNUSED_SHARED_GEOMETRY_VERTICES;
+  for (const [key, entry] of sharedShapeGeometryCache) {
+    if (!over()) break;
+    if (entry.users !== 0 || key === keep) continue;
     sharedShapeGeometryCache.delete(key);
+    unusedVertices -= sharedGeometryVertexCount(entry.geometry);
     disposeSharedShapeGeometry(entry.geometry);
   }
+  unusedSharedVerticesBound = unusedVertices + keptVertices;
+}
+
+/** `keep`: a geometry just put in and not yet taken by its mesh, which must not go first. */
+export function trimSharedShapeGeometryCache(keep?: string) {
+  const added = keep === undefined ? undefined : sharedShapeGeometryCache.get(keep);
+  trimSharedGeometries(keep, added && added.users === 0 ? sharedGeometryVertexCount(added.geometry) : 0);
 }
 
 export function releaseSharedShapeGeometry(mesh: THREE.Mesh | THREE.LineSegments) {
@@ -2667,17 +2722,41 @@ export function releaseSharedShapeGeometry(mesh: THREE.Mesh | THREE.LineSegments
   if (entry && entry.geometry === mesh.geometry) {
     entry.users = Math.max(0, entry.users - 1);
   }
-  trimSharedShapeGeometryCache();
+  trimSharedGeometries(undefined, entry && entry.users === 0 ? sharedGeometryVertexCount(entry.geometry) : 0);
 }
 
 export function trimSharedShapeMaterialCache() {
-  while (sharedShapeMaterialCache.size > MAX_SHARED_SHAPE_MATERIALS) {
-    const removable = [...sharedShapeMaterialCache.entries()].find(([, entry]) => entry.users === 0);
-    if (!removable) return;
-    const [key, entry] = removable;
+  if (sharedShapeMaterialCache.size <= MAX_SHARED_SHAPE_MATERIALS) return;
+  for (const [key, entry] of sharedShapeMaterialCache) {
+    if (sharedShapeMaterialCache.size <= MAX_SHARED_SHAPE_MATERIALS) return;
+    if (entry.users !== 0) continue;
     sharedShapeMaterialCache.delete(key);
     entry.material.dispose();
   }
+}
+
+/**
+ * Lets go of every shared geometry and material no body draws any more. The editor calls it once it has closed
+ * (after its view has taken its bodies out): what the closed design drew no longer waits in these caches for the
+ * next design or the start page (Antigravity round 31). Returns how many geometries and materials went.
+ */
+export function pruneUnusedSharedViewportResources() {
+  let geometries = 0;
+  let materials = 0;
+  for (const [key, entry] of sharedShapeGeometryCache) {
+    if (entry.users !== 0) continue;
+    sharedShapeGeometryCache.delete(key);
+    disposeSharedShapeGeometry(entry.geometry);
+    geometries += 1;
+  }
+  for (const [key, entry] of sharedShapeMaterialCache) {
+    if (entry.users !== 0) continue;
+    sharedShapeMaterialCache.delete(key);
+    entry.material.dispose();
+    materials += 1;
+  }
+  unusedSharedVerticesBound = 0;
+  return { geometries, materials };
 }
 
 export function releaseSharedShapeMaterials(mesh: THREE.Mesh | THREE.LineSegments) {

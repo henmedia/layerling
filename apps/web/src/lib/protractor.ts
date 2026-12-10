@@ -1,4 +1,5 @@
 import { GridWelder } from "@/lib/gridWeld";
+import { triangleGraph } from "@/lib/roundFaceAxis";
 
 /**
  * The protractor (#1228): the angle at a corner between two points, and the angle between two faces.
@@ -113,6 +114,11 @@ const SMOOTH_NEIGHBOUR_DEGREES = 20;
 export function facetOfCurvedSurface(positions: ArrayLike<number>, region: readonly number[]) {
   const triangleCount = Math.floor(positions.length / 9);
   if (region.length === 0) return false;
+  // World corners the viewport keeps (a Float64Array) have their graph kept too: the triangles at the patch's corners
+  // are looked at instead of the whole mesh three times over on every facet the pointer crosses (round 35, 8). The
+  // corners are welded the same way (Math.round(value / weld) on each axis); a triangle without an area has no
+  // direction either way.
+  if (positions instanceof Float64Array) return facetOfCurvedSurfaceByCorners(positions, region);
   let extent = 1;
   for (let axis = 0; axis < 3; axis += 1) {
     let min = Number.POSITIVE_INFINITY;
@@ -195,6 +201,35 @@ export function facetOfCurvedSurface(positions: ArrayLike<number>, region: reado
     const turn = angleOfDirections(faceNormal, normal(triangle));
     // The winding of display meshes is not always consistent, so a neighbour may point either way.
     if (turn !== null && Math.min(turn, 180 - turn) < SMOOTH_NEIGHBOUR_DEGREES) return true;
+  }
+  return false;
+}
+
+function facetOfCurvedSurfaceByCorners(positions: Float64Array, region: readonly number[]) {
+  const { cornerId, start, around } = triangleGraph(positions).corners;
+  const normal = (triangle: number): ProtractorVector => {
+    const o = triangle * 9;
+    const u = { x: positions[o + 3] - positions[o], y: positions[o + 4] - positions[o + 1], z: positions[o + 5] - positions[o + 2] };
+    const v = { x: positions[o + 6] - positions[o], y: positions[o + 7] - positions[o + 1], z: positions[o + 8] - positions[o + 2] };
+    return { x: u.y * v.z - u.z * v.y, y: u.z * v.x - u.x * v.z, z: u.x * v.y - u.y * v.x };
+  };
+  const patchCorners = new Set<number>();
+  for (const triangle of region) for (let corner = 0; corner < 3; corner += 1) patchCorners.add(cornerId[triangle * 3 + corner]);
+  const inPatch = new Set(region);
+  const seen = new Set<number>();
+  const faceNormal = normal(region[0]);
+  for (const id of patchCorners) {
+    for (let at = start[id]; at < start[id + 1]; at += 1) {
+      const triangle = around[at];
+      if (inPatch.has(triangle) || seen.has(triangle)) continue;
+      seen.add(triangle);
+      let shared = 0;
+      for (let corner = 0; corner < 3; corner += 1) if (patchCorners.has(cornerId[triangle * 3 + corner])) shared += 1;
+      if (shared < 2) continue;
+      const turn = angleOfDirections(faceNormal, normal(triangle));
+      // The winding of display meshes is not always consistent, so a neighbour may point either way.
+      if (turn !== null && Math.min(turn, 180 - turn) < SMOOTH_NEIGHBOUR_DEGREES) return true;
+    }
   }
   return false;
 }

@@ -1,6 +1,6 @@
 {
   "name": "layerling",
-  "version": "1.196.0",
+  "version": "1.197.0",
   "private": true,
   "description": "Easy 3D CAD for 3D printing. A local-first 3D editor that runs in your browser.",
   "author": {
@@ -16,9 +16,9 @@
     "copy:manifold": "node scripts/copy-manifold.mjs",
     "fonts:japanese": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/build-japanese-typeface.mjs",
     "clean:cache": "node scripts/clean-next-cache.mjs",
-    "predev": "node scripts/check-node-version.mjs && npm run copy:occt && npm run copy:manifold && npm run fonts:japanese && npm run guide && npm run theme:graphite",
+    "predev": "node scripts/check-node-version.mjs && npm run copy:occt && npm run copy:manifold && npm run fonts:japanese && npm run guide && npm run whatsnew && npm run theme:graphite",
     "dev": "next dev apps/web",
-    "prebuild": "node scripts/check-node-version.mjs && npm run copy:occt && npm run copy:manifold && npm run fonts:japanese && npm run guide && npm run theme:graphite",
+    "prebuild": "node scripts/check-node-version.mjs && npm run copy:occt && npm run copy:manifold && npm run fonts:japanese && npm run guide && npm run whatsnew && npm run theme:graphite",
     "build": "next build apps/web",
     "export": "node scripts/build-static-export.mjs",
     "verify:static-worker-assets": "node scripts/verify-static-worker-assets.mjs",
@@ -32,6 +32,7 @@
     "icons:brand": "vitest run --config tests/vitest.tools.config.ts tests/tools/renderBrandIcons.tool.ts",
     "icons:social": "node scripts/render-social-card.mjs",
     "guide": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/build-guide.mjs",
+    "whatsnew": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/split-whats-new.mjs",
     "i18n:status": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/i18n-status.mjs",
     "videos:sync": "node scripts/sync-videos.mjs",
     "guide:images": "node scripts/guide-screenshots.mjs",

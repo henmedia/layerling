@@ -1,6 +1,7 @@
 "use client";
 
 import { GuideHelpLink } from "@/components/GuideHelpLink";
+import { GridEyeIcon } from "@/components/GridEyeIcon";
 import { FocusModeBar } from "@/components/workplane/FocusModeBar";
 import { FavoriteContextMenu, FavoritesFloatingBar, FavoritesRibbonGroup, TOUCH_HOLD_MS, TOUCH_SLOP, type FavoriteItem, type FavoriteMenuState } from "@/components/workplane/FavoritesBar";
 import { setFavoriteToolLabels, useFavoriteTools } from "@/lib/favoriteTools";
@@ -42,7 +43,8 @@ import { guideHref } from "@/lib/guideLinks";
 import { readCustomShortcuts, runCustomShortcutKey, setCustomShortcutCommandSource } from "@/lib/customShortcuts";
 import { LanguageSwitch } from "@/components/LanguageSwitch";
 import { ThemeSwitch } from "@/components/ThemeSwitch";
-import { libraryShapeAssets, shapeAssetColor, shapeAssetLabel, shapeAssetMenuLabel, type ToolbarShapeAsset } from "@/lib/shapeCatalog";
+import { libraryShapeAssets, shapeAssetColor, shapeAssetLabel, shapeAssetMenuLabel, shapeAssetTileTitle, type ToolbarShapeAsset } from "@/lib/shapeCatalog";
+import { archPartEntryPartCount } from "@/lib/archPartShape";
 import type { CadModifierKind } from "@/lib/cadModifierTypes";
 import type { ShapeAsset, SketchOperation, WorkplaneWorkspaceSettings } from "@/types/layerling";
 import type { TopPanel } from "./TopActionPanel";
@@ -212,6 +214,11 @@ export type SelectionFacts = {
   isMesh: boolean;
   /** Two sketch or SVG bodies a loft can join. */
   loftable: boolean;
+  /**
+   * Something selected is of locked shape (Ctrl+Shift+L) or holds such a part: it can be moved and turned but not
+   * changed, so a tool that would change it names that lock instead of asking for a body (round 35).
+   */
+  bodyLocked?: boolean;
 };
 
 /** Whether the selection has all a tool needs but being unlocked, so that the lock is what stops it. */
@@ -236,7 +243,9 @@ export function missingForTool(tool: { id: string; enabled: boolean; needs?: Too
   if (tool.enabled) return null;
   if (historyViewActive && tool.id !== "history") return t("editor.needs.historyView");
   if (!tool.needs) return null;
-  return facts.locked && onlyLockMissing(tool.needs, facts) ? t("editor.needs.locked") : needText(tool.needs);
+  if (facts.locked && onlyLockMissing(tool.needs, facts)) return t("editor.needs.locked");
+  if (facts.bodyLocked && onlyLockMissing(tool.needs, facts)) return t("status.shapeLockRefused");
+  return needText(tool.needs);
 }
 
 /**
@@ -983,6 +992,8 @@ export function SecondaryToolbar({
       if (!(event.ctrlKey || event.metaKey) || event.shiftKey || event.altKey || pressedKey(event) !== "k") return;
       // Not over a dialog that holds the keys, nor behind the start page (Antigravity, round 20).
       if (editorKeysHeld()) return;
+      // Nor while a body is split or a drag changes the design, as the keys of your own below (Antigravity, round 32).
+      if (splitActiveRef.current || interactionActiveRefRef.current?.current) return;
       event.preventDefault();
       openPaletteRef.current();
     };
@@ -1112,7 +1123,7 @@ export function SecondaryToolbar({
     { id: "copy", label: t("editor.tool.copy"), icon: ToolbarCopyIcon, action: onCopy, enabled: hasSelection, needs: need("selection") },
     { id: "paste", label: t("editor.tool.paste"), icon: ToolbarPasteIcon, action: onPaste, enabled: hasClipboard, hint: hasClipboard ? null : t("editor.needs.clipboard") },
     { id: "duplicate", label: t("editor.tool.duplicate"), icon: ToolbarDuplicateIcon, action: onDuplicate, enabled: hasSelection, needs: need("selection") },
-    { id: "delete", label: t("editor.tool.delete"), icon: ToolbarTrashIcon, action: onDelete, enabled: canModifySelection, needs: need("selection") },
+    { id: "delete", label: t("editor.tool.delete"), icon: ToolbarTrashIcon, action: onDelete, enabled: canModifySelection && !selectionFacts.bodyLocked, needs: need("selection") },
     { id: "undo", label: t("editor.tool.undo"), icon: ToolbarUndoIcon, action: onUndo, enabled: canUndo, hint: canUndo ? undoHint : null, onHover: onUndoRedoHover },
     { id: "redo", label: t("editor.tool.redo"), icon: ToolbarRedoIcon, action: onRedo, enabled: canRedo, hint: canRedo ? redoHint : null, onHover: onUndoRedoHover },
     { id: "history", label: t("editor.tool.history"), icon: ToolbarHistoryIcon, action: onHistoryView, enabled: canHistoryView, active: historyViewActive },
@@ -1155,7 +1166,7 @@ export function SecondaryToolbar({
     { id: "layer-check", label: t("editor.tool.layerCheck"), icon: ToolbarLayerCheckIcon, action: onLayerCheck, enabled: canCheckClearance || layerCheckActive, active: layerCheckActive, needs: need("visibleBodies") },
   ];
   const modifyTools = [
-    { id: "mirror", section: "pattern", label: t("editor.tool.mirror"), icon: ToolbarMirrorIcon, action: onMirror, enabled: canModifySelection, active: mirrorMode, needs: need("selection") },
+    { id: "mirror", section: "pattern", label: t("editor.tool.mirror"), icon: ToolbarMirrorIcon, action: onMirror, enabled: canModifySelection && !selectionFacts.bodyLocked, active: mirrorMode, needs: need("selection") },
     { id: "pivot", section: "pattern", label: t("editor.tool.rotationPivot"), icon: ToolbarRotationPivotIcon, action: onRotationPivot, enabled: canModifySelection, active: rotationPivotActive, needs: need("selection") },
     { id: "array", section: "pattern", label: t("editor.tool.array"), icon: ToolbarPatternIcon, action: onArray, enabled: canModifySelection, active: arrayActive, needs: need("selection") },
     { id: "holePattern", section: "pattern", label: t("holePattern.title"), icon: ToolbarHolePatternIcon, action: onHolePattern, enabled: canHolePattern, active: holePatternActive, needs: need("oneSolid") },
@@ -1198,14 +1209,17 @@ export function SecondaryToolbar({
   const renderToolButton = (tool: ToolbarTool) => toolButton(tool, false);
   /** One shape of the library: a click puts it in, a drag drops it where it is let go, a tap does on a touch screen. */
   function shapeTile(shape: ToolbarShapeAsset) {
+    // A building part's tile stands for its whole style: the number on it says how many parts that is (Issue #2510).
+    const partCount = shape.kind === "archPart" ? archPartEntryPartCount(shape.id) : 0;
+    const tileTitle = shapeAssetTileTitle(shape);
     return (
       <button
         className="shape-menu-item"
         key={shape.id}
         type="button"
         data-favorite-id={LIBRARY_TOOL_IDS.has(shape.id) ? undefined : `shape-${shape.id}`}
-        title={shapeAssetMenuLabel(shape).replace(/\s+/g, " ")}
-        aria-label={shapeAssetMenuLabel(shape).replace(/\s+/g, " ")}
+        title={tileTitle}
+        aria-label={tileTitle}
         style={{ "--shape-default-color": shapeAssetColor(shape, shapeCustomizations[shape.kind]) } as CSSProperties}
         draggable={!coarsePointer && !LIBRARY_TOOL_IDS.has(shape.id)}
         disabled={LIBRARY_TOOL_IDS.has(shape.id) && !canHolePattern && !threadInsertActive && hasSelection}
@@ -1276,6 +1290,7 @@ export function SecondaryToolbar({
           style={{ "--shape-icon": `url(/${shape.menuIcon.replace(/^\/+/, "")})` } as CSSProperties}
         >
           <img src={shape.menuIcon} alt="" draggable={false} />
+          {partCount > 0 ? <span className="shape-menu-count" aria-hidden="true">{partCount}</span> : null}
         </span>
         <span className={shapeAssetMenuLabel(shape).split(/\s+/).some((word) => word.length > 13) ? "long-word" : undefined}>{shapeAssetMenuLabel(shape)}</span>
       </button>
@@ -1460,6 +1475,8 @@ export function SecondaryToolbar({
       ...selectionSetNames.map((name) => plain(`selection-set:${name}`, t("selectionSets.command", { name }), t("shortcuts.group.selection"), true, () => onSelectSet(name), { icon: BookmarkPlus })),
       plain("notes", t("visibility.notes"), visibilityGroup, noteCount > 0, onToggleNotes, { icon: notesVisible ? Eye : EyeOff, active: notesVisible }),
       plain("overhangs", t("visibility.overhangs", { angle: overhangAngle }), visibilityGroup, true, onToggleOverhangs, { icon: AlertTriangle, active: overhangsVisible }),
+      // Hide or show the plate and its grid with a key of one's own, like the eye over the grid in the view bar (Discussion #2545).
+      plain("toggle-workplane", t("camera.hideWorkplane"), t("shortcuts.group.view"), true, () => window.dispatchEvent(new Event("layerling:toggle-workplane")), { icon: GridEyeIcon }),
       plain("look-onto-workplane", t("camera.lookOntoWorkplane"), t("shortcuts.group.view"), true, () => window.dispatchEvent(new Event("layerling:look-onto-workplane")), { icon: ScanEye }),
       ...combineTools.map((tool) => fromTool(tool, t("editor.group.combine"))),
       plain("ungroup-all", t("contextMenu.ungroupAll"), t("editor.group.combine"), canUngroupAll, onUngroupAll, {
@@ -1478,7 +1495,7 @@ export function SecondaryToolbar({
       ...(onPasteSurfaceTexture ? [plain("surface-texture-paste", t("inspector.surfacePaste"), t(modifySectionLabel("surface")), hasSelection && copiedSurfaceTexture() !== null, onPasteSurfaceTexture, { icon: ClipboardPaste })] : []),
       ...(onRemoveSurfaceTexture ? [plain("surface-texture-remove", t("inspector.surfaceRemove"), t(modifySectionLabel("surface")), canRemoveSurfaceTexture, onRemoveSurfaceTexture, { icon: Eraser })] : []),
       plain("carry", t("contextMenu.carry"), t("editor.group.arrange"), canModifySelection, onCarryOntoFace, { icon: ArrowDownToLine }),
-      plain("scalePercent", t("scalePercent.title"), t("editor.group.modify"), canModifySelection, onScalePercent, { icon: Percent, active: scalePercentActive }),
+      plain("scalePercent", t("scalePercent.title"), t("editor.group.modify"), canModifySelection && !selectionFacts.bodyLocked, onScalePercent, { icon: Percent, active: scalePercentActive }),
       ...arrangeTools.map((tool) => fromTool(tool, t("editor.group.arrange"))),
       ...(onAlignFrame ? [plain("alignFrame", t("inspector.alignFrame"), t("editor.group.arrange"), canAlignFrame, onAlignFrame, { icon: ToolbarLayFlatIcon, active: alignFrameActive })] : []),
       plain("note", t("editor.tool.note"), visibilityGroup, true, onNoteTool, { icon: ToolbarNoteIcon, active: noteMode }),

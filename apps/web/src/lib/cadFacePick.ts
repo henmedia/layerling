@@ -51,13 +51,28 @@ export function cadFaceHighlightColor(bodyColor: string | null | undefined, them
 export function cadTriangleFaces(groups: ArrayLike<number>, faceHashes: number[], triangleCount: number) {
   const triangleFaces = new Int32Array(triangleCount).fill(-1);
   const taken = new Set<number>();
+  // The faces of each hash in list order, with a cursor past the taken ones: the same face as a search of the whole
+  // list from its start, without that search for every group (quadratic when the kernel's order differs; Antigravity
+  // round 33).
+  const byHash = new Map<number, { ids: number[]; next: number }>();
+  faceHashes.forEach((hash, id) => {
+    const entry = byHash.get(hash);
+    if (entry) entry.ids.push(id);
+    else byHash.set(hash, { ids: [id], next: 0 });
+  });
+  const firstFree = (hash: number) => {
+    const entry = byHash.get(hash);
+    if (!entry) return -1;
+    while (entry.next < entry.ids.length && taken.has(entry.ids[entry.next])) entry.next += 1;
+    return entry.next < entry.ids.length ? entry.ids[entry.next] : -1;
+  };
   for (let group = 0; group * 3 < groups.length; group += 1) {
     const start = groups[group * 3];
     const count = groups[group * 3 + 1];
     const hash = groups[group * 3 + 2];
     const face = faceHashes[group] === hash && !taken.has(group)
       ? group
-      : faceHashes.findIndex((other, id) => other === hash && !taken.has(id));
+      : firstFree(hash);
     if (face < 0) continue;
     taken.add(face);
     const first = Math.floor(start / 3);
@@ -78,7 +93,10 @@ export function cadFaceHighlightPositions(positions: ArrayLike<number>, indices:
   triangles.forEach((triangle, slot) => {
     for (let corner = 0; corner < 3; corner += 1) {
       const vertex = indices[triangle * 3 + corner];
-      corners.set([positions[vertex * 3], positions[vertex * 3 + 1], positions[vertex * 3 + 2]], slot * 9 + corner * 3);
+      const at = slot * 9 + corner * 3;
+      corners[at] = positions[vertex * 3];
+      corners[at + 1] = positions[vertex * 3 + 1];
+      corners[at + 2] = positions[vertex * 3 + 2];
     }
   });
   return corners;

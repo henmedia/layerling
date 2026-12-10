@@ -308,6 +308,12 @@ Et cirkelmønster drejer kopierne rundt om et centrum, og delens afstand til cen
 
 Mere: [Mønstre: række og cirkel](chapter:select-and-arrange#m-nstre-r-kke-og-cirkel)
 
+### Hvordan faser eller afrunder jeg åbninger på et emne med overfladestruktur eller et tæt mesh?
+
+{{ui:inspector.surfaceTexture}} gør en form til et tæt trekantsnet over grænsen på 4.000 trekanter i {{ui:editor.tool.chamfer}} og {{ui:editor.tool.fillet}}, og {{ui:editor.tool.simplify}} ned til 4.000 trekanter ville ødelægge fine riller eller mønstre. Læg i stedet strukturen på til sidst: ophæv grupperingen, klik på {{ui:inspector.surfaceRemove}} ([[Alt+X]]) for at få den glatte eksakte form tilbage, gruppér den med hullerne, brug {{ui:editor.tool.chamfer}} eller {{ui:editor.tool.fillet}} på kanterne, og påfør {{ui:inspector.surfaceTexture}} til allersidst (lad {{ui:inspector.surfaceInside}} være slået fra, eller brug {{ui:inspector.surfaceFacesPick}}, så kun ydersiderne får mønstret). På et importeret STL-mesh kan du sætte en {{ui:shape.cylinder}} som hul flugtende med åbningen, sætte højden til fasens mål, slå {{ui:inspector.keepProportions}} til under {{ui:inspector.taper}}, gøre {{ui:prop.topWidth}} to gange fasen bredere end {{ui:prop.bottomWidth}} og gruppere for at skære en 45°-fas direkte i meshet.
+
+Mere: [Overfladestruktur](chapter:shapes#overfladestruktur) og [Fasning og runding af kanter](chapter:edges-and-hollowing#fasning-og-runding-af-kanter)
+
 ## Grupper, huller og størrelser
 
 ### Hvorfor bliver huller ovale, når jeg strækker en gruppe?
@@ -383,6 +389,12 @@ Mere: [Lige store mellemrum](chapter:select-and-arrange#lige-store-mellemrum)
 {{ui:editor.tool.hollow}} giver væggene og bunden samme tykkelse. Hul først legemet ud, vælg det derefter og åbn {{ui:faceTool.title}} i gruppen {{ui:editor.section.mirrorPattern}}, klik på indersiden af bunden, vælg {{ui:faceTool.direction.out}}, lad {{ui:faceTool.inset}} stå på 0 og sæt {{ui:faceTool.depth}} til den ekstra tykkelse, for eksempel 2 mm til en 4 mm tyk bund under 2 mm tykke vægge. Klik derefter på {{ui:faceTool.apply}}. Ydermålene forbliver, som de er.
 
 Mere: [Skub en flade ud eller ind](chapter:select-and-arrange#skub-en-flade-ud-eller-ind)
+
+### Hvordan vælger jeg, hvilken halvdel af en deling der får tapperne?
+
+Ved {{ui:split.connectors.plugs}}, {{ui:split.connectors.lip}} og {{ui:split.connectors.dovetail}} sidder tapperne, kanten eller fjer altid på halvdelen bag snitplanets pil (minushalvdelen), og hullerne, fordybningen eller noten i den halvdel, pilen peger mod (plushalvdelen). Klik på {{ui:split.swapSides}} i vinduet {{ui:split.title}} for at vende planet 180° på stedet — så bytter halvdelene roller uden at flytte snittet.
+
+Mere: [Deling](chapter:solids-and-holes#deling)
 
 ## Print og eksport
 

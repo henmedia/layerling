@@ -10,6 +10,9 @@ export type SvgProjectionLayer = {
 
 function xmlEscape(value: string) {
   return value
+    // Control characters other than tab, line feed and carriage return are not allowed in XML 1.0 at all,
+    // not even escaped: a name holding one would make the whole file unreadable.
+    .replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, "")
     .replace(/&/g, "&amp;")
     .replace(/</g, "&lt;")
     .replace(/>/g, "&gt;")
@@ -184,22 +187,28 @@ const LOOSE_END_REACH = 0.02;
  * millimetre of the line to the neighbour only; without the join the outline stays open, and a laser program
  * cannot fill it.
  */
-function joinedLooseEnds(segments: ReadonlyArray<readonly [DrawingPoint, DrawingPoint]>, reach = LOOSE_END_REACH) {
+export function joinedLooseEnds(segments: ReadonlyArray<readonly [DrawingPoint, DrawingPoint]>, reach = LOOSE_END_REACH) {
   const degree = new Map<DrawingPoint, number>();
   segments.forEach(([a, b]) => [a, b].forEach((point) => degree.set(point, (degree.get(point) ?? 0) + 1)));
   const ends = [...degree].filter(([, count]) => count === 1).map(([point]) => point);
   // Only the pairs within reach are kept: a drawing of many loose ends made a list of every pair of them first.
-  const pairs: Array<{ a: DrawingPoint; b: DrawingPoint; gap: number }> = [];
-  for (let first = 0; first < ends.length; first += 1) {
-    const a = ends[first];
-    for (let second = first + 1; second < ends.length; second += 1) {
-      const b = ends[second];
+  // Walked along x, each end only against the ends within reach to its right (Antigravity round 33); a pair keeps the
+  // order of the ends in the list and ties go as before, so the same bridges come out.
+  const pairs: Array<{ a: DrawingPoint; b: DrawingPoint; gap: number; first: number; second: number }> = [];
+  const order = ends.map((_, index) => index).sort((p, q) => ends[p][0] - ends[q][0] || p - q);
+  for (let at = 0; at < order.length; at += 1) {
+    const p = order[at];
+    for (let after = at + 1; after < order.length; after += 1) {
+      const q = order[after];
+      if (ends[q][0] - ends[p][0] > reach) break;
+      const [first, second] = p < q ? [p, q] : [q, p];
+      const [a, b] = [ends[first], ends[second]];
       if (Math.abs(b[0] - a[0]) > reach || Math.abs(b[1] - a[1]) > reach) continue;
       const gap = Math.hypot(b[0] - a[0], b[1] - a[1]);
-      if (gap <= reach) pairs.push({ a, b, gap });
+      if (gap <= reach) pairs.push({ a, b, gap, first, second });
     }
   }
-  pairs.sort((first, second) => first.gap - second.gap);
+  pairs.sort((one, two) => one.gap - two.gap || one.first - two.first || one.second - two.second);
   const joined = new Set<DrawingPoint>();
   const bridges: Array<readonly [DrawingPoint, DrawingPoint]> = [];
   for (const { a, b } of pairs) {

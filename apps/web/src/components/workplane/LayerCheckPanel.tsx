@@ -260,7 +260,8 @@ export function LayerCheckPanel({
       workspace={workspace}
       length={!unit}
       unit={unit}
-      disabled={running}
+      // Not disabled while a check runs: each step starts one, and a disabled range lets go of the pointer after the
+      // first step (Antigravity, round 31). A newer check stops the one before it.
       onChange={(value) => onChange({ [name]: value } as Partial<LayerCheckSettings>)}
     />
   );

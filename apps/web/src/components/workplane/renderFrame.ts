@@ -253,7 +253,6 @@ function drawCutPreviews(state: FrameState) {
 
 const plateNormal = new THREE.Vector3();
 const plateCenter = new THREE.Vector3();
-const plateToCamera = new THREE.Vector3();
 
 /**
  * The plate is see-through and drawn before the see-through bodies, so a body above it is not laid over by
@@ -262,9 +261,27 @@ const plateToCamera = new THREE.Vector3();
  * (splitSeeThroughAtPlate); the muted reference plate is drawn after them from its back side, so they show
  * through it, faded. Returns the active plate, if there is one.
  */
+const cameraLooks = new THREE.Vector3();
+
+/**
+ * Which side of a plane (through `point`, along `normal`) the camera sees it from: 1 the side the normal points to,
+ * -1 the other. A flat (orthographic) camera sees every point along the same direction, while its position only
+ * sits on the orbit round the target: a plate away from that point (a raised workplane) could lie past it, and the
+ * side by position came out wrong while the camera still looked at the plate from the front (Antigravity, round 31).
+ */
+export function cameraSideOfPlane(camera: THREE.Camera, point: THREE.Vector3, normal: THREE.Vector3): 1 | -1 {
+  if ((camera as THREE.OrthographicCamera).isOrthographicCamera) {
+    const facing = -camera.getWorldDirection(cameraLooks).dot(normal);
+    if (facing !== 0) return facing > 0 ? 1 : -1;
+  }
+  return cameraLooks.copy(camera.position).sub(point).dot(normal) >= 0 ? 1 : -1;
+}
+
 function orderPlatesForView(scene: THREE.Scene, camera: THREE.Camera) {
   let activePlate: THREE.Object3D | null = null;
-  scene.traverse((object) => {
+  // Only plates that are drawn: the view bar's switch hides them on their parent layer, and a hidden plate must not cut
+  // see-through bodies in two (Antigravity, round 32).
+  scene.traverseVisible((object) => {
     if (object.name === "WorkplaneBase") {
       activePlate = object;
       object.renderOrder = -10;
@@ -273,7 +290,7 @@ function orderPlatesForView(scene: THREE.Scene, camera: THREE.Camera) {
     if (object.name !== "WorkplaneBaseReference") return;
     plateNormal.set(0, 0, 1).transformDirection(object.matrixWorld);
     object.getWorldPosition(plateCenter);
-    const behind = plateToCamera.copy(camera.position).sub(plateCenter).dot(plateNormal) < 0;
+    const behind = cameraSideOfPlane(camera, plateCenter, plateNormal) < 0;
     object.renderOrder = behind ? 10 : -10;
   });
   return activePlate as THREE.Object3D | null;
@@ -317,7 +334,7 @@ function farHalfMaterial(material: THREE.MeshStandardMaterial) {
 export function splitSeeThroughAtPlate(state: Pick<FrameState, "scene" | "camera" | "shapeLayer" | "sectionPlane">, plate: THREE.Object3D) {
   plateNormal.set(0, 0, 1).transformDirection(plate.matrixWorld);
   plate.getWorldPosition(plateCenter);
-  const cameraSide = plateToCamera.copy(state.camera.position).sub(plateCenter).dot(plateNormal) >= 0 ? 1 : -1;
+  const cameraSide = cameraSideOfPlane(state.camera, plateCenter, plateNormal);
   // three.js keeps what lies on the positive side of a clipping plane.
   nearSide.setFromNormalAndCoplanarPoint(plateNormal.clone().multiplyScalar(cameraSide), plateCenter);
   farSide.copy(nearSide).negate();
@@ -329,12 +346,17 @@ export function splitSeeThroughAtPlate(state: Pick<FrameState, "scene" | "camera
 
   const halves: THREE.Mesh[] = [];
   const clipped = new Set<THREE.Material>();
+  // A body with several materials (painted, a bin with letters in their own colour, a reference image) is split the
+  // same way when it is see-through; it was skipped and gone behind the plate from some sides (Antigravity, round 31).
+  const standard = (entry: THREE.Material): entry is THREE.MeshStandardMaterial => entry instanceof THREE.MeshStandardMaterial;
   // From the layer, not the records: the edge tool draws its bodies without records (#1982).
   state.shapeLayer.children.forEach((object) => {
     object.traverseVisible((child) => {
       const mesh = child as THREE.Mesh;
+      if (!mesh.isMesh) return;
       const material = mesh.material;
-      if (!mesh.isMesh || Array.isArray(material) || !(material instanceof THREE.MeshStandardMaterial) || !material.transparent) return;
+      const materials = Array.isArray(material) ? material : [material];
+      if (!materials.length || !materials.every(standard) || !materials.some((entry) => entry.transparent)) return;
       const geometry = mesh.geometry;
       if (!geometry.boundingSphere) geometry.computeBoundingSphere();
       const sphere = geometry.boundingSphere;
@@ -343,8 +365,10 @@ export function splitSeeThroughAtPlate(state: Pick<FrameState, "scene" | "camera
       const radius = sphere.radius * mesh.matrixWorld.getMaxScaleOnAxis();
       // Wholly on the camera's side: nothing to split.
       if (nearSide.distanceToPoint(bodyCenter) >= radius) return;
-      material.clippingPlanes = nearPlanes;
-      clipped.add(material);
+      materials.forEach((entry) => {
+        entry.clippingPlanes = nearPlanes;
+        clipped.add(entry);
+      });
       let half = farHalves.get(mesh);
       if (!half) {
         half = new THREE.Mesh();
@@ -353,8 +377,12 @@ export function splitSeeThroughAtPlate(state: Pick<FrameState, "scene" | "camera
         farHalves.set(mesh, half);
       }
       half.geometry = geometry;
-      half.material = farHalfMaterial(material);
-      half.material.clippingPlanes = farPlanes;
+      const far = materials.map((entry) => {
+        const halfMaterial = farHalfMaterial(entry);
+        halfMaterial.clippingPlanes = farPlanes;
+        return halfMaterial;
+      });
+      half.material = Array.isArray(material) ? far : far[0];
       half.matrixWorld.copy(mesh.matrixWorld);
       half.layers.mask = mesh.layers.mask;
       half.renderOrder = -20;
@@ -380,7 +408,6 @@ const markPart = new THREE.Box3();
 const markCorner = new THREE.Vector3();
 const markPlaneNormal = new THREE.Vector3();
 const markPlaneCenter = new THREE.Vector3();
-const markToCamera = new THREE.Vector3();
 // A face lying on the plate - the floor of a body standing on it - is not behind it.
 const MARK_BEHIND_TOLERANCE = 1e-3;
 
@@ -411,14 +438,14 @@ export function showFaceMarksThroughPlates(scene: THREE.Object3D, camera: THREE.
   if (markBox.isEmpty()) return null;
 
   const opened: THREE.Material[] = [];
-  scene.traverse((object) => {
-    if (!PLATE_NAMES.has(object.name) || !object.visible) return;
+  scene.traverseVisible((object) => {
+    if (!PLATE_NAMES.has(object.name)) return;
     const material = (object as THREE.Mesh).material;
     if (!material || Array.isArray(material) || !material.depthWrite) return;
     object.updateWorldMatrix(true, false);
     markPlaneNormal.set(0, 0, 1).transformDirection(object.matrixWorld);
     object.getWorldPosition(markPlaneCenter);
-    const cameraSide = markToCamera.copy(camera.position).sub(markPlaneCenter).dot(markPlaneNormal) >= 0 ? 1 : -1;
+    const cameraSide = cameraSideOfPlane(camera, markPlaneCenter, markPlaneNormal);
     // Behind the plate when any corner of the marks lies on the other side of it from the camera.
     let behind = false;
     for (let corner = 0; corner < 8 && !behind; corner += 1) {

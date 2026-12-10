@@ -308,6 +308,12 @@ Chrome وEdge وFirefox وSafari، على كمبيوتر أو جهاز لوحي 
 
 المزيد: [الأنماط: صف ودائرة](chapter:select-and-arrange#patterns-row-and-circle)
 
+### كيف أشطف أو أنعّم حواف الفتحات في مجسم ذي نسيج سطح أو شبكة كثيفة؟
+
+يحوّل {{ui:inspector.surfaceTexture}} الشكل إلى شبكة مثلثات كثيفة تتجاوز حد 4,000 مثلث لأداتي {{ui:editor.tool.chamfer}} و{{ui:editor.tool.fillet}}، وتقليل الشبكة عبر {{ui:editor.tool.simplify}} إلى 4,000 مثلث سيتلف الأخاديد والنقوش الدقيقة. طبّق النسيج في الخطوة الأخيرة بدلًا من ذلك: فكّ التجميع، وانقر {{ui:inspector.surfaceRemove}} ([[Alt+X]]) لاستعادة الشكل الدقيق الأملس، ثم اجمعه مع الثقوب وطبّق {{ui:editor.tool.chamfer}} أو {{ui:editor.tool.fillet}} على الحواف، وأعد تطبيق {{ui:inspector.surfaceTexture}} في النهاية (اترك {{ui:inspector.surfaceInside}} متوقفًا أو استخدم {{ui:inspector.surfaceFacesPick}} لقصر النقش على الجدران الخارجية). أما في شبكة STL مستوردة، فضَع {{ui:shape.cylinder}} كثقب بمحاذاة سطح الفتحة بارتفاع يساوي مقدار الشطف، وفعّل {{ui:inspector.keepProportions}} تحت {{ui:inspector.taper}} واجعل {{ui:prop.topWidth}} أكبر من {{ui:prop.bottomWidth}} بضعف الشطف ثم اجمعهما لقطع شطف بزاوية 45° مباشرةً في الشبكة.
+
+للمزيد: [نسيج السطح](chapter:shapes#a-surface-texture) و[شطف الحواف وتنعيمها](chapter:edges-and-hollowing#chamfering-and-filleting-edges)
+
 ## المجموعات والثقوب والمقاسات
 
 ### لماذا تصبح الثقوب بيضاوية عندما أمطّ مجموعة؟
@@ -383,6 +389,12 @@ Chrome وEdge وFirefox وSafari، على كمبيوتر أو جهاز لوحي 
 {{ui:editor.tool.hollow}} يعطي الجدران والأرضية السماكة نفسها. جوّف الجسم أولاً، ثم حدّده وافتح {{ui:faceTool.title}} في مجموعة {{ui:editor.section.mirrorPattern}}، وانقر على داخل الأرضية، واختر {{ui:faceTool.direction.out}}، واترك {{ui:faceTool.inset}} على 0 واضبط {{ui:faceTool.depth}} على السماكة الإضافية، مثلاً 2 مم لأرضية بسماكة 4 مم تحت جدران بسماكة 2 مم. ثم انقر على {{ui:faceTool.apply}}. يبقى الحجم الخارجي كما هو.
 
 للمزيد: [دفع وجه للخارج أو الداخل](chapter:select-and-arrange#pushing-a-face-out-or-in)
+
+### كيف أختار أي نصف من التقسيم يحصل على الأوتاد؟
+
+في {{ui:split.connectors.plugs}} و{{ui:split.connectors.lip}} و{{ui:split.connectors.dovetail}} تكون الأوتاد أو الشفة أو اللسان دائمًا على النصف خلف سهم مستوى القطع (النصف السالب)، وتذهب الثقوب أو التجويف أو المجرى إلى النصف الذي يشير إليه السهم (النصف الموجب). انقر {{ui:split.swapSides}} في نافذة {{ui:split.title}} لإدارة المستوى في مكانه 180 درجة؛ فتتبادل النصفان الأدوار دون تحريك القطع.
+
+للمزيد: [التقسيم](chapter:solids-and-holes#splitting)
 
 ## الطباعة والتصدير
 

@@ -33,6 +33,7 @@ import { roundFaceTriangles, type RoundFaceAxis } from "@/lib/roundFaceAxis";
 import { screwHoleFields, screwHoleSizesFor, type ScrewHoleSize } from "@/lib/screwHoleSizes";
 import { makeShapeFromAsset, toolbarShapeAssets } from "@/lib/shapeCatalog";
 import { createLocalId } from "@/lib/localIds";
+import { tubeProfilesOf } from "@/lib/tubeProfile";
 import { loadedManifoldRuntime } from "@/lib/manifoldHandle";
 import { canonicalizeShape, shapeDepth, shapeWidth, withHoleMode } from "@/lib/workplaneShapes";
 import type { ShapeKind, WorkplaneShape } from "@/types/layerling";
@@ -535,7 +536,10 @@ const ROUND_KINDS = new Set<ShapeKind>(["cylinder", "sphere", "halfSphere", "con
 
 /** The footprint settings of a shape repeated over the face: its own width and depth, round for the round kinds. */
 export function holePatternCustomFootprint(shape: WorkplaneShape): Pick<HolePatternSettings, "customId" | "customWidth" | "customDepth" | "customRound"> {
-  return { customId: shape.id, customWidth: shapeWidth(shape), customDepth: shapeDepth(shape), customRound: ROUND_KINDS.has(shape.kind) && Math.abs(shapeWidth(shape) - shapeDepth(shape)) < 1e-6 };
+  // A straight tube or ring with a square, hexagonal or octagonal outside (#2556) is not round: its corners reach past
+  // the circle, so spacing it as round let neighbours overlap there (Antigravity, round 34).
+  const roundKind = ROUND_KINDS.has(shape.kind) && ((shape.kind !== "tube" && shape.kind !== "ring") || tubeProfilesOf(shape).profile === "round");
+  return { customId: shape.id, customWidth: shapeWidth(shape), customDepth: shapeDepth(shape), customRound: roundKind && Math.abs(shapeWidth(shape) - shapeDepth(shape)) < 1e-6 };
 }
 
 /** A shape and its parts with ids made by `idFor`, so a preview keeps the same ids while the numbers change. */

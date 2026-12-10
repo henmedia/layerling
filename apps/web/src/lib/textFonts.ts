@@ -180,6 +180,10 @@ export function textFont(name: string | undefined): Font {
       if (!entry.font) {
         let data = sansData ? withFallbackGlyphs(entry.data, sansData) : entry.data;
         if (japaneseData) data = withFallbackGlyphs(data, japaneseData);
+        // Its own glyph table: the Japanese or Chinese letters lent later (lend) go into the parsed face, never into
+        // entry.data, which a font that already had every letter handed through unchanged - the saved font then
+        // carried thousands of borrowed kanji (Antigravity, round 31).
+        if (data === entry.data) data = { ...data, glyphs: { ...(data.glyphs as object) } } as FontData;
         entry.font = new FontLoader().parse(data);
       }
       return entry.font;
@@ -372,6 +376,17 @@ export function registerCustomFont(typeface: CustomTypeface, complete: boolean) 
     data = { ...existing.data, glyphs: { ...(existing.data.glyphs as object), ...(typeface.data.glyphs as object) } } as FontData;
   }
   customFonts.set(typeface.id, { id: typeface.id, name: existing?.complete ? existing.name : typeface.name, data, complete, font: null, revision: (existing?.revision ?? 0) + 1 });
+  fontChanges += 1;
+  customFontListeners.forEach((listener) => listener());
+}
+
+/**
+ * Forgets a font of one's own, for one removed from the browser that no text of the open design uses: it stayed in
+ * the list as "from this design" and could not be removed again (Antigravity, round 31). A font a text still uses must
+ * stay, or the text falls back and the next save leaves it out.
+ */
+export function unregisterCustomFont(id: string) {
+  if (!customFonts.delete(id)) return;
   fontChanges += 1;
   customFontListeners.forEach((listener) => listener());
 }

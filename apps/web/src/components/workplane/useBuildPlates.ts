@@ -60,8 +60,11 @@ export function useBuildPlates({
   selectedCount: number;
   overhangs: readonly BedOverhang[];
   roundPlate: boolean;
-  /** `plateChange`: what the step did to the plates, so Undo puts them back with the bodies (Antigravity round 24). */
-  commitShapes: (next: WorkplaneShape[], selection?: string | string[] | null, message?: string, plateChange?: HistoryPlateChange) => void;
+  /**
+   * `plateChange`: what the step did to the plates, so Undo puts them back with the bodies (Antigravity round 24).
+   * Returns false when the step was refused (History view, a shape lock): the plates are then left as they were.
+   */
+  commitShapes: (next: WorkplaneShape[], selection?: string | string[] | null, message?: string, plateChange?: HistoryPlateChange) => boolean | void;
   updateWorkspace: (settings: { workspace: WorkplaneWorkspaceSettings; snap: GridSize }) => void;
   setNotice: (message: string, warn?: boolean) => void;
 }) {
@@ -138,8 +141,10 @@ export function useBuildPlates({
     const label = plateDisplayLabel(workspaceRef.current, index);
     const platesBefore = workspaceRef.current.plates;
     const result = platesMoved(workspaceRef.current, shapesRef.current, index, to);
+    // The bodies first: a refused step (History view, a shape lock) left the plates moved under bodies that were not
+    // (Antigravity round 32). The plates are only names, so writing them after the bodies changes nothing else.
+    if (commitShapes(result.shapes, selectedIdsRef.current, t("status.plateMoved", { plate: label, number: to + 1 }), historyPlateChange(platesBefore, normalizePlateNames(result.plates))) === false) return;
     writePlates(result.plates);
-    commitShapes(result.shapes, selectedIdsRef.current, t("status.plateMoved", { plate: label, number: to + 1 }), historyPlateChange(platesBefore, workspaceRef.current.plates));
     activeRef.current = to;
     setActive(to);
     frame(to);
@@ -151,10 +156,10 @@ export function useBuildPlates({
     const label = plateDisplayLabel(before, index);
     const onIt = shapesRef.current.filter((shape) => plateOfShape(before, shape) === index).length;
     const result = platesRemoved(before, shapesRef.current, index, "move");
-    writePlates(result.plates);
-    commitShapes(result.shapes, selectedIdsRef.current, onIt > 0
+    if (commitShapes(result.shapes, selectedIdsRef.current, onIt > 0
       ? t("status.plateRemovedMoved", { plate: label, count: onIt, target: plateDisplayLabel({ ...before, plates: result.plates }, 0) })
-      : t("status.plateRemoved", { plate: label }), historyPlateChange(before.plates, workspaceRef.current.plates));
+      : t("status.plateRemoved", { plate: label }), historyPlateChange(before.plates, normalizePlateNames(result.plates))) === false) return;
+    writePlates(result.plates);
     const next = Math.max(0, Math.min(index, plateCount({ ...before, plates: result.plates }) - 1));
     activeRef.current = next;
     setActive(next);
@@ -167,20 +172,24 @@ export function useBuildPlates({
     let workspaceNow = workspaceRef.current;
     const platesBefore = workspaceNow.plates;
     let index = target;
+    let added: string[] | null = null;
     if (target < 0) {
-      const names = platesWithAdded(workspaceNow);
-      if (!names) {
+      added = platesWithAdded(workspaceNow);
+      if (!added) {
         setNotice(t("plates.full", { max: MAX_BUILD_PLATES }), true);
         return null;
       }
-      workspaceNow = { ...workspaceNow, plates: names };
-      writePlates(names);
-      index = names.length - 1;
+      workspaceNow = { ...workspaceNow, plates: added };
+      index = added.length - 1;
+    }
+    const next = shapesMovedToPlate(workspaceNow, shapesRef.current, ids, index);
+    // The new plate is written only once the bodies went onto it (a refused step left an empty plate behind).
+    if (commitShapes(next, [...ids], t("status.movedToPlate", { count: ids.size, plate: plateDisplayLabel(workspaceNow, index) }), historyPlateChange(platesBefore, added ? normalizePlateNames(added) : platesBefore)) === false) return null;
+    if (added) {
+      writePlates(added);
       setWanted(true);
       setHidden(false);
     }
-    const next = shapesMovedToPlate(workspaceNow, shapesRef.current, ids, index);
-    commitShapes(next, [...ids], t("status.movedToPlate", { count: ids.size, plate: plateDisplayLabel(workspaceNow, index) }), historyPlateChange(platesBefore, workspaceRef.current.plates));
     activeRef.current = index;
     setActive(index);
     frame(index);
@@ -220,7 +229,7 @@ export function useBuildPlates({
       return { arranged: 0, plates: plateCount(workspaceNow), leftOver: packed.leftOver };
     }
     const names = Array.from({ length: packed.plateCount }, (_, index) => plateName(workspaceNow, index));
-    if (packed.plateCount !== plateCount(workspaceNow)) writePlates(names);
+    const platesChange = packed.plateCount !== plateCount(workspaceNow);
     const afterWorkspace = { ...workspaceNow, plates: names };
     const leftOverSet = new Set(packed.leftOver);
     const movedPlates = [...new Set(packed.shapes
@@ -232,7 +241,11 @@ export function useBuildPlates({
     const arranged = selection.length > 0 && movedPlates.length === 1
       ? t("status.platesArrangedOnPlate", { count: moved, plate: plateDisplayLabel(afterWorkspace, movedPlates[0]) })
       : t("status.platesArranged", { count: moved, plates: selection.length > 0 ? movedPlates.length : packed.plateCount });
-    commitShapes(packed.shapes, selection, arranged + leftOver, historyPlateChange(workspaceNow.plates, workspaceRef.current.plates));
+    // Plates written after the bodies, and only when the step was taken (Antigravity round 32).
+    if (commitShapes(packed.shapes, selection, arranged + leftOver, historyPlateChange(workspaceNow.plates, platesChange ? normalizePlateNames(names) : workspaceNow.plates)) === false) {
+      return { arranged: 0, plates: plateCount(workspaceNow), leftOver: packed.leftOver };
+    }
+    if (platesChange) writePlates(names);
     setWanted(true);
     setHidden(false);
     if (selection.length > 0 && movedPlates.length > 0) {

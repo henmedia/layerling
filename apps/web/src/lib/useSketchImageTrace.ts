@@ -131,6 +131,8 @@ export function useSketchImageTrace(image: SketchImage | null, active: boolean):
       setPicture(null);
       setSettings(null);
       setTraced(null);
+      // The prepared picture (its pixels and fields, tens of MB) goes with the trace, not when the next one starts (round 31).
+      rangeRef.current = null;
       return;
     }
     let cancelled = false;
@@ -180,6 +182,11 @@ export function useSketchImageTrace(image: SketchImage | null, active: boolean):
     setTraced(next);
     return next.trace;
   };
+
+  // A way along the edges still being looked for is not looked for once the trace is gone. The ref is read when it goes:
+  // clearDraft puts a new object in it.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  useEffect(() => () => window.cancelAnimationFrame(hoverRef.current.frame), []);
 
   useEffect(() => {
     if (!prepared || !shapeSettings) return;

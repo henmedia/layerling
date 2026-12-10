@@ -101,10 +101,12 @@ function insidePart(part: CoveringPart, point: Point) {
   }
   const tree = coveringTree(part);
   let votes = 0;
-  for (const direction of COVER_RAYS) {
+  for (let ray = 0; ray < COVER_RAYS.length; ray += 1) {
     coverRay.origin.set(point[0], point[1], point[2]);
-    coverRay.direction.copy(direction);
+    coverRay.direction.copy(COVER_RAYS[ray]);
     if (tree.raycast(coverRay, THREE.DoubleSide).length % 2 === 1) votes += 1;
+    // Two of three decide: once two agree, the third cannot change the answer.
+    if (ray === 1 && votes !== 1) break;
   }
   return votes >= 2;
 }
@@ -172,13 +174,19 @@ export function bodyOverhang(shape: WorkplaneShape, angle: number, startsWithinM
   let lowestY: number | null = null;
   let steepestDegrees: number | null = null;
   for (const mesh of meshes) {
+    // Only faces that begin within `startsWithinMm` of the plate count: a mesh that lies wholly higher has none, and
+    // is not read at all (the orientation of its faces alone takes a walk over all of them).
+    if (Number.isFinite(startsWithinMm) && lowestVertexY(mesh.vertices) > startsWithinMm) continue;
     const ownerOf = (face: number) => {
       let key = mesh.owners[0].key;
       for (const run of mesh.owners) if (run.from <= face) key = run.key;
       return key;
     };
-    const share = cover && cover.parts.length > 1
-      ? (corners: readonly [Point, Point, Point], outward: Point, face: number) => openShare(cover, ownerOf(face), corners, outward)
+    // Only parts whose box comes near this mesh's box can cover one of its faces: the others are left out once here,
+    // not at every face pointing down (200 bodies standing apart asked all 200 for each of their faces).
+    const nearCover = cover && cover.parts.length > 1 ? coverNear(cover, mesh.vertices, mesh.owners) : null;
+    const share = nearCover
+      ? (corners: readonly [Point, Point, Point], outward: Point, face: number) => openShare(nearCover, ownerOf(face), corners, outward)
       : undefined;
     const found = overhangArea(mesh.vertices, mesh.faces, angle, 0, mesh.footMm, startsWithinMm, share);
     areaMm2 += found.areaMm2;
@@ -186,6 +194,38 @@ export function bodyOverhang(shape: WorkplaneShape, angle: number, startsWithinM
     if (found.steepestDegrees !== null) steepestDegrees = steepestDegrees === null ? found.steepestDegrees : Math.max(steepestDegrees, found.steepestDegrees);
   }
   return { id: shape.id, name: shape.name, areaMm2, lowestY, steepestDegrees };
+}
+
+/**
+ * The parts of the cover whose box, widened by the step a face is read at, meets the box of these vertices; null when
+ * none but the mesh's own single part does, as then every face is open (the same as reading with no cover).
+ */
+function coverNear(cover: OverhangCover, vertices: readonly Vec3[], owners: ReadonlyArray<{ key: string }>): OverhangCover | null {
+  let minX = Infinity, minY = Infinity, minZ = Infinity, maxX = -Infinity, maxY = -Infinity, maxZ = -Infinity;
+  for (let index = 0; index < vertices.length; index += 1) {
+    const vertex = vertices[index];
+    if (vertex[0] < minX) minX = vertex[0];
+    if (vertex[0] > maxX) maxX = vertex[0];
+    if (vertex[1] < minY) minY = vertex[1];
+    if (vertex[1] > maxY) maxY = vertex[1];
+    if (vertex[2] < minZ) minZ = vertex[2];
+    if (vertex[2] > maxZ) maxZ = vertex[2];
+  }
+  // A NaN corner leaves the box unknown: keep every part, as before.
+  if (!(minX <= maxX && minY <= maxY && minZ <= maxZ)) return cover;
+  const parts = cover.parts.filter((part) => (
+    maxX >= part.min[0] - COVER_STEP_MM && minX <= part.max[0] + COVER_STEP_MM
+    && maxY >= part.min[1] - COVER_STEP_MM && minY <= part.max[1] + COVER_STEP_MM
+    && maxZ >= part.min[2] - COVER_STEP_MM && minZ <= part.max[2] + COVER_STEP_MM
+  ));
+  if (!parts.length || (owners.length === 1 && parts.every((part) => part.key === owners[0].key))) return null;
+  return { parts, byKey: cover.byKey };
+}
+
+function lowestVertexY(vertices: readonly Vec3[]) {
+  let lowest = Infinity;
+  for (let index = 0; index < vertices.length; index += 1) if (vertices[index][1] < lowest) lowest = vertices[index][1];
+  return lowest;
 }
 
 /** The overhang an edge treatment makes right where the body lies on the plate: its steepest angle against the limit. */
@@ -209,14 +249,19 @@ const PLATE_EDGE_AREA_GROWTH = 2;
  * treatment adds counts, so a ball that overhangs there anyway says nothing about its edges. Null when the treated
  * edge prints as it is.
  */
-let plateBefore: { shape: WorkplaneShape; angle: number; found: BodyOverhang } | null = null;
+// Kept per body, not in one place for the module: that held the last body tried, with its mesh, after it was gone.
+const plateBefore = new WeakMap<WorkplaneShape, { angle: number; found: BodyOverhang }>();
 
 export function plateEdgeOverhang(before: WorkplaneShape, after: WorkplaneShape, angle: number): PlateEdgeOverhang | null {
   const treated = bodyOverhang(after, angle, OVERHANG_PLATE_TOLERANCE);
   if (treated.steepestDegrees === null || treated.areaMm2 <= 0) return null;
   // The body before does not change while its edges are tried out: read once, not at every step of the preview.
-  if (plateBefore?.shape !== before || plateBefore.angle !== angle) plateBefore = { shape: before, angle, found: bodyOverhang(before, angle, OVERHANG_PLATE_TOLERANCE) };
-  const untreated = plateBefore.found;
+  let known = plateBefore.get(before);
+  if (!known || known.angle !== angle) {
+    known = { angle, found: bodyOverhang(before, angle, OVERHANG_PLATE_TOLERANCE) };
+    plateBefore.set(before, known);
+  }
+  const untreated = known.found;
   if (treated.areaMm2 <= untreated.areaMm2 * PLATE_EDGE_AREA_GROWTH + PLATE_EDGE_AREA_NOISE) return null;
   return { angle, degrees: treated.steepestDegrees };
 }

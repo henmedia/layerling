@@ -13,6 +13,7 @@ import { modalHoldsKeys } from "@/lib/editorKeyTargets";
 import { forgetSimplifySourceOffThread, simplifyKeptSourceOffThread } from "@/lib/geometryWorker";
 import { simplifyStoppedShort, type SimplifiedMesh } from "@/lib/meshSimplify";
 import { displayShapeName } from "@/lib/shapeCatalog";
+import { bodyLocked } from "@/lib/shapeLock";
 import { useLanguage } from "@/lib/useLanguage";
 import { useMovablePanel, type MovablePanelOptions } from "@/lib/useMovablePanel";
 import { meshSimplifySourcePositions } from "@/lib/simplifiedMeshShape";
@@ -351,12 +352,24 @@ export function MeshSimplifyPanel({
   // A cut or merge keeps its parts for "Edit group"; the simplified mesh cannot, and should say so beforehand.
   const dissolvesGroup = Boolean(shape.groupedShapes?.length);
   // A field left empty keeps the count it had; Number("") would be 0 and drop the target to the least (#2163).
+  // Escape drops what was typed: the blur it ends with must not take the draft after all (Antigravity round 32).
+  const draftCancelledRef = useRef(false);
   const commitTargetDraft = () => {
+    if (draftCancelledRef.current) {
+      draftCancelledRef.current = false;
+      setTargetDraft(null);
+      return;
+    }
     const parsed = Number(targetDraft);
     if (targetDraft?.trim() && Number.isFinite(parsed)) setTarget(clampTarget(parsed));
     setTargetDraft(null);
   };
   const commitPercentDraft = () => {
+    if (draftCancelledRef.current) {
+      draftCancelledRef.current = false;
+      setPercentDraft(null);
+      return;
+    }
     const parsed = Number(percentDraft?.replace(",", "."));
     if (percentDraft?.trim() && Number.isFinite(parsed)) setTarget(clampTarget(sourceTriangles * parsed / 100));
     setPercentDraft(null);
@@ -364,7 +377,16 @@ export function MeshSimplifyPanel({
   const blurOnEnter = (event: React.KeyboardEvent<HTMLInputElement>) => {
     if (event.key === "Enter") event.currentTarget.blur();
     // Escape belongs to the field while one is being typed into; marked, so the panel's listener on the document leaves it.
+    // It puts the value back and leaves the field, so the next Escape closes the panel and keys reach the view again.
     if (event.key === "Escape") markEscapeHandled(event.nativeEvent);
+    if (event.key === "Escape") {
+      event.preventDefault();
+      setTargetDraft(null);
+      setPercentDraft(null);
+      draftCancelledRef.current = true;
+      event.currentTarget.blur();
+      draftCancelledRef.current = false;
+    }
     event.stopPropagation();
   };
 
@@ -472,7 +494,7 @@ export function MeshSimplifyPanel({
         </label>
         <div className="mesh-compare-actions">
           <button type="button" className="secondary" onClick={onCancel}>{t("common.cancel")}</button>
-          <button type="button" className="primary" disabled={busy || !result || !reduces || Boolean(shape.locked)} onClick={() => result && onApply(result.positions, keepEdges)}>
+          <button type="button" className="primary" disabled={busy || !result || !reduces || bodyLocked(shape)} onClick={() => result && onApply(result.positions, keepEdges)}>
             {busy ? <LoaderCircle className="edge-modifier-spinner" size={17} /> : <Check size={17} />}
             {t("simplify.apply")}
           </button>

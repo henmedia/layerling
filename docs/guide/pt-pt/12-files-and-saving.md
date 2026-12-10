@@ -7,7 +7,7 @@ summary: Onde ficam guardados os teus projetos, como fazer cópias de segurança
 
 O layerling guarda tudo no navegador do teu computador. Não existe nenhuma conta e nada é enviado. (Com uma cópia alojada por ti, os projetos podem ficar numa pasta partilhada no servidor; consulta a secção sobre a pasta partilhada mais abaixo.) Cada alteração é guardada automaticamente. A imagem de pré-visualização na página inicial mostra a última vista que tinhas à tua frente quando regressaste com {{ui:editor.homeDashboard}}. Se abrires o layerling no mesmo navegador dias depois, tudo continua lá.
 
-Se regressares à página inicial a partir de um projeto sem nada lá dentro, o layerling pergunta se o queres manter. {{ui:confirm.yes}} ou [[Enter]] mantém-no, {{ui:confirm.no}} remove-o, para que não se acumulem projetos vazios. Num projeto guardado numa pasta partilhada num servidor, {{ui:confirm.no}} elimina o ficheiro do servidor para todos os que o utilizam.
+Se regressares à página inicial a partir de um projeto sem nada lá dentro, o layerling pergunta se o queres manter. {{ui:confirm.keep}} ou [[Enter]] mantém-no, {{ui:confirm.delete}} remove-o, para que não se acumulem projetos vazios. Num projeto guardado numa pasta partilhada num servidor, {{ui:confirm.delete}} elimina o ficheiro do servidor para todos os que o utilizam.
 
 Isto tem um inconveniente: quem limpar os dados de armazenamento do navegador ou mudar para outro computador perde os projetos. **Por isso, faz uma cópia de segurança dos trabalhos importantes para um ficheiro.**
 

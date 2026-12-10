@@ -1,7 +1,7 @@
 import { circularArcCenter } from "@/lib/sketchCircularArc";
 import { constructionCrossings } from "@/lib/sketchConstruction";
 import { cubicPoint, orderedPaths } from "@/lib/sketchPaths";
-import type { SketchPoint, SketchProfile } from "@/types/layerling";
+import type { SketchPoint, SketchProfile, SketchSegment } from "@/types/layerling";
 
 type Plane = { x: number; z: number };
 
@@ -37,10 +37,15 @@ export function sketchSnapPoints(profile: SketchProfile, exceptPointId?: string 
   });
   // The frame middle of every closed outline (rectangles, polygons, stars...), so moving shapes and drawn points
   // can snap to a shape's centre, not only to circles (#2526).
+  // Each path only looks at the segments that touch its own points (Antigravity round 31): asking
+  // movingSelectionCentre per path walked every segment of the sketch once for every closed outline.
+  const touching = segmentsByPoint(profile);
   orderedPaths(profile).forEach((path) => {
     if (!path.closed) return;
     if (exceptPointId && path.points.some((point) => point.id === exceptPointId)) return;
-    const centre = movingSelectionCentre(profile, path.points);
+    const near = new Set<SketchSegment>();
+    path.points.forEach((point) => touching.get(point.id)?.forEach((segment) => near.add(segment)));
+    const centre = selectionCentre([...near], path.points);
     if (centre) add(centre);
   });
   // A middle that is a point already is not listed again; it snaps as a point.
@@ -84,18 +89,49 @@ export function selectionSnapTargets(profile: SketchProfile, movingIds: Readonly
  * a rectangle's middle is its centre. Null when nothing moves.
  */
 export function movingSelectionCentre(profile: SketchProfile, startPoints: readonly SketchPoint[]): Plane | null {
+  return selectionCentre(profile.segments, startPoints);
+}
+
+/** Every segment by the ids of its two ends. */
+function segmentsByPoint(profile: SketchProfile) {
+  const touching = new Map<string, SketchSegment[]>();
+  const note = (id: string, segment: SketchSegment) => {
+    const list = touching.get(id);
+    if (list) list.push(segment);
+    else touching.set(id, [segment]);
+  };
+  profile.segments.forEach((segment) => {
+    note(segment.startId, segment);
+    if (segment.endId !== segment.startId) note(segment.endId, segment);
+  });
+  return touching;
+}
+
+/**
+ * The middle of the box round `startPoints` and the curves among `segments` with both ends among them. A loop, not
+ * Math.min(...list): an imported outline with thousands of curves has more samples than a call takes (round 31).
+ */
+function selectionCentre(segments: readonly SketchSegment[], startPoints: readonly SketchPoint[]): Plane | null {
   if (startPoints.length === 0) return null;
   const byId = new Map(startPoints.map((point) => [point.id, point]));
-  const extent: Plane[] = [...startPoints];
-  profile.segments.forEach((segment) => {
+  let minX = Infinity;
+  let maxX = -Infinity;
+  let minZ = Infinity;
+  let maxZ = -Infinity;
+  const take = (point: Plane) => {
+    if (point.x < minX) minX = point.x;
+    if (point.x > maxX) maxX = point.x;
+    if (point.z < minZ) minZ = point.z;
+    if (point.z > maxZ) maxZ = point.z;
+  };
+  startPoints.forEach(take);
+  segments.forEach((segment) => {
     const start = byId.get(segment.startId);
     const end = byId.get(segment.endId);
     if (!start || !end || (segment.kind ?? "line") === "line" || !start.handleOut || !end.handleIn) return;
-    for (let index = 1; index < 16; index += 1) extent.push(cubicPoint(start, start.handleOut, end.handleIn, end, index / 16));
+    for (let index = 1; index < 16; index += 1) take(cubicPoint(start, start.handleOut, end.handleIn, end, index / 16));
   });
-  const xs = extent.map((point) => point.x);
-  const zs = extent.map((point) => point.z);
-  return { x: (Math.min(...xs) + Math.max(...xs)) / 2, z: (Math.min(...zs) + Math.max(...zs)) / 2 };
+  return { x: (minX + maxX) / 2, z: (minZ + maxZ) / 2 };
 }
 
 /**

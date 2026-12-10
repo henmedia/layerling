@@ -8,6 +8,8 @@ import {
   type PlacementWorkplane,
 } from "@/lib/placementWorkplane";
 import { sketchBodyStretch } from "@/lib/sketchResize";
+import { solidSketchProfile } from "@/lib/sketchConstruction";
+import { cubicPoint } from "@/lib/sketchPaths";
 import { canonicalizeShape, cleanRotationDegrees } from "@/lib/workplaneShapes";
 import type { SketchPose, WorkplaneShape } from "@/types/layerling";
 
@@ -86,11 +88,33 @@ export function sketchBodyAnchor(shape: WorkplaneShape): SketchAnchor {
   if (shape.sketchPose) return { ...shape.sketchPose.anchor };
   const frame = shape.cadBrepFrame;
   if (shape.cadBrep && frame && !sketchBodyStretch(shape)) return { x: frame.x, z: frame.z };
-  const points = shape.sketchProfile?.points ?? [];
-  if (!points.length) return { x: 0, z: 0 };
-  const xs = points.map((point) => point.x);
-  const zs = points.map((point) => point.z);
-  return { x: (Math.min(...xs) + Math.max(...xs)) / 2, z: (Math.min(...zs) + Math.max(...zs)) / 2 };
+  if (!shape.sketchProfile?.points.length) return { x: 0, z: 0 };
+  // The outline the body was built from: without construction lines (#229) and with its curves, 16 steps a curve, as the
+  // body's own middle is (Antigravity, round 34). A construction line off to one side or a bulging curve put the sketch
+  // beside the body. A loop, not Math.min(...list): an imported outline can have more points than a call takes (round 31).
+  const profile = solidSketchProfile(shape.sketchProfile);
+  const points = profile.points.length ? profile.points : shape.sketchProfile.points;
+  let minX = Infinity;
+  let maxX = -Infinity;
+  let minZ = Infinity;
+  let maxZ = -Infinity;
+  const take = (point: { x: number; z: number }) => {
+    if (point.x < minX) minX = point.x;
+    if (point.x > maxX) maxX = point.x;
+    if (point.z < minZ) minZ = point.z;
+    if (point.z > maxZ) maxZ = point.z;
+  };
+  points.forEach(take);
+  if (profile.points.length) {
+    const byId = new Map(profile.points.map((point) => [point.id, point]));
+    profile.segments.forEach((segment) => {
+      const start = byId.get(segment.startId);
+      const end = byId.get(segment.endId);
+      if (!start || !end || (segment.kind ?? "line") === "line" || !start.handleOut || !end.handleIn) return;
+      for (let index = 1; index < 16; index += 1) take(cubicPoint(start, start.handleOut, end.handleIn, end, index / 16));
+    });
+  }
+  return { x: (minX + maxX) / 2, z: (minZ + maxZ) / 2 };
 }
 
 /**
@@ -147,15 +171,27 @@ export function sketchPoseOf(shape: WorkplaneShape): WorkplaneShape {
   if ([scale.x, scale.y, scale.z].some((value) => Math.abs(value - 1) > 1e-3)) return shape;
   const middle = new THREE.Vector3(pose.anchor.x, pose.height / 2, pose.anchor.z).applyMatrix4(matrix);
   const turn = new THREE.Euler().setFromQuaternion(quaternion, "XYZ");
+  let rotation = THREE.MathUtils.radToDeg(turn.y);
+  let rotationX = THREE.MathUtils.radToDeg(turn.x);
+  let rotationZ = THREE.MathUtils.radToDeg(turn.z);
+  // "XYZ" keeps the turn about Y within ±90°: a body standing upright, turned 120° about the vertical, came back as
+  // 60° with half turns about X and Z (Antigravity round 31). The same turn, but no longer upright to Edit sketch,
+  // which then opened it in its own frame instead of on the plate. (180°, y, 180°) is the turn (0, 180° - y, 0).
+  // Within the 0.05° cleanRotationDegrees drops as noise near 0.
+  if (Math.abs(Math.abs(rotationX) - 180) < 0.05 && Math.abs(Math.abs(rotationZ) - 180) < 0.05) {
+    rotation = 180 - rotation;
+    rotationX = 0;
+    rotationZ = 0;
+  }
   return {
     ...shape,
     x: middle.x,
     z: middle.z,
     elevation: middle.y - pose.height / 2,
     height: pose.height,
-    rotation: cleanRotationDegrees(THREE.MathUtils.radToDeg(turn.y), 6),
-    rotationX: cleanRotationDegrees(THREE.MathUtils.radToDeg(turn.x), 6),
-    rotationZ: cleanRotationDegrees(THREE.MathUtils.radToDeg(turn.z), 6),
+    rotation: cleanRotationDegrees(rotation, 6),
+    rotationX: cleanRotationDegrees(rotationX, 6),
+    rotationZ: cleanRotationDegrees(rotationZ, 6),
   };
 }
 

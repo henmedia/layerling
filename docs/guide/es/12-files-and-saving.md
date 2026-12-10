@@ -7,7 +7,7 @@ summary: Dónde se guardan tus diseños, cómo hacer copias de seguridad, qué f
 
 layerling lo guarda todo en el navegador de tu ordenador. No hay cuenta y no se sube nada. (Con una copia que alojas tú mismo, los diseños pueden estar en cambio en una carpeta compartida del servidor; consulta el apartado sobre la carpeta compartida, más abajo). Cada cambio se guarda solo. La imagen de vista previa de la página de inicio muestra la vista que tenías delante la última vez que volviste con {{ui:editor.homeDashboard}}. Si abres layerling en el mismo navegador días después, todo sigue ahí.
 
-Si vuelves a la página de inicio desde un diseño vacío, layerling te pregunta si quieres conservarlo. {{ui:confirm.yes}} o [[Intro]] lo conserva y {{ui:confirm.no}} lo quita, para que no se acumulen diseños vacíos. Si el diseño está en una carpeta compartida de un servidor, {{ui:confirm.no}} borra el archivo del servidor para todos los que lo usan.
+Si vuelves a la página de inicio desde un diseño vacío, layerling te pregunta si quieres conservarlo. {{ui:confirm.keep}} o [[Intro]] lo conserva y {{ui:confirm.delete}} lo quita, para que no se acumulen diseños vacíos. Si el diseño está en una carpeta compartida de un servidor, {{ui:confirm.delete}} borra el archivo del servidor para todos los que lo usan.
 
 Esto tiene un inconveniente: si borras los datos del navegador o te cambias a otro ordenador, pierdes los diseños. **Así que haz copias de seguridad de tus trabajos importantes en un archivo.**
 

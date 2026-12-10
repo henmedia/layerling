@@ -28,10 +28,14 @@ const SHAPE_DEFAULT_FIELDS = [
   "screwHoleSlot", "screwHoleRecess", "screwHoleChamfer", "ringRackHelixAngle", "ringRackHerringbone", "bevelHelixAngle",
   "threadTaper", "threadHeadDiameter", "threadNutSize", "threadWingWidth", "threadKnobLobes", "threadKnobNotch", "threadDriveSize", "threadDriveDepth", "threadCollarHeight", "threadCollarDiameter",
   "polygonFlat",
+  // A Rounded box's own corner radii (Discussion #1470); dropped until Antigravity round 35.
+  "cornerFillets",
 ] as const;
 
-function sameValue(a: unknown, b: unknown) {
+function sameValue(a: unknown, b: unknown): boolean {
   if (typeof a === "number" && typeof b === "number") return Math.abs(a - b) < 1e-9;
+  // A list such as the four corner radii is the same when each value is.
+  if (Array.isArray(a) && Array.isArray(b)) return a.length === b.length && a.every((value, index) => sameValue(value, b[index]));
   return a === b;
 }
 

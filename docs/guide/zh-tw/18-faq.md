@@ -308,6 +308,12 @@ STL、OBJ 和 3MF 只帶來三角形，而邊緣工具只能處理最多 4,000 �
 
 更多： [陣列：直線與圓周](chapter:select-and-arrange#patterns-row-and-circle)
 
+### 如何為帶有表面紋理或高密度網格的實體上的開口做倒角或圓角？
+
+{{ui:inspector.surfaceTexture}} 會將形狀變成超過 {{ui:editor.tool.chamfer}} 與 {{ui:editor.tool.fillet}} 4,000 個三角形上限的密集網格，而用 {{ui:editor.tool.simplify}} 減到 4,000 個三角形又會破壞精細凹槽或紋樣。請改為最後再加紋理：先取消群組，點擊 {{ui:inspector.surfaceRemove}}（[[Alt+X]]）恢復光滑的精確實體，將其與孔群組後對開口邊緣執行 {{ui:editor.tool.chamfer}} 或 {{ui:editor.tool.fillet}}，最後再重新套用 {{ui:inspector.surfaceTexture}}（關閉 {{ui:inspector.surfaceInside}}，或用 {{ui:inspector.surfaceFacesPick}} 僅選擇外壁）。對於匯入的 STL 網格，可將設為孔的 {{ui:shape.cylinder}} 與開口頂面齊平放置並將高度設為倒角尺寸，在 {{ui:inspector.taper}} 下開啟 {{ui:inspector.keepProportions}}，讓 {{ui:prop.topWidth}} 比 {{ui:prop.bottomWidth}} 大兩倍倒角值後再群組，即可直接在網格上切出 45° 倒角。
+
+更多：[表面紋理](chapter:shapes#a-surface-texture)和[為邊做倒角與圓角](chapter:edges-and-hollowing#chamfering-and-filleting-edges)
+
 ## 群組、孔與尺寸
 
 ### 為什麼拉長群組時孔會變成橢圓？
@@ -383,6 +389,12 @@ STL、OBJ 和 3MF 只帶來三角形，而邊緣工具只能處理最多 4,000 �
 {{ui:editor.tool.hollow}} 會讓側壁和底部厚度相同。先把物件挖空，然後選取它，在 {{ui:editor.section.mirrorPattern}} 群組中開啟 {{ui:faceTool.title}}，點擊底部內側，選擇 {{ui:faceTool.direction.out}}，將 {{ui:faceTool.inset}} 保持為 0，並把 {{ui:faceTool.depth}} 設為額外增加的厚度，例如在 2 mm 的側壁下做 4 mm 厚的底部，就設為 2 mm。然後點擊 {{ui:faceTool.apply}}。外形尺寸保持不變。
 
 更多：[將面推出或推入 (Pushing a face out or in)](chapter:select-and-arrange#pushing-a-face-out-or-in)
+
+### 如何選擇分割時哪一半帶凸銷？
+
+使用 {{ui:split.connectors.plugs}}、{{ui:split.connectors.lip}} 和 {{ui:split.connectors.dovetail}} 時，凸銷、止口或榫舌始終位於切割平面箭頭後方的一半（負側），孔、凹槽或榫槽則位於箭頭指向的一半（正側）。點擊 {{ui:split.title}} 視窗中的 {{ui:split.swapSides}}，即可原地將平面翻轉 180°——在不移動切面的情況下互換兩半的角色。
+
+更多：[分割](chapter:solids-and-holes#splitting)
 
 ## 列印與匯出
 

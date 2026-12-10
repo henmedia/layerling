@@ -815,13 +815,23 @@ function cubicControls(from: { x: number; z: number }, controls: ReadonlyArray<{
 export function outlineFromCurves(loops: readonly CurveLoop[]): { profile: SketchProfile; x: number; z: number } | null {
   const usable = loops.filter((loop) => loop.segments.length >= 2);
   if (!usable.length) return null;
-  const all = usable.flatMap((loop) => sampledCurveLoop(loop).points);
-  const us = all.map((point) => point.u);
-  const vs = all.map((point) => point.v);
-  const x = (Math.min(...us) + Math.max(...us)) / 2;
-  const z = (Math.min(...vs) + Math.max(...vs)) / 2;
+  // Box by loops, not Math.min(...)/Math.max(...) spreads, which throw from some 125,000 points in V8 (long, detailed texts).
+  let minU = Infinity;
+  let maxU = -Infinity;
+  let minV = Infinity;
+  let maxV = -Infinity;
+  for (const loop of usable) {
+    for (const point of sampledCurveLoop(loop).points) {
+      if (point.u < minU) minU = point.u;
+      if (point.u > maxU) maxU = point.u;
+      if (point.v < minV) minV = point.v;
+      if (point.v > maxV) maxV = point.v;
+    }
+  }
+  const x = (minU + maxU) / 2;
+  const z = (minV + maxV) / 2;
   const round = (value: number) => Math.round(value * 1e5) / 1e5;
-  const at = (place: { x: number; z: number }) => ({ x: round(place.x - x), z: round(place.z - z) });
+  const at =(place: { x: number; z: number }) => ({ x: round(place.x - x), z: round(place.z - z) });
   const profile: SketchProfile = { points: [], segments: [] };
   usable.forEach((loop, loopIndex) => {
     const ids: string[] = [];
@@ -846,7 +856,7 @@ export function outlineFromCurves(loops: readonly CurveLoop[]): { profile: Sketc
       profile.segments.push({ id: `gs${loopIndex}-${index}`, startId: startPoint.id, endId: endPoint.id, kind: curved ? "bezier" : "line" });
       from = { x: segment.x, z: segment.z };
     });
-    profile.points.push(...points);
+    for (const point of points) profile.points.push(point);
   });
   return { profile, x, z };
 }

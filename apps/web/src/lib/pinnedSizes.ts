@@ -2,21 +2,35 @@ import type { WorkplaneShape } from "@/types/layerling";
 import { tubeInnerDiameter } from "@/lib/tubeDiameters";
 import { localIdBase } from "@/lib/localIds";
 import { shapeHasShapeDeform } from "@/lib/workplaneShapes";
+import { roundSideCount } from "@/lib/roundSideCount";
+import { tubeProfileInnerSize, tubeProfileIsRegular, tubeProfileSize, tubeProfilesOf } from "@/lib/tubeProfile";
 
 /** The sizes of a body that can be pinned on screen (Discussion #2458): its three sizes, and the bore of a round tube or ring. */
 export type PinnedSizeAxis = "width" | "depth" | "height" | "inner";
 
 export const PINNED_SIZE_AXES: readonly PinnedSizeAxis[] = ["width", "depth", "height", "inner"];
 
-/** The bore of a round tube or ring, in mm; null for any other body (an oval or a deformed tube has no one diameter). */
+/**
+ * The round bore of a tube or ring, in mm; null for any other body (an oval or a deformed tube has no one diameter).
+ * The straight tube's profiles (#2556): a solid one has no bore, a square or hexagonal bore no one diameter, and a regular
+ * square, hexagonal or octagonal outside round a round bore has one, as the profile builds it (Antigravity, round 34).
+ */
 export function pinnableBoreDiameter(shape: WorkplaneShape): number | null {
   if (shape.kind !== "tube" && shape.kind !== "ring") return null;
   // A tapered, leaning or sloped tube has no one round bore across its top.
   if (shapeHasShapeDeform(shape)) return null;
   const width = shape.width ?? shape.size;
   const depth = shape.depth ?? shape.size;
-  if (!Number.isFinite(width) || !Number.isFinite(depth) || Math.abs(width - depth) >= 0.01) return null;
-  return tubeInnerDiameter(width, shape.bevel ?? 4);
+  if (!Number.isFinite(width) || !Number.isFinite(depth)) return null;
+  const { profile, innerProfile } = tubeProfilesOf(shape);
+  if (innerProfile !== "round") return null;
+  const wall = shape.bevel ?? 4;
+  if (profile === "round") {
+    if (Math.abs(width - depth) >= 0.01) return null;
+    return tubeInnerDiameter(width, wall);
+  }
+  if (!tubeProfileIsRegular(profile, width, depth)) return null;
+  return tubeProfileInnerSize(profile, innerProfile, tubeProfileSize(profile, width, depth), wall, roundSideCount(shape.sides, width, depth));
 }
 
 /** The pinned sizes of a body in a fixed order; anything else a saved file may hold is dropped. */

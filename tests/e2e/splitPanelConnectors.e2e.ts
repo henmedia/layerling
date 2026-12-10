@@ -264,4 +264,33 @@ describe("the Split panel's connectors", () => {
     expect(labels()).not.toContain("Pieces");
     expect(position().disabled).toBe(false);
   });
+
+  // Discussion #2560: "Swap sides" turns the plane round in place in Split mode, with a connector-aware hint.
+  it("shows Swap sides in Split mode (with and without connectors), calls onSwapSides, and hides it in Stretch", () => {
+    let swaps = 0;
+    const render = (mode: "split" | "stretch", kind: SplitConnectorOptions["kind"]) => act(() => {
+      root!.render(createElement(SplitPanel, {
+        axis: "y", rotation: [0, 0], position: 20, min: 0, max: 40, targetCount: 1, workspace: DEFAULT_WORKPLANE_WORKSPACE,
+        busy: false, error: null, picking: false, connectors: { ...SPLIT_CONNECTOR_DEFAULTS, kind }, connectorPreview: { state: "idle" },
+        mode, onSwapSides: () => { swaps += 1; },
+        onPickToggle: () => {}, onAxisChange: () => {}, onAlignToWorkplane: () => {}, onRotationChange: () => {},
+        onPositionChange: () => {}, onConnectorsChange: () => {}, onApply: () => {}, onCancel: () => {},
+      }));
+    });
+    const { panel } = mount({});
+    render("split", "none");
+    const button = () => panel.querySelector<HTMLButtonElement>(".split-swap-sides");
+    expect(button()?.textContent).toBe("Swap sides");
+    expect(button()?.title).toContain("arrow");
+    act(() => button()!.click());
+    expect(swaps).toBe(1);
+
+    render("split", "plugs");
+    expect(button()?.title).toContain("pegs");
+    act(() => button()!.click());
+    expect(swaps).toBe(2);
+
+    render("stretch", "none");
+    expect(button()).toBeNull();
+  });
 });

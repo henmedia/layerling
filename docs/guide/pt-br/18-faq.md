@@ -308,6 +308,12 @@ Um padrão circular gira as cópias em torno de um centro, e a distância da pe�
 
 Mais: [Padrões: fileira e círculo](chapter:select-and-arrange#padroes-fileira-e-circulo)
 
+### Como chanfrar ou arredondar aberturas em um corpo com textura de superfície ou malha densa?
+
+{{ui:inspector.surfaceTexture}} transforma a forma em uma malha densa acima do limite de 4.000 triângulos de {{ui:editor.tool.chamfer}} e {{ui:editor.tool.fillet}}, e reduzir para 4.000 triângulos com {{ui:editor.tool.simplify}} estragaria os frisos ou padrões finos. Aplique a textura por último: desagrupe, clique em {{ui:inspector.surfaceRemove}} ([[Alt+X]]) para recuperar a forma exata lisa, agrupe-a com os furos, aplique {{ui:editor.tool.chamfer}} ou {{ui:editor.tool.fillet}} nas bordas e coloque {{ui:inspector.surfaceTexture}} novamente no final (deixe {{ui:inspector.surfaceInside}} desligado ou use {{ui:inspector.surfaceFacesPick}} para aplicar o padrão só nas paredes externas). Em uma malha STL importada, coloque um {{ui:shape.cylinder}} como furo alinhado ao topo da abertura com a altura do chanfro, ative {{ui:inspector.keepProportions}} em {{ui:inspector.taper}}, deixe {{ui:prop.topWidth}} maior que {{ui:prop.bottomWidth}} em duas vezes o chanfro e agrupe para cortar um chanfro de 45° direto na malha.
+
+Saiba mais: [Textura de superfície](chapter:shapes#textura-de-superficie) e [Chanfrando e arredondando arestas](chapter:edges-and-hollowing#chamfering-and-filleting-edges)
+
 ## Grupos, furos e medidas
 
 ### Por que os furos ficam ovais quando estico um grupo?
@@ -383,6 +389,12 @@ Saiba mais: [Equal gaps](chapter:select-and-arrange#equal-gaps)
 {{ui:editor.tool.hollow}} dá às paredes e ao fundo a mesma espessura. Esvazie o corpo primeiro, depois selecione-o e abra {{ui:faceTool.title}} no grupo {{ui:editor.section.mirrorPattern}}, clique no lado de dentro do fundo, escolha {{ui:faceTool.direction.out}}, deixe {{ui:faceTool.inset}} em 0 e defina {{ui:faceTool.depth}} como a espessura extra, por exemplo 2 mm para um fundo de 4 mm sob paredes de 2 mm. Depois clique em {{ui:faceTool.apply}}. O tamanho externo continua como está.
 
 Saiba mais: [Pushing a face out or in](chapter:select-and-arrange#pushing-a-face-out-or-in)
+
+### Como escolho qual metade de uma divisão recebe os pinos?
+
+Com {{ui:split.connectors.plugs}}, {{ui:split.connectors.lip}} e {{ui:split.connectors.dovetail}}, os pinos, o rebordo ou a lingueta ficam sempre na metade atrás da seta do plano de corte (a metade menos), e os furos, o rebaixo ou o rasgo vão na metade para onde a seta aponta (a metade mais). Clique em {{ui:split.swapSides}} na janela {{ui:split.title}} para virar o plano 180° no lugar — as duas metades invertem os papéis sem mover o corte.
+
+Saiba mais: [Dividindo](chapter:solids-and-holes#dividindo)
 
 ## Impressão e exportação
 

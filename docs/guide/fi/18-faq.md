@@ -308,6 +308,12 @@ Ympyräkuvio kääntää kopioita keskipisteen ympäri, ja kappaleen etäisyys k
 
 Lisää: [Kuviot: rivi ja ympyrä](chapter:select-and-arrange#kuviot-rivi-ja-ympyrae)
 
+### Miten viistän tai pyöristän aukkojen reunat kappaleessa, jossa on pintakuviointi tai tiheä verkko?
+
+{{ui:inspector.surfaceTexture}} muuttaa muodon tiheäksi kolmioverkoksi yli työkalujen {{ui:editor.tool.chamfer}} ja {{ui:editor.tool.fillet}} 4 000 kolmion rajan, ja {{ui:editor.tool.simplify}} 4 000 kolmioon pilaisi hienot urat tai kuviot. Lisää pintakuviointi sen sijaan vasta viimeisenä: pura ryhmä, palauta sileä tarkka muoto napsauttamalla {{ui:inspector.surfaceRemove}} ([[Alt+X]]), ryhmittele se reikien kanssa, viistä tai pyöristä reunat työkaluilla {{ui:editor.tool.chamfer}} tai {{ui:editor.tool.fillet}} ja lisää {{ui:inspector.surfaceTexture}} lopuksi (jätä {{ui:inspector.surfaceInside}} pois päältä tai valitse {{ui:inspector.surfaceFacesPick}} -toiminnolla vain ulkoseinät). Tuodussa STL-verkossa aseta {{ui:shape.cylinder}} reikänä aukon yläpinnan tasalle viisteen korkuisena, kytke {{ui:inspector.taper}} -kohdasta {{ui:inspector.keepProportions}} päälle, aseta {{ui:prop.topWidth}} kahta viistettä leveämmäksi kuin {{ui:prop.bottomWidth}} ja ryhmittele leikataksesi 45° viisteen suoraan verkkoon.
+
+Lisätietoja: [Pintakuviointi](chapter:shapes#pintakuviointi) ja [Särmien viistäminen ja pyöristäminen](chapter:edges-and-hollowing#chamfering-and-filleting-edges)
+
 ## Ryhmät, reiät ja mitat
 
 ### Miksi reiät venyvät soikeiksi, kun venytän ryhmää?
@@ -383,6 +389,12 @@ Lisätietoja: [Tasaiset välit](chapter:select-and-arrange#equal-gaps)
 Työkalu {{ui:editor.tool.hollow}} tekee seinämistä ja pohjasta samanpaksuiset. Koverra kappale ensin ontoksi, valitse se sitten ja avaa ryhmästä {{ui:editor.section.mirrorPattern}} työkalu {{ui:faceTool.title}}, napsauta pohjan sisäpintaa, valitse {{ui:faceTool.direction.out}}, jätä kenttä {{ui:faceTool.inset}} arvoon 0 ja aseta kenttään {{ui:faceTool.depth}} tarvittava lisäpaksuus, esimerkiksi 2 mm, jos haluat 4 mm paksun pohjan 2 mm seinämien alle. Napsauta lopuksi {{ui:faceTool.apply}}. Ulkomitat pysyvät ennallaan.
 
 Lisätietoja: [Pinnan työntäminen ulos tai sisään](chapter:select-and-arrange#pushing-a-face-out-or-in)
+
+### Miten valitsen, kumpi puolisko saa tapit jaettaessa?
+
+Liittimillä {{ui:split.connectors.plugs}}, {{ui:split.connectors.lip}} ja {{ui:split.connectors.dovetail}} tapit, huullos tai kieleke tulevat aina leikkaustason nuolen takana olevalle puoliskolle (miinuspuoliskolle) ja reiät, syvennys tai ura puoliskolle, johon nuoli osoittaa (pluspuoliskolle). Napsauta {{ui:split.swapSides}} ikkunassa {{ui:split.title}} kääntääksesi tason 180° paikallaan — puoliskot vaihtavat rooleja leikkauksen siirtymättä.
+
+Lisätietoja: [Jakaminen](chapter:solids-and-holes#jakaminen)
 
 ## Tulostaminen ja vienti
 

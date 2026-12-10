@@ -11,9 +11,10 @@ import { type ResolvedAppTheme } from "@/lib/appTheme";
 import { createGearGeometry } from "@/lib/gearGeometry";
 import { createHirthGeometry } from "@/lib/hirthGeometry";
 import { createPattiesGeometry } from "@/lib/pattiesGeometry";
-import { createPulleyGeometry } from "@/lib/pulleyGeometry";
+import { createPulleyGeometry, pulleySizedPatch } from "@/lib/pulleyGeometry";
 import { createFinishingWasherGeometry } from "@/lib/finishingWasherGeometry";
 import { createStarGeometry } from "@/lib/starGeometry";
+import { scaledHorizontalShapePatch } from "@/lib/scaleByPercent";
 import { createHeartGeometry } from "@/lib/heartGeometry";
 import { createCrescentGeometry } from "@/lib/crescentGeometry";
 import { createSectorGeometry } from "@/lib/sectorGeometry";
@@ -44,9 +45,10 @@ import { createHoneycombGeometry } from "@/lib/honeycombGeometry";
 import { boxFrameNeedsMeshKernel, createBoxFrameWithEndsGeometry } from "@/lib/boxFrameEnds";
 import { createRoundedBoxGeometry, DEFAULT_ROUNDED_BOX_QUALITY } from "@/lib/roundedBoxGeometry";
 import { createCornerReliefBoxGeometry, shapeCornerReliefDiameter } from "@/lib/cornerRelief";
-import { shapeBoxFrame } from "@/lib/boxFrame";
+import { boxFrameHeightFollowerPatch, shapeBoxFrame } from "@/lib/boxFrame";
 import { shapeCylinderSlice } from "@/lib/cylinderAngle";
 import { createBentTubeGeometry, createBentTubeSegmentGeometry } from "@/lib/bentTubeGeometry";
+import { createProfiledTubeGeometry, tubeProfilesOf, tubeUsesProfiledGeometry } from "@/lib/tubeProfile";
 import { createThreadGeometry } from "@/lib/threadGeometry";
 import { createSpringGeometry } from "@/lib/springGeometry";
 import { textDisplayGeometry } from "@/lib/textFill";
@@ -80,7 +82,7 @@ import {
 import { paintedBodyMesh } from "@/lib/paintMesh";
 import { shapeHasAlongDeform, slopePositions } from "@/lib/slopeAlong";
 import { DEFAULT_EDGE_LINE_COLOR } from "@/lib/workplaneGrid";
-import { deformsAboutOrigin, extrudeTwistPivot, mirroredAxisCount, mirrorSign, preservesEdgeTreatmentSize, resizedImportedCoordinates, resizedImportedMeshPositions, shapeDepth, shapeExtrudeDeformAt, shapeHasExtrudeDeform, shapeHasShapeDeform, shapeHasTaper, shapeSupportsTaper, shapeTaperDimensions, shapeTaperScaleAt, shapeWidth } from "@/lib/workplaneShapes";
+import { keepsRoundFootprint, deformsAboutOrigin, extrudeTwistPivot, mirroredAxisCount, mirrorSign, preservesEdgeTreatmentSize, resizedImportedCoordinates, resizedImportedMeshPositions, shapeDepth, shapeExtrudeDeformAt, shapeHasExtrudeDeform, shapeHasShapeDeform, shapeHasTaper, shapeSupportsTaper, shapeTaperDimensions, shapeTaperScaleAt, shapeWidth } from "@/lib/workplaneShapes";
 import { sphereTessellation } from "@/lib/sphereTessellation";
 import { torusTessellation } from "@/lib/torusTessellation";
 import { torusBaseGeometry, torusSectionGeometry } from "@/lib/torusGeometry";
@@ -293,9 +295,15 @@ export function setTextureLookShape(shapeId: string | null) {
   return changed;
 }
 
+/**
+ * The parts of a body looked at for its texture, as groupChildAppearance hands them out: a bundle that carries a
+ * pattern (isSurfacePatternBundle) draws its parts on their own, under their own ids (Antigravity, round 31).
+ */
+const textureLookParts = new WeakSet<WorkplaneShape>();
+
 /** Whether this body is drawn for a look at its texture; a hole stays a hole. */
-function drawnForTextureLook(shape: WorkplaneShape) {
-  return textureLookShapeId !== null && shape.id === textureLookShapeId && !shape.hole;
+export function drawnForTextureLook(shape: WorkplaneShape) {
+  return textureLookShapeId !== null && (shape.id === textureLookShapeId || textureLookParts.has(shape)) && !shape.hole;
 }
 
 export function setEdgeLineStyle(enabled: boolean, color: string) {
@@ -607,7 +615,9 @@ export function tapeShapeTopologyKey(shape: WorkplaneShape): string {
     gridfinityOpeningCornerSize: shape.gridfinityOpeningCornerSize,
     gridfinityOutline: shape.gridfinityOutline,
     // Label shelves, finger scoops, dividers and an overhang's ring are joined by Manifold, and a side's notch, an overhang's chamfer, an outline plate's sockets, a plate's GridFlock puzzle, half cells, Swallowtail pockets and clip notches are cut by it; until it has loaded the bin is drawn without them (#455, #554, #1061).
-    labelKernel: shape.gridfinityLabelBack || shape.gridfinityLabelFront || shape.gridfinityLabelLeft || shape.gridfinityLabelRight || shape.gridfinityScoopBack || shape.gridfinityScoopFront || shape.gridfinityScoopLeft || shape.gridfinityScoopRight || (shape.gridfinityCompartmentsX ?? 1) > 1 || (shape.gridfinityCompartmentsZ ?? 1) > 1 || (shape.gridfinityOpenings?.length ?? 0) > 0 || (shape.gridfinityOutline?.length ?? 0) > 0 || shape.gridfinityPuzzle === true || shape.gridfinityHalfCells === true || shape.gridfinitySwallowtail === true || shape.gridfinityClipNotches === true || shape.gridfinityOverhangSolid === true || shape.gridfinityOverhangLipOnGrid === true || (shape.gridfinityOverhangChamfer ?? 0) > 0 ? manifoldRevision() : undefined,
+    // Every bin is drawn again once Manifold is there: the list above missed compartment labels and splits, a tray's open
+    // rim and the default ring overhang (Antigravity round 33). The revision changes once, when the kernel arrives.
+    labelKernel: shape.kind === "gridfinity" || shape.gridfinityLabelBack || shape.gridfinityLabelFront || shape.gridfinityLabelLeft || shape.gridfinityLabelRight || shape.gridfinityScoopBack || shape.gridfinityScoopFront || shape.gridfinityScoopLeft || shape.gridfinityScoopRight || (shape.gridfinityCompartmentsX ?? 1) > 1 || (shape.gridfinityCompartmentsZ ?? 1) > 1 || (shape.gridfinityOpenings?.length ?? 0) > 0 || (shape.gridfinityOutline?.length ?? 0) > 0 || shape.gridfinityPuzzle === true || shape.gridfinityHalfCells === true || shape.gridfinitySwallowtail === true || shape.gridfinityClipNotches === true || shape.gridfinityOverhangSolid === true || shape.gridfinityOverhangLipOnGrid === true || (shape.gridfinityOverhangChamfer ?? 0) > 0 ? manifoldRevision() : undefined,
     knurlPattern: shape.knurlPattern,
     knurlCount: shape.knurlCount,
     knurlDepth: shape.knurlDepth,
@@ -1233,7 +1243,9 @@ export function shapeGeometrySignature(shape: WorkplaneShape): string {
     gridfinityOpeningCornerSize: shape.gridfinityOpeningCornerSize,
     gridfinityOutline: shape.gridfinityOutline,
     // Label shelves, finger scoops, dividers and an overhang's ring are joined by Manifold, and a side's notch, an overhang's chamfer, an outline plate's sockets, a plate's GridFlock puzzle, half cells, Swallowtail pockets and clip notches are cut by it; until it has loaded the bin is drawn without them (#455, #554, #1061).
-    labelKernel: shape.gridfinityLabelBack || shape.gridfinityLabelFront || shape.gridfinityLabelLeft || shape.gridfinityLabelRight || shape.gridfinityScoopBack || shape.gridfinityScoopFront || shape.gridfinityScoopLeft || shape.gridfinityScoopRight || (shape.gridfinityCompartmentsX ?? 1) > 1 || (shape.gridfinityCompartmentsZ ?? 1) > 1 || (shape.gridfinityOpenings?.length ?? 0) > 0 || (shape.gridfinityOutline?.length ?? 0) > 0 || shape.gridfinityPuzzle === true || shape.gridfinityHalfCells === true || shape.gridfinitySwallowtail === true || shape.gridfinityClipNotches === true || shape.gridfinityOverhangSolid === true || shape.gridfinityOverhangLipOnGrid === true || (shape.gridfinityOverhangChamfer ?? 0) > 0 ? manifoldRevision() : undefined,
+    // Every bin is drawn again once Manifold is there: the list above missed compartment labels and splits, a tray's open
+    // rim and the default ring overhang (Antigravity round 33). The revision changes once, when the kernel arrives.
+    labelKernel: shape.kind === "gridfinity" || shape.gridfinityLabelBack || shape.gridfinityLabelFront || shape.gridfinityLabelLeft || shape.gridfinityLabelRight || shape.gridfinityScoopBack || shape.gridfinityScoopFront || shape.gridfinityScoopLeft || shape.gridfinityScoopRight || (shape.gridfinityCompartmentsX ?? 1) > 1 || (shape.gridfinityCompartmentsZ ?? 1) > 1 || (shape.gridfinityOpenings?.length ?? 0) > 0 || (shape.gridfinityOutline?.length ?? 0) > 0 || shape.gridfinityPuzzle === true || shape.gridfinityHalfCells === true || shape.gridfinitySwallowtail === true || shape.gridfinityClipNotches === true || shape.gridfinityOverhangSolid === true || shape.gridfinityOverhangLipOnGrid === true || (shape.gridfinityOverhangChamfer ?? 0) > 0 ? manifoldRevision() : undefined,
     knurlPattern: shape.knurlPattern,
     knurlCount: shape.knurlCount,
     knurlDepth: shape.knurlDepth,
@@ -1438,6 +1450,16 @@ export function lyingFrameAxes(shape: WorkplaneShape, workplane: PlacementWorkpl
   return { xAxis, yAxis: up, zAxis, dimensions: { x: first.name, y: upright.name, z: second.name } };
 }
 
+/**
+ * The shapes by id, the first of each id as `find` gives it, for lookups of a whole selection: one pass instead of
+ * a pass over every shape for every selected id (Antigravity, round 31).
+ */
+export function firstShapeById(shapes: readonly WorkplaneShape[], keep: (shape: WorkplaneShape) => boolean = () => true) {
+  const byId = new Map<string, WorkplaneShape>();
+  for (const shape of shapes) if (!byId.has(shape.id) && keep(shape)) byId.set(shape.id, shape);
+  return byId;
+}
+
 export function selectionFrameForShapes(
   shapes: WorkplaneShape[],
   selectedIds: string[],
@@ -1445,7 +1467,8 @@ export function selectionFrameForShapes(
   /** The box along the workplane's own axes, however the shapes are turned: for rotation arrows that stay with the plate. */
   onWorkplaneAxes = false,
 ): SelectionFrame | null {
-  const selected = selectedIds.map((id) => shapes.find((shape) => shape.id === id)).filter((shape): shape is WorkplaneShape => Boolean(shape && !shape.hidden));
+  const byId = firstShapeById(shapes);
+  const selected = selectedIds.map((id) => byId.get(id)).filter((shape): shape is WorkplaneShape => Boolean(shape && !shape.hidden));
   if (selected.length === 0) {
     return null;
   }
@@ -1701,10 +1724,13 @@ export function syncShapeObjectAppearance(
     // A group merged into one mesh shows its parts' colours through the colours of its vertices: the
     // material has to keep reading them, or the whole group turns into one colour on the next sync.
     const material = sharedShapeMaterial(shape, Boolean(surface.geometry.getAttribute("color")) && !shape.hole);
+    // A ruler keeps its scale on top: with the plain material its ticks and numbers were gone after a change of
+    // colour, see-through or the edge lines (Antigravity, round 31).
     const nextMaterial = shape.kind === "box" && shape.imagePlate && !shape.hole
       ? createImagePlateMaterials(shape, material, onTextureReady)
-      : surface.geometry.userData.paintColors ? paintMaterials(shape, material, surface.geometry)
-        : shape.kind === "gridfinity" ? gridfinityMaterials(shape, material, surface.geometry) : material;
+      : shape.kind === "ruler" ? createRulerMaterials(shape, material)
+        : surface.geometry.userData.paintColors ? paintMaterials(shape, material, surface.geometry)
+          : shape.kind === "gridfinity" ? gridfinityMaterials(shape, material, surface.geometry) : material;
     const currentMaterials = Array.isArray(surface.material) ? surface.material : null;
     const sameMaterial = Array.isArray(nextMaterial)
       ? Boolean(currentMaterials && nextMaterial.every((entry, index) => currentMaterials[index] === entry))
@@ -1722,9 +1748,28 @@ export function syncShapeObjectAppearance(
   freezeStaticObjectMatrices(object);
 }
 
+/**
+ * The size typed at a mark of the ruler (it measures along the body's own sides): the same fields a size mark on the
+ * body changes, with the middle kept. A round body stays round, and what hangs on the footprint (a cone's top, a
+ * pyramid's top, a star's points, a pulley's teeth) follows; the field went alone before, and a cylinder turned oval
+ * though its panel still showed one diameter (Antigravity, round 31).
+ */
+export function rulerMarkSizePatch(shape: WorkplaneShape, field: "width" | "depth" | "height", nextValue: number): Partial<WorkplaneShape> {
+  if (field === "height") return pulleySizedPatch(shape, { height: nextValue, ...boxFrameHeightFollowerPatch(shape, nextValue) });
+  const round = keepsRoundFootprint(shape);
+  const scaleX = field === "width" || round ? nextValue / Math.max(MIN_SHAPE_SIZE, shapeWidth(shape)) : 1;
+  const scaleZ = field === "depth" || round ? nextValue / Math.max(MIN_SHAPE_SIZE, shapeDepth(shape)) : 1;
+  // As the size marks on the body do it for a tapered body (dimensionSizePatchFor in WorkplaneViewport.tsx).
+  return pulleySizedPatch(shape, scaledHorizontalShapePatch(shape, scaleX, scaleZ));
+}
+
 export function applySectionClipping(state: ThreeState | null, plane: THREE.Plane | null) {
   if (!state) return;
   state.sectionPlane = plane;
+  // A bounds tree stops at a body's first hit; with the section view on, that hit can lie in the part cut away and
+  // every ray through the cut (selecting, the tape, the protractor, placing on an inner wall) found nothing behind it.
+  // So every hit is needed while the plane is on (Antigravity, round 31; pickCadFace did this on its own).
+  (state.raycaster as THREE.Raycaster & { firstHitOnly?: boolean }).firstHitOnly = !plane;
   const planes = plane ? [plane] : null;
 
   state.shapeLayer.traverse((child) => {
@@ -2048,8 +2093,9 @@ export function rebuildSelectionHelpers(
   }
 
   disposeChildren(state.helperLayer);
+  const byId = firstShapeById(shapes, (entry) => !entry.hidden);
   selectedIds.forEach((id) => {
-    const shape = shapes.find((entry) => entry.id === id && !entry.hidden);
+    const shape = byId.get(id);
     if (!shape) {
       return;
     }
@@ -2289,6 +2335,12 @@ export function retainSharedShapeGeometry(mesh: THREE.Mesh, geometry: THREE.Buff
 
 /** A group hands its hole or see-through state down to every child it draws. */
 export function groupChildAppearance(group: WorkplaneShape, child: WorkplaneShape): WorkplaneShape {
+  const shown = groupChildLook(group, child);
+  if (drawnForTextureLook(group)) textureLookParts.add(shown);
+  return shown;
+}
+
+function groupChildLook(group: WorkplaneShape, child: WorkplaneShape): WorkplaneShape {
   if (group.hole) return { ...child, hole: true, color: "#b8c2cc" };
   // One colour for the whole group, nested groups included.
   // A part's paint shows where the part stays a body of its own, in a bundle; a group's own paint is the group's (paint.ts).
@@ -2924,7 +2976,13 @@ export function createShapeObject(
       break;
     case "ring":
     case "tube":
-      addMesh(group, sharedShapeGeometry(geometryCacheKey, () => createHollowCylinderGeometry(width, height, depth, shape.bevel ?? 4, roundSideCount(shape.sides, width, depth))), material, shape);
+      addMesh(group, sharedShapeGeometry(geometryCacheKey, () => {
+        if (tubeUsesProfiledGeometry(shape)) {
+          const { profile, innerProfile } = tubeProfilesOf(shape);
+          return createProfiledTubeGeometry(width, height, depth, shape.bevel ?? 4, roundSideCount(shape.sides, width, depth), profile, innerProfile);
+        }
+        return createHollowCylinderGeometry(width, height, depth, shape.bevel ?? 4, roundSideCount(shape.sides, width, depth));
+      }), material, shape);
       break;
     case "star":
       addMesh(group, sharedShapeGeometry(geometryCacheKey, () => createStarGeometry({
@@ -3236,7 +3294,15 @@ export function cloneOwnMaterial<T extends THREE.Material>(material: T): T {
 
 export function createRulerMaterials(shape: WorkplaneShape, sideMaterial: THREE.MeshStandardMaterial) {
   const sideMaterials = Array.from({ length: 5 }, (_, index) => (index === 0 ? sideMaterial : cloneOwnMaterial(sideMaterial)));
-  const topMaterial = new THREE.MeshStandardMaterial({ color: "#ffffff", roughness: 0.55, metalness: 0 });
+  // See-through like its sides (Ctrl+T): the scale on top stayed solid before (Antigravity, round 32).
+  const topMaterial = new THREE.MeshStandardMaterial({
+    color: "#ffffff",
+    roughness: 0.55,
+    metalness: 0,
+    transparent: sideMaterial.transparent,
+    opacity: sideMaterial.opacity,
+    depthWrite: sideMaterial.depthWrite,
+  });
   const texture = createRulerTickTexture(shapeWidth(shape), shapeDepth(shape), shape.color, rulerInchScale);
   if (texture) topMaterial.map = texture;
   return [sideMaterials[0], sideMaterials[1], topMaterial, sideMaterials[2], sideMaterials[3], sideMaterials[4]];
@@ -3794,6 +3860,20 @@ export function getPreservedImportedMeshGeometry(shape: WorkplaneShape) {
 
 // Per mesh and per set of parts; a moved or resized group reuses the colours, and so do parts alike but for their pins.
 export const partColoredGeometryCache = new WeakMap<object, Map<number | string, THREE.BufferGeometry | null>>();
+/**
+ * Colourings kept per mesh, the most recently used last. Each is a colour array as long as the mesh (with cut faces its
+ * own points too), and every colour a part went through on the colour picker was kept for as long as the mesh lived
+ * (Antigravity, round 32). One dropped from here that is still drawn stays drawn and is disposed when it leaves the
+ * scene, as any cached geometry; asked for again, it is built again. Not fewer: copies of one group share its mesh, and
+ * more copies in different colours than kept here build their colours anew at every rebuild of the view.
+ */
+export const MAX_PART_COLORINGS_PER_MESH = 8;
+
+/** An attribute over the same array, so its graphics buffer belongs to this geometry alone. */
+function ownAttributeView(attribute: THREE.BufferAttribute | THREE.InterleavedBufferAttribute) {
+  if (!(attribute instanceof THREE.BufferAttribute)) return attribute;
+  return new THREE.BufferAttribute(attribute.array, attribute.itemSize, attribute.normalized);
+}
 
 /**
  * The parts' key for the part colours: with a painted part also the kernel's revision, as its paint colours whole
@@ -3822,9 +3902,19 @@ export function getPartColoredMeshGeometry(shape: WorkplaneShape): THREE.BufferG
     partColoredGeometryCache.set(mesh, byParts);
   }
   const key = partColorKey(parts);
-  if (byParts.has(key)) return byParts.get(key) ?? null;
+  if (byParts.has(key)) {
+    const kept = byParts.get(key) ?? null;
+    byParts.delete(key);
+    byParts.set(key, kept);
+    return kept;
+  }
   const geometry = buildPartColoredMeshGeometry(mesh, parts);
   byParts.set(key, geometry);
+  while (byParts.size > MAX_PART_COLORINGS_PER_MESH) {
+    const oldest = byParts.keys().next().value;
+    if (oldest === undefined) break;
+    byParts.delete(oldest);
+  }
   return geometry;
 }
 
@@ -3889,28 +3979,36 @@ export function buildPartColoredMeshGeometry(
   // When the same ground belongs to several parts (faces lying flush on top of each other), the part higher in the
   // Objects list wins, as the 3MF export decides it (Issue #2212). Selection order is deliberately not a colour rule.
   const stablePartOrder = (left: (typeof solids)[number], right: (typeof solids)[number]) => left.order - right.order;
-  const insideOf = (point: THREE.Vector3) => {
-    const containing = solids.filter((solid) => {
-      if (!solid.box.containsPoint(point)) return false;
-      raycaster.set(point, PART_COLOR_PROBE_DIRECTION);
-      return raycaster.intersectObject(solid.probe, false).length % 2 === 1;
-    });
-    return containing.sort(stablePartOrder)[0] ?? null;
-  };
+  // The solids are listed in part order already (a part's own pieces after one another), and a stable sort kept that
+  // order: the first one that holds the point is the one sorting picked, without casting rays through the rest.
+  const insideOf = (point: THREE.Vector3) => solids.find((solid) => {
+    if (!solid.box.containsPoint(point)) return false;
+    raycaster.set(point, PART_COLOR_PROBE_DIRECTION);
+    return raycaster.intersectObject(solid.probe, false).length % 2 === 1;
+  }) ?? null;
   const nearestTo = (point: THREE.Vector3) => solids.reduce((best, solid) => {
     const distance = solid.box.distanceToPoint(point);
     const bestDistance = best.box.distanceToPoint(point);
     return distance < bestDistance - 1e-8 || (Math.abs(distance - bestDistance) <= 1e-8 && stablePartOrder(solid, best) < 0) ? solid : best;
   }, solids[0]);
+  const probeOffset = Math.max(1e-3, inset * 2);
+  const surfaceMatch = Math.max(0.01, probeOffset * 1.5);
+  // Only the nearest hit counts, and only one within the match is taken: a ray of its own that stops at the first
+  // surface and goes no further than that (with room over the ties below), not one through every wall behind.
+  const surfaceRay = new THREE.Raycaster();
+  (surfaceRay as THREE.Raycaster & { firstHitOnly?: boolean }).firstHitOnly = true;
+  surfaceRay.far = probeOffset + surfaceMatch + 1e-5;
+  const surfaceOrigin = new THREE.Vector3();
+  const surfaceDirection = new THREE.Vector3();
+  const surfaceInside = new THREE.Vector3();
   const surfaceOwnerOf = (point: THREE.Vector3, faceNormal: THREE.Vector3) => {
-    const probeOffset = Math.max(1e-3, inset * 2);
-    const origin = point.clone().addScaledVector(faceNormal, probeOffset);
-    raycaster.set(origin, faceNormal.clone().negate());
+    surfaceOrigin.copy(point).addScaledVector(faceNormal, probeOffset);
+    surfaceRay.set(surfaceOrigin, surfaceDirection.copy(faceNormal).negate());
     let best: (typeof solids)[number] | null = null;
     let bestError = Number.POSITIVE_INFINITY;
     for (const solid of solids) {
       if (!solid.box.containsPoint(point) && solid.box.distanceToPoint(point) > probeOffset * 2) continue;
-      const hit = raycaster.intersectObject(solid.probe, false)[0];
+      const hit = surfaceRay.intersectObject(solid.probe, false)[0];
       if (!hit) continue;
       const error = Math.abs(hit.distance - probeOffset);
       if (error < bestError - 1e-7 || (Math.abs(error - bestError) <= 1e-7 && best && stablePartOrder(solid, best) < 0)) {
@@ -3920,13 +4018,17 @@ export function buildPartColoredMeshGeometry(
     }
     // A genuine contributor should have a source surface at the output triangle. If mesh tolerances
     // prevent that match, fall back to a stable geometric probe rather than source triangle IDs.
-    return best && bestError <= Math.max(0.01, probeOffset * 1.5) ? best : insideOf(point.clone().addScaledVector(faceNormal, -inset)) ?? nearestTo(point);
+    return best && bestError <= surfaceMatch ? best : insideOf(surfaceInside.copy(point).addScaledVector(faceNormal, -inset)) ?? nearestTo(point);
   };
   // A triangle whose middle lies in several parts can still reach ground that only one of them covers: the kernel
   // joins flush faces and lays long triangles across the overlap and one part's own ground (Issue #2212). The part
   // that covers the whole triangle owns it; points spread over the triangle tell which one does.
   const coveringOwnerOf = (pa: THREE.Vector3, pb: THREE.Vector3, pc: THREE.Vector3, faceNormal: THREE.Vector3, centre: THREE.Vector3) => {
     const inner = centre.clone().addScaledVector(faceNormal, -inset);
+    // Fewer than two boxes hold the point (most faces of a group): no rays are cast, the answer is no.
+    let boxes = 0;
+    for (const solid of solids) if (solid.box.containsPoint(inner)) boxes += 1;
+    if (boxes < 2) return null;
     const candidates = solids.filter((solid) => {
       if (!solid.box.containsPoint(inner)) return false;
       raycaster.set(inner, PART_COLOR_PROBE_DIRECTION);
@@ -3999,8 +4101,12 @@ export function buildPartColoredMeshGeometry(
   const geometry = new THREE.BufferGeometry();
   const normals = base.getAttribute("normal");
   if (splitPieces.size === 0) {
-    geometry.setAttribute("position", positions);
-    if (normals) geometry.setAttribute("normal", normals);
+    // The plain mesh's arrays, but in attributes of its own: the view's buffers are kept per attribute, and a coloured
+    // copy that shared them with the plain mesh and the other colours could never be disposed while any of them was
+    // drawn (cachedGeometryRelease skips a geometry whose attributes are drawn elsewhere). Its colour buffer stayed
+    // and the sweep came back every few seconds for as long as the group was shown (Antigravity, round 32).
+    geometry.setAttribute("position", ownAttributeView(positions));
+    if (normals) geometry.setAttribute("normal", ownAttributeView(normals));
     geometry.setAttribute("color", new THREE.Float32BufferAttribute(colors, 3));
   } else {
     // Rebuilt triangle by triangle: the untouched ones are copied, the cut ones become their pieces.

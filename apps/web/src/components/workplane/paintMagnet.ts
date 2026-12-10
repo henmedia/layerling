@@ -153,17 +153,24 @@ export function paintMagnetPicture(state: ThreeState, shapeId: string): PaintMag
     scene.matrixWorldAutoUpdate = false;
     return renderPixels(state, scene, size.width, size.height);
   };
+  // With the section view on, the pictures are cut as the view is: the lasso clung to the edges of the part cut away
+  // (Antigravity, round 31).
+  const clippingPlanes = state.sectionPlane ? [state.sectionPlane] : null;
   try {
-    const normalMaterial = new THREE.MeshNormalMaterial({ side: THREE.DoubleSide });
+    const normalMaterial = new THREE.MeshNormalMaterial({ side: THREE.DoubleSide, clippingPlanes });
     made.push(normalMaterial);
     const turns = picture(rect.width, rect.height, { width, height, data: draw(() => normalMaterial) });
     const flatMaterials = new Map<string, THREE.MeshBasicMaterial>();
-    const flat = (source: THREE.Material) => {
+    // A group shown in its parts' colours draws them as the colours of its vertices on a white material: the flat
+    // picture keeps reading them, or the borders between its parts were one colour (Antigravity, round 32). A painted
+    // body has a material per colour and needs nothing more.
+    const flat = (source: THREE.Material, mesh: THREE.Mesh) => {
       const color = (source as THREE.MeshStandardMaterial).color;
-      const key = color ? color.getHexString() : "none";
+      const vertexColors = Boolean(source.vertexColors && mesh.geometry.getAttribute("color"));
+      const key = `${color ? color.getHexString() : "none"}:${vertexColors ? 1 : 0}`;
       let material = flatMaterials.get(key);
       if (!material) {
-        material = new THREE.MeshBasicMaterial({ color: color ? color.clone() : 0xffffff, side: THREE.DoubleSide });
+        material = new THREE.MeshBasicMaterial({ color: color ? color.clone() : 0xffffff, vertexColors, side: THREE.DoubleSide, clippingPlanes });
         made.push(material);
         flatMaterials.set(key, material);
       }
@@ -172,7 +179,7 @@ export function paintMagnetPicture(state: ThreeState, shapeId: string): PaintMag
     const colours = picture(rect.width, rect.height, {
       width,
       height,
-      data: draw((mesh) => (Array.isArray(mesh.material) ? mesh.material.map(flat) : flat(mesh.material))),
+      data: draw((mesh) => (Array.isArray(mesh.material) ? mesh.material.map((source) => flat(source, mesh)) : flat(mesh.material, mesh))),
     });
     const small = { width: Math.max(3, Math.round(width / BEND_SHRINK)), height: Math.max(3, Math.round(height / BEND_SHRINK)) };
     const bends = enlarged(bendStrength({ ...small, data: draw(() => normalMaterial, small) }), small, width, height);

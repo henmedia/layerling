@@ -60,6 +60,7 @@ import {
   type ToolPicture,
 } from "@/lib/toolInsert";
 import { useLanguage } from "@/lib/useLanguage";
+import { useModalDialog } from "@/lib/useModalDialog";
 import { localizedError } from "@/lib/userErrors";
 import type { WorkplaneWorkspaceSettings } from "@/types/layerling";
 
@@ -147,6 +148,9 @@ export function ToolInsertPanel({ workspace, onClose, onCreate }: {
   const [error, setError] = useState("");
   const fieldRef = useRef<{ picture: ToolPicture; sensitivity: number; field: ToolField } | null>(null);
   const gripCountRef = useRef(0);
+  // The sheet read out when the photo was chosen: the picture below takes it as it is for the same photo, corners
+  // and paper, instead of reading the sheet out of the photo a second time.
+  const chosenSheetRef = useRef<{ photo: RasterPixels; corners: PaperCorners; format: PaperFormat; width: number; height: number; picture: ToolPicture | null } | null>(null);
   const change = (patch: Partial<ToolInsertSettings>) => {
     setError("");
     setSettings((current) => ({ ...current, ...patch }));
@@ -164,6 +168,8 @@ export function ToolInsertPanel({ workspace, onClose, onCreate }: {
     try {
       if (source.kind === "drawing") return drawingWidthOk ? toolDrawingPicture(source.drawing, widthValue) : null;
       if (!corners || !customOk) return null;
+      const chosen = chosenSheetRef.current;
+      if (chosen && chosen.photo === source.photo && chosen.corners === corners && chosen.format === format && Object.is(chosen.width, customWidth) && Object.is(chosen.height, customHeight)) return chosen.picture;
       return toolPhotoSheet(source.photo, { format, width: customWidth, height: customHeight }, corners).picture;
     } catch {
       return null;
@@ -213,6 +219,7 @@ export function ToolInsertPanel({ workspace, onClose, onCreate }: {
       if (isPictureFile(file)) {
         const photo = await picturePixels(file, TOOL_PHOTO_SIDE);
         const sheet = toolPhotoSheet(photo, { format, width: customWidth, height: customHeight });
+        chosenSheetRef.current = { photo, corners: sheet.corners, format, width: customWidth, height: customHeight, picture: sheet.picture };
         setSource({ kind: "photo", photo, url: pixelsUrl(photo) });
         setCorners(sheet.corners);
         setSheetFound(sheet.found);
@@ -524,17 +531,7 @@ export function ToolInsertPanel({ workspace, onClose, onCreate }: {
         {pictureHint ? <small className="qr-code-note" role={showSheet ? "status" : undefined}>{pictureHint}</small> : null}
         {clickModeSwitch}
         {enlarged ? createPortal(
-          <div className="tool-insert-large" role="dialog" aria-modal="true" aria-label={t("toolInsert.preview")} data-testid="tool-insert-large">
-            <div className="tool-insert-large-bar">
-              <strong>{t("toolInsert.title")}</strong>
-              {pictureHint ? <small>{pictureHint}</small> : null}
-              {clickModeSwitch}
-              <button type="button" aria-label={t("toolInsert.shrink")} title={t("toolInsert.shrink")} data-testid="tool-insert-shrink" onClick={() => setEnlarged(false)}>
-                <Minimize2 size={18} />
-              </button>
-            </div>
-            <div className="tool-insert-large-picture">{pictureView}</div>
-          </div>,
+          <ToolInsertLargeView pictureHint={pictureHint} clickModeSwitch={clickModeSwitch} pictureView={pictureView} onShrink={() => setEnlarged(false)} />,
           document.body,
         ) : null}
         {source?.kind === "photo" ? (
@@ -597,5 +594,34 @@ export function ToolInsertPanel({ workspace, onClose, onCreate }: {
       </div>
       </>)}
     </MovableToolPanel>
+  );
+}
+
+/**
+ * The picture shown large. It is a modal window (the editor leaves the keys alone while it is open), so it takes the
+ * focus and keeps Tab inside, and gives the focus back when it closes (Antigravity, round 32); Escape closes it through
+ * the panel's own listener.
+ */
+function ToolInsertLargeView({ pictureHint, clickModeSwitch, pictureView, onShrink }: {
+  pictureHint: React.ReactNode;
+  clickModeSwitch: React.ReactNode;
+  pictureView: React.ReactNode;
+  onShrink: () => void;
+}) {
+  const dialogRef = useRef<HTMLDivElement>(null);
+  const shrinkRef = useRef<HTMLButtonElement>(null);
+  useModalDialog(dialogRef, { focusOnOpen: shrinkRef });
+  return (
+    <div ref={dialogRef} className="tool-insert-large" role="dialog" aria-modal="true" aria-label={t("toolInsert.preview")} data-testid="tool-insert-large">
+      <div className="tool-insert-large-bar">
+        <strong>{t("toolInsert.title")}</strong>
+        {pictureHint ? <small>{pictureHint}</small> : null}
+        {clickModeSwitch}
+        <button ref={shrinkRef} type="button" aria-label={t("toolInsert.shrink")} title={t("toolInsert.shrink")} data-testid="tool-insert-shrink" onClick={onShrink}>
+          <Minimize2 size={18} />
+        </button>
+      </div>
+      <div className="tool-insert-large-picture">{pictureView}</div>
+    </div>
   );
 }

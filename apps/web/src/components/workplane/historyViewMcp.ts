@@ -15,6 +15,8 @@ export type HistoryViewMcpContext = {
   openView: () => void;
   closeView: () => void;
   showState: (index: number) => void;
+  /** Closes the view and makes the given state the current design without cutting the history; returns whether the index changed. */
+  goToState: (index: number) => boolean;
   /** Whether a drag or another action is still under way. */
   busy: () => boolean;
   /** Deletes the whole history; returns how many steps went. */
@@ -60,6 +62,7 @@ function stepList(context: HistoryViewMcpContext, params: Record<string, unknown
 export function historyViewMcpCommand(action: string, params: Record<string, unknown>, context: HistoryViewMcpContext): unknown {
   if (action === "clear_history") {
     if (params.confirm !== true) throw new Error("clear_history deletes every undo step for good; pass confirm: true to do it");
+    if (context.busy()) throw new Error("Finish the current action before clearing the history");
     const removed = context.clearHistory();
     return { cleared: true, removedSteps: removed, states: context.entries().length };
   }
@@ -82,6 +85,31 @@ export function historyViewMcpCommand(action: string, params: Record<string, unk
   if (action === "set_history_view") {
     const entries = context.entries();
     const showing = context.showing();
+    if (params.apply === true) {
+      if (context.busy()) throw new Error("Finish the current action before going to a history state");
+      const target = params.index !== undefined
+        ? Math.round(finiteNumber(params.index, -1))
+        : showing
+          ? showing.index
+          : -1;
+      if (target < 0 || target >= entries.length) {
+        if (params.index === undefined && !showing) {
+          throw new Error("Give `index` (or open the history view at a state first) to go to that state");
+        }
+        throw new Error(`There is no state ${target}; the history has states 0 to ${entries.length - 1}`);
+      }
+      const applied = context.goToState(target);
+      if (!applied && showing) context.closeView();
+      return {
+        open: false,
+        applied,
+        index: context.current(),
+        states: context.entries().length,
+        current: context.current(),
+        ...undoRedoSteps(context),
+        ...stepList(context, params),
+      };
+    }
     if (params.open === false) {
       if (showing) context.closeView();
       return { open: false, states: entries.length, current: context.current(), ...undoRedoSteps(context), ...stepList(context, params) };

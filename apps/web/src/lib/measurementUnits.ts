@@ -81,11 +81,15 @@ const VULGAR_BY_EIGHTHS: Record<number, string> = { 1: "⅛", 2: "¼", 3: "⅜",
  */
 function parseFractionInput(value: string) {
   const text = value.trim().replace(/ /g, " ");
-  const vulgar = /^(-?)(?:(\d+)[\s-]*)?([½¼¾⅛⅜⅝⅞])$/.exec(text);
-  if (vulgar) return (vulgar[1] ? -1 : 1) * (Number(vulgar[2] ?? 0) + VULGAR_FRACTIONS[vulgar[3]]);
-  const plain = /^(-?)(?:(\d+)[\s-]+)?(\d+)\/(\d+)$/.exec(text);
-  if (!plain || Number(plain[4]) === 0) return null;
-  return (plain[1] ? -1 : 1) * (Number(plain[2] ?? 0) + Number(plain[3]) / Number(plain[4]));
+  // A whole number and its fraction are joined by spaces or by one hyphen standing alone ("1-5/8"), and the hyphen
+  // only before a proper inch fraction: "2 - 5/8", "20-6/2" and "100 - 10/2" are differences (Antigravity round 33).
+  const vulgar = /^(-?)(?:(\d+)(\s*|-))?([½¼¾⅛⅜⅝⅞])$/.exec(text);
+  if (vulgar) return (vulgar[1] ? -1 : 1) * (Number(vulgar[2] ?? 0) + VULGAR_FRACTIONS[vulgar[4]]);
+  const plain = /^(-?)(?:(\d+)(\s+|-))?(\d+)\/(\d+)$/.exec(text);
+  if (!plain || Number(plain[5]) === 0) return null;
+  const [numerator, denominator] = [Number(plain[4]), Number(plain[5])];
+  if (plain[3] === "-" && !(numerator > 0 && numerator < denominator && [2, 4, 8, 16, 32, 64].includes(denominator))) return null;
+  return (plain[1] ? -1 : 1) * (Number(plain[2] ?? 0) + numerator / denominator);
 }
 
 /**
@@ -116,11 +120,11 @@ export function formatFractionalInches(inches: number) {
  * anything that is not a plain sum of numbers.
  */
 export function evaluateArithmetic(text: string) {
-  const source = text.replace(/[\s\u00a0]/g, "").replace(/,/g, ".").replace(/[\u00d7xX]/g, "*").replace(/\u00f7/g, "/").replace(/[\u2212\u2013]/g, "-");
+  const source = withInchFractionsBracketed(text).replace(/[\s\u00a0]/g, "").replace(/,/g, ".").replace(/[\u00d7xX]/g, "*").replace(/\u00f7/g, "/").replace(/[\u2212\u2013]/g, "-");
   let index = 0;
   const peek = () => source[index];
   const number = (): number => {
-    const match = /^(\d+\.?\d*|\.\d+)/.exec(source.slice(index));
+    const match = /^(?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?/.exec(source.slice(index));
     if (!match) return Number.NaN;
     index += match[0].length;
     return Number(match[0]);
@@ -168,16 +172,31 @@ export function evaluateArithmetic(text: string) {
   return index === source.length && Number.isFinite(result) ? result : Number.NaN;
 }
 
-/** Whether a field's text is a calculation rather than one number (a leading minus does not count). */
+/**
+ * Inch fractions inside a calculation, before the spaces go: "1 3/16 + 1/16" must stay
+ * 1 3/16 and not turn into 13/16, and "1\u215d * 2" has to know the eighth. Only a proper
+ * fraction whose numerator has no leading zero joins the whole number before it, so a
+ * spaced thousands figure like "1 000/4" keeps its old reading. A hyphen is no joiner
+ * here: inside a sum it is a minus.
+ */
+function withInchFractionsBracketed(text: string) {
+  return text
+    .replace(/(?<![\d.,])(\d+)[ \u00a0]+([1-9]\d*)\/(\d+)(?![\d.,])/g, (whole: string, units: string, numerator: string, denominator: string) =>
+      Number(numerator) < Number(denominator) ? `(${units}+${numerator}/${denominator})` : whole)
+    .replace(/(?<![\d.,])(\d+)?[ \u00a0]*([\u00bd\u00bc\u00be\u215b\u215c\u215d\u215e])/g, (_whole: string, units: string | undefined, vulgar: string) =>
+      `(${units ?? 0}+${VULGAR_FRACTIONS[vulgar]})`);
+}
+
+/** Whether a field's text is a calculation rather than one number (a leading minus does not count, nor the minus of an exponent like 1e-3). */
 function looksLikeArithmetic(compact: string) {
-  return /[*\u00d7\u00f7()+xX]/.test(compact) || /.[-\u2212\u2013/]/.test(compact);
+  return /[*\u00d7\u00f7()+xX]/.test(compact) || /.[-\u2212\u2013/]/.test(compact.replace(/\d[eE][-+]\d/g, "0"));
 }
 
 /** Whether typed text is a calculation worth remembering (#180): arithmetic that works out, not a plain number, fraction or percentage. */
 export function isArithmeticInput(text: string) {
   const compact = text.trim().replace(/[\s\u00a0]/g, "");
-  if (!compact || compact.endsWith("%") || parseFractionInput(compact) !== null || !looksLikeArithmetic(compact)) return false;
-  return Number.isFinite(evaluateArithmetic(compact));
+  if (!compact || compact.endsWith("%") || parseFractionInput(text) !== null || !looksLikeArithmetic(compact)) return false;
+  return Number.isFinite(evaluateArithmetic(text));
 }
 
 export function parseMeasurementInput(value: string | number) {
@@ -186,7 +205,7 @@ export function parseMeasurementInput(value: string | number) {
   if (fraction !== null) return fraction;
   const compact = value.trim().replace(/[\s\u00a0]/g, "");
   if (!compact) return Number.NaN;
-  if (looksLikeArithmetic(compact)) return evaluateArithmetic(compact);
+  if (looksLikeArithmetic(compact)) return evaluateArithmetic(value);
 
   const commaIndex = compact.lastIndexOf(",");
   const dotIndex = compact.lastIndexOf(".");
@@ -211,7 +230,7 @@ export function resolveMeasurementInput(raw: string | number, current: number) {
   if (typeof raw !== "string") return parseMeasurementInput(raw);
   const compact = raw.trim().replace(/[\s\u00a0]/g, "");
   if (!compact.endsWith("%")) return parseMeasurementInput(raw);
-  const percent = parseMeasurementInput(compact.slice(0, -1));
+  const percent = parseMeasurementInput(raw.trim().slice(0, -1));
   if (!Number.isFinite(percent) || !Number.isFinite(current)) return Number.NaN;
   return current * (percent / 100);
 }

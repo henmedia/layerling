@@ -233,14 +233,22 @@ function colorFromMaterialName(name: string) {
  */
 export const MAX_OBJ_VERTEX_COLOR_PARTS = 64;
 
+/**
+ * Bodies from `usemtl` materials at most: a file that switches among thousands of them would come in as thousands of
+ * bodies and stall the scene, the object list and the history (Antigravity round 32). Above it the file comes in as one
+ * body, as with too many vertex colours, and says so with the same words.
+ */
+export const MAX_OBJ_MATERIAL_PARTS = 1000;
+
 class ObjVertexColorOverflow extends Error {}
+class ObjMaterialOverflow extends Error {}
 
 /**
  * Liest die Dreiecke einer OBJ und ordnet sie nach Farbe: Eckpunktfarben
  * (`v x y z r g b`, so schreibt layerling selbst) gehen vor, sonst das
  * Material aus `usemtl`. Ohne beides bleibt alles ein Teil.
  */
-function parseObjParts(source: string, materialColors: ReadonlyMap<string, string>, legacyAxes = false, ignoreVertexColors = false) {
+function parseObjParts(source: string, materialColors: ReadonlyMap<string, string>, legacyAxes = false, ignoreVertexColors = false, ignoreMaterials = false) {
   // Nur sehr alte Exporte waren Z-oben und sagen das im Kopf. Seit 1.0.0
   // schreibt layerling Y-oben wie jedes OBJ-Programm; die erkannte Kopfzeile
   // allein drehte die eigene Datei beim Wiedereinlesen auf die Seite.
@@ -258,6 +266,7 @@ function parseObjParts(source: string, materialColors: ReadonlyMap<string, strin
   let material: string | undefined;
   let faceCount = 0;
   let vertexColorParts = 0;
+  let materialParts = 0;
 
   // Line by line off the text itself: split into lines first, a file of a million lines was a million texts more
   // at once, on top of the file.
@@ -312,14 +321,16 @@ function parseObjParts(source: string, materialColors: ReadonlyMap<string, strin
     refs.splice(0, refs.length, ...corners);
 
     const vertexColor = vertexColors[refs[0].vertexIndex];
-    const key = vertexColor ? `rgb:${vertexColor}` : material !== undefined ? `mtl:${material}` : "";
+    const faceMaterial = ignoreMaterials ? undefined : material;
+    const key = vertexColor ? `rgb:${vertexColor}` : faceMaterial !== undefined ? `mtl:${faceMaterial}` : "";
     let part = parts.get(key);
     if (!part) {
       if (vertexColor && (vertexColorParts += 1) > MAX_OBJ_VERTEX_COLOR_PARTS) throw new ObjVertexColorOverflow();
+      if (!vertexColor && faceMaterial !== undefined && (materialParts += 1) > MAX_OBJ_MATERIAL_PARTS) throw new ObjMaterialOverflow();
       part = {
         key,
-        color: vertexColor ?? (material !== undefined ? materialColors.get(material) ?? colorFromMaterialName(material) : undefined),
-        material: vertexColor ? undefined : material,
+        color: vertexColor ?? (faceMaterial !== undefined ? materialColors.get(faceMaterial) ?? colorFromMaterialName(faceMaterial) : undefined),
+        material: vertexColor ? undefined : faceMaterial,
         positions: [],
         normals: [],
         completeNormals: true,
@@ -362,14 +373,35 @@ function parseObjParts(source: string, materialColors: ReadonlyMap<string, strin
   return [...parts.values()].filter((part) => part.positions.length >= 9);
 }
 
-/** Wie `parseObjParts`, aber mit der Grenze fuer Eckpunktfarben: darueber ohne sie noch einmal lesen. */
+/**
+ * Wie `parseObjParts`, aber mit den Grenzen fuer Eckpunktfarben und Materialien: was darueber geht, wird ohne diese
+ * Farben noch einmal gelesen (ein Koerper, wenn beides wegfaellt).
+ */
 function parseObjPartsLimited(source: string, materialColors: ReadonlyMap<string, string>, legacyAxes = false) {
-  try {
-    return { parts: parseObjParts(source, materialColors, legacyAxes), droppedVertexColors: false };
-  } catch (error) {
-    if (!(error instanceof ObjVertexColorOverflow)) throw error;
-    return { parts: parseObjParts(source, materialColors, legacyAxes, true), droppedVertexColors: true };
+  let ignoreVertexColors = false;
+  let ignoreMaterials = false;
+  for (;;) {
+    try {
+      return { parts: parseObjParts(source, materialColors, legacyAxes, ignoreVertexColors, ignoreMaterials), droppedVertexColors: ignoreVertexColors || ignoreMaterials };
+    } catch (error) {
+      if (error instanceof ObjVertexColorOverflow && !ignoreVertexColors) ignoreVertexColors = true;
+      else if (error instanceof ObjMaterialOverflow && !ignoreMaterials) ignoreMaterials = true;
+      else throw error;
+    }
   }
+}
+
+/** Whether a part's triangles span more than one point, as `importedObjShapeFromTriangles` needs to read them. */
+function objPartHasExtent(positions: readonly number[]) {
+  if (positions.length < 9 || positions.length % 9 !== 0) return false;
+  let minX = Infinity, minY = Infinity, minZ = Infinity, maxX = -Infinity, maxY = -Infinity, maxZ = -Infinity;
+  for (let index = 0; index < positions.length; index += 3) {
+    minX = Math.min(minX, positions[index]); maxX = Math.max(maxX, positions[index]);
+    minY = Math.min(minY, positions[index + 1]); maxY = Math.max(maxY, positions[index + 1]);
+    minZ = Math.min(minZ, positions[index + 2]); maxZ = Math.max(maxZ, positions[index + 2]);
+  }
+  const size = Math.max(maxX - minX, maxY - minY, maxZ - minZ);
+  return Number.isFinite(size) && size > 0;
 }
 
 function partNormals(part: ObjPart) {
@@ -418,11 +450,18 @@ export type ObjImportResult = {
 export function importedShapesFromObj(fileName: string, source: string, mtlSources: readonly string[] = [], placement: MeshPlacement = {}): ObjImportResult {
   const materialColors = new Map<string, string>();
   mtlSources.forEach((mtl) => parseMtlColors(mtl).forEach((color, name) => materialColors.set(name, color)));
-  const { parts, droppedVertexColors } = parseObjPartsLimited(source, materialColors);
-  const missingMaterialColors = parts.some((part) => part.material !== undefined && !part.color);
+  const { parts: allParts, droppedVertexColors } = parseObjPartsLimited(source, materialColors);
+  const missingMaterialColors = allParts.some((part) => part.material !== undefined && !part.color);
+  // A part with no size (a marker whose triangles all fell onto one point) would stop the whole file with
+  // "geometry is empty": it is left out while a part with a size is left (Antigravity, round 35).
+  const readable = allParts.length > 1 ? allParts.filter((part) => objPartHasExtent(part.positions)) : allParts;
+  const parts = readable.length ? readable : allParts;
+  const leftAlone = allParts.length > 1 && parts.length === 1;
 
   if (parts.length <= 1) {
-    const whole = wholeShapeFromObjParts(fileName, parts, placement);
+    const read = wholeShapeFromObjParts(fileName, parts, placement);
+    // That part alone carries its own mesh: reading the whole file again would take the left-out parts back in.
+    const whole = leftAlone ? { ...read, importedMesh: { ...read.importedMesh!, sourceFormat: "json" as const } } : read;
     const color = parts[0]?.color;
     // Eine eigene OBJ traegt ihr Netz selbst: die .lyl baut OBJ-Quellen in der
     // alten Achsen-Lesart nach (siehe `legacyAxes`).

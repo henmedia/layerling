@@ -386,7 +386,6 @@ input:where([type='button'], [type='reset'], [type='submit']),
 :root {
   --background: #fafafa;
   --foreground: #5d4731;
-  --topbar: #fafaf9;
   --subbar: #f3f2f1;
   --panel: #fafafa;
   --tile: #f7f6f4;
@@ -397,9 +396,6 @@ input:where([type='button'], [type='reset'], [type='submit']),
   --muted-strong: #9e8c78;
   --primary: #dd7906;
   --active-tab: #c57828;
-  --nav-text: #5d4731;
-  --workplane: #e8a865;
-  --workplane-soft: rgba(240, 198, 154, 0.28);
   --shadow: 0 2px 6px rgba(75, 56, 35, 0.12);
   --font-ui: "Avenir Next", Avenir, "Helvetica Neue", Arial, sans-serif;
   --dashboard-topbar-height: 70px;
@@ -429,8 +425,6 @@ input:where([type='button'], [type='reset'], [type='submit']),
   /* Toolbar surface */
   --toolbar-bg: #faf7f3;
   --toolbar-edge: #e7dfd0;
-  --toolbar-divider: rgba(226, 215, 203, 0.82);
-  --toolbar-label: #77695a;
   --toolbar-icon: #241f20;
   --toolbar-icon-disabled: #ebe3d4;
   /* Toolbar size setting (lib/toolbarSize.ts): the existing icons are scaled
@@ -3701,6 +3695,21 @@ html[data-theme="dark"] .shell-openings-summary {
   margin-top: 2px;
 }
 
+.offset-copy-role {
+  margin-top: -4px;
+  padding-left: 22px;
+}
+
+.shell-opening-options.offset-copy-options {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.shell-opening-options.offset-copy-options button {
+  text-align: left;
+  padding: 6px 10px;
+  line-height: 1.3;
+}
+
 .edge-modifier-history-actions {
   display: grid;
   gap: 6px;
@@ -4483,8 +4492,9 @@ html[data-theme="dark"] .cable-channel-status.warning {
   opacity: 0.5;
 }
 
-/* Stretch's Flip direction (Discussion #2428) stands in the panel itself, not in the position's grid: it keeps the panel's gap. */
-.split-stretch-flip {
+/* Stretch's Flip direction (Discussion #2428) and Split's Swap sides (Discussion #2560) stand in the panel itself, not in the position's grid: they keep the panel's gap. */
+.split-stretch-flip,
+.split-swap-sides {
   margin-top: 12px;
 }
 
@@ -5148,10 +5158,6 @@ html[data-theme="dark"] .toolbar-title-help .action-icon-button.active svg path 
   height: calc(var(--editor-toolbar-tools-height) - 24px);
   align-items: center;
   justify-content: center;
-  padding: 0 3px 1px;
-}
-
-.toolbar-section-tools {
   margin: 0 5px 6px;
   padding: 0 4px;
   background: color-mix(in srgb, var(--group-color) 7%, var(--toolbar-tile));
@@ -5738,6 +5744,28 @@ html[data-theme="dark"] .toolbar-title-help .action-icon-button.active svg path 
   mask: var(--shape-icon) center / contain no-repeat;
   mix-blend-mode: multiply;
   pointer-events: none;
+}
+
+/* A building part's tile stands for its whole style: the number of parts in it sits on the picture's corner
+   (Issue #2510), so the nine tiles do not read as nine parts. Inside the picture it stays with "icons only" too. */
+.shape-menu-item .shape-menu-thumb .shape-menu-count {
+  position: absolute;
+  inset-inline-end: -4px;
+  bottom: -2px;
+  z-index: 1;
+  min-width: 18px;
+  max-width: none;
+  height: 18px;
+  padding: 0 4px;
+  border-radius: 9px;
+  background: #b45a0c;
+  color: #fff;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 18px;
+  text-align: center;
+  white-space: nowrap;
+  box-shadow: 0 0 0 1.5px var(--panel, #fff);
 }
 
 /* The setting "Shapes in colour" (lib/shapeColors.ts): off leaves the grey pictures. */
@@ -15639,7 +15667,6 @@ html[data-theme="dark"] .workspace-reset-row button {
 html[data-theme="dark"] {
   --background: #1f1912;
   --foreground: #f5f0e8;
-  --topbar: #2b2116;
   --subbar: #32271b;
   --panel: #2d2217;
   --tile: #33271b;
@@ -15648,15 +15675,12 @@ html[data-theme="dark"] {
   --border-strong: #655340;
   --muted: #7a6652;
   --muted-strong: #826e5a;
-  --nav-text: #ece2d0;
   --shadow: 0 3px 12px rgba(0, 0, 0, 0.32);
 
   /* Toolbar surface, dark. The filament colours stay as they are - they read on
      both grounds - only the surface and the neutral key colour move. */
   --toolbar-bg: #2b2116;
   --toolbar-edge: #44382c;
-  --toolbar-divider: rgba(64, 52, 40, 0.7);
-  --toolbar-label: #99846f;
   --toolbar-icon: #f0e7d9;
   --toolbar-icon-disabled: #58493a;
   --toolbar-tile: #33271b;

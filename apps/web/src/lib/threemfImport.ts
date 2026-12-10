@@ -95,6 +95,18 @@ export type ThreeMfReadOptions = {
 
 /** How deep components may nest before we assume a loop. */
 const MAX_COMPONENT_DEPTH = 16;
+/**
+ * Objects visited and triangles gathered at most. Components may name the same object many times on each level: a
+ * few kilobytes nesting four components 16 deep asked for 4^16 visits, and repeating a mesh that often for its
+ * triangles (Antigravity round 32). Far above any slicer project (hundreds of parts).
+ */
+const MAX_COMPONENT_VISITS = 20_000;
+const MAX_GATHERED_TRIANGLES = 10_000_000;
+/** The files of a package that are read: model files (in any folder, as p:path names them) and the slicers' notes. */
+const THREE_MF_READ_ENTRY = /(\.model$)|(^metadata\/[^/]+\.(config|xml)$)/i;
+/** What the files read may unpack to together, as their directory claims it. */
+const THREE_MF_UNPACKED_BYTES = 1024 * 1024 * 1024;
+const tooManyParts = () => new Error("3MF file repeats its parts more often than can be read");
 
 function localName(element: Element) {
   return element.localName || element.nodeName.replace(/^.*:/, "");
@@ -397,6 +409,10 @@ function extractObjectMesh(
       throw new Error("3MF contains a non-finite vertex");
     }
     const [zx, zy, zz] = zUpToLayerling(plain ? [x, y, z] : applyMatrix(transform, x, y, z));
+    // A transform of huge numbers can carry a finite corner past what a number holds (Antigravity, round 35).
+    if (!Number.isFinite(zx) || !Number.isFinite(zy) || !Number.isFinite(zz)) {
+      throw new Error("3MF contains a non-finite vertex");
+    }
     vertices[i * 3] = zx;
     vertices[i * 3 + 1] = zy;
     vertices[i * 3 + 2] = zz;
@@ -486,10 +502,13 @@ function gatherMeshes(files: Record<string, Uint8Array>, mainKey: string, main: 
     return part;
   };
 
+  let visits = 0;
   const addObject = (part: ModelPart, partPath: string, objectEl: Element, transform: Matrix4x3, depth: number, context: ObjectContext) => {
     if (depth > MAX_COMPONENT_DEPTH) return;
+    if ((visits += 1) > MAX_COMPONENT_VISITS) throw tooManyParts();
     if (objectEl.querySelector(":scope > mesh")) {
       extractObjectMesh(objectEl, part, out, transform, context, slicer);
+      if (out.positions.length > MAX_GATHERED_TRIANGLES * 9) throw tooManyParts();
       return;
     }
     objectEl.querySelectorAll(":scope > components > component").forEach((comp) => {
@@ -584,11 +603,25 @@ function readPackage(buffer: ArrayBuffer, options: ThreeMfReadOptions = {}) {
   // that gave up after that left it so (#2510).
   if (buffer.byteLength === 0) throw new Error("3MF file is empty (0 bytes)");
   let files: ReturnType<typeof unzipSync>;
+  // Only what is read below: the model files and the slicer's settings. A sliced project (Bambu's .gcode.3mf) carries
+  // its G-code and plate pictures as well, often more than the model, and fflate makes room for each file at the size
+  // its directory gives before inflating it: unpacked, they cost memory for nothing, and a package whose directory
+  // claims gigabytes took the page down (Antigravity round 32).
+  let claimed = 0;
+  let tooLarge = false;
   try {
-    files = unzipSync(new Uint8Array(buffer));
+    files = unzipSync(new Uint8Array(buffer), {
+      filter: (entry) => {
+        if (!THREE_MF_READ_ENTRY.test(entry.name)) return false;
+        claimed += entry.originalSize;
+        if (claimed > THREE_MF_UNPACKED_BYTES) tooLarge = true;
+        return !tooLarge;
+      },
+    });
   } catch {
     throw new Error("3MF file could not be unzipped — is the file corrupt?");
   }
+  if (tooLarge) throw new Error("3MF file unpacks to more than 1 GB");
 
   // 2. Find the model file (case-insensitive; may be in a subdirectory)
   const modelKey = Object.keys(files).find(
@@ -682,6 +715,19 @@ function heightPlans(triangles: ReturnType<typeof readPackage>, groups: Readonly
   return plans;
 }
 
+/** Whether a list of positions spans more than one point, as the mesh reader needs: a finite size above 0 along some axis. */
+function hasExtent(positions: readonly number[]) {
+  let minX = Infinity, minY = Infinity, minZ = Infinity, maxX = -Infinity, maxY = -Infinity, maxZ = -Infinity;
+  for (let index = 0; index < positions.length; index += 3) {
+    const x = Math.fround(positions[index]), y = Math.fround(positions[index + 1]), z = Math.fround(positions[index + 2]);
+    minX = Math.min(minX, x); maxX = Math.max(maxX, x);
+    minY = Math.min(minY, y); maxY = Math.max(maxY, y);
+    minZ = Math.min(minZ, z); maxZ = Math.max(maxZ, z);
+  }
+  const size = Math.max(maxX - minX, maxY - minY, maxZ - minZ);
+  return Number.isFinite(size) && size > 0;
+}
+
 /** The lowest point (Layerling's y) of each object in the build, and of each list of positions. */
 function lowestY(positions: readonly number[]) {
   let low = Infinity;
@@ -744,12 +790,26 @@ export function importedShapesFrom3mf(fileName: string, buffer: ArrayBuffer, pla
       for (let offset = index * 9; offset < index * 9 + 9; offset += 1) positions.push(triangles.positions[offset]);
     });
   }
+  // A part with no size (a marker whose triangles all fell onto one point or line) would stop the whole file with
+  // "geometry is empty": it is left out while a part with a size is left (Antigravity, round 35).
+  if (order.length > 1) {
+    const readable = order.filter(({ item, key }) => hasExtent(byGroup.get(`${item}|${key}`)!));
+    if (!readable.length) throw new Error("3MF file contains no readable geometry");
+    if (readable.length < order.length) order.splice(0, order.length, ...readable);
+  }
   const objects = new Set(order.map((group) => group.item)).size;
 
   if (order.length <= 1) {
-    const whole = importedShapeFromTriangleSoup(fileName, triangles.positions, undefined, "3mf", placement);
+    // One part left beside parts without a size: that part alone, carrying its own mesh, as a reading of the whole
+    // file again (a design rebuilt from the saved file) would take the left-out parts back in.
+    const leftAlone = byGroup.size > 1 && order.length === 1;
+    const positions = leftAlone ? byGroup.get(`${order[0].item}|${order[0].key}`)! : triangles.positions;
+    // Named as the file it is, not as an STL (the mesh reader's own words).
+    if (!hasExtent(positions)) throw new Error("3MF file contains no readable geometry");
+    const read = importedShapeFromTriangleSoup(fileName, positions, undefined, "3mf", placement);
+    const whole = leftAlone ? { ...read, importedMesh: { ...read.importedMesh!, sourceFormat: "json" as const } } : read;
     const color = triangles.colors.get(order[0]?.key ?? "")?.color;
-    const heightChanges = heightPlans(triangles, [{ item: order[0]?.item ?? 0, positions: triangles.positions, color: color ?? whole.color }]);
+    const heightChanges = heightPlans(triangles, [{ item: order[0]?.item ?? 0, positions, color: color ?? whole.color }]);
     return { shapes: [color ? { ...whole, color } : whole], split: false, objects, painted: triangles.painted, droppedColors, heightChanges };
   }
   const colorsIn = (item: number) => order.filter((group) => group.item === item).length;

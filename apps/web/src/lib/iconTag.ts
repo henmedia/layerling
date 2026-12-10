@@ -2,10 +2,11 @@ import * as THREE from "three";
 import { quaternionForShape } from "@/lib/geometryRotation";
 import { NAME_TAG_GAP, NAME_TAG_LAYERS } from "@/lib/nameTag";
 import { sketchBodyStretch, stretchedSketchProfile } from "@/lib/sketchResize";
-import { normalizeSketchStroke } from "@/lib/sketchStroke";
-import { iconKeyringFor } from "@/lib/sketchKeyring";
+import { normalizeSketchStroke, strokedSketchProfile } from "@/lib/sketchStroke";
+import { iconKeyringFor, sketchOutlineBounds } from "@/lib/sketchKeyring";
 import { normalizeTagBack } from "@/lib/tagBack";
 import { DEFAULT_TEXT_LAYERS, MAX_TEXT_LAYERS, normalizeTextLayer, type NameTagKeyring, type TagFlush, type TextLayer } from "@/lib/textLayers";
+import type { ManifoldToplevel } from "manifold-3d";
 import type { FlushLayer, SketchProfile, WorkplaneShape, TagBack } from "@/types/layerling";
 
 /**
@@ -133,12 +134,30 @@ export function iconLayerProfile(area: SketchProfile, layer: TextLayer, keyring?
 }
 
 /**
+ * How far a layer reaches past the icon towards `side`: its widening with round corners reaches as far on every side;
+ * one with sharp or cut corners is measured, as a sharp point of the icon reaches up to four times further (mitre
+ * limit) and a cut corner less far (round 35, 5.1). Without the kernel the round reach is taken, as before.
+ */
+function iconLayerReach(runtime: ManifoldToplevel | null | undefined, area: SketchProfile, layer: TextLayer, side: NameTagKeyring["side"]) {
+  const grow = Math.max(0, layer.grow);
+  const join = layer.join ?? "round";
+  if (!runtime || !(grow > 0) || join === "round") return grow;
+  const bounds = sketchOutlineBounds(area);
+  const grown = strokedSketchProfile(runtime, { points: area.points, segments: area.segments, stroke: { width: grow, align: "grow", join, cap: "flat" } });
+  const plate = grown ? sketchOutlineBounds(grown) : null;
+  if (!bounds || !plate) return grow;
+  const reach = side === "top" ? bounds.minZ - plate.minZ : side === "right" ? plate.maxX - bounds.maxX : bounds.minX - plate.minX;
+  return Number.isFinite(reach) ? Math.max(0, reach) : grow;
+}
+
+/**
  * The key ring hole of each layer, top to bottom: the same middle for all, which lies beyond the widest
  * layer's reach, and the ear on the bottom one only. Undefined for every layer without a hole.
+ * `runtime` (the 2D kernel) measures layers widened with sharp or cut corners; without it they count as round.
  */
-export function iconLayerKeyrings(area: SketchProfile, layers: readonly TextLayer[], keyring: NameTagKeyring | null | undefined): (NonNullable<SketchProfile["keyring"]> | undefined)[] {
+export function iconLayerKeyrings(area: SketchProfile, layers: readonly TextLayer[], keyring: NameTagKeyring | null | undefined, runtime?: ManifoldToplevel | null): (NonNullable<SketchProfile["keyring"]> | undefined)[] {
   if (!keyring || !layers.length) return layers.map(() => undefined);
-  const reach = Math.max(0, ...layers.map((layer) => layer.grow));
+  const reach = Math.max(0, ...layers.map((layer) => (keyring.free ? layer.grow : iconLayerReach(runtime, area, layer, keyring.side))));
   const bottom = iconKeyringFor(area, reach, keyring.side, keyring.diameter, true, keyring.along, layers[layers.length - 1].grow, keyring.free);
   if (!bottom) return layers.map(() => undefined);
   const { ear: _ear, ...hole } = bottom;

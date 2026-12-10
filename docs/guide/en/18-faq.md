@@ -302,6 +302,12 @@ STL, OBJ and 3MF bring only triangles, and the edge tools work on meshes of up t
 
 More: [Making an imported mesh exact](chapter:files-and-saving#making-an-imported-mesh-exact)
 
+### How do I chamfer or round openings on a body with a surface texture or a dense mesh?
+
+{{ui:inspector.surfaceTexture}} turns a shape into a dense triangle mesh above the 4,000-triangle limit of {{ui:editor.tool.chamfer}} and {{ui:editor.tool.fillet}}, and {{ui:editor.tool.simplify}} down to 4,000 triangles would ruin fine grooves or patterns. Apply the texture last instead: ungroup, click {{ui:inspector.surfaceRemove}} ([[Alt+X]]) to get the plain exact shape back, group it with the holes, run {{ui:editor.tool.chamfer}} or {{ui:editor.tool.fillet}} on the rims, and put {{ui:inspector.surfaceTexture}} back on at the end (leave {{ui:inspector.surfaceInside}} off or use {{ui:inspector.surfaceFacesPick}} so only the outer walls get the pattern). On an imported STL mesh, place a {{ui:shape.cylinder}} as a hole flush with the opening, set its height to the chamfer size, switch {{ui:inspector.keepProportions}} on under {{ui:inspector.taper}}, make {{ui:prop.topWidth}} wider than {{ui:prop.bottomWidth}} by twice the chamfer, and group to cut a 45° bevel straight into the mesh.
+
+More: [A surface texture](chapter:shapes#a-surface-texture) and [Chamfering and filleting edges](chapter:edges-and-hollowing#chamfering-and-filleting-edges)
+
 ## Groups, holes and sizes
 
 ### Why do holes become oval when I stretch a group?
@@ -383,6 +389,12 @@ More: [Pushing a face out or in](chapter:select-and-arrange#pushing-a-face-out-o
 A circle pattern turns the copies around a centre, and the distance from the part to that centre is the radius. Unless you set a rotation pivot, the centre is the middle of the plate. A part that stands away from the middle therefore gets a wide circle. For a tight ring set {{ui:array.centerX}} and {{ui:array.centerY}} in the pattern to the part's own position, or click a face of the part with {{ui:editor.tool.rotationPivot}} before opening the pattern.
 
 More: [Patterns: row and circle](chapter:select-and-arrange#patterns-row-and-circle)
+
+### How do I choose which half of a split gets the pegs?
+
+With {{ui:split.connectors.plugs}}, {{ui:split.connectors.lip}} and {{ui:split.connectors.dovetail}}, the pegs, lip or tongue always stand on the half behind the cut plane's arrow (the minus half) and the holes, recess or groove go into the half the arrow points to (the plus half). Click {{ui:split.swapSides}} in the {{ui:split.title}} window to turn the plane round by 180° in place — the two halves swap roles without moving the cut.
+
+More: [Splitting](chapter:solids-and-holes#splitting)
 
 ## Printing and export
 

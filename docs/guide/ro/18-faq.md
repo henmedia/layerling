@@ -308,6 +308,12 @@ Un model circular rotește copiile în jurul unui centru, iar distanța piesei f
 
 Mai mult: [Modele repetate: rând și cerc](chapter:select-and-arrange#modele-repetate-rand-si-cerc)
 
+### Cum teșesc sau rotunjesc deschiderile unui corp cu textură de suprafață sau plasă densă?
+
+{{ui:inspector.surfaceTexture}} transformă forma într-o plasă densă de triunghiuri peste limita de 4.000 de triunghiuri a instrumentelor {{ui:editor.tool.chamfer}} și {{ui:editor.tool.fillet}}, iar reducerea cu {{ui:editor.tool.simplify}} sub 4.000 de triunghiuri ar strica striațiile sau modelele fine. Aplică textura la urmă: degrupează, apasă {{ui:inspector.surfaceRemove}} ([[Alt+X]]) pentru a recupera forma exactă netedă, grupeaz-o cu găurile, aplică {{ui:editor.tool.chamfer}} sau {{ui:editor.tool.fillet}} pe margini și pune {{ui:inspector.surfaceTexture}} înapoi la final (lasă {{ui:inspector.surfaceInside}} oprit sau folosește {{ui:inspector.surfaceFacesPick}} ca modelul să meargă doar pe pereții exteriori). Pe o plasă STL importată, așază un {{ui:shape.cylinder}} ca gaură la nivel cu deschiderea și cu înălțimea teșiturii, activează {{ui:inspector.keepProportions}} sub {{ui:inspector.taper}}, fă {{ui:prop.topWidth}} mai lat decât {{ui:prop.bottomWidth}} cu dublul teșiturii și grupează pentru a tăia o teșitură la 45° direct în plasă.
+
+Mai mult: [O textură de suprafață](chapter:shapes#o-textura-de-suprafata) și [Teșirea și rotunjirea muchiilor](chapter:edges-and-hollowing#chamfering-and-filleting-edges)
+
 ## Grupuri, găuri și dimensiuni
 
 ### De ce devin găurile ovale când întind un grup?
@@ -383,6 +389,12 @@ Mai mult: [Goluri egale](chapter:select-and-arrange#equal-gaps)
 {{ui:editor.tool.hollow}} dă pereților și fundului aceeași grosime. Scobește mai întâi corpul, apoi selectează-l și deschide {{ui:faceTool.title}} din grupul {{ui:editor.section.mirrorPattern}}, fă clic pe interiorul fundului, alege {{ui:faceTool.direction.out}}, lasă {{ui:faceTool.inset}} la 0 și stabilește {{ui:faceTool.depth}} la grosimea suplimentară, de exemplu 2 mm pentru un fund de 4 mm sub pereți de 2 mm. Apoi fă clic pe {{ui:faceTool.apply}}. Dimensiunea exterioară rămâne neschimbată.
 
 Mai mult: [Împingerea unei fețe în afară sau înăuntru](chapter:select-and-arrange#pushing-a-face-out-or-in)
+
+### Cum aleg ce jumătate a unei divizări primește știfturile?
+
+La {{ui:split.connectors.plugs}}, {{ui:split.connectors.lip}} și {{ui:split.connectors.dovetail}}, știfturile, bordura sau pana stau întotdeauna pe jumătatea din spatele săgeții planului de tăiere (jumătatea minus), iar găurile, locașul sau canalul intră în jumătatea spre care arată săgeata (jumătatea plus). Apasă {{ui:split.swapSides}} în fereastra {{ui:split.title}} pentru a întoarce planul cu 180° pe loc — cele două jumătăți își schimbă rolurile fără a muta tăietura.
+
+Mai mult: [Divizare](chapter:solids-and-holes#divizare)
 
 ## Printare și export
 

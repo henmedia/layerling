@@ -10,7 +10,7 @@ import { createStarGeometry } from "@/lib/starGeometry";
 import { createHeartGeometry } from "@/lib/heartGeometry";
 import { createCrescentGeometry } from "@/lib/crescentGeometry";
 import { createCurvedConeGeometry } from "@/lib/curvedCone";
-import { createParaboloidGeometry } from "@/lib/roundBodyGeometry";
+import { createBooleanHollowCylinderGeometry, createParaboloidGeometry } from "@/lib/roundBodyGeometry";
 import { createCoveGeometry } from "@/lib/coveGeometry";
 import { createSlotGeometry } from "@/lib/slotGeometry";
 import { createDovetailGeometry } from "@/lib/dovetailGeometry";
@@ -567,6 +567,19 @@ describe("palette icons", () => {
       build: () => createScrewHoleGeometry({ kind: "doubleCountersink", width: 16, depth: 16, height: 20, screwHoleShaft: 8, screwHoleAngle: 90 }),
     });
     render({
+      // Flat washer (ISO 7089 M6 proportions, Discussion #2556): slightly angled from above so the flat ring and bore read clearly.
+      name: "apps/web/public/assets/editor/shape-icons-gray/washer.png",
+      height: 4,
+      lay: false,
+      azimuth: 35,
+      elevation: 40,
+      build: () => {
+        const g = createBooleanHollowCylinderGeometry(30, 4, 30, 7, 96);
+        g.computeVertexNormals();
+        return g;
+      },
+    });
+    render({
       // Schraeg von oben, damit Woelbung und Senkung zu sehen sind.
       name: "apps/web/public/assets/editor/shape-icons-gray/finishingWasher.png",
       height: 7,
@@ -1045,6 +1058,22 @@ describe("palette icons of the Nordic Hook and the tools beside the shapes", () 
       azimuth: 20,
       elevation: 25,
       build: () => seat,
+    });
+  });
+
+  it("renders the Nordic Joiner from the front at an angle, its plate and the pegs in two columns", async () => {
+    const runtime = await manifoldModule();
+    runtime.setup();
+    rememberManifoldRuntime(runtime);
+    const { createSkadisGeometry } = await import("@/lib/skadisGeometry");
+    const joiner = createSkadisGeometry({ width: 60, height: 100, depth: 8, skadisBoard: 5, skadisPart: "joiner" });
+    render({
+      name: "apps/web/public/assets/editor/shape-icons-gray/skadisJoiner.png",
+      height: 100,
+      lay: false,
+      azimuth: 35,
+      elevation: 30,
+      build: () => joiner,
     });
   });
 

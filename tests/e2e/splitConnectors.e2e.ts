@@ -5,7 +5,7 @@ import { groupedShape, previewSplitConnectors, splitShapeByPlane, splitShapesByP
 import { meshForShape } from "@/lib/editorMeshCore";
 import { rememberManifoldRuntime } from "@/lib/manifoldHandle";
 import type { ManifoldSolid } from "@/lib/manifoldSplit";
-import { modelSplitPlane } from "@/lib/modelSplit";
+import { modelSplitPlane, swapSplitPlane } from "@/lib/modelSplit";
 import { BREAKAWAY_BASE, breakawayNubSize, breakawayPlateSize, breakawaySocketDiameter } from "@/lib/breakawayBase";
 import { CONNECTOR_END_PLAY, connectorHoleRadius, dowelLength, DOWEL_FILAMENT_DIAMETER, filamentDowelLength, normalizeSplitConnectorOptions, plugHeight, SPLIT_CONNECTOR_DEFAULTS, type SplitConnectorOptions } from "@/lib/splitConnectors";
 
@@ -184,6 +184,36 @@ describe("plugs on one half", () => {
       created.push(into);
       expect(into.volume()).toBeLessThan(1e-3);
     }
+    dispose(created);
+  });
+
+  // Discussion #2560: after Swap sides, the pegs stand on the other half and the cut stays at the same place.
+  it("puts the pegs on the upper half and the holes in the lower half after swapping sides", async () => {
+    const shape = box(60, 30, 40);
+    const points = meshForShape(shape).vertices;
+    const before = modelSplitPlane(points, "y", 20, [0, 0])!;
+    const swapped = swapSplitPlane(points, { axis: "y", rotation: [0, 0], position: before.position, pivot: before.origin })!;
+    const flipped = modelSplitPlane(points, "y", swapped.position, swapped.rotation)!;
+    const plugs = options({ kind: "plugs" });
+    const result = await splitShapeByPlane(shape, { axis: flipped.axis, normal: flipped.normal, position: flipped.position }, plugs);
+    expect(result.parts).toHaveLength(2);
+    expect(result.connectors?.placed).toBe(2);
+    const created: ManifoldSolid[] = [];
+    // With normal pointing down (-Y), parts[0] is the lower half (+ side, gets holes) and parts[1] is the upper half (- side, gets pegs).
+    const [plusHalf, minusHalf] = result.parts!;
+    const [plusSolid, minusSolid] = [plusHalf, minusHalf].map((part) => solidOf(part, created));
+    expect(plusSolid.status()).toBe("NoError");
+    expect(minusSolid.status()).toBe("NoError");
+    expect(plusHalf.elevation).toBeCloseTo(0, 3);
+    expect(plusHalf.elevation + plusHalf.height).toBeCloseTo(20, 3);
+    expect(minusHalf.elevation).toBeCloseTo(20 - plugHeight(plugs), 3);
+    expect(minusHalf.elevation + minusHalf.height).toBeCloseTo(40, 3);
+    const pegsOnly = minusSolid.trimByPlane([0, -1, 0], -20 + 1e-3);
+    created.push(pegsOnly);
+    expect(pegsOnly.decompose().length).toBe(2);
+    const clash = plusSolid.intersect(pegsOnly);
+    created.push(clash);
+    expect(clash.volume()).toBeLessThan(1e-3);
     dispose(created);
   });
 });

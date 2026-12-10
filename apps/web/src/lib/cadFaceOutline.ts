@@ -137,7 +137,15 @@ function meshArea(cad: OcctKernel, face: ShapeHandle) {
 export function cadFlatFaceMeshStraysFromOutline(cad: OcctKernel, shape: ShapeHandle): boolean {
   const all = cad.getSubShapes(shape, "face");
   try {
-    return planeFaceStrays(cad, all.filter((face) => cad.surfaceType(face) === "plane"));
+    // Past MAX_CHECKED_FACES flat faces the answer is no: the kind of the rest is not asked (Antigravity round 34, a
+    // mesh body of 20,000 faces asked for every one).
+    const planes: ShapeHandle[] = [];
+    for (const face of all) {
+      if (cad.surfaceType(face) !== "plane") continue;
+      planes.push(face);
+      if (planes.length > MAX_CHECKED_FACES) return false;
+    }
+    return planeFaceStrays(cad, planes);
   } finally {
     releaseAll(cad, all);
   }

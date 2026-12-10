@@ -52,12 +52,24 @@ export function projectSectionPoint(point: readonly [number, number, number], ax
 const WELD_GRID = 1e-5;
 
 /** Gleiche Lagen zu einer Ecke zusammenfassen - Netze aus STL oder je Flaeche getrennten Ecken teilen sonst keine Kanten. */
+const weldedMeshes = new WeakMap<SectionMesh, { positions: Array<readonly [number, number, number]>; faces: Array<readonly [number, number, number]> }>();
+
 function weldMesh(mesh: SectionMesh) {
+  // Welded once per mesh: the section slider slices the same cached meshes at every step, and welding them again each
+  // time was most of a step's time on large meshes (Antigravity round 33). Nothing writes into the result.
+  const kept = weldedMeshes.get(mesh);
+  if (kept) return kept;
+  const result = weldMeshNow(mesh);
+  weldedMeshes.set(mesh, result);
+  return result;
+}
+
+function weldMeshNow(mesh: SectionMesh) {
   // Numbers, not a text key per corner (lib/gridWeld.ts): the same corners, in the same order.
   const welded = weldOnGrid(mesh.vertices, WELD_GRID);
   const remap = welded.ids;
   const positions: Array<readonly [number, number, number]> = welded.first.map((index) => mesh.vertices[index]);
-  const faces = mesh.faces
+  const faces: Array<readonly [number, number, number]> = mesh.faces
     .map(([a, b, c]) => [remap[a], remap[b], remap[c]] as const)
     .filter(([a, b, c]) => a !== b && b !== c && c !== a);
   return { positions, faces };

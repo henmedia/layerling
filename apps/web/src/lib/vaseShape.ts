@@ -628,8 +628,52 @@ export function vaseAssemblyRaise(shape: { width: number; depth: number; height:
   return Math.max(0, (lift + map.minZ) * map.sy);
 }
 
-/** An accessory as an object of its own beside its vase: a mesh in the vase's colour, remembering whose part it is. */
-export function vaseAccessoryShape(vase: WorkplaneShape, accessory: VaseAccessory, name: string): WorkplaneShape {
+/**
+ * Where an accessory whose own frame begins at (cx, minY, cz) of the vase's frame stands, and how it is turned, so that
+ * it lies where the vase's frame puts that spot. The 3D view places a body's frame at its middle (x, elevation +
+ * height / 2, z), turned (x, then y = rotation, then z) and mirrored there (see paintBodyMatrix); the frame's floor
+ * lies half the height below. A vase neither turned nor mirrored gives the sums as before, to the last digit.
+ * Laid out (not `assembled`) the part stays upright to be printed: turned about the vertical only, and a vase mirrored
+ * top to bottom gives a part mirrored across instead (the same handedness, so a thread still fits).
+ */
+function accessoryPlace(vase: WorkplaneShape, cx: number, minY: number, cz: number, height: number, assembled: boolean) {
+  const elevation = vase.elevation ?? 0;
+  const rotationX = assembled ? vase.rotationX ?? 0 : 0;
+  const rotationZ = assembled ? vase.rotationZ ?? 0 : 0;
+  const rotation = vase.rotation ?? 0;
+  const mirrorX = assembled ? Boolean(vase.mirrorX) : Boolean(vase.mirrorX) !== Boolean(vase.mirrorY);
+  const mirrorY = assembled && Boolean(vase.mirrorY);
+  const mirrorZ = Boolean(vase.mirrorZ);
+  const turn = {
+    ...(rotationX ? { rotationX } : {}),
+    ...(rotationZ ? { rotationZ } : {}),
+    ...(mirrorX ? { mirrorX: true } : {}),
+    ...(mirrorY ? { mirrorY: true } : {}),
+    ...(mirrorZ ? { mirrorZ: true } : {}),
+  };
+  if (!rotation && !rotationX && !rotationZ && !mirrorX && !mirrorY && !mirrorZ) {
+    return { x: vase.x + cx, z: vase.z + cz, elevation: elevation + minY, rotation: 0, turn };
+  }
+  const degrees = THREE.MathUtils.degToRad;
+  const frame = new THREE.Matrix4().compose(
+    new THREE.Vector3(),
+    new THREE.Quaternion().setFromEuler(new THREE.Euler(degrees(rotationX), degrees(rotation), degrees(rotationZ), "XYZ")),
+    new THREE.Vector3(mirrorX ? -1 : 1, mirrorY ? -1 : 1, mirrorZ ? -1 : 1),
+  );
+  // From the vase's middle to the accessory's middle, in the vase's frame, then as the world sees it.
+  const offset = new THREE.Vector3(cx, minY + height / 2 - vase.height / 2, cz).applyMatrix4(frame);
+  // Laid out: at the same height as before, only turned round the vase.
+  if (!assembled) return { x: vase.x + offset.x, z: vase.z + offset.z, elevation: elevation + minY, rotation, turn };
+  return { x: vase.x + offset.x, z: vase.z + offset.z, elevation: elevation + vase.height / 2 + offset.y - height / 2, rotation, turn };
+}
+
+/**
+ * An accessory as an object of its own beside its vase: a mesh in the vase's colour, remembering whose part it is.
+ * It is turned and mirrored as the vase is, so it fits a turned or mirrored vase (a lid's thread runs the other way
+ * on a mirrored one). `assembled`: put together round the vase, so it is placed and tilted exactly as the vase's own
+ * frame places it; laid out, it stays upright to be printed (turned about the vertical only, mirrored across it).
+ */
+export function vaseAccessoryShape(vase: WorkplaneShape, accessory: VaseAccessory, name: string, assembled = false): WorkplaneShape {
   const p = accessory.positions;
   let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity, minZ = Infinity, maxZ = -Infinity;
   for (let i = 0; i < p.length; i += 3) {
@@ -648,19 +692,21 @@ export function vaseAccessoryShape(vase: WorkplaneShape, accessory: VaseAccessor
   const width = Math.max(0.01, maxX - minX);
   const depth = Math.max(0.01, maxZ - minZ);
   const height = Math.max(0.01, maxY - minY);
+  const place = accessoryPlace(vase, cx, minY, cz, height, assembled);
   return canonicalizeShape({
     id: createLocalId("mesh"),
     name,
     kind: "mesh",
     color: vase.color,
-    x: cleanNearZero(vase.x + cx, 0.0005),
-    z: cleanNearZero(vase.z + cz, 0.0005),
-    elevation: cleanNearZero((vase.elevation ?? 0) + minY, 0.0005),
+    x: cleanNearZero(place.x, 0.0005),
+    z: cleanNearZero(place.z, 0.0005),
+    elevation: cleanNearZero(place.elevation, 0.0005),
     size: Math.max(width, depth),
     width,
     depth,
     height,
-    rotation: 0,
+    rotation: place.rotation,
+    ...place.turn,
     importedMesh: { positions: local, baseWidth: width, baseDepth: depth, baseHeight: height, triangleCount: Math.floor(local.length / 9), sourceFormat: "json" },
     vasePartOf: vase.id,
   });
@@ -693,7 +739,7 @@ export function sceneWithVaseAccessories(
   const vase: WorkplaneShape = moved ? { ...plain, elevation: cleanNearZero(rest + (raise ?? 0), 0.0005), ...(raise === undefined ? {} : { vaseAssembled: raise }) } : found;
   const scene = moved ? shapes.map((shape) => (shape.id === vaseId ? vase : shape)) : shapes;
   if (!accessories.length) return { shapes: moved ? scene.filter((shape) => shape.vasePartOf !== vase.id) : shapes, parts: [], missing };
-  const parts = accessories.map((accessory) => vaseAccessoryShape(vase, accessory, name(vase, accessory)));
+  const parts = accessories.map((accessory) => vaseAccessoryShape(vase, accessory, name(vase, accessory), assembled));
   return { shapes: [...scene.filter((shape) => shape.vasePartOf !== vase.id), ...parts], parts, missing, ...(assembled ? { collisions } : {}) };
 }
 

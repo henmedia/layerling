@@ -35,7 +35,7 @@ const HINT_COLOR = "#f2c230";
 const PROBLEM_COLOR = "#e5484d";
 const GHOST_COLOR = "#9aa4b2";
 
-type Saved = { position: THREE.Vector3; target: THREE.Vector3; zoom: number; up: THREE.Vector3 };
+type Saved = { position: THREE.Vector3; target: THREE.Vector3; zoom: number; up: THREE.Vector3; flat: boolean };
 const groups = new WeakMap<ThreeState, THREE.Group>();
 const savedCameras = new WeakMap<ThreeState, Saved>();
 const lowerPlanes = new WeakMap<ThreeState, THREE.Plane>();
@@ -66,11 +66,28 @@ export function layerFillPositions(polygons: readonly number[][], z: number): nu
   const outers = polygons.filter((flat) => flat.length >= 6 && signedArea(flat) > 0);
   const holes = polygons.filter((flat) => flat.length >= 6 && signedArea(flat) < 0);
   const holesOf = new Map<number[], number[][]>(outers.map((outer) => [outer, []]));
+  // Each outline's box and area once; a hole is only tested against outlines whose box holds its first point
+  // (Antigravity round 33). The same owner as before: the smallest outline round it.
+  const outerInfo = outers.map((outer) => {
+    let [minX, maxX, minY, maxY] = [Infinity, -Infinity, Infinity, -Infinity];
+    for (let index = 0; index + 1 < outer.length; index += 2) {
+      const [x, y] = [outer[index], outer[index + 1]];
+      if (x < minX) minX = x;
+      if (x > maxX) maxX = x;
+      if (y < minY) minY = y;
+      if (y > maxY) maxY = y;
+    }
+    return { outer, area: Math.abs(signedArea(outer)), minX, maxX, minY, maxY };
+  });
   for (const hole of holes) {
-    const owner = outers
-      .filter((outer) => insidePolygon(hole[0], hole[1], outer))
-      .sort((a, b) => Math.abs(signedArea(a)) - Math.abs(signedArea(b)))[0];
-    if (owner) holesOf.get(owner)!.push(hole);
+    const [x, y] = [hole[0], hole[1]];
+    let owner: (typeof outerInfo)[number] | null = null;
+    for (const info of outerInfo) {
+      if (x < info.minX || x > info.maxX || y < info.minY || y > info.maxY) continue;
+      if (owner && info.area >= owner.area) continue;
+      if (insidePolygon(x, y, info.outer)) owner = info;
+    }
+    if (owner) holesOf.get(owner.outer)!.push(hole);
   }
   const positions: number[] = [];
   const vectors = (flat: number[]) => {
@@ -179,7 +196,7 @@ export function syncLayerViewOverlay(state: ThreeState, view: LayerView | null) 
 export function saveLayerViewCamera(state: ThreeState) {
   if (savedCameras.has(state)) return;
   const camera = state.camera;
-  savedCameras.set(state, { position: camera.position.clone(), target: state.controls.target.clone(), zoom: camera.zoom, up: camera.up.clone() });
+  savedCameras.set(state, { position: camera.position.clone(), target: state.controls.target.clone(), zoom: camera.zoom, up: camera.up.clone(), flat: Boolean((camera as THREE.OrthographicCamera).isOrthographicCamera) });
 }
 
 /** Puts the camera back where it was when the layer view opened. */
@@ -190,7 +207,9 @@ export function restoreLayerViewCamera(state: ThreeState) {
   state.cameraTurn = null;
   state.camera.position.copy(saved.position);
   state.camera.up.copy(saved.up);
-  state.camera.zoom = saved.zoom;
+  // A flat camera's zoom is its size on screen; put on a perspective camera (the projection switched while the layer
+  // view was open) it blew the view up several times over (Antigravity, round 31). Only the same kind of camera takes it.
+  if (saved.flat === Boolean((state.camera as THREE.OrthographicCamera).isOrthographicCamera)) state.camera.zoom = saved.zoom;
   state.controls.target.copy(saved.target);
   state.camera.lookAt(saved.target);
   state.camera.updateProjectionMatrix();

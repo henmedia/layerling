@@ -508,7 +508,10 @@ export function curvedTextLayout(shape: WorkplaneShape) {
   const advanceAt = (char: string, letterSize: number) => advanceOf(font, char, letterSize) + (stretch - 1) * advanceOf(baseFont, char, letterSize);
 
   // Too long for the circle: shrink the letters rather than let the ends overlap.
-  const lineLength = (letterSize: number) => chars.reduce((sum, char, index) => sum + advanceAt(char, letterSize) + (index + 1 < chars.length ? kernBetween(font, char, chars[index + 1], letterSize) : 0), 0);
+  // Kerning narrows with the letters, as straight text, which is scaled as a whole: at full width, narrow letters such as
+  // "AV" were pulled over each other (Antigravity round 33).
+  const kernAt = (left: string, right: string, letterSize: number) => stretch * kernBetween(font, left, right, letterSize);
+  const lineLength = (letterSize: number) => chars.reduce((sum, char, index) => sum + advanceAt(char, letterSize) + (index + 1 < chars.length ? kernAt(char, chars[index + 1], letterSize) : 0), 0);
   // All the way round (#1840): the line closes the circle. Between the last letter and the first lies what lies between
   // two words - a space, when the text has any - and the room left over is shared out evenly behind every character, so
   // the join looks like every other gap ("1 2 3 ... 31" as a date ring). The join lies opposite the middle of the line.
@@ -531,7 +534,7 @@ export function curvedTextLayout(shape: WorkplaneShape) {
   const kerns = ordered.map((char, index) => {
     const next = ordered[index + 1];
     if (next === undefined) return 0;
-    return flipped ? kernBetween(font, next, char, size) : kernBetween(font, char, next, size);
+    return flipped ? kernAt(next, char, size) : kernAt(char, next, size);
   });
   const totalLength = advances.reduce((sum, advance) => sum + advance, 0) + kerns.reduce((sum, kern) => sum + kern, 0);
   const bandMiddle = capHeightOf(font, size) / 2;

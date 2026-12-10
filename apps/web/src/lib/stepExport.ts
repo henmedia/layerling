@@ -17,7 +17,7 @@ import { enclosurePartSolid } from "@/lib/enclosureSolid";
 import { profileExtrusionSolid } from "@/lib/cadProfileSolid";
 import { applyCadTransform, isCadModifierWasmMemoryFault } from "@/lib/cadModifierRuntime";
 import { hingeWorldParts } from "@/lib/hingeParts";
-import { expandBundles, restoreGroupedChildren, splitBoreTube } from "@/lib/editorBooleans";
+import { expandBundles, exportBundleScopeOf, groupOpensAsDrawn, restoreGroupedChildren, splitBoreTube } from "@/lib/editorBooleans";
 import { groupShowsPartColors } from "@/lib/groupColors";
 import { meshForShape } from "@/lib/editorMeshCore";
 import { shapeDrillPointAngle, shapeDrillPointLength } from "@/lib/drillPoint";
@@ -707,7 +707,10 @@ function isOpenableGroup(shape: WorkplaneShape) {
     && !shape.importedMesh?.brepStep
     && !shape.edgeTreatments?.length
     && !shapeHasShapeDeform(shape)
-    && (shape.groupOperation === undefined || shape.groupOperation === "group");
+    && (shape.groupOperation === undefined || shape.groupOperation === "group")
+    // A resized group whose opened parts are not what it is drawn as goes the usual way, as its mesh made exact
+    // (only where it carries one: without, opened is still better than left out).
+    && (groupOpensAsDrawn(shape) || !shape.importedMesh);
 }
 
 /**
@@ -720,7 +723,20 @@ function isOpenableGroup(shape: WorkplaneShape) {
  */
 function withBundlesOpened(shapes: WorkplaneShape[]): { shape: WorkplaneShape; bundle?: number; fromBundle?: boolean }[] {
   let bundles = 0;
+  // Parts of a bundle the export already took apart (visibleExportShapes) carry the bundle they came from: they get its
+  // number here, so its holes still pass its own solids by (Antigravity round 35: a bundled peg with a wider hole round
+  // it was cut away in the STEP as in the STL).
+  const scopes = new Map<string, number>();
   return shapes.flatMap((shape) => {
+    const scope = exportBundleScopeOf(shape);
+    if (scope !== undefined && shape.groupOperation !== "bundle") {
+      let bundle = scopes.get(scope);
+      if (bundle === undefined) {
+        bundle = bundles++;
+        scopes.set(scope, bundle);
+      }
+      return [{ shape, bundle, fromBundle: true }];
+    }
     const opens = shape.groupOperation === "bundle"
       && Boolean(shape.groupedShapes?.length)
       && !shape.cadBrep

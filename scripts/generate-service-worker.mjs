@@ -57,6 +57,9 @@ export function precachePaths(relativeFiles) {
     if (path.startsWith("/_next/static/media/") && path.endsWith(".wasm")) continue;
     // Fetched when a text needs Japanese; the service worker stores it then (FONT_CACHE).
     if (path.startsWith("/fonts/japanese/")) continue;
+    // "What's new" in one language each (scripts/split-whats-new.mjs), about 15 MB for all 27: fetched from the network
+    // when the list opens; offline the program falls back on all languages in one, which is in its own files.
+    if (path.startsWith("/whats-new/")) continue;
     // The guide's pages are small text and worth having offline; its pictures
     // are not, and would triple the download for a page few people open. Every
     // language has its own folder (guideDir in languages.ts), so any top folder

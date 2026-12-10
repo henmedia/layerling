@@ -11,7 +11,7 @@ export type CadSketchRegion = { outer: OrderedCadSketchPath; holes: OrderedCadSk
 const EMPTY_SIDE = 1e-4;
 
 /**
- * The sketch without sides of no length - a point dragged onto its neighbour - whose two ends become one point, so
+ * The sketch without sides of no length - a point dragged onto its neighbour, a curve drawn together to a spot - whose two ends become one point, so
  * the outline stays closed and the kernel is never asked for an edge it cannot make (it answered
  * "makeLineEdge: construction failed").
  */
@@ -24,13 +24,21 @@ function withoutEmptySides(profile: SketchProfile): SketchProfile {
     return at;
   };
   const dropped = new Set<string>();
+  const near = (a: { x: number; z: number }, b: { x: number; z: number }) => Math.hypot(a.x - b.x, a.z - b.z) <= EMPTY_SIDE;
   for (const segment of profile.segments) {
-    if (isConstructionSegment(segment) || (segment.kind ?? "line") !== "line") continue;
+    if (isConstructionSegment(segment)) continue;
     const from = kept(segment.startId);
     const to = kept(segment.endId);
     const a = pointById.get(from);
     const b = pointById.get(to);
-    if (!a || !b || Math.hypot(a.x - b.x, a.z - b.z) > EMPTY_SIDE) continue;
+    if (!a || !b || !near(a, b)) continue;
+    // A curve drawn together to nothing - its ends and both its handles on one spot - is no edge either (round 31);
+    // one whose handles reach out is a loop and stays. A curve without both handles is built as a line.
+    if ((segment.kind ?? "line") !== "line") {
+      const first = pointById.get(segment.startId)?.handleOut;
+      const second = pointById.get(segment.endId)?.handleIn;
+      if (first && second && !(near(first, a) && near(second, a))) continue;
+    }
     dropped.add(segment.id);
     if (from !== to) mergedInto.set(to, from);
   }
@@ -312,6 +320,25 @@ function signedArea(points: Array<{ x: number; z: number }>) {
   }, 0) / 2;
 }
 
+type OutlineBox = { minX: number; maxX: number; minZ: number; maxZ: number };
+
+function outlineBox(polygon: ReadonlyArray<{ x: number; z: number }>): OutlineBox {
+  let minX = Infinity, maxX = -Infinity, minZ = Infinity, maxZ = -Infinity;
+  for (const point of polygon) {
+    if (point.x < minX) minX = point.x;
+    if (point.x > maxX) maxX = point.x;
+    if (point.z < minZ) minZ = point.z;
+    if (point.z > maxZ) maxZ = point.z;
+  }
+  return { minX, maxX, minZ, maxZ };
+}
+
+/** Can the outline in `inner` lie inside `outer` at all, by their boxes (with the slack of nestOutlines)? */
+function boxWithin(inner: OutlineBox, outer: OutlineBox) {
+  const slack = 1e-4;
+  return inner.minX >= outer.minX - slack && inner.maxX <= outer.maxX + slack && inner.minZ >= outer.minZ - slack && inner.maxZ <= outer.maxZ + slack;
+}
+
 /**
  * The sketch without its holes (#197, the usual Silhouette): only the closed outlines no larger
  * one holds stay, with the open lines; every outline inside them - holes and islands in holes -
@@ -326,8 +353,13 @@ export function silhouetteSketchProfile(profile: SketchProfile): SketchProfile {
     })
     .filter((record) => record.polygon.length >= 3 && record.area > 1e-8);
   const dropped = new Set<string>();
-  closed.forEach((record) => {
-    const held = closed.some((other) => other !== record && other.area > record.area && polygonInside(record.polygon, other.polygon));
+  // An outline reaching past another's box by more than the touching tolerance (1e-5) is not inside it: the boxes tell it at
+  // once, as in nestOutlines; an SVG with many holes asked every pair corner by corner (Antigravity, round 34).
+  const boxes = closed.map((record) => outlineBox(record.polygon));
+  closed.forEach((record, index) => {
+    const box = boxes[index];
+    const held = closed.some((other, otherIndex) => other !== record && other.area > record.area
+      && boxWithin(box, boxes[otherIndex]) && polygonInside(record.polygon, other.polygon));
     if (held) record.path.steps.forEach((step) => dropped.add(step.segment.id));
   });
   if (!dropped.size) return profile;

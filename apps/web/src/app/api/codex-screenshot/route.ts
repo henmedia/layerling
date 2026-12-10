@@ -67,9 +67,23 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: "Screenshot image is too large." }, { status: 413 });
   }
 
+  // Read no further than the limit: a request sent in chunks declares no Content-Length (Antigravity round 32).
+  const reader = request.body?.getReader();
+  const chunks: Uint8Array[] = [];
+  let total = 0;
+  for (;;) {
+    const next = reader ? await reader.read() : { done: true as const, value: undefined };
+    if (next.done) break;
+    total += next.value.byteLength;
+    if (total > MAX_SCREENSHOT_REQUEST_BYTES) {
+      await reader?.cancel().catch(() => undefined);
+      return NextResponse.json({ error: "Screenshot image is too large." }, { status: 413 });
+    }
+    chunks.push(next.value);
+  }
   let body: { dataUrl?: unknown; name?: unknown };
   try {
-    body = (await request.json()) as { dataUrl?: unknown; name?: unknown };
+    body = JSON.parse(Buffer.concat(chunks).toString("utf8")) as { dataUrl?: unknown; name?: unknown };
   } catch {
     return NextResponse.json({ error: "Invalid screenshot request." }, { status: 400 });
   }

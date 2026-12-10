@@ -27,6 +27,21 @@ import { shapesOnPlate, type PlateWorkspace } from "@/lib/buildPlates";
 import { firstInnerShapeLocked, groupHeld, holdsShapeLock } from "@/lib/shapeLock";
 import type { WorkplaneShape } from "@/types/layerling";
 
+/**
+ * Whether a body row says "exact body": worked out once per body, not on every render of the list. A body is never
+ * changed in place, so the answer for one object stays (Antigravity, round 31: the profile was built for every mesh
+ * row on every render).
+ */
+const exactBodyAnswers = new WeakMap<WorkplaneShape, boolean>();
+function meshWritesExactly(shape: WorkplaneShape) {
+  let answer = exactBodyAnswers.get(shape);
+  if (answer === undefined) {
+    answer = stepSourceForShape(shape) !== "unsupported";
+    exactBodyAnswers.set(shape, answer);
+  }
+  return answer;
+}
+
 export interface ObjectListPanelProps {
   /** Schlaeft: nichts darin laesst sich anklicken oder per Tastatur erreichen (Verlaufsblick). */
   inert?: boolean;
@@ -323,7 +338,7 @@ export function ObjectListPanel({
       return `${kindName} · ${t("outliner.children", { count: shape.groupedShapes.length })}`;
     }
     // A rounded, hollowed or imported body says whether the STEP export can write it exactly (#1237).
-    if (shape.kind === "mesh") return t(stepSourceForShape(shape) === "unsupported" ? "shape.mesh" : "shape.exactBody");
+    if (shape.kind === "mesh") return t(meshWritesExactly(shape) ? "shape.exactBody" : "shape.mesh");
     const key = `shape.${shape.kind}` as MessageKey;
     const translated = t(key);
     return translated || shape.kind;

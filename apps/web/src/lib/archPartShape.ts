@@ -63,6 +63,36 @@ export const ARCH_PART_LIBRARY_ENTRIES: readonly { id: string; category: string;
   { id: "archPart-roof", category: "dach", model: "satteldachgaube", color: "#8f4f3f" },
 ];
 
+/**
+ * How many parts a library entry's style has (Issue #2510): a tile stands for its whole style, and without the number
+ * the nine tiles read as nine parts rather than the 60 they are. 0 for an id that is no building part's entry.
+ */
+export function archPartEntryPartCount(assetId: string): number {
+  return archPartEntryParts().get(assetId)?.length ?? 0;
+}
+
+let entryParts: ReadonlyMap<string, readonly ArchPartModel[]> | null = null;
+/** Each library entry's parts, gathered once (the tiles ask on every render of the toolbar). */
+function archPartEntryParts(): ReadonlyMap<string, readonly ArchPartModel[]> {
+  if (entryParts) return entryParts;
+  const byCategory = new Map<string, ArchPartModel[]>();
+  for (const model of MODELS) {
+    const list = byCategory.get(model.cat);
+    if (list) list.push(model);
+    else byCategory.set(model.cat, [model]);
+  }
+  entryParts = new Map(ARCH_PART_LIBRARY_ENTRIES.map((entry) => [entry.id, byCategory.get(entry.category) ?? []]));
+  return entryParts;
+}
+
+/**
+ * The names of the parts behind a library entry, German and English: the shape search finds a style's tile by a part in
+ * it ("Kran", "Hoist", "Wimperg") as well as by the words of its style.
+ */
+export function archPartEntryPartNames(assetId: string): string[] {
+  return (archPartEntryParts().get(assetId) ?? []).flatMap((model) => [model.name, model.enName]);
+}
+
 /** The model a library entry puts in (the kind's own entry: the round-arched window). */
 export function archPartEntryModel(assetId: string): string {
   return ARCH_PART_LIBRARY_ENTRIES.find((entry) => entry.id === assetId)?.model ?? ARCH_PART_DEFAULT_MODEL;
@@ -476,21 +506,25 @@ function shellsOf(positions: ArrayLike<number>, pieces: ArrayLike<number>): Shel
   }
   const closed: Shells["closed"] = [];
   const rest: number[] = [];
+  // Appended in a loop: spread into push, a piece of more than about 130,000 triangles overflows the call stack (V8).
+  const append = (into: number[], items: readonly number[]) => {
+    for (let index = 0; index < items.length; index += 1) into.push(items[index]);
+  };
   for (const [piece, triangles] of byPiece) {
     if (piece < 0) {
-      rest.push(...triangles);
+      append(rest, triangles);
       continue;
     }
     const shell = welded(positions, triangles);
     if (shell.closed) closed.push(shell);
-    else rest.push(...triangles);
+    else append(rest, triangles);
   }
   const open: number[] = [];
   // Loose triangles and pieces left open may still close together (a pyramid roof drawn face by face).
   for (const group of connectedGroups(positions, rest)) {
     const shell = welded(positions, group);
     if (shell.closed) closed.push(shell);
-    else open.push(...group);
+    else append(open, group);
   }
   return { closed, open };
 }

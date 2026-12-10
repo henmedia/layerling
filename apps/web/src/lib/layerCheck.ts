@@ -517,11 +517,13 @@ export function checkLayersOfSolid(
     let islandsHere: CrossSection[] = [];
     // The box of each island of this layer, read once when the first place asks which island it lies on.
     let islandBoxes: Rect[] | null = null;
-    const rawOf = (kind: FindingKind, level: FindingLevel, layer: number, section: CrossSection, area: number, value: number, unit: FindingUnit): Raw => {
+    // `knownGroup`: the island the place is (a small island is one of them), so no cut is needed to find it.
+    const rawOf = (kind: FindingKind, level: FindingLevel, layer: number, section: CrossSection, area: number, value: number, unit: FindingUnit, knownGroup?: number): Raw => {
       const polygons = flatten(section);
       const b = section.bounds();
       let group = 0;
-      if (islandsHere.length > 1) {
+      if (knownGroup !== undefined) group = islandsHere.length > 1 ? knownGroup : 0;
+      else if (islandsHere.length > 1) {
         const boxes = (islandBoxes ??= islandsHere.map((island) => island.bounds()));
         group = islandsHere.findIndex((island, at) => {
           // An island whose box lies apart from the place has nothing in common with it: no cut needed to know that.
@@ -613,8 +615,9 @@ export function checkLayersOfSolid(
 
         // Thin walls: what an opening by half the minimum wall takes away.
         // Grown back a hair further, so the round steps of the offset leave no sliver along a straight side.
-        const opened = keep(keep(section.offset(-erode, "Round", 2, 32)).offset(erode + 0.02, "Round", 2, 32));
-        const thin = keep(section.subtract(opened));
+        // A layer thinner everywhere than the minimum wall opens to nothing: then all of it is thin, no further offset needed.
+        const eroded = keep(section.offset(-erode, "Round", 2, 32));
+        const thin = eroded.isEmpty() ? section : keep(section.subtract(keep(eroded.offset(erode + 0.02, "Round", 2, 32))));
         if (thin.area() >= options.minArea) {
           for (const place of thin.decompose().map(keep)) {
             const placeArea = place.area();
@@ -630,10 +633,10 @@ export function checkLayersOfSolid(
 
         // Small islands.
         if (islands.length) {
-          for (const island of islands) {
+          islands.forEach((island, islandIndex) => {
             const islandArea = island.area();
-            if (islandArea >= options.minArea && islandArea < options.smallIsland) report(rawOf("smallIsland", "hint", layer, island, islandArea, islandArea, "mm2"));
-          }
+            if (islandArea >= options.minArea && islandArea < options.smallIsland) report(rawOf("smallIsland", "hint", layer, island, islandArea, islandArea, "mm2", islandIndex));
+          });
         }
       }
 

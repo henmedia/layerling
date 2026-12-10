@@ -13,13 +13,55 @@ import { footprintFollowerPatch, scaledHorizontalShapePatch, worldBoxOfShapes } 
 import { boxFrameHeightFollowerPatch } from "@/lib/boxFrame";
 import { POSITION_TYPED_LIMIT } from "@/lib/workplaneSettings";
 import { heightPatchKeepingBase, shapeIsTurned } from "@/lib/rotationPivot";
-import { cleanNearZero, keepsRoundFootprint, proportionalResizeScale, resizedImportedMeshPositions, resizedShapeSize, shapeDepth, shapeHasTaper, shapeWidth } from "@/lib/workplaneShapes";
+import { MIN_SKADIS_JOINER, MIN_SKADIS_JOINER_PLATE, normalizeSkadisBoard, normalizeSkadisPart } from "@/lib/skadisGeometry";
+import { canonicalizeShape, cleanNearZero, keepsRoundFootprint, mirroredAxisCount, mirrorSign, proportionalResizeScale, resizedImportedMeshPositions, resizedShapeSize, shapeDepth, shapeHasTaper, shapeWidth } from "@/lib/workplaneShapes";
 import { type DimensionMark, type RotationAxis, type RotationPlaneView, type RotationWheelView, type TransformHandleKind } from "@/components/workplane/TransformOverlay";
 import type { WorkplaneShape } from "@/types/layerling";
 import { directionIsOwnShapeAxis } from "@/lib/geometryRotation";
 import { quaternionForShape, shapeCenter } from "@/components/workplane/ViewportOverlays";
 import { MIN_SHAPE_SIZE, boxDimensionsAlongAxes, clamp, selectionFrameForShapes } from "./viewportShapeObjects";
 import { framePoint, frameLocalPoint, selectionFrameCorners } from "./viewportTransformOverlays";
+
+/** A pipe clamp built from its settings (Discussion #2523): canonicalizeShape keeps its width and depth and its least height. */
+function isParametricPipeClamp(shape: WorkplaneShape) {
+  return shape.kind === "pipeClamp" && !shape.importedMesh && !shape.cadBrep && !shape.groupedShapes?.length;
+}
+
+/** Which of a body's own measures runs along `axis`, when one does; null for a slant. */
+function isParametricJoiner(shape: WorkplaneShape) {
+  return shape.kind === "skadis" && normalizeSkadisPart(shape.skadisPart) === "joiner" && !shape.importedMesh && !shape.cadBrep && !shape.groupedShapes?.length;
+}
+
+/**
+ * The least own sizes a body is built at, where canonicalizeShape holds them: the Nordic Joiner (PR #2551). A handle
+ * that pulls it smaller stops there, or the middle moved for a size that was put back and the joiner slid or rose off
+ * the plate (Antigravity round 33).
+ */
+function leastOwnSizes(shape: WorkplaneShape): { width: number; height: number; depth: number } | null {
+  if (!isParametricJoiner(shape)) return null;
+  return { width: MIN_SKADIS_JOINER, height: MIN_SKADIS_JOINER, depth: normalizeSkadisBoard(shape.skadisBoard) + MIN_SKADIS_JOINER_PLATE };
+}
+
+/**
+ * The body as it will be built after a change, for measuring where it then stands: canonicalizeShape puts back a pipe
+ * clamp's or a joiner's sizes, so a frame measured from the size asked placed it off the plate (Antigravity round 33).
+ * Other bodies are measured as asked, as before.
+ */
+export function builtDraft(shape: WorkplaneShape, patch: Partial<WorkplaneShape>): WorkplaneShape {
+  const draft = { ...shape, ...patch } as WorkplaneShape;
+  return isParametricPipeClamp(shape) || isParametricJoiner(shape) ? canonicalizeShape(draft) : draft;
+}
+
+function ownMeasureAlong(shape: WorkplaneShape, axis: THREE.Vector3): "width" | "height" | "depth" | null {
+  const turn = quaternionForShape(shape);
+  const direction = axis.clone().normalize();
+  const own = [
+    { name: "width" as const, vector: new THREE.Vector3(1, 0, 0) },
+    { name: "height" as const, vector: new THREE.Vector3(0, 1, 0) },
+    { name: "depth" as const, vector: new THREE.Vector3(0, 0, 1) },
+  ];
+  return own.find((entry) => Math.abs(entry.vector.applyQuaternion(turn).dot(direction)) > 0.999)?.name ?? null;
+}
 
 export const MIN_ELEVATION = -POSITION_TYPED_LIMIT;
 export const MAX_ELEVATION = POSITION_TYPED_LIMIT;
@@ -203,7 +245,7 @@ export function patchWithPreservedWorldYEdge(shape: WorkplaneShape, patch: Parti
     return patch;
   }
   const startBounds = selectionWorldYBounds(startFrame);
-  const draftShape = { ...shape, ...patch };
+  const draftShape = builtDraft(shape, patch);
   const draftFrame = selectionFrameForShapes([draftShape], [shape.id]);
   if (!draftFrame) {
     return patch;
@@ -222,7 +264,7 @@ export function patchWithPreservedWorldYEdge(shape: WorkplaneShape, patch: Parti
  */
 export function patchKeepingWorldCenter(shape: WorkplaneShape, patch: Partial<WorkplaneShape>) {
   const startFrame = selectionFrameForShapes([shape], [shape.id]);
-  const draftShape = { ...shape, ...patch };
+  const draftShape = builtDraft(shape, patch);
   const draftFrame = selectionFrameForShapes([draftShape], [shape.id]);
   if (!startFrame || !draftFrame) {
     return patch;
@@ -250,6 +292,18 @@ export function patchWithResizeAnchor(
   axis: ShapeInspectorUpdateOptions["resizeAxis"] | DimensionMark["axis"],
   anchor: ResizeAnchorMemory | null,
 ) {
+  // A pipe clamp's sizes as it will be built, before the side that stays is worked out: canonicalizeShape puts back its
+  // width and depth and its least height, and the anchor was placed for the size asked (Antigravity, round 32).
+  if (isParametricPipeClamp(shape) && ("width" in patch || "depth" in patch || "height" in patch)) {
+    const plan = pipeClampPlan({ ...shape, ...patch });
+    patch = {
+      ...patch,
+      ...("width" in patch ? { width: plan.width } : {}),
+      ...("depth" in patch ? { depth: plan.depth } : {}),
+      ...("height" in patch ? { height: plan.height } : {}),
+      ...("size" in patch ? { size: resizedShapeSize(plan.width, plan.depth) } : {}),
+    };
+  }
   // Eine eingetippte Position ist selbst der Wunsch; die Unterkante
   // festzuhalten wuerde die neue Hoehe gleich wieder zuruecksetzen.
   if ("elevation" in patch || "x" in patch || "z" in patch) {
@@ -285,7 +339,7 @@ export function patchWithResizeAnchor(
     return patchWithPreservedWorldBottom(shape, patch);
   }
 
-  const draftShape = { ...shape, ...patch };
+  const draftShape = builtDraft(shape, patch);
   const draftFrame = selectionFrameForShapes([draftShape], [shape.id]);
   const width = Math.max(MIN_SHAPE_SIZE, draftFrame?.width ?? patch.width ?? shapeWidth(shape));
   const depth = Math.max(MIN_SHAPE_SIZE, draftFrame?.depth ?? patch.depth ?? shapeDepth(shape));
@@ -432,6 +486,37 @@ function resizeShapeFromFrameHandleBox(
     // Shift on a corner must not grow its height either (the clamp's width along the pipe), as the frame stays put.
     uniformScale = 1;
   }
+  // Lying on its side (a pipe that runs across), the same: a handle along its fixed width or depth keeps the size it has,
+  // one along its own height is held at the least height. Before, the middle was placed for the stretched size,
+  // canonicalizeShape put the size back, and the clamp slid across the plate (Antigravity, round 32).
+  if (lying && isParametricPipeClamp(shape) && (signs.x || signs.z)) {
+    const fitted = (axis: THREE.Vector3, current: number, next: number) => {
+      const own = ownMeasureAlong(shape, axis);
+      if (own === "height") return { size: pipeClampPlan({ ...shape, height: next }).height, fixed: false };
+      if (own) return { size: current, fixed: true };
+      return { size: next, fixed: false };
+    };
+    if (signs.x) {
+      const x = fitted(frame.xAxis, width, nextWidth);
+      nextWidth = x.size;
+      if (x.fixed) flipX = false;
+    }
+    if (signs.z) {
+      const z = fitted(frame.zAxis, depth, nextDepth);
+      nextDepth = z.size;
+      if (z.fixed) flipZ = false;
+    }
+    uniformScale = 1;
+  }
+  const least = leastOwnSizes(shape);
+  if (least && (signs.x || signs.z)) {
+    const held = (axis: THREE.Vector3, next: number) => {
+      const own = ownMeasureAlong(shape, axis);
+      return own ? Math.max(least[own], next) : next;
+    };
+    if (signs.x) nextWidth = held(frame.xAxis, nextWidth);
+    if (signs.z) nextDepth = held(frame.zAxis, nextDepth);
+  }
   const heightAnchorY = altKey ? frame.center.y : selectionWorldYBounds(frame).min;
 
   const centerSigns = { x: flipX ? -signs.x : signs.x, z: flipZ ? -signs.z : signs.z };
@@ -551,9 +636,14 @@ export function resizeImportedShapeAlongFrameNormal(
   const min = new THREE.Vector3(Number.POSITIVE_INFINITY, Number.POSITIVE_INFINITY, Number.POSITIVE_INFINITY);
   const max = new THREE.Vector3(Number.NEGATIVE_INFINITY, Number.NEGATIVE_INFINITY, Number.NEGATIVE_INFINITY);
 
+  // The mirror is baked in with the turn (it sits between the turn and the mesh, as the view draws it); an odd
+  // number of mirrored axes turns the triangles inside out, so their second and third corners swap.
+  const mirrorX = mirrorSign(shape.mirrorX);
+  const mirrorY = mirrorSign(shape.mirrorY);
+  const mirrorZ = mirrorSign(shape.mirrorZ);
   for (let index = 0; index + 2 < positions.length; index += 3) {
     point
-      .set(positions[index], positions[index + 1] - shape.height / 2, positions[index + 2])
+      .set(positions[index] * mirrorX, (positions[index + 1] - shape.height / 2) * mirrorY, positions[index + 2] * mirrorZ)
       .applyQuaternion(quaternion)
       .add(shapeCenterWorld)
       .applyMatrix4(deformation);
@@ -564,6 +654,15 @@ export function resizeImportedShapeAlongFrameNormal(
 
   if (![min.x, min.y, min.z, max.x, max.y, max.z].every(Number.isFinite)) {
     return null;
+  }
+  if (mirroredAxisCount(shape) % 2 === 1) {
+    for (let start = 0; start + 8 < worldPositions.length; start += 9) {
+      for (let axis = 0; axis < 3; axis += 1) {
+        const second = worldPositions[start + 3 + axis];
+        worldPositions[start + 3 + axis] = worldPositions[start + 6 + axis];
+        worldPositions[start + 6 + axis] = second;
+      }
+    }
   }
 
   const centerX = (min.x + max.x) / 2;
@@ -645,6 +744,13 @@ export function resizeImportedShapeAlongFrameNormal(
     sketchProfile: undefined,
     sketchOperation: undefined,
     sketchRevolve: undefined,
+    // A group stretched aslant is a mesh now: its parts, unstretched, would come back on opening it.
+    groupedShapes: undefined,
+    groupOperation: undefined,
+    groupedBaseWidth: undefined,
+    groupedBaseDepth: undefined,
+    groupedBaseHeight: undefined,
+    groupResize: undefined,
   };
 }
 
@@ -674,13 +780,21 @@ function resizeShapeAlongFrameNormalBox(
     return importedPatch;
   }
 
+  // A pipe clamp keeps its width and depth whichever way it lies: the handle along one of them changes nothing, or the
+  // middle moved for a size canonicalizeShape puts back and the clamp rose off the plate (Antigravity, round 32).
+  const pipeClampMeasure = isParametricPipeClamp(shape) ? ownMeasureAlong(shape, frame.yAxis) : null;
+  if (pipeClampMeasure === "width" || pipeClampMeasure === "depth") return {};
   // A Gridfinity bin is whole height units (a tray's height is free): the height is rounded before the fixed face is kept.
-  // A pipe clamp's height never drops below what its screw hole and pockets need (Discussion #2523).
+  // A pipe clamp's height never drops below what its screw hole and pockets need (Discussion #2523), turned or not.
+  const least = leastOwnSizes(shape);
+  const leastMeasure = least ? ownMeasureAlong(shape, frame.yAxis) : null;
   const frameHeight = shape.kind === "gridfinity" && !shape.rotationX && !shape.rotationZ
     ? gridfinityFootprintPatch({ ...shape, height: Math.abs(nextFrameHeight) }).height
-    : shape.kind === "pipeClamp" && !shape.importedMesh && !shape.cadBrep && !shape.groupedShapes?.length && !shape.rotationX && !shape.rotationZ
+    : pipeClampMeasure === "height"
       ? pipeClampPlan({ ...shape, height: Math.abs(nextFrameHeight) }).height
-      : nextFrameHeight;
+      : least && leastMeasure
+        ? Math.max(least[leastMeasure], Math.abs(nextFrameHeight))
+        : nextFrameHeight;
   // Negative past the other face: the centre crosses the fixed face, the sizes stay positive.
   const scale = frameHeight / Math.max(MIN_SHAPE_SIZE, frame.height);
   const currentCenter = shapeCenter(shape);
@@ -848,7 +962,8 @@ export function scaleSelectionItems(
  * stretched one fills its box), as gridfinityFootprintPatch and textFitScale decide.
  */
 export function cornerKeepsBothSides(shape: WorkplaneShape) {
-  if (keepsRoundFootprint(shape) || shape.kind === "thread") return false;
+  // A pipe clamp keeps its width and depth (Discussion #2523).
+  if (keepsRoundFootprint(shape) || shape.kind === "thread" || isParametricPipeClamp(shape)) return false;
   if (shape.kind === "gridfinity") {
     const type = normalizeGridfinityType(shape.gridfinityType);
     return type === "tray" || (type === "baseplate" && Boolean(normalizeGridfinityOutline(shape.gridfinityOutline)));
@@ -955,7 +1070,7 @@ export function turnedItemScalePatch(
   });
   const startBottom = worldBoxOfShapes([shape]).min.y;
   const wantedBottom = heightAnchorY + (startBottom - heightAnchorY) * uniformScale;
-  const delta = wantedBottom - worldBoxOfShapes([{ ...shape, ...patch } as WorkplaneShape]).min.y;
+  const delta = wantedBottom - worldBoxOfShapes([builtDraft(shape, patch)]).min.y;
   return {
     ...patch,
     x: cleanNearZero(center.x, 0.0005),

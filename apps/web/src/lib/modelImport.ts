@@ -27,6 +27,9 @@ export type ImportFailure = { fileName: string; reason: string };
  * andere Programme ihre OBJ, mit der .mtl daneben) wird ausgepackt, und .mtl-Dateien
  * sind keine eigenen Teile, sondern die Farben fuer die OBJ daneben.
  */
+/** What the model files of an imported ZIP may unpack to together, as its directory claims it. */
+const IMPORT_ZIP_UNPACKED_BYTES = 1024 * 1024 * 1024;
+
 async function prepareImportFiles(files: readonly File[]) {
   const expanded: File[] = [];
   const failures: ImportFailure[] = [];
@@ -36,8 +39,16 @@ async function prepareImportFiles(files: readonly File[]) {
       continue;
     }
     try {
+      // fflate makes room for each file at the size its directory gives before inflating it: a ZIP whose files claim
+      // gigabytes took the page down instead of being refused (Antigravity round 32). 1 GB together, as for a .lyl.
+      let claimed = 0;
       const entries = unzipSync(new Uint8Array(await file.arrayBuffer()), {
-        filter: (entry) => !entry.name.endsWith("/") && /\.(obj|mtl|stl|3mf|svg|step|stp|dxf)$/i.test(entry.name) && !/(^|\/)__MACOSX\//.test(entry.name),
+        filter: (entry) => {
+          if (entry.name.endsWith("/") || !/\.(obj|mtl|stl|3mf|svg|step|stp|dxf)$/i.test(entry.name) || /(^|\/)__MACOSX\//.test(entry.name)) return false;
+          claimed += entry.originalSize;
+          if (claimed > IMPORT_ZIP_UNPACKED_BYTES) throw new Error("ZIP unpacks to more than 1 GB");
+          return true;
+        },
       });
       const inside = Object.entries(entries).map(([name, bytes]) => new File([bytes as BlobPart], name.split("/").pop() || name));
       if (!inside.some((entry) => !/\.mtl$/i.test(entry.name))) {
@@ -207,7 +218,9 @@ export async function importModelFiles(
       // The project keeps a traced picture as the SVG of its outline.
       let assetName = file.name;
       let assetType = file.type;
-      const buffer = bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength) as ArrayBuffer;
+      // The file's own buffer, whole: the readers only read it, and one sent to the worker is copied on the way
+      // anyway. A second copy of it here cost the file's size again on the page (Antigravity round 31).
+      const buffer = bytes.buffer as ArrayBuffer;
       let shape: WorkplaneShape;
       // Eine farbige OBJ oder 3MF wird zu einem Koerper je Farbe, eine 3MF mit
       // mehreren Objekten zu einem je Objekt. Die tragen ihr Netz dann selbst;

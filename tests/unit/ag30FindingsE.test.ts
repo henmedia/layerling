@@ -36,7 +36,7 @@ describe("#11 a state from the History view never takes the design's file or ser
   it("a detached server save writes a new file and leaves the binding", () => {
     const save = slice(page, "const saveActiveProjectToShared = useCallback(", "const saveExportFileToShared = useCallback(");
     expect(save).toContain("binding: detached ? undefined : activeProject.sharedProject");
-    expect(save).toContain("if (!detached) setProjects(");
+    expect(save).toContain("if (!detached) setSharedBindingNow(");
     // Without a binding the same name is never "back to the source": the server refuses to write over it (If-None-Match).
     expect(sharedProjectSaveTarget({ projectName: "Gearbox", exportName: "Gearbox", binding: undefined })).toEqual({ fileName: "Gearbox.lyl", saveBackToSource: false });
   });

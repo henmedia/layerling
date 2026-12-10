@@ -171,12 +171,15 @@ function edgesTouch(a: Edge, b: Edge, clearance: number) {
 
 function edgeBounds(edges: Edge[]): Bounds | null {
   if (!edges.length) return null;
-  return {
-    minX: Math.min(...edges.map((entry) => entry.minX)),
-    maxX: Math.max(...edges.map((entry) => entry.maxX)),
-    minZ: Math.min(...edges.map((entry) => entry.minZ)),
-    maxZ: Math.max(...edges.map((entry) => entry.maxZ)),
-  };
+  // A loop, not Math.min(...list): a pasted logo or trace has more edges than a call takes (round 31).
+  const bounds = { minX: Infinity, maxX: -Infinity, minZ: Infinity, maxZ: -Infinity };
+  edges.forEach((entry) => {
+    if (entry.minX < bounds.minX) bounds.minX = entry.minX;
+    if (entry.maxX > bounds.maxX) bounds.maxX = entry.maxX;
+    if (entry.minZ < bounds.minZ) bounds.minZ = entry.minZ;
+    if (entry.maxZ > bounds.maxZ) bounds.maxZ = entry.maxZ;
+  });
+  return bounds;
 }
 
 /**

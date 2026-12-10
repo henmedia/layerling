@@ -71,10 +71,21 @@ function signedArea(points: Point[]) {
   return area / 2;
 }
 
+/** The box round some points, by a loop (a spread of a long contour can overflow the call stack). */
+function pointsBox(points: readonly Point[]) {
+  let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+  for (const point of points) {
+    if (point.x < minX) minX = point.x;
+    if (point.x > maxX) maxX = point.x;
+    if (point.y < minY) minY = point.y;
+    if (point.y > maxY) maxY = point.y;
+  }
+  return { minX, maxX, minY, maxY };
+}
+
 function boxArea(points: Point[]) {
-  const xs = points.map((point) => point.x);
-  const ys = points.map((point) => point.y);
-  return (Math.max(...xs) - Math.min(...xs)) * (Math.max(...ys) - Math.min(...ys));
+  const box = pointsBox(points);
+  return (box.maxX - box.minX) * (box.maxY - box.minY);
 }
 
 function sampleContour(contour: Contour, steps = CURVE_SAMPLES): Point[] {
@@ -181,7 +192,14 @@ export function normalizeGlyphContours(contours: Contour[], runtime?: ManifoldTo
   if (runtime) {
     // Without overlaps the non-zero fill covers exactly what the contours add up to. A single
     // contour can overlap too, crossing itself - an ampersand in a variable font does.
-    const total = Math.abs(sampled.reduce((sum, entry) => sum + entry.area, 0));
+    // A contour that stands apart from all others (the dot of an ! or ?) is filled whichever way it turns, so it
+    // adds its area as it is; summed with signs, one turned against the rest looked like an overlap, and the
+    // letter lost its curves to the merged outline.
+    const boxes = sampled.map((entry) => pointsBox(entry.points));
+    const apart = boxes.map((box, index) => boxes.every((other, otherIndex) => otherIndex === index
+      || other.maxX < box.minX || other.minX > box.maxX || other.maxY < box.minY || other.minY > box.maxY));
+    const total = Math.abs(sampled.reduce((sum, entry, index) => (apart[index] ? sum : sum + entry.area), 0))
+      + sampled.reduce((sum, entry, index) => (apart[index] ? sum + Math.abs(entry.area) : sum), 0);
     const polygons = sampled.map((entry) => entry.points.map((point) => [point.x, point.y] as [number, number]));
     const section = new runtime.CrossSection(polygons, "NonZero");
     try {
@@ -192,8 +210,12 @@ export function normalizeGlyphContours(contours: Contour[], runtime?: ManifoldTo
         // letter body, and the counter of an A, a or e would come out filled.
         // Slivers a hundredth of a font unit wide go; they only trouble the CAD kernel.
         const simplified = section.simplify(0.01);
-        const polygons = simplified.toPolygons();
-        simplified.delete();
+        let polygons: ReturnType<typeof simplified.toPolygons>;
+        try {
+          polygons = simplified.toPolygons();
+        } finally {
+          simplified.delete();
+        }
         const loops = polygons
           .filter((polygon) => polygon.length >= 3)
           .map((polygon) => {
@@ -230,11 +252,7 @@ type SampledContour = { contour: Contour; points: Point[]; area: number };
  * its letter starts on the letter's edge, and judged by that point alone it was taken for a hole.
  */
 function orientedByNesting(sampled: SampledContour[]) {
-  const boxed = sampled.filter((entry) => Math.abs(entry.area) > 1e-6).map((entry) => {
-    const xs = entry.points.map((point) => point.x);
-    const ys = entry.points.map((point) => point.y);
-    return { ...entry, minX: Math.min(...xs), maxX: Math.max(...xs), minY: Math.min(...ys), maxY: Math.max(...ys) };
-  });
+  const boxed = sampled.filter((entry) => Math.abs(entry.area) > 1e-6).map((entry) => ({ ...entry, ...pointsBox(entry.points) }));
   return boxed.map((entry, index, kept) => {
     const holders = kept.filter((other, otherIndex) =>
       otherIndex !== index
@@ -355,8 +373,17 @@ export function outlineString(contours: Contour[]) {
 }
 
 function contoursBounds(contours: Contour[]) {
-  const xs = contours.flatMap((contour) => [contour.start.x, ...contour.segments.map((segment) => segment.x)]);
-  return xs.length ? { min: Math.min(...xs), max: Math.max(...xs) } : { min: 0, max: 0 };
+  let min = Infinity;
+  let max = -Infinity;
+  for (const contour of contours) {
+    if (contour.start.x < min) min = contour.start.x;
+    if (contour.start.x > max) max = contour.start.x;
+    for (const segment of contour.segments) {
+      if (segment.x < min) min = segment.x;
+      if (segment.x > max) max = segment.x;
+    }
+  }
+  return min <= max ? { min, max } : { min: 0, max: 0 };
 }
 
 /** Explains why a file could not be read, in words the editor can show. */
@@ -582,6 +609,10 @@ export function customFontRanks(has: ReadonlySet<string>, language?: string): (c
   };
 }
 
+function finiteOr(value: unknown, fallback: number) {
+  return typeof value === "number" && Number.isFinite(value) ? value : fallback;
+}
+
 export async function typefaceFromFontFile(bytes: ArrayBuffer, fileName: string, runtime?: ManifoldToplevel): Promise<CustomTypeface> {
   if (bytes.byteLength > MAX_CUSTOM_FONT_BYTES) throw new CustomFontError("font-too-large");
   const signature = new TextDecoder("latin1").decode(new Uint8Array(bytes, 0, Math.min(4, bytes.byteLength)));
@@ -596,7 +627,7 @@ export async function typefaceFromFontFile(bytes: ArrayBuffer, fileName: string,
   }
   const englishOrFirst = (record: Record<string, string> | undefined) => record?.en ?? (record ? Object.values(record)[0] : undefined);
   const name = customFontName(englishOrFirst(font.names.fullName) ?? englishOrFirst(font.names.fontFamily), fileName);
-  const resolution = font.unitsPerEm || 1000;
+  const resolution = typeof font.unitsPerEm === "number" && Number.isFinite(font.unitsPerEm) && font.unitsPerEm > 0 ? font.unitsPerEm : 1000;
   const byCharacter = new Map<number, ReturnType<typeof font.glyphs.get>>();
   for (let index = 0; index < font.glyphs.length; index += 1) {
     const glyph = font.glyphs.get(index);
@@ -605,36 +636,132 @@ export async function typefaceFromFontFile(bytes: ArrayBuffer, fileName: string,
     }
   }
   addArabicForms(font, byCharacter);
+  // A character map may name numbers that are no character (a 32-bit cmap allows them): String.fromCodePoint threw a
+  // bare RangeError for them instead of "font-unreadable" (Antigravity round 32). They are left out.
+  for (const code of [...byCharacter.keys()]) {
+    if (!Number.isInteger(code) || code < 0 || code > 0x10ffff) byCharacter.delete(code);
+  }
   const rank = customFontRanks(new Set([...byCharacter.keys()].map((code) => String.fromCodePoint(code))));
   const codes = [...byCharacter.keys()].sort((a, b) => rank(String.fromCodePoint(a)) - rank(String.fromCodePoint(b)) || a - b).slice(0, MAX_CUSTOM_FONT_CHARACTERS);
   const glyphs: Record<string, TypefaceGlyph> = {};
   for (const code of codes) {
     const glyph = byCharacter.get(code);
     if (!glyph) continue;
-    const contours = normalizeGlyphContours(contoursFromCommands(glyph.path.commands), runtime);
+    const rawContours = contoursFromCommands(glyph.path.commands);
+    let contours = normalizeGlyphContours(rawContours, runtime);
+    let o = outlineString(contours);
+    // Merging overlapping strokes replaces curves with straight steps; if one complex ornament or distressed
+    // glyph grows past MAX_GLYPH_OUTLINE_LENGTH, keep its unmerged curves (or omit that single glyph) rather
+    // than storing an outline that checkedTypefaceData would refuse on reload.
+    if (o.length > MAX_GLYPH_OUTLINE_LENGTH && runtime) {
+      contours = normalizeGlyphContours(rawContours);
+      o = outlineString(contours);
+    }
+    if (o.length > MAX_GLYPH_OUTLINE_LENGTH) continue;
     const bounds = contoursBounds(contours);
     glyphs[String.fromCodePoint(code)] = {
-      ha: Math.round(glyph.advanceWidth ?? resolution * 0.6),
-      x_min: Math.round(glyph.xMin ?? bounds.min),
-      x_max: Math.round(glyph.xMax ?? bounds.max),
-      o: outlineString(contours),
+      ha: Math.round(finiteOr(glyph.advanceWidth, resolution * 0.6)),
+      x_min: Math.round(finiteOr(glyph.xMin, bounds.min)),
+      x_max: Math.round(finiteOr(glyph.xMax, bounds.max)),
+      o,
     };
   }
   if (!Object.values(glyphs).some((glyph) => glyph.o.length > 0)) throw new CustomFontError("font-no-letters");
+  const ascender = finiteOr(font.ascender, Math.round(resolution * 0.8));
+  const descender = finiteOr(font.descender, -Math.round(resolution * 0.2));
   const head = font.tables.head;
   const data = {
     glyphs,
     familyName: name,
-    ascender: font.ascender,
-    descender: font.descender,
-    underlinePosition: font.tables.post?.underlinePosition ?? -100,
-    underlineThickness: font.tables.post?.underlineThickness ?? 50,
-    boundingBox: head ? { xMin: head.xMin, yMin: head.yMin, xMax: head.xMax, yMax: head.yMax } : { xMin: 0, yMin: font.descender, xMax: resolution, yMax: font.ascender },
+    ascender,
+    descender,
+    underlinePosition: finiteOr(font.tables.post?.underlinePosition, -100),
+    underlineThickness: finiteOr(font.tables.post?.underlineThickness, 50),
+    boundingBox: {
+      xMin: finiteOr(head?.xMin, 0),
+      yMin: finiteOr(head?.yMin, descender),
+      xMax: finiteOr(head?.xMax, resolution),
+      yMax: finiteOr(head?.yMax, ascender),
+    },
     resolution,
     original_font_information: { format: 0, fullName: name },
     outlinesChecked: OUTLINES_CHECKED,
   } as unknown as FontData;
   return { id: await customFontId(bytes), name, data };
+}
+
+/**
+ * Mends a typeface kept in this browser's database when a single character or header metric fails
+ * `checkedTypefaceData`: oversized or malformed glyphs are dropped while every valid character
+ * (punctuation, digits, letters) stays, and non-finite metrics fall back to safe defaults.
+ * Throws when no drawable glyph remains so a truly damaged record is still skipped.
+ */
+export function sanitizeStoredTypefaceData(raw: unknown): FontData {
+  const data = raw as Record<string, unknown> | null;
+  if (!data || typeof data !== "object") throw new Error("Stored entry is not a font");
+  const rawGlyphs = data.glyphs as Record<string, unknown> | null | undefined;
+  if (!rawGlyphs || typeof rawGlyphs !== "object") throw new Error("Stored font has no glyphs");
+  const resolution = typeof data.resolution === "number" && Number.isFinite(data.resolution) && data.resolution > 0
+    ? data.resolution
+    : 1000;
+  const ascender = finiteOr(data.ascender, Math.round(resolution * 0.8));
+  const descender = finiteOr(data.descender, -Math.round(resolution * 0.2));
+  const rawBox = data.boundingBox as Record<string, unknown> | null | undefined;
+  const boundingBox = {
+    xMin: finiteOr(rawBox?.xMin, 0),
+    yMin: finiteOr(rawBox?.yMin, descender),
+    xMax: finiteOr(rawBox?.xMax, resolution),
+    yMax: finiteOr(rawBox?.yMax, ascender),
+  };
+  const validEntries: Array<[string, TypefaceGlyph]> = [];
+  for (const [character, rawGlyph] of Object.entries(rawGlyphs)) {
+    if ([...character].length !== 1) continue;
+    const glyph = rawGlyph as Record<string, unknown> | null;
+    if (!glyph || typeof glyph !== "object") continue;
+    let o = "";
+    let contours: Contour[] = [];
+    if (glyph.o !== undefined) {
+      if (typeof glyph.o !== "string" || glyph.o.length > MAX_GLYPH_OUTLINE_LENGTH) continue;
+      if (!/^[mlqb0-9eE.\- ]*$/.test(glyph.o)) continue;
+      if (glyph.o.trim()) {
+        const parsed = contoursFromOutline(glyph.o);
+        if (!parsed) continue;
+        contours = parsed;
+      }
+      o = glyph.o;
+    }
+    const bounds = contoursBounds(contours);
+    validEntries.push([
+      character,
+      {
+        ha: Math.round(finiteOr(glyph.ha, resolution * 0.6)),
+        x_min: Math.round(finiteOr(glyph.x_min, bounds.min)),
+        x_max: Math.round(finiteOr(glyph.x_max, bounds.max)),
+        o,
+      },
+    ]);
+  }
+  let keptEntries = validEntries;
+  if (keptEntries.length > MAX_CUSTOM_FONT_CHARACTERS) {
+    const rank = customFontRanks(new Set(keptEntries.map(([char]) => char)));
+    keptEntries = [...keptEntries]
+      .sort(([a], [b]) => rank(a) - rank(b) || (a.codePointAt(0) ?? 0) - (b.codePointAt(0) ?? 0))
+      .slice(0, MAX_CUSTOM_FONT_CHARACTERS);
+  }
+  const glyphs = Object.fromEntries(keptEntries);
+  if (!Object.values(glyphs).some((glyph) => glyph.o.length > 0)) {
+    throw new Error("Stored font has no drawable glyphs");
+  }
+  return {
+    ...data,
+    glyphs,
+    resolution,
+    ascender,
+    descender,
+    underlinePosition: finiteOr(data.underlinePosition, -100),
+    underlineThickness: finiteOr(data.underlineThickness, 50),
+    boundingBox,
+  } as unknown as FontData;
 }
 
 /** The typeface with only the characters in `characters` - what a design keeps. */
@@ -673,6 +800,8 @@ export function checkedTypefaceData(raw: unknown, label: string): FontData {
   if (!box || typeof box !== "object") throw new Error(`${label}.boundingBox is missing`);
   ["xMin", "yMin", "xMax", "yMax"].forEach((key) => finite(box[key], `boundingBox.${key}`));
   finite(data.underlineThickness ?? 0, "underlineThickness");
+  if (data.ascender !== undefined) finite(data.ascender, "ascender");
+  if (data.descender !== undefined) finite(data.descender, "descender");
   const glyphs = data.glyphs as Record<string, unknown> | undefined;
   if (!glyphs || typeof glyphs !== "object") throw new Error(`${label}.glyphs is missing`);
   const entries = Object.entries(glyphs);
@@ -687,6 +816,9 @@ export function checkedTypefaceData(raw: unknown, label: string): FontData {
     if (glyph.o !== undefined) {
       if (typeof glyph.o !== "string" || glyph.o.length > MAX_GLYPH_OUTLINE_LENGTH) throw new Error(`${label} has an invalid outline`);
       if (!/^[mlqb0-9eE.\- ]*$/.test(glyph.o)) throw new Error(`${label} has an outline with unknown commands`);
+      // Each command with its count of numbers, each a finite one: "m 1e400 0" passed the characters above and drew
+      // from infinity (Antigravity round 32).
+      if (glyph.o.trim() && !contoursFromOutline(glyph.o)) throw new Error(`${label} has an invalid outline`);
     }
   }
   return data as unknown as FontData;

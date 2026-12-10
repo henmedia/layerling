@@ -16,6 +16,7 @@ import { createStarGeometry } from "@/lib/starGeometry";
 import { createHeartGeometry } from "@/lib/heartGeometry";
 import { createCrescentGeometry } from "@/lib/crescentGeometry";
 import { createHoneycombGeometry } from "@/lib/honeycombGeometry";
+import { createWindowFrameGeometry } from "@/lib/windowFrameGeometry";
 import { createDovetailGeometry } from "@/lib/dovetailGeometry";
 import { createRoundedBoxGeometry } from "@/lib/roundedBoxGeometry";
 import { createKnurlGeometry } from "@/lib/knurlGeometry";
@@ -50,6 +51,15 @@ function localGeometry(source: WorkplaneShape) {
     case "heart": return createHeartGeometry({ width, depth, height });
     case "crescent": return createCrescentGeometry({ width, depth, height });
     case "honeycomb": return createHoneycombGeometry({ width, depth, height });
+    case "windowFrame": return createWindowFrameGeometry({ ...source, width, depth, height });
+    case "roof": {
+      // createBooleanRoofGeometry (editorMeshCore.ts), which it keeps to itself.
+      const [w, d] = [width / 2, depth / 2];
+      const roof = new THREE.BufferGeometry();
+      roof.setAttribute("position", new THREE.BufferAttribute(new Float32Array([-w, 0, -d, w, 0, -d, 0, height, -d, -w, 0, d, w, 0, d, 0, height, d]), 3));
+      roof.setIndex([0, 2, 1, 3, 4, 5, 0, 1, 4, 0, 4, 3, 0, 3, 5, 0, 5, 2, 1, 2, 5, 1, 5, 4]);
+      return roof;
+    }
     case "dovetail": return createDovetailGeometry({ width, depth, height });
     case "roundedBox": return createRoundedBoxGeometry({ width, depth, height, topBottomFillet: source.topBottomFillet });
     case "knurl": return createKnurlGeometry({ width, height, knurlPattern: source.knurlPattern, knurlCount: source.knurlCount, knurlDepth: source.knurlDepth, knurlChamfer: source.knurlChamfer });
@@ -118,9 +128,9 @@ describe("tapered and leaning shapes: exact lofts", () => {
     cad = await OcctKernel.init({ wasm });
   });
 
-  function body(source: WorkplaneShape) {
+  function body(source: WorkplaneShape, kind: "loft" | "extrusion" = "loft") {
     const profile = cadModifierProfileForShape(source);
-    expect(profile?.kind).toBe("loft");
+    expect(profile?.kind).toBe(kind);
     const mesh = worldMesh(source);
     const expected = cadProfileExpectation(mesh.vertices, mesh.faces);
     const part = { ...(profile as CadModifierProfilePart), expected };
@@ -171,6 +181,8 @@ describe("tapered and leaning shapes: exact lofts", () => {
     ["a leaning capsule", shape("slot", { width: 40, depth: 16, height: 20, taperTopWidth: 30, taperTopDepth: 12, extrudeTopOffsetX: 6 })],
     ["a tapered crescent", shape("crescent", { width: 30, depth: 30, height: 8, taperTopWidth: 20, taperTopDepth: 20 })],
     ["a tapered honeycomb plate", shape("honeycomb", { width: 50, depth: 40, height: 6, taperTopWidth: 44, taperTopDepth: 34 })],
+    // Antigravity round 33: a window frame lofts like the honeycomb plate.
+    ["a tapered, leaning window frame", shape("windowFrame", { width: 60, depth: 40, height: 6, taperTopWidth: 54, taperTopDepth: 36, extrudeTopOffsetX: 2 })],
     ["a tapered dovetail", shape("dovetail", { width: 30, depth: 20, height: 10, taperTopWidth: 24, taperTopDepth: 18 })],
     ["a rounded box with round corners only, tapered", shape("roundedBox", { width: 40, depth: 30, height: 20, topBottomFillet: 0, taperTopWidth: 28, taperTopDepth: 20 })],
     // #630: a knurl takes taper, lean and twist; its 45 degree ends narrow with it.
@@ -192,6 +204,17 @@ describe("tapered and leaning shapes: exact lofts", () => {
       expect(cadProfileSolidMismatch(cad, solid, expected)).toBeNull();
       trueBounds(solid).forEach((value, index) => expect(Math.abs(value - expected.bounds[index])).toBeLessThan(0.15));
       expect(Math.abs(cad.getVolume(solid) / expected.volume - 1)).toBeLessThan(0.015);
+    }
+  });
+
+  // Antigravity round 33: a gable roof is its triangle pushed along the depth, like the wedge.
+  it("builds a gable roof where the display mesh stands, turned and mirrored too", () => {
+    const roof = shape("roof", { width: 40, depth: 30, height: 15 });
+    for (const placed of [roof, { ...roof, x: 12.5, z: -7, elevation: 4, rotation: 33, rotationX: 90, rotationZ: 15, mirrorX: true }]) {
+      const { solid, expected } = body(placed, "extrusion");
+      expect(cadProfileSolidMismatch(cad, solid, expected)).toBeNull();
+      trueBounds(solid).forEach((value, index) => expect(Math.abs(value - expected.bounds[index])).toBeLessThan(0.05));
+      expect(cad.getVolume(solid) / expected.volume).toBeCloseTo(1, 6);
     }
   });
 

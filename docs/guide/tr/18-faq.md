@@ -302,6 +302,12 @@ STL, OBJ ve 3MF yalnızca üçgenler getirir ve kenar araçları en fazla 4.000 
 
 Daha fazla bilgi: [İçe aktarılan bir ağı tam modele dönüştürme](chapter:files-and-saving#making-an-imported-mesh-exact)
 
+### Yüzey dokusu veya yoğun ağı olan bir gövdedeki açıklıklara nasıl pah kırar ya da yuvarlatma yaparım?
+
+{{ui:inspector.surfaceTexture}}, bir şekli {{ui:editor.tool.chamfer}} ve {{ui:editor.tool.fillet}} araçlarının 4.000 üçgen sınırını aşan yoğun bir üçgen ağa dönüştürür; {{ui:editor.tool.simplify}} ile 4.000 üçgene düşürmek ise ince olukları veya desenleri bozar. Dokuyu en son uygulayın: grubu çözün, düz tam şekli geri almak için {{ui:inspector.surfaceRemove}} ([[Alt+X]]) düğmesine tıklayın, deliklerle gruplayın, ağız kenarlarına {{ui:editor.tool.chamfer}} veya {{ui:editor.tool.fillet}} uygulayın ve en sonda {{ui:inspector.surfaceTexture}} özelliğini yeniden ekleyin ({{ui:inspector.surfaceInside}} seçeneğini kapalı bırakın ya da {{ui:inspector.surfaceFacesPick}} ile yalnızca dış duvarları seçin). İçe aktarılmış bir STL ağında ise açıklığın üst yüzeyiyle hizalı ve pah yüksekliğinde delik olarak bir {{ui:shape.cylinder}} yerleştirin, {{ui:inspector.taper}} altında {{ui:inspector.keepProportions}} seçeneğini açın, {{ui:prop.topWidth}} değerini {{ui:prop.bottomWidth}} değerinden pahın iki katı kadar geniş yapın ve gruplayarak doğrudan ağa 45° pah kesin.
+
+Daha fazla bilgi: [Yüzey dokusu](chapter:shapes#yuezey-dokusu) ve [Kenarlara pah kırma ve yuvarlatma](chapter:edges-and-hollowing#chamfering-and-filleting-edges)
+
 ## Gruplar, delikler ve boyutlar
 
 ### Bir grubu esnettiğimde delikler neden ovalleşiyor?
@@ -383,6 +389,12 @@ Daha fazla bilgi: [Bir yüzeyi dışa veya içe itme](chapter:select-and-arrange
 Dairesel çoğaltma, kopyaları bir merkez etrafında döndürür ve parçadan o merkeze olan mesafe yarıçaptır. Bir dönme ekseni belirlemediğiniz sürece merkez, tablanın ortasıdır. Bu nedenle ortadan uzakta duran bir parça geniş bir daire oluşturur. Sıkı bir halka için çoğaltma ayarlarındaki {{ui:array.centerX}} ve {{ui:array.centerY}} değerlerini parçanın kendi konumuna ayarlayın veya çoğaltmayı açmadan önce {{ui:editor.tool.rotationPivot}} ile parçanın bir yüzeyine tıklayın.
 
 Daha fazla bilgi: [Çoğaltmalar: sıra ve daire](chapter:select-and-arrange#patterns-row-and-circle)
+
+### Bölmede hangi yarının pimleri alacağını nasıl seçerim?
+
+{{ui:split.connectors.plugs}}, {{ui:split.connectors.lip}} ve {{ui:split.connectors.dovetail}} ile pimler, dudak veya dil her zaman kesim düzleminin okunun arkasındaki yarıda (eksi yarıda), delikler, oyuk veya oluk ise okun gösterdiği yarıda (artı yarıda) yer alır. {{ui:split.title}} penceresinde {{ui:split.swapSides}} düğmesine tıklayarak düzlemi yerinde 180° çevirin — kesim kaymadan iki yarı rollerini değiştirir.
+
+Ayrıntılar: [Bölme](chapter:solids-and-holes#boelme)
 
 ## Yazdırma ve dışa aktarma
 

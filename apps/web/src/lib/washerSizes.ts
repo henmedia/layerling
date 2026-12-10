@@ -29,6 +29,9 @@ export const WASHER_SIZES: Record<WasherSize, WasherMeasures> = {
 
 export const WASHER_SIZE_ORDER = Object.keys(WASHER_SIZES) as WasherSize[];
 
+/** The size the Washer library card starts with (Discussion #2556). */
+export const DEFAULT_WASHER_SIZE: WasherSize = "M6";
+
 export function isWasherSize(value: unknown): value is WasherSize {
   return typeof value === "string" && Object.prototype.hasOwnProperty.call(WASHER_SIZES, value);
 }
@@ -46,4 +49,32 @@ export function washerSizeFor(outer: number, inner: number, thickness: number): 
 export function washerTubeFields(size: WasherSize) {
   const washer = WASHER_SIZES[size];
   return { width: washer.outer, depth: washer.outer, height: washer.thickness, bevel: (washer.outer - washer.inner) / 2 };
+}
+
+/**
+ * Whether a straight tube should show the Washer size list: either it was created as a washer
+ * (and keeps the list even when its measures are edited by hand), or it is a round circular tube
+ * whose measures match an ISO 7089 size (so older designs without the marker keep their list).
+ */
+export function isTubeWasher(shape: {
+  kind?: string;
+  washer?: boolean;
+  bentTubeProfile?: string;
+  bentTubeInnerProfile?: string;
+  width?: number;
+  depth?: number;
+  size?: number;
+  height?: number;
+  bevel?: number;
+}): boolean {
+  if (shape.kind !== "tube" && shape.kind !== "ring") return false;
+  if (shape.bentTubeProfile && shape.bentTubeProfile !== "round") return false;
+  if (shape.bentTubeInnerProfile && shape.bentTubeInnerProfile !== "round") return false;
+  const width = shape.width ?? shape.size ?? 0;
+  const depth = shape.depth ?? shape.size ?? width;
+  if (Math.abs(width - depth) >= 0.01) return false;
+  if (shape.washer === true) return true;
+  const wall = shape.bevel ?? 4;
+  const inner = Math.max(0.2, width - 2 * wall);
+  return washerSizeFor(width, inner, shape.height ?? 0) !== null;
 }

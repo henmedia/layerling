@@ -308,6 +308,12 @@ STL, OBJ ו-3MF מביאים רק משולשים, וכלי הקצוות עובד
 
 עוד: [דגמים חוזרים: שורה ומעגל](chapter:select-and-arrange#patterns-row-and-circle)
 
+### איך יוצרים שיפוע או עיגול בפתחים של גוף עם מרקם משטח או רשת צפופה?
+
+{{ui:inspector.surfaceTexture}} הופך צורה לרשת משולשים צפופה מעבר למגבלת 4,000 המשולשים של {{ui:editor.tool.chamfer}} ו-{{ui:editor.tool.fillet}}, ושימוש ב-{{ui:editor.tool.simplify}} עד 4,000 משולשים יהרוס חריצים או דוגמאות עדינות. החילו את המרקם בסוף במקום זאת: בטלו קיבוץ, לחצו על {{ui:inspector.surfaceRemove}} ([[Alt+X]]) כדי להחזיר את הצורה המדויקת החלקה, קבצו אותה עם החורים, הפעילו {{ui:editor.tool.chamfer}} או {{ui:editor.tool.fillet}} על שפות הפתחים והחילו שוב את {{ui:inspector.surfaceTexture}} בשלב האחרון (השאירו את {{ui:inspector.surfaceInside}} כבוי או השתמשו ב-{{ui:inspector.surfaceFacesPick}} כדי שהדוגמה תופיע רק על הדפנות החיצוניות). ברשת STL מיובאת הציבו {{ui:shape.cylinder}} כחור בגובה פני הפתח ובעומק השיפוע הרצוי, הפעילו את {{ui:inspector.keepProportions}} תחת {{ui:inspector.taper}}, הגדילו את {{ui:prop.topWidth}} ביחס ל-{{ui:prop.bottomWidth}} בשיעור כפול מהשיפוע וקבצו כדי לחתוך שיפוע של 45° ישירות ברשת.
+
+עוד: [מרקם משטח](chapter:shapes#a-surface-texture) ו-[שיפוע ועיגול של קצוות](chapter:edges-and-hollowing#chamfering-and-filleting-edges)
+
 ## קבוצות, חורים וגדלים
 
 ### למה חורים הופכים לאליפטיים כשאני מותח קבוצה?
@@ -383,6 +389,12 @@ STL, OBJ ו-3MF מביאים רק משולשים, וכלי הקצוות עובד
 {{ui:editor.tool.hollow}} נותן לדפנות ולרצפה אותו עובי. חללו קודם את הגוף, ואז בחרו בו ופתחו את {{ui:faceTool.title}} בקבוצה {{ui:editor.section.mirrorPattern}}, לחצו על הצד הפנימי של הרצפה, בחרו {{ui:faceTool.direction.out}}, השאירו את {{ui:faceTool.inset}} על 0 וקבעו את {{ui:faceTool.depth}} לעובי הנוסף, למשל 2 מ"מ לרצפה של 4 מ"מ מתחת לדפנות של 2 מ"מ. לאחר מכן לחצו על {{ui:faceTool.apply}}. הגודל החיצוני נשאר כפי שהוא.
 
 עוד: [דחיפת פאה החוצה או פנימה](chapter:select-and-arrange#pushing-a-face-out-or-in)
+
+### איך בוחרים איזה חצי בפיצול יקבל את הפינים?
+
+ב-{{ui:split.connectors.plugs}}, {{ui:split.connectors.lip}} ו-{{ui:split.connectors.dovetail}}, הפינים, השפה או הלשונית עומדים תמיד על החצי שמאחורי החץ של מישור החיתוך (החצי המינוס), והחורים, השקע או החריץ נכנסים לחצי שהחץ מצביע אליו (החצי הפלוס). לחצו על {{ui:split.swapSides}} בחלון {{ui:split.title}} כדי לסובב את המישור ב-180° במקום — שני החצאים מחליפים תפקידים בלי להזיז את החיתוך.
+
+עוד: [פיצול](chapter:solids-and-holes#splitting)
 
 ## הדפסה וייצוא
 

@@ -66,7 +66,7 @@ function expectClosed(result: SurfaceTextureResult) {
 /** The body as the core sees it: the screen frame, z up. */
 const screenBase = (positions: number[]) => prepareSurfaceBase(insideToScreenPositions(positions));
 
-const NEW_PATTERNS: SurfaceTexturePattern[] = ["cells", "hammered", "topographic", "knit", "rope", "weave", "grain", "image"];
+const NEW_PATTERNS: SurfaceTexturePattern[] = ["cells", "hammered", "wrinkle", "topographic", "knit", "rope", "weave", "grain", "image"];
 const SMALL = { maxTriangles: 250_000 };
 
 describe("the patterns from the surface tool", () => {
@@ -98,7 +98,7 @@ describe("the patterns from the surface tool", () => {
     expect(hi).toBeLessThan(30 + (s.direction === "outward" ? s.depth : 0) + 1e-6);
     expect(lo).toBeGreaterThan(30 - (s.direction === "outward" ? 0 : s.depth) - 0.05);
     expect(hi - lo).toBeGreaterThan(0.5 * s.depth);
-    if (pattern !== "grain") {
+    if (pattern !== "grain" && pattern !== "wrinkle") {
       // A whole number round, so the pattern meets itself at the seam: the value just before and just after it agree.
       expect(Number.isInteger(result.stats.around)).toBe(true);
       const layout = makeSurfaceTextureLayout(screenBase(tube(30, 27, 40, 96, 2)), s);
@@ -154,9 +154,9 @@ describe("the patterns from the surface tool", () => {
     expect(deep).toBeGreaterThan(20);
   }, 60_000);
 
-  it("gives cells, hammered dents, a map's contour lines and grain another arrangement with another seed", () => {
+  it("gives cells, hammered dents, wrinkle paint, a map's contour lines and grain another arrangement with another seed", () => {
     const base = screenBase(tube(30, 27, 40));
-    for (const pattern of ["cells", "hammered", "topographic", "grain"] as const) {
+    for (const pattern of ["cells", "hammered", "wrinkle", "topographic", "grain"] as const) {
       const one = normalizeSurfaceTexture({ pattern, projection: "cylinder" });
       const two = { ...one, seed: 2 };
       const layout = makeSurfaceTextureLayout(base, one);

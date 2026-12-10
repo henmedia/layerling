@@ -203,7 +203,10 @@ export function cableGrid(triangles: ArrayLike<number>, finest = GRID_FINEST, ho
 
 /**
  * Sets every cube inside the surface, column (x, z) by column, to `value`: 1 to fill a body in, 0 to take a hole out of
- * it, marking in `taken` what was taken. A body's cubes lie between every other crossing. A hole's lie wherever the
+ * it, marking in `taken` what was taken. A body's cubes lie where the crossings have not led out again (the winding),
+ * so parts of an imported mesh that overlap (a figure with its legs stuck in) stay solid where they overlap; in a column
+ * whose crossings do not lead in and out in turn (some faces turned the wrong way: the winding crosses nought or does
+ * not end at nought), between every other crossing, as before. A hole's lie wherever the
  * crossings have not led out again (the winding), so the parts of a grouped hole that overlap, whose triangles come side
  * by side, stay one hole. The triangles are sorted into the columns their shadow covers first. A hair's breadth off the
  * cube's middle, so a column never runs along an edge. Returns how many cubes changed.
@@ -237,10 +240,22 @@ function fillColumns(triangles: ArrayLike<number>, origin: Vec3, step: number, [
     if (ys.length < 2) return;
     ys.sort((a, b) => a.y - b.y);
     const i = Math.floor(column / nz), k = column % nz;
+    let byWinding = value === 0;
+    if (!byWinding) {
+      // In and out in turn: the running count stays on one side of nought (either way round, for a mesh turned inside
+      // out as a whole) and ends there.
+      let total = 0, low = 0, high = 0;
+      for (const crossing of ys) {
+        total += crossing.way;
+        if (total < low) low = total;
+        if (total > high) high = total;
+      }
+      byWinding = total === 0 && (low === 0 || high === 0);
+    }
     let winding = 0;
     for (let at = 0; at + 1 < ys.length; at += 1) {
       winding += ys[at].way;
-      if (value === 1 ? at % 2 !== 0 : winding === 0) continue;
+      if (byWinding ? winding === 0 : at % 2 !== 0) continue;
       const j0 = Math.max(0, Math.ceil((ys[at].y - origin[1]) / step - 0.5));
       const j1 = Math.min(ny - 1, Math.floor((ys[at + 1].y - origin[1]) / step - 0.5));
       for (let j = j0; j <= j1; j += 1) {
@@ -731,12 +746,17 @@ export function findCableChannel(triangles: ArrayLike<number> | CableGrid, entry
   // bend that follows. So the string is also pulled less tight, keeping more of the walk's own corners.
   for (const radius of radii) {
     const walks = new Map<number, number[] | null>();
-    for (const lead of LEADS) for (const spare of SPARES) for (const tolerance of [1.5, 3]) {
-      // The two straight leads never meet: through a thin wall each runs in at most a little under half the way.
-      const straightIn = Math.min(Math.max(lead, 2 * radius), span * 0.45);
+    // The two straight leads never meet: through a thin wall each runs in at most a little under half the way. A lead
+    // shorter than the cable is as long as the cable, so a thick cable tries the same lead only once: the same lead
+    // gives the same results again, which never beat the first.
+    const leads = [...new Set(LEADS.map((lead) => Math.min(Math.max(lead, 2 * radius), span * 0.45)))];
+    for (const straightIn of leads) spares: for (const spare of SPARES) for (const tolerance of [1.5, 3]) {
       const result = solveWithLead(grid, { point: entry.point, normal: unit(entry.normal) }, { point: exit.point, normal: unit(exit.normal) }, settings, radius, straightIn, tolerance, spare, walks);
       if (!result.ok) {
         if (failure !== "noWay" && failure !== "tooWinding") failure = result.error;
+        // Ends too thin and no walk through depend on the lead alone: the other spares and tolerances fail the same. A way
+        // turned away later (a bend that does not fit) may still be found with another spare or tolerance.
+        if (result.error === "endTooThin" || (result.error === "noWay" && walks.get(straightIn) === null)) break spares;
         continue;
       }
       const score = (path: CableChannelPath) => [path.thin ? 0 : 1, Math.min(path.minBend, settings.minBend), -path.length];

@@ -91,22 +91,28 @@ function whiteness({ width, height, data }: RasterPixels) {
     const at = index * 4;
     raw[index] = Math.min(data[at], data[at + 1], data[at + 2]) * (data[at + 3] / 255);
   }
+  // The square of nine taken as a row of three and then a column of three: the same sums, as every value is a
+  // float32 of 0 to 255 no finer than 1/255, so the double sums of up to nine are exact in any order.
+  const across = new Float64Array(raw.length);
+  for (let y = 0; y < height; y += 1) {
+    const start = y * width;
+    for (let x = 0; x < width; x += 1) {
+      let sum = raw[start + x];
+      if (x > 0) sum += raw[start + x - 1];
+      if (x + 1 < width) sum += raw[start + x + 1];
+      across[start + x] = sum;
+    }
+  }
   const field = new Float32Array(raw.length);
   for (let y = 0; y < height; y += 1) {
+    const rows = 1 + (y > 0 ? 1 : 0) + (y + 1 < height ? 1 : 0);
     for (let x = 0; x < width; x += 1) {
-      let sum = 0;
-      let count = 0;
-      for (let dy = -1; dy <= 1; dy += 1) {
-        const row = y + dy;
-        if (row < 0 || row >= height) continue;
-        for (let dx = -1; dx <= 1; dx += 1) {
-          const column = x + dx;
-          if (column < 0 || column >= width) continue;
-          sum += raw[row * width + column];
-          count += 1;
-        }
-      }
-      field[y * width + x] = sum / count;
+      const at = y * width + x;
+      let sum = across[at];
+      if (y > 0) sum += across[at - width];
+      if (y + 1 < height) sum += across[at + width];
+      const columns = 1 + (x > 0 ? 1 : 0) + (x + 1 < width ? 1 : 0);
+      field[at] = sum / (rows * columns);
     }
   }
   return field;
@@ -146,7 +152,8 @@ export function splitLevel(field: ArrayLike<number>) {
  */
 function squareCounts(mask: Uint8Array, width: number, height: number, radius: number, outside: number) {
   const stride = width + 1;
-  const sums = new Float64Array(stride * (height + 1));
+  // Whole counts of at most the picture's pixels: 32-bit integers hold them, at half the memory.
+  const sums = new Int32Array(stride * (height + 1));
   for (let y = 0; y < height; y += 1) {
     let row = 0;
     for (let x = 0; x < width; x += 1) {
@@ -155,7 +162,7 @@ function squareCounts(mask: Uint8Array, width: number, height: number, radius: n
     }
   }
   const side = 2 * radius + 1;
-  const counts = new Float64Array(width * height);
+  const counts = new Int32Array(width * height);
   for (let y = 0; y < height; y += 1) {
     const top = Math.max(0, y - radius);
     const bottom = Math.min(height, y + radius + 1);
@@ -465,10 +472,12 @@ export function paperCornersUsable(corners: PaperCorners) {
 
 /**
  * Corners dragged onto a sheet in the wrong turning order (all four in place, none crossed) put in the order the
- * picture shows them; corners that already make a sheet stay as they are, and anything crossed or folded gives null.
+ * picture shows them; corners that already make a sheet start again at the top left (handles turned round by one
+ * or more places read the same sheet, but which sides are the long ones is told from the first corner), and
+ * anything crossed or folded gives null.
  */
 export function uprightPaperCorners(corners: PaperCorners): PaperCorners | null {
-  if (paperCornersUsable(corners)) return corners;
+  if (paperCornersUsable(corners)) return orderedCorners(corners);
   const reversed: PaperCorners = [corners[0], corners[3], corners[2], corners[1]];
   return paperCornersUsable(reversed) ? orderedCorners(reversed) : null;
 }
@@ -561,20 +570,26 @@ export function flatPaper(pixels: RasterPixels, corners: PaperCorners, size: { w
   const outside = new Uint8Array(width * height);
   let anyOutside = false;
   const source = pixels.data;
+  const [m0, m1, m2, m3, m4, m5, m6, m7, m8] = matrix;
   for (let row = 0; row < height; row += 1) {
+    const sheetY = margin + (row + 0.5) / pixelsPerMm;
     for (let column = 0; column < width; column += 1) {
-      const spot = projected(matrix, { x: margin + (column + 0.5) / pixelsPerMm, y: margin + (row + 0.5) / pixelsPerMm });
+      // `projected`, worked out in place: no point object for each of up to a million pixels.
+      const sheetX = margin + (column + 0.5) / pixelsPerMm;
+      const scale = m6 * sheetX + m7 * sheetY + m8;
+      const spotX = (m0 * sheetX + m1 * sheetY + m2) / scale;
+      const spotY = (m3 * sheetX + m4 * sheetY + m5) / scale;
       const at = (row * width + column) * 4;
       // A part of the sheet the photo does not show (a corner dragged past its edge, #2427) is marked, not read:
       // the photo's edge drawn out over it would put the table in as a tool.
-      if (!(spot.x >= 0 && spot.y >= 0 && spot.x <= pixels.width && spot.y <= pixels.height)) {
+      if (!(spotX >= 0 && spotY >= 0 && spotX <= pixels.width && spotY <= pixels.height)) {
         outside[row * width + column] = 1;
         anyOutside = true;
         continue;
       }
       // Pixel centres lie at the half: the photo's pixel (0, 0) covers 0 to 1.
-      const x = Math.min(pixels.width - 1, Math.max(0, spot.x - 0.5));
-      const y = Math.min(pixels.height - 1, Math.max(0, spot.y - 0.5));
+      const x = Math.min(pixels.width - 1, Math.max(0, spotX - 0.5));
+      const y = Math.min(pixels.height - 1, Math.max(0, spotY - 0.5));
       const left = Math.floor(x);
       const top = Math.floor(y);
       const right = Math.min(pixels.width - 1, left + 1);
@@ -610,6 +625,11 @@ function fillWithPaper(data: Uint8ClampedArray, outside: Uint8Array) {
   }
   const paper = count ? sum.map((value) => Math.round(value / count)) : [255, 255, 255];
   for (let index = 0; index < outside.length; index += 1) {
-    if (outside[index]) data.set([paper[0], paper[1], paper[2], 255], index * 4);
+    if (!outside[index]) continue;
+    const at = index * 4;
+    data[at] = paper[0];
+    data[at + 1] = paper[1];
+    data[at + 2] = paper[2];
+    data[at + 3] = 255;
   }
 }

@@ -170,7 +170,7 @@ function shellByOpenedCavity(cad: OcctKernel, solid: ShapeHandle, open: ShapeHan
     const cavity = hollowCavity(cad, solid, wall, tolerance, joinType, sharpened);
     handles.push(cavity);
     const lids = cad.getSubShapes(cavity, "face");
-    handles.push(...lids);
+    for (const lid of lids) handles.push(lid);
     const slack = Math.max(1e-4, wall * 1e-3);
     const reach = wall * 2 + 1e-3;
     const parts: ShapeHandle[] = [cavity];
@@ -501,7 +501,8 @@ function shellByOutline(cad: OcctKernel, solid: ShapeHandle, thickness: number, 
     const bounds = cad.getBoundingBox(solid, false);
     const flat = Math.max(1e-4, (bounds.ymax - bounds.ymin) * 1e-5);
     const faces = cad.getSubShapes(solid, "face");
-    made.push(...faces);
+    // One by one: spread, a mesh body's faces overflowed the call stack (Antigravity round 34).
+    for (const face of faces) made.push(face);
     const bottoms: ShapeHandle[] = [];
     // The sine of the steepest lean of a flat side that does not stand quite upright (#1615).
     let lean = 0;
@@ -561,7 +562,7 @@ function shellBelowSlopedTop(cad: OcctKernel, solid: ShapeHandle, thickness: num
     const across = (height: number) => {
       const slab = keep(cad.translate(keep(cad.makeBox(bounds.xmax - bounds.xmin + 2, 0.01, bounds.zmax - bounds.zmin + 2)), bounds.xmin - 1, height, bounds.zmin - 1));
       const faces = cad.getSubShapes(keep(cad.common(solid, slab)), "face");
-      made.push(...faces);
+      for (const face of faces) made.push(face);
       const below = faces.filter((face) => {
         if (cad.surfaceType(face) !== "plane") return false;
         const center = cad.getSurfaceCenterOfMass(face);

@@ -308,6 +308,12 @@ Et sirkelmønster dreier kopiene rundt et midtpunkt, og delens avstand til midtp
 
 Mer: [Mønstre: rad og sirkel](chapter:select-and-arrange#m-nstre-rad-og-sirkel)
 
+### Hvordan faser eller avrunder jeg åpninger på en kropp med overflatestruktur eller tett nett?
+
+{{ui:inspector.surfaceTexture}} gjør en form om til et tett trekantnett over grensen på 4 000 trekanter i {{ui:editor.tool.chamfer}} og {{ui:editor.tool.fillet}}, og {{ui:editor.tool.simplify}} ned til 4 000 trekanter vil ødelegge fine riller eller mønstre. Legg i stedet strukturen på til slutt: opphev grupperingen, klikk {{ui:inspector.surfaceRemove}} ([[Alt+X]]) for å få den glatte eksakte formen tilbake, grupper den med hullene, bruk {{ui:editor.tool.chamfer}} eller {{ui:editor.tool.fillet}} på kantene, og legg på {{ui:inspector.surfaceTexture}} til slutt (la {{ui:inspector.surfaceInside}} stå av, eller bruk {{ui:inspector.surfaceFacesPick}} slik at bare ytterveggene får mønsteret). På et importert STL-nett setter du en {{ui:shape.cylinder}} som hull i flukt med åpningen med fasens høyde, slår på {{ui:inspector.keepProportions}} under {{ui:inspector.taper}}, gjør {{ui:prop.topWidth}} dobbelt så mye bredere enn {{ui:prop.bottomWidth}} som fasen, og grupperer for å skjære en 45°-fas rett i nettet.
+
+Mer: [En overflatestruktur](chapter:shapes#en-overflatestruktur) og [Fase og avrunde kanter](chapter:edges-and-hollowing#chamfering-and-filleting-edges)
+
 ## Grupper, hull og mål
 
 ### Hvorfor blir hull ovale når jeg strekker en gruppe?
@@ -383,6 +389,12 @@ Mer: [Lik avstand](chapter:select-and-arrange#equal-gaps)
 Verktøyet {{ui:editor.tool.hollow}} gir veggene og bunnen samme tykkelse. Hul ut legemet først, velg det deretter og åpne {{ui:faceTool.title}} i gruppen {{ui:editor.section.mirrorPattern}}, klikk på innsiden av bunnen, velg {{ui:faceTool.direction.out}}, la {{ui:faceTool.inset}} stå på 0 og sett {{ui:faceTool.depth}} til den ekstra tykkelsen, for eksempel 2 mm for en 4 mm bunn under 2 mm vegger. Klikk deretter på {{ui:faceTool.apply}}. Yttermålet forblir som det er.
 
 Mer: [Skyve en flate ut eller inn](chapter:select-and-arrange#pushing-a-face-out-or-in)
+
+### Hvordan velger jeg hvilken halvdel av en deling som får tappene?
+
+Med {{ui:split.connectors.plugs}}, {{ui:split.connectors.lip}} og {{ui:split.connectors.dovetail}} står tappene, kanten eller fjæren alltid på halvdelen bak pilen på snittplanet (minushalvdelen), og hullene, forsenkningen eller sporet i halvdelen pilen peker mot (plushalvdelen). Klikk {{ui:split.swapSides}} i vinduet {{ui:split.title}} for å snu planet 180° på stedet — halvdelene bytter roller uten at snittet flytter seg.
+
+Mer: [Deling](chapter:solids-and-holes#deling)
 
 ## Utskrift og eksport
 

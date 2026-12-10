@@ -27,6 +27,7 @@ Okno nabízí:
 - {{ui:edge.sharpThreshold}} rozhoduje, které hrany se považují za ostré. Hodnota 25° zachytí zřetelné zlomy a vynechá téměř rovinné přechody.
 - {{ui:edge.topEdges}} vybere pouze hrany na horním obvodu tělesa. Hodí se pro vykrajovátko: vytvořte obrys náčrtem jako rozšířenou čáru a pak zkoste jeho horní hrany. {{ui:edge.angle}} určuje sklon zkosení; to nesmí zasahovat dále než do tloušťky stěny.
 - {{ui:edge.bottomEdges}} vybere pouze hrany úplně dole na tělese, protějšek tlačítka {{ui:edge.topEdges}}. Je to rychlý způsob, jak zaoblit nebo zkosit jen patu součásti.
+- {{ui:edge.pickFace}} umožňuje kliknout na libovolnou plochu tělesa (například dno krabičky s mnoha otvory) a vybrat všechny její ostré hrany najednou — vnější obvod i okraje všech otvorů. Se [[Shift]] nebo [[Ctrl]] kliknutí hrany plochy přidá, nebo je znovu odebere, pokud už jsou všechny vybrané. [[Esc]] nebo další kliknutí na tlačítko režim ukončí a vybrané hrany zůstanou. Funguje na každém tělese s přesnými plochami, včetně skupin a importovaných STEP dílů.
 - {{ui:edge.chamfillet}}, zvolené nahoře v okně zkosení vedle {{ui:editor.tool.chamfer}}, vytvoří tisknutelnou patu dílu: zkosení u podložky, které tečně přechází v zaoblení ke stěně, takže první vrstvy nepotřebují podpěry a hrana přesto končí měkce. {{ui:edge.distance}} je výška, kterou pata zabírá, {{ui:edge.angle}} (15° až 75°) strmost zkosení u podložky. Hrany vyberete tlačítkem {{ui:edge.bottomEdges}}. Hrana u podložky zaoblená nástrojem {{ui:editor.tool.fillet}} naopak začíná vodorovně a převisá; okno pak řekne o kolik, jakmile je to víc, než se vytiskne bez podpěr.
 - {{ui:edge.onlyVisibleEdges}} skryje hrany za tělesem. Ve výchozím stavu prosvítají všechny, což může být u složitého dílu nepřehledné. Po zapnutí vybíráte pouze hrany obrácené k vám; pro ostatní otočte pohled. Chybová červená hrana se zobrazuje vždy.
 - {{ui:edge.tangentChains}} přidává po kliknutí i plynule navazující hrany, například celý obvod plochy se zaoblenými rohy. Volba ovlivňuje jen výběr kliknutím. CAD jádro vždy pokračuje v úpravě podél tečně navazujících hran. Okno uvádí, kolik dalších hran se tím upraví.
@@ -253,6 +254,8 @@ Každou plochu tělesa lze posunout o stejnou vzdálenost ven nebo dovnitř. To 
 3. {{ui:offset.edges}} rozhodují o vnějších rozích: zaoblené drží odsazený povrch kulatý, ostré nechá plochy pokračovat, dokud se nepotkají.
 4. Zaškrtni {{ui:offset.copy}}, aby díl zůstal, jak je, a zvětšené těleso vzniklo jako kopie, která už je dírou. Seskup tuto díru s protikusem a vyřízne přesně vůli, kterou jsi zvolil.
 5. Klikni na {{ui:offset.apply}}.
+
+Se zaškrtnutou volbou {{ui:offset.copy}} lze přepnout na {{ui:offset.copyAsSolid}}: originál se změní na díru a odsazená kopie se přidá jako plné těleso v barvě originálu. To se hodí, když nejdřív navrhnete samotnou díru — třeba tvar kalkulačky nebo nástroje — a chcete kolem ní v jednom kroku obal (funguje při zvětšení i zmenšení); obě tělesa zůstanou samostatná a pak je vyříznete nebo seskupíte.
 
 Označ několik těles a nástroj posune každé zvlášť o stejnou vzdálenost a se stejným nastavením; každý výsledek zůstane samostatným tělesem. Hodí se to pro mnoho malých otvorů, které mají všechny dostat stejnou vůli. Nejde-li některé posunout, nezmění se žádné a okno ho pojmenuje.
 
