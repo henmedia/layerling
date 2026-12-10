@@ -332,3 +332,14 @@ describe("the wall round an angular channel (Antigravity, round 1 of #2574)", ()
     expect(result.thin).toBe(true);
   });
 });
+
+describe("a channel outside the body (Antigravity, round 2 of #2574)", () => {
+  it("is thin even when the wall asked for is smaller than the grid's step", () => {
+    const plate = boxTriangles(0, 0, 0, 5, 10, 120);
+    for (const minWall of [0.4, 0.5, 1.5]) {
+      const result = findCableChannel(plate, { point: [-2.5, 5, 0], normal: [-1, 0, 0] }, { point: [2.5, 5, 0], normal: [1, 0, 0] }, { diameter: 1, width: 20, shape: "slot", upright: true, minWall });
+      expect(result.ok, String(minWall)).toBe(true);
+      if (result.ok) expect(result.thin, String(minWall)).toBe(true);
+    }
+  });
+});

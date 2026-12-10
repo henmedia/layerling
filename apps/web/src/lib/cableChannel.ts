@@ -639,6 +639,8 @@ function wallRoundOutline(grid: CableGrid, centre: Vec3, u: Vec3, v: Vec3, profi
   const planar = (coefficients: [number, number]): Vec3 => unit(add(mul(u, coefficients[0]), mul(v, coefficients[1])));
   const step = grid.step * 0.5, reach = 25;
   const rayWall = (from: Vec3, direction: Vec3) => {
+    // An outline point already outside the hull has no wall at all.
+    if (!insideAt(grid, from)) return 0;
     let travelled = 0;
     while (travelled < reach && insideAt(grid, add(from, mul(direction, travelled + step)))) travelled += step;
     return travelled + step / 2;
@@ -734,7 +736,7 @@ function buildChain(grid: CableGrid, entry: CableEnd, exit: CableEnd, options: C
     length: Math.max(0, length - 2 * outside),
     // The smallest bend is a rule of thumb (about five times the diameter): a bend a few per cent tighter still takes the cable.
     tight: minBend < options.minBend * 0.95 - 1e-9,
-    thin: minWall < options.minWall - Math.max(0.05, grid.step * 0.25),
+    thin: minWall <= 0 || minWall < options.minWall - Math.max(0.05, grid.step * 0.25),
     start,
     axes: { x: tangent0, y: yAxis, z: zAxis },
     holes: grid.holes ?? 0,
