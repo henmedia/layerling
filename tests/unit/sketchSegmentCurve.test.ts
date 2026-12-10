@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { curveSketchSegment, isSegmentCurved, straightenSketchSegment } from "@/lib/sketchSegmentCurve";
+import { curveSketchSegment, flipSketchSegmentCurve, isSegmentCurved, straightenSketchSegment } from "@/lib/sketchSegmentCurve";
 import type { SketchProfile } from "@/types/layerling";
 
 function rectangle(): SketchProfile {
@@ -125,5 +125,43 @@ describe("curving a side that cuts a corner off (Discussion #1782)", () => {
   it("still bows a side of a rectangle outwards", () => {
     const curved = curveSketchSegment(rectangle(), "s0")!;
     expect(curved.points.find((p) => p.id === "a")!.handleOut!.z).toBeLessThan(0);
+  });
+});
+
+describe("flipping the bow of a curved side (Discussion #2566)", () => {
+  it("lays the bow on the other side of the line between the ends and back again", () => {
+    const curved = curveSketchSegment(rectangle(), "s0")!;
+    const flipped = flipSketchSegmentCurve(curved, "s0")!;
+    const a = flipped.points.find((p) => p.id === "a")!;
+    const b = flipped.points.find((p) => p.id === "b")!;
+    // The top side ran up (z < 0); now it bows down into the rectangle, by the same amount, with the same reach along the side.
+    expect(a.handleOut!.z).toBeCloseTo(10, 9);
+    expect(b.handleIn!.z).toBeCloseTo(10, 9);
+    expect(a.handleOut!.x).toBeCloseTo(40 / 3, 9);
+    expect(b.handleIn!.x).toBeCloseTo(40 - 40 / 3, 9);
+    const back = flipSketchSegmentCurve(flipped, "s0")!;
+    expect(back.points.find((p) => p.id === "a")!.handleOut!.z).toBeCloseTo(-10, 9);
+    expect(back.points.find((p) => p.id === "b")!.handleIn!.z).toBeCloseTo(-10, 9);
+    // The input is untouched.
+    expect(curved.points.find((p) => p.id === "a")!.handleOut!.z).toBeCloseTo(-10, 9);
+  });
+
+  it("mirrors across a slanted chord, keeping each handle's distance from the chord", () => {
+    const open: SketchProfile = { points: [{ id: "a", x: 0, z: 0 }, { id: "b", x: 30, z: 40 }], segments: [{ id: "s", kind: "line", startId: "a", endId: "b" }] };
+    const curved = curveSketchSegment(open, "s")!;
+    const flipped = flipSketchSegmentCurve(curved, "s")!;
+    const side = (p: { x: number; z: number }) => (p.x * 40 - p.z * 30) / 50;
+    const before = curved.points.find((p) => p.id === "a")!.handleOut!;
+    const after = flipped.points.find((p) => p.id === "a")!.handleOut!;
+    expect(side(after)).toBeCloseTo(-side(before), 9);
+    expect(Math.hypot(after.x, after.z)).toBeCloseTo(Math.hypot(before.x, before.z), 9);
+  });
+
+  it("makes a smooth end point a split corner, and does nothing on a straight side", () => {
+    const curved = curveSketchSegment(rectangle(), "s0")!;
+    curved.points.find((p) => p.id === "a")!.mode = "smooth";
+    curved.points.find((p) => p.id === "a")!.handleIn = { x: -5, z: 3 };
+    expect(flipSketchSegmentCurve(curved, "s0")!.points.find((p) => p.id === "a")!.mode).toBe("split");
+    expect(flipSketchSegmentCurve(rectangle(), "s0")).toBeNull();
   });
 });

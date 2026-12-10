@@ -78,6 +78,39 @@ export function curveSketchSegment(profile: SketchProfile, segmentId: string, bu
   return next;
 }
 
+/**
+ * Lays a curved side's bow on the other side of the line between its ends (Discussion #2566): both handles are
+ * mirrored across that line, so the shape stays the same, turned over. A smooth end point whose other handle
+ * stays where it is becomes a split corner, as when a curve is first laid. Null when the side is not curved.
+ */
+export function flipSketchSegmentCurve(profile: SketchProfile, segmentId: string): SketchProfile | null {
+  const next = cloneSketchProfile(profile);
+  const segment = next.segments.find((entry) => entry.id === segmentId);
+  if (!segment || !isSegmentCurved(next, segment)) return null;
+  const start = next.points.find((point) => point.id === segment.startId);
+  const end = next.points.find((point) => point.id === segment.endId);
+  if (!start?.handleOut || !end?.handleIn || start.id === end.id) return null;
+  const dx = end.x - start.x;
+  const dz = end.z - start.z;
+  const length = Math.hypot(dx, dz);
+  if (length < 1e-6) return null;
+  const ux = dx / length;
+  const uz = dz / length;
+  const mirror = (handle: { x: number; z: number }) => {
+    const vx = handle.x - start.x;
+    const vz = handle.z - start.z;
+    const along = vx * ux + vz * uz;
+    return { x: start.x + 2 * along * ux - vx, z: start.z + 2 * along * uz - vz };
+  };
+  start.handleOut = mirror(start.handleOut);
+  end.handleIn = mirror(end.handleIn);
+  // A smooth point keeps its two handles in one line; the one that was turned over no longer lies in it.
+  for (const point of [start, end]) {
+    if (point.mode === "smooth" && point.handleIn && point.handleOut) point.mode = "split";
+  }
+  return next;
+}
+
 /** Makes a curved side straight again; a handle another curve still needs stays. */
 export function straightenSketchSegment(profile: SketchProfile, segmentId: string): SketchProfile | null {
   const next = cloneSketchProfile(profile);

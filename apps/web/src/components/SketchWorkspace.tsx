@@ -5,7 +5,7 @@ import { pressedDigit, pressedKey } from "@/lib/keyPressed";
 import { previewLabelSpot } from "@/lib/sketchPreviewLabel";
 import { canPlaceKeyboardCursor, drawingOriginForKeyboard, stepDrawingCursor } from "@/lib/sketchKeyboardDraw";
 import { pointCoordinateLabel, pointCoordinateLabelSpot, pointDragStarted } from "@/lib/sketchPointHover";
-import { AlignCenterHorizontal, AlignCenterVertical, AlignEndHorizontal, AlignEndVertical, AlignStartHorizontal, AlignStartVertical, Check, ChevronUp, CornerDownRight, Crop, Crosshair, Eye, EyeOff, FlipHorizontal2, FlipVertical2, Home, Layers, Link, Link2Off, LockKeyhole, LockKeyholeOpen, Magnet, Minus, Plus, Ruler, RulerDimensionLine, Scissors, Slash, Spline, Split, Trash2, WandSparkles, Waves, X } from "lucide-react";
+import { AlignCenterHorizontal, AlignCenterVertical, AlignEndHorizontal, AlignEndVertical, AlignStartHorizontal, AlignStartVertical, ArrowUpDown, Check, ChevronUp, CornerDownRight, Crop, Crosshair, Eye, EyeOff, FlipHorizontal2, FlipVertical2, Home, Layers, Link, Link2Off, LockKeyhole, LockKeyholeOpen, Magnet, Minus, Plus, Ruler, RulerDimensionLine, Scissors, Slash, Spline, Split, Trash2, WandSparkles, Waves, X } from "lucide-react";
 import { bezierClickPreviewPath, displayedHandle, handleAtOffset, handleOffset, isDegenerateHandle } from "@/lib/sketchBezierHandles";
 import { curveStretches } from "@/lib/sketchCurveThroughPoints";
 import { markEscapeHandled } from "@/lib/escapeHandled";
@@ -167,6 +167,8 @@ type SketchWorkspaceProps = {
   onRelateLine?: (segmentId: string, referenceId: string, relation: SketchLineRelation) => void;
   onStraightenSegments?: (ids: string[]) => void;
   onStraightenSegment?: (id: string) => void;
+  /** Lays a curved side's bow on the other side of the line between its ends (Discussion #2566). */
+  onFlipSegment?: (id: string) => void;
   /** Makes a line a construction line (#229), or a normal line again. */
   onSetSegmentConstruction?: (id: string, construction: boolean) => void;
   onApplyFillet?: (ids: string[], radius: number) => void;
@@ -903,6 +905,7 @@ export function SketchWorkspace({
   onMirror,
   onRelateLine,
   onStraightenSegment,
+  onFlipSegment,
   onStraightenSegments,
   onSetSegmentConstruction,
   onApplyFillet,
@@ -4441,6 +4444,9 @@ export function SketchWorkspace({
         <div className="sketch-point-actions" aria-label={t("sketch.segmentActions")}>
           <button type="button" title={`${t("sketch.curveLineHint")} (2)`} aria-keyshortcuts="2" disabled={selectedSegmentCurved} onClick={() => onCurveSegment(selectedSegment.id)}><Spline /><span>{t("sketch.curveLine")}</span></button>
           <button type="button" title={`${t("sketch.straightenLineHint")} (1)`} aria-keyshortcuts="1" disabled={!selectedSegmentCurved && (selectedSegment.kind ?? "line") === "line"} onClick={() => onStraightenSegment(selectedSegment.id)}><Minus /><span>{t("sketch.straightenLine")}</span></button>
+          {onFlipSegment && selectedSegmentCurved ? (
+            <button type="button" title={t("sketch.flipCurveHint")} onClick={() => onFlipSegment(selectedSegment.id)}><ArrowUpDown /><span>{t("sketch.flipCurve")}</span></button>
+          ) : null}
           {onSetSegmentConstruction ? (
             <button
               type="button"

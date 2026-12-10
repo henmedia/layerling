@@ -113,7 +113,7 @@ import { cloneSketchProfile, orderedSketchPaths, sketchWithPointMode, sketchWith
 import { curveThroughPoints } from "@/lib/sketchCurveThroughPoints";
 import { addFreehandStroke, FREEHAND_CLOSE_PX, FREEHAND_TOLERANCE_PX, freehandStroke } from "@/lib/sketchFreehand";
 import { changesLockedOutline, setSketchPointsLocked, sketchLockState, withoutDanglingSegments } from "@/lib/sketchLock";
-import { curveSketchSegment, isSegmentCurved, straightenSketchSegment } from "@/lib/sketchSegmentCurve";
+import { curveSketchSegment, flipSketchSegmentCurve, isSegmentCurved, straightenSketchSegment } from "@/lib/sketchSegmentCurve";
 import { clickedHandles, withBezierHandles, withBezierStartHandle } from "@/lib/sketchBezierHandles";
 import { sketchProfileWithoutPoint } from "@/lib/sketchPointRemoval";
 import { toolSwitchKeepsChain } from "@/lib/sketchPointerControls";
@@ -7725,6 +7725,12 @@ export function LayerlingEditor({
       }
     }
     if (count > 0) commitSketchProfile(next, count === 1 ? t("status.sketchLineStraightened") : t("status.sketchLinesStraightened", { count }));
+  }, [commitSketchProfile, sketchProfile]);
+
+  /** Lays a curved line's bow on the other side (Discussion #2566). */
+  const flipSketchSegmentCurveAction = useCallback((id: string) => {
+    const next = flipSketchSegmentCurve(sketchProfile, id);
+    if (next) commitSketchProfile(next, t("status.sketchCurveFlipped"));
   }, [commitSketchProfile, sketchProfile]);
 
   const straightenSketchSegmentAction = useCallback((id: string) => {
@@ -26760,6 +26766,7 @@ export function LayerlingEditor({
             onRelateLine={relateSketchLineAction}
             onStraightenSegments={straightenSketchSegmentsAction}
             onStraightenSegment={straightenSketchSegmentAction}
+            onFlipSegment={flipSketchSegmentCurveAction}
             onSetSegmentConstruction={setSketchSegmentConstruction}
             onApplyFillet={applySketchFilletHandler}
             onApplyChamfer={applySketchChamferHandler}
