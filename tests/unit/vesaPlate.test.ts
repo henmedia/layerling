@@ -318,5 +318,9 @@ describe("VESA plate: the two cards of 1.198.0 became one", () => {
     const { mergedLibraryId } = await import("@/lib/favoriteTools");
     expect(mergedLibraryId("vesaPlate100")).toBe("vesaPlate75");
     expect(mergedLibraryId("box")).toBe("box");
+    // Keys of Object.prototype in a stored or imported list stay what they are.
+    expect(mergedLibraryId("toString")).toBe("toString");
+    expect(mergedLibraryId("shape-hasOwnProperty")).toBe("shape-hasOwnProperty");
+    expect(normalizeFavoriteIds(["hasOwnProperty"])).toEqual(["hasOwnProperty"]);
   });
 });

@@ -35,7 +35,7 @@ export const MERGED_LIBRARY_IDS: Record<string, string> = { vesaPlate100: "vesaP
 
 export function mergedLibraryId(id: string) {
   const bare = id.startsWith("shape-") ? id.slice(6) : id;
-  const merged = MERGED_LIBRARY_IDS[bare];
+  const merged = Object.prototype.hasOwnProperty.call(MERGED_LIBRARY_IDS, bare) ? MERGED_LIBRARY_IDS[bare] : undefined;
   return merged ? (id.startsWith("shape-") ? `shape-${merged}` : merged) : id;
 }
 
