@@ -48,6 +48,25 @@ export function composedShapeRotation(outer: ShapeRotation, inner: ShapeRotation
   return rotationPatchFromQuaternion(quaternionForShape(outer).multiply(quaternionForShape(inner)));
 }
 
+/**
+ * The angle a typed turn at a rotation arrow starts from (#2579). A typed value is the body's angle about that axis only
+ * while the other two angles are 0, because then the arrow's axis is the field's own; a body already turned about another
+ * axis is turned by what is typed, so the field starts at 0.
+ */
+export function typedTurnBase(shape: ShapeRotation, axis: "x" | "y" | "z") {
+  const x = shape.rotationX ?? 0;
+  const y = shape.rotation;
+  const z = shape.rotationZ ?? 0;
+  if (axis === "x") return y === 0 && z === 0 ? x : 0;
+  if (axis === "z") return x === 0 && y === 0 ? z : 0;
+  return x === 0 && z === 0 ? y : 0;
+}
+
+/** The turn in degrees a typed value makes from that base: an unedited field (shown to one decimal) turns nothing. */
+export function typedTurnChange(value: number, base: number) {
+  return value === Number(base.toFixed(1)) ? 0 : value - base;
+}
+
 export function quaternionForShape(shape: ShapeRotation) {
   return new THREE.Quaternion().setFromEuler(
     new THREE.Euler(
