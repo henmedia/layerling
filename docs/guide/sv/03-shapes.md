@@ -197,6 +197,8 @@ För en gravyr slår du på {{ui:inspector.wrapInward}}: tjockleken går då in 
 
 Ska formen gå precis ett varv runt, som en ring eller ett band? Slå på {{ui:inspector.wrapFullCircle}}: då tar layerling diametern från formens längd, och båda ändarna blir en sluten ring. En diameter som skrivs in för hand skulle lämna en hårfin springa där.
 
+Så länge kortet är öppet visar en genomskinlig blå cylinder diametern och var formen kommer att stå, bakom formen. Den följer skjutreglaget och brytarna. Den är bara en hjälp för ögat och aldrig en del av modellen.
+
 En form som redan är svept är ett nät av det svepta och kan inte svepas igen: ångra svepningen eller svep det platta originalet en gång till med en annan diameter.
 
 Resultatet är ett nät som en importerad modell. Formens egna inställningar är därmed borta, så ställ in allt först och svep sist. Ångra lägger formen platt igen; för en annan diameter ångrar du först och sveper igen. Den kan inte gå längre än ett varv runt cylindern; då anger layerling den minsta diameter som får plats.

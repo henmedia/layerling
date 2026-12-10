@@ -197,6 +197,8 @@ Za gravuro vklopi {{ui:inspector.wrapInward}}: potem gre debelina v steno. Oblik
 
 Naj gre oblika natanko enkrat okoli, kot obroč ali trak? Vklopi {{ui:inspector.wrapFullCircle}}: layerling tedaj vzame premer iz dolžine oblike, oba konca pa se združita v en zaprt obroč. Ročno vpisan premer bi tam pustil las tanko režo.
 
+Dokler je kartica odprta, prosojen modri valj kaže premer in mesto, kjer bo stala oblika, za obliko. Sledi drsniku in stikalom. Je le pomoč za oko in nikoli ni del modela.
+
 Oblika, ki je že ovita, je mreža ovitega predmeta in je ni mogoče ovijati znova: razveljavi ovijanje ali pa ponovno ovij ravno izvirnik z drugim premerom.
 
 Rezultat je mreža kot uvožen model. Lastne nastavitve oblike s tem izginejo, zato najprej vse nastavi in ovij na koncu. Z Razveljavi je oblika spet ravna; za drug premer najprej nazaj in nato znova ovij. Daljše od enega kroga okoli valja ne gre, tedaj layerling navede najmanjši premer, ki ustreza.

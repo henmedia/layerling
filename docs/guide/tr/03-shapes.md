@@ -197,6 +197,8 @@ Oyma işlemi için {{ui:inspector.wrapInward}} seçeneğini açın: kalınlık b
 
 Şeklin bir halka veya bant gibi tam bir tur dönmesini mi istiyorsunuz? {{ui:inspector.wrapFullCircle}} seçeneğini açın: layerling bu durumda çapı şeklin uzunluğundan alır ve iki uç tek bir kapalı halka halinde birleşir. Elle yazılan bir çap orada ince bir yarık bırakabilir.
 
+Kart açıkken, saydam mavi bir silindir çapı ve şeklin duracağı yeri, şeklin arkasında gösterir. Kaydırıcıyı ve anahtarları izler. Yalnızca göz için bir yardımdır ve hiçbir zaman modelin parçası olmaz.
+
 Zaten sarılmış olan bir şekil, sarılmış halin bir örgüsüdür ve yeniden sarılamaz: sarmayı geri alın ya da düz haldeki orijinali başka bir çapla yeniden sarın.
 
 Sonuç, içe aktarılmış bir model gibi bir örgüdür. Bununla birlikte şeklin kendi ayarları kaybolur; bu nedenle önce her şeyi ayarlayın ve sarmayı en son yapın. Geri Al şekli yeniden düz yatırır; başka bir çap için önce geri alın, sonra yeniden sarın. Şekil silindirin etrafında bir turdan fazla dolanamaz; böyle bir durumda layerling sığabilecek en küçük çapı belirtir.

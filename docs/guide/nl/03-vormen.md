@@ -193,6 +193,8 @@ Voor een gravure zet je {{ui:inspector.wrapInward}} aan: de dikte gaat dan de wa
 
 Moet de vorm precies één keer rondgaan, als ring of band? Zet {{ui:inspector.wrapFullCircle}} aan: layerling neemt dan de diameter uit de lengte van de vorm, en beide uiteinden worden één gesloten ring. Een met de hand ingevulde diameter zou daar een haarfijne spleet laten.
 
+Zolang de kaart openstaat, laat een doorzichtige blauwe cilinder de diameter zien en waar de vorm komt te staan, achter de vorm. Hij volgt de schuifregelaar en de schakelaars. Hij is alleen een hulp voor het oog en nooit deel van het model.
+
 Een vorm die al gewikkeld is, is een net van het gewikkelde en laat zich niet nog eens wikkelen: maak het wikkelen ongedaan of wikkel het platte origineel nog eens met een andere diameter.
 
 Het resultaat is een mesh, net als een geïmporteerd model. De eigen instellingen van de vorm zijn daarmee weg, dus stel eerst alles in en wikkel als laatste. Ongedaan maken legt de vorm weer plat; voor een andere diameter maak je eerst ongedaan en wikkel je opnieuw. Verder dan één keer rond de cilinder gaat het niet; dan noemt layerling de kleinste diameter die past.

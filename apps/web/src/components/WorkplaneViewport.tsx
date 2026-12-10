@@ -152,6 +152,7 @@ import { endGridfinityDividerDrag, GridfinityDividersOverlay, syncGridfinityDivi
 import { ClearanceMarkOverlay, clearanceFocusBox, syncClearanceMarkOverlay, type ClearanceMark, type ClearanceMarkOverlayState } from "./workplane/ClearanceMarkOverlay";
 import { clipThinWallOverlay, syncThinWallOverlay, type PrintCheckView } from "./workplane/ThinWallOverlay";
 import { restoreLayerViewCamera, saveLayerViewCamera, syncLayerViewOverlay, type LayerView } from "./workplane/LayerViewOverlay";
+import { syncCylinderWrapPreviewOverlay, type CylinderWrapPreview } from "./workplane/CylinderWrapPreviewOverlay";
 import { moldHandleDirection, pickMoldHandle, pickMoldOpening, syncMoldPreviewOverlay, type MoldOpeningPick, type MoldPreview } from "./workplane/MoldPreviewOverlay";
 import { lidPreviewBounds, syncLidPreviewOverlay, syncStretchPreviewOverlay, type LidPreviewPart } from "./workplane/LidPreviewOverlay";
 import { EMPTY_PROTRACTOR, pickProtractorFace, protractorFaceFromWorld, protractorReading, protractorStraightView, ProtractorOverlay, syncProtractorOverlay, type ProtractorKind, type ProtractorModel, type ProtractorOverlayState } from "./workplane/viewportProtractor";
@@ -2151,6 +2152,8 @@ export function WorkplaneViewport({
   onSectionContours,
   onSectionBodies,
 }: WorkplaneViewportProps) {
+  // The cylinder the wrap card shows while it is open (Discussion #2580).
+  const [cylinderWrapPreview, setCylinderWrapPreview] = useState<CylinderWrapPreview | null>(null);
   const [snapOpen, setSnapOpen] = useState(false);
   // The snap menu a short middle click opens at the pointer (Discussion #1439).
   const [snapMenuAt, setSnapMenuAt] = useState<{ x: number; y: number } | null>(null);
@@ -4575,6 +4578,7 @@ export function WorkplaneViewport({
       // which React runs after this one: by then threeRef was empty and they did nothing.
       syncThinWallOverlay(state, null);
       syncMoldPreviewOverlay(state, null);
+      syncCylinderWrapPreviewOverlay(state, null);
       syncLidPreviewOverlay(state, null);
       syncStretchPreviewOverlay(state, null);
       disposeCutPreviewResources(state.renderer);
@@ -7174,6 +7178,11 @@ export function WorkplaneViewport({
     const state = threeRef.current;
     if (state) syncMoldPreviewOverlay(state, moldPreview);
   }, [moldPreview]);
+  // The wrap card's cylinder while the card is open.
+  useEffect(() => {
+    const state = threeRef.current;
+    if (state) syncCylinderWrapPreviewOverlay(state, cylinderWrapPreview);
+  }, [cylinderWrapPreview]);
   // The lid tool's live preview while its panel is open.
   useEffect(() => {
     const state = threeRef.current;
@@ -11681,6 +11690,7 @@ export function WorkplaneViewport({
           onAlignFrameToFace={onAlignFrameToFace}
           alignFrameActive={alignFrameActive}
           onWrapAroundCylinder={onWrapAroundCylinder}
+          onWrapPreview={setCylinderWrapPreview}
           onSurfaceTexture={onSurfaceTexture}
           onRemoveSurfaceTexture={onRemoveSurfaceTexture}
           surfaceTextureOpen={surfaceTextureOpen}

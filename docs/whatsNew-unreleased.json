@@ -68,5 +68,22 @@
       "en": "The cable channel now lets you choose its cross-section: Round, Square or a flat Slot with its own thickness and width, for a ribbon cable, a strap, a cord or a medal ribbon. The slot lies flat at the entry, and \"Stand the slot upright\" turns it on its edge. With \"Exit at the entry's height\" the exit is moved up or down its face to the entry's height, so a channel through a wall comes out level. Angular cross-sections also fit through thin parts. For this the bent tube has a rectangle profile, as an exact CAD body.",
       "da": "Kabelkanalen lader dig nu vælge dens tværsnit: \"Rund\", \"Firkantet\" eller en flad \"Slids\" med sin egen tykkelse og bredde, til et fladkabel, et bånd, en snor eller et medaljebånd. Slidsen ligger fladt ved indgangen, og \"Slids på højkant\" vender den på kanten. Med \"Udgang i indgangens højde\" flyttes udgangen op eller ned ad sin flade til indgangens højde, så en kanal gennem en væg kommer ud vandret. Vinklede tværsnit passer også gennem tynde dele. Til det har det bøjede rør fået en rektangulær profil som en eksakt CAD-form."
     }
+  },
+  {
+    "topic": {
+      "en": "Shapes",
+      "de": "Formen"
+    },
+    "title": {
+      "en": "Wrap around a cylinder now shows the cylinder",
+      "de": "Um einen Zylinder wickeln zeigt jetzt den Zylinder"
+    },
+    "body": {
+      "en": "While the Wrap around a cylinder card is open, a see-through blue cylinder stands behind the shape with the diameter you set, exactly where the wrapped shape will stand. It follows the diameter, Full circle and Inward, so you no longer have to guess how big the cylinder is or where the result will land. It is only a help for the eye and is never part of the model.",
+      "de": "Solange die Karte „Um einen Zylinder wickeln“ offen ist, steht hinter der Form ein durchsichtiger blauer Zylinder mit dem eingestellten Durchmesser, genau dort, wo die gewickelte Form stehen wird. Er folgt dem Durchmesser, „Ganz herum“ und „Nach innen“, man muss also nicht mehr raten, wie groß der Zylinder ist und wo das Ergebnis landet. Er ist nur eine Hilfe fürs Auge und nie Teil des Modells."
+    },
+    "guide": {
+      "section": "wrapCylinder"
+    }
   }
 ]

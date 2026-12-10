@@ -197,6 +197,8 @@ Para uma gravação, ativa {{ui:inspector.wrapInward}}: a espessura entra então
 
 A forma deve dar exatamente uma volta completa, como um anel ou uma faixa? Ativa {{ui:inspector.wrapFullCircle}}: o layerling calcula então o diâmetro a partir do comprimento da forma e ambas as extremidades unem-se num anel fechado. Um diâmetro escrito à mão deixaria aí uma fenda milimétrica.
 
+Enquanto o cartão está aberto, um cilindro azul transparente mostra o diâmetro e onde a forma ficará, atrás dela. Acompanha o cursor e os interruptores. É apenas uma ajuda visual e nunca faz parte do modelo.
+
 Uma forma que já esteja envolvida é uma malha do objeto envolvido e não pode ser envolvida novamente: anula o envolvimento ou volta a envolver o original plano com outro diâmetro.
 
 O resultado é uma malha como a de um modelo importado. Com isso, as definições próprias da forma desaparecem, pelo que deves configurar tudo primeiro e envolver por último. Anular volta a deixar a forma plana; para outro diâmetro, anula primeiro e volta a envolver. Não pode dar mais do que uma volta ao cilindro; nesse caso, o layerling indica o menor diâmetro compatível.

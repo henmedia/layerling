@@ -197,6 +197,8 @@ Kaiverrusta varten kytke päälle asetus {{ui:inspector.wrapInward}}: paksuus ku
 
 Pitäisikö muodon kiertää täsmälleen kerran ympäri, renkaana tai nauhana? Kytke {{ui:inspector.wrapFullCircle}} päälle: layerling ottaa silloin halkaisijan muodon pituudesta, ja molemmat päät yhdistyvät yhdeksi suljetuksi renkaaksi. Käsin syötetty halkaisija jättäisi siihen hiuksenohuen raon.
 
+Kun kortti on auki, läpinäkyvä sininen sylinteri näyttää halkaisijan ja paikan, johon muoto tulee, muodon takana. Se seuraa liukusäädintä ja kytkimiä. Se on vain silmän apu eikä koskaan osa mallia.
+
 Jo kierretty muoto on kierretyn kappaleen kolmioverkko eikä sitä voi kiertää uudelleen: kumoa kiertäminen tai kierrä litteä alkuperäinen muoto vielä kerran toisella halkaisijalla.
 
 Lopputulos on kolmioverkko kuten tuotu malli. Muodon omat asetukset katoavat samalla, joten säädä kaikki ensin ja kierrä vasta viimeisenä. Kumoaminen laskee muodon jälleen litteäksi; toista halkaisijaa varten kumoa ensin ja kierrä uudelleen. Muoto ei voi kiertää sylinteriä enempää kuin kerran ympäri; silloin layerling ilmoittaa pienimmän sopivan halkaisijan.

@@ -197,6 +197,8 @@ Untuk ukiran, hidupkan {{ui:inspector.wrapInward}}: ketebalan kemudian masuk ke 
 
 Perlu bentuk itu mengelilingi tepat sekali, seperti cincin atau jalur? Hidupkan {{ui:inspector.wrapFullCircle}}: layerling kemudian mengambil diameter daripada panjang bentuk, dan kedua-dua hujung bersambung menjadi satu cincin tertutup. Diameter yang ditaip secara manual akan meninggalkan celah halus di situ.
 
+Selagi kad dibuka, sebuah silinder biru lut sinar menunjukkan diameter dan tempat bentuk itu akan berdiri, di belakang bentuk. Ia mengikut gelangsar dan suis. Ia hanyalah bantuan mata dan tidak pernah menjadi sebahagian daripada model.
+
 Bentuk yang telah dibalut ialah jejaring bagi objek yang dibalut dan tidak boleh dibalut lagi: buat asal pembalutan, atau balut semula bentuk asal yang rata dengan diameter lain.
 
 Hasilnya ialah jejaring seperti model yang diimport. Tetapan bentuk itu sendiri hilang bersama proses tersebut, jadi tetapkan segala-galanya dahulu dan balut paling akhir. Buat asal membaringkan bentuk itu rata semula; untuk diameter lain, buat asal dahulu dan balut semula. Ia tidak boleh melebihi sekali mengelilingi silinder; jika melebihi, layerling akan menyatakan diameter terkecil yang muat.

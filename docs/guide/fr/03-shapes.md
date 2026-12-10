@@ -197,6 +197,8 @@ Pour une gravure, activez {{ui:inspector.wrapInward}} : l'épaisseur va alors da
 
 La forme doit faire exactement un tour, comme un anneau ou un bandeau ? Active {{ui:inspector.wrapFullCircle}} : layerling prend alors le diamètre dans la longueur de la forme, et les deux bouts se rejoignent en un anneau fermé. Un diamètre saisi à la main y laisserait une fente fine comme un cheveu.
 
+Tant que la carte est ouverte, un cylindre bleu transparent montre le diamètre et l'endroit où la forme se placera, derrière elle. Il suit le curseur et les interrupteurs. Ce n'est qu'une aide visuelle et il ne fait jamais partie du modèle.
+
 Une forme déjà enroulée est un maillage de la pièce enroulée et ne peut pas être enroulée une deuxième fois : annulez l'enroulement, ou enroulez à nouveau l'original plat avec un autre diamètre.
 
 Le résultat est un maillage semblable à un modèle importé. Les réglages propres à la forme disparaissent alors : réglez d'abord tout et enroulez en dernier. Annuler remet la forme à plat ; pour un autre diamètre, annulez d'abord et enroulez à nouveau. Cela ne peut pas aller au-delà d'un tour du cylindre ; layerling indique alors le plus petit diamètre qui convient.

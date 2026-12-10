@@ -192,6 +192,7 @@ import {
 } from "@/lib/bentTubeGeometry";
 import { alignBounds } from "@/lib/alignSize";
 import { fullCircleWrapDiameter } from "@/lib/cylinderWrap";
+import type { CylinderWrapPreview } from "@/components/workplane/CylinderWrapPreviewOverlay";
 import { currentLengthUnitLabel, displayStepFromMillimeters, formatFractionalInches, formatLengthMm, showsInchFractions, displayToMillimeters, formatMeasurementNumber, lengthDisplayUnit, measurementOptionLabel, millimetersToDisplay, parseMeasurementInput, resolveMeasurementInput } from "@/lib/measurementUnits";
 import { getLanguage, numberLocale, t, type MessageKey } from "@/lib/i18n";
 import { localizedError } from "@/lib/userErrors";
@@ -7130,6 +7131,7 @@ export function ShapeInspector({
   onAlignFrameToFace,
   alignFrameActive = false,
   onWrapAroundCylinder,
+  onWrapPreview,
   onSurfaceTexture,
   onRemoveSurfaceTexture,
   surfaceTextureOpen,
@@ -7204,6 +7206,8 @@ export function ShapeInspector({
   alignFrameActive?: boolean;
   /** Wraps this body around a cylinder of the given diameter (#106). */
   onWrapAroundCylinder?: (diameter: number, inward: boolean, fullCircle: boolean) => void;
+  /** The cylinder the wrap card shows while it is open (Discussion #2580); null when it closes. */
+  onWrapPreview?: (preview: CylinderWrapPreview | null) => void;
   /** Lays a surface texture onto this body; resolves when it is on (or could not be made). */
   onSurfaceTexture?: (settings: SurfaceTextureSettings) => Promise<void> | void;
   onRemoveSurfaceTexture?: () => void;
@@ -8631,6 +8635,7 @@ export function ShapeInspector({
           workspace={workspace}
           disabled={frozen}
           onWrap={onWrapAroundCylinder}
+          onPreview={onWrapPreview}
           onInteractionActiveChange={onInteractionActiveChange}
         />
       ) : null}
@@ -10356,12 +10361,14 @@ function CylinderWrapCard({
   workspace,
   disabled,
   onWrap,
+  onPreview,
   onInteractionActiveChange,
 }: {
   shape: WorkplaneShape;
   workspace: WorkplaneWorkspaceSettings;
   disabled: boolean;
   onWrap: (diameter: number, inward: boolean, fullCircle: boolean) => void;
+  onPreview?: (preview: CylinderWrapPreview | null) => void;
   onInteractionActiveChange?: (active: boolean) => void;
 }) {
   const [open, setOpen] = useState(false);
@@ -10378,6 +10385,28 @@ function CylinderWrapCard({
   // people then type the diameter of their cup or tube.
   const [diameter, setDiameter] = useState(() => Math.max(10, Math.round(shapeWidth(shape) / Math.PI * 1.25)));
   const [inward, setInward] = useState(false);
+  // The cylinder the wrap would go round, shown while the card is open (Discussion #2580). Where the wrapped body will
+  // stand: its axis lies behind the body's middle by the wall's middle radius, the lower rim at the body's bottom, the
+  // height the body's depth (see cylinderWrappedShape).
+  const preview = useMemo<CylinderWrapPreview | null>(() => {
+    if (!open || !onPreview) return null;
+    const bounds = boundsForShapes([shape]);
+    if (!bounds) return null;
+    const used = fullCircle ? fullCircleWrapDiameter(bounds.maxX - bounds.minX) : diameter;
+    const thickness = bounds.maxY - bounds.minY;
+    const radius = used / 2;
+    return {
+      x: (bounds.minX + bounds.maxX) / 2,
+      z: (bounds.minZ + bounds.maxZ) / 2 - (radius + (inward ? -thickness / 2 : thickness / 2)),
+      bottom: bounds.minY,
+      height: bounds.maxZ - bounds.minZ,
+      radius,
+    };
+  }, [open, onPreview, shape, fullCircle, diameter, inward]);
+  useEffect(() => {
+    onPreview?.(preview);
+  }, [onPreview, preview]);
+  useEffect(() => () => onPreview?.(null), [onPreview]);
   return (
     <div className={`property-card ${open ? "" : "collapsed"}`}>
       <button

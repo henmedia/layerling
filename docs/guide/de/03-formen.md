@@ -198,6 +198,8 @@ Für eine Gravur schaltest du {{ui:inspector.wrapInward}} ein: Dann geht die Dic
 
 Soll die Form genau einmal herum gehen, als Ring oder Band? Schalte {{ui:inspector.wrapFullCircle}} ein: Dann nimmt layerling den Durchmesser aus der Länge der Form, und die beiden Enden werden zu einem geschlossenen Ring. Ein von Hand eingegebener Durchmesser ließe dort einen haarfeinen Spalt.
 
+Solange die Karte offen ist, zeigt ein durchsichtiger blauer Zylinder den Durchmesser und wo die Form stehen wird, hinter der Form. Er folgt dem Regler und den Schaltern. Er ist nur eine Hilfe fürs Auge und nie Teil des Modells.
+
 Eine Form, die schon gewickelt ist, ist ein Netz des Gewickelten und lässt sich nicht noch einmal wickeln: Nimm das Wickeln zurück oder wickle das flache Original noch einmal mit einem anderen Durchmesser.
 
 Das Ergebnis ist ein Netz wie ein importiertes Modell. Die eigenen Einstellungen der Form sind damit weg: Stelle also zuerst alles ein und wickle zuletzt. Mit Rückgängig liegt die Form wieder flach da; für einen anderen Durchmesser erst zurück und dann neu wickeln. Länger als einmal um den Zylinder geht nicht, dann nennt layerling den kleinsten Durchmesser, der passt.

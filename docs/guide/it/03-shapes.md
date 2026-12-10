@@ -193,6 +193,8 @@ Per un’incisione, attiva {{ui:inspector.wrapInward}}: lo spessore penetrerà n
 
 La forma deve fare esattamente un giro, come un anello o una fascia? Attiva {{ui:inspector.wrapFullCircle}}: layerling prende allora il diametro dalla lunghezza della forma, e le due estremità si uniscono in un anello chiuso. Un diametro scritto a mano lascerebbe lì una fessura sottile come un capello.
 
+Finché la scheda è aperta, un cilindro azzurro trasparente mostra il diametro e dove starà la forma, dietro di essa. Segue il cursore e gli interruttori. È solo un aiuto visivo e non fa mai parte del modello.
+
 Una forma già avvolta diventa una mesh e non può essere avvolta di nuovo. Annulla l’operazione oppure riparti dall’originale piatto e avvolgilo di nuovo con un diametro diverso.
 
 Il risultato è una mesh, come un modello importato. Le impostazioni proprie della forma così spariscono: imposta prima tutto e avvolgi per ultimo. Annullando, la forma torna piatta; per usare un altro diametro, annulla prima l’avvolgimento e applicalo di nuovo. La forma non può compiere più di un giro intorno al cilindro; se il diametro non lo consente, layerling indica il diametro minimo necessario.
