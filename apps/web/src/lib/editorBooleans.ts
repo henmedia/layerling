@@ -23,7 +23,7 @@ import { groupCanKeepParts, groupedContentScale, groupedPartSizeScale, scaleGrou
 import { applySplitConnectors, dovetailSizeOf, dropSplitSlivers, lipOutlines, planSplitConnectors, splitByPlaneClearOfFaces, splitConnectorRoom, unionSplitManifoldComponents, type SplitConnectorRoom } from "@/lib/manifoldSplit";
 import { cutMeshAlongPaint, paintedWorldMesh } from "@/lib/paintMesh";
 import { addConnectorTallies, filamentDowelLength, filamentDowels, NO_CONNECTORS, splitFramePoint, tongueOutlines, type SplitConnectorKind, type SplitConnectorOptions, type SplitConnectorTally, type SplitTongueOutline } from "@/lib/splitConnectors";
-import { shapeBedFootprint } from "@/lib/printBed";
+import { shapeBedFootprint, shapeVerticalExtent } from "@/lib/printBed";
 import { MAX_SPLIT_FIT_PIECES, SPLIT_FIT_AXES, splitFitCell, splitFitConnectorNeedsOneDirection, splitFitDirections, splitFitDividers, splitFitPieceAcross, splitFitPieceFits, splitFitPieceName, splitFitPieceSize, type SplitFitAxisPlan, type SplitFitBed, type SplitFitDivider, type SplitFitPlan } from "@/lib/splitFit";
 import { MAX_SPLIT_PIECES, splitAxisLabel, splitPlaneIntersectsPoints, splitShapeFromWorldPositions, type ModelSplitPlane } from "@/lib/modelSplit";
 import { starSettingsForSize } from "@/lib/starGeometry";
@@ -1911,6 +1911,43 @@ export function splitFitPlaneGroups(planes: readonly ModelSplitPlane[], clear: n
 }
 
 /** How far apart the rows of dowels of Split to fit stand, and from the pieces, in mm. */
+/**
+ * Lays the loose dowels a split made clear of every body (Discussion #2583). A cut stands its dowels beside the piece it
+ * cut, which is only free of other bodies when that piece is alone: split the three strips of an earlier split again
+ * and the dowels of the first strip stand inside the second, those of the second inside the third, hidden in them
+ * (they are lower than the plate). A dowel that overlaps another body in plan and in height moves, with its z kept, to
+ * a row right of everything, 3 mm apart. `replacements` is what the split made (the sources' ids to their parts, the
+ * dowels after the pieces, named `split.dowelsName`), `scene` the shapes before it.
+ */
+export function withLooseDowelsClear(replacements: Map<string, WorkplaneShape[]>, scene: readonly WorkplaneShape[]) {
+  const sourceName = new Map(scene.map((shape) => [shape.id, shape.name] as const));
+  const isDowel = (sourceId: string, part: WorkplaneShape) => part.name === t("split.dowelsName", { name: sourceName.get(sourceId) ?? "" });
+  const bodies: WorkplaneShape[] = scene.filter((shape) => !replacements.has(shape.id) && !shape.hidden);
+  const loose: WorkplaneShape[] = [];
+  replacements.forEach((parts, sourceId) => parts.forEach((part) => (isDowel(sourceId, part) ? loose : bodies).push(part)));
+  const touches = (a: WorkplaneShape, b: WorkplaneShape) => {
+    const fa = shapeBedFootprint(a);
+    const fb = shapeBedFootprint(b);
+    const ya = shapeVerticalExtent(a);
+    const yb = shapeVerticalExtent(b);
+    const eps = 1e-6;
+    return fa.minX < fb.maxX - eps && fb.minX < fa.maxX - eps && fa.minZ < fb.maxZ - eps && fb.minZ < fa.maxZ - eps && ya.minY < yb.maxY - eps && yb.minY < ya.maxY - eps;
+  };
+  const hidden = loose.filter((dowel) => bodies.some((body) => touches(dowel, body)));
+  if (!hidden.length) return replacements;
+  const clear = loose.filter((dowel) => !hidden.includes(dowel));
+  let cursor = Math.max(...[...bodies, ...clear].map((shape) => shapeBedFootprint(shape).maxX)) + 2 * DOWEL_ROW_GAP;
+  const moved = new Map<string, WorkplaneShape>();
+  hidden.forEach((dowel) => {
+    const footprint = shapeBedFootprint(dowel);
+    moved.set(dowel.id, { ...dowel, x: dowel.x + cursor - footprint.minX });
+    cursor += footprint.maxX - footprint.minX + DOWEL_ROW_GAP;
+  });
+  const result = new Map<string, WorkplaneShape[]>();
+  replacements.forEach((parts, sourceId) => result.set(sourceId, parts.map((part) => moved.get(part.id) ?? part)));
+  return result;
+}
+
 const DOWEL_ROW_GAP = 3;
 
 export function manifoldMeshToPositions(mesh: InstanceType<ManifoldToplevel["Mesh"]>) {
