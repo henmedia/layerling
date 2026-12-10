@@ -1916,13 +1916,14 @@ export function splitFitPlaneGroups(planes: readonly ModelSplitPlane[], clear: n
  * cut, which is only free of other bodies when that piece is alone: split the three strips of an earlier split again
  * and the dowels of the first strip stand inside the second, those of the second inside the third, hidden in them
  * (they are lower than the plate). A dowel that overlaps another body in plan and in height moves, with its z kept, to
- * a row right of everything, 3 mm apart. `replacements` is what the split made (the sources' ids to their parts, the
+ * a row right of everything, 3 mm apart; so does one that lies on another dowel of the same split. `replacements` is what the split made (the sources' ids to their parts, the
  * dowels after the pieces, named `split.dowelsName`), `scene` the shapes before it.
  */
 export function withLooseDowelsClear(replacements: Map<string, WorkplaneShape[]>, scene: readonly WorkplaneShape[]) {
   const sourceName = new Map(scene.map((shape) => [shape.id, shape.name] as const));
   const isDowel = (sourceId: string, part: WorkplaneShape) => part.name === t("split.dowelsName", { name: sourceName.get(sourceId) ?? "" });
-  const bodies: WorkplaneShape[] = scene.filter((shape) => !replacements.has(shape.id) && !shape.hidden);
+  // Reference images and rulers lie under or beside the work and are no obstacle.
+  const bodies: WorkplaneShape[] = scene.filter((shape) => !replacements.has(shape.id) && !shape.hidden && !isNonSolidShape(shape));
   const loose: WorkplaneShape[] = [];
   replacements.forEach((parts, sourceId) => parts.forEach((part) => (isDowel(sourceId, part) ? loose : bodies).push(part)));
   const touches = (a: WorkplaneShape, b: WorkplaneShape) => {
@@ -1933,9 +1934,11 @@ export function withLooseDowelsClear(replacements: Map<string, WorkplaneShape[]>
     const eps = 1e-6;
     return fa.minX < fb.maxX - eps && fb.minX < fa.maxX - eps && fa.minZ < fb.maxZ - eps && fb.minZ < fa.maxZ - eps && ya.minY < yb.maxY - eps && yb.minY < ya.maxY - eps;
   };
-  const hidden = loose.filter((dowel) => bodies.some((body) => touches(dowel, body)));
+  // A dowel also moves where it lies on one the split made before it (two sources standing side by side).
+  const clear: WorkplaneShape[] = [];
+  const hidden: WorkplaneShape[] = [];
+  loose.forEach((dowel) => (bodies.some((body) => touches(dowel, body)) || clear.some((kept) => touches(dowel, kept)) ? hidden : clear).push(dowel));
   if (!hidden.length) return replacements;
-  const clear = loose.filter((dowel) => !hidden.includes(dowel));
   let cursor = Math.max(...[...bodies, ...clear].map((shape) => shapeBedFootprint(shape).maxX)) + 2 * DOWEL_ROW_GAP;
   const moved = new Map<string, WorkplaneShape>();
   hidden.forEach((dowel) => {

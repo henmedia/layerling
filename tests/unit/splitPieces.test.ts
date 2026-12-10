@@ -158,4 +158,15 @@ describe("Split into more pieces", () => {
     // Nothing to move: the same map comes back.
     expect(withLooseDowelsClear(first.replacements, [plate])).toBe(first.replacements);
   });
+  it("moves a dowel that lies on another dowel of the same split (Antigravity round 1, #2583)", () => {
+    const pin = (id: string, x: number): WorkplaneShape => box(id, x, 11, { name: "Box (dowels)", width: 11, depth: 5, elevation: 0, z: 0 });
+    const sources = [box("A", 0, 20), box("B", 40, 20)];
+    const replacements = new Map([["A", [pin("pa", 70)]], ["B", [pin("pb", 72)]]]);
+    const named = sources.map((source) => ({ ...source, name: "Box" }));
+    const out = withLooseDowelsClear(replacements, named);
+    const [a] = out.get("A")!;
+    const [b] = out.get("B")!;
+    expect(shapeBedFootprint(b).minX).toBeGreaterThanOrEqual(shapeBedFootprint(a).maxX);
+    expect(shapeBedFootprint(a).minX).toBeCloseTo(70 - 5.5, 6);
+  });
 });
