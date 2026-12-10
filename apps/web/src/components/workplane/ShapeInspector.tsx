@@ -315,6 +315,11 @@ import {
   MIN_SKADIS_JOINER,
   MIN_SKADIS_JOINER_PLATE,
   DEFAULT_SKADIS_JOINER_PLATE,
+  skadisEdgeJoinerDepth,
+  skadisEdgeJoinerPlate,
+  MIN_SKADIS_EDGE_JOINER_WIDTH,
+  MIN_SKADIS_EDGE_JOINER_HEIGHT,
+  SKADIS_EDGE_JOINER_LIP,
   skadisRailSlots,
   MAX_OPEN_GRID_CELLS,
   T_CLIP_FLUSH_WIDTH,
@@ -1587,12 +1592,12 @@ const MOTIF_CHOICE = "motif:";
  */
 function skadisPartChoice(shape: WorkplaneShape, onUpdate: ShapeInspectorUpdate): ShapePropertyConfig {
   const part = normalizeSkadisPart(shape.skadisPart);
-  const labels: Record<SkadisPart, MessageKey> = { hook: "skadis.partHook", bin: "skadis.partBin", cup: "skadis.partCup", board: "skadis.partBoard", label: "skadis.partLabel", rail: "skadis.partRail", railPeg: "skadis.partRailPeg", openGrid: "skadis.partOpenGrid", openGridSnap: "skadis.partOpenGridSnap", tClip: "skadis.partTClip", tClipSeat: "skadis.partTClipSeat", joiner: "skadis.partJoiner" };
+  const labels: Record<SkadisPart, MessageKey> = { hook: "skadis.partHook", bin: "skadis.partBin", cup: "skadis.partCup", board: "skadis.partBoard", label: "skadis.partLabel", rail: "skadis.partRail", railPeg: "skadis.partRailPeg", openGrid: "skadis.partOpenGrid", openGridSnap: "skadis.partOpenGridSnap", tClip: "skadis.partTClip", tClipSeat: "skadis.partTClipSeat", joiner: "skadis.partJoiner", edgeJoiner: "skadis.partEdgeJoiner" };
   return {
     type: "select",
     id: "skadisPart",
     label: t("prop.skadisPart"),
-    hint: part === "tClipSeat" ? t("skadis.tClipSeatHint", { hole: T_CLIP_SEAT_HOLE }) : t(part === "rail" || part === "railPeg" ? "skadis.railFitsHint" : part === "openGrid" || part === "openGridSnap" ? "skadis.openGridFitsHint" : part === "tClip" ? "skadis.tClipFitsHint" : part === "joiner" ? "skadis.joinerHint" : "skadis.fitsHint"),
+    hint: part === "tClipSeat" ? t("skadis.tClipSeatHint", { hole: T_CLIP_SEAT_HOLE }) : t(part === "rail" || part === "railPeg" ? "skadis.railFitsHint" : part === "openGrid" || part === "openGridSnap" ? "skadis.openGridFitsHint" : part === "tClip" ? "skadis.tClipFitsHint" : part === "joiner" ? "skadis.joinerHint" : part === "edgeJoiner" ? "skadis.edgeJoinerHint" : "skadis.fitsHint"),
     value: part,
     options: (Object.keys(labels) as SkadisPart[]).map((value) => ({ value, label: t(labels[value]) })),
     onChange: (value) => {
@@ -1605,7 +1610,7 @@ function skadisPartChoice(shape: WorkplaneShape, onUpdate: ShapeInspectorUpdate)
         return;
       }
       const start = SKADIS_PART_START[next];
-      const nextDepth = next === "joiner" ? DEFAULT_SKADIS_JOINER_PLATE + normalizeSkadisBoard(shape.skadisBoard) : skadisPartWithoutHooks(next) ? start.holder : skadisDepthForHolder(start.holder, clearance);
+      const nextDepth = next === "joiner" ? DEFAULT_SKADIS_JOINER_PLATE + normalizeSkadisBoard(shape.skadisBoard) : next === "edgeJoiner" ? skadisEdgeJoinerDepth(DEFAULT_SKADIS_JOINER_PLATE, shape.skadisBoard, clearance) : skadisPartWithoutHooks(next) ? start.holder : skadisDepthForHolder(start.holder, clearance);
       const holds = next === "bin" || next === "cup";
       onUpdate({
         skadisPart: next,
@@ -1616,7 +1621,7 @@ function skadisPartChoice(shape: WorkplaneShape, onUpdate: ShapeInspectorUpdate)
         skadisWall: holds ? normalizeSkadisWall(shape.skadisWall) : undefined,
         skadisFloor: holds ? normalizeSkadisFloor(shape.skadisFloor, next) : undefined,
         skadisCornerRadius: next === "bin" || next === "board" ? normalizeSkadisCornerRadius(shape.skadisCornerRadius) : undefined,
-        skadisBoard: next === "board" || next === "joiner" ? normalizeSkadisBoard(shape.skadisBoard) : undefined,
+        skadisBoard: next === "board" || next === "joiner" || next === "edgeJoiner" ? normalizeSkadisBoard(shape.skadisBoard) : undefined,
         // The chamfer and the split are the Nordic Board's; no other part keeps them.
         skadisSlotChamfer: next === "board" ? shape.skadisSlotChamfer : undefined,
         skadisSplitBed: next === "board" ? shape.skadisSplitBed : undefined,
@@ -1684,9 +1689,14 @@ function skadisPartProperties(
     min: 0,
     max: MAX_SKADIS_CLEARANCE,
     step: 0.05,
-    hint: t(part === "board" ? "skadis.boardClearanceHint" : part === "joiner" ? "skadis.joinerClearanceHint" : "skadis.clearanceHint"),
+    hint: t(part === "board" ? "skadis.boardClearanceHint" : part === "joiner" ? "skadis.joinerClearanceHint" : part === "edgeJoiner" ? "skadis.edgeJoinerClearanceHint" : "skadis.clearanceHint"),
     onChange: (value) => {
       const next = normalizeSkadisClearance(value);
+      // The edge joiner's back keeps its thickness; the gap and with it the depth follow the room.
+      if (part === "edgeJoiner") {
+        onUpdate({ skadisClearance: next, depth: skadisEdgeJoinerDepth(skadisEdgeJoinerPlate(depth, shape.skadisBoard, clearance), shape.skadisBoard, next) });
+        return;
+      }
       onUpdate(part === "board" || part === "joiner" ? { skadisClearance: next } : { skadisClearance: next, depth: skadisDepthForHolder(skadisHolderDepth(depth, clearance), next) });
     },
   };
@@ -1808,6 +1818,41 @@ function skadisPartProperties(
         hint: t("skadis.railDepthHint", { min: MIN_SKADIS_RAIL_DEPTH }),
         onChange: (value) => onUpdate({ depth: normalizeSkadisRailDepth(value) }, { resizeAxis: "depth" }),
       },
+    ];
+  }
+
+  if (part === "edgeJoiner") {
+    // The clip over the boards' edge: its width runs along the edge, its height down the back, the board sets its gap.
+    const board = normalizeSkadisBoard(shape.skadisBoard);
+    const plate = skadisEdgeJoinerPlate(depth, board, clearance);
+    return [
+      skadisPartChoice(shape, onUpdate),
+      { id: "width", label: t("prop.width"), value: width, min: MIN_SKADIS_EDGE_JOINER_WIDTH, max: 1000, hint: t("skadis.edgeJoinerWidthHint"), onChange: setWidth },
+      { id: "height", label: t("prop.height"), value: shape.height, min: MIN_SKADIS_EDGE_JOINER_HEIGHT, max: 1000, hint: t("skadis.edgeJoinerHeightHint", { lip: SKADIS_EDGE_JOINER_LIP }), onChange: setHeight },
+      {
+        id: "skadisBoard",
+        label: t("prop.skadisBoard"),
+        value: board,
+        min: MIN_SKADIS_BOARD,
+        max: MAX_SKADIS_BOARD,
+        step: 0.1,
+        hint: t("skadis.edgeJoinerBoardHint"),
+        onChange: (value) => {
+          const next = normalizeSkadisBoard(value);
+          onUpdate({ skadisBoard: next, depth: skadisEdgeJoinerDepth(plate, next, clearance) });
+        },
+      },
+      {
+        id: "skadisJoinerPlate",
+        label: t("prop.skadisPlate"),
+        value: plate,
+        min: MIN_SKADIS_JOINER_PLATE,
+        max: 20,
+        step: 0.5,
+        hint: t("skadis.joinerPlateHint"),
+        onChange: (value) => onUpdate({ depth: skadisEdgeJoinerDepth(Math.min(20, Math.max(MIN_SKADIS_JOINER_PLATE, value)), board, clearance) }, { resizeAxis: "depth" }),
+      },
+      clearanceRow,
     ];
   }
 

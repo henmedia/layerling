@@ -1077,6 +1077,22 @@ describe("palette icons of the Nordic Hook and the tools beside the shapes", () 
     });
   });
 
+  it("renders the Nordic Edge Joiner from the front at an angle: the clip with its back, bridge and low front lip", async () => {
+    const runtime = await manifoldModule();
+    runtime.setup();
+    rememberManifoldRuntime(runtime);
+    const { createSkadisGeometry } = await import("@/lib/skadisGeometry");
+    const clip = createSkadisGeometry({ width: 60, height: 25, depth: 10.2, skadisBoard: 5, skadisPart: "edgeJoiner" });
+    render({
+      name: "apps/web/public/assets/editor/shape-icons-gray/skadisEdgeJoiner.png",
+      height: 100,
+      lay: false,
+      azimuth: 35,
+      elevation: 30,
+      build: () => clip,
+    });
+  });
+
   it("renders the magnet pocket: a block with the pocket and its glue well, the magnet above it", async () => {
     const runtime = await manifoldModule();
     runtime.setup();

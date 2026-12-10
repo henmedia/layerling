@@ -261,11 +261,11 @@ describe("finding the name tag (#215)", () => {
     // The name tag, the icon tag, the QR code (#553), the tool insert, the SBC board (#1098), the fan (Discussion #1962), the folding
     // handle (Discussion #1897), the plant pot and the lampshade after the vase and the Nordic Box, Cup and Board, the
     // Slot Back and the Slot Peg (Discussion #2449), the openGrid Board and Snap (Discussion #2492), the T-Clip and its
-    // seat (Discussion #2482), the Joiner (Discussion #2533) after the Nordic Hook and the Washer (Discussion #2556) are the library's twenty entries
+    // seat (Discussion #2482), the Joiner and the Edge Joiner (Discussion #2533) after the Nordic Hook and the Washer (Discussion #2556) are the library's twenty-one entries
     // beyond the kinds, plus the thread
     // insert and magnet pocket tools and the roof (#1931), and the building parts' eight further styles. The double
     // countersink is not listed on its own (#621): one entry less.
-    expect(libraryShapeAssets).toHaveLength(toolbarShapeAssets.length + 30);
+    expect(libraryShapeAssets).toHaveLength(toolbarShapeAssets.length + 31);
     // The catalogue of kinds keeps one tile per kind.
     expect(toolbarShapeAssets.some((asset) => asset.id === "nameTag")).toBe(false);
     expect(parseDroppedShapeAsset(JSON.stringify(nameTagAsset))).toMatchObject({ id: "nameTag", kind: "text" });

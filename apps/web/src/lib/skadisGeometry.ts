@@ -537,8 +537,8 @@ export type SkadisExtraKey = "skadisLabel" | "skadisLabelWidth" | "skadisLabelHe
  * board without slots), and the viewport draws them again once it is there (manifoldRevision in the cache key).
  */
 
-export type SkadisPart = "hook" | "bin" | "cup" | "board" | "label" | "rail" | "railPeg" | "openGrid" | "openGridSnap" | "tClip" | "tClipSeat" | "joiner";
-export const SKADIS_PARTS: readonly SkadisPart[] = ["hook", "bin", "cup", "board", "label", "rail", "railPeg", "openGrid", "openGridSnap", "tClip", "tClipSeat", "joiner"];
+export type SkadisPart = "hook" | "bin" | "cup" | "board" | "label" | "rail" | "railPeg" | "openGrid" | "openGridSnap" | "tClip" | "tClipSeat" | "joiner" | "edgeJoiner";
+export const SKADIS_PARTS: readonly SkadisPart[] = ["hook", "bin", "cup", "board", "label", "rail", "railPeg", "openGrid", "openGridSnap", "tClip", "tClipSeat", "joiner", "edgeJoiner"];
 
 export function normalizeSkadisPart(value?: string | null): SkadisPart {
   return SKADIS_PARTS.includes(value as SkadisPart) ? (value as SkadisPart) : "hook";
@@ -582,6 +582,18 @@ export const MIN_SKADIS_JOINER = 2 * SKADIS_JOINER_MARGIN + SKADIS_SLOT_HEIGHT +
  */
 export const MIN_SKADIS_JOINER_ACROSS = 2 * SKADIS_JOINER_MARGIN + SKADIS_SLOT_HEIGHT + 2 * SKADIS_BOARD_STEP;
 
+/**
+ * The edge joiner (Discussion #2533): a clip that slides over the outer edge of two boards where they meet, holding
+ * them without taking a single slot. Its front lip stays lower than the room a board keeps between its edge and its
+ * first slots (BOARD_EDGE), so it covers none of them.
+ */
+export const SKADIS_EDGE_JOINER_LIP = 6;
+/** The front lip's thickness, in front of the boards. */
+export const SKADIS_EDGE_JOINER_FRONT = 2;
+/** The least width along the edge, and the least height: the back reaching a little below the front lip. */
+export const MIN_SKADIS_EDGE_JOINER_WIDTH = 20;
+export const MIN_SKADIS_EDGE_JOINER_HEIGHT = 12;
+
 /** The size a part starts with from the library. */
 export const SKADIS_PART_START: Record<Exclude<SkadisPart, "hook">, { width: number; height: number; holder: number }> = {
   bin: { width: 80, height: 50, holder: 50 },
@@ -601,6 +613,8 @@ export const SKADIS_PART_START: Record<Exclude<SkadisPart, "hook">, { width: num
   tClipSeat: { width: 28.28, height: 28.28, holder: 5.4 },
   // A joiner for two boards side by side: two columns of slots, three slots high, behind a 5 mm board.
   joiner: { width: 60, height: 120, holder: DEFAULT_SKADIS_JOINER_PLATE + DEFAULT_SKADIS_BOARD },
+  // An edge joiner 60 mm along the edge, its back reaching 25 mm down behind a 5 mm board.
+  edgeJoiner: { width: 60, height: 25, holder: DEFAULT_SKADIS_JOINER_PLATE + DEFAULT_SKADIS_BOARD + DEFAULT_SKADIS_CLEARANCE + SKADIS_EDGE_JOINER_FRONT },
 };
 
 export function normalizeSkadisWall(value?: number) {
@@ -664,6 +678,7 @@ export function skadisMinimumSize(part: SkadisPart, wall?: number) {
   if (part === "tClip") return { width: T_CLIP_FLUSH_WIDTH, height: T_CLIP_THICKNESS };
   if (part === "tClipSeat") return { width: T_CLIP_SEAT_DIAMETER, height: T_CLIP_SEAT_DIAMETER };
   if (part === "joiner") return { width: MIN_SKADIS_JOINER, height: MIN_SKADIS_JOINER };
+  if (part === "edgeJoiner") return { width: MIN_SKADIS_EDGE_JOINER_WIDTH, height: MIN_SKADIS_EDGE_JOINER_HEIGHT };
   const across = 2 * normalizeSkadisWall(wall) + 1;
   return { width: Math.max(MIN_SKADIS_WIDTH, across), height: MIN_SKADIS_HEIGHT };
 }
@@ -1363,11 +1378,11 @@ type Solid = ReturnType<ManifoldToplevel["Manifold"]["cube"]>;
 
 /**
  * Whether the part has no hooks on its back: the board, the label, the slot back and its peg, openGrid's parts, the
- * T-Clip with its seat, and the joiner.
+ * T-Clip with its seat, and the two joiners.
  */
 export function skadisPartWithoutHooks(part?: string | null) {
   const value = normalizeSkadisPart(part);
-  return value === "board" || value === "label" || value === "rail" || value === "railPeg" || value === "openGrid" || value === "openGridSnap" || value === "tClip" || value === "tClipSeat" || value === "joiner";
+  return value === "board" || value === "label" || value === "rail" || value === "railPeg" || value === "openGrid" || value === "openGridSnap" || value === "tClip" || value === "tClipSeat" || value === "joiner" || value === "edgeJoiner";
 }
 
 /**
@@ -1406,6 +1421,7 @@ function skadisPartPlan(options: SkadisGeometryOptions) {
   // round the wrong point (Antigravity round 34). With screw holes inside the bosses' reach it is the same as before.
   const depth = part === "board" ? normalizeSkadisBoard(options.skadisBoard) + skadisSpacer({ depth: Math.max(normalizeSkadisBoard(options.skadisBoard), options.depth ?? 0), skadisBoard: options.skadisBoard, skadisScrewHoles: options.skadisScrewHoles })
     : part === "joiner" ? Math.max(normalizeSkadisBoard(options.skadisBoard) + MIN_SKADIS_JOINER_PLATE, options.depth ?? 0)
+    : part === "edgeJoiner" ? skadisEdgeJoinerDepth(skadisEdgeJoinerPlate(options.depth ?? 0, options.skadisBoard, gap), options.skadisBoard, gap)
     : part === "label" ? Math.max(MIN_SKADIS_LABEL, options.depth ?? 0)
       : part === "rail" ? normalizeSkadisRailDepth(options.depth)
         : fixed ? fixed.depth
@@ -1441,6 +1457,7 @@ function skadisPlainBoxes(options: SkadisGeometryOptions): SkadisBox[] {
   if (plan.part === "label" || plan.part === "rail" || plan.part === "openGrid" || plan.part === "openGridSnap" || plan.part === "tClipSeat") return [{ x0: -width / 2, x1: width / 2, y0: 0, y1: height, z0: -front, z1: front }];
   if (plan.part === "tClip") return tClipPlainBoxes(tClipIsFlush(width), plan.depth);
   if (plan.part === "joiner") return skadisJoinerPlainBoxes(width, height, plan.depth, normalizeSkadisBoard(options.skadisBoard), plan.gap);
+  if (plan.part === "edgeJoiner") return skadisEdgeJoinerPlainBoxes(width, height, plan.depth, normalizeSkadisBoard(options.skadisBoard), plan.gap);
   if (plan.part === "railPeg") {
     const neck = SKADIS_RAIL_PEG_NECK / 2;
     return [{ x0: -neck, x1: neck, y0: 0, y1: height, z0: -neck, z1: neck }];
@@ -1650,6 +1667,7 @@ function skadisPartSolid(runtime: ManifoldToplevel, options: SkadisGeometryOptio
   }
   if (plan.part === "tClipSeat") return tClipSeatSolid(runtime, keep);
   if (plan.part === "joiner") return skadisJoinerSolid(runtime, width, height, plan.depth, normalizeSkadisBoard(options.skadisBoard), gap, keep);
+  if (plan.part === "edgeJoiner") return skadisEdgeJoinerSolid(runtime, width, height, plan.depth, normalizeSkadisBoard(options.skadisBoard), gap, keep);
 
   if (plan.part === "board") {
     const board = normalizeSkadisBoard(options.skadisBoard);
@@ -2084,6 +2102,78 @@ function skadisJoinerSolid(runtime: ManifoldToplevel, width: number, height: num
     ...ring(-tip).map(([x, y]) => [x, y, front] as Vec3),
   ]));
   return keep(Manifold.union([plate, ...layout.pegs.map(({ x, y }) => keep(peg.translate([x, y, 0])))]));
+}
+
+/*
+ * The edge joiner (Discussion #2533): a joiner that takes no slot. It is a clip, U-shaped in section, that slides over
+ * the outer edge of two boards where they meet, half on each, so the boards stay flush and their edges in line. Two of
+ * them, one on the top edge and one on the bottom, hold boards side by side; turned a quarter round, on the left and
+ * right edge, boards one above the other.
+ *
+ * It stands as it hangs on a top edge: its back at -z, against the wall, reaching down behind the boards; the bridge
+ * over the edge at the top; and the low front lip in front of the boards, lower than the room between a board's edge
+ * and its first slots, so it covers none of them. The width runs along the edge. The gap between back and lip is the
+ * board's thickness and the room, and the inner ends of back and lip are chamfered so the clip finds the board.
+ * Printed lying on its bridge, back and lip stand upright and it needs no supports.
+ */
+/** The chamfer at the inner ends of back and lip, and round the bridge's outer edges. */
+const EDGE_JOINER_CHAMFER = 0.6;
+
+/** The edge joiner's back thickness: the depth less the board, the room and the front lip. */
+export function skadisEdgeJoinerPlate(depth: number, board?: number, clearance?: number) {
+  return Math.max(MIN_SKADIS_JOINER_PLATE, depth - normalizeSkadisBoard(board) - normalizeSkadisClearance(clearance) - SKADIS_EDGE_JOINER_FRONT);
+}
+
+/** The edge joiner's depth for a back this thick on this board. */
+export function skadisEdgeJoinerDepth(plate: number, board?: number, clearance?: number) {
+  return Math.max(MIN_SKADIS_JOINER_PLATE, plate) + normalizeSkadisBoard(board) + normalizeSkadisClearance(clearance) + SKADIS_EDGE_JOINER_FRONT;
+}
+
+/** The edge joiner's section, front to back and bottom to top: where its back, gap, lip and bridge lie. */
+function skadisEdgeJoinerSection(height: number, depth: number, board: number, clearance: number) {
+  const back = -depth / 2;
+  const plateFront = back + skadisEdgeJoinerPlate(depth, board, clearance);
+  const lipBack = plateFront + board + clearance;
+  const front = depth / 2;
+  // The bridge as thick as the back, at least 2 mm, and the lip at most its height below it, never below the back.
+  const bridge = Math.min(Math.max(2, plateFront - back), height / 3);
+  const lipBottom = Math.max(height - bridge - SKADIS_EDGE_JOINER_LIP, 0);
+  return { back, plateFront, lipBack, front, bridgeBottom: height - bridge, lipBottom };
+}
+
+/** The edge joiner drawn plain from boxes: the back, the bridge and the lip. */
+function skadisEdgeJoinerPlainBoxes(width: number, height: number, depth: number, board: number, clearance: number): SkadisBox[] {
+  const s = skadisEdgeJoinerSection(height, depth, board, clearance);
+  return [
+    { x0: -width / 2, x1: width / 2, y0: 0, y1: height, z0: s.back, z1: s.plateFront },
+    { x0: -width / 2, x1: width / 2, y0: s.bridgeBottom, y1: height, z0: s.plateFront - 0.01, z1: s.lipBack + 0.01 },
+    { x0: -width / 2, x1: width / 2, y0: s.lipBottom, y1: height, z0: s.lipBack, z1: s.front },
+  ];
+}
+
+/** The edge joiner built by Manifold: its section, chamfered, run along the edge. */
+function skadisEdgeJoinerSolid(runtime: ManifoldToplevel, width: number, height: number, depth: number, board: number, clearance: number, keep: Keep): Solid {
+  const { Manifold } = runtime;
+  const s = skadisEdgeJoinerSection(height, depth, board, clearance);
+  const c = Math.min(EDGE_JOINER_CHAMFER, (s.plateFront - s.back) / 3, (s.front - s.lipBack) / 3);
+  // The section in (z, y): up the back's face, over the bridge, down the lip and back up inside, round the gap.
+  const section: Ring = [
+    [s.back, 0],
+    [s.plateFront - c, 0],
+    [s.plateFront, c],
+    [s.plateFront, s.bridgeBottom],
+    [s.lipBack, s.bridgeBottom],
+    [s.lipBack, s.lipBottom + c],
+    [s.lipBack + c, s.lipBottom],
+    [s.front, s.lipBottom],
+    [s.front, height - c],
+    [s.front - c, height],
+    [s.back + c, height],
+    [s.back, height - c],
+  ];
+  // Drawn in (-z, y) and run along local z, which the quarter turn round y lays along x.
+  const outline = counterClockwise(section.map(([z, y]) => [-z, y] as [number, number]));
+  return keep(keep(keep(Manifold.extrude([outline], width)).rotate([0, 90, 0])).translate([-width / 2, 0, 0]));
 }
 
 function geometryFromSolid(solid: Solid) {

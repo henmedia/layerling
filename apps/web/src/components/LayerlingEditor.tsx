@@ -279,7 +279,7 @@ import { backupFileBeforeOverwrite, takeEditorBackupReminder } from "@/component
 import { copyNamePatterns, shapeNamesIn, withCopyName } from "@/lib/shapeCopyName";
 import { nameForNewGroup } from "@/lib/groupName";
 import { maxOf, minOf } from "@/lib/meshSurfaceFit";
-import { normalizeSkadisBoard, normalizeSkadisHookStyle, normalizeSkadisPart, skadisArmReach, skadisDepthForPlate, skadisJoinerPlate, skadisPlateThickness } from "@/lib/skadisGeometry";
+import { normalizeSkadisBoard, normalizeSkadisHookStyle, normalizeSkadisPart, skadisArmReach, skadisDepthForPlate, skadisEdgeJoinerDepth, skadisEdgeJoinerPlate, skadisJoinerPlate, skadisPlateThickness } from "@/lib/skadisGeometry";
 import { clipboardShape, displayShapeName, hasOwnShapeName, iconTagAsset, qrCodeAsset, toolInsertAsset, makeShapeFromAsset, nameTagAsset, libraryAssetCustomization, libraryAssetTurnX, roofAsset, sbcBoardAsset, fanAsset, foldingHandleAsset, shapeAssetLabel, toolbarShapeAssets } from "@/lib/shapeCatalog";
 import { storeRecentShape } from "@/lib/shapeLibrarySections";
 import { PORT_PRESET_ORDER, PORT_PRESETS, portPresetSize, type PortPreset } from "@/lib/portGeometry";
@@ -19388,6 +19388,13 @@ export function LayerlingEditor({
           const nextBoard = normalizeSkadisBoard({ ...target, ...patch }.skadisBoard);
           const nextDepth = skadisJoinerPlate(shapeDepth(target), target.skadisBoard) + nextBoard;
           Object.assign(patch, { depth: nextDepth, size: resizedShapeSize(shapeWidth({ ...target, ...patch }), nextDepth) });
+        }
+        // An edge joiner's board or room changed without a depth: its back keeps its thickness and the depth follows the
+        // gap, as in the inspector (Discussion #2533).
+        if (target.kind === "skadis" && normalizeSkadisPart(target.skadisPart) === "edgeJoiner" && (typeof params.skadisBoard === "number" || typeof params.skadisClearance === "number") && typeof params.depth !== "number" && typeof params.size !== "number") {
+          const next = { ...target, ...patch };
+          const nextDepth = skadisEdgeJoinerDepth(skadisEdgeJoinerPlate(shapeDepth(target), target.skadisBoard, target.skadisClearance), next.skadisBoard, next.skadisClearance);
+          Object.assign(patch, { depth: nextDepth, size: resizedShapeSize(shapeWidth(next), nextDepth) });
         }
         if (target.kind === "rib") Object.assign(patch, mcpRibFootPatch(target, patch, params));
         if (target.kind === "loft") {
