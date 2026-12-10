@@ -127,6 +127,8 @@ Un {{ui:shape.bentTube}} è composto da un massimo di dodici tratti: un segmento
 
 Con un profilo tondo imposti il {{ui:prop.outerDiameter}}, con uno quadrato, esagonale o ottagonale la {{ui:prop.bentTubeAcrossFlats}}. Se l'interno ha lo stesso profilo, compare anche il {{ui:prop.innerDiameter}} o la {{ui:prop.bentTubeInnerAcrossFlats}}; scrivilo e lo {{ui:prop.bentTubeWall}} si adegua. {{ui:prop.quality}} viene per prima, dove il tubo semplice ha i suoi lati: stabilisce quanti angoli ha un profilo tondo e quanto finemente sono divise le curve. Un tubo curvo con {{ui:prop.bentTubeBendAngle}} di 0° è un tubo dritto, quindi così ottieni anche un tubo quadrato, esagonale o ottagonale.
 
+Il profilo {{ui:bentTube.profileRectangle}} è una fessura piatta: {{ui:prop.height}} e {{ui:prop.width}} si impostano separatamente. All'inizio la larghezza sta di traverso, sul lato della prima curva. L'interno può essere tondo, quadrato, esagonale, ottagonale o pieno.
+
 ## Raccordo tra profili
 
 {{ui:shape.loft}} unisce un profilo inferiore a uno superiore, come con Loft in Fusion: per esempio, un adattatore per tubi che passa da un diametro a un altro, un ventilatore quadrato collegato a un condotto rotondo o un supporto che diventa rotondo verso l’alto. Per ciascuna estremità scegli {{ui:prop.loftBottomOutline}} e {{ui:prop.loftTopOutline}}: {{ui:loft.round}}, {{ui:loft.rectangle}} con {{ui:prop.loftBottomCorner}} oppure {{ui:loft.polygon}} con il numero di angoli desiderato. Imposta anche larghezza e lunghezza di ciascuna estremità e l’altezza. {{ui:prop.loftOffsetX}} e {{ui:prop.loftOffsetZ}} spostano lateralmente l’estremità superiore per creare una transizione inclinata; quella inferiore resta ferma.

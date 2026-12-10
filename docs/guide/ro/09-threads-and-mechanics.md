@@ -126,6 +126,8 @@ Un {{ui:shape.bentTube}} constă din până la douăsprezece secțiuni: o bucat�
 
 Pentru un profil rotund setezi {{ui:prop.outerDiameter}}, pentru unul pătrat, hexagonal sau octogonal {{ui:prop.bentTubeAcrossFlats}}. Dacă interiorul are același profil, apare și {{ui:prop.innerDiameter}} sau {{ui:prop.bentTubeInnerAcrossFlats}}; introdu-l, iar {{ui:prop.bentTubeWall}} îl urmează. {{ui:prop.quality}} vine primul, unde tubul simplu are laturile lui: stabilește câte colțuri are un profil rotund și cât de fin sunt împărțite îndoiturile. Un tub îndoit al cărui {{ui:prop.bentTubeBendAngle}} este 0° este un tub drept, deci așa obții și un tub pătrat, hexagonal sau octogonal.
 
+Profilul {{ui:bentTube.profileRectangle}} este o fantă plată: {{ui:prop.height}} și {{ui:prop.width}} se setează separat. La început lățimea stă de-a curmezișul, pe partea primei curburi. Interiorul poate fi rotund, pătrat, hexagonal, octogonal sau plin.
+
 ## Loft
 
 {{ui:shape.loft}} unește un contur de jos cu unul de sus, ca un loft în Fusion: un adaptor de furtun de la un diametru la altul, un ventilator pătrat pe o conductă rotundă, un suport care se rotunjește spre vârf. Pentru fiecare capăt alegi {{ui:prop.loftBottomOutline}} și {{ui:prop.loftTopOutline}}: {{ui:loft.round}}, {{ui:loft.rectangle}} cu {{ui:prop.loftBottomCorner}} sau {{ui:loft.polygon}} cu numărul lui de colțuri, plus lățimea și lungimea fiecărui capăt și înălțimea. {{ui:prop.loftOffsetX}} și {{ui:prop.loftOffsetZ}} mută capătul de sus lateral pentru o tranziție oblică; capătul de jos rămâne pe loc.

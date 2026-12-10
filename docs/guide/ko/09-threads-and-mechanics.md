@@ -126,6 +126,8 @@ G 규격은 물, 가스, 유압 및 공압 피팅에 쓰이는 ISO 228-1 평행 
 
 원형 프로파일에서는 {{ui:prop.outerDiameter}} 값을, 정사각형·육각형·팔각형에서는 {{ui:prop.bentTubeAcrossFlats}} 값을 설정합니다. 내부가 같은 프로파일의 중공관이면 {{ui:prop.innerDiameter}} 또는 {{ui:prop.bentTubeInnerAcrossFlats}} 항목도 함께 표시되며, 이 값을 입력하면 {{ui:prop.bentTubeWall}} 두께가 자동으로 계산됩니다. 맨 위에 있는 {{ui:prop.quality}} 값은 일반 파이프의 면 수와 같은 역할로, 원형 프로파일의 각 수와 굽힘 구간의 분할 세밀도를 정합니다. {{ui:prop.bentTubeBendAngle}} 값이 0°인 굽은 파이프는 곧은 파이프가 되므로, 정사각형·육각형·팔각형 직선 파이프가 필요할 때도 이 도형을 사용하면 됩니다.
 
+{{ui:bentTube.profileRectangle}} 단면은 납작한 슬롯입니다: {{ui:prop.height}}와 {{ui:prop.width}}를 따로 정합니다. 시작에서 너비는 가로로, 첫 굽힘 쪽에 놓입니다. 안쪽은 원형, 사각형, 육각형, 팔각형 또는 속이 찬 형태가 될 수 있습니다.
+
 ## 로프트
 
 {{ui:shape.loft}} 도형은 Fusion의 로프트처럼 아래쪽 윤곽선과 위쪽 윤곽선을 부드럽게 이어 줍니다. 예를 들어 지름이 다른 호스 어댑터, 사각 팬을 원형 덕트에 연결하는 변환관, 위로 갈수록 둥글어지는 받침대 등을 만들 수 있습니다. 양쪽 끝마다 {{ui:prop.loftBottomOutline}} 및 {{ui:prop.loftTopOutline}}에서 {{ui:loft.round}}, {{ui:prop.loftBottomCorner}} 반지름을 가진 {{ui:loft.rectangle}} 또는 변의 수를 정하는 {{ui:loft.polygon}}을 선택하고, 각 끝의 너비와 길이 및 전체 높이를 설정합니다. {{ui:prop.loftOffsetX}} 값과 {{ui:prop.loftOffsetZ}} 값은 위쪽 끝을 옆으로 밀어 비스듬한 전환 형상을 만들며, 아래쪽 끝은 제자리에 고정됩니다.

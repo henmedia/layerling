@@ -812,6 +812,7 @@ function geometryMeshForShape(shape: WorkplaneShape): MeshData | null {
         bentTubeProfile: shape.bentTubeProfile,
         bentTubeInnerProfile: shape.bentTubeInnerProfile,
         bentTubeSize: shape.bentTubeSize,
+        bentTubeProfileWidth: shape.bentTubeProfileWidth,
         bentTubeWall: shape.bentTubeWall,
         bentTubeQuality: shape.bentTubeQuality,
         bentTubeSegments: shape.bentTubeSegments,

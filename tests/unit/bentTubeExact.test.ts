@@ -133,6 +133,18 @@ describe("bent tube profile part", () => {
     [loop, ...loop.segments].forEach((point) => expect(Math.hypot(point.x, point.z)).toBeCloseTo(6 / Math.cos(Math.PI / 6), 9));
   });
 
+  it("draws a rectangle corner for corner, its width across and its size up (Discussion #2525)", () => {
+    const part = cadModifierProfileForShape(tube({ bentTubeProfile: "rectangle", bentTubeInnerProfile: "none", bentTubeSize: 3, bentTubeProfileWidth: 20 })) as CadModifierProfilePart;
+    expect(part.loops).toHaveLength(1);
+    const loop = part.loops[0];
+    expect(loop.segments).toHaveLength(4);
+    // A point (a, b) of the section lies at x = b (the height) and z = a (the width).
+    [loop, ...loop.segments].forEach((point) => {
+      expect(Math.abs(point.x)).toBeCloseTo(1.5, 9);
+      expect(Math.abs(point.z)).toBeCloseTo(10, 9);
+    });
+  });
+
   it("keeps a round tube drawn with visibly few corners on the display mesh, like the other round shapes", () => {
     // 12 corners on 10 mm: 0.17 mm off the circle - drawn as a twelve-sided tube.
     expect(cadModifierProfileForShape(tube({ bentTubeQuality: 12 }))).toBeNull();

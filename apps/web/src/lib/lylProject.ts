@@ -1748,7 +1748,8 @@ function validateSketchProfile(value: unknown, label: string) {
   }
 }
 
-const BENT_TUBE_PROFILE_VALUES = new Set(["round", "square", "hexagon", "octagon"]);
+const BENT_TUBE_PROFILE_VALUES = new Set(["round", "square", "hexagon", "octagon", "rectangle"]);
+const BENT_TUBE_INNER_PROFILE_VALUES = new Set(["round", "square", "hexagon", "octagon"]);
 
 /**
  * Missing values are allowed - the geometry falls back to its defaults. A value
@@ -1758,12 +1759,16 @@ function validateBentTubeDefinition(definition: Record<string, unknown>, label: 
   if (definition.bentTubeProfile !== undefined && !BENT_TUBE_PROFILE_VALUES.has(definition.bentTubeProfile as string)) {
     throw new Error(`${label}.bentTubeProfile is invalid`);
   }
-  if (definition.bentTubeInnerProfile !== undefined && definition.bentTubeInnerProfile !== "none" && !BENT_TUBE_PROFILE_VALUES.has(definition.bentTubeInnerProfile as string)) {
+  if (definition.bentTubeInnerProfile !== undefined && definition.bentTubeInnerProfile !== "none" && !BENT_TUBE_INNER_PROFILE_VALUES.has(definition.bentTubeInnerProfile as string)) {
     throw new Error(`${label}.bentTubeInnerProfile is invalid`);
   }
   if (definition.bentTubeSize !== undefined) {
     const size = finiteNumber(definition.bentTubeSize, `${label}.bentTubeSize`);
     if (size <= 0 || size > 1e6) throw new Error(`${label}.bentTubeSize is outside the supported range`);
+  }
+  if (definition.bentTubeProfileWidth !== undefined) {
+    const width = finiteNumber(definition.bentTubeProfileWidth, `${label}.bentTubeProfileWidth`);
+    if (width <= 0 || width > 1e6) throw new Error(`${label}.bentTubeProfileWidth is outside the supported range`);
   }
   if (definition.bentTubeWall !== undefined) {
     const wall = finiteNumber(definition.bentTubeWall, `${label}.bentTubeWall`);

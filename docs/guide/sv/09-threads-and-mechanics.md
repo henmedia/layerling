@@ -126,6 +126,8 @@ Ett {{ui:shape.bentTube}} består av upp till tolv sektioner: en rak bit följd 
 
 För en rund profil ställer du in {{ui:prop.outerDiameter}}, för en fyrkantig, sexkantig eller åttkantig {{ui:prop.bentTubeAcrossFlats}}. Har insidan samma profil visas också {{ui:prop.innerDiameter}} eller {{ui:prop.bentTubeInnerAcrossFlats}}; skriv in den så följer {{ui:prop.bentTubeWall}} med. {{ui:prop.quality}} står först, där det vanliga röret har sina sidor: den avgör hur många hörn en rund profil har och hur fint böjarna delas. Ett böjt rör med {{ui:prop.bentTubeBendAngle}} på 0° är ett rakt rör, så det är också så du får ett fyrkant-, sexkant- eller åttkantrör.
 
+Profilen {{ui:bentTube.profileRectangle}} är en platt slits: {{ui:prop.height}} och {{ui:prop.width}} ställs in var för sig. I början ligger bredden på tvären, på den första böjens sida. Inuti kan den vara rund, fyrkantig, sexkantig, åttkantig eller massiv.
+
 ## Loft
 
 {{ui:shape.loft}} förenar en kontur i botten med en annan i toppen, som ett loft i Fusion: en slangadapter från en diameter till en annan, en fyrkantig fläkt till en rund kanal, ett stativ som blir runt upptill. För varje ände väljer du {{ui:prop.loftBottomOutline}} och {{ui:prop.loftTopOutline}}: {{ui:loft.round}}, {{ui:loft.rectangle}} med {{ui:prop.loftBottomCorner}}, eller {{ui:loft.polygon}} med sitt antal hörn, plus bredd och längd för varje ände samt höjden. {{ui:prop.loftOffsetX}} och {{ui:prop.loftOffsetZ}} flyttar toppänden i sidled för en sned övergång; bottenänden stannar där den står.

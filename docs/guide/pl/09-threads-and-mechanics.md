@@ -126,6 +126,8 @@ W polu {{ui:prop.springForm}} sprężyna staje się płaska ({{ui:spring.flat}})
 
 Przy okrągłym profilu ustawiasz {{ui:prop.outerDiameter}}, przy kwadratowym, sześciokątnym lub ośmiokątnym {{ui:prop.bentTubeAcrossFlats}}. Jeśli wnętrze ma ten sam profil, pojawia się też {{ui:prop.innerDiameter}} lub {{ui:prop.bentTubeInnerAcrossFlats}}; wpisz go, a {{ui:prop.bentTubeWall}} się dopasuje. {{ui:prop.quality}} jest na górze, tam gdzie zwykła rura ma boki: ustala, ile narożników ma okrągły profil i jak drobno podzielone są gięcia. Rura gięta z {{ui:prop.bentTubeBendAngle}} równym 0° jest rurą prostą, więc tak dostajesz też rurę kwadratową, sześciokątną lub ośmiokątną.
 
+Profil {{ui:bentTube.profileRectangle}} to płaska szczelina: {{ui:prop.height}} i {{ui:prop.width}} ustawia się osobno. Na początku szerokość leży w poprzek, po stronie pierwszego zgięcia. Wnętrze może być okrągłe, kwadratowe, sześciokątne, ośmiokątne lub pełne.
+
 ## Przejście profili
 
 {{ui:shape.loft}} łączy jeden kontur na dole z innym na górze, jak loft w Fusion: redukcja węża z jednej średnicy na drugą, kwadratowy wentylator na okrągły kanał, podstawka, która ku górze robi się okrągła. Dla każdego końca wybierasz {{ui:prop.loftBottomOutline}} i {{ui:prop.loftTopOutline}}: {{ui:loft.round}}, {{ui:loft.rectangle}} z {{ui:prop.loftBottomCorner}} albo {{ui:loft.polygon}} z liczbą narożników, a do tego szerokość i długość każdego końca oraz wysokość. {{ui:prop.loftOffsetX}} i {{ui:prop.loftOffsetZ}} przesuwają górny koniec w bok, dla skośnego przejścia. Dolny koniec zostaje na miejscu.

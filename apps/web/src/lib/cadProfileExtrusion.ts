@@ -13,7 +13,7 @@ import { alongLevels, LYING_ALONG_KINDS, narrowCurveForShape, narrowHalfWidthAt,
 import { polygonFlatAngle, regularPolygonFootprintScale } from "@/lib/regularPolygonFootprint";
 import { roundSideCount } from "@/lib/roundSideCount";
 import { drawnRound, ROUND_FROM_BENT_TUBE_QUALITY, ROUND_FROM_HALF_SPHERE_STEPS, ROUND_FROM_ROOF_SIDES, ROUND_FROM_SIDES, ROUND_FROM_SPHERE_STEPS } from "@/lib/roundness";
-import { bentTubeLocalPlacement, bentTubePathPieces, bentTubeProfileRadii, bentTubeSelfIntersects, bentTubeSettings, profilePoints as bentTubeProfilePoints } from "@/lib/bentTubeGeometry";
+import { bentTubeLocalPlacement, bentTubeOuterProfilePoints, bentTubePathPieces, bentTubeProfileRadii, bentTubeSelfIntersects, bentTubeSettings, profilePoints as bentTubeProfilePoints } from "@/lib/bentTubeGeometry";
 import { tubeProfileRadii, tubeProfileScale, tubeProfilesOf, tubeUsesProfiledGeometry } from "@/lib/tubeProfile";
 import { sphereTessellation } from "@/lib/sphereTessellation";
 import { normalizeStarInnerFillet, normalizeStarInnerSize, normalizeStarOuterFillet, normalizeStarPoints } from "@/lib/starGeometry";
@@ -954,7 +954,10 @@ function bentTubeSweep(shape: WorkplaneShape, width: number, depth: number, desi
   const section = (kind: typeof settings.profile, radius: number) => (kind === "round"
     ? ellipseLoop(radius, radius)
     : polygonLoop(bentTubeProfilePoints(kind, radius, settings.quality).map(([a, b]) => ({ x: b, z: a }))));
-  const loops = [section(settings.profile, radii.outer)];
+  // The rectangle is not regular: its corners as the display draws them.
+  const loops = [settings.profile === "rectangle"
+    ? polygonLoop(bentTubeOuterProfilePoints(settings).map(([a, b]) => ({ x: b, z: a })))
+    : section(settings.profile, radii.outer)];
   if (settings.innerProfile !== "none" && radii.inner !== null) loops.push(section(settings.innerProfile, radii.inner));
   const path: CadModifierSweepPiece[] = bentTubePathPieces(settings).map((piece) => (piece.kind === "straight"
     ? { kind: "straight", frame: piece.frame, length: piece.length }

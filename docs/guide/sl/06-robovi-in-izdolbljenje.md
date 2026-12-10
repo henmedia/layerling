@@ -244,6 +244,8 @@ Pod {{ui:mold.mix}} okno pove, kaj pripraviti za vlivanje, ne glede na to, kaj i
 
 Dokler je plošča odprta, vidiš skozi telo, s kanalom v njem in oznako na vsakem koncu. Plošča pove, kako dolg je kanal, kako ozek je najožji lok in kako tanka najtanjša stena, z rdečo, ko sta morala biti lok ali stena manjša od želenih; takrat pomaga manjša vrednost pri {{ui:cable.minBend}} ali drug vhod ali izhod. {{ui:cable.pickAgain}} premakne konec. {{ui:cable.apply}} izreže kanal: postane {{ui:shape.bentTube}} kot luknja, združena s telesom, ki tako ostane natančno, in po razdružitvi lahko cev še spremeniš. Ukrivljena cev ima največ enajst lokov; pot, ki jih potrebuje več, zahteva drug vhod ali izhod. Dokler je plošča odprta, se pot ob premiku luknje poišče znova; po {{ui:cable.apply}} cev ostane, kakršna je. Če naj obide luknjo, premaknjeno pozneje, kanal izbrišite in ga naredite znova.
 
+{{ui:cable.shape}} določi prerez: {{ui:cable.shapeRound}}, {{ui:cable.shapeSquare}} z njegovo {{ui:cable.side}} ali {{ui:cable.shapeSlot}}, ploščat pravokotnik za ploščati kabel, trak ali vrvico, z {{ui:cable.thickness}} in {{ui:cable.slotWidth}}. Reža na vhodu leži; {{ui:cable.upright}} jo postavi pokonci. {{ui:cable.level}} premakne izhod po njegovi ploskvi gor ali dol na višino vhoda, da kanal skozi steno pride ven vodoravno. Za več odprtin v vrsti naredite eno, razdružite skupino, ponovite cev z {{ui:editor.tool.array}} in jo spet {{ui:editor.tool.group}} s telesom.
+
 ## Odmik teles
 
 Vsako ploskev telesa lahko premakneš za isto razdaljo navzven ali navznoter. To potrebuje nasedanje, pokrov ali zaskočni spoj: reža 0,1 do 0,3 mm naokrog, medtem ko značilnosti ostanejo na mestu, česar spreminjanje merila ne zmore.

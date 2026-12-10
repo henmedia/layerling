@@ -126,6 +126,8 @@ Kohdassa {{ui:prop.springForm}} jousesta saa muodon {{ui:spring.flat}}: nauha, j
 
 Pyöreälle profiilille asetat arvon {{ui:prop.outerDiameter}}, ja neliölle, kuusikulmiolle tai kahdeksankulmiolle arvon {{ui:prop.bentTubeAcrossFlats}}. Jos sisäpuolella on sama profiili, myös {{ui:prop.innerDiameter}} tai {{ui:prop.bentTubeInnerAcrossFlats}} tulee näkyviin; kun syötät sen, {{ui:prop.bentTubeWall}} seuraa mukana. {{ui:prop.quality}} on ensimmäisenä kohdassa, jossa tavallisella putkella on sivunsa: se määrittää, kuinka monta kulmaa pyöreässä profiilissa on ja kuinka hienosti mutkat jaetaan. Taivutettu putki, jonka {{ui:prop.bentTubeBendAngle}} on 0°, on suora putki, joten näin saat myös neliö-, kuusikulmio- tai kahdeksankulmioputken.
 
+Profiili {{ui:bentTube.profileRectangle}} on litteä rako: {{ui:prop.height}} ja {{ui:prop.width}} asetetaan erikseen. Alussa leveys on poikittain, ensimmäisen mutkan puolella. Sisäpuoli voi olla pyöreä, neliö, kuusikulmio, kahdeksankulmio tai umpinainen.
+
 ## Loft
 
 {{ui:shape.loft}} yhdistää alhaalla olevan ääriviivan ylhäällä olevaan, kuten Fusionin loft-työkalu: letkusovitin halkaisijasta toiseen, neliömäinen tuuletin pyöreään kanavaan tai jalusta, joka muuttuu ylöspäin pyöreäksi. Kumpaakin päätä varten valitset asetukset {{ui:prop.loftBottomOutline}} ja {{ui:prop.loftTopOutline}}: {{ui:loft.round}}, {{ui:loft.rectangle}} kulmasäteellä {{ui:prop.loftBottomCorner}} tai {{ui:loft.polygon}} kulmien määrällä, sekä kummankin pään leveyden, pituuden ja korkeuden. {{ui:prop.loftOffsetX}} ja {{ui:prop.loftOffsetZ}} siirtävät yläpäätä sivusuunnassa vinoa siirtymää varten; alapää pysyy paikallaan.

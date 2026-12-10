@@ -19,7 +19,8 @@ export type TubeProfileFields = {
 /** Normalized outer and inner profiles for a straight tube; defaults to round/round. */
 export function tubeProfilesOf(shape: TubeProfileFields): { profile: BentTubeProfile; innerProfile: BentTubeInnerProfile } {
   return {
-    profile: normalizeBentTubeProfile(shape.bentTubeProfile),
+    // The flat rectangle belongs to the bent tube; a straight tube stretched by its width and depth is a square one.
+    profile: shape.bentTubeProfile === "rectangle" ? "square" : normalizeBentTubeProfile(shape.bentTubeProfile),
     innerProfile: normalizeBentTubeInnerProfile(shape.bentTubeInnerProfile),
   };
 }
@@ -111,6 +112,7 @@ export function tubeProfileRadii(
     profile,
     innerProfile,
     size,
+    width: size,
     wall: clampedWall,
     quality,
     segments: [],

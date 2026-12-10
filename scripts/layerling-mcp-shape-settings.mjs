@@ -333,6 +333,7 @@ export const settingKinds = {
   bentTubeProfile: ["tube", "bentTube"],
   bentTubeInnerProfile: ["tube", "bentTube"],
   bentTubeSize: ["bentTube"],
+  bentTubeProfileWidth: ["bentTube"],
   bentTubeWall: ["bentTube"],
   bentTubeQuality: ["bentTube"],
   bentTubeSegments: ["bentTube"],

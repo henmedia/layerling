@@ -66,6 +66,8 @@ describe("straight tube profiles (Discussion #2556)", () => {
     expect(tubeUsesProfiledGeometry({ bentTubeProfile: "round", bentTubeInnerProfile: "round" })).toBe(false);
     expect(tubeUsesProfiledGeometry({ bentTubeProfile: "hexagon" })).toBe(true);
     expect(tubeUsesProfiledGeometry({ bentTubeInnerProfile: "none" })).toBe(true);
+    // The flat rectangle is the bent tube's (cable channel slot); a straight tube is a square one stretched by its box.
+    expect(tubeProfilesOf({ bentTubeProfile: "rectangle" })).toEqual({ profile: "square", innerProfile: "round" });
   });
 
   it("measures hexagon width across flats and matches inner diameter / wall round-trip", () => {

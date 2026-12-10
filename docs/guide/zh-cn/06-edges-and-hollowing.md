@@ -244,6 +244,8 @@ summary: 对指定的边做倒角或圆角，为盒子、杯子和壳体抽出�
 
 面板打开期间，实体呈透明显示，可以看到里面的通道，两端各有一个标记。面板会显示通道长度、最急的弯和最薄的壁；如果某个弯或壁不得不比要求的更小，就会用红色显示；这时把 {{ui:cable.minBend}} 调小，或换一个入口或出口会有帮助。{{ui:cable.pickAgain}} 可以移动一端。{{ui:cable.apply}} 会切出通道：它成为作为挖空的 {{ui:shape.bentTube}}，与实体编组，因此实体保持精确，取消编组后还可以修改这根管。弯管最多有十一个弯；需要更多弯的路径会要求另选入口或出口。面板打开时，移动孔会重新寻找路径；{{ui:cable.apply}}之后管子保持不变。要让它绕开之后移动的孔，请删除通道并重新创建。
 
+{{ui:cable.shape}} 决定截面：{{ui:cable.shapeRound}}、带 {{ui:cable.side}} 的 {{ui:cable.shapeSquare}}，或 {{ui:cable.shapeSlot}}——用于排线、带子或绳子的扁平矩形，可设 {{ui:cable.thickness}} 和 {{ui:cable.slotWidth}}。扁槽在入口处平躺；{{ui:cable.upright}} 让它竖起来。{{ui:cable.level}} 会把出口沿所在的面上下移到入口的高度，穿墙的通道就会水平穿出。要一排多个开口：先做一个，取消组合，用 {{ui:editor.tool.array}} 复制管子，再与物体 {{ui:editor.tool.group}}。
+
 ## 偏移实体
 
 实体的每个面都可以向外或向内移动相同的距离。配合、盖子或卡扣连接需要的正是这个：四周留出 0.1 到 0.3 mm 的间隙，而各个特征留在原位，这是缩放做不到的。

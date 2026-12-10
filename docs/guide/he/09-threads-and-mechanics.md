@@ -126,6 +126,8 @@ summary: ברגים, אומים וחורים מוברגים שמתאימים ז�
 
 בפרופיל עגול מגדירים את {{ui:prop.outerDiameter}}, ובפרופיל מרובע, משושה או מתומן את {{ui:prop.bentTubeAcrossFlats}}. אם לפנים יש אותו פרופיל, מוצגים גם {{ui:prop.innerDiameter}} או {{ui:prop.bentTubeInnerAcrossFlats}}; הקלידו אותו וה-{{ui:prop.bentTubeWall}} ישתנה בהתאם. {{ui:prop.quality}} מופיע ראשון, במקום שבו לצינור הפשוט יש את הצלעות שלו: הוא קובע כמה פינות יש לפרופיל עגול ועד כמה עדין מחולקים הכיפופים. צינור כפוף שה-{{ui:prop.bentTubeBendAngle}} שלו הוא 0° הוא צינור ישר, ולכן כך מקבלים גם צינור מרובע, משושה או מתומן.
 
+הפרופיל {{ui:bentTube.profileRectangle}} הוא חריץ שטוח: {{ui:prop.height}} ו{{ui:prop.width}} נקבעים בנפרד. בהתחלה הרוחב שוכב לרוחב, בצד הכיפוף הראשון. בפנים הוא יכול להיות עגול, מרובע, משושה, מתומן או מלא.
+
 ## לופט
 
 {{ui:shape.loft}} מחבר מתאר אחד למטה למתאר אחר למעלה, כמו לופט ב-Fusion: מתאם צינור גמיש מקוטר אחד לאחר, מאוורר מרובע אל תעלה עגולה, מעמד שמסתובב לקראת הראש. לכל קצה בוחרים {{ui:prop.loftBottomOutline}} ו-{{ui:prop.loftTopOutline}}: {{ui:loft.round}}, {{ui:loft.rectangle}} עם {{ui:prop.loftBottomCorner}}, או {{ui:loft.polygon}} עם מספר הפינות שלו, וכן את הרוחב והאורך של כל קצה ואת הגובה. {{ui:prop.loftOffsetX}} ו-{{ui:prop.loftOffsetZ}} מזיזים את הקצה העליון הצידה למעבר משופע; הקצה התחתון נשאר במקומו.

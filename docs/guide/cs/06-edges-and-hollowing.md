@@ -243,6 +243,8 @@ V části {{ui:mold.mix}} okno říká, co si pro lití připravit, ať vytvář
 
 Dokud je panel otevřený, těleso je průhledné, s kanálem uvnitř a značkou na každém konci. Panel ukáže délku kanálu, nejostřejší oblouk a nejtenčí stěnu, červeně, když musel být oblouk nebo stěna menší, než bylo žádáno; pak pomůže menší hodnota u {{ui:cable.minBend}} nebo jiný vstup či výstup. {{ui:cable.pickAgain}} přesune konec. {{ui:cable.apply}} kanál vyřízne: stane se z něj {{ui:shape.bentTube}} jako výřez, seskupená s tělesem, takže těleso zůstane přesné, a po zrušení skupiny se trubka dá ještě změnit. Ohnutá trubka má nejvýš jedenáct oblouků; cesta, která jich potřebuje víc, chce jiný vstup nebo výstup. Dokud je panel otevřený, cesta se po posunutí otvoru hledá znovu; po {{ui:cable.apply}} zůstane trubka, jak je. Má-li obejít otvor posunutý později, kanál smažte a vytvořte znovu.
 
+{{ui:cable.shape}} určuje průřez: {{ui:cable.shapeRound}}, {{ui:cable.shapeSquare}} s jeho {{ui:cable.side}}, nebo {{ui:cable.shapeSlot}}, plochý obdélník pro plochý kabel, pásek nebo šňůrku, s {{ui:cable.thickness}} a {{ui:cable.slotWidth}}. Štěrbina leží u vstupu naplocho; {{ui:cable.upright}} ji postaví. {{ui:cable.level}} posune výstup po jeho ploše nahoru nebo dolů do výšky vstupu, takže kanál stěnou vyjde vodorovně. Pro více otvorů v řadě udělejte jeden, zrušte skupinu, zopakujte trubku nástrojem {{ui:editor.tool.array}} a znovu použijte {{ui:editor.tool.group}} s tělesem.
+
 ## Odsazení těles
 
 Každou plochu tělesa lze posunout o stejnou vzdálenost ven nebo dovnitř. To potřebuje lícovaný spoj, víko nebo zacvakávací spoj: mezera 0,1 až 0,3 mm dokola, zatímco prvky zůstanou na místě, což změna měřítka nedá.

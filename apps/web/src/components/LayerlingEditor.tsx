@@ -58,7 +58,7 @@ import type { MoldOpeningPick, MoldPreview } from "./workplane/MoldPreviewOverla
 import { FIT_TEST_CLEARANCES, getPrinterPlay, MAX_PRINTER_PLAY, MIN_PRINTER_PLAY, normalizePrinterPlay, PRINTER_PLAY_SETTINGS, printerPlayPrinter, printerPlaySource, printerPlayStart, setPrinterPlay, setPrinterPlayPrinter, withPrinterPlay } from "@/lib/printerPlay";
 import { FIT_TEST_PIN_DIAMETER, fitTestHoles, fitTestShape, fitTestSpot } from "@/lib/fitTest";
 import { fitTestPinBaseChosen } from "@/lib/breakawayBase";
-import { CABLE_DEFAULTS, cableChannelShapeFields, cableEndNear, cableGrid, findCableChannel, normalizeCableOptions, type CableChannelError, type CableChannelOptions, type CableChannelResult, type CableEnd, type CableGrid, type Vec3 as CableVec3 } from "@/lib/cableChannel";
+import { CABLE_DEFAULTS, cableChannelShapeFields, cableEndNear, cableGrid, findCableChannel, levelCableEnd, normalizeCableOptions, type CableChannelError, type CableChannelOptions, type CableChannelResult, type CableEnd, type CableGrid, type Vec3 as CableVec3 } from "@/lib/cableChannel";
 import type { CableChannelEndName, CableChannelPanelResult } from "./workplane/CableChannelPanel";
 import type { CadLidRequest } from "@/lib/cadLid";
 import { cookieCutterFillets, cookieCutterProfiles, normalizeCookieCutterOptions, outlineFromCurves, outlineFromLoops, sampledCurveLoop, unitedFootprint, type CookieCutterOptions, type CurveLoop } from "@/lib/cookieCutter";
@@ -3219,7 +3219,7 @@ function mcpLoftChange(params: Record<string, unknown>): Partial<LoftMeasures> {
 const MCP_GRIDFINITY_KEYS_NEEDS = "gridfinityKeys needs a Gridfinity baseplate with gridfinitySwallowtail and pockets at its back or right, sides without padding or with exactly 21 mm of padding and gridfinityHalfCells";
 const MCP_GRIDFINITY_CLIPS_NEEDS = "gridfinityClips needs a Gridfinity baseplate with gridfinityClipNotches, not fitted to an outline";
 const MCP_GRIDFINITY_LABELS_NEEDS = "gridfinityLabels needs a Gridfinity bin or tray with gridfinityLabelSwap and a label shelf or compartment label with a slot";
-const MCP_BENT_TUBE_KEYS = ["bentTubeProfile", "bentTubeInnerProfile", "bentTubeSize", "bentTubeWall", "bentTubeQuality", "bentTubeSegments"] as const;
+const MCP_BENT_TUBE_KEYS = ["bentTubeProfile", "bentTubeInnerProfile", "bentTubeSize", "bentTubeProfileWidth", "bentTubeWall", "bentTubeQuality", "bentTubeSegments"] as const;
 
 /**
  * Ein gebogenes Rohr bekommt seinen Rahmen aus Profil und Segmenten. Nur wer
@@ -4425,7 +4425,7 @@ export function LayerlingEditor({
   const [cableTool, setCableTool] = useState<(CableChannelOptions & { targetId: string; entry: CableEnd | null; exit: CableEnd | null; picking: CableChannelEndName | null; busy: boolean; error: string | null }) | null>(null);
   const [cableSearch, setCableSearch] = useState<{ working: boolean; result: CableChannelResult | null } | null>(null);
   /** The body as a grid for the search, kept while the body stays as it is: moving an end or a slider searches again at once. */
-  const cableGridRef = useRef<{ key: string; grid: CableGrid | null } | null>(null);
+  const cableGridRef = useRef<{ key: string; grid: CableGrid | null; triangles: ArrayLike<number> } | null>(null);
   /** The cookie cutter's panel (#982): what it is made from and the settings it is built with, kept for the next cutter. */
   const [cookieCutterTool, setCookieCutterTool] = useState<(CookieCutterSettings & { targetIds: string[]; busy: boolean; error: string | null }) | null>(null);
   const [simplifyToolId, setSimplifyToolId] = useState<string | null>(null);
@@ -5532,7 +5532,7 @@ export function LayerlingEditor({
     if (result?.ok && tubeAsset) {
       preview.push(canonicalizeShape({
         ...makeShapeFromAsset(tubeAsset, { x: 0, z: 0 }),
-        ...cableChannelShapeFields(result, cableTool.diameter),
+        ...cableChannelShapeFields(result),
         id: "cable-channel-preview",
         name: t("cable.title"),
         color: result.tight || result.thin ? "#e5484d" : "#dd7906",
@@ -5553,7 +5553,8 @@ export function LayerlingEditor({
       } as WorkplaneShape));
     };
     mark(cableTool.entry, "cable-channel-entry", "#2ea043");
-    mark(cableTool.exit, "cable-channel-exit", "#c83c32");
+    // The exit where the channel comes out: moved to the entry's height when it is to come out level.
+    mark(result?.ok ? result.exit : cableTool.exit, "cable-channel-exit", "#c83c32");
     return preview;
   }, [cableSearch?.result, cableTool]);
   const viewportShapes = useMemo(() => {
@@ -11883,16 +11884,19 @@ export function LayerlingEditor({
       return box.minX < body.maxX && box.maxX > body.minX && box.minY < body.maxY && box.maxY > body.minY && box.minZ < body.maxZ && box.maxZ > body.minZ;
     });
     const key = projectShapesFingerprint([target, ...looseHoles]);
-    let grid = cableGridRef.current?.key === key ? cableGridRef.current.grid : null;
-    if (!grid) {
+    let kept = cableGridRef.current?.key === key ? cableGridRef.current : null;
+    if (!kept) {
       const holeTriangles = looseHoles.map((hole) => {
         const mesh = meshForShape(hole);
         return mesh.faces.flatMap((face) => face.flatMap((index) => mesh.vertices[index]));
       });
-      grid = cableGrid(await faceReadPositionsOffThread(target, geometryAbortRef.current?.signal), undefined, holeTriangles);
-      cableGridRef.current = { key, grid };
+      const triangles = await faceReadPositionsOffThread(target, geometryAbortRef.current?.signal);
+      kept = { key, grid: cableGrid(triangles, undefined, holeTriangles), triangles };
+      cableGridRef.current = kept;
     }
-    return grid ? findCableChannel(grid, entry, exit, options) : { ok: false, error: "noBody" };
+    // Coming out level (Discussion #2525): the exit moved to the entry's height on its face.
+    const end = options.level ? levelCableEnd(kept.triangles, entry, exit) : exit;
+    return kept.grid ? findCableChannel(kept.grid, entry, end, options) : { ok: false, error: "noBody" };
   }, []);
 
   /**
@@ -11910,7 +11914,7 @@ export function LayerlingEditor({
     const name = displayShapeName(target);
     const hole = canonicalizeShape({
       ...makeShapeFromAsset(tubeAsset, { x: 0, z: 0 }),
-      ...cableChannelShapeFields(path, options.diameter),
+      ...cableChannelShapeFields(path),
       name: t("cable.name", { name }),
     } as WorkplaneShape);
     const sourceFingerprint = projectShapesFingerprint(shapesRef.current);
@@ -12019,7 +12023,7 @@ export function LayerlingEditor({
       window.clearTimeout(timer);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [cableTool?.targetId, cableTool?.entry, cableTool?.exit, cableTool?.picking, cableTool?.diameter, cableTool?.minBend, cableTool?.minWall, Boolean(cableTool), searchCableChannel, cableSceneKey]);
+  }, [cableTool?.targetId, cableTool?.entry, cableTool?.exit, cableTool?.picking, cableTool?.diameter, cableTool?.shape, cableTool?.width, cableTool?.upright, cableTool?.level, cableTool?.minBend, cableTool?.minWall, Boolean(cableTool), searchCableChannel, cableSceneKey]);
 
   const applyCableTool = useCallback(() => {
     const path = cableSearch?.result;
@@ -18910,6 +18914,8 @@ export function LayerlingEditor({
         if (params.sidesFollowSize === true && params.sides !== undefined) throw new Error("sidesFollowSize: true lets the size choose the side count - leave sides out");
         const sizePreset = washer ?? screwHole ?? nutPocket;
         // A size on its own is a profiled tube's size across flats: a hexagon is wider than deep (#2556).
+        // The flat rectangle is the bent tube's (a ribbon slot); a straight tube gets one by its width and depth.
+        if ((kind === "tube" || kind === "ring") && params.bentTubeProfile === "rectangle") throw new Error("bentTubeProfile rectangle is for a bent tube: give a straight tube the square profile and its width and depth");
         const sizedTubeProfile = (kind === "tube" || kind === "ring") && params.width === undefined && params.depth === undefined && mcpOptionalNumber(params.size) !== undefined
           ? tubeProfilesOf({ bentTubeProfile: params.bentTubeProfile as WorkplaneShape["bentTubeProfile"] }).profile : undefined;
         const sizedTubeBox = sizedTubeProfile ? tubeProfileFootprint(sizedTubeProfile, mcpOptionalNumber(params.size)!) : undefined;
@@ -19418,6 +19424,7 @@ export function LayerlingEditor({
         // An outline (#1061) sets the plate's box and place after everything else that sizes it.
         Object.assign(patch, mcpGridfinityOutlinePatch({ ...target, ...patch }, params));
         if ((target.kind === "tube" || target.kind === "ring") && (params.bentTubeProfile !== undefined || params.bentTubeInnerProfile !== undefined)) {
+          if (params.bentTubeProfile === "rectangle") throw new Error("bentTubeProfile rectangle is for a bent tube: give a straight tube the square profile and its width and depth");
           const prev = tubeProfilesOf(target);
           const next = tubeProfilesOf({ ...target, ...patch });
           if (patch.bentTubeProfile === "round") patch.bentTubeProfile = undefined;
@@ -21527,7 +21534,16 @@ export function LayerlingEditor({
         const entry = cableEndNear(triangles, coordinates(params.entry, "entry"));
         const exit = cableEndNear(triangles, coordinates(params.exit, "exit"));
         if (!entry || !exit) throw new Error(t("cable.error.noBody"));
-        const options = normalizeCableOptions({ diameter: Number(params.diameter ?? NaN), minBend: Number(params.minBend ?? NaN), minWall: Number(params.minWall ?? NaN) });
+        const options = normalizeCableOptions({
+          diameter: Number(params.diameter ?? NaN),
+          shape: typeof params.shape === "string" ? params.shape as CableChannelOptions["shape"] : undefined,
+          width: Number(params.width ?? NaN),
+          upright: params.upright === true,
+          level: params.level === true,
+          minBend: Number(params.minBend ?? NaN),
+          minWall: Number(params.minWall ?? NaN),
+        });
+        if (params.shape !== undefined && params.shape !== options.shape) throw new Error("Pass shape as round, square or slot");
         const result = await searchCableChannel(target, entry, exit, options);
         if (!result.ok) throw new Error(cableErrorMessage(result.error));
         const round = (value: number) => Math.round(value * 100) / 100;
@@ -21541,8 +21557,10 @@ export function LayerlingEditor({
           thin: result.thin,
           holesAround: result.holes,
           entry: { x: round(entry.point[0]), y: round(entry.point[1]), z: round(entry.point[2]) },
-          exit: { x: round(exit.point[0]), y: round(exit.point[1]), z: round(exit.point[2]) },
+          exit: { x: round(result.exit.point[0]), y: round(result.exit.point[1]), z: round(result.exit.point[2]) },
           diameter: options.diameter,
+          shape: options.shape,
+          ...(options.shape === "slot" ? { width: options.width, upright: options.upright } : {}),
         };
         if (params.apply === false) return { channel };
         const { group } = await makeCableChannel(target, result, options);
