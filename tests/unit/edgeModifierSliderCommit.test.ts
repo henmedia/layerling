@@ -76,4 +76,14 @@ describe("the edge tool's number field", () => {
     expect(onChange).toHaveBeenCalledWith(5);
     expect(onEnter).toHaveBeenCalledWith(5);
   });
+  // Discussion #552: the chamfer angle kept 22.5 but the field showed 23.
+  it("shows the decimals of an angle that has them when the field asks for them", () => {
+    container = document.createElement("div");
+    document.body.appendChild(container);
+    const root = createRoot(container);
+    act(() => {
+      root.render(createElement(EdgeModifierSlider, { label: "Angle", value: 22.5, min: 5, max: 85, step: 1, decimals: 2, unit: "°", workspace: DEFAULT_WORKPLANE_WORKSPACE, onChange: () => undefined }));
+    });
+    expect(container.querySelector<HTMLInputElement>("input[type=text]")!.value).toBe("22.5");
+  });
 });
