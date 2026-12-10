@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { changesLockedOutline } from "@/lib/sketchLock";
 import { withSmoothSketchHandles } from "@/lib/sketchSmoothHandles";
 import { curveSketchSegment, flipSketchSegmentCurve, isSegmentCurved, straightenSketchSegment } from "@/lib/sketchSegmentCurve";
 import type { SketchProfile } from "@/types/layerling";
@@ -182,5 +183,29 @@ describe("flipping the bow of a curved side (Discussion #2566)", () => {
       segments: [{ id: "s", kind: "bezier", startId: "a", endId: "b" }],
     };
     expect(flipSketchSegmentCurve(flat, "s")).toBeNull();
+  });
+
+  it("leaves the sides of a locked smooth outline alone (Antigravity round 2)", () => {
+    const points = [{ id: "a", x: 0, z: 0, locked: true }, { id: "b", x: 20, z: 15, locked: true }, { id: "c", x: 40, z: 0, locked: true }, { id: "d", x: 20, z: 40 }];
+    const profile = withSmoothSketchHandles({ points, segments: [{ id: "s0", kind: "smooth", startId: "a", endId: "b" }, { id: "s1", kind: "smooth", startId: "b", endId: "c" }, { id: "s2", kind: "bezier", startId: "b", endId: "d" }] });
+    const b = profile.points.find((p) => p.id === "b")!;
+    profile.points.find((p) => p.id === "d")!.handleIn = { x: 30, z: 30 };
+    b.handleOut = { x: 20 + (20 - 20) / 3, z: 15 + (40 - 15) / 3 };
+    const flipped = flipSketchSegmentCurve(profile, "s2");
+    expect(flipped).not.toBeNull();
+    expect(flipped!.segments.filter((s) => s.id !== "s2").map((s) => s.kind)).toEqual(["smooth", "smooth"]);
+    expect(changesLockedOutline(profile, flipped!)).toBe(false);
+  });
+
+  it("curving a side next to a Smooth Curve keeps the split when it is smoothed again (Antigravity round 2)", () => {
+    const profile: SketchProfile = {
+      points: [{ id: "a", x: 0, z: 0 }, { id: "b", x: 20, z: 15 }, { id: "c", x: 40, z: 10 }],
+      segments: [{ id: "s0", kind: "smooth", startId: "a", endId: "b" }, { id: "s1", kind: "line", startId: "b", endId: "c" }],
+    };
+    const curved = curveSketchSegment(withSmoothSketchHandles(profile), "s1")!;
+    const b = curved.points.find((p) => p.id === "b")!;
+    expect(b.mode).toBe("split");
+    expect(curved.segments.find((s) => s.id === "s0")!.kind).toBe("bezier");
+    expect(withSmoothSketchHandles(curved).points.find((p) => p.id === "b")!.handleOut).toEqual(b.handleOut);
   });
 });

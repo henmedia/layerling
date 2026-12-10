@@ -78,7 +78,9 @@ function runOnInOneLine(point: SketchPoint) {
 
 function joinedKind(a: SketchSegment, b: SketchSegment): SketchSegment["kind"] {
   if (isLine(a) && isLine(b)) return "line";
-  return a.kind === "smooth" || b.kind === "smooth" ? "smooth" : "bezier";
+  // A Smooth Curve side joined with a line or another smooth side stays smooth; joined with a plain curve it is a plain
+  // curve, so the handles of that end are not laid anew over what was split or flipped there (Antigravity round 2).
+  return (a.kind === "smooth" || b.kind === "smooth") && a.kind !== "bezier" && b.kind !== "bezier" ? "smooth" : "bezier";
 }
 
 /**

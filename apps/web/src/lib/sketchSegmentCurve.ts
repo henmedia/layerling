@@ -13,6 +13,21 @@ export function isSegmentCurved(profile: SketchProfile, segment: SketchSegment) 
 }
 
 /**
+ * Sides drawn with the Smooth Curve tool have their handles laid anew whenever another smooth curve is added or a
+ * neighbour point is deleted, which would undo a split or flip at these points; they keep their shape but become
+ * plain curves, as when points are split (Antigravity rounds 1 and 2). Sides whose two ends are both locked stay,
+ * a locked outline does not change.
+ */
+function withoutSmoothSidesAt(profile: SketchProfile, pointIds: ReadonlySet<string>) {
+  if (!pointIds.size) return;
+  const locked = new Set(profile.points.filter((point) => point.locked).map((point) => point.id));
+  profile.segments = profile.segments.map((entry) =>
+    entry.kind === "smooth" && (pointIds.has(entry.startId) || pointIds.has(entry.endId)) && !(locked.has(entry.startId) && locked.has(entry.endId))
+      ? { ...entry, kind: "bezier" as const }
+      : entry);
+}
+
+/**
  * Bends a straight side into a curve, by a quarter of its length. It bows away from the sides it is joined
  * to, so a side that cuts a corner off rounds that corner instead of bending against it (Discussion #1782).
  * Where the neighbours do not say (none, or one on each side), it bows away from the middle of a closed
@@ -66,6 +81,7 @@ export function curveSketchSegment(profile: SketchProfile, segmentId: string, bu
   to.handleIn = { x: to.x - (sign * dx) / 3 + normal.x * push, z: to.z - (sign * dz) / 3 + normal.z * push };
   // A smooth point keeps its two handles in one line; two curves bowing out at it no longer do, so it becomes a
   // split corner instead of pulling the other curve round when one handle is dragged.
+  const splitIds = new Set<string>();
   for (const point of [from, to]) {
     if (point.mode !== "smooth" || !point.handleIn || !point.handleOut) continue;
     const inX = point.handleIn.x - point.x;
@@ -73,8 +89,12 @@ export function curveSketchSegment(profile: SketchProfile, segmentId: string, bu
     const outX = point.handleOut.x - point.x;
     const outZ = point.handleOut.z - point.z;
     const inLine = Math.abs(inX * outZ - inZ * outX) <= 1e-6 * Math.max(1, Math.hypot(inX, inZ) * Math.hypot(outX, outZ)) && inX * outX + inZ * outZ <= 0;
-    if (!inLine) point.mode = "split";
+    if (!inLine) {
+      point.mode = "split";
+      splitIds.add(point.id);
+    }
   }
+  withoutSmoothSidesAt(next, splitIds);
   return next;
 }
 
@@ -117,13 +137,7 @@ export function flipSketchSegmentCurve(profile: SketchProfile, segmentId: string
     const inLine = Math.abs(inX * outZ - inZ * outX) <= 1e-6 * Math.max(1, Math.hypot(inX, inZ) * Math.hypot(outX, outZ)) && inX * outX + inZ * outZ <= 0;
     if (!inLine) point.mode = "split";
   }
-  // Sides drawn with the Smooth Curve tool have their handles laid anew whenever another smooth curve is added or a
-  // neighbour point is deleted, which would undo the flip; they stay as they are but become plain curves, as when
-  // points are split (Antigravity round 1).
-  next.segments = next.segments.map((entry) =>
-    entry.kind === "smooth" && (entry.id === segment.id || [entry.startId, entry.endId].some((id) => id === start.id || id === end.id))
-      ? { ...entry, kind: "bezier" as const }
-      : entry);
+  withoutSmoothSidesAt(next, new Set([start.id, end.id]));
   return next;
 }
 
