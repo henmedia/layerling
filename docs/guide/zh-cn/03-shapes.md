@@ -76,6 +76,8 @@ layerling 里的每个零件都从一个形状开始。用这些形状，你可�
 
 ![一个改变了顶部半径和高度的圆锥：每个数值旁的小箭头可恢复该值，底部的两个按钮可保存或重置该形状的默认值。](shot:property-reset)
 
+设置名称旁的小 **i**（{{ui:inspector.showExplanation}}）会打开该设置的说明，再按一次就关上，所以说明在你需要之前不会碍事。Gridfinity 盒子把尺寸、壁、底和手指凹槽放在上面，其余折叠成点击标题即可展开的分组：{{ui:gridfinity.sectionLip}}、{{ui:gridfinity.sectionLabels}}、{{ui:gridfinity.sectionOpenSides}}和{{ui:gridfinity.sectionOverhang}}。
+
 {{ui:inspector.saveDefaults}} 会把你在该形状上的改动保存为同类型每个新形状的起点：尺寸、形状的设置和颜色。把一个圆柱体涂成绿色，按下按钮，之后添加的每个圆柱体都是绿色；其他类型保持各自的颜色。{{ui:inspector.resetDefaults}} 把该类型恢复为应用的初始状态。有各自默认值的类型会在设置的 {{ui:workspace.shapeDefaults}} 下标出。从起始页新建的设计也会以这些默认值开始；数值保存在此浏览器中。
 
 锥形或倾斜的长方体、圆柱体、椭圆、多边形、管或圆环保持精确形状；胶囊、星形、心形、月牙、燕尾、顶部和底部边缘未倒圆的圆角长方体，以及直的或圆的滚花（其倒角端也随之收窄）同样如此：倒角和圆角可以像在普通形状上一样作用于它，STEP 导出也会写出它。扭曲的形状同样如此：它的截面随高度精确旋转，侧面从底部到顶部均匀盘旋。

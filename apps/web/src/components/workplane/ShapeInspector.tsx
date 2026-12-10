@@ -7,7 +7,7 @@ import { GuideHelpLink } from "@/components/GuideHelpLink";
 import { SnapGridMenuItems } from "@/components/workplane/SnapGridMenu";
 import { guideChapterForShape, guideSectionForShape } from "@/lib/guideLinks";
 import { useInspectorCard } from "@/lib/inspectorCards";
-import { Scissors, AlignCenter, Amphora, Boxes, ClipboardPaste, Cone, ChevronDown, ChevronUp, Copy, Cylinder, Download, Eraser, Eye, EyeOff, FolderOpen, Grid3x3, ImageUp, Lamp, Lasso, Layers, Link2, Lock, Minus, Move3d, MousePointerClick, Pencil, Plus, RefreshCw, RotateCcw, Rotate3d, Ruler, Shield, ShieldCheck, Shrink, SlidersHorizontal, Spline, Split, Sprout, Tags, Trash2, TrendingDown, Unlock, Waves, X } from "lucide-react";
+import { Info, Scissors, AlignCenter, Amphora, Boxes, ClipboardPaste, Cone, ChevronDown, ChevronUp, Copy, Cylinder, Download, Eraser, Eye, EyeOff, FolderOpen, Grid3x3, ImageUp, Lamp, Lasso, Layers, Link2, Lock, Minus, Move3d, MousePointerClick, Pencil, Plus, RefreshCw, RotateCcw, Rotate3d, Ruler, Shield, ShieldCheck, Shrink, SlidersHorizontal, Spline, Split, Sprout, Tags, Trash2, TrendingDown, Unlock, Waves, X } from "lucide-react";
 import { firstInnerShapeLocked, groupHeld, holdsShapeLock } from "@/lib/shapeLock";
 import { allowsTypedAboveSliderMax, selectionSizeFields, selectionTakesSizes } from "@/lib/selectionSizes";
 import { createPortal } from "react-dom";
@@ -961,7 +961,12 @@ type ColorPropertyConfig = {
   onReset?: () => void;
 };
 
-type ShapePropertyConfig = RangePropertyConfig | TextPropertyConfig | SelectPropertyConfig | TogglePropertyConfig | ColorPropertyConfig;
+/**
+ * A row that belongs to a folded group (Discussion #2509): consecutive rows with the same `section` are drawn under one
+ * header that opens and closes them, so the basic settings of a body stand together and the rest is out of the way.
+ */
+type ShapePropertySection = { section?: MessageKey };
+type ShapePropertyConfig = (RangePropertyConfig | TextPropertyConfig | SelectPropertyConfig | TogglePropertyConfig | ColorPropertyConfig) & ShapePropertySection;
 /**
  * `angle`: the measure typed is an angle that changes the body's form through one size (a wedge's slope, a teardrop's tip),
  * so "Keep proportions" leaves the other sizes alone; scaled along, the angle stayed as it was (#1763).
@@ -3798,7 +3803,8 @@ function getShapePropertiesWithAppLimits(shape: WorkplaneShape, onUpdate: ShapeI
         properties.push({ id: "gridfinityScoopRadius", label: t("prop.gridfinityScoopRadius"), value: gridfinityScoopRadius(fields), min: MIN_GRIDFINITY_SCOOP_RADIUS, max, step: 0.5, hint: gridfinityScoopsLeftOut(fields) ? t("gridfinity.scoopsLeftOutHint") : undefined, onChange: (value) => onUpdate({ gridfinityScoopRadius: clamp(value, MIN_GRIDFINITY_SCOOP_RADIUS, max) }) });
       }
     }
-    return properties;
+    // A bin's size, walls, floor and scoops stay on top; the rest is folded away in groups below (Discussion #2509).
+    return plan.type === "bin" ? gridfinityBinSections(properties) : properties;
   }
 
   if (shape.kind === "hinge") {
@@ -12168,6 +12174,41 @@ function shapePropertyDefaults(kind: WorkplaneShape["kind"], workspace: Workplan
 // The motor shaft is a way to fill in the bore's rows, which reset themselves (Discussion #2436).
 const NO_RESET_PROPERTY_IDS = new Set(["color", "name", "boreShaft"]);
 
+/**
+ * The rows of a Gridfinity bin put into groups (Discussion #2509): the basics (size, walls, floor, scoops) first, then the
+ * stacking lip with magnets and corners, the label shelves, the open sides and the overhang, each folded away under its header.
+ */
+function gridfinityBinSections(properties: ShapePropertyConfig[]): ShapePropertyConfig[] {
+  const sectionOf = (id: string): MessageKey | undefined => {
+    if (id === "gridfinityLip" || id === "gridfinityLipChamfer" || id === "gridfinityMagnets" || id === "gridfinityBinCornerRadius") return "gridfinity.sectionLip";
+    if (id.startsWith("gridfinityLabel")) return "gridfinity.sectionLabels";
+    if (id.startsWith("gridfinityOpen")) return "gridfinity.sectionOpenSides";
+    if (id.startsWith("gridfinityOverhang")) return "gridfinity.sectionOverhang";
+    return undefined;
+  };
+  const order: Array<MessageKey | undefined> = [undefined, "gridfinity.sectionLip", "gridfinity.sectionLabels", "gridfinity.sectionOpenSides", "gridfinity.sectionOverhang"];
+  const marked = properties.map((property) => {
+    const section = sectionOf(property.id);
+    return section ? { ...property, section } : property;
+  });
+  // Stable: every group keeps its rows in the order they were made.
+  return order.flatMap((section) => marked.filter((property) => property.section === section));
+}
+
+/** A folded group of rows under a header of its own; the rows stay in the page while it is closed, hidden by the style sheet. */
+function PropertySection({ title, children }: { title: string; children: ReactNode }) {
+  const [open, setOpen] = useState(false);
+  return (
+    <div className={`property-section${open ? "" : " collapsed"}`}>
+      <button className="property-section-header" type="button" aria-expanded={open} onClick={() => setOpen((current) => !current)}>
+        <span>{title}</span>
+        <ChevronUp className={open ? "" : "collapsed"} size={20} strokeWidth={2.8} />
+      </button>
+      <div className="property-section-body">{children}</div>
+    </div>
+  );
+}
+
 function ShapePropertyRows({
   properties,
   defaults,
@@ -12187,6 +12228,22 @@ function ShapePropertyRows({
   onFormula?: (id: string, text: string | null | undefined) => void;
   onInteractionActiveChange?: (active: boolean) => void;
 }) {
+  if (properties.some((property) => property.section)) {
+    const groups: Array<{ section?: MessageKey; rows: ShapePropertyConfig[] }> = [];
+    properties.forEach((property) => {
+      const last = groups[groups.length - 1];
+      if (last && last.section === property.section) last.rows.push({ ...property, section: undefined });
+      else groups.push({ section: property.section, rows: [{ ...property, section: undefined }] });
+    });
+    return (
+      <>
+        {groups.map(({ section, rows }) => {
+          const inner = <ShapePropertyRows properties={rows} defaults={defaults} workspace={workspace} disabled={disabled} formulas={formulas} onFormula={onFormula} onInteractionActiveChange={onInteractionActiveChange} />;
+          return section ? <PropertySection key={`${section}-${rows[0].id}`} title={t(section)}>{inner}</PropertySection> : <Fragment key={`rows-${rows[0].id}`}>{inner}</Fragment>;
+        })}
+      </>
+    );
+  }
   const rows = properties.map((property) => {
     if (property.type === "text") {
       return <TextProperty {...property} key={property.id} disabled={disabled} onInteractionActiveChange={onInteractionActiveChange} />;
@@ -12225,6 +12282,32 @@ function ShapePropertyRows({
 }
 
 /** The small arrow next to a value that differs from its default. */
+/**
+ * The small "i" behind a property's name (Discussion #2509): the explanation of a setting is folded away until it is asked
+ * for, so a panel with many settings is not a wall of text. The paragraph stays in the page, hidden, so it is found as before.
+ */
+function PropertyInfoButton({ open, onToggle }: { open: boolean; onToggle: () => void }) {
+  return (
+    <button
+      type="button"
+      className={`property-info${open ? " open" : ""}`}
+      tabIndex={-1}
+      title={t("inspector.showExplanation")}
+      aria-label={t("inspector.showExplanation")}
+      aria-expanded={open}
+      // Inside a label: neither focus nor the label's own click should reach the field.
+      onPointerDown={(event) => event.stopPropagation()}
+      onClick={(event) => {
+        event.preventDefault();
+        event.stopPropagation();
+        onToggle();
+      }}
+    >
+      <Info size={13} strokeWidth={2.4} aria-hidden="true" />
+    </button>
+  );
+}
+
 function PropertyResetButton({ onClick }: { onClick: () => void }) {
   return (
     <button
@@ -12622,6 +12705,7 @@ export function RangeProperty({
   /** With several parts, "120%" gives each its own share instead of the shown value's. */
   onPercent?: (percent: number) => void;
 }) {
+  const [infoOpen, setInfoOpen] = useState(false);
   const holdInteraction = useInteractionHold(onInteractionActiveChange);
   const snapStepMm = useContext(SliderSnapContext);
   const draggingSliderRef = useRef(false);
@@ -12851,7 +12935,7 @@ export function RangeProperty({
             scrubbedRef.current = false;
             event.preventDefault();
           }}
-        >{label}{onReset ? <PropertyResetButton onClick={onReset} /> : null}</span>
+        >{label}{onReset ? <PropertyResetButton onClick={onReset} /> : null}{hint ? <PropertyInfoButton open={infoOpen} onToggle={() => setInfoOpen((current) => !current)} /> : null}</span>
         <span className="range-value-control">
           <input
             id={numberInputId}
@@ -12957,7 +13041,7 @@ export function RangeProperty({
       {row}
       {warning ? <p className="property-hint property-warning" role="status">{warning}</p> : null}
       {note ? <p className="property-hint">{note}</p> : null}
-      {hint ? <p className="property-hint">{hint}</p> : null}
+      {hint ? <p className="property-hint" hidden={!infoOpen}>{hint}</p> : null}
     </>
   ) : row;
 }
@@ -12970,6 +13054,7 @@ export function RangeProperty({
  * and a word being composed (Japanese, Chinese, Korean) is committed once, when it is done.
  */
 function TextProperty({ label, value, hint, disabled, maxLength = 24, onChange, onInteractionActiveChange }: Omit<TextPropertyConfig, "id"> & { id?: string } & { disabled?: boolean; maxLength?: number; onInteractionActiveChange?: (active: boolean) => void }) {
+  const [infoOpen, setInfoOpen] = useState(false);
   const holdInteraction = useInteractionHold(onInteractionActiveChange);
   const field = useRef<HTMLInputElement>(null);
   const editing = useRef(false);
@@ -12979,7 +13064,7 @@ function TextProperty({ label, value, hint, disabled, maxLength = 24, onChange, 
   }, [value]);
   const row = (
     <label className="text-property">
-      <span>{label}</span>
+      <span>{label}{hint ? <PropertyInfoButton open={infoOpen} onToggle={() => setInfoOpen((current) => !current)} /> : null}</span>
       <input
         ref={field}
         type="text"
@@ -13011,12 +13096,13 @@ function TextProperty({ label, value, hint, disabled, maxLength = 24, onChange, 
       />
     </label>
   );
-  return hint ? <>{row}<p className="property-hint">{hint}</p></> : row;
+  return hint ? <>{row}<p className="property-hint" hidden={!infoOpen}>{hint}</p></> : row;
 }
 
 function SelectProperty({ label, value, options, hint, fontSample, disabled, onChange, onReset }: Omit<SelectPropertyConfig, "id"> & { id?: string } & { disabled?: boolean; onReset?: () => void }) {
   // As for a number: a click on the label goes to the list and does not press the reset arrow.
   const selectId = useId();
+  const [infoOpen, setInfoOpen] = useState(false);
   if (fontSample !== undefined) return <FontPicker label={label} value={value} options={options} sample={fontSample} disabled={disabled} onChange={onChange} />;
   // Aufeinanderfolgende Eintraege mit derselben Ueberschrift werden zu einem
   // Block; ohne Ueberschrift stehen sie fuer sich.
@@ -13028,7 +13114,7 @@ function SelectProperty({ label, value, options, hint, fontSample, disabled, onC
   });
   return (
     <label className="select-property" htmlFor={selectId}>
-      <span>{label}{onReset ? <PropertyResetButton onClick={onReset} /> : null}</span>
+      <span>{label}{onReset ? <PropertyResetButton onClick={onReset} /> : null}{hint ? <PropertyInfoButton open={infoOpen} onToggle={() => setInfoOpen((current) => !current)} /> : null}</span>
       <select id={selectId} value={value} disabled={disabled} onChange={(event) => onChange(event.currentTarget.value)}>
         {blocks.map((block) => (
           block.group ? (
@@ -13046,31 +13132,33 @@ function SelectProperty({ label, value, options, hint, fontSample, disabled, onC
           )
         ))}
       </select>
-      {hint ? <small className="select-property-hint">{hint}</small> : null}
+      {hint ? <small className="select-property-hint" hidden={!infoOpen}>{hint}</small> : null}
     </label>
   );
 }
 
 function ColorProperty({ label, value, hint, disabled, onChange, onReset, onInteractionActiveChange }: Omit<ColorPropertyConfig, "id" | "type"> & { disabled?: boolean; onInteractionActiveChange?: (active: boolean) => void }) {
+  const [infoOpen, setInfoOpen] = useState(false);
   return (
     <div className="select-property">
-      <span>{label}{onReset ? <PropertyResetButton onClick={onReset} /> : null}</span>
+      <span>{label}{onReset ? <PropertyResetButton onClick={onReset} /> : null}{hint ? <PropertyInfoButton open={infoOpen} onToggle={() => setInfoOpen((current) => !current)} /> : null}</span>
       <label className="name-tag-swatch" style={{ "--swatch": value } as CSSProperties} title={label}>
         <CustomColorInput color={value} disabled={disabled} onCommit={onChange} onInteractionActiveChange={onInteractionActiveChange} />
       </label>
-      {hint ? <small className="select-property-hint">{hint}</small> : null}
+      {hint ? <small className="select-property-hint" hidden={!infoOpen}>{hint}</small> : null}
     </div>
   );
 }
 
 function ToggleProperty({ label, value, area, sub, hint, disabled, onChange, onReset }: Omit<TogglePropertyConfig, "id" | "type"> & { disabled?: boolean; onReset?: () => void }) {
+  const [infoOpen, setInfoOpen] = useState(false);
   const row = (
     <label className={`${area ? `check-property check-property-${area}` : "check-property"}${sub ? " check-property-sub" : ""}`}>
       <input type="checkbox" role="switch" checked={value} disabled={disabled} onChange={(event) => onChange(event.currentTarget.checked)} />
-      <span>{label}{onReset ? <PropertyResetButton onClick={onReset} /> : null}</span>
+      <span>{label}{onReset ? <PropertyResetButton onClick={onReset} /> : null}{hint ? <PropertyInfoButton open={infoOpen} onToggle={() => setInfoOpen((current) => !current)} /> : null}</span>
     </label>
   );
-  return hint ? <>{row}<p className="property-hint">{hint}</p></> : row;
+  return hint ? <>{row}<p className="property-hint" hidden={!infoOpen}>{hint}</p></> : row;
 }
 
 /** Holt eine Auswahl aus der Merkmalsliste heraus, um sie woanders zu zeichnen. */

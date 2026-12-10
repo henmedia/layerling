@@ -88,6 +88,20 @@
   },
   {
     "topic": {
+      "en": "Shapes",
+      "de": "Formen"
+    },
+    "title": {
+      "en": "Explanations behind an i, Gridfinity settings in groups",
+      "de": "Erklärungen hinter einem i, Gridfinity-Einstellungen in Gruppen"
+    },
+    "body": {
+      "en": "The explanation under a setting is now folded away behind a small i next to its name, so long panels are no longer a wall of text. A Gridfinity bin keeps its size, walls, floor and finger scoops on top; the lip with magnets and corners, the label shelves, the open sides and the overhang each sit in a group that opens on its header.",
+      "de": "Die Erklärung unter einer Einstellung ist jetzt hinter einem kleinen i neben ihrem Namen eingeklappt, lange Felder sind also keine Textwand mehr. Eine Gridfinity-Box zeigt Größe, Wände, Boden und Griffmulden oben; Lippe mit Magneten und Ecken, Etikettregale, offene Seiten und Überstand liegen je in einer Gruppe, die sich über ihre Überschrift öffnet."
+    }
+  },
+  {
+    "topic": {
       "en": "Text",
       "de": "Text"
     },

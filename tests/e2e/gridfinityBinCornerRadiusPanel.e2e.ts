@@ -67,11 +67,12 @@ describe("a Gridfinity bin's corner radius in its settings", () => {
     expect(field(mount({ ...bin, gridfinityBinCornerRadius: 1.2 })).value).toBe("1.20");
   });
 
-  it("sits under the magnet holes and before the wall", () => {
+  it("sits under the magnet holes, in the folded group after the wall (Discussion #2509)", () => {
     const text = mount(bin).textContent ?? "";
     expect(text.indexOf("Corner radius")).toBeGreaterThan(text.indexOf("Magnet holes"));
     expect(text.indexOf("Magnet holes")).toBeGreaterThan(-1);
-    expect(text.indexOf("Corner radius")).toBeLessThan(text.indexOf("Wall thickness"));
+    expect(text.indexOf("Corner radius")).toBeGreaterThan(text.indexOf("Wall thickness"));
+    expect(text.indexOf("Lip, magnets and corners")).toBeGreaterThan(text.indexOf("Wall thickness"));
   });
 
   it("has no row where every corner is square on an open side, and one where a corner is left", () => {
