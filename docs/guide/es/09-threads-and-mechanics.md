@@ -287,6 +287,16 @@ El {{ui:shape.skadisOpenGridSnap}} se empuja en una celda desde delante y encaja
 
 El {{ui:shape.skadisTClip}} y el {{ui:shape.skadisTClipSeat}} sujetan una pieza al tablero sin ganchos: la pieza se imprime sin soportes y se quita con un cuarto de vuelta. Siguen el Skådis T-Clip System de Line Arc Line (CC BY 4.0) y los clips enrasados de tchoupshop (CC BY-SA 4.0), con las medidas de sus archivos publicados, así que también encajan clips y asientos impresos desde allí. Donde deba colgar la pieza, corta un agujero redondo de 28,28 mm a través de ella con un cilindro como agujero y pon el asiento en el fondo: la parte de atrás contra el tablero y la ranura en vertical sobre una ranura del tablero. Agrupa primero la pieza con el agujero y solo después con el asiento, o el agujero también quitaría el asiento. Imprime el clip tumbado, mételo de pie por el asiento en la ranura del tablero y gíralo un cuarto: su pie queda atravesado detrás del tablero y su cabeza aprieta el asiento. En {{ui:prop.skadisOpenGridType}}, {{ui:skadis.tClipStandard}} tiene una barra para girarlo con la mano; {{ui:skadis.tClipFlush}} acaba dentro del asiento, así que nada sobresale del agujero. {{ui:prop.skadisBoard}} fija la longitud del clip: 5 mm para un tablero IKEA sin pintar, unos 5,4 mm para uno pintado.
 
+## VESA plate
+
+The {{ui:shape.vesaPlate75}} and the {{ui:shape.vesaPlate100}} (shape library, under {{ui:library.section.systems}}) are flat plates with the four holes of the VESA MIS-D (FDMI) mounting pattern that monitors and displays carry on their back: 75 × 75 mm or 100 × 100 mm, measured from centre to centre, for M4 screws. Both are the same shape; {{ui:vesaPlate.pattern}} in the settings switches between the two, and the plate grows or shrinks by the difference so the margin round the holes stays. The plate lies flat as it prints.
+
+- {{ui:prop.width}} and {{ui:prop.length}} are the plate's size, {{ui:vesaPlate.thickness}} its thickness (5 mm to begin with). A new plate reaches 10 mm past the outer holes: 95 × 95 mm for 75, 120 × 120 mm for 100.
+- {{ui:vesaPlate.hole}} starts at 4.5 mm, an M4 screw with some room for the print. For M3 try 3.4 mm, for M5 5.5 mm; printers differ, so print one plate and check the screws before you print the big part.
+- {{ui:vesaPlate.corner}} rounds the four corners, never so far that a hole is left with less than 2 mm of plate.
+
+The holes always sit on the exact pattern about the middle of the plate, however large it is. A plate smaller than the pattern plus the hole and 4 mm each way stays closed, and the line under {{ui:vesaPlate.hole}} says how large it has to be. Draw whatever the plate should carry on it and combine the two, or copy the plate for an adapter between two mounts.
+
 ## Bisagra
 
 La {{ui:shape.hinge}} se imprime de una pieza y después se mueve (*print-in-place*): dos hojas abiertas y planas sobre la placa, con nudillos alternos sobre un mismo eje entre ellas. El pasador pertenece a la hoja trasera y pasa con holgura por los nudillos de la delantera. Ajustas {{ui:prop.hingeLength}}, {{ui:prop.hingeOpenWidth}} y {{ui:prop.hingeKnuckleDiameter}}, además del número de {{ui:prop.hingeKnuckles}} (impar, para que el pasador quede sujeto por los dos extremos), {{ui:prop.hingePinDiameter}} y {{ui:prop.hingeLeafThickness}}.

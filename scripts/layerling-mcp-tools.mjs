@@ -24,7 +24,7 @@ export const editorTargetSchema = {
  */
 export const creatableShapeKinds = [
   "box", "roundedBox", "cube", "cylinder", "slot", "ellipse", "polygon", "roof", "sphere", "cone", "pyramid", "wedge", "cove", "archPart",
-  "roundRoof", "halfSphere", "paraboloid", "curvedCone", "torus", "loft", "vase", "tube", "bentTube", "star", "heart", "crescent", "sector", "text", "thread", "spring", "gridfinity", "gear", "hirth", "pulley", "patties", "pictureFrame", "windowFrame", "cagedLadder", "pipeClamp",
+  "roundRoof", "halfSphere", "paraboloid", "curvedCone", "torus", "loft", "vase", "tube", "bentTube", "star", "heart", "crescent", "sector", "text", "thread", "spring", "gridfinity", "gear", "hirth", "pulley", "patties", "pictureFrame", "windowFrame", "vesaPlate", "cagedLadder", "pipeClamp",
   "hinge", "knurl", "dovetail", "skadis", "screwBoss", "snapFit", "latch", "rib", "counterbore", "countersink", "doubleCountersink", "finishingWasher", "teardrop", "port", "ruler", "sketch",
 ];
 
@@ -430,6 +430,9 @@ export const shapeSettingSchema = {
   ladderCageBars: { type: "number", description: "Caged ladder only: how many vertical bars join every hoop, 0 to 30 (default 5), spread evenly round the cage in front of the rails." },
   ladderBarThickness: { type: "number", description: "Caged ladder only: the vertical bars' square thickness in mm (default 0.4)." },
   windowFrameColumns: { type: "number", description: "Window frame (kind windowFrame) only: how many openings side by side, 1 to 30 (default 3). The frame's box is the window: width its outside width, depth its outside height (the window's top towards -z), height the frame's depth; it lies on its back as it prints. All openings are the same size and share what border and dividers leave." },
+  vesaSpacing: { type: "number", enum: [75, 100], description: "VESA plate (kind vesaPlate) only: the hole pattern of the VESA MIS-D (FDMI) mount in mm, centre to centre, 75 (default) or 100; the four holes sit on that square about the plate's middle, whatever the plate's size. The plate lies flat as it prints: width and depth are the plate, height its thickness (default 5 mm); a new plate is the pattern plus 20 mm each way (95 x 95 or 120 x 120). A plate smaller than pattern + hole + 4 mm each way is built closed, without holes." },
+  vesaHole: { type: "number", description: "VESA plate only: the holes' diameter in mm, 2 to 10 (default 4.5, M4 with room for the print; M3 3.4, M5 5.5). Measure it afterwards: printers differ." },
+  vesaCorner: { type: "number", description: "VESA plate only: the plate's corner radius in mm (default 5, 0 for square corners); held so that a hole keeps 2 mm of plate to the rounded corner." },
   windowFrameRows: { type: "number", description: "Window frame only: how many openings one above the other, 1 to 30 (default 1). Columns 1 and rows 3 are three openings stacked." },
   windowFrameBorder: { type: "number", description: "Window frame only: the width of the border round the openings in mm, 0.1 to 100 (default 1). It keeps its width when the box is resized." },
   windowFrameDivider: { type: "number", description: "Window frame only: the width of each divider between two openings in mm, 0.1 to 100 (default 0.8). Each opening's clear size is (width - 2 border - (columns - 1) divider) / columns by (depth - 2 border - (rows - 1) divider) / rows; under 0.2 mm the frame is built as a closed plate." },

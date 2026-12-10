@@ -233,6 +233,7 @@ import {
 import { DEFAULT_WASHER_SIZE, washerTubeFields } from "@/lib/washerSizes";
 import { getLanguage, t, type MessageKey } from "@/lib/i18n";
 import { pictureFrameNaturalSize } from "@/lib/pictureFrameShape";
+import { DEFAULT_VESA_CORNER, DEFAULT_VESA_HOLE, DEFAULT_VESA_THICKNESS, normalizeVesaHole, normalizeVesaSpacing, vesaDefaultSize, normalizeVesaCorner } from "@/lib/vesaPlate";
 import { cagedLadderNaturalSize, cagedLadderSettings, DEFAULT_CAGED_LADDER_HEIGHT } from "@/lib/cagedLadder";
 import { DEFAULT_WINDOW_FRAME_BORDER, DEFAULT_WINDOW_FRAME_COLUMNS, DEFAULT_WINDOW_FRAME_DIVIDER, DEFAULT_WINDOW_FRAME_ROWS, DEFAULT_WINDOW_FRAME_SIZE, normalizeWindowFrameBar, normalizeWindowFrameCount } from "@/lib/windowFrameLayout";
 import { DEFAULT_PIPE_CLAMP_DIAMETER, DEFAULT_PIPE_CLAMP_GAP, DEFAULT_PIPE_CLAMP_NUT_POCKET, DEFAULT_PIPE_CLAMP_PARTS, DEFAULT_PIPE_CLAMP_PLAY, DEFAULT_PIPE_CLAMP_SCREW_SIZE, DEFAULT_PIPE_CLAMP_SINK_HEAD, DEFAULT_PIPE_CLAMP_WALL, normalizePipeClampDiameter, normalizePipeClampGap, normalizePipeClampNutPocket, normalizePipeClampParts, normalizePipeClampPlay, normalizePipeClampScrewSize, normalizePipeClampSinkHead, normalizePipeClampWall, pipeClampNaturalSize } from "@/lib/pipeClampPlan";
@@ -270,6 +271,9 @@ const SHAPE_LABEL_KEYS: Record<string, MessageKey> = {
   cove: "shape.cove",
   pictureFrame: "shape.pictureFrame",
   windowFrame: "shape.windowFrame",
+  vesaPlate: "shape.vesaPlate",
+  vesaPlate75: "shape.vesaPlate75",
+  vesaPlate100: "shape.vesaPlate100",
   pipeClamp: "shape.pipeClamp",
   cagedLadder: "shape.cagedLadder",
   // Building parts (archPartShape.ts): one entry per style of the catalogue, named after the style.
@@ -385,6 +389,7 @@ export const toolbarShapeAssets: ToolbarShapeAsset[] = [
   { id: "windowFrame", name: "Window frame", src: "assets/editor/shape-icons-gray/windowFrame.png", menuIcon: "assets/editor/shape-icons-gray/windowFrame.png", kind: "windowFrame", color: "#e8e4da" },
   { id: "pipeClamp", name: "Pipe clamp", src: "assets/editor/shape-icons-gray/pipeClamp.png", menuIcon: "assets/editor/shape-icons-gray/pipeClamp.png", kind: "pipeClamp", color: "#5f8a96" },
   { id: "cagedLadder", name: "Caged ladder", src: "assets/editor/shape-icons-gray/cagedLadder.png", menuIcon: "assets/editor/shape-icons-gray/cagedLadder.png", kind: "cagedLadder", color: "#9aa3ab" },
+  { id: "vesaPlate75", name: "VESA plate 75 x 75", src: "assets/editor/shape-icons-gray/vesaPlate.png", menuIcon: "assets/editor/shape-icons-gray/vesaPlate.png", kind: "vesaPlate", color: "#7d8a96" },
   { id: "ruler", name: "Ruler", src: "assets/editor/shape-icons-gray/ruler.png", menuIcon: "assets/editor/shape-icons-gray/ruler.png", kind: "ruler", color: "#f2e4b8" },
 ];
 /**
@@ -567,6 +572,22 @@ export const washerAsset: ToolbarShapeAsset = {
   kind: "tube",
   color: "#9aa4ae",
 };
+/**
+ * The VESA plate for 100 x 100 mm (Discussion #2590): the same shape as the 75 x 75 one in the toolbar list, started with the
+ * larger pattern. Its own card right after it, so somebody who looks for either finds it in the library.
+ */
+export const vesaPlate100Asset: ToolbarShapeAsset = {
+  id: "vesaPlate100",
+  name: "VESA plate 100 x 100",
+  src: "assets/editor/shape-icons-gray/vesaPlate.png",
+  menuIcon: "assets/editor/shape-icons-gray/vesaPlate.png",
+  kind: "vesaPlate",
+  color: "#7d8a96",
+};
+/** The pattern a VESA plate of this library entry starts with: an asked-for one wins (an MCP request names it). */
+function vesaAssetSpacing(asset: Pick<ShapeAsset, "id">, customization: ShapeCustomization) {
+  return customization.vesaSpacing !== undefined ? normalizeVesaSpacing(customization.vesaSpacing) : asset.id === "vesaPlate100" ? 100 : 75;
+}
 /** The use a vase's library entry starts it with. */
 const VASE_ASSET_PURPOSES: Record<string, string> = { planter: "topf", lampshade: "lampe" };
 
@@ -708,7 +729,7 @@ export const archPartLibraryAssets: ToolbarShapeAsset[] = ARCH_PART_LIBRARY_ENTR
   color: entry.color,
 }));
 
-export const libraryShapeAssets: ToolbarShapeAsset[] = [threadInsertLibraryAsset, magnetPocketLibraryAsset, ...toolbarShapeAssets.flatMap((asset) => (asset.id === "text" ? [asset, nameTagAsset, iconTagAsset, qrCodeAsset] : asset.id === "gridfinity" ? [asset, toolInsertAsset] : asset.id === "port" ? [asset, sbcBoardAsset, fanAsset] : asset.id === "hinge" ? [asset, foldingHandleAsset] : asset.id === "finishingWasher" ? [washerAsset, asset] : asset.id === "vase" ? [asset, planterAsset, lampshadeAsset] : asset.id === "skadis" ? [asset, skadisBinAsset, skadisCupAsset, skadisBoardAsset, skadisRailAsset, skadisRailPegAsset, skadisOpenGridAsset, skadisOpenGridSnapAsset, skadisTClipAsset, skadisTClipSeatAsset, skadisJoinerAsset, skadisEdgeJoinerAsset] : asset.id === "round-roof" ? [roofAsset, asset] : asset.id === "archPart" ? [asset, ...archPartLibraryAssets] : asset.id === "doubleCountersink" ? [] : [asset]))];
+export const libraryShapeAssets: ToolbarShapeAsset[] = [threadInsertLibraryAsset, magnetPocketLibraryAsset, ...toolbarShapeAssets.flatMap((asset) => (asset.id === "text" ? [asset, nameTagAsset, iconTagAsset, qrCodeAsset] : asset.id === "gridfinity" ? [asset, toolInsertAsset] : asset.id === "port" ? [asset, sbcBoardAsset, fanAsset] : asset.id === "hinge" ? [asset, foldingHandleAsset] : asset.id === "finishingWasher" ? [washerAsset, asset] : asset.id === "vesaPlate75" ? [asset, vesaPlate100Asset] : asset.id === "vase" ? [asset, planterAsset, lampshadeAsset] : asset.id === "skadis" ? [asset, skadisBinAsset, skadisCupAsset, skadisBoardAsset, skadisRailAsset, skadisRailPegAsset, skadisOpenGridAsset, skadisOpenGridSnapAsset, skadisTClipAsset, skadisTClipSeatAsset, skadisJoinerAsset, skadisEdgeJoinerAsset] : asset.id === "round-roof" ? [roofAsset, asset] : asset.id === "archPart" ? [asset, ...archPartLibraryAssets] : asset.id === "doubleCountersink" ? [] : [asset]))];
 
 /**
  * The colour a new shape of this asset starts with: the asset's own, unless the shape
@@ -793,6 +814,10 @@ export function shapeAssetDefaultDimensions(kind: ShapeKind) {
   if (kind === "windowFrame") {
     // The N-scale office window of Discussion #2490: 18 x 8 mm with three openings, 1.2 mm thick.
     return { ...DEFAULT_WINDOW_FRAME_SIZE };
+  }
+  if (kind === "vesaPlate") {
+    // The 75 x 75 plate of Discussion #2590, 95 x 95 mm and 5 mm thick; the 100 x 100 one starts at 120 x 120 (makeShapeFromAsset).
+    return { ...vesaDefaultSize(75), height: DEFAULT_VESA_THICKNESS };
   }
   if (kind === "cagedLadder") {
     // The N-scale silo ladder of Discussion #2571: 45 mm high, its width and depth those its settings give.
@@ -1020,6 +1045,9 @@ export function shapeAssetSpecialDefaults(kind: ShapeKind, dimensions = shapeAss
       honeycombWallThickness: DEFAULT_HONEYCOMB_WALL_THICKNESS,
       honeycombFrameWidth: DEFAULT_HONEYCOMB_FRAME_WIDTH,
     };
+  }
+  if (kind === "vesaPlate") {
+    return { vesaHole: DEFAULT_VESA_HOLE, vesaCorner: DEFAULT_VESA_CORNER };
   }
   if (kind === "windowFrame") {
     return {
@@ -1278,6 +1306,9 @@ export function sceneShape(shape: Partial<WorkplaneShape> & Pick<WorkplaneShape,
     windowFrameRows: shape.windowFrameRows,
     windowFrameBorder: shape.windowFrameBorder,
     windowFrameDivider: shape.windowFrameDivider,
+    vesaSpacing: shape.vesaSpacing,
+    vesaHole: shape.vesaHole,
+    vesaCorner: shape.vesaCorner,
     pipeClampDiameter: shape.pipeClampDiameter,
     pipeClampPlay: shape.pipeClampPlay,
     pipeClampWall: shape.pipeClampWall,
@@ -1586,7 +1617,7 @@ const KNOWN_SHAPE_KINDS: Record<ShapeKind, true> = {
   star: true, heart: true, crescent: true, sector: true, gear: true, hirth: true, pulley: true, patties: true, honeycomb: true, hinge: true,
   knurl: true, dovetail: true, skadis: true, screwBoss: true, snapFit: true, latch: true, rib: true, counterbore: true, countersink: true,
   doubleCountersink: true, finishingWasher: true, teardrop: true, port: true, loft: true, vase: true, thread: true, spring: true,
-  gridfinity: true, ring: true, wedge: true, cove: true, archPart: true, pictureFrame: true, windowFrame: true, pipeClamp: true, cagedLadder: true,
+  gridfinity: true, ring: true, wedge: true, cove: true, archPart: true, pictureFrame: true, windowFrame: true, vesaPlate: true, pipeClamp: true, cagedLadder: true,
   polygon: true, icosahedron: true, ruler: true, mesh: true,
 };
 
@@ -1638,6 +1669,8 @@ export function makeShapeFromAsset(
           : asset.kind === "archPart" ? archPartNaturalSize({ archPartModel: archPartEntryModel(asset.id) })
           // A picture frame starts at the size of a frame with the default settings.
           : asset.kind === "pictureFrame" ? pictureFrameNaturalSize(undefined)
+          // A VESA plate starts as large as its pattern asks, 5 mm thick.
+          : asset.kind === "vesaPlate" ? { ...vesaDefaultSize(vesaAssetSpacing(asset, customization)), height: DEFAULT_VESA_THICKNESS }
           // A caged ladder starts as wide and deep as its settings make it.
           : asset.kind === "cagedLadder" ? { ...cagedLadderNaturalSize(customization), height: DEFAULT_CAGED_LADDER_HEIGHT }
           : shapeAssetDefaultDimensions(asset.kind);
@@ -1974,6 +2007,9 @@ export function makeShapeFromAsset(
     windowFrameRows: asset.kind === "windowFrame" ? normalizeWindowFrameCount(customization.windowFrameRows, DEFAULT_WINDOW_FRAME_ROWS) : undefined,
     windowFrameBorder: asset.kind === "windowFrame" ? normalizeWindowFrameBar(customization.windowFrameBorder, DEFAULT_WINDOW_FRAME_BORDER) : undefined,
     windowFrameDivider: asset.kind === "windowFrame" ? normalizeWindowFrameBar(customization.windowFrameDivider, DEFAULT_WINDOW_FRAME_DIVIDER) : undefined,
+    vesaSpacing: asset.kind === "vesaPlate" ? vesaAssetSpacing(asset, customization) : undefined,
+    vesaHole: asset.kind === "vesaPlate" ? normalizeVesaHole(customization.vesaHole) : undefined,
+    vesaCorner: asset.kind === "vesaPlate" ? normalizeVesaCorner(customization.vesaCorner, width, depth, vesaAssetSpacing(asset, customization), normalizeVesaHole(customization.vesaHole)) : undefined,
     pipeClampDiameter: asset.kind === "pipeClamp" ? normalizePipeClampDiameter(customization.pipeClampDiameter) : undefined,
     pipeClampPlay: asset.kind === "pipeClamp" ? normalizePipeClampPlay(customization.pipeClampPlay) : undefined,
     pipeClampWall: asset.kind === "pipeClamp" ? normalizePipeClampWall(customization.pipeClampWall) : undefined,

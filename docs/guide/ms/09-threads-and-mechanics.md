@@ -287,6 +287,16 @@ Jika pasak penyambung akan mengambil slot yang anda mahu guna, {{ui:shape.skadis
 
 {{ui:shape.skadisTClip}} dan {{ui:shape.skadisTClipSeat}} memegang bahagian pada papan berlubang tanpa cangkuk: bahagian dicetak tanpa sokongan dan ditanggalkan dengan suku pusingan. Ia mengikut Skådis T-Clip System oleh Line Arc Line (CC BY 4.0) dan klip rata oleh tchoupshop (CC BY-SA 4.0) dengan ukuran fail yang diterbitkan, jadi klip dan tapak yang dicetak dari sana juga muat. Di tempat bahagian itu akan digantung, potong lubang bulat 28.28 mm melaluinya dengan silinder sebagai lubang, dan letakkan tapak di dasarnya: belakangnya pada papan, slotnya tegak di atas slot papan. Kumpulkan bahagian dengan lubang dahulu dan barulah dengan tapak, jika tidak lubang itu akan memotong tapak juga. Cetak klip secara rata, tolak ia tegak melalui tapak ke dalam slot papan dan pusingkan suku: kakinya melintang di belakang papan dan kepalanya mengetatkan tapak. Di bawah {{ui:prop.skadisOpenGridType}}, {{ui:skadis.tClipStandard}} ada pemegang untuk dipusing dengan tangan; {{ui:skadis.tClipFlush}} berakhir di dalam tapak, jadi tiada apa terkeluar dari lubang. {{ui:prop.skadisBoard}} menetapkan panjang klip: 5 mm untuk papan IKEA tidak bercat, kira-kira 5.4 mm untuk yang bercat.
 
+## VESA plate
+
+The {{ui:shape.vesaPlate75}} and the {{ui:shape.vesaPlate100}} (shape library, under {{ui:library.section.systems}}) are flat plates with the four holes of the VESA MIS-D (FDMI) mounting pattern that monitors and displays carry on their back: 75 × 75 mm or 100 × 100 mm, measured from centre to centre, for M4 screws. Both are the same shape; {{ui:vesaPlate.pattern}} in the settings switches between the two, and the plate grows or shrinks by the difference so the margin round the holes stays. The plate lies flat as it prints.
+
+- {{ui:prop.width}} and {{ui:prop.length}} are the plate's size, {{ui:vesaPlate.thickness}} its thickness (5 mm to begin with). A new plate reaches 10 mm past the outer holes: 95 × 95 mm for 75, 120 × 120 mm for 100.
+- {{ui:vesaPlate.hole}} starts at 4.5 mm, an M4 screw with some room for the print. For M3 try 3.4 mm, for M5 5.5 mm; printers differ, so print one plate and check the screws before you print the big part.
+- {{ui:vesaPlate.corner}} rounds the four corners, never so far that a hole is left with less than 2 mm of plate.
+
+The holes always sit on the exact pattern about the middle of the plate, however large it is. A plate smaller than the pattern plus the hole and 4 mm each way stays closed, and the line under {{ui:vesaPlate.hole}} says how large it has to be. Draw whatever the plate should carry on it and combine the two, or copy the plate for an adapter between two mounts.
+
 ## Engsel
 
 {{ui:shape.hinge}} dicetak sebagai satu bahagian dan bergerak selepas dicetak (cetak di tempatnya): dua daun yang terbuka rata di atas plat, dengan buku engsel berselang-seli pada satu paksi di antara kedua-duanya. Pin bersambung pada daun belakang dan melalui buku engsel daun hadapan dengan sedikit ruang gerak. Anda menetapkan {{ui:prop.hingeLength}}, {{ui:prop.hingeOpenWidth}} dan {{ui:prop.hingeKnuckleDiameter}}, serta bilangan {{ui:prop.hingeKnuckles}} (nombor ganjil, supaya pin dipegang pada kedua-dua hujung), {{ui:prop.hingePinDiameter}} dan {{ui:prop.hingeLeafThickness}}.

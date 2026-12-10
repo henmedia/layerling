@@ -55,6 +55,7 @@ export type ShapeKind =
   | "archPart"
   | "pictureFrame"
   | "windowFrame"
+  | "vesaPlate"
   | "pipeClamp"
   | "cagedLadder"
   | "mesh";
@@ -311,6 +312,10 @@ export type ShapeCustomization = {
   /** Window frame: the width of the border round the openings and of the dividers between them, in mm. */
   windowFrameBorder?: number;
   windowFrameDivider?: number;
+  /** VESA plate (lib/vesaPlate.ts, Discussion #2590): the hole pattern in mm centre to centre (75 or 100), the holes' diameter and the corner radius, in mm. */
+  vesaSpacing?: number;
+  vesaHole?: number;
+  vesaCorner?: number;
   /** Pipe clamp (lib/pipeClamp.ts, Discussion #2523): pipe outer diameter (4 to 200 mm), radial play (0 to 3 mm), wall (1.2 to 20 mm), clamping gap (0.5 to 20 mm), screw size (M3–M8), counterbore / hex nut pocket toggles, and one piece or two halves. */
   pipeClampDiameter?: number;
   pipeClampPlay?: number;
@@ -1546,6 +1551,10 @@ export type WorkplaneShape = {
   /** Window frame: the width of the border round the openings and of the dividers between them, in mm. */
   windowFrameBorder?: number;
   windowFrameDivider?: number;
+  /** VESA plate (lib/vesaPlate.ts, Discussion #2590): the hole pattern in mm centre to centre (75 or 100), the holes' diameter and the corner radius, in mm. */
+  vesaSpacing?: number;
+  vesaHole?: number;
+  vesaCorner?: number;
   /** Pipe clamp (lib/pipeClamp.ts, Discussion #2523): pipe outer diameter (4 to 200 mm), radial play (0 to 3 mm), wall (1.2 to 20 mm), clamping gap (0.5 to 20 mm), screw size (M3–M8), counterbore / hex nut pocket toggles, and one piece or two halves. */
   pipeClampDiameter?: number;
   pipeClampPlay?: number;

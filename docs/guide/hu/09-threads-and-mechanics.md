@@ -287,6 +287,16 @@ A {{ui:shape.skadisOpenGridSnap}} elölről nyomható egy cellába, és a bordá
 
 A {{ui:shape.skadisTClip}} és a {{ui:shape.skadisTClipSeat}} kampók nélkül tart egy alkatrészt a lyuggatott táblán: az alkatrész támasz nélkül nyomtatható, és negyed fordulattal levehető. A Line Arc Line Skådis T-Clip Systemét (CC BY 4.0) és tchoupshop süllyesztett klipszeit (CC BY-SA 4.0) követik, a közzétett fájlok méreteivel, így az onnan nyomtatott klipszek és ülékek is illeszkednek. Ahol az alkatrésznek lógnia kell, vágj rajta át egy 28,28 mm-es kerek lyukat egy hengerrel mint lyukkal, és tedd az ülést az aljára: hátával a táblán, a rését függőlegesen a tábla egyik rése fölé. Előbb az alkatrészt csoportosítsd a lyukkal, és csak utána az üléssel, különben a lyuk az ülést is kivágja. A klipszet fekve nyomtasd, állítva told át az üléken a tábla résébe, és fordítsd el negyeddel: a talpa ekkor keresztben fekszik a tábla mögött, a feje pedig meghúzza az ülést. A {{ui:prop.skadisOpenGridType}} alatt a {{ui:skadis.tClipStandard}} fület kap a kézi forgatáshoz; a {{ui:skadis.tClipFlush}} az ülésen belül végződik, így semmi sem áll ki a lyukból. A {{ui:prop.skadisBoard}} adja meg, milyen hosszú a klipsz: 5 mm festetlen IKEA-táblához, kb. 5,4 mm festetthez.
 
+## VESA plate
+
+The {{ui:shape.vesaPlate75}} and the {{ui:shape.vesaPlate100}} (shape library, under {{ui:library.section.systems}}) are flat plates with the four holes of the VESA MIS-D (FDMI) mounting pattern that monitors and displays carry on their back: 75 × 75 mm or 100 × 100 mm, measured from centre to centre, for M4 screws. Both are the same shape; {{ui:vesaPlate.pattern}} in the settings switches between the two, and the plate grows or shrinks by the difference so the margin round the holes stays. The plate lies flat as it prints.
+
+- {{ui:prop.width}} and {{ui:prop.length}} are the plate's size, {{ui:vesaPlate.thickness}} its thickness (5 mm to begin with). A new plate reaches 10 mm past the outer holes: 95 × 95 mm for 75, 120 × 120 mm for 100.
+- {{ui:vesaPlate.hole}} starts at 4.5 mm, an M4 screw with some room for the print. For M3 try 3.4 mm, for M5 5.5 mm; printers differ, so print one plate and check the screws before you print the big part.
+- {{ui:vesaPlate.corner}} rounds the four corners, never so far that a hole is left with less than 2 mm of plate.
+
+The holes always sit on the exact pattern about the middle of the plate, however large it is. A plate smaller than the pattern plus the hole and 4 mm each way stays closed, and the line under {{ui:vesaPlate.hole}} says how large it has to be. Draw whatever the plate should carry on it and combine the two, or copy the plate for an adapter between two mounts.
+
 ## Zsanér
 
 A {{ui:shape.hinge}} egy darabban nyomtatódik, és utána mozog (print-in-place): két, laposan nyitva a tárgyasztalon fekvő szárny, köztük egy tengelyen váltakozó csuklókkal. A csap a hátsó szárnyhoz tartozik, és játékkal fut át az elülső szárny csuklóin. Beállítod a {{ui:prop.hingeLength}}, a {{ui:prop.hingeOpenWidth}} és a {{ui:prop.hingeKnuckleDiameter}} értékét, valamint a {{ui:prop.hingeKnuckles}} számát (páratlan, hogy a csapot mindkét végén tartsa), a {{ui:prop.hingePinDiameter}} és a {{ui:prop.hingeLeafThickness}} értékét.

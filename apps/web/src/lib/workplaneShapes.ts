@@ -1252,6 +1252,9 @@ export function workplaneShapesEqual(a: WorkplaneShape, b: WorkplaneShape) {
     a.windowFrameRows === b.windowFrameRows &&
     a.windowFrameBorder === b.windowFrameBorder &&
     a.windowFrameDivider === b.windowFrameDivider &&
+    a.vesaSpacing === b.vesaSpacing &&
+    a.vesaHole === b.vesaHole &&
+    a.vesaCorner === b.vesaCorner &&
     a.pipeClampDiameter === b.pipeClampDiameter &&
     a.pipeClampPlay === b.pipeClampPlay &&
     a.pipeClampWall === b.pipeClampWall &&

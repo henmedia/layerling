@@ -287,6 +287,16 @@ O {{ui:shape.skadisOpenGridSnap}} é empurrado numa célula pela frente e trava 
 
 O {{ui:shape.skadisTClip}} e o {{ui:shape.skadisTClipSeat}} prendem uma peça no painel perfurado sem ganchos: a peça imprime sem suportes e sai com um quarto de volta. Eles seguem o Skådis T-Clip System de Line Arc Line (CC BY 4.0) e os clipes rentes de tchoupshop (CC BY-SA 4.0), com as medidas dos arquivos publicados, então clipes e assentos impressos de lá também servem. Onde a peça deve ficar pendurada, corte um furo redondo de 28,28 mm através dela com um cilindro como furo e coloque o assento no fundo: as costas no painel, a fenda na vertical sobre uma fenda do painel. Agrupe primeiro a peça com o furo e só depois com o assento, senão o furo cortaria o assento também. Imprima o clipe deitado, enfie-o em pé pelo assento na fenda do painel e gire um quarto: o pé fica atravessado atrás do painel e a cabeça aperta o assento. Em {{ui:prop.skadisOpenGridType}}, {{ui:skadis.tClipStandard}} tem uma barra para girar com a mão; {{ui:skadis.tClipFlush}} termina dentro do assento, então nada fica para fora do furo. {{ui:prop.skadisBoard}} define o comprimento do clipe: 5 mm para um painel IKEA sem pintura, cerca de 5,4 mm para um pintado.
 
+## VESA plate
+
+The {{ui:shape.vesaPlate75}} and the {{ui:shape.vesaPlate100}} (shape library, under {{ui:library.section.systems}}) are flat plates with the four holes of the VESA MIS-D (FDMI) mounting pattern that monitors and displays carry on their back: 75 × 75 mm or 100 × 100 mm, measured from centre to centre, for M4 screws. Both are the same shape; {{ui:vesaPlate.pattern}} in the settings switches between the two, and the plate grows or shrinks by the difference so the margin round the holes stays. The plate lies flat as it prints.
+
+- {{ui:prop.width}} and {{ui:prop.length}} are the plate's size, {{ui:vesaPlate.thickness}} its thickness (5 mm to begin with). A new plate reaches 10 mm past the outer holes: 95 × 95 mm for 75, 120 × 120 mm for 100.
+- {{ui:vesaPlate.hole}} starts at 4.5 mm, an M4 screw with some room for the print. For M3 try 3.4 mm, for M5 5.5 mm; printers differ, so print one plate and check the screws before you print the big part.
+- {{ui:vesaPlate.corner}} rounds the four corners, never so far that a hole is left with less than 2 mm of plate.
+
+The holes always sit on the exact pattern about the middle of the plate, however large it is. A plate smaller than the pattern plus the hole and 4 mm each way stays closed, and the line under {{ui:vesaPlate.hole}} says how large it has to be. Draw whatever the plate should carry on it and combine the two, or copy the plate for an adapter between two mounts.
+
 ## Dobradiça
 
 A {{ui:shape.hinge}} imprime em uma peça só e se move depois (print-in-place): duas abas abertas e deitadas na mesa, com nós alternados em um único eixo entre elas. O pino pertence à aba de trás e passa com folga pelos nós da aba da frente. Você define {{ui:prop.hingeLength}}, {{ui:prop.hingeOpenWidth}} e {{ui:prop.hingeKnuckleDiameter}}, além do número de {{ui:prop.hingeKnuckles}} (ímpar, para que o pino fique preso nas duas pontas), o {{ui:prop.hingePinDiameter}} e a {{ui:prop.hingeLeafThickness}}.

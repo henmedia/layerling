@@ -37,6 +37,7 @@ import { createFinishingWasherGeometry } from "@/lib/finishingWasherGeometry";
 import { ARCH_PART_DEFAULT_MODEL, ARCH_PART_LIBRARY_ENTRIES, archPartNaturalSize, createArchPartGeometry } from "@/lib/archPartShape";
 import { createPictureFrameGeometry, pictureFrameNaturalSize } from "@/lib/pictureFrameShape";
 import { createWindowFrameGeometry } from "@/lib/windowFrameGeometry";
+import { createVesaPlateGeometry } from "@/lib/vesaPlate";
 import { createPipeClampGeometry } from "@/lib/pipeClamp";
 import { createCagedLadderGeometry } from "@/lib/cagedLadderGeometry";
 import manifoldModule from "manifold-3d";
@@ -1259,6 +1260,24 @@ describe("palette icon of the caged ladder", () => {
       lay: false,
       azimuth: 35,
       elevation: 20,
+      build: () => flat,
+    });
+  });
+});
+
+describe("palette icon of the VESA plate", () => {
+  it("renders a square plate with its four holes, seen from above at a slant", () => {
+    // Lying flat as it prints: 95 x 95 mm and 5 mm thick, with the four holes of the 75 mm pattern drawn wide (10 mm) so they read at icon size.
+    const geometry = createVesaPlateGeometry({ width: 95, depth: 95, height: 5, vesaSpacing: 75, vesaHole: 10, vesaCorner: 10 });
+    geometry.computeBoundingBox();
+    const box = geometry.boundingBox!;
+    const flat = geometry.index ? geometry.toNonIndexed() : geometry;
+    render({
+      name: "apps/web/public/assets/editor/shape-icons-gray/vesaPlate.png",
+      height: box.max.y - box.min.y,
+      lay: false,
+      azimuth: 20,
+      elevation: 50,
       build: () => flat,
     });
   });

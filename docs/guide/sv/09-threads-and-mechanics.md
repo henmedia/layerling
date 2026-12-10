@@ -287,6 +287,15 @@ Om skarvens tappar skulle ta upp slitsar du vill använda fogar {{ui:shape.skadi
 
 {{ui:shape.skadisTClip}} och {{ui:shape.skadisTClipSeat}} håller en del på hålskivan utan krokar: delen skrivs ut utan stöd och tas av med ett kvarts varv. De följer Skådis T-Clip System av Line Arc Line (CC BY 4.0) och de plana klämmorna av tchoupshop (CC BY-SA 4.0) med måtten i deras publicerade filer, så klämmor och säten utskrivna därifrån passar också. Skär ett runt hål på 28,28 mm genom delen där den ska hänga, med en cylinder som hål, och lägg sätet i botten: baksidan mot tavlan, slitsen lodrät över en slits i tavlan. Gruppera först delen med hålet och först därefter med sätet, annars skär hålet bort sätet också. Skriv ut klämman liggande, tryck in den stående genom sätet i tavlans slits och vrid den ett kvarts varv: foten ligger då på tvären bakom tavlan och huvudet drar åt sätet. Under {{ui:prop.skadisOpenGridType}} har {{ui:skadis.tClipStandard}} ett grepp för att vrida för hand; {{ui:skadis.tClipFlush}} slutar inne i sätet, så inget sticker ut ur hålet. {{ui:prop.skadisBoard}} bestämmer hur lång klämman är: 5 mm för en omålad IKEA-tavla, ungefär 5,4 mm för en målad.
 
+## VESA-platta
+
+{{ui:shape.vesaPlate75}} och {{ui:shape.vesaPlate100}} (formbiblioteket, under {{ui:library.section.systems}}) är platta plattor med de fyra hålen i VESA MIS-D-fästet (FDMI) som bildskärmar har på baksidan: 75 × 75 mm eller 100 × 100 mm från mitt till mitt, för M4-skruvar. De är samma form; {{ui:vesaPlate.pattern}} i inställningarna växlar mellan dem och plattan blir större eller mindre med skillnaden, så att kanten runt hålen bevaras. Plattan ligger platt, som den skrivs ut.
+
+- {{ui:prop.width}} och {{ui:prop.length}} är plattans storlek, {{ui:vesaPlate.thickness}} dess tjocklek (först 5 mm). En ny platta når 10 mm utanför de yttre hålen: 95 × 95 mm för 75, 120 × 120 mm för 100.
+- {{ui:vesaPlate.hole}} börjar på 4,5 mm, en M4-skruv med lite spel för utskriften. För M3 prova 3,4 mm, för M5 5,5 mm; skrivare skiljer sig, så skriv först ut en provplatta.
+- {{ui:vesaPlate.corner}} rundar de fyra hörnen, aldrig så långt att ett hål får mindre än 2 mm platta kvar.
+
+Hålen ligger alltid exakt på mönstret kring plattans mitt, hur stor plattan än är. En platta som är mindre än mönstret plus hålet och 4 mm åt varje håll förblir sluten, och raden under {{ui:vesaPlate.hole}} säger hur stor den måste vara.
 ## Gångjärn
 
 {{ui:shape.hinge}} skrivs ut i ett stycke och går att röra efteråt (print-in-place): två blad som ligger utbredda plant på plattan, med varannat ledstycke (knoge) på en gemensam axel däremellan. Sprinten hör till det bakre bladet och löper med spel genom det främres leder. Du ställer in {{ui:prop.hingeLength}}, {{ui:prop.hingeOpenWidth}} och {{ui:prop.hingeKnuckleDiameter}}, samt antalet {{ui:prop.hingeKnuckles}} (udda, så att sprinten hålls i båda ändar), {{ui:prop.hingePinDiameter}} och {{ui:prop.hingeLeafThickness}}.

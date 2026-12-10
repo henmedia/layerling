@@ -23,6 +23,7 @@ import { createCoveGeometry } from "@/lib/coveGeometry";
 import { createArchPartGeometry } from "@/lib/archPartShape";
 import { createPictureFrameGeometry } from "@/lib/pictureFrameShape";
 import { createWindowFrameGeometry } from "@/lib/windowFrameGeometry";
+import { createVesaPlateGeometry } from "@/lib/vesaPlate";
 import { createPipeClampGeometry } from "@/lib/pipeClamp";
 import { createCagedLadderGeometry } from "@/lib/cagedLadderGeometry";
 import { createSlotGeometry } from "@/lib/slotGeometry";
@@ -898,6 +899,9 @@ function geometryMeshForShape(shape: WorkplaneShape): MeshData | null {
       break;
     case "windowFrame":
       geometry = createWindowFrameGeometry({ ...shape, width, depth, height });
+      break;
+    case "vesaPlate":
+      geometry = createVesaPlateGeometry({ ...shape, width, depth, height });
       break;
     case "pipeClamp":
       geometry = createPipeClampGeometry({ ...shape, width, depth, height });

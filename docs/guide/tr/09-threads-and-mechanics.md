@@ -287,6 +287,16 @@ Birleştiricinin pimleri kullanmak istediğiniz yuvaları işgal edecekse, {{ui:
 
 {{ui:shape.skadisTClip}} ve {{ui:shape.skadisTClipSeat}} bir parçayı kancasız olarak delikli panoda tutar: parça desteksiz basılır ve çeyrek turla çıkar. Line Arc Line'ın Skådis T-Clip System'i (CC BY 4.0) ve tchoupshop'un gömme klipslerini (CC BY-SA 4.0) yayımlanan dosyalarının ölçüleriyle izler, bu yüzden oradan basılan klipsler ve yuvalar da uyar. Parçanın asılacağı yerde, delik olarak bir silindirle parçada 28,28 mm'lik yuvarlak bir delik açın ve yuvayı dibine koyun: arkası panoya, yarığı panonun bir yarığının üzerinde dik. Önce parçayı delikle, ancak ondan sonra yuvayla gruplayın; yoksa delik yuvayı da keser. Klipsi yatık basın, dik olarak yuvanın içinden panonun yarığına sokun ve çeyrek çevirin: ayağı panonun arkasında enine durur, başı yuvayı sıkar. {{ui:prop.skadisOpenGridType}} altında {{ui:skadis.tClipStandard}} elle çevirmek için bir kola sahiptir; {{ui:skadis.tClipFlush}} yuvanın içinde biter, böylece delikten hiçbir şey çıkmaz. {{ui:prop.skadisBoard}} klipsin uzunluğunu belirler: boyasız IKEA panosu için 5 mm, boyalı için yaklaşık 5,4 mm.
 
+## VESA plate
+
+The {{ui:shape.vesaPlate75}} and the {{ui:shape.vesaPlate100}} (shape library, under {{ui:library.section.systems}}) are flat plates with the four holes of the VESA MIS-D (FDMI) mounting pattern that monitors and displays carry on their back: 75 × 75 mm or 100 × 100 mm, measured from centre to centre, for M4 screws. Both are the same shape; {{ui:vesaPlate.pattern}} in the settings switches between the two, and the plate grows or shrinks by the difference so the margin round the holes stays. The plate lies flat as it prints.
+
+- {{ui:prop.width}} and {{ui:prop.length}} are the plate's size, {{ui:vesaPlate.thickness}} its thickness (5 mm to begin with). A new plate reaches 10 mm past the outer holes: 95 × 95 mm for 75, 120 × 120 mm for 100.
+- {{ui:vesaPlate.hole}} starts at 4.5 mm, an M4 screw with some room for the print. For M3 try 3.4 mm, for M5 5.5 mm; printers differ, so print one plate and check the screws before you print the big part.
+- {{ui:vesaPlate.corner}} rounds the four corners, never so far that a hole is left with less than 2 mm of plate.
+
+The holes always sit on the exact pattern about the middle of the plate, however large it is. A plate smaller than the pattern plus the hole and 4 mm each way stays closed, and the line under {{ui:vesaPlate.hole}} says how large it has to be. Draw whatever the plate should carry on it and combine the two, or copy the plate for an adapter between two mounts.
+
 ## Menteşe
 
 {{ui:shape.hinge}}, tek parça halinde basılır ve baskıdan sonra hareket eder (print-in-place): tabla üzerinde düz ve açık duran iki kanat ile bunların arasında tek bir eksen boyunca dönüşümlü sıralanan boğumlardan oluşur. Pim arka kanada aittir ve ön kanadın boğumlarının içinden çalışma boşluğuyla geçer. {{ui:prop.hingeLength}}, {{ui:prop.hingeOpenWidth}} ve {{ui:prop.hingeKnuckleDiameter}} değerlerinin yanı sıra {{ui:prop.hingeKnuckles}} sayısını (pimin her iki uçtan da tutulması için tek sayı olmalıdır), {{ui:prop.hingePinDiameter}} ve {{ui:prop.hingeLeafThickness}} değerlerini ayarlayabilirsiniz.

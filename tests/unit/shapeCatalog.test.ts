@@ -41,7 +41,7 @@ describe("shape catalog", () => {
     expect(kinds).toContain("heart");
     expect(kinds).toContain("crescent");
 
-    // Star, heart and crescent close the list with the pattern plate, the picture frame and the window frame, just before the ruler.
+    // Star, heart and crescent close the list with the pattern plate, the picture frame, the window frame, the pipe clamp, the caged ladder and the VESA plate, just before the ruler.
     const starIndex = kinds.indexOf("star");
     const heartIndex = kinds.indexOf("heart");
     const crescentIndex = kinds.indexOf("crescent");
@@ -54,7 +54,8 @@ describe("shape catalog", () => {
     expect(kinds.indexOf("windowFrame")).toBe(pattiesIndex + 2);
     expect(kinds.indexOf("pipeClamp")).toBe(pattiesIndex + 3);
     expect(kinds.indexOf("cagedLadder")).toBe(pattiesIndex + 4);
-    expect(rulerIndex).toBe(pattiesIndex + 5);
+    expect(kinds.indexOf("vesaPlate")).toBe(pattiesIndex + 5);
+    expect(rulerIndex).toBe(pattiesIndex + 6);
     expect(rulerIndex).toBe(kinds.length - 1);
   });
 

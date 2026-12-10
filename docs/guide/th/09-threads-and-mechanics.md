@@ -287,6 +287,16 @@ summary: สกรู น็อต และรูต๊าปเกลียว
 
 {{ui:shape.skadisTClip}} และ {{ui:shape.skadisTClipSeat}} ยึดชิ้นงานไว้กับบอร์ดรูโดยไม่ต้องใช้ตะขอ ชิ้นงานพิมพ์ได้โดยไม่ต้องมีซัพพอร์ต และถอดออกได้ด้วยการหมุนหนึ่งในสี่รอบ อ้างอิง Skådis T-Clip System ของ Line Arc Line (CC BY 4.0) และคลิปแบบเรียบของ tchoupshop (CC BY-SA 4.0) ตามขนาดในไฟล์ที่เผยแพร่ คลิปและฐานที่พิมพ์จากที่นั่นจึงใช้ด้วยกันได้ ตรงตำแหน่งที่จะแขวนชิ้นงาน ให้เจาะรูกลม 28.28 มม. ทะลุชิ้นงานโดยใช้ทรงกระบอกเป็นรู แล้ววางฐานที่ก้นรู ให้ด้านหลังแนบบอร์ดและร่องตั้งตรงอยู่เหนือช่องของบอร์ด จัดกลุ่มชิ้นงานกับรูก่อน แล้วจึงจัดกลุ่มกับฐาน มิฉะนั้นรูจะตัดฐานออกไปด้วย พิมพ์คลิปแบบวางนอน เสียบในแนวตั้งผ่านฐานเข้าไปในช่องของบอร์ด แล้วหมุนหนึ่งในสี่รอบ ขาคลิปจะขวางอยู่หลังบอร์ดและหัวคลิปจะดึงฐานให้แน่น ใน {{ui:prop.skadisOpenGridType}} แบบ {{ui:skadis.tClipStandard}} มีด้ามสำหรับหมุนด้วยมือ ส่วน {{ui:skadis.tClipFlush}} จบอยู่ในฐาน จึงไม่มีอะไรยื่นออกจากรู {{ui:prop.skadisBoard}} กำหนดความยาวคลิป: 5 มม. สำหรับบอร์ด IKEA ไม่ทาสี ประมาณ 5.4 มม. สำหรับบอร์ดทาสี
 
+## VESA plate
+
+The {{ui:shape.vesaPlate75}} and the {{ui:shape.vesaPlate100}} (shape library, under {{ui:library.section.systems}}) are flat plates with the four holes of the VESA MIS-D (FDMI) mounting pattern that monitors and displays carry on their back: 75 × 75 mm or 100 × 100 mm, measured from centre to centre, for M4 screws. Both are the same shape; {{ui:vesaPlate.pattern}} in the settings switches between the two, and the plate grows or shrinks by the difference so the margin round the holes stays. The plate lies flat as it prints.
+
+- {{ui:prop.width}} and {{ui:prop.length}} are the plate's size, {{ui:vesaPlate.thickness}} its thickness (5 mm to begin with). A new plate reaches 10 mm past the outer holes: 95 × 95 mm for 75, 120 × 120 mm for 100.
+- {{ui:vesaPlate.hole}} starts at 4.5 mm, an M4 screw with some room for the print. For M3 try 3.4 mm, for M5 5.5 mm; printers differ, so print one plate and check the screws before you print the big part.
+- {{ui:vesaPlate.corner}} rounds the four corners, never so far that a hole is left with less than 2 mm of plate.
+
+The holes always sit on the exact pattern about the middle of the plate, however large it is. A plate smaller than the pattern plus the hole and 4 mm each way stays closed, and the line under {{ui:vesaPlate.hole}} says how large it has to be. Draw whatever the plate should carry on it and combine the two, or copy the plate for an adapter between two mounts.
+
 ## บานพับ
 
 {{ui:shape.hinge}} พิมพ์ออกมาเป็นชิ้นเดียวและขยับได้ทันทีหลังพิมพ์ (print-in-place) โดยประกอบด้วยปีกบานพับสองข้างที่กางราบบนแผ่นพิมพ์ และมีข้อต่อสลับกันบนแกนเดียวตรงกลาง แกนสลักจะยึดติดกับปีกด้านหลังและสอดผ่านข้อต่อของปีกด้านหน้าโดยเว้นระยะเผื่อไว้ คุณสามารถกำหนดค่า {{ui:prop.hingeLength}}, {{ui:prop.hingeOpenWidth}} และ {{ui:prop.hingeKnuckleDiameter}} รวมถึงจำนวน {{ui:prop.hingeKnuckles}} (ควรเป็นเลขคี่เพื่อให้แกนสลักถูกยึดไว้ที่ปลายทั้งสองด้าน), {{ui:prop.hingePinDiameter}} และ {{ui:prop.hingeLeafThickness}}
