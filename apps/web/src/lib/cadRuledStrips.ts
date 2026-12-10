@@ -241,6 +241,7 @@ export function isoGridTriangles(
   corners: Point[],
   points: GridPoints,
   tolerance = 1e-3,
+  maxSag = Infinity,
 ): number[] | null {
   const loop = borderLoop(triangles);
   if (!loop || corners.length !== 4) return null;
@@ -374,6 +375,22 @@ export function isoGridTriangles(
   const size = Math.hypot(before[0], before[1], before[2]);
   const gap = Math.hypot(before[0] - after[0], before[1] - after[1], before[2] - after[2]);
   if (!(size > 0) || gap > size * 0.05) return null;
+  // The rows are paired by length along the two long sides and joined straight across. On a twisted patch (a transition
+  // from a long flat side to a circle) that pairing is not the surface's own, and the triangles cut through it: the
+  // hollowed transition of Issue #2584 had a wall of 0.009 mm in the print where the body's is 2 mm, its mesh up to
+  // 12.8 mm off the surface. The middle of some of the triangles, taken to the surface, must lie close by, else the
+  // kernel's triangles stay.
+  if (Number.isFinite(maxSag)) {
+    const count = result.length / 3;
+    const stride = Math.max(1, Math.floor(count / 64));
+    for (let triangle = 0; triangle < count; triangle += stride) {
+      const [pa, pb, pc] = [point(result[triangle * 3]), point(result[triangle * 3 + 1]), point(result[triangle * 3 + 2])];
+      const middle = { x: (pa[0] + pb[0] + pc[0]) / 3, y: (pa[1] + pb[1] + pc[1]) / 3, z: (pa[2] + pb[2] + pc[2]) / 3 };
+      const at = cad.uvFromPoint(face, middle);
+      const on = cad.pointOnSurface(face, at.u, at.v);
+      if (Math.hypot(on.x - middle.x, on.y - middle.y, on.z - middle.z) > maxSag) return null;
+    }
+  }
   // Loops, not spreads: a large face overflows the call stack.
   for (const value of newPositions) points.positions.push(value);
   for (const value of newNormals) points.normals.push(value);
@@ -481,7 +498,7 @@ export function tessellateWithRuledStrips(cad: OcctKernel, shape: ShapeHandle, o
       try {
         triangulated = "sides" in candidate
           ? ruledStripTriangles(mesh.positions, triangles, candidate.sides)
-          : isoGridTriangles(cad, faces[face], mesh.positions, triangles, candidate.corners, added);
+          : isoGridTriangles(cad, faces[face], mesh.positions, triangles, candidate.corners, added, 1e-3, Math.max(0.02, options.linearDeflection * 2));
       } catch (error) {
         // A kernel whose memory broke reaches the worker, which starts a fresh one (Antigravity).
         if (isKernelMemoryFault(error)) throw error;

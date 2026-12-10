@@ -2,13 +2,18 @@ import { beforeAll, describe, expect, it } from "vitest";
 import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
 import type { OcctKernel } from "occt-wasm";
-import type { SketchProfile } from "@/types/layerling";
+import type { SketchProfile, WorkplaneShape } from "@/types/layerling";
 import { cadSketchRegions } from "@/lib/sketchCadProfile";
 import { pathWire } from "@/lib/sketchCadWire";
 import { SKETCH_CAD_DEFLECTION } from "@/lib/cadModifierRuntime";
 import { cadMeshHasOpenEdges } from "@/lib/cadMeshAccuracy";
 import { tessellateWithRuledStrips } from "@/lib/cadRuledStrips";
 import { buildSweptSketchSolid } from "@/lib/cadSketchSweep";
+import { cadModifierProfileForShape } from "@/lib/cadProfileExtrusion";
+import { profileExtrusionSolid } from "@/lib/cadProfileSolid";
+import { shellLoftByCavity } from "@/lib/cadShell";
+import { loftFrameSize, loftStoredMeasures } from "@/lib/loftGeometry";
+import { loftShellCavity } from "@/lib/loftShellCavity";
 
 // #1696: the side of an extruded curve meshed in straight strips instead of OCCT's leaning triangles, and the faces of
 // a sweep in an even grid.
@@ -224,4 +229,38 @@ describe("an even grid on the faces of a sweep (#1696)", () => {
     };
     expect(tessellateWithRuledStrips(cad, filleted(), options).triangleCount).toBe(cad.tessellate(filleted(), options).triangleCount);
   });
+});
+
+// Issue #2584: a transition from a 130 x 20 mm rounded rectangle to a 75 mm circle, hollowed with 2 mm. Its sides are
+// twisted B-spline patches; the even grid paired their rows by length and cut through them, the print's mesh came up to
+// 12.8 mm off the surface (a wall of 0.009 mm where the body's is 2 mm). Such a face keeps the kernel's triangles.
+describe("an even grid is kept off a twisted transition (#2584)", () => {
+  it("keeps every triangle of a hollowed rectangle-to-circle transition near the surface", () => {
+    const base = {
+      id: "loft", name: "loft", kind: "loft", x: 0, z: 0, elevation: 0, size: 130, height: 125, rotation: 0, color: "#c0703a",
+      loftBottomOutline: "rectangle", loftTopOutline: "round", loftBottomWidth: 130, loftBottomDepth: 20, loftTopWidth: 75, loftTopDepth: 75,
+      loftBottomCorner: 3, loftTopCorner: 3, loftOffsetX: 0, loftOffsetZ: 0, loftWall: 0,
+    } as WorkplaneShape;
+    const frame = loftFrameSize(loftStoredMeasures(base));
+    const shape = { ...base, width: frame.width, depth: frame.depth } as WorkplaneShape;
+    const part = cadModifierProfileForShape(shape)!;
+    const local = profileExtrusionSolid(cad, part);
+    const solid = part.transform ? cad.transform(local, part.transform) : local;
+    const hollow = shellLoftByCavity(cad, solid, loftShellCavity(shape, 2)!, 2, ["top", "bottom"])!;
+    expect(hollow).not.toBeNull();
+    const faces = cad.getSubShapes(hollow, "face");
+    const mesh = tessellateWithRuledStrips(cad, hollow, options);
+    const triangles = mesh.indices.length / 3;
+    let worst = 0;
+    for (let triangle = 0; triangle < triangles; triangle += Math.max(1, Math.floor(triangles / 200))) {
+      const [a, b, c] = [mesh.indices[triangle * 3], mesh.indices[triangle * 3 + 1], mesh.indices[triangle * 3 + 2]];
+      const at = (axis: number) => (mesh.positions[a * 3 + axis] + mesh.positions[b * 3 + axis] + mesh.positions[c * 3 + axis]) / 3;
+      const vertex = cad.makeVertex(at(0), at(1), at(2));
+      worst = Math.max(worst, Math.min(...faces.map((face) => cad.distanceBetween(vertex, face))));
+      cad.release(vertex);
+    }
+    // Measured: 12.8 mm with the grid on these faces, 0.04 mm without it.
+    expect(worst).toBeLessThan(0.15);
+    expect(cadMeshHasOpenEdges(mesh)).toBe(false);
+  }, 60000);
 });

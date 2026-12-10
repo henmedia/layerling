@@ -10,6 +10,10 @@ code still carries it - so a lower number further down is older, not newer.
 
 - **One VESA plate card instead of two (Discussion #2590, Bav-Peek):** The library had a card for 75 × 75 and one for 100 × 100, although the hole pattern is a setting of the plate. There is one card now, **VESA plate**, starting with the 75 mm pattern; **Hole pattern** in its settings switches to 100. Plates already placed, saved defaults and MCP (`vesaSpacing`) work as before, and the command search still finds it by "vesa 100".
 
+### Fixes
+
+- **A hollowed transition no longer prints with paper-thin walls (Issue #2584, Newtonian55):** A transition from a 130 × 20 mm rounded rectangle to a 75 mm circle, hollowed with 2 mm, was a good body (its walls measured 1.95 to 2.06 mm, and STEP was right) but its print mesh had a wall of 0.009 mm over 3,600 mm² at about two thirds of the height. The cause was the even grid that meshes B-spline faces in rows (made for swept sketches, #1696): it paired the rows by length along the two long sides, which on the twisted sides of such a transition is not the surface's own pairing, so its triangles cut through the surface, up to 12.8 mm off it (824 triangles instead of the kernel's 32,000). The grid now checks some of its triangles against the surface (their middle taken to it must lie within twice the mesh tolerance) and a face that fails keeps the kernel's triangles. The Print check of the same design now finds no thin wall (before 0.009 mm), and the sweep of #1696 keeps its grid. Test: `cadRuledStrips.e2e.ts` (12.2 mm off before, under 0.15 mm now).
+
 ## 1.198.0
 
 ### Shapes and tools

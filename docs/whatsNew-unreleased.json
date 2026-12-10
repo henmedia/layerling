@@ -15,5 +15,19 @@
     "guide": {
       "section": "vesaPlate"
     }
+  },
+  {
+    "topic": {
+      "en": "Fixes",
+      "de": "Fehlerbehebungen"
+    },
+    "title": {
+      "en": "Hollowed transitions no longer print with thin walls",
+      "de": "Ausgehöhlte Übergänge drucken nicht mehr mit dünnen Wänden"
+    },
+    "body": {
+      "en": "A transition from a long flat rectangle to a circle, hollowed with the Hollow tool, could get places in the print where the wall was almost gone, although the body itself was fine. The mesh that goes to the slicer now follows the surface everywhere, so the Print check finds the wall you asked for. Transitions hollowed before come right when they are hollowed again.",
+      "de": "Ein Übergang von einem langen, flachen Rechteck zu einem Kreis, mit dem Aushöhlen-Werkzeug ausgehöhlt, konnte im Druck Stellen bekommen, an denen die Wand fast ganz fehlte, obwohl der Körper selbst in Ordnung war. Das Netz, das an den Slicer geht, folgt jetzt überall der Fläche, und die Druckprüfung findet die Wand, die du eingestellt hast. Früher ausgehöhlte Übergänge werden richtig, wenn du sie noch einmal aushöhlst."
+    }
   }
 ]
