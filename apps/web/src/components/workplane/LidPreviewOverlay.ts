@@ -12,22 +12,28 @@ import type { WorkplaneShape } from "@/types/layerling";
  * cheeks, a thread, a bayonet's lugs, the magnets' posts) in place on it. Flat and quiet: one grey, a little see-through,
  * no shine, with thin edges where faces meet at an angle, so it reads as a sketch of what comes and not as a body of the
  * design. It takes no clicks and casts no shadow; picking and snapping look straight through it.
+ *
+ * What is cut out of the body (the click bumps' dimples, a finger notch: Discussion #2567) lies inside its wall, where
+ * the body's own faces would hide it. It is drawn in a darker grey, the colour holes have, and through the body, so it
+ * shows where the body is taken away from any side the body is looked at.
  */
 
 export type { LidPreviewPart };
 
-const FILL = { lid: 0.55, loose: 0.55, body: 0.4 } as const;
+const FILL = { lid: 0.55, loose: 0.55, body: 0.4, cut: 0.5 } as const;
 /** Faces meeting at more than this show an edge line. */
 const EDGE_ANGLE = 30;
 
 const groups = new WeakMap<ThreeState, THREE.Group>();
 
-function colours(dark: boolean) {
+function colours(dark: boolean, cut: boolean) {
+  if (cut) return dark ? { fill: "#3a434c", edge: "#cfd6dc" } : { fill: "#4b555f", edge: "#1f262c" };
   return dark ? { fill: "#aab4be", edge: "#e6ebef" } : { fill: "#8f9aa5", edge: "#3e4852" };
 }
 
-function flatten(object: THREE.Object3D, opacity: number, dark: boolean) {
-  const { fill, edge } = colours(dark);
+/** `cut`: a part cut out of the body, drawn darker and through it (no depth test), on top of the rest of the preview. */
+function flatten(object: THREE.Object3D, opacity: number, dark: boolean, cut = false) {
+  const { fill, edge } = colours(dark, cut);
   const meshes: THREE.Mesh[] = [];
   object.traverse((child) => {
     if (child instanceof THREE.Mesh) meshes.push(child);
@@ -45,11 +51,11 @@ function flatten(object: THREE.Object3D, opacity: number, dark: boolean) {
     before.forEach(disposeMaterialResource);
     // Pushed back a hair: where a part lies in a face of the body (a magnet's post in its corner, flush with the wall) the
     // body is drawn, not the two flickering through each other.
-    mesh.material = new THREE.MeshLambertMaterial({ color: fill, transparent: true, opacity, depthWrite: false, side: THREE.DoubleSide, flatShading: true, polygonOffset: true, polygonOffsetFactor: 2, polygonOffsetUnits: 2 });
-    mesh.renderOrder = 900;
-    const lines = new THREE.LineSegments(fastEdgesGeometry(mesh.geometry, EDGE_ANGLE), new THREE.LineBasicMaterial({ color: edge, transparent: true, opacity: 0.55, depthWrite: false }));
+    mesh.material = new THREE.MeshLambertMaterial({ color: fill, transparent: true, opacity, depthWrite: false, depthTest: !cut, side: THREE.DoubleSide, flatShading: true, polygonOffset: true, polygonOffsetFactor: 2, polygonOffsetUnits: 2 });
+    mesh.renderOrder = cut ? 902 : 900;
+    const lines = new THREE.LineSegments(fastEdgesGeometry(mesh.geometry, EDGE_ANGLE), new THREE.LineBasicMaterial({ color: edge, transparent: true, opacity: cut ? 0.8 : 0.55, depthWrite: false, depthTest: !cut }));
     lines.raycast = () => {};
-    lines.renderOrder = 901;
+    lines.renderOrder = cut ? 903 : 901;
     mesh.add(lines);
   }
   trimSharedShapeMaterialCache();
@@ -70,7 +76,7 @@ export function syncLidPreviewOverlay(state: ThreeState, parts: readonly LidPrev
       const object = createShapeObject({ ...part.shape, hidden: false, hole: false }, false, () => {
         state.needsRender = true;
       }, false);
-      flatten(object, FILL[part.role], dark);
+      flatten(object, FILL[part.role], dark, part.role === "cut");
       object.userData.lidPreviewRole = part.role;
       group.add(object);
     }

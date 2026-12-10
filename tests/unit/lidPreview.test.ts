@@ -37,7 +37,7 @@ describe("what the lid panel asks for", () => {
 });
 
 describe("what the lid preview shows", () => {
-  it("shows the lid, its loose parts and what goes onto the body, but nothing cut into the body", () => {
+  it("shows the lid, its loose parts, what goes onto the body and the dimples and notch cut into it", () => {
     const lid = part("lid");
     const parts = lidPreviewParts({
       lid,
@@ -46,12 +46,21 @@ describe("what the lid preview shows", () => {
       magnets: { posts: [part("post-a"), part("post-b")], pockets: [part("pocket", { hole: true })] },
       slide: { cuts: part("grooves", { hole: true }), side: "front", depth: 2, wall: 2, bumps: 1, frame: 0 },
       clickBumps: { count: 4, dimples: part("dimples", { hole: true }) },
+      handle: { style: "notch", notch: part("notch", { hole: true }) },
     });
     const by = (role: string) => parts.filter((p) => p.role === role).map((p) => p.shape.id);
     expect(by("lid")).toEqual(["lid"]);
     expect(by("loose")).toEqual(["pin", "plugs", "clips"]);
     expect(by("body")).toEqual(["knuckles", "cheeks", "post-a", "post-b"]);
-    expect(parts.some((p) => p.shape.hole)).toBe(false);
+    // Discussion #2567: the box side shows where the lid's bumps click in and where a finger lifts it, but not the
+    // hinge's slots, the magnets' pockets or a slide-in lid's grooves.
+    expect(by("cut")).toEqual(["dimples", "notch"]);
+    expect(parts.filter((p) => p.shape.hole).map((p) => p.role)).toEqual(["cut", "cut"]);
+  });
+
+  it("shows no cut for a pull tab, which has no notch", () => {
+    const parts = lidPreviewParts({ lid: part("lid"), handle: { style: "tab", notch: null } });
+    expect(parts.map((p) => p.role)).toEqual(["lid"]);
   });
 
   it("is only the lid for a plain lid", () => {
