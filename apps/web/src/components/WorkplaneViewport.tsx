@@ -9458,7 +9458,10 @@ export function WorkplaneViewport({
         item.nextZ = item.startZ;
         item.nextElevation = item.startElevation;
         if (item.visual && item.hadPreviewSimplified) setComplexEdgeVisibility(item.visual, true);
-        if (state) applyDragItemPreview(state, item);
+        if (state) {
+          applyDragItemPreview(state, item);
+          followCurvedTextCircleOverlay(state, item.id, { x: 0, y: 0, z: 0 });
+        }
       });
       dragRef.current = null;
       setSegmentPaused(false);

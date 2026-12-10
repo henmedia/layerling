@@ -687,7 +687,7 @@ export function curvedTextFitScale(shape: WorkplaneShape, curved: THREE.BufferGe
   return Number.isFinite(scale) && Math.abs(scale - 1) > 1e-3 ? scale : 1;
 }
 
-type CurvedMeasure = { width: number; depth: number; x: number; z: number };
+type CurvedMeasure = { width: number; depth: number; x: number; z: number; empty?: boolean };
 const footprintCache = new Map<string, CurvedMeasure>();
 
 /** The box curved text takes at its own radius and letter size, and its middle about the circle's centre. */
@@ -696,7 +696,7 @@ function curvedTextMeasure(shape: WorkplaneShape, tight = curvedTextTight(shape)
   const cached = footprintCache.get(key);
   if (cached) return cached;
   const geometry = buildCurvedText({ ...shape, height: 1 });
-  let result: CurvedMeasure = { width: curvedSize(shape), depth: curvedSize(shape), x: 0, z: 0 };
+  let result: CurvedMeasure = { width: curvedSize(shape), depth: curvedSize(shape), x: 0, z: 0, empty: true };
   if (geometry) {
     result = curvedExtent(geometry, tight) ?? result;
     geometry.dispose();
@@ -705,6 +705,15 @@ function curvedTextMeasure(shape: WorkplaneShape, tight = curvedTextTight(shape)
   // One entry for every text typed letter by letter: the oldest go.
   if (footprintCache.size > 256) footprintCache.delete(footprintCache.keys().next().value!);
   return result;
+}
+
+/** The fit scale of `curvedTextFitScale`, from the cached measure instead of a text built again (the circle overlay asks on every change). */
+function curvedFitFromMeasure(shape: WorkplaneShape): number {
+  const measure = curvedTextMeasure(shape);
+  if (measure.empty) return 1;
+  const letters = textLetterBox(shape);
+  const scale = Math.min(letters.width / measure.width, letters.depth / measure.depth);
+  return Number.isFinite(scale) && Math.abs(scale - 1) > 1e-3 ? scale : 1;
 }
 
 /** The width and depth curved text takes at its own radius and letter size. */
@@ -735,9 +744,7 @@ function shapeFrameVector(shape: WorkplaneShape, x: number, y: number, z: number
  * ring, off it towards the circle on one with a box of its own letters (#2196) - turned, mirrored and scaled as drawn.
  */
 export function curvedTextCircleCentre(shape: WorkplaneShape): { x: number; z: number } {
-  const display = buildCurvedText({ ...shape, height: 1 });
-  const fit = display ? curvedTextFitScale(shape, display) : 1;
-  display?.dispose();
+  const fit = curvedFitFromMeasure(shape);
   const offset = curvedCircleOffset(shape);
   const world = shapeFrameVector(shape, offset.x * fit, 0, offset.z * fit);
   return { x: shape.x + world.x, z: shape.z + world.z };
@@ -748,9 +755,7 @@ export function curvedTextCircleCentre(shape: WorkplaneShape): { x: number; z: n
  * the middle of the shape, mirrored as drawn, and the radius of the baseline as scaled to fit the box (Discussion #2585).
  */
 export function curvedTextCircleInFrame(shape: WorkplaneShape): { x: number; z: number; radius: number } {
-  const display = buildCurvedText({ ...shape, height: 1 });
-  const fit = display ? curvedTextFitScale(shape, display) : 1;
-  display?.dispose();
+  const fit = curvedFitFromMeasure(shape);
   const offset = curvedCircleOffset(shape);
   return {
     x: offset.x * fit * (shape.mirrorX ? -1 : 1),
