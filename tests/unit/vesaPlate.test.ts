@@ -7,8 +7,8 @@ import { meshForShape } from "@/lib/editorMeshCore";
 import { exportLylProject, importLylProject } from "@/lib/lylProject";
 import { editorHistoryEntry } from "@/lib/editorHistory";
 import { DEFAULT_SNAP_GRID, DEFAULT_WORKPLANE_WORKSPACE, normalizeShapeCustomizations } from "@/lib/workplaneSettings";
-import { shapeDefaultsFromShape } from "@/lib/shapeDefaults";
-import { libraryAssetCustomization, libraryShapeAssets, makeShapeFromAsset, shapeAssetDefaultDimensions, toolbarShapeAssets } from "@/lib/shapeCatalog";
+import { shapeDefaultsAsset, shapeDefaultsFromShape } from "@/lib/shapeDefaults";
+import { libraryShapeAssets, makeShapeFromAsset, shapeAssetDefaultDimensions, toolbarShapeAssets } from "@/lib/shapeCatalog";
 import { SHAPE_LIBRARY_SECTIONS, shapeLibrarySections } from "@/lib/shapeLibrarySections";
 import { workplaneShapesEqual } from "@/lib/workplaneShapes";
 import { MCP_SHAPE_SETTING_KEYS } from "@/lib/mcpShapeSettings";
@@ -275,11 +275,22 @@ describe("VESA plate: sizes in old saved defaults", () => {
   it("starts each card at its own size although an earlier version saved a width and depth for the kind", () => {
     const saved = normalizeShapeCustomizations({ vesaPlate: { width: 100, depth: 100, height: 6, vesaHole: 5.5, vesaCorner: 3 } } as never).vesaPlate!;
     const asset = libraryShapeAssets.find((card) => card.id === "vesaPlate100")!;
-    // The way the editor and the viewport hand the saved defaults in.
-    const made = makeShapeFromAsset(asset, undefined, libraryAssetCustomization(asset, saved));
+    // Every path of saved defaults (insert, cruise, reset arrows) passes normalizeShapeCustomizations, which leaves the size out.
+    const made = makeShapeFromAsset(asset, undefined, saved);
     expect(made).toMatchObject({ width: 120, depth: 120, height: 6, vesaHole: 5.5, vesaCorner: 3 });
     expect(vesaLayout(made.width as number, made.depth as number, made).fits).toBe(true);
     const small = libraryShapeAssets.find((card) => card.id === "vesaPlate75")!;
-    expect(makeShapeFromAsset(small, undefined, libraryAssetCustomization(small, saved))).toMatchObject({ width: 95, depth: 95 });
+    expect(makeShapeFromAsset(small, undefined, saved)).toMatchObject({ width: 95, depth: 95 });
+  });
+});
+describe("VESA plate: the card a plate is held to", () => {
+  it("is the 100 card for a plate of the 100 pattern, so 'reset' and 'Save as default' compare with 120 x 120", () => {
+    expect(shapeDefaultsAsset("vesaPlate")?.id).toBe("vesaPlate75");
+    expect(shapeDefaultsAsset("vesaPlate", 75)?.id).toBe("vesaPlate75");
+    expect(shapeDefaultsAsset("vesaPlate", 100)?.id).toBe("vesaPlate100");
+    const hundred = makeShapeFromAsset(shapeDefaultsAsset("vesaPlate", 100)!);
+    expect(hundred).toMatchObject({ width: 120, depth: 120, vesaSpacing: 100 });
+    // A 100 plate made a little thicker saves the thickness only, compared with its own card.
+    expect(shapeDefaultsFromShape({ ...hundred, height: 7 } as WorkplaneShape)).toEqual({ height: 7 });
   });
 });

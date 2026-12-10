@@ -1,6 +1,6 @@
 import { normalizeHexColor } from "@/lib/coloredImport";
 import { printerPlayShapeStart } from "@/lib/printerPlay";
-import { makeShapeFromAsset, toolbarShapeAssets } from "@/lib/shapeCatalog";
+import { makeShapeFromAsset, toolbarShapeAssets, vesaPlate100Asset } from "@/lib/shapeCatalog";
 import { normalizeShapeCustomizations } from "@/lib/workplaneSettings";
 import { shapeDepth, shapeWidth } from "@/lib/workplaneShapes";
 import type { ShapeCustomization, ShapeCustomizationMap, WorkplaneShape } from "@/types/layerling";
@@ -40,7 +40,9 @@ function sameValue(a: unknown, b: unknown): boolean {
 }
 
 /** The toolbar asset a shape was made from, or null for a sketch, a mesh, a group or anything else without defaults. */
-export function shapeDefaultsAsset(kind: WorkplaneShape["kind"]) {
+export function shapeDefaultsAsset(kind: WorkplaneShape["kind"], vesaSpacing?: number) {
+  // A VESA plate of the 100 mm pattern is held to its own card, not to the 75 mm one the toolbar lists.
+  if (kind === "vesaPlate" && vesaSpacing === 100) return vesaPlate100Asset;
   // A building part's size and settings belong to the part of the catalogue it is: there is nothing to keep for the kind.
   if (kind === "archPart") return null;
   // A picture frame's box follows its settings, which its panel sets; there is no size of the kind to keep.
@@ -59,7 +61,7 @@ export function shapeDefaultsAsset(kind: WorkplaneShape["kind"]) {
  * goes on following the play.
  */
 export function shapeDefaultsFromShape(shape: WorkplaneShape, existing: ShapeCustomizationMap = {}, printerPlay: number | null = null): ShapeCustomization | null {
-  const asset = shapeDefaultsAsset(shape.kind);
+  const asset = shapeDefaultsAsset(shape.kind, shape.vesaSpacing);
   if (!asset) return null;
   const app = makeShapeFromAsset(asset, undefined, printerPlayShapeStart(shape.kind, printerPlay));
   const picked: Record<string, unknown> = {};

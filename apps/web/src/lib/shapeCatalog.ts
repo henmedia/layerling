@@ -513,9 +513,6 @@ const ROOF_SIZE = 20;
 
 /** The saved defaults a library entry starts from: the roof's are the polygon's, with three sides. */
 export function libraryAssetCustomization(asset: ShapeAsset, customization: ShapeCustomization = {}): ShapeCustomization {
-  // A VESA plate's size follows the pattern of its card (95 or 120 mm): a width and depth saved by an earlier version are left out, so
-  // the 100 card never starts at the 75 one's size, closed and without holes.
-  if (asset.kind === "vesaPlate") return { ...customization, width: undefined, depth: undefined };
   return asset.id === roofAsset.id ? roofCustomization(customization) : customization;
 }
 

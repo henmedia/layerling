@@ -248,7 +248,8 @@ describe("workplane settings helpers", () => {
   it("keeps the settings of every shape in the palette", () => {
     const dropped = toolbarShapeAssets
       .map((asset) => asset.kind)
-      .filter((kind) => normalizeShapeCustomizations({ [kind]: { width: 42 } })[kind] === undefined);
+      // A VESA plate keeps no saved size on purpose: it follows its card's pattern (95 or 120 mm), see vesaPlate.test.ts. It keeps its other settings.
+      .filter((kind) => normalizeShapeCustomizations({ [kind]: kind === "vesaPlate" ? { height: 7 } : { width: 42 } })[kind] === undefined);
 
     expect(dropped).toEqual([]);
   });
