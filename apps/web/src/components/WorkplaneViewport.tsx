@@ -7026,7 +7026,7 @@ export function WorkplaneViewport({
     const axis = rotationAxisForHandle(handleKey);
     const shape = selectedIdsRef.current.length === 1 ? shapesRef.current.find((entry) => entry.id === selectedIdsRef.current[0]) : null;
     // About an axis of the plate a body has no angle of its own: the field starts at 0 and turns it by what is typed.
-    const currentValue = shape && !workspaceRef.current.rotationArrowsOnPlate ? typedTurnBase(shape, axis) : 0;
+    const currentValue = shape && !workspaceRef.current.rotationArrowsOnPlate ? typedTurnBase(shape, axis, placementWorkplaneIsBase(placementWorkplaneRef.current)) : 0;
     setPinnedMeasureKey(handleKey);
     setActiveRotationWheel(true);
     setRotationWheelAxis(axis);
@@ -7065,15 +7065,15 @@ export function WorkplaneViewport({
           if (value !== 0) onUpdateShape(id, { ...rotatedGeometryShapePatch(shape, delta, centre), bakeTransform: true });
           return;
         }
-        if (!pivot && shape && turned.length === 1) {
+        if (shape && turned.length === 1) {
           // A typed angle turns about the same axis as a drag of the arrow (the frame's own axis, #2579): the
           // Euler field alone turns about the world axis, which differs for a body already turned about another one.
           const frame = selectionFrameForShapes(shapesRef.current, selectedIdsRef.current, placementWorkplaneRef.current);
           if (frame) {
-            const change = typedTurnChange(value, typedTurnBase(shape, edit.axis));
+            const change = typedTurnChange(value, typedTurnBase(shape, edit.axis, placementWorkplaneIsBase(placementWorkplaneRef.current)));
             if (change !== 0) {
               const delta = new THREE.Quaternion().setFromAxisAngle(rotationAxisVectorForFrame(edit.handleKey, frame), THREE.MathUtils.degToRad(change));
-              onUpdateShape(id, { ...rotationPatchFromQuaternion(delta.multiply(quaternionForShape(shape))), bakeTransform: true });
+              onUpdateShape(id, { ...(pivot ? rotatedGeometryShapePatch(shape, delta, pivot) : rotationPatchFromQuaternion(delta.multiply(quaternionForShape(shape)))), bakeTransform: true });
             }
             return;
           }

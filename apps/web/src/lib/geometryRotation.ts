@@ -53,7 +53,9 @@ export function composedShapeRotation(outer: ShapeRotation, inner: ShapeRotation
  * while the other two angles are 0, because then the arrow's axis is the field's own; a body already turned about another
  * axis is turned by what is typed, so the field starts at 0.
  */
-export function typedTurnBase(shape: ShapeRotation, axis: "x" | "y" | "z") {
+export function typedTurnBase(shape: ShapeRotation, axis: "x" | "y" | "z", onBasePlane = true) {
+  // On a raised or side-face workplane the arrows follow its axes, not the field's own.
+  if (!onBasePlane) return 0;
   const x = shape.rotationX ?? 0;
   const y = shape.rotation;
   const z = shape.rotationZ ?? 0;

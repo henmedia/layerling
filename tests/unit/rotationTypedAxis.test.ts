@@ -28,6 +28,8 @@ describe("a typed angle at a rotation arrow turns about the arrow's axis (#2579)
     expect(typedTurnBase({ rotation: 0, rotationX: 30, rotationZ: 0 }, "x")).toBe(30);
     expect(typedTurnBase({ rotation: 0, rotationX: 90, rotationZ: 315 }, "z")).toBe(0);
     expect(typedTurnBase({ rotation: 20, rotationX: 0, rotationZ: 0 }, "y")).toBe(20);
+    // A side-face workplane has its own axes: relative turn.
+    expect(typedTurnBase({ rotation: 90, rotationX: 0, rotationZ: 0 }, "y", false)).toBe(0);
   });
 
   it("turns nothing when the shown value is left as it is", () => {
@@ -39,7 +41,8 @@ describe("a typed angle at a rotation arrow turns about the arrow's axis (#2579)
   it("is what the commit does for a single body without a pivot", () => {
     const start = viewport.indexOf("const commitRotationEdit = useCallback(");
     const commit = viewport.slice(start, viewport.indexOf("useEffect(", start));
-    expect(commit).toMatch(/!pivot && shape && turned\.length === 1/);
+    expect(commit).toMatch(/if \(shape && turned\.length === 1\) \{/);
+    expect(commit).toMatch(/rotatedGeometryShapePatch\(shape, delta, pivot\)/);
     expect(commit).toMatch(/rotationAxisVectorForFrame\(edit\.handleKey, frame\)/);
   });
 });
