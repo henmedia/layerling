@@ -376,6 +376,14 @@ Placera delarna först och ge sedan väggen dess ytmönster: tegel, sten, brädo
 
 Exempel: 18 × 8 mm med 3 öppningar bredvid varandra, 1 mm kant och 0,8 mm spröjs ger öppningar på 4,8 × 6 mm.
 
+### En stege med ryggskydd
+
+{{ui:shape.cagedLadder}} är en fast stege med ryggskydd för modellsilor, tankar och industribyggnader, byggd av sina mått i millimeter. Du hittar den under {{ui:library.section.architecture}}. Den står upprätt med väggen bakom sig och blir en enda sammanhängande kropp. {{ui:cagedLadder.height}} är stegens höjd: en högre stege får fler stegpinnar och bågar. {{ui:cagedLadder.cage}} slår på eller av ryggskyddet; bågarna sitter i båda ändarna och jämnt mellan dem.
+
+Raden under {{ui:cagedLadder.firstRung}} anger den fria bredden, antalet stegpinnar och bågar och djupet från väggen, och varnar när något inte får plats eller är tunnare än 0,4 mm.
+
+Exempel: 45 mm hög, 4,8 mm bred, vangar och stegpinnar 0,65 mm, en stegpinne var 3:e mm från 3 mm ger 14 stegpinnar och 3,5 mm fritt; ett ryggskydd från 15 till 42 mm med bågar högst 9 mm isär har bågar vid 15, 24, 33 och 42 mm.
+
 ## Rörklämma
 
 {{ui:shape.pipeClamp}} omsluter ett rör eller en stång och dras åt med skruv och mutter. Du hittar den under {{ui:library.section.connections}}. Den ligger platt som den skrivs ut, med röret lodrätt och skruven vågrätt.

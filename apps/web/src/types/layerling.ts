@@ -56,6 +56,7 @@ export type ShapeKind =
   | "pictureFrame"
   | "windowFrame"
   | "pipeClamp"
+  | "cagedLadder"
   | "mesh";
 
 /** Outline of a port opening (portGeometry.ts): rounded corners, or the lower corners cut as on these sockets. */
@@ -319,6 +320,26 @@ export type ShapeCustomization = {
   pipeClampSinkHead?: boolean;
   pipeClampNutPocket?: boolean;
   pipeClampParts?: "onePiece" | "twoHalves";
+  /** Caged ladder (lib/cagedLadder.ts, Discussion #2571): rails, rungs, wall brackets and a cage of hoops and vertical bars, in mm; counts are whole numbers and ladderCage turns the cage on or off. */
+  ladderWidth?: number;
+  ladderRail?: number;
+  ladderRung?: number;
+  ladderRungSpacing?: number;
+  ladderFirstRung?: number;
+  ladderBrackets?: number;
+  ladderBracketSetback?: number;
+  ladderBracketThickness?: number;
+  ladderBracketBottom?: number;
+  ladderBracketTop?: number;
+  ladderCage?: boolean;
+  ladderCageStart?: number;
+  ladderCageEnd?: number;
+  ladderCageWidth?: number;
+  ladderCageDepth?: number;
+  ladderHoopSpacing?: number;
+  ladderHoopThickness?: number;
+  ladderCageBars?: number;
+  ladderBarThickness?: number;
   /** Hinge: how many knuckles share the axis, odd so the pin's part holds both ends. */
   hingeKnuckles?: number;
   /** Tube or ring: its bore counts as a hole when the shape is grouped, and cuts what it is grouped with - a wall of another tube in a T-junction (#892). */
@@ -1532,6 +1553,26 @@ export type WorkplaneShape = {
   pipeClampSinkHead?: boolean;
   pipeClampNutPocket?: boolean;
   pipeClampParts?: "onePiece" | "twoHalves";
+  /** Caged ladder (lib/cagedLadder.ts, Discussion #2571): rails, rungs, wall brackets and a cage of hoops and vertical bars, in mm; counts are whole numbers and ladderCage turns the cage on or off. */
+  ladderWidth?: number;
+  ladderRail?: number;
+  ladderRung?: number;
+  ladderRungSpacing?: number;
+  ladderFirstRung?: number;
+  ladderBrackets?: number;
+  ladderBracketSetback?: number;
+  ladderBracketThickness?: number;
+  ladderBracketBottom?: number;
+  ladderBracketTop?: number;
+  ladderCage?: boolean;
+  ladderCageStart?: number;
+  ladderCageEnd?: number;
+  ladderCageWidth?: number;
+  ladderCageDepth?: number;
+  ladderHoopSpacing?: number;
+  ladderHoopThickness?: number;
+  ladderCageBars?: number;
+  ladderBarThickness?: number;
   /** Hinge: how many knuckles share the axis, odd so the pin's part holds both ends. */
   hingeKnuckles?: number;
   /** Tube or ring: its bore counts as a hole when the shape is grouped, and cuts what it is grouped with - a wall of another tube in a T-junction (#892). */

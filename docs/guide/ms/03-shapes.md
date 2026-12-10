@@ -376,6 +376,14 @@ Bukaan berkongsi baki ruang dan semuanya sama saiz. Baris di bawah {{ui:windowFr
 
 Contoh: 18 × 8 mm dengan 3 bukaan sebelah-menyebelah, tepi 1 mm dan pemisah 0.8 mm memberi bukaan 4.8 × 6 mm.
 
+### Tangga bersangkar
+
+{{ui:shape.cagedLadder}} ialah tangga tetap dengan sangkar keselamatan untuk model silo, tangki dan bangunan industri, dibina daripada ukurannya dalam milimeter. Anda menemuinya di bawah {{ui:library.section.architecture}}. Ia berdiri tegak dengan dinding di belakangnya dan terhasil sebagai satu jasad. {{ui:cagedLadder.height}} ialah tinggi tangga: tangga yang lebih tinggi mendapat lebih banyak anak tangga dan gelung. {{ui:cagedLadder.cage}} menghidupkan atau mematikan sangkar; gelungnya berada di kedua-dua hujung dan sama rata di antaranya.
+
+Baris di bawah {{ui:cagedLadder.firstRung}} memberi lebar bebas, bilangan anak tangga dan gelung serta kedalaman dari dinding, dan memberi amaran apabila sesuatu tidak muat atau lebih nipis daripada 0.4 mm.
+
+Contoh: tinggi 45 mm, lebar 4.8 mm, rel dan anak tangga 0.65 mm, anak tangga setiap 3 mm dari 3 mm memberi 14 anak tangga dan 3.5 mm bebas; sangkar dari 15 hingga 42 mm dengan gelung paling jauh 9 mm mempunyai gelung pada 15, 24, 33 dan 42 mm.
+
 ## Pengapit paip
 
 {{ui:shape.pipeClamp}} membalut paip atau rod dan diketatkan dengan skru serta nat. Anda menemuinya di bawah {{ui:library.section.connections}}. Ia terletak rata seperti dicetak, dengan paksi paip menegak dan skru mendatar.

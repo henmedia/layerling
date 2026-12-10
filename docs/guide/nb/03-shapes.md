@@ -376,6 +376,14 @@ Plasser delene først, og gi så veggen overflatestrukturen sin: murstein, stein
 
 Eksempel: 18 × 8 mm med 3 åpninger side om side, 1 mm kant og 0,8 mm sprosser gir åpninger på 4,8 × 6 mm.
 
+### En leider med ryggbøyler
+
+{{ui:shape.cagedLadder}} er en fast leider med ryggbeskyttelse for modellsiloer, tanker og industribygg, bygget av målene i millimeter. Du finner den under {{ui:library.section.architecture}}. Den står oppreist med veggen bak seg og blir ett sammenhengende legeme. {{ui:cagedLadder.height}} er leiderens høyde: en høyere leider får flere trinn og bøyler. {{ui:cagedLadder.cage}} slår ryggbeskyttelsen av eller på; bøylene sitter i begge ender og jevnt imellom.
+
+Linjen under {{ui:cagedLadder.firstRung}} gir den frie bredden, antall trinn og bøyler og dybden fra veggen, og varsler når noe ikke får plass eller er tynnere enn 0,4 mm.
+
+Eksempel: 45 mm høy, 4,8 mm bred, vanger og trinn 0,65 mm, et trinn hver 3. mm fra 3 mm gir 14 trinn og 3,5 mm fritt; en ryggbeskyttelse fra 15 til 42 mm med bøyler høyst 9 mm fra hverandre har bøyler ved 15, 24, 33 og 42 mm.
+
 ## Rørklemme
 
 {{ui:shape.pipeClamp}} omslutter et rør eller en stang og strammes med skrue og mutter. Du finner den under {{ui:library.section.connections}}. Den ligger flatt slik den printes, med røret loddrett og skruen vannrett.

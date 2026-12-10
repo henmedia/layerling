@@ -376,6 +376,14 @@ Les ouvertures se partagent ce qui reste et ont toutes la même taille. La ligne
 
 Exemple : 18 × 8 mm avec 3 ouvertures côte à côte, une bordure de 1 mm et des meneaux de 0,8 mm donnent des ouvertures de 4,8 × 6 mm.
 
+### Une échelle à crinoline
+
+{{ui:shape.cagedLadder}} est une échelle fixe avec crinoline pour silos, réservoirs et bâtiments industriels miniatures, construite à partir de ses mesures en millimètres. Vous la trouvez sous {{ui:library.section.architecture}}. Elle est debout, le mur derrière elle, et forme un seul corps. {{ui:cagedLadder.height}} est la hauteur de l'échelle : plus haute, elle reçoit plus de barreaux et d'arceaux. {{ui:cagedLadder.cage}} active ou retire la crinoline ; ses arceaux sont aux deux extrémités et répartis entre elles.
+
+La ligne sous {{ui:cagedLadder.firstRung}} donne la largeur libre, le nombre de barreaux et d'arceaux et la profondeur depuis le mur, et avertit quand quelque chose ne tient pas ou fait moins de 0,4 mm.
+
+Exemple : 45 mm de haut, 4,8 mm de large, montants et barreaux de 0,65 mm, un barreau tous les 3 mm à partir de 3 mm donne 14 barreaux et 3,5 mm libres ; une crinoline de 15 à 42 mm avec des arceaux espacés d'au plus 9 mm a des arceaux à 15, 24, 33 et 42 mm.
+
 ## Collier de serrage
 
 {{ui:shape.pipeClamp}} entoure un tube ou une tige et se serre avec une vis et un écrou. Vous le trouvez sous {{ui:library.section.connections}}. Il repose à plat comme à l'impression, axe du tube vertical et vis horizontale.

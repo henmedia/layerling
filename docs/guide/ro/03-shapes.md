@@ -376,6 +376,14 @@ Ochiurile își împart ce rămâne și sunt toate la fel de mari. Rândul de su
 
 Exemplu: 18 × 8 mm cu 3 ochiuri unul lângă altul, o margine de 1 mm și montanți de 0,8 mm dau ochiuri de 4,8 × 6 mm.
 
+### O scară cu colivie
+
+{{ui:shape.cagedLadder}} este o scară fixă cu colivie de protecție pentru machete de silozuri, rezervoare și clădiri industriale, construită din măsurile ei în milimetri. O găsești la {{ui:library.section.architecture}}. Stă în picioare, cu peretele în spate, și iese ca un singur corp. {{ui:cagedLadder.height}} este înălțimea scării: o scară mai înaltă primește mai multe trepte și inele. {{ui:cagedLadder.cage}} pornește sau oprește colivia; inelele ei stau la ambele capete și uniform între ele.
+
+Rândul de sub {{ui:cagedLadder.firstRung}} arată lățimea liberă, numărul de trepte și inele și adâncimea de la perete și avertizează când ceva nu încape sau este mai subțire de 0,4 mm.
+
+Exemplu: 45 mm înălțime, 4,8 mm lățime, montanți și trepte de 0,65 mm, o treaptă la fiecare 3 mm de la 3 mm dă 14 trepte și 3,5 mm liber; o colivie de la 15 la 42 mm cu inele la cel mult 9 mm are inele la 15, 24, 33 și 42 mm.
+
 ## Colier de țeavă
 
 {{ui:shape.pipeClamp}} cuprinde o țeavă sau o tijă și se strânge cu șurub și piuliță. Îl găsești la {{ui:library.section.connections}}. Stă culcat așa cum se imprimă, cu axa țevii verticală și șurubul orizontal.

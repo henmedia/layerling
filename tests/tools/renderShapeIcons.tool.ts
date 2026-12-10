@@ -38,6 +38,7 @@ import { ARCH_PART_DEFAULT_MODEL, ARCH_PART_LIBRARY_ENTRIES, archPartNaturalSize
 import { createPictureFrameGeometry, pictureFrameNaturalSize } from "@/lib/pictureFrameShape";
 import { createWindowFrameGeometry } from "@/lib/windowFrameGeometry";
 import { createPipeClampGeometry } from "@/lib/pipeClamp";
+import { createCagedLadderGeometry } from "@/lib/cagedLadderGeometry";
 import manifoldModule from "manifold-3d";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { rememberManifoldRuntime } from "@/lib/manifoldHandle";
@@ -1220,6 +1221,28 @@ describe("palette icon of the pipe clamp", () => {
       lay: false,
       azimuth: 38,
       elevation: 32,
+      build: () => flat,
+    });
+  });
+});
+
+describe("palette icon of the caged ladder", () => {
+  it("renders a short ladder with its cage upright, the cage towards the viewer", async () => {
+    // Joined by the kernel into one body, as the editor shows it.
+    const runtime = await manifoldModule();
+    runtime.setup();
+    rememberManifoldRuntime(runtime);
+    // Thicker than the N-scale default, so the rungs and hoops read at icon size.
+    const geometry = createCagedLadderGeometry({ height: 24, ladderWidth: 8, ladderRail: 1.2, ladderRung: 1, ladderRungSpacing: 3, ladderFirstRung: 2, ladderBracketSetback: 2, ladderBracketThickness: 1, ladderCageStart: 9, ladderCageEnd: 23, ladderCageWidth: 11, ladderCageDepth: 9, ladderHoopSpacing: 4.7, ladderHoopThickness: 1, ladderCageBars: 5, ladderBarThickness: 0.9 });
+    geometry.computeBoundingBox();
+    const box = geometry.boundingBox!;
+    const flat = geometry.index ? geometry.toNonIndexed() : geometry;
+    render({
+      name: "apps/web/public/assets/editor/shape-icons-gray/cagedLadder.png",
+      height: box.max.y - box.min.y,
+      lay: false,
+      azimuth: 35,
+      elevation: 20,
       build: () => flat,
     });
   });

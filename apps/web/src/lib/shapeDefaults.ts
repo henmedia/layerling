@@ -45,6 +45,8 @@ export function shapeDefaultsAsset(kind: WorkplaneShape["kind"]) {
   if (kind === "archPart") return null;
   // A picture frame's box follows its settings, which its panel sets; there is no size of the kind to keep.
   if (kind === "pictureFrame") return null;
+  // A caged ladder's box follows its settings too (Discussion #2571).
+  if (kind === "cagedLadder") return null;
   return toolbarShapeAssets.find((asset) => asset.kind === kind) ?? null;
 }
 

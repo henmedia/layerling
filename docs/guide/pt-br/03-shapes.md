@@ -376,6 +376,14 @@ Os vãos dividem o que sobra e têm todos o mesmo tamanho. A linha sob {{ui:wind
 
 Exemplo: 18 × 8 mm com 3 vãos lado a lado, borda de 1 mm e divisórias de 0,8 mm dão vãos de 4,8 × 6 mm.
 
+### Uma escada marinheiro com gaiola
+
+{{ui:shape.cagedLadder}} é uma escada fixa com gaiola de proteção para maquetes de silos, tanques e prédios industriais, feita a partir das suas medidas em milímetros. Você a encontra em {{ui:library.section.architecture}}. Ela fica em pé, com a parede atrás, e sai como um corpo só. {{ui:cagedLadder.height}} é a altura da escada: uma escada mais alta ganha mais degraus e aros. {{ui:cagedLadder.cage}} liga ou desliga a gaiola; os aros ficam nas duas pontas e distribuídos entre elas.
+
+A linha abaixo de {{ui:cagedLadder.firstRung}} mostra a largura livre, o número de degraus e aros e a profundidade a partir da parede, e avisa quando algo não cabe ou é mais fino que 0,4 mm.
+
+Exemplo: 45 mm de altura, 4,8 mm de largura, montantes e degraus de 0,65 mm, um degrau a cada 3 mm a partir de 3 mm dá 14 degraus e 3,5 mm livres; uma gaiola de 15 a 42 mm com aros a no máximo 9 mm tem aros a 15, 24, 33 e 42 mm.
+
 ## Abraçadeira de tubo
 
 {{ui:shape.pipeClamp}} envolve um tubo ou barra e aperta com parafuso e porca. Fica em {{ui:library.section.connections}}. Ela fica deitada como será impressa, com o eixo do tubo vertical e o parafuso horizontal.

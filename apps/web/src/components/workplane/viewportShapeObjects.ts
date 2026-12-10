@@ -57,6 +57,7 @@ import { createArchPartGeometry } from "@/lib/archPartShape";
 import { createPictureFrameGeometry } from "@/lib/pictureFrameShape";
 import { createWindowFrameGeometry } from "@/lib/windowFrameGeometry";
 import { createPipeClampGeometry } from "@/lib/pipeClamp";
+import { createCagedLadderGeometry } from "@/lib/cagedLadderGeometry";
 import { pictureFrameSettingsKey } from "@/lib/pictureFrame/frameSettings";
 import { buildGroupDisplayMesh } from "@/lib/editorBooleans";
 import { boundsForShapesOfVertices } from "@/lib/editorMeshCore";
@@ -515,6 +516,26 @@ export function tapeShapeTopologyKey(shape: WorkplaneShape): string {
     pipeClampSinkHead: shape.pipeClampSinkHead,
     pipeClampNutPocket: shape.pipeClampNutPocket,
     pipeClampParts: shape.pipeClampParts,
+    ladderWidth: shape.ladderWidth,
+    ladderRail: shape.ladderRail,
+    ladderRung: shape.ladderRung,
+    ladderRungSpacing: shape.ladderRungSpacing,
+    ladderFirstRung: shape.ladderFirstRung,
+    ladderBrackets: shape.ladderBrackets,
+    ladderBracketSetback: shape.ladderBracketSetback,
+    ladderBracketThickness: shape.ladderBracketThickness,
+    ladderBracketBottom: shape.ladderBracketBottom,
+    ladderBracketTop: shape.ladderBracketTop,
+    ladderCage: shape.ladderCage,
+    ladderCageStart: shape.ladderCageStart,
+    ladderCageEnd: shape.ladderCageEnd,
+    ladderCageWidth: shape.ladderCageWidth,
+    ladderCageDepth: shape.ladderCageDepth,
+    ladderHoopSpacing: shape.ladderHoopSpacing,
+    ladderHoopThickness: shape.ladderHoopThickness,
+    ladderCageBars: shape.ladderCageBars,
+    ladderBarThickness: shape.ladderBarThickness,
+    ladderKernel: shape.kind === "cagedLadder" ? manifoldRevision() : undefined,
     hingeKnuckles: shape.hingeKnuckles,
     hingeKnuckleWidth: shape.hingeKnuckleWidth,
     hingeConeSize: shape.hingeConeSize,
@@ -1140,6 +1161,26 @@ export function shapeGeometrySignature(shape: WorkplaneShape): string {
     pipeClampSinkHead: shape.pipeClampSinkHead,
     pipeClampNutPocket: shape.pipeClampNutPocket,
     pipeClampParts: shape.pipeClampParts,
+    ladderWidth: shape.ladderWidth,
+    ladderRail: shape.ladderRail,
+    ladderRung: shape.ladderRung,
+    ladderRungSpacing: shape.ladderRungSpacing,
+    ladderFirstRung: shape.ladderFirstRung,
+    ladderBrackets: shape.ladderBrackets,
+    ladderBracketSetback: shape.ladderBracketSetback,
+    ladderBracketThickness: shape.ladderBracketThickness,
+    ladderBracketBottom: shape.ladderBracketBottom,
+    ladderBracketTop: shape.ladderBracketTop,
+    ladderCage: shape.ladderCage,
+    ladderCageStart: shape.ladderCageStart,
+    ladderCageEnd: shape.ladderCageEnd,
+    ladderCageWidth: shape.ladderCageWidth,
+    ladderCageDepth: shape.ladderCageDepth,
+    ladderHoopSpacing: shape.ladderHoopSpacing,
+    ladderHoopThickness: shape.ladderHoopThickness,
+    ladderCageBars: shape.ladderCageBars,
+    ladderBarThickness: shape.ladderBarThickness,
+    ladderKernel: shape.kind === "cagedLadder" ? manifoldRevision() : undefined,
     hingeKnuckles: shape.hingeKnuckles,
     hingeKnuckleWidth: shape.hingeKnuckleWidth,
     hingeConeSize: shape.hingeConeSize,
@@ -3164,6 +3205,9 @@ export function createShapeObject(
     case "pipeClamp":
       addMesh(group, sharedShapeGeometry(geometryCacheKey, () => createPipeClampGeometry({ ...shape, width, depth, height })), material, shape);
       break;
+    case "cagedLadder":
+      addMesh(group, sharedShapeGeometry(geometryCacheKey, () => createCagedLadderGeometry({ ...shape, width, depth, height })), material, shape);
+      break;
     case "icosahedron":
       addMesh(group, sharedShapeGeometry(geometryCacheKey, () => new THREE.IcosahedronGeometry(size / 2, 1)), material, shape);
       break;
@@ -3750,7 +3794,7 @@ export function addShapeEdgeDecorations(group: THREE.Group, mesh: THREE.Mesh, pr
   const complexEdges =
     shape.kind === "mesh" ||
     Boolean(shape.importedMesh) ||
-    ["cone", "pyramid", "roof", "roundRoof", "halfSphere", "paraboloid", "curvedCone", "torus", "tube", "ring", "star", "gear", "hirth", "pulley", "wedge", "cove", "archPart", "pictureFrame", "windowFrame", "pipeClamp", "polygon", "heart", "crescent", "sector", "slot", "dovetail", "skadis", "screwBoss", "snapFit", "latch", "rib", "hinge", "gridfinity", "knurl", "teardrop", "port", "counterbore", "countersink", "doubleCountersink", "finishingWasher", "honeycomb", "patties", "loft"].includes(shape.kind);
+    ["cone", "pyramid", "roof", "roundRoof", "halfSphere", "paraboloid", "curvedCone", "torus", "tube", "ring", "star", "gear", "hirth", "pulley", "wedge", "cove", "archPart", "pictureFrame", "windowFrame", "cagedLadder", "pipeClamp", "polygon", "heart", "crescent", "sector", "slot", "dovetail", "skadis", "screwBoss", "snapFit", "latch", "rib", "hinge", "gridfinity", "knurl", "teardrop", "port", "counterbore", "countersink", "doubleCountersink", "finishingWasher", "honeycomb", "patties", "loft"].includes(shape.kind);
   const importedTriangleCount = shape.importedMesh?.triangleCount ?? 0;
   // A vase's relief has an edge at every rib: drawn like a heavy imported mesh, without the lines.
   const frameTriangleCount = shape.kind === "pictureFrame" ? (prepared.index ? prepared.index.count : (prepared.getAttribute("position")?.count ?? 0)) / 3 : 0;

@@ -376,6 +376,14 @@ Otwory dzielą to, co zostaje, i są równe. Wiersz pod {{ui:windowFrame.divider
 
 Przykład: 18 × 8 mm z 3 otworami obok siebie, obrzeżem 1 mm i słupkami 0,8 mm daje otwory 4,8 × 6 mm.
 
+### Drabina z koszem
+
+{{ui:shape.cagedLadder}} to stała drabina z koszem ochronnym do modeli silosów, zbiorników i budynków przemysłowych, zbudowana z wymiarów w milimetrach. Znajdziesz ją w {{ui:library.section.architecture}}. Stoi pionowo, ściana jest za nią, i powstaje jako jedna bryła. {{ui:cagedLadder.height}} to wysokość drabiny: wyższa drabina dostaje więcej szczebli i obręczy. {{ui:cagedLadder.cage}} włącza lub wyłącza kosz; obręcze są na obu końcach i równo pomiędzy nimi.
+
+Wiersz pod {{ui:cagedLadder.firstRung}} podaje prześwit, liczbę szczebli i obręczy oraz głębokość od ściany i ostrzega, gdy coś się nie mieści lub jest cieńsze niż 0,4 mm.
+
+Przykład: 45 mm wysokości, 4,8 mm szerokości, podłużnice i szczeble 0,65 mm, szczebel co 3 mm od 3 mm daje 14 szczebli i 3,5 mm prześwitu; kosz od 15 do 42 mm z obręczami co najwyżej co 9 mm ma obręcze na 15, 24, 33 i 42 mm.
+
 ## Obejma rurowa
 
 {{ui:shape.pipeClamp}} obejmuje rurę lub pręt i zaciska się śrubą z nakrętką. Znajdziesz ją w {{ui:library.section.connections}}. Leży płasko tak jak do druku: oś rury jest pionowa, a śruba pozioma.

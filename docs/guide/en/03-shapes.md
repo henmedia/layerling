@@ -376,6 +376,14 @@ The openings share what is left and are all the same size. The line under {{ui:w
 
 Example: 18 × 8 mm with 3 openings side by side, a 1 mm border and 0.8 mm dividers gives openings of 4.8 × 6 mm.
 
+### A caged ladder
+
+{{ui:shape.cagedLadder}} is a fixed ladder with a safety cage for model silos, tanks and industrial buildings, built from its measures in millimetres. You find it under {{ui:library.section.architecture}}. It stands upright with the wall behind it and comes out as one joined body. {{ui:cagedLadder.height}} is the ladder's height: a taller ladder gets more rungs and hoops. {{ui:cagedLadder.cage}} switches the cage on or off; its hoops stand at both ends and evenly between.
+
+The line under {{ui:cagedLadder.firstRung}} gives the clear width, the number of rungs and hoops and the depth from the wall, and warns when something does not fit or is thinner than 0.4 mm.
+
+Example: 45 mm high, 4.8 mm wide, rails and rungs 0.65 mm, rungs every 3 mm from 3 mm gives 14 rungs and 3.5 mm clear; a cage from 15 to 42 mm with hoops at most 9 mm apart has hoops at 15, 24, 33 and 42 mm.
+
 ## Pipe clamp
 
 {{ui:shape.pipeClamp}} wraps round a pipe or rod and clamps tight with a screw and nut. You find it under {{ui:library.section.connections}}. It lies flat as it prints, with the pipe running straight up and the screw horizontal.

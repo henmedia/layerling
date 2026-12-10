@@ -346,6 +346,8 @@ import { SURFACE_TEXT_FONTS, surfaceTextOutline } from "@/lib/surfaceTextOutline
 import { surfaceTextureCardStaysOpen } from "@/lib/inspectorCards";
 import { mcpPictureFrameSettings, pictureFrameSettingsPatch } from "@/lib/pictureFrameEdit";
 import { pictureFrameNaturalSize } from "@/lib/pictureFrameShape";
+import { CAGED_LADDER_KEYS, type CagedLadderFields } from "@/lib/cagedLadder";
+import { cagedLadderSettingsPatch } from "@/lib/cagedLadderEdit";
 import { normalizePictureFrameSettings } from "@/lib/pictureFrame/frameSettings";
 import { archPartPieceCount, archPartPieces } from "@/lib/archPartShape";
 import { archPartCutoutShape, mcpArchPartPatch, mcpNamesArchPartFields, withArchPartRegions } from "@/lib/archPartWall";
@@ -19399,6 +19401,14 @@ export function LayerlingEditor({
           const requested = mcpPictureFrameSettings(params.pictureFrame);
           if (!requested) throw new Error("pictureFrame must be an object of picture frame settings, or its JSON text");
           const fitted = pictureFrameSettingsPatch(target, requested);
+          Object.entries(fitted).forEach(([key, value]) => {
+            if (!(key in patch)) Object.assign(patch, { [key]: value });
+          });
+        }
+        if (target.kind === "cagedLadder" && CAGED_LADDER_KEYS.some((key) => params[key] !== undefined)) {
+          // Discussion #2571: the ladder's box follows its settings, as in the panel, unless a size is asked for as well.
+          const change = Object.fromEntries(CAGED_LADDER_KEYS.filter((key) => key in patch).map((key) => [key, patch[key]])) as CagedLadderFields;
+          const fitted = cagedLadderSettingsPatch(target, change);
           Object.entries(fitted).forEach(([key, value]) => {
             if (!(key in patch)) Object.assign(patch, { [key]: value });
           });

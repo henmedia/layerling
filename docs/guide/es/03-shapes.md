@@ -376,6 +376,14 @@ Los huecos se reparten lo que queda y tienen todos el mismo tamaño. La línea b
 
 Ejemplo: 18 × 8 mm con 3 huecos uno al lado del otro, un borde de 1 mm y parteluces de 0,8 mm dan huecos de 4,8 × 6 mm.
 
+### Una escalera de gato con jaula
+
+{{ui:shape.cagedLadder}} es una escalera fija con jaula de protección para silos, depósitos y naves industriales en miniatura, hecha a partir de sus medidas en milímetros. La encuentras en {{ui:library.section.architecture}}. Está de pie, con la pared detrás, y sale como un solo cuerpo. {{ui:cagedLadder.height}} es la altura de la escalera: una escalera más alta tiene más peldaños y aros. {{ui:cagedLadder.cage}} activa o quita la jaula; sus aros están en ambos extremos y repartidos entre ellos.
+
+La línea bajo {{ui:cagedLadder.firstRung}} indica la anchura libre, el número de peldaños y aros y la profundidad desde la pared, y avisa cuando algo no cabe o mide menos de 0,4 mm.
+
+Ejemplo: 45 mm de alto, 4,8 mm de ancho, largueros y peldaños de 0,65 mm, un peldaño cada 3 mm desde 3 mm da 14 peldaños y 3,5 mm libres; una jaula de 15 a 42 mm con aros como mucho a 9 mm tiene aros a 15, 24, 33 y 42 mm.
+
 ## Abrazadera de tubo
 
 {{ui:shape.pipeClamp}} rodea un tubo o barra y se aprieta con tornillo y tuerca. La encuentras en {{ui:library.section.connections}}. Reposa plana tal como se imprime, con el eje del tubo vertical y el tornillo horizontal.
