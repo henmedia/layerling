@@ -14,6 +14,8 @@ export const MODEL_SCALE_PRESETS: readonly ModelScalePreset[] = [
   { id: "n", label: "N", ratio: 160 },
   { id: "tt", label: "TT", ratio: 120 },
   { id: "h0", label: "H0", ratio: 87 },
+  // The British model railway gauge, 4 mm to the foot, 1:76.2, on H0 track (Discussion #2570).
+  { id: "oo", label: "OO", ratio: 76.2 },
   { id: "0", label: "0", ratio: 45 },
   { id: "1", label: "1", ratio: 32 },
   { id: "g", label: "G", ratio: 22.5 },

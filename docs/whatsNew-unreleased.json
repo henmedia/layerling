@@ -27,12 +27,12 @@
     "title": {
       "de": "Teilen und Strecken: Fehlermeldung bleibt bei den Knöpfen sichtbar",
       "en": "Split and Stretch: error message stays in view with the buttons",
-      "da": "Del form: fejlbeskeden bliver sichtbar sammen med knapperne"
+      "da": "Del form: fejlbeskeden bliver synlig sammen med knapperne"
     },
     "body": {
       "de": "Im Fenster zum Teilen und Strecken stand die Meldung, warum etwas nicht geht, ganz unten und war erst nach dem Herunterrollen zu sehen. Ein Klick auf „Strecken“ schien dann nichts zu tun. Die Meldung steht jetzt direkt über den Knöpfen und bleibt dort sichtbar.",
       "en": "In the Split and Stretch panel the message why something cannot be done stood at the very bottom and only showed after scrolling down. A click on Stretch then seemed to do nothing. The message now stands right above the buttons and stays in view there.",
-      "da": "I vinduet \"Del form\" stod beskeden om, hvorfor noget ikke kan lade sig gøre, helt nederst og viste sig først, når man rullede ned. Et klik på \"Stræk\" så da ud til ikke at gøre noget. Beskeden står nu lige over knapperne og bliver der sichtbar."
+      "da": "I vinduet \"Del form\" stod beskeden om, hvorfor noget ikke kan lade sig gøre, helt nederst og viste sig først, når man rullede ned. Et klik på \"Stræk\" så da ud til ikke at gøre noget. Beskeden står nu lige over knapperne og bliver der synlig."
     }
   },
   {
