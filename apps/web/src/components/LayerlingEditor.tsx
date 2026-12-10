@@ -6750,8 +6750,10 @@ export function LayerlingEditor({
   // Follows the active plate and the plates' layout for as long as a new revolve sketch is open, as Finish moves the body
   // onto whichever plate is active then (Antigravity round 1, Discussion #2593).
   const activePlateIndex = buildPlates.active;
-  useEffect(() => {
-    setRevolvePlateShift(sketchActive && sketchOperation === "revolve" && !editingSketchShapeId && placementWorkplaneIsBase(activeSketchWorkplane) ? activePlateShift() : null);
+  useLayoutEffect(() => {
+    const next = sketchActive && sketchOperation === "revolve" && !editingSketchShapeId && placementWorkplaneIsBase(activeSketchWorkplane) ? activePlateShift() : null;
+    // The same shift keeps its object, so the bodies are not projected again for nothing.
+    setRevolvePlateShift((current) => (current?.x === next?.x && current?.z === next?.z ? current : next));
   }, [activePlateIndex, activePlateShift, activeSketchWorkplane, editingSketchShapeId, sketchActive, sketchOperation, workspaceSettings]);
   const sketchWorkplaneOnActivePlate = useCallback((workplane: PlacementWorkplane, operation: SketchOperation, fixed: boolean): PlacementWorkplane => {
     if (fixed || operation === "revolve" || !placementWorkplaneIsBase(workplane)) return workplane;
