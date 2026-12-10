@@ -4456,7 +4456,6 @@ export default function Home() {
           onRenameFolder={renameFolder}
           onDeleteFolder={deleteFolder}
           onMoveDesign={moveDesign}
-          onMoveDesignToNewFolder={moveDesignToNewFolder}
           onMoveDesigns={moveDesigns}
           onMoveDesignsToNewFolder={moveDesignsToNewFolder}
           onMoveFolder={moveFolder}
@@ -4752,7 +4751,6 @@ function Dashboard({
   onRenameFolder,
   onDeleteFolder,
   onMoveDesign,
-  onMoveDesignToNewFolder,
   onMoveDesigns,
   onMoveDesignsToNewFolder,
   onMoveFolder,
@@ -4842,7 +4840,6 @@ function Dashboard({
   onRenameFolder: (folderId: string, name: string) => void;
   onDeleteFolder: (folderId: string) => void;
   onMoveDesign: (projectId: string, folderId: string | null) => void;
-  onMoveDesignToNewFolder: (projectId: string, name: string, parentId: string | null) => void;
   onMoveDesigns: (projectIds: string[], folderId: string | null) => void;
   onMoveDesignsToNewFolder: (projectIds: string[], name: string, parentId: string | null) => void;
   onMoveFolder: (folderId: string, targetId: string | null) => void;
@@ -5068,7 +5065,7 @@ function Dashboard({
     setSelectionMoveOpen(false);
   }, [activeSection, openFolderId, sharedPath]);
   useEffect(() => {
-    if (!selecting || selectionDeletePending) return;
+    if (!selecting || selectionDeletePending || selectionMoveOpen) return;
     const onKey = (event: KeyboardEvent) => {
       if (event.key !== "Escape" || event.defaultPrevented) return;
       // An Escape that closed a dialog or a menu opened while selecting (a new folder, a card's menu) leaves the selection
@@ -5079,7 +5076,12 @@ function Dashboard({
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [selecting, selectionDeletePending]);
+  }, [selecting, selectionDeletePending, selectionMoveOpen]);
+
+  // The chosen designs went away while the move dialog was open (another tab): it must not come back with the next click.
+  useEffect(() => {
+    if (selectionMoveOpen && selectedLocal.length === 0) setSelectionMoveOpen(false);
+  }, [selectionMoveOpen, selectedLocal.length]);
 
   const selectionBar = selecting ? (
     <div className="dashboard-select-bar" role="toolbar" aria-label={t("dashboard.select")}>
