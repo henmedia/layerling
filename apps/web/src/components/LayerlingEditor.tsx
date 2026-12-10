@@ -6747,6 +6747,12 @@ export function LayerlingEditor({
     const z = origin.z - base.origin.z;
     return Math.abs(x) < 1e-9 && Math.abs(z) < 1e-9 ? null : { x, z };
   }, [newShapeOrigin]);
+  // Follows the active plate and the plates' layout for as long as a new revolve sketch is open, as Finish moves the body
+  // onto whichever plate is active then (Antigravity round 1, Discussion #2593).
+  const activePlateIndex = buildPlates.active;
+  useEffect(() => {
+    setRevolvePlateShift(sketchActive && sketchOperation === "revolve" && !editingSketchShapeId && placementWorkplaneIsBase(activeSketchWorkplane) ? activePlateShift() : null);
+  }, [activePlateIndex, activePlateShift, activeSketchWorkplane, editingSketchShapeId, sketchActive, sketchOperation, workspaceSettings]);
   const sketchWorkplaneOnActivePlate = useCallback((workplane: PlacementWorkplane, operation: SketchOperation, fixed: boolean): PlacementWorkplane => {
     if (fixed || operation === "revolve" || !placementWorkplaneIsBase(workplane)) return workplane;
     const origin = newShapeOrigin(workplane);
@@ -6781,7 +6787,6 @@ export function LayerlingEditor({
     setNoteMode(false);
     setWorkplaneMode(false);
     setActiveSketchWorkplane(sketchWorkplaneOnActivePlate(normalizePlacementWorkplane(workplaneOverride ?? placementWorkplaneRef.current), operation, Boolean(workplaneOverride || editingId)));
-    setRevolvePlateShift(operation === "revolve" && !workplaneOverride && !editingId ? activePlateShift() : null);
     setToolbarMode("sketch");
     setSketchActive(true);
     setSketchOperation(operation);
@@ -6811,7 +6816,7 @@ export function LayerlingEditor({
         ? t("status.editingInsetProfile", { distance: Number(initial.inset.distance.toFixed(2)), radius: Number(initial.inset.radius.toFixed(2)) })
         : t(operation === "revolve" ? "status.editingRevolveProfile" : operation === "sweep" ? "status.editingSweepProfile" : "status.editingProfile")
       : operation === "revolve" ? t("status.revolveStarted") : operation === "sweep" ? t("status.sweepStarted") : t("status.sketchStarted"));
-  }, [activePlateShift, invalidateCadModifierSession, sketchWorkplaneOnActivePlate]);
+  }, [invalidateCadModifierSession, sketchWorkplaneOnActivePlate]);
 
   const beginSketchEdit = useCallback(async () => {
     if (selectedShapes.length !== 1 || !selectedShape?.sketchProfile) {
@@ -7061,7 +7066,6 @@ export function LayerlingEditor({
       else if (sketchOperation === "revolve") setActiveSketchWorkplane(sketchWorkplaneOnActivePlate(activeSketchWorkplane, next, false));
     }
     setSketchOperation(next);
-    if (next === "revolve" && !editingSketchShapeId) setRevolvePlateShift(activePlateShift());
     setSketchRevolvePreview(null);
     // An outline reaching across the axis - an imported SVG is centred on itself - moves left onto it; Ctrl+Z takes it back.
     if (next === "revolve") {
@@ -7069,7 +7073,7 @@ export function LayerlingEditor({
       if (leftOfAxis !== sketchProfile) commitSketchProfile(leftOfAxis);
     }
     setNotice(t("status.sketchOperationChanged", { operation: t(next === "revolve" ? "sketch.modeBadgeRevolve" : next === "sweep" ? "sketch.modeBadgeSweep" : "sketch.modeBadgeExtrude") }));
-  }, [activePlateShift, activeSketchWorkplane, commitSketchProfile, editingSketchShapeId, sketchOperation, sketchProfile, sketchWorkplaneOnActivePlate]);
+  }, [activeSketchWorkplane, commitSketchProfile, editingSketchShapeId, sketchOperation, sketchProfile, sketchWorkplaneOnActivePlate]);
 
   // Which edge of a swept section runs along the path; centre is what a sketch without the field has (#732).
   const setSketchSweepAnchor = useCallback((anchor: SweepAnchor) => {
