@@ -152,6 +152,7 @@ import { endGridfinityDividerDrag, GridfinityDividersOverlay, syncGridfinityDivi
 import { ClearanceMarkOverlay, clearanceFocusBox, syncClearanceMarkOverlay, type ClearanceMark, type ClearanceMarkOverlayState } from "./workplane/ClearanceMarkOverlay";
 import { clipThinWallOverlay, syncThinWallOverlay, type PrintCheckView } from "./workplane/ThinWallOverlay";
 import { restoreLayerViewCamera, saveLayerViewCamera, syncLayerViewOverlay, type LayerView } from "./workplane/LayerViewOverlay";
+import { showsCurvedTextCircle, syncCurvedTextCircleOverlay } from "./workplane/CurvedTextCircleOverlay";
 import { syncCylinderWrapPreviewOverlay, type CylinderWrapPreview } from "./workplane/CylinderWrapPreviewOverlay";
 import { moldHandleDirection, pickMoldHandle, pickMoldOpening, syncMoldPreviewOverlay, type MoldOpeningPick, type MoldPreview } from "./workplane/MoldPreviewOverlay";
 import { lidPreviewBounds, syncLidPreviewOverlay, syncStretchPreviewOverlay, type LidPreviewPart } from "./workplane/LidPreviewOverlay";
@@ -4583,6 +4584,7 @@ export function WorkplaneViewport({
       syncThinWallOverlay(state, null);
       syncMoldPreviewOverlay(state, null);
       syncCylinderWrapPreviewOverlay(state, null);
+      syncCurvedTextCircleOverlay(state, null);
       syncLidPreviewOverlay(state, null);
       syncStretchPreviewOverlay(state, null);
       disposeCutPreviewResources(state.renderer);
@@ -7182,6 +7184,11 @@ export function WorkplaneViewport({
     const state = threeRef.current;
     if (state) syncMoldPreviewOverlay(state, moldPreview);
   }, [moldPreview]);
+  // The circle of a selected curved text (Discussion #2585).
+  useEffect(() => {
+    const state = threeRef.current;
+    if (state) syncCurvedTextCircleOverlay(state, showsCurvedTextCircle(selectedShape) ? selectedShape : null);
+  }, [selectedShape]);
   // The wrap card's cylinder while the card is open.
   useEffect(() => {
     const state = threeRef.current;

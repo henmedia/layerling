@@ -200,7 +200,7 @@ function capHeightOf(font: Font, size: number): number {
   return top > 0 ? top : size * 0.7;
 }
 
-function curvedRadius(shape: WorkplaneShape) {
+export function curvedRadius(shape: WorkplaneShape) {
   return clamp(shape.textRadius ?? 30, MIN_TEXT_RADIUS, MAX_TEXT_RADIUS);
 }
 

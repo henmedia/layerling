@@ -191,6 +191,8 @@ Når du slår den på, går teksten langs sirkelen. Alle bokstavene står på de
 - **{{ui:prop.textInward}}:** Flytter teksten fra oversiden av sirkelen til undersiden. Bokstavene peker da med toppen inn mot sentrum.
 - **{{ui:prop.textFlipped}}:** Snur bare bokstavene slik at du kan lese dem fra den andre siden. Teksten blir stående på plassen sin på sirkelen.
 
+Så lenge teksten er valgt, viser en tynn blå sirkel sirkelen som grunnlinjen går på, med et lite kryss i midten. Det hjelper å sentrere teksten på en rund gjenstand og finne en radius som passer. Den følger radiusen og er bare en hjelp for øyet, aldri en del av modellen.
+
 **Boksen passer rundt bokstavene.** Størrelsen og midtpunktet dens er skriftens størrelse og midtpunkt, så målene, håndtakene, justering og kontrollen mot skriverens byggevolum gjelder det som skrives ut. En tekst som lukker sirkelen sin ({{ui:prop.textFullCircle}}), beholder sentrum av sirkelen som midtpunkt: sentrert mot en sylinder eller ring sitter den konsentrisk på den. Når du drar i et håndtak, vokser radius og bokstavstørrelse sammen, slik at skriften ikke blir forvridd. Buet tekst fra tidligere lagrede design åpnes med denne boksen; bokstavene forblir der de var. All annen buet tekst går rundt en skive eller ring med knappen {{ui:inspector.textCentreOnCircle}} i innstillingene: legg teksten på legemet, klikk på knappen, så flytter teksten seg slik at sirkelen dens er sentrert på det legemet.
 
 > **Tips:** Øverst på sirkelen står bokstavene utenfor grunnlinjen; med {{ui:prop.textInward}} står de innenfor, med toppen mot sentrum. For at skriften skal få plass på en skive, bør radiusen pluss bokstavstørrelsen være mindre enn skivens radius.

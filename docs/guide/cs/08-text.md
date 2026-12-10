@@ -186,6 +186,8 @@ Písmena se rozmístí po kružnici se společným účařím stejně rovnoměrn
 - **{{ui:prop.textInward}}:** přesune text z horního na spodní oblouk; vršky písmen míří do středu.
 - **{{ui:prop.textFlipped}}:** převrátí pouze písmena pro čtení z druhé strany. Poloha textu na kružnici zůstane zachovaná.
 
+Dokud je text vybraný, ukazuje tenký modrý kruh kružnici, po které běží účaří, s malým křížkem uprostřed. Pomáhá vystředit text na kulatém předmětu a najít vhodný poloměr. Řídí se poloměrem a je jen pomůckou pro oko, nikdy není součástí modelu.
+
 **Rámeček obepíná písmena.** Jeho velikost a střed jsou velikostí a středem nápisu, takže míry, úchyty, zarovnání i kontrola tiskového prostoru tiskárny se vztahují k tomu, co se vytiskne. Text, který uzavírá svou kružnici ({{ui:prop.textFullCircle}}), si ponechává střed kružnice jako svůj střed: zarovnaný na střed s válcem nebo prstencem na něm sedí soustředně. Když táhnete za úchyt, roste poloměr i velikost písmen společně, takže se nápis nezkreslí. Zakřivený text z dříve uložených návrhů se otevře s tímto rámečkem; jeho písmena zůstanou, kde byla. Jakýkoli jiný zakřivený text obejde kotouč nebo prstenec tlačítkem {{ui:inspector.textCentreOnCircle}} v nastavení: položte text na těleso, klikněte a text se posune tak, aby jeho kružnice byla na tělese vystředěná.
 
 > **Tip:** Nahoře stojí písmena vně účaří. S {{ui:prop.textInward}} jsou uvnitř a míří hlavami ke středu. Aby se nápis vešel na kotouč, součet poloměru textu a velikosti písmen má být menší než poloměr kotouče.

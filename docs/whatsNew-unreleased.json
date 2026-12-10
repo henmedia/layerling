@@ -85,5 +85,19 @@
     "guide": {
       "section": "wrapCylinder"
     }
+  },
+  {
+    "topic": {
+      "en": "Text",
+      "de": "Text"
+    },
+    "title": {
+      "en": "Curved text shows its circle",
+      "de": "Gebogener Text zeigt seinen Kreis"
+    },
+    "body": {
+      "en": "A selected curved text now shows a thin blue circle with a small cross in the middle: the circle its baseline runs on. It helps to centre the text on a round object and to find a radius that fits, and it follows the radius as you change it. It is only a help for the eye and is never part of the model.",
+      "de": "Ein ausgewählter gebogener Text zeigt jetzt einen dünnen blauen Kreis mit einem kleinen Kreuz in der Mitte: den Kreis, auf dem seine Grundlinie läuft. Das hilft, den Text auf einem runden Gegenstand zu zentrieren und einen passenden Radius zu finden, und der Kreis folgt dem Radius beim Ändern. Er ist nur eine Hilfe fürs Auge und nie Teil des Modells."
+    }
   }
 ]

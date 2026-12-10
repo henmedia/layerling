@@ -191,6 +191,8 @@ Amint bekapcsolod, a szöveg a kör mentén fut. Minden betű ugyanazon az alapv
 - **{{ui:prop.textInward}}:** A szöveget a kör tetejéről az aljára viszi. A betűk ilyenkor a fejükkel a középpont felé mutatnak.
 - **{{ui:prop.textFlipped}}:** Csak a betűket fordítja meg, hogy a másik oldalról olvashasd őket. A szöveg a helyén marad a körön.
 
+Amíg a szöveg ki van jelölve, egy vékony kék kör mutatja azt a kört, amelyen az alapvonal fut, közepén egy kis kereszttel. Segít a szöveget kerek tárgyon középre igazítani és megfelelő sugarat találni. Követi a sugarat, és csak szemmel látható segítség, soha nem része a modellnek.
+
 **A keret a betűk köré illeszkedik.** Mérete és közepe a felirat mérete és közepe, így a méretek, a fogantyúk, az igazítás és a nyomtató építési terének ellenőrzése arra vonatkozik, ami kinyomtatódik. A körét bezáró szöveg ({{ui:prop.textFullCircle}}) a kör középpontját tartja meg közepeként: hengerrel vagy gyűrűvel középre igazítva koncentrikusan ül rajta. Ha egy fogantyút húz, a sugár és a betűméret együtt nő, így a felirat nem torzul. A korábban mentett tervek ívelt szövege ezzel a kerettel nyílik meg; a betűk ott maradnak, ahol voltak. Bármely más ívelt szöveg a beállításaiban lévő {{ui:inspector.textCentreOnCircle}} gombbal fut körbe egy korongot vagy gyűrűt: tegye a szöveget a testre, kattintson, és a szöveg úgy mozdul el, hogy a köre arra a testre legyen középre igazítva.
 
 > **Tipp:** A kör tetején a betűk az alapvonalon kívül állnak; az {{ui:prop.textInward}} beállítással belül, a fejükkel a középpont felé. Hogy a felirat ráférjen egy korongra, a sugár és a betűméret összege legyen kisebb a korong sugaránál.

@@ -191,6 +191,8 @@ Kun kytket asetuksen päälle, teksti kulkee ympyrää pitkin. Kaikki kirjaimet 
 - **{{ui:prop.textInward}}:** Siirtää tekstin ympyrän yläosasta sen alaosaan. Kirjaimet osoittavat silloin yläpäillään kohti keskustaa.
 - **{{ui:prop.textFlipped}}:** Kääntää pelkät kirjaimet ympäri niin, että voit lukea ne toiselta puolelta. Teksti pysyy paikallaan ympyrällä.
 
+Kun teksti on valittuna, ohut sininen ympyrä näyttää ympyrän, jolla peruslinja kulkee, keskellä pieni risti. Se auttaa keskittämään tekstin pyöreälle esineelle ja löytämään sopivan säteen. Se seuraa sädettä ja on vain silmän apu, ei koskaan osa mallia.
+
 **Kehys mukautuu kirjaimiin.** Sen koko ja keskipiste ovat tekstin koko ja keskipiste, joten mitat, kahvat, tasaus ja tulostimen tulostustilaa vasten tehtävä tarkistus koskevat kaikki sitä, mitä tulostetaan. Ympyrän sulkeva teksti ({{ui:prop.textFullCircle}}) pitää ympyrän keskipisteen omana keskipisteenään: kun tasaat sen lieriön tai renkaan kanssa keskelle, se asettuu samankeskisesti sen päälle. Kun vedät kahvasta, säde ja kirjainkoko kasvavat yhdessä, jotta teksti ei vääristy. Aiemmin tallennettujen suunnitelmien kaareva teksti avautuu tällä kehyksellä; sen kirjaimet pysyvät paikoillaan. Mikä tahansa muu kaareva teksti asettuu kiekon tai renkaan ympärille asetuksissa olevalla painikkeella {{ui:inspector.textCentreOnCircle}}: aseta teksti kappaleen päälle ja napsauta painiketta, niin teksti siirtyy siten, että sen ympyrän keskipiste on kyseisen kappaleen keskellä.
 
 > **Vinkki:** Ympyrän yläosassa kirjaimet seisovat perusviivan ulkopuolella; asetuksella {{ui:prop.textInward}} ne ovat sisäpuolella yläpäät kohti keskustaa. Jotta teksti mahtuu kiekolle, säteen ja kirjainkoon summan tulee olla pienempi kuin kiekon säde.

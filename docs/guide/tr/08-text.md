@@ -191,6 +191,8 @@ Bu ayarı açtığınızda metin daire boyunca ilerler. Tüm harfler, normal met
 - **{{ui:prop.textInward}}:** Metni dairenin üstünden altına taşır. Böylece harflerin üst kısımları merkeze bakar.
 - **{{ui:prop.textFlipped}}:** Yalnızca harfleri ters çevirir, böylece metni diğer taraftan okuyabilirsiniz. Metin daire üzerindeki yerinde kalır.
 
+Metin seçiliyken, ince mavi bir daire taban çizgisinin üzerinde yürüdüğü çemberi, ortasında küçük bir artıyla gösterir. Metni yuvarlak bir nesne üzerinde ortalamaya ve uygun bir yarıçap bulmaya yardım eder. Yarıçapı izler ve yalnızca göz için bir yardımdır, hiçbir zaman modelin parçası olmaz.
+
 **Kutu harflere tam oturur.** Boyutu ve merkezi yazınınkilerdir; bu nedenle ölçüler, tutamaçlar, hizalama ve yazıcının baskı hacmine göre kontrol işlemlerinin tümü basılacak olan kısma göre yapılır. Dairesini kapatan bir metin ({{ui:prop.textFullCircle}}) dairenin merkezini kendi merkezi olarak korur: bir silindir veya halkayla ortalandığında onun üzerinde eş merkezli olarak durur. Bir tutamacı çektiğinizde yarıçap ve harf boyutu birlikte büyür, böylece yazı bozulmaz. Daha önce kaydedilmiş tasarımlardan gelen kavisli metinler bu kutuyla açılır; harfleri oldukları yerde kalır. Diğer herhangi bir kavisli metin, ayarlarındaki {{ui:inspector.textCentreOnCircle}} seçeneğiyle bir disk veya halkanın etrafına yerleşir: metni gövdenin üzerine koyup bu seçeneğe tıkladığınızda metin, dairesi o gövdeye ortalanacak şekilde taşınır.
 
 > **İpucu:** Dairenin üst kısmında harfler taban çizgisinin dışında durur; {{ui:prop.textInward}} ile içte, başları merkeze dönük olarak dururlar. Yazının bir diske sığması için yarıçap ile harf boyutunun toplamı diskin yarıçapından küçük olmalıdır.

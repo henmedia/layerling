@@ -191,6 +191,8 @@ Odată ce o activezi, textul merge de-a lungul cercului. Toate literele stau pe 
 - **{{ui:prop.textInward}}:** Mută textul din partea de sus a cercului în partea de jos. Literele sunt atunci cu capul spre centru.
 - **{{ui:prop.textFlipped}}:** Întoarce doar literele ca să le poți citi din cealaltă parte. Textul rămâne la locul lui pe cerc.
 
+Cât timp textul este selectat, un cerc albastru subțire arată cercul pe care merge linia de bază, cu o cruciuliță în mijloc. Ajută la centrarea textului pe un obiect rotund și la găsirea unei raze potrivite. Urmează raza și este doar un ajutor pentru ochi, niciodată parte din model.
+
 **Caseta se potrivește literelor.** Mărimea și mijlocul ei sunt cele ale scrisului, deci măsurile, mânerele, alinierea și verificarea față de volumul de construcție al imprimantei se referă la ce se printează. Un text care își închide cercul ({{ui:prop.textFullCircle}}) păstrează centrul cercului ca mijloc: centrat cu un cilindru sau cu un inel, stă concentric pe el. Când tragi de un mâner, raza și mărimea literelor cresc împreună, deci scrisul nu se deformează. Textul curbat din proiecte salvate mai demult se deschide cu această casetă; literele lui rămân unde erau. Orice alt text curbat merge în jurul unui disc sau inel cu {{ui:inspector.textCentreOnCircle}} din setările lui: așază textul pe corp, fă clic pe el, iar textul se mută astfel încât cercul lui să fie centrat pe acel corp.
 
 > **Sfat:** În partea de sus a cercului literele stau în afara liniei de bază; cu {{ui:prop.textInward}} stau înăuntru, cu capul spre centru. Pentru ca scrisul să încapă pe un disc, raza plus mărimea literelor trebuie să fie mai mică decât raza discului.
