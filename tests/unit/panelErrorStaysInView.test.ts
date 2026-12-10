@@ -71,3 +71,31 @@ describe("the message of a tool panel stays in view with its buttons (#1869)", (
     expect(checked.length).toBeGreaterThanOrEqual(10);
   });
 });
+
+// Discussion #2568: the Split panel (Split and Stretch) has its buttons at the foot like the others, and
+// its message has to stay with them.
+describe("the message of the Split panel stays in view with its buttons (#2568)", () => {
+  const message = declarations(".split-panel > .split-panel-error:has(+ .split-panel-footer)");
+
+  it("sticks right above the buttons' row", () => {
+    expect(declarations(".split-panel > .split-panel-footer").position).toBe("sticky");
+    expect(message.position).toBe("sticky");
+    expect(message["overflow-y"]).toBe("auto");
+    const footer = declarations(".split-panel-footer");
+    const line = /^(\d+)px /.exec(footer["border-top"] ?? "");
+    const button = /\.split-panel-footer button \{[^}]*min-height: (\d+)px/.exec(css);
+    expect(line).not.toBeNull();
+    expect(button).not.toBeNull();
+    expect(px(message.bottom)).toBe(px(footer["margin-top"]) + Number(line?.[1]) + px(footer["padding-top"]) + Number(button?.[1]));
+  });
+
+  it("is not see-through in the dark theme, and the message stands right before the row", () => {
+    const dark = declarations('html[data-theme="dark"] .split-panel > .split-panel-error:has(+ .split-panel-footer)');
+    expect(dark.background).toMatch(/^#[0-9a-f]{6}$/);
+    const lines = readFileSync(path.join(root, "apps/web/src/components/workplane/SplitPanel.tsx"), "utf8").split(/\r?\n/);
+    const index = lines.findIndex((line) => line.includes('className="split-panel-error"'));
+    expect(index).toBeGreaterThan(0);
+    const next = lines.slice(index + 1).find((line) => line.trim() !== "");
+    expect(next).toContain('className="split-panel-footer"');
+  });
+});
