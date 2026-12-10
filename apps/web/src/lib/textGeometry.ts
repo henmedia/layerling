@@ -744,6 +744,22 @@ export function curvedTextCircleCentre(shape: WorkplaneShape): { x: number; z: n
 }
 
 /**
+ * The circle of a curved text as it is drawn, in the shape's own frame (before it is turned): the centre as it lies from
+ * the middle of the shape, mirrored as drawn, and the radius of the baseline as scaled to fit the box (Discussion #2585).
+ */
+export function curvedTextCircleInFrame(shape: WorkplaneShape): { x: number; z: number; radius: number } {
+  const display = buildCurvedText({ ...shape, height: 1 });
+  const fit = display ? curvedTextFitScale(shape, display) : 1;
+  display?.dispose();
+  const offset = curvedCircleOffset(shape);
+  return {
+    x: offset.x * fit * (shape.mirrorX ? -1 : 1),
+    z: offset.z * fit * (shape.mirrorZ ? -1 : 1),
+    radius: curvedRadius(shape) * fit,
+  };
+}
+
+/**
  * "Centre on the circle" (#2196): the move that puts a curved text's circle centre on `target`, so the lettering runs
  * round a disc or ring concentric with it, as centring the two used to do while the box was the circle's.
  */

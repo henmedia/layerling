@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import { RENDER_LAYER_HELPERS, quaternionForShape, setObjectRenderLayer, type ThreeState } from "@/components/workplane/ViewportOverlays";
-import { curvedRadius } from "@/lib/textGeometry";
+import { curvedTextCircleInFrame } from "@/lib/textGeometry";
 import type { WorkplaneShape } from "@/types/layerling";
 
 /*
@@ -30,7 +30,8 @@ export function syncCurvedTextCircleOverlay(state: ThreeState, shape: WorkplaneS
     groups.delete(state);
   }
   if (showsCurvedTextCircle(shape)) {
-    const radius = curvedRadius(shape);
+    const circle = curvedTextCircleInFrame(shape);
+    const radius = circle.radius;
     const group = new THREE.Group();
     group.name = "CurvedTextCircle";
     const material = () => new THREE.LineBasicMaterial({ color: "#1a8fd6", depthTest: false, transparent: true, opacity: 0.9 });
@@ -49,15 +50,35 @@ export function syncCurvedTextCircleOverlay(state: ThreeState, shape: WorkplaneS
     );
     cross.renderOrder = 1003;
     group.add(cross);
-    // Frame of the text: its middle height is the shape's position, the circle lies in its top face.
+    // Frame of the text: its middle height is the shape's position, the circle lies in its top face (a bevel raises it
+    // by its thickness at the top), its centre where the letters' circle has it, which is not always the box's middle.
+    const bevel = shape.mirrorY ? 0 : 2 * Math.min(8, Math.max(0, shape.bevel ?? 0)) * 0.22;
+    const top = shape.height / 2 + bevel;
+    line.position.set(circle.x, top, circle.z);
+    cross.position.set(circle.x, top, circle.z);
     group.position.set(shape.x, (shape.elevation ?? 0) + shape.height / 2, shape.z);
-    // Turned and tilted with the text about its middle, the ring in the top face.
-    line.position.y = shape.height / 2;
-    cross.position.y = shape.height / 2;
+    group.userData.shapeId = shape.id;
+    group.userData.base = group.position.clone();
     group.quaternion.copy(quaternionForShape(shape));
     group.traverse((child) => setObjectRenderLayer(child, RENDER_LAYER_HELPERS));
     state.scene.add(group);
     groups.set(state, group);
   }
   state.needsRender = true;
+}
+
+/** Moves the drawn circle with its text while the text is dragged, by the way the drag has gone (the circle is redrawn when it ends). */
+export function followCurvedTextCircleOverlay(state: ThreeState, shapeId: string, move: { x: number; y: number; z: number }) {
+  const group = groups.get(state);
+  const base = group?.userData.base as THREE.Vector3 | undefined;
+  if (!group || !base || group.userData.shapeId !== shapeId) return;
+  group.position.set(base.x + move.x, base.y + move.y, base.z + move.z);
+}
+
+/** The same for a text carried onto a face: the circle takes the place and the turn of the text's object. */
+export function followCurvedTextCircleObject(state: ThreeState, shapeId: string, object: THREE.Object3D) {
+  const group = groups.get(state);
+  if (!group || group.userData.shapeId !== shapeId) return;
+  group.position.copy(object.position);
+  group.quaternion.copy(object.quaternion);
 }

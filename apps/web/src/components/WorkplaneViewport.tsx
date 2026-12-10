@@ -152,7 +152,7 @@ import { endGridfinityDividerDrag, GridfinityDividersOverlay, syncGridfinityDivi
 import { ClearanceMarkOverlay, clearanceFocusBox, syncClearanceMarkOverlay, type ClearanceMark, type ClearanceMarkOverlayState } from "./workplane/ClearanceMarkOverlay";
 import { clipThinWallOverlay, syncThinWallOverlay, type PrintCheckView } from "./workplane/ThinWallOverlay";
 import { restoreLayerViewCamera, saveLayerViewCamera, syncLayerViewOverlay, type LayerView } from "./workplane/LayerViewOverlay";
-import { showsCurvedTextCircle, syncCurvedTextCircleOverlay } from "./workplane/CurvedTextCircleOverlay";
+import { followCurvedTextCircleObject, followCurvedTextCircleOverlay, showsCurvedTextCircle, syncCurvedTextCircleOverlay } from "./workplane/CurvedTextCircleOverlay";
 import { syncCylinderWrapPreviewOverlay, type CylinderWrapPreview } from "./workplane/CylinderWrapPreviewOverlay";
 import { moldHandleDirection, pickMoldHandle, pickMoldOpening, syncMoldPreviewOverlay, type MoldOpeningPick, type MoldPreview } from "./workplane/MoldPreviewOverlay";
 import { lidPreviewBounds, syncLidPreviewOverlay, syncStretchPreviewOverlay, type LidPreviewPart } from "./workplane/LidPreviewOverlay";
@@ -4959,7 +4959,10 @@ export function WorkplaneViewport({
     carriedOntoFace(start, ids, target, ids[0], target.sunk).forEach((patch, id) => {
       const shape = start.find((entry) => entry.id === id);
       const object = findShapeObject(state, id);
-      if (shape && object) updateShapeObjectTransform(object, { ...shape, ...patch });
+      if (shape && object) {
+        updateShapeObjectTransform(object, { ...shape, ...patch });
+        followCurvedTextCircleObject(state, id, object);
+      }
     });
     state.needsRender = true;
   }, [cruiseTarget]);
@@ -4991,7 +4994,10 @@ export function WorkplaneViewport({
       carryIds.forEach((id) => {
         const shape = shapesRef.current.find((entry) => entry.id === id);
         const object = findShapeObject(state, id);
-        if (shape && object) updateShapeObjectTransform(object, shape);
+        if (shape && object) {
+          updateShapeObjectTransform(object, shape);
+          followCurvedTextCircleObject(state, id, object);
+        }
       });
       state.needsRender = true;
     };
@@ -12113,6 +12119,8 @@ function updateSelectedGroundFootprintPreviews(state: ThreeState, drag: DragStat
     if (child.name === "SelectedGroundFootprint" && typeof id === "string" && !footprints.has(id)) footprints.set(id, child);
   });
   drag.items.forEach((item) => {
+    // The circle of a selected curved text goes along (Discussion #2585).
+    followCurvedTextCircleOverlay(state, item.id, { x: item.nextX - item.startX, y: item.nextElevation - item.startElevation, z: item.nextZ - item.startZ });
     const footprint = footprints.get(item.id);
     if (!footprint) {
       return;
