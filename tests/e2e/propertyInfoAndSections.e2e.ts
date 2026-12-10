@@ -67,6 +67,19 @@ describe("explanations behind an i and folded groups", () => {
     expect(panel.querySelectorAll(".property-section")[1].classList.contains("collapsed")).toBe(false);
   });
 
+  it("keeps a group open, and the i reachable by Tab, when a setting changes", () => {
+    const update = (fields: Partial<WorkplaneShape>) => {
+      const asset = toolbarShapeAssets.find((entry) => entry.kind === "gridfinity")!;
+      const shape = { ...makeShapeFromAsset(asset, { x: 0, z: 0 }), ...bin, ...fields } as WorkplaneShape;
+      act(() => root!.render(createElement(ShapeInspector, { shape, snap: DEFAULT_SNAP_GRID, snapOpen: false, workspace: DEFAULT_WORKPLANE_WORKSPACE, onUpdate: () => {}, onSnapChange: () => {}, onSnapOpenChange: () => {} })));
+    };
+    const panel = mount(bin);
+    expect(panel.querySelector<HTMLButtonElement>(".property-info")!.tabIndex).toBe(0);
+    act(() => panel.querySelectorAll<HTMLButtonElement>(".property-section-header")[1].click());
+    update({ gridfinityOpenBack: true });
+    expect(panel.querySelectorAll(".property-section")[1].classList.contains("collapsed")).toBe(false);
+  });
+
   it("leaves a baseplate's settings unfolded", () => {
     expect(mount({ gridfinityType: "baseplate", width: 84, depth: 42, height: 5 }).querySelector(".property-section")).toBeNull();
   });

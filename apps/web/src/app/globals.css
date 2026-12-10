@@ -11749,14 +11749,15 @@ html[data-theme="dark"] .shell-walls-plan .shell-walls-plan-grip {
   align-items: center;
   justify-content: space-between;
   width: 100%;
-  height: 38px;
-  padding: 0;
+  min-height: 38px;
+  padding: 6px 0;
+  gap: 8px;
   color: #5d4731;
   background: transparent;
   cursor: pointer;
   font-size: 15px;
   font-weight: 600;
-  text-align: left;
+  text-align: start;
 }
 
 .property-section-header:hover {
@@ -11764,6 +11765,7 @@ html[data-theme="dark"] .shell-walls-plan .shell-walls-plan-grip {
 }
 
 .property-section-header svg {
+  flex-shrink: 0;
   transition: transform 0.15s ease;
 }
 
@@ -11777,6 +11779,10 @@ html[data-theme="dark"] .property-section {
 
 html[data-theme="dark"] .property-section-header {
   color: #e6d6c3;
+}
+
+html[data-theme="dark"] .property-section-header:hover {
+  color: #f0a45a;
 }
 
 .property-card-note {
@@ -12036,7 +12042,7 @@ html[data-theme="dark"] .property-section-header {
   display: inline-grid;
   width: 18px;
   height: 18px;
-  margin-left: 4px;
+  margin-inline-start: 4px;
   padding: 0;
   place-items: center;
   vertical-align: -3px;
