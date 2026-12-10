@@ -287,6 +287,15 @@ Za povezavo plošč, ki so že končane, na primer dveh plošč IKEA ali dveh lo
 
 {{ui:shape.skadisTClip}} in {{ui:shape.skadisTClipSeat}} držita del na luknjasti plošči brez kavljev: del se natisne brez podpor in se sname s četrt obrata. Sledita Skådis T-Clip System avtorja Line Arc Line (CC BY 4.0) in ploščatim sponkam avtorja tchoupshop (CC BY-SA 4.0) z merami njihovih objavljenih datotek, zato se prilegajo tudi sponke in sedeži, natisnjeni od tam. Kjer naj del visi, izrežite skozenj okroglo luknjo 28,28 mm z valjem kot luknjo in na njeno dno postavite sedež: s hrbtom ob plošči, z režo pokončno nad režo plošče. Najprej združite del z luknjo in šele nato s sedežem, sicer bi luknja izrezala tudi sedež. Sponko natisnite ležeče, jo pokončno potisnite skozi sedež v režo plošče in zavrtite za četrt: njena noga potem leži počez za ploščo, glava pa pritegne sedež. Pri {{ui:prop.skadisOpenGridType}} ima {{ui:skadis.tClipStandard}} ročko za vrtenje z roko; {{ui:skadis.tClipFlush}} se konča v sedežu, zato iz luknje nič ne štrli. {{ui:prop.skadisBoard}} določa dolžino sponke: 5 mm za nebarvano ploščo IKEA, okoli 5,4 mm za barvano.
 
+## Plošča VESA
+
+{{ui:shape.vesaPlate75}} in {{ui:shape.vesaPlate100}} (knjižnica oblik, pod {{ui:library.section.systems}}) sta ploščati plošči s štirimi luknjami pritrditve VESA MIS-D (FDMI), ki jo imajo monitorji in zasloni zadaj: 75 × 75 mm ali 100 × 100 mm od središča do središča, za vijake M4. Obe sta ista oblika; {{ui:vesaPlate.pattern}} v nastavitvah preklaplja med njima, plošča pa se poveča ali zmanjša za razliko, tako da rob okoli lukenj ostane. Plošča leži ravno, kot se tiska.
+
+- {{ui:prop.width}} in {{ui:prop.length}} sta velikost plošče, {{ui:vesaPlate.thickness}} njena debelina (na začetku 5 mm). Nova plošča sega 10 mm čez zunanje luknje: 95 × 95 mm za 75, 120 × 120 mm za 100.
+- {{ui:vesaPlate.hole}} se začne pri 4,5 mm, vijak M4 z malo prostora za tisk. Za M3 poskusite 3,4 mm, za M5 5,5 mm; tiskalniki se razlikujejo, zato najprej natisnite preskusno ploščo.
+- {{ui:vesaPlate.corner}} zaokroži štiri vogale, nikoli tako, da bi luknji ostalo manj kot 2 mm plošče.
+
+Luknje so vedno natančno na vzorcu okoli sredine plošče, ne glede na njeno velikost. Plošča, manjša od vzorca plus luknja in 4 mm na vsaki strani, ostane zaprta, vrstica pod {{ui:vesaPlate.hole}} pa pove, kako velika mora biti.
 ## Tečaj
 
 {{ui:shape.hinge}} se natisne v enem kosu in se potem premika (print-in-place): dva lista, ki odprta ležita ravno na plošči, vmes izmenični členi na osi. Zatič spada k zadnjemu listu in teče z zračnostjo skozi člene sprednjega. Nastaviš {{ui:prop.hingeLength}}, {{ui:prop.hingeOpenWidth}} in {{ui:prop.hingeKnuckleDiameter}}, poleg tega število {{ui:prop.hingeKnuckles}} (liho, da zatič drži na obeh koncih), {{ui:prop.hingePinDiameter}} in {{ui:prop.hingeLeafThickness}}.

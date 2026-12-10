@@ -287,6 +287,15 @@ Pokud by čepy spojky zabraly otvory, které chcete používat, {{ui:shape.skadi
 
 {{ui:shape.skadisTClip}} a {{ui:shape.skadisTClipSeat}} drží díl na děrované desce bez háčků: díl se tiskne bez podpěr a sundá se otočením o čtvrt otáčky. Vycházejí ze Skådis T-Clip System od Line Arc Line (CC BY 4.0) a plochých klipů od tchoupshop (CC BY-SA 4.0) s rozměry jejich zveřejněných souborů, takže sedí i klipy a sedla vytištěné odtamtud. Tam, kde má díl viset, vyřízněte v něm kulatý otvor 28,28 mm válcem jako otvorem a na jeho dno vložte sedlo: zadní stranou k desce, drážkou svisle nad drážkou desky. Nejprve seskupte díl s otvorem a teprve potom se sedlem, jinak by otvor vyřízl i sedlo. Klip vytiskněte naležato, zasuňte ho svisle sedlem do drážky desky a otočte o čtvrt: jeho noha pak leží napříč za deskou a hlava přitáhne sedlo. V {{ui:prop.skadisOpenGridType}} má {{ui:skadis.tClipStandard}} úchyt k otáčení rukou; {{ui:skadis.tClipFlush}} končí v sedle, takže z otvoru nic nevyčnívá. {{ui:prop.skadisBoard}} určuje délku klipu: 5 mm pro nelakovanou desku IKEA, asi 5,4 mm pro lakovanou.
 
+## Deska VESA
+
+{{ui:shape.vesaPlate75}} a {{ui:shape.vesaPlate100}} (knihovna tvarů, sekce {{ui:library.section.systems}}) jsou ploché desky se čtyřmi otvory upevňovacího vzoru VESA MIS-D (FDMI), který mají monitory a displeje na zadní straně: 75 × 75 mm nebo 100 × 100 mm od středu ke středu, pro šrouby M4. Obě jsou stejný tvar; {{ui:vesaPlate.pattern}} v nastavení mezi nimi přepíná a deska se zvětší či zmenší o rozdíl, takže okraj kolem otvorů zůstane. Deska leží naplocho, tak jak se tiskne.
+
+- {{ui:prop.width}} a {{ui:prop.length}} jsou rozměry desky, {{ui:vesaPlate.thickness}} její tloušťka (na začátku 5 mm). Nová deska sahá 10 mm za vnější otvory: 95 × 95 mm pro 75, 120 × 120 mm pro 100.
+- {{ui:vesaPlate.hole}} začíná na 4,5 mm, šroub M4 s malou vůlí pro tisk. Pro M3 zkuste 3,4 mm, pro M5 5,5 mm; tiskárny se liší, proto nejdřív vytiskněte zkušební desku.
+- {{ui:vesaPlate.corner}} zaoblí čtyři rohy, nikdy tak, aby u otvoru zbylo méně než 2 mm desky.
+
+Otvory leží vždy přesně na vzoru kolem středu desky, bez ohledu na její velikost. Deska menší než vzor plus otvor a 4 mm na každou stranu zůstane plná a řádek pod {{ui:vesaPlate.hole}} řekne, jak velká musí být.
 ## Pant
 
 {{ui:shape.hinge}} se tiskne vcelku a po vytištění rozhýbe: dvě otevřená křídla na podložce, mezi nimi střídavé klouby kolem společné osy. Čep patří zadnímu křídlu a s vůlí prochází klouby předního. Nastavte {{ui:prop.hingeLength}}, {{ui:prop.hingeOpenWidth}}, {{ui:prop.hingeKnuckleDiameter}}, lichý počet {{ui:prop.hingeKnuckles}} pro uchycení čepu na obou koncích, {{ui:prop.hingePinDiameter}} a {{ui:prop.hingeLeafThickness}}.

@@ -287,6 +287,16 @@ IKEA Skådis の有孔ボードに合います。5 × 15 mm のスロットが 4
 
 {{ui:shape.skadisTClip}} と {{ui:shape.skadisTClipSeat}} は、フックなしでパーツを有孔ボードに固定します。パーツはサポートなしで印刷でき、4 分の 1 回転で外せます。Line Arc Line の Skådis T-Clip System（CC BY 4.0）と tchoupshop のフラットクリップ（CC BY-SA 4.0）に基づき、公開ファイルの寸法どおりなので、そちらで印刷したクリップや座も合います。パーツを掛けたい位置に、円柱を穴として 28.28 mm の丸穴をあけ、その底に座を置きます。背面はボード側、溝はボードの穴の上で縦向きにします。まずパーツと穴をグループにし、それから座とグループにします。そうしないと穴が座も削ってしまいます。クリップは寝かせて印刷し、縦にして座からボードの穴に差し込み、4 分の 1 回転させます。足がボードの裏で横向きになり、頭が座を締め付けます。{{ui:prop.skadisOpenGridType}} では、{{ui:skadis.tClipStandard}} に手で回すつまみが付きます。{{ui:skadis.tClipFlush}} は座の中で終わるので、穴から何も出ません。{{ui:prop.skadisBoard}} でクリップの長さが決まります。塗装なしの IKEA ボードは 5 mm、塗装ありは約 5.4 mm です。
 
+## VESA plate
+
+The {{ui:shape.vesaPlate75}} and the {{ui:shape.vesaPlate100}} (shape library, under {{ui:library.section.systems}}) are flat plates with the four holes of the VESA MIS-D (FDMI) mounting pattern that monitors and displays carry on their back: 75 × 75 mm or 100 × 100 mm, measured from centre to centre, for M4 screws. Both are the same shape; {{ui:vesaPlate.pattern}} in the settings switches between the two, and the plate grows or shrinks by the difference so the margin round the holes stays. The plate lies flat as it prints.
+
+- {{ui:prop.width}} and {{ui:prop.length}} are the plate's size, {{ui:vesaPlate.thickness}} its thickness (5 mm to begin with). A new plate reaches 10 mm past the outer holes: 95 × 95 mm for 75, 120 × 120 mm for 100.
+- {{ui:vesaPlate.hole}} starts at 4.5 mm, an M4 screw with some room for the print. For M3 try 3.4 mm, for M5 5.5 mm; printers differ, so print one plate and check the screws before you print the big part.
+- {{ui:vesaPlate.corner}} rounds the four corners, never so far that a hole is left with less than 2 mm of plate.
+
+The holes always sit on the exact pattern about the middle of the plate, however large it is. A plate smaller than the pattern plus the hole and 4 mm each way stays closed, and the line under {{ui:vesaPlate.hole}} says how large it has to be. Draw whatever the plate should carry on it and combine the two, or copy the plate for an adapter between two mounts.
+
 ## ヒンジ
 
 {{ui:shape.hinge}}は 1 つのパーツのままプリントしてあとから動く（プリント・イン・プレイス）ヒンジです。2 枚の羽根がプレートの上に平らに開いた状態で置かれ、あいだの 1 本の軸にそってナックル（筒の部分）が交互に並んでいます。軸のピンは奥側の羽根につながっており、すき間をあけて手前側の羽根のナックルを貫通しています。{{ui:prop.hingeLength}}、{{ui:prop.hingeOpenWidth}}、{{ui:prop.hingeKnuckleDiameter}}、それに加えて{{ui:prop.hingeKnuckles}}の数（両はしでピンが支えられるよう奇数にします）、{{ui:prop.hingePinDiameter}}、{{ui:prop.hingeLeafThickness}}を設定します。

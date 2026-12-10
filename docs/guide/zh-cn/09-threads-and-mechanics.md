@@ -285,6 +285,16 @@ G 规格是符合 ISO 228-1 的平行惠氏管螺纹，常见于水、燃气、�
 
 {{ui:shape.skadisTClip}} 和 {{ui:shape.skadisTClipSeat}} 不用挂钩就能把零件固定在洞洞板上：零件无需支撑即可打印，转四分之一圈就能取下。它们参照 Line Arc Line 的 Skådis T-Clip System（CC BY 4.0）和 tchoupshop 的平齐卡扣（CC BY-SA 4.0），采用其公开文件的尺寸，因此从那里打印的卡扣和底座也能配合。在零件要挂的位置，用圆柱作为孔在零件上开一个 28.28 mm 的圆孔，把底座放在孔底：背面贴着洞洞板，槽竖直对准板上的槽。先把零件和孔编成一组，再与底座编组，否则孔也会把底座切掉。卡扣平放打印，竖着穿过底座插入板上的槽，再转四分之一圈：卡脚横在板后，卡头把底座拉紧。在 {{ui:prop.skadisOpenGridType}} 中，{{ui:skadis.tClipStandard}} 带有用手转动的把手；{{ui:skadis.tClipFlush}} 止于底座内，孔外不露出任何部分。{{ui:prop.skadisBoard}} 决定卡扣长度：未上漆的 IKEA 板为 5 mm，上漆的约 5.4 mm。
 
+## VESA plate
+
+The {{ui:shape.vesaPlate75}} and the {{ui:shape.vesaPlate100}} (shape library, under {{ui:library.section.systems}}) are flat plates with the four holes of the VESA MIS-D (FDMI) mounting pattern that monitors and displays carry on their back: 75 × 75 mm or 100 × 100 mm, measured from centre to centre, for M4 screws. Both are the same shape; {{ui:vesaPlate.pattern}} in the settings switches between the two, and the plate grows or shrinks by the difference so the margin round the holes stays. The plate lies flat as it prints.
+
+- {{ui:prop.width}} and {{ui:prop.length}} are the plate's size, {{ui:vesaPlate.thickness}} its thickness (5 mm to begin with). A new plate reaches 10 mm past the outer holes: 95 × 95 mm for 75, 120 × 120 mm for 100.
+- {{ui:vesaPlate.hole}} starts at 4.5 mm, an M4 screw with some room for the print. For M3 try 3.4 mm, for M5 5.5 mm; printers differ, so print one plate and check the screws before you print the big part.
+- {{ui:vesaPlate.corner}} rounds the four corners, never so far that a hole is left with less than 2 mm of plate.
+
+The holes always sit on the exact pattern about the middle of the plate, however large it is. A plate smaller than the pattern plus the hole and 4 mm each way stays closed, and the line under {{ui:vesaPlate.hole}} says how large it has to be. Draw whatever the plate should carry on it and combine the two, or copy the plate for an adapter between two mounts.
+
 ## 铰链
 
 {{ui:shape.hinge}} 一次打印成型，之后可以活动（打印即组装）：两片叶片平摊在平台上，中间沿一根轴交替排列铰链节。销属于后片，并带间隙穿过前片的铰链节。你设置 {{ui:prop.hingeLength}}、{{ui:prop.hingeOpenWidth}} 和 {{ui:prop.hingeKnuckleDiameter}}，还有 {{ui:prop.hingeKnuckles}} 的数量（奇数，这样销两端都被固定）、{{ui:prop.hingePinDiameter}} 和 {{ui:prop.hingeLeafThickness}}。

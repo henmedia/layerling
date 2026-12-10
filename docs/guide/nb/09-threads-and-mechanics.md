@@ -287,6 +287,16 @@ Hvis skjøtens tapper ville ta opp spalter du vil bruke, skjøter {{ui:shape.ska
 
 {{ui:shape.skadisTClip}} og {{ui:shape.skadisTClipSeat}} holder en del på hullplaten uten kroker: delen skrives ut uten støtte og tas av med en kvart omdreining. De følger Skådis T-Clip System av Line Arc Line (CC BY 4.0) og de flate klipsene av tchoupshop (CC BY-SA 4.0) med målene fra de publiserte filene, så klips og seter skrevet ut derfra passer også. Skjær et rundt hull på 28,28 mm gjennom delen der den skal henge, med en sylinder som hull, og sett setet i bunnen: baksiden mot platen, sporet loddrett over et spor i platen. Grupper først delen med hullet og først deretter med setet, ellers skjærer hullet også bort setet. Skriv ut klipsen liggende, stikk den loddrett gjennom setet inn i platens spor og vri den en kvart: foten ligger da på tvers bak platen, og hodet trekker setet fast. Under {{ui:prop.skadisOpenGridType}} har {{ui:skadis.tClipStandard}} et grep for å vri med hånden; {{ui:skadis.tClipFlush}} slutter inne i setet, så ingenting stikker ut av hullet. {{ui:prop.skadisBoard}} bestemmer hvor lang klipsen er: 5 mm for en umalt IKEA-plate, omtrent 5,4 mm for en malt.
 
+## VESA plate
+
+The {{ui:shape.vesaPlate75}} and the {{ui:shape.vesaPlate100}} (shape library, under {{ui:library.section.systems}}) are flat plates with the four holes of the VESA MIS-D (FDMI) mounting pattern that monitors and displays carry on their back: 75 × 75 mm or 100 × 100 mm, measured from centre to centre, for M4 screws. Both are the same shape; {{ui:vesaPlate.pattern}} in the settings switches between the two, and the plate grows or shrinks by the difference so the margin round the holes stays. The plate lies flat as it prints.
+
+- {{ui:prop.width}} and {{ui:prop.length}} are the plate's size, {{ui:vesaPlate.thickness}} its thickness (5 mm to begin with). A new plate reaches 10 mm past the outer holes: 95 × 95 mm for 75, 120 × 120 mm for 100.
+- {{ui:vesaPlate.hole}} starts at 4.5 mm, an M4 screw with some room for the print. For M3 try 3.4 mm, for M5 5.5 mm; printers differ, so print one plate and check the screws before you print the big part.
+- {{ui:vesaPlate.corner}} rounds the four corners, never so far that a hole is left with less than 2 mm of plate.
+
+The holes always sit on the exact pattern about the middle of the plate, however large it is. A plate smaller than the pattern plus the hole and 4 mm each way stays closed, and the line under {{ui:vesaPlate.hole}} says how large it has to be. Draw whatever the plate should carry on it and combine the two, or copy the plate for an adapter between two mounts.
+
 ## Hengsel
 
 Formen {{ui:shape.hinge}} skrives ut i ett stykke og kan beveges etterpå (print-in-place): to blader som ligger åpne og flatt på utskriftsplaten, med vekslende hengselledd på én akse mellom seg. Pinnen hører til det bakre bladet og går med spillerom gjennom hengselleddene på det fremre. Du stiller inn {{ui:prop.hingeLength}}, {{ui:prop.hingeOpenWidth}} og {{ui:prop.hingeKnuckleDiameter}}, i tillegg til antall {{ui:prop.hingeKnuckles}} (oddetall, slik at pinnen holdes i begge ender), {{ui:prop.hingePinDiameter}} og {{ui:prop.hingeLeafThickness}}.

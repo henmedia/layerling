@@ -287,6 +287,16 @@ Dacă știfturile conectorului ar ocupa fante pe care vreți să le folosiți, {
 
 {{ui:shape.skadisTClip}} și {{ui:shape.skadisTClipSeat}} țin o piesă pe panoul perforat fără cârlige: piesa se tipărește fără suporturi și se scoate cu un sfert de tură. Urmează Skådis T-Clip System de Line Arc Line (CC BY 4.0) și clemele plate de tchoupshop (CC BY-SA 4.0), cu măsurile fișierelor publicate, așa că se potrivesc și clemele și locașurile tipărite de acolo. Unde trebuie să atârne piesa, taie prin ea o gaură rotundă de 28,28 mm cu un cilindru ca gaură și pune locașul pe fundul ei: cu spatele pe panou, cu fanta verticală peste o fantă a panoului. Grupează întâi piesa cu gaura și abia apoi cu locașul, altfel gaura ar tăia și locașul. Tipărește clema culcată, introdu-o vertical prin locaș în fanta panoului și rotește-o un sfert: piciorul se așază de-a curmezișul în spatele panoului, iar capul strânge locașul. La {{ui:prop.skadisOpenGridType}}, {{ui:skadis.tClipStandard}} are un mâner de rotit cu mâna; {{ui:skadis.tClipFlush}} se termină în locaș, deci nimic nu iese din gaură. {{ui:prop.skadisBoard}} stabilește lungimea clemei: 5 mm pentru un panou IKEA nevopsit, cam 5,4 mm pentru unul vopsit.
 
+## VESA plate
+
+The {{ui:shape.vesaPlate75}} and the {{ui:shape.vesaPlate100}} (shape library, under {{ui:library.section.systems}}) are flat plates with the four holes of the VESA MIS-D (FDMI) mounting pattern that monitors and displays carry on their back: 75 × 75 mm or 100 × 100 mm, measured from centre to centre, for M4 screws. Both are the same shape; {{ui:vesaPlate.pattern}} in the settings switches between the two, and the plate grows or shrinks by the difference so the margin round the holes stays. The plate lies flat as it prints.
+
+- {{ui:prop.width}} and {{ui:prop.length}} are the plate's size, {{ui:vesaPlate.thickness}} its thickness (5 mm to begin with). A new plate reaches 10 mm past the outer holes: 95 × 95 mm for 75, 120 × 120 mm for 100.
+- {{ui:vesaPlate.hole}} starts at 4.5 mm, an M4 screw with some room for the print. For M3 try 3.4 mm, for M5 5.5 mm; printers differ, so print one plate and check the screws before you print the big part.
+- {{ui:vesaPlate.corner}} rounds the four corners, never so far that a hole is left with less than 2 mm of plate.
+
+The holes always sit on the exact pattern about the middle of the plate, however large it is. A plate smaller than the pattern plus the hole and 4 mm each way stays closed, and the line under {{ui:vesaPlate.hole}} says how large it has to be. Draw whatever the plate should carry on it and combine the two, or copy the plate for an adapter between two mounts.
+
 ## Balama
 
 {{ui:shape.hinge}} se printează dintr-o bucată și se mișcă după aceea (print-in-place): două aripi întinse deschis pe platformă, cu segmente alternante pe o singură axă între ele. Axul aparține aripii din spate și trece cu joc prin segmentele celei din față. Setezi {{ui:prop.hingeLength}}, {{ui:prop.hingeOpenWidth}} și {{ui:prop.hingeKnuckleDiameter}}, plus numărul de {{ui:prop.hingeKnuckles}} (impar, ca axul să fie ținut la ambele capete), {{ui:prop.hingePinDiameter}} și {{ui:prop.hingeLeafThickness}}.

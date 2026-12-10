@@ -287,6 +287,16 @@ Jeśli kołki łącznika zajęłyby otwory, których chcesz używać, {{ui:shape
 
 {{ui:shape.skadisTClip}} i {{ui:shape.skadisTClipSeat}} trzymają część na tablicy bez haczyków: część drukuje się bez podpór i zdejmuje się ćwierć obrotem. Odwzorowują Skådis T-Clip System od Line Arc Line (CC BY 4.0) i płaskie klipsy od tchoupshop (CC BY-SA 4.0) według wymiarów ich opublikowanych plików, więc pasują też klipsy i gniazda wydrukowane stamtąd. Tam, gdzie część ma wisieć, wytnij w niej okrągły otwór 28,28 mm walcem jako otworem i włóż gniazdo na jego dno: tyłem do tablicy, szczeliną pionowo nad szczeliną tablicy. Najpierw zgrupuj część z otworem, a dopiero potem z gniazdem, inaczej otwór wytnie też gniazdo. Wydrukuj klips na leżąco, wsuń go pionowo przez gniazdo w szczelinę tablicy i obróć o ćwierć: jego stopka leży wtedy w poprzek za tablicą, a główka dociska gniazdo. W {{ui:prop.skadisOpenGridType}} {{ui:skadis.tClipStandard}} ma uchwyt do obracania ręką; {{ui:skadis.tClipFlush}} kończy się w gnieździe, więc nic nie wystaje z otworu. {{ui:prop.skadisBoard}} ustala długość klipsa: 5 mm dla niemalowanej tablicy IKEA, około 5,4 mm dla malowanej.
 
+## VESA plate
+
+The {{ui:shape.vesaPlate75}} and the {{ui:shape.vesaPlate100}} (shape library, under {{ui:library.section.systems}}) are flat plates with the four holes of the VESA MIS-D (FDMI) mounting pattern that monitors and displays carry on their back: 75 × 75 mm or 100 × 100 mm, measured from centre to centre, for M4 screws. Both are the same shape; {{ui:vesaPlate.pattern}} in the settings switches between the two, and the plate grows or shrinks by the difference so the margin round the holes stays. The plate lies flat as it prints.
+
+- {{ui:prop.width}} and {{ui:prop.length}} are the plate's size, {{ui:vesaPlate.thickness}} its thickness (5 mm to begin with). A new plate reaches 10 mm past the outer holes: 95 × 95 mm for 75, 120 × 120 mm for 100.
+- {{ui:vesaPlate.hole}} starts at 4.5 mm, an M4 screw with some room for the print. For M3 try 3.4 mm, for M5 5.5 mm; printers differ, so print one plate and check the screws before you print the big part.
+- {{ui:vesaPlate.corner}} rounds the four corners, never so far that a hole is left with less than 2 mm of plate.
+
+The holes always sit on the exact pattern about the middle of the plate, however large it is. A plate smaller than the pattern plus the hole and 4 mm each way stays closed, and the line under {{ui:vesaPlate.hole}} says how large it has to be. Draw whatever the plate should carry on it and combine the two, or copy the plate for an adapter between two mounts.
+
 ## Zawias
 
 {{ui:shape.hinge}} drukuje się w jednym kawałku i potem się porusza (print-in-place): dwa skrzydełka leżące płasko na płycie, otwarte, z naprzemiennymi tulejami na jednej osi między nimi. Sworzeń należy do tylnego skrzydełka i przechodzi z luzem przez tuleje przedniego. Ustawiasz {{ui:prop.hingeLength}}, {{ui:prop.hingeOpenWidth}} i {{ui:prop.hingeKnuckleDiameter}}, a do tego liczbę: {{ui:prop.hingeKnuckles}} (nieparzystą, żeby sworzeń był trzymany na obu końcach), {{ui:prop.hingePinDiameter}} i {{ui:prop.hingeLeafThickness}}.

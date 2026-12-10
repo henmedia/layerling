@@ -133,6 +133,9 @@ const OWN_SHAPE_KEYWORDS: Readonly<Record<string, readonly string[]>> = {
   "archPart-western": ["western", "wild west", "old west", "saloon", "batwing", "false front", "veranda", "wilder westen", "schwingtür"],
   "archPart-gothic": ["gothic", "gargoyle", "cathedral", "church", "rose window", "lancet", "tracery", "castle", "arrow slit", "gotik", "wasserspeier", "kirche", "kathedrale", "rosette", "maßwerk", "burg", "schießscharte"],
   "archPart-signs": ["sign", "hanging sign", "tavern", "inn", "shop sign", "coat of arms", "schild", "aushängeschild", "nasenschild", "gasthaus", "wirtshaus", "wappen", "ladenschild"],
+  // Discussion #2590: a plate with the four holes of the VESA MIS-D (FDMI) mount for monitors and displays, 75 or 100 mm.
+  vesaPlate75: ["vesa", "vesa 75", "75x75", "75 x 75", "monitor mount", "monitor", "display", "tv", "bracket", "adapter plate", "adapterplatte", "monitorhalterung", "monitorhalter", "halterung", "bildschirm", "lochbild", "fdmi", "mis-d"],
+  vesaPlate100: ["vesa", "vesa 100", "100x100", "100 x 100", "monitor mount", "monitor", "display", "tv", "bracket", "adapter plate", "adapterplatte", "monitorhalterung", "monitorhalter", "halterung", "bildschirm", "lochbild", "fdmi", "mis-d"],
   // Discussion #2490: a flat frame with openings of one size, measured in mm.
   windowFrame: ["window frame", "window", "frame", "openings", "mullion", "muntin", "glazing bar", "sash", "model railway", "n scale", "h0", "ho scale", "fensterrahmen", "fenster", "rahmen", "sprosse", "fenstersprosse", "steg", "öffnungen", "oeffnungen", "modellbahn", "spur n", "kozijn", "raam", "cadre de fenêtre", "fenêtre", "marco de ventana", "ventana", "telaio", "finestra", "rama okienna", "okno", "оконная рама", "окно"],
   // Discussion #2523: a clamp round a pipe or rod, tightened with a screw and nut.

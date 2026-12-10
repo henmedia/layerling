@@ -113,5 +113,22 @@
       "en": "A selected curved text now shows a thin blue circle with a small cross in the middle: the circle its baseline runs on. It helps to centre the text on a round object and to find a radius that fits, and it follows the radius as you change it. It is only a help for the eye and is never part of the model.",
       "de": "Ein ausgewählter gebogener Text zeigt jetzt einen dünnen blauen Kreis mit einem kleinen Kreuz in der Mitte: den Kreis, auf dem seine Grundlinie läuft. Das hilft, den Text auf einem runden Gegenstand zu zentrieren und einen passenden Radius zu finden, und der Kreis folgt dem Radius beim Ändern. Er ist nur eine Hilfe fürs Auge und nie Teil des Modells."
     }
+  },
+  {
+    "topic": {
+      "en": "Shapes and tools",
+      "de": "Formen und Werkzeuge"
+    },
+    "title": {
+      "en": "New shape: VESA plate (75 and 100)",
+      "de": "Neue Form: VESA-Platte (75 und 100)"
+    },
+    "body": {
+      "en": "Two new cards in the library under Systems & templates: VESA plate 75 × 75 and VESA plate 100 × 100. A flat plate with the four holes of the VESA MIS-D mounting pattern for monitors and displays, 75 or 100 mm from centre to centre, for M4 screws.\n\nIn the settings you choose the hole pattern, the plate's width and length, its thickness (5 mm to begin with), the hole diameter (4.5 mm to begin with, an M4 screw with room for the print) and the corner radius. The holes stay on the exact pattern about the plate's middle at any size. Print a test plate first: how much room an M4 screw needs depends on your printer.",
+      "de": "Zwei neue Karten in der Bibliothek unter Systeme & Vorlagen: VESA-Platte 75 × 75 und VESA-Platte 100 × 100. Eine flache Platte mit den vier Löchern des VESA-MIS-D-Lochbilds für Monitore und Displays, 75 oder 100 mm von Mitte zu Mitte, für M4-Schrauben.\n\nIn den Einstellungen wählst du das Lochbild, Breite und Länge der Platte, ihre Dicke (zu Anfang 5 mm), den Lochdurchmesser (zu Anfang 4,5 mm, eine M4-Schraube mit etwas Spiel für den Druck) und den Eckenradius. Die Löcher bleiben bei jeder Größe genau auf dem Lochbild um die Mitte der Platte. Drucke zuerst eine Probeplatte: Wie viel Spiel eine M4-Schraube braucht, hängt von deinem Drucker ab."
+    },
+    "guide": {
+      "section": "vesaPlate"
+    }
   }
 ]

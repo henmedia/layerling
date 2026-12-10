@@ -287,6 +287,16 @@ Jos liittimen tapit veisivät rakoja, joita haluat käyttää, {{ui:shape.skadis
 
 {{ui:shape.skadisTClip}} ja {{ui:shape.skadisTClipSeat}} pitävät osan reikälevyssä ilman koukkuja: osa tulostuu ilman tukia ja irtoaa neljännes kierroksella. Ne noudattavat Line Arc Linen Skådis T-Clip Systemiä (CC BY 4.0) ja tchoupshopin tasoklipsejä (CC BY-SA 4.0) julkaistujen tiedostojen mitoin, joten myös sieltä tulostetut klipsit ja istukat sopivat. Leikkaa osaan sen ripustuskohtaan 28,28 mm:n pyöreä reikä sylinterillä reikänä ja aseta istukka sen pohjalle: selkä levyä vasten, ura pystyssä levyn uran kohdalla. Ryhmitä ensin osa reiän kanssa ja vasta sitten istukan kanssa, muuten reikä leikkaa myös istukan pois. Tulosta klipsi makuulleen, työnnä se pystyssä istukan läpi levyn uraan ja käännä neljännes: jalka asettuu poikittain levyn taakse ja pää kiristää istukan. Kohdassa {{ui:prop.skadisOpenGridType}} {{ui:skadis.tClipStandard}} on kahva käsin kääntämiseen; {{ui:skadis.tClipFlush}} päättyy istukan sisään, joten mitään ei työnny reiästä. {{ui:prop.skadisBoard}} määrää klipsin pituuden: 5 mm maalaamattomalle IKEA-levylle, noin 5,4 mm maalatulle.
 
+## VESA plate
+
+The {{ui:shape.vesaPlate75}} and the {{ui:shape.vesaPlate100}} (shape library, under {{ui:library.section.systems}}) are flat plates with the four holes of the VESA MIS-D (FDMI) mounting pattern that monitors and displays carry on their back: 75 × 75 mm or 100 × 100 mm, measured from centre to centre, for M4 screws. Both are the same shape; {{ui:vesaPlate.pattern}} in the settings switches between the two, and the plate grows or shrinks by the difference so the margin round the holes stays. The plate lies flat as it prints.
+
+- {{ui:prop.width}} and {{ui:prop.length}} are the plate's size, {{ui:vesaPlate.thickness}} its thickness (5 mm to begin with). A new plate reaches 10 mm past the outer holes: 95 × 95 mm for 75, 120 × 120 mm for 100.
+- {{ui:vesaPlate.hole}} starts at 4.5 mm, an M4 screw with some room for the print. For M3 try 3.4 mm, for M5 5.5 mm; printers differ, so print one plate and check the screws before you print the big part.
+- {{ui:vesaPlate.corner}} rounds the four corners, never so far that a hole is left with less than 2 mm of plate.
+
+The holes always sit on the exact pattern about the middle of the plate, however large it is. A plate smaller than the pattern plus the hole and 4 mm each way stays closed, and the line under {{ui:vesaPlate.hole}} says how large it has to be. Draw whatever the plate should carry on it and combine the two, or copy the plate for an adapter between two mounts.
+
 ## Sarana
 
 {{ui:shape.hinge}} tulostuu yhtenä kappaleena ja liikkuu sen jälkeen (paikoillaan tulostuva): kaksi tulostusalustalla litteänä auki lepäävää lehteä ja niiden välissä samalla akselilla vuorottelevat sarananivelet. Tappi kuuluu takalehteen ja kulkee välyksellä etulehden nivelten läpi. Asetat arvot {{ui:prop.hingeLength}}, {{ui:prop.hingeOpenWidth}} ja {{ui:prop.hingeKnuckleDiameter}} sekä nivelten määrän {{ui:prop.hingeKnuckles}} (pariton, jotta tappi on kiinni molemmissa päissä), arvon {{ui:prop.hingePinDiameter}} ja arvon {{ui:prop.hingeLeafThickness}}.

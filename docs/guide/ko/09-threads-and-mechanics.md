@@ -287,6 +287,16 @@ IKEA Skådis 타공판에 맞습니다. 5 × 15 mm 슬롯이 40 mm 간격으로 
 
 {{ui:shape.skadisTClip}}과 {{ui:shape.skadisTClipSeat}}은 고리 없이 부품을 타공판에 고정합니다. 부품은 서포트 없이 출력되고 4분의 1 바퀴 돌려 뺄 수 있습니다. Line Arc Line의 Skådis T-Clip System(CC BY 4.0)과 tchoupshop의 플러시 클립(CC BY-SA 4.0)을 공개 파일의 치수대로 따르므로, 거기서 출력한 클립과 받침도 맞습니다. 부품을 걸 위치에 원기둥을 구멍으로 써서 28.28 mm 둥근 구멍을 뚫고, 받침을 바닥에 놓으세요. 뒷면은 보드 쪽, 홈은 보드 구멍 위에 세로로 둡니다. 먼저 부품과 구멍을 그룹으로 묶고, 그다음에 받침과 묶으세요. 그렇지 않으면 구멍이 받침까지 깎아냅니다. 클립은 눕혀서 출력하고, 세워서 받침을 지나 보드 구멍에 끼운 뒤 4분의 1 돌리세요. 발은 보드 뒤에 가로로 걸리고 머리가 받침을 조입니다. {{ui:prop.skadisOpenGridType}}에서 {{ui:skadis.tClipStandard}}에는 손으로 돌리는 손잡이가 있고, {{ui:skadis.tClipFlush}}는 받침 안에서 끝나 구멍 밖으로 나오지 않습니다. {{ui:prop.skadisBoard}}가 클립 길이를 정합니다. 도장하지 않은 IKEA 보드는 5 mm, 도장한 보드는 약 5.4 mm입니다.
 
+## VESA plate
+
+The {{ui:shape.vesaPlate75}} and the {{ui:shape.vesaPlate100}} (shape library, under {{ui:library.section.systems}}) are flat plates with the four holes of the VESA MIS-D (FDMI) mounting pattern that monitors and displays carry on their back: 75 × 75 mm or 100 × 100 mm, measured from centre to centre, for M4 screws. Both are the same shape; {{ui:vesaPlate.pattern}} in the settings switches between the two, and the plate grows or shrinks by the difference so the margin round the holes stays. The plate lies flat as it prints.
+
+- {{ui:prop.width}} and {{ui:prop.length}} are the plate's size, {{ui:vesaPlate.thickness}} its thickness (5 mm to begin with). A new plate reaches 10 mm past the outer holes: 95 × 95 mm for 75, 120 × 120 mm for 100.
+- {{ui:vesaPlate.hole}} starts at 4.5 mm, an M4 screw with some room for the print. For M3 try 3.4 mm, for M5 5.5 mm; printers differ, so print one plate and check the screws before you print the big part.
+- {{ui:vesaPlate.corner}} rounds the four corners, never so far that a hole is left with less than 2 mm of plate.
+
+The holes always sit on the exact pattern about the middle of the plate, however large it is. A plate smaller than the pattern plus the hole and 4 mm each way stays closed, and the line under {{ui:vesaPlate.hole}} says how large it has to be. Draw whatever the plate should carry on it and combine the two, or copy the plate for an adapter between two mounts.
+
 ## 경첩
 
 {{ui:shape.hinge}} 도형은 한 번에 통째로 출력한 뒤 바로 움직일 수 있는 일체형 출력(print-in-place) 경첩으로, 바닥에 평평하게 펼쳐진 두 날개 사이에 한 축을 따라 번갈아 맞물리는 너클(마디)들이 있습니다. 축 핀은 뒤쪽 날개에 붙어 있고 앞쪽 날개의 너클 구멍을 유격을 두고 관통합니다. {{ui:prop.hingeLength}}, {{ui:prop.hingeOpenWidth}}, {{ui:prop.hingeKnuckleDiameter}} 값과 함께 양쪽 끝에서 핀을 잡아 주도록 홀수로 설정하는 {{ui:prop.hingeKnuckles}} 수, {{ui:prop.hingePinDiameter}}, {{ui:prop.hingeLeafThickness}} 값을 정합니다.

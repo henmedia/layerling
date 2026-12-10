@@ -287,6 +287,16 @@ summary: براغي وصواميل وثقوب ملولبة تتطابق معًا
 
 يثبّت {{ui:shape.skadisTClip}} و{{ui:shape.skadisTClipSeat}} قطعةً على اللوح المثقّب بلا خطافات: تُطبع القطعة بلا دعامات وتُفك بربع دورة. يتبعان Skådis T-Clip System من Line Arc Line ‏(CC BY 4.0) والمشابك المسطّحة من tchoupshop ‏(CC BY-SA 4.0) بمقاسات ملفاتهما المنشورة، فتناسب كذلك المشابك والقواعد المطبوعة من هناك. حيث يجب أن تتعلّق القطعة، اقطع فيها ثقبًا دائريًا بعرض 28.28 مم باستخدام أسطوانة كثقب، وضع القاعدة في قاعه: ظهرها على اللوح وشقّها قائم فوق شقّ في اللوح. اجمع القطعة مع الثقب أولًا، ثم مع القاعدة بعد ذلك، وإلا قطع الثقب القاعدة أيضًا. اطبع المشبك مستلقيًا، وأدخله قائمًا عبر القاعدة في شقّ اللوح ثم أدره ربعًا: تستقر قدمه عرضيًا خلف اللوح ويشدّ رأسه القاعدة. في {{ui:prop.skadisOpenGridType}} لِـ{{ui:skadis.tClipStandard}} مقبض للتدوير باليد؛ أما {{ui:skadis.tClipFlush}} فينتهي داخل القاعدة فلا يبرز شيء من الثقب. يحدّد {{ui:prop.skadisBoard}} طول المشبك: 5 مم للوح IKEA غير المطلي، ونحو 5.4 مم للمطلي.
 
+## VESA plate
+
+The {{ui:shape.vesaPlate75}} and the {{ui:shape.vesaPlate100}} (shape library, under {{ui:library.section.systems}}) are flat plates with the four holes of the VESA MIS-D (FDMI) mounting pattern that monitors and displays carry on their back: 75 × 75 mm or 100 × 100 mm, measured from centre to centre, for M4 screws. Both are the same shape; {{ui:vesaPlate.pattern}} in the settings switches between the two, and the plate grows or shrinks by the difference so the margin round the holes stays. The plate lies flat as it prints.
+
+- {{ui:prop.width}} and {{ui:prop.length}} are the plate's size, {{ui:vesaPlate.thickness}} its thickness (5 mm to begin with). A new plate reaches 10 mm past the outer holes: 95 × 95 mm for 75, 120 × 120 mm for 100.
+- {{ui:vesaPlate.hole}} starts at 4.5 mm, an M4 screw with some room for the print. For M3 try 3.4 mm, for M5 5.5 mm; printers differ, so print one plate and check the screws before you print the big part.
+- {{ui:vesaPlate.corner}} rounds the four corners, never so far that a hole is left with less than 2 mm of plate.
+
+The holes always sit on the exact pattern about the middle of the plate, however large it is. A plate smaller than the pattern plus the hole and 4 mm each way stays closed, and the line under {{ui:vesaPlate.hole}} says how large it has to be. Draw whatever the plate should carry on it and combine the two, or copy the plate for an adapter between two mounts.
+
 ## المفصلة
 
 تُطبع {{ui:shape.hinge}} قطعة واحدة وتتحرك بعد ذلك (Print-in-place): جناحان مفتوحان مستلقيان على اللوحة، وبينهما مفاصل متناوبة على محور واحد. والدبوس ينتمي إلى الجناح الخلفي ويمر بلعب عبر مفاصل الجناح الأمامي. وتضبط {{ui:prop.hingeLength}} و{{ui:prop.hingeOpenWidth}} و{{ui:prop.hingeKnuckleDiameter}}، بالإضافة إلى عدد {{ui:prop.hingeKnuckles}} (فردي، ليُمسك الدبوس من الطرفين)، و{{ui:prop.hingePinDiameter}} و{{ui:prop.hingeLeafThickness}}.
