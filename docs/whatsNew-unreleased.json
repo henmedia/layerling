@@ -17,6 +17,11 @@
     }
   },
   {
+    "topic": {
+      "en": "Splitting",
+      "de": "Teilen",
+      "ar": "التقسيم"
+    },
     "title": {
       "de": "Teilen und Strecken: Fehlermeldung bleibt bei den Knöpfen sichtbar",
       "en": "Split and Stretch: error message stays in view with the buttons"
@@ -27,6 +32,11 @@
     }
   },
   {
+    "topic": {
+      "en": "Shapes",
+      "de": "Formen",
+      "ar": "الأشكال"
+    },
     "title": {
       "de": "Kabelkanal: runder, eckiger oder flacher Querschnitt, Ausgang auf Eingangshöhe",
       "en": "Cable channel: round, square or flat slot, exit at the entry's height"
