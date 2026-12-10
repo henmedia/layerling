@@ -3677,6 +3677,7 @@ export const MESSAGES_ZH_CN: Partial<Record<MessageKey, string>> = {
   "library.countOf": "{shown} / {total}",
   "library.recent": "最近使用",
   "library.helpersNote": "仅用于测量，不会导出。",
+  "library.vesselsNote": "漏斗、转接件或空心圆锥就是带壁厚的放样。",
   "library.section.basic": "基础形状",
   "library.section.vessels": "容器、管与过渡",
   "library.section.holes": "孔与开口",

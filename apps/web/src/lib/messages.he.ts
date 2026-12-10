@@ -3725,6 +3725,7 @@ export const MESSAGES_HE: Partial<Record<MessageKey, string>> = {
   "library.countOf": "{shown} מתוך {total}",
   "library.recent": "בשימוש לאחרונה",
   "library.helpersNote": "למדידה בלבד, לא מיוצא.",
+  "library.vesselsNote": "משפך, מתאם או חרוט חלול הם מעבר צורות עם עובי דופן.",
   "library.section.basic": "צורות בסיס",
   "library.section.vessels": "כלים, צינורות ומעברים",
   "library.section.holes": "חורים ופתחים",

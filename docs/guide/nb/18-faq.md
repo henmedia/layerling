@@ -396,6 +396,12 @@ Med {{ui:split.connectors.plugs}}, {{ui:split.connectors.lip}} og {{ui:split.con
 
 Mer: [Deling](chapter:solids-and-holes#deling)
 
+### Hvordan lager jeg en trakt eller en hul kjegle?
+
+Ta {{ui:shape.loft}} fra formbiblioteket (under {{ui:library.section.vessels}}). Sett begge konturene til {{ui:loft.round}}, gi bunnen og toppen hver sin bredde og lengde (dine to diametre), still inn høyden og en {{ui:prop.loftWall}}, for eksempel 3 mm: kroppen blir et rør som er åpent i begge ender. {{ui:prop.loftTopWall}} gir toppen en egen vegg, forskyvningen og helningen av toppen heller den til siden, som for en helletut, og {{ui:prop.loftSegments}} bestemmer hvor rund den blir.
+
+Mer: [Loft](chapter:threads-and-mechanics#loft)
+
 ## Utskrift og eksport
 
 ### STL, 3MF, OBJ eller STEP: hva bør jeg velge?

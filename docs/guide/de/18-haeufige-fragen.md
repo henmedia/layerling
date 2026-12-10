@@ -396,6 +396,12 @@ Bei {{ui:split.connectors.plugs}}, {{ui:split.connectors.lip}} und {{ui:split.co
 
 Mehr dazu: [Teilen](chapter:koerper-und-aussparungen#teilen)
 
+### Wie baue ich einen Trichter oder einen hohlen Kegel?
+
+Nimm den {{ui:shape.loft}} aus der Formenbibliothek (unter {{ui:library.section.vessels}}). Stelle beide Umrisse auf {{ui:loft.round}}, gib Unter- und Oberseite je eine eigene Breite und Länge (deine beiden Durchmesser), stelle die Höhe und eine {{ui:prop.loftWall}} ein, etwa 3 mm: Der Körper wird zu einem Rohr, das an beiden Enden offen ist. {{ui:prop.loftTopWall}} gibt der Oberseite eine eigene Wand, Versatz und Neigung der Oberseite lehnen sie zur Seite, etwa für einen Gießschnabel, und {{ui:prop.loftSegments}} bestimmt, wie rund er wird.
+
+Mehr dazu: [Übergang](chapter:gewinde-und-mechanik#uebergang)
+
 ## Drucken und Export
 
 ### STL, 3MF, OBJ oder STEP: Was nehme ich?

@@ -396,6 +396,12 @@ STL、OBJ、3MF には三角形のデータしか入っておらず、エッジ�
 
 くわしくは：[分割](chapter:solids-and-holes#splitting)
 
+### じょうごや中空の円すいはどう作りますか？
+
+シェイプライブラリ（{{ui:library.section.vessels}}）から「{{ui:shape.loft}}」を選びます。両方の輪郭を「{{ui:loft.round}}」にし、下と上にそれぞれ幅と長さ（2つの直径）を設定し、高さと「{{ui:prop.loftWall}}」（たとえば3 mm）を設定すると、両端が開いた筒になります。「{{ui:prop.loftTopWall}}」で上側に別の壁厚を付けられ、上側のずらしと傾きで注ぎ口のように横へ傾けられ、「{{ui:prop.loftSegments}}」で丸さが決まります。
+
+くわしくは：[ロフト](chapter:threads-and-mechanics#loft)
+
 ## プリントとエクスポート
 
 ### STL、3MF、OBJ、STEP：どれを選べばよいですか？

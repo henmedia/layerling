@@ -3805,6 +3805,7 @@ export const MESSAGES_ES: Partial<Record<MessageKey, string>> = {
   "library.countOf": "{shown} de {total}",
   "library.recent": "Usadas recientemente",
   "library.helpersNote": "Solo para medir, no se exporta.",
+  "library.vesselsNote": "Un embudo, un adaptador o un cono hueco es un Recubrimiento con pared.",
   "library.section.basic": "Formas básicas",
   "library.section.vessels": "Recipientes, tubos y transiciones",
   "library.section.holes": "Agujeros y recortes",

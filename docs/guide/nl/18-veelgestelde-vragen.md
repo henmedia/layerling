@@ -396,6 +396,12 @@ Bij {{ui:split.connectors.plugs}}, {{ui:split.connectors.lip}} en {{ui:split.con
 
 Meer: [Splitsen](chapter:lichamen-en-gaten#splitsen)
 
+### Hoe maak ik een trechter of een holle kegel?
+
+Neem de {{ui:shape.loft}} uit de vormenbibliotheek (onder {{ui:library.section.vessels}}). Zet beide contouren op {{ui:loft.round}}, geef de onderkant en de bovenkant een eigen breedte en lengte (je twee diameters), stel de hoogte en een {{ui:prop.loftWall}} in, bijvoorbeeld 3 mm: het lichaam wordt een buis die aan beide kanten open is. {{ui:prop.loftTopWall}} geeft de bovenkant een eigen wand, de verschuiving en de kanteling van de bovenkant laten hem opzij hellen, zoals bij een schenktuit, en {{ui:prop.loftSegments}} bepaalt hoe rond hij wordt.
+
+Meer: [Loft](chapter:schroefdraad-en-mechanica#loft)
+
 ## Printen en exporteren
 
 ### STL, 3MF, OBJ of STEP: welke kies ik?

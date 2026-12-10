@@ -396,6 +396,12 @@ Pri {{ui:split.connectors.plugs}}, {{ui:split.connectors.lip}} in {{ui:split.con
 
 Več: [Rezanje](chapter:telesa-in-luknje#rezanje)
 
+### Kako naredim lijak ali votel stožec?
+
+Vzemi {{ui:shape.loft}} iz knjižnice oblik (v {{ui:library.section.vessels}}). Oba obrisa nastavi na {{ui:loft.round}}, dnu in vrhu daj vsakemu svojo širino in dolžino (tvoja dva premera), nastavi višino in {{ui:prop.loftWall}}, na primer 3 mm: telo postane cev, odprta na obeh koncih. {{ui:prop.loftTopWall}} da vrhu svojo steno, zamik in nagib vrha ga nagneta vstran, kot pri izlivu, {{ui:prop.loftSegments}} pa določa, kako okrogel bo.
+
+Več: [Prehod](chapter:navoji-in-mehanika#prehod)
+
 ## Tiskanje in izvoz
 
 ### STL, 3MF, OBJ ali STEP: kaj izbrati?

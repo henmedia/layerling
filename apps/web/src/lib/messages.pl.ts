@@ -3691,6 +3691,7 @@ export const MESSAGES_PL: Partial<Record<MessageKey, string>> = {
   "library.countOf": "{shown} z {total}",
   "library.recent": "Ostatnio używane",
   "library.helpersNote": "Tylko do mierzenia, nie jest eksportowana.",
+  "library.vesselsNote": "Lejek, przejściówka lub pusty stożek to Przejście profili z grubością ścianki.",
   "library.section.basic": "Podstawowe kształty",
   "library.section.vessels": "Naczynia, rury i przejścia",
   "library.section.holes": "Otwory i wycięcia",

@@ -91,7 +91,11 @@ export function ShapeLibraryList<T extends LibraryShape>({
   };
 
   const grid = (list: readonly T[]) => <div className="shape-menu-list">{list.map((shape) => <Fragment key={shape.id}>{renderTile(shape)}</Fragment>)}</div>;
-  const note = (id: ShapeLibrarySectionId) => (id === "helpers" ? <p className="shape-library-note">{t("library.helpersNote")}</p> : null);
+  const note = (id: ShapeLibrarySectionId) => (
+    id === "helpers" ? <p className="shape-library-note">{t("library.helpersNote")}</p>
+    // A funnel is asked for by its own name, and it is the Loft with a wall (Discussion #2561).
+    : id === "vessels" ? <p className="shape-library-note">{t("library.vesselsNote")}</p> : null
+  );
 
   return (
     <div className="shape-library">

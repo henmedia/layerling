@@ -396,6 +396,12 @@ Con {{ui:split.connectors.plugs}}, {{ui:split.connectors.lip}} y {{ui:split.conn
 
 Más información: [Dividir](chapter:solids-and-holes#dividir)
 
+### ¿Cómo hago un embudo o un cono hueco?
+
+Toma {{ui:shape.loft}} de la biblioteca de formas (en {{ui:library.section.vessels}}). Pon los dos contornos en {{ui:loft.round}}, da a la base y a la parte superior su propio ancho y largo (tus dos diámetros), ajusta la altura y una {{ui:prop.loftWall}}, por ejemplo 3 mm: el cuerpo se convierte en un tubo abierto por los dos extremos. {{ui:prop.loftTopWall}} da a la parte superior una pared propia, el desplazamiento y la inclinación de la parte superior la ladean, como para un pico vertedor, y {{ui:prop.loftSegments}} ajusta lo redondo que queda.
+
+Más información: [Recubrimiento](chapter:threads-and-mechanics#recubrimiento)
+
 ## Impresión y exportación
 
 ### STL, 3MF, OBJ o STEP: ¿cuál elijo?

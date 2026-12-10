@@ -3823,6 +3823,7 @@ export const MESSAGES_CS: Record<MessageKey, string> = {
   "library.countOf": "{shown} z {total}",
   "library.recent": "Naposledy použité",
   "library.helpersNote": "Jen pro měření, neexportuje se.",
+  "library.vesselsNote": "Trychtýř, adaptér nebo dutý kužel je Propojení profilů s tloušťkou stěny.",
   "library.section.basic": "Základní tvary",
   "library.section.vessels": "Nádoby, trubky a přechody",
   "library.section.holes": "Otvory a výřezy",

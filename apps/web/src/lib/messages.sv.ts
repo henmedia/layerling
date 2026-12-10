@@ -3797,6 +3797,7 @@ export const MESSAGES_SV: Partial<Record<MessageKey, string>> = {
   "library.countOf": "{shown} av {total}",
   "library.recent": "Senast använda",
   "library.helpersNote": "Endast för mätning, exporteras inte.",
+  "library.vesselsNote": "En tratt, en adapter eller en ihålig kon är en Loft med väggtjocklek.",
   "library.section.basic": "Grundformer",
   "library.section.vessels": "Kärl, rör & övergångar",
   "library.section.holes": "Hål & urtag",

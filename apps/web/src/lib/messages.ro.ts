@@ -3709,6 +3709,7 @@ export const MESSAGES_RO: Partial<Record<MessageKey, string>> = {
   "library.countOf": "{shown} din {total}",
   "library.recent": "Folosite recent",
   "library.helpersNote": "Doar pentru măsurare, nu se exportă.",
+  "library.vesselsNote": "O pâlnie, un adaptor sau un con gol pe dinăuntru este o Tranziție cu grosime de perete.",
   "library.section.basic": "Forme de bază",
   "library.section.vessels": "Vase, tuburi și tranziții",
   "library.section.holes": "Găuri și decupaje",

@@ -396,6 +396,12 @@ STL, OBJ, 3MF 파일은 삼각형 정보만 담고 있으며, 모서리 도구�
 
 자세히 보기: [분할](chapter:solids-and-holes#splitting)
 
+### 깔때기나 속이 빈 원뿔은 어떻게 만드나요?
+
+셰이프 라이브러리({{ui:library.section.vessels}})에서 '{{ui:shape.loft}}'를 고르세요. 두 윤곽을 모두 '{{ui:loft.round}}'로 설정하고, 아래와 위에 각각 너비와 길이(두 지름)를 주고, 높이와 '{{ui:prop.loftWall}}'(예: 3 mm)를 설정하면 양 끝이 열린 관이 됩니다. '{{ui:prop.loftTopWall}}'은 위쪽에 따로 벽 두께를 주고, 위쪽의 이동과 기울기는 주둥이처럼 옆으로 기울이며, '{{ui:prop.loftSegments}}'는 얼마나 둥글게 만들지 정합니다.
+
+자세히 보기: [로프트](chapter:threads-and-mechanics#loft)
+
 ## 출력 및 내보내기
 
 ### STL, 3MF, OBJ, STEP 중 무엇을 써야 하나요?

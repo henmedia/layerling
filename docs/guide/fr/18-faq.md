@@ -396,6 +396,12 @@ Avec {{ui:split.connectors.plugs}}, {{ui:split.connectors.lip}} et {{ui:split.co
 
 Pour en savoir plus : [Fractionnement](chapter:solids-and-holes#fractionnement)
 
+### Comment faire un entonnoir ou un cône creux ?
+
+Prenez {{ui:shape.loft}} dans la bibliothèque de formes (sous {{ui:library.section.vessels}}). Réglez les deux contours sur {{ui:loft.round}}, donnez au bas et au haut leur propre largeur et longueur (vos deux diamètres), réglez la hauteur et une {{ui:prop.loftWall}}, 3 mm par exemple : le corps devient un tube ouvert aux deux bouts. {{ui:prop.loftTopWall}} donne au haut sa propre paroi, le décalage et l'inclinaison du haut le penchent de côté, comme pour un bec verseur, et {{ui:prop.loftSegments}} règle son arrondi.
+
+Pour en savoir plus : [Lissage](chapter:threads-and-mechanics#lissage)
+
 ## Impression et export
 
 ### STL, 3MF, OBJ ou STEP : lequel choisir ?

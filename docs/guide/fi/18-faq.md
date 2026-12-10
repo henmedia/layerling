@@ -396,6 +396,12 @@ Liittimillä {{ui:split.connectors.plugs}}, {{ui:split.connectors.lip}} ja {{ui:
 
 Lisätietoja: [Jakaminen](chapter:solids-and-holes#jakaminen)
 
+### Miten teen suppilon tai ontelon kartion?
+
+Ota {{ui:shape.loft}} muotokirjastosta (kohdasta {{ui:library.section.vessels}}). Aseta molemmat ääriviivat arvoon {{ui:loft.round}}, anna pohjalle ja yläosalle omat leveytensä ja pituutensa (kaksi halkaisijaasi), aseta korkeus ja {{ui:prop.loftWall}}, esimerkiksi 3 mm: kappaleesta tulee putki, joka on auki molemmista päistä. {{ui:prop.loftTopWall}} antaa yläosalle oman seinämän, yläosan siirto ja kallistus kallistavat sen sivulle, kuten kaatonokassa, ja {{ui:prop.loftSegments}} määrää, kuinka pyöreä se on.
+
+Lisätietoja: [Loft](chapter:threads-and-mechanics#loft)
+
 ## Tulostaminen ja vienti
 
 ### STL, 3MF, OBJ vai STEP: minkä valitsen?

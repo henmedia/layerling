@@ -3709,6 +3709,7 @@ export const MESSAGES_KO: Partial<Record<MessageKey, string>> = {
   "library.countOf": "{total}개 중 {shown}개",
   "library.recent": "최근 사용",
   "library.helpersNote": "측정 전용이며 내보내기에 포함되지 않습니다.",
+  "library.vesselsNote": "깔때기, 어댑터, 속이 빈 원뿔은 벽 두께를 준 로프트입니다.",
   "library.section.basic": "기본 도형",
   "library.section.vessels": "용기, 파이프 및 전환 도형",
   "library.section.holes": "구멍 및 절개부",

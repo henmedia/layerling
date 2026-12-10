@@ -396,6 +396,12 @@ STL、OBJ 和 3MF 只帶來三角形，而邊緣工具只能處理最多 4,000 �
 
 更多：[分割](chapter:solids-and-holes#splitting)
 
+### 如何製作漏斗或空心圓錐？
+
+從形狀庫（{{ui:library.section.vessels}}）中選取「{{ui:shape.loft}}」。將兩個輪廓都設為「{{ui:loft.round}}」，給底部和頂部各自設定寬度和長度（即你的兩個直徑），再設定高度和「{{ui:prop.loftWall}}」（例如 3 mm）：物體就變成兩端開口的管。「{{ui:prop.loftTopWall}}」可給頂部單獨的壁厚，頂部的偏移和傾斜可使其向一側傾斜（如倒料嘴），「{{ui:prop.loftSegments}}」決定它有多圓。
+
+更多：[放樣](chapter:threads-and-mechanics#loft)
+
 ## 列印與匯出
 
 ### STL、3MF、OBJ 還是 STEP：該選哪一個？

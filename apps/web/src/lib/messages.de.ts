@@ -3725,6 +3725,7 @@ export const MESSAGES_DE: Record<MessageKey, string> = {
   "library.countOf": "{shown} von {total}",
   "library.recent": "Zuletzt verwendet",
   "library.helpersNote": "Nur zum Messen, wird nicht exportiert.",
+  "library.vesselsNote": "Ein Trichter, ein Adapter oder ein hohler Kegel ist ein Übergang mit Wandstärke.",
   "library.section.basic": "Grundformen",
   "library.section.vessels": "Gefäße, Rohre & Übergänge",
   "library.section.holes": "Löcher & Ausschnitte",

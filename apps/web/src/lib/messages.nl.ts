@@ -3726,6 +3726,7 @@ export const MESSAGES_NL: Record<MessageKey, string> = {
   "library.countOf": "{shown} van {total}",
   "library.recent": "Laatst gebruikt",
   "library.helpersNote": "Alleen om te meten, wordt niet geëxporteerd.",
+  "library.vesselsNote": "Een trechter, een adapter of een holle kegel is een Loft met wanddikte.",
   "library.section.basic": "Basisvormen",
   "library.section.vessels": "Vaten, buizen en overgangen",
   "library.section.holes": "Gaten en uitsparingen",

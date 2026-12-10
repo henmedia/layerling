@@ -396,6 +396,12 @@ Ved {{ui:split.connectors.plugs}}, {{ui:split.connectors.lip}} og {{ui:split.con
 
 Mere: [Deling](chapter:solids-and-holes#deling)
 
+### Hvordan laver jeg en tragt eller en hul kegle?
+
+Tag {{ui:shape.loft}} fra formbiblioteket (under {{ui:library.section.vessels}}). Sæt begge konturer til {{ui:loft.round}}, giv bunden og toppen hver sin bredde og længde (dine to diametre), indstil højden og en {{ui:prop.loftWall}}, for eksempel 3 mm: kroppen bliver et rør, der er åbent i begge ender. {{ui:prop.loftTopWall}} giver toppen en egen væg, forskydningen og hældningen af toppen vipper den til siden, som til en hældetud, og {{ui:prop.loftSegments}} bestemmer, hvor rund den bliver.
+
+Mere: [Loft](chapter:threads-and-mechanics#loft)
+
 ## Print og eksport
 
 ### STL, 3MF, OBJ eller STEP: hvilken skal jeg vælge?

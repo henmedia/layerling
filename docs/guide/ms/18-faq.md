@@ -396,6 +396,12 @@ Dengan {{ui:split.connectors.plugs}}, {{ui:split.connectors.lip}} dan {{ui:split
 
 Lagi: [Pembelahan](chapter:solids-and-holes#pembelahan)
 
+### Bagaimana saya membuat corong atau kon berongga?
+
+Ambil {{ui:shape.loft}} daripada pustaka bentuk (di bawah {{ui:library.section.vessels}}). Tetapkan kedua-dua kontur kepada {{ui:loft.round}}, beri bahagian bawah dan atas lebar dan panjang masing-masing (dua diameter anda), tetapkan ketinggian dan {{ui:prop.loftWall}}, contohnya 3 mm: badan menjadi tiub yang terbuka di kedua-dua hujung. {{ui:prop.loftTopWall}} memberi bahagian atas dinding sendiri, anjakan dan kecondongan bahagian atas mencondongkannya ke tepi, seperti untuk muncung tuang, dan {{ui:prop.loftSegments}} menentukan betapa bulatnya.
+
+Lagi: [Loft](chapter:threads-and-mechanics#loft)
+
 ## Pencetakan dan eksport
 
 ### STL, 3MF, OBJ atau STEP: yang mana satu?

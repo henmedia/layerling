@@ -396,6 +396,12 @@ Med {{ui:split.connectors.plugs}}, {{ui:split.connectors.lip}} och {{ui:split.co
 
 Mer: [Dela](chapter:solids-and-holes#dela)
 
+### Hur gör jag en tratt eller en ihålig kon?
+
+Ta {{ui:shape.loft}} från formbiblioteket (under {{ui:library.section.vessels}}). Ställ båda konturerna på {{ui:loft.round}}, ge botten och toppen var sin bredd och längd (dina två diametrar), ställ in höjden och en {{ui:prop.loftWall}}, till exempel 3 mm: kroppen blir ett rör som är öppet i båda ändar. {{ui:prop.loftTopWall}} ger toppen en egen vägg, förskjutningen och lutningen av toppen lutar den åt sidan, som för en hällpip, och {{ui:prop.loftSegments}} bestämmer hur rund den blir.
+
+Mer: [Loft](chapter:threads-and-mechanics#loft)
+
 ## Utskrift och export
 
 ### STL, 3MF, OBJ eller STEP: vilken ska jag välja?

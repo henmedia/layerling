@@ -3709,6 +3709,7 @@ export const MESSAGES_NB: Partial<Record<MessageKey, string>> = {
   "library.countOf": "{shown} av {total}",
   "library.recent": "Nylig brukt",
   "library.helpersNote": "Bare til måling, blir ikke eksportert.",
+  "library.vesselsNote": "En trakt, en adapter eller en hul kjegle er en Loft med veggtykkelse.",
   "library.section.basic": "Grunnformer",
   "library.section.vessels": "Beholdere, rør og overganger",
   "library.section.holes": "Hull og utskjæringer",

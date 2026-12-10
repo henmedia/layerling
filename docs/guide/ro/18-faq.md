@@ -396,6 +396,12 @@ La {{ui:split.connectors.plugs}}, {{ui:split.connectors.lip}} și {{ui:split.con
 
 Mai mult: [Divizare](chapter:solids-and-holes#divizare)
 
+### Cum fac o pâlnie sau un con gol pe dinăuntru?
+
+Alege {{ui:shape.loft}} din biblioteca de forme (în {{ui:library.section.vessels}}). Setează ambele contururi pe {{ui:loft.round}}, dă bazei și părții de sus câte o lățime și o lungime proprii (cele două diametre ale tale), setează înălțimea și o {{ui:prop.loftWall}}, de exemplu 3 mm: corpul devine un tub deschis la ambele capete. {{ui:prop.loftTopWall}} dă părții de sus un perete propriu, decalajul și înclinarea părții de sus o înclină într-o parte, ca la un cioc de turnare, iar {{ui:prop.loftSegments}} stabilește cât de rotundă este.
+
+Mai mult: [Loft](chapter:threads-and-mechanics#loft)
+
 ## Printare și export
 
 ### STL, 3MF, OBJ sau STEP: pe care să-l aleg?

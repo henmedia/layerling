@@ -396,6 +396,12 @@ Com {{ui:split.connectors.plugs}}, {{ui:split.connectors.lip}} e {{ui:split.conn
 
 Mais informações: [Dividir](chapter:solids-and-holes#dividir)
 
+### Como faço um funil ou um cone oco?
+
+Escolhe {{ui:shape.loft}} na biblioteca de formas (em {{ui:library.section.vessels}}). Define os dois contornos como {{ui:loft.round}}, dá à base e ao topo largura e comprimento próprios (os teus dois diâmetros), ajusta a altura e uma {{ui:prop.loftWall}}, por exemplo 3 mm: o corpo passa a ser um tubo aberto nas duas pontas. {{ui:prop.loftTopWall}} dá ao topo uma parede própria, o deslocamento e a inclinação do topo inclinam-no para o lado, como num bico de vazamento, e {{ui:prop.loftSegments}} define o quão redondo fica.
+
+Mais informações: [Transição entre perfis](chapter:threads-and-mechanics#transicao-entre-perfis)
+
 ## Impressão e exportação
 
 ### STL, 3MF, OBJ ou STEP: qual escolho?

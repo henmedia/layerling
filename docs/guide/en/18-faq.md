@@ -396,6 +396,12 @@ With {{ui:split.connectors.plugs}}, {{ui:split.connectors.lip}} and {{ui:split.c
 
 More: [Splitting](chapter:solids-and-holes#splitting)
 
+### How do I make a funnel or a hollow cone?
+
+Take the {{ui:shape.loft}} from the shape library (in {{ui:library.section.vessels}}). Set both outlines to {{ui:loft.round}}, give the bottom and the top their own width and length (your two diameters), set the height and a {{ui:prop.loftWall}}, 3 mm say: the body becomes a tube open at both ends. {{ui:prop.loftTopWall}} gives the top a wall of its own, the offset and the tilt of the top lean it sideways, as for a pour snout, and {{ui:prop.loftSegments}} sets how round it is.
+
+More: [Loft](chapter:threads-and-mechanics#loft)
+
 ## Printing and export
 
 ### STL, 3MF, OBJ or STEP: which one?

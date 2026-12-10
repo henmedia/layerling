@@ -3709,6 +3709,7 @@ export const MESSAGES_FI: Partial<Record<MessageKey, string>> = {
   "library.countOf": "{shown} / {total}",
   "library.recent": "Viimeksi käytetyt",
   "library.helpersNote": "Vain mittaamiseen, ei viedä tiedostoon.",
+  "library.vesselsNote": "Suppilo, adapteri tai ontto kartio on Loft, jolla on seinämänpaksuus.",
   "library.section.basic": "Perusmuodot",
   "library.section.vessels": "Astiat, putket ja siirtymät",
   "library.section.holes": "Reiät ja aukot",

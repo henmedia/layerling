@@ -396,6 +396,12 @@ A {{ui:split.connectors.plugs}}, {{ui:split.connectors.lip}} és {{ui:split.conn
 
 Bővebben: [Kettévágás](chapter:solids-and-holes#kettevagas)
 
+### Hogyan készítsek tölcsért vagy üreges kúpot?
+
+Vedd elő a(z) {{ui:shape.loft}} alakzatot az alakzatkönyvtárból (itt: {{ui:library.section.vessels}}). Állítsd mindkét körvonalat {{ui:loft.round}} értékre, adj az alsó és a felső végnek saját szélességet és hosszat (a két átmérőd), állítsd be a magasságot és a(z) {{ui:prop.loftWall}} értékét, például 3 mm: a test mindkét végén nyitott csővé válik. A(z) {{ui:prop.loftTopWall}} a felső végnek saját falat ad, a felső vég eltolása és dőlése oldalra dönti, például egy kiöntőcsőrhöz, a(z) {{ui:prop.loftSegments}} pedig azt szabja meg, mennyire lesz kerek.
+
+Bővebben: [Átmenet](chapter:threads-and-mechanics#atmenet)
+
 ## Nyomtatás és exportálás
 
 ### STL, 3MF, OBJ vagy STEP: melyiket válasszam?

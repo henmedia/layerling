@@ -396,6 +396,12 @@ STL、OBJ 和 3MF 只带来三角形，而边缘工具只能处理最多 4,000 �
 
 更多：[分割](chapter:solids-and-holes#splitting)
 
+### 如何制作漏斗或空心圆锥？
+
+从形状库（{{ui:library.section.vessels}}）中选取“{{ui:shape.loft}}”。将两个轮廓都设为“{{ui:loft.round}}”，给底部和顶部各自设定宽度和长度（即你的两个直径），再设定高度和“{{ui:prop.loftWall}}”（例如 3 mm）：物体就变成两端开口的管。“{{ui:prop.loftTopWall}}”可给顶部单独的壁厚，顶部的偏移和倾斜可使其向一侧倾斜（如倒料嘴），“{{ui:prop.loftSegments}}”决定它有多圆。
+
+更多：[放样](chapter:threads-and-mechanics#loft)
+
 ## 打印与导出
 
 ### STL、3MF、OBJ 还是 STEP：该选哪个？

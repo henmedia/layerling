@@ -3790,6 +3790,7 @@ export const MESSAGES_IT: Partial<Record<MessageKey, string>> = {
   "library.countOf": "{shown} di {total}",
   "library.recent": "Usate di recente",
   "library.helpersNote": "Solo per misurare, non viene esportato.",
+  "library.vesselsNote": "Un imbuto, un adattatore o un cono cavo è un Raccordo tra sezioni con uno spessore della parete.",
   "library.section.basic": "Forme di base",
   "library.section.vessels": "Contenitori, tubi e transizioni",
   "library.section.holes": "Fori e ritagli",

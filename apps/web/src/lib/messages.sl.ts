@@ -2751,6 +2751,7 @@ export const MESSAGES_SL: Partial<Record<MessageKey, string>> = {
   "library.countOf": "{shown} od {total}",
   "library.recent": "Nedavno uporabljeno",
   "library.helpersNote": "Samo za merjenje, se ne izvozi.",
+  "library.vesselsNote": "Lijak, adapter ali votel stožec je Prehod z debelino stene.",
   "library.section.basic": "Osnovne oblike",
   "library.section.vessels": "Posode, cevi in prehodi",
   "library.section.holes": "Luknje in izrezi",

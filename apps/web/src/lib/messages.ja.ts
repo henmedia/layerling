@@ -3717,6 +3717,7 @@ export const MESSAGES_JA: Partial<Record<MessageKey, string>> = {
   "library.countOf": "{total}個中{shown}個",
   "library.recent": "最近使ったもの",
   "library.helpersNote": "測るためだけのものです。エクスポートされません。",
+  "library.vesselsNote": "じょうご、アダプター、中空の円すいは、壁厚を付けたロフトです。",
   "library.section.basic": "基本シェイプ",
   "library.section.vessels": "容器、パイプ、つなぎ",
   "library.section.holes": "穴や切り抜き",

@@ -4176,6 +4176,7 @@ export const MESSAGES_DA: Partial<Record<MessageKey, string>> = {
   "library.countOf": "{shown} af {total}",
   "library.recent": "Senest brugt",
   "library.helpersNote": "Kun til måling, eksporteres ikke.",
+  "library.vesselsNote": "En tragt, en adapter eller en hul kegle er en Loft med vægtykkelse.",
   "library.section.basic": "Basiske former",
   "library.section.vessels": "Beholdere, rør og overgange",
   "library.section.holes": "Huller og udskæringer",

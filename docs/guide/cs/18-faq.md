@@ -396,6 +396,12 @@ U {{ui:split.connectors.plugs}}, {{ui:split.connectors.lip}} a {{ui:split.connec
 
 Více: [Rozdělení](chapter:solids-and-holes#rozdeleni)
 
+### Jak vyrobím trychtýř nebo dutý kužel?
+
+Vezmi {{ui:shape.loft}} z knihovny tvarů (v {{ui:library.section.vessels}}). Nastav oba obrysy na {{ui:loft.round}}, dej spodku i horní straně vlastní šířku a délku (tvé dva průměry), nastav výšku a {{ui:prop.loftWall}}, například 3 mm: těleso se stane trubicí otevřenou na obou koncích. {{ui:prop.loftTopWall}} dá horní straně vlastní stěnu, posun a náklon horní strany ji vychýlí na stranu, například pro nalévací hubici, a {{ui:prop.loftSegments}} určuje, jak kulatý tvar bude.
+
+Více: [Propojení profilů](chapter:threads-and-mechanics#propojeni-profilu)
+
 ## Tisk a export
 
 ### STL, 3MF, OBJ, nebo STEP: co zvolit?

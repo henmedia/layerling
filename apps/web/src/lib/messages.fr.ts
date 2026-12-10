@@ -3712,6 +3712,7 @@ export const MESSAGES_FR: Partial<Record<MessageKey, string>> = {
   "library.countOf": "{shown} sur {total}",
   "library.recent": "Utilisées récemment",
   "library.helpersNote": "Pour mesurer seulement, jamais exportée.",
+  "library.vesselsNote": "Un entonnoir, un adaptateur ou un cône creux est un Lissage avec une épaisseur de paroi.",
   "library.section.basic": "Formes de base",
   "library.section.vessels": "Récipients, tubes et transitions",
   "library.section.holes": "Trous et découpes",

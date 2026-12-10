@@ -3726,6 +3726,7 @@ export const MESSAGES_EN = {
   "library.countOf": "{shown} of {total}",
   "library.recent": "Recently used",
   "library.helpersNote": "For measuring only, not exported.",
+  "library.vesselsNote": "A funnel, an adapter or a hollow cone is a Loft with a wall thickness.",
   "library.section.basic": "Basic shapes",
   "library.section.vessels": "Vessels, tubes & transitions",
   "library.section.holes": "Holes & cut-outs",

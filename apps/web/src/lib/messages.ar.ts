@@ -3812,6 +3812,7 @@ export const MESSAGES_AR: Partial<Record<MessageKey, string>> = {
   "library.countOf": "{shown} من {total}",
   "library.recent": "المستخدمة مؤخرًا",
   "library.helpersNote": "للقياس فقط، ولا يُصدَّر.",
+  "library.vesselsNote": "القمع أو المحوّل أو المخروط المجوّف هو انتقال (Loft) له سمك جدار.",
   "library.section.basic": "الأشكال الأساسية",
   "library.section.vessels": "الأوعية والأنابيب والانتقالات",
   "library.section.holes": "الثقوب والفتحات",

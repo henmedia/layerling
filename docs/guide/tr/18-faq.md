@@ -396,6 +396,12 @@ Daha fazla bilgi: [Çoğaltmalar: sıra ve daire](chapter:select-and-arrange#pat
 
 Ayrıntılar: [Bölme](chapter:solids-and-holes#boelme)
 
+### Nasıl huni veya içi boş bir koni yaparım?
+
+Şekil kitaplığından {{ui:shape.loft}} şeklini al ({{ui:library.section.vessels}} bölümünde). İki dış hattı da {{ui:loft.round}} yap, alta ve üste kendi genişliklerini ve uzunluklarını ver (iki çapın), yüksekliği ve bir {{ui:prop.loftWall}} ayarla, örneğin 3 mm: gövde iki ucu açık bir boruya dönüşür. {{ui:prop.loftTopWall}} üst kısma kendi duvarını verir, üstün kaydırması ve eğimi onu yana yatırır, örneğin bir dökme ağzı için, {{ui:prop.loftSegments}} ise ne kadar yuvarlak olacağını belirler.
+
+Ayrıntılar: [Geçiş (loft)](chapter:threads-and-mechanics#gecis-loft)
+
 ## Yazdırma ve dışa aktarma
 
 ### STL, 3MF, OBJ veya STEP: hangisi?

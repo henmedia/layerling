@@ -3721,6 +3721,7 @@ export const MESSAGES_RU: Partial<Record<MessageKey, string>> = {
   "library.countOf": "{shown} из {total}",
   "library.recent": "Недавние",
   "library.helpersNote": "Только для измерений, не экспортируется.",
+  "library.vesselsNote": "Воронка, переходник или полый конус — это Переход с толщиной стенок.",
   "library.section.basic": "Основные фигуры",
   "library.section.vessels": "Сосуды, трубы и переходы",
   "library.section.holes": "Отверстия и вырезы",

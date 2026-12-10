@@ -396,6 +396,12 @@ Przy {{ui:split.connectors.plugs}}, {{ui:split.connectors.lip}} i {{ui:split.con
 
 Więcej: [Dzielenie](chapter:solids-and-holes#dzielenie)
 
+### Jak zrobić lejek lub pusty stożek?
+
+Weź {{ui:shape.loft}} z biblioteki kształtów (w {{ui:library.section.vessels}}). Ustaw oba kontury na {{ui:loft.round}}, nadaj dołowi i górze własną szerokość i długość (twoje dwie średnice), ustaw wysokość i {{ui:prop.loftWall}}, na przykład 3 mm: bryła stanie się rurą otwartą z obu stron. {{ui:prop.loftTopWall}} nadaje górze własną ściankę, przesunięcie i pochylenie góry odchylają ją na bok, jak przy dzióbku do nalewania, a {{ui:prop.loftSegments}} określa, jak okrągły będzie kształt.
+
+Więcej: [Przejście profili](chapter:threads-and-mechanics#przejscie-profili)
+
 ## Druk i eksport
 
 ### STL, 3MF, OBJ czy STEP: co wybrać?
