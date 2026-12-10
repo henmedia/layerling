@@ -32,18 +32,22 @@ function bounds(fields: CagedLadderFields, height = 45) {
 
 describe("the caged ladder stays inside its box", () => {
   const eps = 1e-3;
-  const inside = (fields: CagedLadderFields, height?: number) => {
+  // frontToo: bars turned on the arc may reach a corner past the front of the box (left as it is, see the review of #2582).
+  const inside = (fields: CagedLadderFields, height?: number, frontToo = true) => {
     const b = bounds(fields, height);
     expect(b.min[0]).toBeGreaterThanOrEqual(-b.width / 2 - eps);
     expect(b.max[0]).toBeLessThanOrEqual(b.width / 2 + eps);
     expect(b.min[1]).toBeGreaterThanOrEqual(-eps);
     expect(b.max[1]).toBeLessThanOrEqual(b.height + eps);
     expect(b.min[2]).toBeGreaterThanOrEqual(-b.depth / 2 - eps);
-    expect(b.max[2]).toBeLessThanOrEqual(b.depth / 2 + eps);
+    if (frontToo) expect(b.max[2]).toBeLessThanOrEqual(b.depth / 2 + eps);
   };
   it("a thick hoop does not reach behind the wall", () => {
     inside({ ladderCage: true, ladderBracketSetback: 0, ladderRail: 0.65, ladderHoopThickness: 2 });
     inside({ ladderCage: true, ladderHoopThickness: 10 });
+  });
+  it("thick bars of a shallow wide cage do not reach behind the wall", () => {
+    inside({ ladderCage: true, ladderBracketSetback: 0, ladderRail: 0.5, ladderWidth: 4, ladderCageWidth: 20, ladderCageDepth: 1, ladderHoopThickness: 0.5, ladderCageBars: 8, ladderBarThickness: 5 }, undefined, false);
   });
   it("a rail wider than the ladder stays inside its width", () => {
     inside({ ladderCage: false, ladderWidth: 0.5, ladderRail: 5 });

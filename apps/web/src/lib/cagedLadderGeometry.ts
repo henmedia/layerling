@@ -63,7 +63,17 @@ function bar(x: number, z: number, side: number, angle: number, y0: number, y1: 
   const c = Math.cos(angle);
   const s = Math.sin(angle);
   const corners = [[-h, -h], [h, -h], [h, h], [-h, h]].map(([u, v]) => ({ x: x + u * c + v * s, z: z - u * s + v * c }));
-  return prism(corners, y0, y1);
+  // Cut at the wall: a thick bar near the back of a shallow cage would reach behind it.
+  const clipped: Plan = [];
+  corners.forEach((from, i) => {
+    const to = corners[(i + 1) % corners.length];
+    if (from.z >= 0) clipped.push(from);
+    if ((from.z >= 0) !== (to.z >= 0)) {
+      const t = from.z / (from.z - to.z);
+      clipped.push({ x: from.x + (to.x - from.x) * t, z: 0 });
+    }
+  });
+  return prism(clipped.length >= 3 ? clipped : corners, y0, y1);
 }
 
 /** One hoop's band in the plan: the centre line's legs and round front, made as wide as the hoop. */
