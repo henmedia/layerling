@@ -37,6 +37,7 @@ Säkerhetskopiorna i webbläsaren försvinner om webbläsarens data rensas. Där
 Med dussintals designer räcker inte en enda lista. På startsidan skapar {{ui:shared.newFolder}} en mapp för den här webbläsarens designer; ett klick på mappen öppnar den. Mappar kan innehålla mappar.
 
 - **In i en mapp:** dra en design till mappen, eller välj {{ui:shared.moveTo}} i designens meny, som listar varje mapp. {{ui:shared.newFolder}} längst ner i fönstret skapar en mapp och lägger designen direkt i den. En ny design, och en fil som du öppnar eller importerar medan en mapp är öppen, hamnar i den mappen.
+- **Flera på en gång:** välj {{ui:dashboard.select}}, kryssa i designerna och välj {{ui:shared.moveTo}} i fältet ovanför listan; samma fönster öppnas och flyttar dem alla till en mapp.
 - **Ut igen:** den första rutan i en mapp, `..`, och raden under flikarna leder tillbaka; du kan släppa en design på dem också. En mapp som du drar till en annan mapp hamnar inuti den.
 - **Byta namn och ta bort** finns i mappens meny. Att ta bort en mapp tar inte bort någon design: det som låg i den flyttas upp en nivå.
 - **En bild för en mapp:** börja namnet med en emoji, till exempel `💡 Idéer`. Mappen visar då emojin stort i stället för mappikonen, och resten som namn. Eftersom emojin är en del av namnet följer den med vart mappen än går; byt namn på mappen för att ändra eller ta bort den. Det fungerar även för mapparna på en server.

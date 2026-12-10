@@ -38,6 +38,7 @@ A böngészőben lévő mentések a böngésző adataival együtt elvesznek. Ez�
 Több tucat tervnél egyetlen lista már nem elég. A kezdőlapon a {{ui:shared.newFolder}} mappát készít ennek a böngészőnek a terveihez; a mappára kattintva megnyílik. A mappák mappákat is tartalmazhatnak.
 
 - **Mappába:** húzz egy tervet a mappára, vagy válaszd a terv menüjében a {{ui:shared.moveTo}} pontot, amely minden mappát felsorol. Az ablak alján lévő {{ui:shared.newFolder}} mappát hoz létre, és a tervet rögtön bele is teszi. Egy új terv, valamint egy fájl, amelyet nyitott mappa mellett nyitsz meg vagy importálsz, ebbe a mappába kerül.
+- **Több egyszerre:** a {{ui:dashboard.select}} után jelöld ki a terveket, és a lista feletti sávban válaszd a {{ui:shared.moveTo}} gombot; ugyanaz az ablak nyílik meg, és mindet egy mappába teszi.
 - **Ki újra:** egy mappa első csempéje, a `..`, és a fülek alatti sor vezet vissza; ezekre is ejthetsz tervet. Egy másik mappára húzott mappa abba kerül.
 - **Átnevezés és törlés** a mappa menüjében van. Egy mappa törlése nem töröl tervet: ami benne volt, egy szinttel feljebb kerül.
 - **Kép egy mappához:** kezdd a nevét egy emojival, például `💡 Ötletek`. A mappa ekkor a mappaikon helyett nagyban mutatja az emojit, a többit pedig névként. Mivel az emoji a név része, mindenhová megy a mappával; a módosításhoz vagy eltávolításhoz nevezd át a mappát. A szerveren lévő mappáknál is működik.

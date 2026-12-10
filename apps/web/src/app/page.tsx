@@ -2143,6 +2143,30 @@ export default function Home() {
     setProjects((current) => moveDesignsToFolder(current, [projectId], folderId));
     setDashboardNotice(t("notice.movedToFolder", { name: project.name, folder: name.trim() }));
   };
+  // The designs chosen in the list move together (Discussion #2562); one design goes the way of the card's menu.
+  const moveDesigns = (projectIds: string[], folderId: string | null) => {
+    const moving = projects.filter((entry) => projectIds.includes(entry.id) && folderOfDesign(designFolders, entry.folderId) !== folderId);
+    if (moving.length === 0) return;
+    if (moving.length === 1) {
+      moveDesign(moving[0].id, folderId);
+      return;
+    }
+    setProjects((current) => moveDesignsToFolder(current, moving.map((entry) => entry.id), folderId));
+    const target = folderId ? designFolders.find((folder) => folder.id === folderId) : null;
+    setDashboardNotice(target ? t("notice.movedManyToFolder", { count: moving.length, folder: target.name }) : t("notice.movedManyToRoot", { count: moving.length }));
+  };
+  const moveDesignsToNewFolder = (projectIds: string[], name: string, parentId: string | null) => {
+    const moving = projects.filter((entry) => projectIds.includes(entry.id));
+    if (moving.length === 0 || !name.trim()) return;
+    if (moving.length === 1) {
+      moveDesignToNewFolder(moving[0].id, name, parentId);
+      return;
+    }
+    const folderId = createLocalId("folder");
+    setDesignFolders((current) => createDesignFolder(current, name, parentId, folderId, Date.now()));
+    setProjects((current) => moveDesignsToFolder(current, moving.map((entry) => entry.id), folderId));
+    setDashboardNotice(t("notice.movedManyToFolder", { count: moving.length, folder: name.trim() }));
+  };
   const moveFolder = (folderId: string, targetId: string | null) => {
     setDesignFolders((current) => moveDesignFolder(current, folderId, targetId));
   };
@@ -4433,6 +4457,8 @@ export default function Home() {
           onDeleteFolder={deleteFolder}
           onMoveDesign={moveDesign}
           onMoveDesignToNewFolder={moveDesignToNewFolder}
+          onMoveDesigns={moveDesigns}
+          onMoveDesignsToNewFolder={moveDesignsToNewFolder}
           onMoveFolder={moveFolder}
           query={query}
           sharedFolders={sharedFolders}
@@ -4727,6 +4753,8 @@ function Dashboard({
   onDeleteFolder,
   onMoveDesign,
   onMoveDesignToNewFolder,
+  onMoveDesigns,
+  onMoveDesignsToNewFolder,
   onMoveFolder,
   query,
   sharedFolders,
@@ -4815,6 +4843,8 @@ function Dashboard({
   onDeleteFolder: (folderId: string) => void;
   onMoveDesign: (projectId: string, folderId: string | null) => void;
   onMoveDesignToNewFolder: (projectId: string, name: string, parentId: string | null) => void;
+  onMoveDesigns: (projectIds: string[], folderId: string | null) => void;
+  onMoveDesignsToNewFolder: (projectIds: string[], name: string, parentId: string | null) => void;
   onMoveFolder: (folderId: string, targetId: string | null) => void;
   query: string;
   sharedFolders: SharedFolder[];
@@ -4963,6 +4993,8 @@ function Dashboard({
   const cardMenuClass = cardMenuOpensUp ? "project-card-menu opens-up" : "project-card-menu";
   const [localFolderPendingDeleteId, setLocalFolderPendingDeleteId] = useState<string | null>(null);
   const [designPendingMoveId, setDesignPendingMoveId] = useState<string | null>(null);
+  /** The move dialog is open for the designs chosen in the list (Discussion #2562). */
+  const [selectionMoveOpen, setSelectionMoveOpen] = useState(false);
   const [draggedFolderId, setDraggedFolderId] = useState<string | null>(null);
   // The folder a design or folder is dragged over; "" is the top level, null nothing.
   const [localDropTarget, setLocalDropTarget] = useState<string | null>(null);
@@ -5011,6 +5043,7 @@ function Dashboard({
     setSelecting(false);
     setSelectedKeys(new Set());
     setSelectionDeletePending(false);
+    setSelectionMoveOpen(false);
   };
   const startSelecting = () => {
     setOpenProjectMenuId(null);
@@ -5032,6 +5065,7 @@ function Dashboard({
     setSelecting(false);
     setSelectedKeys(new Set());
     setSelectionDeletePending(false);
+    setSelectionMoveOpen(false);
   }, [activeSection, openFolderId, sharedPath]);
   useEffect(() => {
     if (!selecting || selectionDeletePending) return;
@@ -5052,6 +5086,9 @@ function Dashboard({
       <strong role="status">{t("dashboard.selectedCount", { count: selectedCount })}</strong>
       <button type="button" onClick={() => setSelectedKeys(new Set(selectableKeys))}>{t("dashboard.selectAll")}</button>
       <button type="button" disabled={selectedCount === 0} onClick={() => setSelectedKeys(new Set())}>{t("dashboard.selectNone")}</button>
+      {activeSection === "shared" ? null : (
+        <button type="button" disabled={selectedCount === 0} onClick={() => setSelectionMoveOpen(true)}>{t("shared.moveTo")}</button>
+      )}
       {activeSection === "shared" ? null : (
         <button
           type="button"
@@ -5222,7 +5259,14 @@ function Dashboard({
     : null;
   const localFolderProblemMessage = folderProblemText(localFolderProblem);
   const localFolderPendingDelete = designFolders.find((folder) => folder.id === localFolderPendingDeleteId) ?? null;
-  const designPendingMove = projects.find((project) => project.id === designPendingMoveId) ?? null;
+  const designSingleMove = projects.find((project) => project.id === designPendingMoveId) ?? null;
+  // The move dialog serves one design (its card's menu) or the designs chosen in the list (Discussion #2562).
+  const designsToMove = designSingleMove ? [designSingleMove] : selectionMoveOpen && selecting && activeSection !== "shared" ? selectedLocal : [];
+  const designPendingMove = designsToMove.length > 0 ? designsToMove : null;
+  const closeDesignMove = () => {
+    setDesignPendingMoveId(null);
+    setSelectionMoveOpen(false);
+  };
   // Every folder once, each under the folder it is in, for the move dialog.
   const folderTree = (() => {
     const rows: { folder: DesignFolder; depth: number }[] = [];
@@ -5300,7 +5344,7 @@ function Dashboard({
       : projectPendingMove ? () => setProjectPendingMoveKey(null)
       : folderPendingDelete ? () => setFolderPendingDeleteName(null)
       : localFolderPendingDelete ? () => setLocalFolderPendingDeleteId(null)
-      : designPendingMove ? () => setDesignPendingMoveId(null)
+      : designPendingMove ? closeDesignMove
       : null;
   const closeOpenQuestionRef = useRef(closeOpenQuestion);
   closeOpenQuestionRef.current = closeOpenQuestion;
@@ -6739,9 +6783,13 @@ function Dashboard({
         <section className="dashboard-confirm-overlay" role="dialog" aria-modal="true" aria-labelledby="move-design-title">
           <div className="dashboard-confirm-dialog">
             <header>
-              <strong id="move-design-title">{t("shared.moveToTitle", { name: designPendingMove.name })}</strong>
+              <strong id="move-design-title">
+                {designPendingMove.length === 1
+                  ? t("shared.moveToTitle", { name: designPendingMove[0].name })
+                  : t("dashboard.moveSelectedTitle", { count: designPendingMove.length })}
+              </strong>
               <GuideHelpLink chapter="files" section="designFolders" iconSize={16} />
-              <button type="button" aria-label={t("shared.moveToCancel")} onClick={() => setDesignPendingMoveId(null)}>
+              <button type="button" aria-label={t("shared.moveToCancel")} onClick={closeDesignMove}>
                 <X size={18} />
               </button>
             </header>
@@ -6749,7 +6797,7 @@ function Dashboard({
               <div className="store-move-targets">
                 {[{ folder: null as DesignFolder | null, depth: 0 }, ...folderTree].map(({ folder, depth }) => {
                   const targetId = folder?.id ?? null;
-                  const here = folderOfDesign(designFolders, designPendingMove.folderId) === targetId;
+                  const here = designPendingMove.every((design) => folderOfDesign(designFolders, design.folderId) === targetId);
                   return (
                     <button
                       key={`move-local-${targetId ?? "top"}`}
@@ -6758,8 +6806,10 @@ function Dashboard({
                       aria-current={here ? "location" : undefined}
                       style={{ paddingInlineStart: `${12 + depth * 18}px` }}
                       onClick={() => {
-                        onMoveDesign(designPendingMove.id, targetId);
-                        setDesignPendingMoveId(null);
+                        const wasSelecting = !designSingleMove;
+                        onMoveDesigns(designPendingMove.map((design) => design.id), targetId);
+                        closeDesignMove();
+                        if (wasSelecting) endSelecting();
                       }}
                     >
                       {folder ? <Folder size={18} /> : <FolderUp size={18} />}
@@ -6776,10 +6826,12 @@ function Dashboard({
               problemOf={(name) => designFolderNameProblem(designFolders, name, moveFolderParentId)}
               messageOf={folderProblemText}
               onCreate={(name) => {
-                onMoveDesignToNewFolder(designPendingMove.id, name, moveFolderParentId);
-                setDesignPendingMoveId(null);
+                const wasSelecting = !designSingleMove;
+                onMoveDesignsToNewFolder(designPendingMove.map((design) => design.id), name, moveFolderParentId);
+                closeDesignMove();
+                if (wasSelecting) endSelecting();
               }}
-              onCancel={() => setDesignPendingMoveId(null)}
+              onCancel={closeDesignMove}
             />
           </div>
         </section>

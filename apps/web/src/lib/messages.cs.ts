@@ -346,6 +346,7 @@ export const MESSAGES_CS: Record<MessageKey, string> = {
   "dashboard.folderEmptyHint": "Přetáhněte projekty na složku nebo v nabídce projektu zvolte Přesunout do…. Nový projekt vytvořený zde se uloží do této složky.",
   "dashboard.moveToRoot": "Projekty (bez složky)",
   "dashboard.moveNoFolders": "Zatím tu není žádná složka. Vytvořte ji tlačítkem Nová složka.",
+  "dashboard.moveSelectedTitle": "Přesunout návrhy ({count})",
   "dashboard.deleteFolderBodyRoot": "Smazat složku {name}? Její obsah se přesune na nejvyšší úroveň vašich projektů. Žádný projekt se nesmaže.",
   "dashboard.deleteFolderBodyIn": "Smazat složku {name}? Její obsah se přesune do složky {parent}. Žádný projekt se nesmaže.",
   "dashboard.sortLabel": "Řazení projektů",
@@ -7087,6 +7088,8 @@ export const MESSAGES_CS: Record<MessageKey, string> = {
   "notice.folderDeleted": "Složka {name} smazána; její obsah se posunul o úroveň výš.",
   "notice.movedToFolder": "{name} je nyní ve složce {folder}.",
   "notice.movedToRoot": "{name} je nyní na nejvyšší úrovni.",
+  "notice.movedManyToFolder": "Návrhy ({count}) jsou nyní ve složce {folder}.",
+  "notice.movedManyToRoot": "Návrhy ({count}) jsou nyní na nejvyšší úrovni.",
   "notice.importing": "Import {index} z {total}: {name}",
   "notice.importProjectFailed": "Projekt pro importované soubory se nepodařilo vytvořit",
 

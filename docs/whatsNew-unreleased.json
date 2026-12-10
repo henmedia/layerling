@@ -1,6 +1,23 @@
 [
   {
     "topic": {
+      "en": "Design list",
+      "de": "Designliste"
+    },
+    "title": {
+      "en": "Move several designs into a folder at once",
+      "de": "Mehrere Designs auf einmal in einen Ordner verschieben"
+    },
+    "body": {
+      "en": "On the start page, after Select, the bar above the list has a new button, Move to …. Tick the designs you want to move, press it, and pick the folder (or the top level) in the same window the card menu uses. It can also make a new folder and put them straight in. Until now each design had to be moved on its own.",
+      "de": "Auf der Startseite hat die Leiste über der Liste nach „Auswählen“ einen neuen Knopf, „Verschieben nach …“. Die Designs ankreuzen, den Knopf drücken und im selben Fenster wie im Kartenmenü den Ordner (oder die oberste Ebene) wählen. Dort lässt sich auch ein neuer Ordner anlegen, in den sie gleich wandern. Bisher musste jedes Design einzeln verschoben werden."
+    },
+    "guide": {
+      "section": "designFolders"
+    }
+  },
+  {
+    "topic": {
       "en": "Fixes",
       "de": "Fehlerbehebungen",
       "ar": "إصلاحات"
