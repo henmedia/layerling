@@ -24,13 +24,6 @@ export const DEFAULT_VESA_CORNER = 5;
 export const MIN_VESA_EDGE = 2;
 /** A new plate reaches this far past the outer holes' centres: 95 x 95 mm for the 75 pattern, 120 x 120 mm for the 100 one. */
 export const VESA_DEFAULT_MARGIN = 10;
-/** The screw sizes the inspector names next to the diameter: M4 is what the standard asks for, M5 and M3 are the neighbours. */
-export const VESA_HOLE_PRESETS = [
-  { screw: "M3", hole: 3.4 },
-  { screw: "M4", hole: 4.5 },
-  { screw: "M5", hole: 5.5 },
-] as const;
-
 /** The sides of the hole's polygon in the display mesh; a multiple of 4 puts a vertex on each axis, so its middle is exact. */
 const HOLE_SEGMENTS = 48;
 /** The straight pieces that draw a quarter circle of a rounded corner in the display mesh. */
@@ -56,10 +49,6 @@ export function requestedVesaSpacing(value: unknown): 75 | 100 | undefined {
 
 export function normalizeVesaHole(value: unknown) {
   return clamp(finite(value) ? value : DEFAULT_VESA_HOLE, MIN_VESA_HOLE, MAX_VESA_HOLE);
-}
-
-export function normalizeVesaThickness(value: unknown) {
-  return clamp(finite(value) ? value : DEFAULT_VESA_THICKNESS, MIN_VESA_THICKNESS, MAX_VESA_THICKNESS);
 }
 
 /** The plate's smallest side that still holds the four holes with MIN_VESA_EDGE of plate round each. */

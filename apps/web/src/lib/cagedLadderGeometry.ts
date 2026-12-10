@@ -1,7 +1,7 @@
 import * as THREE from "three";
 import type { ManifoldToplevel } from "manifold-3d";
 import { toCreasedNormals } from "@/lib/creasedNormals";
-import { loadedManifoldRuntime, manifoldRevision, requestManifoldRuntime } from "@/lib/manifoldHandle";
+import { loadedManifoldRuntime, requestManifoldRuntime } from "@/lib/manifoldHandle";
 import { cagedLadderLayout, cagedLadderNaturalSize, type CagedLadderFields, type CagedLadderLayout } from "@/lib/cagedLadder";
 
 /**
@@ -211,11 +211,6 @@ export function cagedLadderTriangles(shape: Sized): Float32Array {
     positions[i + 2] = (positions[i + 2] - shift) * sz;
   }
   return positions;
-}
-
-/** Whether the kernel joins the ladder when it is built now (for cache keys, see manifoldRevision). */
-export function cagedLadderKernelRevision() {
-  return manifoldRevision();
 }
 
 /** The ladder as the view draws it, and the mesh the editor's other tools take (editorMeshCore). */

@@ -11915,7 +11915,7 @@ export function LayerlingEditor({
    * bent tube to change later (ungroup) and the body stays exact.
    */
   // `stillWanted`: false once the panel was closed meanwhile (Antigravity round 28); nothing is laid in then.
-  const makeCableChannel = useCallback(async (target: WorkplaneShape, path: Extract<CableChannelResult, { ok: true }>, options: CableChannelOptions, stillWanted: () => boolean = () => true) => {
+  const makeCableChannel = useCallback(async (target: WorkplaneShape, path: Extract<CableChannelResult, { ok: true }>, _options: CableChannelOptions, stillWanted: () => boolean = () => true) => {
     const tubeAsset = toolbarShapeAssets.find((asset) => asset.kind === "bentTube");
     if (!tubeAsset) throw new Error(t("cable.error.kernel"));
     // Locked meanwhile (MCP, another tab's step): the body stays as it is (Antigravity round 34).
