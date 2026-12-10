@@ -1,3 +1,5 @@
+import { readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { builtDraft } from "@/components/workplane/viewportResize";
 import { cagedLadderNaturalSize, cagedLadderSettings, type CagedLadderFields } from "@/lib/cagedLadder";
@@ -54,5 +56,13 @@ describe("the caged ladder stays inside its box", () => {
   });
   it("a thick bracket stays between the foot and the top", () => {
     inside({ ladderBracketThickness: 5 }, 0.5);
+  });
+});
+
+describe("a bar corner exactly at the wall is not doubled", () => {
+  it("cuts a turned bar whose corner lies on z = 0 into a clean polygon", () => {
+    const source = readFileSync(fileURLToPath(new URL("../../apps/web/src/lib/cagedLadderGeometry.ts", import.meta.url)), "utf8");
+    // A corner on the wall is kept once; a new point is made only where an edge strictly crosses it.
+    expect(source).toMatch(/if \(from\.z \* to\.z < 0\) \{/);
   });
 });

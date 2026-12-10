@@ -68,7 +68,7 @@ function bar(x: number, z: number, side: number, angle: number, y0: number, y1: 
   corners.forEach((from, i) => {
     const to = corners[(i + 1) % corners.length];
     if (from.z >= 0) clipped.push(from);
-    if ((from.z >= 0) !== (to.z >= 0)) {
+    if (from.z * to.z < 0) {
       const t = from.z / (from.z - to.z);
       clipped.push({ x: from.x + (to.x - from.x) * t, z: 0 });
     }
