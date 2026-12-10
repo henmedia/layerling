@@ -19428,7 +19428,10 @@ export function LayerlingEditor({
           // Discussion #2571: the ladder's box follows its settings, as in the panel, unless a size is asked for as well.
           const change = Object.fromEntries(CAGED_LADDER_KEYS.filter((key) => key in patch).map((key) => [key, patch[key]])) as CagedLadderFields;
           const fitted = cagedLadderSettingsPatch(target, change);
+          // A box size asked for is kept as asked: the wall anchor fitted for the settings' own box would not fit it.
+          const sizeAsked = "width" in patch || "depth" in patch || "size" in patch;
           Object.entries(fitted).forEach(([key, value]) => {
+            if (sizeAsked && (key === "x" || key === "z" || key === "elevation")) return;
             if (!(key in patch)) Object.assign(patch, { [key]: value });
           });
         }

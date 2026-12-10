@@ -13,7 +13,7 @@ import { footprintFollowerPatch, scaledHorizontalShapePatch, worldBoxOfShapes } 
 import { boxFrameHeightFollowerPatch } from "@/lib/boxFrame";
 import { POSITION_TYPED_LIMIT } from "@/lib/workplaneSettings";
 import { heightPatchKeepingBase, shapeIsTurned } from "@/lib/rotationPivot";
-import { MIN_SKADIS_JOINER, MIN_SKADIS_JOINER_PLATE, normalizeSkadisBoard, normalizeSkadisPart } from "@/lib/skadisGeometry";
+import { MIN_SKADIS_EDGE_JOINER_HEIGHT, MIN_SKADIS_EDGE_JOINER_WIDTH, MIN_SKADIS_JOINER, MIN_SKADIS_JOINER_PLATE, normalizeSkadisBoard, normalizeSkadisPart, skadisEdgeJoinerDepth } from "@/lib/skadisGeometry";
 import { canonicalizeShape, cleanNearZero, keepsRoundFootprint, mirroredAxisCount, mirrorSign, proportionalResizeScale, resizedImportedMeshPositions, resizedShapeSize, shapeDepth, shapeHasTaper, shapeWidth } from "@/lib/workplaneShapes";
 import { type DimensionMark, type RotationAxis, type RotationPlaneView, type RotationWheelView, type TransformHandleKind } from "@/components/workplane/TransformOverlay";
 import type { WorkplaneShape } from "@/types/layerling";
@@ -29,7 +29,9 @@ function isParametricPipeClamp(shape: WorkplaneShape) {
 
 /** Which of a body's own measures runs along `axis`, when one does; null for a slant. */
 function isParametricJoiner(shape: WorkplaneShape) {
-  return shape.kind === "skadis" && normalizeSkadisPart(shape.skadisPart) === "joiner" && !shape.importedMesh && !shape.cadBrep && !shape.groupedShapes?.length;
+  if (shape.kind !== "skadis") return false;
+  const part = normalizeSkadisPart(shape.skadisPart);
+  return (part === "joiner" || part === "edgeJoiner") && !shape.importedMesh && !shape.cadBrep && !shape.groupedShapes?.length;
 }
 
 /**
@@ -39,6 +41,9 @@ function isParametricJoiner(shape: WorkplaneShape) {
  */
 function leastOwnSizes(shape: WorkplaneShape): { width: number; height: number; depth: number } | null {
   if (!isParametricJoiner(shape)) return null;
+  if (normalizeSkadisPart(shape.skadisPart) === "edgeJoiner") {
+    return { width: MIN_SKADIS_EDGE_JOINER_WIDTH, height: MIN_SKADIS_EDGE_JOINER_HEIGHT, depth: skadisEdgeJoinerDepth(MIN_SKADIS_JOINER_PLATE, shape.skadisBoard, shape.skadisClearance) };
+  }
   return { width: MIN_SKADIS_JOINER, height: MIN_SKADIS_JOINER, depth: normalizeSkadisBoard(shape.skadisBoard) + MIN_SKADIS_JOINER_PLATE };
 }
 

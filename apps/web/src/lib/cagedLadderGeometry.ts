@@ -73,12 +73,13 @@ function hoopOutline(cage: NonNullable<CagedLadderLayout["cage"]>, hoop: number)
   const side = (grow: number) => {
     const rx = Math.max(0.01, cage.arcRadiusX + grow);
     const rz = Math.max(0.01, cage.arcRadiusZ + grow);
-    const points: Plan = [{ x: -rx, z: cage.legStart - half }];
+    const legZ = Math.max(0, cage.legStart - half);
+    const points: Plan = [{ x: -rx, z: legZ }];
     for (let i = 0; i <= steps; i += 1) {
       const angle = Math.PI - (Math.PI * i) / steps;
       points.push({ x: rx * Math.cos(angle), z: cage.arcStart + rz * Math.sin(angle) });
     }
-    points.push({ x: rx, z: cage.legStart - half });
+    points.push({ x: rx, z: legZ });
     return points;
   };
   return [...side(half), ...side(-half).reverse()];
@@ -89,10 +90,12 @@ function ladderPieces(layout: CagedLadderLayout): Piece[] {
   const s = layout.settings;
   const pieces: Piece[] = [];
   const outer = s.ladderWidth / 2;
-  const railMiddle = outer - s.ladderRail / 2;
+  // A rail wider than the ladder stays inside its width.
+  const rail = Math.min(s.ladderRail, s.ladderWidth);
+  const railMiddle = outer - rail / 2;
   const railZ = (layout.railBack + layout.railFront) / 2;
   for (const sign of [-1, 1]) {
-    pieces.push(box(sign < 0 ? -outer : outer - s.ladderRail, sign < 0 ? -outer + s.ladderRail : outer, 0, layout.height, layout.railBack, layout.railFront));
+    pieces.push(box(sign < 0 ? -outer : outer - rail, sign < 0 ? -outer + rail : outer, 0, layout.height, layout.railBack, layout.railFront));
   }
   // Each rung reaches to the rails' middles, so it is joined into them, not only touching.
   const rung = s.ladderRung / 2;
@@ -102,8 +105,9 @@ function ladderPieces(layout: CagedLadderLayout): Piece[] {
   const bracket = s.ladderBracketThickness / 2;
   for (const y of layout.brackets) {
     for (const sign of [-1, 1]) {
-      const x0 = sign < 0 ? -outer : outer - s.ladderRail;
-      pieces.push(box(x0, x0 + s.ladderRail, y - bracket, y + bracket, 0, railZ));
+      const x0 = sign < 0 ? -outer : outer - rail;
+      // Never below the foot or above the top, however thick it is.
+      pieces.push(box(x0, x0 + rail, Math.max(0, y - bracket), Math.min(layout.height, y + bracket), 0, railZ));
     }
   }
   const cage = layout.cage;
@@ -116,7 +120,7 @@ function ladderPieces(layout: CagedLadderLayout): Piece[] {
       for (const sign of [-1, 1]) {
         const a = sign * railMiddle;
         const b = sign * (cage.halfWidth + hoop);
-        pieces.push(box(Math.min(a, b), Math.max(a, b), y - hoop, y + hoop, railZ - hoop, Math.max(railZ + hoop, cage.legStart + hoop)));
+        pieces.push(box(Math.min(a, b), Math.max(a, b), y - hoop, y + hoop, Math.max(0, railZ - hoop), Math.max(railZ + hoop, cage.legStart + hoop)));
       }
     }
     const low = cage.hoops[0] - hoop;
