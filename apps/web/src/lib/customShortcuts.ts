@@ -5,6 +5,7 @@
  */
 
 import { pressedKey } from "@/lib/keyPressed";
+import { mergedLibraryId } from "@/lib/favoriteTools";
 
 export const CUSTOM_SHORTCUTS_STORAGE_KEY = "layerling.customShortcuts";
 /** Far more than anyone puts on keys; a stored value beyond it is not one of ours. */
@@ -212,8 +213,10 @@ export function normalizeCustomShortcuts(value: unknown): CustomShortcuts {
   if (!value || typeof value !== "object" || Array.isArray(value)) return result;
   refusedKeys ??= new Set([...takenKeys([]).keys(), ...LISTED_ONLY_KEYS.map((combo) => canonicalCombo(combo) ?? combo)]);
   const used = new Set<string>();
-  for (const [id, entry] of Object.entries(value as Record<string, unknown>)) {
+  for (const [storedId, entry] of Object.entries(value as Record<string, unknown>)) {
     if (Object.keys(result).length >= MAX_CUSTOM_SHORTCUTS) break;
+    const id = mergedLibraryId(storedId);
+    if (id !== storedId && Object.prototype.hasOwnProperty.call(value, id)) continue;
     if (!isBindableCommandId(id) || !entry || typeof entry !== "object") continue;
     const { combo, label } = entry as Record<string, unknown>;
     const canonical = typeof combo === "string" ? canonicalCombo(combo) : null;

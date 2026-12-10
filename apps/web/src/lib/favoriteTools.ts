@@ -30,12 +30,21 @@ export type FavoriteTools = {
 
 export const DEFAULT_FAVORITE_TOOLS: FavoriteTools = { ids: [], floating: false, columns: 0, collapsed: false };
 
+/** Library cards that were merged into another: what a stored favourite or key of the old card now means. */
+export const MERGED_LIBRARY_IDS: Record<string, string> = { vesaPlate100: "vesaPlate75" };
+
+export function mergedLibraryId(id: string) {
+  const bare = id.startsWith("shape-") ? id.slice(6) : id;
+  const merged = MERGED_LIBRARY_IDS[bare];
+  return merged ? (id.startsWith("shape-") ? `shape-${merged}` : merged) : id;
+}
+
 export function normalizeFavoriteIds(value: unknown): string[] {
   if (!Array.isArray(value)) return [];
   const ids: string[] = [];
   for (const entry of value) {
     if (typeof entry !== "string") continue;
-    const id = entry.trim();
+    const id = mergedLibraryId(entry.trim());
     if (id.length === 0 || id.length > 120 || ids.includes(id)) continue;
     ids.push(id);
     if (ids.length >= MAX_FAVORITES) break;

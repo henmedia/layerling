@@ -6,6 +6,7 @@
 import { SHAPE_KEYWORDS } from "@/lib/commandKeywords";
 import { searchCommands } from "@/lib/commandSearch";
 import type { MessageKey } from "@/lib/messages.en";
+import { mergedLibraryId } from "@/lib/favoriteTools";
 
 export type ShapeLibrarySectionId =
   | "basic"
@@ -123,7 +124,7 @@ export function rememberRecentShape(recent: readonly string[], id: string, limit
 export function readRecentShapes(): string[] {
   try {
     const stored = JSON.parse(window.localStorage.getItem(RECENT_SHAPES_STORAGE_KEY) ?? "[]") as unknown;
-    return Array.isArray(stored) ? stored.filter((id): id is string => typeof id === "string").slice(0, RECENT_SHAPE_LIMIT) : [];
+    return Array.isArray(stored) ? [...new Set(stored.filter((id): id is string => typeof id === "string").map(mergedLibraryId))].slice(0, RECENT_SHAPE_LIMIT) : [];
   } catch {
     return [];
   }

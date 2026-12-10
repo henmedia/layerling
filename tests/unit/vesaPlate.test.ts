@@ -228,7 +228,7 @@ describe("VESA plate: findings of the audit", () => {
     expect(requestedVesaSpacing(100)).toBe(100);
     for (const bad of [80, 0, "100", null, 99.9]) expect(() => requestedVesaSpacing(bad)).toThrow(/75 or 100/);
     // The 100 card starts the 100 plate, with its own name and size: what create_shape now picks for vesaSpacing 100.
-    expect(makeShapeFromAsset(card("vesaPlate100"), undefined, { vesaHole: 5.5, vesaCorner: 8 })).toMatchObject({ vesaSpacing: 100, width: 120, depth: 120, vesaHole: 5.5, vesaCorner: 8, name: "VESA plate 100 x 100" });
+    expect(makeShapeFromAsset(card("vesaPlate100"), undefined, { vesaHole: 5.5, vesaCorner: 8 })).toMatchObject({ vesaSpacing: 100, width: 120, depth: 120, vesaHole: 5.5, vesaCorner: 8, name: "VESA plate" });
   });
 
   it("does not carry the size of one card to the other with 'Save as default'", () => {
@@ -293,5 +293,30 @@ describe("VESA plate: the card a plate is held to", () => {
     expect(hundred).toMatchObject({ width: 120, depth: 120, vesaSpacing: 100 });
     // A 100 plate made a little thicker saves the thickness only, compared with its own card.
     expect(shapeDefaultsFromShape({ ...hundred, height: 7 } as WorkplaneShape)).toEqual({ height: 7 });
+  });
+});
+describe("VESA plate: the two cards of 1.198.0 became one", () => {
+  it("keeps the generated names of plates made from them, in their language", async () => {
+    const { displayShapeName, hasOwnShapeName } = await import("@/lib/shapeCatalog");
+    for (const name of ["VESA plate 75 x 75", "VESA plate 100 x 100"]) {
+      expect(hasOwnShapeName({ kind: "vesaPlate", name } as WorkplaneShape)).toBe(false);
+      expect(displayShapeName({ kind: "vesaPlate", name } as WorkplaneShape)).toBe(name.replace(" x ", " × "));
+    }
+    expect(hasOwnShapeName({ kind: "vesaPlate", name: vesaPlate100Asset.name } as WorkplaneShape)).toBe(false);
+    expect(hasOwnShapeName({ kind: "vesaPlate", name: "Monitor arm" } as WorkplaneShape)).toBe(true);
+  });
+
+  it("reads a favourite, a key of your own and a recently used entry of the old 100 card as the one card", async () => {
+    const { normalizeFavoriteIds } = await import("@/lib/favoriteTools");
+    const { normalizeCustomShortcuts } = await import("@/lib/customShortcuts");
+    expect(normalizeFavoriteIds(["shape-vesaPlate100", "shape-box"])).toEqual(["shape-vesaPlate75", "shape-box"]);
+    expect(normalizeFavoriteIds(["shape-vesaPlate75", "shape-vesaPlate100"])).toEqual(["shape-vesaPlate75"]);
+    const kept = normalizeCustomShortcuts({ "shape-vesaPlate100": { combo: "Ctrl+Alt+K", label: "VESA" } });
+    expect(Object.keys(kept)).toEqual(["shape-vesaPlate75"]);
+    const both = normalizeCustomShortcuts({ "shape-vesaPlate75": { combo: "Ctrl+Alt+K", label: "VESA" }, "shape-vesaPlate100": { combo: "Ctrl+Alt+L", label: "VESA 100" } });
+    expect(Object.keys(both)).toEqual(["shape-vesaPlate75"]);
+    const { mergedLibraryId } = await import("@/lib/favoriteTools");
+    expect(mergedLibraryId("vesaPlate100")).toBe("vesaPlate75");
+    expect(mergedLibraryId("box")).toBe("box");
   });
 });

@@ -579,7 +579,7 @@ export const washerAsset: ToolbarShapeAsset = {
  */
 export const vesaPlate100Asset: ToolbarShapeAsset = {
   id: "vesaPlate100",
-  name: "VESA plate 100 x 100",
+  name: "VESA plate",
   src: "assets/editor/shape-icons-gray/vesaPlate.png",
   menuIcon: "assets/editor/shape-icons-gray/vesaPlate.png",
   kind: "vesaPlate",
@@ -2230,6 +2230,9 @@ const GENERATED_NAME_KEYS: Record<string, MessageKey> = {
   "QR code": "shape.qrCode",
   "QR plate": "shape.qrPlate",
   "Tool insert": "shape.toolInsert",
+  // The two VESA cards of 1.198.0 became one; plates made from them keep their generated names.
+  "VESA plate 75 x 75": "shape.vesaPlate75",
+  "VESA plate 100 x 100": "shape.vesaPlate100",
   "Insert tray": "toolInsert.part.tray",
   "Insert pockets": "toolInsert.part.pockets",
   "Grip recess": "toolInsert.part.grip",
