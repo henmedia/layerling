@@ -627,20 +627,35 @@ function startWidthAxis(options: CableChannelOptions, tangent0: Vec3, firstTurn:
 }
 
 /**
- * The thinnest wall round an angular cross-section at one station: points along its real outline, each as far from the
- * hull as the grid tells. The round one is measured by rays instead (wallAcross).
+ * The thinnest wall round an angular cross-section at one station: rays square to the way, in its plane, out from points
+ * along its real outline (each side's own normal, and the diagonal at each corner), as far as the hull. The round one is
+ * measured by rays from its centre instead (wallAcross). Never along the way itself: the first stations lie near the
+ * opening, and the distance to the face the channel comes out of is no wall.
  */
 function wallRoundOutline(grid: CableGrid, centre: Vec3, u: Vec3, v: Vec3, profile: CableProfile) {
   const a = profile.width / 2, b = profile.size / 2;
   const corners: Array<[number, number]> = [[a, b], [-a, b], [-a, -b], [a, -b]];
+  const normals: Array<[number, number]> = [[0, 1], [-1, 0], [0, -1], [1, 0]];
+  const planar = (coefficients: [number, number]): Vec3 => unit(add(mul(u, coefficients[0]), mul(v, coefficients[1])));
+  const step = grid.step * 0.5, reach = 25;
+  const rayWall = (from: Vec3, direction: Vec3) => {
+    let travelled = 0;
+    while (travelled < reach && insideAt(grid, add(from, mul(direction, travelled + step)))) travelled += step;
+    return travelled + step / 2;
+  };
   let wall = Infinity;
   for (let side = 0; side < 4; side += 1) {
     const [a0, b0] = corners[side], [a1, b1] = corners[(side + 1) % 4];
+    const outward = planar(normals[side]);
     const pieces = Math.max(2, Math.ceil(Math.hypot(a1 - a0, b1 - b0) / grid.step));
     for (let q = 0; q < pieces; q += 1) {
       const s = q / pieces;
       const point = add(centre, add(mul(u, a0 + (a1 - a0) * s), mul(v, b0 + (b1 - b0) * s)));
-      wall = Math.min(wall, sampleDistance(grid, point));
+      wall = Math.min(wall, rayWall(point, outward));
+      if (q === 0) {
+        const before = normals[(side + 3) % 4];
+        wall = Math.min(wall, rayWall(point, planar([normals[side][0] + before[0], normals[side][1] + before[1]])));
+      }
     }
   }
   return wall;
@@ -691,14 +706,24 @@ function buildChain(grid: CableGrid, entry: CableEnd, exit: CableEnd, options: C
   // openings the grid's cubes blur the surface, so the first and last bit are left to the lead's own check.
   const margin = outside + 1.5 * grid.step + 1;
   const total = stations[stations.length - 1].distance;
+  const wallAt = (index: number) => {
+    const station = stations[index];
+    const tangent = unit(add(add(mul(tangent0, station.tangent[0]), mul(yAxis, station.tangent[1])), mul(zAxis, station.tangent[2])));
+    return profile.profile === "round"
+      ? wallAcross(grid, centreLine[index], tangent, radius)
+      : wallRoundOutline(grid, centreLine[index], unit(turnToWorld(station.u as Vec3)), unit(turnToWorld(station.v as Vec3)), profile);
+  };
   stations.forEach((station, index) => {
     if (index > 0) length += len(sub(centreLine[index], centreLine[index - 1]));
     if (station.distance < margin || station.distance > total - margin) return;
-    const tangent = unit(add(add(mul(tangent0, station.tangent[0]), mul(yAxis, station.tangent[1])), mul(zAxis, station.tangent[2])));
-    minWall = Math.min(minWall, profile.profile === "round"
-      ? wallAcross(grid, centreLine[index], tangent, radius)
-      : wallRoundOutline(grid, centreLine[index], unit(turnToWorld(station.u as Vec3)), unit(turnToWorld(station.v as Vec3)), profile));
+    minWall = Math.min(minWall, wallAt(index));
   });
+  // A channel so short that every station lies in the margin (a thin plate) is measured where it is half way.
+  if (!Number.isFinite(minWall) && stations.length > 0) {
+    let middle = 0;
+    stations.forEach((station, index) => { if (Math.abs(station.distance - total / 2) < Math.abs(stations[middle].distance - total / 2)) middle = index; });
+    minWall = wallAt(middle);
+  }
   const minBend = bends.length ? Math.min(...bends.map((bend) => bend.radius)) : Infinity;
   return {
     ok: true,

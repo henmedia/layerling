@@ -310,3 +310,25 @@ describe("an exit at the entry's height (Discussion #2525)", () => {
     expect(level.point[1]).toBeCloseTo(40, 6);
   });
 });
+
+describe("the wall round an angular channel (Antigravity, round 1 of #2574)", () => {
+  it("is measured square to the way, so the opening's own face is no wall in a big block", () => {
+    const block = boxTriangles(0, 0, 0, 100, 100, 100);
+    for (const shape of ["round", "square", "slot"] as const) {
+      const result = findCableChannel(block, { point: [-50, 50, 0], normal: [-1, 0, 0] }, { point: [50, 50, 0], normal: [1, 0, 0] }, { diameter: 4, width: 12, shape, minWall: 5 });
+      expect(result.ok, shape).toBe(true);
+      if (!result.ok) continue;
+      expect(result.thin, shape).toBe(false);
+      expect(result.minWall, shape).toBeGreaterThan(20);
+    }
+  }, 60_000);
+
+  it("is measured half way when the channel is so short that every station lies in the margin", () => {
+    const plate = boxTriangles(0, 0, 0, 5, 10, 120);
+    const result = findCableChannel(plate, { point: [-2.5, 5, 0], normal: [-1, 0, 0] }, { point: [2.5, 5, 0], normal: [1, 0, 0] }, { diameter: 1, width: 20, shape: "slot", upright: true, minWall: 1.5 });
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    // A slot 20 mm high through a plate 10 mm high pokes out: that is a thin wall, not "no wall measured".
+    expect(result.thin).toBe(true);
+  });
+});
