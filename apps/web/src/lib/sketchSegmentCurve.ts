@@ -81,7 +81,6 @@ export function curveSketchSegment(profile: SketchProfile, segmentId: string, bu
   to.handleIn = { x: to.x - (sign * dx) / 3 + normal.x * push, z: to.z - (sign * dz) / 3 + normal.z * push };
   // A smooth point keeps its two handles in one line; two curves bowing out at it no longer do, so it becomes a
   // split corner instead of pulling the other curve round when one handle is dragged.
-  const splitIds = new Set<string>();
   for (const point of [from, to]) {
     if (point.mode !== "smooth" || !point.handleIn || !point.handleOut) continue;
     const inX = point.handleIn.x - point.x;
@@ -89,12 +88,10 @@ export function curveSketchSegment(profile: SketchProfile, segmentId: string, bu
     const outX = point.handleOut.x - point.x;
     const outZ = point.handleOut.z - point.z;
     const inLine = Math.abs(inX * outZ - inZ * outX) <= 1e-6 * Math.max(1, Math.hypot(inX, inZ) * Math.hypot(outX, outZ)) && inX * outX + inZ * outZ <= 0;
-    if (!inLine) {
-      point.mode = "split";
-      splitIds.add(point.id);
-    }
+    if (!inLine) point.mode = "split";
   }
-  withoutSmoothSidesAt(next, splitIds);
+  // The two handles just laid belong to this curve whatever the points were before.
+  withoutSmoothSidesAt(next, new Set([from.id, to.id]));
   return next;
 }
 

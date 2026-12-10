@@ -208,4 +208,15 @@ describe("flipping the bow of a curved side (Discussion #2566)", () => {
     expect(curved.segments.find((s) => s.id === "s0")!.kind).toBe("bezier");
     expect(withSmoothSketchHandles(curved).points.find((p) => p.id === "b")!.handleOut).toEqual(b.handleOut);
   });
+
+  it("curving next to a Smooth Curve also keeps the handle when the point stays in line (Antigravity round 3)", () => {
+    const profile: SketchProfile = {
+      points: [{ id: "a", x: -10, z: 30 }, { id: "b", x: 0, z: 0 }, { id: "c", x: 30, z: 0 }],
+      segments: [{ id: "s0", kind: "smooth", startId: "a", endId: "b" }, { id: "s1", kind: "line", startId: "b", endId: "c" }],
+    };
+    const curved = curveSketchSegment(withSmoothSketchHandles(profile), "s1")!;
+    expect(curved.segments.find((s) => s.id === "s0")!.kind).toBe("bezier");
+    const b = curved.points.find((p) => p.id === "b")!;
+    expect(withSmoothSketchHandles(curved).points.find((p) => p.id === "b")!.handleOut).toEqual(b.handleOut);
+  });
 });
