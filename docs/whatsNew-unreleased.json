@@ -25,5 +25,15 @@
       "de": "Im Fenster zum Teilen und Strecken stand die Meldung, warum etwas nicht geht, ganz unten und war erst nach dem Herunterrollen zu sehen. Ein Klick auf „Strecken“ schien dann nichts zu tun. Die Meldung steht jetzt direkt über den Knöpfen und bleibt dort sichtbar.",
       "en": "In the Split and Stretch panel the message why something cannot be done stood at the very bottom and only showed after scrolling down. A click on Stretch then seemed to do nothing. The message now stands right above the buttons and stays in view there."
     }
+  },
+  {
+    "title": {
+      "de": "Kabelkanal: runder, eckiger oder flacher Querschnitt, Ausgang auf Eingangshöhe",
+      "en": "Cable channel: round, square or flat slot, exit at the entry's height"
+    },
+    "body": {
+      "de": "Der Kabelkanal hat jetzt eine Wahl für den Querschnitt: Rund, Quadrat oder ein flacher Schlitz mit eigener Dicke und Breite, etwa für Flachbandkabel, Gurte, Kordeln oder ein Medaillenband. Der Schlitz liegt am Eingang flach, „Schlitz hochkant stellen“ dreht ihn auf die Kante. Mit „Ausgang auf Eingangshöhe“ wird der Ausgang an seiner Fläche auf die Höhe des Eingangs gerückt, so kommt ein Kanal durch eine Wand waagerecht heraus. Eckige Querschnitte passen auch durch dünne Teile. Dafür hat das gebogene Rohr ein Rechteckprofil bekommen, als exakter CAD-Körper.",
+      "en": "The cable channel now lets you choose its cross-section: Round, Square or a flat Slot with its own thickness and width, for a ribbon cable, a strap, a cord or a medal ribbon. The slot lies flat at the entry, and \"Stand the slot upright\" turns it on its edge. With \"Exit at the entry's height\" the exit is moved up or down its face to the entry's height, so a channel through a wall comes out level. Angular cross-sections also fit through thin parts. For this the bent tube has a rectangle profile, as an exact CAD body."
+    }
   }
 ]
