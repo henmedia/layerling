@@ -7065,6 +7065,19 @@ export function WorkplaneViewport({
           if (value !== 0) onUpdateShape(id, { ...rotatedGeometryShapePatch(shape, delta, centre), bakeTransform: true });
           return;
         }
+        if (!pivot && shape && turned.length === 1) {
+          // A typed angle turns about the same axis as a drag of the arrow (the frame's own axis, #2579): the
+          // Euler field alone turns about the world axis, which differs for a body already turned about another one.
+          const frame = selectionFrameForShapes(shapesRef.current, selectedIdsRef.current, placementWorkplaneRef.current);
+          if (frame) {
+            const change = value - rotationValueForAxis(shape, edit.axis);
+            if (change !== 0) {
+              const delta = new THREE.Quaternion().setFromAxisAngle(rotationAxisVectorForFrame(edit.handleKey, frame), THREE.MathUtils.degToRad(change));
+              onUpdateShape(id, { ...rotationPatchFromQuaternion(delta.multiply(quaternionForShape(shape))), bakeTransform: true });
+            }
+            return;
+          }
+        }
         if (!pivot || !shape) {
           onUpdateShape(id, { ...rotationPatch, bakeTransform: true });
           return;
