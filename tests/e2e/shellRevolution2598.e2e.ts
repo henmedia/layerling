@@ -68,4 +68,26 @@ describe("hollowing a closed body of revolution (#2598)", () => {
     expect(kernel.isValid(result)).toBe(true);
     expect(kernel.getVolume(result)).toBeCloseTo((4 / 3) * Math.PI * (1000 - 512), 0);
   }, 60000);
+  // Antigravity round 1: the volume of the turned section alone took a cylinder lying on its side for a body of revolution.
+  it("leaves a cylinder lying on its side to the kernel", () => {
+    const along = kernel.makeCylinder(10, 20);
+    const side = kernel.transform(along, [0, 0, 1, 0, 0, 1, 0, 0, -1, 0, 0, 0]);
+    kernel.release(along);
+    const box = kernel.getBoundingBox(side, false);
+    const centred = kernel.translate(side, -(box.xmin + box.xmax) / 2, -(box.ymin + box.ymax) / 2, -(box.zmin + box.zmax) / 2);
+    const wall = 1;
+    const result = shellSolid(kernel, centred, wall, []);
+    expect(kernel.subShapeCount(result, "shell")).toBe(2);
+    const bounds = kernel.getBoundingBox(result, false);
+    expect(bounds.ymax - bounds.ymin).toBeCloseTo(box.ymax - box.ymin, 3);
+    expect(kernel.getVolume(result)).toBeCloseTo(kernel.getVolume(centred) - Math.PI * 81 * 18, 0);
+  }, 60000);
+
+  it("hollows both rooms of two balls joined by a thin waist", () => {
+    const top = kernel.translate(kernel.makeSphere(10), 0, 19.2, 0);
+    const both = kernel.fuse(kernel.makeSphere(10), top);
+    const result = shellSolid(kernel, both, 3, []);
+    expect(kernel.isValid(result)).toBe(true);
+    expect(kernel.subShapeCount(result, "shell")).toBe(3);
+  }, 60000);
 });

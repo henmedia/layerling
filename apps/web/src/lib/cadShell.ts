@@ -401,30 +401,42 @@ function shellByRevolution(cad: OcctKernel, solid: ShapeHandle, thickness: numbe
     const outline = keep(cad.makeWire(edges));
     const whole = keep(cad.makeFace(outline));
     const slab = Math.max(width, height) * 4;
-    const rightHalf = keep(cad.translate(cad.makeBox(slab, slab, slab), cx, box.ymin - slab / 2 + height / 2, cz - slab / 2));
+    const rightHalf = keep(cad.translate(keep(cad.makeBox(slab, slab, slab)), cx, box.ymin - slab / 2 + height / 2, cz - slab / 2));
     const half = (face: ShapeHandle) => keep(cad.common(face, rightHalf));
     const axis = { point: { x: cx, y: 0, z: cz }, direction: { x: 0, y: 1, z: 0 } };
     // Only a body that is the same all round is turned: its section turned once round has its volume.
     const volume = cad.getVolume(solid);
     const again = keep(cad.revolve(half(whole), axis, 2 * Math.PI));
-    if (!(Math.abs(cad.getVolume(again) - volume) <= Math.max(1e-6, volume * 1e-4))) return null;
+    const near = (a: number) => Math.abs(a - volume) <= Math.max(1e-6, volume * 1e-4);
+    if (!near(cad.getVolume(again))) return null;
+    // The same volume is no proof: a body that merely trades a boss for a pocket, or lies on its side, matches it. Its
+    // overlap with the turned section must be all of it.
+    if (!near(cad.getVolume(keep(cad.common(solid, again))))) return null;
     // The section's own curves first; where the kernel's 2D offset gives up on them (an ellipse bending tighter than
     // the wall is thick), the section as a fine run of straight pieces.
     let inner = movedOutlineFaces(cad, outline, -thickness, joinTypes, keep);
     if (!inner) {
-      const sampled = polygonWire(cad, outline, Math.min(0.05, Math.max(1e-3, thickness * 0.02)), keep);
-      inner = sampled ? movedOutlineFaces(cad, sampled, -thickness, [JoinType.Intersection], keep) : null;
+      // Fine enough for the wall, and no finer than the body needs: every straight piece is a cone to cut.
+      const deflection = Math.max(1e-3, Math.min(thickness * 0.1, Math.max(thickness * 0.02, Math.max(width, height) * 2e-4)));
+      const sampled = polygonWire(cad, outline, deflection, keep);
+      // A section the sampling cannot follow (several loops) is no verdict on the wall.
+      if (!sampled) return null;
+      inner = movedOutlineFaces(cad, sampled, -thickness, [JoinType.Intersection], keep);
+      if (!inner) throw new Error(TOO_THICK_MESSAGE);
     }
-    if (!inner) throw new Error(TOO_THICK_MESSAGE);
+    // One cavity for each room the offset section leaves (a waist thinner than two walls parts it).
+    let cavities: ShapeHandle | null = null;
     for (const face of inner) {
       const innerHalf = half(face);
       if (!(cad.getSurfaceArea(innerHalf) > 1e-9)) continue;
       const cavity = keep(cad.revolve(innerHalf, axis, 2 * Math.PI));
-      const result = cad.cut(solid, cavity);
-      const volumeAfter = shapeIsValid(cad, result) && isClosedSolid(cad, result) ? cad.getVolume(result) : 0;
-      if (volumeAfter > 0 && volumeAfter < volume * (1 - 1e-6)) return result;
-      cad.release(result);
+      cavities = cavities === null ? cavity : keep(cad.fuse(cavities, cavity));
     }
+    if (cavities === null) return null;
+    const result = cad.cut(solid, cavities);
+    const volumeAfter = shapeIsValid(cad, result) && isClosedSolid(cad, result) ? cad.getVolume(result) : 0;
+    if (volumeAfter > 0 && volumeAfter < volume * (1 - 1e-6)) return result;
+    cad.release(result);
     return null;
   } catch (error) {
     if (mustSurface(error)) throw error;
@@ -502,7 +514,7 @@ function polygonWire(cad: OcctKernel, wire: ShapeHandle, deflection: number, kee
   }
   if (!near(ring[0], ring[ring.length - 1])) return null;
   ring.pop();
-  const points = ring.filter((point, index) => index === 0 || Math.hypot(point.x - ring[index - 1].x, point.z - ring[index - 1].z) > 1e-6);
+  const points = ring.filter((point, index) => index === 0 || Math.hypot(point.x - ring[index - 1].x, point.y - ring[index - 1].y, point.z - ring[index - 1].z) > 1e-6);
   if (points.length < 3) return null;
   return keep(cad.makeWire(points.map((point, index) => keep(cad.makeLineEdge(point, points[(index + 1) % points.length])))));
 }
