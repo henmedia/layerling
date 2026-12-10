@@ -3,6 +3,7 @@
 import { useCallback, useRef, useState } from "react";
 import { X } from "lucide-react";
 import { t } from "@/lib/i18n";
+import { GuideHelpLink } from "@/components/GuideHelpLink";
 import { useModalDialog } from "@/lib/useModalDialog";
 import { useMovablePanel } from "@/lib/useMovablePanel";
 import { currentLengthUnitLabel, formatLengthMm } from "@/lib/measurementUnits";
@@ -57,6 +58,7 @@ function HeightColoursDialog({ question, onAnswer }: { question: HeightColourQue
       >
         <header className="movable" title={t("panel.moveHint")} {...movable.handleProps}>
           <strong id="height-colours-title">{t("heightColours.title")}</strong>
+          <GuideHelpLink chapter="files" section="importing" />
           <button type="button" aria-label={t("heightColours.keep")} onClick={() => onAnswer(false)}>
             <X size={18} />
           </button>
