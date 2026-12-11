@@ -1,7 +1,7 @@
 import { pathToFileURL } from "node:url";
 import path from "node:path";
 import { beforeAll, describe, expect, it } from "vitest";
-import { stretchShapeByPlane } from "@/lib/editorBooleans";
+import { buildGroupedShapeFromSelection, stretchShapeByPlane } from "@/lib/editorBooleans";
 import { meshForShape, setManifoldAssetBase } from "@/lib/editorMeshCore";
 import type { WorkplaneShape } from "@/types/layerling";
 
@@ -41,4 +41,26 @@ describe("stretch leaves next to no slivers at its seams", () => {
       expect(slivers(stretched)).toBeLessThanOrEqual(slivers(before) + 16);
     });
   }
+});
+
+// Discussion #2568: a hole of loose pieces (the dimples of a lid) with the plane through the gap between them cuts no
+// material; the pieces beyond just move on instead of the stretch being refused for an "empty half".
+describe("stretch through a gap between loose pieces", () => {
+  beforeAll(() => {
+    setManifoldAssetBase(pathToFileURL(path.resolve("node_modules/manifold-3d") + path.sep).href);
+  });
+
+  it("moves the far piece along and leaves the gap wider", async () => {
+    const built = await buildGroupedShapeFromSelection([
+      { ...shape("box"), id: "left", x: -20, size: 10, width: 10, depth: 10, height: 10 },
+      { ...shape("box"), id: "right", x: 20, size: 10, width: 10, depth: 10, height: 10 },
+    ], 400_000);
+    const loose = built.group;
+    if (!loose) throw new Error("no group");
+    const result = await stretchShapeByPlane(loose, { axis: "x", normal: [1, 0, 0], position: 0 }, 10);
+    expect("error" in result ? result.error : null).toBeNull();
+    const [stretched] = result.parts!;
+    const xs = meshForShape(stretched).vertices.map(([x]) => x);
+    expect(Math.max(...xs) - Math.min(...xs)).toBeCloseTo(60, 1);
+  });
 });

@@ -1244,10 +1244,11 @@ export async function stretchShapeByPlane(
       joined = keep(runtime.Manifold.union(pieces));
     } else if (length > 0) {
       // A plain stretch, also for a hole or a part with no pattern when a pattern was asked for.
+      // A plane through a gap between loose pieces (the dimples of a lid's hole, one on either side) cuts no material: both
+      // halves are there, so the pieces beyond it just move on and the gap grows, with nothing to draw out (Discussion #2568).
       const filler = drawnOut(plane.position, plane.position - STRETCH_OVERLAP, length + 2 * STRETCH_OVERLAP);
-      if (!filler) return { parts: null, error: t("split.error.emptyHalf") };
       const moved = keep(positive.translate([unit[0] * length, unit[1] * length, unit[2] * length]));
-      joined = keep(runtime.Manifold.union([negative, filler, moved]));
+      joined = keep(runtime.Manifold.union(filler ? [negative, filler, moved] : [negative, moved]));
     } else {
       // Shorter: what lies beyond the slice comes back onto the plane, joined by a hair-thin piece of its own cut face.
       const cut = -length;

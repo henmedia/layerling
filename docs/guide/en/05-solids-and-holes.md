@@ -171,6 +171,6 @@ An imported mesh needs a closed surface to be split, grouped or cut. If it has o
 
 ## Separating parts
 
-If a shape consists of several separate pieces, such as text made of single letters, {{ui:inspector.separateParts}} splits it into independent shapes. The entry is also in the menu you get with a right click on the shape.
+If a shape consists of several separate pieces, such as text made of single letters, {{ui:inspector.separateParts}} splits it into independent shapes. The entry is also in the menu you get with a right click on the shape. It works for a hole too: a hole of several loose pieces, such as the dimples of a lid, comes apart into one hole for each piece.
 
 > **Tip:** Always build holes a little longer than the part they are to pass through. If the hole ends exactly flush with the face, a wafer-thin skin sometimes remains. One millimetre of overshoot makes sure.

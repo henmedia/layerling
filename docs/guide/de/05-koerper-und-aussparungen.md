@@ -171,6 +171,6 @@ Ein importiertes Netz braucht eine geschlossene Oberfläche, damit es sich teile
 
 ## Teile trennen
 
-Besteht eine Form aus mehreren voneinander getrennten Stücken, etwa ein Text aus einzelnen Buchstaben, kannst du sie mit {{ui:inspector.separateParts}} in eigenständige Formen zerlegen. Den Eintrag gibt es auch im Menü, das sich mit einem Rechtsklick auf die Form öffnet.
+Besteht eine Form aus mehreren voneinander getrennten Stücken, etwa ein Text aus einzelnen Buchstaben, kannst du sie mit {{ui:inspector.separateParts}} in eigenständige Formen zerlegen. Den Eintrag gibt es auch im Menü, das sich mit einem Rechtsklick auf die Form öffnet. Er gilt auch für eine Aussparung: Besteht sie aus mehreren losen Stücken, etwa die Rastnoppen-Mulden eines Deckels, zerfällt sie in eine eigene Aussparung je Stück.
 
 > **Tipp:** Baue Löcher immer etwas länger als das Teil, das sie durchdringen sollen. Schließt die Aussparung genau mit der Fläche ab, bleibt manchmal eine hauchdünne Haut stehen. Ein Millimeter Überstand schafft Sicherheit.

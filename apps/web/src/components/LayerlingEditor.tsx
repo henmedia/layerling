@@ -3008,7 +3008,8 @@ function partsApartFromCavities(mesh: MeshData) {
 }
 
 function separablePartCount(shape: WorkplaneShape) {
-  if (bodyLocked(shape) || shape.hole) return 0;
+  // A hole with loose pieces (the dimples of a lid, one hole of six small ones) comes apart like a body (Discussion #2568).
+  if (bodyLocked(shape)) return 0;
   // A vase is one body (moulded legs belong to it): counting the parts of its hundreds of thousands of triangles after
   // every change of a setting held the editor up for a third of a second.
   if (shape.kind === "vase" && !shape.importedMesh) return 1;
@@ -3038,7 +3039,7 @@ function separablePartCount(shape: WorkplaneShape) {
 }
 
 function separateShapeParts(shape: WorkplaneShape) {
-  if (bodyLocked(shape) || shape.hole) return [];
+  if (bodyLocked(shape)) return [];
   if (shape.groupedShapes?.length && !shape.importedMesh) {
     const restored = restoreGroupedChildren(shape);
     return restored.length > 1 ? restored : [];
