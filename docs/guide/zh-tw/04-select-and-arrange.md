@@ -188,7 +188,7 @@ AI 可以透過 MCP 橋接使用 `layerling_perforate_face` 完成同樣的事�
 
 1. 在視窗中選擇 {{ui:threadInsert.size}}：M2 至 M8、較短的 M3、M4 和 M5，或 1/4-20。選 {{ui:threadInsert.custom}} 時，輸入孔徑和嵌件長度；孔周圍必須保留的壁厚由孔徑決定。視窗會顯示孔的直徑和深度以及這個壁厚。
 2. 點擊零件上的位置。平面可以，圓柱或圓管的外側壁也可以；其他曲面會被拒絕並給出提示。圓環顯示孔：當零件在孔旁的壁厚和孔後的深度都滿足嵌件的需要時為綠色，其中任何一項不足時為紅色。紅色會說明是哪一項、差多少，以及孔周圍的零件需要多寬。
-3. 在零件上拖曳即可移動圓環，也可以在 {{ui:threadInsert.position}} 下輸入到平面左邊緣和下邊緣的距離。{{ui:threadInsert.center}} 會把它放到面的中心，紫色標記顯示該中心。每次移動都會重新測量。
+3. 在零件上拖曳即可移動圓環，也可以在 {{ui:threadInsert.position}} 下輸入到平面左邊緣和下邊緣的距離。{{ui:threadInsert.center}} 會把它放到面的中心，紫色標記顯示該中心。每次移動都會重新測量。 {{ui:threadInsert.corner}} 選擇距離從哪個角算起，{{ui:threadInsert.allCorners}} 會依這些距離在四個角各做一個。{{ui:magnetPocket.title}} 視窗也有這兩項；四個都做時，與該面相接的零件不會得到凹槽。
 4. {{ui:threadInsert.repick}} 可選擇另一個位置，[[Esc]] 關閉工具。只有 {{ui:threadInsert.apply}} 才會製作孔，而且只在圓環為綠色的位置。之後工具仍在零件上保持開啟，下一次點擊就開始下一個孔；{{ui:threadInsert.done}} 關閉工具。如果開啟時沒有選取任何東西，工具會等你點擊零件。
 
 這個孔是與實體群組的一般孔形狀，就像孔陣列的孔一樣，CAD 核心會把它切成真正的圓柱，所以孔壁是精確的。{{ui:editor.tool.ungroup}} 會再次釋放這個孔。孔的深度等於嵌件的長度，並略微伸出面外，以便乾淨地開口。AI 可以透過 MCP 橋接使用 `layerling_thread_insert` 完成同樣的事（參見 [AI 與 MCP](chapter:ai-with-mcp) 一章）。

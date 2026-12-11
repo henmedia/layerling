@@ -19,6 +19,8 @@ import {
 import type { ThreadInsertResult } from "@/lib/threadInsert";
 import type { ThreadInsertFace } from "@/lib/threadInsertGeometry";
 import { useLanguage } from "@/lib/useLanguage";
+import { SpotCornerFields } from "@/components/workplane/SpotCornerFields";
+import type { SpotCorner } from "@/lib/threadInsertGeometry";
 
 type Coordinates = { x: number; y: number };
 
@@ -46,10 +48,15 @@ export function MagnetPocketPanel({
   busy,
   made,
   coordinates,
+  corner,
+  allCorners,
+  cornersProblem,
   centerAvailable,
   onSpec,
   onBoth,
   onCoordinates,
+  onCorner,
+  onAllCorners,
   onCenter,
   onRepick,
   onApply,
@@ -69,10 +76,16 @@ export function MagnetPocketPanel({
   /** How many pockets were made since the tool opened: it stays open for the next spot. */
   made: number;
   coordinates: Coordinates | null;
+  /** The corner of the face the spot is measured from, and one spot in each of the four corners. */
+  corner: SpotCorner;
+  allCorners: boolean;
+  cornersProblem: "blocked" | "close" | null;
   centerAvailable: boolean;
   onSpec: (spec: MagnetPocketSpec) => void;
   onBoth: (both: boolean) => void;
   onCoordinates: (x: number, y: number) => void;
+  onCorner: (corner: SpotCorner) => void;
+  onAllCorners: (on: boolean) => void;
   onCenter: () => void;
   onRepick: () => void;
   onApply: () => void;
@@ -124,7 +137,7 @@ export function MagnetPocketPanel({
       ) : null}
     </>
   ) : null;
-  const partnerLine = !both || !ready
+  const partnerLine = !both || !ready || allCorners
     ? null
     : partner.state === "looking"
       ? t("magnetPocket.partner.looking")
@@ -135,7 +148,7 @@ export function MagnetPocketPanel({
           : partnerResult?.allowed
             ? t("magnetPocket.partner.found", { name: partner.name })
             : t("magnetPocket.partner.blocked", { name: partner.name });
-  const allowed = Boolean(ready && result?.allowed);
+  const allowed = Boolean(ready && result?.allowed && !(allCorners && cornersProblem));
   const sizeId = magnetSizeId(spec);
 
   return (
@@ -221,6 +234,7 @@ export function MagnetPocketPanel({
               <span>{t("threadInsert.positionHint")}</span>
             </div>
           ) : null}
+          {coordinates ? <SpotCornerFields corner={corner} allCorners={allCorners} problem={cornersProblem} busy={busy} onCorner={onCorner} onAllCorners={onAllCorners} /> : null}
           <div className="edge-modifier-field shell-openings">
             <div className="shell-opening-options">
               <button type="button" disabled={!centerAvailable || busy} onClick={onCenter}>{t("threadInsert.center")}</button>

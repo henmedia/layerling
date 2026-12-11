@@ -131,7 +131,7 @@ import { ALL_MATE_AXES, concentricMotion, faceCentre, mateMotion, pointMotion, p
 import { roundFaceNear } from "@/lib/roundFaceAxis";
 import { carriedOntoFace } from "@/lib/carryOntoFace";
 import { CUSTOM_THREAD_INSERT, THREAD_INSERT_DEFAULT, THREAD_INSERT_SIZES, threadInsertSpec, type ThreadInsertSpec } from "@/lib/threadInsert";
-import { makeThreadInsertHole, measureThreadInsert, threadInsertSurfaceCenter, type ThreadInsertFace } from "@/lib/threadInsertGeometry";
+import { cornerSpotsApart, faceSpotsInCorners, faceWithSpotFromCorner, makeThreadInsertHole, measureThreadInsert, spotFromCorner, threadInsertSurfaceCenter, type SpotCorner, type ThreadInsertFace } from "@/lib/threadInsertGeometry";
 import type { MagnetPartnerState } from "./workplane/MagnetPocketPanel";
 import { MAGNET_POCKET_DEFAULTS, magnetPocketMeasures, magnetSizeName, normalizeMagnetPocketSpec, type MagnetPocketSpec } from "@/lib/magnetPocket";
 import { boxNearPoint, findMagnetPartnerSpot, groupMagnetPartner, magnetInsertSpec, makeMagnetPocketHole } from "@/lib/magnetPocketGeometry";
@@ -279,7 +279,7 @@ import { addFileBackup, allowBackupFolder, allowBackupFolderForSave, fileBackups
 import { backupFileBeforeOverwrite, takeEditorBackupReminder } from "@/components/workplane/fileBackupEditor";
 import { copyNamePatterns, shapeNamesIn, withCopyName } from "@/lib/shapeCopyName";
 import { nameForNewGroup } from "@/lib/groupName";
-import { maxOf, minOf } from "@/lib/meshSurfaceFit";
+import { maxOf } from "@/lib/meshSurfaceFit";
 import { normalizeVesaSpacing, requestedVesaSpacing, vesaMinSize, DEFAULT_VESA_HOLE } from "@/lib/vesaPlate";
 import { normalizeSkadisBoard, normalizeSkadisHookStyle, normalizeSkadisPart, skadisArmReach, skadisDepthForPlate, skadisEdgeJoinerDepth, skadisEdgeJoinerPlate, skadisJoinerPlate, skadisPlateThickness } from "@/lib/skadisGeometry";
 import { vesaPlate100Asset, clipboardShape, displayShapeName, hasOwnShapeName, iconTagAsset, qrCodeAsset, toolInsertAsset, makeShapeFromAsset, nameTagAsset, libraryAssetCustomization, libraryAssetTurnX, roofAsset, sbcBoardAsset, fanAsset, foldingHandleAsset, shapeAssetLabel, toolbarShapeAssets } from "@/lib/shapeCatalog";
@@ -4003,6 +4003,9 @@ export function LayerlingEditor({
   const [threadInsertTool, setThreadInsertTool] = useState<{ kind: "insert" | "magnet"; sourceId: string; face: ThreadInsertFace | null; busy: boolean; geometryFingerprint?: string; made?: number } | null>(null);
   const [magnetPocketSpec, setMagnetPocketSpec] = useState<MagnetPocketSpec>(MAGNET_POCKET_DEFAULTS);
   const [magnetPocketBoth, setMagnetPocketBoth] = useState(true);
+  // The corner the spot is measured from, and whether all four corners get one at the same distance (Discussion #2520).
+  const [threadInsertCorner, setThreadInsertCorner] = useState<SpotCorner>("bottomLeft");
+  const [threadInsertAllCorners, setThreadInsertAllCorners] = useState(false);
   // The part that meets the picked spot, for the same pocket facing it: being looked for, found, or none.
   const [magnetPartner, setMagnetPartner] = useState<MagnetPartnerState>({ state: "none" });
   const magnetPartnerRunRef = useRef(0);
@@ -13855,43 +13858,28 @@ export function LayerlingEditor({
     [threadInsertFaceCurrent, threadInsertTool?.face, threadInsertSizeSpec],
   );
 
-  // Millimetres from the lower left corner of the picked flat face's extent; the frame turns with the face.
-  const threadInsertCoordinates = useMemo(() => {
-    const face = threadInsertTool?.face;
-    if (!face || isRoundWallFace(face)) return null;
-    const points = face.outline.loops.flat();
-    if (!points.length) return null;
-    return { x: -minOf(points.map((p) => p.u)), y: -minOf(points.map((p) => p.v)) };
-  }, [threadInsertTool?.face]);
+  // Millimetres from the chosen corner of the picked flat face's extent (the lower left one at first); the frame turns with the face.
+  const threadInsertCoordinates = useMemo(() => (threadInsertTool?.face ? spotFromCorner(threadInsertTool.face, threadInsertCorner) : null), [threadInsertTool?.face, threadInsertCorner]);
 
   const moveThreadInsertByCoordinates = useCallback((x: number, y: number) => {
     if (!Number.isFinite(x) || !Number.isFinite(y)) return;
     setThreadInsertTool((current) => {
-      if (!current?.face || current.busy || isRoundWallFace(current.face)) return current;
-      const face = current.face;
-      const w = face.workplane;
-      const points = face.outline.loops.flat();
-      if (!points.length) return current;
-      const du = x + minOf(points.map((p) => p.u));
-      const dv = y + minOf(points.map((p) => p.v));
-      if (Math.hypot(du, dv) < 0.000001) return current;
-      return {
-        ...current,
-        face: {
-          ...face,
-          workplane: {
-            ...w,
-            origin: {
-              x: w.origin.x + w.xAxis.x * du + w.zAxis.x * dv,
-              y: w.origin.y + w.xAxis.y * du + w.zAxis.y * dv,
-              z: w.origin.z + w.xAxis.z * du + w.zAxis.z * dv,
-            },
-          },
-          outline: { ...face.outline, loops: face.outline.loops.map((loop) => loop.map((p) => ({ ...p, u: p.u - du, v: p.v - dv }))) },
-        },
-      };
+      if (!current?.face || current.busy) return current;
+      const face = faceWithSpotFromCorner(current.face, threadInsertCorner, x, y);
+      return face === current.face ? current : { ...current, face };
     });
-  }, []);
+  }, [threadInsertCorner]);
+
+  // All four corners at once: the spots, and whether each fits and they leave room for each other.
+  const threadInsertCornerSpots = useMemo(
+    () => (threadInsertAllCorners && threadInsertTool?.face ? faceSpotsInCorners(threadInsertTool.face, threadInsertCorner) : null),
+    [threadInsertAllCorners, threadInsertTool?.face, threadInsertCorner],
+  );
+  const threadInsertCornersProblem = useMemo((): "blocked" | "close" | null => {
+    if (!threadInsertCornerSpots || threadInsertCornerSpots.length === 0 || !threadInsertSizeSpec || !threadInsertTool?.face) return null;
+    if (threadInsertCornerSpots.some((spot) => !measureThreadInsert(spot, threadInsertSizeSpec).allowed)) return "blocked";
+    return cornerSpotsApart(threadInsertTool.face) < threadInsertSizeSpec.d3 ? "close" : null;
+  }, [threadInsertCornerSpots, threadInsertSizeSpec, threadInsertTool?.face]);
 
   const closeThreadInsert = useCallback(() => {
     threadInsertRunRef.current += 1;
@@ -14097,7 +14085,9 @@ export function LayerlingEditor({
   const applyMagnetPocket = useCallback(async (tool: NonNullable<typeof threadInsertTool> & { face: ThreadInsertFace }, live: WorkplaneShape) => {
     const spec = magnetPocketSpec;
     const insert = magnetInsertSpec(spec);
-    const partnerState = magnetPocketBoth && magnetPartner.state === "found" ? magnetPartner : null;
+    // In all four corners the part that meets the face gets no pocket: its spots are not looked for.
+    const spots = threadInsertCornerSpots?.length ? threadInsertCornerSpots : [tool.face];
+    const partnerState = magnetPocketBoth && !threadInsertAllCorners && magnetPartner.state === "found" ? magnetPartner : null;
     const partnerLive = partnerState ? shapesRef.current.find((shape) => shape.id === partnerState.shapeId) ?? null : null;
     const partner = partnerState && partnerLive && projectShapesFingerprint([partnerLive]) === partnerState.fingerprint && !partnerLive.locked && !holdsShapeLock(partnerLive)
       && measureThreadInsert(partnerState.face, insert).allowed ? { state: partnerState, live: partnerLive } : null;
@@ -14105,7 +14095,7 @@ export function LayerlingEditor({
     const fingerprint = projectShapesFingerprint(shapesRef.current);
     setThreadInsertTool({ ...tool, busy: true });
     try {
-      const built = await buildGroupedShapeOffThread([live, makeMagnetPocketHole(tool.face, spec)], workspaceSettingsRef.current.booleanTriangleLimit, geometryAbortRef.current?.signal);
+      const built = await buildGroupedShapeOffThread([live, ...spots.map((spot) => makeMagnetPocketHole(spot, spec))], workspaceSettingsRef.current.booleanTriangleLimit, geometryAbortRef.current?.signal);
       const builtPartner = partner && built.group
         ? await groupMagnetPartner(partner.live, makeMagnetPocketHole(partner.state.face, spec), (parts) => buildGroupedShapeOffThread(parts, workspaceSettingsRef.current.booleanTriangleLimit, geometryAbortRef.current?.signal))
         : null;
@@ -14124,7 +14114,7 @@ export function LayerlingEditor({
       const partnerGroup = builtPartner?.group ? canonicalizeShape({ ...builtPartner.group, name: nameForNewGroup([partner!.live], builtPartner.group.name), groupOperation: "group" }) : null;
       const replaced = new Map<string, WorkplaneShape>([[live.id, group], ...(partner && partnerGroup ? [[partner.live.id, partnerGroup] as [string, WorkplaneShape]] : [])]);
       const size = magnetSizeName(spec);
-      const asked = magnetPocketBoth && (magnetPartner.state === "found" || magnetPartner.state === "unreadable");
+      const asked = magnetPocketBoth && !threadInsertAllCorners && (magnetPartner.state === "found" || magnetPartner.state === "unreadable");
       nextThreadInsertSpot(tool, group.id);
       commitShapes(
         shapesRef.current.map((shape) => replaced.get(shape.id) ?? shape),
@@ -14139,7 +14129,7 @@ export function LayerlingEditor({
       setThreadInsertTool((current) => (current ? { ...current, busy: false } : current));
       setNotice(String(error), true);
     }
-  }, [magnetPocketSpec, magnetPocketBoth, magnetPartner, nextThreadInsertSpot, commitShapes]);
+  }, [magnetPocketSpec, magnetPocketBoth, magnetPartner, threadInsertAllCorners, threadInsertCornerSpots, nextThreadInsertSpot, commitShapes]);
 
   const applyThreadInsert = useCallback(async () => {
     const tool = threadInsertTool;
@@ -14155,6 +14145,10 @@ export function LayerlingEditor({
       setNotice(t(tool.kind === "magnet" ? "magnetPocket.status.blocked" : "threadInsert.status.blocked"), true);
       return;
     }
+    if (threadInsertCornerSpots?.length && threadInsertCornersProblem) {
+      setNotice(t(threadInsertCornersProblem === "close" ? "threadInsert.cornersClose" : "threadInsert.cornersBlocked"), true);
+      return;
+    }
     if (bodyLocked(live)) return;
     if (tool.kind === "magnet") {
       await applyMagnetPocket({ ...tool, face: tool.face }, live);
@@ -14164,8 +14158,8 @@ export function LayerlingEditor({
     const fingerprint = projectShapesFingerprint(shapesRef.current);
     setThreadInsertTool({ ...tool, busy: true });
     try {
-      const hole = makeThreadInsertHole(tool.face, spec);
-      const built = await buildGroupedShapeOffThread([live, hole], workspaceSettingsRef.current.booleanTriangleLimit, geometryAbortRef.current?.signal);
+      const holes = (threadInsertCornerSpots?.length ? threadInsertCornerSpots : [tool.face]).map((spot) => makeThreadInsertHole(spot, spec));
+      const built = await buildGroupedShapeOffThread([live, ...holes], workspaceSettingsRef.current.booleanTriangleLimit, geometryAbortRef.current?.signal);
       if (projectInfoRef.current.projectId !== projectId || fingerprint !== projectShapesFingerprint(shapesRef.current)) {
         setThreadInsertTool(null);
         setNotice(t("threadInsert.status.changedWhile"));
@@ -14187,7 +14181,7 @@ export function LayerlingEditor({
       setThreadInsertTool((current) => (current ? { ...current, busy: false } : current));
       setNotice(String(error), true);
     }
-  }, [threadInsertTool, threadInsertSizeSpec, nextThreadInsertSpot, commitShapes, applyMagnetPocket]);
+  }, [threadInsertTool, threadInsertSizeSpec, threadInsertCornerSpots, threadInsertCornersProblem, nextThreadInsertSpot, commitShapes, applyMagnetPocket]);
 
   // The body was changed while the tool stood open (resized, say): read its new mesh and put the spot back on it; if the
   // old spot cannot be found on the new body the tool waits for a new pick.
@@ -27412,6 +27406,11 @@ export function LayerlingEditor({
           busy={threadInsertTool.busy}
           made={threadInsertTool.made ?? 0}
           coordinates={threadInsertCoordinates}
+          corner={threadInsertCorner}
+          onCorner={setThreadInsertCorner}
+          allCorners={threadInsertAllCorners}
+          onAllCorners={setThreadInsertAllCorners}
+          cornersProblem={threadInsertCornersProblem}
           centerAvailable={Boolean(threadInsertCenter)}
           onSpec={setMagnetPocketSpec}
           onBoth={setMagnetPocketBoth}
@@ -27436,6 +27435,11 @@ export function LayerlingEditor({
           busy={threadInsertTool.busy}
           made={threadInsertTool.made ?? 0}
           coordinates={threadInsertCoordinates}
+          corner={threadInsertCorner}
+          onCorner={setThreadInsertCorner}
+          allCorners={threadInsertAllCorners}
+          onAllCorners={setThreadInsertAllCorners}
+          cornersProblem={threadInsertCornersProblem}
           centerAvailable={Boolean(threadInsertCenter)}
           onPreset={setThreadInsertPreset}
           onCustomDiameter={setThreadInsertDiameter}

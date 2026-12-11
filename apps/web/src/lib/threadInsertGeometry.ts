@@ -219,6 +219,73 @@ export function makeThreadInsertHole(face: ThreadInsertFace, spec: ThreadInsertS
   return canonicalizeShape(withHoleMode({ ...sized, ...placementPatchForNewShape(sized, workplane, base) }, true));
 }
 
+/** The four corners of a flat face's extent a spot can be measured from. */
+export type SpotCorner = "bottomLeft" | "bottomRight" | "topLeft" | "topRight";
+export const SPOT_CORNERS: readonly SpotCorner[] = ["bottomLeft", "bottomRight", "topLeft", "topRight"];
+
+/** The extent of a flat face in its own frame, with the spot at (0, 0); null on a round wall or without an outline. */
+function flatFaceExtent(face: ThreadInsertFace) {
+  if (isRoundWallFace(face)) return null;
+  const points = face.outline.loops.flat();
+  if (!points.length) return null;
+  const us = points.map((p) => p.u);
+  const vs = points.map((p) => p.v);
+  const extent = { minU: Math.min(...us), maxU: Math.max(...us), minV: Math.min(...vs), maxV: Math.max(...vs) };
+  return Object.values(extent).every(Number.isFinite) ? extent : null;
+}
+
+/** How far the spot lies from a corner of the face's extent, along the face's two directions (Discussion #2520). */
+export function spotFromCorner(face: ThreadInsertFace, corner: SpotCorner): { x: number; y: number } | null {
+  const extent = flatFaceExtent(face);
+  if (!extent) return null;
+  return { x: corner.endsWith("Left") ? -extent.minU : extent.maxU, y: corner.startsWith("bottom") ? -extent.minV : extent.maxV };
+}
+
+/** The face with its spot moved to a distance x and y from a corner of the extent; the frame and the extent stay as they were. */
+export function faceWithSpotFromCorner(face: ThreadInsertFace, corner: SpotCorner, x: number, y: number): ThreadInsertFace {
+  const extent = flatFaceExtent(face);
+  if (isRoundWallFace(face) || !extent || !Number.isFinite(x) || !Number.isFinite(y)) return face;
+  // The spot's new place counted from the lower left corner, then the shift from where it is now.
+  const left = corner.endsWith("Left") ? x : extent.maxU - extent.minU - x;
+  const bottom = corner.startsWith("bottom") ? y : extent.maxV - extent.minV - y;
+  const du = left + extent.minU;
+  const dv = bottom + extent.minV;
+  if (Math.hypot(du, dv) < 0.000001) return face;
+  const w = face.workplane;
+  return {
+    ...face,
+    workplane: {
+      ...w,
+      origin: {
+        x: w.origin.x + w.xAxis.x * du + w.zAxis.x * dv,
+        y: w.origin.y + w.xAxis.y * du + w.zAxis.y * dv,
+        z: w.origin.z + w.xAxis.z * du + w.zAxis.z * dv,
+      },
+    },
+    outline: { ...face.outline, loops: face.outline.loops.map((loop) => loop.map((p) => ({ ...p, u: p.u - du, v: p.v - dv }))) },
+  };
+}
+
+/**
+ * One spot in each of the four corners of the face's extent, all the same distance from the two sides they meet at the
+ * distance the picked spot has from the chosen corner (Discussion #2520). Empty on a round wall.
+ */
+export function faceSpotsInCorners(face: ThreadInsertFace, corner: SpotCorner): ThreadInsertFace[] {
+  const distance = spotFromCorner(face, corner);
+  if (!distance) return [];
+  return SPOT_CORNERS.map((target) => faceWithSpotFromCorner(face, target, distance.x, distance.y));
+}
+
+/** The smallest distance between the spots of the four corners; they would run into each other below the hole's width. */
+export function cornerSpotsApart(face: ThreadInsertFace): number {
+  const extent = flatFaceExtent(face);
+  const distance = spotFromCorner(face, "bottomLeft");
+  if (!extent || !distance) return 0;
+  const width = extent.maxU - extent.minU;
+  const height = extent.maxV - extent.minV;
+  return Math.min(Math.abs(width - 2 * distance.x), Math.abs(height - 2 * distance.y));
+}
+
 /**
  * The middle of the picked face as the purple mark shows it: on a flat face the middle of its extent, if that lies on
  * the material; on a round wall the same angle at half the wall's height. Null where there is none.

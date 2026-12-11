@@ -7,6 +7,8 @@ import { useEffect, useState } from "react";
 import { numberLocale, t } from "@/lib/i18n";
 import { CUSTOM_THREAD_INSERT, THREAD_INSERT_SIZES, type ThreadInsertResult, type ThreadInsertSpec } from "@/lib/threadInsert";
 import { useLanguage } from "@/lib/useLanguage";
+import { SpotCornerFields } from "@/components/workplane/SpotCornerFields";
+import type { SpotCorner } from "@/lib/threadInsertGeometry";
 
 type Coordinates = { x: number; y: number };
 
@@ -25,11 +27,16 @@ export function ThreadInsertPanel({
   busy,
   made,
   coordinates,
+  corner,
+  allCorners,
+  cornersProblem,
   centerAvailable,
   onPreset,
   onCustomDiameter,
   onCustomLength,
   onCoordinates,
+  onCorner,
+  onAllCorners,
   onCenter,
   onRepick,
   onApply,
@@ -49,11 +56,17 @@ export function ThreadInsertPanel({
   made: number;
   /** Where the spot is, in mm from the lower left corner of a flat face's extent; null on a round wall. */
   coordinates: Coordinates | null;
+  /** The corner of the face the spot is measured from, and one spot in each of the four corners. */
+  corner: SpotCorner;
+  allCorners: boolean;
+  cornersProblem: "blocked" | "close" | null;
   centerAvailable: boolean;
   onPreset: (preset: string) => void;
   onCustomDiameter: (value: string) => void;
   onCustomLength: (value: string) => void;
   onCoordinates: (x: number, y: number) => void;
+  onCorner: (corner: SpotCorner) => void;
+  onAllCorners: (on: boolean) => void;
   onCenter: () => void;
   onRepick: () => void;
   onApply: () => void;
@@ -95,7 +108,7 @@ export function ThreadInsertPanel({
       ) : null}
     </>
   ) : null;
-  const allowed = Boolean(ready && result?.allowed && spec);
+  const allowed = Boolean(ready && result?.allowed && spec && !(allCorners && cornersProblem));
 
   return (
     <MovableToolPanel className="edge-modifier-panel thread-insert-panel" ariaLabel={title}>
@@ -160,6 +173,7 @@ export function ThreadInsertPanel({
               <span>{t("threadInsert.positionHint")}</span>
             </div>
           ) : null}
+          {coordinates ? <SpotCornerFields corner={corner} allCorners={allCorners} problem={cornersProblem} busy={busy} onCorner={onCorner} onAllCorners={onAllCorners} /> : null}
           <div className="edge-modifier-field shell-openings">
             <div className="shell-opening-options">
               <button type="button" disabled={!centerAvailable || busy} onClick={onCenter}>{t("threadInsert.center")}</button>
