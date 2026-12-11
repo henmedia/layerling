@@ -6,6 +6,8 @@ code still carries it - so a lower number further down is older, not newer.
 
 ## Unreleased
 
+## 1.199.0
+
 ### Shapes and tools
 
 - **Entry stairs for model buildings (Discussion #2602, jmmile; PR #2608):** A new shape under **Houses & building parts** in the library, next to the window frame and the caged ladder: a short flight of steps with a landing at a raised door's threshold, built from its measures in millimetres. More risers make each step lower and the flight longer while the landing stays where it is; the style is solid concrete or open wood on stringers, with handrails on either side, both or none. Posts and rails stay within the stairs' depth on shallow stairs, and the body is joined by the kernel into one part to print.
