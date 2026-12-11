@@ -348,6 +348,12 @@ Als splitsen, schalen of bewerken van een groep wordt geweigerd met een melding 
 
 Meer: [Groeperen](chapter:lichamen-en-gaten#groeperen)
 
+### Kan ik kopieën koppelen, zodat het wijzigen van één ze allemaal wijzigt?
+
+Nee, en dat is met opzet. layerling werkt zoals Tinkercad: wat je ziet is wat je hebt, en het wijzigen van één onderdeel wijzigt nooit stiekem een ander. layerling is geen parametrisch CAD-programma en wil dat ook niet worden. Koppelingen tussen onderdelen zouden in bijna elk gereedschap vragen oproepen (gaten in groepen, spiegelen, slechts één kopie afronden, exporteren), layerling lastiger maken, vooral voor beginners, en zeer veel werk zijn om te bouwen en te onderhouden. Wil je veel kopieën tegelijk wijzigen, selecteer ze dan allemaal: een maat die je in hun instellingen typt, geldt voor elk ervan, en elk blijft waar het is.
+
+Meer: [Meerdere onderdelen tegelijk veranderen](chapter:selecteren-en-schikken#meerdere-onderdelen-tegelijk-veranderen)
+
 ### Hoe wijzig ik één onderdeel binnen een groep?
 
 Selecteer de groep en druk op [[E]], of dubbelklik erop. De onderdelen liggen dan los en kun je wijzigen; als je klaar bent, wordt de groep opnieuw opgebouwd. Afrondingen en afschuiningen die op de hele groep waren aangebracht, gaan verloren bij het opnieuw opbouwen.

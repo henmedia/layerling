@@ -348,6 +348,12 @@ Wähle die Gruppe und drücke [[E]], oder klicke sie doppelt an. Die Teile liege
 
 Mehr dazu: [Eine Gruppe bearbeiten](chapter:koerper-und-aussparungen#eine-gruppe-bearbeiten)
 
+### Kann ich Kopien verknüpfen, sodass eine Änderung alle ändert?
+
+Nein, und das ist Absicht. layerling arbeitet wie Tinkercad: Was du siehst, ist, was du hast, und eine Änderung an einem Teil ändert nie heimlich ein anderes. layerling ist kein parametrisches CAD-Programm und möchte auch keins werden. Verknüpfungen zwischen Teilen würden in fast jedem Werkzeug Fragen aufwerfen (Bohrungen in Gruppen, Spiegeln, nur eine Kopie abrunden, Export), layerling vor allem für Einsteiger schwerer machen und wären sehr aufwendig zu bauen und zu pflegen. Um viele Kopien auf einmal zu ändern, wähle sie alle aus: Eine Größe, die du in ihren Einstellungen eintippst, gilt dann für jede, und jede bleibt, wo sie ist.
+
+Mehr dazu: [Mehrere Teile auf einmal ändern](chapter:auswaehlen-und-anordnen#mehrere-teile-auf-einmal-aendern)
+
 ### Wie hole ich ein einzelnes Teil aus einem früheren Stand zurück?
 
 Öffne die Verlaufsansicht, schiebe den Regler auf den Stand, der das Teil noch hatte, klicke das Teil an und wähle {{ui:historyView.bringBack}}. Eine Kopie landet im aktuellen Entwurf, so wie sie war und wo sie war, mit der Uhrzeit im Namen.

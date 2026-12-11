@@ -348,6 +348,12 @@ Pilih kumpulan itu dan tekan [[E]], atau klik dua kali padanya. Bahagian-bahagia
 
 Lagi: [Mengedit kumpulan](chapter:solids-and-holes#editing-a-group)
 
+### Bolehkah saya memautkan salinan supaya menukar satu menukar semuanya?
+
+Tidak, dan itu disengajakan. layerling berfungsi seperti Tinkercad: apa yang anda lihat ialah apa yang anda ada, dan menukar satu bahagian tidak pernah menukar bahagian lain secara senyap. layerling bukan program CAD parametrik dan tidak mahu menjadi satu. Pautan antara bahagian akan menimbulkan persoalan dalam hampir setiap alat (lubang dalam kumpulan, cermin, membulatkan satu salinan sahaja, eksport), menjadikan layerling lebih sukar digunakan, terutamanya bagi pemula, dan memerlukan kerja yang sangat banyak untuk dibina dan diselenggara. Untuk menukar banyak salinan sekali gus, pilih kesemuanya: saiz yang anda taip dalam tetapannya terpakai pada setiap satu, dan setiap satu kekal di tempatnya.
+
+Lagi: [Mengubah beberapa bahagian serentak](chapter:select-and-arrange#mengubah-beberapa-bahagian-serentak)
+
 ### Bagaimanakah cara mendapatkan semula satu bahagian daripada keadaan terdahulu?
 
 Buka paparan sejarah, gerakkan peluncur ke keadaan yang masih mempunyai bahagian itu, klik bahagian tersebut dan pilih {{ui:historyView.bringBack}}. Satu salinan akan masuk ke dalam reka bentuk semasa sebagaimana keadaan dan kedudukannya dahulu, dengan masa tertera pada namanya.

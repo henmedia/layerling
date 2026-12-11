@@ -348,6 +348,12 @@ Se dividere, scalare o modificare un gruppo viene rifiutato con un messaggio che
 
 Per saperne di più: [Raggruppare](chapter:solids-and-holes#raggruppare)
 
+### Posso collegare le copie in modo che cambiandone una cambino tutte?
+
+No, ed è voluto. layerling funziona come Tinkercad: ciò che vedi è ciò che hai, e cambiare una parte non ne cambia mai un'altra alle tue spalle. layerling non è un programma CAD parametrico e non vuole diventarlo. I collegamenti tra le parti solleverebbero domande in quasi ogni strumento (fori nei gruppi, specchiatura, arrotondare una sola copia, esportazione), renderebbero layerling più difficile da usare, soprattutto per i principianti, e richiederebbero moltissimo lavoro per costruirli e mantenerli. Per cambiare molte copie insieme, selezionale tutte: una misura che scrivi nelle loro impostazioni vale per ciascuna, e ognuna resta dov'è.
+
+Per saperne di più: [Modificare più parti insieme](chapter:select-and-arrange#modificare-piu-parti-insieme)
+
 ### Come modifico una parte all’interno di un gruppo?
 
 Seleziona il gruppo e premi [[E]], oppure fai doppio clic su di esso. Le parti si trovano allora separate e si possono modificare; quando termini, il gruppo viene ricostruito. I raccordi e gli smussi applicati al gruppo intero si perdono quando viene ricostruito.

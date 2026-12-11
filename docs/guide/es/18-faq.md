@@ -348,6 +348,12 @@ Si al dividir, escalar o editar un grupo aparece un aviso con el nombre de una p
 
 Más información: [Agrupar](chapter:solids-and-holes#agrupar)
 
+### ¿Puedo enlazar copias para que al cambiar una cambien todas?
+
+No, y es a propósito. layerling funciona como Tinkercad: lo que ves es lo que tienes, y cambiar una pieza nunca cambia otra a tus espaldas. layerling no es un programa CAD paramétrico ni quiere serlo. Los enlaces entre piezas plantearían preguntas en casi todas las herramientas (agujeros en grupos, reflejar, redondear solo una copia, exportar), harían layerling más difícil de usar, sobre todo para principiantes, y supondrían muchísimo trabajo de programar y mantener. Para cambiar muchas copias a la vez, selecciónalas todas: una medida que escribas en sus ajustes se aplica a cada una, y cada una se queda donde está.
+
+Más información: [Cambiar varias piezas a la vez](chapter:select-and-arrange#cambiar-varias-piezas-a-la-vez)
+
 ### ¿Cómo cambio una pieza dentro de un grupo?
 
 Selecciona el grupo y pulsa [[E]], o haz doble clic en él. Entonces las piezas quedan por separado y se pueden cambiar; al terminar, el grupo se construye de nuevo. Los redondeos y chaflanes que se habían puesto en el grupo entero se pierden al reconstruirlo.

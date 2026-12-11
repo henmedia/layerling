@@ -348,6 +348,12 @@ Si la découpe, le redimensionnement ou la modification d'un groupe est refusé 
 
 Pour en savoir plus : [Regroupement](chapter:solids-and-holes#grouping)
 
+### Puis-je lier des copies pour qu'en modifier une les modifie toutes ?
+
+Non, et c'est voulu. layerling fonctionne comme Tinkercad : ce que vous voyez est ce que vous avez, et modifier une pièce n'en modifie jamais une autre dans votre dos. layerling n'est pas un logiciel de CAO paramétrique et ne souhaite pas le devenir. Des liens entre pièces soulèveraient des questions dans presque chaque outil (trous dans les groupes, symétrie, arrondi d'une seule copie, export), rendraient layerling plus difficile à utiliser, surtout pour les débutants, et demanderaient énormément de travail à programmer et à maintenir. Pour modifier plusieurs copies d'un coup, sélectionnez-les toutes : une dimension saisie dans leurs réglages s'applique à chacune, et chacune reste à sa place.
+
+Pour en savoir plus : [Changer plusieurs pièces à la fois](chapter:select-and-arrange#changer-plusieurs-pieces-a-la-fois)
+
 ### Comment modifier une pièce à l'intérieur d'un groupe ?
 
 Sélectionnez le groupe et appuyez sur [[E]], ou double-cliquez dessus. Les pièces sont alors séparées et peuvent être modifiées ; quand vous terminez, le groupe est reconstruit. Les congés et chanfreins qui avaient été appliqués au groupe entier sont perdus lors de sa reconstruction.

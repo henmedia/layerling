@@ -348,6 +348,12 @@ Hvis deling, skalering eller redigering av en gruppe avvises med en melding som 
 
 Mer: [Gruppering](chapter:solids-and-holes#grouping)
 
+### Kan jeg koble kopier sammen, slik at en endring av én endrer alle?
+
+Nei, og det er med vilje. layerling fungerer som Tinkercad: det du ser, er det du har, og en endring av én del endrer aldri en annen bak ryggen din. layerling er ikke et parametrisk CAD-program og vil heller ikke bli det. Koblinger mellom deler ville reise spørsmål i nesten hvert verktøy (hull i grupper, speiling, avrunding av bare én kopi, eksport), gjøre layerling vanskeligere å bruke, særlig for nybegynnere, og være svært mye arbeid å bygge og holde i gang. Vil du endre mange kopier på én gang, velg alle: en størrelse du skriver inn i innstillingene, gjelder for hver av dem, og hver blir der den er.
+
+Mer: [Endre flere deler samtidig](chapter:select-and-arrange#endre-flere-deler-samtidig)
+
 ### Hvordan endrer jeg én del inni en gruppe?
 
 Velg gruppen og trykk på [[E]], eller dobbeltklikk på den. Delene ligger da hver for seg og kan endres; når du fullfører, bygges gruppen på nytt. Avrundinger og faser som var lagt på hele gruppen, går tapt når den bygges på nytt.
