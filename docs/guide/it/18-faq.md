@@ -354,6 +354,12 @@ No, ed è voluto. layerling funziona come Tinkercad: ciò che vedi è ciò che h
 
 Per saperne di più: [Modificare più parti insieme](chapter:select-and-arrange#modificare-piu-parti-insieme)
 
+### Perché una zona protetta non agisce quando ridimensiono un pezzo con le maniglie?
+
+Una zona protetta agisce solo con i comandi che scalano o deformano un pezzo intorno a essa: {{ui:scalePercent.title}} (clic destro sul pezzo), l'allungamento e {{ui:inspector.deformKeepingZones}} per una rastremazione, una torsione o un'inclinazione. Se trascini una maniglia o digiti una misura, layerling scala l'intero pezzo come sempre e la zona non ha alcun effetto. Controlla anche che la zona si sovrapponga al pezzo e che {{ui:inspector.keepShapeZone}} sia selezionata nelle proprietà della zona.
+
+Per saperne di più: [Ridimensionare in percentuale](chapter:select-and-arrange#ridimensionare-in-percentuale)
+
 ### Come modifico una parte all’interno di un gruppo?
 
 Seleziona il gruppo e premi [[E]], oppure fai doppio clic su di esso. Le parti si trovano allora separate e si possono modificare; quando termini, il gruppo viene ricostruito. I raccordi e gli smussi applicati al gruppo intero si perdono quando viene ricostruito.

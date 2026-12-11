@@ -354,6 +354,12 @@ Ne, a je to záměr. layerling funguje jako Tinkercad: co vidíš, to máš, a z
 
 Více: [Současná změna více dílů](chapter:select-and-arrange#soucasna-zmena-vice-dilu)
 
+### Proč ochranná zóna nefunguje, když měním velikost dílu úchyty?
+
+Ochranná zóna funguje jen s příkazy, které díl kolem ní zvětšují nebo deformují: {{ui:scalePercent.title}} (klikněte na díl pravým tlačítkem), natažení a {{ui:inspector.deformKeepingZones}} pro zúžení, zkroucení nebo naklonění. Když přetáhnete úchyt nebo zadáte velikost, layerling jako vždy změní velikost celého dílu a zóna nemá žádný účinek. Zkontrolujte také, že zóna zasahuje do dílu a že je ve vlastnostech zóny zaškrtnuto {{ui:inspector.keepShapeZone}}.
+
+Více: [Zpět a znovu](chapter:select-and-arrange#zpet-a-znovu)
+
 ### Jak změním jeden díl uvnitř sloučení?
 
 Vyberte sloučení a stiskněte [[E]], nebo na něj dvakrát klikněte. Díly pak leží samostatně a lze je upravovat; po dokončení se sloučení postaví znovu. Zaoblení a zkosení použitá na celé sloučení se při novém sestavení ztratí.

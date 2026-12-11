@@ -354,6 +354,12 @@ STL、OBJ 和 3MF 只帶來三角形，而邊緣工具只能處理最多 4,000 �
 
 更多：[同時修改多個零件](chapter:select-and-arrange#changing-several-parts-at-once)
 
+### 用控點調整零件大小時，為什麼保護區域不起作用？
+
+保護區域只對圍繞它縮放或變形零件的指令起作用：{{ui:scalePercent.title}}（右鍵點擊零件）、拉伸，以及用於錐化、扭轉或傾斜的{{ui:inspector.deformKeepingZones}}。如果你拖動控點或輸入尺寸，layerling 會像往常一樣縮放整個零件，區域不起任何作用。另外請檢查區域是否與零件重疊，以及區域的屬性中是否勾選了{{ui:inspector.keepShapeZone}}。
+
+更多：[依百分比縮放](chapter:select-and-arrange#scaling-by-percent)
+
 ### 怎樣修改群組裡的某一個零件？
 
 選取群組並按 [[E]]，或雙擊它。這時各零件會分開放置，可以修改；完成編輯時群組會重新建立。套在整個群組上的圓角和倒角在重新建立時會遺失。

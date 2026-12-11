@@ -354,6 +354,12 @@ Nej, og det er med vilje. layerling virker som Tinkercad: det, du ser, er det, d
 
 Mere: [Ændre flere dele på én gang](chapter:select-and-arrange#ndre-flere-dele-pa-en-gang)
 
+### Hvorfor virker en beskyttet zone ikke, når jeg ændrer en dels størrelse med håndtagene?
+
+En beskyttet zone virker kun med de kommandoer, der skalerer eller deformerer en del omkring den: {{ui:scalePercent.title}} (højreklik på delen), udstrækning og {{ui:inspector.deformKeepingZones}} til en tilspidsning, vridning eller hældning. Hvis du trækker i et håndtag eller skriver en størrelse, skalerer layerling hele delen som altid, og zonen har ingen virkning. Tjek også, at zonen overlapper delen, og at {{ui:inspector.keepShapeZone}} er sat i zonens egenskaber.
+
+Mere: [Skalér med procent](chapter:select-and-arrange#skaler-med-procent)
+
 ### Hvordan ændrer jeg én del inde i en gruppe?
 
 Vælg gruppen, og tryk [[E]], eller dobbeltklik på den. Så ligger delene hver for sig og kan ændres; når du afslutter, bygges gruppen igen. Rundinger og faser, der var lagt på hele gruppen, går tabt, når den bygges igen.

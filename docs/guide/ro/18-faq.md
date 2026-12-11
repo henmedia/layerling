@@ -354,6 +354,12 @@ Nu, și e intenționat. layerling funcționează ca Tinkercad: ce vezi e ce ai, 
 
 Mai mult: [Modificarea mai multor piese deodată](chapter:select-and-arrange#modificarea-mai-multor-piese-deodata)
 
+### De ce nu funcționează o zonă protejată când redimensionez o piesă cu mânerele?
+
+O zonă protejată funcționează doar cu comenzile care scalează sau deformează o piesă în jurul ei: {{ui:scalePercent.title}} (clic dreapta pe piesă), întinderea și {{ui:inspector.deformKeepingZones}} pentru o îngustare, o răsucire sau o înclinare. Dacă tragi de un mâner sau tastezi o dimensiune, layerling scalează toată piesa ca de obicei, iar zona nu are niciun efect. Verifică și dacă zona se suprapune cu piesa și dacă {{ui:inspector.keepShapeZone}} este bifat în proprietățile zonei.
+
+Mai mult: [Scalare în procente](chapter:select-and-arrange#scalare-in-procente)
+
 ### Cum schimb o piesă din interiorul unui grup?
 
 Selectează grupul și apasă [[E]] sau fă dublu clic pe el. Piesele stau atunci separat și pot fi modificate; la terminare, grupul este construit din nou. Rotunjirile și teșiturile aplicate întregului grup se pierd când acesta este reconstruit.

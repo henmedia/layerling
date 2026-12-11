@@ -354,6 +354,12 @@ Não, e isso é proposital. O layerling funciona como o Tinkercad: o que você v
 
 Saiba mais: [Alterando várias peças de uma vez](chapter:select-and-arrange#alterando-varias-pecas-de-uma-vez)
 
+### Por que uma zona protegida não funciona quando redimensiono uma peça pelas alças?
+
+Uma zona protegida só funciona com os comandos que escalam ou deformam uma peça ao redor dela: {{ui:scalePercent.title}} (clique com o botão direito na peça), o alongamento e {{ui:inspector.deformKeepingZones}} para um afunilamento, uma torção ou uma inclinação. Se você arrasta uma alça ou digita um tamanho, o layerling escala a peça inteira como sempre e a zona não tem efeito. Verifique também se a zona se sobrepõe à peça e se {{ui:inspector.keepShapeZone}} está marcada nas propriedades da zona.
+
+Saiba mais: [Redimensionando por porcentagem](chapter:select-and-arrange#redimensionando-por-porcentagem)
+
 ### Como altero uma peça dentro de um grupo?
 
 Selecione o grupo e pressione [[E]], ou dê um clique duplo nele. As peças então ficam separadas e podem ser alteradas; ao concluir, o grupo é construído de novo. Os arredondamentos e chanfros aplicados no grupo inteiro se perdem quando ele é reconstruído.

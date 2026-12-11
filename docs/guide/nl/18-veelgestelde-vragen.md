@@ -354,6 +354,12 @@ Nee, en dat is met opzet. layerling werkt zoals Tinkercad: wat je ziet is wat je
 
 Meer: [Meerdere onderdelen tegelijk veranderen](chapter:selecteren-en-schikken#meerdere-onderdelen-tegelijk-veranderen)
 
+### Waarom werkt een beschermde zone niet als ik een onderdeel met de grepen groter maak?
+
+Een beschermde zone werkt alleen met de opdrachten die een onderdeel eromheen schalen of vervormen: {{ui:scalePercent.title}} (rechtsklik op het onderdeel), uitrekken en {{ui:inspector.deformKeepingZones}} voor een taps toelopen, verdraaien of scheeftrekken. Sleep je een greep of typ je een maat, dan schaalt layerling het hele onderdeel zoals altijd en heeft de zone geen effect. Controleer ook dat de zone het onderdeel overlapt en dat {{ui:inspector.keepShapeZone}} in de eigenschappen van de zone is aangevinkt.
+
+Meer: [Ongedaan maken](chapter:selecteren-en-schikken#ongedaan-maken)
+
 ### Hoe wijzig ik één onderdeel binnen een groep?
 
 Selecteer de groep en druk op [[E]], of dubbelklik erop. De onderdelen liggen dan los en kun je wijzigen; als je klaar bent, wordt de groep opnieuw opgebouwd. Afrondingen en afschuiningen die op de hele groep waren aangebracht, gaan verloren bij het opnieuw opbouwen.

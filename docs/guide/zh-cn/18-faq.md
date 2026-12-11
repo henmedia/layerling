@@ -354,6 +354,12 @@ STL、OBJ 和 3MF 只带来三角形，而边缘工具只能处理最多 4,000 �
 
 更多：[同时修改多个零件](chapter:select-and-arrange#changing-several-parts-at-once)
 
+### 用手柄调整零件大小时，为什么保护区域不起作用？
+
+保护区域只对围绕它缩放或变形零件的命令起作用：{{ui:scalePercent.title}}（右键点击零件）、拉伸，以及用于锥化、扭转或倾斜的{{ui:inspector.deformKeepingZones}}。如果你拖动手柄或输入尺寸，layerling 会像往常一样缩放整个零件，区域不起任何作用。另外请检查区域是否与零件重叠，以及区域的属性中是否勾选了{{ui:inspector.keepShapeZone}}。
+
+更多：[按百分比缩放](chapter:select-and-arrange#scaling-by-percent)
+
 ### 怎样修改分组里的某一个部件？
 
 选中分组并按 [[E]]，或者双击它。这时各部件会分开放置，可以修改；完成编辑时分组会重新生成。加在整个分组上的圆角和倒角在重新生成时会丢失。

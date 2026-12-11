@@ -354,6 +354,12 @@ Et, ja se on tarkoituksellista. layerling toimii kuten Tinkercad: näet sen, mit
 
 Lisätietoja: [Useiden osien muuttaminen kerralla](chapter:select-and-arrange#useiden-osien-muuttaminen-kerralla)
 
+### Miksi suojattu alue ei toimi, kun muutan kappaleen kokoa kahvoista?
+
+Suojattu alue toimii vain komennoilla, jotka skaalaavat tai muokkaavat kappaletta sen ympärillä: {{ui:scalePercent.title}} (napsauta kappaletta hiiren oikealla), venytys ja {{ui:inspector.deformKeepingZones}} kapenemiselle, kierrolle tai kallistukselle. Jos vedät kahvaa tai kirjoitat koon, layerling skaalaa koko kappaleen kuten aina, eikä alueella ole vaikutusta. Tarkista myös, että alue limittyy kappaleen kanssa ja että alueen ominaisuuksissa {{ui:inspector.keepShapeZone}} on valittuna.
+
+Lisätietoja: [Skaalaaminen prosenteilla](chapter:select-and-arrange#skaalaaminen-prosenteilla)
+
 ### Miten muokkaan yhtä osaa ryhmän sisällä?
 
 Valitse ryhmä ja paina [[E]], tai kaksoisnapsauta sitä. Osat näkyvät silloin erillisinä ja niitä voi muuttaa; lopettaminen rakentaa ryhmän uudelleen. Koko ryhmään tehdyt pyöristykset ja viisteet katoavat, kun ryhmä rakennetaan uudelleen.

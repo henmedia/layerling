@@ -354,6 +354,12 @@ Nie, i to celowo. layerling działa jak Tinkercad: masz to, co widzisz, a zmiana
 
 Więcej: [Zmiana kilku części naraz](chapter:select-and-arrange#zmiana-kilku-czesci-naraz)
 
+### Dlaczego strefa ochronna nie działa, gdy zmieniam rozmiar części uchwytami?
+
+Strefa ochronna działa tylko z poleceniami, które skalują lub odkształcają część wokół niej: {{ui:scalePercent.title}} (kliknij część prawym przyciskiem), rozciąganie oraz {{ui:inspector.deformKeepingZones}} dla zwężenia, skręcenia lub pochylenia. Jeśli przeciągasz uchwyt albo wpisujesz rozmiar, layerling jak zwykle skaluje całą część, a strefa nie ma wpływu. Sprawdź też, czy strefa zachodzi na część i czy w jej właściwościach zaznaczono {{ui:inspector.keepShapeZone}}.
+
+Więcej: [Skalowanie o procent](chapter:select-and-arrange#skalowanie-o-procent)
+
 ### Jak zmienić jedną część wewnątrz grupy?
 
 Zaznacz grupę i naciśnij [[E]] albo kliknij ją dwukrotnie. Części leżą wtedy osobno i można je zmieniać; po zakończeniu grupa jest budowana od nowa. Zaokrąglenia i fazki nałożone na całą grupę przepadają przy jej ponownym budowaniu.

@@ -354,6 +354,12 @@ Non, et c'est voulu. layerling fonctionne comme Tinkercad : ce que vous voyez es
 
 Pour en savoir plus : [Changer plusieurs pièces à la fois](chapter:select-and-arrange#changer-plusieurs-pieces-a-la-fois)
 
+### Pourquoi une zone protégée n'agit-elle pas quand je redimensionne une pièce avec ses poignées ?
+
+Une zone protégée n'agit qu'avec les commandes qui mettent une pièce à l'échelle ou la déforment autour d'elle : {{ui:scalePercent.title}} (clic droit sur la pièce), l'étirement, et {{ui:inspector.deformKeepingZones}} pour un effilement, une torsion ou une inclinaison. Si vous tirez une poignée ou saisissez une dimension, layerling met toute la pièce à l'échelle comme d'habitude et la zone n'a aucun effet. Vérifiez aussi que la zone chevauche la pièce et que {{ui:inspector.keepShapeZone}} est coché dans les propriétés de la zone.
+
+Pour en savoir plus : [Mise à l'échelle en pourcentage](chapter:select-and-arrange#mise-a-l-echelle-en-pourcentage)
+
 ### Comment modifier une pièce à l'intérieur d'un groupe ?
 
 Sélectionnez le groupe et appuyez sur [[E]], ou double-cliquez dessus. Les pièces sont alors séparées et peuvent être modifiées ; quand vous terminez, le groupe est reconstruit. Les congés et chanfreins qui avaient été appliqués au groupe entier sont perdus lors de sa reconstruction.

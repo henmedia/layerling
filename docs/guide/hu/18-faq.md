@@ -354,6 +354,12 @@ Nem, és ez szándékos. A layerling úgy működik, mint a Tinkercad: amit lát
 
 Bővebben: [Több rész módosítása egyszerre](chapter:select-and-arrange#toebb-resz-modositasa-egyszerre)
 
+### Miért nem hat az védett zóna, ha a fogantyúkkal méretezek át egy alkatrészt?
+
+A védett zóna csak azokkal a parancsokkal hat, amelyek az alkatrészt a zóna körül méretezik át vagy alakítják: {{ui:scalePercent.title}} (kattints az alkatrészre jobb gombbal), nyújtás és {{ui:inspector.deformKeepingZones}} szűkítéshez, csavaráshoz vagy döntéshez. Ha egy fogantyút húzol vagy méretet gépelsz be, a layerling mint mindig az egész alkatrészt méretezi át, és a zónának nincs hatása. Ellenőrizd azt is, hogy a zóna átfedi-e az alkatrészt, és hogy a zóna tulajdonságaiban be van-e jelölve a(z) {{ui:inspector.keepShapeZone}}.
+
+Bővebben: [Méretezés százalékban](chapter:select-and-arrange#meretezes-szazalekban)
+
 ### Hogyan módosíthatok egyetlen részt egy csoporton belül?
 
 Jelöld ki a csoportot, és nyomd meg az [[E]] billentyűt, vagy kattints rá duplán. A részek ekkor külön vannak, és módosíthatók; a befejezéskor a csoport újraépül. Az egész csoportra tett lekerekítések és letörések az újraépítéskor elvesznek.

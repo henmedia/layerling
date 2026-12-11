@@ -354,6 +354,12 @@ No, and that is on purpose. layerling works like Tinkercad: what you see is what
 
 More: [Changing several parts at once](chapter:select-and-arrange#changing-several-parts-at-once)
 
+### Why does a keep-shape zone not work when I resize a part with its handles?
+
+A keep-shape zone only works with the commands that scale or deform a part around it: {{ui:scalePercent.title}} (right-click the part), stretching, and {{ui:inspector.deformKeepingZones}} for a taper, twist or lean. If you drag a handle or type a size, layerling scales the whole part as always and the zone has no effect. Also check that the zone overlaps the part and that {{ui:inspector.keepShapeZone}} is ticked in the zone's properties.
+
+More: [Scaling by percent](chapter:select-and-arrange#scaling-by-percent)
+
 ### How do I get one part back from an earlier state?
 
 Open the history view, move the slider to the state that still had the part, click the part and choose {{ui:historyView.bringBack}}. A copy lands in the current design as it was and where it was, with the time in its name.

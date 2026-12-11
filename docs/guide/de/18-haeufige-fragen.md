@@ -354,6 +354,12 @@ Nein, und das ist Absicht. layerling arbeitet wie Tinkercad: Was du siehst, ist,
 
 Mehr dazu: [Mehrere Teile auf einmal ändern](chapter:auswaehlen-und-anordnen#mehrere-teile-auf-einmal-aendern)
 
+### Warum wirkt ein Schutzkörper nicht, wenn ich ein Teil an den Griffen vergrößere?
+
+Ein Schutzkörper wirkt nur bei den Befehlen, die ein Teil um ihn herum skalieren oder verformen: {{ui:scalePercent.title}} (Rechtsklick auf das Teil), Dehnen und {{ui:inspector.deformKeepingZones}} für Verjüngen, Verdrehen oder Neigen. Wenn du einen Griff ziehst oder eine Größe eintippst, skaliert layerling wie immer das ganze Teil, und der Schutzkörper bleibt ohne Wirkung. Prüfe außerdem, dass der Schutzkörper das Teil überlappt und dass {{ui:inspector.keepShapeZone}} in seinen Eigenschaften angehakt ist.
+
+Mehr dazu: [Um Prozent skalieren](chapter:auswaehlen-und-anordnen#um-prozent-skalieren)
+
 ### Wie hole ich ein einzelnes Teil aus einem früheren Stand zurück?
 
 Öffne die Verlaufsansicht, schiebe den Regler auf den Stand, der das Teil noch hatte, klicke das Teil an und wähle {{ui:historyView.bringBack}}. Eine Kopie landet im aktuellen Entwurf, so wie sie war und wo sie war, mit der Uhrzeit im Namen.

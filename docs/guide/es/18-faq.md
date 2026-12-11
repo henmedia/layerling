@@ -354,6 +354,12 @@ No, y es a propósito. layerling funciona como Tinkercad: lo que ves es lo que t
 
 Más información: [Cambiar varias piezas a la vez](chapter:select-and-arrange#cambiar-varias-piezas-a-la-vez)
 
+### ¿Por qué una zona protegida no actúa cuando cambio el tamaño de una pieza con sus tiradores?
+
+Una zona protegida solo actúa con los comandos que escalan o deforman una pieza a su alrededor: {{ui:scalePercent.title}} (clic derecho sobre la pieza), el estirado y {{ui:inspector.deformKeepingZones}} para un estrechamiento, una torsión o una inclinación. Si arrastras un tirador o escribes un tamaño, layerling escala toda la pieza como siempre y la zona no tiene ningún efecto. Comprueba también que la zona se superpone con la pieza y que {{ui:inspector.keepShapeZone}} está marcada en las propiedades de la zona.
+
+Más información: [Escalar en porcentaje](chapter:select-and-arrange#escalar-en-porcentaje)
+
 ### ¿Cómo cambio una pieza dentro de un grupo?
 
 Selecciona el grupo y pulsa [[E]], o haz doble clic en él. Entonces las piezas quedan por separado y se pueden cambiar; al terminar, el grupo se construye de nuevo. Los redondeos y chaflanes que se habían puesto en el grupo entero se pierden al reconstruirlo.

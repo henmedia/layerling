@@ -354,6 +354,12 @@ Tidak, dan itu disengajakan. layerling berfungsi seperti Tinkercad: apa yang and
 
 Lagi: [Mengubah beberapa bahagian serentak](chapter:select-and-arrange#mengubah-beberapa-bahagian-serentak)
 
+### Mengapa zon terlindung tidak berfungsi apabila saya mengubah saiz bahagian dengan pemegangnya?
+
+Zon terlindung hanya berfungsi dengan arahan yang menskala atau mengubah bentuk bahagian di sekelilingnya: {{ui:scalePercent.title}} (klik kanan pada bahagian), regangan dan {{ui:inspector.deformKeepingZones}} untuk tirus, pusingan atau condong. Jika anda menyeret pemegang atau menaip saiz, layerling menskala seluruh bahagian seperti biasa dan zon tidak mempunyai kesan. Semak juga bahawa zon bertindih dengan bahagian dan bahawa {{ui:inspector.keepShapeZone}} ditandakan dalam sifat zon.
+
+Lagi: [Menskala mengikut peratus](chapter:select-and-arrange#menskala-mengikut-peratus)
+
 ### Bagaimanakah cara mendapatkan semula satu bahagian daripada keadaan terdahulu?
 
 Buka paparan sejarah, gerakkan peluncur ke keadaan yang masih mempunyai bahagian itu, klik bahagian tersebut dan pilih {{ui:historyView.bringBack}}. Satu salinan akan masuk ke dalam reka bentuk semasa sebagaimana keadaan dan kedudukannya dahulu, dengan masa tertera pada namanya.

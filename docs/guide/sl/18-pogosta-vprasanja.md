@@ -354,6 +354,12 @@ Ne, in to je namerno. layerling deluje kot Tinkercad: kar vidiš, to imaš, in s
 
 Več: [Sprememba več delov naenkrat](chapter:izbiranje-in-razporejanje#sprememba-vec-delov-naenkrat)
 
+### Zakaj zaščitno območje ne deluje, ko spreminjam velikost dela z ročaji?
+
+Zaščitno območje deluje samo z ukazi, ki del okoli njega povečajo ali deformirajo: {{ui:scalePercent.title}} (z desnim klikom na del), raztegovanje in {{ui:inspector.deformKeepingZones}} za zoženje, zasuk ali nagib. Če povlečeš ročaj ali vtipkaš velikost, layerling kot vedno poveča celoten del in območje nima učinka. Preveri tudi, ali območje prekriva del in ali je v lastnostih območja označeno {{ui:inspector.keepShapeZone}}.
+
+Več: [Povečava v odstotkih](chapter:izbiranje-in-razporejanje#povecava-v-odstotkih)
+
 ### Kako spremenim en del znotraj skupine?
 
 Izberi skupino in pritisni [[E]] ali jo dvoklikni. Deli takrat ležijo ločeno in jih lahko spreminjaš; ko končaš, se skupina zgradi znova. Zaokrožitve in posnetja, ki so bila na celi skupini, se pri ponovni gradnji izgubijo.

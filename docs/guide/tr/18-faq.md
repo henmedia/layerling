@@ -354,6 +354,12 @@ Hayır, bu bilinçli bir tercih. layerling Tinkercad gibi çalışır: ne görü
 
 Daha fazla bilgi: [Birden fazla parçayı aynı anda değiştirme](chapter:select-and-arrange#birden-fazla-parcay-ayn-anda-degistirme)
 
+### Tutamaçlarla bir parçanın boyutunu değiştirdiğimde korunan bölge neden çalışmıyor?
+
+Korunan bölge yalnızca bir parçayı kendi çevresinde ölçekleyen ya da biçimlendiren komutlarla çalışır: {{ui:scalePercent.title}} (parçaya sağ tıklayın), germe ve daraltma, bükme ya da eğme için {{ui:inspector.deformKeepingZones}}. Bir tutamacı sürüklerseniz veya bir ölçü yazarsanız layerling her zamanki gibi parçanın tamamını ölçekler ve bölgenin hiçbir etkisi olmaz. Ayrıca bölgenin parçayla örtüştüğünü ve bölgenin özelliklerinde {{ui:inspector.keepShapeZone}} seçeneğinin işaretli olduğunu kontrol edin.
+
+Daha fazla bilgi: [Yüzdeyle ölçekleme](chapter:select-and-arrange#yuezdeyle-oelcekleme)
+
 ### Önceki bir durumdan bir parçayı nasıl geri alırım?
 
 Geçmiş görünümünü açın, kaydırıcıyı parçanın hâlâ bulunduğu duruma getirin, parçaya tıklayın ve {{ui:historyView.bringBack}} seçeneğini seçin. Mevcut tasarıma, adında zaman bilgisiyle birlikte olduğu gibi ve bulunduğu yere bir kopyası eklenir.
