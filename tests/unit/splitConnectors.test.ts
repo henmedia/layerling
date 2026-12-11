@@ -119,6 +119,16 @@ describe("where connectors go on one box", () => {
     expectRoomAround(rings, points);
   });
 
+  it("keeps clear of spots where a connector did not fit its half, and puts the second beside the first (Discussion #2609)", () => {
+    const rings = [rectangle(60, 30)];
+    const first = placeConnectorsOnPiece(rings, { diameter: 5, count: 2 });
+    const avoid = [{ x: first[1][0], y: first[1][1] }];
+    const again = placeConnectorsOnPiece(rings, { diameter: 5, count: 2, avoid, avoidRadius: 10 });
+    expect(again).toHaveLength(2);
+    again.forEach(([x, y]) => expect(Math.hypot(x - avoid[0].x, y - avoid[0].y)).toBeGreaterThanOrEqual(10));
+    expectRoomAround(rings, again);
+  });
+
   it("puts four in the quarters of a large square, and as many as asked", () => {
     const rings = [rectangle(100, 100)];
     const points = placeConnectorsOnPiece(rings, { diameter: 5, count: 0 });

@@ -418,7 +418,7 @@ export function planSplitConnectors(runtime: ManifoldToplevel, wholePositive: Ma
   if (options.kind === "dovetail") return planSplitDovetails(runtime, positive, frame, position, pieces, options, created);
   if (options.kind === "lip") return planSplitLips(runtime, positive, frame, position, pieces, options, created);
   const magnets = options.kind === "magnets";
-  const placed = placeSplitConnectors(pieces, connectorPlacement(options));
+  const basePlacement = connectorPlacement(options);
   const toFrame = toSplitFrame(frame);
   // A magnet's pocket must lie in its half with a wall beside it and a skin below; its glue well may open into a hollow.
   const pocket = magnets ? splitMagnetPocket(options) : null;
@@ -444,15 +444,30 @@ export function planSplitConnectors(runtime: ManifoldToplevel, wholePositive: Ma
       return kept.volume() >= PROBE_INSIDE * each.volume();
     });
   };
-  const above = fits(positive, true);
-  const below = options.kind === "dowels" || magnets ? fits(negative, false) : above.map(() => true);
-  const points = placed.points.filter((_, index) => above[index] && below[index]);
+  // Where a connector does not fit its half, the next try spreads them over the spots that do (Discussion #2609: two dowels
+  // side by side where both halves are thick, not one above the other with the upper one in a thin place).
+  const avoid: Array<{ x: number; y: number }> = [];
+  let placed = placeSplitConnectors(pieces, basePlacement);
+  let points: Array<[number, number]> = [];
+  const asked = placed.points.length;
+  for (let round = 0; round < 8; round += 1) {
+    const above = fits(positive, true);
+    const below = options.kind === "dowels" || magnets ? fits(negative, false) : above.map(() => true);
+    points = placed.points.filter((_, index) => above[index] && below[index]);
+    if (points.length === placed.points.length || round === 7) break;
+    placed.points.forEach(([x, y], index) => {
+      if (!(above[index] && below[index])) avoid.push({ x, y });
+    });
+    const next = placeSplitConnectors(pieces, { ...basePlacement, avoid, avoidRadius: probeRadius * 3 });
+    if (next.points.length < points.length) break;
+    placed = { ...next, faces: placed.faces, tooSmall: placed.tooSmall };
+  }
   return {
     frame,
     position,
     points,
     tongues: [],
-    tally: { placed: points.length, faces: placed.faces, tooSmall: placed.tooSmall, tooThin: placed.points.length - points.length },
+    tally: { placed: points.length, faces: placed.faces, tooSmall: placed.tooSmall, tooThin: Math.max(0, asked - points.length) },
   };
 }
 

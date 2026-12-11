@@ -557,7 +557,12 @@ type Candidate = { x: number; y: number; depth: number };
  * What connectors are placed by: their `diameter` and `count` (0: as many as the piece's size suits), and `edgeMargin`
  * where they keep another distance from the edges than a printed connector's diameter and wall.
  */
-export type ConnectorPlacement = Pick<SplitConnectorOptions, "diameter" | "count"> & { edgeMargin?: number };
+export type ConnectorPlacement = Pick<SplitConnectorOptions, "diameter" | "count"> & {
+  edgeMargin?: number;
+  /** Spots where a connector was tried and did not fit its half (too thin there): none is put within `avoidRadius` of them (Discussion #2609). */
+  avoid?: ReadonlyArray<Readonly<{ x: number; y: number }>>;
+  avoidRadius?: number;
+};
 
 const squaredDistance = (a: { x: number; y: number }, b: { x: number; y: number }) => (a.x - b.x) ** 2 + (a.y - b.y) ** 2;
 const round3 = (value: number) => {
@@ -688,6 +693,15 @@ export function placeConnectorsOnPiece(rings: readonly SectionRing[], options: C
       if ((crossed - passed) % 2 === 1) inside.push({ x, y, depth: depthAt(x, y) });
     }
   }
+  const blockedBy = options.avoid && options.avoid.length && options.avoidRadius && options.avoidRadius > 0 ? options.avoid : null;
+  const blockedRadius2 = (options.avoidRadius ?? 0) ** 2;
+  const blocked = (point: { x: number; y: number }) => !!blockedBy && blockedBy.some((spot) => squaredDistance(point, spot) < blockedRadius2);
+  if (blockedBy) {
+    const open = inside.filter((point) => !blocked(point));
+    inside.length = 0;
+    inside.push(...open);
+    if (!inside.length) return [];
+  }
   // The middle of the area as well: on a small round piece the only spot with room may fall between the grid's points.
   let centreX = 0;
   let centreY = 0;
@@ -706,7 +720,7 @@ export function placeConnectorsOnPiece(rings: readonly SectionRing[], options: C
     const x = centreX / (3 * signedArea);
     const y = centreY / (3 * signedArea);
     const depth = insideRings(usable, x, y) ? depthAt(x, y) : -1;
-    if (depth >= margin) room.push({ x, y, depth });
+    if (depth >= margin && !blocked({ x, y })) room.push({ x, y, depth });
   }
   if (!room.length) return [];
 
@@ -718,7 +732,7 @@ export function placeConnectorsOnPiece(rings: readonly SectionRing[], options: C
     for (const middle of shareMiddles(inside, count)) {
       // The middle of its share where it has room, otherwise the nearest spot that has.
       const own = insideRings(usable, middle.x, middle.y) ? depthAt(middle.x, middle.y) : -1;
-      if (own >= margin && clear(middle)) {
+      if (own >= margin && clear(middle) && !blocked(middle)) {
         chosen.push({ ...middle, depth: own });
         continue;
       }

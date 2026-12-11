@@ -442,3 +442,19 @@ describe("a tube split with a lip", () => {
     expect(preview.lips![0][0][1]).toBeCloseTo(20, 3);
   });
 });
+
+describe("two dowels where one half is thin on one side (Discussion #2609)", () => {
+  beforeAll(() => {
+    setManifoldAssetBase(pathToFileURL(path.resolve("node_modules/manifold-3d") + path.sep).href);
+  });
+
+  it("puts both on the thick side instead of losing the one that fell in the thin place", async () => {
+    // A 60 mm block, 40 high, its upper left side cut away down to 24: above a cut at 20 that side is only 4 mm thick.
+    const built = await buildGroupedShapeFromSelection([shape("block", "box", 60, 40), shape("away", "box", 60, 20, { x: -30, elevation: 24, hole: true })], 400_000);
+    if (!built.group) throw new Error("no block");
+    const dowels = { ...SPLIT_CONNECTOR_DEFAULTS, kind: "dowels" as const, count: 2 };
+    const result = await splitShapeByPlane(built.group, across, dowels);
+    if (!result.parts) throw new Error(result.error);
+    expect(result.connectors).toMatchObject({ placed: 2, tooThin: 0 });
+  });
+});
