@@ -406,5 +406,6 @@ Exempel (skala N): 3,6 mm till tröskeln i 3 sättsteg, 6,5 mm fri bredd, steg p
 - {{ui:pipeClamp.gap}} är spalten som skruven drar ihop, och {{ui:pipeClamp.screwSize}} väljer hål, försänkning och mutterficka från M3 till M8.
 - {{ui:pipeClamp.sinkHead}} och {{ui:pipeClamp.nutPocket}} kan stängas av var för sig.
 - {{ui:pipeClamp.parts}} växlar mellan {{ui:pipeClamp.onePiece}} och {{ui:pipeClamp.twoHalves}}.
+- {{ui:pipeClamp.diameter2}} över 0 sätter en andra ring med egen diameter bredvid den första, för två rör sida vid sida: i ett stycke har varje ring sin egen springa och skruv i änden, som två halvor går en springa genom båda ringarna och en skruv sitter i varje ände. {{ui:pipeClamp.screwRows}} sätter flera skruvar sida vid sida på en bred klammer; bredden växer med.
 
 Raden under {{ui:pipeClamp.parts}} visar vilken skruv (ISO 4762) och mutter som passar.

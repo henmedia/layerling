@@ -2564,6 +2564,12 @@ function validateShapeDefinition(definition: Record<string, unknown>, label: str
     if (definition.pipeClampParts !== undefined && definition.pipeClampParts !== "onePiece" && definition.pipeClampParts !== "twoHalves") {
       throw new Error(`${label}.pipeClampParts must be onePiece or twoHalves`);
     }
+    if (definition.pipeClampDiameter2 !== undefined && finiteNumber(definition.pipeClampDiameter2, `${label}.pipeClampDiameter2`) < 0) {
+      throw new Error(`${label}.pipeClampDiameter2 must not be below 0`);
+    }
+    if (definition.pipeClampScrewRows !== undefined && finiteNumber(definition.pipeClampScrewRows, `${label}.pipeClampScrewRows`) < 1) {
+      throw new Error(`${label}.pipeClampScrewRows must be at least 1`);
+    }
     if (definition.pipeClampSinkHead !== undefined && typeof definition.pipeClampSinkHead !== "boolean") {
       throw new Error(`${label}.pipeClampSinkHead must be a boolean`);
     }

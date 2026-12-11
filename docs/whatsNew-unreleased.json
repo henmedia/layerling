@@ -1,6 +1,23 @@
 [
   {
     "topic": {
+      "en": "Shapes and tools",
+      "de": "Formen und Werkzeuge"
+    },
+    "title": {
+      "en": "Pipe clamp for two pipes, and more screws",
+      "de": "Rohrschelle für zwei Rohre und mehr Schrauben"
+    },
+    "body": {
+      "en": "The pipe clamp can now hold two pipes side by side. Give the new setting Second pipe diameter a value above 0 and a second ring joins the first, with its own diameter. In one piece each ring has its own gap and screw at its end; as two halves one gap runs through both rings and a screw sits at each end.\n\nOn a wide clamp you can also set Screws along the width: several screws side by side, with the width growing to hold them. The line under Parts tells you how many screws and nuts to buy.",
+      "de": "Die Rohrschelle kann jetzt zwei Rohre nebeneinander halten. Gib der neuen Einstellung Zweites Rohr, Durchmesser einen Wert über 0, dann kommt neben den ersten Ring ein zweiter mit eigenem Durchmesser. Einteilig hat jeder Ring an seinem Ende einen eigenen Spalt und eine eigene Schraube; als zwei Hälften geht ein Spalt durch beide Ringe, und an jedem Ende sitzt eine Schraube.\n\nBei einer breiten Schelle kannst du außerdem Schrauben entlang der Breite einstellen: mehrere Schrauben nebeneinander, die Breite wächst mit. Die Zeile unter Teile sagt dir, wie viele Schrauben und Muttern du brauchst."
+    },
+    "guide": {
+      "section": "pipeClamp"
+    }
+  },
+  {
+    "topic": {
       "en": "Editing",
       "de": "Bearbeiten"
     },

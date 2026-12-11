@@ -326,6 +326,10 @@ export type ShapeCustomization = {
   pipeClampSinkHead?: boolean;
   pipeClampNutPocket?: boolean;
   pipeClampParts?: "onePiece" | "twoHalves";
+  /** A second pipe for a double clamp (Discussion #2613): its diameter in mm, 0 or unset for one pipe. */
+  pipeClampDiameter2?: number;
+  /** Screws side by side along the pipe at each ear (1 to 8, Discussion #2613). */
+  pipeClampScrewRows?: number;
   /** Caged ladder (lib/cagedLadder.ts, Discussion #2571): rails, rungs, wall brackets and a cage of hoops and vertical bars, in mm; counts are whole numbers and ladderCage turns the cage on or off. */
   ladderWidth?: number;
   ladderRail?: number;
@@ -1582,6 +1586,10 @@ export type WorkplaneShape = {
   pipeClampSinkHead?: boolean;
   pipeClampNutPocket?: boolean;
   pipeClampParts?: "onePiece" | "twoHalves";
+  /** A second pipe for a double clamp (Discussion #2613): its diameter in mm, 0 or unset for one pipe. */
+  pipeClampDiameter2?: number;
+  /** Screws side by side along the pipe at each ear (1 to 8, Discussion #2613). */
+  pipeClampScrewRows?: number;
   /** Caged ladder (lib/cagedLadder.ts, Discussion #2571): rails, rungs, wall brackets and a cage of hoops and vertical bars, in mm; counts are whole numbers and ladderCage turns the cage on or off. */
   ladderWidth?: number;
   ladderRail?: number;

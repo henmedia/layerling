@@ -167,7 +167,7 @@ import { ENTRY_STAIRS_LIMITS, ENTRY_STAIRS_RAILINGS, ENTRY_STAIRS_THIN, entrySta
 import { entryStairsSettingsPatch } from "@/lib/entryStairsEdit";
 import { MAX_VESA_HOLE, MAX_VESA_THICKNESS, MIN_VESA_HOLE, MIN_VESA_THICKNESS, VESA_SPACINGS, maxVesaCorner, normalizeVesaCorner, normalizeVesaHole, normalizeVesaSpacing, vesaLayout, vesaMinSize } from "@/lib/vesaPlate";
 import { DEFAULT_WINDOW_FRAME_COLUMNS, DEFAULT_WINDOW_FRAME_DIVIDER, DEFAULT_WINDOW_FRAME_ROWS, DEFAULT_WINDOW_FRAME_BORDER, normalizeWindowFrameBar, normalizeWindowFrameCount, WINDOW_FRAME_MIN_BAR, WINDOW_FRAME_THIN_BAR, windowFrameLayout } from "@/lib/windowFrameLayout";
-import { MAX_PIPE_CLAMP_DIAMETER, MAX_PIPE_CLAMP_GAP, MAX_PIPE_CLAMP_PLAY, MAX_PIPE_CLAMP_WALL, MIN_PIPE_CLAMP_DIAMETER, MIN_PIPE_CLAMP_GAP, MIN_PIPE_CLAMP_PLAY, MIN_PIPE_CLAMP_WALL, normalizePipeClampDiameter, normalizePipeClampGap, normalizePipeClampNutPocket, normalizePipeClampParts, normalizePipeClampPlay, normalizePipeClampScrewSize, normalizePipeClampSinkHead, normalizePipeClampWall, PIPE_CLAMP_SCREW_SIZES, pipeClampPlan } from "@/lib/pipeClamp";
+import { MAX_PIPE_CLAMP_DIAMETER, MAX_PIPE_CLAMP_GAP, MAX_PIPE_CLAMP_PLAY, MAX_PIPE_CLAMP_SCREW_ROWS, MAX_PIPE_CLAMP_WALL, MIN_PIPE_CLAMP_DIAMETER, MIN_PIPE_CLAMP_GAP, MIN_PIPE_CLAMP_PLAY, MIN_PIPE_CLAMP_SCREW_ROWS, MIN_PIPE_CLAMP_WALL, normalizePipeClampDiameter, normalizePipeClampDiameter2, normalizePipeClampScrewRows, normalizePipeClampGap, normalizePipeClampNutPocket, normalizePipeClampParts, normalizePipeClampPlay, normalizePipeClampScrewSize, normalizePipeClampSinkHead, normalizePipeClampWall, PIPE_CLAMP_SCREW_SIZES, pipeClampPlan } from "@/lib/pipeClamp";
 import {
   DEFAULT_ROUNDED_BOX_CORNER_FILLET,
   DEFAULT_ROUNDED_BOX_TOP_BOTTOM_FILLET,
@@ -2478,9 +2478,10 @@ function getShapePropertiesWithAppLimits(shape: WorkplaneShape, onUpdate: ShapeI
       const next = pipeClampPlan({ ...shape, ...patch });
       onUpdate({ ...patch, width: next.width, depth: next.depth, height: next.height, size: Math.max(next.width, next.depth) });
     };
-    const hardwareHint = t(plan.screwCount === 2 ? "pipeClamp.hardwareTwo" : "pipeClamp.hardwareOne", {
+    const hardwareHint = t(plan.screwCount === 1 ? "pipeClamp.hardwareOne" : plan.screwCount === 2 ? "pipeClamp.hardwareTwo" : "pipeClamp.hardwareMany", {
       size: plan.screwSize,
       length: plan.screwLength,
+      count: plan.screwCount,
     });
     return [
       {
@@ -2491,6 +2492,16 @@ function getShapePropertiesWithAppLimits(shape: WorkplaneShape, onUpdate: ShapeI
         max: MAX_PIPE_CLAMP_DIAMETER,
         step: 0.5,
         onChange: (value) => updateClamp({ pipeClampDiameter: normalizePipeClampDiameter(value) }),
+      },
+      {
+        id: "pipeClampDiameter2",
+        label: t("pipeClamp.diameter2"),
+        value: plan.double ? plan.rings[1].pipeDiameter : 0,
+        min: 0,
+        max: MAX_PIPE_CLAMP_DIAMETER,
+        step: 0.5,
+        hint: plan.double ? undefined : t("pipeClamp.diameter2Hint"),
+        onChange: (value) => updateClamp({ pipeClampDiameter2: normalizePipeClampDiameter2(value) }),
       },
       {
         id: "pipeClampPlay",
@@ -2519,6 +2530,15 @@ function getShapePropertiesWithAppLimits(shape: WorkplaneShape, onUpdate: ShapeI
         step: 0.5,
         hint: plan.height <= plan.minHeight + 1e-6 ? t("pipeClamp.minWidth", { min: plainNumber(plan.minHeight) }) : undefined,
         onChange: (value) => setHeight(Math.max(plan.minHeight, value)),
+      },
+      {
+        id: "pipeClampScrewRows",
+        label: t("pipeClamp.screwRows"),
+        value: plan.screwRows,
+        min: MIN_PIPE_CLAMP_SCREW_ROWS,
+        max: MAX_PIPE_CLAMP_SCREW_ROWS,
+        step: 1,
+        onChange: (value) => updateClamp({ pipeClampScrewRows: normalizePipeClampScrewRows(value) }),
       },
       {
         id: "pipeClampGap",

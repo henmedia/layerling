@@ -57,7 +57,7 @@ import { createArchPartGeometry } from "@/lib/archPartShape";
 import { createPictureFrameGeometry } from "@/lib/pictureFrameShape";
 import { createWindowFrameGeometry } from "@/lib/windowFrameGeometry";
 import { createVesaPlateGeometry } from "@/lib/vesaPlate";
-import { createPipeClampGeometry } from "@/lib/pipeClamp";
+import { createPipeClampGeometry, pipeClampNeedsKernel } from "@/lib/pipeClamp";
 import { createCagedLadderGeometry } from "@/lib/cagedLadderGeometry";
 import { createEntryStairsGeometry } from "@/lib/entryStairsGeometry";
 import { pictureFrameSettingsKey } from "@/lib/pictureFrame/frameSettings";
@@ -521,6 +521,10 @@ export function tapeShapeTopologyKey(shape: WorkplaneShape): string {
     pipeClampSinkHead: shape.pipeClampSinkHead,
     pipeClampNutPocket: shape.pipeClampNutPocket,
     pipeClampParts: shape.pipeClampParts,
+    pipeClampDiameter2: shape.pipeClampDiameter2,
+    pipeClampScrewRows: shape.pipeClampScrewRows,
+    // A clamp for two pipes is cut by Manifold: until it has loaded the first ring is drawn alone (pipeClamp.ts).
+    pipeClampKernel: shape.kind === "pipeClamp" && pipeClampNeedsKernel(shape) ? manifoldRevision() : undefined,
     ladderWidth: shape.ladderWidth,
     ladderRail: shape.ladderRail,
     ladderRung: shape.ladderRung,
@@ -1183,6 +1187,10 @@ export function shapeGeometrySignature(shape: WorkplaneShape): string {
     pipeClampSinkHead: shape.pipeClampSinkHead,
     pipeClampNutPocket: shape.pipeClampNutPocket,
     pipeClampParts: shape.pipeClampParts,
+    pipeClampDiameter2: shape.pipeClampDiameter2,
+    pipeClampScrewRows: shape.pipeClampScrewRows,
+    // A clamp for two pipes is cut by Manifold: until it has loaded the first ring is drawn alone (pipeClamp.ts).
+    pipeClampKernel: shape.kind === "pipeClamp" && pipeClampNeedsKernel(shape) ? manifoldRevision() : undefined,
     ladderWidth: shape.ladderWidth,
     ladderRail: shape.ladderRail,
     ladderRung: shape.ladderRung,

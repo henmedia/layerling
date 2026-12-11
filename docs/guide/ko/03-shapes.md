@@ -406,5 +406,6 @@ layerling의 모든 파트는 도형에서 시작합니다. 도형을 조합하�
 - {{ui:pipeClamp.gap}}은 나사가 조이는 틈이고 {{ui:pipeClamp.screwSize}}는 M3~M8 구멍, 머리 매립, 너트 홈을 정합니다.
 - {{ui:pipeClamp.sinkHead}}와 {{ui:pipeClamp.nutPocket}}은 각각 끌 수 있습니다.
 - {{ui:pipeClamp.parts}}에서 {{ui:pipeClamp.onePiece}}과 {{ui:pipeClamp.twoHalves}}를 전환합니다.
+- {{ui:pipeClamp.diameter2}}를 0보다 크게 하면 첫 번째 링 옆에 자체 지름의 두 번째 링이 붙어 두 파이프를 나란히 잡습니다. 한 조각이면 각 링이 자기 쪽 끝에 틈과 나사를 따로 갖고, 두 조각이면 틈 하나가 두 링을 관통하고 양끝에 나사가 하나씩 들어갑니다. {{ui:pipeClamp.screwRows}}는 넓은 클램프에 나사를 나란히 여러 개 넣으며, 폭이 그에 맞춰 커집니다.
 
 {{ui:pipeClamp.parts}} 아래 줄에서 맞는 나사(ISO 4762)와 너트를 확인할 수 있습니다.

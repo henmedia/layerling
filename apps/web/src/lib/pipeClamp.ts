@@ -1,6 +1,8 @@
 import * as THREE from "three";
 import { IndexedMesh } from "@/lib/enclosureMesh";
-import { pipeClampHexPoints, pipeClampPlan, type PipeClampFields, type PipeClampPlan } from "@/lib/pipeClampPlan";
+import { loadedManifoldRuntime, requestManifoldRuntime } from "@/lib/manifoldHandle";
+import { pipeClampDoubleGeometry } from "@/lib/pipeClampDouble";
+import { normalizePipeClampDiameter2, pipeClampHexPoints, pipeClampPlan, type PipeClampFields, type PipeClampPlan } from "@/lib/pipeClampPlan";
 
 /* The pipe clamp's display mesh; its measures are in pipeClampPlan.ts. */
 
@@ -93,7 +95,7 @@ function addEarBlock(
   seamVertices: Map<string, [number, number]>,
   holeSides: number,
 ) {
-  const { halfGap, earOuterX, rOut, earOuterZ, zScrew, zShift, height: H, yScrew, fastener, sinkHead, nutPocket, headDepth, nutDepth } = plan;
+  const { halfGap, earOuterX, rOut, earOuterZ, zScrew, zShift, height: H, screwYs, fastener, sinkHead, nutPocket, headDepth, nutDepth } = plan;
   const seamRawZ = zSign * rOut;
   const endRawZ = zSign * earOuterZ;
   const seamZ = seamRawZ + zShift;
@@ -117,12 +119,12 @@ function addEarBlock(
   mesh.quad(innerSeamB, innerEndB, outerEndB, outerSeamB);
 
   const rShaft = fastener.shaft / 2;
-  const circleLoopAt = (x: number, r: number) => {
+  const circleLoopAt = (x: number, r: number, yCentre: number) => {
     const ids: number[] = [];
     const pts: THREE.Vector2[] = [];
     for (let k = 0; k < holeSides; k += 1) {
       const a = (2 * Math.PI * k) / holeSides;
-      const y = yScrew + r * Math.cos(a);
+      const y = yCentre + r * Math.cos(a);
       const z = screwZ + r * Math.sin(a);
       ids.push(mesh.point(x, y, z));
       pts.push(new THREE.Vector2(y, z));
@@ -130,8 +132,8 @@ function addEarBlock(
     return { ids, pts };
   };
 
-  const hexLoopAt = (x: number) => {
-    const raw = pipeClampHexPoints(yScrew, screwZ, fastener.nutAcrossFlats, fastener.nutAcrossCorners);
+  const hexLoopAt = (x: number, yCentre: number) => {
+    const raw = pipeClampHexPoints(yCentre, screwZ, fastener.nutAcrossFlats, fastener.nutAcrossCorners);
     const ids = raw.map(([y, z]) => mesh.point(x, y, z));
     const pts = raw.map(([y, z]) => new THREE.Vector2(y, z));
     return { ids, pts };
@@ -145,8 +147,8 @@ function addEarBlock(
     }
   };
 
-  // Inner X face (facing the gap, normal = -side along X) always has the clearance hole.
-  const innerShaft = circleLoopAt(xInner, rShaft);
+  // Inner X face (facing the gap, normal = -side along X) always has the clearance holes, one per row of screws.
+  const innerShafts = screwYs.map((y) => circleLoopAt(xInner, rShaft, y));
   const innerRectIds = [innerSeamB, innerEndB, innerEndT, innerSeamT];
   const innerRect2d = [
     new THREE.Vector2(0, seamZ),
@@ -154,7 +156,7 @@ function addEarBlock(
     new THREE.Vector2(H, endZ),
     new THREE.Vector2(H, seamZ),
   ];
-  pushPlanarCap(mesh, innerRectIds, innerRect2d, [innerShaft.ids], [innerShaft.pts], [-side, 0, 0]);
+  pushPlanarCap(mesh, innerRectIds, innerRect2d, innerShafts.map((loop) => loop.ids), innerShafts.map((loop) => loop.pts), [-side, 0, 0]);
 
   const outerRectIds = [outerSeamB, outerEndB, outerEndT, outerSeamT];
   const outerRect2d = [
@@ -167,26 +169,30 @@ function addEarBlock(
   // Left ear (side === -1) holds the optional round head counterbore; right ear (side === +1) holds the optional hex nut pocket.
   if (side === -1 && sinkHead && headDepth > 0) {
     const xSeat = xOuter + headDepth; // towards gap (less negative X)
-    const outerHead = circleLoopAt(xOuter, fastener.headDiameter / 2);
-    const seatHead = circleLoopAt(xSeat, fastener.headDiameter / 2);
-    const seatShaft = circleLoopAt(xSeat, rShaft);
-    pushPlanarCap(mesh, outerRectIds, outerRect2d, [outerHead.ids], [outerHead.pts], [side, 0, 0]);
-    connectRings(outerHead.ids, seatHead.ids);
-    pushPlanarCap(mesh, seatHead.ids, seatHead.pts, [seatShaft.ids], [seatShaft.pts], [side, 0, 0]);
-    connectRings(seatShaft.ids, innerShaft.ids);
+    const outerHeads = screwYs.map((y) => circleLoopAt(xOuter, fastener.headDiameter / 2, y));
+    pushPlanarCap(mesh, outerRectIds, outerRect2d, outerHeads.map((loop) => loop.ids), outerHeads.map((loop) => loop.pts), [side, 0, 0]);
+    screwYs.forEach((y, row) => {
+      const seatHead = circleLoopAt(xSeat, fastener.headDiameter / 2, y);
+      const seatShaft = circleLoopAt(xSeat, rShaft, y);
+      connectRings(outerHeads[row].ids, seatHead.ids);
+      pushPlanarCap(mesh, seatHead.ids, seatHead.pts, [seatShaft.ids], [seatShaft.pts], [side, 0, 0]);
+      connectRings(seatShaft.ids, innerShafts[row].ids);
+    });
   } else if (side === 1 && nutPocket && nutDepth > 0) {
     const xSeat = xOuter - nutDepth; // towards gap (smaller positive X)
-    const outerNut = hexLoopAt(xOuter);
-    const seatNut = hexLoopAt(xSeat);
-    const seatShaft = circleLoopAt(xSeat, rShaft);
-    pushPlanarCap(mesh, outerRectIds, outerRect2d, [outerNut.ids], [outerNut.pts], [side, 0, 0]);
-    connectRings(outerNut.ids, seatNut.ids);
-    pushPlanarCap(mesh, seatNut.ids, seatNut.pts, [seatShaft.ids], [seatShaft.pts], [side, 0, 0]);
-    connectRings(seatShaft.ids, innerShaft.ids);
+    const outerNuts = screwYs.map((y) => hexLoopAt(xOuter, y));
+    pushPlanarCap(mesh, outerRectIds, outerRect2d, outerNuts.map((loop) => loop.ids), outerNuts.map((loop) => loop.pts), [side, 0, 0]);
+    screwYs.forEach((y, row) => {
+      const seatNut = hexLoopAt(xSeat, y);
+      const seatShaft = circleLoopAt(xSeat, rShaft, y);
+      connectRings(outerNuts[row].ids, seatNut.ids);
+      pushPlanarCap(mesh, seatNut.ids, seatNut.pts, [seatShaft.ids], [seatShaft.pts], [side, 0, 0]);
+      connectRings(seatShaft.ids, innerShafts[row].ids);
+    });
   } else {
-    const outerShaft = circleLoopAt(xOuter, rShaft);
-    pushPlanarCap(mesh, outerRectIds, outerRect2d, [outerShaft.ids], [outerShaft.pts], [side, 0, 0]);
-    connectRings(outerShaft.ids, innerShaft.ids);
+    const outerShafts = screwYs.map((y) => circleLoopAt(xOuter, rShaft, y));
+    pushPlanarCap(mesh, outerRectIds, outerRect2d, outerShafts.map((loop) => loop.ids), outerShafts.map((loop) => loop.pts), [side, 0, 0]);
+    outerShafts.forEach((loop, row) => connectRings(loop.ids, innerShafts[row].ids));
   }
 }
 
@@ -276,6 +282,23 @@ export function pipeClampMesh(fields: PipeClampFields, sides = 64) {
   return { mesh, plan };
 }
 
+/**
+ * Whether the clamp is built by Manifold, so that it is drawn again once Manifold has loaded: the clamp for two pipes
+ * (Discussion #2613). Until then, and where Manifold cannot build it, the first ring is drawn alone.
+ */
+export function pipeClampNeedsKernel(fields: PipeClampFields) {
+  return normalizePipeClampDiameter2(fields.pipeClampDiameter2) > 0;
+}
+
 export function createPipeClampGeometry(fields: PipeClampFields, sides = 64): THREE.BufferGeometry {
+  if (pipeClampNeedsKernel(fields)) {
+    const runtime = loadedManifoldRuntime();
+    if (!runtime) requestManifoldRuntime();
+    else {
+      const double = pipeClampDoubleGeometry(runtime, pipeClampPlan(fields), sides);
+      if (double) return double;
+    }
+    return pipeClampMesh({ ...fields, pipeClampDiameter2: 0 }, sides).mesh.geometry(30);
+  }
   return pipeClampMesh(fields, sides).mesh.geometry(30);
 }

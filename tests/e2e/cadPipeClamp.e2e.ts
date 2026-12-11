@@ -2,6 +2,8 @@ import { beforeAll, describe, expect, it } from "vitest";
 import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
 import { OcctKernel, type ShapeHandle } from "occt-wasm";
+import manifoldModule from "manifold-3d";
+import { rememberManifoldRuntime } from "@/lib/manifoldHandle";
 import type { WorkplaneShape } from "@/types/layerling";
 import { cadModifierEnclosureForShape, cadProfileExpectation } from "@/lib/cadProfileExtrusion";
 import { cadProfileSolidMismatch } from "@/lib/cadProfileSolid";
@@ -38,6 +40,10 @@ describe("exact OCCT bodies for pipeClamp", () => {
   beforeAll(async () => {
     const wasm = join(dirname(fileURLToPath(import.meta.resolve("occt-wasm"))), "occt-wasm.wasm");
     cad = await OcctKernel.init({ wasm });
+    // A clamp for two pipes is drawn by Manifold (Discussion #2613).
+    const runtime = await manifoldModule();
+    runtime.setup();
+    rememberManifoldRuntime(runtime);
   });
 
   const surfaceTypes = (solid: ShapeHandle) => {
@@ -118,5 +124,28 @@ describe("exact OCCT bodies for pipeClamp", () => {
     expect(cad.isSolid(solid)).toBe(true);
     const types = surfaceTypes(solid);
     expect(types.every((t) => t === "plane" || t === "cylinder")).toBe(true);
+  });
+
+  it("screws side by side (Discussion #2613): valid solid, planes and cylinders only, matches mesh volume", () => {
+    for (const parts of ["onePiece", "twoHalves"] as const) {
+      const { solid, expected } = buildExact(clampShape({ pipeClampParts: parts, pipeClampScrewRows: 3, height: 60 }));
+      const types = surfaceTypes(solid);
+      expect(types.every((t) => t === "plane" || t === "cylinder")).toBe(true);
+      expect(Math.abs(cad.getVolume(solid) - expected.volume) / expected.volume).toBeLessThan(0.015);
+    }
+  });
+
+  it("clamp for two pipes (Discussion #2613): valid, planes and cylinders only, matches the display body, one piece and two halves", () => {
+    for (const parts of ["onePiece", "twoHalves"] as const) {
+      for (const extra of [{ pipeClampDiameter2: 25 }, { pipeClampDiameter2: 12, pipeClampScrewRows: 2, height: 40 }, { pipeClampDiameter2: 40, pipeClampWall: 8, pipeClampScrewSize: "M6" as const }]) {
+        const source = clampShape({ pipeClampParts: parts, ...extra });
+        const { solid, expected } = buildExact(source);
+        const solids = cad.getSubShapes(solid, "solid");
+        expect(solids.length === 2 ? "two" : "one", `${parts} ${JSON.stringify(extra)}`).toBe(parts === "twoHalves" ? "two" : "one");
+        const types = surfaceTypes(solid);
+        expect(types.every((t) => t === "plane" || t === "cylinder")).toBe(true);
+        expect(Math.abs(cad.getVolume(solid) - expected.volume) / expected.volume).toBeLessThan(0.015);
+      }
+    }
   });
 });

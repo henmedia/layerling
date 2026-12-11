@@ -6,6 +6,10 @@ code still carries it - so a lower number further down is older, not newer.
 
 ## Unreleased
 
+### Shapes and tools
+
+- **Pipe clamp: a clamp for two pipes, and screws side by side (Discussion #2613, Bav-Peek; also asked in #2523):** The new setting **Second pipe diameter** (0 = one pipe) puts a second ring beside the first, with its own diameter and one wall between the two bores. In one piece each ring has its own gap, ears and screw at its end of the body; as two halves one gap runs through both rings and a screw sits at each end. The other settings (play, wall, gap, screw size, pockets) apply to both rings. **Screws along the width** (1 to 8) puts several screws side by side at each ear of a wide clamp; the width grows so that each keeps the same material above, below and between, and the line under **Parts** counts the screws and nuts to buy. The clamp for two pipes is drawn by the kernel (the first ring alone until it has loaded) and built as an exact CAD body for edge treatments and STEP export. Guide in all 27 languages. MCP: `pipeClampDiameter2`, `pipeClampScrewRows`.
+
 ### Editing
 
 - **A round body lying on its side keeps its axis when its diameter changes (Discussion #2616, BigToyBox; also asked in #2000, MartinShake):** A size typed in the properties keeps the bottom of a body where it is. Standing up, a cylinder's diameter only goes sideways, so it stayed centred; lying on its side the diameter also goes up and down, and the axis climbed. Now the diameter of a cylinder, tube, cone or ellipse lying on its side grows round its axis in the properties without a key, as Alt+Enter already did. Its length and every other body work as before.

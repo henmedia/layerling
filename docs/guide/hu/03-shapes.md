@@ -406,5 +406,6 @@ A {{ui:shape.pipeClamp}} csövet vagy rudat fog közre csavarral és anyával. A
 - A {{ui:pipeClamp.gap}} a rés, amelyet a csavar összehúz, a {{ui:pipeClamp.screwSize}} pedig M3-tól M8-ig választja ki a furatot, süllyesztést és anyafészket.
 - A {{ui:pipeClamp.sinkHead}} és a {{ui:pipeClamp.nutPocket}} külön kikapcsolható.
 - A {{ui:pipeClamp.parts}} a {{ui:pipeClamp.onePiece}} és a {{ui:pipeClamp.twoHalves}} között vált.
+- {{ui:pipeClamp.diameter2}} 0 felett egy második gyűrűt tesz az első mellé, saját átmérővel, két egymás melletti csőhöz: egy darabban minden gyűrűnek a saját végén van külön rése és csavarja, két félként egy rés megy át mindkét gyűrűn, és mindkét végén van egy csavar. {{ui:pipeClamp.screwRows}} széles bilincsen több csavart tesz egymás mellé; a szélesség együtt nő.
 
 A {{ui:pipeClamp.parts}} alatti sor megmondja, milyen csavart (ISO 4762) és anyát vegyél.

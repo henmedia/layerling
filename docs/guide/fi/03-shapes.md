@@ -406,5 +406,6 @@ Esimerkki (N-mittakaava): 3,6 mm kynnykseen 3 nousussa, 6,5 mm vapaata leveyttä
 - {{ui:pipeClamp.gap}} on rako, jonka ruuvi kiristää, ja {{ui:pipeClamp.screwSize}} valitsee reiän, upotuksen ja mutteritaskun koosta M3–M8.
 - {{ui:pipeClamp.sinkHead}} ja {{ui:pipeClamp.nutPocket}} voidaan poistaa käytöstä erikseen.
 - {{ui:pipeClamp.parts}} vaihtaa tilojen {{ui:pipeClamp.onePiece}} ja {{ui:pipeClamp.twoHalves}} välillä.
+- {{ui:pipeClamp.diameter2}} yli 0 lisää ensimmäisen viereen toisen renkaan omalla halkaisijallaan kahta vierekkäistä putkea varten: yksiosaisena kummallakin renkaalla on päässään oma rako ja ruuvi, kaksiosaisena yksi rako kulkee molempien renkaiden läpi ja kummassakin päässä on ruuvi. {{ui:pipeClamp.screwRows}} asettaa leveään kiinnikkeeseen useita ruuveja vierekkäin; leveys kasvaa niiden mukana.
 
 Rivi kohdan {{ui:pipeClamp.parts}} alla kertoo sopivan ruuvin (ISO 4762) ja mutterin.

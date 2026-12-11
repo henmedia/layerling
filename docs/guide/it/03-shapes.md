@@ -402,5 +402,6 @@ Esempio (scala N): 3,6 mm fino alla soglia in 3 alzate, 6,5 mm liberi, pedate di
 - {{ui:pipeClamp.gap}} è la fessura chiusa dalla vite e {{ui:pipeClamp.screwSize}} imposta foro, incasso e sede del dado da M3 a M8.
 - {{ui:pipeClamp.sinkHead}} e {{ui:pipeClamp.nutPocket}} si possono disattivare singolarmente.
 - {{ui:pipeClamp.parts}} sceglie tra {{ui:pipeClamp.onePiece}} e {{ui:pipeClamp.twoHalves}}.
+- {{ui:pipeClamp.diameter2}} sopra 0 aggiunge un secondo anello accanto al primo, con il suo diametro, per due tubi affiancati: in un pezzo ogni anello ha la propria fessura e la propria vite alla sua estremità, in due metà una fessura attraversa entrambi gli anelli e c'è una vite a ogni estremità. {{ui:pipeClamp.screwRows}} mette più viti affiancate su una fascetta larga; la larghezza cresce per ospitarle.
 
 La riga sotto {{ui:pipeClamp.parts}} indica la vite (ISO 4762) e il dado da acquistare.

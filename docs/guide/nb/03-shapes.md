@@ -406,5 +406,6 @@ Eksempel (skala N): 3,6 mm til terskelen i 3 opptrinn, 6,5 mm fri bredde, inntri
 - {{ui:pipeClamp.gap}} er spalten skruen lukker, og {{ui:pipeClamp.screwSize}} velger hull, forsenkning og mutterlomme fra M3 til M8.
 - {{ui:pipeClamp.sinkHead}} og {{ui:pipeClamp.nutPocket}} kan slås av hver for seg.
 - {{ui:pipeClamp.parts}} bytter mellom {{ui:pipeClamp.onePiece}} og {{ui:pipeClamp.twoHalves}}.
+- {{ui:pipeClamp.diameter2}} over 0 setter en andre ring med egen diameter ved siden av den første, for to rør side ved side: i ett stykke har hver ring sin egen spalte og skrue i enden, som to halvdeler går én spalte gjennom begge ringene og det sitter en skrue i hver ende. {{ui:pipeClamp.screwRows}} setter flere skruer side ved side på en bred klemme; bredden vokser med.
 
 Linjen under {{ui:pipeClamp.parts}} viser hvilken skrue (ISO 4762) og mutter som passer.

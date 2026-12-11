@@ -1,4 +1,6 @@
-import { describe, expect, it } from "vitest";
+import { beforeAll, describe, expect, it } from "vitest";
+import manifoldModule from "manifold-3d";
+import { rememberManifoldRuntime } from "@/lib/manifoldHandle";
 import {
   DEFAULT_PIPE_CLAMP_DIAMETER,
   DEFAULT_PIPE_CLAMP_GAP,
@@ -231,10 +233,138 @@ describe("pipeClamp .lyl save/open and MCP registration", () => {
       "pipeClampSinkHead",
       "pipeClampNutPocket",
       "pipeClampParts",
+      "pipeClampDiameter2",
+      "pipeClampScrewRows",
     ] as const;
     for (const key of keys) {
       expect(MCP_SHAPE_SETTING_KEYS).toContain(key);
       expect(settingKinds[key]).toEqual(["pipeClamp"]);
     }
+  });
+});
+
+/** Closed directed mesh edges: every edge of the geometry is met once each way. */
+function openEdges(geometry: ReturnType<typeof createPipeClampGeometry>) {
+  const p = geometry.getAttribute("position").array as Float32Array;
+  const key = (at: number) => `${Math.round(p[at] * 1e3)},${Math.round(p[at + 1] * 1e3)},${Math.round(p[at + 2] * 1e3)}`;
+  const count = new Map<string, number>();
+  for (let t = 0; t < p.length; t += 9) {
+    const ids = [key(t), key(t + 3), key(t + 6)];
+    for (let e = 0; e < 3; e += 1) {
+      const edge = `${ids[e]}|${ids[(e + 1) % 3]}`;
+      count.set(edge, (count.get(edge) ?? 0) + 1);
+    }
+  }
+  let open = 0;
+  for (const [edge, n] of count) {
+    const [from, to] = edge.split("|");
+    if ((count.get(`${to}|${from}`) ?? 0) !== n) open += 1;
+  }
+  return open;
+}
+
+describe("pipe clamp with screws side by side (Discussion #2613)", () => {
+  it("keeps one screw as before and spreads several evenly along the width", () => {
+    expect(pipeClampPlan({}).screwYs).toEqual([6]);
+    expect(pipeClampPlan({}).screwRows).toBe(1);
+    const plan = pipeClampPlan({ pipeClampScrewRows: 3, height: 60 });
+    expect(plan.screwYs).toHaveLength(3);
+    const gaps = [plan.screwYs[0], plan.screwYs[1] - plan.screwYs[0], plan.screwYs[2] - plan.screwYs[1], plan.height - plan.screwYs[2]];
+    expect(gaps[1]).toBeCloseTo(gaps[2], 6);
+    expect(gaps[0]).toBeCloseTo(gaps[3], 6);
+    expect(plan.screwCount).toBe(3);
+    expect(pipeClampPlan({ pipeClampScrewRows: 3, pipeClampParts: "twoHalves" }).screwCount).toBe(6);
+  });
+
+  it("grows the width to hold the screws and keeps the material between them", () => {
+    const one = pipeClampPlan({});
+    const four = pipeClampPlan({ pipeClampScrewRows: 4, height: 10 });
+    expect(four.tooNarrow).toBe(true);
+    expect(four.height).toBeGreaterThan(one.height * 3);
+    const pocket = Math.max(four.fastener.shaft, four.fastener.headDiameter, four.fastener.nutAcrossFlats);
+    for (let k = 1; k < 4; k += 1) expect(four.screwYs[k] - four.screwYs[k - 1] - pocket).toBeGreaterThanOrEqual(1.2 - 1e-6);
+    expect(four.screwYs[0] - pocket / 2).toBeGreaterThanOrEqual(1.2 - 1e-6);
+  });
+
+  it("builds a closed body with every screw hole, one piece and two halves", () => {
+    for (const parts of ["onePiece", "twoHalves"] as const) {
+      const fields = { pipeClampParts: parts, pipeClampScrewRows: 3, height: 60 } as const;
+      const { mesh } = pipeClampMesh(fields, 48);
+      mesh.orient();
+      expect(mesh.volume()).toBeGreaterThan(0);
+      const geometry = createPipeClampGeometry(fields, 48);
+      expect(openEdges(geometry), parts).toBe(0);
+      const single = createPipeClampGeometry({ pipeClampParts: parts, height: 60 }, 48);
+      // Three screws' holes and pockets take material off.
+      const volume = (g: typeof geometry) => {
+        const p = g.getAttribute("position").array as Float32Array;
+        let v = 0;
+        for (let t = 0; t < p.length; t += 9) {
+          v += (p[t] * (p[t + 4] * p[t + 8] - p[t + 5] * p[t + 7]) - p[t + 1] * (p[t + 3] * p[t + 8] - p[t + 5] * p[t + 6]) + p[t + 2] * (p[t + 3] * p[t + 7] - p[t + 4] * p[t + 6])) / 6;
+        }
+        return Math.abs(v);
+      };
+      expect(volume(geometry)).toBeLessThan(volume(single));
+    }
+  });
+});
+
+describe("pipe clamp for two pipes (Discussion #2613)", () => {
+  beforeAll(async () => {
+    const runtime = await manifoldModule();
+    runtime.setup();
+    rememberManifoldRuntime(runtime);
+  });
+
+  it("is one pipe unless a second diameter is given", () => {
+    expect(pipeClampPlan({}).double).toBe(false);
+    expect(pipeClampPlan({ pipeClampDiameter2: 0 }).double).toBe(false);
+    expect(pipeClampPlan({ pipeClampDiameter2: -3 }).double).toBe(false);
+    expect(pipeClampPlan({ pipeClampDiameter2: 2 }).rings[1].pipeDiameter).toBe(4);
+    expect(pipeClampPlan({ pipeClampDiameter2: 500 }).rings[1].pipeDiameter).toBe(200);
+  });
+
+  it("puts the rings side by side with one wall between the bores and the ears at the two ends", () => {
+    const plan = pipeClampPlan({ pipeClampDiameter2: 32 });
+    const [a, b] = plan.rings;
+    expect(plan.double).toBe(true);
+    expect(plan.screwCount).toBe(2);
+    expect(b.centerZ - a.centerZ - a.rIn - b.rIn).toBeCloseTo(plan.wall, 6);
+    expect(a.direction).toBe(-1);
+    expect(b.direction).toBe(1);
+    expect(plan.depth).toBeCloseTo(a.earOuterZ + b.centerZ + b.earOuterZ, 2);
+    expect(plan.width).toBeGreaterThanOrEqual(2 * b.rOut - 1e-6);
+  });
+
+  it("builds a closed body of the planned size, one piece and two halves, with different diameters and rows", () => {
+    for (const parts of ["onePiece", "twoHalves"] as const) {
+      for (const extra of [{}, { pipeClampDiameter2: 10, pipeClampScrewRows: 2, height: 40 }, { pipeClampDiameter2: 60, pipeClampWall: 8 }]) {
+        const fields = { pipeClampDiameter: 25, pipeClampDiameter2: 25, pipeClampParts: parts, ...extra } as const;
+        const plan = pipeClampPlan(fields);
+        const geometry = createPipeClampGeometry(fields, 48);
+        expect(openEdges(geometry), `${parts} ${JSON.stringify(extra)}`).toBe(0);
+        geometry.computeBoundingBox();
+        const box = geometry.boundingBox!;
+        expect(box.min.y).toBeCloseTo(0, 4);
+        expect(box.max.y).toBeCloseTo(plan.height, 4);
+        expect(Math.abs(box.max.z - box.min.z - plan.depth)).toBeLessThan(0.2);
+        expect(Math.abs(box.max.x - box.min.x - plan.width)).toBeLessThan(0.2);
+      }
+    }
+  });
+
+  it("holds the two halves apart by the gap along the whole body", () => {
+    const geometry = createPipeClampGeometry({ pipeClampDiameter2: 25, pipeClampParts: "twoHalves", pipeClampGap: 3 }, 48);
+    const p = geometry.getAttribute("position").array as Float32Array;
+    let nearGap = 0;
+    for (let at = 0; at < p.length; at += 3) if (Math.abs(p[at]) < 1.5 - 1e-3) nearGap += 1;
+    expect(nearGap).toBe(0);
+  });
+
+  it("keeps a clamp for two pipes through a saved project", () => {
+    const shape = makeShapeFromAsset(toolbarShapeAssets.find((item) => item.id === "pipeClamp")!, undefined, { pipeClampDiameter2: 16, pipeClampScrewRows: 2 });
+    expect(shape.pipeClampDiameter2).toBe(16);
+    expect(shape.pipeClampScrewRows).toBe(2);
+    expect(shape.width).toBeCloseTo(pipeClampPlan(shape).width, 2);
   });
 });

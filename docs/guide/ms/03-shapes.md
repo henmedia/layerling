@@ -406,5 +406,6 @@ Contoh (skala N): 3.6 mm ke ambang dalam 3 anak tangga, lebar bersih 6.5 mm, ana
 - {{ui:pipeClamp.gap}} ialah celah yang dirapatkan skru dan {{ui:pipeClamp.screwSize}} memilih lubang, benaman kepala dan poket nat dari M3 hingga M8.
 - {{ui:pipeClamp.sinkHead}} dan {{ui:pipeClamp.nutPocket}} boleh dimatikan secara berasingan.
 - {{ui:pipeClamp.parts}} menukar antara {{ui:pipeClamp.onePiece}} dan {{ui:pipeClamp.twoHalves}}.
+- {{ui:pipeClamp.diameter2}} melebihi 0 menambah gelang kedua di sebelah yang pertama, dengan diameternya sendiri, untuk dua paip bersebelahan: dalam satu kepingan setiap gelang mempunyai celah dan skru sendiri di hujungnya, sebagai dua separuh satu celah melalui kedua-dua gelang dan terdapat satu skru di setiap hujung. {{ui:pipeClamp.screwRows}} meletakkan beberapa skru bersebelahan pada pengapit yang lebar; lebar bertambah untuk memuatkannya.
 
 Baris di bawah {{ui:pipeClamp.parts}} menyatakan skru (ISO 4762) dan nat yang sesuai.

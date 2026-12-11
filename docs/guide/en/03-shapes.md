@@ -406,5 +406,6 @@ Example (N scale): 3.6 mm to the threshold in 3 risers, 6.5 mm clear, treads 1.3
 - {{ui:pipeClamp.gap}} is the slit the screw closes, and {{ui:pipeClamp.screwSize}} picks the clearance hole, head counterbore and hex nut pocket from M3 to M8.
 - {{ui:pipeClamp.sinkHead}} and {{ui:pipeClamp.nutPocket}} can each be turned off for a plain hole on that side.
 - {{ui:pipeClamp.parts}} switches between {{ui:pipeClamp.onePiece}} and {{ui:pipeClamp.twoHalves}} (two opposite gaps and two screws).
+- {{ui:pipeClamp.diameter2}} above 0 adds a second ring beside the first, with its own diameter, for two pipes side by side: in one piece each ring has its own gap and screw at its end, as two halves one gap runs through both rings and a screw sits at each end. {{ui:pipeClamp.screwRows}} puts several screws side by side on a wide clamp; the width grows to hold them.
 
 The line under {{ui:pipeClamp.parts}} tells you which screw (ISO 4762) and nut to buy. If {{ui:pipeClamp.widthAlongPipe}} is too narrow for the screw head or nut pocket, the panel shows the smallest width that fits and keeps the body closed.

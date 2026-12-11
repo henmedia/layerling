@@ -32,6 +32,13 @@ export const DEFAULT_PIPE_CLAMP_WALL = 4;
 export const MIN_PIPE_CLAMP_WALL = 1.2;
 export const MAX_PIPE_CLAMP_WALL = 20;
 
+/** The second pipe of a double clamp (Discussion #2613): 0 is none, else the same range as the first. */
+export const NO_PIPE_CLAMP_SECOND_PIPE = 0;
+/** Screws side by side along the pipe on a wide clamp (Discussion #2613). */
+export const MIN_PIPE_CLAMP_SCREW_ROWS = 1;
+export const MAX_PIPE_CLAMP_SCREW_ROWS = 8;
+export const DEFAULT_PIPE_CLAMP_SCREW_ROWS = 1;
+
 export const DEFAULT_PIPE_CLAMP_WIDTH = 12;
 
 export const DEFAULT_PIPE_CLAMP_GAP = 3;
@@ -65,6 +72,8 @@ export type PipeClampFields = {
   pipeClampSinkHead?: boolean;
   pipeClampNutPocket?: boolean;
   pipeClampParts?: PipeClampParts | string;
+  pipeClampDiameter2?: number;
+  pipeClampScrewRows?: number;
 };
 
 export type PipeClampFastener = {
@@ -110,6 +119,15 @@ export function normalizePipeClampGap(value: unknown) {
   return finite(value) ? clamp(value, MIN_PIPE_CLAMP_GAP, MAX_PIPE_CLAMP_GAP) : DEFAULT_PIPE_CLAMP_GAP;
 }
 
+/** The second pipe's diameter: 0 (or nothing) is a clamp for one pipe. */
+export function normalizePipeClampDiameter2(value: unknown) {
+  return finite(value) && value > 0 ? clamp(value, MIN_PIPE_CLAMP_DIAMETER, MAX_PIPE_CLAMP_DIAMETER) : NO_PIPE_CLAMP_SECOND_PIPE;
+}
+
+export function normalizePipeClampScrewRows(value: unknown) {
+  return finite(value) ? clamp(Math.round(value), MIN_PIPE_CLAMP_SCREW_ROWS, MAX_PIPE_CLAMP_SCREW_ROWS) : DEFAULT_PIPE_CLAMP_SCREW_ROWS;
+}
+
 export function normalizePipeClampScrewSize(value: unknown): PipeClampScrewSize {
   return isPipeClampScrewSize(value) ? value : DEFAULT_PIPE_CLAMP_SCREW_SIZE;
 }
@@ -151,6 +169,21 @@ export function nextIso4762Length(needed: number): number {
   }
   return Math.ceil(needed / 10) * 10;
 }
+
+/** One ring of the clamp, in raw Z (before zShift): where it sits, which way its ears point and where its screw lies. */
+export type PipeClampRing = {
+  /** Z of the ring's centre; the first ring is at 0. */
+  centerZ: number;
+  /** -1: the ears reach out towards -Z, 1: towards +Z. */
+  direction: -1 | 1;
+  pipeDiameter: number;
+  rIn: number;
+  rOut: number;
+  /** Distance from the ring's centre to the screw axis, along its ears. */
+  zScrew: number;
+  /** Distance from the ring's centre to the outer end of its ears. */
+  earOuterZ: number;
+};
 
 export type PipeClampPlan = {
   pipeDiameter: number;
@@ -198,8 +231,16 @@ export type PipeClampPlan = {
   yScrew: number;
   /** Recommended ISO 4762 socket head cap screw length (mm). */
   screwLength: number;
-  /** Number of screws and nuts needed (1 for one piece, 2 for two halves). */
-  screwCount: 1 | 2;
+  /** Screws side by side along the pipe at each ear (Discussion #2613). */
+  screwRows: number;
+  /** Height above the print bed of each row's screw axis (mm). */
+  screwYs: number[];
+  /** Whether the clamp holds two pipes (Discussion #2613). */
+  double: boolean;
+  /** The ring or rings: one, or two for a double clamp; the first is the one the single-clamp fields describe. */
+  rings: PipeClampRing[];
+  /** Number of screws and nuts needed all in all. */
+  screwCount: number;
 };
 
 /** Everything the display mesh and the exact OCCT solid are built from, in the shape's own frame. */
@@ -218,7 +259,11 @@ export function pipeClampPlan(fields: PipeClampFields): PipeClampPlan {
   const rIn = innerDiameter / 2;
   const rOut = rIn + wall;
   // Keep the gap narrower than the inner bore so the ring walls always meet the bore cleanly.
-  const gap = Math.min(askedGap, Math.max(MIN_PIPE_CLAMP_GAP, innerDiameter - 0.8));
+  const secondDiameter = normalizePipeClampDiameter2(fields.pipeClampDiameter2);
+  const double = secondDiameter > 0;
+  const innerDiameter2 = secondDiameter + play;
+  // A double clamp's two rings share one gap, kept within the smaller bore.
+  const gap = Math.min(askedGap, Math.max(MIN_PIPE_CLAMP_GAP, (double ? Math.min(innerDiameter, innerDiameter2) : innerDiameter) - 0.8));
   const halfGap = gap / 2;
 
   const headDepth = sinkHead ? fastener.headDepth : 0;
@@ -243,26 +288,40 @@ export function pipeClampPlan(fields: PipeClampFields): PipeClampPlan {
 
   // Place the screw axis cleanly outside the ring outer radius so pockets never cut into the pipe bore
   // and the z = +-rOut plane always sits strictly between the ring and the pockets.
-  const zScrew = Math.max(rOut, rIn + 1.5) + pocketRadialRadius + 0.5;
-  const earOuterZ = zScrew + pocketRadialRadius + PIPE_CLAMP_EAR_EDGE_MARGIN;
+  const ringEars = (ringIn: number, ringOut: number) => {
+    const screwAt = Math.max(ringOut, ringIn + 1.5) + pocketRadialRadius + 0.5;
+    return { zScrew: screwAt, earOuterZ: screwAt + pocketRadialRadius + PIPE_CLAMP_EAR_EDGE_MARGIN };
+  };
+  const { zScrew, earOuterZ } = ringEars(rIn, rOut);
+  const rings: PipeClampRing[] = [{ centerZ: 0, direction: -1, pipeDiameter, rIn, rOut, ...ringEars(rIn, rOut) }];
+  if (double) {
+    // The second ring sits against the first with one wall between the two bores, its ears at the other end.
+    const rIn2 = innerDiameter2 / 2;
+    const rOut2 = rIn2 + wall;
+    rings.push({ centerZ: rOut + rIn2, direction: 1, pipeDiameter: secondDiameter, rIn: rIn2, rOut: rOut2, ...ringEars(rIn2, rOut2) });
+  }
 
-  const halfWidth = Math.max(rOut, earOuterX);
+  const halfWidth = Math.max(...rings.map((ring) => ring.rOut), earOuterX);
   const width = Math.round(2 * halfWidth * 1000) / 1000;
   const zMin = -earOuterZ;
-  const zMax = parts === "twoHalves" ? earOuterZ : rOut;
+  const zMax = double ? rings[1].centerZ + rings[1].earOuterZ : parts === "twoHalves" ? earOuterZ : rOut;
   const depth = Math.round((zMax - zMin) * 1000) / 1000;
   const zShift = -(zMin + zMax) / 2;
 
   const askedHeight = finite(fields.height) && fields.height > 0 ? fields.height : DEFAULT_PIPE_CLAMP_WIDTH;
-  const minHeight = Math.ceil((pocketVerticalDiameter + 2 * PIPE_CLAMP_MIN_VERTICAL_WALL) * 10) / 10;
+  const screwRows = normalizePipeClampScrewRows(fields.pipeClampScrewRows);
+  // Each screw keeps the same material above and below it and between it and the next one.
+  const minHeight = Math.ceil((screwRows * pocketVerticalDiameter + (screwRows + 1) * PIPE_CLAMP_MIN_VERTICAL_WALL) * 10) / 10;
   const tooNarrow = askedHeight < minHeight - 1e-6;
   const height = Math.max(askedHeight, minHeight);
-  const yScrew = height / 2;
+  const rowMaterial = (height - screwRows * pocketVerticalDiameter) / (screwRows + 1);
+  const screwYs = Array.from({ length: screwRows }, (_, k) => rowMaterial + pocketVerticalDiameter / 2 + k * (pocketVerticalDiameter + rowMaterial));
+  const yScrew = screwYs[0];
 
   // Required ISO 4762 screw length under the head: head-side material + gap + nut-side material + full nut height.
   const neededScrewLength = (earThickness - headDepth) + gap + (earThickness - nutDepth) + fastener.nutIsoHeight;
   const screwLength = nextIso4762Length(neededScrewLength);
-  const screwCount = parts === "twoHalves" ? 2 : 1;
+  const screwCount = (double || parts === "twoHalves" ? 2 : 1) * screwRows;
 
   return {
     pipeDiameter,
@@ -294,6 +353,10 @@ export function pipeClampPlan(fields: PipeClampFields): PipeClampPlan {
     tooNarrow,
     yScrew,
     screwLength,
+    screwRows,
+    screwYs,
+    double,
+    rings,
     screwCount,
   };
 }
@@ -316,4 +379,21 @@ export function pipeClampHexPoints(cy: number, cz: number, acrossFlats: number, 
     [cy - rf, cz + rc / 2],
     [cy, cz + rc],
   ];
+}
+
+/**
+ * The ring's ears as a closed outline in raw (x, z), to be joined to the ring's outer circle: a block out to the ear's
+ * end, and, where the ears are wider than the ring, a straight run from the ear's side to the circle's tangent point
+ * (the same shape the single clamp's outline has).
+ */
+export function pipeClampEarOutline(plan: Pick<PipeClampPlan, "earOuterX">, ring: PipeClampRing): Array<[number, number]> {
+  const x = plan.earOuterX;
+  const d = ring.direction;
+  const end = ring.centerZ + d * ring.earOuterZ;
+  const c = ring.centerZ;
+  if (x <= ring.rOut + 1e-3) return [[-x, c], [x, c], [x, end], [-x, end]];
+  const alpha = Math.acos(ring.rOut / x);
+  const tx = ring.rOut * Math.cos(alpha);
+  const tz = c + d * ring.rOut * Math.sin(alpha);
+  return [[-x, end], [x, end], [x, c], [tx, tz], [0, c], [-tx, tz], [-x, c]];
 }

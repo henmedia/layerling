@@ -406,5 +406,6 @@ Exemplu (scara N): 3,6 mm până la prag în 3 contratrepte, 6,5 mm liber, trept
 - {{ui:pipeClamp.gap}} este fanta strânsă de șurub, iar {{ui:pipeClamp.screwSize}} alege gaura, adâncitura și locașul piuliței de la M3 la M8.
 - {{ui:pipeClamp.sinkHead}} și {{ui:pipeClamp.nutPocket}} pot fi oprite separat.
 - {{ui:pipeClamp.parts}} comută între {{ui:pipeClamp.onePiece}} și {{ui:pipeClamp.twoHalves}}.
+- {{ui:pipeClamp.diameter2}} peste 0 adaugă lângă primul un al doilea inel, cu diametru propriu, pentru două țevi una lângă alta: dintr-o bucată fiecare inel are la capătul său propria fantă și propriul șurub, în două jumătăți o fantă trece prin ambele inele și la fiecare capăt este un șurub. {{ui:pipeClamp.screwRows}} pune mai multe șuruburi unul lângă altul pe un colier lat; lățimea crește pentru a le face loc.
 
 Rândul de sub {{ui:pipeClamp.parts}} îți spune ce șurub (ISO 4762) și piuliță să cumperi.

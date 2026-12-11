@@ -2295,6 +2295,8 @@ export function cadModifierEnclosureForShape(shape: WorkplaneShape): CadModifier
         pipeClampSinkHead: shape.pipeClampSinkHead,
         pipeClampNutPocket: shape.pipeClampNutPocket,
         pipeClampParts: shape.pipeClampParts,
+        pipeClampDiameter2: shape.pipeClampDiameter2,
+        pipeClampScrewRows: shape.pipeClampScrewRows,
       },
       transform,
     };

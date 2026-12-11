@@ -406,5 +406,6 @@ Açıklıklar kalanı paylaşır ve hepsi aynı boydadır. {{ui:windowFrame.divi
 - {{ui:pipeClamp.gap}} vidanın kapattığı yarıktır; {{ui:pipeClamp.screwSize}} M3–M8 arası delik, havşa ve somun yuvasını seçer.
 - {{ui:pipeClamp.sinkHead}} ve {{ui:pipeClamp.nutPocket}} ayrı ayrı kapatılabilir.
 - {{ui:pipeClamp.parts}}, {{ui:pipeClamp.onePiece}} ile {{ui:pipeClamp.twoHalves}} arasında geçiş yapar.
+- {{ui:pipeClamp.diameter2}} 0'ın üzerindeyken ilkinin yanına kendi çapında ikinci bir halka ekler, yan yana iki boru için: tek parçada her halkanın kendi ucunda kendi aralığı ve vidası olur, iki yarımda tek bir aralık iki halkadan geçer ve her uçta bir vida bulunur. {{ui:pipeClamp.screwRows}} geniş bir kelepçede birkaç vidayı yan yana koyar; genişlik onlara yer açmak için artar.
 
 {{ui:pipeClamp.parts}} altındaki satır hangi vida (ISO 4762) ve somunun alınacağını gösterir.

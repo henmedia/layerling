@@ -407,5 +407,6 @@ Beispiel (Spur N): 3,6 mm bis zur Schwelle in 3 Steigungen, 6,5 mm lichte Breite
 - {{ui:pipeClamp.gap}} ist der Spalt, den die Schraube zusammenzieht, und {{ui:pipeClamp.screwSize}} wählt Durchgangsloch, Kopfsenkung und Sechskant-Mutterntasche von M3 bis M8.
 - {{ui:pipeClamp.sinkHead}} und {{ui:pipeClamp.nutPocket}} lassen sich einzeln abschalten, dann bleibt auf dieser Seite ein einfaches Durchgangsloch.
 - {{ui:pipeClamp.parts}} wechselt zwischen {{ui:pipeClamp.onePiece}} und {{ui:pipeClamp.twoHalves}} (zwei gegenüberliegende Spalte und zwei Schrauben).
+- {{ui:pipeClamp.diameter2}} über 0 setzt einen zweiten Ring mit eigenem Durchmesser neben den ersten, für zwei Rohre nebeneinander: einteilig hat jeder Ring an seinem Ende einen eigenen Spalt und eine eigene Schraube, als zwei Hälften geht ein Spalt durch beide Ringe und an jedem Ende sitzt eine Schraube. {{ui:pipeClamp.screwRows}} setzt bei einer breiten Schelle mehrere Schrauben nebeneinander; die Breite wächst mit.
 
 Die Zeile unter {{ui:pipeClamp.parts}} nennt dir die passende Schraube (ISO 4762) und Mutter. Ist {{ui:pipeClamp.widthAlongPipe}} zu schmal für Kopf oder Mutterntasche, nennt das Panel die kleinste passende Breite und hält den Körper geschlossen.

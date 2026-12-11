@@ -406,5 +406,6 @@ Ejemplo (escala N): 3,6 mm hasta el umbral en 3 contrahuellas, 6,5 mm libres, hu
 - {{ui:pipeClamp.gap}} es la ranura que cierra el tornillo y {{ui:pipeClamp.screwSize}} ajusta el agujero, el avellanado y el hueco de tuerca de M3 a M8.
 - {{ui:pipeClamp.sinkHead}} y {{ui:pipeClamp.nutPocket}} se pueden desactivar por separado para dejar un agujero liso.
 - {{ui:pipeClamp.parts}} cambia entre {{ui:pipeClamp.onePiece}} y {{ui:pipeClamp.twoHalves}}.
+- {{ui:pipeClamp.diameter2}} por encima de 0 añade un segundo anillo junto al primero, con su propio diámetro, para dos tubos uno junto al otro: en una pieza cada anillo tiene su propia ranura y su tornillo en su extremo; en dos mitades una ranura atraviesa ambos anillos y hay un tornillo en cada extremo. {{ui:pipeClamp.screwRows}} pone varios tornillos uno junto a otro en una abrazadera ancha; el ancho crece para alojarlos.
 
 La línea bajo {{ui:pipeClamp.parts}} indica el tornillo (ISO 4762) y la tuerca que necesitas comprar.

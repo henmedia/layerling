@@ -406,5 +406,6 @@ Primer (merilo N): 3,6 mm do praga v 3 stopnicah, 6,5 mm svetle širine, nastopn
 - {{ui:pipeClamp.gap}} je reža, ki jo zapira vijak, {{ui:pipeClamp.screwSize}} pa izbere luknjo, poglobitev in žep za matico od M3 do M8.
 - {{ui:pipeClamp.sinkHead}} in {{ui:pipeClamp.nutPocket}} je mogoče izklopiti ločeno.
 - {{ui:pipeClamp.parts}} preklaplja med {{ui:pipeClamp.onePiece}} in {{ui:pipeClamp.twoHalves}}.
+- {{ui:pipeClamp.diameter2}} nad 0 doda poleg prvega drugi obroč z lastnim premerom, za dve cevi ena ob drugi: v enem kosu ima vsak obroč na svojem koncu svojo režo in vijak, pri dveh polovicah gre ena reža skozi oba obroča, na vsakem koncu pa je vijak. {{ui:pipeClamp.screwRows}} postavi pri široki objemki več vijakov drug ob drugem; širina se poveča zanje.
 
 Vrstica pod {{ui:pipeClamp.parts}} pove, kateri vijak (ISO 4762) in matico kupiti.

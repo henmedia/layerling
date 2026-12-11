@@ -406,5 +406,6 @@ Exemplo (escala N): 3,6 mm até à soleira em 3 espelhos, 6,5 mm livres, coberto
 - {{ui:pipeClamp.gap}} é a fenda que o parafuso fecha, e {{ui:pipeClamp.screwSize}} escolhe o furo, o rebaixo e o alojamento da porca de M3 a M8.
 - {{ui:pipeClamp.sinkHead}} e {{ui:pipeClamp.nutPocket}} podem ser desligados separadamente.
 - {{ui:pipeClamp.parts}} alterna entre {{ui:pipeClamp.onePiece}} e {{ui:pipeClamp.twoHalves}}.
+- {{ui:pipeClamp.diameter2}} acima de 0 acrescenta um segundo anel junto ao primeiro, com diâmetro próprio, para dois tubos lado a lado: numa peça cada anel tem a sua própria fenda e o seu parafuso na sua ponta, em duas metades uma fenda atravessa os dois anéis e há um parafuso em cada ponta. {{ui:pipeClamp.screwRows}} coloca vários parafusos lado a lado numa abraçadeira larga; a largura cresce para os acomodar.
 
 A linha por baixo de {{ui:pipeClamp.parts}} indica o parafuso (ISO 4762) e a porca a comprar.

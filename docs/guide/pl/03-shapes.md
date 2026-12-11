@@ -406,5 +406,6 @@ Przykład (skala N): 3,6 mm do progu w 3 stopniach, 6,5 mm w świetle, stopnie 1
 - {{ui:pipeClamp.gap}} to szczelina ściskana śrubą, a {{ui:pipeClamp.screwSize}} dobiera otwór, pogłębienie i gniazdo nakrętki od M3 do M8.
 - {{ui:pipeClamp.sinkHead}} i {{ui:pipeClamp.nutPocket}} można osobno wyłączyć.
 - {{ui:pipeClamp.parts}} przełącza między {{ui:pipeClamp.onePiece}} a {{ui:pipeClamp.twoHalves}}.
+- {{ui:pipeClamp.diameter2}} powyżej 0 dodaje obok pierwszego drugi pierścień o własnej średnicy, na dwie rury obok siebie: w jednym kawałku każdy pierścień ma na swoim końcu własną szczelinę i śrubę, w dwóch połówkach jedna szczelina biegnie przez oba pierścienie, a na każdym końcu jest śruba. {{ui:pipeClamp.screwRows}} ustawia w szerokiej obejmie kilka śrub obok siebie; szerokość rośnie, by je pomieścić.
 
 Wiersz pod {{ui:pipeClamp.parts}} podaje pasującą śrubę (ISO 4762) i nakrętkę.
