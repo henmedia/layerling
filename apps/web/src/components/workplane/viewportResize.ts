@@ -283,6 +283,17 @@ export function patchKeepingWorldCenter(shape: WorkplaneShape, patch: Partial<Wo
   };
 }
 
+/** Round bodies whose width and depth are a diameter round their own axis. */
+const AXIS_ROUND_KINDS = new Set<string>(["cylinder", "tube", "cone", "ellipse"]);
+
+/** Whether a size typed for this body only changes its diameter while it lies turned, so it should grow round its axis. */
+export function diameterKeepsAxis(shape: WorkplaneShape, patch: Partial<WorkplaneShape>, axis: string | undefined) {
+  if (axis !== "width" && axis !== "depth") return false;
+  if (!AXIS_ROUND_KINDS.has(shape.kind) || !shapeIsTurned(shape)) return false;
+  // With the proportions kept the length changes too: that goes on from the bottom, as for any other body.
+  return !("height" in patch) || patch.height === shape.height;
+}
+
 export function patchWithPreservedWorldBottom(shape: WorkplaneShape, patch: Partial<WorkplaneShape>) {
   return patchWithPreservedWorldYEdge(shape, patch, "bottom");
 }

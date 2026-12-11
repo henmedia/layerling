@@ -1,1 +1,19 @@
-[]
+[
+  {
+    "topic": {
+      "en": "Editing",
+      "de": "Bearbeiten"
+    },
+    "title": {
+      "en": "Round bodies on their side keep their axis",
+      "de": "Liegende runde Körper behalten ihre Achse"
+    },
+    "body": {
+      "en": "Change the diameter of a cylinder, tube, cone or ellipse lying on its side in the properties, and it now grows round its axis instead of climbing up from its underside. No key is needed for this.",
+      "de": "Änderst du in den Eigenschaften den Durchmesser eines Zylinders, Rohrs, Kegels oder einer Ellipse, die auf der Seite liegt, wächst der Körper jetzt um seine Achse, statt von seiner Unterseite aus nach oben. Dafür brauchst du keine Taste."
+    },
+    "guide": {
+      "section": "shapeSettings"
+    }
+  }
+]
