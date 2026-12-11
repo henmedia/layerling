@@ -255,6 +255,11 @@ import {
   normalizeSkadisBoard,
   normalizeSkadisSlotChamfer,
   normalizeSkadisSplitBed,
+  normalizeSkadisOpenEdges,
+  skadisOpenEdgesValue,
+  skadisOpenBoardSize,
+  SKADIS_OPEN_PERIOD,
+  type SkadisBoardEdge,
   MAX_SKADIS_SLOT_CHAMFER,
   MIN_SKADIS_SPLIT_BED,
   MAX_SKADIS_SPLIT_BED,
@@ -1628,7 +1633,7 @@ function skadisPartChoice(shape: WorkplaneShape, onUpdate: ShapeInspectorUpdate)
       const clearance = normalizeSkadisClearance(shape.skadisClearance ?? DEFAULT_SKADIS_CLEARANCE);
       if (next === "hook") {
         const hookDepth = skadisDepthForPlate(DEFAULT_SKADIS_PLATE, clearance, skadisArmReach({ skadisHookStyle: shape.skadisHookStyle, skadisArm: shape.skadisArm }));
-        onUpdate({ skadisPart: undefined, width: DEFAULT_SKADIS_WIDTH, height: DEFAULT_SKADIS_HEIGHT, depth: hookDepth, size: resizedShapeSize(DEFAULT_SKADIS_WIDTH, hookDepth), skadisSlotChamfer: undefined, skadisSplitBed: undefined });
+        onUpdate({ skadisPart: undefined, width: DEFAULT_SKADIS_WIDTH, height: DEFAULT_SKADIS_HEIGHT, depth: hookDepth, size: resizedShapeSize(DEFAULT_SKADIS_WIDTH, hookDepth), skadisSlotChamfer: undefined, skadisSplitBed: undefined, skadisOpenEdges: undefined });
         return;
       }
       const start = SKADIS_PART_START[next];
@@ -1644,9 +1649,10 @@ function skadisPartChoice(shape: WorkplaneShape, onUpdate: ShapeInspectorUpdate)
         skadisFloor: holds ? normalizeSkadisFloor(shape.skadisFloor, next) : undefined,
         skadisCornerRadius: next === "bin" || next === "board" ? normalizeSkadisCornerRadius(shape.skadisCornerRadius) : undefined,
         skadisBoard: next === "board" || next === "joiner" || next === "edgeJoiner" ? normalizeSkadisBoard(shape.skadisBoard) : undefined,
-        // The chamfer and the split are the Nordic Board's; no other part keeps them.
+        // The chamfer, the split and the open edges are the Nordic Board's; no other part keeps them.
         skadisSlotChamfer: next === "board" ? shape.skadisSlotChamfer : undefined,
         skadisSplitBed: next === "board" ? shape.skadisSplitBed : undefined,
+        skadisOpenEdges: next === "board" ? shape.skadisOpenEdges : undefined,
         // The label holder is the bin's; the grip notches the bin's and the cup's.
         skadisLabel: next === "bin" ? shape.skadisLabel : undefined,
         skadisNotchLeft: holds ? shape.skadisNotchLeft : undefined,
@@ -1926,11 +1932,25 @@ function skadisPartProperties(
     const board = normalizeSkadisBoard(shape.skadisBoard);
     const screws = shape.skadisScrewHoles !== false;
     const spacer = skadisSpacer({ depth, skadisBoard: board, skadisScrewHoles: screws });
-    const layout = skadisBoardLayout(width, shape.height, clearance, screws);
+    const open = normalizeSkadisOpenEdges(shape.skadisOpenEdges);
+    const layout = skadisBoardLayout(width, shape.height, clearance, screws, open);
+    // Open at both ends of a direction (Discussion #1427), the board is a whole number of 40 mm long that way, so its
+    // half slots meet any other board's.
+    const acrossOpen = open.left && open.right;
+    const upOpen = open.top && open.bottom;
     const rows: ShapePropertyConfig[] = [
       skadisPartChoice(shape, onUpdate),
-      { id: "width", label: t("prop.width"), value: width, min: 30, max: 2000, hint: t("skadis.boardLayoutHint", { slots: layout.slots.length, screws: layout.screws.length }), onChange: setWidth },
-      { id: "height", label: t("prop.height"), value: shape.height, min: 30, max: 2000, onChange: setHeight },
+      {
+        id: "width",
+        label: t("prop.width"),
+        value: width,
+        min: acrossOpen ? SKADIS_OPEN_PERIOD : 30,
+        max: 2000,
+        step: acrossOpen ? SKADIS_OPEN_PERIOD : undefined,
+        hint: t("skadis.boardLayoutHint", { slots: layout.slots.length, screws: layout.screws.length }),
+        onChange: (value) => setWidth(acrossOpen ? skadisOpenBoardSize(value) : value),
+      },
+      { id: "height", label: t("prop.height"), value: shape.height, min: upOpen ? SKADIS_OPEN_PERIOD : 30, max: 2000, step: upOpen ? SKADIS_OPEN_PERIOD : undefined, onChange: (value) => setHeight(upOpen ? skadisOpenBoardSize(value) : value) },
       {
         id: "skadisBoard",
         label: t("prop.skadisBoard"),
@@ -1987,7 +2007,7 @@ function skadisPartProperties(
       onChange: (value) => onUpdate({ skadisSplitBed: value ? DEFAULT_SKADIS_SPLIT_BED : undefined }),
     });
     if (bed > 0) {
-      const split = skadisBoardPieces(width, shape.height, bed, clearance, screws, normalizeSkadisCornerRadius(shape.skadisCornerRadius));
+      const split = skadisBoardPieces(width, shape.height, bed, clearance, screws, normalizeSkadisCornerRadius(shape.skadisCornerRadius), open);
       rows.push({
         id: "skadisSplitBed",
         label: t("prop.skadisSplitBed"),
@@ -2002,6 +2022,33 @@ function skadisPartProperties(
           joints: split.joints.length,
         }),
         onChange: (value) => onUpdate({ skadisSplitBed: normalizeSkadisSplitBed(value) || MIN_SKADIS_SPLIT_BED }),
+      });
+    }
+    // The open edges (Discussion #1427): each runs through a column or row of slots, for boards set edge to edge.
+    const edges: Array<[SkadisBoardEdge, MessageKey]> = [["left", "prop.skadisOpenLeft"], ["right", "prop.skadisOpenRight"], ["top", "prop.skadisOpenTop"], ["bottom", "prop.skadisOpenBottom"]];
+    const opposite: Record<SkadisBoardEdge, SkadisBoardEdge> = { left: "right", right: "left", top: "bottom", bottom: "top" };
+    for (const [edge, text] of edges) {
+      rows.push({
+        type: "toggle",
+        id: `skadisOpen-${edge}`,
+        label: t(text),
+        value: open[edge],
+        hint: edge === "left" ? t("skadis.openEdgesHint", { step: SKADIS_OPEN_PERIOD }) : undefined,
+        onChange: (value) => {
+          const next = { ...open, [edge]: value };
+          const patch: Partial<WorkplaneShape> = { skadisOpenEdges: skadisOpenEdgesValue(next) };
+          // Opened at both ends, the board takes the nearest length that fits its neighbours.
+          if (value && open[opposite[edge]]) {
+            if (edge === "left" || edge === "right") {
+              const across = skadisOpenBoardSize(width);
+              if (Math.abs(across - width) > 1e-6) Object.assign(patch, { width: across, size: resizedShapeSize(across, depth) });
+            } else {
+              const up = skadisOpenBoardSize(shape.height);
+              if (Math.abs(up - shape.height) > 1e-6) patch.height = up;
+            }
+          }
+          onUpdate(patch);
+        },
       });
     }
     rows.push(cornerRow("skadis.boardCornerHint"), clearanceRow);

@@ -519,7 +519,7 @@ export type SkadisGeometryOptions = Pick<
   Partial<Pick<WorkplaneShape, SkadisExtraKey>>;
 
 /** The bin's label holder, the bin's and cup's grip notches, and the board's slot chamfer and split. */
-export type SkadisExtraKey = "skadisLabel" | "skadisLabelWidth" | "skadisLabelHeight" | "skadisLabelThickness" | "skadisNotchLeft" | "skadisNotchFront" | "skadisNotchRight" | "skadisNotchWidth" | "skadisNotchDepth" | "skadisSlotChamfer" | "skadisSplitBed";
+export type SkadisExtraKey = "skadisLabel" | "skadisLabelWidth" | "skadisLabelHeight" | "skadisLabelThickness" | "skadisNotchLeft" | "skadisNotchFront" | "skadisNotchRight" | "skadisNotchWidth" | "skadisNotchDepth" | "skadisSlotChamfer" | "skadisSplitBed" | "skadisOpenEdges";
 
 /*
  * The parts beside the hook: a bin, a round cup and the pegboard itself, as SKÅPA and Skrädda make
@@ -690,33 +690,96 @@ export type SkadisBoardLayout = {
   screws: Array<{ x: number; y: number }>;
 };
 
+/*
+ * Open edges (Discussion #1427): a board whose edge runs right through a column or a row of slots, so that it ends in
+ * half slots and the next board holds the other half. Boards set side by side then show no border between them, and the
+ * slots go on across the seam 20 mm apart as on one board, so a wall can grow in any shape and size. A board with open
+ * edges on some sides only is an edge board: closed where the wall ends, open where it goes on.
+ *
+ * The slot grid is then laid from an open edge instead of from the middle: the edge is a column (or a row of places) of
+ * the grid, and its slots are where every open edge of every board has them - on the places counted even from the
+ * open edge the grid is laid from. So two boards always meet with their halves on the same places. With both sides of
+ * a direction open the board must be a whole number of 40 mm long that way (the slots repeat every 40 mm), or its far
+ * edge has its halves on the other places; skadisOpenBoardSize gives the nearest such size.
+ */
+export type SkadisBoardEdge = "left" | "right" | "top" | "bottom";
+export const SKADIS_BOARD_EDGES: readonly SkadisBoardEdge[] = ["left", "right", "top", "bottom"];
+export type SkadisOpenEdges = Readonly<Record<SkadisBoardEdge, boolean>>;
+export const SKADIS_CLOSED_EDGES: SkadisOpenEdges = { left: false, right: false, top: false, bottom: false };
+/** How often the slot pattern repeats along a column or a row: twice the grid. */
+export const SKADIS_OPEN_PERIOD = SKADIS_PITCH;
+
+/** The open edges from the shape's setting: a list such as "left,top", in any order; anything else is closed. */
+export function normalizeSkadisOpenEdges(value?: string | readonly string[] | null): SkadisOpenEdges {
+  const words = typeof value === "string" ? value.split(/[\s,]+/) : Array.isArray(value) ? value : [];
+  const set = new Set(words.map((word) => String(word).trim().toLowerCase()));
+  return { left: set.has("left"), right: set.has("right"), top: set.has("top"), bottom: set.has("bottom") };
+}
+
+/** The setting as it is stored: the open edges in a fixed order, or undefined for a board closed all round. */
+export function skadisOpenEdgesValue(open: SkadisOpenEdges): string | undefined {
+  const list = SKADIS_BOARD_EDGES.filter((edge) => open[edge]);
+  return list.length > 0 ? list.join(",") : undefined;
+}
+
+/** The nearest size a board open on both ends of a direction fits its neighbours with: a whole number of 40 mm. */
+export function skadisOpenBoardSize(size: number) {
+  return Math.max(SKADIS_OPEN_PERIOD, Math.round(size / SKADIS_OPEN_PERIOD) * SKADIS_OPEN_PERIOD);
+}
+
+/**
+ * The grid's lines along one direction of the board, from `low` to `high`, and each line's index counted from the edge
+ * the grid is laid from. Closed at both ends, the lines are centred, each keeping BOARD_EDGE from the edges, and counted
+ * from the low end; open at an end, the grid starts on that edge and goes on until a slot there would no longer reach
+ * into the board.
+ */
+function skadisGridLines(low: number, high: number, slot: number, lowOpen: boolean, highOpen: boolean): Array<{ at: number; index: number }> {
+  if (!lowOpen && !highOpen) {
+    const count = Math.max(1, Math.floor((high - low - 2 * BOARD_EDGE - slot) / SKADIS_BOARD_STEP + 1e-9) + 1);
+    const middle = (low + high) / 2;
+    return Array.from({ length: count }, (_, index) => ({ at: middle + (index - (count - 1) / 2) * SKADIS_BOARD_STEP, index }));
+  }
+  // The far end: past the edge while a slot there still reaches in by more than a sliver, or inside it by BOARD_EDGE.
+  const reach = (open: boolean) => (open ? slot / 2 - 0.01 : -(BOARD_EDGE + slot / 2));
+  const lines: Array<{ at: number; index: number }> = [];
+  if (lowOpen) {
+    const last = high + reach(highOpen);
+    for (let index = 0; low + index * SKADIS_BOARD_STEP <= last + 1e-6; index += 1) lines.push({ at: low + index * SKADIS_BOARD_STEP, index });
+  } else {
+    const first = low - reach(false);
+    for (let index = 0; high - index * SKADIS_BOARD_STEP >= first - 1e-6; index += 1) lines.unshift({ at: high - index * SKADIS_BOARD_STEP, index });
+  }
+  return lines.length > 0 ? lines : [{ at: lowOpen ? low : high, index: 0 }];
+}
+
 /**
  * The board's slots: columns 20 mm apart and places 20 mm apart up each column, centred on the board, with a slot on
  * every second place, the next column's shifted by one. That is the Skådis pattern: in each column the slots are 40 mm
  * apart, and the columns beside it have theirs halfway between. The free places in the four corner columns take the
- * screw holes, as far out as they go.
+ * screw holes, as far out as they go. On a board with open edges the grid is laid from them instead (see above), the
+ * slots on them are cut in half by the edge, and the screw holes keep to the columns and places inside the edges.
  */
-export function skadisBoardLayout(width: number, height: number, clearance?: number, screws = true): SkadisBoardLayout {
+export function skadisBoardLayout(width: number, height: number, clearance?: number, screws = true, open: SkadisOpenEdges = SKADIS_CLOSED_EDGES): SkadisBoardLayout {
   const gap = normalizeSkadisClearance(clearance);
   const slotWidth = SKADIS_SLOT_WIDTH + 2 * gap;
   const slotHeight = SKADIS_SLOT_HEIGHT + 2 * gap;
-  const columns = Math.max(1, Math.floor((width - 2 * BOARD_EDGE - slotWidth) / SKADIS_BOARD_STEP + 1e-9) + 1);
-  const places = Math.max(1, Math.floor((height - 2 * BOARD_EDGE - slotHeight) / SKADIS_BOARD_STEP + 1e-9) + 1);
-  const xAt = (i: number) => (i - (columns - 1) / 2) * SKADIS_BOARD_STEP;
-  const yAt = (k: number) => height / 2 + (k - (places - 1) / 2) * SKADIS_BOARD_STEP;
+  const columns = skadisGridLines(-width / 2, width / 2, slotWidth, open.left, open.right);
+  const places = skadisGridLines(0, height, slotHeight, open.bottom, open.top);
   const slots: Array<{ x: number; y: number }> = [];
-  for (let i = 0; i < columns; i += 1) {
-    for (let k = 0; k < places; k += 1) if ((i + k) % 2 === 0) slots.push({ x: xAt(i), y: yAt(k) });
+  for (const column of columns) {
+    for (const place of places) if ((column.index + place.index) % 2 === 0) slots.push({ x: column.at, y: place.at });
   }
   const found = new Map<string, { x: number; y: number }>();
-  if (screws && places >= 2) {
-    for (const i of [0, columns - 1]) {
-      const low = (i + 1) % 2;
-      const high = (places - 1) - ((i + places - 1) % 2 === 1 ? 0 : 1);
-      for (const k of [low, high]) {
-        if (k < 0 || k >= places) continue;
-        found.set(`${i}:${k}`, { x: xAt(i), y: yAt(k) });
-      }
+  // A screw hole needs its whole boss on the board: not on a column or place that an open edge cuts.
+  const whole = (at: number, low: number, high: number, lowOpen: boolean, highOpen: boolean) =>
+    (!lowOpen || at - low >= SKADIS_BOSS_DIAMETER / 2 + 1e-6) && (!highOpen || high - at >= SKADIS_BOSS_DIAMETER / 2 + 1e-6);
+  const inner = columns.filter((column) => whole(column.at, -width / 2, width / 2, open.left, open.right));
+  const rows = places.filter((place) => whole(place.at, 0, height, open.bottom, open.top));
+  if (screws && rows.length >= 2 && inner.length > 0) {
+    for (const column of [inner[0], inner[inner.length - 1]]) {
+      const free = rows.filter((place) => (column.index + place.index) % 2 === 1);
+      if (free.length === 0) continue;
+      for (const place of [free[0], free[free.length - 1]]) found.set(`${column.at}:${place.at}`, { x: column.at, y: place.at });
     }
   }
   return { slots, screws: [...found.values()] };
@@ -820,12 +883,12 @@ function chooseCuts(from: number, to: number, candidates: number[], bed: number)
  * between places (20 mm apart) of the slot grid, as evenly as those allow; the joints, about one per 60 mm of a cut
  * and at least one per piece of it, sit where they keep 2 mm from slots, screw bosses, the other cuts and the edges.
  */
-export function skadisBoardPieces(width: number, height: number, bed: number, clearance?: number, screws = true, corner = 0): SkadisBoardPieces {
+export function skadisBoardPieces(width: number, height: number, bed: number, clearance?: number, screws = true, corner = 0, open: SkadisOpenEdges = SKADIS_CLOSED_EDGES): SkadisBoardPieces {
   const whole = { cutsX: [], cutsY: [], joints: [], pieces: [{ x0: -width / 2, x1: width / 2, y0: 0, y1: height }], largest: { width, height } };
   const size = normalizeSkadisSplitBed(bed);
   if (size <= 0 || (width <= size && height <= size)) return whole;
   const gap = normalizeSkadisClearance(clearance);
-  const layout = skadisBoardLayout(width, height, gap, screws);
+  const layout = skadisBoardLayout(width, height, gap, screws, open);
   const slotWidth = SKADIS_SLOT_WIDTH + 2 * gap;
   const slotHeight = SKADIS_SLOT_HEIGHT + 2 * gap;
   const xs = [...new Set(layout.slots.map((slot) => Math.round(slot.x * 1000) / 1000))].sort((a, b) => a - b);
@@ -1673,10 +1736,13 @@ function skadisPartSolid(runtime: ManifoldToplevel, options: SkadisGeometryOptio
     const board = normalizeSkadisBoard(options.skadisBoard);
     const spacer = skadisSpacer({ depth: plan.depth, skadisBoard: board, skadisScrewHoles: options.skadisScrewHoles });
     const screws = options.skadisScrewHoles !== false;
-    const layout = skadisBoardLayout(width, height, gap, screws);
-    const split = skadisBoardPieces(width, height, normalizeSkadisSplitBed(options.skadisSplitBed), gap, screws, corner);
+    const open = normalizeSkadisOpenEdges(options.skadisOpenEdges);
+    const layout = skadisBoardLayout(width, height, gap, screws, open);
+    const split = skadisBoardPieces(width, height, normalizeSkadisSplitBed(options.skadisSplitBed), gap, screws, corner, open);
     const chamfer = normalizeSkadisSlotChamfer(options.skadisSlotChamfer, board);
-    const outline = keep(new CrossSection([roundedRectangle(-width / 2, 0, width / 2, height, [corner, corner, corner, corner])], "Positive"));
+    // A corner is rounded only where both its edges are closed: at an open edge the next board goes on without a gap.
+    const round = (a: SkadisBoardEdge, b: SkadisBoardEdge) => (open[a] || open[b] ? 0 : corner);
+    const outline = keep(new CrossSection([roundedRectangle(-width / 2, 0, width / 2, height, [round("left", "bottom"), round("right", "bottom"), round("right", "top"), round("left", "top")])], "Positive"));
     const slotWidth = SKADIS_SLOT_WIDTH + 2 * gap;
     const slotHeight = SKADIS_SLOT_HEIGHT + 2 * gap;
     const slotRing = (x: number, y: number, grow = 0) => roundedRectangle(x - slotWidth / 2 - grow, y - slotHeight / 2 - grow, x + slotWidth / 2 + grow, y + slotHeight / 2 + grow, [slotWidth / 2 + grow, slotWidth / 2 + grow, slotWidth / 2 + grow, slotWidth / 2 + grow]);

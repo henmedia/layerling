@@ -602,6 +602,11 @@ export type ShapeCustomization = {
   skadisSlotChamfer?: number;
   /** Skådis board: cut into pieces with dovetail joints that each fit a print bed of this many mm; 0 or unset not. */
   skadisSplitBed?: number;
+  /**
+   * Skådis board: the edges that run through the slots instead of round them (Discussion #1427), so the next board
+   * holds the other half of each slot: "left", "right", "top" and "bottom", comma-separated; unset is closed all round.
+   */
+  skadisOpenEdges?: string;
   /** Skådis bin and cup: the floor's thickness in mm; a cup without one (0) is a ring open at the bottom. */
   skadisFloor?: number;
   /** Skådis bin: the radius of its two front corners; Skådis board: of its four corners, in mm. */
@@ -1873,6 +1878,11 @@ export type WorkplaneShape = {
   skadisSlotChamfer?: number;
   /** Skådis board: cut into pieces with dovetail joints that each fit a print bed of this many mm; 0 or unset not. */
   skadisSplitBed?: number;
+  /**
+   * Skådis board: the edges that run through the slots instead of round them (Discussion #1427), so the next board
+   * holds the other half of each slot: "left", "right", "top" and "bottom", comma-separated; unset is closed all round.
+   */
+  skadisOpenEdges?: string;
   /** Skådis bin and cup: the floor's thickness in mm; a cup without one (0) is a ring open at the bottom. */
   skadisFloor?: number;
   /** Skådis bin: the radius of its two front corners; Skådis board: of its four corners, in mm. */

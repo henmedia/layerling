@@ -201,6 +201,28 @@ describe("a Nordic Board split for a print bed in the editor (Discussion #2478)"
   });
 });
 
+describe("Nordic Boards with open edges in the editor's kernel (Discussion #1427)", () => {
+  it("join edge to edge into one body, their half slots making whole ones on the seam", async () => {
+    const { meshForShape } = await import("@/lib/editorMeshCore");
+    const { meshPartCount } = await import("@/lib/meshPartCount");
+    const asset = libraryShapeAssets.find((entry) => entry.id === "skadisBoard")!;
+    const make = (id: string, x: number, open: string) => ({ ...makeShapeFromAsset(asset, { x, z: 0 }, { skadisOpenEdges: open, skadisScrewHoles: false }), id, elevation: 0, width: 160, height: 120, depth: 5 }) as WorkplaneShape;
+    const left = make("left", -80, "right");
+    const right = make("right", 80, "left");
+    expect(meshPartCount(meshForShape(left), 0.0005)).toBe(1);
+    // A small hole well away from both makes the group go through the kernel, which merges what touches.
+    const away = { id: "away", name: "away", kind: "box", color: "#999999", x: 600, z: 0, elevation: 0, size: 4, width: 4, depth: 4, height: 4, rotation: 0, hole: true } as unknown as WorkplaneShape;
+    const result = await buildGroupedShapeFromSelection([left, right, away], 250_000);
+    expect(result.group?.importedMesh).toBeTruthy();
+    // The two touch along the seam and do not overlap: one body, as much material as both apart.
+    expect(meshPartCount(meshForShape(result.group!), 0.0005)).toBe(1);
+    const apart = await buildGroupedShapeFromSelection([left, { ...right, id: "apart", x: 300 } as WorkplaneShape, away], 250_000);
+    expect(meshPartCount(meshForShape(apart.group!), 0.0005)).toBe(2);
+    // Within a few cubic millimetres of the kernel's rounding on some 180 cm³.
+    expect(volume(result.group!)).toBeCloseTo(volume(apart.group!), -1);
+  });
+});
+
 describe("a Nordic Joiner in the editor's kernel (Discussion #2533)", () => {
   it("is a closed body the kernel takes in whole, and a screw hole through the plate between the pegs takes only the plate", async () => {
     const asset = libraryShapeAssets.find((entry) => entry.id === "skadisJoiner")!;
