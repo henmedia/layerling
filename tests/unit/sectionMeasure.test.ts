@@ -272,6 +272,45 @@ describe("a ring with a slit (#2123)", () => {
     expect(snap.kind).not.toBe("outline");
   });
 
+  it("finds both walls wherever the list of corners starts", () => {
+    const loop = slitRing();
+    for (let rotate = 0; rotate < loop.points.length; rotate += 1) {
+      const turned: SectionLoop = { closed: true, points: [...loop.points.slice(rotate), ...loop.points.slice(0, rotate)] };
+      expect(circlesOfLoop(turned)).toHaveLength(2);
+    }
+  });
+
+  it("takes a coarse circle of twelve corners at the middle of a side", () => {
+    const loop: SectionLoop = { closed: true, points: Array.from({ length: 12 }, (_, index) => ({ u: 50 * Math.cos((index / 12) * Math.PI * 2), v: 50 * Math.sin((index / 12) * Math.PI * 2) })) };
+    const first = { u: 50 * Math.cos(Math.PI / 12) * Math.cos(Math.PI / 12), v: 50 * Math.cos(Math.PI / 12) * Math.sin(Math.PI / 12) };
+    expect(sectionPointsAcross({ u: 50, v: 0 }, [loop])).toHaveLength(1);
+    expect(snapSectionPoint(first, [loop], 1).kind).toBe("outline");
+  });
+
+  it("finds the arc of a very finely cut ring", () => {
+    const arc = (radius: number, from: number, to: number, count: number) => Array.from({ length: count + 1 }, (_, index) => ({ u: radius * Math.cos(from + ((to - from) * index) / count), v: radius * Math.sin(from + ((to - from) * index) / count) }));
+    const loop: SectionLoop = { closed: true, points: [...arc(50, 0.5, 5.7, 1000), ...arc(46, 5.7, 0.5, 1000)] };
+    expect(circlesOfLoop(loop)).toHaveLength(2);
+  });
+
+  it("does not take a short circular segment closed by its chord for a long arc", () => {
+    const arc = Array.from({ length: 20 }, (_, index) => ({ u: 50 * Math.cos(0.1 + (index / 19) * 1.0), v: 50 * Math.sin(0.1 + (index / 19) * 1.0) }));
+    for (let rotate = 0; rotate < arc.length; rotate += 1) {
+      const turned: SectionLoop = { closed: true, points: [...arc.slice(rotate), ...arc.slice(0, rotate)] };
+      expect(circlesOfLoop(turned)).toHaveLength(0);
+    }
+  });
+
+  it("does not take a slightly oval outline for arcs", () => {
+    for (const aspect of [1.01, 1.05]) {
+      for (const count of [32, 64, 96]) {
+        const oval: SectionLoop = { closed: true, points: Array.from({ length: count }, (_, index) => ({ u: 50 * aspect * Math.cos((index / count) * Math.PI * 2), v: 50 * Math.sin((index / count) * Math.PI * 2) })) };
+        if (circleOfLoop(oval)) continue;
+        expect(circlesOfLoop(oval)).toHaveLength(0);
+      }
+    }
+  });
+
   it("does not take the rounded corner of a box for a circle", () => {
     const points = [{ u: 0, v: 0 }];
     for (let index = 0; index <= 12; index += 1) points.push({ u: 10 + 5 * Math.sin((index / 12) * Math.PI / 2), v: 5 - 5 * Math.cos((index / 12) * Math.PI / 2) });
