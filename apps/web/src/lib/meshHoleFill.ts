@@ -94,7 +94,7 @@ export function closeFlatMeshGaps(mesh: IndexedMesh): IndexedMesh {
  * and the mesh is whole. It is asked for every edge preview and every sketch body, and building the corner and face
  * lists and three text maps to find that out took 0.4 s for 200,000 triangles.
  */
-function everyEdgeTwice(mesh: IndexedMesh) {
+export function everyEdgeTwice(mesh: IndexedMesh) {
   const { ids } = weldFlatScaled(mesh.positions, 1e5, mesh.vertexCount);
   const table = new EdgeTable(mesh.triangleCount * 3);
   const uses = new Uint8Array(table.capacity);

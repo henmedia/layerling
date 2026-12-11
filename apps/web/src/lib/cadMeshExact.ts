@@ -105,7 +105,7 @@ function rebuild(cad: OcctKernel, positions: ArrayLike<number>, indices: ArrayLi
     throw new Error(`${EXACT_MESH_FREEFORM_MESSAGE} (${Math.floor(100 * (1 - doubtful))} %)`);
   }
   const ball = wholeSphere(cad, seg, meshVolume, meshArea, chordGap(seg), options.debug);
-  if (ball && meshesWhole(cad, ball, options.debug)) return { solid: ball, report: { ...summarizeSegmentation(seg), faces: cad.subShapeCount(ball, "face"), triangles: welded.triangles.length } };
+  if (ball && meshesWhole(cad, ball, overdue, options.debug)) return { solid: ball, report: { ...summarizeSegmentation(seg), faces: cad.subShapeCount(ball, "face"), triangles: welded.triangles.length } };
   for (let attempt = 0; attempt < (freeform ? 1 : 4); attempt += 1) {
     // A curved face with a hole in it (a bore crossing another) cannot be built in one: cut it through each hole.
     const forced: ForcedCuts = new Map();
@@ -171,16 +171,26 @@ function rebuild(cad: OcctKernel, positions: ArrayLike<number>, indices: ArrayLi
   return null;
 }
 
-/** The deflection the editor meshes exact bodies with at its usual quality, for the check below. */
-const CHECK_DEFLECTION = { linearDeflection: 0.05, angularDeflection: 0.16 };
+/**
+ * The deflection the editor meshes exact bodies with at its usual quality, for the check below; coarser on a large
+ * body (from a 100 mm diagonal on), or a sphere of a metre took six seconds and 200,000 triangles to check
+ * (Antigravity round 1).
+ */
+function checkDeflection(cad: OcctKernel, solid: ShapeHandle) {
+  const box = cad.getBoundingBox(solid);
+  const diagonal = Math.hypot(box.xmax - box.xmin, box.ymax - box.ymin, box.zmax - box.zmin);
+  return { linearDeflection: Math.max(0.05, (Number.isFinite(diagonal) ? diagonal : 0) * 5e-4), angularDeflection: 0.16 };
+}
 
 /**
  * Whether every face of the rebuilt solid meshes as itself: triangles on each face, together about as large as the
  * face. A face the kernel leaves empty, or fills across the wrong side, is a hole closed or opened in the body that
  * goes to the editor and the slicer (Discussion #2618).
  */
-function meshesWhole(cad: OcctKernel, solid: ShapeHandle, debug?: (message: string) => void) {
-  const mesh = cad.meshShape(solid, CHECK_DEFLECTION);
+function meshesWhole(cad: OcctKernel, solid: ShapeHandle, overdue: () => boolean, debug?: (message: string) => void) {
+  // Out of time, the solid is taken unchecked, as before the check: the time given is the user's to wait.
+  if (overdue()) return true;
+  const mesh = cad.meshShape(solid, checkDeflection(cad, solid));
   const faces = cad.getSubShapes(solid, "face");
   const groups = mesh.faceGroups;
   const indexed = mesh.faceGroupsIndexed;
@@ -497,9 +507,9 @@ function buildSolid(cad: OcctKernel, seg: MeshSegmentation, topo: MeshTopology, 
       // Joined, a face can also come out that the kernel does not mesh (a whole ring, no triangles at all): then the
       // pieces apart, if they mesh. A solid that meshes neither way goes back all the same, for its caller to judge.
       const joined = unified && checked(unified, "unified");
-      if (joined && meshesWhole(cad, joined, debug)) return { solid: joined, meshable: true, failedRegions };
+      if (joined && meshesWhole(cad, joined, overdue, debug)) return { solid: joined, meshable: true, failedRegions };
       const separate = checked(apart, "apart");
-      if (separate && meshesWhole(cad, separate, debug)) return { solid: separate, meshable: true, failedRegions };
+      if (separate && meshesWhole(cad, separate, overdue, debug)) return { solid: separate, meshable: true, failedRegions };
       const done = joined ?? separate;
       if (done) return { solid: done, meshable: false, failedRegions };
     } catch (error) {

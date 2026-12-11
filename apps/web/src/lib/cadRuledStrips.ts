@@ -2,7 +2,7 @@ import type { Mesh, OcctKernel, ShapeHandle, Vec3 } from "occt-wasm";
 import { cadTriangleFaces } from "@/lib/cadFacePick";
 import { cadMeshHasOpenEdges } from "@/lib/cadMeshAccuracy";
 import { isKernelMemoryFault } from "@/lib/kernelFault";
-import { closeFlatMeshGaps } from "@/lib/meshHoleFill";
+import { closeFlatMeshGaps, everyEdgeTwice } from "@/lib/meshHoleFill";
 
 /**
  * Straight strips on the side of an extruded body (#1696).
@@ -593,6 +593,9 @@ export function tessellateWithRuledStrips(cad: OcctKernel, shape: ShapeHandle, o
  */
 export function tessellateCappingFlatGaps(cad: OcctKernel, shape: ShapeHandle, options: { linearDeflection: number; angularDeflection: number }) {
   const mesh = tessellateWithRuledStrips(cad, shape, options);
+  // A closed mesh (nearly every one) has nothing to cap: the faces are only looked at when there is a gap.
+  // The same test closeFlatMeshGaps starts with.
+  if (mesh.triangleCount === 0 || everyEdgeTwice(mesh)) return mesh;
   return emptyCurvedFace(cad, shape, options) ? mesh : closeFlatMeshGaps(mesh);
 }
 
