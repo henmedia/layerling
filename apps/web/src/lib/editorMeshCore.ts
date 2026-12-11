@@ -181,8 +181,13 @@ export function deformFrameOf(vertices: readonly Vec3[]): DeformFrame | undefine
   return { minY, maxY, centerX: (minX + maxX) / 2, centerZ: (minZ + maxZ) / 2 };
 }
 
-export function transformMesh(mesh: MeshData, shape: WorkplaneShape, frame?: DeformFrame): MeshData {
-  const centerY = shape.height / 2;
+/**
+ * What a body's taper, twist and lean do to a point of its mesh, before it is turned and placed: `at` moves a point,
+ * `turnAt` is how far the twist turns the height of that point (radians). `frame` is the extent they work over, left
+ * out the extent of `vertices`. transformMesh deforms every vertex with it; keep-shape zones (keepShapeZone.ts) use it to
+ * move a protected part as a whole.
+ */
+export function extrudeDeformOf(shape: WorkplaneShape, vertices: readonly Vec3[], frame?: DeformFrame) {
   const tapered = shapeHasTaper(shape);
   const deformed = shapeHasExtrudeDeform(shape);
   let minLocalY = 0;
@@ -191,8 +196,8 @@ export function transformMesh(mesh: MeshData, shape: WorkplaneShape, frame?: Def
   // viewport does; a star or a heart is not centred on its origin.
   let deformCenterX = 0;
   let deformCenterZ = 0;
-  if ((tapered || deformed) && mesh.vertices.length) {
-    const extent = frame ?? deformFrameOf(mesh.vertices as Vec3[])!;
+  if ((tapered || deformed) && vertices.length) {
+    const extent = frame ?? deformFrameOf(vertices)!;
     minLocalY = extent.minY;
     maxLocalY = extent.maxY;
     deformCenterX = extent.centerX;
@@ -204,30 +209,12 @@ export function transformMesh(mesh: MeshData, shape: WorkplaneShape, frame?: Def
     }
   }
   const taperHeight = Math.max(1e-6, maxLocalY - minLocalY);
-  // A twist needs vertices partway up to turn: cut the mesh into bands first, as the viewport does (#184).
-  const bands = deformed ? twistBandCount(shape.extrudeTwist ?? 0) : 1;
-  if (bands > 1 && mesh.vertices.length) {
-    const sliced = meshForTwist(mesh.vertices as Vec3[], mesh.faces as Array<[number, number, number]>, minLocalY, maxLocalY, shape.extrudeTwist ?? 0);
-    mesh = { ...mesh, vertices: sliced.vertices, faces: sliced.faces };
-  }
-  const matrix = new THREE.Matrix4().makeRotationFromEuler(
-    new THREE.Euler(
-      THREE.MathUtils.degToRad(shape.rotationX ?? 0),
-      THREE.MathUtils.degToRad(meshYawDegrees(shape)),
-      THREE.MathUtils.degToRad(shape.rotationZ ?? 0),
-      "XYZ",
-    ),
-  );
-  const mirrorX = mirrorSign(shape.mirrorX);
-  const mirrorY = mirrorSign(shape.mirrorY);
-  const mirrorZ = mirrorSign(shape.mirrorZ);
-  const reversedWinding = mirroredAxisCount(shape) % 2 === 1;
   // A body with a rotation pivot of its own twists about the vertical through it, not about its middle.
   // Relative to the middle the taper works about, like localX and localZ below.
   const twistPivot = deformed ? extrudeTwistPivot(shape) : undefined;
   const pivotX = twistPivot ? twistPivot.x - deformCenterX : 0;
   const pivotZ = twistPivot ? twistPivot.z - deformCenterZ : 0;
-  const local = mesh.vertices.map(([x, y, z]) => {
+  const at = ([x, y, z]: readonly [number, number, number]): Vec3 => {
     const normalizedHeight = (y - minLocalY) / taperHeight;
     const widthScale = tapered ? shapeTaperScaleAt(shape, normalizedHeight, "width") : 1;
     const depthScale = tapered ? shapeTaperScaleAt(shape, normalizedHeight, "depth") : 1;
@@ -244,20 +231,58 @@ export function transformMesh(mesh: MeshData, shape: WorkplaneShape, frame?: Def
       localX = twistedX + deform.offsetX;
       localZ = twistedZ + deform.offsetZ;
     }
-    localX += deformCenterX;
-    localZ += deformCenterZ;
-    return [localX, y, localZ] as Vec3;
-  });
+    return [localX + deformCenterX, y, localZ + deformCenterZ];
+  };
+  const turnAt = (y: number) => (deformed ? shapeExtrudeDeformAt(shape, (y - minLocalY) / taperHeight).twistRadians : 0);
+  return { at, turnAt, minY: minLocalY, maxY: maxLocalY };
+}
+
+/** Where a point of the body's own mesh (after its taper and twist) lands in the design: mirrored, turned and placed. */
+export function shapePlacementOf(shape: WorkplaneShape) {
+  const centerY = shape.height / 2;
+  const matrix = new THREE.Matrix4().makeRotationFromEuler(
+    new THREE.Euler(
+      THREE.MathUtils.degToRad(shape.rotationX ?? 0),
+      THREE.MathUtils.degToRad(meshYawDegrees(shape)),
+      THREE.MathUtils.degToRad(shape.rotationZ ?? 0),
+      "XYZ",
+    ),
+  );
+  const inverse = matrix.clone().invert();
+  const mirrorX = mirrorSign(shape.mirrorX);
+  const mirrorY = mirrorSign(shape.mirrorY);
+  const mirrorZ = mirrorSign(shape.mirrorZ);
+  const place = ([localX, y, localZ]: readonly [number, number, number]): Vec3 => {
+    const vertex = new THREE.Vector3(localX * mirrorX, (y - centerY) * mirrorY, localZ * mirrorZ).applyMatrix4(matrix);
+    return [vertex.x + shape.x, vertex.y + (shape.elevation ?? 0) + centerY, vertex.z + shape.z];
+  };
+  const unplace = ([x, y, z]: readonly [number, number, number]): Vec3 => {
+    const vertex = new THREE.Vector3(x - shape.x, y - (shape.elevation ?? 0) - centerY, z - shape.z).applyMatrix4(inverse);
+    return [vertex.x * mirrorX, vertex.y * mirrorY + centerY, vertex.z * mirrorZ];
+  };
+  return { place, unplace };
+}
+
+export function transformMesh(mesh: MeshData, shape: WorkplaneShape, frame?: DeformFrame): MeshData {
+  const deformed = shapeHasExtrudeDeform(shape);
+  const extent = frame ?? (mesh.vertices.length ? deformFrameOf(mesh.vertices as Vec3[]) : undefined);
+  // A twist needs vertices partway up to turn: cut the mesh into bands first, as the viewport does (#184).
+  const bands = deformed ? twistBandCount(shape.extrudeTwist ?? 0) : 1;
+  if (bands > 1 && mesh.vertices.length && extent) {
+    const sliced = meshForTwist(mesh.vertices as Vec3[], mesh.faces as Array<[number, number, number]>, extent.minY, extent.maxY, shape.extrudeTwist ?? 0);
+    mesh = { ...mesh, vertices: sliced.vertices, faces: sliced.faces };
+  }
+  const deform = extrudeDeformOf(shape, mesh.vertices as Vec3[], extent);
+  const { place } = shapePlacementOf(shape);
+  const reversedWinding = mirroredAxisCount(shape) % 2 === 1;
+  const local = mesh.vertices.map((vertex) => deform.at(vertex as Vec3));
   // A slope along (slopeAlong.ts) lowers the top towards one end, after the taper and the twist, as the viewport does.
   const sloped = shapeHasAlongDeform(shape)
     ? slopeMesh(local, mesh.faces as Array<[number, number, number]>, shape)
     : { vertices: local, faces: mesh.faces as Array<[number, number, number]> };
   return {
     ...mesh,
-    vertices: sloped.vertices.map(([localX, y, localZ]) => {
-      const vertex = new THREE.Vector3(localX * mirrorX, (y - centerY) * mirrorY, localZ * mirrorZ).applyMatrix4(matrix);
-      return [vertex.x + shape.x, vertex.y + (shape.elevation ?? 0) + centerY, vertex.z + shape.z] as Vec3;
-    }),
+    vertices: sloped.vertices.map((vertex) => place(vertex)),
     faces: reversedWinding ? sloped.faces.map(([a, b, c]) => [a, c, b] as [number, number, number]) : sloped.faces,
   };
 }

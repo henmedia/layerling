@@ -61,14 +61,38 @@ describe("keep-shape zones", () => {
     const { panel, updates } = inspector(cylinder);
     const toggle = zoneSwitch(panel)!;
     expect(toggle.checked).toBe(false);
-    expect(panel.textContent).not.toContain("only the rest grows or shrinks");
+    expect(panel.textContent).not.toContain("only the rest changes");
     act(() => toggle.click());
     expect(updates.at(-1)).toEqual({ keepShapeZone: true, transparent: true });
     const marked = inspector({ ...cylinder, keepShapeZone: true, transparent: true });
     expect(zoneSwitch(marked.panel)!.checked).toBe(true);
-    expect(marked.panel.textContent).toContain("only the rest grows or shrinks");
+    expect(marked.panel.textContent).toContain("only the rest changes");
     act(() => zoneSwitch(marked.panel)!.click());
     expect(marked.updates.at(-1)).toEqual({ keepShapeZone: undefined });
+  });
+
+  it("offers to apply a taper or twist around the zones in the body", () => {
+    let applied = 0;
+    const tapered = canonicalizeShape({ ...cylinder, id: "b2", kind: "box", width: 40, depth: 40, size: 40, height: 40, taperTopWidth: 20, taperTopDepth: 20 } as WorkplaneShape);
+    const updates: Array<Partial<WorkplaneShape>> = [];
+    const panel = render(createElement(ShapeInspector, {
+      shape: tapered,
+      snap: DEFAULT_SNAP_GRID,
+      snapOpen: false,
+      workspace: DEFAULT_WORKPLANE_WORKSPACE,
+      onUpdate: (patch: Partial<WorkplaneShape>) => updates.push(patch),
+      onSnapChange: () => {},
+      onSnapOpenChange: () => {},
+      deformZones: 2,
+      onDeformKeepingZones: () => { applied += 1; },
+    }));
+    const taperHeader = [...panel.querySelectorAll<HTMLButtonElement>("button.property-card-header")].find((header) => header.textContent?.startsWith("Taper"))!;
+    if (taperHeader.getAttribute("aria-expanded") !== "true") act(() => taperHeader.click());
+    const button = panel.querySelector<HTMLButtonElement>("[data-testid=deform-keeping-zones]")!;
+    expect(button.textContent).toBe("Apply around keep-shape zones");
+    expect(panel.textContent).toContain("Keep-shape zones in this body: 2.");
+    act(() => button.click());
+    expect(applied).toBe(1);
   });
 
   it("offers no zone on a body that cannot be one", () => {

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { meshAabb } from "@/lib/editorMeshCore";
-import { cutTrianglesAtPlane, keepShapeZonesReaching, keepSizeAxis, offersKeepShapeZone, scaleShapesByPercentKeepingZones as scaleShapesByPercent } from "@/lib/keepShapeZone";
+import { cutTrianglesAtPlane, deformKeepingZones, stretchPlaneClearOfZones, keepShapeZonesForDeform, keepShapeZonesReaching, offersKeepShapeZone, scaleShapesByPercentKeepingZones as scaleShapesByPercent } from "@/lib/keepShapeZone";
 import type { WorkplaneShape } from "@/types/layerling";
 
 const noLimit = () => 10_000;
@@ -15,11 +15,14 @@ function zone(extra: Partial<WorkplaneShape> = {}): WorkplaneShape {
 }
 
 /** Every edge of a triangle soup, welded by exact position, used by exactly two triangles in opposite directions. */
-function isClosed(positions: readonly number[]) {
-  const key = (i: number) => `${positions[i]},${positions[i + 1]},${positions[i + 2]}`;
+function isClosed(positions: readonly number[], round = false) {
+  // Welded exactly, or to a millionth of a millimetre for a round body whose seam two angles give a hair apart.
+  const key = (i: number) => [positions[i], positions[i + 1], positions[i + 2]].map((v) => (round ? (Math.round(v * 1e6) / 1e6 || 0).toFixed(6) : String(v))).join(",");
   const edges = new Map<string, number>();
   for (let t = 0; t < positions.length; t += 9) {
     const corners = [key(t), key(t + 3), key(t + 6)];
+    // A sliver welded to a line takes no part.
+    if (new Set(corners).size < 3) continue;
     for (let k = 0; k < 3; k += 1) {
       const a = corners[k];
       const b = corners[(k + 1) % 3];
@@ -34,23 +37,6 @@ function isClosed(positions: readonly number[]) {
 }
 
 describe("keep-shape zones when scaling by percent", () => {
-  it("keeps the kept slabs at their length and lets the rest take the change", () => {
-    const axis = keepSizeAxis(-20, 20, 0, 2, [[5, 15]])!;
-    expect(axis.at(-20)).toBeCloseTo(-40, 9);
-    expect(axis.at(20)).toBeCloseTo(40, 9);
-    expect(axis.at(15) - axis.at(5)).toBeCloseTo(10, 9);
-    // Inside the slab a point only moves.
-    expect(axis.at(12) - axis.at(8)).toBeCloseTo(4, 9);
-    expect(axis.breaks).toEqual([5, 15]);
-  });
-
-  it("refuses to squeeze the free part below nothing", () => {
-    expect(keepSizeAxis(-20, 20, 0, 0.2, [[-10, 10]])).toBeNull();
-    // A whole axis kept cannot change, but can stay as it is.
-    expect(keepSizeAxis(0, 10, 0, 2, [[-1, 11]])).toBeNull();
-    expect(keepSizeAxis(0, 10, 0, 1, [[-1, 11]])).not.toBeNull();
-  });
-
   it("cuts triangles at a plane into pieces that keep the mesh closed", () => {
     // A tetrahedron cut through its middle.
     const p = [[0, 0, 0], [10, 0, 0], [0, 10, 0], [0, 0, 10]];
@@ -63,7 +49,8 @@ describe("keep-shape zones when scaling by percent", () => {
   });
 
   it("keeps a hole's width when a plate grows, and lets it run through the thicker plate", () => {
-    const scene = [plate(), zone()];
+    // A square zone, whose corners lie on the cuts the plate gets.
+    const scene = [plate(), zone({ kind: "box" })];
     const result = scaleShapesByPercent([scene[0]], 200, "together", noLimit, scene);
     if (!result.ok) throw new Error(result.reason);
     expect(result.zones).toBe(1);
@@ -79,28 +66,50 @@ describe("keep-shape zones when scaling by percent", () => {
     expect(box.minY).toBeCloseTo(0, 6);
     const positions = scaled.importedMesh!.positions;
     expect(isClosed(positions)).toBe(true);
-    // The zone's slab across x keeps its 10 mm: there are corners at both of its sides, 10 mm apart.
+    // The zone's sides (x 5 and 15) only moved, by as much as the scale moves its middle (10 → 20): 10 mm apart still.
+    // Far from it the plate is scaled as always.
     const xs = new Set<number>();
     for (let i = 0; i < positions.length; i += 3) xs.add(Number((positions[i] + scaled.x).toFixed(6)));
-    const left = -40 + 25 * (70 / 30);
-    expect(xs.has(Number(left.toFixed(6)))).toBe(true);
-    expect(xs.has(Number((left + 10).toFixed(6)))).toBe(true);
-    // The zone moved along with it, still on the same spot of the plate, at its size.
+    expect(xs.has(15)).toBe(true);
+    expect(xs.has(25)).toBe(true);
+    // The zone moved along and grew with the plate's thickness, so it still goes through.
     const moved = result.patches.find((entry) => entry.id === "zone")!.patch;
-    expect(moved.x).toBeCloseTo(left + 5, 6);
+    expect(moved.x).toBeCloseTo(20, 6);
+    expect(moved.height).toBeCloseTo(20, 6);
     expect(moved.width).toBeUndefined();
   });
 
-  it("keeps a blind hole's depth when the zone reaches out on one side only", () => {
-    const scene = [plate({ height: 10 }), zone({ elevation: 6, height: 10 })];
-    const result = scaleShapesByPercent([scene[0]], 200, "together", noLimit, scene);
+  it("keeps a bottle's neck as it was on the grown bottle, which stays round", () => {
+    const cylinder = (id: string, width: number, height: number, elevation: number) =>
+      ({ id, name: id, kind: "cylinder", color: "#888888", x: 0, z: 0, elevation, size: width, width, depth: width, height, rotation: 0, sides: 48 }) as WorkplaneShape;
+    const body = cylinder("body", 60, 90, 0);
+    const neck = cylinder("neck", 20, 20, 90);
+    // The zone round the neck, reaching into the body's top and out above the neck.
+    const guard = zone({ x: 0, z: 0, elevation: 85, height: 30, width: 30, depth: 30, size: 30 });
+    const result = scaleShapesByPercent([body, neck], 150, "together", noLimit, [body, neck, guard]);
     if (!result.ok) throw new Error(result.reason);
-    const scaled = result.patches.find((entry) => entry.id === "plate")!.replace!;
-    const box = meshAabb(scaled);
-    expect(box.maxY - box.minY).toBeCloseTo(20, 6);
-    // The top 4 mm the zone takes up stay 4 mm: the zone sits on the new top, its bottom 4 mm below it.
-    const moved = result.patches.find((entry) => entry.id === "zone")!.patch;
-    expect((moved.elevation ?? 0) + 10).toBeCloseTo(20 + 6, 6);
+    const grownBody = result.patches.find((entry) => entry.id === "body")!.replace!;
+    const keptNeck = result.patches.find((entry) => entry.id === "neck")!.replace!;
+    expect(isClosed(grownBody.importedMesh!.positions, true)).toBe(true);
+    // The neck keeps its size exactly: 20 mm across and 20 mm high.
+    const neckBox = meshAabb(keptNeck);
+    expect(neckBox.maxX - neckBox.minX).toBeCloseTo(20, 6);
+    expect(neckBox.maxY - neckBox.minY).toBeCloseTo(20, 6);
+    // Far from the neck the body grew by half and stays round: its bottom rim is 45 mm out all round.
+    const positions = grownBody.importedMesh!.positions;
+    const bottom: number[] = [];
+    let middleTop = -Infinity;
+    for (let i = 0; i < positions.length; i += 3) {
+      const x = positions[i] + grownBody.x;
+      const y = positions[i + 1] + grownBody.elevation!;
+      const z = positions[i + 2] + grownBody.z;
+      if (Math.abs(y) < 1e-6) bottom.push(Math.hypot(x, z));
+      if (Math.hypot(x, z) < 1e-6) middleTop = Math.max(middleTop, y);
+    }
+    expect(Math.max(...bottom)).toBeCloseTo(45, 3);
+    expect(bottom.filter((r) => Math.abs(r - 45) < 1e-3).length).toBeGreaterThanOrEqual(48);
+    // The neck still stands on the body: its foot is where the middle of the body's top went.
+    expect(neckBox.minY).toBeCloseTo(middleTop, 6);
   });
 
   it("scales as before without a zone reaching in, and names the zones that reach in", () => {
@@ -253,5 +262,102 @@ describe("keep-shape zones when scaling by percent", () => {
     expect(offersKeepShapeZone(zone())).toBe(true);
     expect(offersKeepShapeZone({ ...zone(), kind: "mesh", importedMesh: { positions: [], baseWidth: 1, baseDepth: 1, baseHeight: 1 } } as unknown as WorkplaneShape)).toBe(false);
     expect(offersKeepShapeZone({ ...zone(), kind: "text" } as WorkplaneShape)).toBe(false);
+  });
+});
+
+describe("keep-shape zones with a taper, a twist and a lean", () => {
+  /** A tall block narrowing to half at the top, with a zone straight through its middle. */
+  const block = (extra: Partial<WorkplaneShape> = {}) => plate({ id: "block", name: "Block", width: 40, depth: 40, size: 40, height: 40, taperTopWidth: 20, taperTopDepth: 20, ...extra });
+  const core = zone({ x: 0, elevation: -5, height: 50 });
+
+  it("keeps the part in the zone at its size while the rest narrows", () => {
+    const result = deformKeepingZones(block(), [block(), core]);
+    if (!result.ok) throw new Error(result.reason);
+    expect(result.zones).toBe(1);
+    expect(result.shape.kind).toBe("mesh");
+    expect(result.shape.id).toBe("block");
+    const positions = result.shape.importedMesh!.positions;
+    expect(isClosed(positions)).toBe(true);
+    const box = meshAabb(result.shape);
+    // The bottom keeps its 40 mm, the top narrowed towards 20 mm.
+    expect(box.maxX - box.minX).toBeCloseTo(40, 3);
+    let topWidth = 0;
+    for (let i = 0; i < positions.length; i += 3) {
+      if (Math.abs(positions[i + 1] + result.shape.elevation! - 40) < 1e-6) topWidth = Math.max(topWidth, Math.abs(positions[i] + result.shape.x));
+    }
+    expect(topWidth * 2).toBeCloseTo(20, 3);
+  });
+
+  it("turns a zone's part as a whole with a twist instead of shearing it", () => {
+    const twisted = block({ taperTopWidth: undefined, taperTopDepth: undefined, extrudeTwist: 90 });
+    const side = zone({ x: 12, z: 0, elevation: 15, height: 10, width: 8, depth: 8, size: 8 });
+    const result = deformKeepingZones(twisted, [twisted, side]);
+    if (!result.ok) throw new Error(result.reason);
+    expect(isClosed(result.shape.importedMesh!.positions)).toBe(true);
+    // Without the zone the same block is a plain twisted mesh: the zone changes the result.
+    expect(keepShapeZonesForDeform(twisted, [twisted])).toHaveLength(0);
+    expect(deformKeepingZones(twisted, [twisted]).ok).toBe(false);
+  });
+
+  it("refuses a group", () => {
+    const group = { ...block(), groupedShapes: [plate({ id: "inner" })] } as WorkplaneShape;
+    const refused = deformKeepingZones(group, [group, core]);
+    expect(refused.ok).toBe(false);
+    if (!refused.ok) expect(refused.reason).toBe("zoneGroup");
+  });
+
+  // A group cut into one body is a mesh that only remembers its parts: it is deformed as the mesh it is.
+  it("deforms a group already cut into one mesh body", () => {
+    const flat = scaleShapesByPercent([block({ taperTopWidth: undefined, taperTopDepth: undefined })], 100.0001, "together", noLimit, [block(), zone({ x: 0, elevation: -5, height: 50, width: 4, depth: 4, size: 4 })]);
+    if (!flat.ok) throw new Error(flat.reason);
+    const asMesh = flat.patches[0].replace!;
+    const cut = { ...asMesh, groupedShapes: [plate({ id: "remembered" })], taperTopWidth: 20, taperTopDepth: 20 } as WorkplaneShape;
+    const result = deformKeepingZones(cut, [cut, core]);
+    expect(result.ok).toBe(true);
+  });
+});
+
+describe("keep-shape zones with a stretch", () => {
+  const plane = (position: number) => ({ axis: "x" as const, normal: [1, 0, 0] as [number, number, number], position });
+
+  it("moves the plane just beside a zone it goes through, to the nearer side", () => {
+    const scene = [plate(), zone()];
+    // The zone takes up x 5..15 of the plate (-20..20).
+    const near = stretchPlaneClearOfZones(plane(13), [scene[0]], scene)!;
+    expect(near.moved).toBe(true);
+    expect(near.zones).toBe(1);
+    expect(near.plane.position).toBeCloseTo(15.01, 6);
+    const other = stretchPlaneClearOfZones(plane(6), [scene[0]], scene)!;
+    expect(other.plane.position).toBeCloseTo(4.99, 6);
+    // Beside the zone the plane stays where it is.
+    const clear = stretchPlaneClearOfZones(plane(-10), [scene[0]], scene)!;
+    expect(clear.moved).toBe(false);
+    expect(clear.plane.position).toBe(-10);
+  });
+
+  // A body of many points (an imported scan) must not overflow the stack when its extent along the plane is worked out.
+  it("works out the extent of a body with very many points (Gemini round 1)", () => {
+    const flat = scaleShapesByPercent([plate()], 100.0001, "together", noLimit, [plate(), zone()]);
+    if (!flat.ok) throw new Error(flat.reason);
+    const mesh = flat.patches.find((entry) => entry.id === "plate")!.replace!;
+    const source = mesh.importedMesh!.positions;
+    // The same plate, its points repeated a hair apart until there are far more than a call can take as arguments.
+    const positions: number[] = [];
+    for (let copy = 0; positions.length < 3 * 300_000; copy += 1) {
+      for (let i = 0; i < source.length; i += 1) positions.push(source[i] + (i % 3 === 1 ? copy * 1e-7 : 0));
+    }
+    const big = { ...mesh, importedMesh: { ...mesh.importedMesh!, positions } } as WorkplaneShape;
+    const scene = [big, zone()];
+    const result = stretchPlaneClearOfZones(plane(13), [big], scene)!;
+    expect(result.moved).toBe(true);
+    expect(result.plane.position).toBeCloseTo(15.01, 2);
+  });
+
+  it("keeps a flipped plane's side and says when there is no room beside the zone", () => {
+    const scene = [plate(), zone()];
+    const flipped = stretchPlaneClearOfZones({ ...plane(-13), normal: [-1, 0, 0] as [number, number, number] }, [scene[0]], scene)!;
+    expect(flipped.plane.position).toBeCloseTo(-15.01, 6);
+    const wide = [plate(), zone({ x: 0, size: 50, width: 50, depth: 10 })];
+    expect(stretchPlaneClearOfZones(plane(0), [wide[0]], wide)).toBeNull();
   });
 });

@@ -165,7 +165,7 @@ import { findingLine, findingRemedy } from "./workplane/findingText";
 import { printCheckOverhangs, type PrintCheckOverhangs } from "@/lib/printCheckOverhangs";
 import type { PrintCheckLine, PrintCheckSettings, PrintCheckToolState } from "./workplane/PrintCheckPanel";
 import { normalizePrintCheckOptions, printCheckFloating, printCheckSmallContacts, printCheckTopLevelId, printCheckWarnings, PRINT_CHECK_NOZZLE_LIMITS, readPrintCheckSettings, writePrintCheckSettings } from "@/lib/printCheck";
-import { keepShapeZonesReaching, offersKeepShapeZone, scaleShapesByPercentKeepingZones } from "@/lib/keepShapeZone";
+import { deformKeepingZones, hasZoneDeform, keepShapeZonesForDeform, keepShapeZonesReaching, offersKeepShapeZone, scaleShapesByPercentKeepingZones, stretchPlaneClearOfZones } from "@/lib/keepShapeZone";
 import { worldBoxOfShapes } from "@/lib/scaleByPercent";
 import { MODEL_SCALE_RATIO_MAX, MODEL_SCALE_RATIO_MIN, modelScalePercent, type ModelScaleAxis } from "@/lib/modelScale";
 import { isSameSize, resizedCopy, SAME_SIZE, shapeSize, sizeFactorsBetween, type ShapeSize, type SizeFactors } from "@/lib/duplicateResize";
@@ -9584,7 +9584,10 @@ export function LayerlingEditor({
     const length = splitSession.stretch;
     const stretchOptions = stretchOptionsOf(splitSession);
     const straight = { axis: splitPlane.axis, normal: splitPlane.normal, position: splitPlane.position };
-    const plane = splitSession.stretchFlipped ? flipSplitPlaneSide(straight) : straight;
+    // Beside the keep-shape zones, as the stretch itself is made (keepShapeZone.ts).
+    const clear = stretchPlaneClearOfZones(splitSession.stretchFlipped ? flipSplitPlaneSide(straight) : straight, splitTargetShapes, shapesRef.current);
+    if (!clear) return;
+    const plane = clear.plane;
     const targets = splitTargetShapes;
     const timer = window.setTimeout(() => {
       previewStretchOffThread(targets, plane, length, controller.signal, stretchOptions).then((parts) => {
@@ -9659,6 +9662,12 @@ export function LayerlingEditor({
     splitAbortRef.current = splitAbort;
     const stretch = session.mode === "stretch" ? session.stretch : undefined;
     const stretchOptions = stretch !== undefined ? stretchOptionsOf(session) : undefined;
+    // A stretch is made beside the keep-shape zones it would go through, so the part in them keeps its size.
+    const stretchPlane = stretch !== undefined ? stretchPlaneClearOfZones(session.stretchFlipped ? flipSplitPlaneSide(plane) : plane, splitTargetShapes, shapesRef.current) : null;
+    if (stretch !== undefined && !stretchPlane) {
+      setSplitSession((current) => current ? { ...current, busy: false, error: t("split.error.stretchInZone") } : current);
+      return;
+    }
     const connectors = stretch !== undefined || session.connectors.kind === "none" ? undefined : session.connectors;
     const stillCurrent = () => splitRunRef.current === runId && sourceContextIsCurrent();
     const fit = session.mode === "fit" ? splitFit : null;
@@ -9668,7 +9677,7 @@ export function LayerlingEditor({
       // Into more pieces, one plane after the other, the lowest first, all in one undo step (Discussion #2244).
       : stretch === undefined && plane.others?.length
       ? await splitShapesIntoPieces(splitTargetShapes, [plane, ...plane.others], (targets, next) => splitShapesByPlaneOffThread(targets, next, stillCurrent, splitAbort.signal, connectors, undefined, rebuildStretchedGroupRef.current))
-      : await splitShapesByPlaneOffThread(splitTargetShapes, stretch !== undefined && session.stretchFlipped ? flipSplitPlaneSide(plane) : plane, stillCurrent, splitAbort.signal, connectors, stretch, rebuildStretchedGroupRef.current, stretchOptions);
+      : await splitShapesByPlaneOffThread(splitTargetShapes, stretchPlane ? stretchPlane.plane : plane, stillCurrent, splitAbort.signal, connectors, stretch, rebuildStretchedGroupRef.current, stretchOptions);
     if (splitRunRef.current !== runId) return;
     if (outcome.status === "stale" || !sourceContextIsCurrent()) {
       splitRunRef.current += 1;
@@ -9704,7 +9713,8 @@ export function LayerlingEditor({
       return;
     }
     if (stretch !== undefined) {
-      commitShapes(nextShapes, nextSelection, withClosedHolesNote(stretchNotice(stretch, splitCount, stretchLengthLabel(stretch), stretchOptions?.fill, outcome.pattern), closedHoles));
+      const stretched = withClosedHolesNote(stretchNotice(stretch, splitCount, stretchLengthLabel(stretch), stretchOptions?.fill, outcome.pattern), closedHoles);
+      commitShapes(nextShapes, nextSelection, stretchPlane?.moved ? `${stretched}; ${t("status.stretchBesideZones")}` : stretched);
       return;
     }
     commitShapes(
@@ -16997,6 +17007,25 @@ export function LayerlingEditor({
     return t("status.wrapNothing");
   }, []);
 
+  // The keep-shape zones a taper, twist or lean of the one selected body could be applied around (keepShapeZone.ts).
+  const deformZoneCount = useMemo(() => (selectedShapes.length === 1 && selectedShape ? keepShapeZonesForDeform(selectedShape, shapes).length : 0), [selectedShapes.length, selectedShape, shapes]);
+
+  /** Applies the selected body's taper, twist and lean around the keep-shape zones in it: the body becomes a mesh. */
+  const deformSelectionKeepingZones = useCallback(() => {
+    const shape = selectedShapes.length === 1 ? selectedShape : null;
+    if (!shape) return;
+    if (bodyLocked(shape)) {
+      setNotice(bodyLockRefusalMessage([shape]));
+      return;
+    }
+    const result = deformKeepingZones(shape, shapesRef.current);
+    if (!result.ok) {
+      setNotice(t(result.reason === "zoneGroup" ? "status.deformZonesGroup" : result.reason === "slope" ? "status.deformZonesSlope" : "status.deformZonesFailed", { name: shape.name }));
+      return;
+    }
+    commitShapes(shapesRef.current.map((item) => (item.id === shape.id ? result.shape : item)), [shape.id], t("status.deformedKeepingZones", { count: result.zones }));
+  }, [commitShapes, selectedShape, selectedShapes.length]);
+
   const wrapSelectionAroundCylinder = useCallback((diameter: number, inward: boolean, fullCircle = false, standing = false) => {
     if (selectedShapes.length !== 1 || !selectedShape) {
       setNotice(t("status.selectOneToWrap"));
@@ -19262,6 +19291,22 @@ export function LayerlingEditor({
       if (command.action === "update_object") {
         const gefunden = findShape(params.id);
         if (!gefunden) throw new Error("Object not found");
+        // A taper, twist and lean applied around keep-shape zones (keepShapeZone.ts): a step of its own, after they are set.
+        if (params.deformKeepingZones === true) {
+          const others = Object.keys(params).filter((key) => params[key] !== undefined && !["id", "editorNumber", "editorId", "timeoutMs", "deformKeepingZones"].includes(key));
+          if (others.length) throw new Error(`Pass deformKeepingZones on its own, after the taper or twist is set: not with ${others.join(", ")}`);
+          if (bodyLocked(gefunden)) throw new Error("Unlock the object before deforming it");
+          if (!hasZoneDeform(gefunden)) throw new Error("The object has no taper, twist or lean to apply");
+          const deformed = deformKeepingZones(gefunden, currentShapes());
+          if (!deformed.ok) {
+            throw new Error(deformed.reason === "noZones"
+              ? "No keep-shape zone reaches into the object (mark one with keepShapeZone)"
+              : t(deformed.reason === "zoneGroup" ? "status.deformZonesGroup" : deformed.reason === "slope" ? "status.deformZonesSlope" : "status.deformZonesFailed", { name: gefunden.name }));
+          }
+          const next = currentShapes().map((shape) => (shape.id === gefunden.id ? deformed.shape : shape));
+          commitShapes(next, [gefunden.id], t("status.deformedKeepingZones", { count: deformed.zones }));
+          return { zones: deformed.zones, object: mcpShapeSummary(deformed.shape) };
+        }
         // Ein gedrehter Koerper ist ein Netz mit Gedaechtnis. Gedeutet werden
         // die Werte an seiner Urform - sonst kennt das Netz weder Durchmesser
         // noch Seitenzahl, und der Befehl faellt still unter den Tisch.
@@ -22256,9 +22301,14 @@ export function LayerlingEditor({
         const sourceProjectId = projectInfoRef.current.projectId;
         const stillCurrent = () => projectInfoRef.current.projectId === sourceProjectId && projectShapesFingerprint(currentShapes()) === sourceFingerprint;
         const asked = connectors.kind === "none" ? undefined : connectors;
+        // A stretch is made beside the keep-shape zones it would go through (keepShapeZone.ts).
+        const sidePlane = (stretchMinus || swapSides) ? flipSplitPlaneSide(plane) : plane;
+        const zoneClear = stretch !== undefined ? stretchPlaneClearOfZones(sidePlane, targets, currentShapes()) : null;
+        if (stretch !== undefined && !zoneClear) throw new Error("The plane lies in a keep-shape zone and there is no room beside it inside the objects");
+        const mcpStretchPlane = zoneClear ? zoneClear.plane : sidePlane;
         const outcome = plane.others?.length
           ? await splitShapesIntoPieces(targets, swapSides ? [plane, ...plane.others].map(flipSplitPlaneSide).reverse() : [plane, ...plane.others], (cutTargets, next) => splitShapesByPlaneOffThread(cutTargets, next, stillCurrent, geometryAbortRef.current?.signal, asked, undefined, rebuildStretchedGroupRef.current))
-          : await splitShapesByPlaneOffThread(targets, (stretchMinus || swapSides) ? flipSplitPlaneSide(plane) : plane, stillCurrent, geometryAbortRef.current?.signal, asked, stretch, rebuildStretchedGroupRef.current, mcpStretchOptions);
+          : await splitShapesByPlaneOffThread(targets, mcpStretchPlane, stillCurrent, geometryAbortRef.current?.signal, asked, stretch, rebuildStretchedGroupRef.current, mcpStretchOptions);
         if (outcome.status === "stale") throw new Error("The scene changed while splitting; run the command again");
         if (outcome.status === "failed") throw new Error(t(stretch === undefined ? "split.error.failed" : "split.error.stretchFailed", { name: outcome.shape.name, detail: outcome.error }));
         if (outcome.splitCount === 0) throw new Error("The plane does not cut through any of the objects - move it with position");
@@ -22270,7 +22320,10 @@ export function LayerlingEditor({
             parts.map((shape) => shape.id),
             withClosedHolesNote(stretchNotice(stretch, outcome.splitCount, stretchLengthLabel(stretch), stretchFill, outcome.pattern), outcome.closedHoles),
           );
+          // Where the plane went through a keep-shape zone, the stretch was made beside it: the position it was made at.
+          const besideZones = zoneClear?.moved ? { stretchedBesideZonesAt: (stretchMinus || swapSides) ? -mcpStretchPlane.position : mcpStretchPlane.position } : {};
           return {
+            ...besideZones,
             axis: splitAxisLabel(axis).toLowerCase(),
             ...Object.fromEntries(rotationAxes.map((rotationAxis, index) => [`rotation${splitAxisLabel(rotationAxis)}`, rotation[index]])),
             position: plane.position,
@@ -26982,6 +27035,8 @@ export function LayerlingEditor({
           onAlignFrameToFace={selectedShapes.length === 1 && selectedShape && canTakeAnyRotationAsZero(selectedShape) ? toggleAlignFrameToFace : undefined}
           alignFrameActive={alignFramePickMode}
           onWrapAroundCylinder={selectedShapes.length === 1 && offersCylinderWrap(selectedShape) ? wrapSelectionAroundCylinder : undefined}
+          deformZones={deformZoneCount}
+          onDeformKeepingZones={deformZoneCount > 0 ? deformSelectionKeepingZones : undefined}
           onSurfaceTexture={selectedShapes.length === 1 && offersSurfaceTexture(selectedShape) ? textureSelectedSurface : undefined}
           onRemoveSurfaceTexture={selectedShapes.length === 1 && surfaceTextureEntry(selectedShape) ? removeSelectedSurfaceTexture : undefined}
           surfaceTextureOpen={surfaceTextureOpen}

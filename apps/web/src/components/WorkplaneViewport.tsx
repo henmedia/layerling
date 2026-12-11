@@ -318,6 +318,9 @@ type WorkplaneViewportProps = {
   alignFrameActive?: boolean;
   /** Wraps the selected body around a cylinder of this diameter (#106). */
   onWrapAroundCylinder?: (diameter: number, inward: boolean) => void;
+  /** How many keep-shape zones reach into the body, and applying its taper, twist and lean around them (keepShapeZone.ts). */
+  deformZones?: number;
+  onDeformKeepingZones?: () => void;
   /** Makes the texture: the first layer and the further ones (see WorkplaneShape.surfaceTextureLayers). */
   onSurfaceTexture?: (settings: SurfaceTextureSettings, layers?: SurfaceTextureSettings[]) => Promise<void> | void;
   /** Takes the selected body's texture off; only while the body keeps what was under it. */
@@ -2051,6 +2054,8 @@ export function WorkplaneViewport({
   onAlignFrameToFace,
   alignFrameActive = false,
   onWrapAroundCylinder,
+  deformZones,
+  onDeformKeepingZones,
   onSurfaceTexture,
   onRemoveSurfaceTexture,
   surfaceTextureOpen,
@@ -11710,6 +11715,8 @@ export function WorkplaneViewport({
           onAlignFrameToFace={onAlignFrameToFace}
           alignFrameActive={alignFrameActive}
           onWrapAroundCylinder={onWrapAroundCylinder}
+          deformZones={deformZones}
+          onDeformKeepingZones={onDeformKeepingZones}
           onWrapPreview={setCylinderWrapPreview}
           wrapBodyShape={selectedShape}
           onSurfaceTexture={onSurfaceTexture}
