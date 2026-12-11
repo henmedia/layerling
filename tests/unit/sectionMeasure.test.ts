@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { circleMeasureKind, circleOfLoop, SECTION_OPPOSITE_REACH, sectionMeasurement, sectionPointsAcross, sectionPointToWorld, snapSectionPoint } from "@/lib/sectionMeasure";
+import { circleMeasureKind, circleOfLoop, circlesOfLoop, SECTION_OPPOSITE_REACH, sectionMeasurement, sectionPointsAcross, sectionPointToWorld, snapSectionPoint } from "@/lib/sectionMeasure";
 import { projectSectionPoint, sliceMeshContours, type SectionLoop } from "@/lib/sectionSvg";
 
 type V = [number, number, number];
@@ -199,5 +199,53 @@ describe("round outlines (#375)", () => {
     expect(snapSectionPoint(near, [circle], 1, first.point).kind).toBe("opposite");
     const far = { u: across.u, v: across.v + 1.1 * SECTION_OPPOSITE_REACH };
     expect(snapSectionPoint(far, [circle], 1, first.point).kind).not.toBe("opposite");
+  });
+});
+
+describe("a ring with a slit (#2123)", () => {
+  /** The cut of a ring cut open at the front: the outer wall one way round, the inner wall back, closed by the two straight ends. */
+  const slitRing = (): SectionLoop => {
+    const start = 0.5;
+    const end = Math.PI * 2 - 0.5;
+    const arc = (radius: number, from: number, to: number, count = 40) =>
+      Array.from({ length: count + 1 }, (_, index) => {
+        const angle = from + ((to - from) * index) / count;
+        return { u: 5 + radius * Math.cos(angle), v: 7 + radius * Math.sin(angle) };
+      });
+    return { closed: true, points: [...arc(50, start, end), ...arc(46, end, start)] };
+  };
+
+  it("finds the circle of each wall, though no circle fits the whole outline", () => {
+    const loop = slitRing();
+    expect(circleOfLoop(loop)).toBeNull();
+    const found = circlesOfLoop(loop);
+    expect(found.map((circle) => Math.round(circle.radius)).sort()).toEqual(["46", "50"].map(Number));
+    found.forEach((circle) => {
+      expect(circle.center.u).toBeCloseTo(5, 6);
+      expect(circle.center.v).toBeCloseTo(7, 6);
+    });
+  });
+
+  it("shows the point across a wall once the first point lies on it", () => {
+    const loop = slitRing();
+    const first = { u: 5 + 46 * Math.cos(2), v: 7 + 46 * Math.sin(2) };
+    const across = sectionPointsAcross(first, [loop]);
+    expect(across).toHaveLength(1);
+    expect(across[0].u).toBeCloseTo(5 - 46 * Math.cos(2), 6);
+    expect(across[0].v).toBeCloseTo(7 - 46 * Math.sin(2), 6);
+    expect(circleMeasureKind(first, across[0], [loop])).toBe("diameter");
+  });
+
+  it("shows nothing where the slit is across from the first point", () => {
+    const loop = slitRing();
+    const first = { u: 5 + 46 * Math.cos(Math.PI), v: 7 + 46 * Math.sin(Math.PI) };
+    expect(sectionPointsAcross(first, [loop])).toHaveLength(0);
+  });
+
+  it("does not take the rounded corner of a box for a circle", () => {
+    const points = [{ u: 0, v: 0 }];
+    for (let index = 0; index <= 12; index += 1) points.push({ u: 10 + 5 * Math.sin((index / 12) * Math.PI / 2), v: 5 - 5 * Math.cos((index / 12) * Math.PI / 2) });
+    points.push({ u: 15, v: 20 }, { u: 0, v: 20 });
+    expect(circlesOfLoop({ closed: true, points })).toHaveLength(0);
   });
 });

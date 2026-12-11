@@ -3,7 +3,7 @@
 import { type Dispatch, type MutableRefObject, type SetStateAction } from "react";
 import { sectionPointFromFrame, type SectionFrame, type SectionPlaneAxis } from "@/lib/sectionView";
 import { type SectionLoop, type SectionPoint } from "@/lib/sectionSvg";
-import { circleOfLoop, sectionMeasurement, sectionPointsAcross, sectionPointToWorld, type SectionSnap } from "@/lib/sectionMeasure";
+import { circlesOfLoop, sectionMeasurement, sectionPointsAcross, sectionPointToWorld, type SectionSnap } from "@/lib/sectionMeasure";
 import * as THREE from "three";
 import type { MeasurementAccuracy } from "@/types/layerling";
 import { pointerReach } from "@/lib/pointerReach";
@@ -1109,10 +1109,7 @@ export function syncSectionMeasureOverlay(
   const label = model.a && model.b && a && b
     ? { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 - 18, text: sectionMeasureLabel(sectionMeasurement(model.a, model.b, model.axis, model.offset, model.loops), accuracy) }
     : null;
-  const centers = model.loops.flatMap((loop) => {
-    const circle = circleOfLoop(loop);
-    return circle ? [toScreen(circle.center)] : [];
-  });
+  const centers = model.loops.flatMap((loop) => circlesOfLoop(loop).map((circle) => toScreen(circle.center)));
   const across = model.a && !model.b ? sectionPointsAcross(model.a, model.loops).map(toScreen) : [];
   const next: SectionMeasureOverlayState = {
     signature: "",
