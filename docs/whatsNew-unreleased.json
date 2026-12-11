@@ -5,6 +5,74 @@
       "de": "Formen und Werkzeuge"
     },
     "title": {
+      "en": "Entry stairs for model buildings",
+      "de": "Eingangstreppe für Modellgebäude"
+    },
+    "body": {
+      "en": "Under Houses & building parts in the library there is a new shape, Entry stairs: a short flight of steps with a landing at a raised door. Set the height to the threshold, the number of risers, the width and the depths; the landing stays where it is. Choose solid concrete or open wood on stringers, with handrails on one side, both or none.",
+      "de": "Unter „Häuser & Bauteile“ gibt es in der Bibliothek eine neue Form: die Eingangstreppe, ein kurzer Treppenlauf mit Podest vor einer erhöhten Tür. Du stellst die Höhe bis zur Schwelle, die Zahl der Stufen, die Breite und die Tiefen ein; das Podest bleibt, wo es ist. Wähle massiven Beton oder offenes Holz auf Wangen, mit Geländer auf einer Seite, auf beiden oder ohne."
+    },
+    "guide": {
+      "section": "entryStairs"
+    }
+  },
+  {
+    "topic": {
+      "en": "Shapes and tools",
+      "de": "Formen und Werkzeuge"
+    },
+    "title": {
+      "en": "Keep-shape zones: parts that keep their size",
+      "de": "Schutzkörper: Teile, die ihre Größe behalten"
+    },
+    "body": {
+      "en": "Switch a simple body such as a cylinder to Keep-shape zone in its properties. Where it reaches into another body, that part keeps its exact size when you scale the body by percent, stretch it, taper it or twist it. A screw hole, a thread or a label stays as it is while the case around it changes, and round bodies stay round.",
+      "de": "Schalte einen einfachen Körper, etwa einen Zylinder, in seinen Eigenschaften zum Schutzkörper. Wo er in einen anderen Körper reicht, behält dieser Teil seine genaue Größe, wenn du den Körper prozentual skalierst, streckst, verjüngst oder verdrehst. Ein Schraubloch, ein Gewinde oder eine Beschriftung bleibt, wie es ist, während sich das Gehäuse darum ändert, und runde Körper bleiben rund."
+    },
+    "guide": {
+      "section": "scaleByPercent"
+    }
+  },
+  {
+    "topic": {
+      "en": "Shapes and tools",
+      "de": "Formen und Werkzeuge"
+    },
+    "title": {
+      "en": "Nordic Board: open edges",
+      "de": "Nordic Board: offene Kanten"
+    },
+    "body": {
+      "en": "The Nordic Board has four new switches to open its edges. An open edge ends in half slots, and the next board holds the other halves, so boards set edge to edge make one wall without a border and the slots go on evenly across the seam.",
+      "de": "Das Nordic Board hat vier neue Schalter, die seine Kanten öffnen. Eine offene Kante endet in halben Schlitzen, und die nächste Platte trägt die anderen Hälften. So ergeben Platten Kante an Kante eine Wand ohne Rand, und die Schlitze laufen gleichmäßig über die Naht weiter."
+    },
+    "guide": {
+      "section": "skadis"
+    }
+  },
+  {
+    "topic": {
+      "en": "Shapes and tools",
+      "de": "Formen und Werkzeuge"
+    },
+    "title": {
+      "en": "Emboss relief: sharper stamps and dies",
+      "de": "Prägerelief: schärfere Stempel und Matrizen"
+    },
+    "body": {
+      "en": "Mold & die makes better emboss stamps. A master with nothing hanging over below, such as a coin, text or a logo, stands on the stamp as it is, with every edge sharp. Stepped reliefs get an exact die, and the new Detail setting makes free reliefs finer.",
+      "de": "„Gussform & Prägestempel“ macht bessere Prägestempel. Ein Urmodell ohne Überhänge nach unten, etwa eine Münze, ein Text oder ein Logo, steht so, wie es ist, auf dem Stempel, mit scharfen Kanten. Gestufte Reliefs bekommen eine genaue Matrize, und die neue Einstellung „Detailstufe“ macht freie Reliefs feiner."
+    },
+    "guide": {
+      "section": "mold"
+    }
+  },
+  {
+    "topic": {
+      "en": "Shapes and tools",
+      "de": "Formen und Werkzeuge"
+    },
+    "title": {
       "en": "VESA plate: one card, the pattern in the settings",
       "de": "VESA-Platte: eine Karte, das Lochbild in den Einstellungen"
     },
