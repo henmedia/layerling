@@ -353,6 +353,43 @@ describe("pipe clamp for two pipes (Discussion #2613)", () => {
     }
   });
 
+  /** How many separate pieces the geometry falls into (vertices at the same place are one). */
+  function pieces(geometry: ReturnType<typeof createPipeClampGeometry>) {
+    const p = geometry.getAttribute("position").array as Float32Array;
+    const ids = new Map<string, number>();
+    const parent: number[] = [];
+    const find = (a: number): number => (parent[a] === a ? a : (parent[a] = find(parent[a])));
+    const id = (at: number) => {
+      const key = `${Math.round(p[at] * 1e3)},${Math.round(p[at + 1] * 1e3)},${Math.round(p[at + 2] * 1e3)}`;
+      if (!ids.has(key)) {
+        ids.set(key, parent.length);
+        parent.push(parent.length);
+      }
+      return ids.get(key)!;
+    };
+    for (let t = 0; t < p.length; t += 9) {
+      const a = id(t), b = id(t + 3), c = id(t + 6);
+      parent[find(b)] = find(a);
+      parent[find(c)] = find(a);
+    }
+    return new Set(parent.map((_, i) => find(i))).size;
+  }
+
+  it("keeps the ears on the rings where they are wider than a small ring (Antigravity round 1)", () => {
+    for (const extra of [{ pipeClampDiameter: 4, pipeClampDiameter2: 4, pipeClampWall: 1.2, pipeClampScrewSize: "M8" as const }, { pipeClampDiameter: 4, pipeClampDiameter2: 200, pipeClampWall: 1.2, pipeClampScrewSize: "M8" as const }, { pipeClampDiameter: 25, pipeClampDiameter2: 8, pipeClampWall: 2, pipeClampGap: 8, pipeClampScrewSize: "M8" as const }]) {
+      expect(pieces(createPipeClampGeometry({ ...extra, pipeClampParts: "onePiece" }, 48)), JSON.stringify(extra)).toBe(1);
+      expect(pieces(createPipeClampGeometry({ ...extra, pipeClampParts: "twoHalves" }, 48)), JSON.stringify(extra)).toBe(2);
+    }
+  });
+
+  it("keeps the two halves of a clamp for two pipes joined across the waist whatever the gap (Antigravity round 1)", () => {
+    for (const extra of [{ pipeClampGap: 16 }, { pipeClampWall: 2, pipeClampGap: 12 }, { pipeClampDiameter: 10, pipeClampDiameter2: 10, pipeClampWall: 1.2, pipeClampGap: 6 }]) {
+      const fields = { pipeClampDiameter: 25, pipeClampDiameter2: 25, pipeClampParts: "twoHalves" as const, ...extra };
+      expect(pipeClampPlan(fields).gap).toBeLessThan(extra.pipeClampGap);
+      expect(pieces(createPipeClampGeometry(fields, 48)), JSON.stringify(extra)).toBe(2);
+    }
+  });
+
   it("holds the two halves apart by the gap along the whole body", () => {
     const geometry = createPipeClampGeometry({ pipeClampDiameter2: 25, pipeClampParts: "twoHalves", pipeClampGap: 3 }, 48);
     const p = geometry.getAttribute("position").array as Float32Array;
@@ -366,5 +403,7 @@ describe("pipe clamp for two pipes (Discussion #2613)", () => {
     expect(shape.pipeClampDiameter2).toBe(16);
     expect(shape.pipeClampScrewRows).toBe(2);
     expect(shape.width).toBeCloseTo(pipeClampPlan(shape).width, 2);
+    expect(shape.depth).toBeCloseTo(pipeClampPlan(shape).depth, 2);
+    expect(shape.height).toBeCloseTo(pipeClampPlan(shape).height, 2);
   });
 });

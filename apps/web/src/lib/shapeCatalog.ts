@@ -1700,6 +1700,8 @@ export function makeShapeFromAsset(
           : asset.kind === "cagedLadder" ? { ...cagedLadderNaturalSize(customization), height: DEFAULT_CAGED_LADDER_HEIGHT }
           // Entry stairs start as large as their settings make them.
           : asset.kind === "entryStairs" ? entryStairsNaturalSize(customization)
+          // A pipe clamp with a second pipe or several screws, as saved in the defaults, starts as large as they make it.
+          : asset.kind === "pipeClamp" ? pipeClampNaturalSize(customization)
           : shapeAssetDefaultDimensions(asset.kind);
   // Ein Gewinde bekommt seinen Platzbedarf aus Durchmesser und Art. Eine
   // eingetragene Breite waere hier nicht nur ueberfluessig, sondern falsch:

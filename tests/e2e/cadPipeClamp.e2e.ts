@@ -137,7 +137,7 @@ describe("exact OCCT bodies for pipeClamp", () => {
 
   it("clamp for two pipes (Discussion #2613): valid, planes and cylinders only, matches the display body, one piece and two halves", () => {
     for (const parts of ["onePiece", "twoHalves"] as const) {
-      for (const extra of [{ pipeClampDiameter2: 25 }, { pipeClampDiameter2: 12, pipeClampScrewRows: 2, height: 40 }, { pipeClampDiameter2: 40, pipeClampWall: 8, pipeClampScrewSize: "M6" as const }]) {
+      for (const extra of [{ pipeClampDiameter: 4, pipeClampDiameter2: 4, pipeClampWall: 1.2, pipeClampScrewSize: "M8" as const }, { pipeClampDiameter2: 25, pipeClampGap: 16 }, { pipeClampDiameter2: 25 }, { pipeClampDiameter2: 12, pipeClampScrewRows: 2, height: 40 }, { pipeClampDiameter2: 40, pipeClampWall: 8, pipeClampScrewSize: "M6" as const }]) {
         const source = clampShape({ pipeClampParts: parts, ...extra });
         const { solid, expected } = buildExact(source);
         const solids = cad.getSubShapes(solid, "solid");

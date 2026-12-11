@@ -263,7 +263,17 @@ export function pipeClampPlan(fields: PipeClampFields): PipeClampPlan {
   const double = secondDiameter > 0;
   const innerDiameter2 = secondDiameter + play;
   // A double clamp's two rings share one gap, kept within the smaller bore.
-  const gap = Math.min(askedGap, Math.max(MIN_PIPE_CLAMP_GAP, (double ? Math.min(innerDiameter, innerDiameter2) : innerDiameter) - 0.8));
+  const rIn2Early = innerDiameter2 / 2;
+  // Two halves have one gap right through both rings: it stays narrower than the waist where the rings meet, or the halves fall apart.
+  let waistGap = Infinity;
+  if (double && normalizePipeClampParts(fields.pipeClampParts) === "twoHalves") {
+    const rOutA = innerDiameter / 2 + wall;
+    const rOutB = rIn2Early + wall;
+    const between = rOutA + rIn2Early;
+    const zCross = (between * between + rOutA * rOutA - rOutB * rOutB) / (2 * between);
+    waistGap = 2 * (Math.sqrt(Math.max(0, rOutA * rOutA - zCross * zCross)) - Math.min(wall, PIPE_CLAMP_MIN_VERTICAL_WALL));
+  }
+  const gap = Math.min(askedGap, Math.max(MIN_PIPE_CLAMP_GAP, Math.min(waistGap, (double ? Math.min(innerDiameter, innerDiameter2) : innerDiameter) - 0.8)));
   const halfGap = gap / 2;
 
   const headDepth = sinkHead ? fastener.headDepth : 0;
@@ -394,6 +404,7 @@ export function pipeClampEarOutline(plan: Pick<PipeClampPlan, "earOuterX">, ring
   if (x <= ring.rOut + 1e-3) return [[-x, c], [x, c], [x, end], [-x, end]];
   const alpha = Math.acos(ring.rOut / x);
   const tx = ring.rOut * Math.cos(alpha);
-  const tz = c + d * ring.rOut * Math.sin(alpha);
+  // On the side away from the ear, as the single clamp's outline runs, so the fill joins the circle and not its inside.
+  const tz = c - d * ring.rOut * Math.sin(alpha);
   return [[-x, end], [x, end], [x, c], [tx, tz], [0, c], [-tx, tz], [-x, c]];
 }
