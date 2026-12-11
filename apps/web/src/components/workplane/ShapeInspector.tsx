@@ -205,7 +205,7 @@ import { normalizeSurfaceTexture, SURFACE_TEXTURE_AXES, SURFACE_TEXTURE_CAP_EDGE
 import { SURFACE_TEXTURE_OWN_IMAGE_SIZE, surfaceTextureOwnImage } from "@/lib/surfaceTextureImages";
 import { ownImageOutline, SURFACE_IMAGE_OUTLINE_RASTER } from "@/lib/surfaceImageOutline";
 import { BARK_STARTS, WOOD_RINGS } from "@/lib/surfaceTextureWood";
-import { offersKeepShapeZone } from "@/lib/keepShapeZone";
+import { hasZoneDeform, offersKeepShapeZone } from "@/lib/keepShapeZone";
 import { offersSurfaceTextureMask, SURFACE_TEXTURE_LABELS, surfacePatternColor, surfacePatternLabel, surfacePatternPartOf, surfacePatternPartWay, surfaceTextureEntry, surfaceTextureLayerPlaced } from "@/lib/surfaceTextureShape";
 import { LIMITS as VASE_LIMITS, MATERIALS as VASE_MATERIALS, floorLayout, isPicturePattern as isVasePicturePattern, isReliefPattern as isVaseReliefPattern, lidSafeZoneTo, type VaseChoiceKey, type VaseNumberKey } from "@/lib/vase/vase-geometry.mjs";
 import { isComputedPattern } from "@/lib/vase/vase-computed-patterns.mjs";
@@ -7200,6 +7200,8 @@ export function ShapeInspector({
   onAlignFrameToFace,
   alignFrameActive = false,
   onWrapAroundCylinder,
+  deformZones = 0,
+  onDeformKeepingZones,
   onWrapPreview,
   wrapBodyShape,
   onSurfaceTexture,
@@ -7276,6 +7278,9 @@ export function ShapeInspector({
   alignFrameActive?: boolean;
   /** Wraps this body around a cylinder of the given diameter (#106). */
   onWrapAroundCylinder?: (diameter: number, inward: boolean, fullCircle: boolean) => void;
+  /** How many keep-shape zones reach into the body, and applying its taper, twist and lean around them (keepShapeZone.ts). */
+  deformZones?: number;
+  onDeformKeepingZones?: () => void;
   /** The cylinder the wrap card shows while it is open (Discussion #2580); null when it closes. */
   onWrapPreview?: (preview: CylinderWrapPreview | null) => void;
   /** The body as it is, without the source of a parametric shape laid over it: the wrap goes by its mesh. */
@@ -8639,6 +8644,14 @@ export function ShapeInspector({
           {taperOpen ? (
             <div className="property-list" id={`taper-${shape.id}`}>
               <ShapePropertyRows formulas={shape.formulas} onFormula={noteFormula} properties={taperProperties} defaults={propertyDefaults?.taper} workspace={workspace} disabled={frozen} onInteractionActiveChange={onInteractionActiveChange} />
+              {deformZones > 0 && onDeformKeepingZones && hasZoneDeform(shape) ? (
+                <div className="keep-shape-zone-deform">
+                  <p className="cylinder-wrap-hint">{t("inspector.deformZonesHint", { count: deformZones })}</p>
+                  <button className="inspector-action-button" type="button" disabled={frozen} data-testid="deform-keeping-zones" onClick={onDeformKeepingZones}>
+                    <span>{t("inspector.deformKeepingZones")}</span>
+                  </button>
+                </div>
+              ) : null}
             </div>
           ) : null}
         </div>
@@ -8658,6 +8671,14 @@ export function ShapeInspector({
           {twistOpen ? (
             <div className="property-list" id={`twist-${shape.id}`}>
               <ShapePropertyRows formulas={shape.formulas} onFormula={noteFormula} properties={twistProperties} defaults={propertyDefaults?.twist} workspace={workspace} disabled={frozen} onInteractionActiveChange={onInteractionActiveChange} />
+              {deformZones > 0 && onDeformKeepingZones && hasZoneDeform(shape) ? (
+                <div className="keep-shape-zone-deform">
+                  <p className="cylinder-wrap-hint">{t("inspector.deformZonesHint", { count: deformZones })}</p>
+                  <button className="inspector-action-button" type="button" disabled={frozen} data-testid="deform-keeping-zones" onClick={onDeformKeepingZones}>
+                    <span>{t("inspector.deformKeepingZones")}</span>
+                  </button>
+                </div>
+              ) : null}
             </div>
           ) : null}
         </div>

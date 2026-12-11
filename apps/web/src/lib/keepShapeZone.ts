@@ -12,12 +12,13 @@
  * that axis: the feature runs through, so it follows the body there, and only its width is kept.
  */
 
-import { MIN_SHAPE_DIMENSION, meshAabb, meshForShape } from "@/lib/editorMeshCore";
+import { extrudeDeformOf, MIN_SHAPE_DIMENSION, meshAabb, meshForShape, shapePlacementOf } from "@/lib/editorMeshCore";
+import { shapeHasAlongDeform } from "@/lib/slopeAlong";
 import { splitShapeFromWorldPositions } from "@/lib/modelSplit";
 import { SCALE_PERCENT_MAX, SCALE_PERCENT_MIN, scaleShapesByPercent, type ScaleByPercentMode } from "@/lib/scaleByPercent";
 import { carryPreservedShapeMetadata } from "@/lib/shapeMetadataCarry";
-import { canonicalizeShape, cleanNearZero, hasFixedSize, isNonSolidShape } from "@/lib/workplaneShapes";
-import type { Cuboid } from "@/lib/editorMeshCore";
+import { canonicalizeShape, cleanNearZero, hasFixedSize, isNonSolidShape, shapeHasExtrudeDeform, shapeHasTaper } from "@/lib/workplaneShapes";
+import type { Cuboid, Vec3 } from "@/lib/editorMeshCore";
 import type { ShapeKind, WorkplaneShape } from "@/types/layerling";
 
 /** Kinds of body that can be a keep-shape zone: the simple solids, as for a texture mask. */
@@ -28,6 +29,14 @@ const MIN_FREE_SCALE = 0.01;
 
 /** How close (mm) a zone's side may come to the body's end and still count as reaching past it. */
 const END_TOLERANCE = 1e-6;
+
+/**
+ * Whether the body is a group of parts the zones would lose in one mesh. A group cut into one body (its holes taken
+ * out) is a mesh already and only remembers its parts: it is scaled and deformed as the mesh it is.
+ */
+function isLooseGroup(shape: WorkplaneShape) {
+  return Boolean(shape.groupedShapes?.length) && !(shape.kind === "mesh" && shape.importedMesh);
+}
 
 /** Whether this body can be marked as a keep-shape zone. */
 export function offersKeepShapeZone(shape: WorkplaneShape | null | undefined) {
@@ -334,7 +343,7 @@ export function scaleShapesByPercentKeepingZones(
     // only, changes nothing, as the window shows.
     const zones = keepShapeZonesReaching(group, scene);
     if (!zones.length) continue;
-    const grouped = group.find((shape) => shape.groupedShapes?.length && canKeepSizeScale(shape));
+    const grouped = group.find((shape) => isLooseGroup(shape) && canKeepSizeScale(shape));
     if (grouped) return { ok: false, reason: "zoneGroup", name: grouped.name };
     const box = boxOfCuboids(group.map(meshAabb));
     const map = keepSizeScaleFor(box, [(box.minX + box.maxX) / 2, box.minY, (box.minZ + box.maxZ) / 2], factor, zones);
@@ -368,4 +377,192 @@ export function scaleShapesByPercentKeepingZones(
     patches.push(...plain.patches);
   }
   return { ok: true, patches, zones: zonesUsed.size };
+}
+
+/** A zone as the planes of its faces (pointing out, nx ny nz d each) and its middle, in the design. */
+type ZoneHull = { planes: number[]; middle: Vec3; size: number };
+
+function zoneHullOf(zone: WorkplaneShape): ZoneHull | null {
+  const mesh = meshForShape(zone);
+  if (!mesh.vertices.length) return null;
+  const middle: Vec3 = [0, 0, 0];
+  mesh.vertices.forEach(([x, y, z]) => {
+    middle[0] += x / mesh.vertices.length;
+    middle[1] += y / mesh.vertices.length;
+    middle[2] += z / mesh.vertices.length;
+  });
+  const planes: number[] = [];
+  const seen = new Set<string>();
+  for (const [ia, ib, ic] of mesh.faces) {
+    const [a, b, c] = [mesh.vertices[ia], mesh.vertices[ib], mesh.vertices[ic]];
+    const ux = b[0] - a[0], uy = b[1] - a[1], uz = b[2] - a[2];
+    const wx = c[0] - a[0], wy = c[1] - a[1], wz = c[2] - a[2];
+    let nx = uy * wz - uz * wy, ny = uz * wx - ux * wz, nz = ux * wy - uy * wx;
+    const length = Math.hypot(nx, ny, nz);
+    if (length < 1e-9) continue;
+    nx /= length; ny /= length; nz /= length;
+    let d = nx * a[0] + ny * a[1] + nz * a[2];
+    // Pointing out, whichever way the faces are wound: the middle lies behind every face.
+    if (nx * middle[0] + ny * middle[1] + nz * middle[2] > d) {
+      nx = -nx; ny = -ny; nz = -nz; d = -d;
+    }
+    const key = [nx, ny, nz, d].map((value) => value.toFixed(5)).join(",");
+    if (seen.has(key)) continue;
+    seen.add(key);
+    planes.push(nx, ny, nz, d);
+  }
+  const box = meshAabb(zone);
+  return planes.length ? { planes, middle, size: Math.min(box.maxX - box.minX, box.maxY - box.minY, box.maxZ - box.minZ) } : null;
+}
+
+/** How far a point lies outside the zone (0 or less inside): the farthest it lies beyond one of its faces. */
+function outsideOf(hull: ZoneHull, [x, y, z]: readonly number[]) {
+  let far = -Infinity;
+  for (let i = 0; i < hull.planes.length; i += 4) {
+    far = Math.max(far, hull.planes[i] * x + hull.planes[i + 1] * y + hull.planes[i + 2] * z - hull.planes[i + 3]);
+  }
+  return far;
+}
+
+/** The fields of a taper, a twist and a lean, taken away: the body as it is without them. */
+export const UNDEFORMED_PATCH: Partial<WorkplaneShape> = {
+  taperTopWidth: undefined,
+  taperTopDepth: undefined,
+  taperBottomWidth: undefined,
+  taperBottomDepth: undefined,
+  taperTopScale: undefined,
+  taperBottomScale: undefined,
+  extrudeTwist: undefined,
+  extrudeTopOffsetX: undefined,
+  extrudeTopOffsetZ: undefined,
+};
+
+/** Whether the body has a taper, twist or lean that keep-shape zones can be applied to. */
+export function hasZoneDeform(shape: WorkplaneShape) {
+  return shapeHasTaper(shape) || shapeHasExtrudeDeform(shape);
+}
+
+/** The zones that reach into the body as it is without its taper, twist and lean. */
+export function keepShapeZonesForDeform(shape: WorkplaneShape, scene: readonly WorkplaneShape[]) {
+  if (!hasZoneDeform(shape) || !canKeepSizeScale(shape)) return [];
+  return keepShapeZonesIn(meshAabb({ ...shape, ...UNDEFORMED_PATCH } as WorkplaneShape), scene, new Set([shape.id]));
+}
+
+export type KeepZonesDeformResult = { ok: true; shape: WorkplaneShape; zones: number } | { ok: false; reason: "noZones" | "zoneGroup" | "slope" | "zoneMesh" };
+
+/** How finely the body is cut before it is deformed, so the parts round the zones bend smoothly. */
+const DEFORM_CUTS = { across: 24, up: 48 };
+
+/**
+ * The body's taper, twist and lean applied around keep-shape zones, as a mesh: where a zone lies (in the body as it is
+ * without them), the body only moves and turns as the zone's middle does, and keeps its size and shape; a narrow band
+ * round the zone, half as wide as the zone (at least 2 mm), goes over smoothly into the deformed rest. A thread, a hole
+ * or a label in a zone comes out undistorted. The body becomes a mesh without the taper and twist settings, under its
+ * own id and name.
+ */
+export function deformKeepingZones(shape: WorkplaneShape, scene: readonly WorkplaneShape[]): KeepZonesDeformResult {
+  if (isLooseGroup(shape)) return { ok: false, reason: "zoneGroup" };
+  if (shapeHasAlongDeform(shape)) return { ok: false, reason: "slope" };
+  const zones = keepShapeZonesForDeform(shape, scene);
+  const hulls = zones.map(zoneHullOf).filter((hull): hull is ZoneHull => hull !== null);
+  if (!hulls.length) return { ok: false, reason: "noZones" };
+  const plain = { ...shape, ...UNDEFORMED_PATCH } as WorkplaneShape;
+  const mesh = meshForShape(plain);
+  if (!mesh.faces.length) return { ok: false, reason: "zoneMesh" };
+  const { place, unplace } = shapePlacementOf(shape);
+  // The body in its own frame, before it is turned and placed: the frame its taper and twist work in.
+  let local: number[] = [];
+  mesh.faces.forEach((face) => face.forEach((index) => local.push(...unplace(mesh.vertices[index]))));
+  const localVertices = mesh.vertices.map((vertex) => unplace(vertex));
+  const extent = [0, 1, 2].map((axis) => {
+    const values = localVertices.map((vertex) => vertex[axis]);
+    return [Math.min(...values), Math.max(...values)];
+  });
+  extent.forEach(([min, max], axis) => {
+    const cuts = axis === 1 ? DEFORM_CUTS.up : DEFORM_CUTS.across;
+    for (let k = 1; k < cuts; k += 1) local = cutTrianglesAtPlane(local, axis, min + ((max - min) * k) / cuts);
+  });
+  const deform = extrudeDeformOf(shape, localVertices);
+  // Each zone moves as its middle does: carried along by the deformation there, turned by the twist there, unscaled.
+  const rigid = hulls.map((hull) => {
+    const middle = unplace(hull.middle);
+    const moved = deform.at(middle);
+    const turn = deform.turnAt(middle[1]);
+    const cos = Math.cos(turn);
+    const sin = Math.sin(turn);
+    const band = Math.max(2, hull.size / 2);
+    return {
+      hull,
+      band,
+      at: ([x, y, z]: readonly number[]): Vec3 => {
+        const dx = x - middle[0];
+        const dz = z - middle[2];
+        return [moved[0] + dx * cos - dz * sin, moved[1] + (y - middle[1]), moved[2] + dx * sin + dz * cos];
+      },
+    };
+  });
+  const out: number[] = [];
+  for (let i = 0; i + 2 < local.length; i += 3) {
+    const point: Vec3 = [local[i], local[i + 1], local[i + 2]];
+    const world = place(point);
+    let nearest = rigid[0];
+    let distance = Infinity;
+    for (const zone of rigid) {
+      const outside = outsideOf(zone.hull, world) / zone.band;
+      if (outside < distance) {
+        distance = outside;
+        nearest = zone;
+      }
+    }
+    const deformed = deform.at(point);
+    let result: Vec3 = deformed;
+    if (distance < 1) {
+      const kept = nearest.at(point);
+      const t = Math.max(0, distance);
+      // Smooth at both ends of the band, so the surface has no kink where it starts and ends.
+      const weight = t * t * (3 - 2 * t);
+      result = [0, 1, 2].map((axis) => kept[axis] + (deformed[axis] - kept[axis]) * weight) as Vec3;
+    }
+    out.push(...place(result));
+  }
+  const rebuilt = splitShapeFromWorldPositions(plain, out, shape.id, shape.name);
+  if (!rebuilt) return { ok: false, reason: "zoneMesh" };
+  return { ok: true, shape: canonicalizeShape(carryPreservedShapeMetadata(shape, rebuilt)), zones: hulls.length };
+}
+
+/**
+ * A stretch's plane moved out of the keep-shape zones that reach into the bodies (Split → Stretch): where the plane
+ * goes through a zone, the stretch would draw the part in it out, so it is made just beside the zone instead, on the
+ * nearer side that still lies in the bodies. `moved` says whether it had to move, `zones` how many zones reach in;
+ * null when no place beside the zones lies in the bodies.
+ */
+export function stretchPlaneClearOfZones<T extends { normal: [number, number, number]; position: number }>(
+  plane: T,
+  targets: readonly WorkplaneShape[],
+  scene: readonly WorkplaneShape[],
+): { plane: T; moved: boolean; zones: number } | null {
+  const zones = keepShapeZonesReaching(targets, scene);
+  if (!zones.length) return { plane, moved: false, zones: 0 };
+  const length = Math.hypot(...plane.normal) || 1;
+  const along = ([x, y, z]: readonly number[]) => (x * plane.normal[0] + y * plane.normal[1] + z * plane.normal[2]) / length;
+  const span = (shape: WorkplaneShape): Interval => {
+    const values = meshForShape(shape).vertices.map(along);
+    return [Math.min(...values), Math.max(...values)];
+  };
+  const margin = 0.01;
+  const slabs = zones.map(span).map(([a, b]): Interval => [a - margin, b + margin]).sort((p, q) => p[0] - q[0]);
+  const merged: Interval[] = [];
+  for (const slab of slabs) {
+    const last = merged[merged.length - 1];
+    if (last && slab[0] <= last[1]) last[1] = Math.max(last[1], slab[1]);
+    else merged.push([slab[0], slab[1]]);
+  }
+  const position = plane.position / length;
+  const hit = merged.find(([a, b]) => position > a && position < b);
+  if (!hit) return { plane, moved: false, zones: zones.length };
+  const bodies = targets.filter((shape) => !isKeepShapeZone(shape)).map(span);
+  const inBodies = (value: number) => bodies.some(([a, b]) => value > a + 1e-3 && value < b - 1e-3);
+  const choices = [hit[0], hit[1]].filter(inBodies).sort((p, q) => Math.abs(p - position) - Math.abs(q - position));
+  if (!choices.length) return null;
+  return { plane: { ...plane, position: choices[0] * length }, moved: true, zones: zones.length };
 }
