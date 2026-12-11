@@ -388,6 +388,14 @@ Baris di bawah {{ui:cagedLadder.firstRung}} memberi lebar bebas, bilangan anak t
 
 Contoh: tinggi 45 mm, lebar 4.8 mm, rel dan anak tangga 0.65 mm, anak tangga setiap 3 mm dari 3 mm memberi 14 anak tangga dan 3.5 mm bebas; sangkar dari 15 hingga 42 mm dengan gelung paling jauh 9 mm mempunyai gelung pada 15, 24, 33 dan 42 mm.
 
+### Tangga masuk
+
+{{ui:shape.entryStairs}} ialah tangga pendek dengan pelantar di hadapan pintu tinggi sebuah bangunan model, dibina daripada ukurannya dalam milimeter. Anda menemuinya di bawah {{ui:library.section.architecture}}. Ia berdiri dengan dinding di belakangnya dan menjadi satu jasad bercantum, bahagian tersendiri untuk dicetak dan dilekatkan di hadapan pintu. {{ui:entryStairs.rise}} ialah tinggi pelantar, iaitu ambang pintu: lebih banyak {{ui:entryStairs.risers}} menjadikan setiap anak tangga lebih rendah dan tangga lebih panjang, pelantar kekal di tempatnya.
+
+{{ui:entryStairs.style}} ialah konkrit padu (anak tangga tertutup) atau kayu terbuka (papan di antara dua rasuk tepi). {{ui:entryStairs.railing}} meletakkan tiang dan susur tangan di kiri, kanan atau kedua-dua belah, dilihat semasa naik, dengan satu tiang pada setiap anak tangga. Baris di bawah {{ui:entryStairs.landing}} memberi tinggi setiap anak tangga, lebar keseluruhan dan sejauh mana tangga menjulur dari dinding.
+
+Contoh (skala N): 3.6 mm ke ambang dalam 3 anak tangga, lebar bersih 6.5 mm, anak tangga 1.3 mm dan pelantar 4 mm memberi tiga anak tangga 1.2 mm dan 6.6 mm dari dinding; dengan 4 anak tangga pelantar kekal pada 3.6 mm.
+
 ## Pengapit paip
 
 {{ui:shape.pipeClamp}} membalut paip atau rod dan diketatkan dengan skru serta nat. Anda menemuinya di bawah {{ui:library.section.connections}}. Ia terletak rata seperti dicetak, dengan paksi paip menegak dan skru mendatar.

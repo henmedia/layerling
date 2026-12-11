@@ -388,6 +388,14 @@ Rivi kohdan {{ui:cagedLadder.firstRung}} alla kertoo vapaan leveyden, puolien ja
 
 Esimerkki: 45 mm korkea, 4,8 mm leveä, sivupuut ja puolat 0,65 mm, puola 3 mm:n välein 3 mm:stä antaa 14 puolaa ja 3,5 mm vapaata; selkäsuoja 15–42 mm kaarilla enintään 9 mm:n välein antaa kaaret kohtiin 15, 24, 33 ja 42 mm.
 
+### Sisäänkäyntiportaat
+
+{{ui:shape.entryStairs}} ovat lyhyet portaat tasanteineen pienoisrakennuksen korotetun oven eteen, rakennettuna millimetreinä annetuista mitoista. Löydät ne kohdasta {{ui:library.section.architecture}}. Ne seisovat seinä selän takana ja muodostavat yhden yhtenäisen kappaleen, oman osan tulostettavaksi ja liimattavaksi oven eteen. {{ui:entryStairs.rise}} on tasanteen eli oven kynnyksen korkeus: useampi {{ui:entryStairs.risers}} tekee jokaisesta askelmasta matalamman ja portaista pidemmät, tasanne pysyy paikallaan.
+
+{{ui:entryStairs.style}} on umpibetoni (suljetut askelmat) tai avoin puu (lankut kahden sivupalkin välissä). {{ui:entryStairs.railing}} lisää pylväät ja käsijohteen vasemmalle, oikealle tai molemmille puolille ylös kuljettaessa katsottuna, pylväs jokaisella askelmalla. Rivi kohdan {{ui:entryStairs.landing}} alla kertoo kunkin nousun korkeuden, kokonaisleveyden ja kuinka kauas portaat ulottuvat seinästä.
+
+Esimerkki (N-mittakaava): 3,6 mm kynnykseen 3 nousussa, 6,5 mm vapaata leveyttä, 1,3 mm:n askelmat ja 4 mm:n tasanne antavat kolme 1,2 mm:n nousua ja 6,6 mm seinästä; 4 nousulla tasanne pysyy 3,6 mm:ssä.
+
 ## Putkikiinnike
 
 {{ui:shape.pipeClamp}} kiertyy putken tai tangon ympärille ja kiristetään ruuvilla ja mutterilla. Löydät sen kohdasta {{ui:library.section.connections}}. Se makaa tasaisesti tulostusasennossa putki pystysuorassa ja ruuvi vaakasuorassa.

@@ -393,6 +393,14 @@ Linjen under {{ui:cagedLadder.firstRung}} angiver den frie bredde, antallet af t
 
 Eksempel: 45 mm høj, 4,8 mm bred, vanger og trin 0,65 mm, et trin hver 3. mm fra 3 mm giver 14 trin og 3,5 mm frit; en rygbeskyttelse fra 15 til 42 mm med bøjler højst 9 mm fra hinanden har bøjler ved 15, 24, 33 og 42 mm.
 
+### En indgangstrappe
+
+{{ui:shape.entryStairs}} er en kort trappe med repos foran en hævet dør i en modelbygning, bygget ud fra sine mål i millimeter. Du finder den under {{ui:library.section.architecture}}. Den står med væggen bag sig og bliver ét samlet legeme, en del for sig til at printe og lime foran døren. {{ui:entryStairs.rise}} er reposens højde, dørtrinnet: flere {{ui:entryStairs.risers}} gør hvert trin lavere og trappen længere, reposen bliver, hvor den er.
+
+{{ui:entryStairs.style}} er massiv beton (lukkede trin) eller åbent træ (planker mellem to vanger). {{ui:entryStairs.railing}} sætter stolper og en håndliste i venstre, højre eller begge sider, set når man går op, med en stolpe ved hvert trin. Linjen under {{ui:entryStairs.landing}} giver hvert trins højde, bredden i alt og hvor langt trappen rager ud fra væggen.
+
+Eksempel (spor N): 3,6 mm til dørtrinnet i 3 trin, 6,5 mm fri bredde, trin på 1,3 mm og en repos på 4 mm giver tre trin på 1,2 mm og 6,6 mm fra væggen; med 4 trin bliver reposen på 3,6 mm.
+
 ## Rørbøjle
 
 {{ui:shape.pipeClamp}} slutter om et rør eller en stang og spændes med skrue og møtrik. Du finder den under {{ui:library.section.connections}}. Den ligger fladt, som den printes, med røret lodret og skruen vandret.

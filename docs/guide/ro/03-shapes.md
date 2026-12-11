@@ -388,6 +388,14 @@ Rândul de sub {{ui:cagedLadder.firstRung}} arată lățimea liberă, numărul d
 
 Exemplu: 45 mm înălțime, 4,8 mm lățime, montanți și trepte de 0,65 mm, o treaptă la fiecare 3 mm de la 3 mm dă 14 trepte și 3,5 mm liber; o colivie de la 15 la 42 mm cu inele la cel mult 9 mm are inele la 15, 24, 33 și 42 mm.
 
+### O scară de intrare
+
+{{ui:shape.entryStairs}} este o scară scurtă cu podest în fața unei uși ridicate a unei clădiri la scară, construită din măsurile ei în milimetri. O găsești la {{ui:library.section.architecture}}. Stă cu peretele în spate și iese ca un singur corp, o piesă separată de printat și lipit în fața ușii. {{ui:entryStairs.rise}} este înălțimea podestului, pragul ușii: mai multe {{ui:entryStairs.risers}} fac fiecare treaptă mai joasă și scara mai lungă, podestul rămâne unde este.
+
+{{ui:entryStairs.style}} este beton masiv (trepte închise) sau lemn deschis (scânduri între două vanguri). {{ui:entryStairs.railing}} pune stâlpi și o mână curentă la stânga, la dreapta sau pe ambele părți, văzute urcând, cu un stâlp la fiecare treaptă. Rândul de sub {{ui:entryStairs.landing}} arată înălțimea fiecărei contratrepte, lățimea totală și cât iese scara din perete.
+
+Exemplu (scara N): 3,6 mm până la prag în 3 contratrepte, 6,5 mm liber, trepte de 1,3 mm și un podest de 4 mm dau trei contratrepte de 1,2 mm și 6,6 mm de la perete; cu 4 contratrepte podestul rămâne la 3,6 mm.
+
 ## Colier de țeavă
 
 {{ui:shape.pipeClamp}} cuprinde o țeavă sau o tijă și se strânge cu șurub și piuliță. Îl găsești la {{ui:library.section.connections}}. Stă culcat așa cum se imprimă, cu axa țevii verticală și șurubul orizontal.

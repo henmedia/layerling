@@ -384,6 +384,14 @@ layerling 里的每个零件都从一个形状开始。用这些形状，你可�
 
 示例：高 45 mm、宽 4.8 mm、梯梁和踏棍 0.65 mm，从 3 mm 起每 3 mm 一根踏棍，得到 14 根踏棍和 3.5 mm 净宽；15 至 42 mm 的护笼、护圈间距不超过 9 mm 时，护圈位于 15、24、33 和 42 mm。
 
+### 入口台阶
+
+{{ui:shape.entryStairs}}是放在模型建筑抬高的门前、带平台的一段短台阶,按毫米尺寸生成。在{{ui:library.section.architecture}}中可以找到。它背靠墙站立,生成一个连成一体的实体,可以单独打印后粘在门前。{{ui:entryStairs.rise}}是平台也就是门槛的高度:{{ui:entryStairs.risers}}越多,每级越低、台阶越长,平台高度不变。
+
+{{ui:entryStairs.style}}可选实心混凝土(封闭踏步)或镂空木制(两根梯梁之间的木板)。{{ui:entryStairs.railing}}按上楼方向在左侧、右侧或两侧加立柱和扶手,每级一根立柱。{{ui:entryStairs.landing}}下面的一行显示每级高度、总宽度以及台阶离墙伸出多远。
+
+示例(N 比例):到门槛 3.6 mm 分 3 级、净宽 6.5 mm、踏面 1.3 mm、平台 4 mm,得到三级 1.2 mm、离墙 6.6 mm;改成 4 级时平台仍在 3.6 mm。
+
 ## 管夹
 
 {{ui:shape.pipeClamp}}包住管子或圆杆，用螺丝和螺母拧紧，位于{{ui:library.section.connections}}中。它按打印方向平放，管轴竖直，螺丝水平。

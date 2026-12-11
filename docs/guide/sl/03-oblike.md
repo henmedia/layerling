@@ -388,6 +388,14 @@ Vrstica pod {{ui:cagedLadder.firstRung}} pove svetlo širino, število klinov in
 
 Primer: 45 mm visoko, 4,8 mm široko, stranici in klini 0,65 mm, klin vsake 3 mm od 3 mm da 14 klinov in 3,5 mm svetlo; koš od 15 do 42 mm z obroči največ 9 mm narazen ima obroče na 15, 24, 33 in 42 mm.
 
+### Vhodne stopnice
+
+{{ui:shape.entryStairs}} so kratke stopnice s podestom pred dvignjenimi vrati modelne stavbe, zgrajene iz mer v milimetrih. Najdeš jih pod {{ui:library.section.architecture}}. Stojijo s steno za hrbtom in so eno povezano telo, samostojen del za tisk in lepljenje pred vrata. {{ui:entryStairs.rise}} je višina podesta, praga vrat: več {{ui:entryStairs.risers}} naredi vsako stopnico nižjo in stopnice daljše, podest ostane, kjer je.
+
+{{ui:entryStairs.style}} je masiven beton (zaprte stopnice) ali odprt les (deske med dvema nosilcema). {{ui:entryStairs.railing}} doda stebričke in ročaj levo, desno ali na obeh straneh, gledano med hojo navzgor, s stebričkom pri vsaki stopnici. Vrstica pod {{ui:entryStairs.landing}} pove višino vsake stopnice, skupno širino in koliko stopnice segajo od stene.
+
+Primer (merilo N): 3,6 mm do praga v 3 stopnicah, 6,5 mm svetle širine, nastopne ploskve 1,3 mm in podest 4 mm dajo tri stopnice po 1,2 mm in 6,6 mm od stene; s 4 stopnicami ostane podest na 3,6 mm.
+
 ## Objemka za cev
 
 {{ui:shape.pipeClamp}} objame cev ali palico in se zategne z vijakom in matico. Najdeš jo v {{ui:library.section.connections}}. Leži plosko, kot se tiska: os cevi je navpična, vijak pa vodoraven.

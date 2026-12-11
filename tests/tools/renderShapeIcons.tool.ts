@@ -40,6 +40,7 @@ import { createWindowFrameGeometry } from "@/lib/windowFrameGeometry";
 import { createVesaPlateGeometry } from "@/lib/vesaPlate";
 import { createPipeClampGeometry } from "@/lib/pipeClamp";
 import { createCagedLadderGeometry } from "@/lib/cagedLadderGeometry";
+import { createEntryStairsGeometry } from "@/lib/entryStairsGeometry";
 import manifoldModule from "manifold-3d";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { rememberManifoldRuntime } from "@/lib/manifoldHandle";
@@ -1256,6 +1257,27 @@ describe("palette icon of the caged ladder", () => {
     const flat = geometry.index ? geometry.toNonIndexed() : geometry;
     render({
       name: "apps/web/public/assets/editor/shape-icons-gray/cagedLadder.png",
+      height: box.max.y - box.min.y,
+      lay: false,
+      azimuth: 35,
+      elevation: 20,
+      build: () => flat,
+    });
+  });
+});
+
+describe("palette icon of the entry stairs", () => {
+  it("renders concrete stairs with a landing and handrails on both sides, the steps towards the viewer", async () => {
+    // Joined by the kernel into one body, as the editor shows it; four steps and thicker rails so they read at icon size.
+    const runtime = await manifoldModule();
+    runtime.setup();
+    rememberManifoldRuntime(runtime);
+    const geometry = createEntryStairsGeometry({ stairsRise: 8, stairsRisers: 4, stairsWidth: 10, stairsTread: 3, stairsLanding: 5, stairsRailing: "both", stairsRailHeight: 7, stairsRailThickness: 1 });
+    geometry.computeBoundingBox();
+    const box = geometry.boundingBox!;
+    const flat = geometry.index ? geometry.toNonIndexed() : geometry;
+    render({
+      name: "apps/web/public/assets/editor/shape-icons-gray/entryStairs.png",
       height: box.max.y - box.min.y,
       lay: false,
       azimuth: 35,

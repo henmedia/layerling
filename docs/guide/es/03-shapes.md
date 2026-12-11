@@ -388,6 +388,14 @@ La línea bajo {{ui:cagedLadder.firstRung}} indica la anchura libre, el número 
 
 Ejemplo: 45 mm de alto, 4,8 mm de ancho, largueros y peldaños de 0,65 mm, un peldaño cada 3 mm desde 3 mm da 14 peldaños y 3,5 mm libres; una jaula de 15 a 42 mm con aros como mucho a 9 mm tiene aros a 15, 24, 33 y 42 mm.
 
+### Una escalera de entrada
+
+{{ui:shape.entryStairs}} es una escalera corta con rellano ante una puerta elevada de un edificio a escala, construida a partir de sus medidas en milímetros. La encuentras en {{ui:library.section.architecture}}. Se apoya con la pared detrás y sale como un solo cuerpo, una pieza propia para imprimir y pegar delante de la puerta. {{ui:entryStairs.rise}} es la altura del rellano, el umbral de la puerta: más {{ui:entryStairs.risers}} hacen cada escalón más bajo y la escalera más larga, el rellano se queda donde está.
+
+{{ui:entryStairs.style}} es hormigón macizo (escalones cerrados) o madera abierta (tablas entre dos zancas). {{ui:entryStairs.railing}} pone postes y un pasamanos a la izquierda, a la derecha o a ambos lados, vistos al subir, con un poste en cada escalón. La línea bajo {{ui:entryStairs.landing}} da la altura de cada contrahuella, el ancho total y cuánto sobresale de la pared.
+
+Ejemplo (escala N): 3,6 mm hasta el umbral en 3 contrahuellas, 6,5 mm libres, huellas de 1,3 mm y un rellano de 4 mm dan tres contrahuellas de 1,2 mm y 6,6 mm desde la pared; con 4 contrahuellas el rellano sigue a 3,6 mm.
+
 ## Abrazadera de tubo
 
 {{ui:shape.pipeClamp}} rodea un tubo o barra y se aprieta con tornillo y tuerca. La encuentras en {{ui:library.section.connections}}. Reposa plana tal como se imprime, con el eje del tubo vertical y el tornillo horizontal.

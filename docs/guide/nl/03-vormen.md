@@ -384,6 +384,14 @@ De regel onder {{ui:cagedLadder.firstRung}} geeft de vrije breedte, het aantal s
 
 Voorbeeld: 45 mm hoog, 4,8 mm breed, bomen en sporten 0,65 mm, elke 3 mm een sport vanaf 3 mm geeft 14 sporten en 3,5 mm vrij; een kooi van 15 tot 42 mm met hoepels hoogstens 9 mm uit elkaar heeft hoepels op 15, 24, 33 en 42 mm.
 
+### Een toegangstrap
+
+{{ui:shape.entryStairs}} is een korte trap met bordes voor een verhoogde deur van een modelgebouw, gebouwd uit zijn maten in millimeters. Je vindt hem onder {{ui:library.section.architecture}}. Hij staat met de muur erachter en is één samenhangend lichaam, een eigen onderdeel om te printen en voor de deur te lijmen. {{ui:entryStairs.rise}} is de hoogte van het bordes, de drempel: meer {{ui:entryStairs.risers}} maken elke trede lager en de trap langer, het bordes blijft waar het is.
+
+{{ui:entryStairs.style}} is massief beton (gesloten treden) of open hout (planken tussen twee trapbomen). {{ui:entryStairs.railing}} zet palen en een leuning links, rechts of aan beide kanten, gezien als je naar boven loopt, met een paal bij elke trede. De regel onder {{ui:entryStairs.landing}} geeft de hoogte van elke optrede, de totale breedte en hoe ver de trap van de muur reikt.
+
+Voorbeeld (spoor N): 3,6 mm tot de drempel in 3 optredes, 6,5 mm vrij, treden van 1,3 mm en een bordes van 4 mm geven drie optredes van 1,2 mm en 6,6 mm vanaf de muur; met 4 optredes blijft het bordes op 3,6 mm.
+
 ## Buisklem
 
 {{ui:shape.pipeClamp}} klemt om een buis of stang met een bout en moer. Je vindt hem onder {{ui:library.section.connections}}. Hij ligt plat zoals hij print, met de buis verticaal en de schroef horizontaal.
