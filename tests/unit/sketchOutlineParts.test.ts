@@ -90,7 +90,8 @@ describe("a sketch taken apart by its outlines (#669)", () => {
     expect(separatesBySketch(bodyOf(profile, { edgeTreatments: [{ kind: "fillet", amount: 1, edgeCount: 1 }] }))).toBe(false);
     expect(separatesBySketch(bodyOf(profile, { groupedShapes: [bodyOf(profile)] }))).toBe(false);
     expect(separatesBySketch(bodyOf(profile, { locked: true }))).toBe(false);
-    expect(separatesBySketch(bodyOf(profile, { hole: true }))).toBe(false);
+    // A sketch hole comes apart by its outlines like a body (Discussion #2568).
+    expect(separatesBySketch(bodyOf(profile, { hole: true }))).toBe(true);
     expect(separatesBySketch(bodyOf(profile, { sketchOperation: "revolve" }))).toBe(false);
     expect(separatesBySketch(bodyOf(profile, { sketchOperation: "sweep" }))).toBe(false);
     expect(separatesBySketch(bodyOf({ ...profile, stroke: { width: 2 } as SketchProfile["stroke"] }))).toBe(false);

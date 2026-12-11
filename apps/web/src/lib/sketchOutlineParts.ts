@@ -71,6 +71,6 @@ export function sketchPartAxes(shape: WorkplaneShape) {
  */
 export function separatesBySketch(shape: WorkplaneShape) {
   if (!shape.sketchProfile || (shape.sketchOperation ?? (shape.sketchRevolve ? "revolve" : "extrude")) !== "extrude") return false;
-  if (shape.locked || shape.hole || shape.groupedShapes?.length || shape.edgeTreatments?.length) return false;
+  if (shape.locked || shape.groupedShapes?.length || shape.edgeTreatments?.length) return false;
   return sketchOutlineParts(shape.sketchProfile).length > 1;
 }
