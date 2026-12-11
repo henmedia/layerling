@@ -1625,12 +1625,13 @@ function inspectZipBeforeExpansion(bytes: Uint8Array, options: { totalByCaller?:
     if (end > bytes.byteLength) throw new Error(".lyl package directory entry is truncated");
     if (flags & 1) throw new Error("Encrypted .lyl packages are not supported");
     if (method !== 0 && method !== 8) throw new Error(".lyl package uses an unsupported compression method");
-    // As unzipArchive reads a name (UTF-8 only where the entry says so), so a size is counted under the name the file is
-    // unpacked by, and a duplicate is a duplicate there (#2626, Antigravity rounds 1 and 2).
-    const name = strFromU8(bytes.subarray(offset + 46, offset + 46 + nameLength), !(flags & 2048));
+    const name = strFromU8(bytes.subarray(offset + 46, offset + 46 + nameLength));
     if (!safeArchivePath(name) || names.has(name)) throw new Error(".lyl package contains an unsafe or duplicate file path");
     names.add(name);
-    sizes.set(name, expanded);
+    // The checks above read a name as UTF-8, as they always did. unzipArchive reads one without the UTF-8 flag as Latin-1,
+    // so the sizes are kept under that name, added up where two entries come to the same one (#2626, Antigravity).
+    const unpackedAs = flags & 2048 ? name : strFromU8(bytes.subarray(offset + 46, offset + 46 + nameLength), true);
+    sizes.set(unpackedAs, (sizes.get(unpackedAs) ?? 0) + expanded);
     if (expanded > LYL_LIMITS.assetBytes && name !== "project.json") throw new Error(`Asset '${name}' exceeds the expansion limit`);
     if (name === "project.json") {
       hasProject = true;
@@ -1641,15 +1642,18 @@ function inspectZipBeforeExpansion(bytes: Uint8Array, options: { totalByCaller?:
     offset = end;
   }
   if (!hasProject) throw new Error(".lyl package is missing project.json");
-  return sizes;
+  return { sizes, expandedBytes };
 }
 
 const EXPANDED_LIMIT_MESSAGE = ".lyl package expands beyond the 1 GB safety limit";
 
-/** The 1 GB limit on what is unpacked, for the named files only. */
-function checkExpandedTotal(sizes: Map<string, number>, names: Iterable<string>) {
-  let total = 0;
-  for (const name of names) total += sizes.get(name) ?? 0;
+/** The 1 GB limit on what is unpacked, for the named files only (with no names, for the whole package). */
+function checkExpandedTotal(inspected: { sizes: Map<string, number>; expandedBytes: number }, names: Iterable<string> | null) {
+  let total = inspected.expandedBytes;
+  if (names) {
+    total = 0;
+    for (const name of names) total += inspected.sizes.get(name) ?? 0;
+  }
   if (total > LYL_LIMITS.expandedBytes) throw new Error(EXPANDED_LIMIT_MESSAGE);
 }
 
@@ -3441,7 +3445,7 @@ function unzipOnly(bytes: Uint8Array, paths: Set<string>) {
 
 async function readPackagedLyl(bytes: Uint8Array, currentStateOnly = false, bounded = false) {
   // With the current state only, the earlier states are not unpacked, so the 1 GB limit counts what is (#2626).
-  const sizes = inspectZipBeforeExpansion(bytes, { totalByCaller: currentStateOnly && !bounded });
+  const inspected = inspectZipBeforeExpansion(bytes, { totalByCaller: currentStateOnly && !bounded });
   let files: ArchiveFiles;
   let raw: unknown;
   try {
@@ -3464,7 +3468,7 @@ async function readPackagedLyl(bytes: Uint8Array, currentStateOnly = false, boun
   if (currentStateOnly) {
     const cut = sceneOnlyLylDocument(raw);
     // The files that are unpacked: project.json and what the current state uses, or all of them when it cannot be cut.
-    checkExpandedTotal(sizes, cut ? ["project.json", ...cut.paths] : sizes.keys());
+    checkExpandedTotal(inspected, cut ? ["project.json", ...cut.paths] : null);
     try {
       files = cut ? await unzipOnly(bytes, cut.paths) : await unzipAsync(bytes);
     } catch (error) {
