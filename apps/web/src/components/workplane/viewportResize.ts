@@ -306,6 +306,12 @@ export function diameterKeepsAxis(shape: WorkplaneShape, patch: Partial<Workplan
   return restHeights.every((height) => Math.abs(bottom - height) > 1e-3);
 }
 
+/** A turned body whose length is typed with the proportions kept: the length grows from its base, the diameter changes too, and the lowest point stays where it was (Discussion #2624, Antigravity round 1). */
+export function turnedLengthKeepingBottom(shape: WorkplaneShape, patch: Partial<WorkplaneShape>) {
+  if (!shapeIsTurned(shape)) return patch;
+  return patchWithPreservedWorldBottom(shape, heightPatchKeepingBase(shape, patch));
+}
+
 export function patchWithPreservedWorldBottom(shape: WorkplaneShape, patch: Partial<WorkplaneShape>) {
   return patchWithPreservedWorldYEdge(shape, patch, "bottom");
 }

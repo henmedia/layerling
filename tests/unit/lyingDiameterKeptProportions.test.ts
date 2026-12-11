@@ -22,3 +22,15 @@ describe("a body lying on its side with kept proportions stays on its base (Disc
     }
   });
 });
+
+describe("the length typed with the proportions kept leaves a turned body on its base too (Antigravity round 1)", () => {
+  it("20 -> 40 and 20 -> 0.01 keep the bottom of a lying cylinder at 0", async () => {
+    const { turnedLengthKeepingBottom } = await import("@/components/workplane/viewportResize");
+    for (const height of [40, 0.01, 7]) {
+      const f = height / lying.height;
+      const patch = turnedLengthKeepingBottom(lying, { height, width: 20 * f, depth: 20 * f, size: 20 * f });
+      const after = { ...lying, ...patch } as WorkplaneShape;
+      expect(bottom(after)).toBeCloseTo(0, 6);
+    }
+  });
+});
