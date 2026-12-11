@@ -193,6 +193,8 @@ Elk lichaam kan worden gewikkeld, ook een vorm uit de bibliotheek: bijvoorbeeld 
 
 Voor een gravure zet je {{ui:inspector.wrapInward}} aan: de dikte gaat dan de wand in. Maak de vorm een gat, centreer hem en groepeer hem met de cilinder.
 
+Is de vorm een hoog, rechtopstaand lichaam in plaats van een platte plaat? Schakel {{ui:inspector.wrapStanding}} in: de hoogte blijft dan de hoogte op de wand, van links naar rechts loopt nog steeds rond de cilinder en de diepte wordt de dikte, zodat de voorkant uit de wand steekt. Zonder die schakelaar neemt layerling het lichaam als platte plaat en wordt de hoogte de dikte.
+
 Moet de vorm precies één keer rondgaan, als ring of band? Zet {{ui:inspector.wrapFullCircle}} aan: layerling neemt dan de diameter uit de lengte van de vorm, en beide uiteinden worden één gesloten ring. Een met de hand ingevulde diameter zou daar een haarfijne spleet laten.
 
 Zolang de kaart openstaat, laat een doorzichtige blauwe cilinder de diameter zien en waar de vorm komt te staan, achter de vorm. Hij volgt de schuifregelaar en de schakelaars. Hij is alleen een hulp voor het oog en nooit deel van het model.
@@ -383,6 +385,14 @@ Voorbeeld: 18 × 8 mm met 3 openingen naast elkaar, een rand van 1 mm en stijlen
 De regel onder {{ui:cagedLadder.firstRung}} geeft de vrije breedte, het aantal sporten en hoepels en de diepte vanaf de muur, en waarschuwt als iets niet past of dunner is dan 0,4 mm.
 
 Voorbeeld: 45 mm hoog, 4,8 mm breed, bomen en sporten 0,65 mm, elke 3 mm een sport vanaf 3 mm geeft 14 sporten en 3,5 mm vrij; een kooi van 15 tot 42 mm met hoepels hoogstens 9 mm uit elkaar heeft hoepels op 15, 24, 33 en 42 mm.
+
+### Een toegangstrap
+
+{{ui:shape.entryStairs}} is een korte trap met bordes voor een verhoogde deur van een modelgebouw, gebouwd uit zijn maten in millimeters. Je vindt hem onder {{ui:library.section.architecture}}. Hij staat met de muur erachter en is één samenhangend lichaam, een eigen onderdeel om te printen en voor de deur te lijmen. {{ui:entryStairs.rise}} is de hoogte van het bordes, de drempel: meer {{ui:entryStairs.risers}} maken elke trede lager en de trap langer, het bordes blijft waar het is.
+
+{{ui:entryStairs.style}} is massief beton (gesloten treden) of open hout (planken tussen twee trapbomen). {{ui:entryStairs.railing}} zet palen en een leuning links, rechts of aan beide kanten, gezien als je naar boven loopt, met een paal bij elke trede. De regel onder {{ui:entryStairs.landing}} geeft de hoogte van elke optrede, de totale breedte en hoe ver de trap van de muur reikt.
+
+Voorbeeld (spoor N): 3,6 mm tot de drempel in 3 optredes, 6,5 mm vrij, treden van 1,3 mm en een bordes van 4 mm geven drie optredes van 1,2 mm en 6,6 mm vanaf de muur; met 4 optredes blijft het bordes op 3,6 mm.
 
 ## Buisklem
 

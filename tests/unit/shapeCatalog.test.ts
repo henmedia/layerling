@@ -54,8 +54,9 @@ describe("shape catalog", () => {
     expect(kinds.indexOf("windowFrame")).toBe(pattiesIndex + 2);
     expect(kinds.indexOf("pipeClamp")).toBe(pattiesIndex + 3);
     expect(kinds.indexOf("cagedLadder")).toBe(pattiesIndex + 4);
-    expect(kinds.indexOf("vesaPlate")).toBe(pattiesIndex + 5);
-    expect(rulerIndex).toBe(pattiesIndex + 6);
+    expect(kinds.indexOf("entryStairs")).toBe(pattiesIndex + 5);
+    expect(kinds.indexOf("vesaPlate")).toBe(pattiesIndex + 6);
+    expect(rulerIndex).toBe(pattiesIndex + 7);
     expect(rulerIndex).toBe(kinds.length - 1);
   });
 

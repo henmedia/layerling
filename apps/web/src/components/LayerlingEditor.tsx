@@ -350,6 +350,8 @@ import { mcpPictureFrameSettings, pictureFrameSettingsPatch } from "@/lib/pictur
 import { pictureFrameNaturalSize } from "@/lib/pictureFrameShape";
 import { CAGED_LADDER_KEYS, type CagedLadderFields } from "@/lib/cagedLadder";
 import { cagedLadderSettingsPatch } from "@/lib/cagedLadderEdit";
+import { ENTRY_STAIRS_KEYS, type EntryStairsFields } from "@/lib/entryStairs";
+import { entryStairsSettingsPatch } from "@/lib/entryStairsEdit";
 import { normalizePictureFrameSettings } from "@/lib/pictureFrame/frameSettings";
 import { archPartPieceCount, archPartPieces } from "@/lib/archPartShape";
 import { archPartCutoutShape, mcpArchPartPatch, mcpNamesArchPartFields, withArchPartRegions } from "@/lib/archPartWall";
@@ -2780,10 +2782,10 @@ function meshComponentShape(source: WorkplaneShape, mesh: MeshData, faceIndices:
  * cylinder puts it right on that cylinder's wall, like curved text.
  * The wall sits where the body lay, so nothing jumps across the plate.
  */
-function cylinderWrappedShape(shape: WorkplaneShape, requestedDiameter: number, inward: boolean, fullCircle = false): WorkplaneShape | CylinderWrapError {
+function cylinderWrappedShape(shape: WorkplaneShape, requestedDiameter: number, inward: boolean, fullCircle = false, standing = false): WorkplaneShape | CylinderWrapError {
   const mesh = meshForShape(shape);
   const runtime = loadedManifoldRuntime();
-  const result = wrapMeshAroundCylinder({ vertices: mesh.vertices, faces: mesh.faces }, { diameter: requestedDiameter, inward, fullCircle }, runtime ? solidWrapBender(runtime) : undefined);
+  const result = wrapMeshAroundCylinder({ vertices: mesh.vertices, faces: mesh.faces }, { diameter: requestedDiameter, inward, fullCircle, standing }, runtime ? solidWrapBender(runtime) : undefined);
   if ("error" in result) return result.error;
   // Once around (Discussion #2383), the diameter comes from the body's length.
   const diameter = result.diameter;
@@ -17023,7 +17025,7 @@ export function LayerlingEditor({
     commitShapes(shapesRef.current.map((item) => (item.id === shape.id ? result.shape : item)), [shape.id], t("status.deformedKeepingZones", { count: result.zones }));
   }, [commitShapes, selectedShape, selectedShapes.length]);
 
-  const wrapSelectionAroundCylinder = useCallback((diameter: number, inward: boolean, fullCircle = false) => {
+  const wrapSelectionAroundCylinder = useCallback((diameter: number, inward: boolean, fullCircle = false, standing = false) => {
     if (selectedShapes.length !== 1 || !selectedShape) {
       setNotice(t("status.selectOneToWrap"));
       return;
@@ -17032,7 +17034,7 @@ export function LayerlingEditor({
       setNotice(bodyLocked(selectedShape) ? bodyLockRefusalMessage([selectedShape]) : t(selectedShape.cylinderWrap ? "status.alreadyWrapped" : "status.selectOneToWrap"));
       return;
     }
-    const wrapped = cylinderWrappedShape(selectedShape, diameter, inward, fullCircle);
+    const wrapped = cylinderWrappedShape(selectedShape, diameter, inward, fullCircle, standing);
     if (typeof wrapped === "string") {
       setNotice(cylinderWrapErrorText(wrapped, selectedShape, diameter));
       return;
@@ -19532,6 +19534,16 @@ export function LayerlingEditor({
             if (!(key in patch)) Object.assign(patch, { [key]: value });
           });
         }
+        if (target.kind === "entryStairs" && ENTRY_STAIRS_KEYS.some((key) => params[key] !== undefined)) {
+          // Discussion #2602: the stairs' box follows their settings, as in the panel, unless a size is asked for as well.
+          const change = Object.fromEntries(ENTRY_STAIRS_KEYS.filter((key) => key in patch).map((key) => [key, patch[key]])) as EntryStairsFields;
+          const fitted = entryStairsSettingsPatch(target, change);
+          const sizeAsked = "width" in patch || "depth" in patch || "height" in patch || "size" in patch;
+          Object.entries(fitted).forEach(([key, value]) => {
+            if (sizeAsked && (key === "x" || key === "z" || key === "elevation")) return;
+            if (!(key in patch)) Object.assign(patch, { [key]: value });
+          });
+        }
         if (target.kind === "vase" && params.vase !== undefined) {
           const requested = parseVaseSettingsInput(params.vase);
           if (!requested) throw new Error("vase must be an object of vase settings, or its JSON text");
@@ -21761,7 +21773,8 @@ export function LayerlingEditor({
         if (!fullCircle && (!Number.isFinite(diameter) || diameter <= 0)) throw new Error("diameter must be a positive number of millimetres, or pass fullCircle: true");
         if (params.inward !== undefined && typeof params.inward !== "boolean") throw new Error("inward must be true or false");
         const inward = params.inward === true;
-        const wrapped = cylinderWrappedShape(target, diameter, inward, fullCircle);
+        if (params.standing !== undefined && typeof params.standing !== "boolean") throw new Error("standing must be true or false");
+        const wrapped = cylinderWrappedShape(target, diameter, inward, fullCircle, params.standing === true);
         if (typeof wrapped === "string") throw new Error(cylinderWrapErrorText(wrapped, target, diameter));
         commitShapes(
           currentShapes().map((shape) => (shape.id === target.id ? wrapped : shape)),

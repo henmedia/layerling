@@ -163,6 +163,8 @@ import {
 } from "@/lib/honeycombGeometry";
 import { CAGED_LADDER_LIMITS, CAGED_LADDER_THIN, cagedLadderLayout, normalizeCagedLadderNumber, type CagedLadderFields, type CagedLadderNumberKey } from "@/lib/cagedLadder";
 import { cagedLadderSettingsPatch } from "@/lib/cagedLadderEdit";
+import { ENTRY_STAIRS_LIMITS, ENTRY_STAIRS_RAILINGS, ENTRY_STAIRS_THIN, entryStairsLayout, normalizeEntryStairsNumber, normalizeEntryStairsRailing, normalizeEntryStairsStyle, type EntryStairsFields, type EntryStairsNumberKey } from "@/lib/entryStairs";
+import { entryStairsSettingsPatch } from "@/lib/entryStairsEdit";
 import { MAX_VESA_HOLE, MAX_VESA_THICKNESS, MIN_VESA_HOLE, MIN_VESA_THICKNESS, VESA_SPACINGS, maxVesaCorner, normalizeVesaCorner, normalizeVesaHole, normalizeVesaSpacing, vesaLayout, vesaMinSize } from "@/lib/vesaPlate";
 import { DEFAULT_WINDOW_FRAME_COLUMNS, DEFAULT_WINDOW_FRAME_DIVIDER, DEFAULT_WINDOW_FRAME_ROWS, DEFAULT_WINDOW_FRAME_BORDER, normalizeWindowFrameBar, normalizeWindowFrameCount, WINDOW_FRAME_MIN_BAR, WINDOW_FRAME_THIN_BAR, windowFrameLayout } from "@/lib/windowFrameLayout";
 import { MAX_PIPE_CLAMP_DIAMETER, MAX_PIPE_CLAMP_GAP, MAX_PIPE_CLAMP_PLAY, MAX_PIPE_CLAMP_WALL, MIN_PIPE_CLAMP_DIAMETER, MIN_PIPE_CLAMP_GAP, MIN_PIPE_CLAMP_PLAY, MIN_PIPE_CLAMP_WALL, normalizePipeClampDiameter, normalizePipeClampGap, normalizePipeClampNutPocket, normalizePipeClampParts, normalizePipeClampPlay, normalizePipeClampScrewSize, normalizePipeClampSinkHead, normalizePipeClampWall, PIPE_CLAMP_SCREW_SIZES, pipeClampPlan } from "@/lib/pipeClamp";
@@ -2566,6 +2568,61 @@ function getShapePropertiesWithAppLimits(shape: WorkplaneShape, onUpdate: ShapeI
             range("ladderBarThickness", "cagedLadder.barThickness", 0.05, 5, hoopsAt),
           ]
         : []),
+    ];
+  }
+
+  if (shape.kind === "entryStairs") {
+    // Discussion #2602: every measure builds the stairs anew and their box follows, the landing staying at the threshold.
+    const layout = entryStairsLayout(shape);
+    const settings = layout.settings;
+    const set = (change: EntryStairsFields) => onUpdate(entryStairsSettingsPatch(shape, change));
+    const range = (key: EntryStairsNumberKey, label: MessageKey, step: number, max: number, hint?: string, showHint?: boolean): ShapePropertyConfig => ({
+      id: key,
+      label: t(label),
+      value: settings[key],
+      min: ENTRY_STAIRS_LIMITS[key].min,
+      max,
+      step,
+      hint,
+      showHint,
+      onChange: (value) => set({ [key]: normalizeEntryStairsNumber(key, value) }),
+    });
+    // What the numbers give, under the landing's row: each riser's height, the width over all and the reach from the wall.
+    const summary = t("entryStairs.summary", {
+      riser: plainNumber(Math.round(layout.riser * 1000) / 1000),
+      width: plainNumber(Math.round(layout.totalWidth * 1000) / 1000),
+      depth: plainNumber(Math.round(layout.projection * 1000) / 1000),
+    });
+    const warnings = layout.warnings.map((warning) => (warning === "thin" ? t("entryStairs.thin", { width: plainNumber(ENTRY_STAIRS_THIN) }) : t(`entryStairs.${warning}` as MessageKey)));
+    const wood = settings.stairsStyle === "wood";
+    const railing = settings.stairsRailing !== "none";
+    return [
+      range("stairsRise", "entryStairs.rise", 0.1, 100),
+      range("stairsRisers", "entryStairs.risers", 1, 20),
+      range("stairsWidth", "entryStairs.width", 0.1, 100),
+      range("stairsTread", "entryStairs.tread", 0.1, 20),
+      range("stairsLanding", "entryStairs.landing", 0.1, 50, [summary, ...warnings].join(" "), warnings.length > 0),
+      {
+        type: "select",
+        id: "stairsStyle",
+        label: t("entryStairs.style"),
+        value: settings.stairsStyle,
+        options: [
+          { value: "concrete", label: t("entryStairs.concrete") },
+          { value: "wood", label: t("entryStairs.wood") },
+        ],
+        onChange: (value) => set({ stairsStyle: normalizeEntryStairsStyle(value) }),
+      },
+      ...(wood ? [range("stairsPlank", "entryStairs.plank", 0.05, 5), range("stairsStringer", "entryStairs.stringer", 0.05, 5)] : []),
+      {
+        type: "select",
+        id: "stairsRailing",
+        label: t("entryStairs.railing"),
+        value: settings.stairsRailing,
+        options: ENTRY_STAIRS_RAILINGS.map((value) => ({ value, label: t(`entryStairs.railing.${value}` as MessageKey) })),
+        onChange: (value) => set({ stairsRailing: normalizeEntryStairsRailing(value) }),
+      },
+      ...(railing ? [range("stairsRailHeight", "entryStairs.railHeight", 0.1, 50), range("stairsRailThickness", "entryStairs.railThickness", 0.05, 5)] : []),
     ];
   }
 
@@ -7277,7 +7334,7 @@ export function ShapeInspector({
   onAlignFrameToFace?: () => void;
   alignFrameActive?: boolean;
   /** Wraps this body around a cylinder of the given diameter (#106). */
-  onWrapAroundCylinder?: (diameter: number, inward: boolean, fullCircle: boolean) => void;
+  onWrapAroundCylinder?: (diameter: number, inward: boolean, fullCircle: boolean, standing: boolean) => void;
   /** How many keep-shape zones reach into the body, and applying its taper, twist and lean around them (keepShapeZone.ts). */
   deformZones?: number;
   onDeformKeepingZones?: () => void;
@@ -10486,7 +10543,7 @@ function CylinderWrapCard({
   shape: WorkplaneShape;
   workspace: WorkplaneWorkspaceSettings;
   disabled: boolean;
-  onWrap: (diameter: number, inward: boolean, fullCircle: boolean) => void;
+  onWrap: (diameter: number, inward: boolean, fullCircle: boolean, standing: boolean) => void;
   onPreview?: (preview: CylinderWrapPreview | null) => void;
   /** The body as it is, not with the source of a parametric shape laid over it: the wrap goes by its mesh. */
   bodyShape?: WorkplaneShape;
@@ -10506,6 +10563,8 @@ function CylinderWrapCard({
   // people then type the diameter of their cup or tube.
   const [diameter, setDiameter] = useState(() => Math.max(10, Math.round(shapeWidth(shape) / Math.PI * 1.25)));
   const [inward, setInward] = useState(false);
+  // An upright body keeps its height; its depth becomes the thickness (Discussion #2580).
+  const [standing, setStanding] = useState(false);
   // The cylinder the wrap would go round, shown while the card is open (Discussion #2580). Where the wrapped body will
   // stand: its axis lies behind the body's middle by the wall's middle radius, the lower rim at the body's bottom, the
   // height the body's depth (see cylinderWrappedShape).
@@ -10514,16 +10573,17 @@ function CylinderWrapCard({
     const bounds = boundsForShapes([bodyShape ?? shape]);
     if (!bounds) return null;
     const used = fullCircle ? fullCircleWrapDiameter(bounds.maxX - bounds.minX) : diameter;
-    const thickness = bounds.maxY - bounds.minY;
+    // Standing, the depth is the thickness and the height stays the height.
+    const thickness = standing ? bounds.maxZ - bounds.minZ : bounds.maxY - bounds.minY;
     const radius = used / 2;
     return {
       x: (bounds.minX + bounds.maxX) / 2,
       z: (bounds.minZ + bounds.maxZ) / 2 - (radius + (inward ? -thickness / 2 : thickness / 2)),
       bottom: bounds.minY,
-      height: bounds.maxZ - bounds.minZ,
+      height: standing ? bounds.maxY - bounds.minY : bounds.maxZ - bounds.minZ,
       radius,
     };
-  }, [open, onPreview, shape, bodyShape, fullCircle, diameter, inward]);
+  }, [open, onPreview, shape, bodyShape, fullCircle, diameter, inward, standing]);
   useEffect(() => {
     onPreview?.(preview);
   }, [onPreview, preview]);
@@ -10563,12 +10623,13 @@ function CylinderWrapCard({
             />
           )}
           <ToggleProperty label={t("inspector.wrapInward")} value={inward} disabled={disabled} onChange={setInward} />
+          <ToggleProperty label={t("inspector.wrapStanding")} value={standing} disabled={disabled} onChange={setStanding} />
           <p className="cylinder-wrap-hint">
-            {t(inward ? "inspector.wrapInwardHint" : "inspector.wrapHint")}
+            {t(inward ? "inspector.wrapInwardHint" : standing ? "inspector.wrapStandingHint" : "inspector.wrapHint")}
             <GuideHelpLink section="wrapCylinder" className="inspector-help-link" />
           </p>
           <p className="cylinder-wrap-hint">{t("inspector.wrapMeshHint")}</p>
-          <button className="inspector-action-button" type="button" disabled={disabled} onClick={() => onWrap(diameter, inward, fullCircle)}>
+          <button className="inspector-action-button" type="button" disabled={disabled} onClick={() => onWrap(diameter, inward, fullCircle, standing)}>
             <Cylinder size={17} strokeWidth={2.5} />
             <span>{t("inspector.wrapApply")}</span>
           </button>

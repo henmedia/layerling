@@ -197,6 +197,8 @@ Her gövde sarılabilir, kütüphaneden alınan bir şekil de: örneğin yuvarla
 
 Oyma işlemi için {{ui:inspector.wrapInward}} seçeneğini açın: kalınlık bu kez duvarın içine doğru gider. Şekli delik yapın, ortalayın ve silindirle gruplayın.
 
+Şekil düz bir levha değil de uzun, dik duran bir gövde mi? {{ui:inspector.wrapStanding}} seçeneğini aç: yükseklik duvarda da yükseklik kalır, soldan sağa yine silindirin etrafında döner ve derinlik kalınlık olur, böylece ön yüz duvardan dışarı çıkar. Seçenek kapalıyken layerling gövdeyi düz bir levha sayar ve yüksekliği kalınlık olur.
+
 Şeklin bir halka veya bant gibi tam bir tur dönmesini mi istiyorsunuz? {{ui:inspector.wrapFullCircle}} seçeneğini açın: layerling bu durumda çapı şeklin uzunluğundan alır ve iki uç tek bir kapalı halka halinde birleşir. Elle yazılan bir çap orada ince bir yarık bırakabilir.
 
 Kart açıkken, saydam mavi bir silindir çapı ve şeklin duracağı yeri, şeklin arkasında gösterir. Kaydırıcıyı ve anahtarları izler. Yalnızca göz için bir yardımdır ve hiçbir zaman modelin parçası olmaz.
@@ -387,6 +389,14 @@ Açıklıklar kalanı paylaşır ve hepsi aynı boydadır. {{ui:windowFrame.divi
 {{ui:cagedLadder.firstRung}} altındaki satır serbest genişliği, basamak ve çember sayısını ve duvardan derinliği verir; bir şey sığmadığında veya 0,4 mm'den inceyse uyarır.
 
 Örnek: 45 mm yükseklik, 4,8 mm genişlik, 0,65 mm dikme ve basamaklar, 3 mm'den başlayarak her 3 mm'de bir basamak 14 basamak ve 3,5 mm boşluk verir; en fazla 9 mm aralıklı çemberlerle 15–42 mm arası bir kafesin çemberleri 15, 24, 33 ve 42 mm'dedir.
+
+### Bir giriş merdiveni
+
+{{ui:shape.entryStairs}}, maket bir binanın yükseltilmiş kapısının önüne sahanlıklı kısa bir merdivendir; milimetre cinsinden ölçülerinden oluşturulur. {{ui:library.section.architecture}} altında bulursun. Arkası duvara dönük durur ve tek parça bir gövde olarak çıkar; ayrı basılıp kapının önüne yapıştırılacak bir parçadır. {{ui:entryStairs.rise}} sahanlığın, yani kapı eşiğinin yüksekliğidir: daha fazla {{ui:entryStairs.risers}} her basamağı alçaltır ve merdiveni uzatır, sahanlık yerinde kalır.
+
+{{ui:entryStairs.style}} dolu beton (kapalı basamaklar) ya da açık ahşaptır (iki limon arasında tahtalar). {{ui:entryStairs.railing}} yukarı çıkarken görüldüğü gibi sola, sağa ya da iki tarafa dikmeler ve bir küpeşte koyar, her basamakta bir dikme olur. {{ui:entryStairs.landing}} altındaki satır her rıhtın yüksekliğini, toplam genişliği ve merdivenin duvardan ne kadar çıktığını verir.
+
+Örnek (N ölçeği): eşiğe 3 rıhtta 3,6 mm, 6,5 mm net genişlik, 1,3 mm basamaklar ve 4 mm sahanlık 1,2 mm'lik üç rıht ve duvardan 6,6 mm verir; 4 rıhtta sahanlık 3,6 mm'de kalır.
 
 ## Boru kelepçesi
 

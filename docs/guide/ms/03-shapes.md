@@ -197,6 +197,8 @@ Setiap jasad boleh dibalut, termasuk bentuk daripada pustaka: bumbung bulat, mis
 
 Untuk ukiran, hidupkan {{ui:inspector.wrapInward}}: ketebalan kemudian masuk ke dalam dinding. Jadikan bentuk itu lubang, tengahkan ia dan kumpulkan dengan silinder.
 
+Adakah bentuk itu jasad tinggi yang berdiri tegak dan bukan plat rata? Hidupkan {{ui:inspector.wrapStanding}}: ketinggian kekal sebagai ketinggian pada dinding, kiri ke kanan masih mengelilingi silinder, dan kedalaman menjadi ketebalan, jadi bahagian hadapan menonjol dari dinding. Tanpanya, layerling menganggap jasad itu plat rata dan ketinggiannya menjadi ketebalan.
+
 Perlu bentuk itu mengelilingi tepat sekali, seperti cincin atau jalur? Hidupkan {{ui:inspector.wrapFullCircle}}: layerling kemudian mengambil diameter daripada panjang bentuk, dan kedua-dua hujung bersambung menjadi satu cincin tertutup. Diameter yang ditaip secara manual akan meninggalkan celah halus di situ.
 
 Selagi kad dibuka, sebuah silinder biru lut sinar menunjukkan diameter dan tempat bentuk itu akan berdiri, di belakang bentuk. Ia mengikut gelangsar dan suis. Ia hanyalah bantuan mata dan tidak pernah menjadi sebahagian daripada model.
@@ -387,6 +389,14 @@ Contoh: 18 × 8 mm dengan 3 bukaan sebelah-menyebelah, tepi 1 mm dan pemisah 0.8
 Baris di bawah {{ui:cagedLadder.firstRung}} memberi lebar bebas, bilangan anak tangga dan gelung serta kedalaman dari dinding, dan memberi amaran apabila sesuatu tidak muat atau lebih nipis daripada 0.4 mm.
 
 Contoh: tinggi 45 mm, lebar 4.8 mm, rel dan anak tangga 0.65 mm, anak tangga setiap 3 mm dari 3 mm memberi 14 anak tangga dan 3.5 mm bebas; sangkar dari 15 hingga 42 mm dengan gelung paling jauh 9 mm mempunyai gelung pada 15, 24, 33 dan 42 mm.
+
+### Tangga masuk
+
+{{ui:shape.entryStairs}} ialah tangga pendek dengan pelantar di hadapan pintu tinggi sebuah bangunan model, dibina daripada ukurannya dalam milimeter. Anda menemuinya di bawah {{ui:library.section.architecture}}. Ia berdiri dengan dinding di belakangnya dan menjadi satu jasad bercantum, bahagian tersendiri untuk dicetak dan dilekatkan di hadapan pintu. {{ui:entryStairs.rise}} ialah tinggi pelantar, iaitu ambang pintu: lebih banyak {{ui:entryStairs.risers}} menjadikan setiap anak tangga lebih rendah dan tangga lebih panjang, pelantar kekal di tempatnya.
+
+{{ui:entryStairs.style}} ialah konkrit padu (anak tangga tertutup) atau kayu terbuka (papan di antara dua rasuk tepi). {{ui:entryStairs.railing}} meletakkan tiang dan susur tangan di kiri, kanan atau kedua-dua belah, dilihat semasa naik, dengan satu tiang pada setiap anak tangga. Baris di bawah {{ui:entryStairs.landing}} memberi tinggi setiap anak tangga, lebar keseluruhan dan sejauh mana tangga menjulur dari dinding.
+
+Contoh (skala N): 3.6 mm ke ambang dalam 3 anak tangga, lebar bersih 6.5 mm, anak tangga 1.3 mm dan pelantar 4 mm memberi tiga anak tangga 1.2 mm dan 6.6 mm dari dinding; dengan 4 anak tangga pelantar kekal pada 3.6 mm.
 
 ## Pengapit paip
 

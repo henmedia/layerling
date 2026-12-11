@@ -16,7 +16,7 @@ Mehr dazu: [Wo deine Entwürfe liegen](chapter:dateien-und-speichern#wo-deine-en
 
 ### Meine Entwürfe sind weg. Was ist passiert?
 
-Entwürfe liegen in einem Browser auf einem Rechner. Sie sind weg, wenn die Daten des Browsers für die Seite gelöscht wurden, und in einem anderen Browser oder auf einem anderen Rechner erscheinen sie nicht. Safari auf Mac, iPhone und iPad löscht die Daten einer Seite nach sieben Tagen ohne Besuch, außer layerling ist als App installiert. Hast du eine Sicherung, holt {{ui:dashboard.restoreBackup}} auf der Startseite die Entwürfe zurück, mit Ordnern und Bildern. Steht die Karte eines Entwurfs noch da, sein Inhalt aber fehlt, öffnet layerling ihn nicht leer, damit nichts darübergespeichert wird; hol ihn mit {{ui:dashboard.restoreBackup}} oder {{ui:backups.title}} zurück. Haben Entwürfe ihren Inhalt verloren, nennt {{ui:dashboard.backupAll}} sie vor dem Sichern, und der Sicherungsordner bleibt, wie er ist, damit eine ältere Sicherung, die sie noch enthält, nicht überschrieben wird.
+Entwürfe liegen in einem Browser auf einem Rechner. Sie sind weg, wenn die Daten des Browsers für die Seite gelöscht wurden, und in einem anderen Browser oder auf einem anderen Rechner erscheinen sie nicht. Chrome tut das bei jedem Schließen aller Fenster, auch in der installierten App, wenn es Websitedaten beim Schließen löschen soll; das lässt sich unter `chrome://settings/content/siteData` abschalten. Dann springen auch das Farbschema und die übrigen Einstellungen auf ihre Vorgaben zurück. Safari auf Mac, iPhone und iPad löscht die Daten einer Seite nach sieben Tagen ohne Besuch, außer layerling ist als App installiert. Hast du eine Sicherung, holt {{ui:dashboard.restoreBackup}} auf der Startseite die Entwürfe zurück, mit Ordnern und Bildern. Steht die Karte eines Entwurfs noch da, sein Inhalt aber fehlt, öffnet layerling ihn nicht leer, damit nichts darübergespeichert wird; hol ihn mit {{ui:dashboard.restoreBackup}} oder {{ui:backups.title}} zurück. Haben Entwürfe ihren Inhalt verloren, nennt {{ui:dashboard.backupAll}} sie vor dem Sichern, und der Sicherungsordner bleibt, wie er ist, damit eine ältere Sicherung, die sie noch enthält, nicht überschrieben wird.
 
 Mehr dazu: [Deine Daten, deine Sicherung](chapter:dateien-und-speichern#deine-daten-deine-sicherung)
 
@@ -401,6 +401,12 @@ Mehr dazu: [Teilen](chapter:koerper-und-aussparungen#teilen)
 Nimm den {{ui:shape.loft}} aus der Formenbibliothek (unter {{ui:library.section.vessels}}). Stelle beide Umrisse auf {{ui:loft.round}}, gib Unter- und Oberseite je eine eigene Breite und Länge (deine beiden Durchmesser), stelle die Höhe und eine {{ui:prop.loftWall}} ein, etwa 3 mm: Der Körper wird zu einem Rohr, das an beiden Enden offen ist. {{ui:prop.loftTopWall}} gibt der Oberseite eine eigene Wand, Versatz und Neigung der Oberseite lehnen sie zur Seite, etwa für einen Gießschnabel, und {{ui:prop.loftSegments}} bestimmt, wie rund er wird.
 
 Mehr dazu: [Übergang](chapter:gewinde-und-mechanik#uebergang)
+
+### Wie ändere ich einen Text, nachdem ich ihn um einen Zylinder gewickelt habe?
+
+Das Wickeln backt den Text zu einem Netz: Seine Texteinstellungen sind danach weg, und er lässt sich nicht mehr bearbeiten. Mach das Wickeln mit {{ui:editor.tool.undo}} ([[Strg]]+[[Z]]) rückgängig, ändere den flachen Text und wickle ihn mit demselben Durchmesser erneut; weiter zurück führt die Verlaufsansicht. Zur Sicherheit: Dupliziere den flachen Text vor dem Wickeln und blende die Kopie aus, dann kommst du jederzeit zu ihm zurück.
+
+Mehr dazu: [Um einen Zylinder wickeln](chapter:formen#um-einen-zylinder-wickeln)
 
 ## Drucken und Export
 

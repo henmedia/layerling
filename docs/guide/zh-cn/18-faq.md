@@ -16,7 +16,7 @@ contents: questions
 
 ### 我的设计不见了。怎么回事？
 
-设计只存在于一台电脑上的一个浏览器里。如果浏览器中该页面的数据被清除，设计就没有了；在另一个浏览器或另一台电脑上也看不到它们。Mac、iPhone 和 iPad 上的 Safari 会在七天未访问页面后删除其数据，除非 layerling 已安装为应用。如果你有备份，起始页上的 {{ui:dashboard.restoreBackup}} 可以把设计连同文件夹和图片一起找回来。 如果设计的卡片还在，但内容已经不见了，layerling 不会把它作为空白设计打开，这样就不会有空白内容覆盖保存；请用 {{ui:dashboard.restoreBackup}} 或 {{ui:backups.title}} 找回。如果有设计丢失了内容，{{ui:dashboard.backupAll}} 会在备份前列出它们，备份文件夹保持不变，这样仍包含它们的较早备份不会被覆盖。
+设计只存在于一台电脑上的一个浏览器里。如果浏览器中该页面的数据被清除，设计就没有了；在另一个浏览器或另一台电脑上也看不到它们。如果 Chrome 设置为关闭时删除网站数据，那么每次关闭所有窗口时（包括已安装的应用）都会这样；可以在 `chrome://settings/content/siteData` 中关闭该设置。此时主题和其他设置也会恢复为默认值。Mac、iPhone 和 iPad 上的 Safari 会在七天未访问页面后删除其数据，除非 layerling 已安装为应用。如果你有备份，起始页上的 {{ui:dashboard.restoreBackup}} 可以把设计连同文件夹和图片一起找回来。 如果设计的卡片还在，但内容已经不见了，layerling 不会把它作为空白设计打开，这样就不会有空白内容覆盖保存；请用 {{ui:dashboard.restoreBackup}} 或 {{ui:backups.title}} 找回。如果有设计丢失了内容，{{ui:dashboard.backupAll}} 会在备份前列出它们，备份文件夹保持不变，这样仍包含它们的较早备份不会被覆盖。
 
 更多：[你的设计，你的备份](chapter:files-and-saving#your-designs-your-backup)
 
@@ -401,6 +401,12 @@ STL、OBJ 和 3MF 只带来三角形，而边缘工具只能处理最多 4,000 �
 从形状库（{{ui:library.section.vessels}}）中选取{{ui:shape.loft}}。将两个轮廓都设为{{ui:loft.round}}，给底部和顶部各自设定宽度和长度（即你的两个直径），再设定高度和{{ui:prop.loftWall}}（例如 3 mm）：物体就变成两端开口的管。{{ui:prop.loftTopWall}}可给顶部单独的壁厚，顶部的偏移和倾斜可使其向一侧倾斜（如倒料嘴），{{ui:prop.loftSegments}}决定它有多圆。
 
 更多：[放样](chapter:threads-and-mechanics#loft)
+
+### 把文字包裹到圆柱上之后，怎样再修改它？
+
+包裹会把文字烘焙成网格，文字设置随之消失，也就不能再编辑。用 {{ui:editor.tool.undo}}（[[Ctrl]]+[[Z]]）撤销包裹，修改平面文字，再用相同的直径重新包裹；历史视图可以回看更早的步骤。为保险起见，包裹前先复制一份平面文字并隐藏副本，这样随时都能回到它。
+
+更多：[包裹到圆柱](chapter:shapes#wrapping-around-a-cylinder)
 
 ## 打印与导出
 

@@ -197,6 +197,8 @@ Every body can be wrapped, a shape from the library too: a round roof, say, that
 
 For an engraving, switch on {{ui:inspector.wrapInward}}: the thickness then goes into the wall. Make the shape a hole, centre it and group it with the cylinder.
 
+Is the shape a tall, upright body rather than a flat plate? Switch on {{ui:inspector.wrapStanding}}: its height then stays the height on the wall, left to right still runs around the cylinder, and its depth becomes the thickness, so its front stands out of the wall. Without it, layerling takes the body as a plate lying flat on the plate, and its height becomes the thickness.
+
 Should the shape go exactly once around, as a ring or a band? Switch on {{ui:inspector.wrapFullCircle}}: layerling then takes the diameter from the shape's length, and both ends join into one closed ring. A diameter typed in by hand would leave a hairline slit there.
 
 While this card is open, a see-through blue cylinder shows the diameter and where the shape will stand, behind the shape. It follows the slider and the switches. It is only a help for the eye and never part of the model.
@@ -387,6 +389,14 @@ Example: 18 × 8 mm with 3 openings side by side, a 1 mm border and 0.8 mm divid
 The line under {{ui:cagedLadder.firstRung}} gives the clear width, the number of rungs and hoops and the depth from the wall, and warns when something does not fit or is thinner than 0.4 mm.
 
 Example: 45 mm high, 4.8 mm wide, rails and rungs 0.65 mm, rungs every 3 mm from 3 mm gives 14 rungs and 3.5 mm clear; a cage from 15 to 42 mm with hoops at most 9 mm apart has hoops at 15, 24, 33 and 42 mm.
+
+### Entry stairs
+
+{{ui:shape.entryStairs}} is a short flight of steps with a landing for a raised door of a model building, built from its measures in millimetres. You find it under {{ui:library.section.architecture}}. It stands with the wall behind it and comes out as one joined body, a part of its own to print and glue in front of the door. {{ui:entryStairs.rise}} is the height of the landing, the door's threshold: more {{ui:entryStairs.risers}} make each step lower and the flight longer, the landing stays where it is.
+
+{{ui:entryStairs.style}} is solid concrete (closed steps) or open wood (planks between two stringers). {{ui:entryStairs.railing}} puts posts and a handrail on the left, the right or both sides, as seen walking up, with one post at every step. The line under {{ui:entryStairs.landing}} gives the height of each riser, the width over all and how far the stairs reach from the wall.
+
+Example (N scale): 3.6 mm to the threshold in 3 risers, 6.5 mm clear, treads 1.3 mm and a 4 mm landing give three risers of 1.2 mm and stairs reaching 6.6 mm from the wall; with 4 risers the landing stays at 3.6 mm.
 
 ## Pipe clamp
 

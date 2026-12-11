@@ -24,7 +24,7 @@ export const editorTargetSchema = {
  */
 export const creatableShapeKinds = [
   "box", "roundedBox", "cube", "cylinder", "slot", "ellipse", "polygon", "roof", "sphere", "cone", "pyramid", "wedge", "cove", "archPart",
-  "roundRoof", "halfSphere", "paraboloid", "curvedCone", "torus", "loft", "vase", "tube", "bentTube", "star", "heart", "crescent", "sector", "text", "thread", "spring", "gridfinity", "gear", "hirth", "pulley", "patties", "pictureFrame", "windowFrame", "vesaPlate", "cagedLadder", "pipeClamp",
+  "roundRoof", "halfSphere", "paraboloid", "curvedCone", "torus", "loft", "vase", "tube", "bentTube", "star", "heart", "crescent", "sector", "text", "thread", "spring", "gridfinity", "gear", "hirth", "pulley", "patties", "pictureFrame", "windowFrame", "vesaPlate", "cagedLadder", "entryStairs", "pipeClamp",
   "hinge", "knurl", "dovetail", "skadis", "screwBoss", "snapFit", "latch", "rib", "counterbore", "countersink", "doubleCountersink", "finishingWasher", "teardrop", "port", "ruler", "sketch",
 ];
 
@@ -429,6 +429,17 @@ export const shapeSettingSchema = {
   ladderHoopThickness: { type: "number", description: "Caged ladder only: the hoops' square thickness in mm (default 0.5)." },
   ladderCageBars: { type: "number", description: "Caged ladder only: how many vertical bars join every hoop, 0 to 30 (default 5), spread evenly round the cage in front of the rails." },
   ladderBarThickness: { type: "number", description: "Caged ladder only: the vertical bars' square thickness in mm (default 0.4)." },
+  stairsRise: { type: "number", description: "Entry stairs (kind entryStairs, Discussion #2602) only: the height from the ground to the door's threshold in mm, where the landing lies (default 3.6). The stairs stand with the wall towards -z and come down towards +z; width, depth and height follow the settings (height = rise plus the handrails), and the box follows them with the stairs' foot at the wall kept in place. More risers make each step lower and the flight longer; the landing stays at the threshold." },
+  stairsRisers: { type: "number", description: "Entry stairs only: how many risers share the rise, 1 to 60 (default 3); the treads below the landing are one fewer. 3.6 mm in 3 risers gives steps of 1.2 mm." },
+  stairsWidth: { type: "number", description: "Entry stairs only: the clear width between the stringers or railings in mm (default 6.5); stringers and handrails are added outside it." },
+  stairsTread: { type: "number", description: "Entry stairs only: each tread's depth in mm (default 1.3)." },
+  stairsLanding: { type: "number", description: "Entry stairs only: the landing's depth from the wall in mm (default 4). The stairs reach stairsLanding + (stairsRisers - 1) x stairsTread from the wall: 4 + 2 x 1.3 = 6.6 mm." },
+  stairsStyle: { type: "string", enum: ["concrete", "wood"], description: "Entry stairs only: \"concrete\" (default) is one solid stepped body with closed risers; \"wood\" builds plank treads housed between two side stringers, open between the treads." },
+  stairsPlank: { type: "number", description: "Entry stairs only, wood: the planks' thickness in mm (default 0.4)." },
+  stairsStringer: { type: "number", description: "Entry stairs only, wood: the side stringers' thickness in mm (default 0.5)." },
+  stairsRailing: { type: "string", enum: ["none", "left", "right", "both"], description: "Entry stairs only: handrails on which side, as seen walking up (default \"both\"): a post at every tread's nosing, at the landing's edge and at the wall, with a handrail along their tops." },
+  stairsRailHeight: { type: "number", description: "Entry stairs only: the handrails' height above each tread and the landing in mm (default 5.6)." },
+  stairsRailThickness: { type: "number", description: "Entry stairs only: the posts' and handrails' square thickness in mm (default 0.4)." },
   windowFrameColumns: { type: "number", description: "Window frame (kind windowFrame) only: how many openings side by side, 1 to 30 (default 3). The frame's box is the window: width its outside width, depth its outside height (the window's top towards -z), height the frame's depth; it lies on its back as it prints. All openings are the same size and share what border and dividers leave." },
   vesaSpacing: { type: "number", enum: [75, 100], description: "VESA plate (kind vesaPlate) only: the hole pattern of the VESA MIS-D (FDMI) mount in mm, centre to centre, 75 (default) or 100; the four holes sit on that square about the plate's middle, whatever the plate's size. The plate lies flat as it prints: width and depth are the plate, height its thickness (default 5 mm); a new plate is the pattern plus 20 mm each way (95 x 95 or 120 x 120). A plate smaller than pattern + hole + 4 mm each way is built closed, without holes." },
   vesaHole: { type: "number", description: "VESA plate only: the holes' diameter in mm, 2 to 10 (default 4.5, M4 with room for the print; M3 3.4, M5 5.5). Measure it afterwards: printers differ." },
@@ -1595,6 +1606,7 @@ export const tools = [
         diameter: { type: "number", description: "Diameter of the cylinder wall in mm, for example the outside of a cup." },
         inward: { type: "boolean", description: "Put the thickness into the wall instead of out of it. Default false." },
         fullCircle: { type: "boolean", description: "Go exactly once around: the diameter follows from the body's length and the two ends join into a closed ring. diameter is then ignored. Default false." },
+        standing: { type: "boolean", description: "The body stands upright instead of lying flat (Discussion #2580): its height stays the height on the wall, left to right still runs around the cylinder, and its depth becomes the thickness, the front standing out of the wall (inward: the front going into it). Without it the body is taken as a plate lying flat, and its height becomes the thickness. Default false." },
       },
     },
   },

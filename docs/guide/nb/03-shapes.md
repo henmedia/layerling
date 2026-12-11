@@ -197,6 +197,8 @@ Hvert legeme kan vikles, også en form fra biblioteket: for eksempel et rundt ta
 
 For en gravering slår du på {{ui:inspector.wrapInward}}: da går tykkelsen inn i veggen. Gjør formen om til et hull, sentrer den og grupper den med sylinderen.
 
+Er formen en høy, oppreist kropp og ikke en flat plate? Slå på {{ui:inspector.wrapStanding}}: Da forblir høyden høyden på veggen, fra venstre til høyre går fortsatt rundt sylinderen, og dybden blir til tykkelsen, så forsiden står ut av veggen. Uten den tar layerling kroppen som en flat plate, og høyden blir til tykkelsen.
+
 Skal formen gå nøyaktig én gang rundt, som en ring eller et bånd? Slå på {{ui:inspector.wrapFullCircle}}: Da tar layerling diameteren fra formens lengde, og begge endene blir til én lukket ring. En diameter skrevet inn for hånd ville etterlate en hårfin sprekk der.
 
 Så lenge kortet er åpent, viser en gjennomsiktig blå sylinder diameteren og hvor formen kommer til å stå, bak formen. Den følger glideren og bryterne. Den er bare en hjelp for øyet og aldri en del av modellen.
@@ -387,6 +389,14 @@ Eksempel: 18 × 8 mm med 3 åpninger side om side, 1 mm kant og 0,8 mm sprosser 
 Linjen under {{ui:cagedLadder.firstRung}} gir den frie bredden, antall trinn og bøyler og dybden fra veggen, og varsler når noe ikke får plass eller er tynnere enn 0,4 mm.
 
 Eksempel: 45 mm høy, 4,8 mm bred, vanger og trinn 0,65 mm, et trinn hver 3. mm fra 3 mm gir 14 trinn og 3,5 mm fritt; en ryggbeskyttelse fra 15 til 42 mm med bøyler høyst 9 mm fra hverandre har bøyler ved 15, 24, 33 og 42 mm.
+
+### En inngangstrapp
+
+{{ui:shape.entryStairs}} er en kort trapp med repos foran en hevet dør i en modellbygning, bygd ut fra målene i millimeter. Du finner den under {{ui:library.section.architecture}}. Den står med veggen bak seg og blir ett sammenhengende legeme, en egen del å printe og lime foran døren. {{ui:entryStairs.rise}} er reposets høyde, terskelen: flere {{ui:entryStairs.risers}} gjør hvert trinn lavere og trappen lengre, reposet blir der det er.
+
+{{ui:entryStairs.style}} er massiv betong (lukkede trinn) eller åpent tre (planker mellom to vanger). {{ui:entryStairs.railing}} setter stolper og en håndlist på venstre, høyre eller begge sider, sett når man går opp, med en stolpe ved hvert trinn. Linjen under {{ui:entryStairs.landing}} gir høyden på hvert opptrinn, bredden totalt og hvor langt trappen stikker ut fra veggen.
+
+Eksempel (skala N): 3,6 mm til terskelen i 3 opptrinn, 6,5 mm fri bredde, inntrinn på 1,3 mm og et repos på 4 mm gir tre opptrinn på 1,2 mm og 6,6 mm fra veggen; med 4 opptrinn blir reposet på 3,6 mm.
 
 ## Rørklemme
 

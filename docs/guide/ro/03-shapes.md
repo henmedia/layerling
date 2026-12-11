@@ -197,6 +197,8 @@ Orice corp poate fi înfășurat, inclusiv o formă din bibliotecă: de exemplu 
 
 Pentru o gravură, activează {{ui:inspector.wrapInward}}: grosimea merge atunci în interiorul peretelui. Fă din formă o gaură, centreaz-o și grupeaz-o cu cilindrul.
 
+Forma este un corp înalt și vertical, nu o placă plată? Activează {{ui:inspector.wrapStanding}}: înălțimea rămâne înălțime pe perete, de la stânga la dreapta înconjoară în continuare cilindrul, iar adâncimea devine grosimea, așa că fața iese din perete. Fără această opțiune, layerling consideră corpul o placă plată, iar înălțimea lui devine grosimea.
+
 Forma trebuie să facă exact o tură, ca un inel sau o bandă? Activează {{ui:inspector.wrapFullCircle}}: layerling ia atunci diametrul din lungimea formei, iar cele două capete se unesc într-un inel închis. Un diametru introdus de mână ar lăsa acolo o fantă subțire cât un fir de păr.
 
 Cât timp cardul este deschis, un cilindru albastru transparent arată diametrul și locul unde va sta forma, în spatele ei. Urmează glisorul și comutatoarele. Este doar un ajutor pentru ochi și nu face niciodată parte din model.
@@ -387,6 +389,14 @@ Exemplu: 18 × 8 mm cu 3 ochiuri unul lângă altul, o margine de 1 mm și monta
 Rândul de sub {{ui:cagedLadder.firstRung}} arată lățimea liberă, numărul de trepte și inele și adâncimea de la perete și avertizează când ceva nu încape sau este mai subțire de 0,4 mm.
 
 Exemplu: 45 mm înălțime, 4,8 mm lățime, montanți și trepte de 0,65 mm, o treaptă la fiecare 3 mm de la 3 mm dă 14 trepte și 3,5 mm liber; o colivie de la 15 la 42 mm cu inele la cel mult 9 mm are inele la 15, 24, 33 și 42 mm.
+
+### O scară de intrare
+
+{{ui:shape.entryStairs}} este o scară scurtă cu podest în fața unei uși ridicate a unei clădiri la scară, construită din măsurile ei în milimetri. O găsești la {{ui:library.section.architecture}}. Stă cu peretele în spate și iese ca un singur corp, o piesă separată de printat și lipit în fața ușii. {{ui:entryStairs.rise}} este înălțimea podestului, pragul ușii: mai multe {{ui:entryStairs.risers}} fac fiecare treaptă mai joasă și scara mai lungă, podestul rămâne unde este.
+
+{{ui:entryStairs.style}} este beton masiv (trepte închise) sau lemn deschis (scânduri între două vanguri). {{ui:entryStairs.railing}} pune stâlpi și o mână curentă la stânga, la dreapta sau pe ambele părți, văzute urcând, cu un stâlp la fiecare treaptă. Rândul de sub {{ui:entryStairs.landing}} arată înălțimea fiecărei contratrepte, lățimea totală și cât iese scara din perete.
+
+Exemplu (scara N): 3,6 mm până la prag în 3 contratrepte, 6,5 mm liber, trepte de 1,3 mm și un podest de 4 mm dau trei contratrepte de 1,2 mm și 6,6 mm de la perete; cu 4 contratrepte podestul rămâne la 3,6 mm.
 
 ## Colier de țeavă
 

@@ -16,7 +16,7 @@ Mais informações: [Onde ficam os teus projetos](chapter:files-and-saving#where
 
 ### Os meus projetos desapareceram. O que aconteceu?
 
-Os projetos ficam num único navegador de um único computador. Desaparecem quando os dados que o navegador guardava da página são apagados, e não aparecem noutro navegador nem noutro computador. O Safari no Mac, no iPhone e no iPad elimina os dados de uma página ao fim de sete dias sem visitas, a não ser que o layerling esteja instalado como aplicação. Se tiveres uma cópia de segurança, {{ui:dashboard.restoreBackup}} na página inicial recupera os projetos, com as respetivas pastas e imagens. Se o cartão de um projeto continua lá, mas o conteúdo desapareceu, o layerling não o abre vazio, para que nada seja guardado por cima; recupere-o com {{ui:dashboard.restoreBackup}} ou {{ui:backups.title}}. Se houver projetos que perderam o conteúdo, {{ui:dashboard.backupAll}} indica-os antes da cópia, e a pasta de cópias fica como está, para que uma cópia mais antiga que ainda os contém não seja substituída.
+Os projetos ficam num único navegador de um único computador. Desaparecem quando os dados que o navegador guardava da página são apagados, e não aparecem noutro navegador nem noutro computador. O Chrome faz isso sempre que todas as janelas se fecham, incluindo a app instalada, se estiver configurado para apagar os dados dos sites ao fechar; desative isso em `chrome://settings/content/siteData`. Nesse caso, o tema e as restantes definições também voltam ao predefinido. O Safari no Mac, no iPhone e no iPad elimina os dados de uma página ao fim de sete dias sem visitas, a não ser que o layerling esteja instalado como aplicação. Se tiveres uma cópia de segurança, {{ui:dashboard.restoreBackup}} na página inicial recupera os projetos, com as respetivas pastas e imagens. Se o cartão de um projeto continua lá, mas o conteúdo desapareceu, o layerling não o abre vazio, para que nada seja guardado por cima; recupere-o com {{ui:dashboard.restoreBackup}} ou {{ui:backups.title}}. Se houver projetos que perderam o conteúdo, {{ui:dashboard.backupAll}} indica-os antes da cópia, e a pasta de cópias fica como está, para que uma cópia mais antiga que ainda os contém não seja substituída.
 
 Mais informações: [Os teus projetos, a tua cópia de segurança](chapter:files-and-saving#your-designs-your-backup)
 
@@ -401,6 +401,12 @@ Mais informações: [Dividir](chapter:solids-and-holes#dividir)
 Escolhe {{ui:shape.loft}} na biblioteca de formas (em {{ui:library.section.vessels}}). Define os dois contornos como {{ui:loft.round}}, dá à base e ao topo largura e comprimento próprios (os teus dois diâmetros), ajusta a altura e uma {{ui:prop.loftWall}}, por exemplo 3 mm: o corpo passa a ser um tubo aberto nas duas pontas. {{ui:prop.loftTopWall}} dá ao topo uma parede própria, o deslocamento e a inclinação do topo inclinam-no para o lado, como num bico de vazamento, e {{ui:prop.loftSegments}} define o quão redondo fica.
 
 Mais informações: [Transição entre perfis](chapter:threads-and-mechanics#transicao-entre-perfis)
+
+### Como altero um texto depois de o envolver à volta de um cilindro?
+
+Ao envolver, o texto passa a ser uma malha: as definições de texto desaparecem e já não pode ser editado. Anule o envolvimento com {{ui:editor.tool.undo}} ([[Ctrl]]+[[Z]]), altere o texto plano e envolva-o de novo com o mesmo diâmetro; a vista do histórico permite olhar mais para trás. Por segurança, duplique o texto plano antes de envolver e oculte a cópia: assim pode sempre voltar a ele.
+
+Mais informações: [Envolver à volta de um cilindro](chapter:shapes#envolver-a-volta-de-um-cilindro)
 
 ## Impressão e exportação
 

@@ -16,7 +16,7 @@ Per saperne di più: [Dove si trovano i progetti](chapter:files-and-saving#dove-
 
 ### I miei progetti sono spariti. Che cosa è successo?
 
-I progetti si trovano in un solo browser su un solo computer. Spariscono se sono stati cancellati i dati che il browser conservava per la pagina, e non compaiono in un altro browser o su un altro computer. Safari su Mac, iPhone e iPad elimina i dati di una pagina dopo sette giorni senza visite, a meno che layerling non sia installato come app. Se hai un backup, {{ui:dashboard.restoreBackup}} nella pagina iniziale riporta i progetti, con le loro cartelle e immagini. Se la scheda di un progetto c'è ancora ma il suo contenuto è sparito, layerling non lo apre vuoto, così sopra non viene salvato nulla; recuperalo con {{ui:dashboard.restoreBackup}} o {{ui:backups.title}}. Se dei progetti hanno perso il contenuto, {{ui:dashboard.backupAll}} li elenca prima del backup, e la cartella dei backup resta com'è, così un backup più vecchio che li contiene ancora non viene sovrascritto.
+I progetti si trovano in un solo browser su un solo computer. Spariscono se sono stati cancellati i dati che il browser conservava per la pagina, e non compaiono in un altro browser o su un altro computer. Chrome lo fa ogni volta che si chiudono tutte le sue finestre, app installata compresa, se è impostato per eliminare i dati dei siti alla chiusura; disattivalo in `chrome://settings/content/siteData`. Allora anche il tema e le altre impostazioni tornano ai valori predefiniti. Safari su Mac, iPhone e iPad elimina i dati di una pagina dopo sette giorni senza visite, a meno che layerling non sia installato come app. Se hai un backup, {{ui:dashboard.restoreBackup}} nella pagina iniziale riporta i progetti, con le loro cartelle e immagini. Se la scheda di un progetto c'è ancora ma il suo contenuto è sparito, layerling non lo apre vuoto, così sopra non viene salvato nulla; recuperalo con {{ui:dashboard.restoreBackup}} o {{ui:backups.title}}. Se dei progetti hanno perso il contenuto, {{ui:dashboard.backupAll}} li elenca prima del backup, e la cartella dei backup resta com'è, così un backup più vecchio che li contiene ancora non viene sovrascritto.
 
 Per saperne di più: [I tuoi progetti, il tuo backup](chapter:files-and-saving#i-tuoi-progetti-il-tuo-backup)
 
@@ -401,6 +401,12 @@ Per saperne di più: [Dividere](chapter:solids-and-holes#dividere)
 Prendi {{ui:shape.loft}} dalla libreria delle forme (in {{ui:library.section.vessels}}). Imposta entrambi i contorni su {{ui:loft.round}}, dai alla base e alla parte superiore una larghezza e una lunghezza proprie (i tuoi due diametri), imposta l'altezza e uno {{ui:prop.loftWall}}, per esempio 3 mm: il corpo diventa un tubo aperto alle due estremità. {{ui:prop.loftTopWall}} dà alla parte superiore una parete propria, lo spostamento e l'inclinazione della parte superiore la piegano di lato, come per un beccuccio, e {{ui:prop.loftSegments}} regola quanto è tondo.
 
 Per saperne di più: [Raccordo tra profili](chapter:threads-and-mechanics#raccordo-tra-profili)
+
+### Come cambio un testo dopo averlo avvolto attorno a un cilindro?
+
+L’avvolgimento trasforma il testo in una mesh: le sue impostazioni di testo scompaiono e non si può più modificare. Annulla l’avvolgimento con {{ui:editor.tool.undo}} ([[Ctrl]]+[[Z]]), cambia il testo piatto e avvolgilo di nuovo con lo stesso diametro; la vista cronologia permette di guardare più indietro. Per sicurezza, duplica il testo piatto prima di avvolgere e nascondi la copia: potrai sempre tornarci.
+
+Per saperne di più: [Avvolgere una forma attorno a un cilindro](chapter:shapes#avvolgere-una-forma-attorno-a-un-cilindro)
 
 ## Stampa ed esportazione
 

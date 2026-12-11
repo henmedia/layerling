@@ -9,6 +9,7 @@
  * band round each zone goes over smoothly from the one to the other. A stretch is made beside the zones instead.
  */
 
+import * as THREE from "three";
 import { extrudeDeformOf, MIN_SHAPE_DIMENSION, meshAabb, meshForShape, shapePlacementOf } from "@/lib/editorMeshCore";
 import { shapeHasAlongDeform } from "@/lib/slopeAlong";
 import { splitShapeFromWorldPositions } from "@/lib/modelSplit";
@@ -230,27 +231,40 @@ export function scaleShapesByPercentKeepingZones(
     // only, changes nothing, as the window shows.
     const zones = keepShapeZonesReaching(group, scene);
     if (!zones.length) continue;
-    const grouped = group.find((shape) => isLooseGroup(shape) && canKeepSizeScale(shape));
+    // A group a zone reaches into is refused (its parts would be lost in the one mesh); one no zone reaches is left out of
+    // the cut and scaled plainly with the rest, so a zone elsewhere in the layout does not stop it.
+    const grouped = group.find((shape) => isLooseGroup(shape) && canKeepSizeScale(shape) && keepShapeZonesReaching([shape], scene).length > 0);
     if (grouped) return { ok: false, reason: "zoneGroup", name: grouped.name };
-    const box = boxOfCuboids(group.filter(canKeepSizeScale).map(meshAabb));
-    const from: Vec3 = [(box.minX + box.maxX) / 2, box.minY, (box.minZ + box.maxZ) / 2];
+    const mapped = group.filter((shape) => !(isLooseGroup(shape) && canKeepSizeScale(shape)));
+    const cutBodies = mapped.filter(canKeepSizeScale);
+    if (!cutBodies.length) continue;
+    const bodyBoxes = cutBodies.map(meshAabb);
+    const box = boxOfCuboids(bodyBoxes);
+    // It grows from the middle of the bottom of everything scaled together, a group left out of the cut included, as the
+    // plain scale of those it leaves out does.
+    const whole = boxOfCuboids(group.map(meshAabb));
+    const from: Vec3 = [(whole.minX + whole.maxX) / 2, whole.minY, (whole.minZ + whole.maxZ) / 2];
     const scaled = (point: readonly number[]): Vec3 => [0, 1, 2].map((axis) => from[axis] + (point[axis] - from[axis]) * factor) as Vec3;
     const placed: Array<{ zone: WorkplaneShape; hull: ZoneHull; band: number; follows: boolean[]; shift: number[]; at: (point: Vec3) => Vec3 }> = [];
     for (const zone of zones) {
       const hull = zoneHullOf(zone);
       if (!hull) continue;
       const own = meshAabb(zone);
+      // Whether a zone runs through is judged against the bodies it reaches into, not the whole layout: a hole through one
+      // plate runs through it even when another, taller body in the same layout sticks out past it.
+      const hit = bodyBoxes.filter((body) => boxesTouch(body, own));
+      const reached = hit.length ? boxOfCuboids(hit) : box;
       // Reaching out at both ends of an axis, the feature runs through: it follows the scale along that axis.
-      const follows = AXES.map((key) => own[`min${key}`] <= box[`min${key}`] + END_TOLERANCE && own[`max${key}`] >= box[`max${key}`] - END_TOLERANCE);
+      const follows = AXES.map((key) => own[`min${key}`] <= reached[`min${key}`] + END_TOLERANCE && own[`max${key}`] >= reached[`max${key}`] - END_TOLERANCE);
       const kept = AXES.map((key, axis) => (follows[axis] ? Infinity : own[`max${key}`] - own[`min${key}`]));
       // A zone as large as what is left of the bodies along an axis would stick out of them once they are smaller.
-      if (AXES.some((key, axis) => !follows[axis] && kept[axis] >= (box[`max${key}`] - box[`min${key}`]) * factor - END_TOLERANCE)) {
+      if (AXES.some((key, axis) => !follows[axis] && kept[axis] >= (reached[`max${key}`] - reached[`min${key}`]) * factor - END_TOLERANCE)) {
         return { ok: false, reason: "zoneTooLarge", name: group.length === 1 ? group[0].name : undefined };
       }
       const size = Math.min(...kept);
       if (!Number.isFinite(size)) continue;
       // The zone moves as the middle of its part inside the bodies does: a bottle's neck stays on its shoulder.
-      const anchor = AXES.map((key) => (Math.max(own[`min${key}`], box[`min${key}`]) + Math.min(own[`max${key}`], box[`max${key}`])) / 2) as Vec3;
+      const anchor = AXES.map((key) => (Math.max(own[`min${key}`], reached[`min${key}`]) + Math.min(own[`max${key}`], reached[`max${key}`])) / 2) as Vec3;
       const shift = scaled(anchor).map((value, axis) => value - anchor[axis]);
       placed.push({
         zone,
@@ -277,7 +291,7 @@ export function scaleShapesByPercentKeepingZones(
         values.filter((value) => value > min + 1e-4 && value < max - 1e-4).forEach((value) => cuts.push([axis, value]));
       });
     });
-    for (const shape of group) {
+    for (const shape of mapped) {
       handled.add(shape.id);
       if (!canKeepSizeScale(shape)) {
         // A part of one size, a reference image or a sketch moves as the plain scale moves its middle.
@@ -324,11 +338,34 @@ export function scaleShapesByPercentKeepingZones(
       });
     }
   }
+  // Bodies no zone reached (a group among them) are scaled plainly: together, around the same middle the cut bodies and
+  // the zones grow from (the boxes of the meshes, which a turned round body makes smaller than its own box turned), so
+  // they stay where the layout puts them; with no body cut, the plain scale is left to itself. The cut bodies were
+  // checked for their size above, not here.
+  // The box of all bodies, only worked out when it is needed (a part of one size is built in the kernel for it).
+  let allBox: Cuboid | null = null;
+  const allOf = () => (allBox ??= boxOfCuboids(bodies.map(meshAabb)));
   const rest = bodies.filter((shape) => !handled.has(shape.id));
   if (rest.length) {
-    const plain = scaleShapesByPercent(rest, percent, mode, maxSize);
+    const all = mode === "together" && handled.size ? allOf() : null;
+    const around = all
+      ? new THREE.Box3(new THREE.Vector3(all.minX, all.minY, all.minZ), new THREE.Vector3(all.maxX, all.maxY, all.maxZ))
+      : undefined;
+    const plain = scaleShapesByPercent(rest, percent, mode, maxSize, around);
     if (!plain.ok) return plain;
     patches.push(...plain.patches);
+  }
+  // A zone among the selection that no body reached is moved with the layout, never scaled.
+  const loose = shapes.filter((shape) => isKeepShapeZone(shape) && !zonesUsed.has(shape.id) && !shape.locked);
+  if (mode === "together" && loose.length && bodies.length) {
+    const all = allOf();
+    const from: Vec3 = [(all.minX + all.maxX) / 2, all.minY, (all.minZ + all.maxZ) / 2];
+    for (const zone of loose) {
+      const own = meshAabb(zone);
+      const middle: Vec3 = [(own.minX + own.maxX) / 2, (own.minY + own.maxY) / 2, (own.minZ + own.maxZ) / 2];
+      const shift = middle.map((value, axis) => (value - from[axis]) * (factor - 1));
+      patches.push({ id: zone.id, patch: { x: cleanNearZero(zone.x + shift[0], 0.0005), z: cleanNearZero(zone.z + shift[2], 0.0005), elevation: cleanNearZero((zone.elevation ?? 0) + shift[1], 0.0005) } });
+    }
   }
   return { ok: true, patches, zones: zonesUsed.size };
 }

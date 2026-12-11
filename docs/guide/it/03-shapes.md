@@ -193,6 +193,8 @@ Si può avvolgere qualsiasi corpo, anche una forma della libreria: per esempio u
 
 Per un’incisione, attiva {{ui:inspector.wrapInward}}: lo spessore penetrerà nella parete. Imposta la forma come foro, centrala e raggruppala con il cilindro.
 
+La forma è un corpo alto e verticale e non una piastra piatta? Attiva {{ui:inspector.wrapStanding}}: l'altezza resta l'altezza sulla parete, da sinistra a destra continua a girare intorno al cilindro e la profondità diventa lo spessore, così il lato anteriore sporge dalla parete. Senza questa opzione layerling considera il corpo una piastra piatta e la sua altezza diventa lo spessore.
+
 La forma deve fare esattamente un giro, come un anello o una fascia? Attiva {{ui:inspector.wrapFullCircle}}: layerling prende allora il diametro dalla lunghezza della forma, e le due estremità si uniscono in un anello chiuso. Un diametro scritto a mano lascerebbe lì una fessura sottile come un capello.
 
 Finché la scheda è aperta, un cilindro azzurro trasparente mostra il diametro e dove starà la forma, dietro di essa. Segue il cursore e gli interruttori. È solo un aiuto visivo e non fa mai parte del modello.
@@ -383,6 +385,14 @@ Esempio: 18 × 8 mm con 3 aperture affiancate, un bordo di 1 mm e montanti di 0,
 La riga sotto {{ui:cagedLadder.firstRung}} indica la luce libera, il numero di pioli e anelli e la profondità dal muro, e avvisa quando qualcosa non ci sta o è più sottile di 0,4 mm.
 
 Esempio: 45 mm di altezza, 4,8 mm di larghezza, montanti e pioli da 0,65 mm, un piolo ogni 3 mm da 3 mm dà 14 pioli e 3,5 mm liberi; una gabbia da 15 a 42 mm con anelli al massimo a 9 mm ha anelli a 15, 24, 33 e 42 mm.
+
+### Una scala d'ingresso
+
+{{ui:shape.entryStairs}} è una breve scala con pianerottolo davanti a una porta rialzata di un edificio in scala, costruita dalle sue misure in millimetri. La trovi in {{ui:library.section.architecture}}. Sta con il muro alle spalle ed è un unico corpo, un pezzo a sé da stampare e incollare davanti alla porta. {{ui:entryStairs.rise}} è l'altezza del pianerottolo, la soglia della porta: più {{ui:entryStairs.risers}} rendono ogni gradino più basso e la scala più lunga, il pianerottolo resta dov'è.
+
+{{ui:entryStairs.style}} è cemento pieno (gradini chiusi) o legno aperto (tavole tra due cosciali). {{ui:entryStairs.railing}} mette montanti e un corrimano a sinistra, a destra o su entrambi i lati, visti salendo, con un montante a ogni gradino. La riga sotto {{ui:entryStairs.landing}} indica l'altezza di ogni alzata, la larghezza totale e la sporgenza dal muro.
+
+Esempio (scala N): 3,6 mm fino alla soglia in 3 alzate, 6,5 mm liberi, pedate di 1,3 mm e un pianerottolo di 4 mm danno tre alzate da 1,2 mm e 6,6 mm dal muro; con 4 alzate il pianerottolo resta a 3,6 mm.
 
 ## Fascetta per tubo
 

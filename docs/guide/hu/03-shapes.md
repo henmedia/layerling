@@ -197,6 +197,8 @@ Bármely test feltekerhető, a könyvtár formái is: például egy íves tető,
 
 Gravíráshoz kapcsold be a {{ui:inspector.wrapInward}} kapcsolót: ilyenkor a vastagság a falba megy. Tedd lyukká az alakzatot, igazítsd középre, és csoportosítsd a hengerrel.
 
+A forma magas, álló test, nem lapos lemez? Kapcsold be a {{ui:inspector.wrapStanding}} opciót: a magasság ilyenkor a falon is magasság marad, balról jobbra továbbra is a henger körül fut, a mélység pedig vastagság lesz, így az eleje kiáll a falból. Nélküle a layerling a testet lapos lemeznek veszi, és a magassága lesz a vastagság.
+
 Pontosan egyszer kell körbeérnie a formának, gyűrűként vagy szalagként? Kapcsold be: {{ui:inspector.wrapFullCircle}}. Ekkor a layerling a forma hosszából veszi az átmérőt, és a két vég egy zárt gyűrűvé áll össze. A kézzel beírt átmérő hajszálvékony rést hagyna ott.
 
 Amíg a kártya nyitva van, egy átlátszó kék henger mutatja az átmérőt és azt a helyet, ahol az alakzat állni fog, az alakzat mögött. Követi a csúszkát és a kapcsolókat. Csak szemmel látható segítség, és soha nem része a modellnek.
@@ -387,6 +389,14 @@ Példa: 18 × 8 mm, 3 nyílás egymás mellett, 1 mm szegély és 0,8 mm osztók
 A {{ui:cagedLadder.firstRung}} alatti sor megadja a szabad szélességet, a fokok és abroncsok számát és a faltól mért mélységet, és figyelmeztet, ha valami nem fér el vagy vékonyabb 0,4 mm-nél.
 
 Példa: 45 mm magas, 4,8 mm széles, 0,65 mm-es szárak és fokok, 3 mm-enként egy fok 3 mm-től: 14 fok és 3,5 mm szabad hely; a 15 és 42 mm közötti, legfeljebb 9 mm-es abroncstávolságú hátvéd abroncsai 15, 24, 33 és 42 mm-nél vannak.
+
+### Bejárati lépcső
+
+{{ui:shape.entryStairs}} egy rövid lépcső pihenővel egy makettépület magasított ajtaja előtt, a milliméterben megadott méreteiből építve. A(z) {{ui:library.section.architecture}} alatt találod. A fallal a háta mögött áll, és egyetlen összefüggő test lesz belőle, külön nyomtatható és az ajtó elé ragasztható alkatrész. {{ui:entryStairs.rise}} a pihenő, vagyis az ajtóküszöb magassága: több {{ui:entryStairs.risers}} alacsonyabb fokokat és hosszabb lépcsőt ad, a pihenő a helyén marad.
+
+{{ui:entryStairs.style}} tömör beton (zárt fokok) vagy nyitott fa (deszkák két pofafa között). {{ui:entryStairs.railing}} oszlopokat és kapaszkodót tesz balra, jobbra vagy mindkét oldalra, felfelé haladva nézve, minden foknál egy oszloppal. A(z) {{ui:entryStairs.landing}} alatti sor megadja az egyes fokok magasságát, a teljes szélességet és hogy milyen messze nyúlik a lépcső a faltól.
+
+Példa (N méretarány): 3,6 mm a küszöbig 3 fokban, 6,5 mm szabad szélesség, 1,3 mm-es fellépők és 4 mm-es pihenő három 1,2 mm-es fokot és 6,6 mm kinyúlást ad; 4 fokkal a pihenő 3,6 mm-en marad.
 
 ## Csőbilincs
 

@@ -16,7 +16,7 @@ contents: questions
 
 ### 디자인이 사라졌습니다. 어떻게 된 건가요?
 
-디자인은 한 컴퓨터의 한 브라우저 안에 보관됩니다. 해당 페이지의 브라우저 데이터가 삭제되면 디자인도 함께 사라지며, 다른 브라우저나 다른 컴퓨터에서는 보이지 않습니다. Mac, iPhone, iPad의 Safari는 layerling을 앱으로 설치하지 않은 상태에서 7일 동안 방문하지 않으면 페이지 데이터를 삭제합니다. 백업 파일이 있다면 시작 페이지의 {{ui:dashboard.restoreBackup}} 버튼으로 폴더 및 사진과 함께 디자인을 복원할 수 있습니다. 디자인 카드는 남아 있는데 내용이 사라졌다면, layerling은 그 위에 아무것도 저장되지 않도록 빈 상태로 열지 않습니다. {{ui:dashboard.restoreBackup}} 또는 {{ui:backups.title}}로 되돌리세요. 내용을 잃은 디자인이 있으면 {{ui:dashboard.backupAll}}가 백업 전에 그 디자인들을 알려 주고, 백업 폴더는 그대로 두어 그것들이 아직 들어 있는 이전 백업을 덮어쓰지 않습니다.
+디자인은 한 컴퓨터의 한 브라우저 안에 보관됩니다. 해당 페이지의 브라우저 데이터가 삭제되면 디자인도 함께 사라지며, 다른 브라우저나 다른 컴퓨터에서는 보이지 않습니다. Chrome이 닫을 때 사이트 데이터를 삭제하도록 설정되어 있으면, 설치한 앱을 포함해 모든 창을 닫을 때마다 그렇게 됩니다. `chrome://settings/content/siteData`에서 끌 수 있습니다. 이때 테마와 다른 설정도 기본값으로 돌아갑니다. Mac, iPhone, iPad의 Safari는 layerling을 앱으로 설치하지 않은 상태에서 7일 동안 방문하지 않으면 페이지 데이터를 삭제합니다. 백업 파일이 있다면 시작 페이지의 {{ui:dashboard.restoreBackup}} 버튼으로 폴더 및 사진과 함께 디자인을 복원할 수 있습니다. 디자인 카드는 남아 있는데 내용이 사라졌다면, layerling은 그 위에 아무것도 저장되지 않도록 빈 상태로 열지 않습니다. {{ui:dashboard.restoreBackup}} 또는 {{ui:backups.title}}로 되돌리세요. 내용을 잃은 디자인이 있으면 {{ui:dashboard.backupAll}}가 백업 전에 그 디자인들을 알려 주고, 백업 폴더는 그대로 두어 그것들이 아직 들어 있는 이전 백업을 덮어쓰지 않습니다.
 
 자세히 보기: [내 디자인, 직접 백업하기](chapter:files-and-saving#your-designs-your-backup)
 
@@ -401,6 +401,12 @@ STL, OBJ, 3MF 파일은 삼각형 정보만 담고 있으며, 모서리 도구�
 셰이프 라이브러리({{ui:library.section.vessels}})에서 {{ui:shape.loft}}를 고르세요. 두 윤곽을 모두 {{ui:loft.round}}로 설정하고, 아래와 위에 각각 너비와 길이(두 지름)를 주고, 높이와 {{ui:prop.loftWall}}(예: 3 mm)를 설정하면 양 끝이 열린 관이 됩니다. {{ui:prop.loftTopWall}}은 위쪽에 따로 벽 두께를 주고, 위쪽의 이동과 기울기는 주둥이처럼 옆으로 기울이며, {{ui:prop.loftSegments}}는 얼마나 둥글게 만들지 정합니다.
 
 자세히 보기: [로프트](chapter:threads-and-mechanics#loft)
+
+### 원기둥에 감싼 뒤에 텍스트를 바꾸려면 어떻게 하나요?
+
+감싸면 텍스트가 메시로 구워져 텍스트 설정이 사라지고 더 이상 편집할 수 없습니다. {{ui:editor.tool.undo}}([[Ctrl]]+[[Z]])로 감싸기를 취소하고, 평평한 텍스트를 바꾼 다음 같은 지름으로 다시 감싸세요. 더 앞으로 돌아가려면 기록 보기를 쓰세요. 안전하게 하려면 감싸기 전에 평평한 텍스트를 복제해 복사본을 숨겨 두면 언제든 돌아갈 수 있습니다.
+
+자세히 보기: [원기둥에 감싸기](chapter:shapes#wrapping-around-a-cylinder)
 
 ## 출력 및 내보내기
 

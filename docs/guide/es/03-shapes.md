@@ -197,6 +197,8 @@ Se puede envolver cualquier cuerpo, también una forma de la biblioteca: por eje
 
 Para un grabado, activa {{ui:inspector.wrapInward}}: el grosor se mete entonces en la pared. Convierte la forma en orificio, céntrala y agrúpala con el cilindro.
 
+¿La forma es un cuerpo alto y vertical y no una placa plana? Activa {{ui:inspector.wrapStanding}}: la altura sigue siendo la altura en la pared, de izquierda a derecha sigue rodeando el cilindro y la profundidad se convierte en el grosor, de modo que el frente sobresale de la pared. Sin esa opción, layerling toma el cuerpo como una placa plana y su altura se convierte en el grosor.
+
 ¿Debe la forma dar exactamente una vuelta, como un anillo o una banda? Activa {{ui:inspector.wrapFullCircle}}: layerling toma entonces el diámetro de la longitud de la forma, y los dos extremos se unen en un anillo cerrado. Un diámetro escrito a mano dejaría ahí una ranura fina como un pelo.
 
 Mientras la tarjeta está abierta, un cilindro azul transparente muestra el diámetro y dónde quedará la forma, detrás de ella. Sigue el deslizador y los interruptores. Es solo una ayuda visual y nunca forma parte del modelo.
@@ -387,6 +389,14 @@ Ejemplo: 18 × 8 mm con 3 huecos uno al lado del otro, un borde de 1 mm y partel
 La línea bajo {{ui:cagedLadder.firstRung}} indica la anchura libre, el número de peldaños y aros y la profundidad desde la pared, y avisa cuando algo no cabe o mide menos de 0,4 mm.
 
 Ejemplo: 45 mm de alto, 4,8 mm de ancho, largueros y peldaños de 0,65 mm, un peldaño cada 3 mm desde 3 mm da 14 peldaños y 3,5 mm libres; una jaula de 15 a 42 mm con aros como mucho a 9 mm tiene aros a 15, 24, 33 y 42 mm.
+
+### Una escalera de entrada
+
+{{ui:shape.entryStairs}} es una escalera corta con rellano ante una puerta elevada de un edificio a escala, construida a partir de sus medidas en milímetros. La encuentras en {{ui:library.section.architecture}}. Se apoya con la pared detrás y sale como un solo cuerpo, una pieza propia para imprimir y pegar delante de la puerta. {{ui:entryStairs.rise}} es la altura del rellano, el umbral de la puerta: más {{ui:entryStairs.risers}} hacen cada escalón más bajo y la escalera más larga, el rellano se queda donde está.
+
+{{ui:entryStairs.style}} es hormigón macizo (escalones cerrados) o madera abierta (tablas entre dos zancas). {{ui:entryStairs.railing}} pone postes y un pasamanos a la izquierda, a la derecha o a ambos lados, vistos al subir, con un poste en cada escalón. La línea bajo {{ui:entryStairs.landing}} da la altura de cada contrahuella, el ancho total y cuánto sobresale de la pared.
+
+Ejemplo (escala N): 3,6 mm hasta el umbral en 3 contrahuellas, 6,5 mm libres, huellas de 1,3 mm y un rellano de 4 mm dan tres contrahuellas de 1,2 mm y 6,6 mm desde la pared; con 4 contrahuellas el rellano sigue a 3,6 mm.
 
 ## Abrazadera de tubo
 

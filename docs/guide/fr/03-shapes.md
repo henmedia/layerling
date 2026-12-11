@@ -197,6 +197,8 @@ Tout corps peut être enroulé, une forme de la bibliothèque aussi : par exempl
 
 Pour une gravure, activez {{ui:inspector.wrapInward}} : l'épaisseur va alors dans le mur. Faites un trou dans la forme, centrez-la et regroupez-la avec le cylindre.
 
+La forme est-elle un corps haut et vertical plutôt qu'une plaque plate ? Active {{ui:inspector.wrapStanding}} : la hauteur reste alors la hauteur sur la paroi, de gauche à droite fait toujours le tour du cylindre, et la profondeur devient l'épaisseur, de sorte que la face avant ressort de la paroi. Sans cette option, layerling prend le corps pour une plaque à plat, et sa hauteur devient l'épaisseur.
+
 La forme doit faire exactement un tour, comme un anneau ou un bandeau ? Active {{ui:inspector.wrapFullCircle}} : layerling prend alors le diamètre dans la longueur de la forme, et les deux bouts se rejoignent en un anneau fermé. Un diamètre saisi à la main y laisserait une fente fine comme un cheveu.
 
 Tant que la carte est ouverte, un cylindre bleu transparent montre le diamètre et l'endroit où la forme se placera, derrière elle. Il suit le curseur et les interrupteurs. Ce n'est qu'une aide visuelle et il ne fait jamais partie du modèle.
@@ -387,6 +389,14 @@ Exemple : 18 × 8 mm avec 3 ouvertures côte à côte, une bordure de 1 mm et de
 La ligne sous {{ui:cagedLadder.firstRung}} donne la largeur libre, le nombre de barreaux et d'arceaux et la profondeur depuis le mur, et avertit quand quelque chose ne tient pas ou fait moins de 0,4 mm.
 
 Exemple : 45 mm de haut, 4,8 mm de large, montants et barreaux de 0,65 mm, un barreau tous les 3 mm à partir de 3 mm donne 14 barreaux et 3,5 mm libres ; une crinoline de 15 à 42 mm avec des arceaux espacés d'au plus 9 mm a des arceaux à 15, 24, 33 et 42 mm.
+
+### Un escalier d'entrée
+
+{{ui:shape.entryStairs}} est un petit escalier avec palier devant une porte surélevée d'un bâtiment miniature, construit à partir de ses mesures en millimètres. Vous le trouvez sous {{ui:library.section.architecture}}. Il se tient dos au mur et forme un seul corps, une pièce à imprimer à part et à coller devant la porte. {{ui:entryStairs.rise}} est la hauteur du palier, le seuil de la porte : plus de {{ui:entryStairs.risers}} rendent chaque marche plus basse et l'escalier plus long, le palier reste en place.
+
+{{ui:entryStairs.style}} est du béton plein (marches fermées) ou du bois ajouré (planches entre deux limons). {{ui:entryStairs.railing}} pose des poteaux et une main courante à gauche, à droite ou des deux côtés, vu en montant, avec un poteau à chaque marche. La ligne sous {{ui:entryStairs.landing}} donne la hauteur de chaque marche, la largeur totale et la saillie depuis le mur.
+
+Exemple (échelle N) : 3,6 mm jusqu'au seuil en 3 contremarches, 6,5 mm de largeur libre, des marches de 1,3 mm et un palier de 4 mm donnent trois contremarches de 1,2 mm et une saillie de 6,6 mm ; avec 4 contremarches, le palier reste à 3,6 mm.
 
 ## Collier de serrage
 

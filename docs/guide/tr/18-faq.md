@@ -16,7 +16,7 @@ Ayrıntılar: [Tasarımlarınızın bulunduğu yer](chapter:files-and-saving#whe
 
 ### Tasarımlarım kayboldu. Ne oldu?
 
-Tasarımlar tek bir bilgisayardaki tek bir tarayıcıda bulunur. Sayfa için tarayıcı verileri temizlendiğinde silinirler; ayrıca başka bir tarayıcıda veya başka bir bilgisayarda görünmezler. Mac, iPhone ve iPad'deki Safari, layerling uygulama olarak yüklenmediği sürece ziyaret edilmeyen bir sayfanın verilerini yedi gün sonra siler. Yedeğiniz varsa, başlangıç sayfasındaki {{ui:dashboard.restoreBackup}} tasarımları klasörleri ve resimleriyle birlikte geri getirir. Bir tasarımın kartı hâlâ oradaysa ancak içeriği kaybolmuşsa, layerling onu boş olarak açmaz, böylece üzerine hiçbir şey kaydedilmez; {{ui:dashboard.restoreBackup}} veya {{ui:backups.title}} ile geri getirin. İçeriğini kaybeden tasarımlar varsa {{ui:dashboard.backupAll}} yedeklemeden önce onları sayar ve yedek klasörü olduğu gibi bırakılır; böylece onları hâlâ içeren eski bir yedeğin üzerine yazılmaz.
+Tasarımlar tek bir bilgisayardaki tek bir tarayıcıda bulunur. Sayfa için tarayıcı verileri temizlendiğinde silinirler; ayrıca başka bir tarayıcıda veya başka bir bilgisayarda görünmezler. Chrome, kapanırken site verilerini silecek şekilde ayarlıysa bunu, yüklü uygulama dahil, tüm pencereleri her kapandığında yapar; bunu `chrome://settings/content/siteData` altında kapatabilirsin. O zaman tema ve diğer ayarlar da varsayılanlarına döner. Mac, iPhone ve iPad'deki Safari, layerling uygulama olarak yüklenmediği sürece ziyaret edilmeyen bir sayfanın verilerini yedi gün sonra siler. Yedeğiniz varsa, başlangıç sayfasındaki {{ui:dashboard.restoreBackup}} tasarımları klasörleri ve resimleriyle birlikte geri getirir. Bir tasarımın kartı hâlâ oradaysa ancak içeriği kaybolmuşsa, layerling onu boş olarak açmaz, böylece üzerine hiçbir şey kaydedilmez; {{ui:dashboard.restoreBackup}} veya {{ui:backups.title}} ile geri getirin. İçeriğini kaybeden tasarımlar varsa {{ui:dashboard.backupAll}} yedeklemeden önce onları sayar ve yedek klasörü olduğu gibi bırakılır; böylece onları hâlâ içeren eski bir yedeğin üzerine yazılmaz.
 
 Ayrıntılar: [Tasarımlarınız, yedeğiniz](chapter:files-and-saving#your-designs-your-backup)
 
@@ -401,6 +401,12 @@ Ayrıntılar: [Bölme](chapter:solids-and-holes#boelme)
 Şekil kitaplığından {{ui:shape.loft}} şeklini al ({{ui:library.section.vessels}} bölümünde). İki dış hattı da {{ui:loft.round}} yap, alta ve üste kendi genişliklerini ve uzunluklarını ver (iki çapın), yüksekliği ve bir {{ui:prop.loftWall}} ayarla, örneğin 3 mm: gövde iki ucu açık bir boruya dönüşür. {{ui:prop.loftTopWall}} üst kısma kendi duvarını verir, üstün kaydırması ve eğimi onu yana yatırır, örneğin bir dökme ağzı için, {{ui:prop.loftSegments}} ise ne kadar yuvarlak olacağını belirler.
 
 Ayrıntılar: [Geçiş (loft)](chapter:threads-and-mechanics#gecis-loft)
+
+### Bir metni silindire sardıktan sonra nasıl değiştiririm?
+
+Sarma, metni bir ağa dönüştürür: metin ayarları kaybolur ve metin artık düzenlenemez. Sarmayı {{ui:editor.tool.undo}} ([[Ctrl]]+[[Z]]) ile geri alın, düz metni değiştirin ve aynı çapla yeniden sarın; geçmiş görünümü daha eskiye bakmanızı sağlar. Güvenlik için sarmadan önce düz metni çoğaltın ve kopyayı gizleyin: böylece ona her zaman dönebilirsiniz.
+
+Ayrıntılar: [Silindirin etrafına sarma](chapter:shapes#silindirin-etraf-na-sarma)
 
 ## Yazdırma ve dışa aktarma
 

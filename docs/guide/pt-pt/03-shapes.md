@@ -197,6 +197,8 @@ Todos os corpos podem ser envolvidos, incluindo uma forma da biblioteca: por exe
 
 Para uma gravação, ativa {{ui:inspector.wrapInward}}: a espessura entra então na parede. Transforma a forma num furo, centra-a e agrupa-a com o cilindro.
 
+A forma é um corpo alto e vertical, e não uma placa plana? Ative {{ui:inspector.wrapStanding}}: a altura continua a ser a altura na parede, da esquerda para a direita continua a contornar o cilindro e a profundidade passa a ser a espessura, de modo que a frente sai da parede. Sem esta opção, o layerling toma o corpo como uma placa plana e a altura passa a ser a espessura.
+
 A forma deve dar exatamente uma volta completa, como um anel ou uma faixa? Ativa {{ui:inspector.wrapFullCircle}}: o layerling calcula então o diâmetro a partir do comprimento da forma e ambas as extremidades unem-se num anel fechado. Um diâmetro escrito à mão deixaria aí uma fenda milimétrica.
 
 Enquanto o cartão está aberto, um cilindro azul transparente mostra o diâmetro e onde a forma ficará, atrás dela. Acompanha o cursor e os interruptores. É apenas uma ajuda visual e nunca faz parte do modelo.
@@ -387,6 +389,14 @@ Exemplo: 18 × 8 mm com 3 vãos lado a lado, rebordo de 1 mm e divisórias de 0,
 A linha por baixo de {{ui:cagedLadder.firstRung}} indica a largura livre, o número de degraus e arcos e a profundidade a partir da parede, e avisa quando algo não cabe ou é mais fino do que 0,4 mm.
 
 Exemplo: 45 mm de altura, 4,8 mm de largura, banzos e degraus de 0,65 mm, um degrau a cada 3 mm a partir de 3 mm dá 14 degraus e 3,5 mm livres; um guarda-costas de 15 a 42 mm com arcos no máximo a 9 mm tem arcos a 15, 24, 33 e 42 mm.
+
+### Uma escada de entrada
+
+{{ui:shape.entryStairs}} é uma escada curta com patamar diante de uma porta elevada de um edifício em miniatura, construída a partir das suas medidas em milímetros. Encontra-a em {{ui:library.section.architecture}}. Fica com a parede atrás e sai como um só corpo, uma peça à parte para imprimir e colar à frente da porta. {{ui:entryStairs.rise}} é a altura do patamar, a soleira da porta: mais {{ui:entryStairs.risers}} tornam cada degrau mais baixo e a escada mais longa, o patamar fica onde está.
+
+{{ui:entryStairs.style}} é betão maciço (degraus fechados) ou madeira vazada (tábuas entre duas pernas). {{ui:entryStairs.railing}} coloca prumos e um corrimão à esquerda, à direita ou dos dois lados, vistos a subir, com um prumo em cada degrau. A linha por baixo de {{ui:entryStairs.landing}} indica a altura de cada espelho, a largura total e quanto a escada avança da parede.
+
+Exemplo (escala N): 3,6 mm até à soleira em 3 espelhos, 6,5 mm livres, cobertores de 1,3 mm e um patamar de 4 mm dão três espelhos de 1,2 mm e 6,6 mm a partir da parede; com 4 espelhos o patamar continua a 3,6 mm.
 
 ## Abraçadeira de tubo
 

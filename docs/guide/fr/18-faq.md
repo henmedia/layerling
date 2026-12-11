@@ -16,7 +16,7 @@ Pour en savoir plus : [Où vivent vos créations](chapter:files-and-saving#ou-vi
 
 ### Mes designs ont disparu. Que s'est-il passé ?
 
-Les designs se trouvent dans un seul navigateur, sur un seul ordinateur. Ils disparaissent quand les données que le navigateur gardait pour la page ont été effacées, et ils n'apparaissent pas dans un autre navigateur ni sur un autre ordinateur. Safari sur Mac, iPhone et iPad supprime les données d'une page après sept jours sans visite, sauf si layerling est installé comme application. Si vous avez une sauvegarde, {{ui:dashboard.restoreBackup}} sur la page d'accueil ramène les designs, avec leurs dossiers et leurs images. Si la carte d'un projet est toujours là mais que son contenu a disparu, layerling ne l'ouvre pas vide, afin que rien ne soit enregistré par-dessus ; récupérez-le avec {{ui:dashboard.restoreBackup}} ou {{ui:backups.title}}. Si des projets ont perdu leur contenu, {{ui:dashboard.backupAll}} les nomme avant de sauvegarder, et le dossier de sauvegarde reste tel quel, pour qu'une sauvegarde plus ancienne qui les contient encore ne soit pas écrasée.
+Les designs se trouvent dans un seul navigateur, sur un seul ordinateur. Ils disparaissent quand les données que le navigateur gardait pour la page ont été effacées, et ils n'apparaissent pas dans un autre navigateur ni sur un autre ordinateur. Chrome le fait chaque fois que toutes ses fenêtres se ferment, application installée comprise, s'il est réglé pour supprimer les données des sites à la fermeture ; désactivez-le sous `chrome://settings/content/siteData`. Le thème et les autres réglages reviennent alors aussi à leurs valeurs par défaut. Safari sur Mac, iPhone et iPad supprime les données d'une page après sept jours sans visite, sauf si layerling est installé comme application. Si vous avez une sauvegarde, {{ui:dashboard.restoreBackup}} sur la page d'accueil ramène les designs, avec leurs dossiers et leurs images. Si la carte d'un projet est toujours là mais que son contenu a disparu, layerling ne l'ouvre pas vide, afin que rien ne soit enregistré par-dessus ; récupérez-le avec {{ui:dashboard.restoreBackup}} ou {{ui:backups.title}}. Si des projets ont perdu leur contenu, {{ui:dashboard.backupAll}} les nomme avant de sauvegarder, et le dossier de sauvegarde reste tel quel, pour qu'une sauvegarde plus ancienne qui les contient encore ne soit pas écrasée.
 
 Pour en savoir plus : [Vos dessins, votre sauvegarde](chapter:files-and-saving#vos-dessins-votre-sauvegarde)
 
@@ -401,6 +401,12 @@ Pour en savoir plus : [Fractionnement](chapter:solids-and-holes#fractionnement)
 Prenez {{ui:shape.loft}} dans la bibliothèque de formes (sous {{ui:library.section.vessels}}). Réglez les deux contours sur {{ui:loft.round}}, donnez au bas et au haut leur propre largeur et longueur (vos deux diamètres), réglez la hauteur et une {{ui:prop.loftWall}}, 3 mm par exemple : le corps devient un tube ouvert aux deux bouts. {{ui:prop.loftTopWall}} donne au haut sa propre paroi, le décalage et l'inclinaison du haut le penchent de côté, comme pour un bec verseur, et {{ui:prop.loftSegments}} règle son arrondi.
 
 Pour en savoir plus : [Lissage](chapter:threads-and-mechanics#lissage)
+
+### Comment modifier un texte après l’avoir enroulé autour d’un cylindre ?
+
+L’enroulement fige le texte en un maillage : ses réglages de texte disparaissent et il ne peut plus être modifié. Annulez l’enroulement avec {{ui:editor.tool.undo}} ([[Ctrl]]+[[Z]]), modifiez le texte à plat et enroulez-le de nouveau avec le même diamètre ; la vue de l’historique permet de remonter plus loin. Par précaution, dupliquez le texte à plat avant d’enrouler et masquez la copie : vous pourrez toujours y revenir.
+
+Pour en savoir plus : [Enrouler autour d'un cylindre](chapter:shapes#enrouler-autour-d-un-cylindre)
 
 ## Impression et export
 

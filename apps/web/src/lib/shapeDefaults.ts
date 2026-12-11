@@ -49,6 +49,8 @@ export function shapeDefaultsAsset(kind: WorkplaneShape["kind"], vesaSpacing?: n
   if (kind === "pictureFrame") return null;
   // A caged ladder's box follows its settings too (Discussion #2571).
   if (kind === "cagedLadder") return null;
+  // The entry stairs follow their settings as well (Discussion #2602).
+  if (kind === "entryStairs") return null;
   return toolbarShapeAssets.find((asset) => asset.kind === kind) ?? null;
 }
 

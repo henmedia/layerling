@@ -193,6 +193,8 @@ Ovinout lze každé těleso, i tvar z knihovny: třeba kulatou střechu, která 
 
 Pro rytinu zapněte {{ui:inspector.wrapInward}}. Tloušťka se zanoří do stěny. Tvar změňte na výřez, vystřeďte a slučte s válcem.
 
+Je tvar vysoké svislé těleso, ne plochá deska? Zapni {{ui:inspector.wrapStanding}}: výška pak zůstane výškou na stěně, zleva doprava dál běží kolem válce a hloubka se stane tloušťkou, takže přední strana vystupuje ze stěny. Bez tohoto přepínače bere layerling těleso jako plochou desku a jeho výška se stane tloušťkou.
+
 Má tvar jít přesně jednou dokola, jako prstenec nebo pásek? Zapni {{ui:inspector.wrapFullCircle}}: layerling pak vezme průměr z délky tvaru a oba konce se spojí v jeden uzavřený prstenec. Ručně zadaný průměr by tam nechal vlasovou škvíru.
 
 Dokud je karta otevřená, ukazuje průhledný modrý válec průměr a místo, kde bude tvar stát, za tvarem. Řídí se posuvníkem a přepínači. Je to jen pomůcka pro oko a nikdy není součástí modelu.
@@ -383,6 +385,14 @@ Příklad: 18 × 8 mm se 3 otvory vedle sebe, okrajem 1 mm a příčkami 0,8 mm 
 Řádek pod {{ui:cagedLadder.firstRung}} uvádí světlou šířku, počet příček a obručí a hloubku od stěny a varuje, když se něco nevejde nebo je tenčí než 0,4 mm.
 
 Příklad: výška 45 mm, šířka 4,8 mm, štěříny a příčky 0,65 mm, příčka každé 3 mm od 3 mm dá 14 příček a světlost 3,5 mm; koš od 15 do 42 mm s obručemi nejvýš 9 mm od sebe má obruče na 15, 24, 33 a 42 mm.
+
+### Vstupní schodiště
+
+{{ui:shape.entryStairs}} je krátké schodiště s podestou před zvýšenými dveřmi modelové budovy, postavené z rozměrů v milimetrech. Najdete ho v sekci {{ui:library.section.architecture}}. Stojí zády ke zdi a je to jedno spojené těleso, samostatný díl k tisku a přilepení přede dveře. {{ui:entryStairs.rise}} je výška podesty, prahu dveří: víc {{ui:entryStairs.risers}} znamená nižší stupně a delší schodiště, podesta zůstává na místě.
+
+{{ui:entryStairs.style}} je plný beton (uzavřené stupně) nebo otevřené dřevo (prkna mezi dvěma schodnicemi). {{ui:entryStairs.railing}} přidá sloupky a madlo vlevo, vpravo nebo na obou stranách, při pohledu při chůzi nahoru, se sloupkem u každého stupně. Řádek pod {{ui:entryStairs.landing}} uvádí výšku každého stupně, celkovou šířku a jak daleko schodiště sahá od zdi.
+
+Příklad (měřítko N): 3,6 mm k prahu ve 3 stupních, 6,5 mm světlá šířka, stupně 1,3 mm a podesta 4 mm dávají tři stupně po 1,2 mm a 6,6 mm od zdi; se 4 stupni zůstane podesta na 3,6 mm.
 
 ## Trubková objímka
 

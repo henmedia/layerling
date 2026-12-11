@@ -198,6 +198,8 @@ Wickeln lässt sich jeder Körper, auch eine Form aus der Bibliothek: etwa ein R
 
 Für eine Gravur schaltest du {{ui:inspector.wrapInward}} ein: Dann geht die Dicke in die Wand hinein. Setze die Form als Aussparung, richte sie mittig aus und gruppiere sie mit dem Zylinder.
 
+Ist die Form ein hoher, aufrechter Körper statt einer flachen Platte? Schalte {{ui:inspector.wrapStanding}} ein: Dann bleibt die Höhe die Höhe an der Wand, links nach rechts läuft weiter um den Zylinder, und die Tiefe wird zur Dicke, die Vorderseite steht also aus der Wand heraus. Ohne den Schalter nimmt layerling den Körper als flache Platte, und seine Höhe wird zur Dicke.
+
 Soll die Form genau einmal herum gehen, als Ring oder Band? Schalte {{ui:inspector.wrapFullCircle}} ein: Dann nimmt layerling den Durchmesser aus der Länge der Form, und die beiden Enden werden zu einem geschlossenen Ring. Ein von Hand eingegebener Durchmesser ließe dort einen haarfeinen Spalt.
 
 Solange die Karte offen ist, zeigt ein durchsichtiger blauer Zylinder den Durchmesser und wo die Form stehen wird, hinter der Form. Er folgt dem Regler und den Schaltern. Er ist nur eine Hilfe fürs Auge und nie Teil des Modells.
@@ -388,6 +390,14 @@ Beispiel: 18 × 8 mm mit 3 Öffnungen nebeneinander, 1 mm Rand und 0,8 mm Stegen
 Die Zeile unter {{ui:cagedLadder.firstRung}} nennt die lichte Breite, die Zahl der Sprossen und Bügel und die Tiefe ab der Wand. Sie warnt, wenn etwas nicht passt oder dünner als 0,4 mm ist.
 
 Beispiel: 45 mm hoch, 4,8 mm breit, Holme und Sprossen 0,65 mm, Sprossen alle 3 mm ab 3 mm ergibt 14 Sprossen und 3,5 mm lichte Breite; ein Käfig von 15 bis 42 mm mit höchstens 9 mm Bügelabstand hat Bügel bei 15, 24, 33 und 42 mm.
+
+### Eine Eingangstreppe
+
+{{ui:shape.entryStairs}} ist eine kurze Treppe mit Podest vor einer erhöhten Tür eines Modellhauses, gebaut aus ihren Maßen in Millimetern. Du findest sie unter {{ui:library.section.architecture}}. Sie steht mit der Wand im Rücken und ist ein zusammenhängender Körper, ein eigenes Teil zum Drucken und Ankleben vor der Tür. {{ui:entryStairs.rise}} ist die Höhe des Podests, die Türschwelle: mehr {{ui:entryStairs.risers}} machen jede Stufe niedriger und die Treppe länger, das Podest bleibt, wo es ist.
+
+{{ui:entryStairs.style}} ist massiver Beton (geschlossene Stufen) oder offenes Holz (Bretter zwischen zwei Wangen). {{ui:entryStairs.railing}} setzt Pfosten und einen Handlauf links, rechts oder auf beide Seiten, in Gehrichtung nach oben gesehen, mit einem Pfosten an jeder Stufe. Die Zeile unter {{ui:entryStairs.landing}} nennt die Höhe jeder Stufe, die Breite über alles und wie weit die Treppe von der Wand reicht.
+
+Beispiel (Spur N): 3,6 mm bis zur Schwelle in 3 Steigungen, 6,5 mm lichte Breite, 1,3 mm Auftritt und 4 mm Podest ergeben drei Stufen zu 1,2 mm und 6,6 mm Tiefe ab der Wand; mit 4 Steigungen bleibt das Podest auf 3,6 mm.
 
 ## Rohrschelle
 

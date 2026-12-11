@@ -197,6 +197,8 @@ Owinąć można każdą bryłę, także kształt z biblioteki: na przykład okr�
 
 Do grawerowania włącz {{ui:inspector.wrapInward}}: grubość wchodzi wtedy w ściankę. Zmień kształt w otwór, wyśrodkuj go i zgrupuj z walcem.
 
+Czy kształt to wysoka, pionowa bryła, a nie płaska płyta? Włącz {{ui:inspector.wrapStanding}}: wysokość pozostaje wtedy wysokością na ścianie, od lewej do prawej nadal biegnie wokół walca, a głębokość staje się grubością, więc przód wystaje ze ściany. Bez tego layerling traktuje bryłę jak płaską płytę, a jej wysokość staje się grubością.
+
 Kształt ma obiec dokładnie raz dookoła, jako pierścień albo opaska? Włącz {{ui:inspector.wrapFullCircle}}: layerling weźmie wtedy średnicę z długości kształtu, a oba końce połączą się w jeden zamknięty pierścień. Średnica wpisana ręcznie zostawiłaby tam szczelinę cienką jak włos.
 
 Dopóki karta jest otwarta, przezroczysty niebieski walec pokazuje średnicę i miejsce, w którym stanie kształt, za kształtem. Podąża za suwakiem i przełącznikami. To tylko pomoc dla oka i nigdy nie jest częścią modelu.
@@ -387,6 +389,14 @@ Przykład: 18 × 8 mm z 3 otworami obok siebie, obrzeżem 1 mm i słupkami 0,8 m
 Wiersz pod {{ui:cagedLadder.firstRung}} podaje prześwit, liczbę szczebli i obręczy oraz głębokość od ściany i ostrzega, gdy coś się nie mieści lub jest cieńsze niż 0,4 mm.
 
 Przykład: 45 mm wysokości, 4,8 mm szerokości, podłużnice i szczeble 0,65 mm, szczebel co 3 mm od 3 mm daje 14 szczebli i 3,5 mm prześwitu; kosz od 15 do 42 mm z obręczami co najwyżej co 9 mm ma obręcze na 15, 24, 33 i 42 mm.
+
+### Schody wejściowe
+
+{{ui:shape.entryStairs}} to krótkie schody ze spocznikiem przed podwyższonymi drzwiami budynku w skali, zbudowane z wymiarów w milimetrach. Znajdziesz je w {{ui:library.section.architecture}}. Stoją tyłem do ściany i tworzą jedną bryłę, osobną część do wydruku i przyklejenia przed drzwiami. {{ui:entryStairs.rise}} to wysokość spocznika, czyli progu drzwi: więcej {{ui:entryStairs.risers}} daje niższe stopnie i dłuższe schody, spocznik zostaje na miejscu.
+
+{{ui:entryStairs.style}} to pełny beton (zamknięte stopnie) lub otwarte drewno (deski między dwoma policzkami). {{ui:entryStairs.railing}} dodaje słupki i poręcz z lewej, z prawej lub z obu stron, patrząc w górę schodów, ze słupkiem przy każdym stopniu. Wiersz pod {{ui:entryStairs.landing}} podaje wysokość każdego stopnia, całkowitą szerokość i jak daleko schody wystają od ściany.
+
+Przykład (skala N): 3,6 mm do progu w 3 stopniach, 6,5 mm w świetle, stopnie 1,3 mm i spocznik 4 mm dają trzy stopnie po 1,2 mm i 6,6 mm od ściany; przy 4 stopniach spocznik zostaje na 3,6 mm.
 
 ## Obejma rurowa
 

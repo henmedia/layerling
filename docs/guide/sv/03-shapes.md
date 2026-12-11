@@ -197,6 +197,8 @@ Varje kropp går att svepa, en form från biblioteket också: säg ett rundat ta
 
 För en gravyr slår du på {{ui:inspector.wrapInward}}: tjockleken går då in i väggen. Gör formen till ett hål, centrera den och gruppera den med cylindern.
 
+Är formen en hög, upprätt kropp och inte en platt skiva? Slå på {{ui:inspector.wrapStanding}}: Då förblir höjden höjden på väggen, från vänster till höger går fortfarande runt cylindern, och djupet blir tjockleken, så framsidan sticker ut ur väggen. Utan den tar layerling kroppen som en platt skiva, och höjden blir tjockleken.
+
 Ska formen gå precis ett varv runt, som en ring eller ett band? Slå på {{ui:inspector.wrapFullCircle}}: då tar layerling diametern från formens längd, och båda ändarna blir en sluten ring. En diameter som skrivs in för hand skulle lämna en hårfin springa där.
 
 Så länge kortet är öppet visar en genomskinlig blå cylinder diametern och var formen kommer att stå, bakom formen. Den följer skjutreglaget och brytarna. Den är bara en hjälp för ögat och aldrig en del av modellen.
@@ -387,6 +389,14 @@ Exempel: 18 × 8 mm med 3 öppningar bredvid varandra, 1 mm kant och 0,8 mm spr�
 Raden under {{ui:cagedLadder.firstRung}} anger den fria bredden, antalet stegpinnar och bågar och djupet från väggen, och varnar när något inte får plats eller är tunnare än 0,4 mm.
 
 Exempel: 45 mm hög, 4,8 mm bred, vangar och stegpinnar 0,65 mm, en stegpinne var 3:e mm från 3 mm ger 14 stegpinnar och 3,5 mm fritt; ett ryggskydd från 15 till 42 mm med bågar högst 9 mm isär har bågar vid 15, 24, 33 och 42 mm.
+
+### En entrétrappa
+
+{{ui:shape.entryStairs}} är en kort trappa med vilplan framför en upphöjd dörr i en modellbyggnad, byggd utifrån sina mått i millimeter. Du hittar den under {{ui:library.section.architecture}}. Den står med väggen bakom sig och blir en enda sammanhängande kropp, en egen del att skriva ut och limma framför dörren. {{ui:entryStairs.rise}} är vilplanets höjd, dörrens tröskel: fler {{ui:entryStairs.risers}} gör varje steg lägre och trappan längre, vilplanet stannar där det är.
+
+{{ui:entryStairs.style}} är massiv betong (slutna steg) eller öppet trä (plankor mellan två vangstycken). {{ui:entryStairs.railing}} sätter stolpar och en ledstång till vänster, höger eller på båda sidor, sett när man går uppför, med en stolpe vid varje steg. Raden under {{ui:entryStairs.landing}} anger varje stegs höjd, bredden totalt och hur långt trappan når ut från väggen.
+
+Exempel (skala N): 3,6 mm till tröskeln i 3 sättsteg, 6,5 mm fri bredd, steg på 1,3 mm och ett vilplan på 4 mm ger tre sättsteg på 1,2 mm och 6,6 mm från väggen; med 4 sättsteg stannar vilplanet på 3,6 mm.
 
 ## Rörklämma
 

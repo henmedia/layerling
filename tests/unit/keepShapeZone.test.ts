@@ -184,6 +184,71 @@ describe("keep-shape zones when scaling by percent", () => {
     if (!refused.ok) expect(refused.reason).toBe("zoneGroup");
   });
 
+  it("judges a hole through one body against that body, not the taller one beside it (Antigravity round 1)", () => {
+    const low = plate({ height: 10 });
+    const tower = plate({ id: "tower", name: "Tower", x: 60, width: 20, depth: 20, size: 20, height: 50 });
+    // A cylinder running right through the low plate along y, reaching out above and below it, and past neither end of the tower's height.
+    const hole = zone({ elevation: -5, height: 20 });
+    const scene = [low, tower, hole];
+    const result = scaleShapesByPercent([low, tower], 200, "together", noLimit, scene);
+    if (!result.ok) throw new Error(result.reason);
+    const box = meshAabb(result.patches.find((entry) => entry.id === "plate")!.replace!);
+    expect(box.maxY - box.minY).toBeCloseTo(20, 6);
+  });
+
+  it("scales a group no zone reaches plainly, and moves a loose zone with the layout (Antigravity round 1)", () => {
+    const body = plate();
+    const group = { ...plate({ id: "grp", name: "Group", x: 100 }), groupedShapes: [plate({ id: "inner" })] } as WorkplaneShape;
+    const loose = zone({ id: "loose", x: -200 });
+    const scene = [body, group, loose, zone()];
+    const result = scaleShapesByPercent([body, group, loose], 200, "together", noLimit, scene);
+    if (!result.ok) throw new Error(result.reason);
+    expect(result.patches.some((entry) => entry.id === "grp" && !entry.replace)).toBe(true);
+    const moved = result.patches.find((entry) => entry.id === "loose")!;
+    expect(moved.patch.width).toBeUndefined();
+    expect(moved.patch.x).not.toBe(-200);
+  });
+
+  it("grows a group no zone reaches from the same point as the rest (Antigravity round 2)", () => {
+    const body = plate();
+    const group = { ...plate({ id: "grp", name: "Group", x: 40 }), groupedShapes: [plate({ id: "inner" })] } as WorkplaneShape;
+    const scene = [body, group, zone()];
+    const result = scaleShapesByPercent([body, group], 200, "together", noLimit, scene);
+    if (!result.ok) throw new Error(result.reason);
+    const shifted = result.patches.find((entry) => entry.id === "grp")!.patch;
+    // Both grow from x = 20, the middle of the pair: the group's middle goes from 40 to 60.
+    expect(shifted.x).toBeCloseTo(20 + (40 - 20) * 2, 6);
+  });
+
+  it("does not turn a body inside a zone down for being small beside an untouched group (Antigravity round 3)", () => {
+    const body = plate({ height: 40 });
+    const tiny = plate({ id: "tiny", name: "Tiny", x: 10, size: 0.05, width: 0.05, depth: 0.05, height: 0.05, elevation: 1.5 });
+    const group = { ...plate({ id: "grp", name: "Group", x: 100 }), groupedShapes: [plate({ id: "inner" })] } as WorkplaneShape;
+    const scene = [body, tiny, group, zone({ size: 4, width: 4, depth: 4, elevation: 1, height: 3 })];
+    const without = scaleShapesByPercent([body, tiny], 15, "together", noLimit, scene);
+    if (!without.ok) throw new Error(`without: ${without.reason} ${without.name}`);
+    const result = scaleShapesByPercent([body, tiny, group], 15, "together", noLimit, scene);
+    if (!result.ok) throw new Error(`${result.reason} ${result.name}`);
+  });
+
+  it("keeps a turned round body and an untouched group flush when scaled together (Antigravity round 4)", () => {
+    const cylinder = zone({ id: "cyl", name: "Cyl", kind: "cylinder", keepShapeZone: undefined, x: 0, elevation: 0, size: 20, width: 20, depth: 20, height: 20, rotation: 45 });
+    const hole = zone({ id: "hole", x: 0, size: 4, width: 4, depth: 4, elevation: 5, height: 5 });
+    const group = { ...plate({ id: "grp", name: "Group", x: 20, width: 20, depth: 20, size: 20, height: 20 }), groupedShapes: [plate({ id: "inner" })] } as WorkplaneShape;
+    const result = scaleShapesByPercent([cylinder, group], 200, "together", noLimit, [cylinder, group, hole]);
+    if (!result.ok) throw new Error(`${result.reason} ${result.name}`);
+    const mesh = meshAabb(result.patches.find((entry) => entry.id === "cyl")!.replace!);
+    const moved = result.patches.find((entry) => entry.id === "grp")!.patch;
+    expect((moved.x ?? 0) - (moved.width ?? 0) / 2).toBeCloseTo(mesh.maxX, 3);
+  });
+
+  it("leaves a single part of one size alone when no zone reaches it (Antigravity round 5)", () => {
+    const peg = { ...plate({ id: "peg", name: "Peg" }), kind: "skadis", skadisPart: "railPeg" } as unknown as WorkplaneShape;
+    const result = scaleShapesByPercent([peg], 200, "together", noLimit, [peg, zone({ x: 300 })]);
+    if (!result.ok) throw new Error(result.reason);
+    expect(result.patches).toHaveLength(0);
+  });
+
   it("only moves a reference image a zone reaches into", () => {
     const image = plate({ id: "image", name: "Photo", imagePlate: { src: "data:image/png;base64,", opacity: 0.5 } } as Partial<WorkplaneShape>);
     const scene = [plate(), image, zone()];
