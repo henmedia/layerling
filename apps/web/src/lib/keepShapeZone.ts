@@ -12,11 +12,11 @@
  * that axis: the feature runs through, so it follows the body there, and only its width is kept.
  */
 
-import { meshAabb, meshForShape } from "@/lib/editorMeshCore";
+import { MIN_SHAPE_DIMENSION, meshAabb, meshForShape } from "@/lib/editorMeshCore";
 import { splitShapeFromWorldPositions } from "@/lib/modelSplit";
 import { SCALE_PERCENT_MAX, SCALE_PERCENT_MIN, scaleShapesByPercent, type ScaleByPercentMode } from "@/lib/scaleByPercent";
 import { carryPreservedShapeMetadata } from "@/lib/shapeMetadataCarry";
-import { canonicalizeShape, cleanNearZero, hasFixedSize, isNonSolidShapeKind } from "@/lib/workplaneShapes";
+import { canonicalizeShape, cleanNearZero, hasFixedSize, isNonSolidShape } from "@/lib/workplaneShapes";
 import type { Cuboid } from "@/lib/editorMeshCore";
 import type { ShapeKind, WorkplaneShape } from "@/types/layerling";
 
@@ -123,8 +123,12 @@ function keptSlab(zoneMin: number, zoneMax: number, bodyMin: number, bodyMax: nu
   return [zoneMin, zoneMax];
 }
 
+/** Whether the two boxes overlap by more than a hair on every axis: a zone only resting on a face reaches into nothing. */
 function boxesTouch(a: Cuboid, b: Cuboid) {
-  return !(b.maxX < a.minX || b.minX > a.maxX || b.maxY < a.minY || b.minY > a.maxY || b.maxZ < a.minZ || b.minZ > a.maxZ);
+  const tolerance = 1e-4;
+  return b.maxX > a.minX + tolerance && b.minX < a.maxX - tolerance
+    && b.maxY > a.minY + tolerance && b.minY < a.maxY - tolerance
+    && b.maxZ > a.minZ + tolerance && b.minZ < a.maxZ - tolerance;
 }
 
 /** The marked zones that reach into the box, leaving out the bodies in `except` (the ones being scaled). */
@@ -230,9 +234,13 @@ export function keepSizeScalePositions(positions: readonly number[], scale: Keep
   return cut;
 }
 
-/** Whether this body can be scaled with zones: a solid or hole that has a mesh to cut. */
+/**
+ * Whether this body can be scaled with zones: a solid or hole that has a mesh to cut. A reference image, a sketch or a
+ * part of one size is only moved; a group is refused as a whole (scaleShapesByPercentKeepingZones), as its parts
+ * would be lost in the one mesh.
+ */
 export function canKeepSizeScale(shape: WorkplaneShape) {
-  return !isNonSolidShapeKind(shape.kind) && !hasFixedSize(shape) && !isKeepShapeZone(shape);
+  return !isNonSolidShape(shape) && !hasFixedSize(shape) && !isKeepShapeZone(shape);
 }
 
 /**
@@ -287,7 +295,7 @@ export function keepShapeZonesReaching(selected: readonly WorkplaneShape[], scen
  */
 export type KeepZonesScaleResult =
   | { ok: true; patches: Array<{ id: string; patch: Partial<WorkplaneShape>; replace?: WorkplaneShape }>; zones: number }
-  | { ok: false; reason: "percent" | "tooSmall" | "tooLarge" | "zoneTooLarge" | "zoneMesh"; name?: string };
+  | { ok: false; reason: "percent" | "tooSmall" | "tooLarge" | "zoneTooLarge" | "zoneMesh" | "zoneGroup"; name?: string };
 
 function boxOfCuboids(boxes: readonly Cuboid[]): Cuboid {
   return boxes.reduce((all, box) => ({
@@ -311,7 +319,8 @@ export function scaleShapesByPercentKeepingZones(
 ): KeepZonesScaleResult {
   if (!Number.isFinite(percent) || percent < SCALE_PERCENT_MIN || percent > SCALE_PERCENT_MAX) return { ok: false, reason: "percent" };
   const factor = percent / 100;
-  if (shapes.every(isKeepShapeZone) || !scene.some(isKeepShapeZone)) {
+  // 100 % changes nothing: no body is to become a mesh for it (the window does not offer it, the MCP tool may).
+  if (shapes.every(isKeepShapeZone) || !scene.some(isKeepShapeZone) || Math.abs(factor - 1) < 1e-12) {
     const plain = scaleShapesByPercent(shapes, percent, mode, maxSize);
     return plain.ok ? { ...plain, zones: 0 } : plain;
   }
@@ -321,9 +330,13 @@ export function scaleShapesByPercentKeepingZones(
   const handled = new Set<string>();
   const zonesUsed = new Set<string>();
   for (const group of mode === "each" ? bodies.map((shape) => [shape]) : [bodies]) {
+    // Only zones that reach into a body that is cut count: one in the gap between two bodies, or on a reference image
+    // only, changes nothing, as the window shows.
+    const zones = keepShapeZonesReaching(group, scene);
+    if (!zones.length) continue;
+    const grouped = group.find((shape) => shape.groupedShapes?.length && canKeepSizeScale(shape));
+    if (grouped) return { ok: false, reason: "zoneGroup", name: grouped.name };
     const box = boxOfCuboids(group.map(meshAabb));
-    const zones = keepShapeZonesIn(box, scene, bodyIds);
-    if (!zones.length || !group.some(canKeepSizeScale)) continue;
     const map = keepSizeScaleFor(box, [(box.minX + box.maxX) / 2, box.minY, (box.minZ + box.maxZ) / 2], factor, zones);
     if ("failed" in map) return { ok: false, reason: "zoneTooLarge", name: group.length === 1 ? group[0].name : undefined };
     for (const shape of group) {
@@ -332,8 +345,10 @@ export function scaleShapesByPercentKeepingZones(
         patches.push({ id: shape.id, patch: keepSizeMovedPatch(shape, map) });
         continue;
       }
-      const box = meshAabb(shape);
-      const sizes = [box.maxX - box.minX, box.maxY - box.minY, box.maxZ - box.minZ].map((size) => size * factor);
+      // The sizes the map gives the body, which differ from the plain scale's where its slabs keep their length.
+      const own = meshAabb(shape);
+      const sizes = [map.x.at(own.maxX) - map.x.at(own.minX), map.y.at(own.maxY) - map.y.at(own.minY), map.z.at(own.maxZ) - map.z.at(own.minZ)];
+      if (sizes.some((size) => size < MIN_SHAPE_DIMENSION)) return { ok: false, reason: "tooSmall", name: shape.name };
       if (sizes.some((size) => size > maxSize(shape) + 1e-9)) return { ok: false, reason: "tooLarge", name: shape.name };
       const scaled = keepSizeScaledShape(shape, map);
       if (!scaled) return { ok: false, reason: "zoneMesh", name: shape.name };

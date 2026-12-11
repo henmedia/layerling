@@ -5768,6 +5768,7 @@ export const MESSAGES_SL: Partial<Record<MessageKey, string>> = {
   "scalePercent.zones": "Sodelujoča zaščitna območja: {count}. Kar je v njih, ohrani velikost.",
   "scalePercent.errorZoneTooLarge": "Zaščitna območja zavzamejo preveč dela: preostanek ne more postati tako majhen. Izberite večji odstotek ali zmanjšajte območja.",
   "scalePercent.errorZoneMesh": "»{name}« ni bilo mogoče spremeniti velikosti okoli njegovih zaščitnih območij.",
+  "scalePercent.errorZoneGroup": "»{name}« je skupina: združite jo v eno telo ali jo razdružite, da jo spremenite okoli zaščitnih območij.",
   "status.scaledKeepingZones": "upoštevana zaščitna območja: {count}",
   "status.scaledByPercent": "Velikost spremenjena na {percent} %",
   "status.scaledByPercentSkipped": "Velikost spremenjena na {percent} %; zaklenjenih je {skipped}, ostali so, kot so bili",

@@ -2968,6 +2968,7 @@ export const MESSAGES_DA: Partial<Record<MessageKey, string>> = {
   "scalePercent.zones": "Beskyttede zoner med: {count}. Det, der ligger i dem, beholder sin størrelse.",
   "scalePercent.errorZoneTooLarge": "De beskyttede zoner fylder for meget af delen: resten kan ikke blive så lille. Vælg en større procent eller gør zonerne mindre.",
   "scalePercent.errorZoneMesh": "\"{name}\" kunne ikke skaleres omkring sine beskyttede zoner.",
+  "scalePercent.errorZoneGroup": "\"{name}\" er en gruppe: saml den til ét legeme eller opløs gruppen for at skalere den omkring beskyttede zoner.",
   "status.scaledKeepingZones": "beskyttede zoner bevaret: {count}",
   "status.scaledByPercent": "Skaleret til {percent} %",
   "status.scaledByPercentSkipped": "Skaleret til {percent} %; {skipped} låste forblev som de var",

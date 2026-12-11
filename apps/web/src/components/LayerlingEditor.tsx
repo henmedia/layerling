@@ -8583,7 +8583,7 @@ export function LayerlingEditor({
         ? t("scalePercent.errorPercent")
         : result.reason === "zoneTooLarge"
           ? t("scalePercent.errorZoneTooLarge")
-          : t(result.reason === "tooSmall" ? "scalePercent.errorTooSmall" : result.reason === "zoneMesh" ? "scalePercent.errorZoneMesh" : "scalePercent.errorTooLarge", { name: result.name ?? "" });
+          : t(result.reason === "tooSmall" ? "scalePercent.errorTooSmall" : result.reason === "zoneMesh" ? "scalePercent.errorZoneMesh" : result.reason === "zoneGroup" ? "scalePercent.errorZoneGroup" : "scalePercent.errorTooLarge", { name: result.name ?? "" });
       return { ok: false as const, message };
     }
     // Only parts of one size, each on its own: nothing to change, and no undo step for it.

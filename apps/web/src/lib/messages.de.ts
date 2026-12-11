@@ -2315,6 +2315,7 @@ export const MESSAGES_DE: Record<MessageKey, string> = {
   "scalePercent.zones": "Beteiligte Schutzkörper: {count}. Was in ihnen liegt, behält seine Größe.",
   "scalePercent.errorZoneTooLarge": "Die Schutzkörper nehmen zu viel vom Teil ein: Der Rest kann nicht so klein werden. Nimm einen größeren Prozentwert oder mach die Schutzkörper kleiner.",
   "scalePercent.errorZoneMesh": "„{name}“ ließ sich nicht um seine Schutzkörper herum skalieren.",
+  "scalePercent.errorZoneGroup": "„{name}“ ist eine Gruppe: Verbinde sie zu einem Körper oder löse sie auf, um sie um Schutzkörper herum zu skalieren.",
   "status.scaledKeepingZones": "Schutzkörper beachtet: {count}",
   "status.scaledByPercent": "Auf {percent} % skaliert",
   "status.scaledByPercentSkipped": "Auf {percent} % skaliert; {skipped} gesperrte blieben, wie sie waren",

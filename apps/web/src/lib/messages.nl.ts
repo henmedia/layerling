@@ -2315,6 +2315,7 @@ export const MESSAGES_NL: Record<MessageKey, string> = {
   "scalePercent.zones": "Beschermde zones die meedoen: {count}. Wat erin ligt, houdt zijn maat.",
   "scalePercent.errorZoneTooLarge": "De beschermde zones nemen te veel van het onderdeel in: de rest kan niet zo klein worden. Kies een groter percentage of maak de zones kleiner.",
   "scalePercent.errorZoneMesh": "\"{name}\" kon niet rond zijn beschermde zones worden geschaald.",
+  "scalePercent.errorZoneGroup": "\"{name}\" is een groep: voeg hem samen tot één lichaam of hef de groep op om hem rond beschermde zones te schalen.",
   "status.scaledKeepingZones": "beschermde zones behouden: {count}",
   "status.scaledByPercent": "Geschaald naar {percent} %",
   "status.scaledByPercentSkipped": "Geschaald naar {percent} %; {skipped} vergrendelde ongewijzigd gelaten",

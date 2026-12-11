@@ -2303,6 +2303,7 @@ export const MESSAGES_NB: Partial<Record<MessageKey, string>> = {
   "scalePercent.zones": "Beskyttede soner med: {count}. Det som ligger i dem, beholder størrelsen.",
   "scalePercent.errorZoneTooLarge": "De beskyttede sonene tar for mye av delen: resten kan ikke bli så liten. Velg en større prosent eller gjør sonene mindre.",
   "scalePercent.errorZoneMesh": "\"{name}\" kunne ikke skaleres rundt sine beskyttede soner.",
+  "scalePercent.errorZoneGroup": "\"{name}\" er en gruppe: slå den sammen til ett legeme eller løs opp gruppen for å skalere den rundt beskyttede soner.",
   "status.scaledKeepingZones": "beskyttede soner bevart: {count}",
   "status.scaledByPercent": "Skalert til {percent} %",
   "status.scaledByPercentSkipped": "Skalert til {percent} %; {skipped} låste ble stående urørt",

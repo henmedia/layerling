@@ -2300,6 +2300,7 @@ export const MESSAGES_TR: Partial<Record<MessageKey, string>> = {
   "scalePercent.zones": "Katılan korunan bölgeler: {count}. İçlerindeki kısım boyutunu korur.",
   "scalePercent.errorZoneTooLarge": "Korunan bölgeler parçanın çok büyük bir kısmını kaplıyor: geri kalanı bu kadar küçülemez. Daha büyük bir yüzde seçin veya bölgeleri küçültün.",
   "scalePercent.errorZoneMesh": "\"{name}\" korunan bölgelerinin çevresinde ölçeklenemedi.",
+  "scalePercent.errorZoneGroup": "\"{name}\" bir grup: korunan bölgelerin çevresinde ölçeklemek için tek bir cisme birleştirin veya grubu çözün.",
   "status.scaledKeepingZones": "korunan bölgeler korundu: {count}",
   "status.scaledByPercent": "%{percent} olarak ölçeklendi",
   "status.scaledByPercentSkipped": "%{percent} olarak ölçeklendi; kilitli {skipped} tanesi olduğu gibi bırakıldı",

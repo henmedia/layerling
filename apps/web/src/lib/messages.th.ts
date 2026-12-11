@@ -2300,6 +2300,7 @@ export const MESSAGES_TH: Partial<Record<MessageKey, string>> = {
   "scalePercent.zones": "โซนป้องกันที่เกี่ยวข้อง: {count} สิ่งที่อยู่ภายในจะคงขนาดเดิม",
   "scalePercent.errorZoneTooLarge": "โซนป้องกันกินพื้นที่ชิ้นงานมากเกินไป ส่วนที่เหลือเล็กลงขนาดนั้นไม่ได้ เลือกเปอร์เซ็นต์ที่มากขึ้นหรือทำให้โซนเล็กลง",
   "scalePercent.errorZoneMesh": "ไม่สามารถปรับขนาด \"{name}\" รอบโซนป้องกันได้",
+  "scalePercent.errorZoneGroup": "\"{name}\" เป็นกลุ่ม: รวมเป็นวัตถุเดียวหรือแยกกลุ่มก่อน เพื่อปรับขนาดรอบโซนป้องกัน",
   "status.scaledKeepingZones": "คงโซนป้องกันไว้: {count}",
   "status.scaledByPercent": "ปรับขนาดเป็น {percent} % แล้ว",
   "status.scaledByPercentSkipped": "ปรับขนาดเป็น {percent} % แล้ว ชิ้นที่ล็อกไว้ {skipped} ชิ้นคงเดิม",

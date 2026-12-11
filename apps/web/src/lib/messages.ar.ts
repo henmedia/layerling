@@ -2410,6 +2410,7 @@ export const MESSAGES_AR: Partial<Record<MessageKey, string>> = {
   "scalePercent.zones": "المناطق المحمية المشاركة: {count}. ما بداخلها يحتفظ بحجمه.",
   "scalePercent.errorZoneTooLarge": "تشغل المناطق المحمية جزءًا كبيرًا جدًا من القطعة: لا يمكن للباقي أن يصبح بهذا الصغر. اختر نسبة أكبر أو صغّر المناطق.",
   "scalePercent.errorZoneMesh": "تعذّر تحجيم \"{name}\" حول مناطقه المحمية.",
+  "scalePercent.errorZoneGroup": "\"{name}\" مجموعة: ادمجها في جسم واحد أو فك تجميعها لتحجيمها حول المناطق المحمية.",
   "status.scaledKeepingZones": "المناطق المحمية المحفوظة: {count}",
   "status.scaledByPercent": "تم التكبير/التصغير إلى {percent} %",
   "status.scaledByPercentSkipped": "تم التكبير/التصغير إلى {percent} %؛ وتُركت الأجزاء المقفلة ({skipped}) كما هي",

@@ -2319,6 +2319,7 @@ export const MESSAGES_HE: Partial<Record<MessageKey, string>> = {
   "scalePercent.zones": "אזורים מוגנים משתתפים: {count}. מה שבתוכם שומר על גודלו.",
   "scalePercent.errorZoneTooLarge": "האזורים המוגנים תופסים חלק גדול מדי מהחלק: השאר לא יכול להיות קטן כל כך. בחרו אחוז גדול יותר או הקטינו את האזורים.",
   "scalePercent.errorZoneMesh": "לא ניתן היה לשנות את גודל \"{name}\" סביב האזורים המוגנים שלו.",
+  "scalePercent.errorZoneGroup": "\"{name}\" היא קבוצה: אחדו אותה לגוף אחד או פרקו את הקבוצה כדי לשנות את גודלה סביב אזורים מוגנים.",
   "status.scaledKeepingZones": "אזורים מוגנים שנשמרו: {count}",
   "status.scaledByPercent": "קנה המידה שונה ל-{percent}%",
   "status.scaledByPercentSkipped": "קנה המידה שונה ל-{percent}%; {skipped} נעולים נשארו כמו שהם",

@@ -2289,6 +2289,7 @@ export const MESSAGES_PL: Partial<Record<MessageKey, string>> = {
   "scalePercent.zones": "Uwzględnione strefy ochronne: {count}. To, co w nich leży, zachowuje rozmiar.",
   "scalePercent.errorZoneTooLarge": "Strefy ochronne zajmują zbyt dużą część elementu: reszta nie może stać się tak mała. Wybierz większy procent lub zmniejsz strefy.",
   "scalePercent.errorZoneMesh": "Nie udało się przeskalować „{name}” wokół jego stref ochronnych.",
+  "scalePercent.errorZoneGroup": "„{name}” to grupa: połącz ją w jedną bryłę lub rozgrupuj, aby przeskalować ją wokół stref ochronnych.",
   "status.scaledKeepingZones": "zachowane strefy ochronne: {count}",
   "status.scaledByPercent": "Przeskalowano do {percent} %",
   "status.scaledByPercentSkipped": "Przeskalowano do {percent} %, zablokowane zostawiono bez zmian: {skipped}",

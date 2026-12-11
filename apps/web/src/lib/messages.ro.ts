@@ -2303,6 +2303,7 @@ export const MESSAGES_RO: Partial<Record<MessageKey, string>> = {
   "scalePercent.zones": "Zone protejate implicate: {count}. Ce se află în ele își păstrează mărimea.",
   "scalePercent.errorZoneTooLarge": "Zonele protejate ocupă prea mult din piesă: restul nu poate deveni atât de mic. Alege un procent mai mare sau micșorează zonele.",
   "scalePercent.errorZoneMesh": "„{name}” nu a putut fi scalat în jurul zonelor sale protejate.",
+  "scalePercent.errorZoneGroup": "„{name}” este un grup: unește-l într-un singur corp sau degrupează-l ca să-l scalezi în jurul zonelor protejate.",
   "status.scaledKeepingZones": "zone protejate păstrate: {count}",
   "status.scaledByPercent": "Scalat la {percent} %",
   "status.scaledByPercentSkipped": "Scalat la {percent} %; {skipped} blocate au rămas cum erau",

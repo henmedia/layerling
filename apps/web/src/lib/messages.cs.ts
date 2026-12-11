@@ -2510,6 +2510,7 @@ export const MESSAGES_CS: Record<MessageKey, string> = {
   "scalePercent.zones": "Zapojené ochranné zóny: {count}. Co v nich leží, si zachová velikost.",
   "scalePercent.errorZoneTooLarge": "Ochranné zóny zabírají příliš velkou část dílu: zbytek nemůže být tak malý. Zvolte větší procento nebo zóny zmenšete.",
   "scalePercent.errorZoneMesh": "„{name}“ se nepodařilo změnit velikost kolem jeho ochranných zón.",
+  "scalePercent.errorZoneGroup": "„{name}“ je skupina: spojte ji do jednoho tělesa nebo ji rozdělte, abyste ji mohli změnit kolem ochranných zón.",
   "status.scaledKeepingZones": "zachované ochranné zóny: {count}",
   "status.scaledByPercent": "Rozměry změněny na {percent} %",
   "status.scaledByPercentSkipped": "Rozměry změněny na {percent} %; zamčené díly ponechány (počet: {skipped})",

@@ -2306,6 +2306,7 @@ export const MESSAGES_HU: Partial<Record<MessageKey, string>> = {
   "scalePercent.zones": "Részt vevő védett zónák: {count}. Ami bennük van, megtartja a méretét.",
   "scalePercent.errorZoneTooLarge": "A védett zónák túl nagy részt foglalnak el az alkatrészből: a többi nem lehet ilyen kicsi. Válassz nagyobb százalékot, vagy kisebbítsd a zónákat.",
   "scalePercent.errorZoneMesh": "„{name}” nem méretezhető a védett zónái körül.",
+  "scalePercent.errorZoneGroup": "„{name}” egy csoport: egyesítsd egy testté, vagy bontsd fel, hogy a védett zónák körül méretezhesd.",
   "status.scaledKeepingZones": "megtartott védett zónák: {count}",
   "status.scaledByPercent": "Átméretezve: {percent}%",
   "status.scaledByPercentSkipped": "Átméretezve: {percent}%; {skipped} zárolt elem változatlan maradt",

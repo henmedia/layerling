@@ -2303,6 +2303,7 @@ export const MESSAGES_KO: Partial<Record<MessageKey, string>> = {
   "scalePercent.zones": "참여하는 보호 영역: {count}. 그 안에 있는 부분은 크기를 유지합니다.",
   "scalePercent.errorZoneTooLarge": "보호 영역이 부품의 너무 많은 부분을 차지해 나머지를 그만큼 작게 할 수 없습니다. 더 큰 퍼센트를 고르거나 영역을 줄이세요.",
   "scalePercent.errorZoneMesh": "보호 영역을 중심으로 \"{name}\"의 크기를 조절할 수 없습니다.",
+  "scalePercent.errorZoneGroup": "\"{name}\"은(는) 그룹입니다. 보호 영역을 중심으로 크기를 조절하려면 하나의 물체로 합치거나 그룹을 해제하세요.",
   "status.scaledKeepingZones": "유지된 보호 영역: {count}",
   "status.scaledByPercent": "크기를 {percent}%로 조절했습니다",
   "status.scaledByPercentSkipped": "크기를 {percent}%로 조절했습니다 (잠긴 {skipped}개는 그대로 유지됨)",

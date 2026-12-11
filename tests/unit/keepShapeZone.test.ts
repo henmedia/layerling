@@ -129,6 +129,61 @@ describe("keep-shape zones when scaling by percent", () => {
     if (!refused.ok) expect(refused.reason).toBe("zoneTooLarge");
   });
 
+  it("takes only zones that reach into a body, not one in the gap between two or resting on a face", () => {
+    const left = plate({ id: "left", name: "Left", x: -40 });
+    const right = plate({ id: "right", name: "Right", x: 40 });
+    const gap = zone({ x: 0 });
+    const scene = [left, right, gap];
+    const result = scaleShapesByPercent([left, right], 150, "together", noLimit, scene);
+    if (!result.ok) throw new Error(result.reason);
+    expect(result.zones).toBe(0);
+    expect(result.patches.every((entry) => !entry.replace)).toBe(true);
+    // On top of the plate, touching it only with its underside.
+    const resting = zone({ elevation: 4, height: 5 });
+    const onTop = scaleShapesByPercent([plate()], 150, "together", noLimit, [plate(), resting]);
+    if (!onTop.ok) throw new Error(onTop.reason);
+    expect(onTop.zones).toBe(0);
+  });
+
+  it("scales each body by its own map in the mode each", () => {
+    const left = plate({ id: "left", name: "Left", x: -40 });
+    const right = plate({ id: "right", name: "Right", x: 40 });
+    const scene = [left, right, zone({ x: -30 })];
+    const result = scaleShapesByPercent([left, right], 200, "each", noLimit, scene);
+    if (!result.ok) throw new Error(result.reason);
+    expect(result.zones).toBe(1);
+    expect(result.patches.find((entry) => entry.id === "left")!.replace?.kind).toBe("mesh");
+    // The right plate has no zone: it is scaled as a whole, as before.
+    const plain = result.patches.find((entry) => entry.id === "right")!;
+    expect(plain.replace).toBeUndefined();
+    expect(plain.patch.width).toBeCloseTo(80, 9);
+  });
+
+  it("changes nothing at 100 %, refuses a size below 0.01 mm and a group", () => {
+    const scene = [plate(), zone()];
+    const same = scaleShapesByPercent([scene[0]], 100, "together", noLimit, scene);
+    if (!same.ok) throw new Error(same.reason);
+    expect(same.zones).toBe(0);
+    expect(same.patches.every((entry) => !entry.replace)).toBe(true);
+    const thin = [plate({ width: 400, depth: 400, size: 400, height: 0.1 }), zone({ elevation: -3 })];
+    const tooSmall = scaleShapesByPercent([thin[0]], 5, "together", noLimit, thin);
+    expect(tooSmall.ok).toBe(false);
+    if (!tooSmall.ok) expect(tooSmall.reason).toBe("tooSmall");
+    const group = { ...plate(), kind: "box", groupedShapes: [plate({ id: "inner" })] } as WorkplaneShape;
+    const refused = scaleShapesByPercent([group], 150, "together", noLimit, [group, zone()]);
+    expect(refused.ok).toBe(false);
+    if (!refused.ok) expect(refused.reason).toBe("zoneGroup");
+  });
+
+  it("only moves a reference image a zone reaches into", () => {
+    const image = plate({ id: "image", name: "Photo", imagePlate: { src: "data:image/png;base64,", opacity: 0.5 } } as Partial<WorkplaneShape>);
+    const scene = [plate(), image, zone()];
+    const result = scaleShapesByPercent([scene[0], image], 200, "together", noLimit, scene);
+    if (!result.ok) throw new Error(result.reason);
+    expect(result.patches.find((entry) => entry.id === "image")!.replace).toBeUndefined();
+    expect(result.patches.find((entry) => entry.id === "plate")!.replace?.kind).toBe("mesh");
+  });
+
   it("offers the zone only on simple bodies", () => {
     expect(offersKeepShapeZone(zone())).toBe(true);
     expect(offersKeepShapeZone({ ...zone(), kind: "mesh", importedMesh: { positions: [], baseWidth: 1, baseDepth: 1, baseHeight: 1 } } as unknown as WorkplaneShape)).toBe(false);

@@ -2314,6 +2314,7 @@ export const MESSAGES_RU: Partial<Record<MessageKey, string>> = {
   "scalePercent.zones": "Участвуют защитные зоны: {count}. То, что в них, сохраняет размер.",
   "scalePercent.errorZoneTooLarge": "Защитные зоны занимают слишком большую часть детали: остальное не может стать таким маленьким. Выберите больший процент или уменьшите зоны.",
   "scalePercent.errorZoneMesh": "«{name}» не удалось масштабировать вокруг его защитных зон.",
+  "scalePercent.errorZoneGroup": "«{name}» — это группа: объедините её в одно тело или разгруппируйте, чтобы масштабировать вокруг защитных зон.",
   "status.scaledKeepingZones": "защитных зон учтено: {count}",
   "status.scaledByPercent": "Масштабировано до {percent} %",
   "status.scaledByPercentSkipped": "Масштабировано до {percent} %; заблокированных пропущено: {skipped}",

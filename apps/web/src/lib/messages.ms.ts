@@ -2300,6 +2300,7 @@ export const MESSAGES_MS: Partial<Record<MessageKey, string>> = {
   "scalePercent.zones": "Zon terlindung yang terlibat: {count}. Apa yang berada di dalamnya kekal saiznya.",
   "scalePercent.errorZoneTooLarge": "Zon terlindung mengambil terlalu banyak bahagian: selebihnya tidak boleh menjadi sekecil itu. Pilih peratus yang lebih besar atau kecilkan zon.",
   "scalePercent.errorZoneMesh": "\"{name}\" tidak dapat diskala di sekeliling zon terlindungnya.",
+  "scalePercent.errorZoneGroup": "\"{name}\" ialah kumpulan: gabungkan menjadi satu jasad atau leraikan kumpulan untuk menskalakannya di sekeliling zon terlindung.",
   "status.scaledKeepingZones": "zon terlindung dikekalkan: {count}",
   "status.scaledByPercent": "Skala kepada {percent}%",
   "status.scaledByPercentSkipped": "Skala kepada {percent}%; {skipped} objek terkunci dikekalkan",

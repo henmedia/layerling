@@ -2311,6 +2311,7 @@ export const MESSAGES_JA: Partial<Record<MessageKey, string>> = {
   "scalePercent.zones": "対象の保護ゾーン：{count}。その中にある部分は大きさを保ちます。",
   "scalePercent.errorZoneTooLarge": "保護ゾーンが部品の大部分を占めているため、残りをそこまで小さくできません。より大きいパーセントを選ぶか、ゾーンを小さくしてください。",
   "scalePercent.errorZoneMesh": "「{name}」を保護ゾーンの周りで拡大縮小できませんでした。",
+  "scalePercent.errorZoneGroup": "「{name}」はグループです。保護ゾーンの周りで拡大縮小するには、1つの形状に結合するかグループを解除してください。",
   "status.scaledKeepingZones": "保護ゾーンを維持：{count}",
   "status.scaledByPercent": "{percent} %に拡大縮小しました",
   "status.scaledByPercentSkipped": "{percent} %に拡大縮小しました。ロック中の{skipped}個はそのままです",

@@ -2387,6 +2387,7 @@ export const MESSAGES_SV: Partial<Record<MessageKey, string>> = {
   "scalePercent.zones": "Skyddade zoner som deltar: {count}. Det som ligger i dem behåller sin storlek.",
   "scalePercent.errorZoneTooLarge": "De skyddade zonerna tar upp för mycket av delen: resten kan inte bli så liten. Välj en större procentsats eller gör zonerna mindre.",
   "scalePercent.errorZoneMesh": "\"{name}\" kunde inte skalas runt sina skyddade zoner.",
+  "scalePercent.errorZoneGroup": "\"{name}\" är en grupp: slå ihop den till en kropp eller dela upp gruppen för att skala den runt skyddade zoner.",
   "status.scaledKeepingZones": "skyddade zoner bevarade: {count}",
   "status.scaledByPercent": "Skalad till {percent} %",
   "status.scaledByPercentSkipped": "Skalad till {percent} %; {skipped} låsta lämnades som de var",

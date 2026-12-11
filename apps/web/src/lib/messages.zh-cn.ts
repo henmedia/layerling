@@ -2271,6 +2271,7 @@ export const MESSAGES_ZH_CN: Partial<Record<MessageKey, string>> = {
   "scalePercent.zones": "参与的保护区域：{count}。其中的部分保持原尺寸。",
   "scalePercent.errorZoneTooLarge": "保护区域占零件的比例过大：其余部分无法变得这么小。请选择更大的百分比或缩小保护区域。",
   "scalePercent.errorZoneMesh": "无法围绕保护区域缩放“{name}”。",
+  "scalePercent.errorZoneGroup": "“{name}”是一个组：请将其合并为一个物体或取消编组，才能围绕保护区域缩放。",
   "status.scaledKeepingZones": "已保留保护区域：{count}",
   "status.scaledByPercent": "已缩放到 {percent} %",
   "status.scaledByPercentSkipped": "已缩放到 {percent} %；{skipped} 个锁定项保持不变",

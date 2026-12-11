@@ -2316,6 +2316,7 @@ export const MESSAGES_EN = {
   "scalePercent.zones": "Keep-shape zones taking part: {count}. What lies in them keeps its size.",
   "scalePercent.errorZoneTooLarge": "The keep-shape zones take up too much of the part: the rest cannot become that small. Pick a larger percentage or make the zones smaller.",
   "scalePercent.errorZoneMesh": "\"{name}\" could not be scaled around its keep-shape zones.",
+  "scalePercent.errorZoneGroup": "\"{name}\" is a group: join it into one body or ungroup it to scale it around keep-shape zones.",
   "status.scaledKeepingZones": "keep-shape zones kept: {count}",
   "status.scaledByPercent": "Scaled to {percent} %",
   "status.scaledByPercentSkipped": "Scaled to {percent} %; {skipped} locked left as they were",

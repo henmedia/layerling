@@ -2300,6 +2300,7 @@ export const MESSAGES_PT_PT: Partial<Record<MessageKey, string>> = {
   "scalePercent.zones": "Zonas protegidas envolvidas: {count}. O que está nelas mantém o tamanho.",
   "scalePercent.errorZoneTooLarge": "As zonas protegidas ocupam demasiado da peça: o resto não pode ficar tão pequeno. Escolha uma percentagem maior ou diminua as zonas.",
   "scalePercent.errorZoneMesh": "Não foi possível escalar \"{name}\" em torno das suas zonas protegidas.",
+  "scalePercent.errorZoneGroup": "\"{name}\" é um grupo: junte-o num só corpo ou desagrupe-o para o escalar em torno das zonas protegidas.",
   "status.scaledKeepingZones": "zonas protegidas mantidas: {count}",
   "status.scaledByPercent": "Redimensionado para {percent} %",
   "status.scaledByPercentSkipped": "Redimensionado para {percent} %; {skipped} elementos bloqueados mantidos sem alterações",

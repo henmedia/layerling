@@ -2303,6 +2303,7 @@ export const MESSAGES_FI: Partial<Record<MessageKey, string>> = {
   "scalePercent.zones": "Mukana olevat suojatut alueet: {count}. Niiden sisällä oleva säilyttää kokonsa.",
   "scalePercent.errorZoneTooLarge": "Suojatut alueet vievät liian suuren osan kappaleesta: loput ei voi pienentyä niin paljon. Valitse suurempi prosentti tai pienennä alueita.",
   "scalePercent.errorZoneMesh": "Kohdetta ”{name}” ei voitu skaalata suojattujen alueidensa ympäri.",
+  "scalePercent.errorZoneGroup": "”{name}” on ryhmä: yhdistä se yhdeksi kappaleeksi tai pura ryhmä, jotta voit skaalata sen suojattujen alueiden ympäri.",
   "status.scaledKeepingZones": "suojattuja alueita säilytetty: {count}",
   "status.scaledByPercent": "Skaalattu kokoon {percent} %",
   "status.scaledByPercentSkipped": "Skaalattu kokoon {percent} %; lukitut ({skipped} kpl) jätettiin ennalleen",
