@@ -41,6 +41,36 @@ describe("parseAnnouncements", () => {
   });
 });
 
+describe("announcement pictures", () => {
+  const withImage = (image: unknown) => parseAnnouncements({
+    announcements: [{ ...entry("pic", "2026-12-11T00:00:00+01:00", "2026-12-22T00:00:00+01:00"), image }],
+  })[0];
+
+  it("keeps a picture from the site's own announcement folder, with its link and size", () => {
+    const announcement = withImage({ src: "/assets/announcements/talk.webp", href: "https://www.youtube.com/watch?v=x", width: 960, height: 540, alt: { en: "Two people" } });
+    expect(announcement.image).toEqual({ src: "/assets/announcements/talk.webp", href: "https://www.youtube.com/watch?v=x", width: 960, height: 540, alt: { en: "Two people" } });
+  });
+
+  it("drops pictures from other places and links that are not web addresses", () => {
+    expect(withImage({ src: "https://tracker.example/pixel.png" }).image).toBeUndefined();
+    expect(withImage({ src: "/assets/announcements/../secret.png" }).image).toBeUndefined();
+    expect(withImage({ src: "/assets/other/talk.webp" }).image).toBeUndefined();
+    expect(withImage({ src: "/assets/announcements/talk.webp", href: "javascript:alert(1)" }).image).toEqual({ src: "/assets/announcements/talk.webp", width: 16, height: 9 });
+  });
+
+  it("leaves an announcement without a picture as it was", () => {
+    expect(withImage(undefined)).not.toHaveProperty("image");
+  });
+
+  it("names only pictures that exist in the built-in list", async () => {
+    const { existsSync } = await import("node:fs");
+    const { join } = await import("node:path");
+    for (const announcement of bundledAnnouncementList()) {
+      if (announcement.image) expect(existsSync(join(process.cwd(), "apps/web/public", announcement.image.src))).toBe(true);
+    }
+  });
+});
+
 describe("activeAnnouncements", () => {
   const list = parseAnnouncements({
     announcements: [

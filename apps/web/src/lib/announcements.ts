@@ -34,7 +34,41 @@ export type Announcement = {
   title: LocalizedAnnouncementText;
   /** Paragraphs split by a blank line, list points starting with "- ", links as [label](https://...) or [label](support). */
   text: LocalizedAnnouncementText;
+  /** A picture above the text, such as a video's preview image. */
+  image?: AnnouncementImage;
 };
+
+/**
+ * A picture of an announcement. It lives on the site itself under
+ * /assets/announcements/, so the start page loads nothing from other sites;
+ * a click on it opens `href` when one is given.
+ */
+export type AnnouncementImage = {
+  src: string;
+  /** Where a click on the picture leads, a web address. */
+  href?: string;
+  /** What the picture shows, for screen readers; without it the title. */
+  alt?: LocalizedAnnouncementText;
+  width: number;
+  height: number;
+};
+
+/** Only pictures of the site's own announcement folder are shown. */
+const ANNOUNCEMENT_IMAGE_PATH = /^\/assets\/announcements\/[\w.-]+\.(?:webp|png|jpe?g|svg)$/i;
+
+function imageOf(value: unknown): AnnouncementImage | undefined {
+  if (!value || typeof value !== "object") return undefined;
+  const record = value as Record<string, unknown>;
+  const src = typeof record.src === "string" ? record.src.trim() : "";
+  if (!ANNOUNCEMENT_IMAGE_PATH.test(src) || src.includes("..")) return undefined;
+  const width = typeof record.width === "number" && record.width > 0 ? record.width : 16;
+  const height = typeof record.height === "number" && record.height > 0 ? record.height : 9;
+  const image: AnnouncementImage = { src, width, height };
+  if (typeof record.href === "string" && /^https:\/\/[^\s]+$/i.test(record.href.trim())) image.href = record.href.trim();
+  const alt = localizedTextOf(record.alt);
+  if (alt) image.alt = alt;
+  return image;
+}
 
 export type AnnouncementInline =
   | { kind: "text"; text: string }
@@ -70,7 +104,8 @@ export function parseAnnouncements(data: unknown): Announcement[] {
     const start = Date.parse(from);
     const end = Date.parse(until);
     if (!Number.isFinite(start) || !Number.isFinite(end) || end <= start) continue;
-    announcements.push({ id, from, until, title, text });
+    const image = imageOf(record.image);
+    announcements.push(image ? { id, from, until, title, text, image } : { id, from, until, title, text });
   }
   return announcements;
 }

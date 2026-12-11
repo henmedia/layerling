@@ -3,7 +3,7 @@
 import { Megaphone, X } from "lucide-react";
 import { GuideHelpLink } from "@/components/GuideHelpLink";
 import { useEffect, useRef } from "react";
-import { announcementInlines, SUPPORT_LINK_TARGET, type Announcement } from "@/lib/announcements";
+import { announcementInlines, SUPPORT_LINK_TARGET, type Announcement, type AnnouncementImage } from "@/lib/announcements";
 import { localizedText, t } from "@/lib/i18n";
 import { supportLink, type SupportSettings } from "@/lib/supportLink";
 import { useLanguage } from "@/lib/useLanguage";
@@ -35,6 +35,18 @@ function Inlines({ text, supportHref }: { text: string; supportHref: string | nu
   );
 }
 
+/** The announcement's picture, a link when it has one. */
+function AnnouncementPicture({ image, alt }: { image: AnnouncementImage; alt: string }) {
+  // eslint-disable-next-line @next/next/no-img-element -- a small picture from the site's own folder, no optimising needed
+  const picture = <img className="announcement-image" src={image.src} alt={alt} width={image.width} height={image.height} decoding="async" />;
+  if (!image.href) return picture;
+  return (
+    <a className="announcement-image-link" href={image.href} target="_blank" rel="noreferrer">
+      {picture}
+    </a>
+  );
+}
+
 /**
  * An announcement from the author on the start page, whole and in the reader's
  * language: paragraphs, list points and links. A long one scrolls inside the
@@ -50,6 +62,7 @@ export function AnnouncementCard({ announcement, reveal = false, onClose }: { an
   const title = localizedText(announcement.title, language);
   const support = supportLink(SUPPORT_SETTINGS, language);
   const blocks = whatsNewBlocks(localizedText(announcement.text, language));
+  const image = announcement.image;
 
   return (
     <aside ref={cardRef} className="whats-new announcement" role="region" aria-label={title}>
@@ -64,6 +77,7 @@ export function AnnouncementCard({ announcement, reveal = false, onClose }: { an
         </button>
       </header>
       <div className="whats-new-body announcement-body">
+        {image ? <AnnouncementPicture image={image} alt={image.alt ? localizedText(image.alt, language) : title} /> : null}
         {blocks.map((block, index) => block.kind === "paragraph"
           ? <p key={index}><Inlines text={block.text} supportHref={support?.href ?? null} /></p>
           : (

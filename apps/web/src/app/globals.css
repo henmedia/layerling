@@ -2187,6 +2187,32 @@ html[data-theme="dark"] .whats-new-earlier:hover {
   line-height: 1.55;
 }
 
+/* A picture above the text, such as a video's preview: the card's width, at most 480 px, round corners. */
+.announcement-image-link {
+  display: block;
+  width: fit-content;
+  max-width: 100%;
+  border-radius: 10px;
+}
+
+.announcement-image-link:focus-visible {
+  outline: 2px solid #dd7906;
+  outline-offset: 3px;
+}
+
+.announcement-image {
+  display: block;
+  width: 480px;
+  max-width: 100%;
+  height: auto;
+  border-radius: 10px;
+  box-shadow: 0 2px 10px rgba(60, 40, 20, 0.18);
+}
+
+.announcement-image-link:hover .announcement-image {
+  box-shadow: 0 4px 16px rgba(60, 40, 20, 0.3);
+}
+
 .announcement-body ul {
   display: grid;
   gap: 6px;
@@ -20694,6 +20720,11 @@ html[data-theme="dark"] .announcement-body a:hover,
 html[data-theme="dark"] .guide-videos a:hover,
 html[data-theme="dark"] .interactive-help-more a:hover {
   color: #ffc784;
+}
+
+/* The picture of an announcement is a link too, but without the arrow after it. */
+.announcement-body a.announcement-image-link[target="_blank"]::after {
+  content: none;
 }
 
 /* The bar of build plates (Discussion #456): at the foot of the view, in the middle, like the camera column in look. */
