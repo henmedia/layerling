@@ -9885,7 +9885,7 @@ function NameTagCard({
   const shown = (value: number) => formatPropertyNumber(millimetersToDisplay(value, workspace), workspace.accuracy, 0.1);
   // The finished width, as for an icon tag (Discussion #2059): the letter size that gives it follows from the letters' width now.
   const finishedNow = nameTagFinishedWidth(source, layers);
-  const finishedAt = (letters: number) => nameTagFinishedWidth({ ...source, width: (source.width / textLetterSize(source)) * letters }, layers);
+  const finishedAt = (letters: number) => nameTagFinishedWidth({ ...source, ...textLetterSizePatch(source, letters) }, layers);
   const changeLayer = (index: number, changes: Partial<TextLayer>) => writeLayers(layers.map((entry, position) => (position === index ? { ...entry, ...changes } : entry)));
   const properties: ShapePropertyConfig[] = [
     { type: "text", id: "nameTagText", label: t("prop.text"), value: source.text ?? "TEXT", maxLength: MAX_TEXT_LENGTH, onChange: (text) => onLayerText({ text: limitedText(text) }) },

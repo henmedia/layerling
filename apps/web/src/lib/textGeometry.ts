@@ -970,7 +970,8 @@ export function textGlyphShapes(shape: WorkplaneShape): { glyphs: TextGlyphShape
       x: scale.x * point.x - (scale.x * (minX + maxX)) / 2 + middle.x,
       z: -scale.y * point.y + (scale.y * (minY + maxY)) / 2 + middle.z,
     });
-    if (logo?.draw !== "only") shapes.forEach((glyph) => glyphs.push({ glyph, map }));
+    // A logo part (draw "only") never draws letters, even where the text cannot carry the logo (upright, curved, stretched).
+    if (logo?.draw !== "only" && shape.textLogo?.draw !== "only") shapes.forEach((glyph) => glyphs.push({ glyph, map }));
     if (logo && logo.draw !== "without") {
       const at = { x: offset.x + split.logoMiddle.x, z: offset.z + split.logoMiddle.z };
       const place = (point: THREE.Vector2) => ({ x: point.x + at.x, z: point.y + at.z });

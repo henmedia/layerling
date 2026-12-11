@@ -6,7 +6,8 @@ import { normalizeTextEdge, topTextEdge } from "@/lib/textEdge";
 import { textBackFit, textOutlineClearance, textOutlineReach } from "@/lib/textFill";
 import { DEFAULT_KEYRING_DIAMETER, freeKeyringAt, KEYRING_HOLE_EDGE_DISTANCE, keyringAlongLimit, keyringEarRadius, MAX_KEYRING_DIAMETER, MIN_KEYRING_DIAMETER, TEXT_KEYRING_SIDES, textFillExtent, textKeyringOf, textKeyringReaches, textLetterBox, textLetterOffset } from "@/lib/textGeometry";
 import { normalizeTagBack, tagBackDepthFor, withBackFit } from "@/lib/tagBack";
-import { DEFAULT_TEXT_LOGO_COLOR } from "@/lib/textLogo";
+import { DEFAULT_TEXT_LOGO_COLOR, textLogoOf } from "@/lib/textLogo";
+import { localIdBase } from "@/lib/localIds";
 import type { FlushLayer, FreeKeyring, SketchStroke, SketchStrokeJoin, TagBack, TextEdge, TextKeyring, TextKeyringSide, WorkplaneShape } from "@/types/layerling";
 
 /**
@@ -367,8 +368,9 @@ export function textLayerShapes(source: WorkplaneShape, layers: readonly TextLay
     below += layer.height;
     return shape;
   });
-  const topDown = withTagLogo(shapes.reverse());
-  return backText ? withTagBack(topDown, backText, flushes[layers.length - 1]?.depth ?? 0, up, ids[layers.length]) : topDown;
+  const topDown = shapes.reverse();
+  // The back text goes on the bottom layer first, then the logo's part is added beside the letters.
+  return withTagLogo(backText ? withTagBack(topDown, backText, flushes[layers.length - 1]?.depth ?? 0, up, ids[layers.length]) : topDown);
 }
 
 /**
@@ -378,12 +380,14 @@ export function textLayerShapes(source: WorkplaneShape, layers: readonly TextLay
  */
 function withTagLogo(topDown: WorkplaneShape[]): WorkplaneShape[] {
   const top = topDown[0];
-  const logo = top?.textLogo;
+  // Only a logo the text can carry (straight text) gets a part: upright, curved or stretched text leaves it out.
+  const logo = top ? textLogoOf(top) : undefined;
   if (!top || !logo) return topDown;
-  const { textEdge: _edge, ...plain } = top;
+  // The back text belongs to the bottom layer, which is the letters' own when there is only one.
+  const { textEdge: _edge, textBack: _back, ...plain } = top;
   const part: WorkplaneShape = {
     ...plain,
-    id: `${top.id}-logo`,
+    id: `${localIdBase(top.id)}-logo`,
     name: `${top.name.replace(/\s\d+$/, "")} logo`,
     color: logo.color ?? DEFAULT_TEXT_LOGO_COLOR,
     textLogo: { ...logo, draw: "only" },

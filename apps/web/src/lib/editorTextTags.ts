@@ -298,6 +298,8 @@ export async function layeredIconShape(area: SketchProfile, layers: readonly Tex
 export function recoloredTagLayers(tag: WorkplaneShape, ids: readonly string[], layers: readonly TextLayer[]): WorkplaneShape {
   const colorOf = new Map(ids.map((id, index) => [localIdBase(id), layers[index]?.color]));
   const paint = (part: WorkplaneShape): WorkplaneShape => {
+    // The logo's part has the logo's colour, not a layer's.
+    if (part.textLogo?.draw === "only") return part;
     const color = colorOf.get(localIdBase(part.id));
     if (!color || color === part.color) return part;
     if (isSurfacePatternBundle(part)) {

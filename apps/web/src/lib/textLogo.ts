@@ -217,8 +217,10 @@ export function normalizeTextLogo(value: unknown): TextLogo | undefined {
   if (!value || typeof value !== "object" || Array.isArray(value)) return undefined;
   const raw = value as Record<string, unknown>;
   if (!Array.isArray(raw.rings)) return undefined;
+  // A ring needs three points to be an outline; shorter ones would only skew the logo's box.
   const rings = raw.rings.filter((ring): ring is unknown[] => Array.isArray(ring)).map((ring) => ring
-    .filter((point): point is [number, number] => Array.isArray(point) && point.length === 2 && point.every((n) => typeof n === "number" && Number.isFinite(n))));
+    .filter((point): point is [number, number] => Array.isArray(point) && point.length === 2 && point.every((n) => typeof n === "number" && Number.isFinite(n))))
+    .filter((ring) => ring.length >= 3);
   const size = typeof raw.size === "number" && Number.isFinite(raw.size) ? Math.min(MAX_TEXT_LOGO_SIZE, Math.max(MIN_TEXT_LOGO_SIZE, raw.size)) : DEFAULT_TEXT_LOGO_SIZE;
   const place = TEXT_LOGO_PLACES.includes(raw.place as TextLogoPlace) ? (raw.place as TextLogoPlace) : "left";
   const draw = raw.draw === "without" || raw.draw === "only" ? raw.draw : "with";

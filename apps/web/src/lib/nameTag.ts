@@ -220,9 +220,10 @@ export function nameTagLetterSizeFor(source: WorkplaneShape, layers: readonly { 
   const now = nameTagFinishedWidth(source, layers);
   // A logo beside the letters (Discussion #2604) keeps its own width: only the letters' part grows with the letter size.
   const logo = textLogoOf(source);
-  const letters = lettersPart(source).width;
   const beside = logo && logo.place !== "top" ? textLogoBox(logo).width + TEXT_LOGO_GAP : 0;
-  const perSize = letters / textLetterSize(source);
+  // The letters' own width per mm of letter size: with a logo the box is wider than the letters (or, on top, as wide as the logo).
+  const measures = layoutMeasures(source);
+  const perSize = logo && measures.cap > 0 ? measures.width / measures.cap : source.width / textLetterSize(source);
   if (now === null || !(perSize > 0) || !Number.isFinite(perSize)) return null;
   return Math.min(max, Math.max(min, (finished - (now - source.width) - beside) / perSize));
 }

@@ -11,7 +11,7 @@ import { boxWithLogo, normalizedLogoRings, textLogoBridge, normalizeTextLogo, TE
 import { exportLylProject, importLylProject } from "@/lib/lylProject";
 import { editorHistoryEntry } from "@/lib/editorHistory";
 import { DEFAULT_SNAP_GRID, DEFAULT_WORKPLANE_WORKSPACE } from "@/lib/workplaneSettings";
-import { nameTagsFor } from "@/lib/editorTextTags";
+import { nameTagsFor, recoloredTagLayers } from "@/lib/editorTextTags";
 import type { TextLogo, WorkplaneShape } from "@/types/layerling";
 
 // A logo on a name tag's front (Discussion #2604): beside or above the letters, every layer under the letters round both.
@@ -222,5 +222,43 @@ describe("a name tag with a logo", () => {
     expect(under.max[0]).toBeGreaterThan(alone.max[0] + TEXT_LOGO_GAP);
     // A layer that reaches no further than the letters gets no bridge: it would stand out on its own.
     expect(logoPiece(pieces("with", 0)).max[0]).toBeCloseTo(logoPiece(pieces("only", 0)).max[0], 3);
+  });
+});
+
+describe("review round 1 of #2621", () => {
+  it("leaves the logo's part out of upright, curved and stretched text, and never draws letters twice", () => {
+    for (const change of [{ textVertical: true }, { textCurved: true }, { textStretch: true }] as Partial<WorkplaneShape>[]) {
+      const parts = textLayerShapes({ ...tag(), ...change } as WorkplaneShape, NAME_TAG_LAYERS);
+      expect(parts.filter((part) => part.textLogo?.draw === "only")).toHaveLength(0);
+    }
+  });
+
+  it("keeps the logo's own colour when a layer is recoloured, also after a rebuild inside a group", () => {
+    const parts = textLayerShapes(tag(), NAME_TAG_LAYERS).map((part) => ({ ...part, id: `${part.id}-group-child-abc` }));
+    const logoPart = parts.find((part) => part.textLogo?.draw === "only")!;
+    const grouped = { id: "g", name: "g", kind: "group", groupedShapes: parts } as unknown as WorkplaneShape;
+    const stack = textLayersOf(parts)!;
+    const recoloured = recoloredTagLayers(grouped, stack.ids, stack.layers.map((layer, index) => (index === 0 ? { ...layer, color: "#ff0000" } : layer)));
+    expect(recoloured.groupedShapes!.find((part) => part.textLogo?.draw === "only")!.color).toBe(logoPart.color);
+  });
+
+  it("drops rings of fewer than three points and reads a file's logo back in its normal form", () => {
+    const read = normalizeTextLogo({ rings: [[[999, 999]], ...RING], size: 20 })!;
+    expect(read.rings).toHaveLength(2);
+    expect(textLogoBox(read).width).toBeCloseTo(20, 3);
+  });
+
+  it("keeps the back text on the only layer of a one-layer tag with a logo", () => {
+    const parts = textLayerShapes(tag(), [NAME_TAG_LAYERS[0]], [], null, null, { text: "Back", size: 4, depth: 0.4 });
+    expect(parts.find((part) => part.textLogo?.draw === "with" || part.textLogo?.draw === "without")!.textBack).toBeDefined();
+    expect(parts.find((part) => part.textLogo?.draw === "only")!.textBack).toBeUndefined();
+  });
+
+  it("gives the letter size for a finished width also with a logo on top wider than the letters", () => {
+    const source = tag({ place: "top", size: 40 }, 9);
+    const target = nameTagFinishedWidth(source, NAME_TAG_LAYERS)! + 10;
+    const size = nameTagLetterSizeFor(source, NAME_TAG_LAYERS, target)!;
+    const after = { ...source, ...textLetterSizePatch(source, size) } as WorkplaneShape;
+    expect(nameTagFinishedWidth(after, NAME_TAG_LAYERS)!).toBeCloseTo(target, 0);
   });
 });
