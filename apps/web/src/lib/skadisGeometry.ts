@@ -1759,8 +1759,9 @@ function skadisPartSolid(runtime: ManifoldToplevel, options: SkadisGeometryOptio
     const sink = (SKADIS_SCREW_HEAD - SKADIS_SCREW_HOLE) / 2;
     const back = front - board - spacer;
     const inside = (point: { x: number; y: number }, piece: { x0: number; x1: number; y0: number; y1: number }, grow = 0) => point.x >= piece.x0 - grow && point.x <= piece.x1 + grow && point.y >= piece.y0 - grow && point.y <= piece.y1 + grow;
-    const lastX = split.cutsX.length > 0 ? width / 2 : Infinity;
-    const lastY = split.cutsY.length > 0 ? height : Infinity;
+    // The board's own far edges, also when it is cut along one direction only (else that far edge lost the play, Antigravity round 1).
+    const lastX = width / 2;
+    const lastY = height;
     const bodies = split.pieces.map((piece) => {
       let section = outline;
       if (split.pieces.length > 1) {

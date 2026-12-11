@@ -106,6 +106,17 @@ describe("Nordic Board with open edges (Discussion #1427)", () => {
     }
   });
 
+  it("keeps the full size of a board split along one direction only (Antigravity round 1)", () => {
+    const depth = DEFAULT_SKADIS_BOARD + DEFAULT_SKADIS_SPACER;
+    for (const [width, height, open] of [[480, 160, "left,right"], [160, 480, "top,bottom"], [300, 160, "right,top"]] as const) {
+      const geometry = createSkadisGeometry({ width, height, depth, skadisPart: "board", skadisClearance: DEFAULT_SKADIS_CLEARANCE, skadisCornerRadius: 10, skadisOpenEdges: open, skadisSplitBed: 256 });
+      geometry.computeBoundingBox();
+      const box = geometry.boundingBox!;
+      expect(box.max.x - box.min.x).toBeCloseTo(width, 3);
+      expect(box.max.y - box.min.y).toBeCloseTo(height, 3);
+    }
+  });
+
   it("builds a closed body exactly as large as the board, its corners square at the open edges", () => {
     const depth = DEFAULT_SKADIS_BOARD + DEFAULT_SKADIS_SPACER;
     const geometry = createSkadisGeometry({ width: 160, height: 120, depth, skadisPart: "board", skadisClearance: DEFAULT_SKADIS_CLEARANCE, skadisCornerRadius: 10, skadisOpenEdges: "left,bottom" });

@@ -19373,6 +19373,8 @@ export function LayerlingEditor({
           const value = settings[key];
           if (value !== undefined) Object.assign(patch, { [key]: value });
         });
+        // Open edges: "" (or only unknown names) leaves the settings without them, which is left out above, so closed all round is set here.
+        if (target.kind === "skadis" && typeof params.skadisOpenEdges === "string" && settings.skadisOpenEdges === undefined) patch.skadisOpenEdges = undefined;
         // A VESA plate's other pattern keeps the margin round the holes unless a size is asked for, as in the inspector.
         if (target.kind === "vesaPlate" && params.vesaSpacing !== undefined) {
           const spacing = requestedVesaSpacing(params.vesaSpacing)!;
