@@ -35,6 +35,23 @@
   },
   {
     "topic": {
+      "en": "Shapes and tools",
+      "de": "Formen und Werkzeuge"
+    },
+    "title": {
+      "en": "A logo on the name tag",
+      "de": "Ein Logo auf dem Namensschild"
+    },
+    "body": {
+      "en": "The Name tag card has a new, closed section Logo. Add an SVG, PNG or JPG file and the logo stands beside or above the letters, in one colour, as high as the letters, with its own row in the layers table. The layers below go round letters and logo together, and a bridge keeps them in one piece even with a round logo and a narrow rim.\n\nIt works with flat inlay, finished width, the key ring hole, back text and a name list: the same logo on every tag.",
+      "de": "Die Karte Namensschild hat einen neuen, eingeklappten Abschnitt Logo. Füge eine SVG-, PNG- oder JPG-Datei hinzu, und das Logo steht neben oder über den Buchstaben, einfarbig und so hoch wie sie, mit einer eigenen Zeile in der Ebenentabelle. Die Ebenen darunter gehen um Buchstaben und Logo zusammen herum, und eine Brücke hält sie auch bei einem runden Logo und schmalem Rand in einem Stück.\n\nEs geht mit Flat inlay, fertiger Breite, Schlüsselringloch, Rückentext und Namensliste: dasselbe Logo auf jedem Schild."
+    },
+    "guide": {
+      "section": "shapeSettings"
+    }
+  },
+  {
+    "topic": {
       "en": "Editing",
       "de": "Bearbeiten"
     },
