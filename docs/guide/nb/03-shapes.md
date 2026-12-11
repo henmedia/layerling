@@ -388,6 +388,14 @@ Linjen under {{ui:cagedLadder.firstRung}} gir den frie bredden, antall trinn og 
 
 Eksempel: 45 mm høy, 4,8 mm bred, vanger og trinn 0,65 mm, et trinn hver 3. mm fra 3 mm gir 14 trinn og 3,5 mm fritt; en ryggbeskyttelse fra 15 til 42 mm med bøyler høyst 9 mm fra hverandre har bøyler ved 15, 24, 33 og 42 mm.
 
+### En inngangstrapp
+
+{{ui:shape.entryStairs}} er en kort trapp med repos foran en hevet dør i en modellbygning, bygd ut fra målene i millimeter. Du finner den under {{ui:library.section.architecture}}. Den står med veggen bak seg og blir ett sammenhengende legeme, en egen del å printe og lime foran døren. {{ui:entryStairs.rise}} er reposets høyde, terskelen: flere {{ui:entryStairs.risers}} gjør hvert trinn lavere og trappen lengre, reposet blir der det er.
+
+{{ui:entryStairs.style}} er massiv betong (lukkede trinn) eller åpent tre (planker mellom to vanger). {{ui:entryStairs.railing}} setter stolper og en håndlist på venstre, høyre eller begge sider, sett når man går opp, med en stolpe ved hvert trinn. Linjen under {{ui:entryStairs.landing}} gir høyden på hvert opptrinn, bredden totalt og hvor langt trappen stikker ut fra veggen.
+
+Eksempel (skala N): 3,6 mm til terskelen i 3 opptrinn, 6,5 mm fri bredde, inntrinn på 1,3 mm og et repos på 4 mm gir tre opptrinn på 1,2 mm og 6,6 mm fra veggen; med 4 opptrinn blir reposet på 3,6 mm.
+
 ## Rørklemme
 
 {{ui:shape.pipeClamp}} omslutter et rør eller en stang og strammes med skrue og mutter. Du finner den under {{ui:library.section.connections}}. Den ligger flatt slik den printes, med røret loddrett og skruen vannrett.

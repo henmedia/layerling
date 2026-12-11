@@ -388,6 +388,14 @@ A linha por baixo de {{ui:cagedLadder.firstRung}} indica a largura livre, o núm
 
 Exemplo: 45 mm de altura, 4,8 mm de largura, banzos e degraus de 0,65 mm, um degrau a cada 3 mm a partir de 3 mm dá 14 degraus e 3,5 mm livres; um guarda-costas de 15 a 42 mm com arcos no máximo a 9 mm tem arcos a 15, 24, 33 e 42 mm.
 
+### Uma escada de entrada
+
+{{ui:shape.entryStairs}} é uma escada curta com patamar diante de uma porta elevada de um edifício em miniatura, construída a partir das suas medidas em milímetros. Encontra-a em {{ui:library.section.architecture}}. Fica com a parede atrás e sai como um só corpo, uma peça à parte para imprimir e colar à frente da porta. {{ui:entryStairs.rise}} é a altura do patamar, a soleira da porta: mais {{ui:entryStairs.risers}} tornam cada degrau mais baixo e a escada mais longa, o patamar fica onde está.
+
+{{ui:entryStairs.style}} é betão maciço (degraus fechados) ou madeira vazada (tábuas entre duas pernas). {{ui:entryStairs.railing}} coloca prumos e um corrimão à esquerda, à direita ou dos dois lados, vistos a subir, com um prumo em cada degrau. A linha por baixo de {{ui:entryStairs.landing}} indica a altura de cada espelho, a largura total e quanto a escada avança da parede.
+
+Exemplo (escala N): 3,6 mm até à soleira em 3 espelhos, 6,5 mm livres, cobertores de 1,3 mm e um patamar de 4 mm dão três espelhos de 1,2 mm e 6,6 mm a partir da parede; com 4 espelhos o patamar continua a 3,6 mm.
+
 ## Abraçadeira de tubo
 
 {{ui:shape.pipeClamp}} envolve um tubo ou vareta e aperta com parafuso e porca. Encontra-se em {{ui:library.section.connections}}. Fica deitada tal como imprime, com o eixo do tubo vertical e o parafuso horizontal.

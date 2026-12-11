@@ -388,6 +388,14 @@ Raden under {{ui:cagedLadder.firstRung}} anger den fria bredden, antalet stegpin
 
 Exempel: 45 mm hög, 4,8 mm bred, vangar och stegpinnar 0,65 mm, en stegpinne var 3:e mm från 3 mm ger 14 stegpinnar och 3,5 mm fritt; ett ryggskydd från 15 till 42 mm med bågar högst 9 mm isär har bågar vid 15, 24, 33 och 42 mm.
 
+### En entrétrappa
+
+{{ui:shape.entryStairs}} är en kort trappa med vilplan framför en upphöjd dörr i en modellbyggnad, byggd utifrån sina mått i millimeter. Du hittar den under {{ui:library.section.architecture}}. Den står med väggen bakom sig och blir en enda sammanhängande kropp, en egen del att skriva ut och limma framför dörren. {{ui:entryStairs.rise}} är vilplanets höjd, dörrens tröskel: fler {{ui:entryStairs.risers}} gör varje steg lägre och trappan längre, vilplanet stannar där det är.
+
+{{ui:entryStairs.style}} är massiv betong (slutna steg) eller öppet trä (plankor mellan två vangstycken). {{ui:entryStairs.railing}} sätter stolpar och en ledstång till vänster, höger eller på båda sidor, sett när man går uppför, med en stolpe vid varje steg. Raden under {{ui:entryStairs.landing}} anger varje stegs höjd, bredden totalt och hur långt trappan når ut från väggen.
+
+Exempel (skala N): 3,6 mm till tröskeln i 3 sättsteg, 6,5 mm fri bredd, steg på 1,3 mm och ett vilplan på 4 mm ger tre sättsteg på 1,2 mm och 6,6 mm från väggen; med 4 sättsteg stannar vilplanet på 3,6 mm.
+
 ## Rörklämma
 
 {{ui:shape.pipeClamp}} omsluter ett rör eller en stång och dras åt med skruv och mutter. Du hittar den under {{ui:library.section.connections}}. Den ligger platt som den skrivs ut, med röret lodrätt och skruven vågrätt.

@@ -1,0 +1,217 @@
+import * as THREE from "three";
+import type { ManifoldToplevel } from "manifold-3d";
+import { toCreasedNormals } from "@/lib/creasedNormals";
+import { loadedManifoldRuntime, requestManifoldRuntime } from "@/lib/manifoldHandle";
+import { entryStairsLayout, entryStairsNaturalSize, type EntryStairsFields, type EntryStairsLayout } from "@/lib/entryStairs";
+
+/**
+ * The entry stairs' body (Discussion #2602). Every step, plank, stringer, post and handrail is a closed prism; the
+ * pieces overlap where they meet, and once the kernel (Manifold) has loaded they are joined into one closed body, as a
+ * printer and the editor's other tools want it. Before that, and where the kernel cannot be fetched (a unit test), the
+ * pieces are drawn as they are.
+ */
+
+/** A side view: points with z (away from the wall) and y (up). */
+type Profile = { z: number; y: number }[];
+/** A closed piece: its corners and its triangles (three corner numbers each), facing out. */
+type Piece = { points: number[]; triangles: number[] };
+
+const finite = (value: unknown): value is number => typeof value === "number" && Number.isFinite(value);
+
+/**
+ * A side view made a prism across from x0 to x1, its faces turned outwards. The outline is laid out in a frame turned
+ * so that x becomes the prism's height (a rotation, so the faces keep facing out): the frame's (a, b, c) is (z, x, y).
+ */
+function extrude(profile: Profile, x0: number, x1: number): Piece {
+  let plan = profile.map(({ z, y }) => ({ a: z, c: y }));
+  let twice = 0;
+  for (let i = 0; i < plan.length; i += 1) {
+    const p = plan[i];
+    const q = plan[(i + 1) % plan.length];
+    twice += p.a * q.c - q.a * p.c;
+  }
+  if (twice < 0) plan = [...plan].reverse();
+  const n = plan.length;
+  const points: number[] = [];
+  // The frame's (a, b, c) is the design's (z, x, y): each corner is written as (x, y, z) = (b, c, a).
+  plan.forEach(({ a, c }) => points.push(x0, c, a));
+  plan.forEach(({ a, c }) => points.push(x1, c, a));
+  const triangles: number[] = [];
+  const caps = THREE.ShapeUtils.triangulateShape(plan.map(({ a, c }) => new THREE.Vector2(a, c)), []);
+  for (const [i, j, k] of caps) {
+    // A triangle turning the outline's way (a towards c) faces towards -b, the bottom; the top is turned over.
+    const pa = plan[i];
+    const pb = plan[j];
+    const pc = plan[k];
+    const turn = (pb.a - pa.a) * (pc.c - pa.c) - (pb.c - pa.c) * (pc.a - pa.a);
+    const [p, q, r] = turn > 0 ? [i, j, k] : [i, k, j];
+    triangles.push(p, q, r, n + p, n + r, n + q);
+  }
+  for (let i = 0; i < n; i += 1) {
+    const j = (i + 1) % n;
+    triangles.push(i, n + i, n + j, i, n + j, j);
+  }
+  return { points, triangles };
+}
+
+function box(x0: number, x1: number, y0: number, y1: number, z0: number, z1: number): Piece {
+  return extrude([{ z: z0, y: y0 }, { z: z1, y: y0 }, { z: z1, y: y1 }, { z: z0, y: y1 }], x0, x1);
+}
+
+/** A square bar from the middle of a to the middle of b in the side view, `side` thick. */
+function beam(a: { z: number; y: number }, b: { z: number; y: number }, side: number, x0: number, x1: number): Piece {
+  const length = Math.hypot(b.z - a.z, b.y - a.y) || 1;
+  const dz = (b.z - a.z) / length;
+  const dy = (b.y - a.y) / length;
+  const nz = -dy * (side / 2);
+  const ny = dz * (side / 2);
+  const from = a;
+  const to = b;
+  return extrude(
+    [
+      { z: from.z + nz, y: from.y + ny },
+      { z: to.z + nz, y: to.y + ny },
+      { z: to.z - nz, y: to.y - ny },
+      { z: from.z - nz, y: from.y - ny },
+    ],
+    x0,
+    x1,
+  );
+}
+
+/** The stairs' pieces in their own frame: the wall at z = 0, the foot at y = 0, the clear width's middle at x = 0. */
+function stairsPieces(layout: EntryStairsLayout): Piece[] {
+  const s = layout.settings;
+  const pieces: Piece[] = [];
+  const rise = s.stairsRise;
+  const landing = s.stairsLanding;
+  if (s.stairsStyle === "wood") {
+    const plank = Math.min(s.stairsPlank, rise);
+    // The treads and the landing reach halfway into the stringers, so they are joined into them.
+    const into = s.stairsStringer / 2;
+    const x0 = layout.left - into;
+    const x1 = layout.right + into;
+    for (const tread of layout.treads) pieces.push(box(x0, x1, Math.max(0, tread.top - plank), tread.top, tread.back, tread.front));
+    pieces.push(box(x0, x1, rise - plank, rise, 0, landing));
+    // Each stringer is a board from the ground up to the treads' nosings and the landing, flat on the ground to print.
+    const lowest = layout.treads[0];
+    const side: Profile = lowest
+      ? [{ z: 0, y: 0 }, { z: lowest.front, y: 0 }, { z: lowest.front, y: lowest.top }, { z: landing, y: rise }, { z: 0, y: rise }]
+      : [{ z: 0, y: 0 }, { z: landing, y: 0 }, { z: landing, y: rise }, { z: 0, y: rise }];
+    pieces.push(extrude(side, layout.left - s.stairsStringer, layout.left));
+    pieces.push(extrude(side, layout.right, layout.right + s.stairsStringer));
+  } else {
+    // Solid concrete: the landing and each step reach down to the ground and back to the wall, as wide as the railings.
+    const x0 = layout.left - layout.leftExtra;
+    const x1 = layout.right + layout.rightExtra;
+    pieces.push(box(x0, x1, 0, rise, 0, landing));
+    for (const tread of layout.treads) pieces.push(box(x0, x1, 0, tread.top, 0, tread.front));
+  }
+  if (layout.railSides.length && layout.posts.length) {
+    const rail = s.stairsRailThickness;
+    const height = s.stairsRailHeight;
+    const half = rail / 2;
+    for (const middle of layout.railSides) {
+      const x0 = middle - half;
+      const x1 = middle + half;
+      // The posts start a little inside the step or the stringer below them, so they are joined to it.
+      for (const post of layout.posts) pieces.push(box(x0, x1, Math.max(0, post.base - half), post.base + height, post.z - half, post.z + half));
+      // The handrail's middle lies half its thickness below the posts' tops: down the flight, then level to the wall.
+      const top = (post: { z: number; base: number }) => ({ z: post.z, y: post.base + height - half });
+      const landingPost = layout.posts[layout.treads.length];
+      const lowest = layout.posts[0];
+      // It ends in the middle of the lowest post and of the landing's: further on it would reach past the stairs' front
+      // or rise above the level rail.
+      if (layout.treads.length) pieces.push(beam(top(lowest), top(landingPost), rail, x0, x1));
+      pieces.push(box(x0, x1, rise + height - rail, rise + height, 0, landingPost.z + half));
+    }
+  }
+  return pieces;
+}
+
+/** The pieces joined into one body by the kernel, nine numbers per triangle; null when it refuses them. */
+function joined(runtime: ManifoldToplevel, pieces: Piece[]): Float32Array | null {
+  const made: { delete(): void }[] = [];
+  try {
+    const solids = [];
+    for (const piece of pieces) {
+      const mesh = new runtime.Mesh({ numProp: 3, vertProperties: Float32Array.from(piece.points), triVerts: Uint32Array.from(piece.triangles) });
+      try {
+        const solid = runtime.Manifold.ofMesh(mesh);
+        made.push(solid);
+        if (solid.status() === "NoError" && !solid.isEmpty()) solids.push(solid);
+      } catch {
+        // A piece the kernel refuses is left out of the joined body.
+      }
+    }
+    if (!solids.length) return null;
+    const body = runtime.Manifold.union(solids);
+    made.push(body);
+    const mesh = body.getMesh();
+    const out = new Float32Array(mesh.triVerts.length * 3);
+    for (let i = 0; i < mesh.triVerts.length; i += 1) {
+      const at = mesh.triVerts[i] * mesh.numProp;
+      out[i * 3] = mesh.vertProperties[at];
+      out[i * 3 + 1] = mesh.vertProperties[at + 1];
+      out[i * 3 + 2] = mesh.vertProperties[at + 2];
+    }
+    return out;
+  } catch {
+    return null;
+  } finally {
+    made.forEach((value) => value.delete());
+  }
+}
+
+function loose(pieces: Piece[]) {
+  const out: number[] = [];
+  for (const piece of pieces) {
+    for (const corner of piece.triangles) out.push(piece.points[corner * 3], piece.points[corner * 3 + 1], piece.points[corner * 3 + 2]);
+  }
+  return Float32Array.from(out);
+}
+
+type Sized = EntryStairsFields & { width?: number; depth?: number; height?: number; size?: number };
+
+/**
+ * The stairs' triangles in the shape's frame, nine numbers each: standing on y = 0, centred in x and z, the wall
+ * towards -z. A box larger or smaller than the settings give stretches them.
+ */
+export function entryStairsTriangles(shape: Sized): Float32Array {
+  const layout = entryStairsLayout(shape);
+  const pieces = stairsPieces(layout);
+  let runtime = loadedManifoldRuntime();
+  if (!runtime) {
+    try {
+      requestManifoldRuntime();
+    } catch {
+      // Where the kernel cannot be fetched (a unit test), the pieces stay as they are.
+    }
+    runtime = null;
+  }
+  const positions = (runtime && joined(runtime, pieces)) || loose(pieces);
+  const natural = entryStairsNaturalSize(shape);
+  const ratio = (box: number | undefined, own: number) => (finite(box) && box > 0 && own > 0 ? box / own : 1);
+  const sx = ratio(shape.width ?? shape.size, natural.width);
+  const sy = ratio(shape.height, natural.height);
+  const sz = ratio(shape.depth ?? shape.size, natural.depth);
+  // The body's middle across: a railing on one side only moves it off the clear width's middle.
+  const middle = (layout.left - layout.leftExtra + layout.right + layout.rightExtra) / 2;
+  const shift = natural.depth / 2;
+  for (let i = 0; i < positions.length; i += 3) {
+    positions[i] = (positions[i] - middle) * sx;
+    positions[i + 1] *= sy;
+    positions[i + 2] = (positions[i + 2] - shift) * sz;
+  }
+  return positions;
+}
+
+/** The stairs as the view draws them, and the mesh the editor's other tools take (editorMeshCore). */
+export function createEntryStairsGeometry(shape: Sized): THREE.BufferGeometry {
+  const raw = new THREE.BufferGeometry();
+  raw.setAttribute("position", new THREE.Float32BufferAttribute(entryStairsTriangles(shape), 3));
+  const geometry = toCreasedNormals(raw, THREE.MathUtils.degToRad(30));
+  raw.dispose();
+  geometry.computeBoundingBox();
+  return geometry;
+}

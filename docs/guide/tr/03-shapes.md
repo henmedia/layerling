@@ -388,6 +388,14 @@ Açıklıklar kalanı paylaşır ve hepsi aynı boydadır. {{ui:windowFrame.divi
 
 Örnek: 45 mm yükseklik, 4,8 mm genişlik, 0,65 mm dikme ve basamaklar, 3 mm'den başlayarak her 3 mm'de bir basamak 14 basamak ve 3,5 mm boşluk verir; en fazla 9 mm aralıklı çemberlerle 15–42 mm arası bir kafesin çemberleri 15, 24, 33 ve 42 mm'dedir.
 
+### Bir giriş merdiveni
+
+{{ui:shape.entryStairs}}, maket bir binanın yükseltilmiş kapısının önüne sahanlıklı kısa bir merdivendir; milimetre cinsinden ölçülerinden oluşturulur. {{ui:library.section.architecture}} altında bulursun. Arkası duvara dönük durur ve tek parça bir gövde olarak çıkar; ayrı basılıp kapının önüne yapıştırılacak bir parçadır. {{ui:entryStairs.rise}} sahanlığın, yani kapı eşiğinin yüksekliğidir: daha fazla {{ui:entryStairs.risers}} her basamağı alçaltır ve merdiveni uzatır, sahanlık yerinde kalır.
+
+{{ui:entryStairs.style}} dolu beton (kapalı basamaklar) ya da açık ahşaptır (iki limon arasında tahtalar). {{ui:entryStairs.railing}} yukarı çıkarken görüldüğü gibi sola, sağa ya da iki tarafa dikmeler ve bir küpeşte koyar, her basamakta bir dikme olur. {{ui:entryStairs.landing}} altındaki satır her rıhtın yüksekliğini, toplam genişliği ve merdivenin duvardan ne kadar çıktığını verir.
+
+Örnek (N ölçeği): eşiğe 3 rıhtta 3,6 mm, 6,5 mm net genişlik, 1,3 mm basamaklar ve 4 mm sahanlık 1,2 mm'lik üç rıht ve duvardan 6,6 mm verir; 4 rıhtta sahanlık 3,6 mm'de kalır.
+
 ## Boru kelepçesi
 
 {{ui:shape.pipeClamp}} bir boru veya çubuğu sarar ve vida ile somunla sıkılır. {{ui:library.section.connections}} bölümündedir. Yazdırıldığı gibi düz durur: boru ekseni dikey, vida yataydır.

@@ -388,6 +388,14 @@ Wiersz pod {{ui:cagedLadder.firstRung}} podaje prześwit, liczbę szczebli i obr
 
 Przykład: 45 mm wysokości, 4,8 mm szerokości, podłużnice i szczeble 0,65 mm, szczebel co 3 mm od 3 mm daje 14 szczebli i 3,5 mm prześwitu; kosz od 15 do 42 mm z obręczami co najwyżej co 9 mm ma obręcze na 15, 24, 33 i 42 mm.
 
+### Schody wejściowe
+
+{{ui:shape.entryStairs}} to krótkie schody ze spocznikiem przed podwyższonymi drzwiami budynku w skali, zbudowane z wymiarów w milimetrach. Znajdziesz je w {{ui:library.section.architecture}}. Stoją tyłem do ściany i tworzą jedną bryłę, osobną część do wydruku i przyklejenia przed drzwiami. {{ui:entryStairs.rise}} to wysokość spocznika, czyli progu drzwi: więcej {{ui:entryStairs.risers}} daje niższe stopnie i dłuższe schody, spocznik zostaje na miejscu.
+
+{{ui:entryStairs.style}} to pełny beton (zamknięte stopnie) lub otwarte drewno (deski między dwoma policzkami). {{ui:entryStairs.railing}} dodaje słupki i poręcz z lewej, z prawej lub z obu stron, patrząc w górę schodów, ze słupkiem przy każdym stopniu. Wiersz pod {{ui:entryStairs.landing}} podaje wysokość każdego stopnia, całkowitą szerokość i jak daleko schody wystają od ściany.
+
+Przykład (skala N): 3,6 mm do progu w 3 stopniach, 6,5 mm w świetle, stopnie 1,3 mm i spocznik 4 mm dają trzy stopnie po 1,2 mm i 6,6 mm od ściany; przy 4 stopniach spocznik zostaje na 3,6 mm.
+
 ## Obejma rurowa
 
 {{ui:shape.pipeClamp}} obejmuje rurę lub pręt i zaciska się śrubą z nakrętką. Znajdziesz ją w {{ui:library.section.connections}}. Leży płasko tak jak do druku: oś rury jest pionowa, a śruba pozioma.

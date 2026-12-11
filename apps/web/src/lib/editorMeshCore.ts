@@ -26,6 +26,7 @@ import { createWindowFrameGeometry } from "@/lib/windowFrameGeometry";
 import { createVesaPlateGeometry } from "@/lib/vesaPlate";
 import { createPipeClampGeometry } from "@/lib/pipeClamp";
 import { createCagedLadderGeometry } from "@/lib/cagedLadderGeometry";
+import { createEntryStairsGeometry } from "@/lib/entryStairsGeometry";
 import { createSlotGeometry } from "@/lib/slotGeometry";
 import { createDovetailGeometry } from "@/lib/dovetailGeometry";
 import { createSkadisGeometry } from "@/lib/skadisGeometry";
@@ -908,6 +909,9 @@ function geometryMeshForShape(shape: WorkplaneShape): MeshData | null {
       break;
     case "cagedLadder":
       geometry = createCagedLadderGeometry({ ...shape, width, depth, height });
+      break;
+    case "entryStairs":
+      geometry = createEntryStairsGeometry({ ...shape, width, depth, height });
       break;
     case "pictureFrame":
       geometry = createPictureFrameGeometry(shape);

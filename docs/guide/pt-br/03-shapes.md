@@ -388,6 +388,14 @@ A linha abaixo de {{ui:cagedLadder.firstRung}} mostra a largura livre, o número
 
 Exemplo: 45 mm de altura, 4,8 mm de largura, montantes e degraus de 0,65 mm, um degrau a cada 3 mm a partir de 3 mm dá 14 degraus e 3,5 mm livres; uma gaiola de 15 a 42 mm com aros a no máximo 9 mm tem aros a 15, 24, 33 e 42 mm.
 
+### Uma escada de entrada
+
+{{ui:shape.entryStairs}} é uma escada curta com patamar diante de uma porta elevada de um prédio em miniatura, feita a partir das suas medidas em milímetros. Você a encontra em {{ui:library.section.architecture}}. Ela fica com a parede atrás e sai como um só corpo, uma peça à parte para imprimir e colar na frente da porta. {{ui:entryStairs.rise}} é a altura do patamar, a soleira da porta: mais {{ui:entryStairs.risers}} deixam cada degrau mais baixo e a escada mais longa, o patamar fica onde está.
+
+{{ui:entryStairs.style}} é concreto maciço (degraus fechados) ou madeira vazada (tábuas entre duas longarinas). {{ui:entryStairs.railing}} coloca postes e um corrimão à esquerda, à direita ou dos dois lados, vistos ao subir, com um poste em cada degrau. A linha abaixo de {{ui:entryStairs.landing}} mostra a altura de cada espelho, a largura total e quanto a escada avança da parede.
+
+Exemplo (escala N): 3,6 mm até a soleira em 3 espelhos, 6,5 mm livres, pisos de 1,3 mm e um patamar de 4 mm dão três espelhos de 1,2 mm e 6,6 mm a partir da parede; com 4 espelhos o patamar continua a 3,6 mm.
+
 ## Abraçadeira de tubo
 
 {{ui:shape.pipeClamp}} envolve um tubo ou barra e aperta com parafuso e porca. Fica em {{ui:library.section.connections}}. Ela fica deitada como será impressa, com o eixo do tubo vertical e o parafuso horizontal.

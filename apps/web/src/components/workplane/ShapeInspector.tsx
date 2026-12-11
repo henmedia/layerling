@@ -163,6 +163,8 @@ import {
 } from "@/lib/honeycombGeometry";
 import { CAGED_LADDER_LIMITS, CAGED_LADDER_THIN, cagedLadderLayout, normalizeCagedLadderNumber, type CagedLadderFields, type CagedLadderNumberKey } from "@/lib/cagedLadder";
 import { cagedLadderSettingsPatch } from "@/lib/cagedLadderEdit";
+import { ENTRY_STAIRS_LIMITS, ENTRY_STAIRS_RAILINGS, ENTRY_STAIRS_THIN, entryStairsLayout, normalizeEntryStairsNumber, normalizeEntryStairsRailing, normalizeEntryStairsStyle, type EntryStairsFields, type EntryStairsNumberKey } from "@/lib/entryStairs";
+import { entryStairsSettingsPatch } from "@/lib/entryStairsEdit";
 import { MAX_VESA_HOLE, MAX_VESA_THICKNESS, MIN_VESA_HOLE, MIN_VESA_THICKNESS, VESA_SPACINGS, maxVesaCorner, normalizeVesaCorner, normalizeVesaHole, normalizeVesaSpacing, vesaLayout, vesaMinSize } from "@/lib/vesaPlate";
 import { DEFAULT_WINDOW_FRAME_COLUMNS, DEFAULT_WINDOW_FRAME_DIVIDER, DEFAULT_WINDOW_FRAME_ROWS, DEFAULT_WINDOW_FRAME_BORDER, normalizeWindowFrameBar, normalizeWindowFrameCount, WINDOW_FRAME_MIN_BAR, WINDOW_FRAME_THIN_BAR, windowFrameLayout } from "@/lib/windowFrameLayout";
 import { MAX_PIPE_CLAMP_DIAMETER, MAX_PIPE_CLAMP_GAP, MAX_PIPE_CLAMP_PLAY, MAX_PIPE_CLAMP_WALL, MIN_PIPE_CLAMP_DIAMETER, MIN_PIPE_CLAMP_GAP, MIN_PIPE_CLAMP_PLAY, MIN_PIPE_CLAMP_WALL, normalizePipeClampDiameter, normalizePipeClampGap, normalizePipeClampNutPocket, normalizePipeClampParts, normalizePipeClampPlay, normalizePipeClampScrewSize, normalizePipeClampSinkHead, normalizePipeClampWall, PIPE_CLAMP_SCREW_SIZES, pipeClampPlan } from "@/lib/pipeClamp";
@@ -2565,6 +2567,61 @@ function getShapePropertiesWithAppLimits(shape: WorkplaneShape, onUpdate: ShapeI
             range("ladderBarThickness", "cagedLadder.barThickness", 0.05, 5, hoopsAt),
           ]
         : []),
+    ];
+  }
+
+  if (shape.kind === "entryStairs") {
+    // Discussion #2602: every measure builds the stairs anew and their box follows, the landing staying at the threshold.
+    const layout = entryStairsLayout(shape);
+    const settings = layout.settings;
+    const set = (change: EntryStairsFields) => onUpdate(entryStairsSettingsPatch(shape, change));
+    const range = (key: EntryStairsNumberKey, label: MessageKey, step: number, max: number, hint?: string, showHint?: boolean): ShapePropertyConfig => ({
+      id: key,
+      label: t(label),
+      value: settings[key],
+      min: ENTRY_STAIRS_LIMITS[key].min,
+      max,
+      step,
+      hint,
+      showHint,
+      onChange: (value) => set({ [key]: normalizeEntryStairsNumber(key, value) }),
+    });
+    // What the numbers give, under the landing's row: each riser's height, the width over all and the reach from the wall.
+    const summary = t("entryStairs.summary", {
+      riser: plainNumber(Math.round(layout.riser * 1000) / 1000),
+      width: plainNumber(Math.round(layout.totalWidth * 1000) / 1000),
+      depth: plainNumber(Math.round(layout.projection * 1000) / 1000),
+    });
+    const warnings = layout.warnings.map((warning) => (warning === "thin" ? t("entryStairs.thin", { width: plainNumber(ENTRY_STAIRS_THIN) }) : t(`entryStairs.${warning}` as MessageKey)));
+    const wood = settings.stairsStyle === "wood";
+    const railing = settings.stairsRailing !== "none";
+    return [
+      range("stairsRise", "entryStairs.rise", 0.1, 100),
+      range("stairsRisers", "entryStairs.risers", 1, 20),
+      range("stairsWidth", "entryStairs.width", 0.1, 100),
+      range("stairsTread", "entryStairs.tread", 0.1, 20),
+      range("stairsLanding", "entryStairs.landing", 0.1, 50, [summary, ...warnings].join(" "), warnings.length > 0),
+      {
+        type: "select",
+        id: "stairsStyle",
+        label: t("entryStairs.style"),
+        value: settings.stairsStyle,
+        options: [
+          { value: "concrete", label: t("entryStairs.concrete") },
+          { value: "wood", label: t("entryStairs.wood") },
+        ],
+        onChange: (value) => set({ stairsStyle: normalizeEntryStairsStyle(value) }),
+      },
+      ...(wood ? [range("stairsPlank", "entryStairs.plank", 0.05, 5), range("stairsStringer", "entryStairs.stringer", 0.05, 5)] : []),
+      {
+        type: "select",
+        id: "stairsRailing",
+        label: t("entryStairs.railing"),
+        value: settings.stairsRailing,
+        options: ENTRY_STAIRS_RAILINGS.map((value) => ({ value, label: t(`entryStairs.railing.${value}` as MessageKey) })),
+        onChange: (value) => set({ stairsRailing: normalizeEntryStairsRailing(value) }),
+      },
+      ...(railing ? [range("stairsRailHeight", "entryStairs.railHeight", 0.1, 50), range("stairsRailThickness", "entryStairs.railThickness", 0.05, 5)] : []),
     ];
   }
 

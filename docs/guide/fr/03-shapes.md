@@ -388,6 +388,14 @@ La ligne sous {{ui:cagedLadder.firstRung}} donne la largeur libre, le nombre de 
 
 Exemple : 45 mm de haut, 4,8 mm de large, montants et barreaux de 0,65 mm, un barreau tous les 3 mm à partir de 3 mm donne 14 barreaux et 3,5 mm libres ; une crinoline de 15 à 42 mm avec des arceaux espacés d'au plus 9 mm a des arceaux à 15, 24, 33 et 42 mm.
 
+### Un escalier d'entrée
+
+{{ui:shape.entryStairs}} est un petit escalier avec palier devant une porte surélevée d'un bâtiment miniature, construit à partir de ses mesures en millimètres. Vous le trouvez sous {{ui:library.section.architecture}}. Il se tient dos au mur et forme un seul corps, une pièce à imprimer à part et à coller devant la porte. {{ui:entryStairs.rise}} est la hauteur du palier, le seuil de la porte : plus de {{ui:entryStairs.risers}} rendent chaque marche plus basse et l'escalier plus long, le palier reste en place.
+
+{{ui:entryStairs.style}} est du béton plein (marches fermées) ou du bois ajouré (planches entre deux limons). {{ui:entryStairs.railing}} pose des poteaux et une main courante à gauche, à droite ou des deux côtés, vu en montant, avec un poteau à chaque marche. La ligne sous {{ui:entryStairs.landing}} donne la hauteur de chaque marche, la largeur totale et la saillie depuis le mur.
+
+Exemple (échelle N) : 3,6 mm jusqu'au seuil en 3 contremarches, 6,5 mm de largeur libre, des marches de 1,3 mm et un palier de 4 mm donnent trois contremarches de 1,2 mm et une saillie de 6,6 mm ; avec 4 contremarches, le palier reste à 3,6 mm.
+
 ## Collier de serrage
 
 {{ui:shape.pipeClamp}} entoure un tube ou une tige et se serre avec une vis et un écrou. Vous le trouvez sous {{ui:library.section.connections}}. Il repose à plat comme à l'impression, axe du tube vertical et vis horizontale.

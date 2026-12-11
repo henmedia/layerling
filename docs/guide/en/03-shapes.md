@@ -388,6 +388,14 @@ The line under {{ui:cagedLadder.firstRung}} gives the clear width, the number of
 
 Example: 45 mm high, 4.8 mm wide, rails and rungs 0.65 mm, rungs every 3 mm from 3 mm gives 14 rungs and 3.5 mm clear; a cage from 15 to 42 mm with hoops at most 9 mm apart has hoops at 15, 24, 33 and 42 mm.
 
+### Entry stairs
+
+{{ui:shape.entryStairs}} is a short flight of steps with a landing for a raised door of a model building, built from its measures in millimetres. You find it under {{ui:library.section.architecture}}. It stands with the wall behind it and comes out as one joined body, a part of its own to print and glue in front of the door. {{ui:entryStairs.rise}} is the height of the landing, the door's threshold: more {{ui:entryStairs.risers}} make each step lower and the flight longer, the landing stays where it is.
+
+{{ui:entryStairs.style}} is solid concrete (closed steps) or open wood (planks between two stringers). {{ui:entryStairs.railing}} puts posts and a handrail on the left, the right or both sides, as seen walking up, with one post at every step. The line under {{ui:entryStairs.landing}} gives the height of each riser, the width over all and how far the stairs reach from the wall.
+
+Example (N scale): 3.6 mm to the threshold in 3 risers, 6.5 mm clear, treads 1.3 mm and a 4 mm landing give three risers of 1.2 mm and stairs reaching 6.6 mm from the wall; with 4 risers the landing stays at 3.6 mm.
+
 ## Pipe clamp
 
 {{ui:shape.pipeClamp}} wraps round a pipe or rod and clamps tight with a screw and nut. You find it under {{ui:library.section.connections}}. It lies flat as it prints, with the pipe running straight up and the screw horizontal.

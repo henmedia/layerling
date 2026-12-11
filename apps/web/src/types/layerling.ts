@@ -58,6 +58,7 @@ export type ShapeKind =
   | "vesaPlate"
   | "pipeClamp"
   | "cagedLadder"
+  | "entryStairs"
   | "mesh";
 
 /** Outline of a port opening (portGeometry.ts): rounded corners, or the lower corners cut as on these sockets. */
@@ -345,6 +346,18 @@ export type ShapeCustomization = {
   ladderHoopThickness?: number;
   ladderCageBars?: number;
   ladderBarThickness?: number;
+  /** Entry stairs (lib/entryStairs.ts, Discussion #2602): the rise to the threshold, the risers, the clear width, the tread and landing depths, the style, the wood's planks and stringers and the handrails, in mm. */
+  stairsRise?: number;
+  stairsRisers?: number;
+  stairsWidth?: number;
+  stairsTread?: number;
+  stairsLanding?: number;
+  stairsStyle?: "concrete" | "wood";
+  stairsPlank?: number;
+  stairsStringer?: number;
+  stairsRailing?: "none" | "left" | "right" | "both";
+  stairsRailHeight?: number;
+  stairsRailThickness?: number;
   /** Hinge: how many knuckles share the axis, odd so the pin's part holds both ends. */
   hingeKnuckles?: number;
   /** Tube or ring: its bore counts as a hole when the shape is grouped, and cuts what it is grouped with - a wall of another tube in a T-junction (#892). */
@@ -1584,6 +1597,18 @@ export type WorkplaneShape = {
   ladderHoopThickness?: number;
   ladderCageBars?: number;
   ladderBarThickness?: number;
+  /** Entry stairs (lib/entryStairs.ts, Discussion #2602): the rise to the threshold, the risers, the clear width, the tread and landing depths, the style, the wood's planks and stringers and the handrails, in mm. */
+  stairsRise?: number;
+  stairsRisers?: number;
+  stairsWidth?: number;
+  stairsTread?: number;
+  stairsLanding?: number;
+  stairsStyle?: "concrete" | "wood";
+  stairsPlank?: number;
+  stairsStringer?: number;
+  stairsRailing?: "none" | "left" | "right" | "both";
+  stairsRailHeight?: number;
+  stairsRailThickness?: number;
   /** Hinge: how many knuckles share the axis, odd so the pin's part holds both ends. */
   hingeKnuckles?: number;
   /** Tube or ring: its bore counts as a hole when the shape is grouped, and cuts what it is grouped with - a wall of another tube in a T-junction (#892). */

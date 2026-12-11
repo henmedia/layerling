@@ -259,7 +259,7 @@ export function shapeTaperDimensions(shape: WorkplaneShape) {
  * in festen Massen. Die Liste steht hier, damit das Merkmalsfeld, die
  * Vorschau und die MCP-Bruecke nicht je ihre eigene fuehren.
  */
-const SHAPES_WITHOUT_TAPER = new Set<WorkplaneShape["kind"]>(["gear", "hirth", "pulley", "thread", "spring", "pyramid", "ruler", "hinge", "counterbore", "countersink", "doubleCountersink", "finishingWasher", "teardrop", "port", "bentTube", "loft", "vase", "gridfinity", "screwBoss", "snapFit", "latch", "rib", "pipeClamp", "patties", "skadis", "vesaPlate", "cagedLadder"]);
+const SHAPES_WITHOUT_TAPER = new Set<WorkplaneShape["kind"]>(["gear", "hirth", "pulley", "thread", "spring", "pyramid", "ruler", "hinge", "counterbore", "countersink", "doubleCountersink", "finishingWasher", "teardrop", "port", "bentTube", "loft", "vase", "gridfinity", "screwBoss", "snapFit", "latch", "rib", "pipeClamp", "patties", "skadis", "vesaPlate", "cagedLadder", "entryStairs"]);
 
 export function shapeSupportsTaper(kind: WorkplaneShape["kind"]) {
   return !SHAPES_WITHOUT_TAPER.has(kind);
@@ -1283,6 +1283,17 @@ export function workplaneShapesEqual(a: WorkplaneShape, b: WorkplaneShape) {
     a.ladderHoopThickness === b.ladderHoopThickness &&
     a.ladderCageBars === b.ladderCageBars &&
     a.ladderBarThickness === b.ladderBarThickness &&
+    a.stairsRise === b.stairsRise &&
+    a.stairsRisers === b.stairsRisers &&
+    a.stairsWidth === b.stairsWidth &&
+    a.stairsTread === b.stairsTread &&
+    a.stairsLanding === b.stairsLanding &&
+    a.stairsStyle === b.stairsStyle &&
+    a.stairsPlank === b.stairsPlank &&
+    a.stairsStringer === b.stairsStringer &&
+    a.stairsRailing === b.stairsRailing &&
+    a.stairsRailHeight === b.stairsRailHeight &&
+    a.stairsRailThickness === b.stairsRailThickness &&
     a.torusTubeRatio === b.torusTubeRatio &&
     a.torusAngle === b.torusAngle &&
     a.torusRingAngle === b.torusRingAngle &&

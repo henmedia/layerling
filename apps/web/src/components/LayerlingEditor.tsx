@@ -349,6 +349,8 @@ import { mcpPictureFrameSettings, pictureFrameSettingsPatch } from "@/lib/pictur
 import { pictureFrameNaturalSize } from "@/lib/pictureFrameShape";
 import { CAGED_LADDER_KEYS, type CagedLadderFields } from "@/lib/cagedLadder";
 import { cagedLadderSettingsPatch } from "@/lib/cagedLadderEdit";
+import { ENTRY_STAIRS_KEYS, type EntryStairsFields } from "@/lib/entryStairs";
+import { entryStairsSettingsPatch } from "@/lib/entryStairsEdit";
 import { normalizePictureFrameSettings } from "@/lib/pictureFrame/frameSettings";
 import { archPartPieceCount, archPartPieces } from "@/lib/archPartShape";
 import { archPartCutoutShape, mcpArchPartPatch, mcpNamesArchPartFields, withArchPartRegions } from "@/lib/archPartWall";
@@ -19468,6 +19470,16 @@ export function LayerlingEditor({
           const fitted = cagedLadderSettingsPatch(target, change);
           // A box size asked for is kept as asked: the wall anchor fitted for the settings' own box would not fit it.
           const sizeAsked = "width" in patch || "depth" in patch || "size" in patch;
+          Object.entries(fitted).forEach(([key, value]) => {
+            if (sizeAsked && (key === "x" || key === "z" || key === "elevation")) return;
+            if (!(key in patch)) Object.assign(patch, { [key]: value });
+          });
+        }
+        if (target.kind === "entryStairs" && ENTRY_STAIRS_KEYS.some((key) => params[key] !== undefined)) {
+          // Discussion #2602: the stairs' box follows their settings, as in the panel, unless a size is asked for as well.
+          const change = Object.fromEntries(ENTRY_STAIRS_KEYS.filter((key) => key in patch).map((key) => [key, patch[key]])) as EntryStairsFields;
+          const fitted = entryStairsSettingsPatch(target, change);
+          const sizeAsked = "width" in patch || "depth" in patch || "height" in patch || "size" in patch;
           Object.entries(fitted).forEach(([key, value]) => {
             if (sizeAsked && (key === "x" || key === "z" || key === "elevation")) return;
             if (!(key in patch)) Object.assign(patch, { [key]: value });
