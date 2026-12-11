@@ -266,7 +266,7 @@ export function restoreShapeBeforeEdgeTreatment(shape: WorkplaneShape, entry: Ed
 function currentMetadata(shape: WorkplaneShape): Partial<WorkplaneShape> {
   const fields: Partial<WorkplaneShape> = {};
   for (const key of PRESERVED_SHAPE_METADATA_KEYS) {
-    if (key === "surfaceTextureMask") continue;
+    if (key === "surfaceTextureMask" || key === "keepShapeZone") continue;
     (fields as Record<string, unknown>)[key] = shape[key];
   }
   return fields;

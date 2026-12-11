@@ -244,6 +244,8 @@ Med flere dele vælger du hvordan de vokser:
 - **{{ui:scalePercent.mode.together}}:** Delene vokser omkring deres fælles centrum, og mellemrummene vokser med dem. Hele bliver større som om det var én del.
 - **{{ui:scalePercent.mode.each}}:** Hver del vokser hvor den står, og mellemrummene mellem dem forbliver de samme.
 
+For at holde ét sted på en del præcis som det er - et skruehul, et gevind, åbningen til et stik, en tekst - sæt en kasse, cylinder eller kugle over det og sæt flueben ved {{ui:inspector.keepShapeZone}} i dens egenskaber. Den bliver gennemsigtig. Når delen skaleres, beholder det, der ligger i zonen, sin størrelse og flyttes kun; resten af delen tager hele ændringen. I hver retning beholder den skive af delen, som zonen fylder, sin længde, så lige vægge forbliver lige. En zone, der stikker ud af delen i begge sider af en retning, som gennem en plade, følger delen i den retning: et gennemgående hul beholder sin bredde og går gennem den tykkere plade. Vinduet nævner de zoner, der er med, delen bliver et mesh, og zonerne flytter med. En zone tæller også, når den er skjult; den er en hjælper, så skjul eller slet den før udskrivning.
+
 Kun {{ui:scalePercent.apply}} ændrer designet, og ét skridt tilbage fortryder det. Med en låst del i markeringen åbner det ikke.
 
 Skal kun ét mål ændres, bredden eller længden, og midten blive hvor den er, så klik på tallet ved siden af formen, tast for eksempel "20/2" og afslut med [[Alt]]+[[Enter]]. Med [[Enter]] alene vokser eller krymper formen fra den modsatte kant. Mere om det under "Arbejde med håndtagene" i [Former](chapter:shapes).

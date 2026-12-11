@@ -635,6 +635,7 @@ export function shapeFromCadMesh(
     imagePlate: undefined,
     // A mesh is no texture mask (offersSurfaceTextureMask): the flag would stay on it unseen (Antigravity round 35).
     surfaceTextureMask: undefined,
+    keepShapeZone: undefined,
     cadBrep: brep,
     cadMeshDeflection: deflection ?? source.cadMeshDeflection,
     cadBrepFrame: {

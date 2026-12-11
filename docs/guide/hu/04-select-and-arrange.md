@@ -243,6 +243,8 @@ Több résznél kiválasztod, hogyan nőjenek:
 - **{{ui:scalePercent.mode.together}}:** A részek a közös középpontjuk körül nőnek, és a hézagok is velük nőnek. Az egész úgy lesz nagyobb, mintha egyetlen rész lenne.
 - **{{ui:scalePercent.mode.each}}:** Minden rész ott nő, ahol áll, és a köztük lévő hézagok ugyanakkorák maradnak.
 
+Ha egy alkatrész egy helyét pontosan úgy akarod megtartani, ahogy van - csavarlyuk, menet, csatlakozónyílás, felirat -, tegyél rá egy hasábot, hengert vagy gömböt, és a tulajdonságaiban jelöld be: {{ui:inspector.keepShapeZone}}. Átlátszó lesz. Méretezéskor ami a zónában van, megtartja a méretét és csak elmozdul; a teljes változást az alkatrész többi része veszi fel. Minden irányban az alkatrésznek a zóna által elfoglalt szelete megtartja a hosszát, így az egyenes falak egyenesek maradnak. Ha a zóna egy irányban mindkét oldalon kilóg az alkatrészből, mint egy lapon át, abban az irányban követi az alkatrészt: az átmenő lyuk megtartja a szélességét, és átmegy a vastagabb lapon. Az ablak megnevezi a részt vevő zónákat, az alkatrész hálóvá válik, a zónák pedig vele mozognak. A zóna rejtve is számít; segédtest, ezért nyomtatás előtt rejtsd el vagy töröld.
+
 Csak a {{ui:scalePercent.apply}} módosítja a tervet, és egy lépés visszavonással visszacsinálható. Ha zárolt rész van a kijelölésben, nem nyílik meg.
 
 Ha csak egy méretet, a szélességet vagy a hosszt szeretnéd módosítani úgy, hogy a közép a helyén maradjon, kattints az alakzat melletti számra, írd be például, hogy „20/2”, és fejezd be az [[Alt]]+[[Enter]] billentyűkkel. Az [[Enter]] egymagában a szemközti éltől növeli vagy kicsinyíti az alakzatot. Bővebben: „Munka a fogantyúkkal” a következő fejezetben: [Alakzatok](chapter:shapes).

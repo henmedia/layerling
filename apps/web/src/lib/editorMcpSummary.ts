@@ -229,6 +229,7 @@ export function mcpShapeSummary(shape: WorkplaneShape): LayerlingMcpShapeSummary
     ...(shape.textBack ? { textBack: shape.textBack } : {}),
     ...(shape.textBackFill ? { textBackFill: true } : {}),
     ...(shape.transparent ? { transparent: true } : {}),
+    ...(shape.keepShapeZone ? { keepShapeZone: true } : {}),
     ...(shapeFinish(shape) ? { finish: shapeFinish(shape) } : {}),
     ...(shape.multicolor ? { multicolor: true } : {}),
     // A lid and an insert say which body they were made for.
