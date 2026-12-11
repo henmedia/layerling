@@ -1336,6 +1336,28 @@ html[data-theme="dark"] .dashboard-trademark {
   background: #fdecc4;
 }
 
+/* On a phone the text gets the width and the buttons go onto their own row below it, instead of squeezing the text to one word a line. */
+@media (max-width: 600px) {
+  .tab-presence-notice {
+    flex-wrap: wrap;
+    width: calc(100vw - 32px);
+  }
+
+  .tab-presence-notice > span:not(.tab-presence-actions) {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+
+  .tab-presence-actions {
+    flex: 1 1 100%;
+    justify-content: flex-end;
+  }
+
+  .tab-presence-notice > .tab-presence-reload {
+    margin-inline-start: auto;
+  }
+}
+
 .dashboard-update-notice-content {
   display: flex;
   align-items: center;
