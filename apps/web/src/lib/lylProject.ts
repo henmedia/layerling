@@ -1582,7 +1582,12 @@ export async function exportLylProject(input: LylProjectExportInput) {
   return zipAsync(Object.fromEntries(Object.entries(builder.files).sort(([a], [b]) => a.localeCompare(b))), input.compressionLevel, stored, unchanging);
 }
 
-function inspectZipBeforeExpansion(bytes: Uint8Array) {
+/**
+ * The directory of a package checked before anything is unpacked. It returns the size each file has once unpacked. With
+ * `totalByCaller` the 1 GB limit on their sum is left to the caller, who adds up only the files it unpacks (a design opened
+ * with its current state only, #2626: the earlier states it drops no longer count).
+ */
+function inspectZipBeforeExpansion(bytes: Uint8Array, options: { totalByCaller?: boolean } = {}) {
   if (bytes.byteLength > LYL_LIMITS.archiveBytes) throw new Error(".lyl file exceeds the 512 MB archive limit");
   if (bytes.byteLength < 22) throw new Error(".lyl file is not a valid package");
   const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
@@ -1607,6 +1612,7 @@ function inspectZipBeforeExpansion(bytes: Uint8Array) {
   let expandedBytes = 0;
   let hasProject = false;
   const names = new Set<string>();
+  const sizes = new Map<string, number>();
   for (let index = 0; index < entryCount; index += 1) {
     if (offset + 46 > bytes.byteLength || view.getUint32(offset, true) !== 0x02014b50) throw new Error(".lyl package directory is malformed");
     const flags = view.getUint16(offset + 8, true);
@@ -1622,16 +1628,27 @@ function inspectZipBeforeExpansion(bytes: Uint8Array) {
     const name = strFromU8(bytes.subarray(offset + 46, offset + 46 + nameLength));
     if (!safeArchivePath(name) || names.has(name)) throw new Error(".lyl package contains an unsafe or duplicate file path");
     names.add(name);
+    sizes.set(name, expanded);
     if (expanded > LYL_LIMITS.assetBytes && name !== "project.json") throw new Error(`Asset '${name}' exceeds the expansion limit`);
     if (name === "project.json") {
       hasProject = true;
       if (expanded > LYL_LIMITS.projectJsonBytes) throw new Error("project.json exceeds the supported size limit");
     }
     expandedBytes += expanded;
-    if (expandedBytes > LYL_LIMITS.expandedBytes) throw new Error(".lyl package expands beyond the 1 GB safety limit");
+    if (expandedBytes > LYL_LIMITS.expandedBytes && !options.totalByCaller) throw new Error(EXPANDED_LIMIT_MESSAGE);
     offset = end;
   }
   if (!hasProject) throw new Error(".lyl package is missing project.json");
+  return sizes;
+}
+
+const EXPANDED_LIMIT_MESSAGE = ".lyl package expands beyond the 1 GB safety limit";
+
+/** The 1 GB limit on what is unpacked, for the named files only. */
+function checkExpandedTotal(sizes: Map<string, number>, names: Iterable<string>) {
+  let total = 0;
+  for (const name of names) total += sizes.get(name) ?? 0;
+  if (total > LYL_LIMITS.expandedBytes) throw new Error(EXPANDED_LIMIT_MESSAGE);
 }
 
 /**
@@ -3421,7 +3438,8 @@ function unzipOnly(bytes: Uint8Array, paths: Set<string>) {
 }
 
 async function readPackagedLyl(bytes: Uint8Array, currentStateOnly = false, bounded = false) {
-  inspectZipBeforeExpansion(bytes);
+  // With the current state only, the earlier states are not unpacked, so the 1 GB limit counts what is (#2626).
+  const sizes = inspectZipBeforeExpansion(bytes, { totalByCaller: currentStateOnly && !bounded });
   let files: ArchiveFiles;
   let raw: unknown;
   try {
@@ -3443,6 +3461,8 @@ async function readPackagedLyl(bytes: Uint8Array, currentStateOnly = false, boun
   }
   if (currentStateOnly) {
     const cut = sceneOnlyLylDocument(raw);
+    // The files that are unpacked: project.json and what the current state uses, or all of them when it cannot be cut.
+    checkExpandedTotal(sizes, cut ? ["project.json", ...cut.paths] : sizes.keys());
     try {
       files = cut ? await unzipOnly(bytes, cut.paths) : await unzipAsync(bytes);
     } catch (error) {

@@ -84,4 +84,35 @@ describe("opening a design with its current state only (#1157)", () => {
     expect(cut.shapes).toEqual(whole.shapes);
     expect(cut.history).toHaveLength(1);
   });
+
+  /** The package with files added to it that only the history would hold, each claiming `claimed` bytes once unpacked. */
+  function withHeavyHistoryFiles(bytes: Uint8Array, count: number, claimed: number) {
+    const files = unzipSync(bytes);
+    for (let index = 0; index < count; index += 1) files[`assets/history-${index}.bin`] = strToU8("old state");
+    const packed = zipSync(files);
+    const view = new DataView(packed.buffer, packed.byteOffset, packed.byteLength);
+    // The central directory says how big each file is once unpacked: let the added ones claim a lot.
+    let eocd = packed.byteLength - 22;
+    while (view.getUint32(eocd, true) !== 0x06054b50) eocd -= 1;
+    let offset = view.getUint32(eocd + 16, true);
+    for (let entry = 0; entry < view.getUint16(eocd + 10, true); entry += 1) {
+      const nameLength = view.getUint16(offset + 28, true);
+      const name = strFromU8(packed.subarray(offset + 46, offset + 46 + nameLength));
+      if (name.startsWith("assets/history-")) view.setUint32(offset + 24, claimed, true);
+      offset += 46 + nameLength + view.getUint16(offset + 30, true) + view.getUint16(offset + 32, true);
+    }
+    return packed;
+  }
+
+  it("counts only the files it unpacks against the 1 GB limit, so a long history no longer stops it (#2626)", async () => {
+    const saved = await packageWithHistory([[box("box-1")], [box("box-1", { width: 40 })]], 1);
+    // Five history files of 250 MB each: 1.25 GB once unpacked, none of them below the limit of a single file.
+    const heavy = withHeavyHistoryFiles(saved, 5, 250 * 1024 * 1024);
+
+    await expect(importLylProject(heavy)).rejects.toThrow("1 GB safety limit");
+
+    const restored = await importLylProject(heavy, { currentStateOnly: true });
+    expect(restored.shapes.map((shape) => [shape.id, shape.width])).toEqual([["box-1", 40]]);
+    expect(restored.history).toHaveLength(1);
+  });
 });
