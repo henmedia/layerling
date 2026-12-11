@@ -200,6 +200,8 @@ function sortDesigns<T extends { name: string; updatedAt: number; createdAt?: nu
 
 /** The order chosen on the start page, kept in this browser. */
 const DASHBOARD_SORT_STORAGE_KEY = "layerling.dashboardSort";
+/** Icons or list on the start page, kept in this browser (#2599). */
+const DASHBOARD_VIEW_STORAGE_KEY = "layerling.dashboardView";
 
 /** Counts come with the listing, so a confirmation can say what is at stake. */
 /** `path` traegt nur ein Suchtreffer: der Ordner, in dem dieser Ordner liegt. */
@@ -1238,6 +1240,22 @@ export default function Home() {
       // Without storage the start page begins with Recent.
     }
   }, []);
+  // The view chosen last time (#2599), read after the first render like the order.
+  useEffect(() => {
+    try {
+      if (window.localStorage.getItem(DASHBOARD_VIEW_STORAGE_KEY) === "list") setViewMode("list");
+    } catch {
+      // Without storage the start page begins with icons.
+    }
+  }, []);
+  const changeViewMode = (mode: ViewMode) => {
+    setViewMode(mode);
+    try {
+      window.localStorage.setItem(DASHBOARD_VIEW_STORAGE_KEY, mode);
+    } catch {
+      // The choice then lasts until the page is left.
+    }
+  };
   const changeSortMode = (mode: string) => {
     setSortMode(mode);
     try {
@@ -4514,7 +4532,7 @@ export default function Home() {
             if (section === "shared") void refreshSharedProjects();
           }}
           onSortModeChange={changeSortMode}
-          onViewModeChange={setViewMode}
+          onViewModeChange={changeViewMode}
           onWorkspace={openLatestProject}
           latestThumbnailUrl={[...projects].sort((a, b) => b.updatedAt - a.updatedAt)[0]?.thumbnailUrl ?? null}
         />
