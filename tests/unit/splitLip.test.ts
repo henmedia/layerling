@@ -457,4 +457,12 @@ describe("two dowels where one half is thin on one side (Discussion #2609)", () 
     if (!result.parts) throw new Error(result.error);
     expect(result.connectors).toMatchObject({ placed: 2, tooThin: 0 });
   });
+
+  it("keeps the dowel that fits when the retry has nowhere better to go (a thick boss on a thin base)", async () => {
+    const built = await buildGroupedShapeFromSelection([shape("base", "box", 60, 24), shape("boss", "box", 14, 16, { x: -15, elevation: 24 })], 400_000);
+    if (!built.group) throw new Error("no body");
+    const result = await splitShapeByPlane(built.group, { axis: "y", normal: [0, 1, 0], position: 20 }, { ...SPLIT_CONNECTOR_DEFAULTS, kind: "dowels" as const, count: 2 });
+    if (!result.parts) throw new Error(result.error);
+    expect(result.connectors?.placed ?? 0).toBeGreaterThanOrEqual(1);
+  });
 });

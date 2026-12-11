@@ -22,7 +22,8 @@ import {
   MIN_CONNECTOR_DEPTH,
   MIN_LIP_WIDTH,
   fromTongues,
-  placeSplitConnectors,
+  orderedPieces,
+  placeConnectorsOnPiece,
   placeSplitDovetails,
   uprightTongueAngle,
   plugHeight,
@@ -425,17 +426,25 @@ export function planSplitConnectors(runtime: ManifoldToplevel, wholePositive: Ma
   // A filament dowel keeps less: the room it was placed with on the cut face, all the way down (Discussion #1986).
   const probeRadius = filamentDowels(options) ? filamentDowelEdgeMargin() : (pocket ? pocket.pocketDiameter / 2 : connectorHoleRadius(options)) + HOLE_SIDE_WALL;
   const probeLength = (pocket ? pocket.pocketDepth : options.depth) + CONNECTOR_FLOOR_SKIN;
-  const fits = (half: ManifoldSolid, upward: boolean) => {
-    if (!placed.points.length) return [];
-    const probe = runtime.Manifold.cylinder(probeLength, probeRadius, probeRadius, CONNECTOR_SIDES);
-    created.push(probe);
-    const probes = placed.points.map(([a, b]) => {
+  const probe = runtime.Manifold.cylinder(probeLength, probeRadius, probeRadius, CONNECTOR_SIDES);
+  created.push(probe);
+  const framedPositive = positive.transform(toFrame);
+  created.push(framedPositive);
+  const framedNegative = negative.transform(toFrame);
+  created.push(framedNegative);
+  // A half that does not reach far enough from the plane holds no probe, whatever the spot: no boolean needed to see it.
+  const reaches = (framed: ManifoldSolid, upward: boolean) => {
+    const box = framed.boundingBox();
+    return upward ? box.max[2] - (position + SECTION_STEP) >= PROBE_INSIDE * probeLength - 1e-3 : position - SECTION_STEP - box.min[2] >= PROBE_INSIDE * probeLength - 1e-3;
+  };
+  const fits = (framed: ManifoldSolid, upward: boolean, spots: ReadonlyArray<readonly [number, number]>) => {
+    if (!spots.length) return [];
+    if (!reaches(framed, upward)) return spots.map(() => false);
+    const probes = spots.map(([a, b]) => {
       const placedProbe = probe.translate([a, b, upward ? position + SECTION_STEP : position - SECTION_STEP - probeLength]);
       created.push(placedProbe);
       return placedProbe;
     });
-    const framed = half.transform(toFrame);
-    created.push(framed);
     const inside = framed.intersect(unionOf(runtime, probes, created));
     created.push(inside);
     return probes.map((each) => {
@@ -444,30 +453,43 @@ export function planSplitConnectors(runtime: ManifoldToplevel, wholePositive: Ma
       return kept.volume() >= PROBE_INSIDE * each.volume();
     });
   };
-  // Where a connector does not fit its half, the next try spreads them over the spots that do (Discussion #2609: two dowels
-  // side by side where both halves are thick, not one above the other with the upper one in a thin place).
-  const avoid: Array<{ x: number; y: number }> = [];
-  let placed = placeSplitConnectors(pieces, basePlacement);
-  let points: Array<[number, number]> = [];
-  const asked = placed.points.length;
-  for (let round = 0; round < 8; round += 1) {
-    const above = fits(positive, true);
-    const below = options.kind === "dowels" || magnets ? fits(negative, false) : above.map(() => true);
-    points = placed.points.filter((_, index) => above[index] && below[index]);
-    if (points.length === placed.points.length || round === 7) break;
-    placed.points.forEach(([x, y], index) => {
-      if (!(above[index] && below[index])) avoid.push({ x, y });
-    });
-    const next = placeSplitConnectors(pieces, { ...basePlacement, avoid, avoidRadius: probeRadius * 3 });
-    if (next.points.length < points.length) break;
-    placed = { ...next, faces: placed.faces, tooSmall: placed.tooSmall };
+  const bothHalves = options.kind === "dowels" || magnets;
+  const points: Array<[number, number]> = [];
+  let tooSmall = 0;
+  let tooThin = 0;
+  const ordered = orderedPieces(pieces);
+  // Piece by piece: where a connector does not fit its half, the next try spreads them over the spots that do, and the best
+  // try is kept (Discussion #2609: two dowels side by side where both halves are thick, not one above the other with the
+  // upper one in a thin place). A piece whose connectors all fit is not touched by what happens on another.
+  for (const rings of ordered) {
+    let spots = placeConnectorsOnPiece(rings, basePlacement);
+    if (!spots.length) {
+      tooSmall += 1;
+      continue;
+    }
+    const asked = spots.length;
+    const avoid: Array<{ x: number; y: number }> = [];
+    let best: Array<[number, number]> = [];
+    for (let round = 0; round < 8 && spots.length; round += 1) {
+      const above = fits(framedPositive, true, spots);
+      const below = bothHalves ? fits(framedNegative, false, spots) : above.map(() => true);
+      const kept = spots.filter((_, index) => above[index] && below[index]);
+      if (kept.length > best.length) best = kept;
+      if (kept.length === spots.length || best.length >= asked) break;
+      spots.forEach(([x, y], index) => {
+        if (!(above[index] && below[index])) avoid.push({ x, y });
+      });
+      spots = placeConnectorsOnPiece(rings, { ...basePlacement, avoid, avoidRadius: probeRadius * 3 });
+    }
+    points.push(...best);
+    tooThin += asked - best.length;
   }
   return {
     frame,
     position,
     points,
     tongues: [],
-    tally: { placed: points.length, faces: placed.faces, tooSmall: placed.tooSmall, tooThin: Math.max(0, asked - points.length) },
+    tally: { placed: points.length, faces: ordered.length, tooSmall, tooThin },
   };
 }
 

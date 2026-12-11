@@ -786,7 +786,7 @@ export function addConnectorTallies(a: SplitConnectorTally, b: SplitConnectorTal
 }
 
 /** The pieces of a cut face that have an outline, in a fixed order whatever order they came in: by where they lie. */
-function orderedPieces(pieces: ReadonlyArray<readonly SectionRing[]>) {
+export function orderedPieces(pieces: ReadonlyArray<readonly SectionRing[]>) {
   const corner = (rings: readonly SectionRing[]) => {
     let x = Number.POSITIVE_INFINITY;
     let y = Number.POSITIVE_INFINITY;
