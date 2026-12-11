@@ -311,6 +311,22 @@ describe("a ring with a slit (#2123)", () => {
     }
   });
 
+  it("finds a D-shape of a short arc in every rotation of its corners", () => {
+    for (const [degrees, segments] of [[110, 10], [115, 16], [130, 12], [150, 10]]) {
+      const arc = Array.from({ length: segments + 1 }, (_, index) => ({ u: 50 * Math.cos((index / segments) * ((degrees * Math.PI) / 180)), v: 50 * Math.sin((index / segments) * ((degrees * Math.PI) / 180)) }));
+      for (let rotate = 0; rotate < arc.length; rotate += 1) {
+        const turned: SectionLoop = { closed: true, points: [...arc.slice(rotate), ...arc.slice(0, rotate)] };
+        expect(circlesOfLoop(turned)).toHaveLength(1);
+      }
+    }
+  });
+
+  it("finds an arc of eight corners", () => {
+    const arc = Array.from({ length: 8 }, (_, index) => ({ u: 50 * Math.cos((index / 7) * 2.6), v: 50 * Math.sin((index / 7) * 2.6) }));
+    expect(circlesOfLoop({ closed: true, points: arc })).toHaveLength(1);
+    expect(circlesOfLoop({ closed: false, points: arc })).toHaveLength(1);
+  });
+
   it("does not take the rounded corner of a box for a circle", () => {
     const points = [{ u: 0, v: 0 }];
     for (let index = 0; index <= 12; index += 1) points.push({ u: 10 + 5 * Math.sin((index / 12) * Math.PI / 2), v: 5 - 5 * Math.cos((index / 12) * Math.PI / 2) });
