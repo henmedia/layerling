@@ -6,6 +6,7 @@ import { normalizeTextEdge, topTextEdge } from "@/lib/textEdge";
 import { textBackFit, textOutlineClearance, textOutlineReach } from "@/lib/textFill";
 import { DEFAULT_KEYRING_DIAMETER, freeKeyringAt, KEYRING_HOLE_EDGE_DISTANCE, keyringAlongLimit, keyringEarRadius, MAX_KEYRING_DIAMETER, MIN_KEYRING_DIAMETER, TEXT_KEYRING_SIDES, textFillExtent, textKeyringOf, textKeyringReaches, textLetterBox, textLetterOffset } from "@/lib/textGeometry";
 import { normalizeTagBack, tagBackDepthFor, withBackFit } from "@/lib/tagBack";
+import { DEFAULT_TEXT_LOGO_COLOR } from "@/lib/textLogo";
 import type { FlushLayer, FreeKeyring, SketchStroke, SketchStrokeJoin, TagBack, TextEdge, TextKeyring, TextKeyringSide, WorkplaneShape } from "@/types/layerling";
 
 /**
@@ -209,6 +210,8 @@ export function textLayerSource(text: WorkplaneShape): WorkplaneShape {
   // A layer is named "<name> <number>"; the stack's name is the part before the number.
   return {
     ...rest,
+    // A logo (Discussion #2604) is laid out with the letters: the source has letters and logo.
+    ...(rest.textLogo ? { textLogo: { ...rest.textLogo, draw: "with" as const } } : {}),
     name: text.name.replace(/\s\d+$/, ""),
     x: round(text.x + middle.x),
     z: round(text.z + middle.z),
@@ -364,8 +367,28 @@ export function textLayerShapes(source: WorkplaneShape, layers: readonly TextLay
     below += layer.height;
     return shape;
   });
-  const topDown = shapes.reverse();
+  const topDown = withTagLogo(shapes.reverse());
   return backText ? withTagBack(topDown, backText, flushes[layers.length - 1]?.depth ?? 0, up, ids[layers.length]) : topDown;
+}
+
+/**
+ * A name tag's logo (Discussion #2604): every layer has it in its box, the layers under the letters grow round letters
+ * and logo, the letters' own layer leaves it out, and a part of its own beside the letters - as high, at the same
+ * place, in the logo's colour - draws it. The part's id follows the letters' layer's, so it is kept when built again.
+ */
+function withTagLogo(topDown: WorkplaneShape[]): WorkplaneShape[] {
+  const top = topDown[0];
+  const logo = top?.textLogo;
+  if (!top || !logo) return topDown;
+  const { textEdge: _edge, ...plain } = top;
+  const part: WorkplaneShape = {
+    ...plain,
+    id: `${top.id}-logo`,
+    name: `${top.name.replace(/\s\d+$/, "")} logo`,
+    color: logo.color ?? DEFAULT_TEXT_LOGO_COLOR,
+    textLogo: { ...logo, draw: "only" },
+  };
+  return [{ ...top, textLogo: { ...logo, draw: "without" } }, part, ...topDown.slice(1)];
 }
 
 /**
@@ -412,7 +435,9 @@ export type TextLayerStack = { source: WorkplaneShape; layers: TextLayer[]; ids:
 export function textLayersOf(all: WorkplaneShape[]): TextLayerStack | null {
   // The back text's fill (tagBack.ts) is no layer: it is read with the back.
   const fillPart = all.find((shape) => shape.kind === "text" && shape.textBackFill);
-  const shapes = all.filter((shape) => !(shape.kind === "text" && shape.textBackFill));
+  // The logo's own part (Discussion #2604) is no layer either: its colour is the logo's.
+  const logoPart = all.find((shape) => shape.kind === "text" && shape.textLogo?.draw === "only");
+  const shapes = all.filter((shape) => !(shape.kind === "text" && (shape.textBackFill || shape.textLogo?.draw === "only")));
   if (!shapes.length || shapes.some((shape) => shape.kind !== "text")) return null;
   const words = new Set(shapes.map((shape) => `${shape.text ?? "TEXT"}\u0000${shape.font ?? "Multilanguage"}\u0000${Boolean(shape.textCurved)}`));
   if (words.size !== 1) return null;
@@ -437,7 +462,8 @@ export function textLayersOf(all: WorkplaneShape[]): TextLayerStack | null {
     }, DEFAULT_TEXT_LAYERS[0]);
   });
   // The letters are the same in every layer; the top one is as good a source as any.
-  const source = textLayerSource(topDown[0]);
+  const read = textLayerSource(topDown[0]);
+  const source = read.textLogo && logoPart ? { ...read, textLogo: { ...read.textLogo, color: logoPart.color } } : read;
   const bottom = topDown[topDown.length - 1];
   // The key ring hole (#215) is the bottom layer's, where the ear is.
   const ring = textKeyringOf(bottom);

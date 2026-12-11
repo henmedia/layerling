@@ -17707,7 +17707,8 @@ export function LayerlingEditor({
     const flush = patch.flush !== undefined ? patch.flush : stack.flush;
     // Text on the back (tagBack.ts) as the card sets it, else as the stack has it; the 2D kernel says whether it fits.
     const back = patch.back !== undefined ? patch.back : stack.back;
-    if (back && !loadedManifoldRuntime()) await getManifoldRuntime().catch(() => null);
+    // Text on the back and a logo (Discussion #2604) are built by the 2D kernel.
+    if ((back || source.textLogo) && !loadedManifoldRuntime()) await getManifoldRuntime().catch(() => null);
     const next = layeredTextShape(source, layers, wasText ? [] : stack.ids, selectedShape.id, selectedShape, stack.source.text, keyring, flush, back);
     if (patch.keyringTab) {
       const bottom = layers[layers.length - 1];

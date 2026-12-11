@@ -1046,6 +1046,28 @@ export type SketchProfile = {
   notes?: SketchNote[];
 };
 
+/**
+ * A logo on a name tag's front (Discussion #2604): one outline, traced from an SVG or a picture as the icon tag's,
+ * standing left or right of the letters or above them. Every layer of the tag carries it, so the layers under the
+ * letters grow round letters and logo together; `draw` says what a layer draws of it.
+ */
+export type TextLogo = {
+  /** The outline's rings (even-odd), x and z about its own middle, its longer side 1 long. */
+  rings: [number, number][][];
+  /** Its longer side, in mm. */
+  size: number;
+  /** Where it stands beside the letters. */
+  place: TextLogoPlace;
+  /** "with": letters and logo (the layers under the letters); "without": the letters alone (their own layer); "only": the logo alone (its part). */
+  draw: "with" | "without" | "only";
+  /** Its colour: the logo's part keeps it, the layers under the letters carry it along. */
+  color?: string;
+  /** The file it was traced from, shown on the card. */
+  name?: string;
+};
+
+export type TextLogoPlace = "left" | "right" | "top";
+
 /** Where the cross-section of a sweep sits on its path, across it. */
 export type SweepAnchor = "left" | "center" | "right";
 
@@ -2130,6 +2152,8 @@ export type WorkplaneShape = {
   /** The bottom layer of a name tag with text on its back: see TagBack. With `textBackFill`, the part that fills that text. */
   textBack?: TagBack;
   textBackFill?: boolean;
+  /** A name tag's logo beside or above its letters (Discussion #2604): see TextLogo. */
+  textLogo?: TextLogo;
   /**
    * Straight text only (#382): the letters are stretched to fill the box in both directions, so a
    * capital can be made lower or narrower as in Tinkercad. Without it the letters keep their

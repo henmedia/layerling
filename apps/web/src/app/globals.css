@@ -22243,3 +22243,57 @@ html[data-theme="dark"] .outliner-item.outliner-folder.selected > .outliner-row-
 html[data-theme="dark"] .outliner-item.outliner-folder > .outliner-row-main:hover {
   background: rgba(48, 41, 34, 0.6);
 }
+
+/* A name tag's logo (Discussion #2604): a section of its own on the card, closed while the tag has none. */
+.name-tag-logo {
+  display: grid;
+  gap: 8px;
+  padding: 8px 10px;
+  border: 1px solid #e4d6c6;
+  border-radius: 10px;
+}
+
+.name-tag-logo-header {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0;
+  color: #746352;
+  font: 700 14px/1.2 var(--font-ui);
+  text-align: left;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+
+.name-tag-logo-header > small {
+  margin-left: auto;
+  overflow: hidden;
+  color: #9a8a79;
+  font-weight: 600;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.name-tag-logo-header > svg.collapsed {
+  transform: rotate(-90deg);
+}
+
+.name-tag-logo-body {
+  display: grid;
+  gap: 8px;
+}
+
+.name-tag-logo-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+html[data-theme="dark"] .name-tag-logo {
+  border-color: #3b4046;
+}
+
+html[data-theme="dark"] .name-tag-logo-header {
+  color: #c9ccd1;
+}
