@@ -1150,6 +1150,8 @@ function cachedUnplacedMesh(shape: WorkplaneShape) {
 function rememberUnplacedMesh(shape: WorkplaneShape, mesh: MeshData) {
   // A building part built before the kernel arrived is its pieces as they are, not yet one body: built again then.
   if (shape.kind === "archPart" && !loadedManifoldRuntime()) return;
+  // So are entry stairs (Discussion #2602): their steps, planks, posts and rails overlap until the kernel joins them.
+  if (shape.kind === "entryStairs" && !loadedManifoldRuntime()) return;
   // So are a Skadis part, a Gridfinity bin and a box with a frame: before the kernel they are a plain stand-in (no slots,
   // shelves, dividers or round ends), which every later reader of the mesh would have kept (Antigravity round 33).
   if ((shape.kind === "skadis" || shape.kind === "gridfinity" || shape.kind === "box" || shape.kind === "roundedBox") && !loadedManifoldRuntime()) return;
