@@ -137,7 +137,7 @@ export function MagnetPocketPanel({
       ) : null}
     </>
   ) : null;
-  const partnerLine = !both || !ready || allCorners
+  const partnerLine = !both || !ready || (allCorners && Boolean(coordinates))
     ? null
     : partner.state === "looking"
       ? t("magnetPocket.partner.looking")
