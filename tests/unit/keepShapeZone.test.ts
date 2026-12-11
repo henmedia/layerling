@@ -393,13 +393,17 @@ describe("keep-shape zones with a stretch", () => {
   it("keeps the whole stretch taken out or replaced clear of a zone (Antigravity, round 3 of PR #2614)", () => {
     const scene = [plate(), zone()];
     for (const stretch of [{ length: -12, fill: "cut" }, { length: 12, fill: "replace" }]) {
+      // Shortening needs body beyond the 12 mm it takes out: after the zone only 5 mm are left, so it goes before it.
       const after = stretchPlaneClearOfZones(plane(6), [scene[0]], scene, stretch)!;
-      expect(after.plane.position).toBeCloseTo(15.01, 6);
+      expect(after.plane.position).toBeCloseTo(stretch.length < 0 ? -7.01 : 15.01, 6);
       const before = stretchPlaneClearOfZones(plane(-5), [scene[0]], scene, stretch)!;
       expect(before.moved).toBe(true);
       expect(before.plane.position).toBeCloseTo(-7.01, 6);
       expect(stretchPlaneClearOfZones(plane(-10), [scene[0]], scene, stretch)!.moved).toBe(false);
     }
+    // A zone in the middle leaves no room for 12 mm out on either side (Antigravity, round 4).
+    const middle = [plate(), zone({ x: 0, size: 20, width: 20, depth: 10 })];
+    expect(stretchPlaneClearOfZones(plane(0), [middle[0]], middle, { length: -12, fill: "cut" })).toBeNull();
     // Lengthening only draws out the plane's cut: a plane before the zone stays.
     expect(stretchPlaneClearOfZones(plane(-5), [scene[0]], scene, { length: 12, fill: "cut" })!.moved).toBe(false);
   });

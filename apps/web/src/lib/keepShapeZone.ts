@@ -632,7 +632,10 @@ export function stretchPlaneClearOfZones<T extends { normal: [number, number, nu
   const clearAt = (at: number) => !merged.some(([a, b]) => (width > 0 ? at < b && at + width > a : at > a && at < b));
   if (clearAt(position)) return { plane, moved: false, zones: zones.length };
   const bodies = targets.filter((shape) => !isKeepShapeZone(shape)).map(span);
-  const inBodies = (value: number) => bodies.some(([a, b]) => value > a + 1e-3 && value < b - 1e-3);
+  // Shortening needs the body to go on past the stretch it takes out, or there is nothing to bring back (Antigravity,
+  // round 4 of PR #2614); replacing ends at the body's end by itself.
+  const beyond = stretch && stretch.fill !== "replace" && stretch.length < 0 ? width : 0;
+  const inBodies = (value: number) => bodies.some(([a, b]) => value > a + 1e-3 && value + beyond < b - 1e-3);
   // Just after a zone, or so far before one that the stretch ends where it begins; the nearest that is clear of them all.
   const choices = merged.flatMap(([a, b]) => [b, a - width]).filter((value) => clearAt(value) && inBodies(value)).sort((p, q) => Math.abs(p - position) - Math.abs(q - position));
   if (!choices.length) return null;
