@@ -1343,8 +1343,9 @@ html[data-theme="dark"] .dashboard-trademark {
     width: calc(100vw - 32px);
   }
 
+  /* The whole row beside the icon (18 px and a 10 px gap), so a lone button wraps below as well. */
   .tab-presence-notice > span:not(.tab-presence-actions) {
-    flex: 1 1 0;
+    flex: 1 1 calc(100% - 28px);
     min-width: 0;
   }
 
