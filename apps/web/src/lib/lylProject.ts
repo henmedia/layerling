@@ -1629,6 +1629,9 @@ function inspectZipBeforeExpansion(bytes: Uint8Array, options: { totalByCaller?:
     if (!safeArchivePath(name) || names.has(name)) throw new Error(".lyl package contains an unsafe or duplicate file path");
     names.add(name);
     sizes.set(name, expanded);
+    // unzipArchive reads a name without the UTF-8 flag as Latin-1: the size counts under that name too, or a file named
+    // with other letters than ASCII would count as nothing when the total is left to the caller (Antigravity, round 1).
+    if (!(flags & 2048)) sizes.set(strFromU8(bytes.subarray(offset + 46, offset + 46 + nameLength), true), expanded);
     if (expanded > LYL_LIMITS.assetBytes && name !== "project.json") throw new Error(`Asset '${name}' exceeds the expansion limit`);
     if (name === "project.json") {
       hasProject = true;

@@ -115,4 +115,35 @@ describe("opening a design with its current state only (#1157)", () => {
     expect(restored.shapes.map((shape) => [shape.id, shape.width])).toEqual([["box-1", 40]]);
     expect(restored.history).toHaveLength(1);
   });
+
+  it("counts a file whose name is not ASCII and has no UTF-8 flag under the name it is unpacked by (#2626, Antigravity round 1)", async () => {
+    const saved = await packageWithHistory([[box("box-1")]], 0);
+    const files = unzipSync(saved);
+    const document = JSON.parse(strFromU8(files["project.json"])) as LylProjectDocumentV1;
+    // Five used files with a name of letters outside ASCII, which the directory says are 250 MB each.
+    const names = [0, 1, 2, 3, 4].map((index) => `assets/\u00e9-${index}.bin`);
+    // The design names them as unzipArchive reads them from a directory without the UTF-8 flag: as Latin-1.
+    const read = (name: string) => strFromU8(strToU8(name), true);
+    document.assets.push(...names.map((name, index) => ({ id: `big-${index}`, path: read(name), kind: "mesh", mimeType: "application/octet-stream" }) as never));
+    const scene = document.states.find((state) => state.id === document.sceneStateId)!;
+    (scene as unknown as { extra: string[] }).extra = names.map((_, index) => `big-${index}`);
+    files["project.json"] = strToU8(JSON.stringify(document));
+    names.forEach((name) => { files[name] = strToU8("x"); });
+    const packed = zipSync(files);
+    const view = new DataView(packed.buffer, packed.byteOffset, packed.byteLength);
+    let eocd = packed.byteLength - 22;
+    while (view.getUint32(eocd, true) !== 0x06054b50) eocd -= 1;
+    let offset = view.getUint32(eocd + 16, true);
+    for (let entry = 0; entry < view.getUint16(eocd + 10, true); entry += 1) {
+      const nameLength = view.getUint16(offset + 28, true);
+      const name = strFromU8(packed.subarray(offset + 46, offset + 46 + nameLength));
+      if (name.startsWith("assets/") && name.includes("-") && !name.includes("history")) {
+        // Written as Latin-1 bytes without the UTF-8 flag, as an old packer would.
+        view.setUint16(offset + 8, view.getUint16(offset + 8, true) & ~2048, true);
+        view.setUint32(offset + 24, 250 * 1024 * 1024, true);
+      }
+      offset += 46 + nameLength + view.getUint16(offset + 30, true) + view.getUint16(offset + 32, true);
+    }
+    await expect(importLylProject(packed, { currentStateOnly: true })).rejects.toThrow("1 GB safety limit");
+  });
 });
