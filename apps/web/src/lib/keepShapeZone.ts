@@ -143,13 +143,25 @@ export type KeepSizeScale = { x: KeepSizeAxis; y: KeepSizeAxis; z: KeepSizeAxis 
  * The map for a box of bodies scaled by `factor` from `from` (the middle of its bottom), the zones in `zones` keeping
  * their slabs; or the axis that cannot take the change.
  */
-export function keepSizeScaleFor(box: Cuboid, from: [number, number, number], factor: number, zones: readonly WorkplaneShape[]): KeepSizeScale | { failed: "x" | "y" | "z" } {
+export function keepSizeScaleFor(
+  box: Cuboid,
+  from: [number, number, number],
+  factor: number,
+  zones: readonly WorkplaneShape[],
+  bodyBoxes: readonly Cuboid[] = [],
+): KeepSizeScale | { failed: "x" | "y" | "z" } {
   const zoneBoxes = zones.map(meshAabb);
+  // Whether a zone runs through is judged against the bodies it reaches into, not the whole layout: a hole through one
+  // plate runs through it even when another, taller body in the same layout sticks out past it.
+  const reached = zoneBoxes.map((zone) => {
+    const hit = bodyBoxes.filter((body) => boxesTouch(body, zone));
+    return hit.length ? boxOfCuboids(hit) : box;
+  });
   const axis = (key: "X" | "Y" | "Z", index: number) => {
     const min = box[`min${key}`];
     const max = box[`max${key}`];
     const kept = zoneBoxes
-      .map((zone) => keptSlab(zone[`min${key}`], zone[`max${key}`], min, max))
+      .map((zone, at) => keptSlab(zone[`min${key}`], zone[`max${key}`], reached[at][`min${key}`], reached[at][`max${key}`]))
       .filter((slab): slab is Interval => slab !== null);
     return keepSizeAxis(min, max, from[index], factor, kept);
   };
@@ -334,12 +346,16 @@ export function scaleShapesByPercentKeepingZones(
     // only, changes nothing, as the window shows.
     const zones = keepShapeZonesReaching(group, scene);
     if (!zones.length) continue;
-    const grouped = group.find((shape) => shape.groupedShapes?.length && canKeepSizeScale(shape));
+    // A group a zone reaches into is refused (its parts would be lost in the one mesh); one no zone reaches is left out of
+    // the map and scaled plainly with the rest, so a zone elsewhere in the layout does not stop it.
+    const grouped = group.find((shape) => shape.groupedShapes?.length && canKeepSizeScale(shape) && keepShapeZonesReaching([shape], scene).length > 0);
     if (grouped) return { ok: false, reason: "zoneGroup", name: grouped.name };
-    const box = boxOfCuboids(group.map(meshAabb));
-    const map = keepSizeScaleFor(box, [(box.minX + box.maxX) / 2, box.minY, (box.minZ + box.maxZ) / 2], factor, zones);
+    const mapped = group.filter((shape) => !(shape.groupedShapes?.length && canKeepSizeScale(shape)));
+    if (!mapped.length) continue;
+    const box = boxOfCuboids(mapped.map(meshAabb));
+    const map = keepSizeScaleFor(box, [(box.minX + box.maxX) / 2, box.minY, (box.minZ + box.maxZ) / 2], factor, zones, mapped.filter(canKeepSizeScale).map(meshAabb));
     if ("failed" in map) return { ok: false, reason: "zoneTooLarge", name: group.length === 1 ? group[0].name : undefined };
-    for (const shape of group) {
+    for (const shape of mapped) {
       handled.add(shape.id);
       if (!canKeepSizeScale(shape)) {
         patches.push({ id: shape.id, patch: keepSizeMovedPatch(shape, map) });
@@ -361,11 +377,21 @@ export function scaleShapesByPercentKeepingZones(
       if (!zone.locked) patches.push({ id: zone.id, patch: keepSizeMovedPatch(zone, map) });
     }
   }
+  // Bodies no zone reached (a group among them) are scaled plainly; together, around the middle of the whole selection,
+  // as the plain scale does, so they stay where the layout puts them.
   const rest = bodies.filter((shape) => !handled.has(shape.id));
   if (rest.length) {
-    const plain = scaleShapesByPercent(rest, percent, mode, maxSize);
+    const restIds = new Set(rest.map((shape) => shape.id));
+    const plain = scaleShapesByPercent(mode === "together" ? bodies : rest, percent, mode, maxSize);
     if (!plain.ok) return plain;
-    patches.push(...plain.patches);
+    patches.push(...plain.patches.filter((patch) => restIds.has(patch.id)));
+  }
+  // A zone among the selection that no body reached is moved with the layout, never scaled.
+  const loose = shapes.filter((shape) => isKeepShapeZone(shape) && !zonesUsed.has(shape.id) && !shape.locked);
+  if (mode === "together" && loose.length) {
+    const box = boxOfCuboids(bodies.map(meshAabb));
+    const map = keepSizeScaleFor(box, [(box.minX + box.maxX) / 2, box.minY, (box.minZ + box.maxZ) / 2], factor, []);
+    if (!("failed" in map)) loose.forEach((zone) => patches.push({ id: zone.id, patch: keepSizeMovedPatch(zone, map) }));
   }
   return { ok: true, patches, zones: zonesUsed.size };
 }

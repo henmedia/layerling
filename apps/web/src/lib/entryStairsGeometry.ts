@@ -66,12 +66,14 @@ function beam(a: { z: number; y: number }, b: { z: number; y: number }, side: nu
   const nz = -dy * (side / 2);
   const ny = dz * (side / 2);
   const inside = (z: number) => Math.min(deep, Math.max(0, z));
+  // A bar thicker than the room under it would dip below the foot: its corners stay on or above the ground.
+  const above = (y: number) => Math.max(0, y);
   return extrude(
     [
-      { z: inside(a.z + nz), y: a.y + ny },
-      { z: inside(b.z + nz), y: b.y + ny },
-      { z: inside(b.z - nz), y: b.y - ny },
-      { z: inside(a.z - nz), y: a.y - ny },
+      { z: inside(a.z + nz), y: above(a.y + ny) },
+      { z: inside(b.z + nz), y: above(b.y + ny) },
+      { z: inside(b.z - nz), y: above(b.y - ny) },
+      { z: inside(a.z - nz), y: above(a.y - ny) },
     ],
     x0,
     x1,
@@ -123,7 +125,7 @@ function stairsPieces(layout: EntryStairsLayout): Piece[] {
       // It ends in the middle of the lowest post and of the landing's: further on it would reach past the stairs' front
       // or rise above the level rail.
       if (layout.treads.length) pieces.push(beam(top(lowest), top(landingPost), rail, deep, x0, x1));
-      pieces.push(box(x0, x1, rise + height - rail, rise + height, 0, Math.min(deep, landingPost.z + half)));
+      pieces.push(box(x0, x1, Math.max(0, rise + height - rail), rise + height, 0, Math.min(deep, landingPost.z + half)));
     }
   }
   return pieces;
