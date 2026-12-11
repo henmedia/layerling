@@ -854,6 +854,11 @@ export function normalizeShapeCustomizations(value: unknown, fallback: ShapeCust
       // The board's slot chamfer and its split for a print bed (Discussion #2478): 0 is none and not split.
       entry.skadisSlotChamfer = optionalShapeNumber(source.skadisSlotChamfer, fallbackEntry?.skadisSlotChamfer, 0, MAX_SKADIS_SLOT_CHAMFER);
       entry.skadisSplitBed = optionalShapeNumber(source.skadisSplitBed, fallbackEntry?.skadisSplitBed, 0, MAX_SKADIS_SPLIT_BED);
+      // The board's open edges (Discussion #1427): a list such as "left,top", kept in a fixed order; closed when unset.
+      const open = source.skadisOpenEdges ?? fallbackEntry?.skadisOpenEdges;
+      // Read here without the geometry module, which this file stays clear of; the same order skadisOpenEdgesValue keeps.
+      const edges = typeof open === "string" ? ["left", "right", "top", "bottom"].filter((edge) => open.toLowerCase().split(/[\s,]+/).includes(edge)) : [];
+      entry.skadisOpenEdges = edges.length > 0 ? edges.join(",") : undefined;
     }
     if (kind === "port") {
       entry.cornerFillet = optionalShapeNumber(source.cornerFillet, fallbackEntry?.cornerFillet, 0, MAX_CUSTOM_SHAPE_DIMENSION / 2);

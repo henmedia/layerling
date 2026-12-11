@@ -17,6 +17,7 @@ import {
 } from "@/lib/skadisGeometry";
 import { rememberManifoldRuntime } from "@/lib/manifoldHandle";
 import { libraryShapeAssets, makeShapeFromAsset } from "@/lib/shapeCatalog";
+import { normalizeShapeCustomizations } from "@/lib/workplaneSettings";
 
 /*
  * Open edges on the Nordic Board (Discussion #1427): an edge that runs through a column or row of slots, so that boards
@@ -136,6 +137,9 @@ describe("Nordic Board with open edges (Discussion #1427)", () => {
     expect(board.skadisOpenEdges).toBe("left,top");
     const hook = makeShapeFromAsset(libraryShapeAssets.find((entry) => entry.id === "skadis")!, { x: 0, z: 0 }, { skadisOpenEdges: "left" });
     expect(hook.skadisOpenEdges).toBeUndefined();
+    // The MCP's settings go through the shape settings first, which keep the edges in their order.
+    expect(normalizeShapeCustomizations({ skadis: { skadisOpenEdges: "top, right,nowhere" } }).skadis?.skadisOpenEdges).toBe("right,top");
+    expect(normalizeShapeCustomizations({ skadis: { skadisOpenEdges: "nowhere" } }).skadis?.skadisOpenEdges).toBeUndefined();
   });
 });
 
