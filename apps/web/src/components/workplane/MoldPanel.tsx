@@ -10,7 +10,7 @@ import { findingKindName, findingRemedy, findingValueText } from "@/components/w
 import { formatPrintCheckArea } from "@/components/workplane/checkResultPlaces";
 import { formatEstimateNumber } from "@/lib/editorBooleans";
 import {
-  MOLD_BOX_SHAPES, MOLD_CAST_MATERIAL_DATA, MOLD_CAST_MATERIALS, MOLD_DIE_MODES, MOLD_DIRECTIONS, MOLD_KINDS, MOLD_LIMITS, MOLD_MATERIALS, MOLD_MIN_STRONG_WALL, MOLD_ML_PER_US_FL_OZ,
+  MOLD_BOX_SHAPES, MOLD_CAST_MATERIAL_DATA, MOLD_CAST_MATERIALS, MOLD_DIE_DETAILS, MOLD_DIE_MODES, MOLD_DIRECTIONS, MOLD_KINDS, MOLD_LIMITS, MOLD_MATERIALS, MOLD_MIN_STRONG_WALL, MOLD_ML_PER_US_FL_OZ,
   MOLD_OPENING_KINDS, MOLD_OUTERS, MOLD_OUTPUTS, MOLD_PIECES, MOLD_POURS, moldDieClearance, moldMixNames, moldWarningText,
   type MoldAnalysis, type MoldDirection, type MoldFigures, type MoldOpeningKind, type MoldOptions,
 } from "@/lib/moldTool";
@@ -81,7 +81,7 @@ export function MoldPanel({
       onChange={(value) => onChange({ [key]: value } as Partial<MoldOptions>)}
     />
   );
-  const radio = <K extends "kind" | "dieMode" | "direction" | "castMaterial" | "outer" | "output" | "pieces" | "pour" | "boxShape" | "moldMaterial">(key: K, options: readonly MoldOptions[K][], label: (option: MoldOptions[K]) => string, extra?: (option: MoldOptions[K]) => string | null) => (
+  const radio = <K extends "kind" | "dieMode" | "dieDetail" | "direction" | "castMaterial" | "outer" | "output" | "pieces" | "pour" | "boxShape" | "moldMaterial">(key: K, options: readonly MoldOptions[K][], label: (option: MoldOptions[K]) => string, extra?: (option: MoldOptions[K]) => string | null) => (
     <div className="edge-modifier-field shell-openings" role="radiogroup" aria-label={t(`mold.${key}`)}>
       <span>{t(`mold.${key}`)}</span>
       <div className="shell-opening-options">
@@ -372,7 +372,11 @@ export function MoldPanel({
           </div>
           {slider("material", 0.1)}
           <span className="shell-openings-summary">{t(settings.dieMode === "cut" ? "mold.clearanceCut" : "mold.clearanceForm", { mm: clearance })}</span>
-          {settings.dieMode === "relief" ? <span className="shell-openings-summary">{t("mold.reliefHint")}</span> : slider("depth", 0.5)}
+          {settings.dieMode === "relief" ? (<>
+            <span className="shell-openings-summary">{t("mold.reliefHint")}</span>
+            {radio("dieDetail", MOLD_DIE_DETAILS, (option) => t(`mold.dieDetail.${option}`))}
+            <span className="shell-openings-summary">{t("mold.dieDetailHint")}</span>
+          </>) : slider("depth", 0.5)}
           {slider("base", 0.5)}
           {check("pins")}
         </>) : null}

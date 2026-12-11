@@ -49,6 +49,15 @@ export type MoldKind = "twoPart" | "box" | "skin" | "core" | "halves" | "tray" |
 export const MOLD_KINDS: readonly MoldKind[] = ["twoPart", "box", "skin", "core", "halves", "tray", "die"];
 export type MoldDieMode = "form" | "cut" | "relief";
 export const MOLD_DIE_MODES: readonly MoldDieMode[] = ["form", "cut", "relief"];
+/** How fine a relief stamp's height field is worked out where it cannot be made exactly: finer takes longer. */
+export type MoldDieDetail = "normal" | "fine" | "veryFine";
+export const MOLD_DIE_DETAILS: readonly MoldDieDetail[] = ["normal", "fine", "veryFine"];
+/** Per detail level: how many cells the larger side of the master is cut into, and how small a cell may get, in mm. */
+const RELIEF_GRID: Readonly<Record<MoldDieDetail, { cells: number; smallest: number }>> = {
+  normal: { cells: 220, smallest: 0.2 },
+  fine: { cells: 400, smallest: 0.1 },
+  veryFine: { cells: 700, smallest: 0.05 },
+};
 /** The way a two-part mold opens: along X (left/right), Y (front/back) or Z (up/down), or the best of them, found. */
 /** "free": any direction, tilted `openTilt` degrees from straight up and turned `openTurn` degrees about the upright. */
 export type MoldDirection = "auto" | "x" | "y" | "z" | "free";
@@ -144,6 +153,8 @@ export type MoldOptions = {
   /** box: how much higher than the master the frame is. */
   above: number;
   dieMode: MoldDieMode;
+  /** die, relief: how fine the height field is where the stamp or the die cannot be made exactly. */
+  dieDetail: MoldDieDetail;
   /** die: the sheet's thickness. */
   material: number;
   /** die: how high the punch stands over its plate (and how deep the die's cavity is). */
@@ -216,7 +227,7 @@ export type MoldOptions = {
 export const MOLD_DEFAULTS: MoldOptions = {
   kind: "twoPart", wall: 5, gap: 10, parting: 50, autoParting: true, keys: true, keySize: 8, keyFit: 0.2, sprue: true, sprueDiameter: 8, vents: true,
   ventDiameter: 2.5, ears: false, boltDiameter: 4.5, prySlots: true, floor: 3, above: 12,
-  dieMode: "form", material: 1, depth: 5, base: 5, pins: true, pinDiameter: 6, pinFit: 0.25, rounding: 1,
+  dieMode: "form", dieDetail: "normal", material: 1, depth: 5, base: 5, pins: true, pinDiameter: 6, pinFit: 0.25, rounding: 1,
   direction: "auto", openTilt: 45, openTurn: 0, castMaterial: "silicone", shrinkage: 0.1, density: 1.1, draftLimit: 1, outer: "block", screws: false, screwDiameter: 3.4, bands: false,
   ventsOff: [], sprueShiftX: 0, sprueShiftY: 0, output: "print", ownOpenings: false, openings: [],
   pieces: "two", pour: "top", wick: false, wickDiameter: 2, seal: false, boxShape: "rect", shellSplit: true, drain: false, drainDiameter: 8, moldMaterial: "silicone",
@@ -319,6 +330,7 @@ export function normalizeMoldOptions(value?: Partial<Record<keyof MoldOptions, u
     ...numbers,
     kind,
     dieMode,
+    dieDetail: pickOne(raw.dieDetail, MOLD_DIE_DETAILS, defaults.dieDetail),
     direction: pickOne(raw.direction, MOLD_DIRECTIONS, defaults.direction),
     castMaterial: pickOne(raw.castMaterial, MOLD_CAST_MATERIALS, defaults.castMaterial),
     outer: pickOne(raw.outer, MOLD_OUTERS, defaults.outer),
@@ -909,6 +921,41 @@ function hasUndercut(runtime: ManifoldToplevel, solid: ManifoldSolid, low: numbe
 }
 
 /**
+ * The heights of the level steps of a relief made of nothing but level faces and upright walls, lowest first, or null
+ * when it has a face that is neither (a slope, a dome) or one facing down above `bottom`. More than 64 steps count as
+ * a free relief.
+ */
+function steppedLevels(solid: ManifoldSolid, bottom: number) {
+  const mesh = solid.getMesh();
+  const at = (index: number) => {
+    const offset = mesh.triVerts[index] * mesh.numProp;
+    return [mesh.vertProperties[offset], mesh.vertProperties[offset + 1], mesh.vertProperties[offset + 2]];
+  };
+  const levels = new Map<number, number>();
+  for (let index = 0; index < mesh.triVerts.length; index += 3) {
+    const [a, b, c] = [at(index), at(index + 1), at(index + 2)];
+    const nx = (b[1] - a[1]) * (c[2] - a[2]) - (b[2] - a[2]) * (c[1] - a[1]);
+    const ny = (b[2] - a[2]) * (c[0] - a[0]) - (b[0] - a[0]) * (c[2] - a[2]);
+    const nz = (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]);
+    const length = Math.hypot(nx, ny, nz);
+    if (length < 1e-12) continue;
+    const level = Math.max(a[2], b[2], c[2]);
+    const flat = level - Math.min(a[2], b[2], c[2]) < 1e-3;
+    // Upright within a few hundredths of a degree, or a sliver too thin to tell (its float corners tilt it).
+    if (Math.abs(nz) / length < 1e-3 || Math.abs(nz) < 2e-5) continue;
+    if (nz < 0 && flat && Math.abs(level - bottom) < 1e-3) continue;
+    if (nz < 0 || !flat) return null;
+    if (level - bottom < 1e-3) continue;
+    const key = Math.round(level * 1e3);
+    levels.set(key, Math.max(levels.get(key) ?? level, level));
+    if (levels.size > 64) return null;
+  }
+  // Steps closer than 0.01 mm are one: a cut between them would run through a face.
+  const sorted = [...levels.values()].sort((p, q) => p - q).filter((level, index, all) => index === all.length - 1 || all[index + 1] - level > 0.01);
+  return sorted.length ? sorted : null;
+}
+
+/**
  * How low a channel `r` wide coming down at (x, y) onto the master's top at `top` must reach before the master is wider
  * than it all round: stopped higher, it leaves a thin ring of the mold and a flat ceiling under it where the master's top
  * is round. Not below `floor`.
@@ -960,38 +1007,52 @@ function heightOver(mesh: { triVerts: Uint32Array; vertProperties: Float32Array;
 }
 
 /**
- * The master's top as heights above its bottom over a grid of `cell` from (x0, y0) to (x1, y1): for a relief stamp. Each
- * node takes the highest of the cells round it, so the relief is never lower than the master; `grown(t)` gives it grown
- * by `t` all round as a ball rolled over it would (the sheet lying on it), node by node.
+ * The master's top as heights above its bottom at the nodes of a grid `cell` apart from (x0, y0) to (x1, y1): for a
+ * relief stamp that cannot be the master itself. Each node takes the height of the master's top straight over it, read
+ * off its faces, so an edge stays where it is and is not grown by a cell into steps (Stefan, 11.12.2026: the stamp of a
+ * clean CAD relief came out in blocks); `grown(t)` gives it grown by `t` all round as a ball rolled over it would (the
+ * sheet lying on it), node by node.
  */
 function reliefField(solid: ManifoldSolid, cell: number, x0: number, y0: number, x1: number, y1: number, bottom: number) {
   const nx = Math.max(1, Math.ceil((x1 - x0) / cell));
   const ny = Math.max(1, Math.ceil((y1 - y0) / cell));
-  // The highest point over each cell, straight into a flat list: only the cells of the grid are asked for, so only
-  // they are gone through and kept.
-  const tops = new Float64Array(nx * ny);
-  const known = new Uint8Array(nx * ny);
-  topOverCells(solid, cell, x0, y0, (i, j, z) => {
-    if (!(i >= 0 && j >= 0 && i < nx && j < ny)) return;
-    const at = i * ny + j;
-    if (known[at] === 0 || z > tops[at]) {
-      known[at] = 1;
-      tops[at] = z;
+  const row = ny + 1;
+  // The highest face over each node, straight into a flat list; a node no face lies over stays on the ground.
+  const heights = new Float32Array((nx + 1) * row);
+  const mesh = solid.getMesh();
+  const at = (index: number) => {
+    const offset = mesh.triVerts[index] * mesh.numProp;
+    return [mesh.vertProperties[offset] - x0, mesh.vertProperties[offset + 1] - y0, mesh.vertProperties[offset + 2] - bottom];
+  };
+  for (let index = 0; index < mesh.triVerts.length; index += 3) {
+    const [a, b, c] = [at(index), at(index + 1), at(index + 2)];
+    const area = (b[0] - a[0]) * (c[1] - a[1]) - (c[0] - a[0]) * (b[1] - a[1]);
+    // An upright face has no height of its own over a node: the faces it joins have.
+    if (Math.abs(area) < 1e-9) continue;
+    const i0 = Math.max(0, Math.ceil(Math.min(a[0], b[0], c[0]) / cell - 1e-6));
+    const i1 = Math.min(nx, Math.floor(Math.max(a[0], b[0], c[0]) / cell + 1e-6));
+    const j0 = Math.max(0, Math.ceil(Math.min(a[1], b[1], c[1]) / cell - 1e-6));
+    const j1 = Math.min(ny, Math.floor(Math.max(a[1], b[1], c[1]) / cell + 1e-6));
+    for (let i = i0; i <= i1; i += 1) {
+      for (let j = j0; j <= j1; j += 1) {
+        const x = i * cell;
+        const y = j * cell;
+        const u = ((b[0] - x) * (c[1] - y) - (c[0] - x) * (b[1] - y)) / area;
+        const v = ((c[0] - x) * (a[1] - y) - (a[0] - x) * (c[1] - y)) / area;
+        const w = 1 - u - v;
+        if (u < -1e-9 || v < -1e-9 || w < -1e-9) continue;
+        const z = u * a[2] + v * b[2] + w * c[2];
+        if (z > heights[i * row + j]) heights[i * row + j] = z;
+      }
     }
-  }, nx - 1, ny - 1);
-  const cells = new Float32Array(nx * ny);
-  for (let at = 0; at < cells.length; at += 1) cells[at] = Math.max(0, (known[at] ? tops[at] : bottom) - bottom);
-  const cellAt = (i: number, j: number) => (i < 0 || j < 0 || i >= nx || j >= ny ? 0 : cells[i * ny + j]);
-  const node = (i: number, j: number) => Math.max(cellAt(i - 1, j - 1), cellAt(i, j - 1), cellAt(i - 1, j), cellAt(i, j));
+  }
+  const node = (i: number, j: number) => (i < 0 || j < 0 || i > nx || j > ny ? 0 : heights[i * row + j]);
   return {
     x0, y0, nx, ny, y1: y0 + ny * cell,
     node,
     grown(t: number) {
       const reach = Math.ceil(t / cell);
-      const row = ny + 1;
-      // Every node's height once (a cell's height is a 32-bit number, and so is the highest of four of them).
-      const nodes = new Float32Array((nx + 1) * row);
-      for (let i = 0; i <= nx; i += 1) for (let j = 0; j <= ny; j += 1) nodes[i * row + j] = node(i, j);
+      const nodes = heights;
       // The ball's steps and how high it stands over a node at each of them, once for all nodes.
       const stepsI: number[] = [];
       const stepsJ: number[] = [];
@@ -1061,10 +1122,17 @@ function terrain(runtime: ManifoldToplevel, x0: number, y0: number, cell: number
   const tris: number[] = [];
   const top = (i: number, j: number) => nodes + at(i, j);
   const bottom = (i: number, j: number) => at(i, j);
+  // Each cell is split along the diagonal whose two ends lie nearer in height, on each surface of its own: an edge
+  // running slantwise through the cell then runs along the split, where one fixed diagonal for every cell left saw
+  // teeth along letters and curves.
+  const z = (index: number) => vertProperties[index * 3 + 2];
+  const along = (index: (i: number, j: number) => number, i: number, j: number) => Math.abs(z(index(i, j)) - z(index(i + 1, j + 1))) <= Math.abs(z(index(i + 1, j)) - z(index(i, j + 1))) + 1e-9;
   for (let i = 0; i < nx; i += 1) {
     for (let j = 0; j < ny; j += 1) {
-      tris.push(top(i, j), top(i + 1, j), top(i + 1, j + 1), top(i, j), top(i + 1, j + 1), top(i, j + 1));
-      tris.push(bottom(i, j), bottom(i + 1, j + 1), bottom(i + 1, j), bottom(i, j), bottom(i, j + 1), bottom(i + 1, j + 1));
+      if (along(top, i, j)) tris.push(top(i, j), top(i + 1, j), top(i + 1, j + 1), top(i, j), top(i + 1, j + 1), top(i, j + 1));
+      else tris.push(top(i, j), top(i + 1, j), top(i, j + 1), top(i + 1, j), top(i + 1, j + 1), top(i, j + 1));
+      if (along(bottom, i, j)) tris.push(bottom(i, j), bottom(i + 1, j + 1), bottom(i + 1, j), bottom(i, j), bottom(i, j + 1), bottom(i + 1, j + 1));
+      else tris.push(bottom(i, j), bottom(i, j + 1), bottom(i + 1, j), bottom(i + 1, j), bottom(i, j + 1), bottom(i + 1, j + 1));
     }
   }
   for (let i = 0; i < nx; i += 1) {
@@ -2451,10 +2519,27 @@ export function moldForSolid(runtime: ManifoldToplevel, body: ManifoldSolid, giv
       // The punch: the outline standing on its plate, its top edge rounded in steps along a quarter circle; for a relief
       // the master's top surface itself, as a height field over the plate.
       const punchParts: ManifoldSolid[] = [prismOf(created, plateArea, 0, b)];
-      const cell = Math.max(0.2, Math.max(bx1 - bx0, by1 - by0) / 220);
-      const field = relief ? reliefField(master, cell, bx0 - c - 2 * cell, by0 - c - 2 * cell, bx1 + c + 2 * cell, by1 + c + 2 * cell, bz0) : null;
-      if (field) punchParts.push(terrain(runtime, field.x0, field.y0, cell, field.nx, field.ny, () => b - 0.01, (i, j) => b + field.node(i, j), created));
-      else punchParts.push(prismOf(created, outline, b - 0.01, b + h - r));
+      // Stefan's ways round the grid (11.12.2026): a master that nothing hangs over below (a coin, a text, a logo, a
+      // relief plate) stands on the plate as it is, and a relief of level steps with upright walls gets its die cut
+      // exactly, as a form die does. Only the rest is worked out over a grid, as fine as asked.
+      const asItIs = relief && !hasUndercut(runtime, master, bz0, bz1, false, created);
+      const levels = asItIs ? steppedLevels(master, bz0) : null;
+      const grid = RELIEF_GRID[options.dieDetail];
+      const cell = Math.max(grid.smallest, Math.max(bx1 - bx0, by1 - by0) / grid.cells);
+      let made: ReturnType<typeof reliefField> | null = null;
+      const fieldOf = () => (made ??= reliefField(master, cell, bx0 - c - 2 * cell, by0 - c - 2 * cell, bx1 + c + 2 * cell, by1 + c + 2 * cell, bz0));
+      if (asItIs) {
+        // The master's bottom on the plate's top, welded to it by a thin slice of its own footprint.
+        const foot = Math.min(0.05, height / 4);
+        punchParts.push(keep(created, master.translate([0, 0, b - bz0])));
+        const footprint = keep(created, master.slice(bz0 + foot));
+        if (footprint.area() > 1e-3) punchParts.push(prismOf(created, footprint, b - 0.01, b + foot));
+      } else if (relief) {
+        const field = fieldOf();
+        punchParts.push(terrain(runtime, field.x0, field.y0, cell, field.nx, field.ny, () => b - 0.01, (i, j) => b + field.node(i, j), created));
+      } else {
+        punchParts.push(prismOf(created, outline, b - 0.01, b + h - r));
+      }
       const steps = r > 0 ? 6 : 0;
       for (let step = 0; step < steps; step += 1) {
         const z0 = (r * step) / steps;
@@ -2472,7 +2557,23 @@ export function moldForSolid(runtime: ManifoldToplevel, body: ManifoldSolid, giv
       const mirrored = keep(created, keep(created, outline.mirror([0, 1])).translate([0, 2 * middleY]));
       const hollow = keep(created, mirrored.offset(c, "Round", 2, 48));
       const cavityParts: ManifoldSolid[] = [];
-      if (field) {
+      if (levels) {
+        // Each step of the relief as deep as it stands high, its outline grown by the sheet's thickness all round,
+        // mirrored front to back: the sheet lies on its top and along its walls.
+        const top = b + h;
+        let below = bz0;
+        for (const level of levels) {
+          const cut = keep(created, master.slice((below + level) / 2));
+          below = level;
+          if (cut.area() < 1e-6) continue;
+          const turned = keep(created, keep(created, cut.mirror([0, 1])).translate([0, 2 * middleY]));
+          // Simplified within 0.01 mm: grown round a curve of many short edges, the outline gets as many slivers of arc,
+          // which the view shades as stripes.
+          const grown = keep(created, keep(created, turned.offset(c, "Round", 2, 48)).simplify(0.01));
+          cavityParts.push(prismOf(created, grown, top - (level - bz0), top + 1));
+        }
+      } else if (relief) {
+        const field = fieldOf();
         // The sheet lies on the relief `c` thick: the die's face follows the relief grown by that much all round, less the
         // gap where die and stamp meet flat, mirrored front to back.
         const grown = field.grown(c);
