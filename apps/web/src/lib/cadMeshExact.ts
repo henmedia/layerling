@@ -73,7 +73,8 @@ export function exactSolidFromMesh(cad: OcctKernel, positions: ArrayLike<number>
   try {
     const result = rebuild(cad, positions, indices, options);
     if (result) {
-      brep = cad.toBREP(result.solid);
+      // A bare copy: the check meshed the solid, and its triangles are not carried on in the BREP (storedBrep).
+      brep = cad.toBREP(cad.copy(result.solid));
       report = result.report;
     }
   } finally {
@@ -104,7 +105,7 @@ function rebuild(cad: OcctKernel, positions: ArrayLike<number>, indices: ArrayLi
     throw new Error(`${EXACT_MESH_FREEFORM_MESSAGE} (${Math.floor(100 * (1 - doubtful))} %)`);
   }
   const ball = wholeSphere(cad, seg, meshVolume, meshArea, chordGap(seg), options.debug);
-  if (ball) return { solid: ball, report: { ...summarizeSegmentation(seg), faces: cad.subShapeCount(ball, "face"), triangles: welded.triangles.length } };
+  if (ball && meshesWhole(cad, ball, options.debug)) return { solid: ball, report: { ...summarizeSegmentation(seg), faces: cad.subShapeCount(ball, "face"), triangles: welded.triangles.length } };
   for (let attempt = 0; attempt < (freeform ? 1 : 4); attempt += 1) {
     // A curved face with a hole in it (a bore crossing another) cannot be built in one: cut it through each hole.
     const forced: ForcedCuts = new Map();
@@ -139,14 +140,22 @@ function rebuild(cad: OcctKernel, positions: ArrayLike<number>, indices: ArrayLi
       return outOfTime(options);
     }
     const built = buildSolid(cad, seg, topology, meshVolume, meshArea, chordGap(seg), overdue, options.debug);
-    if (built.solid) {
+    // A valid solid can still have a face the kernel cannot mesh: a small cone rebuilt at a hole's mouth came out with
+    // no triangles, and the gap was then capped flat, closing the hole (Discussion #2618). Such a solid is not used;
+    // its cones are given up for facets first, then every curved face.
+    if (built.solid && built.meshable) {
       const summary = summarizeSegmentation(seg);
       return { solid: built.solid, report: { ...summary, faces: cad.subShapeCount(built.solid, "face"), triangles: welded.triangles.length } };
     }
     if (overdue()) return outOfTime(options);
     if (freeform) return null;
+    const curved = seg.regions.filter((r) => !r.facet && r.surface.kind !== "plane");
+    const cones = curved.filter((r) => r.surface.kind === "cone");
+    if (built.solid) options.debug?.("a face of the solid does not mesh");
     // Nothing in particular failed, but the whole did not close: last, every curved face given up for facets.
-    const failed = built.failedRegions.size > 0 ? built.failedRegions : new Set(seg.regions.filter((r) => !r.facet && r.surface.kind !== "plane").map((r) => r.id));
+    const failed = built.solid
+      ? new Set((cones.length > 0 ? cones : curved).map((r) => r.id))
+      : built.failedRegions.size > 0 ? built.failedRegions : new Set(curved.map((r) => r.id));
     if (failed.size === 0) return null;
     options.debug?.(`demoting regions ${[...failed].join(",")}`);
     seg = demote(seg, failed);
@@ -160,6 +169,53 @@ function rebuild(cad: OcctKernel, positions: ArrayLike<number>, indices: ArrayLi
     }
   }
   return null;
+}
+
+/** The deflection the editor meshes exact bodies with at its usual quality, for the check below. */
+const CHECK_DEFLECTION = { linearDeflection: 0.05, angularDeflection: 0.16 };
+
+/**
+ * Whether every face of the rebuilt solid meshes as itself: triangles on each face, together about as large as the
+ * face. A face the kernel leaves empty, or fills across the wrong side, is a hole closed or opened in the body that
+ * goes to the editor and the slicer (Discussion #2618).
+ */
+function meshesWhole(cad: OcctKernel, solid: ShapeHandle, debug?: (message: string) => void) {
+  const mesh = cad.meshShape(solid, CHECK_DEFLECTION);
+  const faces = cad.getSubShapes(solid, "face");
+  const groups = mesh.faceGroups;
+  const indexed = mesh.faceGroupsIndexed;
+  // A body of one face (a ring) comes without groups: then it only has to have triangles.
+  if (!groups || !indexed) return mesh.triangleCount > 0;
+  const meshed = new Float64Array(faces.length);
+  const p = mesh.positions;
+  for (let g = 0; g < indexed.length; g += 1) {
+    const face = indexed[g];
+    // Start and length in indices, three to a triangle.
+    const start = groups[g * 3];
+    const count = groups[g * 3 + 1];
+    for (let i = start; i + 2 < start + count; i += 3) {
+      const a = mesh.indices[i] * 3, b = mesh.indices[i + 1] * 3, c = mesh.indices[i + 2] * 3;
+      const ux = p[b] - p[a], uy = p[b + 1] - p[a + 1], uz = p[b + 2] - p[a + 2];
+      const vx = p[c] - p[a], vy = p[c + 1] - p[a + 1], vz = p[c + 2] - p[a + 2];
+      if (face >= 0 && face < meshed.length) meshed[face] += Math.hypot(uy * vz - uz * vy, uz * vx - ux * vz, ux * vy - uy * vx) / 2;
+    }
+  }
+  // The face handles are let go with everything else made in the rebuild (exactSolidFromMesh's checkpoint).
+  for (let i = 0; i < faces.length; i += 1) {
+    const exact = cad.getSurfaceArea(faces[i]);
+    // A sliver too small to see is left to the kernel. An empty face is never right, nor one meshed well beyond
+    // itself (across a hole). Too little is wrong only on a curved face: a small flat facet met by curved edges (two
+    // fused spheres, half a square millimetre) loses a good part of itself to their chords.
+    if (!(exact > 0.05)) continue;
+    const ratio = meshed[i] / exact;
+    const over = ratio > 1.25 && meshed[i] - exact > 0.25;
+    const under = ratio < 0.8 && exact - meshed[i] > 0.25 && cad.surfaceType(faces[i]) !== "plane";
+    if (meshed[i] === 0 || over || under) {
+      debug?.(`face ${i} (${cad.surfaceType(faces[i])}) meshes ${meshed[i].toFixed(3)} of ${exact.toFixed(3)} mm²`);
+      return false;
+    }
+  }
+  return true;
 }
 
 /** No result because the time ran out: said so when asked to tell it from a free-form mesh, else just none. */
@@ -287,7 +343,7 @@ function demote(seg: MeshSegmentation, regions: Set<number>): MeshSegmentation {
   return { ...seg, regions: out, regionOfTriangle };
 }
 
-type Built = { solid: ShapeHandle | null; failedRegions: Set<number> };
+type Built = { solid: ShapeHandle | null; meshable?: boolean; failedRegions: Set<number> };
 
 function buildSolid(cad: OcctKernel, seg: MeshSegmentation, topo: MeshTopology, meshVolume: number, meshArea: number, chordVolume: number, overdue: () => boolean, debug?: (message: string) => void): Built {
   const failedRegions = new Set<number>();
@@ -438,8 +494,14 @@ function buildSolid(cad: OcctKernel, seg: MeshSegmentation, topo: MeshTopology, 
         if (isKernelMemoryFault(error)) throw error;
         debug?.(`sew ${sewTolerance}: unify failed: ${String(error)}`);
       }
-      const done = (unified && checked(unified, "unified")) ?? checked(apart, "apart");
-      if (done) return { solid: done, failedRegions };
+      // Joined, a face can also come out that the kernel does not mesh (a whole ring, no triangles at all): then the
+      // pieces apart, if they mesh. A solid that meshes neither way goes back all the same, for its caller to judge.
+      const joined = unified && checked(unified, "unified");
+      if (joined && meshesWhole(cad, joined, debug)) return { solid: joined, meshable: true, failedRegions };
+      const separate = checked(apart, "apart");
+      if (separate && meshesWhole(cad, separate, debug)) return { solid: separate, meshable: true, failedRegions };
+      const done = joined ?? separate;
+      if (done) return { solid: done, meshable: false, failedRegions };
     } catch (error) {
       if (isKernelMemoryFault(error)) throw error;
       debug?.(`sew ${sewTolerance}: ${String(error)}`);

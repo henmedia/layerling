@@ -4,6 +4,9 @@ import { dirname, join } from "node:path";
 import { OcctKernel, type ShapeHandle } from "occt-wasm";
 import { EXACT_MESH_FREEFORM_MESSAGE, EXACT_MESH_TIME_MESSAGE, exactMeshFreeformShare, exactSolidFromMesh } from "@/lib/cadMeshExact";
 import { meshForShape } from "@/lib/editorMeshCore";
+import { tessellateCappingFlatGaps } from "@/lib/cadRuledStrips";
+import { readFileSync } from "node:fs";
+import { gunzipSync } from "node:zlib";
 import type { WorkplaneShape } from "@/types/layerling";
 
 /*
@@ -79,6 +82,32 @@ const expectedKinds: Record<keyof typeof parts, string[]> = {
   obliqueCut: ["plane", "cylinder"],
 };
 
+function expectEveryFaceMeshed(solid: ShapeHandle) {
+  const mesh = cad.meshShape(solid, { linearDeflection: 0.05, angularDeflection: 0.16 });
+  const faces = cad.getSubShapes(solid, "face");
+  // A body of one face (a ring) comes without groups.
+  if (!mesh.faceGroupsIndexed) {
+    expect(mesh.triangleCount).toBeGreaterThan(0);
+    return;
+  }
+  const meshed = new Float64Array(faces.length);
+  const p = mesh.positions;
+  for (let g = 0; g < mesh.faceGroupsIndexed!.length; g += 1) {
+    const [start, count] = [mesh.faceGroups![g * 3], mesh.faceGroups![g * 3 + 1]];
+    for (let i = start; i + 2 < start + count; i += 3) {
+      const [a, b, c] = [mesh.indices[i] * 3, mesh.indices[i + 1] * 3, mesh.indices[i + 2] * 3];
+      const u = [p[b] - p[a], p[b + 1] - p[a + 1], p[b + 2] - p[a + 2]];
+      const v = [p[c] - p[a], p[c + 1] - p[a + 1], p[c + 2] - p[a + 2]];
+      meshed[mesh.faceGroupsIndexed![g]] += Math.hypot(u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]) / 2;
+    }
+  }
+  faces.forEach((face, i) => {
+    const exact = cad.getSurfaceArea(face);
+    if (exact > 0.05) expect(meshed[i], `face ${i} (${cad.surfaceType(face)}) of ${exact.toFixed(2)} mm²`).toBeGreaterThan(0);
+    if (exact > 0.05) expect(meshed[i] / exact).toBeLessThan(1.25);
+  });
+}
+
 function topEdges(shape: ShapeHandle) {
   const edges = cad.getSubShapes(shape, "edge");
   const heights = (edge: ShapeHandle) => {
@@ -103,6 +132,8 @@ describe("making a mesh exact", () => {
       expect(Math.abs(cad.getVolume(solid) / cad.getVolume(source) - 1)).toBeLessThan(0.002);
       // Nothing was left as facets, and the faces are those surfaces, not triangles.
       expect(report.facets).toBe(0);
+      // Every face meshes as itself: none empty, none across a hole.
+      expectEveryFaceMeshed(solid);
       const kinds = faceKinds(solid);
       for (const kind of expectedKinds[name]) {
         expect(kinds[kind] ?? 0, `${name}: ${kind}`).toBeGreaterThan(0);
@@ -117,6 +148,45 @@ describe("making a mesh exact", () => {
       expect(cad.exportStep(solid).length).toBeGreaterThan(1000);
     });
   }
+
+  it("keeps the dowel holes of a split plate open when it is rebuilt for a chamfer (Discussion #2618)", () => {
+    // One half of a plate split with dowels, as the split keeps it: a mesh, four holes with a 0.2 mm lead-in each.
+    // Rebuilt, the lead-in cones joined into one face each came out without triangles, or with a disc across the hole.
+    const raw = gunzipSync(readFileSync("tests/fixtures/dowel-plate-2618.f64.gz"));
+    const positions = new Float64Array(raw.buffer, raw.byteOffset, raw.byteLength / 8);
+    const exact = exactSolidFromMesh(cad, positions, undefined, { budgetMs: 6000, maxTriangles: 40000 });
+    expect(exact).not.toBeNull();
+    expect(exact!.report.cone).toBe(4);
+    expect(exact!.report.facets).toBe(0);
+    expectEveryFaceMeshed(exact!.solid);
+    // What the editor and the slicer get: as large as the body, nothing capped across a hole.
+    for (const [linearDeflection, angularDeflection] of [[0.05, 0.16], [0.1, 0.3], [0.02, 0.1]]) {
+      const mesh = tessellateCappingFlatGaps(cad, exact!.solid, { linearDeflection, angularDeflection });
+      let area = 0;
+      const p = mesh.positions;
+      for (let i = 0; i < mesh.indices.length; i += 3) {
+        const [a, b, c] = [mesh.indices[i] * 3, mesh.indices[i + 1] * 3, mesh.indices[i + 2] * 3];
+        const u = [p[b] - p[a], p[b + 1] - p[a + 1], p[b + 2] - p[a + 2]];
+        const v = [p[c] - p[a], p[c + 1] - p[a + 1], p[c + 2] - p[a + 2]];
+        area += Math.hypot(u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]) / 2;
+      }
+      expect(Math.abs(area - cad.getSurfaceArea(exact!.solid))).toBeLessThan(0.5);
+    }
+  });
+
+  it("does not close a dowel hole whose lead-in cone does not mesh (Discussion #2618)", () => {
+    // A plate's thin edge with a dowel hole and a 0.2 mm lead-in at its mouth, as Split with dowels cuts it.
+    const plate = cad.makeBox(40, 3, 30);
+    const bore = cad.translate(cad.rotate(cad.makeCylinder(0.975, 12), { point: { x: 0, y: 0, z: 0 }, direction: { x: 1, y: 0, z: 0 } }, -Math.PI / 2), 20, -1, 15);
+    const lead = cad.translate(cad.rotate(cad.makeCone(1.175, 0.975, 0.2), { point: { x: 0, y: 0, z: 0 }, direction: { x: 1, y: 0, z: 0 } }, -Math.PI / 2), 20, 0, 15);
+    const source = solidOf(cad.cut(cad.cut(plate, bore), lead));
+    const mesh = cad.tessellate(source, COARSE);
+    const exact = exactSolidFromMesh(cad, mesh.positions, mesh.indices);
+    expect(exact).not.toBeNull();
+    expect(cad.isValid(exact!.solid)).toBe(true);
+    expect(Math.abs(cad.getVolume(exact!.solid) / cad.getVolume(source) - 1)).toBeLessThan(0.002);
+    expectEveryFaceMeshed(exact!.solid);
+  });
 
   it("finds the bore of a finely tessellated plate as one cylinder that a fillet follows", () => {
     const source = parts.plateWithHole();
@@ -291,7 +361,9 @@ describe("making a mesh exact", () => {
     const exact = exactSolidFromMesh(cad, mesh.positions, mesh.indices, { refuseFreeform: true });
     expect(exact).not.toBeNull();
     expect(exact!.report).toMatchObject({ torus: 1, sphere: 0, cylinder: 0, facets: 0 });
-    expect(faceKinds(exact!.solid)).toEqual({ torus: 1 });
+    // One torus, in the pieces it was found in: joined into one face it meshed to nothing (Discussion #2618).
+    expect(Object.keys(faceKinds(exact!.solid))).toEqual(["torus"]);
+    expectEveryFaceMeshed(exact!.solid);
     expect(Math.abs(cad.getVolume(exact!.solid) / (2 * Math.PI ** 2 * 20 * 36) - 1)).toBeLessThan(0.001);
   });
 

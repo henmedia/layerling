@@ -2,6 +2,7 @@ import type { Mesh, OcctKernel, ShapeHandle, Vec3 } from "occt-wasm";
 import { cadTriangleFaces } from "@/lib/cadFacePick";
 import { cadMeshHasOpenEdges } from "@/lib/cadMeshAccuracy";
 import { isKernelMemoryFault } from "@/lib/kernelFault";
+import { closeFlatMeshGaps } from "@/lib/meshHoleFill";
 
 /**
  * Straight strips on the side of an extruded body (#1696).
@@ -582,5 +583,31 @@ export function tessellateWithRuledStrips(cad: OcctKernel, shape: ShapeHandle, o
     return result;
   } finally {
     releaseAll(cad, faces);
+  }
+}
+
+/**
+ * The body meshed with ruled strips, its flat gaps capped (#1711), unless a curved face of it came out without
+ * triangles: the gap of an empty cone at a hole's mouth is two flat rims, and capping them closed the hole (Discussion
+ * #2618). Then the gap stays open, the hole with it.
+ */
+export function tessellateCappingFlatGaps(cad: OcctKernel, shape: ShapeHandle, options: { linearDeflection: number; angularDeflection: number }) {
+  const mesh = tessellateWithRuledStrips(cad, shape, options);
+  return emptyCurvedFace(cad, shape, options) ? mesh : closeFlatMeshGaps(mesh);
+}
+
+/** Whether a curved face of the shape, larger than a sliver, has no triangles in the kernel's mesh of it. */
+function emptyCurvedFace(cad: OcctKernel, shape: ShapeHandle, options: { linearDeflection: number; angularDeflection: number }) {
+  // Meshed already by the strips with these settings: the kernel gives back the triangulation it keeps.
+  const mesh = cad.meshShape(shape, options);
+  const indexed = mesh.faceGroupsIndexed;
+  if (!indexed) return false;
+  const meshed = new Set<number>();
+  for (let g = 0; g < indexed.length; g += 1) if ((mesh.faceGroups?.[g * 3 + 1] ?? 0) > 0) meshed.add(indexed[g]);
+  const faces = cad.getSubShapes(shape, "face");
+  try {
+    return faces.some((face, i) => !meshed.has(i) && cad.surfaceType(face) !== "plane" && cad.getSurfaceArea(face) > 0.05);
+  } finally {
+    for (const face of faces) cad.release(face);
   }
 }

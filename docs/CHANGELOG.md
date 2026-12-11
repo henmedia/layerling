@@ -16,6 +16,10 @@ code still carries it - so a lower number further down is older, not newer.
 
 - **A round body lying on its side keeps its axis when its diameter changes (Discussion #2616, BigToyBox; also asked in #2000, MartinShake):** A size typed in the properties keeps the bottom of a body where it is. Standing up, a cylinder's diameter only goes sideways, so it stayed centred; lying on its side the diameter also goes up and down, and the axis climbed. Now the diameter of a cylinder, tube, cone or ellipse lying on its side grows round its axis in the properties without a key, as Alt+Enter already did; one resting on the plate stays on it. Only a tilted axis counts: a body standing up and turned about the vertical keeps the side picked at the handles. Its length and every other body work as before.
 
+### Fixes
+
+- **Dowel holes no longer close when a split plate gets a chamfer or fillet (Discussion #2618, BigToyBox):** A split keeps each half as a mesh, and an edge treatment first rebuilds that mesh as an exact body. The small lead-in cone at the mouth of each dowel hole came out of that rebuild as a face the kernel did not mesh: no triangles at all, or a disc across the hole. A later step that closes gaps in a mesh then capped it flat, so the holes were still inside the body but closed at its surface, in the editor and in the slicer. Every face of a rebuilt body is now checked to mesh as itself; a joined face that does not stays in the pieces it was found in, and only then is a curved face given up for facets. A curved face left without triangles is no longer capped. The same happened to a countersink and to a whole ring rebuilt by Make exact.
+
 ## 1.199.0
 
 ### Shapes and tools
