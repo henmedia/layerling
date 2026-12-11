@@ -222,6 +222,17 @@ describe("keep-shape zones when scaling by percent", () => {
     if (!result.ok) throw new Error(`${result.reason} ${result.name}`);
   });
 
+  it("keeps a turned round body and an untouched group flush when scaled together (Antigravity round 4)", () => {
+    const cylinder = zone({ id: "cyl", name: "Cyl", kind: "cylinder", keepShapeZone: undefined, x: 0, elevation: 0, size: 20, width: 20, depth: 20, height: 20, rotation: 45 });
+    const hole = zone({ id: "hole", x: 0, size: 4, width: 4, depth: 4, elevation: 5, height: 5 });
+    const group = { ...plate({ id: "grp", name: "Group", x: 20, width: 20, depth: 20, size: 20, height: 20 }), groupedShapes: [plate({ id: "inner" })] } as WorkplaneShape;
+    const result = scaleShapesByPercent([cylinder, group], 200, "together", noLimit, [cylinder, group, hole]);
+    if (!result.ok) throw new Error(`${result.reason} ${result.name}`);
+    const mesh = meshAabb(result.patches.find((entry) => entry.id === "cyl")!.replace!);
+    const moved = result.patches.find((entry) => entry.id === "grp")!.patch;
+    expect((moved.x ?? 0) - (moved.width ?? 0) / 2).toBeCloseTo(mesh.maxX, 3);
+  });
+
   it("only moves a reference image a zone reaches into", () => {
     const image = plate({ id: "image", name: "Photo", imagePlate: { src: "data:image/png;base64,", opacity: 0.5 } } as Partial<WorkplaneShape>);
     const scene = [plate(), image, zone()];

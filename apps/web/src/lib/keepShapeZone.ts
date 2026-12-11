@@ -12,6 +12,7 @@
  * that axis: the feature runs through, so it follows the body there, and only its width is kept.
  */
 
+import * as THREE from "three";
 import { MIN_SHAPE_DIMENSION, meshAabb, meshForShape } from "@/lib/editorMeshCore";
 import { splitShapeFromWorldPositions } from "@/lib/modelSplit";
 import { SCALE_PERCENT_MAX, SCALE_PERCENT_MIN, scaleShapesByPercent, worldBoxOfShapes, type ScaleByPercentMode } from "@/lib/scaleByPercent";
@@ -385,7 +386,11 @@ export function scaleShapesByPercentKeepingZones(
   const rest = bodies.filter((shape) => !handled.has(shape.id));
   if (rest.length) {
     // Together, around the middle of everything scaled; the bodies the map scaled were checked against it, not here.
-    const plain = scaleShapesByPercent(rest, percent, mode, maxSize, mode === "together" ? worldBoxOfShapes(bodies) : undefined);
+    // The same middle the map and the loose zones grow from (the boxes of the meshes, which a turned round body makes
+    // smaller than its own box turned); with no body scaled by the map, the plain scale's own.
+    const all = boxOfCuboids(bodies.map(meshAabb));
+    const around = mode === "together" && handled.size ? new THREE.Box3(new THREE.Vector3(all.minX, all.minY, all.minZ), new THREE.Vector3(all.maxX, all.maxY, all.maxZ)) : undefined;
+    const plain = scaleShapesByPercent(rest, percent, mode, maxSize, mode === "together" && !around ? worldBoxOfShapes(bodies) : around);
     if (!plain.ok) return plain;
     patches.push(...plain.patches);
   }
