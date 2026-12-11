@@ -200,6 +200,17 @@ describe("keep-shape zones when scaling by percent", () => {
     expect(moved.patch.x).not.toBe(-200);
   });
 
+  it("grows a group no zone reaches from the same point as the rest (Antigravity round 2)", () => {
+    const body = plate();
+    const group = { ...plate({ id: "grp", name: "Group", x: 40 }), groupedShapes: [plate({ id: "inner" })] } as WorkplaneShape;
+    const scene = [body, group, zone()];
+    const result = scaleShapesByPercent([body, group], 200, "together", noLimit, scene);
+    if (!result.ok) throw new Error(result.reason);
+    const shifted = result.patches.find((entry) => entry.id === "grp")!.patch;
+    // Both grow from x = 20, the middle of the pair: the group's middle goes from 40 to 60.
+    expect(shifted.x).toBeCloseTo(20 + (40 - 20) * 2, 6);
+  });
+
   it("only moves a reference image a zone reaches into", () => {
     const image = plate({ id: "image", name: "Photo", imagePlate: { src: "data:image/png;base64,", opacity: 0.5 } } as Partial<WorkplaneShape>);
     const scene = [plate(), image, zone()];

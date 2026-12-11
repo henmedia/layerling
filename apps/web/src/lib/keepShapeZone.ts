@@ -353,7 +353,10 @@ export function scaleShapesByPercentKeepingZones(
     const mapped = group.filter((shape) => !(shape.groupedShapes?.length && canKeepSizeScale(shape)));
     if (!mapped.length) continue;
     const box = boxOfCuboids(mapped.map(meshAabb));
-    const map = keepSizeScaleFor(box, [(box.minX + box.maxX) / 2, box.minY, (box.minZ + box.maxZ) / 2], factor, zones, mapped.filter(canKeepSizeScale).map(meshAabb));
+    // It grows from the middle of the bottom of everything scaled together, a group left out of the map included, as the
+    // plain scale of those it leaves out does.
+    const whole = boxOfCuboids(group.map(meshAabb));
+    const map = keepSizeScaleFor(box, [(whole.minX + whole.maxX) / 2, whole.minY, (whole.minZ + whole.maxZ) / 2], factor, zones, mapped.filter(canKeepSizeScale).map(meshAabb));
     if ("failed" in map) return { ok: false, reason: "zoneTooLarge", name: group.length === 1 ? group[0].name : undefined };
     for (const shape of mapped) {
       handled.add(shape.id);
@@ -382,7 +385,8 @@ export function scaleShapesByPercentKeepingZones(
   const rest = bodies.filter((shape) => !handled.has(shape.id));
   if (rest.length) {
     const restIds = new Set(rest.map((shape) => shape.id));
-    const plain = scaleShapesByPercent(mode === "together" ? bodies : rest, percent, mode, maxSize);
+    // The bodies already scaled by the map only give the plain scale its middle; their sizes were checked against the map.
+    const plain = scaleShapesByPercent(mode === "together" ? bodies : rest, percent, mode, (shape) => (restIds.has(shape.id) ? maxSize(shape) : Infinity));
     if (!plain.ok) return plain;
     patches.push(...plain.patches.filter((patch) => restIds.has(patch.id)));
   }
