@@ -402,6 +402,12 @@ Vezmi {{ui:shape.loft}} z knihovny tvarů (v {{ui:library.section.vessels}}). Na
 
 Více: [Propojení profilů](chapter:threads-and-mechanics#propojeni-profilu)
 
+### Jak změním text, který jsem už obtočil kolem válce?
+
+Obtočení z textu udělá síť, takže jeho nastavení textu zmizí a už se nedá upravovat. Obtočení vraťte krokem {{ui:editor.tool.undo}} ([[Ctrl]]+[[Z]]), změňte plochý text a obtočte ho znovu se stejným průměrem; dál do minulosti vás dovede zobrazení historie. Pro jistotu si před obtočením plochý text zduplikujte a kopii skryjte: vždy se k němu můžete vrátit.
+
+Více: [Obtočení kolem válce](chapter:shapes#obtoceni-kolem-valce)
+
 ## Tisk a export
 
 ### STL, 3MF, OBJ, nebo STEP: co zvolit?

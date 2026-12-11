@@ -402,6 +402,12 @@ Take the {{ui:shape.loft}} from the shape library (in {{ui:library.section.vesse
 
 More: [Loft](chapter:threads-and-mechanics#loft)
 
+### How do I change a text after I wrapped it around a cylinder?
+
+Wrapping bakes the text into a mesh, so its text settings are gone and it can no longer be edited. Undo the wrapping with {{ui:editor.tool.undo}} ([[Ctrl]]+[[Z]]), change the flat text, and wrap it again with the same diameter; the history view lets you look back further. To be safe, duplicate the flat text before you wrap and hide the copy: then you can always come back to it.
+
+More: [Wrapping around a cylinder](chapter:shapes#wrapping-around-a-cylinder)
+
 ## Printing and export
 
 ### STL, 3MF, OBJ or STEP: which one?

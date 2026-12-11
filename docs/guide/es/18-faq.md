@@ -402,6 +402,12 @@ Toma {{ui:shape.loft}} de la biblioteca de formas (en {{ui:library.section.vesse
 
 Más información: [Recubrimiento](chapter:threads-and-mechanics#recubrimiento)
 
+### ¿Cómo cambio un texto después de envolverlo alrededor de un cilindro?
+
+Al envolver, el texto se convierte en una malla: sus ajustes de texto desaparecen y ya no se puede editar. Deshaz el envoltorio con {{ui:editor.tool.undo}} ([[Ctrl]]+[[Z]]), cambia el texto plano y envuélvelo de nuevo con el mismo diámetro; la vista del historial permite mirar más atrás. Por seguridad, duplica el texto plano antes de envolver y oculta la copia: así siempre puedes volver a él.
+
+Más información: [Envolver alrededor de un cilindro](chapter:shapes#envolver-alrededor-de-un-cilindro)
+
 ## Impresión y exportación
 
 ### STL, 3MF, OBJ o STEP: ¿cuál elijo?

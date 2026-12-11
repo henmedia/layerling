@@ -402,6 +402,12 @@ Alege {{ui:shape.loft}} din biblioteca de forme (în {{ui:library.section.vessel
 
 Mai mult: [Loft](chapter:threads-and-mechanics#loft)
 
+### Cum modific un text după ce l-am înfășurat în jurul unui cilindru?
+
+Înfășurarea transformă textul într-o plasă: setările lui de text dispar și nu mai poate fi editat. Anulează înfășurarea cu {{ui:editor.tool.undo}} ([[Ctrl]]+[[Z]]), modifică textul plat și înfășoară-l din nou cu același diametru; vizualizarea istoricului permite să te uiți mai în urmă. Pentru siguranță, dublează textul plat înainte de înfășurare și ascunde copia: te poți întoarce oricând la el.
+
+Mai mult: [Înfășurarea în jurul unui cilindru](chapter:shapes#infasurarea-in-jurul-unui-cilindru)
+
 ## Printare și export
 
 ### STL, 3MF, OBJ sau STEP: pe care să-l aleg?

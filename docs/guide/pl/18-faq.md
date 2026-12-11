@@ -402,6 +402,12 @@ Weź {{ui:shape.loft}} z biblioteki kształtów (w {{ui:library.section.vessels}
 
 Więcej: [Przejście profili](chapter:threads-and-mechanics#przejscie-profili)
 
+### Jak zmienić tekst po owinięciu go wokół walca?
+
+Owijanie zamienia tekst w siatkę: jego ustawienia tekstu znikają i nie można go już edytować. Cofnij owijanie przyciskiem {{ui:editor.tool.undo}} ([[Ctrl]]+[[Z]]), zmień płaski tekst i owiń go ponownie z tą samą średnicą; widok historii pozwala sięgnąć dalej wstecz. Dla pewności zduplikuj płaski tekst przed owinięciem i ukryj kopię: zawsze będzie można do niego wrócić.
+
+Więcej: [Owijanie wokół walca](chapter:shapes#owijanie-wokol-walca)
+
 ## Druk i eksport
 
 ### STL, 3MF, OBJ czy STEP: co wybrać?

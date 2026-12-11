@@ -402,6 +402,12 @@ Neem de {{ui:shape.loft}} uit de vormenbibliotheek (onder {{ui:library.section.v
 
 Meer: [Loft](chapter:schroefdraad-en-mechanica#loft)
 
+### Hoe verander ik een tekst nadat ik hem om een cilinder heb gewikkeld?
+
+Het wikkelen bakt de tekst tot een mesh: de tekstinstellingen zijn dan weg en de tekst is niet meer te bewerken. Maak het wikkelen ongedaan met {{ui:editor.tool.undo}} ([[Ctrl]]+[[Z]]), pas de platte tekst aan en wikkel hem opnieuw met dezelfde diameter; de geschiedenisweergave kijkt verder terug. Voor de zekerheid: dupliceer de platte tekst vóór het wikkelen en verberg de kopie, dan kun je er altijd naar terug.
+
+Meer: [Om een cilinder wikkelen](chapter:vormen#om-een-cilinder-wikkelen)
+
 ## Printen en exporteren
 
 ### STL, 3MF, OBJ of STEP: welke kies ik?

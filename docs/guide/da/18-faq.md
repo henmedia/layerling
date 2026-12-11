@@ -402,6 +402,12 @@ Tag {{ui:shape.loft}} fra formbiblioteket (under {{ui:library.section.vessels}})
 
 Mere: [Loft](chapter:threads-and-mechanics#loft)
 
+### Hvordan ændrer jeg en tekst, efter at jeg har viklet den rundt om en cylinder?
+
+Når man vikler, bages teksten til et net, så dens tekstindstillinger er væk, og den kan ikke længere redigeres. Fortryd viklingen med {{ui:editor.tool.undo}} ([[Ctrl]]+[[Z]]), ret den flade tekst og vikl den igen med samme diameter; historikvisningen kan se længere tilbage. For en sikkerheds skyld: Dupliker den flade tekst, før du vikler, og skjul kopien, så kan du altid vende tilbage til den.
+
+Mere: [Vikle rundt om en cylinder](chapter:shapes#vikle-rundt-om-en-cylinder)
+
 ## Print og eksport
 
 ### STL, 3MF, OBJ eller STEP: hvilken skal jeg vælge?

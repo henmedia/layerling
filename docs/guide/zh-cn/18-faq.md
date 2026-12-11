@@ -402,6 +402,12 @@ STL、OBJ 和 3MF 只带来三角形，而边缘工具只能处理最多 4,000 �
 
 更多：[放样](chapter:threads-and-mechanics#loft)
 
+### 把文字包裹到圆柱上之后，怎样再修改它？
+
+包裹会把文字烘焙成网格，文字设置随之消失，也就不能再编辑。用 {{ui:editor.tool.undo}}（[[Ctrl]]+[[Z]]）撤销包裹，修改平面文字，再用相同的直径重新包裹；历史视图可以回看更早的步骤。为保险起见，包裹前先复制一份平面文字并隐藏副本，这样随时都能回到它。
+
+更多：[包裹到圆柱](chapter:shapes#wrapping-around-a-cylinder)
+
 ## 打印与导出
 
 ### STL、3MF、OBJ 还是 STEP：该选哪个？

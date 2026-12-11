@@ -402,6 +402,12 @@ Ta {{ui:shape.loft}} från formbiblioteket (under {{ui:library.section.vessels}}
 
 Mer: [Loft](chapter:threads-and-mechanics#loft)
 
+### Hur ändrar jag en text efter att jag har svept den runt en cylinder?
+
+Svepningen bakar texten till ett nät: dess textinställningar försvinner och den går inte längre att redigera. Ångra svepningen med {{ui:editor.tool.undo}} ([[Ctrl]]+[[Z]]), ändra den platta texten och svep den igen med samma diameter; historikvyn kan se längre tillbaka. För säkerhets skull: duplicera den platta texten innan du sveper och dölj kopian, så kan du alltid gå tillbaka till den.
+
+Mer: [Svepa runt en cylinder](chapter:shapes#svepa-runt-en-cylinder)
+
 ## Utskrift och export
 
 ### STL, 3MF, OBJ eller STEP: vilken ska jag välja?

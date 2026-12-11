@@ -402,6 +402,12 @@ STL、OBJ 和 3MF 只帶來三角形，而邊緣工具只能處理最多 4,000 �
 
 更多：[放樣](chapter:threads-and-mechanics#loft)
 
+### 把文字包覆到圓柱上之後，要怎麼再修改它？
+
+包覆會把文字烘焙成網格，文字設定隨之消失，也就無法再編輯。用 {{ui:editor.tool.undo}}（[[Ctrl]]+[[Z]]）復原包覆，修改平面文字，再以相同的直徑重新包覆；歷程檢視可以回看更早的步驟。為求保險，包覆前先複製一份平面文字並隱藏副本，這樣隨時都能回到它。
+
+更多：[包覆到圓柱](chapter:shapes#wrapping-around-a-cylinder)
+
 ## 列印與匯出
 
 ### STL、3MF、OBJ 還是 STEP：該選哪一個？

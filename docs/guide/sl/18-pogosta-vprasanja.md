@@ -402,6 +402,12 @@ Vzemi {{ui:shape.loft}} iz knjižnice oblik (v {{ui:library.section.vessels}}). 
 
 Več: [Prehod](chapter:navoji-in-mehanika#prehod)
 
+### Kako spremenim besedilo, potem ko sem ga ovil okoli valja?
+
+Pri ovijanju se besedilo spremeni v mrežo: njegove nastavitve besedila izginejo in ga ni več mogoče urejati. Ovijanje razveljavite z {{ui:editor.tool.undo}} ([[Ctrl]]+[[Z]]), spremenite ploščato besedilo in ga znova ovijte z istim premerom; pogled zgodovine omogoča pogled še dlje nazaj. Za vsak primer pred ovijanjem podvojite ploščato besedilo in skrijte kopijo: tako se vedno lahko vrnete k njemu.
+
+Več: [Ovijanje okoli valja](chapter:oblike#ovijanje-okoli-valja)
+
 ## Tiskanje in izvoz
 
 ### STL, 3MF, OBJ ali STEP: kaj izbrati?

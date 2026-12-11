@@ -402,6 +402,12 @@ Ota {{ui:shape.loft}} muotokirjastosta (kohdasta {{ui:library.section.vessels}})
 
 Lisätietoja: [Loft](chapter:threads-and-mechanics#loft)
 
+### Miten muutan tekstiä sen jälkeen, kun olen kiertänyt sen sylinterin ympärille?
+
+Kiertäminen leipoo tekstin verkoksi, joten sen tekstiasetukset häviävät eikä sitä voi enää muokata. Kumoa kiertäminen painikkeella {{ui:editor.tool.undo}} ([[Ctrl]]+[[Z]]), muuta litteää tekstiä ja kierrä se uudelleen samalla halkaisijalla; historianäkymällä pääsee katsomaan kauemmas taaksepäin. Varmuuden vuoksi monista litteä teksti ennen kiertämistä ja piilota kopio: silloin voit aina palata siihen.
+
+Lisätietoja: [Kiertäminen sylinterin ympärille](chapter:shapes#kiertaeminen-sylinterin-ympaerille)
+
 ## Tulostaminen ja vienti
 
 ### STL, 3MF, OBJ vai STEP: minkä valitsen?

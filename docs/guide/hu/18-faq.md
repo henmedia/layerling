@@ -402,6 +402,12 @@ Vedd elő a(z) {{ui:shape.loft}} alakzatot az alakzatkönyvtárból (itt: {{ui:l
 
 Bővebben: [Átmenet](chapter:threads-and-mechanics#atmenet)
 
+### Hogyan módosítom a szöveget, miután hengerre tekertem?
+
+A tekerés a szöveget hálóvá égeti, így a szövegbeállításai megszűnnek, és már nem szerkeszthető. Vonja vissza a tekerést a {{ui:editor.tool.undo}} ([[Ctrl]]+[[Z]]) gombbal, módosítsa a lapos szöveget, és tekerje fel újra ugyanazzal az átmérővel; az előzménynézet messzebbre is visszanéz. Biztonság kedvéért tekerés előtt duplikálja a lapos szöveget, és rejtse el a másolatot: így mindig visszatérhet hozzá.
+
+Bővebben: [Hengerre tekerés](chapter:shapes#hengerre-tekeres)
+
 ## Nyomtatás és exportálás
 
 ### STL, 3MF, OBJ vagy STEP: melyiket válasszam?

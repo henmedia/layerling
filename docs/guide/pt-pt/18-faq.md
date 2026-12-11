@@ -402,6 +402,12 @@ Escolhe {{ui:shape.loft}} na biblioteca de formas (em {{ui:library.section.vesse
 
 Mais informações: [Transição entre perfis](chapter:threads-and-mechanics#transicao-entre-perfis)
 
+### Como altero um texto depois de o envolver à volta de um cilindro?
+
+Ao envolver, o texto passa a ser uma malha: as definições de texto desaparecem e já não pode ser editado. Anule o envolvimento com {{ui:editor.tool.undo}} ([[Ctrl]]+[[Z]]), altere o texto plano e envolva-o de novo com o mesmo diâmetro; a vista do histórico permite olhar mais para trás. Por segurança, duplique o texto plano antes de envolver e oculte a cópia: assim pode sempre voltar a ele.
+
+Mais informações: [Envolver à volta de um cilindro](chapter:shapes#envolver-a-volta-de-um-cilindro)
+
 ## Impressão e exportação
 
 ### STL, 3MF, OBJ ou STEP: qual escolho?

@@ -402,6 +402,12 @@ Ambil {{ui:shape.loft}} daripada pustaka bentuk (di bawah {{ui:library.section.v
 
 Lagi: [Loft](chapter:threads-and-mechanics#loft)
 
+### Bagaimana saya menukar teks selepas membalutnya mengelilingi silinder?
+
+Membalut menjadikan teks sebagai jejaring: tetapan teksnya hilang dan ia tidak boleh disunting lagi. Buat asal pembalutan dengan {{ui:editor.tool.undo}} ([[Ctrl]]+[[Z]]), ubah teks yang rata, dan balut semula dengan diameter yang sama; paparan sejarah boleh melihat lebih jauh ke belakang. Untuk selamat, gandakan teks rata sebelum membalut dan sembunyikan salinan itu: anda sentiasa boleh kembali kepadanya.
+
+Lagi: [Membalut mengelilingi silinder](chapter:shapes#membalut-mengelilingi-silinder)
+
 ## Pencetakan dan eksport
 
 ### STL, 3MF, OBJ atau STEP: yang mana satu?

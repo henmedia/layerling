@@ -402,6 +402,12 @@ Prenez {{ui:shape.loft}} dans la bibliothèque de formes (sous {{ui:library.sect
 
 Pour en savoir plus : [Lissage](chapter:threads-and-mechanics#lissage)
 
+### Comment modifier un texte après l’avoir enroulé autour d’un cylindre ?
+
+L’enroulement fige le texte en un maillage : ses réglages de texte disparaissent et il ne peut plus être modifié. Annulez l’enroulement avec {{ui:editor.tool.undo}} ([[Ctrl]]+[[Z]]), modifiez le texte à plat et enroulez-le de nouveau avec le même diamètre ; la vue de l’historique permet de remonter plus loin. Par précaution, dupliquez le texte à plat avant d’enrouler et masquez la copie : vous pourrez toujours y revenir.
+
+Pour en savoir plus : [Enrouler autour d'un cylindre](chapter:shapes#enrouler-autour-d-un-cylindre)
+
 ## Impression et export
 
 ### STL, 3MF, OBJ ou STEP : lequel choisir ?

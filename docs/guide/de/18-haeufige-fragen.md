@@ -402,6 +402,12 @@ Nimm den {{ui:shape.loft}} aus der Formenbibliothek (unter {{ui:library.section.
 
 Mehr dazu: [Übergang](chapter:gewinde-und-mechanik#uebergang)
 
+### Wie ändere ich einen Text, nachdem ich ihn um einen Zylinder gewickelt habe?
+
+Das Wickeln backt den Text zu einem Netz: Seine Texteinstellungen sind danach weg, und er lässt sich nicht mehr bearbeiten. Mach das Wickeln mit {{ui:editor.tool.undo}} ([[Strg]]+[[Z]]) rückgängig, ändere den flachen Text und wickle ihn mit demselben Durchmesser erneut; weiter zurück führt die Verlaufsansicht. Zur Sicherheit: Dupliziere den flachen Text vor dem Wickeln und blende die Kopie aus, dann kommst du jederzeit zu ihm zurück.
+
+Mehr dazu: [Um einen Zylinder wickeln](chapter:formen#um-einen-zylinder-wickeln)
+
 ## Drucken und Export
 
 ### STL, 3MF, OBJ oder STEP: Was nehme ich?
