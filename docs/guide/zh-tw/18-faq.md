@@ -16,7 +16,7 @@ contents: questions
 
 ### 我的設計不見了。怎麼回事？
 
-設計只存在於一台電腦上的一個瀏覽器裡。如果瀏覽器中該頁面的資料被清除，設計就沒了；在另一個瀏覽器或另一台電腦上也看不到它們。Mac、iPhone 和 iPad 上的 Safari 會在七天沒有造訪頁面後刪除它的資料，除非 layerling 已安裝為應用程式。如果你有備份，起始頁上的 {{ui:dashboard.restoreBackup}} 可以把設計連同資料夾和圖片一起找回來。 如果設計的卡片還在，但內容已經不見了，layerling 不會把它當成空白設計開啟，這樣就不會有空白內容覆蓋儲存；請用 {{ui:dashboard.restoreBackup}} 或 {{ui:backups.title}} 找回。如果有設計遺失了內容，{{ui:dashboard.backupAll}} 會在備份前列出它們，備份資料夾保持不變，這樣仍包含它們的較早備份不會被覆寫。
+設計只存在於一台電腦上的一個瀏覽器裡。如果瀏覽器中該頁面的資料被清除，設計就沒了；在另一個瀏覽器或另一台電腦上也看不到它們。如果 Chrome 設定為關閉時刪除網站資料，那麼每次關閉所有視窗時（包括已安裝的應用程式）都會這樣；可以在 `chrome://settings/content/siteData` 中關閉該設定。此時主題和其他設定也會恢復為預設值。Mac、iPhone 和 iPad 上的 Safari 會在七天沒有造訪頁面後刪除它的資料，除非 layerling 已安裝為應用程式。如果你有備份，起始頁上的 {{ui:dashboard.restoreBackup}} 可以把設計連同資料夾和圖片一起找回來。 如果設計的卡片還在，但內容已經不見了，layerling 不會把它當成空白設計開啟，這樣就不會有空白內容覆蓋儲存；請用 {{ui:dashboard.restoreBackup}} 或 {{ui:backups.title}} 找回。如果有設計遺失了內容，{{ui:dashboard.backupAll}} 會在備份前列出它們，備份資料夾保持不變，這樣仍包含它們的較早備份不會被覆寫。
 
 更多：[你的設計，你的備份](chapter:files-and-saving#your-designs-your-backup)
 
