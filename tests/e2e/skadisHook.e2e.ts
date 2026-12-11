@@ -201,6 +201,24 @@ describe("a Nordic Board split for a print bed in the editor (Discussion #2478)"
   });
 });
 
+describe("Nordic Boards with open edges in the editor's kernel (Discussion #1427)", () => {
+  it("join edge to edge into one body, their half slots making whole ones on the seam", async () => {
+    const { meshForShape } = await import("@/lib/editorMeshCore");
+    const { meshPartCount } = await import("@/lib/meshPartCount");
+    const asset = libraryShapeAssets.find((entry) => entry.id === "skadisBoard")!;
+    const make = (id: string, x: number, open: string) => ({ ...makeShapeFromAsset(asset, { x, z: 0 }, { skadisOpenEdges: open, skadisScrewHoles: false }), id, elevation: 0, width: 160, height: 120, depth: 5 }) as WorkplaneShape;
+    const left = make("left", -80, "right");
+    const right = make("right", 80, "left");
+    expect(meshPartCount(meshForShape(left), 0.0005)).toBe(1);
+    const result = await buildGroupedShapeFromSelection([left, right], 250_000);
+    expect(result.group?.importedMesh).toBeTruthy();
+    // The two touch along the seam and do not overlap: one body, as much material as both.
+    expect(meshPartCount(meshForShape(result.group!), 0.0005)).toBe(1);
+    const apart = await buildGroupedShapeFromSelection([left, { ...right, id: "apart", x: 300 } as WorkplaneShape], 250_000);
+    expect(volume(result.group!)).toBeCloseTo(volume(apart.group!), 0);
+  });
+});
+
 describe("a Nordic Joiner in the editor's kernel (Discussion #2533)", () => {
   it("is a closed body the kernel takes in whole, and a screw hole through the plate between the pegs takes only the plate", async () => {
     const asset = libraryShapeAssets.find((entry) => entry.id === "skadisJoiner")!;
