@@ -8,6 +8,7 @@ import { customFontEntry, customFontRevision, ensureJapaneseGlyphs, textFont, te
 import { isCustomFontId } from "@/lib/customFonts";
 import { shapeDepth, shapeWidth } from "@/lib/workplaneShapes";
 import { kernBetween, kernedFont } from "@/lib/textKerning";
+import { textLogoBridge, textLogoOf, textLogoShapes, textLogoSplit } from "@/lib/textLogo";
 import type { FreeKeyring, TextKeyring, TextKeyringSide, WorkplaneShape } from "@/types/layerling";
 
 /** Font size the straight text is laid out at before it is fitted into its box. */
@@ -958,15 +959,31 @@ export function textGlyphShapes(shape: WorkplaneShape): { glyphs: TextGlyphShape
         maxY = Math.max(maxY, point.y);
       }));
     });
-    const letters = textLetterBox(shape);
-    const scale = textFitScale(shape, letters, { width: Math.max(1, maxX - minX), depth: Math.max(1, maxY - minY) });
+    // With a logo (Discussion #2604) the letters have their part of the box, the logo the rest.
+    const logo = textLogoOf(shape);
+    const split = textLogoSplit(logo, textLetterBox(shape));
+    const scale = textFitScale(shape, split.letters, { width: Math.max(1, maxX - minX), depth: Math.max(1, maxY - minY) });
     // Scaled, turned flat (font y becomes -z) and centred, as the display does - beside an ear, off centre by it.
-    const middle = textLetterOffset(shape);
+    const offset = textLetterOffset(shape);
+    const middle = { x: offset.x + split.lettersMiddle.x, z: offset.z + split.lettersMiddle.z };
     const map = (point: THREE.Vector2) => ({
       x: scale.x * point.x - (scale.x * (minX + maxX)) / 2 + middle.x,
       z: -scale.y * point.y + (scale.y * (minY + maxY)) / 2 + middle.z,
     });
-    shapes.forEach((glyph) => glyphs.push({ glyph, map }));
+    if (logo?.draw !== "only") shapes.forEach((glyph) => glyphs.push({ glyph, map }));
+    if (logo && logo.draw !== "without") {
+      const at = { x: offset.x + split.logoMiddle.x, z: offset.z + split.logoMiddle.z };
+      const place = (point: THREE.Vector2) => ({ x: point.x + at.x, z: point.y + at.z });
+      const logoShapes = textLogoShapes(logo);
+      logoShapes.forEach((glyph) => glyphs.push({ glyph, map: place }));
+      // A layer under the letters that reaches past them is one piece: a bridge fills the gap between logo and letters.
+      // One that does not (no extra width) follows letters and logo only, so the bridge would stand out on its own there.
+      if (logo.draw === "with" && textFillExtent(shape) > 0) {
+        const outlines = (list: THREE.Shape[], to: (point: THREE.Vector2) => { x: number; z: number }) => list.map((glyph) => glyph.extractPoints(curveSegments).shape.map(to));
+        const bridge = textLogoBridge(logo.place, outlines(logoShapes, place), outlines(shapes, map));
+        if (bridge) glyphs.push({ glyph: new THREE.Shape(bridge.map((point) => new THREE.Vector2(point.x, point.z))), map: (point) => ({ x: point.x, z: point.y }) });
+      }
+    }
   }
   return glyphs.length ? { glyphs, curveSegments } : null;
 }
@@ -993,7 +1010,9 @@ export function createTextGeometry(shape: WorkplaneShape): THREE.BufferGeometry 
   if (box) {
     const textWidth = Math.max(1, box.max.x - box.min.x);
     const textDepth = Math.max(1, box.max.y - box.min.y);
-    const letters = textLetterBox(shape);
+    // Beside a logo (Discussion #2604) the letters fit their part of the box; a tag with a logo is drawn through the
+    // fill path (textFill.ts), this is what shows until the 2D kernel has loaded.
+    const letters = textLogoSplit(textLogoOf(shape), textLetterBox(shape)).letters;
     const scale = textFitScale(shape, letters, { width: textWidth, depth: textDepth });
     geometry.scale(scale.x, scale.y, 1);
   }
@@ -1002,7 +1021,9 @@ export function createTextGeometry(shape: WorkplaneShape): THREE.BufferGeometry 
   geometry.computeBoundingBox();
   const rotatedBox = geometry.boundingBox;
   if (rotatedBox) {
-    const middle = textLetterOffset(shape);
+    const offset = textLetterOffset(shape);
+    const beside = textLogoSplit(textLogoOf(shape), textLetterBox(shape)).lettersMiddle;
+    const middle = { x: offset.x + beside.x, z: offset.z + beside.z };
     geometry.translate(
       -(rotatedBox.min.x + rotatedBox.max.x) / 2 + middle.x,
       -rotatedBox.min.y,

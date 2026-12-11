@@ -410,7 +410,8 @@ import {
 import { MAX_SBC_BUTTON_REACH, MAX_SBC_CLEARANCE, MAX_SBC_REACH, MAX_SBC_UP_REACH, MIN_SBC_UP_REACH, normalizeSbcBoardSettings, SBC_BOARDS, SBC_BOARD_ORDER, sbcBoardHasButtons, sbcBoardHasGpio, sbcBoardHasLens, sbcBoardHasRibbon, type SbcBoardSettings, type SbcBoardType } from "@/lib/sbcBoards";
 import { DEFAULT_BACK_DEPTH, DEFAULT_BACK_FILL, DEFAULT_BACK_SIZE, MAX_BACK_LENGTH, MAX_BACK_SIZE, MIN_BACK_DEPTH, MIN_BACK_SIZE, tagBackLines, tagBackMaxDepth } from "@/lib/tagBack";
 import { ICON_TAG_LAYERS, iconLayersReach, iconTagFinishedWidth, iconTagFitCount, layersOnlyRecolored, MAX_ICON_TAG_WIDTH, MAX_ICON_TAGS, MIN_ICON_TAG_WIDTH, normalizeIconTagCount, type IconLayerStack } from "@/lib/iconTag";
-import { PICTURE_FILE_ACCEPT } from "@/lib/pictureIcon";
+import { iconSourceFromFile, PICTURE_FILE_ACCEPT } from "@/lib/pictureIcon";
+import { DEFAULT_TEXT_LOGO_COLOR, MAX_TEXT_LOGO_SIZE, MIN_TEXT_LOGO_SIZE, TEXT_LOGO_PLACES, textTakesLogo } from "@/lib/textLogo";
 import { customFontList, textFontLabel } from "@/lib/textFonts";
 import { SURFACE_TEXT_FONTS } from "@/lib/surfaceTextOutline";
 import { MIN_SLOT_END_RATIO, normalizeSlotEndRatio, taperedSlotOutline } from "@/lib/slotGeometry";
@@ -602,7 +603,7 @@ import { maxPolygonCornerRadius, normalizePolygonCornerRadius } from "@/lib/roun
 import { DEFAULT_TAPER_DIMENSION_MAX, MAX_HIGH_RESOLUTION_SIDES, MAX_HIGH_RESOLUTION_STEPS, POSITION_TYPED_LIMIT, RULER_MAX_LENGTH, customSnapGridLabel, positionReach, shapeDimensionLimit, snapGridStep } from "@/lib/workplaneSettings";
 import { printerPresetById } from "@/lib/printBed";
 import { maxSideDrop, narrowCrossWidth, narrowEndWidth, normalizeNarrowStart, normalizeSlopeCurve, normalizeSlopeFrom, normalizeSlopeSide, shapeSupportsNarrow, shapeSupportsSlope, SLOPE_MIN_END, slopeAlongWidth, slopeEndHeight, slopeSidesFor } from "@/lib/slopeAlong";
-import type { BentTubeInnerProfile, BentTubeProfile, CustomSnapGrid, GearType, GridfinityCompartmentLabel, GridfinityType, GridSize, MeasurementAccuracy, ShapeCustomization, SketchProfile, SketchStroke, SketchStrokeAlign, SketchStrokeJoin, TextEdgeSide, ThreadDrive, ThreadHead, ThreadProfile, ThreadRole, WorkplaneShape, WorkplaneWorkspaceSettings, TagBack } from "@/types/layerling";
+import type { TextLogo, BentTubeInnerProfile, BentTubeProfile, CustomSnapGrid, GearType, GridfinityCompartmentLabel, GridfinityType, GridSize, MeasurementAccuracy, ShapeCustomization, SketchProfile, SketchStroke, SketchStrokeAlign, SketchStrokeJoin, TextEdgeSide, ThreadDrive, ThreadHead, ThreadProfile, ThreadRole, WorkplaneShape, WorkplaneWorkspaceSettings, TagBack } from "@/types/layerling";
 import { selectWholeValue } from "@/lib/numberField";
 import { formulaMatchesValue, formulaToRemember, withFieldFormula, type FieldFormulas } from "@/lib/fieldFormulas";
 import { useKeptColors, useRecentColors } from "@/lib/recentColors";
@@ -9109,7 +9110,7 @@ export function ShapeInspector({
  * sliders are the same range rows as everywhere else, so a drag shows a live
  * preview and ends in a single undo step.
  */
-export type TextLayerPatch = { text?: string; font?: string; letterSize?: number; /** Letters stacked top to bottom (#981). */ vertical?: boolean; layers?: TextLayer[]; keyring?: NameTagKeyring | null; /** "Free" (#598): the hole comes off the tag and a key ring tab of its own is put beside it. */ keyringTab?: boolean; /** Laid in flush (#215), or stacked again (null). */ flush?: TagFlush | null; /** Text on the back (tagBack.ts), or none (null). */ back?: TagBack | null };
+export type TextLayerPatch = { text?: string; font?: string; letterSize?: number; /** Letters stacked top to bottom (#981). */ vertical?: boolean; layers?: TextLayer[]; keyring?: NameTagKeyring | null; /** "Free" (#598): the hole comes off the tag and a key ring tab of its own is put beside it. */ keyringTab?: boolean; /** Laid in flush (#215), or stacked again (null). */ flush?: TagFlush | null; /** Text on the back (tagBack.ts), or none (null). */ back?: TagBack | null; /** A logo beside the letters (Discussion #2604), or none (null). */ logo?: TextLogo | null };
 
 /**
  * A key ring tab of its own (#598): once it is in place, one click fixes it to the nearest tag
@@ -9516,9 +9517,11 @@ function TagBackFields({ back, layers, flush, font, followsTag, workspace, disab
   );
 }
 
-function LayerRows({ layers, firstLabel, inlayDepth, workspace, disabled, onChange, onInteractionActiveChange }: {
+function LayerRows({ layers, firstLabel, inlayDepth, logo, workspace, disabled, onChange, onInteractionActiveChange }: {
   layers: TextLayer[];
   firstLabel: string;
+  /** A name tag's logo (Discussion #2604): a row of its own under the letters, its colour only - it is as high as they are. */
+  logo?: { color: string; onColor: (color: string) => void };
   /** Laid in flush (#215): every layer above the bottom one is this deep, whatever its own height says; its field shows it, greyed. */
   inlayDepth?: number;
   workspace: WorkplaneWorkspaceSettings;
@@ -9633,6 +9636,7 @@ function LayerRows({ layers, firstLabel, inlayDepth, workspace, disabled, onChan
               </div>
             </div>
           ) : null}
+          {index === 0 && logo ? <LogoLayerRow color={logo.color} label={t("nameTag.logo")} open={colorOpenLayer === -1 && !disabled} disabled={disabled} onToggle={() => setColorOpenLayer(colorOpenLayer === -1 ? null : -1)} onColor={(color) => { logo.onColor(color); setColorOpenLayer(null); }} onInteractionActiveChange={onInteractionActiveChange} /> : null}
           </Fragment>
         ))}
       </div>
@@ -9640,6 +9644,124 @@ function LayerRows({ layers, firstLabel, inlayDepth, workspace, disabled, onChan
       <p className="property-hint name-tag-column-hint">{t("nameTag.widerHint")}</p>
       <p className="property-hint name-tag-column-hint">{t("nameTag.noHolesHint")}</p>
     </>
+  );
+}
+
+/** The logo's row in a name tag's layers (Discussion #2604): its colour, and the basic colours under it when open. */
+function LogoLayerRow({ color, label, open, disabled, onToggle, onColor, onInteractionActiveChange }: {
+  color: string;
+  label: string;
+  open: boolean;
+  disabled: boolean;
+  onToggle: () => void;
+  onColor: (color: string) => void;
+  onInteractionActiveChange?: (active: boolean) => void;
+}) {
+  return (
+    <>
+      <div className="name-tag-layer name-tag-logo-layer" role="row" data-layer="logo">
+        <span role="cell">
+          <button type="button" className="name-tag-swatch" style={{ "--swatch": color } as CSSProperties} title={`${label}: ${t("nameTag.color")}`} aria-label={`${label}: ${t("nameTag.color")}`} aria-expanded={open} disabled={disabled} onClick={onToggle} />
+        </span>
+        <span role="cell"><span className="name-tag-letters">{label}</span></span>
+        <span role="cell" />
+        <span role="cell" />
+        <span role="cell" />
+      </div>
+      {open ? (
+        <div className="name-tag-color-pick" role="group" aria-label={`${label}: ${t("paint.basicColors")}`}>
+          <div className="color-grid">
+            {SOLID_COLORS.map((swatch) => (
+              <button key={swatch} className={color.toLowerCase() === swatch.toLowerCase() ? "selected" : ""} type="button" style={{ "--shape-swatch": swatch } as CSSProperties} title={swatch.toUpperCase()} aria-label={t("aria.setColor", { color: swatch })} onClick={() => onColor(swatch)} />
+            ))}
+            <label className="custom-color" title={t("inspector.customColor")}>
+              <CustomColorInput color={color} onCommit={onColor} onInteractionActiveChange={onInteractionActiveChange} />
+              <span>{t("inspector.custom")}</span>
+            </label>
+          </div>
+        </div>
+      ) : null}
+    </>
+  );
+}
+
+/**
+ * A name tag's logo (Discussion #2604): closed while there is none. A file (SVG, or a picture traced as for the icon
+ * tag) puts it beside the letters; its place and size, another file or none. Its colour is its row in the layers.
+ */
+function NameTagLogoFields({ logo, workspace, disabled, onChange, onInteractionActiveChange }: {
+  logo: TextLogo | undefined;
+  workspace: WorkplaneWorkspaceSettings;
+  disabled: boolean;
+  onChange: (logo: TextLogo | null) => void;
+  onInteractionActiveChange?: (active: boolean) => void;
+}) {
+  const [open, setOpen] = useState(Boolean(logo));
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const fileRef = useRef<HTMLInputElement>(null);
+  const read = (file: File) => {
+    setBusy(true);
+    setError("");
+    (async () => {
+      const source = await iconSourceFromFile(file);
+      const { textLogoFromSvg } = await import("@/lib/editorTextTags");
+      onChange(await textLogoFromSvg(source.name, source.svg, Boolean(source.picture), logo));
+    })()
+      .catch((reason) => setError(reason instanceof Error ? localizedError(reason.message) : String(reason)))
+      .finally(() => setBusy(false));
+  };
+  return (
+    <div className="name-tag-logo" data-testid="name-tag-logo">
+      <button className="name-tag-logo-header" type="button" aria-expanded={open} onClick={() => setOpen((current) => !current)}>
+        <ChevronDown className={open ? "" : "collapsed"} size={16} strokeWidth={2.6} />
+        <span>{t("nameTag.logo")}</span>
+        {logo?.name ? <small>{logo.name}</small> : null}
+      </button>
+      {open ? (
+        <div className="name-tag-logo-body">
+          <input
+            ref={fileRef}
+            type="file"
+            accept={`.svg,image/svg+xml,${PICTURE_FILE_ACCEPT}`}
+            hidden
+            data-testid="name-tag-logo-file"
+            onChange={(event) => {
+              const chosen = event.currentTarget.files?.[0];
+              event.currentTarget.value = "";
+              if (chosen) read(chosen);
+            }}
+          />
+          <p className="property-hint">{t("nameTag.logoHint")}</p>
+          <div className="name-tag-logo-actions">
+            <button className="inspector-action-button" type="button" disabled={disabled || busy} onClick={() => fileRef.current?.click()}>
+              <FolderOpen size={17} strokeWidth={2.5} />
+              <span>{busy ? t("nameTag.logoBusy") : t(logo ? "nameTag.logoOther" : "nameTag.logoAdd")}</span>
+            </button>
+            {logo ? (
+              <button className="inspector-action-button" type="button" disabled={disabled || busy} onClick={() => onChange(null)}>
+                <Trash2 size={17} strokeWidth={2.5} />
+                <span>{t("nameTag.logoRemove")}</span>
+              </button>
+            ) : null}
+          </div>
+          {error ? <p className="name-tag-hint icon-tag-card-error" role="alert">{error}</p> : null}
+          {logo ? (
+            <>
+              <div className="name-tag-sides" role="radiogroup" aria-label={t("nameTag.logoPlace")}>
+                <span>{t("nameTag.logoPlace")}</span>
+                {TEXT_LOGO_PLACES.map((place) => (
+                  <button key={place} type="button" role="radio" aria-checked={logo.place === place} className={logo.place === place ? "active" : ""} disabled={disabled} onClick={() => onChange({ ...logo, place })}>
+                    {t(`nameTag.logoPlace.${place}`)}
+                  </button>
+                ))}
+              </div>
+              <RangeProperty id="nameTagLogoSize" label={t("nameTag.logoSize")} value={logo.size} min={MIN_TEXT_LOGO_SIZE} max={MAX_TEXT_LOGO_SIZE} step={0.5} hint={t("nameTag.logoSizeHint")} workspace={workspace} disabled={disabled} onChange={(size) => onChange({ ...logo, size })} onInteractionActiveChange={onInteractionActiveChange} />
+            </>
+          ) : null}
+        </div>
+      ) : null}
+    </div>
   );
 }
 
@@ -9793,9 +9915,13 @@ function NameTagCard({
           {tagSide.side === "back" && !source.textCurved ? (
             <TagBackFields back={stack.back} layers={layers} flush={stack.flush} font={source.font} followsTag workspace={workspace} disabled={disabled} onChange={(back) => onLayerText({ back })} onInteractionActiveChange={onInteractionActiveChange} />
           ) : (
-            <ShapePropertyRows properties={properties} workspace={workspace} disabled={disabled} onInteractionActiveChange={onInteractionActiveChange} />
+            <>
+              <ShapePropertyRows properties={properties} workspace={workspace} disabled={disabled} onInteractionActiveChange={onInteractionActiveChange} />
+              {/* A logo beside the letters (Discussion #2604), for a straight line of letters only. */}
+              {textTakesLogo(source) ? <NameTagLogoFields logo={source.textLogo} workspace={workspace} disabled={disabled} onChange={(logo) => onLayerText({ logo })} onInteractionActiveChange={onInteractionActiveChange} /> : null}
+            </>
           )}
-          <LayerRows layers={layers} firstLabel={t("nameTag.letters")} inlayDepth={stack.flush && layers.length > 1 ? flushDepthFor(stack.flush.depth, layers[layers.length - 1].height) : undefined} workspace={workspace} disabled={disabled} onChange={writeLayers} onInteractionActiveChange={onInteractionActiveChange} />
+          <LayerRows layers={layers} firstLabel={t("nameTag.letters")} logo={source.textLogo && textTakesLogo(source) ? { color: source.textLogo.color ?? DEFAULT_TEXT_LOGO_COLOR, onColor: (color) => onLayerText({ logo: { ...source.textLogo!, color } }) } : undefined} inlayDepth={stack.flush && layers.length > 1 ? flushDepthFor(stack.flush.depth, layers[layers.length - 1].height) : undefined} workspace={workspace} disabled={disabled} onChange={writeLayers} onInteractionActiveChange={onInteractionActiveChange} />
           <TagFlushRows flush={stack.flush} layers={layers} workspace={workspace} disabled={disabled} onChange={(flush) => onLayerText({ flush })} onInteractionActiveChange={onInteractionActiveChange} />
           {/* The top edge of the letters (#225): a printed tag's letters on top are finished, not cut square. */}
           <div className="name-tag-sides name-tag-edge" role="radiogroup" aria-label={t("nameTag.letterEdge")}>

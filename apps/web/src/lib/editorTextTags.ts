@@ -12,12 +12,14 @@ import { holdsShapeLock } from "@/lib/shapeLock";
 import { createLocalId, localIdBase } from "@/lib/localIds";
 import { importedShapeFromSvg } from "@/lib/svgImport";
 import { sketchProfileFromSvg, svgSketchMatchesMesh } from "@/lib/svgSketch";
-import { strokedSketchProfile } from "@/lib/sketchStroke";
+import { sampledPath, strokedSketchProfile } from "@/lib/sketchStroke";
+import { orderedCadSketchPaths } from "@/lib/sketchCadProfile";
+import { DEFAULT_TEXT_LOGO_COLOR, DEFAULT_TEXT_LOGO_SIZE, normalizedLogoRings } from "@/lib/textLogo";
 import { sketchBackInfo } from "@/lib/flushSketch";
 import { cloneSketchProfile } from "@/lib/sketchSmoothHandles";
 import { normalizeTagBack, tagBackDepthFor } from "@/lib/tagBack";
 import { loadGlyphsForText } from "@/lib/textFonts";
-import type { FreeKeyring, SketchProfile, TagBack, WorkplaneShape } from "@/types/layerling";
+import type { FreeKeyring, SketchProfile, TagBack, TextLogo, WorkplaneShape } from "@/types/layerling";
 import { getManifoldRuntime } from "@/lib/editorMeshCore";
 import { groupedShape, restoreGroupedChildren } from "@/lib/editorBooleans";
 import { restoreShapeBeforeEdgeTreatment } from "@/lib/edgeTreatmentHistory";
@@ -116,15 +118,17 @@ export function layeredTextShape(source: WorkplaneShape, layers: readonly TextLa
  * The name tag panel (#215): the letters of a stack with other words, another font or another
  * letter size. New words or another font keep the letter size, so a tag grows with its name.
  */
-export function nameTagSource(source: WorkplaneShape, change: { text?: string; font?: string; letterSize?: number; vertical?: boolean }): WorkplaneShape {
+export function nameTagSource(source: WorkplaneShape, change: { text?: string; font?: string; letterSize?: number; vertical?: boolean; logo?: TextLogo | null }): WorkplaneShape {
   const next = {
     ...source,
+    // A logo beside the letters (Discussion #2604), or none: the box makes room for it at the same letter size.
+    ...(change.logo !== undefined ? { textLogo: change.logo ? { ...change.logo, draw: "with" as const } : undefined } : {}),
     ...(change.text !== undefined ? { text: change.text } : {}),
     ...(change.font !== undefined ? { font: change.font } : {}),
     // Vertical letters (#981): the tag turns upright and keeps its letter size.
     ...(change.vertical !== undefined ? { textVertical: change.vertical || undefined } : {}),
   };
-  if (change.text === undefined && change.font === undefined && change.letterSize === undefined && change.vertical === undefined) return next;
+  if (change.text === undefined && change.font === undefined && change.letterSize === undefined && change.vertical === undefined && change.logo === undefined) return next;
   // An emptied tag keeps its letter size (textLetterSizePatch), and gets it back with the next words (Discussion #2397).
   return { ...next, ...textLetterSizePatch(next, change.letterSize ?? textLetterSize(source)), ...refilledTextPatch(source, next) };
 }
@@ -337,6 +341,27 @@ export async function svgIconArea(fileName: string, text: string, width: number,
   if (!probe || !svgSketchMatchesMesh(probe, { ...importedShapeFromSvg(fileName, text), mirrorZ: true })) throw unreadable();
   const area = await iconTagArea(iconSourceProfile(profile), probe.width, width);
   return { area, name: iconFileName(fileName) || "Icon tag" };
+}
+
+/**
+ * A logo for a name tag (Discussion #2604) from an SVG file's text, or the outline traced from a picture: read as the
+ * icon tag reads it, its outline's rings brought to its longer side 1. `keep` carries over the logo it replaces - its
+ * place, size and colour - so another file only changes the outline.
+ */
+export async function textLogoFromSvg(fileName: string, text: string, traced: boolean, keep?: TextLogo | null): Promise<TextLogo> {
+  const { area, name } = await svgIconArea(fileName, text, 100, traced);
+  const rings = normalizedLogoRings(orderedCadSketchPaths(area)
+    .filter((path) => path.closed)
+    .map((path) => sampledPath(path).map(({ x, z }) => [x, z] as [number, number])));
+  if (!rings) throw new Error(t(traced ? "iconTag.pictureUnreadable" : "iconTag.unreadable"));
+  return {
+    rings,
+    size: keep?.size ?? DEFAULT_TEXT_LOGO_SIZE,
+    place: keep?.place ?? "left",
+    draw: "with",
+    color: keep?.color ?? DEFAULT_TEXT_LOGO_COLOR,
+    name,
+  };
 }
 
 /** An SVG file's text as a new icon tag in the start layers, `width` mm wide, standing on the plate's middle. */

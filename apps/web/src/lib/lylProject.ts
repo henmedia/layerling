@@ -17,6 +17,7 @@ import { SURFACE_TEXTURE_DEFAULTS } from "@/lib/surfaceTexture";
 import { KERNING_LETTERS } from "@/lib/textKerning";
 import { isTextEdgeSide, normalizeTextEdge } from "@/lib/textEdge";
 import { normalizeTagBack } from "@/lib/tagBack";
+import { normalizeTextLogo } from "@/lib/textLogo";
 import { isTextKeyring } from "@/lib/textGeometry";
 import { normalizeNotes } from "@/lib/workplaneNotes";
 import {
@@ -1875,6 +1876,10 @@ function validateShapeDefinition(definition: Record<string, unknown>, label: str
   }
   if (definition.textBackFill !== undefined && typeof definition.textBackFill !== "boolean") {
     throw new Error(`${label}.textBackFill must be true or false`);
+  }
+  // A name tag's logo (Discussion #2604).
+  if (definition.textLogo !== undefined && !normalizeTextLogo(definition.textLogo)) {
+    throw new Error(`${label}.textLogo must be { rings, size, place, draw } with an outline`);
   }
   if (definition.textStretch !== undefined && typeof definition.textStretch !== "boolean") {
     throw new Error(`${label}.textStretch must be true or false`);
