@@ -3220,6 +3220,8 @@ export const MESSAGES_TR: Partial<Record<MessageKey, string>> = {
   "inspector.wrapFullCircleHint": "Çap uzunluktan çıkar, yaklaşık {diameter}, ve iki uç birleşip tek bir kapalı halka olur.",
   "inspector.wrapHint": "Tablada düz yatan şey duvarda dik durur: soldan sağa silindirin etrafında döner, arka kenar üst olur. Sonra silindirde ortala.",
   "inspector.wrapInwardHint": "Kalınlık duvarın içine gider. Delik olarak ayarlanıp ortalanınca bu çaptaki bir silindiri oyar.",
+  "inspector.wrapStanding": "Ayakta (dik duran gövde)",
+  "inspector.wrapStandingHint": "Dik duran bir gövde yüksekliğini korur: soldan sağa silindirin etrafında döner, derinliği kalınlık olur, böylece ön yüzü duvardan dışarı çıkar. Sonra silindire ortala.",
   "inspector.wrapMeshHint": "Sonuç bir ağdır: şeklin kendi ayarları sonra kaybolur, bu yüzden önce her şeyi ayarla. Geri almak onları getirir.",
   "inspector.wrapApply": "Sar",
   "inspector.surfaceTexture": "Yüzey dokusu",

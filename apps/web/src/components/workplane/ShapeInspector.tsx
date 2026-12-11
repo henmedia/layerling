@@ -10604,7 +10604,7 @@ function CylinderWrapCard({
           <ToggleProperty label={t("inspector.wrapInward")} value={inward} disabled={disabled} onChange={setInward} />
           <ToggleProperty label={t("inspector.wrapStanding")} value={standing} disabled={disabled} onChange={setStanding} />
           <p className="cylinder-wrap-hint">
-            {t(standing ? "inspector.wrapStandingHint" : inward ? "inspector.wrapInwardHint" : "inspector.wrapHint")}
+            {t(inward ? "inspector.wrapInwardHint" : standing ? "inspector.wrapStandingHint" : "inspector.wrapHint")}
             <GuideHelpLink section="wrapCylinder" className="inspector-help-link" />
           </p>
           <p className="cylinder-wrap-hint">{t("inspector.wrapMeshHint")}</p>

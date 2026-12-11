@@ -3220,6 +3220,8 @@ export const MESSAGES_MS: Partial<Record<MessageKey, string>> = {
   "inspector.wrapFullCircleHint": "Diameter ditentukan oleh panjang, kira-kira {diameter}, dan kedua-dua hujung bercantum menjadi satu gelang tertutup.",
   "inspector.wrapHint": "Apa yang terletak rata pada platform akan berdiri pada dinding: arah kiri ke kanan mengelilingi silinder, manakala tepi belakang menjadi bahagian atas. Kemudian pusatkan pada silinder.",
   "inspector.wrapInwardHint": "Ketebalan masuk ke dalam dinding. Tetapkan sebagai lubang dan pusatkan untuk mengukir silinder dengan diameter ini.",
+  "inspector.wrapStanding": "Berdiri (jasad tegak)",
+  "inspector.wrapStandingHint": "Jasad yang berdiri tegak mengekalkan ketinggiannya: kiri ke kanan mengelilingi silinder, dan kedalamannya menjadi ketebalan, jadi bahagian hadapan menonjol dari dinding. Kemudian tengahkan pada silinder.",
   "inspector.wrapMeshHint": "Hasilnya ialah mesh: tetapan asal bentuk akan hilang selepas ini, jadi tetapkan semuanya terlebih dahulu. Buat asal akan memulihkannya.",
   "inspector.wrapApply": "Lilit",
   "inspector.surfaceTexture": "Tekstur permukaan",

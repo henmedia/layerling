@@ -226,4 +226,13 @@ describe("wrapping a flat body around a cylinder (#106)", () => {
     expect(b.positions).toEqual(a.positions);
     expect(a.height).toBeCloseTo(30, 6);
   });
+  it("reads a standing body's position from the points its faces use only", () => {
+    const upright = plateBox(20, 30, 6, { x: 5, y: 2, z: 7 });
+    upright.vertices.push([999, -100, 500]);
+    const result = wrapMeshAroundCylinder(upright, { diameter: 100, standing: true });
+    if ("error" in result) throw new Error(result.error);
+    expect(result.flatCenter.x).toBeCloseTo(5, 6);
+    expect(result.flatCenter.z).toBeCloseTo(7, 6);
+    expect(result.flatBottom).toBeCloseTo(2, 6);
+  });
 });

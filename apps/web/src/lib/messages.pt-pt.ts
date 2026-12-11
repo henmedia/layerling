@@ -3220,6 +3220,8 @@ export const MESSAGES_PT_PT: Partial<Record<MessageKey, string>> = {
   "inspector.wrapFullCircleHint": "O diâmetro resulta do comprimento, cerca de {diameter}, e as duas pontas unem-se num anel fechado.",
   "inspector.wrapHint": "O que está deitado na plataforma passa a ficar de pé na parede: a direção da esquerda para a direita acompanha a circunferência do cilindro e o bordo de trás passa a ser o topo. Depois centra a peça no cilindro.",
   "inspector.wrapInwardHint": "A espessura avança para dentro da parede. Definida como forma de corte e centrada, a peça grava um cilindro com este diâmetro.",
+  "inspector.wrapStanding": "Em pé (corpo vertical)",
+  "inspector.wrapStandingHint": "Um corpo vertical mantém a altura: da esquerda para a direita contorna o cilindro e a profundidade passa a ser a espessura, de modo que a frente sai da parede. Depois centre-o no cilindro.",
   "inspector.wrapMeshHint": "O resultado é uma malha: as definições próprias da forma desaparecem, por isso ajusta tudo antes. Anular recupera-as.",
   "inspector.wrapApply": "Envolver",
   "inspector.surfaceTexture": "Textura de superfície",

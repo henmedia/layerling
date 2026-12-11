@@ -3226,6 +3226,8 @@ export const MESSAGES_HU: Partial<Record<MessageKey, string>> = {
   "inspector.wrapFullCircleHint": "Az átmérő a hosszból adódik, kb. {diameter}, és a két vég egy zárt gyűrűvé áll össze.",
   "inspector.wrapHint": "Ami a tárgyasztalon laposan fekszik, az a falon felállva jelenik meg: a balról jobbra irány a henger körül fut, a hátsó él lesz a teteje. Utána igazítsd a henger közepére.",
   "inspector.wrapInwardHint": "A vastagság a falba megy. Lyukként beállítva és középre igazítva egy ilyen átmérőjű hengerbe gravíroz.",
+  "inspector.wrapStanding": "Álló (függőleges test)",
+  "inspector.wrapStandingHint": "Egy függőleges test megtartja a magasságát: balról jobbra a henger körül fut, a mélysége pedig vastagság lesz, így az eleje kiáll a falból. Utána középre igazítsd a hengeren.",
   "inspector.wrapMeshHint": "Az eredmény háló: az alakzat saját beállításai utána eltűnnek, ezért előbb állíts be mindent. A visszavonás visszahozza őket.",
   "inspector.wrapApply": "Tekerés",
   "inspector.surfaceTexture": "Felületi textúra",

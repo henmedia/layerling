@@ -152,16 +152,16 @@ export function wrapMeshAroundCylinder(mesh: CylinderWrapInput, options: Cylinde
  * towards the back, so the top is the top of the wall. After the wrap the position is read back in the upright frame.
  */
 function wrapStandingBody(mesh: CylinderWrapInput, options: CylinderWrapOptions, bender?: CylinderWrapBender): CylinderWrapResult | { error: CylinderWrapError } {
-  let minY = Infinity, minZ = Infinity, maxZ = -Infinity;
-  const laid: CylinderWrapVec3[] = mesh.vertices.map(([x, y, z]) => {
-    minY = Math.min(minY, y);
-    minZ = Math.min(minZ, z); maxZ = Math.max(maxZ, z);
-    return [x, z, -y];
-  });
+  const laid: CylinderWrapVec3[] = mesh.vertices.map(([x, y, z]) => [x, z, -y]);
   const result = wrapMeshAroundCylinder({ vertices: laid, faces: mesh.faces }, { ...options, standing: false }, bender);
   if ("error" in result) return result;
-  // Where the body stood: its middle front to back, its bottom.
-  return { ...result, flatCenter: { x: result.flatCenter.x, z: (minZ + maxZ) / 2 }, flatBottom: minY };
+  // Where the body stood, read back from the bounds of the laid body (only points a face uses count, as in the flat wrap):
+  // its depth ran up as the thickness from the laid bottom, its height back to front, the bottom at the far end.
+  return {
+    ...result,
+    flatCenter: { x: result.flatCenter.x, z: result.flatBottom + result.thickness / 2 },
+    flatBottom: -result.flatCenter.z - result.height / 2,
+  };
 }
 
 /**
