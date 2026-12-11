@@ -14,7 +14,7 @@
 
 import { MIN_SHAPE_DIMENSION, meshAabb, meshForShape } from "@/lib/editorMeshCore";
 import { splitShapeFromWorldPositions } from "@/lib/modelSplit";
-import { SCALE_PERCENT_MAX, SCALE_PERCENT_MIN, scaleShapesByPercent, type ScaleByPercentMode } from "@/lib/scaleByPercent";
+import { SCALE_PERCENT_MAX, SCALE_PERCENT_MIN, scaleShapesByPercent, worldBoxOfShapes, type ScaleByPercentMode } from "@/lib/scaleByPercent";
 import { carryPreservedShapeMetadata } from "@/lib/shapeMetadataCarry";
 import { canonicalizeShape, cleanNearZero, hasFixedSize, isNonSolidShape } from "@/lib/workplaneShapes";
 import type { Cuboid } from "@/lib/editorMeshCore";
@@ -384,11 +384,10 @@ export function scaleShapesByPercentKeepingZones(
   // as the plain scale does, so they stay where the layout puts them.
   const rest = bodies.filter((shape) => !handled.has(shape.id));
   if (rest.length) {
-    const restIds = new Set(rest.map((shape) => shape.id));
-    // The bodies already scaled by the map only give the plain scale its middle; their sizes were checked against the map.
-    const plain = scaleShapesByPercent(mode === "together" ? bodies : rest, percent, mode, (shape) => (restIds.has(shape.id) ? maxSize(shape) : Infinity));
+    // Together, around the middle of everything scaled; the bodies the map scaled were checked against it, not here.
+    const plain = scaleShapesByPercent(rest, percent, mode, maxSize, mode === "together" ? worldBoxOfShapes(bodies) : undefined);
     if (!plain.ok) return plain;
-    patches.push(...plain.patches.filter((patch) => restIds.has(patch.id)));
+    patches.push(...plain.patches);
   }
   // A zone among the selection that no body reached is moved with the layout, never scaled.
   const loose = shapes.filter((shape) => isKeepShapeZone(shape) && !zonesUsed.has(shape.id) && !shape.locked);

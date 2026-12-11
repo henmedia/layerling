@@ -211,6 +211,17 @@ describe("keep-shape zones when scaling by percent", () => {
     expect(shifted.x).toBeCloseTo(20 + (40 - 20) * 2, 6);
   });
 
+  it("does not turn a body inside a zone down for being small beside an untouched group (Antigravity round 3)", () => {
+    const body = plate({ height: 40 });
+    const tiny = plate({ id: "tiny", name: "Tiny", x: 10, size: 0.05, width: 0.05, depth: 0.05, height: 0.05, elevation: 1.5 });
+    const group = { ...plate({ id: "grp", name: "Group", x: 100 }), groupedShapes: [plate({ id: "inner" })] } as WorkplaneShape;
+    const scene = [body, tiny, group, zone({ size: 4, width: 4, depth: 4, elevation: 1, height: 3 })];
+    const without = scaleShapesByPercent([body, tiny], 15, "together", noLimit, scene);
+    if (!without.ok) throw new Error(`without: ${without.reason} ${without.name}`);
+    const result = scaleShapesByPercent([body, tiny, group], 15, "together", noLimit, scene);
+    if (!result.ok) throw new Error(`${result.reason} ${result.name}`);
+  });
+
   it("only moves a reference image a zone reaches into", () => {
     const image = plate({ id: "image", name: "Photo", imagePlate: { src: "data:image/png;base64,", opacity: 0.5 } } as Partial<WorkplaneShape>);
     const scene = [plate(), image, zone()];

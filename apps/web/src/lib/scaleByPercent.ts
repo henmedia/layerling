@@ -113,10 +113,12 @@ export function scaleShapesByPercent(
   percent: number,
   mode: ScaleByPercentMode,
   maxSize: (shape: WorkplaneShape) => number,
+  /** The box to grow from together, when the bodies are only a part of what is scaled (the rest was scaled another way). */
+  aroundBox?: THREE.Box3,
 ): ScaleByPercentResult {
   if (!Number.isFinite(percent) || percent < SCALE_PERCENT_MIN || percent > SCALE_PERCENT_MAX) return { ok: false, reason: "percent" };
   const factor = percent / 100;
-  const together = worldBoxOfShapes(shapes);
+  const together = aroundBox ?? worldBoxOfShapes(shapes);
   const patches: Array<{ id: string; patch: Partial<WorkplaneShape> }> = [];
   for (const shape of shapes) {
     // A part of one size (the Slot Peg) is not scaled: on its own it stays, in a layout it moves with it, its underside
