@@ -1197,7 +1197,7 @@ function syncOriginDimensionOverlay(
   state: ThreeState | null,
   shapes: WorkplaneShape[] | null,
   workplane: PlacementWorkplane,
-  workspace: PlateWorkspace & { dimensionsAlwaysVisible?: boolean },
+  workspace: PlateWorkspace,
   accuracy: MeasurementAccuracy,
   theme: ResolvedAppTheme,
   overlayRef: MutableRefObject<OriginDimensionOverlayData | null>,
@@ -1207,7 +1207,7 @@ function syncOriginDimensionOverlay(
     return;
   }
   // On the plain plate a body measures to the middle of its own build plate, not across the gap to the first (round 27).
-  const frame = shapes?.length ? originFrameForShapes(shapes, { ...workplane, origin: originDimensionOrigin(workspace, workplane, shapes) }, accuracy, workspace.dimensionsAlwaysVisible === true) : null;
+  const frame = shapes?.length ? originFrameForShapes(shapes, { ...workplane, origin: originDimensionOrigin(workspace, workplane, shapes) }, accuracy) : null;
   syncOriginDimensionWorldLines(state, frame, theme);
   const rect = state.renderer.domElement.getBoundingClientRect();
   const next = frame && (frame.distanceX !== null || frame.distanceZ !== null || (frame.distanceHeight ?? null) !== null)
@@ -1627,7 +1627,7 @@ function shapeBoxCornersWorld(shape: WorkplaneShape): THREE.Vector3[] {
  * auf die Drehung der Form selbst aus, weil der Abstand zum Nullpunkt am
  * Raster gemessen wird, nicht an der Neigung des Objekts.
  */
-function originFrameForShapes(shapes: WorkplaneShape[], workplane: PlacementWorkplane, accuracy: MeasurementAccuracy, liftShown = false): OriginDimensionFrame {
+function originFrameForShapes(shapes: WorkplaneShape[], workplane: PlacementWorkplane, accuracy: MeasurementAccuracy): OriginDimensionFrame {
   const origin = new THREE.Vector3(workplane.origin.x, workplane.origin.y, workplane.origin.z);
   const xAxis = new THREE.Vector3(workplane.xAxis.x, workplane.xAxis.y, workplane.xAxis.z).normalize();
   const yAxis = new THREE.Vector3(workplane.normal.x, workplane.normal.y, workplane.normal.z).normalize();
@@ -1646,11 +1646,11 @@ function originFrameForShapes(shapes: WorkplaneShape[], workplane: PlacementWork
   // The height over the plate or workplane, below it negative (Discussion #2623), to the near side as X and Y and the
   // lift box measure: over it the bottom, wholly below it the top. A body reaching through it, or hanging from it with
   // its top on it, shows how deep its bottom goes (the lift box says 0 there), and one standing on it, nearly every one,
-  // shows none. With the dimensions always visible the lift box already shows the others: then only this one is shown.
-  // It rises where the X and Y distances meet; across an axis, from its middle.
+  // shows none. It is shown even where the lift box shows the same: whether that box is on screen depends on the
+  // detail level and every picking mode, and hidden by mistake there was no height at all (Antigravity round 2). It rises where the X and Y distances meet; across an axis, from its middle.
   const through = min.y < -eps && max.y >= -eps;
   const near = min.y >= -eps ? min.y : through ? min.y : max.y;
-  const distanceHeight = Math.abs(near) >= eps && (through || !liftShown) ? near : null;
+  const distanceHeight = Math.abs(near) >= eps ? near : null;
   const heightFoot = distanceHeight !== null
     ? origin.clone().addScaledVector(xAxis, distanceX ?? (min.x + max.x) / 2).addScaledVector(zAxis, distanceZ ?? (min.z + max.z) / 2)
     : null;
