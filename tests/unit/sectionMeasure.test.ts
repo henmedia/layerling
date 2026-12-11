@@ -242,6 +242,36 @@ describe("a ring with a slit (#2123)", () => {
     expect(sectionPointsAcross(first, [loop])).toHaveLength(0);
   });
 
+  it("is not thrown by a little noise in the corners (a cut through triangles)", () => {
+    const loop = slitRing();
+    let seed = 7;
+    const noise = () => {
+      seed = (seed * 16807) % 2147483647;
+      return (seed / 2147483647 - 0.5) * 0.01;
+    };
+    const noisy: SectionLoop = { closed: true, points: loop.points.map((point) => ({ u: point.u + noise(), v: point.v + noise() })) };
+    expect(circlesOfLoop(noisy)).toHaveLength(2);
+  });
+
+  it("lists one wall cut in two by notches once", () => {
+    const wall = (from: number, to: number) => Array.from({ length: 30 }, (_, index) => ({ u: 50 * Math.cos(from + ((to - from) * index) / 29), v: 50 * Math.sin(from + ((to - from) * index) / 29) }));
+    const loop: SectionLoop = { closed: true, points: [...wall(0.2, 2.2), ...wall(2.5, 4.5), { u: 0, v: -10 }] };
+    expect(circlesOfLoop(loop)).toHaveLength(1);
+  });
+
+  it("finds the arc of a D-shape that a straight chord closes", () => {
+    const points = Array.from({ length: 41 }, (_, index) => ({ u: 50 * Math.cos(0.9 + (index / 40) * 4.45), v: 50 * Math.sin(0.9 + (index / 40) * 4.45) }));
+    const loop: SectionLoop = { closed: true, points };
+    expect(circleOfLoop(loop)).toBeNull();
+    expect(circlesOfLoop(loop)).toHaveLength(1);
+  });
+
+  it("does not snap onto the missing wall in the slit from the centre", () => {
+    const loop = slitRing();
+    const snap = snapSectionPoint({ u: 5 + 48, v: 7 }, [loop], 1, { u: 5, v: 7 });
+    expect(snap.kind).not.toBe("outline");
+  });
+
   it("does not take the rounded corner of a box for a circle", () => {
     const points = [{ u: 0, v: 0 }];
     for (let index = 0; index <= 12; index += 1) points.push({ u: 10 + 5 * Math.sin((index / 12) * Math.PI / 2), v: 5 - 5 * Math.cos((index / 12) * Math.PI / 2) });

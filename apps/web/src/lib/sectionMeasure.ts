@@ -137,81 +137,78 @@ export function circlesOfLoop(loop: SectionLoop): SectionCircle[] {
   return arcs;
 }
 
-function circumcircle(a: SectionPoint, b: SectionPoint, c: SectionPoint): SectionCircle | null {
-  const d = 2 * (a.u * (b.v - c.v) + b.u * (c.v - a.v) + c.u * (a.v - b.v));
-  if (Math.abs(d) < 1e-12) return null;
-  const aa = a.u * a.u + a.v * a.v;
-  const bb = b.u * b.u + b.v * b.v;
-  const cc = c.u * c.u + c.v * c.v;
-  const center = { u: (aa * (b.v - c.v) + bb * (c.v - a.v) + cc * (a.v - b.v)) / d, v: (aa * (c.u - b.u) + bb * (a.u - c.u) + cc * (b.u - a.u)) / d };
-  const radius = distance(center, a);
-  return Number.isFinite(radius) && radius > 1e-6 ? { center, radius } : null;
-}
-
 function sameCircle(a: SectionCircle, b: SectionCircle) {
   return distance(a.center, b.center) <= 0.01 * a.radius && Math.abs(a.radius - b.radius) <= 0.01 * a.radius;
 }
 
+/** How far the corners `indices` of a loop turn round `circle`, in radians. */
+function arcSpan(points: readonly SectionPoint[], indices: readonly number[], circle: SectionCircle) {
+  let span = 0;
+  for (let step = 1; step < indices.length; step += 1) {
+    const before = points[indices[step - 1]];
+    const after = points[indices[step]];
+    let turn = Math.atan2(after.v - circle.center.v, after.u - circle.center.u) - Math.atan2(before.v - circle.center.v, before.u - circle.center.u);
+    while (turn > Math.PI) turn -= 2 * Math.PI;
+    while (turn < -Math.PI) turn += 2 * Math.PI;
+    span += Math.abs(turn);
+  }
+  return span;
+}
+
+/**
+ * The long arcs of an outline as circles. A circle is fitted to a few corners in a row and grown corner
+ * by corner while the next one still lies on it, which does not mind a little noise in the corners the
+ * way a circle through three neighbours does. Pieces of one wall, cut apart by notches or by the start
+ * of the list, are joined again; an arc counts when it turns more than 100 degrees.
+ */
 function fitArcs(loop: SectionLoop): SectionCircle[] {
   const { points } = loop;
   const count = points.length;
+  const seed = 6;
   if (count < 8) return [];
-  const closed = loop.closed;
-  // The circle through each corner and its two neighbours; the ends of an open outline have none.
-  const through: Array<SectionCircle | null> = points.map((point, index) => {
-    if (!closed && (index === 0 || index === count - 1)) return null;
-    return circumcircle(points[(index + count - 1) % count], point, points[(index + 1) % count]);
+  let minU = Infinity;
+  let maxU = -Infinity;
+  let minV = Infinity;
+  let maxV = -Infinity;
+  points.forEach((point) => {
+    minU = Math.min(minU, point.u);
+    maxU = Math.max(maxU, point.u);
+    minV = Math.min(minV, point.v);
+    maxV = Math.max(maxV, point.v);
   });
-  const joined = (index: number, other: number) => {
-    const a = through[index];
-    const b = through[other];
-    return a !== null && b !== null && sameCircle(a, b);
-  };
-  // Start where a run breaks, so that no run is cut by the start of the list.
-  let start = 0;
-  if (closed) {
-    start = -1;
-    for (let index = 0; index < count; index += 1) {
-      if (!joined(index, (index + count - 1) % count)) {
-        start = index;
-        break;
-      }
-    }
-    if (start < 0) return [];
-  }
-  const arcs: SectionCircle[] = [];
-  let run: number[] = [];
-  const finish = () => {
-    // The corners of the run plus the neighbours that carried its first and last circle.
-    if (run.length >= 6) {
-      const indices = [(run[0] + count - 1) % count, ...run, (run[run.length - 1] + 1) % count];
-      const circle = kasaFit(indices.map((index) => points[index]));
-      if (circle && indices.every((index) => Math.abs(distance(points[index], circle.center) - circle.radius) <= Math.max(0.004 * circle.radius, 1e-4))) {
-        const angles = indices.map((index) => Math.atan2(points[index].v - circle.center.v, points[index].u - circle.center.u));
-        let span = 0;
-        for (let step = 1; step < angles.length; step += 1) {
-          let turn = angles[step] - angles[step - 1];
-          while (turn > Math.PI) turn -= 2 * Math.PI;
-          while (turn < -Math.PI) turn += 2 * Math.PI;
-          span += Math.abs(turn);
-        }
-        if (span > (100 * Math.PI) / 180) arcs.push({ ...circle, partial: true });
-      }
-    }
-    run = [];
-  };
-  const steps = closed ? count : count - 1;
-  for (let step = 0; step < steps; step += 1) {
-    const index = (start + step) % count;
-    if (through[index] === null) {
-      finish();
+  // A circle far larger than the outline is a straight run of corners, not an arc.
+  const largest = 4 * Math.max(maxU - minU, maxV - minV, 1e-6);
+  const toleranceOf = (circle: SectionCircle) => Math.max(0.004 * circle.radius, 1e-4);
+  const fits = (circle: SectionCircle, indices: readonly number[]) => indices.every((index) => Math.abs(distance(points[index], circle.center) - circle.radius) <= toleranceOf(circle));
+  const pieces: Array<{ circle: SectionCircle; indices: number[] }> = [];
+  let from = 0;
+  while (from + seed <= count) {
+    const indices = Array.from({ length: seed }, (_, step) => from + step);
+    let circle = kasaFit(indices.map((index) => points[index]));
+    if (!circle || circle.radius > largest || !fits(circle, indices) || arcSpan(points, indices, circle) < (4 * Math.PI) / 180) {
+      from += 1;
       continue;
     }
-    if (run.length > 0 && !joined(index, run[run.length - 1])) finish();
-    run.push(index);
+    let next = from + seed;
+    while (next < count && Math.abs(distance(points[next], circle.center) - circle.radius) <= toleranceOf(circle)) {
+      indices.push(next);
+      next += 1;
+      if (indices.length % 8 === 0) circle = kasaFit(indices.map((index) => points[index])) ?? circle;
+    }
+    const refit = kasaFit(indices.map((index) => points[index]));
+    if (refit && fits(refit, indices)) circle = refit;
+    pieces.push({ circle, indices });
+    from = next - 1;
   }
-  finish();
-  return arcs;
+  // The same wall in several pieces counts once, its turns added up.
+  const arcs: Array<{ circle: SectionCircle; span: number }> = [];
+  pieces.forEach(({ circle, indices }) => {
+    const span = arcSpan(points, indices, circle);
+    const known = arcs.find((arc) => sameCircle(arc.circle, circle));
+    if (known) known.span += span;
+    else arcs.push({ circle, span });
+  });
+  return arcs.filter((arc) => arc.span > (100 * Math.PI) / 180).map((arc) => ({ ...arc.circle, partial: true }));
 }
 
 function circleTolerance(circle: SectionCircle) {
@@ -281,7 +278,10 @@ export function snapSectionPoint(target: SectionPoint, loops: readonly SectionLo
         const targetAway = distance(target, circle.center);
         if (targetAway > 1e-9 && Math.abs(targetAway - circle.radius) <= radius) {
           const scale = circle.radius / targetAway;
-          return { point: { u: circle.center.u + (target.u - circle.center.u) * scale, v: circle.center.v + (target.v - circle.center.v) * scale }, kind: "outline" };
+          const onCircle = { u: circle.center.u + (target.u - circle.center.u) * scale, v: circle.center.v + (target.v - circle.center.v) * scale };
+          // Not into the slit of a ring: there is no wall there to measure to.
+          if (circle.partial && !lies(onCircle, loops, 3 * circleTolerance(circle))) continue;
+          return { point: onCircle, kind: "outline" };
         }
       } else if (Math.abs(fromAway - circle.radius) <= circleTolerance(circle)) {
         const across = { u: 2 * circle.center.u - from.u, v: 2 * circle.center.v - from.v };
@@ -320,7 +320,7 @@ export function snapSectionPoint(target: SectionPoint, loops: readonly SectionLo
       if (away < nearestDistance) {
         nearestDistance = away;
         nearest = closest;
-        nearestCircle = loopCircles.find((circle) => Math.abs(distance(a, circle.center) - circle.radius) <= circleTolerance(circle) && Math.abs(distance(b, circle.center) - circle.radius) <= circleTolerance(circle)) ?? null;
+        nearestCircle = loopCircles.find((circle) => Math.abs(distance(a, circle.center) - circle.radius) <= circleTolerance(circle) && Math.abs(distance(b, circle.center) - circle.radius) <= circleTolerance(circle) && Math.abs(distance(lerp(a, b, 0.5), circle.center) - circle.radius) <= circleTolerance(circle) * 3) ?? null;
       }
       [a, b].forEach((end) => {
         const endAway = distance(end, target);
