@@ -335,6 +335,24 @@ describe("keep-shape zones with a stretch", () => {
     expect(clear.plane.position).toBe(-10);
   });
 
+  // A body of many points (an imported scan) must not overflow the stack when its extent along the plane is worked out.
+  it("works out the extent of a body with very many points (Gemini round 1)", () => {
+    const flat = scaleShapesByPercent([plate()], 100.0001, "together", noLimit, [plate(), zone()]);
+    if (!flat.ok) throw new Error(flat.reason);
+    const mesh = flat.patches.find((entry) => entry.id === "plate")!.replace!;
+    const source = mesh.importedMesh!.positions;
+    // The same plate, its points repeated a hair apart until there are far more than a call can take as arguments.
+    const positions: number[] = [];
+    for (let copy = 0; positions.length < 3 * 300_000; copy += 1) {
+      for (let i = 0; i < source.length; i += 1) positions.push(source[i] + (i % 3 === 1 ? copy * 1e-7 : 0));
+    }
+    const big = { ...mesh, importedMesh: { ...mesh.importedMesh!, positions } } as WorkplaneShape;
+    const scene = [big, zone()];
+    const result = stretchPlaneClearOfZones(plane(13), [big], scene)!;
+    expect(result.moved).toBe(true);
+    expect(result.plane.position).toBeCloseTo(15.01, 2);
+  });
+
   it("keeps a flipped plane's side and says when there is no room beside the zone", () => {
     const scene = [plate(), zone()];
     const flipped = stretchPlaneClearOfZones({ ...plane(-13), normal: [-1, 0, 0] as [number, number, number] }, [scene[0]], scene)!;

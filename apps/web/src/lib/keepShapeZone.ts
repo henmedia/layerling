@@ -533,9 +533,16 @@ export function stretchPlaneClearOfZones<T extends { normal: [number, number, nu
   if (!zones.length) return { plane, moved: false, zones: 0 };
   const length = Math.hypot(...plane.normal) || 1;
   const along = ([x, y, z]: readonly number[]) => (x * plane.normal[0] + y * plane.normal[1] + z * plane.normal[2]) / length;
+  // In a loop, not spread into Math.min and Math.max: an imported scan has far more points than a call takes.
   const span = (shape: WorkplaneShape): Interval => {
-    const values = meshForShape(shape).vertices.map(along);
-    return [Math.min(...values), Math.max(...values)];
+    let low = Infinity;
+    let high = -Infinity;
+    for (const vertex of meshForShape(shape).vertices) {
+      const value = along(vertex);
+      if (value < low) low = value;
+      if (value > high) high = value;
+    }
+    return [low, high];
   };
   const margin = 0.01;
   const slabs = zones.map(span).map(([a, b]): Interval => [a - margin, b + margin]).sort((p, q) => p[0] - q[0]);
