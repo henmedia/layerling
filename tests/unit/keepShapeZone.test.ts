@@ -233,6 +233,13 @@ describe("keep-shape zones when scaling by percent", () => {
     expect((moved.x ?? 0) - (moved.width ?? 0) / 2).toBeCloseTo(mesh.maxX, 3);
   });
 
+  it("leaves a single part of one size alone when no zone reaches it (Antigravity round 5)", () => {
+    const peg = { ...plate({ id: "peg", name: "Peg" }), kind: "skadis", skadisPart: "railPeg" } as unknown as WorkplaneShape;
+    const result = scaleShapesByPercent([peg], 200, "together", noLimit, [peg, zone({ x: 300 })]);
+    if (!result.ok) throw new Error(result.reason);
+    expect(result.patches).toHaveLength(0);
+  });
+
   it("only moves a reference image a zone reaches into", () => {
     const image = plate({ id: "image", name: "Photo", imagePlate: { src: "data:image/png;base64,", opacity: 0.5 } } as Partial<WorkplaneShape>);
     const scene = [plate(), image, zone()];
