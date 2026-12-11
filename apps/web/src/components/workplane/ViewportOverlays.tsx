@@ -2335,14 +2335,14 @@ export function CornerRulerToolOverlay({
 export function syncOriginDimensionWorldLines(state: ThreeState, frame: OriginDimensionFrame | null, theme: ResolvedAppTheme) {
   const layer = state.originDimensionLayer;
   const signature = frame
-    ? [frame.origin.x, frame.origin.y, frame.origin.z, frame.distanceX, frame.distanceZ, theme].join(":")
+    ? [frame.origin.x, frame.origin.y, frame.origin.z, frame.distanceX, frame.distanceZ, frame.distanceHeight ?? null, frame.heightFoot?.toArray().join(",") ?? "", theme].join(":")
     : "";
   if (layer.userData.originDimensionSignature === signature) {
     return;
   }
   layer.userData.originDimensionSignature = signature;
   disposeChildren(layer);
-  if (!frame || (frame.distanceX === null && frame.distanceZ === null)) {
+  if (!frame || (frame.distanceX === null && frame.distanceZ === null && (frame.distanceHeight ?? null) === null)) {
     state.needsRender = true;
     return;
   }
@@ -2371,14 +2371,16 @@ export function syncOriginDimensionWorldLines(state: ThreeState, frame: OriginDi
     const arrowLength = Math.min(1.1, Math.max(0.26, magnitude * 0.5));
     const arrowWidth = arrowLength * 0.72;
     const base = endpoint.clone().addScaledVector(direction, -arrowLength);
-    const perpendicular = new THREE.Vector3(-direction.z, 0, direction.x).multiplyScalar(arrowWidth / 2);
+    // Across the line and level; a line straight up or down (the height) takes X across.
+    const level = Math.hypot(direction.x, direction.z) > 1e-6;
+    const perpendicular = (level ? new THREE.Vector3(-direction.z, 0, direction.x).normalize() : new THREE.Vector3(1, 0, 0)).multiplyScalar(arrowWidth / 2);
     const geometry = new THREE.BufferGeometry();
     geometry.setAttribute(
       "position",
       new THREE.Float32BufferAttribute([
         endpoint.x, endpoint.y, endpoint.z,
-        base.x + perpendicular.x, base.y, base.z + perpendicular.z,
-        base.x - perpendicular.x, base.y, base.z - perpendicular.z,
+        base.x + perpendicular.x, base.y + perpendicular.y, base.z + perpendicular.z,
+        base.x - perpendicular.x, base.y - perpendicular.y, base.z - perpendicular.z,
       ], 3),
     );
     const arrow = new THREE.Mesh(geometry, sharedOverlayArrowMaterial(solidColor));
@@ -2388,20 +2390,21 @@ export function syncOriginDimensionWorldLines(state: ThreeState, frame: OriginDi
     layer.add(arrow);
   };
 
-  const addLeg = (endpoint: THREE.Vector3 | null) => {
+  const addLeg = (endpoint: THREE.Vector3 | null, from: THREE.Vector3 = origin) => {
     if (!endpoint) return;
-    const delta = endpoint.clone().sub(origin);
+    const delta = endpoint.clone().sub(from);
     const length = delta.length();
     if (length < 1e-9) return;
     const direction = delta.multiplyScalar(1 / length);
     const overrun = Math.min(2, Math.max(0.5, length * 0.15));
-    const start = origin.clone().addScaledVector(direction, -overrun);
+    const start = from.clone().addScaledVector(direction, -overrun);
     addSegment(solidPoints, start, endpoint);
     addArrow(endpoint, direction, length);
   };
 
   addLeg(frame.xEndpoint);
   addLeg(frame.zEndpoint);
+  if (frame.heightFoot && frame.heightEnd) addLeg(frame.heightEnd, frame.heightFoot);
 
   addWideSegments(solidPoints, solidColor, 1.45, 1, 1001);
   state.needsRender = true;
@@ -2640,6 +2643,13 @@ export type OriginDimensionFrame = {
   distanceZ: number | null;
   xEndpoint: THREE.Vector3 | null;
   zEndpoint: THREE.Vector3 | null;
+  /**
+   * The height of the bottom over the plate or workplane, below it negative (Discussion #2623); null when it stands
+   * on it. Measured from `heightFoot`, on the plate where the X and Y distances meet, to `heightEnd`.
+   */
+  distanceHeight?: number | null;
+  heightFoot?: THREE.Vector3 | null;
+  heightEnd?: THREE.Vector3 | null;
 };
 
 export function setObjectRenderLayer(object: THREE.Object3D, layer: number) {

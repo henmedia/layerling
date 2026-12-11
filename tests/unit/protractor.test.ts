@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import { describe, expect, it } from "vitest";
-import { angleAtVertex, angleBetweenFaces, facetOfCurvedSurface, flattenOntoPlane, formatFaceAngles, formatProtractorAngle, pointAsSeen, straightViewAxis } from "@/lib/protractor";
+import { angleAtVertex, angleBetweenFaces, anglesAgainstAxes, facetOfCurvedSurface, formatAxisAngles, flattenOntoPlane, formatFaceAngles, formatProtractorAngle, pointAsSeen, straightViewAxis } from "@/lib/protractor";
 import { planarFaceTriangles } from "@/lib/rotationPivot";
 
 const point = (x: number, y: number, z: number) => ({ x, y, z });
@@ -170,5 +170,27 @@ describe("formatting", () => {
     expect(formatFaceAngles({ angle: 90, other: 90 })).toBe("90°");
     expect(formatFaceAngles({ angle: 89.98, other: 90.02 })).toBe("90°");
     expect(formatFaceAngles({ angle: 0, other: 180 })).toBe("0°");
+  });
+});
+
+describe("anglesAgainstAxes (Discussion #2623)", () => {
+  it("reads a line rising at 30° to the right as X 30°, Y 90°, Z 60°", () => {
+    const rad = (30 * Math.PI) / 180;
+    // Inside, y is up (the user's Z) and z runs to the front (minus the user's Y).
+    const angles = anglesAgainstAxes(point(0, 0, 0), point(Math.cos(rad), Math.sin(rad), 0))!;
+    expect(angles.x).toBeCloseTo(30, 9);
+    expect(angles.y).toBeCloseTo(90, 9);
+    expect(angles.z).toBeCloseTo(60, 9);
+    expect(formatAxisAngles(angles)).toBe("X 30° · Y 90° · Z 60°");
+  });
+
+  it("counts Y towards the back and reads a line falling straight down as Z 180°", () => {
+    expect(anglesAgainstAxes(point(0, 0, 0), point(0, 0, -5))!.y).toBeCloseTo(0, 9);
+    expect(anglesAgainstAxes(point(0, 0, 0), point(0, 0, 5))!.y).toBeCloseTo(180, 9);
+    expect(anglesAgainstAxes(point(0, 10, 0), point(0, 0, 0))!.z).toBeCloseTo(180, 9);
+  });
+
+  it("has no angles when the two points meet", () => {
+    expect(anglesAgainstAxes(point(1, 2, 3), point(1, 2, 3))).toBeNull();
   });
 });

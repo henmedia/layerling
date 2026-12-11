@@ -65,7 +65,7 @@ At the left edge is a narrow bar. Every button, from the top, at a glance; the b
 | {{icon:slice}} | {{ui:camera.sectionView}} | Cuts the view open to look inside |  |
 | {{icon:ruler-dimension-line}} | {{ui:camera.tapeTools}} | Measures between points and edges |  |
 | {{icon:FramingSquareIcon}} | {{ui:camera.cornerRulerTool}} | Lays a framing square with a scale at a corner |  |
-| {{icon:ProtractorIcon}} | {{ui:camera.protractor}} | Measures an angle between points or faces |  |
+| {{icon:ProtractorIcon}} | {{ui:camera.protractor}} | Measures an angle between points or faces, or of a line against the axes |  |
 | {{icon:ToolbarNoteIcon}} | {{ui:editor.tool.note}} | Places a note on the design | [[N]] |
 | {{icon:eye}} | {{ui:visibility.notes}} | Shows or hides the notes and reference points | [[Shift]]+[[N]] |
 

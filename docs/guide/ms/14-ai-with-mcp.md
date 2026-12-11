@@ -185,7 +185,7 @@ AI berfungsi menggunakan fungsi yang sama seperti anda, melalui laluan yang sama
 | `layerling_detail_level` | membaca atau menetapkan tahap perincian editor atau lakaran: berapa banyak panduan dilukis di sekeliling model (paparan sahaja) |
 | `layerling_set_section_view` | memotong paparan secara terbuka sepanjang satah untuk melihat bahagian dalam (paparan sahaja, tiada apa yang dipotong sebenar) |
 | `layerling_measurements` | memaparkan atau menyembunyikan ukuran pita ukur dan menyenaraikannya bersama panjangnya, menyembunyikan atau memaparkan saiz di sekeliling pilihan seperti [[Q]], dan menaip panjang untuk salah satunya, yang mengalihkan jasad di hujungnya seperti klik pada nombornya |
-| `layerling_measure_angle` | mengukur sudut seperti jangka sudut: pada bucu tiga titik atau antara dua permukaan rata, dan memaparkannya dalam paparan |
+| `layerling_measure_angle` | mengukur sudut seperti jangka sudut: pada bucu tiga titik, antara dua permukaan rata atau garisan berbanding paksi, dan memaparkannya dalam paparan |
 | `layerling_saved_view` | menyimpan paparan semasa di bawah kekunci 7, 8, 9 atau 0 dan kembali kepadanya, seperti Shift+kekunci dan kekunci tersebut (paparan sahaja); juga menetapkan paparan permulaan bagi reka bentuk baharu; dengan frame, mengezum supaya objek yang diberi, atau semua yang kelihatan, memenuhi paparan, seperti F |
 | `layerling_build_plates` | menyenaraikan, menambah, menamakan, menyusun dan membuang plat binaan, mengalihkan objek ke atas plat dan menyusunnya di atas plat, seperti bar plat |
 | `layerling_clear_history` | memadamkan setiap langkah buat asal buat selama-lamanya, seperti butang "Padam sejarah" dalam paparan Sejarah; memerlukan `confirm: true` |

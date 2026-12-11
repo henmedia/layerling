@@ -63,7 +63,7 @@ Aan de linkerrand staat een smalle balk. Alle knoppen, van boven naar beneden, i
 | {{icon:slice}} | {{ui:camera.sectionView}} | Snijdt het beeld open om naar binnen te kijken |  |
 | {{icon:ruler-dimension-line}} | {{ui:camera.tapeTools}} | Meet tussen punten en randen |  |
 | {{icon:FramingSquareIcon}} | {{ui:camera.cornerRulerTool}} | Legt een winkelhaak met schaal tegen een hoek |  |
-| {{icon:ProtractorIcon}} | {{ui:camera.protractor}} | Meet een hoek tussen punten of vlakken |  |
+| {{icon:ProtractorIcon}} | {{ui:camera.protractor}} | Meet een hoek tussen punten of vlakken, of van een lijn ten opzichte van de assen |  |
 | {{icon:ToolbarNoteIcon}} | {{ui:editor.tool.note}} | Zet een notitie bij het ontwerp | [[N]] |
 | {{icon:eye}} | {{ui:visibility.notes}} | Toont of verbergt de notities en referentiepunten | [[Shift]]+[[N]] |
 

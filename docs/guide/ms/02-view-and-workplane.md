@@ -65,7 +65,7 @@ Di pinggir kiri terdapat bar yang sempit. Setiap butang, dari atas, sepintas lal
 | {{icon:slice}} | {{ui:camera.sectionView}} | Memotong paparan supaya terbuka untuk melihat ke dalam |  |
 | {{icon:ruler-dimension-line}} | {{ui:camera.tapeTools}} | Mengukur antara titik dan tepi |  |
 | {{icon:FramingSquareIcon}} | {{ui:camera.cornerRulerTool}} | Meletakkan sesiku rangka berskala pada bucu |  |
-| {{icon:ProtractorIcon}} | {{ui:camera.protractor}} | Mengukur sudut antara titik atau muka |  |
+| {{icon:ProtractorIcon}} | {{ui:camera.protractor}} | Mengukur sudut antara titik atau muka, atau garisan berbanding paksi |  |
 | {{icon:ToolbarNoteIcon}} | {{ui:editor.tool.note}} | Meletakkan nota pada reka bentuk | [[N]] |
 | {{icon:eye}} | {{ui:visibility.notes}} | Menunjukkan atau menyembunyikan nota dan titik rujukan | [[Shift]]+[[N]] |
 

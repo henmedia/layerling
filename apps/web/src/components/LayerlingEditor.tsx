@@ -338,7 +338,7 @@ import { BUG_REPORT_ERROR_EVENT, BUG_REPORT_FILE, bugReportText, rememberBugRepo
 import type { SaveFailureKind } from "@/lib/saveFailureDiagnosis";
 import { formatLengthMm, lengthDisplayUnit } from "@/lib/measurementUnits";
 import { tightBendShown } from "@/lib/cadTightBends";
-import { angleAtVertex, angleBetweenFaces, formatFaceAngles, formatProtractorAngle } from "@/lib/protractor";
+import { angleAtVertex, angleBetweenFaces, anglesAgainstAxes, formatAxisAngles, formatFaceAngles, formatProtractorAngle } from "@/lib/protractor";
 import { wrapMeshAroundCylinder, type CylinderWrapError } from "@/lib/cylinderWrap";
 import { solidWrapBender } from "@/lib/cylinderWrapSolid";
 import { canTakeAnyRotationAsZero, canTakeGroupRotationAsZero, frameAlignedToFace, groupAlignedToFrame, groupPartsForAlignedFrame, groupPartsForRotationAsZero, groupTakenAsZero, notesOnNewFrame, rotationTakenAsZero, shapeAlignedToFrame, type AlignedFrame } from "@/lib/rotationZero";
@@ -23089,6 +23089,17 @@ export function LayerlingEditor({
           return window.layerlingProtractor(request).shown;
         };
         const round = (value: number) => Number(value.toFixed(4));
+        if (params.line !== undefined) {
+          // A line against the axes (Discussion #2623): the angles to plus X, Y and Z as the editor names them.
+          const line = Array.isArray(params.line) ? params.line.map((entry: unknown) => mcpFiniteNumberArray(entry)) : [];
+          if (line.length !== 2 || line.some((point: number[]) => point.length !== 3)) {
+            throw new Error("line must be two [x, y, z] points in world coordinates (y up), from the start to the end");
+          }
+          const [from, to] = line.map(([x, y, z]: number[]) => ({ x, y, z }));
+          const angles = anglesAgainstAxes(from, to);
+          if (angles === null) throw new Error("The two points of the line meet, so it has no direction");
+          return { x: round(angles.x), y: round(angles.y), z: round(angles.z), text: formatAxisAngles(angles), shown: shownWith({ points: [from, to], axes: true }) };
+        }
         if (params.points !== undefined) {
           const points = Array.isArray(params.points) ? params.points.map((entry: unknown) => mcpFiniteNumberArray(entry)) : [];
           if (points.length !== 3 || points.some((point: number[]) => point.length !== 3)) {
@@ -23116,7 +23127,7 @@ export function LayerlingEditor({
           if (!angles) throw new Error("A face has no normal to measure by");
           return { angle: round(angles.angle), other: round(angles.other), text: formatFaceAngles(angles), shown: shownWith({ faces }) };
         }
-        throw new Error("Give points (three [x, y, z], the corner first) or faces (two { id, faceId } from layerling_list_faces), or clear true");
+        throw new Error("Give points (three [x, y, z], the corner first), faces (two { id, faceId } from layerling_list_faces), line (two [x, y, z], against the axes), or clear true");
       }
 
       if (command.action === "set_section_view") {

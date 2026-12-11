@@ -185,7 +185,7 @@ A IA trabalha com as mesmas funções que tu, pelo mesmo caminho que a tua opera
 | `layerling_detail_level` | lê ou define o nível de detalhe do editor ou do esboço: quantos auxiliares são desenhados à volta do modelo (apenas a vista) |
 | `layerling_set_section_view` | corta a vista ao longo de um plano para espreitar lá para dentro (apenas a vista, nada é cortado na realidade) |
 | `layerling_measurements` | mostra ou oculta as medidas da fita métrica e lista-as com os respetivos comprimentos, oculta ou mostra as medidas à volta da seleção como [[Q]] e escreve um comprimento para uma delas, o que move o corpo na sua extremidade tal como clicar no respetivo número |
-| `layerling_measure_angle` | mede um ângulo como o transferidor: no vértice de três pontos ou entre duas faces planas, e mostra-o na vista |
+| `layerling_measure_angle` | mede um ângulo como o transferidor: no vértice de três pontos, entre duas faces planas ou de uma linha em relação aos eixos, e mostra-o na vista |
 | `layerling_saved_view` | guarda a vista atual na tecla 7, 8, 9 ou 0 e regressa a ela, como Shift+tecla e a tecla (apenas a vista); também define a vista inicial de novos desenhos; com frame, aproxima ou afasta a vista até os objetos indicados, ou todos os visíveis, a preencherem, como F |
 | `layerling_build_plates` | lista, adiciona, dá nome, ordena e remove as bases de impressão, move objetos para uma base e organiza-os nas bases, tal como a barra das bases |
 | `layerling_clear_history` | elimina definitivamente todos os passos de anulação, como o botão "Eliminar histórico" da vista Histórico; requer `confirm: true` |

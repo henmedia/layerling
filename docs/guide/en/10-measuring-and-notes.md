@@ -56,6 +56,7 @@ Click {{ui:camera.protractor}} in the view bar to measure an angle. A row of but
 
 - {{ui:camera.protractorPoints}}: click the corner of the angle first, then a point on each side. While you place the last point, the angle shows already; after the third click it stays, with an arc between the sides. It is the angle at the corner, from 0° to 180°. Seen straight from the top, the front or a side, it measures the angle as it shows there: a top corner and the bottom corner right below it are the same spot. In a tilted view it is the angle in space.
 - {{ui:camera.protractorFaces}}: click two flat faces. A short blue line on each shows which way it faces, and the label gives both angles the faces make, the smaller first: a 45° chamfer against the top reads 45° · 135°, two sides of a box just 90°. A curved face has no single direction, so the protractor asks for a flat one.
+- {{ui:camera.protractorAxes}}: click the start and the end of a line, along an edge for example. The label gives its angles against X, Y and Z, from the first point towards the second: a line rising at 30° to the right reads X 30° · Y 90° · Z 60°. Over 90° the line points towards minus, so a line falling straight down reads Z 180°.
 
 The next click after a finished angle starts a new one, and {{ui:camera.protractorClear}} removes it. The angle follows the bodies when they move or turn. Nothing of it is saved or goes into the history: it is gone when you put the protractor away.
 
@@ -64,7 +65,7 @@ The next click after a finished angle starts a new one, and {{ui:camera.protract
 In the settings under {{ui:workspace.appearance}} there are two switches for live dimensions:
 
 - {{ui:workspace.showMoveDimensions}} shows by how much you move while dragging. That includes lifting with the blue arrow above a body; the way up or down shows at its front corner. The arrow keys show their way as well: the presses add up until you select something else or drag, and [[Ctrl]]+[[↑]] and [[Ctrl]]+[[↓]] show the way up or down. Once you let go, click such a number and type the exact distance; a minus goes down.
-- {{ui:workspace.showOriginDimensions}} shows the distances of the selection to the origin of the plate, also with several selected bodies.
+- {{ui:workspace.showOriginDimensions}} shows the distances of the selection to the origin of the plate, also with several selected bodies. A selection that does not stand on the plate or the workplane also shows its height above it, from where the two distances meet. Below it the number is negative: how deep its top lies, or its bottom when it reaches through.
 
 With {{ui:workspace.dimensionsAlwaysVisible}} the dimensions stay visible permanently. A body that does not stand on the workplane also shows its height above it; click the number to type a new one.
 Beside each size of a selected body sits a small pin. Click it and the size stays on screen when the body is not selected, follows the body when you change it, and is saved with the design. Click the number of a pinned size to select its body, or the orange pin to let the size go. [[Q]] hides pinned sizes as well. A round tube or ring also shows its inner diameter across the opening, with a pin of its own.

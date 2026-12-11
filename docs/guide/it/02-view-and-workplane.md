@@ -65,7 +65,7 @@ Sul bordo sinistro c’è una barra stretta. Tutti i suoi pulsanti, dall’alto 
 | {{icon:slice}} | {{ui:camera.sectionView}} | Apre la vista in sezione per guardare dentro |  |
 | {{icon:ruler-dimension-line}} | {{ui:camera.tapeTools}} | Misura tra punti e spigoli |  |
 | {{icon:FramingSquareIcon}} | {{ui:camera.cornerRulerTool}} | Appoggia una squadra graduata a un angolo |  |
-| {{icon:ProtractorIcon}} | {{ui:camera.protractor}} | Misura un angolo tra punti o facce |  |
+| {{icon:ProtractorIcon}} | {{ui:camera.protractor}} | Misura un angolo tra punti o facce, o di una linea rispetto agli assi |  |
 | {{icon:ToolbarNoteIcon}} | {{ui:editor.tool.note}} | Mette una nota sul progetto | [[N]] |
 | {{icon:eye}} | {{ui:visibility.notes}} | Mostra o nasconde le note e i punti di riferimento | [[Shift]]+[[N]] |
 

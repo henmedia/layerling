@@ -56,6 +56,7 @@ Fai clic su {{ui:camera.protractor}} nella barra della vista per misurare un ang
 
 - {{ui:camera.protractorPoints}}: fai clic prima sul vertice dell'angolo, poi su un punto di ciascun lato. Mentre posizioni l'ultimo punto l'angolo è già visibile; dopo il terzo clic resta, con un arco tra i lati. È l'angolo al vertice, da 0° a 180°. Visto dritto dall'alto, di fronte o di lato, misura l'angolo così come appare: un angolo in alto e quello in basso proprio sotto sono lo stesso punto. In una vista inclinata è l'angolo nello spazio.
 - {{ui:camera.protractorFaces}}: fai clic su due facce piane. Un breve tratto blu su ciascuna mostra verso dove è rivolta, e l'etichetta riporta entrambi gli angoli che formano le facce, prima il minore: uno smusso di 45° rispetto alla faccia superiore dà 45° · 135°, due lati di un parallelepipedo solo 90°. Una faccia curva non ha un'unica direzione, quindi il goniometro ne chiede una piana.
+- {{ui:camera.protractorAxes}}: fai clic sull'inizio e sulla fine di una linea, ad esempio lungo uno spigolo. L'etichetta riporta i suoi angoli rispetto a X, Y e Z, dal primo punto verso il secondo: una linea che sale di 30° verso destra dà X 30° · Y 90° · Z 60°. Oltre 90° la linea punta verso il meno, quindi una linea che scende in verticale dà Z 180°.
 
 Il clic successivo a un angolo completato ne inizia uno nuovo, e {{ui:camera.protractorClear}} lo rimuove. L'angolo segue i corpi quando vengono spostati o ruotati. Nulla viene salvato né entra nella cronologia: sparisce quando chiudi il goniometro.
 
@@ -64,7 +65,7 @@ Il clic successivo a un angolo completato ne inizia uno nuovo, e {{ui:camera.pro
 Nelle impostazioni, sotto {{ui:workspace.appearance}}, trovi due interruttori per visualizzare le misure in tempo reale:
 
 - {{ui:workspace.showMoveDimensions}} mostra di quanto si sposta il corpo mentre lo trascini. Vale anche per il sollevamento con la freccia blu sopra il corpo; lo spostamento appare al suo angolo anteriore. Dopo aver rilasciato, fai clic su quel numero e digita la distanza esatta; un valore negativo scende.
-- {{ui:workspace.showOriginDimensions}} mostra la distanza della selezione dall’origine della piastra, anche quando sono selezionati più corpi.
+- {{ui:workspace.showOriginDimensions}} mostra la distanza della selezione dall’origine della piastra, anche quando sono selezionati più corpi. Una selezione che non poggia sulla piastra o sul piano di lavoro mostra anche la sua altezza sopra di esso, dal punto in cui le due distanze si incontrano. Sotto, il numero è negativo: quanto è profonda la sua faccia superiore, o quella inferiore quando lo attraversa.
 
 Con {{ui:workspace.dimensionsAlwaysVisible}} le misure restano sempre visibili. Un corpo che non poggia sul piano di lavoro mostra anche la sua altezza sopra di esso; fai clic sul numero per scriverne una nuova.
 Accanto a ogni misura di un corpo selezionato c'è una piccola puntina. Facci clic e la misura resta visibile anche quando il corpo non è selezionato, segue il corpo quando lo modifichi e viene salvata con il progetto. Un clic sul numero di una misura fissata seleziona il suo corpo, un clic sulla puntina arancione la sblocca. [[Q]] nasconde anche le misure fissate.

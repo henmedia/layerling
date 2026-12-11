@@ -65,7 +65,7 @@ Am linken Rand liegt eine schmale Leiste. Alle ihre Knöpfe von oben nach unten 
 | {{icon:slice}} | {{ui:camera.sectionView}} | Schneidet die Ansicht auf, um hineinzuschauen |  |
 | {{icon:ruler-dimension-line}} | {{ui:camera.tapeTools}} | Misst zwischen Punkten und Kanten |  |
 | {{icon:FramingSquareIcon}} | {{ui:camera.cornerRulerTool}} | Legt einen Anschlagwinkel mit Maßstab an eine Ecke |  |
-| {{icon:ProtractorIcon}} | {{ui:camera.protractor}} | Misst einen Winkel zwischen Punkten oder Flächen |  |
+| {{icon:ProtractorIcon}} | {{ui:camera.protractor}} | Misst einen Winkel zwischen Punkten oder Flächen, oder einer Linie gegen die Achsen |  |
 | {{icon:ToolbarNoteIcon}} | {{ui:editor.tool.note}} | Setzt eine Notiz an den Entwurf | [[N]] |
 | {{icon:eye}} | {{ui:visibility.notes}} | Zeigt oder verbirgt die Notizen und Bezugspunkte | [[Umschalt]]+[[N]] |
 

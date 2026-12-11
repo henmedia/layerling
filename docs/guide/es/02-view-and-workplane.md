@@ -65,7 +65,7 @@ En el borde izquierdo hay una barra estrecha. Todos sus botones, de arriba abajo
 | {{icon:slice}} | {{ui:camera.sectionView}} | Abre la vista en corte para mirar dentro |  |
 | {{icon:ruler-dimension-line}} | {{ui:camera.tapeTools}} | Mide entre puntos y aristas |  |
 | {{icon:FramingSquareIcon}} | {{ui:camera.cornerRulerTool}} | Coloca una escuadra con escala en una esquina |  |
-| {{icon:ProtractorIcon}} | {{ui:camera.protractor}} | Mide un ángulo entre puntos o caras |  |
+| {{icon:ProtractorIcon}} | {{ui:camera.protractor}} | Mide un ángulo entre puntos o caras, o de una línea respecto a los ejes |  |
 | {{icon:ToolbarNoteIcon}} | {{ui:editor.tool.note}} | Coloca una nota en el diseño | [[N]] |
 | {{icon:eye}} | {{ui:visibility.notes}} | Muestra u oculta las notas y los puntos de referencia | [[Mayús]]+[[N]] |
 

@@ -60,6 +60,7 @@ Klik på {{ui:camera.protractor}} i visningsbjælken for at måle en vinkel. Ved
 
 - {{ui:camera.protractorPoints}}: klik først på vinklens hjørne, derefter på et punkt på hvert ben. Mens du sætter det sidste punkt, vises vinklen allerede; efter det tredje klik bliver den stående med en bue mellem benene. Det er vinklen i hjørnet, fra 0° til 180°. Set lige oppefra, forfra eller fra siden måler den vinklen, som den ser ud der: et øverste hjørne og det nederste lige under det er det samme punkt. I en skrå visning er det vinklen i rummet.
 - {{ui:camera.protractorFaces}}: klik på to plane flader. En kort blå streg på hver viser, hvilken vej fladen vender, og mærkaten angiver begge vinkler, fladerne danner, den mindste først: en 45°-affasning mod toppen giver 45° · 135°, to sider af en kasse kun 90°. En krum flade har ikke én retning, så gradskiven beder om en plan flade.
+- {{ui:camera.protractorAxes}}: klik på starten og slutningen af en linje, for eksempel langs en kant. Mærkaten angiver dens vinkler mod X, Y og Z, fra det første punkt mod det andet: en linje, der stiger 30° mod højre, giver X 30° · Y 90° · Z 60°. Over 90° peger linjen mod minus, så en linje, der falder lodret ned, giver Z 180°.
 
 Det næste klik efter en færdig vinkel starter en ny, og {{ui:camera.protractorClear}} fjerner den. Vinklen følger formerne, når de flyttes eller drejes. Intet af den gemmes eller kommer i historikken: den er væk, når du lægger gradskiven fra dig.
 
@@ -68,7 +69,7 @@ Det næste klik efter en færdig vinkel starter en ny, og {{ui:camera.protractor
 Under {{ui:workspace.appearance}} i indstillingerne er der to kontakter for levende dimensioner:
 
 - {{ui:workspace.showMoveDimensions}} viser hvor meget du flytter mens du trækker. Det gælder også, når du løfter med den blå pil over et legeme; vejen måles op langs dets forreste hjørne. Piletasterne viser også vejen: tastetrykkene tæller sammen, indtil du markerer noget andet eller drager, og [[Ctrl]]+[[↑]] og [[Ctrl]]+[[↓]] viser vejen op eller ned. Når du har sluppet, klikker du på sådan et tal og skriver den nøjagtige afstand; minus går ned.
-- {{ui:workspace.showOriginDimensions}} viser afstandene fra markeringen til pladens nulpunkt, også med flere valgte former.
+- {{ui:workspace.showOriginDimensions}} viser afstandene fra markeringen til pladens nulpunkt, også med flere valgte former. En markering, der ikke står på pladen eller arbejdsplanet, viser også sin højde over den, der hvor de to afstande mødes. Under den er tallet negativt: hvor dybt dens overside ligger, eller dens underside, når den rækker igennem.
 
 Med {{ui:workspace.dimensionsAlwaysVisible}} bliver dimensionerne permanent synlige. Et legeme, der ikke står på arbejdsplanet, viser også sin højde over det; klik på tallet for at skrive en ny.
 Ved siden af hvert mål på et valgt legeme sidder en lille nål. Klik på den, så bliver målet synligt, også når legemet ikke er valgt, følger legemet ved hver ændring og gemmes med udkastet. Et klik på tallet i et fastgjort mål vælger legemet, et klik på den orange nål frigør målet igen. [[Q]] skjuler også fastgjorte mål.

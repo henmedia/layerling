@@ -65,7 +65,7 @@ summary: תנועה בסצנה, מבט ישר על הגוף, והנחת צורו
 | {{icon:slice}} | {{ui:camera.sectionView}} | פותח את התצוגה בחתך כדי להסתכל פנימה |  |
 | {{icon:ruler-dimension-line}} | {{ui:camera.tapeTools}} | מודד בין נקודות וקצוות |  |
 | {{icon:FramingSquareIcon}} | {{ui:camera.cornerRulerTool}} | מניח משולש זווית עם סרגל בפינה |  |
-| {{icon:ProtractorIcon}} | {{ui:camera.protractor}} | מודד זווית בין נקודות או פאות |  |
+| {{icon:ProtractorIcon}} | {{ui:camera.protractor}} | מודד זווית בין נקודות או פאות, או של קו מול הצירים |  |
 | {{icon:ToolbarNoteIcon}} | {{ui:editor.tool.note}} | מניח הערה על העיצוב | [[N]] |
 | {{icon:eye}} | {{ui:visibility.notes}} | מציג או מסתיר את ההערות ונקודות הייחוס | [[Shift]]+[[N]] |
 

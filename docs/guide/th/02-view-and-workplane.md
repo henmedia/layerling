@@ -65,7 +65,7 @@ summary: การเลื่อนดูรอบฉาก การมอง�
 | {{icon:slice}} | {{ui:camera.sectionView}} | ตัดผ่ามุมมองเพื่อดูด้านใน |  |
 | {{icon:ruler-dimension-line}} | {{ui:camera.tapeTools}} | วัดระยะระหว่างจุดและขอบ |  |
 | {{icon:FramingSquareIcon}} | {{ui:camera.cornerRulerTool}} | วางไม้ฉากพร้อมสเกลวัดที่มุมชิ้นงาน |  |
-| {{icon:ProtractorIcon}} | {{ui:camera.protractor}} | วัดมุมระหว่างจุดหรือพื้นผิว |  |
+| {{icon:ProtractorIcon}} | {{ui:camera.protractor}} | วัดมุมระหว่างจุดหรือพื้นผิว หรือมุมของเส้นเทียบกับแกน |  |
 | {{icon:ToolbarNoteIcon}} | {{ui:editor.tool.note}} | วางบันทึกย่อลงบนแบบชิ้นงาน | [[N]] |
 | {{icon:eye}} | {{ui:visibility.notes}} | แสดงหรือซ่อนบันทึกย่อและจุดอ้างอิง | [[Shift]]+[[N]] |
 

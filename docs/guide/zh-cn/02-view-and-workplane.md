@@ -65,7 +65,7 @@ summary: 在场景中移动、正对着观察，以及把新形状放到任意�
 | {{icon:slice}} | {{ui:camera.sectionView}} | 剖开视图查看内部 |  |
 | {{icon:ruler-dimension-line}} | {{ui:camera.tapeTools}} | 测量点和边之间的距离 |  |
 | {{icon:FramingSquareIcon}} | {{ui:camera.cornerRulerTool}} | 在角上放置带刻度的直角尺 |  |
-| {{icon:ProtractorIcon}} | {{ui:camera.protractor}} | 测量点或面之间的角度 |  |
+| {{icon:ProtractorIcon}} | {{ui:camera.protractor}} | 测量点或面之间的角度，或线相对于坐标轴的角度 |  |
 | {{icon:ToolbarNoteIcon}} | {{ui:editor.tool.note}} | 在设计上放置注释 | [[N]] |
 | {{icon:eye}} | {{ui:visibility.notes}} | 显示或隐藏注释和参考点 | [[Shift]]+[[N]] |
 

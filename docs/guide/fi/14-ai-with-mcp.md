@@ -185,7 +185,7 @@ Tekoäly toimii samoilla toiminnoilla kuin sinä ja kulkee samaa reittiä kuin o
 | `layerling_detail_level` | lukee tai asettaa editorin tai luonnoksen yksityiskohtaisuuden: kuinka paljon apumerkintöjä mallin ympärille piirretään (koskee vain näkymää) |
 | `layerling_set_section_view` | leikkaa näkymän auki tasoa pitkin sisään katsomista varten (koskee vain näkymää, mitään ei leikata poikki) |
 | `layerling_measurements` | näyttää tai piilottaa mittanauhan mittaukset ja luettelee ne pituuksineen, piilottaa tai näyttää valinnan ympärillä olevat mitat kuten [[Q]] ja kirjoittaa johonkin niistä pituuden, mikä siirtää sen päässä olevaa kappaletta samalla tavalla kuin luvun napsauttaminen |
-| `layerling_measure_angle` | mittaa kulman kuten kulmamitta: kolmen pisteen kärjestä tai kahden tasaisen pinnan väliltä, ja näyttää sen näkymässä |
+| `layerling_measure_angle` | mittaa kulman kuten kulmamitta: kolmen pisteen kärjestä, kahden tasaisen pinnan väliltä tai viivan akseleita vasten, ja näyttää sen näkymässä |
 | `layerling_saved_view` | tallentaa nykyisen näkymän numeronäppäimeen 7, 8, 9 tai 0 ja palaa siihen kuten Shift+näppäin ja kyseinen näppäin (koskee vain näkymää); asettaa myös uusien suunnitelmien aloitusnäkymän; frame zoomaa näkymää niin, että annetut objektit tai kaikki näkyvät täyttävät sen, kuten F |
 | `layerling_build_plates` | luettelee, lisää, nimeää, järjestää ja poistaa tulostusalustoja, siirtää kohteita tulostusalustalle ja järjestelee niitä alustoille kuten tulostusalustapalkki |
 | `layerling_clear_history` | poistaa jokaisen kumousaskeleen lopullisesti kuten Historia-näkymän ”Poista historia” -painike; vaatii arvon `confirm: true` |

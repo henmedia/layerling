@@ -56,6 +56,7 @@ Napsauta näkymäpalkissa painiketta {{ui:camera.protractor}} mitataksesi kulman
 
 - {{ui:camera.protractorPoints}}: napsauta ensin kulman kärkeä ja sitten pistettä kummaltakin kyljeltä. Kun asetat viimeistä pistettä, kulma näkyy jo valmiiksi; kolmannen napsautuksen jälkeen se jää näkyviin, ja kylkien välissä on kaari. Se on kulman kärjessä oleva kulma väliltä 0°–180°. Suoraan ylhäältä, edestä tai sivulta katsottuna se mittaa kulman sellaisena kuin se siinä näkyy: yläkulma ja suoraan sen alla oleva alakulma ovat sama kohta. Vinossa näkymässä se on kulma avaruudessa.
 - {{ui:camera.protractorFaces}}: napsauta kahta tasaista pintaa. Kummallakin näkyvä lyhyt sininen viiva osoittaa, mihin suuntaan pinta osoittaa, ja merkintä kertoo molemmat pintojen muodostamat kulmat, pienemmän ensin: 45° viiste yläpintaa vasten näyttää 45° · 135°, laatikon kaksi sivua pelkän 90°. Kaarevalla pinnalla ei ole yhtä suuntaa, joten kulmamitta pyytää tasaista pintaa.
+- {{ui:camera.protractorAxes}}: napsauta viivan alkua ja loppua, esimerkiksi särmää pitkin. Merkintä kertoo sen kulmat X-, Y- ja Z-akselia vasten ensimmäisestä pisteestä kohti toista: 30° kulmassa oikealle nouseva viiva näyttää X 30° · Y 90° · Z 60°. Yli 90° tarkoittaa, että viiva osoittaa miinuksen suuntaan, joten suoraan alas laskeva viiva näyttää Z 180°.
 
 Seuraava napsautus valmiin kulman jälkeen aloittaa uuden mittauksen, ja {{ui:camera.protractorClear}} poistaa kulman. Kulma seuraa kappaleita, kun ne liikkuvat tai kääntyvät. Siitä ei tallennu mitään eikä se jää historiaan: se katoaa, kun laitat kulmamitan pois.
 
@@ -64,7 +65,7 @@ Seuraava napsautus valmiin kulman jälkeen aloittaa uuden mittauksen, ja {{ui:ca
 Asetusten kohdassa {{ui:workspace.appearance}} on kaksi kytkintä reaaliaikaisille mitoille:
 
 - {{ui:workspace.showMoveDimensions}} näyttää vetäessäsi, kuinka paljon siirryt. Tämä koskee myös nostamista kappaleen yläpuolella olevalla sinisellä nuolella; ylös- tai alaspäin kuljettu matka näkyy sen etukulmassa. Myös nuolinäppäimet näyttävät matkansa: painallukset lasketaan yhteen, kunnes valitset jotain muuta tai vedät, ja [[Ctrl]]+[[↑]] sekä [[Ctrl]]+[[↓]] näyttävät matkan ylös- tai alaspäin. Kun päästät irti, napsauta tällaista lukua ja kirjoita tarkka etäisyys; miinusmerkki vie alaspäin.
-- {{ui:workspace.showOriginDimensions}} näyttää valinnan etäisyydet alustan origoon, myös silloin kun useampi kappale on valittuna.
+- {{ui:workspace.showOriginDimensions}} näyttää valinnan etäisyydet alustan origoon, myös silloin kun useampi kappale on valittuna. Jos valinta ei ole alustalla tai työtasolla, se näyttää lisäksi korkeutensa sen yläpuolella siinä kohdassa, jossa kaksi etäisyyttä kohtaavat. Alapuolella luku on negatiivinen: kuinka syvällä sen yläpinta on, tai alapinta, kun valinta ulottuu läpi.
 
 Asetuksella {{ui:workspace.dimensionsAlwaysVisible}} mitat pysyvät näkyvissä pysyvästi. Kappale, joka ei seiso työtasolla, näyttää myös korkeutensa sen yläpuolella; napsauta lukua kirjoittaaksesi uuden.
 Valitun kappaleen jokaisen mitan vieressä on pieni nasta. Napsauta sitä, niin mitta pysyy näkyvissä, vaikka kappale ei olisi valittuna, seuraa kappaletta, kun muutat sitä, ja tallentuu suunnitelman mukana. Kiinnitetyn mitan numeron napsautus valitsee sen kappaleen, oranssin nastan napsautus vapauttaa mitan. [[Q]] piilottaa myös kiinnitetyt mitat.

@@ -54,6 +54,7 @@ Met {{ui:camera.protractor}} in de weergavebalk meet je hoeken. Ernaast gaat een
 
 - {{ui:camera.protractorPoints}}: klik eerst op het hoekpunt van de hoek, dan op een punt op elk been. Terwijl je het laatste punt plaatst, staat de hoek er al; na de derde klik blijft hij staan, met een boog tussen de benen. Het is de hoek in het hoekpunt, van 0° tot 180°. Recht van boven, van voren of van opzij gezien meet hij de hoek zoals die daar te zien is: een bovenhoek en de onderhoek er recht onder zijn hetzelfde punt. In een schuine weergave is het de hoek in de ruimte.
 - {{ui:camera.protractorFaces}}: klik op twee platte vlakken. Een kort blauw streepje op elk vlak toont welke kant het op kijkt, en het label geeft beide hoeken die de vlakken maken, de kleinste eerst: een afschuining van 45° tegen de bovenkant geeft 45° · 135°, twee zijden van een blok alleen 90°. Een gebogen vlak heeft geen enkele richting, dus vraagt de gradenboog om een plat vlak.
+- {{ui:camera.protractorAxes}}: klik op het begin en het einde van een lijn, bijvoorbeeld langs een rand. Het label geeft haar hoeken ten opzichte van X, Y en Z, van het eerste punt naar het tweede: een lijn die onder 30° naar rechts stijgt, geeft X 30° · Y 90° · Z 60°. Boven 90° wijst de lijn richting min, dus een lijn die recht naar beneden loopt, geeft Z 180°.
 
 De volgende klik na een afgemaakte hoek begint een nieuwe, en {{ui:camera.protractorClear}} verwijdert hem. De hoek volgt de lichamen als ze verschuiven of draaien. Niets ervan wordt opgeslagen of komt in de geschiedenis: hij is weg zodra je de gradenboog wegzet.
 
@@ -62,7 +63,7 @@ De volgende klik na een afgemaakte hoek begint een nieuwe, en {{ui:camera.protra
 In de instellingen onder {{ui:workspace.appearance}} staan twee schakelaars voor live maten:
 
 - {{ui:workspace.showMoveDimensions}} toont hoeveel je verplaatst tijdens het slepen. Dat geldt ook bij het optillen met de blauwe pijl boven een lichaam; de afstand staat dan bij de voorste hoek. Na het loslaten klik je op zo'n getal en typ je de precieze afstand; een min gaat omlaag.
-- {{ui:workspace.showOriginDimensions}} toont de afstanden van de selectie tot de oorsprong van de plaat, ook bij meerdere geselecteerde lichamen.
+- {{ui:workspace.showOriginDimensions}} toont de afstanden van de selectie tot de oorsprong van de plaat, ook bij meerdere geselecteerde lichamen. Staat de selectie niet op de plaat of het werkvlak, dan toont hij ook haar hoogte daarboven, waar de twee afstanden samenkomen. Daaronder is het getal negatief: hoe diep haar bovenkant ligt, of haar onderkant als ze erdoorheen steekt.
 
 Met {{ui:workspace.dimensionsAlwaysVisible}} blijven de maten altijd zichtbaar. Staat een lichaam niet op het werkvlak, dan staat ook zijn hoogte erboven erbij; klik op het getal om een nieuwe waarde te typen.
 Naast elke maat van een geselecteerd lichaam zit een kleine punaise. Klik erop en de maat blijft zichtbaar, ook als het lichaam niet geselecteerd is, volgt het lichaam als je het wijzigt en wordt met het ontwerp opgeslagen. Een klik op het getal van een vastgezette maat selecteert het lichaam, een klik op de oranje punaise maakt de maat weer los. [[Q]] verbergt ook vastgezette maten.

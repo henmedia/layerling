@@ -2761,7 +2761,7 @@ export const tools = [
   },
   {
     name: "layerling_measure_angle",
-    description: "Measure an angle with the editor's protractor. points: three points in world coordinates (y up, as layerling_list_faces and layerling_list_edges give them), the corner first and then one point on each side; the answer is the angle at the corner, 0 to 180 degrees. faces: two flat faces, each { id, faceId } with a face id from layerling_list_faces; the answer is angle, the smaller of the two angles the planes make (0 to 90, what a chamfer or a slope is called by), and other, the one beside it (180 minus angle): a 45 degree chamfer against the top gives 45 and 135, two sides of a box 90, parallel faces 0. A round face has no normal and is refused. text is what the editor shows. show (default true) draws the angle in the view, with the protractor open, as if it had been clicked; measured faces follow their bodies when they move. Nothing is saved and nothing goes into the undo history. clear true puts the protractor away with its measurement. Combine with layerling_capture_image to see it.",
+    description: "Measure an angle with the editor's protractor. points: three points in world coordinates (y up, as layerling_list_faces and layerling_list_edges give them), the corner first and then one point on each side; the answer is the angle at the corner, 0 to 180 degrees. faces: two flat faces, each { id, faceId } with a face id from layerling_list_faces; the answer is angle, the smaller of the two angles the planes make (0 to 90, what a chamfer or a slope is called by), and other, the one beside it (180 minus angle): a 45 degree chamfer against the top gives 45 and 135, two sides of a box 90, parallel faces 0. A round face has no normal and is refused. line: two points in world coordinates, the start and the end of a line (an edge from layerling_list_edges, say); the answer is x, y and z, its angles against plus X (right), plus Y (back) and plus Z (up) as the editor names them, each 0 to 180 degrees, over 90 pointing towards minus (in world coordinates Y is minus z and Z is y): a line rising at 30 degrees towards the right gives x 30, y 90, z 60. text is what the editor shows. show (default true) draws the angle in the view, with the protractor open, as if it had been clicked; measured faces follow their bodies when they move. Nothing is saved and nothing goes into the undo history. clear true puts the protractor away with its measurement. Combine with layerling_capture_image to see it.",
     inputSchema: {
       ...editorTargetSchema,
       properties: {
@@ -2772,6 +2772,13 @@ export const tools = [
           maxItems: 3,
           items: { type: "array", minItems: 3, maxItems: 3, items: { type: "number" } },
           description: "Three [x, y, z] points in world coordinates (y up): the corner first, then one point on each side.",
+        },
+        line: {
+          type: "array",
+          minItems: 2,
+          maxItems: 2,
+          items: { type: "array", minItems: 3, maxItems: 3, items: { type: "number" } },
+          description: "Two [x, y, z] points in world coordinates (y up), the start and the end of a line, to measure against the axes.",
         },
         faces: {
           type: "array",

@@ -56,6 +56,7 @@ Haz clic en {{ui:camera.protractor}} en la barra de vista para medir un ángulo.
 
 - {{ui:camera.protractorPoints}}: haz clic primero en el vértice del ángulo y luego en un punto de cada lado. Mientras colocas el último punto, el ángulo ya se ve; tras el tercer clic se queda, con un arco entre los lados. Es el ángulo en el vértice, de 0° a 180°. Visto recto desde arriba, de frente o de lado, mide el ángulo tal como se ve: una esquina de arriba y la de abajo justo debajo son el mismo punto. En una vista inclinada es el ángulo en el espacio.
 - {{ui:camera.protractorFaces}}: haz clic en dos caras planas. Una línea azul corta en cada una muestra hacia dónde mira, y la etiqueta da los dos ángulos que forman las caras, el menor primero: un chaflán de 45° contra la cara superior da 45° · 135°, dos lados de una caja solo 90°. Una cara curva no tiene una sola dirección, así que el transportador pide una plana.
+- {{ui:camera.protractorAxes}}: haz clic en el inicio y el final de una línea, por ejemplo a lo largo de una arista. La etiqueta da sus ángulos respecto a X, Y y Z, del primer punto hacia el segundo: una línea que sube 30° hacia la derecha da X 30° · Y 90° · Z 60°. Por encima de 90° la línea apunta hacia el negativo, así que una línea que baja en vertical da Z 180°.
 
 El siguiente clic tras un ángulo terminado empieza uno nuevo, y {{ui:camera.protractorClear}} lo quita. El ángulo sigue a los cuerpos cuando se mueven o giran. No se guarda nada de él ni entra en el historial: desaparece al cerrar el transportador.
 
@@ -64,7 +65,7 @@ El siguiente clic tras un ángulo terminado empieza uno nuevo, y {{ui:camera.pro
 En los ajustes, en {{ui:workspace.appearance}}, hay dos interruptores para ver medidas en directo:
 
 - {{ui:workspace.showMoveDimensions}} muestra cuánto te desplazas mientras arrastras. También al levantar con la flecha azul sobre un cuerpo; el recorrido aparece en su esquina delantera. Al soltar, haz clic en ese número y escribe la distancia exacta; un valor negativo baja.
-- {{ui:workspace.showOriginDimensions}} muestra las distancias de la selección al origen de la placa, también con varios cuerpos seleccionados.
+- {{ui:workspace.showOriginDimensions}} muestra las distancias de la selección al origen de la placa, también con varios cuerpos seleccionados. Una selección que no está sobre la placa ni sobre el plano de trabajo muestra además su altura sobre él, desde donde se juntan las dos distancias. Por debajo, el número es negativo: lo profunda que queda su cara superior, o su base cuando lo atraviesa.
 
 Con {{ui:workspace.dimensionsAlwaysVisible}}, las medidas se ven siempre. Un cuerpo que no está sobre el plano de trabajo muestra también su altura sobre él; haz clic en el número para escribir otra.
 Junto a cada medida de un cuerpo seleccionado hay una pequeña chincheta. Haz clic en ella y la medida sigue visible aunque el cuerpo no esté seleccionado, acompaña al cuerpo cuando lo cambias y se guarda con el diseño. Un clic en el número de una medida fijada selecciona su cuerpo; un clic en la chincheta naranja suelta la medida. [[Q]] oculta también las medidas fijadas.

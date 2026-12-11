@@ -65,7 +65,7 @@ summary: 화면을 이동하고, 정면에서 바라보며, 원하는 면 위에
 | {{icon:slice}} | {{ui:camera.sectionView}} | 내부를 들여다볼 수 있도록 단면을 잘라 봅니다 |  |
 | {{icon:ruler-dimension-line}} | {{ui:camera.tapeTools}} | 점과 모서리 사이의 거리를 측정합니다 |  |
 | {{icon:FramingSquareIcon}} | {{ui:camera.cornerRulerTool}} | 모서리에 눈금이 있는 ㄱ자형 직각자를 놓습니다 |  |
-| {{icon:ProtractorIcon}} | {{ui:camera.protractor}} | 점이나 면 사이의 각도를 측정합니다 |  |
+| {{icon:ProtractorIcon}} | {{ui:camera.protractor}} | 점이나 면 사이의 각도, 또는 축에 대한 선의 각도를 측정합니다 |  |
 | {{icon:ToolbarNoteIcon}} | {{ui:editor.tool.note}} | 디자인에 메모를 추가합니다 | [[N]] |
 | {{icon:eye}} | {{ui:visibility.notes}} | 메모와 기준점을 표시하거나 숨깁니다 | [[Shift]]+[[N]] |
 

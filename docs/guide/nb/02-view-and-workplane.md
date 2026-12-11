@@ -65,7 +65,7 @@ Langs venstre kant sitter en smal linje. Her er alle knappene ovenfra og ned på
 | {{icon:slice}} | {{ui:camera.sectionView}} | Skjærer visningen åpen for å se innvendig |  |
 | {{icon:ruler-dimension-line}} | {{ui:camera.tapeTools}} | Måler mellom punkter og kanter |  |
 | {{icon:FramingSquareIcon}} | {{ui:camera.cornerRulerTool}} | Legger en vinkelhake med skala i et hjørne |  |
-| {{icon:ProtractorIcon}} | {{ui:camera.protractor}} | Måler en vinkel mellom punkter eller flater |  |
+| {{icon:ProtractorIcon}} | {{ui:camera.protractor}} | Måler en vinkel mellom punkter eller flater, eller for en linje mot aksene |  |
 | {{icon:ToolbarNoteIcon}} | {{ui:editor.tool.note}} | Plasserer et notat på designet | [[N]] |
 | {{icon:eye}} | {{ui:visibility.notes}} | Viser eller skjuler notater og referansepunkter | [[Shift]]+[[N]] |
 

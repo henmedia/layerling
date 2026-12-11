@@ -65,7 +65,7 @@ summary: التنقل حول المشهد، النظر مباشرة، ووضع �
 | {{icon:slice}} | {{ui:camera.sectionView}} | يقطع العرض لرؤية الداخل |  |
 | {{icon:ruler-dimension-line}} | {{ui:camera.tapeTools}} | يقيس بين النقاط والحواف |  |
 | {{icon:FramingSquareIcon}} | {{ui:camera.cornerRulerTool}} | يضع زاوية قائمة بمقياس عند ركن |  |
-| {{icon:ProtractorIcon}} | {{ui:camera.protractor}} | يقيس زاوية بين نقاط أو أوجه |  |
+| {{icon:ProtractorIcon}} | {{ui:camera.protractor}} | يقيس زاوية بين نقاط أو أوجه، أو زاوية خط مقابل المحاور |  |
 | {{icon:ToolbarNoteIcon}} | {{ui:editor.tool.note}} | يضع ملاحظة على التصميم | [[N]] |
 | {{icon:eye}} | {{ui:visibility.notes}} | يُظهر أو يخفي الملاحظات والنقاط المرجعية | [[Shift]]+[[N]] |
 

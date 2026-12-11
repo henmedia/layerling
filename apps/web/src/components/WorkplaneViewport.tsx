@@ -6,7 +6,7 @@ import type { TextBlockOptions } from "@/lib/textBlock";
 import type { SurfaceTextureFace, SurfaceTextureRegion, SurfaceTextureSettings } from "@/lib/surfaceTexture";
 import { markEscapeHandled } from "@/lib/escapeHandled";
 import { shouldOpenRightClickMenu, startRightPress, trackRightPressMove, type RightPress } from "@/lib/rightClick";
-import { ArrowDownToLine, Check, SquareDashedMousePointer, ChevronLeft, Crosshair, Cuboid, Download, Eye, EyeOff, FlipHorizontal, GripVertical, Home, Layers, Minus, Move, MousePointer2, PanelsTopLeft, Pointer, ScanEye, PencilLine, PictureInPicture2, Plus, PointerOff, Rotate3d, RotateCcw, RotateCw, Ruler, RulerDimensionLine, Scaling, Scan, Slice, Spline, Trash2, X } from "lucide-react";
+import { ArrowDownToLine, Axis3d, Check, SquareDashedMousePointer, ChevronLeft, Crosshair, Cuboid, Download, Eye, EyeOff, FlipHorizontal, GripVertical, Home, Layers, Minus, Move, MousePointer2, PanelsTopLeft, Pointer, ScanEye, PencilLine, PictureInPicture2, Plus, PointerOff, Rotate3d, RotateCcw, RotateCw, Ruler, RulerDimensionLine, Scaling, Scan, Slice, Spline, Trash2, X } from "lucide-react";
 import { loadTouchHandleMode, nextTouchHandleMode, saveTouchHandleMode, touchModeMovesBody, type TouchHandleMode, type TransformHandleMode } from "@/lib/touchHandleMode";
 import { gridfinitySizeLabelArrows } from "@/lib/gridfinitySizeLabel";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type Dispatch, type DragEvent, type MutableRefObject, type PointerEvent as ReactPointerEvent, type ReactNode, type SetStateAction, type WheelEvent as ReactWheelEvent } from "react";
@@ -156,7 +156,7 @@ import { followCurvedTextCircleObject, followCurvedTextCircleOverlay, showsCurve
 import { syncCylinderWrapPreviewOverlay, type CylinderWrapPreview } from "./workplane/CylinderWrapPreviewOverlay";
 import { moldHandleDirection, pickMoldHandle, pickMoldOpening, syncMoldPreviewOverlay, type MoldOpeningPick, type MoldPreview } from "./workplane/MoldPreviewOverlay";
 import { lidPreviewBounds, syncLidPreviewOverlay, syncStretchPreviewOverlay, type LidPreviewPart } from "./workplane/LidPreviewOverlay";
-import { EMPTY_PROTRACTOR, pickProtractorFace, protractorFaceFromWorld, protractorReading, protractorStraightView, ProtractorOverlay, syncProtractorOverlay, type ProtractorKind, type ProtractorModel, type ProtractorOverlayState } from "./workplane/viewportProtractor";
+import { EMPTY_PROTRACTOR, pickProtractorFace, protractorPointCount, protractorFaceFromWorld, protractorReading, protractorStraightView, ProtractorOverlay, syncProtractorOverlay, type ProtractorKind, type ProtractorModel, type ProtractorOverlayState } from "./workplane/viewportProtractor";
 import { tapeAttachmentFromWorld, tapeWorldPaths, TAPE_PERPENDICULAR_SNAP_PIXELS, pickModelTapeCandidate, pickTapeSelectionFirst, tapeArcCentres, tapeCentresNear, sameTapeCentres, distanceToScreenSegment, SectionMeasureModel, SectionMeasureOverlayState, syncSectionMeasureOverlay } from "./workplane/viewportTape";
 export type { LayFlatPick } from "@/components/workplane/viewportPicking";
 import { MIN_ELEVATION, MAX_ELEVATION, ResizeSigns, ResizeAnchorMemory, TransformDragState, TransformDragItem, ResizeSnapSide, cornerKeepsBothSides, heightDragHasNewHeight, snapResizeSides, snapValue, selectionWorldYBounds, resizeSignsForHandle, resizeAnchorPointForFrame, resizeCenterFromAnchor, resizeSignsForDimension, patchKeepingWorldCenter, diameterKeepsAxis, turnedLengthKeepingBottom, patchWithResizeAnchor, patchWithUniformHeightScale, builtDraft, resizeShapeFromFrameHandle, resizeShapeAlongFrameNormal, resizeSelectionFromHandle, scaleSelectionItems } from "./workplane/viewportResize";
@@ -680,6 +680,8 @@ declare global {
     layerlingProtractor?: (request: {
       points?: Array<{ x: number; y: number; z: number }>;
       faces?: Array<{ shapeId: string; point: { x: number; y: number; z: number }; normal: { x: number; y: number; z: number } }>;
+      /** The two points are a line, measured against the axes (Discussion #2623). */
+      axes?: boolean;
       clear?: boolean;
     }) => { shown: boolean; angle?: number; other?: number; text?: string };
     /** The four saved views (keys 7, 8, 9, 0) for MCP: saves or shows one when asked, returns which keys hold a view. */
@@ -1208,13 +1210,16 @@ function syncOriginDimensionOverlay(
   const frame = shapes?.length ? originFrameForShapes(shapes, { ...workplane, origin: originDimensionOrigin(workspace, workplane, shapes) }, accuracy) : null;
   syncOriginDimensionWorldLines(state, frame, theme);
   const rect = state.renderer.domElement.getBoundingClientRect();
-  const next = frame && (frame.distanceX !== null || frame.distanceZ !== null)
+  const next = frame && (frame.distanceX !== null || frame.distanceZ !== null || (frame.distanceHeight ?? null) !== null)
     ? createOriginDimensionOverlay({
         originWorld: { x: frame.origin.x, y: frame.origin.y, z: frame.origin.z },
         xEndpointWorld: frame.xEndpoint ? { x: frame.xEndpoint.x, y: frame.xEndpoint.y, z: frame.xEndpoint.z } : null,
         zEndpointWorld: frame.zEndpoint ? { x: frame.zEndpoint.x, y: frame.zEndpoint.y, z: frame.zEndpoint.z } : null,
         distanceX: frame.distanceX,
         distanceZ: frame.distanceZ,
+        heightFootWorld: frame.heightFoot ? { x: frame.heightFoot.x, y: frame.heightFoot.y, z: frame.heightFoot.z } : null,
+        heightEndWorld: frame.heightEnd ? { x: frame.heightEnd.x, y: frame.heightEnd.y, z: frame.heightEnd.z } : null,
+        distanceHeight: frame.distanceHeight ?? null,
         accuracy,
         width: rect.width,
         height: rect.height,
@@ -1638,12 +1643,24 @@ function originFrameForShapes(shapes: WorkplaneShape[], workplane: PlacementWork
   const eps = 0.5 * 10 ** -accuracy;
   const distanceX = computeOriginAxisDistance((min.x + max.x) / 2, (max.x - min.x) / 2, eps);
   const distanceZ = computeOriginAxisDistance((min.z + max.z) / 2, (max.z - min.z) / 2, eps);
+  // The height over the plate or workplane, below it negative (Discussion #2623), to the near side as X and Y and the
+  // lift box measure: over it the bottom, wholly below it the top. A body reaching through it shows how deep its bottom
+  // goes, and one standing on it, nearly every one, shows none. It rises where the X and Y distances meet; across an
+  // axis, from its middle.
+  const near = computeOriginAxisDistance((min.y + max.y) / 2, (max.y - min.y) / 2, eps) ?? min.y;
+  const distanceHeight = Math.abs(near) >= eps ? near : null;
+  const heightFoot = distanceHeight !== null
+    ? origin.clone().addScaledVector(xAxis, distanceX ?? (min.x + max.x) / 2).addScaledVector(zAxis, distanceZ ?? (min.z + max.z) / 2)
+    : null;
   return {
     origin,
     distanceX,
     distanceZ,
     xEndpoint: distanceX !== null ? origin.clone().addScaledVector(xAxis, distanceX) : null,
     zEndpoint: distanceZ !== null ? origin.clone().addScaledVector(zAxis, distanceZ) : null,
+    distanceHeight,
+    heightFoot,
+    heightEnd: heightFoot && distanceHeight !== null ? heightFoot.clone().addScaledVector(yAxis, distanceHeight) : null,
   };
 }
 
@@ -1928,7 +1945,7 @@ function MovableProtractorPanel({ children }: { children: ReactNode }) {
 
 /** What the protractor asks for next, said when it opens and when its kind changes. */
 function protractorHint(kind: ProtractorKind) {
-  return t(kind === "faces" ? "status.protractorFaces" : "status.protractorPoints");
+  return t(kind === "faces" ? "status.protractorFaces" : kind === "axes" ? "status.protractorAxes" : "status.protractorPoints");
 }
 
 /**
@@ -7895,7 +7912,7 @@ export function WorkplaneViewport({
     onNotice?.(protractorHint(protractorModelRef.current.kind));
   }, [onNotice, openProtractor, setProtractorActive]);
 
-  // MCP: an angle shown with the protractor, from three points or two faces given in the world (#1228).
+  // MCP: an angle shown with the protractor, from three points, two faces or a line against the axes, given in the world (#1228).
   useEffect(() => {
     window.layerlingProtractor = (request) => {
       const state = threeRef.current;
@@ -7912,7 +7929,7 @@ export function WorkplaneViewport({
           }
         : {
             ...EMPTY_PROTRACTOR,
-            kind: "points",
+            kind: request.axes ? "axes" : "points",
             points: (request.points ?? []).map((point) => ({ id: `protractor-point-${++protractorIdRef.current}`, x: point.x, y: point.y, z: point.z })),
           };
       if (!protractorOpenRef.current) openProtractor();
@@ -7940,8 +7957,8 @@ export function WorkplaneViewport({
     const state = threeRef.current;
     if (!state) return;
     const model = protractorModelRef.current;
-    if (model.kind === "points") {
-      const hoverPoint = model.points.length < 3 ? resolveProtractorPoint(clientX, clientY) : null;
+    if (model.kind !== "faces") {
+      const hoverPoint = model.points.length < protractorPointCount(model.kind) ? resolveProtractorPoint(clientX, clientY) : null;
       // Nothing under the pointer before and now: the model stays as it is, with no overlay to work out and no frame to draw.
       if (hoverPoint || model.hoverPoint) storeProtractorModel({ ...model, hoverPoint });
       return;
@@ -7956,16 +7973,16 @@ export function WorkplaneViewport({
     const state = threeRef.current;
     if (!state) return;
     const model = protractorModelRef.current;
-    if (model.kind === "points") {
+    if (model.kind !== "faces") {
       const point = resolveProtractorPoint(clientX, clientY);
       if (!point) return;
-      // A new angle begun in a straight view is measured as seen there (#1650).
-      const starting = model.points.length === 0 || model.points.length >= 3;
+      // A new angle begun in a straight view is measured as seen there (#1650); one against the axes, in the room.
+      const starting = model.points.length === 0 || model.points.length >= protractorPointCount(model.kind);
       storeProtractorModel({
         ...model,
         points: starting ? [point] : [...model.points, point],
         hoverPoint: null,
-        view: starting ? protractorStraightView(state) : model.view,
+        view: model.kind === "axes" ? null : starting ? protractorStraightView(state) : model.view,
       });
       return;
     }
@@ -11101,6 +11118,9 @@ export function WorkplaneViewport({
           </button>
           <button className={protractorKind === "faces" ? "active" : ""} aria-label={t("camera.protractorFaces")} title={t("camera.protractorFacesHint")} aria-pressed={protractorKind === "faces"} onClick={() => chooseProtractorKind("faces")}>
             <Cuboid size={20} strokeWidth={2.25} aria-hidden="true" />
+          </button>
+          <button className={protractorKind === "axes" ? "active" : ""} aria-label={t("camera.protractorAxes")} title={t("camera.protractorAxesHint")} aria-pressed={protractorKind === "axes"} onClick={() => chooseProtractorKind("axes")}>
+            <Axis3d size={20} strokeWidth={2.25} aria-hidden="true" />
           </button>
           <button className="tape-clear-button" aria-label={t("camera.protractorClear")} title={t("camera.protractorClear")} onClick={clearProtractor}>
             <Trash2 size={19} strokeWidth={2.25} aria-hidden="true" />

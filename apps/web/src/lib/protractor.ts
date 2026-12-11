@@ -245,3 +245,23 @@ export function formatFaceAngles(angles: { angle: number; other: number }) {
   const other = formatProtractorAngle(angles.other);
   return angle === other || angles.angle < 0.05 ? angle : `${angle} · ${other}`;
 }
+
+/** The angles of a line against the axes, in degrees as the editor names them: X to the right, Y to the back, Z up. */
+export type AxisAngles = { x: number; y: number; z: number };
+
+/**
+ * The angles of the line from `from` to `to` against plus X, plus Y and plus Z (Discussion #2623), each 0 to 180
+ * degrees: over 90 the line points towards minus. Inside, Y is minus z and Z is y (#182). Null when the two points meet.
+ */
+export function anglesAgainstAxes(from: ProtractorVector, to: ProtractorVector): AxisAngles | null {
+  const line = between(from, to);
+  const x = angleOfDirections(line, { x: 1, y: 0, z: 0 });
+  const y = angleOfDirections(line, { x: 0, y: 0, z: -1 });
+  const z = angleOfDirections(line, { x: 0, y: 1, z: 0 });
+  return x === null || y === null || z === null ? null : { x, y, z };
+}
+
+/** What an axis measurement reads: "X 30° · Y 60° · Z 90°". */
+export function formatAxisAngles(angles: AxisAngles) {
+  return `X ${formatProtractorAngle(angles.x)} · Y ${formatProtractorAngle(angles.y)} · Z ${formatProtractorAngle(angles.z)}`;
+}

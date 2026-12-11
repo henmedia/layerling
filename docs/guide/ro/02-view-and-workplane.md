@@ -65,7 +65,7 @@ La marginea din stânga se află o bară îngustă. Fiecare buton, de sus în jo
 | {{icon:slice}} | {{ui:camera.sectionView}} | Taie vizualizarea pentru a privi înăuntru |  |
 | {{icon:ruler-dimension-line}} | {{ui:camera.tapeTools}} | Măsoară între puncte și muchii |  |
 | {{icon:FramingSquareIcon}} | {{ui:camera.cornerRulerTool}} | Așază o echeră cu scară într-un colț |  |
-| {{icon:ProtractorIcon}} | {{ui:camera.protractor}} | Măsoară un unghi între puncte sau fețe |  |
+| {{icon:ProtractorIcon}} | {{ui:camera.protractor}} | Măsoară un unghi între puncte sau fețe, sau al unei linii față de axe |  |
 | {{icon:ToolbarNoteIcon}} | {{ui:editor.tool.note}} | Plasează o notiță pe proiect | [[N]] |
 | {{icon:eye}} | {{ui:visibility.notes}} | Arată sau ascunde notițele și punctele de reper | [[Shift]]+[[N]] |
 

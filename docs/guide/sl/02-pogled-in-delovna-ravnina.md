@@ -65,7 +65,7 @@ Ob levem robu je ozka vrstica. Vsi njeni gumbi od zgoraj navzdol na en pogled; g
 | {{icon:slice}} | {{ui:camera.sectionView}} | Prereže pogled, da pogledate noter |  |
 | {{icon:ruler-dimension-line}} | {{ui:camera.tapeTools}} | Meri med točkami in robovi |  |
 | {{icon:FramingSquareIcon}} | {{ui:camera.cornerRulerTool}} | Prisloni kotnik z merilom k vogalu |  |
-| {{icon:ProtractorIcon}} | {{ui:camera.protractor}} | Meri kot med točkami ali ploskvami |  |
+| {{icon:ProtractorIcon}} | {{ui:camera.protractor}} | Meri kot med točkami ali ploskvami ali črte glede na osi |  |
 | {{icon:ToolbarNoteIcon}} | {{ui:editor.tool.note}} | Postavi opombo na načrt | [[N]] |
 | {{icon:eye}} | {{ui:visibility.notes}} | Pokaže ali skrije opombe in referenčne točke | [[Shift]]+[[N]] |
 

@@ -66,7 +66,7 @@ Przy lewej krawędzi jest wąski pasek. Wszystkie jego przyciski od góry na jed
 | {{icon:slice}} | {{ui:camera.sectionView}} | Rozcina widok, by zajrzeć do środka |  |
 | {{icon:ruler-dimension-line}} | {{ui:camera.tapeTools}} | Mierzy między punktami i krawędziami |  |
 | {{icon:FramingSquareIcon}} | {{ui:camera.cornerRulerTool}} | Przykłada kątownik z podziałką do narożnika |  |
-| {{icon:ProtractorIcon}} | {{ui:camera.protractor}} | Mierzy kąt między punktami lub ścianami |  |
+| {{icon:ProtractorIcon}} | {{ui:camera.protractor}} | Mierzy kąt między punktami lub ścianami albo linii względem osi |  |
 | {{icon:ToolbarNoteIcon}} | {{ui:editor.tool.note}} | Umieszcza notatkę w projekcie | [[N]] |
 | {{icon:eye}} | {{ui:visibility.notes}} | Pokazuje lub ukrywa notatki i punkty odniesienia | [[Shift]]+[[N]] |
 

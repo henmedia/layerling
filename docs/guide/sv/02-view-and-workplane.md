@@ -65,7 +65,7 @@ Vid vänsterkanten finns ett smalt fält. Alla dess knappar uppifrån och ned i 
 | {{icon:slice}} | {{ui:camera.sectionView}} | Skär upp vyn för att titta in |  |
 | {{icon:ruler-dimension-line}} | {{ui:camera.tapeTools}} | Mäter mellan punkter och kanter |  |
 | {{icon:FramingSquareIcon}} | {{ui:camera.cornerRulerTool}} | Lägger en vinkelhake med skala mot ett hörn |  |
-| {{icon:ProtractorIcon}} | {{ui:camera.protractor}} | Mäter en vinkel mellan punkter eller ytor |  |
+| {{icon:ProtractorIcon}} | {{ui:camera.protractor}} | Mäter en vinkel mellan punkter eller ytor, eller för en linje mot axlarna |  |
 | {{icon:ToolbarNoteIcon}} | {{ui:editor.tool.note}} | Sätter en anteckning på designen | [[N]] |
 | {{icon:eye}} | {{ui:visibility.notes}} | Visar eller döljer anteckningar och referenspunkter | [[Shift]]+[[N]] |
 

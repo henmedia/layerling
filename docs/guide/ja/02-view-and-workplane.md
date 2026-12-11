@@ -65,7 +65,7 @@ summary: シーンの中を動きまわったり、まっすぐ正面から見�
 | {{icon:slice}} | {{ui:camera.sectionView}} | ビューを切り開いて中を見ます |  |
 | {{icon:ruler-dimension-line}} | {{ui:camera.tapeTools}} | 点やエッジのあいだの距離を測ります |  |
 | {{icon:FramingSquareIcon}} | {{ui:camera.cornerRulerTool}} | 角に目盛りつきの直角定規を置きます |  |
-| {{icon:ProtractorIcon}} | {{ui:camera.protractor}} | 点や面のあいだの角度を測ります |  |
+| {{icon:ProtractorIcon}} | {{ui:camera.protractor}} | 点や面のあいだの角度、または軸に対する線の角度を測ります |  |
 | {{icon:ToolbarNoteIcon}} | {{ui:editor.tool.note}} | デザインにメモを置きます | [[N]] |
 | {{icon:eye}} | {{ui:visibility.notes}} | メモと基準点を表示または非表示にします | [[Shift]]+[[N]] |
 

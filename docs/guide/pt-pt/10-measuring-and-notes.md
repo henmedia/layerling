@@ -56,6 +56,7 @@ Clica em {{ui:camera.protractor}} na barra de vistas para medires um ângulo. Ab
 
 - {{ui:camera.protractorPoints}}: clica primeiro no vértice do ângulo e depois num ponto de cada lado. Enquanto colocas o último ponto, o ângulo já é mostrado; após o terceiro clique fica fixo, com um arco entre os lados. É o ângulo no vértice, de 0° a 180°. Visto a direito de cima, de frente ou de lado, mede o ângulo tal como aparece aí: um canto superior e o canto inferior logo por baixo são o mesmo ponto. Numa vista inclinada, é o ângulo no espaço.
 - {{ui:camera.protractorFaces}}: clica em duas faces planas. Uma pequena linha azul em cada uma mostra para que lado está virada, e a legenda indica ambos os ângulos que as faces formam, o menor primeiro: um chanfro de 45° em relação ao topo lê-se 45° · 135°, dois lados de uma caixa apenas 90°. Uma face curva não tem uma direção única, pelo que o transferidor pede uma plana.
+- {{ui:camera.protractorAxes}}: clica no início e no fim de uma linha, por exemplo ao longo de uma aresta. A legenda indica os seus ângulos em relação a X, Y e Z, do primeiro ponto para o segundo: uma linha que sobe a 30° para a direita lê-se X 30° · Y 90° · Z 60°. Acima de 90° a linha aponta para o negativo, pelo que uma linha que desce na vertical lê-se Z 180°.
 
 O clique seguinte após um ângulo concluído inicia um novo, e {{ui:camera.protractorClear}} remove-o. O ângulo acompanha os corpos quando estes se movem ou rodam. Nada dele é guardado nem vai para o histórico: desaparece quando pousas o transferidor.
 
@@ -64,7 +65,7 @@ O clique seguinte após um ângulo concluído inicia um novo, e {{ui:camera.prot
 Nas definições, em {{ui:workspace.appearance}}, existem dois interruptores para cotas em tempo real:
 
 - {{ui:workspace.showMoveDimensions}} mostra quanto deslocas enquanto arrastas. Isso inclui elevar com a seta azul acima de um corpo; a distância para cima ou para baixo aparece no seu canto frontal. As teclas de seta também mostram o deslocamento: os toques somam-se até selecionares outra coisa ou arrastares, e [[Ctrl]]+[[↑]] e [[Ctrl]]+[[↓]] mostram a distância para cima ou para baixo. Depois de largares, clica num desses números e escreve a distância exata; um sinal menos desce.
-- {{ui:workspace.showOriginDimensions}} mostra as distâncias da seleção à origem da mesa, também com vários corpos selecionados.
+- {{ui:workspace.showOriginDimensions}} mostra as distâncias da seleção à origem da mesa, também com vários corpos selecionados. Uma seleção que não assenta na mesa nem no plano de trabalho mostra também a sua altura acima dele, a partir do ponto onde as duas distâncias se encontram. Abaixo dele o número é negativo: a profundidade do seu topo, ou da sua base quando o atravessa.
 
 Com {{ui:workspace.dimensionsAlwaysVisible}} as cotas mantêm-se permanentemente visíveis. Um corpo que não assente no plano de trabalho mostra também a sua altura acima dele; clica no número para escreveres uma nova.
 Ao lado de cada medida de um corpo selecionado há um pequeno alfinete. Clique nele e a medida continua visível mesmo quando o corpo não está selecionado, acompanha o corpo quando o altera e é guardada com o projeto. Um clique no número de uma medida fixada seleciona o respetivo corpo; um clique no alfinete laranja solta a medida. [[Q]] também oculta as medidas fixadas.

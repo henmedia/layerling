@@ -54,6 +54,7 @@ Cliquez sur {{ui:camera.protractor}} dans la barre de vue pour mesurer un angle.
 
 - {{ui:camera.protractorPoints}} : cliquez d'abord sur le sommet de l'angle, puis sur un point de chaque côté. Pendant que vous placez le dernier point, l'angle s'affiche déjà ; après le troisième clic, il reste, avec un arc entre les côtés. C'est l'angle au sommet, de 0° à 180°. Vu droit de dessus, de face ou de côté, il mesure l'angle tel qu'il apparaît : un coin du dessus et le coin du dessous juste en dessous sont le même point. Dans une vue inclinée, c'est l'angle dans l'espace.
 - {{ui:camera.protractorFaces}} : cliquez sur deux faces planes. Un court trait bleu sur chacune montre de quel côté elle est tournée, et l'étiquette donne les deux angles que forment les faces, le plus petit d'abord : un chanfrein de 45° contre le dessus donne 45° · 135°, deux côtés d'un pavé seulement 90°. Une face courbe n'a pas de direction unique, le rapporteur demande donc une face plane.
+- {{ui:camera.protractorAxes}} : cliquez sur le début et la fin d'une ligne, le long d'une arête par exemple. L'étiquette donne ses angles par rapport à X, Y et Z, du premier point vers le second : une ligne qui monte de 30° vers la droite donne X 30° · Y 90° · Z 60°. Au-delà de 90°, la ligne pointe vers le négatif, si bien qu'une ligne qui descend tout droit donne Z 180°.
 
 Le clic suivant après un angle terminé en commence un nouveau, et {{ui:camera.protractorClear}} le supprime. L'angle suit les corps quand ils sont déplacés ou tournés. Rien n'en est enregistré ni n'entre dans l'historique : il disparaît quand vous refermez le rapporteur.
 
@@ -62,7 +63,7 @@ Le clic suivant après un angle terminé en commence un nouveau, et {{ui:camera.
 Dans les paramètres sous {{ui:workspace.appearance}}, il y a deux commutateurs pour les cotes dynamiques :
 
 - {{ui:workspace.showMoveDimensions}} indique de combien vous vous déplacez en faisant glisser. Cela vaut aussi pour le levage avec la flèche bleue au-dessus d'un corps ; le déplacement s'affiche à son coin avant. Une fois relâché, cliquez sur ce nombre et saisissez la distance exacte ; une valeur négative descend.
-- {{ui:workspace.showOriginDimensions}} montre les distances de la sélection à l'origine de la plaque, également avec plusieurs corps sélectionnés.
+- {{ui:workspace.showOriginDimensions}} montre les distances de la sélection à l'origine de la plaque, également avec plusieurs corps sélectionnés. Une sélection qui ne repose pas sur la plaque ou sur le plan de travail montre aussi sa hauteur au-dessus de celui-ci, là où les deux distances se rejoignent. En dessous, le nombre est négatif : la profondeur de son dessus, ou de son dessous quand elle le traverse.
 
 Avec {{ui:workspace.dimensionsAlwaysVisible}} les cotes restent visibles en permanence. Un corps qui ne repose pas sur le plan de travail affiche aussi sa hauteur au-dessus ; cliquez sur le nombre pour en saisir une nouvelle.
 À côté de chaque cote d'un corps sélectionné se trouve une petite épingle. Un clic dessus, et la cote reste affichée même quand le corps n'est pas sélectionné, suit le corps quand vous le modifiez et est enregistrée avec la conception. Un clic sur le nombre d'une cote épinglée sélectionne son corps, un clic sur l'épingle orange détache la cote. [[Q]] masque aussi les cotes épinglées.

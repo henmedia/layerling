@@ -63,7 +63,7 @@ summary: Как перемещаться по сцене, смотреть пр�
 | {{icon:slice}} | {{ui:camera.sectionView}} | Разрезает вид, чтобы заглянуть внутрь |  |
 | {{icon:ruler-dimension-line}} | {{ui:camera.tapeTools}} | Измеряет между точками и рёбрами |  |
 | {{icon:FramingSquareIcon}} | {{ui:camera.cornerRulerTool}} | Прикладывает угольник со шкалой к углу |  |
-| {{icon:ProtractorIcon}} | {{ui:camera.protractor}} | Измеряет угол между точками или гранями |  |
+| {{icon:ProtractorIcon}} | {{ui:camera.protractor}} | Измеряет угол между точками или гранями или угол линии относительно осей |  |
 | {{icon:ToolbarNoteIcon}} | {{ui:editor.tool.note}} | Ставит заметку на проект | [[N]] |
 | {{icon:eye}} | {{ui:visibility.notes}} | Показывает или скрывает заметки и опорные точки | [[Shift]]+[[N]] |
 

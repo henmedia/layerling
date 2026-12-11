@@ -23,6 +23,43 @@ describe("origin dimension lines", () => {
   });
 
   describe("createOriginDimensionOverlay", () => {
+    it("shows the height of a body below the plate as a negative Z value (Discussion #2623)", () => {
+      const overlay = createOriginDimensionOverlay({
+        originWorld: { x: 0, y: 0, z: 0 },
+        xEndpointWorld: { x: 15, y: 0, z: 0 },
+        zEndpointWorld: null,
+        distanceX: 15,
+        distanceZ: null,
+        heightFootWorld: { x: 15, y: 0, z: 5 },
+        heightEndWorld: { x: 15, y: -4, z: 5 },
+        distanceHeight: -4,
+        accuracy: 2,
+        width: 800,
+        height: 600,
+        project: ({ x, y, z }) => ({ x: 400 + x * 4, y: 300 + z * 4 - y * 4 }),
+      });
+      expect(overlay?.lines).toHaveLength(2);
+      expect(overlay?.lines[1]).toMatchObject({ axis: "lift", value: -4, label: "-4.00", x2: 460, y2: 336 });
+    });
+
+    it("shows no height line without a height", () => {
+      const overlay = createOriginDimensionOverlay({
+        originWorld: { x: 0, y: 0, z: 0 },
+        xEndpointWorld: { x: 15, y: 0, z: 0 },
+        zEndpointWorld: null,
+        distanceX: 15,
+        distanceZ: null,
+        heightFootWorld: null,
+        heightEndWorld: null,
+        distanceHeight: null,
+        accuracy: 2,
+        width: 800,
+        height: 600,
+        project,
+      });
+      expect(overlay?.lines.map((line) => line.axis)).toEqual(["x"]);
+    });
+
     it("shows a single dimension line for a shape offset only along X", () => {
       const overlay = createOriginDimensionOverlay({
         originWorld: { x: 0, y: 0, z: 0 },

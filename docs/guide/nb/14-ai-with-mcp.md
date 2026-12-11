@@ -185,7 +185,7 @@ KI-en arbeider med de samme funksjonene som deg, gjennom den samme veien som nå
 | `layerling_detail_level` | leser av eller stiller inn detaljnivået i editoren eller skissen: hvor mange hjelpevisninger som tegnes rundt modellen (bare visningen) |
 | `layerling_set_section_view` | skjærer visningen åpen langs et plan for å se innvendig (bare visningen, ingenting blir delt opp) |
 | `layerling_measurements` | viser eller skjuler målingene til målebåndet og lister dem opp med lengdene sine, skjuler eller viser målene rundt utvalget som [[Q]], og skriver inn en lengde for én av dem, noe som flytter legemet i enden akkurat som et klikk på tallet |
-| `layerling_measure_angle` | måler en vinkel som vinkelmåleren: i hjørnet mellom tre punkter eller mellom to plane flater, og viser den i visningen |
+| `layerling_measure_angle` | måler en vinkel som vinkelmåleren: i hjørnet mellom tre punkter, mellom to plane flater eller for en linje mot aksene, og viser den i visningen |
 | `layerling_saved_view` | lagrer den gjeldende visningen under tasten 7, 8, 9 eller 0 og går tilbake til den, som Shift+tast og selve tasten (bare visningen); angir også startvisningen for nye design; med frame zoomer den slik at de angitte objektene, eller alle synlige, fyller visningen, som F |
 | `layerling_build_plates` | lister opp, legger til, gir navn til, ordner og fjerner utskriftsplater, flytter objekter til en plate og plasserer dem utover platene, som platelinjen |
 | `layerling_clear_history` | sletter alle angretrinn for godt, slik knappen «Slett historikk» i historikkvisningen gjør; krever `confirm: true` |

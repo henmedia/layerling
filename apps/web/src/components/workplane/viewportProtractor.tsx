@@ -1,7 +1,7 @@
 import * as THREE from "three";
 import type { Dispatch, MutableRefObject, SetStateAction } from "react";
 import { outwardFaceNormal } from "@/lib/layFlat";
-import { angleAtVertex, angleBetweenFaces, facetOfCurvedSurface, formatFaceAngles, formatProtractorAngle, pointAsSeen, straightViewAxis, type ProtractorView } from "@/lib/protractor";
+import { angleAtVertex, angleBetweenFaces, anglesAgainstAxes, facetOfCurvedSurface, formatAxisAngles, formatFaceAngles, formatProtractorAngle, pointAsSeen, straightViewAxis, type ProtractorView } from "@/lib/protractor";
 import { planarFaceTriangles } from "@/lib/rotationPivot";
 import { findShapeObject, projectToScreen, tapePointWorld, tapeShapeDimensions, worldPointHidden, type TapePoint, type ThreeState } from "./ViewportOverlays";
 import { aimPickRay, firstShapeHit, RENDER_LAYER_SHAPES, worldTrianglePositions } from "./viewportPicking";
@@ -9,11 +9,16 @@ import { tapeAttachmentFromWorld } from "./viewportTape";
 
 /**
  * The protractor (#1228): an angle measured on screen, from three points (the corner first, then one
- * on each side) or between two flat faces. Like the tape measure it snaps to corners and edges and
+ * on each side), between two flat faces, or of a line from two points against the axes (Discussion #2623). Like the tape measure it snaps to corners and edges and
  * follows the bodies it was placed on; unlike it, it keeps one measurement and none of it is saved.
  */
 
-export type ProtractorKind = "points" | "faces";
+export type ProtractorKind = "points" | "faces" | "axes";
+
+/** How many points a kind measured by points takes. */
+export function protractorPointCount(kind: ProtractorKind) {
+  return kind === "axes" ? 2 : 3;
+}
 
 /** A flat face clicked: where, and its outward normal - in the body's own frame when on a body, so it turns with it. */
 /**
@@ -25,7 +30,7 @@ export type ProtractorFace = { point: TapePoint; normal: [number, number, number
 
 export type ProtractorModel = {
   kind: ProtractorKind;
-  /** The corner first, then a point on each side. */
+  /** The corner first, then a point on each side; for the axes, the start and the end of the line. */
   points: TapePoint[];
   faces: ProtractorFace[];
   /** Where the next point or face would go, for the preview. */
@@ -195,6 +200,12 @@ export function pickProtractorFace(state: ThreeState, clientX: number, clientY: 
 
 /** The angle the model reads, in degrees, and its label; null until it is complete. */
 export function protractorReading(state: ThreeState, model: ProtractorModel) {
+  if (model.kind === "axes") {
+    if (model.points.length < 2) return null;
+    const [from, to] = model.points.map((point) => tapePointWorld(state, point));
+    const angles = anglesAgainstAxes(from, to);
+    return angles === null ? null : { angle: angles.x, axes: angles, text: formatAxisAngles(angles) };
+  }
   if (model.kind === "points") {
     if (model.points.length < 3) return null;
     const [vertex, a, b] = protractorPointsWorld(state, model, model.points);
@@ -241,7 +252,20 @@ export function syncProtractorOverlay(
   const next: ProtractorOverlayState = { signature: "", legs: [], arc: [], dots: [], normals: [], hover: null, label: null };
   const toScreen = (point: THREE.Vector3) => projectToScreen(point, state);
   const marker = (point: THREE.Vector3) => ({ ...toScreen(point), hidden: worldPointHidden(point, state) });
-  if (model.kind === "points") {
+  if (model.kind === "axes") {
+    const withHover = model.hoverPoint && model.points.length < 2 ? [...model.points, model.hoverPoint] : model.points;
+    const all = withHover.map((point) => tapePointWorld(state, point));
+    const placed = all.slice(0, model.points.length);
+    const hover = all.length > placed.length ? all[all.length - 1] : null;
+    if (all.length === 2) {
+      next.legs.push(...screenPieces(state, along(all[0], all[1], PROTRACTOR_HIDDEN_TESTS)).map((piece) => ({ ...piece, preview: hover !== null })));
+      const angles = anglesAgainstAxes(all[0], all[1]);
+      const [a, b] = all.map(toScreen);
+      if (angles) next.label = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 - 18, text: formatAxisAngles(angles) };
+    }
+    next.dots = placed.map(marker);
+    next.hover = hover ? marker(hover) : null;
+  } else if (model.kind === "points") {
     const withHover = model.hoverPoint && model.points.length < 3 ? [...model.points, model.hoverPoint] : model.points;
     const all = protractorPointsWorld(state, model, withHover);
     const placed = all.slice(0, model.points.length);

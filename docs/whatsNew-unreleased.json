@@ -74,5 +74,24 @@
     "guide": {
       "section": "shapeSettings"
     }
+  },
+  {
+    "topic": {
+      "en": "Editing",
+      "de": "Bearbeiten"
+    },
+    "title": {
+      "en": "Angles against the axes, and the height below the plate",
+      "da": "Vinkler mod akserne og højden under pladen",
+      "de": "Winkel gegen die Achsen und die Höhe unter der Platte"
+    },
+    "body": {
+      "en": "The protractor has a third way to measure: Line against the axes. Click the start and the end of a line, along an edge for example, and it shows the line's angles against X, Y and Z. Over 90° the line points towards minus.\n\nWith Show origin distances on, a selection that does not stand on the plate or the workplane now also shows its height above it. Below the plate the number is negative, and a body reaching through the plate shows how deep its bottom goes.",
+      "da": "Vinkelmåleren har en tredje måde at måle på: Linje mod akserne. Klik på starten og slutningen af en linje, for eksempel langs en kant, så viser den linjens vinkler mod X, Y og Z. Over 90° peger linjen mod minus.\n\nMed Vis afstande til nulpunktet slået til viser en markering, der ikke står på pladen eller arbejdsplanet, nu også sin højde over den. Under pladen er tallet negativt, og et legeme, der rækker gennem pladen, viser, hvor dybt dets underside går.",
+      "de": "Der Winkelmesser hat eine dritte Messart: Linie gegen die Achsen. Klicke Anfang und Ende einer Linie an, zum Beispiel entlang einer Kante, und er zeigt ihre Winkel gegen X, Y und Z. Über 90° zeigt die Linie Richtung Minus.\n\nMit Abstände zum Nullpunkt zeigen zeigt eine Auswahl, die nicht auf der Platte oder der Arbeitsebene steht, jetzt auch ihre Höhe darüber. Unter der Platte ist die Zahl negativ, und ein Körper, der durch die Platte reicht, zeigt, wie tief seine Unterseite geht."
+    },
+    "guide": {
+      "section": "protractor"
+    }
   }
 ]

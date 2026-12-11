@@ -65,7 +65,7 @@ A bal szélen egy keskeny sáv van. Minden gombja fentről lefelé egy pillantá
 | {{icon:slice}} | {{ui:camera.sectionView}} | Felvágja a nézetet, hogy belenézhess |  |
 | {{icon:ruler-dimension-line}} | {{ui:camera.tapeTools}} | Pontok és élek között mér |  |
 | {{icon:FramingSquareIcon}} | {{ui:camera.cornerRulerTool}} | Skálás derékszöget illeszt egy sarokhoz |  |
-| {{icon:ProtractorIcon}} | {{ui:camera.protractor}} | Szöget mér pontok vagy lapok között |  |
+| {{icon:ProtractorIcon}} | {{ui:camera.protractor}} | Szöget mér pontok vagy lapok között, vagy egy vonalét a tengelyekhez képest |  |
 | {{icon:ToolbarNoteIcon}} | {{ui:editor.tool.note}} | Jegyzetet tesz a tervre | [[N]] |
 | {{icon:eye}} | {{ui:visibility.notes}} | Megjeleníti vagy elrejti a jegyzeteket és a referenciapontokat | [[Shift]]+[[N]] |
 

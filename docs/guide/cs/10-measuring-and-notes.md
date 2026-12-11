@@ -54,6 +54,7 @@ Měřicí nástroj i úhelník zůstávají na místě při přechodu do náčrt
 
 - {{ui:camera.protractorPoints}}: nejprve klikněte na vrchol úhlu, pak na bod na každém rameni. Už při umisťování posledního bodu se úhel zobrazuje; po třetím kliknutí zůstane, s obloukem mezi rameny. Je to úhel ve vrcholu, od 0° do 180°. Při pohledu přímo shora, zepředu nebo z boku měří úhel tak, jak je tam vidět: horní roh a dolní roh přímo pod ním jsou tentýž bod. V šikmém pohledu je to úhel v prostoru.
 - {{ui:camera.protractorFaces}}: klikněte na dvě rovné plochy. Krátká modrá čárka na každé ukazuje, kam plocha směřuje, a popisek uvádí oba úhly, které plochy svírají, menší jako první: zkosení 45° proti horní ploše dá 45° · 135°, dvě stěny kvádru jen 90°. Zakřivená plocha nemá jediný směr, proto úhloměr žádá rovnou plochu.
+- {{ui:camera.protractorAxes}}: klikněte na začátek a konec čáry, třeba podél hrany. Popisek uvádí její úhly vůči X, Y a Z, od prvního bodu ke druhému: čára stoupající pod 30° doprava dá X 30° · Y 90° · Z 60°. Nad 90° míří čára k minusu, takže čára klesající svisle dolů dá Z 180°.
 
 Další kliknutí po hotovém úhlu začne nový a {{ui:camera.protractorClear}} jej odstraní. Úhel sleduje tělesa, když je posunete nebo otočíte. Nic z něj se neukládá ani nejde do historie: zmizí, jakmile úhloměr odložíte.
 
@@ -62,7 +63,7 @@ Další kliknutí po hotovém úhlu začne nový a {{ui:camera.protractorClear}}
 V nastavení {{ui:workspace.appearance}} jsou dva přepínače průběžného kótování:
 
 - {{ui:workspace.showMoveDimensions}} zobrazuje posunutí během tažení. Patří sem i zvedání modrou šipkou nad tělesem, měřené podél jeho přední hrany. Po puštění klikni na takové číslo a napiš přesnou vzdálenost; záporná hodnota jde dolů.
-- {{ui:workspace.showOriginDimensions}} zobrazuje vzdálenosti výběru od počátku podložky, i při výběru více těles.
+- {{ui:workspace.showOriginDimensions}} zobrazuje vzdálenosti výběru od počátku podložky, i při výběru více těles. Výběr, který nestojí na podložce ani na pracovní rovině, ukazuje navíc svou výšku nad ní, v místě, kde se obě vzdálenosti setkávají. Pod ní je číslo záporné: jak hluboko leží jeho horní strana, nebo spodní strana, když jí prochází skrz.
 
 {{ui:workspace.dimensionsAlwaysVisible}} ponechá rozměry zobrazené trvale. Když těleso nestojí na pracovní rovině, zobrazí se i jeho výška nad ní; kliknutím na číslo zadáš novou.
 Vedle každého rozměru vybraného tělesa je malá připínačka. Klikněte na ni a rozměr zůstane na obrazovce, i když těleso není vybrané, sleduje těleso při každé změně a ukládá se s návrhem. Kliknutí na číslo připnutého rozměru vybere jeho těleso, kliknutí na oranžovou připínačku rozměr uvolní. [[Q]] skryje i připnuté rozměry.

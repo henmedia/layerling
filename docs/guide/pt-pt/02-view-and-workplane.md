@@ -65,7 +65,7 @@ Na margem esquerda há uma barra estreita. Todos os seus botões, de cima para b
 | {{icon:slice}} | {{ui:camera.sectionView}} | Abre a vista em corte para ver por dentro |  |
 | {{icon:ruler-dimension-line}} | {{ui:camera.tapeTools}} | Mede entre pontos e arestas |  |
 | {{icon:FramingSquareIcon}} | {{ui:camera.cornerRulerTool}} | Encosta um esquadro com escala a um canto |  |
-| {{icon:ProtractorIcon}} | {{ui:camera.protractor}} | Mede um ângulo entre pontos ou faces |  |
+| {{icon:ProtractorIcon}} | {{ui:camera.protractor}} | Mede um ângulo entre pontos ou faces, ou de uma linha em relação aos eixos |  |
 | {{icon:ToolbarNoteIcon}} | {{ui:editor.tool.note}} | Coloca uma nota no desenho | [[N]] |
 | {{icon:eye}} | {{ui:visibility.notes}} | Mostra ou esconde as notas e os pontos de referência | [[Shift]]+[[N]] |
 

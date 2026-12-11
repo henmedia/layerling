@@ -185,7 +185,7 @@ IA lucrează cu aceleași funcții ca tine, pe aceeași cale ca operarea ta în 
 | `layerling_detail_level` | citește sau setează nivelul de detaliu al editorului sau al schiței: câte ajutoare sunt desenate în jurul modelului (doar vizualizarea) |
 | `layerling_set_section_view` | taie vizualizarea de-a lungul unui plan ca să privești înăuntru (doar vizualizarea, nu se taie nimic) |
 | `layerling_measurements` | arată sau ascunde măsurătorile ruletei și le listează cu lungimile lor, ascunde sau arată dimensiunile din jurul selecției ca [[Q]] și introduce o lungime pentru una dintre ele, ceea ce mută corpul de la capătul ei ca un clic pe numărul ei |
-| `layerling_measure_angle` | măsoară un unghi ca raportorul: la colțul a trei puncte sau între două fețe plate, și îl arată în vizualizare |
+| `layerling_measure_angle` | măsoară un unghi ca raportorul: la colțul a trei puncte, între două fețe plate sau al unei linii față de axe, și îl arată în vizualizare |
 | `layerling_saved_view` | salvează vizualizarea curentă sub tasta 7, 8, 9 sau 0 și revine la ea, ca Shift+tastă și tasta (doar vizualizarea); setează și vizualizarea de start a proiectelor noi; cu frame, apropie sau depărtează vizualizarea până când obiectele date, sau toate cele vizibile, o umplu, ca F |
 | `layerling_build_plates` | listează, adaugă, denumește, ordonează și elimină platformele de printare, mută obiecte pe o platformă și le aranjează pe platforme, ca bara de platforme |
 | `layerling_clear_history` | șterge definitiv toți pașii de anulare, ca butonul „Delete history” din vederea Istoric; are nevoie de `confirm: true` |

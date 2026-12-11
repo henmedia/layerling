@@ -56,6 +56,7 @@ Fă clic pe {{ui:camera.protractor}} în bara de vizualizare ca să măsori un u
 
 - {{ui:camera.protractorPoints}}: fă clic mai întâi pe vârful unghiului, apoi pe câte un punct de pe fiecare latură. Cât timp plasezi ultimul punct, unghiul se arată deja; după al treilea clic rămâne, cu un arc între laturi. Este unghiul de la vârf, de la 0° la 180°. Văzut direct de sus, din față sau dintr-o parte, măsoară unghiul așa cum se arată acolo: un colț de sus și colțul de jos chiar sub el sunt același loc. Într-o vedere înclinată este unghiul din spațiu.
 - {{ui:camera.protractorFaces}}: fă clic pe două fețe plane. O scurtă linie albastră pe fiecare arată încotro este orientată, iar eticheta dă ambele unghiuri pe care le fac fețele, cel mai mic primul: o teșitură de 45° față de partea de sus arată 45° · 135°, două laturi ale unei cutii doar 90°. O față curbată nu are o direcție unică, așa că raportorul cere una plană.
+- {{ui:camera.protractorAxes}}: fă clic pe începutul și sfârșitul unei linii, de exemplu de-a lungul unei muchii. Eticheta dă unghiurile ei față de X, Y și Z, de la primul punct spre al doilea: o linie care urcă la 30° spre dreapta arată X 30° · Y 90° · Z 60°. Peste 90° linia indică spre minus, așa că o linie care coboară vertical arată Z 180°.
 
 Următorul clic după un unghi terminat începe unul nou, iar {{ui:camera.protractorClear}} îl elimină. Unghiul urmează corpurile când ele se mută sau se rotesc. Nimic din el nu se salvează și nu intră în istoric: dispare când lași raportorul jos.
 
@@ -64,7 +65,7 @@ Următorul clic după un unghi terminat începe unul nou, iar {{ui:camera.protra
 În setări, sub {{ui:workspace.appearance}}, există două comutatoare pentru dimensiuni în direct:
 
 - {{ui:workspace.showMoveDimensions}} arată cu cât te muți în timp ce tragi. Asta include ridicarea cu săgeata albastră de deasupra unui corp; drumul în sus sau în jos apare la colțul din față. Tastele săgeți își arată și ele drumul: apăsările se adună până selectezi altceva sau tragi, iar [[Ctrl]]+[[↑]] și [[Ctrl]]+[[↓]] arată drumul în sus sau în jos. După ce dai drumul, fă clic pe un astfel de număr și scrie distanța exactă; un minus merge în jos.
-- {{ui:workspace.showOriginDimensions}} arată distanțele selecției față de originea platformei, și cu mai multe corpuri selectate.
+- {{ui:workspace.showOriginDimensions}} arată distanțele selecției față de originea platformei, și cu mai multe corpuri selectate. O selecție care nu stă pe platformă sau pe planul de lucru arată în plus înălțimea ei deasupra acestuia, de unde se întâlnesc cele două distanțe. Sub el numărul este negativ: cât de adânc se află partea ei de sus, sau cea de jos când trece prin el.
 
 Cu {{ui:workspace.dimensionsAlwaysVisible}}, dimensiunile rămân vizibile permanent. Un corp care nu stă pe planul de lucru își arată și înălțimea deasupra lui; fă clic pe număr ca să scrii una nouă.
 Lângă fiecare cotă a unui corp selectat se află un mic ac. Faceți clic pe el și cota rămâne pe ecran chiar și când corpul nu este selectat, urmează corpul când îl modificați și se salvează odată cu proiectul. Un clic pe numărul unei cote fixate selectează corpul ei, un clic pe acul portocaliu eliberează cota. [[Q]] ascunde și cotele fixate.

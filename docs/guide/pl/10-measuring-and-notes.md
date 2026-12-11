@@ -56,6 +56,7 @@ Kliknij {{ui:camera.protractor}} na pasku widoku, aby zmierzyć kąt. Obok otwor
 
 - {{ui:camera.protractorPoints}}: najpierw kliknij wierzchołek kąta, potem punkt na każdym ramieniu. Podczas stawiania ostatniego punktu kąt już widać; po trzecim kliknięciu zostaje, z łukiem między ramionami. To kąt w wierzchołku, od 0° do 180°. Patrząc prosto z góry, z przodu lub z boku, mierzy kąt tak, jak go tam widać: górny narożnik i dolny tuż pod nim to ten sam punkt. W widoku pochylonym jest to kąt w przestrzeni.
 - {{ui:camera.protractorFaces}}: kliknij dwie płaskie ściany. Krótka niebieska kreska na każdej pokazuje, w którą stronę jest zwrócona, a etykieta podaje oba kąty, jakie tworzą ściany, najpierw mniejszy: fazka 45° względem góry daje 45° · 135°, dwa boki prostopadłościanu tylko 90°. Zakrzywiona ściana nie ma jednego kierunku, dlatego kątomierz prosi o płaską.
+- {{ui:camera.protractorAxes}}: kliknij początek i koniec linii, na przykład wzdłuż krawędzi. Etykieta podaje jej kąty względem X, Y i Z, od pierwszego punktu w stronę drugiego: linia wznosząca się pod kątem 30° w prawo daje X 30° · Y 90° · Z 60°. Powyżej 90° linia wskazuje w stronę minusa, więc linia opadająca pionowo w dół daje Z 180°.
 
 Następne kliknięcie po gotowym kącie zaczyna nowy, a {{ui:camera.protractorClear}} go usuwa. Kąt podąża za bryłami, gdy się je przesuwa lub obraca. Nic z niego nie jest zapisywane ani nie trafia do historii: znika, gdy odłożysz kątomierz.
 
@@ -64,7 +65,7 @@ Następne kliknięcie po gotowym kącie zaczyna nowy, a {{ui:camera.protractorCl
 W ustawieniach w sekcji {{ui:workspace.appearance}} są dwa przełączniki wymiarów na żywo:
 
 - {{ui:workspace.showMoveDimensions}} pokazuje podczas przeciągania, o ile przesuwasz. Dotyczy to też podnoszenia niebieską strzałką nad bryłą; droga pokazuje się przy jej przednim narożniku. Klawisze strzałek też pokazują swoją drogę: naciśnięcia sumują się, dopóki nie zaznaczysz czegoś innego albo nie zaczniesz przeciągać, a [[Ctrl]]+[[↑]] i [[Ctrl]]+[[↓]] pokazują drogę w górę albo w dół. Po puszczeniu kliknij taką liczbę i wpisz dokładną odległość; wartość ujemna idzie w dół.
-- {{ui:workspace.showOriginDimensions}} pokazuje odległości zaznaczenia od początku układu płyty, także przy kilku zaznaczonych bryłach.
+- {{ui:workspace.showOriginDimensions}} pokazuje odległości zaznaczenia od początku układu płyty, także przy kilku zaznaczonych bryłach. Zaznaczenie, które nie stoi na płycie ani na płaszczyźnie roboczej, pokazuje też swoją wysokość nad nią, w miejscu, gdzie spotykają się obie odległości. Poniżej liczba jest ujemna: jak głęboko leży jego wierzch albo spód, gdy przechodzi na wylot.
 
 Z {{ui:workspace.dimensionsAlwaysVisible}} wymiary są widoczne cały czas. Bryła, która nie stoi na płaszczyźnie roboczej, pokazuje też swoją wysokość nad nią; kliknij liczbę, by wpisać nową.
 Obok każdego wymiaru zaznaczonej bryły jest mała pinezka. Kliknij ją, a wymiar pozostanie na ekranie także wtedy, gdy bryła nie jest zaznaczona, będzie podążał za bryłą przy każdej zmianie i zapisze się razem z projektem. Kliknięcie liczby przypiętego wymiaru zaznacza jego bryłę, a kliknięcie pomarańczowej pinezki odpina wymiar. [[Q]] ukrywa także przypięte wymiary.

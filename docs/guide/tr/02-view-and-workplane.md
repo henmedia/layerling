@@ -65,7 +65,7 @@ Sol kenarda dar bir çubuk vardır. En üstten itibaren her düğmeye bir bakı�
 | {{icon:slice}} | {{ui:camera.sectionView}} | İçini görmek için görünümü kesit olarak açar |  |
 | {{icon:ruler-dimension-line}} | {{ui:camera.tapeTools}} | Noktalar ve kenarlar arasını ölçer |  |
 | {{icon:FramingSquareIcon}} | {{ui:camera.cornerRulerTool}} | Bir köşeye ölçekli bir gönye yerleştirir |  |
-| {{icon:ProtractorIcon}} | {{ui:camera.protractor}} | Noktalar veya yüzeyler arasındaki açıyı ölçer |  |
+| {{icon:ProtractorIcon}} | {{ui:camera.protractor}} | Noktalar veya yüzeyler arasındaki açıyı ya da bir çizginin eksenlere göre açısını ölçer |  |
 | {{icon:ToolbarNoteIcon}} | {{ui:editor.tool.note}} | Tasarım üzerine bir not yerleştirir | [[N]] |
 | {{icon:eye}} | {{ui:visibility.notes}} | Notları ve referans noktalarını gösterir veya gizler | [[Shift]]+[[N]] |
 

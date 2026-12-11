@@ -56,6 +56,7 @@ Kot izmeriš z gumbom {{ui:camera.protractor}} v vrstici pogleda. Ob njem se odp
 
 - {{ui:camera.protractorPoints}}: najprej klikni oglišče kota, nato točko na vsakem kraku. Že med postavljanjem zadnje točke se kot prikaže; po tretjem kliku ostane, z lokom med krakoma. To je kot v oglišču, od 0° do 180°. Pri pogledu naravnost od zgoraj, spredaj ali s strani meri kot tako, kot je tam viden: zgornji vogal in spodnji vogal tik pod njim sta ista točka. V nagnjenem pogledu je to kot v prostoru.
 - {{ui:camera.protractorFaces}}: klikni dve ravni ploskvi. Kratka modra črta na vsaki pokaže, kam je obrnjena, oznaka pa navede oba kota, ki ju ploskvi oklepata, najprej manjšega: 45° posnetje proti zgornji ploskvi da 45° · 135°, dve stranici kvadra le 90°. Ukrivljena ploskev nima ene same smeri, zato kotomer zahteva ravno.
+- {{ui:camera.protractorAxes}}: klikni začetek in konec črte, na primer vzdolž roba. Oznaka navede njene kote glede na X, Y in Z, od prve točke proti drugi: črta, ki se pod 30° dviga v desno, da X 30° · Y 90° · Z 60°. Nad 90° črta kaže proti minusu, zato črta, ki se spušča navpično navzdol, da Z 180°.
 
 Naslednji klik po končanem kotu začne novega, {{ui:camera.protractorClear}} pa ga odstrani. Kot sledi telesom, ko jih premakneš ali zavrtiš. Nič od tega se ne shrani in ne gre v zgodovino: ko kotomer odložiš, ga ni več.
 
@@ -64,7 +65,7 @@ Naslednji klik po končanem kotu začne novega, {{ui:camera.protractorClear}} pa
 V nastavitvah pod {{ui:workspace.appearance}} sta dve stikali za tekoče mere:
 
 - {{ui:workspace.showMoveDimensions}} pri premikanju pokaže, za koliko se premikaš. To velja tudi pri dvigovanju z modro puščico nad telesom; pot se pokaže ob njegovem sprednjem vogalu. Svojo pot pokažejo tudi smerne tipke: pritiski se seštevajo, dokler ne izbereš česa drugega ali ne vlečeš, [[Ctrl]]+[[↑]] in [[Ctrl]]+[[↓]] pa pokažeta pot navzgor ali navzdol. Ko spustiš, klikni takšno število in vpiši natančno razdaljo; minus gre navzdol.
-- {{ui:workspace.showOriginDimensions}} pokaže razdalje izbora do ničle plošče, tudi pri več označenih telesih.
+- {{ui:workspace.showOriginDimensions}} pokaže razdalje izbora do ničle plošče, tudi pri več označenih telesih. Izbor, ki ne stoji na plošči ali delovni ravnini, pokaže še svojo višino nad njo, tam, kjer se razdalji srečata. Pod njo je število negativno: kako globoko leži njegova zgornja stran ali spodnja, kadar sega skozi.
 
 Z {{ui:workspace.dimensionsAlwaysVisible}} mere ostanejo trajno vidne. Če telo ne stoji na delovni ravnini, je prikazana tudi njegova višina nad njo; klikni številko, da vneseš novo.
 Ob vsaki meri izbranega telesa je majhen žebljiček. Kliknite nanj in mera ostane na zaslonu, tudi ko telo ni izbrano, sledi telesu, ko ga spremenite, in se shrani z osnutkom. Klik na število pripete mere izbere njeno telo, klik na oranžni žebljiček pa mero spet odpne. [[Q]] skrije tudi pripete mere.

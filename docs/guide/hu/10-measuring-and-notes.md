@@ -56,6 +56,7 @@ Szöget a nézetsáv {{ui:camera.protractor}} gombjával mérsz. Mellette gombso
 
 - {{ui:camera.protractorPoints}}: először a szög csúcsára kattints, aztán mindkét szárán egy-egy pontra. Az utolsó pont elhelyezése közben a szög már látszik; a harmadik kattintás után megmarad, a szárak közti ívvel. Ez a csúcsnál lévő szög, 0° és 180° között. Egyenesen felülről, elölről vagy oldalról nézve úgy méri a szöget, ahogy ott látszik: egy felső sarok és a közvetlenül alatta lévő alsó sarok ugyanaz a pont. Ferde nézetben a térbeli szöget méri.
 - {{ui:camera.protractorFaces}}: kattints két sík lapra. Mindegyiken egy rövid kék vonal mutatja, merre néz, a felirat pedig mindkét szöget megadja, amelyet a lapok bezárnak, a kisebbet elöl: egy 45°-os letörés a felső laphoz képest 45° · 135°, egy hasáb két oldala csak 90°. Egy ívelt lapnak nincs egyetlen iránya, ezért a szögmérő sík lapot kér.
+- {{ui:camera.protractorAxes}}: kattints egy vonal elejére és végére, például egy él mentén. A felirat megadja a szögeit X-hez, Y-hoz és Z-hez képest, az első ponttól a második felé: egy 30°-ban jobbra emelkedő vonal X 30° · Y 90° · Z 60°. 90° fölött a vonal a mínusz irányába mutat, így egy függőlegesen lefelé tartó vonal Z 180°.
 
 Egy kész szög utáni következő kattintás újat kezd, a {{ui:camera.protractorClear}} pedig eltávolítja. A szög követi a testeket, ha elmozdulnak vagy elfordulnak. Semmi sem mentődik belőle, és az előzményekbe sem kerül: eltűnik, amikor elteszed a szögmérőt.
 
@@ -64,7 +65,7 @@ Egy kész szög utáni következő kattintás újat kezd, a {{ui:camera.protract
 A beállításokban a {{ui:workspace.appearance}} alatt két kapcsoló van az élő méretekhez:
 
 - A {{ui:workspace.showMoveDimensions}} húzás közben mutatja, mennyit mozdulsz. Ez a test feletti kék nyíllal való emelésre is érvényes; az utat az elülső sarkánál mutatja. Elengedés után kattints egy ilyen számra, és írd be a pontos távolságot; a negatív érték lefelé visz.
-- Az {{ui:workspace.showOriginDimensions}} a kijelölés távolságait mutatja a tárgyasztal origójától, több kijelölt testnél is.
+- Az {{ui:workspace.showOriginDimensions}} a kijelölés távolságait mutatja a tárgyasztal origójától, több kijelölt testnél is. Ha a kijelölés nem a tárgyasztalon vagy a munkasíkon áll, a fölötte lévő magasságát is mutatja, ott, ahol a két távolság találkozik. Alatta a szám negatív: azt mutatja, milyen mélyen van a teteje, vagy az alja, ha átnyúlik rajta.
 
 A {{ui:workspace.dimensionsAlwaysVisible}} beállítással a méretek állandóan láthatók maradnak. Ha egy test nem a munkasíkon áll, a fölötte lévő magassága is látszik; a számra kattintva újat írhatsz be.
 A kijelölt test minden mérete mellett egy kis gombostű van. Kattintson rá, és a méret a képernyőn marad akkor is, ha a test nincs kijelölve, követi a testet, ha módosítja, és a tervvel együtt mentődik. A kitűzött méret számára kattintva kijelöli a testét, a narancssárga gombostűre kattintva pedig elengedi a méretet. A [[Q]] a kitűzött méreteket is elrejti.

@@ -56,6 +56,7 @@ Klikk på {{ui:camera.protractor}} i visningslinjen for å måle en vinkel. En r
 
 - {{ui:camera.protractorPoints}}: klikk først på hjørnet i vinkelen, deretter på ett punkt på hvert ben. Mens du plasserer det siste punktet, vises vinkelen allerede; etter det tredje klikket blir den stående, med en bue mellom bena. Det er vinkelen i hjørnet, fra 0° til 180°. Sett rett ovenfra, forfra eller fra en side måler den vinkelen slik den ser ut der: et topphjørne og bunnhjørnet rett under det blir samme punkt. I en skrå visning er det vinkelen i rommet.
 - {{ui:camera.protractorFaces}}: klikk på to plane flater. En kort blå strek på hver av dem viser hvilken retning den peker, og etiketten oppgir begge vinklene som flatene danner, den minste først: en 45° fas mot toppen gir 45° · 135°, to sider av en boks bare 90°. En buet flate har ingen entydig retning, så vinkelmåleren ber om en plan flate.
+- {{ui:camera.protractorAxes}}: klikk på starten og slutten av en linje, for eksempel langs en kant. Etiketten oppgir vinklene dens mot X, Y og Z, fra det første punktet mot det andre: en linje som stiger 30° mot høyre, gir X 30° · Y 90° · Z 60°. Over 90° peker linjen mot minus, så en linje som faller loddrett ned, gir Z 180°.
 
 Neste klikk etter en ferdig vinkel starter en ny, og {{ui:camera.protractorClear}} fjerner den. Vinkelen følger legemene når de flyttes eller dreies. Ingenting av dette lagres eller havner i historikken: alt er borte når du legger bort vinkelmåleren.
 
@@ -64,7 +65,7 @@ Neste klikk etter en ferdig vinkel starter en ny, og {{ui:camera.protractorClear
 I innstillingene under {{ui:workspace.appearance}} finnes det to brytere for løpende mål:
 
 - {{ui:workspace.showMoveDimensions}} viser hvor langt du flytter mens du drar. Det gjelder også når du løfter med den blå pilen over et legeme; avstanden opp eller ned vises ved det fremre hjørnet. Piltastene viser også hvor langt de flytter: trykkene legges sammen til du velger noe annet eller drar, og [[Ctrl]]+[[↑]] og [[Ctrl]]+[[↓]] viser bevegelsen opp eller ned. Når du slipper, kan du klikke på et slikt tall og skrive inn den nøyaktige avstanden; et minustegn går nedover.
-- {{ui:workspace.showOriginDimensions}} viser avstandene fra utvalget til origo på platen, også når flere legemer er valgt.
+- {{ui:workspace.showOriginDimensions}} viser avstandene fra utvalget til origo på platen, også når flere legemer er valgt. Et utvalg som ikke står på platen eller arbeidsplanet, viser også høyden sin over den, der de to avstandene møtes. Under den er tallet negativt: hvor dypt oversiden ligger, eller undersiden når utvalget går gjennom.
 
 Med {{ui:workspace.dimensionsAlwaysVisible}} forblir målene synlige hele tiden. Et legeme som ikke står på arbeidsplanet, viser også høyden sin over det; klikk på tallet for å skrive inn en ny høyde.
 Ved siden av hvert mål på et valgt legeme sitter en liten nål. Klikk på den, så blir målet stående, også når legemet ikke er valgt, følger legemet når du endrer det, og lagres med utkastet. Et klikk på tallet i et festet mål velger legemet, et klikk på den oransje nålen løsner målet igjen. [[Q]] skjuler også festede mål.

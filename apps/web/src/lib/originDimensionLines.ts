@@ -5,7 +5,8 @@ import {
   type MoveDimensionScreenPoint,
 } from "@/lib/moveDimensionLines";
 
-export type OriginDimensionAxis = "x" | "z";
+/** "lift" is the height over the plate (Discussion #2623), read as Z. */
+export type OriginDimensionAxis = "x" | "z" | "lift";
 
 export type OriginDimensionLine = {
   axis: OriginDimensionAxis;
@@ -52,6 +53,10 @@ type CreateOriginDimensionOverlayOptions = {
   zEndpointWorld: OriginDimensionWorldPoint | null;
   distanceX: number | null;
   distanceZ: number | null;
+  /** The height of the bottom over the plate, below it negative, from its foot on the plate to its end; null on the plate. */
+  heightFootWorld?: OriginDimensionWorldPoint | null;
+  heightEndWorld?: OriginDimensionWorldPoint | null;
+  distanceHeight?: number | null;
   accuracy: number;
   width: number;
   height: number;
@@ -65,6 +70,9 @@ export function createOriginDimensionOverlay({
   zEndpointWorld,
   distanceX,
   distanceZ,
+  heightFootWorld,
+  heightEndWorld,
+  distanceHeight,
   accuracy,
   width,
   height,
@@ -107,6 +115,25 @@ export function createOriginDimensionOverlay({
       y1: start.y,
       x2: zEndpoint.x,
       y2: zEndpoint.y,
+      labelX: label.x,
+      labelY: label.y,
+    });
+  }
+
+  if (heightFootWorld && heightEndWorld && distanceHeight !== null && distanceHeight !== undefined) {
+    const foot = safeScreenPoint(project(heightFootWorld));
+    const end = safeScreenPoint(project(heightEndWorld));
+    // Beside the line, on the side away from the zero point, so it clears the X and Y values.
+    const label = dimensionLabelPosition(foot, end, origin, true, width, height);
+    const start = dimensionLineStart(foot, end);
+    lines.push({
+      axis: "lift",
+      value: distanceHeight,
+      label: formatMoveDimension(distanceHeight, accuracy),
+      x1: start.x,
+      y1: start.y,
+      x2: end.x,
+      y2: end.y,
       labelX: label.x,
       labelY: label.y,
     });

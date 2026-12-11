@@ -65,7 +65,7 @@ Vasemmassa reunassa on kapea palkki. Kaikki painikkeet ylhäältä alkaen yhdell
 | {{icon:slice}} | {{ui:camera.sectionView}} | Leikkaa näkymän auki sisälle katsomista varten |  |
 | {{icon:ruler-dimension-line}} | {{ui:camera.tapeTools}} | Mittaa pisteiden ja särmien välejä |  |
 | {{icon:FramingSquareIcon}} | {{ui:camera.cornerRulerTool}} | Asettaa asteikolla varustetun suorakulman kulmaan |  |
-| {{icon:ProtractorIcon}} | {{ui:camera.protractor}} | Mittaa kulman pisteiden tai pintojen välillä |  |
+| {{icon:ProtractorIcon}} | {{ui:camera.protractor}} | Mittaa kulman pisteiden tai pintojen välillä, tai viivan kulman akseleita vasten |  |
 | {{icon:ToolbarNoteIcon}} | {{ui:editor.tool.note}} | Lisää muistiinpanon suunnitelmaan | [[N]] |
 | {{icon:eye}} | {{ui:visibility.notes}} | Näyttää tai piilottaa muistiinpanot ja vertailupisteet | [[Shift]]+[[N]] |
 

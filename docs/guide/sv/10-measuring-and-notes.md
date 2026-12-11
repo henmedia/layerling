@@ -56,6 +56,7 @@ Klicka på {{ui:camera.protractor}} i vyfältet för att mäta en vinkel. En rad
 
 - {{ui:camera.protractorPoints}}: klicka först på vinkelns hörn, sedan en punkt på vardera skänkeln. Redan medan du sätter ut den sista punkten visas vinkeln; efter tredje klicket stannar den kvar med en cirkelbåge mellan benen. Den visar vinkeln i hörnet från 0° till 180°. Sedd rakt ovanifrån, rakt framifrån eller rakt från sidan mäter den vinkeln så som den ser ut i den vyn: ett övre hörn och det nedre hörnet rakt under ligger på samma punkt. I en lutad vy mäts vinkeln i 3D-rymden.
 - {{ui:camera.protractorFaces}}: klicka på två plana ytor. En kort blå linje på vardera visar åt vilket håll ytan vetter, och etiketten ger båda vinklarna mellan ytorna med den minsta först: en 45° fas mot ovansidan ger 45° · 135°, två sidor av en kub bara 90°. En krökt yta saknar entydig riktning, så gradskivan ber om en plan yta.
+- {{ui:camera.protractorAxes}}: klicka på början och slutet av en linje, till exempel längs en kant. Etiketten ger dess vinklar mot X, Y och Z, från den första punkten mot den andra: en linje som stiger 30° åt höger ger X 30° · Y 90° · Z 60°. Över 90° pekar linjen mot minus, så en linje som går rakt nedåt ger Z 180°.
 
 Nästa klick efter en färdig vinkel startar en ny, och {{ui:camera.protractorClear}} tar bort den. Vinkeln följer med kropparna när de flyttas eller vrids. Inget av detta sparas eller hamnar i historiken: mätningen försvinner när du lägger undan gradskivan.
 
@@ -64,7 +65,7 @@ Nästa klick efter en färdig vinkel startar en ny, och {{ui:camera.protractorCl
 Under {{ui:workspace.appearance}} i inställningarna finns två reglage för direkta mått:
 
 - {{ui:workspace.showMoveDimensions}} visar hur långt du flyttar medan du drar. Det gäller även lyft med den blå pilen ovanför en kropp; vägen upp eller ned visas vid främre hörnet. Piltangenterna visar sin flyttsträcka också: tryckningarna läggs ihop tills du markerar något annat eller drar, och [[Ctrl]]+[[↑]] och [[Ctrl]]+[[↓]] visar höjdförflyttningen. När du har släppt kan du klicka på en sådan siffra och skriva in det exakta avståndet; minustecken går nedåt.
-- {{ui:workspace.showOriginDimensions}} visar markeringens avstånd till plattans origo, även när flera kroppar är markerade.
+- {{ui:workspace.showOriginDimensions}} visar markeringens avstånd till plattans origo, även när flera kroppar är markerade. En markering som inte står på plattan eller arbetsplanet visar också sin höjd ovanför det, där de två avstånden möts. Under det är talet negativt: hur djupt dess ovansida ligger, eller dess undersida när den når igenom.
 
 Med {{ui:workspace.dimensionsAlwaysVisible}} förblir måtten synliga hela tiden. En kropp som inte står på arbetsytan visar också sin höjd ovanför den; klicka på siffran för att skriva in ett nytt mått.
 Bredvid varje mått på en markerad kropp sitter en liten nål. Klicka på den, så blir måttet kvar, även när kroppen inte är markerad, följer kroppen när du ändrar den och sparas med utkastet. Ett klick på siffran i ett fäst mått markerar kroppen, ett klick på den orangea nålen lossar måttet. [[Q]] döljer även fästa mått.
