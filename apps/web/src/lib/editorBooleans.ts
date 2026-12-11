@@ -3291,6 +3291,7 @@ const MERGED_GROUP_KEY_SKIP = new Set([
   "surfaceTexture",
   "surfaceTextureLayers",
   "surfaceTextureMask",
+  "keepShapeZone",
   "surfaceFillOf",
 ]);
 

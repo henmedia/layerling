@@ -237,6 +237,8 @@ Met meerdere onderdelen kies je hoe ze groeien:
 - **{{ui:scalePercent.mode.together}}:** De onderdelen groeien rond hun gezamenlijke midden, en de tussenruimtes groeien mee. Het geheel wordt groter alsof het één onderdeel is.
 - **{{ui:scalePercent.mode.each}}:** Elk onderdeel groeit waar het staat, en de tussenruimtes blijven gelijk.
 
+Om één plek van een onderdeel precies te houden zoals hij is - een schroefgat, een schroefdraad, de opening voor een stekker, een tekst - zet je er een blok, cilinder of bol overheen en vink je {{ui:inspector.keepShapeZone}} aan in de eigenschappen. Hij wordt doorzichtig. Bij het schalen houdt wat in de zone ligt zijn maat en wordt het alleen verschoven; de rest van het onderdeel neemt de hele verandering op. In elke richting houdt de plak van het onderdeel die de zone inneemt zijn lengte, zodat rechte wanden recht blijven. Steekt de zone in een richting aan beide kanten uit het onderdeel, zoals door een plaat, dan volgt hij het onderdeel in die richting: een doorlopend gat houdt zijn breedte en gaat door de dikkere plaat. Het venster noemt de zones die meedoen, het onderdeel wordt een mesh en de zones schuiven mee. Een zone telt ook als hij verborgen is; het is een hulpmiddel, dus verberg of verwijder hem vóór het printen.
+
 Pas {{ui:scalePercent.apply}} verandert het ontwerp, en één stap terug maakt het ongedaan. Met een vergrendeld onderdeel in de selectie gaat het niet open.
 
 Wil je maar één maat veranderen, de breedte of de lengte, en het midden laten waar het is, klik dan op het getal naast de vorm, typ bijvoorbeeld "20/2" en sluit af met [[Alt]]+[[Enter]]. Met alleen [[Enter]] groeit of krimpt de vorm vanaf de tegenoverliggende rand. Meer daarover onder "Werken met de grepen" in [Vormen](chapter:vormen).

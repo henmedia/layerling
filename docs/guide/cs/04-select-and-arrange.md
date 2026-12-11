@@ -237,6 +237,8 @@ Pro více dílů zvolte:
 - **{{ui:scalePercent.mode.together}}:** růst kolem společného středu včetně mezer, jako jeden celek.
 - **{{ui:scalePercent.mode.each}}:** každý díl roste na svém místě a rozestupy mezi středy zůstávají stejné.
 
+Chcete-li jedno místo dílu zachovat přesně takové, jaké je - otvor pro šroub, závit, otvor pro konektor, nápis -, položte přes něj kvádr, válec nebo kouli a ve vlastnostech zaškrtněte {{ui:inspector.keepShapeZone}}. Těleso zprůhlední. Při změně velikosti si to, co leží v zóně, zachová velikost a jen se posune; celou změnu převezme zbytek dílu. V každém směru si plátek dílu, který zóna zabírá, zachová délku, takže rovné stěny zůstanou rovné. Zóna, která v některém směru přesahuje díl na obou stranách, jako skrz desku, v tom směru díl sleduje: průchozí otvor si zachová šířku a projde silnější deskou. Okno uvede zapojené zóny, díl se změní na síť a zóny se posunou s ním. Zóna se počítá i skrytá; je to pomocné těleso, před tiskem ji skryjte nebo smažte.
+
 Změnu provede až {{ui:scalePercent.apply}} a jediný krok Zpět ji vrátí. Se zamčeným dílem ve výběru nástroj nelze otevřít.
 
 Chcete-li změnit jen jeden rozměr, šířku nebo délku, a ponechat střed na místě, klikněte na číslo vedle tělesa, zadejte třeba „20/2“ a potvrďte [[Alt]]+[[Enter]]. Se samotným [[Enter]] se těleso zvětší nebo zmenší od protějšího okraje. Více v části „Ovládání úchyty“ v kapitole [Tvary](chapter:shapes).

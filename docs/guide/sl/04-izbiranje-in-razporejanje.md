@@ -241,6 +241,8 @@ Pri več delih izbereš, kako rastejo:
 - **{{ui:scalePercent.mode.together}}:** Deli rastejo okoli skupne sredine, razdalje rastejo z njimi. Celota postane večja, kot da bi bila en del.
 - **{{ui:scalePercent.mode.each}}:** Vsak del raste na svojem mestu, razdalje vmes ostanejo enake.
 
+Če želite eno mesto dela ohraniti natanko takšno, kot je - luknjo za vijak, navoj, odprtino za vtič, napis -, postavite čeznjo kvader, valj ali kroglo in v njenih lastnostih označite {{ui:inspector.keepShapeZone}}. Postane prosojna. Pri spreminjanju velikosti ohrani tisto, kar leži v območju, svojo velikost in se le premakne; celotno spremembo prevzame preostanek dela. V vsaki smeri rezina dela, ki jo zavzema območje, ohrani dolžino, zato ravne stene ostanejo ravne. Območje, ki v neki smeri sega iz dela na obeh straneh, kot skozi ploščo, v tej smeri sledi delu: luknja skozi ohrani širino in gre skozi debelejšo ploščo. Okno navede sodelujoča območja, del postane mreža in območja se premaknejo z njim. Območje šteje tudi skrito; je pomožno telo, zato ga pred tiskanjem skrijte ali izbrišite.
+
 Ko se okno odpre, je v polju za odstotke kazalec, zato je s tipkovnico to [[Ctrl]]+[[K]], odstotek, [[Enter]]; [[Esc]] zapre okno. Šele {{ui:scalePercent.apply}} (ali [[Enter]] v polju) spremeni načrt, korak nazaj pa ga spet razveljavi. Če je v izboru zaklenjen del, se ne odpre.
 
 Če želiš spremeniti samo eno mero, širino ali dolžino, sredino pa pustiti, kjer je, klikni številko ob obliki, vpiši na primer »20/2« in zaključi z [[Alt]]+[[Enter]]. Samo z [[Enter]] oblika raste ali se krči od nasprotnega roba. Več o tem pod »Delo z ročicami« v poglavju [Oblike](chapter:oblike).

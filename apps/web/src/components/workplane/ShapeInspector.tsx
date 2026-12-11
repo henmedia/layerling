@@ -205,6 +205,7 @@ import { normalizeSurfaceTexture, SURFACE_TEXTURE_AXES, SURFACE_TEXTURE_CAP_EDGE
 import { SURFACE_TEXTURE_OWN_IMAGE_SIZE, surfaceTextureOwnImage } from "@/lib/surfaceTextureImages";
 import { ownImageOutline, SURFACE_IMAGE_OUTLINE_RASTER } from "@/lib/surfaceImageOutline";
 import { BARK_STARTS, WOOD_RINGS } from "@/lib/surfaceTextureWood";
+import { offersKeepShapeZone } from "@/lib/keepShapeZone";
 import { offersSurfaceTextureMask, SURFACE_TEXTURE_LABELS, surfacePatternColor, surfacePatternLabel, surfacePatternPartOf, surfacePatternPartWay, surfaceTextureEntry, surfaceTextureLayerPlaced } from "@/lib/surfaceTextureShape";
 import { LIMITS as VASE_LIMITS, MATERIALS as VASE_MATERIALS, floorLayout, isPicturePattern as isVasePicturePattern, isReliefPattern as isVaseReliefPattern, lidSafeZoneTo, type VaseChoiceKey, type VaseNumberKey } from "@/lib/vase/vase-geometry.mjs";
 import { isComputedPattern } from "@/lib/vase/vase-computed-patterns.mjs";
@@ -8735,6 +8736,30 @@ export function ShapeInspector({
           maskMode={offersSurfaceTextureMask(shape) ? shape.surfaceTextureMask ?? "none" : undefined}
           onMaskChange={(value) => onUpdate(value === "none" ? { surfaceTextureMask: undefined } : { surfaceTextureMask: value, transparent: true })}
         />
+      ) : null}
+
+      {offersKeepShapeZone(shape) ? (
+        <div className="property-card keep-shape-zone-card" data-help-section-all="scaleByPercent">
+          <div className="property-list">
+            <label className="check-property">
+              <input
+                type="checkbox"
+                checked={Boolean(shape.keepShapeZone)}
+                disabled={frozen}
+                data-testid="keep-shape-zone"
+                // A zone turns see-through, as a texture mask does, so the part it keeps shows through it.
+                onChange={(event) => onUpdate(event.currentTarget.checked ? { keepShapeZone: true, transparent: true } : { keepShapeZone: undefined })}
+              />
+              <span>{t("inspector.keepShapeZone")}</span>
+            </label>
+            {shape.keepShapeZone ? (
+              <p className="cylinder-wrap-hint">
+                {t("inspector.keepShapeZoneHint")}
+                <GuideHelpLink section="scaleByPercent" className="inspector-help-link" />
+              </p>
+            ) : null}
+          </div>
+        </div>
       ) : null}
 
       {isThread ? (

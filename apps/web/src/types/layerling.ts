@@ -2187,6 +2187,12 @@ export type WorkplaneShape = {
    * texture, also while this one is hidden.
    */
   surfaceTextureMask?: import("@/lib/surfaceTexture").SurfaceTextureMaskMode;
+  /**
+   * A helper for scaling another body (keepShapeZone.ts): where this simple body reaches into it, that body keeps its
+   * size when it is scaled by percent, and only the rest grows or shrinks. It counts also while this one is hidden,
+   * as a texture mask does.
+   */
+  keepShapeZone?: boolean;
   /** The gold filling the cracks of this textured body (see surfaceTextureShape.ts): it goes when the texture is made anew or taken off. */
   surfaceFillOf?: string;
   /**

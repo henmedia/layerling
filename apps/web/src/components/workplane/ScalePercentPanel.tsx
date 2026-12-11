@@ -56,6 +56,7 @@ function formatRatio(ratio: number) {
 export function ScalePercentPanel({
   targetName,
   count,
+  zones = 0,
   selectionSize,
   settings,
   workspace,
@@ -66,6 +67,8 @@ export function ScalePercentPanel({
 }: {
   targetName: string;
   count: number;
+  /** How many keep-shape zones reach into the selection (keepShapeZone.ts): their part keeps its size. */
+  zones?: number;
   /** The size of the box the selection takes up, in millimetres. */
   selectionSize: SelectionSize;
   settings: ScalePercentSettings;
@@ -157,6 +160,8 @@ export function ScalePercentPanel({
           </div>
         </div>
       ) : null}
+
+      {zones > 0 ? <p className="edge-modifier-note keep-shape-zone-note" data-testid="scale-percent-zones">{t("scalePercent.zones", { count: zones })}</p> : null}
 
       {error ? <p className="edge-modifier-error" role="alert">{error}</p> : null}
 

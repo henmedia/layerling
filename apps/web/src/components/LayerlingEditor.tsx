@@ -165,7 +165,8 @@ import { findingLine, findingRemedy } from "./workplane/findingText";
 import { printCheckOverhangs, type PrintCheckOverhangs } from "@/lib/printCheckOverhangs";
 import type { PrintCheckLine, PrintCheckSettings, PrintCheckToolState } from "./workplane/PrintCheckPanel";
 import { normalizePrintCheckOptions, printCheckFloating, printCheckSmallContacts, printCheckTopLevelId, printCheckWarnings, PRINT_CHECK_NOZZLE_LIMITS, readPrintCheckSettings, writePrintCheckSettings } from "@/lib/printCheck";
-import { scaleShapesByPercent, worldBoxOfShapes } from "@/lib/scaleByPercent";
+import { keepShapeZonesReaching, offersKeepShapeZone, scaleShapesByPercentKeepingZones } from "@/lib/keepShapeZone";
+import { worldBoxOfShapes } from "@/lib/scaleByPercent";
 import { MODEL_SCALE_RATIO_MAX, MODEL_SCALE_RATIO_MIN, modelScalePercent, type ModelScaleAxis } from "@/lib/modelScale";
 import { isSameSize, resizedCopy, SAME_SIZE, shapeSize, sizeFactorsBetween, type ShapeSize, type SizeFactors } from "@/lib/duplicateResize";
 import { canToggleGroupColors, colorForParts, groupShowsPartColors } from "@/lib/groupColors";
@@ -4982,6 +4983,8 @@ export function LayerlingEditor({
     const size = worldBoxOfShapes(selectedShapes).getSize(new THREE.Vector3());
     return { width: size.x, depth: size.z, height: size.y };
   }, [scalePercentOpen, selectedShapes]);
+  // The keep-shape zones that reach into the selection, for the window to say they take part (keepShapeZone.ts).
+  const scalePercentZones = useMemo(() => scalePercentOpen ? keepShapeZonesReaching(selectedShapes, shapes).length : 0, [scalePercentOpen, selectedShapes, shapes]);
   const selectedShape = selectedShapes.at(-1) ?? null;
   // Offset takes one body or several, each on its own (Discussion #2379); none may be locked, a bundle or not a solid.
   const canOffsetSelection = useMemo(() => selectedShapes.length >= 1 && selectedShapes.every((shape) => !bodyLocked(shape) && !isNonSolidShape(shape) && shape.groupOperation !== "bundle"), [selectedShapes]);
@@ -8574,23 +8577,27 @@ export function LayerlingEditor({
       const picked = shapesRef.current.filter((shape) => ids.includes(shape.id));
       return { ok: false as const, message: picked.some(bodyLocked) ? bodyLockRefusalMessage(picked) : t("status.selectShapeFirst") };
     }
-    const result = scaleShapesByPercent(targets, percent, mode, (shape) => shapeDimensionLimit(workspaceSettingsRef.current, shape.kind, 1000));
+    const result = scaleShapesByPercentKeepingZones(targets, percent, mode, (shape) => shapeDimensionLimit(workspaceSettingsRef.current, shape.kind, 1000), shapesRef.current);
     if (!result.ok) {
       const message = result.reason === "percent"
         ? t("scalePercent.errorPercent")
-        : t(result.reason === "tooSmall" ? "scalePercent.errorTooSmall" : "scalePercent.errorTooLarge", { name: result.name ?? "" });
+        : result.reason === "zoneTooLarge"
+          ? t("scalePercent.errorZoneTooLarge")
+          : t(result.reason === "tooSmall" ? "scalePercent.errorTooSmall" : result.reason === "zoneMesh" ? "scalePercent.errorZoneMesh" : "scalePercent.errorTooLarge", { name: result.name ?? "" });
       return { ok: false as const, message };
     }
     // Only parts of one size, each on its own: nothing to change, and no undo step for it.
     if (result.patches.length === 0) return { ok: true as const, count: 0, skipped: ids.length };
-    const byId = new Map(result.patches.map((entry) => [entry.id, entry.patch]));
+    const byId = new Map(result.patches.map((entry) => [entry.id, entry]));
     const next = shapesRef.current.map((shape) => {
-      const patch = byId.get(shape.id);
-      return patch ? canonicalizeShape({ ...shape, ...patch }) : shape;
+      const entry = byId.get(shape.id);
+      // A body scaled around keep-shape zones became a mesh and takes the old one's place as a whole.
+      return entry ? entry.replace ?? canonicalizeShape({ ...shape, ...entry.patch }) : shape;
     });
     const skipped = ids.length - targets.length;
-    commitShapes(next, selectedIdsRef.current, t(skipped > 0 ? "status.scaledByPercentSkipped" : "status.scaledByPercent", { percent: Math.round(percent * 100) / 100, count: targets.length, skipped }));
-    return { ok: true as const, count: targets.length, skipped };
+    const scaledNotice = t(skipped > 0 ? "status.scaledByPercentSkipped" : "status.scaledByPercent", { percent: Math.round(percent * 100) / 100, count: targets.length, skipped });
+    commitShapes(next, selectedIdsRef.current, result.zones > 0 ? `${scaledNotice}; ${t("status.scaledKeepingZones", { count: result.zones })}` : scaledNotice);
+    return { ok: true as const, count: targets.length, skipped, zones: result.zones };
   }, [commitShapes]);
 
   const toggleScalePercentTool = useCallback(() => {
@@ -16593,6 +16600,7 @@ export function LayerlingEditor({
       ...(original.formulas ? { formulas: original.formulas } : {}),
       ...(original.shapeLocked ? { shapeLocked: original.shapeLocked } : {}),
       ...(original.surfaceTextureMask ? { surfaceTextureMask: original.surfaceTextureMask } : {}),
+      ...(original.keepShapeZone ? { keepShapeZone: original.keepShapeZone } : {}),
       // Multicolor switched on or off stays so after Done; a group cut into one body lost it and turned one colour (#1323).
       ...(typeof original.multicolor === "boolean" ? { multicolor: original.multicolor } : {}),
       // A name tag, icon tag, QR code, SBC board or fan stays one, with its card (Discussion #1692).
@@ -19313,6 +19321,12 @@ export function LayerlingEditor({
         // The folder of the object list it lies in; an empty name takes it out (lib/listFolders).
         if (typeof params.folder === "string") patch.listFolder = normalizeListFolderName(params.folder) || undefined;
         if (typeof params.transparent === "boolean") patch.transparent = params.transparent || undefined;
+        // A keep-shape zone for scaling (keepShapeZone.ts), see-through as in the properties unless asked otherwise.
+        if (typeof params.keepShapeZone === "boolean") {
+          if (params.keepShapeZone && !offersKeepShapeZone({ ...target, ...patch } as WorkplaneShape)) throw new Error("Only a plain box, cylinder, ellipse, sphere, half sphere, cone or pyramid can be a keep-shape zone: not a group, a mesh or a textured body");
+          patch.keepShapeZone = params.keepShapeZone || undefined;
+          if (params.keepShapeZone && typeof params.transparent !== "boolean") patch.transparent = true;
+        }
         // A material look in the view (Discussion #1529); "standard" takes it away.
         if (params.finish !== undefined) {
           if (params.finish !== "standard" && !isShapeFinish(params.finish)) throw new Error(`finish must be standard, ${SHAPE_FINISHES.join(", ")}`);
@@ -19914,6 +19928,7 @@ export function LayerlingEditor({
           ...(ratio !== null ? { scale: ratio } : {}),
           mode,
           skippedLocked: result.skipped,
+          ...("zones" in result && result.zones ? { zones: result.zones } : {}),
           objects: currentShapes().filter((shape) => scaled.has(shape.id)).map(mcpShapeSummary),
         };
       }
@@ -27279,6 +27294,7 @@ export function LayerlingEditor({
         <ScalePercentPanel
           targetName={selectedShapes.length === 1 ? selectedShapes[0].name : t("array.targetMany", { count: selectedShapes.length })}
           count={selectedShapes.length}
+          zones={scalePercentZones}
           selectionSize={scalePercentSelectionSize}
           settings={scalePercentTool}
           workspace={workspaceSettings}
