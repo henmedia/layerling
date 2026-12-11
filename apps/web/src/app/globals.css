@@ -2217,9 +2217,10 @@ html[data-theme="dark"] .whats-new-earlier:hover {
   border-radius: 10px;
 }
 
+/* Drawn inside the picture: the card's body scrolls and would cut off a ring outside it. */
 .announcement-image-link:focus-visible {
-  outline: 2px solid #dd7906;
-  outline-offset: 3px;
+  outline: 3px solid #5d4731;
+  outline-offset: -3px;
 }
 
 .announcement-image {
