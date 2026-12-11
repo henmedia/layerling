@@ -34,3 +34,19 @@ describe("the length typed with the proportions kept leaves a turned body on its
     }
   });
 });
+
+describe("the held side survives the length with proportions kept (Antigravity round 2)", () => {
+  it("an upright body turned about the vertical is left to the held-side rule", async () => {
+    const { turnedLengthKeepingBottom } = await import("@/components/workplane/viewportResize");
+    const patch = { height: 40, width: 40 };
+    expect(turnedLengthKeepingBottom({ ...lying, rotationX: 0, rotation: 45 } as WorkplaneShape, patch, "top")).toBe(patch);
+  });
+  it("a lying body holds its top and moves its base when the top is the side to keep", async () => {
+    const { turnedLengthKeepingBottom } = await import("@/components/workplane/viewportResize");
+    const base = turnedLengthKeepingBottom(lying, { height: 40, width: 40, depth: 40, size: 40 }, "base");
+    const top = turnedLengthKeepingBottom(lying, { height: 40, width: 40, depth: 40, size: 40 }, "top");
+    expect(bottom({ ...lying, ...base } as WorkplaneShape)).toBeCloseTo(0, 6);
+    expect(bottom({ ...lying, ...top } as WorkplaneShape)).toBeCloseTo(0, 6);
+    expect(top.z).not.toBeCloseTo(base.z as number, 3);
+  });
+});

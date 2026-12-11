@@ -307,9 +307,12 @@ export function diameterKeepsAxis(shape: WorkplaneShape, patch: Partial<Workplan
 }
 
 /** A turned body whose length is typed with the proportions kept: the length grows from its base, the diameter changes too, and the lowest point stays where it was (Discussion #2624, Antigravity round 1). */
-export function turnedLengthKeepingBottom(shape: WorkplaneShape, patch: Partial<WorkplaneShape>) {
+export function turnedLengthKeepingBottom(shape: WorkplaneShape, patch: Partial<WorkplaneShape>, keep: "base" | "top" = "base") {
   if (!shapeIsTurned(shape)) return patch;
-  return patchWithPreservedWorldBottom(shape, heightPatchKeepingBase(shape, patch));
+  // Standing upright and only turned about the vertical: the side picked at the handles is held by patchWithResizeAnchor.
+  const up = new THREE.Vector3(0, 1, 0).applyQuaternion(quaternionForShape(shape));
+  if (Math.abs(up.y) >= 1 - 1e-6) return patch;
+  return patchWithPreservedWorldBottom(shape, heightPatchKeepingBase(shape, patch, keep));
 }
 
 export function patchWithPreservedWorldBottom(shape: WorkplaneShape, patch: Partial<WorkplaneShape>) {

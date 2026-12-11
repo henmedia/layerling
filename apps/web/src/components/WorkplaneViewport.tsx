@@ -606,7 +606,7 @@ function patchFromInspector(
   // daraus neu gebaut, also muss auch der Anker daher kommen.
   const inspected = shapeWithParametricSource(shape);
   // Shift+Enter in a size field keeps the proportions for that one change, as on the body (#1872).
-  const resized = (proportionLock || proportionsKeptOnce()) && keepsProportionsForUpdate(inspected, options) ? patchWithKeptProportions(inspected, patch, options?.resizeAxis) : patch;
+  const resized = (proportionLock || proportionsKeptOnce()) && keepsProportionsForUpdate(inspected, options) ? patchWithKeptProportions(inspected, patch, options?.resizeAxis, anchor) : patch;
   // Alt+Enter in a size field: the body grows round its middle in all three directions (Discussion #2000).
   if (centerKeptOnce() && options?.resizeAxis) return patchKeepingWorldCenter(inspected, resized);
   // A round body turned on its side grows round its axis when its diameter changes: keeping its bottom made the axis
@@ -624,6 +624,7 @@ function patchWithKeptProportions(
   shape: WorkplaneShape,
   patch: Partial<WorkplaneShape>,
   axis: ShapeInspectorUpdateOptions["resizeAxis"],
+  anchor?: Parameters<typeof patchWithResizeAnchor>[3],
 ): Partial<WorkplaneShape> {
   if (!keepsProportionsOnAxis(shape, axis) || "x" in patch || "z" in patch || "elevation" in patch) return patch;
   const draft = { ...shape, ...patch } as WorkplaneShape;
@@ -645,7 +646,7 @@ function patchWithKeptProportions(
   const bottom = selectionWorldYBounds(frame).min;
   // The length of a turned body keeps scale 1 in the world's vertical, so no elevation came out of the scale below; its
   // diameter did change, which moved the lowest point (Discussion #2624).
-  if (axis === "height" && Math.abs(heightStep - 1) < 1e-6) return turnedLengthKeepingBottom(shape, horizontal);
+  if (axis === "height" && Math.abs(heightStep - 1) < 1e-6) return turnedLengthKeepingBottom(shape, horizontal, anchor?.shapeId === shape.id && anchor.pressedY === "bottom" ? "top" : "base");
   return patchWithUniformHeightScale(shape, horizontal, heightStep, bottom, bottom);
 }
 
@@ -6584,7 +6585,7 @@ export function WorkplaneViewport({
   // text is not a usable size. Shared by the single mark and the corner pair.
   const dimensionSizePatchFor = useCallback((shape: WorkplaneShape, markAxis: "width" | "depth" | "height", text: string, keepProportions = false): Partial<WorkplaneShape> | null => {
     // The other two measures follow before the held edge is applied, in the order the properties panel uses (#899).
-    const kept = (patch: Partial<WorkplaneShape>, axis: "width" | "depth" | "height") => (keepProportions ? patchWithKeptProportions(shape, patch, axis) : patch);
+    const kept = (patch: Partial<WorkplaneShape>, axis: "width" | "depth" | "height") => (keepProportions ? patchWithKeptProportions(shape, patch, axis, anchor) : patch);
     const sizeFrame = selectionFrameForShapes([shape], [shape.id]);
     // The mark counts along the workplane the box on screen was drawn in; the shape's fields along its own sides (#419).
     const markFrame = selectionFrameForShapes([shape], [shape.id], placementWorkplaneRef.current);
