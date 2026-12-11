@@ -75,6 +75,49 @@ describe("the relief stamp", () => {
     });
   });
 
+  it("stands a dome without overhang on the plate as it is and works its die out over the grid, finer when asked", async () => {
+    await withKernel((kernel, keep) => {
+      const { Manifold } = kernel;
+      // A dome cut off a large ball: it slopes, so the die cannot be cut in steps, but nothing hangs over.
+      const dome = keep(keep(keep(Manifold.sphere(30, 96)).translate([0, 0, -26])).intersect(keep(keep(Manifold.cube([16, 16, 10], true)).translate([0, 0, 5]))));
+      const normal = relief(kernel, keep, dome, 1);
+      expect(normal.punch.volume()).toBeCloseTo(normal.plate * normal.b + dome.volume(), 1);
+      const fine = relief(kernel, keep, dome, 1, { dieDetail: "fine" });
+      expect(corners(fine.die).length).toBeGreaterThan(corners(normal.die).length * 2);
+      // The die is as deep as the dome is high.
+      const depths = corners(normal.die).filter(([, , z]) => z > 1e-3).map(([, , z]) => normal.top - z);
+      expect(Math.max(...depths)).toBeCloseTo(4, 2);
+    });
+  });
+
+  it("does not stand a coin with a chamfered foot on the plate as it is: the chamfer hangs over", async () => {
+    await withKernel((kernel, keep) => {
+      const { Manifold } = kernel;
+      // A disc 2 high whose lowest 0.1 mm narrows by 0.1 mm, too low for cuts a slice apart to see.
+      const body = keep(Manifold.union([
+        keep(Manifold.cylinder(0.1, 11.9, 12, 96)),
+        keep(keep(Manifold.cylinder(1.9, 12, 12, 96)).translate([0, 0, 0.1])),
+      ]));
+      const { punch } = relief(kernel, keep, body, 1);
+      // Over the grid, its foot filled: many more corners than the coin has.
+      expect(corners(punch).length).toBeGreaterThan(body.numVert() * 10);
+    });
+  });
+
+  it("keeps the grid no finer than a 40th of a thick sheet, so a very fine relief for 5 mm sheet stays quick", async () => {
+    await withKernel((kernel, keep) => {
+      const { Manifold } = kernel;
+      const body = keep(Manifold.union([
+        keep(keep(Manifold.cube([30, 30, 2], true)).translate([0, 0, 1])),
+        keep(keep(Manifold.sphere(6, 64)).translate([0, 0, 6])),
+      ]));
+      const started = Date.now();
+      const { die } = relief(kernel, keep, body, 5, { dieDetail: "veryFine" });
+      expect(die.volume()).toBeGreaterThan(0);
+      expect(Date.now() - started).toBeLessThan(15_000);
+    });
+  }, 30_000);
+
   it("cuts the die of a stepped relief exactly, each step as deep as it is high and grown by the sheet all round", async () => {
     await withKernel((kernel, keep) => {
       const { Manifold } = kernel;

@@ -921,6 +921,28 @@ function hasUndercut(runtime: ManifoldToplevel, solid: ManifoldSolid, low: numbe
 }
 
 /**
+ * Whether anything of a solid hangs over below: a face that looks down anywhere but on its bottom at `bottom`. Read off
+ * the faces themselves, so a chamfer at the foot or an overhang in a relief thinner than a slice apart counts too.
+ */
+function hangsOver(solid: ManifoldSolid, bottom: number) {
+  const mesh = solid.getMesh();
+  const at = (index: number) => {
+    const offset = mesh.triVerts[index] * mesh.numProp;
+    return [mesh.vertProperties[offset], mesh.vertProperties[offset + 1], mesh.vertProperties[offset + 2]];
+  };
+  for (let index = 0; index < mesh.triVerts.length; index += 3) {
+    const [a, b, c] = [at(index), at(index + 1), at(index + 2)];
+    const nz = (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]);
+    if (nz >= 0) continue;
+    const length = Math.hypot((b[1] - a[1]) * (c[2] - a[2]) - (b[2] - a[2]) * (c[1] - a[1]), (b[2] - a[2]) * (c[0] - a[0]) - (b[0] - a[0]) * (c[2] - a[2]), nz);
+    // An upright wall, or a sliver of one tilted by its float corners, does not hang over.
+    if (-nz / length < 1e-3 || -nz < 2e-5) continue;
+    if (Math.max(a[2], b[2], c[2]) > bottom + 1e-3) return true;
+  }
+  return false;
+}
+
+/**
  * The heights of the level steps of a relief made of nothing but level faces and upright walls, lowest first, or null
  * when it has a face that is neither (a slope, a dome) or one facing down above `bottom`. More than 64 steps count as
  * a free relief.
@@ -1040,8 +1062,9 @@ function reliefField(solid: ManifoldSolid, cell: number, x0: number, y0: number,
         const u = ((b[0] - x) * (c[1] - y) - (c[0] - x) * (b[1] - y)) / area;
         const v = ((c[0] - x) * (a[1] - y) - (a[0] - x) * (c[1] - y)) / area;
         const w = 1 - u - v;
-        if (u < -1e-9 || v < -1e-9 || w < -1e-9) continue;
-        const z = u * a[2] + v * b[2] + w * c[2];
+        // A node on a face's edge belongs to it within the corners' 32-bit rounding.
+        if (u < -1e-6 || v < -1e-6 || w < -1e-6) continue;
+        const z = Math.max(0, u * a[2] + v * b[2] + w * c[2]);
         if (z > heights[i * row + j]) heights[i * row + j] = z;
       }
     }
@@ -2522,10 +2545,12 @@ export function moldForSolid(runtime: ManifoldToplevel, body: ManifoldSolid, giv
       // Stefan's ways round the grid (11.12.2026): a master that nothing hangs over below (a coin, a text, a logo, a
       // relief plate) stands on the plate as it is, and a relief of level steps with upright walls gets its die cut
       // exactly, as a form die does. Only the rest is worked out over a grid, as fine as asked.
-      const asItIs = relief && !hasUndercut(runtime, master, bz0, bz1, false, created);
+      const asItIs = relief && !hangsOver(master, bz0);
       const levels = asItIs ? steppedLevels(master, bz0) : null;
       const grid = RELIEF_GRID[options.dieDetail];
-      const cell = Math.max(grid.smallest, Math.max(bx1 - bx0, by1 - by0) / grid.cells);
+      // No finer than a 40th of the sheet's thickness: the die's ball looks at every node within its reach, and a thick
+      // sheet over a very fine grid would take minutes.
+      const cell = Math.max(grid.smallest, Math.max(bx1 - bx0, by1 - by0) / grid.cells, c / 40);
       let made: ReturnType<typeof reliefField> | null = null;
       const fieldOf = () => (made ??= reliefField(master, cell, bx0 - c - 2 * cell, by0 - c - 2 * cell, bx1 + c + 2 * cell, by1 + c + 2 * cell, bz0));
       if (asItIs) {
