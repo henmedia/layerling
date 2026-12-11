@@ -2503,8 +2503,7 @@ function getShapePropertiesWithAppLimits(shape: WorkplaneShape, onUpdate: ShapeI
         // Nothing between none and the smallest pipe: stepping and dragging jump across (Antigravity round 2).
         gap: { from: 0, to: MIN_PIPE_CLAMP_DIAMETER },
         hint: plan.double ? undefined : t("pipeClamp.diameter2Hint"),
-        // Stepping down from the smallest pipe turns the second pipe off instead of holding at the smallest.
-        onChange: (value) => updateClamp({ pipeClampDiameter2: plan.double && value < MIN_PIPE_CLAMP_DIAMETER ? 0 : normalizePipeClampDiameter2(value) }),
+        onChange: (value) => updateClamp({ pipeClampDiameter2: normalizePipeClampDiameter2(value) }),
       },
       {
         id: "pipeClampPlay",
