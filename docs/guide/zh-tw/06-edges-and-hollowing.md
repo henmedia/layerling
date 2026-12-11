@@ -226,6 +226,8 @@ summary: 對選定的邊做倒角或圓角，為盒子、杯子與殼體抽出�
 
 對於 {{ui:mold.kind.twoPart}}，視窗會評估模具可以打開的全部三個方向：{{ui:mold.direction.z}}、{{ui:mold.direction.x}} 和 {{ui:mold.direction.y}}，並預先選取倒勾最少的那個（{{ui:mold.direction.auto}}）；每個按鈕上都標有會卡住的表面所佔比例。倒勾是逐面尋找的，懸垂把某個面擋在開模方向之外時也算；視窗開啟期間，倒勾在原型上以紅色標出；分模面顯示為彩色平面，澆口為橘色立柱，每個排氣孔為藍色立柱，沒有排氣孔的高點為紅點。選擇 {{ui:mold.castMaterial}}：用 {{ui:mold.castMaterial.silicone}} 時，小倒勾（不到表面的 2 %）只是提示；用 {{ui:mold.castMaterial.resin}} 或 {{ui:mold.castMaterial.plaster}} 時，每處倒勾都是問題，沒有拔模斜度的面會得到提示。材料還決定 {{ui:mold.shrinkage}}（模穴會相應放大）以及計算鑄件重量用的密度；兩者都是根據資料表的估計，請對照你自己的材料檢查。視窗顯示模具的尺寸、含澆口的澆注體積、重量，以及空氣能否排出；每個排氣孔都可以關閉，澆口可以在 {{ui:mold.advancedTwoPart}} 下移動。{{ui:mold.outer.shell}} 以壁厚沿著原型的形狀，節省線材；{{ui:mold.screws}} 和 {{ui:mold.bands}} 把兩半固定在一起；{{ui:mold.output.assembled}} 讓兩半合在原型周圍，便於查看。模具的零件會記住自己的設定：選取它並點擊 {{ui:editor.tool.mold}} 可重新製作模具，一步取代它的各個零件。{{ui:mold.dieMode.relief}} 製作一個複製原型浮雕（例如硬幣或標誌）的壓頭，凹模以材料厚度跟隨它；第四個導向銷較細，所以凹模只能以一種方向扣上。
 
+使用{{ui:mold.dieMode.relief}}時，向下沒有懸垂的原型（如硬幣、文字或標誌）會原樣立在沖頭的底板上，每條稜邊都保持銳利；由垂直壁台階構成的浮雕也會得到精確的凹模。其他浮雕按細網格計算：在{{ui:mold.dieDetail}}中選擇{{ui:mold.dieDetail.fine}}或{{ui:mold.dieDetail.veryFine}}可讓沖頭和凹模更平滑，但耗時更長。
+
 {{ui:mold.direction.free}} 可以朝任意方向開模，適用於最佳方向是傾斜的原型（例如從底座斜伸出的銷子）：在視圖中沿圓環拖曳紫色旋鈕，或設定 {{ui:mold.openTilt}}（0° 為上下，90° 為側向）和 {{ui:mold.openTurn}}。按鈕上的數字是它的倒勾比例，可與三個筆直方向比較；列印時兩半仍分模面朝上平放。
 
 使用{{ui:mold.ownOpenings}}，由你自己決定材料從哪裡進入、空氣從哪裡排出。此時澆口和排氣孔不再自動放置：在{{ui:mold.openings.kind}}下選擇點擊設定的是{{ui:mold.openings.sprue}}還是{{ui:mold.openings.vent}}，然後在視圖中點擊原型。開口從該位置沿開模方向筆直穿過上半模，直到模具頂面。點擊開口的立柱可將其移除；視窗會列出各個開口及其位置，每個都有移除按鈕。{{ui:mold.openings.suggested}}會把 Layerling 自動放置的開口填入清單，方便你在此基礎上修改。位於原型之外的開口會被略去並給出提示，沒有澆口的模具會得到警告，因為它無法澆注；附近沒有開口的高點仍顯示為紅點，讓你看到哪裡會留有空氣。

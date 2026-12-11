@@ -3,10 +3,10 @@ import Module from "manifold-3d";
 import { MOLD_DEFAULTS, moldDieClearance, moldForSolid, normalizeMoldOptions } from "@/lib/moldTool";
 
 /*
- * The relief stamp's height field: the master's top over a grid, and the same grown by the sheet's thickness as a ball
- * rolled over it. The field is read into flat lists and grown node by node outward now; what the punch and the die
- * come out as must not have changed. Each height of both parts is held here against the field worked out the plain
- * way: a height per cell under a text key, and every node looking at every node within the ball's reach.
+ * The relief stamp (Stefan, 11.12.2026: stamp and die of a clean CAD relief came out in steps). A master that nothing
+ * hangs over below stands on the stamp's plate as it is; a relief of level steps with upright walls gets its die cut
+ * exactly; any other relief is read off at the nodes of a grid, as fine as asked, without growing its edges by a cell,
+ * and each cell is split along the diagonal that follows the edge.
  */
 
 type Solid = { delete?: () => void };
@@ -34,159 +34,170 @@ const SCENE_TO_UP = [1, 0, 0, 0, 0, 0, 1, 0, 0, -1, 0, 0, 0, 0, 0, 1] as const;
 const scene = (body: Body, keep: Keep) => keep(body.rotate([-90, 0, 0]));
 const up = (body: Body, keep: Keep) => keep(body.transform([...SCENE_TO_UP] as never));
 
-/** The field the plain way: `node(i, j)` the relief's height at a node, `grown(i, j)` the same grown by `t`. */
-function plainField(solid: Body, cell: number, x0: number, y0: number, x1: number, y1: number, bottom: number, t: number) {
-  const nx = Math.max(1, Math.ceil((x1 - x0) / cell));
-  const ny = Math.max(1, Math.ceil((y1 - y0) / cell));
-  const mesh = solid.getMesh();
-  const heights = new Map<string, number>();
-  const put = (i: number, j: number, z: number) => {
-    const key = `${i},${j}`;
-    const current = heights.get(key);
-    if (current === undefined || z > current) heights.set(key, z);
-  };
-  const at = (index: number) => {
-    const offset = mesh.triVerts[index] * mesh.numProp;
-    return [mesh.vertProperties[offset] - x0, mesh.vertProperties[offset + 1] - y0, mesh.vertProperties[offset + 2]];
-  };
-  for (let index = 0; index < mesh.triVerts.length; index += 3) {
-    const [a, b, c] = [at(index), at(index + 1), at(index + 2)];
-    for (const point of [a, b, c]) put(Math.floor(point[0] / cell), Math.floor(point[1] / cell), point[2]);
-    const area = (b[0] - a[0]) * (c[1] - a[1]) - (c[0] - a[0]) * (b[1] - a[1]);
-    if (Math.abs(area) < 1e-9) continue;
-    const i0 = Math.floor(Math.min(a[0], b[0], c[0]) / cell);
-    const i1 = Math.floor(Math.max(a[0], b[0], c[0]) / cell);
-    const j0 = Math.floor(Math.min(a[1], b[1], c[1]) / cell);
-    const j1 = Math.floor(Math.max(a[1], b[1], c[1]) / cell);
-    for (let i = i0; i <= i1; i += 1) {
-      for (let j = j0; j <= j1; j += 1) {
-        const x = (i + 0.5) * cell;
-        const y = (j + 0.5) * cell;
-        const u = ((b[0] - x) * (c[1] - y) - (c[0] - x) * (b[1] - y)) / area;
-        const v = ((c[0] - x) * (a[1] - y) - (a[0] - x) * (c[1] - y)) / area;
-        const w = 1 - u - v;
-        if (u >= -1e-9 && v >= -1e-9 && w >= -1e-9) put(i, j, u * a[2] + v * b[2] + w * c[2]);
-      }
-    }
-  }
-  const cellAt = (i: number, j: number) => (i < 0 || j < 0 || i >= nx || j >= ny ? 0 : Math.fround(Math.max(0, (heights.get(`${i},${j}`) ?? bottom) - bottom)));
-  const node = (i: number, j: number) => Math.max(cellAt(i - 1, j - 1), cellAt(i, j - 1), cellAt(i - 1, j), cellAt(i, j));
-  const reach = Math.ceil(t / cell);
-  const grown = (i: number, j: number) => {
-    let best = t;
-    for (let di = -reach; di <= reach; di += 1) {
-      for (let dj = -reach; dj <= reach; dj += 1) {
-        const d = Math.hypot(di, dj) * cell;
-        if (d > t) continue;
-        const ii = i + di;
-        const jj = j + dj;
-        if (ii < 0 || jj < 0 || ii > nx || jj > ny) continue;
-        best = Math.max(best, node(ii, jj) + Math.sqrt(t * t - d * d));
-      }
-    }
-    return Math.fround(best);
-  };
-  return { nx, ny, y1: y0 + ny * cell, node, grown };
-}
-
-/** A part's corners z up, each as a text of its three 32-bit numbers. */
+/** A part's corners z up. */
 function corners(solid: Body) {
   const mesh = solid.getMesh();
   const out: [number, number, number][] = [];
-  // Scene (y up) back to z up: (x, y, z) to (x, -z, y), exact.
   for (let offset = 0; offset < mesh.vertProperties.length; offset += mesh.numProp) out.push([mesh.vertProperties[offset], -mesh.vertProperties[offset + 2], mesh.vertProperties[offset + 1]]);
   return out;
 }
-const text = (x: number, y: number, z: number) => `${Math.fround(x)},${Math.fround(y)},${Math.fround(z)}`;
 
-/** What the punch's and the die's relief corners must be for a master, and what they are. */
-function reliefCorners(kernel: Kernel, keep: Keep, body: Body, material: number) {
-  const options = normalizeMoldOptions({ ...MOLD_DEFAULTS, kind: "die", dieMode: "relief", material, pins: false });
-  const sceneBody = scene(body, keep);
-  const result = moldForSolid(kernel, sceneBody, options, false);
+/** The punch and the die made of a master (given z up) for a sheet `material` thick. */
+function relief(kernel: Kernel, keep: Keep, body: Body, material: number, extra: Record<string, unknown> = {}) {
+  const options = normalizeMoldOptions({ ...MOLD_DEFAULTS, kind: "die", dieMode: "relief", material, pins: false, ...extra });
+  const result = moldForSolid(kernel, scene(body, keep), options, false);
   if (!("parts" in result)) throw new Error(result.error);
-  const punch = corners(keep(result.parts.find(({ role }) => role === "punch")!.solid));
-  const die = corners(keep(result.parts.find(({ role }) => role === "die")!.solid));
-
-  const master = up(sceneBody, keep);
-  const box = master.boundingBox();
-  const [bx0, by0, bz0] = box.min;
-  const [bx1, by1, bz1] = box.max;
-  const c = moldDieClearance("relief", options.material);
-  const b = options.base;
-  const top = b + Math.max(0.5, bz1 - bz0);
-  const cell = Math.max(0.2, Math.max(bx1 - bx0, by1 - by0) / 220);
-  const x0 = bx0 - c - 2 * cell;
-  const y0 = by0 - c - 2 * cell;
-  const field = plainField(master, cell, x0, y0, bx1 + c + 2 * cell, by1 + c + 2 * cell, bz0, c);
-  // The plate's middle front to back, about which the die is mirrored (a margin of 8 all round without pins).
-  const middleY = ((by0 - 8) + (by1 + 8)) / 2;
-  const punchWanted = new Set<string>();
-  const dieWanted = new Set<string>();
-  for (let i = 0; i <= field.nx; i += 1) {
-    for (let j = 0; j <= field.ny; j += 1) {
-      const high = Math.fround(b + field.node(i, j));
-      if (high > b + 1e-3) punchWanted.add(text(x0 + i * cell, y0 + j * cell, high));
-      const low = Math.fround(top - Math.max(0, field.grown(i, field.ny - j) - c));
-      if (low < top - 1e-3) dieWanted.add(text(x0 + i * cell, 2 * middleY - field.y1 + j * cell, low));
-    }
-  }
-  const punchMade = new Set(punch.filter(([, , z]) => z > b + 1e-3).map(([x, y, z]) => text(x, y, z)));
-  const dieMade = new Set(die.filter(([, , z]) => z > 1e-3 && z < top - 1e-3).map(([x, y, z]) => text(x, y, z)));
-  return { punchWanted, punchMade, dieWanted, dieMade, top, b };
+  const punch = keep(result.parts.find(({ role }) => role === "punch")!.solid);
+  const die = keep(result.parts.find(({ role }) => role === "die")!.solid);
+  const box = body.boundingBox();
+  const plate = (box.max[0] - box.min[0] + 16) * (box.max[1] - box.min[1] + 16);
+  const c = moldDieClearance("relief", material);
+  return { punch, die, b: options.base, c, plate, top: options.base + Math.max(0.5, box.max[2] - box.min[2]) };
 }
 
-const sorted = (set: Set<string>) => [...set].sort();
+/** The area of a w x d rectangle grown by `c` all round with round corners. */
+const grownRect = (w: number, d: number, c: number) => w * d + 2 * c * (w + d) + Math.PI * c * c;
 
-describe("the relief stamp's height field", () => {
-  it("gives the punch and the die of a medallion the heights of the field worked out the plain way", async () => {
+describe("the relief stamp", () => {
+  it("stands a master that nothing hangs over below on the plate as it is", async () => {
     await withKernel((kernel, keep) => {
       const { Manifold } = kernel;
-      // A plate 24 x 20 x 2 with a cone, a ball, a slanted bar and a ring on it: flat ground, slopes and steps.
+      // A coin: a disc 2 high with a raised ring and a slanted bar on it, nothing overhanging.
       const body = keep(Manifold.union([
-        keep(Manifold.cube([24, 20, 2], true).translate([0, 0, 1])),
-        keep(keep(Manifold.cylinder(4, 3.5, 0.4, 40)).translate([-6, 4, 0])),
-        keep(keep(Manifold.sphere(2.5, 32)).translate([6, -4, 2])),
-        keep(keep(keep(Manifold.cube([9, 1.6, 5], true)).rotate([20, 0, 30])).translate([4, 5, 1.5])),
-        keep(keep(keep(Manifold.cylinder(3, 4, 4, 48)).subtract(keep(Manifold.cylinder(4, 2.6, 2.6, 48)))).translate([-6, -5, 0])),
+        keep(Manifold.cylinder(2, 12, 12, 96)),
+        keep(keep(keep(Manifold.cylinder(1.5, 9, 9, 96)).subtract(keep(Manifold.cylinder(1.5, 7.5, 7.5, 96)))).translate([0, 0, 2])),
+        keep(keep(keep(Manifold.cube([10, 1.6, 1], true)).rotate([0, 0, 33])).translate([0, 0, 2.5])),
+      ]));
+      const { punch, b, plate } = relief(kernel, keep, body, 1);
+      expect(punch.volume()).toBeCloseTo(plate * b + body.volume(), 1);
+      // No grid: the punch has about as many corners as the master and the plate.
+      expect(corners(punch).length).toBeLessThan(body.numVert() * 2);
+    });
+  });
+
+  it("stands a dome without overhang on the plate as it is and works its die out over the grid, finer when asked", async () => {
+    await withKernel((kernel, keep) => {
+      const { Manifold } = kernel;
+      // A dome cut off a large ball: it slopes, so the die cannot be cut in steps, but nothing hangs over.
+      const dome = keep(keep(keep(Manifold.sphere(30, 96)).translate([0, 0, -26])).intersect(keep(keep(Manifold.cube([16, 16, 10], true)).translate([0, 0, 5]))));
+      const normal = relief(kernel, keep, dome, 1);
+      expect(normal.punch.volume()).toBeCloseTo(normal.plate * normal.b + dome.volume(), 1);
+      const fine = relief(kernel, keep, dome, 1, { dieDetail: "fine" });
+      expect(corners(fine.die).length).toBeGreaterThan(corners(normal.die).length * 2);
+      // The die is as deep as the dome is high.
+      const depths = corners(normal.die).filter(([, , z]) => z > 1e-3).map(([, , z]) => normal.top - z);
+      expect(Math.max(...depths)).toBeCloseTo(4, 2);
+    });
+  });
+
+  it("does not stand a coin with a chamfered foot on the plate as it is: the chamfer hangs over", async () => {
+    await withKernel((kernel, keep) => {
+      const { Manifold } = kernel;
+      // A disc 2 high whose lowest 0.1 mm narrows by 0.1 mm, too low for cuts a slice apart to see.
+      const body = keep(Manifold.union([
+        keep(Manifold.cylinder(0.1, 11.9, 12, 96)),
+        keep(keep(Manifold.cylinder(1.9, 12, 12, 96)).translate([0, 0, 0.1])),
+      ]));
+      const { punch } = relief(kernel, keep, body, 1);
+      // Over the grid, its foot filled: many more corners than the coin has.
+      expect(corners(punch).length).toBeGreaterThan(body.numVert() * 10);
+    });
+  });
+
+  it("keeps the grid no finer than a 40th of a thick sheet, so a very fine relief for 5 mm sheet stays quick", async () => {
+    await withKernel((kernel, keep) => {
+      const { Manifold } = kernel;
+      const body = keep(Manifold.union([
+        keep(keep(Manifold.cube([30, 30, 2], true)).translate([0, 0, 1])),
+        keep(keep(Manifold.sphere(6, 64)).translate([0, 0, 6])),
+      ]));
+      const started = Date.now();
+      const { die } = relief(kernel, keep, body, 5, { dieDetail: "veryFine" });
+      expect(die.volume()).toBeGreaterThan(0);
+      expect(Date.now() - started).toBeLessThan(15_000);
+    });
+  }, 30_000);
+
+  it("cuts the die of a stepped relief exactly, each step as deep as it is high and grown by the sheet all round", async () => {
+    await withKernel((kernel, keep) => {
+      const { Manifold } = kernel;
+      const body = keep(Manifold.union([
+        keep(keep(Manifold.cube([24, 20, 2], true)).translate([0, 0, 1])),
+        keep(keep(Manifold.cube([8, 6, 2], true)).translate([3, -2, 3])),
       ]));
       for (const material of [0.5, 1.2]) {
-        const { punchWanted, punchMade, dieWanted, dieMade } = reliefCorners(kernel, keep, body, material);
-        expect(punchWanted.size).toBeGreaterThan(3000);
-        expect(dieWanted.size).toBeGreaterThan(punchWanted.size);
-        expect(sorted(punchMade)).toEqual(sorted(punchWanted));
-        expect(sorted(dieMade)).toEqual(sorted(dieWanted));
+        const { die, top, c, plate } = relief(kernel, keep, body, material);
+        const cavity = grownRect(24, 20, c) * 2 + grownRect(8, 6, c) * 2;
+        // Within a thousandth: the grown outline's round corners are drawn with straight edges.
+        expect(Math.abs(die.volume() - (plate * top - cavity))).toBeLessThan(cavity / 1000);
+        // Its deepest point is the relief's height, and its corners do not lie on a grid.
+        const depths = corners(die).filter(([, , z]) => z > 1e-3).map(([, , z]) => top - z);
+        expect(Math.max(...depths)).toBeCloseTo(4, 4);
+        expect(corners(die).length).toBeLessThan(2000);
       }
     });
   });
 
-  it("grows a tilted block and a dome with no flat ground the same way", async () => {
+  it("reads a relief that overhangs at the nodes of the grid, without growing its outline by a cell", async () => {
     await withKernel((kernel, keep) => {
       const { Manifold } = kernel;
-      const tilted = keep(keep(Manifold.cube([14, 9, 4], true)).rotate([14, 22, 31]));
+      // A plate with a ball on it that is wider above than where it meets the plate: it cannot stand as it is.
+      const r = 4;
+      const body = keep(Manifold.union([
+        keep(keep(Manifold.cube([20, 20, 2], true)).translate([0, 0, 1])),
+        keep(keep(Manifold.sphere(r, 96)).translate([0, 0, 2 + r - 1])),
+      ]));
+      const { punch, b } = relief(kernel, keep, body, 1);
+      const raised = corners(punch).filter(([, , z]) => z > b + 2 + 1e-3);
+      expect(raised.length).toBeGreaterThan(500);
+      const box = body.boundingBox();
+      const middle = [(box.min[0] + box.max[0]) / 2, (box.min[1] + box.max[1]) / 2];
+      // Every node raised over the plate lies on the ball as seen from above, none a cell beside it.
+      const farthest = Math.max(...raised.map(([x, y]) => Math.hypot(x - middle[0], y - middle[1])));
+      expect(farthest).toBeLessThanOrEqual(r + 1e-3);
+      // And no node stands higher than the ball over it.
+      for (const [x, y, z] of raised) {
+        const d = Math.hypot(x - middle[0], y - middle[1]);
+        expect(z - b).toBeLessThanOrEqual(2 + r - 1 + Math.sqrt(Math.max(0, r * r - d * d)) + 1e-3);
+      }
+    });
+  });
+
+  it("works a free relief out finer when asked, and keeps the detail level to the ones it knows", async () => {
+    await withKernel((kernel, keep) => {
+      const { Manifold } = kernel;
       const dome = keep(keep(keep(Manifold.sphere(30, 96)).translate([0, 0, -26])).intersect(keep(keep(Manifold.cube([16, 16, 10], true)).translate([0, 0, 5]))));
-      for (const [body, material] of [[tilted, 0.8], [dome, 2]] as const) {
-        const { punchWanted, punchMade, dieWanted, dieMade } = reliefCorners(kernel, keep, body, material);
-        expect(punchWanted.size).toBeGreaterThan(1000);
-        expect(sorted(punchMade)).toEqual(sorted(punchWanted));
-        expect(sorted(dieMade)).toEqual(sorted(dieWanted));
-      }
+      // A dome on a stem: it overhangs, so it goes over the grid.
+      const body = keep(Manifold.union([dome, keep(Manifold.cylinder(1, 3, 3, 48).translate([0, 0, -1]))]));
+      const normal = corners(relief(kernel, keep, body, 1).punch).length;
+      const fine = corners(relief(kernel, keep, body, 1, { dieDetail: "fine" }).punch).length;
+      const veryFine = corners(relief(kernel, keep, body, 1, { dieDetail: "veryFine" }).punch).length;
+      expect(fine).toBeGreaterThan(normal * 2);
+      expect(veryFine).toBeGreaterThan(fine * 2);
+      expect(normalizeMoldOptions({ dieDetail: "fine" }).dieDetail).toBe("fine");
+      expect(normalizeMoldOptions({ dieDetail: "huge" }).dieDetail).toBe("normal");
     });
   });
 
-  it("presses a level block as deep into the die as it is high, and no deeper beside it than the ball lets it", async () => {
+  it("splits each cell along the diagonal that follows a slanted edge, so the stamp has no saw teeth", async () => {
     await withKernel((kernel, keep) => {
       const { Manifold } = kernel;
-      const body = keep(keep(Manifold.cube([12, 10, 3], true)).translate([0, 0, 1.5]));
-      const { punchMade, dieMade, top, b } = reliefCorners(kernel, keep, body, 1);
-      const heights = (set: Set<string>) => [...set].map((entry) => Number(entry.split(",")[2]));
-      // The punch stands 3 high on its plate, nowhere else.
-      expect(new Set(heights(punchMade).map((z) => z.toFixed(4)))).toEqual(new Set([(b + 3).toFixed(4)]));
-      // The die's cavity is 3 deep over the block and rises to the face within the sheet's thickness beside it.
-      const depths = heights(dieMade).map((z) => top - z);
-      expect(Math.max(...depths)).toBeCloseTo(3, 4);
-      expect(depths.filter((depth) => Math.abs(depth - 3) < 1e-4).length).toBeGreaterThan(2000);
-      expect(Math.min(...depths)).toBeGreaterThan(1e-3);
+      // A square cap turned 45 degrees on a thin stem: it overhangs, and its edges run slantwise through the grid.
+      const cap = keep(keep(keep(Manifold.cube([10, 10, 2], true)).rotate([0, 0, 45])).translate([0, 0, 3]));
+      const body = keep(Manifold.union([cap, keep(Manifold.cylinder(2, 1.5, 1.5, 32))]));
+      const { punch, b } = relief(kernel, keep, body, 1);
+      // The punch's sloping triangles, the ones that join the cap's top to the plate: along an edge that crosses a cell
+      // near a corner, the right diagonal leaves one of the cell's two triangles level.
+      const mesh = punch.getMesh();
+      const heightOf = (index: number) => mesh.vertProperties[mesh.triVerts[index] * mesh.numProp + 1];
+      let sloping = 0;
+      for (let index = 0; index < mesh.triVerts.length; index += 3) {
+        const zs = [heightOf(index), heightOf(index + 1), heightOf(index + 2)];
+        if (Math.min(...zs) >= b - 1e-3 && Math.max(...zs) - Math.min(...zs) > 1e-3) sloping += 1;
+      }
+      // One diagonal for every cell slopes about 360 of them here (both triangles of each cell the edge crosses).
+      expect(sloping).toBeGreaterThan(50);
+      expect(sloping).toBeLessThan(240);
     });
   });
 });
