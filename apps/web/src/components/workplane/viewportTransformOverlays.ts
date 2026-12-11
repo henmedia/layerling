@@ -34,6 +34,8 @@ import { restoreGroupedChildren } from "@/lib/editorBooleans";
 export const LIFT_HANDLE_HEIGHT_OFFSET_FRACTION = 0.30;
 /** The lift arrow stands this far over a tall body at most, so it does not fly away from it. */
 export const LIFT_HANDLE_MAX_OFFSET = 12;
+/** The lift arrow moves to the underside when the camera sits this far below the selection's middle, as the sine of its angle (about 10 degrees). */
+export const LIFT_HANDLE_BELOW_SIN = -0.17;
 /** How far the line of alignment handles stands beside the selection, in mm. It used to grow with the
  *  selection (16 % of its largest side), which put it 15 mm and more away from a larger body; it stays
  *  close now, as in Tinkercad. Handles that land on one spot are still pushed apart on the screen. */
@@ -433,7 +435,10 @@ export function syncTransformOverlay(
   const lift = liftGeometryForFrame(frame, activeWorkplane);
   // The up/down arrow points along the shape's own up while moves go along its axes; its height label stays the workplane's.
   const handleLift = moveWorkplane ? liftGeometryForFrame(frame, moveWorkplane) : lift;
-  const showLowerLiftHandle = state.camera.position.clone().sub(frame.center).dot(handleLift.axis) < 0;
+  // The arrow stands under the selection once the camera looks up at it from below - not for a level view, where a part
+  // standing high over the plate put the camera just under its middle and the arrow flipped with every nudge (Discussion #2615).
+  const toCamera = state.camera.position.clone().sub(frame.center);
+  const showLowerLiftHandle = toCamera.length() > 1e-9 && toCamera.dot(handleLift.axis) / toCamera.length() < LIFT_HANDLE_BELOW_SIN;
   const liftOffset = liftHandleOffset(handleLift.height);
   const liftBaseWorld = handleLift.pointAt(showLowerLiftHandle ? handleLift.low : handleLift.high);
   const liftHandle = liftBaseWorld
