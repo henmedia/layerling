@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { meshAabb } from "@/lib/editorMeshCore";
-import { cutTrianglesAtPlane, deformKeepingZones, stretchPlaneClearOfZones, keepShapeZonesForDeform, keepShapeZonesReaching, offersKeepShapeZone, scaleShapesByPercentKeepingZones as scaleShapesByPercent } from "@/lib/keepShapeZone";
+import { cutTrianglesAtPlane, cutTrianglesAtPlanes, deformKeepingZones, stretchPlaneClearOfZones, keepShapeZonesForDeform, keepShapeZonesReaching, offersKeepShapeZone, scaleShapesByPercentKeepingZones as scaleShapesByPercent } from "@/lib/keepShapeZone";
 import type { WorkplaneShape } from "@/types/layerling";
 
 const noLimit = () => 10_000;
@@ -46,6 +46,26 @@ describe("keep-shape zones when scaling by percent", () => {
     const cut = cutTrianglesAtPlane(soup, 0, 4);
     expect(cut.length).toBeGreaterThan(soup.length);
     expect(isClosed(cut)).toBe(true);
+  });
+
+  it("cuts at many planes in one pass into a strip of pieces, keeping the mesh closed (Antigravity, round 3 of PR #2614)", () => {
+    const p = [[0, 0, 0], [10, 0, 0], [0, 10, 0], [0, 0, 10]];
+    const faces = [[0, 2, 1], [0, 1, 3], [0, 3, 2], [1, 2, 3]];
+    const soup = faces.flatMap((face) => face.flatMap((index) => p[index]));
+    const values = Array.from({ length: 47 }, (_, k) => ((k + 1) * 10) / 48);
+    const cut = cutTrianglesAtPlanes(soup, 0, values);
+    expect(isClosed(cut)).toBe(true);
+    // Each of the three faces the planes cross gives at most three pieces per slice, not more with every plane.
+    expect(cut.length / 9).toBeLessThan(4 * 48 * 3);
+    expect(isClosed(cutTrianglesAtPlanes(cut, 1, values))).toBe(true);
+  });
+
+  it("takes only the part of a zone inside the body as kept, when it sticks out at one end (Antigravity, round 3 of PR #2614)", () => {
+    const scene = [plate({ height: 20 }), zone({ kind: "box", x: 0, elevation: 10, height: 25 })];
+    for (const percent of [120, 80]) {
+      const result = scaleShapesByPercent([scene[0]], percent, "together", noLimit, scene);
+      expect(result.ok).toBe(true);
+    }
   });
 
   it("keeps a hole's width when a plate grows, and lets it run through the thicker plate", () => {
@@ -299,6 +319,14 @@ describe("keep-shape zones with a taper, a twist and a lean", () => {
     expect(deformKeepingZones(twisted, [twisted]).ok).toBe(false);
   });
 
+  it("keeps a deformed box small and quick (Antigravity, round 3 of PR #2614)", () => {
+    const start = performance.now();
+    const result = deformKeepingZones(block(), [block(), core]);
+    if (!result.ok) throw new Error(result.reason);
+    expect(result.shape.importedMesh!.positions.length / 9).toBeLessThan(20_000);
+    expect(performance.now() - start).toBeLessThan(2_000);
+  });
+
   it("refuses a group", () => {
     const group = { ...block(), groupedShapes: [plate({ id: "inner" })] } as WorkplaneShape;
     const refused = deformKeepingZones(group, [group, core]);
@@ -359,5 +387,20 @@ describe("keep-shape zones with a stretch", () => {
     expect(flipped.plane.position).toBeCloseTo(-15.01, 6);
     const wide = [plate(), zone({ x: 0, size: 50, width: 50, depth: 10 })];
     expect(stretchPlaneClearOfZones(plane(0), [wide[0]], wide)).toBeNull();
+  });
+
+  // Shortening takes out the stretch after the plane and replacing makes it anew: all of it must miss the zone (x 5..15).
+  it("keeps the whole stretch taken out or replaced clear of a zone (Antigravity, round 3 of PR #2614)", () => {
+    const scene = [plate(), zone()];
+    for (const stretch of [{ length: -12, fill: "cut" }, { length: 12, fill: "replace" }]) {
+      const after = stretchPlaneClearOfZones(plane(6), [scene[0]], scene, stretch)!;
+      expect(after.plane.position).toBeCloseTo(15.01, 6);
+      const before = stretchPlaneClearOfZones(plane(-5), [scene[0]], scene, stretch)!;
+      expect(before.moved).toBe(true);
+      expect(before.plane.position).toBeCloseTo(-7.01, 6);
+      expect(stretchPlaneClearOfZones(plane(-10), [scene[0]], scene, stretch)!.moved).toBe(false);
+    }
+    // Lengthening only draws out the plane's cut: a plane before the zone stays.
+    expect(stretchPlaneClearOfZones(plane(-5), [scene[0]], scene, { length: 12, fill: "cut" })!.moved).toBe(false);
   });
 });

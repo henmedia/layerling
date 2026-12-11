@@ -9585,7 +9585,7 @@ export function LayerlingEditor({
     const stretchOptions = stretchOptionsOf(splitSession);
     const straight = { axis: splitPlane.axis, normal: splitPlane.normal, position: splitPlane.position };
     // Beside the keep-shape zones, as the stretch itself is made (keepShapeZone.ts).
-    const clear = stretchPlaneClearOfZones(splitSession.stretchFlipped ? flipSplitPlaneSide(straight) : straight, splitTargetShapes, shapesRef.current);
+    const clear = stretchPlaneClearOfZones(splitSession.stretchFlipped ? flipSplitPlaneSide(straight) : straight, splitTargetShapes, shapesRef.current, { length, fill: stretchOptions.fill });
     if (!clear) return;
     const plane = clear.plane;
     const targets = splitTargetShapes;
@@ -9663,7 +9663,7 @@ export function LayerlingEditor({
     const stretch = session.mode === "stretch" ? session.stretch : undefined;
     const stretchOptions = stretch !== undefined ? stretchOptionsOf(session) : undefined;
     // A stretch is made beside the keep-shape zones it would go through, so the part in them keeps its size.
-    const stretchPlane = stretch !== undefined ? stretchPlaneClearOfZones(session.stretchFlipped ? flipSplitPlaneSide(plane) : plane, splitTargetShapes, shapesRef.current) : null;
+    const stretchPlane = stretch !== undefined ? stretchPlaneClearOfZones(session.stretchFlipped ? flipSplitPlaneSide(plane) : plane, splitTargetShapes, shapesRef.current, { length: stretch, fill: stretchOptions?.fill }) : null;
     if (stretch !== undefined && !stretchPlane) {
       setSplitSession((current) => current ? { ...current, busy: false, error: t("split.error.stretchInZone") } : current);
       return;
@@ -22303,7 +22303,7 @@ export function LayerlingEditor({
         const asked = connectors.kind === "none" ? undefined : connectors;
         // A stretch is made beside the keep-shape zones it would go through (keepShapeZone.ts).
         const sidePlane = (stretchMinus || swapSides) ? flipSplitPlaneSide(plane) : plane;
-        const zoneClear = stretch !== undefined ? stretchPlaneClearOfZones(sidePlane, targets, currentShapes()) : null;
+        const zoneClear = stretch !== undefined ? stretchPlaneClearOfZones(sidePlane, targets, currentShapes(), { length: stretch, fill: mcpStretchOptions?.fill }) : null;
         if (stretch !== undefined && !zoneClear) throw new Error("The plane lies in a keep-shape zone and there is no room beside it inside the objects");
         const mcpStretchPlane = zoneClear ? zoneClear.plane : sidePlane;
         const outcome = plane.others?.length

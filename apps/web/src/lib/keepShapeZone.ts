@@ -117,6 +117,58 @@ export function cutTrianglesAtPlane(positions: readonly number[], axis: number, 
 }
 
 /**
+ * Cuts every triangle at all the planes where coordinate `axis` is one of `values`, in one pass: each triangle becomes
+ * the pieces of it between neighbouring planes, so a long triangle across many planes gives a strip of pieces and not
+ * ever more pieces with every plane (Antigravity, round 3 of PR #2614). The points on an edge are worked out from its two
+ * ends in one fixed order (edgePoint), so two triangles sharing the edge get the same ones and the mesh stays closed.
+ */
+export function cutTrianglesAtPlanes(positions: readonly number[], axis: number, values: readonly number[]): number[] {
+  const planes = [...new Set(values)].sort((p, q) => p - q);
+  if (!planes.length) return [...positions];
+  const out: number[] = [];
+  for (let base = 0; base + 8 < positions.length; base += 9) {
+    const corners = [base, base + 3, base + 6];
+    const heights = corners.map((corner) => positions[corner + axis]);
+    const low = Math.min(...heights);
+    const high = Math.max(...heights);
+    const inside = planes.filter((value) => value > low && value < high);
+    if (!inside.length) {
+      for (let k = 0; k < 9; k += 1) out.push(positions[base + k]);
+      continue;
+    }
+    // The triangle's outline in order: each corner, then the points where its edge to the next corner crosses a plane.
+    const outline: Array<[number, number, number]> = [];
+    for (let k = 0; k < 3; k += 1) {
+      const a = corners[k];
+      const b = corners[(k + 1) % 3];
+      outline.push([positions[a], positions[a + 1], positions[a + 2]]);
+      const from = positions[a + axis];
+      const to = positions[b + axis];
+      const crossed = inside.filter((value) => value > Math.min(from, to) && value < Math.max(from, to));
+      if (to < from) crossed.reverse();
+      crossed.forEach((value) => outline.push(edgePoint(positions, a, b, axis, value)));
+    }
+    // Each piece is the part of the outline between two neighbouring planes, in the same order, so it keeps the winding.
+    const bounds = [low, ...inside, high];
+    for (let k = 0; k + 1 < bounds.length; k += 1) {
+      const piece = outline.filter((point) => point[axis] >= bounds[k] && point[axis] <= bounds[k + 1]);
+      for (let j = 1; j + 1 < piece.length; j += 1) out.push(...piece[0], ...piece[j], ...piece[j + 1]);
+    }
+  }
+  return out;
+}
+
+/** The cuts grouped by axis, each axis cut in one pass. */
+function cutTrianglesAtAll(positions: readonly number[], cuts: ReadonlyArray<[number, number]>) {
+  let cut: number[] = [...positions];
+  for (let axis = 0; axis < 3; axis += 1) {
+    const values = cuts.filter(([along]) => along === axis).map(([, value]) => value);
+    if (values.length) cut = cutTrianglesAtPlanes(cut, axis, values);
+  }
+  return cut;
+}
+
+/**
  * Whether this body can be scaled with zones: a solid or hole that has a mesh to cut. A reference image, a sketch or a
  * part of one size is only moved; a group is refused as a whole (scaleShapesByPercentKeepingZones), as its parts
  * would be lost in the one mesh.
@@ -168,8 +220,7 @@ function blendAroundZones(
   scaled: (point: Vec3) => Vec3,
   zones: ReadonlyArray<{ hull: ZoneHull; band: number; at: (point: Vec3) => Vec3 }>,
 ) {
-  let cut: number[] = [...positions];
-  cuts.forEach(([axis, value]) => { cut = cutTrianglesAtPlane(cut, axis, value); });
+  const cut = cutTrianglesAtAll(positions, cuts);
   const out: number[] = [];
   for (let i = 0; i + 2 < cut.length; i += 3) {
     const point: Vec3 = [cut[i], cut[i + 1], cut[i + 2]];
@@ -256,7 +307,9 @@ export function scaleShapesByPercentKeepingZones(
       const reached = hit.length ? boxOfCuboids(hit) : box;
       // Reaching out at both ends of an axis, the feature runs through: it follows the scale along that axis.
       const follows = AXES.map((key) => own[`min${key}`] <= reached[`min${key}`] + END_TOLERANCE && own[`max${key}`] >= reached[`max${key}`] - END_TOLERANCE);
-      const kept = AXES.map((key, axis) => (follows[axis] ? Infinity : own[`max${key}`] - own[`min${key}`]));
+      // Only the part of the zone inside the bodies keeps its size: one sticking out at one end keeps no more than that
+      // part (Antigravity, round 3 of PR #2614).
+      const kept = AXES.map((key, axis) => (follows[axis] ? Infinity : Math.min(own[`max${key}`], reached[`max${key}`]) - Math.max(own[`min${key}`], reached[`min${key}`])));
       // A zone as large as what is left of the bodies along an axis would stick out of them once they are smaller.
       if (AXES.some((key, axis) => !follows[axis] && kept[axis] >= (reached[`max${key}`] - reached[`min${key}`]) * factor - END_TOLERANCE)) {
         return { ok: false, reason: "zoneTooLarge", name: group.length === 1 ? group[0].name : undefined };
@@ -441,8 +494,11 @@ export function keepShapeZonesForDeform(shape: WorkplaneShape, scene: readonly W
 
 export type KeepZonesDeformResult = { ok: true; shape: WorkplaneShape; zones: number } | { ok: false; reason: "noZones" | "zoneGroup" | "slope" | "zoneMesh" };
 
-/** How finely the body is cut before it is deformed, so the parts round the zones bend smoothly. */
-const DEFORM_CUTS = { across: 24, up: 48 };
+/**
+ * How many slices the body is cut into up its height before it is deformed: a taper and a twist change with the height
+ * only, so across it the body is cut only round the zones, where it goes over from the zone's move to the deformation.
+ */
+const DEFORM_SLICES = 48;
 
 /**
  * The body's taper, twist and lean applied around keep-shape zones, as a mesh: where a zone lies (in the body as it is
@@ -466,10 +522,26 @@ export function deformKeepingZones(shape: WorkplaneShape, scene: readonly Workpl
   mesh.faces.forEach((face) => face.forEach((index) => local.push(...unplace(mesh.vertices[index]))));
   const localVertices = mesh.vertices.map((vertex) => unplace(vertex));
   const extent = [0, 1, 2].map((axis) => localVertices.reduce(([low, high], vertex) => [Math.min(low, vertex[axis]), Math.max(high, vertex[axis])], [Infinity, -Infinity]));
-  extent.forEach(([min, max], axis) => {
-    const cuts = axis === 1 ? DEFORM_CUTS.up : DEFORM_CUTS.across;
-    for (let k = 1; k < cuts; k += 1) local = cutTrianglesAtPlane(local, axis, min + ((max - min) * k) / cuts);
+  // Slices up the height, and round each zone (in the body's own frame) its sides and the steps through its band, as a
+  // scale cuts: a cut through the whole body at every step across would make it grow far too large (Antigravity, round 3).
+  const cuts: Array<[number, number]> = [];
+  const [minY, maxY] = extent[1];
+  for (let k = 1; k < DEFORM_SLICES; k += 1) cuts.push([1, minY + ((maxY - minY) * k) / DEFORM_SLICES]);
+  zones.forEach((zone) => {
+    const hull = zoneHullOf(zone);
+    if (!hull) return;
+    const band = zoneBand(hull.size);
+    const points = meshForShape(zone).vertices.map((vertex) => unplace(vertex));
+    for (let axis = 0; axis < 3; axis += 1) {
+      const [min, max] = extent[axis];
+      const low = Math.min(...points.map((point) => point[axis]));
+      const high = Math.max(...points.map((point) => point[axis]));
+      const values = [low, high];
+      for (let k = 1; k <= BAND_STEPS; k += 1) values.push(low - (band * k) / BAND_STEPS, high + (band * k) / BAND_STEPS);
+      values.filter((value) => value > min + 1e-4 && value < max - 1e-4).forEach((value) => cuts.push([axis, value]));
+    }
   });
+  local = cutTrianglesAtAll(local, cuts);
   const deform = extrudeDeformOf(shape, localVertices);
   // Each zone moves as its middle does: carried along by the deformation there, turned by the twist there, unscaled.
   const rigid = hulls.map((hull) => {
@@ -528,6 +600,7 @@ export function stretchPlaneClearOfZones<T extends { normal: [number, number, nu
   plane: T,
   targets: readonly WorkplaneShape[],
   scene: readonly WorkplaneShape[],
+  stretch?: { length: number; fill?: string },
 ): { plane: T; moved: boolean; zones: number } | null {
   const zones = keepShapeZonesReaching(targets, scene);
   if (!zones.length) return { plane, moved: false, zones: 0 };
@@ -553,11 +626,15 @@ export function stretchPlaneClearOfZones<T extends { normal: [number, number, nu
     else merged.push([slab[0], slab[1]]);
   }
   const position = plane.position / length;
-  const hit = merged.find(([a, b]) => position > a && position < b);
-  if (!hit) return { plane, moved: false, zones: zones.length };
+  // Shortening takes out the stretch after the plane, and replacing makes it anew: that whole stretch must miss the
+  // zones, not only the plane (Antigravity, round 3 of PR #2614). Lengthening only draws out the plane's own cut.
+  const width = stretch && ((stretch.fill !== "replace" && stretch.length < 0) || (stretch.fill === "replace" && stretch.length > 0)) ? Math.abs(stretch.length) : 0;
+  const clearAt = (at: number) => !merged.some(([a, b]) => (width > 0 ? at < b && at + width > a : at > a && at < b));
+  if (clearAt(position)) return { plane, moved: false, zones: zones.length };
   const bodies = targets.filter((shape) => !isKeepShapeZone(shape)).map(span);
   const inBodies = (value: number) => bodies.some(([a, b]) => value > a + 1e-3 && value < b - 1e-3);
-  const choices = [hit[0], hit[1]].filter(inBodies).sort((p, q) => Math.abs(p - position) - Math.abs(q - position));
+  // Just after a zone, or so far before one that the stretch ends where it begins; the nearest that is clear of them all.
+  const choices = merged.flatMap(([a, b]) => [b, a - width]).filter((value) => clearAt(value) && inBodies(value)).sort((p, q) => Math.abs(p - position) - Math.abs(q - position));
   if (!choices.length) return null;
   return { plane: { ...plane, position: choices[0] * length }, moved: true, zones: zones.length };
 }
