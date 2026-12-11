@@ -23,6 +23,23 @@ export type SelectionFrame = {
   lying?: { x: "width" | "height" | "depth"; y: "width" | "height" | "depth"; z: "width" | "height" | "depth" };
 };
 
+/**
+ * The handles for the underside (lift arrow, height handle, slide arrows) stand there once the camera looks up at the
+ * selection from this far below its middle, as the sine of the angle (about 10 degrees) - not for a level view, where a part
+ * standing high over the plate put the camera just under its middle and they flipped with every nudge (Discussion #2615).
+ */
+export const LIFT_HANDLE_BELOW_SIN = -0.17;
+
+/**
+ * Whether the camera looks up at a selection from below along `axis`, by the way it looks - its line of sight, for a flat
+ * (orthographic) camera as well, which stands anywhere on it - not by where it stands: a level view is not "from below"
+ * for being a little under the middle of a part high over the plate.
+ */
+export function cameraLooksUp(camera: THREE.Camera, axis: THREE.Vector3): boolean {
+  const sight = camera.getWorldDirection(new THREE.Vector3());
+  return -sight.dot(axis) < LIFT_HANDLE_BELOW_SIN;
+}
+
 export type LiftGeometry = {
   axis: THREE.Vector3;
   low: number;

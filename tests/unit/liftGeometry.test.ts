@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import * as THREE from "three";
-import { groundFootprintForFrame, heightWithFaceOnGrid, liftDeltaOnGrid, liftGeometryForFrame, type SelectionFrame } from "@/lib/liftGeometry";
+import { cameraLooksUp, groundFootprintForFrame, heightWithFaceOnGrid, liftDeltaOnGrid, liftGeometryForFrame, type SelectionFrame } from "@/lib/liftGeometry";
 import { horizontalPlacementWorkplane, type PlacementWorkplane } from "@/lib/placementWorkplane";
 
 function createSelectionFrame(overrides: Partial<SelectionFrame> = {}): SelectionFrame {
@@ -333,5 +333,28 @@ describe("snapping the dragged face to the grid of the workplane (#329)", () => 
     expect(liftDeltaOnGrid(0.5, 1.2, 1)).toBe(1.5);
     expect(liftDeltaOnGrid(0, 0.4, 1)).toBe(0);
     expect(liftDeltaOnGrid(0.5, 0.123, 0)).toBe(0.123);
+  });
+});
+
+// Discussion #2615: the underside handles stand there only when the camera looks up at the selection from about 10 degrees below.
+describe("cameraLooksUp", () => {
+  const up = new THREE.Vector3(0, 1, 0);
+  const looking = (camera: THREE.Camera, from: [number, number, number], at: [number, number, number]) => {
+    camera.position.set(...from);
+    camera.lookAt(...at);
+    camera.updateMatrixWorld();
+    return camera;
+  };
+
+  it("keeps a level view on top, whether the camera stands under a high part or not, and flips when looking up", () => {
+    expect(cameraLooksUp(looking(new THREE.PerspectiveCamera(), [0, 0, 350], [0, 0, 0]), up)).toBe(false);
+    expect(cameraLooksUp(looking(new THREE.PerspectiveCamera(), [0, 300, 100], [0, 0, 0]), up)).toBe(false);
+    expect(cameraLooksUp(looking(new THREE.PerspectiveCamera(), [0, -200, 100], [0, 0, 0]), up)).toBe(true);
+    expect(cameraLooksUp(looking(new THREE.PerspectiveCamera(), [0, -100, 300], [0, 0, 0]), up)).toBe(true);
+  });
+
+  it("goes by the line of sight for a flat camera too, wherever it stands", () => {
+    expect(cameraLooksUp(looking(new THREE.OrthographicCamera(-100, 100, 100, -100), [0, 0, 192], [0, 0, 0]), up)).toBe(false);
+    expect(cameraLooksUp(looking(new THREE.OrthographicCamera(-100, 100, 100, -100), [0, -100, 100], [0, 0, 0]), up)).toBe(true);
   });
 });
