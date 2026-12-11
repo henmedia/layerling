@@ -458,6 +458,8 @@ export function planSplitConnectors(runtime: ManifoldToplevel, wholePositive: Ma
   let tooSmall = 0;
   let tooThin = 0;
   const ordered = orderedPieces(pieces);
+  // A half too short for the probe anywhere leaves nothing to try again: no retries then (Discussion #2609, round 2).
+  const canReach = reaches(framedPositive, true) && (!bothHalves || reaches(framedNegative, false));
   // Piece by piece: where a connector does not fit its half, the next try spreads them over the spots that do, and the best
   // try is kept (Discussion #2609: two dowels side by side where both halves are thick, not one above the other with the
   // upper one in a thin place). A piece whose connectors all fit is not touched by what happens on another.
@@ -468,6 +470,10 @@ export function planSplitConnectors(runtime: ManifoldToplevel, wholePositive: Ma
       continue;
     }
     const asked = spots.length;
+    if (!canReach) {
+      tooThin += asked;
+      continue;
+    }
     const avoid: Array<{ x: number; y: number }> = [];
     let best: Array<[number, number]> = [];
     for (let round = 0; round < 8 && spots.length; round += 1) {
