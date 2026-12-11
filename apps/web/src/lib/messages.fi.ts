@@ -3224,6 +3224,8 @@ export const MESSAGES_FI: Partial<Record<MessageKey, string>> = {
   "inspector.wrapFullCircleHint": "Halkaisija määräytyy pituudesta, noin {diameter}, ja molemmat päät yhdistyvät yhdeksi suljetuksi renkaaksi.",
   "inspector.wrapHint": "Se, mikä makaa tasossa alustalla, nousee pystyyn seinämälle: vasemmalta oikealle kiertää sylinterin ympäri, ja takareunasta tulee yläreuna. Keskitä se lopuksi sylinteriin.",
   "inspector.wrapInwardHint": "Paksuus ulottuu seinämän sisään. Kun se asetetaan reiäksi ja keskitetään, se kaivertaa tämän halkaisijan mukaiseen sylinteriin.",
+  "inspector.wrapStanding": "Pystyssä (pystyyn asetettu kappale)",
+  "inspector.wrapStandingHint": "Pystyssä oleva kappale säilyttää korkeutensa: vasemmalta oikealle kulkee sylinterin ympäri, ja syvyydestä tulee paksuus, joten etupuoli nousee seinästä ulos. Keskitä se sen jälkeen sylinterille.",
   "inspector.wrapMeshHint": "Lopputulos on verkko: muodon omat asetukset katoavat sen jälkeen, joten säädä kaikki ensin valmiiksi. Kumoa palauttaa ne.",
   "inspector.wrapApply": "Kierrä",
   "inspector.surfaceTexture": "Pintakuviointi",

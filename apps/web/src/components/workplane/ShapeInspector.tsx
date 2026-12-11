@@ -7332,7 +7332,7 @@ export function ShapeInspector({
   onAlignFrameToFace?: () => void;
   alignFrameActive?: boolean;
   /** Wraps this body around a cylinder of the given diameter (#106). */
-  onWrapAroundCylinder?: (diameter: number, inward: boolean, fullCircle: boolean) => void;
+  onWrapAroundCylinder?: (diameter: number, inward: boolean, fullCircle: boolean, standing: boolean) => void;
   /** The cylinder the wrap card shows while it is open (Discussion #2580); null when it closes. */
   onWrapPreview?: (preview: CylinderWrapPreview | null) => void;
   /** The body as it is, without the source of a parametric shape laid over it: the wrap goes by its mesh. */
@@ -10522,7 +10522,7 @@ function CylinderWrapCard({
   shape: WorkplaneShape;
   workspace: WorkplaneWorkspaceSettings;
   disabled: boolean;
-  onWrap: (diameter: number, inward: boolean, fullCircle: boolean) => void;
+  onWrap: (diameter: number, inward: boolean, fullCircle: boolean, standing: boolean) => void;
   onPreview?: (preview: CylinderWrapPreview | null) => void;
   /** The body as it is, not with the source of a parametric shape laid over it: the wrap goes by its mesh. */
   bodyShape?: WorkplaneShape;
@@ -10542,6 +10542,8 @@ function CylinderWrapCard({
   // people then type the diameter of their cup or tube.
   const [diameter, setDiameter] = useState(() => Math.max(10, Math.round(shapeWidth(shape) / Math.PI * 1.25)));
   const [inward, setInward] = useState(false);
+  // An upright body keeps its height; its depth becomes the thickness (Discussion #2580).
+  const [standing, setStanding] = useState(false);
   // The cylinder the wrap would go round, shown while the card is open (Discussion #2580). Where the wrapped body will
   // stand: its axis lies behind the body's middle by the wall's middle radius, the lower rim at the body's bottom, the
   // height the body's depth (see cylinderWrappedShape).
@@ -10550,16 +10552,17 @@ function CylinderWrapCard({
     const bounds = boundsForShapes([bodyShape ?? shape]);
     if (!bounds) return null;
     const used = fullCircle ? fullCircleWrapDiameter(bounds.maxX - bounds.minX) : diameter;
-    const thickness = bounds.maxY - bounds.minY;
+    // Standing, the depth is the thickness and the height stays the height.
+    const thickness = standing ? bounds.maxZ - bounds.minZ : bounds.maxY - bounds.minY;
     const radius = used / 2;
     return {
       x: (bounds.minX + bounds.maxX) / 2,
       z: (bounds.minZ + bounds.maxZ) / 2 - (radius + (inward ? -thickness / 2 : thickness / 2)),
       bottom: bounds.minY,
-      height: bounds.maxZ - bounds.minZ,
+      height: standing ? bounds.maxY - bounds.minY : bounds.maxZ - bounds.minZ,
       radius,
     };
-  }, [open, onPreview, shape, bodyShape, fullCircle, diameter, inward]);
+  }, [open, onPreview, shape, bodyShape, fullCircle, diameter, inward, standing]);
   useEffect(() => {
     onPreview?.(preview);
   }, [onPreview, preview]);
@@ -10599,12 +10602,13 @@ function CylinderWrapCard({
             />
           )}
           <ToggleProperty label={t("inspector.wrapInward")} value={inward} disabled={disabled} onChange={setInward} />
+          <ToggleProperty label={t("inspector.wrapStanding")} value={standing} disabled={disabled} onChange={setStanding} />
           <p className="cylinder-wrap-hint">
-            {t(inward ? "inspector.wrapInwardHint" : "inspector.wrapHint")}
+            {t(standing ? "inspector.wrapStandingHint" : inward ? "inspector.wrapInwardHint" : "inspector.wrapHint")}
             <GuideHelpLink section="wrapCylinder" className="inspector-help-link" />
           </p>
           <p className="cylinder-wrap-hint">{t("inspector.wrapMeshHint")}</p>
-          <button className="inspector-action-button" type="button" disabled={disabled} onClick={() => onWrap(diameter, inward, fullCircle)}>
+          <button className="inspector-action-button" type="button" disabled={disabled} onClick={() => onWrap(diameter, inward, fullCircle, standing)}>
             <Cylinder size={17} strokeWidth={2.5} />
             <span>{t("inspector.wrapApply")}</span>
           </button>

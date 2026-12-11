@@ -1605,6 +1605,7 @@ export const tools = [
         diameter: { type: "number", description: "Diameter of the cylinder wall in mm, for example the outside of a cup." },
         inward: { type: "boolean", description: "Put the thickness into the wall instead of out of it. Default false." },
         fullCircle: { type: "boolean", description: "Go exactly once around: the diameter follows from the body's length and the two ends join into a closed ring. diameter is then ignored. Default false." },
+        standing: { type: "boolean", description: "The body stands upright instead of lying flat (Discussion #2580): its height stays the height on the wall, left to right still runs around the cylinder, and its depth becomes the thickness, the front standing out of the wall (inward: the front going into it). Without it the body is taken as a plate lying flat, and its height becomes the thickness. Default false." },
       },
     },
   },

@@ -197,6 +197,8 @@ Owinąć można każdą bryłę, także kształt z biblioteki: na przykład okr�
 
 Do grawerowania włącz {{ui:inspector.wrapInward}}: grubość wchodzi wtedy w ściankę. Zmień kształt w otwór, wyśrodkuj go i zgrupuj z walcem.
 
+Czy kształt to wysoka, pionowa bryła, a nie płaska płyta? Włącz {{ui:inspector.wrapStanding}}: wysokość pozostaje wtedy wysokością na ścianie, od lewej do prawej nadal biegnie wokół walca, a głębokość staje się grubością, więc przód wystaje ze ściany. Bez tego layerling traktuje bryłę jak płaską płytę, a jej wysokość staje się grubością.
+
 Kształt ma obiec dokładnie raz dookoła, jako pierścień albo opaska? Włącz {{ui:inspector.wrapFullCircle}}: layerling weźmie wtedy średnicę z długości kształtu, a oba końce połączą się w jeden zamknięty pierścień. Średnica wpisana ręcznie zostawiłaby tam szczelinę cienką jak włos.
 
 Dopóki karta jest otwarta, przezroczysty niebieski walec pokazuje średnicę i miejsce, w którym stanie kształt, za kształtem. Podąża za suwakiem i przełącznikami. To tylko pomoc dla oka i nigdy nie jest częścią modelu.

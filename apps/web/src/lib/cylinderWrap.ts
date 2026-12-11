@@ -25,6 +25,12 @@ export type CylinderWrapOptions = {
    * meet and become one closed ring. The given diameter is not used then.
    */
   fullCircle?: boolean;
+  /**
+   * A body that stands upright (Discussion #2580): its height stays the height on the wall, left to right still runs around,
+   * and its depth becomes the thickness - the front face stands outward (or, inward, goes into the wall). Without it the
+   * body is taken as a plate lying flat, and its height becomes the thickness.
+   */
+  standing?: boolean;
 };
 
 /**
@@ -85,6 +91,7 @@ export function fullCircleWrapDiameter(length: number) {
 export function wrapMeshAroundCylinder(mesh: CylinderWrapInput, options: CylinderWrapOptions, bender?: CylinderWrapBender): CylinderWrapResult | { error: CylinderWrapError } {
   if (!mesh.faces.length || !mesh.vertices.length) return { error: "empty" };
   if (!options.fullCircle && !(Number.isFinite(options.diameter) && options.diameter > 0)) return { error: "invalidDiameter" };
+  if (options.standing) return wrapStandingBody(mesh, options, bender);
 
   let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity, minZ = Infinity, maxZ = -Infinity;
   mesh.faces.forEach((face) => face.forEach((index) => {
@@ -137,6 +144,24 @@ export function wrapMeshAroundCylinder(mesh: CylinderWrapInput, options: Cylinde
     flatBottom: minY,
     thickness,
   };
+}
+
+/**
+ * A body that stands upright is laid down first - a turn about x by a quarter, which keeps the handedness: its depth
+ * runs up from the plate as thickness (the front face is the outermost), and its height runs back to front, the top
+ * towards the back, so the top is the top of the wall. After the wrap the position is read back in the upright frame.
+ */
+function wrapStandingBody(mesh: CylinderWrapInput, options: CylinderWrapOptions, bender?: CylinderWrapBender): CylinderWrapResult | { error: CylinderWrapError } {
+  let minY = Infinity, minZ = Infinity, maxZ = -Infinity;
+  const laid: CylinderWrapVec3[] = mesh.vertices.map(([x, y, z]) => {
+    minY = Math.min(minY, y);
+    minZ = Math.min(minZ, z); maxZ = Math.max(maxZ, z);
+    return [x, z, -y];
+  });
+  const result = wrapMeshAroundCylinder({ vertices: laid, faces: mesh.faces }, { ...options, standing: false }, bender);
+  if ("error" in result) return result;
+  // Where the body stood: its middle front to back, its bottom.
+  return { ...result, flatCenter: { x: result.flatCenter.x, z: (minZ + maxZ) / 2 }, flatBottom: minY };
 }
 
 /**

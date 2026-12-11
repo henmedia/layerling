@@ -197,6 +197,8 @@ Varje kropp går att svepa, en form från biblioteket också: säg ett rundat ta
 
 För en gravyr slår du på {{ui:inspector.wrapInward}}: tjockleken går då in i väggen. Gör formen till ett hål, centrera den och gruppera den med cylindern.
 
+Är formen en hög, upprätt kropp och inte en platt skiva? Slå på {{ui:inspector.wrapStanding}}: Då förblir höjden höjden på väggen, från vänster till höger går fortfarande runt cylindern, och djupet blir tjockleken, så framsidan sticker ut ur väggen. Utan den tar layerling kroppen som en platt skiva, och höjden blir tjockleken.
+
 Ska formen gå precis ett varv runt, som en ring eller ett band? Slå på {{ui:inspector.wrapFullCircle}}: då tar layerling diametern från formens längd, och båda ändarna blir en sluten ring. En diameter som skrivs in för hand skulle lämna en hårfin springa där.
 
 Så länge kortet är öppet visar en genomskinlig blå cylinder diametern och var formen kommer att stå, bakom formen. Den följer skjutreglaget och brytarna. Den är bara en hjälp för ögat och aldrig en del av modellen.

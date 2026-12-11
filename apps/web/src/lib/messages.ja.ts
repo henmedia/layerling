@@ -3232,6 +3232,8 @@ export const MESSAGES_JA: Partial<Record<MessageKey, string>> = {
   "inspector.wrapFullCircleHint": "直径は長さから決まり（約 {diameter}）、両端がつながって閉じたリングになります。",
   "inspector.wrapHint": "プリントベッドに平らに置かれたものが壁面に立ち上がります。左右が円柱の周りを回り、奥のエッジが上になります。その後、円柱の中心に合わせてください。",
   "inspector.wrapInwardHint": "厚さが壁の内側に入ります。穴にして中心を合わせると、この直径の円柱に彫刻します。",
+  "inspector.wrapStanding": "立てて巻く（縦長の物体）",
+  "inspector.wrapStandingHint": "縦長の物体は高さを保ちます。左から右へが円柱の周りになり、奥行きが厚みになるので、手前の面が壁から出ます。その後、円柱の中心に合わせます。",
   "inspector.wrapMeshHint": "結果はメッシュになり、シェイプ独自の設定は失われます。先にすべて設定してください。元に戻すと設定も戻ります。",
   "inspector.wrapApply": "巻き付ける",
   "inspector.surfaceTexture": "表面テクスチャ",

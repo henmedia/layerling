@@ -193,6 +193,8 @@ Ovinout lze každé těleso, i tvar z knihovny: třeba kulatou střechu, která 
 
 Pro rytinu zapněte {{ui:inspector.wrapInward}}. Tloušťka se zanoří do stěny. Tvar změňte na výřez, vystřeďte a slučte s válcem.
 
+Je tvar vysoké svislé těleso, ne plochá deska? Zapni {{ui:inspector.wrapStanding}}: výška pak zůstane výškou na stěně, zleva doprava dál běží kolem válce a hloubka se stane tloušťkou, takže přední strana vystupuje ze stěny. Bez tohoto přepínače bere layerling těleso jako plochou desku a jeho výška se stane tloušťkou.
+
 Má tvar jít přesně jednou dokola, jako prstenec nebo pásek? Zapni {{ui:inspector.wrapFullCircle}}: layerling pak vezme průměr z délky tvaru a oba konce se spojí v jeden uzavřený prstenec. Ručně zadaný průměr by tam nechal vlasovou škvíru.
 
 Dokud je karta otevřená, ukazuje průhledný modrý válec průměr a místo, kde bude tvar stát, za tvarem. Řídí se posuvníkem a přepínači. Je to jen pomůcka pro oko a nikdy není součástí modelu.

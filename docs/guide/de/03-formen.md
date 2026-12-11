@@ -198,6 +198,8 @@ Wickeln lässt sich jeder Körper, auch eine Form aus der Bibliothek: etwa ein R
 
 Für eine Gravur schaltest du {{ui:inspector.wrapInward}} ein: Dann geht die Dicke in die Wand hinein. Setze die Form als Aussparung, richte sie mittig aus und gruppiere sie mit dem Zylinder.
 
+Ist die Form ein hoher, aufrechter Körper statt einer flachen Platte? Schalte {{ui:inspector.wrapStanding}} ein: Dann bleibt die Höhe die Höhe an der Wand, links nach rechts läuft weiter um den Zylinder, und die Tiefe wird zur Dicke, die Vorderseite steht also aus der Wand heraus. Ohne den Schalter nimmt layerling den Körper als flache Platte, und seine Höhe wird zur Dicke.
+
 Soll die Form genau einmal herum gehen, als Ring oder Band? Schalte {{ui:inspector.wrapFullCircle}} ein: Dann nimmt layerling den Durchmesser aus der Länge der Form, und die beiden Enden werden zu einem geschlossenen Ring. Ein von Hand eingegebener Durchmesser ließe dort einen haarfeinen Spalt.
 
 Solange die Karte offen ist, zeigt ein durchsichtiger blauer Zylinder den Durchmesser und wo die Form stehen wird, hinter der Form. Er folgt dem Regler und den Schaltern. Er ist nur eine Hilfe fürs Auge und nie Teil des Modells.

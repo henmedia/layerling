@@ -197,6 +197,8 @@ Jokaisen kappaleen voi kiertää, myös kirjaston muodon: esimerkiksi pyöreän 
 
 Kaiverrusta varten kytke päälle asetus {{ui:inspector.wrapInward}}: paksuus kulkee silloin seinämän sisään. Tee muodosta reikä, keskitä se ja ryhmitä se sylinterin kanssa.
 
+Onko muoto korkea pystyssä oleva kappale eikä litteä levy? Kytke päälle {{ui:inspector.wrapStanding}}: korkeus pysyy seinällä korkeutena, vasemmalta oikealle kulkee edelleen sylinterin ympäri ja syvyydestä tulee paksuus, joten etupuoli nousee seinästä ulos. Ilman sitä layerling pitää kappaletta litteänä levynä, ja sen korkeudesta tulee paksuus.
+
 Pitäisikö muodon kiertää täsmälleen kerran ympäri, renkaana tai nauhana? Kytke {{ui:inspector.wrapFullCircle}} päälle: layerling ottaa silloin halkaisijan muodon pituudesta, ja molemmat päät yhdistyvät yhdeksi suljetuksi renkaaksi. Käsin syötetty halkaisija jättäisi siihen hiuksenohuen raon.
 
 Kun kortti on auki, läpinäkyvä sininen sylinteri näyttää halkaisijan ja paikan, johon muoto tulee, muodon takana. Se seuraa liukusäädintä ja kytkimiä. Se on vain silmän apu eikä koskaan osa mallia.

@@ -197,6 +197,8 @@ Bármely test feltekerhető, a könyvtár formái is: például egy íves tető,
 
 Gravíráshoz kapcsold be a {{ui:inspector.wrapInward}} kapcsolót: ilyenkor a vastagság a falba megy. Tedd lyukká az alakzatot, igazítsd középre, és csoportosítsd a hengerrel.
 
+A forma magas, álló test, nem lapos lemez? Kapcsold be a {{ui:inspector.wrapStanding}} opciót: a magasság ilyenkor a falon is magasság marad, balról jobbra továbbra is a henger körül fut, a mélység pedig vastagság lesz, így az eleje kiáll a falból. Nélküle a layerling a testet lapos lemeznek veszi, és a magassága lesz a vastagság.
+
 Pontosan egyszer kell körbeérnie a formának, gyűrűként vagy szalagként? Kapcsold be: {{ui:inspector.wrapFullCircle}}. Ekkor a layerling a forma hosszából veszi az átmérőt, és a két vég egy zárt gyűrűvé áll össze. A kézzel beírt átmérő hajszálvékony rést hagyna ott.
 
 Amíg a kártya nyitva van, egy átlátszó kék henger mutatja az átmérőt és azt a helyet, ahol az alakzat állni fog, az alakzat mögött. Követi a csúszkát és a kapcsolókat. Csak szemmel látható segítség, és soha nem része a modellnek.

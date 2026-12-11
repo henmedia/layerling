@@ -197,6 +197,8 @@ Setiap jasad boleh dibalut, termasuk bentuk daripada pustaka: bumbung bulat, mis
 
 Untuk ukiran, hidupkan {{ui:inspector.wrapInward}}: ketebalan kemudian masuk ke dalam dinding. Jadikan bentuk itu lubang, tengahkan ia dan kumpulkan dengan silinder.
 
+Adakah bentuk itu jasad tinggi yang berdiri tegak dan bukan plat rata? Hidupkan {{ui:inspector.wrapStanding}}: ketinggian kekal sebagai ketinggian pada dinding, kiri ke kanan masih mengelilingi silinder, dan kedalaman menjadi ketebalan, jadi bahagian hadapan menonjol dari dinding. Tanpanya, layerling menganggap jasad itu plat rata dan ketinggiannya menjadi ketebalan.
+
 Perlu bentuk itu mengelilingi tepat sekali, seperti cincin atau jalur? Hidupkan {{ui:inspector.wrapFullCircle}}: layerling kemudian mengambil diameter daripada panjang bentuk, dan kedua-dua hujung bersambung menjadi satu cincin tertutup. Diameter yang ditaip secara manual akan meninggalkan celah halus di situ.
 
 Selagi kad dibuka, sebuah silinder biru lut sinar menunjukkan diameter dan tempat bentuk itu akan berdiri, di belakang bentuk. Ia mengikut gelangsar dan suis. Ia hanyalah bantuan mata dan tidak pernah menjadi sebahagian daripada model.

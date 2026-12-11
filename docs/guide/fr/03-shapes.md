@@ -197,6 +197,8 @@ Tout corps peut être enroulé, une forme de la bibliothèque aussi : par exempl
 
 Pour une gravure, activez {{ui:inspector.wrapInward}} : l'épaisseur va alors dans le mur. Faites un trou dans la forme, centrez-la et regroupez-la avec le cylindre.
 
+La forme est-elle un corps haut et vertical plutôt qu'une plaque plate ? Active {{ui:inspector.wrapStanding}} : la hauteur reste alors la hauteur sur la paroi, de gauche à droite fait toujours le tour du cylindre, et la profondeur devient l'épaisseur, de sorte que la face avant ressort de la paroi. Sans cette option, layerling prend le corps pour une plaque à plat, et sa hauteur devient l'épaisseur.
+
 La forme doit faire exactement un tour, comme un anneau ou un bandeau ? Active {{ui:inspector.wrapFullCircle}} : layerling prend alors le diamètre dans la longueur de la forme, et les deux bouts se rejoignent en un anneau fermé. Un diamètre saisi à la main y laisserait une fente fine comme un cheveu.
 
 Tant que la carte est ouverte, un cylindre bleu transparent montre le diamètre et l'endroit où la forme se placera, derrière elle. Il suit le curseur et les interrupteurs. Ce n'est qu'une aide visuelle et il ne fait jamais partie du modèle.

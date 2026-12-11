@@ -183,4 +183,47 @@ describe("wrapping a flat body around a cylinder (#106)", () => {
     expect(wrapMeshAroundCylinder(plateBox(10, 20, 10), { diameter: 30, inward: true })).toEqual({ error: "tooThick" });
     expect(wrapMeshAroundCylinder({ vertices: [], faces: [] }, { diameter: 30 })).toEqual({ error: "empty" });
   });
+  // Discussion #2580: an upright body, 30 mm tall, 20 wide and 6 deep, stands on the plate.
+  it("keeps the height of a standing body and makes its depth the thickness", () => {
+    const upright = plateBox(20, 30, 6, { x: 5, y: 2, z: 7 });
+    const result = wrapMeshAroundCylinder(upright, { diameter: 100, standing: true });
+    if ("error" in result) throw new Error(result.error);
+    expect(result.height).toBeCloseTo(30, 6);
+    expect(result.thickness).toBeCloseTo(6, 6);
+    // Where it stood: its middle front to back, its bottom.
+    expect(result.flatCenter.x).toBeCloseTo(5, 6);
+    expect(result.flatCenter.z).toBeCloseTo(7, 6);
+    expect(result.flatBottom).toBeCloseTo(2, 6);
+    expect(result.outerRadius).toBeCloseTo(56, 6);
+    let minY = Infinity, maxY = -Infinity, maxRadius = 0;
+    for (let i = 0; i < result.positions.length; i += 3) {
+      minY = Math.min(minY, result.positions[i + 1]);
+      maxY = Math.max(maxY, result.positions[i + 1]);
+      maxRadius = Math.max(maxRadius, Math.hypot(result.positions[i], result.positions[i + 2]));
+    }
+    expect(minY).toBeCloseTo(0, 6);
+    expect(maxY).toBeCloseTo(30, 6);
+    expect(maxRadius).toBeCloseTo(56, 2);
+    // Not mirrored: the wrapped body encloses a positive volume, the plate's grown by the bend (its middle lies at 53 on a wall of 50).
+    expect(signedVolume(result.positions)).toBeGreaterThan(0);
+    expect(signedVolume(result.positions)).toBeCloseTo(20 * 30 * 6 * (53 / 50), -1);
+  });
+
+  it("puts the front of a standing body outward, and into the wall when inward", () => {
+    const upright = plateBox(10, 10, 4);
+    const out = wrapMeshAroundCylinder(upright, { diameter: 60, standing: true });
+    const inside = wrapMeshAroundCylinder(upright, { diameter: 60, standing: true, inward: true });
+    if ("error" in out || "error" in inside) throw new Error("wrap failed");
+    expect(out.outerRadius).toBeCloseTo(34, 6);
+    expect(inside.outerRadius).toBeCloseTo(30, 6);
+  });
+
+  it("wraps a flat plate as before when standing is off", () => {
+    const flat = plateBox(20, 2, 30);
+    const a = wrapMeshAroundCylinder(flat, { diameter: 100 });
+    const b = wrapMeshAroundCylinder(flat, { diameter: 100, standing: false });
+    if ("error" in a || "error" in b) throw new Error("wrap failed");
+    expect(b.positions).toEqual(a.positions);
+    expect(a.height).toBeCloseTo(30, 6);
+  });
 });

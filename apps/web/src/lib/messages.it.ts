@@ -3305,6 +3305,8 @@ export const MESSAGES_IT: Partial<Record<MessageKey, string>> = {
   "inspector.wrapFullCircleHint": "Il diametro deriva dalla lunghezza, circa {diameter}, e le due estremità si uniscono in un anello chiuso.",
   "inspector.wrapHint": "Ciò che è appoggiato sul piano si dispone in verticale sulla parete: da sinistra a destra si avvolge attorno al cilindro e il bordo posteriore diventa quello superiore. Poi centra la forma sul cilindro.",
   "inspector.wrapInwardHint": "Lo spessore entra nella parete. Impostando la forma come foro e centrandola, si incide un cilindro di questo diametro.",
+  "inspector.wrapStanding": "In piedi (corpo verticale)",
+  "inspector.wrapStandingHint": "Un corpo verticale mantiene la sua altezza: da sinistra a destra gira intorno al cilindro e la sua profondità diventa lo spessore, così il lato anteriore sporge dalla parete. Poi centralo sul cilindro.",
   "inspector.wrapMeshHint": "Il risultato è una mesh: le impostazioni proprie della forma spariscono, quindi imposta tutto prima. Annulla le ripristina.",
   "inspector.wrapApply": "Avvolgi",
   "inspector.surfaceTexture": "Texture della superficie",

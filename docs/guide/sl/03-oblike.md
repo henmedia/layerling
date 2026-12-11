@@ -197,6 +197,8 @@ Oviti je mogoče vsako telo, tudi obliko iz knjižnice: na primer okroglo streho
 
 Za gravuro vklopi {{ui:inspector.wrapInward}}: potem gre debelina v steno. Obliko nastavi kot luknjo, jo poravnaj na sredino in združi v skupino z valjem.
 
+Ali je oblika visoko pokončno telo in ne ploščata plošča? Vklopi {{ui:inspector.wrapStanding}}: višina ostane višina na steni, z leve proti desni še vedno teče okoli valja, globina pa postane debelina, zato sprednja stran moli iz stene. Brez tega stikala layerling telo obravnava kot ploščato ploščo in njegova višina postane debelina.
+
 Naj gre oblika natanko enkrat okoli, kot obroč ali trak? Vklopi {{ui:inspector.wrapFullCircle}}: layerling tedaj vzame premer iz dolžine oblike, oba konca pa se združita v en zaprt obroč. Ročno vpisan premer bi tam pustil las tanko režo.
 
 Dokler je kartica odprta, prosojen modri valj kaže premer in mesto, kjer bo stala oblika, za obliko. Sledi drsniku in stikalom. Je le pomoč za oko in nikoli ni del modela.

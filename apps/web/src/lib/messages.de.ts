@@ -3240,6 +3240,8 @@ export const MESSAGES_DE: Record<MessageKey, string> = {
   "inspector.wrapFullCircleHint": "Der Durchmesser ergibt sich aus der Länge, etwa {diameter}, und die beiden Enden werden zu einem geschlossenen Ring.",
   "inspector.wrapHint": "Was flach auf der Platte liegt, stellt sich auf die Wand: links nach rechts läuft um den Zylinder, der hintere Rand wird oben. Danach mittig am Zylinder ausrichten.",
   "inspector.wrapInwardHint": "Die Dicke geht in die Wand hinein. Als Aussparung gesetzt und mittig ausgerichtet, graviert das in einen Zylinder dieses Durchmessers.",
+  "inspector.wrapStanding": "Stehend (aufrechter Körper)",
+  "inspector.wrapStandingHint": "Ein aufrechter Körper behält seine Höhe: links nach rechts läuft um den Zylinder, und seine Tiefe wird zur Dicke, seine Vorderseite steht also aus der Wand heraus. Danach mittig am Zylinder ausrichten.",
   "inspector.wrapMeshHint": "Das Ergebnis ist ein Netz: Die eigenen Einstellungen der Form sind danach weg, stelle also vorher alles ein. Rückgängig bringt sie zurück.",
   "inspector.wrapApply": "Wickeln",
   "inspector.surfaceTexture": "Oberfläche",

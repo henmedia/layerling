@@ -197,6 +197,8 @@ Todos os corpos podem ser envolvidos, incluindo uma forma da biblioteca: por exe
 
 Para uma gravação, ativa {{ui:inspector.wrapInward}}: a espessura entra então na parede. Transforma a forma num furo, centra-a e agrupa-a com o cilindro.
 
+A forma é um corpo alto e vertical, e não uma placa plana? Ative {{ui:inspector.wrapStanding}}: a altura continua a ser a altura na parede, da esquerda para a direita continua a contornar o cilindro e a profundidade passa a ser a espessura, de modo que a frente sai da parede. Sem esta opção, o layerling toma o corpo como uma placa plana e a altura passa a ser a espessura.
+
 A forma deve dar exatamente uma volta completa, como um anel ou uma faixa? Ativa {{ui:inspector.wrapFullCircle}}: o layerling calcula então o diâmetro a partir do comprimento da forma e ambas as extremidades unem-se num anel fechado. Um diâmetro escrito à mão deixaria aí uma fenda milimétrica.
 
 Enquanto o cartão está aberto, um cilindro azul transparente mostra o diâmetro e onde a forma ficará, atrás dela. Acompanha o cursor e os interruptores. É apenas uma ajuda visual e nunca faz parte do modelo.

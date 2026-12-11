@@ -193,6 +193,8 @@ Elk lichaam kan worden gewikkeld, ook een vorm uit de bibliotheek: bijvoorbeeld 
 
 Voor een gravure zet je {{ui:inspector.wrapInward}} aan: de dikte gaat dan de wand in. Maak de vorm een gat, centreer hem en groepeer hem met de cilinder.
 
+Is de vorm een hoog, rechtopstaand lichaam in plaats van een platte plaat? Schakel {{ui:inspector.wrapStanding}} in: de hoogte blijft dan de hoogte op de wand, van links naar rechts loopt nog steeds rond de cilinder en de diepte wordt de dikte, zodat de voorkant uit de wand steekt. Zonder die schakelaar neemt layerling het lichaam als platte plaat en wordt de hoogte de dikte.
+
 Moet de vorm precies één keer rondgaan, als ring of band? Zet {{ui:inspector.wrapFullCircle}} aan: layerling neemt dan de diameter uit de lengte van de vorm, en beide uiteinden worden één gesloten ring. Een met de hand ingevulde diameter zou daar een haarfijne spleet laten.
 
 Zolang de kaart openstaat, laat een doorzichtige blauwe cilinder de diameter zien en waar de vorm komt te staan, achter de vorm. Hij volgt de schuifregelaar en de schakelaars. Hij is alleen een hulp voor het oog en nooit deel van het model.

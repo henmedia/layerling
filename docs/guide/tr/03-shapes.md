@@ -197,6 +197,8 @@ Her gövde sarılabilir, kütüphaneden alınan bir şekil de: örneğin yuvarla
 
 Oyma işlemi için {{ui:inspector.wrapInward}} seçeneğini açın: kalınlık bu kez duvarın içine doğru gider. Şekli delik yapın, ortalayın ve silindirle gruplayın.
 
+Şekil düz bir levha değil de uzun, dik duran bir gövde mi? {{ui:inspector.wrapStanding}} seçeneğini aç: yükseklik duvarda da yükseklik kalır, soldan sağa yine silindirin etrafında döner ve derinlik kalınlık olur, böylece ön yüz duvardan dışarı çıkar. Seçenek kapalıyken layerling gövdeyi düz bir levha sayar ve yüksekliği kalınlık olur.
+
 Şeklin bir halka veya bant gibi tam bir tur dönmesini mi istiyorsunuz? {{ui:inspector.wrapFullCircle}} seçeneğini açın: layerling bu durumda çapı şeklin uzunluğundan alır ve iki uç tek bir kapalı halka halinde birleşir. Elle yazılan bir çap orada ince bir yarık bırakabilir.
 
 Kart açıkken, saydam mavi bir silindir çapı ve şeklin duracağı yeri, şeklin arkasında gösterir. Kaydırıcıyı ve anahtarları izler. Yalnızca göz için bir yardımdır ve hiçbir zaman modelin parçası olmaz.

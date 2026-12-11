@@ -8,6 +8,7 @@ code still carries it - so a lower number further down is older, not newer.
 
 ### Shapes and tools
 
+- **Wrap around a cylinder: an upright body keeps its height (Discussion #2580, uninteressant2026):** The wrap takes a body as a plate lying flat, so a tall body, a teardrop standing 30 mm high, ended up with its height as the thickness and looked turned by 90 degrees. A new switch **Standing (upright body)** in the card keeps the height as the height on the wall, lets left to right run around the cylinder and makes the depth the thickness, the front standing out of the wall (inward: into it). The see-through cylinder follows it. Off by default, so every wrap works as before. MCP: `standing` on `layerling_wrap_around_cylinder`. Guide chapter 3 in 28 languages.
 - **One VESA plate card instead of two (Discussion #2590, Bav-Peek):** The library had a card for 75 × 75 and one for 100 × 100, although the hole pattern is a setting of the plate. There is one card now, **VESA plate**, starting with the 75 mm pattern; **Hole pattern** in its settings switches to 100. Plates already placed, saved defaults and MCP (`vesaSpacing`) work as before, and the command search still finds it by "vesa 100".
 
 ### Fixes

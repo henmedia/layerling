@@ -197,6 +197,8 @@ Orice corp poate fi înfășurat, inclusiv o formă din bibliotecă: de exemplu 
 
 Pentru o gravură, activează {{ui:inspector.wrapInward}}: grosimea merge atunci în interiorul peretelui. Fă din formă o gaură, centreaz-o și grupeaz-o cu cilindrul.
 
+Forma este un corp înalt și vertical, nu o placă plată? Activează {{ui:inspector.wrapStanding}}: înălțimea rămâne înălțime pe perete, de la stânga la dreapta înconjoară în continuare cilindrul, iar adâncimea devine grosimea, așa că fața iese din perete. Fără această opțiune, layerling consideră corpul o placă plată, iar înălțimea lui devine grosimea.
+
 Forma trebuie să facă exact o tură, ca un inel sau o bandă? Activează {{ui:inspector.wrapFullCircle}}: layerling ia atunci diametrul din lungimea formei, iar cele două capete se unesc într-un inel închis. Un diametru introdus de mână ar lăsa acolo o fantă subțire cât un fir de păr.
 
 Cât timp cardul este deschis, un cilindru albastru transparent arată diametrul și locul unde va sta forma, în spatele ei. Urmează glisorul și comutatoarele. Este doar un ajutor pentru ochi și nu face niciodată parte din model.

@@ -193,6 +193,8 @@ Si può avvolgere qualsiasi corpo, anche una forma della libreria: per esempio u
 
 Per un’incisione, attiva {{ui:inspector.wrapInward}}: lo spessore penetrerà nella parete. Imposta la forma come foro, centrala e raggruppala con il cilindro.
 
+La forma è un corpo alto e verticale e non una piastra piatta? Attiva {{ui:inspector.wrapStanding}}: l'altezza resta l'altezza sulla parete, da sinistra a destra continua a girare intorno al cilindro e la profondità diventa lo spessore, così il lato anteriore sporge dalla parete. Senza questa opzione layerling considera il corpo una piastra piatta e la sua altezza diventa lo spessore.
+
 La forma deve fare esattamente un giro, come un anello o una fascia? Attiva {{ui:inspector.wrapFullCircle}}: layerling prende allora il diametro dalla lunghezza della forma, e le due estremità si uniscono in un anello chiuso. Un diametro scritto a mano lascerebbe lì una fessura sottile come un capello.
 
 Finché la scheda è aperta, un cilindro azzurro trasparente mostra il diametro e dove starà la forma, dietro di essa. Segue il cursore e gli interruttori. È solo un aiuto visivo e non fa mai parte del modello.

@@ -3241,6 +3241,8 @@ export const MESSAGES_NL: Record<MessageKey, string> = {
   "inspector.wrapFullCircleHint": "De diameter volgt uit de lengte, ongeveer {diameter}, en beide uiteinden worden één gesloten ring.",
   "inspector.wrapHint": "Wat plat op het bed ligt, komt rechtop op de wand te staan: van links naar rechts loopt rond de cilinder, de achterrand wordt de bovenkant. Centreer het daarna op de cilinder.",
   "inspector.wrapInwardHint": "De dikte gaat de wand in. Als gat en gecentreerd graveert het een cilinder met deze diameter.",
+  "inspector.wrapStanding": "Staand (rechtopstaand lichaam)",
+  "inspector.wrapStandingHint": "Een rechtopstaand lichaam behoudt zijn hoogte: van links naar rechts loopt het rond de cilinder en de diepte wordt de dikte, zodat de voorkant uit de wand steekt. Centreer het daarna op de cilinder.",
   "inspector.wrapMeshHint": "Het resultaat is een mesh: de eigen instellingen van de vorm zijn daarna weg, dus stel eerst alles in. Ongedaan maken haalt ze terug.",
   "inspector.wrapApply": "Wikkelen",
   "inspector.surfaceTexture": "Oppervlaktestructuur",

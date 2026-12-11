@@ -3227,6 +3227,8 @@ export const MESSAGES_FR: Partial<Record<MessageKey, string>> = {
   "inspector.wrapFullCircleHint": "Le diamètre découle de la longueur, environ {diameter}, et les deux bouts se rejoignent en un anneau fermé.",
   "inspector.wrapHint": "Ce qui repose à plat sur la plaque se dresse sur le mur : de gauche à droite tourne autour du cylindre, le bord arrière devient le dessus. Centrez-le ensuite sur le cylindre.",
   "inspector.wrapInwardHint": "L'épaisseur va dans le mur. Posé en trou et centré, il grave un cylindre de ce diamètre.",
+  "inspector.wrapStanding": "Debout (corps vertical)",
+  "inspector.wrapStandingHint": "Un corps vertical garde sa hauteur : de gauche à droite, il fait le tour du cylindre, et sa profondeur devient l'épaisseur, de sorte que sa face avant ressort de la paroi. Centre-le ensuite sur le cylindre.",
   "inspector.wrapMeshHint": "Le résultat est un maillage : les réglages propres à la forme disparaissent, réglez donc tout avant. Annuler les fait revenir.",
   "inspector.wrapApply": "Enveloppement",
   "inspector.surfaceTexture": "Texture de surface",

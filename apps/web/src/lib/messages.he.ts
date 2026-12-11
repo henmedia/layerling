@@ -3240,6 +3240,8 @@ export const MESSAGES_HE: Partial<Record<MessageKey, string>> = {
   "inspector.wrapFullCircleHint": "הקוטר נגזר מהאורך, בערך {diameter}, ושני הקצוות מתחברים לטבעת סגורה אחת.",
   "inspector.wrapHint": "מה ששוכב שטוח על המשטח נעמד על הדופן: משמאל לימין מקיף את הגליל, הקצה האחורי הופך לחלק העליון. אחר כך למרכז אותו על הגליל.",
   "inspector.wrapInwardHint": "העובי נכנס לתוך הדופן. כחור וממורכז, הוא חורט גליל בקוטר הזה.",
+  "inspector.wrapStanding": "עומד (גוף זקוף)",
+  "inspector.wrapStandingHint": "גוף זקוף שומר על הגובה שלו: משמאל לימין הוא מקיף את הגליל, והעומק שלו הופך לעובי, כך שהחזית בולטת מהדופן. לאחר מכן מרכזו על הגליל.",
   "inspector.wrapMeshHint": "התוצאה היא רשת: ההגדרות של הצורה נעלמות לאחר מכן, לכן כדאי לקבוע הכול קודם. ביטול מחזיר אותן.",
   "inspector.wrapApply": "עטיפה",
   "inspector.surfaceTexture": "מרקם משטח",

@@ -197,6 +197,8 @@ Every body can be wrapped, a shape from the library too: a round roof, say, that
 
 For an engraving, switch on {{ui:inspector.wrapInward}}: the thickness then goes into the wall. Make the shape a hole, centre it and group it with the cylinder.
 
+Is the shape a tall, upright body rather than a flat plate? Switch on {{ui:inspector.wrapStanding}}: its height then stays the height on the wall, left to right still runs around the cylinder, and its depth becomes the thickness, so its front stands out of the wall. Without it, layerling takes the body as a plate lying flat on the plate, and its height becomes the thickness.
+
 Should the shape go exactly once around, as a ring or a band? Switch on {{ui:inspector.wrapFullCircle}}: layerling then takes the diameter from the shape's length, and both ends join into one closed ring. A diameter typed in by hand would leave a hairline slit there.
 
 While this card is open, a see-through blue cylinder shows the diameter and where the shape will stand, behind the shape. It follows the slider and the switches. It is only a help for the eye and never part of the model.

@@ -3342,6 +3342,8 @@ export const MESSAGES_CS: Record<MessageKey, string> = {
   "inspector.wrapFullCircleHint": "Průměr vychází z délky, asi {diameter}, a oba konce se spojí v jeden uzavřený prstenec.",
   "inspector.wrapHint": "Plochý tvar se postaví na stěnu válce: směr zleva doprava vede po obvodu a zadní hrana se stane horní. Potom jej na válci vystřeďte.",
   "inspector.wrapInwardHint": "Tloušťka směřuje do stěny. Po nastavení jako výřez a vystředění vytvoří rytinu ve válci s tímto průměrem.",
+  "inspector.wrapStanding": "Stojící (svislé těleso)",
+  "inspector.wrapStandingHint": "Svislé těleso si zachová výšku: zleva doprava běží kolem válce a jeho hloubka se stane tloušťkou, takže jeho přední strana vystupuje ze stěny. Potom ho vystřed na válec.",
   "inspector.wrapMeshHint": "Výsledkem je síť: vlastní nastavení tvaru jsou pak pryč, proto vše nastavte předem. Zpět je vrátí.",
   "inspector.wrapApply": "Obtočit",
   "inspector.surfaceTexture": "Povrchová textura",

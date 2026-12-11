@@ -197,6 +197,8 @@ Qualquer sólido pode ser envolvido, uma forma da biblioteca também: um telhado
 
 Para uma gravação em baixo-relevo, ligue {{ui:inspector.wrapInward}}: a espessura então entra na parede. Transforme a forma em buraco, centralize-a e agrupe-a com o cilindro.
 
+A forma é um corpo alto e vertical, e não uma placa plana? Ative {{ui:inspector.wrapStanding}}: a altura continua sendo a altura na parede, da esquerda para a direita continua contornando o cilindro e a profundidade vira a espessura, de modo que a frente sai da parede. Sem essa opção, o layerling toma o corpo como uma placa plana e a altura vira a espessura.
+
 A forma deve dar exatamente uma volta, como um anel ou uma faixa? Ative {{ui:inspector.wrapFullCircle}}: o layerling tira então o diâmetro do comprimento da forma, e as duas pontas se unem em um anel fechado. Um diâmetro digitado à mão deixaria ali uma fresta fina como um fio de cabelo.
 
 Enquanto o cartão está aberto, um cilindro azul transparente mostra o diâmetro e onde a forma vai ficar, atrás dela. Ele acompanha o controle deslizante e as chaves. É só uma ajuda visual e nunca faz parte do modelo.

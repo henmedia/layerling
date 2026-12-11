@@ -3241,6 +3241,8 @@ export const MESSAGES_EN = {
   "inspector.wrapFullCircleHint": "The diameter follows from the length, about {diameter}, and both ends join into one closed ring.",
   "inspector.wrapHint": "What lies flat on the plate stands up on the wall: left to right runs around the cylinder, the back edge becomes the top. Then centre it on the cylinder.",
   "inspector.wrapInwardHint": "The thickness goes into the wall. Set as a hole and centred, it engraves a cylinder of this diameter.",
+  "inspector.wrapStanding": "Standing (upright body)",
+  "inspector.wrapStandingHint": "An upright body keeps its height: left to right runs around the cylinder, and its depth becomes the thickness, so its front stands out of the wall. Then centre it on the cylinder.",
   "inspector.wrapMeshHint": "The result is a mesh: the shape's own settings are gone afterwards, so set everything first. Undo brings them back.",
   "inspector.wrapApply": "Wrap",
   "inspector.surfaceTexture": "Surface texture",

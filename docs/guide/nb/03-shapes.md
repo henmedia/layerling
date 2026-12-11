@@ -197,6 +197,8 @@ Hvert legeme kan vikles, også en form fra biblioteket: for eksempel et rundt ta
 
 For en gravering slår du på {{ui:inspector.wrapInward}}: da går tykkelsen inn i veggen. Gjør formen om til et hull, sentrer den og grupper den med sylinderen.
 
+Er formen en høy, oppreist kropp og ikke en flat plate? Slå på {{ui:inspector.wrapStanding}}: Da forblir høyden høyden på veggen, fra venstre til høyre går fortsatt rundt sylinderen, og dybden blir til tykkelsen, så forsiden står ut av veggen. Uten den tar layerling kroppen som en flat plate, og høyden blir til tykkelsen.
+
 Skal formen gå nøyaktig én gang rundt, som en ring eller et bånd? Slå på {{ui:inspector.wrapFullCircle}}: Da tar layerling diameteren fra formens lengde, og begge endene blir til én lukket ring. En diameter skrevet inn for hånd ville etterlate en hårfin sprekk der.
 
 Så lenge kortet er åpent, viser en gjennomsiktig blå sylinder diameteren og hvor formen kommer til å stå, bak formen. Den følger glideren og bryterne. Den er bare en hjelp for øyet og aldri en del av modellen.

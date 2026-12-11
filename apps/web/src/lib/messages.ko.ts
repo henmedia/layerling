@@ -3224,6 +3224,8 @@ export const MESSAGES_KO: Partial<Record<MessageKey, string>> = {
   "inspector.wrapFullCircleHint": "지름은 길이에서 정해지며(약 {diameter}), 양 끝이 이어져 닫힌 고리 하나가 됩니다.",
   "inspector.wrapHint": "플레이트 위에 평평하게 놓인 도형을 세워 벽면에 감쌉니다. 왼쪽에서 오른쪽이 원기둥 둘레가 되고, 뒤쪽 가장자리가 위쪽이 됩니다. 이후 원기둥 중심에 맞추세요.",
   "inspector.wrapInwardHint": "두께가 벽 안쪽으로 들어갑니다. 구멍으로 설정하고 중심에 맞추면 이 지름의 원기둥에 음각을 새깁니다.",
+  "inspector.wrapStanding": "세워서 (세로로 선 물체)",
+  "inspector.wrapStandingHint": "세로로 선 물체는 높이를 유지합니다. 왼쪽에서 오른쪽이 원통을 한 바퀴 돌고 깊이가 두께가 되어 앞면이 벽에서 튀어나옵니다. 그다음 원통에 중앙 정렬하세요.",
   "inspector.wrapMeshHint": "결과물은 메시로 변환되므로 도형 자체의 설정은 사라집니다. 모든 설정을 먼저 마친 뒤 적용하세요. 실행 취소로 되돌릴 수 있습니다.",
   "inspector.wrapApply": "감싸기",
   "inspector.surfaceTexture": "표면 텍스처",

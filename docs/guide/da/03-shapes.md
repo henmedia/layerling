@@ -202,6 +202,8 @@ Ethvert legeme kan vikles, også en form fra biblioteket: for eksempel et rundt 
 
 Til en gravering, slå {{ui:inspector.wrapInward}} til: tykkelsen går så ind i væggen. Gør formen til et hul, centrér den og gruppér den med cylinderen.
 
+Er formen en høj, opretstående krop og ikke en flad plade? Slå {{ui:inspector.wrapStanding}} til: Så forbliver højden højden på væggen, fra venstre mod højre løber stadig rundt om cylinderen, og dybden bliver til tykkelsen, så forsiden står ud af væggen. Uden den tager layerling kroppen som en flad plade, og dens højde bliver til tykkelsen.
+
 Skal formen gå præcis én gang rundt, som en ring eller et bånd? Slå {{ui:inspector.wrapFullCircle}} til: Så tager layerling diameteren fra formens længde, og begge ender samles til én lukket ring. En diameter tastet ind i hånden ville efterlade en hårfin sprække der.
 
 Så længe kortet er åbent, viser en gennemsigtig blå cylinder diameteren og hvor formen kommer til at stå, bag formen. Den følger skyderen og kontakterne. Den er kun en hjælp for øjet og aldrig en del af modellen.

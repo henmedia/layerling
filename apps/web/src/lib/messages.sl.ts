@@ -2272,6 +2272,8 @@ export const MESSAGES_SL: Partial<Record<MessageKey, string>> = {
   "inspector.wrapFullCircleHint": "Premer izhaja iz dolžine, približno {diameter}, oba konca pa se združita v en zaprt obroč.",
   "inspector.wrapHint": "Kar leži ravno na plošči, se postavi pokonci na steno: od leve proti desni teče okoli valja, zadnji rob postane vrh. Nato ga poravnaj na sredino valja.",
   "inspector.wrapInwardHint": "Debelina gre v steno. Če je nastavljeno kot luknja in poravnano na sredino, vgravira valj tega premera.",
+  "inspector.wrapStanding": "Stoječe (pokončno telo)",
+  "inspector.wrapStandingHint": "Pokončno telo ohrani višino: z leve proti desni teče okoli valja, njegova globina pa postane debelina, zato sprednja stran moli iz stene. Nato ga poravnaj na sredino valja.",
   "inspector.wrapMeshHint": "Rezultat je mreža: lastne nastavitve oblike potem izginejo, zato prej vse nastavi. Razveljavitev jih vrne.",
   "inspector.wrapApply": "Ovij",
   "inspector.surfaceTexture": "Površinska tekstura",
