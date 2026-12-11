@@ -6,10 +6,12 @@
     },
     "title": {
       "en": "Pipe clamp for two pipes, and more screws",
+      "da": "Rørbøjle til to rør og flere skruer",
       "de": "Rohrschelle für zwei Rohre und mehr Schrauben"
     },
     "body": {
       "en": "The pipe clamp can now hold two pipes side by side. Give the new setting Second pipe diameter a value above 0 and a second ring joins the first, with its own diameter. In one piece each ring has its own gap and screw at its end; as two halves one gap runs through both rings and a screw sits at each end.\n\nOn a wide clamp you can also set Screws along the width: several screws side by side, with the width growing to hold them. The line under Parts tells you how many screws and nuts to buy.",
+      "da": "Rørbøjlen kan nu holde to rør side om side. Giv den nye indstilling \"Diameter på det andet rør\" en værdi over 0, så kommer der en ring til ved siden af den første, med sin egen diameter. I ét stykke har hver ring sin egen spalte og skrue i sin ende; som to halvdele løber én spalte gennem begge ringe, og der sidder en skrue i hver ende.\n\nPå en bred bøjle kan du også sætte \"Skruer langs bredden\": flere skruer side om side, mens bredden vokser for at rumme dem. Linjen under \"Dele\" forteller, hvor mange skruer og møtrikker du skal købe.",
       "de": "Die Rohrschelle kann jetzt zwei Rohre nebeneinander halten. Gib der neuen Einstellung Zweites Rohr, Durchmesser einen Wert über 0, dann kommt neben den ersten Ring ein zweiter mit eigenem Durchmesser. Einteilig hat jeder Ring an seinem Ende einen eigenen Spalt und eine eigene Schraube; als zwei Hälften geht ein Spalt durch beide Ringe, und an jedem Ende sitzt eine Schraube.\n\nBei einer breiten Schelle kannst du außerdem Schrauben entlang der Breite einstellen: mehrere Schrauben nebeneinander, die Breite wächst mit. Die Zeile unter Teile sagt dir, wie viele Schrauben und Muttern du brauchst."
     },
     "guide": {
@@ -23,10 +25,12 @@
     },
     "title": {
       "en": "Magnets and inserts from any corner, or in all four",
+      "da": "Magneter og indsatser fra ethvert hjørne, eller i alle fire",
       "de": "Magnete und Einsätze von jeder Ecke aus, oder in allen vieren"
     },
     "body": {
       "en": "In the Magnet pocket and Thread insert windows you now choose which corner of the face the spot is measured from: type 2 mm and 2 mm from the upper right corner and the spot is just that far in from the top and the right.\n\nOne tick, One in each of the four corners, makes the same pocket or hole in all four corners at those distances, with a note if one does not fit or they stand too close together.",
+      "da": "I vinduerne \"Magnetlomme\" og \"Gevindindsats\" vælger du nu, hvilket hjørne af fladen stedet måles fra: tast 2 mm og 2 mm fra det øverste højre hjørne, så ligger stedet netop så langt ind fra toppen og fra højre side.\n\nSæt flueben i \"Ét i hvert af de fire hjørner\", og du får den samme lomme eller det samme hul i alle fire hjørner med de afstande, med en note, hvis et ikke passer eller de står for tæt sammen.",
       "de": "In den Fenstern Magnettasche und Gewindeeinsatz wählst du jetzt, von welcher Ecke der Fläche die Stelle gemessen wird: Gib 2 mm und 2 mm von der Ecke rechts oben ein, und die Stelle liegt genau so weit von oben und von rechts entfernt.\n\nMit einem Haken, Je eines in den vier Ecken, entsteht dieselbe Tasche oder dasselbe Loch in allen vier Ecken mit diesen Abständen, mit einem Hinweis, wenn eines nicht passt oder sie zu dicht beieinander stehen."
     },
     "guide": {
@@ -40,10 +44,12 @@
     },
     "title": {
       "en": "A logo on the name tag",
+      "da": "Et logo på navneskiltet",
       "de": "Ein Logo auf dem Namensschild"
     },
     "body": {
       "en": "The Name tag card has a new, closed section Logo. Add an SVG, PNG or JPG file and the logo stands beside or above the letters, in one colour, as high as the letters, with its own row in the layers table. The layers below go round letters and logo together, and a bridge keeps them in one piece even with a round logo and a narrow rim.\n\nIt works with flat inlay, finished width, the key ring hole, back text and a name list: the same logo on every tag.",
+      "da": "Kortet \"Navneskilt\" har et nyt, lukket afsnit \"Logo\". Tilføj en SVG-, PNG- eller JPG-fil, så logoet står ved siden af eller over bogstaverne, i én farve, lige så højt som bogstaverne, med sin egen række i lagtabellen. Lagene nedenunder løber om bogstaver og logo sammen, og en bro holder dem i ét stykke, selv med et rundt logo og en smal kant.\n\nDet virker med flad intarsia, færdig bredde, nøgleringshul, tekst på bagsiden og en navneliste: det samme logo på hvert skilt.",
       "de": "Die Karte Namensschild hat einen neuen, eingeklappten Abschnitt Logo. Füge eine SVG-, PNG- oder JPG-Datei hinzu, und das Logo steht neben oder über den Buchstaben, einfarbig und so hoch wie sie, mit einer eigenen Zeile in der Ebenentabelle. Die Ebenen darunter gehen um Buchstaben und Logo zusammen herum, und eine Brücke hält sie auch bei einem runden Logo und schmalem Rand in einem Stück.\n\nEs geht mit Flat inlay, fertiger Breite, Schlüsselringloch, Rückentext und Namensliste: dasselbe Logo auf jedem Schild."
     },
     "guide": {
@@ -57,10 +63,12 @@
     },
     "title": {
       "en": "Round bodies on their side keep their axis",
+      "da": "Runde legemer på siden beholder deres akse",
       "de": "Liegende runde Körper behalten ihre Achse"
     },
     "body": {
       "en": "Change the diameter of a cylinder, tube, cone or ellipse lying on its side in the properties, and it now grows round its axis instead of climbing up from its underside. No key is needed for this, and one resting on the plate stays on it.",
+      "da": "Ændrer du diameteren på en cylinder, et rør, en kegle eller en ellipse, der ligger på siden, i egenskaberne, vokser den nu omkring sin egen akse i stedet for at kravle op fra undersiden. Der skal ikke trykkes på nogen tast til dette, og et legeme, der hviler på pladen, bliver liggende.",
       "de": "Änderst du in den Eigenschaften den Durchmesser eines Zylinders, Rohrs, Kegels oder einer Ellipse, die auf der Seite liegt, wächst der Körper jetzt um seine Achse, statt von seiner Unterseite aus nach oben. Dafür brauchst du keine Taste, und liegt er auf der Platte, bleibt er dort."
     },
     "guide": {
