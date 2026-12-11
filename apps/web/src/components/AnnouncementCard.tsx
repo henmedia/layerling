@@ -2,7 +2,7 @@
 
 import { Megaphone, X } from "lucide-react";
 import { GuideHelpLink } from "@/components/GuideHelpLink";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { announcementInlines, SUPPORT_LINK_TARGET, type Announcement, type AnnouncementImage } from "@/lib/announcements";
 import { localizedText, t } from "@/lib/i18n";
 import { supportLink, type SupportSettings } from "@/lib/supportLink";
@@ -35,10 +35,16 @@ function Inlines({ text, supportHref }: { text: string; supportHref: string | nu
   );
 }
 
-/** The announcement's picture, a link when it has one. */
+/**
+ * The announcement's picture, a link when it has one. A picture this copy does
+ * not have (the live list can name one added after this release) is left out,
+ * so the text still reads without a broken box above it.
+ */
 function AnnouncementPicture({ image, alt }: { image: AnnouncementImage; alt: string }) {
+  const [failedSrc, setFailedSrc] = useState<string | null>(null);
+  if (failedSrc === image.src) return null;
   // eslint-disable-next-line @next/next/no-img-element -- a small picture from the site's own folder, no optimising needed
-  const picture = <img className="announcement-image" src={image.src} alt={alt} width={image.width} height={image.height} decoding="async" />;
+  const picture = <img className="announcement-image" src={image.src} alt={alt} width={image.width} height={image.height} decoding="async" onError={() => setFailedSrc(image.src)} />;
   if (!image.href) return picture;
   return (
     <a className="announcement-image-link" href={image.href} target="_blank" rel="noreferrer">
