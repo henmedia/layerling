@@ -58,21 +58,20 @@ function box(x0: number, x1: number, y0: number, y1: number, z0: number, z1: num
   return extrude([{ z: z0, y: y0 }, { z: z1, y: y0 }, { z: z1, y: y1 }, { z: z0, y: y1 }], x0, x1);
 }
 
-/** A square bar from the middle of a to the middle of b in the side view, `side` thick. */
-function beam(a: { z: number; y: number }, b: { z: number; y: number }, side: number, x0: number, x1: number): Piece {
+/** A square bar from the middle of a to the middle of b in the side view, `side` thick, cut to z from 0 to `deep`. */
+function beam(a: { z: number; y: number }, b: { z: number; y: number }, side: number, deep: number, x0: number, x1: number): Piece {
   const length = Math.hypot(b.z - a.z, b.y - a.y) || 1;
   const dz = (b.z - a.z) / length;
   const dy = (b.y - a.y) / length;
   const nz = -dy * (side / 2);
   const ny = dz * (side / 2);
-  const from = a;
-  const to = b;
+  const inside = (z: number) => Math.min(deep, Math.max(0, z));
   return extrude(
     [
-      { z: from.z + nz, y: from.y + ny },
-      { z: to.z + nz, y: to.y + ny },
-      { z: to.z - nz, y: to.y - ny },
-      { z: from.z - nz, y: from.y - ny },
+      { z: inside(a.z + nz), y: a.y + ny },
+      { z: inside(b.z + nz), y: b.y + ny },
+      { z: inside(b.z - nz), y: b.y - ny },
+      { z: inside(a.z - nz), y: a.y - ny },
     ],
     x0,
     x1,
@@ -115,15 +114,16 @@ function stairsPieces(layout: EntryStairsLayout): Piece[] {
       const x0 = middle - half;
       const x1 = middle + half;
       // The posts start a little inside the step or the stringer below them, so they are joined to it.
-      for (const post of layout.posts) pieces.push(box(x0, x1, Math.max(0, post.base - half), post.base + height, post.z - half, post.z + half));
+      const deep = layout.projection;
+      for (const post of layout.posts) pieces.push(box(x0, x1, Math.max(0, post.base - half), post.base + height, Math.max(0, post.z - half), Math.min(deep, post.z + half)));
       // The handrail's middle lies half its thickness below the posts' tops: down the flight, then level to the wall.
       const top = (post: { z: number; base: number }) => ({ z: post.z, y: post.base + height - half });
       const landingPost = layout.posts[layout.treads.length];
       const lowest = layout.posts[0];
       // It ends in the middle of the lowest post and of the landing's: further on it would reach past the stairs' front
       // or rise above the level rail.
-      if (layout.treads.length) pieces.push(beam(top(lowest), top(landingPost), rail, x0, x1));
-      pieces.push(box(x0, x1, rise + height - rail, rise + height, 0, landingPost.z + half));
+      if (layout.treads.length) pieces.push(beam(top(lowest), top(landingPost), rail, deep, x0, x1));
+      pieces.push(box(x0, x1, rise + height - rail, rise + height, 0, Math.min(deep, landingPost.z + half)));
     }
   }
   return pieces;

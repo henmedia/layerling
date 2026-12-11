@@ -129,7 +129,6 @@ export function entryStairsLayout(fields: EntryStairsFields): EntryStairsLayout 
     const front = s.stairsLanding + (s.stairsRisers - i) * s.stairsTread;
     treads.push({ top: i * riser, front, back: front - s.stairsTread });
   }
-  const projection = s.stairsLanding + (s.stairsRisers - 1) * s.stairsTread;
   const wood = s.stairsStyle === "wood";
   const railing = s.stairsRailing;
   const leftRail = railing === "left" || railing === "both";
@@ -142,10 +141,14 @@ export function entryStairsLayout(fields: EntryStairsFields): EntryStairsLayout 
   // As seen walking up (towards the wall, -z), left is -x.
   const railSides = [...(leftRail ? [-half - leftExtra / 2] : []), ...(rightRail ? [half + rightExtra / 2] : [])];
   // Posts stand just behind each tread's nosing and the landing's edge, so their tops lie on one line, and one at the wall.
+  // A post never stands past the wall or the stairs' front, however thick it is; on stairs shallower than a post it
+  // stands in their middle (and the body cuts it to their depth).
+  const projection = s.stairsLanding + (s.stairsRisers - 1) * s.stairsTread;
+  const within = (z: number) => (projection >= rail ? Math.min(projection - rail / 2, Math.max(rail / 2, z)) : projection / 2);
   const posts: EntryStairsPost[] = [];
   if (railSides.length) {
-    for (const tread of treads) posts.push({ z: tread.front - rail / 2, base: tread.top });
-    posts.push({ z: Math.max(rail / 2, s.stairsLanding - rail / 2), base: s.stairsRise });
+    for (const tread of treads) posts.push({ z: within(tread.front - rail / 2), base: tread.top });
+    posts.push({ z: within(s.stairsLanding - rail / 2), base: s.stairsRise });
     if (s.stairsLanding > 2 * rail + EPS) posts.push({ z: rail / 2, base: s.stairsRise });
   }
   if (wood && s.stairsPlank > riser + EPS && treads.length) warnings.push("plankThick");

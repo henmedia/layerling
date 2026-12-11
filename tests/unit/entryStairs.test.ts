@@ -94,6 +94,8 @@ describe("the entry stairs' body", () => {
     for (const stairsStyle of ["concrete", "wood"] as const) {
       for (const stairsRailing of ["none", "left", "right", "both"] as const) cases.push({ stairsStyle, stairsRailing });
       cases.push({ stairsStyle, stairsRisers: 1 }, { stairsStyle, stairsRisers: 7, stairsRise: 9 });
+      // Stairs shallower than their posts: the posts and rails stay within the box (Gemini round 2).
+      cases.push({ stairsStyle, stairsRisers: 1, stairsLanding: 0.3 }, { stairsStyle, stairsRisers: 2, stairsTread: 0.1, stairsLanding: 0.2 }, { stairsStyle, stairsRisers: 3, stairsTread: 0.3, stairsLanding: 0.5, stairsRailThickness: 1 });
     }
     for (const extra of cases) {
       const source = shape(extra);
