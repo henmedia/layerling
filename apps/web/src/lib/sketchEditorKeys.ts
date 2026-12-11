@@ -45,11 +45,12 @@ export function handleSketchEditorKey(event: KeyboardEvent, actions: SketchEdito
   } else if (shortcut && !event.altKey) {
     // Ctrl keys go by the letter typed, as everywhere in the editor, so they follow the keyboard layout.
     if (key === "z") run(event.shiftKey ? actions.redo : actions.undo);
-    else if (key === "y") run(actions.redo);
-    else if (key === "c") run(actions.copy);
-    else if (key === "x") run(actions.cut);
-    else if (key === "v") run(actions.paste);
-    else if (key === "d") run(actions.duplicate);
+    // Without Shift, as in 3D: Ctrl+Shift+C stays the browser's inspector, Ctrl+Shift+V its plain paste.
+    else if (key === "y" && !event.shiftKey) run(actions.redo);
+    else if (key === "c" && !event.shiftKey) run(actions.copy);
+    else if (key === "x" && !event.shiftKey) run(actions.cut);
+    else if (key === "v" && !event.shiftKey) run(actions.paste);
+    else if (key === "d" && !event.shiftKey) run(actions.duplicate);
     else if (key === "a" && !event.shiftKey) run(actions.selectAll);
     else if (key === "l" && !event.shiftKey) run(actions.toggleLock);
     else if (key === "i" && !event.shiftKey) run(actions.addImage);

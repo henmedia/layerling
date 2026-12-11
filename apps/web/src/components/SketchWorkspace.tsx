@@ -35,6 +35,7 @@ import { movingPointSnap, movingPointSnapTargets } from "@/lib/sketchMovingPoint
 import { canApplySketchCornerTreatment } from "@/lib/sketchFilletChamfer";
 import { readSketchCornerSize } from "@/lib/sketchCornerMemory";
 import { t } from "@/lib/i18n";
+import { comboLabel } from "@/lib/keyNames";
 import { useLanguage } from "@/lib/useLanguage";
 import { useMovablePanel, type MovablePanelOptions } from "@/lib/useMovablePanel";
 import { currentLengthUnitLabel, formatLengthMm, lengthDisplayUnit, parseLengthMm, parseMeasurementInput, resolveLengthMm, setLengthUnit } from "@/lib/measurementUnits";
@@ -3107,7 +3108,7 @@ export function SketchWorkspace({
         <CameraBarHandle move={cameraBarMove} collapsed={cameraBarCollapsed || cameraBarPeek.peeking} showName={cameraBarCollapsed} name={t("camera.controls")} showLabel={t("camera.show")} hideLabel={t("camera.hide")} onToggle={() => cameraBarPeek.toggle(() => setCameraBarCollapsed((folded) => !folded))} />
         {cameraBarCollapsed ? null : (<>
         <div className="camera-group">
-          <button aria-label={t("sketch.resetView")} aria-keyshortcuts="Home" title={t("camera.shortcut", { label: t("sketch.resetView"), keys: "Home" })} onClick={resetView}><Home size={24} strokeWidth={2.25} /></button>
+          <button aria-label={t("sketch.resetView")} aria-keyshortcuts="Home" title={t("camera.shortcut", { label: t("sketch.resetView"), keys: comboLabel("Home") })} onClick={resetView}><Home size={24} strokeWidth={2.25} /></button>
           <button
             aria-label={t("camera.focusSelection")}
             aria-keyshortcuts="F Shift+F"

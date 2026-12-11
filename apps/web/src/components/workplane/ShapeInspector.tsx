@@ -198,6 +198,7 @@ import { fullCircleWrapDiameter } from "@/lib/cylinderWrap";
 import type { CylinderWrapPreview } from "@/components/workplane/CylinderWrapPreviewOverlay";
 import { currentLengthUnitLabel, displayStepFromMillimeters, formatFractionalInches, formatLengthMm, showsInchFractions, displayToMillimeters, formatMeasurementNumber, lengthDisplayUnit, measurementOptionLabel, millimetersToDisplay, parseMeasurementInput, resolveMeasurementInput } from "@/lib/measurementUnits";
 import { getLanguage, numberLocale, t, type MessageKey } from "@/lib/i18n";
+import { comboLabel } from "@/lib/keyNames";
 import { localizedError } from "@/lib/userErrors";
 import { normalizeHexColor } from "@/lib/coloredImport";
 import { displayShapeName, makeShapeFromAsset, renamedShapeName, shapeAssetDefaultDimensions, washerAsset } from "@/lib/shapeCatalog";
@@ -8067,15 +8068,15 @@ export function ShapeInspector({
         </div>
         <div className="inspector-header-actions">
           <GuideHelpLink chapter={guideChapterForShape(shape)} section={guideSectionForShape(shape)} className="inspector-help-link" />
-          <button className={locked ? "inspector-header-icon active" : "inspector-header-icon"} aria-label={locked ? t("outliner.unlock") : t("outliner.lock")} aria-keyshortcuts="Control+L" title={t("camera.shortcut", { label: locked ? t("outliner.unlock") : t("outliner.lock"), keys: "Ctrl+L" })} onClick={() => onUpdate({ locked: !locked })}>
+          <button className={locked ? "inspector-header-icon active" : "inspector-header-icon"} aria-label={locked ? t("outliner.unlock") : t("outliner.lock")} aria-keyshortcuts="Control+L" title={t("camera.shortcut", { label: locked ? t("outliner.unlock") : t("outliner.lock"), keys: comboLabel("Ctrl+L") })} onClick={() => onUpdate({ locked: !locked })}>
             {locked ? <Lock size={16} /> : <Unlock size={16} />}
           </button>
           {locked && !holdsLock ? null : (
-            <button className={holdsLock ? "inspector-header-icon active" : "inspector-header-icon"} aria-label={holdsLock ? t("contextMenu.unlockShape") : t("contextMenu.lockShape")} aria-keyshortcuts="Control+Shift+L" title={t("camera.shortcut", { label: holdsLock ? t("contextMenu.unlockShape") : t("contextMenu.lockShapeHint"), keys: "Ctrl+Shift+L" })} data-testid="inspector-shape-lock" onClick={() => onUpdate({ shapeLocked: !holdsLock })}>
+            <button className={holdsLock ? "inspector-header-icon active" : "inspector-header-icon"} aria-label={holdsLock ? t("contextMenu.unlockShape") : t("contextMenu.lockShape")} aria-keyshortcuts="Control+Shift+L" title={t("camera.shortcut", { label: holdsLock ? t("contextMenu.unlockShape") : t("contextMenu.lockShapeHint"), keys: comboLabel("Ctrl+Shift+L") })} data-testid="inspector-shape-lock" onClick={() => onUpdate({ shapeLocked: !holdsLock })}>
               {holdsLock ? <ShieldCheck size={16} /> : <Shield size={16} />}
             </button>
           )}
-          <button className={shape.hidden ? "inspector-header-icon active" : "inspector-header-icon"} aria-label={shape.hidden ? t("outliner.show") : t("outliner.hide")} aria-keyshortcuts="Control+H" title={t("camera.shortcut", { label: shape.hidden ? t("outliner.show") : t("outliner.hide"), keys: "Ctrl+H" })} onClick={() => onUpdate({ hidden: !shape.hidden })}>
+          <button className={shape.hidden ? "inspector-header-icon active" : "inspector-header-icon"} aria-label={shape.hidden ? t("outliner.show") : t("outliner.hide")} aria-keyshortcuts="Control+H" title={t("camera.shortcut", { label: shape.hidden ? t("outliner.show") : t("outliner.hide"), keys: comboLabel("Ctrl+H") })} onClick={() => onUpdate({ hidden: !shape.hidden })}>
             {shape.hidden ? <EyeOff size={16} /> : <Eye size={16} />}
           </button>
         </div>
@@ -8149,7 +8150,7 @@ export function ShapeInspector({
         />
         {canToggleGroupColors(shape) ? (
           <ToggleProperty
-            label={`${t("inspector.multicolor")} (Shift+M)`}
+            label={`${t("inspector.multicolor")} (${comboLabel("Shift+M")})`}
             value={groupShowsPartColors(shape)}
             disabled={frozen}
             onChange={(multicolor) => {
@@ -13855,11 +13856,11 @@ export function SelectionInspector({
         </div>
         <div className="inspector-header-actions">
           <GuideHelpLink section="selectionProperties" className="inspector-help-link" />
-          <button className={allLocked ? "inspector-header-icon active" : "inspector-header-icon"} aria-label={allLocked ? t("outliner.unlock") : t("outliner.lock")} aria-keyshortcuts="Control+L" title={t("camera.shortcut", { label: allLocked ? t("outliner.unlock") : t("outliner.lock"), keys: "Ctrl+L" })} onClick={onToggleLocked}>
+          <button className={allLocked ? "inspector-header-icon active" : "inspector-header-icon"} aria-label={allLocked ? t("outliner.unlock") : t("outliner.lock")} aria-keyshortcuts="Control+L" title={t("camera.shortcut", { label: allLocked ? t("outliner.unlock") : t("outliner.lock"), keys: comboLabel("Ctrl+L") })} onClick={onToggleLocked}>
             {allLocked ? <Lock size={16} /> : <Unlock size={16} />}
           </button>
           {onToggleHidden ? (
-            <button className={allHidden ? "inspector-header-icon active" : "inspector-header-icon"} aria-label={allHidden ? t("outliner.show") : t("outliner.hide")} aria-keyshortcuts="Control+H" title={t("camera.shortcut", { label: allHidden ? t("outliner.show") : t("outliner.hide"), keys: "Ctrl+H" })} onClick={onToggleHidden}>
+            <button className={allHidden ? "inspector-header-icon active" : "inspector-header-icon"} aria-label={allHidden ? t("outliner.show") : t("outliner.hide")} aria-keyshortcuts="Control+H" title={t("camera.shortcut", { label: allHidden ? t("outliner.show") : t("outliner.hide"), keys: comboLabel("Ctrl+H") })} onClick={onToggleHidden}>
               {allHidden ? <EyeOff size={16} /> : <Eye size={16} />}
             </button>
           ) : null}

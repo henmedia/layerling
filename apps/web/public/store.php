@@ -739,8 +739,13 @@ function write_lock(string $lockPath, string $token): bool
     if ($handle === false) {
         return false;
     }
-    fwrite($handle, $token);
+    // A lock without its token is nobody's: no request could let it go again, so it is not left behind.
+    $written = fwrite($handle, $token);
     fclose($handle);
+    if ($written !== strlen($token)) {
+        @unlink($lockPath);
+        return false;
+    }
     return true;
 }
 
@@ -1531,7 +1536,13 @@ function handle_save_settings(string $root, string $requested): void
     }
     $temporaryPath = $folder . DIRECTORY_SEPARATOR . '.' . $requested . '.' . bin2hex(random_bytes(8)) . '.tmp';
     cleanup_later($temporaryPath);
-    if (file_put_contents($temporaryPath, json_encode($decoded, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES)) === false) {
+    // A number past what JSON can write (1e999) is written as 0 and broken UTF-8 replaced, as nothing at all
+    // would otherwise be stored over the settings and reported as saved.
+    $encoded = json_encode($decoded, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_INVALID_UTF8_SUBSTITUTE | JSON_PARTIAL_OUTPUT_ON_ERROR);
+    if ($encoded === false || $encoded === '' || $encoded === 'null') {
+        fail('The settings are not JSON', 400);
+    }
+    if (file_put_contents($temporaryPath, $encoded) === false) {
         fail('The store folder is not writable by the web server', 500);
     }
     if (!@rename($temporaryPath, $filePath)) {

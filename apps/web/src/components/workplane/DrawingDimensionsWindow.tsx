@@ -21,6 +21,7 @@ import { MAX_DRAWING_DIMENSIONS, type DrawingDimension, type DrawingDimensionKin
 import { drawingLabelsInLanguage } from "@/lib/drawingLabels";
 import type { DrawingPoint } from "@/lib/drawingProjection";
 import { t, type MessageKey } from "@/lib/i18n";
+import { pressedKey } from "@/lib/keyPressed";
 import { useLanguage } from "@/lib/useLanguage";
 import { useModalDialog } from "@/lib/useModalDialog";
 import { useMovablePanel, type MovablePanelOptions } from "@/lib/useMovablePanel";
@@ -302,7 +303,8 @@ export function DrawingDimensionsWindow({
     const onKeyDown = (event: KeyboardEvent) => {
       const current = keys.current;
       const typing = event.target instanceof HTMLElement && event.target.matches("input, select, textarea");
-      if ((event.ctrlKey || event.metaKey) && !event.shiftKey && event.key.toLowerCase() === "z") {
+      // Without Alt: Ctrl+Alt is AltGr on many keyboards. By the letter typed, so it follows the keyboard layout.
+      if ((event.ctrlKey || event.metaKey) && !event.shiftKey && !event.altKey && pressedKey(event) === "z") {
         event.preventDefault();
         event.stopPropagation();
         const previous = undoRef.current.pop();

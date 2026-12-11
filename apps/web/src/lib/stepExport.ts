@@ -997,12 +997,17 @@ export async function exportShapesToStep(shapes: WorkplaneShape[]): Promise<Step
     } finally {
       doc.delete();
     }
+  } catch (error) {
+    // The cuts, the joins and the writing run in brepjs, with nothing round them: a kernel whose memory broke there
+    // is dropped here, so the next export or import loads a fresh one instead of working on with the broken one.
+    throwIfKernelBroken(error);
+    throw error;
   } finally {
     if (occt && mark !== undefined && occtKernel() === occt) {
       try {
         occt.releaseSince(mark);
       } catch {
-        // A kernel that broke during the export was dropped there; the error that stopped it is the one to report.
+        // The error that stopped the export is the one to report; a kernel that broke was dropped above.
       }
     }
   }

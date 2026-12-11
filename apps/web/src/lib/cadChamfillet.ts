@@ -181,8 +181,9 @@ function findChamferTransitionEdges(
         const bevelNormal = orientedFaceNormal(cad, bevelFace, midpoint);
         const otherNormal = orientedFaceNormal(cad, otherFace, midpoint);
         crossDir = crossUnit(bevelNormal, otherNormal);
-      } catch {
-        // Keep fallback direction when normal evaluation fails.
+      } catch (error) {
+        // Keep fallback direction when normal evaluation fails; a kernel out of memory is not gone on with.
+        if (isKernelMemoryFault(error)) throw error;
       }
       const list = byBevelFace.get(bevelHash) ?? [];
       list.push({ edge, edgeHash, otherFaceHash: otherHash, midpoint, crossDir });

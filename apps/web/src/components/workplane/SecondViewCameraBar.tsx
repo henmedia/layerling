@@ -4,6 +4,7 @@ import { ChevronLeft, ChevronRight, Crosshair, Cuboid, Home, Minus, Plus } from 
 import { useState } from "react";
 import { GridEyeIcon } from "@/components/GridEyeIcon";
 import { t } from "@/lib/i18n";
+import { comboLabel } from "@/lib/keyNames";
 import { useLanguage } from "@/lib/useLanguage";
 
 type SecondViewCameraBarProps = {
@@ -40,7 +41,7 @@ export function SecondViewCameraBar(props: SecondViewCameraBarProps) {
       <button type="button" className="camera-controls-toggle" aria-label={t("camera.hide")} title={t("camera.hideShort")} aria-expanded={true} onClick={() => setCollapsed(true)}>
         <ChevronLeft size={24} strokeWidth={2.25} aria-hidden="true" />
       </button>
-      <button type="button" aria-label={t("camera.home")} aria-keyshortcuts="Home" title={t("camera.shortcut", { label: t("camera.home"), keys: "Home" })} onClick={props.onHome}>
+      <button type="button" aria-label={t("camera.home")} aria-keyshortcuts="Home" title={t("camera.shortcut", { label: t("camera.home"), keys: comboLabel("Home") })} onClick={props.onHome}>
         <Home size={24} strokeWidth={2.25} />
       </button>
       <button

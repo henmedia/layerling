@@ -98,6 +98,8 @@ export type LayerlingMcpShapeSummary = {
   surfaceTextureLayers?: { pattern: unknown; faces: number; region?: number }[];
   /** Paint: how many strokes the body carries and the colours they show. */
   paint?: { strokes: number; colors: string[] };
+  /** True on a keep-shape zone. */
+  keepShapeZone?: boolean;
   children?: LayerlingMcpShapeSummary[];
 };
 

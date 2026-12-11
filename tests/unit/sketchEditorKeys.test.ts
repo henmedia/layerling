@@ -30,6 +30,16 @@ describe("sketch editor keys", () => {
     expect(called(spies)).toEqual(["selectAll", "addImage"]);
   });
 
+  it("leaves Ctrl+Shift+C, X, V, D and Y to the browser, as in 3D", () => {
+    for (const key of ["c", "x", "v", "d", "y"]) {
+      const spies = actions();
+      const event = press(key, { ctrlKey: true, shiftKey: true });
+      handleSketchEditorKey(event, spies);
+      expect(event.preventDefault).not.toHaveBeenCalled();
+      expect(called(spies)).toEqual([]);
+    }
+  });
+
   it("keeps Ctrl+H, Ctrl+G and Ctrl+E from the browser without doing anything", () => {
     for (const key of ["h", "g", "e"]) {
       const spies = actions();
