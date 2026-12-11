@@ -96,5 +96,9 @@ describe("the diameter of a round body lying on its side grows round its axis (D
     const onPlate = { ...resting, elevation: resting.elevation! - bottom } as WorkplaneShape;
     expect(selectionWorldYBounds(selectionFrameForShapes([onPlate], [onPlate.id])!).min).toBeCloseTo(0, 6);
     expect(diameterKeepsAxis(onPlate, { width: 30, depth: 30 }, "width")).toBe(false);
+    // On a level workplane raised to 20 mm it stays there too; floating above it, it keeps its axis (Antigravity, round 2).
+    const raised = { ...onPlate, elevation: onPlate.elevation! + 20 } as WorkplaneShape;
+    expect(diameterKeepsAxis(raised, { width: 30, depth: 30 }, "width", [0, 20])).toBe(false);
+    expect(diameterKeepsAxis(raised, { width: 30, depth: 30 }, "width", [0])).toBe(true);
   });
 });

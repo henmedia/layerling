@@ -600,6 +600,7 @@ function patchFromInspector(
   options: ShapeInspectorUpdateOptions | undefined,
   proportionLock: boolean,
   anchor: Parameters<typeof patchWithResizeAnchor>[3],
+  workplane?: PlacementWorkplane,
 ) {
   // Der Inspektor rechnet in der Urform; ein gedrehter Koerper wird
   // daraus neu gebaut, also muss auch der Anker daher kommen.
@@ -610,8 +611,13 @@ function patchFromInspector(
   if (centerKeptOnce() && options?.resizeAxis) return patchKeepingWorldCenter(inspected, resized);
   // A round body turned on its side grows round its axis when its diameter changes: keeping its bottom made the axis
   // climb (Discussions #2616, #2000). Standing up, the diameter only goes sideways and the bottom stays as before.
-  if (diameterKeepsAxis(inspected, resized, options?.resizeAxis)) return patchKeepingWorldCenter(inspected, resized);
+  if (diameterKeepsAxis(inspected, resized, options?.resizeAxis, restHeightsOf(workplane))) return patchKeepingWorldCenter(inspected, resized);
   return patchWithResizeAnchor(inspected, resized, options?.resizeAxis, anchor);
+}
+
+/** The heights a body can rest at: the plate, and a level workplane placed higher up. */
+function restHeightsOf(workplane: PlacementWorkplane | undefined) {
+  return workplane && Math.abs(workplane.normal.y) > 1 - 1e-6 ? [0, workplane.origin.y] : [0];
 }
 
 function patchWithKeptProportions(
@@ -11694,7 +11700,7 @@ export function WorkplaneViewport({
           workspace={workspace}
           onUpdate={(patch, options) => {
             clearMoveDimensions();
-            onUpdateShape(selectedShape.id, patchFromInspector(selectedShape, patch, options, proportionLockRef.current, lastResizeAnchorRef.current));
+            onUpdateShape(selectedShape.id, patchFromInspector(selectedShape, patch, options, proportionLockRef.current, lastResizeAnchorRef.current, placementWorkplaneRef.current));
           }}
           proportionLock={proportionLock}
           onProportionLockChange={changeProportionLock}
@@ -11776,7 +11782,7 @@ export function WorkplaneViewport({
             // No handle was used for these: every part keeps its own bottom, or the base it stands on when turned.
             onSelectionUpdateShapes(parts.flatMap((part) => {
               const shape = shapes.find((entry) => entry.id === part.id);
-              return shape ? [{ id: part.id, patch: patchFromInspector(shape, part.patch, part.options, proportionLockRef.current, null) }] : [];
+              return shape ? [{ id: part.id, patch: patchFromInspector(shape, part.patch, part.options, proportionLockRef.current, null, placementWorkplaneRef.current) }] : [];
             }));
           } : undefined}
           onFitGridfinityOutline={onSelectionFitGridfinityOutline}

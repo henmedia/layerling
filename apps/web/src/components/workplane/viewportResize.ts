@@ -289,9 +289,10 @@ const AXIS_ROUND_KINDS = new Set<string>(["cylinder", "tube", "cone", "ellipse"]
 /**
  * Whether a size typed for this body only changes its diameter while it lies tilted, so it should grow round its axis.
  * Only a tilted axis counts: a body standing up and turned about the vertical, or upside down, keeps the side picked
- * at the handles (Antigravity, round 1). One resting on the plate stays on it rather than sinking through.
+ * at the handles (Antigravity, round 1). One resting on the plate or on the level workplane stays on it rather than
+ * sinking through.
  */
-export function diameterKeepsAxis(shape: WorkplaneShape, patch: Partial<WorkplaneShape>, axis: string | undefined) {
+export function diameterKeepsAxis(shape: WorkplaneShape, patch: Partial<WorkplaneShape>, axis: string | undefined, restHeights: readonly number[] = [0]) {
   if (axis !== "width" && axis !== "depth") return false;
   if (!AXIS_ROUND_KINDS.has(shape.kind)) return false;
   const up = new THREE.Vector3(0, 1, 0).applyQuaternion(quaternionForShape(shape));
@@ -299,7 +300,10 @@ export function diameterKeepsAxis(shape: WorkplaneShape, patch: Partial<Workplan
   // With the proportions kept the length changes too: that goes on from the bottom, as for any other body.
   if ("height" in patch && patch.height !== shape.height) return false;
   const frame = selectionFrameForShapes([shape], [shape.id]);
-  return !frame || Math.abs(selectionWorldYBounds(frame).min) > 1e-3;
+  if (!frame) return true;
+  // The plate, and a level workplane raised onto another body (Antigravity, round 2).
+  const bottom = selectionWorldYBounds(frame).min;
+  return restHeights.every((height) => Math.abs(bottom - height) > 1e-3);
 }
 
 export function patchWithPreservedWorldBottom(shape: WorkplaneShape, patch: Partial<WorkplaneShape>) {
