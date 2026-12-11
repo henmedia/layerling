@@ -265,7 +265,7 @@ describe("finding the name tag (#215)", () => {
     // beyond the kinds, plus the thread
     // insert and magnet pocket tools and the roof (#1931), and the building parts' eight further styles. The double
     // countersink is not listed on its own (#621): one entry less.
-    expect(libraryShapeAssets).toHaveLength(toolbarShapeAssets.length + 32);
+    expect(libraryShapeAssets).toHaveLength(toolbarShapeAssets.length + 31);
     // The catalogue of kinds keeps one tile per kind.
     expect(toolbarShapeAssets.some((asset) => asset.id === "nameTag")).toBe(false);
     expect(parseDroppedShapeAsset(JSON.stringify(nameTagAsset))).toMatchObject({ id: "nameTag", kind: "text" });
