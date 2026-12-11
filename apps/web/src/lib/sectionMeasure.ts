@@ -211,12 +211,17 @@ function fitArcs(loop: SectionLoop): SectionCircle[] {
     from = next - 1;
   }
   // The same wall in several pieces counts once; each stretch of wall between two corners only once.
-  const walls: Array<{ circle: SectionCircle; stretches: Set<number> }> = [];
+  const walls: Array<{ circle: SectionCircle; longest: number; stretches: Set<number> }> = [];
   pieces.forEach(({ circle, first, last }) => {
     let wall = walls.find((other) => sameCircle(other.circle, circle));
     if (!wall) {
-      wall = { circle, stretches: new Set<number>() };
+      wall = { circle, longest: last - first, stretches: new Set<number>() };
       walls.push(wall);
+    }
+    // The fit over the longest piece is the best one: a short piece at the start of the list is only its tail.
+    if (last - first > wall.longest) {
+      wall.circle = circle;
+      wall.longest = last - first;
     }
     for (let index = first; index < last; index += 1) wall.stretches.add(index % count);
   });

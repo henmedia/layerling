@@ -327,6 +327,20 @@ describe("a ring with a slit (#2123)", () => {
     expect(circlesOfLoop({ closed: false, points: arc })).toHaveLength(1);
   });
 
+  it("takes the circle from the whole wall, not from the tail the list starts with", () => {
+    let seed = 11;
+    const noise = () => {
+      seed = (seed * 16807) % 2147483647;
+      return (seed / 2147483647 - 0.5) * 0.002;
+    };
+    const arc = Array.from({ length: 65 }, (_, index) => ({ u: 50 * Math.cos((index / 64) * Math.PI) + noise(), v: 50 * Math.sin((index / 64) * Math.PI) + noise() }));
+    const turned: SectionLoop = { closed: true, points: [...arc.slice(57), ...arc.slice(0, 57)] };
+    const found = circlesOfLoop(turned);
+    expect(found).toHaveLength(1);
+    expect(Math.abs(found[0].radius - 50)).toBeLessThan(0.01);
+    expect(Math.hypot(found[0].center.u, found[0].center.v)).toBeLessThan(0.01);
+  });
+
   it("does not take the rounded corner of a box for a circle", () => {
     const points = [{ u: 0, v: 0 }];
     for (let index = 0; index <= 12; index += 1) points.push({ u: 10 + 5 * Math.sin((index / 12) * Math.PI / 2), v: 5 - 5 * Math.cos((index / 12) * Math.PI / 2) });
