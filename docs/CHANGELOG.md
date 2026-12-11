@@ -12,7 +12,7 @@ code still carries it - so a lower number further down is older, not newer.
 
 ### Editing
 
-- **A round body lying on its side keeps its axis when its diameter changes (Discussion #2616, BigToyBox; also asked in #2000, MartinShake):** A size typed in the properties keeps the bottom of a body where it is. Standing up, a cylinder's diameter only goes sideways, so it stayed centred; lying on its side the diameter also goes up and down, and the axis climbed. Now the diameter of a cylinder, tube, cone or ellipse lying on its side grows round its axis in the properties without a key, as Alt+Enter already did. Its length and every other body work as before.
+- **A round body lying on its side keeps its axis when its diameter changes (Discussion #2616, BigToyBox; also asked in #2000, MartinShake):** A size typed in the properties keeps the bottom of a body where it is. Standing up, a cylinder's diameter only goes sideways, so it stayed centred; lying on its side the diameter also goes up and down, and the axis climbed. Now the diameter of a cylinder, tube, cone or ellipse lying on its side grows round its axis in the properties without a key, as Alt+Enter already did; one resting on the plate stays on it. Only a tilted axis counts: a body standing up and turned about the vertical keeps the side picked at the handles. Its length and every other body work as before.
 
 ## 1.199.0
 

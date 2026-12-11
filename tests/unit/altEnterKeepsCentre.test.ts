@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { diameterKeepsAxis, patchKeepingWorldCenter, patchWithResizeAnchor } from "@/components/workplane/viewportResize";
+import { diameterKeepsAxis, patchKeepingWorldCenter, patchWithResizeAnchor, selectionWorldYBounds } from "@/components/workplane/viewportResize";
 import { selectionFrameForShapes } from "@/components/workplane/viewportShapeObjects";
 import { shapeCenter } from "@/components/workplane/ViewportOverlays";
 import { centerKeptOnce, withCenterKeptOnce } from "@/lib/keepProportions";
@@ -65,7 +65,7 @@ describe("Alt+Enter keeps the middle in all three directions (Discussion #2000)"
 });
 
 describe("the diameter of a round body lying on its side grows round its axis (Discussion #2616)", () => {
-  const lying = (kind: string, extra: Partial<WorkplaneShape> = {}) => ({ id: kind, name: kind, kind, color: "#888888", x: 0, z: 0, elevation: 0, size: 20, width: 20, depth: 20, height: 40, rotation: 0, rotationX: 90, ...extra }) as WorkplaneShape;
+  const lying = (kind: string, extra: Partial<WorkplaneShape> = {}) => ({ id: kind, name: kind, kind, color: "#888888", x: 0, z: 0, elevation: 15, size: 20, width: 20, depth: 20, height: 40, rotation: 0, rotationX: 90, ...extra }) as WorkplaneShape;
 
   it("keeps the axis of a cylinder and a tube on their side, without a key", () => {
     for (const kind of ["cylinder", "tube", "cone", "ellipse"]) {
@@ -82,5 +82,19 @@ describe("the diameter of a round body lying on its side grows round its axis (D
     expect(diameterKeepsAxis(lying("box"), { width: 30 }, "width")).toBe(false);
     expect(diameterKeepsAxis(lying("cylinder"), { height: 50 }, "height")).toBe(false);
     expect(diameterKeepsAxis(lying("cylinder"), { width: 30, depth: 30, height: 60 }, "width")).toBe(false);
+  });
+
+  it("keeps the picked side of an upright body turned about the vertical or upside down (Antigravity, round 1)", () => {
+    expect(diameterKeepsAxis(lying("cylinder", { rotationX: 0, rotation: 45 }), { width: 30, depth: 30 }, "width")).toBe(false);
+    expect(diameterKeepsAxis(lying("cylinder", { rotationX: 180 }), { width: 30, depth: 30 }, "width")).toBe(false);
+    expect(diameterKeepsAxis(lying("cylinder", { rotationX: 30 }), { width: 30, depth: 30 }, "width")).toBe(true);
+  });
+
+  it("leaves a body resting on the plate on it instead of sinking through (Antigravity, round 1)", () => {
+    const resting = lying("cylinder");
+    const bottom = selectionWorldYBounds(selectionFrameForShapes([resting], [resting.id])!).min;
+    const onPlate = { ...resting, elevation: resting.elevation! - bottom } as WorkplaneShape;
+    expect(selectionWorldYBounds(selectionFrameForShapes([onPlate], [onPlate.id])!).min).toBeCloseTo(0, 6);
+    expect(diameterKeepsAxis(onPlate, { width: 30, depth: 30 }, "width")).toBe(false);
   });
 });
