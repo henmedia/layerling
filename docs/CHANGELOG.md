@@ -16,6 +16,8 @@ code still carries it - so a lower number further down is older, not newer.
 
 ### Editing
 
+- **A body lying on its side stays on its base when its size is changed with the proportions kept (Discussion #2624, willi1955):** Shrinking the diameter of a cylinder lying on the plate to 0.01 mm and making it big again sent it below the plate, because with *Keep proportions* on the lowest point was worked out from the already narrowed body, and a body on its side has its diameter as its height. The base now stays where it was at every step. Bodies standing up and every other size change work as before.
+
 - **A round body lying on its side keeps its axis when its diameter changes (Discussion #2616, BigToyBox; also asked in #2000, MartinShake):** A size typed in the properties keeps the bottom of a body where it is. Standing up, a cylinder's diameter only goes sideways, so it stayed centred; lying on its side the diameter also goes up and down, and the axis climbed. Now the diameter of a cylinder, tube, cone or ellipse lying on its side grows round its axis in the properties without a key, as Alt+Enter already did; one resting on the plate stays on it. Only a tilted axis counts: a body standing up and turned about the vertical keeps the side picked at the handles. Its length and every other body work as before.
 
 ### Fixes

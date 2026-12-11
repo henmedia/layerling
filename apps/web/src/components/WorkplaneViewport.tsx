@@ -642,7 +642,8 @@ function patchWithKeptProportions(
     : Object.keys(followers).length ? { ...patch, ...followers } : patch;
   const frame = selectionFrameForShapes([shape], [shape.id]);
   if (!frame) return horizontal;
-  return patchWithUniformHeightScale(shape, horizontal, heightStep, selectionWorldYBounds(frame).min);
+  const bottom = selectionWorldYBounds(frame).min;
+  return patchWithUniformHeightScale(shape, horizontal, heightStep, bottom, bottom);
 }
 
 type ViewportPerfStats = {

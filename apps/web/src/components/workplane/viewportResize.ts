@@ -392,6 +392,10 @@ export function patchWithUniformHeightScale(
   patch: Partial<WorkplaneShape>,
   scale: number,
   anchorY: number,
+  // Where the lowest point was before `patch` touched anything. Without it the patched shape is the start, which is right
+  // for a drag whose patch already placed the body, but not for a size typed on a body lying on its side: its diameter is
+  // its height in the world, so the patch alone had moved the lowest point (Discussion #2624).
+  fromBottom?: number,
 ): Partial<WorkplaneShape> {
   if (!Number.isFinite(scale) || Math.abs(scale - 1) < 1e-6) {
     return patch;
@@ -401,7 +405,7 @@ export function patchWithUniformHeightScale(
   if (!frame) {
     return patch;
   }
-  const startBottom = selectionWorldYBounds(frame).min;
+  const startBottom = fromBottom ?? selectionWorldYBounds(frame).min;
   const merged: Partial<WorkplaneShape> = {
     ...patch,
     ...resizeShapeAlongFrameNormal(base, frame, Math.max(MIN_SHAPE_SIZE, frame.height * scale), false),
