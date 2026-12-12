@@ -182,7 +182,7 @@ export const LANGUAGE_INFO: Readonly<Record<Language, LanguageInfo>> = {
     readme: "README.md",
     quickstartAnchor: "windows-quickstart",
     legal: { imprint: "Imprint", privacy: "Privacy Policy" },
-    keyNames: { Space: "Bar ruang", RightClick: "Klik kanan", MiddleClick: "Klik tengah" },
+    keyNames: { RightClick: "Klik kanan", MiddleClick: "Klik tengah" },
     asciiUmlauts: false,
     complete: false,
     guide: {
@@ -219,7 +219,7 @@ export const LANGUAGE_INFO: Readonly<Record<Language, LanguageInfo>> = {
     readme: "README.md",
     quickstartAnchor: "windows-quickstart",
     legal: { imprint: "Imprint", privacy: "Privacy Policy" },
-    keyNames: { Space: "เว้นวรรค", RightClick: "คลิกขวา", MiddleClick: "คลิกกลาง" },
+    keyNames: { RightClick: "คลิกขวา", MiddleClick: "คลิกกลาง" },
     asciiUmlauts: false,
     complete: false,
     guide: {
@@ -390,7 +390,7 @@ export const LANGUAGE_INFO: Readonly<Record<Language, LanguageInfo>> = {
     readme: "README.nl.md",
     quickstartAnchor: "snelstart-op-windows",
     legal: { imprint: "Colofon", privacy: "Privacybeleid" },
-    keyNames: { Space: "Spatiebalk", Click: "Klik", RightClick: "Rechtsklik", MiddleClick: "Middelklik", Drag: "Slepen" },
+    keyNames: { Space: "Spatie", Click: "Klik", RightClick: "Rechtsklik", MiddleClick: "Middelklik", Drag: "Slepen" },
     asciiUmlauts: false,
     complete: true,
     guide: {
@@ -790,7 +790,7 @@ export const LANGUAGE_INFO: Readonly<Record<Language, LanguageInfo>> = {
     quickstartAnchor: "snabbstart-i-windows",
     legal: { imprint: "Juridisk information", privacy: "Integritetspolicy" },
     keyNames: {
-      Space: "Blanksteg",
+      Space: "Mellanslag",
       Ctrl: "Ctrl",
       Shift: "Skift",
       Delete: "Delete",
@@ -1141,7 +1141,7 @@ export const LANGUAGE_INFO: Readonly<Record<Language, LanguageInfo>> = {
     quickstartAnchor: "windows-快速上手",
     legal: { imprint: "版本说明", privacy: "隐私政策" },
     // Chinese keyboards label the keys in English; only the mouse actions get Chinese names.
-    keyNames: { Space: "空格", Ctrl: "Ctrl", Shift: "Shift", Delete: "Delete", Backspace: "Backspace", Home: "Home", End: "End", "Page Up": "Page Up", "Page Down": "Page Down", Enter: "Enter", Click: "单击", RightClick: "右键单击", MiddleClick: "中键单击", Drag: "拖动" },
+    keyNames: { Space: "空格键", Ctrl: "Ctrl", Shift: "Shift", Delete: "Delete", Backspace: "Backspace", Home: "Home", End: "End", "Page Up": "Page Up", "Page Down": "Page Down", Enter: "Enter", Click: "单击", RightClick: "右键单击", MiddleClick: "中键单击", Drag: "拖动" },
     asciiUmlauts: false,
     complete: false,
     guide: {

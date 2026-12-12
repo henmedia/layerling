@@ -7526,7 +7526,7 @@ export const MESSAGES_RO: Partial<Record<MessageKey, string>> = {
   "layerCheck.view.next": "Constatarea următoare",
   "layerCheck.view.previous": "Constatarea anterioară",
   "layerCheck.view.chart": "Secțiune transversală pe înălțime: fă clic pentru a ajunge la un strat",
-  "layerCheck.view.keys": "Taste pe glisor: ↑ ↓ un strat, Page ↑ ↓ zece, Home și End, Space redă, N constatarea următoare, Shift+N cea dinainte.",
+  "layerCheck.view.keys": "Taste pe glisor: ↑ ↓ un strat, Page ↑ ↓ zece, Home și End, Spațiu redă, N constatarea următoare, Shift+N cea dinainte.",
   "layerCheck.view.notSlicer": "Aceasta nu este o previzualizare de slicer: suporturile, umplerea și timpul de printare vin de la slicerul tău.",
   "finding.level.hint": "Indiciu",
   "finding.level.problem": "Problemă",

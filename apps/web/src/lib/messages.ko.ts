@@ -7526,7 +7526,7 @@ export const MESSAGES_KO: Partial<Record<MessageKey, string>> = {
   "layerCheck.view.next": "다음 항목",
   "layerCheck.view.previous": "이전 항목",
   "layerCheck.view.chart": "높이별 단면도: 클릭하여 해당 레이어로 이동",
-  "layerCheck.view.keys": "슬라이더 단축키: ↑ ↓ 한 레이어, Page ↑ ↓ 열 레이어, Home 및 End, Space 재생/일시 정지, N 다음 항목, Shift+N 이전 항목.",
+  "layerCheck.view.keys": "슬라이더 단축키: ↑ ↓ 한 레이어, Page ↑ ↓ 열 레이어, Home 및 End, 스페이스바 재생/일시 정지, N 다음 항목, Shift+N 이전 항목.",
   "layerCheck.view.notSlicer": "슬라이서 미리보기가 아닙니다: 서포트, 내부 채움(인필) 및 출력 시간은 슬라이서에서 계산됩니다.",
   "finding.level.hint": "참고",
   "finding.level.problem": "문제",
