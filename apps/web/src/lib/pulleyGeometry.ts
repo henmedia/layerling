@@ -398,7 +398,8 @@ export function pulleyMeasures(shape: PulleySource): PulleyMeasures {
   // Thrust ring on both end faces around the shaft bore (Discussion #2603).
   // With a ball bearing selected, the pulley rotates with the outer race and runs on the inner race or a washer,
   // so no thrust ring is built while keeping stored thrust-ring values for when switching back to a shaft bore.
-  const bottomFaceRadius = flange > 0 ? flangeRadius : groove === "gt2" ? rootRadius : outsideRadius;
+  // Without flanges on GT2 the ring stays 0.2 mm inside the tooth roots as the hub does: at rootRadius it would touch every groove bottom.
+  const bottomFaceRadius = flange > 0 ? flangeRadius : groove === "gt2" ? rootRadius - 0.2 : outsideRadius;
   const topFaceRadius = hubHeight > 0 ? hubRadius : bottomFaceRadius;
   const ringMinRadius = boreRadius + MIN_PULLEY_WALL;
   const ringMaxRadius = Math.min(bottomFaceRadius, topFaceRadius);

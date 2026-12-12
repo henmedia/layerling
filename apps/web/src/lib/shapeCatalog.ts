@@ -1890,6 +1890,7 @@ export function makeShapeFromAsset(
       gearType,
       gearProfile,
       gearRim,
+      wormStarts: customization.wormStarts,
       wormDiameterFactor: customization.wormDiameterFactor,
       wormThroated: customization.wormThroated,
       teeth: customization.teeth ?? DEFAULT_GEAR_TEETH,
@@ -2058,7 +2059,7 @@ export function makeShapeFromAsset(
       ? normalizeGearToothWidth(customization.toothWidth, width, depth, gearTeeth)
       : undefined,
     centerHoleSize: asset.kind === "gear"
-      ? normalizeGearCenterHoleSize(customization.centerHoleSize ?? DEFAULT_GEAR_CENTER_HOLE_SIZE, width, depth, gearToothSize, { teeth: gearTeeth, gearProfile, gearType })
+      ? normalizeGearCenterHoleSize(customization.centerHoleSize ?? DEFAULT_GEAR_CENTER_HOLE_SIZE, width, depth, gearToothSize, { teeth: gearTeeth, gearProfile, gearType, wormStarts: customization.wormStarts, wormDiameterFactor: customization.wormDiameterFactor, wormThroated: customization.wormThroated })
       : asset.kind === "hirth" ? normalizeHirthBore(customization.centerHoleSize, width, depth) : pulleyFields?.centerHoleSize,
     // The bore for a motor shaft (Discussion #2436): only what is not the plain round hole is kept.
     ...shaftBoreCustomization(asset.kind, customization),

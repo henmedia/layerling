@@ -28,6 +28,8 @@ const SHAPE_DEFAULT_FIELDS = [
   "screwHoleSlot", "screwHoleRecess", "screwHoleChamfer", "ringRackHelixAngle", "ringRackHerringbone", "bevelHelixAngle",
   "threadTaper", "threadHeadDiameter", "threadNutSize", "threadWingWidth", "threadKnobLobes", "threadKnobNotch", "threadDriveSize", "threadDriveDepth", "threadCollarHeight", "threadCollarDiameter",
   "polygonFlat",
+  // The worm gear's own settings (Discussion #2603); dropped until Antigravity round 36.
+  "wormStarts", "wormDiameterFactor", "wormHand", "wormThroated",
   // A Rounded box's own corner radii (Discussion #1470); dropped until Antigravity round 35.
   "cornerFillets",
 ] as const;
