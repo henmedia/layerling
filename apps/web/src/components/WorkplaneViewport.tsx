@@ -1584,13 +1584,15 @@ function placementFeatureSnap(
   for (let index = 0; index + 5 < positions.length; index += 6) {
     a.set(positions[index], positions[index + 1], positions[index + 2]).applyMatrix4(surface.matrixWorld);
     b.set(positions[index + 3], positions[index + 4], positions[index + 5]).applyMatrix4(surface.matrixWorld);
-    if (Math.abs(a.clone().sub(facePoint).dot(normal)) > planeTolerance || Math.abs(b.clone().sub(facePoint).dot(normal)) > planeTolerance) continue;
+    // (a - facePoint) . normal, worked out in place: the same sums as clone().sub().dot(), without two new vectors per edge.
+    if (Math.abs((a.x - facePoint.x) * normal.x + (a.y - facePoint.y) * normal.y + (a.z - facePoint.z) * normal.z) > planeTolerance) continue;
+    if (Math.abs((b.x - facePoint.x) * normal.x + (b.y - facePoint.y) * normal.y + (b.z - facePoint.z) * normal.z) > planeTolerance) continue;
     const aScreen = projectToScreen(a, state);
     const bScreen = projectToScreen(b, state);
-    [[a, aScreen], [b, bScreen]].forEach(([world, screen]) => {
-      const distance = Math.hypot((screen as { x: number }).x - pointerX, (screen as { y: number }).y - pointerY);
-      if (distance <= PLACEMENT_VERTEX_SNAP_PX && (!vertex || distance < vertex.distance)) vertex = { point: (world as THREE.Vector3).clone(), distance };
-    });
+    const aDistance = Math.hypot(aScreen.x - pointerX, aScreen.y - pointerY);
+    if (aDistance <= PLACEMENT_VERTEX_SNAP_PX && (!vertex || aDistance < (vertex as { distance: number }).distance)) vertex = { point: a.clone(), distance: aDistance };
+    const bDistance = Math.hypot(bScreen.x - pointerX, bScreen.y - pointerY);
+    if (bDistance <= PLACEMENT_VERTEX_SNAP_PX && (!vertex || bDistance < (vertex as { distance: number }).distance)) vertex = { point: b.clone(), distance: bDistance };
     const dx = bScreen.x - aScreen.x;
     const dy = bScreen.y - aScreen.y;
     const lengthSq = dx * dx + dy * dy;
@@ -7080,7 +7082,11 @@ export function WorkplaneViewport({
       return;
     }
     const axis = rotationAxisForHandle(handleKey);
-    const shape = selectedIdsRef.current.length === 1 ? shapesRef.current.find((entry) => entry.id === selectedIdsRef.current[0]) : null;
+    // Hidden bodies are not turned (see commitRotationEdit), so they do not count here either.
+    const visible = selectedIdsRef.current
+      .map((id) => shapesRef.current.find((entry) => entry.id === id))
+      .filter((entry): entry is WorkplaneShape => Boolean(entry && !entry.hidden));
+    const shape = visible.length === 1 ? visible[0] : null;
     // About an axis of the plate a body has no angle of its own: the field starts at 0 and turns it by what is typed.
     const currentValue = shape && !workspaceRef.current.rotationArrowsOnPlate ? typedTurnBase(shape, axis, placementWorkplaneIsBase(placementWorkplaneRef.current)) : 0;
     setPinnedMeasureKey(handleKey);
@@ -7110,6 +7116,8 @@ export function WorkplaneViewport({
         : null;
       // A hidden body picked in the object list is not turned, as at a drag of the arrow.
       const turned = selectedIdsRef.current.filter((id) => !shapesRef.current.find((entry) => entry.id === id)?.hidden);
+      // The frame the arrows stand in: computed once, before the first body turns, so every body turns the same way.
+      const frame = plate ? null : selectionFrameForShapes(shapesRef.current, selectedIdsRef.current, placementWorkplaneRef.current);
       onInteractionActiveChange?.(true);
       turned.forEach((id) => {
         const shape = shapesRef.current.find((entry) => entry.id === id);
@@ -7121,10 +7129,20 @@ export function WorkplaneViewport({
           if (value !== 0) onUpdateShape(id, { ...rotatedGeometryShapePatch(shape, delta, centre), bakeTransform: true });
           return;
         }
+        if (shape && frame && turned.length > 1) {
+          // Several bodies: the field starts at 0 and turns them together by what is typed, about the frame's axis and
+          // round the pivot or the middle of their box, as a drag of the arrow does. An unedited 0 turns nothing; it used
+          // to set every body's angle to the typed value one by one.
+          const change = typedTurnChange(value, 0);
+          if (change !== 0) {
+            const delta = new THREE.Quaternion().setFromAxisAngle(rotationAxisVectorForFrame(edit.handleKey, frame), THREE.MathUtils.degToRad(change));
+            onUpdateShape(id, { ...rotatedGeometryShapePatch(shape, delta, pivot ?? frame.center), bakeTransform: true });
+          }
+          return;
+        }
         if (shape && turned.length === 1) {
           // A typed angle turns about the same axis as a drag of the arrow (the frame's own axis, #2579): the
           // Euler field alone turns about the world axis, which differs for a body already turned about another one.
-          const frame = selectionFrameForShapes(shapesRef.current, selectedIdsRef.current, placementWorkplaneRef.current);
           if (frame) {
             const change = typedTurnChange(value, typedTurnBase(shape, edit.axis, placementWorkplaneIsBase(placementWorkplaneRef.current)));
             if (change !== 0) {
@@ -12076,7 +12094,7 @@ function resolvePivotDragPoint(state: ThreeState, clientX: number, clientY: numb
   if (hit?.face) {
     const mesh = hit.object as THREE.Mesh<THREE.BufferGeometry>;
     if (centre && hit.faceIndex !== undefined && hit.faceIndex !== null) {
-      const middle = pivotSnapCentre(pivotDragTriangles(mesh), hit.faceIndex);
+      const middle = pivotSnapCentre(worldTrianglePositions(mesh), hit.faceIndex);
       if (middle) return new THREE.Vector3(middle.x, middle.y, middle.z);
     }
     mesh.updateWorldMatrix(true, false);
@@ -12096,16 +12114,6 @@ function resolvePivotDragPoint(state: ThreeState, clientX: number, clientY: numb
   state.camera.getWorldDirection(facing);
   const plane = new THREE.Plane().setFromNormalAndCoplanarPoint(facing, depth);
   return state.raycaster.ray.intersectPlane(plane, new THREE.Vector3());
-}
-
-/** A mesh's world triangles for the Shift snap, kept while neither it nor its place changes, so the drag does not redo them per move. */
-function pivotDragTriangles(mesh: THREE.Mesh<THREE.BufferGeometry>): Float64Array {
-  mesh.updateWorldMatrix(true, false);
-  const cached = mesh.userData.pivotDragTriangles as { geometry: THREE.BufferGeometry; matrix: THREE.Matrix4; positions: Float64Array } | undefined;
-  if (cached && cached.geometry === mesh.geometry && cached.matrix.equals(mesh.matrixWorld)) return cached.positions;
-  const positions = worldTrianglePositions(mesh);
-  mesh.userData.pivotDragTriangles = { geometry: mesh.geometry, matrix: mesh.matrixWorld.clone(), positions };
-  return positions;
 }
 
 function pickCadFace(state: ThreeState, pick: CadFacePick, clientX: number, clientY: number) {

@@ -2007,7 +2007,20 @@ const CORNER_RULER_LINE_LIFT = 0.05;
  * Whether a body stands between the camera and the point. What the section view cuts away, see-through bodies
  * and holes hide nothing; neither does `ignoredShapeId`, the body a measurement runs across.
  */
-export function worldPointHidden(point: THREE.Vector3, state: ThreeState, ignoredShapeId?: string) {
+/**
+ * The bodies' surfaces that can hide a point: visible meshes of the shape layer that are not see-through. A caller
+ * testing many points in one frame (the protractor, the corner snap) collects them once and hands them to
+ * `worldPointHidden`, instead of each call walking the whole shape layer again.
+ */
+export function opaqueShapeSurfaces(state: ThreeState): THREE.Mesh[] {
+  const surfaces: THREE.Mesh[] = [];
+  state.shapeLayer.traverseVisible((object) => {
+    if (object instanceof THREE.Mesh && !(object.material as THREE.Material).transparent) surfaces.push(object);
+  });
+  return surfaces;
+}
+
+export function worldPointHidden(point: THREE.Vector3, state: ThreeState, ignoredShapeId?: string, surfaces?: readonly THREE.Object3D[]) {
   state.camera.updateMatrixWorld();
   const ndc = point.clone().project(state.camera);
   if (!Number.isFinite(ndc.x) || !Number.isFinite(ndc.y) || Math.abs(ndc.x) > 1.2 || Math.abs(ndc.y) > 1.2) return false;
@@ -2019,12 +2032,9 @@ export function worldPointHidden(point: THREE.Vector3, state: ThreeState, ignore
   const savedFar = raycaster.far;
   raycaster.far = Math.max(0, along - 0.5);
   // Only the bodies' surfaces can hide a point: their edge lines are left out of the ray, as testing a ray against
-  // every point of a dense mesh's lines took most of the time (Discussion #2464).
-  const surfaces: THREE.Object3D[] = [];
-  state.shapeLayer.traverseVisible((object) => {
-    if (object instanceof THREE.Mesh) surfaces.push(object);
-  });
-  const hit = raycaster.intersectObjects(surfaces, false).some((entry) => entry.object instanceof THREE.Mesh
+  // every point of a dense mesh's lines took most of the time (Discussion #2464). See-through ones are left out
+  // before the ray, not after it.
+  const hit = raycaster.intersectObjects((surfaces ?? opaqueShapeSurfaces(state)) as THREE.Object3D[], false).some((entry) => entry.object instanceof THREE.Mesh
     && entry.object.visible
     && !(entry.object.material as THREE.Material).transparent
     && (!state.sectionPlane || state.sectionPlane.distanceToPoint(entry.point) >= -0.001)

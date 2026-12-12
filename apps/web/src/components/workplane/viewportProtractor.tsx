@@ -3,7 +3,7 @@ import type { Dispatch, MutableRefObject, SetStateAction } from "react";
 import { outwardFaceNormal } from "@/lib/layFlat";
 import { angleAtVertex, angleBetweenFaces, anglesAgainstAxes, facetOfCurvedSurface, formatAxisAngles, formatFaceAngles, formatProtractorAngle, pointAsSeen, straightViewAxis, type ProtractorView } from "@/lib/protractor";
 import { planarFaceTriangles } from "@/lib/rotationPivot";
-import { findShapeObject, projectToScreen, tapePointWorld, tapeShapeDimensions, worldPointHidden, type TapePoint, type ThreeState } from "./ViewportOverlays";
+import { findShapeObject, opaqueShapeSurfaces, projectToScreen, tapePointWorld, tapeShapeDimensions, worldPointHidden, type TapePoint, type ThreeState } from "./ViewportOverlays";
 import { aimPickRay, firstShapeHit, RENDER_LAYER_SHAPES, worldTrianglePositions } from "./viewportPicking";
 import { tapeAttachmentFromWorld } from "./viewportTape";
 
@@ -95,7 +95,7 @@ const screenPoints = (points: Array<{ x: number; y: number }>) => points.map((po
  * A line in the room as screen runs, split where bodies hide it. Each of at most `tests` places is raycast
  * and stands for the pieces around it, so a long arc costs no more than a short one.
  */
-function screenPieces(state: ThreeState, points: THREE.Vector3[], tests = PROTRACTOR_HIDDEN_TESTS): ProtractorPiece[] {
+function screenPieces(state: ThreeState, points: THREE.Vector3[], surfaces?: () => readonly THREE.Object3D[], tests = PROTRACTOR_HIDDEN_TESTS): ProtractorPiece[] {
   const pieceCount = points.length - 1;
   if (pieceCount < 1) return [];
   const screens = points.map((point) => projectToScreen(point, state));
@@ -103,7 +103,7 @@ function screenPieces(state: ThreeState, points: THREE.Vector3[], tests = PROTRA
   const tested = new Map<number, boolean>();
   const hidden = (piece: number) => {
     const probe = Math.min(pieceCount - 1, Math.floor(piece / every) * every + Math.floor(every / 2));
-    if (!tested.has(probe)) tested.set(probe, worldPointHidden(points[probe].clone().lerp(points[probe + 1], 0.5), state));
+    if (!tested.has(probe)) tested.set(probe, worldPointHidden(points[probe].clone().lerp(points[probe + 1], 0.5), state, undefined, surfaces?.()));
     return tested.get(probe) as boolean;
   };
   const pieces: ProtractorPiece[] = [];
@@ -251,14 +251,17 @@ export function syncProtractorOverlay(
   }
   const next: ProtractorOverlayState = { signature: "", legs: [], arc: [], dots: [], normals: [], hover: null, label: null };
   const toScreen = (point: THREE.Vector3) => projectToScreen(point, state);
-  const marker = (point: THREE.Vector3) => ({ ...toScreen(point), hidden: worldPointHidden(point, state) });
+  // The surfaces that can hide a point, gathered once per frame for all of the up to 27 hiding tests (Antigravity round 36).
+  let surfaces: THREE.Mesh[] | null = null;
+  const opaque = () => (surfaces ??= opaqueShapeSurfaces(state));
+  const marker = (point: THREE.Vector3) => ({ ...toScreen(point), hidden: worldPointHidden(point, state, undefined, opaque()) });
   if (model.kind === "axes") {
     const withHover = model.hoverPoint && model.points.length < 2 ? [...model.points, model.hoverPoint] : model.points;
     const all = withHover.map((point) => tapePointWorld(state, point));
     const placed = all.slice(0, model.points.length);
     const hover = all.length > placed.length ? all[all.length - 1] : null;
     if (all.length === 2) {
-      next.legs.push(...screenPieces(state, along(all[0], all[1], PROTRACTOR_HIDDEN_TESTS)).map((piece) => ({ ...piece, preview: hover !== null })));
+      next.legs.push(...screenPieces(state, along(all[0], all[1], PROTRACTOR_HIDDEN_TESTS), opaque).map((piece) => ({ ...piece, preview: hover !== null })));
       const angles = anglesAgainstAxes(all[0], all[1]);
       const [a, b] = all.map(toScreen);
       if (angles) next.label = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 - 18, text: formatAxisAngles(angles) };
@@ -273,7 +276,7 @@ export function syncProtractorOverlay(
     const screens = all.map(toScreen);
     for (let index = 1; index < all.length; index += 1) {
       const preview = hover !== null && index === all.length - 1;
-      next.legs.push(...screenPieces(state, along(all[0], all[index], PROTRACTOR_HIDDEN_TESTS)).map((piece) => ({ ...piece, preview })));
+      next.legs.push(...screenPieces(state, along(all[0], all[index], PROTRACTOR_HIDDEN_TESTS), opaque).map((piece) => ({ ...piece, preview })));
     }
     next.dots = placed.map(marker);
     next.hover = hover ? marker(hover) : null;
@@ -282,7 +285,7 @@ export function syncProtractorOverlay(
       const angle = angleAtVertex(vertex, a, b);
       const radius = 0.3 * Math.min(vertex.distanceTo(a), vertex.distanceTo(b));
       const arc = angle !== null && radius > 1e-6 ? arcPoints(vertex, a, b, radius) : null;
-      if (arc) next.arc = screenPieces(state, arc);
+      if (arc) next.arc = screenPieces(state, arc, opaque);
       if (angle !== null) {
         // Beside the middle of the arc, out from the corner, so it does not sit on a leg.
         const middle = arc ? toScreen(arc[Math.floor(arc.length / 2)]) : screens[0];
@@ -303,13 +306,13 @@ export function syncProtractorOverlay(
       // A normal pointing straight at the camera has no stroke to draw.
       if (reach < 1e-3) return;
       const scale = PROTRACTOR_NORMAL_PIXELS / reach;
-      next.normals.push({ x1: start.x, y1: start.y, x2: start.x + (unit.x - start.x) * scale, y2: start.y + (unit.y - start.y) * scale, hidden: worldPointHidden(points[index], state) });
+      next.normals.push({ x1: start.x, y1: start.y, x2: start.x + (unit.x - start.x) * scale, y2: start.y + (unit.y - start.y) * scale, hidden: worldPointHidden(points[index], state, undefined, opaque()) });
     });
     next.dots = points.slice(0, model.faces.length).map(marker);
     next.hover = model.hoverFace && model.faces.length < 2 ? marker(points[points.length - 1]) : null;
     if (screens.length === 2) {
       const preview = next.hover !== null;
-      next.legs.push(...screenPieces(state, along(points[0], points[1], PROTRACTOR_HIDDEN_TESTS)).map((piece) => ({ ...piece, preview })));
+      next.legs.push(...screenPieces(state, along(points[0], points[1], PROTRACTOR_HIDDEN_TESTS), opaque).map((piece) => ({ ...piece, preview })));
       const angles = angleBetweenFaces(protractorFaceNormalWorld(state, faces[0]), protractorFaceNormalWorld(state, faces[1]));
       if (angles) next.label = { x: (screens[0].x + screens[1].x) / 2, y: (screens[0].y + screens[1].y) / 2 - 18, text: formatFaceAngles(angles) };
     }
