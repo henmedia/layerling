@@ -20952,6 +20952,8 @@ html[data-theme="dark"] .plate-bar-per-row {
 }
 
 .export-color-renumber {
+  display: block;
+  width: fit-content;
   margin-top: 8px;
 }
 
