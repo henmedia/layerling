@@ -53,6 +53,25 @@
   },
   {
     "topic": {
+      "en": "Fixes",
+      "de": "Fehlerbehebungen",
+      "ar": "إصلاحات"
+    },
+    "title": {
+      "en": "Sizes in inches, paint that stays",
+      "da": "Mål i tommer, maling der bliver",
+      "de": "Maße in Zoll, Bemalung, die bleibt",
+      "ar": "مقاسات بالبوصة، وطلاء يبقى"
+    },
+    "body": {
+      "en": "Typing a size for several bodies with proportions kept no longer converts inches, centimetres or metres twice: 2 in is 2 in. A size box you leave without changing it (Tab, or a click beside it) changes nothing. 25 more fields in Properties, such as the corner roundings, follow the length unit.\n\nA painted box that is hollowed keeps its paint when it is resized, and so does a body whose fillet you take back.\n\nAlso fixed:\n– Shortening a group with holes takes out what the preview shows.\n– Parts dragged into a new order in an open group keep it on Done.\n– Clearing the walls of a box with shaped pockets works, and switching the dividers off keeps the pockets.\n– A pointed cone comes out as a cone from Make exact.\n– SVGs with an empty polygon or slanted arcs import right.\n– View bar buttons you took out are in the command search (Ctrl+K).",
+      "da": "Når du skriver et mål for flere legemer med bevarede proportioner, omregnes tommer, centimeter eller meter ikke længere to gange: 2 in er 2 in. Et målfelt, du forlader uden at ændre det (Tab eller et klik ved siden af), ændrer intet. 25 flere felter i Egenskaber, som hjørneafrundingerne, følger længdeenheden.\n\nEn malet kasse, der er udhulet, beholder sin maling, når den ændres i størrelse, og det samme gør et legeme, hvis afrunding du tager tilbage.\n\nOgså rettet:\n– At afkorte en gruppe med huller tager det ud, som forhåndsvisningen viser.\n– Dele, der trækkes i en ny rækkefølge i en åben gruppe, beholder den ved Færdig.\n– At rydde væggene i en kasse med formede lommer virker, og at slå skillevæggene fra beholder lommerne.\n– En spids kegle bliver en kegle med Gør eksakt.\n– SVG'er med en tom polygon eller skrå buer importeres rigtigt.\n– Knapper, du har taget ud af visningsbjælken, findes i kommandosøgningen (Ctrl+K).",
+      "de": "Wer für mehrere Körper ein Maß mit gehaltenen Proportionen eintippt, bekommt Zoll, Zentimeter oder Meter nicht mehr doppelt umgerechnet: 2 in sind 2 in. Ein Maßfeld, das du ohne Änderung verlässt (Tab oder ein Klick daneben), ändert nichts. 25 weitere Felder in den Eigenschaften, etwa die Eckrundungen, folgen der Längeneinheit.\n\nEine bemalte, ausgehöhlte Kiste behält ihre Bemalung beim Ändern der Größe, ebenso ein Körper, dessen Verrundung du zurücknimmst.\n\nAußerdem behoben:\n– Kürzen einer Gruppe mit Löchern nimmt heraus, was die Vorschau zeigt.\n– Teile, die in einer offenen Gruppe umsortiert wurden, behalten die Reihenfolge bei Fertig.\n– Wände einer Kiste mit Formtaschen lassen sich ganz löschen, und Trennwände aus behält die Taschen.\n– Ein Spitzkegel wird mit „Exakt machen“ ein Kegel.\n– SVGs mit leerem Polygon oder schrägen Bögen kommen richtig herein.\n– Knöpfe, die du aus der Ansichtsleiste genommen hast, stehen in der Befehlssuche (Strg+K).",
+      "ar": "عند كتابة مقاس لعدة أجسام مع الحفاظ على النسب، لم تعد البوصة أو السنتيمتر أو المتر تُحوَّل مرتين: 2 بوصة تبقى 2 بوصة. وحقل المقاس الذي تغادره دون تغيير (Tab أو نقرة بجانبه) لا يغيّر شيئًا. و25 حقلًا إضافيًا في الخصائص، مثل تدوير الزوايا، تتبع وحدة الطول.\n\nالصندوق المجوّف المطلي يحتفظ بطلائه عند تغيير حجمه، وكذلك الجسم الذي تتراجع عن تدويره.\n\nتم إصلاح أيضًا:\n– تقصير مجموعة فيها ثقوب يزيل ما تعرضه المعاينة.\n– الأجزاء التي يُعاد ترتيبها في مجموعة مفتوحة تحتفظ بترتيبها عند «تم».\n– يمكن مسح جدران صندوق ذي جيوب مشكّلة، وإيقاف الفواصل يُبقي الجيوب.\n– المخروط المدبب يخرج مخروطًا من «تحويل إلى جسم دقيق».\n– ملفات SVG ذات المضلع الفارغ أو الأقواس المائلة تُستورد بشكل صحيح.\n– الأزرار التي أزلتها من شريط العرض موجودة في بحث الأوامر (Ctrl+K)."
+    }
+  },
+  {
+    "topic": {
       "en": "Hole pattern",
       "de": "Lochmuster",
       "ar": "نمط الثقوب"
