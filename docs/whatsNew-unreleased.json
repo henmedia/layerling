@@ -20,6 +20,25 @@
   },
   {
     "topic": {
+      "en": "Fixes",
+      "de": "Fehlerbehebungen",
+      "ar": "إصلاحات"
+    },
+    "title": {
+      "en": "Slider lids with more play, mirrored STEP parts",
+      "da": "Skydelåg med mere slør, spejlede STEP-dele",
+      "de": "Schiebedeckel mit mehr Spiel, gespiegelte STEP-Teile",
+      "ar": "أغطية منزلقة بخلوص أكبر، وأجزاء STEP معكوسة"
+    },
+    "body": {
+      "en": "A slider latch set to more than 0.3 mm play no longer has its slot cut through the rail: the slot sits lower, so 0.3 mm of rail stays above it. A stacking foot on a screw or bayonet lid ends at the lid's rim.\n\nA mirrored part of a STEP assembly, such as the left one of a pair, no longer comes in inside out, and parts whose names hold a # or an apostrophe keep their colours.\n\nAlso fixed:\n– Shelf ledges in a box with a stacking foot or Gridfinity floor sit on the raised floor.\n– A stamping die no longer puts punch and die in the same place.\n– A group opened for editing stays whole when you look at the history meanwhile.\n– Pressing Delete while dragging a body no longer leaves a wrong step in Undo.\n– Workspace profiles you import show up at once and are not deleted with another one.",
+      "da": "Et skydelås med mere end 0,3 mm slør får ikke længere sin slids skåret gennem skinnen: slidsen sidder lavere, så 0,3 mm skinne bliver over den. En stablefod på et skruelåg eller bajonetlåg ender ved lågets kant.\n\nEt spejlet del af en STEP-samling, for eksempel den venstre i et par, kommer ikke længere ind fra indsiden til udsiden, og dele, hvis navne indeholder # eller et apostrof, beholder deres farver.\n\nOgså rettet:\n– Hyldekanter i en kasse med stablefod eller Gridfinity-bund sidder på den hævede bund.\n– Et prægeværktøj lægger ikke længere stempel og matrice på samme sted.\n– En gruppe, der er åbnet til redigering, forbliver hel, når du ser på historikken imens.\n– At trykke Delete under trækning af et legeme efterlader ikke længere et forkert trin i Fortryd.\n– Arbejdsområdeprofiler, du importerer, dukker op med det samme og slettes ikke sammen med en anden.",
+      "de": "Ein Schieberiegel mit mehr als 0,3 mm Spiel bekommt seine Nut nicht mehr durch die Schiene geschnitten: Die Nut sitzt tiefer, sodass 0,3 mm Schiene darüber bleiben. Ein Stapelfuß auf einem Schraub- oder Bajonettdeckel endet am Deckelrand.\n\nEin gespiegeltes Teil einer STEP-Baugruppe, etwa das linke eines Paars, kommt nicht mehr von innen nach außen gekehrt herein, und Teile mit # oder Apostroph im Namen behalten ihre Farben.\n\nAußerdem behoben:\n– Regalauflagen in einer Box mit Stapelfuß oder Gridfinity-Boden sitzen auf dem angehobenen Boden.\n– Ein Präge- und Stanzwerkzeug legt Stempel und Matrize nicht mehr an dieselbe Stelle.\n– Eine zum Bearbeiten geöffnete Gruppe bleibt ganz, wenn du zwischendurch in den Verlauf schaust.\n– Entf während des Ziehens eines Körpers hinterlässt keinen falschen Schritt mehr im Rückgängig.\n– Importierte Arbeitsbereich-Profile erscheinen sofort und werden nicht mit einem anderen gelöscht.",
+      "ar": "لم يعد شق القفل المنزلق المضبوط على خلوص يزيد على 0.3 مم يقطع السكة من أعلاها: يقع الشق أدنى، فيبقى فوقه 0.3 مم من السكة. وقاعدة التكديس على غطاء لولبي أو بايونيت تنتهي عند إطار الغطاء.\n\nالجزء المعكوس من تجميعة STEP، كالأيسر من زوج، لم يعد يدخل مقلوبًا من الداخل إلى الخارج، والأجزاء التي تحوي أسماؤها # أو فاصلة عليا تحتفظ بألوانها.\n\nأُصلح أيضًا:\n– حواف الرفوف في علبة ذات قاعدة تكديس أو أرضية Gridfinity تقع على الأرضية المرفوعة.\n– مكبس الختم لم يعد يضع المكبس والقالب في المكان نفسه.\n– المجموعة المفتوحة للتحرير تبقى كاملة حين تنظر في السجل أثناء ذلك.\n– ضغط Delete أثناء سحب جسم لم يعد يترك خطوة خاطئة في التراجع.\n– ملفات تعريف مساحة العمل التي تستوردها تظهر فورًا ولا تُحذف مع ملف آخر."
+    }
+  },
+  {
+    "topic": {
       "en": "Hole pattern",
       "de": "Lochmuster",
       "ar": "نمط الثقوب"
@@ -54,25 +73,6 @@
       "da": "Ligesom båndet kan visningsbjælken nu tyndes ud: under Indstillinger > Bånd lister \"Knapper i visningsbjælken\" alle knapper med et flueben. Tag ud, hvad du aldrig bruger; en gruppe uden knapper forsvinder, og \"Vis alle\" bringer alt tilbage. Tasterne og kommandosøgningen kører stadig, hvad du har taget ud.\n\nDe korte meldinger efter et skridt bliver også øverst til venstre i visningen, hvor du end placerer visningskuben; indstillingerne og guiden siger det nu.",
       "de": "Wie das Menüband lässt sich jetzt auch die Ansichtsleiste ausdünnen: In den Einstellungen unter Menüband listet \"Knöpfe in der Ansichtsleiste\" jeden Knopf mit einem Haken. Nimm heraus, was du nie brauchst; eine Gruppe ohne Knopf verschwindet, und Alle zeigen holt alles zurück. Die Tasten und die Befehlssuche führen weiter aus, was du herausgenommen hast.\n\nDie kurzen Meldungen nach einem Schritt bleiben außerdem oben links in der Ansicht, wo auch immer der Ansichtswürfel liegt; Einstellungen und Anleitung sagen das jetzt.",
       "ar": "يمكن الآن تخفيف شريط العرض مثل الشريط: تحت «الإعدادات > الشريط»، يسرد «الأزرار في شريط العرض» كل زر مع علامة. أزِل ما لا تستخدمه أبدًا؛ والمجموعة التي لا يبقى فيها زر تختفي، ويعيد «إظهار الكل» كل شيء. وتظل المفاتيح وبحث الأوامر تشغّل ما أزلته.\n\nكما تبقى الرسائل القصيرة بعد كل خطوة في أعلى يسار العرض أينما وضعت مكعب العرض؛ وتذكر الإعدادات والدليل ذلك الآن."
-    }
-  },
-  {
-    "topic": {
-      "en": "Fixes",
-      "de": "Fehlerbehebungen",
-      "ar": "إصلاحات"
-    },
-    "title": {
-      "en": "Slider lids with more play, mirrored STEP parts",
-      "da": "Skydelåg med mere slør, spejlede STEP-dele",
-      "de": "Schiebedeckel mit mehr Spiel, gespiegelte STEP-Teile",
-      "ar": "أغطية منزلقة بخلوص أكبر، وأجزاء STEP معكوسة"
-    },
-    "body": {
-      "en": "A slider latch set to more than 0.3 mm play no longer has its slot cut through the rail: the slot sits lower, so 0.3 mm of rail stays above it. A stacking foot on a screw or bayonet lid ends at the lid's rim.\n\nA mirrored part of a STEP assembly, such as the left one of a pair, no longer comes in inside out, and parts whose names hold a # or an apostrophe keep their colours.\n\nAlso fixed:\n– Shelf ledges in a box with a stacking foot or Gridfinity floor sit on the raised floor.\n– A stamping die no longer puts punch and die in the same place.\n– A group opened for editing stays whole when you look at the history meanwhile.\n– Pressing Delete while dragging a body no longer leaves a wrong step in Undo.\n– Workspace profiles you import show up at once and are not deleted with another one.",
-      "da": "Et skydelås med mere end 0,3 mm slør får ikke længere sin slids skåret gennem skinnen: slidsen sidder lavere, så 0,3 mm skinne bliver over den. En stablefod på et skruelåg eller bajonetlåg ender ved lågets kant.\n\nEt spejlet del af en STEP-samling, for eksempel den venstre i et par, kommer ikke længere ind fra indsiden til udsiden, og dele, hvis navne indeholder # eller et apostrof, beholder deres farver.\n\nOgså rettet:\n– Hyldekanter i en kasse med stablefod eller Gridfinity-bund sidder på den hævede bund.\n– Et prægeværktøj lægger ikke længere stempel og matrice på samme sted.\n– En gruppe, der er åbnet til redigering, forbliver hel, når du ser på historikken imens.\n– At trykke Delete under trækning af et legeme efterlader ikke længere et forkert trin i Fortryd.\n– Arbejdsområdeprofiler, du importerer, dukker op med det samme og slettes ikke sammen med en anden.",
-      "de": "Ein Schieberiegel mit mehr als 0,3 mm Spiel bekommt seine Nut nicht mehr durch die Schiene geschnitten: Die Nut sitzt tiefer, sodass 0,3 mm Schiene darüber bleiben. Ein Stapelfuß auf einem Schraub- oder Bajonettdeckel endet am Deckelrand.\n\nEin gespiegeltes Teil einer STEP-Baugruppe, etwa das linke eines Paars, kommt nicht mehr von innen nach außen gekehrt herein, und Teile mit # oder Apostroph im Namen behalten ihre Farben.\n\nAußerdem behoben:\n– Regalauflagen in einer Box mit Stapelfuß oder Gridfinity-Boden sitzen auf dem angehobenen Boden.\n– Ein Präge- und Stanzwerkzeug legt Stempel und Matrize nicht mehr an dieselbe Stelle.\n– Eine zum Bearbeiten geöffnete Gruppe bleibt ganz, wenn du zwischendurch in den Verlauf schaust.\n– Entf während des Ziehens eines Körpers hinterlässt keinen falschen Schritt mehr im Rückgängig.\n– Importierte Arbeitsbereich-Profile erscheinen sofort und werden nicht mit einem anderen gelöscht.",
-      "ar": "لم يعد شق القفل المنزلق المضبوط على خلوص يزيد على 0.3 مم يقطع السكة من أعلاها: يقع الشق أدنى، فيبقى فوقه 0.3 مم من السكة. وقاعدة التكديس على غطاء لولبي أو بايونيت تنتهي عند إطار الغطاء.\n\nالجزء المعكوس من تجميعة STEP، كالأيسر من زوج، لم يعد يدخل مقلوبًا من الداخل إلى الخارج، والأجزاء التي تحوي أسماؤها # أو فاصلة عليا تحتفظ بألوانها.\n\nأُصلح أيضًا:\n– حواف الرفوف في علبة ذات قاعدة تكديس أو أرضية Gridfinity تقع على الأرضية المرفوعة.\n– مكبس الختم لم يعد يضع المكبس والقالب في المكان نفسه.\n– المجموعة المفتوحة للتحرير تبقى كاملة حين تنظر في السجل أثناء ذلك.\n– ضغط Delete أثناء سحب جسم لم يعد يترك خطوة خاطئة في التراجع.\n– ملفات تعريف مساحة العمل التي تستوردها تظهر فورًا ولا تُحذف مع ملف آخر."
     }
   },
   {

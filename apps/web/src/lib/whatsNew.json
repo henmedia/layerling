@@ -5,7 +5,8 @@
       {
         "topic": {
           "en": "Import",
-          "de": "Import"
+          "de": "Import",
+          "ar": "الاستيراد"
         },
         "title": {
           "en": "From Tinkercad link in the Import window",
@@ -26,7 +27,8 @@
       {
         "topic": {
           "en": "Export",
-          "de": "Export"
+          "de": "Export",
+          "ar": "التصدير"
         },
         "title": {
           "en": "Your printer's filament numbers in the 3MF",
@@ -551,7 +553,8 @@
       {
         "topic": {
           "en": "Boxes and lids",
-          "de": "Kisten und Deckel"
+          "de": "Kisten und Deckel",
+          "ar": "الصناديق والأغطية"
         },
         "title": {
           "en": "Lid preview shows the click bumps and the finger notch on the box side",
@@ -572,7 +575,8 @@
       {
         "topic": {
           "en": "Splitting",
-          "de": "Teilen"
+          "de": "Teilen",
+          "ar": "التقسيم"
         },
         "title": {
           "en": "Split: dowels no longer hide inside the pieces",
@@ -593,7 +597,8 @@
       {
         "topic": {
           "en": "Splitting",
-          "de": "Teilen"
+          "de": "Teilen",
+          "ar": "التقسيم"
         },
         "title": {
           "de": "Teilen und Strecken: Fehlermeldung bleibt bei den Knöpfen sichtbar",

@@ -1199,10 +1199,10 @@ export function sliderSlotDrop(play: number) {
 
 /**
  * Whether the top rim can be rounded or chamfered: a screw or bayonet cap, round as it is (Discussion #1426), but not with a
- * tether, whose collar stands on that rim and builds it square again.
+ * tether, whose collar stands on that rim and builds it square again, nor on a stacking top, whose tray rim stands there.
  */
-export function lidTopEdgeFits(options: Pick<LidOptions, "type"> & { tether?: boolean }) {
-  return (options.type === "screw" || options.type === "bayonet") && !options.tether;
+export function lidTopEdgeFits(options: Pick<LidOptions, "type"> & { tether?: boolean; stackTop?: boolean }) {
+  return (options.type === "screw" || options.type === "bayonet") && !options.tether && !options.stackTop;
 }
 
 /** How far a cap's top rim is rounded or chamfered: the size asked for, at most the plate's thickness so the rim stays whole. */

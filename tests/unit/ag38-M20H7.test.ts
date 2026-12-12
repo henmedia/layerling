@@ -11,6 +11,7 @@ describe("Antigravity round 38, M20 and H7 panel", () => {
     expect(lidTopEdgeFits({ type: "screw", tether: true })).toBe(false);
     expect(lidTopEdgeFits({ type: "bayonet", tether: true })).toBe(false);
     expect(lidTopEdgeFits({ type: "screw" })).toBe(true);
+    expect(lidTopEdgeFits({ type: "screw", stackTop: true })).toBe(false);
     expect(lid).toContain('if (options.tether) options.topEdge = "square";');
   });
 
