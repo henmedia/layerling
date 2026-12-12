@@ -618,6 +618,18 @@ function regionOf(runtime: ManifoldToplevel, profile: SketchProfile | null, keep
 }
 
 /**
+ * A sketch's closed outlines each filled and all united; null without one. For the bridges: two bars may lie over each other,
+ * and by the even-odd rule their overlap was left empty (Antigravity round 39).
+ */
+function unitedRegionOf(runtime: ManifoldToplevel, profile: SketchProfile | null, keep: <T extends { delete(): void }>(item: T) => T) {
+  if (!profile) return null;
+  const loops = orderedCadSketchPaths(profile).filter((path) => path.closed).map((path) => sampledPath(path)).filter((loop) => loop.length >= 3);
+  if (!loops.length) return null;
+  const sections = loops.map((loop) => keep(new runtime.CrossSection([loop.map((point) => [point.x, point.z] as [number, number])], "NonZero")));
+  return sections.length === 1 ? sections[0] : keep(runtime.CrossSection.union(sections));
+}
+
+/**
  * The fillets of a cutter (avxmw, #982), as one mesh in the sketch's coordinates (y up): 45° slopes `fillet` mm high and wide,
  * in fine steps, where the outer wall stands on the rim, and where the walls stand on the bridges or the plate - so a thin part
  * such as the dot of an i is held by more than its foot. Null without fillets or with nothing to fillet.
@@ -637,7 +649,7 @@ export function cookieCutterFillets(runtime: ManifoldToplevel, profiles: ReturnT
     const holes = regionOf(runtime, profiles.inner, keep);
     const innerWalls = holes ? keep(holes.subtract(keep(holes.offset(-options.wall, "Round", 2, 48)))) : null;
     const walls = innerWalls ? keep(outerWall.add(innerWalls)) : outerWall;
-    const bars = regionOf(runtime, profiles.bridges, keep);
+    const bars = unitedRegionOf(runtime, profiles.bridges, keep);
     const support = profiles.plate ? silhouette : bars ? keep(bars.intersect(silhouette)) : null;
     const supportHeight = profiles.plate ? options.plate : options.bridgeHeight;
     // On the bridges or the plate a fillet ends where its wall ends: these stand higher than the rim, and the inner walls

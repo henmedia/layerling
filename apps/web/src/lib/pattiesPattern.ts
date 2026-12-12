@@ -1808,10 +1808,14 @@ function edgeMargin(settings: PattiesSettings, lean = 0) {
   return (settings.mode === "pieces" ? 0 : Math.max(settings.frame, PATTIES_MIN_GAP)) + lean;
 }
 
-/** Left and right: where the two ends meet round a body, each keeps half a bar, so the bar across the seam is whole. */
+/**
+ * Left and right: where the two ends meet round a body, each keeps half a bar, so the bar across the seam is whole. On a fan
+ * the sides slant, so openings that slope through the plate lean towards them: they keep that much further from them too
+ * (Antigravity round 39); straight rows pass no lean, their sides being upright.
+ */
 function sideMargin(settings: PattiesSettings, lean = 0) {
   if (!settings.seamless) return edgeMargin(settings, lean);
-  return settings.mode === "pieces" ? settings.gap / 2 : Math.max(settings.gap / 2, PATTIES_MIN_GAP);
+  return (settings.mode === "pieces" ? settings.gap / 2 : Math.max(settings.gap / 2, PATTIES_MIN_GAP)) + lean;
 }
 
 function cornered(outline: PattiesOutline) {

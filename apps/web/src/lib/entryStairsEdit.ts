@@ -1,5 +1,5 @@
 import { transformMesh } from "@/lib/editorMeshCore";
-import { entryStairsNaturalSize, type EntryStairsFields } from "@/lib/entryStairs";
+import { entryStairsLayout, entryStairsNaturalSize, type EntryStairsFields } from "@/lib/entryStairs";
 import { resizedShapeSize, shapeDepth, shapeWidth } from "@/lib/workplaneShapes";
 import type { WorkplaneShape } from "@/types/layerling";
 
@@ -9,9 +9,18 @@ function placedPoint(shape: WorkplaneShape, point: [number, number, number]) {
 }
 
 /**
+ * Where the middle of the clear width lies across the box, in its own frame stretched to `width`: a railing or stringer on
+ * one side only makes the box wider there, and the box is centred, so the stairs' middle is off the box's.
+ */
+function clearMiddle(fields: EntryStairsFields, width: number) {
+  const layout = entryStairsLayout(fields);
+  return layout.totalWidth > 0 ? (-(layout.rightExtra - layout.leftExtra) / 2) * (width / layout.totalWidth) : 0;
+}
+
+/**
  * A change to the entry stairs' settings (Discussion #2602) with their box made to fit: the new settings, the width,
  * depth and height they give, stretched as much as the old box stretched the old stairs, and moved so that the foot of
- * the stairs at the wall stays where it was, also when they are turned. So the stairs stay against the building's door.
+ * the stairs at the wall (the middle of their clear width) stays where it was, also when they are turned. So the stairs stay against the building's door.
  */
 export function entryStairsSettingsPatch(shape: WorkplaneShape, change: EntryStairsFields): Partial<WorkplaneShape> {
   const before = entryStairsNaturalSize(shape);
@@ -21,8 +30,9 @@ export function entryStairsSettingsPatch(shape: WorkplaneShape, change: EntrySta
   const depth = after.depth * ratio(shapeDepth(shape), before.depth);
   const height = after.height * ratio(shape.height, before.height);
   const sized = { ...shape, ...change, width, depth, height, size: resizedShapeSize(width, depth) };
-  const was = placedPoint(shape, [0, 0, -shapeDepth(shape) / 2]);
-  const now = placedPoint(sized, [0, 0, -depth / 2]);
+  // The middle of the clear width at the wall stays at the door, not the box's middle (Antigravity round 39).
+  const was = placedPoint(shape, [clearMiddle(shape, shapeWidth(shape)), 0, -shapeDepth(shape) / 2]);
+  const now = placedPoint(sized, [clearMiddle(sized, width), 0, -depth / 2]);
   return {
     ...change,
     width,

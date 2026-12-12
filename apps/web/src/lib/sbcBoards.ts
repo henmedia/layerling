@@ -1372,7 +1372,7 @@ export function ribbonWays(board: SbcBoard, clearance = 0, reach = 0): Map<SbcPa
   const byEdge = new Map<string, Array<{ part: SbcPart; way: SbcSolid; distance: number }>>();
   for (const part of board.parts.filter((entry) => entry.ribbon && entry.kind !== "connector")) {
     const way = ribbonSideway(board, part, grow, reach);
-    const edge = way.x0 < 0 ? "left" : way.x1 > board.width ? "right" : way.y0 < 0 ? "front" : "back";
+    const edge = ribbonEdge(board, part);
     const distance = edge === "left" ? part.x0 : edge === "right" ? board.width - part.x1 : edge === "front" ? part.y0 : board.depth - part.y1;
     byEdge.set(edge, [...(byEdge.get(edge) ?? []), { part, way, distance }]);
   }
@@ -1395,6 +1395,18 @@ export function ribbonWays(board: SbcBoard, clearance = 0, reach = 0): Map<SbcPa
 }
 
 /**
+ * The board edge a ribbon cable leaves at: across the connector's long side, to the nearer edge or the one
+ * `ribbonExit` names. Read from the part itself, not from where its way ends: with no clearance and no reach a
+ * way ends right at the left or front edge (at -0, which is not below 0) or at the width (Antigravity round 39).
+ */
+export function ribbonEdge(board: SbcBoard, part: SbcPart): "left" | "right" | "front" | "back" {
+  if (part.x1 - part.x0 >= part.y1 - part.y0) {
+    return (part.ribbonExit ? part.ribbonExit === "front" : (part.y0 + part.y1) / 2 <= board.depth / 2) ? "front" : "back";
+  }
+  return (part.ribbonExit ? part.ribbonExit === "left" : (part.x0 + part.x1) / 2 <= board.width / 2) ? "left" : "right";
+}
+
+/**
  * A ribbon cable's way out through a wall: the cable leaves its connector across the connector's
  * long side, so the opening runs that way to the nearer edge of the board (or the edge the part
  * names, `ribbonExit`, where the nearer one holds other connectors) and on by the reach, as wide as
@@ -1403,17 +1415,17 @@ export function ribbonWays(board: SbcBoard, clearance = 0, reach = 0): Map<SbcPa
 export function ribbonSideway(board: SbcBoard, part: SbcPart, clearance = 0, reach = 0): SbcSolid {
   const grow = normalizeSbcClearance(clearance);
   const out = normalizeSbcReach(reach);
-  const alongX = part.x1 - part.x0 >= part.y1 - part.y0;
+  const edge = ribbonEdge(board, part);
   const bottom = board.thickness;
   const top = board.thickness + part.height + grow;
-  if (alongX) {
+  if (edge === "front" || edge === "back") {
     // Long side along x: the cable leaves along y, to the front (y = 0) or the back edge.
-    const toFront = part.ribbonExit ? part.ribbonExit === "front" : (part.y0 + part.y1) / 2 <= board.depth / 2;
+    const toFront = edge === "front";
     const y0 = toFront ? -grow - out : (part.y0 + part.y1) / 2;
     const y1 = toFront ? (part.y0 + part.y1) / 2 : board.depth + grow + out;
     return { name: `${part.name} cable way`, role: "connector", x0: part.x0 - grow, x1: part.x1 + grow, y0, y1, bottom, top };
   }
-  const toLeft = part.ribbonExit ? part.ribbonExit === "left" : (part.x0 + part.x1) / 2 <= board.width / 2;
+  const toLeft = edge === "left";
   const x0 = toLeft ? -grow - out : (part.x0 + part.x1) / 2;
   const x1 = toLeft ? (part.x0 + part.x1) / 2 : board.width + grow + out;
   return { name: `${part.name} cable way`, role: "connector", x0, x1, y0: part.y0 - grow, y1: part.y1 + grow, bottom, top };
