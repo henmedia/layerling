@@ -283,7 +283,9 @@ export function shellDividersSolid(kernel: OcctKernel, original: ShapeHandle, bo
         const block = cad.makeBoxFromCorners({ x: -half, y: base - 0.2, z: -t / 2 }, { x: half, y: dividerTop, z: t / 2 });
         pieces.push(cad.transform(block, [ca, 0, -sa, middle.x * cos - middle.z * sin, 0, 1, 0, 0, sa, 0, ca, middle.x * sin + middle.z * cos]));
       }
-      if (pieces.length === 0) throw new Error(DIVIDERS_FAILED_MESSAGE);
+      // Walls set by hand that all missed the inside are an error; none at all ("Clear" in the panel) leaves the box with
+      // its scoops or shaped pockets alone (Antigravity round 39).
+      if (pieces.length === 0 && (dividers.walls?.length ?? 0) > 0) throw new Error(DIVIDERS_FAILED_MESSAGE);
     } else {
       for (let i = 1; i <= dividers.x; i += 1) {
         const x = b.minX + ((b.maxX - b.minX) * i) / (dividers.x + 1);
@@ -356,7 +358,8 @@ export function shellDividersSolid(kernel: OcctKernel, original: ShapeHandle, bo
     if (pockets.length > 0) {
       // Shaped pockets: what the body leaves open is filled from the floor up, and each part's outline is cut into that
       // filling from above, never below the floor. The walls and dividers are not touched: only the filling is cut.
-      const fillTop = Math.min(top, base + (dividers.pocketFill ?? Infinity));
+      // In a stackable box the filling leaves the room the foot of the box above goes into, as the dividers do.
+      const fillTop = Math.min(top - Math.max(0, stackRoom), base + (dividers.pocketFill ?? Infinity));
       const outer = cad.getBoundingBox(original);
       const slab = cad.makeBoxFromCorners({ x: outer.xmin - 1, y: base - 0.2, z: outer.zmin - 1 }, { x: outer.xmax + 1, y: fillTop, z: outer.zmax + 1 });
       const filling = cad.common(cad.cut(original, joined), slab);
@@ -364,15 +367,20 @@ export function shellDividersSolid(kernel: OcctKernel, original: ShapeHandle, bo
         // A pocket through the whole filling starts a little under it, so its floor is the box's own.
         const wanted = fillTop - pocket.depth;
         const low = wanted <= base + 0.05 ? base - 0.1 : wanted;
-        const corners = pocket.points.map((point) => {
+        // Points that fall together (outlines are stored to 0.01 mm) give no edge: the kernel cannot make one of no length.
+        const corners = pocket.points.filter((point, index, all) => {
+          const next = all[(index + 1) % all.length];
+          return Math.hypot(point.x - next.x, point.z - next.z) > 1e-6;
+        }).map((point) => {
           const lx = b.minX + point.x;
           const lz = b.minZ + point.z;
           return { x: lx * cos - lz * sin, y: low, z: lx * sin + lz * cos };
         });
+        if (corners.length < 3) return null;
         const face = cad.makeFace(cad.makeWire(corners.map((corner, i) => cad.makeLineEdge(corner, corners[(i + 1) % corners.length]))));
         return cad.extrude(face, 0, top - low + 1, 0);
-      });
-      const cut = cad.cut(filling, prisms.length === 1 ? prisms[0] : cad.fuseAll(prisms));
+      }).filter((prism): prism is ShapeHandle => prism !== null);
+      const cut = prisms.length === 0 ? filling : cad.cut(filling, prisms.length === 1 ? prisms[0] : cad.fuseAll(prisms));
       joined = oneSolid(cad, cad.simplify(cad.fuseAll([joined, cut])), POCKETS_FAILED_MESSAGE);
     }
     result = joined;

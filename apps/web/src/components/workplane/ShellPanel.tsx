@@ -478,9 +478,14 @@ export function ShellPanel({
               className={dividers !== null && gridCells === 0 && (dividers.manual === true || dividers.x + dividers.z > 0) ? "active" : ""}
               // The bins fill a Gridfinity floor's cells with 0.5 mm between them: no room for a divider anywhere.
               disabled={busy || gridCells > 0}
-              // Switched off, the finger scoops stay; switched on, they stay too.
+              // Switched off, the finger scoops and shaped pockets stay; switched on, they stay too.
               onClick={() => onDividersChange(dividers && (dividers.manual === true || dividers.x + dividers.z > 0)
-                ? (dividers.scoops?.length ? { x: 0, z: 0, scoops: dividers.scoops, ...(dividers.scoopRadius ? { scoopRadius: dividers.scoopRadius } : {}) } : null)
+                ? (dividers.scoops?.length || dividers.pockets?.length ? {
+                  x: 0,
+                  z: 0,
+                  ...(dividers.scoops?.length ? { scoops: dividers.scoops, ...(dividers.scoopRadius ? { scoopRadius: dividers.scoopRadius } : {}) } : {}),
+                  ...(dividers.pockets?.length ? { pockets: dividers.pockets, ...(dividers.pocketFill ? { pocketFill: dividers.pocketFill } : {}) } : {}),
+                } : null)
                 : { ...(dividers ?? {}), x: 1, z: 1 })}
             >
               {t("shell.dividers")}

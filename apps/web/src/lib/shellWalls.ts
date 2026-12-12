@@ -425,7 +425,10 @@ export function shellPocketOutlines(runtime: ManifoldToplevel, loops: ReadonlyAr
     for (const polygon of polygons) {
       const points = thinnedPocketOutline(runtime, keep, polygon, clearance, target);
       const round = (value: number) => Math.round(value * 100) / 100;
-      outlines.push(points.slice(0, MAX_SHELL_POCKET_POINTS).map((point) => ({ x: round(point.x), z: round(point.z) })));
+      // Stored to 0.01 mm: points that fall together then are one, or the kernel is given an edge of no length.
+      const rounded = points.slice(0, MAX_SHELL_POCKET_POINTS).map((point) => ({ x: round(point.x), z: round(point.z) }))
+        .filter((point, index, all) => point.x !== all[(index + 1) % all.length].x || point.z !== all[(index + 1) % all.length].z);
+      if (rounded.length >= 3) outlines.push(rounded);
     }
     return outlines;
   } catch {
