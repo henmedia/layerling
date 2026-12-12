@@ -1197,9 +1197,12 @@ export function sliderSlotDrop(play: number) {
   return Math.max(0, 2 * play - 0.6);
 }
 
-/** Whether the top rim can be rounded or chamfered: a screw or bayonet cap, round as it is (Discussion #1426). */
-export function lidTopEdgeFits(options: Pick<LidOptions, "type">) {
-  return options.type === "screw" || options.type === "bayonet";
+/**
+ * Whether the top rim can be rounded or chamfered: a screw or bayonet cap, round as it is (Discussion #1426), but not with a
+ * tether, whose collar stands on that rim and builds it square again.
+ */
+export function lidTopEdgeFits(options: Pick<LidOptions, "type"> & { tether?: boolean }) {
+  return (options.type === "screw" || options.type === "bayonet") && !options.tether;
 }
 
 /** How far a cap's top rim is rounded or chamfered: the size asked for, at most the plate's thickness so the rim stays whole. */
@@ -3978,6 +3981,8 @@ function lidForStandingSolid(runtime: ManifoldToplevel, body: ManifoldSolid, giv
     // A flush base widens the body below a screw cap; a tether's ring needs the body there narrower than the cap.
     if (options.flushBase && !lidFlushBaseFits(options)) return { error: { code: "flushBaseType" } };
     if (options.flushBase && options.tether) return { error: { code: "flushBaseTether" } };
+    // A tether's collar stands on the cap's top rim, so that stays square.
+    if (options.tether) options.topEdge = "square";
     // Only a screw-in lid's plug is a ring whose hole can go on through the plate.
     if (options.openThrough && !lidOpenThroughFits(options)) return { error: { code: "openThroughType" } };
     // A flip-top's flap opens in a cap that stays on.

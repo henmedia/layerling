@@ -12000,7 +12000,9 @@ export function LayerlingEditor({
     if (edgeModifier) invalidateCadModifierSession();
     closeSplit();
     closeOtherBodyTools("mold");
-    setMoldTool({ ...readMoldSettings(), targetIds: targets.map((shape) => shape.id), busy: false, error: null });
+    const remembered = readMoldSettings();
+    // "Assembled" left from a two-part mold would act unseen on another kind, whose panel does not show it.
+    setMoldTool({ ...remembered, ...(remembered.kind !== "twoPart" ? { output: "print" as const } : {}), targetIds: targets.map((shape) => shape.id), busy: false, error: null });
   }, [closeOtherBodyTools, closeSplit, edgeModifier, invalidateCadModifierSession, moldTool, selectedShapes]);
 
   const applyMoldTool = useCallback(() => {
@@ -28174,7 +28176,9 @@ export function LayerlingEditor({
             // The room round the master is the silicone's or the plaster's thickness: a skin is thin, plaster thick.
             const around = patch.kind === "skin" ? { gap: 5 } : patch.kind === "box" ? { gap: 10 }
               : patch.kind === "halves" || patch.moldMaterial ? { gap: next.moldMaterial === "plaster" ? 25 : 10 } : {};
-            return { ...next, ...(poured ? { mixA: poured[0], mixB: poured[1] } : {}), ...around, error: null };
+            // "Assembled" is offered for a two-part mold only: another kind prints its parts laid out again.
+            const output = next.kind !== "twoPart" ? { output: "print" as const } : {};
+            return { ...next, ...(poured ? { mixA: poured[0], mixB: poured[1] } : {}), ...around, ...output, error: null };
           })}
           onApply={applyMoldTool}
           onCancel={() => setMoldTool(null)}
