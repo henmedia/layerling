@@ -148,8 +148,15 @@ export function straightenSketchSegment(profile: SketchProfile, segmentId: strin
     entry.id !== segment.id && (entry.kind ?? "line") !== "line" && (role === "start" ? entry.startId === pointId : entry.endId === pointId));
   const start = next.points.find((point) => point.id === segment.startId);
   const end = next.points.find((point) => point.id === segment.endId);
-  if (start && !stillCurved(start.id, "start")) start.handleOut = undefined;
-  if (end && !stillCurved(end.id, "end")) end.handleIn = undefined;
+  // Both slots of either end: a handle no curved side starts or ends at any longer is a dangling one.
+  for (const point of [start, end]) {
+    if (!point) continue;
+    if (!stillCurved(point.id, "start")) point.handleOut = undefined;
+    if (!stillCurved(point.id, "end")) point.handleIn = undefined;
+  }
+  // The other smooth sides at these points keep their shape as plain curves, or the next smooth curve would lay
+  // the handles anew and turn the points back to smooth (Antigravity round 2).
+  withoutSmoothSidesAt(next, new Set([start?.id, end?.id].filter((id): id is string => Boolean(id))));
   // A point left without handles is a corner, and a smooth one left with a single handle has nothing to mirror: the
   // shape of the point shows its kind (Discussion #2625, Antigravity round 1).
   for (const point of [start, end]) {

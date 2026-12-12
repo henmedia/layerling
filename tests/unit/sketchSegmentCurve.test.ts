@@ -233,4 +233,19 @@ describe("straightening a side shows in the kind of its points (Discussion #2625
     expect(none.points.find((p) => p.id === "b")!.mode).toBe("corner");
     expect(none.points.find((p) => p.id === "c")!.mode).toBe("corner");
   });
+
+  it("an open smooth curve straightened side by side ends as a polyline of corners, with no handle left over", () => {
+    const points = [{ id: "a", x: 0, z: 0, mode: "smooth" as const }, { id: "b", x: 20, z: 10, mode: "smooth" as const }, { id: "c", x: 40, z: 0, mode: "smooth" as const }];
+    const open: SketchProfile = { points, segments: [{ id: "s0", kind: "smooth", startId: "a", endId: "b" }, { id: "s1", kind: "smooth", startId: "b", endId: "c" }] };
+    const laid = withSmoothSketchHandles(open, new Set(["a", "b", "c"]));
+    const half = straightenSketchSegment(laid, "s0")!;
+    // The other smooth side becomes a plain curve, so a later smooth curve does not lay its handles anew.
+    expect(half.segments.find((s) => s.id === "s1")?.kind).toBe("bezier");
+    const straight = straightenSketchSegment(half, "s1")!;
+    for (const point of straight.points) {
+      expect(point.mode).toBe("corner");
+      expect(point.handleIn).toBeUndefined();
+      expect(point.handleOut).toBeUndefined();
+    }
+  });
 });
