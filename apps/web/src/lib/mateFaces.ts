@@ -153,6 +153,17 @@ export function faceCentre(
   return middle.addScaledVector(along, level - middle.dot(along));
 }
 
+/** Whether `from` points straight against `to`, so the shortest turn between them is a half turn. */
+function source_pointsAgainst(from: Vec, to: Vec) {
+  return vector(from).normalize().dot(vector(to).normalize()) < -1 + 1e-9;
+}
+
+/** Whether Align faces turns the body right over to meet the faces: they point the same way for "face to face", against each other for "flush". */
+export function mateTurnsOver(source: Pick<FacePick, "normal">, target: Pick<FacePick, "normal">, mode: MateMode) {
+  const targetNormal = vector(target.normal).normalize();
+  return source_pointsAgainst(source.normal, mode === "against" ? targetNormal.clone().negate() : targetNormal);
+}
+
 /**
  * Moves the body of `source` so its face meets the face of `target`: first the
  * shortest turn about the clicked point that makes the faces parallel (none if
@@ -161,13 +172,15 @@ export function faceCentre(
  * planes, measured out of the target face. With `centres`, the middles of the
  * two faces, it also slides sideways until they lie over each other.
  */
-export function mateMotion(source: Omit<FacePick, "shapeId">, target: Omit<FacePick, "shapeId">, mode: MateMode, gap = 0, centres: { source: Vec; target: Vec } | null = null) {
+export function mateMotion(source: Omit<FacePick, "shapeId">, target: Omit<FacePick, "shapeId">, mode: MateMode, gap = 0, centres: { source: Vec; target: Vec } | null = null, turnOverAbout: Vec | null = null) {
   const targetNormal = vector(target.normal).normalize();
   const wanted = mode === "against" ? targetNormal.clone().negate() : targetNormal.clone();
   const rotation = shortestTurn(source.normal, wanted);
   const turned = Math.abs(rotation.w) < 1 - 1e-12;
-  // The turn is about the clicked point, so that point stays where it is.
-  const pivot = vector(source.point);
+  // The turn is about the clicked point, so that point stays where it is. A body turned right over, its face pointing
+  // the same way as the other's (a hole to drop onto the bottom of a hub), turns about the middle of its face when that
+  // is known: about a click near the rim it jumped to the rim (Discussion #2616).
+  const pivot = vector(turned && turnOverAbout && source_pointsAgainst(source.normal, wanted) ? turnOverAbout : source.point);
   const distance = vector(target.point).dot(targetNormal) + gap - pivot.dot(targetNormal);
   const translation = targetNormal.clone().multiplyScalar(distance);
   if (centres) {

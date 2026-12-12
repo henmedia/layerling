@@ -127,7 +127,7 @@ import { MAX_PUNCH_CLEARANCE, MAX_PUNCH_SEGMENTS, punchAxisBetween, punchHoleSha
 import type { CookieCutterSettings } from "./workplane/CookieCutterPanel";
 import { COOKIE_CUTTER_SETTINGS_DEFAULTS, DEFAULT_SCALE_PERCENT_SETTINGS, LAYER_VIEW_DEFAULTS } from "./workplane/panelDefaults";
 import type { FlexiToolSettings } from "./workplane/FlexiPanel";
-import { ALL_MATE_AXES, concentricMotion, faceCentre, mateMotion, pointMotion, pointTurnAboutAxis, pointTurnAboutPivot, turnedAbout, type FacePick, type MateAxes, type MateMode, type PointPick } from "@/lib/mateFaces";
+import { ALL_MATE_AXES, concentricMotion, faceCentre, mateMotion, mateTurnsOver, pointMotion, pointTurnAboutAxis, pointTurnAboutPivot, turnedAbout, type FacePick, type MateAxes, type MateMode, type PointPick } from "@/lib/mateFaces";
 import { roundFaceNear } from "@/lib/roundFaceAxis";
 import { carriedOntoFace } from "@/lib/carryOntoFace";
 import { CUSTOM_THREAD_INSERT, THREAD_INSERT_DEFAULT, THREAD_INSERT_SIZES, threadInsertSpec, type ThreadInsertSpec } from "@/lib/threadInsert";
@@ -2329,13 +2329,15 @@ function laidFlatShapes(shapes: WorkplaneShape[], movable: WorkplaneShape[], nor
  * along the target face's normal; or, concentric, onto the target's axis.
  * Only the turn's angles change on the body, so a shape keeps its own settings.
  */
+function faceMiddleOf(shapes: WorkplaneShape[], pick: FacePick) {
+  const shape = shapes.find((candidate) => candidate.id === pick.shapeId);
+  if (!shape) return null;
+  const mesh = meshForShape(shape);
+  return faceCentre(mesh.vertices, mesh.faces, pick.point, pick.normal);
+}
+
 function mateFaceCentres(shapes: WorkplaneShape[], source: FacePick, target: FacePick) {
-  const centreOf = (pick: FacePick) => {
-    const shape = shapes.find((candidate) => candidate.id === pick.shapeId);
-    if (!shape) return null;
-    const mesh = meshForShape(shape);
-    return faceCentre(mesh.vertices, mesh.faces, pick.point, pick.normal);
-  };
+  const centreOf = (pick: FacePick) => faceMiddleOf(shapes, pick);
   const from = centreOf(source);
   const to = centreOf(target);
   return from && to ? { source: from, target: to } : null;
@@ -2345,7 +2347,7 @@ function matedShapes(shapes: WorkplaneShape[], source: FacePick, target: FacePic
   if (mode === "concentric" && (!source.axis || !target.axis)) return shapes;
   const motion = mode === "concentric" && source.axis && target.axis
     ? concentricMotion(source.axis, target.axis)
-    : mateMotion(source, target, mode, gap, centres);
+    : mateMotion(source, target, mode, gap, centres, mode !== "point" && mateTurnsOver(source, target, mode) ? faceMiddleOf(shapes, source) : null);
   return shapes.map((shape) => {
     if (shape.id !== source.shapeId) return shape;
     const turned = motion.rotation

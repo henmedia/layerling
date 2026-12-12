@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import { describe, expect, it } from "vitest";
-import { ALL_MATE_AXES, faceCentre, mateMotion, pointMotion, pointTurnAboutAxis, pointTurnAboutPivot, shortestTurn, turnedAbout } from "@/lib/mateFaces";
+import { ALL_MATE_AXES, faceCentre, mateMotion, mateTurnsOver, pointMotion, pointTurnAboutAxis, pointTurnAboutPivot, shortestTurn, turnedAbout } from "@/lib/mateFaces";
 
 const v = (x: number, y: number, z: number) => ({ x, y, z });
 
@@ -186,5 +186,34 @@ describe("Centre the faces (Discussion #2168)", () => {
     expect(landed.x).toBeCloseTo(-7, 6);
     expect(landed.y).toBeCloseTo(10, 6);
     expect(landed.z).toBeCloseTo(6, 6);
+  });
+});
+
+describe("a body turned right over turns about the middle of its face (Discussion #2616)", () => {
+  // A hole whose bottom face looks down, to go face to face with the bottom face of a hub, which looks down too.
+  const hole = { normal: v(0, -1, 0), point: v(9, 0, 0) };
+  const hub = { normal: v(0, -1, 0), point: v(0, 20, 0) };
+
+  it("knows when the faces call for a half turn", () => {
+    expect(mateTurnsOver(hole, hub, "against")).toBe(true);
+    expect(mateTurnsOver(hole, hub, "flush")).toBe(false);
+    expect(mateTurnsOver({ normal: v(0, 1, 0), point: v(0, 0, 0) }, hub, "against")).toBe(false);
+  });
+
+  it("turns about the clicked point without a middle, as before", () => {
+    const motion = mateMotion(hole, hub, "against");
+    expect(motion.pivot.x).toBeCloseTo(9);
+  });
+
+  it("turns about the middle of the face when it is given, so the body keeps its place sideways", () => {
+    const motion = mateMotion(hole, hub, "against", 0, null, v(0, 0, 0));
+    expect(motion.pivot.x).toBeCloseTo(0);
+    expect(motion.rotation).not.toBeNull();
+  });
+
+  it("does not use the middle for a turn that is not a half turn", () => {
+    const tilted = { normal: v(1, 0, 0), point: v(9, 0, 0) };
+    const motion = mateMotion(tilted, hub, "against", 0, null, v(0, 0, 0));
+    expect(motion.pivot.x).toBeCloseTo(9);
   });
 });
