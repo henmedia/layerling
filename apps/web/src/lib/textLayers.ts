@@ -249,22 +249,22 @@ function layerKeyrings(letters: WorkplaneShape, layers: readonly TextLayer[], ke
   const shifted = along ? { along } : {};
   const runtime = loadedManifoldRuntime();
   // A layer as a text without a key ring, and how far its box reaches from the letters' middle.
-  const layerText = (layer: TextLayer) => {
+  const layerText = (layer: TextLayer, index: number) => {
     const stroke = growStroke(layer.grow, layer.join);
     const extent = textFillExtent({ textStroke: stroke });
-    const { textStroke: _stroke, textSilhouette: _silhouette, textKeyring: _keyring, textEdge: _edge, textFlush: _flush, textBack: _back, textBackFill: _backFill, ...plain } = letters;
-    const shape: WorkplaneShape = { ...plain, width: (letters.width ?? 0) + 2 * extent, depth: (letters.depth ?? 0) + 2 * extent, ...(stroke ? { textStroke: stroke } : {}) };
+    const { textStroke: _stroke, textSilhouette: _silhouette, textKeyring: _keyring, textEdge: _edge, textFlush: _flush, textBack: _back, textBackFill: _backFill, textPlate: plate, ...plain } = letters;
+    const shape: WorkplaneShape = { ...plain, ...(plate && index > 0 ? { textPlate: true } : {}), width: (letters.width ?? 0) + 2 * extent, depth: (letters.depth ?? 0) + 2 * extent, ...(stroke ? { textStroke: stroke } : {}) };
     return { shape, box: half + extent };
   };
   const band = keyringEarRadius(diameter);
-  const bottom = layerText(layers[layers.length - 1]);
+  const bottom = layerText(layers[layers.length - 1], layers.length - 1);
   const plate = (runtime ? textOutlineReach(runtime, bottom.shape, side, band, along) : null) ?? bottom.box;
   const hole = plate + KEYRING_HOLE_EDGE_DISTANCE + diameter / 2;
   const offset = round(hole - half);
   return layers.map((layer, index) => {
     if (index === layers.length - 1) return { side, diameter, offset, ...shifted, ear: true };
     // A layer reaches into the hole where a hole's edge would have to stand further out to clear it.
-    const { shape, box } = layerText(layer);
+    const { shape, box } = layerText(layer, index);
     const reach = runtime ? textOutlineClearance(runtime, shape, side, band, diameter / 2, along) : box + diameter / 2;
     return reach !== null && reach > hole + 1e-6 ? { side, diameter, offset, ...shifted } : undefined;
   });
@@ -294,7 +294,7 @@ export function tagFlushArgument(value: unknown): { flush: TagFlush | null } | {
  * the bottom layer's height), the layer's own height in the stack, and the pocket the layer above it lies in. Every
  * layer undefined for a stacked tag, or one of a single layer.
  */
-export function flushLayersFor(layers: readonly TextLayer[], flush: TagFlush | null | undefined): (FlushLayer | undefined)[] {
+export function flushLayersFor(layers: readonly TextLayer[], flush: TagFlush | null | undefined, plate = false): (FlushLayer | undefined)[] {
   if (!flush || layers.length < 2) return layers.map(() => undefined);
   const depth = flushDepthFor(flush.depth, layers[layers.length - 1].height);
   return layers.map((layer, index) => {
@@ -302,7 +302,7 @@ export function flushLayersFor(layers: readonly TextLayer[], flush: TagFlush | n
     return {
       depth,
       height: layer.height,
-      ...(above ? { pocket: { grow: above.grow, ...(above.join ? { join: above.join } : {}), ...(above.silhouette ? { silhouette: true } : {}) } } : {}),
+      ...(above ? { pocket: { grow: above.grow, ...(above.join ? { join: above.join } : {}), ...(above.silhouette ? { silhouette: true } : {}), ...(plate && index - 1 > 0 ? { plate: true } : {}) } } : {}),
     };
   });
 }
@@ -321,7 +321,7 @@ export function textLayerShapes(source: WorkplaneShape, layers: readonly TextLay
   const up = upOf(letters);
   // Curved text has no key ring hole.
   const keyrings = layerKeyrings(letters, layers, letters.textCurved ? null : keyring);
-  const flushes = flushLayersFor(layers, flush);
+  const flushes = flushLayersFor(layers, flush, Boolean(letters.textPlate));
   // Text on the back (tagBack.ts), in the font picked for it, else the tag's own; curved text has none.
   const backText = back && !letters.textCurved ? normalizeTagBack({ ...back, font: letters.font ?? back.font }) ?? null : null;
   const bottomUp = [...layers].reverse();
@@ -353,6 +353,8 @@ export function textLayerShapes(source: WorkplaneShape, layers: readonly TextLay
       ...(layerKeyring ? { textKeyring: layerKeyring } : {}),
       ...(layerFlush ? { textFlush: layerFlush } : {}),
     };
+    // A plate (Discussion #2604) is a rectangle under the letters: the letters' own layer is not one.
+    if (index === 0 || letters.textCurved) delete shape.textPlate;
     if (layerKeyring?.ear) {
       // The ear widens the box on its side; the box moves by half of that, so the letters stay put.
       const reach = textKeyringReaches(shape);
@@ -469,6 +471,8 @@ export function textLayersOf(all: WorkplaneShape[]): TextLayerStack | null {
   });
   // The letters are the same in every layer; the top one is as good a source as any.
   const read = textLayerSource(topDown[0]);
+  // A plate is on the layers under the letters, not on the letters' own: the card's switch is read from them.
+  if (topDown.slice(1).some((shape) => shape.textPlate)) read.textPlate = true;
   const source = read.textLogo && logoPart ? { ...read, textLogo: { ...read.textLogo, color: logoPart.color } } : read;
   const bottom = topDown[topDown.length - 1];
   // The key ring hole (#215) is the bottom layer's, where the ear is.

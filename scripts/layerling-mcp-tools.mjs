@@ -2189,6 +2189,8 @@ export const tools = [
         text: { type: "string", description: "New words for every layer." },
         font: { type: "string", description: "New font for every layer: a built-in name or a font of one's own by name or id." },
         vertical: { type: "boolean", description: "true stacks the letters of every layer top to bottom, so the tag stands upright at the same letter size; false lays them side by side again." },
+        twoLines: { type: "boolean", description: "true sets the name on two lines, broken at the first space (\"Anna Smith\" becomes Anna over Smith), each line centred over the other at the same letter size; a name of one word stays on one line. false sets it on one line again. Straight text only." },
+        plate: { type: "boolean", description: "true makes every layer under the letters a rectangle round the whole text (and its logo) instead of following the letters' outline; the layer's grow rounds the corners, so grow is the corner radius and the margin. false follows the letters again. Straight text only." },
         layers: {
           type: "array",
           maxItems: 6,

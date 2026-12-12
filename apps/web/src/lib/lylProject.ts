@@ -1918,6 +1918,12 @@ function validateShapeDefinition(definition: Record<string, unknown>, label: str
   if (definition.textVertical !== undefined && typeof definition.textVertical !== "boolean") {
     throw new Error(`${label}.textVertical must be true or false`);
   }
+  if (definition.textTwoLines !== undefined && typeof definition.textTwoLines !== "boolean") {
+    throw new Error(`${label}.textTwoLines must be true or false`);
+  }
+  if (definition.textPlate !== undefined && typeof definition.textPlate !== "boolean") {
+    throw new Error(`${label}.textPlate must be true or false`);
+  }
   if (definition.textKerning !== undefined && typeof definition.textKerning !== "boolean") {
     throw new Error(`${label}.textKerning must be true or false`);
   }

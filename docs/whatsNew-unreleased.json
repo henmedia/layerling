@@ -88,5 +88,19 @@
       "en": "Press W and click the empty plate: the workplane is the normal one again, covering the whole plate with its grid and the origin in the middle. That is the quickest way back from a face, without looking for the reset button.\n\nTo put the workplane flat at a spot on the plate instead, hold Alt (Option on a Mac) while you click.",
       "de": "Drücke W und klicke auf die leere Platte: Die Arbeitsebene ist wieder die normale, über die ganze Platte mit ihrem Raster und dem Ursprung in der Mitte. So kommst du von einer Fläche am schnellsten zurück, ohne den Zurücksetzen-Knopf zu suchen.\n\nWillst du die Arbeitsebene stattdessen an einer Stelle der Platte flach setzen, halte beim Klick Alt (am Mac Option) gedrückt."
     }
+  },
+  {
+    "topic": {
+      "en": "Name tag",
+      "de": "Namensschild"
+    },
+    "title": {
+      "en": "Name on two lines, on a rectangular plate",
+      "de": "Name in zwei Zeilen, auf rechteckiger Platte"
+    },
+    "body": {
+      "en": "A name tag can now look like a classic badge. *Name on two lines* breaks the name at the first space and sets the words one under the other, each line centred; the letters keep their size.\n\n*Rectangular plate* turns every layer under the letters into a rectangle round the whole text and the logo, instead of following the letters. A layer's extra width sets the margin and rounds the corners, so a logo on the left and the name on two lines give the badge you know from a convention.\n\nBoth switches are in the Name tag card, and in MCP `layerling_layer_text` takes `twoLines` and `plate`.",
+      "de": "Ein Namensschild kann jetzt aussehen wie ein klassisches Anstecker-Schild. *Name in zwei Zeilen* bricht den Namen am ersten Leerzeichen um und setzt die Wörter untereinander, jede Zeile mittig; die Buchstaben behalten ihre Größe.\n\n*Rechteckige Platte* macht jede Ebene unter den Buchstaben zu einem Rechteck um den ganzen Text und das Logo, statt den Buchstaben zu folgen. Die zusätzliche Breite einer Ebene bestimmt den Rand und rundet die Ecken. Mit einem Logo links und dem Namen in zwei Zeilen entsteht das Schild, wie man es von Kongressen kennt.\n\nBeide Schalter stehen in der Karte Namensschild; in MCP nimmt `layerling_layer_text` `twoLines` und `plate`."
+    }
   }
 ]

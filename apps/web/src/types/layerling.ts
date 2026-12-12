@@ -1021,7 +1021,7 @@ export type TagBack = { text: string; size: number; depth: number; font?: string
 export type FlushLayer = {
   depth: number;
   height: number;
-  pocket?: { grow: number; join?: SketchStrokeJoin; silhouette?: boolean };
+  pocket?: { grow: number; join?: SketchStrokeJoin; silhouette?: boolean; /** The layer above is a plate: a rectangle round the whole text (Discussion #2604). */ plate?: boolean };
 };
 
 /**
@@ -2242,6 +2242,16 @@ export type WorkplaneShape = {
    * runs them as a column along the circle at its left side (its right side with textInward), the letters upright.
    */
   textVertical?: boolean;
+  /**
+   * A name tag's name on two lines (Discussion #2604): the words break at the first space, each line centred over the
+   * other, the letters keeping their size. A name of one word stays on one line. Straight text only.
+   */
+  textTwoLines?: boolean;
+  /**
+   * A name tag layer under the letters as a rectangle round the whole text (and its logo) instead of following the
+   * letters' outline (Discussion #2604): the layer's widening rounds its corners. Only on layers under the letters.
+   */
+  textPlate?: boolean;
   /**
    * Text only (#594): the space between the letters, in per cent of the letter size on top of the typeface's own
    * advance - 0 or left out as the font has it, above it wider, below it (down to -50) tighter. Straight and curved text.

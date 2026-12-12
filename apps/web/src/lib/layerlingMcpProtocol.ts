@@ -70,6 +70,8 @@ export type LayerlingMcpShapeSummary = {
   textSilhouette?: boolean;
   textStretch?: boolean;
   textVertical?: boolean;
+  textTwoLines?: boolean;
+  textPlate?: boolean;
   textSpacing?: number;
   textKerning?: boolean;
   textLetterWidth?: number;

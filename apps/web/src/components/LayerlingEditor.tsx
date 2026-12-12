@@ -21367,6 +21367,9 @@ export function LayerlingEditor({
           ...(typeof params.text === "string" ? { text: limitedText(params.text) } : {}),
           ...(font ? { font } : {}),
           ...(typeof params.vertical === "boolean" && !stack.source.textCurved ? { vertical: params.vertical } : {}),
+          // Two lines and a rectangular plate (Discussion #2604); curved text has neither.
+          ...(typeof params.twoLines === "boolean" && !stack.source.textCurved ? { twoLines: params.twoLines } : {}),
+          ...(typeof params.plate === "boolean" && !stack.source.textCurved ? { plate: params.plate } : {}),
         });
         const requested = params.layers !== undefined ? normalizeTextLayers(params.layers) : null;
         if (params.layers !== undefined && !requested) throw new Error("layers must be 1 to 6 entries with grow, height, color and silhouette");

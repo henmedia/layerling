@@ -47,10 +47,12 @@ export function normalizeFlushLayer(value: unknown): FlushLayer | undefined {
     if (!Number.isFinite(grow) || grow < 0) return undefined;
     if (raw.join !== undefined && !JOINS.includes(raw.join as SketchStrokeJoin)) return undefined;
     if (raw.silhouette !== undefined && typeof raw.silhouette !== "boolean") return undefined;
+    if (raw.plate !== undefined && typeof raw.plate !== "boolean") return undefined;
     pocket = {
       grow: round(grow),
       ...(raw.join && raw.join !== "round" ? { join: raw.join as SketchStrokeJoin } : {}),
       ...(raw.silhouette ? { silhouette: true } : {}),
+      ...(raw.plate ? { plate: true } : {}),
     };
   }
   return { depth: round(depth), height: round(height), ...(pocket ? { pocket } : {}) };

@@ -26,7 +26,7 @@ export type TextFillComponent = { outer: OutlinePoint[]; holes: OutlinePoint[][]
 
 /** Whether this text is drawn through the fill path at all - a key ring hole (#215) is cut there too. */
 export function textHasFill(shape: WorkplaneShape) {
-  return shape.kind === "text" && (Boolean(normalizeSketchStroke(shape.textStroke)) || Boolean(shape.textSilhouette) || Boolean(textKeyringOf(shape)) || Boolean(shape.textFlush?.pocket) || Boolean(shape.textBack) || Boolean(shape.textLogo));
+  return shape.kind === "text" && (Boolean(normalizeSketchStroke(shape.textStroke)) || Boolean(shape.textSilhouette) || Boolean(textKeyringOf(shape)) || Boolean(shape.textFlush?.pocket) || Boolean(shape.textBack) || Boolean(shape.textLogo) || Boolean(shape.textPlate));
 }
 
 const signedArea = (points: OutlinePoint[]) => points.reduce((sum, point, index) => {
@@ -385,7 +385,7 @@ export function textBackFit(runtime: ManifoldToplevel, shape: WorkplaneShape): {
 function flushPocketRegion(runtime: ManifoldToplevel, keep: Keep, shape: WorkplaneShape): CrossSection | null {
   const pocket = shape.textFlush?.pocket;
   if (!pocket) return null;
-  const { textKeyring: _keyring, textStroke: _stroke, textSilhouette: _silhouette, ...plain } = shape;
+  const { textKeyring: _keyring, textStroke: _stroke, textSilhouette: _silhouette, textPlate: _plate, ...plain } = shape;
   const stroke = pocket.grow > 0 ? { width: pocket.grow, align: "grow" as const, join: pocket.join ?? "round", cap: "flat" as const } : undefined;
   // The letters are fitted into a text's box less its fill's reach and its ear: the layer above has a box of its own
   // round the same letters, and the letters stand where they stand in this layer (off its middle beside an ear).
@@ -400,6 +400,8 @@ function flushPocketRegion(runtime: ManifoldToplevel, keep: Keep, shape: Workpla
     size: Math.max(width, depth),
     ...(stroke ? { textStroke: stroke } : {}),
     ...(pocket.silhouette ? { textSilhouette: true } : {}),
+    // The layer above is a plate: its pocket is a rectangle too, not the letters.
+    ...(pocket.plate ? { textPlate: true } : {}),
   };
   const region = textRegion(runtime, keep, above);
   if (!region || region.isEmpty()) return null;
