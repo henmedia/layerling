@@ -9,6 +9,25 @@ import { useSyncExternalStore } from "react";
  */
 export const VIEW_BAR_HIDDEN_STORAGE_KEY = "layerling.viewBarHidden";
 
+/**
+ * The event the command search sends to run a view bar button that has no key of its own (Antigravity round 39, point 29),
+ * with the button's id from `VIEW_BAR_BUTTONS` in `detail.id`: so a button taken out of the bar is still at hand.
+ */
+export const VIEW_BAR_COMMAND_EVENT = "layerling:view-bar";
+
+/** The view bar's buttons that only the bar ran, by id, with the label the command search shows for each. */
+export const VIEW_BAR_COMMANDS = [
+  { id: "secondView", label: "camera.secondView" },
+  { id: "scrollbars", label: "camera.showScrollbars" },
+  { id: "faceSketch", label: "camera.sketchFromFace" },
+  { id: "outlineSketch", label: "camera.sketchFromOutline" },
+  { id: "workplaneVisible", label: "camera.hideFaceWorkplane" },
+  { id: "section", label: "camera.sectionView" },
+  { id: "tape", label: "camera.tapeTools" },
+  { id: "cornerRuler", label: "camera.cornerRulerTool" },
+  { id: "protractor", label: "camera.protractor" },
+] as const;
+
 /** The buttons of the view bar in the order it shows them, with the text of the label each has in the bar. */
 export const VIEW_BAR_BUTTONS = [
   { id: "home", label: "camera.home" },

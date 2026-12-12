@@ -1518,8 +1518,9 @@ export function meshAabb(shape: WorkplaneShape): Cuboid {
 
 function aabbOfShape(shape: WorkplaneShape, ofVertices: boolean): Cuboid {
   // A wrapped body covers only an arc; its box around the cylinder's axis is what
-  // makes "centre on the cylinder" put it on that cylinder's wall (#106).
-  if (shape.cylinderWrap && shape.importedMesh && !ofVertices) return shapeAabb(shape);
+  // makes "centre on the cylinder" put it on that cylinder's wall (#106). Tipped over, that box no longer stands as the
+  // body does, so its corners are turned like any other body's (Antigravity round 39, point 24.1).
+  if (shape.cylinderWrap && shape.importedMesh && !ofVertices && !shape.rotationX && !shape.rotationZ) return shapeAabb(shape);
 
   let minX = Number.POSITIVE_INFINITY;
   let minY = Number.POSITIVE_INFINITY;

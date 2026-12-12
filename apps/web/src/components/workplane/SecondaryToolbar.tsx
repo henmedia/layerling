@@ -1,5 +1,6 @@
 "use client";
 
+import { VIEW_BAR_COMMAND_EVENT, VIEW_BAR_COMMANDS } from "@/lib/viewBarHidden";
 import { GuideHelpLink } from "@/components/GuideHelpLink";
 import { GridEyeIcon } from "@/components/GridEyeIcon";
 import { FocusModeBar } from "@/components/workplane/FocusModeBar";
@@ -1478,6 +1479,8 @@ export function SecondaryToolbar({
       // Hide or show the plate and its grid with a key of one's own, like the eye over the grid in the view bar (Discussion #2545).
       plain("toggle-workplane", t("camera.hideWorkplane"), t("shortcuts.group.view"), true, () => window.dispatchEvent(new Event("layerling:toggle-workplane")), { icon: GridEyeIcon }),
       plain("look-onto-workplane", t("camera.lookOntoWorkplane"), t("shortcuts.group.view"), true, () => window.dispatchEvent(new Event("layerling:look-onto-workplane")), { icon: ScanEye }),
+      // The view bar's buttons without a key of their own, so one taken out of the bar is still here (Antigravity round 39, point 29).
+      ...VIEW_BAR_COMMANDS.map(({ id, label }) => plain(`view-bar-${id}`, t(label), t("shortcuts.group.view"), id !== "outlineSketch" || hasSelection, () => window.dispatchEvent(new CustomEvent(VIEW_BAR_COMMAND_EVENT, { detail: { id } })))),
       ...combineTools.map((tool) => fromTool(tool, t("editor.group.combine"))),
       plain("ungroup-all", t("contextMenu.ungroupAll"), t("editor.group.combine"), canUngroupAll, onUngroupAll, {
         icon: ToolbarUngroupIcon,

@@ -1,5 +1,5 @@
 "use client";
-import { useViewBarHidden } from "@/lib/viewBarHidden";
+import { useViewBarHidden, VIEW_BAR_COMMAND_EVENT } from "@/lib/viewBarHidden";
 import { pressedKey } from "@/lib/keyPressed";
 import { polygonCornerDragPatch } from "@/lib/roundedPolygonGeometry";
 import { holdsShapeLock } from "@/lib/shapeLock";
@@ -4705,6 +4705,18 @@ export function WorkplaneViewport({
     window.addEventListener("layerling:look-onto-workplane", look);
     return () => window.removeEventListener("layerling:look-onto-workplane", look);
   }, [lookOntoWorkplane]);
+
+  // The view bar's buttons without a key of their own, run from the command search (Antigravity round 39, point 29), so
+  // one taken out of the bar is still at hand. The actions are filled in further down, where they are made.
+  const viewBarActionsRef = useRef<Partial<Record<string, () => void>>>({});
+  useEffect(() => {
+    const run = (event: Event) => {
+      const id = (event as CustomEvent<{ id?: string }>).detail?.id;
+      if (typeof id === "string") viewBarActionsRef.current[id]?.();
+    };
+    window.addEventListener(VIEW_BAR_COMMAND_EVENT, run);
+    return () => window.removeEventListener(VIEW_BAR_COMMAND_EVENT, run);
+  }, []);
 
   // The command "Hide workplane" of the command search and of keys of one's own (Discussion #2545): the same switch as the eye over the grid.
   useEffect(() => {
@@ -10767,6 +10779,19 @@ export function WorkplaneViewport({
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [chooseSnapGrid, focusSelection, lookOntoWorkplane, onNotice, resetPlacementWorkplane, resetView, tapeToolsOpen, sectionViewOpen, setPlacementWorkplaneAtSelection, setProtractorActive, setTapeActive, setViewCubeFace, showDimensions, togglePlacementWorkplane, toggleProjection, zoomCamera]);
+
+  // What each of those buttons does, under the same conditions as in the bar.
+  viewBarActionsRef.current = {
+    secondView: secondViewSupported ? toggleSecondView : undefined,
+    scrollbars: toggleViewScrollbars,
+    faceSketch: onToggleFaceSketchTool && !splitActive ? toggleFaceSketchTool : undefined,
+    outlineSketch: onSketchFromOutline && !splitActive && selectedIds.length > 0 ? onSketchFromOutline : undefined,
+    workplaneVisible: !placementWorkplaneIsBase(placementWorkplane) && onToggleWorkplaneHidden ? onToggleWorkplaneHidden : undefined,
+    section: toggleSectionView,
+    tape: toggleTapeTools,
+    cornerRuler: toggleCornerRulerTool,
+    protractor: toggleProtractor,
+  };
 
   // The measuring tools, in the view bar or in a bar of their own (Discussion #2073).
   // The section view sits with the workplane (#2127): both are about where the design is cut or drawn on.

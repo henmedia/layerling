@@ -240,7 +240,7 @@ import { snapShapeFootprintToVisibleGrid, visibleGridStep } from "@/lib/gridSnap
 import { composedShapeRotation, geometryRotationDegreesForShortcut, geometryRotationDelta, rotatedGeometryShapePatch } from "@/lib/geometryRotation";
 import { carryShapePivot, heightPatchKeepingBase, pivotAfterJoin, shapeIsTurned, shapePivotFromWorld, shapePivotWorld, type PivotPoint } from "@/lib/rotationPivot";
 import { createLocalId } from "@/lib/localIds";
-import { canEditGroupAtLevel, mcpOpenGroupSummary, openGroupLevelsStillOpen, trackOpenGroupLevels, type OpenGroupLevel } from "@/lib/openGroupParts";
+import { canEditGroupAtLevel, mcpOpenGroupSummary, openGroupLevelsStillOpen, openGroupPartOrder, trackOpenGroupLevels, type OpenGroupLevel } from "@/lib/openGroupParts";
 import type { TapeMeasurementsAnswer, TapeMeasurementsRequest } from "@/lib/tapeLengthEdit";
 import { exportNameAsksForNewFile, plateExportName, projectExportFileName, projectNameWithSuffix, shortenPickerFileName } from "@/lib/exportNames";
 import { useEditorNotice } from "@/components/workplane/useEditorNotice";
@@ -1375,7 +1375,16 @@ function edgeTreatmentHistoryOptions(shape: WorkplaneShape, path: number[] = [],
 }
 
 function restoreOwnLastEdgeTreatment(shape: WorkplaneShape, entry: NonNullable<WorkplaneShape["edgeTreatmentHistory"]>[number]) {
-  return restoreShapeBeforeEdgeTreatment(shape, entry);
+  return withPaintCarried(shape, restoreShapeBeforeEdgeTreatment(shape, entry));
+}
+
+/**
+ * `target` with the paint `source` has now, where it lies in the world: the picture a fillet or a group is taken back
+ * to has only the paint of its own time, so strokes laid since were lost or older ones came back (Antigravity round 39).
+ */
+function withPaintCarried(source: WorkplaneShape, target: WorkplaneShape): WorkplaneShape {
+  if (!source.paint?.length && !target.paint?.length) return target;
+  return { ...target, paint: source.paint?.length && canPaintShape(target) ? rebasePaintStrokes(source.paint, source, target) : undefined };
 }
 
 async function restoreEdgeTreatmentInShape(shape: WorkplaneShape, path: number[], entryId: string, triangleLimit: number): Promise<{ shape: WorkplaneShape; label: string } | null> {
@@ -1407,7 +1416,7 @@ async function restoreEdgeTreatmentInShape(shape: WorkplaneShape, path: number[]
 
   return {
     // What the list of fields forgets (finish, see-through, list folder, links) comes along too (Antigravity round 31).
-    shape: carryPreservedShapeMetadata(shape, canonicalizeShape({
+    shape: withPaintCarried(shape, carryPreservedShapeMetadata(shape, canonicalizeShape({
       ...rebuilt.group,
       id: shape.id,
       name: shape.name,
@@ -1423,7 +1432,7 @@ async function restoreEdgeTreatmentInShape(shape: WorkplaneShape, path: number[]
       multicolor: shape.multicolor,
       edgeTreatments: shape.edgeTreatments,
       edgeTreatmentHistory: shape.edgeTreatmentHistory?.length ? compactEdgeTreatmentHistory(shape.edgeTreatmentHistory) : undefined,
-    })),
+    }))),
     label: restoredChild.label,
   };
 }
@@ -8147,6 +8156,21 @@ export function LayerlingEditor({
     // Another design opened: the merged group bodies of the one before go, those of groups it has as well are kept.
     // Here, before the new shapes are drawn, so no merge asked for by them is dropped.
     if (projectChanged) forgetGroupDisplayMeshes(incoming);
+    if (!projectChanged) {
+      // The same design came in anew (a server design opened again from the start page, Antigravity round 39): its
+      // shapes and history replace these below, so its attachments do too, or the next save wrote the ones from before
+      // over the file's. Its assets join the ones here (the new shapes may need any of them; nothing needed is lost).
+      const nextAttachments = initialAttachments ?? NO_ATTACHMENTS;
+      if (attachmentsFingerprint(nextAttachments) !== attachmentsFingerprint(projectAttachmentsRef.current)) {
+        projectAttachmentsRef.current = nextAttachments;
+        setProjectAttachments(nextAttachments);
+      }
+      const nextAssets = dedupeProjectAssets([...initialAssets, ...projectAssetsRef.current]);
+      if (nextAssets.length !== projectAssetsRef.current.length) {
+        projectAssetsRef.current = nextAssets;
+        setProjectAssets(nextAssets);
+      }
+    }
     shapesRef.current = incoming;
     selectedIdsRef.current = [];
     notesRef.current = incomingNotes;
@@ -9769,7 +9793,7 @@ export function LayerlingEditor({
     const stretchOptions = stretchOptionsOf(splitSession);
     const straight = { axis: splitPlane.axis, normal: splitPlane.normal, position: splitPlane.position };
     // Beside the keep-shape zones, as the stretch itself is made (keepShapeZone.ts).
-    const clear = stretchPlaneClearOfZones(splitSession.stretchFlipped ? flipSplitPlaneSide(straight) : straight, splitTargetShapes, shapesRef.current, { length, fill: stretchOptions.fill });
+    const clear = stretchPlaneClearOfZones(splitSession.stretchFlipped ? flipSplitPlaneSide(straight) : straight, splitTargetShapes, shapesRef.current, { length, fill: stretchOptions.fill, period: stretchOptions.period });
     if (!clear) return;
     const plane = clear.plane;
     const targets = splitTargetShapes;
@@ -9847,7 +9871,7 @@ export function LayerlingEditor({
     const stretch = session.mode === "stretch" ? session.stretch : undefined;
     const stretchOptions = stretch !== undefined ? stretchOptionsOf(session) : undefined;
     // A stretch is made beside the keep-shape zones it would go through, so the part in them keeps its size.
-    const stretchPlane = stretch !== undefined ? stretchPlaneClearOfZones(session.stretchFlipped ? flipSplitPlaneSide(plane) : plane, splitTargetShapes, shapesRef.current, { length: stretch, fill: stretchOptions?.fill }) : null;
+    const stretchPlane = stretch !== undefined ? stretchPlaneClearOfZones(session.stretchFlipped ? flipSplitPlaneSide(plane) : plane, splitTargetShapes, shapesRef.current, { length: stretch, fill: stretchOptions?.fill, period: stretchOptions?.period }) : null;
     if (stretch !== undefined && !stretchPlane) {
       setSplitSession((current) => current ? { ...current, busy: false, error: t("split.error.stretchInZone") } : current);
       return;
@@ -11290,6 +11314,12 @@ export function LayerlingEditor({
     let insertFailed: string | null = null;
     // No dividers: a tray, and none to go back into the box when it is taken away.
     const plain = shellDividerCount(dividers) === 0;
+    // A locked insert stays as it is (Antigravity round 39): made again or taken away it lost its lock unseen.
+    const held = olds.find((shape) => bodyLocked(shape));
+    if (held) {
+      const name = displayShapeName(held);
+      return { shapes, insert, insertFailed: held.locked ? `${t("status.objectLocked")}: ${name}` : t("status.shapeLockHeld", { name }), insertPlain: plain };
+    }
     if (dividers?.insert) {
       const standing = shapes.find((shape) => shape.id === body.id) ?? body;
       const feature = shellRebuildEntry(body)?.feature;
@@ -12807,7 +12837,10 @@ export function LayerlingEditor({
         setNotice(t("status.shellRoundingSkipped"));
       }
     }
-    return canonicalizeShape(rebuiltInPoseOf(rebuilt, stale, reference.appliedFrame));
+    const placed = canonicalizeShape(rebuiltInPoseOf(rebuilt, stale, reference.appliedFrame));
+    // The paint the body has now, where it lies on it: the picture before the hollowing has only the paint of that time,
+    // so a painted box that was resized lost every stroke when its walls were built again (Antigravity round 39).
+    return { ...placed, paint: stale.paint?.length && canPaintShape(placed) ? rebasePaintStrokes(stale.paint, stale, placed) : undefined };
   }, [relaidEdgeTreatment, shellShape]);
 
   rehollowRef.current = rehollowedShape;
@@ -14744,7 +14777,8 @@ export function LayerlingEditor({
     }
     // Paint is the body's look, as its colour: a locked body refuses it, one of locked shape takes it.
     if (refuseLockedSelection()) return;
-    const source = selectedShapes.length === 1 ? selectedShapes[0] : null;
+    // A hidden body is no body to paint: nothing shows where the strokes land (Antigravity round 39).
+    const source = selectedShapes.length === 1 && !selectedShapes[0]!.hidden ? selectedShapes[0] : null;
     if (!source) {
       setNotice(t("status.paintSelectOne"));
       return;
@@ -14815,7 +14849,8 @@ export function LayerlingEditor({
     // A circle or a lasso is cut in by the kernel; without it, it would colour whole faces, and a small one find none.
     if (stroke.mode !== "fill" && !loadedManifoldRuntime()) await getManifoldRuntime().catch(() => null);
     const source = shapesRef.current.find((shape) => shape.id === tool.sourceId);
-    if (!source) return;
+    // Hidden meanwhile (the lasso reaches a body it cannot see): nothing is painted.
+    if (!source || source.hidden) return;
     if (source.locked) {
       refuseLockedSelection();
       return;
@@ -14863,9 +14898,14 @@ export function LayerlingEditor({
   const fillPaintGaps = useCallback(() => {
     const tool = paintTool;
     const source = tool ? shapesRef.current.find((shape) => shape.id === tool.sourceId) : null;
-    if (!tool || !source?.paint?.length) return;
+    if (!tool || !source?.paint?.length || source.hidden) return;
     if (source.locked) {
       refuseLockedSelection();
+      return;
+    }
+    // One more stroke than a body may carry: the design would be saved, but not open again (Antigravity round 39).
+    if (source.paint.length >= PAINT_MAX_STROKES) {
+      setNotice(t("status.paintTooMany", { count: PAINT_MAX_STROKES }), true);
       return;
     }
     const stroke = normalizePaintStroke({ mode: "gaps", size: [shapeWidth(source), source.height, shapeDepth(source)], area: tool.settings.gapArea });
@@ -14882,7 +14922,7 @@ export function LayerlingEditor({
 
   const clearPaint = useCallback(() => {
     const source = paintTool ? shapesRef.current.find((shape) => shape.id === paintTool.sourceId) : null;
-    if (!source?.paint?.length) return;
+    if (!source?.paint?.length || source.hidden) return;
     if (source.locked) {
       refuseLockedSelection();
       return;
@@ -14895,7 +14935,7 @@ export function LayerlingEditor({
     if (!paintTool) return;
     const source = shapes.find((shape) => shape.id === paintTool.sourceId);
     if (
-      !source || !canPaintShape(source)
+      !source || !canPaintShape(source) || source.hidden
       || selectedIds.length !== 1 || selectedIds[0] !== paintTool.sourceId
       || mateTool || layFlatPickMode || alignFramePickMode || pivotPickMode || arrayTool || scalePercentTool || holePatternTool || faceTool || supportRibTool
       || shellTool || deleteFaceTool || edgeModifier || splitSession || simplifyToolId
@@ -16753,7 +16793,8 @@ export function LayerlingEditor({
       // The fillets where the walls stand on the rim, the bridges or the plate: one mesh of fine steps, lifted to where it starts.
       const fillets = options.fillet > 0 ? cookieCutterFillets(await getManifoldRuntime(), profiles, options) : null;
       const filletSource = canonicalizeShape({ id: createLocalId("cutter"), name: t("cookieCutter.part.fillets"), kind: "mesh", color, x: 0, z: 0, elevation: 0, size: 1, width: 1, depth: 1, height: 1, rotation: 0 });
-      const filletBody = fillets ? shapeFromCadMesh(filletSource, fillets.positions, new Float32Array(0), fillets.indices, "") : null;
+      // The 1 mm stand-in has no size or place of its own, so none is taken from it (snap nothing).
+      const filletBody = fillets ? shapeFromCadMesh(filletSource, fillets.positions, new Float32Array(0), fillets.indices, "", undefined, { x: false, y: false, z: false }) : null;
       if (filletBody) {
         const placed = finish({ ...filletBody, cadBrep: undefined }, t("cookieCutter.part.fillets"));
         // Lifted along the body's own up axis: on a tilted sketch body that is not the world's (Antigravity round 27).
@@ -16983,8 +17024,10 @@ export function LayerlingEditor({
     if (openGroupBusyRef.current) return { ok: false, message: t("group.busy") };
     const { original, childIds } = session;
     const byId = new Map(shapesRef.current.map((shape) => [shape.id, shape]));
-    // In their original order, unlocked - a part locked while the group was open still belongs in it.
-    const parts = childIds.flatMap((id) => {
+    // In their order in the object list (a part dragged there keeps its place, Antigravity round 39), unlocked - a part
+    // locked while the group was open still belongs in it.
+    const openedIds = new Set((original.groupedShapes ?? []).map((part) => part.id));
+    const parts = openGroupPartOrder(childIds, openedIds, shapesRef.current.map((shape) => shape.id)).flatMap((id) => {
       const shape = byId.get(id);
       return shape ? [{ ...shape, locked: false }] : [];
     });
@@ -18663,11 +18706,15 @@ export function LayerlingEditor({
     }
   }, [commitShapes, makeExactBusy, makeExactShape, refuseBodyLockedSelection, selectedShape, selectedShapes.length]);
 
+  // Make exact at work, from the offer or MCP (the ref) or from the tool (the state, as last drawn): one runs at a time,
+  // for a second one takes the kernel's session from the first, minutes into its work (Antigravity round 39).
   const exactOfferBusyRef = useRef(false);
+  const makeExactBusyRef = useRef(makeExactBusy);
+  makeExactBusyRef.current = makeExactBusy;
   /** Make exact from the offer after an import. Unlike the tool it keeps the mesh when the exact body is no lighter. */
   const takeExactOffer = useCallback(async (id: string) => {
     const target = shapesRef.current.find((shape) => shape.id === id);
-    if (exactOfferBusyRef.current || !target || !offersMakeExact(target) || bodyLocked(target)) return;
+    if (exactOfferBusyRef.current || makeExactBusyRef.current || !target || !offersMakeExact(target) || bodyLocked(target)) return;
     const before = target.importedMesh?.triangleCount ?? 0;
     exactOfferBusyRef.current = true;
     setMakeExactBusy(true);
@@ -19917,14 +19964,15 @@ export function LayerlingEditor({
         if (target.kind === "skadis" && params.skadisPart !== undefined && normalizeSkadisPart(typeof params.skadisPart === "string" ? params.skadisPart : undefined) !== normalizeSkadisPart(target.skadisPart)) {
           throw new Error("skadisPart cannot be changed on a shape that is already made: create a new Wall-System shape with it");
         }
-        if (target.kind === "skadis" && normalizeSkadisPart(target.skadisPart) === "hook" && typeof params.skadisHookStyle === "string") {
-          const style = normalizeSkadisHookStyle(params.skadisHookStyle);
-          if (style !== params.skadisHookStyle) throw new Error("skadisHookStyle must be standard, j, double, fork, shelf or pins");
+        // So does a holder's arm or the room changed alone, as in the inspector (round 39): the arm's reach and the room
+        // are part of the depth, and the plate was squeezed to 1 mm or swollen by them.
+        if (target.kind === "skadis" && normalizeSkadisPart(target.skadisPart) === "hook" && (typeof params.skadisHookStyle === "string" || typeof params.skadisArm === "number" || typeof params.skadisClearance === "number")) {
+          const style = typeof params.skadisHookStyle === "string" ? normalizeSkadisHookStyle(params.skadisHookStyle) : normalizeSkadisHookStyle(target.skadisHookStyle);
+          if (typeof params.skadisHookStyle === "string" && style !== params.skadisHookStyle) throw new Error("skadisHookStyle must be standard, j, double, fork, shelf or pins");
           const withSettings = { ...target, ...patch };
-          const clearance = withSettings.skadisClearance ?? 0.2;
-          const plate = skadisPlateThickness(shapeDepth(target), clearance, skadisArmReach(target));
-          const nextDepth = skadisDepthForPlate(plate, clearance, skadisArmReach({ skadisPart: undefined, skadisHookStyle: style, skadisArm: withSettings.skadisArm }));
-          Object.assign(patch, { skadisHookStyle: style === "standard" ? undefined : style }, typeof params.depth === "number" || typeof params.size === "number" ? {} : { depth: nextDepth, size: resizedShapeSize(shapeWidth(withSettings), nextDepth) });
+          const plate = skadisPlateThickness(shapeDepth(target), target.skadisClearance ?? 0.2, skadisArmReach(target));
+          const nextDepth = skadisDepthForPlate(plate, withSettings.skadisClearance ?? 0.2, skadisArmReach({ skadisPart: undefined, skadisHookStyle: style, skadisArm: withSettings.skadisArm }));
+          Object.assign(patch, typeof params.skadisHookStyle === "string" ? { skadisHookStyle: style === "standard" ? undefined : style } : {}, typeof params.depth === "number" || typeof params.size === "number" ? {} : { depth: nextDepth, size: resizedShapeSize(shapeWidth(withSettings), nextDepth) });
         }
         // A joiner's board changed without a depth: the plate keeps its thickness and the depth follows, as in the
         // inspector; otherwise the plate would shrink unseen (Wall-System joiner by @marcus040473, PR #2551; round 32).
@@ -22484,7 +22532,17 @@ export function LayerlingEditor({
             ? "This body is exact already: shapes from the catalogue, sketches, STEP imports and bodies with rounded or chamfered edges have their faces"
             : "Only an imported mesh (STL, OBJ, 3MF) or the mesh a split or wrap left behind can be made exact; a group or bundle keeps its parts, which are exact already");
         }
-        const { shape: exact, report } = await makeExactShape(target);
+        if (exactOfferBusyRef.current || makeExactBusyRef.current) throw new Error("Make exact is already at work on a body; try again when it is done");
+        exactOfferBusyRef.current = true;
+        setMakeExactBusy(true);
+        let made: Awaited<ReturnType<typeof makeExactShape>>;
+        try {
+          made = await makeExactShape(target);
+        } finally {
+          exactOfferBusyRef.current = false;
+          setMakeExactBusy(false);
+        }
+        const { shape: exact, report } = made;
         if (!historyViewStateRef.current) notesRef.current = notesOnNewFrame(notesRef.current, target, exact);
         commitShapes(
           currentShapes().map((shape) => (shape.id === target.id ? exact : shape)),
@@ -22775,7 +22833,7 @@ export function LayerlingEditor({
         const asked = connectors.kind === "none" ? undefined : connectors;
         // A stretch is made beside the keep-shape zones it would go through (keepShapeZone.ts).
         const sidePlane = (stretchMinus || swapSides) ? flipSplitPlaneSide(plane) : plane;
-        const zoneClear = stretch !== undefined ? stretchPlaneClearOfZones(sidePlane, targets, currentShapes(), { length: stretch, fill: mcpStretchOptions?.fill }) : null;
+        const zoneClear = stretch !== undefined ? stretchPlaneClearOfZones(sidePlane, targets, currentShapes(), { length: stretch, fill: mcpStretchOptions?.fill, period: mcpStretchOptions?.period }) : null;
         if (stretch !== undefined && !zoneClear) throw new Error("The plane lies in a keep-shape zone and there is no room beside it inside the objects");
         const mcpStretchPlane = zoneClear ? zoneClear.plane : sidePlane;
         const outcome = plane.others?.length
@@ -22903,6 +22961,10 @@ export function LayerlingEditor({
         const openWall = params.openWall === true || params.openWallCell !== undefined || params.openWallSupportFree === true
           ? normalizeShellOpenWall({ cell: mcpNumber(params.openWallCell, DEFAULT_SHELL_OPEN_WALL.cell), web: mcpNumber(params.openWallWeb, DEFAULT_SHELL_OPEN_WALL.web), seed: mcpNumber(params.openWallSeed, DEFAULT_SHELL_OPEN_WALL.seed), supportFree: params.openWallSupportFree === true })
           : null;
+        // As the Hollow panel keeps them apart (Antigravity round 39): the cells would cut through the foot the box above
+        // stands in, and a loose insert's box is left smooth.
+        if (openWall && stack > 0) throw new Error("openWall cannot be combined with stack");
+        if (openWall && dividers?.insert) throw new Error("openWall cannot be combined with dividerInsert");
         // A floor of its own (#2466): not with a stacking foot or a Gridfinity floor, which set the floor themselves.
         if (typeof params.floor === "number" && (stack > 0 || grid)) throw new Error("A floor thickness cannot be combined with stack or gridCells: they set the floor themselves");
         if (typeof params.floor === "number" && !shellFloorApplies(openings)) throw new Error("A floor thickness needs the bottom closed");
@@ -25913,14 +25975,16 @@ export function LayerlingEditor({
   const [toolForRound, setToolForRound] = useState(0);
   const openToolFor = useCallback((id: string, tool: "hollow" | "lid") => {
     toolForRef.current = { id, tool };
-    setShellTool(null);
+    // Hollow left open for a lid: the lid tool keeps what it shows first, as the lid button in the bar does (Antigravity
+    // round 39); closed here, its settings were thrown away.
+    if (tool === "hollow") setShellTool(null);
     setLidTool(null);
     selectShape(id);
     setToolForRound((round) => round + 1);
   }, [selectShape]);
   useEffect(() => {
     const asked = toolForRef.current;
-    if (!asked || shellTool || lidTool) return;
+    if (!asked || lidTool || (asked.tool === "hollow" && shellTool)) return;
     if (selectedShapes.length !== 1 || selectedShape?.id !== asked.id) return;
     toolForRef.current = null;
     if (asked.tool === "hollow") startShellTool();
