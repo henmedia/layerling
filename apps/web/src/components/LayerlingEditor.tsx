@@ -16611,7 +16611,8 @@ export function LayerlingEditor({
       ...(original.surfaceTextureMask ? { surfaceTextureMask: original.surfaceTextureMask } : {}),
       ...(original.keepShapeZone ? { keepShapeZone: original.keepShapeZone } : {}),
       // Multicolor switched on or off stays so after Done; a group cut into one body lost it and turned one colour (#1323).
-      ...(typeof original.multicolor === "boolean" ? { multicolor: original.multicolor } : {}),
+      // One that never had the choice stays so: the cut now sets it on its own for a body of several colours (Discussion #2604).
+      multicolor: typeof original.multicolor === "boolean" ? original.multicolor : undefined,
       // A name tag, icon tag, QR code, SBC board or fan stays one, with its card (Discussion #1692).
       ...groupMarksOf(original),
       // A lid with its labels, an insert, a mold part, a rib keep their link, the finish its look (Antigravity round 29).
