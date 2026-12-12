@@ -314,13 +314,13 @@
           "en": "Keep-shape zones: parts that keep their size",
           "da": "Beskyttede zoner: dele, der beholder deres størrelse",
           "de": "Schutzkörper: Teile, die ihre Größe behalten",
-          "ar": "المناطق المحمية: أجزاء تحتفظ بمقاسها"
+          "ar": "المناطق الثابتة الشكل: أجزاء تحتفظ بمقاسها"
         },
         "body": {
           "en": "Switch a simple body such as a cylinder to Keep-shape zone in its properties. Where it reaches into another body, that part keeps its exact size when you scale the body by percent, stretch it, taper it or twist it. A screw hole, a thread or a label stays as it is while the case around it changes, and round bodies stay round.",
           "da": "Sæt et simpelt legeme som en cylinder til \"Beskyttet zone\" i dets egenskaber. Hvor det går ind i et andet legeme, beholder den del sin præcise størrelse, når du skalerer legemet i procent, strækker det, tilspidser det eller vridder det. Et skruehul, et gevinde eller et mærkat bliver, som det er, mens kabinettet omkring det ændrer sig, og runde legemer bliver runde.",
           "de": "Schalte einen einfachen Körper, etwa einen Zylinder, in seinen Eigenschaften zum Schutzkörper. Wo er in einen anderen Körper reicht, behält dieser Teil seine genaue Größe, wenn du den Körper prozentual skalierst, streckst, verjüngst oder verdrehst. Ein Schraubloch, ein Gewinde oder eine Beschriftung bleibt, wie es ist, während sich das Gehäuse darum ändert, und runde Körper bleiben rund.",
-          "ar": "حوّل جسمًا بسيطًا كالأسطوانة إلى «منطقة محمية» من خصائصه. حيث يتداخل مع جسم آخر يحتفظ ذلك الجزء بمقاسه الدقيق حين تغيّر مقياس الجسم بالنسبة المئوية أو تمدّه أو تستدقه أو تلويه. فيبقى ثقب البرغي أو السن اللولبي أو الملصق كما هو بينما تتغير العلبة من حوله، وتبقى الأجسام المستديرة مستديرة."
+          "ar": "حوّل جسمًا بسيطًا كالأسطوانة إلى «منطقة ثابتة الشكل» من خصائصه. حيث يتداخل مع جسم آخر يحتفظ ذلك الجزء بمقاسه الدقيق حين تغيّر مقياس الجسم بالنسبة المئوية أو تمدّه أو تستدقه أو تلويه. فيبقى ثقب البرغي أو السن اللولبي أو الملصق كما هو بينما تتغير العلبة من حوله، وتبقى الأجسام المستديرة مستديرة."
         },
         "guide": {
           "section": "scaleByPercent"
@@ -759,13 +759,13 @@
           "en": "Washer in Connections, and profiles for the straight Tube",
           "da": "Spændeskive i Samlinger, og profiler til det lige rør",
           "de": "Unterlegscheibe unter Verbindungen und Profile für das gerade Rohr",
-          "ar": "حلقة في قسم التوصيلات ومقاطع للأنبوب المستقيم"
+          "ar": "وردة في قسم التوصيلات ومقاطع للأنبوب المستقيم"
         },
         "body": {
           "en": "The flat ISO 7089 Washer now has its own card in the Connections section (starting at M6), while the plain Tube no longer shows the Washer size list. The straight Tube also gains the same Profile and Inner profile choices as the Bent Tube — Round, Square, Hexagon and Octagon (measured across flats), plus None (solid) inside — so you can build hex tubes with a round bore directly as exact CAD bodies.",
           "da": "Den flade spændeskive efter ISO 7089 har nu sit eget kort under \"Samlinger\" (fra M6), mens det lige rør ikke længere viser listen over spændeskivestørrelser. Det lige rør får også de samme valg for \"Profil\" og \"Indre profil\" som det bøjede rør — \"Rund\", \"Firkantet\", \"Hexagon\" og \"Oktagon\" (målt over nøglevidden), plus \"Ingen (solid)\" indvendigt — så du kan bygge sekskantsrør med en rund boring direkte som nøjagtige CAD-legemer.",
           "de": "Die flache Unterlegscheibe nach ISO 7089 hat jetzt eine eigene Karte unter Verbindungen (startet bei M6), und das normale Rohr zeigt die Unterlegscheibengröße nicht mehr an. Gleichzeitig bekommt das gerade Rohr dieselben Auswahlfelder für Profil und Innenprofil wie das gebogene Rohr – Rund, Quadrat, Sechskant und Achteck (als Schlüsselweite gemessen) sowie Keines (voll) innen –, sodass z. B. ein Sechskantrohr mit runder Bohrung direkt als exakter CAD-Körper entsteht.",
-          "ar": "أصبحت الحلقة المسطحة وفق ISO 7089 تملك بطاقتها الخاصة في قسم التوصيلات (تبدأ بمقاس M6)، ولم يعد الأنبوب العادي يعرض قائمة مقاس الحلقة. كما حصل الأنبوب المستقيم على خيارات المقطع والمقطع الداخلي نفسها الموجودة في الأنبوب المنحني — دائري ومربع وسداسي وثماني، إضافة إلى بدون (مصمت) في الداخل — لبناء أنابيب سداسية بثقب دائري مباشرة كأجسام CAD دقيقة."
+          "ar": "أصبحت الوردة المسطحة وفق ISO 7089 تملك بطاقتها الخاصة في قسم التوصيلات (تبدأ بمقاس M6)، ولم يعد الأنبوب العادي يعرض قائمة مقاس الوردة. كما حصل الأنبوب المستقيم على خيارات المقطع والمقطع الداخلي نفسها الموجودة في الأنبوب المنحني — دائري ومربع وسداسي وثماني، إضافة إلى بدون (مصمت) في الداخل — لبناء أنابيب سداسية بثقب دائري مباشرة كأجسام CAD دقيقة."
         },
         "guide": {
           "chapter": "shapes"
@@ -9512,7 +9512,7 @@
           "de": "M3.5 steht jetzt zwischen M3 und M4 zur Wahl: beim Gewinde (Stange, Schraube, Mutter und Gewindeloch, Steigung 0,6 mm), bei der Mutternaussparung des Sechskants, bei den Unterlegscheiben des Rohrs und als Schraubengröße von Senkbohrung, Doppelsenkung, Rosette und den Senkungen im Lochmuster.\n\nDie Stufenbohrung bietet M3.5 nicht an, weil es dafür keine genormte Zylinderschraube mit Innensechskant gibt; dort trägst du die Maße selbst ein.",
           "en": "M3.5 is now offered between M3 and M4: for the thread (rod, screw, nut and tapped hole, pitch 0.6 mm), the nut pocket of the hexagon, the washers of the tube, and as a screw size of the countersink, the double countersink, the finishing washer and the countersunk holes of the hole pattern.\n\nThe counterbore does not offer M3.5, because there is no standard socket head cap screw of that size; there you type the measures yourself.",
           "da": "M3.5 tilbydes nu mellem M3 og M4: til gevindet (stang, skrue, møtrik og gevindhul, stigning 0,6 mm), til møtriklommen i sekskanten, til rørets spændeskiver og som skruestørrelse i undersænkningen, den dobbelte forsænkning, rosetskiven og de undersænkede huller i hulmønsteret.\n\nForsænkningen tilbyder ikke M3.5, fordi der ikke findes en normeret unbrakoskrue i den størrelse; der skriver du målene selv ind.",
-          "ar": "صار M3.5 متاحًا بين M3 وM4: للسن اللولبي (القضيب والبرغي والصامولة والثقب الملولب، بخطوة 0.6 مم)، ولجيب الصامولة في السداسي، ولحلقات الأنبوب، وكمقاس برغي في «ثقب غاطس» و«ثقب غاطس مزدوج» و«حلقة تشطيب» والثقوب الغاطسة في نمط الثقوب.\n\nأما «ثقب متدرج» فلا يعرض M3.5، لأنه لا يوجد برغي قياسي برأس أسطواني ومقبس سداسي بهذا المقاس؛ هناك تكتب القياسات بنفسك."
+          "ar": "صار M3.5 متاحًا بين M3 وM4: للسن اللولبي (القضيب والبرغي والصامولة والثقب الملولب، بخطوة 0.6 مم)، ولجيب الصامولة في السداسي، ولوردات الأنبوب، وكمقاس برغي في «ثقب غاطس» و«ثقب غاطس مزدوج» و«وردة تشطيب» والثقوب الغاطسة في نمط الثقوب.\n\nأما «ثقب متدرج» فلا يعرض M3.5، لأنه لا يوجد برغي قياسي برأس أسطواني ومقبس سداسي بهذا المقاس؛ هناك تكتب القياسات بنفسك."
         },
         "guide": {
           "chapter": "threads"
@@ -10569,13 +10569,13 @@
           "de": "Unterlegscheibe zurück zum Rohr",
           "en": "A washer goes back to a tube",
           "da": "En spændeskive bliver et rør igen",
-          "ar": "الحلقة تعود أنبوبًا"
+          "ar": "الوردة تعود أنبوبًا"
         },
         "body": {
           "de": "Ein Rohr, das über die Auswahl „Unterlegscheibe“ zur Scheibe gemacht wurde, ließ sich nicht mehr zurückstellen: „Eigene Maße“ und der Pfeil „Auf die Vorgabe zurücksetzen“ taten nichts. Jetzt bekommt das Rohr wieder die Maße eines neuen Rohrs.",
           "en": "A tube turned into a washer with the Washer menu could not be put back: Custom and the arrow back to the default did nothing. Now the tube gets the measures of a new tube again.",
           "da": "Et rør, der var lavet om til en spændeskive med \"Spændeskive\"-menuen, kunne ikke stilles tilbage: \"Brugerdefineret\" og pilen \"Tilbage til standard\" havde ingen virkning. Nu får røret igen målene af et nyt rør.",
-          "ar": "لم يكن من الممكن إعادة أنبوب حُوِّل إلى حلقة عبر قائمة «حلقة»: لم يكن «مخصص» ولا السهم للعودة إلى القيمة الافتراضية يفعلان شيئًا. الآن يحصل الأنبوب مجددًا على مقاسات أنبوب جديد."
+          "ar": "لم يكن من الممكن إعادة أنبوب حُوِّل إلى وردة عبر قائمة «وردة»: لم يكن «مخصص» ولا السهم للعودة إلى القيمة الافتراضية يفعلان شيئًا. الآن يحصل الأنبوب مجددًا على مقاسات أنبوب جديد."
         }
       },
       {
@@ -15263,12 +15263,12 @@
         "title": {
           "de": "Flügelmuttern, Sterngriffe, Rosetten",
           "en": "Wing nuts, star knobs, finishing washers",
-          "ar": "صواميل بجناحين، مقابض نجمية، حلقات تشطيب"
+          "ar": "صواميل بجناحين، مقابض نجمية، وردات تشطيب"
         },
         "body": {
           "de": "Eine Mutter gibt es jetzt auch als Vierkant-, Flansch- und Flügelmutter oder mit Sterngriff, eine Schraube mit Vierkant-, Flansch- oder Flügelkopf oder Sterngriff. Flügel und Sterngriff liegen flach und drucken ohne Stützen. Neu ist auch die Rosette: die gewölbte Scheibe unter einer Senkschraube, in M2 bis M20.",
           "en": "A nut now also comes square, with a flange, with wings or as a star knob, and a screw with a square, flange or wing head or a star knob. Wings and knobs lie flat and print without supports. New too is the finishing washer: the domed washer under a countersunk screw, in M2 to M20.",
-          "ar": "أصبحت الصامولة تأتي أيضًا مربعة، أو بشفة، أو بجناحين، أو كمقبض نجمي، والبرغي برأس مربع أو بشفة أو بجناحين أو بمقبض نجمي. والأجنحة والمقابض تستقر مسطحة وتُطبع دون دعامات. والجديد أيضًا «حلقة تشطيب»: الحلقة المقببة تحت البرغي الغاطس، من M2 إلى M20."
+          "ar": "أصبحت الصامولة تأتي أيضًا مربعة، أو بشفة، أو بجناحين، أو كمقبض نجمي، والبرغي برأس مربع أو بشفة أو بجناحين أو بمقبض نجمي. والأجنحة والمقابض تستقر مسطحة وتُطبع دون دعامات. والجديد أيضًا «وردة تشطيب»: الوردة المقببة تحت البرغي الغاطس، من M2 إلى M20."
         }
       },
       {
@@ -15641,12 +15641,12 @@
         "title": {
           "de": "Schlitz- und Vierkantschrauben, Unterlegscheiben",
           "en": "Slotted and Robertson screws, washers",
-          "ar": "براغي بشق مستقيم وRobertson، وحلقات"
+          "ar": "براغي بشق مستقيم وRobertson، ووردات"
         },
         "body": {
           "de": "Eine Schraube kann jetzt einen Schlitz bekommen, für einen Schlitzschraubendreher oder eine Münze, oder den Robertson-Vierkant, der in Kanada üblich ist. Und ein Rohr wird mit einem Klick zur Unterlegscheibe: unter „Unterlegscheibe“ die Schraubengröße wählen, Außen- und Innendurchmesser und Dicke folgen der ISO 7089.",
           "en": "A screw can now have a slot, for a flat screwdriver or a coin, or the square Robertson drive common in Canada. And a tube becomes a washer in one click: choose the screw size under \"Washer\", and outer and inner diameter and thickness follow ISO 7089.",
-          "ar": "يمكن الآن أن يكون للبرغي شق مستقيم، لمفك مسطح أو قطعة نقود، أو تجويف Robertson المربع الشائع في كندا. ويصبح الأنبوب حلقة بنقرة واحدة: اختر مقاس البرغي تحت «حلقة»، فيتبع القطر الخارجي والداخلي والسماكة مواصفة ISO 7089."
+          "ar": "يمكن الآن أن يكون للبرغي شق مستقيم، لمفك مسطح أو قطعة نقود، أو تجويف Robertson المربع الشائع في كندا. ويصبح الأنبوب وردة بنقرة واحدة: اختر مقاس البرغي تحت «وردة»، فيتبع القطر الخارجي والداخلي والسماكة مواصفة ISO 7089."
         }
       },
       {
