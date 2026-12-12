@@ -23,10 +23,6 @@ import {
   MAX_PULLEY_ROPE_DIAMETER,
   MIN_PULLEY_THRUST_RING_HEIGHT,
   MAX_PULLEY_THRUST_RING_HEIGHT,
-  MIN_PULLEY_THRUST_RING_DIAMETER,
-  MAX_PULLEY_THRUST_RING_DIAMETER,
-  PULLEY_GROOVES,
-  PULLEY_BEARINGS,
 } from "@/lib/shapeSettingLimits";
 
 export {
@@ -82,7 +78,6 @@ export const GT2_FLANK_RADIUS = 1;
 export const GT2_FLANK_OFFSET = 0.4;
 export const GT2_FILLET_RADIUS = 0.15;
 
-export const DEFAULT_PULLEY_GROOVE: PulleyGroove = "gt2";
 export const DEFAULT_PULLEY_TEETH = 20;
 export const DEFAULT_PULLEY_BELT_WIDTH = 7;
 export const DEFAULT_PULLEY_FLANGE = 1;
@@ -97,7 +92,6 @@ export const DEFAULT_PULLEY_GROOVE_DEPTH = 4;
 export const DEFAULT_PULLEY_GROOVE_WIDTH = 4;
 export const DEFAULT_PULLEY_ROPE_DIAMETER = 4;
 export const DEFAULT_PULLEY_THRUST_RING_HEIGHT = 0.6;
-export const DEFAULT_PULLEY_BEARING: PulleyBearing = "none";
 
 /** The thinnest wall left round the bore or bearing seat, in mm. */
 export const MIN_PULLEY_WALL = 0.8;

@@ -25,7 +25,6 @@ import {
   MAX_GEAR_BACKLASH,
   gearSizeForModule,
   gearToothProfile,
-  gearTypeIsModular,
   gearTypeIsRingOrRack,
   gearTypeIsWorm,
   gearUsesModule,
