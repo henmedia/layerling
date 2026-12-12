@@ -84,6 +84,6 @@ export function faceToolPlan(runtime: ManifoldToplevel, source: WorkplaneShape, 
     if (setIn && !insetSketchProfile(runtime, outline, inset)) return null;
     return { profile: setIn ? { ...outline, inset } : outline, workplane: capWorkplane, height };
   }
-  const profile = insetFaceProfile(runtime, face.outline, settings.direction === "in" && !setIn ? -FACE_TOOL_POCKET_BITE : inset.distance, inset.radius);
+  const profile = insetFaceProfile(runtime, face.outline, settings.direction === "in" && inset.distance === 0 ? -FACE_TOOL_POCKET_BITE : inset.distance, inset.radius);
   return profile ? { profile, workplane: faceToolWorkplane(face, settings), height } : null;
 }

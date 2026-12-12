@@ -149,6 +149,61 @@ describe("what the face tool builds on a face", () => {
     expect(setIn.inner).toBeCloseTo(8, 6);
   });
 
+  it("keeps the bite with a corner radius and no inset (#2486)", () => {
+    const set = (direction: "in" | "out", radius: number) => faceToolPlan(runtime, body({ mirrorX: true }), top, { direction, inset: 0, radius, depth: 3 })!;
+    const width = (plan: ReturnType<typeof set>) => {
+      const xs = plan.profile.points.map((point) => point.x);
+      return Math.max(...xs) - Math.min(...xs);
+    };
+    expect(width(set("in", 2))).toBeCloseTo(20 + 2 * FACE_TOOL_POCKET_BITE, 6);
+    expect(width(set("out", 2))).toBeCloseTo(20, 6);
+  });
+
+  it("cuts a pocket across a hole that ends in the face without leaving a skin (#2486)", () => {
+    // A block 40 x 30 x 30 with a round hole through it, standing along z; its top face is the one pushed in.
+    const hole = Array.from({ length: 64 }, (_, index) => ({ u: 6 * Math.cos((index / 64) * Math.PI * 2), v: 6 * Math.sin((index / 64) * Math.PI * 2) }));
+    // The face's triangles come back from the mesh a hair off the hole's own corners, as a kernel's rounding leaves them.
+    const worn = hole.map((point, index) => ({ u: point.u * (1 + 3e-5 * Math.sin(index * 7)), v: point.v * (1 + 3e-5 * Math.cos(index * 5)) }));
+    const faceOutline = { loops: [[{ u: -20, v: -15 }, { u: 20, v: -15 }, { u: 20, v: 15 }, { u: -20, v: 15 }], worn] };
+    const faceOnTop = { workplane: top.workplane, outline: faceOutline, thickness: 30 };
+    const nonManifold = (mesh: { vertProperties: Float32Array; triVerts: Uint32Array; numProp: number }) => {
+      const key = (vertex: number) => [0, 1, 2].map((axis) => Math.round(mesh.vertProperties[vertex * mesh.numProp + axis] * 1e5)).join(",");
+      const edges = new Map<string, number>();
+      for (let triangle = 0; triangle < mesh.triVerts.length; triangle += 3) {
+        for (let corner = 0; corner < 3; corner += 1) {
+          const a = key(mesh.triVerts[triangle + corner]);
+          const b = key(mesh.triVerts[triangle + ((corner + 1) % 3)]);
+          const edge = a < b ? `${a}|${b}` : `${b}|${a}`;
+          edges.set(edge, (edges.get(edge) ?? 0) + 1);
+        }
+      }
+      return [...edges.values()].filter((count) => count !== 2).length;
+    };
+    const cut = (profileOf: () => ReturnType<typeof faceToolPlan>) => {
+      const plan = profileOf()!;
+      const loops: Array<Array<[number, number]>> = [];
+      const byLoop = new Map<string, Array<[number, number]>>();
+      plan.profile.points.forEach((point) => {
+        const loopKey = point.id.split("-")[1];
+        byLoop.set(loopKey, [...(byLoop.get(loopKey) ?? []), [point.x, point.z]]);
+      });
+      byLoop.forEach((points) => loops.push(points));
+      const section = new runtime.CrossSection(loops, "EvenOdd");
+      const cutter = runtime.Manifold.extrude(section, plan.height).translate([0, 0, 30 - 3]);
+      const block = runtime.Manifold.cube([40, 30, 30], false).translate([-20, -15, 0]);
+      const bore = runtime.Manifold.extrude(new runtime.CrossSection([hole.map((point): [number, number] => [point.u, point.v])]), 60).translate([0, 0, -10]);
+      const result = block.subtract(bore).subtract(cutter);
+      const mesh = result.getMesh();
+      const outcome = { open: nonManifold(mesh), height: result.boundingBox().max[2] };
+      [section, cutter, block, bore, result].forEach((item) => item.delete());
+      return outcome;
+    };
+    const settings = { direction: "in" as const, inset: 0, radius: 0, depth: 3 };
+    const clean = cut(() => faceToolPlan(runtime, body({ mirrorX: true }), faceOnTop, settings));
+    expect(clean.open).toBe(0);
+    expect(clean.height).toBeCloseTo(27, 6);
+  });
+
   it("gives nothing when the inset leaves nothing of the top", () => {
     expect(faceToolPlan(runtime, body(), top, { direction: "out", inset: 6, radius: 0, depth: 3 })).toBeNull();
   });

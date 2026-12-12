@@ -39,7 +39,7 @@ export const FACE_TOOL_OVERLAP = 0.2;
  * holes that reach the face, instead of exactly on them: surfaces that only almost coincide left
  * paper-thin skins and non-manifold edges behind (a cylinder hole opening in the face, #2486).
  */
-export const FACE_TOOL_POCKET_BITE = 0.01;
+export const FACE_TOOL_POCKET_BITE = 0.001;
 
 /**
  * How far the new body reaches past the face: a pocket a little out of it, a body going out not at
