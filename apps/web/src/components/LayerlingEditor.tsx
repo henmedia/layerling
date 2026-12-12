@@ -26223,6 +26223,12 @@ export function LayerlingEditor({
       // Nor does a checkbox or an option button there (round 21); a button was never held here.
       const escapeOnSlider = event.key === "Escape" && event.target instanceof HTMLInputElement && ["range", "checkbox", "radio"].includes(event.target.type);
       if (isTypingTarget(event.target) && !escapeOnSlider) {
+        // T on a tick or slider of the Split window still toggles the see-through view (Discussion #2653, Antigravity round 1).
+        if (splitSession && !splitSession.busy && isNonTextControl(event.target) && key === "t" && !shortcut && !event.altKey && !event.shiftKey && !event.repeat) {
+          event.preventDefault();
+          setSplitSeeThrough((current) => !current);
+          return;
+        }
         if (isNonTextControl(event.target) && shortcut && !event.altKey && (key === "z" || key === "y")) {
           event.preventDefault();
           (event.target as HTMLElement).blur();
@@ -26234,7 +26240,7 @@ export function LayerlingEditor({
 
       if (splitSession) {
         // T: the parts to cut see-through, as in the editor, but for the view only (Discussion #2653).
-        if (key === "t" && !shortcut && !event.altKey && !event.shiftKey && !splitSession.busy) {
+        if (key === "t" && !shortcut && !event.altKey && !event.shiftKey && !event.repeat && !splitSession.busy) {
           event.preventDefault();
           setSplitSeeThrough((current) => !current);
           return;

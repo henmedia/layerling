@@ -4209,6 +4209,13 @@ html[data-theme="dark"] .lid-preview {
   accent-color: #d07313;
 }
 
+/* The Split window's see-through tick: the div round it has the gap, the label needs the row (Discussion #2653). */
+.split-see-through {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
 /* The cable channel's two ends: a label and a button to click on the body, or the hint that a click is awaited. */
 .cable-channel-end {
   display: flex;

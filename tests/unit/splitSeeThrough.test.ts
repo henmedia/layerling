@@ -31,3 +31,15 @@ describe("split tool: see-through view (#2653)", () => {
     expect(de["split.seeThroughHint"]).toBeTruthy();
   });
 });
+
+describe("split tool: see-through keys and tick layout (#2653, Antigravity round 1)", () => {
+  it("T also works while a tick or slider of the Split window has the focus, and ignores key repeat", () => {
+    expect(editor).toMatch(/splitSession && !splitSession\.busy && isNonTextControl\(event\.target\) && key === "t"[^\n]*!event\.repeat/);
+    expect(editor).toMatch(/key === "t" && !shortcut && !event\.altKey && !event\.shiftKey && !event\.repeat && !splitSession\.busy/);
+  });
+
+  it("the tick and its label sit in a row", () => {
+    const css = readFileSync(path.join(root, "apps/web/src/app/globals.css"), "utf8");
+    expect(css).toMatch(/\.split-see-through \{\s*display: inline-flex;\s*align-items: center;\s*gap: 8px;/);
+  });
+});
