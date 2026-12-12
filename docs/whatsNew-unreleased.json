@@ -1,6 +1,23 @@
 [
   {
     "topic": {
+      "en": "Schools",
+      "de": "Schulen"
+    },
+    "title": {
+      "en": "Teachers read their students' designs",
+      "de": "Lehrkräfte sehen die Entwürfe ihrer Schüler"
+    },
+    "body": {
+      "en": "For layerling on your own school server behind a sign-in: the new setting LAYERLING_TEACHERS names the teachers. Their server tab then shows a Students folder with every student's folder.\n\nThe students' designs are read only there. Opening one makes a copy in the teacher's own folder, so the student's file stays exactly as the student left it. Students still see only their own folder.",
+      "de": "Für layerling auf dem eigenen Schulserver hinter einer Anmeldung: Die neue Einstellung LAYERLING_TEACHERS nennt die Lehrkräfte. Ihr Server-Reiter zeigt dann einen Ordner Schüler mit den Ordnern aller Schülerinnen und Schüler.\n\nDie Entwürfe dort lassen sich nur lesen. Öffnen legt eine Kopie im eigenen Ordner der Lehrkraft an, die Datei des Schülers bleibt also genau so, wie er sie hinterlassen hat. Schülerinnen und Schüler sehen weiter nur ihren eigenen Ordner."
+    },
+    "guide": {
+      "chapter": "offline"
+    }
+  },
+  {
+    "topic": {
       "en": "Start page",
       "de": "Startseite"
     },
