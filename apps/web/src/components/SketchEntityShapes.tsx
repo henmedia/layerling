@@ -41,10 +41,13 @@ export const SketchSegmentPath = memo(function SketchSegmentPath({ segment, d, c
  * has handles, as a pie slice does), a diamond for a corner without handles.
  */
 export function sketchPointShape(point: Pick<SketchPoint, "x" | "z" | "handleIn" | "handleOut" | "mode">): "circle" | "square" | "diamond" {
-  if (point.mode === "smooth") return "circle";
   const real = (handle?: { x: number; z: number }) => Boolean(handle && (Math.abs(handle.x - point.x) >= 1e-9 || Math.abs(handle.z - point.z) >= 1e-9));
-  // A split point whose handles are gone (a saved project) is a corner to the eye.
-  return real(point.handleIn) || real(point.handleOut) ? "square" : "diamond";
+  const hasIn = real(point.handleIn);
+  const hasOut = real(point.handleOut);
+  // A point whose handles are gone (a saved project, a smooth point whose sides were deleted) is a corner to the
+  // eye, and a smooth one with a single handle has nothing to keep in line (Antigravity round 36).
+  if (!hasIn && !hasOut) return "diamond";
+  return point.mode === "smooth" && hasIn && hasOut ? "circle" : "square";
 }
 
 export const SketchPointCircle = memo(function SketchPointCircle({ point, radius, className, events }: {

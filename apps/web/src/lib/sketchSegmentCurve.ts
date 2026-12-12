@@ -1,4 +1,4 @@
-import { cloneSketchProfile } from "@/lib/sketchSmoothHandles";
+import { cloneSketchProfile, tidyFreedSketchPoints, withoutSmoothSidesAt } from "@/lib/sketchSmoothHandles";
 import type { SketchProfile, SketchSegment } from "@/types/layerling";
 
 /** How far a freshly curved side bows out, as a part of its length. */
@@ -10,21 +10,6 @@ export function isSegmentCurved(profile: SketchProfile, segment: SketchSegment) 
   const start = profile.points.find((point) => point.id === segment.startId);
   const end = profile.points.find((point) => point.id === segment.endId);
   return Boolean(start?.handleOut && end?.handleIn);
-}
-
-/**
- * Sides drawn with the Smooth Curve tool have their handles laid anew whenever another smooth curve is added or a
- * neighbour point is deleted, which would undo a split or flip at these points; they keep their shape but become
- * plain curves, as when points are split (Antigravity rounds 1 and 2). Sides whose two ends are both locked stay,
- * a locked outline does not change.
- */
-function withoutSmoothSidesAt(profile: SketchProfile, pointIds: ReadonlySet<string>) {
-  if (!pointIds.size) return;
-  const locked = new Set(profile.points.filter((point) => point.locked).map((point) => point.id));
-  profile.segments = profile.segments.map((entry) =>
-    entry.kind === "smooth" && (pointIds.has(entry.startId) || pointIds.has(entry.endId)) && !(locked.has(entry.startId) && locked.has(entry.endId))
-      ? { ...entry, kind: "bezier" as const }
-      : entry);
 }
 
 /**
@@ -144,25 +129,27 @@ export function straightenSketchSegment(profile: SketchProfile, segmentId: strin
   const segment = next.segments.find((entry) => entry.id === segmentId);
   if (!segment || (segment.kind ?? "line") === "line") return null;
   segment.kind = "line";
-  const stillCurved = (pointId: string, role: "start" | "end") => next.segments.some((entry) =>
-    entry.id !== segment.id && (entry.kind ?? "line") !== "line" && (role === "start" ? entry.startId === pointId : entry.endId === pointId));
-  const start = next.points.find((point) => point.id === segment.startId);
-  const end = next.points.find((point) => point.id === segment.endId);
-  // Both slots of either end: a handle no curved side starts or ends at any longer is a dangling one.
-  for (const point of [start, end]) {
-    if (!point) continue;
-    if (!stillCurved(point.id, "start")) point.handleOut = undefined;
-    if (!stillCurved(point.id, "end")) point.handleIn = undefined;
-  }
-  // The other smooth sides at these points keep their shape as plain curves, or the next smooth curve would lay
-  // the handles anew and turn the points back to smooth (Antigravity round 2).
-  withoutSmoothSidesAt(next, new Set([start?.id, end?.id].filter((id): id is string => Boolean(id))));
-  // A point left without handles is a corner, and a smooth one left with a single handle has nothing to mirror: the
-  // shape of the point shows its kind (Discussion #2625, Antigravity round 1).
-  for (const point of [start, end]) {
-    if (!point) continue;
-    if (!point.handleIn && !point.handleOut) point.mode = "corner";
-    else if (point.mode === "smooth" && (!point.handleIn || !point.handleOut)) point.mode = "split";
-  }
+  tidyFreedSketchPoints(next, new Set([segment.startId, segment.endId]));
+  return next;
+}
+
+/**
+ * The sketch without these sides. Their former ends are tidied as when a side is straightened: handles only the
+ * removed curves used go, smooth sides there become plain curves, and the points show their kind again
+ * (Antigravity round 36).
+ */
+export function removeSketchSegments(profile: SketchProfile, segmentIds: Iterable<string>): SketchProfile {
+  const ids = new Set(segmentIds);
+  const next = cloneSketchProfile(profile);
+  const ends = new Set<string>();
+  next.segments = next.segments.filter((segment) => {
+    if (!ids.has(segment.id)) return true;
+    if ((segment.kind ?? "line") !== "line") {
+      ends.add(segment.startId);
+      ends.add(segment.endId);
+    }
+    return false;
+  });
+  tidyFreedSketchPoints(next, ends);
   return next;
 }
