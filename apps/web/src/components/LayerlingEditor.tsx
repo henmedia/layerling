@@ -16964,7 +16964,7 @@ export function LayerlingEditor({
         } else commitShapes(next, selectedIdsRef.current, message, undefined, true);
         return message ?? null;
       } catch (error) {
-        settle();
+        if (projectInfoRef.current.projectId === sourceProjectId && projectShapesFingerprint(shapesRef.current) === sourceFingerprint) settle();
         const message = error instanceof Error ? localizedError(error.message) : t("status.sketchCannotExtrude");
         setNotice(message, true);
         return message;
@@ -16985,7 +16985,11 @@ export function LayerlingEditor({
     const projectId = projectInfoRef.current.projectId;
     const before = seen.projectId === projectId ? seen.shapes : new Map<string, WorkplaneShape>();
     keptPartsSeenRef.current = { projectId, shapes: new Map(shapes.map((shape) => [shape.id, shape])) };
-    if (historyIndexRef.current !== historyRef.current.length - 1) return;
+    if (historyIndexRef.current !== historyRef.current.length - 1) {
+      // Undo brings states back that no run is to catch up with.
+      gridfinityLabelBaselinesRef.current.clear();
+      return;
+    }
     // A mirrored or tapered group set to keep its parts stretches everything instead, and says so.
     const stretched = groupsStretchedInstead(before, shapes);
     if (stretched.length) setNotice(t("status.groupStretchedInstead", { name: displayShapeName(stretched[0]) }));
