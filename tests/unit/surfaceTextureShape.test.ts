@@ -111,11 +111,24 @@ describe("a textured shape", () => {
 describe("texture masks", () => {
   const box = (overrides: Partial<WorkplaneShape>) => shape({ id: "m1", name: "Box", kind: "box", width: 40, depth: 40, height: 12, x: 12, z: -7, elevation: 14, ...overrides });
 
-  it("are convex helper bodies with no texture of their own", () => {
+  it("are helper bodies with no texture of their own", () => {
     expect(offersSurfaceTextureMask(box({}))).toBe(true);
     expect(offersSurfaceTextureMask(shape({ id: "s", kind: "sphere" }))).toBe(true);
-    expect(offersSurfaceTextureMask(shape({ id: "t", kind: "text" }))).toBe(false);
     expect(offersSurfaceTextureMask(box({ surfaceTexture: normalizeSurfaceTexture({}) }))).toBe(false);
+    expect(offersSurfaceTextureMask(shape({ id: "r", kind: "ruler" }))).toBe(false);
+  });
+
+  it("can be any solid body, a tube too, given by its surface so its bore stays outside (Discussion #2635)", () => {
+    const tube = shape({ id: "t", name: "Tube", kind: "tube" });
+    expect(offersSurfaceTextureMask(tube)).toBe(true);
+    expect(offersSurfaceTextureMask(shape({ id: "x", kind: "text" }))).toBe(true);
+    const mask = surfaceTextureMaskOf(tube, "only");
+    if (!mask) throw new Error("no mask");
+    expect(mask.planes).toEqual([]);
+    expect(mask.triangles?.length).toBeGreaterThan(0);
+    expect(mask.triangles!.length % 9).toBe(0);
+    // A convex body keeps its planes.
+    expect(surfaceTextureMaskOf(box({}), "only")?.triangles).toBeUndefined();
   });
 
   it("describe a box by its six faces, pointing out, with its box", () => {

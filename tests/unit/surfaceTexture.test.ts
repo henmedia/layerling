@@ -371,6 +371,38 @@ describe("texturing a body", () => {
     expect(Math.min(...wall(only).filter((p) => p.y > 11 && p.y < 17).map((p) => p.r))).toBeLessThan(9.6);
   });
 
+  it("keeps the bore of a tube mask outside it, so a hollow body's inside stays smooth (Discussion #2635)", () => {
+    // A tube over the upper half of a hollow cylinder (outer 10, bore 6), wider than its wall on both sides would
+    // reach into the bore; this one stands from radius 8 to 12, so the cylinder's inner wall lies in its bore.
+    const lift = (soup: number[], dy: number) => soup.map((value, i) => (i % 3 === 1 ? value + dy : value));
+    const mask = { triangles: lift(tube(12, 8, 12, 48), 10), box: [-12, 10, -12, 12, 22, 12] };
+    const settings = { pattern: "knurl", spacing: 3, depth: 0.5, fade: 0.5, inside: true, outside: true };
+    const only = applySurfaceTexture(tube(10, 6, 20), { ...settings, masks: [{ mode: "only", planes: [], ...mask }] }, SMALL);
+    expectClosed(only);
+    const outer = usedPoints(only).filter((p) => p.r > 8);
+    const inner = usedPoints(only).filter((p) => p.r < 8);
+    const plain = 10 * Math.cos(Math.PI / 96) - 1e-6;
+    // The outer wall gets the texture only inside the mask, the inner wall none at all.
+    expect(Math.min(...outer.filter((p) => p.y > 12 && p.y < 18).map((p) => p.r))).toBeLessThan(9.6);
+    outer.filter((p) => p.y < 9.4).forEach((p) => expect(p.r).toBeGreaterThan(plain));
+    inner.forEach((p) => expect(p.r).toBeLessThan(6 + 1e-6));
+    // A solid cylinder as the mask takes the bore in, and the inner wall gets the texture there.
+    const solid = applySurfaceTexture(tube(10, 6, 20), { ...settings, masks: [{ mode: "only", planes: [], triangles: lift(tube(12, 0, 12, 48), 10) }] }, SMALL);
+    expect(Math.max(...usedPoints(solid).filter((p) => p.r < 8 && p.y > 12 && p.y < 18).map((p) => p.r))).toBeGreaterThan(6.2);
+  });
+
+  it("keeps a mask of any shape only when its triangles are whole and finite", () => {
+    const masks = normalizeSurfaceTexture({
+      masks: [
+        { mode: "exclude", triangles: [0, 0, 0, 1, 0, 0, 0, 1, 0], box: [0, 0, 0, 1, 1, 0] },
+        { mode: "only", triangles: [0, 0, 0, 1, 0, 0, 0, 1] },
+        { mode: "only", triangles: [0, 0, 0, 1, 0, 0, 0, 1, Number.NaN] },
+        { mode: "only", triangles: [] },
+      ],
+    }).masks;
+    expect(masks).toEqual([{ mode: "exclude", planes: [], triangles: [0, 0, 0, 1, 0, 0, 0, 1, 0], box: [0, 0, 0, 1, 1, 0] }]);
+  });
+
   it("keeps only masks it can use", () => {
     const masks = normalizeSurfaceTexture({
       masks: [

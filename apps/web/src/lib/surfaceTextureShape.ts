@@ -21,6 +21,7 @@ import {
   surfaceTexturePositions,
   stuckOn,
   SURFACE_TEXTURE_MAX_MASK_PLANES,
+  SURFACE_TEXTURE_MAX_MASK_TRIANGLES,
   type SurfaceTextureCarbonWeave,
   type SurfaceTextureBrickBond,
   type SurfaceTextureSidingBoards,
@@ -48,7 +49,7 @@ import {
   type SurfaceTextureCapStyle,
 } from "@/lib/surfaceTexture";
 import { groupedShape, mergedPlainGroupMesh, needsPlainGroupMerge } from "@/lib/editorBooleans";
-import { canonicalizeShape, cleanNearZero, isNonSolidShape } from "@/lib/workplaneShapes";
+import { canonicalizeShape, cleanNearZero, isNonSolidShape, shapeHasExtrudeDeform, shapeHasTaper } from "@/lib/workplaneShapes";
 import { holdsShapeLock } from "@/lib/shapeLock";
 import { carryPreservedShapeMetadata } from "@/lib/shapeMetadataCarry";
 import type { EdgeTreatmentHistoryEntry, ShapeKind, WorkplaneShape } from "@/types/layerling";
@@ -307,22 +308,45 @@ export function offersSurfaceTexture(shape: WorkplaneShape | null | undefined) {
   return Boolean(shape && (shape.groupOperation !== "bundle" || isSurfacePatternBundle(shape)) && !isNonSolidShape(shape));
 }
 
-/** Kinds of body that can be a texture mask: convex ones, which the planes of their faces describe exactly. */
+/**
+ * Kinds of body the planes of their faces describe exactly, as they are convex. Every other solid body (a tube, a ring,
+ * a group of parts) can be a mask too: it is then given by its surface, see surfaceTextureMaskOf.
+ */
 export const SURFACE_TEXTURE_MASK_KINDS: readonly ShapeKind[] = ["box", "roundedBox", "cylinder", "ellipse", "sphere", "halfSphere", "cone", "pyramid"];
 
-/** Whether this body can be a texture mask (it carries no texture itself). */
+/**
+ * Whether this body can be a texture mask: any solid body that carries no texture itself. An imported mesh is left out,
+ * as it may not be closed and would not keep the mark when it is made again.
+ */
 export function offersSurfaceTextureMask(shape: WorkplaneShape | null | undefined) {
-  return Boolean(shape && SURFACE_TEXTURE_MASK_KINDS.includes(shape.kind) && !shape.imagePlate && !shape.groupedShapes?.length && !shape.surfaceTexture && !shape.importedMesh);
+  return Boolean(shape && !shape.imagePlate && !shape.surfaceTexture && !shape.importedMesh && shape.groupOperation !== "bundle" && !isNonSolidShape(shape));
+}
+
+/** Whether the planes of its faces describe the body exactly: a convex kind, not twisted, tapered or bent. */
+function isConvexMask(shape: WorkplaneShape) {
+  return SURFACE_TEXTURE_MASK_KINDS.includes(shape.kind) && !shape.groupedShapes?.length && !shapeHasTaper(shape) && !shapeHasExtrudeDeform(shape);
 }
 
 /**
- * A convex body as a mask: the planes of its faces, pointing out, with its box, where it stands in
- * the design (inside frame). Faces of one plane give it once. Null when the body has too many
- * faces to test quickly.
+ * A body as a mask, with its box, where it stands in the design (inside frame). A convex body is
+ * given by the planes of its faces, pointing out; faces of one plane give it once. Any other body,
+ * a tube say, is given by the triangles of its surface, so its hollow stays outside the mask. Null
+ * when the body has too many faces to test quickly.
  */
 export function surfaceTextureMaskOf(shape: WorkplaneShape, mode: SurfaceTextureMaskMode): SurfaceTextureMask | null {
   const mesh = meshForShape(shape);
   if (!mesh.vertices.length) return null;
+  if (!isConvexMask(shape)) {
+    if (!mesh.faces.length || mesh.faces.length > SURFACE_TEXTURE_MAX_MASK_TRIANGLES) return null;
+    const box = [Infinity, Infinity, Infinity, -Infinity, -Infinity, -Infinity];
+    mesh.vertices.forEach(([x, y, z]) => {
+      box[0] = Math.min(box[0], x); box[1] = Math.min(box[1], y); box[2] = Math.min(box[2], z);
+      box[3] = Math.max(box[3], x); box[4] = Math.max(box[4], y); box[5] = Math.max(box[5], z);
+    });
+    const triangles: number[] = [];
+    for (const face of mesh.faces) for (const index of face) triangles.push(...mesh.vertices[index]);
+    return { mode, planes: [], triangles, box };
+  }
   const centroid = [0, 0, 0];
   const box = [Infinity, Infinity, Infinity, -Infinity, -Infinity, -Infinity];
   mesh.vertices.forEach(([x, y, z]) => {

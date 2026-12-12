@@ -67,6 +67,16 @@ function choose(select: HTMLSelectElement, value: string) {
 }
 
 describe("the texture mask in the Surface texture card", () => {
+  it("offers a tube as a mask too (Discussion #2635)", () => {
+    const tube = canonicalizeShape({ ...box, id: "t1", name: "Tube", kind: "tube" });
+    const { panel, updates } = mount(tube);
+    act(() => textureHeader(panel).click());
+    const select = maskSelect(panel)!;
+    expect(select).toBeDefined();
+    choose(select, "only");
+    expect(updates.at(-1)).toEqual({ surfaceTextureMask: "only", transparent: true });
+  });
+
   it("has no card of its own, and the mask choice is inside the opened Surface texture card", () => {
     const { panel, updates } = mount(box);
     expect(titles(panel).some((title) => title.startsWith("Texture mask"))).toBe(false);

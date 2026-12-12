@@ -22355,7 +22355,7 @@ export function LayerlingEditor({
             const body = typeof id === "string" ? findShape(id) : null;
             if (!body) throw new Error(`No object ${String(id)} for a mask`);
             if (mode !== "exclude" && mode !== "only") throw new Error("A mask's mode must be exclude or only");
-            if (body.id === target.id || !offersSurfaceTextureMask(body)) throw new Error(`${body.name} cannot be a mask: a mask is another box, cylinder, sphere, cone or pyramid`);
+            if (body.id === target.id || !offersSurfaceTextureMask(body)) throw new Error(`${body.name} cannot be a mask: a mask is another solid body of the design, not an imported mesh, a textured body or a bundle`);
             const mask = surfaceTextureMaskOf(body, mode);
             if (!mask) throw new Error(`${body.name} has too many faces to be a mask`);
             return mask;
