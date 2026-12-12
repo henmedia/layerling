@@ -4,7 +4,8 @@ import { DEFAULT_STENCIL_BRIDGES, MAX_BRIDGE_COUNT, normalizedStencilBridges, ty
 import { GuideHelpLink } from "@/components/GuideHelpLink";
 import { MovableToolPanel } from "@/components/workplane/MovableToolPanel";
 import { DrawingDimensionsWindow, type DrawingDimensionSource } from "@/components/workplane/DrawingDimensionsWindow";
-import { ArchiveRestore, CloudUpload, Download, Send, EyeOff, FilePlus2, FolderOpen, ImagePlus, Info, Server, X, RotateCcw } from "lucide-react";
+import { ArchiveRestore, CloudUpload, Download, ExternalLink, FileInput, Send, EyeOff, FilePlus2, FolderOpen, ImagePlus, Info, Server, X, RotateCcw } from "lucide-react";
+import { TINKERCAD_IMPORTER_URL } from "@/components/WelcomeGuide";
 import { OPEN_FILE_BACKUPS_EVENT } from "@/lib/fileBackups";
 import { similarColorPairs } from "@/lib/exportColors";
 import { exportFilamentRows, MAX_FILAMENT_NUMBER, type FilamentNumbers } from "@/lib/filamentNumbers";
@@ -465,6 +466,22 @@ export function TopActionPanel({
               <small>{t("import.insertProjectHint")}</small>
             </span>
           </button>
+          <a
+            className="open-lyl-project-button import-external-link"
+            href={TINKERCAD_IMPORTER_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            data-testid="import-from-tinkercad"
+          >
+            <span className="open-lyl-project-icon"><FileInput size={18} aria-hidden="true" /></span>
+            <span>
+              <strong>
+                {t("import.fromTinkercad")}
+                <ExternalLink className="import-external-link-icon" size={13} aria-hidden="true" />
+              </strong>
+              <small>{t("import.fromTinkercadHint", { openProject: t("import.openProject") })}</small>
+            </span>
+          </a>
           {sharedProjectsEnabled ? (
             <>
               <button className="open-lyl-project-button" type="button" onClick={() => setServerDesignsOpen((open) => !open)} aria-expanded={serverDesignsOpen} data-testid="import-insert-from-server">

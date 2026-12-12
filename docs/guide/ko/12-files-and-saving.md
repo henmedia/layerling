@@ -170,7 +170,7 @@ layerling은 슬라이서 플러그인이 추가한 탭 안에서 슬라이서 �
 
   그 입력란 아래에는 두 개의 체크 상자가 있습니다(Discussion #2121). {{ui:import.svgSizeAsHeight}} 옵션을 켜면 입력한 숫자를 페이지 위 도형의 너비가 아니라 높이로 적용하며, {{ui:import.svgSizeKeep}} 옵션을 켜면 가져온 뒤에도 숫자가 입력란에 남아 있어 다음에 layerling을 열 때도 이어지는 모든 도형을 같은 크기로 가져옵니다.
   스캔 해상도가 들어 있는 PNG 또는 JPG(스캐너는 예를 들어 300 dpi를 기록합니다)는 입력란이 비어 있으면 종이에서의 너비 그대로 들어옵니다. 해상도가 없거나 72 또는 96 dpi인 그림은 전처럼 너비 50 mm로 들어옵니다.
-- **Tinkercad에서 가져오기:** Tinkercad에서 내보낸 STL이나 OBJ는 일반 메시와 똑같이 지오메트리로 들어오며, OBJ는 색상도 유지됩니다. 실제 편집 가능한 도형으로 가져오려면 커뮤니티에서 만든 무료 도구인 taylormadearmy의 [Export to layerling](https://taylormadearmy.github.io/tinkercad-layerling-importer/)을 사용할 수 있습니다. 이는 브라우저에서 Tinkercad 디자인을 `.lyl` 파일로 변환해 주는 북마크 도구이며, 변환된 파일은 여기에서 {{ui:import.openProject}} 기능으로 열면 됩니다. 이 도구는 layerling의 공식 일부가 아니며 제작팀이 직접 테스트하지 않았습니다. 제작자는 Windows 환경의 Chrome에서 테스트했습니다.
+- **Tinkercad에서 가져오기:** Tinkercad에서 내보낸 STL이나 OBJ는 일반 메시와 똑같이 지오메트리로 들어오며, OBJ는 색상도 유지됩니다. 실제 편집 가능한 도형으로 가져오려면 커뮤니티에서 만든 무료 도구인 taylormadearmy의 [Export to layerling](https://taylormadearmy.github.io/tinkercad-layerling-importer/)을 사용할 수 있습니다. 이는 브라우저에서 Tinkercad 디자인을 `.lyl` 파일로 변환해 주는 북마크 도구이며, 변환된 파일은 여기에서 {{ui:import.openProject}} 기능으로 열면 됩니다. 가져오기 창의 {{ui:import.fromTinkercad}}에서도 바로 열 수 있습니다. 이 도구는 layerling의 일부가 아니며 당사에서 테스트하지 않았고 이에 대해 어떠한 책임도 지지 않습니다. 제작자는 Windows 환경의 Chrome에서 테스트했습니다.
 
 **더 새로운 버전의 layerling**으로 저장된 디자인에는 현재 버전이 아직 알지 못하는 새 도형, 새 설정 또는 사용자 지정 글꼴 같은 요소가 들어 있을 수 있습니다. 이러한 이유로 layerling이 파일을 열 수 없으면 메시지에 두 버전이 모두 표시됩니다. 파일이 열리더라도 새 기능 요소가 현재 버전에서 다르게 보일 수 있다는 알림이 뜹니다. 어느 경우든 페이지를 새로 고치면 도움이 됩니다. layerling.com은 항상 최신 버전을 제공합니다. 설치형 앱은 다음 실행 시 업데이트를 반영하며, 자체 서버에서는 업데이트를 직접 설치해야 합니다.
 

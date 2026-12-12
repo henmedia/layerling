@@ -170,7 +170,7 @@ layerling は、スライサーのプラグインが追加したタブを使っ�
 
   その入力らんの下にある 2 つのチェック項目（ディスカッション #2121）：{{ui:import.svgSizeAsHeight}}をオンにすると、入力した数字が図面のページ上の幅ではなく高さになり、{{ui:import.svgSizeKeep}}をオンにすると入力らんに数字が残ったままになるため、そのあとに読みこむ図や画像も（次に layerling を開いたときも）ずっと同じ大きさで読みこまれます。
   スキャン解像度を持つPNGまたはJPG(スキャナーは例えば300 dpiを書き込みます)は、欄が空のとき紙の上と同じ幅で取り込まれます。解像度のない画像や72・96 dpiの画像は、これまでどおり幅50 mmで取り込まれます。
-- **Tinkercad から：** Tinkercad から書き出した STL や OBJ はほかのメッシュと同じようにジオメトリとして読みこまれ、OBJ なら色も残ります。Tinkercad の本物のシェイプをそのまま持ってくるには、コミュニティの無料ツールが使えます。taylormadearmy が作った [Export to layerling](https://taylormadearmy.github.io/tinkercad-layerling-importer/) というブックマークレットを使うと、ブラウザー上で Tinkercad のデザインを `.lyl` ファイルに変換でき、それをここにある{{ui:import.openProject}}で開けます。これは layerling の一部ではなく、私たち自身ではまだ試していません。作者は Windows の Chrome で動作確認をしています。
+- **Tinkercad から：** Tinkercad から書き出した STL や OBJ はほかのメッシュと同じようにジオメトリとして読みこまれ、OBJ なら色も残ります。Tinkercad の本物のシェイプをそのまま持ってくるには、コミュニティの無料ツールが使えます。taylormadearmy が作った [Export to layerling](https://taylormadearmy.github.io/tinkercad-layerling-importer/) というブックマークレットを使うと、ブラウザー上で Tinkercad のデザインを `.lyl` ファイルに変換でき、それをここにある{{ui:import.openProject}}で開けます。インポートウィンドウの{{ui:import.fromTinkercad}}からも直接開けます。これは layerling の一部ではなく、私たちはテストしておらず一切の責任を負いません。作者は Windows の Chrome で動作確認をしています。
 
 **新しいバージョンの layerling** で保存したデザインには、新しいシェイプや新しい設定、独自のフォントなど、お使いのバージョンがまだ知らない機能が入っていることがあります。それが原因で開けないときは、メッセージに両方のバージョン番号が表示されます。開けたときも、新しい機能がここではちがった見た目になることがあるとお知らせに出ます。どちらの場合も、ページを再読み込みすると直ることがあります。layerling.com はいつでも最新バージョンを配信しています。インストールしたアプリは次に起動したときに新しくなり、自分のサーバーで動かしているときは自分でアップデートを入れます。
 

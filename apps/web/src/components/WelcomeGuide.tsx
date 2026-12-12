@@ -29,7 +29,7 @@ const GROUPS = [
 ] as const satisfies ReadonlyArray<readonly [MessageKey, MessageKey]>;
 
 /** A bookmark by a member of the community that turns a Tinkercad design into a .lyl file; not part of layerling. */
-const TINKERCAD_IMPORTER_URL = "https://taylormadearmy.github.io/tinkercad-layerling-importer/";
+export const TINKERCAD_IMPORTER_URL = "https://taylormadearmy.github.io/tinkercad-layerling-importer/";
 
 /**
  * A chapter next to a language's guide overview ("/guide/index.html"). This text is also written out for every

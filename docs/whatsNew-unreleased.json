@@ -1,6 +1,23 @@
 [
   {
     "topic": {
+      "en": "Import",
+      "de": "Import"
+    },
+    "title": {
+      "en": "From Tinkercad link in the Import window",
+      "de": "Link „Von Tinkercad“ im Importfenster"
+    },
+    "body": {
+      "en": "The Import window now has a From Tinkercad entry right after Insert into this design. It opens the community bookmark tool Export to layerling in a new tab, which turns a Tinkercad design into a .lyl file you can open here with Open layerling design.\n\nThe tool is not part of layerling: we have not tested it and take no responsibility for it.",
+      "de": "Im Importfenster steht jetzt direkt nach In diesen Entwurf einfügen der Eintrag Von Tinkercad. Er öffnet das kostenlose Community-Lesezeichen Export to layerling in einem neuen Tab, das ein Tinkercad-Design in eine .lyl-Datei umwandelt, die du hier über layerling-Entwurf öffnen laden kannst.\n\nDas Werkzeug gehört nicht zu layerling: Wir haben es nicht getestet und übernehmen keine Verantwortung dafür."
+    },
+    "guide": {
+      "section": "importing"
+    }
+  },
+  {
+    "topic": {
       "en": "Export",
       "de": "Export"
     },

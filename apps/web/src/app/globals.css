@@ -6749,6 +6749,33 @@ html[data-simple-mode="on"]:not([data-toolbar-size], [data-simple-mode-enlarge="
   text-align: left;
 }
 
+.top-action-body a.open-lyl-project-button {
+  align-items: center;
+  gap: 8px;
+  border: 1px solid #ebe1cf;
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.top-action-body a.open-lyl-project-button:hover {
+  background: #f9f6f1;
+}
+
+.top-action-body .open-lyl-project-button.import-external-link strong {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.top-action-body .open-lyl-project-button .import-external-link-icon {
+  width: 13px;
+  height: 13px;
+  color: #8e7a66;
+  flex-shrink: 0;
+}
+
 .open-lyl-project-button > span:last-child {
   display: grid;
   gap: 3px;
@@ -16392,6 +16419,10 @@ html[data-theme="dark"] .split-panel-footer .secondary {
   border-color: #5e4c3a;
 }
 
+html[data-theme="dark"] .top-action-body .open-lyl-project-button .import-external-link-icon {
+  color: #b9a58f;
+}
+
 html[data-theme="dark"] .workspace-printer-info {
   color: #b9a58f;
 }
@@ -16609,6 +16640,7 @@ html[data-theme="dark"] .shape-inspector .bent-tube-warning {
 
 html[data-theme="dark"] .shape-menu-item:hover,
 html[data-theme="dark"] .top-action-body button:hover,
+html[data-theme="dark"] .top-action-body a.open-lyl-project-button:hover,
 html[data-theme="dark"] .top-action-body .import-drop-zone:hover,
 html[data-theme="dark"] .edge-modifier-header button:hover,
 html[data-theme="dark"] .snap-menu button:hover,

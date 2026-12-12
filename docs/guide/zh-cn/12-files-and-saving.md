@@ -170,7 +170,7 @@ layerling 可以在切片软件内部运行，显示在由切片软件插件添�
   这个输入框下面有两个勾选项（讨论 #2121）：勾选{{ui:import.svgSizeAsHeight}}后，数值是图纸在其页面上的高度而不是宽度；{{ui:import.svgSizeKeep}}让数值留在输入框里，之后的每张图纸都按同样的尺寸导入，下次打开 layerling 时也一样。
   带有扫描分辨率的 PNG 或 JPG(扫描仪会写入例如 300 dpi)在输入栏为空时按纸面上的宽度导入;没有分辨率或为 72、96 dpi 的图片仍按原来的 50 毫米宽导入。
 - **DXF：** 激光切割加工厂或供应商发来的零件轮廓 DXF，会作为可以继续编辑的零件导入：每条闭合轮廓变成一个高 4 mm 的实体，其中的每个孔变成旁边一个独立的孔（圆孔为圆柱），所以在 3D 编辑器中可以像其他孔一样移动孔、改变孔的大小；要移动整个零件，请全部选中。单位为毫米（英寸文件会换算，没有单位的文件按毫米读取），圆弧和圆保持为真正的圆弧。读取直线、圆弧、圆、椭圆、多段线、样条曲线和块；文字、尺寸标注和填充图案会被略过，未闭合的轮廓也会被略过——提示信息会说明有多少个。厚度在属性面板中设置。
-- **来自 Tinkercad：** 从 Tinkercad 导出的 STL 或 OBJ 会像其他网格一样作为几何体导入，OBJ 会保留颜色。真正的形状则可以通过社区的一个免费工具带过来：taylormadearmy 的 [Export to layerling](https://taylormadearmy.github.io/tinkercad-layerling-importer/)，这是一个书签，能在你的浏览器里把 Tinkercad 设计转换成 `.lyl` 文件，然后在这里用 {{ui:import.openProject}} 打开。它不属于 layerling，我们自己还没有测试过；作者在 Windows 的 Chrome 上测试过。
+- **来自 Tinkercad：** 从 Tinkercad 导出的 STL 或 OBJ 会像其他网格一样作为几何体导入，OBJ 会保留颜色。真正的形状则可以通过社区的一个免费工具带过来：taylormadearmy 的 [Export to layerling](https://taylormadearmy.github.io/tinkercad-layerling-importer/)，这是一个书签，能在你的浏览器里把 Tinkercad 设计转换成 `.lyl` 文件，然后在这里用 {{ui:import.openProject}} 打开。你也可以直接从导入窗口的 {{ui:import.fromTinkercad}} 打开该链接。它不属于 layerling，我们未对其进行测试，也不承担任何责任；作者在 Windows 的 Chrome 上测试过。
 
 用**较新版本的 layerling**保存的设计，可能包含你这个版本还不认识的内容，比如新形状、新设置或自定义字体。如果 layerling 因此无法打开，消息会写出两个版本号。如果能打开，提示会说明较新的内容在这里可能看起来不同。无论哪种情况，刷新页面都有帮助：layerling.com 总是提供最新版本。安装版应用会在下次启动时获取更新；在自己的服务器上，你需要自行安装更新。
 
