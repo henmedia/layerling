@@ -100,6 +100,10 @@ export type LayerlingMcpShapeSummary = {
   paint?: { strokes: number; colors: string[] };
   /** True on a keep-shape zone. */
   keepShapeZone?: boolean;
+  /** A rounded box's own corner radii: back left, back right, front right, front left. */
+  cornerFillets?: number[];
+  /** A name tag's logo: where it stands, its size, and whether it is drawn with the letters or alone. */
+  textLogo?: { place: string; size: number; draw: string };
   children?: LayerlingMcpShapeSummary[];
 };
 

@@ -284,7 +284,7 @@ export async function cadShapeFromSketchProfile(profile: SketchProfile, height: 
   }
   if (!response || response.type === "error") throw new Error(response?.message ?? t("sketch.strokeEmpty"));
   const shape = shapeFromCadMesh(sketchMeshReference(source, existing), response.positions, response.normals, response.indices, response.brep, response.deflection ?? SKETCH_CAD_DEFLECTION, sketchRebuildSnap(profile, existing, safeHeight));
-  if (!shape) throw new Error("OpenCascade returned an empty sketch solid");
+  if (!shape) throw new Error(t("sketch.solidEmpty"));
   // Built in the sketch's own coordinates, not baked where a body stands: no pose to keep.
   return withExtrudeDeformsKept({ ...shape, sketchProfile: cloneSketchProfile(profile), sketchOperation: "extrude" as const, sketchPose: undefined }, existing);
 }

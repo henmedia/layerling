@@ -50,6 +50,7 @@ const SHORTCUT_GROUPS: ShortcutGroup[] = [
       { combos: ["Delete", "Backspace"], label: "shortcuts.deleteFaces" },
       { combos: ["Ctrl+A"], label: "shortcuts.selectAll" },
       { combos: ["Shift+Click"], label: "shortcuts.addToSelection" },
+      { combos: ["Alt"], label: "shortcuts.frameReverse" },
       { combos: ["RightClick"], label: "shortcuts.contextMenu" },
       { combos: ["RightClick"], label: "shortcuts.favoriteMenu" },
     ],
@@ -124,6 +125,7 @@ const SHORTCUT_GROUPS: ShortcutGroup[] = [
       { combos: ["Alt+D"], label: "shortcuts.dropTogether" },
       { combos: ["Shift+D"], label: "shortcuts.dropTopToWorkplane" },
       { combos: ["C"], label: "shortcuts.carryOntoFace" },
+      { combos: ["Shift", "Alt"], label: "shortcuts.cruiseModifiers" },
       { combos: ["N"], label: "shortcuts.note" },
     ],
   },
@@ -138,11 +140,13 @@ const SHORTCUT_GROUPS: ShortcutGroup[] = [
       { combos: ["Ctrl+↑ / ↓"], label: "shortcuts.raise" },
       { combos: ["R"], label: "shortcuts.rotate" },
       { combos: ["Shift+R"], label: "shortcuts.rotateFine" },
+      { combos: ["Shift"], label: "shortcuts.rotateRingSteps" },
       { combos: ["Shift"], label: "shortcuts.axisLockDrag" },
       { combos: ["Alt+Drag"], label: "shortcuts.duplicateDrag" },
       { combos: ["Alt"], label: "shortcuts.pauseObjectSnap" },
       { combos: ["Alt+Enter"], label: "shortcuts.sizeAroundCenter" },
       { combos: ["Shift+Enter"], label: "shortcuts.sizeProportional" },
+      { combos: ["Shift", "Alt"], label: "shortcuts.resizeHandle" },
     ],
   },
   {
@@ -237,6 +241,8 @@ const SHORTCUT_GROUPS: ShortcutGroup[] = [
     shortcuts: [
       { combos: ["Enter"], label: "shortcuts.edgeApply" },
       { combos: ["Esc"], label: "shortcuts.edgeCancel" },
+      { combos: ["Shift+Click"], label: "shortcuts.edgeSingle" },
+      { combos: ["Shift+Click", "Ctrl+Click"], label: "shortcuts.edgeFaceAdd" },
     ],
   },
   {
@@ -256,6 +262,28 @@ const SHORTCUT_GROUPS: ShortcutGroup[] = [
       { combos: ["Enter"], label: "shortcuts.paintLassoClose" },
       { combos: ["Backspace", "Delete"], label: "shortcuts.paintLassoBack" },
       { combos: ["Esc"], label: "shortcuts.paintLassoCancel" },
+    ],
+  },
+  {
+    // The keys of the layer view in the print analysis; they go to the view while the focus is in it.
+    title: "layerCheck.title",
+    mode: "geometry",
+    shortcuts: [
+      { combos: ["↑ / ↓", "← / →"], label: "shortcuts.layerStep" },
+      { combos: ["PgUp / PgDn"], label: "shortcuts.layerPage" },
+      { combos: ["Home / End"], label: "shortcuts.layerEnds" },
+      { combos: ["Space"], label: "shortcuts.layerPlay" },
+      { combos: ["N", "Shift+N"], label: "shortcuts.layerFinding" },
+    ],
+  },
+  {
+    // The window that sets dimensions of your own on the drawing.
+    title: "drawingDimensions.title",
+    mode: "geometry",
+    shortcuts: [
+      { combos: ["Ctrl+Z"], label: "shortcuts.drawingUndo" },
+      { combos: ["Delete", "Backspace"], label: "shortcuts.drawingDelete" },
+      { combos: ["Esc"], label: "shortcuts.drawingEscape" },
     ],
   },
 ];

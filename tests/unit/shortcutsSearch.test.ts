@@ -52,7 +52,8 @@ describe("the shortcuts window's search", () => {
   it("finds a combination by its keys", () => {
     const input = mount();
     type(input, "ctrl+z");
-    expect(rows()).toEqual(["Undo"]);
+    // The editor's own undo, and the one of the drawing dimensions window on the same keys.
+    expect(rows()).toEqual(["Undo", "Take back the last change to the dimensions"]);
     type(input, "ctrl+shift+z");
     expect(rows()).toEqual(["Redo"]);
   });

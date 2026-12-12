@@ -280,7 +280,7 @@ import { backupFileBeforeOverwrite, takeEditorBackupReminder } from "@/component
 import { copyNamePatterns, shapeNamesIn, withCopyName } from "@/lib/shapeCopyName";
 import { nameForNewGroup } from "@/lib/groupName";
 import { maxOf } from "@/lib/meshSurfaceFit";
-import { normalizeVesaSpacing, requestedVesaSpacing, vesaMinSize, DEFAULT_VESA_HOLE } from "@/lib/vesaPlate";
+import { normalizeVesaCorner, normalizeVesaHole, normalizeVesaSpacing, requestedVesaSpacing, vesaMinSize, DEFAULT_VESA_HOLE } from "@/lib/vesaPlate";
 import { normalizeSkadisBoard, normalizeSkadisHookStyle, normalizeSkadisPart, skadisArmReach, skadisDepthForPlate, skadisEdgeJoinerDepth, skadisEdgeJoinerPlate, skadisJoinerPlate, skadisPlateThickness } from "@/lib/skadisGeometry";
 import { vesaPlate100Asset, clipboardShape, displayShapeName, hasOwnShapeName, iconTagAsset, qrCodeAsset, toolInsertAsset, makeShapeFromAsset, nameTagAsset, libraryAssetCustomization, libraryAssetTurnX, roofAsset, sbcBoardAsset, fanAsset, foldingHandleAsset, shapeAssetLabel, toolbarShapeAssets } from "@/lib/shapeCatalog";
 import { storeRecentShape } from "@/lib/shapeLibrarySections";
@@ -18758,7 +18758,11 @@ export function LayerlingEditor({
     try {
       lastMcpErrorRef.current = null;
       // The workplane shows an older state while the history view is open, so a change would land on a design nobody sees.
-      if (historyViewStateRef.current && !HISTORY_VIEW_MCP_ACTIONS.has(command.action)) {
+      // Two tools read when called without anything to change: the list of build plates and the printer's play.
+      const readsOnly =
+        (command.action === "build_plates" && (params.action === undefined || params.action === "list")) ||
+        (command.action === "printer_play" && params.play === undefined && params.clear !== true && params.makeFitTest !== true);
+      if (historyViewStateRef.current && !HISTORY_VIEW_MCP_ACTIONS.has(command.action) && !readsOnly) {
         throw new Error("The history view is open. Close it with layerling_set_history_view (open: false) before changing the design.");
       }
       if (command.action === "get_scene") {
@@ -19417,6 +19421,9 @@ export function LayerlingEditor({
         });
         // Open edges: "" (or only unknown names) leaves the settings without them, which is left out above, so closed all round is set here.
         if (target.kind === "skadis" && typeof params.skadisOpenEdges === "string" && settings.skadisOpenEdges === undefined) patch.skadisOpenEdges = undefined;
+        // A rounded box with a radius of its own at each corner is built from those: one radius set here takes their
+        // place, or the body would not change.
+        if (settings.cornerFillet !== undefined && target.cornerFillets) patch.cornerFillets = undefined;
         // A VESA plate's other pattern keeps the margin round the holes unless a size is asked for, as in the inspector.
         if (target.kind === "vesaPlate" && params.vesaSpacing !== undefined) {
           const spacing = requestedVesaSpacing(params.vesaSpacing)!;
@@ -19428,6 +19435,13 @@ export function LayerlingEditor({
             patch.depth = Math.max(least, shapeDepth(target) + change);
             patch.size = resizedShapeSize(patch.width, patch.depth);
           }
+        }
+        // The corner radius against the plate as it will be, as the properties do: a radius the new size, pattern or
+        // hole leaves no room for was kept and read back, though the plate is built with the largest that fits.
+        if (target.kind === "vesaPlate") {
+          const plate = { ...target, ...patch };
+          const fitted = normalizeVesaCorner(plate.vesaCorner, shapeWidth(plate), shapeDepth(plate), normalizeVesaSpacing(plate.vesaSpacing), normalizeVesaHole(plate.vesaHole));
+          if (fitted !== target.vesaCorner) patch.vesaCorner = fitted;
         }
         // The bore for a motor shaft (Discussion #2436): "round" clears the form, which the settings above leave
         // out, and a new form without a width starts from its own, as in the properties.

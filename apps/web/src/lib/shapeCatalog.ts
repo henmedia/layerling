@@ -2285,6 +2285,46 @@ const GENERATED_NAME_KEYS: Record<string, MessageKey> = {
 };
 
 /**
+ * The parts inside a fan, a folding handle, an SBC board and a name tag, seen once such a group is opened. Everyday
+ * words, so they are only shown in the language: a part someone called "Plate" or "Body" still counts as named by
+ * hand, and a group goes on being called after it.
+ */
+const PART_NAME_KEYS: Record<string, MessageKey> = {
+  Body: "fan.part.body",
+  Inlet: "fan.part.inlet",
+  Outlet: "fan.part.outlet",
+  Hub: "fan.part.hub",
+  Eye: "foldingHandle.part.eye",
+  Arm: "foldingHandle.part.arm",
+  Lug: "foldingHandle.part.lug",
+  Pin: "foldingHandle.part.pin",
+  Bar: "foldingHandle.part.bar",
+  Tray: "foldingHandle.part.tray",
+  Plate: "cookieCutter.part.plate",
+  Corner: "sketch.corner",
+  Hole: "outliner.hole",
+};
+
+/** Generated names that carry a number: the lugs and screw holes of a fan ("Lug 1", "Screw hole 2 below"). */
+const NUMBERED_NAME_KEYS: readonly (readonly [RegExp, MessageKey])[] = [
+  [/^Lug (\d+)$/, "fan.part.lug"],
+  [/^Screw hole (\d+)$/, "fan.part.screwHole"],
+  [/^Screw hole (\d+) below$/, "fan.part.screwHoleBelow"],
+];
+
+/** The interface wording of a name the editor handed out itself, or undefined for any other name. */
+function generatedNameLabel(name: string, partsToo = true): string | undefined {
+  const key = Object.prototype.hasOwnProperty.call(GENERATED_NAME_KEYS, name) ? GENERATED_NAME_KEYS[name] : undefined;
+  if (key) return t(key);
+  if (partsToo && Object.prototype.hasOwnProperty.call(PART_NAME_KEYS, name)) return t(PART_NAME_KEYS[name]);
+  for (const [pattern, numbered] of NUMBERED_NAME_KEYS) {
+    const match = pattern.exec(name);
+    if (match) return t(numbered, { number: match[1] });
+  }
+  return undefined;
+}
+
+/**
  * The name a person reads. A name somebody typed is theirs and stays as it
  * is; one of the English names the editor hands out itself ("Box", "Group",
  * "Sketch extrusion") is shown in the interface language. The stored name
@@ -2292,8 +2332,8 @@ const GENERATED_NAME_KEYS: Record<string, MessageKey> = {
  */
 export function displayShapeName(shape: Pick<WorkplaneShape, "name" | "kind" | "polygonRoof" | "archPartModel" | "washer">): string {
   const name = shape.name?.trim() ?? "";
-  const generated = GENERATED_NAME_KEYS[name];
-  if (generated) return t(generated);
+  const generated = generatedNameLabel(name);
+  if (generated) return generated;
   // A building part is called after its part of the catalogue, in German or English (archPartModelText).
   if (shape.kind === "archPart" && (!name || name === "Building part" || [...toolbarShapeAssets, ...archPartLibraryAssets].some((entry) => entry.kind === "archPart" && shapeAssetLabel(entry) === name))) return archPartModelText(archPartModelOf(shape.archPartModel), getLanguage()).name;
   // The library has entries the toolbar does not: the plant pot and the lampshade are vases under their own name.
@@ -2308,7 +2348,7 @@ export function displayShapeName(shape: Pick<WorkplaneShape, "name" | "kind" | "
 /** Whether the shape carries a name somebody gave it, not one the editor handed out ("Box", "Group"). */
 export function hasOwnShapeName(shape: Pick<WorkplaneShape, "name" | "kind" | "polygonRoof" | "washer">): boolean {
   const name = shape.name?.trim() ?? "";
-  if (!name || GENERATED_NAME_KEYS[name]) return false;
+  if (!name || generatedNameLabel(name, false) !== undefined) return false;
   return ![...toolbarShapeAssets, ...libraryShapeAssets].some((entry) => entry.kind === shape.kind && (entry.name === name || shapeAssetLabel(entry) === name));
 }
 

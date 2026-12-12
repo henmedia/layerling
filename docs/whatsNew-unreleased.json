@@ -93,5 +93,24 @@
     "guide": {
       "section": "protractor"
     }
+  },
+  {
+    "topic": {
+      "en": "Editing",
+      "de": "Bearbeiten"
+    },
+    "title": {
+      "en": "Section view: diameter and centre on a ring with a slit",
+      "da": "Snitvisning: diameter og centrum på en ring med en slids",
+      "de": "Schnittansicht: Durchmesser und Mitte auch am Ring mit Schlitz"
+    },
+    "body": {
+      "en": "On a cut through a ring that a slit opens, a lamp shade for example, the section view showed no point across, no centre and no diameter. Each long arc of the outline is now measured as the circle it lies on, so both walls show them. Across the slit itself there is no wall and so no point.",
+      "da": "På et snit gennem en ring, som en slids åbner, for eksempel en lampeskærm, viste snitvisningen hverken punktet overfor, centrum eller diameter. Hver lang bue i omridset måles nu som den cirkel, den ligger på, så begge vægge viser dem. Tværs over selve slidsen er der ingen væg og derfor intet punkt.",
+      "de": "Bei einem Schnitt durch einen Ring, den ein Schlitz öffnet, etwa einen Lampenschirm, zeigte die Schnittansicht weder den Punkt gegenüber noch Mitte und Durchmesser. Jeder lange Bogen des Umrisses wird jetzt als der Kreis gemessen, auf dem er liegt, sodass beide Wände sie zeigen. Über dem Schlitz selbst ist keine Wand und deshalb kein Punkt."
+    },
+    "guide": {
+      "section": "sectionView"
+    }
   }
 ]

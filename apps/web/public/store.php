@@ -29,6 +29,8 @@ const MAX_PROJECT_BYTES   = 512 * 1024 * 1024;  // mirrors LYL_LIMITS.archiveByt
 /** The files an export may be called on the server (#779), as in route.ts. */
 const EXPORT_FILE_EXTENSIONS = ['stl', '3mf', 'obj', 'step', 'stp', 'svg', 'dxf', 'png', 'pdf'];
 const MAX_THUMBNAIL_BYTES = 5 * 1024 * 1024;
+/** A project.json up to this size is decoded to read the design's name from it, see packaged_project_name. */
+const MAX_NAMED_MANIFEST_BYTES = 4 * 1024 * 1024;
 const MAX_SVG_EXPORT_BYTES = 32 * 1024 * 1024; // an SVG is checked in memory, see handle_save_export
 const LYL_MEDIA_TYPE      = 'application/vnd.layerling.project+zip';
 /** A folder name may not look like a path, a hidden file, or carry control codes. */
@@ -174,6 +176,10 @@ function authenticated_user_folder(): ?string
         return null;
     }
 
+    // Byte by byte on purpose, and the same folder as the Node route picks: Node reads a header one character per
+    // byte, so an umlaut sent as two bytes is two underscores there as well, and no byte past ASCII lower-cases
+    // into a letter on either side. Matching whole characters here would give another folder than Node's, and
+    // another one than a store already holds.
     $safe = str_replace('@', '_at_', strtolower(trim($identity)));
     $safe = preg_replace('/[^a-z0-9_.-]/', '_', $safe);
     $safe = trim($safe, '._-');
@@ -250,11 +256,66 @@ function project_stem(string $requested): string
     $stem = preg_replace('/\.(lyl|skf)$/i', '', $requested);
     $stem = basename($stem);
     $stem = preg_replace('/[<>:"\/\\\\|?*\x00-\x1f]/', '_', $stem);
-    $stem = preg_replace('/\s+/', ' ', $stem);
+    $stem = js_collapse_whitespace($stem);
     // No dot in front, as in an export's name: a ".plan.lyl" is written but shown in no list.
-    $stem = ltrim(trim($stem), '. ');
+    $stem = ltrim(js_trim($stem), '. ');
     $stem = first_characters($stem, 115);
     return $stem === '' ? 'Untitled project' : $stem;
+}
+
+/**
+ * What JavaScript counts as white space in `\s` and in trim(): the blanks of ASCII and the Unicode ones, among them
+ * the no-break space and the wide blanks a name pasted from a page can carry. PHP's own `\s` and trim() know the
+ * ASCII ones only, so the same name came out differently here and in the Node route.
+ */
+const JS_WHITESPACE = '\x{09}-\x{0D}\x{20}\x{A0}\x{1680}\x{2000}-\x{200A}\x{2028}\x{2029}\x{202F}\x{205F}\x{3000}\x{FEFF}';
+
+/** trim() as JavaScript does it. Text that is not UTF-8 cannot be matched by character and is trimmed as before. */
+function js_trim(string $text): string
+{
+    $trimmed = preg_replace('/^[' . JS_WHITESPACE . ']+|[' . JS_WHITESPACE . ']+$/u', '', $text);
+    return is_string($trimmed) ? $trimmed : trim($text);
+}
+
+/** Every run of white space becomes one blank, as `.replace(/\s+/g, " ")` in the Node route. */
+function js_collapse_whitespace(string $text): string
+{
+    $collapsed = preg_replace('/[' . JS_WHITESPACE . ']+/u', ' ', $text);
+    return is_string($collapsed) ? $collapsed : (string) preg_replace('/\s+/', ' ', $text);
+}
+
+/**
+ * The letters U+00C0 to U+00FF as a list sorts them: without their accent, in lower case ("*" is no letter and
+ * stays). The same line is in the Node route (SORT_FOLD in route.ts); keep the two in step.
+ */
+const SORT_FOLD = 'a a a a a a ae c e e e e i i i i d n o o o o o * o u u u u y th ss a a a a a a ae c e e e e i i i i d n o o o o o * o u u u u y th y';
+
+/**
+ * The order of names in a list, the same in the Node route (sharedNameOrder): A-Z in lower case and the letters
+ * of Latin-1 without their accent ("Äpfel" beside "apfel", not behind "Zebra"), then compared character by
+ * character by their Unicode number; names that are equal that way go by their spelling as it is. A rule both
+ * servers can follow to the letter: strcasecmp knows no umlauts, and the collation of a locale differs from one
+ * machine to the next.
+ */
+function name_sort_key(string $name): string
+{
+    static $latin1 = null;
+    if ($latin1 === null) {
+        $latin1 = [];
+        foreach (explode(' ', SORT_FOLD) as $index => $letters) {
+            if ($letters !== '*') {
+                // U+00C0 and the 63 after it are the bytes C3 80 to C3 BF in UTF-8.
+                $latin1["\xC3" . chr(0x80 + $index)] = $letters;
+            }
+        }
+    }
+    return strtr(strtr($name, 'ABCDEFGHIJKLMNOPQRSTUVWXYZ', 'abcdefghijklmnopqrstuvwxyz'), $latin1);
+}
+
+function compare_names(string $a, string $b): int
+{
+    // UTF-8 compared byte by byte is the order of the Unicode numbers.
+    return strcmp(name_sort_key($a), name_sort_key($b)) ?: strcmp($a, $b);
 }
 
 /**
@@ -364,14 +425,14 @@ function folder_name_ok(string $segment): bool
  */
 function resolve_folder(string $root, string $requested, bool $mustExist = true): string
 {
-    $requested = str_replace(chr(92), '/', trim($requested));
+    $requested = str_replace(chr(92), '/', js_trim($requested));
     $requested = trim($requested, '/');
     if ($requested === '') {
         return $root;
     }
     $segments = [];
     foreach (explode('/', $requested) as $segment) {
-        $segment = trim($segment);
+        $segment = js_trim($segment);
         if (!folder_name_ok($segment)) {
             fail('That folder name is not allowed', 400);
         }
@@ -601,7 +662,9 @@ function unquote_etag(?string $value): ?string
     }
     $value = trim($value);
     $value = preg_replace('/^W\//', '', $value);
-    return trim($value, '"');
+    $value = (string) preg_replace('/^"|"$/', '', $value);
+    // An empty header says no revision, as a missing one does - and as the Node route reads it.
+    return $value === '' ? null : $value;
 }
 
 /** Writes from other sites are refused; a missing Origin is a plain navigation. */
@@ -725,6 +788,28 @@ function looks_like_lyl(string $path): bool
     $hasManifest = $zip->locateName('project.json') !== false;
     $zip->close();
     return $hasManifest;
+}
+
+/**
+ * The name a design carries inside its package (project.json, metadata.projectName), or '' when it cannot be
+ * read: without the zip extension, or from a project.json too large to be decoded within memory_limit just for
+ * its name.
+ */
+function packaged_project_name(string $path): string
+{
+    if (!class_exists('ZipArchive')) {
+        return '';
+    }
+    $zip = new ZipArchive();
+    if ($zip->open($path) !== true) {
+        return '';
+    }
+    $entry = $zip->statName('project.json');
+    $json = is_array($entry) && $entry['size'] <= MAX_NAMED_MANIFEST_BYTES ? $zip->getFromName('project.json') : false;
+    $zip->close();
+    $manifest = is_string($json) ? json_decode($json, true) : null;
+    $name = is_array($manifest) && is_array($manifest['metadata'] ?? null) ? ($manifest['metadata']['projectName'] ?? null) : null;
+    return is_string($name) ? $name : '';
 }
 
 function is_png(string $bytes): bool
@@ -915,8 +1000,8 @@ function search_store(string $root, string $term): void
     };
 
     $walk($root, 0);
-    usort($projects, static fn(array $a, array $b): int => $b['updatedAt'] <=> $a['updatedAt']);
-    usort($folders, static fn(array $a, array $b): int => strcasecmp($a['name'], $b['name']));
+    usort($projects, static fn(array $a, array $b): int => ($b['updatedAt'] <=> $a['updatedAt']) ?: compare_names($a['fileName'], $b['fileName']));
+    usort($folders, static fn(array $a, array $b): int => compare_names($a['name'], $b['name']));
     send_json([
         'enabled'   => true,
         'search'    => $term,
@@ -1014,8 +1099,8 @@ function handle_list(string $root, string $folder): void
         $hasThumbnail = find_thumbnail($folder, $entry, $stat, $thumbnailListings) !== null;
         $projects[] = with_description(project_record($entry, $stat, $hasThumbnail, folder_key($root, $folder)), read_description($folder, $entry, $stat, $thumbnailListings));
     }
-    usort($projects, static fn(array $a, array $b): int => $b['updatedAt'] <=> $a['updatedAt']);
-    usort($folders, static fn(array $a, array $b): int => strcasecmp($a['name'], $b['name']));
+    usort($projects, static fn(array $a, array $b): int => ($b['updatedAt'] <=> $a['updatedAt']) ?: compare_names($a['fileName'], $b['fileName']));
+    usort($folders, static fn(array $a, array $b): int => compare_names($a['name'], $b['name']));
     send_json([
         'enabled'  => true,
         'path'     => folder_key($root, $folder),
@@ -1032,7 +1117,7 @@ function handle_create_folder(string $root, string $folder, string $name): void
     if (!same_origin()) {
         fail('Shared projects only accept same-origin changes', 403);
     }
-    $name = trim($name);
+    $name = js_trim($name);
     if (!folder_name_ok($name)) {
         fail('That folder name is not allowed', 400);
     }
@@ -1063,7 +1148,7 @@ function handle_rename_folder(string $root, string $folder, string $name): void
     if (dirname($folder) === $root && basename($folder) === 'Custom shapes') {
         fail('The custom shapes folder cannot be renamed', 400);
     }
-    $name = trim($name);
+    $name = js_trim($name);
     if (!folder_name_ok($name)) {
         fail('That folder name is not allowed', 400);
     }
@@ -1250,7 +1335,8 @@ function handle_save(string $root, string $folder): void
         fail('That is not a .lyl project package', 400);
     }
 
-    $requestedFileName = (string) ($_GET['fileName'] ?? '');
+    // Without a name in the request the design is called what it says itself, as in the Node route.
+    $requestedFileName = (string) ($_GET['fileName'] ?? packaged_project_name($receivedPath));
     $fileName = safe_project_file_name($requestedFileName);
     $filePath = $folder . DIRECTORY_SEPARATOR . $fileName;
     acquire_lock($filePath);
@@ -1372,8 +1458,8 @@ function export_file_name(string $requested): ?string
     $stem = substr($requested, 0, -(strlen($extension) + 1));
     $stem = basename($stem);
     $stem = preg_replace('/[<>:"\/\\\\|?*\x00-\x1f]/', '_', $stem);
-    $stem = preg_replace('/\s+/', ' ', $stem);
-    $stem = ltrim(trim($stem), '. ');
+    $stem = js_collapse_whitespace($stem);
+    $stem = ltrim(js_trim($stem), '. ');
     $stem = first_characters($stem, 115);
     return ($stem === '' ? 'Untitled export' : $stem) . '.' . $extension;
 }
@@ -1931,7 +2017,7 @@ switch ($method) {
     case 'GET':
         // Eine Suche geht ueber den ganzen Speicher, nicht ueber einen Ordner -
         // `path` spielt dabei keine Rolle.
-        $search = trim((string) ($_GET['search'] ?? ''));
+        $search = js_trim((string) ($_GET['search'] ?? ''));
         if ($search !== '') {
             search_store($root, $search);
         }

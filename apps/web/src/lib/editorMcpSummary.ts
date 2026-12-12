@@ -230,6 +230,11 @@ export function mcpShapeSummary(shape: WorkplaneShape): LayerlingMcpShapeSummary
     ...(shape.textBackFill ? { textBackFill: true } : {}),
     ...(shape.transparent ? { transparent: true } : {}),
     ...(shape.keepShapeZone ? { keepShapeZone: true } : {}),
+    // A rounded box's own radius at each corner (back left, back right, front right, front left); cornerFillet set
+    // through update_object takes their place.
+    ...(shape.cornerFillets ? { cornerFillets: [...shape.cornerFillets] } : {}),
+    // A name tag's logo, without its outline: where it stands, its size and whether it is drawn with the letters.
+    ...(shape.textLogo ? { textLogo: { place: shape.textLogo.place, size: shape.textLogo.size, draw: shape.textLogo.draw } } : {}),
     ...(shapeFinish(shape) ? { finish: shapeFinish(shape) } : {}),
     ...(shape.multicolor ? { multicolor: true } : {}),
     // A lid and an insert say which body they were made for.
