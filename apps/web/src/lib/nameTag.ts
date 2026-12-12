@@ -67,7 +67,7 @@ const measuresCache = new Map<string, { width: number; depth: number; cap: numbe
  */
 function layoutMeasures(shape: WorkplaneShape) {
   const fontName = shape.font ?? "Multilanguage";
-  const key = JSON.stringify([wordsOf(shape), fontName, customFontRevision(shape.font), textSpacingOf(shape), Boolean(shape.textKerning), Boolean(shape.textVertical), Boolean(shape.textTwoLines)]);
+  const key = JSON.stringify([wordsOf(shape), fontName, customFontRevision(shape.font), textSpacingOf(shape), Boolean(shape.textKerning), Boolean(shape.textVertical), Boolean(textTwoLinesOf(shape))]);
   const cached = measuresCache.get(key);
   if (cached) return cached;
   // The spacing between the letters (#594) is part of the line, so it is part of its measure.
@@ -220,6 +220,7 @@ export function nameTagFinishedWidth(source: WorkplaneShape, layers: readonly { 
  */
 export function nameTagLetterSizeFor(source: WorkplaneShape, layers: readonly { grow: number }[], finished: number, min = MIN_LETTER_SIZE, max = MAX_LETTER_SIZE): number | null {
   const now = nameTagFinishedWidth(source, layers);
+  if (now === null) return null;
   // A logo beside the letters (Discussion #2604) keeps its own width: only the letters' part grows with the letter size.
   const logo = textLogoOf(source);
   const beside = logo && logo.place !== "top" ? textLogoBox(logo).width + TEXT_LOGO_GAP : 0;

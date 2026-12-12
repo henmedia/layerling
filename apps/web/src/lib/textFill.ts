@@ -9,7 +9,7 @@ import { maxTextEdgeSize, normalizeTextEdge, textEdgeProfile, textEdgeSide, text
 import { loftedTextEdge } from "@/lib/textEdgeLoft";
 import { loadedManifoldRuntime, requestManifoldRuntime } from "@/lib/manifoldHandle";
 import { normalizeSketchStroke, strokeRegion, type Keep } from "@/lib/sketchStroke";
-import { createTextGeometry, freeKeyringStrip, keyringBandCenter, keyringEarRadius, textFillExtent, textGlyphShapes, textKeyringCenter, textKeyringOf, textLetterBox, textLetterOffset } from "@/lib/textGeometry";
+import { createTextGeometry, freeKeyringStrip, keyringBandCenter, keyringEarRadius, textFillExtent, textGlyphShapes, textKeyringCenter, textKeyringOf, textLetterBox, textLetterOffset, textTakesPlate } from "@/lib/textGeometry";
 import { customFontRevision } from "@/lib/textFonts";
 import type { TextEdge, TextKeyringSide, WorkplaneShape } from "@/types/layerling";
 
@@ -26,7 +26,7 @@ export type TextFillComponent = { outer: OutlinePoint[]; holes: OutlinePoint[][]
 
 /** Whether this text is drawn through the fill path at all - a key ring hole (#215) is cut there too. */
 export function textHasFill(shape: WorkplaneShape) {
-  return shape.kind === "text" && (Boolean(normalizeSketchStroke(shape.textStroke)) || Boolean(shape.textSilhouette) || Boolean(textKeyringOf(shape)) || Boolean(shape.textFlush?.pocket) || Boolean(shape.textBack) || Boolean(shape.textLogo) || Boolean(shape.textPlate));
+  return shape.kind === "text" && (Boolean(normalizeSketchStroke(shape.textStroke)) || Boolean(shape.textSilhouette) || Boolean(textKeyringOf(shape)) || Boolean(shape.textFlush?.pocket) || Boolean(shape.textBack) || Boolean(shape.textLogo) || textTakesPlate(shape));
 }
 
 const signedArea = (points: OutlinePoint[]) => points.reduce((sum, point, index) => {

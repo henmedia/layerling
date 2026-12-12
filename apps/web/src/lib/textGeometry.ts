@@ -155,6 +155,11 @@ export function textTwoLinesOf(shape: Pick<WorkplaneShape, "text" | "textTwoLine
 }
 
 /** The distance between the baselines of a name on two lines, in capital heights. */
+/** A name tag layer that can be a rectangular plate (Discussion #2604): a straight line of letters, neither curved nor upright. */
+export function textTakesPlate(shape: Pick<WorkplaneShape, "textPlate" | "textCurved" | "textVertical">) {
+  return Boolean(shape.textPlate) && !shape.textCurved && !shape.textVertical;
+}
+
 export const TEXT_LINE_LEADING = 1.4;
 
 export function straightTextShapes(shape: Pick<WorkplaneShape, "text" | "font" | "textSpacing" | "textKerning" | "textVertical" | "textTwoLines" | "textCurved">, size: number): THREE.Shape[] {
@@ -979,7 +984,7 @@ export function textGlyphShapes(shape: WorkplaneShape): { glyphs: TextGlyphShape
       };
       options.font.generateShapes(char, options.size).forEach((glyph) => glyphs.push({ glyph, map }));
     });
-  } else if (shape.textPlate && shape.textLogo?.draw !== "only") {
+  } else if (textTakesPlate(shape) && shape.textLogo?.draw !== "only") {
     // A plate under the letters (Discussion #2604): one rectangle round letters and logo, which the layer's widening rounds.
     const box = textLetterBox(shape);
     const middle = textLetterOffset(shape);

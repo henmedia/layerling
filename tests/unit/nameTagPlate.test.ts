@@ -4,9 +4,11 @@ import { beforeAll, describe, expect, it } from "vitest";
 import { loadTextFonts } from "@/lib/textFonts";
 import { rememberManifoldRuntime } from "@/lib/manifoldHandle";
 import { textDisplayGeometry, textFillClosedGeometry } from "@/lib/textFill";
-import { textLetterBox, textTwoLinesOf } from "@/lib/textGeometry";
+import { textGlyphShapes, textLetterBox, textTwoLinesOf } from "@/lib/textGeometry";
 import { textLayerShapes, textLayersOf } from "@/lib/textLayers";
-import { NAME_TAG_LAYERS, textLetterSize, textLetterSizePatch } from "@/lib/nameTag";
+import { NAME_TAG_LAYERS, nameTagLetterSizeFor, textLetterSize, textLetterSizePatch } from "@/lib/nameTag";
+import { textHasFill } from "@/lib/textFill";
+import { shapeDefaultsFromShape } from "@/lib/shapeDefaults";
 import { nameTagSource } from "@/lib/editorTextTags";
 import type { TextLogo, WorkplaneShape } from "@/types/layerling";
 
@@ -160,5 +162,30 @@ describe("a rectangular plate", () => {
     expect(parts[1].textFlush?.pocket?.plate).toBeUndefined();
     expect(parts[2].textFlush?.pocket?.plate).toBe(true);
     expect(textFillClosedGeometry(runtime, parts[2])).not.toBeNull();
+  });
+});
+
+describe("what a plate and two lines leave alone", () => {
+  it("ignores the plate on upright and curved text", () => {
+    const plated = nameTagSource(tag(), { plate: true });
+    const upright = nameTagSource(plated, { vertical: true });
+    const parts = textLayerShapes(upright, NAME_TAG_LAYERS, [], null, { depth: 0.8 });
+    expect(parts.map((part) => part.textPlate)).toEqual([undefined, undefined, undefined]);
+    expect(parts[2].textFlush?.pocket?.plate).toBeUndefined();
+    expect(textGlyphShapes(parts[2])!.glyphs.length).toBeGreaterThan(1);
+    const curved = { ...plated, textCurved: true } as WorkplaneShape;
+    expect(textHasFill(curved)).toBe(false);
+    expect(textLayerShapes(curved, NAME_TAG_LAYERS, [], null, { depth: 0.8 }).some((part) => part.textPlate || part.textFlush?.pocket?.plate)).toBe(false);
+  });
+
+  it("measures a straight two-line name after a curved one with the same words", () => {
+    const curved = { ...nameTagSource(tag(), { twoLines: true }), textCurved: true } as WorkplaneShape;
+    expect(nameTagLetterSizeFor(curved, NAME_TAG_LAYERS, 60)).toBeNull();
+    const straight = nameTagSource(tag(), { twoLines: true });
+    expect(textLetterBox(straight).depth).toBeGreaterThan(textLetterBox(tag()).depth * 1.8);
+  });
+
+  it("does not offer the two switches as shape defaults", () => {
+    expect(shapeDefaultsFromShape({ ...tag(), textTwoLines: true, textPlate: true } as WorkplaneShape) ?? {}).not.toHaveProperty("textTwoLines");
   });
 });

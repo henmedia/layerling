@@ -4,7 +4,7 @@ import { normalizeSketchStroke, SKETCH_STROKE_JOINS } from "@/lib/sketchStroke";
 import { DEFAULT_FLUSH_DEPTH, flushDepthFor, MAX_FLUSH_DEPTH, MIN_FLUSH_DEPTH } from "@/lib/flushLayers";
 import { normalizeTextEdge, topTextEdge } from "@/lib/textEdge";
 import { textBackFit, textOutlineClearance, textOutlineReach } from "@/lib/textFill";
-import { DEFAULT_KEYRING_DIAMETER, freeKeyringAt, KEYRING_HOLE_EDGE_DISTANCE, keyringAlongLimit, keyringEarRadius, MAX_KEYRING_DIAMETER, MIN_KEYRING_DIAMETER, TEXT_KEYRING_SIDES, textFillExtent, textKeyringOf, textKeyringReaches, textLetterBox, textLetterOffset } from "@/lib/textGeometry";
+import { DEFAULT_KEYRING_DIAMETER, freeKeyringAt, KEYRING_HOLE_EDGE_DISTANCE, keyringAlongLimit, keyringEarRadius, MAX_KEYRING_DIAMETER, MIN_KEYRING_DIAMETER, TEXT_KEYRING_SIDES, textFillExtent, textKeyringOf, textKeyringReaches, textTakesPlate, textLetterBox, textLetterOffset } from "@/lib/textGeometry";
 import { normalizeTagBack, tagBackDepthFor, withBackFit } from "@/lib/tagBack";
 import { DEFAULT_TEXT_LOGO_COLOR, textLogoOf } from "@/lib/textLogo";
 import { localIdBase } from "@/lib/localIds";
@@ -253,7 +253,7 @@ function layerKeyrings(letters: WorkplaneShape, layers: readonly TextLayer[], ke
     const stroke = growStroke(layer.grow, layer.join);
     const extent = textFillExtent({ textStroke: stroke });
     const { textStroke: _stroke, textSilhouette: _silhouette, textKeyring: _keyring, textEdge: _edge, textFlush: _flush, textBack: _back, textBackFill: _backFill, textPlate: plate, ...plain } = letters;
-    const shape: WorkplaneShape = { ...plain, ...(plate && index > 0 ? { textPlate: true } : {}), width: (letters.width ?? 0) + 2 * extent, depth: (letters.depth ?? 0) + 2 * extent, ...(stroke ? { textStroke: stroke } : {}) };
+    const shape: WorkplaneShape = { ...plain, ...(textTakesPlate({ ...letters, textPlate: plate }) && index > 0 ? { textPlate: true } : {}), width: (letters.width ?? 0) + 2 * extent, depth: (letters.depth ?? 0) + 2 * extent, ...(stroke ? { textStroke: stroke } : {}) };
     return { shape, box: half + extent };
   };
   const band = keyringEarRadius(diameter);
@@ -321,7 +321,7 @@ export function textLayerShapes(source: WorkplaneShape, layers: readonly TextLay
   const up = upOf(letters);
   // Curved text has no key ring hole.
   const keyrings = layerKeyrings(letters, layers, letters.textCurved ? null : keyring);
-  const flushes = flushLayersFor(layers, flush, Boolean(letters.textPlate));
+  const flushes = flushLayersFor(layers, flush, textTakesPlate(letters));
   // Text on the back (tagBack.ts), in the font picked for it, else the tag's own; curved text has none.
   const backText = back && !letters.textCurved ? normalizeTagBack({ ...back, font: letters.font ?? back.font }) ?? null : null;
   const bottomUp = [...layers].reverse();
@@ -354,7 +354,7 @@ export function textLayerShapes(source: WorkplaneShape, layers: readonly TextLay
       ...(layerFlush ? { textFlush: layerFlush } : {}),
     };
     // A plate (Discussion #2604) is a rectangle under the letters: the letters' own layer is not one.
-    if (index === 0 || letters.textCurved) delete shape.textPlate;
+    if (index === 0 || !textTakesPlate(letters)) delete shape.textPlate;
     if (layerKeyring?.ear) {
       // The ear widens the box on its side; the box moves by half of that, so the letters stay put.
       const reach = textKeyringReaches(shape);
