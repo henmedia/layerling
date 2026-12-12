@@ -3117,7 +3117,9 @@ export default function Home() {
    * The design has to be stored here already. A name that is taken in the folder becomes a copy's name; without the
    * server, or if the upload fails, the design stays in this browser and `problem` says why, for the caller's message.
    */
-  const placeNewDesign = useCallback(async (project: DashboardProject, path = writableStorePath(sharedPathRef.current)): Promise<{ project: DashboardProject; problem?: string }> => {
+  const placeNewDesign = useCallback(async (project: DashboardProject, wanted = sharedPathRef.current): Promise<{ project: DashboardProject; problem?: string }> => {
+    // Never into the students' folder a teacher reads (Discussion #2536), whichever way the path came.
+    const path = writableStorePath(wanted);
     await serverAnswer.wait();
     if (!newDesignsGoToServer()) return { project };
     // The names of the folder on screen are known; a name taken in another folder shows when the server refuses it.
@@ -3308,7 +3310,9 @@ export default function Home() {
     if (!name.trim()) return false;
     try {
       const query = new URLSearchParams({ folder: name.trim() });
-      if (sharedPathRef.current) query.set("path", sharedPathRef.current);
+      // From the browser tab while the students' folder is open on the server tab: into the teacher's own top folder.
+      const where = writableStorePath(sharedPathRef.current);
+      if (where) query.set("path", where);
       const response = await fetch(`${SHARED_PROJECTS_ENDPOINT}?${query.toString()}`, { method: "POST" });
       const payload = await response.json().catch(() => ({})) as { error?: string };
       if (!response.ok) throw new Error(payload.error ?? t("notice.folderCreateFailed"));
@@ -3325,7 +3329,7 @@ export default function Home() {
 
   // The same for a design on the server; a folder the server refuses leaves the design where it is.
   const moveSharedProjectToNewFolder = useCallback(async (sharedProject: SharedProject, name: string) => {
-    const target = joinStorePath(sharedPathRef.current, name.trim());
+    const target = joinStorePath(writableStorePath(sharedPathRef.current), name.trim());
     if (await createStoreFolder(name)) await moveSharedProject(sharedProject, target);
   }, [createStoreFolder, moveSharedProject]);
 
@@ -3405,7 +3409,7 @@ export default function Home() {
   }, [refreshSharedProjects]);
 
   const moveStoreFolderToNewFolder = useCallback(async (folderPath: string, name: string) => {
-    const target = joinStorePath(sharedPathRef.current, name.trim());
+    const target = joinStorePath(writableStorePath(sharedPathRef.current), name.trim());
     if (await createStoreFolder(name)) await moveStoreFolder(folderPath, target);
   }, [createStoreFolder, moveStoreFolder]);
 
@@ -5351,6 +5355,8 @@ function Dashboard({
         : "";
 
   const projectPendingMove = sharedProjects.find((project) => sharedProjectKey(project) === projectPendingMoveKey) ?? null;
+  // The students' folder takes nothing (Discussion #2536), so it is no place to move a design to.
+  const moveTargetFolders = sharedFolders.filter((folder) => !inStudentsFolder(joinStorePath(sharedPath, folder.name)));
   const folderPendingDelete = sharedFolders.find((folder) => folder.name === folderPendingDeleteName) ?? null;
   const folderPendingDeleteProjects = folderPendingDelete?.projects ?? 0;
   const folderPendingDeleteFolders = folderPendingDelete?.folders ?? 0;
@@ -6780,7 +6786,7 @@ function Dashboard({
                 <X size={18} />
               </button>
             </header>
-            {sharedPath || sharedFolders.length > 0 ? (
+            {sharedPath || moveTargetFolders.length > 0 ? (
               <div className="store-move-targets">
                 {sharedPath ? (
                   <button
@@ -6796,7 +6802,7 @@ function Dashboard({
                       : t("shared.parentFolderRoot")}</span>
                   </button>
                 ) : null}
-                {sharedFolders.map((folder) => (
+                {moveTargetFolders.map((folder) => (
                   <button
                     key={`move-${folder.name}`}
                     type="button"
