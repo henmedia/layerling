@@ -1,7 +1,7 @@
 import manifoldModule, { type ManifoldToplevel } from "manifold-3d";
 import * as THREE from "three";
 import { beforeAll, describe, expect, it } from "vitest";
-import { FACE_TOOL_OVERLAP } from "@/lib/faceTool";
+import { FACE_TOOL_OVERLAP, FACE_TOOL_POCKET_BITE } from "@/lib/faceTool";
 import { faceToolPlan, sketchBodyFrame, sketchCapWorkplane } from "@/lib/faceToolFrame";
 import { quaternionForShape } from "@/lib/geometryRotation";
 import type { SketchProfile, WorkplaneShape } from "@/types/layerling";
@@ -127,6 +127,26 @@ describe("what the face tool builds on a face", () => {
     expect(plan.profile.inset).toBeUndefined();
     const xs = plan.profile.points.map((point) => point.x);
     expect(Math.max(...xs) - Math.min(...xs)).toBeCloseTo(18, 6);
+  });
+
+  it("lets a pocket's outline reach a hair past the face and an opening end a hair inside its hole, so no skin stays (#2486)", () => {
+    const ring = { ...top, outline: { loops: [top.outline.loops[0], [{ u: -3, v: -3 }, { u: -3, v: 3 }, { u: 3, v: 3 }, { u: 3, v: -3 }]] } };
+    const pocket = faceToolPlan(runtime, body({ mirrorX: true }), ring, { direction: "in", inset: 0, radius: 0, depth: 3 })!;
+    const widths = (profile: typeof pocket.profile) => {
+      const outer = profile.points.filter((point) => Math.abs(point.x) > 5);
+      const inner = profile.points.filter((point) => Math.abs(point.x) <= 5);
+      return { outer: Math.max(...outer.map((point) => point.x)) - Math.min(...outer.map((point) => point.x)), inner: Math.max(...inner.map((point) => point.x)) - Math.min(...inner.map((point) => point.x)) };
+    };
+    const grown = widths(pocket.profile);
+    expect(grown.outer).toBeCloseTo(20 + 2 * FACE_TOOL_POCKET_BITE, 6);
+    expect(grown.inner).toBeCloseTo(6 - 2 * FACE_TOOL_POCKET_BITE, 6);
+    // A body going out, and a pocket that is set in, keep the face's own edges.
+    const out = widths(faceToolPlan(runtime, body({ mirrorX: true }), ring, { direction: "out", inset: 0, radius: 0, depth: 3 })!.profile);
+    expect(out.outer).toBeCloseTo(20, 6);
+    expect(out.inner).toBeCloseTo(6, 6);
+    const setIn = widths(faceToolPlan(runtime, body({ mirrorX: true }), ring, { direction: "in", inset: 1, radius: 0, depth: 3 })!.profile);
+    expect(setIn.outer).toBeCloseTo(18, 6);
+    expect(setIn.inner).toBeCloseTo(8, 6);
   });
 
   it("gives nothing when the inset leaves nothing of the top", () => {
