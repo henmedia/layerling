@@ -382,11 +382,8 @@ function labelSolids(cad: OcctKernel, pieces: GridfinityLabelPieces) {
   // in the corners at an open side, so a shelf beside it ends flush with the wall's end.
   const grown = gridfinityOpenGrown(hx, hz, open, wallThickness);
   const inside = cad.transform(prism(cad, grown.hx, grown.hz, radius, y0, y1, grown.x, grown.z, gridfinityOpenCorners(open)), Z_TO_Y_UP);
-  const profile = (p: GridfinityLabelProfile) => {
-    const { start, end } = gridfinityLabelProfileEnds(pieces, p);
-    const face = polygonFace(cad, start.map(([x, y, z]) => ({ x, y, z })));
-    return cad.extrude(face, end[0][0] - start[0][0], 0, end[0][2] - start[0][2]);
-  };
+  const pushed = ({ start, end }: ReturnType<typeof gridfinityLabelProfileEnds>) => cad.extrude(polygonFace(cad, start.map(([x, y, z]) => ({ x, y, z }))), end[0][0] - start[0][0], 0, end[0][2] - start[0][2]);
+  const profile = (p: GridfinityLabelProfile) => pushed(gridfinityLabelProfileEnds(pieces, p));
   const cornerShape = (c: GridfinityLabelCornerShape) => {
     const { outline, circle } = gridfinityLabelCornerOutline(c);
     const block = cad.extrude(polygonFace(cad, outline.map((p) => ({ x: p.x, y: y0 - PAST, z: p.z }))), 0, y1 - y0 + 2 * PAST, 0);
@@ -397,8 +394,8 @@ function labelSolids(cad: OcctKernel, pieces: GridfinityLabelPieces) {
   const shelves = pieces.shelves.map((shelf) => {
     const notched = shelf.notches.reduce((solid, notch) => cad.cut(solid, cornerShape(notch)), profile(shelf.profile));
     // A swappable label's slot (Discussion #2509), cut from its shelf alone in the shape's frame (y up) as the shelf is
-    // built: its two boxes as one cutter, so the slot's faces are single faces without a seam under the lips' edges.
-    const cuts = gridfinityLabelSlotCuts(pieces, shelf).map(([min, max]) => cad.makeBoxFromCorners({ x: min[0], y: min[1], z: min[2] }, { x: max[0], y: max[1], z: max[2] }));
+    // built: its two pieces as one cutter, so the slot's faces are single faces without a seam under the lips' edges.
+    const cuts = gridfinityLabelSlotCuts(pieces, shelf).map(pushed);
     return cad.common(cuts.length > 0 ? cad.cut(notched, cad.unifySameDomain(cad.fuseAll(cuts))) : notched, inside);
   });
   const corners = pieces.corners.map((c) => cad.common(cad.common(cornerShape(c), c.under.length === 1 ? profile(c.under[0]) : cad.fuseAll(c.under.map(profile))), inside));

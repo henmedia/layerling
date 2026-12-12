@@ -535,6 +535,7 @@ import {
 } from "@/lib/gridfinityGeometry";
 import { gridfinityLabelFont, gridfinityLabelTextLeftOut } from "@/lib/gridfinityLabelText";
 import { gridfinityLabelColor } from "@/lib/gridfinityLetterColor";
+import { gridfinitySwapLabelLetterColor } from "@/lib/gridfinitySwapLabelShapes";
 import { hingeLargestConeSize, hingeLargestCornerRadius, MAX_HINGE_ANGLE, MIN_HINGE_ANGLE, MAX_HINGE_CLEARANCE, MAX_HINGE_KNUCKLES, MAX_HINGE_SCREW_DIAMETER, MAX_HINGE_SCREW_HOLES, MIN_HINGE_CLEARANCE, MIN_HINGE_KNUCKLES, MIN_HINGE_SCREW_DIAMETER, hingePlan, minimumHingeDepth, normalizeHingeAngle, normalizeHingeClearance, normalizeHingeKnuckles, normalizeHingeKnuckleWidth, normalizeHingeLeafThickness, normalizeHingePinDiameter, normalizeHingeScrewDiameter, normalizeHingeScrewHead, normalizeHingeScrewHoles, normalizeHingeSnapGrip, filamentPinGrip, MAX_HINGE_NUT_WIDTH, MAX_HINGE_SNAP_GRIP, MIN_HINGE_SNAP_GRIP } from "@/lib/hingeGeometry";
 import { useLanguage } from "@/lib/useLanguage";
 import { type GroupHoleChange, groupRoundHoles, holeCircles } from "@/lib/groupHoles";
@@ -3956,18 +3957,23 @@ function getShapePropertiesWithAppLimits(shape: WorkplaneShape, onUpdate: ShapeI
       }
       // One font for the letters on every shelf of the bin (#1308), once a shelf that is built has a text: the text's own list.
       // Swappable labels carry their shelf's letters (Discussion #2509), set here all the same.
-      const lettered = [...gridfinityLabelTextPlaces(fields), ...swapLabels.filter((label) => label.text).map((label) => ({ text: label.text, height: label.room.height }))];
+      const shelfLetters = gridfinityLabelTextPlaces(fields);
+      const labelLetters = swapLabels.filter((label) => label.text).map((label) => ({ text: label.text, height: label.room.height }));
+      const lettered = [...shelfLetters, ...labelLetters];
       if (lettered.length > 0) {
         properties.push({ ...textFontProperty({ ...shape, font: gridfinityLabelFont(fields), text: lettered[0].text }, (patch) => onUpdate({ gridfinityLabelFont: patch.font })), id: "gridfinityLabelFont" });
-        // The letters in a colour of their own, for a 3MF (#1308); picking the bin's own colour clears it.
-        const letterColor = gridfinityLabelColor(shape);
+        // The letters in a colour of their own, for a 3MF (#1308); picking the bin's own colour clears it. Letters that all
+        // went to swappable labels show against the plate unless a colour is set for them, which may be the bin's own
+        // (Discussion #2509).
+        const onLabelsOnly = labelLetters.length > 0 && shelfLetters.length === 0;
+        const letterColor = onLabelsOnly ? normalizeHexColor(shape.gridfinityLabelColor) : gridfinityLabelColor(shape);
         properties.push({
           type: "color",
           id: "gridfinityLabelColor",
           label: t("prop.gridfinityLabelColor"),
-          value: letterColor ?? shape.color,
-          hint: letterColor ? undefined : t("gridfinity.labelColorSameHint"),
-          onChange: (color) => onUpdate({ gridfinityLabelColor: gridfinityLabelColor({ ...shape, gridfinityLabelColor: color }) }),
+          value: onLabelsOnly ? gridfinitySwapLabelLetterColor(shape) : letterColor ?? shape.color,
+          hint: letterColor ? undefined : t(onLabelsOnly ? "gridfinity.labelColorContrastHint" : labelLetters.length ? "gridfinity.labelColorMixedHint" : "gridfinity.labelColorSameHint"),
+          onChange: (color) => onUpdate({ gridfinityLabelColor: onLabelsOnly ? normalizeHexColor(color) : gridfinityLabelColor({ ...shape, gridfinityLabelColor: color }) }),
           onReset: letterColor ? () => onUpdate({ gridfinityLabelColor: undefined }) : undefined,
         });
         // One capital height for every shelf (#1308), so labels of different lengths match; 0 lets each shelf fill its room.

@@ -1362,6 +1362,7 @@ export function workplaneShapesEqual(a: WorkplaneShape, b: WorkplaneShape) {
     a.gridfinityKeyOf === b.gridfinityKeyOf &&
     a.gridfinityClipOf === b.gridfinityClipOf &&
     a.gridfinityLabelOf === b.gridfinityLabelOf &&
+    a.gridfinityLabelShelf === b.gridfinityLabelShelf &&
     a.textRadius === b.textRadius &&
     a.textSize === b.textSize &&
     a.textInward === b.textInward &&

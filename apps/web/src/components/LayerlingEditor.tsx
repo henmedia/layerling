@@ -34,7 +34,7 @@ import { hingePartScope, hingeWorldParts } from "@/lib/hingeParts";
 import { copyViaSelectionField, decodeClipboardPayload, encodeClipboardPayload, LOCAL_CLIPBOARD_LIMIT, newestClipboard, type ClipboardPayload } from "@/lib/clipboardPayload";
 import { bentTubeNaturalDimensions, normalizedBentTubeFields } from "@/lib/bentTubeGeometry";
 import { GRIDFINITY_SWALLOWTAIL_KEY_THICKNESS, MIN_GRIDFINITY_STRIP, gridfinityHasLabelText, gridfinityOutlineFit, gridfinityOutlineFromLoops, gridfinityOutlineToPlate, gridfinityPlan, gridfinityPlateFlat, gridfinityPlatePieceClips, gridfinityPlateSplitsWithClips, gridfinityPlateSplitsWithPuzzle, gridfinityPlatePieceKeys, gridfinityPaddingStripShapes, gridfinityPlatePieces, gridfinityPlateSplit, gridfinityPaddingStrips, gridfinityPlateToWorld, gridfinitySceneWithKeys, gridfinitySceneWithLabels, gridfinitySwapLabels, gridfinitySceneWithPieces, gridfinitySwallowtailKeyCount, gridfinitySwallowtailKeyProfile, gridfinitySwallowtailKeys, GRIDFINITY_CLIP_LENGTH, MAX_GRIDFINITY_CLIP_COUNT, gridfinityClipCount, gridfinityClipProfile, gridfinityClips, gridfinitySceneWithClips } from "@/lib/gridfinityGeometry";
-import { gridfinitySwapLabelShapes } from "@/lib/gridfinitySwapLabelShapes";
+import { gridfinityLabelsToFollow, gridfinitySceneWithLabelsFollowed, gridfinitySwapLabelPlates, gridfinitySwapLabelShapes } from "@/lib/gridfinitySwapLabelShapes";
 import { shellWallsSource } from "@/components/workplane/ShellWallsOverlay";
 import { forgetGroupDisplayMeshes } from "@/components/workplane/viewportShapeObjects";
 import { DEFAULT_THREAD_PROFILE, defaultThreadHeadHeight, normalizeThreadHeadHeight, threadCollarFields, threadCollarSettings, threadGripFields, threadGripSettings, threadDriveFields, threadDriveSettings, threadNaturalFootprint, threadSettings } from "@/lib/threadGeometry";
@@ -1867,7 +1867,7 @@ async function footprintLoops(shapes: readonly WorkplaneShape[]) {
  * clip, a vase part, a texture fill, a support rib), where it has none of its own: otherwise "Add labels" no longer
  * finds the blank label left after its text was deleted and lays a second one on it (Antigravity round 32).
  */
-const SINGLE_PART_LINK_KEYS = ["gridfinityLabelOf", "gridfinityKeyOf", "gridfinityClipOf", "vasePartOf", "surfaceFillOf", "supportRibFor"] as const;
+const SINGLE_PART_LINK_KEYS = ["gridfinityLabelOf", "gridfinityLabelShelf", "gridfinityKeyOf", "gridfinityClipOf", "vasePartOf", "surfaceFillOf", "supportRibFor"] as const;
 function withGroupLinksOnPart(part: WorkplaneShape, group: WorkplaneShape): WorkplaneShape {
   const carried: Partial<Pick<WorkplaneShape, (typeof SINGLE_PART_LINK_KEYS)[number]>> = {};
   for (const key of SINGLE_PART_LINK_KEYS) {
@@ -3110,7 +3110,7 @@ async function separateSketchBodyParts(baked: WorkplaneShape) {
   return parts;
 }
 const SEPARATED_PART_DROPPED_LINKS = {
-  lidFor: undefined, insertFor: undefined, moldOf: undefined, supportRibFor: undefined, gridfinityLabelOf: undefined,
+  lidFor: undefined, insertFor: undefined, moldOf: undefined, supportRibFor: undefined, gridfinityLabelOf: undefined, gridfinityLabelShelf: undefined,
   gridfinityKeyOf: undefined, gridfinityClipOf: undefined, vasePartOf: undefined, surfaceFillOf: undefined,
 } satisfies Partial<WorkplaneShape>;
 
@@ -16923,9 +16923,51 @@ export function LayerlingEditor({
     return run;
   }, [commitShapes, rebuildGroupFromParts]);
 
+  /**
+   * A bin's swappable labels made again after a change to the bin (Discussion #2509), where they lie, as part of the
+   * change's step: as a group keeping its parts is (rebuildKeepingParts), once the step is written. A locked label is left
+   * as it is, and the notice says so; the MCP's update waits for it and gets the notice back.
+   */
+  const gridfinityLabelRunsRef = useRef(new Map<string, Promise<string | null>>());
+  const followGridfinityLabels = useCallback((changed: ReadonlyArray<{ was: WorkplaneShape; bin: WorkplaneShape }>): Promise<string | null> => {
+    const sourceProjectId = projectInfoRef.current.projectId;
+    const sourceFingerprint = projectShapesFingerprint(shapesRef.current);
+    // A second change while the labels are being made starts a run of its own: the first one finds the design changed.
+    const key = `${changed.map(({ bin }) => bin.id).join("|")}#${sourceFingerprint}`;
+    const running = gridfinityLabelRunsRef.current.get(key);
+    if (running) return running;
+    const run = (async () => {
+      // A drag writes its step just after it ends: the labels finish that step, not the one before it.
+      await new Promise((resolve) => window.setTimeout(resolve, 0));
+      try {
+        const built = await Promise.all(changed.map(({ bin }) => gridfinitySwapLabelPlates(bin)));
+        if (projectInfoRef.current.projectId !== sourceProjectId || projectShapesFingerprint(shapesRef.current) !== sourceFingerprint || historyViewStateRef.current || openGroupsRef.current.length) return null;
+        let next = shapesRef.current;
+        let locked: WorkplaneShape | undefined;
+        changed.forEach(({ was, bin }, k) => {
+          const followed = gridfinitySceneWithLabelsFollowed(next, was, bin, built[k], t("gridfinity.swapLabel"), () => createLocalId("swap-label"));
+          next = followed.shapes;
+          if (followed.locked) locked ??= bin;
+        });
+        const message = locked ? t("status.gridfinityLabelsLocked", { name: displayShapeName(locked) }) : undefined;
+        if (next === shapesRef.current) {
+          if (message) setNotice(message);
+        } else commitShapes(next, selectedIdsRef.current, message, undefined, true);
+        return message ?? null;
+      } catch (error) {
+        const message = error instanceof Error ? localizedError(error.message) : t("status.sketchCannotExtrude");
+        setNotice(message, true);
+        return message;
+      }
+    })().finally(() => gridfinityLabelRunsRef.current.delete(key));
+    gridfinityLabelRunsRef.current.set(key, run);
+    return run;
+  }, [commitShapes]);
+
   // The design as the last finished step left it, by id: a group in it at another size has just been resized, one
   // that comes in new (a copy, an ungrouped part, another design) is left as it is. So is everything Undo brings back:
   // only a step at the end of the history is finished, as a rebuild in the middle would cut off the steps to redo.
+  // A bin changed in it has its swappable labels made again.
   const keptPartsSeenRef = useRef<{ projectId: string | null | undefined; shapes: Map<string, WorkplaneShape> }>({ projectId: undefined, shapes: new Map() });
   useEffect(() => {
     if (historyViewState || projectInteractionActive || projectInteractionActiveRef.current) return;
@@ -16939,7 +16981,9 @@ export function LayerlingEditor({
     if (stretched.length) setNotice(t("status.groupStretchedInstead", { name: displayShapeName(stretched[0]) }));
     const pending = groupsToKeepParts(before, shapes);
     if (pending.length) void rebuildKeepingParts(pending);
-  }, [historyViewState, projectInteractionActive, rebuildKeepingParts, shapes]);
+    const labelled = openGroupsRef.current.length ? [] : gridfinityLabelsToFollow(before, shapes);
+    if (labelled.length) void followGridfinityLabels(labelled);
+  }, [followGridfinityLabels, historyViewState, projectInteractionActive, rebuildKeepingParts, shapes]);
 
   // Undo past an opening brings that group back, and deleting every part leaves
   // nothing to close: in both cases that level is over, with every level inside it.
@@ -17605,7 +17649,9 @@ export function LayerlingEditor({
    * A bin's swappable labels (Discussion #2509), one for each slot, laid out in front of it on its level; the labels laid
    * out for it before give way. The same code the MCP's gridfinityLabels uses.
    */
-  const makeGridfinityLabels = useCallback((binId: string, amend = false) => {
+  const makeGridfinityLabels = useCallback(async (binId: string, amend = false) => {
+    // Labels still following a change of the bin are made first, so laying them out does not find the design changed.
+    await Promise.all(gridfinityLabelRunsRef.current.values());
     const fail = (message: string) => {
       setNotice(message, true);
       return { ok: false as const, message };
@@ -17616,9 +17662,18 @@ export function LayerlingEditor({
     if (historyViewStateRef.current) return fail(t("status.historyViewBlocksEdits"));
     // The labels laid out before give way: a locked one is not taken away unasked (Antigravity round 32).
     if (shapesRef.current.some((shape) => shape.gridfinityLabelOf === bin.id && bodyLocked(shape))) return fail(t("status.objectLocked"));
-    const labels = gridfinitySwapLabelShapes(bin, boundsForShapes([bin]), t("gridfinity.swapLabel"), () => createLocalId("swap-label"));
-    commitShapes(gridfinitySceneWithLabels(shapesRef.current, bin.id, labels), labels.map((label) => label.id), t("status.gridfinityLabelsMade", { count: labels.length }), undefined, amend);
-    return { ok: true as const, labels };
+    const sourceFingerprint = projectShapesFingerprint(shapesRef.current);
+    const sourceProjectId = projectInfoRef.current.projectId;
+    try {
+      const plates = await gridfinitySwapLabelPlates(bin);
+      if (projectInfoRef.current.projectId !== sourceProjectId || projectShapesFingerprint(shapesRef.current) !== sourceFingerprint) return fail(t("status.gridfinityLabelsChanged"));
+      if (historyViewStateRef.current) return fail(t("status.historyViewBlocksEdits"));
+      const labels = gridfinitySwapLabelShapes(bin, boundsForShapes([bin]), plates, t("gridfinity.swapLabel"), () => createLocalId("swap-label"));
+      commitShapes(gridfinitySceneWithLabels(shapesRef.current, bin.id, labels), labels.map((label) => label.id), t("status.gridfinityLabelsMade", { count: labels.length }), undefined, amend);
+      return { ok: true as const, labels };
+    } catch (error) {
+      return fail(error instanceof Error ? localizedError(error.message) : t("status.sketchCannotExtrude"));
+    }
   }, [commitShapes]);
 
   /**
@@ -19207,7 +19262,7 @@ export function LayerlingEditor({
           // Laid into the step that made the bin: one command, one undo step (Antigravity round 32).
           const keys = params.gridfinityKeys === true ? await makeSwallowtailKeys(committedShape.id, true) : null;
           const clips = params.gridfinityClips === true ? await makeGridfinityClips(committedShape.id, undefined, true) : null;
-          const labels = params.gridfinityLabels === true ? makeGridfinityLabels(committedShape.id, true) : null;
+          const labels = params.gridfinityLabels === true ? await makeGridfinityLabels(committedShape.id, true) : null;
           const parts = [...(keys?.ok ? keys.keys : []), ...(clips?.ok ? clips.clips : []), ...(labels?.ok ? labels.labels : [])];
           const notPossible = [keys, clips, labels].flatMap((made) => (made && !made.ok ? [made.message] : []));
           return { object: mcpShapeSummary(committedShape), parts: parts.map(mcpShapeSummary), ...(notPossible.length ? { notPossible } : {}) };
@@ -19751,7 +19806,10 @@ export function LayerlingEditor({
         if (params.gridfinityKeys === true && gridfinitySwallowtailKeyCount({ ...updated, depth: shapeDepth(updated) }) === 0) throw new Error(MCP_GRIDFINITY_KEYS_NEEDS);
         if (params.gridfinityClips === true && !(updated.kind === "gridfinity" && gridfinityPlan({ ...updated, depth: shapeDepth(updated) }).clipNotches)) throw new Error(MCP_GRIDFINITY_CLIPS_NEEDS);
         if (params.gridfinityLabels === true && !(updated.kind === "gridfinity" && gridfinitySwapLabels({ ...updated, depth: shapeDepth(updated) }).length)) throw new Error(MCP_GRIDFINITY_LABELS_NEEDS);
+        const labelled = gridfinityLabelsToFollow(new Map(currentShapes().map((shape) => [shape.id, shape])), nextShapes);
         commitShapes(nextShapes, target.id, t("status.shapeUpdatedMcp", { name: displayShapeName(updated) }));
+        // A bin's swappable labels follow its change (Discussion #2509), before any are laid out anew; the answer waits for them.
+        const followed = labelled.length ? await followGridfinityLabels(labelled) : null;
         // A group that keeps its holes and small parts is built again at its new size (#526); the answer waits for it.
         const keepingParts = groupsToKeepParts(new Map([[target.id, target]]), [updated]);
         if (keepingParts.length) {
@@ -19810,12 +19868,12 @@ export function LayerlingEditor({
           // Keys first, then clips, then labels: each laid out on its own, and what could not be made said with its reason.
           const keys = params.gridfinityKeys === true ? await makeSwallowtailKeys(updated.id) : null;
           const clips = params.gridfinityClips === true ? await makeGridfinityClips(updated.id) : null;
-          const labels = params.gridfinityLabels === true ? makeGridfinityLabels(updated.id) : null;
+          const labels = params.gridfinityLabels === true ? await makeGridfinityLabels(updated.id) : null;
           const parts = [...(keys?.ok ? keys.keys : []), ...(clips?.ok ? clips.clips : []), ...(labels?.ok ? labels.labels : [])];
-          const notPossible = [keys, clips, labels].flatMap((made) => (made && !made.ok ? [made.message] : []));
+          const notPossible = [...(followed ? [followed] : []), ...[keys, clips, labels].flatMap((made) => (made && !made.ok ? [made.message] : []))];
           return { object: mcpShapeSummary(updated), parts: parts.map(mcpShapeSummary), ...(notPossible.length ? { notPossible } : {}) };
         }
-        return { object: mcpShapeSummary(updated) };
+        return { object: mcpShapeSummary(updated), ...(followed ? { notPossible: [followed] } : {}) };
       }
 
       if (command.action === "open_group") {
@@ -23724,6 +23782,7 @@ export function LayerlingEditor({
     addShapesToGroup,
     takePartOutOfGroup,
     rebuildKeepingParts,
+    followGridfinityLabels,
     finishOpenGroup,
     initialSnap,
     openGroupForEditing,
@@ -27081,7 +27140,7 @@ export function LayerlingEditor({
           onGridfinitySplit={selectedShapes.length === 1 && selectedShape?.kind === "gridfinity" && !historyViewState ? (staggered, strips, ownPlates) => void splitGridfinityPlate(selectedShape.id, staggered, strips, ownPlates) : undefined}
           gridfinityFreePlates={gridfinityFreePlates}
           onGridfinityClips={selectedShapes.length === 1 && selectedShape?.kind === "gridfinity" && selectedShape.gridfinityClipNotches === true && !historyViewState ? (count: number) => void makeGridfinityClips(selectedShape.id, count) : undefined}
-          onGridfinityLabels={selectedShapes.length === 1 && selectedShape?.kind === "gridfinity" && selectedShape.gridfinityLabelSwap === true && !historyViewState ? () => makeGridfinityLabels(selectedShape.id) : undefined}
+          onGridfinityLabels={selectedShapes.length === 1 && selectedShape?.kind === "gridfinity" && selectedShape.gridfinityLabelSwap === true && !historyViewState ? () => void makeGridfinityLabels(selectedShape.id) : undefined}
           onLayerText={selectedShapes.length === 1 && offersTextLayers(selectedShape) ? layerSelectedText : undefined}
           onTextTags={selectedShapes.length === 1 && offersTextLayers(selectedShape) ? makeTextTags : undefined}
           onTextBlock={selectedShapes.length === 1 && offersTextBlock(selectedShape) && !historyViewState ? makeTextBlock : undefined}
