@@ -61,13 +61,23 @@ describe("filament numbers of a 3MF (#2636)", () => {
     const colors = [BLACK, WHITE, PINK];
     const pinkFirst = withFilamentNumber(colors, undefined, PINK, 1);
     expect(filamentSlots(colors, pinkFirst)).toEqual([PINK, WHITE, BLACK]);
-    // Back again, and a number above the colours: black stays where it was set.
+    // A number above the colours: every colour keeps the number it showed.
     const pinkFive = withFilamentNumber(colors, pinkFirst, PINK, 5);
-    expect(filamentSlots(colors, pinkFive)).toEqual([WHITE, null, BLACK, null, PINK]);
+    expect(filamentSlots(colors, pinkFive)).toEqual([null, WHITE, BLACK, null, PINK]);
     // 0 takes a colour's own number away; "Number in order" all of them.
-    expect(filamentSlots(colors, withFilamentNumber(colors, pinkFive, PINK, 0))).toEqual([WHITE, PINK, BLACK]);
+    expect(filamentSlots(colors, withFilamentNumber(colors, pinkFive, PINK, 0))).toEqual([PINK, WHITE, BLACK]);
     expect(withoutFilamentNumbers(colors, pinkFive)).toBeUndefined();
     expect(withoutFilamentNumbers([PINK], { [PINK]: 5, "#33983D": 4 })).toEqual({ "#33983D": 4 });
+  });
+
+  it("keep the numbers the export window showed in a file of only some of the colours, one plate of several", () => {
+    const all = [BLACK, WHITE, PINK, "#33983D"];
+    const numbers = withFilamentNumber(all, undefined, PINK, 5);
+    expect(filamentSlots(all, numbers)).toEqual([BLACK, WHITE, null, "#33983D", PINK]);
+    expect(filamentSlots([BLACK, PINK], numbers)).toEqual([BLACK, null, null, null, PINK]);
+    // A colour of another plate keeps its number where the list does not take it.
+    expect(withFilamentNumber([BLACK, PINK], { "#33983D": 4, [PINK]: 5 }, BLACK, 2)).toEqual({ [BLACK]: 2, [PINK]: 5, "#33983D": 4 });
+    expect(withFilamentNumber([BLACK, PINK], { "#33983D": 2 }, PINK, 2)).toEqual({ [PINK]: 2, [BLACK]: 1 });
   });
 
   it("give an unused filament a colour none of the file's colours is", () => {

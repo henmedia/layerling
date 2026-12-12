@@ -67,31 +67,32 @@ export function filamentNumberOf(colors: readonly string[], numbers: FilamentNum
 }
 
 /**
- * The numbers after colour gets number: the colour that had it takes colour's old number, so no two share one; the
- * other colours keep what they show now. Number 0 takes colour's own number away. Kept only for colours of the list.
+ * The numbers after colour gets number: the colour that had it takes colour's old number, so no two share one, and
+ * every other colour of the list keeps the number it shows now, as its own. So a file of only some of the colours, one
+ * plate of several, writes each with the number the export window showed, the others as unused filaments, instead of
+ * moving its colours up. Number 0 takes colour's own number away. Colours not in the list keep theirs where it is free.
  */
 export function withFilamentNumber(colors: readonly string[], numbers: FilamentNumbers | undefined, color: string, number: number): Record<string, number> | undefined {
   const shown = filamentNumberOf(colors, numbers);
   const key = colorKey(color);
   if (!key) return normalizeFilamentNumbers(numbers);
   const next: Record<string, number> = {};
-  // Numbers of colours not in this export stay as the design had them, unless one is the number given now.
-  for (const [other, value] of Object.entries(numbers ?? {})) {
-    if (!colors.some((listed) => colorKey(listed) === other) && value !== number) next[other] = value;
-  }
-  // The colour that shows the number now moves to colour's old one; colours with a number of their own keep it.
-  const holder = number >= 1 ? colors.find((listed) => shown.get(listed) === number && colorKey(listed) !== key) : undefined;
+  const wanted = number >= 1 ? Math.min(Math.round(number), MAX_FILAMENT_NUMBER) : 0;
+  if (wanted) next[key] = wanted;
+  // The colour that shows the number now moves to colour's old one.
+  const holder = wanted ? colors.find((listed) => shown.get(listed) === wanted && colorKey(listed) !== key) : undefined;
   const own = shown.get(colors.find((listed) => colorKey(listed) === key) ?? "");
   for (const listed of colors) {
     const listedKey = colorKey(listed);
     if (!listedKey || listedKey === key) continue;
-    if (listed === holder) {
-      if (own) next[listedKey] = own;
-    } else if (numbers?.[listedKey] !== undefined) {
-      next[listedKey] = numbers[listedKey];
-    }
+    const value = listed === holder ? own : shown.get(listed);
+    if (value) next[listedKey] = value;
   }
-  if (number >= 1) next[key] = Math.min(Math.round(number), MAX_FILAMENT_NUMBER);
+  // Numbers of colours not in this export stay as the design had them, where no colour of the list has taken them.
+  const taken = new Set(Object.values(next));
+  for (const [other, value] of Object.entries(numbers ?? {})) {
+    if (!(other in next) && !colors.some((listed) => colorKey(listed) === other) && !taken.has(value)) next[other] = value;
+  }
   return normalizeFilamentNumbers(next);
 }
 
