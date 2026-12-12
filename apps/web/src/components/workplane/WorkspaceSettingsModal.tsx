@@ -237,6 +237,8 @@ const GEAR_TYPE_OPTIONS: Array<{ value: GearType; label: MessageKey }> = [
   { value: "bevel", label: "gear.bevel" },
   { value: "internal", label: "gear.internal" },
   { value: "rack", label: "gear.rack" },
+  { value: "worm", label: "gear.worm" },
+  { value: "wormWheel", label: "gear.wormWheel" },
 ];
 const GEAR_PROFILE_OPTIONS: Array<{ value: GearProfile; label: MessageKey }> = [
   { value: "involute", label: "gear.profileInvolute" },
@@ -283,10 +285,11 @@ const BENT_TUBE_OUTER_PROFILE_OPTIONS: Array<{ value: BentTubeProfile; label: Me
 
 type ShapeSpecialNumberKey = "steps" | "sides" | "bevel" | "segments" | "topRadius" | "baseRadius" | "teeth" | "toothSize" | "toothWidth" | "centerHoleSize" | "helixAngle" | "helixQuality" | "gearPressureAngle" | "gearBacklash" | "gearRim" | "threadDiameter" | "threadPitch" | "threadClearance" | "threadBoltClearance" | "threadAxialClearance" | "threadQuality" | "threadChamfer" | "threadHeadChamfer" | "springTurns" | "springWire" | "springInner" | "springQuality" | "topWidth" | "topDepth" | "starPoints" | "starInnerSize" | "starOuterFillet" | "starInnerFillet" | "starQuality" | "heartTipFillet" | "heartQuality" | "crescentThickness" | "crescentTipFillet" | "crescentQuality" | "honeycombCellSize" | "honeycombWallThickness" | "honeycombFrameWidth" | "dovetailNeckWidth" | "dovetailClearance" | "skadisClearance" | "skadisFillet" | "skadisRound" | "skadisArm" | "skadisArmThickness" | "skadisTip" | "skadisOpening" | "skadisForkGap" | "skadisLabelHeight" | "skadisLabelThickness" | "skadisNotchWidth" | "skadisNotchDepth" | "hingeKnuckles" | "hingePinDiameter" | "hingeLeafThickness" | "hingeClearance" | "screwHoleShaft" | "screwHoleHeadDepth" | "screwHoleAngle" | "cornerFillet" | "topBottomFillet" | "roundedBoxQuality" | "bentTubeSize" | "bentTubeProfileWidth" | "bentTubeWall" | "bentTubeQuality" | "knurlCount" | "knurlDepth" | "knurlAngle" | "knurlChamfer"
   | "loftBottomWidth" | "loftBottomDepth" | "loftTopWidth" | "loftTopDepth" | "loftWall"
-  | "pulleyDiameter" | "pulleyGrooveAngle" | "pulleyGrooveDepth" | "pulleyGrooveWidth" | "pulleyRopeDiameter" | "pulleyBeltWidth" | "pulleyFlange" | "pulleyFlangeRise" | "pulleyHubHeight" | "pulleyHubDiameter";
+  | "pulleyDiameter" | "pulleyGrooveAngle" | "pulleyGrooveDepth" | "pulleyGrooveWidth" | "pulleyRopeDiameter" | "pulleyBeltWidth" | "pulleyFlange" | "pulleyFlangeRise" | "pulleyHubHeight" | "pulleyHubDiameter"
+  | "wormStarts" | "wormDiameterFactor";
 type ShapeSpecialField =
   | { type: "number"; key: ShapeSpecialNumberKey; label: string; defaultValue: number; min: number; max: number; step?: number; unit?: string }
-  | { type: "select"; key: "font" | "gearType" | "gearProfile" | "pulleyGroove" | "threadRole" | "threadHead" | "threadHand" | "threadProfile" | "springHand" | "springForm" | "springPattern" | "springEnds" | "bentTubeProfile" | "bentTubeInnerProfile" | "knurlPattern" | "gridfinityType" | "loftBottomOutline" | "loftTopOutline"; label: string; defaultValue: string; options: Array<{ value: string; label: string }> }
+  | { type: "select"; key: "font" | "gearType" | "gearProfile" | "wormHand" | "pulleyGroove" | "threadRole" | "threadHead" | "threadHand" | "threadProfile" | "springHand" | "springForm" | "springPattern" | "springEnds" | "bentTubeProfile" | "bentTubeInnerProfile" | "knurlPattern" | "gridfinityType" | "loftBottomOutline" | "loftTopOutline"; label: string; defaultValue: string; options: Array<{ value: string; label: string }> }
   | { type: "text"; key: "text"; label: string; defaultValue: string; maxLength: number };
 
 function clamp(value: number, min: number, max: number) {
@@ -446,6 +449,13 @@ function specialFieldsForShape(
     ];
     if (gearType === "internal") {
       fields.push({ type: "number", key: "gearRim", label: t("prop.gearRim"), defaultValue: defaults.gearRim ?? 3, min: 0.5, max: 60, unit: "mm" });
+    }
+    if (gearType === "worm" || gearType === "wormWheel") {
+      fields.push(
+        { type: "number", key: "wormStarts", label: t("prop.wormStarts"), defaultValue: defaults.wormStarts ?? 1, min: 1, max: 4, step: 1 },
+        { type: "number", key: "wormDiameterFactor", label: t("prop.wormDiameterFactor"), defaultValue: defaults.wormDiameterFactor ?? 11, min: 6, max: 24, step: 0.5 },
+        { type: "select", key: "wormHand", label: t("prop.wormHand"), defaultValue: defaults.wormHand ?? "right", options: [{ value: "right", label: t("thread.right") }, { value: "left", label: t("thread.left") }] },
+      );
     }
     if (gearTypeHasHelix(gearType)) {
       fields.push(

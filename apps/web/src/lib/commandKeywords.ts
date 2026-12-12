@@ -182,6 +182,7 @@ const OWN_SHAPE_KEYWORDS: Readonly<Record<string, readonly string[]>> = {
   qrCode: ["qr", "qr code", "code", "barcode", "link", "url", "address", "website", "strichcode", "adresse", "webseite"],
   pulley: ["pulley", "gt2", "2gt", "timing belt", "belt", "v pulley", "v-pulley", "v belt", "v-belt", "rope pulley", "sheave", "bearing", "riemenscheibe", "zahnriemen", "zahnriemenscheibe", "keilriemenscheibe", "keilriemen", "seilrolle", "kugellager", "riemen"],
   ropePulley: ["rope pulley", "pulley", "v pulley", "v-pulley", "sheave", "rope", "cord", "cable", "v belt", "v-belt", "bearing", "seilrolle", "seilscheibe", "seil", "keilriemenscheibe", "riemenscheibe", "kugellager", "flaschenzug", "poulie", "polea", "puleggia", "katrol", "koło pasowe", "kladka", "блок", "滑轮"],
+  wormGearSet: ["worm", "worm gear", "worm wheel", "worm gear set", "schnecke", "schneckenrad", "schneckengetriebe", "vis sans fin", "tornillo sin fin", "vite senza fine", "wormwiel", "ślimak", "šnek", "червяк", "蜗杆", "蜗轮"],
   pictureFrame: ["picture frame", "photo frame", "frame", "rabbet", "mat", "passe-partout", "moulding", "molding", "bilderrahmen", "fotorahmen", "rahmen", "falz", "passepartout", "leiste", "cadre", "marco", "fotolijst", "lijst", "cornice", "ramka", "рамка"],
   patties: [
     "patties", "pattern", "pattern plate", "stencil", "stamp", "texture mat", "trivet", "screen", "grille", "vent", "voronoi", "cells", "dots", "flowers", "petals", "scales", "waves", "warp grid", "pottery", "ceramics", "clay", "glaze", "mug", "cone",
@@ -189,7 +190,7 @@ const OWN_SHAPE_KEYWORDS: Readonly<Record<string, readonly string[]>> = {
     "motif", "pochoir", "tampon", "patroon", "sjabloon", "stempel", "patrón", "plantilla", "sello", "motivo", "stencil", "timbro", "wzór", "szablon",
   ],
   hirth: ["hirth", "face teeth", "stirnverzahnung", "planverzahnung", "indexing", "rastung", "raster"],
-  gear: ["cog", "zahnrad", "zahnraeder", "zahnräder", "herringbone", "pfeilrad", "pfeilzahnrad", "helical", "schrägrad"],
+  gear: ["cog", "zahnrad", "zahnraeder", "zahnräder", "herringbone", "pfeilrad", "pfeilzahnrad", "helical", "schrägrad", "worm", "worm gear", "worm wheel", "schnecke", "schneckenrad", "schneckengetriebe"],
   thread: ["screw", "bolt", "nut", "gewinde", "schraube", "mutter"],
   hinge: ["scharnier", "gelenk"],
   spring: ["coil", "feder", "spirale"],

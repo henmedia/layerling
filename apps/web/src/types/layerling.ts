@@ -267,6 +267,14 @@ export type ShapeCustomization = {
   gearBacklash?: number;
   /** Ring gear (#201): the rim outside its teeth, in mm (3 by default). */
   gearRim?: number;
+  /** Worm and worm wheel (Discussion #2603): number of starts (1-4, 1 by default). */
+  wormStarts?: number;
+  /** Worm and worm wheel (Discussion #2603): diameter factor q = d1 / m (11 by default, ~5.2 deg lead angle for 1 start). */
+  wormDiameterFactor?: number;
+  /** Worm and worm wheel (Discussion #2603): thread direction ("right" by default). */
+  wormHand?: ThreadHand;
+  /** Worm wheel (Discussion #2603): whether the outer rim is throated with a torus around the worm axis (true by default). */
+  wormThroated?: boolean;
   threadRole?: ThreadRole;
   threadHead?: ThreadHead;
   threadHand?: ThreadHand;
@@ -1103,8 +1111,8 @@ export type SweepAnchor = "left" | "center" | "right";
 
 export type SketchOperation = "extrude" | "revolve" | "sweep";
 
-/** Spur, helical, herringbone and bevel gears; a ring gear with its teeth pointing in and a rack (#201, #265). */
-export type GearType = "spur" | "helical" | "herringbone" | "bevel" | "internal" | "rack";
+/** Spur, helical, herringbone and bevel gears; a ring gear, rack, worm and worm wheel (#201, #265, #2603). */
+export type GearType = "spur" | "helical" | "herringbone" | "bevel" | "internal" | "rack" | "worm" | "wormWheel";
 export type GearProfile = "involute" | "round" | "simple";
 
 /** A Gridfinity bin, the baseplate bins stand in, or a tray of any size with a flat bottom (#837). */
@@ -1576,6 +1584,14 @@ export type WorkplaneShape = {
   gearBacklash?: number;
   /** Ring gear (#201): the rim outside its teeth, in mm (3 by default). */
   gearRim?: number;
+  /** Worm and worm wheel (Discussion #2603): number of starts (1-4, 1 by default). */
+  wormStarts?: number;
+  /** Worm and worm wheel (Discussion #2603): diameter factor q = d1 / m (11 by default, ~5.2 deg lead angle for 1 start). */
+  wormDiameterFactor?: number;
+  /** Worm and worm wheel (Discussion #2603): thread direction ("right" by default). */
+  wormHand?: ThreadHand;
+  /** Worm wheel (Discussion #2603): whether the outer rim is throated with a torus around the worm axis (true by default). */
+  wormThroated?: boolean;
   threadRole?: ThreadRole;
   threadHead?: ThreadHead;
   threadHand?: ThreadHand;

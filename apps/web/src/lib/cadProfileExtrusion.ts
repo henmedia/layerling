@@ -50,7 +50,7 @@ import { gridfinityLabelGlyphs } from "@/lib/gridfinityLabelText";
 import { knurlCorners, knurlSettings, roundKnurlWave } from "@/lib/knurlGeometry";
 import { pulleyArcPoint, pulleyMeasures, pulleyRevolutionProfile, pulleyToothArcs } from "@/lib/pulleyGeometry";
 import { shaftBoreLoop, type ShaftBore } from "@/lib/shaftBore";
-import { BEVEL_GEAR_TOP_SCALE, bevelGearIsSpiral, extendedRackMeasures, gearHelixTwist, gearOutlineCorners, gearTypeHasHelix, internalGearMeasures, internalGearOutline, involuteFlankPoint, involuteGearMeasures, involuteOutlineStretch, involuteToothCentre, gearShaftBore, normalizeGearProfile, normalizeGearTeeth, normalizeGearType, rackExtraTeeth, rackHelixTravel, rackMeasures, rackOutlinePoints, rackToothArcs, ringGearHelixTwist, ringRackIsHelical, roundGearMeasures, roundInternalMeasures, roundToothArcs, type GearOutlineOptions, type InternalGearOptions, type InvoluteGearMeasures, type RackOptions, type RoundWave } from "@/lib/gearGeometry";
+import { BEVEL_GEAR_TOP_SCALE, bevelGearIsSpiral, extendedRackMeasures, gearHelixTwist, gearOutlineCorners, gearTypeHasHelix, internalGearMeasures, internalGearOutline, involuteFlankPoint, involuteGearMeasures, involuteOutlineStretch, involuteToothCentre, gearShaftBore, normalizeGearProfile, normalizeGearTeeth, normalizeGearType, rackExtraTeeth, rackHelixTravel, rackMeasures, rackOutlinePoints, rackToothArcs, ringGearHelixTwist, ringRackIsHelical, roundGearMeasures, roundInternalMeasures, roundToothArcs, wormMeasures, wormWheelHelixTwist, wormWheelMeasures, wormWheelOutlineCorners, type GearOutlineOptions, type InternalGearOptions, type InvoluteGearMeasures, type RackOptions, type RoundWave } from "@/lib/gearGeometry";
 
 /*
  * The outlines below follow the display geometry of each shape
@@ -1848,8 +1848,36 @@ export function cadModifierProfileForShape(shape: WorkplaneShape, options: { des
  * `threadSolid.ts` builds the body from them.
  */
 export function cadModifierThreadForShape(shape: WorkplaneShape): CadModifierThreadPart | null {
-  if (shape.kind !== "thread") return null;
   if (shape.importedMesh || shape.groupedShapes?.length || shape.cadBrep || shape.imagePlate || shapeHasShapeDeform(shape)) return null;
+  if (shape.kind === "gear" && normalizeGearType(shape.gearType) === "worm") {
+    const width = shapeWidth(shape);
+    const depth = shapeDepth(shape);
+    if (![width, depth, shape.height].every((value) => Number.isFinite(value) && value > 0)) return null;
+    if (Math.abs(width - depth) > 1e-6) return null;
+    const measures = wormMeasures(width, depth, shape.height, shape);
+    if (!(measures.majorRadius > measures.minorRadius && measures.minorRadius > 0 && measures.pitch > 0)) return null;
+    const bore = gearShaftBore(shape, width, depth, shape);
+    const boreRadius = bore?.radius ?? 0;
+    if (boreRadius > 0 && !(boreRadius < measures.minorRadius * 0.999)) return null;
+    return {
+      role: "rod",
+      profile: measures.profile,
+      major: measures.majorRadius,
+      minor: measures.minorRadius,
+      pitch: measures.pitch,
+      starts: measures.starts,
+      hand: measures.hand === "left" ? 1 : -1,
+      height: shape.height,
+      shaftBottom: 0,
+      chamfer: measures.chamfer,
+      chamferLow: measures.chamfer,
+      chamferBottom: true,
+      ...(boreRadius > 0 ? { boreRadius } : {}),
+      ...(bore?.flat ? { boreFlat: bore.flat } : {}),
+      transform: profileTransformForShape(shape),
+    };
+  }
+  if (shape.kind !== "thread") return null;
   const width = shapeWidth(shape);
   const depth = shapeDepth(shape);
   if (![width, depth, shape.height].every((value) => Number.isFinite(value) && value > 0)) return null;
@@ -2125,6 +2153,33 @@ export function cadModifierHelicalGearForShape(shape: WorkplaneShape, options: {
   if (shape.kind !== "gear") return null;
   if (shape.importedMesh || shape.groupedShapes?.length || shape.cadBrep || shape.imagePlate || shapeHasShapeDeform(shape)) return null;
   if (ringRackIsHelical(shape)) return slantedRingRackPart(shape, options);
+  if (normalizeGearType(shape.gearType) === "wormWheel") {
+    const width = shapeWidth(shape);
+    const depth = shapeDepth(shape);
+    if (![width, depth, shape.height].every((value) => Number.isFinite(value) && value > 0)) return null;
+    if (Math.abs(width - depth) > 1e-6) return null;
+    const measures = wormWheelMeasures(width, depth, shape);
+    const corners = wormWheelOutlineCorners(measures).map((corner) => ({ angle: corner.angle, radius: corner.radiusX }));
+    if (!options.anySize && corners.length > HELICAL_GEAR_CORNER_LIMIT) return null;
+    const twist = wormWheelHelixTwist(measures.module, measures.teeth, shape.height, measures.starts, measures.diameterFactor, measures.hand);
+    const stretch = { x: width / measures.nominalDiameter, z: depth / measures.nominalDiameter };
+    const bore = gearShaftBore(shape, width, depth, shape);
+    const boreRadius = bore?.radius ?? 0;
+    if (boreRadius > 0) {
+      const ring = corners.map(({ angle, radius }) => ({ x: Math.cos(angle) * radius, z: Math.sin(angle) * radius }));
+      if (!(boreRadius < outlineClearance(ring) * Math.min(stretch.x, stretch.z) * 0.999)) return null;
+    }
+    return {
+      corners,
+      twist,
+      height: shape.height,
+      stretch,
+      boreRadius,
+      ...(bore?.flat ? { boreFlat: bore.flat } : {}),
+      ...(measures.throat ? { throat: measures.throat } : {}),
+      transform: profileTransformForShape(shape),
+    };
+  }
   if (!gearTypeHasHelix(shape.gearType)) return null;
   const width = shapeWidth(shape);
   const depth = shapeDepth(shape);

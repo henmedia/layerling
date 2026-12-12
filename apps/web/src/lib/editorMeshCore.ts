@@ -812,6 +812,10 @@ function geometryMeshForShape(shape: WorkplaneShape): MeshData | null {
         gearProfile: shape.gearProfile,
         gearPressureAngle: shape.gearPressureAngle,
         gearBacklash: shape.gearBacklash,
+        wormStarts: shape.wormStarts,
+        wormDiameterFactor: shape.wormDiameterFactor,
+        wormHand: shape.wormHand,
+        wormThroated: shape.wormThroated,
       });
       break;
     case "hirth":

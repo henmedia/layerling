@@ -276,6 +276,10 @@ export type CadModifierThreadPart = {
   starts?: number;
   /** 1: the thread climbs as the angle from +x towards +z grows, a left-hand thread about +y; -1 the other way, a right-hand one. */
   hand: 1 | -1;
+  /** Worm gear (Discussion #2603): straight bore through the worm along +y, 0 or absent for none. */
+  boreRadius?: number;
+  /** Worm gear (Discussion #2603): motor-shaft flats on the worm bore; absent for a round bore. */
+  boreFlat?: CadModifierBoreFlat;
   height: number;
   /** Where the thread starts: 0, or the top of a screw head. */
   shaftBottom: number;
@@ -370,6 +374,11 @@ export type CadModifierHelicalGearPart = {
    * `corners` and `twist` are not used.
    */
   rack?: { outline: Array<{ x: number; z: number }>; length: number; backZ: number; tipZ: number; travel: number };
+  /**
+   * A throated worm wheel (Discussion #2603): a torus centred on the y axis at half the height, with this major
+   * radius (centre distance a) and minor radius (r1 - ha), cut out of the helical gear so the wheel wraps around the worm.
+   */
+  throat?: { majorRadius: number; minorRadius: number };
   transform?: number[];
   expected?: { bounds: number[]; volume: number };
 };

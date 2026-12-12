@@ -24,6 +24,25 @@
       "de": "Formen und Werkzeuge"
     },
     "title": {
+      "en": "Worm gear drive: worm, throated worm wheel and ready-to-mesh set",
+      "da": "Snekkegear: snekke, udhulet snekkehjul og færdigt sæt i indgreb",
+      "de": "Schneckengetriebe: Schnecke, gekehltes Schneckenrad und fertiges Paar"
+    },
+    "body": {
+      "en": "The gear generator now includes Worm and Worm wheel, sharing module, pressure angle, backlash and shaft bore. Set 1 to 4 starts, the diameter factor q (default 11 for a ~5° single-start lead angle) and right or left direction; the worm wheel automatically tilts its teeth to the worm's lead angle and can be throated with a concave torus so it wraps around the worm.\n\nUnder Mechanics in the shape library, Worm gear set inserts a matching worm and throated worm wheel already in mesh at the exact centre distance a = m · (q + z₂) / 2, and selecting both shows the centre distance or warns on mismatches. Both parts are exact CAD bodies for fillets, chamfers and STEP export.",
+      "da": "Tandhjulsgeneratoren har nu Snekke og Snekkehjul med fælles modul, indgrebsvinkel, slør og akselhul. Vælg 1 til 4 indgange, diameterfaktor q (standard 11 for ca. 5° ved én indgang) og højre eller venstre retning; snekkehjulet tilpasser automatisk tandvinklen og kan udhules med en konkav torus, så det omslutter snekken.\n\nUnder Mekanik i formbiblioteket indsætter Snekkegear et matchende sæt allerede i indgreb med den nøjagtige centerafstand a = m · (q + z₂) / 2, og når begge er valgt vises afstanden eller advarsler ved afvigelser. Begge dele er eksakte CAD-legemer til kantværktøj og STEP-eksport.",
+      "de": "Das Zahnrad bietet jetzt auch Schnecke und Schneckenrad mit gemeinsamem Modul, Eingriffswinkel, Spiel und Wellenbohrung. Du stellst 1 bis 4 Gänge, die Formzahl q (Standard 11 für rund 5° Steigungswinkel bei einem Gang) und Rechts- oder Linksrichtung ein; das Schneckenrad übernimmt automatisch den Steigungswinkel und kehlt den Radkörper wahlweise mit einem Torus um die Schneckenachse aus.\n\nUnter Mechanik in der Formenbibliothek fügt Schneckengetriebe ein passendes Paar direkt im Eingriff im genauen Achsabstand a = m · (q + z₂) / 2 ein, und beim Auswählen beider Teile zeigt das Eigenschaftenfeld den Abstand oder warnt bei Abweichungen. Beide Teile sind exakte CAD-Körper für Kantenwerkzeug und STEP-Ausfuhr."
+    },
+    "guide": {
+      "section": "gears"
+    }
+  },
+  {
+    "topic": {
+      "en": "Shapes and tools",
+      "de": "Formen und Werkzeuge"
+    },
+    "title": {
       "en": "Rope and V-groove pulleys, with thrust rings or bearings",
       "da": "Rebskiver og kileremskiver med anløbsring eller kugleleje",
       "de": "Seilrollen und Keilriemenscheiben mit Anlaufring oder Kugellager"

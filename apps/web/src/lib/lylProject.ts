@@ -2191,10 +2191,24 @@ function validateShapeDefinition(definition: Record<string, unknown>, label: str
       const centerHoleSize = finiteNumber(definition.centerHoleSize, `${label}.centerHoleSize`);
       if (centerHoleSize < 0) throw new Error(`${label}.centerHoleSize cannot be negative`);
     }
-    if (!["spur", "helical", "herringbone", "bevel", "internal", "rack"].includes(definition.gearType as string)) throw new Error(`${label}.gearType is invalid`);
+    if (!["spur", "helical", "herringbone", "bevel", "internal", "rack", "worm", "wormWheel"].includes(definition.gearType as string)) throw new Error(`${label}.gearType is invalid`);
     if (definition.gearRim !== undefined) {
       const rim = finiteNumber(definition.gearRim, `${label}.gearRim`);
       if (rim <= 0) throw new Error(`${label}.gearRim must be positive`);
+    }
+    if (definition.wormStarts !== undefined) {
+      const starts = finiteNumber(definition.wormStarts, `${label}.wormStarts`);
+      if (!Number.isInteger(starts) || starts < 1 || starts > 4) throw new Error(`${label}.wormStarts is outside the supported range`);
+    }
+    if (definition.wormDiameterFactor !== undefined) {
+      const factor = finiteNumber(definition.wormDiameterFactor, `${label}.wormDiameterFactor`);
+      if (factor < 6 || factor > 24) throw new Error(`${label}.wormDiameterFactor is outside the supported range`);
+    }
+    if (definition.wormHand !== undefined && definition.wormHand !== "right" && definition.wormHand !== "left") {
+      throw new Error(`${label}.wormHand is invalid`);
+    }
+    if (definition.wormThroated !== undefined && typeof definition.wormThroated !== "boolean") {
+      throw new Error(`${label}.wormThroated must be a boolean`);
     }
     if (definition.helixAngle !== undefined) {
       const helixAngle = finiteNumber(definition.helixAngle, `${label}.helixAngle`);

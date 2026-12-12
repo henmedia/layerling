@@ -1002,7 +1002,7 @@ export function normalizeShapeCustomizations(value: unknown, fallback: ShapeCust
       entry.centerHoleSize = optionalShapeNumber(source.centerHoleSize, fallbackEntry?.centerHoleSize, 0, MAX_CUSTOM_SHAPE_DIMENSION);
       entry.gearType = source.gearType === undefined
         ? fallbackEntry?.gearType
-        : source.gearType === "spur" || source.gearType === "helical" || source.gearType === "herringbone" || source.gearType === "bevel" || source.gearType === "internal" || source.gearType === "rack"
+        : source.gearType === "spur" || source.gearType === "helical" || source.gearType === "herringbone" || source.gearType === "bevel" || source.gearType === "internal" || source.gearType === "rack" || source.gearType === "worm" || source.gearType === "wormWheel"
           ? source.gearType
           : fallbackEntry?.gearType;
       entry.helixAngle = optionalShapeNumber(source.helixAngle, fallbackEntry?.helixAngle, -45, 45);
@@ -1011,6 +1011,10 @@ export function normalizeShapeCustomizations(value: unknown, fallback: ShapeCust
       entry.gearPressureAngle = optionalShapeNumber(source.gearPressureAngle, fallbackEntry?.gearPressureAngle, 14.5, 30);
       entry.gearBacklash = optionalShapeNumber(source.gearBacklash, fallbackEntry?.gearBacklash, 0, 2);
       entry.gearRim = optionalShapeNumber(source.gearRim, fallbackEntry?.gearRim, 0.5, 60);
+      entry.wormStarts = optionalShapeNumber(source.wormStarts, fallbackEntry?.wormStarts, 1, 4, true);
+      entry.wormDiameterFactor = optionalShapeNumber(source.wormDiameterFactor, fallbackEntry?.wormDiameterFactor, 6, 24);
+      entry.wormHand = source.wormHand === "right" || source.wormHand === "left" ? source.wormHand : fallbackEntry?.wormHand;
+      entry.wormThroated = typeof source.wormThroated === "boolean" ? source.wormThroated : fallbackEntry?.wormThroated;
       // Slanted teeth on a ring gear or a rack (Discussion #1627).
       entry.ringRackHelixAngle = optionalShapeNumber(source.ringRackHelixAngle, fallbackEntry?.ringRackHelixAngle, -45, 45);
       // false is kept, so a change through the AI bridge can switch the herringbone teeth off again.

@@ -69,6 +69,17 @@ export function helicalGearPartSolid(cad: OcctKernel, part: CadModifierHelicalGe
   if (Math.abs(stretch.x - 1) > 1e-12 || Math.abs(stretch.z - 1) > 1e-12) {
     solid = cad.generalTransform(solid, [stretch.x, 0, 0, 0, 0, 1, 0, 0, 0, 0, stretch.z, 0]);
   }
+  if (part.throat) {
+    // A throated worm wheel (Discussion #2603): cut a torus centred on the y axis at mid-height.
+    const { majorRadius, minorRadius } = part.throat;
+    if (!(majorRadius > minorRadius && minorRadius > 0)) throw new Error("The worm wheel's throat measures are out of range");
+    const rawTorus = cad.makeTorus(majorRadius, minorRadius);
+    const torus = cad.translate(cad.transform(rawTorus, Z_TO_Y_UP), 0, height / 2, 0);
+    const cut = cad.cut(solid, torus);
+    const solids = cad.isSolid(cut) ? [cut] : cad.getSubShapes(cut, "solid");
+    if (solids.length !== 1) throw new Error(`The throated worm wheel came out as ${solids.length} solids`);
+    solid = solids[0];
+  }
   if (boreRadius > 0) {
     // Round, or with the flats of a motor shaft (Discussion #2436), stood up on y like the rest.
     const bore = shaftBoreCutter(cad, boreRadius, part.boreFlat, height);

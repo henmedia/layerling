@@ -1027,6 +1027,10 @@ export function workplaneShapesEqual(a: WorkplaneShape, b: WorkplaneShape) {
     a.gearPressureAngle === b.gearPressureAngle &&
     a.gearBacklash === b.gearBacklash &&
     a.gearRim === b.gearRim &&
+    a.wormStarts === b.wormStarts &&
+    a.wormDiameterFactor === b.wormDiameterFactor &&
+    a.wormHand === b.wormHand &&
+    a.wormThroated === b.wormThroated &&
     a.threadRole === b.threadRole &&
     a.threadHead === b.threadHead &&
     a.threadHand === b.threadHand &&

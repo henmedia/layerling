@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import { toCreasedNormals } from "@/lib/creasedNormals";
+import { shaftBoreRing, type ShaftBore } from "@/lib/shaftBore";
 import type { ThreadDrive, ThreadHand, ThreadHead, ThreadProfile, ThreadRole } from "@/types/layerling";
 import { isThreadProfile } from "@/lib/threadProfiles";
 import { KNOB_LOBES, KNOB_SCALLOP_CENTER, KNOB_SCALLOP_RADIUS, MAX_KNOB_LOBES, MIN_KNOB_LOBES, MIN_KNOB_SCALLOP_RADIUS, maxKnobScallopShare, knobOutline, outlineAngles, outlineRadius, tiersFootprint, type ThreadOutline, type ThreadOutlineTier } from "@/lib/threadOutline";
@@ -2054,6 +2055,92 @@ function threadWall(
   }
 
   return { bottomEdge, topEdge };
+}
+
+export type HelicalShaftOptions = {
+  major: number;
+  minor: number;
+  pitch: number;
+  height: number;
+  starts: number;
+  handSign: 1 | -1;
+  chamfer: number;
+  profile: readonly ThreadProfilePoint[];
+  quality?: number;
+  bore?: ShaftBore | null;
+};
+
+/**
+ * Watertight helical shaft mesh with 45 degree end chamfers and optional shaped bore (worm gear, Discussion #2603).
+ * Uses the same `threadWall` builder as external threads so seam, multi-start lead and chamfers match `threadPartSolid`.
+ */
+export function createHelicalShaftGeometry({
+  major,
+  minor,
+  pitch,
+  height,
+  starts,
+  handSign,
+  chamfer,
+  profile,
+  quality = 48,
+  bore = null,
+}: HelicalShaftOptions) {
+  const safeHeight = Math.max(0.01, height);
+  const safeQuality = Math.max(16, Math.round(quality));
+  const safeChamfer = Math.max(0, Math.min(chamfer, Math.max(0, major - 0.05), safeHeight * 0.49));
+  const angles = Array.from({ length: safeQuality + 1 }, (_, index) => (index === safeQuality ? 0 : (index / safeQuality) * Math.PI * 2));
+  const limitRadius = (y: number, radius: number) => {
+    if (safeChamfer <= 0) return radius;
+    const fromBottom = major - Math.max(0, safeChamfer - y);
+    const fromTop = major - Math.max(0, safeChamfer - (safeHeight - y));
+    return Math.min(radius, fromBottom, fromTop);
+  };
+  const builder: Builder = { positions: [], indices: [] };
+  const bandHeight = safeChamfer > 0 ? safeChamfer + pitch : 0;
+  const { bottomEdge, topEdge } = threadWall(
+    builder,
+    angles,
+    0,
+    safeHeight,
+    major,
+    minor,
+    pitch,
+    handSign,
+    false,
+    limitRadius,
+    safeChamfer > 0 ? 4 : 1,
+    bandHeight,
+    profile,
+    starts,
+  );
+  if (bore && bore.radius > 0) {
+    const ringPoints = shaftBoreRing(bore, (2 * Math.PI) / safeQuality);
+    const closed = [...ringPoints, ringPoints[0]];
+    const boreBottom = closed.map((point) => {
+      const index = builder.positions.length / 3;
+      builder.positions.push(point.x, 0, point.z);
+      return index;
+    });
+    const boreTop = closed.map((point) => {
+      const index = builder.positions.length / 3;
+      builder.positions.push(point.x, safeHeight, point.z);
+      return index;
+    });
+    wall(builder, boreBottom, boreTop, true);
+    fillFaceBetweenRings(builder, bottomEdge, boreBottom, false);
+    fillFaceBetweenRings(builder, topEdge, boreTop, true);
+  } else {
+    capFan(builder, bottomEdge, 0, false);
+    capFan(builder, topEdge, safeHeight, true);
+  }
+  const indexed = new THREE.BufferGeometry();
+  indexed.setAttribute("position", new THREE.Float32BufferAttribute(builder.positions, 3));
+  indexed.setIndex(builder.indices);
+  const geometry = toCreasedNormals(indexed, THREE.MathUtils.degToRad(12));
+  indexed.dispose();
+  geometry.computeBoundingBox();
+  return geometry;
 }
 
 export type ThreadFootprintPatch = ThreadShapeFields & { width: number; depth: number };

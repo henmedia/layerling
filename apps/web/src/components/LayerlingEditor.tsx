@@ -282,7 +282,8 @@ import { nameForNewGroup } from "@/lib/groupName";
 import { maxOf } from "@/lib/meshSurfaceFit";
 import { normalizeVesaCorner, normalizeVesaHole, normalizeVesaSpacing, requestedVesaSpacing, vesaMinSize, DEFAULT_VESA_HOLE } from "@/lib/vesaPlate";
 import { normalizeSkadisBoard, normalizeSkadisHookStyle, normalizeSkadisPart, skadisArmReach, skadisDepthForPlate, skadisEdgeJoinerDepth, skadisEdgeJoinerPlate, skadisJoinerPlate, skadisPlateThickness } from "@/lib/skadisGeometry";
-import { vesaPlate100Asset, clipboardShape, displayShapeName, hasOwnShapeName, iconTagAsset, qrCodeAsset, toolInsertAsset, makeShapeFromAsset, nameTagAsset, libraryAssetCustomization, libraryAssetTurnX, roofAsset, sbcBoardAsset, fanAsset, foldingHandleAsset, shapeAssetLabel, toolbarShapeAssets } from "@/lib/shapeCatalog";
+import { vesaPlate100Asset, clipboardShape, displayShapeName, hasOwnShapeName, iconTagAsset, qrCodeAsset, toolInsertAsset, makeShapeFromAsset, nameTagAsset, libraryAssetCustomization, libraryAssetTurnX, roofAsset, sbcBoardAsset, fanAsset, foldingHandleAsset, wormGearSetAsset, shapeAssetLabel, toolbarShapeAssets } from "@/lib/shapeCatalog";
+import { DEFAULT_GEAR_BACKLASH, wormGearPairPlacement } from "@/lib/gearGeometry";
 import { storeRecentShape } from "@/lib/shapeLibrarySections";
 import { PORT_PRESET_ORDER, PORT_PRESETS, portPresetSize, type PortPreset } from "@/lib/portGeometry";
 import { WASHER_SIZE_ORDER, isWasherSize, washerTubeFields } from "@/lib/washerSizes";
@@ -8200,6 +8201,67 @@ export function LayerlingEditor({
       }
       if (asset.id === foldingHandleAsset.id) {
         placeFoldingHandleRef.current?.(point, onFace);
+        return;
+      }
+      if (asset.id === wormGearSetAsset.id) {
+        const gearAsset = toolbarShapeAssets.find((entry) => entry.id === "gear") ?? asset;
+        const workplane = onFace ?? placementWorkplane;
+        const origin = point ?? buildPlates.newShapeOrigin(workplane);
+        const play = getPrinterPlay();
+        const backlash = play !== null ? Math.max(0.05, Math.min(2, play)) : DEFAULT_GEAR_BACKLASH;
+        const placed = wormGearPairPlacement();
+        // Centre the pair around the target spot in Z so both land cleanly on the build plate.
+        const zShift = -placed.centreDistance / 2;
+        const baseY = origin.y ?? 0;
+        const wormBase = makeShapeFromAsset(gearAsset, undefined, {
+          gearType: "worm",
+          gearProfile: "involute",
+          width: placed.worm.width,
+          depth: placed.worm.depth,
+          height: placed.worm.height,
+          wormStarts: placed.starts,
+          wormDiameterFactor: placed.diameterFactor,
+          wormHand: placed.hand,
+          gearBacklash: backlash,
+          centerHoleSize: 6,
+        });
+        const wheelBase = makeShapeFromAsset(gearAsset, undefined, {
+          gearType: "wormWheel",
+          gearProfile: "involute",
+          teeth: placed.wheelTeeth,
+          width: placed.wheel.width,
+          depth: placed.wheel.depth,
+          height: placed.wheel.height,
+          wormStarts: placed.starts,
+          wormDiameterFactor: placed.diameterFactor,
+          wormHand: placed.hand,
+          wormThroated: placed.throated,
+          gearBacklash: backlash,
+          centerHoleSize: 6,
+        });
+        const wormShape = canonicalizeShape({
+          ...wormBase,
+          name: t("gear.worm"),
+          color: "#5c7a96",
+          x: origin.x + placed.worm.x,
+          z: origin.z + placed.worm.z + zShift,
+          elevation: baseY + placed.worm.elevation,
+          rotation: placed.worm.rotation,
+          rotationX: placed.worm.rotationX,
+          rotationZ: placed.worm.rotationZ,
+        });
+        const wheelShape = canonicalizeShape({
+          ...wheelBase,
+          name: t("gear.wormWheel"),
+          color: "#6f7f8d",
+          x: origin.x + placed.wheel.x,
+          z: origin.z + placed.wheel.z + zShift,
+          elevation: baseY + placed.wheel.elevation,
+          rotation: placed.wheel.rotation,
+          rotationX: placed.wheel.rotationX,
+          rotationZ: placed.wheel.rotationZ,
+        });
+        commitShapes([...shapes, wormShape, wheelShape], [wormShape.id, wheelShape.id], t("status.shapeAdded", { name: shapeAssetLabel(asset) }));
         return;
       }
       // The saved defaults of the kind, and where they say nothing, the printer's play (printerPlay.ts).

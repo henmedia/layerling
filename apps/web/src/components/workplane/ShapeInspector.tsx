@@ -53,6 +53,8 @@ import {
   gearSizeForModule,
   gearToothProfile,
   gearTypeIsModular,
+  gearTypeIsRingOrRack,
+  gearTypeIsWorm,
   gearUsesModule,
   MAX_GEAR_TEETH,
   MIN_GEAR_TEETH,
@@ -60,6 +62,22 @@ import {
   rackMinDepth,
   rackModule,
   rackToothHeight,
+  DEFAULT_WORM_DIAMETER_FACTOR,
+  DEFAULT_WORM_HAND,
+  DEFAULT_WORM_LENGTH,
+  DEFAULT_WORM_STARTS,
+  DEFAULT_WORM_THROATED,
+  MAX_WORM_DIAMETER_FACTOR,
+  MAX_WORM_STARTS,
+  MIN_WORM_STARTS,
+  minWormDiameterFactor,
+  normalizeWormDiameterFactor,
+  normalizeWormHand,
+  normalizeWormStarts,
+  normalizeWormThroated,
+  wormCentreDistance,
+  wormLeadAngleDegrees,
+  wormPitchDiameter,
 } from "@/lib/gearGeometry";
 import {
   threadClearanceLimit,
@@ -693,6 +711,8 @@ const GEAR_TYPE_OPTIONS: Array<{ value: GearType; label: MessageKey }> = [
   { value: "bevel", label: "gear.bevel" },
   { value: "internal", label: "gear.internal" },
   { value: "rack", label: "gear.rack" },
+  { value: "worm", label: "gear.worm" },
+  { value: "wormWheel", label: "gear.wormWheel" },
 ];
 /** The vase's choices, by the core's names for them. */
 const PORT_PRESET_LABELS: Record<PortPreset, MessageKey> = {
@@ -6836,13 +6856,23 @@ function getShapePropertiesWithAppLimits(shape: WorkplaneShape, onUpdate: ShapeI
 
   if (shape.kind === "gear") {
     const gearType = normalizeGearType(shape.gearType);
-    // A ring gear and a rack (#201) have no straight teeth; "simple" counts as involute there.
+    // Ring gears, racks, worms and worm wheels (#201, #2603) have no straight teeth.
     const modular = gearTypeIsModular(gearType);
+    const isRingOrRack = gearTypeIsRingOrRack(gearType);
+    const isWorm = gearTypeIsWorm(gearType);
     const gearProfile = gearToothProfile(shape);
     // Involute and round teeth are set by module (#201); the pressure angle is the involute's own.
     const involute = gearProfile !== "simple";
     const teeth = shape.teeth ?? DEFAULT_GEAR_TEETH;
     const module = gearModuleOf({ ...shape, width, depth });
+    const wormStarts = normalizeWormStarts(shape.wormStarts);
+    const wormMinFactor = minWormDiameterFactor(wormStarts);
+    const wormDiameterFactor = normalizeWormDiameterFactor(shape.wormDiameterFactor, wormStarts);
+    const wormHand = normalizeWormHand(shape.wormHand);
+    const wormThroated = normalizeWormThroated(shape.wormThroated);
+    const wormLeadAngle = wormLeadAngleDegrees(wormStarts, wormDiameterFactor);
+    const wormPitch = wormPitchDiameter(module, wormDiameterFactor, wormStarts);
+    const wormCentre = wormCentreDistance(module, wormDiameterFactor, teeth, wormStarts);
     // A gear set by module stays round: its size is module x (teeth + 2) both ways, round teeth module x (teeth + 1.2);
     // a ring gear adds its rim, a rack is teeth x pitch long and keeps its depth.
     const setInvoluteSize = (nextModule: number, nextTeeth = teeth, patch: Partial<WorkplaneShape> = {}) => {
@@ -6882,8 +6912,8 @@ function getShapePropertiesWithAppLimits(shape: WorkplaneShape, onUpdate: ShapeI
     const centerHoleLimits = gearCenterHoleLimits(width, depth, toothSize, shape);
     const pitchDiameter = module * teeth;
     const properties: ShapePropertyConfig[] = [
-      {
-        type: "select",
+      ...(!isWorm ? [{
+        type: "select" as const,
         id: "gearProfile",
         label: t("prop.gearProfile"),
         value: gearProfile,
@@ -6901,7 +6931,7 @@ function getShapePropertiesWithAppLimits(shape: WorkplaneShape, onUpdate: ShapeI
               : gearProfile === "round"
                 ? t("gear.roundHint", { pitch: plainNumber(pitchDiameter), module: plainNumber(module) })
                 : t("gear.simpleHint"),
-        onChange: (value) => {
+        onChange: (value: string) => {
           if (value === "involute" || value === "round") {
             // Between involute and round the module stays; from simple teeth the size stays as
             // near as a whole tenth of a module allows.
@@ -6920,15 +6950,15 @@ function getShapePropertiesWithAppLimits(shape: WorkplaneShape, onUpdate: ShapeI
             onUpdate({ gearProfile: "simple", centerHoleSize: normalizeGearCenterHoleSize(shape.centerHoleSize, width, depth, toothSize, { ...shape, gearProfile: "simple" }) });
           }
         },
-      },
-      {
+      }] : []),
+      ...(gearType !== "worm" ? [{
         id: "teeth",
-      label: t("prop.teeth"),
+        label: t("prop.teeth"),
         value: teeth,
         min: MIN_GEAR_TEETH,
         max: MAX_GEAR_TEETH,
         step: 1,
-        onChange: (value) => {
+        onChange: (value: number) => {
           const nextTeeth = Math.round(value);
           if (involute) return setInvoluteSize(module, nextTeeth);
           onUpdate({
@@ -6936,7 +6966,7 @@ function getShapePropertiesWithAppLimits(shape: WorkplaneShape, onUpdate: ShapeI
             toothWidth: normalizeGearToothWidth(shape.toothWidth, width, depth, nextTeeth),
           });
         },
-      },
+      }] : []),
     ];
     if (involute) {
       properties.push(
@@ -6978,6 +7008,66 @@ function getShapePropertiesWithAppLimits(shape: WorkplaneShape, onUpdate: ShapeI
         step: 0.1,
         onChange: (gearRim) => setInvoluteSize(module, teeth, { gearRim }),
       });
+      if (isWorm) {
+        properties.push(
+          {
+            id: "wormStarts",
+            label: t("prop.wormStarts"),
+            value: wormStarts,
+            min: MIN_WORM_STARTS,
+            max: MAX_WORM_STARTS,
+            step: 1,
+            hint: gearType === "worm"
+              ? t("gear.wormHint", { pitch: plainNumber(wormPitch), leadAngle: plainNumber(Math.round(wormLeadAngle * 10) / 10) })
+              : t("gear.wormWheelHint", { ratio: `${teeth}:${wormStarts}`, distance: plainNumber(wormCentre), leadAngle: plainNumber(Math.round(wormLeadAngle * 10) / 10) }),
+            onChange: (value) => {
+              const nextStarts = normalizeWormStarts(value);
+              const nextFactor = normalizeWormDiameterFactor(wormDiameterFactor, nextStarts);
+              if (gearType === "worm" && nextFactor !== wormDiameterFactor) {
+                setInvoluteSize(module, teeth, { wormStarts: nextStarts, wormDiameterFactor: nextFactor });
+              } else {
+                onUpdate({ wormStarts: nextStarts, ...(nextFactor !== wormDiameterFactor ? { wormDiameterFactor: nextFactor } : {}) });
+              }
+            },
+          },
+          {
+            id: "wormDiameterFactor",
+            label: t("prop.wormDiameterFactor"),
+            value: wormDiameterFactor,
+            min: wormMinFactor,
+            max: MAX_WORM_DIAMETER_FACTOR,
+            step: 0.5,
+            hint: t("inspector.wormDiameterFactorHint", { pitch: plainNumber(wormPitch), minQ: plainNumber(wormMinFactor) }),
+            onChange: (value) => {
+              const nextFactor = normalizeWormDiameterFactor(value, wormStarts);
+              if (gearType === "worm") setInvoluteSize(module, teeth, { wormDiameterFactor: nextFactor });
+              else onUpdate({ wormDiameterFactor: nextFactor });
+            },
+          },
+          {
+            type: "select",
+            id: "wormHand",
+            label: t("prop.wormHand"),
+            value: wormHand,
+            options: [
+              { value: "right", label: t("thread.right") },
+              { value: "left", label: t("thread.left") },
+            ],
+            hint: t("inspector.wormHandHint"),
+            onChange: (value) => onUpdate({ wormHand: normalizeWormHand(value) }),
+          },
+        );
+        if (gearType === "wormWheel") {
+          properties.push({
+            type: "toggle",
+            id: "wormThroated",
+            label: t("prop.wormThroated"),
+            value: wormThroated,
+            hint: t("inspector.wormThroatedHint"),
+            onChange: (value) => setInvoluteSize(module, teeth, { wormThroated: value }),
+          });
+        }
+      }
     }
     if (!involute) properties.push(
       {
@@ -7027,7 +7117,7 @@ function getShapePropertiesWithAppLimits(shape: WorkplaneShape, onUpdate: ShapeI
     }
     // A ring gear's or a rack's teeth can run at a slant, to run with a helical or herringbone gear (Discussion #1627);
     // 0 keeps them straight.
-    if (modular) {
+    if (isRingOrRack) {
       properties.push({
         id: "ringRackHelixAngle",
         label: t("prop.helixAngle"),
@@ -7047,7 +7137,7 @@ function getShapePropertiesWithAppLimits(shape: WorkplaneShape, onUpdate: ShapeI
       });
     }
     // The ring gear's turn is drawn in steps like a helical gear's; the rack's slant needs none.
-    if (gearTypeHasHelix(shape.gearType) || (normalizeGearType(shape.gearType) === "bevel" && bevelGearIsSpiral(shape.bevelHelixAngle)) || (gearType === "internal" && ringRackIsHelical(shape))) {
+    if (gearTypeHasHelix(shape.gearType) || isWorm || (normalizeGearType(shape.gearType) === "bevel" && bevelGearIsSpiral(shape.bevelHelixAngle)) || (gearType === "internal" && ringRackIsHelical(shape))) {
       properties.push({
         id: "quality",
       label: t("prop.quality"),
@@ -7059,7 +7149,7 @@ function getShapePropertiesWithAppLimits(shape: WorkplaneShape, onUpdate: ShapeI
       });
     }
     // A ring gear is a bore itself, a rack has none.
-    if (!modular) {
+    if (!isRingOrRack) {
       const centerHoleSize = normalizeGearCenterHoleSize(shape.centerHoleSize, width, depth, toothSize, shape);
       properties.push({
         id: "centerHole",
@@ -7890,7 +7980,7 @@ export function ShapeInspector({
     ? properties.filter((property) => ["pitch", "threadsPerInch", "threadStarts", "threadHand", "threadProfile", "threadTaper", "threadFlankAngle", "threadDepth", "threadCoreDiameter", "clearance", "axialClearance", "boltClearance", "chamfer", "chamferBottom", "quality"].includes(property.id))
     : [];
   const gearTeethProperties = shape.kind === "gear"
-    ? properties.filter((property) => ["gearProfile", "teeth", "gearModule", "gearPressureAngle", "gearBacklash", "gearRim", "toothSize", "toothWidth"].includes(property.id))
+    ? properties.filter((property) => ["gearProfile", "teeth", "gearModule", "gearPressureAngle", "gearBacklash", "gearRim", "wormStarts", "wormDiameterFactor", "wormHand", "wormThroated", "toothSize", "toothWidth"].includes(property.id))
     : [];
   const gearHelixProperties = shape.kind === "gear"
     ? properties.filter((property) => ["helixAngle", "bevelHelixAngle", "ringRackHelixAngle", "ringRackHerringbone", "quality"].includes(property.id))
@@ -8654,17 +8744,28 @@ export function ShapeInspector({
                   if (!gearUsesModule(profile)) return onUpdate({ gearType: nextType, ...bevelHole(shape.width ?? shape.size, shape.depth ?? shape.width ?? shape.size) });
                   const module = gearModuleOf(shape);
                   const rim = normalizeGearRim(shape.gearRim ?? DEFAULT_GEAR_RIM);
-                  const next = gearSizeForModule(module, { ...shape, gearType: nextType, gearProfile: profile, gearRim: rim, depth: nextType === "rack" ? rackToothHeight(module, profile) + DEFAULT_GEAR_RIM : shape.depth }, shape.teeth);
+                  const nextWormStarts = normalizeWormStarts(shape.wormStarts ?? DEFAULT_WORM_STARTS);
+                  const wormPatch: Partial<WorkplaneShape> = gearTypeIsWorm(nextType) ? {
+                    wormStarts: nextWormStarts,
+                    wormDiameterFactor: normalizeWormDiameterFactor(shape.wormDiameterFactor ?? DEFAULT_WORM_DIAMETER_FACTOR, nextWormStarts),
+                    wormHand: normalizeWormHand(shape.wormHand ?? DEFAULT_WORM_HAND),
+                    ...(nextType === "wormWheel" ? { wormThroated: normalizeWormThroated(shape.wormThroated ?? DEFAULT_WORM_THROATED) } : {}),
+                  } : {};
+                  const next = gearSizeForModule(module, { ...shape, ...wormPatch, gearType: nextType, gearProfile: profile, gearRim: rim, depth: nextType === "rack" ? rackToothHeight(module, profile) + DEFAULT_GEAR_RIM : shape.depth }, shape.teeth);
                   onUpdate({
                     gearType: nextType,
                     gearProfile: profile,
                     gearPressureAngle: normalizeGearPressureAngle(shape.gearPressureAngle),
                     gearBacklash: shape.gearBacklash ?? DEFAULT_GEAR_BACKLASH,
                     gearRim: nextType === "internal" ? rim : shape.gearRim,
+                    ...wormPatch,
+                    ...(nextType === "worm" && shape.height < 16 ? { height: DEFAULT_WORM_LENGTH } : {}),
                     width: next.width,
                     depth: next.depth,
                     size: Math.max(next.width, next.depth),
-                    ...bevelHole(next.width, next.depth),
+                    centerHoleSize: shape.centerHoleSize !== undefined
+                      ? normalizeGearCenterHoleSize(shape.centerHoleSize, next.width, next.depth, shape.toothSize, { ...shape, ...wormPatch, gearType: nextType, gearProfile: profile })
+                      : shape.centerHoleSize,
                   });
                 }}
               />
@@ -14065,7 +14166,8 @@ export function SelectionInspector({
     onUpdateShapes(gearPairFitPatches(shapes[0], shapes[1], fitModule), t("status.gearPairFitted", { module: plainNumber(fitModule) }));
   };
   // One gear stays, the other is fitted to it, so a chain of gears can be fitted one pair at a time (Discussion #1136).
-  const gearPairOff = gearPair && (gearPair.distance === null || Math.abs(gearPair.distance - gearPair.current) > 0.005);
+  const wormPoseOff = Boolean(gearPair?.wormPose && (!gearPair.wormPose.horizontal || !gearPair.wormPose.crossAxis || !gearPair.wormPose.midHeight));
+  const gearPairOff = gearPair && (gearPair.distance === null || Math.abs(gearPair.distance - gearPair.current) > 0.005 || wormPoseOff);
   const keepGear = (index: 0 | 1) => {
     if (!onUpdateShapes) return;
     const kept = gearPairKeepPatches(shapes[index], shapes[1 - index]);
@@ -14198,8 +14300,17 @@ export function SelectionInspector({
       {gearPair ? (
         <p className="selection-gear-pair" role="status">
           {gearPair.distance === null
-            ? t("inspector.gearPairMismatch", { a: plainNumber(gearPair.modules[0]), b: plainNumber(gearPair.modules[1]) })
+            ? gearPair.wormMismatch === "starts"
+              ? t("inspector.gearPairWormStartsMismatch")
+              : gearPair.wormMismatch === "hand"
+                ? t("inspector.gearPairWormHandMismatch")
+                : gearPair.wormMismatch === "diameterFactor"
+                  ? t("inspector.gearPairWormFactorMismatch")
+                  : t("inspector.gearPairMismatch", { a: plainNumber(gearPair.modules[0]), b: plainNumber(gearPair.modules[1]) })
             : t(gearPair.internal ? "inspector.gearPairInternal" : "inspector.gearPair", { distance: plainNumber(gearPair.distance), current: plainNumber(gearPair.current) })}
+          {gearPair.wormPose && !gearPair.wormPose.horizontal ? <> {t("inspector.gearPairWormLayDown")}</> : null}
+          {gearPair.wormPose && gearPair.wormPose.horizontal && !gearPair.wormPose.crossAxis ? <> {t("inspector.gearPairWormCrossAxis")}</> : null}
+          {gearPair.wormPose && gearPair.wormPose.horizontal && !gearPair.wormPose.midHeight ? <> {t("inspector.gearPairWormMidHeight")}</> : null}
           {fitModule ? <> {t("inspector.gearPairFit", { module: plainNumber(fitModule) })}</> : null}
         </p>
       ) : null}

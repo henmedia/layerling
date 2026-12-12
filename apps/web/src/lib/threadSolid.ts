@@ -1,4 +1,5 @@
 import type { OcctKernel, ShapeHandle, SweepMode } from "occt-wasm";
+import { shaftBoreCutter } from "@/lib/shaftBoreSolid";
 import type { CadModifierThreadPart } from "@/lib/cadModifierTypes";
 import type { ThreadDriveOutline } from "@/lib/threadGeometry";
 import type { ThreadOutline, ThreadOutlineTier } from "@/lib/threadOutline";
@@ -549,5 +550,11 @@ export function threadPartSolid(cad: OcctKernel, part: CadModifierThreadPart): S
     }
   }
   if (!cad.isValid(solid)) throw new Error("The thread body is not a valid solid");
-  return cad.transform(solid, Z_TO_Y_UP);
+  let result = cad.transform(solid, Z_TO_Y_UP);
+  if (part.boreRadius && part.boreRadius > 0) {
+    const bore = shaftBoreCutter(cad, part.boreRadius, part.boreFlat, height);
+    result = oneSolid(cad, cad.cut(result, bore), "bore");
+    if (!cad.isValid(result) || !(cad.getVolume(result) > 0)) throw new Error("The bored thread body is not a valid solid");
+  }
+  return result;
 }

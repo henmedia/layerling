@@ -66,7 +66,7 @@ describe("searching the shape library (#1170)", () => {
     // "Charnière", the hinge's French name, typed without its accent; no search word of the command search has it.
     expect(found("charniere")).toEqual(["hinge"]);
     expect(found("ressort")).toEqual(["spring"]);
-    expect(found("gear")).toEqual(["gear"]);
+    expect(found("gear")).toEqual(["gear", "wormGearSet"]);
     expect([...found("Gewinde")].sort()).toEqual(["thread", "threadInsert"]); // the thread insert is found by "Gewinde" too, through its keywords
     await setLanguage("en", false);
     expect(found("charniere")).toEqual([]);

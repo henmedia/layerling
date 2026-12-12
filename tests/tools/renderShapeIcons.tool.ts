@@ -29,7 +29,7 @@ import { createHoneycombGeometry } from "@/lib/honeycombGeometry";
 import { createRoundedBoxGeometry } from "@/lib/roundedBoxGeometry";
 import { createThreadGeometry } from "@/lib/threadGeometry";
 import { bentTubeNaturalDimensions, createBentTubeGeometry } from "@/lib/bentTubeGeometry";
-import { createGearGeometry } from "@/lib/gearGeometry";
+import { createGearGeometry, wormGearPairPlacement } from "@/lib/gearGeometry";
 import { createHirthGeometry } from "@/lib/hirthGeometry";
 import { createPulleyGeometry } from "@/lib/pulleyGeometry";
 import { createPattiesGeometry } from "@/lib/pattiesGeometry";
@@ -303,6 +303,52 @@ describe("palette icons", () => {
       azimuth: 35,
       elevation: 40,
       build: () => createGearGeometry({ width: 32, depth: 32, height: 14, teeth: 14, gearType: "herringbone", gearProfile: "involute", gearBacklash: 0, helixAngle: 25, helixQuality: 15 }),
+    });
+    // Worm, worm wheel and worm gear set (Discussion #2603).
+    render({
+      name: "apps/web/public/assets/editor/gear-types/worm.png",
+      height: 32,
+      lay: true,
+      azimuth: 35,
+      elevation: 28,
+      build: () => createGearGeometry({ width: 26, depth: 26, height: 32, gearType: "worm", gearProfile: "involute", wormStarts: 1, wormDiameterFactor: 11, wormHand: "right", gearBacklash: 0.2, centerHoleSize: 6 }),
+    });
+    render({
+      name: "apps/web/public/assets/editor/gear-types/wormWheel.png",
+      height: 12,
+      lay: false,
+      azimuth: 35,
+      elevation: 40,
+      build: () => createGearGeometry({ width: 46, depth: 46, height: 12, teeth: 20, gearType: "wormWheel", gearProfile: "involute", wormStarts: 1, wormDiameterFactor: 11, wormHand: "right", wormThroated: true, gearBacklash: 0.2, centerHoleSize: 6 }),
+    });
+    render({
+      name: "apps/web/public/assets/editor/shape-icons-gray/wormGearSet.png",
+      height: 26,
+      lay: false,
+      azimuth: 32,
+      elevation: 36,
+      build: () => {
+        const placed = wormGearPairPlacement();
+        const wheel = createGearGeometry({
+          width: placed.wheel.width, depth: placed.wheel.depth, height: placed.wheel.height,
+          teeth: placed.wheelTeeth, gearType: "wormWheel", gearProfile: "involute",
+          wormStarts: placed.starts, wormDiameterFactor: placed.diameterFactor, wormHand: placed.hand, wormThroated: placed.throated,
+          gearBacklash: 0.2, centerHoleSize: 6,
+        });
+        wheel.rotateY((placed.wheel.rotation * Math.PI) / 180);
+        wheel.translate(0, placed.wheel.elevation, -placed.centreDistance / 2);
+        const worm = createGearGeometry({
+          width: placed.worm.width, depth: placed.worm.depth, height: placed.worm.height,
+          gearType: "worm", gearProfile: "involute",
+          wormStarts: placed.starts, wormDiameterFactor: placed.diameterFactor, wormHand: placed.hand,
+          gearBacklash: 0.2, centerHoleSize: 6,
+        });
+        worm.translate(0, -placed.worm.height / 2, 0);
+        worm.rotateZ((placed.worm.rotationZ * Math.PI) / 180);
+        worm.rotateX((placed.worm.rotationX * Math.PI) / 180);
+        worm.translate(0, placed.worm.elevation + placed.worm.height / 2, placed.centreDistance / 2);
+        return mergeGeometries([wheel, worm], false)!;
+      },
     });
     render({
       name: "apps/web/public/assets/editor/shape-icons-gray/thread.png",
