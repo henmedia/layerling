@@ -220,3 +220,17 @@ describe("flipping the bow of a curved side (Discussion #2566)", () => {
     expect(withSmoothSketchHandles(curved).points.find((p) => p.id === "b")!.handleOut).toEqual(b.handleOut);
   });
 });
+
+describe("straightening a side shows in the kind of its points (Discussion #2625)", () => {
+  it("a point left without handles is a corner again, a smooth point left with one handle is split", () => {
+    const base = rectangle();
+    base.points.forEach((p) => { p.mode = "smooth"; });
+    const both = curveSketchSegment(curveSketchSegment(base, "s0")!, "s1")!;
+    const one = straightenSketchSegment(both, "s0")!;
+    expect(one.points.find((p) => p.id === "a")!.mode).toBe("corner");
+    expect(one.points.find((p) => p.id === "b")!.mode).toBe("split");
+    const none = straightenSketchSegment(one, "s1")!;
+    expect(none.points.find((p) => p.id === "b")!.mode).toBe("corner");
+    expect(none.points.find((p) => p.id === "c")!.mode).toBe("corner");
+  });
+});

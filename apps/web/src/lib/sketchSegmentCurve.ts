@@ -150,5 +150,12 @@ export function straightenSketchSegment(profile: SketchProfile, segmentId: strin
   const end = next.points.find((point) => point.id === segment.endId);
   if (start && !stillCurved(start.id, "start")) start.handleOut = undefined;
   if (end && !stillCurved(end.id, "end")) end.handleIn = undefined;
+  // A point left without handles is a corner, and a smooth one left with a single handle has nothing to mirror: the
+  // shape of the point shows its kind (Discussion #2625, Antigravity round 1).
+  for (const point of [start, end]) {
+    if (!point) continue;
+    if (!point.handleIn && !point.handleOut) point.mode = "corner";
+    else if (point.mode === "smooth" && (!point.handleIn || !point.handleOut)) point.mode = "split";
+  }
   return next;
 }

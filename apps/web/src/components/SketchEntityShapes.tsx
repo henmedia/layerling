@@ -42,8 +42,8 @@ export const SketchSegmentPath = memo(function SketchSegmentPath({ segment, d, c
  */
 export function sketchPointShape(point: Pick<SketchPoint, "x" | "z" | "handleIn" | "handleOut" | "mode">): "circle" | "square" | "diamond" {
   if (point.mode === "smooth") return "circle";
-  if (point.mode === "split") return "square";
   const real = (handle?: { x: number; z: number }) => Boolean(handle && (Math.abs(handle.x - point.x) >= 1e-9 || Math.abs(handle.z - point.z) >= 1e-9));
+  // A split point whose handles are gone (a saved project) is a corner to the eye.
   return real(point.handleIn) || real(point.handleOut) ? "square" : "diamond";
 }
 
