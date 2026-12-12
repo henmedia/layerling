@@ -483,6 +483,7 @@ Daha fazla bilgi: [Kendiniz çalıştırma](chapter:offline-and-install#running-
 ### layerling'i bir okul sınıfıyla kullanabilir miyim?
 
 Evet. layerling.com üzerinde veya çevrimdışı uygulama olarak yüklendiğinde bir sınıf hesap veya oturum açma gerektirmeden hemen başlayabilir; {{ui:workspace.simpleMode}} (`?mode=simple`) daha küçük öğrenciler için araç çubuğunu sadeleştirir, {{ui:workspace.classicLook}} Tinkercad'in ızgarasını ve aydınlatmasını sunar, başlangıç `.lyl` dosyaları ise adım adım [notlar](chapter:measuring-and-notes#notes) ve [{{ui:editor.attachments}}](chapter:files-and-saving#attachments) taşıyabilir. layerling'i okul ağında veya bir bulut sunucusunda kendiniz barındırırsanız, `LAYERLING_NEW_DESIGNS_ON_SERVER=always` ile birlikte `LAYERLING_SHARED_PROJECTS_DIR` tüm tasarımları sunucuda tutar, öğrenciler şablonları {{ui:dashboard.openCopy}} ile açabilir ve Basic Auth veya okul SSO'su arkasındaki `LAYERLING_USER_HEADER` her öğrenciyi sunucuda kendi `.users/<user>/` klasörüne ayırır.
+`LAYERLING_TEACHERS` ile orada adı geçen öğretmenler ayrıca bir {{ui:shared.studentsFolder}} klasörü görür ve her öğrencinin tasarımını, öğrencinin dosyasını değiştirmeden kopya olarak açar.
 
 Daha fazla bilgi: [layerling'i okullarda ve sınıflarda kullanma](chapter:offline-and-install#using-layerling-in-schools-and-classes)
 

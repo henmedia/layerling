@@ -160,6 +160,7 @@ export const ERROR_RULES: ErrorRule[] = [
   // the server: the shared project store and thumbnails
   { pattern: /^The shared folder ([\s\S]+?) from (\S+) cannot be created \(([\s\S]*)\)\. Mount/, key: "error.storeFolderCreate", values: (m) => ({ folder: m[1], setting: m[2], reason: m[3] }) },
   { pattern: /That folder name is not allowed/i, key: "error.folderNameNotAllowed" },
+  { pattern: /Designs of students can only be read/i, key: "error.studentsReadOnly" },
   { pattern: /That folder is not allowed/i, key: "error.folderNotAllowed" },
   { pattern: /That folder is not on the server/i, key: "error.folderNotOnServer" },
   { pattern: /A folder of that name is already there/i, key: "error.folderExists" },

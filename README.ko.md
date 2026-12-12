@@ -279,6 +279,7 @@ PHP는 기본적으로 업로드 용량을 제한하므로(`upload_max_filesize`
 - **개별 브라우저 데이터 대신 중앙 저장소 사용:** `LAYERLING_SHARED_PROJECTS_DIR`을 마운트하고 `LAYERLING_NEW_DESIGNS_ON_SERVER=always`([`docs/docker`](docs/docker/README.md))를 설정하면 모든 디자인이 실습실의 개별 브라우저가 아니라 학교 또는 클라우드 서버에 `.lyl` 파일로 저장됩니다.
 - **수업용 시작 자료와 부분 완성 디자인:** 작업 평면이나 바디에 고정된 **메모**와 활동지 **첨부 파일**(`.md`, `.txt`, 이미지 또는 PDF)을 담은 부분 완성 `.lyl` 파일을 공유 폴더에 넣어 두고 학생들이 **사본 열기**를 선택하게 하거나, `.lyl` 파일을 직접 나누어 줄 수 있습니다.
 - **학생별 폴더 분리와 교사 접근:** 신뢰할 수 있는 교실 내부 LAN에서는 학급별 또는 학생별 하위 폴더를 만들어 교사가 시작 페이지에서 어떤 디자인이든 바로 열 수 있습니다. 학생 개별 로그인이 필요하면 layerling 앞단에 인증 리버스 프록시(HTTP Basic Auth 또는 Authelia, oauth2-proxy, Cloudflare Access 같은 학교 SSO)를 두고 `LAYERLING_USER_HEADER`를 설정하세요. 각 학생에게는 자신의 `.users/<user>/` 폴더만 보이며, 교사는 서버에서 모든 `.users/<user>/*.lyl` 파일을 확인하거나 시작 파일을 미리 넣어 두고 열 수 있습니다. layerling 자체 내장 학급 코드, 학생 계정 기능, LMS 튜토리얼 완료 체크리스트는 포함되어 있지 않습니다.
+- **교사 접근:** `LAYERLING_TEACHERS`에 교사들의 로그인 이름을 쉼표로 구분해 넣습니다(예: `LAYERLING_TEACHERS=teacher@school.org`). 그러면 교사의 서버 탭에 모든 학생 폴더가 담긴 **학생** 폴더가 읽기 전용으로 나타납니다. 학생의 디자인을 열면 교사 자신의 폴더에 사본이 만들어지고, 학생의 파일은 그대로 남습니다.
 
 ## layerling 개발 참여하기
 

@@ -333,6 +333,7 @@ layerling 會拒絕覆寫，並讓你重新載入或另存新檔。這是共用�
 - **集中儲存取代本機瀏覽器資料：** 掛載 `LAYERLING_SHARED_PROJECTS_DIR` 並設定 `LAYERLING_NEW_DESIGNS_ON_SERVER=always`（[`docs/docker`](docs/docker/README.md)），讓每個設計都以 `.lyl` 檔案儲存在學校或雲端伺服器上，而非留在電腦教室個別瀏覽器裡。
 - **起始課程與半成品設計：** 將附有釘選在工作平面或實體上的 **備註** 以及學習單 **附件**（`.md`、`.txt`、圖片或 PDF）的半成品 `.lyl` 檔案放進共用資料夾，讓學生選擇 **開啟副本**，或直接把 `.lyl` 檔案發給學生。
 - **每位學生獨立資料夾與教師存取：** 在受信任的教室區域網路中，依班級或學生建立子資料夾後，教師就能從起始頁開啟任何設計。若需個別學生登入，可在 layerling 前方架設具身分驗證的反向代理（HTTP Basic Auth 或學校 SSO，例如 Authelia、oauth2-proxy 或 Cloudflare Access）並設定 `LAYERLING_USER_HEADER`：每位學生只會看到自己的 `.users/<user>/` 資料夾，而教師則可在伺服器上檢視、預先放入起始檔案或開啟任何 `.users/<user>/*.lyl` 檔案。layerling 本身不包含內建班級代碼、內部學生帳號及 LMS 教學完成清單。
+- **教師存取：** 在 `LAYERLING_TEACHERS` 中填入教師的登入名稱，以逗號分隔（例如 `LAYERLING_TEACHERS=teacher@school.org`）。之後他們的伺服器分頁會顯示一個 **學生** 資料夾，裡面是所有學生的資料夾，唯讀：開啟學生的設計會在教師自己的資料夾中建立副本，學生的檔案保持不變。
 
 ## 開發 layerling
 

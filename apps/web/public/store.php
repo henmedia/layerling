@@ -176,6 +176,15 @@ function authenticated_user_folder(): ?string
         return null;
     }
 
+    return user_folder_name($identity);
+}
+
+/** The folder a signed-in name gets, or null for an empty one. The Node route makes the same name. */
+function user_folder_name(string $identity): ?string
+{
+    if (trim($identity) === '') {
+        return null;
+    }
     // Byte by byte on purpose, and the same folder as the Node route picks: Node reads a header one character per
     // byte, so an umlaut sent as two bytes is two underscores there as well, and no byte past ASCII lower-cases
     // into a letter on either side. Matching whole characters here would give another folder than Node's, and
@@ -184,6 +193,45 @@ function authenticated_user_folder(): ?string
     $safe = preg_replace('/[^a-z0-9_.-]/', '_', $safe);
     $safe = trim($safe, '._-');
     return $safe !== '' ? $safe : null;
+}
+
+/** Where each signed-in user's own folder lies; to a teacher it is the read-only folder of the students. */
+const STUDENTS_FOLDER = '.users';
+
+/**
+ * Whether the signed-in user is named in LAYERLING_TEACHERS (Discussion #2536), separated by commas. Compared by
+ * folder name, the one authenticated_user_folder gave: a second look at the header could be fooled where the
+ * first one is not (REMOTE_USER of the web server wins over a header sent by the browser).
+ */
+function is_teacher(): bool
+{
+    $me = authenticated_user_folder();
+    if ($me === null) {
+        return false;
+    }
+    $teachers = getenv('LAYERLING_TEACHERS');
+    if (!is_string($teachers) || trim($teachers) === '') {
+        $teachers = $_ENV['LAYERLING_TEACHERS'] ?? $_SERVER['LAYERLING_TEACHERS'] ?? '';
+    }
+    if (!is_string($teachers)) {
+        return false;
+    }
+    foreach (explode(',', $teachers) as $name) {
+        if (user_folder_name($name) === $me) {
+            return true;
+        }
+    }
+    return false;
+}
+
+/** The rest of a path that goes into the students' folder (".users/anna" gives "anna"), or null when it does not. */
+function students_path_rest(string $requested): ?string
+{
+    $segments = explode('/', trim(trim(str_replace(chr(92), '/', $requested)), '/'));
+    if (trim($segments[0]) !== STUDENTS_FOLDER) {
+        return null;
+    }
+    return implode('/', array_slice($segments, 1));
 }
 
 /** The folder LAYERLING_SHARED_PROJECTS_DIR names, the setting the Node route reads too, or null without one. */
@@ -1105,11 +1153,15 @@ function handle_all_designs(string $root): void
     ]);
 }
 
-function handle_list(string $root, string $folder): void
+function handle_list(string $root, string $folder, ?string $studentsRoot = null): void
 {
     $projects = [];
     $folders = [];
     $thumbnailListings = [];
+    // In the students' folder the path says so, so that a picture or the design is asked for there again.
+    $shownPath = $studentsRoot === null
+        ? folder_key($root, $folder)
+        : implode('/', array_filter([STUDENTS_FOLDER, folder_key($studentsRoot, $folder)], static fn(string $part): bool => $part !== ''));
     foreach (scandir($folder) ?: [] as $entry) {
         if ($entry === '.' || $entry === '..' || $entry[0] === '.') {
             continue;
@@ -1127,14 +1179,30 @@ function handle_list(string $root, string $folder): void
             continue;
         }
         $hasThumbnail = find_thumbnail($folder, $entry, $stat, $thumbnailListings) !== null;
-        $projects[] = with_description(project_record($entry, $stat, $hasThumbnail, folder_key($root, $folder)), read_description($folder, $entry, $stat, $thumbnailListings));
+        $projects[] = with_description(project_record($entry, $stat, $hasThumbnail, $shownPath), read_description($folder, $entry, $stat, $thumbnailListings));
     }
     usort($projects, static fn(array $a, array $b): int => ($b['updatedAt'] <=> $a['updatedAt']) ?: compare_names($a['fileName'], $b['fileName']));
     usort($folders, static fn(array $a, array $b): int => compare_names($a['name'], $b['name']));
     $store = store_designs($root);
-    send_json([
+    $teacher = is_teacher();
+    // At the top of a teacher's own folder, the students' folder comes first (Discussion #2536).
+    if ($teacher && $shownPath === '') {
+        $students = realpath(store_base_path() . DIRECTORY_SEPARATOR . STUDENTS_FOLDER);
+        if ($students !== false && is_dir($students)) {
+            array_unshift($folders, ['name' => STUDENTS_FOLDER] + folder_contents_count($students));
+        }
+    }
+    $listing = [
         'enabled'    => true,
-        'path'       => folder_key($root, $folder),
+        'path'       => $shownPath,
+    ];
+    if ($teacher) {
+        $listing['teacher'] = true;
+    }
+    if ($studentsRoot !== null) {
+        $listing['readOnly'] = true;
+    }
+    send_json($listing + [
         // Every design in the store, not only this folder's: the number on the start page's tab.
         'total'      => count($store['designs']),
         'folders'    => array_values($folders),
@@ -2108,10 +2176,37 @@ if (!is_writable($root)) {
 
 ensure_store_guard($root);
 
+// A teacher reads the students' designs (Discussion #2536): a path that starts with ".users" goes into that folder,
+// for reading only. Their files stay as the students left them, so a write there gets a sentence of its own instead
+// of "That folder name is not allowed". For everyone else such a path is refused below, as before.
+$studentsRoot = null;
+$studentsRest = null;
+if (is_teacher()) {
+    $studentsRest = students_path_rest((string) ($_GET['path'] ?? ''));
+    // A design or a folder moved there (moveTo, moveFolderTo) would be a write into it too.
+    $movedInto = false;
+    foreach (['moveTo', 'moveFolderTo'] as $key) {
+        if (isset($_GET[$key]) && students_path_rest((string) $_GET[$key]) !== null) {
+            $movedInto = true;
+        }
+    }
+    if ($method !== 'GET' && ($studentsRest !== null || $movedInto)) {
+        fail('Designs of students can only be read', 403);
+    }
+    if ($studentsRest !== null) {
+        $studentsRoot = realpath(store_base_path() . DIRECTORY_SEPARATOR . STUDENTS_FOLDER);
+        if ($studentsRoot === false) {
+            fail('That folder is not on the server', 404);
+        }
+    }
+}
+
 // Everything below works inside one folder of the store. Which one comes from
 // the request and is resolved once, here, so no handler ever builds a path of
 // its own from something the browser sent.
-$folder = resolve_folder($root, (string) ($_GET['path'] ?? ''));
+$folder = $studentsRoot !== null && $studentsRest !== null
+    ? resolve_folder($studentsRoot, $studentsRest)
+    : resolve_folder($root, (string) ($_GET['path'] ?? ''));
 
 switch ($method) {
     case 'GET':
@@ -2132,7 +2227,7 @@ switch ($method) {
         if ($requested !== null && $requested !== '') {
             handle_download($root, $folder, (string) $requested);
         }
-        handle_list($root, $folder);
+        handle_list($root, $folder, $studentsRoot);
         break;
     case 'POST':
         $newFolder = $_GET['folder'] ?? null;

@@ -483,6 +483,7 @@ Lisätietoja: [Ajaminen omalla koneella tai palvelimella](chapter:offline-and-in
 ### Voinko käyttää layerlingiä koululuokan kanssa?
 
 Kyllä. Osoitteessa layerling.com tai offline-sovellukseksi asennettuna luokka pääsee alkuun ilman käyttäjätilejä tai kirjautumista; tila {{ui:workspace.simpleMode}} (`?mode=simple`) karsii työkaluriviä nuoremmille oppilaille, asetus {{ui:workspace.classicLook}} vastaa Tinkercadin ruudukkoa ja valaistusta, ja aloitusmalleina jaettavat `.lyl`-tiedostot voivat sisältää vaiheittaiset [muistiinpanot](chapter:measuring-and-notes#notes) sekä [{{ui:editor.attachments}}](chapter:files-and-saving#attachments). Jos ylläpidät layerlingiä itse koulun verkossa tai pilvipalvelimella, `LAYERLING_SHARED_PROJECTS_DIR` yhdessä asetuksen `LAYERLING_NEW_DESIGNS_ON_SERVER=always` kanssa pitää kaikki suunnitelmat palvelimella, oppilaat voivat avata mallipohjia toiminnolla {{ui:dashboard.openCopy}}, ja `LAYERLING_USER_HEADER` Basic Auth -tunnistuksen tai koulun kertakirjautumisen takana eristää kunkin oppilaan omaan `.users/<user>/`-kansioonsa palvelimella.
+`LAYERLING_TEACHERS`-asetuksessa nimetyt opettajat näkevät lisäksi kansion {{ui:shared.studentsFolder}} ja avaavat jokaisen oppilaan mallin kopiona muuttamatta oppilaan tiedostoa.
 
 Lisätietoja: [layerlingin käyttö kouluissa ja oppitunneilla](chapter:offline-and-install#using-layerling-in-schools-and-classes)
 

@@ -483,6 +483,7 @@ Meer: [Zelf draaien](chapter:offline-en-installeren#zelf-draaien)
 ### Kan ik layerling gebruiken met een schoolklas?
 
 Ja. Op layerling.com of geïnstalleerd als offline app start een klas zonder accounts of inloggen; {{ui:workspace.simpleMode}} (`?mode=simple`) maakt de werkbalk overzichtelijker voor jongere leerlingen, {{ui:workspace.classicLook}} sluit aan bij het raster en de belichting van Tinkercad, en startbestanden (`.lyl`) kunnen stap-voor-stap-[notities](chapter:meten-en-notities#notities) en [{{ui:editor.attachments}}](chapter:bestanden-en-opslaan#bijlagen) bevatten. Host je layerling zelf op een schoolnetwerk of cloudserver, dan houdt `LAYERLING_SHARED_PROJECTS_DIR` met `LAYERLING_NEW_DESIGNS_ON_SERVER=always` alle ontwerpen op de server, kunnen leerlingen sjablonen openen via {{ui:dashboard.openCopy}} en schermt `LAYERLING_USER_HEADER` achter Basic Auth of school-SSO elke leerling af in `.users/<user>/` op de server.
+Met `LAYERLING_TEACHERS` zien de daar genoemde docenten ook een map {{ui:shared.studentsFolder}} en openen ze het ontwerp van elke leerling als kopie, zonder het bestand van de leerling te veranderen.
 
 Meer: [layerling gebruiken op school en in de klas](chapter:offline-en-installeren#using-layerling-in-schools-and-classes)
 

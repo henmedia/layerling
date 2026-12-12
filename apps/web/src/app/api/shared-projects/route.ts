@@ -15,6 +15,10 @@ export const revalidate = false;
 
 const SHARED_PROJECTS_ENV = "LAYERLING_SHARED_PROJECTS_DIR";
 const USER_HEADER_ENV = "LAYERLING_USER_HEADER";
+/** Signed-in users who may read every user's folder (Discussion #2536), separated by commas. */
+const TEACHERS_ENV = "LAYERLING_TEACHERS";
+/** Where each signed-in user's own folder lies; to a teacher it is the read-only folder of the students. */
+const STUDENTS_FOLDER = ".users";
 const SHARED_THUMBNAILS_DIR = ".thumbnails";
 const MAX_THUMBNAIL_BYTES = 5 * 1024 * 1024;
 /** A description is 2000 characters at most (designDescription.ts); a file beyond this is not one the app wrote. */
@@ -124,14 +128,46 @@ function authenticatedUserFolder(request: Request): string | null {
   }
 
   const identity = request.headers.get(headerName);
-  if (typeof identity === "string" && identity.trim() !== "") {
-    let safe = identity.trim().toLowerCase().replace(/@/g, "_at_");
-    safe = safe.replace(/[^a-z0-9_.-]/g, "_");
-    safe = safe.replace(/^[._-]+|[._-]+$/g, "");
-    return safe !== "" ? safe : null;
-  }
+  return typeof identity === "string" ? userFolderName(identity) : null;
+}
 
-  return null;
+/** The folder a signed-in name gets, or null for an empty one. store.php makes the same name. */
+function userFolderName(identity: string): string | null {
+  if (identity.trim() === "") return null;
+  let safe = identity.trim().toLowerCase().replace(/@/g, "_at_");
+  safe = safe.replace(/[^a-z0-9_.-]/g, "_");
+  safe = safe.replace(/^[._-]+|[._-]+$/g, "");
+  return safe !== "" ? safe : null;
+}
+
+/**
+ * Whether the signed-in user is named in LAYERLING_TEACHERS (Discussion #2536). Compared by folder name, the one
+ * the header already gave: a second look at the header could be fooled where the first one is not.
+ */
+function isTeacher(request: Request) {
+  const me = authenticatedUserFolder(request);
+  if (!me) return false;
+  return (process.env[TEACHERS_ENV] ?? "").split(",").map(userFolderName).includes(me);
+}
+
+/** The rest of a path that goes into the students' folder (".users/anna" gives "anna"), or null when it does not. */
+function studentsPathRest(requested: string | null): string | null {
+  const segments = (requested ?? "").replace(/\\/g, "/").trim().replace(/^\/+|\/+$/g, "").split("/");
+  if (segments[0].trim() !== STUDENTS_FOLDER) return null;
+  return segments.slice(1).join("/");
+}
+
+/**
+ * A teacher reads the students' designs but never writes there: their files stay as the students left them. A
+ * write into that folder gets a sentence of its own instead of "That folder name is not allowed".
+ */
+function refuseWritesToStudents(request: Request, requestUrl: URL) {
+  if (!isTeacher(request)) return;
+  // A design or a folder moved there (moveTo, moveFolderTo) would be a write into it too.
+  const targets = [requestUrl.searchParams.get("path"), requestUrl.searchParams.get("moveTo"), requestUrl.searchParams.get("moveFolderTo")];
+  if (targets.some((target) => target !== null && studentsPathRest(target) !== null)) {
+    throw new RequestFailure("Designs of students can only be read", 403);
+  }
 }
 
 function sharedProjectsDirectory(request?: Request) {
@@ -503,8 +539,15 @@ export async function GET(request: Request) {
   try {
     await ensureSharedRoot(root);
     const requestUrl = new URL(request.url);
-    const folder = await resolveFolder(root, requestUrl.searchParams.get("path"));
-    const folderPath = folderKey(root, folder);
+    // A teacher's path that starts with ".users" reads in the students' folder, and only there (Discussion #2536).
+    const teacher = isTeacher(request);
+    const studentsRest = teacher ? studentsPathRest(requestUrl.searchParams.get("path")) : null;
+    const studentsRoot = path.join(sharedProjectsDirectory() ?? root, STUDENTS_FOLDER);
+    const readRoot = studentsRest === null ? root : studentsRoot;
+    const folder = await resolveFolder(readRoot, studentsRest ?? requestUrl.searchParams.get("path"));
+    const folderPath = studentsRest === null
+      ? folderKey(root, folder)
+      : [STUDENTS_FOLDER, folderKey(studentsRoot, folder)].filter(Boolean).join("/");
     // Eine Suche geht ueber den ganzen Speicher, nicht ueber einen Ordner -
     // `path` spielt dabei keine Rolle.
     const searchTerm = requestUrl.searchParams.get("search")?.trim();
@@ -567,13 +610,17 @@ export async function GET(request: Request) {
       .filter((entry) => entry.isDirectory() && !entry.name.startsWith("."))
       .map(async (entry) => ({ name: entry.name, ...(await folderContentsCount(path.join(folder, entry.name))) })));
     const store = await storeDesigns(root);
+    // At the top of a teacher's own folder, the students' folder comes first.
+    const studentsFolder = teacher && folderPath === "" ? [{ name: STUDENTS_FOLDER, ...(await folderContentsCount(studentsRoot)) }] : [];
     return NextResponse.json(
       {
         enabled: true,
         path: folderPath,
+        ...(teacher ? { teacher: true } : {}),
+        ...(studentsRest === null ? {} : { readOnly: true }),
         // Every design in the store, not only this folder's: the number on the start page's tab.
         total: store.designs.length,
-        folders: folders.sort((a, b) => sharedNameOrder(a.name, b.name)),
+        folders: [...studentsFolder, ...folders.sort((a, b) => sharedNameOrder(a.name, b.name))],
         allFolders: store.allFolders,
         projects: projects.filter((entry): entry is SharedProjectFile => Boolean(entry)).sort(sharedProjectOrder),
       },
@@ -1184,6 +1231,7 @@ export async function DELETE(request: Request) {
   try {
     await ensureSharedRoot(root);
     const requestUrl = new URL(request.url);
+    refuseWritesToStudents(request, requestUrl);
     const folder = await resolveFolder(root, requestUrl.searchParams.get("path"));
     if (requestUrl.searchParams.get("deleteFolder") === "1") {
       return await deleteFolder(root, folder, requestUrl.searchParams.get("recursive") === "1");
@@ -1242,6 +1290,7 @@ export async function POST(request: Request) {
   try {
     await ensureSharedRoot(root);
     const requestUrl = new URL(request.url);
+    refuseWritesToStudents(request, requestUrl);
     const folder = await resolveFolder(root, requestUrl.searchParams.get("path"));
     const folderPath = folderKey(root, folder);
 

@@ -52,6 +52,7 @@ layerling 不需要帳號，也不必註冊，班級可以直接在瀏覽器或�
 - **起始設計與課程說明：** `.lyl` 檔案不僅包含 3D 實體及其歷史記錄，還能攜帶釘選在工作平面或零件上的[備註](chapter:measuring-and-notes)，以及[{{ui:editor.attachments}}](chapter:files-and-saving)（`.md`、`.txt`、圖片或 PDF 格式的學習單）。你可以將完成一半的起始 `.lyl` 檔案發給學生開啟，或放進共用伺服器資料夾，讓學生選擇 {{ui:dashboard.openCopy}}，這樣每個人都在自己的副本中操作而不會改動範本。
 - **校園網路或伺服器上的集中儲存：** 在瀏覽器儲存空間會重設或學生經常換座位的電腦教室公用電腦上，搭配 `LAYERLING_SHARED_PROJECTS_DIR` 與 `LAYERLING_NEW_DESIGNS_ON_SERVER=always` 執行 layerling（見 [`docs/docker`](https://github.com/henmedia/layerling/blob/main/docs/docker/README.md)），讓 {{ui:dashboard.newOnServer}} 保持鎖定開啟，使每個設計都以 `.lyl` 檔案儲存在伺服器上。
 - **每位學生獨立資料夾與教師檢視：** 在受信任的教室區域網路中，共用伺服器資料夾下依班級或學生建立子資料夾後，有人需要協助時，教師就能直接從起始頁開啟任何設計。若希望學生登入後只看到自己的檔案，可在 layerling 前方架設具身分驗證的反向代理（HTTP Basic Auth 或學校單一登入 SSO，例如 Authelia、oauth2-proxy 或 Cloudflare Access）並設定 `LAYERLING_USER_HEADER`：每位學生都會擁有獨立隔離的 `.users/<user>/` 資料夾，而教師則可從伺服器目錄檢視、複製檔案進去或開啟任何 `.users/<user>/*.lyl` 檔案。
+- **教師存取：** 在 `LAYERLING_TEACHERS` 中填入教師的登入名稱，以逗號分隔（例如 `LAYERLING_TEACHERS=teacher@school.org`）。之後他們的伺服器分頁會顯示一個 {{ui:shared.studentsFolder}} 資料夾，裡面是所有學生的資料夾，唯讀：開啟學生的設計會在教師自己的資料夾中建立副本，學生的檔案保持不變。
 
 ## 說明與回饋
 

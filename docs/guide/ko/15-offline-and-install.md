@@ -52,6 +52,7 @@ layerling은 계정이나 회원 가입이 필요 없으므로, 브라우저나 
 - **수업용 시작 디자인과 과제 안내:** `.lyl` 파일에는 3D 바디와 작업 내역뿐 아니라 작업 평면이나 부품에 고정된 [메모](chapter:measuring-and-notes)와 [{{ui:editor.attachments}}](chapter:files-and-saving)(`.md`, `.txt`, 이미지, PDF 형식의 활동지)도 함께 담깁니다. 일부만 완성된 시작용 `.lyl` 파일을 학생들에게 나누어 주어 열게 하거나, 공유 서버 폴더에 올려 두고 학생들이 {{ui:dashboard.openCopy}}를 선택하게 하면 원본 템플릿을 바꾸지 않고 각자의 사본에서 작업할 수 있습니다.
 - **학교 네트워크 또는 서버의 중앙 저장소:** 브라우저 저장소가 초기화되거나 학생들이 자리를 옮겨 앉는 공용 실습실 컴퓨터에서는 `LAYERLING_SHARED_PROJECTS_DIR`과 `LAYERLING_NEW_DESIGNS_ON_SERVER=always`를 설정해 layerling을 실행하세요([`docs/docker`](https://github.com/henmedia/layerling/blob/main/docs/docker/README.md) 참고). 그러면 {{ui:dashboard.newOnServer}} 옵션이 켜진 채로 고정되어 모든 디자인이 서버에 `.lyl` 파일로 저장됩니다.
 - **학생별 개별 폴더와 교사의 확인:** 신뢰할 수 있는 교실 내부 LAN에서는 공유 서버 폴더 안에 학급별 또는 학생별 하위 폴더를 만들어 두면 도움이 필요한 학생이 있을 때 교사가 시작 페이지에서 어떤 디자인이든 바로 열 수 있습니다. 학생이 로그인해 자기 파일만 보게 해야 하는 환경이라면 layerling 앞단에 인증 리버스 프록시(HTTP Basic Auth 또는 Authelia, oauth2-proxy, Cloudflare Access 같은 학교 SSO)를 두고 `LAYERLING_USER_HEADER`를 설정하세요. 각 학생에게는 격리된 `.users/<user>/` 폴더가 제공되며, 교사는 서버 디렉터리에서 모든 `.users/<user>/*.lyl` 파일을 살펴보거나 자료를 복사해 넣고 직접 열 수 있습니다.
+- **교사 접근:** `LAYERLING_TEACHERS`에 교사들의 로그인 이름을 쉼표로 구분해 넣습니다(예: `LAYERLING_TEACHERS=teacher@school.org`). 그러면 교사의 서버 탭에 모든 학생 폴더가 담긴 {{ui:shared.studentsFolder}} 폴더가 읽기 전용으로 나타납니다. 학생의 디자인을 열면 교사 자신의 폴더에 사본이 만들어지고, 학생의 파일은 그대로 남습니다.
 
 ## 도움말 및 피드백
 

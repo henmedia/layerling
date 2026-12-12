@@ -29,6 +29,8 @@ services:
       # Behind an authenticating reverse proxy (Authelia, oauth2-proxy, Cloudflare Access, Basic Auth, Caddy forward_auth):
       # isolate each user's shared projects under .users/<user> by naming the header your proxy sets:
       # LAYERLING_USER_HEADER: "X-Forwarded-Email"
+      # Signed-in names (comma-separated) that also read every user's folder, as a read-only "Students" folder:
+      # LAYERLING_TEACHERS: "teacher@school.org"
       # LAYERLING_MCP_REMOTE: "true"
       # LAYERLING_MCP_TOKEN: "a-long-random-secret-of-at-least-16-characters"
       # LAYERLING_MCP_ALLOWED_HOSTS: "layerling.example.com"   # only for a real domain, e.g. behind a reverse proxy

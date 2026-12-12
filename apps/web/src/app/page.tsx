@@ -5,7 +5,7 @@ import { NoticeHelpLink } from "@/components/NoticeHelpLink";
 import { clearDesignOpening, forgetDesignOpening, markDesignOpening, takeUnfinishedOpening } from "@/lib/openingDesignGuard";
 import { editorAddress } from "@/lib/editorAddress";
 import { keepShownSelection, localDesignKey, selectionHasStale, serverDesignKey, toggleDesignSelection } from "@/lib/designSelection";
-import { Archive, ArchiveRestore, Check, History, CheckSquare, Clock3, Copy, CopyPlus, EllipsisVertical, FileText, Folder, FolderInput, FolderKanban, FolderPlus, FolderUp, Grid3X3, List, LoaderCircle, MonitorDown, Pencil, Plus, RefreshCw, Search, Server, Shapes, Settings, SlidersHorizontal, Sparkles, Trash2, X } from "lucide-react";
+import { Archive, ArchiveRestore, Check, History, CheckSquare, Clock3, Copy, CopyPlus, EllipsisVertical, FileText, Folder, FolderInput, FolderKanban, FolderPlus, FolderUp, GraduationCap, Grid3X3, List, LoaderCircle, MonitorDown, Pencil, Plus, RefreshCw, Search, Server, Shapes, Settings, SlidersHorizontal, Sparkles, Trash2, X } from "lucide-react";
 import { cardMenuShouldOpenUp } from "@/lib/cardMenuPlacement";
 import { Fragment, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type DragEvent } from "react";
 import { AppFooter } from "@/components/AppFooter";
@@ -251,6 +251,26 @@ function joinStorePath(path: string, name: string) {
 function parentStorePath(path: string) {
   const cut = path.lastIndexOf("/");
   return cut === -1 ? "" : path.slice(0, cut);
+}
+
+/**
+ * The students' folder a teacher reads on the server (LAYERLING_TEACHERS, Discussion #2536). Only a teacher is shown
+ * it, and the server lets nobody write there: a design opened from it becomes a copy in the teacher's own folder.
+ */
+const STUDENTS_STORE_FOLDER = ".users";
+
+function inStudentsFolder(path: string | undefined) {
+  return (path ?? "").split("/")[0] === STUDENTS_STORE_FOLDER;
+}
+
+/** Where a new or sent design goes on the server: the open folder, or the teacher's own top folder instead of a student's. */
+function writableStorePath(path: string) {
+  return inStudentsFolder(path) ? "" : path;
+}
+
+/** The name a step of the path is shown under: the students' folder by its word, every other one by its own name. */
+function storeFolderLabel(path: string) {
+  return path === STUDENTS_STORE_FOLDER ? t("shared.studentsFolder") : path.split("/").slice(-1)[0];
 }
 
 type StoredDashboardProject = Partial<DashboardProject> & {
@@ -2650,6 +2670,14 @@ export default function Home() {
       }
       const revision = response.headers.get("etag")?.replace(/^W\//, "").replace(/^"|"$/g, "") || live.revision;
       const file = new File([await response.blob()], live.fileName, { type: LYL_MEDIA_TYPE });
+      if (inStudentsFolder(live.path)) {
+        // A student's design is read, never written (Discussion #2536): it opens as a copy of the teacher's, in their
+        // own top folder (or this browser), named after the student, and the student's file stays as it was.
+        const student = (live.path ?? "").split("/")[1] ?? "";
+        const opened = await openLylProjectFromFile(file, undefined, undefined, { name: student ? `${live.name} (${student})` : live.name });
+        if (opened.ok) setDashboardNotice(t("notice.openedStudentCopy", { name: live.name, student }));
+        return;
+      }
       await openLylProjectFromFile(file, { ...live, revision });
     } catch (error) {
       setDashboardNotice(error instanceof Error ? localizedError(error.message) : t("notice.openSharedFailed"));
@@ -2999,7 +3027,7 @@ export default function Home() {
         targetFileName: meantFile,
       });
       // Back into its own folder, or into the one currently open in the store.
-      const targetPath = saveBackToSource ? (activeProject.sharedProject?.path ?? "") : sharedPathRef.current;
+      const targetPath = saveBackToSource ? (activeProject.sharedProject?.path ?? "") : writableStorePath(sharedPathRef.current);
       const headers: Record<string, string> = {};
       if (saveBackToSource && activeProject.sharedProject) headers["If-Match"] = `"${activeProject.sharedProject.revision}"`;
       else headers["If-None-Match"] = "*";
@@ -3033,7 +3061,7 @@ export default function Home() {
    */
   const saveExportFileToShared = useCallback(async ({ fileName, blob, overwrite }: { fileName: string; blob: Blob; overwrite?: boolean }) => {
     const activeProject = projects.find((project) => project.id === activeProjectId);
-    const targetPath = activeProject?.sharedProject?.path ?? sharedPathRef.current;
+    const targetPath = activeProject?.sharedProject?.path ?? writableStorePath(sharedPathRef.current);
     const query = new URLSearchParams({ exportFile: fileName });
     if (targetPath) query.set("path", targetPath);
     if (overwrite) query.set("overwrite", "1");
@@ -3089,7 +3117,7 @@ export default function Home() {
    * The design has to be stored here already. A name that is taken in the folder becomes a copy's name; without the
    * server, or if the upload fails, the design stays in this browser and `problem` says why, for the caller's message.
    */
-  const placeNewDesign = useCallback(async (project: DashboardProject, path = sharedPathRef.current): Promise<{ project: DashboardProject; problem?: string }> => {
+  const placeNewDesign = useCallback(async (project: DashboardProject, path = writableStorePath(sharedPathRef.current)): Promise<{ project: DashboardProject; problem?: string }> => {
     await serverAnswer.wait();
     if (!newDesignsGoToServer()) return { project };
     // The names of the folder on screen are known; a name taken in another folder shows when the server refuses it.
@@ -3138,9 +3166,10 @@ export default function Home() {
     if (!project || project.sharedProject) return;
     setDashboardNotice(t("notice.sendingToServer", { name: project.name }));
     try {
-      const saved = await putProjectOnServer(project, sharedPathRef.current);
+      const target = writableStorePath(sharedPathRef.current);
+      const saved = await putProjectOnServer(project, target);
       setProjects((current) => current.map((candidate) => candidate.id === projectId
-        ? { ...candidate, sharedProject: { fileName: saved.fileName, revision: saved.revision, path: saved.path ?? sharedPathRef.current } }
+        ? { ...candidate, sharedProject: { fileName: saved.fileName, revision: saved.revision, path: saved.path ?? target } }
         : candidate));
       await refreshSharedProjects();
       setDashboardNotice(t("notice.savedToServer", { name: saved.name }));
@@ -3167,7 +3196,7 @@ export default function Home() {
     };
     const targets = projects.filter((project) => !project.sharedProject && inScope(project));
     if (targets.length === 0 && !rootFolderId) return;
-    const base = sharedPathRef.current;
+    const base = writableStorePath(sharedPathRef.current);
     // Each folder once, its parent first; where a name is not allowed there, the folder above (`storeFolderPath`).
     const made = new Map<string, Promise<string>>();
     const serverFolder = (names: string[]): Promise<string> => {
@@ -3227,7 +3256,7 @@ export default function Home() {
    * somewhere to write from the first change on.
    */
   const createProjectInStoreFolder = useCallback(async () => {
-    const targetPath = sharedPathRef.current;
+    const targetPath = writableStorePath(sharedPathRef.current);
     // The name has to be free in both places, or the upload would collide with
     // a file this browser cannot see in its own list.
     const taken = new Set([
@@ -3772,7 +3801,7 @@ export default function Home() {
     // On the server's tab, or with new designs on the server, the backup goes there, into the open folder, its folders made below it.
     await serverAnswer.wait();
     const toServer = (dashboardSection === "shared" && sharedEnabledRef.current) || newDesignsGoToServer();
-    const serverBase = sharedPathRef.current;
+    const serverBase = writableStorePath(sharedPathRef.current);
     let serverProblem = "";
     // Each design goes on its card as soon as it is stored, with its picture, and is not kept in memory beyond its
     // turn (#1945): an iPad's Safari ends a page that holds a whole backup's designs at once, and a restore cut off
@@ -5113,7 +5142,9 @@ function Dashboard({
   }, [projects, descriptionsChanged]);
 
   // What can be chosen is what the open list shows: the designs of this browser, or those of the server folder.
-  const selectableKeys = activeSection === "shared"
+  // In the students' folder a teacher only reads (Discussion #2536): nothing there is moved, renamed or chosen.
+  const studentsHere = activeSection === "shared" && inStudentsFolder(sharedPath) && !searchResults;
+  const selectableKeys = studentsHere ? [] : activeSection === "shared"
     ? shownSharedProjects.map((project) => serverDesignKey(sharedProjectKey(project)))
     : projects.map((project) => localDesignKey(project.id));
   const selectableSignature = selectableKeys.join("\n");
@@ -5271,6 +5302,8 @@ function Dashboard({
   // Folder cards and the steps of the trail are the same kind of target: they
   // only stand for different folders, so they share one set of handlers.
   const storeDropTarget = (targetPath: string) => {
+    // Nothing is dropped into the students' folder a teacher reads (Discussion #2536).
+    if (inStudentsFolder(targetPath)) return {};
     const accepts = () => {
       if (draggedSharedKey) return true;
       if (!draggedStoreFolderPath) return false;
@@ -5712,7 +5745,7 @@ function Dashboard({
                 <X size={17} />
                 <span>{t("shared.searchClear")}</span>
               </button>
-            ) : (
+            ) : studentsHere ? null : (
               <button
                 className="dashboard-select dashboard-backup-button"
                 type="button"
@@ -5815,7 +5848,7 @@ function Dashboard({
                           className={dropFolderPath === upTo ? "drop-target" : undefined}
                           {...storeDropTarget(upTo)}
                         >
-                          {segment}
+                          {upTo === STUDENTS_STORE_FOLDER ? t("shared.studentsFolder") : segment}
                         </button>
                       </Fragment>
                     );
@@ -5823,6 +5856,7 @@ function Dashboard({
                 </nav>
                 )}
               </div>
+              {studentsHere ? <p className="dashboard-section-subtitle" role="note">{t("shared.studentsReadOnly")}</p> : null}
               {selectionBar}
               {/* Inside a folder the grid is drawn even when there is nothing in
                   it, because the way back is one of its tiles. */}
@@ -5844,7 +5878,7 @@ function Dashboard({
                         <span className="project-card-title" translate="no">..</span>
                         <span className="project-card-meta">
                           {parentStorePath(sharedPath)
-                            ? t("shared.parentFolderIn", { name: parentStorePath(sharedPath).split("/").slice(-1)[0] })
+                            ? t("shared.parentFolderIn", { name: storeFolderLabel(parentStorePath(sharedPath)) })
                             : t("shared.parentFolderRoot")}
                         </span>
                       </button>
@@ -5852,8 +5886,10 @@ function Dashboard({
                   ) : null}
                   {shownSharedFolders.map((folder) => {
                     const folderPath = joinStorePath(folder.path ?? sharedPath, folder.name);
-                    const nameParts = folderNameParts(folder.name);
-                    const canMoveFolder = !searchResults && !selecting && !isShapesFolder(folder);
+                    const studentsFolder = folderPath === STUDENTS_STORE_FOLDER;
+                    const nameParts = studentsFolder ? { emoji: null, label: t("shared.studentsFolder") } : folderNameParts(folder.name);
+                    // The students' folder and the folders in it are read only (Discussion #2536): none of them moves.
+                    const canMoveFolder = !searchResults && !selecting && !isShapesFolder(folder) && !inStudentsFolder(folderPath);
                     return (
                     <article
                       className={`project-card server-folder-card${draggedStoreFolderPath === folderPath ? " dragging" : ""}${dropFolderPath === folderPath ? " drop-target" : ""}`}
@@ -5878,7 +5914,9 @@ function Dashboard({
                         onClick={() => (searchResults ? openFolderFromSearch(folderPath) : onOpenStoreFolder(folderPath))}
                       >
                         <span className={`project-preview server-folder-preview${nameParts.emoji ? " folder-emoji-preview" : ""}`}>
-                          {isShapesFolder(folder)
+                          {studentsFolder
+                            ? <GraduationCap aria-hidden="true" />
+                            : isShapesFolder(folder)
                             ? <Shapes aria-hidden="true" />
                             : nameParts.emoji
                               ? <span className="folder-emoji" aria-hidden="true">{nameParts.emoji}</span>
@@ -5887,13 +5925,14 @@ function Dashboard({
                         <span className="project-card-title" translate="no" title={nameParts.emoji ? folder.name : undefined}>{nameParts.label}</span>
                         <span className="project-card-meta">{searchResults
                           ? (folder.path ? t("shared.searchFolderIn", { name: folder.path }) : t("shared.searchFolderRoot"))
-                          : t("shared.folderMeta")}</span>
+                          : studentsFolder ? t("shared.studentsFolderMeta") : t("shared.folderMeta")}</span>
                       </button>
                       {/* Umbenennen und Loeschen eines Ordners gehoeren dorthin,
                           wo er steht - in der Trefferliste fuehrt die Kachel
                           erst einmal hin. */}
                       {/* The custom shapes folder is found by its name: it is not renamed or deleted. */}
-                      {searchResults || isShapesFolder(folder) ? null : (
+                      {/* Nor are the students' folder and the folders in it (Discussion #2536). */}
+                      {searchResults || isShapesFolder(folder) || inStudentsFolder(folderPath) ? null : (
                       <>
                       <button
                         className="project-menu-trigger"
@@ -5957,15 +5996,16 @@ function Dashboard({
                     const key = sharedProjectKey(project);
                     const where = project.path ?? "";
                     const isOpening = openingSharedKey === key;
+                    const studentDesign = inStudentsFolder(where);
                     return (
                     <article
                       className={`project-card shared-project-card${isOpening ? " is-opening" : ""}${draggedSharedKey === key ? " dragging" : ""}${selecting ? " selectable" : ""}${selecting && selectedKeys.has(serverDesignKey(key)) ? " selected" : ""}`}
                       key={key}
-                      draggable={!searchResults && !selecting && !isOpening}
-                      title={searchResults || project.description ? undefined : t(canTakeIntoBrowser ? "shared.dragHintBrowserTab" : "shared.dragHint")}
+                      draggable={!searchResults && !selecting && !isOpening && !studentDesign}
+                      title={studentDesign ? t("shared.studentDesignHint") : searchResults || project.description ? undefined : t(canTakeIntoBrowser ? "shared.dragHintBrowserTab" : "shared.dragHint")}
                       onContextMenu={(event) => {
                         // A right click opens the card's menu, as on a design of this browser (Discussion #2278).
-                        if (selecting) return;
+                        if (selecting || studentDesign) return;
                         event.preventDefault();
                         setOpenProjectMenuId(null);
                         setOpenFolderMenuName(null);
@@ -6040,7 +6080,7 @@ function Dashboard({
                       ) : null}
                       {selecting ? (
                         <span className="project-card-check" aria-hidden="true"><Check size={16} strokeWidth={3} /></span>
-                      ) : (
+                      ) : studentDesign ? null : (
                       <button
                         className="project-menu-trigger"
                         type="button"
@@ -6056,7 +6096,7 @@ function Dashboard({
                         <EllipsisVertical size={19} strokeWidth={2.5} />
                       </button>
                       )}
-                      {!selecting && openSharedProjectMenuKey === key ? (
+                      {!selecting && !studentDesign && openSharedProjectMenuKey === key ? (
                         <div className={cardMenuClass} role="menu" aria-label={t("shared.menuFor", { name: project.name })}>
                           {/* Verschieben bietet die Ordner an, die hier offen
                               stehen - in einer Trefferliste waeren das die
