@@ -50,7 +50,7 @@ import { automaticFlexiJoints, automaticFoldJoints, DEFAULT_FLEXI_FOLD, FLEXI_DE
 import { isLidBox, lidBodyUp, lidGroupBody, lidLatchOnBox, lidGroupBodyResized, lidGroupStretched, lidOnOtherEndOnly, lidOnTop, lidPartsTurned, lidPlaceAgain, lidSetMoved, lidSetToPlateMiddle, lidsAllOnTop, lidBodyUnderTexture, lidToChange, lidTurnedWithHinge, lidTurnsWithHinge } from "@/lib/lidGroup";
 import { shellInsertForShapes, shellInsertLaid } from "@/lib/shellInsertShapes";
 import { SHELL_INSERT_LID_ROOM, SHELL_INSERT_ROOF_ROOM } from "@/lib/shellInsert";
-import { LID_DEFAULTS, groupedWithMagnets, lidTargetsWithoutCorners, lidHingedBefore, lidPanelAsk, lidPreviewParts, type LidPreviewPart, lidLabelHoles, lidLabelsFit, lidLabelsMoved, lidDefaults, lidNeckFit, lidNeckFitPatch, lidStandardThread, magnetPocketDepth, normalizeLidOptions, type LidOptions, type LidThreadStandard } from "@/lib/lidTool";
+import { LID_DEFAULTS, groupedWithMagnets, lidTargetsWithoutCorners, lidHingedBefore, lidPanelAsk, lidPreviewParts, type LidPreviewPart, lidLabelHoles, lidLabelsFit, lidLabelsMoved, lidDefaults, lidNeckFit, readLidCentreOnPlate, storeLidCentreOnPlate, lidNeckFitPatch, lidStandardThread, magnetPocketDepth, normalizeLidOptions, type LidOptions, type LidThreadStandard } from "@/lib/lidTool";
 import { boltSplitFits, boltSplitStatus, type BoltSplitOptions } from "@/lib/boltSplit";
 import { MOLD_CAST_MATERIAL_DATA, MOLD_DEFAULTS, MOLD_SHEET_SETTINGS, moldSheetFor, moldOpeningAngles, moldOpeningAt, moldOpeningVector, moldPouredMaterial, normalizeMoldOpenings, normalizeMoldOptions, type MoldAnalysis, type MoldFigures, type MoldOpeningKind, type MoldOptions } from "@/lib/moldTool";
 import { readMoldSettings, writeMoldSettings } from "@/lib/moldSettings";
@@ -11803,10 +11803,11 @@ export function LayerlingEditor({
     closeSplit();
     setMoldTool(null);
     // The gap and the hinge pin's play start from the printer's play when it is measured (printerPlay.ts).
-    // A body that has a lid starts from that lid's settings: Apply changes it (changeLid).
+    // A body that has a lid starts from that lid's settings: Apply changes it (changeLid). A new lid moves the box to the
+    // middle of the plate as the last one was asked to (Discussion #2308).
     const open = () => {
       const has = targets.length === 1 ? lidOnTop(shapesRef.current, targets[0]) : undefined;
-      const start = lidDefaults(getPrinterPlay());
+      const start = { ...lidDefaults(getPrinterPlay()), centreOnPlate: readLidCentreOnPlate() };
       closeOtherBodyTools("lid");
       setLidTool({ ...(has ? normalizeLidOptions(has.lidFor!.options, start) : start), targetIds: targets.map((shape) => shape.id), busy: false, error: null });
     };
@@ -28135,7 +28136,11 @@ export function LayerlingEditor({
           workspace={workspaceSettings}
           busy={lidTool.busy}
           error={lidTool.error}
-          onChange={(patch) => setLidTool((current) => current ? { ...current, ...patch, error: null } : current)}
+          onChange={(patch) => {
+            // The middle of the plate is remembered as it is ticked or unticked, for the next lid (Discussion #2308).
+            if (typeof patch.centreOnPlate === "boolean") storeLidCentreOnPlate(patch.centreOnPlate);
+            setLidTool((current) => current ? { ...current, ...patch, error: null } : current);
+          }}
           onApply={applyLidTool}
           onCancel={() => setLidTool(null)}
           neck={lidNeckTop && lidTool.type === "screw" && lidTool.threadStandard !== "own" ? {
