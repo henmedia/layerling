@@ -208,5 +208,19 @@
     "guide": {
       "section": "gridfinity"
     }
+  },
+  {
+    "topic": {
+      "en": "Fixes",
+      "de": "Fehlerbehebungen"
+    },
+    "title": {
+      "en": "Typed rotation keeps turned bodies, moulds keep their walls",
+      "de": "Eingetippter Drehwinkel behält gedrehte Körper, Gussformen behalten ihre Wände"
+    },
+    "body": {
+      "en": "A typed rotation angle no longer sets bodies that are already turned back to 0 when you press Enter without a change. With several bodies selected, the typed angle turns them together about the pivot, as dragging the arrow does.\n\nMoulds: the cone keys of a long four-part mould and of a low two-part mould stay inside the wall, the clamp ears stay within the block so the bolt holes go right through, and a relief stamp gets a plate wide enough for it.\n\nAlso fixed:\n– Hollow & offset, stencil bridges and the array tool no longer change a body you lock or hide while their window is open.\n– Deleting a curved sketch side or turning a point into a corner no longer leaves stray handles at the other end.\n– A one-layer name tag with a logo and a key ring hole draws the ear once.\n– A worm gear set with 4 starts gets the module you asked for.\n\nWhile you move the mouse, the point snap and the protractor do less work, and a long Shift drag of the pivot over fine meshes no longer piles up memory.",
+      "de": "Ein eingetippter Drehwinkel dreht bereits gedrehte Körper nicht mehr auf 0 zurück, wenn du Enter ohne Änderung drückst. Sind mehrere Körper ausgewählt, dreht der eingetippte Winkel sie gemeinsam um den Drehpunkt, wie das Ziehen am Pfeil.\n\nGussformen: Die Zentrierkegel einer langen vierteiligen und einer niedrigen zweiteiligen Form bleiben in der Wand, die Spannlaschen bleiben im Block, sodass die Schraubenlöcher durchgehen, und ein Reliefstempel bekommt eine Grundplatte, die groß genug ist.\n\nAußerdem behoben:\n– Aushöhlen & Versetzen, Schablonenstege und Anordnen ändern keinen Körper mehr, den du bei offenem Fenster sperrst oder ausblendest.\n– Wer in einer Skizze eine gebogene Seite löscht oder einen Punkt zur Ecke macht, behält am anderen Ende keine verwaisten Griffe mehr.\n– Ein einschichtiges Namensschild mit Logo und Schlüsselringloch zeichnet die Öse nur einmal.\n– Ein Schneckengetriebe mit 4 Gängen bekommt das Modul, das du eingestellt hast.\n\nBeim Bewegen der Maus haben das Punktfangen und der Winkelmesser weniger zu rechnen, und langes Ziehen des Drehpunkts mit Umschalt über feinen Netzen belegt nicht mehr immer mehr Speicher."
+    }
   }
 ]
