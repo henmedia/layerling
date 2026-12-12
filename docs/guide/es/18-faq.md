@@ -428,6 +428,12 @@ Para la impresora, 3MF o STL. 3MF conserva cada cuerpo como una pieza con su nom
 
 Más información: [Exportar](chapter:files-and-saving#exportar)
 
+### Mi 3MF se abre en una sola placa en el slicer. ¿Cómo consigo una placa por pieza?
+
+El 3MF de layerling no lleva placas propias: Bambu Studio y OrcaSlicer solo leen las placas de un 3MF junto con los ajustes del proyecto, y estos sustituirían tus propios perfiles de impresora, filamento y proceso, por eso la exportación los omite. Tras abrir el archivo pulsa **Arrange** (A) en el slicer: las piezas que ocupan casi toda la cama van una por placa. O elige {{ui:export.platesEach}} en {{ui:export.plates}} al exportar: obtienes un ZIP con un 3MF por placa.
+
+Más información: [Exportar](chapter:files-and-saving#exportar)
+
 ### ¿Cómo llegan mis colores al laminador?
 
 Exporta en 3MF. Cada cuerpo conserva su color, y un cuerpo pintado de varios colores lleva la pintura en sus caras. Al abrirlo, Bambu Studio y OrcaSlicer preguntan cómo se asignan los colores a tus filamentos. Cada cuerpo llega con el filamento de su color, que puedes cambiar en el laminador; un cuerpo de varios colores tiene además sus caras pintadas con sus filamentos, de modo que OrcaSlicer y los laminadores basados en él también toman esos colores. La ventana de exportación muestra los colores en {{ui:export.colors.title}}, numerados en el orden en que el laminador los convierte en los filamentos 1, 2, 3 …: si en la impresión salen colores cambiados, mira qué filamento recibió cada número. Dos colores casi iguales siguen siendo dos filamentos; {{ui:export.colors.merge}} los une en uno.

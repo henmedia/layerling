@@ -428,6 +428,12 @@ Za tiskalnik 3MF ali STL. 3MF ohrani vsako telo kot del z imenom in barvo; STL j
 
 Več: [Izvoz](chapter:datoteke-in-shranjevanje#izvoz)
 
+### Moj 3MF se v slicerju odpre na eni plošči. Kako dobim ploščo za vsak kos?
+
+3MF iz layerlinga nima lastnih plošč: Bambu Studio in OrcaSlicer plošče iz 3MF prebereta le skupaj z nastavitvami projekta, te pa bi zamenjale tvoje profile tiskalnika, filamenta in procesa, zato jih izvoz izpusti. Po odprtju datoteke v slicerju pritisni **Arrange** (A): kosi, ki zasedejo večino podlage, gredo po eden na ploščo. Ali pa pri izvozu pod {{ui:export.plates}} izberi {{ui:export.platesEach}}: dobiš ZIP z enim 3MF na ploščo.
+
+Več: [Izvoz](chapter:datoteke-in-shranjevanje#izvoz)
+
 ### Kako spravim svoje barve v rezalnik?
 
 Izvozi 3MF. Vsako telo ohrani svojo barvo, telo, pobarvano z več barvami, pa ima barve na svojih ploskvah. Bambu Studio in OrcaSlicer ob odpiranju vprašata, kako se barve ujemajo s tvojimi filamenti. Vsako telo pride s filamentom svoje barve, ki ga lahko v rezalniku spremeniš; telo z več barvami ima ploskve pobarvane še z njihovimi filamenti, tako da te barve prevzamejo tudi OrcaSlicer in rezalniki, zgrajeni na njem. Okno za izvoz pokaže barve pod {{ui:export.colors.title}}, oštevilčene v vrstnem redu, v katerem jih rezalnik spremeni v filamente 1, 2, 3 …: če pridejo barve v tisku zamenjane, poglej, kateri filament je dobila katera številka. Dve skoraj enaki barvi sta kljub temu dva filamenta; {{ui:export.colors.merge}} ju združi v eno.

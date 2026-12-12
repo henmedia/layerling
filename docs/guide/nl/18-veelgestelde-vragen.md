@@ -428,6 +428,12 @@ Voor de printer 3MF of STL. 3MF bewaart elk lichaam als onderdeel met naam en kl
 
 Meer: [Exporteren](chapter:bestanden-en-opslaan#exporteren)
 
+### Mijn 3MF opent in de slicer op één plaat. Hoe krijg ik één plaat per onderdeel?
+
+De 3MF van layerling bevat geen eigen platen: Bambu Studio en OrcaSlicer lezen de platen uit een 3MF alleen samen met de projectinstellingen, en die zouden je eigen printer-, filament- en procesprofielen vervangen, daarom laat de export ze weg. Druk na het openen in de slicer op **Arrange** (A): onderdelen die het grootste deel van het bed innemen, komen één per plaat. Of kies bij het exporteren onder {{ui:export.plates}} {{ui:export.platesEach}}: je krijgt een ZIP met één 3MF per plaat.
+
+Meer: [Exporteren](chapter:bestanden-en-opslaan#exporteren)
+
 ### Hoe komen mijn kleuren in de slicer?
 
 Exporteer 3MF. Elk lichaam houdt zijn kleur, en een lichaam dat in meerdere kleuren is beschilderd, heeft de verf op zijn vlakken. Bambu Studio en OrcaSlicer vragen bij het openen hoe de kleuren aan je filamenten moeten worden gekoppeld. Elk lichaam komt binnen op het filament van zijn kleur, dat je in de slicer kunt wijzigen; bij een lichaam met meerdere kleuren zijn ook de vlakken beschilderd met hun filamenten, zodat ook OrcaSlicer en de slicers die daarop gebouwd zijn die kleuren overnemen. Het exportvenster toont de kleuren onder {{ui:export.colors.title}}, genummerd in de volgorde waarin de slicer er filament 1, 2, 3 … van maakt: komen kleuren in de print verwisseld uit, kijk dan welk filament elk nummer kreeg. Twee bijna gelijke kleuren worden toch twee filamenten; {{ui:export.colors.merge}} maakt er één van.

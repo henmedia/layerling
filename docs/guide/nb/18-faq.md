@@ -428,6 +428,12 @@ Til skriveren: 3MF eller STL. 3MF beholder hvert legeme som en del med navn og f
 
 Mer: [Eksportere](chapter:files-and-saving#exporting)
 
+### 3MF-en min åpnes på én plate i slicer-programmet. Hvordan får jeg én plate per del?
+
+layerlings 3MF har ingen egne plater: Bambu Studio og OrcaSlicer leser bare platene fra en 3MF sammen med prosjektinnstillingene, og de ville ha erstattet dine egne skriver-, filament- og prosessprofiler, så eksporten utelater dem. Trykk **Arrange** (A) i slicer-programmet etter at filen er åpnet: deler som tar det meste av byggeplaten, havner én per plate. Eller velg {{ui:export.platesEach}} under {{ui:export.plates}} i eksporten: da får du en ZIP med én 3MF per plate.
+
+Mer: [Eksportere](chapter:files-and-saving#exporting)
+
 ### Hvordan kommer fargene mine over i sliceren?
 
 Eksporter 3MF. Hvert legeme beholder fargen sin, og et legeme som er malt i flere farger, har malingen på flatene sine. Bambu Studio og OrcaSlicer spør ved åpning hvordan fargene skal kobles til filamentene dine. Hvert legeme kommer inn på filamentet til fargen sin, noe du kan endre i sliceren; et legeme med flere farger har i tillegg flatene sine malt med filamentene sine, slik at OrcaSlicer og slicerne som bygger på den, også tar over disse fargene. Eksportvinduet lister opp fargene under {{ui:export.colors.title}}, nummerert i den rekkefølgen sliceren gjør dem til filament 1, 2, 3 …: hvis farger blir byttet om i utskriften, sjekk hvilket filament hvert nummer fikk. To farger som ser nesten like ut, blir likevel to filamenter; knappen {{ui:export.colors.merge}} slår dem sammen til én farge.

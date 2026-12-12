@@ -428,6 +428,12 @@ Yazıcı için 3MF veya STL. 3MF her gövdeyi adı ve rengiyle bir parça olarak
 
 Daha fazla bilgi: [Dışa aktarma](chapter:files-and-saving#exporting)
 
+### 3MF dosyam dilimleyicide tek plakada açılıyor. Her parça için bir plakayı nasıl alırım?
+
+layerling'in 3MF dosyası kendi plakalarını taşımaz: Bambu Studio ve OrcaSlicer bir 3MF'teki plakaları yalnızca proje ayarlarıyla birlikte okur, bu ayarlar da kendi yazıcı, filament ve işlem profillerinin yerine geçeceği için dışa aktarma bunları dosyaya koymaz. Dosyayı açtıktan sonra dilimleyicide **Arrange** (A) tuşuna bas: tablanın çoğunu kaplayan parçalar plaka başına bir tane yerleşir. Ya da dışa aktarırken {{ui:export.plates}} altında {{ui:export.platesEach}} seçeneğini seç: plaka başına bir 3MF içeren bir ZIP alırsın.
+
+Daha fazla bilgi: [Dışa aktarma](chapter:files-and-saving#exporting)
+
 ### Renklerim dilimleyiciye nasıl aktarılır?
 
 3MF olarak dışa aktarın. Her gövde rengini korur ve birden fazla renkte boyanmış bir gövde boyayı yüzeylerinde taşır. Bambu Studio ve OrcaSlicer, açılışta renklerin filamentlerinize nasıl eşleneceğini sorar. Her gövde kendi rengindeki filamentle gelir ve bunu dilimleyicide değiştirebilirsiniz; birden fazla renge sahip bir gövdenin yüzeyleri de kendi filamentleriyle boyanmış olur, böylece OrcaSlicer ve onun üzerine kurulu dilimleyiciler bu renkleri de alır. Dışa aktarma penceresi renkleri {{ui:export.colors.title}} altında, dilimleyicinin onları 1, 2, 3 … filamentlerine atadığı sırayla listeler: baskıda renkler yer değiştirmiş çıkarsa her numaranın hangi filamenti aldığını kontrol edin. Birbirine neredeyse benzeyen iki renk yine de iki ayrı filament olur; {{ui:export.colors.merge}} bunları tek bir renk yapar.

@@ -428,6 +428,12 @@ Pro tiskárnu 3MF nebo STL. 3MF zachová každé těleso jako díl s názvem a b
 
 Více: [Export](chapter:files-and-saving#export)
 
+### Moje 3MF se v slicru otevře na jedné desce. Jak dostanu každý kus na vlastní desku?
+
+3MF z layerlingu nenese vlastní desky: Bambu Studio a OrcaSlicer čtou desky z 3MF jen spolu s nastavením projektu a to by nahradilo tvé vlastní profily tiskárny, filamentu a procesu, proto je export vynechává. Po otevření souboru stiskni ve slicru **Arrange** (A): kusy, které zabírají většinu podložky, půjdou po jednom na desku. Nebo zvol při exportu v {{ui:export.plates}} možnost {{ui:export.platesEach}}: dostaneš ZIP s jedním 3MF na desku.
+
+Více: [Export](chapter:files-and-saving#export)
+
 ### Jak dostanu své barvy do sliceru?
 
 Exportujte 3MF. Každé těleso si ponechá barvu a těleso pomalované více barvami nese malbu na svých plochách. Bambu Studio a OrcaSlicer se při otevření zeptají, jak barvy přiřadit k vašim filamentům. Každé těleso přijde s filamentem své barvy, který ve sliceru můžete změnit; těleso s více barvami má navíc plochy pomalované jejich filamenty, takže tyto barvy převezmou i OrcaSlicer a slicery na něm postavené. Okno exportu ukazuje barvy pod {{ui:export.colors.title}}, očíslované v pořadí, v jakém z nich slicer udělá filamenty 1, 2, 3 …: pokud výtisk vyjde s prohozenými barvami, zkontrolujte, jaký filament dostalo které číslo. Dvě skoro stejné barvy jsou přesto dva filamenty; {{ui:export.colors.merge}} z nich udělá jednu.

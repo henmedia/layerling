@@ -428,6 +428,12 @@ Para a impressora, 3MF ou STL. O 3MF mantém cada sólido como uma peça com nom
 
 Saiba mais: [Exportando](chapter:files-and-saving#exporting)
 
+### Meu 3MF abre numa só placa no slicer. Como consigo uma placa por peça?
+
+O 3MF do layerling não traz placas próprias: o Bambu Studio e o OrcaSlicer só leem as placas de um 3MF junto com as configurações do projeto, e elas substituiriam seus próprios perfis de impressora, filamento e processo, por isso a exportação as deixa de fora. Depois de abrir o arquivo, aperte **Arrange** (A) no slicer: as peças que ocupam quase toda a mesa vão uma por placa. Ou escolha {{ui:export.platesEach}} em {{ui:export.plates}} na exportação: você recebe um ZIP com um 3MF por placa.
+
+Saiba mais: [Exportando](chapter:files-and-saving#exporting)
+
 ### Como as minhas cores chegam ao fatiador?
 
 Exporte em 3MF. Cada sólido mantém a sua cor, e um sólido pintado com várias cores leva a pintura nas faces. Ao abrir, o Bambu Studio e o OrcaSlicer perguntam como as cores correspondem aos seus filamentos. Cada sólido chega com o filamento da sua cor, que você pode trocar no fatiador; um sólido de várias cores também tem as faces pintadas com os seus filamentos, de modo que o OrcaSlicer e os fatiadores baseados nele também assumem essas cores. A janela de exportação mostra as cores em {{ui:export.colors.title}}, numeradas na ordem em que o fatiador as transforma nos filamentos 1, 2, 3 …: se as cores saírem trocadas na impressão, veja qual filamento cada número recebeu. Duas cores quase iguais continuam sendo dois filamentos; {{ui:export.colors.merge}} junta as duas em uma.

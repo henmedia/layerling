@@ -428,6 +428,12 @@ Tulostimelle 3MF tai STL. 3MF säilyttää jokaisen kappaleen omana osanaan nimi
 
 Lisätietoja: [Vienti](chapter:files-and-saving#exporting)
 
+### 3MF avautuu viipalointiohjelmassa yhdelle alustalle. Miten saan jokaisen kappaleen omalle alustalleen?
+
+layerlingin 3MF ei sisällä omia alustoja: Bambu Studio ja OrcaSlicer lukevat alustat 3MF-tiedostosta vain yhdessä sen projektiasetusten kanssa, ja ne korvaisivat omat tulostin-, filamentti- ja prosessiprofiilisi, joten vienti jättää ne pois. Paina tiedoston avaamisen jälkeen viipalointiohjelmassa **Arrange** (A): kappaleet, jotka vievät suurimman osan pöydästä, menevät yksi kullekin alustalle. Tai valitse viennissä kohdassa {{ui:export.plates}} {{ui:export.platesEach}}: saat ZIP-tiedoston, jossa on yksi 3MF alustaa kohden.
+
+Lisätietoja: [Vienti](chapter:files-and-saving#exporting)
+
 ### Miten värini siirtyvät viipalointiohjelmaan?
 
 Vie 3MF-muodossa. Jokainen kappale säilyttää värinsä, ja usealla värillä maalattu kappale kuljettaa maalauksen pinnoillaan. Bambu Studio ja OrcaSlicer kysyvät avattaessa, miten värit vastaavat filamenttejasi. Jokainen kappale tuodaan oman värinsä filamentille, jonka voit vaihtaa viipalointiohjelmassa; useampivärisen kappaleen pinnat on lisäksi maalattu omilla filamenteillaan, joten OrcaSlicer ja siihen pohjautuvat viipalointiohjelmat ottavat myös nuo värit mukaan. Vienti-ikkuna luettelee värit otsikon {{ui:export.colors.title}} alla numeroituina siinä järjestyksessä, jossa viipalointiohjelma tekee niistä filamentit 1, 2, 3 …: jos värit menevät tulosteessa sekaisin, tarkista minkä filamentin kukin numero sai. Kaksi lähes samanlaista väriä muuttuu silti kahdeksi eri filamentiksi; painike {{ui:export.colors.merge}} yhdistää ne yhdeksi.
