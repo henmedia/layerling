@@ -6544,17 +6544,28 @@ export function WorkplaneViewport({
   const finishTransformRef = useRef(finishTransform);
   finishTransformRef.current = finishTransform;
 
+  // The body's own side a mark on the plate stands for (#419): on a body turned on its side or laid flat, the width
+  // on screen can be its own depth or height. The same mapping as the size patch below.
+  const ownAxisForMark = useCallback((shape: WorkplaneShape, markAxis: "width" | "depth" | "height"): "width" | "depth" | "height" => {
+    const sizeFrame = selectionFrameForShapes([shape], [shape.id]);
+    const markFrame = selectionFrameForShapes([shape], [shape.id], placementWorkplaneRef.current);
+    return (markFrame && sizeFrame ? ownSideForMark(markFrame, sizeFrame, markAxis)?.axis : null) ?? markAxis;
+  }, []);
+
   // The calculation a box was last set from (#180), while it still gives the body's size; the
   // box then opens on the formula instead of the number, as the Properties field does.
   const formulaForDimensionMark = useCallback((mark: DimensionMark): string | undefined => {
     if (mark.axis !== "width" && mark.axis !== "depth" && mark.axis !== "height") return undefined;
     const shape = shapesRef.current.find((entry) => entry.id === selectedIdsRef.current[0]);
-    const formula = shape?.formulas?.[DIMENSION_FORMULA_FIELDS[mark.axis]];
-    if (!shape || !formula) return undefined;
+    if (!shape) return undefined;
+    // The field the mark sets on a body turned on its side or laid flat is one of its own sides, as the size is.
+    const axis = ownAxisForMark(shape, mark.axis);
+    const formula = shape.formulas?.[DIMENSION_FORMULA_FIELDS[axis]];
+    if (!formula) return undefined;
     const frame = selectionFrameForShapes([shape], [shape.id]);
-    const extent = mark.axis === "width" ? frame?.width ?? shapeWidth(shape) : mark.axis === "depth" ? frame?.depth ?? shapeDepth(shape) : frame?.height ?? shape.height;
+    const extent = axis === "width" ? frame?.width ?? shapeWidth(shape) : axis === "depth" ? frame?.depth ?? shapeDepth(shape) : frame?.height ?? shape.height;
     return formulaMatchesMillimeters(formula, extent, parseMeasureMm) ? formula : undefined;
-  }, []);
+  }, [ownAxisForMark]);
 
   // Whether the framing square counts this size to the middle of the body: typing it then grows the body to both sides.
   const rulerCountsToMiddle = useCallback((axis: string) => {
@@ -6571,6 +6582,13 @@ export function WorkplaneViewport({
     return formulaMatchesMillimeters(formula, elevation, parseMeasureMm) ? formula : undefined;
   }, []);
 
+  // The selection's height above the plate as the lift arrow measures it, unrounded; null with nothing selected.
+  const currentLiftElevation = useCallback((): number | null => {
+    const activeWorkplane = placementWorkplaneRef.current;
+    const frame = selectionFrameForShapes(shapesRef.current, selectedIdsRef.current, activeWorkplane);
+    return frame ? liftGeometryForFrame(frame, activeWorkplane).elevation : null;
+  }, []);
+
   const beginDimensionEdit = useCallback((mark: DimensionMark) => {
     const id = selectedIdsRef.current[0];
     const isCornerRulerMidpoint = rulerCountsToMiddle(mark.axis);
@@ -6580,10 +6598,12 @@ export function WorkplaneViewport({
       lastResizeAnchorRef.current = null;
     }
     setPinnedMeasureKey(mark.handleKey);
-    // The height above the plate, shown with the other sizes (#979), keeps its calculation as the arrow's box does.
-    const formula = mark.axis === "elevation" ? elevationFormulaFor(parseMeasureMm(mark.label)) : formulaForDimensionMark(mark);
-    setEditingDimension({ key: mark.key, axis: mark.axis, x: mark.labelX, y: mark.labelY, value: formula ?? mark.label });
-  }, [elevationFormulaFor, formulaForDimensionMark, rememberResizeAnchor]);
+    // The height above the plate, shown with the other sizes (#979), keeps its calculation as the arrow's box does. It is
+    // matched against the body's real height, not the label, which is rounded (to 1/64 in in inches).
+    const formula = mark.axis === "elevation" ? elevationFormulaFor(currentLiftElevation() ?? parseMeasureMm(mark.label)) : formulaForDimensionMark(mark);
+    const value = formula ?? mark.label;
+    setEditingDimension({ key: mark.key, axis: mark.axis, x: mark.labelX, y: mark.labelY, value, original: value });
+  }, [currentLiftElevation, elevationFormulaFor, formulaForDimensionMark, rememberResizeAnchor]);
 
   const beginLiftEdit = useCallback((handleKey: string, x: number, y: number) => {
     if (suppressNextLiftEditRef.current) {
@@ -6604,12 +6624,14 @@ export function WorkplaneViewport({
     setPinnedMeasureKey(elevationMark?.handleKey ?? handleKey);
     setActiveRotationWheel(false);
     setRotationReadout(null);
+    const value = elevationFormulaFor(elevation) ?? formatMeasure(elevation, workspaceRef.current.accuracy);
     setEditingDimension({
       key: "elevation",
       axis: "elevation",
       x: clamp(editX, 44, Math.max(44, (transformOverlayRef.current?.width ?? 900) - 44)),
       y: clamp(editY, 34, Math.max(34, (transformOverlayRef.current?.height ?? 600) - 34)),
-      value: elevationFormulaFor(elevation) ?? formatMeasure(elevation, workspaceRef.current.accuracy),
+      value,
+      original: value,
     });
   }, [elevationFormulaFor]);
 
@@ -6726,12 +6748,13 @@ export function WorkplaneViewport({
     const patch = pulleySizedPatch(shape, sized);
     // The calculation rides along with the size it set, in the same change (#180); a plain number clears it.
     const formula = formulaToRemember(text);
-    return shape.formulas || formula ? { ...patch, formulas: withFieldFormula(shape.formulas, DIMENSION_FORMULA_FIELDS[axis], formula) } : patch;
-  }, [dimensionSizePatchFor]);
+    // On the body's own side the size went to (#419), so the Properties field and the box find it again.
+    return shape.formulas || formula ? { ...patch, formulas: withFieldFormula(shape.formulas, DIMENSION_FORMULA_FIELDS[ownAxisForMark(shape, axis)], formula) } : patch;
+  }, [dimensionSizePatchFor, ownAxisForMark]);
 
   // Width, depth or height typed for several bodies at once (#259). The box shows the size of the
   // whole selection, so the number sets that: every body is scaled with it, as when it is dragged.
-  const applyTypedSelectionSize = useCallback((typed: { axis: "width" | "depth" | "height"; text: string }[], keepProportions = false) => {
+  const applyTypedSelectionSize = useCallback((typed: { axis: "width" | "depth" | "height"; text: string; mm?: number }[], keepProportions = false) => {
     const ids = selectedIdsRef.current;
     const frame = selectionFrameForShapes(shapesRef.current, ids, placementWorkplaneRef.current);
     if (ids.length < 2 || !frame) return;
@@ -6740,7 +6763,8 @@ export function WorkplaneViewport({
     const singleValue = single ? resolveMeasureMm(single.text, single.axis === "width" ? frame.width : single.axis === "depth" ? frame.depth : frame.height) : NaN;
     const factor = single ? singleValue / (single.axis === "width" ? frame.width : single.axis === "depth" ? frame.depth : frame.height) : NaN;
     const edits = single && Number.isFinite(factor) && factor > 0
-      ? (["width", "depth", "height"] as const).map((axis) => ({ axis, text: String((axis === "width" ? frame.width : axis === "depth" ? frame.depth : frame.height) * factor) }))
+      // In millimetres already: as text they were read again in the workspace unit (2 in became 50.8 in).
+      ? (["width", "depth", "height"] as const).map((axis) => ({ axis, text: "", mm: (axis === "width" ? frame.width : axis === "depth" ? frame.depth : frame.height) * factor }))
       : typed;
     const items: TransformDragItem[] = frame.ids
       .map((id) => shapesRef.current.find((entry) => entry.id === id))
@@ -6755,7 +6779,7 @@ export function WorkplaneViewport({
     let height: number | undefined;
     edits.forEach((entry) => {
       const extent = entry.axis === "width" ? frame.width : entry.axis === "depth" ? frame.depth : frame.height;
-      const value = resolveMeasureMm(entry.text, extent);
+      const value = entry.mm ?? resolveMeasureMm(entry.text, extent);
       if (!(Number.isFinite(value) && value > 0)) return;
       if (entry.axis === "height") {
         const maxHeight = Math.max(...items.map((item) => typedDimensionLimit(workspace, item.startShape.kind, frame.height)));
@@ -6795,6 +6819,13 @@ export function WorkplaneViewport({
     const shape = shapesRef.current.find((entry) => entry.id === id);
     if (!edit || !shape) {
       setEditingDimension(null);
+      return;
+    }
+    // Left as it opened (Tab on, or a click beside it): the label is rounded, to 1/64 in in inches, so reading it
+    // back would change the size or the height a little and drop its calculation. Nothing changes, as in the corner boxes.
+    if (edit.value.trim() === edit.original.trim()) {
+      setEditingDimension(null);
+      setPinnedMeasureKey(null);
       return;
     }
     if (edit.axis === "elevation") {

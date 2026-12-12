@@ -464,6 +464,8 @@ export type EditingDimension = {
   x: number;
   y: number;
   value: string;
+  /** The text the box opened with: left unchanged, it applies nothing (the label is rounded). */
+  original: string;
 } | null;
 
 /** Click on a corner handle: width and depth open together, like the usual X and Y boxes. */
