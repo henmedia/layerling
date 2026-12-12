@@ -5405,6 +5405,8 @@ export const MESSAGES_SL: Partial<Record<MessageKey, string>> = {
   "split.fromFaceHint": "Kako daleč je ravnina od izbrane ploskve. Vpišite -25 in se pomakne 25 pod ploskev; lega ravnine zgoraj še naprej kaže pravo višino.",
   "split.help": "Prosojna ravnina prikazuje točen rez. Povleci njeno puščico za premik ali uporabi Izberi ploskev, da jo položiš na ploskev. Zavrti jo okoli ene ali obeh osi za poševen rez.",
   "split.arrowKeysHint": "Puščične tipke premikajo ravnino po koraku mreže pripenjanja (Shift grobo, Alt fino).",
+  "split.seeThrough": "Prosojno",
+  "split.seeThroughHint": "Prikaži dele za razdelitev prosojno, samo v pogledu: projekt se ne spremeni. Tipka T.",
   "split.apply": "Razdeli model",
   "split.applying": "Razdeljevanje",
   "split.error.notClosed": "Izvorna mreža ni mogla tvoriti zaprtega telesa ({status}).",

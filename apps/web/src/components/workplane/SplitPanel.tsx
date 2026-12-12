@@ -252,6 +252,8 @@ export function SplitPanel({
   onRotationChange,
   onPositionChange,
   onSwapSides = () => undefined,
+  seeThrough = false,
+  onSeeThroughChange = () => undefined,
   onConnectorsChange,
   onApply,
   onCancel,
@@ -313,6 +315,9 @@ export function SplitPanel({
   onPositionChange: (position: number) => void;
   /** Turns the plane round by 180 degrees in place so the two halves swap roles (Discussion #2560). */
   onSwapSides?: () => void;
+  /** The parts to cut shown see-through, for the view only (Discussion #2653). */
+  seeThrough?: boolean;
+  onSeeThroughChange?: (value: boolean) => void;
   onConnectorsChange: (patch: Partial<SplitConnectorOptions>) => void;
   onApply: () => void;
   onCancel: () => void;
@@ -855,6 +860,13 @@ export function SplitPanel({
       {/* The plane's arrow, Pick face and the tilts: none of them is there when the plate puts the planes. */}
       {fit ? null : <p className="split-panel-help">{t("split.help")}</p>}
       {fit || evenly ? null : <p className="split-panel-help">{t("split.arrowKeysHint")}</p>}
+      {/* A div round the label: the connector ticks above are found as label.edge-modifier-check. */}
+      <div className="edge-modifier-check" title={t("split.seeThroughHint")}>
+        <label className="split-see-through">
+          <input type="checkbox" checked={seeThrough} onChange={(event) => onSeeThroughChange(event.currentTarget.checked)} />
+          <span>{t("split.seeThrough")}</span>
+        </label>
+      </div>
       {error ? <div className="split-panel-error" role="alert">{error}</div> : null}
 
       <div className="split-panel-footer">

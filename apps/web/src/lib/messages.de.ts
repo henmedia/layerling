@@ -7044,6 +7044,8 @@ export const MESSAGES_DE: Record<MessageKey, string> = {
   "split.fromFaceHint": "Wie weit die Ebene von der gewählten Fläche entfernt ist. Mit -25 rückt sie 25 unter die Fläche; die Ebenenlage darüber zeigt weiter die echte Höhe.",
   "split.help": "Die durchscheinende Ebene zeigt den Schnitt. Zieh am Pfeil, um sie zu verschieben, oder leg sie mit „Fläche wählen“ auf eine Fläche. Um eine oder beide Achsen gedreht schneidet sie schräg.",
   "split.arrowKeysHint": "Die Pfeiltasten verschieben die Ebene im Fangraster (Umschalt grob, Alt fein).",
+  "split.seeThrough": "Durchsichtig",
+  "split.seeThroughHint": "Die zu teilenden Teile nur in der Ansicht durchsichtig zeigen: das Projekt bleibt unverändert. Taste T.",
   "split.apply": "Modell teilen",
   "split.applying": "Teilt",
   "split.error.notClosed": "Das Ausgangsnetz konnte keinen geschlossenen Körper bilden ({status}).",

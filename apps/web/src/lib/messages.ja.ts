@@ -7017,6 +7017,8 @@ export const MESSAGES_JA: Partial<Record<MessageKey, string>> = {
   "split.fromFaceHint": "選んだ面から平面がどれだけ離れているかです。-25 と入力すると面の 25 下に移ります。上の「平面の位置」は実際の高さのままです。",
   "split.help": "半透明の平面が、正確な切り口をプレビューします。矢印をドラッグして移動するか、「面を選ぶ」で面に置きます。ななめに切るには、1つまたは両方の軸周りに回転させます。",
   "split.arrowKeysHint": "矢印キーでスナップグリッドのステップ単位に平面を動かせます（Shift で粗く、Alt で細かく）。",
+  "split.seeThrough": "透明",
+  "split.seeThroughHint": "分割する部品をビューだけで透明に表示します。プロジェクトは変更されません。キー T。",
   "split.apply": "モデルを分割",
   "split.applying": "分割中",
   "split.error.notClosed": "元のメッシュから閉じたソリッドを作れませんでした（{status}）。",

@@ -7028,6 +7028,8 @@ export const MESSAGES_ZH_CN: Partial<Record<MessageKey, string>> = {
   "split.fromFaceHint": "平面与所选面的距离。输入 -25，平面就移到该面下方 25 处；上方的平面位置仍显示实际高度。",
   "split.help": "半透明平面会预览精确的切割位置。拖动其箭头可移动，或用“拾取面”把它放到某个面上。绕一个或两个轴转动即可斜切。",
   "split.arrowKeysHint": "方向键按吸附网格步长移动平面（Shift 大步，Alt 微调）。",
+  "split.seeThrough": "透明",
+  "split.seeThroughHint": "仅在视图中把要分割的部件显示为透明：项目不会改变。快捷键 T。",
   "split.apply": "分割模型",
   "split.applying": "正在分割",
   "split.error.notClosed": "源网格无法形成封闭实体（{status}）。",

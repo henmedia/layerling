@@ -7009,6 +7009,8 @@ export const MESSAGES_FI: Partial<Record<MessageKey, string>> = {
   "split.fromFaceHint": "Kuinka kaukana taso on valitsemastasi pinnasta. Jos kirjoitat -25, taso siirtyy 25 yksikköä pinnan alapuolelle; yllä oleva tason sijainti säilyttää todellisen korkeuden.",
   "split.help": "Läpikuultava taso esikatselee tarkan leikkauksen. Siirrä sitä vetämällä nuolesta tai aseta se pinnalle painikkeella ”Valitse pinta”. Käännä sitä yhden tai molempien akselien ympäri vinoleikkausta varten.",
   "split.arrowKeysHint": "Nuolinäppäimet siirtävät tasoa tartuntaruudukon askelin (Vaihto karkea, Alt hieno).",
+  "split.seeThrough": "Läpinäkyvä",
+  "split.seeThroughHint": "Näytä jaettavat osat läpinäkyvinä vain näkymässä: projekti ei muutu. Näppäin T.",
   "split.apply": "Jaa malli",
   "split.applying": "Jaetaan",
   "split.error.notClosed": "Lähdeverkosta ei voitu muodostaa suljettua kappaletta ({status}).",

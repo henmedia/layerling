@@ -7023,6 +7023,8 @@ export const MESSAGES_FR: Partial<Record<MessageKey, string>> = {
   "split.fromFaceHint": "La distance entre le plan et la face choisie. Tapez -25 et il passe 25 sous la face ; la position du plan au-dessus garde la hauteur réelle.",
   "split.help": "Le plan translucide prévisualise la coupe exacte. Faites glisser sa flèche pour la déplacer ou utilisez Choisir une face pour la poser sur une face. Tournez-le autour d'un ou des deux axes pour une coupe en angle.",
   "split.arrowKeysHint": "Les touches fléchées déplacent le plan selon le pas de la grille (Maj grossier, Alt fin).",
+  "split.seeThrough": "Transparent",
+  "split.seeThroughHint": "Afficher transparentes les pièces à couper, dans la vue seulement : le projet n'est pas modifié. Touche T.",
   "split.apply": "Modèle divisé",
   "split.applying": "Fractionnement",
   "split.error.notClosed": "Le maillage source n'a pas pu former un solide fermé ({status}).",

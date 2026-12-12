@@ -7009,6 +7009,8 @@ export const MESSAGES_NB: Partial<Record<MessageKey, string>> = {
   "split.fromFaceHint": "Hvor langt planet står fra flaten du valgte. Skriv -25 for å plassere det 25 under flaten; planposisjonen ovenfor beholder den virkelige høyden.",
   "split.help": "Det halvgjennomsiktige planet forhåndsviser det nøyaktige snittet. Dra i pilen for å flytte det, eller bruk «Velg flate» for å legge det på en flate. Drei det rundt én eller begge akser for et skrått snitt.",
   "split.arrowKeysHint": "Piltastene flytter planet med rutenettstrinnet (Shift grovt, Alt fint).",
+  "split.seeThrough": "Gjennomsiktig",
+  "split.seeThroughHint": "Vis delene som skal deles gjennomsiktige, bare i visningen: prosjektet endres ikke. Tast T.",
   "split.apply": "Del modell",
   "split.applying": "Deler",
   "split.error.notClosed": "Kildenettet kunne ikke danne et lukket massivt legeme ({status}).",

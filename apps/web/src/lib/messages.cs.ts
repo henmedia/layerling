@@ -7016,6 +7016,8 @@ export const MESSAGES_CS: Record<MessageKey, string> = {
   "split.fromFaceHint": "Jak daleko je rovina od vybrané plochy. Zadejte -25 a posune se o 25 pod plochu; poloha roviny nad tím dál ukazuje skutečnou výšku.",
   "split.help": "Průsvitná rovina ukazuje přesný řez. Táhněte šipku pro posun nebo použijte Vybrat plochu. Pro šikmý řez ji otočte kolem jedné nebo obou os.",
   "split.arrowKeysHint": "Šipky posouvají rovinu po kroku přichytávací mřížky (Shift hrubě, Alt jemně).",
+  "split.seeThrough": "Průhledně",
+  "split.seeThroughHint": "Zobrazit dělené díly průhledně, jen v pohledu: projekt se nemění. Klávesa T.",
   "split.apply": "Rozdělit model",
   "split.applying": "Rozdělování",
   "split.error.notClosed": "Ze zdrojové sítě nelze vytvořit uzavřené těleso ({status}).",

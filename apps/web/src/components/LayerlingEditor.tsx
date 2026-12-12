@@ -3960,6 +3960,8 @@ export function LayerlingEditor({
   const [alignPreview, setAlignPreview] = useState<{ axis: AlignAxis; target: AlignTarget; size?: boolean; spread?: AlignSpread } | null>(null);
   const [mirrorMode, setMirrorMode] = useState(false);
   const [splitSession, setSplitSession] = useState<SplitSession | null>(null);
+  /** Split tool: the parts to cut are shown see-through (view only, the project is not touched; Discussion #2653). */
+  const [splitSeeThrough, setSplitSeeThrough] = useState(false);
   const [mirrorPreviewAxis, setMirrorPreviewAxis] = useState<AlignAxis | null>(null);
   // The pivot belongs to the selection it was set for; another selection
   // turns around its own centre again.
@@ -5594,11 +5596,15 @@ export function LayerlingEditor({
       const ghosts = shown.map((shape) => (operands.has(shape.id) && !shape.hole ? { ...shape, transparent: true } : shape));
       shown = intersectPreviewShape ? [...ghosts, intersectPreviewShape] : ghosts;
     }
+    if (splitSeeThrough && splitTargetKey) {
+      const cutIds = new Set(splitTargetKey.split("\0"));
+      shown = shown.map((shape) => (cutIds.has(shape.id) && !shape.hole ? { ...shape, transparent: true } : shape));
+    }
     if (clearanceGhostIds && clearanceOverlapShapes.length && !clearanceStale) {
       shown = [...shown.map((shape) => (clearanceGhostIds.has(shape.id) ? { ...shape, transparent: true } : shape)), ...clearanceOverlapShapes];
     }
     return shown;
-  }, [baseViewportShapes, cablePreviewShapes, cableTool, clearanceGhostIds, clearanceOverlapShapes, clearanceStale, intersectPreviewIds, intersectPreviewShape]);
+  }, [baseViewportShapes, cablePreviewShapes, cableTool, clearanceGhostIds, clearanceOverlapShapes, clearanceStale, intersectPreviewIds, intersectPreviewShape, splitSeeThrough, splitTargetKey]);
   // A revolve sketch on the base plate is a side view: the bodies are shown from the front, as the profile is drawn (#525).
   // Opened again to edit a body that stands upright, it is the same side view: that body stands at its height, not on the plate's workplane.
   const editedRevolveShape = sketchActive && sketchOperation === "revolve" && editingSketchShapeId ? shapes.find((shape) => shape.id === editingSketchShapeId) : undefined;
@@ -26061,7 +26067,10 @@ export function LayerlingEditor({
   });
   const splitSessionOpen = splitSession !== null;
   useEffect(() => {
-    if (!splitSessionOpen) splitNudgeBatchRef.current?.cancel();
+    if (!splitSessionOpen) {
+      splitNudgeBatchRef.current?.cancel();
+      setSplitSeeThrough(false);
+    }
   }, [splitSessionOpen]);
   // Alt stays with the editor, so the browser's menu does not take the focus mid-drag (#2302).
   useEffect(() => {
@@ -26160,6 +26169,12 @@ export function LayerlingEditor({
       }
 
       if (splitSession) {
+        // T: the parts to cut see-through, as in the editor, but for the view only (Discussion #2653).
+        if (key === "t" && !shortcut && !event.altKey && !event.shiftKey && !splitSession.busy) {
+          event.preventDefault();
+          setSplitSeeThrough((current) => !current);
+          return;
+        }
         if (!shortcut && !splitSession.busy && !splitSession.picking && splitSession.mode !== "fit" && !(splitSession.mode === "split" && splitSession.pieces > 2)) {
           const direction = splitArrowDirection(event.key);
           if (direction !== 0) {
@@ -28427,6 +28442,8 @@ export function LayerlingEditor({
           onRotationChange={changeSplitRotation}
           onPositionChange={(position) => changeSplitPosition(position + splitPlateOffset)}
           onSwapSides={swapSplitSides}
+          seeThrough={splitSeeThrough}
+          onSeeThroughChange={setSplitSeeThrough}
           onConnectorsChange={changeSplitConnectors}
           onApply={() => void applySplit()}
           onCancel={cancelSplit}

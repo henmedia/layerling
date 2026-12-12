@@ -7045,6 +7045,8 @@ export const MESSAGES_NL: Record<MessageKey, string> = {
   "split.fromFaceHint": "Hoe ver het vlak van het gekozen vlak af staat. Typ -25 en het gaat 25 onder het vlak; de vlakpositie erboven blijft de echte hoogte tonen.",
   "split.help": "Het doorschijnende vlak toont precies waar de snede komt. Sleep aan de pijl om het te verplaatsen, of gebruik Vlak kiezen om het op een vlak te leggen. Draai het om een of beide assen voor een schuine snede.",
   "split.arrowKeysHint": "De pijltjestoetsen verplaatsen het vlak in stappen van het raster (Shift grof, Alt fijn).",
+  "split.seeThrough": "Doorzichtig",
+  "split.seeThroughHint": "Toon de te delen onderdelen doorzichtig, alleen in de weergave: het project verandert niet. Toets T.",
   "split.apply": "Model splitsen",
   "split.applying": "Bezig met splitsen",
   "split.error.notClosed": "Van de bronmesh kon geen gesloten lichaam worden gemaakt ({status}).",

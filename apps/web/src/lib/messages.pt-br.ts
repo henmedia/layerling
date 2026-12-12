@@ -7015,6 +7015,8 @@ export const MESSAGES_PT_BR: Partial<Record<MessageKey, string>> = {
   "split.fromFaceHint": "A que distância o plano fica da face escolhida. Digite -25 e ele vai 25 abaixo da face; a posição do plano acima mantém a altura real.",
   "split.help": "O plano translúcido mostra o corte exato. Arraste a seta dele para movê-lo, ou use Escolher face para deitá-lo sobre uma face. Gire em torno de um ou dos dois eixos para um corte em ângulo.",
   "split.arrowKeysHint": "As setas movem o plano no passo da grade de ajuste (Shift grosso, Alt fino).",
+  "split.seeThrough": "Transparente",
+  "split.seeThroughHint": "Mostrar transparentes as peças a dividir, só na vista: o projeto não muda. Tecla T.",
   "split.apply": "Dividir modelo",
   "split.applying": "Dividindo",
   "split.error.notClosed": "A malha de origem não formou um sólido fechado ({status}).",

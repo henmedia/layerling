@@ -7124,6 +7124,8 @@ export const MESSAGES_ES: Partial<Record<MessageKey, string>> = {
   "split.fromFaceHint": "A qué distancia está el plano de la cara elegida. Escribe -25 y baja 25 por debajo de la cara; la posición del plano de arriba sigue mostrando la altura real.",
   "split.help": "El plano translúcido muestra el corte exacto. Arrastra su flecha para moverlo o usa Elegir cara para colocarlo sobre una cara. Gíralo sobre uno o los dos ejes para hacer un corte en ángulo.",
   "split.arrowKeysHint": "Las teclas de flecha mueven el plano según la cuadrícula de ajuste (Mayús grueso, Alt fino).",
+  "split.seeThrough": "Transparente",
+  "split.seeThroughHint": "Mostrar transparentes las piezas a dividir, solo en la vista: el proyecto no cambia. Tecla T.",
   "split.apply": "Dividir modelo",
   "split.applying": "Dividiendo",
   "split.error.notClosed": "La malla de origen no ha podido formar un sólido cerrado ({status}).",

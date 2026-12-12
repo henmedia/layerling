@@ -7009,6 +7009,8 @@ export const MESSAGES_RO: Partial<Record<MessageKey, string>> = {
   "split.fromFaceHint": "Cât de departe stă planul de fața aleasă. Scrie -25 și planul merge 25 sub față; poziția planului de mai sus păstrează înălțimea reală.",
   "split.help": "Planul translucid previzualizează tăietura exactă. Trage de săgeata lui ca să-l muți sau folosește Alege fața ca să-l așezi pe o față. Rotește-l în jurul uneia sau al ambelor axe pentru o tăietură oblică.",
   "split.arrowKeysHint": "Tastele săgeți mută planul cu pasul grilei de aliniere (Shift mare, Alt fin).",
+  "split.seeThrough": "Transparent",
+  "split.seeThroughHint": "Arată transparente piesele de împărțit, doar în vizualizare: proiectul nu se schimbă. Tasta T.",
   "split.apply": "Împarte modelul",
   "split.applying": "Se împarte",
   "split.error.notClosed": "Plasa (mesh) sursă nu a putut forma un solid închis ({status}).",

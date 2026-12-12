@@ -7009,6 +7009,8 @@ export const MESSAGES_KO: Partial<Record<MessageKey, string>> = {
   "split.fromFaceHint": "선택한 면에서 평면이 떨어진 거리입니다. -25를 입력하면 면 아래 25 위치로 이동하며, 위쪽의 평면 위치는 실제 높이를 유지합니다.",
   "split.help": "반투명 평면이 정확한 절단면을 미리 보여줍니다. 화살표를 드래그하여 이동하거나 ‘면 선택’을 사용해 특정 면 위에 놓으세요. 한 축 또는 두 축을 기준으로 회전하여 비스듬히 자를 수 있습니다.",
   "split.arrowKeysHint": "화살표 키로 스냅 격자 간격만큼 평면을 이동합니다(Shift 크게, Alt 세밀하게).",
+  "split.seeThrough": "투명",
+  "split.seeThroughHint": "나눌 부품을 보기에서만 투명하게 표시합니다. 프로젝트는 바뀌지 않습니다. T 키.",
   "split.apply": "모델 분할",
   "split.applying": "분할 중",
   "split.error.notClosed": "원본 메시로 닫힌 솔리드를 구성할 수 없습니다 ({status}).",

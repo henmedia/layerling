@@ -6729,6 +6729,8 @@ export const MESSAGES_DA: Partial<Record<MessageKey, string>> = {
   "split.fromFaceHint": "Hvor langt planet står fra den flade, du valgte. Skriv -25, så går det 25 under fladen; planets position ovenover viser stadig den rigtige højde.",
   "split.help": "Det gennemsigtige plan forhåndsviser det nøjagtige snit. Træk dets pil for at flytte det, eller brug Vælg flade for at lægge det på en flade. Drej det omkring en eller begge akser for et skråt snit.",
   "split.arrowKeysHint": "Piletasterne flytter planet med gittertrinet (Skift groft, Alt fint).",
+  "split.seeThrough": "Gennemsigtig",
+  "split.seeThroughHint": "Vis de dele, der skal deles, gennemsigtige, kun i visningen: projektet ændres ikke. Tast T.",
   "split.apply": "Anvend",
   "split.applying": "Deling",
   "split.error.notClosed": "Kildemeshet kunne ikke danne en lukket solid ({status}).",

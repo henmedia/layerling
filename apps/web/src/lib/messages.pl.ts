@@ -7050,6 +7050,8 @@ export const MESSAGES_PL: Partial<Record<MessageKey, string>> = {
   "split.fromFaceHint": "Jak daleko płaszczyzna jest od wybranej ściany. Wpisz -25, a przesunie się 25 pod ścianę; położenie płaszczyzny powyżej nadal pokazuje prawdziwą wysokość.",
   "split.help": "Półprzezroczysta płaszczyzna pokazuje dokładne cięcie. Przeciągnij jej strzałkę, aby ją przesunąć, albo użyj Wybierz ścianę, aby położyć ją na ścianie. Obróć ją wokół jednej lub obu osi, aby ciąć pod kątem.",
   "split.arrowKeysHint": "Klawisze strzałek przesuwają płaszczyznę o krok siatki przyciągania (Shift zgrubnie, Alt dokładnie).",
+  "split.seeThrough": "Przezroczyste",
+  "split.seeThroughHint": "Pokaż dzielone części jako przezroczyste, tylko w widoku: projekt się nie zmienia. Klawisz T.",
   "split.apply": "Podziel model",
   "split.applying": "Dzielenie",
   "split.error.notClosed": "Z siatki źródłowej nie udało się utworzyć zamkniętej bryły ({status}).",

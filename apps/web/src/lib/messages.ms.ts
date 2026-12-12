@@ -6976,6 +6976,8 @@ export const MESSAGES_MS: Partial<Record<MessageKey, string>> = {
   "split.fromFaceHint": "Sejauh mana satah berada dari muka yang anda pilih. Taip -25 dan ia akan turun 25 di bawah muka tersebut; kedudukan satah di atas mengekalkan ketinggian sebenar.",
   "split.help": "Satah lut sinar memaparkan potongan tepat. Seret anak panahnya untuk mengalihkannya, atau gunakan Pilih permukaan untuk meletakkannya pada permukaan. Putarkannya pada satu atau kedua-dua paksi untuk potongan bersudut.",
   "split.arrowKeysHint": "Kekunci anak panah mengalihkan satah mengikut langkah grid lekap (Shift kasar, Alt halus).",
+  "split.seeThrough": "Lut sinar",
+  "split.seeThroughHint": "Tunjukkan bahagian yang dipotong secara lut sinar dalam paparan sahaja: projek tidak berubah. Kekunci T.",
   "split.apply": "Pisahkan model",
   "split.applying": "Sedang memisahkan",
   "split.error.notClosed": "Mesh sumber tidak dapat membentuk pepejal tertutup ({status}).",

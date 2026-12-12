@@ -6982,6 +6982,8 @@ export const MESSAGES_HU: Partial<Record<MessageKey, string>> = {
   "split.fromFaceHint": "Milyen messze van a sík a kiválasztott laptól. Írj -25-öt, és 25-tel a lap alá kerül; a fenti síkhelyzet továbbra is a valódi magasságot mutatja.",
   "split.help": "Az áttetsző sík a pontos vágást mutatja előre. Húzd a nyilát a mozgatáshoz, vagy a Lap kiválasztása gombbal fektesd egy lapra. Ferde vágáshoz forgasd el az egyik vagy mindkét tengely körül.",
   "split.arrowKeysHint": "A nyílbillentyűk a rácslépéssel mozgatják a síkot (Shift durva, Alt finom).",
+  "split.seeThrough": "Átlátszó",
+  "split.seeThroughHint": "A vágandó részek átlátszó megjelenítése, csak a nézetben: a projekt nem változik. T billentyű.",
   "split.apply": "Modell kettévágása",
   "split.applying": "Kettévágás",
   "split.error.notClosed": "A forráshálóból nem lett zárt test ({status}).",

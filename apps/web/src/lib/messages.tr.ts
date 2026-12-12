@@ -6976,6 +6976,8 @@ export const MESSAGES_TR: Partial<Record<MessageKey, string>> = {
   "split.fromFaceHint": "Düzlemin seçtiğiniz yüzeyden ne kadar uzakta duracağı. -25 yazarsanız yüzeyin 25 altına gider; yukarıdaki düzlem konumu gerçek yüksekliği korur.",
   "split.help": "Yarı saydam düzlem tam kesimi önizler. Taşımak için okunu sürükle veya bir yüzeye yatırmak için Yüzey seç'i kullan. Açılı kesim için onu bir veya iki eksen etrafında döndür.",
   "split.arrowKeysHint": "Ok tuşları düzlemi ızgara adımıyla taşır (Shift kaba, Alt ince).",
+  "split.seeThrough": "Saydam",
+  "split.seeThroughHint": "Bölünecek parçaları yalnızca görünümde saydam göster: proje değişmez. T tuşu.",
   "split.apply": "Modeli böl",
   "split.applying": "Bölünüyor",
   "split.error.notClosed": "Kaynak ağ kapalı bir katı oluşturamadı ({status}).",

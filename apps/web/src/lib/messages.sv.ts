@@ -7116,6 +7116,8 @@ export const MESSAGES_SV: Partial<Record<MessageKey, string>> = {
   "split.fromFaceHint": "Hur långt planet står från ytan du valde. Skriv -25 så hamnar det 25 under ytan; planets position ovanför visar fortfarande den verkliga höjden.",
   "split.help": "Det halvgenomskinliga planet förhandsvisar det exakta snittet. Dra dess pil för att flytta det, eller använd Välj yta för att lägga det på en yta. Vrid det runt en eller båda axlarna för ett vinklat snitt.",
   "split.arrowKeysHint": "Piltangenterna flyttar planet i fästrutschsteg (Skift grovt, Alt fint).",
+  "split.seeThrough": "Genomskinlig",
+  "split.seeThroughHint": "Visa delarna som ska delas genomskinliga, bara i vyn: projektet ändras inte. Tangent T.",
   "split.apply": "Dela modell",
   "split.applying": "Delar",
   "split.error.notClosed": "Källnätet kunde inte bilda en sluten solid ({status}).",
