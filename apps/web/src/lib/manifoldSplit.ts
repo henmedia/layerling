@@ -969,7 +969,7 @@ export function lipOutlines(runtime: ManifoldToplevel, plan: SplitConnectorPlan,
   return (plan.lips ?? []).flatMap((lip) => lipRing(runtime, lip, lip.width, 0, created).toPolygons() as SectionRing[]);
 }
 
-function applySplitLips(runtime: ManifoldToplevel, positive: ManifoldSolid, negative: ManifoldSolid, plan: SplitConnectorPlan, options: SplitConnectorOptions, created: Disposable[]) {
+function applySplitLips(runtime: ManifoldToplevel, positive: ManifoldSolid, negative: ManifoldSolid, plan: SplitConnectorPlan, options: SplitConnectorOptions, created: Disposable[], whole?: ManifoldSolid) {
   const toWorld = fromSplitFrame(plan.frame);
   const slab = (ring: ReturnType<typeof lipRing>, from: number, to: number) => {
     const body = ring.extrude(to - from);
@@ -998,7 +998,10 @@ function applySplitLips(runtime: ManifoldToplevel, positive: ManifoldSolid, nega
   }
   // Cut out of the other half, so only where the body has material: a lip stops at a hole in the wall, follows a wall
   // that leans, and takes the bore's own faces - its rings reach a hair into the bore, so no two faces lie on each other.
-  const kept = unionOf(runtime, stands, created).intersect(positive);
+  // Cut by the whole body, not the plus half, the rings keep their foot in the minus half they join: cut back to the
+  // plane, the two faces met exactly there, and on a tilted cut the half came out as the body and hollow shells of no
+  // volume between them (Antigravity round 39).
+  const kept = unionOf(runtime, stands, created).intersect(whole ?? positive);
   created.push(kept);
   const joined = negative.add(kept);
   created.push(joined);
@@ -1275,9 +1278,10 @@ export function applySplitConnectors(
   options: SplitConnectorOptions,
   beside: { min: readonly number[]; max: readonly number[] },
   created: Disposable[],
+  whole?: ManifoldSolid,
 ): { positive: ManifoldSolid; negative: ManifoldSolid; pins: ManifoldSolid | null } {
   if (options.kind === "dovetail") return plan.tongues.length ? applySplitDovetails(runtime, positive, negative, plan, { ...options, ...dovetailSizeOf(plan) }, created) : { positive, negative, pins: null };
-  if (options.kind === "lip") return plan.lips?.length ? applySplitLips(runtime, positive, negative, plan, options, created) : { positive, negative, pins: null };
+  if (options.kind === "lip") return plan.lips?.length ? applySplitLips(runtime, positive, negative, plan, options, created, whole) : { positive, negative, pins: null };
   if (!plan.points.length || options.kind === "none") return { positive, negative, pins: null };
   const toWorld = fromSplitFrame(plan.frame);
   const world = (solids: ManifoldSolid[]) => {

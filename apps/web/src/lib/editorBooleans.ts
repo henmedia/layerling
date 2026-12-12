@@ -1052,7 +1052,9 @@ export async function splitShapeByPlane(shape: WorkplaneShape, plane: SplitPlane
     let tally: SplitConnectorTally | null = null;
     if (connectors && connectors.kind !== "none" && !shape.hole) {
       const plan = planSplitConnectors(runtime, positive, negative, plane.normal, plane.position, connectors, created, plane.connectorRoom, plane.connectorDividers);
-      ({ positive, negative, pins } = applySplitConnectors(runtime, positive, negative, plan, connectors, halves.solid.boundingBox(), created));
+      // A lip on a tilted cut is cut by the whole body (applySplitLips); a cut along an axis meets the plane exactly and stays as it was.
+      const tilted = plane.normal.filter((value) => Math.abs(value) > 1e-9).length > 1;
+      ({ positive, negative, pins } = applySplitConnectors(runtime, positive, negative, plan, connectors, halves.solid.boundingBox(), created, tilted ? halves.solid : undefined));
       tally = plan.tally;
       if (positive.status() !== "NoError" || negative.status() !== "NoError" || positive.numTri() < 1 || negative.numTri() < 1) {
         return { parts: null, error: t("split.error.emptyHalf") };
@@ -1527,6 +1529,33 @@ function shiftedShape(shape: WorkplaneShape, offset: Vec3): WorkplaneShape {
 }
 
 /**
+ * Where a part of a group lies against the band a shorter stretch takes out, from the plane to `cut` past it: wholly in
+ * it ("inside"), reaching past only one end of it (cut there and keep the side past it: `before` the plane or `beyond`
+ * the band's far end), or null for a part the stretch deals with as always (wholly before the band, wholly beyond it, or
+ * across the whole band).
+ */
+export function shorterStretchPart(shape: WorkplaneShape, plane: SplitPlaneArgs, cut: number): "inside" | { at: number; keep: "before" | "beyond" } | null {
+  const length = Math.hypot(...plane.normal) || 1;
+  const [nx, ny, nz] = plane.normal.map((value) => value / length);
+  let min = Number.POSITIVE_INFINITY;
+  let max = Number.NEGATIVE_INFINITY;
+  for (const [x, y, z] of meshForShape(shape).vertices) {
+    const along = x * nx + y * ny + z * nz;
+    if (along < min) min = along;
+    if (along > max) max = along;
+  }
+  if (!Number.isFinite(min) || !Number.isFinite(max)) return null;
+  const start = plane.position;
+  const end = plane.position + cut;
+  const eps = 1e-5;
+  if (max <= start + eps || min >= end - eps) return null;
+  if (min >= start - eps && max <= end + eps) return "inside";
+  if (min < start - eps && max <= end + eps) return { at: start, keep: "before" };
+  if (min >= start - eps && max > end + eps) return { at: end, keep: "beyond" };
+  return null;
+}
+
+/**
  * A group stretched part by part (Discussion #1707): the parts the plane crosses get longer, the parts wholly beyond it
  * move along by the length, the parts before it stay as they are, and the group is built again from them, so it stays a
  * group that can be ungrouped, its holes stay holes and its untouched parts keep their settings. A group inside it is
@@ -1551,6 +1580,30 @@ async function stretchGroupByParts(
   let closedHoles = 0;
   let pattern: StretchPattern | undefined;
   for (const child of children) {
+    // Shorter, the band from the plane to `cut` past it comes out, as the preview shows it on the group as one body
+    // (Antigravity round 39): a part wholly in it goes, a part reaching past only one end of it keeps what lies past
+    // that end. Asked only at the plane, a part in the band was moved back into the half that stays, and a part ending
+    // in it could not be made shorter.
+    const shorter = stretch < 0 && (stretchOptions?.fill ?? "cut") === "cut" ? shorterStretchPart(child, plane, -stretch) : null;
+    if (shorter === "inside") {
+      if (!child.hidden) crossed = true;
+      continue;
+    }
+    if (shorter && !(groupCanKeepParts(child) && child.groupedShapes?.length)) {
+      const trimmed = await splitOne(child, { ...plane, position: shorter.at });
+      if ("missed" in trimmed) {
+        next.push(shorter.keep === "before" ? child : shiftedShape(child, offset));
+        continue;
+      }
+      if (!trimmed.parts || trimmed.parts.length < 2) return { parts: null, error: trimmed.parts ? undefined : trimmed.error };
+      const piece = trimmed.parts[shorter.keep === "before" ? 1 : 0];
+      // Still the part it was, only shorter: under its own id and name, with its folder, look and links.
+      const kept = canonicalizeShape(carryPreservedShapeMetadata(child, { ...piece, id: child.id, name: child.name }));
+      if (!child.hidden) crossed = true;
+      closedHoles += trimmed.closedHoles ?? 0;
+      next.push(shorter.keep === "before" ? kept : shiftedShape(kept, offset));
+      continue;
+    }
     const result: StretchPartsResult | null = groupCanKeepParts(child)
       ? await stretchGroupByParts(child, plane, stretch, splitOne, rebuildGroup, offset, stretchOptions)
       : await splitOne(child, plane, undefined, stretch, stretchOptions);

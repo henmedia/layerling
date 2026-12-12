@@ -601,7 +601,7 @@ export function stretchPlaneClearOfZones<T extends { normal: [number, number, nu
   plane: T,
   targets: readonly WorkplaneShape[],
   scene: readonly WorkplaneShape[],
-  stretch?: { length: number; fill?: string },
+  stretch?: { length: number; fill?: string; period?: number },
 ): { plane: T; moved: boolean; zones: number } | null {
   const zones = keepShapeZonesReaching(targets, scene);
   if (!zones.length) return { plane, moved: false, zones: 0 };
@@ -630,7 +630,11 @@ export function stretchPlaneClearOfZones<T extends { normal: [number, number, nu
   // Shortening takes out the stretch after the plane, and replacing makes it anew: that whole stretch must miss the
   // zones, not only the plane (Antigravity, round 3 of PR #2614). Lengthening only draws out the plane's own cut.
   const width = stretch && ((stretch.fill !== "replace" && stretch.length < 0) || (stretch.fill === "replace" && stretch.length > 0)) ? Math.abs(stretch.length) : 0;
-  const clearAt = (at: number) => !merged.some(([a, b]) => (width > 0 ? at < b && at + width > a : at > a && at < b));
+  // Repeating a pattern copies the stretch of one spacing before the plane into the length (Discussion #2493): with the
+  // spacing given, that stretch must miss the zones too, or part of one is repeated (Antigravity round 39). A spacing
+  // the stretch finds itself is found only where the body repeats, which a zone in that stretch breaks.
+  const back = stretch?.fill === "pattern" && stretch.length > 0 && stretch.period !== undefined && Number.isFinite(stretch.period) && stretch.period > 0 ? stretch.period : 0;
+  const clearAt = (at: number) => !merged.some(([a, b]) => (width > 0 ? at < b && at + width > a : back > 0 ? at - back < b - 1e-9 && at > a + 1e-9 : at > a && at < b));
   if (clearAt(position)) return { plane, moved: false, zones: zones.length };
   const bodies = targets.filter((shape) => !isKeepShapeZone(shape)).map(span);
   // Shortening needs the body to go on past the stretch it takes out, or there is nothing to bring back (Antigravity,
@@ -638,7 +642,7 @@ export function stretchPlaneClearOfZones<T extends { normal: [number, number, nu
   const beyond = stretch && stretch.fill !== "replace" && stretch.length < 0 ? width : 0;
   const inBodies = (value: number) => bodies.some(([a, b]) => value > a + 1e-3 && value + beyond < b - 1e-3);
   // Just after a zone, or so far before one that the stretch ends where it begins; the nearest that is clear of them all.
-  const choices = merged.flatMap(([a, b]) => [b, a - width]).filter((value) => clearAt(value) && inBodies(value)).sort((p, q) => Math.abs(p - position) - Math.abs(q - position));
+  const choices = merged.flatMap(([a, b]) => (back > 0 ? [b + back, a] : [b, a - width])).filter((value) => clearAt(value) && inBodies(value)).sort((p, q) => Math.abs(p - position) - Math.abs(q - position));
   if (!choices.length) return null;
   return { plane: { ...plane, position: choices[0] * length }, moved: true, zones: zones.length };
 }
