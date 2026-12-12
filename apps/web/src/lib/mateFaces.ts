@@ -107,7 +107,8 @@ export function faceCentre(
     // Corners are told apart by where they are: a mesh may give each triangle corners of its own.
     flat.push({ corners, keys: corners.map((entry) => `${Math.round(entry.x * 1000)},${Math.round(entry.y * 1000)},${Math.round(entry.z * 1000)}`) });
   }
-  if (seed < 0) return null;
+  // The click lies on the face it names; a face that is not in the mesh (a hole of a bundle) has none to take the middle of.
+  if (seed < 0 || nearest > FACE_PLANE_TOLERANCE * 2.5) return null;
   // Joined along a side, two corners in common, or along the stretch of one that a corner of the other splits (#2173):
   // two faces of the plane that only meet in a corner stay two faces.
   const ids = new Map<string, number>();
@@ -155,7 +156,8 @@ export function faceCentre(
 
 /** Whether `from` points straight against `to`, so the shortest turn between them is a half turn. */
 function source_pointsAgainst(from: Vec, to: Vec) {
-  return vector(from).normalize().dot(vector(to).normalize()) < -1 + 1e-9;
+  // Within a degree, as faces are told apart: the angles a body keeps are rounded, which leaves opposite normals a hair off.
+  return vector(from).normalize().dot(vector(to).normalize()) < -FACE_NORMAL_COS;
 }
 
 /** Whether Align faces turns the body right over to meet the faces: they point the same way for "face to face", against each other for "flush". */

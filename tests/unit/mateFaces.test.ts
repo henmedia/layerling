@@ -216,4 +216,21 @@ describe("a body turned right over turns about the middle of its face (Discussio
     const motion = mateMotion(tilted, hub, "against", 0, null, v(0, 0, 0));
     expect(motion.pivot.x).toBeCloseTo(9);
   });
+
+  it("still sees a half turn when the stored angles are rounded a little", () => {
+    const tilt = 0.008 * Math.PI / 180;
+    const nearly = { normal: v(Math.sin(tilt), -Math.cos(tilt), 0), point: v(9, 0, 0) };
+    expect(mateTurnsOver(nearly, hub, "against")).toBe(true);
+    expect(mateMotion(nearly, hub, "against", 0, null, v(0, 0, 0)).pivot.x).toBeCloseTo(0);
+  });
+});
+
+describe("the middle of a face that is not in the mesh (Discussion #2616)", () => {
+  it("is not taken from another face in the same plane", () => {
+    // One square face at x = -10..-5 on the plane y = 0; the click is at x = 30, far from it.
+    const vertices: Array<[number, number, number]> = [[-10, 0, -5], [-5, 0, -5], [-5, 0, 5], [-10, 0, 5]];
+    const faces: Array<[number, number, number]> = [[0, 1, 2], [0, 2, 3]];
+    expect(faceCentre(vertices, faces, v(-7, 0, 0), v(0, -1, 0))?.x).toBeCloseTo(-7.5);
+    expect(faceCentre(vertices, faces, v(30, 0, 0), v(0, -1, 0))).toBeNull();
+  });
 });
