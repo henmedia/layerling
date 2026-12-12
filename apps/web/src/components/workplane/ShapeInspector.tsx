@@ -456,6 +456,7 @@ import { loftEffectiveLips, loftLipLimit, loftMeasures, loftMiddlesWithCount, MA
 import { MAX_KNURL_ANGLE, MIN_KNURL_ANGLE, MIN_KNURL_COUNT, MIN_KNURL_DEPTH, MIN_KNURL_DIAMETER, MIN_KNURL_HEIGHT, knurlSettings, maxKnurlChamfer, maxKnurlCount, maxKnurlDepth, maxRoundKnurlDepth, normalizeKnurlAngle, normalizeKnurlChamfer, normalizeKnurlCount, normalizeKnurlDepth, normalizeKnurlPattern } from "@/lib/knurlGeometry";
 import {
   DEFAULT_GRIDFINITY_LABEL_CORNER,
+  DEFAULT_GRIDFINITY_LABEL_CORNER_SIZE,
   GRIDFINITY_BASEPLATE_RADIUS,
   GRIDFINITY_BIN_RADIUS,
   GRIDFINITY_LABEL_TEXT_KEYS,
@@ -477,6 +478,8 @@ import {
   MIN_GRIDFINITY_DIVIDER_HEIGHT,
   MIN_GRIDFINITY_DIVIDER_THICKNESS,
   MIN_GRIDFINITY_DRAWER,
+  MIN_GRIDFINITY_LABEL_CORNER_SIZE,
+  MIN_GRIDFINITY_LABEL_HEIGHT_UNITS,
   MIN_GRIDFINITY_LABEL_TEXT_SIZE,
   MIN_GRIDFINITY_LABEL_WIDTH,
   MIN_GRIDFINITY_SCOOP_RADIUS,
@@ -518,6 +521,7 @@ import {
   gridfinityFloorMinHeight,
   gridfinityLabelCornerSize,
   gridfinityLabelFits,
+  gridfinityLabelShelvesSet,
   gridfinityLabelLength,
   gridfinityLabelLimits,
   gridfinityLabelMaxCornerSize,
@@ -569,7 +573,7 @@ import {
   gridfinityWallThickness,
   normalizeGridfinityType,
 } from "@/lib/gridfinityGeometry";
-import { gridfinityLabelFont, gridfinityLabelTextLeftOut } from "@/lib/gridfinityLabelText";
+import { gridfinityLabelFont, gridfinityLabelTextLeftOut, gridfinityShelfSwapLabel } from "@/lib/gridfinityLabelText";
 import { gridfinityLabelColor } from "@/lib/gridfinityLetterColor";
 import { gridfinitySwapLabelLetterColor } from "@/lib/gridfinitySwapLabelShapes";
 import { hingeLargestConeSize, hingeLargestCornerRadius, hingeMaxLeafThickness, hingeMaxPinDiameter, MAX_HINGE_ANGLE, MIN_HINGE_ANGLE, MAX_HINGE_CLEARANCE, MAX_HINGE_KNUCKLES, MAX_HINGE_SCREW_DIAMETER, MAX_HINGE_SCREW_HOLES, MIN_HINGE_CLEARANCE, MIN_HINGE_KNUCKLES, MIN_HINGE_LEAF_THICKNESS, MIN_HINGE_PIN_DIAMETER, MIN_HINGE_SCREW_DIAMETER, MIN_HINGE_WIDTH, hingePlan, minimumHingeDepth, normalizeHingeAngle, normalizeHingeClearance, normalizeHingeKnuckles, normalizeHingeKnuckleWidth, normalizeHingeLeafThickness, normalizeHingePinDiameter, normalizeHingeScrewDiameter, normalizeHingeScrewHead, normalizeHingeScrewHoles, normalizeHingeSnapGrip, filamentPinGrip, MAX_HINGE_NUT_WIDTH, MAX_HINGE_SNAP_GRIP, MIN_HINGE_SNAP_GRIP } from "@/lib/hingeGeometry";
@@ -4059,8 +4063,12 @@ function getShapePropertiesWithAppLimits(shape: WorkplaneShape, onUpdate: ShapeI
       properties.push({ id: "gridfinityCornerRadius", label: t("prop.gridfinityCornerRadius"), value: gridfinityCornerRadius({ ...shape, depth }), min: 0, max: GRIDFINITY_BASEPLATE_RADIUS, step: 0.1, hint: t("gridfinity.cornerRadiusHint"), onChange: (value) => onUpdate({ gridfinityCornerRadius: clamp(value, 0, GRIDFINITY_BASEPLATE_RADIUS) }) });
     }
     if (plan.type === "bin") {
+      // Label shelves set on a bin under 3 units are not built and their rows are gone (#455): a note under Units high says so
+      // where they come back at 3 units.
+      const atThree = plan.count.y < MIN_GRIDFINITY_LABEL_HEIGHT_UNITS ? { ...shape, ...gridfinityShapePatch({ ...shape, depth }, { y: MIN_GRIDFINITY_LABEL_HEIGHT_UNITS }) } : null;
+      const shelvesTooLow = atThree !== null && gridfinityLabelFits(atThree) && gridfinityLabelShelvesSet(atThree);
       properties.push(
-        { id: "gridfinityUnitsY", label: t("prop.gridfinityUnitsY"), value: plan.count.y, min: MIN_GRIDFINITY_UNITS, max: MAX_GRIDFINITY_HEIGHT_UNITS, step: 1, onChange: (value) => apply({ y: Math.round(value) }) },
+        { id: "gridfinityUnitsY", label: t("prop.gridfinityUnitsY"), value: plan.count.y, min: MIN_GRIDFINITY_UNITS, max: MAX_GRIDFINITY_HEIGHT_UNITS, step: 1, hint: shelvesTooLow ? t("gridfinity.labelHeightHint") : undefined, showHint: true, onChange: (value) => apply({ y: Math.round(value) }) },
         { type: "toggle", id: "gridfinityLip", label: t("prop.gridfinityLip"), value: plan.lip, onChange: (value) => apply({ lip: value }) },
         ...(plan.lip && !plan.filled ? [lipChamfer()] : []),
         { type: "toggle", id: "gridfinityMagnets", label: t("prop.gridfinityMagnets"), value: plan.magnets, onChange: (value) => onUpdate({ gridfinityMagnets: value }) },
@@ -4197,20 +4205,25 @@ function getShapePropertiesWithAppLimits(shape: WorkplaneShape, onUpdate: ShapeI
         properties.push(gridfinityLabelTextProperty(fields, wall, shape[GRIDFINITY_LABEL_TEXT_KEYS[wall]], (text) => onUpdate({ [GRIDFINITY_LABEL_TEXT_KEYS[wall]]: text })));
       });
       const swapLabels = gridfinitySwapLabels(fields);
-      const shelves = compartments
-        ? compartments.cells.some((cell) => gridfinityCompartmentLabel(fields, cell.column, cell.row))
-        : walls.some(({ wall }) => shape[GRIDFINITY_LABEL_WALL_KEYS[wall].on] === true && !switched[wall]);
-      if (shelves) {
-        properties.push(
-          {
+      if (gridfinityLabelShelvesSet(fields)) {
+        // Square stands for a corner size of 0 (Discussion #2509): the size is offered for round and chamfered corners only, from
+        // 0.5 mm or a smaller one already set, and there are no corner rows where the bin leaves them no room.
+        const maxCorner = gridfinityLabelMaxCornerSize(plan);
+        const cornerSize = gridfinityLabelCornerSize(fields);
+        if (maxCorner > 0) {
+          properties.push({
             type: "select",
             id: "gridfinityLabelCorner",
             label: t("prop.gridfinityLabelCorner"),
-            value: shape.gridfinityLabelCorner ?? DEFAULT_GRIDFINITY_LABEL_CORNER,
-            options: [{ value: "round", label: t("gridfinity.labelRound") }, { value: "chamfer", label: t("gridfinity.labelChamfer") }],
-            onChange: (value) => onUpdate({ gridfinityLabelCorner: value === "chamfer" ? "chamfer" : "round" }),
-          },
-          { id: "gridfinityLabelCornerSize", label: t("prop.gridfinityLabelCornerSize"), value: gridfinityLabelCornerSize(fields), min: 0, max: gridfinityLabelMaxCornerSize(plan), step: 0.5, onChange: (value) => onUpdate({ gridfinityLabelCornerSize: value }) },
+            value: cornerSize === 0 ? "square" : shape.gridfinityLabelCorner ?? DEFAULT_GRIDFINITY_LABEL_CORNER,
+            options: [{ value: "square", label: t("gridfinity.labelSquare") }, { value: "round", label: t("gridfinity.labelRound") }, { value: "chamfer", label: t("gridfinity.labelChamfer") }],
+            onChange: (value) => onUpdate(value === "square" ? { gridfinityLabelCornerSize: 0 } : { gridfinityLabelCorner: value === "chamfer" ? "chamfer" : "round", ...(cornerSize === 0 ? { gridfinityLabelCornerSize: DEFAULT_GRIDFINITY_LABEL_CORNER_SIZE } : {}) }),
+          });
+          if (cornerSize > 0) {
+            properties.push({ id: "gridfinityLabelCornerSize", label: t("prop.gridfinityLabelCornerSize"), value: cornerSize, min: Math.min(MIN_GRIDFINITY_LABEL_CORNER_SIZE, cornerSize, maxCorner), max: maxCorner, step: 0.5, onChange: (value) => onUpdate({ gridfinityLabelCornerSize: value }) });
+          }
+        }
+        properties.push(
           // Swappable labels (Discussion #2509): a slot in every shelf with room, for a label printed apart.
           { type: "toggle", id: "gridfinityLabelSwap", label: t("prop.gridfinityLabelSwap"), value: shape.gridfinityLabelSwap === true, hint: shape.gridfinityLabelSwap === true && swapLabels.length === 0 ? t("gridfinity.labelSwapNoneHint") : undefined, showHint: true, onChange: (value) => onUpdate({ gridfinityLabelSwap: value }) },
         );
@@ -4238,7 +4251,7 @@ function getShapePropertiesWithAppLimits(shape: WorkplaneShape, onUpdate: ShapeI
         });
         // One capital height for every shelf (#1308), so labels of different lengths match; 0 lets each shelf fill its room.
         const maxLetterSize = Math.max(MIN_GRIDFINITY_LABEL_TEXT_SIZE, ...lettered.map((place) => place.height));
-        properties.push({ id: "gridfinityLabelTextSize", label: t("nameTag.letterSize"), value: shape.gridfinityLabelTextSize ?? 0, min: 0, max: maxLetterSize, step: 0.5, hint: t("gridfinity.labelTextSizeHint"), onChange: (value) => onUpdate({ gridfinityLabelTextSize: value > 0 ? Math.max(value, MIN_GRIDFINITY_LABEL_TEXT_SIZE) : undefined }) });
+        properties.push({ id: "gridfinityLabelTextSize", label: t("gridfinity.labelTextSize"), value: shape.gridfinityLabelTextSize ?? 0, min: 0, max: maxLetterSize, step: 0.5, hint: t("gridfinity.labelTextSizeHint"), onChange: (value) => onUpdate({ gridfinityLabelTextSize: value > 0 ? Math.max(value, MIN_GRIDFINITY_LABEL_TEXT_SIZE) : undefined }) });
       }
     }
     if (gridfinityScoopFits(fields)) {
@@ -7787,7 +7800,7 @@ function gridfinityLabelTextProperty(fields: GridfinityShapeFields, shelf: Gridf
     id: typeof shelf === "string" ? GRIDFINITY_LABEL_TEXT_KEYS[shelf] : "gridfinityCompartmentLabelText",
     label: t("prop.text"),
     value: value ?? "",
-    hint: gridfinityLabelTextLeftOut(fields, shelf) ? t("gridfinity.labelTextTooSmallHint") : undefined,
+    hint: gridfinityLabelTextLeftOut(fields, shelf) ? t(gridfinityShelfSwapLabel(fields, shelf) ? "gridfinity.labelSwapTextTooSmallHint" : "gridfinity.labelTextTooSmallHint") : undefined,
     showHint: true,
     onChange: (text) => onChange(text.slice(0, MAX_GRIDFINITY_LABEL_TEXT_LENGTH) || undefined),
   };

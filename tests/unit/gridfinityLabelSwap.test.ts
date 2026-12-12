@@ -27,7 +27,7 @@ import {
   gridfinitySwapLabels,
 } from "@/lib/gridfinityGeometry";
 import { gridfinityLabelTextLeftOut, gridfinitySwapLabelLetterBox } from "@/lib/gridfinityLabelText";
-import { gridfinityLabelsToFollow, gridfinitySceneWithLabelsFollowed, gridfinitySwapLabelShapes } from "@/lib/gridfinitySwapLabelShapes";
+import { gridfinityLabelsToFollow, gridfinityLabelsTooLow, gridfinitySceneWithLabelsFollowed, gridfinitySwapLabelShapes } from "@/lib/gridfinitySwapLabelShapes";
 import { groupLinksOf } from "@/lib/groupMarks";
 import { exportLylProject, importLylProject } from "@/lib/lylProject";
 import { rememberManifoldRuntime } from "@/lib/manifoldHandle";
@@ -476,6 +476,32 @@ describe("Gridfinity swappable labels: following their shelf", () => {
     const frontChanged = binShape({ gridfinityLabelFront: true, gridfinityLabelBackText: "A2", gridfinityLabelFrontText: "B2" });
     const second = follow(first, backChanged, frontChanged).shapes;
     expect(second[2].groupedShapes![1]).toMatchObject({ text: "B2" });
+  });
+
+  it("counts the labels made again without their text, as their capitals would be under 3 mm", () => {
+    const was = binShape({ gridfinityLabelFront: true, gridfinityLabelBackLength: 30, gridfinityLabelBackText: "M3" });
+    const labels = laidOut(was);
+    expect(follow([was, ...labels], was, was).blank).toBe(0);
+    const long = binShape({ gridfinityLabelFront: true, gridfinityLabelBackLength: 30, gridfinityLabelBackText: "W".repeat(24) });
+    expect(follow([long, ...labels], was, long).blank).toBe(1);
+    // Only labels made again count: a colour change makes both again, of which only the back one has a text; a change to
+    // the front shelf's text leaves the blank back label as it is.
+    expect(follow([{ ...long, color: "#f0f0f0" }, ...labels], long, { ...long, color: "#f0f0f0" }).blank).toBe(1);
+    const frontChanged = binShape({ gridfinityLabelFront: true, gridfinityLabelBackLength: 30, gridfinityLabelBackText: "W".repeat(24), gridfinityLabelFrontText: "AB" });
+    expect(follow([frontChanged, ...laidOut(long)], long, frontChanged).blank).toBe(0);
+    const fits = binShape({ gridfinityLabelFront: true, gridfinityLabelBackLength: 30, gridfinityLabelBackText: "M4" });
+    expect(follow([fits, ...labels], was, fits).blank).toBe(0);
+  });
+
+  it("tells slots that went with a bin made lower than 3 units, or a tray made a bin that low, from others", () => {
+    const units = (count: number, fields: Record<string, unknown> = {}) => binShape({ height: 7 * count + GRIDFINITY_LIP_HEIGHT, ...fields });
+    expect(gridfinityLabelsTooLow(units(3), units(2))).toBe(true);
+    expect(gridfinityLabelsTooLow(units(2, { gridfinityType: "tray" }), units(2))).toBe(true);
+    // Without slots before, or still 3 units: nothing went for the height.
+    expect(gridfinityLabelsTooLow(units(2), units(1))).toBe(false);
+    expect(gridfinityLabelsTooLow(units(3, { gridfinityLabelSwap: false }), units(2))).toBe(false);
+    expect(gridfinityLabelsTooLow(units(6), units(3))).toBe(false);
+    expect(gridfinityLabelsTooLow(units(3), units(2, { gridfinityType: "tray" }))).toBe(false);
   });
 
   it("makes every label again when the letters' colour, their font or the bin's colour changes", () => {

@@ -26,5 +26,25 @@
       "en": "The arrows of the Mirror tool and their dashed lines now have the colours of the axes: red for left/right, green for front/back and blue for top/bottom. Seen at a slant, up/down and front/back no longer look alike.",
       "de": "Die Pfeile des Spiegeln-Werkzeugs und ihre gestrichelten Linien haben jetzt die Farben der Achsen: rot für links/rechts, grün für vorne/hinten und blau für oben/unten. Von schräg gesehen sehen oben/unten und vorne/hinten nicht mehr gleich aus."
     }
+  },
+  {
+    "topic": {
+      "en": "Gridfinity",
+      "de": "Gridfinity",
+      "ar": "Gridfinity"
+    },
+    "title": {
+      "en": "Gridfinity: Square shelf corners, and a message when labels lose their text or slot",
+      "de": "Gridfinity: „Eckig“ für die Ecken der Leiste und eine Meldung, wenn Etiketten ihren Text oder Schlitz verlieren",
+      "ar": "Gridfinity: زوايا رف حادة، ورسالة عندما تفقد الملصقات نصها أو فتحتها"
+    },
+    "body": {
+      "en": "Shelf corners has a third choice, Square, beside Round and Chamfer: the corners stay sharp and the size row goes away.\n\nA label whose text is too long for capitals of 3 mm used to come out blank without a word. Add labels, and a change the labels follow, now say how many labels were made without their text. Letter size is now called Letter size (0 = automatic): at 0 the letters are as large as the label lets them.\n\nA bin under 3 units has no label shelves: a note under Units high says so while shelves are set, and labels laid out before stay as they were, with a message saying why.",
+      "de": "Unter „Ecken der Leiste“ gibt es neben „Rund“ und „Fase“ eine dritte Wahl, „Eckig“: Die Ecken bleiben scharf, und die Zeile für die Größe verschwindet.\n\nEin Etikett, dessen Text zu lang für Großbuchstaben von 3 mm ist, kam bisher kommentarlos leer heraus. Nach „Etiketten anlegen“ und nach einer Änderung, der die Etiketten folgen, sagt jetzt eine Meldung, wie viele Etiketten ohne ihren Text angelegt wurden. „Buchstabengröße“ heißt jetzt „Buchstabengröße (0 = automatisch)“: Bei 0 werden die Buchstaben so groß, wie das Etikett es zulässt.\n\nEin Behälter unter 3 Einheiten hat keine Etikettenleisten: Solange Leisten eingestellt sind, sagt das ein Hinweis unter der Zeile „Einheiten hoch“, und schon angelegte Etiketten bleiben, wie sie waren, mit einer Meldung, die den Grund nennt.",
+      "ar": "صار لـ«زوايا الرف» خيار ثالث هو «حادة» إلى جانب «مستديرة» و«شطف»: تبقى الزوايا حادة ويختفي سطر الحجم.\n\nكان الملصق الذي نصه أطول من أن تكون أحرفه الكبيرة بارتفاع 3 مم يخرج فارغًا دون أي إشارة. والآن يذكر «إضافة ملصقات»، وكل تغيير تتبعه الملصقات، عدد الملصقات التي صُنعت بلا نصها. وصار اسم «حجم الحرف» الآن «حجم الحرف (0 = تلقائي)»: عند 0 تكون الأحرف بأكبر ما يسمح به الملصق.\n\nالعلبة التي يقل ارتفاعها عن 3 وحدات ليس فيها رفوف ملصقات: تقول ذلك ملاحظة تحت «وحدات الارتفاع» ما دامت الرفوف مضبوطة، وتبقى الملصقات الموضوعة من قبل كما كانت، مع رسالة تذكر السبب."
+    },
+    "guide": {
+      "section": "gridfinity"
+    }
   }
 ]

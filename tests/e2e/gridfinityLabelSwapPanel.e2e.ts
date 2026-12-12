@@ -12,8 +12,9 @@ import type { WorkplaneShape } from "@/types/layerling";
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
 /**
- * Swappable labels in a Gridfinity bin's settings (Discussion #2509): a switch below the shelves' corner settings, Add
- * labels with its hint once a shelf has a slot, a note where none could be cut, and the font row for the labels' letters.
+ * Swappable labels in a Gridfinity bin's settings (Discussion #2509): a switch below the shelves' settings, Add
+ * labels with its hint once a shelf has a slot, a note where none could be cut, and the font row for the labels' letters;
+ * Square shelf corners, and the notes under Units high and under a text too long for its label.
  */
 beforeAll(async () => {
   // jsdom lays nothing out; the panel only scrolls itself back to the top.
@@ -50,6 +51,16 @@ function mount(fields: Partial<WorkplaneShape>, onUpdate: (patch: Partial<Workpl
 const toggleNamed = (panel: HTMLElement, name: string) => [...panel.querySelectorAll<HTMLLabelElement>("label.check-property")].find((row) => row.textContent?.startsWith(name));
 const addLabels = (panel: HTMLElement) => [...panel.querySelectorAll<HTMLButtonElement>("button.inspector-action-button")].find((button) => button.textContent === "Add labels");
 const fontRow = (panel: HTMLElement) => [...panel.querySelectorAll<HTMLElement>("label, .font-picker, div")].find((row) => row.textContent?.startsWith("Font") && row.querySelector("button, select"));
+const cornerSelect = (panel: HTMLElement) => [...panel.querySelectorAll<HTMLElement>(".select-property")].find((row) => row.querySelector("span")?.textContent === "Shelf corners")?.querySelector("select");
+const cornerSize = (panel: HTMLElement) => [...panel.querySelectorAll<HTMLLabelElement>("label.range-property")].find((row) => row.querySelector(".range-property-name")?.textContent === "Corner size");
+const hints = (panel: HTMLElement) => [...panel.querySelectorAll(".property-hint, .select-property-hint")].map((note) => note.textContent ?? "");
+
+function choose(select: HTMLSelectElement, value: string) {
+  act(() => {
+    select.value = value;
+    select.dispatchEvent(new Event("change", { bubbles: true }));
+  });
+}
 
 describe("a Gridfinity bin's Swappable labels switch (Discussion #2509)", () => {
   it("shows the switch off once a shelf is on, and switches it on in one change", () => {
@@ -87,5 +98,79 @@ describe("a Gridfinity bin's Swappable labels switch (Discussion #2509)", () => 
     expect(fontRow(mount({ gridfinityLabelSwap: true, gridfinityLabelBackText: "Screws" }))).toBeTruthy();
     act(() => root?.unmount());
     expect(fontRow(mount({ gridfinityLabelSwap: true }))).toBeFalsy();
+  });
+});
+
+describe("what a Gridfinity bin's settings say about its label shelves (Discussion #2509, round 2)", () => {
+  it("offers Square beside Round and Chamfer, which leaves the corners out and hides their size", () => {
+    const patches: Array<Partial<WorkplaneShape>> = [];
+    const panel = mount({}, (patch) => patches.push(patch));
+    expect([...cornerSelect(panel)!.options].map((option) => option.text)).toEqual(["Square", "Round", "Chamfer"]);
+    expect(cornerSelect(panel)!.value).toBe("round");
+    // From 0.5 mm, so a drag ends at a corner and only Square leaves it out; a smaller size set through the MCP stays in reach.
+    expect(cornerSize(panel)!.querySelector<HTMLInputElement>("input[type=range]")!.min).toBe("0.5");
+    act(() => root?.unmount());
+    expect(cornerSize(mount({ gridfinityLabelCornerSize: 0.3 }))!.querySelector<HTMLInputElement>("input[type=range]")!.min).toBe("0.3");
+    act(() => root?.unmount());
+    const panelAgain = mount({}, (patch) => patches.push(patch));
+    choose(cornerSelect(panelAgain)!, "square");
+    expect(patches).toEqual([{ gridfinityLabelCornerSize: 0 }]);
+  });
+
+  it("shows corners of size 0 as Square without their size, and brings the size back with Round or Chamfer", () => {
+    const patches: Array<Partial<WorkplaneShape>> = [];
+    const panel = mount({ gridfinityLabelCorner: "chamfer", gridfinityLabelCornerSize: 0 }, (patch) => patches.push(patch));
+    expect(cornerSelect(panel)!.value).toBe("square");
+    expect(cornerSize(panel)).toBeUndefined();
+    choose(cornerSelect(panel)!, "round");
+    choose(cornerSelect(panel)!, "chamfer");
+    expect(patches).toEqual([{ gridfinityLabelCorner: "round", gridfinityLabelCornerSize: 2 }, { gridfinityLabelCorner: "chamfer", gridfinityLabelCornerSize: 2 }]);
+  });
+
+  it("leaves the corner rows out where the bin leaves no room for a corner", () => {
+    // A half-size bin 20.5 mm across with a 5.25 mm wall still takes a shelf, but no corner beside it.
+    const panel = mount({ width: 20.5, gridfinityHalfGrid: true, gridfinityWallThickness: 5.25 });
+    expect(toggleNamed(panel, "Swappable labels")).toBeTruthy();
+    expect(cornerSelect(panel)).toBeUndefined();
+  });
+
+  it("keeps the size when only the kind of corner changes", () => {
+    const patches: Array<Partial<WorkplaneShape>> = [];
+    choose(cornerSelect(mount({ gridfinityLabelCornerSize: 4 }, (patch) => patches.push(patch)))!, "chamfer");
+    expect(patches).toEqual([{ gridfinityLabelCorner: "chamfer" }]);
+  });
+
+  it("says under Units high that label shelves need 3 units, only while a shelf is set on a lower bin", () => {
+    const note = "A bin under 3 units high has no label shelves; the shelves you set come back at 3 units.";
+    const units = (count: number) => ({ height: 7 * count + GRIDFINITY_LIP_HEIGHT });
+    const compartmentLabel = { gridfinityLabelBack: false, gridfinityCompartmentsX: 2, gridfinityCompartmentLabels: [{ column: 0, row: 0, side: "back" as const }] };
+    // Shown for shelves that come back at 3 units; not without shelves set, for a wall's in a bin with dividers (also at
+    // 1 unit, where they are not built), a compartment's in one without or of a compartment the count leaves out, one on
+    // a wall switched open, or where a raised floor leaves no room at 3 units.
+    for (const [fields, shown] of [
+      [units(2), true],
+      [{ ...units(2), ...compartmentLabel }, true],
+      [{ ...units(2), gridfinityLabelBack: false }, false],
+      [{ ...units(1), gridfinityCompartmentsX: 2 }, false],
+      [{ ...units(2), gridfinityCompartmentsX: 2 }, false],
+      [{ ...units(1), ...compartmentLabel }, true],
+      [{ ...units(2), gridfinityLabelBack: false, gridfinityCompartmentLabels: [{ column: 0, row: 0, side: "back" as const }] }, false],
+      [{ ...units(2), ...compartmentLabel, gridfinityCompartmentLabels: [{ column: 4, row: 0, side: "back" as const }] }, false],
+      [{ ...units(2), gridfinityOpenBack: true }, false],
+      // A floor of 16 mm leaves no room at 3 units (they come at 4); one of 13 mm still does.
+      [{ ...units(2), gridfinityFloorHeight: 16 }, false],
+      [{ ...units(2), gridfinityFloorHeight: 13 }, true],
+    ] as const) {
+      expect(hints(mount(fields)).includes(note)).toBe(shown);
+      act(() => root?.unmount());
+    }
+    expect(hints(mount(units(3)))).not.toContain(note);
+  });
+
+  it("words the note under a too long text for the label where the shelf has a slot", () => {
+    const long = { gridfinityLabelBackLength: 30, gridfinityLabelBackText: "W".repeat(24) };
+    expect(hints(mount({ ...long, gridfinityLabelSwap: true })).some((note) => note.startsWith("On this shelf's label the capitals would be under 3 mm high"))).toBe(true);
+    act(() => root?.unmount());
+    expect(hints(mount(long)).some((note) => note.startsWith("On this shelf the capitals would be under 3 mm high"))).toBe(true);
   });
 });

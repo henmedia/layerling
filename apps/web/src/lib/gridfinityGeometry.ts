@@ -343,6 +343,8 @@ export const MIN_GRIDFINITY_LABEL_WIDTH = 4;
 export const DEFAULT_GRIDFINITY_LABEL_WIDTH = 14;
 export const DEFAULT_GRIDFINITY_LABEL_CORNER: GridfinityLabelCorner = "round";
 export const DEFAULT_GRIDFINITY_LABEL_CORNER_SIZE = 2;
+/** The smallest rounding or chamfer the panel offers; Square stands for none (Discussion #2509). */
+export const MIN_GRIDFINITY_LABEL_CORNER_SIZE = 0.5;
 export const MAX_GRIDFINITY_LABEL_CORNER_SIZE = 10;
 /** How high the letters stand on a label shelf (#1308): their top 0.1 mm under the flat underside of the feet of a bin stacked on the lip. */
 export const GRIDFINITY_LABEL_TEXT_HEIGHT = 0.4;
@@ -2619,6 +2621,17 @@ export function gridfinityLabelFits(shape: GridfinityShapeFields) {
   const plan = gridfinityPlan(shape);
   const { hx, hz } = labelInside(plan);
   return plan.type !== "baseplate" && (plan.type === "tray" || plan.count.y >= MIN_GRIDFINITY_LABEL_HEIGHT_UNITS) && labelFloorWidth(plan) >= MIN_GRIDFINITY_LABEL_WIDTH && Math.min(hx, hz) >= 1 + MIN_GRIDFINITY_LABEL_WIDTH;
+}
+
+/**
+ * Whether a bin has label shelves set where they are built: in its compartments where it has them (#554), else along the
+ * walls that are not switched open (#455).
+ */
+export function gridfinityLabelShelvesSet(shape: GridfinityShapeFields) {
+  const compartments = gridfinityCompartments(shape);
+  if (compartments) return compartments.cells.some((cell) => gridfinityCompartmentLabel(shape, cell.column, cell.row) !== null);
+  const { switched } = gridfinityPlan(shape);
+  return LABEL_WALLS.some((wall) => shape[GRIDFINITY_LABEL_WALL_KEYS[wall].on] === true && !switched[wall]);
 }
 
 /**

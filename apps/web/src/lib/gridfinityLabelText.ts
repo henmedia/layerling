@@ -136,6 +136,16 @@ export function gridfinityLabelLetters(shape: GridfinityShapeFields): Gridfinity
   }));
 }
 
+/** Whether two shelves are the same: a wall, or a compartment's column and row. */
+function sameShelf(a: GridfinityLabelTextPlace["shelf"], b: GridfinityLabelTextPlace["shelf"]) {
+  return typeof a === "string" ? a === b : typeof b !== "string" && a.column === b.column && a.row === b.row;
+}
+
+/** The swappable label a shelf's letters go on, where the shelf has a slot. */
+export function gridfinityShelfSwapLabel(shape: GridfinityShapeFields, shelf: GridfinityLabelTextPlace["shelf"]) {
+  return gridfinitySwapLabels(shape).find((entry) => sameShelf(entry.shelf, shelf));
+}
+
 /**
  * Whether a shelf that is built leaves its text out because the capitals would come out under 3 mm; `shelf` is the wall
  * or the compartment's column and row. A shelf that is not built has its own note, or none. False before the fonts have
@@ -143,11 +153,10 @@ export function gridfinityLabelLetters(shape: GridfinityShapeFields): Gridfinity
  */
 export function gridfinityLabelTextLeftOut(shape: GridfinityShapeFields, shelf: GridfinityLabelTextPlace["shelf"]) {
   if (!textFontsLoaded()) return false;
-  const same = (other: GridfinityLabelTextPlace["shelf"]) => (typeof shelf === "string" ? other === shelf : typeof other !== "string" && other.column === shelf.column && other.row === shelf.row);
   // A shelf with a slot has its letters on its swappable label (Discussion #2509), in the label's room.
-  const label = gridfinitySwapLabels(shape).find((entry) => same(entry.shelf));
+  const label = gridfinityShelfSwapLabel(shape, shelf);
   if (label) return label.text !== "" && gridfinitySwapLabelLetterBox(shape, label) === null;
-  const place = gridfinityLabelTextPlaces(shape).find((entry) => same(entry.shelf));
+  const place = gridfinityLabelTextPlaces(shape).find((entry) => sameShelf(entry.shelf, shelf));
   return place !== undefined && !largeEnough(fitted(place, gridfinityLabelFont(shape)).size);
 }
 
