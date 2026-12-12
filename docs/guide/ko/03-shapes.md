@@ -26,7 +26,7 @@ layerling의 모든 파트는 도형에서 시작합니다. 도형을 조합하�
 - **{{ui:library.section.holes}}:** 나사 머리를 위한 {{ui:shape.counterbore}} 및 {{ui:shape.countersink}}, 수평 출력 시 처짐을 방지하는 {{ui:shape.teardrop}}, USB·HDMI·DisplayPort·RJ45 단자용 {{ui:shape.port}}. {{ui:threadInsert.title}} 도구는 디자인으로 드래그해 넣는 방식이 아니라 선택한 바디에 열삽입 인서트용 구멍을 직접 생성합니다.
 - **{{ui:library.section.connections}}:** {{ui:shape.thread}}(나사봉, 나사, 너트 및 탭 구멍), 접시머리 나사 아래에 쓰는 {{ui:shape.washer}} (ISO 7089), {{ui:shape.finishingWasher}}, 조립 없이 한 번에 출력되는(print-in-place) {{ui:shape.hinge}}, 한 번에 출력되어 평평하게 접히는 운반용 손잡이인 {{ui:shape.foldingHandle}}, 그리고 {{ui:shape.dovetail}}. 자세한 내용은 [나사산과 기구 설계](chapter:threads-and-mechanics)를 참고하세요.
 - **{{ui:library.section.enclosure}}:** 열삽입 인서트 및 셀프 태핑 나사용 {{ui:shape.screwBoss}}, 걸쇠가 포함된 {{ui:shape.snapFit}}, 보강용 {{ui:shape.rib}}. 자세한 내용은 [나사산과 기구 설계](chapter:threads-and-mechanics)를 참고하세요.
-- **{{ui:library.section.mechanics}}:** {{ui:shape.spring}}, {{ui:shape.gear}}, {{ui:shape.hirth}} 및 {{ui:shape.pulley}}.
+- **{{ui:library.section.mechanics}}:** {{ui:shape.spring}}, {{ui:shape.gear}}, {{ui:shape.hirth}} 및 {{ui:shape.pulley}} 및 {{ui:shape.ropePulley}}.
 - **{{ui:library.section.systems}}:** {{ui:shape.gridfinity}} 보관함 및 베이스플레이트, 케이스 제작을 위해 실제 크기로 구현된 싱글 보드 컴퓨터 모델인 {{ui:shape.sbcBoard}}, 나사 구멍과 통풍구가 벽을 관통하도록 구성할 수 있는 {{ui:shape.fan}}(블로워 팬 및 축류 팬).
 - **{{ui:library.section.wallSystem}}:** 5 × 15 mm 슬롯이 40 mm 격자로 배치된 타공판용 {{ui:shape.skadis}}, {{ui:shape.skadisBin}}, {{ui:shape.skadisCup}}, {{ui:shape.skadisBoard}}. 자세한 내용은 [나사산과 기구 설계](chapter:threads-and-mechanics)를 참고하세요.
 - **{{ui:library.section.lettering}}:** 원형 호를 따라 배치할 수도 있는 {{ui:shape.text}}, {{ui:shape.nameTag}}, {{ui:shape.iconTag}} 및 {{ui:shape.qrCode}}. 자세한 내용은 [텍스트](chapter:text)를 참고하세요.

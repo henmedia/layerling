@@ -24,6 +24,25 @@
       "de": "Formen und Werkzeuge"
     },
     "title": {
+      "en": "Rope and V-groove pulleys, with thrust rings or bearings",
+      "da": "Rebskiver og kileremskiver med anløbsring eller kugleleje",
+      "de": "Seilrollen und Keilriemenscheiben mit Anlaufring oder Kugellager"
+    },
+    "body": {
+      "en": "The pulley now offers V-grooves for V-belts and ropes (with adjustable angle, depth and width) and round rope grooves for a given rope diameter, alongside the existing GT2 timing belt pulley. You also find Rope Pulley as its own entry under Mechanics in the shape library.\n\nFor lower friction, every pulley can carry raised thrust rings around the bore on both end faces, or a seat for a standard ball bearing (623, 625, 688, 608 or 6001) from the bottom or from both sides with a retaining shoulder in between. All variants are exact CAD bodies for fillets, chamfers and STEP export.",
+      "da": "Remskiven tilbyder nu V-riller til kileremme og reb (med justerbar vinkel, dybde og bredde) og runde rebriller til en valgt rebdiameter, ved siden af den eksisterende GT2-tandremsskive. Du finder også Rebskive som sit eget punkt under Mekanik i formbiblioteket.\n\nFor lavere friktion kan hver skive få forhøjede anløbsringe om hullet på begge endeflader eller et sæde til et standard kugleleje (623, 625, 688, 608 eller 6001) nedefra eller fra begge sider med en skulder imellem. Alle varianter er eksakte CAD-legemer til afrunding, affasning og STEP-eksport.",
+      "de": "Die Riemenscheibe bietet jetzt neben der bekannten GT2-Zahnriemenscheibe auch V-Rillen für Keilriemen und Seile (mit einstellbarem Winkel, Tiefe und Breite) sowie runde Seilrillen für einen gewählten Seildurchmesser. In der Formenbibliothek findest du unter Mechanik außerdem einen eigenen Eintrag Seilrolle.\n\nFür weniger Reibung bekommt jede Rolle wahlweise erhabene Anlaufringe um die Bohrung auf beiden Stirnflächen oder einen Sitz für ein gängiges Kugellager (623, 625, 688, 608 oder 6001), von unten oder beidseitig mit Schulter dazwischen. Alle Varianten sind exakte CAD-Körper für Kantenwerkzeug und STEP-Ausfuhr."
+    },
+    "guide": {
+      "section": "gears"
+    }
+  },
+  {
+    "topic": {
+      "en": "Shapes and tools",
+      "de": "Formen und Werkzeuge"
+    },
+    "title": {
       "en": "Pipe clamp for two pipes, and more screws",
       "da": "Rørbøjle til to rør og flere skruer",
       "de": "Rohrschelle für zwei Rohre und mehr Schrauben"

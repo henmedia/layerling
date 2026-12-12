@@ -203,11 +203,20 @@ export type CadModifierProfilePart = {
    */
   capFilletBottom?: number;
   /**
-   * Extrusion only, a GT2 pulley (Discussion #1319): `loops` is the toothed band alone, pushed up
-   * from `teethBottom` to `teethTop`; the round discs (flanges, hub) on the y axis are joined to it
-   * and the bore is cut through the whole height.
+   * Extrusion only, a GT2 pulley (Discussion #1319, #2603): `loops` is the toothed band alone, pushed up
+   * from `teethBottom` to `teethTop`; the round discs (thrust rings, flanges, hub) on the y axis are joined
+   * to it and the bore or bearing seat is cut through the whole height.
    */
-  pulley?: { teethBottom: number; teethTop: number; discs: Array<{ bottom: number; top: number; radius: number }>; boreRadius: number; boreFlat?: CadModifierBoreFlat };
+  pulley?: {
+    teethBottom: number;
+    teethTop: number;
+    discs: Array<{ bottom: number; top: number; radius: number }>;
+    boreRadius: number;
+    boreFlat?: CadModifierBoreFlat;
+    bearing?: { seatRadius: number; throughRadius: number; depth: number; bothEnds: boolean; hasShoulder: boolean };
+  };
+  /** Revolution only: a flat-sided shaft bore cut after standing a revolved pulley up along +Y (Discussion #2603). */
+  pulleyBore?: { radius: number; flat: CadModifierBoreFlat };
   /**
    * Extrusion only: chamfer a round body at both ends at 45 degrees - keep
    * what lies within `radius` less `size` plus the distance from the nearer

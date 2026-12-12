@@ -634,7 +634,44 @@ import { WASHER_SIZE_ORDER, isTubeWasher, isWasherSize, washerSizeFor, washerTub
 import { finishingWasherFields, finishingWasherSizeFor, finishingWasherSizes, isFinishingWasherSize, isScrewHoleSize, screwHoleFields, screwHoleSizeFor, screwHoleSizesFor } from "@/lib/screwHoleSizes";
 import { finishingWasherMeasures, finishingWasherSeatDepthFor } from "@/lib/finishingWasherGeometry";
 import { NUT_POCKET_SIZE_ORDER, isNutPocketSize, nutPocketFields, nutPocketSizeFor } from "@/lib/nutPocketSizes";
-import { MAX_PULLEY_BELT_WIDTH, MAX_PULLEY_FLANGE, MAX_PULLEY_FLANGE_RISE, MAX_PULLEY_HUB_HEIGHT, MAX_PULLEY_TEETH, MIN_PULLEY_BELT_WIDTH, MIN_PULLEY_FLANGE_RISE, MIN_PULLEY_TEETH, normalizePulleyTeeth, pulleyFootprint, pulleyMeasures, pulleyPitchDiameter } from "@/lib/pulleyGeometry";
+import {
+  DEFAULT_PULLEY_DIAMETER,
+  DEFAULT_PULLEY_GROOVE_ANGLE,
+  DEFAULT_PULLEY_GROOVE_DEPTH,
+  DEFAULT_PULLEY_GROOVE_WIDTH,
+  DEFAULT_PULLEY_ROPE_DIAMETER,
+  DEFAULT_PULLEY_THRUST_RING_HEIGHT,
+  MAX_PULLEY_BELT_WIDTH,
+  MAX_PULLEY_DIAMETER,
+  MAX_PULLEY_FLANGE,
+  MAX_PULLEY_FLANGE_RISE,
+  MAX_PULLEY_GROOVE_ANGLE,
+  MAX_PULLEY_GROOVE_DEPTH,
+  MAX_PULLEY_GROOVE_WIDTH,
+  MAX_PULLEY_HUB_HEIGHT,
+  MAX_PULLEY_ROPE_DIAMETER,
+  MAX_PULLEY_TEETH,
+  MAX_PULLEY_THRUST_RING_HEIGHT,
+  MIN_BEARING_SHOULDER,
+  MIN_PULLEY_BELT_WIDTH,
+  MIN_PULLEY_DIAMETER,
+  MIN_PULLEY_FLANGE_RISE,
+  MIN_PULLEY_GROOVE_ANGLE,
+  MIN_PULLEY_GROOVE_DEPTH,
+  MIN_PULLEY_GROOVE_WIDTH,
+  MIN_PULLEY_ROPE_DIAMETER,
+  MIN_PULLEY_TEETH,
+  MIN_PULLEY_THRUST_RING_HEIGHT,
+  PULLEY_BEARING_SPECS,
+  normalizePulleyBearing,
+  normalizePulleyBearingCount,
+  normalizePulleyGroove,
+  normalizePulleyTeeth,
+  pulleyBearingSpec,
+  pulleyFootprint,
+  pulleyMeasures,
+  pulleyPitchDiameter,
+} from "@/lib/pulleyGeometry";
 import { DEFAULT_HIRTH_STEEP_FLANK, MAX_HIRTH_STEEP_FLANK, MAX_HIRTH_TEETH, MIN_HIRTH_BASE, MIN_HIRTH_STEEP_FLANK, MIN_HIRTH_TEETH, MIN_HIRTH_TOOTH_HEIGHT, hirthBoreLimit, hirthFlankAngle, hirthGentleFlankAngle, hirthSplit, hirthToothHeightLimit, normalizeHirthBore, normalizeHirthSteepFlank, normalizeHirthTeeth, normalizeHirthToothHeight } from "@/lib/hirthGeometry";
 
 /**
@@ -1011,7 +1048,7 @@ function formatPropertyNumber(value: number, accuracy: MeasurementAccuracy, step
 }
 
 const RELATIVE_SIZE_PROPERTY_IDS = new Set(["width", "height", "length", "diameter", "starOuterSize"]);
-const ROTATION_PROPERTY_IDS = new Set(["rotateX", "rotateY", "rotateZ", "sectorAngle", "torusAngle", "torusRingAngle", "cylinderAngle", "vasePot.drainStartAngle", "vaseFloor.drainStartAngle", "vaseFloor.rubberFootStartAngle"]);
+const ROTATION_PROPERTY_IDS = new Set(["rotateX", "rotateY", "rotateZ", "sectorAngle", "torusAngle", "torusRingAngle", "cylinderAngle", "pulleyGrooveAngle", "vasePot.drainStartAngle", "vaseFloor.drainStartAngle", "vaseFloor.rubberFootStartAngle"]);
 /** How long after the last turn of the wheel a field is kept under the pointer. */
 const WHEEL_ANCHOR_MS = 600;
 
@@ -1025,7 +1062,7 @@ function scrollingAncestor(element: HTMLElement): HTMLElement | null {
 }
 
 /** Property ids whose value is a length in mm, shown and typed in the chosen unit. Built once, not per call. */
-const LENGTH_UNIT_PROPERTIES: ReadonlySet<string> = new Set(["pattiesGap", "pattiesFrame", "pattiesChamfer", "pattiesBase", "pattiesFanTop", "pattiesFanBottom", "pattiesFanSide", "textLineWidth", "textBlockGap", "textEdgeSize", "letterSize", "flushDepth", "iconWidth", "keyringDiameter", "keyringAlong", "positionX", "positionY", "positionZ", "pivotX", "pivotY", "pivotZ", "radius", "length", "width", "height", "bevel", "topRadius", "baseRadius", "curvedConeTop", "thickness", "outerDiameter", "innerDiameter", "textRadius", "extrudeTopOffsetX", "extrudeTopOffsetZ", "toothSize", "toothWidth", "gearBacklash", "centerHole", "boreFlat", "boreClearance", "slotSmallEnd", "slotCentreDistance", "torusTube", "torusWall", "boxFrameX", "boxFrameY", "boxFrameZ", "boxFrameInnerRadius", "boxFrameInnerTop", "boxFrameInnerFront", "boxFrameInnerSide", "sketchLineWidth", "sketchCuttingEdge", "topLength", "topWidth", "bottomLength", "bottomWidth", "diameter", "pitch", "clearance", "axialClearance", "boltClearance", "threadDepth", "threadCoreDiameter", "threadLength", "headHeight", "headDiameter", "nutSize", "wingWidth", "knobNotch", "collarHeight", "collarDiameter", "driveSize", "driveDepth", "chamfer", "chamferBottom", "headChamfer", "wire", "starOuterSize", "starInnerSize", "starOuterFillet", "starInnerFillet", "heartTipFillet", "crescentThickness", "crescentTipFillet", "sectorEndRadius", "honeycombCellSize", "honeycombWallThickness", "honeycombFrameWidth", "windowFrameBorder", "windowFrameDivider", "ladderWidth", "ladderRail", "ladderRung", "ladderRungSpacing", "ladderFirstRung", "ladderBracketSetback", "ladderBracketThickness", "ladderBracketBottom", "ladderBracketTop", "ladderCageStart", "ladderCageEnd", "ladderCageWidth", "ladderCageDepth", "ladderHoopSpacing", "ladderHoopThickness", "ladderBarThickness", "pipeClampDiameter", "pipeClampPlay", "pipeClampWall", "pipeClampGap", "pipeClampDiameter2", "cornerFillet", "topBottomFillet", "bentTubeSize", "bentTubeProfileWidth", "bentTubeInner", "bentTubeWall", "bentTubeSegmentLength", "bentTubeBendRadius", "dovetailNeckWidth", "dovetailClearance", "vesaHole", "vesaCorner", "skadisPlate", "skadisClearance", "skadisFillet", "skadisRound", "skadisArm", "skadisArmThickness", "skadisTip", "skadisOpening", "skadisForkGap", "skadisDiameter", "skadisHolder", "skadisWall", "skadisFloor", "skadisCornerRadius", "skadisBoard", "skadisSpacer", "skadisSlotChamfer", "skadisSplitBed", "skadisLabelWidth", "skadisLabelHeight", "skadisLabelThickness", "skadisLabelPartHeight", "skadisNotchWidth", "skadisNotchDepth", "screwBossHole", "screwBossHoleDepth", "screwBossDiameter", "screwBossGussetHeight", "screwBossGussetThickness", "screwBossReach", "snapFitThickness", "snapFitUndercut", "snapFitClearance", "snapFitFoot", "ribLength", "ribThickness", "ribFootThickness", "portClearance", "hingePinDiameter", "hingeLeafThickness", "hingeClearance", "hingeCornerRadius", "hingeScrewDiameter", "hingeScrewSpacing", "hingeScrewAcross", "hingeNutWidth", "hingeSnapGrip", "screwHoleShaft", "screwHoleHeadDepth", "screwHoleSlotLength", "screwHoleRecess", "screwHoleChamfer", "screwHoleLengthBelowHead", "knurlDepth", "knurlChamfer", "loftBottomWidth", "loftBottomDepth", "loftTopWidth", "loftTopDepth", "loftBottomCorner", "loftTopCorner", "loftOffsetX", "loftOffsetZ", "loftWall", "loftTopWall", "loftSectionHeight", "loftSectionWidth", "loftSectionDepth", "loftSectionCorner", "loftSectionOffsetX", "loftSectionOffsetZ", "gridfinityLabelBackLength", "gridfinityLabelBackOffset", "gridfinityLabelBackWidth", "gridfinityLabelCornerSize", "gridfinityLabelTextSize", "gridfinityLabelFrontLength", "gridfinityLabelFrontOffset", "gridfinityLabelFrontWidth", "gridfinityLabelLeftLength", "gridfinityLabelLeftOffset", "gridfinityLabelLeftWidth", "gridfinityLabelRightLength", "gridfinityLabelRightOffset", "gridfinityLabelRightWidth", "gridfinityScoopRadius", "gridfinityFloorHeight", "gridfinityLipChamfer", "gridfinityWallThickness", "gridfinityDrawerWidth", "gridfinityDrawerDepth", "gridfinityPaddingBack", "gridfinityPaddingFront", "gridfinityPaddingLeft", "gridfinityPaddingRight", "gridfinityOverhangBack", "gridfinityOverhangFront", "gridfinityOverhangLeft", "gridfinityOverhangRight", "gridfinityOverhangChamfer", "gridfinityCornerRadius", "gridfinityBinCornerRadius", "gridfinitySwallowtailClearance", "gridfinityDividerThickness", "gridfinityDividerHeight", "gridfinityDividerPositionX", "gridfinityDividerPositionZ", "gridfinityCompartmentLabelWidth", "gridfinityOpeningCornerSize", "gridfinityOpeningDepthBack", "gridfinityOpeningDepthFront", "gridfinityOpeningDepthLeft", "gridfinityOpeningDepthRight", "gridfinityOpeningWidthBack", "gridfinityOpeningWidthFront", "gridfinityOpeningWidthLeft", "gridfinityOpeningWidthRight", "gridfinityOpeningDistanceBack", "gridfinityOpeningDistanceFront", "gridfinityOpeningDistanceLeft", "gridfinityOpeningDistanceRight", "surfaceSpacing", "surfaceDepth", "surfaceFade", "surfaceMargin", "surfaceCrackWidth", "surfaceCrackRecess", "surfaceTextSize", "surfaceCarbonCross", "surfaceBrickHeight", "surfaceBrickJoint", "surfaceTimberHeight", "surfaceTimberBeam", "surfaceStoneJoint", "surfaceTileGap", "surfaceRingWidth", "surfaceTileHeight", "vase.wall", "vase.bottom", "vase.rimEdgeSize", "vase.baseEdgeSize", "vase.ribDepth", "vase.stripeDepth", "vase.voronoiCell", "vase.voronoiGap", "vase.voronoiDepth", "vase.waveAmplitude", "vaseFloor.drainDiameter", "vaseFloor.drainCenterDiameter", "vaseFloor.drainRingDiameter", "vaseFloor.floorSlope", "vasePot.drainDiameter", "vasePot.drainCenterDiameter", "vasePot.drainRingDiameter", "vasePot.floorSlope", "vasePot.saucerHeight", "vasePot.saucerRise", "vasePot.saucerGap", "vasePot.saucerWall", "vasePot.insertWall", "vasePot.insertStandoff", "vasePot.reservoirHeight", "vasePot.frogHole", "vasePot.tubeDiameter", "vaseParts.saucerRise", "vaseFloor.footHeight", "vaseFloor.rubberFootDiameter", "vaseFloor.rubberFootDepth", "vaseFloor.rubberFootRingDiameter", "vaseFloor.cutoutSize", "vaseFloor.cutoutWeb", "vaseFloor.lampHole", "vaseFloor.puckDiameter", "vaseFloor.lampNotch", "vaseFloor.lampNotchHeight", "vaseFloor.reinforceDepth", "vaseFloor.slitWidth", "vaseFloor.lineWidth", "vasePrint.lineWidth", "vaseParts.legHeight", "vaseParts.legDiameter", "vaseParts.saucerHeight", "vaseParts.saucerGap", "vaseParts.saucerWall", "vaseParts.insertWall", "vaseParts.insertStandoff", "vaseParts.reservoirHeight", "vaseParts.frogHole", "vaseParts.tubeDiameter", "vaseParts.lidClearance", "vaseParts.lidThickness", "vaseParts.lidDepth", "vaseParts.lidHeight", "vaseParts.lidJoint", "vaseParts.threadPitch", "vaseParts.fitClearance", "archPartWidth", "archPartHeight", "archPartRelief", "archPartSmokeDia", "archPartBarWidth", "archPartWall", "archPartClearance", "pictureFrame.artWidth", "pictureFrame.artHeight", "pictureFrame.overlap", "pictureFrame.artThickness", "pictureFrame.matBorder", "pictureFrame.matThickness", "pictureFrame.backerThickness", "pictureFrame.cornerRadius", "pictureFrame.profileWidth", "pictureFrame.profileHeight", "pictureFrame.relief", "pictureFrame.edgeBreak", "pictureFrame.edgeAmplitude", "pictureFrame.edgePitch", "skadisJoinerPlate", "skadisRailDepth", "skadisTClipBoard"]);
+const LENGTH_UNIT_PROPERTIES: ReadonlySet<string> = new Set(["pattiesGap", "pattiesFrame", "pattiesChamfer", "pattiesBase", "pattiesFanTop", "pattiesFanBottom", "pattiesFanSide", "textLineWidth", "textBlockGap", "textEdgeSize", "letterSize", "flushDepth", "iconWidth", "keyringDiameter", "keyringAlong", "positionX", "positionY", "positionZ", "pivotX", "pivotY", "pivotZ", "radius", "length", "width", "height", "bevel", "topRadius", "baseRadius", "curvedConeTop", "thickness", "outerDiameter", "innerDiameter", "textRadius", "extrudeTopOffsetX", "extrudeTopOffsetZ", "toothSize", "toothWidth", "gearBacklash", "centerHole", "boreFlat", "boreClearance", "pulleyBeltWidth", "pulleyFlange", "pulleyFlangeRise", "pulleyHubHeight", "pulleyHubDiameter", "pulleyDiameter", "pulleyGrooveDepth", "pulleyGrooveWidth", "pulleyRopeDiameter", "pulleyThrustRingHeight", "pulleyThrustRingDiameter", "slotSmallEnd", "slotCentreDistance", "torusTube", "torusWall", "boxFrameX", "boxFrameY", "boxFrameZ", "boxFrameInnerRadius", "boxFrameInnerTop", "boxFrameInnerFront", "boxFrameInnerSide", "sketchLineWidth", "sketchCuttingEdge", "topLength", "topWidth", "bottomLength", "bottomWidth", "diameter", "pitch", "clearance", "axialClearance", "boltClearance", "threadDepth", "threadCoreDiameter", "threadLength", "headHeight", "headDiameter", "nutSize", "wingWidth", "knobNotch", "collarHeight", "collarDiameter", "driveSize", "driveDepth", "chamfer", "chamferBottom", "headChamfer", "wire", "starOuterSize", "starInnerSize", "starOuterFillet", "starInnerFillet", "heartTipFillet", "crescentThickness", "crescentTipFillet", "sectorEndRadius", "honeycombCellSize", "honeycombWallThickness", "honeycombFrameWidth", "windowFrameBorder", "windowFrameDivider", "ladderWidth", "ladderRail", "ladderRung", "ladderRungSpacing", "ladderFirstRung", "ladderBracketSetback", "ladderBracketThickness", "ladderBracketBottom", "ladderBracketTop", "ladderCageStart", "ladderCageEnd", "ladderCageWidth", "ladderCageDepth", "ladderHoopSpacing", "ladderHoopThickness", "ladderBarThickness", "pipeClampDiameter", "pipeClampPlay", "pipeClampWall", "pipeClampGap", "pipeClampDiameter2", "cornerFillet", "topBottomFillet", "bentTubeSize", "bentTubeProfileWidth", "bentTubeInner", "bentTubeWall", "bentTubeSegmentLength", "bentTubeBendRadius", "dovetailNeckWidth", "dovetailClearance", "vesaHole", "vesaCorner", "skadisPlate", "skadisClearance", "skadisFillet", "skadisRound", "skadisArm", "skadisArmThickness", "skadisTip", "skadisOpening", "skadisForkGap", "skadisDiameter", "skadisHolder", "skadisWall", "skadisFloor", "skadisCornerRadius", "skadisBoard", "skadisSpacer", "skadisSlotChamfer", "skadisSplitBed", "skadisLabelWidth", "skadisLabelHeight", "skadisLabelThickness", "skadisLabelPartHeight", "skadisNotchWidth", "skadisNotchDepth", "screwBossHole", "screwBossHoleDepth", "screwBossDiameter", "screwBossGussetHeight", "screwBossGussetThickness", "screwBossReach", "snapFitThickness", "snapFitUndercut", "snapFitClearance", "snapFitFoot", "ribLength", "ribThickness", "ribFootThickness", "portClearance", "hingePinDiameter", "hingeLeafThickness", "hingeClearance", "hingeCornerRadius", "hingeScrewDiameter", "hingeScrewSpacing", "hingeScrewAcross", "hingeNutWidth", "hingeSnapGrip", "screwHoleShaft", "screwHoleHeadDepth", "screwHoleSlotLength", "screwHoleRecess", "screwHoleChamfer", "screwHoleLengthBelowHead", "knurlDepth", "knurlChamfer", "loftBottomWidth", "loftBottomDepth", "loftTopWidth", "loftTopDepth", "loftBottomCorner", "loftTopCorner", "loftOffsetX", "loftOffsetZ", "loftWall", "loftTopWall", "loftSectionHeight", "loftSectionWidth", "loftSectionDepth", "loftSectionCorner", "loftSectionOffsetX", "loftSectionOffsetZ", "gridfinityLabelBackLength", "gridfinityLabelBackOffset", "gridfinityLabelBackWidth", "gridfinityLabelCornerSize", "gridfinityLabelTextSize", "gridfinityLabelFrontLength", "gridfinityLabelFrontOffset", "gridfinityLabelFrontWidth", "gridfinityLabelLeftLength", "gridfinityLabelLeftOffset", "gridfinityLabelLeftWidth", "gridfinityLabelRightLength", "gridfinityLabelRightOffset", "gridfinityLabelRightWidth", "gridfinityScoopRadius", "gridfinityFloorHeight", "gridfinityLipChamfer", "gridfinityWallThickness", "gridfinityDrawerWidth", "gridfinityDrawerDepth", "gridfinityPaddingBack", "gridfinityPaddingFront", "gridfinityPaddingLeft", "gridfinityPaddingRight", "gridfinityOverhangBack", "gridfinityOverhangFront", "gridfinityOverhangLeft", "gridfinityOverhangRight", "gridfinityOverhangChamfer", "gridfinityCornerRadius", "gridfinityBinCornerRadius", "gridfinitySwallowtailClearance", "gridfinityDividerThickness", "gridfinityDividerHeight", "gridfinityDividerPositionX", "gridfinityDividerPositionZ", "gridfinityCompartmentLabelWidth", "gridfinityOpeningCornerSize", "gridfinityOpeningDepthBack", "gridfinityOpeningDepthFront", "gridfinityOpeningDepthLeft", "gridfinityOpeningDepthRight", "gridfinityOpeningWidthBack", "gridfinityOpeningWidthFront", "gridfinityOpeningWidthLeft", "gridfinityOpeningWidthRight", "gridfinityOpeningDistanceBack", "gridfinityOpeningDistanceFront", "gridfinityOpeningDistanceLeft", "gridfinityOpeningDistanceRight", "surfaceSpacing", "surfaceDepth", "surfaceFade", "surfaceMargin", "surfaceCrackWidth", "surfaceCrackRecess", "surfaceTextSize", "surfaceCarbonCross", "surfaceBrickHeight", "surfaceBrickJoint", "surfaceTimberHeight", "surfaceTimberBeam", "surfaceStoneJoint", "surfaceTileGap", "surfaceRingWidth", "surfaceTileHeight", "vase.wall", "vase.bottom", "vase.rimEdgeSize", "vase.baseEdgeSize", "vase.ribDepth", "vase.stripeDepth", "vase.voronoiCell", "vase.voronoiGap", "vase.voronoiDepth", "vase.waveAmplitude", "vaseFloor.drainDiameter", "vaseFloor.drainCenterDiameter", "vaseFloor.drainRingDiameter", "vaseFloor.floorSlope", "vasePot.drainDiameter", "vasePot.drainCenterDiameter", "vasePot.drainRingDiameter", "vasePot.floorSlope", "vasePot.saucerHeight", "vasePot.saucerRise", "vasePot.saucerGap", "vasePot.saucerWall", "vasePot.insertWall", "vasePot.insertStandoff", "vasePot.reservoirHeight", "vasePot.frogHole", "vasePot.tubeDiameter", "vaseParts.saucerRise", "vaseFloor.footHeight", "vaseFloor.rubberFootDiameter", "vaseFloor.rubberFootDepth", "vaseFloor.rubberFootRingDiameter", "vaseFloor.cutoutSize", "vaseFloor.cutoutWeb", "vaseFloor.lampHole", "vaseFloor.puckDiameter", "vaseFloor.lampNotch", "vaseFloor.lampNotchHeight", "vaseFloor.reinforceDepth", "vaseFloor.slitWidth", "vaseFloor.lineWidth", "vasePrint.lineWidth", "vaseParts.legHeight", "vaseParts.legDiameter", "vaseParts.saucerHeight", "vaseParts.saucerGap", "vaseParts.saucerWall", "vaseParts.insertWall", "vaseParts.insertStandoff", "vaseParts.reservoirHeight", "vaseParts.frogHole", "vaseParts.tubeDiameter", "vaseParts.lidClearance", "vaseParts.lidThickness", "vaseParts.lidDepth", "vaseParts.lidHeight", "vaseParts.lidJoint", "vaseParts.threadPitch", "vaseParts.fitClearance", "archPartWidth", "archPartHeight", "archPartRelief", "archPartSmokeDia", "archPartBarWidth", "archPartWall", "archPartClearance", "pictureFrame.artWidth", "pictureFrame.artHeight", "pictureFrame.overlap", "pictureFrame.artThickness", "pictureFrame.matBorder", "pictureFrame.matThickness", "pictureFrame.backerThickness", "pictureFrame.cornerRadius", "pictureFrame.profileWidth", "pictureFrame.profileHeight", "pictureFrame.relief", "pictureFrame.edgeBreak", "pictureFrame.edgeAmplitude", "pictureFrame.edgePitch", "skadisJoinerPlate", "skadisRailDepth", "skadisTClipBoard"]);
 
 export function propertyUsesLengthUnit(key: string) {
   return LENGTH_UNIT_PROPERTIES.has(key);
@@ -6168,57 +6205,211 @@ function getShapePropertiesWithAppLimits(shape: WorkplaneShape, onUpdate: ShapeI
   }
 
   if (shape.kind === "pulley") {
-    // A GT2 pulley (Discussion #1319): the teeth set the size (2 mm of belt each), the belt width, the
-    // flanges and the hub the height. Every change carries the box it gives, so nothing else rescales it.
+    // A pulley (Discussions #1319 and #2603): GT2 timing belt, V-groove or round rope groove, with optional
+    // thrust rings or a ball bearing seat. Every change carries the box it gives, so nothing else rescales it.
     const measures = pulleyMeasures(shape);
     const applyPulley = (patch: Partial<WorkplaneShape>) => onUpdate({ ...patch, ...pulleyFootprint({ ...shape, ...patch }) });
     // A bore or hub asked far too wide: what the pulley then allows is its limit.
-    // The widest shaft the pulley takes, its bore's clearance left round it.
-    const boreLimit = pulleyMeasures({ ...shape, centerHoleSize: 1e6 }).shaftLimit;
+    const boreLimit = pulleyMeasures({ ...shape, pulleyBearing: "none", centerHoleSize: 1e6 }).shaftLimit;
     const hubLimit = 2 * pulleyMeasures({ ...shape, pulleyHubDiameter: 1e6 }).hubRadius;
     const pulleyProperties: ShapePropertyConfig[] = [
       {
-        id: "teeth",
-        label: t("prop.teeth"),
-        value: measures.teeth,
-        min: MIN_PULLEY_TEETH,
-        max: MAX_PULLEY_TEETH,
-        step: 1,
-        hint: t("inspector.pulleyHint", { outside: plainNumber(Math.round(measures.outsideRadius * 200) / 100), pitch: plainNumber(Math.round(pulleyPitchDiameter(measures.teeth) * 100) / 100) }),
-        onChange: (value) => applyPulley({ teeth: normalizePulleyTeeth(value) }),
-      },
-      {
-        id: "pulleyBeltWidth",
-        label: t("prop.pulleyBeltWidth"),
-        value: measures.beltWidth,
-        min: MIN_PULLEY_BELT_WIDTH,
-        max: MAX_PULLEY_BELT_WIDTH,
-        step: 0.5,
-        hint: t("inspector.pulleyBeltHint"),
-        onChange: (value) => applyPulley({ pulleyBeltWidth: value }),
-      },
-      {
-        id: "centerHole",
-        label: t("prop.centerHole"),
-        value: measures.shaftDiameter,
-        min: 0,
-        max: boreLimit,
-        step: 0.1,
-        onChange: (value) => applyPulley({ centerHoleSize: Math.min(value, boreLimit) }),
-      },
-      ...shaftBoreProperties(shape, measures.shaftDiameter, boreLimit, (patch) => applyPulley(patch.centerHoleSize === undefined ? patch : { ...patch, centerHoleSize: Math.min(patch.centerHoleSize, boreLimit) })),
-      {
-        id: "pulleyFlange",
-        label: t("prop.pulleyFlange"),
-        value: measures.flange,
-        min: 0,
-        max: MAX_PULLEY_FLANGE,
-        step: 0.1,
-        hint: t("inspector.pulleyFlangeHint"),
-        onChange: (value) => applyPulley({ pulleyFlange: value }),
+        type: "select",
+        id: "pulleyGroove",
+        label: t("prop.pulleyGroove"),
+        value: measures.groove,
+        options: [
+          { value: "gt2", label: t("prop.pulleyGrooveGt2") },
+          { value: "v", label: t("prop.pulleyGrooveV") },
+          { value: "round", label: t("prop.pulleyGrooveRound") },
+        ],
+        hint: t("inspector.pulleyGrooveHint"),
+        onChange: (value) => {
+          const next = normalizePulleyGroove(value);
+          applyPulley({
+            pulleyGroove: next === "gt2" ? undefined : next,
+            ...(next !== "gt2" && shape.pulleyDiameter === undefined ? { pulleyDiameter: DEFAULT_PULLEY_DIAMETER } : {}),
+            ...(next === "v" && shape.pulleyGrooveAngle === undefined ? { pulleyGrooveAngle: DEFAULT_PULLEY_GROOVE_ANGLE } : {}),
+            ...(next === "v" && shape.pulleyGrooveDepth === undefined ? { pulleyGrooveDepth: DEFAULT_PULLEY_GROOVE_DEPTH } : {}),
+            ...(next === "v" && shape.pulleyGrooveWidth === undefined ? { pulleyGrooveWidth: DEFAULT_PULLEY_GROOVE_WIDTH } : {}),
+            ...(next === "round" && shape.pulleyRopeDiameter === undefined ? { pulleyRopeDiameter: DEFAULT_PULLEY_ROPE_DIAMETER } : {}),
+          });
+        },
       },
     ];
-    if (measures.flange > 0) {
+
+    if (measures.groove === "gt2") {
+      pulleyProperties.push(
+        {
+          id: "teeth",
+          label: t("prop.teeth"),
+          value: measures.teeth,
+          min: MIN_PULLEY_TEETH,
+          max: MAX_PULLEY_TEETH,
+          step: 1,
+          hint: t("inspector.pulleyHint", { outside: plainNumber(Math.round(measures.outsideRadius * 200) / 100), pitch: plainNumber(Math.round(pulleyPitchDiameter(measures.teeth) * 100) / 100) }),
+          onChange: (value) => applyPulley({ teeth: normalizePulleyTeeth(value) }),
+        },
+        {
+          id: "pulleyBeltWidth",
+          label: t("prop.pulleyBeltWidth"),
+          value: measures.beltWidth,
+          min: MIN_PULLEY_BELT_WIDTH,
+          max: MAX_PULLEY_BELT_WIDTH,
+          step: 0.5,
+          hint: t("inspector.pulleyBeltHint"),
+          onChange: (value) => applyPulley({ pulleyBeltWidth: value }),
+        },
+      );
+    } else if (measures.groove === "v") {
+      pulleyProperties.push(
+        {
+          id: "pulleyDiameter",
+          label: t("prop.pulleyDiameter"),
+          value: measures.grooveDiameter,
+          min: MIN_PULLEY_DIAMETER,
+          max: MAX_PULLEY_DIAMETER,
+          step: 0.5,
+          hint: t("inspector.pulleyDiameterHint", { outside: plainNumber(Math.round(measures.outsideRadius * 200) / 100) }),
+          onChange: (value) => applyPulley({ pulleyDiameter: value }),
+        },
+        {
+          id: "pulleyGrooveAngle",
+          label: t("prop.pulleyGrooveAngle"),
+          value: measures.grooveAngle,
+          min: MIN_PULLEY_GROOVE_ANGLE,
+          max: MAX_PULLEY_GROOVE_ANGLE,
+          step: 1,
+          hint: t("inspector.pulleyGrooveAngleHint"),
+          onChange: (value) => applyPulley({ pulleyGrooveAngle: value }),
+        },
+        {
+          id: "pulleyGrooveDepth",
+          label: t("prop.pulleyGrooveDepth"),
+          value: measures.grooveDepth,
+          min: MIN_PULLEY_GROOVE_DEPTH,
+          max: MAX_PULLEY_GROOVE_DEPTH,
+          step: 0.5,
+          hint: t("inspector.pulleyGrooveDepthHint"),
+          onChange: (value) => applyPulley({ pulleyGrooveDepth: value }),
+        },
+        {
+          id: "pulleyGrooveWidth",
+          label: t("prop.pulleyGrooveWidth"),
+          value: measures.grooveWidth,
+          min: MIN_PULLEY_GROOVE_WIDTH,
+          max: MAX_PULLEY_GROOVE_WIDTH,
+          step: 0.5,
+          hint: t("inspector.pulleyGrooveWidthHint"),
+          onChange: (value) => applyPulley({ pulleyGrooveWidth: value }),
+        },
+      );
+    } else {
+      pulleyProperties.push(
+        {
+          id: "pulleyDiameter",
+          label: t("prop.pulleyDiameter"),
+          value: measures.grooveDiameter,
+          min: MIN_PULLEY_DIAMETER,
+          max: MAX_PULLEY_DIAMETER,
+          step: 0.5,
+          hint: t("inspector.pulleyDiameterHint", { outside: plainNumber(Math.round(measures.flangeRadius * 200) / 100) }),
+          onChange: (value) => applyPulley({ pulleyDiameter: value }),
+        },
+        {
+          id: "pulleyRopeDiameter",
+          label: t("prop.pulleyRopeDiameter"),
+          value: measures.ropeDiameter,
+          min: MIN_PULLEY_ROPE_DIAMETER,
+          max: MAX_PULLEY_ROPE_DIAMETER,
+          step: 0.5,
+          hint: t("inspector.pulleyRopeHint", { radius: plainNumber(Math.round(measures.ropeGrooveRadius * 100) / 100) }),
+          onChange: (value) => applyPulley({ pulleyRopeDiameter: value }),
+        },
+      );
+    }
+
+    const bearingHint = measures.bearingFit === "tooWide"
+      ? t("inspector.pulleyBearingTooWide", { min: plainNumber(Math.ceil(measures.bearingMinDiameter * 10) / 10) })
+      : measures.bearingFit === "tooThin"
+        ? t("inspector.pulleyBearingTooThin", { min: plainNumber(Math.ceil(measures.bearingMinHeight * 10) / 10) })
+        : t("inspector.pulleyBearingHint");
+
+    pulleyProperties.push({
+      type: "select",
+      id: "pulleyBearing",
+      label: t("prop.pulleyBearing"),
+      value: measures.bearingKind,
+      options: [
+        { value: "none", label: t("prop.pulleyBearingNone") },
+        ...PULLEY_BEARING_SPECS.map((spec) => ({ value: spec.id, label: `${spec.id} (${spec.bore} × ${spec.od} × ${spec.width} mm)` })),
+      ],
+      hint: bearingHint,
+      onChange: (value) => {
+        const next = normalizePulleyBearing(value);
+        applyPulley({ pulleyBearing: next === "none" ? undefined : next, ...(next === "none" ? { pulleyBearingCount: undefined } : {}) });
+      },
+    });
+
+    if (measures.bearingKind !== "none") {
+      const spec = pulleyBearingSpec(measures.bearingKind);
+      const countWanted = normalizePulleyBearingCount(shape.pulleyBearingCount);
+      const doubleMin = spec ? 2 * spec.width + MIN_BEARING_SHOULDER : 0;
+      pulleyProperties.push(
+        {
+          type: "select",
+          id: "pulleyBearingCount",
+          label: t("prop.pulleyBearingCount"),
+          value: String(countWanted),
+          options: [
+            { value: "1", label: t("prop.pulleyBearingOne") },
+            { value: "2", label: t("prop.pulleyBearingTwo") },
+          ],
+          hint: countWanted === 2 && !measures.bearingDoubleFits && measures.bearingFit === "ok"
+            ? t("inspector.pulleyBearingDoubleTooThin", { min: plainNumber(Math.ceil(doubleMin * 10) / 10) })
+            : t("inspector.pulleyBearingCountHint"),
+          onChange: (value) => applyPulley({ pulleyBearingCount: value === "2" ? 2 : undefined }),
+        },
+        {
+          id: "boreClearance",
+          label: t("prop.pulleyBearingClearance"),
+          value: normalizeBoreClearance(shape.boreClearance),
+          min: 0,
+          max: MAX_BORE_CLEARANCE,
+          step: 0.05,
+          hint: t("inspector.pulleyBearingClearanceHint"),
+          onChange: (value) => {
+            const clearance = normalizeBoreClearance(value);
+            applyPulley({ boreClearance: clearance > 0 ? clearance : undefined });
+          },
+        },
+      );
+    } else {
+      pulleyProperties.push(
+        {
+          id: "centerHole",
+          label: t("prop.centerHole"),
+          value: measures.shaftDiameter,
+          min: 0,
+          max: boreLimit,
+          step: 0.1,
+          onChange: (value) => applyPulley({ centerHoleSize: Math.min(value, boreLimit) }),
+        },
+        ...shaftBoreProperties(shape, measures.shaftDiameter, boreLimit, (patch) => applyPulley(patch.centerHoleSize === undefined ? patch : { ...patch, centerHoleSize: Math.min(patch.centerHoleSize, boreLimit) })),
+      );
+    }
+
+    pulleyProperties.push({
+      id: "pulleyFlange",
+      label: t("prop.pulleyFlange"),
+      value: measures.flange,
+      min: 0,
+      max: MAX_PULLEY_FLANGE,
+      step: 0.1,
+      hint: t("inspector.pulleyFlangeHint"),
+      onChange: (value) => applyPulley({ pulleyFlange: value }),
+    });
+    if (measures.flange > 0 && measures.groove !== "v") {
       pulleyProperties.push({
         id: "pulleyFlangeRise",
         label: t("prop.pulleyFlangeRise"),
@@ -6250,6 +6441,47 @@ function getShapePropertiesWithAppLimits(shape: WorkplaneShape, onUpdate: ShapeI
         onChange: (value) => applyPulley({ pulleyHubDiameter: Math.min(value, hubLimit) }),
       });
     }
+
+    if (measures.bearingKind === "none") {
+      pulleyProperties.push({
+        type: "toggle",
+        id: "pulleyThrustRing",
+        label: t("prop.pulleyThrustRing"),
+        value: Boolean(shape.pulleyThrustRing),
+        hint: t("inspector.pulleyThrustRingHint"),
+        onChange: (enabled) => applyPulley({
+          pulleyThrustRing: enabled ? true : undefined,
+          ...(enabled && shape.pulleyThrustRingHeight === undefined ? { pulleyThrustRingHeight: DEFAULT_PULLEY_THRUST_RING_HEIGHT } : {}),
+        }),
+      });
+      if (shape.pulleyThrustRing && measures.thrustRingHeight > 0) {
+        const ringMin = Math.ceil(measures.thrustRingMinDiameter * 10) / 10;
+        const ringMax = Math.max(ringMin, Math.floor(measures.thrustRingMaxDiameter * 10) / 10);
+        pulleyProperties.push(
+          {
+            id: "pulleyThrustRingHeight",
+            label: t("prop.pulleyThrustRingHeight"),
+            value: measures.thrustRingHeight,
+            min: MIN_PULLEY_THRUST_RING_HEIGHT,
+            max: MAX_PULLEY_THRUST_RING_HEIGHT,
+            step: 0.1,
+            hint: t("inspector.pulleyThrustRingHeightHint"),
+            onChange: (value) => applyPulley({ pulleyThrustRingHeight: value }),
+          },
+          {
+            id: "pulleyThrustRingDiameter",
+            label: t("prop.pulleyThrustRingDiameter"),
+            value: Math.round(2 * measures.thrustRingRadius * 100) / 100,
+            min: ringMin,
+            max: ringMax,
+            step: 0.5,
+            hint: t("inspector.pulleyThrustRingDiameterHint"),
+            onChange: (value) => applyPulley({ pulleyThrustRingDiameter: value }),
+          },
+        );
+      }
+    }
+
     return pulleyProperties;
   }
 

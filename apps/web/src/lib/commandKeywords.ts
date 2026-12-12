@@ -180,7 +180,8 @@ const OWN_SHAPE_KEYWORDS: Readonly<Record<string, readonly string[]>> = {
   toolInsert: ["tool", "tools", "insert", "tray", "shadow board", "foam", "organizer", "pocket", "photo", "paper", "a4", "gridfinity", "werkzeug", "einlage", "werkzeugeinlage", "schaumstoff", "mulde", "foto", "papier", "outil", "gereedschap"],
   foldingHandle: ["handle", "carry handle", "folding handle", "bail", "bail handle", "grip", "lift handle", "tragegriff", "griff", "klappgriff", "bügelgriff", "buegelgriff", "henkel", "poignée", "poignee", "asa", "maniglia", "handvat", "uchwyt", "rukojeť", "ручка", "把手", "提手"],
   qrCode: ["qr", "qr code", "code", "barcode", "link", "url", "address", "website", "strichcode", "adresse", "webseite"],
-  pulley: ["pulley", "gt2", "2gt", "timing belt", "belt", "riemenscheibe", "zahnriemen", "zahnriemenscheibe", "riemen"],
+  pulley: ["pulley", "gt2", "2gt", "timing belt", "belt", "v pulley", "v-pulley", "v belt", "v-belt", "rope pulley", "sheave", "bearing", "riemenscheibe", "zahnriemen", "zahnriemenscheibe", "keilriemenscheibe", "keilriemen", "seilrolle", "kugellager", "riemen"],
+  ropePulley: ["rope pulley", "pulley", "v pulley", "v-pulley", "sheave", "rope", "cord", "cable", "v belt", "v-belt", "bearing", "seilrolle", "seilscheibe", "seil", "keilriemenscheibe", "riemenscheibe", "kugellager", "flaschenzug", "poulie", "polea", "puleggia", "katrol", "koło pasowe", "kladka", "блок", "滑轮"],
   pictureFrame: ["picture frame", "photo frame", "frame", "rabbet", "mat", "passe-partout", "moulding", "molding", "bilderrahmen", "fotorahmen", "rahmen", "falz", "passepartout", "leiste", "cadre", "marco", "fotolijst", "lijst", "cornice", "ramka", "рамка"],
   patties: [
     "patties", "pattern", "pattern plate", "stencil", "stamp", "texture mat", "trivet", "screen", "grille", "vent", "voronoi", "cells", "dots", "flowers", "petals", "scales", "waves", "warp grid", "pottery", "ceramics", "clay", "glaze", "mug", "cone",

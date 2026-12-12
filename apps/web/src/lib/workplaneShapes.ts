@@ -1001,6 +1001,17 @@ export function workplaneShapesEqual(a: WorkplaneShape, b: WorkplaneShape) {
     a.hirthSteepFlank === b.hirthSteepFlank &&
     a.hirthReverse === b.hirthReverse &&
     pattiesSettingsEqual(a.patties, b.patties) &&
+    a.pulleyGroove === b.pulleyGroove &&
+    a.pulleyDiameter === b.pulleyDiameter &&
+    a.pulleyGrooveAngle === b.pulleyGrooveAngle &&
+    a.pulleyGrooveDepth === b.pulleyGrooveDepth &&
+    a.pulleyGrooveWidth === b.pulleyGrooveWidth &&
+    a.pulleyRopeDiameter === b.pulleyRopeDiameter &&
+    a.pulleyThrustRing === b.pulleyThrustRing &&
+    a.pulleyThrustRingHeight === b.pulleyThrustRingHeight &&
+    a.pulleyThrustRingDiameter === b.pulleyThrustRingDiameter &&
+    a.pulleyBearing === b.pulleyBearing &&
+    a.pulleyBearingCount === b.pulleyBearingCount &&
     a.pulleyBeltWidth === b.pulleyBeltWidth &&
     a.pulleyFlange === b.pulleyFlange &&
     a.pulleyFlangeRise === b.pulleyFlangeRise &&

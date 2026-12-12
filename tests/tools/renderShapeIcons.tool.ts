@@ -479,6 +479,15 @@ describe("palette icons", () => {
       build: () => createPulleyGeometry({ teeth: 16, pulleyBeltWidth: 7, pulleyFlange: 1.2, pulleyFlangeRise: 2, pulleyHubHeight: 6, pulleyHubDiameter: 9, centerHoleSize: 4 }),
     });
     render({
+      // A round-groove rope pulley (Discussion #2603): tilted slightly so both the deep semicircular rope groove and the bore read clearly.
+      name: "apps/web/public/assets/editor/shape-icons-gray/ropePulley.png",
+      height: 8.4,
+      lay: false,
+      azimuth: 35,
+      elevation: 28,
+      build: () => createPulleyGeometry({ pulleyGroove: "round", pulleyDiameter: 24, pulleyRopeDiameter: 5, pulleyFlange: 1.5, pulleyFlangeRise: 3, pulleyHubHeight: 0, centerHoleSize: 6, pulleyThrustRing: true, pulleyThrustRingHeight: 0.8, pulleyThrustRingDiameter: 11 }),
+    });
+    render({
       name: "apps/web/public/assets/editor/shape-icons-gray/paraboloid.png",
       height: 22,
       lay: false,

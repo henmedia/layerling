@@ -35,7 +35,7 @@ export const MCP_SHAPE_SETTING_KEYS = [
   "screwBossFastener", "screwBossSize", "screwBossHole", "screwBossHoleDepth", "screwBossDiameter", "screwBossGussets", "screwBossGussetHeight", "screwBossGussetThickness", "snapFitPart", "latchPart", "latchWidth", "latchGrip", "latchSpacing", "snapFitThickness", "snapFitUndercut", "snapFitClearance", "snapFitLeadAngle", "snapFitRetainAngle", "snapFitFoot", "ribStyle", "ribTop", "ribFoot", "ribThickness", "ribFootThickness", "ribFootShape",
   "taperTopWidth", "taperTopDepth", "taperBottomWidth", "taperBottomDepth",
   "extrudeTwist", "extrudeTopOffsetX", "extrudeTopOffsetZ", "slopeEnd", "slopeSide", "slopeCurve", "slopeFrom", "sideDrop", "sideCurve", "narrowEnd", "narrowSide", "narrowCurve", "narrowStart",
-  "teeth", "toothSize", "toothWidth", "centerHoleSize", "boreForm", "boreFlat", "boreClearance", "hirthSteepFlank", "hirthReverse", "patties", "pulleyBeltWidth", "pulleyFlange", "pulleyFlangeRise", "pulleyHubHeight", "pulleyHubDiameter", "gearType", "helixAngle", "bevelHelixAngle", "ringRackHelixAngle", "ringRackHerringbone", "helixQuality", "gearProfile", "gearPressureAngle", "gearBacklash", "gearRim",
+  "teeth", "toothSize", "toothWidth", "centerHoleSize", "boreForm", "boreFlat", "boreClearance", "hirthSteepFlank", "hirthReverse", "patties", "pulleyGroove", "pulleyDiameter", "pulleyGrooveAngle", "pulleyGrooveDepth", "pulleyGrooveWidth", "pulleyRopeDiameter", "pulleyThrustRing", "pulleyThrustRingHeight", "pulleyThrustRingDiameter", "pulleyBearing", "pulleyBearingCount", "pulleyBeltWidth", "pulleyFlange", "pulleyFlangeRise", "pulleyHubHeight", "pulleyHubDiameter", "gearType", "helixAngle", "bevelHelixAngle", "ringRackHelixAngle", "ringRackHerringbone", "helixQuality", "gearProfile", "gearPressureAngle", "gearBacklash", "gearRim",
   "threadRole", "threadHead", "threadHand", "threadProfile", "threadTaper", "threadDiameter", "threadPitch",
   "threadClearance", "threadBoltClearance", "threadAxialClearance", "threadStarts", "threadDepth", "threadFlankAngle", "threadQuality", "threadHeadHeight", "threadChamfer", "threadChamferBottom",
   "threadHeadChamfer", "threadHeadDiameter", "threadNutSize", "threadWingWidth", "threadKnobLobes", "threadKnobNotch", "threadDrive", "threadDriveSize", "threadDriveDepth", "threadCollarHeight", "threadCollarDiameter",
@@ -320,14 +320,20 @@ export function mcpPulleySizePatch(target: WorkplaneShape, patch: Partial<Workpl
   if (target.kind !== "pulley") return {};
   const { width, depth, height, size: _size, ...rest } = patch;
   if (width === undefined && depth === undefined && height === undefined) return {};
-  const teethAsked = rest.teeth !== undefined;
-  const beltAsked = rest.pulleyBeltWidth !== undefined;
+  const diameterAsked = rest.teeth !== undefined || rest.pulleyDiameter !== undefined;
+  const bandAsked = rest.pulleyBeltWidth !== undefined || rest.pulleyGrooveWidth !== undefined || rest.pulleyRopeDiameter !== undefined;
   const sized = pulleySizedPatch({ ...target, ...rest } as WorkplaneShape, {
-    width: teethAsked ? undefined : width,
-    depth: teethAsked ? undefined : depth,
-    height: beltAsked ? undefined : height,
+    width: diameterAsked ? undefined : width,
+    depth: diameterAsked ? undefined : depth,
+    height: bandAsked ? undefined : height,
   });
-  return { teeth: sized.teeth, pulleyBeltWidth: sized.pulleyBeltWidth, width: sized.width, depth: sized.depth, height: sized.height, size: sized.size };
+  const out: Partial<WorkplaneShape> = { width: sized.width, depth: sized.depth, height: sized.height, size: sized.size };
+  if (sized.teeth !== undefined) out.teeth = sized.teeth;
+  if (sized.pulleyBeltWidth !== undefined) out.pulleyBeltWidth = sized.pulleyBeltWidth;
+  if (sized.pulleyDiameter !== undefined) out.pulleyDiameter = sized.pulleyDiameter;
+  if (sized.pulleyGrooveWidth !== undefined) out.pulleyGrooveWidth = sized.pulleyGrooveWidth;
+  if (sized.pulleyRopeDiameter !== undefined) out.pulleyRopeDiameter = sized.pulleyRopeDiameter;
+  return out;
 }
 
 /**

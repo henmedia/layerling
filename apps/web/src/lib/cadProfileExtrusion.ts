@@ -48,7 +48,7 @@ import { flatSpringProfileLoops } from "@/lib/flatSpringGeometry";
 import { gridfinityHasPieces, gridfinityLabelText, gridfinityPlan } from "@/lib/gridfinityGeometry";
 import { gridfinityLabelGlyphs } from "@/lib/gridfinityLabelText";
 import { knurlCorners, knurlSettings, roundKnurlWave } from "@/lib/knurlGeometry";
-import { pulleyArcPoint, pulleyMeasures, pulleyToothArcs } from "@/lib/pulleyGeometry";
+import { pulleyArcPoint, pulleyMeasures, pulleyRevolutionProfile, pulleyToothArcs } from "@/lib/pulleyGeometry";
 import { shaftBoreLoop, type ShaftBore } from "@/lib/shaftBore";
 import { BEVEL_GEAR_TOP_SCALE, bevelGearIsSpiral, extendedRackMeasures, gearHelixTwist, gearOutlineCorners, gearTypeHasHelix, internalGearMeasures, internalGearOutline, involuteFlankPoint, involuteGearMeasures, involuteOutlineStretch, involuteToothCentre, gearShaftBore, normalizeGearProfile, normalizeGearTeeth, normalizeGearType, rackExtraTeeth, rackHelixTravel, rackMeasures, rackOutlinePoints, rackToothArcs, ringGearHelixTwist, ringRackIsHelical, roundGearMeasures, roundInternalMeasures, roundToothArcs, type GearOutlineOptions, type InternalGearOptions, type InvoluteGearMeasures, type RackOptions, type RoundWave } from "@/lib/gearGeometry";
 
@@ -2193,25 +2193,66 @@ function slantedRingRackPart(shape: WorkplaneShape, options: { anySize?: boolean
 }
 
 /**
- * A GT2 pulley (Discussion #1319) as the kernel builds it: the toothed band's true arcs
- * (pulleyToothArcs, which the display mesh samples) pushed up between the flanges, the
- * flanges and the hub as discs, the bore through all of it.
+ * A pulley (Discussions #1319 and #2603) as the kernel builds it:
+ * - GT2: the toothed band's true arcs pushed up between the flanges, the thrust rings, flanges and
+ *   hub as discs, the bore or bearing seat cut through all of it.
+ * - V-groove and round rope groove: the exact half-section (lines and true semicircular arc) turned
+ *   around the axis as a revolution; a flat-sided motor shaft bore is cut afterwards.
  */
 function pulleyProfile(shape: WorkplaneShape): CadModifierProfilePart {
   const measures = pulleyMeasures(shape);
-  const { flange, beltWidth, hubHeight, flangeRadius, hubRadius, boreRadius, bore, height } = measures;
+  const { groove, flange, beltWidth, hubHeight, flangeRadius, hubRadius, thrustRingHeight, thrustRingRadius, bearing, boreRadius, bore, height } = measures;
+  if (groove !== "gt2") {
+    const hasFlatBore = Boolean(bore?.flat);
+    const section = pulleyRevolutionProfile(measures, !hasFlatBore);
+    const segments: CadModifierProfileSegment[] = section.segments.map((seg) => (
+      seg.kind === "line"
+        ? { kind: "line", x: seg.r, z: seg.y }
+        : arcSegment({ cx: seg.cr, cz: seg.cy, rx: seg.radius, rz: seg.radius, start: seg.start, end: seg.end })
+    ));
+    const loop: CadModifierProfileLoop = { x: section.startR, z: section.startY, segments };
+    const uprightMatrix = new THREE.Matrix4().makeRotationX(-Math.PI / 2);
+    const part: CadModifierProfilePart = {
+      kind: "revolution",
+      loops: [loop],
+      height,
+      transform: hasFlatBore ? profileTransformForShape(shape) : profileTransformForShape(shape, uprightMatrix),
+      ...(hasFlatBore && bore?.flat ? { pulleyBore: { radius: bore.radius, flat: bore.flat } } : {}),
+    };
+    validateCadProfile(part);
+    return part;
+  }
   const arcs = pulleyToothArcs(measures);
   const segments = arcs.map((arc) => arcSegment({ cx: arc.cx, cz: arc.cz, rx: arc.radius, rz: arc.radius, start: arc.start, end: arc.end }));
   const loop: CadModifierProfileLoop = { ...pulleyArcPoint(arcs[0], arcs[0].start), segments };
   const discs: Array<{ bottom: number; top: number; radius: number }> = [];
-  if (flange > 0) discs.push({ bottom: 0, top: flange, radius: flangeRadius }, { bottom: flange + beltWidth, top: 2 * flange + beltWidth, radius: flangeRadius });
-  if (hubHeight > 0) discs.push({ bottom: 2 * flange + beltWidth, top: height, radius: hubRadius });
+  const teethBottom = thrustRingHeight + flange;
+  const teethTop = teethBottom + beltWidth;
+  // Order discs outward from the toothed band so every fuse touches the solid built so far.
+  if (flange > 0) {
+    discs.push({ bottom: thrustRingHeight, top: teethBottom, radius: flangeRadius });
+    discs.push({ bottom: teethTop, top: teethTop + flange, radius: flangeRadius });
+  }
+  if (hubHeight > 0) {
+    discs.push({ bottom: teethTop + flange, top: teethTop + flange + hubHeight, radius: hubRadius });
+  }
+  if (thrustRingHeight > 0) {
+    discs.push({ bottom: 0, top: thrustRingHeight, radius: thrustRingRadius });
+    discs.push({ bottom: height - thrustRingHeight, top: height, radius: thrustRingRadius });
+  }
   const part: CadModifierProfilePart = {
     kind: "extrusion",
     loops: [loop],
     height,
     transform: profileTransformForShape(shape),
-    pulley: { teethBottom: flange, teethTop: flange + beltWidth, discs, boreRadius, ...(bore?.flat ? { boreFlat: bore.flat } : {}) },
+    pulley: {
+      teethBottom,
+      teethTop,
+      discs,
+      boreRadius,
+      ...(bore?.flat ? { boreFlat: bore.flat } : {}),
+      ...(bearing ? { bearing: { seatRadius: bearing.seatRadius, throughRadius: bearing.throughRadius, depth: bearing.depth, bothEnds: bearing.bothEnds, hasShoulder: bearing.hasShoulder } } : {}),
+    },
   };
   validateCadProfile(part);
   return part;

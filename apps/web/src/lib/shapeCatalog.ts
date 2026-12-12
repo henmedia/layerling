@@ -243,7 +243,28 @@ import { ARCH_PART_LIBRARY_ENTRIES, ARCH_PART_MODELS, archPartEntryModel, archPa
 import { MAX_TORUS_ANGLE, normalizeTorusAngle, torusTubeRatio } from "@/lib/torusShape";
 import type { ShapeAsset, ShapeCustomization, ShapeKind, WorkplaneShape } from "@/types/layerling";
 import { DEFAULT_PATTIES, DEFAULT_PATTIES_DEPTH, DEFAULT_PATTIES_HEIGHT, DEFAULT_PATTIES_WIDTH, normalizePatties } from "@/lib/pattiesPattern";
-import { DEFAULT_PULLEY_BELT_WIDTH, DEFAULT_PULLEY_BORE, DEFAULT_PULLEY_FLANGE, DEFAULT_PULLEY_FLANGE_RISE, DEFAULT_PULLEY_HUB_DIAMETER, DEFAULT_PULLEY_HUB_HEIGHT, DEFAULT_PULLEY_TEETH, normalizePulleyTeeth, pulleyFootprint, pulleyFromSize } from "@/lib/pulleyGeometry";
+import {
+  DEFAULT_PULLEY_BELT_WIDTH,
+  DEFAULT_PULLEY_BORE,
+  DEFAULT_PULLEY_DIAMETER,
+  DEFAULT_PULLEY_FLANGE,
+  DEFAULT_PULLEY_FLANGE_RISE,
+  DEFAULT_PULLEY_GROOVE_ANGLE,
+  DEFAULT_PULLEY_GROOVE_DEPTH,
+  DEFAULT_PULLEY_GROOVE_WIDTH,
+  DEFAULT_PULLEY_HUB_DIAMETER,
+  DEFAULT_PULLEY_HUB_HEIGHT,
+  DEFAULT_PULLEY_ROPE_DIAMETER,
+  DEFAULT_PULLEY_TEETH,
+  DEFAULT_PULLEY_THRUST_RING_HEIGHT,
+  defaultRoundFlangeRise,
+  normalizePulleyBearing,
+  normalizePulleyBearingCount,
+  normalizePulleyGroove,
+  normalizePulleyTeeth,
+  pulleyFootprint,
+  pulleyFromSize,
+} from "@/lib/pulleyGeometry";
 import { DEFAULT_HIRTH_BORE, DEFAULT_HIRTH_DIAMETER, DEFAULT_HIRTH_HEIGHT, DEFAULT_HIRTH_TEETH, hirthRightAngleToothHeight, normalizeHirthBore, normalizeHirthSteepFlank, normalizeHirthTeeth, normalizeHirthToothHeight } from "@/lib/hirthGeometry";
 
 const SHAPE_LABEL_KEYS: Record<string, MessageKey> = {
@@ -311,6 +332,7 @@ const SHAPE_LABEL_KEYS: Record<string, MessageKey> = {
   gear: "shape.gear",
   hirth: "shape.hirth",
   pulley: "shape.pulley",
+  ropePulley: "shape.ropePulley",
   patties: "shape.patties",
   honeycomb: "shape.honeycomb",
   hinge: "shape.hinge",
@@ -576,6 +598,18 @@ export const washerAsset: ToolbarShapeAsset = {
   color: "#9aa4ae",
 };
 /**
+ * A rope pulley / sheave (Discussion #2603): the pulley shape started with a round rope groove,
+ * shown in Mechanics beside the GT2 pulley so users looking for a rope or V pulley find it there.
+ */
+export const ropePulleyAsset: ToolbarShapeAsset = {
+  id: "ropePulley",
+  name: "Rope Pulley",
+  src: "assets/editor/shape-icons-gray/ropePulley.png",
+  menuIcon: "assets/editor/shape-icons-gray/ropePulley.png",
+  kind: "pulley",
+  color: "#8a96a3",
+};
+/**
  * The VESA plate for 100 x 100 mm (Discussion #2590): the same shape as the library's one card, started with the larger
  * pattern. It has no card of its own any more (the pattern is a setting of the plate); the asset stays for a saved plate of
  * that pattern, whose size, hole and thickness defaults are held to it.
@@ -733,7 +767,7 @@ export const archPartLibraryAssets: ToolbarShapeAsset[] = ARCH_PART_LIBRARY_ENTR
   color: entry.color,
 }));
 
-export const libraryShapeAssets: ToolbarShapeAsset[] = [threadInsertLibraryAsset, magnetPocketLibraryAsset, ...toolbarShapeAssets.flatMap((asset) => (asset.id === "text" ? [asset, nameTagAsset, iconTagAsset, qrCodeAsset] : asset.id === "gridfinity" ? [asset, toolInsertAsset] : asset.id === "port" ? [asset, sbcBoardAsset, fanAsset] : asset.id === "hinge" ? [asset, foldingHandleAsset] : asset.id === "finishingWasher" ? [washerAsset, asset] : asset.id === "vase" ? [asset, planterAsset, lampshadeAsset] : asset.id === "skadis" ? [asset, skadisBinAsset, skadisCupAsset, skadisBoardAsset, skadisRailAsset, skadisRailPegAsset, skadisOpenGridAsset, skadisOpenGridSnapAsset, skadisTClipAsset, skadisTClipSeatAsset, skadisJoinerAsset, skadisEdgeJoinerAsset] : asset.id === "round-roof" ? [roofAsset, asset] : asset.id === "archPart" ? [asset, ...archPartLibraryAssets] : asset.id === "doubleCountersink" ? [] : [asset]))];
+export const libraryShapeAssets: ToolbarShapeAsset[] = [threadInsertLibraryAsset, magnetPocketLibraryAsset, ...toolbarShapeAssets.flatMap((asset) => (asset.id === "text" ? [asset, nameTagAsset, iconTagAsset, qrCodeAsset] : asset.id === "gridfinity" ? [asset, toolInsertAsset] : asset.id === "port" ? [asset, sbcBoardAsset, fanAsset] : asset.id === "hinge" ? [asset, foldingHandleAsset] : asset.id === "finishingWasher" ? [washerAsset, asset] : asset.id === "pulley" ? [asset, ropePulleyAsset] : asset.id === "vase" ? [asset, planterAsset, lampshadeAsset] : asset.id === "skadis" ? [asset, skadisBinAsset, skadisCupAsset, skadisBoardAsset, skadisRailAsset, skadisRailPegAsset, skadisOpenGridAsset, skadisOpenGridSnapAsset, skadisTClipAsset, skadisTClipSeatAsset, skadisJoinerAsset, skadisEdgeJoinerAsset] : asset.id === "round-roof" ? [roofAsset, asset] : asset.id === "archPart" ? [asset, ...archPartLibraryAssets] : asset.id === "doubleCountersink" ? [] : [asset]))];
 
 /**
  * The colour a new shape of this asset starts with: the asset's own, unless the shape
@@ -1245,6 +1279,17 @@ export function sceneShape(shape: Partial<WorkplaneShape> & Pick<WorkplaneShape,
     hirthSteepFlank: shape.hirthSteepFlank,
     hirthReverse: shape.hirthReverse,
     patties: shape.patties,
+    pulleyGroove: shape.pulleyGroove,
+    pulleyDiameter: shape.pulleyDiameter,
+    pulleyGrooveAngle: shape.pulleyGrooveAngle,
+    pulleyGrooveDepth: shape.pulleyGrooveDepth,
+    pulleyGrooveWidth: shape.pulleyGrooveWidth,
+    pulleyRopeDiameter: shape.pulleyRopeDiameter,
+    pulleyThrustRing: shape.pulleyThrustRing,
+    pulleyThrustRingHeight: shape.pulleyThrustRingHeight,
+    pulleyThrustRingDiameter: shape.pulleyThrustRingDiameter,
+    pulleyBearing: shape.pulleyBearing,
+    pulleyBearingCount: shape.pulleyBearingCount,
     pulleyBeltWidth: shape.pulleyBeltWidth,
     pulleyFlange: shape.pulleyFlange,
     pulleyFlangeRise: shape.pulleyFlangeRise,
@@ -1827,18 +1872,40 @@ export function makeShapeFromAsset(
       depth: gearType === "rack" ? customization.depth ?? rackToothHeight(DEFAULT_GEAR_MODULE, gearProfile) + DEFAULT_GEAR_RIM : 0,
     })
     : null;
-  // A GT2 pulley (Discussion #1319): the measures set the box; a width or height asked for picks the teeth and the belt width.
+  // A pulley (Discussions #1319 and #2603): the measures set the box; a width or height asked for picks the groove size.
   const pulleyFields = asset.kind === "pulley" ? (() => {
+    const isRopeAsset = asset.id === "ropePulley";
+    const groove = customization.pulleyGroove !== undefined ? normalizePulleyGroove(customization.pulleyGroove) : isRopeAsset ? "round" : "gt2";
+    const bearing = normalizePulleyBearing(customization.pulleyBearing);
+    const bearingCount = normalizePulleyBearingCount(customization.pulleyBearingCount);
+    const ropeDiameter = customization.pulleyRopeDiameter ?? DEFAULT_PULLEY_ROPE_DIAMETER;
     const fields = {
+      pulleyGroove: groove === "gt2" ? undefined : groove,
       teeth: normalizePulleyTeeth(customization.teeth),
       centerHoleSize: customization.centerHoleSize ?? DEFAULT_PULLEY_BORE,
+      pulleyDiameter: groove !== "gt2" ? (customization.pulleyDiameter ?? DEFAULT_PULLEY_DIAMETER) : customization.pulleyDiameter,
+      pulleyGrooveAngle: groove === "v" ? (customization.pulleyGrooveAngle ?? DEFAULT_PULLEY_GROOVE_ANGLE) : customization.pulleyGrooveAngle,
+      pulleyGrooveDepth: groove === "v" ? (customization.pulleyGrooveDepth ?? DEFAULT_PULLEY_GROOVE_DEPTH) : customization.pulleyGrooveDepth,
+      pulleyGrooveWidth: groove === "v" ? (customization.pulleyGrooveWidth ?? DEFAULT_PULLEY_GROOVE_WIDTH) : customization.pulleyGrooveWidth,
+      pulleyRopeDiameter: groove === "round" ? ropeDiameter : customization.pulleyRopeDiameter,
+      pulleyThrustRing: customization.pulleyThrustRing ? true : undefined,
+      pulleyThrustRingHeight: customization.pulleyThrustRing ? (customization.pulleyThrustRingHeight ?? DEFAULT_PULLEY_THRUST_RING_HEIGHT) : customization.pulleyThrustRingHeight,
+      pulleyThrustRingDiameter: customization.pulleyThrustRingDiameter,
+      pulleyBearing: bearing === "none" ? undefined : bearing,
+      pulleyBearingCount: bearing !== "none" && bearingCount === 2 ? (2 as const) : undefined,
       pulleyBeltWidth: customization.pulleyBeltWidth ?? DEFAULT_PULLEY_BELT_WIDTH,
-      pulleyFlange: customization.pulleyFlange ?? DEFAULT_PULLEY_FLANGE,
-      pulleyFlangeRise: customization.pulleyFlangeRise ?? DEFAULT_PULLEY_FLANGE_RISE,
-      pulleyHubHeight: customization.pulleyHubHeight ?? DEFAULT_PULLEY_HUB_HEIGHT,
+      pulleyFlange: customization.pulleyFlange ?? (isRopeAsset ? 1.5 : DEFAULT_PULLEY_FLANGE),
+      pulleyFlangeRise: customization.pulleyFlangeRise ?? (groove === "round" ? defaultRoundFlangeRise(ropeDiameter) : DEFAULT_PULLEY_FLANGE_RISE),
+      pulleyHubHeight: customization.pulleyHubHeight ?? (isRopeAsset ? 0 : DEFAULT_PULLEY_HUB_HEIGHT),
       pulleyHubDiameter: customization.pulleyHubDiameter ?? DEFAULT_PULLEY_HUB_DIAMETER,
     };
-    const sized = { ...fields, ...pulleyFromSize(fields, { width: customization.teeth === undefined ? customization.width : undefined, height: customization.pulleyBeltWidth === undefined ? customization.height : undefined }) };
+    const widthAsked = groove === "gt2" ? (customization.teeth === undefined ? customization.width : undefined) : (customization.pulleyDiameter === undefined ? customization.width : undefined);
+    const heightAsked = groove === "gt2"
+      ? (customization.pulleyBeltWidth === undefined ? customization.height : undefined)
+      : groove === "v"
+        ? (customization.pulleyGrooveWidth === undefined ? customization.height : undefined)
+        : (customization.pulleyRopeDiameter === undefined ? customization.height : undefined);
+    const sized = { ...fields, ...pulleyFromSize(fields, { width: widthAsked, height: heightAsked }) };
     return { ...sized, ...pulleyFootprint(sized) };
   })() : null;
   // A cone given only its radii (MCP, scripts) is as wide as its base, or its top when it stands on its tip.
@@ -1970,6 +2037,17 @@ export function makeShapeFromAsset(
       : asset.kind === "hirth" ? normalizeHirthBore(customization.centerHoleSize, width, depth) : pulleyFields?.centerHoleSize,
     // The bore for a motor shaft (Discussion #2436): only what is not the plain round hole is kept.
     ...shaftBoreCustomization(asset.kind, customization),
+    pulleyGroove: pulleyFields?.pulleyGroove,
+    pulleyDiameter: pulleyFields?.pulleyDiameter,
+    pulleyGrooveAngle: pulleyFields?.pulleyGrooveAngle,
+    pulleyGrooveDepth: pulleyFields?.pulleyGrooveDepth,
+    pulleyGrooveWidth: pulleyFields?.pulleyGrooveWidth,
+    pulleyRopeDiameter: pulleyFields?.pulleyRopeDiameter,
+    pulleyThrustRing: pulleyFields?.pulleyThrustRing,
+    pulleyThrustRingHeight: pulleyFields?.pulleyThrustRingHeight,
+    pulleyThrustRingDiameter: pulleyFields?.pulleyThrustRingDiameter,
+    pulleyBearing: pulleyFields?.pulleyBearing,
+    pulleyBearingCount: pulleyFields?.pulleyBearingCount,
     pulleyBeltWidth: pulleyFields?.pulleyBeltWidth,
     pulleyFlange: pulleyFields?.pulleyFlange,
     pulleyFlangeRise: pulleyFields?.pulleyFlangeRise,

@@ -10,10 +10,17 @@ import {
   MAX_HIRTH_TEETH,
   MAX_LATCH_SPACING,
   MAX_PULLEY_BELT_WIDTH,
+  MAX_PULLEY_DIAMETER,
   MAX_PULLEY_FLANGE,
   MAX_PULLEY_FLANGE_RISE,
+  MAX_PULLEY_GROOVE_ANGLE,
+  MAX_PULLEY_GROOVE_DEPTH,
+  MAX_PULLEY_GROOVE_WIDTH,
   MAX_PULLEY_HUB_HEIGHT,
+  MAX_PULLEY_ROPE_DIAMETER,
   MAX_PULLEY_TEETH,
+  MAX_PULLEY_THRUST_RING_DIAMETER,
+  MAX_PULLEY_THRUST_RING_HEIGHT,
   MAX_SKADIS_ARM,
   MAX_SKADIS_ARM_THICKNESS,
   MAX_SKADIS_FILLET,
@@ -33,8 +40,17 @@ import {
   MIN_HIRTH_TEETH,
   MIN_HIRTH_TOOTH_HEIGHT,
   MIN_PULLEY_BELT_WIDTH,
+  MIN_PULLEY_DIAMETER,
   MIN_PULLEY_FLANGE_RISE,
+  MIN_PULLEY_GROOVE_ANGLE,
+  MIN_PULLEY_GROOVE_DEPTH,
+  MIN_PULLEY_GROOVE_WIDTH,
+  MIN_PULLEY_ROPE_DIAMETER,
   MIN_PULLEY_TEETH,
+  MIN_PULLEY_THRUST_RING_DIAMETER,
+  MIN_PULLEY_THRUST_RING_HEIGHT,
+  PULLEY_BEARINGS,
+  PULLEY_GROOVES,
   MIN_SKADIS_ARM,
   MIN_SKADIS_ARM_THICKNESS,
   MIN_SKADIS_FORK_GAP,
@@ -1028,8 +1044,31 @@ export function normalizeShapeCustomizations(value: unknown, fallback: ShapeCust
       entry.patties = given ? normalizePatties({ ...fallbackEntry?.patties, ...given }) : fallbackEntry?.patties;
     }
     if (kind === "pulley") {
+      if (typeof source.pulleyGroove === "string" && (PULLEY_GROOVES as readonly string[]).includes(source.pulleyGroove)) {
+        entry.pulleyGroove = source.pulleyGroove === "gt2" ? undefined : (source.pulleyGroove as ShapeCustomization["pulleyGroove"]);
+      } else if (fallbackEntry?.pulleyGroove !== undefined) {
+        entry.pulleyGroove = fallbackEntry.pulleyGroove;
+      }
       entry.teeth = optionalShapeNumber(source.teeth, fallbackEntry?.teeth, MIN_PULLEY_TEETH, MAX_PULLEY_TEETH, true);
       entry.centerHoleSize = optionalShapeNumber(source.centerHoleSize, fallbackEntry?.centerHoleSize, 0, MAX_CUSTOM_SHAPE_DIMENSION);
+      entry.pulleyDiameter = optionalShapeNumber(source.pulleyDiameter, fallbackEntry?.pulleyDiameter, MIN_PULLEY_DIAMETER, MAX_PULLEY_DIAMETER);
+      entry.pulleyGrooveAngle = optionalShapeNumber(source.pulleyGrooveAngle, fallbackEntry?.pulleyGrooveAngle, MIN_PULLEY_GROOVE_ANGLE, MAX_PULLEY_GROOVE_ANGLE);
+      entry.pulleyGrooveDepth = optionalShapeNumber(source.pulleyGrooveDepth, fallbackEntry?.pulleyGrooveDepth, MIN_PULLEY_GROOVE_DEPTH, MAX_PULLEY_GROOVE_DEPTH);
+      entry.pulleyGrooveWidth = optionalShapeNumber(source.pulleyGrooveWidth, fallbackEntry?.pulleyGrooveWidth, MIN_PULLEY_GROOVE_WIDTH, MAX_PULLEY_GROOVE_WIDTH);
+      entry.pulleyRopeDiameter = optionalShapeNumber(source.pulleyRopeDiameter, fallbackEntry?.pulleyRopeDiameter, MIN_PULLEY_ROPE_DIAMETER, MAX_PULLEY_ROPE_DIAMETER);
+      entry.pulleyThrustRing = typeof source.pulleyThrustRing === "boolean" ? source.pulleyThrustRing || undefined : fallbackEntry?.pulleyThrustRing;
+      entry.pulleyThrustRingHeight = optionalShapeNumber(source.pulleyThrustRingHeight, fallbackEntry?.pulleyThrustRingHeight, MIN_PULLEY_THRUST_RING_HEIGHT, MAX_PULLEY_THRUST_RING_HEIGHT);
+      entry.pulleyThrustRingDiameter = optionalShapeNumber(source.pulleyThrustRingDiameter, fallbackEntry?.pulleyThrustRingDiameter, MIN_PULLEY_THRUST_RING_DIAMETER, MAX_PULLEY_THRUST_RING_DIAMETER);
+      if (typeof source.pulleyBearing === "string" && (PULLEY_BEARINGS as readonly string[]).includes(source.pulleyBearing)) {
+        entry.pulleyBearing = source.pulleyBearing === "none" ? undefined : (source.pulleyBearing as ShapeCustomization["pulleyBearing"]);
+      } else if (fallbackEntry?.pulleyBearing !== undefined) {
+        entry.pulleyBearing = fallbackEntry.pulleyBearing;
+      }
+      if (source.pulleyBearingCount === 1 || source.pulleyBearingCount === 2) {
+        entry.pulleyBearingCount = source.pulleyBearingCount === 1 ? undefined : 2;
+      } else if (fallbackEntry?.pulleyBearingCount !== undefined) {
+        entry.pulleyBearingCount = fallbackEntry.pulleyBearingCount;
+      }
       entry.pulleyBeltWidth = optionalShapeNumber(source.pulleyBeltWidth, fallbackEntry?.pulleyBeltWidth, MIN_PULLEY_BELT_WIDTH, MAX_PULLEY_BELT_WIDTH);
       entry.pulleyFlange = optionalShapeNumber(source.pulleyFlange, fallbackEntry?.pulleyFlange, 0, MAX_PULLEY_FLANGE);
       entry.pulleyFlangeRise = optionalShapeNumber(source.pulleyFlangeRise, fallbackEntry?.pulleyFlangeRise, MIN_PULLEY_FLANGE_RISE, MAX_PULLEY_FLANGE_RISE);

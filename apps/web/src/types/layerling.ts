@@ -81,6 +81,9 @@ export type BentTubeSegment = {
   roll: number;
 };
 
+export type PulleyGroove = "gt2" | "v" | "round";
+export type PulleyBearing = "none" | "623" | "625" | "688" | "608" | "6001";
+
 export type ShapeAsset = {
   id: string;
   name: string;
@@ -215,6 +218,28 @@ export type ShapeCustomization = {
   hirthReverse?: boolean;
   /** Pattern plate ("Patties"): everything that makes its pattern; the plate is built from it every time. */
   patties?: Partial<PattiesSettings>;
+  /** Pulley groove kind (Discussion #2603): GT2 timing belt (default), V-groove for belts/ropes, or round rope groove. */
+  pulleyGroove?: PulleyGroove;
+  /** V-groove and round rope pulley: diameter at the groove bottom (root diameter), in mm. */
+  pulleyDiameter?: number;
+  /** V-groove pulley: included angle between the two groove flanks, in degrees. */
+  pulleyGrooveAngle?: number;
+  /** V-groove pulley: radial depth of the groove from outer rim to groove bottom, in mm. */
+  pulleyGrooveDepth?: number;
+  /** V-groove pulley: groove width at the top (outer rim), in mm. */
+  pulleyGrooveWidth?: number;
+  /** Round rope pulley: rope diameter d, in mm (groove radius = d/2 + play). */
+  pulleyRopeDiameter?: number;
+  /** Pulley thrust ring (Discussion #2603): raised ring around the bore on both end faces to reduce friction. */
+  pulleyThrustRing?: boolean;
+  /** Pulley thrust ring: height of each ring on the bottom and top face, in mm. */
+  pulleyThrustRingHeight?: number;
+  /** Pulley thrust ring: outer diameter of the ring, in mm. */
+  pulleyThrustRingDiameter?: number;
+  /** Pulley bearing seat (Discussion #2603): deep-groove ball bearing instead of a shaft bore ("none" for shaft bore). */
+  pulleyBearing?: PulleyBearing;
+  /** Pulley bearing seat: 1 bearing from the bottom, or 2 bearings (one from each side) with a shoulder between. */
+  pulleyBearingCount?: 1 | 2;
   /** GT2 pulley (Discussion #1319): the toothed band's width along the axis, the belt's width plus a little play. */
   pulleyBeltWidth?: number;
   /** GT2 pulley: each flange's thickness, 0 for none. */
@@ -1502,6 +1527,28 @@ export type WorkplaneShape = {
   hirthReverse?: boolean;
   /** Pattern plate ("Patties"): everything that makes its pattern; the plate is built from it every time. */
   patties?: Partial<PattiesSettings>;
+  /** Pulley groove kind (Discussion #2603): GT2 timing belt (default), V-groove for belts/ropes, or round rope groove. */
+  pulleyGroove?: PulleyGroove;
+  /** V-groove and round rope pulley: diameter at the groove bottom (root diameter), in mm. */
+  pulleyDiameter?: number;
+  /** V-groove pulley: included angle between the two groove flanks, in degrees. */
+  pulleyGrooveAngle?: number;
+  /** V-groove pulley: radial depth of the groove from outer rim to groove bottom, in mm. */
+  pulleyGrooveDepth?: number;
+  /** V-groove pulley: groove width at the top (outer rim), in mm. */
+  pulleyGrooveWidth?: number;
+  /** Round rope pulley: rope diameter d, in mm (groove radius = d/2 + play). */
+  pulleyRopeDiameter?: number;
+  /** Pulley thrust ring (Discussion #2603): raised ring around the bore on both end faces to reduce friction. */
+  pulleyThrustRing?: boolean;
+  /** Pulley thrust ring: height of each ring on the bottom and top face, in mm. */
+  pulleyThrustRingHeight?: number;
+  /** Pulley thrust ring: outer diameter of the ring, in mm. */
+  pulleyThrustRingDiameter?: number;
+  /** Pulley bearing seat (Discussion #2603): deep-groove ball bearing instead of a shaft bore ("none" for shaft bore). */
+  pulleyBearing?: PulleyBearing;
+  /** Pulley bearing seat: 1 bearing from the bottom, or 2 bearings (one from each side) with a shoulder between. */
+  pulleyBearingCount?: 1 | 2;
   /** GT2 pulley (Discussion #1319): the toothed band's width along the axis, the belt's width plus a little play. */
   pulleyBeltWidth?: number;
   /** GT2 pulley: each flange's thickness, 0 for none. */

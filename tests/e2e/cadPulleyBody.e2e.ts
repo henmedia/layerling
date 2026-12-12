@@ -120,3 +120,84 @@ describe("the GT2 pulley's exact body (Discussion #1319)", () => {
     expect(area).toBeGreaterThan(Math.PI * (m.outsideRadius - GT2_GROOVE_DEPTH) ** 2);
   });
 });
+
+function exactPulleySolid(shape: WorkplaneShape): ShapeHandle {
+  const part = cadModifierProfileForShape(shape);
+  expect(part).not.toBeNull();
+  const local = profileExtrusionSolid(cad, part!);
+  const transform = part!.transform;
+  return !transform ? local : cadTransformRequiresGeneralTransform(transform) ? cad.generalTransform(local, transform) : cad.transform(local, transform);
+}
+
+describe("V-groove, round rope groove, thrust rings and bearing seats as exact CAD bodies (Discussion #2603)", () => {
+  it.each<[string, Partial<WorkplaneShape>, string[]]>([
+    ["V-groove pulley", { pulleyGroove: "v", pulleyDiameter: 24, pulleyGrooveAngle: 40, pulleyGrooveDepth: 4, pulleyGrooveWidth: 4, pulleyFlange: 1, pulleyHubHeight: 0, centerHoleSize: 5 }, ["plane", "cylinder", "cone"]],
+    ["sharp V-groove with thrust rings", { pulleyGroove: "v", pulleyDiameter: 24, pulleyGrooveAngle: 50, pulleyGrooveDepth: 4, pulleyGrooveWidth: 1, pulleyFlange: 1, pulleyHubHeight: 0, centerHoleSize: 5, pulleyThrustRing: true, pulleyThrustRingHeight: 0.6, pulleyThrustRingDiameter: 12 }, ["plane", "cylinder", "cone"]],
+    ["round rope pulley", { pulleyGroove: "round", pulleyDiameter: 24, pulleyRopeDiameter: 4, pulleyFlange: 1.5, pulleyHubHeight: 0, centerHoleSize: 5 }, ["plane", "cylinder", "torus"]],
+    ["round rope pulley with thrust rings and hub", { pulleyGroove: "round", pulleyDiameter: 28, pulleyRopeDiameter: 5, pulleyFlange: 1.5, pulleyHubHeight: 4, pulleyHubDiameter: 16, centerHoleSize: 5, pulleyThrustRing: true, pulleyThrustRingHeight: 0.8, pulleyThrustRingDiameter: 11 }, ["plane", "cylinder", "torus"]],
+    ["round rope pulley with 625 bearing", { pulleyGroove: "round", pulleyDiameter: 24, pulleyRopeDiameter: 6, pulleyFlange: 2, pulleyHubHeight: 0, pulleyBearing: "625", boreClearance: 0.1 }, ["plane", "cylinder", "torus"]],
+    ["V-groove pulley with two 608 bearings", { pulleyGroove: "v", pulleyDiameter: 28, pulleyGrooveAngle: 40, pulleyGrooveDepth: 4, pulleyGrooveWidth: 12, pulleyFlange: 2, pulleyHubHeight: 0, pulleyBearing: "608", pulleyBearingCount: 2, boreClearance: 0.1 }, ["plane", "cylinder", "cone"]],
+    ["GT2 pulley with thrust rings", { teeth: 24, pulleyBeltWidth: 7, pulleyFlange: 1, pulleyHubHeight: 0, centerHoleSize: 5, pulleyThrustRing: true, pulleyThrustRingHeight: 0.6 }, ["plane", "cylinder"]],
+    ["GT2 pulley with two 623 bearings", { teeth: 36, pulleyBeltWidth: 10, pulleyFlange: 1.5, pulleyHubHeight: 0, pulleyBearing: "623", pulleyBearingCount: 2, boreClearance: 0.1 }, ["plane", "cylinder"]],
+    ["V-groove pulley with NEMA 17 D-shaft", { pulleyGroove: "v", pulleyDiameter: 24, pulleyGrooveDepth: 4, pulleyGrooveWidth: 4, pulleyFlange: 1, pulleyHubHeight: 0, centerHoleSize: 5, boreForm: "d", boreFlat: 4.5, boreClearance: 0.1 }, ["plane", "cylinder", "cone"]],
+    ["turned and lifted round rope pulley", { pulleyGroove: "round", pulleyDiameter: 24, pulleyRopeDiameter: 4, pulleyFlange: 1.5, pulleyHubHeight: 0, centerHoleSize: 5, rotation: 35, rotationX: 90, elevation: 5, x: 10, z: -8 }, ["plane", "cylinder", "torus"]],
+  ])("builds valid exact solid matching display mesh: %s", (_name, extra, allowedSurfaces) => {
+    const shape = pulley(extra);
+    const solid = exactPulleySolid(shape);
+    expect(cad.isValid(solid)).toBe(true);
+    expect(cad.getSubShapes(solid, "solid").length).toBe(1);
+    const expected = displayMesh(shape);
+    expect(cadProfileSolidMismatch(cad, solid, expected)).toBeNull();
+    const volume = cad.getVolume(solid);
+    expect(Math.abs(expected.volume - volume) / volume).toBeLessThan(0.008);
+    expect(stepSourceForShape(shape)).toBe("profile");
+    const faces = cad.getSubShapes(solid, "face");
+    const unexpected = faces.filter((face) => !allowedSurfaces.includes(cad.surfaceType(face)));
+    expect(unexpected.length).toBe(0);
+  });
+
+  it("cuts bearing seat at the bottom and retaining shoulder with smaller through-hole above", () => {
+    const shape = pulley({
+      pulleyGroove: "round", pulleyDiameter: 26, pulleyRopeDiameter: 6, pulleyFlange: 2, pulleyHubHeight: 0,
+      pulleyBearing: "608", pulleyBearingCount: 1, boreClearance: 0.1,
+    });
+    const m = pulleyMeasures(shape);
+    expect(m.bearing).not.toBeNull();
+    expect(m.bearing!.hasShoulder).toBe(true);
+    const solid = exactPulleySolid(shape);
+
+    // Slice inside the bottom bearing seat (y = 3 mm) vs inside the upper shoulder (y = m.height - 1 mm).
+    const sliceArea = (y: number) => {
+      const slab = cad.translate(cad.makeBox(100, 0.2, 100), -50, y - 0.1, -50);
+      return cad.getVolume(cad.common(solid, slab)) / 0.2;
+    };
+    // At y = 1 mm (bottom flange, inside bearing seat): outer radius = flangeRadius, hole = seatRadius (11.1 mm).
+    const areaAtSeat = sliceArea(1);
+    const expectedSeatArea = Math.PI * (m.flangeRadius ** 2 - m.bearing!.seatRadius ** 2);
+    expect(areaAtSeat).toBeCloseTo(expectedSeatArea, 0);
+
+    // At y = height - 1 mm (top flange, above bearing seat): outer radius = flangeRadius, hole = throughRadius (5 mm).
+    const areaAtShoulder = sliceArea(m.height - 1);
+    const expectedShoulderArea = Math.PI * (m.flangeRadius ** 2 - m.bearing!.throughRadius ** 2);
+    expect(areaAtShoulder).toBeCloseTo(expectedShoulderArea, 0);
+    expect(areaAtShoulder).toBeGreaterThan(areaAtSeat + 200);
+  });
+
+  it("omits thrust rings in the exact CAD body when a bearing is selected, even if stored on the shape", () => {
+    const base = {
+      pulleyGroove: "v" as const, pulleyDiameter: 28, pulleyGrooveAngle: 40, pulleyGrooveDepth: 4, pulleyGrooveWidth: 12,
+      pulleyFlange: 2, pulleyHubHeight: 0, centerHoleSize: 5,
+      pulleyThrustRing: true, pulleyThrustRingHeight: 0.8, pulleyThrustRingDiameter: 12,
+    };
+    const withBearing = pulley({ ...base, pulleyBearing: "608", pulleyBearingCount: 2, boreClearance: 0.1 });
+    expect(pulleyMeasures(withBearing).thrustRingHeight).toBe(0);
+    const bearingBox = cad.getBoundingBox(exactPulleySolid(withBearing));
+    // Height is 2 * flange + grooveWidth = 16 mm, with no +1.6 mm from thrust rings.
+    expect(bearingBox.ymax - bearingBox.ymin).toBeCloseTo(16, 5);
+
+    const withShaft = pulley({ ...base, pulleyBearing: "none" });
+    expect(pulleyMeasures(withShaft).thrustRingHeight).toBeCloseTo(0.8, 9);
+    const shaftBox = cad.getBoundingBox(exactPulleySolid(withShaft));
+    expect(shaftBox.ymax - shaftBox.ymin).toBeCloseTo(17.6, 5);
+  });
+});

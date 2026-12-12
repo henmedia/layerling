@@ -1,33 +1,77 @@
 import * as THREE from "three";
 import { toCreasedNormals } from "@/lib/creasedNormals";
 import { normalizeBoreClearance, shaftBore, shaftBoreRing, type ShaftBore } from "@/lib/shaftBore";
-import type { WorkplaneShape } from "@/types/layerling";
-import { MIN_PULLEY_TEETH, MAX_PULLEY_TEETH, MIN_PULLEY_BELT_WIDTH, MAX_PULLEY_BELT_WIDTH, MAX_PULLEY_FLANGE, MIN_PULLEY_FLANGE_RISE, MAX_PULLEY_FLANGE_RISE, MAX_PULLEY_HUB_HEIGHT } from "@/lib/shapeSettingLimits";
+import type { PulleyBearing, PulleyGroove, WorkplaneShape } from "@/types/layerling";
+import {
+  MIN_PULLEY_TEETH,
+  MAX_PULLEY_TEETH,
+  MIN_PULLEY_BELT_WIDTH,
+  MAX_PULLEY_BELT_WIDTH,
+  MAX_PULLEY_FLANGE,
+  MIN_PULLEY_FLANGE_RISE,
+  MAX_PULLEY_FLANGE_RISE,
+  MAX_PULLEY_HUB_HEIGHT,
+  MIN_PULLEY_DIAMETER,
+  MAX_PULLEY_DIAMETER,
+  MIN_PULLEY_GROOVE_ANGLE,
+  MAX_PULLEY_GROOVE_ANGLE,
+  MIN_PULLEY_GROOVE_DEPTH,
+  MAX_PULLEY_GROOVE_DEPTH,
+  MIN_PULLEY_GROOVE_WIDTH,
+  MAX_PULLEY_GROOVE_WIDTH,
+  MIN_PULLEY_ROPE_DIAMETER,
+  MAX_PULLEY_ROPE_DIAMETER,
+  MIN_PULLEY_THRUST_RING_HEIGHT,
+  MAX_PULLEY_THRUST_RING_HEIGHT,
+  MIN_PULLEY_THRUST_RING_DIAMETER,
+  MAX_PULLEY_THRUST_RING_DIAMETER,
+  PULLEY_GROOVES,
+  PULLEY_BEARINGS,
+} from "@/lib/shapeSettingLimits";
 
-export { MIN_PULLEY_TEETH, MAX_PULLEY_TEETH, MIN_PULLEY_BELT_WIDTH, MAX_PULLEY_BELT_WIDTH, MAX_PULLEY_FLANGE, MIN_PULLEY_FLANGE_RISE, MAX_PULLEY_FLANGE_RISE, MAX_PULLEY_HUB_HEIGHT } from "@/lib/shapeSettingLimits";
+export {
+  MIN_PULLEY_TEETH,
+  MAX_PULLEY_TEETH,
+  MIN_PULLEY_BELT_WIDTH,
+  MAX_PULLEY_BELT_WIDTH,
+  MAX_PULLEY_FLANGE,
+  MIN_PULLEY_FLANGE_RISE,
+  MAX_PULLEY_FLANGE_RISE,
+  MAX_PULLEY_HUB_HEIGHT,
+  MIN_PULLEY_DIAMETER,
+  MAX_PULLEY_DIAMETER,
+  MIN_PULLEY_GROOVE_ANGLE,
+  MAX_PULLEY_GROOVE_ANGLE,
+  MIN_PULLEY_GROOVE_DEPTH,
+  MAX_PULLEY_GROOVE_DEPTH,
+  MIN_PULLEY_GROOVE_WIDTH,
+  MAX_PULLEY_GROOVE_WIDTH,
+  MIN_PULLEY_ROPE_DIAMETER,
+  MAX_PULLEY_ROPE_DIAMETER,
+  MIN_PULLEY_THRUST_RING_HEIGHT,
+  MAX_PULLEY_THRUST_RING_HEIGHT,
+  MIN_PULLEY_THRUST_RING_DIAMETER,
+  MAX_PULLEY_THRUST_RING_DIAMETER,
+  PULLEY_GROOVES,
+  PULLEY_BEARINGS,
+} from "@/lib/shapeSettingLimits";
 
 /*
- * A GT2 timing belt pulley (Discussion #1319): a toothed band for a 2 mm GT2
- * belt between two flanges, with a hub on top and a bore through it all.
+ * Pulley (Discussions #1319 and #2603):
+ * - "gt2": a 2 mm GT2 timing belt pulley with true-arc grooves, flanges, hub and bore.
+ * - "v": a V-groove pulley for V-belts or ropes, sized by its groove-bottom (root) diameter,
+ *   groove angle (default 40°), groove depth and top width.
+ * - "round": a round-groove rope pulley (sheave) for a rope of diameter d, with semicircular
+ *   trough radius r_g = d/2 + max(0.2, 0.05 * d) and side flanges rising above the rope.
  *
- * The pitch is fixed, so the number of teeth sets the size: the pitch circle
- * is teeth x 2 mm round, and the pulley's outside diameter lies twice the
- * pitch line differential (0.254 mm) inside it - 12.22 mm for 20 teeth.
+ * All three groove types optionally take either:
+ * - Thrust rings on both end faces around the shaft bore to reduce bracket friction, or
+ * - A seat for a standard deep-groove ball bearing (623, 625, 688, 608, 6001) instead of
+ *   the shaft bore, from the bottom or from both sides with a shoulder and free-running
+ *   through-hole between them (with a bearing no thrust ring is built; the pulley runs on
+ *   the bearing's inner race or a washer).
  *
- * Each groove is the belt's tooth as GT2 draws it, made of true arcs: the
- * tip of radius 0.555 mm at the bottom, 0.75 mm deep, a flank of radius 1 mm
- * on either side whose centre lies on the outside circle 0.4 mm across the
- * groove's middle, and a fillet of 0.15 mm where a flank meets the outside
- * circle. The tip touches both flanks (1 - 0.555 = 0.445 = the distance of
- * their centres), so the groove runs smoothly from one land to the next. The
- * groove is placed whole at its angle, not bent round the circle; the fillets
- * are fitted to the true outside circle, so every joint is smooth.
- *
- * From the bottom up: a flange, the toothed band as wide as the belt (plus a
- * little play), a flange, the hub. Width, depth and height follow from these
- * measures; a dragged handle sets the teeth and the belt width
- * (pulleyFromSize). Built in the shape's own frame: y up from y = 0, centred
- * on x and z, angles from +x towards +z.
+ * Built in the shape's own frame: y up from y = 0, centred on x and z, angles from +x towards +z.
  */
 
 export const GT2_PITCH = 2;
@@ -38,6 +82,7 @@ export const GT2_FLANK_RADIUS = 1;
 export const GT2_FLANK_OFFSET = 0.4;
 export const GT2_FILLET_RADIUS = 0.15;
 
+export const DEFAULT_PULLEY_GROOVE: PulleyGroove = "gt2";
 export const DEFAULT_PULLEY_TEETH = 20;
 export const DEFAULT_PULLEY_BELT_WIDTH = 7;
 export const DEFAULT_PULLEY_FLANGE = 1;
@@ -45,18 +90,128 @@ export const DEFAULT_PULLEY_FLANGE_RISE = 1.5;
 export const DEFAULT_PULLEY_HUB_HEIGHT = 6;
 export const DEFAULT_PULLEY_HUB_DIAMETER = 12;
 export const DEFAULT_PULLEY_BORE = 5;
-/** The thinnest wall left round the bore, in mm. */
+
+export const DEFAULT_PULLEY_DIAMETER = 24;
+export const DEFAULT_PULLEY_GROOVE_ANGLE = 40;
+export const DEFAULT_PULLEY_GROOVE_DEPTH = 4;
+export const DEFAULT_PULLEY_GROOVE_WIDTH = 4;
+export const DEFAULT_PULLEY_ROPE_DIAMETER = 4;
+export const DEFAULT_PULLEY_THRUST_RING_HEIGHT = 0.6;
+export const DEFAULT_PULLEY_BEARING: PulleyBearing = "none";
+
+/** The thinnest wall left round the bore or bearing seat, in mm. */
 export const MIN_PULLEY_WALL = 0.8;
+/** The thinnest shoulder between two bearing seats (or above one), in mm. */
+export const MIN_BEARING_SHOULDER = 1;
 /** Below this a flange or a hub counts as none. */
 const MIN_PART = 0.05;
 
-type PulleySource = Pick<WorkplaneShape, "teeth" | "centerHoleSize" | "boreForm" | "boreFlat" | "boreClearance" | "pulleyBeltWidth" | "pulleyFlange" | "pulleyFlangeRise" | "pulleyHubHeight" | "pulleyHubDiameter">;
+export type PulleyBearingSpec = {
+  id: Exclude<PulleyBearing, "none">;
+  /** Inner diameter (shaft size), in mm. */
+  bore: number;
+  /** Outer diameter (seat size before clearance), in mm. */
+  od: number;
+  /** Axial width (seat depth), in mm. */
+  width: number;
+};
+
+export const PULLEY_BEARING_SPECS: readonly PulleyBearingSpec[] = [
+  { id: "623", bore: 3, od: 10, width: 4 },
+  { id: "625", bore: 5, od: 16, width: 5 },
+  { id: "688", bore: 8, od: 16, width: 5 },
+  { id: "608", bore: 8, od: 22, width: 7 },
+  { id: "6001", bore: 12, od: 28, width: 8 },
+];
+
+export function pulleyBearingSpec(bearing?: PulleyBearing): PulleyBearingSpec | null {
+  if (!bearing || bearing === "none") return null;
+  return PULLEY_BEARING_SPECS.find((spec) => spec.id === bearing) ?? null;
+}
+
+export function normalizePulleyGroove(value?: unknown): PulleyGroove {
+  return value === "v" || value === "round" ? value : "gt2";
+}
+
+export function normalizePulleyBearing(value?: unknown): PulleyBearing {
+  return value === "623" || value === "625" || value === "688" || value === "608" || value === "6001" ? value : "none";
+}
+
+export function normalizePulleyBearingCount(value?: unknown): 1 | 2 {
+  return value === 2 ? 2 : 1;
+}
+
+/** Round rope groove radius for rope diameter `d`: d/2 + small clearance (at least 0.2 mm or 5% of d). */
+export function ropeGrooveRadius(ropeDiameter: number): number {
+  const d = clamp(ropeDiameter, MIN_PULLEY_ROPE_DIAMETER, MAX_PULLEY_ROPE_DIAMETER);
+  return d / 2 + Math.max(0.2, 0.05 * d);
+}
+
+/** Default flange rise above the semicircular trough for a round rope pulley: at least 0.5 * d (total depth >= ~1.05 * d). */
+export function defaultRoundFlangeRise(ropeDiameter: number): number {
+  return clamp(Math.max(DEFAULT_PULLEY_FLANGE_RISE, Math.round(ropeDiameter * 5) / 10), MIN_PULLEY_FLANGE_RISE, MAX_PULLEY_FLANGE_RISE);
+}
+
+type PulleySource = Pick<
+  WorkplaneShape,
+  | "teeth"
+  | "centerHoleSize"
+  | "boreForm"
+  | "boreFlat"
+  | "boreClearance"
+  | "pulleyGroove"
+  | "pulleyDiameter"
+  | "pulleyGrooveAngle"
+  | "pulleyGrooveDepth"
+  | "pulleyGrooveWidth"
+  | "pulleyRopeDiameter"
+  | "pulleyThrustRing"
+  | "pulleyThrustRingHeight"
+  | "pulleyThrustRingDiameter"
+  | "pulleyBearing"
+  | "pulleyBearingCount"
+  | "pulleyBeltWidth"
+  | "pulleyFlange"
+  | "pulleyFlangeRise"
+  | "pulleyHubHeight"
+  | "pulleyHubDiameter"
+>;
+
+export type PulleyBearingSeat = {
+  spec: PulleyBearingSpec;
+  /** Seat radius (OD/2 + clearance). */
+  seatRadius: number;
+  /** Through-hole radius for the shaft & inner race clearance. */
+  throughRadius: number;
+  /** Axial seat depth (= bearing width). */
+  depth: number;
+  /** True when two seats are cut (one from bottom, one from top). */
+  bothEnds: boolean;
+  /** True when there is a retaining shoulder (always true for bothEnds; for single when height >= depth + shoulder). */
+  hasShoulder: boolean;
+};
 
 export type PulleyMeasures = {
+  groove: PulleyGroove;
   teeth: number;
-  /** The outside circle the lands lie on, and the circle through the groove bottoms. */
+  /** Groove bottom (root) diameter for v/round, or 2 * rootRadius. */
+  grooveDiameter: number;
+  /** V-groove included angle in degrees. */
+  grooveAngle: number;
+  /** V-groove radial depth in mm. */
+  grooveDepth: number;
+  /** V-groove effective top width in mm (>= 2 * grooveDepth * tan(angle/2)). */
+  grooveWidth: number;
+  /** V-groove flat bottom width in mm (>= 0). */
+  grooveBottomWidth: number;
+  /** Round rope diameter in mm. */
+  ropeDiameter: number;
+  /** Round rope groove arc radius in mm. */
+  ropeGrooveRadius: number;
+  /** The outside circle the lands / groove top lie on, and the circle through the groove bottom. */
   outsideRadius: number;
   rootRadius: number;
+  /** Axial width of the groove / toothed band. */
   beltWidth: number;
   /** 0 for none. */
   flange: number;
@@ -64,9 +219,26 @@ export type PulleyMeasures = {
   /** 0 for none. */
   hubHeight: number;
   hubRadius: number;
-  /** 0 for none; the round part of the bore, its clearance included. */
+  /** Thrust ring on each end face (0 height for none). */
+  thrustRingHeight: number;
+  thrustRingRadius: number;
+  thrustRingMinDiameter: number;
+  thrustRingMaxDiameter: number;
+  /** Active bearing seat, or null when using a shaft bore (or when the chosen bearing does not fit). */
+  bearing: PulleyBearingSeat | null;
+  /** Requested bearing id ("none" for shaft bore). */
+  bearingKind: PulleyBearing;
+  /** Whether the chosen bearing fits, or why it cannot be cut without growing the pulley. */
+  bearingFit: "none" | "ok" | "tooWide" | "tooThin";
+  /** Whether 2 bearings fit axially (and radially into the hub if present). */
+  bearingDoubleFits: boolean;
+  /** Minimum root diameter needed for the chosen bearing (with current clearance). */
+  bearingMinDiameter: number;
+  /** Minimum body height needed for 1 or 2 bearings. */
+  bearingMinHeight: number;
+  /** 0 for none; the round part of the bore, its clearance included (0 when bearing is active). */
   boreRadius: number;
-  /** The bore as it is cut, round or with flats for a motor shaft (Discussion #2436); null for none. */
+  /** The bore as it is cut, round or with flats for a motor shaft (Discussion #2436); null for none or bearing. */
   bore: ShaftBore | null;
   /** The shaft's diameter the bore is made for, within what the pulley allows: the field's value. */
   shaftDiameter: number;
@@ -99,30 +271,159 @@ export function pulleyOutsideDiameter(teeth?: number) {
 }
 
 export function pulleyMeasures(shape: PulleySource): PulleyMeasures {
+  const groove = normalizePulleyGroove(shape.pulleyGroove);
   const teeth = normalizePulleyTeeth(shape.teeth);
-  const outsideRadius = pulleyOutsideDiameter(teeth) / 2;
-  const rootRadius = outsideRadius - GT2_GROOVE_DEPTH;
-  const beltWidth = clamp(finite(shape.pulleyBeltWidth, DEFAULT_PULLEY_BELT_WIDTH), MIN_PULLEY_BELT_WIDTH, MAX_PULLEY_BELT_WIDTH);
+  const grooveDiameter = clamp(finite(shape.pulleyDiameter, DEFAULT_PULLEY_DIAMETER), MIN_PULLEY_DIAMETER, MAX_PULLEY_DIAMETER);
+  const grooveAngle = clamp(finite(shape.pulleyGrooveAngle, DEFAULT_PULLEY_GROOVE_ANGLE), MIN_PULLEY_GROOVE_ANGLE, MAX_PULLEY_GROOVE_ANGLE);
+  const grooveDepth = clamp(finite(shape.pulleyGrooveDepth, DEFAULT_PULLEY_GROOVE_DEPTH), MIN_PULLEY_GROOVE_DEPTH, MAX_PULLEY_GROOVE_DEPTH);
+  const ropeDiameter = clamp(finite(shape.pulleyRopeDiameter, DEFAULT_PULLEY_ROPE_DIAMETER), MIN_PULLEY_ROPE_DIAMETER, MAX_PULLEY_ROPE_DIAMETER);
+  const rGroove = ropeGrooveRadius(ropeDiameter);
+
+  const halfAngleRad = ((grooveAngle / 2) * Math.PI) / 180;
+  const minVTopWidth = 2 * grooveDepth * Math.tan(halfAngleRad);
+  const wantedVWidth = clamp(finite(shape.pulleyGrooveWidth, DEFAULT_PULLEY_GROOVE_WIDTH), MIN_PULLEY_GROOVE_WIDTH, MAX_PULLEY_GROOVE_WIDTH);
+  const grooveWidth = Math.max(wantedVWidth, minVTopWidth);
+  const grooveBottomWidth = Math.max(0, grooveWidth - minVTopWidth);
+
+  let outsideRadius: number;
+  let rootRadius: number;
+  let beltWidth: number;
+
+  if (groove === "v") {
+    rootRadius = grooveDiameter / 2;
+    outsideRadius = rootRadius + grooveDepth;
+    beltWidth = grooveWidth;
+  } else if (groove === "round") {
+    rootRadius = grooveDiameter / 2;
+    outsideRadius = rootRadius + rGroove;
+    beltWidth = 2 * rGroove;
+  } else {
+    outsideRadius = pulleyOutsideDiameter(teeth) / 2;
+    rootRadius = outsideRadius - GT2_GROOVE_DEPTH;
+    beltWidth = clamp(finite(shape.pulleyBeltWidth, DEFAULT_PULLEY_BELT_WIDTH), MIN_PULLEY_BELT_WIDTH, MAX_PULLEY_BELT_WIDTH);
+  }
+
   let flange = clamp(finite(shape.pulleyFlange, DEFAULT_PULLEY_FLANGE), 0, MAX_PULLEY_FLANGE);
   if (flange < MIN_PART) flange = 0;
-  const flangeRadius = flange > 0 ? outsideRadius + clamp(finite(shape.pulleyFlangeRise, DEFAULT_PULLEY_FLANGE_RISE), MIN_PULLEY_FLANGE_RISE, MAX_PULLEY_FLANGE_RISE) : outsideRadius;
+
+  let flangeRadius: number;
+  if (groove === "v") {
+    // On a V-pulley the groove flanks already rise to outsideRadius; flange is the cheek thickness on each side.
+    flangeRadius = outsideRadius;
+  } else if (flange > 0) {
+    const defaultRise = groove === "round" ? defaultRoundFlangeRise(ropeDiameter) : DEFAULT_PULLEY_FLANGE_RISE;
+    const rise = clamp(finite(shape.pulleyFlangeRise, defaultRise), MIN_PULLEY_FLANGE_RISE, MAX_PULLEY_FLANGE_RISE);
+    flangeRadius = outsideRadius + rise;
+  } else {
+    flangeRadius = outsideRadius;
+  }
+
   let hubHeight = clamp(finite(shape.pulleyHubHeight, DEFAULT_PULLEY_HUB_HEIGHT), 0, MAX_PULLEY_HUB_HEIGHT);
   if (hubHeight < MIN_PART) hubHeight = 0;
-  // The hub stands on the top flange and stays within it; without flanges it stands on the teeth, inside their roots.
-  const hubLimit = flange > 0 ? flangeRadius : rootRadius - 0.2;
-  // The shaft's own size, and the room round it (Discussion #2436): the hole is cut that much wider all round.
+
+  // The hub stands on the top flange (or top face) and stays within it; without flanges on GT2 it stays inside the tooth roots.
+  const hubLimit = flange > 0 ? flangeRadius : groove === "gt2" ? rootRadius - 0.2 : outsideRadius;
   const clearance = normalizeBoreClearance(shape.boreClearance);
-  const shaftWanted = Math.max(0, finite(shape.centerHoleSize, DEFAULT_PULLEY_BORE)) / 2;
-  const boreWanted = shaftWanted > 0 ? shaftWanted + clearance : 0;
-  const hubFloor = Math.min(hubLimit, boreWanted + MIN_PULLEY_WALL);
-  const hubRadius = hubHeight > 0 ? clamp(finite(shape.pulleyHubDiameter, DEFAULT_PULLEY_HUB_DIAMETER) / 2, hubFloor, hubLimit) : 0;
-  const boreLimit = Math.max(0, Math.min(rootRadius, hubHeight > 0 ? hubRadius : Infinity) - MIN_PULLEY_WALL);
-  let shaftRadius = Math.min(shaftWanted, Math.max(0, boreLimit - clearance));
-  if (shaftRadius < MIN_PART) shaftRadius = 0;
-  const bore = shaftBore(2 * shaftRadius, shape, 2 * boreLimit);
-  const boreRadius = bore?.radius ?? 0;
+
+  const bearingKind = normalizePulleyBearing(shape.pulleyBearing);
+  const bearingSpec = pulleyBearingSpec(bearingKind);
+  const bearingCountWanted = normalizePulleyBearingCount(shape.pulleyBearingCount);
+  const bodyHeight = 2 * flange + beltWidth + hubHeight;
+
+  let bearing: PulleyBearingSeat | null = null;
+  let bearingFit: PulleyMeasures["bearingFit"] = "none";
+  let bearingDoubleFits = false;
+  let bearingMinDiameter = 0;
+  let bearingMinHeight = 0;
+  let hubRadius = 0;
+  let bore: ShaftBore | null = null;
+  let boreRadius = 0;
+  let shaftDiameter = 0;
+  let shaftLimit = 0;
+
+  if (bearingSpec) {
+    const seatRadius = bearingSpec.od / 2 + clearance;
+    const throughRadius = Math.min(bearingSpec.bore + 2, bearingSpec.od - 2 * MIN_PULLEY_WALL) / 2;
+    bearingMinDiameter = 2 * (seatRadius + MIN_PULLEY_WALL);
+    bearingMinHeight = bearingCountWanted === 2 ? 2 * bearingSpec.width + MIN_BEARING_SHOULDER : bearingSpec.width;
+
+    const fitsBodyRadial = seatRadius <= rootRadius - MIN_PULLEY_WALL + 1e-9;
+    const fitsSingleAxial = bodyHeight >= bearingSpec.width - 1e-9;
+    const fitsDoubleAxial = bodyHeight >= 2 * bearingSpec.width + MIN_BEARING_SHOULDER - 1e-9;
+    const singleReachesHub = hubHeight > 0 && bearingSpec.width > 2 * flange + beltWidth + 1e-9;
+    const hubCanTakeSeat = hubHeight === 0 || hubLimit >= seatRadius + MIN_PULLEY_WALL - 1e-9;
+
+    bearingDoubleFits = fitsBodyRadial && fitsDoubleAxial && hubCanTakeSeat;
+    const useDouble = bearingCountWanted === 2 && bearingDoubleFits;
+    const hubHoleWanted = useDouble || singleReachesHub ? seatRadius : throughRadius;
+    const hubFloor = Math.min(hubLimit, hubHoleWanted + MIN_PULLEY_WALL);
+    hubRadius = hubHeight > 0 ? clamp(finite(shape.pulleyHubDiameter, DEFAULT_PULLEY_HUB_DIAMETER) / 2, hubFloor, hubLimit) : 0;
+
+    const fitsHubRadial = !singleReachesHub || hubRadius >= seatRadius + MIN_PULLEY_WALL - 1e-9;
+    const fitsHubDouble = !useDouble || hubHeight === 0 || hubRadius >= seatRadius + MIN_PULLEY_WALL - 1e-9;
+
+    if (!fitsBodyRadial || !fitsHubRadial) {
+      bearingFit = "tooWide";
+    } else if (!fitsSingleAxial) {
+      bearingFit = "tooThin";
+    } else {
+      bearingFit = "ok";
+      const bothEnds = useDouble && fitsHubDouble;
+      bearing = {
+        spec: bearingSpec,
+        seatRadius,
+        throughRadius,
+        depth: bearingSpec.width,
+        bothEnds,
+        hasShoulder: bothEnds || bodyHeight >= bearingSpec.width + MIN_BEARING_SHOULDER - 1e-9,
+      };
+    }
+    const boreLimit = Math.max(0, Math.min(rootRadius, hubHeight > 0 ? hubRadius : Infinity) - MIN_PULLEY_WALL);
+    shaftLimit = 2 * Math.max(0, boreLimit - clearance);
+  } else {
+    // The shaft's own size, and the room round it (Discussion #2436): the hole is cut that much wider all round.
+    const shaftWanted = Math.max(0, finite(shape.centerHoleSize, DEFAULT_PULLEY_BORE)) / 2;
+    const boreWanted = shaftWanted > 0 ? shaftWanted + clearance : 0;
+    const hubFloor = Math.min(hubLimit, boreWanted + MIN_PULLEY_WALL);
+    hubRadius = hubHeight > 0 ? clamp(finite(shape.pulleyHubDiameter, DEFAULT_PULLEY_HUB_DIAMETER) / 2, hubFloor, hubLimit) : 0;
+    const boreLimit = Math.max(0, Math.min(rootRadius, hubHeight > 0 ? hubRadius : Infinity) - MIN_PULLEY_WALL);
+    let shaftRadius = Math.min(shaftWanted, Math.max(0, boreLimit - clearance));
+    if (shaftRadius < MIN_PART) shaftRadius = 0;
+    bore = shaftBore(2 * shaftRadius, shape, 2 * boreLimit);
+    boreRadius = bore?.radius ?? 0;
+    shaftDiameter = 2 * shaftRadius;
+    shaftLimit = 2 * Math.max(0, boreLimit - clearance);
+  }
+
+  // Thrust ring on both end faces around the shaft bore (Discussion #2603).
+  // With a ball bearing selected, the pulley rotates with the outer race and runs on the inner race or a washer,
+  // so no thrust ring is built while keeping stored thrust-ring values for when switching back to a shaft bore.
+  const bottomFaceRadius = flange > 0 ? flangeRadius : groove === "gt2" ? rootRadius : outsideRadius;
+  const topFaceRadius = hubHeight > 0 ? hubRadius : bottomFaceRadius;
+  const ringMinRadius = boreRadius + MIN_PULLEY_WALL;
+  const ringMaxRadius = Math.min(bottomFaceRadius, topFaceRadius);
+
+  let thrustRingHeight = 0;
+  let thrustRingRadius = 0;
+  if (!bearingSpec && shape.pulleyThrustRing && ringMaxRadius > ringMinRadius + 1e-4) {
+    thrustRingHeight = clamp(finite(shape.pulleyThrustRingHeight, DEFAULT_PULLEY_THRUST_RING_HEIGHT), MIN_PULLEY_THRUST_RING_HEIGHT, MAX_PULLEY_THRUST_RING_HEIGHT);
+    const defaultRingRadius = Math.min(ringMaxRadius, ringMinRadius + 1.5);
+    const wantedRingRadius = finite(shape.pulleyThrustRingDiameter, 2 * defaultRingRadius) / 2;
+    thrustRingRadius = clamp(wantedRingRadius, ringMinRadius, ringMaxRadius);
+  }
+
+  const height = bodyHeight + 2 * thrustRingHeight;
+
   return {
+    groove,
     teeth,
+    grooveDiameter: 2 * rootRadius,
+    grooveAngle,
+    grooveDepth,
+    grooveWidth,
+    grooveBottomWidth,
+    ropeDiameter,
+    ropeGrooveRadius: rGroove,
     outsideRadius,
     rootRadius,
     beltWidth,
@@ -130,11 +431,21 @@ export function pulleyMeasures(shape: PulleySource): PulleyMeasures {
     flangeRadius,
     hubHeight,
     hubRadius,
+    thrustRingHeight,
+    thrustRingRadius,
+    thrustRingMinDiameter: 2 * ringMinRadius,
+    thrustRingMaxDiameter: 2 * ringMaxRadius,
+    bearing,
+    bearingKind,
+    bearingFit,
+    bearingDoubleFits,
+    bearingMinDiameter,
+    bearingMinHeight,
     boreRadius,
     bore,
-    shaftDiameter: 2 * shaftRadius,
-    shaftLimit: 2 * Math.max(0, boreLimit - clearance),
-    height: 2 * flange + beltWidth + hubHeight,
+    shaftDiameter,
+    shaftLimit,
+    height,
     diameter: 2 * Math.max(flangeRadius, outsideRadius, hubRadius),
   };
 }
@@ -146,11 +457,45 @@ export function pulleyFootprint(shape: PulleySource) {
 }
 
 /**
- * A handle dragged to a new width or height: the teeth that come nearest that width (flanges and
- * hub kept), the belt width that gives that height. Missing sizes keep what they set.
+ * A handle dragged to a new width or height:
+ * - GT2: nearest teeth for width, belt width for height.
+ * - V-groove: groove bottom diameter for width, groove top width for height.
+ * - Round rope groove: groove bottom diameter for width, rope diameter for height.
+ * Missing sizes keep what they set.
  */
-export function pulleyFromSize(shape: PulleySource, size: { width?: number; height?: number }): Pick<WorkplaneShape, "teeth" | "pulleyBeltWidth"> {
+export function pulleyFromSize(
+  shape: PulleySource,
+  size: { width?: number; height?: number },
+): Partial<Pick<WorkplaneShape, "teeth" | "pulleyBeltWidth" | "pulleyDiameter" | "pulleyGrooveWidth" | "pulleyRopeDiameter">> {
   const measures = pulleyMeasures(shape);
+  const fixedHeight = 2 * measures.flange + measures.hubHeight + 2 * measures.thrustRingHeight;
+
+  if (measures.groove === "v") {
+    const out: Partial<Pick<WorkplaneShape, "pulleyDiameter" | "pulleyGrooveWidth">> = {};
+    if (Number.isFinite(size.width) && Math.abs((size.width as number) - measures.diameter) > 1e-6) {
+      out.pulleyDiameter = clamp((size.width as number) - 2 * measures.grooveDepth, MIN_PULLEY_DIAMETER, MAX_PULLEY_DIAMETER);
+    }
+    if (Number.isFinite(size.height) && Math.abs((size.height as number) - measures.height) > 1e-6) {
+      out.pulleyGrooveWidth = clamp((size.height as number) - fixedHeight, MIN_PULLEY_GROOVE_WIDTH, MAX_PULLEY_GROOVE_WIDTH);
+    }
+    return out;
+  }
+
+  if (measures.groove === "round") {
+    const out: Partial<Pick<WorkplaneShape, "pulleyDiameter" | "pulleyRopeDiameter">> = {};
+    if (Number.isFinite(size.width) && Math.abs((size.width as number) - measures.diameter) > 1e-6) {
+      const radialRim = measures.flangeRadius - measures.rootRadius;
+      out.pulleyDiameter = clamp((size.width as number) - 2 * radialRim, MIN_PULLEY_DIAMETER, MAX_PULLEY_DIAMETER);
+    }
+    if (Number.isFinite(size.height) && Math.abs((size.height as number) - measures.height) > 1e-6) {
+      const targetBand = (size.height as number) - fixedHeight;
+      // Inverse of 2 * ropeGrooveRadius(d) = d + 2 * max(0.2, 0.05 * d).
+      const d = targetBand <= 4.4 ? targetBand - 0.4 : targetBand / 1.1;
+      out.pulleyRopeDiameter = clamp(d, MIN_PULLEY_ROPE_DIAMETER, MAX_PULLEY_ROPE_DIAMETER);
+    }
+    return out;
+  }
+
   let teeth = measures.teeth;
   if (Number.isFinite(size.width) && Math.abs((size.width as number) - measures.diameter) > 1e-6) {
     // The flange (or the outside circle) is what is wider than the hub when that is dragged; past the hub's width the teeth still follow.
@@ -160,14 +505,14 @@ export function pulleyFromSize(shape: PulleySource, size: { width?: number; heig
   }
   let beltWidth = measures.beltWidth;
   if (Number.isFinite(size.height) && Math.abs((size.height as number) - measures.height) > 1e-6) {
-    beltWidth = clamp((size.height as number) - 2 * measures.flange - measures.hubHeight, MIN_PULLEY_BELT_WIDTH, MAX_PULLEY_BELT_WIDTH);
+    beltWidth = clamp((size.height as number) - fixedHeight, MIN_PULLEY_BELT_WIDTH, MAX_PULLEY_BELT_WIDTH);
   }
   return { teeth, pulleyBeltWidth: beltWidth };
 }
 
 /**
- * A patch that sizes a pulley - a dragged handle, a typed width or height, a scale - turned into the teeth
- * and the belt width that make that size, with the box they then give. Other shapes' patches pass. Its
+ * A patch that sizes a pulley - a dragged handle, a typed width or height, a scale - turned into the groove
+ * measures that make that size, with the box they then give. Other shapes' patches pass. Its
  * diameter is the width or the depth that changes; of two that change apart, the one that changes the most.
  */
 export function pulleySizedPatch(shape: WorkplaneShape, patch: Partial<WorkplaneShape>): Partial<WorkplaneShape> {
@@ -180,7 +525,7 @@ export function pulleySizedPatch(shape: WorkplaneShape, patch: Partial<Workplane
   return { ...patch, ...sized, ...pulleyFootprint({ ...shape, ...patch, ...sized }) };
 }
 
-export type PulleyArc ={ cx: number; cz: number; radius: number; start: number; end: number };
+export type PulleyArc = { cx: number; cz: number; radius: number; start: number; end: number };
 
 type Vec = { x: number; z: number };
 
@@ -272,35 +617,328 @@ function circlePoints(radius: number, sides: number) {
   });
 }
 
+export type PulleySectionSegment =
+  | { kind: "line"; r: number; y: number }
+  | { kind: "arc"; r: number; y: number; cr: number; cy: number; radius: number; start: number; end: number };
+
+export type PulleySectionProfile = {
+  startR: number;
+  startY: number;
+  segments: PulleySectionSegment[];
+};
+
 /**
- * The display mesh: a stack of prisms - flange, toothed band, flange, hub - each with its wall, the
- * ring between two neighbours as a flat face up or down, the bore's wall through all of them and the
- * two ends. Every ring is drawn once per height and shared by the faces that meet there, so the mesh
- * is closed.
+ * The exact half-section (r >= 0, y from 0 to height) of a V-groove or round rope pulley,
+ * running counter-clockwise: outer contour up from y = 0 to y = height, then inner contour
+ * (bearing seat, round bore, or axis r = 0) back down to y = 0.
+ * Shared by both the display mesh and the exact CAD revolution body.
+ */
+export function pulleyRevolutionProfile(measures: PulleyMeasures, includeInner = true): PulleySectionProfile {
+  const {
+    groove,
+    outsideRadius,
+    rootRadius,
+    beltWidth,
+    grooveBottomWidth,
+    ropeGrooveRadius: rGroove,
+    flange,
+    flangeRadius,
+    hubHeight,
+    hubRadius,
+    thrustRingHeight,
+    thrustRingRadius,
+    bearing,
+    bore,
+    height,
+  } = measures;
+
+  const useInner = includeInner && !(bore && bore.flat);
+  const startR = !useInner ? 0 : bearing ? bearing.seatRadius : bore ? bore.radius : 0;
+  const startY = 0;
+  const segments: PulleySectionSegment[] = [];
+  let curR = startR;
+  let curY = startY;
+
+  const lineTo = (r: number, y: number) => {
+    if (Math.hypot(r - curR, y - curY) > 1e-7) {
+      segments.push({ kind: "line", r, y });
+      curR = r;
+      curY = y;
+    }
+  };
+
+  const yBody0 = thrustRingHeight;
+  const yGroove0 = yBody0 + flange;
+  const yGroove1 = yGroove0 + beltWidth;
+  const yGrooveMid = (yGroove0 + yGroove1) / 2;
+  const yBodyTop = yGroove1 + flange;
+  const yHubTop = yBodyTop + hubHeight;
+  const outerRim = flange > 0 ? flangeRadius : outsideRadius;
+
+  // 1. Bottom thrust ring (if any) and bottom face
+  if (thrustRingHeight > 0) {
+    lineTo(thrustRingRadius, 0);
+    lineTo(thrustRingRadius, yBody0);
+    lineTo(outerRim, yBody0);
+  } else {
+    lineTo(outerRim, 0);
+  }
+
+  // 2. Bottom flange
+  if (flange > 0) {
+    lineTo(flangeRadius, yGroove0);
+    if (flangeRadius > outsideRadius + 1e-7) lineTo(outsideRadius, yGroove0);
+  }
+
+  // 3. Groove
+  if (groove === "v") {
+    if (grooveBottomWidth > 1e-4) {
+      lineTo(rootRadius, yGrooveMid - grooveBottomWidth / 2);
+      lineTo(rootRadius, yGrooveMid + grooveBottomWidth / 2);
+    } else {
+      lineTo(rootRadius, yGrooveMid);
+    }
+    lineTo(outsideRadius, yGroove1);
+  } else {
+    // Round rope groove: semicircle curving inward from (outsideRadius, yGroove0) through (rootRadius, yGrooveMid) to (outsideRadius, yGroove1).
+    const start = -Math.PI / 2;
+    const end = (-3 * Math.PI) / 2;
+    segments.push({ kind: "arc", r: outsideRadius, y: yGroove1, cr: outsideRadius, cy: yGrooveMid, radius: rGroove, start, end });
+    curR = outsideRadius;
+    curY = yGroove1;
+  }
+
+  // 4. Top flange
+  if (flange > 0) {
+    if (flangeRadius > outsideRadius + 1e-7) lineTo(flangeRadius, yGroove1);
+    lineTo(flangeRadius, yBodyTop);
+  }
+
+  // 5. Hub
+  if (hubHeight > 0) {
+    lineTo(hubRadius, yBodyTop);
+    lineTo(hubRadius, yHubTop);
+  }
+
+  // 6. Top thrust ring
+  if (thrustRingHeight > 0) {
+    lineTo(thrustRingRadius, yHubTop);
+    lineTo(thrustRingRadius, height);
+  }
+
+  // 7. Inner contour back down to (startR, 0)
+  if (!useInner) {
+    lineTo(0, height);
+    lineTo(0, 0);
+  } else if (bearing) {
+    if (bearing.bothEnds) {
+      lineTo(bearing.seatRadius, height);
+      lineTo(bearing.seatRadius, height - bearing.depth);
+      lineTo(bearing.throughRadius, height - bearing.depth);
+      lineTo(bearing.throughRadius, bearing.depth);
+      lineTo(bearing.seatRadius, bearing.depth);
+      lineTo(bearing.seatRadius, 0);
+    } else if (bearing.hasShoulder) {
+      lineTo(bearing.throughRadius, height);
+      lineTo(bearing.throughRadius, bearing.depth);
+      lineTo(bearing.seatRadius, bearing.depth);
+      lineTo(bearing.seatRadius, 0);
+    } else {
+      lineTo(bearing.seatRadius, height);
+      lineTo(bearing.seatRadius, 0);
+    }
+  } else if (bore) {
+    lineTo(bore.radius, height);
+    lineTo(bore.radius, 0);
+  } else {
+    lineTo(0, height);
+    lineTo(0, 0);
+  }
+
+  return { startR, startY, segments };
+}
+
+/** Sample a revolution half-section into (r, y) vertices (closed: last point equals first, omitted). */
+function sampleSectionPoints(section: PulleySectionProfile, arcSteps = 24): Array<{ r: number; y: number }> {
+  const points: Array<{ r: number; y: number }> = [{ r: section.startR, y: section.startY }];
+  for (const segment of section.segments) {
+    if (segment.kind === "line") {
+      points.push({ r: segment.r, y: segment.y });
+    } else {
+      for (let step = 1; step <= arcSteps; step += 1) {
+        const angle = segment.start + ((segment.end - segment.start) * step) / arcSteps;
+        points.push({ r: segment.cr + segment.radius * Math.cos(angle), y: segment.cy + segment.radius * Math.sin(angle) });
+      }
+    }
+  }
+  // Drop closing duplicate of start point.
+  if (points.length > 1) {
+    const first = points[0];
+    const last = points[points.length - 1];
+    if (Math.hypot(first.r - last.r, first.y - last.y) < 1e-6) points.pop();
+  }
+  return points;
+}
+
+/**
+ * Watertight display mesh for V-groove and round rope pulleys, built from `pulleyRevolutionProfile`.
+ * When a D or double-D shaft bore is present, the outer revolved shell is capped to the shaft bore ring.
+ */
+function createRevolvedPulleyGeometry(measures: PulleyMeasures) {
+  const sides = 96;
+  const positions: number[] = [];
+  const indices: number[] = [];
+
+  const placeCircle = (radius: number, y: number) => {
+    const first = positions.length / 3;
+    for (let i = 0; i < sides; i += 1) {
+      const angle = (i / sides) * Math.PI * 2;
+      positions.push(Math.cos(angle) * radius, y, Math.sin(angle) * radius);
+    }
+    return first;
+  };
+
+  if (measures.bore && measures.bore.flat) {
+    // Outer contour only (from bottom outer to top outer), capped to the flat-sided shaft bore.
+    const full = pulleyRevolutionProfile(measures, false);
+    const allPts = sampleSectionPoints(full);
+    // Drop the axis points (r = 0) at start and end so we have only the outer profile from bottom to top.
+    const outerPts = allPts.filter((p) => p.r > 1e-7);
+    const ringStarts = outerPts.map((p) => placeCircle(p.r, p.y));
+    for (let s = 0; s < outerPts.length - 1; s += 1) {
+      const low = ringStarts[s];
+      const high = ringStarts[s + 1];
+      for (let i = 0; i < sides; i += 1) {
+        const next = (i + 1) % sides;
+        indices.push(low + i, high + i, high + next, low + i, high + next, low + next);
+      }
+    }
+    const boreSides = 48;
+    const boreRing = shaftBoreRing(measures.bore, (2 * Math.PI) / boreSides);
+    const boreLow = positions.length / 3;
+    for (const p of boreRing) positions.push(p.x, 0, p.z);
+    const boreHigh = positions.length / 3;
+    for (const p of boreRing) positions.push(p.x, measures.height, p.z);
+    for (let i = 0; i < boreRing.length; i += 1) {
+      const next = (i + 1) % boreRing.length;
+      indices.push(boreLow + i, boreLow + next, boreHigh + next, boreLow + i, boreHigh + next, boreHigh + i);
+    }
+    const cap = (outerR: number, outerAt: number, innerAt: number, up: boolean) => {
+      const outerRing = circlePoints(outerR, sides);
+      const triangles = THREE.ShapeUtils.triangulateShape(
+        outerRing.map((p) => new THREE.Vector2(p.x, p.z)),
+        [boreRing.map((p) => new THREE.Vector2(p.x, p.z))],
+      );
+      const vertex = (idx: number) => (idx < outerRing.length ? outerAt + idx : innerAt + idx - outerRing.length);
+      const pointOf = (idx: number) => (idx < outerRing.length ? outerRing[idx] : boreRing[idx - outerRing.length]);
+      for (const [a, b, c] of triangles) {
+        const pa = pointOf(a);
+        const pb = pointOf(b);
+        const pc = pointOf(c);
+        const facesUp = (pb.z - pa.z) * (pc.x - pa.x) - (pb.x - pa.x) * (pc.z - pa.z) > 0;
+        indices.push(vertex(a), ...(facesUp === up ? [vertex(b), vertex(c)] : [vertex(c), vertex(b)]));
+      }
+    };
+    cap(outerPts[0].r, ringStarts[0], boreLow, false);
+    cap(outerPts[outerPts.length - 1].r, ringStarts[ringStarts.length - 1], boreHigh, true);
+  } else {
+    const section = pulleyRevolutionProfile(measures, true);
+    const pts = sampleSectionPoints(section);
+    // For each point in the closed half-section: if r === 0, allocate a single pole vertex; else a ring of `sides`.
+    const handles = pts.map((p) => {
+      if (p.r <= 1e-7) {
+        const idx = positions.length / 3;
+        positions.push(0, p.y, 0);
+        return { pole: true as const, idx };
+      }
+      return { pole: false as const, idx: placeCircle(p.r, p.y) };
+    });
+
+    const n = pts.length;
+    for (let s = 0; s < n; s += 1) {
+      const a = handles[s];
+      const b = handles[(s + 1) % n];
+      if (a.pole && b.pole) continue;
+      if (a.pole && !b.pole) {
+        for (let i = 0; i < sides; i += 1) {
+          const next = (i + 1) % sides;
+          indices.push(a.idx, b.idx + i, b.idx + next);
+        }
+      } else if (!a.pole && b.pole) {
+        for (let i = 0; i < sides; i += 1) {
+          const next = (i + 1) % sides;
+          indices.push(a.idx + i, b.idx, a.idx + next);
+        }
+      } else {
+        for (let i = 0; i < sides; i += 1) {
+          const next = (i + 1) % sides;
+          indices.push(a.idx + i, b.idx + i, b.idx + next, a.idx + i, b.idx + next, a.idx + next);
+        }
+      }
+    }
+  }
+
+  const indexed = new THREE.BufferGeometry();
+  indexed.setAttribute("position", new THREE.Float32BufferAttribute(positions, 3));
+  indexed.setIndex(indices);
+  const geometry = toCreasedNormals(indexed, THREE.MathUtils.degToRad(12));
+  indexed.dispose();
+  geometry.computeBoundingBox();
+  return geometry;
+}
+
+/**
+ * The display mesh:
+ * - For V-groove and round rope pulleys: revolved half-section (exact match to CAD revolution).
+ * - For GT2: a stack of prisms - thrust ring, flange, toothed band, flange, hub, thrust ring - each
+ *   with its wall, the ring between two neighbours as a flat face, and the bore or stepped bearing
+ *   seat through all of them. Every ring is drawn once per height and shared, so the mesh is closed.
  */
 export function createPulleyGeometry(shape: PulleySource) {
   const measures = pulleyMeasures(shape);
-  const { flange, beltWidth, hubHeight, flangeRadius, hubRadius, bore, height } = measures;
+  if (measures.groove !== "gt2") return createRevolvedPulleyGeometry(measures);
+
+  const { flange, beltWidth, hubHeight, flangeRadius, hubRadius, thrustRingHeight, thrustRingRadius, bearing, bore, height } = measures;
   const teethRing = sampleArcs(pulleyToothArcs(measures), (6 * Math.PI) / 180);
   const sides = Math.max(96, measures.teeth * 4);
   const flangeRing = circlePoints(flangeRadius, sides);
   const hubRing = circlePoints(hubRadius, sides);
+  const thrustRing = thrustRingHeight > 0 ? circlePoints(thrustRingRadius, sides) : null;
   // Round as before, or with the flats of a motor shaft, their corners exact (Discussion #2436).
   const boreSides = Math.max(48, Math.round(sides / 2));
   const boreRing = bore ? (bore.flat ? shaftBoreRing(bore, (2 * Math.PI) / boreSides) : circlePoints(bore.radius, boreSides)) : null;
+
   // `radius`: how far out a level reaches, the teeth to the outside circle.
   type Level = { ring: Vec[]; bottom: number; top: number; radius: number };
   const levels: Level[] = [];
-  if (flange > 0) levels.push({ ring: flangeRing, bottom: 0, top: flange, radius: flangeRadius });
-  levels.push({ ring: teethRing, bottom: flange, top: flange + beltWidth, radius: measures.outsideRadius });
-  if (flange > 0) levels.push({ ring: flangeRing, bottom: flange + beltWidth, top: 2 * flange + beltWidth, radius: flangeRadius });
-  if (hubHeight > 0) levels.push({ ring: hubRing, bottom: 2 * flange + beltWidth, top: height, radius: hubRadius });
+  let y = 0;
+  if (thrustRingHeight > 0 && thrustRing) {
+    levels.push({ ring: thrustRing, bottom: y, top: y + thrustRingHeight, radius: thrustRingRadius });
+    y += thrustRingHeight;
+  }
+  if (flange > 0) {
+    levels.push({ ring: flangeRing, bottom: y, top: y + flange, radius: flangeRadius });
+    y += flange;
+  }
+  levels.push({ ring: teethRing, bottom: y, top: y + beltWidth, radius: measures.outsideRadius });
+  y += beltWidth;
+  if (flange > 0) {
+    levels.push({ ring: flangeRing, bottom: y, top: y + flange, radius: flangeRadius });
+    y += flange;
+  }
+  if (hubHeight > 0) {
+    levels.push({ ring: hubRing, bottom: y, top: y + hubHeight, radius: hubRadius });
+    y += hubHeight;
+  }
+  if (thrustRingHeight > 0 && thrustRing) {
+    levels.push({ ring: thrustRing, bottom: y, top: height, radius: thrustRingRadius });
+  }
 
   const positions: number[] = [];
   const indices: number[] = [];
-  const placeRing = (ring: Vec[], y: number) => {
+  const placeRing = (ring: Vec[], yPos: number) => {
     const first = positions.length / 3;
-    for (const point of ring) positions.push(point.x, y, point.z);
+    for (const point of ring) positions.push(point.x, yPos, point.z);
     return first;
   };
   // A wall between two copies of a ring; outward for an outline, inward for the bore.
@@ -333,18 +971,60 @@ export function createPulleyGeometry(shape: PulleySource) {
   };
 
   const walls = levels.map((level) => wall(level.ring, level.bottom, level.top, false));
-  const boreWall = boreRing ? wall(boreRing, 0, height, true) : null;
-  // The two ends, round the bore.
-  cap(levels[0].ring, walls[0].low, boreRing, boreWall ? boreWall.low : 0, false);
+
+  let bottomInnerRing: Vec[] | null = null;
+  let bottomInnerAt = 0;
+  let topInnerRing: Vec[] | null = null;
+  let topInnerAt = 0;
+
+  if (bearing) {
+    const seatRing = circlePoints(bearing.seatRadius, boreSides);
+    if (bearing.bothEnds) {
+      const throughRing = circlePoints(bearing.throughRadius, boreSides);
+      const lowSeat = wall(seatRing, 0, bearing.depth, true);
+      const midHole = wall(throughRing, bearing.depth, height - bearing.depth, true);
+      const highSeat = wall(seatRing, height - bearing.depth, height, true);
+      // Shoulders inside the bearing pockets: bottom shoulder faces down (-y), top shoulder faces up (+y).
+      cap(seatRing, lowSeat.high, throughRing, midHole.low, false);
+      cap(seatRing, highSeat.low, throughRing, midHole.high, true);
+      bottomInnerRing = seatRing;
+      bottomInnerAt = lowSeat.low;
+      topInnerRing = seatRing;
+      topInnerAt = highSeat.high;
+    } else if (bearing.hasShoulder) {
+      const throughRing = circlePoints(bearing.throughRadius, boreSides);
+      const lowSeat = wall(seatRing, 0, bearing.depth, true);
+      const topHole = wall(throughRing, bearing.depth, height, true);
+      cap(seatRing, lowSeat.high, throughRing, topHole.low, false);
+      bottomInnerRing = seatRing;
+      bottomInnerAt = lowSeat.low;
+      topInnerRing = throughRing;
+      topInnerAt = topHole.high;
+    } else {
+      const fullSeat = wall(seatRing, 0, height, true);
+      bottomInnerRing = seatRing;
+      bottomInnerAt = fullSeat.low;
+      topInnerRing = seatRing;
+      topInnerAt = fullSeat.high;
+    }
+  } else if (boreRing) {
+    const boreWall = wall(boreRing, 0, height, true);
+    bottomInnerRing = boreRing;
+    bottomInnerAt = boreWall.low;
+    topInnerRing = boreRing;
+    topInnerAt = boreWall.high;
+  }
+
+  // The two ends, round the bore or bearing seat.
+  cap(levels[0].ring, walls[0].low, bottomInnerRing, bottomInnerAt, false);
   const last = levels.length - 1;
-  cap(levels[last].ring, walls[last].high, boreRing, boreWall ? boreWall.high : 0, true);
+  cap(levels[last].ring, walls[last].high, topInnerRing, topInnerAt, true);
   // Between two levels: the wider one's ring less the narrower one's, facing away from the narrower.
   for (let index = 0; index < last; index += 1) {
     const below = levels[index];
     const above = levels[index + 1];
-    // A hub as wide as the flange under it leaves no step.
+    // A hub or thrust ring as wide as the level under it leaves no step.
     if (Math.abs(below.radius - above.radius) < 1e-9) continue;
-    // The teeth always lie inside a flange; a hub on the teeth stays inside their roots, one on a flange within the flange.
     if (below.radius > above.radius) cap(below.ring, walls[index].high, above.ring, walls[index + 1].low, true);
     else cap(above.ring, walls[index + 1].low, below.ring, walls[index].high, false);
   }

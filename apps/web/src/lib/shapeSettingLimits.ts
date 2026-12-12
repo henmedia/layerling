@@ -22,7 +22,7 @@ export const MAX_CORNER_RELIEF = 5;
 // Latch (latchShape.ts)
 export const MAX_LATCH_SPACING = 80;
 
-// Belt pulley (pulleyGeometry.ts)
+// Belt & rope pulley (pulleyGeometry.ts)
 export const MIN_PULLEY_TEETH = 10;
 export const MAX_PULLEY_TEETH = 200;
 export const MIN_PULLEY_BELT_WIDTH = 1;
@@ -31,6 +31,22 @@ export const MAX_PULLEY_FLANGE = 10;
 export const MIN_PULLEY_FLANGE_RISE = 0.5;
 export const MAX_PULLEY_FLANGE_RISE = 20;
 export const MAX_PULLEY_HUB_HEIGHT = 100;
+export const MIN_PULLEY_DIAMETER = 6;
+export const MAX_PULLEY_DIAMETER = 300;
+export const MIN_PULLEY_GROOVE_ANGLE = 20;
+export const MAX_PULLEY_GROOVE_ANGLE = 60;
+export const MIN_PULLEY_GROOVE_DEPTH = 1;
+export const MAX_PULLEY_GROOVE_DEPTH = 40;
+export const MIN_PULLEY_GROOVE_WIDTH = 1;
+export const MAX_PULLEY_GROOVE_WIDTH = 60;
+export const MIN_PULLEY_ROPE_DIAMETER = 1;
+export const MAX_PULLEY_ROPE_DIAMETER = 40;
+export const MIN_PULLEY_THRUST_RING_HEIGHT = 0.2;
+export const MAX_PULLEY_THRUST_RING_HEIGHT = 5;
+export const MIN_PULLEY_THRUST_RING_DIAMETER = 2;
+export const MAX_PULLEY_THRUST_RING_DIAMETER = 300;
+export const PULLEY_GROOVES = ["gt2", "v", "round"] as const;
+export const PULLEY_BEARINGS = ["none", "623", "625", "688", "608", "6001"] as const;
 
 // Hirth coupling (hirthGeometry.ts)
 export const MIN_HIRTH_TEETH = 6;

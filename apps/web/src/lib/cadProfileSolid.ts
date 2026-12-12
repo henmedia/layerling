@@ -1338,6 +1338,15 @@ export function profileExtrusionSolid(cad: OcctKernel, profile: CadModifierProfi
     if (solids.length !== 1 || !isValid(solids[0]) || !(cad.getVolume(solids[0]) > 0)) throw new Error("The chamfered ends of the profile solid are not valid");
     return solids[0];
   }
+  if (profile.kind === "revolution" && profile.pulleyBore) {
+    solid = cad.transform(solid, Z_TO_Y_UP);
+    solid = cad.cut(solid, shaftBoreCutter(cad, profile.pulleyBore.radius, profile.pulleyBore.flat, profile.height));
+    const cutSolids = cad.isSolid(solid) ? [solid] : cad.getSubShapes(solid, "solid");
+    if (cutSolids.length !== 1 || !isValid(cutSolids[0]) || !(cad.getVolume(cutSolids[0]) > 0)) {
+      throw new Error("The pulley body with its shaft bore is not a valid solid");
+    }
+    return cutSolids[0];
+  }
   return solid;
 }
 
@@ -1345,11 +1354,12 @@ export function profileExtrusionSolid(cad: OcctKernel, profile: CadModifierProfi
 const Z_TO_Y_UP = [1, 0, 0, 0, 0, 0, 1, 0, 0, -1, 0, 0];
 
 /**
- * A GT2 pulley (Discussion #1319): the toothed band pushed up between its two heights, the flanges
- * and the hub as cylinders on the y axis joined to it, the bore cut through all of it last.
+ * A GT2 pulley (Discussions #1319 and #2603): the toothed band pushed up between its two heights, the
+ * thrust rings, flanges and hub as cylinders on the y axis joined to it, and the bore or stepped bearing
+ * seat cut through all of it last.
  */
 function pulleySolid(cad: OcctKernel, profile: CadModifierProfilePart, pulley: NonNullable<CadModifierProfilePart["pulley"]>): ShapeHandle {
-  const { teethBottom, teethTop, discs, boreRadius } = pulley;
+  const { teethBottom, teethTop, discs, boreRadius, bearing } = pulley;
   if (!(teethTop > teethBottom && teethBottom >= 0 && boreRadius >= 0 && discs.every((disc) => disc.top > disc.bottom && disc.radius > 0))) {
     throw new Error("The pulley's measures are out of range");
   }
@@ -1362,8 +1372,21 @@ function pulleySolid(cad: OcctKernel, profile: CadModifierProfilePart, pulley: N
   const face = cad.makeFace(loopWire(cad, profile.loops[0], profileExtent(profile) * 1e-6));
   let solid = one(cad.translate(cad.extrude(face, 0, teethTop - teethBottom, 0), 0, teethBottom, 0), "teeth");
   for (const disc of discs) solid = one(cad.fuse(solid, cylinder(disc.radius, disc.bottom, disc.top)), "with its flanges and hub");
-  // Round, or with the flats of a motor shaft (Discussion #2436).
-  if (boreRadius > 0) solid = one(cad.cut(solid, shaftBoreCutter(cad, boreRadius, pulley.boreFlat, profile.height)), "with its bore");
+  if (bearing) {
+    if (bearing.bothEnds) {
+      solid = one(cad.cut(solid, cylinder(bearing.throughRadius, -1, profile.height + 1)), "with its bearing through-hole");
+      solid = one(cad.cut(solid, cylinder(bearing.seatRadius, -1, bearing.depth)), "with its bottom bearing seat");
+      solid = one(cad.cut(solid, cylinder(bearing.seatRadius, profile.height - bearing.depth, profile.height + 1)), "with its top bearing seat");
+    } else if (bearing.hasShoulder) {
+      solid = one(cad.cut(solid, cylinder(bearing.throughRadius, -1, profile.height + 1)), "with its bearing through-hole");
+      solid = one(cad.cut(solid, cylinder(bearing.seatRadius, -1, bearing.depth)), "with its bearing seat");
+    } else {
+      solid = one(cad.cut(solid, cylinder(bearing.seatRadius, -1, profile.height + 1)), "with its bearing seat");
+    }
+  } else if (boreRadius > 0) {
+    // Round, or with the flats of a motor shaft (Discussion #2436).
+    solid = one(cad.cut(solid, shaftBoreCutter(cad, boreRadius, pulley.boreFlat, profile.height)), "with its bore");
+  }
   if (!cad.isValid(solid) || !(cad.getVolume(solid) > 0)) throw new Error("The pulley body is not a valid solid");
   return solid;
 }
