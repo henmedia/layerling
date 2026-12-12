@@ -1824,7 +1824,7 @@ export const MESSAGES_CS: Record<MessageKey, string> = {
   "guide.view.projection": "Tlačítko krychle u přiblížení přepíná perspektivní a ortografický pohled. Oko nad mřížkou skryje podložku pro pohled zespodu. Červené, zelené a modré šipky v levém předním rohu podložky označují osy X, Y a Z; lze je vypnout v nastavení.",
   "guide.view.section": "Nástroj řezu na liště pohledu, pod tlačítky pracovní roviny, otevře pohled rovinou pro kontrolu stěn a dutin. Jde jen o zobrazení, model a exporty zůstanou celé. „Řez jako SVG“ uloží obrysy v měřítku 1:1 například pro laser. „Měření“ umožňuje měřit v řezu dvěma kliknutími na modrý obrys; kliknutí na protější stěnu změří kolmou tloušťku. Panel přesunete za záhlaví.",
   "guide.group.workplane": "Pracovní rovina",
-  "guide.workplane.place": "Klávesa W nebo ikona pracovní roviny umístí dočasnou rovinu na vybranou plochu. U rohu se umístí přesně do rohu, u hrany na hranu a na prázdné podložce do místa kliknutí. Nové tvary se podle ní orientují.",
+  "guide.workplane.place": "Klávesa W nebo ikona pracovní roviny umístí dočasnou rovinu na vybranou plochu. U rohu se umístí přesně do rohu, u hrany na hranu, na prázdné podložce je to opět normální rovina, s Alt do místa kliknutí. Nové tvary se podle ní orientují.",
   "guide.workplane.reset": "Kliknutí do prázdna nebo Esc vrátí rovinu na podložku, stejně jako šipka dolů pod okem. Shift+W ji umístí přímo na výběr. Alt+W ji kdykoli vrátí na podložku, ať je něco vybráno, nebo ne.",
   "guide.workplane.hide": "Oko vedle tlačítka pracovní roviny skryje rovinu na ploše bez zrušení jejího nastavení. Nové tvary se na ni stále umísťují.",
   "guide.workplane.grid": "V nastavení pracovní plochy (ozubené kolo) můžete mřížku úplně skrýt.",

@@ -134,7 +134,7 @@ Nye former justeres med arbejdsplanet. Til at starte med er det grundpladen med 
 2. Flyt musen over en flade på en form. Den lyser op.
 3. Et klik lægger arbejdsplanet der. Alt hvad du tilføjer nu sidder på den flade.
 
-Klik på den tomme plade i stedet, og arbejdsplanet ligger fladt på det sted du klikkede, på snapgitteret. Nye former og en færdig skitse, også en revolveret, vises så dér i stedet for i midten af pladen. Mens arbejdsplanet ligger fladt på pladen sådan, viser pladen kun sit omrids: to gitre i samme plan ville lave et flimrende mønster.
+Klik på den tomme plade i stedet, og arbejdsplanet er det normale igen: hele pladen med sit gitter, nulpunktet i midten. Hold [[Alt]] nede, mens du klikker, og arbejdsplanet ligger fladt på det sted du klikkede, på snapgitteret. Nye former og en færdig skitse, også en revolveret, vises så dér i stedet for i midten af pladen. Mens arbejdsplanet ligger fladt på pladen sådan, viser pladen kun sit omrids: to gitre i samme plan ville lave et flimrende mønster.
 
 På en flade snapper arbejdsplanets nulpunkt ellers til gitteret. Klik tæt på et hjørne af fladen og det sidder præcis på det hjørne. Tæt på en kant ligger det på kanten, og gitteret flugter med det; det er sådan du med vilje vælger gitterets vinkel. Uden et hjørne eller en kant løber gitteret på en liggende flade parallelt med formen, så på en vendt kasse er det vendt med den.
 

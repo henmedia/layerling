@@ -131,7 +131,7 @@ Nye former retter seg etter arbeidsplanet. Til å begynne med er det grunnplaten
 2. Før musen over en flate på et legeme. Den lyser opp.
 3. Ett klikk legger arbeidsplanet der. Alt du legger til nå, legger seg på den flaten.
 
-Klikker du i stedet på den tomme platen, legger arbeidsplanet seg flatt på stedet du klikket på, i festerutenettet. Nye former og en ferdig skisse, også en rotert skisse, dukker da opp der i stedet for midt på platen. Mens arbeidsplanet ligger flatt på platen slik, viser platen bare omrisset sitt: to rutenett i samme plan ville gitt et flimrende mønster.
+Klikker du i stedet på den tomme platen, er arbeidsplanet det vanlige igjen: hele platen med rutenettet sitt, origo i midten. Holder du [[Alt]] nede mens du klikker, legger arbeidsplanet seg flatt på stedet du klikket på, i festerutenettet. Nye former og en ferdig skisse, også en rotert skisse, dukker da opp der i stedet for midt på platen. Mens arbeidsplanet ligger flatt på platen slik, viser platen bare omrisset sitt: to rutenett i samme plan ville gitt et flimrende mønster.
 
 På en flate fester origo til arbeidsplanet seg ellers til rutenettet. Klikk nær et hjørne på flaten, så legger det seg nøyaktig på det hjørnet. Nær en kant legger det seg på kanten, og rutenettet retter seg etter den; slik velger du vinkelen på rutenettet med hensikt. Uten et hjørne eller en kant løper rutenettet på en liggende flate parallelt med legemet, slik at det på en rotert boks dreies sammen med den.
 

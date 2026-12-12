@@ -131,7 +131,7 @@ Las formas nuevas se alinean con el plano de trabajo. Al principio es la placa b
 2. Pasa el ratón por encima de una cara de un cuerpo. La cara se ilumina.
 3. Un clic pone ahí el plano de trabajo. Todo lo que añadas a partir de ahora se apoya en esa cara.
 
-Si en cambio haces clic en la placa vacía, el plano de trabajo queda horizontal en el punto donde has hecho clic, ajustado a la cuadrícula. Las formas nuevas y los bocetos terminados, también los de revolución, aparecen entonces ahí y no en el centro de la placa. Mientras el plano de trabajo esté así, tendido sobre la placa, la placa solo muestra su contorno: dos cuadrículas en el mismo plano formarían un dibujo que parpadea.
+Si en cambio haces clic en la placa vacía, el plano de trabajo vuelve a ser el normal: toda la placa con su cuadrícula, el origen en el centro. Si mantienes pulsado [[Alt]] al hacer clic, el plano de trabajo queda horizontal en el punto donde has hecho clic, ajustado a la cuadrícula. Las formas nuevas y los bocetos terminados, también los de revolución, aparecen entonces ahí y no en el centro de la placa. Mientras el plano de trabajo esté así, tendido sobre la placa, la placa solo muestra su contorno: dos cuadrículas en el mismo plano formarían un dibujo que parpadea.
 
 En una cara, el origen del plano de trabajo se ajusta normalmente a la cuadrícula. Si haces clic cerca de una esquina de la cara, queda justo en esa esquina. Cerca de una arista, queda sobre la arista y la cuadrícula se alinea con ella; así eliges a propósito el ángulo de la cuadrícula. Sin una esquina ni una arista cerca, la cuadrícula de una cara horizontal va paralela al cuerpo, así que en una caja girada queda girada con ella.
 

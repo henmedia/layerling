@@ -131,7 +131,7 @@ Formele noi se aliniază cu planul de lucru. Inițial acesta este placa de bază
 2. Mută mouse-ul peste o față a unui corp. Aceasta se luminează.
 3. Un clic pune planul de lucru acolo. Tot ce adaugi acum stă pe acea față.
 
-Fă în schimb clic pe platforma goală, iar planul de lucru se așază plat în locul pe care ai făcut clic, pe grila de fixare. Formele noi și o schiță terminată, și una revoluționată, apar atunci acolo, nu la mijlocul platformei. Cât timp planul de lucru stă plat pe platformă în acest fel, platforma își arată doar conturul: două grile în același plan ar face un model care pâlpâie.
+Fă în schimb clic pe platforma goală, iar planul de lucru este din nou cel normal: toată platforma cu grila ei, originea la mijloc. Ține apăsat [[Alt]] când faci clic, iar planul de lucru se așază plat în locul pe care ai făcut clic, pe grila de fixare. Formele noi și o schiță terminată, și una revoluționată, apar atunci acolo, nu la mijlocul platformei. Cât timp planul de lucru stă plat pe platformă în acest fel, platforma își arată doar conturul: două grile în același plan ar face un model care pâlpâie.
 
 Pe o față, originea planului de lucru se fixează altfel pe grilă. Fă clic aproape de un colț al feței și ea se așază exact pe acel colț. Aproape de o muchie, se așază pe muchie, iar grila se aliniază cu ea; așa alegi intenționat unghiul grilei. Fără un colț sau o muchie, grila de pe o față așezată merge paralel cu corpul, deci pe o cutie întoarsă este întoarsă odată cu ea.
 

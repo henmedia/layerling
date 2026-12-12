@@ -17,6 +17,7 @@ code still carries it - so a lower number further down is older, not newer.
 ### Shapes and tools
 
 - **Buttons in the view bar (Discussion #2645):** Under Settings > Ribbon, "Buttons in the view bar" lists every button of the view bar with a tick, as the ribbon has it: take out what you never use. A group with no button left disappears, Show all brings everything back, and the keys and the command search still run what is taken out. The choice is kept in this browser.
+- **Workplane on the plate (Discussion #2631):** With the workplane tool (W), a plain click on the empty plate now sets the normal workplane again: the whole plate with its grid, the origin in the middle, as in Tinkercad. Hold Alt (Option) while you click to put the workplane flat at the spot you clicked, on the snap grid, as before (#178). The preview under the pointer follows. Guide and the tool's hint changed in all languages.
 - **Hole pattern: the bolt circle on a round face (contact form):** Mounting holes on a round face show, under the number of holes, the diameter of the bolt circle their middles lie on (the face's diameter less twice the distance, and with the distance counted to the holes' edge, less their width too), and the box under the distance reads **Measured to the hole's middle (bolt circle)** there. MCP `perforate_face` answers with `boltCircle`. Guide chapter 4 in all 27 languages.
 
 ## 1.200.0

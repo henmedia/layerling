@@ -131,7 +131,7 @@ Nya former rättar sig efter arbetsytan. Från start är det grundplattan med ru
 2. För musen över en yta på en kropp. Den tänds.
 3. Ett klick lägger arbetsytan där. Allt du lägger till nu hamnar på den ytan.
 
-Klickar du i stället på den tomma plattan lägger sig arbetsytan plant på stället du klickade på, fäst mot rutnätet. Nya former och en avslutad skiss – även en roterad – hamnar då där i stället för mitt på plattan. När arbetsytan ligger plant på plattan på det här viset visar plattan bara sin ytterkant: två rutnät i samma plan skulle flimra.
+Klickar du i stället på den tomma plattan är arbetsytan den vanliga igen: hela plattan med sitt rutnät, origo i mitten. Håller du [[Alt]] nedtryckt medan du klickar lägger sig arbetsytan plant på stället du klickade på, fäst mot rutnätet. Nya former och en avslutad skiss – även en roterad – hamnar då där i stället för mitt på plattan. När arbetsytan ligger plant på plattan på det här viset visar plattan bara sin ytterkant: två rutnät i samma plan skulle flimra.
 
 På en kroppsyta fäster annars arbetsytans origo mot rutnätet. Klicka nära ett hörn på ytan så hamnar det exakt i hörnet. Nära en kant lägger det sig på kanten med rutnätet riktat längs kanten; så styr du rutnätets vinkel medvetet. Utan hörn eller kant nära löper rutnätet på en liggande yta parallellt med kroppen, så på en vriden låda följer rutnätet med i vridningen.
 

@@ -131,7 +131,7 @@ Novas formas se alinham ao plano de trabalho. No início, essa é a mesa base co
 2. Passe o mouse sobre uma face de um corpo. Ela se ilumina.
 3. Um clique coloca o plano de trabalho ali. Tudo o que você adicionar agora fica sobre essa face.
 
-Se você clicar na mesa vazia, o plano de trabalho fica plano no ponto clicado, sobre a grade de encaixe. Novas formas e um esboço concluído — inclusive revolucionado — passam a aparecer ali em vez de no meio da mesa. Enquanto o plano de trabalho fica plano sobre a mesa assim, a mesa mostra apenas o contorno: duas grades no mesmo plano causariam cintilação.
+Se você clicar na mesa vazia, o plano de trabalho volta a ser o normal: a mesa inteira com a grade, a origem no meio. Se segurar [[Alt]] ao clicar, o plano de trabalho fica plano no ponto clicado, sobre a grade de encaixe. Novas formas e um esboço concluído — inclusive revolucionado — passam a aparecer ali em vez de no meio da mesa. Enquanto o plano de trabalho fica plano sobre a mesa assim, a mesa mostra apenas o contorno: duas grades no mesmo plano causariam cintilação.
 
 Em uma face, a origem do plano de trabalho normalmente se encaixa na grade. Clique perto de um canto da face e ela fica exatamente naquele canto. Perto de uma aresta, ela fica na aresta, e a grade se alinha com ela; é assim que você escolhe o ângulo da grade de propósito. Sem um canto ou uma aresta, a grade em uma face deitada corre paralela ao corpo, então em uma caixa girada ela acompanha o giro.
 

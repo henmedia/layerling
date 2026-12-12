@@ -131,7 +131,7 @@ Az új alakzatok a munkasíkhoz igazodnak. Kezdetben ez az alaplap a rácsával.
 2. Vidd az egeret egy test egyik lapja fölé. Kivilágosodik.
 3. Egy kattintás oda teszi a munkasíkot. Minden, amit most hozzáadsz, ezen a lapon ül.
 
-Ha ehelyett az üres tárgyasztalra kattintasz, a munkasík laposan oda kerül, ahová kattintottál, az illesztőrácsra. Az új alakzatok és egy befejezett vázlat, a forgatott is, ezután ott jelennek meg, nem a tárgyasztal közepén. Amíg a munkasík így laposan a tárgyasztalon fekszik, a tárgyasztal csak a körvonalát mutatja: két rács ugyanabban a síkban vibráló mintát adna.
+Ha ehelyett az üres tárgyasztalra kattintasz, a munkasík újra a megszokott lesz: a teljes tárgyasztal a rácsával, az origó középen. Ha kattintás közben lenyomva tartod a [[Alt]] billentyűt, a munkasík laposan oda kerül, ahová kattintottál, az illesztőrácsra. Az új alakzatok és egy befejezett vázlat, a forgatott is, ezután ott jelennek meg, nem a tárgyasztal közepén. Amíg a munkasík így laposan a tárgyasztalon fekszik, a tárgyasztal csak a körvonalát mutatja: két rács ugyanabban a síkban vibráló mintát adna.
 
 Egy lapon a munkasík origója egyébként a rácshoz illeszkedik. Ha a lap egyik sarka közelébe kattintasz, pontosan arra a sarokra kerül. Egy él közelében az élre fekszik, és a rács hozzá igazodik; így szándékosan választhatod meg a rács szögét. Sarok vagy él nélkül egy fekvő lapon a rács a testtel párhuzamosan fut, így egy elforgatott dobozon vele együtt el van forgatva.
 

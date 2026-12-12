@@ -8643,13 +8643,14 @@ export function WorkplaneViewport({
         if (surface) {
           onSetPlacementWorkplane(surface.workplane, "shape");
         } else {
-          // On the plate, the workplane lies where it was clicked (on the snap grid): a sketch
+          // On the plate, with Alt the workplane lies where it was clicked (on the snap grid): a sketch
           // finished on it, a revolved one too, lands there instead of in the middle (#178).
           // A click near the middle, or beside the plate, puts it back on the plate's own origin.
           const raw = toRawPlanePoint(event.clientX, event.clientY, new THREE.Plane(new THREE.Vector3(0, 1, 0), 0));
           const plate = workspaceRef.current;
           const onPlate = Boolean(raw && isPointOnAnyPlate(plate, raw.x, raw.z));
-          const point = onPlate ? toPlanePoint(event.clientX, event.clientY) : null;
+          // Only with Alt (Option): a plain click on the plate is the normal workplane, whole plate, as in Tinkercad (#2631).
+          const point = onPlate && event.altKey ? toPlanePoint(event.clientX, event.clientY) : null;
           onSetPlacementWorkplane(
             point ? { ...horizontalPlacementWorkplane(), origin: { x: point.x, y: 0, z: point.z } } : horizontalPlacementWorkplane(),
             "base",
@@ -9154,7 +9155,9 @@ export function WorkplaneViewport({
             event.clientY,
             new THREE.Plane(new THREE.Vector3(0, 1, 0), 0),
           );
-          if (basePoint) {
+          if (basePoint && !event.altKey) {
+            preview = horizontalPlacementWorkplane();
+          } else if (basePoint) {
             preview = snapPlacementWorkplaneOrigin(
               placementWorkplaneFromSurface(
                 { x: basePoint.x, y: 0, z: basePoint.z },

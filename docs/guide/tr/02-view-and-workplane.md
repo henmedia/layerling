@@ -131,7 +131,7 @@ Yeni şekiller çalışma düzlemiyle hizalanır. Başlangıçta bu, ızgaralı 
 2. Fareyi bir gövdenin yüzeyi üzerinde gezdirin. Yüzey aydınlanır.
 3. Bir tıklama çalışma düzlemini oraya yerleştirir. Artık eklediğiniz her şey o yüzeyin üzerinde durur.
 
-Bunun yerine boş taban tablasına tıklarsanız çalışma düzlemi tıkladığınız noktada, yakalama ızgarası üzerinde düz bir şekilde durur. Yeni şekiller ve bitirilmiş bir eskiz (döndürülmüş olanlar dahil) artık tablanın ortası yerine orada görünür. Çalışma düzlemi bu şekilde taban tablasının üzerinde düz dururken tabla yalnızca dış hattını gösterir: aynı düzlemdeki iki ızgara titreyen bir desen oluştururdu.
+Bunun yerine boş taban tablasına tıklarsanız çalışma düzlemi yeniden normal düzlem olur: ızgarasıyla tüm tabla, orijin ortada. Tıklarken [[Alt]] tuşunu basılı tutarsanız çalışma düzlemi tıkladığınız noktada, yakalama ızgarası üzerinde düz bir şekilde durur. Yeni şekiller ve bitirilmiş bir eskiz (döndürülmüş olanlar dahil) artık tablanın ortası yerine orada görünür. Çalışma düzlemi bu şekilde taban tablasının üzerinde düz dururken tabla yalnızca dış hattını gösterir: aynı düzlemdeki iki ızgara titreyen bir desen oluştururdu.
 
 Bir yüzeyin üzerinde çalışma düzleminin orijini normalde ızgaraya yakalanır. Yüzeyin bir köşesine yakın tıklarsanız tam olarak o köşeye oturur. Bir kenara yakın tıklarsanız kenarın üzerinde durur ve ızgara onunla hizalanır; ızgaranın açısını bilerek bu şekilde seçersiniz. Yakınında bir köşe veya kenar yoksa, yatay bir yüzeydeki ızgara gövdeye paralel uzanır; dolayısıyla döndürülmüş bir kutuda ızgara da onunla birlikte dönmüş olur.
 

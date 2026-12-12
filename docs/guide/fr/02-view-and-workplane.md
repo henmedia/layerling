@@ -129,7 +129,7 @@ Les nouvelles formes s'alignent sur le plan de travail. Au début, c'est la plaq
 2. Déplacez la souris sur une face d'un corps. Il s'allume.
 3. Un clic y place le plan de travail. Tout ce que vous ajoutez repose désormais sur ce visage.
 
-Cliquez plutôt sur la plaque vide et le plan de travail repose à plat à l'endroit sur lequel vous avez cliqué, sur la grille d'accrochage. De nouvelles formes et une esquisse terminée, également tournée, apparaissent alors là plutôt qu'au milieu de la planche. Alors que le plan de travail repose ainsi à plat sur la plaque, la plaque ne montre que son contour : deux grilles dans le même plan formeraient un motif scintillant.
+Cliquez plutôt sur la plaque vide et le plan de travail redevient le plan normal : toute la plaque avec sa grille, l'origine au milieu. Maintenez [[Alt]] enfoncé en cliquant et le plan de travail repose à plat à l'endroit sur lequel vous avez cliqué, sur la grille d'accrochage. De nouvelles formes et une esquisse terminée, également tournée, apparaissent alors là plutôt qu'au milieu de la planche. Alors que le plan de travail repose ainsi à plat sur la plaque, la plaque ne montre que son contour : deux grilles dans le même plan formeraient un motif scintillant.
 
 Sur une face, l'origine du plan de travail s'accroche autrement à la grille. Cliquez près d’un coin du visage et il se place exactement sur ce coin. Près d'un bord, il repose sur le bord et la grille s'aligne avec lui ; c’est ainsi que l’on choisit volontairement l’angle de la grille. Sans coin ni bord, la grille sur une face couchée est parallèle au corps, donc sur une boîte tournée, elle est tournée avec lui.
 

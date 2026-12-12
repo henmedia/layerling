@@ -131,7 +131,7 @@ Nové tvary se orientují podle pracovní roviny. Zpočátku jde o základní po
 2. Najeďte na plochu tělesa; zvýrazní se.
 3. Kliknutím na ni položíte pracovní rovinu. Nové tvary budou umístěny na této ploše.
 
-Kliknete-li místo toho na prázdnou podložku, rovina se vodorovně položí do zvoleného místa přichyceného k mřížce. Nové tvary i dokončený náčrt, včetně rotačního, se pak objeví tam místo středu podložky. Při takto vodorovně položené rovině se u původní podložky zobrazí jen obrys, protože dvě překryté mřížky by blikaly.
+Kliknete-li místo toho na prázdnou podložku, rovina je zase normální: celá podložka s mřížkou, počátek uprostřed. Podržíte-li při kliknutí [[Alt]], rovina se vodorovně položí do zvoleného místa přichyceného k mřížce. Nové tvary i dokončený náčrt, včetně rotačního, se pak objeví tam místo středu podložky. Při takto vodorovně položené rovině se u původní podložky zobrazí jen obrys, protože dvě překryté mřížky by blikaly.
 
 Na ploše se počátek roviny běžně přichytává k mřížce. Kliknutím poblíž rohu jej umístíte přesně do rohu. U hrany se přichytí na hranu a mřížka se s ní zarovná. Tak můžete záměrně zvolit její natočení. Mimo rohy a hrany je mřížka vodorovné plochy rovnoběžná s tělesem; natočení kvádru tedy přebírá.
 

@@ -131,7 +131,7 @@ Bentuk baharu sejajar dengan satah kerja. Pada mulanya ia adalah plat asas denga
 2. Gerakkan tetikus ke atas muka sesuatu jasad. Ia akan menyala.
 3. Satu klik meletakkan satah kerja di situ. Segala yang anda tambah sekarang duduk di atas muka itu.
 
-Klik pada plat yang kosong sebaliknya, dan satah kerja terletak rata di tempat yang anda klik, pada grid lekap. Bentuk baharu dan lakaran yang telah selesai, termasuk yang berkisar, kemudian muncul di situ dan bukannya di tengah-tengah plat. Semasa satah kerja terletak rata di atas plat seperti ini, plat hanya memaparkan garis luarnya: dua grid pada satah yang sama akan menghasilkan corak berkelip.
+Klik pada plat yang kosong sebaliknya, dan satah kerja kembali menjadi satah biasa: seluruh plat dengan gridnya, asalan di tengah. Tahan [[Alt]] semasa mengklik, dan satah kerja terletak rata di tempat yang anda klik, pada grid lekap. Bentuk baharu dan lakaran yang telah selesai, termasuk yang berkisar, kemudian muncul di situ dan bukannya di tengah-tengah plat. Semasa satah kerja terletak rata di atas plat seperti ini, plat hanya memaparkan garis luarnya: dua grid pada satah yang sama akan menghasilkan corak berkelip.
 
 Pada sesuatu muka, asalan satah kerja sebaliknya melekap pada grid. Klik berhampiran bucu muka dan ia terletak tepat pada bucu itu. Berhampiran tepi ia terletak pada tepi itu, dan grid sejajar dengannya; begitulah cara anda memilih sudut grid dengan sengaja. Tanpa bucu atau tepi, grid pada muka yang mendatar berjalan selari dengan jasad, jadi pada kotak yang dipusingkan ia ikut berpusing bersamanya.
 

@@ -131,7 +131,7 @@ Nieuwe vormen richten zich naar het werkvlak. In het begin is dat de grondplaat 
 2. Beweeg de muis over een vlak van een lichaam. Het licht op.
 3. Een klik legt het werkvlak daar neer. Alles wat je nu toevoegt, staat op dat vlak.
 
-Klik je in plaats daarvan op de lege plaat, dan ligt het werkvlak plat op de plek waar je klikte, op het uitlijnraster. Nieuwe vormen en een afgeronde schets, ook een omwentelingsschets, verschijnen dan daar in plaats van in het midden van de plaat. Zolang het werkvlak zo plat op de plaat ligt, toont de plaat alleen zijn omtrek: twee rasters in hetzelfde vlak zouden een flikkerend patroon geven.
+Klik je in plaats daarvan op de lege plaat, dan is het werkvlak weer het gewone: de hele plaat met zijn raster, de oorsprong in het midden. Houd je [[Alt]] ingedrukt terwijl je klikt, dan ligt het werkvlak plat op de plek waar je klikte, op het uitlijnraster. Nieuwe vormen en een afgeronde schets, ook een omwentelingsschets, verschijnen dan daar in plaats van in het midden van de plaat. Zolang het werkvlak zo plat op de plaat ligt, toont de plaat alleen zijn omtrek: twee rasters in hetzelfde vlak zouden een flikkerend patroon geven.
 
 Op een vlak klikt de oorsprong van het werkvlak verder vast aan het raster. Klik dicht bij een hoek van het vlak en hij zit precies op die hoek. Dicht bij een rand ligt hij op de rand en lijnt het raster ermee uit; zo kies je bewust de hoek van het raster. Zonder hoek of rand loopt het raster op een liggend vlak evenwijdig aan het lichaam, dus op een gedraaide kubus is het mee gedraaid.
 

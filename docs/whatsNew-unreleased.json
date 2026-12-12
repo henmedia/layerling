@@ -74,5 +74,19 @@
       "de": "Ein Schieberiegel mit mehr als 0,3 mm Spiel bekommt seine Nut nicht mehr durch die Schiene geschnitten: Die Nut sitzt tiefer, sodass 0,3 mm Schiene darüber bleiben. Ein Stapelfuß auf einem Schraub- oder Bajonettdeckel endet am Deckelrand.\n\nEin gespiegeltes Teil einer STEP-Baugruppe, etwa das linke eines Paars, kommt nicht mehr von innen nach außen gekehrt herein, und Teile mit # oder Apostroph im Namen behalten ihre Farben.\n\nAußerdem behoben:\n– Regalauflagen in einer Box mit Stapelfuß oder Gridfinity-Boden sitzen auf dem angehobenen Boden.\n– Ein Präge- und Stanzwerkzeug legt Stempel und Matrize nicht mehr an dieselbe Stelle.\n– Eine zum Bearbeiten geöffnete Gruppe bleibt ganz, wenn du zwischendurch in den Verlauf schaust.\n– Entf während des Ziehens eines Körpers hinterlässt keinen falschen Schritt mehr im Rückgängig.\n– Importierte Arbeitsbereich-Profile erscheinen sofort und werden nicht mit einem anderen gelöscht.",
       "ar": "لم يعد شق القفل المنزلق المضبوط على خلوص يزيد على 0.3 مم يقطع السكة من أعلاها: يقع الشق أدنى، فيبقى فوقه 0.3 مم من السكة. وقاعدة التكديس على غطاء لولبي أو بايونيت تنتهي عند إطار الغطاء.\n\nالجزء المعكوس من تجميعة STEP، كالأيسر من زوج، لم يعد يدخل مقلوبًا من الداخل إلى الخارج، والأجزاء التي تحوي أسماؤها # أو فاصلة عليا تحتفظ بألوانها.\n\nأُصلح أيضًا:\n– حواف الرفوف في علبة ذات قاعدة تكديس أو أرضية Gridfinity تقع على الأرضية المرفوعة.\n– مكبس الختم لم يعد يضع المكبس والقالب في المكان نفسه.\n– المجموعة المفتوحة للتحرير تبقى كاملة حين تنظر في السجل أثناء ذلك.\n– ضغط Delete أثناء سحب جسم لم يعد يترك خطوة خاطئة في التراجع.\n– ملفات تعريف مساحة العمل التي تستوردها تظهر فورًا ولا تُحذف مع ملف آخر."
     }
+  },
+  {
+    "topic": {
+      "en": "Workplane",
+      "de": "Arbeitsebene"
+    },
+    "title": {
+      "en": "A click on the plate gives the normal workplane",
+      "de": "Ein Klick auf die Platte gibt die normale Arbeitsebene"
+    },
+    "body": {
+      "en": "Press W and click the empty plate: the workplane is the normal one again, covering the whole plate with its grid and the origin in the middle. That is the quickest way back from a face, without looking for the reset button.\n\nTo put the workplane flat at a spot on the plate instead, hold Alt (Option on a Mac) while you click.",
+      "de": "Drücke W und klicke auf die leere Platte: Die Arbeitsebene ist wieder die normale, über die ganze Platte mit ihrem Raster und dem Ursprung in der Mitte. So kommst du von einer Fläche am schnellsten zurück, ohne den Zurücksetzen-Knopf zu suchen.\n\nWillst du die Arbeitsebene stattdessen an einer Stelle der Platte flach setzen, halte beim Klick Alt (am Mac Option) gedrückt."
+    }
   }
 ]

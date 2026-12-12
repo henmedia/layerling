@@ -1290,7 +1290,7 @@ export const MESSAGES_SL: Partial<Record<MessageKey, string>> = {
   "guide.view.projection": "Gumb s kocko ob kontrolnikih povečave preklopi med običajnim in ploskim, ortografskim pogledom. Oko nad mrežo pod njim skrije ploščo, da vidiš spodnjo stran od spodaj.",
   "guide.view.section": "Gumb za prerez (orodje za rezanje) v vrstici pogleda, pod gumbi delovne ravnine, pogled prereže vzdolž ravnine, da se vidijo stene in votline. To je le pogled: projekt in izvozi ostanejo celi. »Prerez kot SVG« shrani konture na ravnini v merilu 1:1, na primer za laser. »Meri« meri neposredno na prerezu: dva klika na modro konturo in klik kjer koli na nasprotni steni pokažeta debelino stene pravokotno nanjo. Plošča se premika za naslovno vrstico.",
   "guide.group.workplane": "Delovna ravnina",
-  "guide.workplane.place": "Tipka W ali ikona delovne ravnine postavi začasno delovno ravnino na kliknjeno ploskev. Nove oblike se poravnajo z njo.",
+  "guide.workplane.place": "Tipka W ali ikona delovne ravnine postavi začasno delovno ravnino na kliknjeno ploskev; na prosti plošči je to spet običajna delovna ravnina, s tipko Alt pa na mestu klika. Nove oblike se poravnajo z njo.",
   "guide.workplane.reset": "Klik v prazen prostor (ali Esc) vrne delovno ravnino na tla, enako stori puščica navzdol pod očesom. Shift+W jo postavi neposredno na izbor. Alt+W jo kadar koli vrne na tla, ne glede na izbor.",
   "guide.workplane.hide": "Oko ob gumbu delovne ravnine skrije delovno ravnino na ploskvi, ne da bi jo odstranilo: nove oblike še vedno pristanejo na njej.",
   "guide.workplane.grid": "V nastavitvah delovnega prostora (ikona zobnika) je mrežo mogoče povsem skriti.",

@@ -131,7 +131,7 @@ Uudet muodot kohdistuvat työtasoon. Aluksi se on ruudukkoinen perusalusta. Voit
 2. Vie hiiri jonkin kappaleen pinnan päälle. Se syttyy valoon.
 3. Napsautus asettaa työtason siihen. Kaikki, mitä nyt lisäät, asettuu kyseiselle pinnalle.
 
-Jos napsautat sen sijaan tyhjää alustaa, työtaso asettuu litteästi napsauttamaasi kohtaan kohdistusruudukossa. Uudet muodot ja viimeistelty luonnos – myös pyöräytetty – ilmestyvät silloin siihen eivätkä alustan keskelle. Kun työtaso makaa näin litteänä alustan päällä, alustasta näkyy vain sen ääriviiva: kaksi samassa tasossa olevaa ruudukkoa muodostaisi välkkyvän kuvion.
+Jos napsautat sen sijaan tyhjää alustaa, työtaso on taas normaali: koko alusta ruudukkoineen, origo keskellä. Pidä [[Alt]] painettuna napsauttaessasi, niin työtaso asettuu litteästi napsauttamaasi kohtaan kohdistusruudukossa. Uudet muodot ja viimeistelty luonnos – myös pyöräytetty – ilmestyvät silloin siihen eivätkä alustan keskelle. Kun työtaso makaa näin litteänä alustan päällä, alustasta näkyy vain sen ääriviiva: kaksi samassa tasossa olevaa ruudukkoa muodostaisi välkkyvän kuvion.
 
 Pinnalla työtason origo kohdistuu muuten ruudukkoon. Napsauta läheltä pinnan kulmaa, niin se asettuu täsmälleen kyseiseen kulmaan. Lähellä reunaa se asettuu reunalle, ja ruudukko suuntautuu reunan mukaan; näin voit valita ruudukon kulman tarkoituksella. Ilman kulmaa tai reunaa vaakasuoran pinnan ruudukko kulkee kappaleen suuntaisesti, joten käännetyssä laatikossa se on kääntynyt sen mukana.
 

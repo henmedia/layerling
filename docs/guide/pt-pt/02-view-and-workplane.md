@@ -141,7 +141,7 @@ As novas formas ficam alinhadas com o plano de trabalho. Inicialmente, este coin
 2. Move o ponteiro do rato sobre uma face de um sólido. A face fica realçada.
 3. Clica para colocar o plano de trabalho nessa face. Tudo o que acrescentares a partir desse momento fica assente nela.
 
-Se clicares numa zona vazia da base, o plano de trabalho fica horizontal no ponto em que clicaste, ajustado à grelha. As novas formas e os esboços concluídos, incluindo os de revolução, passam a aparecer nesse local em vez de no centro da base. Quando o plano de trabalho está assim sobre a base, esta mostra apenas o contorno: duas grelhas no mesmo plano produziriam um efeito de cintilação.
+Se clicares numa zona vazia da base, o plano de trabalho volta a ser o normal: toda a base com a grelha, a origem ao centro. Se mantiveres [[Alt]] premido ao clicar, o plano de trabalho fica horizontal no ponto em que clicaste, ajustado à grelha. As novas formas e os esboços concluídos, incluindo os de revolução, passam a aparecer nesse local em vez de no centro da base. Quando o plano de trabalho está assim sobre a base, esta mostra apenas o contorno: duas grelhas no mesmo plano produziriam um efeito de cintilação.
 
 Numa face, a origem do plano de trabalho ajusta-se normalmente à grelha. Se clicares perto de um vértice da face, a origem fica exatamente nesse vértice. Perto de uma aresta, fica sobre ela e a grelha alinha-se com essa aresta, permitindo escolher deliberadamente a orientação da grelha. Sem um vértice ou uma aresta como referência, a grelha numa face horizontal fica alinhada com o sólido; numa caixa rodada, por exemplo, acompanha a sua rotação.
 
