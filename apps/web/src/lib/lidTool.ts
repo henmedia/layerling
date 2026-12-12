@@ -11,7 +11,7 @@ import { DEFAULT_LID_LATCH_GRIP, DEFAULT_LID_LATCH_WIDTH, MAX_LID_LATCHES, MAX_L
 import { HINGE_PIN_GRIP, HINGE_PIN_GRIP_SHARE, HINGE_TEARDROP_WALL, filamentPinGrip } from "@/lib/hingeGeometry";
 import { splitShapeFromWorldPositions } from "@/lib/modelSplit";
 import { printerPlayStart } from "@/lib/printerPlay";
-import { DEFAULT_SHELL_STACK_HEIGHT, SHELL_STACK_FOOT_CHAMFER } from "@/lib/shellStackLimits";
+import { DEFAULT_SHELL_STACK_HEIGHT, SHELL_STACK_FOOT_CHAMFER, SHELL_STACK_MIN_HEIGHT } from "@/lib/shellStackLimits";
 import { makeShapeFromAsset, sceneShape } from "@/lib/shapeCatalog";
 import { roundSideCount } from "@/lib/roundSideCount";
 import { tubeProfilesOf } from "@/lib/tubeProfile";
@@ -4139,9 +4139,16 @@ function lidForStandingSolid(runtime: ManifoldToplevel, body: ManifoldSolid, giv
     // it. A box without such a foot goes in with its whole bottom: the tray is then that bottom and the gap all round,
     // where the lid is wide enough to keep a rim of STACK_TRAY_MIN_RIM round it (a cap's, a screw or bayonet lid's).
     // The bottom is the body's own, seen from above as deep as the tray, so the same box stacks on this one.
-    const stackTray = (own: CrossSection) => {
+    const stackTray = (own: CrossSection, depth: number) => {
+      // A screw lid's flush base makes the body's bottom as wide as the cap, which never leaves a rim round the tray.
+      if (screw?.flush) return opening;
       const lowest = box.min[2];
-      const heights = [0.05, DEFAULT_SHELL_STACK_HEIGHT / 3, (2 * DEFAULT_SHELL_STACK_HEIGHT) / 3, DEFAULT_SHELL_STACK_HEIGHT - 0.05].map((rise) => Math.min(lowest + rise, top - 0.05));
+      // A stackable foot, as low as the shortest one goes, lies inside the opening: its flare above must not widen the tray.
+      const foot = keep(created, up.slice(Math.min(lowest + SHELL_STACK_MIN_HEIGHT - 0.05, top - 0.05)));
+      if (keep(created, filled(runtime, foot, created).subtract(filled(runtime, opening, created))).area() < 0.01) return opening;
+      // The slices reach down the tray's whole depth, a box standing on the plate goes in that far.
+      const steps = Math.max(3, Math.ceil(depth));
+      const heights = [0.05, ...Array.from({ length: steps - 1 }, (_, index) => (depth * (index + 1)) / steps), depth - 0.05].map((rise) => Math.min(lowest + rise, top - 0.05));
       const bottom = heights.reduce<CrossSection | null>((sum, z) => {
         const here = filled(runtime, keep(created, up.slice(z)), created);
         return sum ? keep(created, sum.add(here)) : here;
@@ -4275,7 +4282,7 @@ function lidForStandingSolid(runtime: ManifoldToplevel, body: ManifoldSolid, giv
       parts.push(stackFoot(lip));
       parts.push(slope(lip, top, outline, top + flareHeight));
       parts.push(prism(outline, top + flareHeight, top + flareHeight + options.thickness));
-      parts.push(prism(keep(created, outline.subtract(stackTray(outline))), top + flareHeight + options.thickness - 0.01, lidTop));
+      parts.push(prism(keep(created, outline.subtract(stackTray(outline, lidTop - (top + flareHeight + options.thickness)))), top + flareHeight + options.thickness - 0.01, lidTop));
     } else {
       parts.push(prism(options.type === "plug" ? outline : outer, top, top + options.thickness));
       lean = leaningWalls();
@@ -4336,7 +4343,7 @@ function lidForStandingSolid(runtime: ManifoldToplevel, body: ManifoldSolid, giv
         made = keep(created, made.add(stackFoot(foot, footBottom)));
       }
       const own = filled(runtime, keep(created, made.slice(plateTop - 0.05)), created);
-      made = keep(created, made.add(prism(keep(created, own.subtract(stackTray(own))), plateTop - 0.01, lidTop)));
+      made = keep(created, made.add(prism(keep(created, own.subtract(stackTray(own, lidTop - plateTop))), plateTop - 0.01, lidTop)));
     }
     // A flip-top: the opening and the flap's room cut out of the cap's plate, the flap and its hinge put in.
     let flipTop: FlipTopPlan | null = null;
