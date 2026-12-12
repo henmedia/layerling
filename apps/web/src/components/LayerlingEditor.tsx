@@ -20007,10 +20007,21 @@ export function LayerlingEditor({
           const [x, y, z] = LAY_FLAT_SIDES[side as LayFlatSide];
           const normal = nearestFaceNormal(shape, new THREE.Vector3(x, y, z).applyQuaternion(quaternionForShape(shape)));
           if (!normal) throw new Error(`mate_faces found no ${side} face on ${displayShapeName(shape)}`);
-          // The outermost corner along the normal lies in the face's plane.
+          // The outermost corner along the normal lies in the face's plane: of the corners of triangles that face that
+          // way, so a corner of another face that reaches as far (a box beside a cylinder) is not taken (Discussion #2616).
           let point = new THREE.Vector3();
           let reach = Number.NEGATIVE_INFINITY;
-          meshForShape(shape).vertices.forEach(([vx, vy, vz]) => {
+          const mesh = meshForShape(shape);
+          const facing = new Set<number>();
+          const edgeA = new THREE.Vector3();
+          const edgeB = new THREE.Vector3();
+          const triangleNormal = new THREE.Vector3();
+          mesh.faces.forEach((face) => {
+            const [a, b, c] = face.map((index) => new THREE.Vector3(...(mesh.vertices[index] as [number, number, number])));
+            triangleNormal.crossVectors(edgeA.subVectors(b, a), edgeB.subVectors(c, a)).normalize();
+            if (triangleNormal.dot(normal) >= Math.cos(THREE.MathUtils.degToRad(1))) face.forEach((index) => facing.add(index));
+          });
+          (facing.size ? Array.from(facing, (index) => mesh.vertices[index]) : mesh.vertices).forEach(([vx, vy, vz]) => {
             const along = vx * normal.x + vy * normal.y + vz * normal.z;
             if (along > reach) {
               reach = along;
