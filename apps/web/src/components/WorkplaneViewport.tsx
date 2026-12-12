@@ -9082,6 +9082,50 @@ export function WorkplaneViewport({
   const threadInsertMoveRef = useRef(onThreadInsertDragPick);
   threadInsertMoveRef.current = onThreadInsertDragPick;
   const threadInsertLastMoveRef = useRef(0);
+  // The preview of the workplane tool under the pointer; also refreshed when Alt or Shift is pressed without a mouse move (#2631).
+  const workplaneHoverPointerRef = useRef<{ clientX: number; clientY: number } | null>(null);
+  const updateWorkplaneHover = useCallback((clientX: number, clientY: number, altKey: boolean, shiftKey: boolean) => {
+    const picking = faceSketchPickRef.current;
+    const surface = pickPlacementSurface(clientX, clientY, shiftKey && !picking);
+    let preview = surface?.workplane ?? null;
+    // "Sketch from face" takes a face only: beside every part nothing is placed, so nothing is previewed.
+    if (!preview && !picking) {
+      const basePoint = toRawPlanePoint(clientX, clientY, new THREE.Plane(new THREE.Vector3(0, 1, 0), 0));
+      if (basePoint && altKey && isPointOnAnyPlate(workspaceRef.current, basePoint.x, basePoint.z)) {
+        // Alt on the plate: the workplane lies at the spot, as the click will put it.
+        preview = snapPlacementWorkplaneOrigin(
+          placementWorkplaneFromSurface(
+            { x: basePoint.x, y: 0, z: basePoint.z },
+            { x: 0, y: 1, z: 0 },
+            { x: 1, y: 0, z: 0 },
+            false,
+          ),
+          snapStep(snapRef.current),
+        );
+      } else if (basePoint) {
+        preview = horizontalPlacementWorkplane();
+      }
+    }
+    syncWorkplaneHoverPreview(threeRef.current, preview, workspaceRef.current, resolvedThemeRef.current);
+  }, [pickPlacementSurface, toRawPlanePoint]);
+  useEffect(() => {
+    if (!workplaneMode) {
+      workplaneHoverPointerRef.current = null;
+      return;
+    }
+    const refresh = (event: KeyboardEvent) => {
+      if (event.key !== "Shift" && event.key !== "Alt") return;
+      const last = workplaneHoverPointerRef.current;
+      if (last) updateWorkplaneHover(last.clientX, last.clientY, event.altKey, event.shiftKey);
+    };
+    window.addEventListener("keydown", refresh);
+    window.addEventListener("keyup", refresh);
+    return () => {
+      window.removeEventListener("keydown", refresh);
+      window.removeEventListener("keyup", refresh);
+    };
+  }, [updateWorkplaneHover, workplaneMode]);
+
   const handlePointerMove = useCallback(
     (event: ReactPointerEvent<HTMLDivElement>) => {
       if (rightPressRef.current) {
@@ -9147,34 +9191,8 @@ export function WorkplaneViewport({
         return;
       }
       if (workplaneModeRef.current) {
-        const surface = pickPlacementSurface(event.clientX, event.clientY, event.shiftKey);
-        let preview = surface?.workplane ?? null;
-        if (!preview) {
-          const basePoint = toRawPlanePoint(
-            event.clientX,
-            event.clientY,
-            new THREE.Plane(new THREE.Vector3(0, 1, 0), 0),
-          );
-          if (basePoint && !event.altKey) {
-            preview = horizontalPlacementWorkplane();
-          } else if (basePoint) {
-            preview = snapPlacementWorkplaneOrigin(
-              placementWorkplaneFromSurface(
-                { x: basePoint.x, y: 0, z: basePoint.z },
-                { x: 0, y: 1, z: 0 },
-                { x: 1, y: 0, z: 0 },
-                event.shiftKey,
-              ),
-              snapStep(snapRef.current),
-            );
-          }
-        }
-        syncWorkplaneHoverPreview(
-          threeRef.current,
-          preview,
-          workspaceRef.current,
-          resolvedThemeRef.current,
-        );
+        workplaneHoverPointerRef.current = { clientX: event.clientX, clientY: event.clientY };
+        updateWorkplaneHover(event.clientX, event.clientY, event.altKey, event.shiftKey);
         return;
       }
       if (layFlatPickModeRef.current) {
@@ -9443,7 +9461,7 @@ export function WorkplaneViewport({
         threeRef.current.needsRender = true;
       }
     },
-    [pickPlacementSurface, resolveMatePoint, setMarqueeFromState, toPlacementWorkplanePoint, toRawPlanePoint, toWorkplaneDragPoint, moveCruiseGhost, updateModifierEdgeHover, updateProtractorHover, updateTapeHover, updateTransform, placePaintCursor, showPaintMagnet],
+    [pickPlacementSurface, updateWorkplaneHover, resolveMatePoint, setMarqueeFromState, toPlacementWorkplanePoint, toRawPlanePoint, toWorkplaneDragPoint, moveCruiseGhost, updateModifierEdgeHover, updateProtractorHover, updateTapeHover, updateTransform, placePaintCursor, showPaintMagnet],
   );
 
   useEffect(() => {
@@ -9595,6 +9613,7 @@ export function WorkplaneViewport({
   const handlePointerLeave = useCallback(() => {
     placePaintCursor(null);
     if (workplaneModeRef.current) {
+      workplaneHoverPointerRef.current = null;
       syncWorkplaneHoverPreview(threeRef.current, null, workspaceRef.current, resolvedThemeRef.current);
     }
     if (modifierActiveRef.current) clearModifierEdgeHover();
