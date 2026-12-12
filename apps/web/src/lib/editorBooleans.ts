@@ -4799,7 +4799,7 @@ export async function buildGroupedShapeFromSelection(selected: WorkplaneShape[],
   // A cut makes one mesh, which shows one colour unless told otherwise. A name tag (a bundle of plate, letters and logo)
   // with a magnet pocket or a thread insert in it came out in the colour of its letters (Discussion #2604): when the
   // solids cut show two colours or more, the result keeps showing them.
-  const group = roomy && roomy.multicolor === undefined && hasSolid && hasHole && showsSeveralColors(groupable) ? { ...roomy, multicolor: true } : roomy;
+  const group = roomy && roomy.multicolor === undefined && hasSolid && hasHole && showsSeveralColors(selected) ? { ...roomy, multicolor: true } : roomy;
   const consumed = !group && hasSolid && hasHole && cutFullyConsumesSolids(booleanSelection);
   // The cut was made, but the fallback left its face open: say so when the cause is gaps in the surface (#346).
   const openGapEdges = group && hasImportedMesh && hasSolid && hasHole && OPEN_CUT_ID.test(group.id)

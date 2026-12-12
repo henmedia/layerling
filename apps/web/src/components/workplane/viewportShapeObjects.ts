@@ -61,7 +61,7 @@ import { createPipeClampGeometry, pipeClampNeedsKernel } from "@/lib/pipeClamp";
 import { createCagedLadderGeometry } from "@/lib/cagedLadderGeometry";
 import { createEntryStairsGeometry } from "@/lib/entryStairsGeometry";
 import { pictureFrameSettingsKey } from "@/lib/pictureFrame/frameSettings";
-import { buildGroupDisplayMesh } from "@/lib/editorBooleans";
+import { buildGroupDisplayMesh, restoreGroupedChildren } from "@/lib/editorBooleans";
 import { boundsForShapesOfVertices } from "@/lib/editorMeshCore";
 import { customFontRevision, fontChangeCount } from "@/lib/textFonts";
 import { rulerTicks } from "@/lib/rulerDimensions";
@@ -4019,8 +4019,18 @@ export function buildPartColoredMeshGeometry(
   // The parts in the frame of the mesh: both are stored around the group's
   // centre, standing on its lowest point.
   const solids: PartColorSolid[] = [];
-  parts.forEach((part, partIndex) => {
+  const addPart = (part: WorkplaneShape, partIndex: number) => {
       if (part.hole || part.hidden) return;
+      // A part that is itself a cut group in several colours (a name tag with a magnet pocket, cut again) goes in by its
+      // own closed parts, as the export has it: the faces of its mesh by colour are open shells, which cannot tell what
+      // lies inside them (Discussion #2604, Antigravity round 2).
+      if (part.importedMesh && part.groupedShapes?.length && groupShowsPartColors(part) && !shapeHasShapeDeform(part) && !part.edgeTreatments?.length && !part.paint?.length) {
+        const inner = restoreGroupedChildren(part);
+        if (inner.length) {
+          inner.forEach((child) => addPart(child, partIndex));
+          return;
+        }
+      }
       const object = createShapeObject(part, false, undefined, false);
       object.updateMatrixWorld(true);
       object.traverse((node) => {
@@ -4086,7 +4096,8 @@ export function buildPartColoredMeshGeometry(
         if (flat !== source) flat.dispose();
       });
       disposeObject(object);
-    });
+    };
+  parts.forEach(addPart);
   if (solids.length === 0) return null;
 
   const base = getImportedMeshGeometry(mesh);

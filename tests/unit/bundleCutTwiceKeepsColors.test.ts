@@ -38,3 +38,31 @@ describe("a name tag cut twice keeps its colours in the view (Discussion #2604)"
     expect(colours(second.group!).size).toBe(2);
   });
 });
+
+describe("the walls of a second cut inside an enclosing colour (Discussion #2604, round 2)", () => {
+  it("a void inside the red plate, under the green rim, has red walls in the view", async () => {
+    const plate = box("plate", RED, 0, { width: 20, depth: 20, size: 20, height: 10 });
+    // A green frame round the plate: the box of the green faces holds the whole plate.
+    const frame = [
+      box("left", GREEN, -12, { width: 4, depth: 28, size: 28, height: 10 }), box("right", GREEN, 12, { width: 4, depth: 28, size: 28, height: 10 }),
+      box("front", GREEN, 0, { width: 28, depth: 4, size: 28, height: 10, z: 12 }), box("back", GREEN, 0, { width: 28, depth: 4, size: 28, height: 10, z: -12 }),
+    ];
+    const tag = { ...groupedShape([plate, ...frame])!, groupOperation: "bundle", layeredText: true } as WorkplaneShape;
+    const first = await buildGroupedShapeFromSelection([tag, box("h1", RED, -5, { hole: true, width: 4, depth: 4, size: 4, height: 6 })], 250_000);
+    const second = await buildGroupedShapeFromSelection([first.group!, box("h2", RED, 5, { hole: true, width: 4, depth: 4, size: 4, height: 4, elevation: 2 })], 250_000);
+    const geometry = buildPartColoredMeshGeometry(second.group!.importedMesh!, second.group!.groupedShapes!)!;
+    const colorAttribute = geometry.getAttribute("color");
+    const positions = geometry.getAttribute("position");
+    let red = 0;
+    let green = 0;
+    for (let index = 0; index < positions.count; index += 3) {
+      const x = positions.getX(index);
+      const y = positions.getY(index);
+      const inWall = x > 2.5 && x < 7.5 && y > 1.5 && y < 6.5;
+      if (!inWall) continue;
+      if (colorAttribute.getX(index) > 0.5) red += 1; else green += 1;
+    }
+    expect(red).toBeGreaterThan(0);
+    expect(green).toBe(0);
+  });
+});
