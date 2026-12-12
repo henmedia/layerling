@@ -4730,6 +4730,13 @@ function carriesImportedMesh(shape: WorkplaneShape): boolean {
  * come out in one colour, as the outer group only knew the inner group as one body. A group of one colour, a hole,
  * a bundle and a group that does not show its parts in their colours stay as they are.
  */
+/** Whether the solids among these show two colours or more, a group or bundle among them through its parts. */
+function showsSeveralColors(shapes: WorkplaneShape[]): boolean {
+  const colors = new Set<string>();
+  collectPartColors({ groupedShapes: shapes.filter((shape) => !shape.hole) } as WorkplaneShape, colors);
+  return colors.size >= 2;
+}
+
 function withMulticolorGroupsOpened(selection: WorkplaneShape[]): WorkplaneShape[] {
   return selection.flatMap((shape) => {
     if (shape.hole || shape.groupOperation === "bundle" || !shape.groupedShapes?.length || !groupShowsPartColors(shape)) return [shape];
@@ -4783,7 +4790,11 @@ export async function buildGroupedShapeFromSelection(selected: WorkplaneShape[],
     : hasImportedMesh
       ? bakedImportedMerge ?? groupedShape(groupable)
       : newPlainGroup(groupable);
-  const group = built ? withRoomForHiddenParts(built, selected) : null;
+  const roomy = built ? withRoomForHiddenParts(built, selected) : null;
+  // A cut makes one mesh, which shows one colour unless told otherwise. A name tag (a bundle of plate, letters and logo)
+  // with a magnet pocket or a thread insert in it came out in the colour of its letters (Discussion #2604): when the
+  // solids cut show two colours or more, the result keeps showing them.
+  const group = roomy && roomy.multicolor === undefined && hasSolid && hasHole && showsSeveralColors(groupable) ? { ...roomy, multicolor: true } : roomy;
   const consumed = !group && hasSolid && hasHole && cutFullyConsumesSolids(booleanSelection);
   // The cut was made, but the fallback left its face open: say so when the cause is gaps in the surface (#346).
   const openGapEdges = group && hasImportedMesh && hasSolid && hasHole && OPEN_CUT_ID.test(group.id)
