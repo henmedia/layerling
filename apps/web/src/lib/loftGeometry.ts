@@ -327,10 +327,13 @@ export function loftStoredMeasures(shape: LoftShapeFields): LoftMeasures {
   });
 }
 
-/** Both ends side by side: [minX, minZ, maxX, maxZ] with the bottom's middle at the origin. */
-export function loftMeasuresBounds(measures: LoftMeasures) {
+/**
+ * Both ends side by side: [minX, minZ, maxX, maxZ] with the bottom's middle at the origin. Given the
+ * frame's height, a tilt that gives way on a low frame (see `loftTurn`) is measured as it is built.
+ */
+export function loftMeasuresBounds(measures: LoftMeasures, height?: number) {
   // Turned or tilted sections reach out differently: measured on the sections themselves.
-  if (loftIsTurned(measures)) return turnedLoftBounds(measures);
+  if (loftIsTurned(measures)) return turnedLoftBounds(height === undefined ? measures : loftFittedTilt(measures, height));
   if (measures.middles.length) {
     const boxes = [
       [0, 0, measures.bottomWidth, measures.bottomDepth],
@@ -359,11 +362,26 @@ export function loftMeasuresBounds(measures: LoftMeasures) {
  */
 export function loftMeasures(shape: LoftShapeFields): LoftMeasures {
   const stored = loftStoredMeasures(shape);
-  const [minX, minZ, maxX, maxZ] = loftMeasuresBounds(stored);
   const width = shape.width ?? shape.size;
   const depth = shape.depth ?? shape.size;
-  const sx = Number.isFinite(width) && width > 0 ? width / (maxX - minX) : 1;
-  const sz = Number.isFinite(depth) && depth > 0 ? depth / (maxZ - minZ) : 1;
+  const first = frameStretch(stored, shape.height, width, depth, 1, 1);
+  // A tilt that gives way on a low frame gives way by the stretched ends' sizes: measured once more on them.
+  const [sx, sz] = loftIsTurned(stored) && (Math.abs(first[0] - 1) > 1e-9 || Math.abs(first[1] - 1) > 1e-9)
+    ? frameStretch(stored, shape.height, width, depth, first[0], first[1])
+    : first;
+  return stretchedMeasures(stored, sx, sz);
+}
+
+/** How far the stored ends, already stretched by (bx, bz), stretch along x and z for the body to fill a frame of width x depth. */
+function frameStretch(stored: LoftMeasures, height: number, width: number, depth: number, bx: number, bz: number): [number, number] {
+  const [minX, minZ, maxX, maxZ] = loftMeasuresBounds(stretchedMeasures(stored, bx, bz), height);
+  return [
+    Number.isFinite(width) && width > 0 ? (width / (maxX - minX)) * bx : 1,
+    Number.isFinite(depth) && depth > 0 ? (depth / (maxZ - minZ)) * bz : 1,
+  ];
+}
+
+function stretchedMeasures(stored: LoftMeasures, sx: number, sz: number): LoftMeasures {
   if (Math.abs(sx - 1) < 1e-9 && Math.abs(sz - 1) < 1e-9) return stored;
   return normalizeLoftMeasures({
     ...stored,
@@ -377,9 +395,9 @@ export function loftMeasures(shape: LoftShapeFields): LoftMeasures {
   });
 }
 
-/** The frame the measures need: the width and depth of both ends together. */
-export function loftFrameSize(measures: LoftMeasures) {
-  const [minX, minZ, maxX, maxZ] = loftMeasuresBounds(measures);
+/** The frame the measures need: the width and depth of both ends together (at this height, see `loftMeasuresBounds`). */
+export function loftFrameSize(measures: LoftMeasures, height?: number) {
+  const [minX, minZ, maxX, maxZ] = loftMeasuresBounds(measures, height);
   return { width: maxX - minX, depth: maxZ - minZ, centerX: (minX + maxX) / 2, centerZ: (minZ + maxZ) / 2 };
 }
 
@@ -393,8 +411,8 @@ export function loftMeasuresPatch(shape: LoftShapeFields, change: Partial<LoftMe
   // A top wall not set apart follows the wall (Forum 624069); one set apart keeps its value.
   const follows = change.wall !== undefined && change.topWall === undefined && Math.abs(before.topWall - before.wall) < 1e-9;
   const next = normalizeLoftMeasures({ ...before, ...change, ...(follows ? { topWall: change.wall } : {}) });
-  const oldFrame = loftFrameSize(before);
-  const newFrame = loftFrameSize(next);
+  const oldFrame = loftFrameSize(before, shape.height);
+  const newFrame = loftFrameSize(next, shape.height);
   return {
     patch: {
       width: newFrame.width,
@@ -454,7 +472,7 @@ export function loftFieldsFromMeasures(measures: LoftMeasures): Partial<Workplan
 /** The two ends in the shape's own frame, the frame's middle at the origin. */
 export function loftSections(shape: LoftShapeFields): { bottom: LoftSection; top: LoftSection; wall: number; topWall: number; measures: LoftMeasures } {
   const measures = loftMeasures(shape);
-  const frame = loftFrameSize(measures);
+  const frame = loftFrameSize(measures, shape.height);
   return { ...sectionsAt(measures, -frame.centerX, -frame.centerZ), wall: measures.wall, topWall: measures.topWall, measures };
 }
 
@@ -882,6 +900,25 @@ export function loftTurn(shape: LoftShapeFields) {
   const topMiddle = sectionMiddle(top);
   const height = Math.max(0.01, shape.height);
   if (!loftIsTurned(measures)) return { measures, bottomMiddle, topMiddle, lift: height, turned: false };
+  const { turned, liftFor } = fittedTilt(measures, height, bottom, top);
+  return { measures: turned, bottomMiddle, topMiddle, lift: Math.max(height * 0.05, liftFor(turned)), turned: true };
+}
+
+/** The measures with the tilt a frame of this height leaves of it (see `loftTurn`): as set where it fits. */
+export function loftFittedTilt(measures: LoftMeasures, height: number) {
+  if (!loftIsTurned(measures)) return measures;
+  const { bottom, top } = sectionsAt(measures, 0, 0);
+  return fittedTilt(measures, Math.max(0.01, height), bottom, top).turned;
+}
+
+/**
+ * How far the tilt gives way so the wall stays on the plate: its lowest point not under it and the
+ * top end's middle at least a twentieth of the height up. Where the sections stand does not matter,
+ * only their shapes do.
+ */
+function fittedTilt(measures: LoftMeasures, height: number, bottom: LoftSection, top: LoftSection) {
+  const bottomMiddle = sectionMiddle(bottom);
+  const topMiddle = sectionMiddle(top);
   const rings = sampledRings(pairSections(bottom, top));
   const liftFor = (tilted: LoftMeasures) => height - Math.max(0, ...rings.top.map((point) => placeTurned(point, topMiddle, 1, tilted, 0).y));
   // The lowest point of the wall: not only the top end, a section a little way up tilts too
@@ -915,18 +952,34 @@ export function loftTurn(shape: LoftShapeFields) {
     }
     turned = { ...measures, tiltX: measures.tiltX * low, tiltZ: measures.tiltZ * low };
   }
-  return { measures: turned, bottomMiddle, topMiddle, lift: Math.max(height * 0.05, liftFor(turned)), turned: true };
+  return { turned, liftFor };
 }
 
 /**
  * The steepest tilt about one axis that still keeps the top end above the plate: its rise and
- * drop together stay within nine tenths of the height. At most MAX_LOFT_TILT.
+ * drop together stay within nine tenths of the height, and the tilt is built as set, not given
+ * way (see `loftTurn`: a wide bottom under a small top dips under the plate sooner). At most MAX_LOFT_TILT.
  */
 export function loftTiltLimit(shape: LoftShapeFields, axis: "x" | "z") {
   const measures = loftMeasures(shape);
   const reach = axis === "x" ? measures.topDepth : measures.topWidth;
   const ratio = Math.min(1, (Math.max(0.01, shape.height) * 0.9) / Math.max(0.01, reach));
-  return Math.min(MAX_LOFT_TILT, Math.floor(THREE.MathUtils.radToDeg(Math.asin(ratio))));
+  const limit = Math.min(MAX_LOFT_TILT, Math.floor(THREE.MathUtils.radToDeg(Math.asin(ratio))));
+  const key = axis === "x" ? "tiltX" : "tiltZ";
+  const built = (tilt: number) => {
+    const asked = { ...measures, [key]: tilt };
+    return Math.abs(loftFittedTilt(asked, shape.height)[key] - tilt) < 1e-6;
+  };
+  if (built(limit)) return limit;
+  // The other axis's tilt as set: the steepest whole degree this one is still built at.
+  let low = 0;
+  let high = limit;
+  while (high - low > 1) {
+    const middle = Math.floor((low + high) / 2);
+    if (built(middle)) low = middle;
+    else high = middle;
+  }
+  return low;
 }
 
 function piecesToLoop(pieces: Piece[]): CadModifierProfileLoop {
