@@ -70,6 +70,7 @@ export function exactSolidFromMesh(cad: OcctKernel, positions: ArrayLike<number>
   const mark = cad.checkpoint();
   let brep: string | null = null;
   let report: ExactMeshReport | null = null;
+  let failed = false;
   try {
     const result = rebuild(cad, positions, indices, options);
     if (result) {
@@ -77,8 +78,17 @@ export function exactSolidFromMesh(cad: OcctKernel, positions: ArrayLike<number>
       brep = cad.toBREP(cad.copy(result.solid));
       report = result.report;
     }
+  } catch (error) {
+    failed = true;
+    throw error;
   } finally {
-    cad.releaseSince(mark);
+    // A kernel that faulted can fail to let go as well: the first error is the one that says what happened
+    // (Antigravity round 39), so the release's own does not take its place.
+    try {
+      cad.releaseSince(mark);
+    } catch (releaseError) {
+      if (!failed) throw releaseError;
+    }
   }
   return brep && report ? { solid: cad.fromBREP(brep), report } : null;
 }

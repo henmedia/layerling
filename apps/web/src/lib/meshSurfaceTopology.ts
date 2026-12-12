@@ -356,7 +356,20 @@ export function buildTopology(seg: MeshSegmentation, forced: ForcedCuts = new Ma
       (trianglesAt.get(v) ?? trianglesAt.set(v, []).get(v)!).push(t);
     }
   });
-  const isCorner = (v: number) => (piecesAt.get(v)?.size ?? 0) >= 3;
+  /**
+   * The apex of a cone that comes to a point (a drill tip), where only the two halves of its side meet: a corner all
+   * the same, or the two cuts from the rim up to it ran into one chain from rim to rim, made a line straight across
+   * the base (Antigravity round 39). Its place is the apex itself.
+   */
+  const apexAt = new Map<number, V3>();
+  for (const [v, around] of piecesAt) {
+    if (around.size !== 2) continue;
+    const [a, b] = [...around].map((p) => pieces[p]);
+    const s = a.surface;
+    if (a.facet || b.facet || a.region !== b.region || s.kind !== "cone") continue;
+    if (norm(sub(P[v], s.apex)) <= seg.tolerance * 20 + 1e-6) apexAt.set(v, s.apex);
+  }
+  const isCorner = (v: number) => (piecesAt.get(v)?.size ?? 0) >= 3 || apexAt.has(v);
 
   // 4. Chains, each found once from either side.
   const chains: Chain[] = [];
@@ -426,6 +439,11 @@ export function buildTopology(seg: MeshSegmentation, forced: ForcedCuts = new Ma
     if (chain.closed) continue;
     for (const v of [chain.vertices[0], chain.vertices[chain.vertices.length - 1]]) {
       if (corners.has(v)) continue;
+      const apex = apexAt.get(v);
+      if (apex) {
+        corners.set(v, apex);
+        continue;
+      }
       const constraints = constraintsAt(v);
       // A corner on a cut plane lies where the mesh's jagged edge crossed it: it may move as far as a triangle is wide.
       const onCut = constraints.some((c) => c.kind === "plane" && !pieceSurfaces.has(c));
