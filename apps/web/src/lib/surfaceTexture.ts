@@ -6340,12 +6340,16 @@ function solidInsideTest(triangles: number[]) {
     }
     return wound;
   };
+  // On a face, a step across it finds the inside; on an edge or a corner, only a step off every face at once does, so
+  // the eight steps to the corners of a little cube round the point are tried as well.
   const hair = 1e-4;
-  const inside = (x: number, y: number, z: number) => winding(x, y, z) !== 0;
-  return (x: number, y: number, z: number) => inside(x, y, z)
-    || inside(x, y, z + hair) || inside(x, y, z - hair)
-    || inside(x + hair, y, z) || inside(x - hair, y, z)
-    || inside(x, y + hair, z) || inside(x, y - hair, z);
+  const steps: number[][] = [[0, 0, hair], [0, 0, -hair], [hair, 0, 0], [-hair, 0, 0], [0, hair, 0], [0, -hair, 0]];
+  for (const sx of [-hair, hair]) for (const sy of [-hair, hair]) for (const sz of [-hair, hair]) steps.push([sx, sy, sz]);
+  return (x: number, y: number, z: number) => {
+    if (winding(x, y, z) !== 0) return true;
+    for (const [dx, dy, dz] of steps) if (winding(x + dx, y + dy, z + dz) !== 0) return true;
+    return false;
+  };
 }
 
 /**

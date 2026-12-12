@@ -404,6 +404,13 @@ describe("texturing a body", () => {
     expect(Math.min(...wall.filter((p) => p.y > 3 && p.y < 9).map((p) => p.r))).toBeLessThan(9.6);
   });
 
+  it("counts the faces, edges and corners of a mask of any shape as inside it", () => {
+    // A mask the very shape of the body, also on its rims: nothing of the body is left for the texture.
+    const settings = { pattern: "knurl", spacing: 3, depth: 0.5, keepEdges: false, bottomFree: 0, topFree: 0 };
+    const all = applySurfaceTexture(box(20, 20, 20), { ...settings, masks: [{ mode: "exclude", planes: [], triangles: box(20, 20, 20) }] }, SMALL);
+    expect(all.stats.nothing).toBe(true);
+  });
+
   it("keeps a mask of any shape only when its triangles are whole and finite", () => {
     const masks = normalizeSurfaceTexture({
       masks: [

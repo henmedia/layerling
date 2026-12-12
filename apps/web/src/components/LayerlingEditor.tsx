@@ -17615,7 +17615,9 @@ export function LayerlingEditor({
     }
     const source = under ?? current;
     setNotice(t("status.surfaceTexturing"));
-    // The masks in the design that reach into the body go with the settings, and are kept with the texture.
+    // The masks in the design that reach into the body go with the settings, and are kept with the texture. The kernel
+    // is loaded first, so a group as a mask is its parts joined into one body, its holes cut out.
+    await getManifoldRuntime().catch(() => null);
     const masks = surfaceTextureMasksFor(source, shapesRef.current);
     let outcome: Awaited<ReturnType<typeof textureSurfaceOffThread>>;
     let used: SurfaceTextureSettings;
@@ -22346,7 +22348,9 @@ export function LayerlingEditor({
           if (Array.isArray(given.faces) && given.faces.length) throw new Error(`${where}region takes the place of faces: give one or the other`);
         };
         regionError(params, "");
-        // Masks: the bodies named in `masks`, or else the bodies marked as masks that reach into this one.
+        // Masks: the bodies named in `masks`, or else the bodies marked as masks that reach into this one. The kernel is
+        // loaded first, so a group as a mask is its parts joined into one body, its holes cut out.
+        await getManifoldRuntime().catch(() => null);
         let masks: SurfaceTextureMask[];
         if (params.masks !== undefined) {
           if (!Array.isArray(params.masks)) throw new Error("masks must be a list of { id, mode }");
