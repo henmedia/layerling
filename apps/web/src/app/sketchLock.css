@@ -16,7 +16,7 @@ html[data-theme="dark"] .sketch-plate {
 }
 
 /* A locked point is filled grey; hovered or selected, it shows that as any point does. */
-.sketch-points circle.locked:not(.selected):not(.active):not(:hover) {
+.sketch-points [data-sketch-entity="point"].locked:not(.selected):not(.active):not(:hover) {
   fill: var(--locked-handle-ink);
 }
 

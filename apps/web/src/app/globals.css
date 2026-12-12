@@ -7805,7 +7805,7 @@ html[data-theme="dark"] .sketch-shape-options .unit {
   fill: #f08036;
 }
 
-.sketch-points circle {
+.sketch-points [data-sketch-entity="point"] {
   fill: #ffffff;
   stroke: #5c3914;
   stroke-width: 1.4;
@@ -7813,13 +7813,13 @@ html[data-theme="dark"] .sketch-shape-options .unit {
   cursor: pointer;
 }
 
-.sketch-points circle:hover,
-.sketch-points circle.active {
+.sketch-points [data-sketch-entity="point"]:hover,
+.sketch-points [data-sketch-entity="point"].active {
   fill: #ea943a;
   stroke: #985108;
 }
 
-.sketch-points circle.selected {
+.sketch-points [data-sketch-entity="point"].selected {
   fill: #ffb24b;
   stroke: #9d4d00;
   stroke-width: 2;

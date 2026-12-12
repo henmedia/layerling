@@ -35,23 +35,42 @@ export const SketchSegmentPath = memo(function SketchSegmentPath({ segment, d, c
   );
 });
 
+/**
+ * How a point is drawn, so its kind shows at a glance as in Inkscape (Discussion #2625): a circle for a smooth
+ * point (its handles stay in line), a square for a point whose handles move on their own (split, or a corner that
+ * has handles, as a pie slice does), a diamond for a corner without handles.
+ */
+export function sketchPointShape(point: Pick<SketchPoint, "x" | "z" | "handleIn" | "handleOut" | "mode">): "circle" | "square" | "diamond" {
+  if (point.mode === "smooth") return "circle";
+  if (point.mode === "split") return "square";
+  const real = (handle?: { x: number; z: number }) => Boolean(handle && (Math.abs(handle.x - point.x) >= 1e-9 || Math.abs(handle.z - point.z) >= 1e-9));
+  return real(point.handleIn) || real(point.handleOut) ? "square" : "diamond";
+}
+
 export const SketchPointCircle = memo(function SketchPointCircle({ point, radius, className, events }: {
   point: SketchPoint;
   radius: number;
   className: string;
   events: RefObject<SketchEntityEvents>;
 }) {
-  return (
-    <circle
-      data-sketch-entity="point"
-      className={className}
-      cx={point.x}
-      cy={point.z}
-      r={radius}
-      onPointerEnter={() => events.current.pointPointerEnter(point)}
-      onPointerLeave={() => events.current.pointPointerLeave(point)}
-      onDoubleClick={(event) => events.current.pointDoubleClick(event, point)}
-      onPointerDown={(event) => events.current.pointPointerDown(event, point)}
-    />
-  );
+  const shape = sketchPointShape(point);
+  const common = {
+    "data-sketch-entity": "point",
+    "data-point-id": point.id,
+    "data-point-shape": shape,
+    className,
+    onPointerEnter: () => events.current.pointPointerEnter(point),
+    onPointerLeave: () => events.current.pointPointerLeave(point),
+    onDoubleClick: (event: ReactMouseEvent<SVGElement>) => events.current.pointDoubleClick(event as ReactMouseEvent<SVGCircleElement>, point),
+    onPointerDown: (event: ReactPointerEvent<SVGElement>) => events.current.pointPointerDown(event as ReactPointerEvent<SVGCircleElement>, point),
+  };
+  if (shape === "square") {
+    const half = radius * 0.88;
+    return <rect {...common} x={point.x - half} y={point.z - half} width={half * 2} height={half * 2} />;
+  }
+  if (shape === "diamond") {
+    const reach = radius * 1.3;
+    return <polygon {...common} points={`${point.x},${point.z - reach} ${point.x + reach},${point.z} ${point.x},${point.z + reach} ${point.x - reach},${point.z}`} />;
+  }
+  return <circle {...common} cx={point.x} cy={point.z} r={radius} />;
 });

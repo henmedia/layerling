@@ -109,8 +109,8 @@ describe("#14 the sketch plate keeps the drag of the first pointer", () => {
   function dragPointB() {
     const { host, onMovePoint } = mount();
     const svg = host.querySelector("svg.sketch-plate")!;
-    const point = host.querySelector('.sketch-points circle[data-sketch-entity="point"][data-point-id="b"]')
-      ?? host.querySelectorAll('.sketch-points circle[data-sketch-entity="point"]')[1];
+    const point = host.querySelector('.sketch-points [data-sketch-entity="point"][data-point-id="b"]')
+      ?? host.querySelectorAll('.sketch-points [data-sketch-entity="point"]')[1];
     fire(point, "pointerdown", { pointerId: 1, clientX: 10, clientY: 0 });
     fire(svg, "pointermove", { pointerId: 1, clientX: 10, clientY: 20 });
     return { svg, onMovePoint };

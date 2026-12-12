@@ -68,7 +68,7 @@ describe("lines and points of the sketch drawn as their own parts (Antigravity, 
   it("a press on a line or a point reaches the sketch with the tool it has now", () => {
     const { host, calls, rerender } = mount("select", null);
     const segment = host.querySelector('[data-segment-id="s2"]')!;
-    const points = host.querySelectorAll('.sketch-points circle[data-sketch-entity="point"]');
+    const points = host.querySelectorAll('.sketch-points [data-sketch-entity="point"]');
     expect(points).toHaveLength(3);
     press(segment, { shiftKey: true });
     expect(calls.onToggleSelect).toHaveBeenCalledWith({ kind: "segment", id: "s2" });
@@ -79,13 +79,13 @@ describe("lines and points of the sketch drawn as their own parts (Antigravity, 
     expect(host.querySelector('[data-segment-id="s2"]')).toBe(segment);
     press(segment);
     expect(calls.onDeleteSegment).toHaveBeenCalledWith("s2");
-    press(host.querySelectorAll('.sketch-points circle[data-sketch-entity="point"]')[2]);
+    press(host.querySelectorAll('.sketch-points [data-sketch-entity="point"]')[2]);
     expect(calls.onDeletePoint).toHaveBeenCalledWith("c");
   });
 
   it("marks what is selected, among many", () => {
     const { host, rerender } = mount("select", { kind: "multiple", pointIds: ["a", "c"], segmentIds: ["s2"], imageIds: [] } as unknown as SketchSelection);
-    const selectedPoints = () => [...host.querySelectorAll(".sketch-points circle.selected")].length;
+    const selectedPoints = () => [...host.querySelectorAll('.sketch-points [data-sketch-entity="point"].selected')].length;
     expect(selectedPoints()).toBe(2);
     expect(host.querySelector('[data-segment-id="s2"]')!.getAttribute("class")).toContain("selected");
     expect(host.querySelector('[data-segment-id="s1"]')!.getAttribute("class") ?? "").not.toContain("selected");

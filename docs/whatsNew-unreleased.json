@@ -134,6 +134,25 @@
   },
   {
     "topic": {
+      "en": "Editing",
+      "de": "Bearbeiten"
+    },
+    "title": {
+      "en": "Sketch points show their kind in their shape",
+      "da": "Skitsepunkter viser deres art i deres form",
+      "de": "Skizzenpunkte zeigen ihre Art an ihrer Form"
+    },
+    "body": {
+      "en": "In the sketch, points no longer all look alike. A circle is a smooth point, a square is a point whose handles move on their own, and a diamond is a corner without handles, so you can tell them apart at a glance, as in Inkscape.\n\nThe shape follows the point when you switch it with the buttons or the keys 1 to 3.",
+      "da": "I skitsen ser punkter ikke længere ens ud. En cirkel er et glat punkt, en firkant er et punkt, hvis håndtag bevæger sig hver for sig, og en rude er et hjørne uden håndtag, så du kan kende dem fra hinanden med det samme, som i Inkscape.\n\nFormen følger punktet, når du skifter det med knapperne eller tasterne 1 til 3.",
+      "de": "In der Skizze sehen die Punkte nicht mehr alle gleich aus. Ein Kreis ist ein glatter Punkt, ein Quadrat ein Punkt, dessen Griffe sich einzeln bewegen, und eine Raute eine Ecke ohne Griffe. So erkennst du sie auf einen Blick, wie in Inkscape.\n\nDie Form folgt dem Punkt, wenn du ihn mit den Schaltflächen oder den Tasten 1 bis 3 umschaltest."
+    },
+    "guide": {
+      "section": "sketchCurve"
+    }
+  },
+  {
+    "topic": {
       "en": "Gridfinity",
       "de": "Gridfinity",
       "ar": "Gridfinity"
