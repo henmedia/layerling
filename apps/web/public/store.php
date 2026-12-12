@@ -432,7 +432,9 @@ function folder_name_ok(string $segment): bool
  */
 function resolve_folder(string $root, string $requested, bool $mustExist = true): string
 {
-    $requested = str_replace(chr(92), '/', js_trim($requested));
+    // Only plain spaces go here: a wide space at either end may belong to a folder made before those counted as
+    // spaces, and each segment is trimmed below.
+    $requested = str_replace(chr(92), '/', trim($requested));
     $requested = trim($requested, '/');
     if ($requested === '') {
         return $root;
@@ -453,7 +455,7 @@ function resolve_folder(string $root, string $requested, bool $mustExist = true)
         return $candidate;
     }
     $resolved = realpath($candidate);
-    if ($resolved === false && $asWritten !== $segments) {
+    if ($resolved === false && $asWritten !== $segments && count(array_filter($asWritten, 'folder_name_ok')) === count($asWritten)) {
         // Such a folder is listed, so it must still open; it is held to the same checks below.
         $resolved = realpath($root . DIRECTORY_SEPARATOR . implode(DIRECTORY_SEPARATOR, $asWritten));
     }
@@ -1362,9 +1364,12 @@ function handle_save(string $root, string $folder): void
 
     // A project saved before the rename is an .skf, and saving writes .lyl: saving it back replaces the .skf by an
     // .lyl of the same name, checked against the .skf's revision (as route.ts; Antigravity round 32).
-    $legacyFileName = $expectedRevision !== null && preg_match('/\.skf$/i', trim($requestedFileName)) === 1
-        ? existing_project_file_name($requestedFileName)
-        : '';
+    // The same for a design whose name holds a wide space from before those counted as spaces: it is opened under
+    // that name and saved back under the name written today, checked against the revision of the one opened.
+    $nameOnDisk = existing_project_file_name($requestedFileName);
+    $savedBefore = preg_match('/\.skf$/i', trim($requestedFileName)) === 1
+        || ($nameOnDisk === $requestedFileName && $nameOnDisk !== $fileName);
+    $legacyFileName = $expectedRevision !== null && $savedBefore ? $nameOnDisk : '';
     $legacyPath = $legacyFileName === '' ? '' : $folder . DIRECTORY_SEPARATOR . $legacyFileName;
     if ($legacyPath !== '') {
         acquire_lock($legacyPath);
