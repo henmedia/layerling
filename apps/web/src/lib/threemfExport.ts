@@ -2,6 +2,7 @@ import { strToU8, zip, zipSync } from "fflate";
 import type { MeshPoint } from "@/lib/meshCoordinates";
 import { weldExportBody, type ExportSoup } from "@/lib/objExport";
 import { TextChunks } from "@/lib/textChunks";
+import { filamentSlots, unusedFilamentColor, type FilamentNumbers } from "@/lib/filamentNumbers";
 
 // ---------------------------------------------------------------------------
 // 3MF export - the counterpart of threemfImport.ts.
@@ -132,7 +133,17 @@ const THREE_MF_ZIP_OPTIONS = { level: 6 } as const;
  * `colorOrder`: the order the colours go into the file, and so the slicer's filaments (exportColorOrder): the order the
  * export window shows. Colours it does not name come after them, as they turn up.
  */
-export type ThreeMfMetadata = { title?: string; colorOrder?: readonly string[]; /** PNG bytes of the design's picture. */ thumbnail?: Uint8Array };
+export type ThreeMfMetadata = {
+  title?: string;
+  colorOrder?: readonly string[];
+  /**
+   * The filament number a colour goes in as (#2636, filamentNumbers.ts): the colours without one fill the numbers
+   * left free, and a number below the highest one that no colour takes is written as an unused filament.
+   */
+  filaments?: FilamentNumbers;
+  /** PNG bytes of the design's picture. */
+  thumbnail?: Uint8Array;
+};
 
 function threeMfPackageFiles(meshes: readonly ThreeMfExportBody[], metadata: ThreeMfMetadata) {
   const bodies = meshes
@@ -151,14 +162,20 @@ function threeMfPackageFiles(meshes: readonly ThreeMfExportBody[], metadata: Thr
     return used.includes(base) ? [base, ...used] : used;
   }))];
   const ordered = [...new Set((metadata.colorOrder ?? []).map((color) => displayColor(color)))].filter((color) => found.includes(color));
-  const colors = [...ordered, ...found.filter((color) => !ordered.includes(color))];
+  const inOrder = [...ordered, ...found.filter((color) => !ordered.includes(color))];
+  // The filaments in their numbers (#2636): a free number below the highest gets a colour none of the others is.
+  // Colours are looked up in the slots, so a body's own colour never meets the unused one.
+  const slots: readonly (string | null)[] = metadata.filaments ? filamentSlots(inOrder, metadata.filaments) : inOrder;
+  const unused = slots.includes(null) ? unusedFilamentColor(inOrder) : "";
+  const colors = slots.map((color) => color ?? unused);
+  const unusedName = (index: number) => (slots[index] === null ? `Unused ${index + 1}` : `Color ${index + 1}`);
   const items: string[] = [];
   // After the material group (1) and the objects (2...): the colour groups, one per colour, in the colours' order.
   const colorGroupId = (colorIndex: number) => bodies.length + 2 + colorIndex;
   const paints = colors.length > 1 ? colors.map((_, index) => paintColor(index + 1)) : [];
 
   const materials = colors
-    .map((color, index) => `<base name="${escapeXml(`Color ${index + 1}`)}" displaycolor="${color}"/>`)
+    .map((color, index) => `<base name="${escapeXml(unusedName(index))}" displaycolor="${color}"/>`)
     .join("");
   const colorGroups = colors.map((color, index) => `  <m:colorgroup id="${colorGroupId(index)}"><m:color color="${color}"/></m:colorgroup>\n`).join("");
   const title = metadata.title?.trim() ? `  <metadata name="Title">${escapeXml(metadata.title.trim())}</metadata>\n` : "";
@@ -174,14 +191,14 @@ ${colorGroups}`);
   bodies.forEach(({ mesh, faceColors, welded }, index) => {
     const id = index + 2; // 1 is the material group
     // A body whose own colour is on none of its faces points at the colour of its first face.
-    const ownIndex = colors.indexOf(displayColor(mesh.color));
-    const colorIndex = ownIndex >= 0 ? ownIndex : colors.indexOf(displayColor(faceColors?.[welded.kept[0]]));
+    const ownIndex = slots.indexOf(displayColor(mesh.color));
+    const colorIndex = ownIndex >= 0 ? ownIndex : slots.indexOf(displayColor(faceColors?.[welded.kept[0]]));
     const name = escapeXml(mesh.name || `Body ${index + 1}`);
     // A body without colours of its faces is all in its own: no list of a colour per triangle is made for it, which
     // was a list of half a million entries for a large imported mesh.
     const triangleColors = faceColors?.length ? Array.from(welded.kept.subarray(0, welded.faceCount), (sourceFace) => {
       const faceColor = faceColors[sourceFace];
-      return faceColor ? colors.indexOf(displayColor(faceColor)) : colorIndex;
+      return faceColor ? slots.indexOf(displayColor(faceColor)) : colorIndex;
     }) : null;
     // Only a body of several colours is painted (#2332). One that is not prints in its object's filament: the colour its
     // faces show, even where its own colour is another one that some other body brought into the file.

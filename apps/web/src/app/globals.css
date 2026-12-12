@@ -20940,6 +20940,21 @@ html[data-theme="dark"] .plate-bar-per-row {
   text-align: right;
 }
 
+/* The filament number of a colour, chosen to match the printer (#2636). */
+.export-color-number-select {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.export-color-unused {
+  opacity: 0.6;
+  font-style: italic;
+}
+
+.export-color-renumber {
+  margin-top: 8px;
+}
+
 .export-color-swatch {
   width: 16px;
   height: 16px;

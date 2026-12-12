@@ -6,6 +6,10 @@ code still carries it - so a lower number further down is older, not newer.
 
 ## Unreleased
 
+### Export
+
+- **Your printer's filament numbers in the 3MF (#2636, jwv2d7r4kn-star):** A 3MF numbers its filaments by the order of its colours, so a file of black and pink made pink filament 2. Imported into a Bambu Studio project that is open already, Bambu Studio keeps the project's filaments and paints painted faces with the file's numbers, and the pink letters came in on the project's filament 2, white there. Under **Colours and filaments** in the export window each colour now has a number to pick, the filament it is on in the printer; the colour that had the number takes the other's old one. The design keeps the numbers, a number below the highest that no colour takes is written as an unused filament so the numbers after it stay, and **Number in order** puts the colours back. MCP: `export_mesh` takes `filaments` (`{"#EC008C": 3}`) for one file and answers with `filaments` and `null` in `colors` for an unused number. FAQ in all 27 languages.
+
 ### Shapes and tools
 
 - **Name tag with a magnet pocket or thread insert keeps its colours (Discussion #2604, HWKPARISTX):** Cutting a pocket or an insert into a name tag, or any bundle of two colours or more, made the whole body come out in the colour of its first part, the letters. The result now shows its parts' colours as the tag did before.

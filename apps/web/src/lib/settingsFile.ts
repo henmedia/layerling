@@ -176,7 +176,7 @@ export function buildSettingsFile(
     version: SETTINGS_FILE_VERSION,
     savedAt: now.toISOString(),
     // A design's plates are its own, as in "Make default".
-    workspace: { ...normalizeWorkspaceSettings(workspace), plates: undefined },
+    workspace: { ...normalizeWorkspaceSettings(workspace), plates: undefined, filaments: undefined },
     snap: normalizeSnapGrid(snap, DEFAULT_SNAP_GRID),
     browser,
   };
@@ -208,7 +208,7 @@ export function parseSettingsFile(text: string): SettingsFile | null {
     format: SETTINGS_FILE_FORMAT,
     version: SETTINGS_FILE_VERSION,
     savedAt: typeof file.savedAt === "string" ? file.savedAt : "",
-    workspace: { ...normalizeWorkspaceSettings(file.workspace), plates: undefined },
+    workspace: { ...normalizeWorkspaceSettings(file.workspace), plates: undefined, filaments: undefined },
     snap: normalizeSnapGrid(file.snap, DEFAULT_SNAP_GRID),
     browser: {
       theme: normalizeAppThemePreference(browser.theme),

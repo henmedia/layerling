@@ -1,6 +1,25 @@
 [
   {
     "topic": {
+      "en": "Export",
+      "de": "Export"
+    },
+    "title": {
+      "en": "Your printer's filament numbers in the 3MF",
+      "da": "Din printers filamentnumre i 3MF",
+      "de": "Die Filamentnummern deines Druckers in der 3MF"
+    },
+    "body": {
+      "en": "In the export window each colour of a 3MF now has a number you can pick: the filament it is on in your printer. Until now the colours were simply numbered 1, 2, 3 in their order, so a file with only black and pink made pink filament 2.\n\nThat matters when you import the 3MF into a Bambu Studio project that is already open: Bambu Studio keeps the project's filaments and paints painted faces with the file's numbers. With pink set to 3, the painted letters come in on your pink filament instead of whatever filament 2 is.\n\nThe design keeps the numbers. A number no colour takes is written as an unused filament, and Number in order puts the colours back in their order.",
+      "da": "I eksportvinduet har hver farve i en 3MF nu et nummer, du kan vælge: det filament, den ligger på i din printer. Indtil nu blev farverne bare nummereret 1, 2, 3 i deres rækkefølge, så en fil med kun sort og pink gjorde pink til filament 2.\n\nDet betyder noget, når du importerer 3MF'en i et Bambu Studio-projekt, der allerede er åbent: Bambu Studio beholder projektets filamenter og maler de malede flader med filens numre. Med pink sat til 3 kommer de malede bogstaver ind på dit pink filament i stedet for det, der nu er filament 2.\n\nDesignet husker numrene. Et nummer, ingen farve har, skrives som et ubrugt filament, og \"Nummerér i rækkefølge\" sætter farverne tilbage i deres rækkefølge.",
+      "de": "Im Exportfenster hat jede Farbe einer 3MF jetzt eine Nummer, die du wählen kannst: das Filament, auf dem sie in deinem Drucker liegt. Bisher wurden die Farben einfach der Reihe nach 1, 2, 3 nummeriert, eine Datei nur mit Schwarz und Pink machte Pink also zu Filament 2.\n\nDas zählt, wenn du die 3MF in ein Bambu-Studio-Projekt importierst, das schon offen ist: Bambu Studio behält die Filamente des Projekts und bemalt bemalte Flächen mit den Nummern der Datei. Steht Pink auf 3, kommen die bemalten Buchstaben auf deinem pinken Filament an statt auf dem, das gerade Filament 2 ist.\n\nDer Entwurf behält die Nummern. Eine Nummer, die keine Farbe hat, wird als ungenutztes Filament geschrieben, und Der Reihe nach nummerieren bringt die Farben wieder in ihre Reihenfolge."
+    },
+    "guide": {
+      "section": "exporting"
+    }
+  },
+  {
+    "topic": {
       "en": "Shapes and tools",
       "de": "Formen und Werkzeuge"
     },

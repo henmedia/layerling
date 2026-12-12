@@ -19,7 +19,7 @@ export function normalizeWorkspaceProfileName(value: unknown): string {
 
 function ownSettings(workspace: unknown): WorkplaneWorkspaceSettings {
   // A design's plates are its own, as with "Make default" (#456).
-  return { ...normalizeWorkspaceSettings(workspace), plates: undefined, platesPerRow: undefined };
+  return { ...normalizeWorkspaceSettings(workspace), plates: undefined, platesPerRow: undefined, filaments: undefined };
 }
 
 export function normalizeWorkspaceProfiles(value: unknown): WorkspaceProfile[] {

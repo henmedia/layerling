@@ -1,0 +1,113 @@
+// ---------------------------------------------------------------------------
+// Filament numbers of a design's colours in a 3MF (#2636).
+//
+// A 3MF numbers its filaments by the order of its colours: the first colour
+// becomes filament 1, the second filament 2, and a painted face carries that
+// number. Opened as a project of its own, the slicer makes its filaments from
+// those colours. Imported into a project that is open already, Bambu Studio
+// keeps the project's filaments and paints with the numbers: a pink painted
+// as filament 2 comes in on whatever filament 2 of the project is. So a
+// colour can be given the number of the filament it is on in the printer,
+// kept with the design; the colours without one fill the numbers left free,
+// in their order. A number below the highest one that no colour takes is
+// written as an unused filament, so the numbers after it stay where they are.
+// ---------------------------------------------------------------------------
+
+/** The highest filament number a painted face can carry (paintColor in threemfExport.ts). */
+export const MAX_FILAMENT_NUMBER = 32;
+
+/** "#RRGGBB" to its filament number, 1 to 32, as a design keeps it. */
+export type FilamentNumbers = Readonly<Record<string, number>>;
+
+function colorKey(color: unknown) {
+  return typeof color === "string" && /^#[0-9a-f]{6}$/i.test(color) ? color.toUpperCase() : null;
+}
+
+/** A design's filament numbers as they are read back: only colours and whole numbers 1 to 32, each number once. */
+export function normalizeFilamentNumbers(value: unknown): Record<string, number> | undefined {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return undefined;
+  const result: Record<string, number> = {};
+  const taken = new Set<number>();
+  for (const [color, number] of Object.entries(value as Record<string, unknown>)) {
+    const key = colorKey(color);
+    if (!key || key in result || typeof number !== "number" || !Number.isInteger(number) || number < 1 || number > MAX_FILAMENT_NUMBER || taken.has(number)) continue;
+    result[key] = number;
+    taken.add(number);
+  }
+  return Object.keys(result).length ? result : undefined;
+}
+
+/**
+ * The file's filaments in their order: each place a colour, or null for a number no colour takes. Colours with a
+ * number of their own stand at it (a second colour with the same number counts as one without); the others fill the
+ * free numbers from 1 up, in the order they come. Without numbers it is the colours as they are.
+ */
+export function filamentSlots(colors: readonly string[], numbers: FilamentNumbers | undefined): (string | null)[] {
+  const slots: (string | null)[] = [];
+  const rest: string[] = [];
+  for (const color of colors) {
+    const number = numbers?.[colorKey(color) ?? ""];
+    if (number && number <= MAX_FILAMENT_NUMBER && slots[number - 1] === undefined) slots[number - 1] = color;
+    else rest.push(color);
+  }
+  for (let at = 0; rest.length; at += 1) {
+    if (slots[at] === undefined) slots[at] = rest.shift()!;
+  }
+  return Array.from(slots, (slot) => slot ?? null);
+}
+
+/** The filament number each colour gets in the file, colour by colour. */
+export function filamentNumberOf(colors: readonly string[], numbers: FilamentNumbers | undefined): Map<string, number> {
+  const slots = filamentSlots(colors, numbers);
+  const result = new Map<string, number>();
+  slots.forEach((color, index) => {
+    if (color) result.set(color, index + 1);
+  });
+  return result;
+}
+
+/**
+ * The numbers after colour gets number: the colour that had it takes colour's old number, so no two share one; the
+ * other colours keep what they show now. Number 0 takes colour's own number away. Kept only for colours of the list.
+ */
+export function withFilamentNumber(colors: readonly string[], numbers: FilamentNumbers | undefined, color: string, number: number): Record<string, number> | undefined {
+  const shown = filamentNumberOf(colors, numbers);
+  const key = colorKey(color);
+  if (!key) return normalizeFilamentNumbers(numbers);
+  const next: Record<string, number> = {};
+  // Numbers of colours not in this export stay as the design had them, unless one is the number given now.
+  for (const [other, value] of Object.entries(numbers ?? {})) {
+    if (!colors.some((listed) => colorKey(listed) === other) && value !== number) next[other] = value;
+  }
+  // The colour that shows the number now moves to colour's old one; colours with a number of their own keep it.
+  const holder = number >= 1 ? colors.find((listed) => shown.get(listed) === number && colorKey(listed) !== key) : undefined;
+  const own = shown.get(colors.find((listed) => colorKey(listed) === key) ?? "");
+  for (const listed of colors) {
+    const listedKey = colorKey(listed);
+    if (!listedKey || listedKey === key) continue;
+    if (listed === holder) {
+      if (own) next[listedKey] = own;
+    } else if (numbers?.[listedKey] !== undefined) {
+      next[listedKey] = numbers[listedKey];
+    }
+  }
+  if (number >= 1) next[key] = Math.min(Math.round(number), MAX_FILAMENT_NUMBER);
+  return normalizeFilamentNumbers(next);
+}
+
+/** A colour for an unused filament that none of the file's colours is: the slicer still lists it. */
+export function unusedFilamentColor(colors: readonly string[]) {
+  const used = new Set(colors.map((color) => colorKey(color)));
+  for (let grey = 0x80; grey < 0x100; grey += 1) {
+    const hex = grey.toString(16).toUpperCase();
+    const candidate = `#${hex}${hex}${hex}`;
+    if (!used.has(candidate)) return candidate;
+  }
+  return "#808081";
+}
+
+/** The numbers without those of the listed colours: "Number in order" in the export window. */
+export function withoutFilamentNumbers(colors: readonly string[], numbers: FilamentNumbers | undefined): Record<string, number> | undefined {
+  const listed = new Set(colors.map((color) => colorKey(color)));
+  return normalizeFilamentNumbers(Object.fromEntries(Object.entries(numbers ?? {}).filter(([color]) => !listed.has(colorKey(color)))));
+}

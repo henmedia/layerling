@@ -7,6 +7,7 @@ import { DrawingDimensionsWindow, type DrawingDimensionSource } from "@/componen
 import { ArchiveRestore, CloudUpload, Download, Send, EyeOff, FilePlus2, FolderOpen, ImagePlus, Info, Server, X, RotateCcw } from "lucide-react";
 import { OPEN_FILE_BACKUPS_EVENT } from "@/lib/fileBackups";
 import { similarColorPairs } from "@/lib/exportColors";
+import { filamentNumberOf, filamentSlots, MAX_FILAMENT_NUMBER, type FilamentNumbers } from "@/lib/filamentNumbers";
 import { DRAWING_INFO_MAX_LENGTH, drawingPrintPaper, readDesignDrawingInfo, readDrawingPrintPaper, readDrawnBy, writeDesignDrawingInfo, writeDrawingPrintPaper, writeDrawnBy, type DesignDrawingInfo, type DrawingInfo, type DrawingPrintPaper } from "@/lib/drawingInfo";
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { t, type MessageKey } from "@/lib/i18n";
@@ -52,6 +53,8 @@ export function TopActionPanel({
   onlyHoles,
   hiddenCount = 0,
   exportColors = [],
+  exportFilaments,
+  onSetExportFilament,
   onMergeExportColors,
   onReplaceExportColor,
   estimateShapes,
@@ -106,6 +109,13 @@ export function TopActionPanel({
   hiddenCount?: number;
   /** The colours of a 3MF in the order the slicer turns them into filaments 1, 2, 3 ... (exportColorOrder). */
   exportColors?: readonly string[];
+  /** The design's filament numbers of its colours in a 3MF (#2636, filamentNumbers.ts). */
+  exportFilaments?: FilamentNumbers;
+  /**
+   * Gives a colour the number of the filament it is on in the printer, 0 back to its place in the order; null for the
+   * colour puts every colour of the list back in the order. Left out where nothing can change (History view).
+   */
+  onSetExportFilament?: (color: string | null, number: number) => void;
   /** Makes two colours that look nearly alike one, so they print with one filament; left out where nothing can change. */
   onMergeExportColors?: (a: string, b: string) => void;
   /**
@@ -161,6 +171,11 @@ export function TopActionPanel({
   const [serverDesignsOpen, setServerDesignsOpen] = useState(false);
   const [keepSvgPage, setKeepSvgPage] = useState(false);
   const [combineFrom, setCombineFrom] = useState("");
+  // The 3MF's filaments in their numbers (#2636): a colour each, null where no colour takes the number.
+  const filamentSlotList = useMemo(() => filamentSlots(exportColors, exportFilaments), [exportColors, exportFilaments]);
+  const filamentNumbers = useMemo(() => filamentNumberOf(exportColors, exportFilaments), [exportColors, exportFilaments]);
+  // At least the 16 filaments of four AMS units, and never fewer than the file has.
+  const filamentChoices = useMemo(() => Array.from({ length: Math.min(MAX_FILAMENT_NUMBER, Math.max(16, filamentSlotList.length)) }, (_, index) => index + 1), [filamentSlotList.length]);
   const [combineTo, setCombineTo] = useState("");
   useEffect(() => setKeepSvgPage(readKeepSvgPage()), []);
   const [keepMeshPosition, setKeepMeshPosition] = useState(false);
@@ -732,18 +747,38 @@ export function TopActionPanel({
               <div className="export-section-heading">
                 <div>
                   <strong>{t("export.colors.title")}</strong>
-                  <span>{t("export.colors.hint", { count: exportColors.length })}</span>
+                  <span>{t("export.colors.hint", { count: filamentSlotList.length })}</span>
                 </div>
               </div>
+              {/* Each colour as the filament it goes in as; a number no colour takes is an unused filament (#2636). */}
               <ol className="export-color-list">
-                {exportColors.map((color, index) => (
-                  <li key={color} title={color}>
-                    <span className="export-color-number">{index + 1}</span>
+                {filamentSlotList.map((color, index) => (color ? (
+                  <li key={color} title={onSetExportFilament ? t("export.colors.filamentHint") : color}>
+                    {onSetExportFilament ? (
+                      <select
+                        className="export-color-number-select"
+                        aria-label={t("export.colors.filament", { color })}
+                        value={index + 1}
+                        onChange={(event) => onSetExportFilament(color, Number(event.target.value))}
+                      >
+                        {filamentChoices.map((number) => <option key={number} value={number}>{number}</option>)}
+                      </select>
+                    ) : (
+                      <span className="export-color-number">{index + 1}</span>
+                    )}
                     <span className="export-color-swatch" style={{ background: color }} aria-hidden="true" />
                     <span className="export-color-code">{color}</span>
                   </li>
-                ))}
+                ) : (
+                  <li key={`unused-${index + 1}`} className="export-color-unused" title={t("export.colors.unusedHint")}>
+                    <span className="export-color-number">{index + 1}</span>
+                    <span className="export-color-code">{t("export.colors.unused")}</span>
+                  </li>
+                )))}
               </ol>
+              {onSetExportFilament && exportColors.some((color) => exportFilaments?.[color.toUpperCase()] !== undefined) ? (
+                <button type="button" className="export-select-all-button export-color-renumber" onClick={() => onSetExportFilament(null, 0)}>{t("export.colors.renumber")}</button>
+              ) : null}
               {/* Two colours nearly alike become two filaments all the same: five colours on a printer with four heads. */}
               {similarColorPairs(exportColors).map(([a, b]) => (
                 <div key={`${a}-${b}`} className="export-holes-only-warning export-color-similar" role="status">
@@ -758,12 +793,12 @@ export function TopActionPanel({
                   <span>{t("export.colors.combine")}</span>
                   <select aria-label={t("export.colors.combineFrom")} value={exportColors.includes(combineFrom) ? combineFrom : ""} onChange={(event) => setCombineFrom(event.target.value)}>
                     <option value="">{t("export.colors.pick")}</option>
-                    {exportColors.map((color, index) => <option key={color} value={color}>{`${index + 1}  ${color}`}</option>)}
+                    {exportColors.map((color) => <option key={color} value={color}>{`${filamentNumbers.get(color) ?? ""}  ${color}`}</option>)}
                   </select>
                   <span aria-hidden="true">→</span>
                   <select aria-label={t("export.colors.combineTo")} value={exportColors.includes(combineTo) ? combineTo : ""} onChange={(event) => setCombineTo(event.target.value)}>
                     <option value="">{t("export.colors.pick")}</option>
-                    {exportColors.filter((color) => color !== combineFrom).map((color) => <option key={color} value={color}>{`${exportColors.indexOf(color) + 1}  ${color}`}</option>)}
+                    {exportColors.filter((color) => color !== combineFrom).map((color) => <option key={color} value={color}>{`${filamentNumbers.get(color) ?? ""}  ${color}`}</option>)}
                   </select>
                   <button
                     type="button"

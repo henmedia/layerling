@@ -292,6 +292,7 @@ import { finishingWasherFields, finishingWasherSizes, isFinishingWasherSize, isS
 import { NUT_POCKET_SIZE_ORDER, isNutPocketSize, nutPocketFields } from "@/lib/nutPocketSizes";
 import { THREE_MF_MEDIA_TYPE } from "@/lib/threemfMediaType";
 import { exportColorScope, exportColorsAnswer, mergedColorTarget, shapesWithColorReplaced } from "@/lib/exportColors";
+import { MAX_FILAMENT_NUMBER, normalizeFilamentNumbers, withFilamentNumber, withoutFilamentNumbers } from "@/lib/filamentNumbers";
 import { invalidSvgMeshReason } from "@/lib/svgImport";
 import type { SvgProjectionLayer } from "@/lib/svgExport";
 import { leaveGuardReleased } from "@/lib/leaveGuard";
@@ -23663,8 +23664,13 @@ export function LayerlingEditor({
           return { format, view: svgView, fileName: projectExportFileName(projectName, "svg"), bytes: svgBytes.length, ...(outlines === undefined ? {} : { outlines }), ...(fellBack ? { fellBack } : {}), base64: btoa(svgBinary) };
         }
         // Made in the worker, as the export window's file is (meshExportFile).
-        // keepOverlaps: the export window's "Keep overlapping bodies as they are" (#2489).
-        const { bytes, bodies, triangles, merged, failed, splinters } = await meshExportFileOffThread(visible, format, projectName, await exportThumbnail(format, scoped), { keepOverlaps: params.keepOverlaps === true });
+        // keepOverlaps: the export window's "Keep overlapping bodies as they are" (#2489). filaments: the filament
+        // number of a colour in a 3MF (#2636), for this file only; left out, the design's own from the export window.
+        const filaments = params.filaments === undefined ? workspaceSettingsRef.current.filaments : normalizeFilamentNumbers(params.filaments);
+        if (params.filaments !== undefined && (typeof params.filaments !== "object" || params.filaments === null || Array.isArray(params.filaments) || Object.keys(params.filaments).length !== Object.keys(filaments ?? {}).length)) {
+          throw new Error(`filaments must map "#RRGGBB" colours to whole numbers from 1 to ${MAX_FILAMENT_NUMBER}, each number once`);
+        }
+        const { bytes, bodies, triangles, merged, failed, splinters } = await meshExportFileOffThread(visible, format, projectName, await exportThumbnail(format, scoped), { keepOverlaps: params.keepOverlaps === true, filaments });
         let binary = "";
         for (let index = 0; index < bytes.length; index += 8192) binary += String.fromCharCode(...bytes.subarray(index, index + 8192));
         return {
@@ -23677,7 +23683,7 @@ export function LayerlingEditor({
           failedMerges: failed,
           loosePiecesLeftOut: splinters,
           // The colours as the slicer's filaments 1, 2, 3 ..., and the pairs that look nearly alike (two filaments all the same).
-          ...(format === "3mf" ? exportColorsAnswer(exportColorOrder(visible)) : {}),
+          ...(format === "3mf" ? exportColorsAnswer(exportColorOrder(visible), filaments) : {}),
           base64: btoa(binary),
         };
       }
@@ -24413,7 +24419,7 @@ export function LayerlingEditor({
     // Awaited, so "One file per plate" (#456) writes the plates one after the other.
     // Loose holes cut the bodies they reach first (#203), a group keeps its parts' colours in 3MF and OBJ (#153) and a
     // painted body its paint: all of it in the worker (meshExportFile), so the editor stays free while the file is made.
-    await meshExportFileOffThread(sourceShapes, format, exportName.trim() || projectName, await exportThumbnail(format, source.shapes), { keepOverlaps: exportKeepOverlapsRef.current && !plateRun?.plain })
+    await meshExportFileOffThread(sourceShapes, format, exportName.trim() || projectName, await exportThumbnail(format, source.shapes), { keepOverlaps: exportKeepOverlapsRef.current && !plateRun?.plain, filaments: workspaceSettingsRef.current.filaments })
       .then(async ({ bytes, merged: verschmolzen, failed: gescheitert, splinters }) => {
         if (format === "stl") {
           await writeExport(projectExportFileName(exportName, "stl"), bytes, "model/stl");
@@ -28155,6 +28161,11 @@ export function LayerlingEditor({
           onlyHoles={exportHolesOnly}
           hiddenCount={exportHiddenCount}
           exportColors={exportColors}
+          exportFilaments={workspaceSettings.filaments}
+          onSetExportFilament={historyViewState ? undefined : (color, number) => {
+            // The filament a colour goes into the 3MF as (#2636): kept with the design, as its plates are.
+            updateProjectWorkspaceSettings({ workspace: { ...workspaceSettingsRef.current, filaments: color === null ? withoutFilamentNumbers(exportColors, workspaceSettingsRef.current.filaments) : withFilamentNumber(exportColors, workspaceSettingsRef.current.filaments, color, number) }, snap: snapGridRef.current });
+          }}
           onMergeExportColors={historyViewState ? undefined : (a, b) => {
             // Two colours nearly alike become the one more bodies and strokes carry: one filament instead of two.
             // Only in the bodies the export takes (the selection, when it is scoped to it), none locked or hidden.

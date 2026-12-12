@@ -761,6 +761,11 @@ export type WorkplaneWorkspaceSettings = {
   plates?: string[];
   /** How many build plates stand in a row, the next row in front of it (Discussion #2073); left out, all in one row. A design's own, as the plates. */
   platesPerRow?: number;
+  /**
+   * The filament number a colour goes into a 3MF as, "#RRGGBB" to 1 to 32 (#2636, filamentNumbers.ts), set in the
+   * export window: the filament it is on in the printer. A design's own, as the plates.
+   */
+  filaments?: Record<string, number>;
   gridBlockSize: number;
   gridBlockPreset: string;
   /** The grid preset of the unit system left by the last switch between mm and in, so switching back finds it again (#442). */
