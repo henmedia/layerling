@@ -38,7 +38,7 @@ Pri desetinah projektov en seznam ni dovolj. Na začetni strani {{ui:shared.newF
 
 - **V mapo:** povleci projekt na mapo ali v meniju projekta izberi {{ui:shared.moveTo}}, ki ponudi vse mape. {{ui:shared.newFolder}} na dnu tega okna ustvari mapo in načrt takoj prestavi vanjo. Nov projekt in datoteka, ki jo odpreš ali uvoziš, gre v mapo, ki je takrat odprta.
 - **Več naenkrat:** po {{ui:dashboard.select}} označite načrte in v vrstici nad seznamom izberite {{ui:shared.moveTo}}; odpre se isto okno in jih vse premakne v eno mapo.
-- **Spet ven:** prva ploščica v mapi, `..`, in vrstica pod zavihki vodita nazaj; nanju lahko povlečeš tudi projekt. Mapa, ki jo povlečeš na drugo mapo, gre vanjo.
+- **Spet ven:** prva ploščica v mapi, `..`, in vrstica pod zavihki vodita nazaj; nanju lahko povlečeš tudi projekt. Mapa, ki jo povlečeš na drugo mapo, gre vanjo. Tudi na zavihku Strežnik lahko mapo povlečete na drugo mapo, na `..` ali na vrstico pod zavihki, ali pa v njenem meniju izberete {{ui:shared.moveTo}}.
 - **Preimenovanje in brisanje** sta v meniju mape. Brisanje mape ne izbriše nobenega projekta: njena vsebina se pomakne za raven višje.
 - **Slika za mapo:** začni njeno ime z emojijem, na primer `💡 Ideje`. Mapa nato namesto ikone mape pokaže emoji v velikem, preostanek pa kot ime. Ker je emoji del imena, gre z mapo povsod; da ga spremeniš ali odstraniš, mapo preimenuj. To velja tudi za mape na strežniku.
 - **Iskanje** pregleda vse mape, imena in opise: besede, kot sta `podstavek, pijače` v opisu, delujejo kot oznake, zato »podstavek« najde načrt. Najden načrt pokaže svojo mapo, klik nanjo pa jo odpre. X na koncu iskalnega polja ali [[Esc]] v polju ga spet izprazni.

@@ -15,7 +15,7 @@ import { useAppUpdate } from "@/lib/useAppUpdate";
 import { runsOnThisComputer } from "@/lib/appUpdate";
 import { guideHref } from "@/lib/guideLinks";
 import { sharedProjectSaveTarget } from "@/lib/sharedProjectTarget";
-import { storeFolderNameProblem, suggestStoreFolderName } from "@/lib/storeFolderName";
+import { storeFolderMoveProblem, storeFolderMoveTargets, storeFolderNameProblem, suggestStoreFolderName } from "@/lib/storeFolderName";
 import { folderNameParts } from "@/lib/folderEmoji";
 import {
   DESIGN_FOLDERS_STORAGE_KEY,
@@ -1437,6 +1437,7 @@ export default function Home() {
   const [emptyProjectPromptId, setEmptyProjectPromptId] = useState<string | null>(null);
   const [sharedProjects, setSharedProjects] = useState<SharedProject[]>([]);
   const [sharedFolders, setSharedFolders] = useState<SharedFolder[]>([]);
+  const [sharedAllFolders, setSharedAllFolders] = useState<string[]>([]);
   const [sharedPath, setSharedPath] = useState("");
   /** Designs in the whole server store, for the server's tab; null until it has answered. */
   const [sharedTotal, setSharedTotal] = useState<number | null>(null);
@@ -1605,7 +1606,7 @@ export default function Home() {
     setSharedSearchNonce((current) => current + 1);
     setSharedProjectsLoading(true);
     try {
-      type Listing = { enabled?: boolean; path?: string; total?: number; folders?: SharedFolder[]; projects?: SharedProject[]; error?: string };
+      type Listing = { enabled?: boolean; path?: string; total?: number; folders?: SharedFolder[]; allFolders?: string[]; projects?: SharedProject[]; error?: string };
       let response: Response;
       let payload: Listing;
       for (;;) {
@@ -1625,6 +1626,7 @@ export default function Home() {
       if (typeof payload.total === "number") setSharedTotal(payload.total);
       setSharedProjects(Array.isArray(payload.projects) ? payload.projects : []);
       setSharedFolders(Array.isArray(payload.folders) ? payload.folders : []);
+      setSharedAllFolders(Array.isArray(payload.allFolders) ? payload.allFolders : []);
       // A folder that is gone takes us back to where it was, not to an error.
       const landed = typeof payload.path === "string" ? payload.path : "";
       sharedPathRef.current = response.ok ? landed : parentStorePath(wanted);
@@ -1635,6 +1637,7 @@ export default function Home() {
       setSharedProjectsEnabled(false);
       setSharedProjects([]);
       setSharedFolders([]);
+      setSharedAllFolders([]);
       setSharedTotal(null);
     } finally {
       setSharedProjectsLoading(false);
@@ -3334,6 +3337,50 @@ export default function Home() {
   }, [refreshSharedProjects]);
 
   /**
+   * Moving a folder into another folder on the server (Discussion #2641).
+   * Everything inside travels with it, so working copies and an open folder
+   * path follow it to the new location.
+   */
+  const moveStoreFolder = useCallback(async (folderPath: string, targetPath: string) => {
+    if (!folderPath) return;
+    const problem = storeFolderMoveProblem(folderPath, targetPath);
+    if (problem === "same") return;
+    const folderName = folderPath.split("/").slice(-1)[0];
+    setDashboardNotice(t("notice.movingFolder", { name: folderName }));
+    try {
+      await settledSavesUnder(folderPath);
+      const query = new URLSearchParams({ path: folderPath, moveFolderTo: targetPath });
+      const response = await fetch(`${SHARED_PROJECTS_ENDPOINT}?${query.toString()}`, { method: "POST" });
+      const payload = await response.json().catch(() => ({})) as { error?: string; path?: string };
+      if (!response.ok || typeof payload.path !== "string") throw new Error(payload.error ?? t("notice.folderMoveFailed"));
+      const movedTo = payload.path;
+      updateProjectsNow((current) => current.map((project) => {
+        const binding = project.sharedProject;
+        const where = binding?.path ?? "";
+        if (!binding || (where !== folderPath && !where.startsWith(`${folderPath}/`))) return project;
+        return { ...project, sharedProject: { ...binding, path: movedTo + where.slice(folderPath.length) } };
+      }));
+      // Standing inside the folder that was moved means following it.
+      if (sharedPathRef.current === folderPath || sharedPathRef.current.startsWith(`${folderPath}/`)) {
+        await refreshSharedProjects(movedTo + sharedPathRef.current.slice(folderPath.length));
+      } else {
+        await refreshSharedProjects();
+      }
+      setDashboardNotice(targetPath
+        ? t("notice.movedFolder", { name: folderName, folder: targetPath.split("/").slice(-1)[0] })
+        : t("notice.movedFolderRoot", { name: folderName }));
+    } catch (error) {
+      setDashboardNotice(error instanceof Error ? localizedError(error.message) : t("notice.folderMoveFailed"));
+      await refreshSharedProjects();
+    }
+  }, [refreshSharedProjects]);
+
+  const moveStoreFolderToNewFolder = useCallback(async (folderPath: string, name: string) => {
+    const target = joinStorePath(sharedPathRef.current, name.trim());
+    if (await createStoreFolder(name)) await moveStoreFolder(folderPath, target);
+  }, [createStoreFolder, moveStoreFolder]);
+
+  /**
    * Removing a folder from the server. What was inside is gone from there, and
    * so is every working copy that pointed into it.
    */
@@ -4488,10 +4535,13 @@ export default function Home() {
           onMoveFolder={moveFolder}
           query={query}
           sharedFolders={sharedFolders}
+          sharedAllFolders={sharedAllFolders}
           sharedPath={sharedPath}
           sharedProjects={visibleSharedProjects}
           onCreateStoreFolder={(name) => void createStoreFolder(name)}
           onRenameStoreFolder={(folderPath, name) => void renameStoreFolder(folderPath, name)}
+          onMoveStoreFolder={(folderPath, targetPath) => void moveStoreFolder(folderPath, targetPath)}
+          onMoveStoreFolderToNewFolder={(folderPath, name) => void moveStoreFolderToNewFolder(folderPath, name)}
           onDeleteStoreFolder={(folderPath, recursive) => void deleteStoreFolder(folderPath, recursive)}
           onOpenStoreFolder={openStoreFolder}
           onMoveSharedProject={(project, targetPath) => void moveSharedProject(project, targetPath)}
@@ -4783,10 +4833,13 @@ function Dashboard({
   onMoveFolder,
   query,
   sharedFolders,
+  sharedAllFolders,
   sharedPath,
   sharedProjects,
   onCreateStoreFolder,
   onRenameStoreFolder,
+  onMoveStoreFolder,
+  onMoveStoreFolderToNewFolder,
   onDeleteStoreFolder,
   onOpenStoreFolder,
   onMoveSharedProject,
@@ -4872,10 +4925,13 @@ function Dashboard({
   onMoveFolder: (folderId: string, targetId: string | null) => void;
   query: string;
   sharedFolders: SharedFolder[];
+  sharedAllFolders: string[];
   sharedPath: string;
   sharedProjects: SharedProject[];
   onCreateStoreFolder: (name: string) => void;
   onRenameStoreFolder: (folderPath: string, name: string) => void;
+  onMoveStoreFolder: (folderPath: string, targetPath: string) => void;
+  onMoveStoreFolderToNewFolder: (folderPath: string, name: string) => void;
   onDeleteStoreFolder: (folderPath: string, recursive: boolean) => void;
   onOpenStoreFolder: (path: string) => void;
   onMoveSharedProject: (project: SharedProject, targetPath: string) => void;
@@ -4969,6 +5025,7 @@ function Dashboard({
   // The target is a store path, and "" is the store's own root - so null, not
   // the empty string, means "nothing under the pointer".
   const [draggedSharedKey, setDraggedSharedKey] = useState<string | null>(null);
+  const [draggedStoreFolderPath, setDraggedStoreFolderPath] = useState<string | null>(null);
   const [draggedProjectId, setDraggedProjectId] = useState<string | null>(null);
   const [dropFolderPath, setDropFolderPath] = useState<string | null>(null);
   const [projectPendingRenameId, setProjectPendingRenameId] = useState<string | null>(null);
@@ -4989,6 +5046,7 @@ function Dashboard({
   const [openFolderMenuName, setOpenFolderMenuName] = useState<string | null>(null);
   const [folderPendingDeleteName, setFolderPendingDeleteName] = useState<string | null>(null);
   const [projectPendingMoveKey, setProjectPendingMoveKey] = useState<string | null>(null);
+  const [folderPendingMovePath, setFolderPendingMovePath] = useState<string | null>(null);
   // The folders of this browser (#496): their dialog, menu, deletion, moving and dragging.
   const [localFolderDialog, setLocalFolderDialog] = useState<{ mode: "create" } | { mode: "rename"; id: string; current: string } | null>(null);
   const [localFolderNameDraft, setLocalFolderNameDraft] = useState("");
@@ -5212,24 +5270,38 @@ function Dashboard({
 
   // Folder cards and the steps of the trail are the same kind of target: they
   // only stand for different folders, so they share one set of handlers.
-  const storeDropTarget = (targetPath: string) => ({
-    onDragOver: (event: DragEvent<HTMLElement>) => {
-      if (!draggedSharedKey) return;
-      event.preventDefault();
-      event.dataTransfer.dropEffect = "move";
-      setDropFolderPath(targetPath);
-    },
-    onDragLeave: (event: DragEvent<HTMLElement>) => {
-      if (!dragLeftForInside(event)) setDropFolderPath((current) => (current === targetPath ? null : current));
-    },
-    onDrop: (event: DragEvent<HTMLElement>) => {
-      event.preventDefault();
-      const dragged = sharedProjects.find((project) => sharedProjectKey(project) === draggedSharedKey);
-      setDraggedSharedKey(null);
-      setDropFolderPath(null);
-      if (dragged) onMoveSharedProject(dragged, targetPath);
-    },
-  });
+  const storeDropTarget = (targetPath: string) => {
+    const accepts = () => {
+      if (draggedSharedKey) return true;
+      if (!draggedStoreFolderPath) return false;
+      return storeFolderMoveProblem(draggedStoreFolderPath, targetPath) === null;
+    };
+    return {
+      onDragOver: (event: DragEvent<HTMLElement>) => {
+        if (!accepts()) return;
+        event.preventDefault();
+        event.dataTransfer.dropEffect = "move";
+        setDropFolderPath(targetPath);
+      },
+      onDragLeave: (event: DragEvent<HTMLElement>) => {
+        if (!dragLeftForInside(event)) setDropFolderPath((current) => (current === targetPath ? null : current));
+      },
+      onDrop: (event: DragEvent<HTMLElement>) => {
+        event.preventDefault();
+        const dragged = draggedSharedKey
+          ? sharedProjects.find((project) => sharedProjectKey(project) === draggedSharedKey)
+          : undefined;
+        const draggedFolder = draggedStoreFolderPath;
+        setDraggedSharedKey(null);
+        setDraggedStoreFolderPath(null);
+        setDropFolderPath(null);
+        if (dragged) onMoveSharedProject(dragged, targetPath);
+        else if (draggedFolder && storeFolderMoveProblem(draggedFolder, targetPath) === null) {
+          onMoveStoreFolder(draggedFolder, targetPath);
+        }
+      },
+    };
+  };
 
   // A folder keeps its own name while it is being renamed, so that name is not
   // one of the names that are taken.
@@ -5371,6 +5443,7 @@ function Dashboard({
       : projectPendingRename ? closeProjectRename
       : projectForDescription || sharedDescriptionEdit ? closeProjectDescription
       : projectPendingMove ? () => setProjectPendingMoveKey(null)
+      : folderPendingMovePath ? () => setFolderPendingMovePath(null)
       : folderPendingDelete ? () => setFolderPendingDeleteName(null)
       : localFolderPendingDelete ? () => setLocalFolderPendingDeleteId(null)
       : designPendingMove ? closeDesignMove
@@ -5780,10 +5853,23 @@ function Dashboard({
                   {shownSharedFolders.map((folder) => {
                     const folderPath = joinStorePath(folder.path ?? sharedPath, folder.name);
                     const nameParts = folderNameParts(folder.name);
+                    const canMoveFolder = !searchResults && !selecting && !isShapesFolder(folder);
                     return (
                     <article
-                      className={`project-card server-folder-card${dropFolderPath === folderPath ? " drop-target" : ""}`}
+                      className={`project-card server-folder-card${draggedStoreFolderPath === folderPath ? " dragging" : ""}${dropFolderPath === folderPath ? " drop-target" : ""}`}
                       key={`folder-${folderPath}`}
+                      draggable={canMoveFolder}
+                      title={canMoveFolder ? t("dashboard.folderDragHint") : undefined}
+                      onDragStart={(event) => {
+                        if (!canMoveFolder) return;
+                        event.dataTransfer.effectAllowed = "move";
+                        event.dataTransfer.setData("text/plain", folder.name);
+                        setDraggedStoreFolderPath(folderPath);
+                      }}
+                      onDragEnd={() => {
+                        setDraggedStoreFolderPath(null);
+                        setDropFolderPath(null);
+                      }}
                       {...storeDropTarget(folderPath)}
                     >
                       <button
@@ -5825,6 +5911,17 @@ function Dashboard({
                       </button>
                       {openFolderMenuName === folder.name ? (
                         <div className={cardMenuClass} role="menu" aria-label={t("shared.folderMenuFor", { name: folder.name })}>
+                          <button
+                            type="button"
+                            role="menuitem"
+                            onClick={() => {
+                              setOpenFolderMenuName(null);
+                              setFolderPendingMovePath(folderPath);
+                            }}
+                          >
+                            <FolderInput size={16} />
+                            <span>{t("shared.moveTo")}</span>
+                          </button>
                           <button
                             type="button"
                             role="menuitem"
@@ -6685,6 +6782,48 @@ function Dashboard({
                 setProjectPendingMoveKey(null);
               }}
               onCancel={() => setProjectPendingMoveKey(null)}
+            />
+          </div>
+        </section>
+      ) : null}
+
+      {folderPendingMovePath ? (
+        <section className="dashboard-confirm-overlay" role="dialog" aria-modal="true" aria-labelledby="move-store-folder-title">
+          <div className="dashboard-confirm-dialog">
+            <header>
+              <strong id="move-store-folder-title">{t("shared.moveToTitle", { name: folderPendingMovePath.split("/").slice(-1)[0] })}</strong>
+              <GuideHelpLink chapter="files" section="designFolders" iconSize={16} />
+              <button type="button" aria-label={t("shared.moveToCancel")} onClick={() => setFolderPendingMovePath(null)}>
+                <X size={18} />
+              </button>
+            </header>
+            <div className="store-move-targets">
+              {storeFolderMoveTargets(folderPendingMovePath, sharedAllFolders).map((target) => (
+                <button
+                  key={`move-folder-${target.path || "root"}`}
+                  type="button"
+                  disabled={target.current}
+                  aria-current={target.current ? "location" : undefined}
+                  style={{ paddingInlineStart: `${12 + target.depth * 18}px` }}
+                  onClick={() => {
+                    onMoveStoreFolder(folderPendingMovePath, target.path);
+                    setFolderPendingMovePath(null);
+                  }}
+                >
+                  {target.path ? <FolderKanban size={18} /> : <FolderUp size={18} />}
+                  <span translate={target.path ? "no" : undefined}>{target.path ? target.name : t("shared.trailRoot")}</span>
+                </button>
+              ))}
+            </div>
+            <MoveDialogFoot
+              suggestName={() => suggestStoreFolderName(t("shared.newFolderSuggestion"), sharedFolders.map((folder) => folder.name))}
+              problemOf={(name) => storeFolderNameProblem(name, sharedFolders.map((folder) => folder.name))}
+              messageOf={folderProblemText}
+              onCreate={(name) => {
+                onMoveStoreFolderToNewFolder(folderPendingMovePath, name);
+                setFolderPendingMovePath(null);
+              }}
+              onCancel={() => setFolderPendingMovePath(null)}
             />
           </div>
         </section>

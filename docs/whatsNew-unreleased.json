@@ -1,6 +1,20 @@
 [
   {
     "topic": {
+      "en": "Start page",
+      "de": "Startseite"
+    },
+    "title": {
+      "en": "Move folders into other folders on the Server tab",
+      "de": "Ordner im Server-Reiter in andere Ordner verschieben"
+    },
+    "body": {
+      "en": "On the Server tab of the start page, folders can now be dragged onto another folder, onto .. or onto the breadcrumb line under the tabs. Each folder's menu also has Move to …, which lists every folder on the server and the top level so you can move a folder anywhere in one step, together with its designs, pictures and descriptions.",
+      "de": "Im Reiter „Server“ der Startseite lassen sich Ordner jetzt auf einen anderen Ordner, auf .. oder auf die Pfadzeile unter den Reitern ziehen. Im Menü jedes Ordners gibt es außerdem „Verschieben nach …“ mit allen Ordnern auf dem Server und der obersten Ebene, sodass ein Ordner samt Entwürfen, Vorschaubildern und Beschreibungen in einem Schritt umziehen kann."
+    }
+  },
+  {
+    "topic": {
       "en": "Fixes",
       "de": "Fehlerbehebungen",
       "ar": "إصلاحات"

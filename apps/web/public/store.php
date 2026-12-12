@@ -1041,36 +1041,46 @@ function store_designs(string $root): array
 {
     $designs = [];
     $emptyFolders = [];
+    $allFolders = [];
     $truncated = false;
     $visited = 0;
 
-    $walk = static function (string $folder, int $depth) use (&$walk, $root, &$designs, &$emptyFolders, &$truncated, &$visited): void {
+    $walk = static function (string $folder, int $depth) use (&$walk, $root, &$designs, &$emptyFolders, &$allFolders, &$truncated, &$visited): void {
         if ($depth > SEARCH_DEPTH_LIMIT || $visited >= SEARCH_FOLDER_LIMIT) {
             $truncated = true;
             return;
         }
         $visited++;
         $entries = array_values(array_filter(scandir($folder) ?: [], static fn(string $entry): bool => $entry[0] !== '.'));
-        if ($depth > 0 && $entries === []) {
-            $emptyFolders[] = folder_key($root, $folder);
+        if ($depth > 0) {
+            $key = folder_key($root, $folder);
+            $allFolders[] = $key;
+            if ($entries === []) {
+                $emptyFolders[] = $key;
+            }
         }
+        $subfolders = [];
         foreach ($entries as $entry) {
             $full = $folder . DIRECTORY_SEPARATOR . $entry;
             if (is_dir($full) && !is_link($full)) {
                 if ($depth === 0 && $entry === 'Custom shapes') {
                     continue;
                 }
-                $walk($full, $depth + 1);
+                $subfolders[] = $entry;
                 continue;
             }
             if (preg_match('/\.(lyl|skf)$/i', $entry)) {
                 $designs[] = ['folder' => $folder, 'entry' => $entry];
             }
         }
+        usort($subfolders, 'compare_names');
+        foreach ($subfolders as $entry) {
+            $walk($folder . DIRECTORY_SEPARATOR . $entry, $depth + 1);
+        }
     };
 
     $walk($root, 0);
-    return ['designs' => $designs, 'emptyFolders' => $emptyFolders, 'truncated' => $truncated];
+    return ['designs' => $designs, 'emptyFolders' => $emptyFolders, 'allFolders' => $allFolders, 'truncated' => $truncated];
 }
 
 /** What "Back up all" on the start page's server tab packs: every design with its folder, and the empty folders. */
@@ -1121,13 +1131,15 @@ function handle_list(string $root, string $folder): void
     }
     usort($projects, static fn(array $a, array $b): int => ($b['updatedAt'] <=> $a['updatedAt']) ?: compare_names($a['fileName'], $b['fileName']));
     usort($folders, static fn(array $a, array $b): int => compare_names($a['name'], $b['name']));
+    $store = store_designs($root);
     send_json([
-        'enabled'  => true,
-        'path'     => folder_key($root, $folder),
+        'enabled'    => true,
+        'path'       => folder_key($root, $folder),
         // Every design in the store, not only this folder's: the number on the start page's tab.
-        'total'    => count(store_designs($root)['designs']),
-        'folders'  => array_values($folders),
-        'projects' => array_values($projects),
+        'total'      => count($store['designs']),
+        'folders'    => array_values($folders),
+        'allFolders' => $store['allFolders'],
+        'projects'   => array_values($projects),
     ]);
 }
 
@@ -1204,6 +1216,58 @@ function handle_rename_folder(string $root, string $folder, string $name): void
         'renamed' => true,
         'from'    => folder_key($root, $folder),
         'path'    => folder_key($root, $resolved),
+    ]);
+}
+
+/**
+ * Moving a folder into another folder (Discussion #2641). Designs, pictures
+ * and descriptions live inside the directory and travel with it.
+ */
+function handle_move_folder(string $root, string $folder, string $requestedTarget): void
+{
+    if (!same_origin()) {
+        fail('Shared projects only accept same-origin changes', 403);
+    }
+    if ($folder === $root) {
+        fail('The store folder itself cannot be moved', 400);
+    }
+    // The custom shapes are found by this folder's name.
+    if (dirname($folder) === $root && basename($folder) === 'Custom shapes') {
+        fail('The custom shapes folder cannot be moved', 400);
+    }
+    $target = resolve_folder($root, $requestedTarget);
+    if ($target === $folder || strpos($target, $folder . DIRECTORY_SEPARATOR) === 0) {
+        fail('A folder cannot be moved into itself', 400);
+    }
+    if (dirname($folder) === $target) {
+        fail('That folder is already in this folder', 409);
+    }
+    $name = basename($folder);
+    $destination = $target . DIRECTORY_SEPARATOR . $name;
+    $lowerName = function_exists('mb_strtolower') ? mb_strtolower($name, 'UTF-8') : strtolower($name);
+    foreach (scandir($target) ?: [] as $entry) {
+        if ($entry === '.' || $entry === '..') {
+            continue;
+        }
+        $lowerEntry = function_exists('mb_strtolower') ? mb_strtolower($entry, 'UTF-8') : strtolower($entry);
+        if ($lowerEntry === $lowerName) {
+            fail('A folder of that name is already there', 409);
+        }
+    }
+    if (is_dir($destination) || regular_file_stat($destination) !== null) {
+        fail('A folder of that name is already there', 409);
+    }
+    if (!@rename($folder, $destination)) {
+        fail('The folder could not be moved', 500);
+    }
+    $resolved = realpath($destination);
+    if ($resolved === false) {
+        fail('The folder vanished right after it was moved', 500);
+    }
+    send_json([
+        'moved' => true,
+        'from'  => folder_key($root, $folder),
+        'path'  => folder_key($root, $resolved),
     ]);
 }
 
@@ -2079,8 +2143,11 @@ switch ($method) {
         if ($renameTo !== null && $renameTo !== '') {
             handle_rename_folder($root, $folder, (string) $renameTo);
         }
-        // An empty moveTo is the store's own root, so the key has to be asked
+        // An empty moveFolderTo or moveTo is the store's own root, so the key has to be asked
         // for by presence, not by value.
+        if (isset($_GET['moveFolderTo'])) {
+            handle_move_folder($root, $folder, (string) $_GET['moveFolderTo']);
+        }
         if (isset($_GET['moveTo'])) {
             handle_move($root, $folder, (string) $_GET['moveTo']);
         }

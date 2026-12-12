@@ -566,13 +566,15 @@ export async function GET(request: Request) {
     const folders = await Promise.all(entries
       .filter((entry) => entry.isDirectory() && !entry.name.startsWith("."))
       .map(async (entry) => ({ name: entry.name, ...(await folderContentsCount(path.join(folder, entry.name))) })));
+    const store = await storeDesigns(root);
     return NextResponse.json(
       {
         enabled: true,
         path: folderPath,
         // Every design in the store, not only this folder's: the number on the start page's tab.
-        total: (await storeDesigns(root)).designs.length,
+        total: store.designs.length,
         folders: folders.sort((a, b) => sharedNameOrder(a.name, b.name)),
+        allFolders: store.allFolders,
         projects: projects.filter((entry): entry is SharedProjectFile => Boolean(entry)).sort(sharedProjectOrder),
       },
       { headers: { "Cache-Control": "no-store" } },
@@ -658,6 +660,7 @@ async function searchStore(root: string, term: string) {
 async function storeDesigns(root: string) {
   const designs: Array<{ folder: string; fileName: string }> = [];
   const emptyFolders: string[] = [];
+  const allFolders: string[] = [];
   let truncated = false;
   let visited = 0;
   const walk = async (folder: string, depth: number): Promise<void> => {
@@ -667,16 +670,23 @@ async function storeDesigns(root: string) {
     }
     visited += 1;
     const entries = (await fs.readdir(folder, { withFileTypes: true }).catch(() => [])).filter((entry) => !entry.name.startsWith("."));
-    if (depth > 0 && entries.length === 0) emptyFolders.push(folderKey(root, folder));
+    if (depth > 0) {
+      const key = folderKey(root, folder);
+      allFolders.push(key);
+      if (entries.length === 0) emptyFolders.push(key);
+    }
+    const subfolders = entries
+      .filter((entry) => entry.isDirectory() && !(depth === 0 && entry.name === CUSTOM_SHAPES_FOLDER))
+      .sort((a, b) => sharedNameOrder(a.name, b.name));
     for (const entry of entries) {
-      // The custom shapes keep their own folder in the store; they are shapes, not designs.
-      if (entry.isDirectory() && depth === 0 && entry.name === CUSTOM_SHAPES_FOLDER) continue;
-      if (entry.isDirectory()) await walk(path.join(folder, entry.name), depth + 1);
-      else if (entry.isFile() && /\.(lyl|skf)$/i.test(entry.name)) designs.push({ folder, fileName: entry.name });
+      if (entry.isFile() && /\.(lyl|skf)$/i.test(entry.name)) designs.push({ folder, fileName: entry.name });
+    }
+    for (const entry of subfolders) {
+      await walk(path.join(folder, entry.name), depth + 1);
     }
   };
   await walk(root, 0);
-  return { designs, emptyFolders, truncated };
+  return { designs, emptyFolders, allFolders, truncated };
 }
 
 /** Every design with the folder it is in, and the folders with nothing in them, for "Download all". */
@@ -739,6 +749,36 @@ async function renameFolder(root: string, folder: string, name: string) {
   await fs.rename(folder, target).catch(diskFailure(new RequestFailure("The folder could not be renamed", 500)));
   return NextResponse.json(
     { renamed: true, from: folderKey(root, folder), path: folderKey(root, target) },
+    { headers: { "Cache-Control": "no-store" } },
+  );
+}
+
+/**
+ * Moving a folder into another folder (Discussion #2641). Designs, pictures
+ * and descriptions live inside the directory and travel with it.
+ */
+async function moveFolder(root: string, folder: string, requestedTarget: string) {
+  if (folder === root) throw new RequestFailure("The store folder itself cannot be moved", 400);
+  if (isCustomShapesFolder(root, folder)) throw new RequestFailure("The custom shapes folder cannot be moved", 400);
+  const target = await resolveFolder(root, requestedTarget);
+  if (target === folder || target.startsWith(folder + path.sep)) {
+    throw new RequestFailure("A folder cannot be moved into itself", 400);
+  }
+  if (path.dirname(folder) === target) {
+    throw new RequestFailure("That folder is already in this folder", 409);
+  }
+  const name = path.basename(folder);
+  const destination = path.join(target, name);
+  const existing = await fs.readdir(target).catch(diskFailure(new RequestFailure("The folder could not be moved", 500)));
+  if (
+    existing.some((entry) => entry.toLowerCase() === name.toLowerCase())
+    || await fs.stat(destination).then(() => true, () => false)
+  ) {
+    throw new RequestFailure("A folder of that name is already there", 409);
+  }
+  await fs.rename(folder, destination).catch(diskFailure(new RequestFailure("The folder could not be moved", 500)));
+  return NextResponse.json(
+    { moved: true, from: folderKey(root, folder), path: folderKey(root, destination) },
     { headers: { "Cache-Control": "no-store" } },
   );
 }
@@ -1212,6 +1252,8 @@ export async function POST(request: Request) {
     if (newFolder) return await createFolder(root, folder, newFolder);
     const renameTo = requestUrl.searchParams.get("renameTo");
     if (renameTo) return await renameFolder(root, folder, renameTo);
+    const moveFolderTo = requestUrl.searchParams.get("moveFolderTo");
+    if (moveFolderTo !== null) return await moveFolder(root, folder, moveFolderTo);
     const moveTo = requestUrl.searchParams.get("moveTo");
     if (moveTo !== null) return await moveProject(root, folder, moveTo, request);
     const copyTo = requestUrl.searchParams.get("copyTo");

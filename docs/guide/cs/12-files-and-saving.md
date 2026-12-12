@@ -38,7 +38,7 @@ Při desítkách projektů jeden seznam nestačí. Na úvodní stránce vytvoř�
 
 - **Do složky:** přetáhněte projekt na složku nebo v nabídce projektu zvolte {{ui:shared.moveTo}}, kde jsou všechny složky. {{ui:shared.newFolder}} dole v tomto okně vytvoří složku a návrh do ní rovnou přesune. Nový projekt i soubor, který otevřete nebo importujete, se uloží do právě otevřené složky.
 - **Více najednou:** po {{ui:dashboard.select}} zaškrtněte návrhy a v liště nad seznamem zvolte {{ui:shared.moveTo}}; otevře se stejné okno a přesune je všechny do jedné složky.
-- **Zase ven:** první dlaždice ve složce, `..`, a řádek pod záložkami vedou zpět; i na ně lze projekt přetáhnout. Složka přetažená na jinou složku se do ní vloží.
+- **Zase ven:** první dlaždice ve složce, `..`, a řádek pod záložkami vedou zpět; i na ně lze projekt přetáhnout. Složka přetažená na jinou složku se do ní vloží. Také na kartě Server můžete složku přetáhnout na jinou složku, na `..` nebo na řádek pod záložkami, případně v její nabídce zvolit {{ui:shared.moveTo}}.
 - **Přejmenovat a smazat** najdete v nabídce složky. Smazáním složky se nesmaže žádný projekt: její obsah se posune o úroveň výš.
 - **Obrázek pro složku:** začněte její název emoji, například `💡 Nápady`. Složka pak místo ikony složky ukáže emoji ve velkém a zbytek jako název. Protože emoji je součástí názvu, jde se složkou všude; pro změnu nebo odstranění složku přejmenujte. Platí to i pro složky na serveru.
 - **Vyhledávání** prochází všechny složky, názvy i popisy: slova jako `podtácek, nápoje` v popisu fungují jako štítky, takže „podtácek“ projekt najde. Nalezený projekt ukazuje svou složku a kliknutím na ni ji otevřete. Křížek na konci vyhledávacího pole, nebo [[Esc]] v poli, ho znovu vyprázdní.

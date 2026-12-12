@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { storeFolderNameProblem, suggestStoreFolderName } from "@/lib/storeFolderName";
+import { storeFolderMoveProblem, storeFolderMoveTargets, storeFolderNameProblem, suggestStoreFolderName } from "@/lib/storeFolderName";
 
 const existing = ["Halter", "Ersatzteile"];
 
@@ -44,5 +44,50 @@ describe("suggestStoreFolderName", () => {
   it("counts up past the names that are taken", () => {
     expect(suggestStoreFolderName("Halter", existing)).toBe("Halter 2");
     expect(suggestStoreFolderName("Halter", ["Halter", "Halter 2", "halter 3"])).toBe("Halter 4");
+  });
+});
+
+describe("storeFolderMoveProblem", () => {
+  it("accepts another folder or the root when the folder is nested", () => {
+    expect(storeFolderMoveProblem("Halter", "Ersatzteile")).toBeNull();
+    expect(storeFolderMoveProblem("Halter/Klein", "")).toBeNull();
+    expect(storeFolderMoveProblem("Halter/Klein", "Ersatzteile/Boxen")).toBeNull();
+  });
+
+  it("refuses the store root and the top-level Custom shapes folder", () => {
+    expect(storeFolderMoveProblem("", "Halter")).toBe("root");
+    expect(storeFolderMoveProblem("Custom shapes", "Halter")).toBe("shapes");
+    expect(storeFolderMoveProblem("Custom shapes/Brackets", "Custom shapes/Archive")).toBeNull();
+  });
+
+  it("refuses moving a folder into itself or one of its own subfolders", () => {
+    expect(storeFolderMoveProblem("Halter", "Halter")).toBe("self");
+    expect(storeFolderMoveProblem("Halter", "Halter/Klein")).toBe("self");
+    expect(storeFolderMoveProblem("Halter/Klein", "Halter/Klein/Tief")).toBe("self");
+    // A sibling whose name merely starts with the same prefix is allowed.
+    expect(storeFolderMoveProblem("Halter", "Halterungen")).toBeNull();
+  });
+
+  it("refuses the folder that already holds it", () => {
+    expect(storeFolderMoveProblem("Halter", "")).toBe("same");
+    expect(storeFolderMoveProblem("Halter/Klein", "Halter")).toBe("same");
+  });
+});
+
+describe("storeFolderMoveTargets", () => {
+  const tree = ["Archiv", "Halter", "Halter/Klein", "Halter/Klein/Tief", "Halterungen"];
+
+  it("lists the root first, excludes the folder itself and its subfolders, and marks the current parent", () => {
+    expect(storeFolderMoveTargets("Halter", tree)).toEqual([
+      { path: "", name: "", depth: 0, current: true },
+      { path: "Archiv", name: "Archiv", depth: 1, current: false },
+      { path: "Halterungen", name: "Halterungen", depth: 1, current: false },
+    ]);
+    expect(storeFolderMoveTargets("Halter/Klein", tree)).toEqual([
+      { path: "", name: "", depth: 0, current: false },
+      { path: "Archiv", name: "Archiv", depth: 1, current: false },
+      { path: "Halter", name: "Halter", depth: 1, current: true },
+      { path: "Halterungen", name: "Halterungen", depth: 1, current: false },
+    ]);
   });
 });

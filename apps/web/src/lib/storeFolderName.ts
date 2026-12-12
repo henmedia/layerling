@@ -35,3 +35,67 @@ export function suggestStoreFolderName(base: string, existing: readonly string[]
   }
   return base;
 }
+
+export const STORE_CUSTOM_SHAPES_FOLDER = "Custom shapes";
+
+export type StoreFolderMoveProblem = "root" | "shapes" | "self" | "same";
+
+export type StoreFolderMoveTarget = {
+  path: string;
+  name: string;
+  depth: number;
+  current: boolean;
+};
+
+function normalizeStorePath(raw: string) {
+  return raw.replace(/\\/g, "/").trim().replace(/^\/+|\/+$/g, "");
+}
+
+function parentOfStorePath(normalized: string) {
+  const slash = normalized.lastIndexOf("/");
+  return slash === -1 ? "" : normalized.slice(0, slash);
+}
+
+/**
+ * Whether moving a server folder into `targetPath` is allowed.
+ *
+ * The store root and the top-level custom shapes folder stay where they are;
+ * a folder cannot move into itself, into one of its own subfolders, or into
+ * the folder that already holds it.
+ */
+export function storeFolderMoveProblem(sourcePath: string, targetPath: string): StoreFolderMoveProblem | null {
+  const source = normalizeStorePath(sourcePath);
+  const target = normalizeStorePath(targetPath);
+  if (!source) return "root";
+  if (source === STORE_CUSTOM_SHAPES_FOLDER) return "shapes";
+  if (target === source || target.startsWith(`${source}/`)) return "self";
+  if (target === parentOfStorePath(source)) return "same";
+  return null;
+}
+
+/**
+ * Every folder a server folder can be moved into (plus its current parent,
+ * marked `current`, so the list shows where it sits): the store root first,
+ * then every folder in `allFolders` except the folder itself and its own
+ * subfolders.
+ */
+export function storeFolderMoveTargets(sourcePath: string, allFolders: readonly string[]): StoreFolderMoveTarget[] {
+  const source = normalizeStorePath(sourcePath);
+  const sourceParent = parentOfStorePath(source);
+  const targets: StoreFolderMoveTarget[] = [
+    { path: "", name: "", depth: 0, current: sourceParent === "" },
+  ];
+  for (const raw of allFolders) {
+    const candidate = normalizeStorePath(raw);
+    if (!candidate) continue;
+    if (candidate === source || candidate.startsWith(`${source}/`)) continue;
+    const parts = candidate.split("/");
+    targets.push({
+      path: candidate,
+      name: parts[parts.length - 1],
+      depth: parts.length,
+      current: candidate === sourceParent,
+    });
+  }
+  return targets;
+}
