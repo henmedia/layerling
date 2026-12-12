@@ -89,5 +89,7 @@ describe("a screw or bayonet cap's rounded or chamfered top edge", () => {
     expect(lidTopEdgeFits({ type: "bayonet" })).toBe(true);
     expect(lidTopEdgeFits({ type: "screwIn" })).toBe(false);
     expect(lidTopEdgeFits({ type: "plug" })).toBe(false);
+    expect(lidTopEdgeFits({ type: "screw", tether: true })).toBe(false);
+    expect(lidTopEdgeFits({ type: "bayonet", tether: false })).toBe(true);
   });
 });
