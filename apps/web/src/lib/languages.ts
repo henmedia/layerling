@@ -108,7 +108,7 @@ export const LANGUAGE_INFO: Readonly<Record<Language, LanguageInfo>> = {
     readme: "README.md",
     quickstartAnchor: "windows-quickstart",
     legal: { imprint: "Údaje o provozovateli", privacy: "Ochrana osobních údajů" },
-    keyNames: { Shift: "Shift", Delete: "Delete", Home: "Home", Click: "Kliknutí", RightClick: "Pravé tlačítko", MiddleClick: "Prostřední tlačítko", Drag: "Tažení" },
+    keyNames: { Space: "Mezerník", Shift: "Shift", Delete: "Delete", Home: "Home", Click: "Kliknutí", RightClick: "Pravé tlačítko", MiddleClick: "Prostřední tlačítko", Drag: "Tažení" },
     asciiUmlauts: false,
     complete: true,
     guide: {
@@ -182,7 +182,7 @@ export const LANGUAGE_INFO: Readonly<Record<Language, LanguageInfo>> = {
     readme: "README.md",
     quickstartAnchor: "windows-quickstart",
     legal: { imprint: "Imprint", privacy: "Privacy Policy" },
-    keyNames: { RightClick: "Klik kanan", MiddleClick: "Klik tengah" },
+    keyNames: { Space: "Bar ruang", RightClick: "Klik kanan", MiddleClick: "Klik tengah" },
     asciiUmlauts: false,
     complete: false,
     guide: {
@@ -219,7 +219,7 @@ export const LANGUAGE_INFO: Readonly<Record<Language, LanguageInfo>> = {
     readme: "README.md",
     quickstartAnchor: "windows-quickstart",
     legal: { imprint: "Imprint", privacy: "Privacy Policy" },
-    keyNames: { RightClick: "คลิกขวา", MiddleClick: "คลิกกลาง" },
+    keyNames: { Space: "เว้นวรรค", RightClick: "คลิกขวา", MiddleClick: "คลิกกลาง" },
     asciiUmlauts: false,
     complete: false,
     guide: {
@@ -299,6 +299,7 @@ export const LANGUAGE_INFO: Readonly<Record<Language, LanguageInfo>> = {
     legal: { imprint: "Aviso legal", privacy: "Política de privacidad" },
     // The labels of a Spanish keyboard.
     keyNames: {
+      Space: "Espacio",
       Ctrl: "Ctrl",
       Shift: "Mayús",
       Delete: "Supr",
@@ -352,7 +353,7 @@ export const LANGUAGE_INFO: Readonly<Record<Language, LanguageInfo>> = {
     quickstartAnchor: "windows-quickstart",
     legal: { imprint: "Utgiverinformasjon", privacy: "Personvern" },
     // Norwegian keyboards label the keys in English; only the mouse actions get Norwegian names.
-    keyNames: { Click: "Klikk", RightClick: "Høyreklikk", MiddleClick: "Midtklikk", Drag: "Dra" },
+    keyNames: { Space: "Mellomrom", Click: "Klikk", RightClick: "Høyreklikk", MiddleClick: "Midtklikk", Drag: "Dra" },
     asciiUmlauts: false,
     complete: false,
     guide: {
@@ -389,7 +390,7 @@ export const LANGUAGE_INFO: Readonly<Record<Language, LanguageInfo>> = {
     readme: "README.nl.md",
     quickstartAnchor: "snelstart-op-windows",
     legal: { imprint: "Colofon", privacy: "Privacybeleid" },
-    keyNames: { Click: "Klik", RightClick: "Rechtsklik", MiddleClick: "Middelklik", Drag: "Slepen" },
+    keyNames: { Space: "Spatiebalk", Click: "Klik", RightClick: "Rechtsklik", MiddleClick: "Middelklik", Drag: "Slepen" },
     asciiUmlauts: false,
     complete: true,
     guide: {
@@ -427,6 +428,7 @@ export const LANGUAGE_INFO: Readonly<Record<Language, LanguageInfo>> = {
     quickstartAnchor: "windows-quickstart",
     legal: { imprint: "Mentions légales", privacy: "Politique de confidentialité" },
     keyNames: {
+      Space: "Espace",
       Ctrl: "Ctrl",
       Shift: "Maj",
       Delete: "Suppr",
@@ -475,7 +477,7 @@ export const LANGUAGE_INFO: Readonly<Record<Language, LanguageInfo>> = {
     quickstartAnchor: "szybki-start-w-windows",
     legal: { imprint: "Nota prawna", privacy: "Polityka prywatności" },
     // Polish keyboards label most keys in English; only the mouse actions get Polish names.
-    keyNames: { Click: "Klik", RightClick: "Prawy klik", MiddleClick: "Środkowy klik", Drag: "Przeciągnij" },
+    keyNames: { Space: "Spacja", Click: "Klik", RightClick: "Prawy klik", MiddleClick: "Środkowy klik", Drag: "Przeciągnij" },
     asciiUmlauts: false,
     complete: false,
     guide: {
@@ -514,7 +516,7 @@ export const LANGUAGE_INFO: Readonly<Record<Language, LanguageInfo>> = {
     quickstartAnchor: "windows-quickstart",
     legal: { imprint: "Künye", privacy: "Gizlilik" },
     // Turkish keyboards label the keys in English; only the mouse actions get Turkish names.
-    keyNames: { Click: "Tık", RightClick: "Sağ tık", MiddleClick: "Orta tık", Drag: "Sürükle" },
+    keyNames: { Space: "Boşluk", Click: "Tık", RightClick: "Sağ tık", MiddleClick: "Orta tık", Drag: "Sürükle" },
     asciiUmlauts: false,
     complete: false,
     guide: {
@@ -551,7 +553,7 @@ export const LANGUAGE_INFO: Readonly<Record<Language, LanguageInfo>> = {
     readme: "README.md",
     quickstartAnchor: "windows-quickstart",
     legal: { imprint: "Выходные данные", privacy: "Политика конфиденциальности" },
-    keyNames: { Ctrl: "Ctrl", Shift: "Shift", Delete: "Del", Backspace: "Backspace", Home: "Home", Click: "Щёлчок", RightClick: "Правый клик", MiddleClick: "Средний клик", Drag: "Перетаскивание" },
+    keyNames: { Space: "Пробел", Ctrl: "Ctrl", Shift: "Shift", Delete: "Del", Backspace: "Backspace", Home: "Home", Click: "Щёлчок", RightClick: "Правый клик", MiddleClick: "Средний клик", Drag: "Перетаскивание" },
     asciiUmlauts: false,
     complete: true,
     guide: {
@@ -592,7 +594,7 @@ export const LANGUAGE_INFO: Readonly<Record<Language, LanguageInfo>> = {
     readme: "README.md",
     quickstartAnchor: "windows-quickstart",
     legal: { imprint: "Informações legais", privacy: "Política de privacidade" },
-    keyNames: { Click: "Clique", RightClick: "Clique direito", MiddleClick: "Clique do meio", Drag: "Arraste" },
+    keyNames: { Space: "Espaço", Click: "Clique", RightClick: "Clique direito", MiddleClick: "Clique do meio", Drag: "Arraste" },
     asciiUmlauts: false,
     complete: false,
     guide: {
@@ -630,7 +632,7 @@ export const LANGUAGE_INFO: Readonly<Record<Language, LanguageInfo>> = {
     readme: "README.md",
     quickstartAnchor: "windows-quickstart",
     legal: { imprint: "Informações legais", privacy: "Política de privacidade" },
-    keyNames: { Click: "Clique", RightClick: "Clique com o botão direito", MiddleClick: "Clique com o botão do meio", Drag: "Arrastar" },
+    keyNames: { Space: "Espaço", Click: "Clique", RightClick: "Clique com o botão direito", MiddleClick: "Clique com o botão do meio", Drag: "Arrastar" },
     asciiUmlauts: false,
     complete: false,
     guide: {
@@ -672,7 +674,7 @@ export const LANGUAGE_INFO: Readonly<Record<Language, LanguageInfo>> = {
     quickstartAnchor: "windows-quickstart",
     legal: { imprint: "Yhteystiedot", privacy: "Tietosuoja" },
     // Finnish keyboards label the keys in English; only the mouse actions get Finnish names.
-    keyNames: { Click: "Napsautus", RightClick: "Oikea napsautus", MiddleClick: "Keskinapsautus", Drag: "Vedä" },
+    keyNames: { Space: "Välilyönti", Click: "Napsautus", RightClick: "Oikea napsautus", MiddleClick: "Keskinapsautus", Drag: "Vedä" },
     asciiUmlauts: false,
     complete: false,
     guide: {
@@ -713,7 +715,7 @@ export const LANGUAGE_INFO: Readonly<Record<Language, LanguageInfo>> = {
     quickstartAnchor: "windows-quickstart",
     legal: { imprint: "Informații legale", privacy: "Confidențialitate" },
     // Romanian keyboards label the keys in English; only the mouse actions get Romanian names.
-    keyNames: { Click: "Clic", RightClick: "Clic dreapta", MiddleClick: "Clic mijloc", Drag: "Trage" },
+    keyNames: { Space: "Spațiu", Click: "Clic", RightClick: "Clic dreapta", MiddleClick: "Clic mijloc", Drag: "Trage" },
     asciiUmlauts: false,
     complete: false,
     guide: {
@@ -750,7 +752,7 @@ export const LANGUAGE_INFO: Readonly<Record<Language, LanguageInfo>> = {
     readme: "README.md",
     quickstartAnchor: "windows-quickstart",
     legal: { imprint: "Odtis", privacy: "Zasebnost" },
-    keyNames: { Click: "Klik", RightClick: "Desni klik", MiddleClick: "Srednji klik", Drag: "Vlečenje" },
+    keyNames: { Space: "Preslednica", Click: "Klik", RightClick: "Desni klik", MiddleClick: "Srednji klik", Drag: "Vlečenje" },
     asciiUmlauts: false,
     complete: true,
     guide: {
@@ -788,6 +790,7 @@ export const LANGUAGE_INFO: Readonly<Record<Language, LanguageInfo>> = {
     quickstartAnchor: "snabbstart-i-windows",
     legal: { imprint: "Juridisk information", privacy: "Integritetspolicy" },
     keyNames: {
+      Space: "Blanksteg",
       Ctrl: "Ctrl",
       Shift: "Skift",
       Delete: "Delete",
@@ -843,7 +846,7 @@ export const LANGUAGE_INFO: Readonly<Record<Language, LanguageInfo>> = {
     quickstartAnchor: "windows-quickstart",
     legal: { imprint: "Impresszum", privacy: "Adatvédelem" },
     // Hungarian keyboards label the keys in English; only the mouse actions get Hungarian names.
-    keyNames: { Click: "Kattintás", RightClick: "Jobb kattintás", MiddleClick: "Középső kattintás", Drag: "Húzás" },
+    keyNames: { Space: "Szóköz", Click: "Kattintás", RightClick: "Jobb kattintás", MiddleClick: "Középső kattintás", Drag: "Húzás" },
     asciiUmlauts: false,
     complete: false,
     guide: {
@@ -882,7 +885,7 @@ export const LANGUAGE_INFO: Readonly<Record<Language, LanguageInfo>> = {
     readme: "README.md",
     quickstartAnchor: "windows-quickstart",
     legal: { imprint: "Impressum", privacy: "Privatlivspolitik" },
-    keyNames: { RightClick: "Højreklik", MiddleClick: "Midterklik" },
+    keyNames: { Space: "Mellemrum", RightClick: "Højreklik", MiddleClick: "Midterklik" },
     asciiUmlauts: false,
     complete: false,
     guide: {
@@ -925,6 +928,7 @@ export const LANGUAGE_INFO: Readonly<Record<Language, LanguageInfo>> = {
     quickstartAnchor: "windows-quickstart",
     legal: { imprint: "Note legali", privacy: "Informativa sulla privacy" },
     keyNames: {
+      Space: "Spazio",
       Ctrl: "Ctrl",
       Shift: "Maiusc",
       Delete: "Canc",
@@ -975,7 +979,7 @@ export const LANGUAGE_INFO: Readonly<Record<Language, LanguageInfo>> = {
     readme: "README.md",
     quickstartAnchor: "windows-quickstart",
     legal: { imprint: "פרטי המפעיל", privacy: "מדיניות פרטיות" },
-    keyNames: { Click: "לחיצה", RightClick: "לחיצה ימנית", MiddleClick: "לחיצה אמצעית", Drag: "גרירה" },
+    keyNames: { Space: "רווח", Click: "לחיצה", RightClick: "לחיצה ימנית", MiddleClick: "לחיצה אמצעית", Drag: "גרירה" },
     asciiUmlauts: false,
     complete: false,
     guide: {
@@ -1015,7 +1019,7 @@ export const LANGUAGE_INFO: Readonly<Record<Language, LanguageInfo>> = {
     readme: "README.ar.md",
     quickstartAnchor: "البدء-السريع-على-windows",
     legal: { imprint: "بيانات الناشر", privacy: "سياسة الخصوصية" },
-    keyNames: { Click: "نقرة", RightClick: "نقرة بالزر الأيمن", MiddleClick: "نقرة بالزر الأوسط", Drag: "سحب" },
+    keyNames: { Space: "مسافة", Click: "نقرة", RightClick: "نقرة بالزر الأيمن", MiddleClick: "نقرة بالزر الأوسط", Drag: "سحب" },
     asciiUmlauts: false,
     complete: false,
     guide: {
@@ -1056,7 +1060,7 @@ export const LANGUAGE_INFO: Readonly<Record<Language, LanguageInfo>> = {
     quickstartAnchor: "windows-quickstart",
     legal: { imprint: "운영자 정보", privacy: "개인정보 처리방침" },
     // Korean keyboards label the keys in English; only the mouse actions get Korean names.
-    keyNames: { Click: "클릭", RightClick: "오른쪽 클릭", MiddleClick: "가운데 클릭", Drag: "드래그" },
+    keyNames: { Space: "스페이스바", Click: "클릭", RightClick: "오른쪽 클릭", MiddleClick: "가운데 클릭", Drag: "드래그" },
     asciiUmlauts: false,
     complete: false,
     guide: {
@@ -1096,7 +1100,7 @@ export const LANGUAGE_INFO: Readonly<Record<Language, LanguageInfo>> = {
     readme: "README.ja.md",
     quickstartAnchor: "windows-クイックスタート",
     legal: { imprint: "運営者情報", privacy: "プライバシーポリシー" },
-    keyNames: { Click: "クリック", RightClick: "右クリック", MiddleClick: "中クリック", Drag: "ドラッグ" },
+    keyNames: { Space: "スペース", Click: "クリック", RightClick: "右クリック", MiddleClick: "中クリック", Drag: "ドラッグ" },
     asciiUmlauts: false,
     complete: false,
     guide: {
@@ -1137,7 +1141,7 @@ export const LANGUAGE_INFO: Readonly<Record<Language, LanguageInfo>> = {
     quickstartAnchor: "windows-快速上手",
     legal: { imprint: "版本说明", privacy: "隐私政策" },
     // Chinese keyboards label the keys in English; only the mouse actions get Chinese names.
-    keyNames: { Ctrl: "Ctrl", Shift: "Shift", Delete: "Delete", Backspace: "Backspace", Home: "Home", End: "End", "Page Up": "Page Up", "Page Down": "Page Down", Enter: "Enter", Click: "单击", RightClick: "右键单击", MiddleClick: "中键单击", Drag: "拖动" },
+    keyNames: { Space: "空格", Ctrl: "Ctrl", Shift: "Shift", Delete: "Delete", Backspace: "Backspace", Home: "Home", End: "End", "Page Up": "Page Up", "Page Down": "Page Down", Enter: "Enter", Click: "单击", RightClick: "右键单击", MiddleClick: "中键单击", Drag: "拖动" },
     asciiUmlauts: false,
     complete: false,
     guide: {
@@ -1177,7 +1181,7 @@ export const LANGUAGE_INFO: Readonly<Record<Language, LanguageInfo>> = {
     quickstartAnchor: "windows-快速上手",
     legal: { imprint: "版本說明", privacy: "隱私權政策" },
     // Chinese keyboards label the keys in English; only the mouse actions get Chinese names.
-    keyNames: { Ctrl: "Ctrl", Shift: "Shift", Delete: "Delete", Backspace: "Backspace", Home: "Home", End: "End", "Page Up": "Page Up", "Page Down": "Page Down", Enter: "Enter", Click: "點擊", RightClick: "右鍵點擊", MiddleClick: "中鍵點擊", Drag: "拖曳" },
+    keyNames: { Space: "空白鍵", Ctrl: "Ctrl", Shift: "Shift", Delete: "Delete", Backspace: "Backspace", Home: "Home", End: "End", "Page Up": "Page Up", "Page Down": "Page Down", Enter: "Enter", Click: "點擊", RightClick: "右鍵點擊", MiddleClick: "中鍵點擊", Drag: "拖曳" },
     asciiUmlauts: false,
     complete: false,
     guide: {
