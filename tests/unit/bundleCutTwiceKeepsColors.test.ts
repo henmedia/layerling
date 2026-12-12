@@ -66,3 +66,32 @@ describe("the walls of a second cut inside an enclosing colour (Discussion #2604
     expect(green).toBe(0);
   });
 });
+
+describe("a coloured cut group inside a bundle, cut again (Discussion #2604, round 3)", () => {
+  it("keeps the red walls of a void in the plate", async () => {
+    const plate = box("plate", RED, 0, { width: 20, depth: 20, size: 20, height: 10 });
+    const frame = [
+      box("left", GREEN, -12, { width: 4, depth: 28, size: 28, height: 10 }), box("right", GREEN, 12, { width: 4, depth: 28, size: 28, height: 10 }),
+      box("front", GREEN, 0, { width: 28, depth: 4, size: 28, height: 10, z: 12 }), box("back", GREEN, 0, { width: 28, depth: 4, size: 28, height: 10, z: -12 }),
+    ];
+    const tag = { ...groupedShape([plate, ...frame])!, groupOperation: "bundle", layeredText: true } as WorkplaneShape;
+    const first = await buildGroupedShapeFromSelection([tag, box("h1", RED, -5, { hole: true, width: 4, depth: 4, size: 4, height: 6 })], 250_000);
+    const outer = { ...groupedShape([first.group!, box("extra", GREEN, 40, { width: 10, depth: 10, size: 10, height: 10 })])!, groupOperation: "bundle" } as WorkplaneShape;
+    const second = await buildGroupedShapeFromSelection([outer, box("h2", RED, 5, { hole: true, width: 4, depth: 4, size: 4, height: 4, elevation: 2 })], 250_000);
+    const geometry = buildPartColoredMeshGeometry(second.group!.importedMesh!, second.group!.groupedShapes!)!;
+    const colorAttribute = geometry.getAttribute("color");
+    const positions = geometry.getAttribute("position");
+    let red = 0;
+    let green = 0;
+    // The mesh is centred on its group: the void, at x = 5 in the tag, lies at 5 minus the group's x.
+    const voidX = 5 - second.group!.x;
+    for (let index = 0; index < positions.count; index += 1) {
+      const x = positions.getX(index);
+      const y = positions.getY(index);
+      if (Math.abs(x - voidX) > 2.6 || y < 1.5 || y > 6.5) continue;
+      if (colorAttribute.getX(index) > 0.5) red += 1; else green += 1;
+    }
+    expect(green).toBe(0);
+    expect(red).toBeGreaterThan(0);
+  });
+});

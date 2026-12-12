@@ -61,7 +61,7 @@ import { createPipeClampGeometry, pipeClampNeedsKernel } from "@/lib/pipeClamp";
 import { createCagedLadderGeometry } from "@/lib/cagedLadderGeometry";
 import { createEntryStairsGeometry } from "@/lib/entryStairsGeometry";
 import { pictureFrameSettingsKey } from "@/lib/pictureFrame/frameSettings";
-import { buildGroupDisplayMesh, restoreGroupedChildren } from "@/lib/editorBooleans";
+import { buildGroupDisplayMesh, groupOpensAsDrawn, restoreGroupedChildren } from "@/lib/editorBooleans";
 import { boundsForShapesOfVertices } from "@/lib/editorMeshCore";
 import { customFontRevision, fontChangeCount } from "@/lib/textFonts";
 import { rulerTicks } from "@/lib/rulerDimensions";
@@ -4012,6 +4012,11 @@ export function getPartColoredMeshGeometry(shape: WorkplaneShape): THREE.BufferG
   return geometry;
 }
 
+/** Whether a group or bundle holds, at any depth, a cut group that shows its parts' colours (a name tag cut by a pocket). */
+function holdsColoredCutGroup(group: WorkplaneShape): boolean {
+  return (group.groupedShapes ?? []).some((child) => Boolean(child.groupedShapes?.length) && ((Boolean(child.importedMesh) && groupShowsPartColors(child)) || holdsColoredCutGroup(child)));
+}
+
 export function buildPartColoredMeshGeometry(
   mesh: NonNullable<WorkplaneShape["importedMesh"]>,
   parts: WorkplaneShape[],
@@ -4024,7 +4029,7 @@ export function buildPartColoredMeshGeometry(
       // A part that is itself a cut group in several colours (a name tag with a magnet pocket, cut again) goes in by its
       // own closed parts, as the export has it: the faces of its mesh by colour are open shells, which cannot tell what
       // lies inside them (Discussion #2604, Antigravity round 2).
-      if (part.importedMesh && part.groupedShapes?.length && groupShowsPartColors(part) && !shapeHasShapeDeform(part) && !part.edgeTreatments?.length && !part.paint?.length) {
+      if (part.groupedShapes?.length && (part.importedMesh || holdsColoredCutGroup(part)) && groupShowsPartColors(part) && groupOpensAsDrawn(part) && !shapeHasShapeDeform(part) && !part.edgeTreatments?.length && !part.paint?.length && !part.surfaceTexture && !part.cylinderWrap && !part.vase) {
         const inner = restoreGroupedChildren(part);
         if (inner.length) {
           inner.forEach((child) => addPart(child, partIndex));
