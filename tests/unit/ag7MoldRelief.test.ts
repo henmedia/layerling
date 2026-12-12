@@ -163,7 +163,8 @@ describe("the relief stamp", () => {
     });
   });
 
-  it("works a free relief out finer when asked, and keeps the detail level to the ones it knows", async () => {
+  // Two and a half seconds alone, more than the five allowed when the whole suite shares the machine.
+  it("works a free relief out finer when asked, and keeps the detail level to the ones it knows", { timeout: 30_000 }, async () => {
     await withKernel((kernel, keep) => {
       const { Manifold } = kernel;
       const dome = keep(keep(keep(Manifold.sphere(30, 96)).translate([0, 0, -26])).intersect(keep(keep(Manifold.cube([16, 16, 10], true)).translate([0, 0, 5]))));
