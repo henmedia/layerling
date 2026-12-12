@@ -398,6 +398,16 @@ layerling でのパーツ作りは、どれもシェイプから始まります�
 
 例(Nゲージ):敷居まで3.6 mmを3段、有効幅6.5 mm、踏面1.3 mm、踊り場4 mmで、蹴上げ1.2 mmが3段、壁から6.6 mmになります。4段にしても踊り場は3.6 mmのままです。
 
+### グレーチング床の足場
+
+{{ui:shape.gratingPlatform}}は、模型の工場や産業建築のための踊り場や通路で、床は鋼製のグレーチング、まわりに手すりが付きます。背かご付きはしごや玄関階段とよく合います。{{ui:library.section.architecture}}にあります。印刷するときと同じく平らに置かれ、ひとつにつながった形になります。{{ui:gratingPlatform.length}}、{{ui:gratingPlatform.width}}、{{ui:gratingPlatform.thickness}}、{{ui:gratingPlatform.frame}}で床を決めます。枠の内側はグレーチングが自動で埋めます。
+
+{{ui:gratingPlatform.grating}}は、板の上のレリーフ(バーが深さ{{ui:gratingPlatform.reliefDepth}}の埋まった下地の上に立ちます。とても小さな縮尺向け)か、開口(バーの間に本当のすき間があり、どのバーも枠につながります)です。切り替えても、外形、上面、手すりは変わりません。主バーは均等に並ぶので、すき間はどれも{{ui:gratingPlatform.gap}}以上になります。{{ui:gratingPlatform.barsAlong}}で模様を90°回せます。{{ui:gratingPlatform.minimum}}の下の行に、バーの本数、実際のすき間、クロスバーの間隔が表示されます。開いたグレーチングのバーやすき間、または手すりが印刷の最小値より細いときは注意が出ます。
+
+辺ごとに手すりのスイッチがあります。{{ui:gratingPlatform.postSpacing}}は支柱の間隔の上限です。{{ui:gratingPlatform.midrail}}と{{ui:gratingPlatform.toePlate}}で、中ほどの横桟と足もとの板を加えます。{{ui:gratingPlatform.opening}}は、はしごや階段のために一つの辺の手すりにすき間を空け、その両側に支柱を立てます。{{ui:gratingPlatform.openingOffset}}は、前と後ろの辺では左端から、左と右の辺では後ろ端から測ります。
+
+例(Nゲージ):12 × 8 mm、枠0.8 mm、4つの辺すべてに手すり、左の辺の角から2 mmの位置に4 mmの開口(短い辺の中央)。主バー0.3 mm、すき間0.5 mm以上で、バーは7本、すき間は0.54 mmになります。クロスバーの間隔を1.5 mm以下にすると6本になり、間隔は1.49 mmです。
+
 ## パイプクランプ
 
 {{ui:shape.pipeClamp}}はパイプや棒を包み、ねじとナットで締め付けるクランプです。{{ui:library.section.connections}}にあります。印刷時の向きで平らに置かれ、パイプ軸が垂直、ねじ軸が水平になります。

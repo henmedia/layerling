@@ -398,6 +398,16 @@ Exemple : 45 mm de haut, 4,8 mm de large, montants et barreaux de 0,65 mm, un ba
 
 Exemple (échelle N) : 3,6 mm jusqu'au seuil en 3 contremarches, 6,5 mm de largeur libre, des marches de 1,3 mm et un palier de 4 mm donnent trois contremarches de 1,2 mm et une saillie de 6,6 mm ; avec 4 contremarches, le palier reste à 3,6 mm.
 
+### Une plateforme en caillebotis
+
+{{ui:shape.gratingPlatform}} est un palier ou une passerelle pour bâtiments industriels miniatures, avec un caillebotis en acier comme plancher et des garde-corps tout autour. Elle va bien avec l'échelle à crinoline et l'escalier d'entrée. Vous la trouvez sous {{ui:library.section.architecture}}. Elle est posée à plat, comme elle s'imprime, et forme un seul corps. {{ui:gratingPlatform.length}}, {{ui:gratingPlatform.width}}, {{ui:gratingPlatform.thickness}} et {{ui:gratingPlatform.frame}} règlent le plancher ; le caillebotis remplit tout seul le champ à l'intérieur du cadre.
+
+{{ui:gratingPlatform.grating}} est un relief sur une plaque (les barres reposent sur un fond plein de {{ui:gratingPlatform.reliefDepth}}, pour les très petites échelles) ou ajouré (de vraies ouvertures entre les barres, toutes reliées au cadre). Passer de l'un à l'autre garde l'emprise, le dessus et les garde-corps. Les barres porteuses sont réparties régulièrement, si bien que chaque écart fait au moins {{ui:gratingPlatform.gap}} ; {{ui:gratingPlatform.barsAlong}} tourne le motif de 90°. La ligne sous {{ui:gratingPlatform.minimum}} donne le nombre de barres, leur écart réel et l'écart des entretoises, et avertit quand les barres ou les écarts d'un caillebotis ajouré, ou le garde-corps, sont plus fins que le minimum d'impression.
+
+Chaque bord a son propre interrupteur de garde-corps. {{ui:gratingPlatform.postSpacing}} est l'écart maximal entre les poteaux ; {{ui:gratingPlatform.midrail}} et {{ui:gratingPlatform.toePlate}} ajoutent une lisse à mi-hauteur et une plinthe en bas. {{ui:gratingPlatform.opening}} laisse un passage dans le garde-corps d'un bord pour une échelle ou un escalier, avec un poteau de chaque côté ; {{ui:gratingPlatform.openingOffset}} se compte depuis l'extrémité gauche des bords avant et arrière et depuis l'extrémité arrière des bords gauche et droit.
+
+Exemple (échelle N) : 12 × 8 mm avec un cadre de 0,8 mm, des garde-corps sur les quatre bords et une ouverture de 4 mm à 2 mm du coin du bord gauche, au milieu du petit côté. Des barres porteuses de 0,3 mm avec des écarts d'au moins 0,5 mm donnent 7 barres avec des écarts de 0,54 mm, et des entretoises espacées d'au plus 1,5 mm en donnent 6, espacées de 1,49 mm.
+
 ## Collier de serrage
 
 {{ui:shape.pipeClamp}} entoure un tube ou une tige et se serre avec une vis et un écrou. Vous le trouvez sous {{ui:library.section.connections}}. Il repose à plat comme à l'impression, axe du tube vertical et vis horizontale.

@@ -398,6 +398,16 @@ Exempel: 45 mm hög, 4,8 mm bred, vangar och stegpinnar 0,65 mm, en stegpinne va
 
 Exempel (skala N): 3,6 mm till tröskeln i 3 sättsteg, 6,5 mm fri bredd, steg på 1,3 mm och ett vilplan på 4 mm ger tre sättsteg på 1,2 mm och 6,6 mm från väggen; med 4 sättsteg stannar vilplanet på 3,6 mm.
 
+### En plattform med gallerdurk
+
+{{ui:shape.gratingPlatform}} är ett podium eller en gångbrygga för modeller av industribyggnader, med en gallerdurk av stål som golv och räcken runt om. Den passar bra ihop med stegen med ryggskydd och entrétrappan. Du hittar den under {{ui:library.section.architecture}}. Den ligger platt som den skrivs ut och blir en enda sammanhängande kropp. {{ui:gratingPlatform.length}}, {{ui:gratingPlatform.width}}, {{ui:gratingPlatform.thickness}} och {{ui:gratingPlatform.frame}} bestämmer golvet; gallret fyller själv fältet innanför ramen.
+
+{{ui:gratingPlatform.grating}} är en relief på en platta (stavarna står på ett massivt underlag, {{ui:gratingPlatform.reliefDepth}} djupt, för mycket små skalor) eller öppet (riktiga öppningar mellan stavarna, allt fäst i ramen). När du byter mellan dem behålls grundytan, ovansidan och räckena. Bärstavarna fördelas jämnt, så varje mellanrum är minst {{ui:gratingPlatform.gap}}; {{ui:gratingPlatform.barsAlong}} vrider mönstret 90°. Raden under {{ui:gratingPlatform.minimum}} anger antalet stavar, deras verkliga mellanrum och tvärstavarnas avstånd, och varnar när ett öppet gallers stavar eller mellanrum, eller räcket, är tunnare än utskriftsminimum.
+
+Varje kant har sin egen brytare för räcket. {{ui:gratingPlatform.postSpacing}} är det största avståndet mellan stolparna; {{ui:gratingPlatform.midrail}} och {{ui:gratingPlatform.toePlate}} lägger till en stång på halva höjden och en list nedtill. {{ui:gratingPlatform.opening}} lämnar ett glapp i en kants räcke för en stege eller trappa, med en stolpe på var sida; {{ui:gratingPlatform.openingOffset}} räknas från vänstra änden av den främre och bakre kanten och från bakre änden av vänster och höger kant.
+
+Exempel (skala N): 12 × 8 mm med en ram på 0,8 mm, räcken på alla fyra kanterna och en öppning på 4 mm, 2 mm från hörnet på vänster kant, alltså mitt på den korta kanten. Bärstavar på 0,3 mm med minst 0,5 mm mellanrum ger 7 stavar med 0,54 mm mellanrum, och tvärstavar högst 1,5 mm isär ger 6 stycken, 1,49 mm isär.
+
 ## Rörklämma
 
 {{ui:shape.pipeClamp}} omsluter ett rör eller en stång och dras åt med skruv och mutter. Du hittar den under {{ui:library.section.connections}}. Den ligger platt som den skrivs ut, med röret lodrätt och skruven vågrätt.

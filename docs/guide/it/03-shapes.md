@@ -394,6 +394,16 @@ Esempio: 45 mm di altezza, 4,8 mm di larghezza, montanti e pioli da 0,65 mm, un 
 
 Esempio (scala N): 3,6 mm fino alla soglia in 3 alzate, 6,5 mm liberi, pedate di 1,3 mm e un pianerottolo di 4 mm danno tre alzate da 1,2 mm e 6,6 mm dal muro; con 4 alzate il pianerottolo resta a 3,6 mm.
 
+### Una piattaforma con grigliato
+
+{{ui:shape.gratingPlatform}} è un ballatoio o una passerella per edifici industriali in scala, con un grigliato d'acciaio come piano e parapetti tutt'intorno. Si abbina bene alla scala alla marinara con gabbia e alla scala d'ingresso. La trovi in {{ui:library.section.architecture}}. Sta distesa come si stampa ed è un unico corpo. {{ui:gratingPlatform.length}}, {{ui:gratingPlatform.width}}, {{ui:gratingPlatform.thickness}} e {{ui:gratingPlatform.frame}} definiscono il piano; il grigliato riempie da solo il campo dentro il telaio.
+
+{{ui:gratingPlatform.grating}} è un rilievo su una piastra (le barre stanno su una base piena, profonda {{ui:gratingPlatform.reliefDepth}}, per le scale molto piccole) oppure aperto (vere aperture tra le barre, tutte unite al telaio). Passando dall'uno all'altro restano uguali l'ingombro, il piano superiore e i parapetti. Le barre portanti sono distribuite in modo uniforme, così ogni spazio è almeno {{ui:gratingPlatform.gap}}; {{ui:gratingPlatform.barsAlong}} ruota il disegno di 90°. La riga sotto {{ui:gratingPlatform.minimum}} indica il numero di barre, il loro spazio reale e la distanza delle barre trasversali, e avverte quando le barre o gli spazi di un grigliato aperto, o il parapetto, sono più sottili del minimo di stampa.
+
+Ogni bordo ha il suo interruttore per il parapetto. {{ui:gratingPlatform.postSpacing}} è la distanza massima tra i montanti; {{ui:gratingPlatform.midrail}} e {{ui:gratingPlatform.toePlate}} aggiungono un corrente a metà altezza e una tavola al piede. {{ui:gratingPlatform.opening}} lascia un varco nel parapetto di un bordo per una scala, con un montante su ogni lato; {{ui:gratingPlatform.openingOffset}} si misura dall'estremità sinistra dei bordi davanti e dietro e dall'estremità posteriore dei bordi sinistro e destro.
+
+Esempio (scala N): 12 × 8 mm con un telaio di 0,8 mm, parapetti su tutti e quattro i bordi e un'apertura di 4 mm a 2 mm dall'angolo del bordo sinistro, al centro del lato corto. Barre portanti di 0,3 mm con spazi di almeno 0,5 mm danno 7 barre con spazi di 0,54 mm, e barre trasversali a non più di 1,5 mm danno 6 barre a 1,49 mm l'una dall'altra.
+
 ## Fascetta per tubo
 
 {{ui:shape.pipeClamp}} avvolge un tubo o una barra e si stringe con vite e dado. Si trova in {{ui:library.section.connections}}. Poggia in piano come si stampa, con l'asse del tubo verticale e la vite orizzontale.

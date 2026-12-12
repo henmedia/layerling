@@ -398,6 +398,16 @@ layerling의 모든 파트는 도형에서 시작합니다. 도형을 조합하�
 
 예 (N 스케일): 문턱까지 3.6 mm를 3단, 유효 폭 6.5 mm, 디딤판 1.3 mm, 층계참 4 mm로 하면 1.2 mm 챌판 세 개와 벽에서 6.6 mm가 됩니다. 4단으로 바꿔도 층계참은 3.6 mm에 남습니다.
 
+### 그레이팅 플랫폼
+
+{{ui:shape.gratingPlatform}}은 모형 산업 건물을 위한 층계참이나 통로로, 바닥은 강철 그레이팅이고 둘레에 난간이 있습니다. 등받이울 사다리, 출입 계단과 잘 어울립니다. {{ui:library.section.architecture}}에 있습니다. 출력할 때처럼 평평하게 놓이며 하나로 이어진 몸체가 됩니다. {{ui:gratingPlatform.length}}, {{ui:gratingPlatform.width}}, {{ui:gratingPlatform.thickness}}, {{ui:gratingPlatform.frame}}로 바닥을 정합니다. 테두리 안쪽은 그레이팅이 저절로 채웁니다.
+
+{{ui:gratingPlatform.grating}}은 판 위의 부조(바가 깊이 {{ui:gratingPlatform.reliefDepth}}의 꽉 찬 받침 위에 섭니다. 아주 작은 축척용)이거나 뚫림(바 사이에 실제 틈이 있고 모든 바가 테두리에 이어집니다)입니다. 서로 바꿔도 바닥 크기, 윗면, 난간은 그대로입니다. 메인 바는 고르게 놓이므로 틈은 모두 {{ui:gratingPlatform.gap}} 이상입니다. {{ui:gratingPlatform.barsAlong}}은 무늬를 90° 돌립니다. {{ui:gratingPlatform.minimum}} 아래 줄에 바의 개수, 실제 틈, 크로스 바 간격이 나오며, 뚫린 그레이팅의 바나 틈, 또는 난간이 출력 최소값보다 얇으면 경고합니다.
+
+가장자리마다 난간 스위치가 따로 있습니다. {{ui:gratingPlatform.postSpacing}}은 기둥 사이의 최대 거리입니다. {{ui:gratingPlatform.midrail}}와 {{ui:gratingPlatform.toePlate}}은 중간 가로대와 바닥 쪽 판을 더합니다. {{ui:gratingPlatform.opening}}는 사다리나 계단을 위해 한 가장자리의 난간에 틈을 내고 양옆에 기둥을 세웁니다. {{ui:gratingPlatform.openingOffset}}는 앞쪽과 뒤쪽 가장자리에서는 왼쪽 끝부터, 왼쪽과 오른쪽 가장자리에서는 뒤쪽 끝부터 잽니다.
+
+예 (N 스케일): 12 × 8 mm, 테두리 0.8 mm, 네 가장자리 모두 난간, 왼쪽 가장자리 모서리에서 2 mm 떨어진 4 mm 개구부(짧은 변의 가운데). 메인 바 0.3 mm에 틈을 0.5 mm 이상으로 하면 바 7개와 0.54 mm 틈이 되고, 크로스 바 간격을 1.5 mm 이하로 하면 6개가 1.49 mm 간격으로 놓입니다.
+
 ## 파이프 클램프
 
 {{ui:shape.pipeClamp}}는 파이프나 봉을 감싸고 나사와 너트로 조이는 클램프입니다. {{ui:library.section.connections}}에 있습니다. 출력 방향 그대로 평평하게 놓이며 파이프 축은 수직, 나사 축은 수평입니다.

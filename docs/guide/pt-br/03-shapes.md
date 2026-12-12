@@ -398,6 +398,16 @@ Exemplo: 45 mm de altura, 4,8 mm de largura, montantes e degraus de 0,65 mm, um 
 
 Exemplo (escala N): 3,6 mm até a soleira em 3 espelhos, 6,5 mm livres, pisos de 1,3 mm e um patamar de 4 mm dão três espelhos de 1,2 mm e 6,6 mm a partir da parede; com 4 espelhos o patamar continua a 3,6 mm.
 
+### Uma plataforma com grade de piso
+
+{{ui:shape.gratingPlatform}} é um patamar ou passarela para prédios industriais em miniatura, com uma grade de piso de aço como piso e guarda-corpo em volta. Combina bem com a escada marinheiro com gaiola e com a escada de entrada. Você a encontra em {{ui:library.section.architecture}}. Ela fica deitada como é impressa e sai como um só corpo. {{ui:gratingPlatform.length}}, {{ui:gratingPlatform.width}}, {{ui:gratingPlatform.thickness}} e {{ui:gratingPlatform.frame}} definem o piso; a grade preenche sozinha o campo dentro da moldura.
+
+{{ui:gratingPlatform.grating}} é um relevo sobre uma placa (as barras ficam sobre uma base maciça, com {{ui:gratingPlatform.reliefDepth}} de profundidade, para escalas muito pequenas) ou vazada (vãos de verdade entre as barras, todas ligadas à moldura). Trocar de um para o outro mantém a área ocupada, o topo e o guarda-corpo. As barras portantes são distribuídas por igual, então cada vão tem pelo menos {{ui:gratingPlatform.gap}}; {{ui:gratingPlatform.barsAlong}} gira o desenho em 90°. A linha abaixo de {{ui:gratingPlatform.minimum}} mostra o número de barras, o vão real e a distância entre as barras transversais, e avisa quando as barras ou os vãos de uma grade vazada, ou o guarda-corpo, são mais finos que o mínimo de impressão.
+
+Cada borda tem a sua própria chave de guarda-corpo. {{ui:gratingPlatform.postSpacing}} é a maior distância entre os postes; {{ui:gratingPlatform.midrail}} e {{ui:gratingPlatform.toePlate}} acrescentam uma travessa no meio e uma placa junto ao piso. {{ui:gratingPlatform.opening}} deixa um vão no guarda-corpo de uma borda para uma escada, com um poste de cada lado; {{ui:gratingPlatform.openingOffset}} conta a partir da ponta esquerda das bordas da frente e de trás e da ponta de trás das bordas esquerda e direita.
+
+Exemplo (escala N): 12 × 8 mm com moldura de 0,8 mm, guarda-corpo nas quatro bordas e uma abertura de 4 mm a 2 mm do canto da borda esquerda, no meio do lado curto. Barras portantes de 0,3 mm com vãos de pelo menos 0,5 mm dão 7 barras com vãos de 0,54 mm, e barras transversais a no máximo 1,5 mm dão 6 delas, a 1,49 mm uma da outra.
+
 ## Abraçadeira de tubo
 
 {{ui:shape.pipeClamp}} envolve um tubo ou barra e aperta com parafuso e porca. Fica em {{ui:library.section.connections}}. Ela fica deitada como será impressa, com o eixo do tubo vertical e o parafuso horizontal.

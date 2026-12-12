@@ -27,6 +27,7 @@ import { createVesaPlateGeometry } from "@/lib/vesaPlate";
 import { createPipeClampGeometry } from "@/lib/pipeClamp";
 import { createCagedLadderGeometry } from "@/lib/cagedLadderGeometry";
 import { createEntryStairsGeometry } from "@/lib/entryStairsGeometry";
+import { createGratingPlatformGeometry } from "@/lib/gratingPlatformGeometry";
 import { createSlotGeometry } from "@/lib/slotGeometry";
 import { createDovetailGeometry } from "@/lib/dovetailGeometry";
 import { createSkadisGeometry } from "@/lib/skadisGeometry";
@@ -943,6 +944,9 @@ function geometryMeshForShape(shape: WorkplaneShape): MeshData | null {
     case "entryStairs":
       geometry = createEntryStairsGeometry({ ...shape, width, depth, height });
       break;
+    case "gratingPlatform":
+      geometry = createGratingPlatformGeometry({ ...shape, width, depth, height });
+      break;
     case "pictureFrame":
       geometry = createPictureFrameGeometry(shape);
       break;
@@ -1182,6 +1186,8 @@ function rememberUnplacedMesh(shape: WorkplaneShape, mesh: MeshData) {
   if (shape.kind === "archPart" && !loadedManifoldRuntime()) return;
   // So are entry stairs (Discussion #2602): their steps, planks, posts and rails overlap until the kernel joins them.
   if (shape.kind === "entryStairs" && !loadedManifoldRuntime()) return;
+  // And a grating platform (Discussion #2637): its frame, bars, posts and rails overlap until the kernel joins them.
+  if (shape.kind === "gratingPlatform" && !loadedManifoldRuntime()) return;
   // So are a Skadis part, a Gridfinity bin and a box with a frame: before the kernel they are a plain stand-in (no slots,
   // shelves, dividers or round ends), which every later reader of the mesh would have kept (Antigravity round 33).
   if ((shape.kind === "skadis" || shape.kind === "gridfinity" || shape.kind === "box" || shape.kind === "roundedBox") && !loadedManifoldRuntime()) return;

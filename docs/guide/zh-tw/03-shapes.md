@@ -394,6 +394,16 @@ layerling 的每個零件都從一個形狀開始。其餘一切都是由形狀�
 
 範例(N 比例):到門檻 3.6 mm 分 3 階、淨寬 6.5 mm、踏面 1.3 mm、平台 4 mm,得到三階 1.2 mm、離牆 6.6 mm;改成 4 階時平台仍在 3.6 mm。
 
+### 格柵平台
+
+{{ui:shape.gratingPlatform}} 是用於模型工業建築的平台或走道，台面是鋼製格柵，四周有扶手。它和附護籠爬梯、入口階梯很搭配。它在 {{ui:library.section.architecture}} 下。它像列印時那樣平躺，產生一個連成一體的實體。{{ui:gratingPlatform.length}}、{{ui:gratingPlatform.width}}、{{ui:gratingPlatform.thickness}} 和 {{ui:gratingPlatform.frame}} 決定台面；格柵會自動填滿邊框內的區域。
+
+{{ui:gratingPlatform.grating}} 可選板上浮雕（主條立在 {{ui:gratingPlatform.reliefDepth}} 深的實心底板上，適合很小的比例）或鏤空（條與條之間是真正的開口，全部與邊框相連）。在兩者之間切換時，外輪廓、頂面和扶手保持不變。主條平均分布，所以每個間隙至少為 {{ui:gratingPlatform.gap}}；{{ui:gratingPlatform.barsAlong}} 將圖案旋轉 90°。{{ui:gratingPlatform.minimum}} 下面的一行顯示主條數量、實際間隙和橫條間距，並在鏤空格柵的條或間隙、或者扶手比列印下限還細時發出提醒。
+
+每條邊都有自己的扶手開關。{{ui:gratingPlatform.postSpacing}} 是立柱之間的最大距離；{{ui:gratingPlatform.midrail}} 和 {{ui:gratingPlatform.toePlate}} 加上一根半高處的橫桿和一塊底部的擋板。{{ui:gratingPlatform.opening}} 在一條邊的扶手上留出缺口，供爬梯或階梯使用，缺口兩側各有一根立柱；{{ui:gratingPlatform.openingOffset}} 在前側和後側邊上從左端算起，在左側和右側邊上從後端算起。
+
+範例（N 比例）：12 × 8 mm，邊框 0.8 mm，四條邊都有扶手，左側邊上離角 2 mm 處有一個 4 mm 的開口，正好在短邊中間。0.3 mm 的主條、間隙至少 0.5 mm，得到 7 根主條、間隙 0.54 mm；橫條間距最多 1.5 mm，得到 6 根、間距 1.49 mm。
+
 ## 管夾
 
 {{ui:shape.pipeClamp}}包住管子或圓桿，用螺絲與螺帽鎖緊，位於{{ui:library.section.connections}}中。它依列印方向平放，管軸垂直，螺絲水平。

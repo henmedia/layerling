@@ -394,6 +394,16 @@ Voorbeeld: 45 mm hoog, 4,8 mm breed, bomen en sporten 0,65 mm, elke 3 mm een spo
 
 Voorbeeld (spoor N): 3,6 mm tot de drempel in 3 optredes, 6,5 mm vrij, treden van 1,3 mm en een bordes van 4 mm geven drie optredes van 1,2 mm en 6,6 mm vanaf de muur; met 4 optredes blijft het bordes op 3,6 mm.
 
+### Een platform met rooster
+
+{{ui:shape.gratingPlatform}} is een bordes of loopbrug voor industriegebouwen in modelvorm, met een stalen roostervloer en leuningen rondom. Het past goed bij de kooiladder en de toegangstrap. Je vindt het onder {{ui:library.section.architecture}}. Het ligt plat zoals het geprint wordt en is één samenhangend lichaam. {{ui:gratingPlatform.length}}, {{ui:gratingPlatform.width}}, {{ui:gratingPlatform.thickness}} en {{ui:gratingPlatform.frame}} bepalen de vloer; het rooster vult het veld binnen de rand vanzelf.
+
+{{ui:gratingPlatform.grating}} is een reliëf op een plaat (de staven staan op een massieve ondergrond van {{ui:gratingPlatform.reliefDepth}} diep, voor heel kleine schalen) of open (echte openingen tussen de staven, allemaal verbonden met de rand). Wissel je tussen de twee, dan blijven de afmetingen, de bovenkant en de leuningen gelijk. De draagstaven worden gelijkmatig verdeeld, zodat elke opening minstens {{ui:gratingPlatform.gap}} is; {{ui:gratingPlatform.barsAlong}} draait het patroon 90°. De regel onder {{ui:gratingPlatform.minimum}} geeft het aantal staven, hun echte opening en de afstand van de dwarsstaven, en waarschuwt als de staven of openingen van een open rooster, of de leuning, dunner zijn dan het printminimum.
+
+Elke kant heeft een eigen schakelaar voor de leuning. {{ui:gratingPlatform.postSpacing}} is de grootste afstand tussen de palen; {{ui:gratingPlatform.midrail}} en {{ui:gratingPlatform.toePlate}} voegen een regel halverwege en een plank onderaan toe. {{ui:gratingPlatform.opening}} laat een opening in de leuning van één kant voor een ladder of trap, met een paal aan elke zijde; {{ui:gratingPlatform.openingOffset}} telt vanaf het linkereinde van de voor- en achterkant en vanaf het achterste einde van de linker- en rechterkant.
+
+Voorbeeld (spoor N): 12 × 8 mm met een rand van 0,8 mm, leuningen aan alle vier de kanten en een opening van 4 mm op 2 mm van de hoek van de linkerkant, het midden van de korte kant. Draagstaven van 0,3 mm met openingen van minstens 0,5 mm geven 7 staven met openingen van 0,54 mm, en dwarsstaven op hoogstens 1,5 mm afstand geven er 6, op 1,49 mm van elkaar.
+
 ## Buisklem
 
 {{ui:shape.pipeClamp}} klemt om een buis of stang met een bout en moer. Je vindt hem onder {{ui:library.section.connections}}. Hij ligt plat zoals hij print, met de buis verticaal en de schroef horizontaal.

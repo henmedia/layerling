@@ -241,6 +241,7 @@ import { pictureFrameNaturalSize } from "@/lib/pictureFrameShape";
 import { DEFAULT_VESA_CORNER, DEFAULT_VESA_HOLE, DEFAULT_VESA_THICKNESS, normalizeVesaHole, normalizeVesaSpacing, vesaDefaultSize, normalizeVesaCorner } from "@/lib/vesaPlate";
 import { cagedLadderNaturalSize, cagedLadderSettings, DEFAULT_CAGED_LADDER_HEIGHT } from "@/lib/cagedLadder";
 import { entryStairsNaturalSize, entryStairsSettings } from "@/lib/entryStairs";
+import { gratingPlatformNaturalSize, gratingPlatformSettings } from "@/lib/gratingPlatform";
 import { DEFAULT_WINDOW_FRAME_BORDER, DEFAULT_WINDOW_FRAME_COLUMNS, DEFAULT_WINDOW_FRAME_DIVIDER, DEFAULT_WINDOW_FRAME_ROWS, DEFAULT_WINDOW_FRAME_SIZE, normalizeWindowFrameBar, normalizeWindowFrameCount } from "@/lib/windowFrameLayout";
 import { DEFAULT_PIPE_CLAMP_DIAMETER, DEFAULT_PIPE_CLAMP_GAP, DEFAULT_PIPE_CLAMP_NUT_POCKET, DEFAULT_PIPE_CLAMP_PARTS, DEFAULT_PIPE_CLAMP_PLAY, DEFAULT_PIPE_CLAMP_SCREW_ROWS, DEFAULT_PIPE_CLAMP_SCREW_SIZE, DEFAULT_PIPE_CLAMP_SINK_HEAD, DEFAULT_PIPE_CLAMP_WALL, NO_PIPE_CLAMP_SECOND_PIPE, normalizePipeClampDiameter, normalizePipeClampDiameter2, normalizePipeClampScrewRows, normalizePipeClampGap, normalizePipeClampNutPocket, normalizePipeClampParts, normalizePipeClampPlay, normalizePipeClampScrewSize, normalizePipeClampSinkHead, normalizePipeClampWall, pipeClampNaturalSize } from "@/lib/pipeClampPlan";
 import { normalizePictureFrameSettings } from "@/lib/pictureFrame/frameSettings";
@@ -304,6 +305,7 @@ const SHAPE_LABEL_KEYS: Record<string, MessageKey> = {
   pipeClamp: "shape.pipeClamp",
   cagedLadder: "shape.cagedLadder",
   entryStairs: "shape.entryStairs",
+  gratingPlatform: "shape.gratingPlatform",
   // Building parts (archPartShape.ts): one entry per style of the catalogue, named after the style.
   archPart: "archPart.cat.klassisch",
   "archPart-cottage": "archPart.cat.cottage",
@@ -420,6 +422,7 @@ export const toolbarShapeAssets: ToolbarShapeAsset[] = [
   { id: "pipeClamp", name: "Pipe clamp", src: "assets/editor/shape-icons-gray/pipeClamp.png", menuIcon: "assets/editor/shape-icons-gray/pipeClamp.png", kind: "pipeClamp", color: "#5f8a96" },
   { id: "cagedLadder", name: "Caged ladder", src: "assets/editor/shape-icons-gray/cagedLadder.png", menuIcon: "assets/editor/shape-icons-gray/cagedLadder.png", kind: "cagedLadder", color: "#9aa3ab" },
   { id: "entryStairs", name: "Entry stairs", src: "assets/editor/shape-icons-gray/entryStairs.png", menuIcon: "assets/editor/shape-icons-gray/entryStairs.png", kind: "entryStairs", color: "#a9a49b" },
+  { id: "gratingPlatform", name: "Grating platform", src: "assets/editor/shape-icons-gray/gratingPlatform.png", menuIcon: "assets/editor/shape-icons-gray/gratingPlatform.png", kind: "gratingPlatform", color: "#8f969c" },
   { id: "vesaPlate75", name: "VESA plate", src: "assets/editor/shape-icons-gray/vesaPlate.png", menuIcon: "assets/editor/shape-icons-gray/vesaPlate.png", kind: "vesaPlate", color: "#7d8a96" },
   { id: "ruler", name: "Ruler", src: "assets/editor/shape-icons-gray/ruler.png", menuIcon: "assets/editor/shape-icons-gray/ruler.png", kind: "ruler", color: "#f2e4b8" },
 ];
@@ -882,6 +885,10 @@ export function shapeAssetDefaultDimensions(kind: ShapeKind) {
   if (kind === "entryStairs") {
     // The N-scale stairs of Discussion #2602: the box is what the settings give, handrails included.
     return entryStairsNaturalSize({});
+  }
+  if (kind === "gratingPlatform") {
+    // The N-scale landing of Discussion #2637: 12 x 8 mm, the box what the settings give, railings included.
+    return gratingPlatformNaturalSize({});
   }
   if (kind === "pipeClamp") {
     // Default 25 mm pipe clamp with M4 screw and 12 mm width along the pipe (Discussion #2523).
@@ -1426,6 +1433,31 @@ export function sceneShape(shape: Partial<WorkplaneShape> & Pick<WorkplaneShape,
     stairsRailing: shape.stairsRailing,
     stairsRailHeight: shape.stairsRailHeight,
     stairsRailThickness: shape.stairsRailThickness,
+    platformLength: shape.platformLength,
+    platformWidth: shape.platformWidth,
+    platformThickness: shape.platformThickness,
+    platformFrame: shape.platformFrame,
+    platformGrating: shape.platformGrating,
+    platformBarsAlong: shape.platformBarsAlong,
+    platformBar: shape.platformBar,
+    platformGap: shape.platformGap,
+    platformCrossBar: shape.platformCrossBar,
+    platformCrossSpacing: shape.platformCrossSpacing,
+    platformReliefDepth: shape.platformReliefDepth,
+    platformMinimum: shape.platformMinimum,
+    platformRailFront: shape.platformRailFront,
+    platformRailBack: shape.platformRailBack,
+    platformRailLeft: shape.platformRailLeft,
+    platformRailRight: shape.platformRailRight,
+    platformRailHeight: shape.platformRailHeight,
+    platformRailThickness: shape.platformRailThickness,
+    platformPostSpacing: shape.platformPostSpacing,
+    platformMidrail: shape.platformMidrail,
+    platformToePlate: shape.platformToePlate,
+    platformToeHeight: shape.platformToeHeight,
+    platformOpening: shape.platformOpening,
+    platformOpeningWidth: shape.platformOpeningWidth,
+    platformOpeningOffset: shape.platformOpeningOffset,
     hingeKnuckles: shape.hingeKnuckles,
     hingeKnuckleWidth: shape.hingeKnuckleWidth,
     hingeConeSize: shape.hingeConeSize,
@@ -1710,7 +1742,7 @@ const KNOWN_SHAPE_KINDS: Record<ShapeKind, true> = {
   star: true, heart: true, crescent: true, sector: true, gear: true, hirth: true, pulley: true, patties: true, honeycomb: true, hinge: true,
   knurl: true, dovetail: true, skadis: true, screwBoss: true, snapFit: true, latch: true, rib: true, counterbore: true, countersink: true,
   doubleCountersink: true, finishingWasher: true, teardrop: true, port: true, loft: true, vase: true, thread: true, spring: true,
-  gridfinity: true, ring: true, wedge: true, cove: true, archPart: true, pictureFrame: true, windowFrame: true, vesaPlate: true, pipeClamp: true, cagedLadder: true, entryStairs: true,
+  gridfinity: true, ring: true, wedge: true, cove: true, archPart: true, pictureFrame: true, windowFrame: true, vesaPlate: true, pipeClamp: true, cagedLadder: true, entryStairs: true, gratingPlatform: true,
   polygon: true, icosahedron: true, ruler: true, mesh: true,
 };
 
@@ -1768,6 +1800,8 @@ export function makeShapeFromAsset(
           : asset.kind === "cagedLadder" ? { ...cagedLadderNaturalSize(customization), height: DEFAULT_CAGED_LADDER_HEIGHT }
           // Entry stairs start as large as their settings make them.
           : asset.kind === "entryStairs" ? entryStairsNaturalSize(customization)
+          // So does a grating platform.
+          : asset.kind === "gratingPlatform" ? gratingPlatformNaturalSize(customization)
           // A pipe clamp with a second pipe or several screws, as saved in the defaults, starts as large as they make it.
           : asset.kind === "pipeClamp" ? pipeClampNaturalSize(customization)
           : shapeAssetDefaultDimensions(asset.kind);
@@ -2168,6 +2202,8 @@ export function makeShapeFromAsset(
     ...(asset.kind === "cagedLadder" ? cagedLadderSettings(customization) : {}),
     // So do entry stairs.
     ...(asset.kind === "entryStairs" ? entryStairsSettings(customization) : {}),
+    // And a grating platform.
+    ...(asset.kind === "gratingPlatform" ? gratingPlatformSettings(customization) : {}),
     gridfinityType: asset.kind === "gridfinity" ? normalizeGridfinityType(customization.gridfinityType) : undefined,
     gridfinityLip: asset.kind === "gridfinity" ? customization.gridfinityLip ?? DEFAULT_GRIDFINITY_LIP : undefined,
     gridfinityMagnets: asset.kind === "gridfinity" ? customization.gridfinityMagnets ?? DEFAULT_GRIDFINITY_MAGNETS : undefined,

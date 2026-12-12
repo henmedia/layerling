@@ -394,6 +394,16 @@ Příklad: výška 45 mm, šířka 4,8 mm, štěříny a příčky 0,65 mm, př�
 
 Příklad (měřítko N): 3,6 mm k prahu ve 3 stupních, 6,5 mm světlá šířka, stupně 1,3 mm a podesta 4 mm dávají tři stupně po 1,2 mm a 6,6 mm od zdi; se 4 stupni zůstane podesta na 3,6 mm.
 
+### Plošina s pororoštem
+
+{{ui:shape.gratingPlatform}} je podesta nebo lávka pro modely průmyslových budov, s ocelovým pororoštem jako podlahou a se zábradlím kolem. Hodí se k žebříku s ochranným košem a ke vstupnímu schodišti. Najdete ji v {{ui:library.section.architecture}}. Leží naplocho tak, jak se tiskne, a vzniká jako jedno souvislé těleso. {{ui:gratingPlatform.length}}, {{ui:gratingPlatform.width}}, {{ui:gratingPlatform.thickness}} a {{ui:gratingPlatform.frame}} určují podlahu; rošt sám vyplní plochu uvnitř rámu.
+
+{{ui:gratingPlatform.grating}} je buď reliéf na desce (pruty stojí na plném podkladu, hluboké {{ui:gratingPlatform.reliefDepth}}, pro velmi malá měřítka), nebo otevřený (skutečné otvory mezi pruty, všechny spojené s rámem). Přepnutí z jednoho na druhé zachová půdorys, horní plochu i zábradlí. Hlavní pruty jsou rozmístěné rovnoměrně, takže každá mezera je aspoň {{ui:gratingPlatform.gap}}; {{ui:gratingPlatform.barsAlong}} otočí vzor o 90°. Řádek pod {{ui:gratingPlatform.minimum}} uvádí počet prutů, jejich skutečnou mezeru a rozestup příčných prutů a varuje, když jsou pruty nebo mezery otevřeného roštu nebo zábradlí tenčí než minimum pro tisk.
+
+Každá hrana má vlastní vypínač zábradlí. {{ui:gratingPlatform.postSpacing}} je největší vzdálenost mezi sloupky; {{ui:gratingPlatform.midrail}} a {{ui:gratingPlatform.toePlate}} přidají střední tyč a lištu u paty. {{ui:gratingPlatform.opening}} nechá v zábradlí jedné hrany mezeru pro žebřík nebo schodiště, se sloupkem na každé straně; {{ui:gratingPlatform.openingOffset}} se počítá od levého konce přední a zadní hrany a od zadního konce levé a pravé hrany.
+
+Příklad (měřítko N): 12 × 8 mm s rámem 0,8 mm, zábradlí na všech čtyřech hranách a průchod 4 mm, 2 mm od rohu levé hrany, tedy uprostřed krátké hrany. Hlavní pruty 0,3 mm s mezerami aspoň 0,5 mm dají 7 prutů s mezerami 0,54 mm a příčné pruty nejvýš 1,5 mm od sebe dají 6 prutů po 1,49 mm.
+
 ## Trubková objímka
 
 {{ui:shape.pipeClamp}} obepíná trubku nebo tyč a stahuje se šroubem a maticí. Najdeš ji v {{ui:library.section.connections}}. Leží naplocho tak, jak se tiskne: osa trubky vede svisle a šroub vodorovně.

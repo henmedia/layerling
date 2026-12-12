@@ -59,6 +59,7 @@ export type ShapeKind =
   | "pipeClamp"
   | "cagedLadder"
   | "entryStairs"
+  | "gratingPlatform"
   | "mesh";
 
 /** Outline of a port opening (portGeometry.ts): rounded corners, or the lower corners cut as on these sockets. */
@@ -395,6 +396,32 @@ export type ShapeCustomization = {
   stairsRailing?: "none" | "left" | "right" | "both";
   stairsRailHeight?: number;
   stairsRailThickness?: number;
+  /** Grating platform (lib/gratingPlatform.ts, Discussion #2637): the deck, its frame and its bar grating (open or as a relief), the railings on each edge and an opening for a ladder or stairs, in mm. */
+  platformLength?: number;
+  platformWidth?: number;
+  platformThickness?: number;
+  platformFrame?: number;
+  platformGrating?: "relief" | "open";
+  platformBarsAlong?: "length" | "width";
+  platformBar?: number;
+  platformGap?: number;
+  platformCrossBar?: number;
+  platformCrossSpacing?: number;
+  platformReliefDepth?: number;
+  platformMinimum?: number;
+  platformRailFront?: boolean;
+  platformRailBack?: boolean;
+  platformRailLeft?: boolean;
+  platformRailRight?: boolean;
+  platformRailHeight?: number;
+  platformRailThickness?: number;
+  platformPostSpacing?: number;
+  platformMidrail?: boolean;
+  platformToePlate?: boolean;
+  platformToeHeight?: number;
+  platformOpening?: "none" | "front" | "back" | "left" | "right";
+  platformOpeningWidth?: number;
+  platformOpeningOffset?: number;
   /** Hinge: how many knuckles share the axis, odd so the pin's part holds both ends. */
   hingeKnuckles?: number;
   /** Tube or ring: its bore counts as a hole when the shape is grouped, and cuts what it is grouped with - a wall of another tube in a T-junction (#892). */
@@ -1721,6 +1748,32 @@ export type WorkplaneShape = {
   stairsRailing?: "none" | "left" | "right" | "both";
   stairsRailHeight?: number;
   stairsRailThickness?: number;
+  /** Grating platform (lib/gratingPlatform.ts, Discussion #2637): the deck, its frame and its bar grating (open or as a relief), the railings on each edge and an opening for a ladder or stairs, in mm. */
+  platformLength?: number;
+  platformWidth?: number;
+  platformThickness?: number;
+  platformFrame?: number;
+  platformGrating?: "relief" | "open";
+  platformBarsAlong?: "length" | "width";
+  platformBar?: number;
+  platformGap?: number;
+  platformCrossBar?: number;
+  platformCrossSpacing?: number;
+  platformReliefDepth?: number;
+  platformMinimum?: number;
+  platformRailFront?: boolean;
+  platformRailBack?: boolean;
+  platformRailLeft?: boolean;
+  platformRailRight?: boolean;
+  platformRailHeight?: number;
+  platformRailThickness?: number;
+  platformPostSpacing?: number;
+  platformMidrail?: boolean;
+  platformToePlate?: boolean;
+  platformToeHeight?: number;
+  platformOpening?: "none" | "front" | "back" | "left" | "right";
+  platformOpeningWidth?: number;
+  platformOpeningOffset?: number;
   /** Hinge: how many knuckles share the axis, odd so the pin's part holds both ends. */
   hingeKnuckles?: number;
   /** Tube or ring: its bore counts as a hole when the shape is grouped, and cuts what it is grouped with - a wall of another tube in a T-junction (#892). */

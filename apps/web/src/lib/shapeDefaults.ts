@@ -55,6 +55,8 @@ export function shapeDefaultsAsset(kind: WorkplaneShape["kind"], vesaSpacing?: n
   if (kind === "cagedLadder") return null;
   // The entry stairs follow their settings as well (Discussion #2602).
   if (kind === "entryStairs") return null;
+  // And a grating platform (Discussion #2637).
+  if (kind === "gratingPlatform") return null;
   return toolbarShapeAssets.find((asset) => asset.kind === kind) ?? null;
 }
 
