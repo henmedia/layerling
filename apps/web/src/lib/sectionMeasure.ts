@@ -207,8 +207,14 @@ function fitArcs(loop: SectionLoop): SectionCircle[] {
       const local = kasaFit(part.map(at));
       return local !== null && distance(local.center, circle.center) <= 0.005 * circle.radius && Math.abs(local.radius - circle.radius) <= 0.005 * circle.radius;
     });
-    if (steady) pieces.push({ circle, first: from, last: next - 1 });
-    from = next - 1;
+    if (steady) {
+      pieces.push({ circle, first: from, last: next - 1 });
+      from = next - 1;
+    } else {
+      // A seed that started a few corners early on a curve leading into a true arc ran over the whole arc and failed
+      // at its start: start again a little later, not behind the arc.
+      from += Math.max(1, Math.floor(size / 2));
+    }
   }
   // The same wall in several pieces counts once; each stretch of wall between two corners only once.
   const walls: Array<{ circle: SectionCircle; longest: number; stretches: Set<number> }> = [];

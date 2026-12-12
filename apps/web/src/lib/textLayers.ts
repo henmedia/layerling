@@ -391,6 +391,8 @@ function withTagLogo(topDown: WorkplaneShape[]): WorkplaneShape[] {
     name: `${top.name.replace(/\s\d+$/, "")} logo`,
     color: logo.color ?? DEFAULT_TEXT_LOGO_COLOR,
     textLogo: { ...logo, draw: "only" },
+    // The ear of a key ring hole is the letters' layer's: on a tag of one layer the logo part would draw it again.
+    ...(plain.textKeyring?.ear ? { textKeyring: { ...plain.textKeyring, ear: false } } : {}),
   };
   return [{ ...top, textLogo: { ...logo, draw: "without" } }, part, ...topDown.slice(1)];
 }

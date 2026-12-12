@@ -562,7 +562,9 @@ export function textDisplayGeometry(shape: WorkplaneShape): THREE.BufferGeometry
     requestManifoldRuntime();
     return createTextGeometry(shape);
   }
-  if (textHasEdge(shape)) return textEdgeGeometry(runtime, shape) ?? new THREE.BoxGeometry(0.001, shape.height, 0.001);
+  // The edge is lofted from the letters alone: on a layer with a pocket for the layer above (#215) or text on its back
+  // that would fill both in, so there the pocket and the back win and the edge is left off (Antigravity round 36).
+  if (textHasEdge(shape) && !shape.textFlush?.pocket && !shape.textBack) return textEdgeGeometry(runtime, shape) ?? new THREE.BoxGeometry(0.001, shape.height, 0.001);
   // The 2D kernel extrudes the region itself: its mesh is closed whatever the outline looks like, where the
   // pieces built by hand could leave gaps along letters that touch (a line round a block font, #352).
   const closed = textFillClosedGeometry(runtime, shape);

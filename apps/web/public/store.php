@@ -454,10 +454,14 @@ function resolve_folder(string $root, string $requested, bool $mustExist = true)
     if (!$mustExist) {
         return $candidate;
     }
-    $resolved = realpath($candidate);
-    if ($resolved === false && $asWritten !== $segments && count(array_filter($asWritten, 'folder_name_ok')) === count($asWritten)) {
-        // Such a folder is listed, so it must still open; it is held to the same checks below.
+    $resolved = false;
+    if ($asWritten !== $segments && count(array_filter($asWritten, 'folder_name_ok')) === count($asWritten)) {
+        // Such a folder is listed, so it must still open; it is held to the same checks below. It is looked for first:
+        // when "foo" sits beside an old "foo" with a wide space, the old one is the folder asked for, not "foo".
         $resolved = realpath($root . DIRECTORY_SEPARATOR . implode(DIRECTORY_SEPARATOR, $asWritten));
+    }
+    if ($resolved === false) {
+        $resolved = realpath($candidate);
     }
     if ($resolved === false || !is_dir($resolved)) {
         fail('That folder is not on the server', 404);

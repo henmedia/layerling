@@ -385,7 +385,8 @@ export function scaleShapesByPercentKeepingZones(
       const across = { x: cleanNearZero(zone.x + shift[0], 0.0005), z: cleanNearZero(zone.z + shift[2], 0.0005) };
       patches.push({
         id: zone.id,
-        patch: follows[1] && upright
+        // A zone of locked shape only moves: growing it would make the editor refuse the whole scale.
+        patch: follows[1] && upright && !zone.shapeLocked
           ? { ...across, height: zone.height * factor, elevation: cleanNearZero(from[1] + (own.minY - from[1]) * factor, 0.0005) }
           : { ...across, elevation: cleanNearZero((zone.elevation ?? 0) + shift[1], 0.0005) },
       });
