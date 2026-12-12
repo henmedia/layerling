@@ -87,11 +87,18 @@ describe("filament numbers of a 3MF (#2636)", () => {
     const next = withFilamentNumberInWindow([PINK, GREEN], design, { [WHITE]: 1, [BLACK]: 2 }, PINK, 3);
     expect(next).toEqual({ [PINK]: 3, [WHITE]: 1, [BLACK]: 2, [GREEN]: 4 });
     // Plate 2's window shows its colours on the design's numbers, the others as unused.
-    expect(exportFilamentRows([PINK, GREEN], design, next)).toEqual([null, null, PINK, GREEN]);
+    expect(exportFilamentRows([PINK, GREEN], next)).toEqual([null, null, PINK, GREEN]);
     // The first number set keeps the plate's colours where the window showed them.
     expect(withFilamentNumberInWindow([PINK, GREEN], design, undefined, GREEN, 5)).toEqual({ [GREEN]: 5, [PINK]: 1, [WHITE]: 3, [BLACK]: 4 });
     // Without numbers the window numbers the export's colours as its file does.
-    expect(exportFilamentRows([PINK, GREEN], design, undefined)).toEqual([PINK, GREEN]);
+    expect(exportFilamentRows([PINK, GREEN], undefined)).toEqual([PINK, GREEN]);
+    // Round 2: a plate whose colours have no numbers yet stays off the numbers another plate's colours hold, in the
+    // window and in the file alike.
+    expect(exportFilamentRows([PINK, GREEN], { [WHITE]: 1, [BLACK]: 2 })).toEqual([null, null, PINK, GREEN]);
+    expect(exportFilamentRows([WHITE, PINK], { [WHITE]: 1, [BLACK]: 2 })).toEqual([WHITE, null, PINK]);
+    const written: (string | null)[] = [];
+    exportMeshesTo3mf([cube(PINK), cube(GREEN)], { filaments: { [WHITE]: 1, [BLACK]: 2 }, onFilaments: (slots) => written.push(...slots) });
+    expect(written).toEqual([null, null, PINK, GREEN]);
   });
 
   it("read numbers of a direct caller as a design keeps them (Antigravity)", () => {

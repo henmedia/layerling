@@ -53,7 +53,6 @@ export function TopActionPanel({
   onlyHoles,
   hiddenCount = 0,
   exportColors = [],
-  exportDesignColors = [],
   exportFilaments,
   onSetExportFilament,
   onMergeExportColors,
@@ -110,8 +109,6 @@ export function TopActionPanel({
   hiddenCount?: number;
   /** The colours of a 3MF in the order the slicer turns them into filaments 1, 2, 3 ... (exportColorOrder). */
   exportColors?: readonly string[];
-  /** Every colour of the design, whose numbers the window keeps when the export is one plate or the selection. */
-  exportDesignColors?: readonly string[];
   /** The design's filament numbers of its colours in a 3MF (#2636, filamentNumbers.ts). */
   exportFilaments?: FilamentNumbers;
   /**
@@ -175,7 +172,7 @@ export function TopActionPanel({
   const [keepSvgPage, setKeepSvgPage] = useState(false);
   const [combineFrom, setCombineFrom] = useState("");
   // The 3MF's filaments in their numbers (#2636): a colour each, null where no colour takes the number.
-  const filamentSlotList = useMemo(() => exportFilamentRows(exportColors, exportDesignColors, exportFilaments), [exportColors, exportDesignColors, exportFilaments]);
+  const filamentSlotList = useMemo(() => exportFilamentRows(exportColors, exportFilaments), [exportColors, exportFilaments]);
   const filamentNumbers = useMemo(() => new Map(filamentSlotList.flatMap((color, index) => (color ? [[color, index + 1] as const] : []))), [filamentSlotList]);
   // At least the 16 filaments of four AMS units, and never fewer than the file has.
   const filamentChoices = useMemo(() => Array.from({ length: Math.min(MAX_FILAMENT_NUMBER, Math.max(16, filamentSlotList.length)) }, (_, index) => index + 1), [filamentSlotList.length]);

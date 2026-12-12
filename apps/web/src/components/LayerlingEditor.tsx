@@ -292,7 +292,7 @@ import { finishingWasherFields, finishingWasherSizes, isFinishingWasherSize, isS
 import { NUT_POCKET_SIZE_ORDER, isNutPocketSize, nutPocketFields } from "@/lib/nutPocketSizes";
 import { THREE_MF_MEDIA_TYPE } from "@/lib/threemfMediaType";
 import { exportColorScope, exportColorsAnswer, mergedColorTarget, shapesWithColorReplaced } from "@/lib/exportColors";
-import { MAX_FILAMENT_NUMBER, normalizeFilamentNumbers, withFilamentNumberInWindow, withoutFilamentNumbers } from "@/lib/filamentNumbers";
+import { MAX_FILAMENT_NUMBER, normalizeFilamentNumbers, withFilamentNumberInWindow } from "@/lib/filamentNumbers";
 import { invalidSvgMeshReason } from "@/lib/svgImport";
 import type { SvgProjectionLayer } from "@/lib/svgExport";
 import { leaveGuardReleased } from "@/lib/leaveGuard";
@@ -28169,11 +28169,10 @@ export function LayerlingEditor({
           onlyHoles={exportHolesOnly}
           hiddenCount={exportHiddenCount}
           exportColors={exportColors}
-          exportDesignColors={exportDesignColors}
           exportFilaments={workspaceSettings.filaments}
           onSetExportFilament={historyViewState ? undefined : (color, number) => {
             // The filament a colour goes into the 3MF as (#2636): kept with the design, as its plates are.
-            updateProjectWorkspaceSettings({ workspace: { ...workspaceSettingsRef.current, filaments: color === null ? withoutFilamentNumbers([...exportDesignColors, ...exportColors], workspaceSettingsRef.current.filaments) : withFilamentNumberInWindow(exportColors, exportDesignColors, workspaceSettingsRef.current.filaments, color, number) }, snap: snapGridRef.current });
+            updateProjectWorkspaceSettings({ workspace: { ...workspaceSettingsRef.current, filaments: color === null ? undefined : withFilamentNumberInWindow(exportColors, exportDesignColors, workspaceSettingsRef.current.filaments, color, number) }, snap: snapGridRef.current });
           }}
           onMergeExportColors={historyViewState ? undefined : (a, b) => {
             // Two colours nearly alike become the one more bodies and strokes carry: one filament instead of two.
