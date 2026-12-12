@@ -20016,9 +20016,16 @@ export function LayerlingEditor({
           const edgeA = new THREE.Vector3();
           const edgeB = new THREE.Vector3();
           const triangleNormal = new THREE.Vector3();
+          // Outward as nearestFaceNormal takes it, away from the middle of the body: a mesh's winding is not always right.
+          const bodyMiddle = new THREE.Vector3();
+          mesh.vertices.forEach(([vx, vy, vz]) => bodyMiddle.add(edgeA.set(vx, vy, vz)));
+          if (mesh.vertices.length) bodyMiddle.divideScalar(mesh.vertices.length);
           mesh.faces.forEach((face) => {
             const [a, b, c] = face.map((index) => new THREE.Vector3(...(mesh.vertices[index] as [number, number, number])));
-            triangleNormal.crossVectors(edgeA.subVectors(b, a), edgeB.subVectors(c, a)).normalize();
+            triangleNormal.crossVectors(edgeA.subVectors(b, a), edgeB.subVectors(c, a));
+            if (triangleNormal.lengthSq() < 1e-12) return;
+            triangleNormal.normalize();
+            if (triangleNormal.dot(edgeA.copy(a).add(b).add(c).divideScalar(3).sub(bodyMiddle)) < 0) triangleNormal.negate();
             if (triangleNormal.dot(normal) >= Math.cos(THREE.MathUtils.degToRad(1))) face.forEach((index) => facing.add(index));
           });
           (facing.size ? Array.from(facing, (index) => mesh.vertices[index]) : mesh.vertices).forEach(([vx, vy, vz]) => {
