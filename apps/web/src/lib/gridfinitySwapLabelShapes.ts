@@ -125,7 +125,7 @@ export function gridfinitySceneWithLabelsFollowed(shapes: WorkplaneShape[], was:
   let locked = false;
   gridfinitySwapLabelShapes(bin, { minX: 0, maxZ: 0, minY: 0 }, plates, name, newId).forEach((label, k) => {
     const shelf = slots[k];
-    const old = byShelf.size ? byShelf.get(shelf) : laidOut[order.indexOf(shelf)];
+    const old = byShelf.size ? byShelf.get(shelf) : laidOut.length === order.length ? laidOut[order.indexOf(shelf)] : undefined;
     if (!old || !asLaidOut(old)) return;
     const unchanged = sameLook && before.get(shelf) === now.get(shelf);
     if (unchanged || bodyLocked(old)) {

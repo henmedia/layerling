@@ -458,6 +458,14 @@ describe("Gridfinity swappable labels: following their shelf", () => {
     expect(lockedOnChanged.shapes[2]).toMatchObject({ locked: true, gridfinityLabelShelf: "front" });
   });
 
+  it("does not guess the slot of an older label when one of the labels was deleted", () => {
+    const both = binShape({ gridfinityLabelFront: true, gridfinityLabelBackText: "A", gridfinityLabelFrontText: "B" });
+    const [, front] = laidOut(both).map((label) => ({ ...label, gridfinityLabelShelf: undefined }));
+    // Two slots, one label left: it could be either, so the back slot's change leaves it alone.
+    const backChanged = binShape({ gridfinityLabelFront: true, gridfinityLabelBackText: "A2", gridfinityLabelFrontText: "B" });
+    expect(follow([backChanged, front], both, backChanged).shapes[1]).toBe(front);
+  });
+
   it("gives older labels their slots on the first follow, so those left as they were still follow later", () => {
     const both = binShape({ gridfinityLabelFront: true, gridfinityLabelBackText: "A", gridfinityLabelFrontText: "B" });
     const [back, front] = laidOut(both).map((label) => ({ ...label, gridfinityLabelShelf: undefined }));

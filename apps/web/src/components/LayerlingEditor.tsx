@@ -16929,7 +16929,14 @@ export function LayerlingEditor({
    * as it is, and the notice says so; the MCP's update waits for it and gets the notice back.
    */
   const gridfinityLabelRunsRef = useRef(new Map<string, Promise<string | null>>());
-  const followGridfinityLabels = useCallback((changed: ReadonlyArray<{ was: WorkplaneShape; bin: WorkplaneShape }>): Promise<string | null> => {
+  // The bin as its labels last stood for it, kept while a run for it is unfinished: a run that finds the design changed
+  // ends without a step, and the next run starts from this, so a change it was to follow is not lost.
+  const gridfinityLabelBaselinesRef = useRef(new Map<string, WorkplaneShape>());
+  const followGridfinityLabels = useCallback((asked: ReadonlyArray<{ was: WorkplaneShape; bin: WorkplaneShape }>): Promise<string | null> => {
+    const baselines = gridfinityLabelBaselinesRef.current;
+    const changed = asked.map(({ was, bin }) => ({ was: baselines.get(bin.id) ?? was, bin }));
+    changed.forEach(({ was, bin }) => baselines.set(bin.id, was));
+    const settle = () => changed.forEach(({ bin }) => baselines.delete(bin.id));
     const sourceProjectId = projectInfoRef.current.projectId;
     const sourceFingerprint = projectShapesFingerprint(shapesRef.current);
     // A second change while the labels are being made starts a run of its own: the first one finds the design changed.
@@ -16942,6 +16949,7 @@ export function LayerlingEditor({
       try {
         const built = await Promise.all(changed.map(({ bin }) => gridfinitySwapLabelPlates(bin)));
         if (projectInfoRef.current.projectId !== sourceProjectId || projectShapesFingerprint(shapesRef.current) !== sourceFingerprint || historyViewStateRef.current || openGroupsRef.current.length) return null;
+        settle();
         let next = shapesRef.current;
         let locked: WorkplaneShape | undefined;
         changed.forEach(({ was, bin }, k) => {
@@ -16955,6 +16963,7 @@ export function LayerlingEditor({
         } else commitShapes(next, selectedIdsRef.current, message, undefined, true);
         return message ?? null;
       } catch (error) {
+        settle();
         const message = error instanceof Error ? localizedError(error.message) : t("status.sketchCannotExtrude");
         setNotice(message, true);
         return message;
@@ -16981,7 +16990,12 @@ export function LayerlingEditor({
     if (stretched.length) setNotice(t("status.groupStretchedInstead", { name: displayShapeName(stretched[0]) }));
     const pending = groupsToKeepParts(before, shapes);
     if (pending.length) void rebuildKeepingParts(pending);
-    const labelled = openGroupsRef.current.length ? [] : gridfinityLabelsToFollow(before, shapes);
+    const baselines = gridfinityLabelBaselinesRef.current;
+    if (seen.projectId !== projectId) baselines.clear();
+    // A bin whose last run ended unfinished is compared with the state its labels stand for, not with the last step.
+    const compared = baselines.size ? new Map([...before, ...baselines]) : before;
+    const labelled = openGroupsRef.current.length ? [] : gridfinityLabelsToFollow(compared, shapes);
+    baselines.forEach((_, id) => { if (!labelled.some(({ bin }) => bin.id === id)) baselines.delete(id); });
     if (labelled.length) void followGridfinityLabels(labelled);
   }, [followGridfinityLabels, historyViewState, projectInteractionActive, rebuildKeepingParts, shapes]);
 

@@ -104,6 +104,7 @@ export function withoutLinksOutside(shapes: WorkplaneShape[]): WorkplaneShape[] 
     for (const key of ["vasePartOf", "surfaceFillOf", "gridfinityKeyOf", "gridfinityClipOf", "gridfinityLabelOf"] as const) {
       if (next[key] !== undefined && !present.has(next[key]!)) delete next[key];
     }
+    if (next.gridfinityLabelOf === undefined) delete next.gridfinityLabelShelf;
     if (next.pinnedSelections) {
       // A pin finds its bodies by id, or by id base when they were grouped and ungrouped since (as copying does).
       const taken = (id: string) => present.has(id) || (!id.includes("-bore-") && bases.has(localIdBase(id)));

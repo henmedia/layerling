@@ -185,6 +185,7 @@ export function cloneWorkplaneShapesWithFreshIds(shapes: readonly WorkplaneShape
       if (owner) next[key] = owner;
       else delete next[key];
     }
+    if (next.gridfinityLabelOf === undefined) delete next.gridfinityLabelShelf;
     if (shape.moldOf) {
       const master = ids.get(shape.moldOf.master);
       if (!master) delete next.moldOf;
