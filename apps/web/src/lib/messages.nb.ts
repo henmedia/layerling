@@ -4620,6 +4620,8 @@ export const MESSAGES_NB: Partial<Record<MessageKey, string>> = {
   "skadis.splitHint": "Deler platen i biter som hver får plass på skriverens byggeplate, satt sammen med sinklås i platens plan. Hvert kutt går mellom slissene. Skill ut deler legger bitene hver for seg for utskrift.",
   "prop.skadisSplitBed": "Byggeplate",
   "skadis.splitBedHint": "Biter: {pieces} · største {width} × {height} mm med tunger · skjøter: {joints}",
+  "prop.skadisScrewSpacing": "Skrueavstand",
+  "skadis.screwSpacingHint": "Flere skruehull på en stor tavle, omtrent så langt fra hverandre på tvers og oppover, hvert der kolonnen ikke har et spor, så ingen dekker et spor. 0: bare de fire hjørnene. Skruehull: {screws}",
   "prop.skadisOpenLeft": "Åpen venstre kant",
   "prop.skadisOpenRight": "Åpen høyre kant",
   "prop.skadisOpenTop": "Åpen øvre kant",

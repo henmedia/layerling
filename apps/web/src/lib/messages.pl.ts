@@ -4613,6 +4613,8 @@ export const MESSAGES_PL: Partial<Record<MessageKey, string>> = {
   "skadis.splitHint": "Dzieli tablicę na kawałki, z których każdy mieści się na stole drukarki, łączone jaskółczymi ogonami w płaszczyźnie tablicy. Każde cięcie biegnie między szczelinami. Rozdziel części rozkłada kawałki osobno do druku.",
   "prop.skadisSplitBed": "Stół drukarki",
   "skadis.splitBedHint": "Kawałki: {pieces} · największy {width} × {height} mm z wypustami · złącza: {joints}",
+  "prop.skadisScrewSpacing": "Rozstaw wkrętów",
+  "skadis.screwSpacingHint": "Więcej otworów na wkręty w dużej tablicy, mniej więcej w takim odstępie w poziomie i w pionie, każdy tam, gdzie jego kolumna nie ma szczeliny, więc żaden nie zasłania szczeliny. 0: tylko cztery narożniki. Otwory: {screws}",
   "prop.skadisOpenLeft": "Otwarta lewa krawędź",
   "prop.skadisOpenRight": "Otwarta prawa krawędź",
   "prop.skadisOpenTop": "Otwarta górna krawędź",

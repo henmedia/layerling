@@ -787,6 +787,7 @@ function geometryMeshForShape(shape: WorkplaneShape): MeshData | null {
         skadisNotchDepth: shape.skadisNotchDepth,
         skadisSlotChamfer: shape.skadisSlotChamfer,
         skadisSplitBed: shape.skadisSplitBed,
+        skadisScrewSpacing: shape.skadisScrewSpacing,
         skadisOpenEdges: shape.skadisOpenEdges,
       });
       break;

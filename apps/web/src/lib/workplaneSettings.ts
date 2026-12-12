@@ -56,7 +56,7 @@ import {
   MIN_SKADIS_FORK_GAP,
   MIN_SKADIS_LABEL,
   MIN_SKADIS_LABEL_THICKNESS,
-  MIN_SKADIS_NOTCH_DEPTH, MAX_SKADIS_SLOT_CHAMFER, MAX_SKADIS_SPLIT_BED,
+  MIN_SKADIS_NOTCH_DEPTH, MAX_SKADIS_SLOT_CHAMFER, MAX_SKADIS_SPLIT_BED, MAX_SKADIS_SCREW_SPACING,
   MIN_SKADIS_NOTCH_WIDTH,
   MIN_SKADIS_OPENING,
   MIN_SLOT_END_RATIO,
@@ -875,6 +875,7 @@ export function normalizeShapeCustomizations(value: unknown, fallback: ShapeCust
       // The board's slot chamfer and its split for a print bed (Discussion #2478): 0 is none and not split.
       entry.skadisSlotChamfer = optionalShapeNumber(source.skadisSlotChamfer, fallbackEntry?.skadisSlotChamfer, 0, MAX_SKADIS_SLOT_CHAMFER);
       entry.skadisSplitBed = optionalShapeNumber(source.skadisSplitBed, fallbackEntry?.skadisSplitBed, 0, MAX_SKADIS_SPLIT_BED);
+      entry.skadisScrewSpacing = optionalShapeNumber(source.skadisScrewSpacing, fallbackEntry?.skadisScrewSpacing, 0, MAX_SKADIS_SCREW_SPACING);
       // The board's open edges (Discussion #1427): a list such as "left,top", kept in a fixed order; closed when unset.
       const open = source.skadisOpenEdges ?? fallbackEntry?.skadisOpenEdges;
       // Read here without the geometry module, which this file stays clear of; the same order skadisOpenEdgesValue keeps.

@@ -4734,6 +4734,8 @@ export const MESSAGES_AR: Partial<Record<MessageKey, string>> = {
   "skadis.splitHint": "يقسّم اللوح إلى قطع تناسب كل منها سرير طابعتك، تتصل بوصلات ذيل الحمامة في مستوى اللوح. كل قطع يمر بين الفتحات. «فصل الأجزاء» يضع القطع منفصلة للطباعة.",
   "prop.skadisSplitBed": "سرير الطباعة",
   "skadis.splitBedHint": "القطع: {pieces} · الأكبر {width} × {height} مم مع ألسنتها · الوصلات: {joints}",
+  "prop.skadisScrewSpacing": "تباعد البراغي",
+  "skadis.screwSpacingHint": "ثقوب براغٍ أكثر في لوح كبير، يفصل بينها هذا المقدار تقريبًا عرضًا وارتفاعًا، كل منها حيث لا يوجد شق في عموده، فلا يغطي أي منها شقًا. 0: الزوايا الأربع فقط. ثقوب البراغي: {screws}",
   "prop.skadisOpenLeft": "الحافة اليسرى مفتوحة",
   "prop.skadisOpenRight": "الحافة اليمنى مفتوحة",
   "prop.skadisOpenTop": "الحافة العلوية مفتوحة",
