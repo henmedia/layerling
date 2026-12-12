@@ -6,10 +6,12 @@
     },
     "title": {
       "en": "Locked bodies stay as they are, Undo puts plates back",
+      "da": "Låste legemer bliver som de er, Fortryd sætter plader tilbage",
       "de": "Gesperrte Körper bleiben, wie sie sind, Rückgängig stellt Platten zurück"
     },
     "body": {
       "en": "The hole pattern, the face tool, the support rib and Align faces no longer change a body you lock or hide while their window is open. A thread insert or magnet pocket you leave with Escape while it is still working is dropped and does not cut anyway.\n\nUndo after changing the plate size or the plates per row puts the plates back together with the bodies, instead of leaving bodies beside an empty plate.\n\nAlso fixed:\n– Hollowing a large body made of many parts, such as a whole word of script letters with their holes, no longer gives up after a minute.\n– A pulley with a ball bearing seat and a small hub no longer gives a broken body.\n– A pocket on the top of a sketch body no longer leaves paper-thin skins.\n– Save as default keeps the text settings (spacing, letter width, vertical, full circle, stretch, edge).\n– Duplicating a design as \"Box\" next to \"box\" says the name is taken.\n\nFaster: the corner ruler needs 0.20 instead of 0.50 ms a frame, ten tape measurements 0.54 instead of 0.92 ms, and moving a selection in a large sketch saves 8 to 36 ms per mouse move.",
+      "da": "Hulmønsteret, fladeværktøjet, støtteribben og fladejusteringen ændrer ikke længere et legeme, du skjuler eller låser, mens deres vindue er åbent. En gevindindsats eller magnetlomme, du forlader med Escape, mens den stadig arbejder, droppes og skærer alligevel ikke.\n\nFortryd efter at have ændret pladens størrelse eller pladerne pr. række sætter pladerne tilbage sammen med legemerne, i stedet for at efterlade legemer ved siden af en tom plade.\n\nOgså rettet:\n– At udhule et stort legeme bygget af mange dele, for eksempel et helt ord i skrifttype med dets huller, giver ikke længere op efter et minut.\n– En remskive med kuglelejesæde og et lille nav giver ikke længere et ødelagt legeme.\n– En lomme oven på et skitselegeme efterlader ikke længere papirtynde huder.\n– Gem som standard beholder tekstindstillingerne (afstand, bogstavbredde, lodret, hele vejen rundt, stræk, kant).\n– At duplikere et design som \"Box\" ved siden af \"box\" siger, at navnet er taget.\n\nHurtigere: vinkelmåleren bruger 0,20 i stedet for 0,50 ms pr. billede, ti målebåndsmål 0,54 i stedet for 0,92 ms, og at flytte en markering i en stor skitse sparer 8 til 36 ms pr. musebevægelse.",
       "de": "Lochmuster, Flächenwerkzeug, Stützrippe und Flächen ausrichten ändern keinen Körper mehr, den du bei offenem Fenster sperrst oder ausblendest. Einen Gewindeeinsatz oder eine Magnettasche, die du mit Escape verlässt, während noch gerechnet wird, schneidet layerling nicht trotzdem ein.\n\nRückgängig nach einer anderen Plattengröße oder einer anderen Zahl Platten pro Reihe stellt die Platten zusammen mit den Körpern zurück, statt Körper neben einer leeren Platte liegen zu lassen.\n\nAußerdem behoben:\n– Das Aushöhlen eines großen Körpers aus vielen Teilen, etwa eines ganzen Worts in Schreibschrift mit seinen Löchern, gibt nicht mehr nach einer Minute auf.\n– Eine Riemenscheibe mit Kugellagersitz und kleiner Nabe ergibt keinen kaputten Körper mehr.\n– Eine Tasche oben auf einem Skizzenkörper lässt keine hauchdünnen Häute mehr stehen.\n– Als Standard speichern behält die Texteinstellungen (Abstand, Buchstabenbreite, senkrecht, Vollkreis, Strecken, Kante).\n– Wer einen Entwurf als „Box“ neben „box“ dupliziert, erfährt, dass der Name vergeben ist.\n\nSchneller: Das Winkellineal braucht 0,20 statt 0,50 ms pro Bild, zehn Maßbänder 0,54 statt 0,92 ms, und das Verschieben einer Auswahl in einer großen Skizze spart 8 bis 36 ms pro Mausbewegung."
     }
   },
@@ -20,10 +22,12 @@
     },
     "title": {
       "en": "The bolt circle on a round face",
+      "da": "Hulkredsen på en rund flade",
       "de": "Der Lochkreis auf einer runden Fläche"
     },
     "body": {
       "en": "Mounting holes on a round face, such as the lid of a round box, now show the diameter of the bolt circle their middles lie on, so you can set it as you would on a drawing. The box under the distance then reads \"Measured to the hole's middle (bolt circle)\".",
+      "da": "Monteringshuller på en rund flade, for eksempel låget på en rund kasse, viser nu diameteren af den hulkreds, deres midter ligger på, så du kan sætte den, som du ville på en tegning. Boksen under afstanden hedder så \"Målt til hullets midte (hulkreds)\".",
       "de": "Montagelöcher auf einer runden Fläche, etwa dem Deckel einer runden Dose, zeigen jetzt den Durchmesser des Lochkreises, auf dem ihre Mitten liegen. So stellst du ihn ein wie auf einer Zeichnung. Das Kästchen unter dem Abstand heißt dann „Bis zur Lochmitte gemessen (Lochkreis)“."
     }
   },
@@ -34,10 +38,12 @@
     },
     "title": {
       "en": "Take buttons out of the view bar",
+      "da": "Tag knapper ud af visningsbjælken",
       "de": "Knöpfe aus der Ansichtsleiste nehmen"
     },
     "body": {
       "en": "Like the ribbon, the view bar can now be thinned out: under Settings > Ribbon, \"Buttons in the view bar\" lists every button with a tick. Take out what you never use; a group with no button left disappears, and Show all brings everything back. The keys and the command search still run what you took out.\n\nThe short messages after a step also stay at the top left of the view, wherever you put the view cube; the settings and the guide now say so.",
+      "da": "Ligesom båndet kan visningsbjælken nu tyndes ud: under Indstillinger > Bånd lister \"Knapper i visningsbjælken\" alle knapper med et flueben. Tag ud, hvad du aldrig bruger; en gruppe uden knapper forsvinder, og \"Vis alle\" bringer alt tilbage. Tasterne og kommandosøgningen kører stadig, hvad du har taget ud.\n\nDe korte meldinger efter et skridt bliver også øverst til venstre i visningen, hvor du end placerer visningskuben; indstillingerne og guiden siger det nu.",
       "de": "Wie das Menüband lässt sich jetzt auch die Ansichtsleiste ausdünnen: In den Einstellungen unter Menüband listet \"Knöpfe in der Ansichtsleiste\" jeden Knopf mit einem Haken. Nimm heraus, was du nie brauchst; eine Gruppe ohne Knopf verschwindet, und Alle zeigen holt alles zurück. Die Tasten und die Befehlssuche führen weiter aus, was du herausgenommen hast.\n\nDie kurzen Meldungen nach einem Schritt bleiben außerdem oben links in der Ansicht, wo auch immer der Ansichtswürfel liegt; Einstellungen und Anleitung sagen das jetzt."
     }
   },
@@ -48,10 +54,12 @@
     },
     "title": {
       "en": "Slider lids with more play, mirrored STEP parts",
+      "da": "Skydelåg med mere slør, spejlede STEP-dele",
       "de": "Schiebedeckel mit mehr Spiel, gespiegelte STEP-Teile"
     },
     "body": {
       "en": "A slider latch set to more than 0.3 mm play no longer has its slot cut through the rail: the slot sits lower, so 0.3 mm of rail stays above it. A stacking foot on a screw or bayonet lid ends at the lid's rim.\n\nA mirrored part of a STEP assembly, such as the left one of a pair, no longer comes in inside out, and parts whose names hold a # or an apostrophe keep their colours.\n\nAlso fixed:\n– Shelf ledges in a box with a stacking foot or Gridfinity floor sit on the raised floor.\n– A stamping die no longer puts punch and die in the same place.\n– A group opened for editing stays whole when you look at the history meanwhile.\n– Pressing Delete while dragging a body no longer leaves a wrong step in Undo.\n– Workspace profiles you import show up at once and are not deleted with another one.",
+      "da": "Et skydelås med mere end 0,3 mm slør får ikke længere sin slids skåret gennem skinnen: slidsen sidder lavere, så 0,3 mm skinne bliver over den. En stablefod på et skruelåg eller bajonetlåg ender ved lågets kant.\n\nEt spejlet del af en STEP-samling, for eksempel den venstre i et par, kommer ikke længere ind fra indsiden til udsiden, og dele, hvis navne indeholder # eller et apostrof, beholder deres farver.\n\nOgså rettet:\n– Hyldekanter i en kasse med stablefod eller Gridfinity-bund sidder på den hævede bund.\n– Et prægeværktøj lægger ikke længere stempel og matrice på samme sted.\n– En gruppe, der er åbnet til redigering, forbliver hel, når du ser på historikken imens.\n– At trykke Delete under trækning af et legeme efterlader ikke længere et forkert trin i Fortryd.\n– Arbejdsområdeprofiler, du importerer, dukker op med det samme og slettes ikke sammen med en anden.",
       "de": "Ein Schieberiegel mit mehr als 0,3 mm Spiel bekommt seine Nut nicht mehr durch die Schiene geschnitten: Die Nut sitzt tiefer, sodass 0,3 mm Schiene darüber bleiben. Ein Stapelfuß auf einem Schraub- oder Bajonettdeckel endet am Deckelrand.\n\nEin gespiegeltes Teil einer STEP-Baugruppe, etwa das linke eines Paars, kommt nicht mehr von innen nach außen gekehrt herein, und Teile mit # oder Apostroph im Namen behalten ihre Farben.\n\nAußerdem behoben:\n– Regalauflagen in einer Box mit Stapelfuß oder Gridfinity-Boden sitzen auf dem angehobenen Boden.\n– Ein Präge- und Stanzwerkzeug legt Stempel und Matrize nicht mehr an dieselbe Stelle.\n– Eine zum Bearbeiten geöffnete Gruppe bleibt ganz, wenn du zwischendurch in den Verlauf schaust.\n– Entf während des Ziehens eines Körpers hinterlässt keinen falschen Schritt mehr im Rückgängig.\n– Importierte Arbeitsbereich-Profile erscheinen sofort und werden nicht mit einem anderen gelöscht."
     }
   }
