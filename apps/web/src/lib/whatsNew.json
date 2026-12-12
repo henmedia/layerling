@@ -9,11 +9,13 @@
         },
         "title": {
           "en": "From Tinkercad link in the Import window",
-          "de": "Link „Von Tinkercad“ im Importfenster"
+          "de": "Link „Von Tinkercad“ im Importfenster",
+          "ar": "رابط «من Tinkercad» في نافذة الاستيراد"
         },
         "body": {
           "en": "The Import window now has a From Tinkercad entry right after Insert into this design. It opens the community bookmark tool Export to layerling in a new tab, which turns a Tinkercad design into a .lyl file you can open here with Open layerling design.\n\nThe tool is not part of layerling: we have not tested it and take no responsibility for it.",
-          "de": "Im Importfenster steht jetzt direkt nach In diesen Entwurf einfügen der Eintrag Von Tinkercad. Er öffnet das kostenlose Community-Lesezeichen Export to layerling in einem neuen Tab, das ein Tinkercad-Design in eine .lyl-Datei umwandelt, die du hier mit layerling-Entwurf öffnen öffnest.\n\nDas Werkzeug gehört nicht zu layerling: Wir haben es nicht getestet und übernehmen keine Verantwortung dafür."
+          "de": "Im Importfenster steht jetzt direkt nach In diesen Entwurf einfügen der Eintrag Von Tinkercad. Er öffnet das kostenlose Community-Lesezeichen Export to layerling in einem neuen Tab, das ein Tinkercad-Design in eine .lyl-Datei umwandelt, die du hier mit layerling-Entwurf öffnen öffnest.\n\nDas Werkzeug gehört nicht zu layerling: Wir haben es nicht getestet und übernehmen keine Verantwortung dafür.",
+          "ar": "تضم نافذة الاستيراد الآن مدخل «من Tinkercad» بعد «إدراج في هذا التصميم» مباشرة. يفتح في تبويب جديد أداة المجتمع Export to layerling، وهي إشارة مرجعية تحوّل تصميم Tinkercad إلى ملف ‎.lyl يمكنك فتحه هنا بواسطة «فتح تصميم layerling».\n\nالأداة ليست جزءًا من layerling: لم نختبرها ولا نتحمل أي مسؤولية عنها."
         },
         "guide": {
           "section": "importing"
@@ -27,12 +29,14 @@
         "title": {
           "en": "Your printer's filament numbers in the 3MF",
           "da": "Din printers filamentnumre i 3MF",
-          "de": "Die Filamentnummern deines Druckers in der 3MF"
+          "de": "Die Filamentnummern deines Druckers in der 3MF",
+          "ar": "أرقام خيوط طابعتك في ملف 3MF"
         },
         "body": {
           "en": "In the export window each colour of a 3MF now has a number you can pick: the filament it is on in your printer. Until now the colours were simply numbered 1, 2, 3 in their order, so a file with only black and pink made pink filament 2.\n\nThat matters when you import the 3MF into a Bambu Studio project that is already open: Bambu Studio keeps the project's filaments and paints painted faces with the file's numbers. With pink set to 3, the painted letters come in on your pink filament instead of whatever filament 2 is.\n\nThe design keeps the numbers. A number no colour takes is written as an unused filament, and Number in order puts the colours back in their order.",
           "da": "I eksportvinduet har hver farve i en 3MF nu et nummer, du kan vælge: det filament, den ligger på i din printer. Indtil nu blev farverne bare nummereret 1, 2, 3 i deres rækkefølge, så en fil med kun sort og pink gjorde pink til filament 2.\n\nDet betyder noget, når du importerer 3MF'en i et Bambu Studio-projekt, der allerede er åbent: Bambu Studio beholder projektets filamenter og maler de malede flader med filens numre. Med pink sat til 3 kommer de malede bogstaver ind på dit pink filament i stedet for det, der nu er filament 2.\n\nDesignet husker numrene. Et nummer, ingen farve har, skrives som et ubrugt filament, og \"Nummerér i rækkefølge\" sætter farverne tilbage i deres rækkefølge.",
-          "de": "Im Exportfenster hat jede Farbe einer 3MF jetzt eine Nummer, die du wählen kannst: das Filament, auf dem sie in deinem Drucker liegt. Bisher wurden die Farben einfach der Reihe nach 1, 2, 3 nummeriert, eine Datei nur mit Schwarz und Pink machte Pink also zu Filament 2.\n\nDas zählt, wenn du die 3MF in ein Bambu-Studio-Projekt importierst, das schon offen ist: Bambu Studio behält die Filamente des Projekts und bemalt bemalte Flächen mit den Nummern der Datei. Steht Pink auf 3, kommen die bemalten Buchstaben auf deinem pinken Filament an statt auf dem, das gerade Filament 2 ist.\n\nDer Entwurf behält die Nummern. Eine Nummer, die keine Farbe hat, wird als ungenutztes Filament geschrieben, und Der Reihe nach nummerieren bringt die Farben wieder in ihre Reihenfolge."
+          "de": "Im Exportfenster hat jede Farbe einer 3MF jetzt eine Nummer, die du wählen kannst: das Filament, auf dem sie in deinem Drucker liegt. Bisher wurden die Farben einfach der Reihe nach 1, 2, 3 nummeriert, eine Datei nur mit Schwarz und Pink machte Pink also zu Filament 2.\n\nDas zählt, wenn du die 3MF in ein Bambu-Studio-Projekt importierst, das schon offen ist: Bambu Studio behält die Filamente des Projekts und bemalt bemalte Flächen mit den Nummern der Datei. Steht Pink auf 3, kommen die bemalten Buchstaben auf deinem pinken Filament an statt auf dem, das gerade Filament 2 ist.\n\nDer Entwurf behält die Nummern. Eine Nummer, die keine Farbe hat, wird als ungenutztes Filament geschrieben, und Der Reihe nach nummerieren bringt die Farben wieder in ihre Reihenfolge.",
+          "ar": "في نافذة التصدير أصبح لكل لون في ملف 3MF رقم يمكنك اختياره: رقم الخيط الموضوع عليه في طابعتك. كانت الألوان حتى الآن تُرقَّم ببساطة 1 و2 و3 حسب ترتيبها، فكان الملف الذي لا يحوي إلا الأسود والوردي يجعل الوردي هو الخيط 2.\n\nيهم هذا عند استيراد ملف 3MF إلى مشروع مفتوح في Bambu Studio: يحتفظ Bambu Studio بخيوط المشروع ويلوّن الأوجه المطلية بأرقام الملف. عند ضبط الوردي على 3 تأتي الحروف المطلية على خيطك الوردي بدلًا من أيًّا كان الخيط 2.\n\nيحتفظ التصميم بالأرقام. والرقم الذي لا يأخذه أي لون يُكتب كخيط غير مستخدم، ويعيد «ترقيم بالترتيب» الألوان إلى ترتيبها."
         },
         "guide": {
           "section": "exporting"
@@ -41,17 +45,20 @@
       {
         "topic": {
           "en": "Shapes and tools",
-          "de": "Formen und Werkzeuge"
+          "de": "Formen und Werkzeuge",
+          "ar": "الأشكال والأدوات"
         },
         "title": {
           "en": "Worm gear drive: worm, throated worm wheel and ready-to-mesh set",
           "da": "Snekkegear: snekke, udhulet snekkehjul og færdigt sæt i indgreb",
-          "de": "Schneckengetriebe: Schnecke, gekehltes Schneckenrad und fertiges Paar"
+          "de": "Schneckengetriebe: Schnecke, gekehltes Schneckenrad und fertiges Paar",
+          "ar": "نقل الحركة بالبريمة الدودية: بريمة وترس دودي مقعّر ومجموعة جاهزة التعشيق"
         },
         "body": {
           "en": "The gear generator now includes Worm and Worm wheel, sharing module, pressure angle, backlash and shaft bore. Set 1 to 4 starts, the diameter factor q (default 11 for a ~5° single-start lead angle) and right or left direction; the worm wheel automatically tilts its teeth to the worm's lead angle and can be throated with a concave torus so it wraps around the worm.\n\nUnder Mechanics in the shape library, Worm gear set inserts a matching worm and throated worm wheel already in mesh at the exact centre distance a = m · (q + z₂) / 2, and selecting both shows the centre distance or warns on mismatches. Both parts are exact CAD bodies for fillets, chamfers and STEP export.",
           "da": "Tandhjulsgeneratoren har nu Snekke og Snekkehjul med fælles modul, indgrebsvinkel, slør og akselhul. Vælg 1 til 4 indgange, diameterfaktor q (standard 11 for ca. 5° ved én indgang) og højre eller venstre retning; snekkehjulet tilpasser automatisk tandvinklen og kan udhules med en konkav torus, så det omslutter snekken.\n\nUnder Mekanik i formbiblioteket indsætter Snekkegear et matchende sæt allerede i indgreb med den nøjagtige centerafstand a = m · (q + z₂) / 2, og når begge er valgt vises afstanden eller advarsler ved afvigelser. Begge dele er eksakte CAD-legemer til kantværktøj og STEP-eksport.",
-          "de": "Das Zahnrad bietet jetzt auch Schnecke und Schneckenrad mit gemeinsamem Modul, Eingriffswinkel, Spiel und Wellenbohrung. Du stellst 1 bis 4 Gänge, die Formzahl q (Standard 11 für rund 5° Steigungswinkel bei einem Gang) und Rechts- oder Linksrichtung ein; das Schneckenrad übernimmt automatisch den Steigungswinkel und kehlt den Radkörper wahlweise mit einem Torus um die Schneckenachse aus.\n\nUnter Mechanik in der Formenbibliothek fügt Schneckengetriebe ein passendes Paar direkt im Eingriff im genauen Achsabstand a = m · (q + z₂) / 2 ein, und beim Auswählen beider Teile zeigt das Eigenschaftenfeld den Abstand oder warnt bei Abweichungen. Beide Teile sind exakte CAD-Körper für Kantenwerkzeug und STEP-Ausfuhr."
+          "de": "Das Zahnrad bietet jetzt auch Schnecke und Schneckenrad mit gemeinsamem Modul, Eingriffswinkel, Spiel und Wellenbohrung. Du stellst 1 bis 4 Gänge, die Formzahl q (Standard 11 für rund 5° Steigungswinkel bei einem Gang) und Rechts- oder Linksrichtung ein; das Schneckenrad übernimmt automatisch den Steigungswinkel und kehlt den Radkörper wahlweise mit einem Torus um die Schneckenachse aus.\n\nUnter Mechanik in der Formenbibliothek fügt Schneckengetriebe ein passendes Paar direkt im Eingriff im genauen Achsabstand a = m · (q + z₂) / 2 ein, und beim Auswählen beider Teile zeigt das Eigenschaftenfeld den Abstand oder warnt bei Abweichungen. Beide Teile sind exakte CAD-Körper für Kantenwerkzeug und STEP-Ausfuhr.",
+          "ar": "يضم مولّد التروس الآن «بريمة دودية» و«ترس دودي»، ويشتركان في الموديول وزاوية الضغط والخلوص وثقب المحور. اضبط من 1 إلى 4 بدايات، ومعامل القطر q (الافتراضي 11 لزاوية تقدّم تقارب 5° ببداية واحدة)، والاتجاه يمينًا أو يسارًا؛ وتميل أسنان الترس الدودي تلقائيًا على زاوية تقدّم البريمة، ويمكن تقعيره بسطح حلقي ليلتف حول البريمة.\n\nتحت «الميكانيكا» في مكتبة الأشكال، تُدرج «مجموعة ترس دودي» بريمة وترسًا دوديًا مقعّرًا متطابقين ومعشّقين أصلًا على المسافة الدقيقة بين المركزين a = m · (q + z₂) / 2، وتحديد الاثنين يعرض المسافة بين المركزين أو ينبّه عند عدم التطابق. القطعتان جسمان دقيقان (CAD) يقبلان التنعيم والشطف والتصدير بصيغة STEP."
         },
         "guide": {
           "section": "gears"
@@ -60,17 +67,20 @@
       {
         "topic": {
           "en": "Shapes and tools",
-          "de": "Formen und Werkzeuge"
+          "de": "Formen und Werkzeuge",
+          "ar": "الأشكال والأدوات"
         },
         "title": {
           "en": "Rope and V-groove pulleys, with thrust rings or bearings",
           "da": "Rebskiver og kileremskiver med anløbsring eller kugleleje",
-          "de": "Seilrollen und Keilriemenscheiben mit Anlaufring oder Kugellager"
+          "de": "Seilrollen und Keilriemenscheiben mit Anlaufring oder Kugellager",
+          "ar": "بكرات للحبال والسيور ذات مجرى V، مع حلقات دفع أو محامل"
         },
         "body": {
           "en": "The pulley now offers V-grooves for V-belts and ropes (with adjustable angle, depth and width) and round rope grooves for a given rope diameter, alongside the existing GT2 timing belt pulley. You also find Rope Pulley as its own entry under Mechanics in the shape library.\n\nFor lower friction, every pulley can carry raised thrust rings around the bore on both end faces, or a seat for a standard ball bearing (623, 625, 688, 608 or 6001) from the bottom or from both sides with a retaining shoulder in between. All variants are exact CAD bodies for fillets, chamfers and STEP export.",
           "da": "Remskiven tilbyder nu V-riller til kileremme og reb (med justerbar vinkel, dybde og bredde) og runde rebriller til en valgt rebdiameter, ved siden af den eksisterende GT2-tandremsskive. Du finder også Rebskive som sit eget punkt under Mekanik i formbiblioteket.\n\nFor lavere friktion kan hver skive få forhøjede anløbsringe om hullet på begge endeflader eller et sæde til et standard kugleleje (623, 625, 688, 608 eller 6001) nedefra eller fra begge sider med en skulder imellem. Alle varianter er eksakte CAD-legemer til afrunding, affasning og STEP-eksport.",
-          "de": "Die Riemenscheibe bietet jetzt neben der bekannten GT2-Zahnriemenscheibe auch V-Rillen für Keilriemen und Seile (mit einstellbarem Winkel, Tiefe und Breite) sowie runde Seilrillen für einen gewählten Seildurchmesser. In der Formenbibliothek findest du unter Mechanik außerdem einen eigenen Eintrag Seilrolle.\n\nFür weniger Reibung bekommt jede Rolle wahlweise erhabene Anlaufringe um die Bohrung auf beiden Stirnflächen oder einen Sitz für ein gängiges Kugellager (623, 625, 688, 608 oder 6001), von unten oder beidseitig mit Schulter dazwischen. Alle Varianten sind exakte CAD-Körper für Kantenwerkzeug und STEP-Ausfuhr."
+          "de": "Die Riemenscheibe bietet jetzt neben der bekannten GT2-Zahnriemenscheibe auch V-Rillen für Keilriemen und Seile (mit einstellbarem Winkel, Tiefe und Breite) sowie runde Seilrillen für einen gewählten Seildurchmesser. In der Formenbibliothek findest du unter Mechanik außerdem einen eigenen Eintrag Seilrolle.\n\nFür weniger Reibung bekommt jede Rolle wahlweise erhabene Anlaufringe um die Bohrung auf beiden Stirnflächen oder einen Sitz für ein gängiges Kugellager (623, 625, 688, 608 oder 6001), von unten oder beidseitig mit Schulter dazwischen. Alle Varianten sind exakte CAD-Körper für Kantenwerkzeug und STEP-Ausfuhr.",
+          "ar": "تقدم البكرة الآن مجاري على شكل V لسيور V والحبال (بزاوية وعمق وعرض قابلة للضبط) ومجاري مستديرة لحبل بقطر محدد، إلى جانب بكرة سير التوقيت GT2 الموجودة. وتجد «بكرة حبل» أيضًا مدخلًا مستقلًا تحت «الميكانيكا» في مكتبة الأشكال.\n\nلتقليل الاحتكاك يمكن لكل بكرة أن تحمل حلقات دفع بارزة حول الثقب على الوجهين، أو مقعدًا لمحمل كريات قياسي (623 أو 625 أو 688 أو 608 أو 6001) من الأسفل أو من الجانبين مع كتف تثبيت بينهما. جميع الأنواع أجسام دقيقة تقبل التنعيم والشطف والتصدير بصيغة STEP."
         },
         "guide": {
           "section": "gears"
@@ -79,17 +89,20 @@
       {
         "topic": {
           "en": "Shapes and tools",
-          "de": "Formen und Werkzeuge"
+          "de": "Formen und Werkzeuge",
+          "ar": "الأشكال والأدوات"
         },
         "title": {
           "en": "Pipe clamp for two pipes, and more screws",
           "da": "Rørbøjle til to rør og flere skruer",
-          "de": "Rohrschelle für zwei Rohre und mehr Schrauben"
+          "de": "Rohrschelle für zwei Rohre und mehr Schrauben",
+          "ar": "مشبك لأنبوبين، وبراغٍ أكثر"
         },
         "body": {
           "en": "The pipe clamp can now hold two pipes side by side. Give the new setting Second pipe diameter a value above 0 and a second ring joins the first, with its own diameter. In one piece each ring has its own gap and screw at its end; as two halves one gap runs through both rings and a screw sits at each end.\n\nOn a wide clamp you can also set Screws along the width: several screws side by side, with the width growing to hold them. The line under Parts tells you how many screws and nuts to buy.",
           "da": "Rørbøjlen kan nu holde to rør side om side. Giv den nye indstilling \"Diameter på det andet rør\" en værdi over 0, så kommer der en ring til ved siden af den første, med sin egen diameter. I ét stykke har hver ring sin egen spalte og skrue i sin ende; som to halvdele løber én spalte gennem begge ringe, og der sidder en skrue i hver ende.\n\nPå en bred bøjle kan du også sætte \"Skruer langs bredden\": flere skruer side om side, mens bredden vokser for at rumme dem. Linjen under \"Dele\" forteller, hvor mange skruer og møtrikker du skal købe.",
-          "de": "Die Rohrschelle kann jetzt zwei Rohre nebeneinander halten. Gib der neuen Einstellung Zweites Rohr, Durchmesser einen Wert über 0, dann kommt neben den ersten Ring ein zweiter mit eigenem Durchmesser. Einteilig hat jeder Ring an seinem Ende einen eigenen Spalt und eine eigene Schraube; als zwei Hälften geht ein Spalt durch beide Ringe, und an jedem Ende sitzt eine Schraube.\n\nBei einer breiten Schelle kannst du außerdem Schrauben entlang der Breite einstellen: mehrere Schrauben nebeneinander, die Breite wächst mit. Die Zeile unter Teile sagt dir, wie viele Schrauben und Muttern du brauchst."
+          "de": "Die Rohrschelle kann jetzt zwei Rohre nebeneinander halten. Gib der neuen Einstellung Zweites Rohr, Durchmesser einen Wert über 0, dann kommt neben den ersten Ring ein zweiter mit eigenem Durchmesser. Einteilig hat jeder Ring an seinem Ende einen eigenen Spalt und eine eigene Schraube; als zwei Hälften geht ein Spalt durch beide Ringe, und an jedem Ende sitzt eine Schraube.\n\nBei einer breiten Schelle kannst du außerdem Schrauben entlang der Breite einstellen: mehrere Schrauben nebeneinander, die Breite wächst mit. Die Zeile unter Teile sagt dir, wie viele Schrauben und Muttern du brauchst.",
+          "ar": "يستطيع مشبك الأنبوب الآن حمل أنبوبين جنبًا إلى جنب. أعطِ الإعداد الجديد «قطر الأنبوب الثاني» قيمة أكبر من 0 فتنضم حلقة ثانية إلى الأولى بقطرها الخاص. في القطعة الواحدة لكل حلقة فتحتها وبرغيها عند طرفها؛ وفي النصفين تمر فتحة واحدة عبر الحلقتين ويكون برغي عند كل طرف.\n\nفي المشبك العريض يمكنك أيضًا ضبط «البراغي على امتداد العرض»: عدة براغٍ جنبًا إلى جنب، ويتسع العرض ليحملها. ويخبرك السطر تحت «الأجزاء» بعدد البراغي والصواميل التي تشتريها."
         },
         "guide": {
           "section": "pipeClamp"
@@ -98,17 +111,20 @@
       {
         "topic": {
           "en": "Shapes and tools",
-          "de": "Formen und Werkzeuge"
+          "de": "Formen und Werkzeuge",
+          "ar": "الأشكال والأدوات"
         },
         "title": {
           "en": "Magnets and inserts from any corner, or in all four",
           "da": "Magneter og indsatser fra ethvert hjørne, eller i alle fire",
-          "de": "Magnete und Einsätze von jeder Ecke aus, oder in allen vieren"
+          "de": "Magnete und Einsätze von jeder Ecke aus, oder in allen vieren",
+          "ar": "مغناطيسات وحشوات من أي زاوية، أو في الزوايا الأربع"
         },
         "body": {
           "en": "In the Magnet pocket and Thread insert windows you now choose which corner of the face the spot is measured from: type 2 mm and 2 mm from the upper right corner and the spot is just that far in from the top and the right.\n\nOne tick, One in each of the four corners, makes the same pocket or hole in all four corners at those distances, with a note if one does not fit or they stand too close together.",
           "da": "I vinduerne \"Magnetlomme\" og \"Gevindindsats\" vælger du nu, hvilket hjørne af fladen stedet måles fra: tast 2 mm og 2 mm fra det øverste højre hjørne, så ligger stedet netop så langt ind fra toppen og fra højre side.\n\nSæt flueben i \"Ét i hvert af de fire hjørner\", og du får den samme lomme eller det samme hul i alle fire hjørner med de afstande, med en note, hvis et ikke passer eller de står for tæt sammen.",
-          "de": "In den Fenstern Magnettasche und Gewindeeinsatz wählst du jetzt, von welcher Ecke der Fläche die Stelle gemessen wird: Gib 2 mm und 2 mm von der Ecke rechts oben ein, und die Stelle liegt genau so weit von oben und von rechts entfernt.\n\nMit einem Haken, Je eines in den vier Ecken, entsteht dieselbe Tasche oder dasselbe Loch in allen vier Ecken mit diesen Abständen, mit einem Hinweis, wenn eines nicht passt oder sie zu dicht beieinander stehen."
+          "de": "In den Fenstern Magnettasche und Gewindeeinsatz wählst du jetzt, von welcher Ecke der Fläche die Stelle gemessen wird: Gib 2 mm und 2 mm von der Ecke rechts oben ein, und die Stelle liegt genau so weit von oben und von rechts entfernt.\n\nMit einem Haken, Je eines in den vier Ecken, entsteht dieselbe Tasche oder dasselbe Loch in allen vier Ecken mit diesen Abständen, mit einem Hinweis, wenn eines nicht passt oder sie zu dicht beieinander stehen.",
+          "ar": "في نافذتي «جيب مغناطيس» و«حشوة ملولبة» تختار الآن من أي زاوية في الوجه يُقاس الموضع: اكتب 2 مم و2 مم من الزاوية العلوية اليمنى فيكون الموضع على هذا البعد تمامًا من الأعلى ومن اليمين.\n\nعلامة واحدة، «واحد في كل زاوية من الزوايا الأربع»، تصنع الجيب أو الثقب نفسه في الزوايا الأربع على تلك المسافات، مع تنبيه إذا لم يتسع أحدها أو كانت متقاربة أكثر من اللازم."
         },
         "guide": {
           "section": "magnetPocket"
@@ -117,17 +133,20 @@
       {
         "topic": {
           "en": "Shapes and tools",
-          "de": "Formen und Werkzeuge"
+          "de": "Formen und Werkzeuge",
+          "ar": "الأشكال والأدوات"
         },
         "title": {
           "en": "A logo on the name tag",
           "da": "Et logo på navneskiltet",
-          "de": "Ein Logo auf dem Namensschild"
+          "de": "Ein Logo auf dem Namensschild",
+          "ar": "شعار على بطاقة الاسم"
         },
         "body": {
           "en": "The Name tag card has a new, closed section Logo. Add an SVG, PNG or JPG file and the logo stands beside or above the letters, in one colour, as high as the letters, with its own row in the layers table. The layers below go round letters and logo together, and a bridge keeps them in one piece even with a round logo and a narrow rim.\n\nIt works with flat inlay, finished width, the key ring hole, back text and a name list: the same logo on every tag.",
           "da": "Kortet \"Navneskilt\" har et nyt, lukket afsnit \"Logo\". Tilføj en SVG-, PNG- eller JPG-fil, så logoet står ved siden af eller over bogstaverne, i én farve, lige så højt som bogstaverne, med sin egen række i lagtabellen. Lagene nedenunder løber om bogstaver og logo sammen, og en bro holder dem i ét stykke, selv med et rundt logo og en smal kant.\n\nDet virker med flad intarsia, færdig bredde, nøgleringshul, tekst på bagsiden og en navneliste: det samme logo på hvert skilt.",
-          "de": "Die Karte Namensschild hat einen neuen, eingeklappten Abschnitt Logo. Füge eine SVG-, PNG- oder JPG-Datei hinzu, und das Logo steht neben oder über den Buchstaben, einfarbig und so hoch wie sie, mit einer eigenen Zeile in der Ebenentabelle. Die Ebenen darunter gehen um Buchstaben und Logo zusammen herum, und eine Brücke hält sie auch bei einem runden Logo und schmalem Rand in einem Stück.\n\nEs geht mit Flat inlay, fertiger Breite, Schlüsselringloch, Rückentext und Namensliste: dasselbe Logo auf jedem Schild."
+          "de": "Die Karte Namensschild hat einen neuen, eingeklappten Abschnitt Logo. Füge eine SVG-, PNG- oder JPG-Datei hinzu, und das Logo steht neben oder über den Buchstaben, einfarbig und so hoch wie sie, mit einer eigenen Zeile in der Ebenentabelle. Die Ebenen darunter gehen um Buchstaben und Logo zusammen herum, und eine Brücke hält sie auch bei einem runden Logo und schmalem Rand in einem Stück.\n\nEs geht mit Flat inlay, fertiger Breite, Schlüsselringloch, Rückentext und Namensliste: dasselbe Logo auf jedem Schild.",
+          "ar": "في بطاقة «بطاقة اسم» قسم جديد مغلق اسمه «الشعار». أضف ملف SVG أو PNG أو JPG فيقف الشعار بجانب الحروف أو فوقها، بلون واحد وبارتفاع الحروف، وله صفه الخاص في جدول الطبقات. وتلتف الطبقات السفلية حول الحروف والشعار معًا، ويبقيهما جسر قطعة واحدة حتى مع شعار مستدير وإطار ضيق.\n\nيعمل مع التطعيم المسطح والعرض النهائي وثقب حلقة المفاتيح ونص الظهر وقائمة الأسماء: الشعار نفسه على كل بطاقة."
         },
         "guide": {
           "section": "shapeSettings"
@@ -136,17 +155,20 @@
       {
         "topic": {
           "en": "Editing",
-          "de": "Bearbeiten"
+          "de": "Bearbeiten",
+          "ar": "التحرير"
         },
         "title": {
           "en": "Round bodies on their side keep their axis",
           "da": "Runde legemer på siden beholder deres akse",
-          "de": "Liegende runde Körper behalten ihre Achse"
+          "de": "Liegende runde Körper behalten ihre Achse",
+          "ar": "الأجسام المستديرة الموضوعة على جنبها تحافظ على محورها"
         },
         "body": {
           "en": "Change the diameter of a cylinder, tube, cone or ellipse lying on its side in the properties, and it now grows round its axis instead of climbing up from its underside. No key is needed for this, and one resting on the plate stays on it.",
           "da": "Ændrer du diameteren på en cylinder, et rør, en kegle eller en ellipse, der ligger på siden, i egenskaberne, vokser den nu omkring sin egen akse i stedet for at kravle op fra undersiden. Der skal ikke trykkes på nogen tast til dette, og et legeme, der hviler på pladen, bliver liggende.",
-          "de": "Änderst du in den Eigenschaften den Durchmesser eines Zylinders, Rohrs, Kegels oder einer Ellipse, die auf der Seite liegt, wächst der Körper jetzt um seine Achse, statt von seiner Unterseite aus nach oben. Dafür brauchst du keine Taste, und liegt er auf der Platte, bleibt er dort."
+          "de": "Änderst du in den Eigenschaften den Durchmesser eines Zylinders, Rohrs, Kegels oder einer Ellipse, die auf der Seite liegt, wächst der Körper jetzt um seine Achse, statt von seiner Unterseite aus nach oben. Dafür brauchst du keine Taste, und liegt er auf der Platte, bleibt er dort.",
+          "ar": "غيّر في الخصائص قطر أسطوانة أو أنبوب أو مخروط أو قطع ناقص موضوع على جنبه، فيكبر الآن حول محوره بدل أن يرتفع من جانبه السفلي. لا حاجة إلى أي مفتاح، والجسم المستقر على اللوح يبقى عليه."
         },
         "guide": {
           "section": "shapeSettings"
@@ -155,17 +177,20 @@
       {
         "topic": {
           "en": "Editing",
-          "de": "Bearbeiten"
+          "de": "Bearbeiten",
+          "ar": "التحرير"
         },
         "title": {
           "en": "Angles against the axes, and the height below the plate",
           "da": "Vinkler mod akserne og højden under pladen",
-          "de": "Winkel gegen die Achsen und die Höhe unter der Platte"
+          "de": "Winkel gegen die Achsen und die Höhe unter der Platte",
+          "ar": "الزوايا مع المحاور، والارتفاع تحت اللوح"
         },
         "body": {
           "en": "The protractor has a third way to measure: Line against the axes. Click the start and the end of a line, along an edge for example, and it shows the line's angles against X, Y and Z. Over 90° the line points towards minus.\n\nWith Show origin distances on, a selection that does not stand on the plate or the workplane now also shows its height above it. Below the plate the number is negative, and a body reaching through the plate shows how deep its bottom goes.",
           "da": "Vinkelmåleren har en tredje måde at måle på: Linje mod akserne. Klik på starten og slutningen af en linje, for eksempel langs en kant, så viser den linjens vinkler mod X, Y og Z. Over 90° peger linjen mod minus.\n\nMed Vis afstande til nulpunktet slået til viser en markering, der ikke står på pladen eller arbejdsplanet, nu også sin højde over den. Under pladen er tallet negativt, og et legeme, der rækker gennem pladen, viser, hvor dybt dets underside går.",
-          "de": "Der Winkelmesser hat eine dritte Messart: Linie gegen die Achsen. Klicke Anfang und Ende einer Linie an, zum Beispiel entlang einer Kante, und er zeigt ihre Winkel gegen X, Y und Z. Über 90° zeigt die Linie Richtung Minus.\n\nMit Abstände zum Nullpunkt zeigen zeigt eine Auswahl, die nicht auf der Platte oder der Arbeitsebene steht, jetzt auch ihre Höhe darüber. Unter der Platte ist die Zahl negativ, und ein Körper, der durch die Platte reicht, zeigt, wie tief seine Unterseite geht."
+          "de": "Der Winkelmesser hat eine dritte Messart: Linie gegen die Achsen. Klicke Anfang und Ende einer Linie an, zum Beispiel entlang einer Kante, und er zeigt ihre Winkel gegen X, Y und Z. Über 90° zeigt die Linie Richtung Minus.\n\nMit Abstände zum Nullpunkt zeigen zeigt eine Auswahl, die nicht auf der Platte oder der Arbeitsebene steht, jetzt auch ihre Höhe darüber. Unter der Platte ist die Zahl negativ, und ein Körper, der durch die Platte reicht, zeigt, wie tief seine Unterseite geht.",
+          "ar": "للمنقلة طريقة قياس ثالثة: «خط مقابل المحاور». انقر بداية خط ونهايته، على امتداد حافة مثلًا، فتعرض زوايا الخط مع X وY وZ. وما زاد على 90° يعني أن الخط يتجه نحو السالب.\n\nمع تفعيل «إظهار المسافات عن نقطة الأصل»، يعرض التحديد الذي لا يستقر على اللوح أو سطح العمل ارتفاعه فوقه أيضًا. تحت اللوح يكون الرقم سالبًا، والجسم الذي يخترق اللوح يُظهر مدى عمق أسفله."
         },
         "guide": {
           "section": "protractor"
@@ -174,17 +199,20 @@
       {
         "topic": {
           "en": "Editing",
-          "de": "Bearbeiten"
+          "de": "Bearbeiten",
+          "ar": "التحرير"
         },
         "title": {
           "en": "Section view: diameter and centre on a ring with a slit",
           "da": "Snitvisning: diameter og centrum på en ring med en slids",
-          "de": "Schnittansicht: Durchmesser und Mitte auch am Ring mit Schlitz"
+          "de": "Schnittansicht: Durchmesser und Mitte auch am Ring mit Schlitz",
+          "ar": "عرض المقطع: القطر والمركز في حلقة مشقوقة"
         },
         "body": {
           "en": "On a cut through a ring that a slit opens, a lamp shade for example, the section view showed no point across, no centre and no diameter. Each long arc of the outline is now measured as the circle it lies on, so both walls show them. Across the slit itself there is no wall and so no point.",
           "da": "På et snit gennem en ring, som en slids åbner, for eksempel en lampeskærm, viste snitvisningen hverken punktet overfor, centrum eller diameter. Hver lang bue i omridset måles nu som den cirkel, den ligger på, så begge vægge viser dem. Tværs over selve slidsen er der ingen væg og derfor intet punkt.",
-          "de": "Bei einem Schnitt durch einen Ring, den ein Schlitz öffnet, etwa einen Lampenschirm, zeigte die Schnittansicht weder den Punkt gegenüber noch Mitte und Durchmesser. Jeder lange Bogen des Umrisses wird jetzt als der Kreis gemessen, auf dem er liegt, sodass beide Wände sie zeigen. Über dem Schlitz selbst ist keine Wand und deshalb kein Punkt."
+          "de": "Bei einem Schnitt durch einen Ring, den ein Schlitz öffnet, etwa einen Lampenschirm, zeigte die Schnittansicht weder den Punkt gegenüber noch Mitte und Durchmesser. Jeder lange Bogen des Umrisses wird jetzt als der Kreis gemessen, auf dem er liegt, sodass beide Wände sie zeigen. Über dem Schlitz selbst ist keine Wand und deshalb kein Punkt.",
+          "ar": "في مقطع عبر حلقة يفتحها شق، كغطاء مصباح مثلًا، لم يكن عرض المقطع يُظهر العرض المستوي ولا المركز ولا القطر. يُقاس الآن كل قوس طويل من المحيط على أنه من الدائرة التي يقع عليها، فيُظهرها الجداران. أما عبر الشق نفسه فلا جدار ولذلك لا نقطة."
         },
         "guide": {
           "section": "sectionView"
@@ -193,17 +221,20 @@
       {
         "topic": {
           "en": "Editing",
-          "de": "Bearbeiten"
+          "de": "Bearbeiten",
+          "ar": "التحرير"
         },
         "title": {
           "en": "Sketch points show their kind in their shape",
           "da": "Skitsepunkter viser deres art i deres form",
-          "de": "Skizzenpunkte zeigen ihre Art an ihrer Form"
+          "de": "Skizzenpunkte zeigen ihre Art an ihrer Form",
+          "ar": "نقاط الرسم التخطيطي تُظهر نوعها بشكلها"
         },
         "body": {
           "en": "In the sketch, points no longer all look alike. A circle is a smooth point, a square is a point whose handles move on their own, and a diamond is a corner without handles, so you can tell them apart at a glance, as in Inkscape.\n\nThe shape follows the point when you switch it with the buttons or the keys 1 to 3.",
           "da": "I skitsen ser punkter ikke længere ens ud. En cirkel er et glat punkt, en firkant er et punkt, hvis håndtag bevæger sig hver for sig, og en rude er et hjørne uden håndtag, så du kan kende dem fra hinanden med det samme, som i Inkscape.\n\nFormen følger punktet, når du skifter det med knapperne eller tasterne 1 til 3.",
-          "de": "In der Skizze sehen die Punkte nicht mehr alle gleich aus. Ein Kreis ist ein glatter Punkt, ein Quadrat ein Punkt, dessen Griffe sich einzeln bewegen, und eine Raute eine Ecke ohne Griffe. So erkennst du sie auf einen Blick, wie in Inkscape.\n\nDie Form folgt dem Punkt, wenn du ihn mit den Schaltflächen oder den Tasten 1 bis 3 umschaltest."
+          "de": "In der Skizze sehen die Punkte nicht mehr alle gleich aus. Ein Kreis ist ein glatter Punkt, ein Quadrat ein Punkt, dessen Griffe sich einzeln bewegen, und eine Raute eine Ecke ohne Griffe. So erkennst du sie auf einen Blick, wie in Inkscape.\n\nDie Form folgt dem Punkt, wenn du ihn mit den Schaltflächen oder den Tasten 1 bis 3 umschaltest.",
+          "ar": "لم تعد النقاط في الرسم التخطيطي تبدو كلها متشابهة. الدائرة نقطة ملساء، والمربع نقطة يتحرك مقبضاها كل على حدة، والمعيّن زاوية بلا مقابض، فتميّزها بنظرة واحدة كما في Inkscape.\n\nويتبع الشكل النقطة حين تبدّل نوعها بالأزرار أو بالمفاتيح من 1 إلى 3."
         },
         "guide": {
           "section": "sketchCurve"
@@ -232,15 +263,18 @@
       {
         "topic": {
           "en": "Fixes",
-          "de": "Fehlerbehebungen"
+          "de": "Fehlerbehebungen",
+          "ar": "إصلاحات"
         },
         "title": {
           "en": "Typed rotation keeps turned bodies, moulds keep their walls",
-          "de": "Eingetippter Drehwinkel behält gedrehte Körper, Gussformen behalten ihre Wände"
+          "de": "Eingetippter Drehwinkel behält gedrehte Körper, Gussformen behalten ihre Wände",
+          "ar": "التدوير بالكتابة يُبقي الأجسام المدوَّرة، والقوالب تحتفظ بجدرانها"
         },
         "body": {
           "en": "A typed rotation angle no longer sets bodies that are already turned back to 0 when you press Enter without a change. With several bodies selected, the typed angle turns them together about the pivot, as dragging the arrow does.\n\nMoulds: the cone keys of a long four-part mould and of a low two-part mould stay inside the wall, the clamp ears stay within the block so the bolt holes go right through, and a relief stamp gets a plate wide enough for it.\n\nAlso fixed:\n– Hollow & offset, stencil bridges and the array tool no longer change a body you lock or hide while their window is open.\n– Deleting a curved sketch side or turning a point into a corner no longer leaves stray handles at the other end.\n– A one-layer name tag with a logo and a key ring hole draws the ear once.\n– A worm gear set with 4 starts gets the module you asked for.\n\nWhile you move the mouse, the point snap and the protractor do less work, and a long Shift drag of the pivot over fine meshes no longer piles up memory.",
-          "de": "Ein eingetippter Drehwinkel dreht bereits gedrehte Körper nicht mehr auf 0 zurück, wenn du Enter ohne Änderung drückst. Sind mehrere Körper ausgewählt, dreht der eingetippte Winkel sie gemeinsam um den Drehpunkt, wie das Ziehen am Pfeil.\n\nGussformen: Die Zentrierkegel einer langen vierteiligen und einer niedrigen zweiteiligen Form bleiben in der Wand, die Spannlaschen bleiben im Block, sodass die Schraubenlöcher durchgehen, und ein Reliefstempel bekommt eine Grundplatte, die groß genug ist.\n\nAußerdem behoben:\n– Aushöhlen & Versetzen, Schablonenstege und Anordnen ändern keinen Körper mehr, den du bei offenem Fenster sperrst oder ausblendest.\n– Wer in einer Skizze eine gebogene Seite löscht oder einen Punkt zur Ecke macht, behält am anderen Ende keine verwaisten Griffe mehr.\n– Ein einschichtiges Namensschild mit Logo und Schlüsselringloch zeichnet die Öse nur einmal.\n– Ein Schneckengetriebe mit 4 Gängen bekommt das Modul, das du eingestellt hast.\n\nBeim Bewegen der Maus haben das Punktfangen und der Winkelmesser weniger zu rechnen, und langes Ziehen des Drehpunkts mit Umschalt über feinen Netzen belegt nicht mehr immer mehr Speicher."
+          "de": "Ein eingetippter Drehwinkel dreht bereits gedrehte Körper nicht mehr auf 0 zurück, wenn du Enter ohne Änderung drückst. Sind mehrere Körper ausgewählt, dreht der eingetippte Winkel sie gemeinsam um den Drehpunkt, wie das Ziehen am Pfeil.\n\nGussformen: Die Zentrierkegel einer langen vierteiligen und einer niedrigen zweiteiligen Form bleiben in der Wand, die Spannlaschen bleiben im Block, sodass die Schraubenlöcher durchgehen, und ein Reliefstempel bekommt eine Grundplatte, die groß genug ist.\n\nAußerdem behoben:\n– Aushöhlen & Versetzen, Schablonenstege und Anordnen ändern keinen Körper mehr, den du bei offenem Fenster sperrst oder ausblendest.\n– Wer in einer Skizze eine gebogene Seite löscht oder einen Punkt zur Ecke macht, behält am anderen Ende keine verwaisten Griffe mehr.\n– Ein einschichtiges Namensschild mit Logo und Schlüsselringloch zeichnet die Öse nur einmal.\n– Ein Schneckengetriebe mit 4 Gängen bekommt das Modul, das du eingestellt hast.\n\nBeim Bewegen der Maus haben das Punktfangen und der Winkelmesser weniger zu rechnen, und langes Ziehen des Drehpunkts mit Umschalt über feinen Netzen belegt nicht mehr immer mehr Speicher.",
+          "ar": "لم تعد زاوية التدوير المكتوبة تعيد الأجسام المدوَّرة مسبقًا إلى 0 عند ضغط Enter دون تغيير. وعند تحديد عدة أجسام تدوّرها الزاوية المكتوبة معًا حول نقطة الارتكاز، كما يفعل سحب السهم.\n\nالقوالب: تبقى المفاتيح المخروطية في القالب الطويل رباعي الأجزاء وفي القالب المنخفض ثنائي الأجزاء داخل الجدار، وتبقى آذان التثبيت ضمن الكتلة فتنفذ ثقوب البراغي كاملة، ويحصل ختم النقش على لوح عريض بما يكفي.\n\nأُصلح أيضًا:\n– لم تعد «التفريغ والإزاحة» وجسور الاستنسل وأداة المصفوفة تغيّر جسمًا تقفله أو تخفيه ونافذتها مفتوحة.\n– حذف ضلع منحنٍ في الرسم التخطيطي أو تحويل نقطة إلى زاوية لم يعد يترك مقابض شاردة عند الطرف الآخر.\n– بطاقة الاسم ذات الطبقة الواحدة مع شعار وثقب حلقة مفاتيح ترسم الأذن مرة واحدة.\n– مجموعة الترس الدودي ذات البدايات الأربع تحصل على الموديول الذي طلبته.\n\nأثناء تحريك الفأرة يقل عمل الالتقاط على النقاط والمنقلة، ولم يعد سحب نقطة الارتكاز الطويل مع Shift فوق الشبكات الدقيقة يُراكم الذاكرة."
         }
       }
     ]
@@ -251,17 +285,20 @@
       {
         "topic": {
           "en": "Shapes and tools",
-          "de": "Formen und Werkzeuge"
+          "de": "Formen und Werkzeuge",
+          "ar": "الأشكال والأدوات"
         },
         "title": {
           "en": "Entry stairs for model buildings",
           "da": "Indgangstrappe til modelbygninger",
-          "de": "Eingangstreppe für Modellgebäude"
+          "de": "Eingangstreppe für Modellgebäude",
+          "ar": "درج مدخل لمباني النماذج"
         },
         "body": {
           "en": "Under Houses & building parts in the library there is a new shape, Entry stairs: a short flight of steps with a landing at a raised door. Set the height to the threshold, the number of risers, the width and the depths; the landing stays where it is. Choose solid concrete or open wood on stringers, with handrails on one side, both or none.",
           "da": "Under \"Huse og husdele\" i biblioteket er der en ny form, Indgangstrappe: en kort trappe med et repos foran en forhøjet dør. Sæt højden til dørtrinnet, antallet af trin, bredden og dybderne; reposet bliver, hvor det er. Vælg massiv beton eller åbent træ på vanger, med gelænder på den ene side, på begge eller intet.",
-          "de": "Unter „Häuser & Bauteile“ gibt es in der Bibliothek eine neue Form: die Eingangstreppe, ein kurzer Treppenlauf mit Podest vor einer erhöhten Tür. Du stellst die Höhe bis zur Schwelle, die Zahl der Stufen, die Breite und die Tiefen ein; das Podest bleibt, wo es ist. Wähle massiven Beton oder offenes Holz auf Wangen, mit Geländer auf einer Seite, auf beiden oder ohne."
+          "de": "Unter „Häuser & Bauteile“ gibt es in der Bibliothek eine neue Form: die Eingangstreppe, ein kurzer Treppenlauf mit Podest vor einer erhöhten Tür. Du stellst die Höhe bis zur Schwelle, die Zahl der Stufen, die Breite und die Tiefen ein; das Podest bleibt, wo es ist. Wähle massiven Beton oder offenes Holz auf Wangen, mit Geländer auf einer Seite, auf beiden oder ohne.",
+          "ar": "تحت «بيوت وأجزاء معمارية» في المكتبة شكل جديد، «درج المدخل»: سلم قصير من الدرجات مع بسطة عند باب مرتفع. اضبط الارتفاع حتى العتبة وعدد القوائم والعرض والأعماق؛ وتبقى البسطة في مكانها. اختر خرسانة صلبة أو خشبًا مكشوفًا على دعامتين، مع درابزين على جانب أو على الجانبين أو بدونه."
         },
         "guide": {
           "section": "entryStairs"
@@ -270,17 +307,20 @@
       {
         "topic": {
           "en": "Shapes and tools",
-          "de": "Formen und Werkzeuge"
+          "de": "Formen und Werkzeuge",
+          "ar": "الأشكال والأدوات"
         },
         "title": {
           "en": "Keep-shape zones: parts that keep their size",
           "da": "Beskyttede zoner: dele, der beholder deres størrelse",
-          "de": "Schutzkörper: Teile, die ihre Größe behalten"
+          "de": "Schutzkörper: Teile, die ihre Größe behalten",
+          "ar": "المناطق المحمية: أجزاء تحتفظ بمقاسها"
         },
         "body": {
           "en": "Switch a simple body such as a cylinder to Keep-shape zone in its properties. Where it reaches into another body, that part keeps its exact size when you scale the body by percent, stretch it, taper it or twist it. A screw hole, a thread or a label stays as it is while the case around it changes, and round bodies stay round.",
           "da": "Sæt et simpelt legeme som en cylinder til \"Beskyttet zone\" i dets egenskaber. Hvor det går ind i et andet legeme, beholder den del sin præcise størrelse, når du skalerer legemet i procent, strækker det, tilspidser det eller vridder det. Et skruehul, et gevinde eller et mærkat bliver, som det er, mens kabinettet omkring det ændrer sig, og runde legemer bliver runde.",
-          "de": "Schalte einen einfachen Körper, etwa einen Zylinder, in seinen Eigenschaften zum Schutzkörper. Wo er in einen anderen Körper reicht, behält dieser Teil seine genaue Größe, wenn du den Körper prozentual skalierst, streckst, verjüngst oder verdrehst. Ein Schraubloch, ein Gewinde oder eine Beschriftung bleibt, wie es ist, während sich das Gehäuse darum ändert, und runde Körper bleiben rund."
+          "de": "Schalte einen einfachen Körper, etwa einen Zylinder, in seinen Eigenschaften zum Schutzkörper. Wo er in einen anderen Körper reicht, behält dieser Teil seine genaue Größe, wenn du den Körper prozentual skalierst, streckst, verjüngst oder verdrehst. Ein Schraubloch, ein Gewinde oder eine Beschriftung bleibt, wie es ist, während sich das Gehäuse darum ändert, und runde Körper bleiben rund.",
+          "ar": "حوّل جسمًا بسيطًا كالأسطوانة إلى «منطقة محمية» من خصائصه. حيث يتداخل مع جسم آخر يحتفظ ذلك الجزء بمقاسه الدقيق حين تغيّر مقياس الجسم بالنسبة المئوية أو تمدّه أو تستدقه أو تلويه. فيبقى ثقب البرغي أو السن اللولبي أو الملصق كما هو بينما تتغير العلبة من حوله، وتبقى الأجسام المستديرة مستديرة."
         },
         "guide": {
           "section": "scaleByPercent"
@@ -289,17 +329,20 @@
       {
         "topic": {
           "en": "Shapes and tools",
-          "de": "Formen und Werkzeuge"
+          "de": "Formen und Werkzeuge",
+          "ar": "الأشكال والأدوات"
         },
         "title": {
           "en": "Nordic Board: open edges",
           "da": "Nordic Board: åbne kanter",
-          "de": "Nordic Board: offene Kanten"
+          "de": "Nordic Board: offene Kanten",
+          "ar": "Nordic Board: حواف مفتوحة"
         },
         "body": {
           "en": "The Nordic Board has four new switches to open its edges. An open edge ends in half slots, and the next board holds the other halves, so boards set edge to edge make one wall without a border and the slots go on evenly across the seam.",
           "da": "Nordic Board har fire nye kontakter til at åbne kanterne. En åben kant ender i halve slidser, og den næste plade bærer de andre halve, så plader satte kant mod kant danner én væg uden ramme, og slidserne fortsætter jævnt over sømmen.",
-          "de": "Das Nordic Board hat vier neue Schalter, die seine Kanten öffnen. Eine offene Kante endet in halben Schlitzen, und die nächste Platte trägt die anderen Hälften. So ergeben Platten Kante an Kante eine Wand ohne Rand, und die Schlitze laufen gleichmäßig über die Naht weiter."
+          "de": "Das Nordic Board hat vier neue Schalter, die seine Kanten öffnen. Eine offene Kante endet in halben Schlitzen, und die nächste Platte trägt die anderen Hälften. So ergeben Platten Kante an Kante eine Wand ohne Rand, und die Schlitze laufen gleichmäßig über die Naht weiter.",
+          "ar": "في Nordic Board أربعة مفاتيح تبديل جديدة لفتح حوافه. تنتهي الحافة المفتوحة بأنصاف شقوق، ويحمل اللوح التالي النصفين الآخرين، فتشكّل الألواح المتلاصقة حافةً بحافة جدارًا واحدًا بلا إطار، وتستمر الشقوق بانتظام عبر الوصلة."
         },
         "guide": {
           "section": "skadis"
@@ -308,17 +351,20 @@
       {
         "topic": {
           "en": "Shapes and tools",
-          "de": "Formen und Werkzeuge"
+          "de": "Formen und Werkzeuge",
+          "ar": "الأشكال والأدوات"
         },
         "title": {
           "en": "Emboss relief: sharper stamps and dies",
           "da": "Prægerelief: skarpere stempler og matricer",
-          "de": "Prägerelief: schärfere Stempel und Matrizen"
+          "de": "Prägerelief: schärfere Stempel und Matrizen",
+          "ar": "النقش البارز: أختام ومكابس أدق"
         },
         "body": {
           "en": "Mold & die makes better emboss stamps. A master with nothing hanging over below, such as a coin, text or a logo, stands on the stamp as it is, with every edge sharp. Stepped reliefs get an exact die, and the new Detail setting makes free reliefs finer.",
           "da": "Støbeform & prægestempel giver bedre prægestempler. En original uden noget hængende under sig, som en mønt, en tekst eller et logo, står på stemplet som den er, med hver kant skarp. Et relief af trin med lodrette vægge får også en præcis matrice, og den nye indstilling \"Detaljeniveau\" gør frie reliefs finere.",
-          "de": "„Gussform & Prägestempel“ macht bessere Prägestempel. Ein Urmodell ohne Überhänge nach unten, etwa eine Münze, ein Text oder ein Logo, steht so, wie es ist, auf dem Stempel, mit scharfen Kanten. Gestufte Reliefs bekommen eine genaue Matrize, und die neue Einstellung „Detailstufe“ macht freie Reliefs feiner."
+          "de": "„Gussform & Prägestempel“ macht bessere Prägestempel. Ein Urmodell ohne Überhänge nach unten, etwa eine Münze, ein Text oder ein Logo, steht so, wie es ist, auf dem Stempel, mit scharfen Kanten. Gestufte Reliefs bekommen eine genaue Matrize, und die neue Einstellung „Detailstufe“ macht freie Reliefs feiner.",
+          "ar": "تصنع «القالب والمكبس» أختام نقش أفضل. فالأصل الذي ليس فيه ما يتدلى في الأسفل، كقطعة نقدية أو نص أو شعار، يقف على الختم كما هو بكل حوافه حادة. والنقوش المدرّجة تحصل على مكبس مطابق تمامًا، ويجعل الإعداد الجديد «مستوى التفاصيل» النقوش الحرة أدق."
         },
         "guide": {
           "section": "mold"
@@ -327,17 +373,20 @@
       {
         "topic": {
           "en": "Shapes and tools",
-          "de": "Formen und Werkzeuge"
+          "de": "Formen und Werkzeuge",
+          "ar": "الأشكال والأدوات"
         },
         "title": {
           "en": "VESA plate: one card, the pattern in the settings",
           "da": "VESA-plade: ét kort, mønsteret i indstillingerne",
-          "de": "VESA-Platte: eine Karte, das Lochbild in den Einstellungen"
+          "de": "VESA-Platte: eine Karte, das Lochbild in den Einstellungen",
+          "ar": "لوحة VESA: بطاقة واحدة والنمط في الإعدادات"
         },
         "body": {
           "en": "The library no longer has two cards for the VESA plate. There is one, VESA plate, which starts with the 75 × 75 mm pattern. Under Hole pattern in its settings you switch to 100 × 100 mm, and the plate grows or shrinks to match. Plates you have already placed stay as they are.",
           "da": "Biblioteket har ikke længere to kort til VESA-pladen. Der er ét, VESA-plade, som begynder med mønsteret 75 × 75 mm. Under \"Hulmønster\" i indstillingerne skifter du til 100 × 100 mm, og pladen vokser eller krymper, så den passer. Plader, du allerede har lagt, forbliver som de er.",
-          "de": "Die Bibliothek hat nicht mehr zwei Karten für die VESA-Platte, sondern eine: VESA-Platte, die mit dem Lochbild 75 × 75 mm beginnt. Unter „Lochbild“ in den Einstellungen schaltest du auf 100 × 100 mm um, und die Platte wächst oder schrumpft passend. Bereits gesetzte Platten bleiben, wie sie sind."
+          "de": "Die Bibliothek hat nicht mehr zwei Karten für die VESA-Platte, sondern eine: VESA-Platte, die mit dem Lochbild 75 × 75 mm beginnt. Unter „Lochbild“ in den Einstellungen schaltest du auf 100 × 100 mm um, und die Platte wächst oder schrumpft passend. Bereits gesetzte Platten bleiben, wie sie sind.",
+          "ar": "لم تعد في المكتبة بطاقتان للوحة VESA، بل واحدة، «لوحة VESA»، تبدأ بنمط 75 × 75 مم. من «نمط الثقوب» في إعداداتها تنتقل إلى 100 × 100 مم، فتكبر اللوحة أو تصغر لتطابقه. واللوحات التي وضعتها مسبقًا تبقى كما هي."
         },
         "guide": {
           "section": "vesaPlate"
@@ -346,17 +395,20 @@
       {
         "topic": {
           "en": "Fixes",
-          "de": "Fehlerbehebungen"
+          "de": "Fehlerbehebungen",
+          "ar": "إصلاحات"
         },
         "title": {
           "en": "Hollowed transitions no longer print with thin walls",
           "da": "Udhulede overgange printer ikke længere med tynde vægge",
-          "de": "Ausgehöhlte Übergänge drucken nicht mehr mit dünnen Wänden"
+          "de": "Ausgehöhlte Übergänge drucken nicht mehr mit dünnen Wänden",
+          "ar": "الانتقالات المفرّغة لم تعد تُطبع بجدران رقيقة"
         },
         "body": {
           "en": "A transition from a long flat rectangle to a circle, hollowed with the Hollow tool, could get places in the print where the wall was almost gone, although the body itself was fine. The mesh that goes to the slicer now follows the surface everywhere, so the Print check finds the wall you asked for. Transitions hollowed before come right when they are hollowed again.",
           "da": "En overgang fra et langt fladt rektangel til en cirkel, udhulet med værktøjet \"Hul\", kunne få steder i printet, hvor væggen næsten var væk, skønt legemet i sig selv var i orden. Det mesh, der går til sliceren, følger nu overfladen overalt, så \"Tjek print\" finder den væg, du bad om. Overgange, der er udhulet tidligere, bliver rigtige, når de udhules igen.",
-          "de": "Ein Übergang von einem langen, flachen Rechteck zu einem Kreis, mit dem Aushöhlen-Werkzeug ausgehöhlt, konnte im Druck Stellen bekommen, an denen die Wand fast ganz fehlte, obwohl der Körper selbst in Ordnung war. Das Netz, das an den Slicer geht, folgt jetzt überall der Fläche, und die Druckprüfung findet die Wand, die du eingestellt hast. Früher ausgehöhlte Übergänge werden richtig, wenn du sie noch einmal aushöhlst."
+          "de": "Ein Übergang von einem langen, flachen Rechteck zu einem Kreis, mit dem Aushöhlen-Werkzeug ausgehöhlt, konnte im Druck Stellen bekommen, an denen die Wand fast ganz fehlte, obwohl der Körper selbst in Ordnung war. Das Netz, das an den Slicer geht, folgt jetzt überall der Fläche, und die Druckprüfung findet die Wand, die du eingestellt hast. Früher ausgehöhlte Übergänge werden richtig, wenn du sie noch einmal aushöhlst.",
+          "ar": "كان الانتقال من مستطيل طويل مسطح إلى دائرة، بعد تفريغه بأداة التفريغ، قد يحصل في الطباعة على مواضع يكاد يختفي فيها الجدار، مع أن الجسم نفسه سليم. الشبكة المرسلة إلى برنامج التقطيع تتبع الآن السطح في كل مكان، فيجد «فحص الطباعة» الجدار الذي طلبته. والانتقالات المفرّغة سابقًا تصلح عند تفريغها من جديد."
         }
       }
     ]
@@ -367,17 +419,20 @@
       {
         "topic": {
           "en": "Shapes and tools",
-          "de": "Formen und Werkzeuge"
+          "de": "Formen und Werkzeuge",
+          "ar": "الأشكال والأدوات"
         },
         "title": {
           "en": "New shape: caged ladder for model silos and tanks",
           "da": "Ny form: stige med rygbøjler til modelsiloer og tanke",
-          "de": "Neue Form: Steigleiter mit Rückenschutz für Silos und Tanks im Modell"
+          "de": "Neue Form: Steigleiter mit Rückenschutz für Silos und Tanks im Modell",
+          "ar": "شكل جديد: سلم بقفص حماية لصوامع وخزانات النماذج"
         },
         "body": {
           "en": "A fixed ladder with rails, rungs, wall brackets and a safety cage of hoops and vertical bars, for model silos, tanks and industrial buildings. You find it in the library under Architecture. It stands upright with the wall behind it and comes out as one joined body.\n\nThe box's height is the ladder's height: a taller ladder gets more rungs and hoops. In the settings you set the clear width, the number of rungs and hoops, the depth from the wall and the hoops' heights. The panel warns when something does not fit or would be thinner than a 0.4 mm nozzle line.",
           "da": "En fast stige med vanger, trin, vægbeslag og en rygbeskyttelse af bøjler og lodrette stænger, til modelsiloer, tanke og industribygninger. Du finder den i biblioteket under \"Huse og husdele\". Den står oprejst med væggen bag sig og bliver ét sammenhængende legeme.\n\nFormens højde er stigens højde: en højere stige får flere trin og bøjler. I indstillingerne sætter du den frie bredde, antallet af trin og bøjler, dybden fra væggen og bøjlernes højder. Panelet advarer, når noget ikke passer eller er tyndere end en linje fra en 0,4 mm dyse.",
-          "de": "Eine feste Steigleiter mit Holmen, Sprossen, Wandhaltern und einem Rückenschutz aus Bügeln und senkrechten Stäben, für Silos, Tanks und Industriegebäude im Modell. Du findest sie in der Bibliothek unter Architektur. Sie steht aufrecht, die Wand liegt dahinter, und sie entsteht als ein zusammenhängender Körper.\n\nDie Höhe der Box ist die Höhe der Leiter: Eine höhere Leiter bekommt mehr Sprossen und Bügel. In den Einstellungen stellst du die lichte Breite, die Zahl der Sprossen und Bügel, den Abstand zur Wand und die Höhen der Bügel ein. Das Feld warnt, wenn etwas nicht passt oder dünner als eine 0,4-mm-Düsenlinie würde."
+          "de": "Eine feste Steigleiter mit Holmen, Sprossen, Wandhaltern und einem Rückenschutz aus Bügeln und senkrechten Stäben, für Silos, Tanks und Industriegebäude im Modell. Du findest sie in der Bibliothek unter Architektur. Sie steht aufrecht, die Wand liegt dahinter, und sie entsteht als ein zusammenhängender Körper.\n\nDie Höhe der Box ist die Höhe der Leiter: Eine höhere Leiter bekommt mehr Sprossen und Bügel. In den Einstellungen stellst du die lichte Breite, die Zahl der Sprossen und Bügel, den Abstand zur Wand und die Höhen der Bügel ein. Das Feld warnt, wenn etwas nicht passt oder dünner als eine 0,4-mm-Düsenlinie würde.",
+          "ar": "سلم ثابت بقائمتين ودرجات وكتائف جدارية وقفص حماية من أطواق وقضبان عمودية، لصوامع النماذج وخزاناتها ومبانيها الصناعية. تجده في المكتبة تحت العمارة. يقف منتصبًا والجدار خلفه، ويخرج جسمًا واحدًا متصلًا.\n\nارتفاع الصندوق هو ارتفاع السلم: السلم الأعلى يحصل على درجات وأطواق أكثر. في الإعدادات تضبط العرض الصافي وعدد الدرجات والأطواق والعمق من الجدار وارتفاعات الأطواق. وتنبهك اللوحة حين لا يتسع شيء أو يصير أرق من خط فوهة 0.4 مم."
         },
         "guide": {
           "section": "cagedLadder"
@@ -386,33 +441,39 @@
       {
         "topic": {
           "en": "Shapes and tools",
-          "de": "Formen und Werkzeuge"
+          "de": "Formen und Werkzeuge",
+          "ar": "الأشكال والأدوات"
         },
         "title": {
           "en": "New: Nordic Edge Joiner, a clip over the edge of two boards",
           "da": "Ny: Nordic Edge Joiner, en klemme over kanten på to plader",
-          "de": "Neu: Nordic Edge Joiner, ein Clip über den Rand zweier Platten"
+          "de": "Neu: Nordic Edge Joiner, ein Clip über den Rand zweier Platten",
+          "ar": "جديد: Nordic Edge Joiner، مشبك فوق حافة لوحين"
         },
         "body": {
           "en": "A new clip for the Wall-System that joins two finished boards without taking any of their slots. The Nordic Joiner holds two boards by pegs in their slots; the Edge Joiner slides over the outer edge of both boards where they meet, half on each, so they stay flush and their edges in line.\n\nTwo of them on the top and bottom edge hold boards side by side; turned a quarter round, on the side edges, boards one above the other. Width along the edge, height of the back, board thickness and room are set in the settings. It prints lying on its bridge without supports.",
           "da": "En ny klemme til Wall-System, der samler to færdige hulplader uden at tage nogen af deres slidser. Nordic Joiner holder to plader med tapper i deres slidser; Nordic Edge Joiner skubbes over yderkanten på begge plader, hvor de mødes, halvt på hver, så de flugter med hinanden, og deres kanter ligger i linje.\n\nTo af dem på overkanten og underkanten holder plader side om side; drejet en kvart omgang, på sidekanterne, plader over hinanden. Bredden langs kanten, højden af bagsiden, hulpladens tykkelse og plads pr. side sættes i indstillingerne. Den printes liggende på broen uden støtter.",
-          "de": "Ein neuer Clip für das Wandsystem, der zwei fertige Platten verbindet, ohne einen ihrer Schlitze zu belegen. Der Nordic Joiner hält zwei Platten mit Zapfen in ihren Schlitzen; der Edge Joiner schiebt sich dort, wo sie sich treffen, über den äußeren Rand beider Platten, je zur Hälfte, so bleiben sie bündig und ihre Kanten fluchten.\n\nZwei davon am oberen und unteren Rand halten Platten nebeneinander; eine Vierteldrehung weiter, an den Seitenrändern, Platten übereinander. Breite am Rand, Höhe der Rückseite, Plattendicke und Spiel stellst du in den Einstellungen ein. Er wird auf seiner Brücke liegend ohne Stützen gedruckt."
+          "de": "Ein neuer Clip für das Wandsystem, der zwei fertige Platten verbindet, ohne einen ihrer Schlitze zu belegen. Der Nordic Joiner hält zwei Platten mit Zapfen in ihren Schlitzen; der Edge Joiner schiebt sich dort, wo sie sich treffen, über den äußeren Rand beider Platten, je zur Hälfte, so bleiben sie bündig und ihre Kanten fluchten.\n\nZwei davon am oberen und unteren Rand halten Platten nebeneinander; eine Vierteldrehung weiter, an den Seitenrändern, Platten übereinander. Breite am Rand, Höhe der Rückseite, Plattendicke und Spiel stellst du in den Einstellungen ein. Er wird auf seiner Brücke liegend ohne Stützen gedruckt.",
+          "ar": "مشبك جديد لنظام Wall-System يصل لوحين جاهزين دون أن يشغل أيًّا من شقوقهما. يمسك Nordic Joiner لوحين بأوتاد في شقوقهما؛ أما Edge Joiner فينزلق فوق الحافة الخارجية للوحين حيث يلتقيان، نصفه على كل منهما، فيبقيان مستويين وحافتاهما على خط واحد.\n\nاثنان منه على الحافتين العليا والسفلى يمسكان لوحين متجاورين؛ وبتدويره ربع دورة على الحافتين الجانبيتين يمسك لوحين أحدهما فوق الآخر. تُضبط في الإعدادات العرض على امتداد الحافة وارتفاع الظهر وسمك اللوح والخلوص. ويُطبع مستلقيًا على جسره دون دعامات."
         }
       },
       {
         "topic": {
           "en": "Shapes and tools",
-          "de": "Formen und Werkzeuge"
+          "de": "Formen und Werkzeuge",
+          "ar": "الأشكال والأدوات"
         },
         "title": {
           "en": "New shape: VESA plate (75 and 100)",
           "da": "Ny form: VESA-plade (75 og 100)",
-          "de": "Neue Form: VESA-Platte (75 und 100)"
+          "de": "Neue Form: VESA-Platte (75 und 100)",
+          "ar": "شكل جديد: لوحة VESA ‏(75 و100)"
         },
         "body": {
           "en": "Two new cards in the library under Systems & templates: VESA plate 75 × 75 and VESA plate 100 × 100. A flat plate with the four holes of the VESA MIS-D mounting pattern for monitors and displays, 75 or 100 mm from centre to centre, for M4 screws.\n\nIn the settings you choose the hole pattern, the plate's width and length, its thickness (5 mm to begin with), the hole diameter (4.5 mm to begin with, an M4 screw with room for the print) and the corner radius. The holes stay on the exact pattern about the plate's middle at any size. Print a test plate first: how much room an M4 screw needs depends on your printer.",
           "da": "To nye kort i biblioteket under \"Systemer og skabeloner\": VESA-plade 75 × 75 og VESA-plade 100 × 100. En flad plade med de fire huller i VESA MIS-D-monteringsmønstret for skærme og displays, 75 eller 100 mm fra centrum til centrum, til M4-skruer.\n\nI indstillingerne vælger du hulmønster, pladens bredde og længde, dens tykkelse (5 mm til at begynde med), huldiameteren (4,5 mm til at begynde med, en M4-skrue med lidt luft til printet) og hjørneradius. Hullerne bliver på det præcise mønster omkring pladens midte, uanset størrelsen. Print en testplade først: hvor meget luft en M4-skrue har brug for, afhænger af din printer.",
-          "de": "Zwei neue Karten in der Bibliothek unter Systeme & Vorlagen: VESA-Platte 75 × 75 und VESA-Platte 100 × 100. Eine flache Platte mit den vier Löchern des VESA-MIS-D-Lochbilds für Monitore und Displays, 75 oder 100 mm von Mitte zu Mitte, für M4-Schrauben.\n\nIn den Einstellungen wählst du das Lochbild, Breite und Länge der Platte, ihre Dicke (zu Anfang 5 mm), den Lochdurchmesser (zu Anfang 4,5 mm, eine M4-Schraube mit etwas Spiel für den Druck) und den Eckenradius. Die Löcher bleiben bei jeder Größe genau auf dem Lochbild um die Mitte der Platte. Drucke zuerst eine Probeplatte: Wie viel Spiel eine M4-Schraube braucht, hängt von deinem Drucker ab."
+          "de": "Zwei neue Karten in der Bibliothek unter Systeme & Vorlagen: VESA-Platte 75 × 75 und VESA-Platte 100 × 100. Eine flache Platte mit den vier Löchern des VESA-MIS-D-Lochbilds für Monitore und Displays, 75 oder 100 mm von Mitte zu Mitte, für M4-Schrauben.\n\nIn den Einstellungen wählst du das Lochbild, Breite und Länge der Platte, ihre Dicke (zu Anfang 5 mm), den Lochdurchmesser (zu Anfang 4,5 mm, eine M4-Schraube mit etwas Spiel für den Druck) und den Eckenradius. Die Löcher bleiben bei jeder Größe genau auf dem Lochbild um die Mitte der Platte. Drucke zuerst eine Probeplatte: Wie viel Spiel eine M4-Schraube braucht, hängt von deinem Drucker ab.",
+          "ar": "بطاقتان جديدتان في المكتبة تحت «الأنظمة والقوالب»: لوحة VESA ‏75 × 75 ولوحة VESA ‏100 × 100. لوحة مسطحة بثقوب نمط التثبيت VESA MIS-D الأربعة للشاشات، 75 أو 100 مم من المركز إلى المركز، لبراغي M4.\n\nفي الإعدادات تختار نمط الثقوب وعرض اللوحة وطولها وسمكها (5 مم في البداية) وقطر الثقب (4.5 مم في البداية، لبرغي M4 مع خلوص للطباعة) ونصف قطر الزوايا. وتبقى الثقوب على النمط الدقيق حول منتصف اللوحة مهما كان مقاسها. اطبع لوحة تجريبية أولًا: الخلوص الذي يحتاجه برغي M4 يعتمد على طابعتك."
         },
         "guide": {
           "section": "vesaPlate"
@@ -421,33 +482,39 @@
       {
         "topic": {
           "en": "Shapes and tools",
-          "de": "Formen und Werkzeuge"
+          "de": "Formen und Werkzeuge",
+          "ar": "الأشكال والأدوات"
         },
         "title": {
           "de": "Kabelkanal: runder, eckiger oder flacher Querschnitt, Ausgang auf Eingangshöhe",
           "en": "Cable channel: round, square or flat slot, exit at the entry's height",
-          "da": "Kabelkanal: rund, firkantet eller flad slids, udgang i indgangens højde"
+          "da": "Kabelkanal: rund, firkantet eller flad slids, udgang i indgangens højde",
+          "ar": "قناة الكابل: شق دائري أو مربع أو مسطح، ومخرج بارتفاع المدخل"
         },
         "body": {
           "de": "Der Kabelkanal hat jetzt eine Wahl für den Querschnitt: Rund, Quadrat oder ein flacher Schlitz mit eigener Dicke und Breite, etwa für Flachbandkabel, Gurte, Kordeln oder ein Medaillenband. Der Schlitz liegt am Eingang flach, „Schlitz hochkant stellen“ dreht ihn auf die Kante. Mit „Ausgang auf Eingangshöhe“ wird der Ausgang an seiner Fläche auf die Höhe des Eingangs gerückt, so kommt ein Kanal durch eine Wand waagerecht heraus. Eckige Querschnitte passen auch durch dünne Teile. Dafür hat das gebogene Rohr ein Rechteckprofil bekommen, als exakter CAD-Körper.",
           "en": "The cable channel now lets you choose its cross-section: Round, Square or a flat Slot with its own thickness and width, for a ribbon cable, a strap, a cord or a medal ribbon. The slot lies flat at the entry, and \"Stand the slot upright\" turns it on its edge. With \"Exit at the entry's height\" the exit is moved up or down its face to the entry's height, so a channel through a wall comes out level. Angular cross-sections also fit through thin parts. For this the bent tube has a rectangle profile, as an exact CAD body.",
-          "da": "Kabelkanalen lader dig nu vælge dens tværsnit: \"Rund\", \"Firkantet\" eller en flad \"Slids\" med sin egen tykkelse og bredde, til et fladkabel, et bånd, en snor eller et medaljebånd. Slidsen ligger fladt ved indgangen, og \"Slids på højkant\" vender den på kanten. Med \"Udgang i indgangens højde\" flyttes udgangen op eller ned ad sin flade til indgangens højde, så en kanal gennem en væg kommer ud vandret. Vinklede tværsnit passer også gennem tynde dele. Til det har det bøjede rør fået en rektangulær profil som en eksakt CAD-form."
+          "da": "Kabelkanalen lader dig nu vælge dens tværsnit: \"Rund\", \"Firkantet\" eller en flad \"Slids\" med sin egen tykkelse og bredde, til et fladkabel, et bånd, en snor eller et medaljebånd. Slidsen ligger fladt ved indgangen, og \"Slids på højkant\" vender den på kanten. Med \"Udgang i indgangens højde\" flyttes udgangen op eller ned ad sin flade til indgangens højde, så en kanal gennem en væg kommer ud vandret. Vinklede tværsnit passer også gennem tynde dele. Til det har det bøjede rør fået en rektangulær profil som en eksakt CAD-form.",
+          "ar": "تتيح لك قناة الكابل الآن اختيار مقطعها: دائري أو مربع أو «شق» مسطح بسمك وعرض خاصين به، لكابل شريطي أو حزام أو خيط أو شريط ميدالية. يستلقي الشق مسطحًا عند المدخل، ويقيمه «الشق قائمًا» على حافته. ومع «المخرج بارتفاع المدخل» يُحرَّك المخرج على وجهه لأعلى أو لأسفل إلى ارتفاع المدخل، فتخرج القناة المارة عبر جدار مستوية. كما تمر المقاطع ذات الزوايا عبر الأجزاء الرقيقة. ولأجل ذلك صار للأنبوب المنحني مقطع مستطيل، كجسم دقيق (CAD)."
         }
       },
       {
         "topic": {
           "en": "Shapes and tools",
-          "de": "Formen und Werkzeuge"
+          "de": "Formen und Werkzeuge",
+          "ar": "الأشكال والأدوات"
         },
         "title": {
           "en": "OO among the model scales",
           "da": "OO blandt modelskalaerne",
-          "de": "OO unter den Modellmaßstäben"
+          "de": "OO unter den Modellmaßstäben",
+          "ar": "مقياس OO بين مقاييس النماذج"
         },
         "body": {
           "en": "Under Scale by percent, Model scale, the British model railway gauge OO (Hornby, Triang) is now among the scales: 4 mm to the foot, 1:76.2, between H0 and 0. The buttons only set the ratio, the track gauge plays no part.",
           "da": "Under \"Skalér med procent\" → \"Modelskala\" er den britiske modelsporsvidde OO (Hornby, Triang) nu blandt skalaerne: 4 mm til foden, 1:76,2, mellem H0 og 0. Knapperne sætter kun forholdet, sporvidden spiller ingen rolle.",
-          "de": "Unter Skalieren in Prozent, Modellmaßstab gibt es jetzt auch die britische Modellbahnspur OO (Hornby, Triang): 4 mm auf den Fuß, 1:76,2, zwischen H0 und 0. Die Knöpfe stellen nur das Verhältnis ein, die Spurweite spielt keine Rolle."
+          "de": "Unter Skalieren in Prozent, Modellmaßstab gibt es jetzt auch die britische Modellbahnspur OO (Hornby, Triang): 4 mm auf den Fuß, 1:76,2, zwischen H0 und 0. Die Knöpfe stellen nur das Verhältnis ein, die Spurweite spielt keine Rolle.",
+          "ar": "تحت «التكبير/التصغير بالنسبة المئوية» ثم «مقياس النماذج»، أصبح مقياس OO البريطاني لنماذج السكك الحديدية (Hornby وTriang) ضمن المقاييس: 4 مم لكل قدم، 1:76.2، بين H0 و0. الأزرار تضبط النسبة فقط، ولا دخل لعرض السكة."
         },
         "guide": {
           "section": "scaleByPercent"
@@ -456,17 +523,20 @@
       {
         "topic": {
           "en": "Shapes and tools",
-          "de": "Formen und Werkzeuge"
+          "de": "Formen und Werkzeuge",
+          "ar": "الأشكال والأدوات"
         },
         "title": {
           "en": "Wrap around a cylinder now shows the cylinder",
           "da": "Vikl rundt om en cylinder viser nu cylinderen",
-          "de": "Um einen Zylinder wickeln zeigt jetzt den Zylinder"
+          "de": "Um einen Zylinder wickeln zeigt jetzt den Zylinder",
+          "ar": "اللف حول أسطوانة يُظهر الأسطوانة الآن"
         },
         "body": {
           "en": "While the Wrap around a cylinder card is open, a see-through blue cylinder stands behind the shape with the diameter you set, exactly where the wrapped shape will stand. It follows the diameter, Full circle and Inward, so you no longer have to guess how big the cylinder is or where the result will land. It is only a help for the eye and is never part of the model.",
           "da": "Når kortet \"Vikl rundt om en cylinder\" er åbent, står en gennemsigtig blå cylinder bag formen med den diameter, du har valgt, lige dér, hvor den indviklede form skal stå. Den følger diameteren, \"Hele vejen rundt (360°)\" og \"Indad (gravering)\", så du slipper for at gætte, hvor stor cylinderen er, eller hvor resultatet lander. Den er kun til hjælp for øjet og er aldrig en del af modellen.",
-          "de": "Solange die Karte „Um einen Zylinder wickeln“ offen ist, steht hinter der Form ein durchsichtiger blauer Zylinder mit dem eingestellten Durchmesser, genau dort, wo die gewickelte Form stehen wird. Er folgt dem Durchmesser, „Ganz herum“ und „Nach innen“, man muss also nicht mehr raten, wie groß der Zylinder ist und wo das Ergebnis landet. Er ist nur eine Hilfe fürs Auge und nie Teil des Modells."
+          "de": "Solange die Karte „Um einen Zylinder wickeln“ offen ist, steht hinter der Form ein durchsichtiger blauer Zylinder mit dem eingestellten Durchmesser, genau dort, wo die gewickelte Form stehen wird. Er folgt dem Durchmesser, „Ganz herum“ und „Nach innen“, man muss also nicht mehr raten, wie groß der Zylinder ist und wo das Ergebnis landet. Er ist nur eine Hilfe fürs Auge und nie Teil des Modells.",
+          "ar": "أثناء فتح بطاقة «لف حول أسطوانة» تقف خلف الشكل أسطوانة زرقاء شفافة بالقطر الذي ضبطته، تمامًا حيث سيقف الشكل الملفوف. وتتبع القطر والدائرة الكاملة والاتجاه إلى الداخل، فلا تحتاج بعد الآن إلى تخمين حجم الأسطوانة أو موضع النتيجة. هي مساعدة للعين فقط ولا تدخل في المجسّم أبدًا."
         },
         "guide": {
           "section": "wrapCylinder"
@@ -480,12 +550,14 @@
         "title": {
           "en": "Lid preview shows the click bumps and the finger notch on the box side",
           "da": "Forhåndsvisning af låget viser klikknopperne og fingergrebet på kassens side",
-          "de": "Deckel-Vorschau zeigt Einrast-Noppen und Fingermulde auch am Kasten"
+          "de": "Deckel-Vorschau zeigt Einrast-Noppen und Fingermulde auch am Kasten",
+          "ar": "معاينة الغطاء تُظهر نتوءات الإغلاق ومجرى الإصبع على جانب العلبة"
         },
         "body": {
           "en": "What is cut out of the body for the lid is drawn darker and seen through the wall. So the box side now shows where the lid's bumps click in and where a finger lifts the lid, as the lid side already did.",
           "da": "Det, der skæres ud af kroppen til låget, tegnes mørkere og ses gennem væggen. Så viser kassens side nu, hvor lågets klikknopper klikker ind i kroppen, og hvor en finger løfter låget, som lågets side allerede gjorde.",
-          "de": "Was für den Deckel aus dem Körper ausgeschnitten wird, ist dunkler und durch die Wand sichtbar gezeichnet. So zeigt jetzt auch die Kastenseite, wo die Noppen des Deckels einrasten und wo ein Finger den Deckel anhebt, wie es die Deckelseite schon tat."
+          "de": "Was für den Deckel aus dem Körper ausgeschnitten wird, ist dunkler und durch die Wand sichtbar gezeichnet. So zeigt jetzt auch die Kastenseite, wo die Noppen des Deckels einrasten und wo ein Finger den Deckel anhebt, wie es die Deckelseite schon tat.",
+          "ar": "ما يُقطع من الجسم لأجل الغطاء يُرسم أغمق ويُرى عبر الجدار. فيُظهر جانب العلبة الآن أين تنطبق نتوءات الغطاء وأين يرفعه الإصبع، كما كان جانب الغطاء يفعل من قبل."
         },
         "guide": {
           "section": "lid"
@@ -499,12 +571,14 @@
         "title": {
           "en": "Split: dowels no longer hide inside the pieces",
           "da": "Del: dyvler skjuler sig ikke længere inde i delene",
-          "de": "Teilen: Dübel verstecken sich nicht mehr in den Teilen"
+          "de": "Teilen: Dübel verstecken sich nicht mehr in den Teilen",
+          "ar": "التقسيم: الدبابيس لم تعد تختبئ داخل القطع"
         },
         "body": {
           "en": "Each cut stands its loose dowels beside the piece it cut. If you split the strips of an earlier split again, the dowels of the first strip could end up inside the second, lower than the plate and so out of sight: some seemed missing. After a split, a dowel that lies inside another body now moves to a free row to the right of everything, 3 mm apart.",
           "da": "Hvert snit stiller sine løse dyvler ved siden af det stykke, der blev skåret. Hvis du deler stribene fra et tidligere snit igen, kunne dyvlerne fra den første stribe ende inde i den anden, lavere end pladen og dermed ude af syne: nogle virkede manglende. Efter et snit flytter en dyvel, der ligger inde i et andet legeme, nu til en fri række til højre for alt, 3 mm fra hinanden.",
-          "de": "Jeder Schnitt stellt seine losen Dübel neben das Teil, das er geschnitten hat. Wer die Streifen eines früheren Teilens noch einmal teilt, konnte die Dübel des ersten Streifens im zweiten finden, tiefer als die Platte und damit unsichtbar: Einige schienen zu fehlen. Ein Dübel, der nach dem Teilen in einem anderen Körper liegt, rückt jetzt in eine freie Reihe rechts von allem, 3 mm auseinander."
+          "de": "Jeder Schnitt stellt seine losen Dübel neben das Teil, das er geschnitten hat. Wer die Streifen eines früheren Teilens noch einmal teilt, konnte die Dübel des ersten Streifens im zweiten finden, tiefer als die Platte und damit unsichtbar: Einige schienen zu fehlen. Ein Dübel, der nach dem Teilen in einem anderen Körper liegt, rückt jetzt in eine freie Reihe rechts von allem, 3 mm auseinander.",
+          "ar": "كل قطع يضع دبابيسه السائبة بجانب القطعة التي قطعها. فإذا قسّمت من جديد شرائح تقسيم سابق، فقد تنتهي دبابيس الشريحة الأولى داخل الثانية، أدنى من اللوح فلا تُرى: فيبدو أن بعضها مفقود. بعد التقسيم ينتقل الآن الدبوس الواقع داخل جسم آخر إلى صف فارغ على يمين كل شيء، بتباعد 3 مم."
         },
         "guide": {
           "section": "splitting"
@@ -518,28 +592,33 @@
         "title": {
           "de": "Teilen und Strecken: Fehlermeldung bleibt bei den Knöpfen sichtbar",
           "en": "Split and Stretch: error message stays in view with the buttons",
-          "da": "Del form: fejlbeskeden bliver synlig sammen med knapperne"
+          "da": "Del form: fejlbeskeden bliver synlig sammen med knapperne",
+          "ar": "التقسيم والمط: رسالة الخطأ تبقى ظاهرة مع الأزرار"
         },
         "body": {
           "de": "Im Fenster zum Teilen und Strecken stand die Meldung, warum etwas nicht geht, ganz unten und war erst nach dem Herunterrollen zu sehen. Ein Klick auf „Strecken“ schien dann nichts zu tun. Die Meldung steht jetzt direkt über den Knöpfen und bleibt dort sichtbar.",
           "en": "In the Split and Stretch panel the message why something cannot be done stood at the very bottom and only showed after scrolling down. A click on Stretch then seemed to do nothing. The message now stands right above the buttons and stays in view there.",
-          "da": "I vinduet \"Del form\" stod beskeden om, hvorfor noget ikke kan lade sig gøre, helt nederst og viste sig først, når man rullede ned. Et klik på \"Stræk\" så da ud til ikke at gøre noget. Beskeden står nu lige over knapperne og bliver der synlig."
+          "da": "I vinduet \"Del form\" stod beskeden om, hvorfor noget ikke kan lade sig gøre, helt nederst og viste sig først, når man rullede ned. Et klik på \"Stræk\" så da ud til ikke at gøre noget. Beskeden står nu lige over knapperne og bliver der synlig.",
+          "ar": "في لوحة التقسيم والمط كانت رسالة سبب تعذّر الأمر تقع في أسفل اللوحة ولا تظهر إلا بعد التمرير، فيبدو أن النقر على المط لا يفعل شيئًا. تقف الرسالة الآن فوق الأزرار مباشرة وتبقى ظاهرة هناك."
         }
       },
       {
         "topic": {
           "en": "Sketch and text",
-          "de": "Skizze und Text"
+          "de": "Skizze und Text",
+          "ar": "الرسم التخطيطي والنص"
         },
         "title": {
           "en": "Flip curve: bow a curved line the other way",
           "da": "Vend kurven: bue en krum linje den anden vej",
-          "de": "Kurve umdrehen: eine gebogene Linie zur anderen Seite biegen"
+          "de": "Kurve umdrehen: eine gebogene Linie zur anderen Seite biegen",
+          "ar": "اقلب المنحنى: قوّس الخط المنحني إلى الجهة الأخرى"
         },
         "body": {
           "en": "Curve line bows a side by a rule, which is often the wrong side on an open line or a traced picture. A selected curved line in a sketch now has a Flip curve button: both handles are mirrored across the line between its ends, so the same curve bows the other way, in one undo step.",
           "da": "Krum linje buer en side efter en regel, hvilket ofte er den forkerte side på en åben linje eller et optegnet billede. En valgt krum linje i en skitse har nu en knap \"Vend kurven\": begge håndtag spejles over linjen mellem dens ender, så den samme kurve buer den anden vej, i ét fortrydelsestrin.",
-          "de": "Linie krümmen biegt eine Seite nach einer festen Regel, und das ist bei einer offenen Linie oder einem nachgezeichneten Bild oft die falsche Seite. Eine ausgewählte gebogene Linie in einer Skizze hat jetzt den Knopf „Kurve umdrehen“: Beide Anfasser werden an der Linie zwischen den Endpunkten gespiegelt, dieselbe Kurve biegt sich also zur anderen Seite, in einem Rückgängig-Schritt."
+          "de": "Linie krümmen biegt eine Seite nach einer festen Regel, und das ist bei einer offenen Linie oder einem nachgezeichneten Bild oft die falsche Seite. Eine ausgewählte gebogene Linie in einer Skizze hat jetzt den Knopf „Kurve umdrehen“: Beide Anfasser werden an der Linie zwischen den Endpunkten gespiegelt, dieselbe Kurve biegt sich also zur anderen Seite, in einem Rückgängig-Schritt.",
+          "ar": "يقوّس «تحويل الخط إلى منحنى» الضلع وفق قاعدة، وكثيرًا ما تكون الجهة خاطئة في خط مفتوح أو صورة متتبَّعة. للخط المنحني المحدد في الرسم التخطيطي الآن زر «اقلب المنحنى»: يُعكس المقبضان عبر الخط الواصل بين طرفيه، فيتقوّس المنحنى نفسه إلى الجهة الأخرى، في خطوة تراجع واحدة."
         },
         "guide": {
           "section": "sketchCurve"
@@ -548,33 +627,39 @@
       {
         "topic": {
           "en": "Sketch and text",
-          "de": "Skizze und Text"
+          "de": "Skizze und Text",
+          "ar": "الرسم التخطيطي والنص"
         },
         "title": {
           "en": "Curved text shows its circle",
           "da": "Krum tekst viser sin cirkel",
-          "de": "Gebogener Text zeigt seinen Kreis"
+          "de": "Gebogener Text zeigt seinen Kreis",
+          "ar": "النص المنحني يُظهر دائرته"
         },
         "body": {
           "en": "A selected curved text now shows a thin blue circle with a small cross in the middle: the circle its baseline runs on. It helps to centre the text on a round object and to find a radius that fits, and it follows the radius as you change it. It is only a help for the eye and is never part of the model.",
           "da": "En valgt krum tekst viser nu en tynd blå cirkel med et lille kryds i midten: den cirkel, dens grundlinje løber på. Den hjælper med at centrere teksten på en rund genstand og med at finde en radius, der passer, og den følger radius, når du ændrer den. Den er kun til hjælp for øjet og er aldrig en del af modellen.",
-          "de": "Ein ausgewählter gebogener Text zeigt jetzt einen dünnen blauen Kreis mit einem kleinen Kreuz in der Mitte: den Kreis, auf dem seine Grundlinie läuft. Das hilft, den Text auf einem runden Gegenstand zu zentrieren und einen passenden Radius zu finden, und der Kreis folgt dem Radius beim Ändern. Er ist nur eine Hilfe fürs Auge und nie Teil des Modells."
+          "de": "Ein ausgewählter gebogener Text zeigt jetzt einen dünnen blauen Kreis mit einem kleinen Kreuz in der Mitte: den Kreis, auf dem seine Grundlinie läuft. Das hilft, den Text auf einem runden Gegenstand zu zentrieren und einen passenden Radius zu finden, und der Kreis folgt dem Radius beim Ändern. Er ist nur eine Hilfe fürs Auge und nie Teil des Modells.",
+          "ar": "يُظهر النص المنحني المحدد الآن دائرة زرقاء رفيعة في وسطها صليب صغير: الدائرة التي يجري عليها خط أساسه. تساعد على توسيط النص على جسم مستدير وإيجاد نصف قطر مناسب، وتتبع نصف القطر حين تغيّره. هي مساعدة للعين فقط ولا تدخل في المجسّم أبدًا."
         }
       },
       {
         "topic": {
           "en": "Editing and view",
-          "de": "Bearbeiten und Ansicht"
+          "de": "Bearbeiten und Ansicht",
+          "ar": "التحرير والعرض"
         },
         "title": {
           "en": "Move several designs into a folder at once",
           "da": "Flyt flere designs ind i en mappe ad gangen",
-          "de": "Mehrere Designs auf einmal in einen Ordner verschieben"
+          "de": "Mehrere Designs auf einmal in einen Ordner verschieben",
+          "ar": "نقل عدة تصاميم إلى مجلد دفعة واحدة"
         },
         "body": {
           "en": "On the start page, after Select, the bar above the list has a new button, Move to …. Tick the designs you want to move, press it, and pick the folder (or the top level) in the same window the card menu uses. It can also make a new folder and put them straight in. Until now each design had to be moved on its own.",
           "da": "På startsiden får bjælken over listen, efter at du har trykket på \"Vælg\", en ny knap: \"Flyt til …\". Sæt flueben i de designs, du vil flytte, tryk på den, og vælg mappen (eller det øverste niveau) i det samme vindue som designmenuen bruger. Den kan også lave en ny mappe og lægge dem direkte i den. Indtil nu skulle hvert design flyttes for sig.",
-          "de": "Auf der Startseite hat die Leiste über der Liste nach „Auswählen“ einen neuen Knopf, „Verschieben nach …“. Die Designs ankreuzen, den Knopf drücken und im selben Fenster wie im Kartenmenü den Ordner (oder die oberste Ebene) wählen. Dort lässt sich auch ein neuer Ordner anlegen, in den sie gleich wandern. Bisher musste jedes Design einzeln verschoben werden."
+          "de": "Auf der Startseite hat die Leiste über der Liste nach „Auswählen“ einen neuen Knopf, „Verschieben nach …“. Die Designs ankreuzen, den Knopf drücken und im selben Fenster wie im Kartenmenü den Ordner (oder die oberste Ebene) wählen. Dort lässt sich auch ein neuer Ordner anlegen, in den sie gleich wandern. Bisher musste jedes Design einzeln verschoben werden.",
+          "ar": "في الصفحة الرئيسية، بعد «تحديد»، يضم الشريط فوق القائمة زرًا جديدًا: «نقل إلى …». علّم التصاميم التي تريد نقلها واضغطه واختر المجلد (أو المستوى الأعلى) في النافذة نفسها التي تستخدمها قائمة البطاقة. ويمكنه أيضًا إنشاء مجلد جديد ووضعها فيه مباشرة. كان لا بد حتى الآن من نقل كل تصميم على حدة."
         },
         "guide": {
           "section": "designFolders"
@@ -583,33 +668,39 @@
       {
         "topic": {
           "en": "Editing and view",
-          "de": "Bearbeiten und Ansicht"
+          "de": "Bearbeiten und Ansicht",
+          "ar": "التحرير والعرض"
         },
         "title": {
           "en": "Explanations behind an i, Gridfinity settings in groups",
           "da": "Forklaringer bag et i, Gridfinity-indstillinger i grupper",
-          "de": "Erklärungen hinter einem i, Gridfinity-Einstellungen in Gruppen"
+          "de": "Erklärungen hinter einem i, Gridfinity-Einstellungen in Gruppen",
+          "ar": "الشروح خلف i، وإعدادات Gridfinity في مجموعات"
         },
         "body": {
           "en": "The explanation under a setting is now folded away behind a small i next to its name, so long panels are no longer a wall of text. A Gridfinity bin keeps its size, walls, floor and finger scoops on top; the lip with magnets and corners, the label shelves, the open sides and the overhang each sit in a group that opens on its header.",
           "da": "Forklaringen under en indstilling er nu foldet væk bag et lille i ved siden af dens navn, så lange paneler ikke længere er en mur af tekst. En Gridfinity-bakke beholder sin størrelse, sine vægge, sin bund og sine fingergrebe ovenpå; kanten med magneter og hjørner, etikethylderne, de åbne sider og overhænget sidder hver i en gruppe, der åbnes på sin overskrift.",
-          "de": "Die Erklärung unter einer Einstellung ist jetzt hinter einem kleinen i neben ihrem Namen eingeklappt, lange Felder sind also keine Textwand mehr. Eine Gridfinity-Box zeigt Größe, Wände, Boden und Griffmulden oben; Lippe mit Magneten und Ecken, Etikettregale, offene Seiten und Überstand liegen je in einer Gruppe, die sich über ihre Überschrift öffnet."
+          "de": "Die Erklärung unter einer Einstellung ist jetzt hinter einem kleinen i neben ihrem Namen eingeklappt, lange Felder sind also keine Textwand mehr. Eine Gridfinity-Box zeigt Größe, Wände, Boden und Griffmulden oben; Lippe mit Magneten und Ecken, Etikettregale, offene Seiten und Überstand liegen je in einer Gruppe, die sich über ihre Überschrift öffnet.",
+          "ar": "شرح كل إعداد مطوي الآن خلف حرف i صغير بجانب اسمه، فلم تعد اللوحات الطويلة جدارًا من النص. تُبقي علبة Gridfinity المقاس والجدران والأرضية ومجاري الأصابع في الأعلى؛ أما الشفة مع المغناطيسات والزوايا، ورفوف الملصقات، والجوانب المفتوحة، والبروز، فلكل منها مجموعة تُفتح من عنوانها."
         }
       },
       {
         "topic": {
           "en": "Editing and view",
-          "de": "Bearbeiten und Ansicht"
+          "de": "Bearbeiten und Ansicht",
+          "ar": "التحرير والعرض"
         },
         "title": {
           "en": "Typed rotation angle turns about the arrow's own axis",
           "da": "Indtastet rotationsvinkel drejer om pilens egen akse",
-          "de": "Eingetippter Drehwinkel dreht um die Achse des Pfeils"
+          "de": "Eingetippter Drehwinkel dreht um die Achse des Pfeils",
+          "ar": "زاوية التدوير المكتوبة تدور حول محور السهم نفسه"
         },
         "body": {
           "en": "Clicking a rotation arrow and typing an angle could turn a body about the wrong axis when it had been turned about another axis before, while a drag on the arrow was right. The typed angle now turns about the arrow's own axis, as a drag does, and an unedited field turns nothing.",
           "da": "At klikke på en rotationspil og taste en vinkel kunne dreje et legeme om den forkerte akse, når det tidligere var drejet om en anden akse, mens et træk på pilen var rigtigt. Den indtastede vinkel drejer nu om pilens egen akse, som et træk gør, og et felt, der ikke er ændret, drejer intet.",
-          "de": "Wer einen Drehpfeil anklickte und einen Winkel tippte, drehte einen Körper, der vorher um eine andere Achse gedreht worden war, mitunter um die falsche Achse, während das Ziehen am Pfeil stimmte. Der eingetippte Winkel dreht jetzt um die Achse des Pfeils, wie beim Ziehen, und ein unverändertes Feld dreht nichts."
+          "de": "Wer einen Drehpfeil anklickte und einen Winkel tippte, drehte einen Körper, der vorher um eine andere Achse gedreht worden war, mitunter um die falsche Achse, während das Ziehen am Pfeil stimmte. Der eingetippte Winkel dreht jetzt um die Achse des Pfeils, wie beim Ziehen, und ein unverändertes Feld dreht nichts.",
+          "ar": "كان النقر على سهم تدوير وكتابة زاوية قد يدوّر الجسم حول المحور الخطأ إذا سبق تدويره حول محور آخر، بينما سحب السهم صحيح. تدور الزاوية المكتوبة الآن حول محور السهم نفسه، كما يفعل السحب، والحقل الذي لم يُعدَّل لا يدوّر شيئًا."
         },
         "guide": {
           "section": "rotating"
@@ -618,23 +709,27 @@
       {
         "topic": {
           "en": "Editing and view",
-          "de": "Bearbeiten und Ansicht"
+          "de": "Bearbeiten und Ansicht",
+          "ar": "التحرير والعرض"
         },
         "title": {
           "en": "Chamfer angle shows decimals",
           "da": "Fasevinklen viser decimaler",
-          "de": "Fasenwinkel zeigt Nachkommastellen"
+          "de": "Fasenwinkel zeigt Nachkommastellen",
+          "ar": "زاوية الشطف تُظهر الكسور العشرية"
         },
         "body": {
           "en": "The angle field of the chamfer tool kept 22.5° but showed 23. It now shows up to two decimals: 22.5 or 11.25 read back as typed.",
           "da": "Vinkelfeltet i fasværktøjet beholdt 22,5°, men viste 23. Det viser nu op til to decimaler: 22,5 eller 11,25 læses tilbage, som de er tastet.",
-          "de": "Das Winkelfeld des Fasenwerkzeugs behielt 22,5°, zeigte aber 23. Es zeigt jetzt bis zu zwei Nachkommastellen: 22,5 oder 11,25 stehen so da, wie sie getippt wurden."
+          "de": "Das Winkelfeld des Fasenwerkzeugs behielt 22,5°, zeigte aber 23. Es zeigt jetzt bis zu zwei Nachkommastellen: 22,5 oder 11,25 stehen so da, wie sie getippt wurden.",
+          "ar": "كان حقل الزاوية في أداة الشطف يحتفظ بـ 22.5° لكنه يعرض 23. يعرض الآن حتى خانتين عشريتين: 22.5 أو 11.25 تُقرأ كما كُتبت."
         }
       },
       {
         "topic": {
           "en": "Reliability",
-          "de": "Zuverlässigkeit"
+          "de": "Zuverlässigkeit",
+          "ar": "الموثوقية"
         },
         "title": {
           "en": "Pivot snap on fine meshes 5 times faster, bundles export as drawn",
@@ -953,7 +1048,7 @@
           "en": "Typing a difference with a fraction in a size field works it out right again: 100 - 10/2 gives 95 and 2 - 5/8 gives 1⅜, while 1-5/8 and 1 5/8 still mean 1⅝. Tabbing through a field in the fillet, clearance or split windows keeps the exact value instead of the rounded one. A gable roof and a tapered window frame are now exact bodies for STEP export and the edge tool, and bodies rebuilt by a texture or an offset stay in their folder of the object list.",
           "da": "Når du skriver en fratrækning med en brøk i et målfelt, regnes den rigtigt ud igen: 100 - 10/2 giver 95, og 2 - 5/8 giver 1⅜, mens 1-5/8 og 1 5/8 stadig betyder 1⅝. Når du tabber gennem et felt i vinduerne for \"Rund\", \"Tjek spillerum\" og \"Del form\", beholder feltet den eksakte værdi i stedet for den afrundede. Et saddeltag og en tilspidset vinduesramme er nu eksakte former til STEP-eksport og kantværktøjet, og legemer, der bygges igen af en tekstur eller en forskydning, bliver i deres mappe i objektlisten.",
           "de": "Eine Differenz mit Bruch in einem Maßfeld wird wieder richtig gerechnet: 100 - 10/2 ergibt 95 und 2 - 5/8 ergibt 1⅜, während 1-5/8 und 1 5/8 weiter 1⅝ bedeuten. Wer in den Fenstern für Verrundung, Spiel oder Teilen mit Tab durch ein Feld geht, behält den genauen Wert statt des gerundeten. Ein Satteldach und ein verjüngter Fensterrahmen sind jetzt exakte Körper für den STEP-Export und das Kantenwerkzeug, und Körper, die eine Oberfläche oder ein Versatz neu aufbaut, bleiben in ihrem Ordner der Objektliste.",
-          "ar": "عاد طرح الكسور في حقول المقاسات يُحسب بشكل صحيح: ‎100 - 10/2‎ يعطي 95 و‎2 - 5/8‎ يعطي 1⅜، بينما يبقى ‎1-5/8‎ و‎1 5/8‎ بمعنى 1⅝. التنقل بمفتاح Tab عبر حقل في نوافذ التنعيم أو الخلوص أو التقسيم يحافظ على القيمة الدقيقة بدل القيمة المقرّبة. أصبح السطح الجملوني وإطار النافذة المستدق جسمين دقيقين لتصدير STEP وأداة الحواف، وتبقى الأجسام التي يعيد الملمس أو الإزاحة بناءها في مجلدها في قائمة الكائنات."
+          "ar": "عاد طرح الكسور في حقول المقاسات يُحسب بشكل صحيح: ‎100 - 10/2‎ يعطي 95 و‎2 - 5/8‎ يعطي 1⅜، بينما يبقى ‎1-5/8‎ و‎1 5/8‎ بمعنى 1⅝. التنقل بمفتاح Tab عبر حقل في نوافذ التنعيم أو الخلوص أو التقسيم يحافظ على القيمة الدقيقة بدل القيمة المقرّبة. أصبح السطح الجملوني وإطار النافذة المستدق جسمين دقيقين لتصدير STEP وأداة الحواف، وتبقى الأجسام التي يعيد الملمس أو الإزاحة بناءها في مجلدها في قائمة الأجسام."
         }
       },
       {
@@ -2101,7 +2196,7 @@
           "da": "Fold hele båndet på én gang"
         },
         "body": {
-          "ar": "في الإعدادات تحت «الشريط» يطوي «طيّ الكل» كل مجموعة في زرها الواحد دفعة واحدة، فيبقى الشريط قصيرًا حتى في نافذة عريضة، وتُفتح كل مجموعة تحت الفأرة.\n\nوعند إيقاف «تلميحات المرور» يمكنك الآن إيقافها فوق مساحة العمل فقط: يحتفظ الشريط وشريط العرض والنوافذ بتلميحاتها.",
+          "ar": "في الإعدادات تحت «الشريط» يطوي «طيّ الكل» كل مجموعة في زرها الواحد دفعة واحدة، فيبقى الشريط قصيرًا حتى في نافذة عريضة، وتُفتح كل مجموعة تحت الفأرة.\n\nوعند إيقاف «تلميحات المرور» يمكنك الآن إيقافها فوق سطح العمل فقط: يحتفظ الشريط وشريط العرض والنوافذ بتلميحاتها.",
           "de": "In den Einstellungen unter „Menüband“ klappt „Alle einklappen“ jede Gruppe auf einmal in ihren einen Knopf ein. So bleibt das Menüband auch im breiten Fenster kurz, und jede Gruppe öffnet sich unter der Maus.\n\nSind die „Hinweise beim Überfahren“ aus, lassen sie sich jetzt nur auf der Arbeitsfläche ausschalten: Menüband, Ansichtsleiste und Fenster behalten ihre Hinweise.",
           "en": "In the settings under Ribbon, Fold all folds every group into its one button at once. The ribbon stays short even in a wide window, and each group opens under the mouse.\n\nWith Hover hints off, they can now be switched off only on the workplane: the ribbon, the view bar and the windows keep their hints.",
           "da": "I indstillingerne under \"Bånd\" folder \"Fold alle sammen\" alle grupper ind i deres ene knap på én gang. Båndet bliver kort, selv i et bredt vindue, og hver gruppe åbnes under musen.\n\nMed \"Hjælpetekster ved berøring\" slået fra kan de nu kun slås fra på arbejdsfladen: båndet, visningslinjen og vinduerne beholder deres hjælpetekster."
@@ -23771,7 +23866,8 @@
         "title": {
           "de": "Fehler behoben",
           "en": "Fixes",
-          "cs": "Opravy"
+          "cs": "Opravy",
+          "ar": "إصلاحات"
         },
         "body": {
           "de": "Chromes Übersetzer bringt layerling nicht mehr zum Absturz; Entwürfe mit großen Netzen öffnen wieder; liegende Zylinder behalten beim Gruppieren ihre Richtung; die Griffe reichen bis zur Plattengröße; Werkzeugfenster passen auf kleine Bildschirme; der STEP-Export nennt, was er auslässt.",
@@ -23858,7 +23954,8 @@
         "title": {
           "de": "Fehler behoben",
           "en": "Fixes",
-          "cs": "Oprava hladkého bodu"
+          "cs": "Oprava hladkého bodu",
+          "ar": "إصلاحات"
         },
         "body": {
           "de": "Der Knopf „Weiche Kurve“ an einem Skizzenpunkt tat seit 1.47.0 nichts mehr und macht den Punkt jetzt wieder rund, mit Griffen.",
@@ -24036,7 +24133,8 @@
         "title": {
           "de": "Fehler behoben",
           "en": "Fixes",
-          "cs": "Opravy"
+          "cs": "Opravy",
+          "ar": "إصلاحات"
         },
         "body": {
           "de": "Gebündelte Teile, die gedreht waren, wurden etwas zu klein und verzerrt gezeichnet. Und eine glatte Kurve in der Skizze verformt andere, schon gezeichnete Linien nicht mehr.",
@@ -24371,7 +24469,8 @@
         "body": {
           "de": "Die Schnittebene lässt sich am Pfeil ziehen, und „Fläche wählen“ legt sie auf eine beliebige Fläche.",
           "en": "The split plane can be dragged by its arrow, and \"Pick face\" lays it on any face.",
-          "cs": "Řeznou rovinu lze posunout za šipku a položit na libovolnou plochu nástrojem Vybrat plochu."
+          "cs": "Řeznou rovinu lze posunout za šipku a položit na libovolnou plochu nástrojem Vybrat plochu.",
+          "ar": "يمكن سحب مستوى التقسيم بسهمه، ويضعه «اختيار وجه» على أي وجه."
         }
       },
       {
@@ -24400,7 +24499,8 @@
         "body": {
           "de": "In den Arbeitsflächen-Einstellungen legst du ein eigenes Rastermaß an, zum Beispiel 2,54 mm für Platinen. Das Einrast-Menü bietet es ganz, halb und viertel an.",
           "en": "In the workspace settings you can add a snap measure of your own, such as 2.54 mm for circuit boards. The snap menu offers it whole, halved and quartered.",
-          "cs": "V nastavení přidejte rozměr, například 2,54 mm pro plošné spoje. Nabídka nabídne celý krok, polovinu a čtvrtinu."
+          "cs": "V nastavení přidejte rozměr, například 2,54 mm pro plošné spoje. Nabídka nabídne celý krok, polovinu a čtvrtinu.",
+          "ar": "في إعدادات مساحة العمل يمكنك إضافة مقدار التقاط خاص بك، مثل 2.54 مم للوحات الدوائر. وتعرضه قائمة الالتقاط كاملًا ونصفًا وربعًا."
         }
       },
       {
