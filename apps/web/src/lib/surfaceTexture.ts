@@ -6287,10 +6287,13 @@ const SMOOTH_ALONG = 0.82;
 /**
  * Whether a point (screen frame) lies in a closed body given as triangles in the inside frame, for a
  * mask of any shape. A ray from the point straight up (screen z) is counted against the triangles
- * above or below it: an odd number of crossings is inside, so a tube's bore stays outside. The
- * triangles are sorted into a grid of columns first, so a point looks only at the few in its column.
- * A point on the surface counts as inside, as on a convex mask's face: it is tried again a hair to
- * each side, since the faces of a textured body and of a mask made to fit it often lie on each other.
+ * above it, each crossing counted with the way the triangle faces (up or down): the point is inside
+ * where the count is not zero, so a tube's bore stays outside, and where the parts of a group
+ * overlap, the overlap still counts as inside. A body wound the other way round gives the same.
+ * The triangles are sorted into a grid of columns first, so a point looks only at the few in its
+ * column. A point on the surface counts as inside, as on a convex mask's face: it is tried again a
+ * hair to each side, since the faces of a textured body and of a mask made to fit it often lie on
+ * each other.
  */
 function solidInsideTest(triangles: number[]) {
   const count = Math.floor(triangles.length / 9);
@@ -6312,27 +6315,37 @@ function solidInsideTest(triangles: number[]) {
     const y0 = cellOf(Math.min(t[o + 1], t[o + 4], t[o + 7]), minY, cellY), y1 = cellOf(Math.max(t[o + 1], t[o + 4], t[o + 7]), minY, cellY);
     for (let gx = x0; gx <= x1; gx += 1) for (let gy = y0; gy <= y1; gy += 1) cells[gy * side + gx].push(k);
   }
-  // The ray is moved off by an odd little amount, so it does not run exactly through the edges and corners of a regular mesh.
-  const parity = (px: number, py: number, pz: number) => {
-    const x = px + 1.37e-7, y = py + 2.91e-7;
-    if (x < minX || x > maxX || y < minY || y > maxY) return false;
-    let crossings = 0;
+  // Which side of the edge from (px, py) to (qx, qy) the ray lies on (both relative to the ray). A ray exactly on the
+  // edge is given to one side by the edge's direction, so of two triangles sharing that edge, exactly one counts it.
+  const sideOf = (px: number, py: number, qx: number, qy: number) => {
+    const cross = px * qy - py * qx;
+    if (cross !== 0) return cross > 0;
+    return qy > py || (qy === py && qx < px);
+  };
+  const winding = (x: number, y: number, pz: number) => {
+    if (x < minX || x > maxX || y < minY || y > maxY) return 0;
+    let wound = 0;
     for (const k of cells[cellOf(y, minY, cellY) * side + cellOf(x, minX, cellX)]) {
       const o = k * 9;
       const ax = t[o] - x, ay = t[o + 1] - y, bx = t[o + 3] - x, by = t[o + 4] - y, cx = t[o + 6] - x, cy = t[o + 7] - y;
-      // Signed areas of the point with each edge: all of one sign when the ray goes through the triangle.
-      const u = bx * cy - by * cx, v = cx * ay - cy * ax, w = ax * by - ay * bx;
-      if (!((u > 0 && v > 0 && w > 0) || (u < 0 && v < 0 && w < 0))) continue;
-      const z = (u * t[o + 2] + v * t[o + 5] + w * t[o + 8]) / (u + v + w);
-      if (z > pz) crossings += 1;
+      // The ray goes through the triangle when it lies on the same side of all three edges; which side says which
+      // way the triangle faces, seen along the ray.
+      const u = sideOf(bx, by, cx, cy), v = sideOf(cx, cy, ax, ay), w = sideOf(ax, ay, bx, by);
+      if (u !== v || v !== w) continue;
+      const eu = bx * cy - by * cx, ev = cx * ay - cy * ax, ew = ax * by - ay * bx;
+      const sum = eu + ev + ew;
+      if (sum === 0) continue;
+      const z = (eu * t[o + 2] + ev * t[o + 5] + ew * t[o + 8]) / sum;
+      if (z > pz) wound += u ? 1 : -1;
     }
-    return crossings % 2 === 1;
+    return wound;
   };
   const hair = 1e-4;
-  return (x: number, y: number, z: number) => parity(x, y, z)
-    || parity(x, y, z + hair) || parity(x, y, z - hair)
-    || parity(x + hair, y, z) || parity(x - hair, y, z)
-    || parity(x, y + hair, z) || parity(x, y - hair, z);
+  const inside = (x: number, y: number, z: number) => winding(x, y, z) !== 0;
+  return (x: number, y: number, z: number) => inside(x, y, z)
+    || inside(x, y, z + hair) || inside(x, y, z - hair)
+    || inside(x + hair, y, z) || inside(x - hair, y, z)
+    || inside(x, y + hair, z) || inside(x, y - hair, z);
 }
 
 /**

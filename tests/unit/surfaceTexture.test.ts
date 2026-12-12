@@ -391,6 +391,19 @@ describe("texturing a body", () => {
     expect(Math.max(...usedPoints(solid).filter((p) => p.r < 8 && p.y > 12 && p.y < 18).map((p) => p.r))).toBeGreaterThan(6.2);
   });
 
+  it("counts the overlap of a group's parts as inside a mask of any shape", () => {
+    // Two boxes over the upper half, the second inside the first, as the parts of a group not joined into one body.
+    const lift = (soup: number[], dy: number) => soup.map((value, i) => (i % 3 === 1 ? value + dy : value));
+    const triangles = [...lift(box(40, 10, 40), 10), ...lift(box(30, 4, 30), 13)];
+    const settings = { pattern: "knurl", spacing: 3, depth: 0.5, fade: 0.5 };
+    const kept = applySurfaceTexture(tube(10, 0, 20), { ...settings, masks: [{ mode: "exclude", planes: [], triangles }] }, SMALL);
+    expectClosed(kept);
+    const wall = usedPoints(kept).filter((p) => p.r > 5);
+    const plain = 10 * Math.cos(Math.PI / 96) - 1e-6;
+    wall.filter((p) => p.y > 10.6).forEach((p) => expect(p.r).toBeGreaterThan(plain));
+    expect(Math.min(...wall.filter((p) => p.y > 3 && p.y < 9).map((p) => p.r))).toBeLessThan(9.6);
+  });
+
   it("keeps a mask of any shape only when its triangles are whole and finite", () => {
     const masks = normalizeSurfaceTexture({
       masks: [

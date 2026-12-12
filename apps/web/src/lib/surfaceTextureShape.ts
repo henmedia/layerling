@@ -334,7 +334,9 @@ function isConvexMask(shape: WorkplaneShape) {
  * when the body has too many faces to test quickly.
  */
 export function surfaceTextureMaskOf(shape: WorkplaneShape, mode: SurfaceTextureMaskMode): SurfaceTextureMask | null {
-  const mesh = meshForShape(shape);
+  // A group's parts joined into one body, as for its own texture, where the kernel is loaded; else its parts as they
+  // are, which the test of a mask of any shape takes as well (an overlap counts as inside).
+  const mesh = (shape.groupedShapes?.length ? mergedPlainGroupMesh(shape) : null) ?? meshForShape(shape);
   if (!mesh.vertices.length) return null;
   if (!isConvexMask(shape)) {
     if (!mesh.faces.length || mesh.faces.length > SURFACE_TEXTURE_MAX_MASK_TRIANGLES) return null;

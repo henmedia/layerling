@@ -127,8 +127,18 @@ describe("texture masks", () => {
     expect(mask.planes).toEqual([]);
     expect(mask.triangles?.length).toBeGreaterThan(0);
     expect(mask.triangles!.length % 9).toBe(0);
-    // A convex body keeps its planes.
+    // A convex body keeps its planes; a tapered one is not one any more and goes by its surface.
     expect(surfaceTextureMaskOf(box({}), "only")?.triangles).toBeUndefined();
+    expect(surfaceTextureMaskOf(shape({ id: "k", kind: "box", taperTopScale: 0.5 } as Partial<WorkplaneShape>), "only")?.planes).toEqual([]);
+  });
+
+  it("take a group of parts by its surface", () => {
+    const parts = [shape({ id: "p1", x: 0, z: 0, elevation: 0 }), shape({ id: "p2", x: 10, z: 0, elevation: 0 })];
+    const group = canonicalizeShape({ ...shape({ id: "g", name: "Group", kind: "box" }), groupedShapes: parts } as WorkplaneShape);
+    expect(offersSurfaceTextureMask(group)).toBe(true);
+    const mask = surfaceTextureMaskOf(group, "exclude");
+    expect(mask?.planes).toEqual([]);
+    expect(mask?.triangles?.length).toBeGreaterThan(0);
   });
 
   it("describe a box by its six faces, pointing out, with its box", () => {
