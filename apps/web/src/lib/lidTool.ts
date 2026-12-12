@@ -4149,7 +4149,9 @@ function lidForStandingSolid(runtime: ManifoldToplevel, body: ManifoldSolid, giv
       // An opening right through the body is taken out of `opening`, not out of the foot: compared with it filled.
       if (!bottom || keep(created, bottom.subtract(filled(runtime, opening, created))).area() < 0.01) return opening;
       const tray = keep(created, keep(created, bottom.offset(options.gap, "Round", 2, 48)).add(opening));
-      return keep(created, keep(created, tray.offset(STACK_TRAY_MIN_RIM, "Round", 2, 48)).subtract(own)).area() < 0.01 ? tray : opening;
+      // Checked a little short of the rim, so a rim of exactly STACK_TRAY_MIN_RIM passes whatever rounding the lid's own
+      // outline got on its way through the solid.
+      return keep(created, keep(created, tray.offset(STACK_TRAY_MIN_RIM - 0.05, "Round", 2, 48)).subtract(own)).area() < 0.01 ? tray : opening;
     };
     const parts: ManifoldSolid[] = [];
     // The rim's inside and outside, for a cap and both.

@@ -376,6 +376,34 @@ describe("a stacking top on a box with no foot takes its whole bottom (Issue #26
     });
   }
 
+  it("a cap whose rim is the least, 0.8 mm, still takes the whole bottom, also on a large box; a thinner one keeps the opening", async () => {
+    const kernel = await runtime();
+    const created: Solid[] = [];
+    const keep = <T extends Solid>(value: T) => (created.push(value), value);
+    try {
+      const { Manifold } = kernel;
+      for (const size of [60, 150]) {
+        const outer = keep(keep(Manifold.cube([size, size, HEIGHT], true)).translate([0, 0, HEIGHT / 2]));
+        const cavity = keep(keep(Manifold.cube([size - 2 * WALL, size - 2 * WALL, HEIGHT], true)).translate([0, 0, WALL + HEIGHT / 2]));
+        const body = keep(keep(outer.subtract(cavity)).rotate([-90, 0, 0]));
+        for (const [wall, whole] of [[0.8, true], [0.6, false]] as const) {
+          const gap = 0.2;
+          const result = lidForSolid(kernel, body, normalizeLidOptions({ type: "cap", thickness: 2, gap, depth: 4, wall, stackTop: true }));
+          if ("error" in result) throw new Error(JSON.stringify(result.error));
+          keep(result.lid);
+          // Seen from above just under its top: the rim round the tray, the cap's outline less the tray.
+          const box = result.lid.boundingBox();
+          const section = keep(keep(result.lid.rotate([90, 0, 0])).slice(box.max[1] - 0.5));
+          const side = size + 2 * (gap + wall);
+          const tray = whole ? size + 2 * gap : size - 2 * WALL;
+          expect(section.area(), `${size} mm, wall ${wall}`).toBeCloseTo(side * side - tray * tray - (4 - Math.PI) * ((gap + wall) ** 2 - (whole ? gap ** 2 : 0)), 0);
+        }
+      }
+    } finally {
+      Array.from(new Set(created)).forEach((value) => value.delete?.());
+    }
+  });
+
   it("a plug or flat lid, no wider than the box, keeps the tray as large as the opening", async () => {
     const kernel = await runtime();
     const created: Solid[] = [];
