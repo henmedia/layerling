@@ -93,7 +93,8 @@ export const MAX_SKADIS_NOTCH_DEPTH = 400;
 /** The Nordic Board's slot chamfer, in mm, and the largest print bed it is split for (Discussion #2478). */
 export const MAX_SKADIS_SLOT_CHAMFER = 1.5;
 export const MAX_SKADIS_SPLIT_BED = 1000;
-/** The largest distance between the Nordic Board's screw holes, in mm (Discussion #2533). */
+/** The least and the largest distance between the Nordic Board's screw holes, in mm (Discussion #2533). */
+export const MIN_SKADIS_SCREW_SPACING = 60;
 export const MAX_SKADIS_SCREW_SPACING = 1000;
 /** The Skadis board's slot is this wide, in mm. */
 export const SKADIS_SLOT_WIDTH = 5;

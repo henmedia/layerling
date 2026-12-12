@@ -151,5 +151,9 @@ describe("Nordic Board screw spacing (Discussion #2533)", () => {
     expect(makeShapeFromAsset(asset, { x: 0, z: 0 }, { skadisScrewSpacing: 120, skadisScrewHoles: false }).skadisScrewSpacing).toBeUndefined();
     const saved = normalizeShapeCustomizations({ skadis: { skadisScrewSpacing: 5000 } });
     expect(saved.skadis?.skadisScrewSpacing).toBe(MAX_SKADIS_SCREW_SPACING);
+    // A spacing below the least is built and reported as the least; 0 or less switches the added screws off again.
+    expect(normalizeShapeCustomizations({ skadis: { skadisScrewSpacing: 30 } }).skadis?.skadisScrewSpacing).toBe(MIN_SKADIS_SCREW_SPACING);
+    expect(normalizeShapeCustomizations({ skadis: { skadisScrewSpacing: -1 } }).skadis?.skadisScrewSpacing).toBe(0);
+    expect(normalizeShapeCustomizations({ skadis: { skadisScrewSpacing: "far" } }).skadis?.skadisScrewSpacing).toBeUndefined();
   });
 });

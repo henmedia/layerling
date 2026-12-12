@@ -283,6 +283,7 @@ import {
   MIN_SKADIS_SPLIT_BED,
   MAX_SKADIS_SPLIT_BED,
   DEFAULT_SKADIS_SPLIT_BED,
+  MIN_SKADIS_SCREW_SPACING,
   MAX_SKADIS_SCREW_SPACING,
   normalizeSkadisScrewSpacing,
   skadisBoardPieces,
@@ -2057,7 +2058,9 @@ function skadisPartProperties(
         max: MAX_SKADIS_SCREW_SPACING,
         step: 10,
         hint: t("skadis.screwSpacingHint", { screws: layout.screws.length }),
-        onChange: (value) => onUpdate({ skadisScrewSpacing: normalizeSkadisScrewSpacing(value) || undefined }),
+        // Below the least spacing the value goes to 60 coming up from 0 and to 0 (corners only) coming down from 60, so
+        // the stepper and the slider reach both.
+        onChange: (value) => onUpdate({ skadisScrewSpacing: value < MIN_SKADIS_SCREW_SPACING && value < screwSpacing ? undefined : normalizeSkadisScrewSpacing(value) || undefined }),
       });
     }
     const chamfer = normalizeSkadisSlotChamfer(shape.skadisSlotChamfer, board);
