@@ -251,14 +251,15 @@ function ensure_store_guard(string $root): void
 }
 
 /** The same sanitising the Node route applies, so both write identical names. */
-function project_stem(string $requested): string
+function project_stem(string $requested, bool $wideSpaces = true): string
 {
     $stem = preg_replace('/\.(lyl|skf)$/i', '', $requested);
     $stem = basename($stem);
     $stem = preg_replace('/[<>:"\/\\\\|?*\x00-\x1f]/', '_', $stem);
-    $stem = js_collapse_whitespace($stem);
+    // Without the wide spaces it is the rule names were written by before: see existing_project_file_name.
+    $stem = $wideSpaces ? js_collapse_whitespace($stem) : preg_replace('/\s+/', ' ', $stem);
     // No dot in front, as in an export's name: a ".plan.lyl" is written but shown in no list.
-    $stem = ltrim(js_trim($stem), '. ');
+    $stem = ltrim($wideSpaces ? js_trim($stem) : trim($stem), '. ');
     $stem = first_characters($stem, 115);
     return $stem === '' ? 'Untitled project' : $stem;
 }
@@ -345,6 +346,12 @@ function existing_project_file_name(string $requested): string
     $extension = preg_match('/\.(lyl|skf)$/i', $requested, $match) === 1
         ? strtolower($match[0])
         : '.lyl';
+    // A file written before wide spaces (a no-break space, say) counted as spaces keeps such a space in its name:
+    // it is listed, so it must still open, move, be renamed and deleted under the name it has.
+    $asWritten = project_stem($requested, false) . $extension;
+    if ($asWritten === $requested) {
+        return $asWritten;
+    }
     return project_stem($requested) . $extension;
 }
 
@@ -431,7 +438,10 @@ function resolve_folder(string $root, string $requested, bool $mustExist = true)
         return $root;
     }
     $segments = [];
+    $asWritten = [];
     foreach (explode('/', $requested) as $segment) {
+        // As a folder made before wide spaces counted as spaces is called: only the plain spaces at its ends go.
+        $asWritten[] = trim($segment);
         $segment = js_trim($segment);
         if (!folder_name_ok($segment)) {
             fail('That folder name is not allowed', 400);
@@ -443,6 +453,10 @@ function resolve_folder(string $root, string $requested, bool $mustExist = true)
         return $candidate;
     }
     $resolved = realpath($candidate);
+    if ($resolved === false && $asWritten !== $segments) {
+        // Such a folder is listed, so it must still open; it is held to the same checks below.
+        $resolved = realpath($root . DIRECTORY_SEPARATOR . implode(DIRECTORY_SEPARATOR, $asWritten));
+    }
     if ($resolved === false || !is_dir($resolved)) {
         fail('That folder is not on the server', 404);
     }
