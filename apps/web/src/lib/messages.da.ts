@@ -7382,7 +7382,7 @@ export const MESSAGES_DA: Partial<Record<MessageKey, string>> = {
   "lid.hookClaspsName": "{name} krogelåse",
   "status.lidHookClasps": "{count} krogelås(e), printet på stedet på deres stift på kassen: sæt låget på og sving hver krog op om tappen på lågets næse; skub fligen mod venstre for at åbne.",
   "lid.stackTop": "Stablebakke foroven",
-  "lid.stackTopHint": "Låget printes stående og bærer den næste stabelbare kasse (Udhul, Stabelbar) i en bakke foroven. Med et hængsel bag bagvæggen er det så højt, som knoerne behøver for at printe uden support.",
+  "lid.stackTopHint": "Låget printes stående og bærer den næste stabelbare kasse (Udhul, Stabelbar) i en bakke foroven. Med et hængsel bag bagvæggen er det så højt, som knoerne behøver for at printe uden support. En kasse uden fod står i bakken med hele sin bund, med spalten hele vejen rundt, hvor låget er bredere end kassen: et hætte-, skrue- eller bajonetlåg.",
   "lid.error.hingeAlready": "Denne krop har allerede et hængsel fra et tidligere låg; knoerne står over kanten. Fortryd det låg først (Ctrl+Z), eller opløs gruppen og slet hængselknoerne.",
   "lid.error.textureAgain": "Teksturen kunne ikke lægges på kassen igen med det ændrede låg, så intet blev ændret. Fjern teksturen, ændr låget og læg teksturen på igen.",
   "lid.error.stackTopType": "En stablebakke går endnu ikke med denne slags låg eller hængsel.",

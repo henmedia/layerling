@@ -7389,7 +7389,7 @@ export const MESSAGES_ZH_CN: Partial<Record<MessageKey, string>> = {
   "lid.hookClaspsName": "{name} 挂钩扣",
   "status.lidHookClasps": "{count} 个挂钩扣，直接打印在主体的销轴上：盖上盖子，把每个挂钩向上摆套住盖子鼻块上的凸柱；向左推拨片即可打开。",
   "lid.stackTop": "顶部堆叠托盘",
-  "lid.stackTopHint": "盖子直立打印，顶部的托盘可放下一个可堆叠盒子（挖空，可堆叠）。若铰链在后壁后面，盖子会做得足够高，让铰链节无需支撑即可打印。",
+  "lid.stackTopHint": "盖子直立打印，顶部的托盘可放下一个可堆叠盒子（挖空，可堆叠）。若铰链在后壁后面，盖子会做得足够高，让铰链节无需支撑即可打印。没有底脚的盒子在盖子比盒子宽时（罩盖、螺旋盖、卡口盖），以整个底面放进托盘，四周留出间隙。",
   "lid.error.hingeAlready": "这个主体已经有之前盖子留下的铰链，铰链节高出边缘。请先撤销那个盖子（Ctrl+Z），或取消分组并删除铰链节。",
   "lid.error.textureAgain": "无法在更改后的盖子下重新给盒子加上纹理，因此没有做任何更改。请先去掉纹理，修改盖子，再重新加上纹理。",
   "lid.error.stackTopType": "此类盖子或铰链暂不支持堆叠托盘。",

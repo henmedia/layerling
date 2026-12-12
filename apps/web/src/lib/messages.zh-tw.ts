@@ -7389,7 +7389,7 @@ export const MESSAGES_ZH_TW: Partial<Record<MessageKey, string>> = {
   "lid.hookClaspsName": "{name} 掛鉤扣",
   "status.lidHookClasps": "{count} 個掛鉤扣，直接列印在主體的銷軸上：蓋上蓋子，把每個掛鉤向上擺套住蓋子鼻塊上的凸柱；向左推撥片即可打開。",
   "lid.stackTop": "頂部堆疊托盤",
-  "lid.stackTopHint": "蓋子直立列印，頂部的托盤可放下一個可堆疊盒子（挖空，可堆疊）。若鉸鏈在後壁後面，蓋子會做得足夠高，讓鉸鏈節無需支撐即可列印。",
+  "lid.stackTopHint": "蓋子直立列印，頂部的托盤可放下一個可堆疊盒子（挖空，可堆疊）。若鉸鏈在後壁後面，蓋子會做得足夠高，讓鉸鏈節無需支撐即可列印。沒有底腳的盒子在蓋子比盒子寬時（罩蓋、螺旋蓋、卡口蓋），以整個底面放進托盤，四周留出間隙。",
   "lid.error.hingeAlready": "這個主體已經有之前蓋子留下的鉸鏈，鉸鏈節高出邊緣。請先復原那個蓋子（Ctrl+Z），或取消群組並刪除鉸鏈節。",
   "lid.error.textureAgain": "無法在更改後的蓋子下重新為盒子加上紋理，因此沒有做任何更改。請先移除紋理，修改蓋子，再重新加上紋理。",
   "lid.error.stackTopType": "此類蓋子或鉸鏈暫不支援堆疊托盤。",

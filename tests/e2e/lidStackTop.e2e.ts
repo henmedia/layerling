@@ -301,3 +301,101 @@ describe("a stacking top on the other kinds of lid, each printed upright (real M
     }
   });
 });
+
+/** A plain round box with no foot (Issue #2620): 60 across, 40 high, 2 mm walls and floor, its bottom as wide as its top. */
+function roundPlainBox(kernel: Kernel, created: Solid[]) {
+  const { Manifold } = kernel;
+  const keep = <T extends Solid>(value: T) => (created.push(value), value);
+  const outer = keep(Manifold.cylinder(HEIGHT, 30, 30, 128));
+  const cavity = keep(keep(Manifold.cylinder(HEIGHT, 30 - WALL, 30 - WALL, 128)).translate([0, 0, WALL]));
+  return keep(keep(outer.subtract(cavity)).rotate([-90, 0, 0]));
+}
+
+/** A plain box with no foot: 80 wide, 40 high and 60 deep, 2 mm walls and floor. */
+function plainBox(kernel: Kernel, created: Solid[]) {
+  const { Manifold } = kernel;
+  const keep = <T extends Solid>(value: T) => (created.push(value), value);
+  const outer = keep(keep(Manifold.cube([WIDTH, DEPTH, HEIGHT], true)).translate([0, 0, HEIGHT / 2]));
+  const cavity = keep(keep(Manifold.cube([WIDTH - 2 * WALL, DEPTH - 2 * WALL, HEIGHT], true)).translate([0, 0, WALL + HEIGHT / 2]));
+  return keep(keep(outer.subtract(cavity)).rotate([-90, 0, 0]));
+}
+
+describe("a stacking top on a box with no foot takes its whole bottom (Issue #2620, real Manifold kernel)", () => {
+  const cases: { type: string; round: boolean; extra?: "thread" | "lugs" }[] = [
+    { type: "screw", round: true, extra: "thread" },
+    { type: "bayonet", round: true, extra: "lugs" },
+    { type: "cap", round: true },
+    { type: "cap", round: false },
+    { type: "both", round: false },
+  ];
+  for (const { type, round, extra } of cases) {
+    it(`${type}${round ? ", round" : ""}: the tray is the box's bottom and the gap, so the same box stands in it`, async () => {
+      const kernel = await runtime();
+      const created: Solid[] = [];
+      try {
+        const body = round ? roundPlainBox(kernel, created) : plainBox(kernel, created);
+        const gap = 0.3;
+        const result = lidForSolid(kernel, body, normalizeLidOptions({ type, thickness: 2, gap, depth: 4, stackTop: true }));
+        if ("error" in result) throw new Error(JSON.stringify(result.error));
+        created.push(result.lid);
+        expect(result.lid.status()).toBe("NoError");
+        expect(result.lid.decompose().length).toBe(1);
+        const added = extra === "thread" ? result.screw?.thread : extra === "lugs" ? result.bayonet?.lugs : null;
+        if (extra) expect(added).toBeTruthy();
+        const whole = added ? body.add(added) : body;
+        if (added) created.push(added, whole);
+        // Closed: its tray's rim over the rim, in the middle of the body.
+        const bodyBox = body.boundingBox();
+        const box = result.lid.boundingBox();
+        const lidTop = HEIGHT + 2 + 3;
+        const lid = result.lid.translate([
+          (bodyBox.min[0] + bodyBox.max[0]) / 2 - (box.min[0] + box.max[0]) / 2,
+          lidTop - box.max[1],
+          (bodyBox.min[2] + bodyBox.max[2]) / 2 - (box.min[2] + box.max[2]) / 2,
+        ]);
+        created.push(lid);
+        const common = whole.intersect(lid);
+        created.push(common);
+        expect(common.volume()).toBeLessThan(1e-3);
+        // The next box, as it is, goes 3 mm into the tray without touching it, and keeps the gap all round: moved by
+        // a little less than the gap it still does not touch, by a little more it does.
+        const next = whole.translate([0, lidTop - 3, 0]);
+        const near = whole.translate([gap - 0.05, lidTop - 3, 0]);
+        const far = whole.translate([gap + 0.3, lidTop - 3, 0]);
+        const onTop = next.intersect(lid);
+        const nearTop = near.intersect(lid);
+        const pushed = far.intersect(lid);
+        created.push(next, near, far, onTop, nearTop, pushed);
+        expect(onTop.volume()).toBeLessThan(1e-3);
+        expect(nearTop.volume()).toBeLessThan(1e-3);
+        expect(pushed.volume()).toBeGreaterThan(0.01);
+        save(`${type}${round ? "-round" : ""}-plain-lid`, result.lid);
+      } finally {
+        Array.from(new Set(created)).forEach((value) => value.delete?.());
+      }
+    });
+  }
+
+  it("a plug or flat lid, no wider than the box, keeps the tray as large as the opening", async () => {
+    const kernel = await runtime();
+    const created: Solid[] = [];
+    try {
+      const body = roundPlainBox(kernel, created);
+      for (const type of ["plug", "flat"]) {
+        const result = lidForSolid(kernel, body, normalizeLidOptions({ type, thickness: 2, gap: 0.2, depth: 4, stackTop: true }));
+        if ("error" in result) throw new Error(JSON.stringify(result.error));
+        created.push(result.lid);
+        expect(result.lid.decompose().length).toBe(1);
+        // Seen from above just under its top: the rim round the tray is the wall's width, 2 mm, all round.
+        const box = result.lid.boundingBox();
+        const up = result.lid.rotate([90, 0, 0]);
+        created.push(up);
+        const section = up.slice(box.max[1] - 0.5);
+        created.push(section);
+        expect(section.area()).toBeCloseTo(Math.PI * (30 * 30 - 28 * 28), 0);
+      }
+    } finally {
+      Array.from(new Set(created)).forEach((value) => value.delete?.());
+    }
+  });
+});

@@ -7370,7 +7370,7 @@ export const MESSAGES_RO: Partial<Record<MessageKey, string>> = {
   "lid.hookClaspsName": "Cârligele de închidere {name}",
   "status.lidHookClasps": "{count} cârlig(e) de închidere, printat(e) pe loc pe pinii lor de pe corp: pune capacul și rotește fiecare cârlig în sus în jurul știftului de pe cepul capacului; împinge limba lui spre stânga pentru a deschide.",
   "lid.stackTop": "Capac pentru stivuire",
-  "lid.stackTopHint": "Capacul se printează în picioare și poartă următoarea cutie stivuibilă (Scobire, Stivuibil) într-o tavă deasupra. Cu o balama în spate, este atât de înalt cât au nevoie articulațiile ei ca să se printeze fără suporturi.",
+  "lid.stackTopHint": "Capacul se printează în picioare și poartă următoarea cutie stivuibilă (Scobire, Stivuibil) într-o tavă deasupra. Cu o balama în spate, este atât de înalt cât au nevoie articulațiile ei ca să se printeze fără suporturi. O cutie fără picior stă în tavă cu toată baza, cu jocul de jur împrejur, acolo unde capacul e mai lat decât cutia: un capac peste, cu filet sau cu baionetă.",
   "lid.error.hingeAlready": "Acest corp are deja o balama de la un capac anterior; articulațiile ei depășesc marginea. Anulează mai întâi acel capac (Ctrl+Z) sau degrupează corpul și șterge articulațiile balamalei.",
   "lid.error.textureAgain": "Textura nu a putut fi pusă din nou pe cutie cu capacul schimbat, așa că nu s-a schimbat nimic. Scoate textura, schimbă capacul și pune din nou textura.",
   "lid.error.stackTopType": "Un capac pentru stivuire nu merge încă cu acest tip de capac sau de balama.",

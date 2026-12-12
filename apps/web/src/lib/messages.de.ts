@@ -7407,7 +7407,7 @@ export const MESSAGES_DE: Record<MessageKey, string> = {
   "lid.hookClaspsName": "{name} Hakenverschlüsse",
   "status.lidHookClasps": "{count} Hakenverschluss/-verschlüsse, auf ihren Stiften am Körper mitgedruckt: Deckel aufsetzen und jeden Haken um den Zapfen an der Deckelnase hochschwenken; zum Öffnen die Lasche nach links drücken.",
   "lid.stackTop": "Stapelmulde oben",
-  "lid.stackTopHint": "Der Deckel wird aufrecht gedruckt und trägt oben in einer Mulde die nächste stapelbare Box (Aushöhlen, Stapelbar). Mit Scharnier hinter der Rückwand ist er so hoch, wie die Knöchel es zum Drucken ohne Stütze brauchen.",
+  "lid.stackTopHint": "Der Deckel wird aufrecht gedruckt und trägt oben in einer Mulde die nächste stapelbare Box (Aushöhlen, Stapelbar). Mit Scharnier hinter der Rückwand ist er so hoch, wie die Knöchel es zum Drucken ohne Stütze brauchen. Eine Box ohne Fuß steht mit ihrem ganzen Boden in der Mulde, ringsum mit dem Spalt, wo der Deckel breiter ist als die Box: bei Stülpdeckel, Schraub- und Bajonettdeckel.",
   "lid.error.hingeAlready": "Diese Box hat schon ein Scharnier von einem früheren Deckel; seine Knöchel stehen über den Rand. Mach den alten Deckel erst rückgängig (Strg+Z) oder löse die Gruppe und lösche die Scharnierknöchel.",
   "lid.error.textureAgain": "Die Textur ließ sich mit dem geänderten Deckel nicht wieder auf die Box legen, deshalb wurde nichts geändert. Nimm die Textur ab, ändere den Deckel und lege die Textur wieder auf.",
   "lid.error.stackTopType": "Eine Stapelmulde geht mit dieser Deckelart oder diesem Scharnier noch nicht.",

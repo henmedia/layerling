@@ -7408,7 +7408,7 @@ export const MESSAGES_EN = {
   "lid.hookClaspsName": "{name} hook clasps",
   "status.lidHookClasps": "{count} hook clasp(s), printed in place on their pins on the body: put the lid on and swing each hook up round the stud on the lid's nose; push its tab to the left to open.",
   "lid.stackTop": "Stacking top",
-  "lid.stackTopHint": "The lid prints upright and carries the next stackable box (Hollow, Stackable) in a tray on top. With a hinge behind the back it is as tall as the knuckles need to print without support.",
+  "lid.stackTopHint": "The lid prints upright and carries the next stackable box (Hollow, Stackable) in a tray on top. With a hinge behind the back it is as tall as the knuckles need to print without support. A box without a foot stands in the tray with its whole bottom, the gap all round, where the lid is wider than the box: a cap, a screw or a bayonet lid.",
   "lid.error.hingeAlready": "This body already has a hinge from an earlier lid; its knuckles stand over the rim. Undo that lid first (Ctrl+Z), or ungroup the body and delete the hinge knuckles.",
   "lid.error.textureAgain": "The texture could not be laid on the box again with the changed lid, so nothing was changed. Take the texture off, change the lid and lay the texture on again.",
   "lid.error.stackTopType": "A stacking top does not go with this kind of lid or hinge yet.",

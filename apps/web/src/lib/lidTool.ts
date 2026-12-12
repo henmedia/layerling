@@ -461,6 +461,8 @@ const HINGE_KNUCKLE_WALL = 1.6;
 const MIN_KNUCKLE_WIDTH = 3;
 /** A stacking top's flare is built up in steps this high and as wide, in mm: 45 degrees, finer than a layer. */
 const STACK_TOP_STEP = 0.1;
+/** The rim a stacking top's tray keeps round it at least where the tray takes a box's whole bottom, in mm. */
+const STACK_TRAY_MIN_RIM = 0.8;
 /**
  * A lip or a rim along a wall that leans (issue #1868) is cut to the body every this many mm of its reach, at most
  * LEAN_MAX_STEPS times; a wall that leans less than LEAN_MIN mm over that reach counts as upright.
@@ -4132,6 +4134,23 @@ function lidForStandingSolid(runtime: ManifoldToplevel, body: ManifoldSolid, giv
       const chamfer = Math.min(SHELL_STACK_FOOT_CHAMFER, (top - bottom) / 4);
       return keep(created, runtime.Manifold.union([slope(keep(created, area.offset(-chamfer, "Round", 2, 48)), bottom, area, bottom + chamfer), prism(area, bottom + chamfer, top + 0.01)]));
     };
+    // The tray on a stacking top, inside the lid's own top outline `own` (Issue #2620): the next box stands in it. A
+    // stackable box's foot (Hollow, Stackable) goes into the opening, so the tray is the opening, as the box below has
+    // it. A box without such a foot goes in with its whole bottom: the tray is then that bottom and the gap all round,
+    // where the lid is wide enough to keep a rim of STACK_TRAY_MIN_RIM round it (a cap's, a screw or bayonet lid's).
+    // The bottom is the body's own, seen from above as deep as the tray, so the same box stacks on this one.
+    const stackTray = (own: CrossSection) => {
+      const lowest = box.min[2];
+      const heights = [0.05, DEFAULT_SHELL_STACK_HEIGHT / 3, (2 * DEFAULT_SHELL_STACK_HEIGHT) / 3, DEFAULT_SHELL_STACK_HEIGHT - 0.05].map((rise) => Math.min(lowest + rise, top - 0.05));
+      const bottom = heights.reduce<CrossSection | null>((sum, z) => {
+        const here = filled(runtime, keep(created, up.slice(z)), created);
+        return sum ? keep(created, sum.add(here)) : here;
+      }, null);
+      // An opening right through the body is taken out of `opening`, not out of the foot: compared with it filled.
+      if (!bottom || keep(created, bottom.subtract(filled(runtime, opening, created))).area() < 0.01) return opening;
+      const tray = keep(created, keep(created, bottom.offset(options.gap, "Round", 2, 48)).add(opening));
+      return keep(created, keep(created, tray.offset(STACK_TRAY_MIN_RIM, "Round", 2, 48)).subtract(own)).area() < 0.01 ? tray : opening;
+    };
     const parts: ManifoldSolid[] = [];
     // The rim's inside and outside, for a cap and both.
     const inner = keep(created, outline.offset(options.gap, "Round", 2, 48));
@@ -4254,7 +4273,7 @@ function lidForStandingSolid(runtime: ManifoldToplevel, body: ManifoldSolid, giv
       parts.push(stackFoot(lip));
       parts.push(slope(lip, top, outline, top + flareHeight));
       parts.push(prism(outline, top + flareHeight, top + flareHeight + options.thickness));
-      parts.push(prism(keep(created, outline.subtract(opening)), top + flareHeight + options.thickness - 0.01, lidTop));
+      parts.push(prism(keep(created, outline.subtract(stackTray(outline))), top + flareHeight + options.thickness - 0.01, lidTop));
     } else {
       parts.push(prism(options.type === "plug" ? outline : outer, top, top + options.thickness));
       lean = leaningWalls();
@@ -4315,7 +4334,7 @@ function lidForStandingSolid(runtime: ManifoldToplevel, body: ManifoldSolid, giv
         made = keep(created, made.add(stackFoot(foot, footBottom)));
       }
       const own = filled(runtime, keep(created, made.slice(plateTop - 0.05)), created);
-      made = keep(created, made.add(prism(keep(created, own.subtract(opening)), plateTop - 0.01, lidTop)));
+      made = keep(created, made.add(prism(keep(created, own.subtract(stackTray(own))), plateTop - 0.01, lidTop)));
     }
     // A flip-top: the opening and the flap's room cut out of the cap's plate, the flap and its hinge put in.
     let flipTop: FlipTopPlan | null = null;

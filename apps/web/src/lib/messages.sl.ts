@@ -7386,7 +7386,7 @@ export const MESSAGES_SL: Partial<Record<MessageKey, string>> = {
   "lid.hookClaspsName": "Kaveljski zapahi {name}",
   "status.lidHookClasps": "{count} kaveljski zapah/zapahov, natisnjeni na mestu na svojih zatičih na telesu: nataknite pokrov in dvignite vsak kavelj okoli čepa na nosu pokrova; za odpiranje potisnite jeziček v levo.",
   "lid.stackTop": "Pladenj za zlaganje zgoraj",
-  "lid.stackTopHint": "Pokrov se natisne pokonci in na vrhu v pladnju nosi naslednjo škatlo za zlaganje (Izdolbi, Za zlaganje). S tečajem za zadnjo steno je tako visok, kot ga členki potrebujejo za tisk brez podpor.",
+  "lid.stackTopHint": "Pokrov se natisne pokonci in na vrhu v pladnju nosi naslednjo škatlo za zlaganje (Izdolbi, Za zlaganje). S tečajem za zadnjo steno je tako visok, kot ga členki potrebujejo za tisk brez podpor. Škatla brez noge stoji v pladnju s celim dnom, z režo naokoli, kjer je pokrov širši od škatle: pri poveznem, navojnem ali bajonetnem pokrovu.",
   "lid.error.hingeAlready": "To telo že ima tečaj od prejšnjega pokrova; njegovi členki segajo nad rob. Najprej razveljavi tisti pokrov (Ctrl+Z) ali razdruži telo in izbriši členke tečaja.",
   "lid.error.textureAgain": "Teksture ni bilo mogoče znova položiti na škatlo s spremenjenim pokrovom, zato se ni nič spremenilo. Odstrani teksturo, spremeni pokrov in teksturo položi znova.",
   "lid.error.stackTopType": "Pladenj za zlaganje še ne deluje s to vrsto pokrova ali tečaja.",
