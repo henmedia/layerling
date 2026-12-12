@@ -142,7 +142,8 @@ describe("findPaperCorners", () => {
     found.forEach((corner, index) => expect(off(corner, SLANTED[index])).toBeLessThan(0.8));
   });
 
-  it("is not thrown off by the light grid lines of a cutting mat that run up to the sheet (#2427)", () => {
+  // Three seconds alone, more than the five allowed when the whole suite shares the machine.
+  it("is not thrown off by the light grid lines of a cutting mat that run up to the sheet (#2427)", { timeout: 30_000 }, () => {
     [[30, 2], [24, 3], [40, 4]].forEach(([step, line]) => {
       const found = findPaperCorners(photo(800, 560, SLANTED, A4_CROSSWISE, { x: 60, y: 50, width: 160, height: 30 }, cuttingMat(step, line)))!;
       expect(found).not.toBeNull();

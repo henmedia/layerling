@@ -73,7 +73,8 @@ describe("cross-section of a vase: star-shaped or not", () => {
     cases.push([`side along a ray, off by ${eps}`, drawn("frei", [corner(0.2, eps), corner(1, eps * 5), corner(0.3, 0.9), corner(-0.8, 0.1), corner(-0.1, -0.7)])]);
   }
 
-  it("says for every outline what all rays against all edges say", () => {
+  // Three seconds alone, more than the five allowed when the whole suite shares the machine.
+  it("says for every outline what all rays against all edges say", { timeout: 30_000 }, () => {
     let star = 0, notStar = 0;
     for (const [label, p] of cases) {
       const expected = plainStarShaped(p);
