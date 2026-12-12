@@ -5813,6 +5813,7 @@ export const MESSAGES_HE: Partial<Record<MessageKey, string>> = {
   "export.hiddenMany": "{count} חלקים מוסתרים מושמטים. יש להציג אותם אם הם צריכים להיכלל.",
   "export.colors.title": "צבעים וחוטים",
   "export.colors.hint": "{count} צבעים: תוכנת החיתוך הופכת אותם לחוטים 1 עד {count}, בסדר הזה.",
+  "export.colors.hintNumbered": "{count} צבעים, כל אחד על הפילמנט שמספרו לפניו.",
   "export.colors.filament": "פילמנט עבור {color}",
   "export.colors.filamentHint": "הפילמנט שעליו נמצא הצבע הזה במדפסת שלך. Bambu Studio צובע במספר הזה כשאתה מייבא את הקובץ לפרויקט שכבר פתוח.",
   "export.colors.unused": "לא בשימוש",

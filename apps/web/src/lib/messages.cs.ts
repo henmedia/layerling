@@ -5889,6 +5889,7 @@ export const MESSAGES_CS: Record<MessageKey, string> = {
   "export.hiddenMany": "Skryté části se vynechají (počet: {count}). Pokud je chcete zahrnout, zobrazte je.",
   "export.colors.title": "Barvy a filamenty",
   "export.colors.hint": "{count} barev: slicer z nich udělá filamenty 1 až {count}, v tomto pořadí.",
+  "export.colors.hintNumbered": "{count} barev, každá na filamentu s číslem před ní.",
   "export.colors.filament": "Filament pro {color}",
   "export.colors.filamentHint": "Filament, na kterém je tato barva ve tvé tiskárně. Bambu Studio maluje tímto číslem, když soubor importuješ do už otevřeného projektu.",
   "export.colors.unused": "nepoužitý",

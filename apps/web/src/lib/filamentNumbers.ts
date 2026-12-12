@@ -42,7 +42,9 @@ export function normalizeFilamentNumbers(value: unknown): Record<string, number>
  * number of their own stand at it (a second colour with the same number counts as one without); the others fill the
  * free numbers from 1 up, in the order they come. Without numbers it is the colours as they are.
  */
-export function filamentSlots(colors: readonly string[], numbers: FilamentNumbers | undefined): (string | null)[] {
+export function filamentSlots(colors: readonly string[], given: FilamentNumbers | undefined): (string | null)[] {
+  // Read as a design keeps them: a lower-case colour, 2.5 or -1 from a direct caller is not a place in the list.
+  const numbers = normalizeFilamentNumbers(given);
   const slots: (string | null)[] = [];
   const rest: string[] = [];
   for (const color of colors) {
@@ -72,7 +74,8 @@ export function filamentNumberOf(colors: readonly string[], numbers: FilamentNum
  * plate of several, writes each with the number the export window showed, the others as unused filaments, instead of
  * moving its colours up. Number 0 takes colour's own number away. Colours not in the list keep theirs where it is free.
  */
-export function withFilamentNumber(colors: readonly string[], numbers: FilamentNumbers | undefined, color: string, number: number): Record<string, number> | undefined {
+export function withFilamentNumber(colors: readonly string[], given: FilamentNumbers | undefined, color: string, number: number): Record<string, number> | undefined {
+  const numbers = normalizeFilamentNumbers(given);
   const shown = filamentNumberOf(colors, numbers);
   const key = colorKey(color);
   if (!key) return normalizeFilamentNumbers(numbers);
@@ -111,4 +114,31 @@ export function unusedFilamentColor(colors: readonly string[]) {
 export function withoutFilamentNumbers(colors: readonly string[], numbers: FilamentNumbers | undefined): Record<string, number> | undefined {
   const listed = new Set(colors.map((color) => colorKey(color)));
   return normalizeFilamentNumbers(Object.fromEntries(Object.entries(numbers ?? {}).filter(([color]) => !listed.has(colorKey(color)))));
+}
+
+/**
+ * The colours the export window numbers. Without numbers set, those of the export, as its file numbers them. With
+ * them, every colour of the design first and those of the export after (a selection can carry a colour of its own
+ * through a loose hole): the numbers are the design's, and one plate's colours are not to be given another plate's.
+ */
+export function filamentNumberingColors(exportColors: readonly string[], designColors: readonly string[], numbers: FilamentNumbers | undefined): string[] {
+  if (!normalizeFilamentNumbers(numbers)) return [...exportColors];
+  return [...new Set([...designColors, ...exportColors])];
+}
+
+/**
+ * The numbers after the export window gives colour number. The first number set pins the export's colours where the
+ * window showed them, and every other colour of the design after them, so each plate's file keeps the numbers.
+ */
+export function withFilamentNumberInWindow(exportColors: readonly string[], designColors: readonly string[], numbers: FilamentNumbers | undefined, color: string, number: number) {
+  const start = normalizeFilamentNumbers(numbers) ?? Object.fromEntries(filamentNumberOf(exportColors, undefined));
+  return withFilamentNumber([...new Set([...designColors, ...exportColors])], start, color, number);
+}
+
+/** The filaments the export window shows for the export's colours: the design's numbers, null where none of its colours is. */
+export function exportFilamentRows(exportColors: readonly string[], designColors: readonly string[], numbers: FilamentNumbers | undefined): (string | null)[] {
+  const listed = new Set(exportColors);
+  const rows = filamentSlots(filamentNumberingColors(exportColors, designColors, numbers), numbers).map((color) => (color && listed.has(color) ? color : null));
+  while (rows.length && rows[rows.length - 1] === null) rows.pop();
+  return rows;
 }

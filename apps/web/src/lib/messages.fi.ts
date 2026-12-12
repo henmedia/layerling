@@ -5797,6 +5797,7 @@ export const MESSAGES_FI: Partial<Record<MessageKey, string>> = {
   "export.hiddenMany": "{count} piilotettua osaa jää pois. Tuo ne näkyviin, jos niiden pitäisi tulla mukaan.",
   "export.colors.title": "Värit ja filamentit",
   "export.colors.hint": "Värejä: {count} – viipalointiohjelma tekee niistä filamentit 1–{count} tässä järjestyksessä.",
+  "export.colors.hintNumbered": "{count} väriä, kukin filamentilla, jonka numero on sen edessä.",
   "export.colors.filament": "Filamentti värille {color}",
   "export.colors.filamentHint": "Filamentti, jolla tämä väri on tulostimessasi. Bambu Studio maalaa tällä numerolla, kun tuot tiedoston jo avoinna olevaan projektiin.",
   "export.colors.unused": "käyttämätön",

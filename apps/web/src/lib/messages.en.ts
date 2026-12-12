@@ -5826,6 +5826,7 @@ export const MESSAGES_EN = {
   "export.hiddenMany": "{count} hidden parts are left out. Show them if they should come along.",
   "export.colors.title": "Colours and filaments",
   "export.colors.hint": "{count} colours: the slicer makes them filaments 1 to {count}, in this order.",
+  "export.colors.hintNumbered": "{count} colours, each on the filament with the number in front of it.",
   "export.colors.filament": "Filament for {color}",
   "export.colors.filamentHint": "The filament this colour is on in your printer. Bambu Studio paints with this number when you import the file into a project that is open already.",
   "export.colors.unused": "unused",

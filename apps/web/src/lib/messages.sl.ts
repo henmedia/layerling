@@ -4418,6 +4418,7 @@ export const MESSAGES_SL: Partial<Record<MessageKey, string>> = {
   "export.hiddenMany": "Skritih delov, ki so izpuščeni: {count}. Prikaži jih, če naj bodo zraven.",
   "export.colors.title": "Barve in filamenti",
   "export.colors.hint": "{count} barv: rezalnik iz njih naredi filamente od 1 do {count}, v tem vrstnem redu.",
+  "export.colors.hintNumbered": "{count} barv, vsaka na filamentu s številko pred njo.",
   "export.colors.filament": "Filament za {color}",
   "export.colors.filamentHint": "Filament, na katerem je ta barva v tvojem tiskalniku. Bambu Studio barva s to številko, ko datoteko uvoziš v že odprt projekt.",
   "export.colors.unused": "neuporabljen",

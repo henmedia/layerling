@@ -5820,6 +5820,7 @@ export const MESSAGES_RU: Partial<Record<MessageKey, string>> = {
   "export.hiddenMany": "Скрытых деталей не войдёт: {count}. Покажите их, если они должны попасть в файл.",
   "export.colors.title": "Цвета и филаменты",
   "export.colors.hint": "{count} цветов: слайсер сделает из них филаменты с 1 по {count} в этом порядке.",
+  "export.colors.hintNumbered": "{count} цветов, каждый на филаменте с номером перед ним.",
   "export.colors.filament": "Филамент для {color}",
   "export.colors.filamentHint": "Филамент, на котором этот цвет стоит в твоём принтере. Bambu Studio красит этим номером, когда ты импортируешь файл в уже открытый проект.",
   "export.colors.unused": "не используется",

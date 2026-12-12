@@ -5797,6 +5797,7 @@ export const MESSAGES_KO: Partial<Record<MessageKey, string>> = {
   "export.hiddenMany": "숨겨진 부품 {count}개가 제외됩니다. 함께 내보내려면 다시 표시하세요.",
   "export.colors.title": "색상 및 필라멘트",
   "export.colors.hint": "색상 {count}개: 슬라이서에서 이 순서대로 필라멘트 1~{count}번으로 지정됩니다.",
+  "export.colors.hintNumbered": "{count}가지 색, 각각 앞에 적힌 번호의 필라멘트에 들어갑니다.",
   "export.colors.filament": "{color}의 필라멘트",
   "export.colors.filamentHint": "프린터에서 이 색이 들어 있는 필라멘트입니다. 이미 열려 있는 프로젝트로 파일을 가져오면 Bambu Studio가 이 번호로 칠합니다.",
   "export.colors.unused": "사용 안 함",

@@ -5524,6 +5524,7 @@ export const MESSAGES_AR: Partial<Record<MessageKey, string>> = {
   "export.hiddenMany": "تُركت أجزاء مخفية ({count}). أظهرها إذا كان يجب أن تُصدَّر معه.",
   "export.colors.title": "الألوان والخيوط",
   "export.colors.hint": "{count} ألوان: يجعلها برنامج التقطيع الخيوط من 1 إلى {count} بهذا الترتيب.",
+  "export.colors.hintNumbered": "{count} ألوان، كل لون على الخيط الذي يحمل الرقم المكتوب أمامه.",
   "export.colors.filament": "الخيط للون {color}",
   "export.colors.filamentHint": "الخيط الذي يحمل هذا اللون في طابعتك. يطلي Bambu Studio بهذا الرقم عندما تستورد الملف إلى مشروع مفتوح بالفعل.",
   "export.colors.unused": "غير مستخدم",

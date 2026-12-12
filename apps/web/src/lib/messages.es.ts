@@ -5905,6 +5905,7 @@ export const MESSAGES_ES: Partial<Record<MessageKey, string>> = {
   "export.hiddenMany": "Quedan fuera {count} piezas ocultas. Muéstralas si quieres incluirlas.",
   "export.colors.title": "Colores y filamentos",
   "export.colors.hint": "{count} colores: el laminador los convierte en los filamentos 1 a {count}, en este orden.",
+  "export.colors.hintNumbered": "{count} colores, cada uno en el filamento con el número que lleva delante.",
   "export.colors.filament": "Filamento para {color}",
   "export.colors.filamentHint": "El filamento en el que está este color en tu impresora. Bambu Studio pinta con este número cuando importas el archivo en un proyecto ya abierto.",
   "export.colors.unused": "sin usar",

@@ -5765,6 +5765,7 @@ export const MESSAGES_TR: Partial<Record<MessageKey, string>> = {
   "export.hiddenMany": "{count} gizli parça dışarıda bırakılıyor. Dahil olmaları gerekiyorsa göster.",
   "export.colors.title": "Renkler ve filamentler",
   "export.colors.hint": "{count} renk: dilimleyici bunları bu sırayla 1'den {count}'e kadar filament yapar.",
+  "export.colors.hintNumbered": "{count} renk, her biri önündeki numaralı filamentte.",
   "export.colors.filament": "{color} için filament",
   "export.colors.filamentHint": "Bu rengin yazıcında bulunduğu filament. Dosyayı zaten açık bir projeye içe aktardığında Bambu Studio bu numarayla boyar.",
   "export.colors.unused": "kullanılmıyor",

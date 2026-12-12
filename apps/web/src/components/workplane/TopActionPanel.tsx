@@ -7,7 +7,7 @@ import { DrawingDimensionsWindow, type DrawingDimensionSource } from "@/componen
 import { ArchiveRestore, CloudUpload, Download, Send, EyeOff, FilePlus2, FolderOpen, ImagePlus, Info, Server, X, RotateCcw } from "lucide-react";
 import { OPEN_FILE_BACKUPS_EVENT } from "@/lib/fileBackups";
 import { similarColorPairs } from "@/lib/exportColors";
-import { filamentNumberOf, filamentSlots, MAX_FILAMENT_NUMBER, type FilamentNumbers } from "@/lib/filamentNumbers";
+import { exportFilamentRows, MAX_FILAMENT_NUMBER, type FilamentNumbers } from "@/lib/filamentNumbers";
 import { DRAWING_INFO_MAX_LENGTH, drawingPrintPaper, readDesignDrawingInfo, readDrawingPrintPaper, readDrawnBy, writeDesignDrawingInfo, writeDrawingPrintPaper, writeDrawnBy, type DesignDrawingInfo, type DrawingInfo, type DrawingPrintPaper } from "@/lib/drawingInfo";
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { t, type MessageKey } from "@/lib/i18n";
@@ -53,6 +53,7 @@ export function TopActionPanel({
   onlyHoles,
   hiddenCount = 0,
   exportColors = [],
+  exportDesignColors = [],
   exportFilaments,
   onSetExportFilament,
   onMergeExportColors,
@@ -109,6 +110,8 @@ export function TopActionPanel({
   hiddenCount?: number;
   /** The colours of a 3MF in the order the slicer turns them into filaments 1, 2, 3 ... (exportColorOrder). */
   exportColors?: readonly string[];
+  /** Every colour of the design, whose numbers the window keeps when the export is one plate or the selection. */
+  exportDesignColors?: readonly string[];
   /** The design's filament numbers of its colours in a 3MF (#2636, filamentNumbers.ts). */
   exportFilaments?: FilamentNumbers;
   /**
@@ -172,8 +175,8 @@ export function TopActionPanel({
   const [keepSvgPage, setKeepSvgPage] = useState(false);
   const [combineFrom, setCombineFrom] = useState("");
   // The 3MF's filaments in their numbers (#2636): a colour each, null where no colour takes the number.
-  const filamentSlotList = useMemo(() => filamentSlots(exportColors, exportFilaments), [exportColors, exportFilaments]);
-  const filamentNumbers = useMemo(() => filamentNumberOf(exportColors, exportFilaments), [exportColors, exportFilaments]);
+  const filamentSlotList = useMemo(() => exportFilamentRows(exportColors, exportDesignColors, exportFilaments), [exportColors, exportDesignColors, exportFilaments]);
+  const filamentNumbers = useMemo(() => new Map(filamentSlotList.flatMap((color, index) => (color ? [[color, index + 1] as const] : []))), [filamentSlotList]);
   // At least the 16 filaments of four AMS units, and never fewer than the file has.
   const filamentChoices = useMemo(() => Array.from({ length: Math.min(MAX_FILAMENT_NUMBER, Math.max(16, filamentSlotList.length)) }, (_, index) => index + 1), [filamentSlotList.length]);
   const [combineTo, setCombineTo] = useState("");
@@ -747,7 +750,8 @@ export function TopActionPanel({
               <div className="export-section-heading">
                 <div>
                   <strong>{t("export.colors.title")}</strong>
-                  <span>{t("export.colors.hint", { count: filamentSlotList.length })}</span>
+                  {/* With a number no colour takes, the colours are no longer filaments 1 to n (Antigravity, #2636). */}
+                  <span>{filamentSlotList.length > exportColors.length ? t("export.colors.hintNumbered", { count: exportColors.length }) : t("export.colors.hint", { count: exportColors.length })}</span>
                 </div>
               </div>
               {/* Each colour as the filament it goes in as; a number no colour takes is an unused filament (#2636). */}
@@ -776,7 +780,7 @@ export function TopActionPanel({
                   </li>
                 )))}
               </ol>
-              {onSetExportFilament && exportColors.some((color) => exportFilaments?.[color.toUpperCase()] !== undefined) ? (
+              {onSetExportFilament && exportFilaments && Object.keys(exportFilaments).length ? (
                 <button type="button" className="export-select-all-button export-color-renumber" onClick={() => onSetExportFilament(null, 0)}>{t("export.colors.renumber")}</button>
               ) : null}
               {/* Two colours nearly alike become two filaments all the same: five colours on a printer with four heads. */}

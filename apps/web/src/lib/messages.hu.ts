@@ -5771,6 +5771,7 @@ export const MESSAGES_HU: Partial<Record<MessageKey, string>> = {
   "export.hiddenMany": "{count} elrejtett rész kimarad. Jelenítsd meg őket, ha velük kell menniük.",
   "export.colors.title": "Színek és filamentek",
   "export.colors.hint": "{count} szín: a szeletelő ebből az 1–{count}. filamentet csinálja, ebben a sorrendben.",
+  "export.colors.hintNumbered": "{count} szín, mindegyik az előtte álló számú filamenten.",
   "export.colors.filament": "Filament ehhez: {color}",
   "export.colors.filamentHint": "Az a filament, amelyen ez a szín a nyomtatódban van. A Bambu Studio ezzel a számmal fest, ha a fájlt egy már megnyitott projektbe importálod.",
   "export.colors.unused": "nem használt",

@@ -5797,6 +5797,7 @@ export const MESSAGES_RO: Partial<Record<MessageKey, string>> = {
   "export.hiddenMany": "{count} piese ascunse sunt omise. Arată-le dacă trebuie să fie incluse.",
   "export.colors.title": "Culori și filamente",
   "export.colors.hint": "{count} culori: slicerul le transformă în filamentele 1 până la {count}, în această ordine.",
+  "export.colors.hintNumbered": "{count} culori, fiecare pe filamentul cu numărul din fața ei.",
   "export.colors.filament": "Filament pentru {color}",
   "export.colors.filamentHint": "Filamentul pe care se află această culoare în imprimanta ta. Bambu Studio pictează cu acest număr când imporți fișierul într-un proiect deja deschis.",
   "export.colors.unused": "nefolosit",

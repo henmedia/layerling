@@ -5765,6 +5765,7 @@ export const MESSAGES_MS: Partial<Record<MessageKey, string>> = {
   "export.hiddenMany": "{count} bahagian tersembunyi tidak disertakan. Paparkannya jika mahu disertakan.",
   "export.colors.title": "Warna dan filamen",
   "export.colors.hint": "{count} warna: slicer menjadikannya filamen 1 hingga {count}, mengikut susunan ini.",
+  "export.colors.hintNumbered": "{count} warna, setiap satu pada filamen dengan nombor di hadapannya.",
   "export.colors.filament": "Filamen untuk {color}",
   "export.colors.filamentHint": "Filamen tempat warna ini berada dalam pencetak anda. Bambu Studio mewarna dengan nombor ini apabila anda mengimport fail ke dalam projek yang sudah dibuka.",
   "export.colors.unused": "tidak digunakan",

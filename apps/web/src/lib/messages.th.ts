@@ -5765,6 +5765,7 @@ export const MESSAGES_TH: Partial<Record<MessageKey, string>> = {
   "export.hiddenMany": "ชิ้นส่วนที่ซ่อนอยู่ {count} ชิ้นไม่ถูกรวม แสดงมันหากต้องการให้ไปด้วย",
   "export.colors.title": "สีและเส้นพลาสติก",
   "export.colors.hint": "{count} สี: สไลเซอร์จะทำเป็นเส้นพลาสติก 1 ถึง {count} ตามลำดับนี้",
+  "export.colors.hintNumbered": "{count} สี แต่ละสีอยู่บนฟิลาเมนต์ตามหมายเลขที่อยู่ข้างหน้า",
   "export.colors.filament": "ฟิลาเมนต์สำหรับ {color}",
   "export.colors.filamentHint": "ฟิลาเมนต์ที่สีนี้อยู่ในเครื่องพิมพ์ของคุณ Bambu Studio จะระบายด้วยหมายเลขนี้เมื่อคุณนำเข้าไฟล์ในโปรเจกต์ที่เปิดอยู่แล้ว",
   "export.colors.unused": "ไม่ได้ใช้",

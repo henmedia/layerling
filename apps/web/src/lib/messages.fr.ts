@@ -5811,6 +5811,7 @@ export const MESSAGES_FR: Partial<Record<MessageKey, string>> = {
   "export.hiddenMany": "{count} pièces masquées sont ignorées. Affichez-les si elles doivent être exportées.",
   "export.colors.title": "Couleurs et filaments",
   "export.colors.hint": "{count} couleurs : le trancheur en fait les filaments 1 à {count}, dans cet ordre.",
+  "export.colors.hintNumbered": "{count} couleurs, chacune sur le filament dont le numéro est devant elle.",
   "export.colors.filament": "Filament pour {color}",
   "export.colors.filamentHint": "Le filament sur lequel se trouve cette couleur dans ton imprimante. Bambu Studio peint avec ce numéro quand tu importes le fichier dans un projet déjà ouvert.",
   "export.colors.unused": "inutilisé",

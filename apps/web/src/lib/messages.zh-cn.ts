@@ -5741,6 +5741,7 @@ export const MESSAGES_ZH_CN: Partial<Record<MessageKey, string>> = {
   "export.hiddenMany": "已略过 {count} 个隐藏部件。若要一并导出，请将其显示。",
   "export.colors.title": "颜色与耗材",
   "export.colors.hint": "{count} 种颜色：切片软件会按此顺序把它们设为耗材 1 到 {count}。",
+  "export.colors.hintNumbered": "{count} 种颜色，各自在前面编号所示的耗材上。",
   "export.colors.filament": "{color} 的耗材",
   "export.colors.filamentHint": "这种颜色在打印机中所在的耗材。把文件导入已打开的项目时，Bambu Studio 会用这个编号上色。",
   "export.colors.unused": "未使用",

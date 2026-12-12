@@ -5897,6 +5897,7 @@ export const MESSAGES_SV: Partial<Record<MessageKey, string>> = {
   "export.hiddenMany": "{count} dolda delar utelämnas. Visa dem om de ska följa med.",
   "export.colors.title": "Färger och filament",
   "export.colors.hint": "{count} färger: slicern gör dem till filament 1 till {count}, i den här ordningen.",
+  "export.colors.hintNumbered": "{count} färger, var och en på filamentet med numret framför den.",
   "export.colors.filament": "Filament för {color}",
   "export.colors.filamentHint": "Filamentet som den här färgen ligger på i din skrivare. Bambu Studio målar med det här numret när du importerar filen i ett projekt som redan är öppet.",
   "export.colors.unused": "oanvänt",

@@ -7,7 +7,7 @@
 import type { WorkplaneShape } from "@/types/layerling";
 import { gridfinityBuiltLabelColor } from "@/lib/gridfinityLetterColor";
 import { groupShowsPartColors } from "@/lib/groupColors";
-import { filamentNumberOf, filamentSlots, type FilamentNumbers } from "@/lib/filamentNumbers";
+import { filamentSlots, type FilamentNumbers } from "@/lib/filamentNumbers";
 
 /** "#RRGGBB" in capitals, as the 3MF file writes it; null for anything else. */
 export function exportColorKey(color: string | undefined | null) {
@@ -113,12 +113,16 @@ export function exportColorScope(targets: readonly WorkplaneShape[]) {
 /** What the AI bridge's 3MF export says about the colours: the filaments in order and the pairs nearly alike. */
 /**
  * The colours as the slicer's filaments 1, 2, 3 ..., null for a number no colour takes; with filament numbers
- * (#2636) also filaments, each colour with its number, which export_mesh takes back as they are.
+ * (#2636) also filaments, each colour with its number, which export_mesh takes back as they are. written: the
+ * filaments as the file wrote them (MeshExportFile.filamentColors), which leaves out a colour no face of the file
+ * shows (Antigravity, #2636); without it, the colours of the design in their order.
  */
-export function exportColorsAnswer(colors: readonly string[], numbers?: FilamentNumbers) {
-  const similar = similarColorPairs(colors);
-  if (!numbers) return { colors: [...colors], ...(similar.length ? { similarColors: similar } : {}) };
-  return { colors: filamentSlots(colors, numbers), filaments: Object.fromEntries(filamentNumberOf(colors, numbers)), ...(similar.length ? { similarColors: similar } : {}) };
+export function exportColorsAnswer(colors: readonly string[], numbers?: FilamentNumbers, written?: readonly (string | null)[]) {
+  const slots = written ? [...written] : numbers ? filamentSlots(colors, numbers) : [...colors];
+  const real = slots.filter((color): color is string => color !== null);
+  const similar = similarColorPairs(real);
+  const filaments = numbers ? Object.fromEntries(slots.flatMap((color, index) => (color ? [[color, index + 1]] : []))) : undefined;
+  return { colors: slots, ...(filaments ? { filaments } : {}), ...(similar.length ? { similarColors: similar } : {}) };
 }
 
 /** Of two similar colours, the one both become: the one more bodies, parts and strokes carry, else the first. */

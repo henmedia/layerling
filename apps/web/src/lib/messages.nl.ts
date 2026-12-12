@@ -5826,6 +5826,7 @@ export const MESSAGES_NL: Record<MessageKey, string> = {
   "export.hiddenMany": "{count} verborgen onderdelen worden weggelaten. Toon ze als ze mee moeten.",
   "export.colors.title": "Kleuren en filamenten",
   "export.colors.hint": "{count} kleuren: de slicer maakt er filament 1 tot {count} van, in deze volgorde.",
+  "export.colors.hintNumbered": "{count} kleuren, elk op het filament met het nummer ervoor.",
   "export.colors.filament": "Filament voor {color}",
   "export.colors.filamentHint": "Het filament waarop deze kleur in je printer zit. Bambu Studio schildert met dit nummer als je het bestand importeert in een project dat al open is.",
   "export.colors.unused": "ongebruikt",

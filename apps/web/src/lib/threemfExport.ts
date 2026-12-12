@@ -141,6 +141,8 @@ export type ThreeMfMetadata = {
    * left free, and a number below the highest one that no colour takes is written as an unused filament.
    */
   filaments?: FilamentNumbers;
+  /** Told the file's filaments in their order, null for an unused one: what layerling_export_mesh answers. */
+  onFilaments?: (filaments: (string | null)[]) => void;
   /** PNG bytes of the design's picture. */
   thumbnail?: Uint8Array;
 };
@@ -168,6 +170,7 @@ function threeMfPackageFiles(meshes: readonly ThreeMfExportBody[], metadata: Thr
   const slots: readonly (string | null)[] = metadata.filaments ? filamentSlots(inOrder, metadata.filaments) : inOrder;
   const unused = slots.includes(null) ? unusedFilamentColor(inOrder) : "";
   const colors = slots.map((color) => color ?? unused);
+  metadata.onFilaments?.([...slots]);
   const unusedName = (index: number) => (slots[index] === null ? `Unused ${index + 1}` : `Color ${index + 1}`);
   const items: string[] = [];
   // After the material group (1) and the objects (2...): the colour groups, one per colour, in the colours' order.

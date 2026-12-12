@@ -5741,6 +5741,7 @@ export const MESSAGES_ZH_TW: Partial<Record<MessageKey, string>> = {
   "export.hiddenMany": "已略過 {count} 個隱藏零件。若要一併匯出，請將其顯示。",
   "export.colors.title": "顏色與線材",
   "export.colors.hint": "{count} 種顏色：切片軟體會依此順序把它們設為線材 1 到 {count}。",
+  "export.colors.hintNumbered": "{count} 種顏色，各自在前面編號所示的線材上。",
   "export.colors.filament": "{color} 的線材",
   "export.colors.filamentHint": "這個顏色在印表機中所在的線材。把檔案匯入已開啟的專案時，Bambu Studio 會用這個編號上色。",
   "export.colors.unused": "未使用",

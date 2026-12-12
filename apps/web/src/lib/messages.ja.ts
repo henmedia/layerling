@@ -5805,6 +5805,7 @@ export const MESSAGES_JA: Partial<Record<MessageKey, string>> = {
   "export.hiddenMany": "非表示のパーツ{count}個は含まれません。含めるには表示してください。",
   "export.colors.title": "色とフィラメント",
   "export.colors.hint": "{count} 色：スライサーはこの順にフィラメント 1 から {count} にします。",
+  "export.colors.hintNumbered": "{count} 色。それぞれ前に書かれた番号のフィラメントに入ります。",
   "export.colors.filament": "{color} のフィラメント",
   "export.colors.filamentHint": "プリンターでこの色が入っているフィラメント。すでに開いているプロジェクトにファイルをインポートすると、Bambu Studio はこの番号で塗ります。",
   "export.colors.unused": "未使用",

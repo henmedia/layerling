@@ -292,7 +292,7 @@ import { finishingWasherFields, finishingWasherSizes, isFinishingWasherSize, isS
 import { NUT_POCKET_SIZE_ORDER, isNutPocketSize, nutPocketFields } from "@/lib/nutPocketSizes";
 import { THREE_MF_MEDIA_TYPE } from "@/lib/threemfMediaType";
 import { exportColorScope, exportColorsAnswer, mergedColorTarget, shapesWithColorReplaced } from "@/lib/exportColors";
-import { MAX_FILAMENT_NUMBER, normalizeFilamentNumbers, withFilamentNumber, withoutFilamentNumbers } from "@/lib/filamentNumbers";
+import { MAX_FILAMENT_NUMBER, normalizeFilamentNumbers, withFilamentNumberInWindow, withoutFilamentNumbers } from "@/lib/filamentNumbers";
 import { invalidSvgMeshReason } from "@/lib/svgImport";
 import type { SvgProjectionLayer } from "@/lib/svgExport";
 import { leaveGuardReleased } from "@/lib/leaveGuard";
@@ -6444,6 +6444,12 @@ export function LayerlingEditor({
   // pay for that after every change of the bodies or the selection (Antigravity round 31).
   const exportWindowOpen = topPanel === "export";
   const exportColors = useMemo(() => (exportWindowOpen ? exportColorOrder(exportTargetShapes) : []), [exportTargetShapes, exportWindowOpen]);
+  // The colours of the whole design: filament numbers set for one plate or a selection are the design's (#2636).
+  const exportDesignColors = useMemo(() => {
+    if (!exportWindowOpen) return [];
+    const whole = historyViewState?.shapes ?? shapes;
+    return exportTargetShapes === whole ? exportColors : exportColorOrder(whole);
+  }, [exportColors, exportTargetShapes, exportWindowOpen, historyViewState, shapes]);
   // Only what changed is committed and told: a colour only locked or hidden bodies carry stays, and says why.
   const commitExportColorChange = (next: WorkplaneShape[], from: string, to: string) => {
     if (!next.some((shape, index) => shape !== shapesRef.current[index])) {
@@ -23670,7 +23676,7 @@ export function LayerlingEditor({
         if (params.filaments !== undefined && (typeof params.filaments !== "object" || params.filaments === null || Array.isArray(params.filaments) || Object.keys(params.filaments).length !== Object.keys(filaments ?? {}).length)) {
           throw new Error(`filaments must map "#RRGGBB" colours to whole numbers from 1 to ${MAX_FILAMENT_NUMBER}, each number once`);
         }
-        const { bytes, bodies, triangles, merged, failed, splinters } = await meshExportFileOffThread(visible, format, projectName, await exportThumbnail(format, scoped), { keepOverlaps: params.keepOverlaps === true, filaments });
+        const { bytes, bodies, triangles, merged, failed, splinters, filamentColors } = await meshExportFileOffThread(visible, format, projectName, await exportThumbnail(format, scoped), { keepOverlaps: params.keepOverlaps === true, filaments });
         let binary = "";
         for (let index = 0; index < bytes.length; index += 8192) binary += String.fromCharCode(...bytes.subarray(index, index + 8192));
         return {
@@ -23683,7 +23689,7 @@ export function LayerlingEditor({
           failedMerges: failed,
           loosePiecesLeftOut: splinters,
           // The colours as the slicer's filaments 1, 2, 3 ..., and the pairs that look nearly alike (two filaments all the same).
-          ...(format === "3mf" ? exportColorsAnswer(exportColorOrder(visible), filaments) : {}),
+          ...(format === "3mf" ? exportColorsAnswer(exportColorOrder(visible), filaments, filamentColors) : {}),
           base64: btoa(binary),
         };
       }
@@ -28161,10 +28167,11 @@ export function LayerlingEditor({
           onlyHoles={exportHolesOnly}
           hiddenCount={exportHiddenCount}
           exportColors={exportColors}
+          exportDesignColors={exportDesignColors}
           exportFilaments={workspaceSettings.filaments}
           onSetExportFilament={historyViewState ? undefined : (color, number) => {
             // The filament a colour goes into the 3MF as (#2636): kept with the design, as its plates are.
-            updateProjectWorkspaceSettings({ workspace: { ...workspaceSettingsRef.current, filaments: color === null ? withoutFilamentNumbers(exportColors, workspaceSettingsRef.current.filaments) : withFilamentNumber(exportColors, workspaceSettingsRef.current.filaments, color, number) }, snap: snapGridRef.current });
+            updateProjectWorkspaceSettings({ workspace: { ...workspaceSettingsRef.current, filaments: color === null ? withoutFilamentNumbers([...exportDesignColors, ...exportColors], workspaceSettingsRef.current.filaments) : withFilamentNumberInWindow(exportColors, exportDesignColors, workspaceSettingsRef.current.filaments, color, number) }, snap: snapGridRef.current });
           }}
           onMergeExportColors={historyViewState ? undefined : (a, b) => {
             // Two colours nearly alike become the one more bodies and strokes carry: one filament instead of two.

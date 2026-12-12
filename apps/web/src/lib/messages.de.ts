@@ -5825,6 +5825,7 @@ export const MESSAGES_DE: Record<MessageKey, string> = {
   "export.hiddenMany": "{count} ausgeblendete Teile kommen nicht mit. Blende sie ein, wenn sie dabei sein sollen.",
   "export.colors.title": "Farben und Filamente",
   "export.colors.hint": "{count} Farben: Der Slicer macht daraus die Filamente 1 bis {count}, in dieser Reihenfolge.",
+  "export.colors.hintNumbered": "{count} Farben, jede auf dem Filament mit der Nummer davor.",
   "export.colors.filament": "Filament für {color}",
   "export.colors.filamentHint": "Das Filament, auf dem diese Farbe in deinem Drucker liegt. Bambu Studio malt mit dieser Nummer, wenn du die Datei in ein schon offenes Projekt importierst.",
   "export.colors.unused": "ungenutzt",

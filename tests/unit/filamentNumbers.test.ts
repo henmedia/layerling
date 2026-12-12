@@ -2,7 +2,7 @@ import { strFromU8, unzipSync } from "fflate";
 import { describe, expect, it } from "vitest";
 import { exportMeshesTo3mf, type ThreeMfExportMesh } from "@/lib/threemfExport";
 import { exportColorsAnswer } from "@/lib/exportColors";
-import { filamentNumberOf, filamentSlots, normalizeFilamentNumbers, unusedFilamentColor, withFilamentNumber, withoutFilamentNumbers } from "@/lib/filamentNumbers";
+import { exportFilamentRows, filamentNumberOf, filamentSlots, normalizeFilamentNumbers, unusedFilamentColor, withFilamentNumber, withFilamentNumberInWindow, withoutFilamentNumbers } from "@/lib/filamentNumbers";
 import { normalizeWorkspaceSettings } from "@/lib/workplaneSettings";
 
 // #2636: a painted pink that is filament 2 in a file of two colours came in on filament 2 of a Bambu Studio project
@@ -78,6 +78,34 @@ describe("filament numbers of a 3MF (#2636)", () => {
     // A colour of another plate keeps its number where the list does not take it.
     expect(withFilamentNumber([BLACK, PINK], { "#33983D": 4, [PINK]: 5 }, BLACK, 2)).toEqual({ [BLACK]: 2, [PINK]: 5, "#33983D": 4 });
     expect(withFilamentNumber([BLACK, PINK], { "#33983D": 2 }, PINK, 2)).toEqual({ [PINK]: 2, [BLACK]: 1 });
+  });
+
+  it("set for one plate are the design's: another plate's numbers stay (Antigravity)", () => {
+    const GREEN = "#33983D";
+    const design = [WHITE, BLACK, PINK, GREEN];
+    // Plate 1 set white 1, black 2; plate 2 alone, pink to 3: black keeps 2, green goes where it is free.
+    const next = withFilamentNumberInWindow([PINK, GREEN], design, { [WHITE]: 1, [BLACK]: 2 }, PINK, 3);
+    expect(next).toEqual({ [PINK]: 3, [WHITE]: 1, [BLACK]: 2, [GREEN]: 4 });
+    // Plate 2's window shows its colours on the design's numbers, the others as unused.
+    expect(exportFilamentRows([PINK, GREEN], design, next)).toEqual([null, null, PINK, GREEN]);
+    // The first number set keeps the plate's colours where the window showed them.
+    expect(withFilamentNumberInWindow([PINK, GREEN], design, undefined, GREEN, 5)).toEqual({ [GREEN]: 5, [PINK]: 1, [WHITE]: 3, [BLACK]: 4 });
+    // Without numbers the window numbers the export's colours as its file does.
+    expect(exportFilamentRows([PINK, GREEN], design, undefined)).toEqual([PINK, GREEN]);
+  });
+
+  it("read numbers of a direct caller as a design keeps them (Antigravity)", () => {
+    expect(filamentSlots([BLACK, PINK], { "#ec008c": 3 })).toEqual([BLACK, null, PINK]);
+    expect(filamentSlots([BLACK, PINK], { [PINK]: 2.5 })).toEqual([BLACK, PINK]);
+    expect(filamentSlots([BLACK, PINK], { [PINK]: -1 })).toEqual([BLACK, PINK]);
+  });
+
+  it("answer with the filaments the file wrote, not a colour no face shows (Antigravity)", () => {
+    const written: (string | null)[] = [];
+    const painted = cube(BLACK, Array.from({ length: 12 }, () => PINK));
+    exportMeshesTo3mf([painted, cube(WHITE)], { colorOrder: [BLACK, WHITE, PINK], filaments: { [PINK]: 3 }, onFilaments: (slots) => written.push(...slots) });
+    expect(written).toEqual([WHITE, null, PINK]);
+    expect(exportColorsAnswer([BLACK, WHITE, PINK], { [PINK]: 3 }, written)).toEqual({ colors: [WHITE, null, PINK], filaments: { [WHITE]: 1, [PINK]: 3 } });
   });
 
   it("give an unused filament a colour none of the file's colours is", () => {
