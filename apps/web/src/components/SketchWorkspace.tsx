@@ -1,6 +1,7 @@
 "use client";
 
 import { referenceImageOpacity } from "@/lib/referenceImage";
+import { useViewBarHidden } from "@/lib/viewBarHidden";
 import { pressedDigit, pressedKey } from "@/lib/keyPressed";
 import { previewLabelSpot } from "@/lib/sketchPreviewLabel";
 import { canPlaceKeyboardCursor, drawingOriginForKeyboard, stepDrawingCursor } from "@/lib/sketchKeyboardDraw";
@@ -935,6 +936,10 @@ export function SketchWorkspace({
   useLanguage();
   const cameraBarMove = useMovablePanel<HTMLDivElement>("layerling.sketch.cameraBarPosition", CAMERA_BAR_PANEL);
   const [cameraBarCollapsed, setCameraBarCollapsed] = useState(false);
+  // The buttons taken out of the view bar in the settings (Discussion #2645) stay out of the sketch's view bar as well,
+  // those it shares with the 3D one (Antigravity round 39, point 29); its own two, measurements and part edges, stay.
+  const viewBarHidden = useViewBarHidden();
+  const barShows = (id: string) => !viewBarHidden.has(id);
   const workspace = useMemo(() => normalizeWorkspaceSettings(initialWorkspace, DEFAULT_WORKPLANE_WORKSPACE), [initialWorkspace]);
   // The same "Open the view bar on hover" as in the 3D view (Discussion #1552).
   const cameraBarPeek = useCameraBarPeek({
@@ -3111,9 +3116,9 @@ export function SketchWorkspace({
       >
         <CameraBarHandle move={cameraBarMove} collapsed={cameraBarCollapsed || cameraBarPeek.peeking} showName={cameraBarCollapsed} name={t("camera.controls")} showLabel={t("camera.show")} hideLabel={t("camera.hide")} onToggle={() => cameraBarPeek.toggle(() => setCameraBarCollapsed((folded) => !folded))} />
         {cameraBarCollapsed ? null : (<>
-        <div className="camera-group">
-          <button aria-label={t("sketch.resetView")} aria-keyshortcuts="Home" title={t("camera.shortcut", { label: t("sketch.resetView"), keys: comboLabel("Home") })} onClick={resetView}><Home size={24} strokeWidth={2.25} /></button>
-          <button
+        {barShows("home") || barShows("focus") || barShows("scrollbars") ? <div className="camera-group">
+          {barShows("home") ? <button aria-label={t("sketch.resetView")} aria-keyshortcuts="Home" title={t("camera.shortcut", { label: t("sketch.resetView"), keys: comboLabel("Home") })} onClick={resetView}><Home size={24} strokeWidth={2.25} /></button> : null}
+          {barShows("focus") ? <button
             aria-label={t("camera.focusSelection")}
             aria-keyshortcuts="F Shift+F"
             title={t("camera.shortcut", { label: t("camera.focusSelection"), keys: "F" })}
@@ -3123,8 +3128,8 @@ export function SketchWorkspace({
             }}
           >
             <Crosshair size={24} strokeWidth={2.25} />
-          </button>
-          <button
+          </button> : null}
+          {barShows("scrollbars") ? <button
             className={scrollbarsOn ? "active" : ""}
             aria-label={scrollbarsOn ? t("camera.hideScrollbars") : t("camera.showScrollbars")}
             title={scrollbarsOn ? t("camera.hideScrollbars") : t("camera.showScrollbars")}
@@ -3132,14 +3137,14 @@ export function SketchWorkspace({
             onClick={toggleScrollbars}
           >
             <ViewScrollbarsIcon size={24} strokeWidth={2.15} aria-hidden="true" />
-          </button>
-        </div>
+          </button> : null}
+        </div> : null}
+        {barShows("zoomIn") || barShows("zoomOut") ? <div className="camera-group">
+          {barShows("zoomIn") ? <button aria-label={t("sketch.zoomIn")} aria-keyshortcuts="+" title={t("camera.shortcut", { label: t("sketch.zoomIn"), keys: "+" })} onClick={() => zoomByButton(ZOOM_STEP_IN)}><Plus size={28} strokeWidth={2.15} /></button> : null}
+          {barShows("zoomOut") ? <button aria-label={t("sketch.zoomOut")} aria-keyshortcuts="-" title={t("camera.shortcut", { label: t("sketch.zoomOut"), keys: "−" })} onClick={() => zoomByButton(ZOOM_STEP_OUT)}><Minus size={28} strokeWidth={2.15} /></button> : null}
+        </div> : null}
         <div className="camera-group">
-          <button aria-label={t("sketch.zoomIn")} aria-keyshortcuts="+" title={t("camera.shortcut", { label: t("sketch.zoomIn"), keys: "+" })} onClick={() => zoomByButton(ZOOM_STEP_IN)}><Plus size={28} strokeWidth={2.15} /></button>
-          <button aria-label={t("sketch.zoomOut")} aria-keyshortcuts="-" title={t("camera.shortcut", { label: t("sketch.zoomOut"), keys: "−" })} onClick={() => zoomByButton(ZOOM_STEP_OUT)}><Minus size={28} strokeWidth={2.15} /></button>
-        </div>
-        <div className="camera-group">
-          <button
+          {barShows("tape") ? <button
             className={tool === "measure" ? "active" : ""}
             aria-label={t("camera.tapeTools")}
             title={t("camera.tapeTools")}
@@ -3147,7 +3152,7 @@ export function SketchWorkspace({
             onClick={onMeasureTool}
           >
             <RulerDimensionLine size={26} strokeWidth={2.2} aria-hidden="true" />
-          </button>
+          </button> : null}
           <button
             className={showMeasurements ? "active" : ""}
             aria-label={t("sketch.showMeasurements")}
@@ -3169,7 +3174,7 @@ export function SketchWorkspace({
               <Layers size={26} strokeWidth={2.2} aria-hidden="true" style={partsHidden ? { opacity: 0.35 } : undefined} />
             </button>
           ) : null}
-          <DetailLevelControl
+          {barShows("detail") ? <DetailLevelControl
             view="sketch"
             sources={{
               notes: { on: Boolean(notesVisible), turnOn: () => onToggleNotes?.() },
@@ -3177,14 +3182,14 @@ export function SketchWorkspace({
               measurements: { on: measurementsOn, turnOn: toggleMeasurements },
               grid: { on: workspace.showGrid, turnOn: () => onShowGrid?.() },
             }}
-          />
+          /> : null}
         </div>
-        {onNoteTool && onToggleNotes ? (
+        {onNoteTool && onToggleNotes && (barShows("note") || barShows("noteVisible")) ? (
           <div className="camera-group note-control-group" role="group" aria-label={t("visibility.notes")}>
-            <button className={noteMode ? "active" : ""} aria-label={t("editor.tool.note")} aria-pressed={noteMode} title={t("editor.tool.note")} onClick={onNoteTool}>
+            {barShows("note") ? <button className={noteMode ? "active" : ""} aria-label={t("editor.tool.note")} aria-pressed={noteMode} title={t("editor.tool.note")} onClick={onNoteTool}>
               <ToolbarNoteIcon />
-            </button>
-            <button
+            </button> : null}
+            {barShows("noteVisible") ? <button
               className={`note-visibility-button ${notesShown ? "" : "active"}`}
               aria-label={t("visibility.notes")}
               aria-pressed={!notesShown}
@@ -3194,7 +3199,7 @@ export function SketchWorkspace({
             >
               {notesShown ? <Eye size={22} strokeWidth={2.1} aria-hidden="true" /> : <EyeOff size={22} strokeWidth={2.1} aria-hidden="true" />}
               {!notesShown && noteCount > 0 ? <span className="visibility-hidden-badge note-hidden-badge" aria-hidden="true">{noteCount}</span> : null}
-            </button>
+            </button> : null}
           </div>
         ) : null}
         </>)}

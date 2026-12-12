@@ -302,12 +302,6 @@ STL, OBJ i 3MF zawierają tylko trójkąty, a narzędzia krawędzi działają na
 
 Więcej: [Zamiana zaimportowanej siatki na dokładną bryłę](chapter:files-and-saving#zamiana-zaimportowanej-siatki-na-dokladna-bryle)
 
-### Dlaczego kopie szyku kołowego leżą tak daleko od siebie?
-
-Szyk kołowy obraca kopie wokół środka, a odległość elementu od tego środka to promień. Jeśli nie ustawisz punktu obrotu, środkiem jest środek płyty. Element stojący z dala od środka dostaje więc duży okrąg. Dla ciasnego pierścienia ustaw {{ui:array.centerX}} i {{ui:array.centerY}} w szyku na własne położenie elementu albo przed otwarciem szyku kliknij ścianę elementu narzędziem {{ui:editor.tool.rotationPivot}}.
-
-Więcej: [Szyki: rząd i okrąg](chapter:select-and-arrange#szyki-rzad-i-okrag)
-
 ### Jak sfazować lub zaokrąglić otwory w bryle z teksturą powierzchni lub gęstą siatką?
 
 {{ui:inspector.surfaceTexture}} zamienia kształt w gęstą siatkę trójkątów powyżej limitu 4000 trójkątów narzędzi {{ui:editor.tool.chamfer}} i {{ui:editor.tool.fillet}}, a uproszczenie przez {{ui:editor.tool.simplify}} do 4000 trójkątów zniszczyłoby drobne rowki lub wzory. Nałóż teksturę dopiero na końcu: rozgrupuj, kliknij {{ui:inspector.surfaceRemove}} ([[Alt+X]]), aby odzyskać gładką dokładną bryłę, zgrupuj ją z otworami, użyj {{ui:editor.tool.chamfer}} lub {{ui:editor.tool.fillet}} na krawędziach i dopiero na sam koniec ponownie zastosuj {{ui:inspector.surfaceTexture}} (zostaw {{ui:inspector.surfaceInside}} wyłączone lub przez {{ui:inspector.surfaceFacesPick}} wskaż tylko ścianki zewnętrzne). Na zaimportowanej siatce STL ustaw {{ui:shape.cylinder}} jako otwór równo z górą otworu o wysokości fazy, pod {{ui:inspector.taper}} włącz {{ui:inspector.keepProportions}}, ustaw {{ui:prop.topWidth}} większe od {{ui:prop.bottomWidth}} o podwójną fazę i zgrupuj, aby wyciąć fazę 45° bezpośrednio w siatce.
@@ -348,6 +342,12 @@ Jeśli dzielenie, skalowanie lub edycja grupy zostaje odrzucona z komunikatem po
 
 Więcej: [Grupowanie](chapter:solids-and-holes#grupowanie)
 
+### Jak zmienić jedną część wewnątrz grupy?
+
+Zaznacz grupę i naciśnij [[E]] albo kliknij ją dwukrotnie. Części leżą wtedy osobno i można je zmieniać; po zakończeniu grupa jest budowana od nowa. Zaokrąglenia i fazki nałożone na całą grupę przepadają przy jej ponownym budowaniu.
+
+Więcej: [Edycja grupy](chapter:solids-and-holes#edycja-grupy)
+
 ### Czy mogę połączyć kopie tak, żeby zmiana jednej zmieniała wszystkie?
 
 Nie, i to celowo. layerling działa jak Tinkercad: masz to, co widzisz, a zmiana jednej części nigdy nie zmienia po cichu innej. layerling nie jest programem CAD parametrycznym i nie chce się nim stać. Powiązania między częściami rodziłyby pytania niemal w każdym narzędziu (otwory w grupach, odbicie lustrzane, zaokrąglenie tylko jednej kopii, eksport), utrudniłyby korzystanie z layerlinga, zwłaszcza początkującym, a ich zbudowanie i utrzymanie wymagałoby ogromnej pracy. Aby zmienić wiele kopii naraz, zaznacz je wszystkie: rozmiar wpisany w ich ustawieniach dotyczy każdej z nich, a każda zostaje na swoim miejscu.
@@ -359,12 +359,6 @@ Więcej: [Zmiana kilku części naraz](chapter:select-and-arrange#zmiana-kilku-c
 Strefa ochronna działa tylko z poleceniami, które skalują lub odkształcają część wokół niej: {{ui:scalePercent.title}} (kliknij część prawym przyciskiem), rozciąganie oraz {{ui:inspector.deformKeepingZones}} dla zwężenia, skręcenia lub pochylenia. Jeśli przeciągasz uchwyt albo wpisujesz rozmiar, layerling jak zwykle skaluje całą część, a strefa nie ma wpływu. Sprawdź też, czy strefa zachodzi na część i czy w jej właściwościach zaznaczono {{ui:inspector.keepShapeZone}}.
 
 Więcej: [Skalowanie o procent](chapter:select-and-arrange#skalowanie-o-procent)
-
-### Jak zmienić jedną część wewnątrz grupy?
-
-Zaznacz grupę i naciśnij [[E]] albo kliknij ją dwukrotnie. Części leżą wtedy osobno i można je zmieniać; po zakończeniu grupa jest budowana od nowa. Zaokrąglenia i fazki nałożone na całą grupę przepadają przy jej ponownym budowaniu.
-
-Więcej: [Edycja grupy](chapter:solids-and-holes#edycja-grupy)
 
 ### Jak odzyskać jedną część z wcześniejszego stanu?
 
@@ -401,6 +395,12 @@ Więcej: [Równe odstępy](chapter:select-and-arrange#rowne-odstepy)
 {{ui:editor.tool.hollow}} nadaje ścianom i dnu tę samą grubość. Najpierw wydrąż bryłę, potem zaznacz ją i otwórz {{ui:faceTool.title}} w grupie {{ui:editor.section.mirrorPattern}}, kliknij wnętrze dna, wybierz {{ui:faceTool.direction.out}}, zostaw {{ui:faceTool.inset}} na 0 i ustaw {{ui:faceTool.depth}} na dodatkową grubość, na przykład 2 mm dla dna o grubości 4 mm pod ściankami o grubości 2 mm. Potem kliknij {{ui:faceTool.apply}}. Wymiary zewnętrzne pozostają bez zmian.
 
 Więcej: [Wypychanie ściany na zewnątrz lub do środka](chapter:select-and-arrange#wypychanie-sciany-na-zewnatrz-lub-do-srodka)
+
+### Dlaczego kopie szyku kołowego leżą tak daleko od siebie?
+
+Szyk kołowy obraca kopie wokół środka, a odległość elementu od tego środka to promień. Jeśli nie ustawisz punktu obrotu, środkiem jest środek płyty. Element stojący z dala od środka dostaje więc duży okrąg. Dla ciasnego pierścienia ustaw {{ui:array.centerX}} i {{ui:array.centerY}} w szyku na własne położenie elementu albo przed otwarciem szyku kliknij ścianę elementu narzędziem {{ui:editor.tool.rotationPivot}}.
+
+Więcej: [Szyki: rząd i okrąg](chapter:select-and-arrange#szyki-rzad-i-okrag)
 
 ### Jak wybrać, która połowa po podziale dostanie kołki?
 

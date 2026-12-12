@@ -302,12 +302,6 @@ STL, OBJ ja 3MF tuovat mukanaan vain kolmioita, ja särmätyökalut toimivat eni
 
 Lisätietoja: [Tuodun verkon muuttaminen tarkaksi](chapter:files-and-saving#making-an-imported-mesh-exact)
 
-### Miksi ympyräkuvion kopiot ovat niin kaukana toisistaan?
-
-Ympyräkuvio kääntää kopioita keskipisteen ympäri, ja kappaleen etäisyys keskipisteeseen on säde. Jos et aseta kiertopistettä, keskipiste on alustan keskellä. Keskeltä sivussa oleva kappale saa siksi suuren ympyrän. Tiiviin renkaan saat asettamalla kuvion kentät {{ui:array.centerX}} ja {{ui:array.centerY}} kappaleen omaan paikkaan tai napsauttamalla kappaleen pintaa työkalulla {{ui:editor.tool.rotationPivot}} ennen kuvion avaamista.
-
-Lisää: [Kuviot: rivi ja ympyrä](chapter:select-and-arrange#kuviot-rivi-ja-ympyrae)
-
 ### Miten viistän tai pyöristän aukkojen reunat kappaleessa, jossa on pintakuviointi tai tiheä verkko?
 
 {{ui:inspector.surfaceTexture}} muuttaa muodon tiheäksi kolmioverkoksi yli työkalujen {{ui:editor.tool.chamfer}} ja {{ui:editor.tool.fillet}} 4 000 kolmion rajan, ja {{ui:editor.tool.simplify}} 4 000 kolmioon pilaisi hienot urat tai kuviot. Lisää pintakuviointi sen sijaan vasta viimeisenä: pura ryhmä, palauta sileä tarkka muoto napsauttamalla {{ui:inspector.surfaceRemove}} ([[Alt+X]]), ryhmittele se reikien kanssa, viistä tai pyöristä reunat työkaluilla {{ui:editor.tool.chamfer}} tai {{ui:editor.tool.fillet}} ja lisää {{ui:inspector.surfaceTexture}} lopuksi (jätä {{ui:inspector.surfaceInside}} pois päältä tai valitse {{ui:inspector.surfaceFacesPick}} -toiminnolla vain ulkoseinät). Tuodussa STL-verkossa aseta {{ui:shape.cylinder}} reikänä aukon yläpinnan tasalle viisteen korkuisena, kytke {{ui:inspector.taper}} -kohdasta {{ui:inspector.keepProportions}} päälle, aseta {{ui:prop.topWidth}} kahta viistettä leveämmäksi kuin {{ui:prop.bottomWidth}} ja ryhmittele leikataksesi 45° viisteen suoraan verkkoon.
@@ -348,6 +342,12 @@ Jos ryhmän jakaminen, skaalaaminen tai muokkaaminen estetään ja ilmoitus main
 
 Lisätietoja: [Ryhmittely](chapter:solids-and-holes#grouping)
 
+### Miten muokkaan yhtä osaa ryhmän sisällä?
+
+Valitse ryhmä ja paina [[E]], tai kaksoisnapsauta sitä. Osat näkyvät silloin erillisinä ja niitä voi muuttaa; lopettaminen rakentaa ryhmän uudelleen. Koko ryhmään tehdyt pyöristykset ja viisteet katoavat, kun ryhmä rakennetaan uudelleen.
+
+Lisätietoja: [Ryhmän muokkaaminen](chapter:solids-and-holes#editing-a-group)
+
 ### Voinko linkittää kopiot niin, että yhden muuttaminen muuttaa kaikki?
 
 Et, ja se on tarkoituksellista. layerling toimii kuten Tinkercad: näet sen, mitä sinulla on, eikä yhden osan muuttaminen koskaan muuta toista salaa. layerling ei ole parametrinen CAD-ohjelma eikä halua sellaiseksi. Osien väliset linkit herättäisivät kysymyksiä lähes jokaisessa työkalussa (reiät ryhmissä, peilaus, vain yhden kopion pyöristys, vienti), tekisivät layerlingista vaikeamman käyttää etenkin aloittelijoille, ja niiden rakentaminen ja ylläpito olisi hyvin työlästä. Jos haluat muuttaa monta kopiota kerralla, valitse ne kaikki: asetuksiin kirjoittamasi mitta koskee jokaista, ja jokainen pysyy paikallaan.
@@ -359,12 +359,6 @@ Lisätietoja: [Useiden osien muuttaminen kerralla](chapter:select-and-arrange#us
 Suojattu alue toimii vain komennoilla, jotka skaalaavat tai muokkaavat kappaletta sen ympärillä: {{ui:scalePercent.title}} (napsauta kappaletta hiiren oikealla), venytys ja {{ui:inspector.deformKeepingZones}} kapenemiselle, kierrolle tai kallistukselle. Jos vedät kahvaa tai kirjoitat koon, layerling skaalaa koko kappaleen kuten aina, eikä alueella ole vaikutusta. Tarkista myös, että alue limittyy kappaleen kanssa ja että alueen ominaisuuksissa {{ui:inspector.keepShapeZone}} on valittuna.
 
 Lisätietoja: [Skaalaaminen prosenteilla](chapter:select-and-arrange#skaalaaminen-prosenteilla)
-
-### Miten muokkaan yhtä osaa ryhmän sisällä?
-
-Valitse ryhmä ja paina [[E]], tai kaksoisnapsauta sitä. Osat näkyvät silloin erillisinä ja niitä voi muuttaa; lopettaminen rakentaa ryhmän uudelleen. Koko ryhmään tehdyt pyöristykset ja viisteet katoavat, kun ryhmä rakennetaan uudelleen.
-
-Lisätietoja: [Ryhmän muokkaaminen](chapter:solids-and-holes#editing-a-group)
 
 ### Miten saan yhden osan takaisin aiemmasta tilasta?
 
@@ -401,6 +395,12 @@ Lisätietoja: [Tasaiset välit](chapter:select-and-arrange#equal-gaps)
 Työkalu {{ui:editor.tool.hollow}} tekee seinämistä ja pohjasta samanpaksuiset. Koverra kappale ensin ontoksi, valitse se sitten ja avaa ryhmästä {{ui:editor.section.mirrorPattern}} työkalu {{ui:faceTool.title}}, napsauta pohjan sisäpintaa, valitse {{ui:faceTool.direction.out}}, jätä kenttä {{ui:faceTool.inset}} arvoon 0 ja aseta kenttään {{ui:faceTool.depth}} tarvittava lisäpaksuus, esimerkiksi 2 mm, jos haluat 4 mm paksun pohjan 2 mm seinämien alle. Napsauta lopuksi {{ui:faceTool.apply}}. Ulkomitat pysyvät ennallaan.
 
 Lisätietoja: [Pinnan työntäminen ulos tai sisään](chapter:select-and-arrange#pushing-a-face-out-or-in)
+
+### Miksi ympyräkuvion kopiot ovat niin kaukana toisistaan?
+
+Ympyräkuvio kääntää kopioita keskipisteen ympäri, ja kappaleen etäisyys keskipisteeseen on säde. Jos et aseta kiertopistettä, keskipiste on alustan keskellä. Keskeltä sivussa oleva kappale saa siksi suuren ympyrän. Tiiviin renkaan saat asettamalla kuvion kentät {{ui:array.centerX}} ja {{ui:array.centerY}} kappaleen omaan paikkaan tai napsauttamalla kappaleen pintaa työkalulla {{ui:editor.tool.rotationPivot}} ennen kuvion avaamista.
+
+Lisää: [Kuviot: rivi ja ympyrä](chapter:select-and-arrange#kuviot-rivi-ja-ympyrae)
 
 ### Miten valitsen, kumpi puolisko saa tapit jaettaessa?
 

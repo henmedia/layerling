@@ -31,6 +31,8 @@ import { weldFlatOnGrid } from "@/lib/gridWeld";
 import { loadedManifoldRuntime, manifoldRevision, requestManifoldRuntime } from "@/lib/manifoldHandle";
 import { canPaintShape, normalizePaintStroke, pressureDiameter, type PaintStroke, type PaintToolSettings, type PaintVec3 } from "@/lib/paint";
 import { mirroredAxisCount, mirrorSign, shapeDepth, shapeWidth } from "@/lib/workplaneShapes";
+import { gridfinityLabelTextGiven } from "@/lib/gridfinityGeometry";
+import { customFontRevision, fontChangeCount, textFontsLoaded } from "@/lib/textFonts";
 import type { WorkplaneShape } from "@/types/layerling";
 
 /** A body's mesh with its paint: the faces cut along the strokes' edges, and the colour of each face. */
@@ -1508,7 +1510,18 @@ export function paintMeshWithStrokes(runtime: ManifoldToplevel | null, source: M
 }
 
 const MAX_PAINTED_MESHES = 16;
-const paintedMeshCache: Array<{ shape: WorkplaneShape; revision: number; painted: PaintedMesh }> = [];
+const paintedMeshCache: Array<{ shape: WorkplaneShape; revision: number; fontState: string; painted: PaintedMesh }> = [];
+
+/**
+ * What a painted text or a bin with letters was built from besides its fields: whether the fonts were there and which of
+ * them, as the body's own mesh cache keys it (unplacedFontState). A text painted before the fonts arrived is laid again
+ * once they are, instead of keeping the strokes on the stand-in (Antigravity round 39, point 23).
+ */
+function paintFontState(shape: WorkplaneShape) {
+  if (shape.kind === "text") return `${textFontsLoaded() ? 1 : 0}:${fontChangeCount()}`;
+  if (shape.kind === "gridfinity" && gridfinityLabelTextGiven(shape)) return `${textFontsLoaded() ? 1 : 0}:${customFontRevision(shape.gridfinityLabelFont)}`;
+  return "";
+}
 
 /**
  * A painted body's mesh in its own frame, with its paint (null for a body without paint, or one that
@@ -1527,7 +1540,8 @@ export function paintedBodyMesh(shape: WorkplaneShape): PaintedMesh | null {
     }
   }
   const revision = manifoldRevision();
-  const index = paintedMeshCache.findIndex((entry) => entry.revision === revision && entry.shape.paint === shape.paint && sameShapeApartFromPlacement(entry.shape, shape));
+  const fontState = paintFontState(shape);
+  const index = paintedMeshCache.findIndex((entry) => entry.revision === revision && entry.fontState === fontState && entry.shape.paint === shape.paint && sameShapeApartFromPlacement(entry.shape, shape));
   if (index >= 0) {
     const [entry] = paintedMeshCache.splice(index, 1);
     paintedMeshCache.push(entry);
@@ -1540,7 +1554,7 @@ export function paintedBodyMesh(shape: WorkplaneShape): PaintedMesh | null {
   let earlier: { painted: PaintedMesh; count: number } | null = null;
   for (const entry of paintedMeshCache) {
     const kept = entry.shape.paint ?? [];
-    if (entry.revision !== revision || kept.length >= strokes.length || (earlier && kept.length <= earlier.count)) continue;
+    if (entry.revision !== revision || entry.fontState !== fontState || kept.length >= strokes.length || (earlier && kept.length <= earlier.count)) continue;
     if (!kept.every((stroke, at) => stroke === strokes[at])) continue;
     if (!sameShapeApartFromPlacement({ ...entry.shape, paint: undefined }, unpainted)) continue;
     earlier = { painted: entry.painted, count: kept.length };
@@ -1559,7 +1573,7 @@ export function paintedBodyMesh(shape: WorkplaneShape): PaintedMesh | null {
   } else {
     painted = paintMeshWithStrokes(runtime, paintBaseMesh(shape), strokes, size3(shape));
   }
-  paintedMeshCache.push({ shape: { ...shape }, revision, painted });
+  paintedMeshCache.push({ shape: { ...shape }, revision, fontState, painted });
   while (paintedMeshCache.length > MAX_PAINTED_MESHES) paintedMeshCache.shift();
   return painted;
 }

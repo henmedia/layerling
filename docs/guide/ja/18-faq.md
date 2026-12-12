@@ -302,12 +302,6 @@ STL、OBJ、3MF には三角形のデータしか入っておらず、エッジ�
 
 くわしくは：[インポートしたメッシュを正確にする](chapter:files-and-saving#making-an-imported-mesh-exact)
 
-### 円形パターンのコピーが大きく離れるのはなぜですか？
-
-円形パターンはコピーを中心の周りに回し、部品からその中心までの距離が半径になります。回転の中心を設定していないと、中心はプレートの真ん中です。そのため、真ん中から離れた部品は大きな円になります。輪を小さくするには、パターンの {{ui:array.centerX}} と {{ui:array.centerY}} を部品自身の位置に設定するか、パターンを開く前に {{ui:editor.tool.rotationPivot}} で部品の面をクリックしてください。
-
-詳しくは： [パターン：一列と円形](chapter:select-and-arrange#patterns-row-and-circle)
-
 ### 表面テクスチャや高密度メッシュのボディにある開口部を面取り・フィレットするには？
 
 {{ui:inspector.surfaceTexture}} を適用すると形状が {{ui:editor.tool.chamfer}} や {{ui:editor.tool.fillet}} の上限である 4,000 三角形を超える高密度メッシュになり、{{ui:editor.tool.simplify}} で 4,000 三角形まで減らすと細かい溝や模様が潰れてしまいます。テクスチャは最後に適用してください。グループを解除し、{{ui:inspector.surfaceRemove}}（[[Alt+X]]）で滑らかな正確形状に戻してから穴とグループ化し、縁に {{ui:editor.tool.chamfer}} や {{ui:editor.tool.fillet}} をかけた後、仕上げに {{ui:inspector.surfaceTexture}} を適用します（{{ui:inspector.surfaceInside}} をオフにするか、{{ui:inspector.surfaceFacesPick}} で外壁だけを選びます）。インポートした STL メッシュの場合は、穴にした {{ui:shape.cylinder}} を開口部の上面に合わせて面取り高さで配置し、{{ui:inspector.taper}} で {{ui:inspector.keepProportions}} をオンにして {{ui:prop.topWidth}} を {{ui:prop.bottomWidth}} より面取り幅の 2 倍大きくしてグループ化すると、45° の面取りを直接メッシュに切り込めます。
@@ -348,6 +342,12 @@ STL、OBJ、3MF には三角形のデータしか入っておらず、エッジ�
 
 くわしくは：[グループ化](chapter:solids-and-holes#grouping)
 
+### グループの中のパーツ 1 つだけを変えるにはどうしますか？
+
+グループを選んで [[E]] を押すか、ダブルクリックします。すると中のパーツが分かれて変更できるようになり、完了するとグループがもう一度組み立てられます。グループ全体に付けていたフィレットや面取りは、組み立て直すときに消えます。
+
+くわしくは：[グループを編集する](chapter:solids-and-holes#editing-a-group)
+
 ### コピーをリンクして、1つを変えると全部が変わるようにできますか？
 
 いいえ、これは意図したものです。layerling は Tinkercad のように動きます。見えているものがそのままで、1つのパーツを変えても、知らないうちにほかのパーツが変わることはありません。layerling はパラメトリック CAD ではなく、そうなるつもりもありません。パーツ同士のリンクは、ほぼすべてのツールで問題を生みます（グループ内の穴、ミラー、1つのコピーだけの角丸め、エクスポートなど）。layerling が、とくに初心者にとって使いにくくなり、作るのも保ち続けるのもたいへんな作業になります。たくさんのコピーを一度に変えるには、すべて選択してください。設定に入力したサイズがそれぞれに適用され、どれもその場所にとどまります。
@@ -359,12 +359,6 @@ STL、OBJ、3MF には三角形のデータしか入っておらず、エッジ�
 保護ゾーンは、その周りでパーツを拡大縮小または変形させるコマンドでのみ働きます。{{ui:scalePercent.title}}（パーツを右クリック）、ストレッチ、そしてテーパー、ねじり、傾きのための{{ui:inspector.deformKeepingZones}}です。ハンドルをドラッグしたりサイズを入力したりすると、layerling はいつもどおりパーツ全体を拡大縮小し、ゾーンは何の影響も与えません。あわせて、ゾーンがパーツに重なっていること、ゾーンのプロパティで{{ui:inspector.keepShapeZone}}にチェックが入っていることを確認してください。
 
 くわしくは：[パーセントで拡大縮小](chapter:select-and-arrange#scaling-by-percent)
-
-### グループの中のパーツ 1 つだけを変えるにはどうしますか？
-
-グループを選んで [[E]] を押すか、ダブルクリックします。すると中のパーツが分かれて変更できるようになり、完了するとグループがもう一度組み立てられます。グループ全体に付けていたフィレットや面取りは、組み立て直すときに消えます。
-
-くわしくは：[グループを編集する](chapter:solids-and-holes#editing-a-group)
 
 ### 前の状態からパーツを 1 つだけ取りもどすにはどうしますか？
 
@@ -401,6 +395,12 @@ STL、OBJ、3MF には三角形のデータしか入っておらず、エッジ�
 {{ui:editor.tool.hollow}}は壁と底を同じ厚さにします。まずボディを中空にし、そのボディを選んで{{ui:editor.section.mirrorPattern}}グループにある{{ui:faceTool.title}}を開きます。底の内側の面をクリックして{{ui:faceTool.direction.out}}を選び、{{ui:faceTool.inset}}を 0 のままにして、{{ui:faceTool.depth}}に増やしたいぶんの厚さを入れます（たとえば 2 mm の壁で底を 4 mm にしたいときは 2 mm）。そのあと{{ui:faceTool.apply}}をクリックします。外側の大きさはそのまま変わりません。
 
 くわしくは：[面を外に押し出す・内にへこませる](chapter:select-and-arrange#pushing-a-face-out-or-in)
+
+### 円形パターンのコピーが大きく離れるのはなぜですか？
+
+円形パターンはコピーを中心の周りに回し、部品からその中心までの距離が半径になります。回転の中心を設定していないと、中心はプレートの真ん中です。そのため、真ん中から離れた部品は大きな円になります。輪を小さくするには、パターンの {{ui:array.centerX}} と {{ui:array.centerY}} を部品自身の位置に設定するか、パターンを開く前に {{ui:editor.tool.rotationPivot}} で部品の面をクリックしてください。
+
+詳しくは： [パターン：一列と円形](chapter:select-and-arrange#patterns-row-and-circle)
 
 ### 分割したどちらの半分にピンを付けるか選ぶには？
 

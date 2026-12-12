@@ -302,12 +302,6 @@ STL、OBJ 和 3MF 只帶來三角形，而邊緣工具只能處理最多 4,000 �
 
 更多：[將匯入的網格轉為精確實體](chapter:files-and-saving#making-an-imported-mesh-exact)
 
-### 為什麼圓形陣列的副本離得這麼遠？
-
-圓形陣列讓副本圍繞一個中心旋轉，零件到這個中心的距離就是半徑。如果沒有設定旋轉中心，中心就是工作板的中央，所以離中央較遠的零件會得到很大的圓。要得到緊湊的圓環，請把陣列裡的 {{ui:array.centerX}} 和 {{ui:array.centerY}} 設為零件自身的位置，或者在開啟陣列之前用 {{ui:editor.tool.rotationPivot}} 點擊零件的一個面。
-
-更多： [陣列：直線與圓周](chapter:select-and-arrange#patterns-row-and-circle)
-
 ### 如何為帶有表面紋理或高密度網格的實體上的開口做倒角或圓角？
 
 {{ui:inspector.surfaceTexture}} 會將形狀變成超過 {{ui:editor.tool.chamfer}} 與 {{ui:editor.tool.fillet}} 4,000 個三角形上限的密集網格，而用 {{ui:editor.tool.simplify}} 減到 4,000 個三角形又會破壞精細凹槽或紋樣。請改為最後再加紋理：先取消群組，點擊 {{ui:inspector.surfaceRemove}}（[[Alt+X]]）恢復光滑的精確實體，將其與孔群組後對開口邊緣執行 {{ui:editor.tool.chamfer}} 或 {{ui:editor.tool.fillet}}，最後再重新套用 {{ui:inspector.surfaceTexture}}（關閉 {{ui:inspector.surfaceInside}}，或用 {{ui:inspector.surfaceFacesPick}} 僅選擇外壁）。對於匯入的 STL 網格，可將設為孔的 {{ui:shape.cylinder}} 與開口頂面齊平放置並將高度設為倒角尺寸，在 {{ui:inspector.taper}} 下開啟 {{ui:inspector.keepProportions}}，讓 {{ui:prop.topWidth}} 比 {{ui:prop.bottomWidth}} 大兩倍倒角值後再群組，即可直接在網格上切出 45° 倒角。
@@ -348,6 +342,12 @@ STL、OBJ 和 3MF 只帶來三角形，而邊緣工具只能處理最多 4,000 �
 
 更多：[群組](chapter:solids-and-holes#grouping)
 
+### 怎樣修改群組裡的某一個零件？
+
+選取群組並按 [[E]]，或雙擊它。這時各零件會分開放置，可以修改；完成編輯時群組會重新建立。套在整個群組上的圓角和倒角在重新建立時會遺失。
+
+更多：[編輯群組](chapter:solids-and-holes#editing-a-group)
+
 ### 能否把副本連結起來，改一個就全部跟著改？
 
 不能，這是刻意的設計。layerling 像 Tinkercad 一樣運作：所見即所得，修改一個零件絕不會在你不知情時改動另一個。layerling 不是參數化 CAD 軟體，也不打算成為。零件之間的連結幾乎會在每個工具中帶來問題（群組中的孔、鏡像、只替一個副本倒圓角、匯出），會讓 layerling 更難用，尤其是對初學者，而且開發和維護的工作量非常大。要一次修改多個副本，請全部選取：在設定中輸入的尺寸會套用到每一個，而且每個都留在原位。
@@ -359,12 +359,6 @@ STL、OBJ 和 3MF 只帶來三角形，而邊緣工具只能處理最多 4,000 �
 保護區域只對圍繞它縮放或變形零件的指令起作用：{{ui:scalePercent.title}}（右鍵點擊零件）、拉伸，以及用於錐化、扭轉或傾斜的{{ui:inspector.deformKeepingZones}}。如果你拖動控點或輸入尺寸，layerling 會像往常一樣縮放整個零件，區域不起任何作用。另外請檢查區域是否與零件重疊，以及區域的屬性中是否勾選了{{ui:inspector.keepShapeZone}}。
 
 更多：[依百分比縮放](chapter:select-and-arrange#scaling-by-percent)
-
-### 怎樣修改群組裡的某一個零件？
-
-選取群組並按 [[E]]，或雙擊它。這時各零件會分開放置，可以修改；完成編輯時群組會重新建立。套在整個群組上的圓角和倒角在重新建立時會遺失。
-
-更多：[編輯群組](chapter:solids-and-holes#editing-a-group)
 
 ### 怎樣從先前的狀態取回某一個零件？
 
@@ -401,6 +395,12 @@ STL、OBJ 和 3MF 只帶來三角形，而邊緣工具只能處理最多 4,000 �
 {{ui:editor.tool.hollow}} 會讓側壁和底部厚度相同。先把物件挖空，然後選取它，在 {{ui:editor.section.mirrorPattern}} 群組中開啟 {{ui:faceTool.title}}，點擊底部內側，選擇 {{ui:faceTool.direction.out}}，將 {{ui:faceTool.inset}} 保持為 0，並把 {{ui:faceTool.depth}} 設為額外增加的厚度，例如在 2 mm 的側壁下做 4 mm 厚的底部，就設為 2 mm。然後點擊 {{ui:faceTool.apply}}。外形尺寸保持不變。
 
 更多：[將面推出或推入 (Pushing a face out or in)](chapter:select-and-arrange#pushing-a-face-out-or-in)
+
+### 為什麼圓形陣列的副本離得這麼遠？
+
+圓形陣列讓副本圍繞一個中心旋轉，零件到這個中心的距離就是半徑。如果沒有設定旋轉中心，中心就是工作板的中央，所以離中央較遠的零件會得到很大的圓。要得到緊湊的圓環，請把陣列裡的 {{ui:array.centerX}} 和 {{ui:array.centerY}} 設為零件自身的位置，或者在開啟陣列之前用 {{ui:editor.tool.rotationPivot}} 點擊零件的一個面。
+
+更多： [陣列：直線與圓周](chapter:select-and-arrange#patterns-row-and-circle)
 
 ### 如何選擇分割時哪一半帶凸銷？
 

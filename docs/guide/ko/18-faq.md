@@ -302,12 +302,6 @@ STL, OBJ, 3MF 파일은 삼각형 정보만 담고 있으며, 모서리 도구�
 
 자세히 보기: [가져온 메시를 정밀 변환하기](chapter:files-and-saving#making-an-imported-mesh-exact)
 
-### 원형 패턴의 사본이 왜 이렇게 멀리 떨어지나요?
-
-원형 패턴은 사본을 중심 둘레로 돌리며, 부품에서 그 중심까지의 거리가 반지름입니다. 회전 중심점을 설정하지 않으면 중심은 플레이트의 한가운데입니다. 그래서 한가운데에서 떨어진 부품은 큰 원이 됩니다. 촘촘한 고리를 만들려면 패턴의 {{ui:array.centerX}}와 {{ui:array.centerY}}를 부품 자신의 위치로 맞추거나, 패턴을 열기 전에 {{ui:editor.tool.rotationPivot}}로 부품의 면을 클릭하세요.
-
-자세히: [패턴: 행과 원형](chapter:select-and-arrange#patterns-row-and-circle)
-
 ### 표면 텍스처가 있거나 메시가 조밀한 바디의 구멍 가장자리를 모따기하거나 둥글게 하려면?
 
 {{ui:inspector.surfaceTexture}}를 적용하면 형상이 {{ui:editor.tool.chamfer}} 및 {{ui:editor.tool.fillet}}의 4,000개 삼각형 한도를 넘는 조밀한 메시로 바뀌며, {{ui:editor.tool.simplify}}로 4,000개 이하로 줄이면 세밀한 홈이나 패턴이 망가집니다. 대신 텍스처를 가장 마지막에 적용하세요. 그룹을 해제하고 {{ui:inspector.surfaceRemove}}([[Alt+X]])로 매끄러운 정밀 형상을 되돌린 뒤 구멍과 먼저 그룹화하여 가장자리에 {{ui:editor.tool.chamfer}} 또는 {{ui:editor.tool.fillet}}를 적용하고, 마지막에 {{ui:inspector.surfaceTexture}}를 다시 입히면 됩니다({{ui:inspector.surfaceInside}}를 끄거나 {{ui:inspector.surfaceFacesPick}}로 외벽만 선택). 가져온 STL 메시라면 구멍으로 설정한 {{ui:shape.cylinder}}를 개구부 윗면에 맞춰 모따기 높이로 놓고, {{ui:inspector.taper}}에서 {{ui:inspector.keepProportions}}를 켠 다음 {{ui:prop.topWidth}}를 {{ui:prop.bottomWidth}}보다 모따기 값의 두 배만큼 크게 해 그룹화하면 메시에 45° 모따기를 바로 깎아낼 수 있습니다.
@@ -348,6 +342,12 @@ STL, OBJ, 3MF 파일은 삼각형 정보만 담고 있으며, 모서리 도구�
 
 자세히 보기: [그룹화](chapter:solids-and-holes#grouping)
 
+### 그룹 안의 부품 하나만 수정하려면 어떻게 하나요?
+
+그룹을 선택하고 [[E]]를 누르거나 더블클릭하세요. 그러면 내부 부품들이 펼쳐져 개별적으로 수정할 수 있으며, 편집을 마치면 그룹이 다시 생성됩니다. 그룹 전체에 적용했던 모깎기와 모따기는 그룹이 다시 만들어질 때 사라집니다.
+
+자세히 보기: [그룹 편집하기](chapter:solids-and-holes#editing-a-group)
+
 ### 복사본을 연결해서 하나를 바꾸면 모두 바뀌게 할 수 있나요?
 
 아니요, 일부러 그렇게 했습니다. layerling은 Tinkercad처럼 작동합니다. 보이는 것이 곧 가진 것이고, 한 부품을 바꿔도 다른 부품이 몰래 바뀌는 일은 없습니다. layerling은 파라메트릭 CAD 프로그램이 아니며 그렇게 될 생각도 없습니다. 부품 사이의 연결은 거의 모든 도구에서 문제를 일으키고(그룹 안의 구멍, 대칭, 복사본 하나만 모서리 둥글리기, 내보내기), 특히 초보자에게 layerling을 더 어렵게 만들며, 만들고 유지하는 데 아주 많은 작업이 듭니다. 여러 복사본을 한 번에 바꾸려면 모두 선택하세요. 설정에 입력한 크기가 각각에 적용되고, 각 복사본은 제자리에 그대로 있습니다.
@@ -359,12 +359,6 @@ STL, OBJ, 3MF 파일은 삼각형 정보만 담고 있으며, 모서리 도구�
 보호 영역은 그 주위에서 부품을 확대·축소하거나 변형하는 명령에서만 작동합니다. {{ui:scalePercent.title}}(부품을 오른쪽 클릭), 늘리기, 그리고 테이퍼, 비틀기, 기울이기를 위한 {{ui:inspector.deformKeepingZones}}입니다. 핸들을 끌거나 크기를 입력하면 layerling은 평소처럼 부품 전체를 확대·축소하고, 영역은 아무 영향도 주지 않습니다. 또한 영역이 부품과 겹치는지, 영역의 속성에서 {{ui:inspector.keepShapeZone}}이(가) 체크되어 있는지 확인하세요.
 
 자세히 보기: [백분율로 크기 조절하기](chapter:select-and-arrange#scaling-by-percent)
-
-### 그룹 안의 부품 하나만 수정하려면 어떻게 하나요?
-
-그룹을 선택하고 [[E]]를 누르거나 더블클릭하세요. 그러면 내부 부품들이 펼쳐져 개별적으로 수정할 수 있으며, 편집을 마치면 그룹이 다시 생성됩니다. 그룹 전체에 적용했던 모깎기와 모따기는 그룹이 다시 만들어질 때 사라집니다.
-
-자세히 보기: [그룹 편집하기](chapter:solids-and-holes#editing-a-group)
 
 ### 이전 상태에서 부품 하나만 되돌려 가져오려면 어떻게 하나요?
 
@@ -401,6 +395,12 @@ STL, OBJ, 3MF 파일은 삼각형 정보만 담고 있으며, 모서리 도구�
 {{ui:editor.tool.hollow}} 도구는 벽과 바닥을 같은 두께로 만듭니다. 먼저 바디의 속을 비운 뒤 바디를 선택하고, {{ui:editor.section.mirrorPattern}} 그룹에서 {{ui:faceTool.title}} 도구를 여세요. 바닥의 안쪽 면을 클릭하고 방향을 {{ui:faceTool.direction.out}} 옵션으로 선택한 뒤, {{ui:faceTool.inset}} 값은 0으로 두고 {{ui:faceTool.depth}} 값에 추가할 두께(예: 2 mm 벽 아래에 4 mm 바닥을 만들려면 2 mm)를 입력합니다. 그런 다음 {{ui:faceTool.apply}} 버튼을 클릭하세요. 바깥쪽 크기는 그대로 유지됩니다.
 
 자세히 보기: [면 밀어내기 및 파내기](chapter:select-and-arrange#pushing-a-face-out-or-in)
+
+### 원형 패턴의 사본이 왜 이렇게 멀리 떨어지나요?
+
+원형 패턴은 사본을 중심 둘레로 돌리며, 부품에서 그 중심까지의 거리가 반지름입니다. 회전 중심점을 설정하지 않으면 중심은 플레이트의 한가운데입니다. 그래서 한가운데에서 떨어진 부품은 큰 원이 됩니다. 촘촘한 고리를 만들려면 패턴의 {{ui:array.centerX}}와 {{ui:array.centerY}}를 부품 자신의 위치로 맞추거나, 패턴을 열기 전에 {{ui:editor.tool.rotationPivot}}로 부품의 면을 클릭하세요.
+
+자세히: [패턴: 행과 원형](chapter:select-and-arrange#patterns-row-and-circle)
 
 ### 분할 시 어느 쪽 절반에 핀을 둘지 어떻게 선택하나요?
 

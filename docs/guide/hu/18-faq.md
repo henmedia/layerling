@@ -302,12 +302,6 @@ Az STL, az OBJ és a 3MF csak háromszögeket hoz magával, az éleszközök ped
 
 Bővebben: [Importált háló pontossá tétele](chapter:files-and-saving#importalt-halo-pontossa-tetele)
 
-### Miért vannak a körminta másolatai ilyen messze egymástól?
-
-A körminta a másolatokat egy középpont körül forgatja, és a darab távolsága ettől a ponttól a sugár. Ha nem adsz meg forgatási pontot, a középpont a lap közepe. A középtől távol álló darab ezért nagy kört kap. Szoros gyűrűhöz állítsd a minta {{ui:array.centerX}} és {{ui:array.centerY}} mezőjét a darab saját helyére, vagy a minta megnyitása előtt kattints a darab egy lapjára a {{ui:editor.tool.rotationPivot}} paranccsal.
-
-Továbbiak: [Ismétlés: sor és kör](chapter:select-and-arrange#ismetles-sor-es-koer)
-
 ### Hogyan törhetem le vagy kerekíthetem le a nyílások peremét felületi textúrájú vagy sűrű hálójú testen?
 
 A {{ui:inspector.surfaceTexture}} sűrű háromszöghálóvá alakítja az alakzatot a {{ui:editor.tool.chamfer}} és a {{ui:editor.tool.fillet}} 4 000 háromszöges határa fölött, a {{ui:editor.tool.simplify}} 4 000 háromszögre pedig tönkretenné a finom bordákat vagy mintákat. Vigye fel inkább a textúrát utoljára: bontsa fel a csoportot, a {{ui:inspector.surfaceRemove}} ([[Alt+X]]) gombbal állítsa vissza a sima pontos alakzatot, csoportosítsa a furatokkal, alkalmazza a peremekre a {{ui:editor.tool.chamfer}} vagy {{ui:editor.tool.fillet}} eszközt, majd a legvégén tegye vissza a {{ui:inspector.surfaceTexture}} mintát (hagyja kikapcsolva a {{ui:inspector.surfaceInside}} opciót, vagy a {{ui:inspector.surfaceFacesPick}} segítségével csak a külső falakat válassza ki). Importált STL-hálón helyezzen egy furatnak állított {{ui:shape.cylinder}} elemet a nyílás tetejével egy síkba a letörés magasságával, a {{ui:inspector.taper}} alatt kapcsolja be a {{ui:inspector.keepProportions}} lehetőséget, állítsa a {{ui:prop.topWidth}} értékét a letörés kétszeresével nagyobbra a {{ui:prop.bottomWidth}} értékénél, és csoportosítson a 45°-os élletörés közvetlen kivágásához.
@@ -348,6 +342,12 @@ Ha egy csoport darabolását, méretezését vagy szerkesztését elutasítja a 
 
 Bővebben: [Csoportosítás](chapter:solids-and-holes#csoportositas)
 
+### Hogyan módosíthatok egyetlen részt egy csoporton belül?
+
+Jelöld ki a csoportot, és nyomd meg az [[E]] billentyűt, vagy kattints rá duplán. A részek ekkor külön vannak, és módosíthatók; a befejezéskor a csoport újraépül. Az egész csoportra tett lekerekítések és letörések az újraépítéskor elvesznek.
+
+Bővebben: [Csoport szerkesztése](chapter:solids-and-holes#csoport-szerkesztese)
+
 ### Összekapcsolhatom a másolatokat, hogy az egyik módosítása mindet módosítsa?
 
 Nem, és ez szándékos. A layerling úgy működik, mint a Tinkercad: amit látsz, az van, és egy alkatrész módosítása soha nem módosít titokban egy másikat. A layerling nem parametrikus CAD-program, és nem is akar az lenni. Az alkatrészek közötti kapcsolatok szinte minden eszközben kérdéseket vetnének fel (lyukak csoportokban, tükrözés, csak egy másolat lekerekítése, exportálás), nehezebbé tennék a layerling használatát, főleg kezdőknek, és megépítésük és karbantartásuk nagyon sok munka lenne. Ha sok másolatot akarsz egyszerre módosítani, jelöld ki mindet: a beállításaikban megadott méret mindegyikre érvényes, és mindegyik a helyén marad.
@@ -359,12 +359,6 @@ Bővebben: [Több rész módosítása egyszerre](chapter:select-and-arrange#toeb
 A védett zóna csak azokkal a parancsokkal hat, amelyek az alkatrészt a zóna körül méretezik át vagy alakítják: {{ui:scalePercent.title}} (kattints az alkatrészre jobb gombbal), nyújtás és {{ui:inspector.deformKeepingZones}} szűkítéshez, csavaráshoz vagy döntéshez. Ha egy fogantyút húzol vagy méretet gépelsz be, a layerling mint mindig az egész alkatrészt méretezi át, és a zónának nincs hatása. Ellenőrizd azt is, hogy a zóna átfedi-e az alkatrészt, és hogy a zóna tulajdonságaiban be van-e jelölve a(z) {{ui:inspector.keepShapeZone}}.
 
 Bővebben: [Méretezés százalékban](chapter:select-and-arrange#meretezes-szazalekban)
-
-### Hogyan módosíthatok egyetlen részt egy csoporton belül?
-
-Jelöld ki a csoportot, és nyomd meg az [[E]] billentyűt, vagy kattints rá duplán. A részek ekkor külön vannak, és módosíthatók; a befejezéskor a csoport újraépül. Az egész csoportra tett lekerekítések és letörések az újraépítéskor elvesznek.
-
-Bővebben: [Csoport szerkesztése](chapter:solids-and-holes#csoport-szerkesztese)
 
 ### Hogyan hozhatok vissza egy részt egy korábbi állapotból?
 
@@ -401,6 +395,12 @@ Bővebben: [Egyenlő közök](chapter:select-and-arrange#egyenlo-koezoek)
 A {{ui:editor.tool.hollow}} a falaknak és az aljnak ugyanazt a vastagságot adja. Előbb váj ki a testet, jelöld ki, nyisd meg a {{ui:faceTool.title}} eszközt a {{ui:editor.section.mirrorPattern}} csoportban, kattints az alj belső oldalára, válaszd a {{ui:faceTool.direction.out}} lehetőséget, hagyd a {{ui:faceTool.inset}} értékét 0-n, a {{ui:faceTool.depth}} értékét pedig állítsd a többletvastagságra, például 2 mm-re egy 4 mm vastag aljhoz 2 mm vastag falak alatt. Ezután kattints az {{ui:faceTool.apply}} gombra. A külső méret változatlan marad.
 
 Bővebben: [Lap kitolása vagy benyomása](chapter:select-and-arrange#lap-kitolasa-vagy-benyomasa)
+
+### Miért vannak a körminta másolatai ilyen messze egymástól?
+
+A körminta a másolatokat egy középpont körül forgatja, és a darab távolsága ettől a ponttól a sugár. Ha nem adsz meg forgatási pontot, a középpont a lap közepe. A középtől távol álló darab ezért nagy kört kap. Szoros gyűrűhöz állítsd a minta {{ui:array.centerX}} és {{ui:array.centerY}} mezőjét a darab saját helyére, vagy a minta megnyitása előtt kattints a darab egy lapjára a {{ui:editor.tool.rotationPivot}} paranccsal.
+
+Továbbiak: [Ismétlés: sor és kör](chapter:select-and-arrange#ismetles-sor-es-koer)
 
 ### Hogyan választhatom ki, hogy kettévágáskor melyik fél kapja a csapokat?
 

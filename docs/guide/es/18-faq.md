@@ -302,12 +302,6 @@ STL, OBJ y 3MF solo traen triángulos, y las herramientas de aristas trabajan co
 
 Más información: [Hacer exacta una malla importada](chapter:files-and-saving#hacer-exacta-una-malla-importada)
 
-### ¿Por qué las copias de un patrón circular quedan tan separadas?
-
-Un patrón circular gira las copias alrededor de un centro, y la distancia de la pieza a ese centro es el radio. Si no fijas un punto de giro, el centro es el medio de la placa. Una pieza alejada del medio obtiene por eso un círculo grande. Para un anillo ajustado pon {{ui:array.centerX}} y {{ui:array.centerY}} del patrón en la posición de la propia pieza, o haz clic en una cara de la pieza con {{ui:editor.tool.rotationPivot}} antes de abrir el patrón.
-
-Más: [Patrones: fila y círculo](chapter:select-and-arrange#patrones-fila-y-circulo)
-
 ### ¿Cómo achaflano o redondeo aberturas en un cuerpo con textura de superficie o una malla densa?
 
 {{ui:inspector.surfaceTexture}} convierte una forma en una malla densa que supera el límite de 4.000 triángulos de {{ui:editor.tool.chamfer}} y {{ui:editor.tool.fillet}}, y reducirla con {{ui:editor.tool.simplify}} hasta 4.000 triángulos arruinaría las ranuras o motivos finos. Aplica la textura al final: desagrupa, pulsa {{ui:inspector.surfaceRemove}} ([[Alt+X]]) para recuperar la forma exacta lisa, agrúpala con los huecos, aplica {{ui:editor.tool.chamfer}} o {{ui:editor.tool.fillet}} en los bordes y vuelve a poner {{ui:inspector.surfaceTexture}} como último paso (deja {{ui:inspector.surfaceInside}} desactivado o usa {{ui:inspector.surfaceFacesPick}} para limitar el patrón a las paredes exteriores). En una malla STL importada, coloca un {{ui:shape.cylinder}} como hueco a ras de la abertura con la altura del chaflán, activa {{ui:inspector.keepProportions}} en {{ui:inspector.taper}}, haz {{ui:prop.topWidth}} mayor que {{ui:prop.bottomWidth}} en el doble del chaflán y agrupa para cortar un bisel de 45° directamente en la malla.
@@ -348,6 +342,12 @@ Si al dividir, escalar o editar un grupo aparece un aviso con el nombre de una p
 
 Más información: [Agrupar](chapter:solids-and-holes#agrupar)
 
+### ¿Cómo cambio una pieza dentro de un grupo?
+
+Selecciona el grupo y pulsa [[E]], o haz doble clic en él. Entonces las piezas quedan por separado y se pueden cambiar; al terminar, el grupo se construye de nuevo. Los redondeos y chaflanes que se habían puesto en el grupo entero se pierden al reconstruirlo.
+
+Más información: [Editar un grupo](chapter:solids-and-holes#editar-un-grupo)
+
 ### ¿Puedo enlazar copias para que al cambiar una cambien todas?
 
 No, y es a propósito. layerling funciona como Tinkercad: lo que ves es lo que tienes, y cambiar una pieza nunca cambia otra a tus espaldas. layerling no es un programa CAD paramétrico ni quiere serlo. Los enlaces entre piezas plantearían preguntas en casi todas las herramientas (agujeros en grupos, reflejar, redondear solo una copia, exportar), harían layerling más difícil de usar, sobre todo para principiantes, y supondrían muchísimo trabajo de programar y mantener. Para cambiar muchas copias a la vez, selecciónalas todas: una medida que escribas en sus ajustes se aplica a cada una, y cada una se queda donde está.
@@ -359,12 +359,6 @@ Más información: [Cambiar varias piezas a la vez](chapter:select-and-arrange#c
 Una zona protegida solo actúa con los comandos que escalan o deforman una pieza a su alrededor: {{ui:scalePercent.title}} (clic derecho sobre la pieza), el estirado y {{ui:inspector.deformKeepingZones}} para un estrechamiento, una torsión o una inclinación. Si arrastras un tirador o escribes un tamaño, layerling escala toda la pieza como siempre y la zona no tiene ningún efecto. Comprueba también que la zona se superpone con la pieza y que {{ui:inspector.keepShapeZone}} está marcada en las propiedades de la zona.
 
 Más información: [Escalar en porcentaje](chapter:select-and-arrange#escalar-en-porcentaje)
-
-### ¿Cómo cambio una pieza dentro de un grupo?
-
-Selecciona el grupo y pulsa [[E]], o haz doble clic en él. Entonces las piezas quedan por separado y se pueden cambiar; al terminar, el grupo se construye de nuevo. Los redondeos y chaflanes que se habían puesto en el grupo entero se pierden al reconstruirlo.
-
-Más información: [Editar un grupo](chapter:solids-and-holes#editar-un-grupo)
 
 ### ¿Cómo recupero una pieza de un estado anterior?
 
@@ -401,6 +395,12 @@ Más información: [Espaciado igual](chapter:select-and-arrange#espaciado-igual)
 {{ui:editor.tool.hollow}} da a las paredes y al fondo el mismo grosor. Primero vacía el cuerpo, luego selecciónalo y abre {{ui:faceTool.title}} en el grupo {{ui:editor.section.mirrorPattern}}, haz clic en el interior del fondo, elige {{ui:faceTool.direction.out}}, deja {{ui:faceTool.inset}} en 0 y pon {{ui:faceTool.depth}} en el grosor adicional, por ejemplo 2 mm para un fondo de 4 mm bajo paredes de 2 mm. Después haz clic en {{ui:faceTool.apply}}. El tamaño exterior se mantiene como estaba.
 
 Más información: [Empujar una cara hacia fuera o hacia dentro](chapter:select-and-arrange#empujar-una-cara-hacia-fuera-o-hacia-dentro)
+
+### ¿Por qué las copias de un patrón circular quedan tan separadas?
+
+Un patrón circular gira las copias alrededor de un centro, y la distancia de la pieza a ese centro es el radio. Si no fijas un punto de giro, el centro es el medio de la placa. Una pieza alejada del medio obtiene por eso un círculo grande. Para un anillo ajustado pon {{ui:array.centerX}} y {{ui:array.centerY}} del patrón en la posición de la propia pieza, o haz clic en una cara de la pieza con {{ui:editor.tool.rotationPivot}} antes de abrir el patrón.
+
+Más: [Patrones: fila y círculo](chapter:select-and-arrange#patrones-fila-y-circulo)
 
 ### ¿Cómo elijo qué mitad de una división lleva las espigas?
 

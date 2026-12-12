@@ -302,12 +302,6 @@ O STL, o OBJ e o 3MF trazem apenas triângulos, e as ferramentas de arestas func
 
 Mais informações: [Converter uma malha importada em sólido exato](chapter:files-and-saving#making-an-imported-mesh-exact)
 
-### Porque ficam as cópias de um padrão circular tão afastadas?
-
-Um padrão circular roda as cópias em torno de um centro, e a distância da peça a esse centro é o raio. Se não definires um pivô de rotação, o centro é o meio da placa. Uma peça afastada do meio fica por isso com um círculo grande. Para um anel justo, põe {{ui:array.centerX}} e {{ui:array.centerY}} do padrão na posição da própria peça, ou clica numa face da peça com {{ui:editor.tool.rotationPivot}} antes de abrires o padrão.
-
-Mais informações: [Padrões: fileira e círculo](chapter:select-and-arrange#patterns-row-and-circle)
-
 ### Como chanfrar ou arredondar aberturas num corpo com textura de superfície ou malha densa?
 
 {{ui:inspector.surfaceTexture}} transforma a forma numa malha densa acima do limite de 4.000 triângulos de {{ui:editor.tool.chamfer}} e {{ui:editor.tool.fillet}}, e reduzir até 4.000 triângulos com {{ui:editor.tool.simplify}} estragaria as caneluras ou padrões finos. Aplica antes a textura no fim: desagrupa, clica em {{ui:inspector.surfaceRemove}} ([[Alt+X]]) para recuperar a forma exata lisa, agrupa-a com os furos, usa {{ui:editor.tool.chamfer}} ou {{ui:editor.tool.fillet}} nos rebordos e volta a aplicar {{ui:inspector.surfaceTexture}} como último passo (deixa {{ui:inspector.surfaceInside}} desligado ou usa {{ui:inspector.surfaceFacesPick}} para limitar o padrão às paredes exteriores). Numa malha STL importada, coloca um {{ui:shape.cylinder}} como furo faceado com o topo da abertura e com a altura do chanfro, ativa {{ui:inspector.keepProportions}} em {{ui:inspector.taper}}, torna {{ui:prop.topWidth}} maior do que {{ui:prop.bottomWidth}} no dobro do chanfro e agrupa para cortar um chanfro de 45° diretamente na malha.
@@ -348,6 +342,12 @@ Se dividir, escalar ou editar um grupo for recusado com uma mensagem que indica 
 
 Mais informações: [Agrupar](chapter:solids-and-holes#grouping)
 
+### Como altero uma peça dentro de um grupo?
+
+Seleciona o grupo e prime [[E]], ou faz duplo clique nele. As peças ficam então separadas e podem ser alteradas; ao concluíres, o grupo é construído de novo. Os arredondamentos e os chanfros aplicados ao grupo inteiro perdem-se quando este é reconstruído.
+
+Mais informações: [Editar um grupo](chapter:solids-and-holes#editing-a-group)
+
 ### Posso ligar cópias para que alterar uma altere todas?
 
 Não, e é propositado. O layerling funciona como o Tinkercad: o que vê é o que tem, e alterar uma peça nunca altera outra sem que dê por isso. O layerling não é um programa CAD paramétrico e não pretende tornar-se um. Ligações entre peças levantariam questões em quase todas as ferramentas (furos em grupos, espelhar, arredondar apenas uma cópia, exportar), tornariam o layerling mais difícil de usar, sobretudo para principiantes, e dariam imenso trabalho a construir e a manter. Para alterar muitas cópias de uma vez, selecione-as todas: uma medida escrita nas definições aplica-se a cada uma delas, e cada uma fica onde está.
@@ -359,12 +359,6 @@ Mais informações: [Alterar várias peças de uma só vez](chapter:select-and-a
 Uma zona protegida só funciona com os comandos que escalam ou deformam uma peça à volta dela: {{ui:scalePercent.title}} (clique com o botão direito na peça), o alongamento e {{ui:inspector.deformKeepingZones}} para um afunilamento, uma torção ou uma inclinação. Se arrastar uma pega ou escrever um tamanho, o layerling escala a peça inteira como sempre e a zona não tem efeito. Verifique também se a zona se sobrepõe à peça e se {{ui:inspector.keepShapeZone}} está marcada nas propriedades da zona.
 
 Mais informações: [Escalar por percentagem](chapter:select-and-arrange#escalar-por-percentagem)
-
-### Como altero uma peça dentro de um grupo?
-
-Seleciona o grupo e prime [[E]], ou faz duplo clique nele. As peças ficam então separadas e podem ser alteradas; ao concluíres, o grupo é construído de novo. Os arredondamentos e os chanfros aplicados ao grupo inteiro perdem-se quando este é reconstruído.
-
-Mais informações: [Editar um grupo](chapter:solids-and-holes#editing-a-group)
 
 ### Como recupero uma peça de um estado anterior?
 
@@ -401,6 +395,12 @@ Mais informações: [Equal gaps](chapter:select-and-arrange#equal-gaps)
 {{ui:editor.tool.hollow}} dá às paredes e ao fundo a mesma espessura. Esvazie primeiro o corpo, depois selecione-o e abra {{ui:faceTool.title}} no grupo {{ui:editor.section.mirrorPattern}}, clique no lado de dentro do fundo, escolha {{ui:faceTool.direction.out}}, deixe {{ui:faceTool.inset}} em 0 e defina {{ui:faceTool.depth}} como a espessura extra, por exemplo 2 mm para um fundo de 4 mm sob paredes de 2 mm. Depois clique em {{ui:faceTool.apply}}. O tamanho exterior mantém-se como está.
 
 Mais informações: [Pushing a face out or in](chapter:select-and-arrange#pushing-a-face-out-or-in)
+
+### Porque ficam as cópias de um padrão circular tão afastadas?
+
+Um padrão circular roda as cópias em torno de um centro, e a distância da peça a esse centro é o raio. Se não definires um pivô de rotação, o centro é o meio da placa. Uma peça afastada do meio fica por isso com um círculo grande. Para um anel justo, põe {{ui:array.centerX}} e {{ui:array.centerY}} do padrão na posição da própria peça, ou clica numa face da peça com {{ui:editor.tool.rotationPivot}} antes de abrires o padrão.
+
+Mais informações: [Padrões: fileira e círculo](chapter:select-and-arrange#patterns-row-and-circle)
 
 ### Como escolho qual metade de uma divisão recebe os pinos?
 

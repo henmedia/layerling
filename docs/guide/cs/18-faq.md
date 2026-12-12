@@ -302,12 +302,6 @@ STL, OBJ a 3MF přinášejí jen trojúhelníky a nástroje pro hrany pracují s
 
 Více: [Převod importované sítě na přesné těleso](chapter:files-and-saving#prevod-importovane-site-na-presne-teleso)
 
-### Proč jsou kopie kruhového vzoru tak daleko od sebe?
-
-Kruhový vzor otáčí kopie kolem středu a vzdálenost dílu od tohoto středu je poloměr. Pokud nenastavíte střed otáčení, je střed uprostřed desky. Díl ležící stranou od středu proto dostane velký kruh. Pro těsný prstenec nastavte {{ui:array.centerX}} a {{ui:array.centerY}} ve vzoru na vlastní polohu dílu, nebo před otevřením vzoru klikněte nástrojem {{ui:editor.tool.rotationPivot}} na plochu dílu.
-
-Více: [Opakování v řadě a po kružnici](chapter:select-and-arrange#opakovani-v-rade-a-po-kruznici)
-
 ### Jak zkosím nebo zaoblím otvory na tělese s povrchovou texturou nebo hustou sítí?
 
 {{ui:inspector.surfaceTexture}} promění tvar v hustou trojúhelníkovou síť nad hranicí 4 000 trojúhelníků nástrojů {{ui:editor.tool.chamfer}} a {{ui:editor.tool.fillet}} a {{ui:editor.tool.simplify}} pod 4 000 trojúhelníků by zničilo jemné drážky či vzory. Naneste proto texturu až nakonec: zrušte sloučení, kliknutím na {{ui:inspector.surfaceRemove}} ([[Alt+X]]) vraťte hladký přesný tvar, slučte jej s otvory, upravte okraje pomocí {{ui:editor.tool.chamfer}} nebo {{ui:editor.tool.fillet}} a teprve na závěr znovu použijte {{ui:inspector.surfaceTexture}} (nechte {{ui:inspector.surfaceInside}} vypnuté nebo přes {{ui:inspector.surfaceFacesPick}} vyberte jen vnější stěny). U importované sítě STL vložte {{ui:shape.cylinder}} jako díru zarovnanou s ústím otvoru, nastavte výšku na velikost zkosení, pod {{ui:inspector.taper}} zapněte {{ui:inspector.keepProportions}}, zvětšete {{ui:prop.topWidth}} oproti {{ui:prop.bottomWidth}} o dvojnásobek zkosení a slučte – tím vyříznete čisté 45° zkosení přímo do sítě.
@@ -348,6 +342,12 @@ Pokud je rozdělení, změna měřítka nebo úprava skupiny odmítnuta zprávou
 
 Více: [Sloučení](chapter:solids-and-holes#slouceni)
 
+### Jak změním jeden díl uvnitř sloučení?
+
+Vyberte sloučení a stiskněte [[E]], nebo na něj dvakrát klikněte. Díly pak leží samostatně a lze je upravovat; po dokončení se sloučení postaví znovu. Zaoblení a zkosení použitá na celé sloučení se při novém sestavení ztratí.
+
+Více: [Úprava sloučení](chapter:solids-and-holes#uprava-slouceni)
+
 ### Mohu propojit kopie, aby změna jedné změnila všechny?
 
 Ne, a je to záměr. layerling funguje jako Tinkercad: co vidíš, to máš, a změna jednoho dílu nikdy potají nezmění jiný. layerling není parametrický CAD program a nechce se jím stát. Propojení mezi díly by vyvolalo otázky téměř v každém nástroji (díry ve skupinách, zrcadlení, zaoblení jen jedné kopie, export), layerling by se hůř používal, hlavně pro začátečníky, a jeho vytvoření a udržování by bylo velmi pracné. Chceš-li změnit mnoho kopií najednou, vyber je všechny: rozměr zadaný v jejich nastavení platí pro každou z nich a každá zůstane na svém místě.
@@ -359,12 +359,6 @@ Více: [Současná změna více dílů](chapter:select-and-arrange#soucasna-zmen
 Ochranná zóna funguje jen s příkazy, které díl kolem ní zvětšují nebo deformují: {{ui:scalePercent.title}} (klikněte na díl pravým tlačítkem), natažení a {{ui:inspector.deformKeepingZones}} pro zúžení, zkroucení nebo naklonění. Když přetáhnete úchyt nebo zadáte velikost, layerling jako vždy změní velikost celého dílu a zóna nemá žádný účinek. Zkontrolujte také, že zóna zasahuje do dílu a že je ve vlastnostech zóny zaškrtnuto {{ui:inspector.keepShapeZone}}.
 
 Více: [Zpět a znovu](chapter:select-and-arrange#zpet-a-znovu)
-
-### Jak změním jeden díl uvnitř sloučení?
-
-Vyberte sloučení a stiskněte [[E]], nebo na něj dvakrát klikněte. Díly pak leží samostatně a lze je upravovat; po dokončení se sloučení postaví znovu. Zaoblení a zkosení použitá na celé sloučení se při novém sestavení ztratí.
-
-Více: [Úprava sloučení](chapter:solids-and-holes#uprava-slouceni)
 
 ### Jak získám zpět jeden díl z dřívějšího stavu?
 
@@ -401,6 +395,12 @@ Více: [Stejné mezery](chapter:select-and-arrange#stejne-mezery)
 {{ui:editor.tool.hollow}} dá stěnám i dnu stejnou tloušťku. Těleso nejprve vydlabejte, pak ho vyberte a otevřete {{ui:faceTool.title}} ve skupině {{ui:editor.section.mirrorPattern}}, klikněte na vnitřní stranu dna, zvolte {{ui:faceTool.direction.out}}, {{ui:faceTool.inset}} nechte na 0 a {{ui:faceTool.depth}} nastavte na tloušťku navíc, například 2 mm pro 4 mm silné dno pod 2 mm silnými stěnami. Pak klikněte na {{ui:faceTool.apply}}. Vnější rozměry zůstanou, jaké jsou.
 
 Více: [Vysunutí plochy ven nebo dovnitř](chapter:select-and-arrange#vysunuti-plochy-ven-nebo-dovnitr)
+
+### Proč jsou kopie kruhového vzoru tak daleko od sebe?
+
+Kruhový vzor otáčí kopie kolem středu a vzdálenost dílu od tohoto středu je poloměr. Pokud nenastavíte střed otáčení, je střed uprostřed desky. Díl ležící stranou od středu proto dostane velký kruh. Pro těsný prstenec nastavte {{ui:array.centerX}} a {{ui:array.centerY}} ve vzoru na vlastní polohu dílu, nebo před otevřením vzoru klikněte nástrojem {{ui:editor.tool.rotationPivot}} na plochu dílu.
+
+Více: [Opakování v řadě a po kružnici](chapter:select-and-arrange#opakovani-v-rade-a-po-kruznici)
 
 ### Jak zvolím, která polovina po rozdělení dostane kolíky?
 

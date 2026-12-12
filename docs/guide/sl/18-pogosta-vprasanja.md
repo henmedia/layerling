@@ -302,12 +302,6 @@ STL, OBJ in 3MF prinesejo samo trikotnike, orodja za robove pa delujejo na mrež
 
 Več: [Uvoženo mrežo naredi natančno](chapter:datoteke-in-shranjevanje#uvozeno-mrezo-naredi-natancno)
 
-### Zakaj so kopije krožnega polja tako daleč narazen?
-
-Krožno polje vrti kopije okoli središča, razdalja dela do tega središča pa je polmer. Če ne nastaviš osi vrtenja, je središče sredina plošče. Del, ki stoji stran od sredine, zato dobi velik krog. Za tesen obroč nastavi {{ui:array.centerX}} in {{ui:array.centerY}} polja na položaj samega dela ali pa pred odpiranjem polja z {{ui:editor.tool.rotationPivot}} klikni ploskev dela.
-
-Več: [Polja: vrsta in krog](chapter:izbiranje-in-razporejanje#polja-vrsta-in-krog)
-
 ### Kako posnamem ali zaokrožim odprtine na telesu s površinsko teksturo ali gosto mrežo?
 
 {{ui:inspector.surfaceTexture}} spremeni obliko v gosto trikotniško mrežo nad mejo 4.000 trikotnikov orodij {{ui:editor.tool.chamfer}} in {{ui:editor.tool.fillet}}, {{ui:editor.tool.simplify}} pod 4.000 trikotnikov pa bi uničil drobne utore ali vzorce. Teksturo zato nanesi šele na koncu: razdruži skupino, klikni {{ui:inspector.surfaceRemove}} ([[Alt+X]]), da dobiš gladko natančno obliko nazaj, združi jo z luknjami, uporabi {{ui:editor.tool.chamfer}} ali {{ui:editor.tool.fillet}} na robovih in šele na koncu znova nanesi {{ui:inspector.surfaceTexture}} (pusti {{ui:inspector.surfaceInside}} izklopljeno ali z {{ui:inspector.surfaceFacesPick}} izberi le zunanje stene). Pri uvoženi mreži STL postavi {{ui:shape.cylinder}} kot luknjo poravnano z vrhom odprtine in z višino posnetja, pod {{ui:inspector.taper}} vklopi {{ui:inspector.keepProportions}}, nastavi {{ui:prop.topWidth}} za dvakratnik posnetja širše od {{ui:prop.bottomWidth}} ter združi, da neposredno v mrežo vrežeš 45°-posnetje.
@@ -348,6 +342,12 @@ Skupina ali sveženj je zaklenjen ali pa je zaklenjena njegova oblika (ključavn
 
 Več: [Združevanje v skupino](chapter:telesa-in-luknje#zdruzevanje-v-skupino)
 
+### Kako spremenim en del znotraj skupine?
+
+Izberi skupino in pritisni [[E]] ali jo dvoklikni. Deli takrat ležijo ločeno in jih lahko spreminjaš; ko končaš, se skupina zgradi znova. Zaokrožitve in posnetja, ki so bila na celi skupini, se pri ponovni gradnji izgubijo.
+
+Več: [Urejanje skupine](chapter:telesa-in-luknje#urejanje-skupine)
+
 ### Ali lahko povežem kopije, da sprememba ene spremeni vse?
 
 Ne, in to je namerno. layerling deluje kot Tinkercad: kar vidiš, to imaš, in sprememba enega dela nikoli na skrivaj ne spremeni drugega. layerling ni parametrični program CAD in to tudi noče postati. Povezave med deli bi odprle vprašanja v skoraj vsakem orodju (luknje v skupinah, zrcaljenje, zaokrožitev le ene kopije, izvoz), otežile bi uporabo layerlinga, zlasti za začetnike, njihova izdelava in vzdrževanje pa bi zahtevala ogromno dela. Če želiš spremeniti veliko kopij hkrati, izberi vse: mera, ki jo vpišeš v njihove nastavitve, velja za vsako od njih, in vsaka ostane, kjer je.
@@ -359,12 +359,6 @@ Več: [Sprememba več delov naenkrat](chapter:izbiranje-in-razporejanje#sprememb
 Zaščitno območje deluje samo z ukazi, ki del okoli njega povečajo ali deformirajo: {{ui:scalePercent.title}} (z desnim klikom na del), raztegovanje in {{ui:inspector.deformKeepingZones}} za zoženje, zasuk ali nagib. Če povlečeš ročaj ali vtipkaš velikost, layerling kot vedno poveča celoten del in območje nima učinka. Preveri tudi, ali območje prekriva del in ali je v lastnostih območja označeno {{ui:inspector.keepShapeZone}}.
 
 Več: [Povečava v odstotkih](chapter:izbiranje-in-razporejanje#povecava-v-odstotkih)
-
-### Kako spremenim en del znotraj skupine?
-
-Izberi skupino in pritisni [[E]] ali jo dvoklikni. Deli takrat ležijo ločeno in jih lahko spreminjaš; ko končaš, se skupina zgradi znova. Zaokrožitve in posnetja, ki so bila na celi skupini, se pri ponovni gradnji izgubijo.
-
-Več: [Urejanje skupine](chapter:telesa-in-luknje#urejanje-skupine)
 
 ### Kako dobim nazaj en del iz prejšnjega stanja?
 
@@ -401,6 +395,12 @@ Več: [Enaki razmiki](chapter:izbiranje-in-razporejanje#enaki-razmiki)
 {{ui:editor.tool.hollow}} da stenam in dnu enako debelino. Telo najprej izdolbi, nato ga izberi in odpri {{ui:faceTool.title}} v skupini {{ui:editor.section.mirrorPattern}}, klikni na notranjo stran dna, izberi {{ui:faceTool.direction.out}}, pusti {{ui:faceTool.inset}} pri 0 in nastavi {{ui:faceTool.depth}} na dodatno debelino, na primer 2 mm za 4 mm debelo dno pod 2 mm debelimi stenami. Nato klikni {{ui:faceTool.apply}}. Zunanje mere ostanejo take, kot so.
 
 Več: [Vlečenje ploskve navzven ali navznoter](chapter:izbiranje-in-razporejanje#vlecenje-ploskve-navzven-ali-navznoter)
+
+### Zakaj so kopije krožnega polja tako daleč narazen?
+
+Krožno polje vrti kopije okoli središča, razdalja dela do tega središča pa je polmer. Če ne nastaviš osi vrtenja, je središče sredina plošče. Del, ki stoji stran od sredine, zato dobi velik krog. Za tesen obroč nastavi {{ui:array.centerX}} in {{ui:array.centerY}} polja na položaj samega dela ali pa pred odpiranjem polja z {{ui:editor.tool.rotationPivot}} klikni ploskev dela.
+
+Več: [Polja: vrsta in krog](chapter:izbiranje-in-razporejanje#polja-vrsta-in-krog)
 
 ### Kako izberem, katera polovica pri rezanju dobi čepe?
 

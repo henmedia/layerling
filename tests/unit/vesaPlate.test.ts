@@ -232,16 +232,19 @@ describe("VESA plate: findings of the audit", () => {
   });
 
   it("does not carry the size of one card to the other with 'Save as default'", () => {
+    // Since the two cards became one, the pattern is a setting of it, saved like the others (Antigravity round 39, point
+    // 27): a plate of the 100 pattern saves that, and its size follows from it.
     const hundred = makeShapeFromAsset(card("vesaPlate100"));
-    expect(shapeDefaultsFromShape(hundred)).toBeNull();
+    expect(shapeDefaultsFromShape(hundred)).toEqual({ vesaSpacing: 100 });
     const seventyFiveBig = { ...makeShapeFromAsset(card("vesaPlate75")), width: 100, depth: 100 } as WorkplaneShape;
     expect(shapeDefaultsFromShape(seventyFiveBig)).toBeNull();
-    // What is saved besides the size still is, and starts both cards.
+    // What is saved besides the size still is.
     const saved = shapeDefaultsFromShape({ ...hundred, vesaHole: 5.5, height: 8 } as WorkplaneShape)!;
-    expect(saved).toMatchObject({ vesaHole: 5.5, height: 8 });
+    expect(saved).toMatchObject({ vesaHole: 5.5, height: 8, vesaSpacing: 100 });
     expect(saved.width).toBeUndefined();
-    expect(makeShapeFromAsset(card("vesaPlate75"), undefined, saved)).toMatchObject({ width: 95, depth: 95, vesaHole: 5.5, height: 8 });
-    expect(makeShapeFromAsset(card("vesaPlate100"), undefined, saved)).toMatchObject({ width: 120, depth: 120, vesaHole: 5.5, height: 8 });
+    expect(makeShapeFromAsset(card("vesaPlate75"), undefined, saved)).toMatchObject({ width: 120, depth: 120, vesaSpacing: 100, vesaHole: 5.5, height: 8 });
+    const seventyFive = shapeDefaultsFromShape({ ...makeShapeFromAsset(card("vesaPlate75")), vesaHole: 5.5, height: 8 } as WorkplaneShape)!;
+    expect(makeShapeFromAsset(card("vesaPlate75"), undefined, seventyFive)).toMatchObject({ width: 95, depth: 95, vesaSpacing: 75, vesaHole: 5.5, height: 8 });
   });
 
   it("keeps the corner a closed plate has instead of snapping it to 0", () => {
@@ -291,8 +294,9 @@ describe("VESA plate: the card a plate is held to", () => {
     expect(shapeDefaultsAsset("vesaPlate", 100)?.id).toBe("vesaPlate100");
     const hundred = makeShapeFromAsset(shapeDefaultsAsset("vesaPlate", 100)!);
     expect(hundred).toMatchObject({ width: 120, depth: 120, vesaSpacing: 100 });
-    // A 100 plate made a little thicker saves the thickness only, compared with its own card.
-    expect(shapeDefaultsFromShape({ ...hundred, height: 7 } as WorkplaneShape)).toEqual({ height: 7 });
+    // A 100 plate made a little thicker saves the thickness compared with its own card, and its pattern, which the one
+    // library card starts at 75 (Antigravity round 39, point 27).
+    expect(shapeDefaultsFromShape({ ...hundred, height: 7 } as WorkplaneShape)).toEqual({ height: 7, vesaSpacing: 100 });
   });
 });
 describe("VESA plate: the two cards of 1.198.0 became one", () => {

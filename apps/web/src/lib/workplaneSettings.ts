@@ -594,11 +594,13 @@ export function normalizeShapeCustomizations(value: unknown, fallback: ShapeCust
     }
     if (kind === "vesaPlate") {
       // Limits as MIN_VESA_HOLE and MAX_VESA_HOLE (lib/vesaPlate, which pulls in three.js and so is not imported here).
-      // The pattern (75 or 100) comes with the library entry; only the hole and the corner are kept, and brought within the plate when it is built.
+      // The pattern (75 or 100) is a setting of the one library card since it took the place of the two (Discussion #2590), kept
+      // like the hole and the corner (Antigravity round 39, point 27); those two are brought within the plate when it is built.
       // The one place every saved default passes (loading, saving, inserting, resetting): a size saved by an earlier version belongs to one card's
       // pattern (95 or 120 mm), and the plate follows its pattern, so none is kept.
       entry.width = undefined;
       entry.depth = undefined;
+      entry.vesaSpacing = source.vesaSpacing === 75 || source.vesaSpacing === 100 ? source.vesaSpacing : fallbackEntry?.vesaSpacing;
       entry.vesaHole = optionalShapeNumber(source.vesaHole, fallbackEntry?.vesaHole, 2, 10);
       entry.vesaCorner = optionalShapeNumber(source.vesaCorner, fallbackEntry?.vesaCorner, 0, MAX_CUSTOM_SHAPE_DIMENSION / 2);
     }

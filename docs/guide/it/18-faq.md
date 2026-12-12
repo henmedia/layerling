@@ -302,12 +302,6 @@ STL, OBJ e 3MF portano solo triangoli, e gli strumenti per gli spigoli funzionan
 
 Per saperne di più: [Rendere esatta una mesh importata](chapter:files-and-saving#rendere-esatta-una-mesh-importata)
 
-### Perché le copie di uno schema circolare sono così distanti?
-
-Uno schema circolare ruota le copie attorno a un centro, e la distanza del pezzo da quel centro è il raggio. Se non imposti un punto di rotazione, il centro è il centro del piano. Un pezzo lontano dal centro ottiene quindi un cerchio ampio. Per un anello stretto imposta {{ui:array.centerX}} e {{ui:array.centerY}} dello schema sulla posizione del pezzo stesso, oppure fai clic su una faccia del pezzo con {{ui:editor.tool.rotationPivot}} prima di aprire lo schema.
-
-Altro: [Schemi: righe e cerchi](chapter:select-and-arrange#schemi-righe-e-cerchi)
-
 ### Come posso smussare o arrotondare le aperture su un corpo con texture di superficie o una mesh fitta?
 
 {{ui:inspector.surfaceTexture}} trasforma una forma in una mesh fitta oltre il limite di 4.000 triangoli di {{ui:editor.tool.chamfer}} e {{ui:editor.tool.fillet}}, e ridurla a 4.000 triangoli con {{ui:editor.tool.simplify}} rovinerebbe scanalature o motivi sottili. Applica invece la texture per ultima: separa il gruppo, fai clic su {{ui:inspector.surfaceRemove}} ([[Alt+X]]) per riavere la forma esatta liscia, raggruppala con i fori, usa {{ui:editor.tool.chamfer}} o {{ui:editor.tool.fillet}} sui bordi e riapplica {{ui:inspector.surfaceTexture}} alla fine (lascia {{ui:inspector.surfaceInside}} disattivato o usa {{ui:inspector.surfaceFacesPick}} per applicare il motivo solo alle pareti esterne). Su una mesh STL importata, posiziona un {{ui:shape.cylinder}} come foro a filo dell'apertura con altezza pari allo smusso, attiva {{ui:inspector.keepProportions}} sotto {{ui:inspector.taper}}, imposta {{ui:prop.topWidth}} più largo di {{ui:prop.bottomWidth}} del doppio dello smusso e raggruppa per tagliare uno smusso a 45° direttamente nella mesh.
@@ -348,6 +342,12 @@ Se dividere, scalare o modificare un gruppo viene rifiutato con un messaggio che
 
 Per saperne di più: [Raggruppare](chapter:solids-and-holes#raggruppare)
 
+### Come modifico una parte all’interno di un gruppo?
+
+Seleziona il gruppo e premi [[E]], oppure fai doppio clic su di esso. Le parti si trovano allora separate e si possono modificare; quando termini, il gruppo viene ricostruito. I raccordi e gli smussi applicati al gruppo intero si perdono quando viene ricostruito.
+
+Per saperne di più: [Modificare un gruppo](chapter:solids-and-holes#modificare-un-gruppo)
+
 ### Posso collegare le copie in modo che cambiandone una cambino tutte?
 
 No, ed è voluto. layerling funziona come Tinkercad: ciò che vedi è ciò che hai, e cambiare una parte non ne cambia mai un'altra alle tue spalle. layerling non è un programma CAD parametrico e non vuole diventarlo. I collegamenti tra le parti solleverebbero domande in quasi ogni strumento (fori nei gruppi, specchiatura, arrotondare una sola copia, esportazione), renderebbero layerling più difficile da usare, soprattutto per i principianti, e richiederebbero moltissimo lavoro per costruirli e mantenerli. Per cambiare molte copie insieme, selezionale tutte: una misura che scrivi nelle loro impostazioni vale per ciascuna, e ognuna resta dov'è.
@@ -359,12 +359,6 @@ Per saperne di più: [Modificare più parti insieme](chapter:select-and-arrange#
 Una zona protetta agisce solo con i comandi che scalano o deformano un pezzo intorno a essa: {{ui:scalePercent.title}} (clic destro sul pezzo), l'allungamento e {{ui:inspector.deformKeepingZones}} per una rastremazione, una torsione o un'inclinazione. Se trascini una maniglia o digiti una misura, layerling scala l'intero pezzo come sempre e la zona non ha alcun effetto. Controlla anche che la zona si sovrapponga al pezzo e che {{ui:inspector.keepShapeZone}} sia selezionata nelle proprietà della zona.
 
 Per saperne di più: [Ridimensionare in percentuale](chapter:select-and-arrange#ridimensionare-in-percentuale)
-
-### Come modifico una parte all’interno di un gruppo?
-
-Seleziona il gruppo e premi [[E]], oppure fai doppio clic su di esso. Le parti si trovano allora separate e si possono modificare; quando termini, il gruppo viene ricostruito. I raccordi e gli smussi applicati al gruppo intero si perdono quando viene ricostruito.
-
-Per saperne di più: [Modificare un gruppo](chapter:solids-and-holes#modificare-un-gruppo)
 
 ### Come recupero una parte da uno stato precedente?
 
@@ -401,6 +395,12 @@ Per saperne di più: [Spaziatura uguale](chapter:select-and-arrange#spaziatura-u
 {{ui:editor.tool.hollow}} dà alle pareti e al fondo lo stesso spessore. Svuota prima il corpo, poi selezionalo e apri {{ui:faceTool.title}} nel gruppo {{ui:editor.section.mirrorPattern}}, fai clic sull’interno del fondo, scegli {{ui:faceTool.direction.out}}, lascia {{ui:faceTool.inset}} a 0 e imposta {{ui:faceTool.depth}} sullo spessore aggiuntivo, per esempio 2 mm per un fondo di 4 mm sotto pareti di 2 mm. Poi fai clic su {{ui:faceTool.apply}}. Le dimensioni esterne restano quelle che sono.
 
 Per saperne di più: [Estrudere una faccia verso l’esterno o l’interno](chapter:select-and-arrange#estrudere-una-faccia-verso-l-esterno-o-l-interno)
+
+### Perché le copie di uno schema circolare sono così distanti?
+
+Uno schema circolare ruota le copie attorno a un centro, e la distanza del pezzo da quel centro è il raggio. Se non imposti un punto di rotazione, il centro è il centro del piano. Un pezzo lontano dal centro ottiene quindi un cerchio ampio. Per un anello stretto imposta {{ui:array.centerX}} e {{ui:array.centerY}} dello schema sulla posizione del pezzo stesso, oppure fai clic su una faccia del pezzo con {{ui:editor.tool.rotationPivot}} prima di aprire lo schema.
+
+Altro: [Schemi: righe e cerchi](chapter:select-and-arrange#schemi-righe-e-cerchi)
 
 ### Come scelgo quale metà di una divisione riceve i perni?
 

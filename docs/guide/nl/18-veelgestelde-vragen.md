@@ -302,12 +302,6 @@ STL, OBJ en 3MF bevatten alleen driehoeken, en de randgereedschappen werken op m
 
 Meer: [Een geïmporteerde mesh exact maken](chapter:bestanden-en-opslaan#een-geimporteerde-mesh-exact-maken)
 
-### Waarom liggen de kopieën van een cirkelpatroon zo ver uit elkaar?
-
-Een cirkelpatroon draait de kopieën rond een middelpunt, en de afstand van het onderdeel tot dat middelpunt is de straal. Zonder ingesteld draaipunt is het middelpunt het midden van de plaat. Een onderdeel buiten het midden krijgt daardoor een grote cirkel. Voor een strakke ring zet je {{ui:array.centerX}} en {{ui:array.centerY}} in het patroon op de eigen positie van het onderdeel, of klik je vóór het openen van het patroon met {{ui:editor.tool.rotationPivot}} op een vlak van het onderdeel.
-
-Meer: [Patronen: rij en cirkel](chapter:selecteren-en-schikken#patronen-rij-en-cirkel)
-
 ### Hoe schuin ik openingen af of rond ik ze af op een lichaam met een oppervlaktestructuur of dichte mesh?
 
 {{ui:inspector.surfaceTexture}} verandert een vorm in een dichte driehoeksmesh boven de grens van 4.000 driehoeken van {{ui:editor.tool.chamfer}} en {{ui:editor.tool.fillet}}, en {{ui:editor.tool.simplify}} terugbrengen tot 4.000 driehoeken zou fijne groeven of patronen verpesten. Breng de structuur daarom pas als laatste aan: hef de groep op, klik op {{ui:inspector.surfaceRemove}} ([[Alt+X]]) om de gladde exacte vorm terug te krijgen, groepeer die met de gaten, pas {{ui:editor.tool.chamfer}} of {{ui:editor.tool.fillet}} toe op de randen en zet {{ui:inspector.surfaceTexture}} er pas aan het einde weer op (laat {{ui:inspector.surfaceInside}} uit of kies met {{ui:inspector.surfaceFacesPick}} alleen de buitenwanden). Bij een geïmporteerde STL-mesh zet je een {{ui:shape.cylinder}} als gat gelijk met de bovenkant van de opening met de hoogte van de afschuining, schakel je onder {{ui:inspector.taper}} {{ui:inspector.keepProportions}} in, maak je {{ui:prop.topWidth}} tweemaal de afschuining breder dan {{ui:prop.bottomWidth}} en groepeer je om direct een 45°-afschuining in de mesh te snijden.
@@ -348,6 +342,12 @@ Als splitsen, schalen of bewerken van een groep wordt geweigerd met een melding 
 
 Meer: [Groeperen](chapter:lichamen-en-gaten#groeperen)
 
+### Hoe wijzig ik één onderdeel binnen een groep?
+
+Selecteer de groep en druk op [[E]], of dubbelklik erop. De onderdelen liggen dan los en kun je wijzigen; als je klaar bent, wordt de groep opnieuw opgebouwd. Afrondingen en afschuiningen die op de hele groep waren aangebracht, gaan verloren bij het opnieuw opbouwen.
+
+Meer: [Een groep bewerken](chapter:lichamen-en-gaten#een-groep-bewerken)
+
 ### Kan ik kopieën koppelen, zodat het wijzigen van één ze allemaal wijzigt?
 
 Nee, en dat is met opzet. layerling werkt zoals Tinkercad: wat je ziet is wat je hebt, en het wijzigen van één onderdeel wijzigt nooit stiekem een ander. layerling is geen parametrisch CAD-programma en wil dat ook niet worden. Koppelingen tussen onderdelen zouden in bijna elk gereedschap vragen oproepen (gaten in groepen, spiegelen, slechts één kopie afronden, exporteren), layerling lastiger maken, vooral voor beginners, en zeer veel werk zijn om te bouwen en te onderhouden. Wil je veel kopieën tegelijk wijzigen, selecteer ze dan allemaal: een maat die je in hun instellingen typt, geldt voor elk ervan, en elk blijft waar het is.
@@ -359,12 +359,6 @@ Meer: [Meerdere onderdelen tegelijk veranderen](chapter:selecteren-en-schikken#m
 Een beschermde zone werkt alleen met de opdrachten die een onderdeel eromheen schalen of vervormen: {{ui:scalePercent.title}} (rechtsklik op het onderdeel), uitrekken en {{ui:inspector.deformKeepingZones}} voor een taps toelopen, verdraaien of scheeftrekken. Sleep je een greep of typ je een maat, dan schaalt layerling het hele onderdeel zoals altijd en heeft de zone geen effect. Controleer ook dat de zone het onderdeel overlapt en dat {{ui:inspector.keepShapeZone}} in de eigenschappen van de zone is aangevinkt.
 
 Meer: [Ongedaan maken](chapter:selecteren-en-schikken#ongedaan-maken)
-
-### Hoe wijzig ik één onderdeel binnen een groep?
-
-Selecteer de groep en druk op [[E]], of dubbelklik erop. De onderdelen liggen dan los en kun je wijzigen; als je klaar bent, wordt de groep opnieuw opgebouwd. Afrondingen en afschuiningen die op de hele groep waren aangebracht, gaan verloren bij het opnieuw opbouwen.
-
-Meer: [Een groep bewerken](chapter:lichamen-en-gaten#een-groep-bewerken)
 
 ### Hoe haal ik één onderdeel terug uit een eerdere stand?
 
@@ -401,6 +395,12 @@ Meer: [Gelijke tussenruimte](chapter:selecteren-en-schikken#gelijke-tussenruimte
 {{ui:editor.tool.hollow}} geeft de wanden en de bodem dezelfde dikte. Hol het lichaam eerst uit, selecteer het dan en open {{ui:faceTool.title}} in de groep {{ui:editor.section.mirrorPattern}}, klik op de binnenkant van de bodem, kies {{ui:faceTool.direction.out}}, laat {{ui:faceTool.inset}} op 0 staan en zet {{ui:faceTool.depth}} op de extra dikte, bijvoorbeeld 2 mm voor een bodem van 4 mm onder wanden van 2 mm. Klik daarna op {{ui:faceTool.apply}}. De buitenmaten blijven zoals ze zijn.
 
 Meer: [Een vlak naar buiten of naar binnen trekken](chapter:selecteren-en-schikken#een-vlak-naar-buiten-of-naar-binnen-trekken)
+
+### Waarom liggen de kopieën van een cirkelpatroon zo ver uit elkaar?
+
+Een cirkelpatroon draait de kopieën rond een middelpunt, en de afstand van het onderdeel tot dat middelpunt is de straal. Zonder ingesteld draaipunt is het middelpunt het midden van de plaat. Een onderdeel buiten het midden krijgt daardoor een grote cirkel. Voor een strakke ring zet je {{ui:array.centerX}} en {{ui:array.centerY}} in het patroon op de eigen positie van het onderdeel, of klik je vóór het openen van het patroon met {{ui:editor.tool.rotationPivot}} op een vlak van het onderdeel.
+
+Meer: [Patronen: rij en cirkel](chapter:selecteren-en-schikken#patronen-rij-en-cirkel)
 
 ### Hoe kies ik welke helft bij het splitsen de pennen krijgt?
 

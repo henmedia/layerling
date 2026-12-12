@@ -302,12 +302,6 @@ STL, OBJ och 3MF innehåller bara trianglar, och kantverktygen fungerar på mesh
 
 Mer: [Göra en importerad mesh exakt](chapter:files-and-saving#goera-en-importerad-mesh-exakt)
 
-### Varför ligger kopiorna i ett cirkelmönster så långt från varandra?
-
-Ett cirkelmönster vrider kopiorna runt en mittpunkt, och delens avstånd till mittpunkten är radien. Har du inte angett någon rotationspunkt är mittpunkten mitt på plattan. En del som står vid sidan om mitten får därför en stor cirkel. För en tät ring sätter du {{ui:array.centerX}} och {{ui:array.centerY}} i mönstret till delens egen position, eller klickar på en yta på delen med {{ui:editor.tool.rotationPivot}} innan du öppnar mönstret.
-
-Mer: [Mönster: rad och cirkel](chapter:select-and-arrange#moenster-rad-och-cirkel)
-
 ### Hur fasar eller avrundar jag öppningar på en kropp med ytstruktur eller ett tätt nät?
 
 {{ui:inspector.surfaceTexture}} gör om en form till ett tätt triangelnät över gränsen på 4 000 trianglar för {{ui:editor.tool.chamfer}} och {{ui:editor.tool.fillet}}, och {{ui:editor.tool.simplify}} ner till 4 000 trianglar skulle förstöra fina räfflor eller mönster. Lägg i stället på strukturen sist: dela upp gruppen, klicka på {{ui:inspector.surfaceRemove}} ([[Alt+X]]) för att få tillbaka den släta exakta formen, gruppera den med hålen, kör {{ui:editor.tool.chamfer}} eller {{ui:editor.tool.fillet}} på kanterna och lägg på {{ui:inspector.surfaceTexture}} igen på slutet (lämna {{ui:inspector.surfaceInside}} av eller välj bara ytterväggarna med {{ui:inspector.surfaceFacesPick}}). På ett importerat STL-nät sätter du en {{ui:shape.cylinder}} som hål i liv med öppningen med fasens höjd, slår på {{ui:inspector.keepProportions}} under {{ui:inspector.taper}}, gör {{ui:prop.topWidth}} dubbelt så mycket bredare än {{ui:prop.bottomWidth}} som fasen och grupperar för att skära en 45°-fas direkt i nätet.
@@ -348,6 +342,12 @@ Om delning, skalning eller redigering av en grupp nekas med ett meddelande som a
 
 Mer: [Gruppera](chapter:solids-and-holes#gruppera)
 
+### Hur ändrar jag en del inuti en grupp?
+
+Markera gruppen och tryck [[E]], eller dubbelklicka på den. Delarna ligger då var för sig och kan ändras; när du avslutar byggs gruppen upp igen. Avrundningar och fasningar som lagts på hela gruppen går förlorade när den byggs om.
+
+Mer: [Redigera en grupp](chapter:solids-and-holes#redigera-en-grupp)
+
 ### Kan jag länka kopior så att en ändring av en ändrar alla?
 
 Nej, och det är med flit. layerling fungerar som Tinkercad: det du ser är det du har, och en ändring av en del ändrar aldrig en annan bakom din rygg. layerling är inte ett parametriskt CAD-program och vill inte heller bli det. Länkar mellan delar skulle väcka frågor i nästan varje verktyg (hål i grupper, spegling, avrundning av bara en kopia, export), göra layerling svårare att använda, särskilt för nybörjare, och vara ett mycket stort arbete att bygga och hålla igång. Vill du ändra många kopior på en gång, markera alla: ett mått du skriver i deras inställningar gäller för var och en, och var och en stannar där den är.
@@ -359,12 +359,6 @@ Mer: [Ändra flera delar på en gång](chapter:select-and-arrange#aendra-flera-d
 En skyddad zon fungerar bara med de kommandon som skalar eller deformerar en del runt den: {{ui:scalePercent.title}} (högerklicka på delen), sträckning och {{ui:inspector.deformKeepingZones}} för avsmalning, vridning eller lutning. Om du drar i ett handtag eller skriver en storlek skalar layerling hela delen som vanligt, och zonen har ingen effekt. Kontrollera också att zonen överlappar delen och att {{ui:inspector.keepShapeZone}} är ikryssad i zonens egenskaper.
 
 Mer: [Skala i procent](chapter:select-and-arrange#skala-i-procent)
-
-### Hur ändrar jag en del inuti en grupp?
-
-Markera gruppen och tryck [[E]], eller dubbelklicka på den. Delarna ligger då var för sig och kan ändras; när du avslutar byggs gruppen upp igen. Avrundningar och fasningar som lagts på hela gruppen går förlorade när den byggs om.
-
-Mer: [Redigera en grupp](chapter:solids-and-holes#redigera-en-grupp)
 
 ### Hur får jag tillbaka en enda del från ett tidigare läge?
 
@@ -401,6 +395,12 @@ Mer: [Lika mellanrum](chapter:select-and-arrange#lika-mellanrum)
 {{ui:editor.tool.hollow}} ger väggarna och botten samma tjocklek. Urholka först kroppen, markera den sedan och öppna {{ui:faceTool.title}} i gruppen {{ui:editor.section.mirrorPattern}}, klicka på insidan av botten, välj {{ui:faceTool.direction.out}}, låt {{ui:faceTool.inset}} stå på 0 och ställ in {{ui:faceTool.depth}} på den extra tjockleken, till exempel 2 mm för en 4 mm tjock botten under 2 mm tjocka väggar. Klicka sedan på {{ui:faceTool.apply}}. Yttermåtten förblir som de är.
 
 Mer: [Dra ut eller trycka in en yta](chapter:select-and-arrange#dra-ut-eller-trycka-in-en-yta)
+
+### Varför ligger kopiorna i ett cirkelmönster så långt från varandra?
+
+Ett cirkelmönster vrider kopiorna runt en mittpunkt, och delens avstånd till mittpunkten är radien. Har du inte angett någon rotationspunkt är mittpunkten mitt på plattan. En del som står vid sidan om mitten får därför en stor cirkel. För en tät ring sätter du {{ui:array.centerX}} och {{ui:array.centerY}} i mönstret till delens egen position, eller klickar på en yta på delen med {{ui:editor.tool.rotationPivot}} innan du öppnar mönstret.
+
+Mer: [Mönster: rad och cirkel](chapter:select-and-arrange#moenster-rad-och-cirkel)
 
 ### Hur väljer jag vilken halva vid delning som får tapparna?
 

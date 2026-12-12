@@ -302,12 +302,6 @@ STL, OBJ og 3MF har bare trekanter med seg, og kantverktøyene fungerer på nett
 
 Mer: [Gjøre et importert nett eksakt](chapter:files-and-saving#making-an-imported-mesh-exact)
 
-### Hvorfor ligger kopiene i et sirkelmønster så langt fra hverandre?
-
-Et sirkelmønster dreier kopiene rundt et midtpunkt, og delens avstand til midtpunktet er radiusen. Har du ikke satt et rotasjonspunkt, er midtpunktet midten av platen. En del utenfor midten får derfor en stor sirkel. For en tett ring setter du {{ui:array.centerX}} og {{ui:array.centerY}} i mønsteret til delens egen posisjon, eller du klikker på en flate på delen med {{ui:editor.tool.rotationPivot}} før du åpner mønsteret.
-
-Mer: [Mønstre: rad og sirkel](chapter:select-and-arrange#m-nstre-rad-og-sirkel)
-
 ### Hvordan faser eller avrunder jeg åpninger på en kropp med overflatestruktur eller tett nett?
 
 {{ui:inspector.surfaceTexture}} gjør en form om til et tett trekantnett over grensen på 4 000 trekanter i {{ui:editor.tool.chamfer}} og {{ui:editor.tool.fillet}}, og {{ui:editor.tool.simplify}} ned til 4 000 trekanter vil ødelegge fine riller eller mønstre. Legg i stedet strukturen på til slutt: opphev grupperingen, klikk {{ui:inspector.surfaceRemove}} ([[Alt+X]]) for å få den glatte eksakte formen tilbake, grupper den med hullene, bruk {{ui:editor.tool.chamfer}} eller {{ui:editor.tool.fillet}} på kantene, og legg på {{ui:inspector.surfaceTexture}} til slutt (la {{ui:inspector.surfaceInside}} stå av, eller bruk {{ui:inspector.surfaceFacesPick}} slik at bare ytterveggene får mønsteret). På et importert STL-nett setter du en {{ui:shape.cylinder}} som hull i flukt med åpningen med fasens høyde, slår på {{ui:inspector.keepProportions}} under {{ui:inspector.taper}}, gjør {{ui:prop.topWidth}} dobbelt så mye bredere enn {{ui:prop.bottomWidth}} som fasen, og grupperer for å skjære en 45°-fas rett i nettet.
@@ -348,6 +342,12 @@ Hvis deling, skalering eller redigering av en gruppe avvises med en melding som 
 
 Mer: [Gruppering](chapter:solids-and-holes#grouping)
 
+### Hvordan endrer jeg én del inni en gruppe?
+
+Velg gruppen og trykk på [[E]], eller dobbeltklikk på den. Delene ligger da hver for seg og kan endres; når du fullfører, bygges gruppen på nytt. Avrundinger og faser som var lagt på hele gruppen, går tapt når den bygges på nytt.
+
+Mer: [Redigere en gruppe](chapter:solids-and-holes#editing-a-group)
+
 ### Kan jeg koble kopier sammen, slik at en endring av én endrer alle?
 
 Nei, og det er med vilje. layerling fungerer som Tinkercad: det du ser, er det du har, og en endring av én del endrer aldri en annen bak ryggen din. layerling er ikke et parametrisk CAD-program og vil heller ikke bli det. Koblinger mellom deler ville reise spørsmål i nesten hvert verktøy (hull i grupper, speiling, avrunding av bare én kopi, eksport), gjøre layerling vanskeligere å bruke, særlig for nybegynnere, og være svært mye arbeid å bygge og holde i gang. Vil du endre mange kopier på én gang, velg alle: en størrelse du skriver inn i innstillingene, gjelder for hver av dem, og hver blir der den er.
@@ -359,12 +359,6 @@ Mer: [Endre flere deler samtidig](chapter:select-and-arrange#endre-flere-deler-s
 En beskyttet sone virker bare med kommandoene som skalerer eller deformerer en del rundt den: {{ui:scalePercent.title}} (høyreklikk på delen), strekking og {{ui:inspector.deformKeepingZones}} for avsmalning, vridning eller helning. Hvis du drar i et håndtak eller skriver inn en størrelse, skalerer layerling hele delen som vanlig, og sonen har ingen virkning. Sjekk også at sonen overlapper delen og at {{ui:inspector.keepShapeZone}} er avkrysset i sonens egenskaper.
 
 Mer: [Skalere i prosent](chapter:select-and-arrange#skalere-i-prosent)
-
-### Hvordan endrer jeg én del inni en gruppe?
-
-Velg gruppen og trykk på [[E]], eller dobbeltklikk på den. Delene ligger da hver for seg og kan endres; når du fullfører, bygges gruppen på nytt. Avrundinger og faser som var lagt på hele gruppen, går tapt når den bygges på nytt.
-
-Mer: [Redigere en gruppe](chapter:solids-and-holes#editing-a-group)
 
 ### Hvordan henter jeg tilbake én del fra en tidligere tilstand?
 
@@ -401,6 +395,12 @@ Mer: [Lik avstand](chapter:select-and-arrange#equal-gaps)
 Verktøyet {{ui:editor.tool.hollow}} gir veggene og bunnen samme tykkelse. Hul ut legemet først, velg det deretter og åpne {{ui:faceTool.title}} i gruppen {{ui:editor.section.mirrorPattern}}, klikk på innsiden av bunnen, velg {{ui:faceTool.direction.out}}, la {{ui:faceTool.inset}} stå på 0 og sett {{ui:faceTool.depth}} til den ekstra tykkelsen, for eksempel 2 mm for en 4 mm bunn under 2 mm vegger. Klikk deretter på {{ui:faceTool.apply}}. Yttermålet forblir som det er.
 
 Mer: [Skyve en flate ut eller inn](chapter:select-and-arrange#pushing-a-face-out-or-in)
+
+### Hvorfor ligger kopiene i et sirkelmønster så langt fra hverandre?
+
+Et sirkelmønster dreier kopiene rundt et midtpunkt, og delens avstand til midtpunktet er radiusen. Har du ikke satt et rotasjonspunkt, er midtpunktet midten av platen. En del utenfor midten får derfor en stor sirkel. For en tett ring setter du {{ui:array.centerX}} og {{ui:array.centerY}} i mønsteret til delens egen posisjon, eller du klikker på en flate på delen med {{ui:editor.tool.rotationPivot}} før du åpner mønsteret.
+
+Mer: [Mønstre: rad og sirkel](chapter:select-and-arrange#m-nstre-rad-og-sirkel)
 
 ### Hvordan velger jeg hvilken halvdel av en deling som får tappene?
 

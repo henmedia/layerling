@@ -85,6 +85,9 @@ export function shapeDefaultsFromShape(shape: WorkplaneShape, existing: ShapeCus
     take("depth", shapeDepth(shape), shapeDepth(app));
   }
   take("height", shape.height, app.height);
+  // The pattern itself is a setting of the one card, which starts with 75 (Antigravity round 39, point 27): a plate of the
+  // 100 pattern saves it, so "Save as default" is offered for it and a new plate comes with it.
+  if (shape.kind === "vesaPlate") take("vesaSpacing", shape.vesaSpacing === 100 ? 100 : 75, 75);
   SHAPE_DEFAULT_FIELDS.forEach((key) => take(key, (shape as Record<string, unknown>)[key], (app as Record<string, unknown>)[key]));
   const keptLimit = existing[shape.kind]?.maxDimension;
   if (keptLimit !== undefined) picked.maxDimension = keptLimit;

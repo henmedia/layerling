@@ -11,6 +11,7 @@ import {
   favoriteColumns,
   moveFavoriteTool,
   moveFavoriteToolTo,
+  readFavoriteTools,
   setFavoriteTool,
   setFavoritesCollapsed,
   setFavoritesColumns,
@@ -54,8 +55,11 @@ function FavoriteSlots({ items, vertical }: { items: FavoriteItem[]; vertical: b
     const rect = (slot.firstElementChild ?? slot).getBoundingClientRect();
     // Dropped on the far half of a button, the favourite goes after it.
     const after = vertical ? y > rect.top + rect.height / 2 : x > rect.left + rect.width / 2;
-    const without = items.map((item) => item.id).filter((entry) => entry !== id);
-    moveFavoriteToolTo(id, without.indexOf(target) + (after ? 1 : 0));
+    // Counted in the whole list: a favourite whose tool is not offered here has no slot but keeps its place in it.
+    const without = readFavoriteTools().ids.filter((entry) => entry !== id);
+    const at = without.indexOf(target);
+    if (at < 0) return;
+    moveFavoriteToolTo(id, at + (after ? 1 : 0));
   };
   const dropOn = (event: DragEvent<HTMLDivElement>, target: string) => {
     const id = event.dataTransfer.getData(DRAG_TYPE);

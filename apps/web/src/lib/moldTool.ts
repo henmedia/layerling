@@ -336,7 +336,8 @@ export function normalizeMoldOptions(value?: Partial<Record<keyof MoldOptions, u
     direction: pickOne(raw.direction, MOLD_DIRECTIONS, defaults.direction),
     castMaterial: pickOne(raw.castMaterial, MOLD_CAST_MATERIALS, defaults.castMaterial),
     outer: pickOne(raw.outer, MOLD_OUTERS, defaults.outer),
-    output: pickOne(raw.output, MOLD_OUTPUTS, defaults.output),
+    // Closed round the master only for a two-part mold, as the panel offers it; other kinds (from MCP or a stored mold) print.
+    output: kind === "twoPart" ? pickOne(raw.output, MOLD_OUTPUTS, defaults.output) : "print",
     pieces: pickOne(raw.pieces, MOLD_PIECES, defaults.pieces),
     pour: pickOne(raw.pour, MOLD_POURS, defaults.pour),
     boxShape: pickOne(raw.boxShape, MOLD_BOX_SHAPES, defaults.boxShape),
@@ -2680,9 +2681,9 @@ export function moldForSolid(runtime: ManifoldToplevel, body: ManifoldSolid, giv
       : undefined;
     const placed: MoldPart[] = parts.map(({ role, solid: made, number }) => {
       const named = number !== undefined ? { role, number } : { role };
-      // A die is not closed round a master: its punch and die are made apart, the die to be turned over onto the punch, so
-      // "assembled" (set for a two-part mold and kept when the kind changes) would put both in the same space.
-      if (!layout || (options.output === "assembled" && options.kind !== "die")) {
+      // "Assembled" is a two-part mold's setting (the only kind whose panel shows it): a die's punch and die are made apart,
+      // the die to be turned over onto the punch, and the other kinds are laid out as they print, whatever was left set.
+      if (!layout || (options.output === "assembled" && options.kind === "twoPart")) {
         // Closed round the master, turned back from the opening's frame.
         const back = keep(created, made.transform(frameFrom));
         const scene = keep(created, back.transform(UP_TO_SCENE));

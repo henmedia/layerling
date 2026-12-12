@@ -302,12 +302,6 @@ STL, OBJ et 3MF n'apportent que des triangles, et les outils d'arêtes travaille
 
 Pour en savoir plus : [Rendre exact un maillage importé](chapter:files-and-saving#rendre-exact-un-maillage-importe)
 
-### Pourquoi les copies d'un modèle circulaire sont-elles si éloignées ?
-
-Un modèle circulaire fait tourner les copies autour d'un centre, et la distance entre la pièce et ce centre est le rayon. Si vous ne définissez pas de pivot de rotation, le centre est le milieu du plateau. Une pièce éloignée du milieu obtient donc un grand cercle. Pour un anneau serré, mettez {{ui:array.centerX}} et {{ui:array.centerY}} du modèle sur la position de la pièce elle-même, ou cliquez sur une face de la pièce avec {{ui:editor.tool.rotationPivot}} avant d'ouvrir le modèle.
-
-Plus : [Modèles : rangée et cercle](chapter:select-and-arrange#modeles-rangee-et-cercle)
-
 ### Comment chanfreiner ou arrondir des ouvertures sur un corps avec une texture de surface ou un maillage dense ?
 
 {{ui:inspector.surfaceTexture}} transforme une forme en un maillage dense dépassant la limite de 4 000 triangles de {{ui:editor.tool.chamfer}} et {{ui:editor.tool.fillet}}, et descendre à 4 000 triangles avec {{ui:editor.tool.simplify}} détruirait les rainures ou motifs fins. Appliquez plutôt la texture en dernier : dissociez, cliquez sur {{ui:inspector.surfaceRemove}} ([[Alt+X]]) pour retrouver la forme exacte lisse, groupez-la avec les trous, appliquez {{ui:editor.tool.chamfer}} ou {{ui:editor.tool.fillet}} sur les bords, puis remettez {{ui:inspector.surfaceTexture}} à la fin (laissez {{ui:inspector.surfaceInside}} désactivé ou utilisez {{ui:inspector.surfaceFacesPick}} pour ne texturer que les parois extérieures). Sur un maillage STL importé, placez un {{ui:shape.cylinder}} en trou au ras de l'ouverture avec la hauteur du chanfrein, activez {{ui:inspector.keepProportions}} sous {{ui:inspector.taper}}, rendez {{ui:prop.topWidth}} plus large que {{ui:prop.bottomWidth}} de deux fois le chanfrein et groupez pour tailler un chanfrein à 45° directement dans le maillage.
@@ -348,6 +342,12 @@ Si la découpe, le redimensionnement ou la modification d'un groupe est refusé 
 
 Pour en savoir plus : [Regroupement](chapter:solids-and-holes#grouping)
 
+### Comment modifier une pièce à l'intérieur d'un groupe ?
+
+Sélectionnez le groupe et appuyez sur [[E]], ou double-cliquez dessus. Les pièces sont alors séparées et peuvent être modifiées ; quand vous terminez, le groupe est reconstruit. Les congés et chanfreins qui avaient été appliqués au groupe entier sont perdus lors de sa reconstruction.
+
+Pour en savoir plus : [Modifier un groupe](chapter:solids-and-holes#modifier-un-groupe)
+
 ### Puis-je lier des copies pour qu'en modifier une les modifie toutes ?
 
 Non, et c'est voulu. layerling fonctionne comme Tinkercad : ce que vous voyez est ce que vous avez, et modifier une pièce n'en modifie jamais une autre dans votre dos. layerling n'est pas un logiciel de CAO paramétrique et ne souhaite pas le devenir. Des liens entre pièces soulèveraient des questions dans presque chaque outil (trous dans les groupes, symétrie, arrondi d'une seule copie, export), rendraient layerling plus difficile à utiliser, surtout pour les débutants, et demanderaient énormément de travail à programmer et à maintenir. Pour modifier plusieurs copies d'un coup, sélectionnez-les toutes : une dimension saisie dans leurs réglages s'applique à chacune, et chacune reste à sa place.
@@ -359,12 +359,6 @@ Pour en savoir plus : [Changer plusieurs pièces à la fois](chapter:select-and-
 Une zone protégée n'agit qu'avec les commandes qui mettent une pièce à l'échelle ou la déforment autour d'elle : {{ui:scalePercent.title}} (clic droit sur la pièce), l'étirement, et {{ui:inspector.deformKeepingZones}} pour un effilement, une torsion ou une inclinaison. Si vous tirez une poignée ou saisissez une dimension, layerling met toute la pièce à l'échelle comme d'habitude et la zone n'a aucun effet. Vérifiez aussi que la zone chevauche la pièce et que {{ui:inspector.keepShapeZone}} est coché dans les propriétés de la zone.
 
 Pour en savoir plus : [Mise à l'échelle en pourcentage](chapter:select-and-arrange#mise-a-l-echelle-en-pourcentage)
-
-### Comment modifier une pièce à l'intérieur d'un groupe ?
-
-Sélectionnez le groupe et appuyez sur [[E]], ou double-cliquez dessus. Les pièces sont alors séparées et peuvent être modifiées ; quand vous terminez, le groupe est reconstruit. Les congés et chanfreins qui avaient été appliqués au groupe entier sont perdus lors de sa reconstruction.
-
-Pour en savoir plus : [Modifier un groupe](chapter:solids-and-holes#modifier-un-groupe)
 
 ### Comment récupérer une pièce d'un état antérieur ?
 
@@ -401,6 +395,12 @@ Pour en savoir plus : [Espacement égal](chapter:select-and-arrange#espacement-e
 {{ui:editor.tool.hollow}} donne aux parois et au fond la même épaisseur. Évide d’abord le corps, sélectionne-le ensuite et ouvre {{ui:faceTool.title}} dans le groupe {{ui:editor.section.mirrorPattern}}, clique sur l’intérieur du fond, choisis {{ui:faceTool.direction.out}}, laisse {{ui:faceTool.inset}} à 0 et règle {{ui:faceTool.depth}} sur l’épaisseur supplémentaire, par exemple 2 mm pour un fond de 4 mm sous des parois de 2 mm. Clique ensuite sur {{ui:faceTool.apply}}. Les dimensions extérieures restent inchangées.
 
 Pour en savoir plus : [Tirer une face vers l'extérieur ou l'intérieur](chapter:select-and-arrange#tirer-une-face-vers-l-exterieur-ou-l-interieur)
+
+### Pourquoi les copies d'un modèle circulaire sont-elles si éloignées ?
+
+Un modèle circulaire fait tourner les copies autour d'un centre, et la distance entre la pièce et ce centre est le rayon. Si vous ne définissez pas de pivot de rotation, le centre est le milieu du plateau. Une pièce éloignée du milieu obtient donc un grand cercle. Pour un anneau serré, mettez {{ui:array.centerX}} et {{ui:array.centerY}} du modèle sur la position de la pièce elle-même, ou cliquez sur une face de la pièce avec {{ui:editor.tool.rotationPivot}} avant d'ouvrir le modèle.
+
+Plus : [Modèles : rangée et cercle](chapter:select-and-arrange#modeles-rangee-et-cercle)
 
 ### Comment choisir quelle moitié d'un fractionnement reçoit les tenons ?
 
