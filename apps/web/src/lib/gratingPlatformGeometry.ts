@@ -51,10 +51,11 @@ function platformPieces(layout: GratingPlatformLayout): Piece[] {
   for (const run of layout.runs) {
     // The posts stand on the frame from the deck's underside, so they are joined to it.
     for (const post of run.posts) pieces.push(box(post, 0, crown));
-    pieces.push(box(run.box, crown - rail, crown));
+    // A rail thicker than the railing is high stays within it: never below the floor nor above the posts.
+    pieces.push(box(run.box, Math.max(0, crown - rail), crown));
     if (s.platformMidrail) {
       const middle = top + s.platformRailHeight / 2;
-      pieces.push(box(run.box, middle - rail / 2, middle + rail / 2));
+      pieces.push(box(run.box, Math.max(top, middle - rail / 2), Math.min(crown, middle + rail / 2)));
     }
     if (s.platformToePlate) pieces.push(box(run.box, 0, Math.min(crown, top + s.platformToeHeight)));
   }

@@ -12,7 +12,7 @@ import { editorHistoryEntry } from "@/lib/editorHistory";
 import { DEFAULT_SNAP_GRID, DEFAULT_WORKPLANE_WORKSPACE, normalizeShapeCustomizations } from "@/lib/workplaneSettings";
 import { makeShapeFromAsset, shapeAssetDefaultDimensions, toolbarShapeAssets } from "@/lib/shapeCatalog";
 import { SHAPE_LIBRARY_SECTIONS } from "@/lib/shapeLibrarySections";
-import { workplaneShapesEqual } from "@/lib/workplaneShapes";
+import { shapeSupportsTaper, workplaneShapesEqual } from "@/lib/workplaneShapes";
 import { MCP_SHAPE_SETTING_KEYS } from "@/lib/mcpShapeSettings";
 import { MESSAGES_EN } from "@/lib/messages.en";
 import { guideSectionForShape } from "@/lib/guideLinks";
@@ -91,6 +91,8 @@ describe("the grating platform's measures", () => {
     expect(gratingPlatformLayout({ platformGrating: "open" }).warnings).toEqual(["thinBars"]);
     expect(gratingPlatformLayout({ platformGrating: "open", platformBar: 0.5, platformCrossBar: 0.5, platformGap: 0.2 }).warnings).toEqual(["narrowGaps"]);
     expect(gratingPlatformLayout({ platformRailThickness: 0.3 }).warnings).toEqual(["thinRail"]);
+    // Cross bars alone, no main bar fitting, still warn when they are thin (Gemini round 1).
+    expect(gratingPlatformLayout({ platformGrating: "open", platformGap: 10 }).warnings).toEqual(["thinBars"]);
     expect(gratingPlatformLayout({ ...NO_RAILS, platformRailThickness: 0.3 }).warnings).toEqual([]);
     const deep = gratingPlatformLayout({ platformReliefDepth: 1 });
     expect(deep.warnings).toEqual(["reliefTooDeep"]);
@@ -119,6 +121,9 @@ describe("the grating platform's body", () => {
       cases.push({ platformGrating, platformRailFront: false, platformMidrail: false, platformToePlate: false });
       cases.push({ platformGrating, platformFrame: 4 }, { platformGrating, platformGap: 20 }, { platformGrating, platformCrossSpacing: 50 });
       cases.push({ platformGrating, platformLength: 40, platformWidth: 3, platformPostSpacing: 0.5, platformOpening: "front", platformOpeningWidth: 0.2 });
+      // Rails thicker than the railing is high or the deck is wide, and cross bars wider than the field stay in the box (Gemini round 1).
+      cases.push({ platformGrating, platformRailHeight: 0.5, platformRailThickness: 2 }, { platformGrating, platformRailHeight: 1, platformRailThickness: 1.5 });
+      cases.push({ platformGrating, platformWidth: 1, platformRailThickness: 2 }, { platformGrating, platformLength: 3, platformFrame: 0.5, platformCrossSpacing: 1, platformCrossBar: 5 });
     }
     for (const extra of cases) {
       const source = shape(extra);
@@ -168,6 +173,8 @@ describe("the grating platform in the editor", () => {
     expect(created).toMatchObject({ kind: "gratingPlatform", platformLength: 12, platformWidth: 8, platformFrame: 0.8, platformGrating: "relief", platformOpening: "left", platformOpeningWidth: 4 });
     expect(MESSAGES_EN["shape.gratingPlatform"]).toBe("Grating platform");
     expect(guideSectionForShape(created)).toBe("gratingPlatform");
+    // Taper and twist would bend its millimetre bars and posts, as on the ladder and the stairs (Gemini round 1).
+    expect(shapeSupportsTaper("gratingPlatform")).toBe(false);
   });
 
   it("keeps the middle of the deck's underside in place when a setting changes its box, also turned", () => {

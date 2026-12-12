@@ -205,9 +205,14 @@ export function gratingPlatformLayout(fields: GratingPlatformFields): GratingPla
     crossPitch = along / (crossCount + 1);
     const crossStart = alongX ? inner.x0 : inner.z0;
     const half = s.platformCrossBar / 2;
+    // A cross bar wider than the room between its neighbours stays within the field and the frame, never past the deck.
+    const lowest = crossStart - reach;
+    const highest = crossStart + along + reach;
     for (let i = 1; i <= crossCount; i += 1) {
       const middle = crossStart + crossPitch * i;
-      crossBars.push(alongX ? { x0: middle - half, x1: middle + half, z0: inner.z0 - reach, z1: inner.z1 + reach } : { x0: inner.x0 - reach, x1: inner.x1 + reach, z0: middle - half, z1: middle + half });
+      const a = Math.max(lowest, middle - half);
+      const b = Math.min(highest, middle + half);
+      crossBars.push(alongX ? { x0: a, x1: b, z0: inner.z0 - reach, z1: inner.z1 + reach } : { x0: inner.x0 - reach, x1: inner.x1 + reach, z0: a, z1: b });
     }
   }
   let backing = 0;
@@ -220,7 +225,7 @@ export function gratingPlatformLayout(fields: GratingPlatformFields): GratingPla
     }
   } else if (inner) {
     const min = s.platformMinimum;
-    if (bars.length && (s.platformBar < min - EPS || (crossBars.length > 0 && s.platformCrossBar < min - EPS))) warnings.push("thinBars");
+    if ((bars.length > 0 && s.platformBar < min - EPS) || (crossBars.length > 0 && s.platformCrossBar < min - EPS)) warnings.push("thinBars");
     if (gap < min - EPS || (crossBars.length > 0 && crossPitch - s.platformCrossBar < min - EPS)) warnings.push("narrowGaps");
   }
 
@@ -244,9 +249,11 @@ export function gratingPlatformLayout(fields: GratingPlatformFields): GratingPla
     if (edge === "left") return { x: -halfL + d, z: -halfW + t };
     return { x: halfL - d, z: -halfW + t };
   };
+  // A railing thicker than the deck is deep reaches only to the far edge, never past it.
+  const across = (edge: GratingPlatformEdge) => Math.min(rail, edge === "front" || edge === "back" ? s.platformWidth : s.platformLength);
   const span = (edge: GratingPlatformEdge, a: number, b: number): GratingPlatformBox => {
     const p = plan(edge, a, 0);
-    const q = plan(edge, b, rail);
+    const q = plan(edge, b, across(edge));
     return { x0: Math.min(p.x, q.x), x1: Math.max(p.x, q.x), z0: Math.min(p.z, q.z), z1: Math.max(p.z, q.z) };
   };
   const runs: GratingPlatformRailRun[] = [];
