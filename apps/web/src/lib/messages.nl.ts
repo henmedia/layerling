@@ -7414,7 +7414,7 @@ export const MESSAGES_NL: Record<MessageKey, string> = {
   "lid.hookClaspsName": "{name} haaksluitingen",
   "status.lidHookClasps": "{count} haaksluiting(en), op hun plek op hun pennen op het lichaam geprint: zet het deksel erop en zwaai elke haak omhoog om de nok op de neus van het deksel; duw het lipje naar links om te openen.",
   "lid.stackTop": "Stapelbak bovenop",
-  "lid.stackTopHint": "Het deksel wordt rechtop geprint en draagt bovenop in een bak de volgende stapelbare doos (Uithollen, Stapelbaar). Met een scharnier achter de achterwand is het zo hoog als de knokkels nodig hebben om zonder support te printen.",
+  "lid.stackTopHint": "Het deksel wordt rechtop geprint en draagt bovenop in een bak de volgende stapelbare doos (Uithollen, Stapelbaar). Met een scharnier achter de achterwand is het zo hoog als de knokkels nodig hebben om zonder support te printen. Een doos zonder voet staat met zijn hele bodem in de bak, met de speling rondom, waar het deksel breder is dan de doos: een opzet-, schroef- of bajonetdeksel.",
   "lid.error.hingeAlready": "Dit lichaam heeft al een scharnier van een eerder deksel; de knokkels staan boven de rand. Maak dat deksel eerst ongedaan (Ctrl+Z), of hef de groep op en verwijder de scharnierknokkels.",
   "lid.error.textureAgain": "De textuur kon niet opnieuw op de doos worden gelegd met het gewijzigde deksel, dus er is niets veranderd. Haal de textuur eraf, wijzig het deksel en leg de textuur opnieuw.",
   "lid.error.stackTopType": "Een stapelbak bovenop gaat nog niet met dit soort deksel of scharnier.",

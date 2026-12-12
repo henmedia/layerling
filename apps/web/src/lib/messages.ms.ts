@@ -7341,7 +7341,7 @@ export const MESSAGES_MS: Partial<Record<MessageKey, string>> = {
   "lid.hookClaspsName": "Cangkuk {name}",
   "status.lidHookClasps": "{count} cangkuk, dicetak di tempatnya pada pin di badan: pasang penutup dan hayunkan setiap cangkuk ke atas mengelilingi pasak pada hidung penutup; tolak tabnya ke kiri untuk membuka.",
   "lid.stackTop": "Bahagian atas bertindan",
-  "lid.stackTopHint": "Penutup dicetak tegak dan membawa kotak boleh tindan seterusnya (Rongga, Boleh Tindan) dalam dulang di atasnya. Dengan engsel di belakang, ia cukup tinggi untuk buku engsel dicetak tanpa sokongan.",
+  "lid.stackTopHint": "Penutup dicetak tegak dan membawa kotak boleh tindan seterusnya (Rongga, Boleh Tindan) dalam dulang di atasnya. Dengan engsel di belakang, ia cukup tinggi untuk buku engsel dicetak tanpa sokongan. Kotak tanpa kaki berdiri dalam dulang dengan seluruh tapaknya, dengan celah di sekeliling, jika penutup lebih lebar daripada kotak: penutup tudung, skru atau bayonet.",
   "lid.error.hingeAlready": "Badan ini sudah mempunyai engsel daripada penutup terdahulu; buku engselnya berada di atas bibir. Batalkan penutup itu dahulu (Ctrl+Z), atau nyahkumpulan badan dan padam buku engsel.",
   "lid.error.textureAgain": "Tekstur tidak dapat diletakkan semula pada kotak dengan penutup yang diubah, jadi tiada apa yang diubah. Tanggalkan tekstur, ubah penutup dan letakkan tekstur semula.",
   "lid.error.stackTopType": "Bahagian atas bertindan belum sesuai dengan jenis penutup atau engsel ini.",

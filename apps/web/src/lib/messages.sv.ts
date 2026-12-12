@@ -7408,7 +7408,7 @@ export const MESSAGES_SV: Partial<Record<MessageKey, string>> = {
   "lid.hookClaspsName": "{name} hakar",
   "status.lidHookClasps": "{count} hake/hakar, utskrivna på plats på sina stift på kroppen: lägg på locket och sväng upp varje hake runt tappen på lockets nos; skjut fliken åt vänster för att öppna.",
   "lid.stackTop": "Stapelbricka ovanpå",
-  "lid.stackTopHint": "Locket skrivs ut stående och bär nästa stapelbara låda (Urholka, Stapelbar) i en bricka ovanpå. Med ett gångjärn bakom bakväggen är det så högt som gångjärnsknogarna behöver för att skrivas ut utan stöd.",
+  "lid.stackTopHint": "Locket skrivs ut stående och bär nästa stapelbara låda (Urholka, Stapelbar) i en bricka ovanpå. Med ett gångjärn bakom bakväggen är det så högt som gångjärnsknogarna behöver för att skrivas ut utan stöd. En låda utan fot står i brickan med hela sin botten, med spelet runt om, där locket är bredare än lådan: ett hatt-, skruv- eller bajonettlock.",
   "lid.error.hingeAlready": "Den här kroppen har redan ett gångjärn från ett tidigare lock; knogarna står över kanten. Ångra det locket först (Ctrl+Z), eller dela upp gruppen och ta bort gångjärnsknogarna.",
   "lid.error.textureAgain": "Texturen kunde inte läggas på lådan igen med det ändrade locket, så inget ändrades. Ta bort texturen, ändra locket och lägg på texturen igen.",
   "lid.error.stackTopType": "En stapelbricka går ännu inte med den här sortens lock eller gångjärn.",

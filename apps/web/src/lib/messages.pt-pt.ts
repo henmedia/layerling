@@ -7341,7 +7341,7 @@ export const MESSAGES_PT_PT: Partial<Record<MessageKey, string>> = {
   "lid.hookClaspsName": "Fechos de gancho de {name}",
   "status.lidHookClasps": "{count} fecho(s) de gancho, impressos no sítio sobre os seus pinos no corpo: coloque a tampa e levante cada gancho em volta do pino-guia do nariz da tampa; empurre a patilha para a esquerda para abrir.",
   "lid.stackTop": "Tabuleiro para empilhar em cima",
-  "lid.stackTopHint": "A tampa imprime-se de pé e leva em cima, num tabuleiro, a próxima caixa empilhável (Escavar, Empilhável). Com uma dobradiça atrás da parede de trás, fica tão alta quanto os nós precisam para imprimir sem suportes.",
+  "lid.stackTopHint": "A tampa imprime-se de pé e leva em cima, num tabuleiro, a próxima caixa empilhável (Escavar, Empilhável). Com uma dobradiça atrás da parede de trás, fica tão alta quanto os nós precisam para imprimir sem suportes. Uma caixa sem pé assenta no tabuleiro com toda a base, com a folga à volta, quando a tampa é mais larga do que a caixa: uma tampa sobreposta, de rosca ou de baioneta.",
   "lid.error.hingeAlready": "Este corpo já tem uma dobradiça de uma tampa anterior; os nós ficam acima da borda. Anula primeiro essa tampa (Ctrl+Z), ou desagrupa o corpo e apaga os nós da dobradiça.",
   "lid.error.textureAgain": "Não foi possível voltar a aplicar a textura à caixa com a tampa alterada, por isso nada foi mudado. Retire a textura, altere a tampa e volte a aplicar a textura.",
   "lid.error.stackTopType": "O tabuleiro para empilhar ainda não funciona com este tipo de tampa ou de dobradiça.",

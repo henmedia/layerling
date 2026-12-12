@@ -7376,7 +7376,7 @@ export const MESSAGES_NB: Partial<Record<MessageKey, string>> = {
   "lid.hookClaspsName": "{name} kroklåser",
   "status.lidHookClasps": "Kroklåser ({count} stk.), skrevet ut ferdig montert på pinnene sine på legemet: legg på lokket og sving hver krok opp rundt tappen på lokkets nese; dytt fliken mot venstre for å åpne.",
   "lid.stackTop": "Stabletopp",
-  "lid.stackTopHint": "Lokket skrives ut oppreist og bærer neste stabelbare boks (Hul ut, Stabelbar) i en fordypning på oversiden. Med hengsel bak blir det så høyt som hengselleddene trenger for å skrives ut uten støtte.",
+  "lid.stackTopHint": "Lokket skrives ut oppreist og bærer neste stabelbare boks (Hul ut, Stabelbar) i en fordypning på oversiden. Med hengsel bak blir det så høyt som hengselleddene trenger for å skrives ut uten støtte. En boks uten fot står i fordypningen med hele bunnen, med spalten rundt, der lokket er bredere enn boksen: et hette-, skru- eller bajonettlokk.",
   "lid.error.hingeAlready": "Dette legemet har allerede et hengsel fra et tidligere lokk; hengselleddene stikker opp over kanten. Angre det lokket først (Ctrl+Z), eller del opp gruppen og slett hengselleddene.",
   "lid.error.textureAgain": "Teksturen kunne ikke legges på boksen igjen med det endrede lokket, så ingenting ble endret. Ta av teksturen, endre lokket og legg teksturen på igjen.",
   "lid.error.stackTopType": "Stabletopp fungerer ikke med denne typen lokk eller hengsel ennå.",
