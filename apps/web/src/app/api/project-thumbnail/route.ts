@@ -170,7 +170,11 @@ export async function POST(request: Request) {
 
     return NextResponse.json({ version: Date.now() });
   } catch (error) {
-    return NextResponse.json({ error: error instanceof Error ? error.message : "Could not save thumbnail" }, { status: 500 });
+    // What the file system said carries the server's own paths: it goes to the log, the browser gets the plain sentence
+    // (as shared-projects does).
+    const fromDisk = error instanceof Error && (typeof (error as NodeJS.ErrnoException).code === "string" || typeof (error as NodeJS.ErrnoException).syscall === "string");
+    if (fromDisk) console.error("project-thumbnail:", error);
+    return NextResponse.json({ error: error instanceof Error && !fromDisk ? error.message : "Could not save thumbnail" }, { status: 500 });
   }
 }
 
