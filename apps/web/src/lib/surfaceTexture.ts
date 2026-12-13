@@ -306,7 +306,7 @@ export function surfaceTextureRegionPoint(normal: readonly number[], middle: rea
 
 /** How far (u, v) lies from an outline (x0, y0, x1, y1, ...), mm: positive inside it by the even-odd rule, negative outside. */
 export function surfaceTextureRegionDistance(outline: ArrayLike<number>, u: number, v: number) {
-  const m = outline.length / 2;
+  const m = Math.floor(outline.length / 2);
   let best = Infinity;
   let inside = false;
   for (let k = 0, j = m - 1; k < m; j = k, k += 1) {
@@ -355,7 +355,8 @@ export function simplifySurfaceTextureOutline(points: readonly (readonly [number
     keep(from, at, limit, out);
     keep(at, to, limit, out);
   };
-  for (let limit = tolerance; ; limit *= 2) {
+  const startTolerance = Number.isFinite(tolerance) && tolerance > 0 ? tolerance : 0.1;
+  for (let limit = startTolerance; ; limit *= 2) {
     const out = new Uint8Array(ring.length);
     out[0] = 1;
     out[far] = 1;
