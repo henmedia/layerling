@@ -2568,6 +2568,23 @@ function getShapePropertiesWithAppLimits(shape: WorkplaneShape, onUpdate: ShapeI
           count: plan.screwCount,
         });
     const properties: ShapePropertyConfig[] = [
+      // Parts decides which of the rows below apply, so it comes first (Discussion #2648).
+      {
+        type: "select",
+        id: "pipeClampParts",
+        label: t("pipeClamp.parts"),
+        value: plan.parts,
+        options: [
+          { value: "onePiece", label: t("pipeClamp.onePiece") },
+          { value: "twoHalves", label: t("pipeClamp.twoHalves") },
+          { value: "strap", label: t("pipeClamp.strap") },
+        ],
+        hint: hardwareHint,
+        onChange: (value) => {
+          const nextParts = normalizePipeClampParts(value);
+          updateClamp(nextParts === "strap" ? { pipeClampParts: nextParts, pipeClampDiameter2: 0 } : { pipeClampParts: nextParts });
+        },
+      },
       {
         id: "pipeClampDiameter",
         label: t("pipeClamp.diameter"),
@@ -2663,22 +2680,6 @@ function getShapePropertiesWithAppLimits(shape: WorkplaneShape, onUpdate: ShapeI
             onChange: (value: boolean) => updateClamp({ pipeClampNutPocket: normalizePipeClampNutPocket(value) }),
           } satisfies ShapePropertyConfig]
         : []),
-      {
-        type: "select",
-        id: "pipeClampParts",
-        label: t("pipeClamp.parts"),
-        value: plan.parts,
-        options: [
-          { value: "onePiece", label: t("pipeClamp.onePiece") },
-          { value: "twoHalves", label: t("pipeClamp.twoHalves") },
-          { value: "strap", label: t("pipeClamp.strap") },
-        ],
-        hint: hardwareHint,
-        onChange: (value) => {
-          const nextParts = normalizePipeClampParts(value);
-          updateClamp(nextParts === "strap" ? { pipeClampParts: nextParts, pipeClampDiameter2: 0 } : { pipeClampParts: nextParts });
-        },
-      },
     ];
     return properties;
   }
