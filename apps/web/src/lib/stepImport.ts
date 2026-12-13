@@ -35,7 +35,7 @@ async function readStep(brep: Awaited<ReturnType<typeof loadBrepWithOcct>>, file
   // preserve the exact geometry; a matrix transform here corrupts later export.
   const flipped = brep.rotate(imported.value, -90, { axis: [1, 0, 0] });
   const tess = brep.mesh(flipped);
-  if (tess.vertices.length < 9) {
+  if (tess.vertices.length < 9 || tess.triangles.length < 3) {
     throw new Error("STEP file has no solid geometry to import");
   }
 

@@ -102,8 +102,8 @@ export async function importedStepFileWithXcaf(fileName: string, buffer: ArrayBu
   const kernel = occtKernel();
   if (!kernel || typeof kernel.importXCAFFromSTEP !== "function") return null;
   const text = new TextDecoder().decode(buffer);
-  const doc = kernel.importXCAFFromSTEP(text);
   const bodyColors = stepBodyColors(text);
+  const doc = kernel.importXCAFFromSTEP(text);
   type Leaf = { name: string; path: StepAssemblyLevel[]; shape: NonNullable<ReturnType<typeof doc.getLabelInfo>["shapeHandle"]>; matrix: Matrix; color?: string };
   const leaves: Leaf[] = [];
   const handles: Array<Leaf["shape"]> = [];
@@ -141,7 +141,7 @@ export async function importedStepFileWithXcaf(fileName: string, buffer: ArrayBu
       const color = info.hasColor ? hexColor(info.color) : targetInfo.hasColor ? hexColor(targetInfo.color) : undefined;
       const pieces = bodiesOf(targetInfo.shapeHandle);
       // The colours the file gives the bodies themselves, which the document leaves out; one per body, in their order.
-      const colors = bodyColors.get(targetInfo.name || info.name);
+      const colors = bodyColors.get(targetInfo.name) ?? bodyColors.get(info.name);
       const bodyColor = (index: number) =>
         colors?.length === pieces.length ? colors[index] : colors && new Set(colors).size === 1 ? colors[0] : undefined;
       pieces.forEach((shape, index) =>
@@ -174,15 +174,21 @@ export async function importedStepFileWithXcaf(fileName: string, buffer: ArrayBu
       // One body alone is meshed as finely as the plain read did it; the parts of an assembly as they always were.
       const mesh = single ? kernel.tessellate(placed, plainReadDeflection(boxDiagonal(kernel.getBoundingBox(placed, true)))) : kernel.tessellate(placed);
       if (mesh.triangleCount === 0) return null;
-      const positions: number[] = [];
-      const normals: number[] = [];
       // Normals only where the kernel gave one per corner, as the plain STEP read takes them: missing ones would be
       // read as NaN, and a mesh without normals has them worked out from its triangles.
       const hasNormals = mesh.normals.length === mesh.positions.length;
+      const positions = new Array<number>(mesh.indices.length * 3);
+      const normals = new Array<number>(hasNormals ? mesh.indices.length * 3 : 0);
       for (let index = 0; index < mesh.indices.length; index += 1) {
         const vertex = mesh.indices[index] * 3;
-        positions.push(mesh.positions[vertex], mesh.positions[vertex + 1], mesh.positions[vertex + 2]);
-        if (hasNormals) normals.push(mesh.normals[vertex], mesh.normals[vertex + 1], mesh.normals[vertex + 2]);
+        positions[index * 3] = mesh.positions[vertex];
+        positions[index * 3 + 1] = mesh.positions[vertex + 1];
+        positions[index * 3 + 2] = mesh.positions[vertex + 2];
+        if (hasNormals) {
+          normals[index * 3] = mesh.normals[vertex];
+          normals[index * 3 + 1] = mesh.normals[vertex + 1];
+          normals[index * 3 + 2] = mesh.normals[vertex + 2];
+        }
       }
       let minX = Infinity, maxX = -Infinity, minY = Infinity, minZ = Infinity, maxZ = -Infinity;
       for (let index = 0; index < positions.length; index += 3) {

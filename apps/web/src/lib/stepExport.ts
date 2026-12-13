@@ -22,6 +22,7 @@ import { groupShowsPartColors } from "@/lib/groupColors";
 import { meshForShape } from "@/lib/editorMeshCore";
 import { shapeDrillPointAngle, shapeDrillPointLength } from "@/lib/drillPoint";
 import { shapeCornerReliefDiameter } from "@/lib/cornerRelief";
+import { normalizeHexColor } from "@/lib/coloredImport";
 import { exactMeshFreeformShare, exactSolidFromMesh } from "@/lib/cadMeshExact";
 
 /**
@@ -968,7 +969,8 @@ function joinTouchingParts(brep: Brep, parts: ScopePart[], name: string): ScopeP
  * #d12a2a came out as #ea7171); since 5.9 it stores the colour as given, and the linearised one came out as #a30606.
  */
 export function stepColorForKernel(color: string): [number, number, number, number] {
-  const hex = /^#?([0-9a-f]{6})$/i.exec(color)?.[1] ?? "ff0000";
+  const normalized = normalizeHexColor(color);
+  const hex = normalized ? normalized.slice(1) : "ff0000";
   const channel = (offset: number) => parseInt(hex.slice(offset, offset + 2), 16);
   return [channel(0), channel(2), channel(4), 255];
 }
