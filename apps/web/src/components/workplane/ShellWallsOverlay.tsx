@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, type Dispatch, type MutableRefObject, type PointerEvent as ReactPointerEvent, type SetStateAction } from "react";
+import { useEffect, useRef, type Dispatch, type MutableRefObject, type PointerEvent as ReactPointerEvent, type SetStateAction } from "react";
 import * as THREE from "three";
 import { Hand, SquareSplitHorizontal, SquareSplitVertical, X } from "lucide-react";
 import { projectToScreen, type ThreeState } from "@/components/workplane/ViewportOverlays";
@@ -203,7 +203,23 @@ export function ShellWallsOverlay({
   onScoopsChange: (scoops: ShellScoop[]) => void;
   onDragActiveChange?: (active: boolean) => void;
 }) {
-  const drag = useRef<{ index: number; part: "move" | "from" | "to"; x: number; z: number; wall: ShellDividerWall; pointer: number; moved: boolean } | null>(null);
+  const drag = useRef<{ index: number; part: "move" | "from" | "to"; x: number; z: number; wall: ShellDividerWall; pointer: number; moved: boolean; grip: HTMLElement } | null>(null);
+  const onDragActiveChangeRef = useRef(onDragActiveChange);
+  onDragActiveChangeRef.current = onDragActiveChange;
+  const endDrag = () => {
+    const current = drag.current;
+    if (!current) return;
+    drag.current = null;
+    try {
+      current.grip.releasePointerCapture(current.pointer);
+    } catch {
+      // Nothing was held.
+    }
+    onDragActiveChangeRef.current?.(false);
+  };
+  useEffect(() => () => {
+    endDrag();
+  }, []);
   const { room, walls, divider, scoops } = source;
   if (!room || overlay.shapeId !== shape.id) return null;
   // The scoop of a compartment: each click goes on to the next side, front, back, left, right, and then off again.
@@ -219,11 +235,15 @@ export function ShellWallsOverlay({
   const begin = (event: ReactPointerEvent<HTMLButtonElement>, index: number, part: "move" | "from" | "to") => {
     event.stopPropagation();
     if (event.button > 0 || !walls[index]) return;
+    if (drag.current) {
+      if (drag.current.pointer !== event.pointerId) return;
+      endDrag();
+    }
     onPick({ type: "wall", index });
     const state = threeRef.current;
     const at = state ? pointerInRoom(state, shape, event.clientX, event.clientY, source) : null;
     if (!at) return;
-    drag.current = { index, part, x: at.x, z: at.z, wall: walls[index], pointer: event.pointerId, moved: false };
+    drag.current = { index, part, x: at.x, z: at.z, wall: walls[index], pointer: event.pointerId, moved: false, grip: event.currentTarget };
     try {
       event.currentTarget.setPointerCapture(event.pointerId);
     } catch {
@@ -245,14 +265,8 @@ export function ShellWallsOverlay({
   };
   const end = (event: ReactPointerEvent<HTMLButtonElement>) => {
     const current = drag.current;
-    if (!current || current.pointer !== event.pointerId) return;
-    drag.current = null;
-    try {
-      event.currentTarget.releasePointerCapture(event.pointerId);
-    } catch {
-      // Nothing was held.
-    }
-    onDragActiveChange?.(false);
+    if (!current || current.pointer !== event.pointerId || current.grip !== event.currentTarget) return;
+    endDrag();
   };
   const split = (index: number, dir: ShellDividerWall["dir"]) => {
     const compartment = room.compartments[index];
@@ -264,7 +278,7 @@ export function ShellWallsOverlay({
     onWallsChange(walls.filter((_wall, position) => position !== index));
     onPick(null);
   };
-  const grips = { onPointerMove: move, onPointerUp: end, onPointerCancel: end };
+  const grips = { onPointerMove: move, onPointerUp: end, onPointerCancel: end, onLostPointerCapture: end };
   const picked = pick?.type === "wall" ? overlay.walls.find((wall) => wall.index === pick.index) : undefined;
   const name = (wall: { dir: ShellDividerWall["dir"]; index: number }) => t(wall.dir === "x" ? "shell.wallAcross" : "shell.wallAlong", { number: wall.index + 1 });
   // The cross stands beside the middle grip, along the wall as it is seen.
