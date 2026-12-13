@@ -228,6 +228,12 @@ export function LayerCheckPanel({
   const key = (event: KeyboardEvent<HTMLElement>) => {
     // With Ctrl, Cmd or Alt the keys are the browser's (Ctrl+N, Ctrl+Page Up), not the layers'.
     if (!count || event.ctrlKey || event.metaKey || event.altKey) return;
+    // Native controls inside the layer view keep their own arrows, Home/End and Space
+    // (speed select, range-from slider, ghost checkbox); buttons keep Space to activate themselves.
+    if (event.target instanceof HTMLElement) {
+      if (event.target.matches("input, select, textarea") || event.target.isContentEditable) return;
+      if (event.key === " " && event.target.closest("button, a[href]")) return;
+    }
     const go = (layer: number) => {
       event.preventDefault();
       event.stopPropagation();
