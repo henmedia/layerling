@@ -411,25 +411,50 @@ export function sampleGreyImage(image: GreyImage, u: number, v: number, clamp = 
  */
 export function blurGreyImage(image: GreyImage, radius: number, clampEdges = false): GreyImage {
   const r = Math.round(radius);
-  if (r <= 0) return image;
+  if (!Number.isFinite(r) || r <= 0) return image;
   const { width: w, height: h } = image;
+  if (w <= 0 || h <= 0) return image;
+  const denom = 2 * r + 1;
   const index = clampEdges ? (i: number, n: number) => Math.min(n - 1, Math.max(0, i)) : wrap;
   let a = Float64Array.from(image.data);
   let b = new Float64Array(a.length);
+  const colSum = new Float64Array(w);
   for (let pass = 0; pass < 3; pass += 1) {
     for (let y = 0; y < h; y += 1) {
-      for (let x = 0; x < w; x += 1) {
-        let sum = 0;
-        for (let k = -r; k <= r; k += 1) sum += a[y * w + index(x + k, w)];
-        b[y * w + x] = sum / (2 * r + 1);
+      const row = y * w;
+      let sum = 0;
+      for (let k = -r; k <= r; k += 1) sum += a[row + index(k, w)];
+      b[row] = sum / denom;
+      const midStart = Math.min(w, r + 1);
+      const midEnd = Math.max(midStart, w - r);
+      for (let x = 1; x < midStart; x += 1) {
+        sum += a[row + index(x + r, w)] - a[row + index(x - r - 1, w)];
+        b[row + x] = sum / denom;
+      }
+      for (let x = midStart; x < midEnd; x += 1) {
+        sum += a[row + x + r] - a[row + x - r - 1];
+        b[row + x] = sum / denom;
+      }
+      for (let x = midEnd; x < w; x += 1) {
+        sum += a[row + index(x + r, w)] - a[row + index(x - r - 1, w)];
+        b[row + x] = sum / denom;
       }
     }
     [a, b] = [b, a];
-    for (let y = 0; y < h; y += 1) {
+    colSum.fill(0);
+    for (let k = -r; k <= r; k += 1) {
+      const src = index(k, h) * w;
+      for (let x = 0; x < w; x += 1) colSum[x] += a[src + x];
+    }
+    for (let x = 0; x < w; x += 1) b[x] = colSum[x] / denom;
+    for (let y = 1; y < h; y += 1) {
+      const addRow = index(y + r, h) * w;
+      const subRow = index(y - r - 1, h) * w;
+      const dstRow = y * w;
       for (let x = 0; x < w; x += 1) {
-        let sum = 0;
-        for (let k = -r; k <= r; k += 1) sum += a[index(y + k, h) * w + x];
-        b[y * w + x] = sum / (2 * r + 1);
+        const s = colSum[x] + a[addRow + x] - a[subRow + x];
+        colSum[x] = s;
+        b[dstRow + x] = s / denom;
       }
     }
     [a, b] = [b, a];
@@ -438,6 +463,8 @@ export function blurGreyImage(image: GreyImage, radius: number, clampEdges = fal
 }
 
 const B64 = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
+const B64_LUT = new Int8Array(128).fill(-1);
+for (let i = 0; i < B64.length; i += 1) B64_LUT[B64.charCodeAt(i)] = i;
 
 /** Bytes as Base64, the same in a worker, in the page and in tests. */
 export function bytesToBase64(bytes: Uint8Array) {
@@ -454,7 +481,11 @@ export function base64ToBytes(text: string) {
   const out = new Uint8Array(Math.floor((clean.length * 3) / 4));
   let o = 0;
   for (let i = 0; i < clean.length; i += 4) {
-    const n = (B64.indexOf(clean[i]) << 18) | (B64.indexOf(clean[i + 1]) << 12) | ((B64.indexOf(clean[i + 2]) & 63) << 6) | (B64.indexOf(clean[i + 3]) & 63);
+    const c0 = B64_LUT[clean.charCodeAt(i)];
+    const c1 = i + 1 < clean.length ? B64_LUT[clean.charCodeAt(i + 1)] : -1;
+    const c2 = i + 2 < clean.length ? B64_LUT[clean.charCodeAt(i + 2)] : -1;
+    const c3 = i + 3 < clean.length ? B64_LUT[clean.charCodeAt(i + 3)] : -1;
+    const n = (c0 << 18) | (c1 << 12) | ((c2 & 63) << 6) | (c3 & 63);
     if (o < out.length) out[o++] = (n >> 16) & 255;
     if (o < out.length) out[o++] = (n >> 8) & 255;
     if (o < out.length) out[o++] = n & 255;
@@ -501,6 +532,9 @@ function normalizeOwnImageOutline(input: unknown): number[][] {
  * drawing counts by how dark it is: its ink becomes the full depth and the ground stays.
  */
 export function surfaceTextureOwnImage(rgba: ArrayLike<number>, width: number, height: number): SurfaceTextureOwnImage {
+  if (!Number.isFinite(width) || !Number.isFinite(height) || width <= 0 || height <= 0) {
+    return { width: 2, height: 2, data: bytesToBase64(new Uint8Array(4)) };
+  }
   const scale = Math.min(1, SURFACE_TEXTURE_OWN_IMAGE_SIZE / Math.max(width, height));
   const w = Math.max(2, Math.round(width * scale)), h = Math.max(2, Math.round(height * scale));
   const sum = new Float64Array(w * h), count = new Float64Array(w * h);
