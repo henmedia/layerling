@@ -23240,6 +23240,7 @@ export function LayerlingEditor({
       if (command.action === "show_overhangs") {
         // Wie "Ueberhaenge zeigen" im Sichtbarkeitsmenue, dazu die Flaechen je Koerper.
         if (params.angle !== undefined) {
+          if (historyViewStateRef.current) throw new Error("The history view is open. Close it with layerling_set_history_view (open: false) before changing the design.");
           const angle = normalizeOverhangAngle(mcpNumber(params.angle, DEFAULT_OVERHANG_ANGLE));
           updateProjectWorkspaceSettings({ workspace: { ...workspaceSettingsRef.current, overhangAngle: angle }, snap: snapGridRef.current });
         }
@@ -23247,7 +23248,7 @@ export function LayerlingEditor({
           setOverhangsVisible(params.enabled);
           overhangsVisibleRef.current = params.enabled;
         }
-        const angle = workspaceSettingsRef.current.overhangAngle;
+        const angle = viewedWorkspace().overhangAngle;
         const requestedIds = mcpObjectIds(params.ids ?? params.id, "ids", viewedShapes());
         // Every visible body covers the others, also when only some of them are asked for (#2139).
         const cover = overhangCover(viewedShapes());
@@ -23537,7 +23538,7 @@ export function LayerlingEditor({
         const [minNozzle, maxNozzle] = PRINT_CHECK_NOZZLE_LIMITS;
         if (params.nozzle !== undefined && !(typeof params.nozzle === "number" && params.nozzle >= minNozzle && params.nozzle <= maxNozzle)) throw new Error(`nozzle must be a number from ${minNozzle} to ${maxNozzle} (mm)`);
         if (!clearanceSourceShapes(source).length) throw new Error("Nothing to check: no visible solid body");
-        const options = normalizePrintCheckOptions({ nozzle: params.nozzle as number | undefined, overhangAngle: workspaceSettingsRef.current.overhangAngle });
+        const options = normalizePrintCheckOptions({ nozzle: params.nozzle as number | undefined, overhangAngle: viewedWorkspace().overhangAngle });
         const result = await checkPrintOffThread(source, options);
         const mm = (value: number) => Number(value.toFixed(3));
         const mm2 = (value: number) => Number(value.toFixed(2));
@@ -23769,10 +23770,11 @@ export function LayerlingEditor({
         } else if (op !== "list") {
           throw new Error("action must be list, add, rename, remove, move, move_objects, arrange, layout or show");
         }
-        const workspaceNow = workspaceSettingsRef.current;
+        const workspaceNow = viewedWorkspace();
+        const shapesNow = viewedShapes();
         const count = buildPlateCount(workspaceNow);
         const bed = printerPresetById(workspaceNow.printer);
-        const outside = bed ? plateOverhangs(shapesRef.current, workspaceNow, bed) : [];
+        const outside = bed ? plateOverhangs(shapesNow, workspaceNow, bed) : [];
         return {
           ...extra,
           width: workspaceNow.width,
@@ -23785,7 +23787,7 @@ export function LayerlingEditor({
             label: plateDisplayLabel(workspaceNow, index),
             centerX: plateCenterX(workspaceNow, index),
             centerZ: plateCenterZ(workspaceNow, index),
-            ids: shapesRef.current.filter((shape) => plateOfShape(workspaceNow, shape) === index).map((shape) => shape.id),
+            ids: shapesNow.filter((shape) => plateOfShape(workspaceNow, shape) === index).map((shape) => shape.id),
             outsideIds: outside.filter((overhang) => plateOfShape(workspaceNow, overhang.shape) === index).map((overhang) => overhang.shape.id),
           })),
         };
