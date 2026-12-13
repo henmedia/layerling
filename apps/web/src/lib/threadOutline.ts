@@ -135,6 +135,8 @@ export function outlineAngles(outline: ThreadOutline, count: number): number[] {
   return all.filter((angle, index) => index === 0 || angle - all[index - 1] > 1e-7).filter((angle) => TWO_PI - angle > 1e-7);
 }
 
+const knobExtentsCache = new Map<string, { x: number; z: number }>();
+
 /** How far the outline reaches along x and along z from the axis, both ways alike. */
 export function outlineExtents(outline: ThreadOutline): { x: number; z: number } {
   switch (outline.kind) {
@@ -147,6 +149,9 @@ export function outlineExtents(outline: ThreadOutline): { x: number; z: number }
     case "wing":
       return { x: Math.max(outline.halfSpan, outline.hubRadius), z: Math.max(outline.halfWidth, outline.hubRadius) };
     case "knob": {
+      const key = `${outline.radius}:${outline.lobes}:${outline.scallopCenter}:${outline.scallopRadius}`;
+      const cached = knobExtentsCache.get(key);
+      if (cached) return cached;
       let x = 0;
       let z = 0;
       for (const angle of outlineAngles(outline, 2880)) {
@@ -154,7 +159,10 @@ export function outlineExtents(outline: ThreadOutline): { x: number; z: number }
         x = Math.max(x, Math.abs(Math.cos(angle)) * radius);
         z = Math.max(z, Math.abs(Math.sin(angle)) * radius);
       }
-      return { x, z };
+      const result = { x, z };
+      if (knobExtentsCache.size >= 64) knobExtentsCache.delete(knobExtentsCache.keys().next().value as string);
+      knobExtentsCache.set(key, result);
+      return result;
     }
   }
 }

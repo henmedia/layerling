@@ -1506,7 +1506,8 @@ export function vaseShape(input) {
     : first
   // What depends on the height alone is remembered for the height asked last (perHeight): the wall is built and
   // checked a row at a time.
-  const R = perHeight((z) => (maxR * Math.max(0.02, radiusAt(clamp(z / H, 0, 1)))) / profileMax)
+  const rawR = (z) => (maxR * Math.max(0.02, radiusAt(clamp(z / H, 0, 1)))) / profileMax
+  const R = perHeight(rawR)
   const twistT = twistParameter(p, R, H)
   const turnedAt = perHeight((z) => rotation(twistT(z)))
   const blendAt = perHeight((z) => sectionBlend(z, p))
@@ -1614,13 +1615,14 @@ export function vaseShape(input) {
   const lowpolyRim = lowpoly ? Array.from({ length: p.lowpolyAround }, (_, j) => { const v = lowpolyVertex(0, j); return [v.r * Math.cos(v.theta), v.r * Math.sin(v.theta)] }) : null
   const lowpolyRimEdges = lowpoly ? lowpolyRim.map((_, i) => i) : null
   const lowpolyRimFlat = lowpoly ? flatOutline(lowpolyRim) : null
-  const slopeZ = (z) => (R(Math.min(H, z + 0.5)) - R(Math.max(0, z - 0.5))) / (Math.min(H, z + 0.5) - Math.max(0, z - 0.5))
+  const slopeZ = (z) => (rawR(Math.min(H, z + 0.5)) - rawR(Math.max(0, z - 0.5))) / (Math.min(H, z + 0.5) - Math.max(0, z - 0.5))
+  const tiltZAt = perHeight((z) => Math.sqrt(1 + slopeZ(z) ** 2))
   const dAngle = (2 * Math.PI) / TABLE_SIZE
   // (A pot for the wall has a flat back: its inner wall follows the outline, a round one would come through it.)
   const roundInner = p.innerShape === 'rund' && !lowpoly && !wall
   const innerSection = Math.max(0.02, section.min * 0.999)
   const baseInnerAt = (theta, z) => {
-    const tiltZ = Math.sqrt(1 + slopeZ(z) ** 2)
+    const tiltZ = tiltZAt(z)
     const zoneDepth = maxDepth * (lowpoly ? 0 : zoneMask(z, p))
     const sec = roundInner ? innerSection : sectionAt(theta, z)
     // Tilt of the cross-section: measure the wall perpendicular to the contour, not only radially.

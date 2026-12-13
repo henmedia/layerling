@@ -566,16 +566,17 @@ export function vaseAssemblyCollisions(shape: { width: number; depth: number; he
   return accessoriesOf(shape, true, true).collisions;
 }
 
-function accessoriesOf(shape: { width: number; depth: number; height: number; vase?: unknown }, assembled: boolean, collide = false): { accessories: VaseAccessory[]; collisions: VaseCollision[] } {
+function accessoriesOf(shape: { width: number; depth: number; height: number; vase?: unknown }, assembled: boolean, collide = false): { accessories: VaseAccessory[]; collisions: VaseCollision[]; raise: number } {
   const width = Math.max(0.1, shape.width);
   const depth = Math.max(0.1, shape.depth);
   const height = Math.max(0.1, shape.height);
   const settings = vaseSettingsInFrame(shape.vase, width, depth, height);
   const { parts, lift } = buildParts(settings);
   const own = parts.filter((part) => !part.merge);
-  if (!own.length) return { accessories: [], collisions: [] };
+  if (!own.length) return { accessories: [], collisions: [], raise: 0 };
   const body = buildVaseCached(settings);
   const { map } = fittedVaseMesh(shape);
+  const raise = Math.max(0, (lift + map.minZ) * map.sy);
   // In this layout the vase and every part stand on the bed (z = 0), the vase where it is.
   const layout = layoutParts(meshBox(body.vertices), parts, lift, "druck");
   const result: VaseAccessory[] = [];
@@ -602,14 +603,14 @@ function accessoriesOf(shape: { width: number; depth: number; height: number; va
     counts.set(kind, count);
     result.push({ id: part.id, kind, index: count, positions });
   });
-  if (!collide) return { accessories: result, collisions: [] };
+  if (!collide) return { accessories: result, collisions: [], raise };
   const named = (id: string) => result.find((accessory) => accessory.id === id) ?? null;
   const bodies = [
     ...(settings.body === "voll" ? [] : [{ id: "", vertices: body.vertices, indices: body.indices }]),
     ...own.map((part) => ({ id: part.id, ...assembledMesh(part) })),
   ];
   const collisions = assemblyCollisions(bodies).map(({ a, b, depth }) => ({ a: named(a), b: named(b), mm: depth }));
-  return { accessories: result, collisions };
+  return { accessories: result, collisions, raise };
 }
 
 /**
@@ -729,11 +730,11 @@ export function sceneWithVaseAccessories(
   if (!found || found.kind !== "vase") return { shapes, parts: [], missing: [] };
   const frame = { width: shapeWidth(found), depth: shapeDepth(found), height: found.height, vase: found.vase };
   // Put together, the parts are held against the vase and against one another.
-  const { accessories, collisions } = accessoriesOf(frame, assembled, assembled);
+  const { accessories, collisions, raise: assembledRaise } = accessoriesOf(frame, assembled, assembled);
   const missing = askedAccessories(found.vase).filter((kind) => !accessories.some((accessory) => accessory.kind === kind));
   // The vase where it stands without its parts under it, and from there raised onto them if they are put together.
   const rest = (found.elevation ?? 0) - (found.vaseAssembled ?? 0);
-  const raise = assembled && accessories.length ? vaseAssemblyRaise(frame) : undefined;
+  const raise = assembled && accessories.length ? assembledRaise : undefined;
   const moved = raise !== found.vaseAssembled;
   const { vaseAssembled: _before, ...plain } = found;
   const vase: WorkplaneShape = moved ? { ...plain, elevation: cleanNearZero(rest + (raise ?? 0), 0.0005), ...(raise === undefined ? {} : { vaseAssembled: raise }) } : found;
