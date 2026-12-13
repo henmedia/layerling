@@ -6,10 +6,12 @@
     },
     "title": {
       "en": "Teachers read their students' designs",
+      "da": "Lærere læser deres elevers designs",
       "de": "Lehrkräfte sehen die Entwürfe ihrer Schüler"
     },
     "body": {
       "en": "For layerling on your own school server behind a sign-in: the new setting LAYERLING_TEACHERS names the teachers. Their server tab then shows a Students folder with every student's folder.\n\nThe students' designs are read only there. Opening one makes a copy in the teacher's own folder, so the student's file stays exactly as the student left it. Students still see only their own folder.",
+      "da": "For layerling på din egen skoleserver med en godkendende proxy foran: den nye indstilling LAYERLING_TEACHERS tager lærernes loginnavne. Deres serverfane viser så en mappe \"Elever\" med alle elevers mapper.\n\nElevers designs kan kun læses der. Når du åbner et, laves en kopi i lærerens egen mappe, så elevens fil forbliver præcis som eleven efterlod den. Elever ser stadig kun deres egen mappe.",
       "de": "Für layerling auf dem eigenen Schulserver hinter einer Anmeldung: Die neue Einstellung LAYERLING_TEACHERS nennt die Lehrkräfte. Ihr Server-Reiter zeigt dann einen Ordner Schüler mit den Ordnern aller Schülerinnen und Schüler.\n\nDie Entwürfe dort lassen sich nur lesen. Öffnen legt eine Kopie im eigenen Ordner der Lehrkraft an, die Datei des Schülers bleibt also genau so, wie er sie hinterlassen hat. Schülerinnen und Schüler sehen weiter nur ihren eigenen Ordner."
     },
     "guide": {
@@ -23,10 +25,12 @@
     },
     "title": {
       "en": "Move folders into other folders on the Server tab",
+      "da": "Flyt mapper ind i andre mapper på fanen Server",
       "de": "Ordner im Server-Reiter in andere Ordner verschieben"
     },
     "body": {
       "en": "On the Server tab of the start page, folders can now be dragged onto another folder, onto .. or onto the breadcrumb line under the tabs. Each folder's menu also has Move to …, which lists every folder on the server and the top level so you can move a folder anywhere in one step, together with its designs, pictures and descriptions.",
+      "da": "På fanen Server på startsiden kan mapper nu trækkes hen på en anden mappe, på .. eller på linjen under fanerne. Hver mappes menu har også \"Flyt til …\", som lister alle mapper på serveren og det øverste niveau, så du kan flytte en mappe hvor som helst i ét skridt, sammen med dens designs, billeder og beskrivelser.",
       "de": "Im Reiter „Server“ der Startseite lassen sich Ordner jetzt auf einen anderen Ordner, auf .. oder auf die Pfadzeile unter den Reitern ziehen. Im Menü jedes Ordners gibt es außerdem „Verschieben nach …“ mit allen Ordnern auf dem Server und der obersten Ebene, sodass ein Ordner samt Entwürfen, Vorschaubildern und Beschreibungen in einem Schritt umziehen kann."
     }
   },
@@ -132,10 +136,12 @@
     },
     "title": {
       "en": "A click on the plate gives the normal workplane",
+      "da": "Et klik på pladen giver det normale arbejdsplan",
       "de": "Ein Klick auf die Platte gibt die normale Arbeitsebene"
     },
     "body": {
       "en": "Press W and click the empty plate: the workplane is the normal one again, covering the whole plate with its grid and the origin in the middle. That is the quickest way back from a face, without looking for the reset button.\n\nTo put the workplane flat at a spot on the plate instead, hold Alt (Option on a Mac) while you click.",
+      "da": "Tryk W og klik på den tomme plade: arbejdsplanet er det normale igen, hele pladen med sit gitter og nulpunktet i midten. Det er den hurtigste vej tilbage fra en flade, uden at lede efter nulstillingsknappen.\n\nFor i stedet at lægge arbejdsplanet fladt et sted på pladen holder du Alt (Option på en Mac) nede, mens du klikker.",
       "de": "Drücke W und klicke auf die leere Platte: Die Arbeitsebene ist wieder die normale, über die ganze Platte mit ihrem Raster und dem Ursprung in der Mitte. So kommst du von einer Fläche am schnellsten zurück, ohne den Zurücksetzen-Knopf zu suchen.\n\nWillst du die Arbeitsebene stattdessen an einer Stelle der Platte flach setzen, halte beim Klick Alt (am Mac Option) gedrückt."
     }
   },
@@ -146,10 +152,12 @@
     },
     "title": {
       "en": "Name on two lines, on a rectangular plate",
+      "da": "Navn på to linjer, på en rektangulær plade",
       "de": "Name in zwei Zeilen, auf rechteckiger Platte"
     },
     "body": {
       "en": "A name tag can now look like a classic badge. *Name on two lines* breaks the name at the first space and sets the words one under the other, each line centred; the letters keep their size.\n\n*Rectangular plate* turns every layer under the letters into a rectangle round the whole text and the logo, instead of following the letters. A layer's extra width sets the margin and rounds the corners, so a logo on the left and the name on two lines give the badge you know from a convention.\n\nBoth switches are in the Name tag card, and in MCP `layerling_layer_text` takes `twoLines` and `plate`.",
+      "da": "Et navneskilt kan nu se ud som et klassisk skilt. \"Navn på to linjer\" deler navnet ved det første mellemrum og sætter ordene under hinanden, hver linje centreret; bogstaverne beholder deres størrelse.\n\n\"Rektangulær plade\" gør hvert lag under bogstaverne til et rektangel omkring hele teksten og logoet i stedet for at følge bogstavernes kontur. Et lags ekstra bredde bestemmer marginen og runder hjørnerne, så et logo til venstre og navnet på to linjer giver det skilt, du kender fra en konference.\n\nBegge kontakter er i kortet \"Navneskilt\", og i MCP tager `layerling_layer_text` `twoLines` og `plate`.",
       "de": "Ein Namensschild kann jetzt aussehen wie ein klassisches Anstecker-Schild. *Name in zwei Zeilen* bricht den Namen am ersten Leerzeichen um und setzt die Wörter untereinander, jede Zeile mittig; die Buchstaben behalten ihre Größe.\n\n*Rechteckige Platte* macht jede Ebene unter den Buchstaben zu einem Rechteck um den ganzen Text und das Logo, statt den Buchstaben zu folgen. Die zusätzliche Breite einer Ebene bestimmt den Rand und rundet die Ecken. Mit einem Logo links und dem Namen in zwei Zeilen entsteht das Schild, wie man es von Kongressen kennt.\n\nBeide Schalter stehen in der Karte Namensschild; in MCP nimmt `layerling_layer_text` `twoLines` und `plate`."
     }
   }
