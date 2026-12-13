@@ -145,8 +145,19 @@ export function ribOvalFootStretch(thickness: number, footWidth: number) {
   // The ellipse through the rib's end, reaching `half` from the rib's middle there.
   const through = (half: number) => 1 / Math.sqrt(1 - (half / b) ** 2);
   const stretch = thickness < b ? through(thickness) : Infinity;
-  if (stretch <= MAX_RIB_OVAL_FOOT_STRETCH) return stretch;
-  return Math.max(MAX_RIB_OVAL_FOOT_STRETCH, through((b + thickness / 2) / 2));
+  const base = stretch <= MAX_RIB_OVAL_FOOT_STRETCH
+    ? stretch
+    : Math.max(MAX_RIB_OVAL_FOOT_STRETCH, through((b + thickness / 2) / 2));
+  // Keep the rib's four corners strictly inside the inscribed RIB_OVAL_FOOT_SEGMENTS-gon
+  // (at extreme aspect ratios, e.g. ribThickness >= 332 with 0.4 mm overhang, the ellipse
+  // sits inside the rib's chord near (0, b) or (a, 0) unless widened by 1 / cos(pi / N)).
+  const halfStep = Math.PI / RIB_OVAL_FOOT_SEGMENTS;
+  const invCos = 1 / Math.cos(halfStep);
+  const tanHalf = Math.tan(halfStep);
+  const v = (thickness / 2) / b;
+  const topChord = (tanHalf * invCos) / (1 - v);
+  const endChord = invCos / Math.max(1e-6, 1 - v * tanHalf);
+  return Math.max(base, topChord, endChord);
 }
 
 /**
