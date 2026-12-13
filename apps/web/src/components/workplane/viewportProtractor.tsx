@@ -3,7 +3,8 @@ import type { Dispatch, MutableRefObject, SetStateAction } from "react";
 import { outwardFaceNormal } from "@/lib/layFlat";
 import { angleAtVertex, angleBetweenFaces, anglesAgainstAxes, facetOfCurvedSurface, formatAxisAngles, formatFaceAngles, formatProtractorAngle, pointAsSeen, straightViewAxis, type ProtractorView } from "@/lib/protractor";
 import { planarFaceTriangles } from "@/lib/rotationPivot";
-import { findShapeObject, opaqueShapeSurfaces, projectToScreen, tapePointWorld, tapeShapeDimensions, worldPointHidden, type TapePoint, type ThreeState } from "./ViewportOverlays";
+import { findShapeObject, opaqueShapeSurfaces, projectToScreen, tapePointWorld, tapeShapeDimensions, viewScreenSize, worldPointHidden, type TapePoint, type ThreeState } from "./ViewportOverlays";
+import { mmPerScreenPixel } from "@/lib/workplaneGrid";
 import { aimPickRay, firstShapeHit, RENDER_LAYER_SHAPES, worldTrianglePositions } from "./viewportPicking";
 import { tapeAttachmentFromWorld } from "./viewportTape";
 
@@ -85,6 +86,32 @@ export type ProtractorOverlayState = {
 const PROTRACTOR_NORMAL_PIXELS = 30;
 /** How many places along a leg or the arc are tested for a body in front: a few raycasts each, as for the tape measure's labels. */
 const PROTRACTOR_HIDDEN_TESTS = 8;
+
+/**
+ * World length of the probe step used to project a face normal to screen space, sized in screen pixels so the
+ * normal arrow does not vanish when zoomed far out (and stays in front of a perspective camera when zoomed close in).
+ */
+export function protractorNormalProbeLength(state: ThreeState, point: THREE.Vector3): number {
+  const { height } = viewScreenSize(state);
+  const camera = state.camera;
+  camera.updateMatrixWorld();
+  let perPixel = Number.NaN;
+  let maxDepthStep = Number.POSITIVE_INFINITY;
+  if ((camera as THREE.PerspectiveCamera).isPerspectiveCamera) {
+    const persp = camera as THREE.PerspectiveCamera;
+    const look = camera.getWorldDirection(new THREE.Vector3());
+    const depth = point.clone().sub(camera.getWorldPosition(new THREE.Vector3())).dot(look);
+    if (depth > 0) {
+      perPixel = mmPerScreenPixel({ perspective: true, fovDegrees: persp.fov }, depth, height) / (persp.zoom || 1);
+      maxDepthStep = depth * 0.25;
+    }
+  } else if ((camera as THREE.OrthographicCamera).isOrthographicCamera) {
+    const ortho = camera as THREE.OrthographicCamera;
+    perPixel = mmPerScreenPixel({ perspective: false, top: ortho.top, bottom: ortho.bottom, zoom: ortho.zoom }, 0, height);
+  }
+  if (!Number.isFinite(perPixel) || perPixel <= 0) return 1;
+  return Math.min(PROTRACTOR_NORMAL_PIXELS * perPixel, maxDepthStep);
+}
 
 /** `count` pieces from `a` to `b`. */
 const along = (a: THREE.Vector3, b: THREE.Vector3, count: number) => Array.from({ length: count + 1 }, (_, index) => a.clone().lerp(b, index / count));
@@ -301,7 +328,8 @@ export function syncProtractorOverlay(
     faces.forEach((face, index) => {
       const normal = protractorFaceNormalWorld(state, face);
       const start = screens[index];
-      const unit = toScreen(points[index].clone().add(normal));
+      const probeLength = protractorNormalProbeLength(state, points[index]);
+      const unit = toScreen(points[index].clone().addScaledVector(normal, probeLength));
       const reach = Math.hypot(unit.x - start.x, unit.y - start.y);
       // A normal pointing straight at the camera or projecting off-plane has no stroke to draw.
       if (!Number.isFinite(reach) || reach < 1e-3) return;
