@@ -1,4 +1,5 @@
 import { JoinType, type OcctKernel, type ShapeHandle } from "occt-wasm";
+import { fuzzyCut } from "@/lib/cadFuzzyCut";
 import { cadSketchRegions, orderedCadSketchPaths, type OrderedCadSketchPath } from "@/lib/sketchCadProfile";
 import { pathWire } from "@/lib/sketchCadWire";
 import type { SketchProfile, SketchStroke } from "@/types/layerling";
@@ -437,6 +438,32 @@ function loftedSolid(cad: OcctKernel, lower: ShapeHandle, upper: ShapeHandle) {
   return cad.getVolume(solids[0]) < 0 ? cad.reverseShape(solids[0]) : solids[0];
 }
 
+function singleValidSolid(cad: OcctKernel, shape: ShapeHandle): ShapeHandle | null {
+  const solids = cad.isSolid(shape) ? [shape] : cad.getSubShapes(shape, "solid");
+  if (solids.length !== 1) return null;
+  const solid = solids[0];
+  return cad.isValid(solid) && cad.getVolume(solid) > 1e-9 ? solid : null;
+}
+
+function cutHoleLoft(cad: OcctKernel, body: ShapeHandle, hole: ShapeHandle): ShapeHandle {
+  let plain: ShapeHandle | null = null;
+  try {
+    plain = cad.cut(body, hole);
+    const valid = singleValidSolid(cad, plain);
+    if (valid) return valid;
+  } catch (error) {
+    if (isKernelMemoryFault(error)) throw error;
+  }
+  if (plain !== null) {
+    try {
+      cad.release(plain);
+    } catch (error) {
+      if (isKernelMemoryFault(error)) throw error;
+    }
+  }
+  return fuzzyCut(cad, body, hole);
+}
+
 /** The loft from the outline of the bottom sketch to the outline of the top one, each placed where its body stands. */
 export function buildSketchLoftSolid(cad: OcctKernel, bottom: SketchLoftSection, top: SketchLoftSection): ShapeHandle {
   const lowerMatrix = sketchLoftMatrix(bottom.place);
@@ -453,9 +480,9 @@ export function buildSketchLoftSolid(cad: OcctKernel, bottom: SketchLoftSection,
   };
   let result = loftedSolid(cad, ...wiresOf(lower.outer, upper.outer));
   for (const [hole, partner] of pairedHoles(lower.holes, upper.holes)) {
-    result = cad.cut(result, loftedSolid(cad, ...wiresOf(hole, partner)));
+    result = cutHoleLoft(cad, result, loftedSolid(cad, ...wiresOf(hole, partner)));
   }
-  const solids = cad.isSolid(result) ? [result] : cad.getSubShapes(result, "solid");
-  if (solids.length !== 1 || !cad.isValid(solids[0]) || cad.getVolume(solids[0]) <= 1e-9) throw new Error(SKETCH_LOFT_FAILED);
-  return solids[0];
+  const solid = singleValidSolid(cad, result);
+  if (!solid) throw new Error(SKETCH_LOFT_FAILED);
+  return solid;
 }
