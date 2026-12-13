@@ -6,6 +6,8 @@ code still carries it - so a lower number further down is older, not newer.
 
 ## Unreleased
 
+## 1.201.0
+
 ### Shapes and tools
 
 - **Loft: straight lips at both ends (Discussion #2666):** Under **Properties**, the Loft shape now has **Straight piece at the bottom** and **Straight piece at the top** (in mm, default 0), adding a straight collar of the bottom or top outline at each end before and after the transition so a hose or stub has a straight seat. Both lengths are part of the total height (clamped so a transition always remains) and keep their length when the frame is dragged or scaled by percent. Twist, tilt and sideways offset act on the transition between them while the top collar follows the top end's offset and tilt and keeps the highest point at the set height; with a wall both ends stay open (bottom wall in the bottom collar, top wall in the top collar), and extra sections sit within the transition part. The exact CAD body builds each collar as a true prism fused with the transition, so edge tools and STEP export work as before, and older saved designs without lip fields load unchanged. MCP `layerling_create_shape` and `layerling_update_object` accept `loftBottomLip` and `loftTopLip`. Guide (chapter 9) and UI updated in all 27 languages.
