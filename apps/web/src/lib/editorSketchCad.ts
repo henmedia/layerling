@@ -61,7 +61,8 @@ function ensureSketchCadWorker() {
     sketchCadPending.delete(event.data.requestId);
     pending.resolve(event.data);
   };
-  worker.onerror = () => {
+  const failWorker = () => {
+    if (sketchCadWorker !== worker) return;
     sketchCadPending.forEach((pending) => {
       pending.cancelTimer();
       // Most often the page outlived an update and its worker file is gone.
@@ -73,6 +74,8 @@ function ensureSketchCadWorker() {
     sketchCadWorker = null;
     sketchCadGate = null;
   };
+  worker.onerror = failWorker;
+  worker.onmessageerror = failWorker;
   sketchCadWorker = worker;
   sketchCadGate = gate;
   return worker;
@@ -112,7 +115,13 @@ function requestSketchCad(message: Record<string, unknown>, timeoutMs = SKETCH_C
       return () => window.clearTimeout(timer);
     })();
     sketchCadPending.set(requestId, { resolve, reject, cancelTimer });
-    worker.postMessage({ ...message, requestId });
+    try {
+      worker.postMessage({ ...message, requestId });
+    } catch (error) {
+      cancelTimer();
+      sketchCadPending.delete(requestId);
+      reject(error instanceof Error ? error : new Error(String(error)));
+    }
   });
 }
 

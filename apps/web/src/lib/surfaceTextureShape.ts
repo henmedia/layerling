@@ -776,7 +776,8 @@ function ensureWorker() {
     if ("error" in event.data) entry.reject(new Error(event.data.error));
     else entry.resolve({ positions: event.data.positions, stats: event.data.stats, fill: event.data.fill, part: event.data.part });
   };
-  next.onerror = () => {
+  const failWorker = () => {
+    if (worker !== next) return;
     pending.forEach((entry) => {
       window.clearTimeout(entry.timer);
       entry.reject(new Error("The surface texture worker stopped"));
@@ -785,6 +786,8 @@ function ensureWorker() {
     next.terminate();
     worker = null;
   };
+  next.onerror = failWorker;
+  next.onmessageerror = failWorker;
   worker = next;
   return next;
 }
@@ -806,16 +809,24 @@ export function textureSurfaceOffThread(positions: Float64Array, settings: Surfa
       reject(new Error("The surface texture took too long"));
       // The worker is still at it and would keep every later texture waiting behind it until each of them ran out of
       // time as well: it is ended, and the next texture starts a new one. What else it was to do went with it.
-      if (worker === target) worker = null;
       target.terminate();
-      pending.forEach((entry) => {
-        window.clearTimeout(entry.timer);
-        entry.reject(new Error("The surface texture worker stopped"));
-      });
-      pending.clear();
+      if (worker === target) {
+        worker = null;
+        pending.forEach((entry) => {
+          window.clearTimeout(entry.timer);
+          entry.reject(new Error("The surface texture worker stopped"));
+        });
+        pending.clear();
+      }
     }, SURFACE_TEXTURE_TIMEOUT_MS);
     pending.set(requestId, { resolve, reject, timer });
     const request: SurfaceTextureWorkerRequest = { requestId, positions, settings, ...(maxTriangles ? { maxTriangles } : {}) };
-    target.postMessage(request, [positions.buffer]);
+    try {
+      target.postMessage(request, [positions.buffer]);
+    } catch (error) {
+      window.clearTimeout(timer);
+      pending.delete(requestId);
+      reject(error instanceof Error ? error : new Error(String(error)));
+    }
   });
 }
