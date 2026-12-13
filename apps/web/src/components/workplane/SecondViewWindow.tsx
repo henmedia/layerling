@@ -21,6 +21,7 @@ import {
 } from "@/components/workplane/cameraRig";
 import { saveViewInSlot, showViewInSlot } from "@/components/workplane/cameraViews";
 import { disposeCutPreviewResources, renderFrame } from "@/components/workplane/renderFrame";
+import { viewPixelRatioFor } from "@/components/workplane/viewportScene";
 import { SecondViewCameraBar } from "@/components/workplane/SecondViewCameraBar";
 import { ViewCube } from "@/components/workplane/ViewCube";
 import { RENDER_LAYER_HELPERS, type ThreeState } from "@/components/workplane/ViewportOverlays";
@@ -344,8 +345,8 @@ export function SecondViewWindow({ popup, showHoverHints = true, hoverHintsOffOn
       lastMainFrame = mainFrame;
       rig.needsRender = false;
       renderer.shadowMap.enabled = state.renderer.shadowMap.enabled;
-      const fastModeCapped = state.renderer.getPixelRatio() <= 1 && (window.devicePixelRatio || 1) > 1;
-      const popupPixelRatio = Math.min(popup.devicePixelRatio || 1, fastModeCapped ? 1 : 2);
+      // Its own screen's density, as the view's settings give it there (fast mode draws one pixel per point).
+      const popupPixelRatio = viewPixelRatioFor(state, popup.devicePixelRatio || 1);
       if (renderer.getPixelRatio() !== popupPixelRatio) renderer.setPixelRatio(popupPixelRatio);
       // The layer view cuts the design off below the layer it shows, here as there (Antigravity round 25).
       renderer.clippingPlanes = state.renderer.clippingPlanes;

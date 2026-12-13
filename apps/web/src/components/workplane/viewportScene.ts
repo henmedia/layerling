@@ -78,6 +78,12 @@ export const RENDER_LAYER_WORKPLANE = 0;
 export type WorkspaceSettings = WorkplaneWorkspaceSettings;
 const lastWorkspaceByState = new WeakMap<ThreeState, WorkspaceSettings>();
 
+/** The pixel ratio the view's settings give on a screen of this density: the second view's window follows it on its own screen. */
+export function viewPixelRatioFor(state: ThreeState, devicePixelRatio: number) {
+  const workspace = lastWorkspaceByState.get(state);
+  return workspace ? viewPixelRatio(workspace, devicePixelRatio) : Math.min(Math.max(1, devicePixelRatio || 1), 2);
+}
+
 export function createThreeScene(host: HTMLDivElement): ThreeState {
   installSafariBufferUploads();
   const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance", preserveDrawingBuffer: false, stencil: true });
@@ -189,8 +195,7 @@ export function createThreeScene(host: HTMLDivElement): ThreeState {
   const resize = () => {
     const width = Math.max(1, host.clientWidth);
     const height = Math.max(1, host.clientHeight);
-    const lastWorkspace = lastWorkspaceByState.get(state);
-    const pixelRatio = lastWorkspace ? viewPixelRatio(lastWorkspace, window.devicePixelRatio) : Math.min(window.devicePixelRatio, 2);
+    const pixelRatio = viewPixelRatioFor(state, window.devicePixelRatio);
     if (renderer.getPixelRatio() !== pixelRatio) renderer.setPixelRatio(pixelRatio);
     renderer.setSize(width, height);
     updateCameraViewport(state.camera, width, height);
