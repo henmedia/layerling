@@ -1117,6 +1117,8 @@
  }
 };
       var NAMES = {"en": "English", "ms": "Bahasa Melayu", "cs": "Čeština", "da": "Dansk", "de": "Deutsch", "es": "Español", "fr": "Français", "it": "Italiano", "hu": "Magyar", "nl": "Nederlands", "nb": "Norsk bokmål", "pl": "Polski", "pt-pt": "Português de Portugal", "pt-br": "Português do Brasil", "ro": "Română", "sl": "Slovenščina", "fi": "Suomi", "sv": "Svenska", "tr": "Türkçe", "ru": "Русский", "he": "עברית", "ar": "العربية", "th": "ไทย", "ko": "한국어", "ja": "日本語", "zh-cn": "简体中文", "zh-tw": "繁體中文"};
+      var GUIDE_DIRS = {"en": "guide", "ms": "guide-ms", "cs": "prirucka", "da": "vejledning", "de": "anleitung", "es": "guia-es", "fr": "guide-fr", "it": "it", "hu": "utmutato", "nl": "handleiding", "nb": "veiledning", "pl": "instrukcja", "pt-pt": "guia-pt-pt", "pt-br": "guia", "ro": "ghid", "sl": "navodila", "fi": "opas", "sv": "handbok", "tr": "kilavuz", "ru": "ru", "he": "madrich", "ar": "dalil", "th": "guide-th", "ko": "guide-ko", "ja": "guide-ja", "zh-cn": "zh-cn", "zh-tw": "zh-tw"};
+      var FAQ_FILES = { de: "haeufige-fragen", nl: "veelgestelde-vragen", sl: "pogosta-vprasanja" };
       (function () {
         var root = document.documentElement;
         var select = document.getElementById("lang");
@@ -1148,7 +1150,12 @@
             } else el.textContent = text;
           });
           var faq = document.getElementById("faqlink");
-          if (faq) faq.setAttribute("href", root.lang === "de" ? "/anleitung/haeufige-fragen.html#wie-wird-layerling-gebaut-und-was-kostet-das" : "/guide/faq.html#how-is-layerling-built-and-what-does-it-cost");
+          if (faq) {
+            var dir = GUIDE_DIRS[root.lang] || GUIDE_DIRS.en;
+            var file = FAQ_FILES[root.lang] || "faq";
+            var anchor = root.lang === "de" ? "wie-wird-layerling-gebaut-und-was-kostet-das" : "how-is-layerling-built-and-what-does-it-cost";
+            faq.setAttribute("href", "/" + dir + "/" + file + ".html#" + anchor);
+          }
           document.querySelectorAll("[data-kt]").forEach(function (el) { el.title = get(el.getAttribute("data-kt")); });
           document.querySelectorAll("[data-ka]").forEach(function (el) { el.setAttribute("aria-label", get(el.getAttribute("data-ka"))); });
           select.value = root.lang;
