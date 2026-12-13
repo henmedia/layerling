@@ -118,11 +118,16 @@ export function InstallAppHint({ variant = "dashboard" }: { variant?: "dashboard
   };
 
   const install = async () => {
-    if (!prompt) return;
-    await prompt.prompt();
-    const choice = await prompt.userChoice.catch(() => null);
+    const current = prompt;
+    if (!current) return;
     window.__layerlingInstallPrompt = null;
     setPrompt(null);
+    try {
+      await current.prompt();
+    } catch {
+      return;
+    }
+    const choice = await current.userChoice.catch(() => null);
     if (choice?.outcome === "accepted") setVisible(false);
   };
 

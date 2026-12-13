@@ -196,6 +196,7 @@ export function InteractiveHelp({ onExit }: { onExit: () => void }) {
     window.addEventListener("pointermove", hover, { capture: true, passive: true });
     window.addEventListener("keydown", keys, true);
     return () => {
+      requestRef.current += 1;
       document.body.classList.remove("help-mode", "help-void");
       setHover(null);
       BLOCKED_POINTER_EVENTS.forEach((type) => window.removeEventListener(type, block, options));

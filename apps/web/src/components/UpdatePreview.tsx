@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { WhatsNewList, WhatsNewNote } from "@/components/WhatsNewCard";
 import type { AppUpdateInfo } from "@/lib/appUpdate";
 import { t } from "@/lib/i18n";
@@ -19,11 +19,16 @@ export function UpdatePreview({ update, currentVersion }: { update: AppUpdateInf
   useLanguage();
   const [open, setOpen] = useState(false);
   const [state, setState] = useState<PreviewState>({ status: "idle" });
+  const requestIdRef = useRef(0);
 
-  // A newer release than the one previewed: ask again.
+  // A newer release than the one previewed: ask again, and ignore any in-flight fetch for the previous version.
   useEffect(() => {
+    requestIdRef.current += 1;
     setOpen(false);
     setState({ status: "idle" });
+    return () => {
+      requestIdRef.current += 1;
+    };
   }, [update.latestVersion]);
 
   const toggle = () => {
@@ -34,10 +39,17 @@ export function UpdatePreview({ update, currentVersion }: { update: AppUpdateInf
     setOpen(true);
     // A list already there is kept; one that could not be fetched is asked for again.
     if (state.status === "ready" || state.status === "loading") return;
+    const requestId = ++requestIdRef.current;
     setState({ status: "loading" });
-    void fetchUpdatePreview(update.latestVersion, currentVersion).then((entries) => {
-      setState(entries && entries.length > 0 ? { status: "ready", entries } : { status: "unavailable" });
-    });
+    void fetchUpdatePreview(update.latestVersion, currentVersion)
+      .then((entries) => {
+        if (requestIdRef.current !== requestId) return;
+        setState(entries && entries.length > 0 ? { status: "ready", entries } : { status: "unavailable" });
+      })
+      .catch(() => {
+        if (requestIdRef.current !== requestId) return;
+        setState({ status: "unavailable" });
+      });
   };
 
   return (
