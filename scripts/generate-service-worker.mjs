@@ -215,11 +215,17 @@ function isNeverCached(url) {
   return url.pathname.endsWith(".php") || url.pathname.startsWith("/api/");
 }
 
-// The guide page a navigation asks for: "/guide/" is its index.html, "/guide/shapes" its shapes.html.
+// The guide page a navigation asks for: "/guide" and "/guide/" are its index.html, "/guide/shapes" its shapes.html.
 function guidePageOf(path) {
   if (GUIDE_FILES.has(path)) return path;
-  const page = path.endsWith("/") ? path + "index.html" : path + ".html";
-  return GUIDE_FILES.has(page) ? page : null;
+  if (path.endsWith("/")) {
+    const index = path + "index.html";
+    return GUIDE_FILES.has(index) ? index : null;
+  }
+  const page = path + ".html";
+  if (GUIDE_FILES.has(page)) return page;
+  const index = path + "/index.html";
+  return GUIDE_FILES.has(index) ? index : null;
 }
 
 async function storedPage(path) {
