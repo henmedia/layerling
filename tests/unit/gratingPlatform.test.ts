@@ -2,7 +2,8 @@ import manifoldModule from "manifold-3d";
 import { beforeAll, describe, expect, it } from "vitest";
 import type { WorkplaneShape } from "@/types/layerling";
 import { rememberManifoldRuntime } from "@/lib/manifoldHandle";
-import { GRATING_PLATFORM_KEYS, gratingPlatformLayout, gratingPlatformNaturalSize, gratingPlatformSettings } from "@/lib/gratingPlatform";
+import { GRATING_PLATFORM_KEYS, GRATING_PLATFORM_MAX_BARS, gratingPlatformLayout, gratingPlatformNaturalSize, gratingPlatformSettings } from "@/lib/gratingPlatform";
+import { propertyUsesLengthUnit } from "@/components/workplane/ShapeInspector";
 import { gratingPlatformTriangles } from "@/lib/gratingPlatformGeometry";
 import { gratingPlatformSettingsPatch } from "@/lib/gratingPlatformEdit";
 import { meshForShape, transformMesh } from "@/lib/editorMeshCore";
@@ -54,6 +55,28 @@ describe("the grating platform's measures", () => {
     expect(layout.height).toBeCloseTo(0.8 + 6.9, 9);
     expect(layout.backing).toBeCloseTo(0.5, 9);
     expect(layout.warnings).toEqual([]);
+  });
+
+  it("warn of a gap too narrow only where one is: a single cross bar leaves half its width to each side", () => {
+    const one = gratingPlatformLayout({ ...NO_RAILS, platformGrating: "open", platformLength: 3.6, platformFrame: 0.8, platformCrossBar: 0.8, platformCrossSpacing: 1.5, platformMinimum: 0.4 });
+    expect(one.crossBars).toHaveLength(1);
+    expect(one.warnings).not.toContain("narrowGaps");
+  });
+
+  it("show every length of the platform in the workspace unit", () => {
+    for (const id of ["platformLength", "platformWidth", "platformThickness", "platformFrame", "platformBar", "platformGap", "platformCrossBar", "platformCrossSpacing", "platformReliefDepth", "platformMinimum", "platformRailHeight", "platformRailThickness", "platformPostSpacing", "platformToeHeight", "platformOpeningWidth", "platformOpeningOffset"]) {
+      expect(propertyUsesLengthUnit(id)).toBe(true);
+    }
+    expect(propertyUsesLengthUnit("platformGrating")).toBe(false);
+  });
+
+  it("leave an opening on an edge without a railing alone, and cap the bars so the kernel is not asked for thousands of joins", () => {
+    const off = gratingPlatformLayout({ ...NO_RAILS, platformWidth: 3, platformOpening: "left", platformOpeningWidth: 4, platformOpeningOffset: 2 });
+    expect(off.warnings).not.toContain("openingTooWide");
+    const dense = gratingPlatformLayout({ ...NO_RAILS, platformGrating: "open", platformLength: 200, platformWidth: 200, platformBar: 0.1, platformGap: 0.1, platformCrossSpacing: 0.2 });
+    expect(dense.bars.length).toBeLessThanOrEqual(GRATING_PLATFORM_MAX_BARS);
+    expect(dense.crossBars.length).toBeLessThanOrEqual(GRATING_PLATFORM_MAX_BARS);
+    expect(GRATING_PLATFORM_MAX_BARS).toBeLessThanOrEqual(100);
   });
 
   it("spread the main bars evenly with the frame as the outermost bars, and turn them by 90 degrees", () => {

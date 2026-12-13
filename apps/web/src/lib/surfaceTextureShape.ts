@@ -51,6 +51,9 @@ import {
 import { groupedShape, mergedPlainGroupMesh, needsPlainGroupMerge } from "@/lib/editorBooleans";
 import { canonicalizeShape, cleanNearZero, isNonSolidShape, shapeHasExtrudeDeform, shapeHasTaper } from "@/lib/workplaneShapes";
 import { holdsShapeLock } from "@/lib/shapeLock";
+import { shapeBoxFrame } from "@/lib/boxFrame";
+import { shapeCylinderSlice } from "@/lib/cylinderAngle";
+import { shapeCornerReliefDiameter } from "@/lib/cornerRelief";
 import { carryPreservedShapeMetadata } from "@/lib/shapeMetadataCarry";
 import type { EdgeTreatmentHistoryEntry, ShapeKind, WorkplaneShape } from "@/types/layerling";
 
@@ -322,9 +325,20 @@ export function offersSurfaceTextureMask(shape: WorkplaneShape | null | undefine
   return Boolean(shape && !shape.imagePlate && !shape.surfaceTexture && !shape.importedMesh && shape.groupOperation !== "bundle" && !isNonSolidShape(shape));
 }
 
-/** Whether the planes of its faces describe the body exactly: a convex kind, not twisted, tapered or bent. */
+/**
+ * Whether the planes of its faces describe the body exactly: a convex kind, not twisted, tapered or bent, and not cut
+ * hollow or open (a box frame, a cylinder slice past half a turn, a box with relieved corners are not convex).
+ */
 function isConvexMask(shape: WorkplaneShape) {
-  return SURFACE_TEXTURE_MASK_KINDS.includes(shape.kind) && !shape.groupedShapes?.length && !shapeHasTaper(shape) && !shapeHasExtrudeDeform(shape);
+  return (
+    SURFACE_TEXTURE_MASK_KINDS.includes(shape.kind) &&
+    !shape.groupedShapes?.length &&
+    !shapeHasTaper(shape) &&
+    !shapeHasExtrudeDeform(shape) &&
+    !shapeBoxFrame(shape) &&
+    (shapeCylinderSlice(shape) ?? 0) <= 180 &&
+    !(shapeCornerReliefDiameter(shape) > 0)
+  );
 }
 
 /**

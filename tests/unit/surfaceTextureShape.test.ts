@@ -132,6 +132,17 @@ describe("texture masks", () => {
     expect(surfaceTextureMaskOf(shape({ id: "k", kind: "box", taperTopScale: 0.5 } as Partial<WorkplaneShape>), "only")?.planes).toEqual([]);
   });
 
+  it("go by their surface when the box is a frame, the cylinder runs past half a turn or the corners are relieved (not convex)", () => {
+    const frame = surfaceTextureMaskOf(shape({ id: "f", kind: "box", boxFrame: true, boxFrameX: 24, boxFrameY: 24, boxFrameZ: 10 } as Partial<WorkplaneShape>), "only");
+    expect(frame?.planes).toEqual([]);
+    expect(frame?.triangles?.length).toBeGreaterThan(0);
+    const reflex = surfaceTextureMaskOf(shape({ id: "c", kind: "cylinder", cylinderAngle: 270 } as Partial<WorkplaneShape>), "only");
+    expect(reflex?.planes).toEqual([]);
+    expect(reflex?.triangles?.length).toBeGreaterThan(0);
+    const half = surfaceTextureMaskOf(shape({ id: "h", kind: "cylinder", cylinderAngle: 180 } as Partial<WorkplaneShape>), "only");
+    expect(half?.triangles).toBeUndefined();
+  });
+
   it("take a group of parts by its surface", () => {
     const parts = [shape({ id: "p1", x: 0, z: 0, elevation: 0 }), shape({ id: "p2", x: 10, z: 0, elevation: 0 })];
     const group = canonicalizeShape({ ...shape({ id: "g", name: "Group", kind: "box" }), groupedShapes: parts } as WorkplaneShape);

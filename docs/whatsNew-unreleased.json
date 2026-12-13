@@ -46,6 +46,20 @@
   },
   {
     "topic": {
+      "en": "Shapes and tools",
+      "de": "Formen und Werkzeuge"
+    },
+    "title": {
+      "en": "Grating platform for model industrial buildings",
+      "de": "Gitterrost-Plattform für Industriemodelle"
+    },
+    "body": {
+      "en": "A new shape under Houses & building parts: a deck with steel bar grating, as a relief on a plate for very small scales or open with real openings, all in one joined body. Set the bar width, the least gap and the cross bars in millimetres, turn the pattern by 90°, and give each edge its own railing, with an opening for a ladder or stairs.\n\nUnder Print minimum it warns of bars, gaps or railings that are too thin to print.",
+      "de": "Eine neue Form unter Häuser & Gebäudeteile: eine Plattform mit Stahl-Gitterrost, als Relief auf einer Platte für sehr kleine Maßstäbe oder offen mit echten Öffnungen, alles in einem verbundenen Körper. Stabbreite, kleinste Lücke und Querstäbe stellst du in Millimetern ein, drehst das Muster um 90° und gibst jeder Kante ein eigenes Geländer, mit einer Öffnung für Leiter oder Treppe.\n\nUnter Druck-Minimum warnt sie vor Stäben, Lücken oder Geländern, die zu dünn zum Drucken sind."
+    }
+  },
+  {
+    "topic": {
       "en": "Shape library",
       "da": "Formbibliotek",
       "de": "Formenbibliothek",
@@ -62,6 +76,34 @@
       "da": "Former, du indsætter fra Egne former — ved klik, træk og slip, berøring eller kommandosøgningen — vises nu under Senest brugt i formbiblioteket sammen med de indbyggede former, nyeste først, op til fire ad gangen. Omdøber du en egen form, bliver den stående, og sletter du den, forsvinder den fra rækken.",
       "de": "Formen, die du aus „Eigene Formen“ einfügst — per Klick, Ziehen und Ablegen, Tippen oder über die Befehlssuche — erscheinen jetzt zusammen mit den eingebauten Formen unter „Zuletzt verwendet“ in der Formenbibliothek, die neueste zuerst, bis zu vier Stück. Benennst du eine eigene Form um, bleibt sie dort; löschst du sie, verschwindet sie aus der Reihe.",
       "ar": "الأشكال التي تدرجها من «الأشكال المخصصة» — بالنقر أو السحب والإفلات أو اللمس أو بحث الأوامر — تظهر الآن ضمن «المستخدمة مؤخرًا» في مكتبة الأشكال إلى جانب الأشكال المدمجة، الأحدث أولًا، حتى أربعة عناصر. إعادة تسمية شكل مخصص تُبقيه هناك، وحذفه يزيله من الصف."
+    }
+  },
+  {
+    "topic": {
+      "en": "Shape library",
+      "de": "Formenbibliothek"
+    },
+    "title": {
+      "en": "Nordic Board: more screw holes on a large board",
+      "de": "Nordic Board: mehr Schraubenlöcher auf großen Platten"
+    },
+    "body": {
+      "en": "The Nordic Board has a new setting, Screw spacing. At 0 it keeps the four corner holes; from 60 mm up it adds screw holes about that far apart across and up the board, each where its column has no slot, with a boss behind the board. A board split for the print bed keeps its joints clear of the bosses.",
+      "de": "Das Nordic Board hat eine neue Einstellung, Schraubenabstand. Bei 0 bleiben es die vier Eckenlöcher; ab 60 mm kommen Schraubenlöcher in etwa diesem Abstand über und auf der Platte dazu, jedes dort, wo seine Spalte keinen Schlitz hat, mit einem Sockel hinter der Platte. Eine fürs Druckbett geteilte Platte hält ihre Verbindungen frei von den Sockeln."
+    }
+  },
+  {
+    "topic": {
+      "en": "Surface texture",
+      "de": "Oberflächentextur"
+    },
+    "title": {
+      "en": "Any solid body as a texture mask",
+      "de": "Jeder feste Körper als Texturmaske"
+    },
+    "body": {
+      "en": "A tube, a ring, a group of parts or a box frame can now be a texture mask, not only a box or a cylinder. A hollow body keeps its hollow: the mask follows the body's own surface, so only the outside of a hollow cylinder gets the texture and its wall keeps its exact size.",
+      "de": "Ein Rohr, ein Ring, eine Gruppe von Teilen oder ein Boxrahmen kann jetzt Texturmaske sein, nicht nur Quader oder Zylinder. Ein hohler Körper bleibt hohl: Die Maske folgt der eigenen Oberfläche des Körpers, sodass nur die Außenseite eines Hohlzylinders die Textur bekommt und seine Wand genau so dick bleibt."
     }
   },
   {

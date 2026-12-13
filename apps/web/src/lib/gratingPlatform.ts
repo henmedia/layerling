@@ -90,8 +90,11 @@ export const GRATING_PLATFORM_LIMITS: Record<GratingPlatformNumberKey, { min: nu
   platformOpeningOffset: { min: 0, max: 500 },
 };
 
-/** At most this many main bars and as many cross bars: more would only be noise the printer cannot make. */
-export const GRATING_PLATFORM_MAX_BARS = 400;
+/**
+ * At most this many main bars and as many cross bars: more would only be noise the printer cannot make, and every bar
+ * crossing is joined by the kernel (100 by 100 takes a couple of seconds, 400 by 400 would freeze the page).
+ */
+export const GRATING_PLATFORM_MAX_BARS = 100;
 
 const finite = (value: unknown): value is number => typeof value === "number" && Number.isFinite(value);
 const EPS = 1e-9;
@@ -226,14 +229,15 @@ export function gratingPlatformLayout(fields: GratingPlatformFields): GratingPla
   } else if (inner) {
     const min = s.platformMinimum;
     if ((bars.length > 0 && s.platformBar < min - EPS) || (crossBars.length > 0 && s.platformCrossBar < min - EPS)) warnings.push("thinBars");
-    if (gap < min - EPS || (crossBars.length > 0 && crossPitch - s.platformCrossBar < min - EPS)) warnings.push("narrowGaps");
+    if (gap < min - EPS || (crossBars.length > 0 && (crossBars.length > 1 ? crossPitch - s.platformCrossBar : crossPitch - s.platformCrossBar / 2) < min - EPS)) warnings.push("narrowGaps");
   }
 
   // The railings: posts stand on the frame flush with the deck's edge, at both ends of every run and evenly between.
   const rail = s.platformRailThickness;
   const edgeLength = (edge: GratingPlatformEdge) => (edge === "front" || edge === "back" ? s.platformLength : s.platformWidth);
   let opening: GratingPlatformLayout["opening"] = null;
-  if (s.platformOpening !== "none") {
+  // An edge without a railing has no opening to make, so nothing can be too wide there.
+  if (s.platformOpening !== "none" && s[GRATING_PLATFORM_RAIL_KEY[s.platformOpening]]) {
     const length = edgeLength(s.platformOpening);
     let width = s.platformOpeningWidth;
     let from = s.platformOpeningOffset;
