@@ -51,6 +51,9 @@ const STRAIGHT_ANGLE = 1;
 export async function simplifyTrianglePositions(positions: ArrayLike<number>, targetTriangles: number, options: SimplifyOptions = {}): Promise<SimplifiedMesh> {
   const cornerCount = Math.floor(positions.length / 9) * 3;
   const sourceTriangles = cornerCount / 3;
+  if (!Number.isFinite(targetTriangles)) {
+    return { positions: Array.from(positions).slice(0, cornerCount * 3), triangleCount: sourceTriangles };
+  }
   const target = Math.max(4, Math.min(sourceTriangles, Math.round(targetTriangles)));
   if (sourceTriangles <= 4 || target >= sourceTriangles) {
     return { positions: Array.from(positions).slice(0, cornerCount * 3), triangleCount: sourceTriangles };
@@ -119,6 +122,9 @@ export function forgetSimplifySources() {
 function simplifySource(source: SimplifySource, targetTriangles: number, options: SimplifyOptions): SimplifiedMesh {
   const { positions, cornerCount, vertices, welded } = source;
   const sourceTriangles = cornerCount / 3;
+  if (!Number.isFinite(targetTriangles)) {
+    return { positions: Array.from(positions).slice(0, cornerCount * 3), triangleCount: sourceTriangles };
+  }
   const target = Math.max(4, Math.min(sourceTriangles, Math.round(targetTriangles)));
   if (sourceTriangles <= 4 || target >= sourceTriangles) {
     return { positions: Array.from(positions).slice(0, cornerCount * 3), triangleCount: sourceTriangles };

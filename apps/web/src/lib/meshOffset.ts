@@ -30,7 +30,7 @@ export type MeshOffsetResult =
 export async function meshOffsetPositions(shape: WorkplaneShape, distance: number, shrink: boolean, runtime?: ManifoldToplevel): Promise<MeshOffsetResult> {
   const mesh = meshForShape(shape);
   if (mesh.faces.length > MESH_OFFSET_MAX_TRIANGLES) return { tooDense: mesh.faces.length };
-  if (!(distance > 0) || mesh.faces.length < 4) return { failed: true };
+  if (!Number.isFinite(distance) || distance <= 0 || mesh.faces.length < 4) return { failed: true };
   const kernel = runtime ?? await getManifoldRuntime();
   const created: ManifoldSolid[] = [];
   try {

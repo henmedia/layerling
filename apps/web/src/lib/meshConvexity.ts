@@ -25,10 +25,12 @@ function computeConvex(positions: readonly number[]): boolean {
   const points: Array<[number, number, number]> = [];
   const seen = new Set<string>();
   for (let index = 0; index + 2 < positions.length; index += 3) {
-    const key = `${positions[index].toFixed(4)},${positions[index + 1].toFixed(4)},${positions[index + 2].toFixed(4)}`;
+    const x = positions[index], y = positions[index + 1], z = positions[index + 2];
+    if (!Number.isFinite(x) || !Number.isFinite(y) || !Number.isFinite(z)) return false;
+    const key = `${x.toFixed(4)},${y.toFixed(4)},${z.toFixed(4)}`;
     if (seen.has(key)) continue;
     seen.add(key);
-    points.push([positions[index], positions[index + 1], positions[index + 2]]);
+    points.push([x, y, z]);
   }
   const planes = new Set<string>();
   for (let triangle = 0; triangle < triangleCount; triangle += 1) {
@@ -52,5 +54,5 @@ function computeConvex(positions: readonly number[]): boolean {
       if (above && below) return false;
     }
   }
-  return true;
+  return planes.size >= 4;
 }

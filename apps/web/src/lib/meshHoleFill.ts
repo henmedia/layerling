@@ -477,10 +477,11 @@ function meshHoleCaps(mesh: MeshData, maxRimShare: number): MeshHoleCaps | null 
 
   let minX = Infinity, minY = Infinity, minZ = Infinity, maxX = -Infinity, maxY = -Infinity, maxZ = -Infinity;
   for (const [x, y, z] of vertices) {
+    if (!Number.isFinite(x) || !Number.isFinite(y) || !Number.isFinite(z)) continue;
     minX = Math.min(minX, x); minY = Math.min(minY, y); minZ = Math.min(minZ, z);
     maxX = Math.max(maxX, x); maxY = Math.max(maxY, y); maxZ = Math.max(maxZ, z);
   }
-  const maxRim = Math.hypot(maxX - minX, maxY - minY, maxZ - minZ) * maxRimShare;
+  const maxRim = minX <= maxX ? Math.hypot(maxX - minX, maxY - minY, maxZ - minZ) * maxRimShare : 0;
   const distance = (a: number, b: number) => {
     const [ax, ay, az] = vertices[a];
     const [bx, by, bz] = vertices[b];
@@ -525,10 +526,11 @@ function meshHoleCaps(mesh: MeshData, maxRimShare: number): MeshHoleCaps | null 
       length += distance(rim[i], rim[(i + 1) % rim.length]);
     });
     const normalLength = Math.hypot(normal[0], normal[1], normal[2]);
-    if (normalLength === 0) { open += 1; continue; }
+    if (!Number.isFinite(normalLength) || normalLength === 0 || !Number.isFinite(length)) { open += 1; continue; }
     // The farthest any corner lies off the plane; in a loop, as a rim of a hundred thousand corners is too many to hand to one Math.max.
     let farthest = -Infinity;
     for (const [x, y, z] of points) farthest = Math.max(farthest, Math.abs((x - centre[0]) * normal[0] + (y - centre[1]) * normal[1] + (z - centre[2]) * normal[2]));
+    if (!Number.isFinite(farthest)) { open += 1; continue; }
     const warp = farthest / normalLength;
     const flat = warp <= HOLE_FILL_MAX_WARP * (length / (2 * Math.PI));
     if (length > maxRim && !flat) { open += 1; continue; }
