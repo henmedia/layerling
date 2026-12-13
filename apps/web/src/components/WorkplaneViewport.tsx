@@ -3795,6 +3795,15 @@ export function WorkplaneViewport({
       setEditingDimension(null);
       setEditingRotation(null);
       setEditingCorner(null);
+      setRulerDimensionEditing(null);
+      setRulerDuplicateEditing(null);
+      setRulerCoordinateEditing(null);
+      setTapeLengthEditing(null);
+      setRulerDuplicatePreview(null);
+      if (tabDimensionTimerRef.current !== null) {
+        window.clearTimeout(tabDimensionTimerRef.current);
+        tabDimensionTimerRef.current = null;
+      }
       setRotationReadout(null);
       setActiveRotationWheel(false);
       setActiveTransformKind(null);
@@ -3900,14 +3909,17 @@ export function WorkplaneViewport({
 
   useEffect(() => {
     tapeModeRef.current = tapeMode;
+    if (threeRef.current) threeRef.current.needsRender = true;
   }, [tapeMode]);
 
   useEffect(() => {
     tapeDeleteModeRef.current = tapeDeleteMode;
+    if (threeRef.current) threeRef.current.needsRender = true;
   }, [tapeDeleteMode]);
 
   useEffect(() => {
     tapeMoveModeRef.current = tapeMoveMode;
+    if (threeRef.current) threeRef.current.needsRender = true;
   }, [tapeMoveMode]);
 
   useEffect(() => {
@@ -4252,6 +4264,15 @@ export function WorkplaneViewport({
       setEditingDimension(null);
       setEditingRotation(null);
       setEditingCorner(null);
+      setRulerDimensionEditing(null);
+      setRulerDuplicateEditing(null);
+      setRulerCoordinateEditing(null);
+      setTapeLengthEditing(null);
+      setRulerDuplicatePreview(null);
+      if (tabDimensionTimerRef.current !== null) {
+        window.clearTimeout(tabDimensionTimerRef.current);
+        tabDimensionTimerRef.current = null;
+      }
       setRotationReadout(null);
       setActiveRotationWheel(false);
       setActiveTransformKind(null);
@@ -6972,6 +6993,14 @@ export function WorkplaneViewport({
    * again; Shift goes back. The next one opens when the body has its new size and the marks stand in their new
    * places. A box of another kind (the height above the plate) just keeps its value.
    */
+  const tabDimensionTimerRef = useRef<number | null>(null);
+  useEffect(() => () => {
+    if (tabDimensionTimerRef.current !== null) {
+      window.clearTimeout(tabDimensionTimerRef.current);
+      tabDimensionTimerRef.current = null;
+    }
+  }, []);
+
   const tabDimensionEdit = useCallback((backwards: boolean) => {
     const order = ["width", "depth", "height"] as const;
     const current = editingDimension?.axis;
@@ -6979,7 +7008,9 @@ export function WorkplaneViewport({
     commitDimensionEdit();
     if (index < 0) return;
     const next = order[(index + (backwards ? order.length - 1 : 1)) % order.length];
-    window.setTimeout(() => {
+    if (tabDimensionTimerRef.current !== null) window.clearTimeout(tabDimensionTimerRef.current);
+    tabDimensionTimerRef.current = window.setTimeout(() => {
+      tabDimensionTimerRef.current = null;
       const marks = Object.values(transformOverlayRef.current?.dimensions ?? {}).flat();
       const mark = marks.find((entry) => entry.axis === next);
       if (mark) beginDimensionEdit(mark);
@@ -7305,6 +7336,7 @@ export function WorkplaneViewport({
     }
     setEditingRotation(null);
     setEditingCorner(null);
+    setPinnedMeasureKey(null);
     setActiveRotationWheel(false);
   }, [editingRotation, onInteractionActiveChange, onUpdateShape]);
 
@@ -7322,6 +7354,7 @@ export function WorkplaneViewport({
   const cancelRotationEdit = useCallback(() => {
     setEditingRotation(null);
     setEditingCorner(null);
+    setPinnedMeasureKey(null);
     setActiveRotationWheel(false);
   }, []);
 
@@ -8021,6 +8054,25 @@ export function WorkplaneViewport({
     const selected = new Set(selectedIds);
     if (!rulerCoordinateEditing.shapeIds.every((id) => selected.has(id))) setRulerCoordinateEditing(null);
   }, [rulerCoordinateEditing, selectedIds]);
+
+  useEffect(() => {
+    if (rulerDimensionEditing && !shapes.some((shape) => shape.id === rulerDimensionEditing.shapeId && !shape.hidden)) {
+      setRulerDimensionEditing(null);
+    }
+    if (
+      rulerDuplicateEditing
+      && (!shapes.some((shape) => shape.id === rulerDuplicateEditing.shapeId && !shape.hidden)
+        || !shapes.some((shape) => shape.id === rulerDuplicateEditing.rulerId && !shape.hidden))
+    ) {
+      setRulerDuplicateEditing(null);
+    }
+  }, [rulerDimensionEditing, rulerDuplicateEditing, shapes]);
+
+  useEffect(() => {
+    if (tapeLengthEditing && !tapeModel.segments.some((segment) => segment.id === tapeLengthEditing.segmentId)) {
+      setTapeLengthEditing(null);
+    }
+  }, [tapeLengthEditing, tapeModel.segments]);
 
   const removeCornerRuler = useCallback((id: string) => {
     storeCornerRulerModel(cornerRulerModelRef.current.filter((ruler) => ruler.id !== id));
@@ -11897,7 +11949,7 @@ export function WorkplaneViewport({
               onCoordinateClick={beginRulerCoordinateEdit}
             />
           ) : null}
-          {rulerDimensionEditing ? (
+          {!workplaneMode && !splitActive && rulerDimensionEditing ? (
             <input
               className="dimension-input" autoComplete="off"
               style={{ "--overlay-x": `${rulerDimensionEditing.x}px`, "--overlay-y": `${rulerDimensionEditing.y}px` } as CSSProperties}
@@ -11914,7 +11966,7 @@ export function WorkplaneViewport({
               }}
             />
           ) : null}
-          {rulerDuplicateEditing ? (
+          {!workplaneMode && !splitActive && rulerDuplicateEditing ? (
             <input
               className="dimension-input" autoComplete="off"
               style={{ "--overlay-x": `${rulerDuplicateEditing.x}px`, "--overlay-y": `${rulerDuplicateEditing.y}px` } as CSSProperties}
@@ -11931,7 +11983,7 @@ export function WorkplaneViewport({
               }}
             />
           ) : null}
-          {rulerCoordinateEditing ? (
+          {!workplaneMode && !splitActive && rulerCoordinateEditing ? (
             <input
               className="dimension-input ruler-coordinate-input" autoComplete="off"
               style={{ "--overlay-x": `${rulerCoordinateEditing.x}px`, "--overlay-y": `${rulerCoordinateEditing.y}px` } as CSSProperties}
@@ -11948,7 +12000,7 @@ export function WorkplaneViewport({
               }}
             />
           ) : null}
-          {tapeLengthEditing ? (
+          {!workplaneMode && !splitActive && tapeLengthEditing ? (
             <TapeLengthField
               key={tapeLengthEditing.segmentId}
               x={tapeLengthEditing.x}
@@ -11959,7 +12011,7 @@ export function WorkplaneViewport({
               onCancel={() => setTapeLengthEditing(null)}
             />
           ) : null}
-          {rulerDuplicatePreview ? (
+          {!workplaneMode && !splitActive && rulerDuplicatePreview ? (
             <span className="ruler-duplicate-preview" style={{ left: rulerDuplicatePreview.x, top: rulerDuplicatePreview.y }}>
               {rulerDuplicatePreview.label}
             </span>
