@@ -36,7 +36,7 @@ paragraphs, lists, tables, `> **Tip:**` boxes, code. Beyond that:
 **Never type a button's name by hand.** Use `{{ui:...}}`. Explain in your own words, name in the program's words.
 
 **A new feature gets its lines in the guide** - together with the welcome text (`welcome.*`) and its MCP action. The
-test `tests/unit/guide.test.ts` checks that the fully translated languages (en, de, nl, fr, ru, cs, sl, sv) have the same chapters,
+test `tests/unit/guide.test.ts` checks that de, en, nl, ru and cs (the list at its top) have the same chapters,
 sections and pictures and that every interface name, chapter link and picture exists; `tests/unit/guideAllLanguages.test.ts`
 checks every language folder for headings that render, `#` links that land, unknown `{{...}}` placeholders and every
 MCP tool in the AI chapter.
