@@ -9,6 +9,7 @@ import {
   SHAPE_LIBRARY_SECTION_LABELS,
   readClosedSections,
   readRecentShapes,
+  resolveRecentShapes,
   searchShapeLibrary,
   shapeLibrarySections,
   storeClosedSections,
@@ -23,12 +24,14 @@ import { useLanguage } from "@/lib/useLanguage";
  * searching only the sections with a match show, open, each with how many of its shapes match; clearing the search
  * brings the folded sections back as they were. The tiles themselves (click, drag, touch) come from the toolbar.
  */
-export function ShapeLibraryList<T extends LibraryShape>({
+export function ShapeLibraryList<T extends LibraryShape, C extends { id: string } = { id: string }>({
   shapes,
   label,
   renderTile,
   customShapes = null,
   countCustomMatches,
+  customShapeEntries,
+  renderCustomTile,
 }: {
   /** The shapes the library offers, in the catalogue's order. */
   shapes: readonly T[];
@@ -39,6 +42,10 @@ export function ShapeLibraryList<T extends LibraryShape>({
   customShapes?: ReactNode | ((query: string) => ReactNode);
   /** How many custom shapes match a search (#1537), so "No shapes found" shows only when neither they nor the library match. */
   countCustomMatches?: (query: string) => number;
+  /** Available custom shapes so "Recently used" can show recently inserted custom shapes alongside library ones (#2664). */
+  customShapeEntries?: readonly C[];
+  /** Renders a custom shape tile in "Recently used", reusing the custom-shapes tile button. */
+  renderCustomTile?: (shape: C) => ReactNode;
 }) {
   useLanguage();
   const [query, setQuery] = useState("");
@@ -66,8 +73,7 @@ export function ShapeLibraryList<T extends LibraryShape>({
   const matches = searching ? searchShapeLibrary(sections, query, label) : null;
   const customMatchCount = searching && countCustomMatches ? countCustomMatches(query) : 0;
   const customNode = typeof customShapes === "function" ? (searching ? customShapes(query) : customShapes("")) : customShapes;
-  const byId = new Map(shapes.map((shape) => [shape.id, shape]));
-  const recent = recentIds.flatMap((id) => byId.get(id) ?? []);
+  const recent = resolveRecentShapes(recentIds, shapes, renderCustomTile ? customShapeEntries : undefined);
 
   const toggle = (id: ShapeLibrarySectionId) => {
     setClosed((current) => {
@@ -145,7 +151,13 @@ export function ShapeLibraryList<T extends LibraryShape>({
               <div className="shape-library-heading">
                 <span>{t("library.recent")}</span>
               </div>
-              {grid(recent)}
+              <div className="shape-menu-list">
+                {recent.map((entry) => (
+                  <Fragment key={entry.key}>
+                    {entry.kind === "custom" ? renderCustomTile?.(entry.shape) : renderTile(entry.shape)}
+                  </Fragment>
+                ))}
+              </div>
             </section>
           ) : null}
           {sections.map((section) => {

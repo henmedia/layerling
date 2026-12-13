@@ -114,6 +114,64 @@ export const RECENT_SHAPE_LIMIT = 4;
 export const RECENT_SHAPES_STORAGE_KEY = "layerling.editor.recentShapes";
 /** Sent on the window when a shape was put in, so an open (pinned) library shows it at once. */
 export const RECENT_SHAPES_EVENT = "layerling:recent-shapes";
+/** Prefix for custom shapes in "Recently used" (Discussion #2664), so their ids cannot clash with library ids. */
+export const RECENT_CUSTOM_SHAPE_PREFIX = "custom:";
+
+export function customRecentShapeKey(id: string): string {
+  return `${RECENT_CUSTOM_SHAPE_PREFIX}${id}`;
+}
+
+/** Returns the custom shape id if `entry` is a custom recent-shape key, or null for a library shape id. */
+export function customRecentShapeId(entry: string): string | null {
+  if (!entry.startsWith(RECENT_CUSTOM_SHAPE_PREFIX)) return null;
+  const id = entry.slice(RECENT_CUSTOM_SHAPE_PREFIX.length);
+  return id.length > 0 ? id : null;
+}
+
+/** Normalises a stored list of recent shape keys: keeps custom keys as-is, maps old library ids, dedupes and trims. */
+export function normalizeRecentShapes(stored: unknown, limit = RECENT_SHAPE_LIMIT): string[] {
+  if (!Array.isArray(stored)) return [];
+  const normalized: string[] = [];
+  for (const entry of stored) {
+    if (typeof entry !== "string" || entry.length === 0) continue;
+    let key: string;
+    if (entry.startsWith(RECENT_CUSTOM_SHAPE_PREFIX)) {
+      if (customRecentShapeId(entry) === null) continue;
+      key = entry;
+    } else {
+      key = mergedLibraryId(entry);
+    }
+    if (!normalized.includes(key)) normalized.push(key);
+    if (normalized.length >= limit) break;
+  }
+  return normalized;
+}
+
+export type ResolvedRecentShape<T extends LibraryShape, C extends { id: string }> =
+  | { kind: "library"; key: string; shape: T }
+  | { kind: "custom"; key: string; shape: C };
+
+/** Resolves stored recent entries against the library and available custom shapes, silently dropping unknown or deleted ones. */
+export function resolveRecentShapes<T extends LibraryShape, C extends { id: string }>(
+  recentIds: readonly string[],
+  libraryShapes: readonly T[],
+  customShapes: readonly C[] = [],
+): ResolvedRecentShape<T, C>[] {
+  const libraryById = new Map(libraryShapes.map((shape) => [shape.id, shape]));
+  const customById = new Map(customShapes.map((shape) => [shape.id, shape]));
+  const result: ResolvedRecentShape<T, C>[] = [];
+  for (const entry of recentIds) {
+    const customId = customRecentShapeId(entry);
+    if (customId !== null) {
+      const shape = customById.get(customId);
+      if (shape) result.push({ kind: "custom", key: entry, shape });
+    } else {
+      const shape = libraryById.get(entry);
+      if (shape) result.push({ kind: "library", key: entry, shape });
+    }
+  }
+  return result;
+}
 
 /** The recently used shapes after `id` was put in: newest first, each once, at most RECENT_SHAPE_LIMIT. */
 export function rememberRecentShape(recent: readonly string[], id: string, limit = RECENT_SHAPE_LIMIT): string[] {
@@ -124,7 +182,7 @@ export function rememberRecentShape(recent: readonly string[], id: string, limit
 export function readRecentShapes(): string[] {
   try {
     const stored = JSON.parse(window.localStorage.getItem(RECENT_SHAPES_STORAGE_KEY) ?? "[]") as unknown;
-    return Array.isArray(stored) ? [...new Set(stored.filter((id): id is string => typeof id === "string").map(mergedLibraryId))].slice(0, RECENT_SHAPE_LIMIT) : [];
+    return normalizeRecentShapes(stored, RECENT_SHAPE_LIMIT);
   } catch {
     return [];
   }

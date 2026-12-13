@@ -1,6 +1,26 @@
 [
   {
     "topic": {
+      "en": "Shape library",
+      "da": "Formbibliotek",
+      "de": "Formenbibliothek",
+      "ar": "مكتبة الأشكال"
+    },
+    "title": {
+      "en": "Custom shapes in Recently used",
+      "da": "Egne former under Senest brugt",
+      "de": "Eigene Formen unter Zuletzt verwendet",
+      "ar": "الأشكال المخصصة ضمن «المستخدمة مؤخرًا»"
+    },
+    "body": {
+      "en": "Shapes you insert from Custom shapes — by click, drag-and-drop, touch or the command search — now appear under Recently used in the shape library alongside built-in shapes, newest first, up to four entries. Renaming a custom shape keeps it there, and deleting it removes it from the row.",
+      "da": "Former, du indsætter fra Egne former — ved klik, træk og slip, berøring eller kommandosøgningen — vises nu under Senest brugt i formbiblioteket sammen med de indbyggede former, nyeste først, op til fire ad gangen. Omdøber du en egen form, bliver den stående, og sletter du den, forsvinder den fra rækken.",
+      "de": "Formen, die du aus „Eigene Formen“ einfügst — per Klick, Ziehen und Ablegen, Tippen oder über die Befehlssuche — erscheinen jetzt zusammen mit den eingebauten Formen unter „Zuletzt verwendet“ in der Formenbibliothek, die neueste zuerst, bis zu vier Stück. Benennst du eine eigene Form um, bleibt sie dort; löschst du sie, verschwindet sie aus der Reihe.",
+      "ar": "الأشكال التي تدرجها من «الأشكال المخصصة» — بالنقر أو السحب والإفلات أو اللمس أو بحث الأوامر — تظهر الآن ضمن «المستخدمة مؤخرًا» في مكتبة الأشكال إلى جانب الأشكال المدمجة، الأحدث أولًا، حتى أربعة عناصر. إعادة تسمية شكل مخصص تُبقيه هناك، وحذفه يزيله من الصف."
+    }
+  },
+  {
+    "topic": {
       "en": "Pipe clamp",
       "de": "Rohrschelle"
     },

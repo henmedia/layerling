@@ -16,6 +16,7 @@ import {
   type ServerCustomShapes,
 } from "@/lib/customShapesServer";
 import { customShapeFingerprint, packCustomShape, placeCustomShape, placeInsertedDesign, type PackedCustomShape } from "@/lib/customShapePackage";
+import { customRecentShapeKey, storeRecentShape } from "@/lib/shapeLibrarySections";
 import { t } from "@/lib/i18n";
 import { createLocalId } from "@/lib/localIds";
 import { importLylProject, type exportLylProject } from "@/lib/lylProject";
@@ -247,7 +248,9 @@ export function useCustomShapes(options: CustomShapesOptions) {
     if (projectInfoRef.current.projectId !== sourceProjectId) throw new Error(t("status.pasteCancelled"));
     if (restored.shapes.length === 0) throw new Error(t("status.insertDesignEmpty", { name }));
     const placed = placeCustomShape(restored, point ?? options.newShapeOrigin?.(placementWorkplaneRef.current) ?? placementWorkplaneRef.current.origin, notesRef.current);
-    return addInsertedBodies(restored.assets, placed, t("status.myShapeInserted", { name }));
+    const inserted = addInsertedBodies(restored.assets, placed, t("status.myShapeInserted", { name }));
+    if (inserted.length > 0) storeRecentShape(customRecentShapeKey(id));
+    return inserted;
   }, [commitShapes]); // eslint-disable-line react-hooks/exhaustive-deps
 
   /**

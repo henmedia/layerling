@@ -5,7 +5,11 @@ import { libraryShapeAssets, shapeAssetMenuLabel } from "@/lib/shapeCatalog";
 import {
   RECENT_SHAPE_LIMIT,
   SHAPE_LIBRARY_SECTIONS,
+  customRecentShapeId,
+  customRecentShapeKey,
+  normalizeRecentShapes,
   rememberRecentShape,
+  resolveRecentShapes,
   searchShapeLibrary,
   shapeLibrarySections,
 } from "@/lib/shapeLibrarySections";
@@ -113,11 +117,76 @@ describe("searching the shape library (#1170)", () => {
   });
 });
 
-describe("recently used shapes (#1170)", () => {
+describe("recently used shapes (#1170, #2664)", () => {
   it("keeps the last four distinct shapes put in, newest first", () => {
     let recent: string[] = [];
     for (const id of ["box", "cylinder", "box", "thread", "gear", "vase", "thread"]) recent = rememberRecentShape(recent, id);
     expect(recent).toEqual(["thread", "vase", "gear", "box"]);
     expect(recent).toHaveLength(RECENT_SHAPE_LIMIT);
+  });
+
+  it("mixes custom shapes with library shapes, dedupes and keeps the limit", () => {
+    const bracket = customRecentShapeKey("my-bracket");
+    const clip = customRecentShapeKey("my-clip");
+    let recent: string[] = [];
+    for (const id of ["box", bracket, "cylinder", clip, bracket, "gear", "vase"]) {
+      recent = rememberRecentShape(recent, id);
+    }
+    expect(recent).toEqual(["vase", "gear", bracket, clip]);
+    expect(recent).toHaveLength(RECENT_SHAPE_LIMIT);
+  });
+
+  it("keeps custom keys intact when reading stored recent shapes, maps merged library ids, dedupes and trims", () => {
+    expect(customRecentShapeId("custom:abc")).toBe("abc");
+    expect(customRecentShapeId("custom:")).toBeNull();
+    expect(customRecentShapeId("box")).toBeNull();
+
+    const stored = [
+      "custom:vesaPlate100",
+      "vesaPlate100",
+      "vesaPlate75",
+      "custom:",
+      "",
+      42,
+      "custom:vesaPlate100",
+      "custom:server:clips/Clip.lyl",
+      "box",
+      "cylinder",
+    ];
+    expect(normalizeRecentShapes(stored)).toEqual([
+      "custom:vesaPlate100",
+      "vesaPlate75",
+      "custom:server:clips/Clip.lyl",
+      "box",
+    ]);
+    expect(normalizeRecentShapes("not-an-array")).toEqual([]);
+  });
+
+  it("resolves custom and library entries without id clashes, keeps renamed custom shapes and drops deleted or unknown ones", () => {
+    const lib = [
+      { id: "box", name: "Box" },
+      { id: "cylinder", name: "Cylinder" },
+    ];
+    const custom = [
+      { id: "box", name: "My custom box" },
+      { id: "abc-123", name: "Bracket v2" },
+    ];
+    const recentIds = [
+      "custom:abc-123",
+      "box",
+      "custom:deleted-shape",
+      "unknown-lib-shape",
+      "custom:box",
+    ];
+    const resolved = resolveRecentShapes(recentIds, lib, custom);
+    expect(resolved).toEqual([
+      { kind: "custom", key: "custom:abc-123", shape: { id: "abc-123", name: "Bracket v2" } },
+      { kind: "library", key: "box", shape: { id: "box", name: "Box" } },
+      { kind: "custom", key: "custom:box", shape: { id: "box", name: "My custom box" } },
+    ]);
+    // Without custom shapes (e.g. another browser or after deletion), custom entries drop out silently.
+    expect(resolveRecentShapes(recentIds, lib, [])).toEqual([
+      { kind: "library", key: "box", shape: { id: "box", name: "Box" } },
+    ]);
   });
 });

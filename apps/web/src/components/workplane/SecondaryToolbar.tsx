@@ -14,6 +14,7 @@ import { editorKeysHeld, modalHoldsKeys } from "@/lib/editorKeyTargets";
 import { escapeWasHandled, markEscapeHandled } from "@/lib/escapeHandled";
 import { FOCUS_MODE_CHANGE_EVENT, FOCUS_MODE_SHORTCUT } from "@/lib/focusMode";
 import { ShapeMenuPanel } from "@/components/workplane/ShapeMenuPanel";
+import { MyShapeTileButton } from "@/components/workplane/MyShapesSection";
 import { ShapeLibraryList } from "@/components/workplane/ShapeLibraryList";
 import { storeRecentShape } from "@/lib/shapeLibrarySections";
 import { AlertTriangle, ClipboardPaste, Copy, Eraser, PanelLeft, ArchiveRestore, ArrowDownToLine, ArrowLeftRight, BookmarkPlus, ArrowUpFromLine, BookOpen, Check, CircleHelp, Percent, Circle as CircleIcon, Eye, EyeOff, FilePlus2, Hexagon as HexagonIcon, FolderPlus, ListTree, Maximize2, Minimize2, Palette, Pentagon as PentagonIcon, Pin, PinOff, Rotate3d, Route as RouteIcon, ScanEye, Search, Sparkles, Split, Square as SquareIcon, Star as StarIcon, Triangle as TriangleIcon, X } from "lucide-react";
@@ -1783,6 +1784,17 @@ export function SecondaryToolbar({
                   renderTile={shapeTile}
                   customShapes={renderMyShapes ? (query: string) => renderMyShapes(closeShapesAfterPick, query) : null}
                   countCustomMatches={countMyShapeMatches}
+                  customShapeEntries={customShapeEntries}
+                  renderCustomTile={onInsertCustomShape ? (shape) => (
+                    <MyShapeTileButton
+                      shape={shape}
+                      onInsert={(id) => {
+                        closeShapesAfterPick();
+                        onInsertCustomShape(id);
+                      }}
+                      onDragDone={closeShapesAfterPick}
+                    />
+                  ) : undefined}
                 />
               )}
               </div>

@@ -60,6 +60,36 @@ function folderProblemMessage(name: string, taken: string[]) {
         : "";
 }
 
+/** One custom shape tile button: click puts it in, drag drops it onto the workplane. Reused by "Recently used" (#2664). */
+export function MyShapeTileButton({
+  shape,
+  onInsert,
+  onDragDone,
+}: {
+  shape: Pick<CustomShapeEntry, "id" | "name" | "thumbnail">;
+  onInsert: (id: string) => void;
+  onDragDone: () => void;
+}) {
+  return (
+    <button
+      className="shape-menu-item my-shape-item"
+      type="button"
+      draggable
+      title={`${shape.name}: ${t("myShapes.insertHint")}`}
+      aria-label={shape.name}
+      onClick={() => onInsert(shape.id)}
+      onDragStart={(event) => {
+        event.dataTransfer.effectAllowed = "copy";
+        event.dataTransfer.setData("application/x-layerling-my-shape", shape.id);
+      }}
+      onDragEnd={onDragDone}
+    >
+      {shape.thumbnail ? <img src={shape.thumbnail} alt="" draggable={false} /> : <span className="my-shape-no-preview" />}
+      <span translate="no">{shape.name}</span>
+    </button>
+  );
+}
+
 /**
  * Custom shapes on top of the shape library (#109): a fold-away row of the
  * bodies someone kept, in this browser and - with the shared store on - on
@@ -314,22 +344,7 @@ export function MyShapesSection(props: MyShapesSectionProps) {
           </form>
         ) : (
           <>
-            <button
-              className="shape-menu-item my-shape-item"
-              type="button"
-              draggable
-              title={`${shape.name}: ${t("myShapes.insertHint")}`}
-              aria-label={shape.name}
-              onClick={() => onInsert(shape.id)}
-              onDragStart={(event) => {
-                event.dataTransfer.effectAllowed = "copy";
-                event.dataTransfer.setData("application/x-layerling-my-shape", shape.id);
-              }}
-              onDragEnd={onDragDone}
-            >
-              {shape.thumbnail ? <img src={shape.thumbnail} alt="" draggable={false} /> : <span className="my-shape-no-preview" />}
-              <span translate="no">{shape.name}</span>
-            </button>
+            <MyShapeTileButton shape={shape} onInsert={onInsert} onDragDone={onDragDone} />
             <div className="my-shape-tile-actions" data-count={actionCount}>
               {moving === shape.id ? renderMovePicker(shape) : confirmDelete === shape.id ? (
                 <>
