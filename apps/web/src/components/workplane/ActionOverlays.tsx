@@ -30,8 +30,8 @@ export function AlignOverlay({
   onPreviewClear,
 }: {
   overlay: AlignOverlayState;
-  onAlign: (axis: AlignAxis, target: AlignTarget, size: boolean, spread?: AlignSpread) => void;
-  onPreview: (axis: AlignAxis, target: AlignTarget, size: boolean, spread?: AlignSpread) => void;
+  onAlign: (axis: AlignAxis, target: AlignTarget, size: boolean, spread?: AlignSpread, middleOnSide?: boolean) => void;
+  onPreview: (axis: AlignAxis, target: AlignTarget, size: boolean, spread?: AlignSpread, middleOnSide?: boolean) => void;
   onPreviewClear: () => void;
 }) {
   // Alt on an equal-gaps dot opens a field for the gap; the parts show where they go while it is typed.
@@ -53,43 +53,71 @@ export function AlignOverlay({
     onPreviewClear();
     onAlign(axis, "center", false, { gap });
   };
-  // Alt turns the dots into squares that stretch the parts instead of moving them (#998). Pressing or
-  // letting go of it over a dot shows the other preview at once. A tablet has no Alt key, and many Linux
-  // desktops take Alt+click to move the window (#1770), so a switch beside the dots holds the same mode.
+  // Alt turns the dots into squares that stretch the parts instead of moving them (#998).
+  // Ctrl on a side dot puts each moving part's middle onto that side of the reference (#2659).
+  // When both Alt and Ctrl are held together, Alt (size) wins. Both switches exclude each other.
   const [sizeMode, setSizeMode] = useState(false);
   const [sizePinned, setSizePinned] = useState(false);
+  const [middleMode, setMiddleMode] = useState(false);
+  const [middlePinned, setMiddlePinned] = useState(false);
   const hovered = useRef<{ axis: AlignAxis; target: AlignTarget } | null>(null);
   const sizeModeRef = useRef(false);
+  const middleModeRef = useRef(false);
   const altHeldRef = useRef(false);
+  const ctrlHeldRef = useRef(false);
   const pinnedRef = useRef(false);
+  const middlePinnedRef = useRef(false);
   const previewRef = useRef(onPreview);
   previewRef.current = onPreview;
-  const refreshSizeMode = () => {
-    const next = altHeldRef.current || pinnedRef.current;
-    if (sizeModeRef.current === next) return;
-    sizeModeRef.current = next;
-    setSizeMode(next);
-    if (hovered.current) previewRef.current(hovered.current.axis, hovered.current.target, next);
+  const refreshModes = () => {
+    const nextSize = altHeldRef.current || pinnedRef.current;
+    const nextMiddle = !nextSize && (ctrlHeldRef.current || middlePinnedRef.current);
+    if (sizeModeRef.current === nextSize && middleModeRef.current === nextMiddle) return;
+    sizeModeRef.current = nextSize;
+    middleModeRef.current = nextMiddle;
+    setSizeMode(nextSize);
+    setMiddleMode(nextMiddle);
+    if (hovered.current) {
+      const useMiddle = nextMiddle && hovered.current.target !== "center";
+      previewRef.current(hovered.current.axis, hovered.current.target, nextSize, undefined, useMiddle);
+    }
   };
-  const refreshSizeModeRef = useRef(refreshSizeMode);
-  refreshSizeModeRef.current = refreshSizeMode;
+  const refreshModesRef = useRef(refreshModes);
+  refreshModesRef.current = refreshModes;
 
   useEffect(() => {
-    const change = (alt: boolean) => {
+    const changeAlt = (alt: boolean) => {
       altHeldRef.current = alt;
-      refreshSizeModeRef.current();
+      refreshModesRef.current();
+    };
+    const changeCtrl = (ctrl: boolean) => {
+      ctrlHeldRef.current = ctrl;
+      refreshModesRef.current();
     };
     const onKey = (event: KeyboardEvent) => {
-      if (event.key !== "Alt") return;
-      // A lone Alt would otherwise take the focus to the browser's menu.
-      event.preventDefault();
-      change(event.type === "keydown");
+      if (event.key === "Alt") {
+        // A lone Alt would otherwise take the focus to the browser's menu.
+        event.preventDefault();
+        changeAlt(event.type === "keydown");
+        return;
+      }
+      if (event.key === "Control" || event.key === "Meta") {
+        changeCtrl(event.type === "keydown");
+      }
     };
     const onPointer = (event: PointerEvent) => {
-      // A finger or pen never holds Alt, so it must not undo what the switch set.
-      if (event.pointerType === "mouse") change(event.altKey);
+      // A finger or pen never holds Alt/Ctrl, so it must not undo what the switches set.
+      if (event.pointerType === "mouse") {
+        altHeldRef.current = event.altKey;
+        ctrlHeldRef.current = event.ctrlKey || event.metaKey;
+        refreshModesRef.current();
+      }
     };
-    const onBlur = () => change(false);
+    const onBlur = () => {
+      altHeldRef.current = false;
+      ctrlHeldRef.current = false;
+      refreshModesRef.current();
+    };
     window.addEventListener("keydown", onKey);
     window.addEventListener("keyup", onKey);
     window.addEventListener("pointermove", onPointer);
@@ -103,14 +131,16 @@ export function AlignOverlay({
   }, []);
 
   return (
-    <div className={`align-overlay ${sizeMode ? "size-mode" : ""}`} aria-label={t("aria.alignmentHandles")}>
+    <div className={`align-overlay ${sizeMode ? "size-mode" : ""} ${middleMode ? "middle-mode" : ""}`} aria-label={t("aria.alignmentHandles")}>
       <svg className="align-guides" width="100%" height="100%" aria-hidden="true">
         {overlay.guides.map((guide) => (
           <line key={guide.key} x1={guide.x1} y1={guide.y1} x2={guide.x2} y2={guide.y2} />
         ))}
       </svg>
       {overlay.handles.map((handle) => {
-        const state = sizeMode && handle.size ? handle.size : handle;
+        const useSize = sizeMode && Boolean(handle.size);
+        const useMiddle = !useSize && middleMode && Boolean(handle.middle);
+        const state = useSize ? handle.size! : useMiddle ? handle.middle! : handle;
         return (
           <button
             key={handle.key}
@@ -119,12 +149,17 @@ export function AlignOverlay({
             aria-label={state.title}
             title={state.title}
             disabled={state.disabled}
+            onPointerDown={(event) => event.stopPropagation()}
+            onContextMenu={(event) => {
+              if (event.ctrlKey) event.preventDefault();
+            }}
             onMouseEnter={(event) => {
               hovered.current = { axis: handle.axis, target: handle.target };
               const size = (event.altKey || sizeModeRef.current) && Boolean(handle.size);
-              const status = size ? handle.size! : handle;
+              const middle = !size && (event.ctrlKey || event.metaKey || middleModeRef.current) && Boolean(handle.middle);
+              const status = size ? handle.size! : middle ? handle.middle! : handle;
               if (!status.disabled) {
-                onPreview(handle.axis, handle.target, size);
+                onPreview(handle.axis, handle.target, size, undefined, middle);
               }
             }}
             onMouseLeave={() => {
@@ -133,14 +168,16 @@ export function AlignOverlay({
             }}
             onFocus={() => {
               if (!state.disabled) {
-                onPreview(handle.axis, handle.target, sizeModeRef.current);
+                onPreview(handle.axis, handle.target, useSize, undefined, useMiddle);
               }
             }}
             onBlur={onPreviewClear}
             onClick={(event) => {
               event.stopPropagation();
               onPreviewClear();
-              onAlign(handle.axis, handle.target, event.altKey || sizeModeRef.current);
+              const size = (event.altKey || sizeModeRef.current) && Boolean(handle.size);
+              const middle = !size && (event.ctrlKey || event.metaKey || middleModeRef.current) && Boolean(handle.middle);
+              onAlign(handle.axis, handle.target, size, undefined, middle);
             }}
           />
         );
@@ -156,6 +193,7 @@ export function AlignOverlay({
             aria-label={title}
             title={title}
             disabled={disabled}
+            onPointerDown={(event) => event.stopPropagation()}
             onMouseEnter={(event) => {
               if (!event.altKey && !sizeModeRef.current && !dot.disabled && !gapField) onPreview(dot.axis, "center", false, { gap: null });
             }}
@@ -189,22 +227,48 @@ export function AlignOverlay({
           </button>
         );
       })}
-      <button
-        type="button"
-        className={`align-size-toggle ${sizePinned ? "on" : ""}`}
-        aria-pressed={sizePinned}
-        title={t("align.sizeSwitchTitle")}
-        onPointerDown={(event) => event.stopPropagation()}
-        onClick={(event) => {
-          event.stopPropagation();
-          onPreviewClear();
-          pinnedRef.current = !pinnedRef.current;
-          setSizePinned(pinnedRef.current);
-          refreshSizeMode();
-        }}
-      >
-        {t("align.sizeSwitch")}
-      </button>
+      <div className="align-mode-toggles">
+        <button
+          type="button"
+          className={`align-size-toggle ${sizePinned ? "on" : ""}`}
+          aria-pressed={sizePinned}
+          title={t("align.sizeSwitchTitle")}
+          onPointerDown={(event) => event.stopPropagation()}
+          onClick={(event) => {
+            event.stopPropagation();
+            onPreviewClear();
+            pinnedRef.current = !pinnedRef.current;
+            setSizePinned(pinnedRef.current);
+            if (pinnedRef.current && middlePinnedRef.current) {
+              middlePinnedRef.current = false;
+              setMiddlePinned(false);
+            }
+            refreshModes();
+          }}
+        >
+          {t("align.sizeSwitch")}
+        </button>
+        <button
+          type="button"
+          className={`align-middle-toggle ${middlePinned ? "on" : ""}`}
+          aria-pressed={middlePinned}
+          title={t("align.middleSwitchTitle")}
+          onPointerDown={(event) => event.stopPropagation()}
+          onClick={(event) => {
+            event.stopPropagation();
+            onPreviewClear();
+            middlePinnedRef.current = !middlePinnedRef.current;
+            setMiddlePinned(middlePinnedRef.current);
+            if (middlePinnedRef.current && pinnedRef.current) {
+              pinnedRef.current = false;
+              setSizePinned(false);
+            }
+            refreshModes();
+          }}
+        >
+          {t("align.middleSwitch")}
+        </button>
+      </div>
       {gapField ? (
         <form
           className="align-gap-field"

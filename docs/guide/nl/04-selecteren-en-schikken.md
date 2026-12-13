@@ -70,6 +70,8 @@ Een vorm die schuin staat, zeg 45° gedraaid, wordt uitgelijnd op het kader erom
 
 De toets is [[L]]. [[Esc]] annuleert.
 
+Houd [[Ctrl]] ingedrukt en klik op een zijpunt (links, rechts, voor, achter, boven of onder) om het midden van elke verplaatste vorm op die zijde van de referentie te zetten in plaats van dezelfde zijden gelijk te leggen — bijvoorbeeld een cilinder midden op de rechterrand van een blok zodat hij half uitsteekt. Zolang [[Ctrl]] is ingedrukt worden de zijpunten ringen met een punt erin en toont aanwijzen het voorbeeld; het middelpunt blijft zoals gewoonlijk. Op een tablet zet {{ui:align.middleSwitch}} naast de punten dezelfde modus aan tot je hem weer uitzet.
+
 ### Gelijke tussenruimte
 
 Naast de middelste punt van elke lijn staat een bredere punt met een streepje aan elke kant. Die verdeelt drie of meer vormen in die richting zo dat de ruimte tussen naburige randen overal gelijk is, hoe groot elke vorm ook is. De eerste en de laatste vorm blijven staan, die ertussen schuiven. Een rij gaten van verschillende maten krijgt zo overal dezelfde wand ertussen. Beweeg over de punt en je ziet vooraf waar de vormen heen gaan; de statusbalk noemt daarna de tussenruimte. Is er tussen de buitenste vormen niet genoeg ruimte, dan wordt de tussenruimte negatief en overlappen de vormen gelijkmatig, zoals in elkaar gestoken bekers.
@@ -83,6 +85,8 @@ Houd [[Alt]] ingedrukt en klik op de punt om de tussenruimte zelf in te typen, b
 ## Spiegelen
 
 {{ui:editor.tool.mirror}} ([[M]], of klik met rechts op de selectie en kies het) klapt de selectie om over een vlak: {{ui:mirror.leftRight}}, {{ui:mirror.frontBack}} of {{ui:mirror.topBottom}}. Klik op de bijbehorende aspijl. Dat is handig voor symmetrische onderdelen: bouw één helft, kopieer die en spiegel de kopie.
+
+Zijn er twee of meer vormen geselecteerd, klik er dan eerst één aan als referentie: die blijft op haar plaats en wordt niet gespiegeld, terwijl de andere geselecteerde vormen worden gespiegeld over het vlak door haar midden (aanwijzen van een pijl toont het voorbeeld). Een tweede klik op dezelfde vorm laat haar weer los; een klik op een andere geselecteerde vorm kiest die. Een vergrendelde vorm in de selectie is vanzelf de referentie.
 
 ## Draaien en het draaipunt instellen
 

@@ -272,6 +272,7 @@ export function SecondaryToolbar({
   onToggleOutliner,
   alignMode,
   canAlign,
+  canMirror,
   canModifySelection,
   canEdgeModify,
   canOffset,
@@ -480,6 +481,7 @@ export function SecondaryToolbar({
   onToggleOutliner: () => void;
   alignMode: boolean;
   canAlign: boolean;
+  canMirror?: boolean;
   /** Something is selected and none of it is locked: the Modify and Arrange tools may act on it. */
   canModifySelection: boolean;
   canEdgeModify: boolean;
@@ -1168,7 +1170,7 @@ export function SecondaryToolbar({
     { id: "layer-check", label: t("editor.tool.layerCheck"), icon: ToolbarLayerCheckIcon, action: onLayerCheck, enabled: canCheckClearance || layerCheckActive, active: layerCheckActive, needs: need("visibleBodies") },
   ];
   const modifyTools = [
-    { id: "mirror", section: "pattern", label: t("editor.tool.mirror"), icon: ToolbarMirrorIcon, action: onMirror, enabled: canModifySelection && !selectionFacts.bodyLocked, active: mirrorMode, needs: need("selection") },
+    { id: "mirror", section: "pattern", label: t("editor.tool.mirror"), icon: ToolbarMirrorIcon, action: onMirror, enabled: canMirror ?? (canModifySelection && !selectionFacts.bodyLocked), active: mirrorMode, needs: need("selection") },
     { id: "pivot", section: "pattern", label: t("editor.tool.rotationPivot"), icon: ToolbarRotationPivotIcon, action: onRotationPivot, enabled: canModifySelection, active: rotationPivotActive, needs: need("selection") },
     { id: "array", section: "pattern", label: t("editor.tool.array"), icon: ToolbarPatternIcon, action: onArray, enabled: canModifySelection, active: arrayActive, needs: need("selection") },
     { id: "holePattern", section: "pattern", label: t("holePattern.title"), icon: ToolbarHolePatternIcon, action: onHolePattern, enabled: canHolePattern, active: holePatternActive, needs: need("oneSolid") },

@@ -1269,6 +1269,7 @@ export function syncMirrorOverlay(
   shapes: WorkplaneShape[],
   selectedIds: string[],
   mirrorMode: boolean,
+  mirrorAnchorId: string | null,
   overlayRef: MutableRefObject<MirrorOverlayState | null>,
   setOverlay: Dispatch<SetStateAction<MirrorOverlayState | null>>,
 ) {
@@ -1284,7 +1285,10 @@ export function syncMirrorOverlay(
     return;
   }
 
-  const frame = selectionFrameForShapes(shapes, selectedIds);
+  const anchorFrame = mirrorAnchorId && selectedIds.length >= 2 && selectedIds.includes(mirrorAnchorId)
+    ? selectionFrameForShapes(shapes, [mirrorAnchorId])
+    : null;
+  const frame = anchorFrame ?? selectionFrameForShapes(shapes, selectedIds);
   if (!frame) {
     clear();
     return;

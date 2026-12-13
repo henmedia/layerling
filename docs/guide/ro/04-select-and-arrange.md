@@ -70,6 +70,8 @@ O formă rotită într-un unghi, să zicem 45°, are caseta din jurul ei drept r
 
 Tasta este [[L]]. [[Esc]] anulează.
 
+Ține apăsat [[Ctrl]] și fă clic pe un punct lateral (stânga, dreapta, față, spate, sus sau jos) pentru a pune mijlocul fiecărei forme mutate pe acea latură a referinței în loc să aliniezi aceleași laturi — de exemplu, un cilindru centrat pe marginea dreaptă a unei cutii, astfel încât jumătate să iasă în afară. Cât timp [[Ctrl]] este apăsat, punctele laterale devin inele cu un punct în mijloc și trecerea cu cursorul arată previzualizarea; punctul central rămâne ca de obicei. Pe o tabletă, pornește {{ui:align.middleSwitch}} lângă puncte pentru același mod, până îl oprești.
+
 ### Potrivirea dimensiunilor
 
 Ține apăsat [[Alt]] în timp ce aliniezi și punctele devin pătrate: un clic nu mai mută formele, ci le schimbă dimensiunea. Un punct de pe o latură întinde fiecare formă până la acea latură, cealaltă latură a ei rămânând unde este, ca și cum ai fi tras mânerul ei acolo. Punctul din mijloc lasă fiecare formă pe loc și îi dă lățimea, lungimea sau înălțimea din acea direcție. Astfel schimbi, de exemplu, o cutie cu un cilindru de aceeași dimensiune sau înlocuiești o bucată defectă dintr-o plasă cu o formă curată. Treci cu [[Alt]] apăsat peste un punct și vezi dinainte cât de mari devin formele.
@@ -89,6 +91,8 @@ Fără o placă, ține apăsat [[Shift]] și fă mai întâi clic pe un loc gol 
 ## Oglindirea
 
 {{ui:editor.tool.mirror}} ([[M]], sau fă clic dreapta pe selecție și alege-l) răstoarnă selecția peste un plan: {{ui:mirror.leftRight}}, {{ui:mirror.frontBack}} sau {{ui:mirror.topBottom}}. Fă clic pe săgeata axei corespunzătoare. E util pentru piese simetrice: construiește o jumătate, copiază-o și oglindește copia.
+
+Când sunt selectate două sau mai multe forme, fă clic mai întâi pe una dintre ele ca referință: rămâne pe loc și nu este oglindită, iar celelalte forme selectate se oglindesc față de planul care trece prin mijlocul ei (trecerea peste o săgeată arată previzualizarea). Al doilea clic pe aceeași formă o eliberează, iar un clic pe altă formă selectată o alege pe aceasta. O formă blocată din selecție este referință automat.
 
 ## Rotirea și setarea pivotului
 

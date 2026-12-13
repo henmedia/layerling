@@ -70,6 +70,8 @@ Poševno zavrtena oblika, na primer za 45°, ima za izhodišče okvir okoli sebe
 
 Tipka za to je [[L]]. [[Esc]] prekine.
 
+Drži [[Ctrl]] in klikni na stransko piko (levo, desno, spredaj, zadaj, zgoraj ali spodaj), da postaviš sredino vsake premaknjene oblike na to stran sklica namesto poravnave enakih strani — na primer valj na sredino desnega roba kvadra, da polovica štrli ven. Dokler držiš [[Ctrl]], se stranske pike spremenijo v obroče s piko v sredini in pomik nanje pokaže predogled; sredinska pika deluje kot običajno. Na tablici vklopi stikalo {{ui:align.middleSwitch}} ob pikah za isti način, dokler ga ne izklopiš.
+
 ### Ujemanje velikosti
 
 Med poravnavo drži [[Alt]] in točke se spremenijo v kvadratke: klik oblik ne premika več, ampak jim spremeni velikost. Točka ob strani raztegne vsako obliko do te strani, njena druga stran pa ostane, kjer je, kot da bi tja povlekel njen ročaj. Točka na sredini pusti vsako obliko na njenem mestu in ji da širino, dolžino ali višino v tej smeri. Tako na primer zamenjaš kvader z valjem enake velikosti ali pokvarjen kos mreže nadomestiš s čisto obliko. Pojdi z miško čez točko s pridržano tipko [[Alt]] in vnaprej vidiš, kako velike postanejo oblike.
@@ -89,6 +91,8 @@ Drži [[Alt]] in klikni točko, da sam vpišeš razmik, na primer 5 mm: oblike s
 ## Zrcaljenje
 
 {{ui:editor.tool.mirror}} ([[M]] ali desni klik na izbor in izbira ukaza) prevrne izbor ob ravnini: {{ui:mirror.leftRight}}, {{ui:mirror.frontBack}} ali {{ui:mirror.topBottom}}. Za to klikni na ustrezno puščico osi. To je praktično za simetrične dele: zgradi eno polovico, jo kopiraj in kopijo zrcali.
+
+Ko sta izbrani dve ali več oblik, najprej klikni na eno izmed njih kot sklic: ostane na mestu in se ne zrcali, ostale izbrane oblike pa se zrcalijo čez ravnino skozi njeno sredino (pomik nad puščico pokaže predogled). Drugi klik na isto obliko jo spusti, klik na drugo izbrano obliko pa izbere tisto. Zaklenjena oblika v izbiri je sklic sama od sebe.
 
 ## Vrtenje in postavitev vrtišča
 

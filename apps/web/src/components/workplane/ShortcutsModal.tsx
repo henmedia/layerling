@@ -120,6 +120,7 @@ const SHORTCUT_GROUPS: ShortcutGroup[] = [
       { combos: ["Shift+B"], label: "shortcuts.chamfer" },
       { combos: ["L"], label: "shortcuts.align" },
       { combos: ["Alt+Click"], label: "shortcuts.alignSize" },
+      { combos: ["Ctrl+Click"], label: "shortcuts.alignMiddle" },
       { combos: ["Alt+Click"], label: "shortcuts.alignSpread" },
       { combos: ["D"], label: "shortcuts.dropToWorkplane" },
       { combos: ["Alt+D"], label: "shortcuts.dropTogether" },

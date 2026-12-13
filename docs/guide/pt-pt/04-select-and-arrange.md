@@ -70,6 +70,8 @@ Uma forma rodada num ângulo, digamos 45°, usa a sua caixa envolvente como refe
 
 A tecla é [[L]]. [[Esc]] cancela.
 
+Mantenha [[Ctrl]] premido e clique num ponto lateral (esquerda, direita, frente, trás, topo ou base) para colocar o meio de cada forma movida sobre esse lado da referência em vez de alinhar os mesmos lados — por exemplo, um cilindro centrado na aresta direita de uma caixa para que metade fique de fora. Enquanto [[Ctrl]] está premido, os pontos laterais passam a anéis com um ponto no centro e passar o ponteiro mostra a pré-visualização; o ponto central mantém-se igual. Num tablet, ative {{ui:align.middleSwitch}} junto aos pontos para o mesmo modo até o desativar.
+
 ### Igualar tamanhos
 
 Mantém [[Alt]] premido enquanto alinhas e os pontos transformam-se em quadrados: um clique deixa de mover as formas e passa a alterar o seu tamanho. Um ponto num dos lados estica cada forma até esse lado, mantendo o lado oposto onde está, como se tivesses arrastado a pega até lá. O ponto do meio deixa cada forma no seu lugar e dá-lhe a largura, o comprimento ou a altura nessa direção. Assim, podes trocar uma caixa por um cilindro do mesmo tamanho, por exemplo, ou substituir uma parte estragada de uma malha por uma forma limpa. Passa o ponteiro sobre um ponto com [[Alt]] premido para veres previamente o tamanho que as formas vão ficar.
@@ -89,6 +91,8 @@ Mantém [[Alt]] premido e clica no ponto para introduzires tu o espaçamento, di
 ## Espelhar
 
 {{ui:editor.tool.mirror}} ([[M]], ou clica com o botão direito na seleção e escolhe a opção) inverte a seleção através de um plano: {{ui:mirror.leftRight}}, {{ui:mirror.frontBack}} ou {{ui:mirror.topBottom}}. Clica na seta do eixo correspondente. Isto é útil para peças simétricas: constróis uma metade, copias e espelhas a cópia.
+
+Com duas ou mais formas selecionadas, clique primeiro numa delas para a tornar a referência: mantém-se no lugar e não é espelhada, enquanto as outras formas selecionadas são espelhadas pelo plano que passa pelo seu meio (passar o ponteiro sobre uma seta mostra a pré-visualização). Um segundo clique na mesma forma liberta-a; um clique noutra forma selecionada escolhe essa. Uma forma bloqueada na seleção é automaticamente a referência.
 
 ## Rodar e definir o pivô
 

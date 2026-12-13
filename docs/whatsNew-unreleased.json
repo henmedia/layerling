@@ -1,6 +1,34 @@
 [
   {
     "topic": {
+      "en": "Shapes and tools",
+      "de": "Formen und Werkzeuge"
+    },
+    "title": {
+      "en": "Align: set the middle of a part onto a side",
+      "de": "Ausrichten: Mitte auf eine Seite setzen"
+    },
+    "body": {
+      "en": "In Align mode, hold Ctrl and click a side dot (left, right, front, back, top or bottom) to put the middle of each moving part onto that side of the reference instead of lining up the same sides — for example, a cylinder centred on the right edge of a box so half of it sticks out.\n\nWhile Ctrl is held, the side dots show a ring with a dot inside and hovering previews the result. On a tablet, the new switch Middle on side beside the dots does the same until you switch it off.",
+      "de": "Halte beim Ausrichten Strg gedrückt und klicke auf einen Seitenpunkt (links, rechts, vorn, hinten, oben oder unten): Dann landet die Mitte jeder bewegten Form auf dieser Seite des Bezugs, statt Seite an Seite auszurichten – etwa ein Zylinder mittig auf der rechten Kante eines Quaders, sodass er halb übersteht.\n\nSolange Strg gedrückt ist, zeigen die Seitenpunkte einen Ring mit Punkt in der Mitte und beim Überfahren erscheint die Vorschau. Auf einem Tablet schaltet der neue Schalter „Mitte auf Seite“ neben den Punkten denselben Modus ein."
+    }
+  },
+  {
+    "topic": {
+      "en": "Shapes and tools",
+      "de": "Formen und Werkzeuge"
+    },
+    "title": {
+      "en": "Mirror across the middle of a reference part",
+      "de": "An der Mitte eines Bezugsteils spiegeln"
+    },
+    "body": {
+      "en": "In Mirror mode with two or more parts selected, click one of them first to make it the reference: it stays in place and is not mirrored, while the other selected parts mirror across the plane through its middle (hovering an arrow previews the result).\n\nA second click on the same part lets it go again, clicking another selected part picks that one, and a locked part in the selection is the reference by itself.",
+      "de": "Sind beim Spiegeln zwei oder mehr Formen ausgewählt, klicke zuerst eine davon als Bezug an: Sie bleibt an ihrem Platz und wird nicht gespiegelt, während die anderen ausgewählten Formen an der Ebene durch ihre Mitte gespiegelt werden (beim Überfahren eines Pfeils erscheint die Vorschau).\n\nEin zweiter Klick auf dieselbe Form lässt sie wieder los, ein Klick auf eine andere gewählte Form wählt diese, und eine gesperrte Form in der Auswahl ist von selbst der Bezug."
+    }
+  },
+  {
+    "topic": {
       "en": "Shape library",
       "da": "Formbibliotek",
       "de": "Formenbibliothek",

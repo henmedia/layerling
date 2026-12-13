@@ -10068,6 +10068,48 @@ html[data-theme="dark"] .align-dot.axis-z, html[data-theme="dark"] .align-spread
   border-radius: 2px;
 }
 
+/* With Ctrl held the side dots show a ring with a dot in the middle: middle of each moving part onto that side (#2659). */
+.align-overlay.middle-mode .align-dot:not(.target-center) {
+  width: 16px;
+  height: 16px;
+  background: #fcfbf8;
+  border: 2px solid var(--align-axis-color, #312519);
+}
+
+.align-overlay.middle-mode .align-dot:not(.target-center)::after {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 5px;
+  height: 5px;
+  border-radius: 999px;
+  background: var(--align-axis-color, #312519);
+  transform: translate(-50%, -50%);
+  content: "";
+}
+
+.align-overlay.middle-mode .align-dot:not(.target-center):hover:not(:disabled),
+.align-overlay.middle-mode .align-dot:not(.target-center):focus-visible:not(:disabled) {
+  background: #fcfbf8;
+  border-color: #e17709;
+}
+
+.align-overlay.middle-mode .align-dot:not(.target-center):hover:not(:disabled)::after,
+.align-overlay.middle-mode .align-dot:not(.target-center):focus-visible:not(:disabled)::after {
+  background: #e17709;
+}
+
+.align-overlay.middle-mode .align-dot:not(.target-center).disabled,
+.align-overlay.middle-mode .align-dot:not(.target-center):disabled {
+  background: #fcfbf8;
+  border-color: #b0a498;
+}
+
+.align-overlay.middle-mode .align-dot:not(.target-center).disabled::after,
+.align-overlay.middle-mode .align-dot:not(.target-center):disabled::after {
+  background: #b0a498;
+}
+
 /* Equal gaps: a pill beside the middle dot of each line, turned along it; with Alt it asks for a gap (dashed). */
 .align-spread {
   position: absolute;
@@ -21536,11 +21578,18 @@ html[data-theme="dark"] .property-card > button.property-card-header:hover {
   background: rgba(255, 255, 255, 0.1);
 }
 
-/* Shown with every pointer: a tablet has no Alt key, and many Linux desktops take Alt+click to move the window (#1770). */
-.align-size-toggle {
+/* Shown with every pointer: a tablet has no Alt/Ctrl key, and many Linux desktops take Alt+click to move the window (#1770, #2659). */
+.align-mode-toggles {
   position: absolute;
   left: 12px;
   bottom: 72px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  pointer-events: none;
+}
+
+.align-size-toggle {
   padding: 8px 14px;
   border: 1px solid var(--border-strong);
   border-radius: 999px;
@@ -21550,18 +21599,33 @@ html[data-theme="dark"] .property-card > button.property-card-header:hover {
   box-shadow: 0 2px 8px rgba(40, 27, 13, 0.22);
   pointer-events: auto;
   touch-action: manipulation;
+  cursor: pointer;
 }
 
-/* With a mouse the tool rail stands at the left edge; the switch goes beside it. The rail is two buttons wide (10 to about
-   110 pixels) and lies above the switch, so 76 pixels hid the first half of the label under it. */
+.align-middle-toggle {
+  padding: 8px 14px;
+  border: 1px solid var(--border-strong);
+  border-radius: 999px;
+  background: var(--panel);
+  color: var(--foreground);
+  font: 600 13px var(--font-ui);
+  box-shadow: 0 2px 8px rgba(40, 27, 13, 0.22);
+  pointer-events: auto;
+  touch-action: manipulation;
+  cursor: pointer;
+}
+
+/* With a mouse the tool rail stands at the left edge; the switches go beside it. The rail is two buttons wide (10 to about
+   110 pixels) and lies above the switches, so 76 pixels hid the first half of the label under it. */
 @media not all and (any-pointer: coarse) {
-  .align-size-toggle {
+  .align-mode-toggles {
     left: 122px;
     bottom: 16px;
   }
 }
 
-.align-size-toggle.on {
+.align-size-toggle.on,
+.align-middle-toggle.on {
   background: rgba(173, 89, 0, 0.92);
   border-color: rgba(173, 89, 0, 0.92);
   color: #fff;

@@ -70,6 +70,8 @@ Bentuk yang dipusingkan pada sesuatu sudut, katakan 45°, menggunakan kotak di s
 
 Kekuncinya ialah [[L]]. [[Esc]] membatalkan.
 
+Tahan [[Ctrl]] dan klik pada titik sisi (kiri, kanan, depan, belakang, atas atau bawah) untuk meletakkan tengah setiap bentuk yang bergerak pada sisi rujukan itu dan bukannya menjajarkan sisi yang sama — contohnya silinder berpusat pada tepi kanan kotak supaya separuhnya terjulur keluar. Semasa [[Ctrl]] ditahan, titik sisi bertukar menjadi gelung dengan titik di dalamnya dan mengarahkan penunjuk menunjukkan pratonton; titik tengah kekal seperti biasa. Pada tablet, hidupkan {{ui:align.middleSwitch}} di sebelah titik untuk mod yang sama sehingga anda mematikannya.
+
 ### Memadankan saiz
 
 Tahan [[Alt]] semasa menjajar dan titik-titik bertukar menjadi segi empat sama: klik tidak lagi mengalihkan bentuk tetapi mengubah saiznya. Titik di sisi meregangkan setiap bentuk ke sisi itu, manakala sisinya yang lain kekal di tempatnya, seolah-olah anda menyeret pemegangnya ke situ. Titik di tengah membiarkan setiap bentuk di tempatnya dan memberikannya lebar, panjang atau tinggi dalam arah itu. Dengan cara itu anda boleh menukar kotak dengan silinder yang sama saiznya, misalnya, atau menggantikan bahagian jejaring yang rosak dengan bentuk yang kemas. Gerakkan ke atas titik sambil [[Alt]] ditekan dan anda melihat terlebih dahulu sebesar mana bentuk-bentuk itu menjadi.
@@ -89,6 +91,8 @@ Tahan [[Alt]] dan klik titik itu untuk menaip jaraknya sendiri, katakan 5 mm: be
 ## Mencerminkan
 
 {{ui:editor.tool.mirror}} ([[M]], atau klik kanan pilihan dan pilihnya) membalikkan pilihan merentasi satah: {{ui:mirror.leftRight}}, {{ui:mirror.frontBack}} atau {{ui:mirror.topBottom}}. Klik anak panah paksi yang sepadan. Ini sangat berguna untuk bahagian simetri: bina satu separuh, salin dan cerminkan salinan itu.
+
+Apabila dua atau lebih bentuk dipilih, klik satu daripadanya dahulu untuk menjadikannya rujukan: ia kekal di tempatnya dan tidak dicerminkan, manakala bentuk pilihan lain dicerminkan merentasi satah melalui tengahnya (mengarahkan penunjuk pada anak panah memaparkan pratonton). Klik kali kedua pada bentuk yang sama melepaskannya semula; klik pada bentuk pilihan lain memilih yang itu. Bentuk berkunci dalam pilihan menjadi rujukan dengan sendirinya.
 
 ## Memutar dan menetapkan pangsi
 

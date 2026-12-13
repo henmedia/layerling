@@ -70,6 +70,8 @@ Una forma girada en ángulo, por ejemplo 45°, se alinea por el cuadro que la ro
 
 La tecla es [[L]]. [[Esc]] cancela.
 
+Mantén pulsada [[Ctrl]] y haz clic en un punto lateral (izquierda, derecha, delante, detrás, arriba o abajo) para colocar el centro de cada forma que se mueve sobre ese lado de la referencia en lugar de alinear los mismos lados; por ejemplo, un cilindro centrado en el borde derecho de una caja para que sobresalga la mitad. Mientras mantienes [[Ctrl]], los puntos laterales se convierten en anillos con un punto en el centro y al pasar por encima se muestra la vista previa; el punto central no cambia. En una tableta, activa {{ui:align.middleSwitch}} junto a los puntos para el mismo modo hasta que lo apagues.
+
 ### Igualar tamaños
 
 Si mantienes pulsado [[Alt]] al alinear, los puntos se convierten en cuadrados: un clic ya no mueve las formas, sino que cambia su tamaño. Un punto de un lado estira cada forma hasta ese lado, mientras su otro lado se queda donde está, como si hubieras arrastrado su tirador hasta ahí. El punto del centro deja cada forma en su sitio y le da la anchura, la longitud o la altura en esa dirección. Así cambias, por ejemplo, una caja por un cilindro del mismo tamaño, o sustituyes un trozo roto de una malla por una forma limpia. Si pasas por encima de un punto con [[Alt]] pulsado, ves de antemano qué tamaño van a tener las formas.
@@ -89,6 +91,8 @@ Mantén [[Alt]] y haz clic en el punto para escribir tú la separación, por eje
 ## Reflejar
 
 {{ui:editor.tool.mirror}} ([[M]], o haz clic derecho en la selección y elígelo) refleja la selección respecto a un plano: {{ui:mirror.leftRight}}, {{ui:mirror.frontBack}} o {{ui:mirror.topBottom}}. Haz clic en la flecha del eje correspondiente. Es muy práctico para piezas simétricas: construye una mitad, cópiala y refleja la copia.
+
+Con dos o más formas seleccionadas, haz clic primero en una de ellas para usarla como referencia: permanece en su sitio y no se refleja, mientras que las demás formas seleccionadas se reflejan respecto al plano que pasa por su centro (al pasar sobre una flecha se ve la vista previa). Un segundo clic en la misma forma la suelta; un clic en otra forma seleccionada la elige en su lugar. Una forma bloqueada en la selección actúa como referencia por sí sola.
 
 ## Girar y fijar el punto de giro
 

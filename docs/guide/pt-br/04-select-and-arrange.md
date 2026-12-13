@@ -70,6 +70,8 @@ Uma forma girada em ângulo, por exemplo em 45°, usa a caixa ao redor dela para
 
 A tecla é [[L]]. [[Esc]] cancela.
 
+Segure [[Ctrl]] e clique num ponto lateral (esquerda, direita, frente, trás, topo ou base) para colocar o meio de cada forma movida sobre esse lado da referência em vez de alinhar os mesmos lados — por exemplo, um cilindro centrado na borda direita de uma caixa de modo que metade fique para fora. Enquanto [[Ctrl]] estiver pressionada, os pontos laterais viram anéis com um ponto no centro e passar o ponteiro mostra a prévia; o ponto central continua igual. Num tablet, ative {{ui:align.middleSwitch}} ao lado dos pontos para o mesmo modo até desligá-lo.
+
 ### Igualando tamanhos
 
 Segure [[Alt]] ao alinhar e os pontos viram quadrados: um clique não move mais as formas, mas altera o tamanho delas. Um ponto em um lado estica cada forma até esse lado, mantendo o outro lado onde está, como se você tivesse arrastado a alça dela até lá. O ponto do meio deixa cada forma no lugar e dá a ela a largura, o comprimento ou a altura naquela direção. Assim você troca uma caixa por um cilindro do mesmo tamanho, por exemplo, ou substitui um pedaço quebrado de uma malha por uma forma limpa. Passe o mouse sobre um ponto com [[Alt]] pressionado para ver antes qual tamanho as formas vão assumir.
@@ -89,6 +91,8 @@ Segure [[Alt]] e clique no ponto para digitar o espaço você mesmo, por exemplo
 ## Espelhando
 
 {{ui:editor.tool.mirror}} ([[M]], ou clique com o botão direito na seleção e escolha a opção) inverte a seleção em relação a um plano: {{ui:mirror.leftRight}}, {{ui:mirror.frontBack}} ou {{ui:mirror.topBottom}}. Clique na seta do eixo correspondente. Isso é prático para peças simétricas: construa uma metade, copie e espelhe a cópia.
+
+Com duas ou mais formas selecionadas, clique primeiro em uma delas para torná-la a referência: ela fica no lugar e não é espelhada, enquanto as outras formas selecionadas são espelhadas pelo plano que passa pelo meio dela (passar o ponteiro sobre uma seta mostra a prévia). Um segundo clique na mesma forma a libera; um clique em outra forma selecionada escolhe essa. Uma forma bloqueada na seleção já é a referência por si só.
 
 ## Girando e definindo o ponto de rotação
 

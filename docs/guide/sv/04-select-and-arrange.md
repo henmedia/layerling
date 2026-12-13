@@ -70,6 +70,8 @@ En form som vridits snett, exempelvis 45°, har sin rätvinkliga ram runt sig vi
 
 Tangenten är [[L]]. [[Esc]] avbryter.
 
+Håll ned [[Ctrl]] och klicka på en sidoprick (vänster, höger, fram, bak, topp eller botten) för att lägga mitten av varje flyttad form på den sidan av referensen i stället för att rikta in samma sidor — till exempel en cylinder centrerad på högerkant av en låda så att halva sticker ut. Medan [[Ctrl]] hålls ned blir sidoprickarna ringar med en prick i mitten och hovring visar förhandsvisningen; mittpricken fungerar som vanligt. På en surfplatta slår {{ui:align.middleSwitch}} bredvid prickarna på samma läge tills du stänger av det.
+
 ### Matcha storlekar
 
 Håll [[Alt]] nere medan du riktar in så förvandlas prickarna till kvadrater: ett klick flyttar inte längre formerna utan ändrar deras storlek. En punkt på en sida sträcker ut varje form fram till den sidan medan motsatta sidan ligger kvar, som om du dragit dess handtag dit. Punkten i mitten lämnar varje form där den står och ger den samma bredd, längd eller höjd i den riktningen. På så vis byter du till exempel en låda mot en cylinder i samma storlek, eller ersätter en trasig del av ett nät med en ren form. Håll pekaren över en punkt med [[Alt]] nedtryckt för att se i förväg hur stora formerna blir.
@@ -89,6 +91,8 @@ Håll [[Alt]] nere och klicka på punkten för att själv skriva in mellanrummet
 ## Spegla
 
 {{ui:editor.tool.mirror}} ([[M]], eller högerklicka på markeringen och välj där) spegelvänder markeringen över ett plan: {{ui:mirror.leftRight}}, {{ui:mirror.frontBack}} eller {{ui:mirror.topBottom}}. Klicka på motsvarande axelpil. Det är praktiskt för symmetriska delar: bygg ena halvan, kopiera den och spegla kopian.
+
+När två eller flera former är markerade kan du först klicka på en av dem som referens: den står kvar och speglas inte, medan övriga markerade former speglas över planet genom dess mitt (hovring över en pil förhandsvisar resultatet). Ett andra klick på samma form släpper den igen; ett klick på en annan markerad form väljer den i stället. En låst form i markeringen är referens av sig själv.
 
 ## Vrida och ställa in rotationspunkten
 

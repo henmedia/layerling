@@ -70,6 +70,8 @@ A shape turned at an angle, say by 45°, has its box round it to line up with, n
 
 The key is [[L]]. [[Esc]] cancels.
 
+Hold [[Ctrl]] and click a side dot (left, right, front, back, top or bottom) to put the middle of each moving shape onto that side of the reference instead of lining up the same sides — for example, a cylinder centred on the right edge of a box so half of it sticks out. While [[Ctrl]] is held, the side dots turn into rings with a dot inside and hovering shows the preview; the centre dot stays as usual. On a tablet, switch on {{ui:align.middleSwitch}} beside the dots for the same mode until you switch it off.
+
 ### Matching sizes
 
 Hold [[Alt]] while aligning and the dots turn into squares: a click no longer moves the shapes but changes their size. A dot at a side stretches each shape to that side, its other side staying where it is, as if you had dragged its handle there. The dot in the middle leaves each shape in its place and gives it the width, length or height in that direction. That way you swap a box for a cylinder of the same size, say, or replace a broken piece of a mesh with a clean shape. Move over a dot with [[Alt]] held and you see beforehand how large the shapes become.
@@ -89,6 +91,8 @@ Hold [[Alt]] and click the dot to type the gap yourself, say 5 mm: the shapes li
 ## Mirroring
 
 {{ui:editor.tool.mirror}} ([[M]], or right-click the selection and choose it) flips the selection across a plane: {{ui:mirror.leftRight}}, {{ui:mirror.frontBack}} or {{ui:mirror.topBottom}}. Click the matching axis arrow. That is handy for symmetric parts: build one half, copy it and mirror the copy.
+
+With two or more shapes selected, click one of them first to make it the reference: it stays in place and is not mirrored, while the other selected shapes mirror across the plane through its middle (hovering an arrow previews the result). A second click on the same shape lets it go again; a click on another selected shape picks that one instead. A locked shape in the selection is the reference by itself.
 
 ## Rotating and setting the pivot
 

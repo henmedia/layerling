@@ -70,6 +70,8 @@ Sürükleme başladığında [[Alt]] zaten basılıysa, Tinkercad'de olduğu gib
 
 Kısayol tuşu [[L]]'dir. [[Esc]] iptal eder.
 
+[[Ctrl]] tuşunu basılı tutup bir yan noktaya (sol, sağ, ön, arka, üst veya alt) tıkladığınızda, aynı kenarları hizalamak yerine hareket eden her şeklin ortası referansın o kenarına konur — örneğin bir kutunun sağ kenarına ortalanmış, yarısı dışarı taşan bir silindir. [[Ctrl]] basılıyken yan noktalar içinde nokta bulunan halkalara dönüşür ve üzerine gelindiğinde önizleme görünür; orta nokta her zamanki gibi çalışır. Tablette aynı mod için noktaların yanındaki {{ui:align.middleSwitch}} anahtarını kapatana kadar açabilirsiniz.
+
 ### Boyutları eşitleme
 
 Hizalama sırasında [[Alt]] tuşunu basılı tuttuğunuzda noktalar kareye dönüşür: tıklama artık şekilleri taşımaz, boyutlarını değiştirir. Bir taraftaki nokta her şekli o tarafa doğru uzatır ve diğer tarafı sanki tutamacını oraya sürüklemişsiniz gibi yerinde kalır. Ortadaki nokta her şekli yerinde bırakır ve ona o yöndeki genişliği, uzunluğu veya yüksekliği verir. Bu şekilde örneğin bir kutuyu aynı boyuttaki bir silindirle değiştirebilir veya bozuk bir ağ parçasının yerine temiz bir şekil koyabilirsiniz. [[Alt]] basılıyken bir noktanın üzerine geldiğinizde şekillerin ne kadar büyüyeceğini önceden görürsünüz.
@@ -89,6 +91,8 @@ Aralığı örneğin 5 mm olarak kendiniz yazmak için [[Alt]] tuşunu basılı 
 ## Aynalama
 
 {{ui:editor.tool.mirror}} ([[M]] veya seçime sağ tıklayıp seçerek) seçimi bir düzlem boyunca ters çevirir: {{ui:mirror.leftRight}}, {{ui:mirror.frontBack}} veya {{ui:mirror.topBottom}}. İlgili eksen okuna tıklayın. Bu, simetrik parçalar için çok kullanışlıdır: bir yarısını oluşturun, kopyalayın ve kopyayı aynalayın.
+
+İki veya daha fazla şekil seçiliyken önce birine tıklayıp onu referans yapabilirsiniz: yerinde kalır ve aynalanmaz, diğer seçili şekiller ise onun ortasından geçen düzleme göre aynalanır (bir okun üzerine gelince önizleme görünür). Aynı şekle ikinci kez tıklamak referansı bırakır; başka bir seçili şekle tıklamak onu seçer. Seçimdeki kilitli bir şekil kendiliğinden referans olur.
 
 ## Döndürme ve pivotu ayarlama
 

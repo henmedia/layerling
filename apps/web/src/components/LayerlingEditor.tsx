@@ -63,7 +63,9 @@ import type { CableChannelEndName, CableChannelPanelResult } from "./workplane/C
 import type { CadLidRequest } from "@/lib/cadLid";
 import { cookieCutterFillets, cookieCutterProfiles, normalizeCookieCutterOptions, outlineFromCurves, outlineFromLoops, sampledCurveLoop, unitedFootprint, type CookieCutterOptions, type CurveLoop } from "@/lib/cookieCutter";
 import type { IconLayerPatch, IconTagControls, ReferenceImageControls, TextLayerPatch } from "@/components/workplane/ShapeInspector";
-import { calibratedReferenceImage, dataUrlByteLength, isReferenceImage, LARGE_REFERENCE_IMAGE_BYTES, mirrorHidesReferenceImage, referenceImageOpacity, referenceImagePixelDistance, referenceImageShape } from "@/lib/referenceImage";
+import { calibratedReferenceImage, dataUrlByteLength, isReferenceImage, LARGE_REFERENCE_IMAGE_BYTES, referenceImageOpacity, referenceImagePixelDistance, referenceImageShape } from "@/lib/referenceImage";
+import { alignCoordinate, alignedShapesForSelection, middleOnSideAlignmentState } from "@/lib/alignMiddleOnSide";
+import { effectiveMirrorAnchorId, mirroredShapesForSelection } from "@/lib/mirrorPivot";
 import { TOOL_PHOTO_SIDE, toolDrawingFromSvg, toolDrawingPicture, toolInsertShape, toolPhotoSheet } from "@/lib/editorToolInsert";
 import { MAX_PAPER_SIDE, MIN_PAPER_SIDE, PAPER_FORMAT_IDS, normalizePaperFormat, type PaperCorners } from "@/lib/paperPhoto";
 import {
@@ -2450,24 +2452,6 @@ const ALIGN_EPSILON = 0.0005;
 const ALIGN_AXES: AlignAxis[] = ["x", "y", "z"];
 const ALIGN_TARGETS: AlignTarget[] = ["min", "center", "max"];
 
-function alignCoordinate(bounds: Cuboid, axis: AlignAxis, target: AlignTarget, natural: AlignPoint | null = null, axes: AlignAxes | null = null) {
-  const min = axis === "x" ? bounds.minX : axis === "y" ? bounds.minY : bounds.minZ;
-  const max = axis === "x" ? bounds.maxX : axis === "y" ? bounds.maxY : bounds.maxZ;
-  if (target === "min") {
-    return min;
-  }
-  if (target === "max") {
-    return max;
-  }
-  // The middle of a pentagon or a star is not the middle of its box (#268).
-  if (natural) {
-    if (!axes) return natural[axis];
-    const direction = axes[axis];
-    return natural.x * direction.x + natural.y * direction.y + natural.z * direction.z;
-  }
-  return (min + max) / 2;
-}
-
 function alignmentLabel(axis: AlignAxis, target: AlignTarget) {
   if (axis === "x") {
     return target === "min" ? t("align.left") : target === "max" ? t("align.right") : t("align.center");
@@ -2550,6 +2534,7 @@ function alignmentStatuses(selection: WorkplaneShape[], anchorId: string | null,
       });
       const label = alignmentLabel(axis, target);
       const size = sizeAlignmentState(selection, anchorId, axis, target, axes);
+      const middle = target !== "center" ? middleOnSideAlignmentState(selection, anchorId, axis, target, axes) : null;
       return {
         axis,
         target,
@@ -2561,63 +2546,17 @@ function alignmentStatuses(selection: WorkplaneShape[], anchorId: string | null,
           disabled: !size.wouldChange,
           title: size.aligned ? t("align.sizeAlready", { label: sizeAlignmentLabel(axis, target) }) : t("align.sizeDo", { label: sizeAlignmentLabel(axis, target) }),
         },
+        ...(middle ? {
+          middle: {
+            aligned: middle.aligned,
+            disabled: !middle.wouldMove,
+            title: middle.aligned ? t("align.middleAlready", { label }) : t("align.middleDo", { label }),
+          },
+        } : {}),
         ...(target === "center" ? { spread: spreadStatus(selection, anchorId, axis, axes) } : {}),
       };
     }),
   );
-}
-
-function alignedShapesForSelection(
-  shapes: WorkplaneShape[],
-  selectedIds: string[],
-  selectedShapes: WorkplaneShape[],
-  anchorId: string | null,
-  axis: AlignAxis,
-  target: AlignTarget,
-  axes: AlignAxes | null = null,
-) {
-  const selected = new Set(selectedIds);
-  const boundsById = new Map(selectedShapes.map((shape) => [shape.id, alignBounds(shape, axes)]));
-  const naturalById = new Map(selectedShapes.map((shape) => [shape.id, alignNaturalCenter(shape)]));
-  const anchorBounds = anchorId ? boundsById.get(anchorId) ?? null : null;
-  const referenceBounds = anchorBounds ?? boundsForCuboids(Array.from(boundsById.values()));
-  const referenceNatural = anchorBounds && anchorId ? naturalById.get(anchorId) ?? null : null;
-  const targetValue = alignCoordinate(referenceBounds, axis, target, referenceNatural, axes);
-  let moved = 0;
-
-  const nextShapes = shapes.map((shape) => {
-    if (!selected.has(shape.id) || shape.locked || shape.id === anchorId) {
-      return shape;
-    }
-    const bounds = boundsById.get(shape.id);
-    if (!bounds) {
-      return shape;
-    }
-    const delta = targetValue - alignCoordinate(bounds, axis, target, naturalById.get(shape.id) ?? null, axes);
-    if (Math.abs(delta) <= ALIGN_EPSILON) {
-      return shape;
-    }
-    moved += 1;
-    if (axes) {
-      // Along a workplane's axes the part moves along that axis of the world (#232).
-      const shift = shiftAlongAxis(axes, axis, delta);
-      return {
-        ...shape,
-        x: cleanNearZero(roundedAlignedValue(shape.x + shift.x), ALIGN_EPSILON),
-        z: cleanNearZero(roundedAlignedValue(shape.z + shift.z), ALIGN_EPSILON),
-        elevation: cleanNearZero(roundedAlignedValue((shape.elevation ?? 0) + shift.y), ALIGN_EPSILON),
-      };
-    }
-    if (axis === "x") {
-      return { ...shape, x: cleanNearZero(roundedAlignedValue(shape.x + delta), ALIGN_EPSILON) };
-    }
-    if (axis === "z") {
-      return { ...shape, z: cleanNearZero(roundedAlignedValue(shape.z + delta), ALIGN_EPSILON) };
-    }
-    return { ...shape, elevation: cleanNearZero(roundedAlignedValue((shape.elevation ?? 0) + delta), ALIGN_EPSILON) };
-  });
-
-  return { nextShapes, moved };
 }
 
 function effectiveAlignmentAnchorId(selection: WorkplaneShape[], requestedAnchorId: string | null) {
@@ -2629,68 +2568,6 @@ function effectiveAlignmentAnchorId(selection: WorkplaneShape[], requestedAnchor
 
 function mirrorAxisLabel(axis: AlignAxis) {
   return axis === "x" ? t("mirror.leftRight") : axis === "z" ? t("mirror.frontBack") : t("mirror.topBottom");
-}
-
-function mirrorFlagPatch(shape: WorkplaneShape, axis: AlignAxis) {
-  if (axis === "x") {
-    return { mirrorX: !shape.mirrorX };
-  }
-  if (axis === "z") {
-    return { mirrorZ: !shape.mirrorZ };
-  }
-  return { mirrorY: !shape.mirrorY };
-}
-
-function reflectionMatrixForAxis(axis: AlignAxis) {
-  return new THREE.Matrix4().makeScale(axis === "x" ? -1 : 1, axis === "y" ? -1 : 1, axis === "z" ? -1 : 1);
-}
-
-function mirroredShapePatch(shape: WorkplaneShape, axis: AlignAxis, pivot: number): Partial<WorkplaneShape> {
-  const centerY = (shape.elevation ?? 0) + shape.height / 2;
-  const nextCenter = axis === "x" ? 2 * pivot - shape.x : axis === "z" ? 2 * pivot - shape.z : 2 * pivot - centerY;
-  const worldReflection = reflectionMatrixForAxis(axis);
-  const localReflection = reflectionMatrixForAxis(axis);
-  const currentRotation = new THREE.Matrix4().makeRotationFromQuaternion(quaternionForShape(shape));
-  const nextRotationMatrix = worldReflection.multiply(currentRotation).multiply(localReflection);
-  const nextQuaternion = new THREE.Quaternion().setFromRotationMatrix(nextRotationMatrix);
-  const rotationPatch = rotationFromQuaternion(nextQuaternion);
-  const positionPatch =
-    axis === "x"
-      ? { x: cleanNearZero(roundedAlignedValue(nextCenter), ALIGN_EPSILON) }
-      : axis === "z"
-        ? { z: cleanNearZero(roundedAlignedValue(nextCenter), ALIGN_EPSILON) }
-        : { elevation: cleanNearZero(roundedAlignedValue(nextCenter - shape.height / 2), ALIGN_EPSILON) };
-
-  return {
-    ...shape,
-    ...positionPatch,
-    ...rotationPatch,
-    ...mirrorFlagPatch(shape, axis),
-  };
-}
-
-function mirroredShapesForSelection(shapes: WorkplaneShape[], selectedIds: string[], selectedShapes: WorkplaneShape[], axis: AlignAxis) {
-  if (selectedShapes.length === 0) {
-    return { nextShapes: shapes, moved: 0 };
-  }
-
-  const selected = new Set(selectedIds);
-  const selectionBounds = boundsForShapes(selectedShapes);
-  const pivot = axis === "x" ? (selectionBounds.minX + selectionBounds.maxX) / 2 : axis === "z" ? (selectionBounds.minZ + selectionBounds.maxZ) / 2 : (selectionBounds.minY + selectionBounds.maxY) / 2;
-  let moved = 0;
-  const nextShapes = shapes.map((shape) => {
-    // A reference image keeps its picture facing up (or out of its face): not mirrored across that axis.
-    if (!selected.has(shape.id) || bodyLocked(shape) || mirrorHidesReferenceImage(shape, axis)) {
-      return shape;
-    }
-    moved += 1;
-    return {
-      ...shape,
-      ...mirroredShapePatch(shape, axis, pivot),
-    };
-  });
-
-  return { nextShapes, moved };
 }
 
 
@@ -3966,8 +3843,9 @@ export function LayerlingEditor({
   // The round Select multiple button of the view is locked: a tap in the object list adds or takes away too.
   const [touchMultiSelect, setTouchMultiSelect] = useState(false);
   const [alignAnchorId, setAlignAnchorId] = useState<string | null>(null);
-  const [alignPreview, setAlignPreview] = useState<{ axis: AlignAxis; target: AlignTarget; size?: boolean; spread?: AlignSpread } | null>(null);
+  const [alignPreview, setAlignPreview] = useState<{ axis: AlignAxis; target: AlignTarget; size?: boolean; spread?: AlignSpread; middleOnSide?: boolean } | null>(null);
   const [mirrorMode, setMirrorMode] = useState(false);
+  const [mirrorAnchorId, setMirrorAnchorId] = useState<string | null>(null);
   const [splitSession, setSplitSession] = useState<SplitSession | null>(null);
   /** Split tool: the parts to cut are shown see-through (view only, the project is not touched; Discussion #2653). */
   const [splitSeeThrough, setSplitSeeThrough] = useState(false);
@@ -5394,6 +5272,10 @@ export function LayerlingEditor({
     () => effectiveAlignmentAnchorId(selectedShapes, alignAnchorId),
     [alignAnchorId, selectedShapes],
   );
+  const effectiveMirrorAnchorIdValue = useMemo(
+    () => effectiveMirrorAnchorId(selectedShapes, mirrorAnchorId),
+    [mirrorAnchorId, selectedShapes],
+  );
   // A workplane set on a face lets the align tool measure along its axes (#232); on the plate it is the world's.
   const alignAxes = useMemo(() => alignAxesForWorkplane(placementWorkplane), [placementWorkplane]);
   // With the plate as the reference it joins the parts the align tool measures, as a locked part of its own.
@@ -5520,11 +5402,11 @@ export function LayerlingEditor({
         : alignMode && alignPreview?.size
         ? sizedShapesForSelection(shapes, selectedIds, alignSelection, effectiveAlignAnchorId, alignPreview.axis, alignPreview.target, alignAxes, alignSizeLimit).nextShapes
         : alignMode && alignPreview
-        ? alignedShapesForSelection(shapes, selectedIds, alignSelection, effectiveAlignAnchorId, alignPreview.axis, alignPreview.target, alignAxes).nextShapes
+        ? alignedShapesForSelection(shapes, selectedIds, alignSelection, effectiveAlignAnchorId, alignPreview.axis, alignPreview.target, alignAxes, Boolean(alignPreview.middleOnSide)).nextShapes
         : mirrorMode && mirrorPreviewAxis
-          ? mirroredShapesForSelection(shapes, selectedIds, selectedShapes, mirrorPreviewAxis).nextShapes
+          ? mirroredShapesForSelection(shapes, selectedIds, selectedShapes, mirrorPreviewAxis, effectiveMirrorAnchorIdValue).nextShapes
           : shapes,
-    [alignAxes, alignMode, alignPreview, alignSelection, arrayPreview, edgeModifier?.preview, effectiveAlignAnchorId, faceToolPreviewParts, supportRibPreview, stencilBridgePreview, holePatternPreview, holePatternPreviewFrame, holePatternPreviewLayer, mirrorMode, mirrorPreviewAxis, selectedIds, selectedShapes, shapes, shellPreviewShape, shellPreviewTarget?.id],
+    [alignAxes, alignMode, alignPreview, alignSelection, arrayPreview, edgeModifier?.preview, effectiveAlignAnchorId, effectiveMirrorAnchorIdValue, faceToolPreviewParts, supportRibPreview, stencilBridgePreview, holePatternPreview, holePatternPreviewFrame, holePatternPreviewLayer, mirrorMode, mirrorPreviewAxis, selectedIds, selectedShapes, shapes, shellPreviewShape, shellPreviewTarget?.id],
   );
   // The preview of an intersection (#372): the operands see-through, and what they share as a body of its own on top.
   const [intersectPreviewIds, setIntersectPreviewIds] = useState<string[] | null>(null);
@@ -5838,10 +5720,15 @@ export function LayerlingEditor({
     }
     if (selectedShapes.length === 0) {
       setMirrorMode(false);
+      setMirrorAnchorId(null);
       setMirrorPreviewAxis(null);
       setPivotPickMode(false);
     }
-  }, [alignAnchorId, selectedIds, selectedShapes.length]);
+    if (mirrorAnchorId && (selectedShapes.length < 2 || !selectedIds.includes(mirrorAnchorId))) {
+      setMirrorAnchorId(null);
+      setMirrorPreviewAxis(null);
+    }
+  }, [alignAnchorId, mirrorAnchorId, selectedIds, selectedShapes.length]);
 
   const selectionKey = selectedIds.join("|");
   // One body selected: the pivot it carries. Several: the one set for them.
@@ -9454,7 +9341,7 @@ export function LayerlingEditor({
   );
 
   const alignSelectionTo = useCallback(
-    (axis: AlignAxis, target: AlignTarget, size = false, spread?: AlignSpread) => {
+    (axis: AlignAxis, target: AlignTarget, size = false, spread?: AlignSpread, middleOnSide = false) => {
       if (selectedShapes.length < 2) {
         setNotice(t("status.selectTwoToAlign"));
         return;
@@ -9484,7 +9371,8 @@ export function LayerlingEditor({
         return;
       }
 
-      const { nextShapes, moved } = alignedShapesForSelection(shapes, selectedIds, alignSelection, effectiveAlignAnchorId, axis, target, alignAxes);
+      const useMiddleOnSide = middleOnSide && target !== "center";
+      const { nextShapes, moved } = alignedShapesForSelection(shapes, selectedIds, alignSelection, effectiveAlignAnchorId, axis, target, alignAxes, useMiddleOnSide);
       setAlignPreview(null);
 
       if (moved === 0) {
@@ -9492,15 +9380,19 @@ export function LayerlingEditor({
         return;
       }
 
-      commitShapes(nextShapes, selectedIds, moved === 1
-        ? t("status.alignedOne", { alignment: alignmentLabel(axis, target) })
-        : t("status.alignedMany", { count: moved, alignment: alignmentLabel(axis, target) }));
+      commitShapes(nextShapes, selectedIds, useMiddleOnSide
+        ? (moved === 1
+          ? t("status.alignedMiddleOne", { alignment: alignmentLabel(axis, target) })
+          : t("status.alignedMiddleMany", { count: moved, alignment: alignmentLabel(axis, target) }))
+        : (moved === 1
+          ? t("status.alignedOne", { alignment: alignmentLabel(axis, target) })
+          : t("status.alignedMany", { count: moved, alignment: alignmentLabel(axis, target) })));
     },
     [alignAxes, alignSelection, alignSizeLimit, commitShapes, effectiveAlignAnchorId, selectedIds, selectedShapes, shapes],
   );
 
-  const previewAlignSelection = useCallback((axis: AlignAxis, target: AlignTarget, size = false, spread?: AlignSpread) => {
-    setAlignPreview({ axis, target, size, spread });
+  const previewAlignSelection = useCallback((axis: AlignAxis, target: AlignTarget, size = false, spread?: AlignSpread, middleOnSide = false) => {
+    setAlignPreview({ axis, target, size, spread, middleOnSide });
   }, []);
 
   const clearAlignPreview = useCallback(() => {
@@ -9512,10 +9404,17 @@ export function LayerlingEditor({
       setNotice(t("status.selectShapeFirst"));
       return;
     }
-    if (refuseBodyLockedSelection()) return;
+    if (selectedShapes.every((shape) => shape.locked)) {
+      setNotice(t("status.objectLocked"));
+      return;
+    }
+    if (selectedShapes.every(bodyLocked)) {
+      if (refuseBodyLockedSelection()) return;
+    }
     setMirrorMode((active) => {
       const next = !active;
       setMirrorPreviewAxis(null);
+      setMirrorAnchorId(null);
       if (next) {
         setAlignMode(false);
         setAlignAnchorId(null);
@@ -9526,7 +9425,35 @@ export function LayerlingEditor({
       setNotice(next ? t("status.mirrorStart") : t("status.mirrorCancelled"));
       return next;
     });
-  }, [refuseLockedSelection, hasSelection, refuseBodyLockedSelection]);
+  }, [hasSelection, refuseBodyLockedSelection, selectedShapes]);
+
+  const chooseMirrorAnchor = useCallback(
+    (id: string) => {
+      if (selectedShapes.length < 2 || !selectedIds.includes(id)) {
+        return;
+      }
+      const lockedAnchor = selectedShapes.find((entry) => entry.locked);
+      if (lockedAnchor && lockedAnchor.id !== id) {
+        setNotice(t("status.mirrorAnchorLocked", { name: displayShapeName(lockedAnchor) }));
+        return;
+      }
+      if (lockedAnchor && lockedAnchor.id === id) {
+        setNotice(t("status.mirrorAnchorLocked", { name: displayShapeName(lockedAnchor) }));
+        return;
+      }
+      if (mirrorAnchorId === id) {
+        setMirrorAnchorId(null);
+        setMirrorPreviewAxis(null);
+        setNotice(t("status.mirrorAnchorCleared"));
+        return;
+      }
+      const shape = shapes.find((entry) => entry.id === id);
+      setMirrorAnchorId(id);
+      setMirrorPreviewAxis(null);
+      setNotice(shape ? t("status.mirrorAnchorNamed", { name: displayShapeName(shape) }) : t("status.mirrorAnchorCleared"));
+    },
+    [mirrorAnchorId, selectedIds, selectedShapes, shapes],
+  );
 
   const mirrorSelectionAcross = useCallback(
     (axis: AlignAxis) => {
@@ -9534,17 +9461,23 @@ export function LayerlingEditor({
         setNotice(t("status.selectShapeFirst"));
         return;
       }
-      const { nextShapes, moved } = mirroredShapesForSelection(shapes, selectedIds, selectedShapes, axis);
+      const { nextShapes, moved } = mirroredShapesForSelection(shapes, selectedIds, selectedShapes, axis, effectiveMirrorAnchorIdValue);
       setMirrorPreviewAxis(null);
       if (moved === 0) {
         setNotice(t("status.nothingToMirror"));
         return;
       }
-      commitShapes(nextShapes, selectedIds, moved === 1
-        ? t("status.mirroredOne", { axis: mirrorAxisLabel(axis) })
-        : t("status.mirroredMany", { count: moved, axis: mirrorAxisLabel(axis) }));
+      const anchor = effectiveMirrorAnchorIdValue ? selectedShapes.find((shape) => shape.id === effectiveMirrorAnchorIdValue) ?? null : null;
+      const message = anchor
+        ? (moved === 1
+          ? t("status.mirroredOneAcross", { axis: mirrorAxisLabel(axis), name: displayShapeName(anchor) })
+          : t("status.mirroredManyAcross", { count: moved, axis: mirrorAxisLabel(axis), name: displayShapeName(anchor) }))
+        : (moved === 1
+          ? t("status.mirroredOne", { axis: mirrorAxisLabel(axis) })
+          : t("status.mirroredMany", { count: moved, axis: mirrorAxisLabel(axis) }));
+      commitShapes(nextShapes, selectedIds, message);
     },
-    [commitShapes, hasSelection, selectedIds, selectedShapes, shapes],
+    [commitShapes, effectiveMirrorAnchorIdValue, hasSelection, selectedIds, selectedShapes, shapes],
   );
 
   const previewMirrorSelection = useCallback((axis: AlignAxis) => {
@@ -21316,7 +21249,8 @@ export function LayerlingEditor({
           };
         }
         if (params.mode !== undefined && params.mode !== "position") throw new Error("align_objects mode must be position, size or spread");
-        const { nextShapes, moved } = alignedShapesForSelection(currentShapes(), validIds, selectedForAlign, anchorId, axis, target, alignAxesForWorkplane(placementWorkplaneRef.current));
+        const middleOnSide = params.middleOnSide === true && target !== "center";
+        const { nextShapes, moved } = alignedShapesForSelection(currentShapes(), validIds, selectedForAlign, anchorId, axis, target, alignAxesForWorkplane(placementWorkplaneRef.current), middleOnSide);
         if (moved === 0) {
           setSelectedIds(validIds);
           selectedIdsRef.current = validIds;
@@ -21329,9 +21263,13 @@ export function LayerlingEditor({
             objects: selectedForAlign.filter((shape) => validIds.includes(shape.id)).map(mcpShapeSummary),
           };
         }
-        commitShapes(nextShapes, validIds, moved === 1
-          ? t("status.mcpAlignedOne", { alignment: alignmentLabel(axis, target) })
-          : t("status.mcpAlignedMany", { count: moved, alignment: alignmentLabel(axis, target) }));
+        commitShapes(nextShapes, validIds, middleOnSide
+          ? (moved === 1
+            ? t("status.mcpAlignedMiddleOne", { alignment: alignmentLabel(axis, target) })
+            : t("status.mcpAlignedMiddleMany", { count: moved, alignment: alignmentLabel(axis, target) }))
+          : (moved === 1
+            ? t("status.mcpAlignedOne", { alignment: alignmentLabel(axis, target) })
+            : t("status.mcpAlignedMany", { count: moved, alignment: alignmentLabel(axis, target) })));
         return {
           moved,
           selectedIds: validIds,
@@ -27035,10 +26973,13 @@ export function LayerlingEditor({
     // Align from the menu at the pointer (Discussion #1275): with two or more parts, as the L key; locked parts stay put as there.
     const canAlign = selectedShapes.length >= 2 && !allLocked;
     if (canAlign) items.push({ key: "align", label: t("editor.tool.align"), shortcut: "L", separated: true, onSelect: toggleAlignMode });
+    const canMirrorMenu = selectedShapes.length > 0 && selectedShapes.some((shape) => !bodyLocked(shape));
+    if (canMirrorMenu) {
+      items.push({ key: "mirror", label: t("editor.tool.mirror"), shortcut: "M", separated: !canAlign, onSelect: toggleMirrorMode });
+    }
     if (!bodyHeld) {
       items.push(
-        { key: "mirror", label: t("editor.tool.mirror"), shortcut: "M", separated: !canAlign, onSelect: toggleMirrorMode },
-        { key: "scalePercent", label: t("scalePercent.title"), onSelect: toggleScalePercentTool },
+        { key: "scalePercent", label: t("scalePercent.title"), separated: !canAlign && !canMirrorMenu, onSelect: toggleScalePercentTool },
       );
     }
     if (single && offersMeshSimplify(single) && !bodyHeld) items.push({ key: "simplify", label: t("contextMenu.simplify"), separated: true, onSelect: startSimplifyTool });
@@ -27126,6 +27067,7 @@ export function LayerlingEditor({
         alignMode={alignMode}
         // A locked shape in the selection is the anchor the others line up on, so Align stays.
         canAlign={selectedShapes.length > 1 && selectedShapes.some((shape) => !shape.locked)}
+        canMirror={selectedShapes.length > 0 && selectedShapes.some((shape) => !bodyLocked(shape))}
         // A hole takes them too (#1055): a box hole with round vertical edges cuts a pocket with round inside corners.
         canEdgeModify={selectedShapes.length === 1 && Boolean(selectedShape && !bodyLocked(selectedShape) && !isNonSolidShape(selectedShape))}
         canOffset={canOffsetSelection}
@@ -27544,6 +27486,7 @@ export function LayerlingEditor({
           alignFrameBounds={alignFrameBounds}
           alignReferenceShapes={shapes}
           mirrorMode={mirrorMode}
+          mirrorAnchorId={effectiveMirrorAnchorIdValue}
           mirrorReferenceShapes={shapes}
           splitActive={Boolean(splitSession) || historyViewState !== null}
           splitPlane={splitViewPlane}
@@ -27583,6 +27526,7 @@ export function LayerlingEditor({
           onAlignPreview={previewAlignSelection}
           onAlignPreviewClear={clearAlignPreview}
           onAlignSelection={alignSelectionTo}
+          onMirrorAnchorChange={chooseMirrorAnchor}
           onMirrorPreview={previewMirrorSelection}
           onMirrorPreviewClear={clearMirrorPreview}
           onMirrorSelection={mirrorSelectionAcross}

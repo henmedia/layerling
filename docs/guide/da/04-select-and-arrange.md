@@ -72,6 +72,8 @@ En form vendt i en vinkel, for eksempel med 45°, har sin kasse omkring sig at j
 
 Tasten er [[L]]. [[Esc]] annullerer.
 
+Hold [[Ctrl]] nede og klik på et sidepunkt (venstre, højre, foran, bagved, top eller bund) for at sætte midten af hver flyttet form på den side af referencen i stedet for at flugte samme sider — for eksempel en cylinder centreret på højre kant af en kasse, så halvdelen stikker ud. Mens [[Ctrl]] holdes nede, bliver sidepunkterne til ringe med en prik i midten, og pegning viser forhåndsvisningen; midterpunktet virker som sædvanligt. På en tablet slår {{ui:align.middleSwitch}} ved siden af punkterne den samme tilstand til, indtil du slår den fra igen.
+
 ### Tilpas størrelser
 
 Hold [[Alt]] nede under justering, og punkterne bliver firkantede: et klik flytter ikke længere formerne, men ændrer deres størrelse. Et punkt på siden strækker hver form hen til den side, mens dens anden side bliver hvor den er, som om du havde trukket dens håndtag dertil. Punktet i midten lader hver form blive hvor den er og giver den bredden, længden eller höjden i den retning. Sådan kan du for eksempel bytte en kasse med en cylinder af samme størrelse, eller erstatte en brudt del af et mesh med en ren form. Flytter du over et punkt med [[Alt]] holdt, ser du på forhånd, hvor store formerne bliver.
@@ -91,6 +93,8 @@ Hold [[Alt]] nede og klik på punktet for selv at indtaste mellemrummet, fx 5 mm
 ## Spejling
 
 {{ui:editor.tool.mirror}} ([[M]], eller højreklik på markeringen og vælg den) vender markeringen over et plan: {{ui:mirror.leftRight}}, {{ui:mirror.frontBack}} eller {{ui:mirror.topBottom}}. Klik den tilsvarende akse-pil. Det er handy for symmetriske dele: byg én halvdel, kopier den og spejl kopien.
+
+Når to eller flere former er valgt, kan du først klikke på en af dem som reference: den bliver stående og spejles ikke, mens de øvrige valgte former spejles over planet gennem dens midte (at pege på en pil viser forhåndsvisningen). Et nyt klik på den samme form slipper den igen; et klik på en anden valgt form vælger den i stedet. En låst form i markeringen er automatisk reference.
 
 ## Rotation og indstilling af rotationspunkt
 

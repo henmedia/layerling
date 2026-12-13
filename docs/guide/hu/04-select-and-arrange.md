@@ -70,6 +70,8 @@ Egy szögben, mondjuk 45°-kal elforgatott alakzatnál a körülötte lévő dob
 
 A billentyűje az [[L]]. Az [[Esc]] megszakítja.
 
+Tartsd lenyomva a [[Ctrl]] billentyűt, és kattints egy oldalsó pontra (bal, jobb, elöl, hátul, felül vagy alul): minden mozgatott forma közepe a hivatkozás adott oldalára kerül az azonos oldalak igazítása helyett — például egy henger egy téglatest jobb szélére középre, így a fele kilóg. Amíg a [[Ctrl]] le van nyomva, az oldalsó pontok közepén pöttyel ellátott gyűrűkké válnak, és rámutatáskor megjelenik az előnézet; a középső pont változatlan marad. Tableten a pontok melletti {{ui:align.middleSwitch}} kapcsoló kapcsolja be ugyanezt a módot, amíg ki nem kapcsolod.
+
 ### Méretek egyeztetése
 
 Ha igazítás közben lenyomva tartod az [[Alt]] billentyűt, a pontokból négyzetek lesznek: egy kattintás ekkor nem mozgatja az alakzatokat, hanem a méretüket változtatja. Egy oldalsó pont minden alakzatot addig az oldalig nyújt, a másik oldala a helyén marad, mintha a fogantyúját húztad volna oda. A középső pont minden alakzatot a helyén hagy, és abban az irányban megadja neki a szélességet, hosszt vagy magasságot. Így például egy dobozt ugyanakkora hengerre cserélsz, vagy egy háló törött darabját egy tiszta alakzattal pótolod. Ha lenyomott [[Alt]] mellett egy pont fölé viszed az egeret, előre látod, mekkorák lesznek az alakzatok.
@@ -89,6 +91,8 @@ Tartsd lenyomva az [[Alt]] billentyűt, és kattints a pontra, ha magad írnád 
 ## Tükrözés
 
 A {{ui:editor.tool.mirror}} ([[M]], vagy jobb kattintás a kijelölésen és kiválasztás) egy síkra tükrözi a kijelölést: {{ui:mirror.leftRight}}, {{ui:mirror.frontBack}} vagy {{ui:mirror.topBottom}}. Kattints a megfelelő tengelynyílra. Ez szimmetrikus alkatrészeknél hasznos: építsd meg az egyik felét, másold le, és tükrözd a másolatot.
+
+Ha két vagy több forma van kijelölve, kattints először az egyikre hivatkozásként: az a helyén marad és nem tükröződik, a többi kijelölt forma pedig a közepén átmenő síkra tükröződik (egy nyílra mutatva megjelenik az előnézet). Ugyanarra a formára másodszor kattintva elengedi, egy másik kijelölt formára kattintva azt választja. A kijelölésben lévő zárolt forma magától hivatkozássá válik.
 
 ## Forgatás és a forgatási pont megadása
 
