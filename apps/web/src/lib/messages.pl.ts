@@ -7015,6 +7015,8 @@ export const MESSAGES_PL: Partial<Record<MessageKey, string>> = {
   "error.objEmpty": "Plik OBJ nie zawiera czytelnej geometrii.",
   "error.objBroken": "Plik OBJ zawiera błędną geometrię (niepoprawne wierzchołki, ściany lub indeksy).",
   "error.stlEmpty": "Plik STL nie zawiera czytelnej geometrii.",
+  "error.stlZeroBytes": "Plik STL jest pusty (0 bajtów). Tak zostaje plik z niedokończonego eksportu: wyeksportuj go ponownie.",
+  "error.stlTruncated": "Plik STL jest ucięty lub uszkodzony.",
   "error.threemfUnzip": "Nie udało się rozpakować pliku 3MF. Czy jest uszkodzony?",
   "error.threemfZeroBytes": "Plik 3MF jest pusty (0 bajtów). Tak zostaje plik eksportu, który się nie zakończył: wyeksportuj go ponownie.",
   "error.threemfEmpty": "Plik 3MF nie zawiera czytelnego modelu 3D.",

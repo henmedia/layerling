@@ -6994,6 +6994,8 @@ export const MESSAGES_JA: Partial<Record<MessageKey, string>> = {
   "error.objEmpty": "OBJファイルに読み取れるシェイプがありません。",
   "error.objBroken": "OBJファイルに不正なシェイプが含まれています（正しくない頂点、面、またはインデックス）。",
   "error.stlEmpty": "STLファイルに読み取れるシェイプがありません。",
+  "error.stlZeroBytes": "STL ファイルが空（0 バイト）です。途中で止まった書き出しはこのようになります。もう一度書き出してください。",
+  "error.stlTruncated": "STL ファイルが途中で切れているか破損しています。",
   "error.threemfUnzip": "3MFファイルを展開できませんでした。壊れていませんか？",
   "error.threemfZeroBytes": "3MF ファイルが空です（0 バイト）。書き出しが最後まで終わらなかったファイルはこうなります。もう一度書き出してください。",
   "error.threemfEmpty": "3MFファイルに読み取れる3Dモデルがありません。",

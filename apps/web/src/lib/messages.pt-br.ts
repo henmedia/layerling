@@ -6992,6 +6992,8 @@ export const MESSAGES_PT_BR: Partial<Record<MessageKey, string>> = {
   "error.objEmpty": "O arquivo OBJ não contém geometria legível.",
   "error.objBroken": "O arquivo OBJ contém geometria com defeito (vértices, faces ou índices inválidos).",
   "error.stlEmpty": "O arquivo STL não contém geometria legível.",
+  "error.stlZeroBytes": "O arquivo STL está vazio (0 bytes). Uma exportação inacabada deixa o arquivo assim: exporte-o novamente.",
+  "error.stlTruncated": "O arquivo STL está truncado ou danificado.",
   "error.threemfUnzip": "Não foi possível descompactar o arquivo 3MF. Será que ele está danificado?",
   "error.threemfZeroBytes": "O arquivo 3MF está vazio (0 bytes). É assim que fica o arquivo de uma exportação que não terminou: exporte-o de novo.",
   "error.threemfEmpty": "O arquivo 3MF não contém nenhum modelo 3D legível.",

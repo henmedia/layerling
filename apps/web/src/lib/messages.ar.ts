@@ -7096,6 +7096,8 @@ export const MESSAGES_AR: Partial<Record<MessageKey, string>> = {
   "error.objEmpty": "ملف OBJ لا يحتوي على هندسة قابلة للقراءة.",
   "error.objBroken": "يحتوي ملف OBJ على هندسة خاطئة (رؤوس، أوجه أو مؤشرات غير صالحة).",
   "error.stlEmpty": "ملف STL لا يحتوي على هندسة قابلة للقراءة.",
+  "error.stlZeroBytes": "ملف STL فارغ (0 بايت). هكذا يترك التصدير غير المكتمل ملفه: صدّره مرة أخرى.",
+  "error.stlTruncated": "ملف STL مبتور أو تالف.",
   "error.threemfUnzip": "تعذر فك ضغط ملف 3MF. هل هو تالف؟",
   "error.threemfZeroBytes": "ملف 3MF فارغ (0 بايت). هكذا يبقى ملف التصدير الذي لم يكتمل: صدّره مرة أخرى.",
   "error.threemfEmpty": "ملف 3MF لا يحتوي على نموذج ثلاثي الأبعاد قابل للقراءة.",

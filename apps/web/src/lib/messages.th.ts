@@ -6986,6 +6986,8 @@ export const MESSAGES_TH: Partial<Record<MessageKey, string>> = {
   "error.objEmpty": "ไฟล์ OBJ ไม่มีรูปทรงที่อ่านได้",
   "error.objBroken": "ไฟล์ OBJ มีรูปทรงที่ผิดพลาด (จุดยอด ผิวหน้า หรือดัชนีไม่ถูกต้อง)",
   "error.stlEmpty": "ไฟล์ STL ไม่มีรูปทรงที่อ่านได้",
+  "error.stlZeroBytes": "ไฟล์ STL ว่างเปล่า (0 ไบต์) การส่งออกที่ไม่เสร็จสมบูรณ์จะทิ้งไฟล์ไว้แบบนี้: ส่งออกอีกครั้ง",
+  "error.stlTruncated": "ไฟล์ STL ถูกตัดทอนหรือเสียหาย",
   "error.threemfUnzip": "แตกไฟล์ 3MF ไม่ได้ ไฟล์อาจเสียหาย",
   "error.threemfZeroBytes": "ไฟล์ 3MF ว่างเปล่า (0 ไบต์) การส่งออกที่ไม่เสร็จจะทิ้งไฟล์ไว้แบบนี้ ส่งออกอีกครั้ง",
   "error.threemfEmpty": "ไฟล์ 3MF ไม่มีโมเดล 3 มิติที่อ่านได้",

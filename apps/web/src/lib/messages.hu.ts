@@ -6992,6 +6992,8 @@ export const MESSAGES_HU: Partial<Record<MessageKey, string>> = {
   "error.objEmpty": "Az OBJ-fájl nem tartalmaz olvasható geometriát.",
   "error.objBroken": "Az OBJ-fájl hibás geometriát tartalmaz (érvénytelen csúcspontok, lapok vagy indexek).",
   "error.stlEmpty": "Az STL-fájl nem tartalmaz olvasható geometriát.",
+  "error.stlZeroBytes": "Az STL-fájl üres (0 bájt). A félbeszakadt exportálás hagy ilyen fájlt: exportáld újra.",
+  "error.stlTruncated": "Az STL-fájl csonka vagy sérült.",
   "error.threemfUnzip": "A 3MF-fájlt nem sikerült kicsomagolni. Lehet, hogy sérült?",
   "error.threemfZeroBytes": "A 3MF-fájl üres (0 bájt). Egy be nem fejeződött exportálás hagy így maga után fájlt: exportáld újra.",
   "error.threemfEmpty": "A 3MF-fájl nem tartalmaz olvasható 3D modellt.",

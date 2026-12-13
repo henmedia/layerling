@@ -7081,6 +7081,8 @@ export const MESSAGES_SV: Partial<Record<MessageKey, string>> = {
   "error.objEmpty": "OBJ-filen innehåller ingen läsbar geometri.",
   "error.objBroken": "OBJ-filen innehåller felaktig geometri (ogiltiga hörn, ytor eller index).",
   "error.stlEmpty": "STL-filen innehåller ingen läsbar geometri.",
+  "error.stlZeroBytes": "STL-filen är tom (0 byte). Så blir filen efter en export som inte hann klart: exportera den igen.",
+  "error.stlTruncated": "STL-filen är avklippt eller skadad.",
   "error.threemfUnzip": "3MF-filen kunde inte packas upp. Är den skadad?",
   "error.threemfZeroBytes": "3MF-filen är tom (0 byte). Så blir filen efter en export som inte blev klar: exportera den igen.",
   "error.threemfEmpty": "3MF-filen innehåller ingen läsbar 3D-modell.",

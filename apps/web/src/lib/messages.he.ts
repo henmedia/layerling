@@ -7002,6 +7002,8 @@ export const MESSAGES_HE: Partial<Record<MessageKey, string>> = {
   "error.objEmpty": "קובץ ה-OBJ לא מכיל גאומטריה קריאה.",
   "error.objBroken": "קובץ ה-OBJ מכיל גאומטריה פגומה (קודקודים, פאות או אינדקסים לא תקינים).",
   "error.stlEmpty": "קובץ ה-STL לא מכיל גאומטריה קריאה.",
+  "error.stlZeroBytes": "קובץ ה-STL ריק (0 בתים). כך נשאר קובץ מייצוא שלא הושלם: ייצא אותו שוב.",
+  "error.stlTruncated": "קובץ ה-STL קטוע או פגום.",
   "error.threemfUnzip": "לא ניתן היה לחלץ את קובץ ה-3MF. האם הוא פגום?",
   "error.threemfZeroBytes": "קובץ ה-3MF ריק (0 בתים). כך נשאר קובץ של ייצוא שלא הסתיים: ייצא אותו שוב.",
   "error.threemfEmpty": "קובץ ה-3MF לא מכיל דגם תלת-ממדי קריא.",

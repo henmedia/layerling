@@ -7010,6 +7010,8 @@ export const MESSAGES_NL: Record<MessageKey, string> = {
   "error.objEmpty": "Het OBJ-bestand bevat geen leesbare geometrie.",
   "error.objBroken": "Het OBJ-bestand bevat foutieve geometrie (ongeldige hoekpunten, vlakken of indices).",
   "error.stlEmpty": "Het STL-bestand bevat geen leesbare geometrie.",
+  "error.stlZeroBytes": "Het STL-bestand is leeg (0 bytes). Zo blijft het bestand van een afgebroken export achter: exporteer het opnieuw.",
+  "error.stlTruncated": "Het STL-bestand is afgebroken of beschadigd.",
   "error.threemfUnzip": "Het 3MF-bestand kon niet worden uitgepakt. Is het beschadigd?",
   "error.threemfZeroBytes": "Het 3MF-bestand is leeg (0 bytes). Zo blijft het bestand achter van een export die niet afkwam: exporteer het opnieuw.",
   "error.threemfEmpty": "Het 3MF-bestand bevat geen leesbaar 3D-model.",

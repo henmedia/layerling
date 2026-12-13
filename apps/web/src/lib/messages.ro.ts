@@ -6986,6 +6986,8 @@ export const MESSAGES_RO: Partial<Record<MessageKey, string>> = {
   "error.objEmpty": "Fișierul OBJ nu conține nicio geometrie lizibilă.",
   "error.objBroken": "Fișierul OBJ conține geometrie defectă (vârfuri, fețe sau indici invalizi).",
   "error.stlEmpty": "Fișierul STL nu conține nicio geometrie lizibilă.",
+  "error.stlZeroBytes": "Fișierul STL este gol (0 octeți). Așa rămâne fișierul unui export neterminat: exportă-l din nou.",
+  "error.stlTruncated": "Fișierul STL este trunchiat sau deteriorat.",
   "error.threemfUnzip": "Fișierul 3MF nu a putut fi dezarhivat. Este deteriorat?",
   "error.threemfZeroBytes": "Fișierul 3MF este gol (0 octeți). Așa rămâne fișierul unui export care nu s-a terminat: exportă-l din nou.",
   "error.threemfEmpty": "Fișierul 3MF nu conține niciun model 3D lizibil.",

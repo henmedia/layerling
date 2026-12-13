@@ -6687,6 +6687,8 @@ export const MESSAGES_DA: Partial<Record<MessageKey, string>> = {
   "error.objEmpty": "OBJ-filen indeholder ingen læselig geometri.",
   "error.objBroken": "OBJ-filen indeholder fejlbehæftet geometri (ugyldige hjørner, flader eller indeks).",
   "error.stlEmpty": "STL-filen indeholder ingen læselig geometri.",
+  "error.stlZeroBytes": "STL-filen er tom (0 byte). Sådan efterlader en ufuldendt eksport sin fil: eksporter den igen.",
+  "error.stlTruncated": "STL-filen er afkortet eller beskadiget.",
   "error.threemfUnzip": "3MF-filen kunne ikke pakkes ud. Er den beskadiget?",
   "error.threemfZeroBytes": "3MF-filen er tom (0 byte). Sådan efterlader en eksport, der ikke blev færdig, sin fil: eksporter den igen.",
   "error.threemfEmpty": "3MF-filen indeholder ingen læselig 3D-model.",

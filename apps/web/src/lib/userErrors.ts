@@ -138,6 +138,8 @@ export const ERROR_RULES: ErrorRule[] = [
   { pattern: /^OBJ (has no readable mesh geometry|geometry is empty)/i, key: "error.objEmpty" },
   { pattern: /^OBJ /i, key: "error.objBroken" },
   { pattern: /^STL (has no readable geometry|geometry is empty)/i, key: "error.stlEmpty" },
+  { pattern: /STL file is empty \(0 bytes\)/i, key: "error.stlZeroBytes" },
+  { pattern: /STL file is truncated or corrupt/i, key: "error.stlTruncated" },
   { pattern: /3MF file could not be unzipped/i, key: "error.threemfUnzip" },
   { pattern: /3MF file is empty \(0 bytes\)/i, key: "error.threemfZeroBytes" },
   { pattern: /3MF file (does not contain|contains no readable)/i, key: "error.threemfEmpty" },

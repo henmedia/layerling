@@ -6986,6 +6986,8 @@ export const MESSAGES_TR: Partial<Record<MessageKey, string>> = {
   "error.objEmpty": "OBJ dosyası okunabilir geometri içermiyor.",
   "error.objBroken": "OBJ dosyası hatalı geometri içeriyor (geçersiz köşe noktaları, yüzeyler veya indeksler).",
   "error.stlEmpty": "STL dosyası okunabilir geometri içermiyor.",
+  "error.stlZeroBytes": "STL dosyası boş (0 bayt). Tamamlanmayan bir dışa aktarma dosyayı böyle bırakır: yeniden dışa aktar.",
+  "error.stlTruncated": "STL dosyası kesilmiş veya bozuk.",
   "error.threemfUnzip": "3MF dosyası açılamadı. Hasarlı olabilir mi?",
   "error.threemfZeroBytes": "3MF dosyası boş (0 bayt). Tamamlanmayan bir dışa aktarma dosyasını böyle bırakır: yeniden dışa aktar.",
   "error.threemfEmpty": "3MF dosyası okunabilir bir 3D model içermiyor.",

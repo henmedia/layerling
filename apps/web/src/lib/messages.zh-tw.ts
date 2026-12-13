@@ -6994,6 +6994,8 @@ export const MESSAGES_ZH_TW: Partial<Record<MessageKey, string>> = {
   "error.objEmpty": "OBJ 檔案不含可讀取的幾何。",
   "error.objBroken": "OBJ 檔案含有錯誤的幾何（頂點、面或索引無效）。",
   "error.stlEmpty": "STL 檔案不含可讀取的幾何。",
+  "error.stlZeroBytes": "STL 檔案為空（0 位元組）。未完成的匯出會留下這樣的檔案：請重新匯出。",
+  "error.stlTruncated": "STL 檔案不完整或已損毀。",
   "error.threemfUnzip": "無法解壓縮 3MF 檔案。檔案是否已損壞？",
   "error.threemfZeroBytes": "3MF 檔案是空的（0 位元組）。匯出未完成時會留下這樣的檔案：請重新匯出。",
   "error.threemfEmpty": "3MF 檔案不含可讀取的 3D 模型。",
