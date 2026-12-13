@@ -68,7 +68,7 @@ import { useAnnouncements } from "@/lib/useAnnouncements";
 import { TabPresenceNotice } from "@/components/TabPresenceNotice";
 import { SafeModeErrorBoundary } from "@/components/SafeModeErrorBoundary";
 import { duplicateName, type DuplicateNamePatterns } from "@/lib/duplicateName";
-import { migrateLegacyProjectShapes, migrateLegacyStorageKeys, PROJECT_SHAPES_DB_NAME } from "@/lib/storageMigration";
+import { LEGACY_PROJECT_SHAPES_MIGRATED_KEY, migrateLegacyProjectShapes, migrateLegacyStorageKeys, PROJECT_SHAPES_DB_NAME } from "@/lib/storageMigration";
 import { useLanguage } from "@/lib/useLanguage";
 import { waitForInputPause, watchUserInput } from "@/lib/inputPause";
 import { createLocalId } from "@/lib/localIds";
@@ -644,11 +644,25 @@ let projectShapesMigration: Promise<unknown> | null = null;
 
 async function openProjectShapesDb() {
   if (typeof window !== "undefined" && window.indexedDB) {
-    projectShapesMigration ??= migrateLegacyProjectShapes(window.indexedDB, openProjectShapesConnection, [
-      PROJECT_SHAPES_STORE_NAME,
-      PROJECT_SHAPE_RESOURCES_STORE_NAME,
-    ]).catch(() => undefined);
-    await projectShapesMigration;
+    let migratedBefore = false;
+    try {
+      migratedBefore = window.localStorage.getItem(LEGACY_PROJECT_SHAPES_MIGRATED_KEY) !== null;
+    } catch {
+      // Without localStorage, fall back to running once per session.
+    }
+    if (!migratedBefore) {
+      projectShapesMigration ??= migrateLegacyProjectShapes(window.indexedDB, openProjectShapesConnection, [
+        PROJECT_SHAPES_STORE_NAME,
+        PROJECT_SHAPE_RESOURCES_STORE_NAME,
+      ]).then(() => {
+        try {
+          window.localStorage.setItem(LEGACY_PROJECT_SHAPES_MIGRATED_KEY, String(Date.now()));
+        } catch {
+          // Ignore storage write refusal.
+        }
+      }).catch(() => undefined);
+      await projectShapesMigration;
+    }
   }
   return openProjectShapesConnection();
 }
@@ -1068,9 +1082,15 @@ async function recoverOrphanedProjects(listed: DashboardProject[]): Promise<Dash
   return recovered;
 }
 
-/** Deletes the copies of a design a restore left behind without a card, so none of them comes back as it (#656). */
-async function deleteHiddenCopies(design: Pick<DashboardProject, "name" | "createdAt">, listedIds: string[]) {
-  for (const projectId of hiddenCopiesOf(design, await orphanedProjectRecords(listedIds))) {
+/** Deletes the copies of designs a restore left behind without a card, scanning orphans once for the whole batch (#656). */
+async function deleteHiddenCopies(designs: ReadonlyArray<Pick<DashboardProject, "name" | "createdAt">>, listedIds: string[]) {
+  if (designs.length === 0) return;
+  const orphans = await orphanedProjectRecords(listedIds);
+  const toDelete = new Set<string>();
+  for (const design of designs) {
+    for (const projectId of hiddenCopiesOf(design, orphans)) toDelete.add(projectId);
+  }
+  for (const projectId of toDelete) {
     await deleteProjectShapes(projectId);
     void deleteDesignThumbnail(projectId);
   }
@@ -1161,7 +1181,7 @@ function mergeProjectForStorage(project: DashboardProject, storedProject?: Dashb
   return {
     ...project,
     revision: storedProject.revision,
-    shapes: storedProject.shapes || project.shapes,
+    shapes: storedProject.shapes ?? project.shapes,
     thumbnailUrl: project.thumbnailUrl ?? storedProject.thumbnailUrl,
     thumbnailVersion: project.thumbnailVersion ?? storedProject.thumbnailVersion,
     updatedAt: Math.max(project.updatedAt, storedProject.updatedAt),
@@ -1629,7 +1649,13 @@ export default function Home() {
     setEditorLoading(true);
   }, []);
 
+  const sharedRefreshControllerRef = useRef<AbortController | null>(null);
+  const sharedRefreshSeqRef = useRef(0);
   const refreshSharedProjects = useCallback(async (path?: string) => {
+    sharedRefreshControllerRef.current?.abort();
+    const controller = new AbortController();
+    sharedRefreshControllerRef.current = controller;
+    const seq = ++sharedRefreshSeqRef.current;
     let wanted = path ?? sharedPathRef.current;
     setSharedSearchNonce((current) => current + 1);
     setSharedProjectsLoading(true);
@@ -1639,8 +1665,9 @@ export default function Home() {
       let payload: Listing;
       for (;;) {
         const query = wanted ? `?path=${encodeURIComponent(wanted)}` : "";
-        response = await fetch(`${SHARED_PROJECTS_ENDPOINT}${query}`, { cache: "no-store" });
+        response = await fetch(`${SHARED_PROJECTS_ENDPOINT}${query}`, { cache: "no-store", signal: controller.signal });
         payload = await response.json() as Listing;
+        if (seq !== sharedRefreshSeqRef.current || controller.signal.aborted) return;
         // A folder deleted or renamed in another tab answers 404 without "enabled": that hid the whole server tab.
         // The folder above it is shown instead (Antigravity round 33).
         if (response.status === 404 && wanted) {
@@ -1649,6 +1676,7 @@ export default function Home() {
         }
         break;
       }
+      if (seq !== sharedRefreshSeqRef.current || controller.signal.aborted) return;
       sharedEnabledRef.current = Boolean(payload.enabled);
       setSharedProjectsEnabled(Boolean(payload.enabled));
       if (typeof payload.total === "number") setSharedTotal(payload.total);
@@ -1661,6 +1689,7 @@ export default function Home() {
       setSharedPath(sharedPathRef.current);
       if (!response.ok && payload.enabled) setDashboardNotice(payload.error ? localizedError(payload.error) : t("notice.sharedLoadFailed"));
     } catch {
+      if (seq !== sharedRefreshSeqRef.current || controller.signal.aborted) return;
       sharedEnabledRef.current = false;
       setSharedProjectsEnabled(false);
       setSharedProjects([]);
@@ -1668,8 +1697,10 @@ export default function Home() {
       setSharedAllFolders([]);
       setSharedTotal(null);
     } finally {
-      setSharedProjectsLoading(false);
-      serverAnswer.listing();
+      if (seq === sharedRefreshSeqRef.current) {
+        setSharedProjectsLoading(false);
+        serverAnswer.listing();
+      }
     }
   }, [serverAnswer]);
 
@@ -1757,6 +1788,11 @@ export default function Home() {
     const systemPrefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
     setResolvedTheme(resolveAppTheme(storedTheme, systemPrefersDark));
     const { projects: storedProjects, legacyShapes } = readStoredProjects();
+    try {
+      projectsJsonRef.current = window.localStorage.getItem(PROJECTS_STORAGE_KEY) ?? "[]";
+    } catch {
+      projectsJsonRef.current = "[]";
+    }
     setProjects(storedProjects);
     // A backup the page did not live to finish says where it stopped (#887).
     const interruptedBackup = takeInterruptedBackup();
@@ -1899,7 +1935,6 @@ export default function Home() {
 
   useEffect(() => {
     if (!mounted) return;
-    const localSerialized = JSON.stringify(projects);
     const storageProjects = mergeProjectsForStorage(projects);
     // The card pictures go to their own database; the list in localStorage stays small (#656).
     storageProjects.forEach((project) => {
@@ -1919,7 +1954,7 @@ export default function Home() {
       return;
     }
     projectsJsonRef.current = serialized;
-    if (JSON.stringify(storageProjects) !== localSerialized) {
+    if (JSON.stringify(storageProjects) !== JSON.stringify(projects)) {
       setProjects(storageProjects);
     }
   }, [mounted, projects]);
@@ -1954,15 +1989,21 @@ export default function Home() {
   }, []);
 
   useEffect(() => {
-    if (!mounted) return;
     const onStorage = (event: StorageEvent) => {
       if (event.key !== PROJECTS_STORAGE_KEY) return;
       projectsJsonRef.current = event.newValue ?? "[]";
-      setProjects(readProjects());
+      const next = withStoredThumbnails(readProjects(), knownDesignThumbnails);
+      setProjects(next);
+      if (next.some((project) => !project.thumbnailUrl)) {
+        void loadDesignThumbnails().then((thumbnails) => {
+          thumbnails.forEach((dataUrl, projectId) => knownDesignThumbnails.set(projectId, dataUrl));
+          setProjects((current) => withStoredThumbnails(current, knownDesignThumbnails));
+        });
+      }
     };
     window.addEventListener("storage", onStorage);
     return () => window.removeEventListener("storage", onStorage);
-  }, [mounted]);
+  }, []);
 
   // The folders are kept beside the list of designs, and another tab sees a change at once.
   useEffect(() => {
@@ -1978,7 +2019,6 @@ export default function Home() {
   }, [designFolders, mounted]);
 
   useEffect(() => {
-    if (!mounted) return;
     const onStorage = (event: StorageEvent) => {
       if (event.key !== DESIGN_FOLDERS_STORAGE_KEY) return;
       designFoldersJsonRef.current = event.newValue ?? "[]";
@@ -1986,7 +2026,7 @@ export default function Home() {
     };
     window.addEventListener("storage", onStorage);
     return () => window.removeEventListener("storage", onStorage);
-  }, [mounted]);
+  }, []);
 
   // A folder that is gone (deleted here or in another tab) is no place to stand in.
   useEffect(() => {
@@ -2586,6 +2626,7 @@ export default function Home() {
         ? projects.find((project) => project.sharedProject?.fileName === sharedProject.fileName
           && (project.sharedProject?.path ?? "") === (sharedProject.path ?? ""))
         : undefined;
+      const writeRevision = existing ? await claimStoredWriteRevision(existing.id, now) : now;
       const project: DashboardProject = {
         // Der Dateiname sticht den Namen im Paket: Auf der Karte steht der
         // Dateiname, und eine Kopie traegt den des Originals im Paket, bis der
@@ -2593,8 +2634,8 @@ export default function Home() {
         // A backup opened from "Earlier versions" comes with a name that says which one it is.
         ...(existing ?? newProject(sharedProject?.name ?? options?.name ?? restored.projectName, projects.length, restored.shapes.length, sharedProject ? null : openFolderId)),
         createdAt: restored.createdAt,
-        updatedAt: now,
-        revision: now,
+        updatedAt: writeRevision,
+        revision: writeRevision,
         shapes: restored.shapes.length,
         workspace: restored.workspace,
         snapGrid: restored.snapGrid,
@@ -2604,7 +2645,7 @@ export default function Home() {
         sharedProject: sharedProject ? { fileName: sharedProject.fileName, revision: sharedProject.revision, path: sharedProject.path ?? "" } : undefined,
       };
       await loadEditorHistory();
-      const entry = projectShapeCacheEntry(now, restored.shapes, restored.history, restored.historyIndex, restored.assets, restored.attachments);
+      const entry = projectShapeCacheEntry(writeRevision, restored.shapes, restored.history, restored.historyIndex, restored.assets, restored.attachments);
       // A file saved with a view opens in it; the working copy of a server design keeps its own. Written before the
       // save: the package it stores, and the one that goes to the server, read these values, and written afterwards
       // they were missing from both until the design was next changed.
@@ -2650,7 +2691,7 @@ export default function Home() {
     } finally {
       window.clearInterval(slowTimer);
     }
-  }, [openFolderId, projects, refreshSharedProjects]);
+  }, [claimStoredWriteRevision, openFolderId, projects, refreshSharedProjects]);
 
   // A .lyl opened from the file manager with the installed app (#605), or an .stl or .3mf (#1287), which
   // becomes a new design as with Import on the start page. Only the first file: a design opens the editor,
@@ -2725,7 +2766,7 @@ export default function Home() {
       return next;
     });
     projectIds.forEach((projectId) => {
-      if (!STATIC_EXPORT_BUILD) void fetch(`/api/project-thumbnail?projectId=${encodeURIComponent(projectId)}`, { method: "DELETE" });
+      if (!STATIC_EXPORT_BUILD) void fetch(`/api/project-thumbnail?projectId=${encodeURIComponent(projectId)}`, { method: "DELETE" }).catch(() => undefined);
       knownDesignThumbnails.delete(projectId);
       void deleteDesignThumbnail(projectId);
       void deleteProjectShapes(projectId).catch(() => setDashboardNotice(t("notice.projectShapesDeleteFailed")));
@@ -2953,11 +2994,12 @@ export default function Home() {
       const kept = existing?.thumbnailUrl;
       const picture = isInlineThumbnail(kept) ? kept : await projectThumbnailDataUrl(sharedProject.thumbnailUrl).catch(() => null);
       const now = Date.now();
+      const writeRevision = existing ? await claimStoredWriteRevision(existing.id, now) : now;
       const project: DashboardProject = {
         ...(existing ?? newProject(sharedProject.name, projectsRef.current.length, restored.shapes.length, null)),
         createdAt: restored.createdAt,
-        updatedAt: now,
-        revision: now,
+        updatedAt: writeRevision,
+        revision: writeRevision,
         shapes: restored.shapes.length,
         workspace: restored.workspace,
         snapGrid: restored.snapGrid,
@@ -2969,7 +3011,7 @@ export default function Home() {
         sharedProject: undefined,
       };
       await loadEditorHistory();
-      const entry = projectShapeCacheEntry(now, restored.shapes, restored.history, restored.historyIndex, restored.assets, restored.attachments);
+      const entry = projectShapeCacheEntry(writeRevision, restored.shapes, restored.history, restored.historyIndex, restored.assets, restored.attachments);
       // Before the save, which packs these values with the design.
       if (!existing) {
         if (restored.view) writeDesignView(project.id, restored.view);
@@ -3008,7 +3050,7 @@ export default function Home() {
     } catch (error) {
       setDashboardNotice(error instanceof Error ? localizedError(error.message) : t("notice.takeIntoBrowserFailed"));
     }
-  }, [projects, refreshSharedProjects]);
+  }, [claimStoredWriteRevision, projects, refreshSharedProjects]);
 
   const saveActiveProjectToShared = useCallback(async ({ exportName, bytes, thumbnailDataUrl, targetFileName, detached }: { exportName: string; bytes: Uint8Array; thumbnailDataUrl: string; targetFileName?: string; detached?: boolean }) => {
     const projectId = activeProjectId;
@@ -3087,6 +3129,7 @@ export default function Home() {
 
   /** Puts a project into a folder of the store as a file that is not there yet. */
   const putProjectOnServer = useCallback(async (project: DashboardProject, targetPath: string) => {
+    await settledProjectSaves(projectShapeSaveQueuesRef.current, project.id);
     // The file carries the card's picture, for other programs to show (#1226).
     const packed = await projectPackageBytes(project);
     // A design whose content the browser lost goes up empty and its card is bound to that empty file (#2411).
@@ -3479,6 +3522,7 @@ export default function Home() {
     for (let index = 0; index < designs.length; index += 1) {
       onDesign?.(index + 1, designs.length, designs[index].name);
       try {
+        await settledProjectSaves(projectShapeSaveQueuesRef.current, designs[index].id);
         const { bytes, missing } = await projectPackageBytes(designs[index]);
         writer.add(names[index], bytes);
         if (missing) empty.push(designs[index].name);
@@ -4241,26 +4285,26 @@ export default function Home() {
       setActiveProjectId(null);
     }
     forgetUnsavedDesigns(deleted.map((project) => project.id));
-    deleted.forEach((project) => {
+    const removals = deleted.map((project) => {
       const projectId = project.id;
       if (!STATIC_EXPORT_BUILD) {
         void fetch(`/api/project-thumbnail?projectId=${encodeURIComponent(projectId)}`, { method: "DELETE" }).catch(() => undefined);
       }
       knownDesignThumbnails.delete(projectId);
       void deleteDesignThumbnail(projectId);
-      // The last save on the way out may still be writing; removing first would let it bring the design back, and
-      // the next visit would find it as a design without a card and put it on the start page again.
-      void settledProjectSaves(projectShapeSaveQueuesRef.current, projectId)
-        .then(() => deleteProjectShapes(projectId))
-        .then(() => deleteHiddenCopies(project, remainingIds))
-        .catch(() => {
-          setDashboardNotice(t("notice.projectShapesDeleteFailed"));
-        });
       // A sketch left half drawn, and the files on disk the design was linked to in this tab, as removeWorkingCopies.
       void deleteSketchDraft(projectId).catch(() => undefined);
       forgetLylFile(projectId);
       (["stl", "3mf"] as const).forEach((format) => forgetExportFile(projectId, format));
+      // The last save on the way out may still be writing; removing first would let it bring the design back, and
+      // the next visit would find it as a design without a card and put it on the start page again.
+      return settledProjectSaves(projectShapeSaveQueuesRef.current, projectId)
+        .then(() => deleteProjectShapes(projectId))
+        .catch(() => {
+          setDashboardNotice(t("notice.projectShapesDeleteFailed"));
+        });
     });
+    void Promise.all(removals).then(() => deleteHiddenCopies(deleted, remainingIds)).catch(() => undefined);
     // What the browser kept beside the designs (views, named selections, measurements) goes with them.
     removeDesignStorage(deleted.map((project) => project.id));
     if (deleted.length > 1) setDashboardNotice(t("notice.deletedDesigns", { count: deleted.length }));

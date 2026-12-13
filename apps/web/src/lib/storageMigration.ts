@@ -53,6 +53,8 @@ export function migrateLegacyStorageKeys(storage: Storage) {
 }
 
 export const PROJECT_SHAPES_DB_NAME = "layerling.projectShapes";
+/** Set once legacy IndexedDB shapes have been migrated so deleted pre-rename designs are not resurrected on reload. */
+export const LEGACY_PROJECT_SHAPES_MIGRATED_KEY = "layerling.legacyProjectShapesMigrated";
 const LEGACY_PROJECT_SHAPES_DB_NAME = "sketchForge.projectShapes";
 
 function requestResult<T>(request: IDBRequest<T>) {
