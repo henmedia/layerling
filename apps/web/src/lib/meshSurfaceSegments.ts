@@ -17,6 +17,7 @@ import {
   sameSurface,
   scale,
   sub,
+  surfaceDistance,
   surfaceNormal,
   unit,
   type V3,
@@ -308,8 +309,8 @@ export function segmentMesh(mesh: WeldedMesh, options: SegmentationOptions = {})
     return sign * dot(n, normals[t]) >= Math.cos(NORMAL_SLACK);
   };
   const KINDS = ["cylinder", "cone", "sphere", "torus"] as const;
-  const fitKind = (kind: (typeof KINDS)[number], tris: number[]): AnalyticSurface | null => {
-    const { points, normals: vn } = cornersWithNormals(tris);
+  const fitKind = (kind: (typeof KINDS)[number], tris: number[], precomputed?: { points: V3[]; normals: V3[] }): AnalyticSurface | null => {
+    const { points, normals: vn } = precomputed ?? cornersWithNormals(tris);
     if (points.length < 6) return null;
     // A closed-form fit far off is not refined: on a freeform patch most kinds are, and refining them all is slow.
     const fit = { gate: Math.max(tolerance * 50, diagonal * 2e-3), iterations: 15 };
@@ -352,19 +353,20 @@ export function segmentMesh(mesh: WeldedMesh, options: SegmentationOptions = {})
   type Candidate = { surface: AnalyticSurface; sign: number; tris: number[]; chord: number };
   const fitCurved = (seed: number, patch: number[]): Candidate[] => {
     const found: Candidate[] = [];
-    const { points } = cornersWithNormals(patch);
-    if (points.length < 6) return found;
-    if (maxDistance(fitPlane(points), points) <= tolerance) return found;
+    const patchCorners = cornersWithNormals(patch);
+    if (patchCorners.points.length < 6) return found;
+    if (maxDistance(fitPlane(patchCorners.points), patchCorners.points) <= tolerance) return found;
     for (const kind of KINDS) {
       let tris = patch;
       for (let round = 0; round < 4 && tris.length >= 3; round += 1) {
-        const s = fitKind(kind, tris);
+        const currentCorners = round === 0 ? patchCorners : cornersWithNormals(tris);
+        const s = fitKind(kind, tris, currentCorners);
         if (!s || !surfaceIsSane(s, diagonal)) break;
         const off = tris.map((t) => worstOff(s, t));
         if (off.every((d) => d <= tolerance)) {
           const sign = Math.sign(tris.reduce((sum, t) => sum + dot(surfaceNormal(s, centroids[t]), normals[t]) * areas[t], 0)) || 1;
           const chord = maxOf(tris.map((t) => chordOff(s, t)));
-          if (chord <= chordLimit && tris.every((t) => facesTheSurface(s, t, sign)) && cornersWithNormals(tris).points.length >= 6 && !mostlyOnePiece(tris)) {
+          if (chord <= chordLimit && tris.every((t) => facesTheSurface(s, t, sign)) && currentCorners.points.length >= 6 && !mostlyOnePiece(tris)) {
             found.push({ surface: s, sign, tris, chord });
           }
           break;
@@ -853,7 +855,7 @@ export function segmentMesh(mesh: WeldedMesh, options: SegmentationOptions = {})
 }
 
 function distanceTo(s: AnalyticSurface, p: V3) {
-  return maxDistance(s, [p]);
+  return Math.abs(surfaceDistance(s, p));
 }
 
 /** A fitted surface that is no use as a face: a radius many times the part, a cone almost flat or almost a cylinder. */

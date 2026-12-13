@@ -55,14 +55,24 @@ export function perpendicularFrame(axis: V3): [V3, V3] {
   return [x, cross(a, x)];
 }
 
+const EIGEN_PAIRS: readonly [number, number][] = [[0, 1], [0, 2], [1, 2]];
+const eigenA = [new Float64Array(3), new Float64Array(3), new Float64Array(3)];
+const eigenV = [new Float64Array(3), new Float64Array(3), new Float64Array(3)];
+
 /** Eigenvalues (ascending) and eigenvectors (columns, same order) of a symmetric 3x3 matrix, by Jacobi rotations. */
-export function symmetricEigen(m: number[][]): { values: number[]; vectors: V3[] } {
-  const a = m.map((row) => row.slice());
-  const v = [[1, 0, 0], [0, 1, 0], [0, 0, 1]];
+export function symmetricEigen(m: readonly (readonly number[] | Float64Array)[]): { values: number[]; vectors: V3[] } {
+  const a = eigenA;
+  const v = eigenV;
+  for (let i = 0; i < 3; i += 1) {
+    a[i][0] = m[i][0]; a[i][1] = m[i][1]; a[i][2] = m[i][2];
+    v[i][0] = i === 0 ? 1 : 0; v[i][1] = i === 1 ? 1 : 0; v[i][2] = i === 2 ? 1 : 0;
+  }
   for (let sweep = 0; sweep < 50; sweep += 1) {
     const off = Math.abs(a[0][1]) + Math.abs(a[0][2]) + Math.abs(a[1][2]);
     if (off < 1e-30) break;
-    for (const [p, q] of [[0, 1], [0, 2], [1, 2]] as const) {
+    for (let pi = 0; pi < 3; pi += 1) {
+      const p = EIGEN_PAIRS[pi][0];
+      const q = EIGEN_PAIRS[pi][1];
       if (Math.abs(a[p][q]) < 1e-300) continue;
       const theta = (a[q][q] - a[p][p]) / (2 * a[p][q]);
       const t = Math.sign(theta || 1) / (Math.abs(theta) + Math.sqrt(theta * theta + 1));
@@ -85,8 +95,18 @@ export function symmetricEigen(m: number[][]): { values: number[]; vectors: V3[]
       }
     }
   }
-  const order = [0, 1, 2].sort((i, j) => a[i][i] - a[j][j]);
-  return { values: order.map((i) => a[i][i]), vectors: order.map((i) => unit([v[0][i], v[1][i], v[2][i]])) };
+  let i0 = 0, i1 = 1, i2 = 2;
+  if (a[i0][i0] > a[i1][i1]) { const tmp = i0; i0 = i1; i1 = tmp; }
+  if (a[i1][i1] > a[i2][i2]) { const tmp = i1; i1 = i2; i2 = tmp; }
+  if (a[i0][i0] > a[i1][i1]) { const tmp = i0; i0 = i1; i1 = tmp; }
+  return {
+    values: [a[i0][i0], a[i1][i1], a[i2][i2]],
+    vectors: [
+      unit([v[0][i0], v[1][i0], v[2][i0]]),
+      unit([v[0][i1], v[1][i1], v[2][i1]]),
+      unit([v[0][i2], v[1][i2], v[2][i2]]),
+    ],
+  };
 }
 
 /** Solves the small dense system A x = b (Gaussian elimination with pivoting); null when it is singular. */
@@ -114,17 +134,21 @@ function centroid(points: V3[]): V3 {
   return scale(c, 1 / Math.max(1, points.length));
 }
 
-function covariance(points: V3[], center: V3) {
-  const m = [[0, 0, 0], [0, 0, 0], [0, 0, 0]];
+const covScratch = [new Float64Array(3), new Float64Array(3), new Float64Array(3)];
+
+function covarianceInto(points: V3[], center: V3) {
+  const [r0, r1, r2] = covScratch;
+  r0[0] = 0; r0[1] = 0; r0[2] = 0;
+  r1[0] = 0; r1[1] = 0; r1[2] = 0;
+  r2[0] = 0; r2[1] = 0; r2[2] = 0;
   // Written out, without an array for each point's offset: the same nine sums in the same order.
-  const [r0, r1, r2] = m;
   for (const p of points) {
     const x = p[0] - center[0], y = p[1] - center[1], z = p[2] - center[2];
     r0[0] += x * x; r0[1] += x * y; r0[2] += x * z;
     r1[0] += y * x; r1[1] += y * y; r1[2] += y * z;
     r2[0] += z * x; r2[1] += z * y; r2[2] += z * z;
   }
-  return m;
+  return covScratch;
 }
 
 /** Signed distance: positive on the side the surface's own normal points to (outside a cylinder, cone, sphere, torus). */
@@ -183,31 +207,51 @@ export function surfaceNormal(s: AnalyticSurface, p: V3): V3 {
 
 export function fitPlane(points: V3[]): PlaneSurface {
   const c = centroid(points);
-  const { vectors } = symmetricEigen(covariance(points, c));
+  const { vectors } = symmetricEigen(covarianceInto(points, c));
   const normal = vectors[0];
   return { kind: "plane", normal, offset: dot(normal, c) };
 }
 
+const circleMat = [new Float64Array(4), new Float64Array(4), new Float64Array(4)];
+
 /** Kasa's algebraic circle fit in the plane of `u`, `v` through `origin`: centre (3D) and radius. */
 function fitCircleInPlane(points: V3[], origin: V3, u: V3, v: V3): { center: V3; radius: number } | null {
   // x^2 + y^2 + D x + E y + F = 0
-  const AtA = [[0, 0, 0], [0, 0, 0], [0, 0, 0]];
-  const Atb = [0, 0, 0];
+  const [row0, row1, row2] = circleMat;
+  row0[0] = 0; row0[1] = 0; row0[2] = 0; row0[3] = 0;
+  row1[0] = 0; row1[1] = 0; row1[2] = 0; row1[3] = 0;
+  row2[0] = 0; row2[1] = 0; row2[2] = 0; row2[3] = 0;
   // Each point's row (x, y, 1) written out, without arrays for it: the same sums in the same order.
-  const [row0, row1, row2] = AtA;
   for (const p of points) {
     const dx = p[0] - origin[0], dy = p[1] - origin[1], dz = p[2] - origin[2];
     const x = dx * u[0] + dy * u[1] + dz * u[2], y = dx * v[0] + dy * v[1] + dz * v[2];
     const rhs = -(x * x + y * y);
-    Atb[0] += x * rhs; Atb[1] += y * rhs; Atb[2] += rhs;
+    row0[3] += x * rhs; row1[3] += y * rhs; row2[3] += rhs;
     row0[0] += x * x; row0[1] += x * y; row0[2] += x;
     row1[0] += y * x; row1[1] += y * y; row1[2] += y;
     row2[0] += x; row2[1] += y; row2[2] += 1;
   }
-  const sol = solveLinear(AtA, Atb);
-  if (!sol) return null;
-  const cx = -sol[0] / 2, cy = -sol[1] / 2;
-  const r2 = cx * cx + cy * cy - sol[2];
+  // Exact same Gaussian elimination with partial pivoting as solveLinear for n = 3.
+  const m = circleMat;
+  for (let col = 0; col < 3; col += 1) {
+    let pivot = col;
+    for (let row = col + 1; row < 3; row += 1) if (Math.abs(m[row][col]) > Math.abs(m[pivot][col])) pivot = row;
+    if (Math.abs(m[pivot][col]) < 1e-14) return null;
+    if (pivot !== col) {
+      const tmp = m[col]; m[col] = m[pivot]; m[pivot] = tmp;
+    }
+    for (let row = 0; row < 3; row += 1) {
+      if (row === col) continue;
+      const f = m[row][col] / m[col][col];
+      if (f === 0) continue;
+      for (let k = col; k <= 3; k += 1) m[row][k] -= f * m[col][k];
+    }
+  }
+  const s0 = m[0][3] / m[0][0];
+  const s1 = m[1][3] / m[1][1];
+  const s2 = m[2][3] / m[2][2];
+  const cx = -s0 / 2, cy = -s1 / 2;
+  const r2 = cx * cx + cy * cy - s2;
   if (!(r2 > 0)) return null;
   return { center: add(origin, add(scale(u, cx), scale(v, cy))), radius: Math.sqrt(r2) };
 }
@@ -215,19 +259,19 @@ function fitCircleInPlane(points: V3[], origin: V3, u: V3, v: V3): { center: V3;
 /** A circle through points in 3D: its plane, centre and radius, and how far the points are off it at most. */
 export function fitCircle3D(points: V3[]): { center: V3; normal: V3; radius: number; error: number } | null {
   if (points.length < 3) return null;
-  const plane = fitPlane(points);
-  const [u, v] = perpendicularFrame(plane.normal);
   const origin = centroid(points);
+  const normal = symmetricEigen(covarianceInto(points, origin)).vectors[0];
+  const [u, v] = perpendicularFrame(normal);
   const circle = fitCircleInPlane(points, origin, u, v);
   if (!circle) return null;
   let error = 0;
-  const n = plane.normal, c = circle.center;
+  const c = circle.center;
   for (const p of points) {
-    const off = (p[0] - origin[0]) * n[0] + (p[1] - origin[1]) * n[1] + (p[2] - origin[2]) * n[2];
-    const inPlane = Math.hypot(p[0] - n[0] * off - c[0], p[1] - n[1] * off - c[1], p[2] - n[2] * off - c[2]);
+    const off = (p[0] - origin[0]) * normal[0] + (p[1] - origin[1]) * normal[1] + (p[2] - origin[2]) * normal[2];
+    const inPlane = Math.hypot(p[0] - normal[0] * off - c[0], p[1] - normal[1] * off - c[1], p[2] - normal[2] * off - c[2]);
     error = Math.max(error, Math.hypot(inPlane - circle.radius, off));
   }
-  return { center: circle.center, normal: plane.normal, radius: circle.radius, error };
+  return { center: circle.center, normal, radius: circle.radius, error };
 }
 
 /**
@@ -278,7 +322,7 @@ export function fitCylinder(points: V3[], normals: V3[], options: FitOptions = {
 export function fitCone(points: V3[], normals: V3[], options: FitOptions = {}): ConeSurface | null {
   // The normals of a cone make one angle with its axis: their tips lie on a circle of the unit sphere, in a plane.
   const nc = centroid(normals);
-  const { vectors } = symmetricEigen(covariance(normals, nc));
+  const { vectors } = symmetricEigen(covarianceInto(normals, nc));
   let axis = vectors[0];
   const c = dot(nc, axis);
   if (Math.abs(c) < 1e-3) return null; // a cylinder
