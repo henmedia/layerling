@@ -17662,7 +17662,9 @@ export function LayerlingEditor({
     }
     const source = under ?? current;
     setNotice(t("status.surfaceTexturing"));
-    // The masks in the design that reach into the body go with the settings, and are kept with the texture.
+    // The masks in the design that reach into the body go with the settings, and are kept with the texture. The kernel
+    // is loaded first, so a group as a mask is its parts joined into one body, its holes cut out.
+    await getManifoldRuntime().catch(() => null);
     const masks = surfaceTextureMasksFor(source, shapesRef.current);
     let outcome: Awaited<ReturnType<typeof textureSurfaceOffThread>>;
     let used: SurfaceTextureSettings;
@@ -22406,7 +22408,9 @@ export function LayerlingEditor({
           if (Array.isArray(given.faces) && given.faces.length) throw new Error(`${where}region takes the place of faces: give one or the other`);
         };
         regionError(params, "");
-        // Masks: the bodies named in `masks`, or else the bodies marked as masks that reach into this one.
+        // Masks: the bodies named in `masks`, or else the bodies marked as masks that reach into this one. The kernel is
+        // loaded first, so a group as a mask is its parts joined into one body, its holes cut out.
+        await getManifoldRuntime().catch(() => null);
         let masks: SurfaceTextureMask[];
         if (params.masks !== undefined) {
           if (!Array.isArray(params.masks)) throw new Error("masks must be a list of { id, mode }");
@@ -22415,7 +22419,7 @@ export function LayerlingEditor({
             const body = typeof id === "string" ? findShape(id) : null;
             if (!body) throw new Error(`No object ${String(id)} for a mask`);
             if (mode !== "exclude" && mode !== "only") throw new Error("A mask's mode must be exclude or only");
-            if (body.id === target.id || !offersSurfaceTextureMask(body)) throw new Error(`${body.name} cannot be a mask: a mask is another box, cylinder, sphere, cone or pyramid`);
+            if (body.id === target.id || !offersSurfaceTextureMask(body)) throw new Error(`${body.name} cannot be a mask: a mask is another solid body of the design, not an imported mesh, a textured body or a bundle`);
             const mask = surfaceTextureMaskOf(body, mode);
             if (!mask) throw new Error(`${body.name} has too many faces to be a mask`);
             return mask;

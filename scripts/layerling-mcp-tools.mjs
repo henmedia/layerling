@@ -1770,7 +1770,7 @@ export const tools = [
         },
         masks: {
           type: "array",
-          description: "Helper bodies that keep the texture away (mode exclude) or are the only place it goes (mode only): other boxes, cylinders, spheres, cones or pyramids that reach into the body, by id. Without this list, the bodies marked as texture masks in the design (surfaceTextureMask) that reach into it take part. A mask is a helper: hide or delete it before printing.",
+          description: "Helper bodies that keep the texture away (mode exclude) or are the only place it goes (mode only): any other solid body that reaches into the body, by id: a box, a cylinder or a sphere, or a tube or a ring, whose bore stays outside the mask (Discussion #2635), or a group of parts. An imported mesh, a textured body or a bundle cannot be a mask. Without this list, the bodies marked as texture masks in the design (surfaceTextureMask) that reach into it take part. A mask is a helper: hide or delete it before printing.",
           items: {
             type: "object",
             required: ["id", "mode"],

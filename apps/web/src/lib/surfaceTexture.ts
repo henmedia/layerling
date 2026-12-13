@@ -250,14 +250,19 @@ const FACE_BY_NAME: Record<SurfaceTextureFaceName, SurfaceTextureFace> = {
 };
 export const SURFACE_TEXTURE_MAX_FACES = 64;
 export const SURFACE_TEXTURE_MAX_MASK_PLANES = 2048;
+/** Triangles a mask of any shape may have: enough for a tube, a ring or a small group, few enough to keep in the design. */
+export const SURFACE_TEXTURE_MAX_MASK_TRIANGLES = 20000;
 
 /**
- * A helper body for the texture: a convex body (a box, a cylinder, a sphere, a cone) given by the
+ * A helper body for the texture. A convex body (a box, a cylinder, a sphere, a cone) is given by the
  * planes of its faces, four numbers each - the normal and the offset d, with the inside where
- * normal · point <= d - in the editor's inside frame. `box` (min x, y, z, max x, y, z), when given,
- * lets the test pass over the points far from the mask quickly.
+ * normal · point <= d - in the editor's inside frame. Any other body (a tube, a ring, a group) is
+ * given by its closed surface as `triangles`, nine numbers each (three corners), and then `planes`
+ * is empty: a point is inside when a ray from it crosses the surface an odd number of times, so a
+ * tube's bore stays outside it. `box` (min x, y, z, max x, y, z), when given, lets the test pass
+ * over the points far from the mask quickly.
  */
-export type SurfaceTextureMask = { mode: SurfaceTextureMaskMode; planes: number[]; box?: number[] };
+export type SurfaceTextureMask = { mode: SurfaceTextureMaskMode; planes: number[]; triangles?: number[]; box?: number[] };
 
 /**
  * A region drawn on a face (Discussion #1579): a closed outline the layer's pattern stays inside, so that one face can
@@ -1063,8 +1068,17 @@ export function normalizeSurfaceTextureMasks(input: unknown): SurfaceTextureMask
   const out: SurfaceTextureMask[] = [];
   for (const entry of input.slice(0, SURFACE_TEXTURE_MAX_MASKS)) {
     if (!entry || typeof entry !== "object") continue;
-    const { mode, planes, box } = entry as { mode?: unknown; planes?: unknown; box?: unknown };
-    if (!SURFACE_TEXTURE_MASK_MODES.includes(mode as SurfaceTextureMaskMode) || !Array.isArray(planes)) continue;
+    const { mode, planes, triangles, box } = entry as { mode?: unknown; planes?: unknown; triangles?: unknown; box?: unknown };
+    if (!SURFACE_TEXTURE_MASK_MODES.includes(mode as SurfaceTextureMaskMode)) continue;
+    const usableBox = Array.isArray(box) && box.length === 6 && box.every((value) => typeof value === "number" && Number.isFinite(value)) ? (box as number[]) : null;
+    // A body of any shape: whole triangles of finite numbers, within the limit.
+    if (triangles !== undefined) {
+      if (!Array.isArray(triangles) || triangles.length === 0 || triangles.length % 9 !== 0 || triangles.length > SURFACE_TEXTURE_MAX_MASK_TRIANGLES * 9) continue;
+      if (!triangles.every((value) => typeof value === "number" && Number.isFinite(value))) continue;
+      out.push({ mode: mode as SurfaceTextureMaskMode, planes: [], triangles: [...triangles], ...(usableBox ? { box: [...usableBox] } : {}) });
+      continue;
+    }
+    if (!Array.isArray(planes)) continue;
     if (planes.length === 0 || planes.length % 4 !== 0 || planes.length > SURFACE_TEXTURE_MAX_MASK_PLANES * 4) continue;
     if (!planes.every((value) => typeof value === "number" && Number.isFinite(value))) continue;
     const clean: number[] = [];
@@ -1073,7 +1087,6 @@ export function normalizeSurfaceTextureMasks(input: unknown): SurfaceTextureMask
       if (length < 1e-9) continue;
       clean.push(planes[k] / length, planes[k + 1] / length, planes[k + 2] / length, planes[k + 3] / length);
     }
-    const usableBox = Array.isArray(box) && box.length === 6 && box.every((value) => typeof value === "number" && Number.isFinite(value)) ? (box as number[]) : null;
     if (clean.length) out.push({ mode: mode as SurfaceTextureMaskMode, planes: clean, ...(usableBox ? { box: [...usableBox] } : {}) });
   }
   return out;
@@ -6272,6 +6285,74 @@ function smoothedValues(state: RefinedState, s: SurfaceTextureSettings, layout: 
 const SMOOTH_ALONG = 0.82;
 
 /**
+ * Whether a point (screen frame) lies in a closed body given as triangles in the inside frame, for a
+ * mask of any shape. A ray from the point straight up (screen z) is counted against the triangles
+ * above it, each crossing counted with the way the triangle faces (up or down): the point is inside
+ * where the count is not zero, so a tube's bore stays outside, and where the parts of a group
+ * overlap, the overlap still counts as inside. A body wound the other way round gives the same.
+ * The triangles are sorted into a grid of columns first, so a point looks only at the few in its
+ * column. A point on the surface counts as inside, as on a convex mask's face: it is tried again a
+ * hair to each side, since the faces of a textured body and of a mask made to fit it often lie on
+ * each other.
+ */
+function solidInsideTest(triangles: number[]) {
+  const count = Math.floor(triangles.length / 9);
+  // Into the screen frame: (x, y, z) -> (x, -z, y).
+  const t = new Float64Array(count * 9);
+  let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+  for (let i = 0; i < count * 3; i += 1) {
+    const x = triangles[i * 3], y = -triangles[i * 3 + 2], z = triangles[i * 3 + 1];
+    t[i * 3] = x; t[i * 3 + 1] = y; t[i * 3 + 2] = z;
+    minX = Math.min(minX, x); maxX = Math.max(maxX, x); minY = Math.min(minY, y); maxY = Math.max(maxY, y);
+  }
+  const side = Math.max(1, Math.min(128, Math.ceil(Math.sqrt(count))));
+  const cellX = Math.max((maxX - minX) / side, 1e-9), cellY = Math.max((maxY - minY) / side, 1e-9);
+  const cellOf = (value: number, min: number, size: number) => Math.min(side - 1, Math.max(0, Math.floor((value - min) / size)));
+  const cells: number[][] = Array.from({ length: side * side }, () => []);
+  for (let k = 0; k < count; k += 1) {
+    const o = k * 9;
+    const x0 = cellOf(Math.min(t[o], t[o + 3], t[o + 6]), minX, cellX), x1 = cellOf(Math.max(t[o], t[o + 3], t[o + 6]), minX, cellX);
+    const y0 = cellOf(Math.min(t[o + 1], t[o + 4], t[o + 7]), minY, cellY), y1 = cellOf(Math.max(t[o + 1], t[o + 4], t[o + 7]), minY, cellY);
+    for (let gx = x0; gx <= x1; gx += 1) for (let gy = y0; gy <= y1; gy += 1) cells[gy * side + gx].push(k);
+  }
+  // Which side of the edge from (px, py) to (qx, qy) the ray lies on (both relative to the ray). A ray exactly on the
+  // edge is given to one side by the edge's direction, so of two triangles sharing that edge, exactly one counts it.
+  const sideOf = (px: number, py: number, qx: number, qy: number) => {
+    const cross = px * qy - py * qx;
+    if (cross !== 0) return cross > 0;
+    return qy > py || (qy === py && qx < px);
+  };
+  const winding = (x: number, y: number, pz: number) => {
+    if (x < minX || x > maxX || y < minY || y > maxY) return 0;
+    let wound = 0;
+    for (const k of cells[cellOf(y, minY, cellY) * side + cellOf(x, minX, cellX)]) {
+      const o = k * 9;
+      const ax = t[o] - x, ay = t[o + 1] - y, bx = t[o + 3] - x, by = t[o + 4] - y, cx = t[o + 6] - x, cy = t[o + 7] - y;
+      // The ray goes through the triangle when it lies on the same side of all three edges; which side says which
+      // way the triangle faces, seen along the ray.
+      const u = sideOf(bx, by, cx, cy), v = sideOf(cx, cy, ax, ay), w = sideOf(ax, ay, bx, by);
+      if (u !== v || v !== w) continue;
+      const eu = bx * cy - by * cx, ev = cx * ay - cy * ax, ew = ax * by - ay * bx;
+      const sum = eu + ev + ew;
+      if (sum === 0) continue;
+      const z = (eu * t[o + 2] + ev * t[o + 5] + ew * t[o + 8]) / sum;
+      if (z > pz) wound += u ? 1 : -1;
+    }
+    return wound;
+  };
+  // On a face, a step across it finds the inside; on an edge or a corner, only a step off every face at once does, so
+  // the eight steps to the corners of a little cube round the point are tried as well.
+  const hair = 1e-4;
+  const steps: number[][] = [[0, 0, hair], [0, 0, -hair], [hair, 0, 0], [-hair, 0, 0], [0, hair, 0], [0, -hair, 0]];
+  for (const sx of [-hair, hair]) for (const sy of [-hair, hair]) for (const sz of [-hair, hair]) steps.push([sx, sy, sz]);
+  return (x: number, y: number, z: number) => {
+    if (winding(x, y, z) !== 0) return true;
+    for (const [dx, dy, dz] of steps) if (winding(x + dx, y + dy, z + dz) !== 0) return true;
+    return false;
+  };
+}
+
+/**
  * Whether the masks keep a point smooth (screen frame), or null without masks. A point on a mask's
  * face counts as inside it. Inside any "exclude" mask it stays smooth; with any "only" mask, it
  * stays smooth unless it lies in one of those.
@@ -6279,7 +6360,7 @@ const SMOOTH_ALONG = 0.82;
 function maskTest(masks: SurfaceTextureMask[]) {
   if (!masks.length) return null;
   // Into the screen frame: (x, y, z) -> (x, -z, y), for the normal as for a point; the offset stays.
-  const screen = masks.map(({ mode, planes, box }) => {
+  const screen = masks.map(({ mode, planes, triangles, box }) => {
     const out = new Float64Array(planes.length);
     for (let k = 0; k < planes.length; k += 4) {
       out[k] = planes[k];
@@ -6289,12 +6370,13 @@ function maskTest(masks: SurfaceTextureMask[]) {
     }
     // The box turns the same way: x stays, the inside z becomes minus y, the inside y becomes z.
     const bounds = box ? [box[0], -box[5], box[1], box[3], -box[2], box[4]] : [-Infinity, -Infinity, -Infinity, Infinity, Infinity, Infinity];
-    return { mode, planes: out, bounds };
+    return { mode, planes: out, solid: triangles?.length ? solidInsideTest(triangles) : null, bounds };
   });
   const hasOnly = screen.some((mask) => mask.mode === "only");
-  const inside = ({ planes, bounds }: (typeof screen)[number], x: number, y: number, z: number) => {
+  const inside = ({ planes, solid, bounds }: (typeof screen)[number], x: number, y: number, z: number) => {
     const tolerance = 1e-6;
     if (x < bounds[0] - tolerance || y < bounds[1] - tolerance || z < bounds[2] - tolerance || x > bounds[3] + tolerance || y > bounds[4] + tolerance || z > bounds[5] + tolerance) return false;
+    if (solid) return solid(x, y, z);
     for (let k = 0; k < planes.length; k += 4) if (planes[k] * x + planes[k + 1] * y + planes[k + 2] * z - planes[k + 3] > tolerance) return false;
     return true;
   };
