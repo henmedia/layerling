@@ -647,16 +647,23 @@ function decodeDisplayEdges(bytes: Uint8Array): CadDisplayEdge[] {
 }
 
 function decodeDataUrl(dataUrl: string) {
-  const match = dataUrl.match(/^data:([^;,]+)?(;base64)?,([\s\S]*)$/);
+  const match = dataUrl.match(/^data:([^;,]+)?((?:;[^;,]+)*),([\s\S]*)$/);
   if (!match) throw new Error("Embedded image has an invalid data URL");
   const mediaType = match[1] || "application/octet-stream";
-  if (match[2]) {
+  const params = match[2] ?? "";
+  if (/(?:^|;)base64$/i.test(params)) {
     const binary = globalThis.atob(match[3].replace(/\s/g, ""));
     const bytes = new Uint8Array(binary.length);
     for (let index = 0; index < binary.length; index += 1) bytes[index] = binary.charCodeAt(index);
     return { mediaType, bytes };
   }
-  return { mediaType, bytes: strToU8(decodeURIComponent(match[3])) };
+  let text = match[3];
+  try {
+    text = decodeURIComponent(text);
+  } catch {
+    // Keep raw text when an inline non-base64 data URL (such as an SVG with width="100%") contains an unescaped '%'.
+  }
+  return { mediaType, bytes: strToU8(text) };
 }
 
 function bytesToDataUrl(bytes: Uint8Array, mediaType: string) {
