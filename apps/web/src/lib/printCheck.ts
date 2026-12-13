@@ -80,7 +80,7 @@ export function printCheckMinimumWall(nozzle: number) {
 
 export function normalizePrintCheckOptions(given: Partial<PrintCheckOptions> = {}): PrintCheckOptions {
   const [min, max] = PRINT_CHECK_NOZZLE_LIMITS;
-  const nozzle = typeof given.nozzle === "number" ? given.nozzle : Number(given.nozzle);
+  const nozzle = typeof given.nozzle === "number" ? given.nozzle : given.nozzle === null || (given.nozzle as unknown) === "" ? Number.NaN : Number(given.nozzle);
   return {
     nozzle: Number.isFinite(nozzle) ? Math.min(max, Math.max(min, nozzle)) : PRINT_CHECK_DEFAULT_NOZZLE_MM,
     overhangAngle: normalizeOverhangAngle(given.overhangAngle, DEFAULT_OVERHANG_ANGLE),
@@ -623,7 +623,8 @@ export async function checkPrint(source: readonly WorkplaneShape[], given: Parti
         const hitA = { point: new THREE.Vector3(), distance: 0, faceIndex: 0 };
         const hitB = { point: new THREE.Vector3(), distance: 0, faceIndex: 0 };
         const bvh = geometryOfPiece(i).boundsTree as MeshBVH;
-        if (bvh.closestPointToGeometry(geometryOfPiece(j), identity, hitA, hitB, 0, PRINT_CHECK_TOUCH_MM)) root[find(i)] = find(j);
+        const hit = bvh.closestPointToGeometry(geometryOfPiece(j), identity, hitA, hitB, PRINT_CHECK_TOUCH_MM, PRINT_CHECK_TOUCH_MM);
+        if (hit && hitA.distance <= PRINT_CHECK_TOUCH_MM) root[find(i)] = find(j);
       }
     }
     const standing = new Set(pieces.flatMap((piece, index) => (piece.onPlate ? [find(index)] : [])));

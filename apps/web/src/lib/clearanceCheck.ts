@@ -90,7 +90,7 @@ export type ClearanceResult = {
 
 export function normalizeClearanceOptions(given: Partial<ClearanceOptions> = {}): ClearanceOptions {
   const number = (value: unknown, fallback: number, [min, max]: [number, number]) => {
-    const parsed = typeof value === "number" ? value : Number(value);
+    const parsed = typeof value === "number" ? value : value === null || value === "" ? Number.NaN : Number(value);
     return Number.isFinite(parsed) ? Math.min(max, Math.max(min, parsed)) : fallback;
   };
   return {
@@ -445,8 +445,8 @@ export async function checkClearance(source: readonly WorkplaneShape[], given: P
           const hitA = { point: new THREE.Vector3(), distance: 0, faceIndex: 0 };
           const hitB = { point: new THREE.Vector3(), distance: 0, faceIndex: 0 };
           const bvh = partGeometry(a).boundsTree as MeshBVH;
-          const found = bvh.closestPointToGeometry(partGeometry(b), identity, hitA, hitB, 0, options.searchLength);
-          if (!found && volume <= 0) {
+          const found = bvh.closestPointToGeometry(partGeometry(b), identity, hitA, hitB, 1e-9, options.searchLength);
+          if ((!found || hitA.distance > options.searchLength) && volume <= 0) {
             result.clearCount += 1;
             continue;
           }
