@@ -222,8 +222,10 @@ export function drawingDimensionPrimitives(projection: Pick<DrawingProjection, "
 
   if (kind === "diameter") {
     const dx = b[0] - a[0], dy = b[1] - a[1];
-    const length = Math.hypot(dx, dy) || 1;
-    const u: DrawingPoint = [dx / length, dy / length];
+    const length = Math.hypot(dx, dy);
+    // The leader goes from the middle towards b; with b on the middle it leans up to the right, so the arrow still
+    // sits on the rim and not on the centre.
+    const u: DrawingPoint = length >= 1e-6 ? [dx / length, dy / length] : [Math.SQRT1_2, Math.SQRT1_2];
     const rim: DrawingPoint = [a[0] + u[0] * value / 2, a[1] + u[1] * value / 2];
     const end: DrawingPoint = length > value / 2 ? b : [a[0] + u[0] * (value / 2 + 6), a[1] + u[1] * (value / 2 + 6)];
     line(rim, end, THIN);

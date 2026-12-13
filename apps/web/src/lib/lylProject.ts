@@ -2816,7 +2816,8 @@ function validateShapeDefinition(definition: Record<string, unknown>, label: str
       if (value < 0 || value > 1e6) throw new Error(`${label}.${key} is outside the supported range`);
     }
     // The board's open edges (Discussion #1427): a comma-separated list of left, right, top and bottom.
-    if (definition.skadisOpenEdges !== undefined && (typeof definition.skadisOpenEdges !== "string" || definition.skadisOpenEdges.split(",").some((edge) => !["left", "right", "top", "bottom"].includes(edge.trim())))) {
+    // Read as normalizeSkadisOpenEdges reads it: words split at commas or spaces, any case; empty is a closed board.
+    if (definition.skadisOpenEdges !== undefined && (typeof definition.skadisOpenEdges !== "string" || definition.skadisOpenEdges.split(/[\s,]+/).filter(Boolean).some((edge) => !["left", "right", "top", "bottom"].includes(edge.toLowerCase())))) {
       throw new Error(`${label}.skadisOpenEdges must list left, right, top or bottom, comma-separated`);
     }
     if (definition.skadisScrewHoles !== undefined && typeof definition.skadisScrewHoles !== "boolean") throw new Error(`${label}.skadisScrewHoles must be true or false`);
@@ -2851,7 +2852,8 @@ function validateShapeDefinition(definition: Record<string, unknown>, label: str
     if (definition.bentTubeProfile !== undefined && !BENT_TUBE_PROFILE_VALUES.has(definition.bentTubeProfile as string)) {
       throw new Error(`${label}.bentTubeProfile is invalid`);
     }
-    if (definition.bentTubeInnerProfile !== undefined && definition.bentTubeInnerProfile !== "none" && !BENT_TUBE_PROFILE_VALUES.has(definition.bentTubeInnerProfile as string)) {
+    // The opening keeps a regular profile, as on the bent tube: the inspector and the AI connection never offer a rectangle.
+    if (definition.bentTubeInnerProfile !== undefined && definition.bentTubeInnerProfile !== "none" && !BENT_TUBE_INNER_PROFILE_VALUES.has(definition.bentTubeInnerProfile as string)) {
       throw new Error(`${label}.bentTubeInnerProfile is invalid`);
     }
     if (definition.washer !== undefined && typeof definition.washer !== "boolean") {
