@@ -405,7 +405,7 @@ summary: ספריית הצורות, מידות במספרים ובידיות, צ
 - {{ui:pipeClamp.diameter}}, {{ui:pipeClamp.play}} ו-{{ui:pipeClamp.wall}} קובעים את הטבעת; {{ui:pipeClamp.widthAlongPipe}} הוא גובה התיבה.
 - {{ui:pipeClamp.gap}} הוא החריץ שהבורג סוגר, ו-{{ui:pipeClamp.screwSize}} בוחר את הקדח, השקע והכיס מ-M3 עד M8.
 - ניתן לכבות את {{ui:pipeClamp.sinkHead}} ו-{{ui:pipeClamp.nutPocket}} בנפרד.
-- {{ui:pipeClamp.parts}} מחליף בין {{ui:pipeClamp.onePiece}} ל-{{ui:pipeClamp.twoHalves}}.
+- {{ui:pipeClamp.parts}} מחליף בין {{ui:pipeClamp.onePiece}} ל-{{ui:pipeClamp.twoHalves}}. {{ui:pipeClamp.strap}} יוצר חצי טבעת עם שתי אוזניים שטוחות לקיר, חורים עוברים ושקע אופציונלי לראש הבורג (ללא כיס אום, לצינור אחד בלבד).
 - {{ui:pipeClamp.diameter2}} מעל 0 מוסיף טבעת שנייה ליד הראשונה, בקוטר משלה, לשני צינורות זה לצד זה: בחתיכה אחת לכל טבעת יש חריץ ובורג משלה בקצה שלה, ובשתי חצאים חריץ אחד עובר דרך שתי הטבעות ובכל קצה יש בורג. {{ui:pipeClamp.screwRows}} מציב כמה ברגים זה לצד זה בדבק רחב; הרוחב גדל בהתאם.
 
 השורה מתחת ל-{{ui:pipeClamp.parts}} מציינת את הבורג (ISO 4762) והאום המתאימים.

@@ -401,7 +401,7 @@ Příklad (měřítko N): 3,6 mm k prahu ve 3 stupních, 6,5 mm světlá šířk
 - {{ui:pipeClamp.diameter}}, {{ui:pipeClamp.play}} a {{ui:pipeClamp.wall}} určují prstenec; {{ui:pipeClamp.widthAlongPipe}} je výška rámečku.
 - {{ui:pipeClamp.gap}} je mezera, kterou šroub stahuje, a {{ui:pipeClamp.screwSize}} volí rozměry otvoru, zapuštění hlavy a kapsy na matici od M3 do M8.
 - {{ui:pipeClamp.sinkHead}} a {{ui:pipeClamp.nutPocket}} lze vypnout a nechat na dané straně hladký průchozí otvor.
-- {{ui:pipeClamp.parts}} přepíná mezi {{ui:pipeClamp.onePiece}} a {{ui:pipeClamp.twoHalves}}.
+- {{ui:pipeClamp.parts}} přepíná mezi {{ui:pipeClamp.onePiece}} a {{ui:pipeClamp.twoHalves}}. {{ui:pipeClamp.strap}} vytvoří půlkruh se dvěma plochými úchyty na zeď, průchozími otvory a volitelným zahloubením hlavy (bez kapsy na matici, jen pro jednu trubku).
 - {{ui:pipeClamp.diameter2}} nad 0 přidá vedle první druhý kruh s vlastním průměrem pro dvě trubky vedle sebe: v jednom kuse má každý kruh na svém konci vlastní štěrbinu a šroub, ve dvou polovinách vede jedna štěrbina oběma kruhy a šroub je na každém konci. {{ui:pipeClamp.screwRows}} dá u široké objímky vedle sebe několik šroubů; šířka se tomu přizpůsobí.
 
 Řádek pod {{ui:pipeClamp.parts}} uvádí vhodný šroub (ISO 4762) a matici.

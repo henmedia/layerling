@@ -350,7 +350,7 @@ export type ShapeCustomization = {
   vesaSpacing?: number;
   vesaHole?: number;
   vesaCorner?: number;
-  /** Pipe clamp (lib/pipeClamp.ts, Discussion #2523): pipe outer diameter (4 to 200 mm), radial play (0 to 3 mm), wall (1.2 to 20 mm), clamping gap (0.5 to 20 mm), screw size (M3–M8), counterbore / hex nut pocket toggles, and one piece or two halves. */
+  /** Pipe clamp (lib/pipeClamp.ts, Discussion #2523): pipe outer diameter (4 to 200 mm), radial play (0 to 3 mm), wall (1.2 to 20 mm), clamping gap (0.5 to 20 mm), screw size (M3–M8), counterbore / hex nut pocket toggles, and one piece, two halves or wall strap. */
   pipeClampDiameter?: number;
   pipeClampPlay?: number;
   pipeClampWall?: number;
@@ -358,7 +358,7 @@ export type ShapeCustomization = {
   pipeClampScrewSize?: "M3" | "M4" | "M5" | "M6" | "M8";
   pipeClampSinkHead?: boolean;
   pipeClampNutPocket?: boolean;
-  pipeClampParts?: "onePiece" | "twoHalves";
+  pipeClampParts?: "onePiece" | "twoHalves" | "strap";
   /** A second pipe for a double clamp (Discussion #2613): its diameter in mm, 0 or unset for one pipe. */
   pipeClampDiameter2?: number;
   /** Screws side by side along the pipe at each ear (1 to 8, Discussion #2613). */
@@ -1676,7 +1676,7 @@ export type WorkplaneShape = {
   vesaSpacing?: number;
   vesaHole?: number;
   vesaCorner?: number;
-  /** Pipe clamp (lib/pipeClamp.ts, Discussion #2523): pipe outer diameter (4 to 200 mm), radial play (0 to 3 mm), wall (1.2 to 20 mm), clamping gap (0.5 to 20 mm), screw size (M3–M8), counterbore / hex nut pocket toggles, and one piece or two halves. */
+  /** Pipe clamp (lib/pipeClamp.ts, Discussion #2523): pipe outer diameter (4 to 200 mm), radial play (0 to 3 mm), wall (1.2 to 20 mm), clamping gap (0.5 to 20 mm), screw size (M3–M8), counterbore / hex nut pocket toggles, and one piece, two halves or wall strap. */
   pipeClampDiameter?: number;
   pipeClampPlay?: number;
   pipeClampWall?: number;
@@ -1684,7 +1684,7 @@ export type WorkplaneShape = {
   pipeClampScrewSize?: "M3" | "M4" | "M5" | "M6" | "M8";
   pipeClampSinkHead?: boolean;
   pipeClampNutPocket?: boolean;
-  pipeClampParts?: "onePiece" | "twoHalves";
+  pipeClampParts?: "onePiece" | "twoHalves" | "strap";
   /** A second pipe for a double clamp (Discussion #2613): its diameter in mm, 0 or unset for one pipe. */
   pipeClampDiameter2?: number;
   /** Screws side by side along the pipe at each ear (1 to 8, Discussion #2613). */

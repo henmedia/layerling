@@ -13,12 +13,19 @@ import { screwHoleFields } from "@/lib/screwHoleSizes";
  * - Screw axis is horizontal (X), across the gap at -Z (and also +Z for two halves).
  * - Left ear (-X) holds the optional round counterbore for the socket head; right ear (+X) holds the optional hex nut
  *   pocket with horizontal top and bottom flats so the nut cannot turn and the roof bridges cleanly.
+ * - Wall strap (parts = "strap", Discussion #2648): a U-shaped arch with outward wall-mounting ears. The wall plane
+ *   sits tangent to the pipe bore at raw x = +rIn (centred on X = 0 via xShift), with the 180° arch (inner radius rIn,
+ *   outer radius rOut) on the -X side away from the wall, straight legs running from x = 0 to the wall plane (outer
+ *   surface tangent-continuous with the outer arch at z = ±rOut), and an ear on each side (-Z and +Z) whose flat face
+ *   lies on the wall plane (x = rIn) and outer face at x = rIn - earThickness. It prints flat on y = 0 with the pipe
+ *   axis vertical (Y); wall-screw holes run along X (perpendicular to the wall plane) with an optional round
+ *   counterbore on the outer ear face and no nut pocket. Single pipe only; clamping gap is ignored.
  */
 
 export type PipeClampScrewSize = "M3" | "M4" | "M5" | "M6" | "M8";
 export const PIPE_CLAMP_SCREW_SIZES: readonly PipeClampScrewSize[] = ["M3", "M4", "M5", "M6", "M8"];
 
-export type PipeClampParts = "onePiece" | "twoHalves";
+export type PipeClampParts = "onePiece" | "twoHalves" | "strap";
 
 export const DEFAULT_PIPE_CLAMP_DIAMETER = 25;
 export const MIN_PIPE_CLAMP_DIAMETER = 4;
@@ -141,7 +148,7 @@ export function normalizePipeClampNutPocket(value: unknown) {
 }
 
 export function normalizePipeClampParts(value: unknown): PipeClampParts {
-  return value === "twoHalves" ? "twoHalves" : "onePiece";
+  return value === "twoHalves" || value === "strap" ? value : "onePiece";
 }
 
 /** Clearance hole, head pocket and nut pocket measures from the project's ISO 273, DIN 974-1 and ISO 4032 tables. */
@@ -213,6 +220,8 @@ export type PipeClampPlan = {
   zScrew: number;
   /** Radial distance from the pipe centre to the outer end of the ears (along Z). */
   earOuterZ: number;
+  /** Shift added to raw X coordinates so the bounding box is centred on X = 0 (non-zero for strap). */
+  xShift: number;
   /** Shift added to raw Z coordinates so the bounding box is centred on Z = 0. */
   zShift: number;
   /** Box width along X (mm). */
@@ -251,15 +260,17 @@ export function pipeClampPlan(fields: PipeClampFields): PipeClampPlan {
   const askedGap = normalizePipeClampGap(fields.pipeClampGap);
   const screwSize = normalizePipeClampScrewSize(fields.pipeClampScrewSize);
   const sinkHead = normalizePipeClampSinkHead(fields.pipeClampSinkHead);
-  const nutPocket = normalizePipeClampNutPocket(fields.pipeClampNutPocket);
   const parts = normalizePipeClampParts(fields.pipeClampParts);
+  const isStrap = parts === "strap";
+  const nutPocket = isStrap ? false : normalizePipeClampNutPocket(fields.pipeClampNutPocket);
   const fastener = pipeClampFastener(screwSize);
 
   const innerDiameter = pipeDiameter + play;
   const rIn = innerDiameter / 2;
   const rOut = rIn + wall;
   // Keep the gap narrower than the inner bore so the ring walls always meet the bore cleanly.
-  const secondDiameter = normalizePipeClampDiameter2(fields.pipeClampDiameter2);
+  // A wall strap holds one pipe only: a second pipe is ignored and normalised to 0.
+  const secondDiameter = isStrap ? NO_PIPE_CLAMP_SECOND_PIPE : normalizePipeClampDiameter2(fields.pipeClampDiameter2);
   const double = secondDiameter > 0;
   const innerDiameter2 = secondDiameter + play;
   // A double clamp's two rings share one gap, kept within the smaller bore.
@@ -273,7 +284,9 @@ export function pipeClampPlan(fields: PipeClampFields): PipeClampPlan {
     const zCross = (between * between + rOutA * rOutA - rOutB * rOutB) / (2 * between);
     waistGap = 2 * (Math.sqrt(Math.max(0, rOutA * rOutA - zCross * zCross)) - Math.min(wall, PIPE_CLAMP_MIN_VERTICAL_WALL));
   }
-  const gap = Math.min(askedGap, Math.max(MIN_PIPE_CLAMP_GAP, Math.min(waistGap, (double ? Math.min(innerDiameter, innerDiameter2) : innerDiameter) - 0.8)));
+  const gap = isStrap
+    ? 0
+    : Math.min(askedGap, Math.max(MIN_PIPE_CLAMP_GAP, Math.min(waistGap, (double ? Math.min(innerDiameter, innerDiameter2) : innerDiameter) - 0.8)));
   const halfGap = gap / 2;
 
   const headDepth = sinkHead ? fastener.headDepth : 0;
@@ -312,9 +325,12 @@ export function pipeClampPlan(fields: PipeClampFields): PipeClampPlan {
   }
 
   const halfWidth = Math.max(...rings.map((ring) => ring.rOut), earOuterX);
-  const width = Math.round(2 * halfWidth * 1000) / 1000;
+  const xMin = isStrap ? Math.min(-rOut, rIn - earThickness) : -halfWidth;
+  const xMax = isStrap ? rIn : halfWidth;
+  const xShift = isStrap ? -(xMin + xMax) / 2 : 0;
+  const width = Math.round((xMax - xMin) * 1000) / 1000;
   const zMin = -earOuterZ;
-  const zMax = double ? rings[1].centerZ + rings[1].earOuterZ : parts === "twoHalves" ? earOuterZ : rOut;
+  const zMax = double ? rings[1].centerZ + rings[1].earOuterZ : parts === "twoHalves" || isStrap ? earOuterZ : rOut;
   const depth = Math.round((zMax - zMin) * 1000) / 1000;
   const zShift = -(zMin + zMax) / 2;
 
@@ -331,7 +347,7 @@ export function pipeClampPlan(fields: PipeClampFields): PipeClampPlan {
   // Required ISO 4762 screw length under the head: head-side material + gap + nut-side material + full nut height.
   const neededScrewLength = (earThickness - headDepth) + gap + (earThickness - nutDepth) + fastener.nutIsoHeight;
   const screwLength = nextIso4762Length(neededScrewLength);
-  const screwCount = (double || parts === "twoHalves" ? 2 : 1) * screwRows;
+  const screwCount = (double || parts === "twoHalves" || isStrap ? 2 : 1) * screwRows;
 
   return {
     pipeDiameter,
@@ -354,6 +370,7 @@ export function pipeClampPlan(fields: PipeClampFields): PipeClampPlan {
     earOuterX,
     zScrew,
     earOuterZ,
+    xShift,
     zShift,
     width,
     depth,

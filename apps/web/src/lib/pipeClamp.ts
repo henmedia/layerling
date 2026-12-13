@@ -2,7 +2,7 @@ import * as THREE from "three";
 import { IndexedMesh } from "@/lib/enclosureMesh";
 import { loadedManifoldRuntime, requestManifoldRuntime } from "@/lib/manifoldHandle";
 import { pipeClampDoubleGeometry } from "@/lib/pipeClampDouble";
-import { normalizePipeClampDiameter2, pipeClampHexPoints, pipeClampPlan, type PipeClampFields, type PipeClampPlan } from "@/lib/pipeClampPlan";
+import { normalizePipeClampDiameter2, normalizePipeClampParts, pipeClampHexPoints, pipeClampPlan, type PipeClampFields, type PipeClampPlan } from "@/lib/pipeClampPlan";
 
 /* The pipe clamp's display mesh; its measures are in pipeClampPlan.ts. */
 
@@ -51,6 +51,7 @@ function pushPlanarCap(
 function addRingExtrusion(
   mesh: IndexedMesh,
   outline: Pt2[],
+  xShift: number,
   zShift: number,
   H: number,
   openSeamKey: (a: Pt2, b: Pt2) => boolean,
@@ -62,11 +63,11 @@ function addRingExtrusion(
   const pts2d: THREE.Vector2[] = [];
 
   for (const pt of outline) {
-    const b = mesh.point(pt.x, 0, pt.z + zShift);
-    const t = mesh.point(pt.x, H, pt.z + zShift);
+    const b = mesh.point(pt.x + xShift, 0, pt.z + zShift);
+    const t = mesh.point(pt.x + xShift, H, pt.z + zShift);
     bottom.push(b);
     top.push(t);
-    pts2d.push(new THREE.Vector2(pt.x, pt.z + zShift));
+    pts2d.push(new THREE.Vector2(pt.x + xShift, pt.z + zShift));
     seamVertices.set(keyOf(pt), [b, t]);
   }
 
@@ -95,18 +96,20 @@ function addEarBlock(
   seamVertices: Map<string, [number, number]>,
   holeSides: number,
 ) {
-  const { halfGap, earOuterX, rOut, earOuterZ, zScrew, zShift, height: H, screwYs, fastener, sinkHead, nutPocket, headDepth, nutDepth } = plan;
+  const { halfGap, earOuterX, rOut, earOuterZ, zScrew, xShift, zShift, height: H, screwYs, fastener, sinkHead, nutPocket, headDepth, nutDepth } = plan;
   const seamRawZ = zSign * rOut;
   const endRawZ = zSign * earOuterZ;
   const seamZ = seamRawZ + zShift;
   const endZ = endRawZ + zShift;
   const screwZ = zSign * zScrew + zShift;
 
-  const xInner = side * halfGap;
-  const xOuter = side * earOuterX;
+  const xInnerRaw = plan.parts === "strap" ? plan.rIn : side * halfGap;
+  const xOuterRaw = plan.parts === "strap" ? plan.rIn - plan.earThickness : side * earOuterX;
+  const xInner = xInnerRaw + xShift;
+  const xOuter = xOuterRaw + xShift;
   const keyOf = (x: number, z: number) => `${Math.round(x * 1e5)},${Math.round(z * 1e5)}`;
-  const [innerSeamB, innerSeamT] = seamVertices.get(keyOf(xInner, seamRawZ))!;
-  const [outerSeamB, outerSeamT] = seamVertices.get(keyOf(xOuter, seamRawZ))!;
+  const [innerSeamB, innerSeamT] = seamVertices.get(keyOf(xInnerRaw, seamRawZ))!;
+  const [outerSeamB, outerSeamT] = seamVertices.get(keyOf(xOuterRaw, seamRawZ))!;
 
   const innerEndB = mesh.point(xInner, 0, endZ);
   const innerEndT = mesh.point(xInner, H, endZ);
@@ -199,7 +202,7 @@ function addEarBlock(
 /** Build the closed, watertight display mesh for the pipe clamp (standing on y = 0, centred in x and z). */
 export function pipeClampMesh(fields: PipeClampFields, sides = 64) {
   const plan = pipeClampPlan(fields);
-  const { rIn, rOut, halfGap, earOuterX, zShift, height: H, parts } = plan;
+  const { rIn, rOut, halfGap, earOuterX, xShift, zShift, height: H, parts } = plan;
   const mesh = new IndexedMesh();
   const circleSides = Math.max(24, Math.round(sides));
   const holeSides = Math.max(16, Math.round(circleSides / 2));
@@ -246,11 +249,53 @@ export function pipeClampMesh(fields: PipeClampFields, sides = 64) {
     const aInRight = Math.atan2(-zIn, halfGap);
     outline.push(...sampleArc(rIn, aInLeft, aInRight, circleSides));
 
-    addRingExtrusion(mesh, outline, zShift, H, isSeamAt(-rOut), seamVertices);
+    addRingExtrusion(mesh, outline, xShift, zShift, H, isSeamAt(-rOut), seamVertices);
     addEarBlock(mesh, plan, -1, -1, seamVertices, holeSides);
     addEarBlock(mesh, plan, 1, -1, seamVertices, holeSides);
+  } else if (parts === "strap") {
+    // Wall strap (Discussion #2648): wall plane tangent to the pipe bore at x = +rIn, 180° arch on the -X side,
+    // straight legs from x = 0 to the wall plane, and two wall-mounting ears at z = ±rOut..±earOuterZ.
+    const xWall = rIn;
+    const xEarOuter = rIn - plan.earThickness;
+    const isStrapSeamAt = (targetZ: number) => (a: Pt2, b: Pt2) =>
+      Math.abs(a.z - targetZ) < 1e-6 &&
+      Math.abs(b.z - targetZ) < 1e-6 &&
+      ((Math.abs(a.x - xWall) < 1e-6 && Math.abs(b.x - xEarOuter) < 1e-6) ||
+        (Math.abs(b.x - xWall) < 1e-6 && Math.abs(a.x - xEarOuter) < 1e-6));
+    const openSeam = (a: Pt2, b: Pt2) => isStrapSeamAt(-rOut)(a, b) || isStrapSeamAt(rOut)(a, b);
+    const seamVertices = new Map<string, [number, number]>();
+    const outline: Pt2[] = [];
+
+    outline.push({ x: xWall, z: -rOut });
+    outline.push({ x: xEarOuter, z: -rOut });
+    if (xEarOuter > 1e-4) {
+      outline.push({ x: 0, z: -rOut });
+      outline.push(...sampleArc(rOut, 1.5 * Math.PI, 0.5 * Math.PI, circleSides));
+      outline.push({ x: 0, z: rOut });
+    } else if (xEarOuter > -rOut + 1e-3) {
+      if (xEarOuter < -1e-4) {
+        const zJoin = Math.sqrt(rOut * rOut - xEarOuter * xEarOuter);
+        const aOut = Math.atan2(zJoin, -xEarOuter);
+        outline.push({ x: xEarOuter, z: -zJoin });
+        outline.push(...sampleArc(rOut, Math.PI + aOut, Math.PI - aOut, circleSides));
+        outline.push({ x: xEarOuter, z: zJoin });
+      } else {
+        outline.push(...sampleArc(rOut, 1.5 * Math.PI, 0.5 * Math.PI, circleSides));
+      }
+    }
+    outline.push({ x: xEarOuter, z: rOut });
+    outline.push({ x: xWall, z: rOut });
+    outline.push({ x: xWall, z: rIn });
+    outline.push({ x: 0, z: rIn });
+    outline.push(...sampleArc(rIn, 0.5 * Math.PI, 1.5 * Math.PI, circleSides));
+    outline.push({ x: 0, z: -rIn });
+    outline.push({ x: xWall, z: -rIn });
+
+    addRingExtrusion(mesh, outline, xShift, zShift, H, openSeam, seamVertices);
+    addEarBlock(mesh, plan, -1, -1, seamVertices, holeSides);
+    addEarBlock(mesh, plan, -1, 1, seamVertices, holeSides);
   } else {
-    // Two separate halves: right half (side = +1) and left half (side = -1), each with top (-Z) and bottom (+Z) ears.
+    // Two separate halves (side = -1 and +1).
     const aIn = Math.atan2(zIn, halfGap);
     const openSeam = (a: Pt2, b: Pt2) => isSeamAt(-rOut)(a, b) || isSeamAt(rOut)(a, b);
     for (const side of [-1, 1] as const) {
@@ -273,7 +318,7 @@ export function pipeClampMesh(fields: PipeClampFields, sides = 64) {
       else outline.push(...sampleArc(rIn, Math.PI - aIn, Math.PI + aIn, circleSides));
       outline.push({ x: side * halfGap, z: -zIn });
 
-      addRingExtrusion(mesh, outline, zShift, H, openSeam, seamVertices);
+      addRingExtrusion(mesh, outline, xShift, zShift, H, openSeam, seamVertices);
       addEarBlock(mesh, plan, side, -1, seamVertices, holeSides);
       addEarBlock(mesh, plan, side, 1, seamVertices, holeSides);
     }
@@ -287,7 +332,7 @@ export function pipeClampMesh(fields: PipeClampFields, sides = 64) {
  * (Discussion #2613). Until then, and where Manifold cannot build it, the first ring is drawn alone.
  */
 export function pipeClampNeedsKernel(fields: PipeClampFields) {
-  return normalizePipeClampDiameter2(fields.pipeClampDiameter2) > 0;
+  return normalizePipeClampParts(fields.pipeClampParts) !== "strap" && normalizePipeClampDiameter2(fields.pipeClampDiameter2) > 0;
 }
 
 export function createPipeClampGeometry(fields: PipeClampFields, sides = 64): THREE.BufferGeometry {

@@ -813,6 +813,7 @@ export function canonicalizeShape(unrepaired: WorkplaneShape): WorkplaneShape {
     next.depth = clamp.depth;
     next.height = clamp.height;
     next.size = resizedShapeSize(clamp.width, clamp.depth);
+    if (clamp.parts === "strap" && next.pipeClampDiameter2) next.pipeClampDiameter2 = 0;
   }
   // A cylinder's cross-section must always stay circular - width is
   // authoritative, depth follows. This is the single enforcement point: every

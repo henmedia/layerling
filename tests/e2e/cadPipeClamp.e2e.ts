@@ -148,4 +148,45 @@ describe("exact OCCT bodies for pipeClamp", () => {
       }
     }
   });
+
+  it("wall strap (Discussion #2648): single watertight solid, tangent wall plane at rIn, ignores gap/nut pocket, through holes and optional counterbore in both ears", () => {
+    const withNutTrue = buildExact(clampShape({ pipeClampParts: "strap", pipeClampSinkHead: true, pipeClampNutPocket: true, pipeClampGap: 10 }));
+    const withNutFalse = buildExact(clampShape({ pipeClampParts: "strap", pipeClampSinkHead: true, pipeClampNutPocket: false, pipeClampGap: 0.5 }));
+    expect(cad.isSolid(withNutTrue.solid)).toBe(true);
+    expect(cad.getSubShapes(withNutTrue.solid, "solid")).toHaveLength(1);
+    const typesSunk = surfaceTypes(withNutTrue.solid);
+    expect(typesSunk.every((t) => t === "plane" || t === "cylinder")).toBe(true);
+    // Inner bore + outer arch + 2 ear shaft holes + 2 ear head counterbores = 6 cylindrical faces.
+    expect(typesSunk.filter((t) => t === "cylinder").length).toBeGreaterThanOrEqual(6);
+    // Pipe bore is not cut by the wall plane: X span is rOut + rIn = 16.7 + 12.7 = 29.4 mm.
+    const strapBox = cad.getBoundingBox(withNutTrue.solid);
+    expect(strapBox.xmax - strapBox.xmin).toBeCloseTo(29.4, 3);
+    // Nut pocket and gap switches have no effect on the strap geometry.
+    expect(cad.getVolume(withNutTrue.solid)).toBeCloseTo(cad.getVolume(withNutFalse.solid), 6);
+    expect(typesSunk.length).toBe(surfaceTypes(withNutFalse.solid).length);
+    expect(Math.abs(cad.getVolume(withNutTrue.solid) - withNutTrue.expected.volume) / withNutTrue.expected.volume).toBeLessThan(0.015);
+
+    // Without counterbore: thinner ears and only the 2 through holes (no head counterbore cylinders).
+    const plain = buildExact(clampShape({ pipeClampParts: "strap", pipeClampSinkHead: false }));
+    expect(cad.isSolid(plain.solid)).toBe(true);
+    const typesPlain = surfaceTypes(plain.solid);
+    expect(typesPlain.every((t) => t === "plane" || t === "cylinder")).toBe(true);
+    expect(typesPlain.filter((t) => t === "cylinder").length).toBeGreaterThanOrEqual(4);
+    expect(typesPlain.filter((t) => t === "cylinder").length).toBeLessThan(typesSunk.filter((t) => t === "cylinder").length);
+    expect(Math.abs(cad.getVolume(plain.solid) - plain.expected.volume) / plain.expected.volume).toBeLessThan(0.015);
+
+    // Multi-row strap, ear-meets-arch transition, ear-at-x=0 transition, and small pipe + M8 strap all build valid single solids matching display mesh.
+    for (const extra of [
+      { pipeClampParts: "strap" as const, pipeClampScrewRows: 3, height: 60 },
+      { pipeClampParts: "strap" as const, pipeClampDiameter: 12, pipeClampPlay: 0.4, pipeClampWall: 4, pipeClampScrewSize: "M8" as const, height: 20 },
+      { pipeClampParts: "strap" as const, pipeClampDiameter: 12.4, pipeClampPlay: 0.4, pipeClampWall: 4, pipeClampScrewSize: "M4" as const, height: 12 },
+      { pipeClampParts: "strap" as const, pipeClampDiameter: 4, pipeClampPlay: 0, pipeClampWall: 1.2, pipeClampGap: 2, pipeClampScrewSize: "M8" as const, height: 20 },
+    ]) {
+      const { solid, expected } = buildExact(clampShape(extra));
+      expect(cad.isSolid(solid)).toBe(true);
+      const types = surfaceTypes(solid);
+      expect(types.every((t) => t === "plane" || t === "cylinder")).toBe(true);
+      expect(Math.abs(cad.getVolume(solid) - expected.volume) / expected.volume).toBeLessThan(0.015);
+    }
+  });
 });

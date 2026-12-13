@@ -2538,12 +2538,15 @@ function getShapePropertiesWithAppLimits(shape: WorkplaneShape, onUpdate: ShapeI
       const next = pipeClampPlan({ ...shape, ...patch });
       onUpdate({ ...patch, width: next.width, depth: next.depth, height: next.height, size: Math.max(next.width, next.depth) });
     };
-    const hardwareHint = t(plan.screwCount === 1 ? "pipeClamp.hardwareOne" : plan.screwCount === 2 ? "pipeClamp.hardwareTwo" : "pipeClamp.hardwareMany", {
-      size: plan.screwSize,
-      length: plan.screwLength,
-      count: plan.screwCount,
-    });
-    return [
+    const isStrap = plan.parts === "strap";
+    const hardwareHint = isStrap
+      ? t("pipeClamp.hardwareStrap", { size: plan.screwSize, count: plan.screwCount })
+      : t(plan.screwCount === 1 ? "pipeClamp.hardwareOne" : plan.screwCount === 2 ? "pipeClamp.hardwareTwo" : "pipeClamp.hardwareMany", {
+          size: plan.screwSize,
+          length: plan.screwLength,
+          count: plan.screwCount,
+        });
+    const properties: ShapePropertyConfig[] = [
       {
         id: "pipeClampDiameter",
         label: t("pipeClamp.diameter"),
@@ -2553,18 +2556,20 @@ function getShapePropertiesWithAppLimits(shape: WorkplaneShape, onUpdate: ShapeI
         step: 0.5,
         onChange: (value) => updateClamp({ pipeClampDiameter: normalizePipeClampDiameter(value) }),
       },
-      {
-        id: "pipeClampDiameter2",
-        label: t("pipeClamp.diameter2"),
-        value: plan.double ? plan.rings[1].pipeDiameter : 0,
-        min: 0,
-        max: MAX_PIPE_CLAMP_DIAMETER,
-        step: 0.5,
-        // Nothing between none and the smallest pipe: stepping and dragging jump across (Antigravity round 2).
-        gap: { from: 0, to: MIN_PIPE_CLAMP_DIAMETER },
-        hint: plan.double ? undefined : t("pipeClamp.diameter2Hint"),
-        onChange: (value) => updateClamp({ pipeClampDiameter2: normalizePipeClampDiameter2(value) }),
-      },
+      ...(!isStrap
+        ? [{
+            id: "pipeClampDiameter2",
+            label: t("pipeClamp.diameter2"),
+            value: plan.double ? plan.rings[1].pipeDiameter : 0,
+            min: 0,
+            max: MAX_PIPE_CLAMP_DIAMETER,
+            step: 0.5,
+            // Nothing between none and the smallest pipe: stepping and dragging jump across (Antigravity round 2).
+            gap: { from: 0, to: MIN_PIPE_CLAMP_DIAMETER },
+            hint: plan.double ? undefined : t("pipeClamp.diameter2Hint"),
+            onChange: (value: number) => updateClamp({ pipeClampDiameter2: normalizePipeClampDiameter2(value) }),
+          } satisfies ShapePropertyConfig]
+        : []),
       {
         id: "pipeClampPlay",
         label: t("pipeClamp.play"),
@@ -2602,15 +2607,17 @@ function getShapePropertiesWithAppLimits(shape: WorkplaneShape, onUpdate: ShapeI
         step: 1,
         onChange: (value) => updateClamp({ pipeClampScrewRows: normalizePipeClampScrewRows(value) }),
       },
-      {
-        id: "pipeClampGap",
-        label: t("pipeClamp.gap"),
-        value: plan.askedGap,
-        min: MIN_PIPE_CLAMP_GAP,
-        max: MAX_PIPE_CLAMP_GAP,
-        step: 0.5,
-        onChange: (value) => updateClamp({ pipeClampGap: normalizePipeClampGap(value) }),
-      },
+      ...(!isStrap
+        ? [{
+            id: "pipeClampGap",
+            label: t("pipeClamp.gap"),
+            value: plan.askedGap,
+            min: MIN_PIPE_CLAMP_GAP,
+            max: MAX_PIPE_CLAMP_GAP,
+            step: 0.5,
+            onChange: (value: number) => updateClamp({ pipeClampGap: normalizePipeClampGap(value) }),
+          } satisfies ShapePropertyConfig]
+        : []),
       {
         type: "select",
         id: "pipeClampScrewSize",
@@ -2626,13 +2633,15 @@ function getShapePropertiesWithAppLimits(shape: WorkplaneShape, onUpdate: ShapeI
         value: plan.sinkHead,
         onChange: (value) => updateClamp({ pipeClampSinkHead: normalizePipeClampSinkHead(value) }),
       },
-      {
-        type: "toggle",
-        id: "pipeClampNutPocket",
-        label: t("pipeClamp.nutPocket"),
-        value: plan.nutPocket,
-        onChange: (value) => updateClamp({ pipeClampNutPocket: normalizePipeClampNutPocket(value) }),
-      },
+      ...(!isStrap
+        ? [{
+            type: "toggle" as const,
+            id: "pipeClampNutPocket",
+            label: t("pipeClamp.nutPocket"),
+            value: plan.nutPocket,
+            onChange: (value: boolean) => updateClamp({ pipeClampNutPocket: normalizePipeClampNutPocket(value) }),
+          } satisfies ShapePropertyConfig]
+        : []),
       {
         type: "select",
         id: "pipeClampParts",
@@ -2641,11 +2650,16 @@ function getShapePropertiesWithAppLimits(shape: WorkplaneShape, onUpdate: ShapeI
         options: [
           { value: "onePiece", label: t("pipeClamp.onePiece") },
           { value: "twoHalves", label: t("pipeClamp.twoHalves") },
+          { value: "strap", label: t("pipeClamp.strap") },
         ],
         hint: hardwareHint,
-        onChange: (value) => updateClamp({ pipeClampParts: normalizePipeClampParts(value) }),
+        onChange: (value) => {
+          const nextParts = normalizePipeClampParts(value);
+          updateClamp(nextParts === "strap" ? { pipeClampParts: nextParts, pipeClampDiameter2: 0 } : { pipeClampParts: nextParts });
+        },
       },
     ];
+    return properties;
   }
 
   if (shape.kind === "cagedLadder") {

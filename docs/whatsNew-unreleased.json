@@ -1,6 +1,20 @@
 [
   {
     "topic": {
+      "en": "Pipe clamp",
+      "de": "Rohrschelle"
+    },
+    "title": {
+      "en": "Pipe clamp as a wall strap",
+      "de": "Rohrschelle als Wandschelle"
+    },
+    "body": {
+      "en": "Under Parts, the Pipe clamp now has a third option: Wall strap. It builds a U-shaped arch around the pipe with straight legs down to the wall plane and a flat ear on each side for mounting to a wall, through holes for wall screws, and an optional head counterbore via Sink the screw head.\n\nScrews along the width adds more holes per ear on wide straps; the nut pocket and second pipe diameter are hidden, and the buy line recommends matching wall screws.",
+      "de": "Unter Teile hat die Rohrschelle jetzt eine dritte Auswahl: Wandschelle. Sie baut einen Bügel um das Rohr mit geraden Schenkeln bis zur Wandebene und je einer flachen Lasche links und rechts zur Wandmontage, Durchgangslöchern für Wandschrauben und optionaler Kopfsenkung über Schraubenkopf versenken.\n\nSchrauben entlang der Breite setzt auf breiten Schellen mehrere Löcher je Lasche; Mutterntasche und zweiter Rohrdurchmesser werden ausgeblendet, und die Kaufzeile nennt passende Wandschrauben."
+    }
+  },
+  {
+    "topic": {
       "en": "Schools",
       "de": "Schulen"
     },

@@ -8,10 +8,13 @@ import {
   DEFAULT_PIPE_CLAMP_SCREW_SIZE,
   DEFAULT_PIPE_CLAMP_WALL,
   DEFAULT_PIPE_CLAMP_WIDTH,
+  PIPE_CLAMP_MIN_EAR_MATERIAL,
   PIPE_CLAMP_SCREW_SIZES,
   createPipeClampGeometry,
+  normalizePipeClampParts,
   pipeClampFastener,
   pipeClampMesh,
+  pipeClampNeedsKernel,
   pipeClampPlan,
   type PipeClampFields,
 } from "@/lib/pipeClamp";
@@ -405,5 +408,143 @@ describe("pipe clamp for two pipes (Discussion #2613)", () => {
     expect(shape.width).toBeCloseTo(pipeClampPlan(shape).width, 2);
     expect(shape.depth).toBeCloseTo(pipeClampPlan(shape).depth, 2);
     expect(shape.height).toBeCloseTo(pipeClampPlan(shape).height, 2);
+  });
+});
+
+describe("pipe clamp as a wall strap (Discussion #2648)", () => {
+  it("normalises pipeClampParts with strap, keeping unknown values as onePiece", () => {
+    expect(normalizePipeClampParts("strap")).toBe("strap");
+    expect(normalizePipeClampParts("twoHalves")).toBe("twoHalves");
+    expect(normalizePipeClampParts("onePiece")).toBe("onePiece");
+    expect(normalizePipeClampParts("unknown")).toBe("onePiece");
+    expect(normalizePipeClampParts(undefined)).toBe("onePiece");
+  });
+
+  it("ignores nut pocket, gap and second pipe, places wall plane tangent at rIn, and computes width/depth and min width", () => {
+    const strap = pipeClampPlan({ pipeClampParts: "strap", pipeClampNutPocket: true, pipeClampDiameter2: 32, pipeClampGap: 12 });
+    const strapSmallGap = pipeClampPlan({ pipeClampParts: "strap", pipeClampNutPocket: false, pipeClampGap: 0.5 });
+    expect(strap.parts).toBe("strap");
+    expect(strap.nutPocket).toBe(false);
+    expect(strap.nutDepth).toBe(0);
+    expect(strap.gap).toBe(0);
+    expect(strap.halfGap).toBe(0);
+    expect(strap.double).toBe(false);
+    expect(strap.rings).toHaveLength(1);
+    expect(strap.screwCount).toBe(2);
+    expect(strap.earThickness - strap.headDepth).toBeGreaterThanOrEqual(PIPE_CLAMP_MIN_EAR_MATERIAL - 1e-9);
+    // Wall plane is tangent to the pipe bore at raw x = +rIn; arch apex is at raw x = -rOut -> width = rOut + rIn.
+    expect(strap.width).toBeCloseTo(strap.rOut + strap.rIn, 3);
+    expect(strap.depth).toBeCloseTo(2 * strap.earOuterZ, 3);
+    expect(strap.xShift).toBeCloseTo((strap.rOut - strap.rIn) / 2, 6);
+    expect(strap.zShift).toBeCloseTo(0, 6);
+    expect(strap.zScrew - strap.fastener.headDiameter / 2).toBeGreaterThan(strap.rOut);
+    expect(pipeClampNeedsKernel({ pipeClampParts: "strap", pipeClampDiameter2: 32 })).toBe(false);
+
+    // Changing pipeClampGap has zero effect on the strap plan or display mesh.
+    expect(strap.width).toBeCloseTo(strapSmallGap.width, 6);
+    expect(strap.depth).toBeCloseTo(strapSmallGap.depth, 6);
+    expect(strap.xShift).toBeCloseTo(strapSmallGap.xShift, 6);
+    expect(strap.earThickness).toBeCloseTo(strapSmallGap.earThickness, 6);
+    const { mesh: meshA } = pipeClampMesh({ pipeClampParts: "strap", pipeClampGap: 0.5 }, 48);
+    const { mesh: meshB } = pipeClampMesh({ pipeClampParts: "strap", pipeClampGap: 18 }, 48);
+    expect(meshA.positions).toEqual(meshB.positions);
+
+    // Wall plane sits at x = +rIn + xShift, ear outer face at x = rIn - earThickness + xShift,
+    // and counterbore seat sits headDepth inward from the ear outer face (still >= 2 mm before wall plane).
+    const xWall = strap.rIn + strap.xShift;
+    const xEarOuter = strap.rIn - strap.earThickness + strap.xShift;
+    const geomDefault = createPipeClampGeometry({ pipeClampParts: "strap" }, 64);
+    geomDefault.computeBoundingBox();
+    expect(geomDefault.boundingBox!.max.x).toBeCloseTo(xWall, 4);
+    expect(geomDefault.boundingBox!.min.x).toBeCloseTo(-strap.rOut + strap.xShift, 4);
+    // Ear hole vertices exist on both the wall plane and the ear outer face.
+    const pos = geomDefault.getAttribute("position").array as Float32Array;
+    let wallHoleVerts = 0;
+    let outerHeadVerts = 0;
+    let seatVerts = 0;
+    const xSeat = xEarOuter + strap.headDepth;
+    for (let i = 0; i < pos.length; i += 3) {
+      const vx = pos[i], vy = pos[i + 1], vz = pos[i + 2];
+      const dz = Math.abs(vz) - strap.zScrew;
+      const dy = vy - strap.yScrew;
+      const radial = Math.hypot(dy, dz);
+      if (Math.abs(vx - xWall) < 1e-3 && Math.abs(radial - strap.fastener.shaft / 2) < 1e-2) wallHoleVerts += 1;
+      if (Math.abs(vx - xEarOuter) < 1e-3 && Math.abs(radial - strap.fastener.headDiameter / 2) < 1e-2) outerHeadVerts += 1;
+      if (Math.abs(vx - xSeat) < 1e-3 && Math.abs(radial - strap.fastener.shaft / 2) < 1e-2) seatVerts += 1;
+    }
+    expect(wallHoleVerts).toBeGreaterThan(0);
+    expect(outerHeadVerts).toBeGreaterThan(0);
+    expect(seatVerts).toBeGreaterThan(0);
+    geomDefault.dispose();
+
+    // Multi-row strap: 2 * screwRows wall screws.
+    const multi = pipeClampPlan({ pipeClampParts: "strap", pipeClampScrewRows: 3, height: 60 });
+    expect(multi.screwCount).toBe(6);
+    expect(multi.screwYs).toHaveLength(3);
+
+    // Minimum width uses counterbore when sinkHead is on, and shaft only when sinkHead is off (never nut pocket).
+    const m8PlainStrap = pipeClampPlan({ pipeClampParts: "strap", pipeClampScrewSize: "M8", pipeClampSinkHead: false, pipeClampNutPocket: true, height: 8 });
+    const m8PlainClamp = pipeClampPlan({ pipeClampParts: "onePiece", pipeClampScrewSize: "M8", pipeClampSinkHead: false, pipeClampNutPocket: true, height: 8 });
+    expect(m8PlainStrap.tooNarrow).toBe(true);
+    expect(m8PlainStrap.minHeight).toBeCloseTo(11.4, 4); // M8 shaft 9 + 2 * 1.2
+    expect(m8PlainClamp.minHeight).toBeCloseTo(15.8, 4); // M8 nutAcrossFlats 13.4 + 2 * 1.2
+    expect(m8PlainStrap.minHeight).toBeLessThan(m8PlainClamp.minHeight);
+
+    const m8SunkStrap = pipeClampPlan({ pipeClampParts: "strap", pipeClampScrewSize: "M8", pipeClampSinkHead: true, height: 8 });
+    expect(m8SunkStrap.tooNarrow).toBe(true);
+    expect(m8SunkStrap.minHeight).toBeCloseTo(17.4, 4); // M8 headDiameter 15 + 2 * 1.2
+  });
+
+  it("builds a single watertight display mesh centred on X and Z across strap variants", () => {
+    const cases: Array<[string, PipeClampFields]> = [
+      ["default strap", { pipeClampParts: "strap" }],
+      ["strap plain holes", { pipeClampParts: "strap", pipeClampSinkHead: false }],
+      ["strap ear outer meets arch (-rOut < xEarOuter < 0)", { pipeClampParts: "strap", pipeClampDiameter: 12, pipeClampPlay: 0.4, pipeClampWall: 4, pipeClampScrewSize: "M8", height: 20 }],
+      ["strap ear outer at x = 0", { pipeClampParts: "strap", pipeClampDiameter: 12.4, pipeClampPlay: 0.4, pipeClampWall: 4, pipeClampScrewSize: "M4", height: 12 }],
+      ["strap small pipe + M8 (xEarOuter <= -rOut)", { pipeClampParts: "strap", pipeClampDiameter: 4, pipeClampPlay: 0, pipeClampWall: 1.2, pipeClampGap: 2, pipeClampScrewSize: "M8", height: 20 }],
+      ["strap 3 rows", { pipeClampParts: "strap", pipeClampScrewRows: 3, height: 60 }],
+      ["strap ignores second pipe", { pipeClampParts: "strap", pipeClampDiameter2: 25 }],
+    ];
+    for (const [label, fields] of cases) {
+      expectClosedManifold(fields, label);
+      const geom = createPipeClampGeometry(fields, 48);
+      expect(openEdges(geom), `${label} open edges`).toBe(0);
+      geom.computeBoundingBox();
+      const box = geom.boundingBox!;
+      expect(Math.abs((box.min.x + box.max.x) / 2), `${label} centred on X`).toBeLessThan(0.05);
+      expect(Math.abs((box.min.z + box.max.z) / 2), `${label} centred on Z`).toBeLessThan(0.05);
+      geom.dispose();
+    }
+  });
+
+  it("round-trips strap through .lyl and normalises second pipe to 0 in canonicalizeShape", async () => {
+    const asset = toolbarShapeAssets.find((item) => item.id === "pipeClamp")!;
+    const shape = canonicalizeShape({
+      ...makeShapeFromAsset(asset, 0, 0, 1),
+      pipeClampParts: "strap" as const,
+      pipeClampDiameter2: 25,
+      pipeClampScrewRows: 2,
+      height: 30,
+    });
+    expect(shape.pipeClampParts).toBe("strap");
+    expect(shape.pipeClampDiameter2).toBe(0);
+
+    const pack = await exportLylProject({
+      projectId: "p-strap",
+      projectName: "Wall strap test",
+      createdAt: 1,
+      modifiedAt: 2,
+      shapes: [shape],
+      history: [editorHistoryEntry([shape], [])],
+      historyIndex: 0,
+      assets: [],
+      workspace: DEFAULT_WORKPLANE_WORKSPACE,
+      snapGrid: DEFAULT_SNAP_GRID,
+      placementElevation: 0,
+    });
+    const parsed = await importLylProject(pack);
+    expect(parsed.shapes).toHaveLength(1);
+    expect(parsed.shapes[0].pipeClampParts).toBe("strap");
+    expect(workplaneShapesEqual(shape, parsed.shapes[0])).toBe(true);
   });
 });

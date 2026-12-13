@@ -212,9 +212,9 @@ function hexPrismAlongX(cad: OcctKernel, x0: number, x1: number, y: number, z: n
   return cad.extrude(cad.makeFace(cad.makeWire(edges)), x1 - x0, 0, 0);
 }
 
-/** Push circular arc edges around (0, 0, zShift) at y = 0 from angle `from` to `to`, splitting arcs > 180 deg into two halves. */
-function pushCircleArcEdges(cad: OcctKernel, edges: ShapeHandle[], radius: number, zShift: number, from: number, to: number) {
-  const pt = (a: number) => ({ x: radius * Math.cos(a), y: 0, z: radius * Math.sin(a) + zShift });
+/** Push circular arc edges around (xShift, 0, zShift) at y = 0 from angle `from` to `to`, splitting arcs > 180 deg into two halves. */
+function pushCircleArcEdges(cad: OcctKernel, edges: ShapeHandle[], radius: number, xShift: number, zShift: number, from: number, to: number) {
+  const pt = (a: number) => ({ x: radius * Math.cos(a) + xShift, y: 0, z: radius * Math.sin(a) + zShift });
   const span = Math.abs(to - from);
   if (span > Math.PI) {
     const mid = (from + to) / 2;
@@ -229,10 +229,10 @@ function pushCircleArcEdges(cad: OcctKernel, edges: ShapeHandle[], radius: numbe
 function pipeClampSolid(cad: OcctKernel, fields: PipeClampFields) {
   const plan = pipeClampPlan(fields);
   if (plan.double) return doublePipeClampSolid(cad, plan);
-  const { rIn, rOut, halfGap, earOuterX, earOuterZ, zScrew, zShift, height: H, screwYs, fastener, sinkHead, nutPocket, headDepth, nutDepth, parts } = plan;
+  const { rIn, rOut, halfGap, earOuterX, earOuterZ, zScrew, xShift, zShift, height: H, screwYs, fastener, sinkHead, nutPocket, headDepth, nutDepth, parts } = plan;
   const zIn = Math.sqrt(Math.max(0, rIn * rIn - halfGap * halfGap));
   const rShaft = fastener.shaft / 2;
-  const pt = (x: number, z: number) => ({ x, y: 0, z: z + zShift });
+  const pt = (x: number, z: number) => ({ x: x + xShift, y: 0, z: z + zShift });
   const addLine = (edges: ShapeHandle[], a: Vec3, b: Vec3) => {
     if (Math.hypot(b.x - a.x, b.z - a.z) > 1e-9) edges.push(cad.makeLineEdge(a, b));
   };
@@ -253,7 +253,7 @@ function pipeClampSolid(cad: OcctKernel, fields: PipeClampFields) {
       const pJoinR = pt(earOuterX, -zJoin);
       const pJoinL = pt(-earOuterX, -zJoin);
       addLine(edges, pEarOutR, pJoinR);
-      pushCircleArcEdges(cad, edges, rOut, zShift, aRight, aLeft);
+      pushCircleArcEdges(cad, edges, rOut, xShift, zShift, aRight, aLeft);
       addLine(edges, pJoinL, pEarOutL);
     } else if (earOuterX > rOut + 1e-3) {
       const alpha = Math.acos(rOut / earOuterX);
@@ -263,14 +263,14 @@ function pipeClampSolid(cad: OcctKernel, fields: PipeClampFields) {
       const pMidL = pt(-earOuterX, 0);
       addLine(edges, pEarOutR, pMidR);
       addLine(edges, pMidR, pTanR);
-      pushCircleArcEdges(cad, edges, rOut, zShift, alpha, Math.PI - alpha);
+      pushCircleArcEdges(cad, edges, rOut, xShift, zShift, alpha, Math.PI - alpha);
       addLine(edges, pTanL, pMidL);
       addLine(edges, pMidL, pEarOutL);
     } else {
       const pMidR = pt(rOut, 0);
       const pMidL = pt(-rOut, 0);
       addLine(edges, pEarOutR, pMidR);
-      pushCircleArcEdges(cad, edges, rOut, zShift, 0, Math.PI);
+      pushCircleArcEdges(cad, edges, rOut, xShift, zShift, 0, Math.PI);
       addLine(edges, pMidL, pEarOutL);
     }
 
@@ -280,7 +280,7 @@ function pipeClampSolid(cad: OcctKernel, fields: PipeClampFields) {
     addLine(edges, pEarInL, pGapInL);
     const aInLeft = Math.atan2(-zIn, -halfGap) + 2 * Math.PI;
     const aInRight = Math.atan2(-zIn, halfGap);
-    pushCircleArcEdges(cad, edges, rIn, zShift, aInLeft, aInRight);
+    pushCircleArcEdges(cad, edges, rIn, xShift, zShift, aInLeft, aInRight);
 
     let body = cad.extrude(cad.makeFace(cad.makeWire(edges)), 0, H, 0);
     const screwZ = -zScrew + zShift;
@@ -296,7 +296,64 @@ function pipeClampSolid(cad: OcctKernel, fields: PipeClampFields) {
     return oneSolid(cad, cad.unifySameDomain(body), "pipe clamp");
   }
 
-  // Two halves: build left (side = -1) and right (side = +1) solids separately and combine into a compound.
+  if (parts === "strap") {
+    // Wall strap (Discussion #2648): wall plane tangent to pipe bore at raw x = +rIn, 180° arch on -X,
+    // straight legs from x = 0 to x = +rIn, and two flat wall-mounting ears at z = ±rOut..±earOuterZ.
+    const xWall = rIn;
+    const xEarOuter = rIn - plan.earThickness;
+    const edges: ShapeHandle[] = [];
+    const pTopIn = pt(xWall, -earOuterZ);
+    const pTopOut = pt(xEarOuter, -earOuterZ);
+    const pBotOut = pt(xEarOuter, earOuterZ);
+    const pBotIn = pt(xWall, earOuterZ);
+
+    addLine(edges, pTopIn, pTopOut);
+    if (xEarOuter > 1e-4) {
+      const pLegTopOut = pt(xEarOuter, -rOut);
+      const pArchTopOut = pt(0, -rOut);
+      const pArchBotOut = pt(0, rOut);
+      const pLegBotOut = pt(xEarOuter, rOut);
+      addLine(edges, pTopOut, pLegTopOut);
+      addLine(edges, pLegTopOut, pArchTopOut);
+      pushCircleArcEdges(cad, edges, rOut, xShift, zShift, 1.5 * Math.PI, 0.5 * Math.PI);
+      addLine(edges, pArchBotOut, pLegBotOut);
+      addLine(edges, pLegBotOut, pBotOut);
+    } else if (xEarOuter > -rOut + 1e-3) {
+      if (xEarOuter < -1e-4) {
+        const zJoin = Math.sqrt(rOut * rOut - xEarOuter * xEarOuter);
+        const aOut = Math.atan2(zJoin, -xEarOuter);
+        addLine(edges, pTopOut, pt(xEarOuter, -zJoin));
+        pushCircleArcEdges(cad, edges, rOut, xShift, zShift, Math.PI + aOut, Math.PI - aOut);
+        addLine(edges, pt(xEarOuter, zJoin), pBotOut);
+      } else {
+        addLine(edges, pTopOut, pt(0, -rOut));
+        pushCircleArcEdges(cad, edges, rOut, xShift, zShift, 1.5 * Math.PI, 0.5 * Math.PI);
+        addLine(edges, pt(0, rOut), pBotOut);
+      }
+    } else {
+      addLine(edges, pTopOut, pBotOut);
+    }
+    addLine(edges, pBotOut, pBotIn);
+    addLine(edges, pBotIn, pt(xWall, rIn));
+    addLine(edges, pt(xWall, rIn), pt(0, rIn));
+    pushCircleArcEdges(cad, edges, rIn, xShift, zShift, 0.5 * Math.PI, 1.5 * Math.PI);
+    addLine(edges, pt(0, -rIn), pt(xWall, -rIn));
+    addLine(edges, pt(xWall, -rIn), pTopIn);
+
+    let strap = cad.extrude(cad.makeFace(cad.makeWire(edges)), 0, H, 0);
+    for (const zSign of [-1, 1] as const) {
+      const screwZ = zSign * zScrew + zShift;
+      for (const yScrew of screwYs) {
+        strap = cad.cut(strap, cylinderAlongX(cad, xEarOuter + xShift - CUTTER_REACH, xWall + xShift + CUTTER_REACH, yScrew, screwZ, rShaft));
+        if (sinkHead && headDepth > 0) {
+          strap = cad.cut(strap, cylinderAlongX(cad, xEarOuter + xShift - CUTTER_REACH, xEarOuter + xShift + headDepth, yScrew, screwZ, fastener.headDiameter / 2));
+        }
+      }
+    }
+    return oneSolid(cad, cad.unifySameDomain(strap), "pipe clamp strap");
+  }
+
+  // Two halves (side = -1 and +1) as a compound.
   const aIn = Math.atan2(zIn, halfGap);
   const halves: ShapeHandle[] = [];
   for (const side of [-1, 1] as const) {
@@ -315,16 +372,16 @@ function pipeClampSolid(cad: OcctKernel, fields: PipeClampFields) {
       const pJoinTop = pt(side * earOuterX, -zJoin);
       const pJoinBot = pt(side * earOuterX, zJoin);
       addLine(edges, pTopOut, pJoinTop);
-      if (side === 1) pushCircleArcEdges(cad, edges, rOut, zShift, -aOut, aOut);
-      else pushCircleArcEdges(cad, edges, rOut, zShift, Math.PI + aOut, Math.PI - aOut);
+      if (side === 1) pushCircleArcEdges(cad, edges, rOut, xShift, zShift, -aOut, aOut);
+      else pushCircleArcEdges(cad, edges, rOut, xShift, zShift, Math.PI + aOut, Math.PI - aOut);
       addLine(edges, pJoinBot, pBotOut);
     } else {
       addLine(edges, pTopOut, pBotOut);
     }
     addLine(edges, pBotOut, pBotIn);
     addLine(edges, pBotIn, pGapBot);
-    if (side === 1) pushCircleArcEdges(cad, edges, rIn, zShift, aIn, -aIn);
-    else pushCircleArcEdges(cad, edges, rIn, zShift, Math.PI - aIn, Math.PI + aIn);
+    if (side === 1) pushCircleArcEdges(cad, edges, rIn, xShift, zShift, aIn, -aIn);
+    else pushCircleArcEdges(cad, edges, rIn, xShift, zShift, Math.PI - aIn, Math.PI + aIn);
     addLine(edges, pGapTop, pTopIn);
 
     let half = cad.extrude(cad.makeFace(cad.makeWire(edges)), 0, H, 0);
@@ -332,14 +389,14 @@ function pipeClampSolid(cad: OcctKernel, fields: PipeClampFields) {
       const screwZ = zSign * zScrew + zShift;
       for (const yScrew of screwYs) {
         if (side === -1) {
-          half = cad.cut(half, cylinderAlongX(cad, -earOuterX - CUTTER_REACH, -halfGap + CUTTER_REACH, yScrew, screwZ, rShaft));
+          half = cad.cut(half, cylinderAlongX(cad, -earOuterX + xShift - CUTTER_REACH, -halfGap + xShift + CUTTER_REACH, yScrew, screwZ, rShaft));
           if (sinkHead && headDepth > 0) {
-            half = cad.cut(half, cylinderAlongX(cad, -earOuterX - CUTTER_REACH, -earOuterX + headDepth, yScrew, screwZ, fastener.headDiameter / 2));
+            half = cad.cut(half, cylinderAlongX(cad, -earOuterX + xShift - CUTTER_REACH, -earOuterX + xShift + headDepth, yScrew, screwZ, fastener.headDiameter / 2));
           }
         } else {
-          half = cad.cut(half, cylinderAlongX(cad, halfGap - CUTTER_REACH, earOuterX + CUTTER_REACH, yScrew, screwZ, rShaft));
+          half = cad.cut(half, cylinderAlongX(cad, halfGap + xShift - CUTTER_REACH, earOuterX + xShift + CUTTER_REACH, yScrew, screwZ, rShaft));
           if (nutPocket && nutDepth > 0) {
-            half = cad.cut(half, hexPrismAlongX(cad, earOuterX - nutDepth, earOuterX + CUTTER_REACH, yScrew, screwZ, fastener.nutAcrossFlats, fastener.nutAcrossCorners));
+            half = cad.cut(half, hexPrismAlongX(cad, earOuterX + xShift - nutDepth, earOuterX + xShift + CUTTER_REACH, yScrew, screwZ, fastener.nutAcrossFlats, fastener.nutAcrossCorners));
           }
         }
       }

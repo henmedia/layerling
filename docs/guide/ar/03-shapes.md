@@ -405,7 +405,7 @@ summary: مكتبة الأشكال، الأبعاد بالأرقام وبالم�
 - يحدد {{ui:pipeClamp.diameter}} و{{ui:pipeClamp.play}} و{{ui:pipeClamp.wall}} الحلقة، بينما يمثل {{ui:pipeClamp.widthAlongPipe}} ارتفاع الصندوق.
 - {{ui:pipeClamp.gap}} هي الفجوة التي يغلقها البرغي، ويحدد {{ui:pipeClamp.screwSize}} ثقب الخلوص وغمر الرأس وجيب الصامولة من M3 إلى M8.
 - يمكن إيقاف {{ui:pipeClamp.sinkHead}} و{{ui:pipeClamp.nutPocket}} لترك ثقب عادي في ذلك الجانب.
-- يبدّل {{ui:pipeClamp.parts}} بين {{ui:pipeClamp.onePiece}} و{{ui:pipeClamp.twoHalves}}.
+- يبدّل {{ui:pipeClamp.parts}} بين {{ui:pipeClamp.onePiece}} و{{ui:pipeClamp.twoHalves}}. ويبني {{ui:pipeClamp.strap}} نصف حلقة مع أذنين مسطحتين للتثبيت على الجدار وثقوب نافذة وتجويف اختياري لرأس البرغي (دون جيب صمولة ولأنبوب واحد فقط).
 - يضيف {{ui:pipeClamp.diameter2}} فوق 0 حلقة ثانية بجانب الأولى بقطرها الخاص لأنبوبين جنبًا إلى جنب: في القطعة الواحدة تحصل كل حلقة على فجوتها وبرغيها عند طرفها، وفي النصفين تمر فجوة واحدة عبر الحلقتين ويوجد برغي عند كل طرف. يضع {{ui:pipeClamp.screwRows}} عدة براغٍ جنبًا إلى جنب في المشبك العريض، ويزداد العرض ليتسع لها.
 
 يوضح السطر أسفل {{ui:pipeClamp.parts}} البرغي (ISO 4762) والصامولة المناسبين للشراء. وإذا كان {{ui:pipeClamp.widthAlongPipe}} أضيق من رأس البرغي أو جيب الصامولة، تعرض اللوحة أصغر عرض مناسب ويبقى الجسم مغلقًا.

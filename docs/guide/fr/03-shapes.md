@@ -405,7 +405,7 @@ Exemple (échelle N) : 3,6 mm jusqu'au seuil en 3 contremarches, 6,5 mm de large
 - {{ui:pipeClamp.diameter}}, {{ui:pipeClamp.play}} et {{ui:pipeClamp.wall}} définissent l'anneau ; {{ui:pipeClamp.widthAlongPipe}} est la hauteur de la boîte.
 - {{ui:pipeClamp.gap}} est la fente que ferme la vis, et {{ui:pipeClamp.screwSize}} choisit le perçage, le lamage et le logement d'écrou de M3 à M8.
 - {{ui:pipeClamp.sinkHead}} et {{ui:pipeClamp.nutPocket}} peuvent être désactivés séparément pour un trou simple.
-- {{ui:pipeClamp.parts}} bascule entre {{ui:pipeClamp.onePiece}} et {{ui:pipeClamp.twoHalves}}.
+- {{ui:pipeClamp.parts}} bascule entre {{ui:pipeClamp.onePiece}} et {{ui:pipeClamp.twoHalves}}. {{ui:pipeClamp.strap}} crée un demi-anneau avec deux pattes murales plates, des trous traversants et un lamage de tête optionnel (sans logement d'écrou, un seul tuyau).
 - {{ui:pipeClamp.diameter2}} au-dessus de 0 ajoute un second anneau à côté du premier, avec son propre diamètre, pour deux tubes côte à côte : en une pièce chaque anneau a sa propre fente et sa vis à son extrémité, en deux moitiés une fente traverse les deux anneaux et une vis se trouve à chaque extrémité. {{ui:pipeClamp.screwRows}} met plusieurs vis côte à côte sur un collier large ; la largeur augmente pour les loger.
 
 La ligne sous {{ui:pipeClamp.parts}} indique la vis (ISO 4762) et l'écrou à acheter.
