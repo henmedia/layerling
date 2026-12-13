@@ -274,8 +274,8 @@ export function preparePicture(source: RasterPixels): PreparedPicture {
     width: source.width,
     height: source.height,
     pixels,
-    scaleX: source.width / pixels.width,
-    scaleY: source.height / pixels.height,
+    scaleX: pixels.width > 0 ? source.width / pixels.width : 1,
+    scaleY: pixels.height > 0 ? source.height / pixels.height : 1,
     fields: {},
     contours: new Map(),
     areas: new Map(),
@@ -613,7 +613,8 @@ function madeByCut(contour: Contour, cover: Float32Array | null, picture: Prepar
  * of the picture's holes. With the part "lasso", the regions taken in are the shape.
  */
 function contoursFor(picture: PreparedPicture, part: TracePart, threshold: number, regions: readonly TraceRegion[] = []): { outlines: Contour[]; holes: Contour[] } {
-  const level = part === "lasso" ? 0.5 : Math.min(0.98, Math.max(0.02, threshold));
+  const rawThreshold = Number.isFinite(threshold) ? threshold : 0.5;
+  const level = part === "lasso" ? 0.5 : Math.min(0.98, Math.max(0.02, rawThreshold));
   const covers = regionCover(picture, regions);
   const cover = covers.cut;
   const key = `${part}:${level.toFixed(3)}:${covers.key}`;
@@ -758,7 +759,7 @@ function areaContour(picture: PreparedPicture, area: TraceArea, tolerance: numbe
  * lines, and which areas were not taken.
  */
 function keptContours(picture: PreparedPicture, settings: Omit<PictureTraceSettings, "points">) {
-  const speck = settings.speck / (picture.scaleX * picture.scaleY);
+  const speck = (Number.isFinite(settings.speck) ? settings.speck : 0) / (picture.scaleX * picture.scaleY);
   const removed = new Set(settings.removed ?? []);
   const { outlines, holes } = contoursFor(picture, settings.part, settings.threshold, settings.regions ?? []);
   const rejected: string[] = [];
@@ -805,7 +806,7 @@ function keptContours(picture: PreparedPicture, settings: Omit<PictureTraceSetti
  */
 function cornerIndexes(samples: readonly TracePoint[], angle: number): number[] {
   const count = samples.length;
-  if (angle >= MAX_TRACE_CORNER_ANGLE) return [];
+  if (!Number.isFinite(angle) || angle >= MAX_TRACE_CORNER_ANGLE) return [];
   const spacing = perimeter(samples) / count;
   const reach = Math.max(2, Math.round(CORNER_REACH / Math.max(1e-6, spacing)));
   if (reach * 4 >= count) return [];
@@ -1436,6 +1437,7 @@ const svgNumber = (value: number) => String(Math.round(value * 1000) / 1000);
 /** A traced picture as an SVG path's data, in the picture's pixels: M, L and C, each outline closed. */
 export function tracePathData(trace: Pick<PictureTrace, "rings">) {
   return trace.rings.map(({ nodes }) => {
+    if (!nodes.length) return "";
     const parts = [`M${svgNumber(nodes[0].x)} ${svgNumber(nodes[0].y)}`];
     nodes.forEach((node, index) => {
       const next = nodes[(index + 1) % nodes.length];
