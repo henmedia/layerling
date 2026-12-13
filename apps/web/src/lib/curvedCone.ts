@@ -53,11 +53,31 @@ function sectionTangent(section: Section, s: number) {
   };
 }
 
+/** How many height rings the curved side needs: 1 when straight or cylindrical, up to CURVED_CONE_RINGS as the curve bends. */
+export function curvedConeRings(section: Section, stretch = 1): number {
+  const dr = section.top - section.base;
+  const chord = Math.hypot(dr, section.height);
+  if (!(chord > 1e-9)) return 1;
+  const cross = Math.abs((section.control.x - section.base) * section.height - section.control.z * dr);
+  const sagitta = (0.5 * cross * Math.max(1, stretch)) / chord;
+  if (!(sagitta > 1e-6)) return 1;
+  const t0 = sectionTangent(section, 1e-6);
+  const t1 = sectionTangent(section, 1 - 1e-6);
+  const len0 = Math.hypot(t0.r, t0.y);
+  const len1 = Math.hypot(t1.r, t1.y);
+  const dot = len0 > 1e-9 && len1 > 1e-9 ? Math.min(1, Math.max(-1, (t0.r * t1.r + t0.y * t1.y) / (len0 * len1))) : 1;
+  const turn = Math.acos(dot);
+  const byChord = Math.ceil(Math.sqrt(sagitta / 0.002));
+  const byTurn = Math.ceil((turn / (Math.PI / 2)) * CURVED_CONE_RINGS);
+  return Math.min(CURVED_CONE_RINGS, Math.max(2, byChord, byTurn));
+}
+
 /** The curved cone's display mesh, standing from y = 0 to its height, oval when the depth differs from the width. */
 export function createCurvedConeGeometry(width: number, height: number, depth: number, top: number | undefined, bend: number | undefined, sides: number) {
   const section = curvedConeSection(width, Math.max(0.001, height), top, bend);
   const around = Math.max(3, Math.round(sides));
   const stretch = depth / Math.max(0.001, width);
+  const rings = curvedConeRings(section, stretch);
   const positions: number[] = [];
   const normals: number[] = [];
   const at = (r: number, y: number, step: number) => {
@@ -75,9 +95,9 @@ export function createCurvedConeGeometry(width: number, height: number, depth: n
     positions.push(...point);
     normals.push(...normal);
   };
-  for (let ring = 0; ring < CURVED_CONE_RINGS; ring += 1) {
-    const s0 = ring / CURVED_CONE_RINGS;
-    const s1 = (ring + 1) / CURVED_CONE_RINGS;
+  for (let ring = 0; ring < rings; ring += 1) {
+    const s0 = ring / rings;
+    const s1 = (ring + 1) / rings;
     const p0 = sectionPoint(section, s0);
     const p1 = sectionPoint(section, s1);
     for (let step = 0; step < around; step += 1) {
