@@ -240,14 +240,15 @@ async function fromNetworkOrStoredPage(request) {
   const timeout = new Promise((resolve) => {
     timer = setTimeout(() => resolve(null), NAVIGATION_TIMEOUT_MS);
   });
+  let response = null;
   try {
-    const response = await Promise.race([fetch(request).catch(() => null), timeout]);
-    if (response) return response;
+    response = await Promise.race([fetch(request).catch(() => null), timeout]);
+    if (response && response.status < 500) return response;
   } finally {
     clearTimeout(timer);
   }
   const stored = await storedPage(url.pathname);
-  return stored || fetch(request);
+  return stored || response || fetch(request);
 }
 
 // Files whose name changes with their content never go stale.
