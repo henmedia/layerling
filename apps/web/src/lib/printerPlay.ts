@@ -281,19 +281,23 @@ function notify() {
   listeners.forEach((listener) => listener());
 }
 
+function hasOwnPlay(plays: Record<string, number>, printer: string): boolean {
+  return Object.prototype.hasOwnProperty.call(plays, printer);
+}
+
 /**
  * Whose play a printer gets: "printer" when it has one of its own, "general" when it uses the play kept without a
  * printer (it has none of its own, or no printer is chosen), null when neither is measured.
  */
 export function printerPlaySource(printer: string): "printer" | "general" | null {
-  if (printer && printerPlays()[printer] !== undefined) return "printer";
+  if (printer && hasOwnPlay(printerPlays(), printer)) return "printer";
   return generalPlay() === null ? null : "general";
 }
 
 /** The play for this printer ("" for none): its own, else the play kept without a printer, else null. */
 export function getPrinterPlayFor(printer: string): number | null {
-  const own = printer ? printerPlays()[printer] : undefined;
-  return own !== undefined ? own : generalPlay();
+  const plays = printerPlays();
+  return printer && hasOwnPlay(plays, printer) ? plays[printer] : generalPlay();
 }
 
 /**
@@ -304,7 +308,7 @@ export function getPrinterPlayFor(printer: string): number | null {
 export function setPrinterPlayFor(printer: string, value: unknown): number | null {
   const play = normalizePrinterPlay(value);
   const plays = { ...printerPlays() };
-  if (printer && (play !== null || plays[printer] !== undefined)) {
+  if (printer && (play !== null || hasOwnPlay(plays, printer))) {
     if (play === null) delete plays[printer];
     else plays[printer] = play;
     unsavedPlays = savePrinterPlays(plays) ? null : plays;
