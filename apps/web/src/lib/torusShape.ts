@@ -20,10 +20,10 @@ export const TORUS_MIN_TUBE_RATIO = 0.01;
 /** Ohne eigenen Wert war der Wulst so dick wie die Form hoch - so sieht ein alter Entwurf unveraendert aus. */
 export function torusTubeRatio(shape: Pick<WorkplaneShape, "width" | "depth" | "height" | "torusTubeRatio"> & { size?: number }) {
   if (typeof shape.torusTubeRatio === "number" && Number.isFinite(shape.torusTubeRatio) && shape.torusTubeRatio > 0) {
-    return shape.torusTubeRatio;
+    return Math.min(TORUS_MAX_TUBE_RATIO, shape.torusTubeRatio);
   }
   const outer = Math.min(shape.width ?? shape.size ?? 0, shape.depth ?? shape.size ?? 0);
-  return outer > 0 && shape.height > 0 ? shape.height / outer : 0.2;
+  return outer > 0 && shape.height > 0 ? Math.min(TORUS_MAX_TUBE_RATIO, shape.height / outer) : 0.2;
 }
 
 /** Wulstdicke in Millimetern, wie der Inspektor sie zeigt. */
