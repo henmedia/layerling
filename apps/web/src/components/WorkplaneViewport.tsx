@@ -1755,13 +1755,29 @@ function shapeScreenBounds(state: ThreeState, shape: WorkplaneShape) {
   if (!frame) {
     return null;
   }
-  const points = selectionFrameCorners(frame).map((corner) => projectToScreen(corner, state));
-  return {
-    minX: Math.min(...points.map((point) => point.x)),
-    maxX: Math.max(...points.map((point) => point.x)),
-    minY: Math.min(...points.map((point) => point.y)),
-    maxY: Math.max(...points.map((point) => point.y)),
-  };
+  const projected = new THREE.Vector3();
+  const rect = state.renderer.domElement.getBoundingClientRect();
+  let minX = Infinity;
+  let maxX = -Infinity;
+  let minY = Infinity;
+  let maxY = -Infinity;
+  let inFrontCount = 0;
+  const corners = selectionFrameCorners(frame);
+  for (const corner of corners) {
+    projected.copy(corner).project(state.camera);
+    if (!Number.isFinite(projected.x) || !Number.isFinite(projected.y) || projected.z < -1 || projected.z > 1) {
+      continue;
+    }
+    inFrontCount += 1;
+    const x = ((projected.x + 1) / 2) * rect.width;
+    const y = ((1 - projected.y) / 2) * rect.height;
+    if (x < minX) minX = x;
+    if (x > maxX) maxX = x;
+    if (y < minY) minY = y;
+    if (y > maxY) maxY = y;
+  }
+  if (inFrontCount === 0) return null;
+  return { minX, maxX, minY, maxY, allInFront: inFrontCount === corners.length };
 }
 
 function boundsIntersectRect(bounds: NonNullable<ReturnType<typeof shapeScreenBounds>>, rect: { left: number; top: number; right: number; bottom: number }) {
@@ -5635,10 +5651,11 @@ export function WorkplaneViewport({
     return shapesRef.current
       .filter((shape) => !shape.hidden)
       .filter((shape) => !shape.imagePlate)
+      .filter((shape) => !shape.previewOnly)
       .filter((shape) => {
         const bounds = shapeScreenBounds(state, shape);
         if (!bounds || !boundsIntersectRect(bounds, rect)) return false;
-        if (enclose) return boundsInsideRect(bounds, rect);
+        if (enclose) return bounds.allInFront && boundsInsideRect(bounds, rect);
         // The frame only says where the body could be. A spool's bore or the
         // gap between the parts of a group is inside it and still empty.
         return shapeGeometryTouchesScreenRect(state, shape.id, rect) ?? true;

@@ -162,6 +162,8 @@ export function firstShapeHit(state: ThreeState, options: { needsFace?: boolean;
     if (!(entry.object instanceof THREE.Mesh)) return false;
     const shapeId = entry.object.userData.shapeId;
     if (typeof shapeId !== "string" || options.skip?.has(shapeId)) return false;
+    const shape = state.shapeRecords?.get(shapeId)?.shape;
+    if (shape && ((shape.imagePlate && shape.locked) || shape.previewOnly)) return false;
     return !options.needsFace || Boolean(entry.face);
   });
   if (!options.throughSeeThrough) return hits[0];
@@ -199,9 +201,10 @@ export function castWallHits(state: ThreeState, box: SnapBox, height: { min: num
   const meshes: THREE.Mesh[] = [];
   const reach = new THREE.Box3();
   const bounds = new THREE.Box3();
-  state.shapeLayer.traverse((object) => {
+  state.shapeLayer.traverseVisible((object) => {
     if (!(object instanceof THREE.Mesh) || typeof object.userData.shapeId !== "string" || skip.has(object.userData.shapeId)) return;
     if (!object.layers.isEnabled(RENDER_LAYER_SHAPES)) return;
+    object.updateWorldMatrix(true, false);
     if (!object.geometry.boundingBox) object.geometry.computeBoundingBox();
     if (!bounds.copy(object.geometry.boundingBox!).applyMatrix4(object.matrixWorld).intersectsBox(strip)) return;
     if (!object.geometry.boundsTree && object.raycast !== acceleratedRaycast) {
