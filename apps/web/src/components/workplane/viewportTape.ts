@@ -96,7 +96,7 @@ export function chainTapeLineSegments(segments: Array<[THREE.Vector3, THREE.Vect
         const [a, b] = segments[index];
         const endDirection = end.clone().sub(path[path.length - 2]).normalize();
         const endOther = a.distanceTo(end) <= tolerance ? b : b.distanceTo(end) <= tolerance ? a : null;
-        if (endOther && Math.abs(endDirection.dot(endOther.clone().sub(end).normalize())) >= tangentLimit) {
+        if (endOther && endDirection.dot(endOther.clone().sub(end).normalize()) >= tangentLimit) {
           path.push(endOther.clone());
           unused.delete(index);
           extended = true;
@@ -104,7 +104,7 @@ export function chainTapeLineSegments(segments: Array<[THREE.Vector3, THREE.Vect
         }
         const startDirection = start.clone().sub(path[1]).normalize();
         const startOther = a.distanceTo(start) <= tolerance ? b : b.distanceTo(start) <= tolerance ? a : null;
-        if (startOther && Math.abs(startDirection.dot(startOther.clone().sub(start).normalize())) >= tangentLimit) {
+        if (startOther && startDirection.dot(startOther.clone().sub(start).normalize()) >= tangentLimit) {
           path.unshift(startOther.clone());
           unused.delete(index);
           extended = true;
@@ -216,6 +216,7 @@ export function snapSurfacePerpendicularPoint(
   let best: { point: THREE.Vector3; screenDistance: number } | null = null;
   for (const candidate of candidates) {
     projected.copy(candidate).project(state.camera);
+    if (!Number.isFinite(projected.x) || !Number.isFinite(projected.y) || projected.z < -1 || projected.z > 1) continue;
     const sx = ((projected.x + 1) / 2) * rect.width;
     const sy = ((1 - projected.y) / 2) * rect.height;
     const screenDistance = Math.hypot(pointerX - sx, pointerY - sy);
@@ -471,7 +472,7 @@ export function tapeCentresNear(state: ThreeState, shapeIds: string[], clientX: 
   const edgeReach = pointerReach(12);
   const targets = shapeIds.flatMap((id) => {
     const object = findShapeObject(state, id);
-    return object ? [object] : [];
+    return object && object.visible ? [object] : [];
   });
   if (targets.length === 0) return { offers: [], snap: null };
   state.camera.updateMatrixWorld();
@@ -492,7 +493,7 @@ export function tapeCentresNear(state: ThreeState, shapeIds: string[], clientX: 
   const cameraRight = new THREE.Vector3().setFromMatrixColumn(state.camera.matrixWorld, 0).normalize();
   const rims: Array<{ rim: TapeRim; target: THREE.Object3D; distance: number; depth: number; screenRadius: number }> = [];
   targets.forEach((target) => {
-    target.traverse((child) => {
+    target.traverseVisible((child) => {
       if (!(child instanceof THREE.Line) || !child.visible) return;
       const position = child.geometry.getAttribute("position");
       if (!position || position.count < 4) return;
@@ -625,6 +626,7 @@ function straightOnFace(state: ThreeState, targets: THREE.Object3D[], clientX: n
   for (const point of axisPointsOnPlane(startWorld, hit.point, normal)) {
     if (!notClipped(point)) continue;
     const projected = point.clone().project(state.camera);
+    if (!Number.isFinite(projected.x) || !Number.isFinite(projected.y) || projected.z < -1 || projected.z > 1) continue;
     const distance = Math.hypot(clientX - rect.left - ((projected.x + 1) / 2) * rect.width, clientY - rect.top - ((1 - projected.y) / 2) * rect.height);
     if (distance > reach || !tapePointOnSurface(state, hit.object, point, normal)) continue;
     const attachment = tapeAttachmentFromWorld(state, shapeId, point);
@@ -639,7 +641,8 @@ function straightOnFace(state: ThreeState, targets: THREE.Object3D[], clientX: n
     const square = snapSurfacePerpendicularPoint(state, hit, normal, startWorld, startNormal, pointerX, pointerY, rect, false);
     if (square && square.distanceTo(new THREE.Vector3(found[0].candidate.x, found[0].candidate.y, found[0].candidate.z)) > TAPE_AXIS_TOLERANCE) {
       const projected = square.clone().project(state.camera);
-      if (Math.hypot(pointerX - ((projected.x + 1) / 2) * rect.width, pointerY - ((1 - projected.y) / 2) * rect.height) < found[0].distance) return [];
+      if (Number.isFinite(projected.x) && Number.isFinite(projected.y) && projected.z >= -1 && projected.z <= 1
+        && Math.hypot(pointerX - ((projected.x + 1) / 2) * rect.width, pointerY - ((1 - projected.y) / 2) * rect.height) < found[0].distance) return [];
     }
   }
   return found;
@@ -669,7 +672,7 @@ export function pickModelTapeCandidate(
   const perpReach = pointerReach(TAPE_PERPENDICULAR_SNAP_PIXELS);
   const targets = shapeIds.flatMap((id) => {
     const object = findShapeObject(state, id);
-    return object ? [object] : [];
+    return object && object.visible ? [object] : [];
   });
   if (targets.length === 0) return null;
 
@@ -687,7 +690,7 @@ export function pickModelTapeCandidate(
 
   targets.forEach((target) => {
     const shapeId = target.userData.shapeId as string;
-    target.traverse((child) => {
+    target.traverseVisible((child) => {
       if (!(child instanceof THREE.Line) || !child.visible) return;
       const position = child.geometry.getAttribute("position");
       if (!position || position.count < 2) return;
@@ -698,22 +701,20 @@ export function pickModelTapeCandidate(
       paths.forEach((worldPoints, pathIndex) => {
         if (worldPoints.length < 2) return;
         // One rect and one matrix update for the whole pick: projectToScreen reads the layout for every point.
-        const screens = worldPoints.map((point) => {
+        const screenOf = (point: THREE.Vector3) => {
           projected.copy(point).project(state.camera);
+          if (!Number.isFinite(projected.x) || !Number.isFinite(projected.y) || projected.z < -1 || projected.z > 1) return null;
           return { x: ((projected.x + 1) / 2) * rect.width, y: ((1 - projected.y) / 2) * rect.height };
-        });
+        };
+        const screens = worldPoints.map(screenOf);
         // Anything near the pointer? Only then are the attachments of this path worth building.
         // Only the part of the path the section view leaves counts: with Shift, a pointer near a cut-away piece would
         // otherwise snap across to the far side of the body (Antigravity on Discussion #2123).
-        const screenOf = (point: THREE.Vector3) => {
-          projected.copy(point).project(state.camera);
-          return { x: ((projected.x + 1) / 2) * rect.width, y: ((1 - projected.y) / 2) * rect.height };
-        };
         const plane = state.sectionPlane;
         const closeToPointer = screens.some((screen, index) => {
-          if (Math.hypot(pointerX - screen.x, pointerY - screen.y) <= vertexReach && notClipped(worldPoints[index])) return true;
+          if (screen && Math.hypot(pointerX - screen.x, pointerY - screen.y) <= vertexReach && notClipped(worldPoints[index])) return true;
           const next = screens[index + 1];
-          if (!next) return false;
+          if (!screen || !next) return false;
           if (!plane) return distanceToScreenSegment(pointerX, pointerY, screen.x, screen.y, next.x, next.y) <= edgeReach;
           const a = worldPoints[index];
           const b = worldPoints[index + 1];
@@ -726,6 +727,7 @@ export function pickModelTapeCandidate(
             // Cut where the plane's own margin lies, kept on the edge: one that runs almost along the plane would otherwise
             // reach far off the screen (Antigravity, round 3).
             const cut = screenOf(a.clone().lerp(b, clamp((da + 0.001) / (da - db), 0, 1)));
+            if (!cut) return false;
             if (da < -0.001) from = cut;
             else to = cut;
           }
@@ -744,6 +746,7 @@ export function pickModelTapeCandidate(
         const endpointIndexes = worldPoints[0].distanceToSquared(worldPoints[worldPoints.length - 1]) < 1e-10 ? [0] : [0, worldPoints.length - 1];
         endpointIndexes.forEach((index) => {
           const screen = screens[index];
+          if (!screen) return;
           const distance = Math.hypot(pointerX - screen.x, pointerY - screen.y);
           if (distance <= vertexReach && notClipped(worldPoints[index])) {
             vertexCandidates.push({
@@ -775,10 +778,9 @@ export function pickModelTapeCandidate(
               ...(across ? [across] : []),
             ];
             for (const radial of radialPoints) {
-              projected.copy(radial).project(state.camera);
-              const sx = ((projected.x + 1) / 2) * rect.width;
-              const sy = ((1 - projected.y) / 2) * rect.height;
-              const screenDistance = Math.hypot(pointerX - sx, pointerY - sy);
+              const radialScreen = screenOf(radial);
+              if (!radialScreen) continue;
+              const screenDistance = Math.hypot(pointerX - radialScreen.x, pointerY - radialScreen.y);
               if ((screenDistance <= perpReach || shiftKey) && notClipped(radial)) {
                 const attachment = tapeAttachmentFromWorld(state, shapeId, radial, "edge");
                 if (attachment && (!bestPerp || screenDistance < bestPerp.screenDistance)) {
@@ -796,10 +798,9 @@ export function pickModelTapeCandidate(
           for (let index = 0; index + 1 < worldPoints.length; index += 1) {
             const foot = perpendicularFootOnSegment(startWorld, worldPoints[index], worldPoints[index + 1]);
             if (!foot) continue;
-            projected.copy(foot.point).project(state.camera);
-            const sx = ((projected.x + 1) / 2) * rect.width;
-            const sy = ((1 - projected.y) / 2) * rect.height;
-            const screenDistance = Math.hypot(pointerX - sx, pointerY - sy);
+            const footScreen = screenOf(foot.point);
+            if (!footScreen) continue;
+            const screenDistance = Math.hypot(pointerX - footScreen.x, pointerY - footScreen.y);
             if ((screenDistance <= perpReach || shiftKey) && notClipped(foot.point)) {
               const normalizedA = normalizedPoints[index];
               const normalizedB = normalizedPoints[index + 1];
@@ -808,12 +809,16 @@ export function pickModelTapeCandidate(
                 normalizedA[1] + (normalizedB[1] - normalizedA[1]) * foot.amount,
                 normalizedA[2] + (normalizedB[2] - normalizedA[2]) * foot.amount,
               ];
+              const aScreen = screens[index];
+              const bScreen = screens[index + 1];
               if (!bestPerp || screenDistance < bestPerp.screenDistance) {
                 bestPerp = {
                   screenDistance,
                   edgeDistance: screenDistance <= perpReach
                     ? 0
-                    : distanceToScreenSegment(pointerX, pointerY, screens[index].x, screens[index].y, screens[index + 1].x, screens[index + 1].y),
+                    : aScreen && bScreen
+                      ? distanceToScreenSegment(pointerX, pointerY, aScreen.x, aScreen.y, bScreen.x, bScreen.y)
+                      : screenDistance,
                   world: foot.point,
                   normalized,
                 };
@@ -827,8 +832,9 @@ export function pickModelTapeCandidate(
             for (let index = 0; index + 1 < worldPoints.length; index += 1) {
               for (const found of axisPointsOnSegment(startWorld, worldPoints[index], worldPoints[index + 1])) {
                 if (!notClipped(found.point)) continue;
-                projected.copy(found.point).project(state.camera);
-                const screenDistance = Math.hypot(pointerX - ((projected.x + 1) / 2) * rect.width, pointerY - ((1 - projected.y) / 2) * rect.height);
+                const foundScreen = screenOf(found.point);
+                if (!foundScreen) continue;
+                const screenDistance = Math.hypot(pointerX - foundScreen.x, pointerY - foundScreen.y);
                 if (screenDistance > perpReach) continue;
                 const normalizedA = normalizedPoints[index];
                 const normalizedB = normalizedPoints[index + 1];
@@ -883,6 +889,7 @@ export function pickModelTapeCandidate(
         for (let index = 0; index + 1 < worldPoints.length; index += 1) {
           const aScreen = screens[index];
           const bScreen = screens[index + 1];
+          if (!aScreen || !bScreen) continue;
           const dx = bScreen.x - aScreen.x;
           const dy = bScreen.y - aScreen.y;
           const amount = dx * dx + dy * dy > 0.001 ? clamp(((pointerX - aScreen.x) * dx + (pointerY - aScreen.y) * dy) / (dx * dx + dy * dy), 0, 1) : 0;

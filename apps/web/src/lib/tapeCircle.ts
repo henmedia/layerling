@@ -353,18 +353,20 @@ export function regularPolygonLoops(paths: readonly (readonly THREE.Vector3[])[]
   // Cells much wider than the tolerance, keyed by number: a point looks into a neighbouring cell only when it lies
   // within the tolerance of its border, so nearly always into its own alone.
   const cell = tolerance * 20;
+  const origin = bounds.getCenter(new THREE.Vector3());
   const grid = new Map<number, number[]>();
   const vertices: THREE.Vector3[] = [];
   const cellKey = (x: number, y: number, z: number) => ((x + 0x8000) * 0x10000 + (y + 0x8000)) * 0x10000 + (z + 0x8000);
-  const reach = (value: number) => {
-    const at = Math.round(value / cell);
-    const off = value - at * cell;
+  const reach = (value: number, base: number) => {
+    const shifted = value - base;
+    const at = Math.round(shifted / cell);
+    const off = shifted - at * cell;
     return [at, off < tolerance - cell / 2 ? -1 : off > cell / 2 - tolerance ? 1 : 0] as const;
   };
   const weld = (point: THREE.Vector3) => {
-    const [cx, sx] = reach(point.x);
-    const [cy, sy] = reach(point.y);
-    const [cz, sz] = reach(point.z);
+    const [cx, sx] = reach(point.x, origin.x);
+    const [cy, sy] = reach(point.y, origin.y);
+    const [cz, sz] = reach(point.z, origin.z);
     for (const dx of sx ? [0, sx] : [0]) for (const dy of sy ? [0, sy] : [0]) for (const dz of sz ? [0, sz] : [0]) {
       const near = grid.get(cellKey(cx + dx, cy + dy, cz + dz));
       if (!near) continue;
