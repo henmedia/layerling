@@ -4,6 +4,7 @@ import { X } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { GuideHelpLink } from "@/components/GuideHelpLink";
 import { MovableToolPanel } from "@/components/workplane/MovableToolPanel";
+import { markEscapeHandled } from "@/lib/escapeHandled";
 import { numberLocale, t } from "@/lib/i18n";
 import { localizedError } from "@/lib/userErrors";
 import { parseMeasurementInput } from "@/lib/measurementUnits";
@@ -126,9 +127,10 @@ export function QrCodePanel({ onClose, onCreate }: {
     }
   };
   const onKeyDown = (event: React.KeyboardEvent) => {
-    if (event.key === "Escape") {
+    if (event.key === "Escape" && !(event.nativeEvent as KeyboardEvent).isComposing) {
       event.preventDefault();
       event.stopPropagation();
+      markEscapeHandled(event.nativeEvent);
       onClose();
       return;
     }

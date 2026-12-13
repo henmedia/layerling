@@ -1,6 +1,7 @@
 "use client";
 
 import { GuideHelpLink } from "@/components/GuideHelpLink";
+import { markEscapeHandled } from "@/lib/escapeHandled";
 import { capturePointer } from "@/lib/pointerCapture";
 import { SelectionSetsSection } from "@/components/workplane/SelectionSetsSection";
 import type { SelectionSet } from "@/lib/selectionSets";
@@ -434,11 +435,13 @@ export function ObjectListPanel({
   }, [editingFolder]);
 
   const handleEditKeyDown = (e: KeyboardEvent<HTMLInputElement>) => {
+    if (e.nativeEvent.isComposing) return;
     if (e.key === "Enter") {
       e.preventDefault();
       commitRename();
     } else if (e.key === "Escape") {
       e.preventDefault();
+      markEscapeHandled(e.nativeEvent);
       cancelRename();
     }
   };
@@ -934,8 +937,15 @@ export function ObjectListPanel({
                 onBlur={(e) => commitFolderRename(e.currentTarget.value)}
                 onKeyDown={(e) => {
                   e.stopPropagation();
-                  if (e.key === "Enter") commitFolderRename(e.currentTarget.value);
-                  else if (e.key === "Escape") cancelFolderRename();
+                  if (e.nativeEvent.isComposing) return;
+                  if (e.key === "Enter") {
+                    e.preventDefault();
+                    commitFolderRename(e.currentTarget.value);
+                  } else if (e.key === "Escape") {
+                    e.preventDefault();
+                    markEscapeHandled(e.nativeEvent);
+                    cancelFolderRename();
+                  }
                 }}
                 onClick={(e) => e.stopPropagation()}
               />

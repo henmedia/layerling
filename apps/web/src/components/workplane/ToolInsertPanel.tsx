@@ -7,6 +7,8 @@ import { GuideHelpLink } from "@/components/GuideHelpLink";
 import { EdgeModifierSlider } from "@/components/workplane/EdgeModifierPanel";
 import { MovableToolPanel } from "@/components/workplane/MovableToolPanel";
 import { TOOL_PHOTO_SIDE, toolDrawingFromSvg, toolDrawingPicture, toolInsertProblemText, toolPhotoSheet, type ToolDrawing } from "@/lib/editorToolInsert";
+import { modalHoldsKeys } from "@/lib/editorKeyTargets";
+import { escapeWasHandled, markEscapeHandled } from "@/lib/escapeHandled";
 import { t } from "@/lib/i18n";
 import { parseMeasurementInput } from "@/lib/measurementUnits";
 import {
@@ -198,9 +200,10 @@ export function ToolInsertPanel({ workspace, onClose, onCreate }: {
   useEffect(() => {
     if (!enlarged) return;
     const close = (event: KeyboardEvent) => {
-      if (event.key !== "Escape") return;
+      if (event.key !== "Escape" || event.isComposing || event.defaultPrevented || escapeWasHandled(event) || modalHoldsKeys()) return;
       event.preventDefault();
       event.stopPropagation();
+      markEscapeHandled(event);
       setEnlarged(false);
     };
     window.addEventListener("keydown", close, true);

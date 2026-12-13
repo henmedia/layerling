@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { BoxSelect, ChevronLeft, ChevronRight, Download, LayoutGrid, Maximize2, Pencil, Plus, Trash2, X } from "lucide-react";
+import { markEscapeHandled } from "@/lib/escapeHandled";
 import { t } from "@/lib/i18n";
 import { MAX_BUILD_PLATES } from "@/lib/buildPlateNames";
 import { GuideHelpLink } from "@/components/GuideHelpLink";
@@ -98,8 +99,15 @@ export function PlateBar({
               onChange={(event) => setDraft(event.currentTarget.value)}
               onBlur={() => finishRename(true)}
               onKeyDown={(event) => {
-                if (event.key === "Enter") finishRename(true);
-                if (event.key === "Escape") finishRename(false);
+                if (event.nativeEvent.isComposing) return;
+                if (event.key === "Enter") {
+                  event.preventDefault();
+                  finishRename(true);
+                } else if (event.key === "Escape") {
+                  event.preventDefault();
+                  markEscapeHandled(event.nativeEvent);
+                  finishRename(false);
+                }
                 event.stopPropagation();
               }}
             />
