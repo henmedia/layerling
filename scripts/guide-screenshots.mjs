@@ -4,6 +4,7 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { loadMessages } from "./build-guide.mjs";
+import { findChromium } from "./find-chromium.mjs";
 import { scenes } from "./guide-scenes.mjs";
 
 // Takes the guide's pictures from the running program, once per language.
@@ -26,7 +27,11 @@ const only = option("only", "")?.split(",").filter(Boolean);
 const languages = option("lang", "de,en").split(",");
 const WIDTH = Number(option("width", 1280));
 const HEIGHT = Number(option("height", 800));
-const EDGE = process.env.EDGE_PATH ?? "C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe";
+const EDGE = findChromium(["EDGE_PATH", "CHROME_PATH"]);
+if (!EDGE) {
+  console.error("[guide-screenshots] No Chromium/Edge browser found. Set EDGE_PATH or CHROME_PATH.");
+  process.exit(1);
+}
 const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
 async function session(language, port) {

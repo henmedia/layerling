@@ -4,6 +4,7 @@ import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { zipSync } from "fflate";
+import { findChromium } from "./find-chromium.mjs";
 
 /*
  * Erzeugt die herunterladbaren Marken-Dateien (Wortmarken-SVGs, transparente PNGs
@@ -14,18 +15,7 @@ import { zipSync } from "fflate";
 const repositoryRoot = dirname(dirname(fileURLToPath(import.meta.url)));
 const assetsDir = resolve(repositoryRoot, "apps/web/public/assets/layerling");
 
-const candidates = [
-  process.env.CHROME_PATH,
-  "C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe",
-  "C:/Program Files/Microsoft/Edge/Application/msedge.exe",
-  "C:/Program Files/Google/Chrome/Application/chrome.exe",
-  "/Applications/Microsoft Edge.app/Contents/MacOS/Microsoft Edge",
-  "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
-  "/usr/bin/google-chrome",
-  "/usr/bin/chromium",
-].filter(Boolean);
-
-const browser = candidates.find((p) => existsSync(p));
+const browser = findChromium(["CHROME_PATH"]);
 if (!browser) {
   console.error("[brand-kit] Kein Chromium/Edge gefunden. Pfad ueber CHROME_PATH setzen.");
   process.exit(1);

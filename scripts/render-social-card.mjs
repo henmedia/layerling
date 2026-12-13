@@ -1,8 +1,9 @@
 import { spawnSync } from "node:child_process";
-import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
+import { findChromium } from "./find-chromium.mjs";
 
 /*
  * Zeichnet die Karte fuer Linkvorschauen (og:image) aus scripts/social-card.html.
@@ -19,18 +20,7 @@ const OUT = resolve(repositoryRoot, "apps/web/public/assets/layerling/layerling-
 const WIDTH = 1280;
 const HEIGHT = 640;
 
-const candidates = [
-  process.env.CHROME_PATH,
-  "C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe",
-  "C:/Program Files/Microsoft/Edge/Application/msedge.exe",
-  "C:/Program Files/Google/Chrome/Application/chrome.exe",
-  "/Applications/Microsoft Edge.app/Contents/MacOS/Microsoft Edge",
-  "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
-  "/usr/bin/google-chrome",
-  "/usr/bin/chromium",
-].filter(Boolean);
-
-const browser = candidates.find((path) => existsSync(path));
+const browser = findChromium(["CHROME_PATH"]);
 if (!browser) {
   console.error(
     "[social-card] Kein Chromium gefunden. Pfad ueber CHROME_PATH setzen, oder\n" +
