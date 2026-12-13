@@ -6118,14 +6118,18 @@ export function LayerlingEditor({
     setNotice(t("status.dragCancelled"));
   }, [syncProjectShapes]);
 
+  const flushPendingInteractionHistory = useCallback(() => {
+    if (interactionHistoryTimerRef.current !== null) {
+      window.clearTimeout(interactionHistoryTimerRef.current);
+      interactionHistoryTimerRef.current = null;
+      finalizeInteractionHistory();
+    }
+  }, [finalizeInteractionHistory]);
+
   const updateProjectInteractionActive = useCallback(
     (active: boolean) => {
       if (active) {
-        if (interactionHistoryTimerRef.current !== null) {
-          window.clearTimeout(interactionHistoryTimerRef.current);
-          interactionHistoryTimerRef.current = null;
-          finalizeInteractionHistory();
-        }
+        flushPendingInteractionHistory();
         if (!projectInteractionActiveRef.current) {
           interactionHistoryStartRef.current = projectSceneFingerprint(shapesRef.current, notesRef.current, placementWorkplaneRef.current);
           interactionHistoryChangedRef.current = false;
@@ -6146,7 +6150,7 @@ export function LayerlingEditor({
         finalizeInteractionHistory();
       }, 0);
     },
-    [finalizeInteractionHistory],
+    [finalizeInteractionHistory, flushPendingInteractionHistory],
   );
 
   const updateProjectWorkspaceSettings = useCallback(
@@ -6223,6 +6227,7 @@ export function LayerlingEditor({
         setNotice(t("status.historyViewBlocksEdits"));
         return;
       }
+      flushPendingInteractionHistory();
       // A list of its own, as before, so the editor draws again even when the same list is committed twice.
       // A body that takes the place of others stays in their folder of the object list (lib/listFolders).
       // Opening and closing a group move parts that already carry their folder.
@@ -6278,7 +6283,7 @@ export function LayerlingEditor({
         syncProjectShapes(canonicalNext, true);
       }
     },
-    [appendHistoryEntry, setOpenGroupLevels, syncProjectShapes],
+    [appendHistoryEntry, flushPendingInteractionHistory, setOpenGroupLevels, syncProjectShapes],
   );
   // The build plates' steps hand over what they did to the plates with the bodies.
   /**
@@ -9021,10 +9026,15 @@ export function LayerlingEditor({
   }, [restoreHistoryPlates, setOpenGroupLevels, syncProjectShapes]);
 
   const undo = useCallback(() => {
+    if (historyViewStateRef.current) {
+      setNotice(t("status.historyViewBlocksEdits"));
+      return;
+    }
     if (projectInteractionActiveRef.current) {
       setNotice(t("status.finishBeforeUndo"));
       return;
     }
+    flushPendingInteractionHistory();
     const modifierCancelled = invalidateCadModifierSession();
     const currentHistory = historyRef.current;
     const currentIndex = historyIndexRef.current;
@@ -9040,13 +9050,18 @@ export function LayerlingEditor({
       ? t("status.edgeCancelledUndo")
       : applied.workplaneChanged ? t(placementWorkplaneIsBase(applied.resolved.placementWorkplane) ? "status.undoWorkplaneBase" : "status.undoWorkplaneFace")
         : undoneStep ? t("status.undoneStep", { step: historyStepText(undoneStep, workspaceSettingsRef.current.accuracy) }) : t("status.undo"));
-  }, [applyHistoryIndex, invalidateCadModifierSession, openGroupCount]);
+  }, [applyHistoryIndex, flushPendingInteractionHistory, invalidateCadModifierSession, openGroupCount]);
 
   const redo = useCallback(() => {
+    if (historyViewStateRef.current) {
+      setNotice(t("status.historyViewBlocksEdits"));
+      return;
+    }
     if (projectInteractionActiveRef.current) {
       setNotice(t("status.finishBeforeRedo"));
       return;
     }
+    flushPendingInteractionHistory();
     const currentHistory = historyRef.current;
     const currentIndex = historyIndexRef.current;
     if (currentIndex >= currentHistory.length - 1) {
@@ -9062,13 +9077,14 @@ export function LayerlingEditor({
       ? t("status.edgeCancelledRedo")
       : applied.workplaneChanged ? t(placementWorkplaneIsBase(applied.resolved.placementWorkplane) ? "status.redoWorkplaneBase" : "status.redoWorkplaneFace")
         : redoneStep ? t("status.redoneStep", { step: historyStepText(redoneStep, workspaceSettingsRef.current.accuracy) }) : t("status.redo"));
-  }, [applyHistoryIndex, invalidateCadModifierSession, openGroupCount]);
+  }, [applyHistoryIndex, flushPendingInteractionHistory, invalidateCadModifierSession, openGroupCount]);
 
   const goToHistoryState = useCallback((requestedIndex: number) => {
     if (projectInteractionActiveRef.current || sketchActiveRef.current) {
       setNotice(t("status.finishBeforeHistory"));
       return false;
     }
+    flushPendingInteractionHistory();
     const currentHistory = historyRef.current;
     const currentIndex = historyIndexRef.current;
     const jump = jumpEditorHistoryState(currentHistory, currentIndex, requestedIndex);
@@ -9083,7 +9099,7 @@ export function LayerlingEditor({
     const step = historyStepText(targetStep, workspaceSettingsRef.current.accuracy);
     setNotice(t(jump.direction < 0 ? "status.wentBackToStep" : "status.wentForwardToStep", { step }));
     return true;
-  }, [applyHistoryIndex, invalidateCadModifierSession, openGroupCount]);
+  }, [applyHistoryIndex, flushPendingInteractionHistory, invalidateCadModifierSession, openGroupCount]);
 
   /**
    * Der Verlaufsblick oeffnet beim aktuellen Stand; von dort fuehrt der Schieber
@@ -9100,6 +9116,7 @@ export function LayerlingEditor({
       setNotice(t("group.busy"));
       return;
     }
+    flushPendingInteractionHistory();
     if (historyRef.current.length <= 1) {
       setNotice(t("status.historyViewEmpty"));
       return;
@@ -9166,7 +9183,7 @@ export function LayerlingEditor({
     setTopPanel(null);
     setHistoryViewIndex(historyIndexRef.current);
     setNotice(t("status.historyViewOpened"), true);
-  }, [closeSplit, invalidateCadModifierSession]);
+  }, [closeSplit, flushPendingInteractionHistory, invalidateCadModifierSession]);
   openHistoryStepListRef.current = () => {
     requestHistoryStepList();
     openHistoryView();
@@ -12781,9 +12798,14 @@ export function LayerlingEditor({
     const index = historyIndexRef.current;
     shapesRef.current = next;
     setShapes(next);
-    if (historyRef.current[index]?.fingerprint === scene.fingerprint) {
-      openGroupHistoryRef.current.set(entryNow.fingerprint, openGroupsRef.current);
-      const entries = historyRef.current.map((candidate, candidateIndex) => candidateIndex === index ? entryNow : candidate);
+    const existing = historyRef.current[index];
+    if (existing?.fingerprint === scene.fingerprint) {
+      const replaced = withHistoryPlateChange(
+        typeof existing.at === "number" && Number.isFinite(existing.at) ? { ...entryNow, at: existing.at } : entryNow,
+        existing.plateChange,
+      );
+      openGroupHistoryRef.current.set(replaced.fingerprint, openGroupsRef.current);
+      const entries = historyRef.current.map((candidate, candidateIndex) => candidateIndex === index ? replaced : candidate);
       historyRef.current = entries;
       setHistory(entries);
     } else {
@@ -19149,10 +19171,10 @@ export function LayerlingEditor({
       return 0;
     }
     const before = historyRef.current;
-    const freed = historyFreedBytes(before, indices);
     // What a deleted step did to the build plates goes to the next step that stays, so Undo over the gap puts them back.
     const going = deleteHistoryEntries(before, historyIndexRef.current, indices);
     if (!going) return 0;
+    const freed = historyFreedBytes(before, going.removed);
     const result = deleteHistoryEntries(historyWithPlateChangesFolded(before, going.removed), historyIndexRef.current, going.removed);
     if (!result) return 0;
     const kept = new Set(result.entries.map((entry) => entry.fingerprint));
