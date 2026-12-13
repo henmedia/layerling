@@ -50,7 +50,7 @@ Adını görmek için bir düğmenin üzerine gelin. Bir düğmenin ne yaptığ�
 
 ### Tema
 
-En üstteki {{ui:common.theme}}, layerling görünümünü seçer: sisteminizle aynı, açık, koyu veya grafit.
+En üstteki {{ui:common.theme}}, layerling görünümünü seçer: sisteminizle aynı, açık, gümüş, koyu veya grafit.
 
 ### Tasarımı yeniden adlandır
 

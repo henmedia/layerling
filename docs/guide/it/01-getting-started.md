@@ -50,7 +50,7 @@ Passa il puntatore su un pulsante per vederne il nome. Se non sai a cosa serve, 
 
 ### Tema
 
-{{ui:common.theme}}, in cima alla finestra, permette di scegliere l’aspetto di layerling: come il sistema, chiaro, scuro o grafite.
+{{ui:common.theme}}, in cima alla finestra, permette di scegliere l’aspetto di layerling: come il sistema, chiaro, argento, scuro o grafite.
 
 ### Rinominare il progetto
 

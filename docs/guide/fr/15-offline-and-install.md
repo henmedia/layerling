@@ -30,7 +30,7 @@ Lorsque layerling est ouvert dans plusieurs onglets, ils se surveillent : si un 
 
 ## Langue et apparence
 
-Vous choisissez la langue en haut à droite, dans la liste des langues. La palette de couleurs à côté propose {{ui:theme.short.system}} (suit le système d'exploitation), {{ui:theme.short.light}}, {{ui:theme.short.dark}} et {{ui:theme.short.graphite}}, un gris foncé neutre.
+Vous choisissez la langue en haut à droite, dans la liste des langues. La palette de couleurs à côté propose {{ui:theme.short.system}} (suit le système d'exploitation), {{ui:theme.short.light}}, {{ui:theme.short.silver}}, {{ui:theme.short.dark}} et {{ui:theme.short.graphite}}, un gris foncé neutre.
 
 Si vous n'en avez besoin que de quelques-unes, {{ui:common.languageChoose}} en bas de la liste ne garde que celles que vous cochez ; {{ui:common.languageShowAll}} les ramène toutes.
 

@@ -178,7 +178,7 @@ Alanların üstündeki {{ui:workspace.search}}, alanını bilmeden bir ayarı bu
 
 ### Görünüm: tema ve görünüm küpü
 
-{{ui:workspace.theme}} tüm programın renk şemasını belirler: {{ui:workspace.themeSystem}} bilgisayarınızı izler, diğerleri {{ui:workspace.themeLight}}, {{ui:workspace.themeDark}} ve {{ui:workspace.themeGraphite}} seçenekleridir. Bunu düzenleyicinin sağ üstünden de değiştirebilirsiniz.
+{{ui:workspace.theme}} tüm programın renk şemasını belirler: {{ui:workspace.themeSystem}} bilgisayarınızı izler, diğerleri {{ui:workspace.themeLight}}, {{ui:workspace.themeSilver}}, {{ui:workspace.themeDark}} ve {{ui:workspace.themeGraphite}} seçenekleridir. Bunu düzenleyicinin sağ üstünden de değiştirebilirsiniz.
 
 {{ui:workspace.shapeColors}}, yeni bir şeklin başlangıç rengini şekil kitaplığındaki resimlere koyar (türünün rengini veya {{ui:inspector.saveDefaults}} ile kaydettiğiniz rengi). Gri resimleri tercih ediyorsanız kapatın; tarayıcınız bu seçimi hatırlar.
 
@@ -210,7 +210,7 @@ Bir grubun listesinde {{ui:workspace.ribbonGroupShown}} seçeneğinin altında b
 
 ![Görünüm altındaki ayarlar: açık tema için arka plan ve çalışma düzlemi renkleri ile tüm gövdelerde kenar çizgileri anahtarı.](shot:settings-appearance)
 
-![Koyu renk şemasındaki düzenleyici. Renk şemasını sağ üstten seçebilirsiniz: Sistem, Açık, Koyu veya Grafit.](shot:editor-dark)
+![Koyu renk şemasındaki düzenleyici. Renk şemasını sağ üstten seçebilirsiniz: Sistem, Açık, Gümüş, Koyu veya Grafit.](shot:editor-dark)
 
 ### Görünüm: eksen okları ve kenar çizgileri
 

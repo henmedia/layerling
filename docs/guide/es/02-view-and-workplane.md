@@ -178,7 +178,7 @@ La rueda dentada de la fila del título ({{ui:editor.workspaceSettings}}) abre l
 
 ### Aspecto: tema y cubo de vista
 
-{{ui:workspace.theme}} elige la combinación de colores de todo el programa: {{ui:workspace.themeSystem}} sigue la de tu ordenador, y las demás son {{ui:workspace.themeLight}}, {{ui:workspace.themeDark}} y {{ui:workspace.themeGraphite}}. También puedes cambiarla arriba a la derecha del editor.
+{{ui:workspace.theme}} elige la combinación de colores de todo el programa: {{ui:workspace.themeSystem}} sigue la de tu ordenador, y las demás son {{ui:workspace.themeLight}}, {{ui:workspace.themeSilver}}, {{ui:workspace.themeDark}} y {{ui:workspace.themeGraphite}}. También puedes cambiarla arriba a la derecha del editor.
 
 {{ui:workspace.shapeColors}} pone en las imágenes de la biblioteca de formas el color con el que empieza una forma nueva (el de su tipo, o el que guardaste con {{ui:inspector.saveDefaults}}). Desactívalo si prefieres las imágenes en gris; el navegador recuerda lo que elijas.
 
@@ -210,7 +210,7 @@ La vista de boceto tiene sus propios colores: {{ui:workspace.sketchBackground}} 
 
 ![Los ajustes de Aspecto: colores del fondo y del plano de trabajo para el tema claro, y el interruptor de las líneas de arista en todos los cuerpos.](shot:settings-appearance)
 
-![El editor con la combinación de colores oscura. La combinación de colores se elige arriba a la derecha: Sistema, Claro, Oscuro o Grafito.](shot:editor-dark)
+![El editor con la combinación de colores oscura. La combinación de colores se elige arriba a la derecha: Sistema, Claro, Plata, Oscuro o Grafito.](shot:editor-dark)
 
 ### Aspecto: flechas de los ejes y líneas de arista
 

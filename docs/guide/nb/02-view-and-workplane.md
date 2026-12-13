@@ -178,7 +178,7 @@ Tannhjulet i tittellinjen ({{ui:editor.workspaceSettings}}) åpner innstillingen
 
 ### Utseende: tema og visningskube
 
-{{ui:workspace.theme}} setter fargetemaet for hele programmet: {{ui:workspace.themeSystem}} følger datamaskinen din, de andre er {{ui:workspace.themeLight}}, {{ui:workspace.themeDark}} og {{ui:workspace.themeGraphite}}. Du kan også endre det øverst til høyre i redigeringsvisningen.
+{{ui:workspace.theme}} setter fargetemaet for hele programmet: {{ui:workspace.themeSystem}} følger datamaskinen din, de andre er {{ui:workspace.themeLight}}, {{ui:workspace.themeSilver}}, {{ui:workspace.themeDark}} og {{ui:workspace.themeGraphite}}. Du kan også endre det øverst til høyre i redigeringsvisningen.
 
 {{ui:workspace.shapeColors}} legger fargen en ny form starter med på bildene i formbiblioteket (fargen til typen, eller den du lagret med {{ui:inspector.saveDefaults}}). Slå den av hvis du foretrekker grå bilder; nettleseren husker valget.
 
@@ -210,7 +210,7 @@ Skissevisningen har sine egne farger: {{ui:workspace.sketchBackground}} for vind
 
 ![Innstillingene under Utseende: farger på bakgrunn og arbeidsplan for det lyse temaet, og bryteren for kantlinjer på alle legemer.](shot:settings-appearance)
 
-![Redigeringsvisningen i det mørke fargetemaet. Du velger fargetema øverst til høyre: System, Lyst, Mørkt eller Grafitt.](shot:editor-dark)
+![Redigeringsvisningen i det mørke fargetemaet. Du velger fargetema øverst til høyre: System, Lyst, Sølv, Mørkt eller Grafitt.](shot:editor-dark)
 
 ### Utseende: aksepiler og kantlinjer
 

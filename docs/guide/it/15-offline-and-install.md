@@ -30,7 +30,7 @@ Se layerling è aperto in più schede, queste si controllano a vicenda: quando u
 
 ## Lingua e aspetto
 
-Scegli la lingua nell’elenco in alto a destra. Accanto trovi il tema: {{ui:theme.short.system}} segue le impostazioni del sistema operativo, {{ui:theme.short.light}} e {{ui:theme.short.dark}} selezionano il tema chiaro o scuro, mentre {{ui:theme.short.graphite}} applica un grigio scuro neutro.
+Scegli la lingua nell’elenco in alto a destra. Accanto trovi il tema: {{ui:theme.short.system}} segue le impostazioni del sistema operativo, {{ui:theme.short.light}}, {{ui:theme.short.silver}} e {{ui:theme.short.dark}} selezionano il tema chiaro o scuro, mentre {{ui:theme.short.graphite}} applica un grigio scuro neutro.
 
 Se te ne servono solo alcune, {{ui:common.languageChoose}} in fondo all'elenco tiene solo quelle che spunti; {{ui:common.languageShowAll}} le riporta tutte.
 

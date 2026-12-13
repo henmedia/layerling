@@ -178,7 +178,7 @@ Ikon gear dalam baris tajuk ({{ui:editor.workspaceSettings}}) membuka tetapan. D
 
 ### Penampilan: tema dan kiub paparan
 
-{{ui:workspace.theme}} menetapkan skema warna keseluruhan program: {{ui:workspace.themeSystem}} mengikut komputer anda, yang lain ialah {{ui:workspace.themeLight}}, {{ui:workspace.themeDark}} dan {{ui:workspace.themeGraphite}}. Anda juga boleh menukarnya di bahagian atas kanan editor.
+{{ui:workspace.theme}} menetapkan skema warna keseluruhan program: {{ui:workspace.themeSystem}} mengikut komputer anda, yang lain ialah {{ui:workspace.themeLight}}, {{ui:workspace.themeSilver}}, {{ui:workspace.themeDark}} dan {{ui:workspace.themeGraphite}}. Anda juga boleh menukarnya di bahagian atas kanan editor.
 
 {{ui:workspace.shapeColors}} meletakkan warna permulaan sesuatu bentuk pada gambar pustaka bentuk (warna jenisnya, atau warna yang anda simpan dengan {{ui:inspector.saveDefaults}}). Matikannya jika anda lebih suka gambar kelabu; pelayar anda mengingati pilihan ini.
 
@@ -210,7 +210,7 @@ Paparan lakaran mempunyai warnanya sendiri: {{ui:workspace.sketchBackground}} un
 
 ![Tetapan di bawah Penampilan: warna latar belakang dan satah kerja untuk tema cerah, serta suis untuk garisan tepi pada semua jasad.](shot:settings-appearance)
 
-![Editor dalam skema warna gelap. Anda menetapkan skema warna di bahagian kanan atas: Sistem, Cerah, Gelap atau Grafit.](shot:editor-dark)
+![Editor dalam skema warna gelap. Anda menetapkan skema warna di bahagian kanan atas: Sistem, Cerah, Perak, Gelap atau Grafit.](shot:editor-dark)
 
 ### Penampilan: anak panah paksi dan garisan tepi
 

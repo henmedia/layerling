@@ -11,6 +11,7 @@ import { moveMenuFocus } from "@/lib/menuKeys";
 const THEME_LABEL_KEYS: Record<AppThemePreference, MessageKey> = {
   system: "workspace.themeSystem",
   light: "workspace.themeLight",
+  silver: "workspace.themeSilver",
   dark: "workspace.themeDark",
   graphite: "workspace.themeGraphite",
 };
@@ -18,6 +19,7 @@ const THEME_LABEL_KEYS: Record<AppThemePreference, MessageKey> = {
 const THEME_SHORT_KEYS: Record<AppThemePreference, MessageKey> = {
   system: "theme.short.system",
   light: "theme.short.light",
+  silver: "theme.short.silver",
   dark: "theme.short.dark",
   graphite: "theme.short.graphite",
 };

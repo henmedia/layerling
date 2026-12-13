@@ -30,7 +30,7 @@ Când layerling este deschis în mai multe file, acestea au grijă una de alta: 
 
 ## Limba și aspectul
 
-Alegi limba în dreapta sus, din lista de limbi. Schema de culori de alături oferă {{ui:theme.short.system}} (urmează sistemul de operare), {{ui:theme.short.light}}, {{ui:theme.short.dark}} și {{ui:theme.short.graphite}}, un gri închis neutru.
+Alegi limba în dreapta sus, din lista de limbi. Schema de culori de alături oferă {{ui:theme.short.system}} (urmează sistemul de operare), {{ui:theme.short.light}}, {{ui:theme.short.silver}}, {{ui:theme.short.dark}} și {{ui:theme.short.graphite}}, un gri închis neutru.
 
 Dacă ai nevoie doar de câteva, {{ui:common.languageChoose}} de la finalul listei păstrează doar limbile bifate; {{ui:common.languageShowAll}} le readuce pe toate.
 

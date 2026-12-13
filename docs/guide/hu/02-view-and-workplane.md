@@ -178,7 +178,7 @@ A felette lévő {{ui:profiles.title}} több beállításkészletet őriznek, p�
 
 ### Megjelenés: téma és nézetkocka
 
-A(z) {{ui:workspace.theme}} az egész program színsémáját választja ki: a(z) {{ui:workspace.themeSystem}} a számítógépet követi, ezenkívül van {{ui:workspace.themeLight}}, {{ui:workspace.themeDark}} és {{ui:workspace.themeGraphite}}. A szerkesztő jobb felső sarkában is átállíthatod.
+A(z) {{ui:workspace.theme}} az egész program színsémáját választja ki: a(z) {{ui:workspace.themeSystem}} a számítógépet követi, ezenkívül van {{ui:workspace.themeLight}}, {{ui:workspace.themeSilver}}, {{ui:workspace.themeDark}} és {{ui:workspace.themeGraphite}}. A szerkesztő jobb felső sarkában is átállíthatod.
 
 A(z) {{ui:workspace.shapeColors}} az alakzattár képein azt a színt mutatja, amellyel egy új alakzat indul (a fajtája színét, vagy azt, amelyet a(z) {{ui:inspector.saveDefaults}} gombbal mentettél). Ha inkább szürke képeket szeretnél, kapcsold ki; a böngésző megjegyzi a választásodat.
 
@@ -210,7 +210,7 @@ A(z) {{ui:workspace.classicLook}} úgy állítja be a munkaterületet, ahogy a T
 
 ![A Megjelenés alatti beállítások: háttér- és munkasíkszínek a világos témához, és az élvonalak kapcsolója minden testhez.](shot:settings-appearance)
 
-![A szerkesztő sötét színsémában. A színsémát a jobb felső sarokban állítod: Rendszer, Világos, Sötét vagy Grafit.](shot:editor-dark)
+![A szerkesztő sötét színsémában. A színsémát a jobb felső sarokban állítod: Rendszer, Világos, Ezüst, Sötét vagy Grafit.](shot:editor-dark)
 
 ### Megjelenés: tengelynyilak és élvonalak
 

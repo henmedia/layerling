@@ -30,7 +30,7 @@ Når layerling er åpent i flere faner, passer de på hverandre: hvis en annen f
 
 ## Språk og utseende
 
-Du velger språk øverst til høyre, fra språklisten. Fargetemaet ved siden av tilbyr {{ui:theme.short.system}} (følger operativsystemet), {{ui:theme.short.light}}, {{ui:theme.short.dark}} og {{ui:theme.short.graphite}}, en nøytral mørk gråtone.
+Du velger språk øverst til høyre, fra språklisten. Fargetemaet ved siden av tilbyr {{ui:theme.short.system}} (følger operativsystemet), {{ui:theme.short.light}}, {{ui:theme.short.silver}}, {{ui:theme.short.dark}} og {{ui:theme.short.graphite}}, en nøytral mørk gråtone.
 
 Trenger du bare noen få, beholder {{ui:common.languageChoose}} nederst i listen bare dem du huker av; {{ui:common.languageShowAll}} henter dem alle tilbake.
 

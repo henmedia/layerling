@@ -34,3 +34,22 @@ describe("the guide in Graphite", () => {
     }
   });
 });
+
+const silver = tokens(/:root\[data-theme="light"\]\[data-palette="silver"\]\s*\{([^}]*)\}/.exec(STYLE)?.[1] ?? "");
+
+describe("the guide in Silver", () => {
+  it("sets the palette when Silver is the stored theme", () => {
+    expect(THEME_SCRIPT).toContain('t==="silver"');
+    expect(THEME_SCRIPT).toContain('dataset.palette="silver"');
+  });
+
+  it("defines neutral grey tokens for the light theme", () => {
+    expect(Object.keys(silver).sort()).toEqual(["accent-ink", "card", "code", "edge", "ground", "ink", "muted", "tint"]);
+    for (const [name, value] of Object.entries(silver)) {
+      const r = parseInt(value.slice(1, 3), 16);
+      const g = parseInt(value.slice(3, 5), 16);
+      const b = parseInt(value.slice(5, 7), 16);
+      expect(r === g && g === b, `${name}: ${value} should be neutral grey`).toBe(true);
+    }
+  });
+});

@@ -178,7 +178,7 @@ A engrenagem na linha do título ({{ui:editor.workspaceSettings}}) abre as confi
 
 ### Aparência: tema e cubo de visualização
 
-{{ui:workspace.theme}} define o esquema de cores do programa inteiro: {{ui:workspace.themeSystem}} acompanha o seu computador; os outros são {{ui:workspace.themeLight}}, {{ui:workspace.themeDark}} e {{ui:workspace.themeGraphite}}. Você também pode trocá-lo no canto superior direito do editor.
+{{ui:workspace.theme}} define o esquema de cores do programa inteiro: {{ui:workspace.themeSystem}} acompanha o seu computador; os outros são {{ui:workspace.themeLight}}, {{ui:workspace.themeSilver}}, {{ui:workspace.themeDark}} e {{ui:workspace.themeGraphite}}. Você também pode trocá-lo no canto superior direito do editor.
 
 {{ui:workspace.shapeColors}} coloca a cor com que uma nova forma começa nas imagens da biblioteca de formas (a cor do tipo dela, ou a que você salvou com {{ui:inspector.saveDefaults}}). Desligue se preferir imagens em cinza; o navegador se lembra da escolha.
 
@@ -210,7 +210,7 @@ A vista de esboço tem suas próprias cores: {{ui:workspace.sketchBackground}} p
 
 ![As configurações em Aparência: cores de fundo e do plano de trabalho para o tema claro, e a chave para linhas de aresta em todos os sólidos.](shot:settings-appearance)
 
-![O editor no esquema de cores escuro. Você define o esquema de cores no canto superior direito: Sistema, Claro, Escuro ou Grafite.](shot:editor-dark)
+![O editor no esquema de cores escuro. Você define o esquema de cores no canto superior direito: Sistema, Claro, Prata, Escuro ou Grafite.](shot:editor-dark)
 
 ### Aparência: setas dos eixos e linhas de aresta
 

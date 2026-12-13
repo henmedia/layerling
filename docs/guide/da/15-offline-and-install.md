@@ -30,7 +30,7 @@ Når layerling er åben i flere faner, holder de øje med hinanden: hvis en ande
 
 ## Sprog og udseende
 
-Du sætter sproget øverst til højre, tysk eller engelsk. Farveskemaet ved siden af tilbyder {{ui:theme.short.system}} (følger operativsystemet), {{ui:theme.short.light}}, {{ui:theme.short.dark}} og {{ui:theme.short.graphite}}, en neutral mørkegrå.
+Du sætter sproget øverst til højre, tysk eller engelsk. Farveskemaet ved siden af tilbyder {{ui:theme.short.system}} (følger operativsystemet), {{ui:theme.short.light}}, {{ui:theme.short.silver}}, {{ui:theme.short.dark}} og {{ui:theme.short.graphite}}, en neutral mørkegrå.
 
 Har du kun brug for få, beholder {{ui:common.languageChoose}} nederst på listen kun dem, du sætter flueben ved; {{ui:common.languageShowAll}} henter dem alle tilbage.
 

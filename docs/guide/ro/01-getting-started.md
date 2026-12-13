@@ -50,7 +50,7 @@ Toate proiectele tale apar mai târziu pe pagina de start, cu o imagine de previ
 
 ### Temă
 
-{{ui:common.theme}} din partea cea mai de sus alege cum arată layerling: ca sistemul tău, luminos, întunecat sau grafit.
+{{ui:common.theme}} din partea cea mai de sus alege cum arată layerling: ca sistemul tău, luminos, argintiu, întunecat sau grafit.
 
 ### Redenumire proiect
 

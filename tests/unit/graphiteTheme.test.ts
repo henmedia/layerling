@@ -6,6 +6,8 @@ import {
   graphiteSelector,
   graphiteThemeCss,
   readGraphiteSources,
+  silverSelector,
+  silverThemeCss,
 } from "../../scripts/generate-graphite-theme.mjs";
 
 const root = path.resolve(__dirname, "../..");
@@ -56,5 +58,22 @@ describe("graphite theme", () => {
     expect(twins).toBeGreaterThan(0);
     expect(twins).toBeLessThanOrEqual(darkSelectors);
     expect(generated).not.toContain('html[data-theme="light"]');
+  });
+});
+
+describe("silver theme (neutral light)", () => {
+  it("only matches in silver and never adds specificity", () => {
+    expect(silverSelector('html[data-theme="light"] .panel')).toBe('html[data-theme="light"]:where([data-palette="silver"]) .panel');
+    expect(silverSelector(":root")).toBe(':root:where([data-theme="light"][data-palette="silver"])');
+    expect(silverSelector("html")).toBe('html:where([data-theme="light"][data-palette="silver"])');
+    expect(silverSelector(".inspector .label:hover")).toBe(':where(html[data-theme="light"][data-palette="silver"]) .inspector .label:hover');
+  });
+
+  it("leaves no warm sepia/beige in its repeated rules and skips dark-only rules", () => {
+    const generated = silverThemeCss(source);
+    expect(generated).not.toContain(") [data-theme=");
+    expect(warmNeutralsIn(generated)).toEqual([]);
+    expect(generated).not.toContain('html[data-theme="dark"]');
+    expect(generated).toContain(':where([data-theme="light"][data-palette="silver"])');
   });
 });

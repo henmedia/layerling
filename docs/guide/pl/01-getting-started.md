@@ -50,7 +50,7 @@ Najedź na przycisk, aby zobaczyć jego nazwę. Jeśli nie wiesz, co robi dany p
 
 ### Motyw
 
-{{ui:common.theme}} na samej górze wybiera wygląd layerling: jak w systemie, jasny, ciemny albo grafitowy.
+{{ui:common.theme}} na samej górze wybiera wygląd layerling: jak w systemie, jasny, srebrny, ciemny albo grafitowy.
 
 ### Zmiana nazwy projektu
 

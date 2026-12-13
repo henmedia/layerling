@@ -50,7 +50,7 @@ Houd de muis boven een knop om de naam te zien. Weet je niet zeker wat een knop 
 
 ### Thema
 
-{{ui:common.theme}} helemaal bovenaan bepaalt hoe layerling eruitziet: zoals je systeem, licht, donker of grafiet.
+{{ui:common.theme}} helemaal bovenaan bepaalt hoe layerling eruitziet: zoals je systeem, licht, zilver, donker of grafiet.
 
 ### Ontwerp hernoemen
 

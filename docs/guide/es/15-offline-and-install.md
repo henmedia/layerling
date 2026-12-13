@@ -30,7 +30,7 @@ Cuando layerling está abierto en varias pestañas, se vigilan unas a otras: si 
 
 ## Idioma y aspecto
 
-El idioma se elige arriba a la derecha, en la lista de idiomas. El tema, a su lado, ofrece {{ui:theme.short.system}} (sigue al sistema operativo), {{ui:theme.short.light}}, {{ui:theme.short.dark}} y {{ui:theme.short.graphite}}, un gris oscuro neutro.
+El idioma se elige arriba a la derecha, en la lista de idiomas. El tema, a su lado, ofrece {{ui:theme.short.system}} (sigue al sistema operativo), {{ui:theme.short.light}}, {{ui:theme.short.silver}}, {{ui:theme.short.dark}} y {{ui:theme.short.graphite}}, un gris oscuro neutro.
 
 Si solo necesitas unos pocos, {{ui:common.languageChoose}} al final de la lista deja solo los que marques; {{ui:common.languageShowAll}} los devuelve todos.
 

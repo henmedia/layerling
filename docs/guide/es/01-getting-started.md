@@ -50,7 +50,7 @@ Pasa el ratón por encima de un botón para ver su nombre. Si no tienes claro qu
 
 ### Tema
 
-{{ui:common.theme}}, arriba del todo, elige el aspecto de layerling: como el de tu sistema, claro, oscuro o grafito.
+{{ui:common.theme}}, arriba del todo, elige el aspecto de layerling: como el de tu sistema, claro, plata, oscuro o grafito.
 
 ### Cambiar nombre del diseño
 

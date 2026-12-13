@@ -85,4 +85,18 @@ describe("workplane grid geometry", () => {
     // Light mode ignores the palette.
     expect(workplaneThemePalette("light", "#f8fbfc", undefined, "graphite")).toEqual(workplaneThemePalette("light", "#f8fbfc"));
   });
+
+  it("draws the silver canvas in neutral light greys and keeps custom colours", () => {
+    const silver = workplaneThemePalette("light", "#fbf8f0", undefined, "silver", "#fdf4dd");
+    const light = workplaneThemePalette("light", "#fbf8f0", undefined, "default", "#fdf4dd");
+    const isNeutralGrey = (hex: string) => hex.slice(1, 3) === hex.slice(3, 5) && hex.slice(3, 5) === hex.slice(5, 7);
+    [silver.sceneBackground, silver.surface.color, silver.grid.minor.color, silver.grid.major.color, silver.grid.axis.color, silver.grid.border.color]
+      .forEach((color) => expect(isNeutralGrey(color), color).toBe(true));
+    expect(silver.grid.minor.color).not.toBe(light.grid.minor.color);
+    expect(workplaneThemePalette("light", "#e8f4fc", "#c23b72", "silver", "#ffffff")).toMatchObject({
+      sceneBackground: "#e8f4fc",
+      surface: { color: "#ffffff" },
+      grid: { minor: { color: "#c23b72" } },
+    });
+  });
 });

@@ -20,6 +20,7 @@ export const MESSAGES_DE: Record<MessageKey, string> = {
   "common.theme": "Farbschema",
   "theme.short.system": "System",
   "theme.short.light": "Hell",
+  "theme.short.silver": "Silber",
   "theme.short.dark": "Dunkel",
   "theme.short.graphite": "Graphit",
 
@@ -6401,6 +6402,7 @@ export const MESSAGES_DE: Record<MessageKey, string> = {
   "workspace.theme": "Farbschema",
   "workspace.themeSystem": "System",
   "workspace.themeLight": "Hell",
+  "workspace.themeSilver": "Silber (neutral hell)",
   "workspace.themeDark": "Dunkel",
   "workspace.themeGraphite": "Graphit (neutral dunkel)",
   "workspace.toolbarSize": "Größe der Bedienelemente",

@@ -178,7 +178,7 @@ X 和 [[Esc]] 会关闭窗口；如果正在测量，[[Esc]] 会先结束测量�
 
 ### 外观：主题与视图立方体
 
-{{ui:workspace.theme}} 设定整个程序的配色：{{ui:workspace.themeSystem}} 跟随电脑，其余为 {{ui:workspace.themeLight}}、{{ui:workspace.themeDark}} 和 {{ui:workspace.themeGraphite}}。也可以在编辑器右上角更改。
+{{ui:workspace.theme}} 设定整个程序的配色：{{ui:workspace.themeSystem}} 跟随电脑，其余为 {{ui:workspace.themeLight}}、{{ui:workspace.themeSilver}}、{{ui:workspace.themeDark}} 和 {{ui:workspace.themeGraphite}}。也可以在编辑器右上角更改。
 
 {{ui:workspace.shapeColors}} 会把新形状的初始颜色（其类型的颜色，或你用 {{ui:inspector.saveDefaults}} 保存的颜色）显示在形状库的图片上。如果你更喜欢灰色图片，就把它关掉；浏览器会记住你的选择。
 
@@ -210,7 +210,7 @@ X 和 [[Esc]] 会关闭窗口；如果正在测量，[[Esc]] 会先结束测量�
 
 ![外观下的设置：浅色主题的背景色和工作平面颜色，以及所有实体边线的开关。](shot:settings-appearance)
 
-![深色配色方案下的编辑器。在右上角设置配色方案：跟随系统、浅色、深色或石墨。](shot:editor-dark)
+![深色配色方案下的编辑器。在右上角设置配色方案：跟随系统、浅色、银灰、深色或石墨。](shot:editor-dark)
 
 ### 外观：坐标轴箭头与边线
 

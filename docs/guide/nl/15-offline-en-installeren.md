@@ -30,7 +30,7 @@ Is layerling in meerdere tabbladen open, dan letten ze op elkaar: draait een and
 
 ## Taal en weergave
 
-De taal kies je rechtsboven in de taallijst. Het kleurenschema ernaast biedt {{ui:theme.short.system}} (volgt het besturingssysteem), {{ui:theme.short.light}}, {{ui:theme.short.dark}} en {{ui:theme.short.graphite}}, een neutraal donkergrijs.
+De taal kies je rechtsboven in de taallijst. Het kleurenschema ernaast biedt {{ui:theme.short.system}} (volgt het besturingssysteem), {{ui:theme.short.light}}, {{ui:theme.short.silver}}, {{ui:theme.short.dark}} en {{ui:theme.short.graphite}}, een neutraal donkergrijs.
 
 Heb je er maar een paar nodig, dan houdt {{ui:common.languageChoose}} onderaan de lijst alleen de aangevinkte over; {{ui:common.languageShowAll}} haalt ze allemaal terug.
 

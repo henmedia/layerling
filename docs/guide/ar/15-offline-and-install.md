@@ -30,7 +30,7 @@ summary: شغّل layerling كبرنامج عادي، حتى دون شبكة، �
 
 ## اللغة والمظهر
 
-تختار اللغة في الأعلى اليمين، من قائمة اللغات. وبجانبها نظام الألوان، وفيه {{ui:theme.short.system}} (يتبع نظام التشغيل) و{{ui:theme.short.light}} و{{ui:theme.short.dark}} و{{ui:theme.short.graphite}}، وهو رمادي داكن محايد.
+تختار اللغة في الأعلى اليمين، من قائمة اللغات. وبجانبها نظام الألوان، وفيه {{ui:theme.short.system}} (يتبع نظام التشغيل) و{{ui:theme.short.light}} و{{ui:theme.short.silver}} و{{ui:theme.short.dark}} و{{ui:theme.short.graphite}}، وهو رمادي داكن محايد.
 
 إن كنت تحتاج إلى بضع لغات فقط، فإن {{ui:common.languageChoose}} في نهاية القائمة يُبقي اللغات التي تحدّدها فقط؛ و{{ui:common.languageShowAll}} يعيدها كلها.
 

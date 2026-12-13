@@ -178,7 +178,7 @@ Alueiden yläpuolella oleva {{ui:workspace.search}} löytää asetuksen ilman, e
 
 ### Ulkoasu: teema ja näkymäkuutio
 
-{{ui:workspace.theme}} asettaa koko ohjelman värityksen: {{ui:workspace.themeSystem}} noudattaa tietokoneesi asetusta, ja muut vaihtoehdot ovat {{ui:workspace.themeLight}}, {{ui:workspace.themeDark}} ja {{ui:workspace.themeGraphite}}. Voit vaihtaa sen myös muokkaimen oikeassa yläkulmassa.
+{{ui:workspace.theme}} asettaa koko ohjelman värityksen: {{ui:workspace.themeSystem}} noudattaa tietokoneesi asetusta, ja muut vaihtoehdot ovat {{ui:workspace.themeLight}}, {{ui:workspace.themeSilver}}, {{ui:workspace.themeDark}} ja {{ui:workspace.themeGraphite}}. Voit vaihtaa sen myös muokkaimen oikeassa yläkulmassa.
 
 {{ui:workspace.shapeColors}} näyttää muotokirjaston kuvissa värin, jolla uusi muoto alkaa (sen oman tyypin värin tai sen, jonka tallensit painikkeella {{ui:inspector.saveDefaults}}). Kytke se pois päältä, jos haluat mieluummin harmaat kuvat; selaimesi muistaa valinnan.
 
@@ -210,7 +210,7 @@ Asetus {{ui:workspace.classicLook}} määrittää työalueen samankaltaiseksi ku
 
 ![Asetukset kohdassa Ulkoasu: taustan ja työtason värit vaalealle teemalle sekä kytkin kaikkien kappaleiden särmäviivoille.](shot:settings-appearance)
 
-![Muokkain tummassa väriteemassa. Väriteema valitaan oikeasta yläkulmasta: Järjestelmä, Vaalea, Tumma tai Grafiitti.](shot:editor-dark)
+![Muokkain tummassa väriteemassa. Väriteema valitaan oikeasta yläkulmasta: Järjestelmä, Vaalea, Hopea, Tumma tai Grafiitti.](shot:editor-dark)
 
 ### Ulkoasu: akselinuolet ja särmäviivat
 

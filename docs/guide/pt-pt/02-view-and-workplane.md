@@ -195,7 +195,7 @@ A roda dentada na barra de título ({{ui:editor.workspaceSettings}}) abre as def
 
 ### Aspeto: tema e cubo de vistas
 
-{{ui:workspace.theme}} define o esquema de cores de todo o programa: {{ui:workspace.themeSystem}} acompanha a definição do computador; as restantes opções são {{ui:workspace.themeLight}}, {{ui:workspace.themeDark}} e {{ui:workspace.themeGraphite}}. Também podes alterá-lo no canto superior direito do editor.
+{{ui:workspace.theme}} define o esquema de cores de todo o programa: {{ui:workspace.themeSystem}} acompanha a definição do computador; as restantes opções são {{ui:workspace.themeLight}}, {{ui:workspace.themeSilver}}, {{ui:workspace.themeDark}} e {{ui:workspace.themeGraphite}}. Também podes alterá-lo no canto superior direito do editor.
 
 {{ui:workspace.shapeColors}} apresenta as imagens da biblioteca de formas com a cor inicial de cada forma: a cor do respetivo tipo ou a que guardaste com {{ui:inspector.saveDefaults}}. Desativa esta opção se preferires imagens cinzentas; o navegador memoriza a escolha.
 
@@ -227,7 +227,7 @@ A vista de esboço tem as suas próprias cores: {{ui:workspace.sketchBackground}
 
 ![As definições de aspeto: cores do fundo e do plano de trabalho para o tema claro e opção de linhas de aresta em todos os sólidos.](shot:settings-appearance)
 
-![O editor com o esquema de cores escuro. O esquema de cores é escolhido no canto superior direito: sistema, claro, escuro ou grafite.](shot:editor-dark)
+![O editor com o esquema de cores escuro. O esquema de cores é escolhido no canto superior direito: sistema, claro, prata, escuro ou grafite.](shot:editor-dark)
 
 ### Aspeto: setas dos eixos e linhas de aresta
 

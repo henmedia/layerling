@@ -30,7 +30,7 @@ Kun layerling on avoinna useammassa välilehdessä, ne pitävät huolta toisista
 
 ## Kieli ja ulkoasu
 
-Kielen valitset oikean yläkulman kieliluettelosta. Sen vieressä oleva väriteema tarjoaa vaihtoehdot {{ui:theme.short.system}} (noudattaa käyttöjärjestelmää), {{ui:theme.short.light}}, {{ui:theme.short.dark}} ja {{ui:theme.short.graphite}}, joka on neutraali tummanharmaa.
+Kielen valitset oikean yläkulman kieliluettelosta. Sen vieressä oleva väriteema tarjoaa vaihtoehdot {{ui:theme.short.system}} (noudattaa käyttöjärjestelmää), {{ui:theme.short.light}}, {{ui:theme.short.silver}}, {{ui:theme.short.dark}} ja {{ui:theme.short.graphite}}, joka on neutraali tummanharmaa.
 
 Jos tarvitset vain muutaman, luettelon lopussa oleva {{ui:common.languageChoose}} jättää vain valitsemasi kielet; {{ui:common.languageShowAll}} tuo ne kaikki takaisin.
 

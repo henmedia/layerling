@@ -50,7 +50,7 @@ Hold musen over en knapp for å se navnet på den. Hvis du er usikker på hva en
 
 ### Tema
 
-{{ui:common.theme}} helt øverst velger hvordan layerling ser ut: som systemet ditt, lyst, mørkt eller grafitt.
+{{ui:common.theme}} helt øverst velger hvordan layerling ser ut: som systemet ditt, lyst, sølv, mørkt eller grafitt.
 
 ### Gi designet nytt navn
 

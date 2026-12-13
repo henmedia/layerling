@@ -50,7 +50,7 @@ Passez la souris sur un bouton pour voir son nom. Si vous ne savez pas ce que fa
 
 ### Thème
 
-{{ui:common.theme}} tout en haut choisit l'apparence de layerling : comme votre système, clair, sombre ou graphite.
+{{ui:common.theme}} tout en haut choisit l'apparence de layerling : comme votre système, clair, argent, sombre ou graphite.
 
 ### Renommer la conception
 

@@ -50,7 +50,7 @@ Passa o ponteiro sobre um botão para veres o respetivo nome. Se não souberes o
 
 ### Tema
 
-{{ui:common.theme}}, na barra superior, permite escolher o aspeto do layerling: igual ao do sistema, claro, escuro ou grafite.
+{{ui:common.theme}}, na barra superior, permite escolher o aspeto do layerling: igual ao do sistema, claro, prata, escuro ou grafite.
 
 ### Mudar o nome do projeto
 

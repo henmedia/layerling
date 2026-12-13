@@ -30,7 +30,7 @@ layerling 在多个标签页中打开时，它们会互相照应：如果另一�
 
 ## 语言与外观
 
-在右上角从语言列表中选择语言。旁边的配色方案提供 {{ui:theme.short.system}}（跟随操作系统）、{{ui:theme.short.light}}、{{ui:theme.short.dark}} 和 {{ui:theme.short.graphite}}，一种中性的深灰色。
+在右上角从语言列表中选择语言。旁边的配色方案提供 {{ui:theme.short.system}}（跟随操作系统）、{{ui:theme.short.light}}、{{ui:theme.short.silver}}、{{ui:theme.short.dark}} 和 {{ui:theme.short.graphite}}，一种中性的深灰色。
 
 如果只需要几种语言，列表末尾的{{ui:common.languageChoose}}只保留你勾选的语言；{{ui:common.languageShowAll}}可恢复全部。
 

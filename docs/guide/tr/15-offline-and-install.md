@@ -30,7 +30,7 @@ layerling birden fazla sekmede açık olduğunda sekmeler birbirini kontrol eder
 
 ## Dil ve görünüm
 
-Dili sağ üstteki dil listesinden seçebilirsiniz. Yanındaki renk şeması; {{ui:theme.short.system}} (işletim sistemini takip eder), {{ui:theme.short.light}}, {{ui:theme.short.dark}} ve nötr koyu gri bir ton olan {{ui:theme.short.graphite}} seçeneklerini sunar.
+Dili sağ üstteki dil listesinden seçebilirsiniz. Yanındaki renk şeması; {{ui:theme.short.system}} (işletim sistemini takip eder), {{ui:theme.short.light}}, {{ui:theme.short.silver}}, {{ui:theme.short.dark}} ve nötr koyu gri bir ton olan {{ui:theme.short.graphite}} seçeneklerini sunar.
 
 Yalnızca birkaç dile ihtiyacınız varsa, listenin sonundaki {{ui:common.languageChoose}} yalnızca işaretlediklerinizi bırakır; {{ui:common.languageShowAll}} hepsini geri getirir.
 

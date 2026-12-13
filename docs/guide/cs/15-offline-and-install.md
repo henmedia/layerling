@@ -30,7 +30,7 @@ Více otevřených karet se navzájem kontroluje. Pokud jiná karta běží na n
 
 ## Jazyk a vzhled
 
-Jazyk se volí vpravo nahoře. Vedle něj je barevný motiv: {{ui:theme.short.system}} podle operačního systému, {{ui:theme.short.light}}, {{ui:theme.short.dark}} a neutrálně tmavošedý {{ui:theme.short.graphite}}.
+Jazyk se volí vpravo nahoře. Vedle něj je barevný motiv: {{ui:theme.short.system}} podle operačního systému, {{ui:theme.short.light}}, {{ui:theme.short.silver}}, {{ui:theme.short.dark}} a neutrálně tmavošedý {{ui:theme.short.graphite}}.
 
 Pokud potřebujete jen několik, ponechá {{ui:common.languageChoose}} na konci seznamu jen zaškrtnuté jazyky; {{ui:common.languageShowAll}} vrátí všechny.
 

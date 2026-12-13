@@ -50,7 +50,7 @@ Najeďte myší na tlačítko a uvidíte jeho název. Pokud si nejste jistí, co
 
 ### Barevný motiv
 
-{{ui:common.theme}} úplně nahoře určuje vzhled layerlingu: podle systému, světlý, tmavý nebo grafitový.
+{{ui:common.theme}} úplně nahoře určuje vzhled layerlingu: podle systému, světlý, stříbrný, tmavý nebo grafitový.
 
 ### Přejmenovat projekt
 

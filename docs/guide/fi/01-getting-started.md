@@ -50,7 +50,7 @@ Vie osoitin painikkeen päälle nähdäksesi sen nimen. Jos et ole varma, mitä 
 
 ### Teema
 
-Aivan ylhäällä oleva {{ui:common.theme}} määrittää, miltä layerling näyttää: järjestelmän mukainen, vaalea, tumma vai grafiitti.
+Aivan ylhäällä oleva {{ui:common.theme}} määrittää, miltä layerling näyttää: järjestelmän mukainen, vaalea, hopea, tumma vai grafiitti.
 
 ### Nimeä suunnitelma uudelleen
 

@@ -30,7 +30,7 @@ Apabila layerling dibuka dalam beberapa tab, tab-tab ini saling memantau antara 
 
 ## Bahasa dan penampilan
 
-Anda memilih bahasa di bahagian kanan atas, daripada senarai bahasa. Skema warna di sebelahnya menawarkan {{ui:theme.short.system}} (mengikut sistem pengendalian), {{ui:theme.short.light}}, {{ui:theme.short.dark}} dan {{ui:theme.short.graphite}}, iaitu kelabu gelap neutral.
+Anda memilih bahasa di bahagian kanan atas, daripada senarai bahasa. Skema warna di sebelahnya menawarkan {{ui:theme.short.system}} (mengikut sistem pengendalian), {{ui:theme.short.light}}, {{ui:theme.short.silver}}, {{ui:theme.short.dark}} dan {{ui:theme.short.graphite}}, iaitu kelabu gelap neutral.
 
 Jika anda hanya perlukan beberapa, {{ui:common.languageChoose}} di hujung senarai hanya mengekalkan yang anda tandakan; {{ui:common.languageShowAll}} membawa semuanya kembali.
 

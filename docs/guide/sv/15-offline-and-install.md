@@ -30,7 +30,7 @@ När layerling är öppet i flera flikar håller de utkik efter varandra: om en 
 
 ## Språk och utseende
 
-Du väljer språk längst upp till höger i språklistan. Färgtemat bredvid erbjuder {{ui:theme.short.system}} (följer operativsystemet), {{ui:theme.short.light}}, {{ui:theme.short.dark}} och {{ui:theme.short.graphite}}, en neutral mörkgrå nyans.
+Du väljer språk längst upp till höger i språklistan. Färgtemat bredvid erbjuder {{ui:theme.short.system}} (följer operativsystemet), {{ui:theme.short.light}}, {{ui:theme.short.silver}}, {{ui:theme.short.dark}} och {{ui:theme.short.graphite}}, en neutral mörkgrå nyans.
 
 Behöver du bara några få, behåller {{ui:common.languageChoose}} längst ner i listan bara dem du bockar för; {{ui:common.languageShowAll}} tar tillbaka alla.
 

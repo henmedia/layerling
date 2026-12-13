@@ -30,7 +30,7 @@ layerling можно установить как обычную программ
 
 ## Язык и оформление
 
-Язык выбирается в правом верхнем углу, в списке языков. Цветовая схема рядом предлагает {{ui:theme.short.system}} (следует за операционной системой), {{ui:theme.short.light}}, {{ui:theme.short.dark}} и {{ui:theme.short.graphite}} — нейтральный тёмно-серый.
+Язык выбирается в правом верхнем углу, в списке языков. Цветовая схема рядом предлагает {{ui:theme.short.system}} (следует за операционной системой), {{ui:theme.short.light}}, {{ui:theme.short.silver}}, {{ui:theme.short.dark}} и {{ui:theme.short.graphite}} — нейтральный тёмно-серый.
 
 Если нужно лишь несколько, {{ui:common.languageChoose}} в конце списка оставит только отмеченные языки; {{ui:common.languageShowAll}} вернёт все.
 

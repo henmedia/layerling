@@ -176,7 +176,7 @@ La roue dentée dans la ligne du titre ({{ui:editor.workspaceSettings}}) ouvre l
 
 ### Apparence : thème et cube de vue
 
-{{ui:workspace.theme}} définit la palette de couleurs de tout le programme : {{ui:workspace.themeSystem}} suit votre ordinateur, les autres sont {{ui:workspace.themeLight}}, {{ui:workspace.themeDark}} et {{ui:workspace.themeGraphite}}. Vous pouvez aussi la changer en haut à droite de l'éditeur.
+{{ui:workspace.theme}} définit la palette de couleurs de tout le programme : {{ui:workspace.themeSystem}} suit votre ordinateur, les autres sont {{ui:workspace.themeLight}}, {{ui:workspace.themeSilver}}, {{ui:workspace.themeDark}} et {{ui:workspace.themeGraphite}}. Vous pouvez aussi la changer en haut à droite de l'éditeur.
 
 {{ui:workspace.shapeColors}} met la couleur avec laquelle commence une nouvelle forme sur les images de la bibliothèque de formes (la couleur de son type, ou celle que vous avez enregistrée avec {{ui:inspector.saveDefaults}}). Désactivez-le si vous préférez des images grises ; votre navigateur se souvient du choix.
 
@@ -208,7 +208,7 @@ La vue d'esquisse a ses propres couleurs : {{ui:workspace.sketchBackground}} pou
 
 ![Les paramètres sous Apparence : couleurs d'arrière-plan et du plan de travail pour le thème de lumière et le commutateur pour les lignes de bord sur tous les corps.](shot:settings-appearance)
 
-![L'éditeur dans la palette de couleurs sombres. Vous définissez la palette de couleurs en haut à droite : Système, Clair, Foncé ou Graphite.](shot:editor-dark)
+![L'éditeur dans la palette de couleurs sombres. Vous définissez la palette de couleurs en haut à droite : Système, Clair, Argent, Foncé ou Graphite.](shot:editor-dark)
 
 ### Apparence : flèches d'axes et lignes de bord
 

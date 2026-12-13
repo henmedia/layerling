@@ -30,7 +30,7 @@ layerling をいくつかのタブで開いているときは、タブどうし�
 
 ## 言語と外観
 
-言語は右上の言語リストから選びます。そのとなりの配色では、{{ui:theme.short.system}}（お使いの OS の設定に合わせます）、{{ui:theme.short.light}}、{{ui:theme.short.dark}}、そして落ち着いた濃い灰色の{{ui:theme.short.graphite}}を選べます。
+言語は右上の言語リストから選びます。そのとなりの配色では、{{ui:theme.short.system}}（お使いの OS の設定に合わせます）、{{ui:theme.short.light}}、{{ui:theme.short.silver}}、{{ui:theme.short.dark}}、そして落ち着いた濃い灰色の{{ui:theme.short.graphite}}を選べます。
 
 必要な言語が少しだけなら、リスト末尾の{{ui:common.languageChoose}}でチェックした言語だけを残せます。{{ui:common.languageShowAll}}で全部が元に戻ります。
 

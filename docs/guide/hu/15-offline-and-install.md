@@ -30,7 +30,7 @@ Ha a layerling több lapon is nyitva van, figyelnek egymásra: ha egy másik lap
 
 ## Nyelv és megjelenés
 
-A nyelvet a jobb felső sarokban lévő nyelvlistában választod ki. A mellette lévő színséma a {{ui:theme.short.system}} (az operációs rendszert követi), a {{ui:theme.short.light}}, a {{ui:theme.short.dark}} és a {{ui:theme.short.graphite}}, egy semleges sötétszürke lehetőséget kínálja.
+A nyelvet a jobb felső sarokban lévő nyelvlistában választod ki. A mellette lévő színséma a {{ui:theme.short.system}} (az operációs rendszert követi), a {{ui:theme.short.light}}, {{ui:theme.short.silver}}, a {{ui:theme.short.dark}} és a {{ui:theme.short.graphite}}, egy semleges sötétszürke lehetőséget kínálja.
 
 Ha csak néhányra van szükséged, a lista végén a {{ui:common.languageChoose}} csak a bejelölteket tartja meg; a {{ui:common.languageShowAll}} mindet visszahozza.
 

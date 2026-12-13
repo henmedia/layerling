@@ -5,6 +5,8 @@ import {
   appThemePalette,
   GRAPHITE_STYLESHEET_HREF,
   GRAPHITE_STYLESHEET_ID,
+  SILVER_STYLESHEET_HREF,
+  SILVER_STYLESHEET_ID,
   normalizeAppThemePreference,
   readStoredAppTheme,
   resolveAppTheme,
@@ -44,6 +46,14 @@ describe("application theme preference", () => {
     expect(appThemePalette("system")).toBe("default");
   });
 
+  it("offers silver as a light theme with a neutral palette", () => {
+    expect(normalizeAppThemePreference("silver")).toBe("silver");
+    expect(resolveAppTheme("silver", false)).toBe("light");
+    expect(resolveAppTheme("silver", true)).toBe("light");
+    expect(appThemePalette("silver")).toBe("silver");
+    expect(appThemePalette("light")).toBe("default");
+  });
+
   it("links the graphite stylesheet only once graphite is chosen, and only once", () => {
     const appended: Array<{ id: string; rel: string; href: string }> = [];
     const root = { dataset: {} as Record<string, string>, style: {} as Record<string, string> };
@@ -65,6 +75,13 @@ describe("application theme preference", () => {
       applyAppTheme("light", false);
       expect(root.dataset.palette).toBeUndefined();
       expect(root.dataset.theme).toBe("light");
+      applyAppTheme("silver", true);
+      applyAppTheme("silver", false);
+      expect(appended).toEqual([
+        { id: GRAPHITE_STYLESHEET_ID, rel: "stylesheet", href: GRAPHITE_STYLESHEET_HREF },
+        { id: SILVER_STYLESHEET_ID, rel: "stylesheet", href: SILVER_STYLESHEET_HREF },
+      ]);
+      expect(root.dataset).toMatchObject({ theme: "light", palette: "silver" });
     } finally {
       vi.unstubAllGlobals();
     }
@@ -74,11 +91,13 @@ describe("application theme preference", () => {
     // Relative, it resolved against the current URL and missed on any page not
     // at the root; unversioned, a cached copy from an older release could stay.
     expect(GRAPHITE_STYLESHEET_HREF.startsWith("/assets/theme/graphite-theme.css")).toBe(true);
+    expect(SILVER_STYLESHEET_HREF.startsWith("/assets/theme/silver-theme.css")).toBe(true);
     vi.resetModules();
     vi.stubEnv("NEXT_PUBLIC_APP_VERSION", "1.18.5");
     try {
       const theme = await import("@/lib/appTheme");
       expect(theme.GRAPHITE_STYLESHEET_HREF).toBe("/assets/theme/graphite-theme.css?v=1.18.5");
+      expect(theme.SILVER_STYLESHEET_HREF).toBe("/assets/theme/silver-theme.css?v=1.18.5");
     } finally {
       vi.unstubAllEnvs();
       vi.resetModules();

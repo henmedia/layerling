@@ -8,6 +8,8 @@ code still carries it - so a lower number further down is older, not newer.
 
 ### Interface
 
+- **Silver colour scheme (Forum drucktipps3d, post 630665):** A new colour scheme **Silver (neutral light)** next to Light, Dark and Graphite: the light theme with its warm beige and sepia turned neutral grey, the orange accents kept; the workplane gets a light grey ground with grey grid lines. Like Graphite it is built from the app's style sheets on every dev start, build and export (`silver-theme.css`, not kept in Git) and only loaded once someone picks it; the guide follows it too. Guide chapters 1, 2 and 15 list it, texts in all languages.
+- **A click into a number field selects the whole value (Forum drucktipps3d, post 630665):** Clicking into a size or position field that was not focused yet now leaves its whole value selected, ready to be typed over, as Tab always did; before, the release of the mouse button put the caret in the middle of the number again. Dragging across the digits still selects part of them, and a further click in the field places the caret.
 - **Grow from the middle (Discussion #2671, reported by @willi1955):** A new switch **Grow from the middle** under **Keep proportions** in the properties: with it on, every size change keeps the middle of the shape in place, whether it comes from a slider, the mouse wheel, a typed number, the numbers beside the shape or a size handle, without holding Alt (Alt+Enter and Alt while dragging did that only for one change, and the wheel and the sliders had no way at all). The setting is remembered and described in the Shapes chapter of the guide in every language.
 
 ### Fixes

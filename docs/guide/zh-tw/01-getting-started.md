@@ -50,7 +50,7 @@ layerling 是一款直接在瀏覽器中執行的 3D 列印設計程式。你用
 
 ### 主題
 
-最上方的 {{ui:common.theme}} 決定 layerling 的外觀：跟隨系統、淺色、深色或石墨色。
+最上方的 {{ui:common.theme}} 決定 layerling 的外觀：跟隨系統、淺色、銀灰、深色或石墨色。
 
 ### 重新命名設計
 

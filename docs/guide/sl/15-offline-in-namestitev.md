@@ -30,7 +30,7 @@ Na layerling.com in na drugih spletnih strežnikih odprta stran posodobitev opaz
 
 ## Jezik in videz
 
-Jezik izbereš zgoraj desno, na seznamu jezikov. Barvna shema ob njem ponuja {{ui:theme.short.system}} (sledi operacijskemu sistemu), {{ui:theme.short.light}}, {{ui:theme.short.dark}} in {{ui:theme.short.graphite}}, nevtralno temno sivo.
+Jezik izbereš zgoraj desno, na seznamu jezikov. Barvna shema ob njem ponuja {{ui:theme.short.system}} (sledi operacijskemu sistemu), {{ui:theme.short.light}}, {{ui:theme.short.silver}}, {{ui:theme.short.dark}} in {{ui:theme.short.graphite}}, nevtralno temno sivo.
 
 Če potrebuješ le nekaj jezikov, {{ui:common.languageChoose}} na koncu seznama ohrani samo označene; {{ui:common.languageShowAll}} jih vrne vse.
 

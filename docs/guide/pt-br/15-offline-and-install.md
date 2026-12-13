@@ -32,7 +32,7 @@ Quando o layerling está aberto em várias abas, elas cuidam umas das outras: se
 
 ## Idioma e aparência
 
-Você escolhe o idioma no canto superior direito, na lista de idiomas. O esquema de cores ao lado oferece {{ui:theme.short.system}} (segue o sistema operacional), {{ui:theme.short.light}}, {{ui:theme.short.dark}} e {{ui:theme.short.graphite}}, um cinza-escuro neutro.
+Você escolhe o idioma no canto superior direito, na lista de idiomas. O esquema de cores ao lado oferece {{ui:theme.short.system}} (segue o sistema operacional), {{ui:theme.short.light}}, {{ui:theme.short.silver}}, {{ui:theme.short.dark}} e {{ui:theme.short.graphite}}, um cinza-escuro neutro.
 
 Se você precisa só de alguns, {{ui:common.languageChoose}} no fim da lista mantém apenas os que você marcar; {{ui:common.languageShowAll}} traz todos de volta.
 

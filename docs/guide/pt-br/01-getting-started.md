@@ -50,7 +50,7 @@ Passe o mouse sobre um botão para ver o nome dele. Se não tiver certeza do que
 
 ### Tema
 
-{{ui:common.theme}}, bem no topo, escolhe a aparência do layerling: igual ao sistema, claro, escuro ou grafite.
+{{ui:common.theme}}, bem no topo, escolhe a aparência do layerling: igual ao sistema, claro, prata, escuro ou grafite.
 
 ### Renomear projeto
 

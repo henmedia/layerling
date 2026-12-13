@@ -178,7 +178,7 @@ Kugghjulet i rubrikraden ({{ui:editor.workspaceSettings}}) öppnar inställninga
 
 ### Utseende: tema och vykub
 
-{{ui:workspace.theme}} bestämmer färgtemat för hela programmet: {{ui:workspace.themeSystem}} följer datorn, och de övriga är {{ui:workspace.themeLight}}, {{ui:workspace.themeDark}} och {{ui:workspace.themeGraphite}}. Du kan även byta tema uppe till höger i redigeraren.
+{{ui:workspace.theme}} bestämmer färgtemat för hela programmet: {{ui:workspace.themeSystem}} följer datorn, och de övriga är {{ui:workspace.themeLight}}, {{ui:workspace.themeSilver}}, {{ui:workspace.themeDark}} och {{ui:workspace.themeGraphite}}. Du kan även byta tema uppe till höger i redigeraren.
 
 {{ui:workspace.shapeColors}} ger varje ikon i formbiblioteket den färg som en ny form startar med (sin egen typfärg eller den färg du sparat med {{ui:inspector.saveDefaults}}). Slå av om du föredrar grå bilder; webbläsaren kommer ihåg valet.
 
@@ -210,7 +210,7 @@ Skissläget har sina egna färger: {{ui:workspace.sketchBackground}} för områd
 
 ![Inställningarna under Utseende: färger för bakgrund och arbetsyta i det ljusa temat samt reglaget för kantlinjer på alla kroppar.](shot:settings-appearance)
 
-![Redigeraren i det mörka färgtemat. Du väljer tema uppe till höger: System, Ljust, Mörkt eller Grafit.](shot:editor-dark)
+![Redigeraren i det mörka färgtemat. Du väljer tema uppe till höger: System, Ljust, Silver, Mörkt eller Grafit.](shot:editor-dark)
 
 ### Utseende: axelpilar och kantlinjer
 

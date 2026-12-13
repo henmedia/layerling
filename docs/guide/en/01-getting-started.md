@@ -50,7 +50,7 @@ Hover over a button to see its name. If you are not sure what a button does, cli
 
 ### Theme
 
-{{ui:common.theme}} at the very top chooses how layerling looks: as your system, light, dark or graphite.
+{{ui:common.theme}} at the very top chooses how layerling looks: as your system, light, silver, dark or graphite.
 
 ### Rename design
 

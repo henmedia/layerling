@@ -50,7 +50,7 @@ Fahre mit der Maus über einen Knopf, dann siehst du seinen Namen. Wenn du nicht
 
 ### Farbschema
 
-{{ui:common.theme}} ganz oben bestimmt, wie layerling aussieht: wie dein System, hell, dunkel oder Graphit.
+{{ui:common.theme}} ganz oben bestimmt, wie layerling aussieht: wie dein System, hell, Silber, dunkel oder Graphit.
 
 ### Entwurf umbenennen
 

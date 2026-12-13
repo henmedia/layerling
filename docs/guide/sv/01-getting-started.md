@@ -50,7 +50,7 @@ Håll muspekaren över en knapp för att se dess namn. Om du är osäker på vad
 
 ### Tema
 
-{{ui:common.theme}} längst upp väljer hur layerling ser ut: som systemet, ljust, mörkt eller grafit.
+{{ui:common.theme}} längst upp väljer hur layerling ser ut: som systemet, ljust, silver, mörkt eller grafit.
 
 ### Byt namn på design
 

@@ -50,7 +50,7 @@ Tudingkan tetikus pada butang untuk melihat namanya. Jika anda tidak pasti fungs
 
 ### Tema
 
-{{ui:common.theme}} di bahagian paling atas memilih rupa layerling: mengikut sistem anda, cerah, gelap atau grafit.
+{{ui:common.theme}} di bahagian paling atas memilih rupa layerling: mengikut sistem anda, cerah, perak, gelap atau grafit.
 
 ### Namakan semula reka bentuk
 

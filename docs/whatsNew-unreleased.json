@@ -1,6 +1,20 @@
 [
   {
     "topic": {
+      "en": "Colour scheme",
+      "de": "Farbschema"
+    },
+    "title": {
+      "en": "Silver: a neutral light colour scheme",
+      "de": "Silber: ein neutrales helles Farbschema"
+    },
+    "body": {
+      "en": "Next to Light, Dark and Graphite there is now Silver: the light colour scheme with neutral grey surfaces instead of the warm beige ones, the orange accents stay. Pick it at the top right or in the workspace settings.\n\nA click into a number field now selects the whole value, so you can type over it straight away.",
+      "de": "Neben Hell, Dunkel und Graphit gibt es jetzt Silber: das helle Farbschema mit neutral grauen Flächen statt der warmen beigen, die orangen Akzente bleiben. Du wählst es oben rechts oder in den Arbeitsbereich-Einstellungen.\n\nEin Klick in ein Zahlenfeld markiert jetzt den ganzen Wert, du kannst ihn also gleich überschreiben."
+    }
+  },
+  {
+    "topic": {
       "en": "Sketches",
       "de": "Skizzen"
     },

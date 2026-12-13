@@ -51,7 +51,7 @@ Hold musen over en knap for at se dens navn. Er du i tvivl om, hvad en knap gør
 
 ### Farveskema
 
-{{ui:common.theme}} helt øverst bestemmer, hvordan layerling ser ud: som dit system, lyst, mørkt eller grafit.
+{{ui:common.theme}} helt øverst bestemmer, hvordan layerling ser ud: som dit system, lyst, sølv, mørkt eller grafit.
 
 ### Omdøb design
 

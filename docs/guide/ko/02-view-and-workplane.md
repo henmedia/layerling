@@ -178,7 +178,7 @@ X 버튼과 [[Esc]] 키는 도구 창을 닫습니다. 측정이 진행 중일 �
 
 ### 모양: 테마 및 뷰 큐브
 
-{{ui:workspace.theme}} 설정은 프로그램 전체의 색상 테마를 정합니다. {{ui:workspace.themeSystem}} 모드는 컴퓨터 설정을 따르며, 그 외에 {{ui:workspace.themeLight}}, {{ui:workspace.themeDark}}, {{ui:workspace.themeGraphite}} 모드가 있습니다. 편집기 오른쪽 위에서도 바꿀 수 있습니다.
+{{ui:workspace.theme}} 설정은 프로그램 전체의 색상 테마를 정합니다. {{ui:workspace.themeSystem}} 모드는 컴퓨터 설정을 따르며, 그 외에 {{ui:workspace.themeLight}}, {{ui:workspace.themeSilver}}, {{ui:workspace.themeDark}}, {{ui:workspace.themeGraphite}} 모드가 있습니다. 편집기 오른쪽 위에서도 바꿀 수 있습니다.
 
 {{ui:workspace.shapeColors}} 옵션은 도형 라이브러리 아이콘에 새 도형이 처음 추가될 때의 색상(해당 도형 종류의 색상이나 {{ui:inspector.saveDefaults}} 버튼으로 저장한 색상)을 입혀 표시합니다. 회색 아이콘을 선호한다면 끄세요. 브라우저가 선택 상태를 기억합니다.
 
@@ -210,7 +210,7 @@ X 버튼과 [[Esc]] 키는 도구 창을 닫습니다. 측정이 진행 중일 �
 
 ![모양 아래의 설정: 라이트 테마용 배경 및 작업 평면 색상과 모든 바디의 모서리 윤곽선 스위치.](shot:settings-appearance)
 
-![다크 색상 테마의 편집기. 오른쪽 위에서 시스템, 라이트, 다크, 그래파이트 중 선택할 수 있습니다.](shot:editor-dark)
+![다크 색상 테마의 편집기. 오른쪽 위에서 시스템, 라이트, 실버, 다크, 그래파이트 중 선택할 수 있습니다.](shot:editor-dark)
 
 ### 모양: 축 화살표 및 모서리 윤곽선
 

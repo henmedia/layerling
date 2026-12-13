@@ -178,7 +178,7 @@ summary: シーンの中を動きまわったり、まっすぐ正面から見�
 
 ### 外観：テーマとビューキューブ
 
-{{ui:workspace.theme}}はプログラム全体の色合いを決めます：{{ui:workspace.themeSystem}}はコンピューターの設定に合わせ、ほかには{{ui:workspace.themeLight}}、{{ui:workspace.themeDark}}、{{ui:workspace.themeGraphite}}があります。エディターの右上でも変えられます。
+{{ui:workspace.theme}}はプログラム全体の色合いを決めます：{{ui:workspace.themeSystem}}はコンピューターの設定に合わせ、ほかには{{ui:workspace.themeLight}}、{{ui:workspace.themeSilver}}、{{ui:workspace.themeDark}}、{{ui:workspace.themeGraphite}}があります。エディターの右上でも変えられます。
 
 {{ui:workspace.shapeColors}}は、新しいシェイプが最初につく色（その種類の色、または{{ui:inspector.saveDefaults}}で保存した色）をシェイプライブラリの絵にもつけます。灰色の絵のほうがよいときはオフにしてください。ブラウザーがこの選択をおぼえておきます。
 
@@ -210,7 +210,7 @@ summary: シーンの中を動きまわったり、まっすぐ正面から見�
 
 ![外観の下にある設定：ライトテーマ用の背景色と作業平面の色、そしてすべてのボディにエッジ線をつけるスイッチ。](shot:settings-appearance)
 
-![ダークテーマでのエディター。配色は右上のシステム、ライト、ダーク、グラファイトから選びます。](shot:editor-dark)
+![ダークテーマでのエディター。配色は右上のシステム、ライト、シルバー、ダーク、グラファイトから選びます。](shot:editor-dark)
 
 ### 外観：軸の矢印とエッジ線
 

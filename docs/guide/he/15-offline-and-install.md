@@ -30,7 +30,7 @@ summary: להפעיל את layerling כמו תוכנה רגילה, גם ללא �
 
 ## שפה ומראה
 
-את השפה בוחרים בפינה הימנית העליונה, מרשימת השפות. ערכת הצבעים שלידה מציעה {{ui:theme.short.system}} (בהתאם למערכת ההפעלה), {{ui:theme.short.light}}, {{ui:theme.short.dark}} ו-{{ui:theme.short.graphite}}, אפור כהה ניטרלי.
+את השפה בוחרים בפינה הימנית העליונה, מרשימת השפות. ערכת הצבעים שלידה מציעה {{ui:theme.short.system}} (בהתאם למערכת ההפעלה), {{ui:theme.short.light}}, {{ui:theme.short.silver}}, {{ui:theme.short.dark}} ו-{{ui:theme.short.graphite}}, אפור כהה ניטרלי.
 
 אם אתם צריכים רק כמה שפות, {{ui:common.languageChoose}} בסוף הרשימה משאיר רק את אלה שסימנתם; {{ui:common.languageShowAll}} מחזיר את כולן.
 
