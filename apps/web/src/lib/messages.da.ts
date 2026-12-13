@@ -7094,6 +7094,7 @@ export const MESSAGES_DA: Partial<Record<MessageKey, string>> = {
   "notice.autoBackupRunning": "Den automatiske sikkerhedskopi til mappen kører lige nu. Prøv igen om et øjeblik.",
   "notice.backupInterrupted": "Den seneste sikkerhedskopi stoppede ved design {index} af {total}, \"{name}\", og siden blev genindlæst. Sandsynligvis løb browseren tør for hukommelse ved det: gem det design alene som fil (Eksporter, LYL) eller forenkl dets største meshes, og tag så sikkerhedskopien igen.",
   "notice.backupSkipped": "{count} kunne ikke læses og mangler i sikkerhedskopien: {names}",
+  "notice.backupTruncated": "Sikkerhedskopien er ufuldstændig: serveren afkortede listen på grund af for mange eller for dybt indlejrede mapper.",
   "notice.backupEmptyDesigns": "{count} har intet indhold gemt i denne browser og ligger i sikkerhedskopien som tomme designs: {names}",
   "notice.backupEmptyInBackup": "{count} var allerede tomme i sikkerhedskopien, den indeholder ingen figurer til dem: {names}",
   "notice.folderBackupHeldLost": "Den timevise sikkerhedskopi til sikkerhedskopimappen er sat i bero, så den ikke skubber de ældre sikkerhedskopier ud: {count} har ikke længere indhold i denne browser: {names}",

@@ -7403,6 +7403,7 @@ export const MESSAGES_ZH_TW: Partial<Record<MessageKey, string>> = {
   "notice.autoBackupRunning": "正在自動備份到資料夾，請稍後再試。",
   "notice.backupInterrupted": "上次備份在第 {index} / {total} 個設計「{name}」處停止，頁面已重新載入。很可能是瀏覽器記憶體不足：請把這個設計單獨另存為檔案（匯出，LYL），或簡化其中最大的網格，然後再備份一次。",
   "notice.backupSkipped": "{count} 個無法讀取，未包含在備份中：{names}",
+  "notice.backupTruncated": "備份不完整：由於資料夾過多或巢狀過深，伺服器截斷了清單。",
   "notice.backupEmptyDesigns": "{count} 個在此瀏覽器中沒有儲存的內容，在備份中為空設計：{names}",
   "notice.backupEmptyInBackup": "{count} 個設計在備份中就已是空的，備份裡沒有它們的形狀：{names}",
   "notice.folderBackupHeldLost": "每小時備份到備份資料夾已暫停，以免擠掉那裡較早的備份：{count} 個設計在此瀏覽器中已沒有內容：{names}",

@@ -7395,6 +7395,7 @@ export const MESSAGES_FI: Partial<Record<MessageKey, string>> = {
   "notice.autoBackupRunning": "Automaattinen varmuuskopiointi kansioon on käynnissä. Yritä hetken kuluttua uudelleen.",
   "notice.backupInterrupted": "Edellinen varmuuskopiointi keskeytyi suunnitelman {index}/{total} (”{name}”) kohdalla, ja sivu ladattiin uudelleen. Todennäköisesti selaimen muisti loppui sen kohdalla: tallenna tuo suunnitelma erikseen tiedostoksi (Vie, LYL) tai yksinkertaista sen suurimmat verkot ja varmuuskopioi sitten uudelleen.",
   "notice.backupSkipped": "Lukematta jääneet ({count}) puuttuvat varmuuskopiosta: {names}",
+  "notice.backupTruncated": "Varmuuskopio on puutteellinen: palvelin katkaisi luettelon liian monien tai liian syvästi sisäkkäisten kansioiden vuoksi.",
   "notice.backupEmptyDesigns": "Selaimessa ilman sisältöä olevat ({count}) tallennettiin varmuuskopioon tyhjinä suunnitelmina: {names}",
   "notice.backupEmptyInBackup": "{count} oli jo varmuuskopiossa tyhjiä, siinä ei ole niille muotoja: {names}",
   "notice.folderBackupHeldLost": "Tunnittainen varmuuskopio varmuuskopiokansioon on pysäytetty, jotta se ei syrjäytä kansion vanhempia varmuuskopioita: {count} ei ole enää sisältöä tässä selaimessa: {names}",

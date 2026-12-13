@@ -7395,6 +7395,7 @@ export const MESSAGES_NB: Partial<Record<MessageKey, string>> = {
   "notice.autoBackupRunning": "Den automatiske sikkerhetskopien til mappen kjører nå. Prøv igjen om et øyeblikk.",
   "notice.backupInterrupted": "Den siste sikkerhetskopieringen stoppet ved design {index} av {total}, «{name}», og siden ble lastet inn på nytt. Nettleseren gikk sannsynligvis tom for minne på dette designet: lagre det alene som en fil (Eksporter, LYL) eller forenkle de største nettene i det, og ta sikkerhetskopi på nytt.",
   "notice.backupSkipped": "{count} stk. kunne ikke leses og mangler i sikkerhetskopien: {names}",
+  "notice.backupTruncated": "Sikkerhetskopien er ufullstendig: serveren avkortet listen på grunn av for mange eller for dypt nøstede mapper.",
   "notice.backupEmptyDesigns": "{count} stk. har ikke noe innhold lagret i denne nettleseren og ligger i sikkerhetskopien som tomme design: {names}",
   "notice.backupEmptyInBackup": "{count} var allerede tomme i sikkerhetskopien, den har ingen figurer for dem: {names}",
   "notice.folderBackupHeldLost": "Den timevise sikkerhetskopien til sikkerhetskopimappen er stanset, så den ikke skyver ut de eldre sikkerhetskopiene der: {count} har ikke lenger innhold i denne nettleseren: {names}",

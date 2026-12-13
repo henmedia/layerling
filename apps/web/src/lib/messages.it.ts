@@ -7476,6 +7476,7 @@ export const MESSAGES_IT: Partial<Record<MessageKey, string>> = {
   "notice.autoBackupRunning": "Il backup automatico nella cartella è in corso. Riprova tra un momento.",
   "notice.backupInterrupted": "L'ultimo backup si è fermato al progetto {index} di {total}, «{name}», e la pagina è stata ricaricata. Probabilmente il browser ha esaurito la memoria: salva quel progetto da solo come file (Esporta, LYL) o semplifica le sue mesh più grandi, poi rifai il backup.",
   "notice.backupSkipped": "{count} non sono stati letti e mancano nel backup: {names}",
+  "notice.backupTruncated": "Il backup è incompleto: il server ha troncato l'elenco a causa di troppe cartelle o annidamenti troppo profondi.",
   "notice.backupEmptyDesigns": "{count} non hanno contenuto salvato in questo browser e sono nel backup come progetti vuoti: {names}",
   "notice.backupEmptyInBackup": "{count} erano già vuoti nel backup, non contiene forme per loro: {names}",
   "notice.folderBackupHeldLost": "Il backup orario nella cartella dei backup è sospeso, per non far uscire i backup più vecchi: {count} non hanno più contenuto in questo browser: {names}",

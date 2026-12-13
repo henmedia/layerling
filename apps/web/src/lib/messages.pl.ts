@@ -7427,6 +7427,7 @@ export const MESSAGES_PL: Partial<Record<MessageKey, string>> = {
   "notice.autoBackupRunning": "Trwa automatyczna kopia zapasowa do folderu. Spróbuj ponownie za chwilę.",
   "notice.backupInterrupted": "Ostatnia kopia zapasowa zatrzymała się na projekcie {index} z {total}, „{name}”, a strona została przeładowana. Najpewniej przeglądarce zabrakło pamięci: zapisz ten projekt osobno jako plik (Eksport, LYL) lub uprość jego największe siatki i zrób kopię ponownie.",
   "notice.backupSkipped": "{count} nie udało się odczytać i brakuje ich w kopii: {names}",
+  "notice.backupTruncated": "Kopia zapasowa jest niepełna: serwer skrócił listę z powodu zbyt wielu lub zbyt głęboko zagnieżdżonych folderów.",
   "notice.backupEmptyDesigns": "{count} nie ma zapisanej zawartości w tej przeglądarce i są w kopii jako puste projekty: {names}",
   "notice.backupEmptyInBackup": "{count} były puste już w kopii zapasowej, nie ma w niej dla nich kształtów: {names}",
   "notice.folderBackupHeldLost": "Cogodzinna kopia do folderu kopii zapasowych jest wstrzymana, aby nie wypierała starszych kopii: {count} nie mają już zawartości w tej przeglądarce: {names}",

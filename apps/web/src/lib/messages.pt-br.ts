@@ -7401,6 +7401,7 @@ export const MESSAGES_PT_BR: Partial<Record<MessageKey, string>> = {
   "notice.autoBackupRunning": "O backup automático na pasta está em andamento. Tente de novo daqui a pouco.",
   "notice.backupInterrupted": "O último backup parou no design {index} de {total}, \"{name}\", e a página foi recarregada. Provavelmente o navegador ficou sem memória nele: salve esse design sozinho como arquivo (Exportar, LYL) ou simplifique suas maiores malhas e faça o backup de novo.",
   "notice.backupSkipped": "{count} não puderam ser lidos e faltam no backup: {names}",
+  "notice.backupTruncated": "O backup está incompleto: o servidor truncou a listagem devido a pastas demais ou aninhadas fundo demais.",
   "notice.backupEmptyDesigns": "{count} não têm conteúdo guardado neste navegador e vão no backup como projetos vazios: {names}",
   "notice.backupEmptyInBackup": "{count} já estavam vazios no backup, ele não contém formas para eles: {names}",
   "notice.folderBackupHeldLost": "O backup de hora em hora na pasta de backup está pausado, para não tirar de lá os backups mais antigos: {count} não têm mais conteúdo neste navegador: {names}",

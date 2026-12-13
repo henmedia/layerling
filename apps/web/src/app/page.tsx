@@ -3757,7 +3757,7 @@ export default function Home() {
     try {
       const { createBackupWriter } = await loadBackupZip();
       const writer = createBackupWriter();
-      const { count, skipped } = await writeServerBackup(writer, t("dashboard.backupFallbackName"), (index, total, name) => {
+      const { count, skipped, truncated } = await writeServerBackup(writer, t("dashboard.backupFallbackName"), (index, total, name) => {
         setDashboardNotice(t("notice.backingUp", { index, total }));
         writeBackupProgress({ index, total, name });
       });
@@ -3773,14 +3773,17 @@ export default function Home() {
       writeBackupProgress(null);
       if (count === 0 && skipped.length === 0 && shapes.count === 0) {
         await dropBackupTarget(target);
-        setDashboardNotice(t("notice.backupEmpty"));
+        setDashboardNotice(truncated ? t("notice.backupTruncated") : t("notice.backupEmpty"));
         return;
       }
       const finished = () => {
         const done = backupDoneNotice(count, shapes.count, target.fileName);
         // Shapes that could not be read are named too, as in the browser's backup (Antigravity round 34).
         const left = [...skipped, ...shapes.skipped];
-        setDashboardNotice(left.length ? `${done} ${t("notice.backupSkipped", { count: left.length, names: left.join("; ") })}` : done);
+        const parts = [done];
+        if (left.length) parts.push(t("notice.backupSkipped", { count: left.length, names: left.join("; ") }));
+        if (truncated) parts.push(t("notice.backupTruncated"));
+        setDashboardNotice(parts.join(" "));
       };
       if (await writeBackupTarget(target, writer.finish(), (name, zip) => handOverBackup(name, zip, finished))) finished();
     } catch (error) {

@@ -7493,6 +7493,7 @@ export const MESSAGES_SV: Partial<Record<MessageKey, string>> = {
   "notice.autoBackupRunning": "Den automatiska säkerhetskopieringen till mappen pågår. Försök igen om en stund.",
   "notice.backupInterrupted": "Den senaste säkerhetskopieringen stannade vid design {index} av {total}, \"{name}\", och sidan laddades om. Troligen fick webbläsaren slut på minne för den: spara just den designen för sig som en fil (Exportera, LYL) eller förenkla dess största nät, och säkerhetskopiera sedan igen.",
   "notice.backupSkipped": "{count} kunde inte läsas och saknas i säkerhetskopian: {names}",
+  "notice.backupTruncated": "Säkerhetskopian är ofullständig: servern kapade listan på grund av för många eller för djupt nästlade mappar.",
   "notice.backupEmptyDesigns": "{count} har inget innehåll sparat i den här webbläsaren och ligger i säkerhetskopian som tomma designer: {names}",
   "notice.backupEmptyInBackup": "{count} var redan tomma i säkerhetskopian, den innehåller inga former för dem: {names}",
   "notice.folderBackupHeldLost": "Säkerhetskopian varje timme till säkerhetskopiemappen är pausad, så att den inte tränger ut de äldre säkerhetskopiorna där: {count} har inte längre något innehåll i den här webbläsaren: {names}",

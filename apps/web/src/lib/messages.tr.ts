@@ -7395,6 +7395,7 @@ export const MESSAGES_TR: Partial<Record<MessageKey, string>> = {
   "notice.autoBackupRunning": "Klasöre otomatik yedekleme şu anda çalışıyor. Birazdan yeniden dene.",
   "notice.backupInterrupted": "Son yedekleme {total} tasarımdan {index}. tasarımda (\"{name}\") durdu ve sayfa yeniden yüklendi. Büyük olasılıkla tarayıcının belleği yetmedi: bu tasarımı ayrı bir dosya olarak kaydedin (Dışa aktar, LYL) ya da en büyük ağlarını basitleştirin, sonra yeniden yedekleyin.",
   "notice.backupSkipped": "{count} okunamadı ve yedekte yok: {names}",
+  "notice.backupTruncated": "Yedekleme eksik: sunucu çok fazla veya çok derin iç içe klasör nedeniyle listeyi kesti.",
   "notice.backupEmptyDesigns": "{count} tasarımın bu tarayıcıda depolanmış içeriği yok ve yedekte boş tasarım olarak yer alıyor: {names}",
   "notice.backupEmptyInBackup": "{count} tasarım yedekte zaten boştu, yedekte onlar için şekil yok: {names}",
   "notice.folderBackupHeldLost": "Yedek klasörüne saatlik yedekleme durduruldu, oradaki eski yedekleri dışarı itmesin diye: {count} tasarımın bu tarayıcıda artık içeriği yok: {names}",

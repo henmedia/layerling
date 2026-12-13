@@ -7401,6 +7401,7 @@ export const MESSAGES_HU: Partial<Record<MessageKey, string>> = {
   "notice.autoBackupRunning": "Most fut az automatikus mentés a mappába. Próbáld újra egy kicsit később.",
   "notice.backupInterrupted": "Az utolsó biztonsági mentés a(z) {total} tervből a(z) {index}. tervnél („{name}”) leállt, és az oldal újratöltődött. Valószínűleg a böngészőnek elfogyott a memóriája: mentsd ezt a tervet külön fájlba (Exportálás, LYL), vagy egyszerűsítsd a legnagyobb hálóit, aztán ments újra.",
   "notice.backupSkipped": "{count} nem olvasható, és hiányzik a mentésből: {names}",
+  "notice.backupTruncated": "A biztonsági mentés hiányos: a szerver lerövidítette a listát a túl sok vagy túl mélyen egymásba ágyazott mappa miatt.",
   "notice.backupEmptyDesigns": "Ennyinek nincs tartalma ebben a böngészőben, ezért üres tervként került a biztonsági mentésbe: {count}. Ezek: {names}",
   "notice.backupEmptyInBackup": "{count} terv már a biztonsági mentésben is üres volt, nincsenek bennük alakzatok: {names}",
   "notice.folderBackupHeldLost": "Az óránkénti mentés a biztonsági mentések mappájába szünetel, hogy ne szorítsa ki az ottani régebbi mentéseket: {count} tervnek már nincs tartalma ebben a böngészőben: {names}",

@@ -7421,6 +7421,7 @@ export const MESSAGES_DE: Record<MessageKey, string> = {
   "notice.autoBackupRunning": "Die automatische Sicherung in den Ordner läuft gerade. Versuche es gleich noch einmal.",
   "notice.backupInterrupted": "Die letzte Sicherung brach bei Entwurf {index} von {total} ab, „{name}“, und die Seite wurde neu geladen. Vermutlich hat der Browser dabei keinen Speicher mehr gehabt: Speichere diesen Entwurf einzeln als Datei (Exportieren, LYL) oder vereinfache seine größten Netze, dann sichere noch einmal.",
   "notice.backupSkipped": "{count} ließen sich nicht lesen und fehlen in der Sicherung: {names}",
+  "notice.backupTruncated": "Die Sicherung ist unvollständig: Der Server hat die Auflistung wegen zu vieler oder zu tief verschachtelter Ordner gekürzt.",
   "notice.backupEmptyDesigns": "Zu {count} ist in diesem Browser kein Inhalt gespeichert, sie stehen als leere Entwürfe in der Sicherung: {names}",
   "notice.backupEmptyInBackup": "{count} waren schon in der Sicherung leer, sie enthält keine Formen für sie: {names}",
   "notice.folderBackupHeldLost": "Die stündliche Sicherung in den Sicherungsordner ist angehalten, damit sie die älteren Sicherungen dort nicht verdrängt: Zu {count} hat dieser Browser keinen Inhalt mehr: {names}",

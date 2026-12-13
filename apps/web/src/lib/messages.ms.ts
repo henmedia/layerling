@@ -7395,6 +7395,7 @@ export const MESSAGES_MS: Partial<Record<MessageKey, string>> = {
   "notice.autoBackupRunning": "Sandaran automatik ke folder sedang berjalan. Cuba lagi sebentar lagi.",
   "notice.backupInterrupted": "Sandaran terakhir terhenti pada reka bentuk {index} daripada {total}, \"{name}\", dan halaman dimuat semula. Kemungkinan besar pelayar kehabisan memori ketika memprosesnya: simpan reka bentuk itu secara berasingan sebagai fail (Eksport, LYL) atau ringkaskan mesh terbesarnya, kemudian buat sandaran semula.",
   "notice.backupSkipped": "{count} tidak dapat dibaca dan tiada dalam sandaran: {names}",
+  "notice.backupTruncated": "Sandaran tidak lengkap: pelayan memendekkan senarai kerana terlalu banyak folder atau terlalu dalam bersarang.",
   "notice.backupEmptyDesigns": "{count} tiada kandungan tersimpan dalam pelayar ini dan dimasukkan sebagai reka bentuk kosong dalam sandaran: {names}",
   "notice.backupEmptyInBackup": "{count} sudah kosong dalam backup, ia tidak memegang bentuk untuknya: {names}",
   "notice.folderBackupHeldLost": "Backup setiap jam ke folder backup ditahan supaya ia tidak menolak keluar backup yang lebih lama di sana: {count} tiada kandungan lagi dalam pelayar ini: {names}",

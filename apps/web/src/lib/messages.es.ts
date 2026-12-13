@@ -7501,6 +7501,7 @@ export const MESSAGES_ES: Partial<Record<MessageKey, string>> = {
   "notice.autoBackupRunning": "La copia de seguridad automática en la carpeta está en curso. Vuelve a intentarlo en un momento.",
   "notice.backupInterrupted": "La última copia de seguridad se detuvo en el diseño {index} de {total}, «{name}», y la página se recargó. Lo más probable es que el navegador se quedara sin memoria con él: guarda ese diseño por separado como archivo (Exportar, LYL) o simplifica sus mallas más grandes y vuelve a hacer la copia.",
   "notice.backupSkipped": "{count} no se pudieron leer y faltan en la copia: {names}",
+  "notice.backupTruncated": "La copia de seguridad está incompleta: el servidor truncó la lista por haber demasiadas carpetas o estar demasiado anidadas.",
   "notice.backupEmptyDesigns": "{count} no tienen contenido guardado en este navegador y están en la copia como diseños vacíos: {names}",
   "notice.backupEmptyInBackup": "{count} ya estaban vacíos en la copia de seguridad, no contiene formas para ellos: {names}",
   "notice.folderBackupHeldLost": "La copia horaria en la carpeta de copias de seguridad está en pausa para no desplazar las copias anteriores: {count} ya no tienen contenido en este navegador: {names}",

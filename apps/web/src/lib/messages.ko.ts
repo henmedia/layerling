@@ -7395,6 +7395,7 @@ export const MESSAGES_KO: Partial<Record<MessageKey, string>> = {
   "notice.autoBackupRunning": "폴더로 자동 백업이 진행 중입니다. 잠시 후 다시 시도하세요.",
   "notice.backupInterrupted": "이전 백업이 {total}개 중 {index}번째 디자인인 “{name}”에서 중단되어 페이지가 다시 로드되었습니다. 브라우저 메모리 부족이 원인일 가능성이 높습니다. 해당 디자인만 별도 파일로 저장(내보내기, LYL)하거나 가장 큰 메시를 단순화한 후 다시 백업하세요.",
   "notice.backupSkipped": "{count}개는 읽을 수 없어 백업에서 누락되었습니다: {names}",
+  "notice.backupTruncated": "백업이 불완전합니다: 폴더가 너무 많거나 너무 깊게 중첩되어 서버가 목록을 잘랐습니다.",
   "notice.backupEmptyDesigns": "{count}개는 이 브라우저에 저장된 내용이 없어 빈 디자인으로 백업되었습니다: {names}",
   "notice.backupEmptyInBackup": "{count}개는 백업에서 이미 비어 있었고, 도형이 들어 있지 않습니다: {names}",
   "notice.folderBackupHeldLost": "백업 폴더로의 매시간 백업을 멈췄습니다. 폴더의 이전 백업을 밀어내지 않기 위해서입니다. {count}개는 이 브라우저에 더 이상 내용이 없습니다: {names}",

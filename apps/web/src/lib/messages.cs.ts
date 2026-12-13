@@ -7389,6 +7389,7 @@ export const MESSAGES_CS: Record<MessageKey, string> = {
   "notice.autoBackupRunning": "Právě běží automatická záloha do složky. Zkus to znovu za chvíli.",
   "notice.backupInterrupted": "Poslední záloha se zastavila u návrhu {index} z {total}, „{name}“, a stránka se znovu načetla. Nejspíš u něj prohlížeči došla paměť: ulož tento návrh samostatně jako soubor (Export, LYL) nebo zjednoduš jeho největší sítě a pak zálohuj znovu.",
   "notice.backupSkipped": "{count} se nepodařilo přečíst a v záloze chybí: {names}",
+  "notice.backupTruncated": "Záloha je neúplná: server zkrátil seznam kvůli příliš mnoha nebo příliš hluboko vnořeným složkám.",
   "notice.backupEmptyDesigns": "{count} nemá v tomto prohlížeči uložený obsah a v záloze jsou jako prázdné projekty: {names}",
   "notice.backupEmptyInBackup": "{count} byly prázdné už v záloze, neobsahuje pro ně žádné tvary: {names}",
   "notice.folderBackupHeldLost": "Hodinová záloha do složky záloh je pozastavena, aby nevytlačila starší zálohy v ní: {count} už v tomto prohlížeči nemají obsah: {names}",

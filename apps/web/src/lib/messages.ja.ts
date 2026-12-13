@@ -7403,6 +7403,7 @@ export const MESSAGES_JA: Partial<Record<MessageKey, string>> = {
   "notice.autoBackupRunning": "フォルダーへの自動バックアップを実行中です。少し待ってからもう一度お試しください。",
   "notice.backupInterrupted": "前回のバックアップは {total} 件中 {index} 件目のデザイン「{name}」で止まり、ページが再読みこみされました。おそらくブラウザーのメモリーが不足しました。このデザインだけをファイルとして保存する（エクスポート、LYL）か、最大のメッシュを簡略化してから、もう一度バックアップしてください。",
   "notice.backupSkipped": "{count} 件を読みこめず、バックアップに含まれていません: {names}",
+  "notice.backupTruncated": "バックアップが不完全です：フォルダーが多すぎるか階層が深すぎるため、サーバーが一覧を途中で打ち切りました。",
   "notice.backupEmptyDesigns": "{count}個は、このブラウザーに中身が保存されていないので、空のデザインとしてバックアップに入っています: {names}",
   "notice.backupEmptyInBackup": "{count}個はバックアップの中ですでに空で、形が入っていません: {names}",
   "notice.folderBackupHeldLost": "バックアップフォルダーへの1時間ごとのバックアップを止めています。そこにある古いバックアップを押し出さないためです。{count}個はこのブラウザーに中身がもうありません: {names}",

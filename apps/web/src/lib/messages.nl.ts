@@ -7422,6 +7422,7 @@ export const MESSAGES_NL: Record<MessageKey, string> = {
   "notice.autoBackupRunning": "De automatische back-up naar de map loopt nu. Probeer het zo meteen opnieuw.",
   "notice.backupInterrupted": "De laatste back-up stopte bij ontwerp {index} van {total}, ‘{name}’, en de pagina werd opnieuw geladen. Waarschijnlijk had de browser er geen geheugen meer voor: sla dat ontwerp apart op als bestand (Exporteren, LYL) of vereenvoudig de grootste meshes, en maak dan opnieuw een back-up.",
   "notice.backupSkipped": "{count} konden niet worden gelezen en ontbreken in de back-up: {names}",
+  "notice.backupTruncated": "De back-up is onvolledig: de server heeft de lijst afgebroken vanwege te veel of te diep geneste mappen.",
   "notice.backupEmptyDesigns": "Van {count} is in deze browser geen inhoud opgeslagen; ze staan als lege ontwerpen in de back-up: {names}",
   "notice.backupEmptyInBackup": "{count} waren al leeg in de back-up, er staan geen vormen voor in: {names}",
   "notice.folderBackupHeldLost": "De back-up van elk uur in de back-upmap is gestopt, zodat hij de oudere back-ups daar niet verdringt: {count} hebben geen inhoud meer in deze browser: {names}",

@@ -7422,6 +7422,7 @@ export const MESSAGES_EN = {
   "notice.autoBackupRunning": "The automatic backup into the folder is running. Try again in a moment.",
   "notice.backupInterrupted": "The last backup stopped at design {index} of {total}, \"{name}\", and the page was reloaded. Most likely the browser ran out of memory on it: save that design on its own as a file (Export, LYL) or simplify its largest meshes, then back up again.",
   "notice.backupSkipped": "{count} could not be read and are missing from the backup: {names}",
+  "notice.backupTruncated": "The backup is incomplete: the server truncated the listing because of too many or too deeply nested folders.",
   "notice.backupEmptyDesigns": "{count} have no content stored in this browser and are in the backup as empty designs: {names}",
   "notice.backupEmptyInBackup": "{count} were already empty in the backup, it holds no shapes for them: {names}",
   "notice.folderBackupHeldLost": "The hourly backup into the backup folder is held back, so it does not push out the older backups there: {count} have no content left in this browser: {names}",

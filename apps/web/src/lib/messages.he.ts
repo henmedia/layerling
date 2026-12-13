@@ -7411,6 +7411,7 @@ export const MESSAGES_HE: Partial<Record<MessageKey, string>> = {
   "notice.autoBackupRunning": "הגיבוי האוטומטי לתיקייה פועל כעת. יש לנסות שוב בעוד רגע.",
   "notice.backupInterrupted": "הגיבוי האחרון נעצר בעיצוב {index} מתוך {total}, «{name}», והדף נטען מחדש. כנראה שלדפדפן נגמר הזיכרון עליו: יש לשמור את העיצוב הזה לבד כקובץ (ייצוא, LYL) או לפשט את הרשתות הגדולות ביותר שלו, ואז לגבות שוב.",
   "notice.backupSkipped": "{count} לא ניתן היה לקרוא והם חסרים בגיבוי: {names}",
+  "notice.backupTruncated": "הגיבוי אינו מלא: השרת קיצר את הרשימה בגלל יותר מדי תיקיות או קינון עמוק מדי.",
   "notice.backupEmptyDesigns": "ל-{count} אין תוכן שמור בדפדפן הזה והם בגיבוי כעיצובים ריקים: {names}",
   "notice.backupEmptyInBackup": "{count} היו ריקים כבר בגיבוי, אין בו צורות עבורם: {names}",
   "notice.folderBackupHeldLost": "הגיבוי השעתי לתיקיית הגיבויים הושהה, כדי שלא ידחוק את הגיבויים הישנים שם: ל-{count} כבר אין תוכן בדפדפן הזה: {names}",

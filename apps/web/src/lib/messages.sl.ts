@@ -5773,6 +5773,7 @@ export const MESSAGES_SL: Partial<Record<MessageKey, string>> = {
   "notice.autoBackupRunning": "Samodejna varnostna kopija v mapo pravkar teče. Poskusi znova čez trenutek.",
   "notice.backupInterrupted": "Zadnja varnostna kopija se je ustavila pri načrtu {index} od {total}, »{name}«, in stran se je znova naložila. Najverjetneje je brskalniku zmanjkalo pomnilnika: shrani ta načrt posebej kot datoteko (Izvoz, LYL) ali poenostavi njegove največje mreže in nato ponovi kopiranje.",
   "notice.backupSkipped": "{count} ni bilo mogoče prebrati in manjkajo v kopiji: {names}",
+  "notice.backupTruncated": "Varnostna kopija je nepopolna: strežnik je skrajšal seznam zaradi preveč ali pregloboko gnezdenih map.",
   "notice.backupEmptyDesigns": "{count} v tem brskalniku nima shranjene vsebine in so v kopiji kot prazni projekti: {names}",
   "notice.backupEmptyInBackup": "{count} je bilo praznih že v varnostni kopiji, zanje ne vsebuje oblik: {names}",
   "notice.folderBackupHeldLost": "Urna varnostna kopija v mapo varnostnih kopij je ustavljena, da ne izrine starejših kopij: {count} v tem brskalniku nima več vsebine: {names}",

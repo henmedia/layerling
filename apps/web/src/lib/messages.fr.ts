@@ -7398,6 +7398,7 @@ export const MESSAGES_FR: Partial<Record<MessageKey, string>> = {
   "notice.autoBackupRunning": "La sauvegarde automatique dans le dossier est en cours. Réessayer dans un instant.",
   "notice.backupInterrupted": "La dernière sauvegarde s'est arrêtée au design {index} sur {total}, « {name} », et la page a été rechargée. Le navigateur a très probablement manqué de mémoire : enregistrez ce design seul dans un fichier (Exporter, LYL) ou simplifiez ses plus grands maillages, puis sauvegardez à nouveau.",
   "notice.backupSkipped": "{count} n'ont pas pu être lus et manquent dans la sauvegarde : {names}",
+  "notice.backupTruncated": "La sauvegarde est incomplète : le serveur a tronqué la liste en raison de dossiers trop nombreux ou trop imbriqués.",
   "notice.backupEmptyDesigns": "{count} n'ont aucun contenu enregistré dans ce navigateur et figurent dans la sauvegarde comme designs vides : {names}",
   "notice.backupEmptyInBackup": "{count} étaient déjà vides dans la sauvegarde, elle ne contient aucune forme pour eux : {names}",
   "notice.folderBackupHeldLost": "La sauvegarde horaire dans le dossier de sauvegarde est suspendue, pour ne pas évincer les sauvegardes plus anciennes : {count} n'ont plus de contenu dans ce navigateur : {names}",

@@ -7395,6 +7395,7 @@ export const MESSAGES_PT_PT: Partial<Record<MessageKey, string>> = {
   "notice.autoBackupRunning": "A cópia de segurança automática para a pasta está a decorrer. Tenta novamente daqui a pouco.",
   "notice.backupInterrupted": "A última cópia de segurança parou no projeto {index} de {total}, \"{name}\", e a página foi recarregada. Provavelmente, o navegador ficou sem memória ao processá-lo: guarda esse projeto individualmente como ficheiro (Exportar, LYL) ou simplifica as maiores malhas e depois volta a criar a cópia de segurança.",
   "notice.backupSkipped": "Não foi possível ler {count} projetos, que ficaram de fora da cópia de segurança: {names}",
+  "notice.backupTruncated": "A cópia de segurança está incompleta: o servidor truncou a lista devido a demasiadas pastas ou demasiado aninhadas.",
   "notice.backupEmptyDesigns": "{count} projetos não têm conteúdo guardado neste navegador e foram incluídos na cópia de segurança como projetos vazios: {names}",
   "notice.backupEmptyInBackup": "{count} já estavam vazios na cópia de segurança, ela não contém formas para eles: {names}",
   "notice.folderBackupHeldLost": "A cópia de segurança de hora a hora na pasta de cópias está em pausa, para não afastar as cópias mais antigas: {count} já não têm conteúdo neste navegador: {names}",

@@ -208,7 +208,7 @@ type StoreDesign = { fileName: string; name: string; path?: string; thumbnailUrl
  */
 export async function writeServerBackup(writer: BackupWriter, fallbackName: string, onProgress: (index: number, total: number, name: string) => void) {
   const response = await fetch(`${SHARED_PROJECTS_ENDPOINT}?all=1`, { cache: "no-store" });
-  const payload = await response.json() as { projects?: StoreDesign[]; emptyFolders?: string[]; error?: string };
+  const payload = await response.json() as { projects?: StoreDesign[]; emptyFolders?: string[]; truncated?: boolean; error?: string };
   if (!response.ok) throw new Error(payload.error ?? `HTTP ${response.status}`);
   // An older server answers `all=1` with the top folder only: a backup of that would quietly leave out the folders.
   if (!Array.isArray(payload.emptyFolders)) throw new Error("This server cannot list all of its designs yet");
@@ -230,7 +230,7 @@ export async function writeServerBackup(writer: BackupWriter, fallbackName: stri
     if (thumbnail) writer.add(backupThumbnailPath(names[index]), thumbnail);
   }
   backupFolderPaths((payload.emptyFolders ?? []).map(folderNames)).forEach((name) => writer.add(name, new Uint8Array()));
-  return { count: designs.length - skipped.length, skipped };
+  return { count: designs.length - skipped.length, skipped, truncated: Boolean(payload.truncated) };
 }
 
 /**
