@@ -3,7 +3,7 @@
 import { GuideHelpLink } from "@/components/GuideHelpLink";
 import { MovableToolPanel } from "@/components/workplane/MovableToolPanel";
 import { Check, X } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { numberLocale, t } from "@/lib/i18n";
 import { CUSTOM_THREAD_INSERT, THREAD_INSERT_SIZES, type ThreadInsertResult, type ThreadInsertSpec } from "@/lib/threadInsert";
 import { useLanguage } from "@/lib/useLanguage";
@@ -75,10 +75,16 @@ export function ThreadInsertPanel({
   useLanguage();
   const title = t("threadInsert.title");
   const millimetres = (value: number) => (Math.round(value * 100) / 100).toLocaleString(numberLocale());
+  const focusedRef = useRef<"x" | "y" | null>(null);
   const [xText, setXText] = useState("");
   const [yText, setYText] = useState("");
-  useEffect(() => setXText(coordinates ? millimetres(coordinates.x) : ""), [coordinates?.x]);
-  useEffect(() => setYText(coordinates ? millimetres(coordinates.y) : ""), [coordinates?.y]);
+  useEffect(() => { if (focusedRef.current !== "x") setXText(coordinates ? millimetres(coordinates.x) : ""); }, [coordinates?.x]);
+  useEffect(() => { if (focusedRef.current !== "y") setYText(coordinates ? millimetres(coordinates.y) : ""); }, [coordinates?.y]);
+  const blurCoordinate = (axis: "x" | "y") => {
+    if (focusedRef.current === axis) focusedRef.current = null;
+    if (axis === "x") setXText(coordinates ? millimetres(coordinates.x) : "");
+    else setYText(coordinates ? millimetres(coordinates.y) : "");
+  };
   const changeCoordinate = (axis: "x" | "y", text: string) => {
     if (axis === "x") setXText(text);
     else setYText(text);
@@ -163,11 +169,11 @@ export function ThreadInsertPanel({
               <div className="shell-opening-options">
                 <label>
                   <span>X (mm)</span>
-                  <input type="text" inputMode="decimal" aria-label={t("threadInsert.positionX")} value={xText} disabled={busy} onChange={(event) => changeCoordinate("x", event.target.value)} />
+                  <input type="text" inputMode="decimal" aria-label={t("threadInsert.positionX")} value={xText} disabled={busy} onFocus={() => { focusedRef.current = "x"; }} onBlur={() => blurCoordinate("x")} onChange={(event) => changeCoordinate("x", event.target.value)} />
                 </label>
                 <label>
                   <span>Y (mm)</span>
-                  <input type="text" inputMode="decimal" aria-label={t("threadInsert.positionY")} value={yText} disabled={busy} onChange={(event) => changeCoordinate("y", event.target.value)} />
+                  <input type="text" inputMode="decimal" aria-label={t("threadInsert.positionY")} value={yText} disabled={busy} onFocus={() => { focusedRef.current = "y"; }} onBlur={() => blurCoordinate("y")} onChange={(event) => changeCoordinate("y", event.target.value)} />
                 </label>
               </div>
               <span>{t("threadInsert.positionHint")}</span>
