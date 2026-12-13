@@ -244,18 +244,27 @@ export function createHirthGeometry(width: number, height: number, depth: number
     return { u: Math.cos(angle) * along, v: Math.sin(angle) * along };
   };
   const at = (point: { u: number; v: number }, y: number): [number, number, number] => [point.u * rx, y, point.v * rz];
-  const push = (points: Array<[number, number, number]>, normal: (point: [number, number, number]) => [number, number, number]) => {
-    for (const point of points) {
-      positions.push(...point);
-      normals.push(...normal(point));
-    }
-  };
+  const rx2 = rx * rx;
+  const rz2 = rz * rz;
   const flat = (a: [number, number, number], b: [number, number, number], c: [number, number, number], outward: [number, number, number]) => {
-    const n = new THREE.Vector3().crossVectors(new THREE.Vector3(...b).sub(new THREE.Vector3(...a)), new THREE.Vector3(...c).sub(new THREE.Vector3(...a)));
-    if (n.lengthSq() < 1e-24) return;
-    const flip = n.dot(new THREE.Vector3(...outward)) < 0;
-    n.normalize().multiplyScalar(flip ? -1 : 1);
-    push(flip ? [a, c, b] : [a, b, c], () => [n.x, n.y, n.z]);
+    const abx = b[0] - a[0], aby = b[1] - a[1], abz = b[2] - a[2];
+    const acx = c[0] - a[0], acy = c[1] - a[1], acz = c[2] - a[2];
+    let nx = aby * acz - abz * acy;
+    let ny = abz * acx - abx * acz;
+    let nz = abx * acy - aby * acx;
+    const lenSq = nx * nx + ny * ny + nz * nz;
+    if (lenSq < 1e-24) return;
+    const flip = nx * outward[0] + ny * outward[1] + nz * outward[2] < 0;
+    const invLen = (flip ? -1 : 1) / Math.sqrt(lenSq);
+    nx *= invLen;
+    ny *= invLen;
+    nz *= invLen;
+    if (flip) {
+      positions.push(a[0], a[1], a[2], c[0], c[1], c[2], b[0], b[1], b[2]);
+    } else {
+      positions.push(a[0], a[1], a[2], b[0], b[1], b[2], c[0], c[1], c[2]);
+    }
+    normals.push(nx, ny, nz, nx, ny, nz, nx, ny, nz);
   };
   // Which flat of a bore with flats a piece of its wall between two bottom points lies on: 1 on +x, -1 on -x,
   // 0 on the round part. Both ends decide, so the round part's ends at a corner stay round.
@@ -266,17 +275,27 @@ export function createHirthGeometry(width: number, height: number, depth: number
     if (flat.double && b1[0] <= -flat.offset + 1e-6 && b2[0] <= -flat.offset + 1e-6) return -1;
     return 0;
   };
-  const radial = (point: [number, number, number], sign: number, side = 0): [number, number, number] => {
+  const pushRadial = (px: number, pz: number, sign: number, side: number) => {
     // The wall of a bore with flats faces in from the flat, or from the round part as a true circle.
     if (shapedBore && sign < 0) {
-      if (side !== 0) return [-side, 0, 0];
-      const length = Math.hypot(point[0], point[2]);
-      return length > 1e-12 ? [-point[0] / length, 0, -point[2] / length] : [0, 0, 0];
+      if (side !== 0) {
+        normals.push(-side, 0, 0);
+        return;
+      }
+      const length = Math.hypot(px, pz);
+      if (length > 1e-12) normals.push(-px / length, 0, -pz / length);
+      else normals.push(0, 0, 0);
+      return;
     }
-    const n = new THREE.Vector3((point[0] / (rx * rx)) * sign, 0, (point[2] / (rz * rz)) * sign);
-    if (n.lengthSq() < 1e-24) return [0, 0, 0];
-    n.normalize();
-    return [n.x, n.y, n.z];
+    const nx = (px / rx2) * sign;
+    const nz = (pz / rz2) * sign;
+    const lenSq = nx * nx + nz * nz;
+    if (lenSq < 1e-24) {
+      normals.push(0, 0, 0);
+      return;
+    }
+    const invLen = 1 / Math.sqrt(lenSq);
+    normals.push(nx * invLen, 0, nz * invLen);
   };
   type P = [number, number, number];
   // A piece of the outer wall (sign 1) or the bore's (-1) between two rays, from the bottom b1, b2 up to
@@ -285,14 +304,50 @@ export function createHirthGeometry(width: number, height: number, depth: number
   const wall = (b1: P, b2: P, t1: P, t2: P, sign: number, low1?: P, low2?: P) => {
     const polygon: P[] = low1 ? [b2, t2, t1, low1, b1] : low2 ? [b1, b2, low2, t2, t1] : [b1, b2, t2, t1];
     const side = sign < 0 ? flatSide(b1, b2) : 0;
+    const a = polygon[0];
     for (let corner = 1; corner + 1 < polygon.length; corner += 1) {
-      const a = polygon[0];
       const b = polygon[corner];
       const c = polygon[corner + 1];
-      const n = new THREE.Vector3().crossVectors(new THREE.Vector3(...b).sub(new THREE.Vector3(...a)), new THREE.Vector3(...c).sub(new THREE.Vector3(...a)));
-      if (n.lengthSq() < 1e-24) continue;
-      const facing = new THREE.Vector3(...radial([(a[0] + b[0] + c[0]) / 3, 0, (a[2] + b[2] + c[2]) / 3], sign, side));
-      push(n.dot(facing) >= 0 ? [a, b, c] : [a, c, b], (point) => radial(point, sign, side));
+      const abx = b[0] - a[0], aby = b[1] - a[1], abz = b[2] - a[2];
+      const acx = c[0] - a[0], acy = c[1] - a[1], acz = c[2] - a[2];
+      const nx = aby * acz - abz * acy;
+      const ny = abz * acx - abx * acz;
+      const nz = abx * acy - aby * acx;
+      if (nx * nx + ny * ny + nz * nz < 1e-24) continue;
+      const mx = (a[0] + b[0] + c[0]) / 3;
+      const mz = (a[2] + b[2] + c[2]) / 3;
+      let fx = 0, fz = 0;
+      if (shapedBore && sign < 0) {
+        if (side !== 0) {
+          fx = -side;
+        } else {
+          const length = Math.hypot(mx, mz);
+          if (length > 1e-12) {
+            fx = -mx / length;
+            fz = -mz / length;
+          }
+        }
+      } else {
+        const rnx = (mx / rx2) * sign;
+        const rnz = (mz / rz2) * sign;
+        const rLenSq = rnx * rnx + rnz * rnz;
+        if (rLenSq >= 1e-24) {
+          const inv = 1 / Math.sqrt(rLenSq);
+          fx = rnx * inv;
+          fz = rnz * inv;
+        }
+      }
+      if (nx * fx + nz * fz >= 0) {
+        positions.push(a[0], a[1], a[2], b[0], b[1], b[2], c[0], c[1], c[2]);
+        pushRadial(a[0], a[2], sign, side);
+        pushRadial(b[0], b[2], sign, side);
+        pushRadial(c[0], c[2], sign, side);
+      } else {
+        positions.push(a[0], a[1], a[2], c[0], c[1], c[2], b[0], b[1], b[2]);
+        pushRadial(a[0], a[2], sign, side);
+        pushRadial(c[0], c[2], sign, side);
+        pushRadial(b[0], b[2], sign, side);
+      }
     }
   };
   const tops = (flank: number, i: { u: number; v: number }, o: { u: number; v: number }): [P, P] => [at(i, surfaceY(flank, i.u, i.v)), at(o, surfaceY(flank, o.u, o.v))];
