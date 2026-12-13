@@ -46,6 +46,8 @@ describe("error messages for people", () => {
       ["SVG top view contains no visible edges", "error.svgProjectionEmpty"],
       ["The profile outline has a zero-length line", "error.primitiveDimensions"],
       ["A loft to a point cannot be turned, tilted, smoothed or chamfered", "error.primitiveDimensions"],
+      ["The loft's bottom lip is not valid", "error.primitiveDimensions"],
+      ["The loft's top lip is not valid", "error.primitiveDimensions"],
       ["A sweep bend axis is not a unit vector", "error.primitiveDimensions"],
       ["The tapered sides did not close into one shell (2)", "error.solidNotValid"],
       ["The loft through its sections with its opening did not become one solid", "error.solidNotValid"],
