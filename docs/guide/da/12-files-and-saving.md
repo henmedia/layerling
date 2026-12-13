@@ -92,7 +92,7 @@ Klik på {{ui:editor.export}} eller tryk [[Ctrl]]+[[E]].
 
 Dækker vinduet noget, trækker du det i titellinjen hen til et andet sted; import- og vedhæftningsvinduerne flyttes på samme måde. Et dobbeltklik på titellinjen lægger det tilbage.
 
-![Eksportvinduet med formaterne STL, 3MF, OBJ, STEP, SVG, PNG, LYL og 2D.](shot:export-panel)
+![Eksportvinduet med formaterne STL, 3MF, OBJ, STEP, SVG, DXF, PNG, LYL og 2D.](shot:export-panel)
 
 Øverst er filnavnet, nedenunder vælger du formatet. Det foreslåede navn er designets; eksporteres ét af flere emner med sit eget navn, er det emnets navn. Med noget valgt eksporteres kun markeringen, ellers hele designet. Hvis markeringen udelader synlige dele, siger vinduet det tydeligt, og {{ui:export.selectAll}} vælger alt synligt i ét klik. Når filen er skrevet, lukker vinduet af sig selv; hvis eksporten fejler, bliver det stående med beskeden.
 
@@ -140,7 +140,7 @@ Under PDF eller SVG kan du udfylde {{ui:export.drawing.number}}, {{ui:export.dra
 
 {{ui:export.drawing.dimensions}} åbner et vindue til egne mål, én visning ad gangen. Klik på to hjørner eller hulcentre, eller på én lige kant, og derefter der, hvor målelinjen skal ligge: ved siden af punkterne måler den lodret, over eller under dem vandret, mellem dem direkte fra det ene til det andet; {{ui:drawingDimensions.direction}} låser retningen. Et klik på kanten af et hul giver dets diameter. Målene bliver hos designet, også i dets `.lyl`-fil, og står i PDF'en og SVG'en. Ændrer du delen, så et måls hjørner forsvinder, udelades det på tegningen, og vinduet markerer det.
 
-Print i 100% eller "faktisk størrelse", ellers passer længderne ikke. Det tegningen ikke gør: gevind, dybder, tolerancer og boringer i en vinkel målsættes ikke, og størrelserne kommer fra modellen som et mesh, så de er nominelle. En meget detaljeret del (over 100.000 trekanter) eller mere end 200 boringer afvises med en besked; vælg færre objekter så.
+Print i 100% eller "faktisk størrelse", ellers passer længderne ikke. Det tegningen ikke gør: gevind, dybder, tolerancer og boringer i en vinkel målsættes ikke, og størrelserne kommer fra modellen som et mesh, så de er nominelle. En meget detaljeret del (over 400.000 trekanter) eller mere end 200 boringer afvises med en besked; vælg færre objekter så.
 
 Projektionen er baseret på Cadverix-3D-tegningsarbejdet af WC3D.
 
@@ -182,7 +182,7 @@ layerling er først og fremmest lavet til at bygge eksakte CAD-legemer: en cylin
 
 ## Forenkling af et importeret mesh
 
-Et scannet eller skulptureret mesh har ofte langt flere trekanter end dets form har brug for, og hver eneste af dem bæres med mens du flytter, skærer og gemmer. {{ui:simplify.title}} i Modificér-gruppen (eller i højreklik-menuen på formen) viser meshet som det er ved siden af hvad en valgt andel af dets trekanter ville efterlade af det; begge visninger drejer og zoomer sammen med arbejdsplanets museknapper. Sæt hvor meget der skal beholdes som en procent eller et antal trekanter, og {{ui:simplify.apply}} tager det lettere mesh. Resultatet er et almindeligt mesh: for resultatet af en skæring eller sammenfletning opgives {{ui:group.edit}} og dets originale dele. Med {{ui:simplify.keepEdges}} slået til, som det er fra start, bliver skarpe kanter og kanterne af huller præcis, hvor de er, mens plane flader stadig mister de fleste trekanter; slået fra må forenklingen runde dem af for et lavere antal.
+Et scannet eller skulptureret mesh har ofte langt flere trekanter end dets form har brug for, og hver eneste af dem bæres med mens du flytter, skærer og gemmer. {{ui:simplify.title}} i {{ui:editor.section.surface}}-gruppen (eller i højreklik-menuen på formen) viser meshet som det er ved siden af hvad en valgt andel af dets trekanter ville efterlade af det; begge visninger drejer og zoomer sammen med arbejdsplanets museknapper. Sæt hvor meget der skal beholdes som en procent eller et antal trekanter, og {{ui:simplify.apply}} tager det lettere mesh. Resultatet er et almindeligt mesh: for resultatet af en skæring eller sammenfletning opgives {{ui:group.edit}} og dets originale dele. Med {{ui:simplify.keepEdges}} slået til, som det er fra start, bliver skarpe kanter og kanterne af huller præcis, hvor de er, mens plane flader stadig mister de fleste trekanter; slået fra må forenklingen runde dem af for et lavere antal.
 Stopper forenklingen over det antal, du bad om, siger vinduet det og hvorfor: med {{ui:simplify.keepEdges}} slået til kan et legeme af plane flader og skarpe kanter, som kasser og kiler, ofte ikke miste flere.
 
 At skære, flette og finde fælles med et importeret mesh beregnes i din browser, så arbejdsområdeindstillingerne begrænser hvor mange trekanter et sådant mesh må have ({{ui:workspace.booleanTriangleLimit}}). Et mesh over grænsen behandles ikke, og beskeden navngiver dets trekantsantal; forenkl meshet først, eller hæv grænsen hvis din computer kan klare det.
@@ -209,7 +209,7 @@ Når layerling kører på din egen computer eller webserver, kan det tilbyde en 
 
 To ting gør det hurtigere: {{ui:dashboard.sendAllToServer}} på startsiden lægger alle designs i denne browser på serveren i én omgang, og at sætte kryds i {{ui:dashboard.newOnServer}} får hvert nyt design til at starte i servermappen, så det gemmes der fra den første ændring. Med krydset starter alt det andet, der skaber et design, også der: at åbne eller importere en fil, {{ui:dashboard.restoreBackup}} (med sikkerhedskopiens mapper), at duplikere og at hente en tilstand fra historikken, hver gang i den servermappe du havde åben; {{ui:shared.newFolder}} på startsiden opretter så en mappe på serveren. Et design der laves i de første øjeblikke venter, til serveren har svaret. Når nye designs altid skal starte på serveren, og denne browser ikke har nogen designs af sine egne, viser startsiden kun serverens designs. Krydset gemmes i denne browser. Et design der ikke kan komme derop - dets navn er optaget på serveren, for eksempel - bliver i browseren, og beskeden siger hvor mange.
 
-De andre eksportformater (STL, 3MF, OBJ, STEP, SVG, PNG og tegningen) kan komme i den samme mappe: i eksportvinduet skriver {{ui:export.saveToShared}} filen ved siden af dit design, eller ind i den mappe du har åben på startsiden for et design der ikke ligger på serveren. Et program der deler mappen, som en slicer i Docker, kan åbne den derfra. Filen dukker ikke op i listen over designs. Er der allerede en fil med det navn, siger beskeden det, og trykker du på knappen igen, erstattes den.
+De andre eksportformater (STL, 3MF, OBJ, STEP, SVG, DXF, PNG og tegningen) kan komme i den samme mappe: i eksportvinduet skriver {{ui:export.saveToShared}} filen ved siden af dit design, eller ind i den mappe du har åben på startsiden for et design der ikke ligger på serveren. Et program der deler mappen, som en slicer i Docker, kan åbne den derfra. Filen dukker ikke op i listen over designs. Er der allerede en fil med det navn, siger beskeden det, og trykker du på knappen igen, erstattes den.
 
 Det er ikke samtidig redigering: den der åbner en fil arbejder på sin egen kopi. Hvis en anden har ændret filen i mellemtiden, nægter layerling at overskrive den.
 

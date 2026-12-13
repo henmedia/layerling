@@ -114,4 +114,4 @@ Fă clic pe o constatare: **vederea pe straturi** se deschide la primul strat la
 
 ## Când ești gata
 
-Alege {{ui:editor.export}} și apoi **STL** sau **3MF**. STL este cel mai simplu format. 3MF păstrează numele și culorile corpurilor individuale și este de aceea util când printezi în mai multe culori. Fereastra de export arată și câte grame și metri de filament ar consuma piesa printată plină. Mai multe în [Fișiere și salvare](chapter:files-and-saving).
+Alege {{ui:editor.export}} și apoi **STL** sau **3MF**. STL este cel mai simplu format. 3MF păstrează numele și culorile corpurilor individuale și este de aceea util când printezi în mai multe culori. Fereastra de export estimează și câte grame și metri de filament ar consuma piesa cu pereți și umplere (și arată greutatea plină dedesubt). Mai multe în [Fișiere și salvare](chapter:files-and-saving).

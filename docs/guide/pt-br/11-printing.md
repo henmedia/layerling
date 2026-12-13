@@ -114,4 +114,4 @@ Clique numa constatação: a **visualização de camadas** abre na primeira cama
 
 ## Quando estiver pronto
 
-Escolha {{ui:editor.export}} e depois **STL** ou **3MF**. STL é o formato mais simples. 3MF guarda os nomes e as cores de cada sólido e por isso é prático quando você imprime em várias cores. A janela de exportação também mostra quantos gramas e metros de filamento a peça gastaria impressa maciça. Mais em [Arquivos e salvamento](chapter:files-and-saving).
+Escolha {{ui:editor.export}} e depois **STL** ou **3MF**. STL é o formato mais simples. 3MF guarda os nomes e as cores de cada sólido e por isso é prático quando você imprime em várias cores. A janela de exportação também estima quantos gramas e metros de filamento a peça gastaria com paredes e preenchimento (e mostra o peso maciço embaixo). Mais em [Arquivos e salvamento](chapter:files-and-saving).

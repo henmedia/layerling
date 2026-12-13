@@ -114,4 +114,4 @@ Kattints egy találatra: a **rétegnézet** az első érintett rétegnél nyíli
 
 ## Ha kész vagy
 
-Válaszd az {{ui:editor.export}} lehetőséget, majd az **STL** vagy a **3MF** formátumot. Az STL a legegyszerűbb formátum. A 3MF megtartja az egyes testek nevét és színét, ezért hasznos, ha több színnel nyomtatsz. Az exportálási ablak azt is mutatja, hány gramm és méter filament kellene az alkatrészhez tömören nyomtatva. Bővebben a [Fájlok és mentés](chapter:files-and-saving) fejezetben.
+Válaszd az {{ui:editor.export}} lehetőséget, majd az **STL** vagy a **3MF** formátumot. Az STL a legegyszerűbb formátum. A 3MF megtartja az egyes testek nevét és színét, ezért hasznos, ha több színnel nyomtatsz. Az exportálási ablak azt is megbecsüli, hány gramm és méter filament kellene az alkatrészhez falakkal és kitöltéssel (alatta pedig a tömör súlyt is mutatja). Bővebben a [Fájlok és mentés](chapter:files-and-saving) fejezetben.

@@ -183,7 +183,7 @@ Vuoi che il testo segua il bordo di una moneta, un coperchio o un anello invece 
 
 ![Il testo segue un cerchio. Tutte le lettere poggiano sulla stessa linea.](shot:curved-text)
 
-Attivandola, il testo segue il cerchio. Tutte le lettere poggiano sulla stessa linea di base e hanno una spaziatura uniforme, come nel testo normale. Ci sono cinque impostazioni:
+Attivandola, il testo segue il cerchio. Tutte le lettere poggiano sulla stessa linea di base e hanno una spaziatura uniforme, come nel testo normale. Ci sono sei impostazioni:
 
 - **{{ui:prop.textRadius}}** (da 5 a 500 mm): raggio del cerchio su cui si dispone la linea di base delle lettere. Le lettere restano al loro posto; cambia solo la loro curvatura.
 - **{{ui:prop.textLetterWidth}}** (da 25 a 400 %): quanto è larga ogni lettera, in percentuale rispetto alla sua larghezza originale. Sotto 100 le lettere si stringono, sopra si allargano; l'altezza resta, e l'arco che occupano si allunga o si accorcia con loro. Per esempio per una scritta alta e stretta su una moneta. Nel testo dritto lo fa {{ui:prop.textStretch}} con la cornice.

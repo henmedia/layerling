@@ -114,4 +114,4 @@ Bir bulguya tıklayın: **katman görünümü** ilgili ilk katmanda açılır, k
 
 ## Hazır olduğunuzda
 
-{{ui:editor.export}} öğesini ve ardından **STL** veya **3MF** biçimini seçin. STL en basit biçimdir. 3MF tek tek gövdelerin adlarını ve renklerini korur, bu nedenle çok renkli baskı yaparken kullanışlıdır. Dışa aktarma penceresi ayrıca parçanın tam dolu basıldığında kaç gram ve kaç metre filament harcayacağını gösterir. Ayrıntılar [Dosyalar, kaydetme ve paylaşma](chapter:files-and-saving) bölümündedir.
+{{ui:editor.export}} öğesini ve ardından **STL** veya **3MF** biçimini seçin. STL en basit biçimdir. 3MF tek tek gövdelerin adlarını ve renklerini korur, bu nedenle çok renkli baskı yaparken kullanışlıdır. Dışa aktarma penceresi ayrıca parçanın duvarlar ve dolguyla kaç gram ve kaç metre filament harcayacağını tahmin eder (ve altta tam dolu ağırlığını gösterir). Ayrıntılar [Dosyalar, kaydetme ve paylaşma](chapter:files-and-saving) bölümündedir.

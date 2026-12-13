@@ -114,4 +114,4 @@ Fai clic su un risultato: la **vista degli strati** si apre al primo strato inte
 
 ## Quando il pezzo è pronto
 
-Scegli {{ui:editor.export}}, poi **STL** o **3MF**. STL è il formato più semplice. 3MF conserva i nomi e i colori dei singoli corpi, quindi è comodo per la stampa multicolore. La finestra di esportazione mostra anche quanti grammi e metri di filamento servirebbero per stampare il pezzo pieno. Altre informazioni in [File e salvataggio](chapter:files-and-saving).
+Scegli {{ui:editor.export}}, poi **STL** o **3MF**. STL è il formato più semplice. 3MF conserva i nomi e i colori dei singoli corpi, quindi è comodo per la stampa multicolore. La finestra di esportazione stima anche quanti grammi e metri di filamento servirebbero per stampare il pezzo con pareti e riempimento (e mostra sotto il peso pieno). Altre informazioni in [File e salvataggio](chapter:files-and-saving).

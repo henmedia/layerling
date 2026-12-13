@@ -114,4 +114,4 @@ FLSun、SeeMeCNC 等品牌的三角洲（Delta）印表機以及 Anycubic Predat
 
 ## 準備就緒時
 
-點擊 {{ui:editor.export}}，然後選擇 **STL** 或 **3MF**。STL 是最簡單的格式。3MF 會保留各個實體的名稱與顏色，因此多色列印時很方便。匯出視窗也會顯示零件以實心列印時需要多少克、多少公尺線材。更多內容見[檔案與儲存](chapter:files-and-saving)。
+點擊 {{ui:editor.export}}，然後選擇 **STL** 或 **3MF**。STL 是最簡單的格式。3MF 會保留各個實體的名稱與顏色，因此多色列印時很方便。匯出視窗也會估算零件帶壁與填充列印時需要多少克、多少公尺線材（並在下方顯示實心重量）。更多內容見[檔案與儲存](chapter:files-and-saving)。

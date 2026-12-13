@@ -185,7 +185,7 @@ Vrei ca scrisul să nu meargă drept, ci să urmeze marginea unei monede, a unui
 
 ![Textul urmează un cerc. Toate literele stau pe o linie comună.](shot:curved-text)
 
-Odată ce o activezi, textul merge de-a lungul cercului. Toate literele stau pe aceeași linie de bază, la fel de uniform ca la textul normal. Există cinci setări:
+Odată ce o activezi, textul merge de-a lungul cercului. Toate literele stau pe aceeași linie de bază, la fel de uniform ca la textul normal. Există șase setări:
 
 - **{{ui:prop.textRadius}}** (5 până la 500 mm): Raza cercului pe care merge linia de bază a literelor. Literele rămân unde sunt; se schimbă doar curbura lor.
 - **{{ui:prop.textLetterWidth}}** (25 până la 400 %): Cât de lată este desenată fiecare literă, în procente din propria lățime. Sub 100 literele devin mai înguste, peste 100 mai late; înălțimea lor rămâne, iar arcul pe care îl ocupă crește sau scade odată cu ele. De exemplu pentru un scris înalt și îngust pe o monedă. La textul drept {{ui:prop.textStretch}} face asta prin cadru.

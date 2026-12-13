@@ -112,4 +112,4 @@ Klik op een bevinding: de **laagweergave** opent op de eerste laag die het betre
 
 ## Als je klaar bent
 
-Kies {{ui:editor.export}} en daarna **STL** of **3MF**. STL is het eenvoudigste formaat. 3MF bewaart namen en kleuren van de afzonderlijke lichamen en is daarom handig als je in meerdere kleuren print. Het exportvenster laat ook zien hoeveel gram en meter filament het onderdeel massief geprint zou kosten. Meer in [Bestanden en opslaan](chapter:bestanden-en-opslaan).
+Kies {{ui:editor.export}} en daarna **STL** of **3MF**. STL is het eenvoudigste formaat. 3MF bewaart namen en kleuren van de afzonderlijke lichamen en is daarom handig als je in meerdere kleuren print. Het exportvenster schat ook hoeveel gram en meter filament het onderdeel met wanden en vulling zou kosten (en toont eronder het massieve gewicht). Meer in [Bestanden en opslaan](chapter:bestanden-en-opslaan).

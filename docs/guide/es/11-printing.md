@@ -114,4 +114,4 @@ Haz clic en un hallazgo: la **vista de capas** se abre en la primera capa a la q
 
 ## Cuando lo tengas listo
 
-Elige {{ui:editor.export}} y luego **STL** o **3MF**. STL es el formato más sencillo. 3MF conserva los nombres y los colores de cada cuerpo, así que es práctico cuando imprimes en varios colores. La ventana de exportación también muestra cuántos gramos y metros de filamento necesitaría la pieza impresa maciza. Más en [Archivos y guardado](chapter:files-and-saving).
+Elige {{ui:editor.export}} y luego **STL** o **3MF**. STL es el formato más sencillo. 3MF conserva los nombres y los colores de cada cuerpo, así que es práctico cuando imprimes en varios colores. La ventana de exportación también estima cuántos gramos y metros de filamento necesitaría la pieza con paredes y relleno (y muestra debajo el peso macizo). Más en [Archivos y guardado](chapter:files-and-saving).

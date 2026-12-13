@@ -114,4 +114,4 @@ Kliknij wynik: **widok warstw** otwiera się na pierwszej warstwie, której doty
 
 ## Gdy wszystko gotowe
 
-Wybierz {{ui:editor.export}}, a potem **STL** albo **3MF**. STL to najprostszy format. 3MF zachowuje nazwy i kolory poszczególnych brył, więc przydaje się, gdy drukujesz w kilku kolorach. Okno eksportu pokazuje też, ile gramów i metrów filamentu zużyłaby część wydrukowana jako pełna. Więcej w rozdziale [Pliki i zapis](chapter:files-and-saving).
+Wybierz {{ui:editor.export}}, a potem **STL** albo **3MF**. STL to najprostszy format. 3MF zachowuje nazwy i kolory poszczególnych brył, więc przydaje się, gdy drukujesz w kilku kolorach. Okno eksportu szacuje też, ile gramów i metrów filamentu zużyłaby część ze ściankami i wypełnieniem (a pod spodem pokazuje masę dla pełnego wydruku). Więcej w rozdziale [Pliki i zapis](chapter:files-and-saving).

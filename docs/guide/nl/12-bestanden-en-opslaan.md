@@ -90,7 +90,7 @@ Bijlagen worden net als al het andere met het ontwerp opgeslagen: in de browser,
 
 Klik op {{ui:editor.export}} of druk op [[Ctrl]]+[[E]].
 
-![Het exportvenster met de formaten STL, 3MF, OBJ, STEP, SVG, PNG, LYL en 2D.](shot:export-panel)
+![Het exportvenster met de formaten STL, 3MF, OBJ, STEP, SVG, DXF, PNG, LYL en 2D.](shot:export-panel)
 
 Bovenaan staat de bestandsnaam, daaronder kies je het formaat. De voorgestelde naam is die van het ontwerp; wordt van meerdere lichamen er één met een eigen naam geëxporteerd, dan is het de naam van dat lichaam. Is er iets geselecteerd, dan wordt alleen de selectie geëxporteerd, anders het hele ontwerp. Laat de selectie zichtbare delen weg, dan zegt een melding in het venster dat duidelijk, en {{ui:export.selectAll}} selecteert met één klik alles wat zichtbaar is. Zodra het bestand is geschreven, sluit het venster vanzelf; mislukt de export, dan blijft het open met de melding.
 
@@ -140,7 +140,7 @@ Onder PDF of SVG kun je {{ui:export.drawing.number}}, {{ui:export.drawing.revisi
 
 {{ui:export.drawing.dimensions}} opent een venster voor eigen maten, één aanzicht tegelijk. Klik op twee hoeken of boringmiddens, of op één rechte rand, en dan waar de maatlijn moet komen: naast de punten meet hij verticaal, erboven of eronder horizontaal, ertussen recht van het ene naar het andere; met {{ui:drawingDimensions.direction}} leg je de richting vast. Een klik op de rand van een boring geeft de diameter. De maten blijven bij het ontwerp, ook in het `.lyl`-bestand, en staan in de PDF en de SVG. Verander je het onderdeel zo dat de hoeken van een maat weg zijn, dan blijft die van de tekening weg en toont het venster dat.
 
-Print op 100 % of "werkelijke grootte", anders kloppen de lengtes niet. Wat de tekening niet doet: schroefdraad, diepten, toleranties en schuine boringen worden niet bemaat, en de maten komen uit het model als mesh, dus het zijn nominale maten. Een heel gedetailleerd onderdeel (meer dan 100.000 driehoeken) of meer dan 200 boringen wordt met een melding geweigerd; kies dan minder objecten.
+Print op 100 % of "werkelijke grootte", anders kloppen de lengtes niet. Wat de tekening niet doet: schroefdraad, diepten, toleranties en schuine boringen worden niet bemaat, en de maten komen uit het model als mesh, dus het zijn nominale maten. Een heel gedetailleerd onderdeel (meer dan 400.000 driehoeken) of meer dan 200 boringen wordt met een melding geweigerd; kies dan minder objecten.
 
 De projectie is gebaseerd op het tekenwerk van Cadverix-3D door WC3D.
 
@@ -182,7 +182,7 @@ layerling is in de eerste plaats gemaakt om exacte CAD-lichamen te bouwen: een c
 
 ## Een geïmporteerde mesh vereenvoudigen
 
-Een gescande of geboetseerde mesh heeft vaak veel meer driehoeken dan zijn vorm nodig heeft, en elk daarvan wordt meegesleept terwijl je verplaatst, snijdt en opslaat. {{ui:simplify.title}} in de groep Aanpassen (of in het rechtsklikmenu van het lichaam) toont de mesh zoals hij is naast wat een gekozen deel van zijn driehoeken ervan zou overlaten; beide weergaven draaien en zoomen samen met de muisknoppen van het werkvlak. Stel in hoeveel er moet blijven, als percentage of als aantal driehoeken, en {{ui:simplify.apply}} neemt de lichtere mesh over. Het resultaat is een gewone mesh: bij het resultaat van een snede of samenvoeging worden {{ui:group.edit}} en de oorspronkelijke onderdelen opgegeven. Met {{ui:simplify.keepEdges}} aan, zoals het in het begin staat, blijven scherpe randen en de randen van gaten precies waar ze zijn, terwijl vlakke delen toch de meeste driehoeken verliezen; uit mag het vereenvoudigen ze afronden om lager uit te komen.
+Een gescande of geboetseerde mesh heeft vaak veel meer driehoeken dan zijn vorm nodig heeft, en elk daarvan wordt meegesleept terwijl je verplaatst, snijdt en opslaat. {{ui:simplify.title}} in de groep {{ui:editor.section.surface}} (of in het rechtsklikmenu van het lichaam) toont de mesh zoals hij is naast wat een gekozen deel van zijn driehoeken ervan zou overlaten; beide weergaven draaien en zoomen samen met de muisknoppen van het werkvlak. Stel in hoeveel er moet blijven, als percentage of als aantal driehoeken, en {{ui:simplify.apply}} neemt de lichtere mesh over. Het resultaat is een gewone mesh: bij het resultaat van een snede of samenvoeging worden {{ui:group.edit}} en de oorspronkelijke onderdelen opgegeven. Met {{ui:simplify.keepEdges}} aan, zoals het in het begin staat, blijven scherpe randen en de randen van gaten precies waar ze zijn, terwijl vlakke delen toch de meeste driehoeken verliezen; uit mag het vereenvoudigen ze afronden om lager uit te komen.
 Stopt het vereenvoudigen boven het gevraagde aantal, dan zegt het venster dat en waarom: met {{ui:simplify.keepEdges}} aan kan een lichaam van vlakke vlakken en scherpe randen, zoals blokken en wiggen, vaak niet minder worden.
 
 Snijden, samenvoegen en doorsnijden van een geïmporteerde mesh wordt in je browser berekend, dus de werkruimte-instellingen beperken hoeveel driehoeken zo'n mesh mag hebben ({{ui:workspace.booleanTriangleLimit}}). Een mesh boven de limiet wordt niet verwerkt, en de melding noemt zijn aantal driehoeken; vereenvoudig de mesh eerst, of verhoog de limiet als je computer het aankan.
@@ -209,7 +209,7 @@ Draait layerling op je eigen computer of webserver, dan kan het een gedeelde map
 
 Twee dingen maken dat sneller: {{ui:dashboard.sendAllToServer}} op de startpagina zet alle ontwerpen van deze browser in één keer op de server, en met het vinkje bij {{ui:dashboard.newOnServer}} begint elk nieuw ontwerp meteen in de servermap en wordt het daar vanaf de eerste wijziging opgeslagen. Het vinkje blijft in deze browser bewaard. Een ontwerp dat niet mee kan - bijvoorbeeld omdat de naam op de server al bezet is - blijft in de browser, en de melding zegt hoeveel het er zijn.
 
-De andere exportformaten (STL, 3MF, OBJ, STEP, SVG, PNG en de tekening) kunnen in dezelfde map: in het exportvenster schrijft {{ui:export.saveToShared}} het bestand naast je ontwerp, of in de map die je op de startpagina open hebt voor een ontwerp dat niet op de server staat. Een programma dat de map deelt, zoals een slicer in Docker, kan het daarvandaan openen. Het bestand verschijnt niet in de lijst met ontwerpen. Staat er al een bestand met die naam, dan zegt de melding dat, en nog een keer op de knop drukken vervangt het.
+De andere exportformaten (STL, 3MF, OBJ, STEP, SVG, DXF, PNG en de tekening) kunnen in dezelfde map: in het exportvenster schrijft {{ui:export.saveToShared}} het bestand naast je ontwerp, of in de map die je op de startpagina open hebt voor een ontwerp dat niet op de server staat. Een programma dat de map deelt, zoals een slicer in Docker, kan het daarvandaan openen. Het bestand verschijnt niet in de lijst met ontwerpen. Staat er al een bestand met die naam, dan zegt de melding dat, en nog een keer op de knop drukken vervangt het.
 
 Dat is geen gelijktijdig bewerken: wie een bestand opent, werkt aan een eigen kopie. Heeft iemand anders het bestand in de tussentijd gewijzigd, dan weigert layerling het te overschrijven.
 

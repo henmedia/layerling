@@ -185,7 +185,7 @@ Queres que o texto não siga a direito, mas acompanhe o rebordo de uma moeda, de
 
 ![O texto segue um círculo. Todas as letras assentam numa linha comum.](shot:curved-text)
 
-Assim que a ativas, o texto acompanha o círculo. Todas as letras assentam na mesma linha de base, de forma tão uniforme como num texto normal. Existem cinco definições:
+Assim que a ativas, o texto acompanha o círculo. Todas as letras assentam na mesma linha de base, de forma tão uniforme como num texto normal. Existem seis definições:
 
 - **{{ui:prop.textRadius}}** (5 a 500 mm): o raio do círculo sobre o qual assenta a linha de base das letras. As letras mantêm-se onde estão; apenas a curvatura muda.
 - **{{ui:prop.textLetterWidth}}** (25 a 400 %): a largura com que cada letra é desenhada, em percentagem da sua largura original. Abaixo de 100, as letras ficam mais estreitas; acima, mais largas; a altura mantém-se e o arco que ocupam aumenta ou diminui com elas. Útil, por exemplo, para um texto alto e estreito numa moeda. Em texto reto, {{ui:prop.textStretch}} faz isto com a moldura.

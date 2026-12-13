@@ -114,4 +114,4 @@ Klik pada satu dapatan: **paparan lapisan** terbuka pada lapisan pertama yang te
 
 ## Apabila anda sudah bersedia
 
-Pilih {{ui:editor.export}} dan kemudian **STL** atau **3MF**. STL ialah format yang paling ringkas. 3MF mengekalkan nama dan warna setiap jasad individu dan oleh itu sangat berguna apabila anda mencetak dalam beberapa warna. Tetingkap eksport juga menunjukkan berapa gram dan meter filamen yang diperlukan jika bahagian tersebut dicetak padu. Maklumat lanjut dalam [Fail, penyimpanan dan perkongsian](chapter:files-and-saving).
+Pilih {{ui:editor.export}} dan kemudian **STL** atau **3MF**. STL ialah format yang paling ringkas. 3MF mengekalkan nama dan warna setiap jasad individu dan oleh itu sangat berguna apabila anda mencetak dalam beberapa warna. Tetingkap eksport juga menganggarkan berapa gram dan meter filamen yang diperlukan oleh bahagian tersebut dengan dinding dan isian dalam (serta menunjukkan berat padu di bawahnya). Maklumat lanjut dalam [Fail, penyimpanan dan perkongsian](chapter:files-and-saving).

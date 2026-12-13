@@ -114,4 +114,4 @@ Napsauta havaintoa: **kerrosnäkymä** avautuu ensimmäisestä kerroksesta, jota
 
 ## Kun olet valmis
 
-Valitse {{ui:editor.export}} ja sitten **STL** tai **3MF**. STL on yksinkertaisin tiedostomuoto. 3MF säilyttää yksittäisten kappaleiden nimet ja värit ja on siksi kätevä, kun tulostat usealla värillä. Vienti-ikkuna näyttää myös, kuinka monta grammaa ja metriä filamenttia osa veisi täysin umpinaisena tulostettuna. Lisää luvussa [Tiedostot ja tallentaminen](chapter:files-and-saving).
+Valitse {{ui:editor.export}} ja sitten **STL** tai **3MF**. STL on yksinkertaisin tiedostomuoto. 3MF säilyttää yksittäisten kappaleiden nimet ja värit ja on siksi kätevä, kun tulostat usealla värillä. Vienti-ikkuna arvioi myös, kuinka monta grammaa ja metriä filamenttia osa veisi seinämillä ja täytöllä (ja näyttää alla umpinaisen painon). Lisää luvussa [Tiedostot ja tallentaminen](chapter:files-and-saving).

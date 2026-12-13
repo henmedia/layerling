@@ -114,4 +114,4 @@ Klikni ugotovitev: **pogled plasti** se odpre pri prvi plasti, ki jo zadeva, kam
 
 ## Ko gre zares
 
-Izberi {{ui:editor.export}} in potem **STL** ali **3MF**. STL je najpreprostejša oblika. 3MF obdrži imena in barve posameznih teles, zato je praktičen, če tiskaš z več barvami. V oknu za izvoz vidiš tudi, koliko gramov in metrov filamenta bi del potreboval, če bi bil poln. Več v poglavju [Datoteke in shranjevanje](chapter:datoteke-in-shranjevanje).
+Izberi {{ui:editor.export}} in potem **STL** ali **3MF**. STL je najpreprostejša oblika. 3MF obdrži imena in barve posameznih teles, zato je praktičen, če tiskaš z več barvami. V oknu za izvoz je tudi ocena, koliko gramov in metrov filamenta bi del potreboval s stenami in polnilom (spodaj pa je prikazana polna teža). Več v poglavju [Datoteke in shranjevanje](chapter:datoteke-in-shranjevanje).

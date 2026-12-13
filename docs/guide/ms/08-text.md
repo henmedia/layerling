@@ -185,7 +185,7 @@ Adakah tulisan tidak sepatutnya berjalan lurus tetapi mengikut pinggir syiling, 
 
 ![Teks mengikut bulatan. Semua huruf berdiri pada satu garisan yang sama.](shot:curved-text)
 
-Sebaik sahaja anda menghidupkannya, teks akan berjalan di sepanjang bulatan. Semua huruf berdiri pada garis dasar yang sama, sama sekata seperti teks biasa. Terdapat lima tetapan:
+Sebaik sahaja anda menghidupkannya, teks akan berjalan di sepanjang bulatan. Semua huruf berdiri pada garis dasar yang sama, sama sekata seperti teks biasa. Terdapat enam tetapan:
 
 - **{{ui:prop.textRadius}}** (5 hingga 500 mm): Jejari bulatan tempat garis dasar huruf berjalan. Huruf kekal di tempatnya; hanya lengkungannya yang berubah.
 - **{{ui:prop.textLetterWidth}}** (25 hingga 400 %): Lebar setiap huruf dilukis, dalam peratus daripada lebarnya sendiri. Di bawah 100 huruf menjadi lebih sempit, di atasnya lebih lebar; ketinggiannya kekal, dan lengkok yang diambilnya membesar atau mengecil bersamanya. Contohnya untuk tulisan yang tinggi dan sempit pada syiling. Pada teks lurus, {{ui:prop.textStretch}} melakukan perkara ini dengan bingkai.

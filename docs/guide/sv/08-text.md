@@ -185,7 +185,7 @@ Ska texten inte löpa rakt utan följa kanten på ett mynt, ett lock eller en ri
 
 ![Text följer en cirkel. Alla bokstäver står på en gemensam baslinje.](shot:curved-text)
 
-När du slår på den följer texten cirkeln. Alla bokstäver står på samma baslinje, lika jämnt som vid rak text. Det finns fem inställningar:
+När du slår på den följer texten cirkeln. Alla bokstäver står på samma baslinje, lika jämnt som vid rak text. Det finns sex inställningar:
 
 - **{{ui:prop.textRadius}}** (5 till 500 mm): Radien för cirkeln som bokstävernas baslinje följer. Bokstäverna behåller sin storlek; bara böjningen ändras.
 - **{{ui:prop.textLetterWidth}}** (25 till 400 %): Hur bred varje bokstav ritas, i procent av sin egen bredd. Under 100 blir bokstäverna smalare, över 100 bredare; höjden består och båglängden växer eller krymper med dem. Praktiskt till exempel för hög, smal text på ett mynt. På rak text gör {{ui:prop.textStretch}} samma sak med ramen.

@@ -92,7 +92,7 @@ Klikni {{ui:editor.export}} ali pritisni [[Ctrl]]+[[E]].
 
 Če okno kaj zakriva, ga povleci za naslovno vrstico na drugo mesto; okni za uvoz in priloge se premikata enako. Dvoklik na naslovno vrstico ga vrne nazaj.
 
-![Okno za izvoz z oblikami STL, 3MF, OBJ, STEP, SVG, PNG, LYL in 2D.](shot:export-panel)
+![Okno za izvoz z oblikami STL, 3MF, OBJ, STEP, SVG, DXF, PNG, LYL in 2D.](shot:export-panel)
 
 Zgoraj je ime datoteke, pod njim izbereš obliko. Predlagano ime je ime načrta; če izmed več teles izvoziš eno z lastnim imenom, je to ime tega telesa. Če je kaj označeno, se izvozi samo izbor, sicer celoten načrt. Če izbor izpusti vidne dele, to jasno pove opomba v oknu, {{ui:export.selectAll}} pa z enim klikom označi vse vidno. Ko je datoteka zapisana, se okno samo zapre; če izvoz ne uspe, ostane odprto s sporočilom.
 
@@ -140,7 +140,7 @@ Pod PDF ali SVG lahko izpolniš {{ui:export.drawing.number}}, {{ui:export.drawin
 
 {{ui:export.drawing.dimensions}} odpre okno za lastne kote, en pogled naenkrat. Kliknite dva vogala ali središči izvrtin ali en raven rob, nato pa tja, kamor naj gre kotirna črta: ob točkah meri navpično, nad ali pod njimi vodoravno, med njimi naravnost od ene do druge; {{ui:drawingDimensions.direction}} določi smer. Klik na rob izvrtine da njen premer. Kote ostanejo pri dizajnu, tudi v njegovi datoteki `.lyl`, in so v PDF in SVG. Če del spremenite tako, da vogali kote izginejo, kota na risbi manjka in okno jo označi.
 
-Natisni pri 100 % ali »dejanski velikosti«, sicer dolžine ne bodo ustrezale. Risba ne naredi tega: navoji, globine, tolerance in poševne izvrtine niso kotirani, mere pa izhajajo iz modela kot mreže, zato so nazivne. Zelo podroben del (nad 100.000 trikotnikov) ali več kot 200 izvrtin se zavrne s sporočilom; takrat izberi manj predmetov.
+Natisni pri 100 % ali »dejanski velikosti«, sicer dolžine ne bodo ustrezale. Risba ne naredi tega: navoji, globine, tolerance in poševne izvrtine niso kotirani, mere pa izhajajo iz modela kot mreže, zato so nazivne. Zelo podroben del (nad 400.000 trikotnikov) ali več kot 200 izvrtin se zavrne s sporočilom; takrat izberi manj predmetov.
 
 Projekcija temelji na risarskem delu programa Cadverix-3D avtorja WC3D.
 
@@ -182,7 +182,7 @@ layerling je narejen predvsem za gradnjo natančnih CAD teles: valj se shrani ko
 
 ## Poenostavitev uvožene mreže
 
-Skenirana ali modelirana mreža ima pogosto bistveno več trikotnikov, kot jih njena oblika potrebuje, in vsakega se vleče zraven pri premikanju, rezanju in shranjevanju. {{ui:simplify.title}} v skupini Spreminjanje (ali v meniju z desnim klikom na telo) pokaže mrežo, kakršna je, ob tistem, kar od nje ostane pri izbranem deležu njenih trikotnikov; oba pogleda se vrtita in zumirata skupaj, z miškinimi gumbi delovne ravnine. Določiš, koliko naj ostane, kot odstotek ali kot število trikotnikov, in {{ui:simplify.apply}} prevzame lažjo mrežo. Rezultat je preprosta mreža: pri rezultatu reza ali združitve odpadeta {{ui:group.edit}} in prvotni deli. Z vklopljenim {{ui:simplify.keepEdges}}, kot je na začetku, ostanejo ostri robovi in robovi lukenj natanko tam, kjer so, ravne ploskve pa vseeno izgubijo večino trikotnikov; izklopljeno jih poenostavitev sme zaobliti za manjše število.
+Skenirana ali modelirana mreža ima pogosto bistveno več trikotnikov, kot jih njena oblika potrebuje, in vsakega se vleče zraven pri premikanju, rezanju in shranjevanju. {{ui:simplify.title}} v skupini {{ui:editor.section.surface}} (ali v meniju z desnim klikom na telo) pokaže mrežo, kakršna je, ob tistem, kar od nje ostane pri izbranem deležu njenih trikotnikov; oba pogleda se vrtita in zumirata skupaj, z miškinimi gumbi delovne ravnine. Določiš, koliko naj ostane, kot odstotek ali kot število trikotnikov, in {{ui:simplify.apply}} prevzame lažjo mrežo. Rezultat je preprosta mreža: pri rezultatu reza ali združitve odpadeta {{ui:group.edit}} in prvotni deli. Z vklopljenim {{ui:simplify.keepEdges}}, kot je na začetku, ostanejo ostri robovi in robovi lukenj natanko tam, kjer so, ravne ploskve pa vseeno izgubijo večino trikotnikov; izklopljeno jih poenostavitev sme zaobliti za manjše število.
 Če se poenostavitev ustavi nad želenim številom, okno to pove in zakaj: z vklopljenim {{ui:simplify.keepEdges}} telo iz ravnih ploskev in ostrih robov, na primer iz kvadrov in klinov, pogosto ne more izgubiti več.
 
 Rezanje, združevanje in preseki z uvoženo mrežo se izračunajo v tvojem brskalniku, zato nastavitve delovnega prostora omejujejo, koliko trikotnikov lahko taka mreža ima ({{ui:workspace.booleanTriangleLimit}}). Mreža čez mejo se ne obdela in sporočilo navede število njenih trikotnikov; mrežo najprej poenostavi ali mejo dvigni, če tvoj računalnik to zmore.
@@ -209,7 +209,7 @@ Pri majhni mreži z okroglimi ploskvami, do 4.000 trikotnikov, to orodja za robo
 
 Dve stvari to pospešita: {{ui:dashboard.sendAllToServer}} na začetni strani prestavi vse načrte tega brskalnika na strežnik naenkrat, s kljukico {{ui:dashboard.newOnServer}} pa se vsak nov načrt začne v mapi na strežniku in se tam shranjuje od prve spremembe naprej. Kljukica se ohrani v tem brskalniku. Načrt, ki ne more na strežnik – na primer ker je ime tam že zasedeno –, ostane v brskalniku, sporočilo pa pove, koliko jih je.
 
-Drugi izvozni formati (STL, 3MF, OBJ, STEP, SVG, PNG in risba) lahko gredo v isto mapo: v oknu za izvoz {{ui:export.saveToShared}} zapiše datoteko ob tvoj načrt ali, pri načrtu, ki ni na strežniku, v mapo, ki jo imaš odprto na začetni strani. Program, ki si mapo deli, na primer rezalnik v Dockerju, jo lahko odpre od tam. Datoteka se ne pojavi na seznamu načrtov. Če je datoteka s tem imenom že tam, sporočilo to pove, ponoven pritisk gumba pa jo nadomesti.
+Drugi izvozni formati (STL, 3MF, OBJ, STEP, SVG, DXF, PNG in risba) lahko gredo v isto mapo: v oknu za izvoz {{ui:export.saveToShared}} zapiše datoteko ob tvoj načrt ali, pri načrtu, ki ni na strežniku, v mapo, ki jo imaš odprto na začetni strani. Program, ki si mapo deli, na primer rezalnik v Dockerju, jo lahko odpre od tam. Datoteka se ne pojavi na seznamu načrtov. Če je datoteka s tem imenom že tam, sporočilo to pove, ponoven pritisk gumba pa jo nadomesti.
 
 To ni hkratno urejanje: kdor odpre datoteko, dela na lastni kopiji. Če je medtem kdo drug datoteko spremenil, layerling prepiše zavrne.
 

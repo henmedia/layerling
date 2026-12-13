@@ -114,4 +114,4 @@ Klik på et fund: **lagvisningen** åbner ved det første lag, det gælder, kame
 
 ## Når du er klar
 
-Vælg {{ui:editor.export}} og så **STL** eller **3MF**. STL er det simpleste format. 3MF bevarer navne og farver på de enkelte former og er derfor praktisk når du printer i flere farver. Eksportvinduet viser også hvor mange gram og meter filament delen ville bruge printet som solid. Mere i [Filer og lagring](chapter:files-and-saving).
+Vælg {{ui:editor.export}} og så **STL** eller **3MF**. STL er det simpleste format. 3MF bevarer navne og farver på de enkelte former og er derfor praktisk når du printer i flere farver. Eksportvinduet estimerer også, hvor mange gram og meter filament delen ville bruge med vægge og fyldning (og viser den massive vægt nedenunder). Mere i [Filer og lagring](chapter:files-and-saving).

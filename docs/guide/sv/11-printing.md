@@ -114,4 +114,4 @@ Klicka på ett fynd: **lagervyn** öppnas vid det första lagret det gäller, ka
 
 ## När du är klar
 
-Välj {{ui:editor.export}} och sedan **STL** eller **3MF**. STL är det enklaste formatet. 3MF behåller namn och färger på enskilda kroppar och är därför praktiskt vid flerfärgsutskrift. Exportfönstret visar också hur många gram och meter filament delen ungefär kräver om den skrivs ut massivt. Mer i [Filer och lagring](chapter:files-and-saving).
+Välj {{ui:editor.export}} och sedan **STL** eller **3MF**. STL är det enklaste formatet. 3MF behåller namn och färger på enskilda kroppar och är därför praktiskt vid flerfärgsutskrift. Exportfönstret uppskattar också hur många gram och meter filament delen kräver med väggar och fyllning (och visar den massiva vikten nedanför). Mer i [Filer och lagring](chapter:files-and-saving).

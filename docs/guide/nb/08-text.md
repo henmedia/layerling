@@ -185,7 +185,7 @@ Skal skriften ikke løpe rett, men følge kanten på en mynt, et lokk eller en r
 
 ![Tekst følger en sirkel. Alle bokstaver står på én felles linje.](shot:curved-text)
 
-Når du slår den på, går teksten langs sirkelen. Alle bokstavene står på den samme grunnlinjen, like jevnt som med vanlig tekst. Det finnes fem innstillinger:
+Når du slår den på, går teksten langs sirkelen. Alle bokstavene står på den samme grunnlinjen, like jevnt som med vanlig tekst. Det finnes seks innstillinger:
 
 - **{{ui:prop.textRadius}}** (5 til 500 mm): Radiusen til sirkelen som grunnlinjen til bokstavene går på. Bokstavene blir der de er; bare bøyingen deres endres.
 - **{{ui:prop.textLetterWidth}}** (25 til 400 %): Hvor bred hver bokstav tegnes, i prosent av sin egen bredde. Under 100 blir bokstavene smalere, over 100 bredere; høyden forblir den samme, og buen de tar opp vokser eller krymper med dem. For eksempel til en høy, smal skrift på en mynt. På rett tekst gjør innstillingen {{ui:prop.textStretch}} dette med rammen.

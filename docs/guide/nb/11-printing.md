@@ -114,4 +114,4 @@ Klikk på et funn: **lagvisningen** åpnes på det første laget funnet gjelder,
 
 ## Når du er klar
 
-Velg {{ui:editor.export}} og deretter **STL** eller **3MF**. STL er det enkleste formatet. 3MF tar vare på navnene og fargene til hvert enkelt legeme og er derfor praktisk når du skriver ut i flere farger. Eksportvinduet viser også hvor mange gram og meter filament delen ville brukt hvis den ble skrevet ut massiv. Mer står i [Filer og lagring](chapter:files-and-saving).
+Velg {{ui:editor.export}} og deretter **STL** eller **3MF**. STL er det enkleste formatet. 3MF tar vare på navnene og fargene til hvert enkelt legeme og er derfor praktisk når du skriver ut i flere farger. Eksportvinduet beregner også hvor mange gram og meter filament delen vil bruke med vegger og fyll (og viser vekten som massiv rett under). Mer står i [Filer og lagring](chapter:files-and-saving).

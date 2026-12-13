@@ -182,7 +182,7 @@ Moet de belettering niet recht lopen, maar de rand van een munt, een deksel of e
 
 ![Tekst volgt een cirkel. Alle letters staan op één gemeenschappelijke lijn.](shot:curved-text)
 
-Zodra je die aanzet, loopt de tekst langs de cirkel. Alle letters staan op dezelfde basislijn, net zo gelijkmatig als bij gewone tekst. Er zijn vijf instellingen:
+Zodra je die aanzet, loopt de tekst langs de cirkel. Alle letters staan op dezelfde basislijn, net zo gelijkmatig als bij gewone tekst. Er zijn zes instellingen:
 
 - **{{ui:prop.textRadius}}** (5 tot 500 mm): De straal van de cirkel waarover de basislijn van de letters loopt. De letters blijven op hun plek staan; alleen hun buiging verandert.
 - **{{ui:prop.textLetterWidth}}** (25 tot 400 %): Hoe breed elke letter wordt getekend, in procent van de eigen breedte. Onder 100 worden de letters smaller, erboven breder; hun hoogte blijft, en de boog die ze innemen groeit of krimpt mee. Bijvoorbeeld voor een hoge, smalle tekst op een munt. Bij rechte tekst doet {{ui:prop.textStretch}} dit met het kader.

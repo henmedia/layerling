@@ -93,7 +93,7 @@ Kattints az {{ui:editor.export}} gombra, vagy nyomd meg a [[Ctrl]]+[[E]] billent
 
 Ha az ablak eltakar valamit, húzd a címsoránál fogva máshová; az Importálás és a Mellékletek ablaka ugyanígy mozgatható. Egy dupla kattintás a címsoron visszateszi a helyére.
 
-![Az exportálási ablak az STL, 3MF, OBJ, STEP, SVG, PNG, LYL és 2D formátummal.](shot:export-panel)
+![Az exportálási ablak az STL, 3MF, OBJ, STEP, SVG, DXF, PNG, LYL és 2D formátummal.](shot:export-panel)
 
 Felül van a fájlnév, alatta választod ki a formátumot. A javasolt név a tervé; ha több test közül egy saját nevűt exportálsz, akkor annak a testnek a neve. Ha valami ki van jelölve, csak a kijelölés exportálódik, különben a teljes terv. Ha a kijelölés látható részeket hagy ki, az ablakban egy megjegyzés ezt egyértelműen jelzi, és az {{ui:export.selectAll}} egy kattintással mindent kijelöl, ami látható. Amint a fájl kiíródott, az ablak magától bezárul; ha az exportálás nem sikerül, az üzenettel együtt nyitva marad.
 
@@ -141,7 +141,7 @@ A PDF vagy SVG alatt kitöltheted: {{ui:export.drawing.number}}, {{ui:export.dra
 
 {{ui:export.drawing.dimensions}} ablakot nyit a saját méretekhez, egyszerre egy nézetben. Kattints két sarokra vagy furatközéppontra, vagy egy egyenes élre, majd oda, ahová a méretvonal kerüljön: a pontok mellett függőlegesen, felettük vagy alattuk vízszintesen mér, köztük közvetlenül az egyiktől a másikig; a {{ui:drawingDimensions.direction}} rögzíti az irányt. Egy furat peremére kattintva az átmérőjét kapod. A méretek a tervvel maradnak, a `.lyl` fájlban is, és a PDF-ben és az SVG-ben is megjelennek. Ha úgy módosítod az alkatrészt, hogy egy méret sarkai eltűnnek, az kimarad a rajzról, és az ablak jelzi.
 
-100%-os vagy „tényleges méretben” nyomtasd, különben a hosszak nem stimmelnek. Amit a rajz nem tud: a menetek, a mélységek, a tűrések és a ferde furatok nincsenek beméretezve, a méretek pedig hálóként a modellből származnak, így névlegesek. Egy nagyon részletes alkatrészt (100 000 háromszög fölött) vagy 200-nál több furatot üzenettel elutasít; ilyenkor válassz kevesebb objektumot.
+100%-os vagy „tényleges méretben” nyomtasd, különben a hosszak nem stimmelnek. Amit a rajz nem tud: a menetek, a mélységek, a tűrések és a ferde furatok nincsenek beméretezve, a méretek pedig hálóként a modellből származnak, így névlegesek. Egy nagyon részletes alkatrészt (400 000 háromszög fölött) vagy 200-nál több furatot üzenettel elutasít; ilyenkor válassz kevesebb objektumot.
 
 A vetítés a WC3D Cadverix-3D programjának rajzkészítő munkáján alapul.
 
@@ -183,7 +183,7 @@ A layerling elsősorban pontos CAD-testek építésére készült: egy henger k�
 
 ## Importált háló egyszerűsítése
 
-Egy szkennelt vagy szobrászprogramban készült háló gyakran sokkal több háromszögből áll, mint amennyi az alakjához kell, és mindegyiket magával cipeli mozgatáskor, vágáskor és mentéskor. A Módosítás csoportban (vagy a test jobb gombos menüjében) a {{ui:simplify.title}} a hálót a jelenlegi állapotában mutatja amellé, ami a háromszögek kiválasztott hányadából maradna belőle; mindkét nézet együtt forog és nagyít a munkasík egérgombjaival. Add meg százalékban vagy háromszögszámban, mennyi maradjon meg, és az {{ui:simplify.apply}} a könnyebb hálót veszi át. Az eredmény egyszerű háló: egy vágás vagy egyesítés eredményénél a {{ui:group.edit}} és az eredeti részek elvesznek. Bekapcsolt {{ui:simplify.keepEdges}} mellett – kezdetben így áll – az éles élek és a furatok peremei pontosan a helyükön maradnak, a sík lapok viszont így is elveszítik háromszögeik nagy részét; kikapcsolva az egyszerűsítés le is kerekítheti őket, hogy kevesebb háromszög maradjon.
+Egy szkennelt vagy szobrászprogramban készült háló gyakran sokkal több háromszögből áll, mint amennyi az alakjához kell, és mindegyiket magával cipeli mozgatáskor, vágáskor és mentéskor. A {{ui:editor.section.surface}} csoportban (vagy a test jobb gombos menüjében) a {{ui:simplify.title}} a hálót a jelenlegi állapotában mutatja amellé, ami a háromszögek kiválasztott hányadából maradna belőle; mindkét nézet együtt forog és nagyít a munkasík egérgombjaival. Add meg százalékban vagy háromszögszámban, mennyi maradjon meg, és az {{ui:simplify.apply}} a könnyebb hálót veszi át. Az eredmény egyszerű háló: egy vágás vagy egyesítés eredményénél a {{ui:group.edit}} és az eredeti részek elvesznek. Bekapcsolt {{ui:simplify.keepEdges}} mellett – kezdetben így áll – az éles élek és a furatok peremei pontosan a helyükön maradnak, a sík lapok viszont így is elveszítik háromszögeik nagy részét; kikapcsolva az egyszerűsítés le is kerekítheti őket, hogy kevesebb háromszög maradjon.
 Ha az egyszerűsítés a kért szám fölött megáll, az ablak ezt jelzi, és azt is, miért: bekapcsolt {{ui:simplify.keepEdges}} mellett a sík lapokból és éles élekből álló test, például kockák és ékek, gyakran nem veszíthet többet.
 
 Egy importált háló vágása, egyesítése és metszése a böngésződben számolódik, ezért a munkaterület beállításai korlátozzák, hány háromszöge lehet egy ilyen hálónak ({{ui:workspace.booleanTriangleLimit}}). A határ fölötti hálót nem dolgozza fel, és az üzenet megnevezi a háromszögszámát; előbb egyszerűsítsd a hálót, vagy emeld a határt, ha a géped bírja.
@@ -208,7 +208,7 @@ Ha a layerling a saját számítógépeden vagy webszervereden fut, felkínálha
 
 Két dolog gyorsítja ezt: a kezdőlapon a {{ui:dashboard.sendAllToServer}} egyszerre feltölti a böngésző összes tervét a szerverre, az {{ui:dashboard.newOnServer}} bepipálása pedig azt eredményezi, hogy minden új terv a szerver mappájában induljon, így már az első változtatástól ott mentődjön. A pipa ebben a böngészőben megmarad. Egy terv, amely nem kerülhet fel – mondjuk a neve már foglalt a szerveren –, a böngészőben marad, és az üzenet megmondja, hány ilyen van.
 
-A többi exportformátum (STL, 3MF, OBJ, STEP, SVG, PNG és a rajz) ugyanabba a mappába is kerülhet: az exportablakban a(z) {{ui:export.saveToShared}} a fájlt a terved mellé írja, vagy egy nem a szerveren lévő tervnél abba a mappába, amelyet a kezdőlapon nyitva tartasz. Egy program, amely osztozik a mappán, például egy Dockerben futó szeletelő, onnan megnyithatja. A fájl nem jelenik meg a tervek listájában. Ha már van ott ilyen nevű fájl, az üzenet jelzi, és a gomb újbóli megnyomása lecseréli.
+A többi exportformátum (STL, 3MF, OBJ, STEP, SVG, DXF, PNG és a rajz) ugyanabba a mappába is kerülhet: az exportablakban a(z) {{ui:export.saveToShared}} a fájlt a terved mellé írja, vagy egy nem a szerveren lévő tervnél abba a mappába, amelyet a kezdőlapon nyitva tartasz. Egy program, amely osztozik a mappán, például egy Dockerben futó szeletelő, onnan megnyithatja. A fájl nem jelenik meg a tervek listájában. Ha már van ott ilyen nevű fájl, az üzenet jelzi, és a gomb újbóli megnyomása lecseréli.
 
 Ez nem egyidejű szerkesztés: aki megnyit egy fájlt, a saját másolatán dolgozik. Ha közben valaki más módosította a fájlt, a layerling megtagadja a felülírását.
 

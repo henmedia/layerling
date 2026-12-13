@@ -114,4 +114,4 @@ Cliquez sur un constat : la **vue des couches** s'ouvre à la première couche c
 
 ## Quand tu es prêt
 
-Choisissez {{ui:editor.export}} puis **STL** ou **3MF**. STL est le format le plus simple. 3MF conserve les noms et les couleurs des corps individuels et est donc pratique lorsque vous imprimez en plusieurs couleurs. La fenêtre d'exportation indique également combien de grammes et de mètres de filament la pièce nécessiterait pour être imprimée. Plus d'informations dans [Fichiers et sauvegarde](chapter:files-and-saving).
+Choisissez {{ui:editor.export}} puis **STL** ou **3MF**. STL est le format le plus simple. 3MF conserve les noms et les couleurs des corps individuels et est donc pratique lorsque vous imprimez en plusieurs couleurs. La fenêtre d'exportation estime également combien de grammes et de mètres de filament la pièce nécessiterait avec parois et remplissage (et indique le poids plein en dessous). Plus d'informations dans [Fichiers et sauvegarde](chapter:files-and-saving).

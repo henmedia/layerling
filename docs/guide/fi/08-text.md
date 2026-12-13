@@ -185,7 +185,7 @@ Haluatko, ettei teksti kulje suorana vaan seuraa kolikon, kannen tai sormuksen r
 
 ![Teksti seuraa ympyrää. Kaikki kirjaimet ovat samalla yhteisellä viivalla.](shot:curved-text)
 
-Kun kytket asetuksen päälle, teksti kulkee ympyrää pitkin. Kaikki kirjaimet seisovat samalla perusviivalla, yhtä tasaisesti kuin tavallisessa tekstissä. Käytössä on viisi asetusta:
+Kun kytket asetuksen päälle, teksti kulkee ympyrää pitkin. Kaikki kirjaimet seisovat samalla perusviivalla, yhtä tasaisesti kuin tavallisessa tekstissä. Käytössä on kuusi asetusta:
 
 - **{{ui:prop.textRadius}}** (5–500 mm): Sen ympyrän säde, jolla kirjainten perusviiva kulkee. Kirjaimet pysyvät paikoillaan; vain niiden kaarevuus muuttuu.
 - **{{ui:prop.textLetterWidth}}** (25–400 %): Kuinka leveänä kukin kirjain piirretään prosentteina sen omasta leveydestä. Alle 100 kaventaa kirjaimia ja yli leventää; niiden korkeus pysyy samana, ja niiden viemä kaari kasvaa tai kutistuu mukana. Kätevä esimerkiksi korkealle, kapealle tekstille kolikossa. Suorassa tekstissä saman tekee kehyksellä asetus {{ui:prop.textStretch}}.

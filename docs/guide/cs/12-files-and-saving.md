@@ -90,7 +90,7 @@ Přílohy se ukládají s projektem jako všechno ostatní: v prohlížeči, do 
 
 Použijte {{ui:editor.export}} nebo [[Ctrl]]+[[E]].
 
-![Exportní okno s formáty STL, 3MF, OBJ, STEP, SVG, PNG, LYL a 2D.](shot:export-panel)
+![Exportní okno s formáty STL, 3MF, OBJ, STEP, SVG, DXF, PNG, LYL a 2D.](shot:export-panel)
 
 Nahoře je název souboru, pod ním formát. Navržený název je název projektu; exportuje-li se z více těles jedno s vlastním názvem, je to název tohoto tělesa. Je-li něco vybráno, exportuje se jen výběr, jinak celý projekt. Pokud výběr vynechává viditelné části, okno na to upozorní. {{ui:export.selectAll}} vybere vše viditelné. Úspěšný export okno zavře; při chybě zůstane otevřené s hlášením.
 
@@ -140,7 +140,7 @@ Pod PDF nebo SVG můžete vyplnit {{ui:export.drawing.number}}, {{ui:export.draw
 
 {{ui:export.drawing.dimensions}} otevře okno pro vlastní kóty, jeden pohled po druhém. Klikněte na dva rohy nebo středy otvorů, nebo na jednu rovnou hranu, a pak tam, kam má jít kótovací čára: vedle bodů měří svisle, nad nimi nebo pod nimi vodorovně, mezi nimi přímo od jednoho k druhému; {{ui:drawingDimensions.direction}} pevně určí směr. Klik na okraj otvoru dá jeho průměr. Kóty zůstávají u návrhu, i v jeho souboru `.lyl`, a jsou v PDF i SVG. Změníte-li díl tak, že rohy kóty zmizí, kóta na výkresu chybí a okno ji označí.
 
-Tiskněte na 100 % nebo ve skutečné velikosti, jinak rozměry nebudou odpovídat. Automaticky se nekótují závity, hloubky, tolerance ani šikmé otvory. Rozměry pocházejí z polygonové sítě modelu a jsou jmenovité. Nad 100 000 trojúhelníků nebo 200 otvorů program výkres odmítne s vysvětlením; vyberte méně objektů.
+Tiskněte na 100 % nebo ve skutečné velikosti, jinak rozměry nebudou odpovídat. Automaticky se nekótují závity, hloubky, tolerance ani šikmé otvory. Rozměry pocházejí z polygonové sítě modelu a jsou jmenovité. Nad 400 000 trojúhelníků nebo 200 otvorů program výkres odmítne s vysvětlením; vyberte méně objektů.
 
 Promítání vychází z práce WC3D na výkresech projektu Cadverix-3D.
 
@@ -182,7 +182,7 @@ layerling je určen především ke stavbě přesných CAD těles: válec se ukl
 
 ## Zjednodušení importované sítě
 
-Skenovaná či sochařsky vytvořená síť mívá zbytečně mnoho trojúhelníků, které se zpracovávají při přesunu, řezání i ukládání. {{ui:simplify.title}} v části Úpravy nebo nabídce pravého tlačítka zobrazí vedle sebe originál a zjednodušený náhled. Oba se současně otáčejí a přibližují stejnými tlačítky jako pracovní plocha. Zadejte zachované procento nebo počet trojúhelníků a potvrďte {{ui:simplify.apply}}. Výsledkem je obyčejná síť. U výsledku řezu či sloučení tím přijdete o původní části a {{ui:group.edit}}. Se zapnutým {{ui:simplify.keepEdges}}, jak je nastaveno na začátku, zůstanou ostré hrany a okraje otvorů přesně na místě, zatímco rovné plochy i tak přijdou o většinu trojúhelníků; vypnuté je zjednodušení smí zaoblit kvůli menšímu počtu.
+Skenovaná či sochařsky vytvořená síť mívá zbytečně mnoho trojúhelníků, které se zpracovávají při přesunu, řezání i ukládání. {{ui:simplify.title}} v části {{ui:editor.section.surface}} nebo nabídce pravého tlačítka zobrazí vedle sebe originál a zjednodušený náhled. Oba se současně otáčejí a přibližují stejnými tlačítky jako pracovní plocha. Zadejte zachované procento nebo počet trojúhelníků a potvrďte {{ui:simplify.apply}}. Výsledkem je obyčejná síť. U výsledku řezu či sloučení tím přijdete o původní části a {{ui:group.edit}}. Se zapnutým {{ui:simplify.keepEdges}}, jak je nastaveno na začátku, zůstanou ostré hrany a okraje otvorů přesně na místě, zatímco rovné plochy i tak přijdou o většinu trojúhelníků; vypnuté je zjednodušení smí zaoblit kvůli menšímu počtu.
 Když se zjednodušení zastaví nad požadovaným počtem, okno to řekne i proč: se zapnutým {{ui:simplify.keepEdges}} těleso z rovných ploch a ostrých hran, třeba z kvádrů a klínů, často nemůže ztratit víc.
 
 Řezání, slučování a průnik importovaných sítí se počítají v prohlížeči. Nastavení {{ui:workspace.booleanTriangleLimit}} omezuje povolený počet trojúhelníků. Nad limitem se operace neprovede a hlášení uvede velikost sítě. Nejprve ji zjednodušte nebo limit přiměřeně výkonu počítače zvyšte.
@@ -209,7 +209,7 @@ Vlastní instalace může nabídnout společnou složku pro všechny uživatele.
 
 {{ui:dashboard.sendAllToServer}} přesune všechny místní projekty najednou. Zapnutí {{ui:dashboard.newOnServer}} vytváří nové projekty rovnou na serveru a ukládá je tam od první změny. Volbu si pamatuje tento prohlížeč. Projekt, který nelze přesunout, například kvůli shodnému názvu, zůstane v prohlížeči a hlášení uvede počet neúspěchů.
 
-Ostatní exportní formáty (STL, 3MF, OBJ, STEP, SVG, PNG a výkres) mohou jít do stejné složky: v exportním okně {{ui:export.saveToShared}} zapíše soubor vedle vašeho projektu, nebo do složky, kterou máte otevřenou na úvodní stránce, u projektu, který na serveru není. Program, který složku sdílí, třeba slicer v Dockeru, ho tam může otevřít. Soubor se v seznamu projektů neobjeví. Je-li tam už soubor stejného názvu, zpráva to řekne a nové stisknutí tlačítka ho nahradí.
+Ostatní exportní formáty (STL, 3MF, OBJ, STEP, SVG, DXF, PNG a výkres) mohou jít do stejné složky: v exportním okně {{ui:export.saveToShared}} zapíše soubor vedle vašeho projektu, nebo do složky, kterou máte otevřenou na úvodní stránce, u projektu, který na serveru není. Program, který složku sdílí, třeba slicer v Dockeru, ho tam může otevřít. Soubor se v seznamu projektů neobjeví. Je-li tam už soubor stejného názvu, zpráva to řekne a nové stisknutí tlačítka ho nahradí.
 
 Nejde o současnou editaci: každý pracuje s vlastní kopií souboru. Změnil-li jej mezitím někdo jiný, Layerling odmítne přepsání.
 

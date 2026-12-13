@@ -112,4 +112,4 @@ Klikněte na nález: **zobrazení vrstev** se otevře na první vrstvě, které 
 
 ## Dokončení
 
-Zvolte {{ui:editor.export}} a formát **STL** nebo **3MF**. STL je nejjednodušší. 3MF uchovává názvy a barvy jednotlivých těles, a hodí se proto pro vícebarevný tisk. Exportní okno ukazuje také odhad hmotnosti a délky filamentu při plném tisku. Podrobnosti najdete v kapitole [Soubory a ukládání](chapter:files-and-saving).
+Zvolte {{ui:editor.export}} a formát **STL** nebo **3MF**. STL je nejjednodušší. 3MF uchovává názvy a barvy jednotlivých těles, a hodí se proto pro vícebarevný tisk. Exportní okno také odhaduje, kolik gramů a metrů filamentu by díl potřeboval se stěnami a výplní (a pod tím ukazuje hmotnost plného dílu). Podrobnosti najdete v kapitole [Soubory a ukládání](chapter:files-and-saving).
