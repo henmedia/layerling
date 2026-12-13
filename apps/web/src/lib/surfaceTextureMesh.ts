@@ -811,7 +811,7 @@ export function flipPlanar(mesh: SurfaceMesh, free: Uint8Array, rounds = 12): Su
     for (let f = 0; f < T; f += 1) {
       if (!free[parents[f]]) continue;
       for (let k = 0; k < 3; k += 1) {
-        const a = I[f * 3 + k], b = I[f * 3 + ((k + 1) % 3)], c = I[f * 3 + ((k + 2) % 3)];
+        const a = I[f * 3 + k], b = I[f * 3 + ((k + 1) % 3)];
         const known = seen.get(a, b, -1);
         if (known === -1) seen.set(a, b, f * 3 + k);
         else if (known >= 0) {

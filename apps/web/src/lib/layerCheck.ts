@@ -610,8 +610,9 @@ export function checkLayersOfSolid(
                   lo = probe;
                 }
               }
-              const tolerance = Math.max(1e-3, Math.min(0.01, layerHeight * 0.05));
-              for (let step = 0; step < 16 && hi - lo > tolerance; step += 1) {
+              // A thousandth of the layer height: the angle comes out within about a hundredth of a degree.
+              const tolerance = layerHeight * 1e-3;
+              for (let step = 0; step < 40 && hi - lo > tolerance; step += 1) {
                 const mid = (lo + hi) / 2;
                 if (coveredBy(near, mid)) hi = mid;
                 else lo = mid;

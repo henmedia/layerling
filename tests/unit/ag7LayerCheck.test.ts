@@ -73,7 +73,7 @@ describe("layer check: overhang places", () => {
 
   it("reports a nose leaning 60 degrees as one overhang over all its layers", async () => {
     const result = await check((kernel, keep) => nose(kernel, keep, 60, [0, 0, 0]));
-    expectFindings(result, [{ kind: "overhang", level: "problem", from: 2, to: 50, value: 60.047879549017246, area: 140.03090798854828, point: [18.76201477094339, 5.1, -10] }]);
+    expectFindings(result, [{ kind: "overhang", level: "problem", from: 2, to: 50, value: 60.002800864005195, area: 140.03090798854828, point: [18.76201477094339, 5.1, -10] }]);
     expect(result.findings[0].action).toBe("layFlat");
   });
 
@@ -87,15 +87,15 @@ describe("layer check: overhang places", () => {
       nose(kernel, keep, 65, [0, 0, 0]), ...island(kernel, keep, [45, 0, 0]), ...island(kernel, keep, [0, 45, 0]), nose(kernel, keep, 50, [45, 45, 0]),
     ])));
     expectFindings(result, [
-      { kind: "overhang", level: "problem", from: 2, to: 50, value: 65.01123526560863, area: 220.8723060786724, point: [20.824295343609332, 5.1, -10] },
+      { kind: "overhang", level: "problem", from: 2, to: 50, value: 65.00166023903408, area: 220.8723060786724, point: [20.824295343609332, 5.1, -10] },
       { kind: "unsupported", level: "problem", from: 21, to: 21, value: 90, area: 16, point: [15, 4.1, -50] },
       { kind: "unsupported", level: "problem", from: 21, to: 21, value: 90, area: 16, point: [60, 4.1, -5] },
-      { kind: "overhang", level: "hint", from: 2, to: 50, value: 50.72124176078147, area: 34.13265347480774, point: [61.06052869973722, 5.1, -55] },
+      { kind: "overhang", level: "hint", from: 2, to: 50, value: 50.005988021198505, area: 34.13265347480774, point: [61.06052869973722, 5.1, -55] },
     ]);
     // Each part alone gives the same angle: a neighbour on the plate changes nothing.
     const alone = await check((kernel, keep) => nose(kernel, keep, 65, [0, 0, 0]));
     expect(alone.findings).toHaveLength(1);
-    expect(alone.findings[0].value).toBeCloseTo(65.01123526560863, 6);
+    expect(alone.findings[0].value).toBeCloseTo(65.00166023903408, 6);
   });
 });
 
