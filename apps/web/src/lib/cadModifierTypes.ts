@@ -162,6 +162,9 @@ export type CadModifierProfilePart = {
   through?: Array<{ y: number; loops: CadModifierProfileLoop[] }>;
   /** With `through`: straight walls between neighbouring sections instead of one smooth surface. */
   throughRuled?: boolean;
+  /** Loft only (Discussion #2666): straight prism of the bottom / top outline at each end in mm. */
+  bottomLip?: number;
+  topLip?: number;
   /**
    * Loft only: the section turns this many degrees from bottom to top, evenly, around
    * `twistCenter` (which moves with the lean). The sides are then no longer ruled: the body is a

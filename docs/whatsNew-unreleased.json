@@ -22,6 +22,20 @@
       "de": "Formen und Werkzeuge"
     },
     "title": {
+      "en": "Loft: straight pieces at both ends",
+      "de": "Übergang: gerade Stücke an beiden Enden"
+    },
+    "body": {
+      "en": "The Loft shape now has Straight piece at the bottom and Straight piece at the top right next to the wall fields, adding a straight collar of the bottom or top outline before and after the transition so a hose or stub has a straight seat.\n\nBoth lengths count towards the total height, keep their size when the frame is dragged, stay open at both ends when a wall is set, and work with smooth transitions, twist, tilt, sideways offset and extra sections.",
+      "de": "Der Übergang hat jetzt neben der Wandstärke die Felder „Gerades Stück unten“ und „Gerades Stück oben“ für einen geraden Ansatz mit dem unteren beziehungsweise oberen Umriss vor und nach dem Übergang – zum Beispiel damit ein Schlauch oder Stutzen gerade sitzt.\n\nBeide Längen zählen zur Gesamthöhe, behalten ihre Größe beim Aufziehen des Rahmens, bleiben mit Wandstärke an beiden Enden offen und funktionieren mit weichem Übergang, Verdrehung, Neigung, seitlichem Versatz und zusätzlichen Querschnitten."
+    }
+  },
+  {
+    "topic": {
+      "en": "Shapes and tools",
+      "de": "Formen und Werkzeuge"
+    },
+    "title": {
       "en": "Align: set the middle of a part onto a side",
       "de": "Ausrichten: Mitte auf eine Seite setzen"
     },

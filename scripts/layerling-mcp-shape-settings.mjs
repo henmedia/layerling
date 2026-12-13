@@ -264,6 +264,8 @@ export const settingKinds = {
   loftOffsetZ: ["loft"],
   loftWall: ["loft"],
   loftTopWall: ["loft"],
+  loftBottomLip: ["loft"],
+  loftTopLip: ["loft"],
   loftSegments: ["loft"],
   loftSmooth: ["loft"],
   loftTwist: ["loft"],

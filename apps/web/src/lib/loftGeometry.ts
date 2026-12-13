@@ -33,6 +33,8 @@ export const DEFAULT_LOFT = {
   offsetX: 0,
   offsetZ: 0,
   wall: 0,
+  bottomLip: 0,
+  topLip: 0,
   twist: 0,
   tiltX: 0,
   tiltZ: 0,
@@ -97,6 +99,9 @@ export type LoftMeasures = {
    * ends take the wall evenly in between, by how high they stand.
    */
   topWall: number;
+  /** Straight collar length at the bottom / top end in mm (Discussion #2666); part of the total height. */
+  bottomLip: number;
+  topLip: number;
   /** Degrees the section turns from bottom to top about the vertical, evenly on the way up (#205). */
   twist: number;
   /** Degrees the top end tilts about the x axis (its front rising) and about the z axis (its right side rising). */
@@ -121,6 +126,7 @@ export type LoftShapeFields = Pick<WorkplaneShape,
   "width" | "depth" | "size" | "height"
   | "loftBottomOutline" | "loftTopOutline" | "loftBottomWidth" | "loftBottomDepth" | "loftTopWidth" | "loftTopDepth"
   | "loftBottomCorner" | "loftTopCorner" | "loftBottomSides" | "loftTopSides" | "loftOffsetX" | "loftOffsetZ" | "loftWall" | "loftTopWall"
+  | "loftBottomLip" | "loftTopLip"
   | "loftTwist" | "loftTiltX" | "loftTiltZ" | "loftSmooth" | "loftSegments" | "loftSections" | "loftThrough">;
 
 export function normalizeLoftOutline(value: unknown, fallback: LoftOutline = "round"): LoftOutline {
@@ -178,6 +184,34 @@ export function loftWallLimits(measures: LoftWallMeasures) {
 export function maxLoftWall(measures: LoftWallMeasures) {
   const limits = loftWallLimits(measures);
   return Math.min(limits.bottom, limits.top);
+}
+
+/** Minimum height left for the transition between the two straight lips (Discussion #2666). */
+export function loftMinTransitionHeight(height: number) {
+  const h = Math.max(0.01, height);
+  return Math.min(1, h * 0.1);
+}
+
+/**
+ * The bottom and top lip lengths fitted into `height`: non-negative and leaving at least
+ * `loftMinTransitionHeight(height)` for the transition. If their sum is larger, both scale down
+ * proportionally so a transition always remains.
+ */
+export function loftEffectiveLips(measures: Pick<LoftMeasures, "bottomLip" | "topLip">, height: number) {
+  const h = Math.max(0.01, height);
+  const b = Math.max(0, measures.bottomLip);
+  const t = Math.max(0, measures.topLip);
+  const maxSum = Math.max(0, h - loftMinTransitionHeight(h));
+  if (b + t <= maxSum) return { bottomLip: b, topLip: t };
+  if (maxSum <= 0 || b + t <= 0) return { bottomLip: 0, topLip: 0 };
+  const scale = maxSum / (b + t);
+  return { bottomLip: b * scale, topLip: t * scale };
+}
+
+/** Maximum length one lip can take on a loft of `height` given the other lip's length. */
+export function loftLipLimit(height: number, otherLip: number) {
+  const h = Math.max(0.01, height);
+  return Math.max(0, h - loftMinTransitionHeight(h) - Math.max(0, otherLip));
 }
 
 /**
@@ -281,6 +315,8 @@ export function normalizeLoftMeasures(raw: Partial<LoftMeasures>): LoftMeasures 
     offsetZ: finite(raw.offsetZ, 0),
     wall,
     topWall,
+    bottomLip: Math.max(0, finite(raw.bottomLip, 0)),
+    topLip: Math.max(0, finite(raw.topLip, 0)),
     twist: Math.min(MAX_LOFT_TWIST, Math.max(-MAX_LOFT_TWIST, finite(raw.twist, 0))),
     tiltX: Math.min(MAX_LOFT_TILT, Math.max(-MAX_LOFT_TILT, finite(raw.tiltX, 0))),
     tiltZ: Math.min(MAX_LOFT_TILT, Math.max(-MAX_LOFT_TILT, finite(raw.tiltZ, 0))),
@@ -317,6 +353,8 @@ export function loftStoredMeasures(shape: LoftShapeFields): LoftMeasures {
     offsetZ: shape.loftOffsetZ,
     wall: shape.loftWall,
     topWall: shape.loftTopWall,
+    bottomLip: shape.loftBottomLip,
+    topLip: shape.loftTopLip,
     twist: shape.loftTwist,
     tiltX: shape.loftTiltX,
     tiltZ: shape.loftTiltZ,
@@ -333,7 +371,10 @@ export function loftStoredMeasures(shape: LoftShapeFields): LoftMeasures {
  */
 export function loftMeasuresBounds(measures: LoftMeasures, height?: number) {
   // Turned or tilted sections reach out differently: measured on the sections themselves.
-  if (loftIsTurned(measures)) return turnedLoftBounds(height === undefined ? measures : loftFittedTilt(measures, height));
+  if (loftIsTurned(measures)) {
+    const fitted = height === undefined ? measures : loftFittedTilt(measures, height);
+    return turnedLoftBounds(fitted, height);
+  }
   if (measures.middles.length) {
     const boxes = [
       [0, 0, measures.bottomWidth, measures.bottomDepth],
@@ -410,7 +451,17 @@ export function loftMeasuresPatch(shape: LoftShapeFields, change: Partial<LoftMe
   const before = loftMeasures(shape);
   // A top wall not set apart follows the wall (Forum 624069); one set apart keeps its value.
   const follows = change.wall !== undefined && change.topWall === undefined && Math.abs(before.topWall - before.wall) < 1e-9;
-  const next = normalizeLoftMeasures({ ...before, ...change, ...(follows ? { topWall: change.wall } : {}) });
+  let next = normalizeLoftMeasures({ ...before, ...change, ...(follows ? { topWall: change.wall } : {}) });
+  if (change.bottomLip !== undefined || change.topLip !== undefined) {
+    if (change.bottomLip !== undefined && change.topLip === undefined) {
+      next = { ...next, bottomLip: Math.min(next.bottomLip, loftLipLimit(shape.height, next.topLip)) };
+    } else if (change.topLip !== undefined && change.bottomLip === undefined) {
+      next = { ...next, topLip: Math.min(next.topLip, loftLipLimit(shape.height, next.bottomLip)) };
+    } else {
+      const fitted = loftEffectiveLips(next, shape.height);
+      next = { ...next, bottomLip: fitted.bottomLip, topLip: fitted.topLip };
+    }
+  }
   const oldFrame = loftFrameSize(before, shape.height);
   const newFrame = loftFrameSize(next, shape.height);
   return {
@@ -458,6 +509,9 @@ export function loftFieldsFromMeasures(measures: LoftMeasures): Partial<Workplan
     loftWall: measures.wall,
     // Stored only when it differs, so a top wall that was never set apart goes on following the wall.
     loftTopWall: Math.abs(measures.topWall - measures.wall) > 1e-9 ? measures.topWall : undefined,
+    // Stored only when non-zero, so plain lofts stay identical to older saved files.
+    loftBottomLip: measures.bottomLip > 1e-9 ? measures.bottomLip : undefined,
+    loftTopLip: measures.topLip > 1e-9 ? measures.topLip : undefined,
     loftTwist: measures.twist,
     loftTiltX: measures.tiltX,
     loftTiltZ: measures.tiltZ,
@@ -863,12 +917,25 @@ function placeTurned(point: Point, middle: Point, t: number, measures: Pick<Loft
 
 const mix = (a: Point, b: Point, t: number): Point => ({ x: a.x + (b.x - a.x) * t, z: a.z + (b.z - a.z) * t });
 
+/** The unit normal of the tilted top end (pointing upward along the top lip). */
+function topLipNormal(measures: Pick<LoftMeasures, "tiltX" | "tiltZ">): Point3 {
+  const a = THREE.MathUtils.degToRad(measures.tiltX);
+  const b = THREE.MathUtils.degToRad(measures.tiltZ);
+  return {
+    x: -Math.sin(b) * Math.cos(a),
+    y: Math.cos(b) * Math.cos(a),
+    z: -Math.sin(a),
+  };
+}
+
 /** The footprint of a turned or tilted loft, bottom's box centred on the origin: [minX, minZ, maxX, maxZ]. */
-function turnedLoftBounds(measures: LoftMeasures) {
+function turnedLoftBounds(measures: LoftMeasures, height?: number) {
   const { bottom, top } = sectionsAt(measures, 0, 0);
   const rings = sampledRings(pairSections(bottom, top));
   const bottomMiddle = sectionMiddle(bottom);
   const topMiddle = sectionMiddle(top);
+  const topLip = height === undefined ? Math.max(0, measures.topLip) : loftEffectiveLips(measures, height).topLip;
+  const nTop = topLip > 1e-9 ? topLipNormal(measures) : null;
   // Finer than the sections: the mesh draws rows between them, and the frame has to hold those too.
   const count = (loftSectionCount(measures) - 1) * 4 + 1;
   let minX = Infinity;
@@ -885,6 +952,14 @@ function turnedLoftBounds(measures: LoftMeasures) {
       maxX = Math.max(maxX, placed.x);
       minZ = Math.min(minZ, placed.z);
       maxZ = Math.max(maxZ, placed.z);
+      if (nTop && step === count - 1) {
+        const lx = placed.x + topLip * nTop.x;
+        const lz = placed.z + topLip * nTop.z;
+        minX = Math.min(minX, lx);
+        maxX = Math.max(maxX, lx);
+        minZ = Math.min(minZ, lz);
+        maxZ = Math.max(maxZ, lz);
+      }
     });
   }
   return [minX, minZ, maxX, maxZ];
@@ -899,9 +974,12 @@ export function loftTurn(shape: LoftShapeFields) {
   const bottomMiddle = sectionMiddle(bottom);
   const topMiddle = sectionMiddle(top);
   const height = Math.max(0.01, shape.height);
-  if (!loftIsTurned(measures)) return { measures, bottomMiddle, topMiddle, lift: height, turned: false };
-  const { turned, liftFor } = fittedTilt(measures, height, bottom, top);
-  return { measures: turned, bottomMiddle, topMiddle, lift: Math.max(height * 0.05, liftFor(turned)), turned: true };
+  const { bottomLip, topLip } = loftEffectiveLips(measures, height);
+  if (!loftIsTurned(measures)) {
+    return { measures, bottomMiddle, topMiddle, lift: Math.max(0.01, height - bottomLip - topLip), bottomLip, topLip, turned: false };
+  }
+  const { turned, liftFor, minLift } = fittedTilt(measures, height, bottom, top);
+  return { measures: turned, bottomMiddle, topMiddle, lift: Math.max(minLift, liftFor(turned)), bottomLip, topLip, turned: true };
 }
 
 /** The measures with the tilt a frame of this height leaves of it (see `loftTurn`): as set where it fits. */
@@ -913,14 +991,20 @@ export function loftFittedTilt(measures: LoftMeasures, height: number) {
 
 /**
  * How far the tilt gives way so the wall stays on the plate: its lowest point not under it and the
- * top end's middle at least a twentieth of the height up. Where the sections stand does not matter,
- * only their shapes do.
+ * top end's middle at least a twentieth of the transition height up. Where the sections stand does
+ * not matter, only their shapes do.
  */
 function fittedTilt(measures: LoftMeasures, height: number, bottom: LoftSection, top: LoftSection) {
   const bottomMiddle = sectionMiddle(bottom);
   const topMiddle = sectionMiddle(top);
   const rings = sampledRings(pairSections(bottom, top));
-  const liftFor = (tilted: LoftMeasures) => height - Math.max(0, ...rings.top.map((point) => placeTurned(point, topMiddle, 1, tilted, 0).y));
+  const { bottomLip, topLip } = loftEffectiveLips(measures, height);
+  const minLift = Math.max(0.01, (height - bottomLip - topLip) * 0.05);
+  const liftFor = (tilted: LoftMeasures) => {
+    const n = topLipNormal(tilted);
+    const maxTopY = Math.max(0, ...rings.top.map((point) => placeTurned(point, topMiddle, 1, tilted, 0).y));
+    return height - bottomLip - topLip * n.y - maxTopY;
+  };
   // The lowest point of the wall: not only the top end, a section a little way up tilts too
   // while it has hardly risen, and with a steep tilt on a low frame it dips under the plate.
   const lowest = (tilted: LoftMeasures, lift: number) => {
@@ -937,7 +1021,7 @@ function fittedTilt(measures: LoftMeasures, height: number, bottom: LoftSection,
   };
   const fits = (tilted: LoftMeasures) => {
     const lift = liftFor(tilted);
-    return lift >= height * 0.05 && lowest(tilted, lift) >= 0;
+    return lift >= minLift && lowest(tilted, lift) >= 0;
   };
   // A frame made lower after the tilt was set would push the wall under the plate: the tilt then
   // gives way until it fits.
@@ -952,7 +1036,7 @@ function fittedTilt(measures: LoftMeasures, height: number, bottom: LoftSection,
     }
     turned = { ...measures, tiltX: measures.tiltX * low, tiltZ: measures.tiltZ * low };
   }
-  return { turned, liftFor };
+  return { turned, liftFor, minLift };
 }
 
 /**
@@ -963,7 +1047,9 @@ function fittedTilt(measures: LoftMeasures, height: number, bottom: LoftSection,
 export function loftTiltLimit(shape: LoftShapeFields, axis: "x" | "z") {
   const measures = loftMeasures(shape);
   const reach = axis === "x" ? measures.topDepth : measures.topWidth;
-  const ratio = Math.min(1, (Math.max(0.01, shape.height) * 0.9) / Math.max(0.01, reach));
+  const { bottomLip, topLip } = loftEffectiveLips(measures, shape.height);
+  const avail = Math.max(0.01, shape.height - bottomLip - topLip);
+  const ratio = Math.min(1, (avail * 0.9) / Math.max(0.01, reach));
   const limit = Math.min(MAX_LOFT_TILT, Math.floor(THREE.MathUtils.radToDeg(Math.asin(ratio))));
   const key = axis === "x" ? "tiltX" : "tiltZ";
   const built = (tilt: number) => {
@@ -1051,21 +1137,35 @@ export type LoftProfileLoops = {
   through?: Array<{ y: number; loops: CadModifierProfileLoop[] }>;
   /** Straight walls between neighbouring sections instead of one smooth surface. */
   throughRuled?: boolean;
+  /** Straight collar length at the bottom / top end in mm (Discussion #2666). */
+  bottomLip?: number;
+  topLip?: number;
 };
 
 /** The loops of a transition through more sections (#1034): its own sections when straight, the smooth ones between them when smooth. */
 function loftThroughLoops(shape: LoftShapeFields): LoftProfileLoops {
   const { outer, inner, at, measures } = loftChainPieces(shape);
   const height = Math.max(0.01, shape.height);
+  const { bottomLip, topLip } = loftEffectiveLips(measures, height);
+  const transHeight = Math.max(0.01, height - bottomLip - topLip);
   let through: Array<{ y: number; loops: CadModifierProfileLoop[] }>;
   if (measures.through === "straight") {
-    through = at.map((t, index) => ({ y: t * height, loops: [piecesToLoop(outer[index]), ...(inner ? [piecesToLoop(inner[index])] : [])] }));
+    through = at.map((t, index) => ({ y: t * transHeight, loops: [piecesToLoop(outer[index]), ...(inner ? [piecesToLoop(inner[index])] : [])] }));
   } else {
     const outerSmooth = smoothStations(outer, at);
     const innerSmooth = inner ? smoothStations(inner, at) : null;
-    through = outerSmooth.stations.map((t, index) => ({ y: t * height, loops: [outerSmooth.loops[index], ...(innerSmooth ? [innerSmooth.loops[index]] : [])] }));
+    through = outerSmooth.stations.map((t, index) => ({ y: t * transHeight, loops: [outerSmooth.loops[index], ...(innerSmooth ? [innerSmooth.loops[index]] : [])] }));
   }
-  return { loops: through[0].loops, topLoops: through[through.length - 1].loops, through, ...(measures.through === "straight" ? { throughRuled: true } : {}) };
+  const hasLips = bottomLip > 1e-9 || topLip > 1e-9;
+  return {
+    loops: through[0].loops,
+    topLoops: through[through.length - 1].loops,
+    ...(hasLips ? { height: transHeight } : {}),
+    through,
+    ...(measures.through === "straight" ? { throughRuled: true } : {}),
+    ...(bottomLip > 1e-9 ? { bottomLip } : {}),
+    ...(topLip > 1e-9 ? { topLip } : {}),
+  };
 }
 
 export function loftProfileLoops(shape: LoftShapeFields): LoftProfileLoops {
@@ -1073,6 +1173,11 @@ export function loftProfileLoops(shape: LoftShapeFields): LoftProfileLoops {
   const { outer, inner } = loftPieces(shape);
   const turn = loftTurn(shape);
   const smooth = turn.measures.smooth;
+  const hasLips = turn.bottomLip > 1e-9 || turn.topLip > 1e-9;
+  const lipFields = {
+    ...(turn.bottomLip > 1e-9 ? { bottomLip: turn.bottomLip } : {}),
+    ...(turn.topLip > 1e-9 ? { topLip: turn.topLip } : {}),
+  };
   // A smooth transition is built through sections like a turned one, and the kernel mixes those piece by piece.
   const toLoop = turn.turned || smooth > 1e-9 ? piecesToBezierLoop : piecesToLoop;
   const loops = [toLoop(outer.bottom)];
@@ -1081,7 +1186,9 @@ export function loftProfileLoops(shape: LoftShapeFields): LoftProfileLoops {
     loops.push(toLoop(inner.bottom));
     topLoops.push(toLoop(inner.top));
   }
-  if (!turn.turned && smooth <= 1e-9) return { loops, topLoops };
+  if (!turn.turned && smooth <= 1e-9) {
+    return hasLips ? { loops, topLoops, height: turn.lift, ...lipFields } : { loops, topLoops };
+  }
   return {
     loops,
     topLoops,
@@ -1091,6 +1198,7 @@ export function loftProfileLoops(shape: LoftShapeFields): LoftProfileLoops {
     twistLean: { x: turn.topMiddle.x - turn.bottomMiddle.x, z: turn.topMiddle.z - turn.bottomMiddle.z },
     tilt: { x: turn.measures.tiltX, z: turn.measures.tiltZ },
     height: turn.lift,
+    ...lipFields,
   };
 }
 
@@ -1260,15 +1368,18 @@ function addLoftCap(positions: number[], indices: number[], contour: Point[], co
 function createLoftChainGeometry(shape: LoftShapeFields): THREE.BufferGeometry {
   const height = Math.max(0.01, shape.height);
   const { outer, inner, at, measures } = loftChainPieces(shape);
+  const { bottomLip, topLip } = loftEffectiveLips(measures, height);
+  const transHeight = Math.max(0.01, height - bottomLip - topLip);
   const segments = measures.segments;
   const positions: number[] = [];
   const indices: number[] = [];
-  /** Rows of rings up the height for one chain: [share of the height, points]. */
-  const rowsOf = (chain: Piece[][]): Array<{ t: number; ring: Point[] }> => {
+  /** Rows of rings up the height for one chain: [y, points]. */
+  const rowsOf = (chain: Piece[][]): Array<{ y: number; ring: Point[] }> => {
     const steps = chainSteps(chain, segments);
+    let transition: Array<{ t: number; ring: Point[] }>;
     if (measures.through === "smooth") {
       const { stations, loops } = smoothStations(chain, at);
-      return stations.map((t, index) => {
+      transition = stations.map((t, index) => {
         const points = bezierPoints(loops[index]);
         const ring: Point[] = [];
         steps.forEach((count, piece) => {
@@ -1277,23 +1388,27 @@ function createLoftChainGeometry(shape: LoftShapeFields): THREE.BufferGeometry {
         });
         return { t, ring };
       });
-    }
-    const rings = chain.map((pieces) => pieces.flatMap((piece, index) => Array.from({ length: steps[index] }, (_, step) => pieceAt(piece, step / steps[index]))));
-    const rows: Array<{ t: number; ring: Point[] }> = [{ t: at[0], ring: rings[0] }];
-    for (let k = 0; k + 1 < rings.length; k += 1) {
-      const count = wallRows({ bottom: rings[k], top: rings[k + 1] }, height * (at[k + 1] - at[k]));
-      for (let row = 1; row <= count; row += 1) {
-        const share = row / count;
-        rows.push({ t: at[k] + (at[k + 1] - at[k]) * share, ring: rings[k].map((point, index) => mix(point, rings[k + 1][index], share)) });
+    } else {
+      const rings = chain.map((pieces) => pieces.flatMap((piece, index) => Array.from({ length: steps[index] }, (_, step) => pieceAt(piece, step / steps[index]))));
+      transition = [{ t: at[0], ring: rings[0] }];
+      for (let k = 0; k + 1 < rings.length; k += 1) {
+        const count = wallRows({ bottom: rings[k], top: rings[k + 1] }, transHeight * (at[k + 1] - at[k]));
+        for (let row = 1; row <= count; row += 1) {
+          const share = row / count;
+          transition.push({ t: at[k] + (at[k + 1] - at[k]) * share, ring: rings[k].map((point, index) => mix(point, rings[k + 1][index], share)) });
+        }
       }
     }
+    const rows = transition.map(({ t, ring }) => ({ y: bottomLip + transHeight * t, ring }));
+    if (bottomLip > 1e-9) rows.unshift({ y: 0, ring: transition[0].ring });
+    if (topLip > 1e-9) rows.push({ y: height, ring: transition[transition.length - 1].ring });
     return rows;
   };
-  const addWall = (rows: Array<{ t: number; ring: Point[] }>, outward: boolean) => {
+  const addWall = (rows: Array<{ y: number; ring: Point[] }>, outward: boolean) => {
     const count = rows[0].ring.length;
-    const starts = rows.map(({ t, ring }) => {
+    const starts = rows.map(({ y, ring }) => {
       const first = positions.length / 3;
-      ring.forEach((point) => positions.push(point.x, height * t, point.z));
+      ring.forEach((point) => positions.push(point.x, y, point.z));
       return first;
     });
     for (let row = 0; row + 1 < rows.length; row += 1) {
@@ -1324,7 +1439,6 @@ function createLoftChainGeometry(shape: LoftShapeFields): THREE.BufferGeometry {
 
 export function createLoftGeometry(shape: LoftShapeFields): THREE.BufferGeometry {
   if (loftStoredMeasures(shape).middles.length) return createLoftChainGeometry(shape);
-  const height = Math.max(0.01, shape.height);
   const { outer, inner } = loftPieces(shape);
   const turn = loftTurn(shape);
   const positions: number[] = [];
@@ -1337,9 +1451,13 @@ export function createLoftGeometry(shape: LoftShapeFields): THREE.BufferGeometry
   // A turned or tilted loft is built through the kernel's sections: every row of the wall is a
   // section, mixed between bottom and top, turned and tilted by its share and lifted.
   const smooth = turn.measures.smooth;
-  const place = (point: Point, v: number): Point3 => turn.turned
-    ? placeTurned(point, mix(turn.bottomMiddle, turn.topMiddle, loftEaseShare(v, smooth)), v, turn.measures, turn.lift)
-    : { x: point.x, y: height * v, z: point.z };
+  const { bottomLip, topLip } = turn;
+  const nTop = topLip > 1e-9 ? topLipNormal(turn.measures) : null;
+  const place = (point: Point, v: number): Point3 => {
+    if (!turn.turned) return { x: point.x, y: bottomLip + turn.lift * v, z: point.z };
+    const placed = placeTurned(point, mix(turn.bottomMiddle, turn.topMiddle, loftEaseShare(v, smooth)), v, turn.measures, turn.lift);
+    return { x: placed.x, y: bottomLip + placed.y, z: placed.z };
+  };
   // The outlines run counter-clockwise (x towards z); seen that way a wall triangle
   // (bottom i, top i+1, bottom i+1) faces outwards, the opening's the other way round.
   // Where a small corner below meets a long side above the wall is twisted, and one quad from
@@ -1347,16 +1465,26 @@ export function createLoftGeometry(shape: LoftShapeFields): THREE.BufferGeometry
   // lines. The wall is then cut into rows up the height, as many as that twist needs.
   const addWall = (rings: { bottom: Point[]; top: Point[] }, outward: boolean) => {
     const count = rings.bottom.length;
-    const turnedRows = turn.turned ? Math.max(wallRows(rings, height), (loftSectionCount(turn.measures) - 1) * 2) : wallRows(rings, height);
+    const transHeight = Math.max(0.01, turn.lift);
+    const turnedRows = turn.turned ? Math.max(wallRows(rings, transHeight), (loftSectionCount(turn.measures) - 1) * 2) : wallRows(rings, transHeight);
     // The S-curve of a smooth transition needs rows to follow it.
     const rows = smooth > 1e-9 ? Math.max(turnedRows, 24) : turnedRows;
     const starts: number[] = [];
+    if (bottomLip > 1e-9) {
+      starts.push(addRing(rings.bottom.map((b) => ({ x: b.x, y: 0, z: b.z }))));
+    }
     for (let row = 0; row <= rows; row += 1) {
       const v = row / rows;
       const share = loftEaseShare(v, smooth);
       starts.push(addRing(rings.bottom.map((b, i) => place(mix(b, rings.top[i], share), v))));
     }
-    for (let row = 0; row < rows; row += 1) {
+    if (nTop && topLip > 1e-9) {
+      starts.push(addRing(rings.top.map((topPoint) => {
+        const p = place(topPoint, 1);
+        return { x: p.x + topLip * nTop.x, y: p.y + topLip * nTop.y, z: p.z + topLip * nTop.z };
+      })));
+    }
+    for (let row = 0; row + 1 < starts.length; row += 1) {
       const b = starts[row];
       const t = starts[row + 1];
       for (let i = 0; i < count; i += 1) {
@@ -1365,7 +1493,7 @@ export function createLoftGeometry(shape: LoftShapeFields): THREE.BufferGeometry
         else indices.push(b + i, b + j, t + j, b + i, t + j, t + i);
       }
     }
-    return { bottom: starts[0], top: starts[rows] };
+    return { bottom: starts[0], top: starts[starts.length - 1] };
   };
   const outerRings = sampledRings(outer, turnedSideSteps(turn.measures), turn.measures.segments);
   const innerRings = inner ? sampledRings(inner, turnedSideSteps(turn.measures), turn.measures.segments) : null;

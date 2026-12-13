@@ -12,7 +12,7 @@ const END_NORMAL = 0.999;
 /** Whether the kernel hollows this transition by itself: alike ends without rounded corners, straight between them. */
 function kernelHollows(shape: WorkplaneShape) {
   const measures = loftMeasures(shape);
-  if (measures.middles.length || measures.smooth > 1e-9 || Math.abs(measures.twist) > 1e-9) return false;
+  if (measures.middles.length || measures.smooth > 1e-9 || Math.abs(measures.twist) > 1e-9 || measures.bottomLip > 1e-9 || measures.topLip > 1e-9) return false;
   if (measures.bottomOutline !== measures.topOutline) return false;
   if (measures.bottomOutline === "rectangle") return measures.bottomCorner < 1e-6 && measures.topCorner < 1e-6;
   if (measures.bottomOutline === "polygon") return measures.bottomSides === measures.topSides && measures.bottomCorner < 1e-6 && measures.topCorner < 1e-6;

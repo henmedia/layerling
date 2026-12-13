@@ -719,6 +719,9 @@ export type ShapeCustomization = {
   loftWall?: number;
   /** Transition: the wall at the top end in mm, when it differs from loftWall (Forum 624069); left out, it is loftWall. */
   loftTopWall?: number;
+  /** Transition: straight collar length at the bottom / top end in mm (Discussion #2666); part of the total height. */
+  loftBottomLip?: number;
+  loftTopLip?: number;
   /** Transition: degrees the section turns from bottom to top (#205). */
   loftTwist?: number;
   /** Transition: 0 to 1, how much of an S-curve the sides take between the ends (#271). */
@@ -2098,6 +2101,9 @@ export type WorkplaneShape = {
   loftWall?: number;
   /** Transition: the wall at the top end in mm, when it differs from loftWall (Forum 624069); left out, it is loftWall. */
   loftTopWall?: number;
+  /** Transition: straight collar length at the bottom / top end in mm (Discussion #2666); part of the total height. */
+  loftBottomLip?: number;
+  loftTopLip?: number;
   /** Transition: degrees the section turns from bottom to top (#205). */
   loftTwist?: number;
   /** Transition: 0 to 1, how much of an S-curve the sides take between the ends (#271). */
