@@ -368,6 +368,27 @@ export function lidDefaults(play: number | null): LidOptions {
   const hingePinPlay = printerPlayStart("lid.hingePinPlay", play);
   return normalizeLidOptions({ ...LID_DEFAULTS, ...(gap === null ? {} : { gap }), ...(hingePinPlay === null ? {} : { hingePinPlay }) });
 }
+/**
+ * The last choice of "Move box and lid to the middle of the plate" (Discussion #2308), remembered in this browser so
+ * that a box whose user switched it off is not moved with the next lid either. It is on until it is switched off.
+ */
+export const LID_CENTRE_STORAGE_KEY = "layerling.lidCentreOnPlate";
+
+export function readLidCentreOnPlate(): boolean {
+  try {
+    return globalThis.localStorage?.getItem(LID_CENTRE_STORAGE_KEY) !== "off";
+  } catch {
+    return LID_DEFAULTS.centreOnPlate;
+  }
+}
+
+export function storeLidCentreOnPlate(on: boolean) {
+  try {
+    globalThis.localStorage?.setItem(LID_CENTRE_STORAGE_KEY, on ? "on" : "off");
+  } catch {
+    // Not remembered: the next lid starts from the built-in choice again.
+  }
+}
 export const LID_FITS = [0.1, 0.2, 0.3] as const;
 export const MIN_LID_THICKNESS = 0.4;
 export const MAX_LID_THICKNESS = 10;
