@@ -63,11 +63,11 @@ The configuration depends on the **names** of the environment variables. If a ne
 
 | What | Where | Permanent? |
 |---|---|---|
-| Designs under "On the server" | `~/Documents/layerling` as `.lyl` files. Folders under "On the server" are real subfolders there. | **yes**, include it in your backup |
+| Designs on the **Server** tab | `~/Documents/layerling` as `.lyl` files. Folders on the server are real subfolders there. | **yes**, include it in your backup |
 | Custom shapes on the server | `~/Documents/layerling/Custom shapes` | **yes** |
 | Preview pictures on the start page | Docker volume `layerling-thumbnails` | yes, recreated when needed |
 | Backups made before updates | `~/layerling-docker/backups` | yes, but on the same disk |
-| Designs and folders at browser level (outside "On the server") | browser storage | **no**, see [section 7](#7-which-designs-end-up-where) |
+| Designs and folders on the **Browser** tab | browser storage | **no**, see [section 7](#7-which-designs-end-up-where) |
 
 You can choose any folder. Change `LL_PROJECTS_DIR` in `.env` and run `docker compose up -d`.
 
@@ -149,26 +149,26 @@ docker compose ps
 curl -s http://127.0.0.1:3000/api/shared-projects
 ```
 
-The second output must contain `"enabled":true`. Then open **http://localhost:3000**. The start page shows the **"On the server"** tile.
+The second output must contain `"enabled":true`. Then open **http://localhost:3000**. With `LAYERLING_NEW_DESIGNS_ON_SERVER=always` and no browser designs, the start page opens straight into your server designs (otherwise it shows a **Server** tab next to **Browser**).
 
 ## 6. Moving designs out of the browser
 
 Existing designs are still in the browser's storage under the old address. Every address (for example `layerling.com` or `localhost:3000`) has its own browser storage.
 
 1. At the **previous** layerling address, choose **"Back up all"** on the start page. This creates a ZIP file as an emergency copy.
-2. At **http://localhost:3000**, load the ZIP file with **"Restore backup"** (in the notice on the start page) or with "Open a design or import geometry". With `always` the designs go straight into the server folder, each in the folder it had in the browser.
-3. Check: `ls ~/Documents/layerling` lists the `.lyl` files, and the start page says "0 in this browser".
+2. At **http://localhost:3000**, load the ZIP file with **"Restore backup"** or with "Open a design or import geometry". With `always` the designs go straight into the server folder, each in the folder it had in the browser.
+3. Check: `ls ~/Documents/layerling` lists the `.lyl` files, and no **Browser** tab is shown on the start page.
 
 A design whose name is already taken on the server comes in as a copy ("… (copy)"). If the server cannot be reached while restoring, the designs stay in the browser and the message says why; choose **"Put all on the server"** once it is back.
 
 ## 7. Which designs end up where?
 
-The start page has two levels: the **"On the server"** area (permanent, in the projects folder) and the **browser level** ("… in this browser", not permanent). Since layerling 1.110.0, `LAYERLING_NEW_DESIGNS_ON_SERVER=always` routes every way a design or folder is made to the server:
+The start page separates **Server** designs (permanent, in the projects folder) from **Browser** designs (not permanent). With `LAYERLING_NEW_DESIGNS_ON_SERVER=always` and no browser designs, only the server view is shown; the **Browser** tab appears only if browser designs exist. Since layerling 1.110.0, `always` routes every way a design or folder is made to the server:
 
 | Action | Ends up in |
 |---|---|
 | **"Create new 3D design"** tile | **server** (in the server folder opened last) |
-| New design or folder **inside** "On the server" | **server** |
+| New design or folder **on the Server tab** | **server** |
 | **"New folder"** on the start page | **server** (its button then says "Make a folder in the server folder") |
 | "Open a design or import geometry" (STL, 3MF, OBJ, `.lyl` …) | **server** |
 | "Restore backup" (ZIP) | **server**, with the backup's folders |
@@ -181,15 +181,13 @@ With an older version (1.109.0 and before) only the first two rows went to the s
 
 ### Rules of thumb
 
-1. **Check that `always` is active:** the "New designs on the server" checkbox must be ticked **and greyed out**.
-2. **If a design appears at browser level** (after the server could not be reached), choose **"Put all on the server"** or drag its tile onto "On the server". The "Put all on the server" button only appears when browser designs exist, so its appearance is the warning sign.
-3. Target state on the start page: **"0 in this browser"**.
+1. **Check that `always` is active:** with no browser designs, the **Browser** tab is hidden and only the server designs are shown; if browser designs still exist, the "New designs on the server" checkbox on the **Browser** tab is ticked **and greyed out**.
+2. **If a design appears on the Browser tab** (after the server could not be reached), choose **"Put all on the server"** or drag its tile onto the **Server** tab. The **Browser** tab and "Put all on the server" button only appear when browser designs exist, so their appearance is the warning sign.
+3. Target state on the start page: **no Browser tab** (all designs live on the server).
 
-With no designs in the browser, the notice on the start page reads "Your designs are kept on the server" instead of asking for a backup of the browser; the backup of the projects folder takes care of them ([section 10](#10-backup)). Its **"Restore backup"** button stays: it reads in backup files (ZIP from "Back up all") made earlier with the browser-only version, straight into the server folder.
+With no designs in the browser, you do not need browser backups; the backup of the projects folder takes care of them ([section 10](#10-backup)). You can still import backup files (ZIP from "Back up all") made earlier with the browser-only version via **"Restore backup"** or "Open a design or import geometry", straight into the server folder.
 
 **The default for new designs** ("Save as default for new designs" in the workspace settings) is kept in the projects folder too since the version after 1.113.0, as `.settings/default.json`. When the browser storage is cleared, or layerling is opened in another browser, the start page brings it back when it loads, and new designs start with your own settings again. There is one default for the whole projects folder; the last one saved wins. The backup of the projects folder takes it along.
-
-The **"Back to designs in this browser"** button in the server view only leads back to the start page. It does not mean that there are designs in the browser.
 
 **Always use the same address**, e.g. `http://localhost:3000`. OrbStack also offers an address such as `http://layerling.layerling-docker.orb.local`. Every address has its own browser storage. Designs on the server are the same under both, but browser designs are only visible under the address where they were created.
 
@@ -295,7 +293,7 @@ With `LL_BIND=127.0.0.1`, layerling is reachable from this computer only. If oth
 
    A proxy must pass on `Host` and `X-Forwarded-Proto` (Caddy does by default). If it rewrites the host, enter the address in `LAYERLING_ALLOWED_ORIGINS`.
 
-   To give each user a server folder of their own, have the proxy pass the signed-in name as a header (Caddy: `reverse_proxy 127.0.0.1:3000 { header_up X-Remote-User {http.auth.user.id} }`) and set `LAYERLING_USER_HEADER: "X-Remote-User"` in `compose.yml`. The designs then live under `.users/<user>/`. Only safe when layerling can be reached through the proxy alone (`LL_BIND` stays `127.0.0.1`). Teachers named in `LAYERLING_TEACHERS: "teacher@school.org"` (several separated by commas) also see a **Students** folder with everyone's folders, read only: a design opened there becomes a copy in the teacher's own folder.
+   To give each user a server folder of their own, have the proxy pass the signed-in name as a header (Caddy: `reverse_proxy 127.0.0.1:3000 { header_up X-Remote-User {http.auth.user.id} }`) and set `LAYERLING_USER_HEADER: "X-Remote-User"` in `compose.yaml`. The designs then live under `.users/<user>/`. Only safe when layerling can be reached through the proxy alone (`LL_BIND` stays `127.0.0.1`). Teachers named in `LAYERLING_TEACHERS: "teacher@school.org"` (several separated by commas) also see a **Students** folder with everyone's folders, read only: a design opened there becomes a copy in the teacher's own folder.
 
 `LL_BIND=0.0.0.0` without one of these two exposes all designs to the whole network. Never make layerling reachable directly from the internet.
 
@@ -305,12 +303,12 @@ With `LL_BIND=127.0.0.1`, layerling is reachable from this computer only. If oth
 |---|---|
 | `permission denied: .env` | The folder is not writable, e.g. `~/OrbStack`. Use a folder of your own ([5.1](#51-create-the-folders)). |
 | `LL_IMAGE_TAG missing in .env` | `.env` is missing or not next to `compose.yaml`. |
-| "On the server" tile is missing | `curl -s http://127.0.0.1:3000/api/shared-projects` shows the reason. `docker exec layerling printenv LAYERLING_SHARED_PROJECTS_DIR` must return `/shared-projects`. |
+| Server view / **Server** tab is missing | `curl -s http://127.0.0.1:3000/api/shared-projects` shows the reason. `docker exec layerling printenv LAYERLING_SHARED_PROJECTS_DIR` must return `/shared-projects`. |
 | Saving to the server fails (Linux) | The projects folder is not writable for user 999, see [5.3](#53-settings-in-env). |
 | "Shared projects only accept requests from this site." | A reverse proxy rewrites the host, see [section 11](#11-access-from-other-devices). |
-| A design appears at browser level instead of under "On the server" | The server could not be reached when it was made, or the version is older than 1.110.0, see [section 7](#7-which-designs-end-up-where). Choose "Put all on the server". |
-| A new folder does not appear in the projects folder | `always` is not active, or the version is older than 1.110.0: then "New folder" on the start page makes a browser folder. Create folders inside "On the server". |
-| The "New designs on the server" checkbox can be clicked | `always` is not active. `docker exec layerling printenv LAYERLING_NEW_DESIGNS_ON_SERVER` must return `always`. |
+| A design appears on the **Browser** tab instead of the server | The server could not be reached when it was made, or the version is older than 1.110.0, see [section 7](#7-which-designs-end-up-where). Choose "Put all on the server". |
+| A new folder does not appear in the projects folder | `always` is not active, or the version is older than 1.110.0: then "New folder" on the Browser tab makes a browser folder. Create folders on the **Server** tab. |
+| The **Browser** tab shows with 0 designs or "New designs on the server" can be clicked | `always` is not active. `docker exec layerling printenv LAYERLING_NEW_DESIGNS_ON_SERVER` must return `always`. |
 | `update.sh` finds no new version although one was released on GitHub | The Docker image is built a few minutes after the release. Try again later. |
 | `update.sh --check` installs nothing | Intended: `--check` only checks. |
 | `Update already running` | An earlier run was interrupted. `rmdir ~/layerling-docker/.update.lock` |

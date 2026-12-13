@@ -63,11 +63,11 @@ Die Konfiguration hängt an den **Namen** der Umgebungsvariablen. Würde eine Va
 
 | Was | Wo | Dauerhaft? |
 |---|---|---|
-| Entwürfe unter „Auf dem Server“ | `~/Documents/layerling` als `.lyl`-Dateien. Ordner unter „Auf dem Server“ sind dort echte Unterordner. | **ja**, mit dem Backup sichern |
+| Entwürfe auf dem Reiter **Server** | `~/Documents/layerling` als `.lyl`-Dateien. Ordner auf dem Server sind dort echte Unterordner. | **ja**, mit dem Backup sichern |
 | Eigene Formen auf dem Server | `~/Documents/layerling/Custom shapes` | **ja** |
 | Vorschaubilder der Startseite | Docker-Volume `layerling-thumbnails` | ja, werden bei Bedarf neu erzeugt |
 | Sicherungen vor Updates | `~/layerling-docker/backups` | ja, aber auf derselben Festplatte |
-| Entwürfe und Ordner auf Browser-Ebene (außerhalb von „Auf dem Server“) | Speicher des Browsers | **nein**, siehe [Abschnitt 7](#7-welche-entwürfe-landen-wo) |
+| Entwürfe und Ordner auf dem Reiter **Browser** | Speicher des Browsers | **nein**, siehe [Abschnitt 7](#7-welche-entwürfe-landen-wo) |
 
 Den Ordner können Sie frei wählen. Ändern Sie dazu `LL_PROJECTS_DIR` in `.env` und führen Sie `docker compose up -d` aus.
 
@@ -149,26 +149,26 @@ docker compose ps
 curl -s http://127.0.0.1:3000/api/shared-projects
 ```
 
-Die zweite Ausgabe muss `"enabled":true` enthalten. Öffnen Sie dann **http://localhost:3000**. Auf der Startseite erscheint die Kachel **„Auf dem Server“**.
+Die zweite Ausgabe muss `"enabled":true` enthalten. Öffnen Sie dann **http://localhost:3000**. Mit `LAYERLING_NEW_DESIGNS_ON_SERVER=always` und ohne Browser-Entwürfe öffnet die Startseite direkt Ihre Server-Entwürfe (sonst zeigt sie neben **Browser** einen Reiter **Server**).
 
 ## 6. Entwürfe aus dem Browser übernehmen
 
 Bisherige Entwürfe liegen noch im Speicher des Browsers unter der alten Adresse. Jede Adresse (z. B. `layerling.com` oder `localhost:3000`) hat ihren eigenen Browser-Speicher.
 
 1. In der **bisherigen** layerling-Adresse auf der Startseite **„Alle sichern“** wählen. Es entsteht eine ZIP-Datei als Notfallkopie.
-2. Unter **http://localhost:3000** die ZIP-Datei über **„Sicherung wiederherstellen“** (im Hinweis auf der Startseite) oder über „Entwurf öffnen oder Geometrie importieren“ laden. Mit `always` kommen die Entwürfe direkt in den Serverordner, jeder in den Ordner, den er im Browser hatte.
-3. Prüfen: `ls ~/Documents/layerling` zeigt die `.lyl`-Dateien, und die Startseite meldet „0 in diesem Browser“.
+2. Unter **http://localhost:3000** die ZIP-Datei über **„Sicherung wiederherstellen“** oder über „Entwurf öffnen oder Geometrie importieren“ laden. Mit `always` kommen die Entwürfe direkt in den Serverordner, jeder in den Ordner, den er im Browser hatte.
+3. Prüfen: `ls ~/Documents/layerling` zeigt die `.lyl`-Dateien, und auf der Startseite erscheint kein Reiter **Browser**.
 
 Ein Entwurf, dessen Name auf dem Server schon vergeben ist, kommt als Kopie („… (Kopie)“) hinein. Ist der Server beim Wiederherstellen nicht erreichbar, bleiben die Entwürfe im Browser, und die Meldung sagt warum; dann, sobald er wieder da ist, **„Alle auf den Server legen“** wählen.
 
 ## 7. Welche Entwürfe landen wo?
 
-Die Startseite zeigt zwei Ebenen: den Bereich **„Auf dem Server“** (dauerhaft, im Projektordner) und die **Browser-Ebene** („… in diesem Browser“, nicht dauerhaft). Seit layerling 1.110.0 lenkt `LAYERLING_NEW_DESIGNS_ON_SERVER=always` jeden Weg, auf dem ein Entwurf oder Ordner entsteht, auf den Server:
+Die Startseite trennt **Server**-Entwürfe (dauerhaft, im Projektordner) und **Browser**-Entwürfe (nicht dauerhaft). Mit `LAYERLING_NEW_DESIGNS_ON_SERVER=always` und ohne Browser-Entwürfe erscheint nur die Server-Ansicht; der Reiter **Browser** zeigt sich nur, solange Browser-Entwürfe vorhanden sind. Seit layerling 1.110.0 lenkt `always` jeden Weg, auf dem ein Entwurf oder Ordner entsteht, auf den Server:
 
 | Aktion | Landet in |
 |---|---|
 | Kachel **„Neuen 3D-Entwurf anlegen“** | **Server** (im zuletzt geöffneten Serverordner) |
-| Neuer Entwurf oder Ordner **innerhalb** von „Auf dem Server“ | **Server** |
+| Neuer Entwurf oder Ordner **auf dem Reiter Server** | **Server** |
 | **„Neuer Ordner“** auf der Startseite | **Server** (der Knopf sagt dann „Einen Ordner im Serverordner anlegen“) |
 | „Entwurf öffnen oder Geometrie importieren“ (STL, 3MF, OBJ, `.lyl` …) | **Server** |
 | „Sicherung wiederherstellen“ (ZIP) | **Server**, mit den Ordnern der Sicherung |
@@ -181,15 +181,13 @@ Mit einer älteren Version (1.109.0 und davor) gingen nur die ersten beiden Zeil
 
 ### Arbeitsregeln
 
-1. **Prüfen, dass `always` greift:** Der Haken „Neue Entwürfe auf dem Server“ muss gesetzt **und ausgegraut** sein.
-2. **Erscheint ein Entwurf auf Browser-Ebene** (weil der Server nicht erreichbar war), **„Alle auf den Server legen“** wählen oder seine Kachel auf „Auf dem Server“ ziehen. Die Schaltfläche „Alle auf den Server legen“ erscheint nur, wenn Browser-Entwürfe existieren. Ihr Auftauchen ist das Warnsignal.
-3. Zielzustand auf der Startseite: **„0 in diesem Browser“**.
+1. **Prüfen, dass `always` greift:** Ohne Browser-Entwürfe ist der Reiter **Browser** ausgeblendet und es erscheinen nur die Server-Entwürfe; liegen noch Browser-Entwürfe vor, ist der Haken „Neue Entwürfe auf dem Server“ auf dem Reiter **Browser** gesetzt **und ausgegraut**.
+2. **Erscheint ein Entwurf auf dem Reiter Browser** (weil der Server nicht erreichbar war), **„Alle auf den Server legen“** wählen oder seine Kachel auf den Reiter **Server** ziehen. Der Reiter **Browser** und die Schaltfläche „Alle auf den Server legen“ erscheinen nur, wenn Browser-Entwürfe existieren. Ihr Auftauchen ist das Warnsignal.
+3. Zielzustand auf der Startseite: **kein Reiter Browser** (alle Entwürfe liegen auf dem Server).
 
-Liegt kein Entwurf im Browser, lautet der Hinweis auf der Startseite „Deine Entwürfe liegen auf dem Server“ statt zur Sicherung des Browsers aufzurufen; die übernimmt das Backup des Projektordners ([Abschnitt 10](#10-datensicherung)). Seine Schaltfläche **„Sicherung wiederherstellen“** bleibt: Mit ihr werden Sicherungsdateien (ZIP aus „Alle sichern“) eingelesen, die früher in der reinen Browser-Version entstanden sind, direkt in den Serverordner.
+Liegt kein Entwurf im Browser, sind keine Browser-Sicherungen nötig; das übernimmt das Backup des Projektordners ([Abschnitt 10](#10-datensicherung)). Sicherungsdateien (ZIP aus „Alle sichern“), die früher in der reinen Browser-Version entstanden sind, lassen sich weiterhin über **„Sicherung wiederherstellen“** oder „Entwurf öffnen oder Geometrie importieren“ direkt in den Serverordner einlesen.
 
 **Die Vorgabe für neue Entwürfe** („Als Vorgabe für neue Entwürfe sichern“ in den Arbeitsbereich-Einstellungen) liegt seit der Version nach 1.113.0 ebenfalls im Projektordner, als `.settings/default.json`. Leert man den Browser-Speicher oder öffnet layerling in einem anderen Browser, holt die Startseite sie beim Laden zurück; neue Entwürfe beginnen wieder mit den eigenen Einstellungen. Es gibt eine Vorgabe für den ganzen Projektordner, die zuletzt gesicherte gilt. Das Backup des Projektordners nimmt sie mit.
-
-Die Schaltfläche **„Zurück zu den Entwürfen in diesem Browser“** in der Serveransicht führt nur zurück zur Startseite. Sie bedeutet nicht, dass dort Entwürfe im Browser liegen.
 
 **Immer dieselbe Adresse verwenden**, z. B. `http://localhost:3000`. OrbStack bietet zusätzlich eine Adresse wie `http://layerling.layerling-docker.orb.local` an. Jede Adresse hat ihren eigenen Browser-Speicher. Die Entwürfe auf dem Server sind unter beiden gleich, Browser-Entwürfe aber nur unter der Adresse sichtbar, unter der sie entstanden sind.
 
@@ -295,7 +293,7 @@ Mit `LL_BIND=127.0.0.1` ist layerling nur vom eigenen Rechner erreichbar. Sollen
 
    Ein Proxy muss `Host` und `X-Forwarded-Proto` weitergeben (bei Caddy der Standard). Schreibt er den Host um, die Adresse in `LAYERLING_ALLOWED_ORIGINS` eintragen.
 
-   Jedem Benutzer seinen eigenen Serverordner geben: den Proxy den angemeldeten Namen als Header mitschicken lassen (Caddy: `reverse_proxy 127.0.0.1:3000 { header_up X-Remote-User {http.auth.user.id} }`) und in `compose.yml` `LAYERLING_USER_HEADER: "X-Remote-User"` setzen. Die Entwürfe liegen dann unter `.users/<Benutzer>/`. Nur sicher, wenn layerling allein über den Proxy erreichbar ist (`LL_BIND` bleibt `127.0.0.1`). Lehrkräfte, die in `LAYERLING_TEACHERS: "lehrer@schule.de"` stehen (mehrere durch Kommas getrennt), sehen zusätzlich einen Ordner **Schüler** mit den Ordnern aller anderen, nur zum Lesen: Ein dort geöffneter Entwurf wird zur Kopie im eigenen Ordner der Lehrkraft.
+   Jedem Benutzer seinen eigenen Serverordner geben: den Proxy den angemeldeten Namen als Header mitschicken lassen (Caddy: `reverse_proxy 127.0.0.1:3000 { header_up X-Remote-User {http.auth.user.id} }`) und in `compose.yaml` `LAYERLING_USER_HEADER: "X-Remote-User"` setzen. Die Entwürfe liegen dann unter `.users/<Benutzer>/`. Nur sicher, wenn layerling allein über den Proxy erreichbar ist (`LL_BIND` bleibt `127.0.0.1`). Lehrkräfte, die in `LAYERLING_TEACHERS: "lehrer@schule.de"` stehen (mehrere durch Kommas getrennt), sehen zusätzlich einen Ordner **Schüler** mit den Ordnern aller anderen, nur zum Lesen: Ein dort geöffneter Entwurf wird zur Kopie im eigenen Ordner der Lehrkraft.
 
 `LL_BIND=0.0.0.0` ohne einen dieser beiden Wege macht alle Entwürfe für das gesamte Netz offen. layerling nie direkt aus dem Internet erreichbar machen.
 
@@ -305,12 +303,12 @@ Mit `LL_BIND=127.0.0.1` ist layerling nur vom eigenen Rechner erreichbar. Sollen
 |---|---|
 | `permission denied: .env` | Der Ordner ist nicht beschreibbar, z. B. `~/OrbStack`. Einen eigenen Ordner verwenden ([5.1](#51-ordner-anlegen)). |
 | `LL_IMAGE_TAG fehlt in .env` | `.env` fehlt oder liegt nicht neben `compose.yaml`. |
-| Kachel „Auf dem Server“ fehlt | `curl -s http://127.0.0.1:3000/api/shared-projects` zeigt den Grund. `docker exec layerling printenv LAYERLING_SHARED_PROJECTS_DIR` muss `/shared-projects` liefern. |
+| Server-Ansicht / Reiter **Server** fehlt | `curl -s http://127.0.0.1:3000/api/shared-projects` zeigt den Grund. `docker exec layerling printenv LAYERLING_SHARED_PROJECTS_DIR` muss `/shared-projects` liefern. |
 | Speichern auf dem Server schlägt fehl (Linux) | Projektordner nicht für Benutzer 999 beschreibbar, siehe [5.3](#53-einstellungen-in-env). |
 | „Der Serverspeicher nimmt nur Anfragen von dieser Seite an“ | Ein Reverse-Proxy schreibt den Host um, siehe [Abschnitt 11](#11-zugriff-von-anderen-geräten). |
-| Ein Entwurf erscheint auf Browser-Ebene statt unter „Auf dem Server“ | Siehe [Abschnitt 7](#7-welche-entwürfe-landen-wo). „Alle auf den Server legen“ wählen. |
-| Ein neuer Ordner erscheint nicht im Projektordner | `always` greift nicht, oder die Version ist älter als 1.110.0: Dann legt „Neuer Ordner“ auf der Startseite einen Browser-Ordner an. Ordner innerhalb von „Auf dem Server“ anlegen. |
-| Haken „Neue Entwürfe auf dem Server“ lässt sich anklicken | `always` ist nicht aktiv. `docker exec layerling printenv LAYERLING_NEW_DESIGNS_ON_SERVER` muss `always` liefern. |
+| Ein Entwurf erscheint auf dem Reiter **Browser** statt auf dem Server | Siehe [Abschnitt 7](#7-welche-entwürfe-landen-wo). „Alle auf den Server legen“ wählen. |
+| Ein neuer Ordner erscheint nicht im Projektordner | `always` greift nicht, oder die Version ist älter als 1.110.0: Dann legt „Neuer Ordner“ auf dem Reiter Browser einen Browser-Ordner an. Ordner auf dem Reiter **Server** anlegen. |
+| Reiter **Browser** erscheint bei 0 Entwürfen oder Haken „Neue Entwürfe auf dem Server“ lässt sich anklicken | `always` ist nicht aktiv. `docker exec layerling printenv LAYERLING_NEW_DESIGNS_ON_SERVER` muss `always` liefern. |
 | `update.sh` findet keine neue Version, obwohl auf GitHub eine erschienen ist | Das Docker-Image wird einige Minuten nach dem Release gebaut. Später erneut versuchen. |
 | `update.sh --check` spielt nichts ein | So gewollt: `--check` prüft nur. |
 | `Update läuft bereits` | Ein früherer Lauf wurde abgebrochen. `rmdir ~/layerling-docker/.update.lock` |
