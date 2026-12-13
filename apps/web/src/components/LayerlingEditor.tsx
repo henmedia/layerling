@@ -21662,11 +21662,13 @@ export function LayerlingEditor({
 
       if (command.action === "sweep_sketch") {
         // The same body the Sweep sketch builds: the outline of the section and the path as construction lines (#400).
+        const sourceProjectId = projectInfoRef.current.projectId;
         const profile = sweepSketchProfile(
           { path: sweepPathFromParams(params.path), closed: params.closed === true, section: sweepSectionFromParams(params.section), anchor: sweepAnchorFromParams(params.anchor), endSize: sweepEndSizeFromParams(params.endSize) },
           createLocalId,
         );
         const swept = await cadShapeFromSketchSweep(profile, null);
+        if (projectInfoRef.current.projectId !== sourceProjectId) throw new Error("The project changed while building the sweep");
         const named = {
           ...swept,
           ...(typeof params.name === "string" && params.name.trim() ? { name: params.name.trim().slice(0, 60) } : {}),
@@ -21788,6 +21790,7 @@ export function LayerlingEditor({
 
       // A tool insert as the window makes it, from a photo of the tools on a sheet of paper or from an SVG drawing.
       if (command.action === "create_tool_insert") {
+        const sourceProjectId = projectInfoRef.current.projectId;
         const inRange = (value: unknown, min: number, max: number) => typeof value === "number" && Number.isFinite(value) && value >= min && value <= max;
         const ranges: Array<[keyof typeof params & string, number, number]> = [
           ["sensitivity", 0, 100], ["clearance", MIN_TOOL_INSERT_CLEARANCE, MAX_TOOL_INSERT_CLEARANCE], ["pocketDepth", MIN_TOOL_INSERT_POCKET_DEPTH, MAX_TOOL_INSERT_POCKET_DEPTH],
@@ -21815,6 +21818,7 @@ export function LayerlingEditor({
           const format = normalizePaperFormat(params.paper);
           if (format === "custom" && (params.paperWidth === undefined || params.paperHeight === undefined)) throw new Error("paper custom needs paperWidth and paperHeight in mm");
           const photo = await picturePixels(`data:${mimeType};base64,${params.base64 as string}`, TOOL_PHOTO_SIDE);
+          if (projectInfoRef.current.projectId !== sourceProjectId) throw new Error("The project changed while creating the tool insert");
           let corners: PaperCorners | null = null;
           if (params.corners !== undefined) {
             const given = Array.isArray(params.corners) ? params.corners : [];
@@ -21856,6 +21860,7 @@ export function LayerlingEditor({
         }
         const settings = normalizeToolInsertSettings({ ...draft, grips: (grips as Array<{ x: number; z: number }>).map((grip, index) => ({ id: `grip-${index + 1}`, x: plan.centre.x + grip.x, y: plan.centre.y + grip.z })) });
         const built = await toolInsertShape(outline, settings, workspaceSettingsRef.current.booleanTriangleLimit);
+        if (projectInfoRef.current.projectId !== sourceProjectId) throw new Error("The project changed while creating the tool insert");
         const shape = canonicalizeShape({ ...built, ...(typeof params.name === "string" && params.name.trim() ? { name: params.name.trim().slice(0, 60) } : {}) });
         commitShapes([...currentShapes(), shape], shape.id, t("status.toolInsertAdded"));
         return {
@@ -21870,6 +21875,7 @@ export function LayerlingEditor({
       }
 
       if (command.action === "create_qr_code") {
+        const sourceProjectId = projectInfoRef.current.projectId;
         const text = typeof params.text === "string" ? params.text : "";
         if (!text) throw new Error("create_qr_code needs a text");
         const errorCorrection = params.errorCorrection ?? "M";
@@ -21894,6 +21900,7 @@ export function LayerlingEditor({
         if (settings.style === "engraved" && settings.codeHeight > settings.plateThickness - 0.2) throw new Error("The engraving must be at least 0.2 mm shallower than the plate");
         const width = typeof params.width === "number" ? params.width : DEFAULT_QR_WIDTH;
         const built = await qrCodeShape(settings, width, workspaceSettingsRef.current.booleanTriangleLimit);
+        if (projectInfoRef.current.projectId !== sourceProjectId) throw new Error("The project changed while creating the QR code");
         const shape = canonicalizeShape({
           ...built,
           ...(params.asHole === true ? { hole: true } : {}),
@@ -21911,6 +21918,7 @@ export function LayerlingEditor({
       }
 
       if (command.action === "create_sbc_board") {
+        const sourceProjectId = projectInfoRef.current.projectId;
         const board = params.board ?? DEFAULT_SBC_BOARD;
         if (typeof board !== "string" || !SBC_BOARD_ORDER.includes(board as SbcBoardType)) throw new Error(`board must be one of ${SBC_BOARD_ORDER.join(", ")}`);
         const clearance = params.clearance ?? 0;
@@ -21938,6 +21946,7 @@ export function LayerlingEditor({
           ...(typeof upReach === "number" ? { upReach } : {}),
           ...(typeof buttonReach === "number" && buttonReach > 0 ? { buttonReach } : {}),
         }, workspaceSettingsRef.current.booleanTriangleLimit);
+        if (projectInfoRef.current.projectId !== sourceProjectId) throw new Error("The project changed while creating the SBC board");
         const shape = canonicalizeShape({
           ...built,
           ...(typeof params.x === "number" ? { x: params.x } : {}),
@@ -21950,6 +21959,7 @@ export function LayerlingEditor({
       }
 
       if (command.action === "create_fan") {
+        const sourceProjectId = projectInfoRef.current.projectId;
         const fan = params.fan ?? DEFAULT_FAN;
         if (typeof fan !== "string" || !FAN_ORDER.includes(fan as FanType)) throw new Error(`fan must be one of ${FAN_ORDER.join(", ")}`);
         const clearance = params.clearance ?? 0;
@@ -21965,6 +21975,7 @@ export function LayerlingEditor({
           if (params[axis] !== undefined && (typeof params[axis] !== "number" || !Number.isFinite(params[axis]))) throw new Error(`${axis} must be a number`);
         }
         const built = await fanShape({ fan: fan as FanType, clearance, ...reaches });
+        if (projectInfoRef.current.projectId !== sourceProjectId) throw new Error("The project changed while creating the fan");
         const shape = canonicalizeShape({
           ...built,
           ...(typeof params.x === "number" ? { x: params.x } : {}),
@@ -24130,15 +24141,25 @@ export function LayerlingEditor({
         const height = params.height === undefined ? null : mcpNumber(params.height, 0);
         if (height !== null && !(height > 0 && height <= 1000)) throw new Error("height must be more than 0 and at most 1000 mm");
         if (height === null && sketchActive) throw new Error("A sketch is open in the editor: finish or cancel it first");
+        const sourceProjectId = projectInfoRef.current.projectId;
+        const sourceFingerprint = projectShapesFingerprint([target]);
+        const targetUnchanged = () => {
+          if (projectInfoRef.current.projectId !== sourceProjectId) return false;
+          const live = shapesRef.current.find((candidate) => candidate.id === target.id);
+          return Boolean(live) && !live!.hidden && projectShapesFingerprint([live!]) === sourceFingerprint;
+        };
         const workplane = mcpWorkplaneOnSide(target, params.face, false);
         const made = await faceSketchAt(workplane, target.id);
+        if (!targetUnchanged()) throw new Error("The object or project changed while making the face sketch; run the command again");
         const counts = { face: typeof params.face === "string" ? params.face : "top", outlines: made.outlines, openLeftOut: made.openLeftOut, segments: made.profile.segments.length };
         if (height === null) {
+          if (sketchActiveRef.current) throw new Error("A sketch is open in the editor: finish or cancel it first");
           beginSketch("extrude", made.profile, null, undefined, made.workplane);
           setNotice(t("status.faceSketchStarted", { count: made.outlines }));
           return { ...counts, sketchOpened: true };
         }
         const extrusion = await cadShapeFromSketchProfile(made.profile, height, null);
+        if (!targetUnchanged()) throw new Error("The object or project changed while making the face sketch; run the command again");
         const named = {
           ...extrusion,
           ...(typeof params.name === "string" && params.name.trim() ? { name: params.name.trim().slice(0, 60) } : {}),
@@ -24158,14 +24179,25 @@ export function LayerlingEditor({
         const height = params.height === undefined ? null : mcpNumber(params.height, 0);
         if (height !== null && !(height > 0 && height <= 1000)) throw new Error("height must be more than 0 and at most 1000 mm");
         if (height === null && sketchActive) throw new Error("A sketch is open in the editor: finish or cancel it first");
+        const sourceProjectId = projectInfoRef.current.projectId;
+        const sourceTargets = ids.map((id) => shapesRef.current.find((shape) => shape.id === id)!);
+        const sourceFingerprint = projectShapesFingerprint(sourceTargets);
+        const targetsUnchanged = () => {
+          if (projectInfoRef.current.projectId !== sourceProjectId) return false;
+          const liveTargets = ids.map((id) => shapesRef.current.find((shape) => shape.id === id));
+          return liveTargets.every(Boolean) && projectShapesFingerprint(liveTargets as WorkplaneShape[]) === sourceFingerprint;
+        };
         const made = await outlineSketchAt(ids, placementWorkplaneRef.current);
+        if (!targetsUnchanged()) throw new Error("The objects or project changed while making the outline sketch; run the command again");
         const counts = { outlines: made.outlines, segments: made.profile.segments.length };
         if (height === null) {
+          if (sketchActiveRef.current) throw new Error("A sketch is open in the editor: finish or cancel it first");
           beginSketch("extrude", made.profile, null, undefined, made.workplane);
           setNotice(t("status.outlineSketchStarted", { count: made.outlines }));
           return { ...counts, sketchOpened: true };
         }
         const extrusion = await cadShapeFromSketchProfile(made.profile, height, null);
+        if (!targetsUnchanged()) throw new Error("The objects or project changed while making the outline sketch; run the command again");
         const named = {
           ...extrusion,
           ...(typeof params.name === "string" && params.name.trim() ? { name: params.name.trim().slice(0, 60) } : {}),
@@ -24193,14 +24225,18 @@ export function LayerlingEditor({
         const height = params.height === undefined ? null : mcpNumber(params.height, 0);
         if (height !== null && !(height > 0 && height <= 1000)) throw new Error("height must be more than 0 and at most 1000 mm");
         if (height === null && sketchActive) throw new Error("A sketch is open in the editor: finish or cancel it first");
+        const sourceProjectId = projectInfoRef.current.projectId;
         const made = await sectionSketchAt({ axis, offset, flipped, frame });
+        if (projectInfoRef.current.projectId !== sourceProjectId) throw new Error("The project changed while making the section sketch; run the command again");
         const counts = { axis, offset, flipped, outlines: made.outlines, openLeftOut: made.openLeftOut, segments: made.profile.segments.length };
         if (height === null) {
+          if (sketchActiveRef.current) throw new Error("A sketch is open in the editor: finish or cancel it first");
           beginSketch("extrude", made.profile, null, undefined, made.workplane);
           setNotice(t("status.sectionSketchStarted", { count: made.outlines }));
           return { ...counts, sketchOpened: true };
         }
         const extrusion = await cadShapeFromSketchProfile(made.profile, height, null);
+        if (projectInfoRef.current.projectId !== sourceProjectId) throw new Error("The project changed while making the section sketch; run the command again");
         const named = {
           ...extrusion,
           ...(typeof params.name === "string" && params.name.trim() ? { name: params.name.trim().slice(0, 60) } : {}),
@@ -24386,6 +24422,7 @@ export function LayerlingEditor({
         // The project the export window packs as .lyl, handed to the MCP server, which writes it where the caller
         // asked (#494). The editor's own save target is left as it is, so Ctrl+S goes on writing where it wrote.
         if (projectInteractionActiveRef.current) throw new Error(t("status.finishBeforeSave"));
+        const sourceProjectId = projectInfoRef.current.projectId;
         const requested = params.history;
         let historyLimit: LylHistoryLimit = workspaceSettingsRef.current.historyLimit;
         if (requested === "all") historyLimit = "unlimited";
@@ -24397,12 +24434,16 @@ export function LayerlingEditor({
           : editorHistoryForExport(historyRef.current, historyIndexRef.current, historyLimit);
         const projectShapes = view ? view.shapes : shapesRef.current;
         const picture = await capturedDesignPicture();
+        const extraFiles = lylThumbnailFiles(await projectThumbnailPngBytes(picture));
+        if (projectInfoRef.current.projectId !== sourceProjectId || projectInteractionActiveRef.current) {
+          throw new Error("The project changed while saving; run the command again");
+        }
         const bytes = await exportLylProject({
-          projectId: projectInfoRef.current.projectId,
+          projectId: sourceProjectId,
           projectName,
           createdAt: projectCreatedAt,
           modifiedAt: projectModifiedAt,
-          extraFiles: lylThumbnailFiles(await projectThumbnailPngBytes(picture)),
+          extraFiles,
           shapes: projectShapes,
           notes: view ? view.notes : notesRef.current,
           history: exportedHistory.entries,
@@ -24416,6 +24457,9 @@ export function LayerlingEditor({
           placementWorkplane: view ? view.placementWorkplane : placementWorkplane,
           sketchPlacementWorkplane: view ? view.placementWorkplane : placementWorkplane,
         });
+        if (projectInfoRef.current.projectId !== sourceProjectId) {
+          throw new Error("The project changed while saving; run the command again");
+        }
         let binary = "";
         for (let index = 0; index < bytes.length; index += 8192) binary += String.fromCharCode(...bytes.subarray(index, index + 8192));
         return {
