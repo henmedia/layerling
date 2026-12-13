@@ -464,7 +464,7 @@ async function cadShapeFromSketchRevolve(
     if (!shape) return null;
     // Like the mesh revolve: the body stands at the origin (or where the edited one stood); the
     // exact body keeps its own frame, so it follows the move.
-    return canonicalizeShape({
+    const revolved = canonicalizeShape({
       ...shape,
       x: existing?.x ?? 0,
       z: existing?.z ?? 0,
@@ -473,6 +473,7 @@ async function cadShapeFromSketchRevolve(
       sketchOperation: "revolve",
       sketchRevolve: settings,
     });
+    return existing ? canonicalizeShape(carryPreservedShapeMetadata(existing, revolved)) : revolved;
   } catch {
     return null;
   }
@@ -489,7 +490,7 @@ export async function shapeFromRevolvedSketchProfile(
   if (exact) return exact;
   const normalizedSettings = normalizeSketchRevolveSettings(settings);
   const mesh = buildSketchRevolveMesh(runtime, buildProfile, normalizedSettings);
-  return canonicalizeShape({
+  const revolved = canonicalizeShape({
     id: existing?.id ?? createLocalId("sketch-revolve"),
     name: existing?.name ?? "Sketch revolve",
     kind: "mesh",
@@ -522,6 +523,7 @@ export async function shapeFromRevolvedSketchProfile(
     locked: existing?.locked ?? false,
     hidden: existing?.hidden ?? false,
   } satisfies WorkplaneShape);
+  return existing ? canonicalizeShape(carryPreservedShapeMetadata(existing, revolved)) : revolved;
 }
 
 /**

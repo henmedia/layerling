@@ -140,13 +140,19 @@ export function nameTagSource(source: WorkplaneShape, change: { text?: string; f
  * The panel's name list (#215): one tag per name like the given stack, at its letter size, in
  * rows and columns from the place of the first, which takes `first`'s id and its layers' ids.
  */
-export function nameTagsFor(stack: { source: WorkplaneShape; layers: readonly TextLayer[]; keyring: NameTagKeyring | null; flush?: TagFlush | null; back?: TagBack | null }, names: readonly string[], gap: number, first: { id: string; ids: string[] }): WorkplaneShape[] {
+export function nameTagsFor(
+  stack: { source: WorkplaneShape; layers: readonly TextLayer[]; keyring: NameTagKeyring | null; flush?: TagFlush | null; back?: TagBack | null },
+  names: readonly string[],
+  gap: number,
+  first: { id: string; ids: string[] },
+  looks: Partial<Pick<WorkplaneShape, "finish" | "transparent" | "listFolder">> = stack.source,
+): WorkplaneShape[] {
   const tags = names.map((name, index) => layeredTextShape(
     nameTagSource(stack.source, { text: name }),
     stack.layers,
     index === 0 ? first.ids : [],
     index === 0 ? first.id : createLocalId("text-tag"),
-    { locked: false, hidden: false, name },
+    { locked: false, hidden: false, name, ...keptLooks(looks) },
     stack.source.text,
     stack.keyring,
     stack.flush ?? null,

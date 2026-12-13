@@ -19,6 +19,7 @@ import {
   type QrCodeSettings,
 } from "@/lib/qrCode";
 import { canonicalizeShape } from "@/lib/workplaneShapes";
+import { carryPreservedShapeMetadata } from "@/lib/shapeMetadataCarry";
 import type { WorkplaneShape } from "@/types/layerling";
 
 /** The code's colour, and the plate's: dark on light, as a scanner wants it. */
@@ -96,7 +97,7 @@ export async function regeneratedQrCodeShape(old: WorkplaneShape, settings: QrCo
   const keepHeight = settings.style === "code" && old.qrCode?.style === "code" && !old.groupedShapes?.length;
   const next = keepHeight ? { ...settings, codeHeight: old.height } : settings;
   const built = await qrCodeShape(next, old.width, triangleLimit);
-  return canonicalizeShape({
+  return canonicalizeShape(carryPreservedShapeMetadata(old, {
     ...built,
     id: old.id,
     name: old.name,
@@ -116,5 +117,5 @@ export async function regeneratedQrCodeShape(old: WorkplaneShape, settings: QrCo
     pinnedSelections: old.pinnedSelections,
     // A code alone keeps the colour it was given; a plate is white with a dark code.
     color: settings.style === "code" && old.qrCode?.style === "code" ? old.color : built.color,
-  });
+  }));
 }
