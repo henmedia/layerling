@@ -5,11 +5,19 @@
  *
  *   editor -> host   { type: "layerling:hello", version: 1 }                        on mount, only when framed
  *   host -> editor   { type: "layerling:host", version: 1, name, accepts? }         the host says who it is
- *   editor -> host   { type: "layerling:ready", version: 1 }
+ *   editor -> host   { type: "layerling:ready", version: 1, features? }
  *   editor -> host   { type: "layerling:file", version: 1, fileName, mediaType, size, data }   on the user's click only
  *
  * The host only receives: it cannot ask for the design, so nothing leaves the editor unless the user sends it from
  * the export window. Only the framing window is listened to, and only when the page is framed.
+ *
+ * An operator can switch on two more messages for named host origins (LAYERLING_EMBED_HOST_ORIGINS, Discussion
+ * #2536), for a class tool that frames its own self-hosted copy:
+ *
+ *   host -> editor   { type: "layerling:open", version: 1, path }     opens a .lyl of the user's server folder
+ *   editor -> host   { type: "layerling:saved", version: 1, path }    after a save to the server, no design data
+ *
+ * Both go only to and from a listed origin, never "*", and only after that origin has introduced itself.
  */
 
 export const EMBED_HOST_PROTOCOL_VERSION = 1;
@@ -21,6 +29,14 @@ export const EMBED_HOST_DEFAULT_ACCEPTS: readonly EmbedHostFormat[] = ["stl", "3
 export const EMBED_HOST_NAME_MAX = 40;
 
 export type EmbedHost = { name: string; accepts: readonly EmbedHostFormat[] };
+
+/** The messages an operator can switch on for listed origins (LAYERLING_EMBED_HOST_ORIGINS). */
+export const EMBED_HOST_FEATURES = ["open", "saved"] as const;
+export type EmbedHostFeature = (typeof EMBED_HOST_FEATURES)[number];
+/** The setting on the server: full origins, separated by commas. Empty or missing: the two messages stay off. */
+export const EMBED_HOST_ORIGINS_ENV = "LAYERLING_EMBED_HOST_ORIGINS";
+/** A path longer than this is not a design anybody named by hand. */
+export const EMBED_HOST_PATH_MAX = 1024;
 
 /** The parts of a window the link uses, so a test can stand in for both sides. */
 export type EmbedHostWindow = {
@@ -35,8 +51,26 @@ export type EmbedHostLink = {
   host: () => EmbedHost | null;
   /** Hands a finished export to the host. Throws when no host has introduced itself. */
   send: (fileName: string, blob: Blob) => Promise<void>;
+  /**
+   * Tells the host that a design was saved to the server, by its path in the user's folder. Says nothing unless
+   * the host's origin is one the operator listed.
+   */
+  saved: (path: string) => void;
   dispose: () => void;
 };
+
+export type EmbedHostOptions = {
+  /**
+   * The origins the operator allows `open` and `saved` for. Asked only when the page is framed; until the answer is
+   * there, messages from the host wait, so its `ready` already says what it may use.
+   */
+  allowedOrigins?: () => Promise<readonly string[]>;
+  /** A host on an allowed origin asks to open a design: the path is checked, the server decides the rest. */
+  onOpen?: (request: EmbedHostOpenRequest) => void;
+};
+
+/** Where the design to open lies: its folder in the user's server folder ("" at the top) and its file name. */
+export type EmbedHostOpenRequest = { path: string; folder: string; fileName: string };
 
 /** The name a host gives itself, as the button shows it: one line, no control characters, at most 40 characters. */
 export function sanitizeHostName(value: unknown): string {
@@ -101,25 +135,128 @@ export async function fileMessage(fileName: string, blob: Blob) {
 }
 
 /**
+ * One origin as an operator writes it: scheme and host, a port if needed, nothing else. A trailing slash is
+ * forgiven; a path, "*", "null" or anything that is not http(s) is not an origin and gives null.
+ */
+export function normalizeHostOrigin(value: unknown): string | null {
+  if (typeof value !== "string") return null;
+  const written = value.trim().replace(/\/$/, "");
+  if (!/^https?:\/\/[^/?#@\s]+$/i.test(written)) return null;
+  try {
+    // As the browser writes it in event.origin: lower case, without a default port.
+    return new URL(written).origin;
+  } catch {
+    return null;
+  }
+}
+
+/** The origins of the setting: a comma separated string from the environment, or the list the server answers with. */
+export function parseHostOrigins(value: unknown): string[] {
+  const entries = typeof value === "string" ? value.split(",") : Array.isArray(value) ? value : [];
+  const origins = new Set<string>();
+  for (const entry of entries) {
+    const origin = normalizeHostOrigin(entry);
+    if (origin) origins.add(origin);
+  }
+  return [...origins];
+}
+
+/**
+ * Asks the server which origins its operator allowed (`?embedHost=1` on the shared projects endpoint, which store.php
+ * and the Node route both answer). Any failure, such as a copy without either, means none.
+ */
+export async function fetchEmbedHostOrigins(endpoint: string, fetchImpl: typeof fetch = fetch): Promise<string[]> {
+  try {
+    const response = await fetchImpl(`${endpoint}?embedHost=1`, { cache: "no-store" });
+    if (!response.ok) return [];
+    const body = (await response.json()) as { embedHostOrigins?: unknown } | null;
+    return parseHostOrigins(body?.embedHostOrigins);
+  } catch {
+    return [];
+  }
+}
+
+/**
+ * The design a host asks for: a relative path of plain folder names that ends in a .lyl file. Anything that could
+ * leave the user's folder or name something else (an absolute path, "..", a backslash, a control character) gives null.
+ * The server checks again: this only keeps nonsense from reaching it.
+ */
+export function parseOpenPath(value: unknown): EmbedHostOpenRequest | null {
+  if (typeof value !== "string" || value.length === 0 || value.length > EMBED_HOST_PATH_MAX) return null;
+  // eslint-disable-next-line no-control-regex
+  if (/[\u0000-\u001f\u007f\\]/.test(value) || value.startsWith("/")) return null;
+  const segments = value.split("/");
+  if (segments.some((segment) => segment.trim() === "" || segment === "." || segment === "..")) return null;
+  const fileName = segments.pop()!;
+  if (!/\.lyl$/i.test(fileName)) return null;
+  return { path: value, folder: segments.join("/"), fileName };
+}
+
+/** An `open` request, or null for anything else. */
+export function parseOpenMessage(data: unknown): EmbedHostOpenRequest | null {
+  if (!data || typeof data !== "object" || Array.isArray(data)) return null;
+  const message = data as Record<string, unknown>;
+  if (message.type !== "layerling:open" || message.version !== EMBED_HOST_PROTOCOL_VERSION) return null;
+  return parseOpenPath(message.path);
+}
+
+/**
  * Listens for a host on the window that frames `self`. Not framed: nothing is listened to and nothing is said.
  * `onHost` hears every introduction (a host may introduce itself again, after a reload of its own page).
  */
-export function createEmbedHostLink(self: EmbedHostWindow, onHost: (host: EmbedHost) => void): EmbedHostLink | null {
+export function createEmbedHostLink(
+  self: EmbedHostWindow,
+  onHost: (host: EmbedHost) => void,
+  options: EmbedHostOptions = {},
+): EmbedHostLink | null {
   const parent = self.parent;
   if (!parent || (parent as unknown) === self) return null;
   let current: { host: EmbedHost; origin: string } | null = null;
+  let disposed = false;
   // A host page built from a string (a plugin tab) has the opaque origin "null", which postMessage cannot address.
   const targetOrigin = () => (!current || current.origin === "null" || !current.origin ? "*" : current.origin);
+  // The operator's list: null while the server has not answered yet. No list asked for means none.
+  let allowed: readonly string[] | null = options.allowedOrigins ? null : [];
+  const waiting: MessageEvent[] = [];
+  // "null" is never on the list: an opaque origin cannot be told apart from any other page's.
+  const allowedOrigin = (origin: string) => Boolean(allowed && origin !== "null" && allowed.includes(origin));
+  const featuresFor = (origin: string): readonly EmbedHostFeature[] => (allowedOrigin(origin) ? EMBED_HOST_FEATURES : []);
 
+  const handle = (event: MessageEvent) => {
+    const host = parseHostMessage(event.data);
+    if (host) {
+      current = { host, origin: event.origin };
+      const features = featuresFor(event.origin);
+      parent.postMessage(
+        features.length > 0
+          ? { type: "layerling:ready", version: EMBED_HOST_PROTOCOL_VERSION, features: [...features] }
+          : { type: "layerling:ready", version: EMBED_HOST_PROTOCOL_VERSION },
+        targetOrigin(),
+      );
+      onHost(host);
+      return;
+    }
+    // Only from the host that introduced itself, on a listed origin: another page that frames a self-hosted copy
+    // gets nothing, and neither does one on the right origin that skipped the introduction.
+    const open = parseOpenMessage(event.data);
+    if (!open || !current || current.origin !== event.origin || !allowedOrigin(event.origin)) return;
+    options.onOpen?.(open);
+  };
   const onMessage = (event: MessageEvent) => {
     if (event.source !== (parent as unknown)) return;
-    const host = parseHostMessage(event.data);
-    if (!host) return;
-    current = { host, origin: event.origin };
-    parent.postMessage({ type: "layerling:ready", version: EMBED_HOST_PROTOCOL_VERSION }, targetOrigin());
-    onHost(host);
+    if (allowed === null) waiting.push(event);
+    else handle(event);
   };
   self.addEventListener("message", onMessage);
+  if (options.allowedOrigins) {
+    void options.allowedOrigins()
+      .then((origins) => parseHostOrigins(origins), () => [])
+      .then((origins) => {
+        if (disposed) return;
+        allowed = origins;
+        waiting.splice(0).forEach(handle);
+      });
+  }
   // Says nothing about the design: only that an editor is here to be introduced to.
   parent.postMessage({ type: "layerling:hello", version: EMBED_HOST_PROTOCOL_VERSION }, "*");
 
@@ -130,7 +267,14 @@ export function createEmbedHostLink(self: EmbedHostWindow, onHost: (host: EmbedH
       const message = await fileMessage(fileName, blob);
       parent.postMessage(message, targetOrigin(), [message.data]);
     },
+    saved: (path) => {
+      if (!current || !allowedOrigin(current.origin) || !parseOpenPath(path)) return;
+      // To that origin only, never "*": the path names the user's design.
+      parent.postMessage({ type: "layerling:saved", version: EMBED_HOST_PROTOCOL_VERSION, path }, current.origin);
+    },
     dispose: () => {
+      disposed = true;
+      waiting.length = 0;
       self.removeEventListener("message", onMessage);
       current = null;
     },

@@ -111,6 +111,7 @@ import { backupUrgency, BACKUP_STORE_LIMIT_BYTES, daysBetween, DEFAULT_FILE_BACK
 import { backupDoneKey, backupShareFile, downloadBackup, pngDataUrl, shareBackupFile, type BackupShareResult, projectThumbnailBlob, projectThumbnailPngBytes, serverCustomShapesBackupEntries, writeServerBackup } from "@/lib/backupDownload";
 import { customShapesBackupEntries, restoreCustomShapesFromBackup } from "@/lib/myShapes";
 import { SHARED_PROJECTS_ENDPOINT } from "@/lib/sharedProjectsEndpoint";
+import { createEmbedHostLink, fetchEmbedHostOrigins, type EmbedHost, type EmbedHostLink, type EmbedHostOpenRequest } from "@/lib/embedHost";
 import { sendSavedWorkspaceDefaultsToServer, syncWorkspaceDefaultWithServer } from "@/lib/serverWorkspaceDefault";
 import { designsToRecover, hiddenCopiesOf, isInlineThumbnail, LOST_DESIGNS_RECOVERED_KEY, orphanedProjectIds, projectListForLocalStorage, withStoredThumbnails, writeProjectList } from "@/lib/designListStorage";
 import { removeDesignStorage } from "@/lib/designStorageCleanup";
@@ -1493,6 +1494,28 @@ export default function Home() {
   const [sharedSearch, setSharedSearch] = useState<SharedSearchResult | null>(null);
   const [sharedSearchLoading, setSharedSearchLoading] = useState(false);
   const [openingSharedKey, setOpeningSharedKey] = useState<string | null>(null);
+  // An app that frames layerling (Discussion #2144). The link lives here, not in the editor, so that it is there from
+  // the start page on: an app may ask to open a design before any editor was shown (Discussion #2536).
+  const embedHostLinkRef = useRef<EmbedHostLink | null>(null);
+  const [embedHost, setEmbedHost] = useState<EmbedHost | null>(null);
+  const openForEmbedHostRef = useRef<(request: EmbedHostOpenRequest) => void>(() => undefined);
+  useEffect(() => {
+    const link = createEmbedHostLink(window, setEmbedHost, {
+      // Asked only when framed: a page in its own tab never makes this request.
+      allowedOrigins: () => fetchEmbedHostOrigins(SHARED_PROJECTS_ENDPOINT),
+      onOpen: (request) => openForEmbedHostRef.current(request),
+    });
+    embedHostLinkRef.current = link;
+    return () => {
+      link?.dispose();
+      embedHostLinkRef.current = null;
+    };
+  }, []);
+  const sendToEmbedHost = useCallback(async (fileName: string, blob: Blob) => {
+    const link = embedHostLinkRef.current;
+    if (!link) throw new Error("No app to send to");
+    await link.send(fileName, blob);
+  }, []);
   // Hochgezaehlt, wenn sich am Server etwas geaendert hat: Eine Trefferliste
   // muss dann neu gefragt werden, sie haengt an keinem Ordner.
   const [sharedSearchNonce, setSharedSearchNonce] = useState(0);
@@ -2741,6 +2764,33 @@ export default function Home() {
   }, [openLylProjectFromFile]);
 
   /**
+   * A design an app that frames layerling asks for (`layerling:open`, Discussion #2536). It goes the way of a click on
+   * its card in the server tab: the folder is listed, so the server decides what this user may read, the editor is
+   * left for the start page first, and a student's design opens as the teacher's read-only copy.
+   */
+  openForEmbedHostRef.current = (request) => {
+    void (async () => {
+      if (openingSharedKey !== null) return;
+      try {
+        const query = request.folder ? `?path=${encodeURIComponent(request.folder)}` : "";
+        const response = await fetch(`${SHARED_PROJECTS_ENDPOINT}${query}`, { cache: "no-store" });
+        const payload = await response.json().catch(() => ({})) as { projects?: SharedProject[]; error?: string };
+        const found = response.ok && Array.isArray(payload.projects)
+          ? payload.projects.find((candidate) => candidate.fileName === request.fileName)
+          : undefined;
+        if (!found) {
+          setDashboardNotice(payload.error ? localizedError(payload.error) : t("notice.openSharedFailed"));
+          return;
+        }
+        if (view === "editor") openDashboard();
+        await openSharedProject({ ...found, path: found.path ?? request.folder });
+      } catch {
+        setDashboardNotice(t("notice.openSharedFailed"));
+      }
+    })();
+  };
+
+  /**
    * A design that is gone has nothing left unsaved: a save of it that failed would otherwise keep the browser asking
    * before every close or reload of the tab, and its note on the screen, for a design nobody can open any more.
    */
@@ -3102,6 +3152,8 @@ export default function Home() {
       }
       const saved = payload.project;
       if (!detached) setSharedBindingNow(projectId, { fileName: saved.fileName, revision: saved.revision, path: saved.path ?? targetPath });
+      // An app that frames layerling and may hear it (Discussion #2536) learns which file changed, not what is in it.
+      embedHostLinkRef.current?.saved([saved.path ?? targetPath, saved.fileName].filter(Boolean).join("/"));
       return saved;
     });
     if (failure || !savedProject) throw failure ?? new Error(t("notice.saveSharedFailed"));
@@ -3166,6 +3218,7 @@ export default function Home() {
     if (!response.ok || !answer.project) {
       throw new Error(response.status === 409 ? t("notice.serverNameTaken", { name: project.name }) : answer.error ?? t("notice.saveSharedFailed"));
     }
+    embedHostLinkRef.current?.saved([answer.project.path ?? targetPath, answer.project.fileName].filter(Boolean).join("/"));
     return answer.project;
   }, []);
 
@@ -4756,6 +4809,8 @@ export default function Home() {
               }}
               onSaveSharedProject={saveActiveProjectToShared}
               onSaveExportFile={saveExportFileToShared}
+              embedHost={embedHost}
+              onSendToEmbedHost={sendToEmbedHost}
               serverFileName={activeProject?.sharedProject?.fileName ?? null}
               onProjectShapesChange={updateProjectShapes}
               onProjectSnapshot={updateProjectSnapshot}

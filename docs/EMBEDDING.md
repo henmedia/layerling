@@ -7,7 +7,7 @@ Open the editor with `?editor=1` (for example `https://layerling.com/?editor=1` 
 ## Security model
 
 - **Framed only.** When the editor mounts, it checks `window.parent !== window`. In a normal browser tab it attaches no `message` listener, sends no message, and shows no extra button.
-- **Click only.** The host only receives. There is no message for asking the editor for a design, and nothing leaves the editor until the user clicks **Send to `<name>`** in the export window.
+- **Click only.** The host only receives. There is no message for asking the editor for a design, and nothing leaves the editor until the user clicks **Send to `<name>`** in the export window. The one exception is opt-in for self-hosted copies: an operator can let named origins open a design of the signed-in user and hear which file was saved ([Opening and saving for a listed host](#opening-and-saving-for-a-listed-host)). The design itself still never goes to the host that way.
 - **Source check.** The editor accepts a `message` event only when `event.source === window.parent`, `event.data` is a plain object, `event.data.version === 1`, and `event.data.type` is known. Every other message is ignored silently, with no error reply.
 - **Origin pinning.** The editor remembers `event.origin` from the valid `layerling:host` introduction and sends `layerling:ready` and `layerling:file` to that origin. When `event.origin` is the opaque origin `"null"` — as in a slicer plugin page built from an HTML string — the editor posts to `"*"`.
 - **Plain-text host name.** Control and bidi-formatting characters are stripped from `name`, whitespace is collapsed to single spaces, and the result is trimmed to at most 40 characters. If `name` is empty after sanitising, the introduction is ignored. The editor renders `name` as text only, never as HTML.
@@ -20,8 +20,10 @@ Every message is a plain object with a `type` string starting with `layerling:` 
 | --- | --- | --- | --- |
 | 1 | editor → host | `{ type: "layerling:hello", version: 1 }` | Sent once when the framed editor mounts. Target origin is `"*"`. Carries nothing about the design. |
 | 2 | host → editor | `{ type: "layerling:host", version: 1, name: string, accepts?: string[] }` | Sent by the host in answer to `layerling:hello` (a host may also send it on iframe `load`; it is idempotent). |
-| 3 | editor → host | `{ type: "layerling:ready", version: 1 }` | Sent after each valid `layerling:host` to confirm the link. |
+| 3 | editor → host | `{ type: "layerling:ready", version: 1, features?: string[] }` | Sent after each valid `layerling:host` to confirm the link. `features` is there only for a listed host (see below). |
 | 4 | editor → host | `{ type: "layerling:file", version: 1, fileName: string, mediaType: string, size: number, data: ArrayBuffer }` | Sent **only** when the user clicks **Send to `<name>`** in the export window. `data` is transferred (`postMessage(msg, origin, [data])`). |
+| 5 | host → editor | `{ type: "layerling:open", version: 1, path: string }` | Opt-in, listed hosts only: opens a design of the user's server folder. |
+| 6 | editor → host | `{ type: "layerling:saved", version: 1, path: string }` | Opt-in, listed hosts only: a design was saved to the server. No design data. |
 
 ### Host introduction (`layerling:host`)
 
@@ -41,6 +43,42 @@ Every message is a plain object with a `type` string starting with `layerling:` 
 - `data`: an `ArrayBuffer` holding the exported file bytes, transferred in the `postMessage` transfer list so large meshes are handed over without copying.
 
 Hosts should check `event.source === iframe.contentWindow` and validate `fileName`, file extension, and `size` before writing the bytes to disk or passing them to the slicer.
+
+## Opening and saving for a listed host
+
+A class tool that frames its own self-hosted copy of layerling – for example to open a student's design from its own page, or to show a fresh preview after each save – can use two more messages. They are **off by default** and work only for the origins the operator lists:
+
+```
+LAYERLING_EMBED_HOST_ORIGINS=https://class.example.org
+```
+
+Several origins are separated by commas. Each one is a full origin – scheme, host and a port if it is not the default – without a path. `*`, `null` and anything that is not `http` or `https` are ignored. The setting is read by the Node server and by `store.php` of the static export alike; a framed editor asks for it with `GET <shared projects endpoint>?embedHost=1` (answer `{ "embedHostOrigins": [...] }`), and only when it is framed.
+
+- **Listed origins only.** The editor answers a host's `layerling:host` from a listed origin with `layerling:ready` and `features: ["open", "saved"]`. Every other host, including one with the opaque origin `"null"`, gets `layerling:ready` without `features`, and the two messages stay off for it. Until the server has answered, the editor holds the host's messages back, so the first `layerling:ready` already says what is switched on.
+- **Introduced first.** `layerling:open` is taken only from the window that frames the editor, from the origin of the host that introduced itself last, and only when that origin is listed.
+- **Never `"*"`.** `layerling:saved` goes only to that host's origin.
+- **The server decides.** `layerling:open` goes the way of a click on the design's card in the server tab: the editor lists the folder on the server as the signed-in user, so nothing opens that this user could not open there; the editor goes back to the start page first, so the open design is handled as it is there; a teacher opening a design in the **Students** folder gets the usual read-only copy in their own folder. A design that is not there gives the usual notice on the start page and no answer to the host.
+
+### Opening a design (`layerling:open`)
+
+- `path`: the design's path relative to the signed-in user's server folder, with `/` between folder names, ending in `.lyl` – for example `"Rocket.lyl"` or `"Homework/Rocket.lyl"`. A teacher reaches a student's design through the students' folder, `".users/<student>/Rocket.lyl"`. A path rather than a bare file name, because two folders can hold designs of the same name.
+- Paths that are empty, longer than 1024 characters, start with `/`, contain a backslash, a control character, an empty segment, `.` or `..`, or do not end in `.lyl` are ignored.
+
+### Saved to the server (`layerling:saved`)
+
+- `path`: the path of the file that was written, in the same form as above.
+- Sent after every save of a design to the server that succeeded – the automatic save of a design that lives there, a save under a new name, and putting a design of the browser onto the server – whichever design it was. Nothing is sent for a save that failed, or for designs kept in the browser.
+- The message carries no design data; a host that wants the file reads it from its own server.
+
+```js
+// After layerling:ready with features, from the host on the listed origin:
+iframe.contentWindow.postMessage({ type: "layerling:open", version: 1, path: "Homework/Rocket.lyl" }, editorOrigin);
+
+window.addEventListener("message", (event) => {
+  if (event.source !== iframe.contentWindow || event.origin !== editorOrigin) return;
+  if (event.data?.type === "layerling:saved" && event.data.version === 1) refreshPreview(event.data.path);
+});
+```
 
 ## Minimal host example
 

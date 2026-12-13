@@ -414,7 +414,7 @@ import { isFocusModeKey, useFocusMode } from "@/lib/focusMode";
 import { customShortcutRecording } from "@/lib/customShortcuts";
 import { DEFAULT_KEYRING_DIAMETER } from "@/lib/textGeometry";
 import type { TopPanel, DirectExportFormat, SvgExportView, DxfExportView, ViewImageOptions, LylHistoryLimit, LylExportTarget, ExportDestination } from "./workplane/TopActionPanel";
-import { createEmbedHostLink, type EmbedHost, type EmbedHostLink } from "@/lib/embedHost";
+import type { EmbedHost } from "@/lib/embedHost";
 import { ToolbarMode, SketchShapeOptions, SecondaryToolbar } from "./workplane/SecondaryToolbar";
 import { useHeightColoursQuestion } from "./HeightColoursQuestion";
 import { confirmTabCloseOn } from "@/lib/confirmTabClose";
@@ -3525,6 +3525,8 @@ export function LayerlingEditor({
   onBackUpAllDesigns,
   onSaveSharedProject,
   onSaveExportFile,
+  embedHost = null,
+  onSendToEmbedHost,
   serverFileName = null,
   onProjectShapesChange,
   onProjectSnapshot,
@@ -3563,6 +3565,13 @@ export function LayerlingEditor({
   onSaveSharedProject?: (request: { exportName: string; bytes: Uint8Array; thumbnailDataUrl: string; targetFileName?: string; detached?: boolean }) => Promise<string>;
   /** An export file put into the server folder instead of the downloads (#779). Resolves to the notice; a file that is there already rejects with `exists`. */
   onSaveExportFile?: (request: { fileName: string; blob: Blob; overwrite?: boolean }) => Promise<string>;
+  /**
+   * An app that frames layerling and has said who it is (Discussion #2144): the export window offers it as a target.
+   * The link to it lives with the page, so it also hears the app while the start page is shown (Discussion #2536).
+   */
+  embedHost?: EmbedHost | null;
+  /** Hands a finished export to that app. */
+  onSendToEmbedHost?: (fileName: string, blob: Blob) => Promise<void>;
   /** Set while the open project came from the server; then it saves back there by itself. */
   serverFileName?: string | null;
   onProjectShapesChange?: (snapshot: {
@@ -24877,25 +24886,13 @@ export function LayerlingEditor({
    * overwritten by one click. Resolves to the server's notice, or null for a download.
    */
   const serverExportReplaceRef = useRef("");
-  // An app that frames the editor and has said who it is (Discussion #2144): the export window offers it as a target.
-  const embedHostLinkRef = useRef<EmbedHostLink | null>(null);
-  const [embedHost, setEmbedHost] = useState<EmbedHost | null>(null);
-  useEffect(() => {
-    const link = createEmbedHostLink(window, setEmbedHost);
-    embedHostLinkRef.current = link;
-    return () => {
-      link?.dispose();
-      embedHostLinkRef.current = null;
-    };
-  }, []);
   const deliverExportFile = useCallback(async (fileName: string, content: Blob | string, type: string, destination: ExportDestination): Promise<string | null> => {
     const blob = typeof content === "string" ? new Blob([content], { type }) : content;
     if (destination === "host") {
       // The app that frames the editor (Discussion #2144): the user's click in the export window is the only way here.
-      const link = embedHostLinkRef.current;
-      const host = link?.host();
-      if (!link || !host) throw new Error(t("export.hostGone"));
-      await link.send(fileName, blob);
+      const host = embedHost;
+      if (!onSendToEmbedHost || !host) throw new Error(t("export.hostGone"));
+      await onSendToEmbedHost(fileName, blob);
       return t("export.sentToHost", { name: host.name, file: fileName });
     }
     if (destination === "download") {
@@ -24914,7 +24911,7 @@ export function LayerlingEditor({
       }
       throw error;
     }
-  }, [onSaveExportFile]);
+  }, [embedHost, onSaveExportFile, onSendToEmbedHost]);
 
   /** The view as a picture, from the viewport's own clean capture. */
   const exportViewImage = useCallback(async (exportName: string, options: ViewImageOptions, destination: ExportDestination = "download") => {
