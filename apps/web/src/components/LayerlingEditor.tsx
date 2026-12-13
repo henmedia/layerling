@@ -7401,10 +7401,8 @@ export function LayerlingEditor({
       return;
     }
     const sourceProjectId = projectInfoRef.current.projectId;
-    const sourceProjectId = projectInfoRef.current.projectId;
     try {
       const prepared = await prepareImportedImage(file);
-      if (projectInfoRef.current.projectId !== sourceProjectId) return;
       if (!sketchActiveRef.current || projectInfoRef.current.projectId !== sourceProjectId) return;
       const dimensions = imagePlateDimensions(prepared.pixelWidth, prepared.pixelHeight);
       const image: SketchImage = {
@@ -25395,7 +25393,6 @@ export function LayerlingEditor({
       const packageName = target === "shared" || partShapes ? exportName.trim().replace(/\.(lyl|skf)$/i, "") || projectName : projectName;
       const now = Date.now();
       const extraFiles = lylThumbnailFiles(await projectThumbnailPngBytes(thumbnailDataUrl));
-      if (projectInfoRef.current.projectId !== sourceProjectId) return;
       // The selected objects as "New design from selection" makes them (Antigravity round 34): links to bodies left
       // behind dropped, only the plates they stand on, the workplane flat on the plate. Written as it was, a mold's,
       // lid's or rib's link pointed at nothing and empty plates went along.
