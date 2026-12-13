@@ -9,10 +9,12 @@
         },
         "title": {
           "en": "Loft: straight pieces at both ends",
+          "da": "Overgang: lige stykker i begge ender",
           "de": "Übergang: gerade Stücke an beiden Enden"
         },
         "body": {
           "en": "The Loft shape now has Straight piece at the bottom and Straight piece at the top right next to the wall fields, adding a straight collar of the bottom or top outline before and after the transition so a hose or stub has a straight seat.\n\nBoth lengths count towards the total height, keep their size when the frame is dragged, stay open at both ends when a wall is set, and work with smooth transitions, twist, tilt, sideways offset and extra sections.",
+          "da": "Overgangen har nu \"Lige stykke i bunden\" og \"Lige stykke i toppen\" lige ved siden af vægfelterne. Hver af dem lægger en lige krave med bundens eller toppens omrids ind før og efter overgangen, så en slange eller en studs får et lige sæde.\n\nBegge længder tæller med i den samlede højde og beholder deres længde, når rammen trækkes. De forbliver åbne i begge ender, når der sættes en væg, og virker sammen med jævne overgange, vridning, hældning, sideværts forskydning og ekstra sektioner.",
           "de": "Der Übergang hat jetzt neben der Wandstärke die Felder „Gerades Stück unten“ und „Gerades Stück oben“ für einen geraden Ansatz mit dem unteren beziehungsweise oberen Umriss vor und nach dem Übergang – zum Beispiel damit ein Schlauch oder Stutzen gerade sitzt.\n\nBeide Längen zählen zur Gesamthöhe, behalten ihre Größe beim Aufziehen des Rahmens, bleiben mit Wandstärke an beiden Enden offen und funktionieren mit weichem Übergang, Verdrehung, Neigung, seitlichem Versatz und zusätzlichen Querschnitten."
         }
       },
@@ -23,10 +25,12 @@
         },
         "title": {
           "en": "Align: set the middle of a part onto a side",
+          "da": "Justér: sæt midten af en del på en side",
           "de": "Ausrichten: Mitte auf eine Seite setzen"
         },
         "body": {
           "en": "In Align mode, hold Ctrl and click a side dot (left, right, front, back, top or bottom) to put the middle of each moving part onto that side of the reference instead of lining up the same sides — for example, a cylinder centred on the right edge of a box so half of it sticks out.\n\nWhile Ctrl is held, the side dots show a ring with a dot inside and hovering previews the result. On a tablet, the new switch Middle on side beside the dots does the same until you switch it off.",
+          "da": "I Justér holder du Ctrl nede og klikker på et sidepunkt (venstre, højre, foran, bagved, top eller bund) for at sætte midten af hver flyttet form på den side af referencen i stedet for at flugte samme sider — for eksempel en cylinder centreret på højre kant af en kasse, så halvdelen stikker ud.\n\nMens Ctrl holdes nede, bliver sidepunkterne til ringe med en prik i midten, og at pege på dem viser forhåndsvisningen. På en tablet slår \"Midte på side\" ved siden af punkterne den samme tilstand til, indtil du slår den fra igen.",
           "de": "Halte beim Ausrichten Strg gedrückt und klicke auf einen Seitenpunkt (links, rechts, vorn, hinten, oben oder unten): Dann landet die Mitte jeder bewegten Form auf dieser Seite des Bezugs, statt Seite an Seite auszurichten – etwa ein Zylinder mittig auf der rechten Kante eines Quaders, sodass er halb übersteht.\n\nSolange Strg gedrückt ist, zeigen die Seitenpunkte einen Ring mit Punkt in der Mitte und beim Überfahren erscheint die Vorschau. Auf einem Tablet schaltet der neue Schalter „Mitte auf Seite“ neben den Punkten denselben Modus ein."
         }
       },
@@ -37,10 +41,12 @@
         },
         "title": {
           "en": "Mirror across the middle of a reference part",
+          "da": "Spejl over midten af en referencedel",
           "de": "An der Mitte eines Bezugsteils spiegeln"
         },
         "body": {
           "en": "In Mirror mode with two or more parts selected, click one of them first to make it the reference: it stays in place and is not mirrored, while the other selected parts mirror across the plane through its middle (hovering an arrow previews the result).\n\nA second click on the same part lets it go again, clicking another selected part picks that one, and a locked part in the selection is the reference by itself.",
+          "da": "I Spejl med to eller flere former valgt kan du først klikke på en af dem som reference: den bliver stående og spejles ikke, mens de øvrige valgte former spejles over planet gennem dens midte (at pege på en pil viser forhåndsvisningen).\n\nEt nyt klik på den samme form slipper den igen; et klik på en anden valgt form vælger den i stedet. En låst form i markeringen er automatisk reference.",
           "de": "Sind beim Spiegeln zwei oder mehr Formen ausgewählt, klicke zuerst eine davon als Bezug an: Sie bleibt an ihrem Platz und wird nicht gespiegelt, während die anderen ausgewählten Formen an der Ebene durch ihre Mitte gespiegelt werden (beim Überfahren eines Pfeils erscheint die Vorschau).\n\nEin zweiter Klick auf dieselbe Form lässt sie wieder los, ein Klick auf eine andere gewählte Form wählt diese, und eine gesperrte Form in der Auswahl ist von selbst der Bezug."
         }
       },
@@ -51,10 +57,12 @@
         },
         "title": {
           "en": "Grating platform for model industrial buildings",
+          "da": "Platform med gitterrist til modelindustribygninger",
           "de": "Gitterrost-Plattform für Industriemodelle"
         },
         "body": {
           "en": "A new shape under Houses & building parts: a deck with steel bar grating, as a relief on a plate for very small scales or open with real openings, all in one joined body. Set the bar width, the least gap and the cross bars in millimetres, turn the pattern by 90°, and give each edge its own railing, with an opening for a ladder or stairs.\n\nUnder Print minimum it warns of bars, gaps or railings that are too thin to print.",
+          "da": "En ny form under Huse og husdele: et gulv med gitterrist af stål, som et relief på en plade til meget små skalaer eller åbent med rigtige åbninger, alt i ét sammenhængende legeme. Sæt bærestangens bredde, det mindste mellemrum og tværstangens bredde i millimeter, drej mønstret 90°, og giv hver kant sit eget gelænder med en åbning til en stige eller trappe.\n\nUnder Mindstemål for print advarer den om stænger, mellemrum eller gelændere, der er for tynde til at printes.",
           "de": "Eine neue Form unter Häuser & Gebäudeteile: eine Plattform mit Stahl-Gitterrost, als Relief auf einer Platte für sehr kleine Maßstäbe oder offen mit echten Öffnungen, alles in einem verbundenen Körper. Stabbreite, kleinste Lücke und Querstäbe stellst du in Millimetern ein, drehst das Muster um 90° und gibst jeder Kante ein eigenes Geländer, mit einer Öffnung für Leiter oder Treppe.\n\nUnter Druck-Minimum warnt sie vor Stäben, Lücken oder Geländern, die zu dünn zum Drucken sind."
         }
       },
@@ -85,10 +93,12 @@
         },
         "title": {
           "en": "Nordic Board: more screw holes on a large board",
+          "da": "Nordic Board: flere skruehuller på en stor tavle",
           "de": "Nordic Board: mehr Schraubenlöcher auf großen Platten"
         },
         "body": {
           "en": "The Nordic Board has a new setting, Screw spacing. At 0 it keeps the four corner holes; from 60 mm up it adds screw holes about that far apart across and up the board, each where its column has no slot, with a boss behind the board. A board split for the print bed keeps its joints clear of the bosses.",
+          "da": "Nordic Board har en ny indstilling, Skrueafstand. Ved 0 beholder den kun de fire hjørnehuller; fra 60 mm og opefter tilføjer den skruehuller cirka så mange millimeter fra hinanden på tværs og opad, jævnt fordelt mellem de yderste søjler og rækker. Hvert sidder som hjørnerne der, hvor søjlen ikke har en slids, så det dækker ingen, og bag tavlen sidder en forhøjning. En tavle, der er delt til printpladen, holder sine samlinger fri af forhøjningerne.",
           "de": "Das Nordic Board hat eine neue Einstellung, Schraubenabstand. Bei 0 bleiben es die vier Eckenlöcher; ab 60 mm kommen Schraubenlöcher in etwa diesem Abstand über und auf der Platte dazu, jedes dort, wo seine Spalte keinen Schlitz hat, mit einem Sockel hinter der Platte. Eine fürs Druckbett geteilte Platte hält ihre Verbindungen frei von den Sockeln."
         }
       },
@@ -99,10 +109,12 @@
         },
         "title": {
           "en": "Any solid body as a texture mask",
+          "da": "Ethvert massivt legeme som strukturmaske",
           "de": "Jeder feste Körper als Texturmaske"
         },
         "body": {
           "en": "A tube, a ring, a group of parts or a box frame can now be a texture mask, not only a box or a cylinder. A hollow body keeps its hollow: the mask follows the body's own surface, so only the outside of a hollow cylinder gets the texture and its wall keeps its exact size.",
+          "da": "Et rør, en ring, en gruppe dele eller en kasseramme kan nu være en strukturmaske, ikke kun en kasse eller en cylinder. Et hult legeme beholder sit hulrum: masken følger legemets egen overflade, så kun ydersiden af en hul cylinder får strukturen, og dens vægtykkelse beholder sin præcise størrelse.",
           "de": "Ein Rohr, ein Ring, eine Gruppe von Teilen oder ein Boxrahmen kann jetzt Texturmaske sein, nicht nur Quader oder Zylinder. Ein hohler Körper bleibt hohl: Die Maske folgt der eigenen Oberfläche des Körpers, sodass nur die Außenseite eines Hohlzylinders die Textur bekommt und seine Wand genau so dick bleibt."
         }
       },
@@ -113,10 +125,12 @@
         },
         "title": {
           "en": "Pipe clamp as a wall strap",
+          "da": "Rørbøjle som vægbøjle",
           "de": "Rohrschelle als Wandschelle"
         },
         "body": {
           "en": "Under Parts, the Pipe clamp now has a third option: Wall strap. It builds a U-shaped arch around the pipe with straight legs down to the wall plane and a flat ear on each side for mounting to a wall, through holes for wall screws, and an optional head counterbore via Sink the screw head.\n\nScrews along the width adds more holes per ear on wide straps; the nut pocket and second pipe diameter are hidden, and the buy line recommends matching wall screws.",
+          "da": "Under Dele har Rørbøjle nu en tredje mulighed: Vægbøjle. Den bygger en U-formet bue omkring røret med lige ben ned til vægplanet og et fladt øre på hver side til montering på en væg, gennemgående huller til vægskruer og en valgfri forsænkning til skruehovedet med Forsænk skruehoved.\n\nSkruer langs bredden giver flere huller pr. øre på brede bøjler; møtriklommen og diameteren på det andet rør er skjult, og købslinjen anbefaler vægskruer, der passer.",
           "de": "Unter Teile hat die Rohrschelle jetzt eine dritte Auswahl: Wandschelle. Sie baut einen Bügel um das Rohr mit geraden Schenkeln bis zur Wandebene und je einer flachen Lasche links und rechts zur Wandmontage, Durchgangslöchern für Wandschrauben und optionaler Kopfsenkung über Schraubenkopf versenken.\n\nSchrauben entlang der Breite setzt auf breiten Schellen mehrere Löcher je Lasche; Mutterntasche und zweiter Rohrdurchmesser werden ausgeblendet, und die Kaufzeile nennt passende Wandschrauben."
         }
       },
@@ -162,10 +176,12 @@
         },
         "title": {
           "en": "Import SVG directly into the sketch editor",
+          "da": "Importér SVG direkte i skitsen",
           "de": "SVG direkt in den Skizzeneditor importieren"
         },
         "body": {
           "en": "The Draw group in sketch mode now has Import SVG, with a second entry to import directly as construction lines. Both closed outlines and open lines come in as editable sketch lines and Bézier curves at the size from the file, ready to move, scale or use straight away as a sweep path in one step.\n\nMake construction and Make solid now also work when several lines or a whole shape are selected at once, and if Finish sweep finds more than one path it now tells you how many separate chains there are.",
+          "da": "Gruppen Tegn i skitsetilstanden har nu Importér SVG, med endnu en post, der importerer direkte som konstruktionslinjer. Både lukkede omrids og åbne linjer kommer ind som redigerbare skitselinjer og Bézier-kurver i størrelsen fra filen, klar til at flytte, skalere eller bruge med det samme som sti til træk langs sti i ét trin.\n\nKonstruktion og Gør til en linje virker nu også, når flere linjer eller en hel form er valgt på én gang, og når Afslut sweep finder mere end én sti, fortæller den, hvor mange adskilte kæder der er.",
           "de": "In der Gruppe Zeichnen des Skizzenmodus gibt es jetzt SVG importieren sowie einen zweiten Eintrag zum direkten Import als Hilfslinien. Sowohl geschlossene Umrisse als auch offene Linien kommen als bearbeitbare Skizzenlinien und Bézierkurven in der Größe aus der Datei herein – sofort beweglich, skalierbar oder direkt als Pfad zum Entlangziehen nutzbar.\n\nHilfslinie und Normale Linie funktionieren jetzt auch bei einer Mehrfachauswahl oder einer ganzen markierten Form, und wenn der Sweep mehr als einen Pfad findet, nennt die Meldung nun die genaue Anzahl getrennter Ketten."
         },
         "guide": {
@@ -195,11 +211,13 @@
         },
         "title": {
           "de": "Bauraum-Warnung abschaltbar",
-          "en": "The build volume warning can be switched off"
+          "en": "The build volume warning can be switched off",
+          "da": "Advarslen om byggevolumen kan slås fra"
         },
         "body": {
           "de": "Unter Einstellungen > Arbeitsebene schaltet „Warnen, wenn Körper nicht in den Drucker passen“ die orange Meldung im Editor aus. So legst du Teile ungestört neben der Platte ab. Der Export warnt trotzdem.",
-          "en": "Under Settings > Workplane, \"Warn when bodies do not fit the printer\" turns off the orange message in the editor, so you can park parts beside the plate undisturbed. The export still warns."
+          "en": "Under Settings > Workplane, \"Warn when bodies do not fit the printer\" turns off the orange message in the editor, so you can park parts beside the plate undisturbed. The export still warns.",
+          "da": "Under Indstillinger > Arbejdsplan slår \"Advar, når former ikke passer i printeren\" den orange besked i editoren fra, så du kan parkere dele ved siden af pladen uden afbrydelser. Eksporten advarer stadig."
         },
         "guide": {
           "section": "settingsWorkplane"
@@ -231,10 +249,12 @@
         },
         "title": {
           "en": "Object list follows the selection, rename ends on any click",
+          "da": "Objektlisten følger markeringen, omdøbning slutter ved ethvert klik",
           "de": "Objektliste folgt der Auswahl, Umbenennen endet mit jedem Klick"
         },
         "body": {
           "en": "Selecting a shape in the 3D view now scrolls the object list to that row when it is out of sight, while leaving already-visible rows where they are so clicking in the list never jumps.\n\nRenaming an object or a folder in the object list now finishes and keeps the new name when you click anywhere outside the input, including the 3D view or the panel's title bar, not only after pressing Enter.",
+          "da": "Når du vælger en form i 3D-visningen, ruller objektlisten nu ned til den række, hvis den er ude af syne, mens de rækker, du allerede kan se, bliver liggende, så et klik i listen aldrig hopper.\n\nNår du omdøber et objekt eller en mappe i objektlisten, slutter det nu og beholder det nye navn, når du klikker et sted uden for feltet, også i 3D-visningen eller i panelets titellinje, ikke kun efter Enter.",
           "de": "Wählst du eine Form in der 3D-Ansicht aus, rollt die Objektliste jetzt zu ihrem Eintrag, wenn er außerhalb des sichtbaren Bereichs liegt. Bereits sichtbare Zeilen bleiben ruhig stehen, sodass Klicks in der Liste nicht springen.\n\nDas Umbenennen eines Objekts oder Ordners in der Objektliste übernimmt den neuen Namen jetzt auch bei einem Klick irgendwo außerhalb des Feldes – einschließlich der 3D-Ansicht oder der Titelleiste –, nicht mehr nur mit Enter."
         },
         "guide": {
@@ -248,10 +268,12 @@
         },
         "title": {
           "en": "Silver: a neutral light colour scheme",
+          "da": "Sølv: et neutralt lyst farveskema",
           "de": "Silber: ein neutrales helles Farbschema"
         },
         "body": {
           "en": "Next to Light, Dark and Graphite there is now Silver: the light colour scheme with neutral grey surfaces instead of the warm beige ones, the orange accents stay. Pick it at the top right or in the workspace settings.\n\nA click into a number field now selects the whole value, so you can type over it straight away.",
+          "da": "Ved siden af Lys, Mørk og Grafit er der nu Sølv: det lyse farveskema med neutrale grå flader i stedet for de varme beige flader, og de orange accenter bliver. Vælg det øverst til højre eller i arbejdsområdets indstillinger.\n\nEt klik i et talfelt markerer nu hele værdien, så du kan skrive over den med det samme.",
           "de": "Neben Hell, Dunkel und Graphit gibt es jetzt Silber: das helle Farbschema mit neutral grauen Flächen statt der warmen beigen, die orangen Akzente bleiben. Du wählst es oben rechts oder in den Arbeitsbereich-Einstellungen.\n\nEin Klick in ein Zahlenfeld markiert jetzt den ganzen Wert, du kannst ihn also gleich überschreiben."
         }
       },
@@ -354,10 +376,12 @@
         },
         "title": {
           "en": "Faster with large meshes",
+          "da": "Hurtigere med store meshes",
           "de": "Schneller bei großen Netzen"
         },
         "body": {
           "en": "Selecting a large import counts its loose pieces for Separate Parts about eight times faster (four bodies of 200,000 triangles: 0.6 s to 0.07 s), and Fill gaps in painting runs more than twice as fast on a body of 260,000 triangles (2.0 s to 0.84 s). A texture with a tube or frame as its mask checks its points up to five times faster.\n\nDragging another body no longer measures a turned import again for the plate warning, resizing an import no longer reads all its corners, and painting and Align faces aim once instead of twice.\n\nAlso fixed:\n– Copying or cutting a body too large to write out as text keeps working: the copy stays in this tab.\n– A grating platform with posts closer than 2 mm on a long railing no longer hangs for minutes.\n– A text with a very high bevel rounding count from a saved design no longer makes millions of triangles.",
+          "da": "Når du vælger en stor import, tæller den dens løse dele til Adskil dele omkring otte gange så hurtigt (fire legemer med 200.000 trekanter: 0,6 s til 0,07 s), og Fyld huller i malingen kører mere end dobbelt så hurtigt på et legeme med 260.000 trekanter (2,0 s til 0,84 s). En tekstur med et rør eller en ramme som maske tjekker sine punkter op til fem gange så hurtigt.\n\nAt trække en anden del måler ikke længere en drejet import igen til plade-advarslen, at ændre størrelse på en import læser ikke længere alle dens hjørner, og maling og Justér flader sigter én gang i stedet for to.\n\nOgså rettet:\n– At kopiere eller klippe et legeme, der er for stort til at skrive ud som tekst, virker stadig: kopien bliver i denne fane.\n– En platform med gitterrist med stolper tættere end 2 mm på et langt gelænder hænger ikke længere i minutter.\n– En tekst med et meget højt antal afrundinger i et gemt design laver ikke længere millioner af trekanter.",
           "de": "Beim Auswählen eines großen Imports zählt „Teile trennen“ seine losen Stücke etwa achtmal so schnell (vier Körper mit 200.000 Dreiecken: 0,07 s statt 0,6 s), und Lücken füllen beim Bemalen läuft auf einem Körper mit 260.000 Dreiecken mehr als doppelt so schnell (0,84 s statt 2,0 s). Eine Textur mit einem Rohr oder Rahmen als Maske prüft ihre Punkte bis zu fünfmal so schnell.\n\nZiehen an einem anderen Körper vermisst einen gedrehten Import für die Plattenwarnung nicht mehr neu, eine Größenänderung an einem Import liest nicht mehr alle seine Ecken, und Bemalen und „Flächen ausrichten“ zielen einmal statt zweimal.\n\nAußerdem behoben:\n– Kopieren oder Ausschneiden eines Körpers, der zu groß für einen Text ist, klappt weiter: Die Kopie bleibt in diesem Tab.\n– Ein Gitterrost mit Pfosten enger als 2 mm an einem langen Geländer hängt nicht mehr minutenlang.\n– Ein Text mit sehr hoher Rundungszahl aus einem gespeicherten Entwurf macht keine Millionen Dreiecke mehr."
         }
       },
@@ -369,11 +393,13 @@
         },
         "title": {
           "de": "Verrunden einer Gruppe mit Senkungen, Messen ab der richtigen Ecke",
-          "en": "Rounding a group with countersinks, measuring from the right corner"
+          "en": "Rounding a group with countersinks, measuring from the right corner",
+          "da": "Runding af en gruppe med forsænkninger, måling fra det rigtige hjørne"
         },
         "body": {
           "de": "Eine Verrundung oder Fase an einer Gruppe mit Senkbohrungen klappt wieder, auch wenn die Senkungen schräg angeschnitten sind.\n\nBei Magnettasche und Gewindeeinsatz waren unter „Messen ab“ die unteren und oberen Ecken vertauscht. Jetzt stimmen sie mit dem überein, was du siehst.",
-          "en": "A fillet or chamfer on a group with countersunk holes works again, also when the countersinks are cut at an angle.\n\nFor the magnet pocket and the thread insert, the lower and upper corners under \"Measure from\" were swapped. They now match what you see."
+          "en": "A fillet or chamfer on a group with countersunk holes works again, also when the countersinks are cut at an angle.\n\nFor the magnet pocket and the thread insert, the lower and upper corners under \"Measure from\" were swapped. They now match what you see.",
+          "da": "En rund eller en fas på en gruppe med forsænkede huller virker igen, også når forsænkningerne er skåret i en vinkel.\n\nFor magnetlommen og gevindindsatsen var det nederste og det øverste hjørne under \"Mål fra\" byttet om. De følger nu det, du ser."
         }
       },
       {
@@ -383,11 +409,13 @@
         },
         "title": {
           "de": "layerling einmal ganz durchgesehen: viele kleine Fehler weniger",
-          "en": "All of layerling looked through: many small faults fewer"
+          "en": "All of layerling looked through: many small faults fewer",
+          "da": "Hele layerling gennemgået: mange små fejl færre"
         },
         "body": {
           "de": "Ich habe layerling Bereich für Bereich durchgesehen, vom Speichern über die Ansicht bis zu den Formen, und dabei viele kleine Fehler behoben, die man oft erst im Einzelfall bemerkt. Einige davon:\n\n– Gelöschte alte Entwürfe kommen beim nächsten Besuch nicht wieder, und ein zweiter Tab der Startseite überschreibt keine Änderungen des ersten mehr.\n– Rückgängig direkt nach dem Loslassen eines Ziehens verliert nichts mehr, und mehrere Änderungen auf einmal im Eigenschaftenfenster sind ein Schritt.\n– Ziehen bleibt nicht mehr hängen, wenn das Fenster den Fokus verliert, und Escape schließt nur das oberste Fenster.\n– Die Fragen der Startseite (Löschen, Umbenennen, Verschieben, Ordner) lassen sich an ihrem Titel verschieben.\n– Ausblenden mit Strg+H wählt das Ausgeblendete ab, wie das Auge in der Objektliste.\n– Magnettasche und Gewindeeinsatz zeigen ihre Position im Zoll-Arbeitsbereich in Zoll.\n– Die Schichtprüfung misst Überhänge auch an breiten Teilen genau.\n– Eine Server-Sicherung, die der Server kürzen musste, sagt jetzt, dass sie unvollständig ist.\n– Meldungen mit Zahlen nehmen in jeder Sprache die richtige Mehrzahl, und letzte englische Meldungen sind übersetzt.",
-          "en": "I went through layerling area by area, from saving to the view to the shapes, and fixed many small faults that often only show in a particular case. Some of them:\n\n– Deleted old designs no longer come back on the next visit, and a second start-page tab no longer overwrites what the first one changed.\n– Undo right after letting go of a drag no longer loses anything, and several changes at once in the properties panel are one step.\n– A drag no longer gets stuck when the window loses focus, and Escape closes only the topmost window.\n– The start page's questions (delete, rename, move, folders) can be moved by their title.\n– Hiding with Ctrl+H deselects what it hides, as the eye in the object list does.\n– The magnet pocket and thread insert show their position in inches in an inch workspace.\n– The layer check measures overhangs exactly on wide parts too.\n– A server backup the server had to cut short now says it is incomplete.\n– Messages with counts use each language's own plural, and the last English messages are translated."
+          "en": "I went through layerling area by area, from saving to the view to the shapes, and fixed many small faults that often only show in a particular case. Some of them:\n\n– Deleted old designs no longer come back on the next visit, and a second start-page tab no longer overwrites what the first one changed.\n– Undo right after letting go of a drag no longer loses anything, and several changes at once in the properties panel are one step.\n– A drag no longer gets stuck when the window loses focus, and Escape closes only the topmost window.\n– The start page's questions (delete, rename, move, folders) can be moved by their title.\n– Hiding with Ctrl+H deselects what it hides, as the eye in the object list does.\n– The magnet pocket and thread insert show their position in inches in an inch workspace.\n– The layer check measures overhangs exactly on wide parts too.\n– A server backup the server had to cut short now says it is incomplete.\n– Messages with counts use each language's own plural, and the last English messages are translated.",
+          "da": "Jeg gennemgik layerling område for område, fra lagring til visning til former, og rettede mange små fejl, der ofte kun viser sig i et bestemt tilfælde. Nogle af dem:\n\n– Slettede gamle designs kommer ikke længere tilbage ved næste besøg, og en anden fane på startsiden overskriver ikke længere, hvad den første ændrede.\n– Fortryd lige efter at have sluppet et træk mister ikke længere noget, og flere ændringer ad gangen i egenskabspanelet er ét skridt.\n– Et træk sidder ikke længere fast, når vinduet mister fokus, og Escape lukker kun det øverste vindue.\n– Startsidefanes spørgsmål (slet, omdøb, flyt, mapper) kan flyttes med deres titel.\n– At skjule med Ctrl+H markerer ikke længere det, den skjuler, ligesom øjet i objektlisten gør.\n– Magnetlommen og gevindindsatsen viser deres placering i tommer i et arbejdsområde i tommer.\n– Lagtjekken måler udhængninger nøjagtigt også på brede dele.\n– En serverbackup, som serveren måtte afbryde, siger nu, at den er ufuldstændig.\n– Meldinger med tal bruger hvert sprog sit eget flertal, og de sidste engelske meldinger er oversat."
         }
       },
       {
@@ -397,11 +425,13 @@
         },
         "title": {
           "de": "Einzelne Arbeitsschritte schneller, bis 5-mal",
-          "en": "Single steps faster, up to 5 times"
+          "en": "Single steps faster, up to 5 times",
+          "da": "Enkeltsteg hurtigere, op til 5 gange"
         },
         "body": {
           "de": "Dabei sind einige Rechenschritte schneller geworden. Das gilt für die genannten Schritte, nicht für layerling insgesamt:\n\n– Eine große, feine Voronoi-Vase baut gut 2,5-mal so schnell (2,0 statt 5,3 Sekunden) mit etwa 1 GB weniger Speicher.\n– Gekippte oder gedrehte Lofts bauen etwa 5-mal so schnell.\n– Binäre STL-Dateien werden etwa 3-mal so schnell gelesen.\n– Hirth-Verzahnungen bauen fast 3-mal, runde Rändel etwa 2-mal so schnell.\n– Ein gerader gekrümmter Kegel braucht 128 statt 6.144 Dreiecke.\n\nAußerdem lädt die Startseite 14 kB weniger, und Bogenteile und Steigleitern lassen sich ohne Neuberechnung strecken.",
-          "en": "Along the way some calculation steps got faster. This applies to the steps named, not to layerling as a whole:\n\n– A large, fine Voronoi vase builds a good 2.5 times as fast (2.0 instead of 5.3 seconds) with about 1 GB less memory.\n– Tilted or turned lofts build about 5 times as fast.\n– Binary STL files are read about 3 times as fast.\n– Hirth couplings build almost 3 times, round knurls about 2 times as fast.\n– A straight curved cone needs 128 instead of 6,144 triangles.\n\nThe start page also loads 14 kB less, and arch parts and caged ladders stretch without being rebuilt."
+          "en": "Along the way some calculation steps got faster. This applies to the steps named, not to layerling as a whole:\n\n– A large, fine Voronoi vase builds a good 2.5 times as fast (2.0 instead of 5.3 seconds) with about 1 GB less memory.\n– Tilted or turned lofts build about 5 times as fast.\n– Binary STL files are read about 3 times as fast.\n– Hirth couplings build almost 3 times, round knurls about 2 times as fast.\n– A straight curved cone needs 128 instead of 6,144 triangles.\n\nThe start page also loads 14 kB less, and arch parts and caged ladders stretch without being rebuilt.",
+          "da": "Undervejs blev nogle beregningstrin hurtigere. Det gælder de nævnte trin, ikke layerling som helhed:\n\n– En stor, fin Voronoi-vase bygges godt 2,5 gange så hurtigt (2,0 i stedet for 5,3 sekunder) med omkring 1 GB mindre hukommelse.\n– Hældede eller drejede overgange bygges omkring 5 gange så hurtigt.\n– Binære STL-filer læses omkring 3 gange så hurtigt.\n– Hirth-led bygges næsten 3 gange og runde riflinger omkring 2 gange så hurtigt.\n– En lige, buet kegle kræver 128 trekanter i stedet for 6.144.\n\nStartsiden indlæser også 14 kB mindre, og husdele og stiger med rygbøjler gør sig strække uden at blive bygget om."
         }
       },
       {
@@ -411,11 +441,13 @@
         },
         "title": {
           "de": "Formen halten mehr aus",
-          "en": "Shapes cope with more"
+          "en": "Shapes cope with more",
+          "da": "Formerne klarer mere"
         },
         "body": {
           "de": "Viele Formen bauen auch bei extremen Werten geschlossene, druckbare Körper statt zu scheitern oder Löcher zu lassen: sehr kleine Zahnräder, Scharniere und Ringe, Gewinde mit großem Spiel, sehr enge Vasenhälse mit Schraubdeckel oder Schlitzen, Untersetzer und Wandplatten der Vase. Passt kein Gewinde in den Hals, baut die Vase ohne und sagt es.\n\nDas Eigenschaftenfenster nimmt jetzt dieselben Werte an wie die Formen selbst, etwa die Wabe ab 2 mm Zelle und 0,4 mm Wand, das Scharnier ab 1 mm Breite und Loft-Tiefen über 300 mm.\n\nSehr enger Buchstabenabstand dreht schmale Buchstaben nicht mehr um.",
-          "en": "Many shapes build closed, printable bodies at extreme values too instead of failing or leaving holes: very small gears, hinges and rings, threads with a lot of play, very narrow vase necks with a screw lid or slits, the vase's saucers and wall plates. If no thread fits in the neck, the vase builds without one and says so.\n\nThe properties panel now takes the same values as the shapes themselves, such as a honeycomb from a 2 mm cell and a 0.4 mm wall, a hinge from 1 mm wide and loft depths beyond 300 mm.\n\nVery tight letter spacing no longer turns narrow letters round."
+          "en": "Many shapes build closed, printable bodies at extreme values too instead of failing or leaving holes: very small gears, hinges and rings, threads with a lot of play, very narrow vase necks with a screw lid or slits, the vase's saucers and wall plates. If no thread fits in the neck, the vase builds without one and says so.\n\nThe properties panel now takes the same values as the shapes themselves, such as a honeycomb from a 2 mm cell and a 0.4 mm wall, a hinge from 1 mm wide and loft depths beyond 300 mm.\n\nVery tight letter spacing no longer turns narrow letters round.",
+          "da": "Mange former bygger lukkede, printbare legemer også ved ekstreme værdier i stedet for at fejle eller efterlade huller: meget små tandhjul, hængsler og ringe, gevind med meget spil, meget smalle vasehalse med et skruelåg eller slidser, vasens under-skåler og vægplader. Hvis intet gevind passer i halsen, bygges vasen uden og siger det.\n\nEgenskabspanelen tager nu de samme værdier som formerne selv, for eksempel en bikube med en 2 mm celle og 0,4 mm væg, et hængsel fra 1 mm bredt og overgange dybere end 300 mm.\n\nMeget tæt bogstavafstand gør ikke længere smalle bogstaver runde."
         }
       }
     ]
