@@ -4705,6 +4705,8 @@ export const MESSAGES_KO: Partial<Record<MessageKey, string>> = {
   "skadis.splitBedHint": "조각: {pieces} · 가장 큰 조각 {width} × {height} mm (혀 포함) · 이음: {joints}",
   "prop.skadisScrewSpacing": "나사 간격",
   "skadis.screwSpacingHint": "큰 보드에 나사 구멍을 더 넣습니다. 가로와 세로로 대략 이 간격이며, 각 구멍은 그 열에 슬롯이 없는 자리에 있어 슬롯을 막지 않습니다. 0: 네 모서리만. 나사 구멍: {screws}",
+  "prop.skadisScrewSize": "나사 크기",
+  "skadis.screwSizeHint": "구멍을 맞출 목재 나사의 지름(mm)입니다. 큰 보드나 무거운 물건에는 더 굵은 나사를 쓰세요. 구멍과 접시머리 자리가 따라 바뀌어 머리가 평평하게 들어갑니다. 구멍: {hole} mm, 머리: {head} mm",
   "prop.skadisOpenLeft": "왼쪽 가장자리 열기",
   "prop.skadisOpenRight": "오른쪽 가장자리 열기",
   "prop.skadisOpenTop": "위쪽 가장자리 열기",

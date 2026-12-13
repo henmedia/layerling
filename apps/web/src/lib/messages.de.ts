@@ -4721,6 +4721,8 @@ export const MESSAGES_DE: Record<MessageKey, string> = {
   "skadis.splitBedHint": "Stücke: {pieces} · das größte {width} × {height} mm mit Zungen · Verbindungen: {joints}",
   "prop.skadisScrewSpacing": "Schraubenabstand",
   "skadis.screwSpacingHint": "Mehr Schraublöcher auf einer großen Platte, etwa so weit auseinander, quer und nach oben, jedes dort, wo seine Spalte keinen Schlitz hat, sodass keines einen Schlitz verdeckt. 0: nur die vier Ecken. Schraublöcher: {screws}",
+  "prop.skadisScrewSize": "Schraubengröße",
+  "skadis.screwSizeHint": "Die Holzschraube, für die die Löcher gemacht sind, ihr Durchmesser in mm: eine größere für eine große Platte oder schwere Dinge. Loch und Senkung passen sich an, sodass der Kopf bündig sitzt. Loch: {hole} mm, Kopf: {head} mm",
   "prop.skadisOpenLeft": "Linke Kante offen",
   "prop.skadisOpenRight": "Rechte Kante offen",
   "prop.skadisOpenTop": "Obere Kante offen",

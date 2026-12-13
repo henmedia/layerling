@@ -4786,6 +4786,8 @@ export const MESSAGES_IT: Partial<Record<MessageKey, string>> = {
   "skadis.splitBedHint": "Pezzi: {pieces} · il più grande {width} × {height} mm con le linguette · giunti: {joints}",
   "prop.skadisScrewSpacing": "Distanza delle viti",
   "skadis.screwSpacingHint": "Più fori per viti su un pannello grande, distanti circa così in larghezza e in altezza, ognuno dove la sua colonna non ha un'asola, così nessuno copre un'asola. 0: solo i quattro angoli. Fori per viti: {screws}",
+  "prop.skadisScrewSize": "Misura della vite",
+  "skadis.screwSizeHint": "La vite per legno per cui sono fatti i fori, il suo diametro in mm: una più grande per un pannello grande o oggetti pesanti. Il foro e la svasatura la seguono, così la testa resta a filo. Foro: {hole} mm, testa: {head} mm",
   "prop.skadisOpenLeft": "Bordo sinistro aperto",
   "prop.skadisOpenRight": "Bordo destro aperto",
   "prop.skadisOpenTop": "Bordo superiore aperto",

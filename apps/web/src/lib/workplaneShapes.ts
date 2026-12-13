@@ -1223,6 +1223,7 @@ export function workplaneShapesEqual(a: WorkplaneShape, b: WorkplaneShape) {
     a.skadisSlotChamfer === b.skadisSlotChamfer &&
     a.skadisSplitBed === b.skadisSplitBed &&
     a.skadisScrewSpacing === b.skadisScrewSpacing &&
+    a.skadisScrewSize === b.skadisScrewSize &&
     a.skadisOpenEdges === b.skadisOpenEdges &&
     JSON.stringify(a.lidFor ?? null) === JSON.stringify(b.lidFor ?? null) &&
     (a.insertFor?.body ?? null) === (b.insertFor?.body ?? null) &&

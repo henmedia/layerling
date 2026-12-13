@@ -4760,6 +4760,8 @@ export const MESSAGES_RU: Partial<Record<MessageKey | PluralMessageKey, string>>
   "skadis.splitBedHint": "Куски: {pieces} · самый большой {width} × {height} мм с шипами · соединения: {joints}",
   "prop.skadisScrewSpacing": "Шаг винтов",
   "skadis.screwSpacingHint": "Больше отверстий под винты на большой панели, примерно на таком расстоянии по ширине и высоте, каждое там, где в его столбце нет прорези, так что ни одно не закрывает прорезь. 0: только четыре угла. Отверстий: {screws}",
+  "prop.skadisScrewSize": "Размер шурупа",
+  "skadis.screwSizeHint": "Шуруп по дереву, под который сделаны отверстия, его диаметр в мм: побольше для большой панели или тяжёлых вещей. Отверстие и зенковка подстраиваются, и головка ложится заподлицо. Отверстие: {hole} мм, головка: {head} мм",
   "prop.skadisOpenLeft": "Открытый левый край",
   "prop.skadisOpenRight": "Открытый правый край",
   "prop.skadisOpenTop": "Открытый верхний край",

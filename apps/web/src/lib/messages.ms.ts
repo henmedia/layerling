@@ -4705,6 +4705,8 @@ export const MESSAGES_MS: Partial<Record<MessageKey, string>> = {
   "skadis.splitBedHint": "Kepingan: {pieces} · terbesar {width} × {height} mm dengan lidahnya · sambungan: {joints}",
   "prop.skadisScrewSpacing": "Jarak skru",
   "skadis.screwSpacingHint": "Lebih banyak lubang skru pada papan besar, kira-kira sejauh ini secara melintang dan menegak, setiap satu di tempat lajurnya tiada alur, jadi tiada yang menutup alur. 0: empat penjuru sahaja. Lubang skru: {screws}",
+  "prop.skadisScrewSize": "Saiz skru",
+  "skadis.screwSizeHint": "Skru kayu yang lubang dibuat untuknya, diameternya dalam mm: yang lebih besar untuk papan besar atau barang berat. Lubang dan benam kepala mengikutinya, jadi kepala duduk rata. Lubang: {hole} mm, kepala: {head} mm",
   "prop.skadisOpenLeft": "Tepi kiri terbuka",
   "prop.skadisOpenRight": "Tepi kanan terbuka",
   "prop.skadisOpenTop": "Tepi atas terbuka",

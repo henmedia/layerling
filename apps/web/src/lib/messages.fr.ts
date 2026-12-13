@@ -4708,6 +4708,8 @@ export const MESSAGES_FR: Partial<Record<MessageKey, string>> = {
   "skadis.splitBedHint": "Morceaux : {pieces} · le plus grand {width} × {height} mm avec ses tenons · assemblages : {joints}",
   "prop.skadisScrewSpacing": "Espacement des vis",
   "skadis.screwSpacingHint": "Plus de trous de vis sur un grand panneau, espacés d'environ cette distance en largeur et en hauteur, chacun là où sa colonne n'a pas de fente, donc aucun ne masque une fente. 0 : les quatre coins seulement. Trous de vis : {screws}",
+  "prop.skadisScrewSize": "Taille des vis",
+  "skadis.screwSizeHint": "La vis à bois pour laquelle les trous sont faits, son diamètre en mm : une plus grosse pour un grand panneau ou des objets lourds. Le trou et la fraisure suivent, pour que la tête affleure. Trou : {hole} mm, tête : {head} mm",
   "prop.skadisOpenLeft": "Bord gauche ouvert",
   "prop.skadisOpenRight": "Bord droit ouvert",
   "prop.skadisOpenTop": "Bord supérieur ouvert",

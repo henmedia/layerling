@@ -4705,6 +4705,8 @@ export const MESSAGES_NB: Partial<Record<MessageKey, string>> = {
   "skadis.splitBedHint": "Biter: {pieces} · største {width} × {height} mm med tunger · skjøter: {joints}",
   "prop.skadisScrewSpacing": "Skrueavstand",
   "skadis.screwSpacingHint": "Flere skruehull på en stor tavle, omtrent så langt fra hverandre på tvers og oppover, hvert der kolonnen ikke har et spor, så ingen dekker et spor. 0: bare de fire hjørnene. Skruehull: {screws}",
+  "prop.skadisScrewSize": "Skruestørrelse",
+  "skadis.screwSizeHint": "Treskruen hullene er laget for, diameteren i mm: en større for en stor plate eller tunge ting. Hullet og forsenkningen følger med, så hodet ligger plant. Hull: {hole} mm, hode: {head} mm",
   "prop.skadisOpenLeft": "Åpen venstre kant",
   "prop.skadisOpenRight": "Åpen høyre kant",
   "prop.skadisOpenTop": "Åpen øvre kant",

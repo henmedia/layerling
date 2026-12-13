@@ -4703,6 +4703,8 @@ export const MESSAGES_TR: Partial<Record<MessageKey, string>> = {
   "skadis.splitBedHint": "Parçalar: {pieces} · en büyüğü dilleriyle {width} × {height} mm · birleşimler: {joints}",
   "prop.skadisScrewSpacing": "Vida aralığı",
   "skadis.screwSpacingHint": "Büyük bir panoda daha fazla vida deliği, enine ve dikine yaklaşık bu kadar aralıklı, her biri sütununda yuva olmayan yerde, böylece hiçbiri bir yuvayı kapatmaz. 0: yalnızca dört köşe. Vida delikleri: {screws}",
+  "prop.skadisScrewSize": "Vida boyutu",
+  "skadis.screwSizeHint": "Deliklerin yapıldığı ağaç vidası, mm cinsinden çapı: büyük bir pano ya da ağır şeyler için daha büyüğü. Delik ve havşa ona uyar, böylece baş yüzeyle aynı hizada oturur. Delik: {hole} mm, baş: {head} mm",
   "prop.skadisOpenLeft": "Sol kenar açık",
   "prop.skadisOpenRight": "Sağ kenar açık",
   "prop.skadisOpenTop": "Üst kenar açık",
