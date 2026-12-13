@@ -67,7 +67,7 @@ Aan de linkerrand staat een smalle balk. Alle knoppen, van boven naar beneden, i
 | {{icon:ToolbarNoteIcon}} | {{ui:editor.tool.note}} | Zet een notitie bij het ontwerp | [[N]] |
 | {{icon:eye}} | {{ui:visibility.notes}} | Toont of verbergt de notities en referentiepunten | [[Shift]]+[[N]] |
 
-Sommige knoppen staan er alleen waar ze werken: de twee voor vingers op een touchscreen, de tweede weergave op een computer, en het oog en de pijl van het werkvlak zolang het op een vlak ligt. Met {{ui:workspace.measureBar}} aan staan het meetlint, de winkelhaak, de gradenboog en de doorsnede in een eigen balk.
+Sommige knoppen staan er alleen waar ze werken: de twee voor vingers op een touchscreen, de tweede weergave op een computer, en het oog en de pijl van het werkvlak zolang het op een vlak ligt. Met {{ui:workspace.measureBar}} aan staan het meetlint, de winkelhaak en de gradenboog in een eigen balk (de doorsnede verhuist daar alleen mee naartoe als de weergavebalk verborgen is).
 
 Uitgebreider:
 

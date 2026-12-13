@@ -69,7 +69,7 @@ Ob levem robu je ozka vrstica. Vsi njeni gumbi od zgoraj navzdol na en pogled; g
 | {{icon:ToolbarNoteIcon}} | {{ui:editor.tool.note}} | Postavi opombo na načrt | [[N]] |
 | {{icon:eye}} | {{ui:visibility.notes}} | Pokaže ali skrije opombe in referenčne točke | [[Shift]]+[[N]] |
 
-Nekateri gumbi so le tam, kjer delujejo: dva za prste na zaslonu na dotik, drugi pogled na računalniku ter oko in puščica delovne ravnine, dokler leži na ploskvi. Z vklopljeno možnostjo {{ui:workspace.measureBar}} so meter, kotnik, kotomer in prerez v svoji vrstici.
+Nekateri gumbi so le tam, kjer delujejo: dva za prste na zaslonu na dotik, drugi pogled na računalniku ter oko in puščica delovne ravnine, dokler leži na ploskvi. Z vklopljeno možnostjo {{ui:workspace.measureBar}} so meter, kotnik in kotomer v svoji vrstici (tudi prerez se tja premakne le, kadar je vrstica pogleda skrita).
 
 Podrobneje:
 

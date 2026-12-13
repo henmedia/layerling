@@ -69,7 +69,7 @@ Na borda esquerda fica uma barra estreita. Cada botão, de cima para baixo, em r
 | {{icon:ToolbarNoteIcon}} | {{ui:editor.tool.note}} | Coloca uma anotação no projeto | [[N]] |
 | {{icon:eye}} | {{ui:visibility.notes}} | Mostra ou oculta as anotações e os pontos de referência | [[Shift]]+[[N]] |
 
-Alguns botões só aparecem onde podem ser usados: os dois para dedos em uma tela sensível ao toque, a segunda vista em um computador, e o olho e a seta do plano de trabalho enquanto ele estiver sobre uma face. Com {{ui:workspace.measureBar}} ativado, a trena, o esquadro, o transferidor e a vista em corte ficam em uma barra própria.
+Alguns botões só aparecem onde podem ser usados: os dois para dedos em uma tela sensível ao toque, a segunda vista em um computador, e o olho e a seta do plano de trabalho enquanto ele estiver sobre uma face. Com {{ui:workspace.measureBar}} ativado, a trena, o esquadro e o transferidor ficam em uma barra própria (a vista em corte também vai para lá apenas quando a barra de visualização está oculta).
 
 Em mais detalhes:
 

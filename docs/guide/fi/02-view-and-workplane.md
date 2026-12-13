@@ -69,7 +69,7 @@ Vasemmassa reunassa on kapea palkki. Kaikki painikkeet ylhäältä alkaen yhdell
 | {{icon:ToolbarNoteIcon}} | {{ui:editor.tool.note}} | Lisää muistiinpanon suunnitelmaan | [[N]] |
 | {{icon:eye}} | {{ui:visibility.notes}} | Näyttää tai piilottaa muistiinpanot ja vertailupisteet | [[Shift]]+[[N]] |
 
-Osa painikkeista näkyy vain siellä, missä niitä voi käyttää: kaksi sormiohjausta kosketusnäytöllä, toinen näkymä tietokoneella sekä työtason silmä ja nuoli silloin, kun työtaso on pinnalla. Kun asetus {{ui:workspace.measureBar}} on päällä, mittanauha, suorakulma, kulmamitta ja leikkauskuva ovat sen sijaan omassa palkissaan.
+Osa painikkeista näkyy vain siellä, missä niitä voi käyttää: kaksi sormiohjausta kosketusnäytöllä, toinen näkymä tietokoneella sekä työtason silmä ja nuoli silloin, kun työtaso on pinnalla. Kun asetus {{ui:workspace.measureBar}} on päällä, mittanauha, suorakulma ja kulmamitta ovat sen sijaan omassa palkissaan (leikkauskuva siirtyy sinne vain silloin, kun näkymäpalkki on piilotettuna).
 
 Tarkemmin:
 

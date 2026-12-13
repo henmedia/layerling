@@ -70,7 +70,7 @@ Przy lewej krawędzi jest wąski pasek. Wszystkie jego przyciski od góry na jed
 | {{icon:ToolbarNoteIcon}} | {{ui:editor.tool.note}} | Umieszcza notatkę w projekcie | [[N]] |
 | {{icon:eye}} | {{ui:visibility.notes}} | Pokazuje lub ukrywa notatki i punkty odniesienia | [[Shift]]+[[N]] |
 
-Niektóre przyciski są tylko tam, gdzie działają: dwa dla palców na ekranie dotykowym, drugi widok na komputerze, a oko i strzałka płaszczyzny roboczej, gdy leży ona na ścianie. Gdy {{ui:workspace.measureBar}} jest włączone, miarka, kątownik, kątomierz i przekrój stoją we własnym pasku.
+Niektóre przyciski są tylko tam, gdzie działają: dwa dla palców na ekranie dotykowym, drugi widok na komputerze, a oko i strzałka płaszczyzny roboczej, gdy leży ona na ścianie. Gdy {{ui:workspace.measureBar}} jest włączone, miarka, kątownik i kątomierz stoją we własnym pasku (przekrój przenosi się tam również tylko wtedy, gdy pasek widoku jest ukryty).
 
 Dokładniej:
 

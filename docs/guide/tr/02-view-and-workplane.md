@@ -69,7 +69,7 @@ Sol kenarda dar bir çubuk vardır. En üstten itibaren her düğmeye bir bakı�
 | {{icon:ToolbarNoteIcon}} | {{ui:editor.tool.note}} | Tasarım üzerine bir not yerleştirir | [[N]] |
 | {{icon:eye}} | {{ui:visibility.notes}} | Notları ve referans noktalarını gösterir veya gizler | [[Shift]]+[[N]] |
 
-Bazı düğmeler yalnızca kullanılabildikleri yerde görünür: dokunmatik ekranda parmaklar için olan ikisi, bilgisayarda ikinci görünüm ve çalışma düzlemi bir yüzeyin üzerinde dururken onun gözü ile oku. {{ui:workspace.measureBar}} açıkken şerit metre, gönye, açıölçer ve kesit görünümü bunun yerine kendi çubuklarında yer alır.
+Bazı düğmeler yalnızca kullanılabildikleri yerde görünür: dokunmatik ekranda parmaklar için olan ikisi, bilgisayarda ikinci görünüm ve çalışma düzlemi bir yüzeyin üzerinde dururken onun gözü ile oku. {{ui:workspace.measureBar}} açıkken şerit metre, gönye ve açıölçer bunun yerine kendi çubuklarında yer alır (kesit görünümü yalnızca görünüm çubuğu gizlendiğinde oraya taşınır).
 
 Daha ayrıntılı olarak:
 

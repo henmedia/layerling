@@ -69,7 +69,7 @@ Di pinggir kiri terdapat bar yang sempit. Setiap butang, dari atas, sepintas lal
 | {{icon:ToolbarNoteIcon}} | {{ui:editor.tool.note}} | Meletakkan nota pada reka bentuk | [[N]] |
 | {{icon:eye}} | {{ui:visibility.notes}} | Menunjukkan atau menyembunyikan nota dan titik rujukan | [[Shift]]+[[N]] |
 
-Sesetengah butang hanya muncul di tempat ia boleh digunakan: dua butang untuk jari pada skrin sentuh, paparan kedua pada komputer, serta mata dan anak panah bagi satah kerja semasa ia terletak pada suatu muka. Dengan {{ui:workspace.measureBar}} dihidupkan, pita ukur, sesiku rangka, jangka sudut dan paparan keratan sebaliknya berada dalam bar tersendiri.
+Sesetengah butang hanya muncul di tempat ia boleh digunakan: dua butang untuk jari pada skrin sentuh, paparan kedua pada komputer, serta mata dan anak panah bagi satah kerja semasa ia terletak pada suatu muka. Dengan {{ui:workspace.measureBar}} dihidupkan, pita ukur, sesiku rangka dan jangka sudut sebaliknya berada dalam bar tersendiri (paparan keratan hanya berpindah ke situ apabila bar paparan disembunyikan).
 
 Dengan lebih terperinci:
 

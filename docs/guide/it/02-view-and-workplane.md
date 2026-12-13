@@ -69,7 +69,7 @@ Sul bordo sinistro c’è una barra stretta. Tutti i suoi pulsanti, dall’alto 
 | {{icon:ToolbarNoteIcon}} | {{ui:editor.tool.note}} | Mette una nota sul progetto | [[N]] |
 | {{icon:eye}} | {{ui:visibility.notes}} | Mostra o nasconde le note e i punti di riferimento | [[Shift]]+[[N]] |
 
-Alcuni pulsanti compaiono solo dove servono: i due per le dita su uno schermo touch, la seconda vista su un computer, e l’occhio e la freccia del piano di lavoro mentre è su una faccia. Con {{ui:workspace.measureBar}} attivo, metro, squadra, goniometro e vista in sezione stanno in una barra propria.
+Alcuni pulsanti compaiono solo dove servono: i due per le dita su uno schermo touch, la seconda vista su un computer, e l’occhio e la freccia del piano di lavoro mentre è su una faccia. Con {{ui:workspace.measureBar}} attivo, metro, squadra e goniometro stanno in una barra propria (la vista in sezione ci si sposta anche lei solo quando la barra della vista è nascosta).
 
 Più nel dettaglio:
 

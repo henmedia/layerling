@@ -71,7 +71,7 @@ Ved venstre kant sidder en smal bjælke. Alle dens knapper oppefra og ned på é
 | {{icon:ToolbarNoteIcon}} | {{ui:editor.tool.note}} | Sætter en note på designet | [[N]] |
 | {{icon:eye}} | {{ui:visibility.notes}} | Viser eller skjuler noterne og referencepunkterne | [[Shift]]+[[N]] |
 
-Nogle knapper står kun der, hvor de kan bruges: de to til fingre på en berøringsskærm, den anden visning på en computer, og øjet og pilen for arbejdsplanet, mens det ligger på en flade. Med {{ui:workspace.measureBar}} slået til står målebånd, vinkel, vinkelmåler og snitvisning i en bjælke for sig.
+Nogle knapper står kun der, hvor de kan bruges: de to til fingre på en berøringsskærm, den anden visning på en computer, og øjet og pilen for arbejdsplanet, mens det ligger på en flade. Med {{ui:workspace.measureBar}} slået til står målebånd, vinkel og vinkelmåler i en bjælke for sig i stedet (snitvisningen flytter kun derover, når visningsbjælken er skjult).
 
 Mere udførligt:
 

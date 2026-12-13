@@ -67,7 +67,7 @@ U levého okraje je úzká lišta. Všechna její tlačítka shora dolů na jede
 | {{icon:ToolbarNoteIcon}} | {{ui:editor.tool.note}} | Umístí poznámku k návrhu | [[N]] |
 | {{icon:eye}} | {{ui:visibility.notes}} | Zobrazí nebo skryje poznámky a referenční body | [[Shift]]+[[N]] |
 
-Některá tlačítka jsou jen tam, kde fungují: dvě pro prsty na dotykové obrazovce, druhý pohled na počítači a oko a šipka pracovní roviny, když leží na ploše. Se zapnutým {{ui:workspace.measureBar}} stojí metr, úhelník, úhloměr a řez ve vlastní liště.
+Některá tlačítka jsou jen tam, kde fungují: dvě pro prsty na dotykové obrazovce, druhý pohled na počítači a oko a šipka pracovní roviny, když leží na ploše. Se zapnutým {{ui:workspace.measureBar}} stojí metr, úhelník a úhloměr místo toho ve vlastní liště (řez se tam přesune jen tehdy, když je lišta pohledu skrytá).
 
 Podrobněji:
 

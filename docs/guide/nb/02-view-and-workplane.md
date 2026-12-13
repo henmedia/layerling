@@ -69,7 +69,7 @@ Langs venstre kant sitter en smal linje. Her er alle knappene ovenfra og ned på
 | {{icon:ToolbarNoteIcon}} | {{ui:editor.tool.note}} | Plasserer et notat på designet | [[N]] |
 | {{icon:eye}} | {{ui:visibility.notes}} | Viser eller skjuler notater og referansepunkter | [[Shift]]+[[N]] |
 
-Enkelte knapper vises bare der de kan brukes: de to for fingre på berøringsskjerm, den ekstra visningen på datamaskin, og øyet og pilen for arbeidsplanet mens det ligger på en flate. Med {{ui:workspace.measureBar}} på står målebåndet, vinkelhaken, vinkelmåleren og snittvisningen i en egen linje i stedet.
+Enkelte knapper vises bare der de kan brukes: de to for fingre på berøringsskjerm, den ekstra visningen på datamaskin, og øyet og pilen for arbeidsplanet mens det ligger på en flate. Med {{ui:workspace.measureBar}} på står målebåndet, vinkelhaken og vinkelmåleren i en egen linje i stedet (snittvisningen flytter dit også bare når visningslinjen er skjult).
 
 Nærmere forklart:
 

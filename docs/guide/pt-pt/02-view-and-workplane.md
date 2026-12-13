@@ -69,7 +69,7 @@ Na margem esquerda há uma barra estreita. Todos os seus botões, de cima para b
 | {{icon:ToolbarNoteIcon}} | {{ui:editor.tool.note}} | Coloca uma nota no desenho | [[N]] |
 | {{icon:eye}} | {{ui:visibility.notes}} | Mostra ou esconde as notas e os pontos de referência | [[Shift]]+[[N]] |
 
-Alguns botões só aparecem onde podem ser usados: os dois para dedos num ecrã tátil, a segunda vista num computador, e o olho e a seta do plano de trabalho enquanto está numa face. Com {{ui:workspace.measureBar}} ligado, a fita métrica, o esquadro, o transferidor e a vista em corte ficam numa barra própria.
+Alguns botões só aparecem onde podem ser usados: os dois para dedos num ecrã tátil, a segunda vista num computador, e o olho e a seta do plano de trabalho enquanto está numa face. Com {{ui:workspace.measureBar}} ligado, a fita métrica, o esquadro e o transferidor ficam numa barra própria (a vista em corte só passa para lá também quando a barra de vistas está oculta).
 
 Com mais pormenor:
 

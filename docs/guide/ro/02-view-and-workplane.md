@@ -69,7 +69,7 @@ La marginea din stânga se află o bară îngustă. Fiecare buton, de sus în jo
 | {{icon:ToolbarNoteIcon}} | {{ui:editor.tool.note}} | Plasează o notiță pe proiect | [[N]] |
 | {{icon:eye}} | {{ui:visibility.notes}} | Arată sau ascunde notițele și punctele de reper | [[Shift]]+[[N]] |
 
-Unele butoane apar doar acolo unde pot fi folosite: cele două pentru degete pe un ecran tactil, a doua vizualizare pe un calculator, iar ochiul și săgeata planului de lucru cât timp acesta se află pe o față. Cu {{ui:workspace.measureBar}} pornit, ruleta, echera, raportorul și vederea în secțiune stau în schimb într-o bară proprie.
+Unele butoane apar doar acolo unde pot fi folosite: cele două pentru degete pe un ecran tactil, a doua vizualizare pe un calculator, iar ochiul și săgeata planului de lucru cât timp acesta se află pe o față. Cu {{ui:workspace.measureBar}} pornit, ruleta, echera și raportorul stau în schimb într-o bară proprie (vederea în secțiune se mută și ea acolo doar când bara de vizualizare este ascunsă).
 
 Mai în detaliu:
 

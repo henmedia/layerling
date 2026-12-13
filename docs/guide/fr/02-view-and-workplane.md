@@ -65,7 +65,7 @@ Sur le bord gauche se trouve une barre étroite. Tous ses boutons, de haut en ba
 | {{icon:ToolbarNoteIcon}} | {{ui:editor.tool.note}} | Place une note sur le modèle | [[N]] |
 | {{icon:eye}} | {{ui:visibility.notes}} | Affiche ou masque les notes et les points de référence | [[Shift]]+[[N]] |
 
-Certains boutons n'apparaissent que là où ils servent : les deux pour les doigts sur un écran tactile, la deuxième vue sur un ordinateur, et l'œil et la flèche du plan de travail tant qu'il est posé sur une face. Avec {{ui:workspace.measureBar}} activé, le mètre ruban, l'équerre, le rapporteur et la vue en coupe sont dans une barre à part.
+Certains boutons n'apparaissent que là où ils servent : les deux pour les doigts sur un écran tactile, la deuxième vue sur un ordinateur, et l'œil et la flèche du plan de travail tant qu'il est posé sur une face. Avec {{ui:workspace.measureBar}} activé, le mètre ruban, l'équerre et le rapporteur sont dans une barre à part (la vue en coupe n'y passe aussi que lorsque la barre de vue est masquée).
 
 Plus en détail :
 
