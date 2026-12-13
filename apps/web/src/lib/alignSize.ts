@@ -1,7 +1,7 @@
 import * as THREE from "three";
 import { cuboidAlongAxes, type AlignAxes } from "@/lib/alignFrame";
 import { roundedAlignedValue } from "@/lib/alignRounding";
-import { meshAabb, meshForShape, shapeAabb, type Cuboid } from "@/lib/editorMeshCore";
+import { forEachImportedMeshWorldPoint, meshAabb, meshForShape, shapeAabb, type Cuboid } from "@/lib/editorMeshCore";
 import { pulleySizedPatch } from "@/lib/pulleyGeometry";
 import { quaternionForShape } from "@/lib/geometryRotation";
 import { scaledHorizontalShapePatch } from "@/lib/scaleByPercent";
@@ -38,6 +38,31 @@ const WORLD_AXES: AlignAxes = {
 
 /** The box of a part along a workplane's axes, as the alignment measures it there (#232). */
 export function frameAabb(shape: WorkplaneShape, axes: AlignAxes): Cuboid {
+  // An import is read corner by corner in place, as meshAabb reads it on the plate, without its mesh of a
+  // million small arrays (Antigravity round 40).
+  if (!(shape.cylinderWrap && shape.importedMesh)) {
+    let minX = Infinity;
+    let maxX = -Infinity;
+    let minY = Infinity;
+    let maxY = -Infinity;
+    let minZ = Infinity;
+    let maxZ = -Infinity;
+    let any = false;
+    const walked = forEachImportedMeshWorldPoint(shape, (x, y, z) => {
+      // cuboidAlongAxes' own sums and comparisons.
+      const u = x * axes.x.x + y * axes.x.y + z * axes.x.z;
+      const v = x * axes.y.x + y * axes.y.y + z * axes.y.z;
+      const w = x * axes.z.x + y * axes.z.y + z * axes.z.z;
+      any = true;
+      if (u < minX) minX = u;
+      if (u > maxX) maxX = u;
+      if (v < minY) minY = v;
+      if (v > maxY) maxY = v;
+      if (w < minZ) minZ = w;
+      if (w > maxZ) maxZ = w;
+    });
+    if (walked && any) return { minX, maxX, minY, maxY, minZ, maxZ };
+  }
   const mesh = shape.cylinderWrap && shape.importedMesh ? null : meshForShape(shape);
   const own = mesh && mesh.vertices.length > 0 ? cuboidAlongAxes(mesh.vertices, axes) : null;
   if (own) return own;

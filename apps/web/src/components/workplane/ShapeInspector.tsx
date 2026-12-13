@@ -566,7 +566,7 @@ import { FOCUS_BAR_ROOM, focusBarOverPanels } from "@/lib/focusMode";
 import { useMovablePanel, type MovablePanelOptions } from "@/lib/useMovablePanel";
 import { useModalDialog } from "@/lib/useModalDialog";
 import { boundsForShapes, meshAabb } from "@/lib/editorMeshCore";
-import { undersideOffset } from "@/lib/positionUnderside";
+import { undersideOffsetFromBox } from "@/lib/positionUnderside";
 import { MAX_BUILD_PLATES, plateOffsetOfShape, plateOffsetZOfShape } from "@/lib/buildPlates";
 import { isNonSolidShape, normalizeGroupResize, resizedShapeSize, shapeDepth, shapeHasTaper, shapeLocalOffset, shapeOverallFootprintDimensions, shapeSupportsTaper, shapeTaperDimensions, shapeWidth, shapeWithParametricSource } from "@/lib/workplaneShapes";
 import { shapeBeforeEdgeTreatments, tubeBeforeEdgeTreatments } from "@/lib/edgeTreatmentHistory";
@@ -8356,7 +8356,18 @@ export function ShapeInspector({
    * Arbeitsflaeche), Z als Hoehe seiner Unterkante. Die Regler reichen so weit
    * wie das Ziehen, eine Plattengroesse ueber jeden Rand.
    */
-  const undersideBelow = useMemo(() => undersideOffset(shape), [shape]);
+  const [positionOpen, setPositionOpen] = useInspectorCard("position", false);
+  // Where X and Y measure from (#973): the middle of the body, or its left and front edges, as the angle ruler's
+  // corner does. Z is its bottom either way. Kept in this browser with the cards.
+  const [positionAtEdge, setPositionAtEdge] = useInspectorCard("positionAtEdge", false);
+  // The box of a tilted body or of the edges is measured only while the Position card shows it, and once for
+  // both (Antigravity round 40): a body of a million triangles is read corner by corner.
+  const tiltedForUnderside = Boolean(shape.rotationX ?? 0) || Boolean(shape.rotationZ ?? 0);
+  const positionBox = useMemo(
+    () => (positionOpen && (positionAtEdge || tiltedForUnderside) ? meshAabb(shape) : null),
+    [positionAtEdge, positionOpen, shape, tiltedForUnderside],
+  );
+  const undersideBelow = positionBox && tiltedForUnderside ? undersideOffsetFromBox(shape, positionBox) : 0;
   // Whether the bin has a slot for a swappable label (Discussion #2509), for the hint and Add labels: worked out once per change of the shape.
   const swapLabelled = useMemo(() => shape.kind === "gridfinity" && gridfinitySwapLabels({ ...shape, depth: shapeDepth(shape) }).length > 0, [shape]);
   const plateOffsetX = useMemo(() => plateOffsetOfShape(workspace, shape), [shape, workspace]);
@@ -8415,11 +8426,7 @@ export function ShapeInspector({
   const inspectorRef = movable.panelRef;
   const [propertiesOpen, setPropertiesOpen] = useInspectorCard("properties", true);
   const [textFillMoreOpen, setTextFillMoreOpen] = useState(false);
-  const [positionOpen, setPositionOpen] = useInspectorCard("position", false);
-  // Where X and Y measure from (#973): the middle of the body, or its left and front edges, as the angle ruler's
-  // corner does. Z is its bottom either way. Kept in this browser with the cards.
-  const [positionAtEdge, setPositionAtEdge] = useInspectorCard("positionAtEdge", false);
-  const edges = useMemo(() => (positionAtEdge && positionOpen ? meshAabb(shape) : null), [positionAtEdge, positionOpen, shape]);
+  const edges = positionAtEdge && positionOpen ? positionBox : null;
   const shownPositionProperties = edges
     ? positionProperties.map((property): RangePropertyConfig => {
         if (property.id === "positionX") {

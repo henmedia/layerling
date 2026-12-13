@@ -1366,7 +1366,33 @@ type ImportedTurnedBox = {
  * round a circle, took each other's single box and measured every corner again at each look (Antigravity round 31).
  */
 const importedTurnedBoxes = new WeakMap<object, ImportedTurnedBox[]>();
-const MAX_TURNED_BOXES_PER_MESH = 16;
+// Room for a box per copy of one import: past this, copies turned each their own way read every corner at each look again.
+const MAX_TURNED_BOXES_PER_MESH = 64;
+
+/** The box round an import's stored corners themselves, read once per mesh (Antigravity round 40). */
+const importedRawBoxes = new WeakMap<object, Cuboid>();
+
+function importedRawBox(positions: ArrayLike<number>, count: number, mesh: object): Cuboid {
+  const kept = importedRawBoxes.get(mesh);
+  if (kept) return kept;
+  let minX = Number.POSITIVE_INFINITY;
+  let minY = Number.POSITIVE_INFINITY;
+  let minZ = Number.POSITIVE_INFINITY;
+  let maxX = Number.NEGATIVE_INFINITY;
+  let maxY = Number.NEGATIVE_INFINITY;
+  let maxZ = Number.NEGATIVE_INFINITY;
+  for (let index = 0; index < count; index += 3) {
+    minX = Math.min(minX, positions[index]);
+    minY = Math.min(minY, positions[index + 1]);
+    minZ = Math.min(minZ, positions[index + 2]);
+    maxX = Math.max(maxX, positions[index]);
+    maxY = Math.max(maxY, positions[index + 1]);
+    maxZ = Math.max(maxZ, positions[index + 2]);
+  }
+  const box = { minX, maxX, minY, maxY, minZ, maxZ };
+  importedRawBoxes.set(mesh, box);
+  return box;
+}
 
 /**
  * The box round an import's corners before the body's place is added to them (forEachImportedMeshWorldPoint without
@@ -1408,11 +1434,28 @@ function importedMeshTurnedBox(shape: WorkplaneShape): Cuboid | null {
   const baseWidth = Math.max(0.001, mesh.baseWidth);
   const baseHeight = Math.max(0.001, mesh.baseHeight);
   const baseDepth = Math.max(0.001, mesh.baseDepth);
+  const centerY = height / 2;
+  const count = Math.floor(positions.length / 9) * 9;
+  // Not turned: stretching and mirroring keep the order of the corners along each axis, each step below rounding the
+  // same way for every corner, so the box of the stored corners, stretched and mirrored with the very same sums, is the
+  // box the loop below reads (Antigravity round 40). A million triangles read every corner at each step of a resize.
+  if (rotationX === 0 && yaw === 0 && rotationZ === 0 && width > 0 && height > 0 && depth > 0) {
+    const raw = importedRawBox(positions, count, mesh);
+    const alongX = (value: number) => value * width / baseWidth;
+    const alongY = (value: number) => value * height / baseHeight - centerY;
+    const alongZ = (value: number) => value * depth / baseDepth;
+    return {
+      minX: mirrorX > 0 ? alongX(raw.minX) : alongX(raw.maxX) * mirrorX,
+      maxX: mirrorX > 0 ? alongX(raw.maxX) : alongX(raw.minX) * mirrorX,
+      minY: mirrorY > 0 ? alongY(raw.minY) : alongY(raw.maxY) * mirrorY,
+      maxY: mirrorY > 0 ? alongY(raw.maxY) : alongY(raw.minY) * mirrorY,
+      minZ: mirrorZ > 0 ? alongZ(raw.minZ) : alongZ(raw.maxZ) * mirrorZ,
+      maxZ: mirrorZ > 0 ? alongZ(raw.maxZ) : alongZ(raw.minZ) * mirrorZ,
+    };
+  }
   const matrix = new THREE.Matrix4().makeRotationFromEuler(
     new THREE.Euler(THREE.MathUtils.degToRad(rotationX), THREE.MathUtils.degToRad(yaw), THREE.MathUtils.degToRad(rotationZ), "XYZ"),
   );
-  const centerY = height / 2;
-  const count = Math.floor(positions.length / 9) * 9;
   const vertex = new THREE.Vector3();
   let minX = Number.POSITIVE_INFINITY;
   let minY = Number.POSITIVE_INFINITY;

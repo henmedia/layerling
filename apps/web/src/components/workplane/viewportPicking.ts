@@ -400,8 +400,10 @@ export function pickFaceCentre(state: ThreeState, clientX: number, clientY: numb
 
 /** A face for "Align faces": as for Lay flat, and for a round face (a hole, a pin) its axis as well. */
 export function pickMateFace(state: ThreeState, clientX: number, clientY: number): LayFlatPick | null {
-  const pick = pickLayFlatFace(state, clientX, clientY);
+  aimPickRay(state, clientX, clientY, RENDER_LAYER_SHAPES);
+  // One ray for both: the lay-flat face and, for a round face, its axis (round 40).
   const hit = firstShapeHit(state, { needsFace: true });
+  const pick = layFlatPickFromHit(state, hit);
   if (!pick || !hit || hit.faceIndex === undefined || hit.faceIndex === null) return pick;
   const round = roundFaceTriangles(worldTrianglePositions(hit.object as THREE.Mesh<THREE.BufferGeometry>), hit.faceIndex);
   return { ...pick, axis: round?.axis ?? null };
@@ -440,12 +442,17 @@ export function pickPaintFace(state: ThreeState, shapeId: string, clientX: numbe
   aimPickRay(state, clientX, clientY, RENDER_LAYER_SHAPES);
   const hit = firstShapeHit(state, { needsFace: true });
   if (!hit || !hit.face || hit.object.userData.shapeId !== shapeId) return null;
-  return pickLayFlatFace(state, clientX, clientY);
+  // The hit already found, not a second ray through the same pixel (round 40).
+  return layFlatPickFromHit(state, hit);
 }
 
 export function pickLayFlatFace(state: ThreeState, clientX: number, clientY: number): LayFlatPick | null {
   aimPickRay(state, clientX, clientY, RENDER_LAYER_SHAPES);
-  const hit = firstShapeHit(state, { needsFace: true });
+  return layFlatPickFromHit(state, firstShapeHit(state, { needsFace: true }));
+}
+
+/** The lay-flat face of a hit of the pick ray as `firstShapeHit` gave it: its outward normal (facing the ray) and the point. */
+function layFlatPickFromHit(state: ThreeState, hit: ReturnType<typeof firstShapeHit>): LayFlatPick | null {
   if (!hit || !hit.face) return null;
   const mesh = hit.object as THREE.Mesh<THREE.BufferGeometry>;
   mesh.updateWorldMatrix(true, false);

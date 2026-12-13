@@ -1,4 +1,4 @@
-import { meshAabb } from "@/lib/editorMeshCore";
+import { meshAabb, type Cuboid } from "@/lib/editorMeshCore";
 import type { WorkplaneShape } from "@/types/layerling";
 
 /**
@@ -10,7 +10,13 @@ import type { WorkplaneShape } from "@/types/layerling";
  */
 export function undersideOffset(shape: WorkplaneShape): number {
   if (!(shape.rotationX ?? 0) && !(shape.rotationZ ?? 0)) return 0;
-  const lowest = meshAabb(shape).minY;
+  return undersideOffsetFromBox(shape, meshAabb(shape));
+}
+
+/** The same offset from the body's box (meshAabb) already measured, for a caller that needs the box anyway. */
+export function undersideOffsetFromBox(shape: WorkplaneShape, box: Cuboid): number {
+  if (!(shape.rotationX ?? 0) && !(shape.rotationZ ?? 0)) return 0;
+  const lowest = box.minY;
   if (!Number.isFinite(lowest)) return 0;
   return lowest - (shape.elevation ?? 0);
 }

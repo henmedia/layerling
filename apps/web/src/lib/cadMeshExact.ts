@@ -93,11 +93,39 @@ export function exactSolidFromMesh(cad: OcctKernel, positions: ArrayLike<number>
   return brep && report ? { solid: cad.fromBREP(brep), report } : null;
 }
 
+/**
+ * Whether weldMesh would keep more than `limit` triangles, counted without building it (Antigravity round 40): a
+ * million triangles made the welded copy, about a hundred megabytes, only to be refused. A triangle is dropped there
+ * when two of its corners round to the same point of the grid, which is the same test as here.
+ */
+export function weldedTriangleCountAbove(positions: ArrayLike<number>, indices: ArrayLike<number> | undefined, limit: number): boolean {
+  const count = indices ? indices.length : Math.floor(positions.length / 3);
+  if (Math.floor(count / 3) <= limit) return false;
+  // As GridWelder compares: NaN meets NaN.
+  const on = (p: number, q: number) => {
+    const a = Math.round(positions[p] * 1e4);
+    const b = Math.round(positions[q] * 1e4);
+    return a === b || (a !== a && b !== b);
+  };
+  const same = (p: number, q: number) => on(p * 3, q * 3) && on(p * 3 + 1, q * 3 + 1) && on(p * 3 + 2, q * 3 + 2);
+  let kept = 0;
+  for (let k = 0; k + 2 < count; k += 3) {
+    const a = indices ? indices[k] : k, b = indices ? indices[k + 1] : k + 1, c = indices ? indices[k + 2] : k + 2;
+    if (!same(a, b) && !same(b, c) && !same(a, c)) {
+      kept += 1;
+      if (kept > limit) return true;
+    }
+  }
+  return false;
+}
+
 function rebuild(cad: OcctKernel, positions: ArrayLike<number>, indices: ArrayLike<number> | undefined, options: ExactMeshOptions): ExactMeshResult | null {
   const startedAt = Date.now();
   const overdue = () => options.budgetMs !== undefined && Date.now() - startedAt > options.budgetMs;
+  const maxTriangles = options.maxTriangles ?? 200_000;
+  if (weldedTriangleCountAbove(positions, indices, maxTriangles)) return null;
   const welded = weldMesh(positions, indices);
-  if (welded.triangles.length > (options.maxTriangles ?? 200_000)) return null;
+  if (welded.triangles.length > maxTriangles) return null;
   const found = bestSegmentation(welded, options, startedAt);
   if (!found) return null;
   let seg = found.seg;
