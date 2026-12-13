@@ -161,7 +161,6 @@ import {
   normalizeHeartQuality,
 } from "@/lib/heartGeometry";
 import {
-  DEFAULT_CRESCENT_THICKNESS,
   DEFAULT_CRESCENT_TIP_FILLET,
   DEFAULT_CRESCENT_QUALITY,
   MIN_CRESCENT_QUALITY,
