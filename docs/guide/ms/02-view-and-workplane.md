@@ -94,7 +94,7 @@ Anda juga boleh menyimpan empat paparan anda sendiri dalam setiap reka bentuk. [
 
 ### Tahap perincian
 
-{{ui:detail.title}} dalam bar paparan membuka peluncur untuk sebanyak mana yang dilukis di sekeliling model anda, daripada {{ui:detail.level5}} hingga {{ui:detail.level1}}. {{ui:detail.level4}} tidak memaparkan nota dan label plat, {{ui:detail.level3}} juga titik rujukan serta jarak semasa menggerakkan dan ke titik asal, {{ui:detail.level2}} juga dimensi pada pilihan, garis panduan lekap dan anak panah paksi, dan {{ui:detail.level1}} juga grid.
+{{ui:detail.title}} dalam bar paparan membuka peluncur untuk sebanyak mana yang dilukis di sekeliling model anda, daripada {{ui:detail.level5}} hingga {{ui:detail.level1}}. {{ui:detail.level4}} tidak memaparkan nota dan label plat, {{ui:detail.level3}} juga titik rujukan, jarak semasa menggerakkan dan ke titik asal serta ketinggian di atas plat, {{ui:detail.level2}} juga dimensi pada pilihan, garis panduan lekap dan anak panah paksi, dan {{ui:detail.level1}} juga grid. {{ui:detail.distances}} merangkumi jarak semasa menggerakkan, ke titik asal dan ketinggian di atas plat, manakala {{ui:detail.dimensions}} merangkumi kotak saiz pilihan (lebar, dalam, tinggi) dan sudut.
 
 Di bawah peluncur, setiap satunya mempunyai suis tersendiri; ubah satu daripadanya, dan tahap itu dipanggil {{ui:detail.own}}. {{ui:detail.handles}}, iaitu petak dan anak panah pada pilihan, kekal pada setiap tahap sehingga anda mematikannya di sini. Apa yang anda matikan dalam tetapan kekal mati pada setiap tahap. Menahan [[V]] menunjukkan segala-galanya buat seketika, termasuk apa yang telah disembunyikan oleh [[Q]] dan [[Shift+Q]]. Medan yang anda klik sementara itu kekal terbuka selepas anda melepaskannya. Hanya paparan yang berubah: lekap dan pengukuran terus berfungsi, ukuran daripada pita ukur sentiasa kekal, dan reka bentuk mahupun eksport tidak berubah. Lakaran mempunyai peluncurnya sendiri, untuk nota, tepi bahagian lain, dimensi dan grid, dan pelayar ini mengingati kedua-duanya.
 
@@ -230,7 +230,7 @@ Paparan lakaran mempunyai warnanya sendiri: {{ui:workspace.sketchBackground}} un
 
 ### Penampilan: ukuran pada satah kerja
 
-{{ui:workspace.showMoveDimensions}} menunjukkan berapa banyak anda menggerakkan objek semasa menyeret atau menggunakan kekunci anak panah, manakala {{ui:workspace.showOriginDimensions}} menunjukkan jarak pilihan ke asalan plat, termasuk apabila beberapa jasad dipilih. Dengan {{ui:workspace.dimensionsAlwaysVisible}}, ukuran ini kekal kelihatan secara kekal, dan bukan hanya semasa anda menyeret. Semasa jasad yang telah diputar dipilih, sudutnya ditunjukkan di bawahnya pada satah kerja; {{ui:workspace.showRotationAngles}} mematikannya. Maklumat lanjut dalam [Mengukur dan nota](chapter:measuring-and-notes).
+{{ui:workspace.showMoveDimensions}} menunjukkan berapa banyak anda menggerakkan objek semasa menyeret atau menggunakan kekunci anak panah, manakala {{ui:workspace.showOriginDimensions}} menunjukkan jarak pilihan ke asalan plat, termasuk apabila beberapa jasad dipilih. Dengan {{ui:workspace.dimensionsAlwaysVisible}}, ukuran ini — dan ketinggian di atas plat bagi jasad yang tidak berada di atasnya — kekal kelihatan secara kekal, dan bukan hanya semasa anda menyeret. Semasa jasad yang telah diputar dipilih, sudutnya ditunjukkan di bawahnya pada satah kerja; {{ui:workspace.showRotationAngles}} mematikannya. Maklumat lanjut dalam [Mengukur dan nota](chapter:measuring-and-notes).
 
 ### Kawalan: memilih dan menggerakkan
 

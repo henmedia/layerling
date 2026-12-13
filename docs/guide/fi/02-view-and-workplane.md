@@ -94,7 +94,7 @@ Voit myös tallentaa kuhunkin suunnitelmaan neljä omaa näkymää. [[Shift]]+[[
 
 ### Yksityiskohtaisuus
 
-Näkymäpalkin painike {{ui:detail.title}} avaa liukusäätimen sille, kuinka paljon mallisi ympärille piirretään tasolta {{ui:detail.level5}} tasolle {{ui:detail.level1}}. Taso {{ui:detail.level4}} jättää pois muistiinpanot ja alustan tekstit, taso {{ui:detail.level3}} lisäksi vertailupisteet sekä siirron aikaiset ja origon etäisyydet, taso {{ui:detail.level2}} lisäksi valinnan mitat, kohdistuksen apuviivat ja akselinuolet, ja taso {{ui:detail.level1}} vielä ruudukonkin.
+Näkymäpalkin painike {{ui:detail.title}} avaa liukusäätimen sille, kuinka paljon mallisi ympärille piirretään tasolta {{ui:detail.level5}} tasolle {{ui:detail.level1}}. Taso {{ui:detail.level4}} jättää pois muistiinpanot ja alustan tekstit, taso {{ui:detail.level3}} lisäksi vertailupisteet, siirron aikaiset ja origon etäisyydet sekä korkeuden alustasta, taso {{ui:detail.level2}} lisäksi valinnan mitat, kohdistuksen apuviivat ja akselinuolet, ja taso {{ui:detail.level1}} vielä ruudukonkin. {{ui:detail.distances}} kattaa siirron aikaiset etäisyydet, etäisyydet origoon ja korkeuden alustasta, kun taas {{ui:detail.dimensions}} kattaa valinnan mittakentät (leveys, syvyys, korkeus) ja kulmat.
 
 Liukusäätimen alla jokaisella näistä on oma kytkimensä; jos muutat yhtä niistä, tason nimeksi tulee {{ui:detail.own}}. Valinnan neliöt ja nuolet eli {{ui:detail.handles}} pysyvät kaikilla tasoilla, kunnes kytket ne tästä pois. Asetuksista pois kytketyt asiat pysyvät poissa kaikilla tasoilla. [[V]]-näppäimen pitäminen pohjassa näyttää kaiken hetkeksi, myös sen minkä [[Q]] ja [[Shift+Q]] ovat piilottaneet. Sillä välin napsauttamasi kenttä jää auki, kun päästät näppäimestä irti. Vain näkymä muuttuu: kohdistus ja mittaus toimivat edelleen, mittanauhan mittaus säilyy aina, eikä suunnitelma tai vienti muutu. Luonnoksella on oma liukusäätimensä muistiinpanoille, muiden osien särmille, mitoille ja ruudukolle, ja tämä selain muistaa molemmat.
 
@@ -230,7 +230,7 @@ Sen alla oleva {{ui:workspace.holeOpacity}} määrittää, kuinka peittävinä r
 
 ### Ulkoasu: mitat työtasolla
 
-{{ui:workspace.showMoveDimensions}} näyttää vetäessäsi tai nuolinäppäimillä liikuttaessasi, kuinka paljon siirryt, ja {{ui:workspace.showOriginDimensions}} näyttää valinnan etäisyydet alustan origoon, myös silloin kun useampi kappale on valittuna. Asetuksella {{ui:workspace.dimensionsAlwaysVisible}} nämä mitat pysyvät näkyvissä pysyvästi eivätkä vain vetämisen aikana. Kun käännetty kappale on valittuna, sen kulmat näkyvät alla työtasolla; {{ui:workspace.showRotationAngles}} kytkee sen pois. Lisää luvussa [Mittaus ja muistiinpanot](chapter:measuring-and-notes).
+{{ui:workspace.showMoveDimensions}} näyttää vetäessäsi tai nuolinäppäimillä liikuttaessasi, kuinka paljon siirryt, ja {{ui:workspace.showOriginDimensions}} näyttää valinnan etäisyydet alustan origoon, myös silloin kun useampi kappale on valittuna. Asetuksella {{ui:workspace.dimensionsAlwaysVisible}} nämä mitat – ja alustan yläpuolella olevan kappaleen korkeus alustasta – pysyvät näkyvissä pysyvästi eivätkä vain vetämisen aikana. Kun käännetty kappale on valittuna, sen kulmat näkyvät alla työtasolla; {{ui:workspace.showRotationAngles}} kytkee sen pois. Lisää luvussa [Mittaus ja muistiinpanot](chapter:measuring-and-notes).
 
 ### Ohjaus: valinta ja siirtäminen
 

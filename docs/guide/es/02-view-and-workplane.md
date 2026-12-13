@@ -94,7 +94,7 @@ Además, en cada diseño puedes guardar cuatro vistas propias. [[Mayús]]+[[7]],
 
 ### Nivel de detalle
 
-{{ui:detail.title}}, en la barra de vista, abre un control deslizante para cuánto se dibuja alrededor del modelo, de {{ui:detail.level5}} a {{ui:detail.level1}}. {{ui:detail.level4}} quita las notas y los rótulos de la placa; {{ui:detail.level3}}, también los puntos de referencia y las distancias al mover y hasta el origen; {{ui:detail.level2}}, también las medidas de la selección, las líneas de ajuste y las flechas de los ejes; y {{ui:detail.level1}}, también la cuadrícula.
+{{ui:detail.title}}, en la barra de vista, abre un control deslizante para cuánto se dibuja alrededor del modelo, de {{ui:detail.level5}} a {{ui:detail.level1}}. {{ui:detail.level4}} quita las notas y los rótulos de la placa; {{ui:detail.level3}}, también los puntos de referencia, las distancias al mover y hasta el origen, y la altura sobre la placa; {{ui:detail.level2}}, también las medidas de la selección, las líneas de ajuste y las flechas de los ejes; y {{ui:detail.level1}}, también la cuadrícula. {{ui:detail.distances}} abarca las distancias al mover, hasta el origen y la altura sobre la placa, mientras que {{ui:detail.dimensions}} abarca los cuadros de medidas de la selección (ancho, fondo, alto) y los ángulos.
 
 Debajo, cada uno de estos elementos tiene su propio interruptor; si cambias uno, el nivel se llama {{ui:detail.own}}. {{ui:detail.handles}}, los cuadrados y flechas de la selección, se quedan en todos los niveles hasta que los desactives aquí. Lo que desactivas en los ajustes queda desactivado en todos los niveles. Mantener pulsada [[V]] lo muestra todo un momento, también lo que [[Q]] y [[Shift+Q]] han ocultado. Un campo en el que hagas clic mientras tanto sigue abierto al soltar. Solo cambia la vista: el ajuste y la medición siguen funcionando, las medidas de la cinta métrica siempre se ven, y no cambian ni el diseño ni la exportación. El boceto tiene su propio control, para notas, aristas de otras piezas, medidas y cuadrícula, y este navegador recuerda ambos.
 
@@ -230,7 +230,7 @@ La vista de boceto tiene sus propios colores: {{ui:workspace.sketchBackground}} 
 
 ### Aspecto: medidas en el plano de trabajo
 
-{{ui:workspace.showMoveDimensions}} muestra cuánto desplazas lo que arrastras, y {{ui:workspace.showOriginDimensions}}, las distancias de la selección al origen de la placa, también con varios cuerpos seleccionados. Con {{ui:workspace.dimensionsAlwaysVisible}}, estas medidas se quedan siempre a la vista, y no solo mientras arrastras. Mientras hay un cuerpo girado seleccionado, sus ángulos aparecen debajo de él en el plano de trabajo; {{ui:workspace.showRotationAngles}} lo desactiva. Más en [Medidas y notas](chapter:measuring-and-notes).
+{{ui:workspace.showMoveDimensions}} muestra cuánto desplazas lo que arrastras, y {{ui:workspace.showOriginDimensions}}, las distancias de la selección al origen de la placa, también con varios cuerpos seleccionados. Con {{ui:workspace.dimensionsAlwaysVisible}}, estas medidas — y la altura sobre la placa cuando un cuerpo no se apoya en ella — se quedan siempre a la vista, y no solo mientras arrastras. Mientras hay un cuerpo girado seleccionado, sus ángulos aparecen debajo de él en el plano de trabajo; {{ui:workspace.showRotationAngles}} lo desactiva. Más en [Medidas y notas](chapter:measuring-and-notes).
 
 ### Controles: seleccionar y mover
 

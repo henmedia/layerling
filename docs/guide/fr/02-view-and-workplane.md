@@ -90,7 +90,7 @@ Vous pouvez aussi garder quatre vues à vous dans chaque design. [[Shift]]+[[7]]
 
 ### Niveau de détail
 
-{{ui:detail.title}}, dans la barre de vue, ouvre un curseur qui règle ce qui est dessiné autour de votre modèle, de {{ui:detail.level5}} à {{ui:detail.level1}}. {{ui:detail.level4}} retire les remarques et les étiquettes de la plaque, {{ui:detail.level3}} aussi les points de référence et les distances lors d'un déplacement et jusqu'à l'origine, {{ui:detail.level2}} aussi les cotes de la sélection, les lignes d'accrochage et les flèches d'axe, et {{ui:detail.level1}} aussi la grille.
+{{ui:detail.title}}, dans la barre de vue, ouvre un curseur qui règle ce qui est dessiné autour de votre modèle, de {{ui:detail.level5}} à {{ui:detail.level1}}. {{ui:detail.level4}} retire les remarques et les étiquettes de la plaque, {{ui:detail.level3}} aussi les points de référence, les distances lors d'un déplacement et jusqu'à l'origine ainsi que la hauteur au-dessus du plateau, {{ui:detail.level2}} aussi les cotes de la sélection, les lignes d'accrochage et les flèches d'axe, et {{ui:detail.level1}} aussi la grille. {{ui:detail.distances}} regroupe les distances lors d'un déplacement, jusqu'à l'origine et la hauteur au-dessus du plateau, tandis que {{ui:detail.dimensions}} regroupe les cotes de la sélection (largeur, profondeur, hauteur) et les angles.
 
 Sous le curseur, chacun de ces éléments a son propre interrupteur ; si vous en changez un, le niveau s'appelle {{ui:detail.own}}. {{ui:detail.handles}}, les carrés et flèches de la sélection, restent à tous les niveaux jusqu'à ce que vous les désactiviez ici. Ce que vous désactivez dans les réglages le reste à tous les niveaux. Maintenir [[V]] montre tout un instant, même ce que [[Q]] et [[Shift+Q]] ont masqué. Un champ sur lequel vous cliquez entre-temps reste ouvert quand vous relâchez. Seul l'affichage change : l'accrochage et la mesure continuent, les mesures du mètre ruban restent toujours visibles, et ni le projet ni un export ne changent. L'esquisse a son propre curseur, pour les remarques, les arêtes des autres pièces, les cotes et la grille, et ce navigateur retient les deux.
 
@@ -228,7 +228,7 @@ La vue d'esquisse a ses propres couleurs : {{ui:workspace.sketchBackground}} pou
 
 ### Apparence : mesures sur le plan de travail
 
-{{ui:workspace.showMoveDimensions}} montre de combien vous déplacez pendant le glissement, {{ui:workspace.showOriginDimensions}} les distances de la sélection à l'origine du plateau, aussi avec plusieurs corps sélectionnés. Avec {{ui:workspace.dimensionsAlwaysVisible}}, ces mesures restent visibles en permanence, et pas seulement pendant le glissement. Tant qu'un corps tourné est sélectionné, ses angles s'affichent sous lui sur le plan de travail ; {{ui:workspace.showRotationAngles}} désactive cela. Plus dans [Mesurer et annoter](chapter:measuring-and-notes).
+{{ui:workspace.showMoveDimensions}} montre de combien vous déplacez pendant le glissement, {{ui:workspace.showOriginDimensions}} les distances de la sélection à l'origine du plateau, aussi avec plusieurs corps sélectionnés. Avec {{ui:workspace.dimensionsAlwaysVisible}}, ces mesures — ainsi que la hauteur au-dessus du plateau lorsqu'un corps ne repose pas dessus — restent visibles en permanence, et pas seulement pendant le glissement. Tant qu'un corps tourné est sélectionné, ses angles s'affichent sous lui sur le plan de travail ; {{ui:workspace.showRotationAngles}} désactive cela. Plus dans [Mesurer et annoter](chapter:measuring-and-notes).
 
 ### Commandes : sélectionner et déplacer
 

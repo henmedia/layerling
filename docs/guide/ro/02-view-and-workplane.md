@@ -94,7 +94,7 @@ Un proiect se deschide așa cum l-ai lăsat: unghiul, mărirea și poziția vizu
 
 ### Nivelul de detaliu
 
-{{ui:detail.title}} din bara de vizualizare deschide un cursor pentru cât se desenează în jurul modelului tău, de la {{ui:detail.level5}} la {{ui:detail.level1}}. {{ui:detail.level4}} omite notițele și etichetele platformei, {{ui:detail.level3}} și punctele de reper și distanțele de la mutare și până la origine, {{ui:detail.level2}} și cotele de la selecție, liniile ajutătoare de fixare și săgețile axelor, iar {{ui:detail.level1}} și grila.
+{{ui:detail.title}} din bara de vizualizare deschide un cursor pentru cât se desenează în jurul modelului tău, de la {{ui:detail.level5}} la {{ui:detail.level1}}. {{ui:detail.level4}} omite notițele și etichetele platformei, {{ui:detail.level3}} și punctele de reper, distanțele de la mutare și până la origine, precum și înălțimea deasupra platformei, {{ui:detail.level2}} și cotele de la selecție, liniile ajutătoare de fixare și săgețile axelor, iar {{ui:detail.level1}} și grila. {{ui:detail.distances}} cuprinde distanțele la mutare, până la origine și înălțimea deasupra platformei, iar {{ui:detail.dimensions}} cuprinde casetele cu dimensiunile selecției (lățime, adâncime, înălțime) și unghiurile.
 
 Sub cursor, fiecare dintre acestea are propriul comutator; schimbă unul și nivelul se numește {{ui:detail.own}}. {{ui:detail.handles}}, pătratele și săgețile de la selecție, rămân la fiecare nivel până le oprești aici. Ce oprești în setări rămâne oprit la fiecare nivel. Ținând apăsat [[V]], se arată totul pentru un moment, inclusiv ce au ascuns [[Q]] și [[Shift+Q]]. Un câmp pe care faci clic între timp rămâne deschis după ce îl dai drumul. Se schimbă doar vizualizarea: fixarea și măsurarea merg mai departe, o măsurătoare a ruletei rămâne mereu, iar nici proiectul, nici o exportare nu se schimbă. Schița are propriul cursor, pentru notițe, muchiile altor piese, cote și grilă, iar acest browser le reține pe amândouă.
 
@@ -230,7 +230,7 @@ Vederea schiței are culorile ei proprii: {{ui:workspace.sketchBackground}} pent
 
 ### Aspect: cotele pe planul de lucru
 
-{{ui:workspace.showMoveDimensions}} arată cu cât te muți la tragere sau cu tastele săgeți, {{ui:workspace.showOriginDimensions}} distanțele selecției față de originea platformei, și cu mai multe corpuri selectate. Cu {{ui:workspace.dimensionsAlwaysVisible}}, aceste cote rămân vizibile permanent, nu doar în timp ce tragi. Cât timp un corp rotit este selectat, unghiurile lui apar sub el pe planul de lucru; {{ui:workspace.showRotationAngles}} oprește asta. Mai multe în [Măsurare și notițe](chapter:measuring-and-notes).
+{{ui:workspace.showMoveDimensions}} arată cu cât te muți la tragere sau cu tastele săgeți, {{ui:workspace.showOriginDimensions}} distanțele selecției față de originea platformei, și cu mai multe corpuri selectate. Cu {{ui:workspace.dimensionsAlwaysVisible}}, aceste cote — precum și înălțimea deasupra platformei când un corp nu stă pe ea — rămân vizibile permanent, nu doar în timp ce tragi. Cât timp un corp rotit este selectat, unghiurile lui apar sub el pe planul de lucru; {{ui:workspace.showRotationAngles}} oprește asta. Mai multe în [Măsurare și notițe](chapter:measuring-and-notes).
 
 ### Comenzi: selectare și mutare
 

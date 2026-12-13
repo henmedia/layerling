@@ -94,7 +94,7 @@ summary: 화면을 이동하고, 정면에서 바라보며, 원하는 면 위에
 
 ### 상세 수준
 
-보기 막대의 {{ui:detail.title}} 버튼을 누르면 모델 주변에 표시할 요소의 양을 {{ui:detail.level5}}에서 {{ui:detail.level1}}까지 조절하는 슬라이더가 열립니다. {{ui:detail.level4}} 단계에서는 메모와 플레이트 라벨을 빼고, {{ui:detail.level3}} 단계에서는 기준점과 이동 중 거리 및 원점까지의 거리도 빼며, {{ui:detail.level2}} 단계에서는 선택 영역의 치수, 스냅 안내선, 축 화살표까지 뺍니다. {{ui:detail.level1}} 단계에서는 그리드까지 숨깁니다.
+보기 막대의 {{ui:detail.title}} 버튼을 누르면 모델 주변에 표시할 요소의 양을 {{ui:detail.level5}}에서 {{ui:detail.level1}}까지 조절하는 슬라이더가 열립니다. {{ui:detail.level4}} 단계에서는 메모와 플레이트 라벨을 빼고, {{ui:detail.level3}} 단계에서는 기준점과 이동 중 거리, 원점까지의 거리, 플레이트 위 높이도 빼며, {{ui:detail.level2}} 단계에서는 선택 영역의 치수, 스냅 안내선, 축 화살표까지 뺍니다. {{ui:detail.level1}} 단계에서는 그리드까지 숨깁니다. {{ui:detail.distances}}에는 이동 중 거리, 원점까지의 거리, 플레이트 위 높이가 포함되고, {{ui:detail.dimensions}}에는 선택 항목의 크기 상자(너비, 깊이, 높이)와 각도가 포함됩니다.
 
 슬라이더 아래에는 각 요소마다 개별 스위치가 있으며, 하나라도 바꾸면 수준 이름이 {{ui:detail.own}}으로 바뀝니다. 선택 영역의 사각형과 화살표를 뜻하는 {{ui:detail.handles}} 요소는 여기서 직접 끄기 전까지는 모든 수준에서 계속 표시됩니다. 설정 창에서 끈 항목은 어느 수준에서나 꺼진 상태로 유지됩니다. [[V]] 키를 누르고 있는 동안에는 [[Q]] 및 [[Shift+Q]] 키로 숨긴 요소를 포함해 모든 요소가 잠시 표시됩니다. 이때 입력 필드를 클릭해 열면 키에서 손을 떼도 필드가 열린 채로 유지됩니다. 화면에 보이는 것만 바뀔 뿐 스냅과 측정 기능은 계속 작동하며, 줄자로 잰 측정값도 사라지지 않고, 디자인이나 내보내기 결과에도 영향을 주지 않습니다. 스케치 모드에도 메모, 다른 부품의 모서리, 치수, 그리드를 조절하는 별도의 슬라이더가 있으며, 이 브라우저가 두 설정을 각각 기억합니다.
 
@@ -230,7 +230,7 @@ X 버튼과 [[Esc]] 키는 도구 창을 닫습니다. 측정이 진행 중일 �
 
 ### 모양: 작업 평면 위의 치수 표시
 
-{{ui:workspace.showMoveDimensions}} 설정은 드래그하거나 화살표 키로 움직이는 동안 이동 거리를 보여 주고, {{ui:workspace.showOriginDimensions}} 설정은 선택한 개체(여러 개 선택 포함)에서 플레이트 원점까지의 거리를 보여 줍니다. {{ui:workspace.dimensionsAlwaysVisible}} 옵션을 켜면 드래그할 때만 잠깐 보이는 것이 아니라 이 수치들이 항상 화면에 표시됩니다. 회전된 바디를 선택하면 작업 평면 아래에 회전 각도가 표시되는데, {{ui:workspace.showRotationAngles}} 옵션으로 이를 끌 수 있습니다. 자세한 내용은 [측정과 메모](chapter:measuring-and-notes) 장을 참고하세요.
+{{ui:workspace.showMoveDimensions}} 설정은 드래그하거나 화살표 키로 움직이는 동안 이동 거리를 보여 주고, {{ui:workspace.showOriginDimensions}} 설정은 선택한 개체(여러 개 선택 포함)에서 플레이트 원점까지의 거리를 보여 줍니다. {{ui:workspace.dimensionsAlwaysVisible}} 옵션을 켜면 드래그할 때만 잠깐 보이는 것이 아니라 이 수치들과 플레이트에 닿아 있지 않은 바디의 플레이트 위 높이가 항상 화면에 표시됩니다. 회전된 바디를 선택하면 작업 평면 아래에 회전 각도가 표시되는데, {{ui:workspace.showRotationAngles}} 옵션으로 이를 끌 수 있습니다. 자세한 내용은 [측정과 메모](chapter:measuring-and-notes) 장을 참고하세요.
 
 ### 제어: 선택 및 이동
 

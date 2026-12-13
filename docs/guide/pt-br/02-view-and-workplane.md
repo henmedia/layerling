@@ -94,7 +94,7 @@ Você também pode guardar quatro vistas próprias em cada projeto. [[Shift]]+[[
 
 ### Nível de detalhe
 
-{{ui:detail.title}} na barra de visualização abre um controle deslizante para quanto é desenhado ao redor do seu modelo, de {{ui:detail.level5}} até {{ui:detail.level1}}. {{ui:detail.level4}} deixa de fora as anotações e os textos na mesa, {{ui:detail.level3}} também os pontos de referência e as distâncias ao mover e até a origem, {{ui:detail.level2}} também as dimensões na seleção, as linhas-guia de encaixe e as setas dos eixos, e {{ui:detail.level1}} também a grade.
+{{ui:detail.title}} na barra de visualização abre um controle deslizante para quanto é desenhado ao redor do seu modelo, de {{ui:detail.level5}} até {{ui:detail.level1}}. {{ui:detail.level4}} deixa de fora as anotações e os textos na mesa, {{ui:detail.level3}} também os pontos de referência, as distâncias ao mover e até a origem e a altura acima da mesa, {{ui:detail.level2}} também as dimensões na seleção, as linhas-guia de encaixe e as setas dos eixos, e {{ui:detail.level1}} também a grade. {{ui:detail.distances}} abrange as distâncias ao mover, até a origem e a altura acima da mesa, enquanto {{ui:detail.dimensions}} abrange as caixas de tamanho da seleção (largura, profundidade, altura) e os ângulos.
 
 Abaixo do controle deslizante, cada um desses itens tem a própria chave; altere uma e o nível passa a se chamar {{ui:detail.own}}. {{ui:detail.handles}}, os quadrados e as setas na seleção, continuam em todos os níveis até você desligá-los aqui. O que você desliga nas configurações fica desligado em todos os níveis. Segurar [[V]] mostra tudo por um instante, inclusive o que [[Q]] e [[Shift+Q]] ocultaram. Um campo em que você clica enquanto isso permanece aberto depois que você solta a tecla. Só a vista muda: o encaixe e a medição continuam funcionando, uma medida da trena sempre permanece, e nem o projeto nem uma exportação mudam. O esboço tem seu próprio controle deslizante, para anotações, arestas de outras peças, dimensões e grade, e este navegador lembra os dois.
 
@@ -230,7 +230,7 @@ A vista de esboço tem suas próprias cores: {{ui:workspace.sketchBackground}} p
 
 ### Aparência: medidas no plano de trabalho
 
-{{ui:workspace.showMoveDimensions}} mostra quanto você move enquanto arrasta ou usa as setas do teclado, e {{ui:workspace.showOriginDimensions}} mostra as distâncias da seleção até a origem da mesa, inclusive com vários corpos selecionados. Com {{ui:workspace.dimensionsAlwaysVisible}}, essas medidas ficam visíveis o tempo todo, e não só enquanto você arrasta. Enquanto um corpo girado estiver selecionado, os ângulos dele aparecem abaixo dele no plano de trabalho; {{ui:workspace.showRotationAngles}} desliga isso. Mais em [Medição e anotações](chapter:measuring-and-notes).
+{{ui:workspace.showMoveDimensions}} mostra quanto você move enquanto arrasta ou usa as setas do teclado, e {{ui:workspace.showOriginDimensions}} mostra as distâncias da seleção até a origem da mesa, inclusive com vários corpos selecionados. Com {{ui:workspace.dimensionsAlwaysVisible}}, essas medidas — e a altura acima da mesa quando um corpo não está apoiado nela — ficam visíveis o tempo todo, e não só enquanto você arrasta. Enquanto um corpo girado estiver selecionado, os ângulos dele aparecem abaixo dele no plano de trabalho; {{ui:workspace.showRotationAngles}} desliga isso. Mais em [Medição e anotações](chapter:measuring-and-notes).
 
 ### Controles: selecionar e mover
 

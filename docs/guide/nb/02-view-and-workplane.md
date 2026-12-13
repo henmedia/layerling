@@ -94,7 +94,7 @@ Du kan også ta vare på fire egne visninger i hvert design. [[Shift]]+[[7]], [[
 
 ### Detaljnivå
 
-{{ui:detail.title}} i visningslinjen åpner en glidebryter for hvor mye som tegnes rundt modellen, fra {{ui:detail.level5}} til {{ui:detail.level1}}. {{ui:detail.level4}} utelater notatene og teksten på utskriftsplaten, {{ui:detail.level3}} utelater i tillegg referansepunkter samt avstander under flytting og til origo, {{ui:detail.level2}} utelater også målene ved utvalget, festehjelpelinjene og aksepilene, og {{ui:detail.level1}} utelater også rutenettet.
+{{ui:detail.title}} i visningslinjen åpner en glidebryter for hvor mye som tegnes rundt modellen, fra {{ui:detail.level5}} til {{ui:detail.level1}}. {{ui:detail.level4}} utelater notatene og teksten på utskriftsplaten, {{ui:detail.level3}} utelater i tillegg referansepunkter, avstander under flytting og til origo samt høyden over platen, {{ui:detail.level2}} utelater også målene ved utvalget, festehjelpelinjene og aksepilene, og {{ui:detail.level1}} utelater også rutenettet. {{ui:detail.distances}} dekker avstandene under flytting, til origo og høyden over platen, mens {{ui:detail.dimensions}} dekker størrelsesfeltene på utvalget (bredde, dybde, høyde) og vinklene.
 
 Under glidebryteren har hver av disse sin egen bryter; endrer du én, kalles nivået {{ui:detail.own}}. {{ui:detail.handles}}, firkantene og pilene på utvalget, blir værende på hvert nivå til du slår dem av her. Det du slår av i innstillingene, forblir av på alle nivåer. Holder du inne [[V]], vises alt et øyeblikk, også det [[Q]] og [[Shift+Q]] har skjult. Et felt du klikker i mens du holder tasten, blir værende åpent etter at du slipper. Bare visningen endres: festing og måling fungerer videre, et mål fra målebåndet blir alltid liggende, og verken designet eller en eksport endres. Skissen har sin egen glidebryter for notater, kantene på andre deler, mål og rutenett, og denne nettleseren husker begge.
 
@@ -230,7 +230,7 @@ Skissevisningen har sine egne farger: {{ui:workspace.sketchBackground}} for vind
 
 ### Utseende: mål på arbeidsplanet
 
-{{ui:workspace.showMoveDimensions}} viser hvor mye du flytter mens du drar eller bruker piltastene, og {{ui:workspace.showOriginDimensions}} viser avstandene fra utvalget til origo på platen, også når flere legemer er valgt. Med {{ui:workspace.dimensionsAlwaysVisible}} forblir disse målene synlige hele tiden, og ikke bare mens du drar. Mens et rotert legeme er valgt, vises vinklene under det på arbeidsplanet; {{ui:workspace.showRotationAngles}} slår dette av. Mer i [Måling og notater](chapter:measuring-and-notes).
+{{ui:workspace.showMoveDimensions}} viser hvor mye du flytter mens du drar eller bruker piltastene, og {{ui:workspace.showOriginDimensions}} viser avstandene fra utvalget til origo på platen, også når flere legemer er valgt. Med {{ui:workspace.dimensionsAlwaysVisible}} forblir disse målene – og høyden over platen når et legeme ikke står på den – synlige hele tiden, og ikke bare mens du drar. Mens et rotert legeme er valgt, vises vinklene under det på arbeidsplanet; {{ui:workspace.showRotationAngles}} slår dette av. Mer i [Måling og notater](chapter:measuring-and-notes).
 
 ### Kontroller: valg og flytting
 

@@ -94,7 +94,7 @@ summary: 在场景中移动、正对着观察，以及把新形状放到任意�
 
 ### 细节级别
 
-视图栏中的{{ui:detail.title}}会打开一个滑块，用于设置模型周围显示多少内容，从{{ui:detail.level5}}到{{ui:detail.level1}}。{{ui:detail.level4}}不显示备注和平台标签；{{ui:detail.level3}}还不显示参考点以及移动时和到原点的距离；{{ui:detail.level2}}还不显示所选对象的尺寸、吸附参考线和坐标轴箭头；{{ui:detail.level1}}还不显示网格。
+视图栏中的{{ui:detail.title}}会打开一个滑块，用于设置模型周围显示多少内容，从{{ui:detail.level5}}到{{ui:detail.level1}}。{{ui:detail.level4}}不显示备注和平台标签；{{ui:detail.level3}}还不显示参考点、移动时和到原点的距离以及离平台的高度；{{ui:detail.level2}}还不显示所选对象的尺寸、吸附参考线和坐标轴箭头；{{ui:detail.level1}}还不显示网格。{{ui:detail.distances}}包括移动时的距离、到原点的距离和离平台的高度，而{{ui:detail.dimensions}}包括所选对象的尺寸框（宽、深、高）和角度。
 
 滑块下方每一项都有自己的开关；更改其中一个后，级别名称变为{{ui:detail.own}}。{{ui:detail.handles}}，即所选对象处的方块和箭头，在每个级别都保留，直到在此关闭。在设置中关闭的内容在每个级别都保持关闭。按住 [[V]] 可暂时显示全部，包括用 [[Q]] 和 [[Shift+Q]] 隐藏的内容。此时点击的输入框在松开后仍保持打开。仅视图会改变：吸附和测量继续有效，卷尺的测量始终显示，设计和导出都不会改变。草图有自己的滑块，用于备注、其他部件的边、尺寸和网格，此浏览器会记住两者。
 
@@ -230,7 +230,7 @@ X 和 [[Esc]] 会关闭窗口；如果正在测量，[[Esc]] 会先结束测量�
 
 ### 外观：工作平面上的测量
 
-{{ui:workspace.showMoveDimensions}} 显示拖动时移动了多少，{{ui:workspace.showOriginDimensions}} 显示选中项到平台原点的距离，选中多个实体时也会显示。开启 {{ui:workspace.dimensionsAlwaysVisible}} 后，这些测量会一直可见，而不只在拖动时显示。选中转过的实体时，其角度会显示在工作平面上它的下方；{{ui:workspace.showRotationAngles}} 可关闭这一显示。更多内容见[测量与注释](chapter:measuring-and-notes)。
+{{ui:workspace.showMoveDimensions}} 显示拖动时移动了多少，{{ui:workspace.showOriginDimensions}} 显示选中项到平台原点的距离，选中多个实体时也会显示。开启 {{ui:workspace.dimensionsAlwaysVisible}} 后，这些测量以及不在平台上的实体离平台的高度会一直可见，而不只在拖动时显示。选中转过的实体时，其角度会显示在工作平面上它的下方；{{ui:workspace.showRotationAngles}} 可关闭这一显示。更多内容见[测量与注释](chapter:measuring-and-notes)。
 
 ### 操作：选择与移动
 

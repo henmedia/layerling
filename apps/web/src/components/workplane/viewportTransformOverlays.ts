@@ -9,7 +9,7 @@ import { type ResolvedAppTheme } from "@/lib/appTheme";
 import { t } from "@/lib/i18n";
 import { horizontalPlacementWorkplane, type PlacementWorkplane } from "@/lib/placementWorkplane";
 import { cameraLooksUp, liftGeometryForFrame, type SelectionFrame } from "@/lib/liftGeometry";
-import { CORNER_DOT_MIN_SCREEN_DISTANCE, handleClearOfOthers, liftHandleScreenPoint } from "@/components/workplane/transformOverlayTypes";
+import { CORNER_DOT_MIN_SCREEN_DISTANCE, getElevationMeasureKey, handleClearOfOthers, liftHandleScreenPoint } from "@/components/workplane/transformOverlayTypes";
 import { SLIDE_AXES, SLIDE_HANDLE_KEYS, slideArrowLayout, slideAxisVector } from "@/lib/slideArrows";
 import { dimensionMarkNeedsScreenLayout, dimensionMarkScreenPush, isPointInsideTransformBounds, screenSpaceDimensionMark, rotateHandleArrow, rotationPlaneDirectionSign, transformBoundsIntersectClipVolume, transformOverlayScreenPoint, type DimensionMark, type RotationAxis, type RotationPlaneView, type TransformOverlayState } from "@/components/workplane/TransformOverlay";
 import { cuboidCorners, pointAlongAxes } from "@/lib/alignFrame";
@@ -62,6 +62,32 @@ export function alwaysVisibleDimensionKeysFor(circular: boolean, elevation: numb
     ...(circular ? [keys.width, keys.height] : [keys.width, keys.depth, keys.height]),
     ...(Math.abs(elevation) > 0.005 ? [keys.lift] : []),
   ];
+}
+
+/**
+ * Masks a transform overlay's always-visible marks for the Q toggle and Detail level:
+ * "Dimensions" hides all automatic size marks, pinned sizes and bore; "Distances" hides the
+ * height above the plate while keeping width, depth, height, pinned sizes and bore (Discussion #2673).
+ * `dimensions` stays untouched so hovering or pinning a handle still shows its mark.
+ */
+export function transformOverlayForDetail(
+  overlay: TransformOverlayState,
+  showDimensions: boolean,
+  showDistances: boolean,
+): TransformOverlayState {
+  if (!showDimensions) {
+    return { ...overlay, alwaysVisibleDimensionKeys: [], pinnedDimensionKeys: [], boreMark: null };
+  }
+  if (!showDistances) {
+    const elevationKey = getElevationMeasureKey(overlay);
+    if (elevationKey && overlay.alwaysVisibleDimensionKeys.includes(elevationKey)) {
+      return {
+        ...overlay,
+        alwaysVisibleDimensionKeys: overlay.alwaysVisibleDimensionKeys.filter((key) => key !== elevationKey),
+      };
+    }
+  }
+  return overlay;
 }
 
 export function liftHandleOffset(liftHeight: number) {

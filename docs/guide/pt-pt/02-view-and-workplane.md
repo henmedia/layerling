@@ -94,7 +94,7 @@ Também podes guardar quatro vistas próprias em cada projeto. [[Shift]]+[[7]], 
 
 ### Nível de detalhe
 
-{{ui:detail.title}}, na barra de vistas, abre um controlo deslizante para o que é desenhado à volta do modelo, de {{ui:detail.level5}} a {{ui:detail.level1}}. {{ui:detail.level4}} retira as notas e as etiquetas da base, {{ui:detail.level3}} também os pontos de referência e as distâncias ao mover e até à origem, {{ui:detail.level2}} também as medidas da seleção, as linhas de ajuste e as setas dos eixos, e {{ui:detail.level1}} também a grelha.
+{{ui:detail.title}}, na barra de vistas, abre um controlo deslizante para o que é desenhado à volta do modelo, de {{ui:detail.level5}} a {{ui:detail.level1}}. {{ui:detail.level4}} retira as notas e as etiquetas da base, {{ui:detail.level3}} também os pontos de referência, as distâncias ao mover e até à origem e a altura acima da base, {{ui:detail.level2}} também as medidas da seleção, as linhas de ajuste e as setas dos eixos, e {{ui:detail.level1}} também a grelha. {{ui:detail.distances}} abrange as distâncias ao mover, até à origem e a altura acima da base, enquanto {{ui:detail.dimensions}} abrange as caixas de dimensões da seleção (largura, profundidade, altura) e os ângulos.
 
 Por baixo, cada um destes elementos tem o seu próprio interruptor; se mudar um, o nível chama-se {{ui:detail.own}}. {{ui:detail.handles}}, os quadrados e as setas da seleção, ficam em todos os níveis até os desativar aqui. O que desativar nas definições fica desativado em todos os níveis. Manter [[V]] premida mostra tudo por um momento, também o que [[Q]] e [[Shift+Q]] ocultaram. Um campo em que clique entretanto fica aberto depois de soltar. Só a vista muda: o ajuste e a medição continuam, as medições da fita métrica ficam sempre visíveis, e nem o projeto nem uma exportação mudam. O esboço tem o seu próprio controlo, para notas, arestas de outras peças, medidas e grelha, e este navegador memoriza ambos.
 
@@ -251,7 +251,7 @@ A vista de esboço tem as suas próprias cores: {{ui:workspace.sketchBackground}
 
 ### Aspeto: medidas no plano de trabalho
 
-{{ui:workspace.showMoveDimensions}} mostra a distância percorrida ao arrastar ou ao usar as teclas de seta; {{ui:workspace.showOriginDimensions}} mostra as distâncias da seleção à origem da base, incluindo quando estão selecionados vários sólidos. Com {{ui:workspace.dimensionsAlwaysVisible}}, estas medidas permanecem visíveis, em vez de aparecerem apenas durante o movimento. Quando um sólido rodado está selecionado, os respetivos ângulos aparecem por baixo dele no plano de trabalho; {{ui:workspace.showRotationAngles}} permite ocultá-los. Consulta [Medição e notas](chapter:measuring-and-notes).
+{{ui:workspace.showMoveDimensions}} mostra a distância percorrida ao arrastar ou ao usar as teclas de seta; {{ui:workspace.showOriginDimensions}} mostra as distâncias da seleção à origem da base, incluindo quando estão selecionados vários sólidos. Com {{ui:workspace.dimensionsAlwaysVisible}}, estas medidas — e a altura acima da base quando um sólido não assenta nela — permanecem visíveis, em vez de aparecerem apenas durante o movimento. Quando um sólido rodado está selecionado, os respetivos ângulos aparecem por baixo dele no plano de trabalho; {{ui:workspace.showRotationAngles}} permite ocultá-los. Consulta [Medição e notas](chapter:measuring-and-notes).
 
 ### Controlos: selecionar e mover
 

@@ -94,7 +94,7 @@ Du kannst in jedem Entwurf außerdem vier eigene Ansichten festhalten. [[Umschal
 
 ### Detailgrad
 
-{{ui:detail.title}} in der Ansichtsleiste öffnet einen Regler dafür, wie viel rund um dein Modell gezeichnet wird, von {{ui:detail.level5}} bis {{ui:detail.level1}}. {{ui:detail.level4}} lässt die Notizen und die Beschriftung der Platte weg, {{ui:detail.level3}} auch die Bezugspunkte und die Abstände beim Verschieben und zum Ursprung, {{ui:detail.level2}} auch die Maße an der Auswahl, die Fanglinien und die Achsenpfeile und {{ui:detail.level1}} auch das Gitter.
+{{ui:detail.title}} in der Ansichtsleiste öffnet einen Regler dafür, wie viel rund um dein Modell gezeichnet wird, von {{ui:detail.level5}} bis {{ui:detail.level1}}. {{ui:detail.level4}} lässt die Notizen und die Beschriftung der Platte weg, {{ui:detail.level3}} auch die Bezugspunkte, die Abstände beim Verschieben und zum Ursprung sowie die Höhe über der Platte, {{ui:detail.level2}} auch die Maße an der Auswahl, die Fanglinien und die Achsenpfeile und {{ui:detail.level1}} auch das Gitter. {{ui:detail.distances}} umfasst die Abstände beim Verschieben, zum Ursprung und die Höhe über der Platte, während {{ui:detail.dimensions}} die Maßfelder der Auswahl (Breite, Tiefe, Höhe) und die Winkel umfasst.
 
 Unter dem Regler hat jedes davon einen eigenen Schalter; änderst du einen, heißt die Stufe {{ui:detail.own}}. {{ui:detail.handles}}, die Quadrate und Pfeile an der Auswahl, bleiben auf jeder Stufe, bis du sie hier ausschaltest. Was du in den Einstellungen ausschaltest, bleibt auf jeder Stufe aus. Gehaltenes [[V]] zeigt kurz alles, auch was [[Q]] und [[Umschalt+Q]] ausgeblendet haben. Ein Feld, das du dabei anklickst, bleibt nach dem Loslassen offen. Es ändert sich nur die Ansicht: Fangen und Messen gehen weiter, Messungen des Maßbands bleiben immer stehen, und weder der Entwurf noch ein Export ändert sich. Die Skizze hat ihren eigenen Regler, für Notizen, Kanten anderer Teile, Maße und Gitter, und dieser Browser merkt sich beide.
 
@@ -230,7 +230,7 @@ Die Skizzenansicht hat eigene Farben: {{ui:workspace.sketchBackground}} für das
 
 ### Darstellung: Maße auf der Arbeitsebene
 
-{{ui:workspace.showMoveDimensions}} zeigt beim Verschieben mit der Maus oder den Pfeiltasten, um wie viel du dich bewegst, {{ui:workspace.showOriginDimensions}} die Abstände der Auswahl zum Nullpunkt der Platte, auch bei mehreren markierten Körpern. Mit {{ui:workspace.dimensionsAlwaysVisible}} bleiben diese Maße dauerhaft sichtbar und nicht nur, solange du ziehst. Ist ein gedrehter Körper ausgewählt, stehen seine Winkel unter ihm auf der Arbeitsebene; {{ui:workspace.showRotationAngles}} schaltet das aus. Mehr unter [Messen und Notizen](chapter:messen-und-notizen).
+{{ui:workspace.showMoveDimensions}} zeigt beim Verschieben mit der Maus oder den Pfeiltasten, um wie viel du dich bewegst, {{ui:workspace.showOriginDimensions}} die Abstände der Auswahl zum Nullpunkt der Platte, auch bei mehreren markierten Körpern. Mit {{ui:workspace.dimensionsAlwaysVisible}} bleiben diese Maße – ebenso die Höhe über der Platte, wenn ein Körper nicht darauf steht – dauerhaft sichtbar und nicht nur, solange du ziehst. Ist ein gedrehter Körper ausgewählt, stehen seine Winkel unter ihm auf der Arbeitsebene; {{ui:workspace.showRotationAngles}} schaltet das aus. Mehr unter [Messen und Notizen](chapter:messen-und-notizen).
 
 ### Bedienung: Auswählen und Verschieben
 

@@ -92,7 +92,7 @@ Je kunt in elk ontwerp ook vier eigen weergaven bewaren. [[Shift]]+[[7]], [[Shif
 
 ### Detailniveau
 
-{{ui:detail.title}} in de weergavebalk opent een schuif voor hoeveel er rond je model wordt getekend, van {{ui:detail.level5}} tot {{ui:detail.level1}}. {{ui:detail.level4}} laat de notities en de plaatlabels weg, {{ui:detail.level3}} ook de referentiepunten en de afstanden bij het verplaatsen en tot de oorsprong, {{ui:detail.level2}} ook de maten bij de selectie, de vastkliklijnen en de aspijlen, en {{ui:detail.level1}} ook het raster.
+{{ui:detail.title}} in de weergavebalk opent een schuif voor hoeveel er rond je model wordt getekend, van {{ui:detail.level5}} tot {{ui:detail.level1}}. {{ui:detail.level4}} laat de notities en de plaatlabels weg, {{ui:detail.level3}} ook de referentiepunten, de afstanden bij het verplaatsen en tot de oorsprong en de hoogte boven de plaat, {{ui:detail.level2}} ook de maten bij de selectie, de vastkliklijnen en de aspijlen, en {{ui:detail.level1}} ook het raster. {{ui:detail.distances}} omvat de afstanden bij het verplaatsen, tot de oorsprong en de hoogte boven de plaat, terwijl {{ui:detail.dimensions}} de maatvelden van de selectie (breedte, diepte, hoogte) en de hoeken omvat.
 
 Onder de schuif heeft elk daarvan een eigen schakelaar; wijzig je er een, dan heet het niveau {{ui:detail.own}}. {{ui:detail.handles}}, de vierkantjes en pijlen bij de selectie, blijven op elk niveau tot je ze hier uitzet. Wat je in de instellingen uitzet, blijft op elk niveau uit. [[V]] ingedrukt houden toont even alles, ook wat [[Q]] en [[Shift+Q]] hebben verborgen. Een veld dat je intussen aanklikt, blijft na het loslaten open. Alleen de weergave verandert: vastklikken en meten werken door, metingen van het meetlint blijven altijd staan, en het ontwerp en een export veranderen niet. De schets heeft een eigen schuif, voor notities, randen van andere onderdelen, maten en raster, en deze browser onthoudt beide.
 
@@ -230,7 +230,7 @@ De schetsweergave heeft eigen kleuren: {{ui:workspace.sketchBackground}} voor he
 
 ### Weergave: maten op het werkvlak
 
-{{ui:workspace.showMoveDimensions}} toont hoeveel je verschuift tijdens het slepen, {{ui:workspace.showOriginDimensions}} de afstanden van de selectie tot de oorsprong van de plaat, ook met meerdere lichamen geselecteerd. Met {{ui:workspace.dimensionsAlwaysVisible}} blijven deze maten altijd zichtbaar, niet alleen tijdens het slepen. Zolang een gedraaid lichaam geselecteerd is, staan zijn hoeken eronder op het werkvlak; {{ui:workspace.showRotationAngles}} zet dat uit. Meer in [Meten en notities](chapter:meten-en-notities).
+{{ui:workspace.showMoveDimensions}} toont hoeveel je verschuift tijdens het slepen, {{ui:workspace.showOriginDimensions}} de afstanden van de selectie tot de oorsprong van de plaat, ook met meerdere lichamen geselecteerd. Met {{ui:workspace.dimensionsAlwaysVisible}} blijven deze maten — en de hoogte boven de plaat als een lichaam daar niet op staat — altijd zichtbaar, niet alleen tijdens het slepen. Zolang een gedraaid lichaam geselecteerd is, staan zijn hoeken eronder op het werkvlak; {{ui:workspace.showRotationAngles}} zet dat uit. Meer in [Meten en notities](chapter:meten-en-notities).
 
 ### Bediening: selecteren en verplaatsen
 

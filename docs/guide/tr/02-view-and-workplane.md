@@ -94,7 +94,7 @@ Her tasarımda kendi dört görünümünüzü de saklayabilirsiniz. [[Shift]]+[[
 
 ### Ayrıntı düzeyi
 
-Görünüm çubuğundaki {{ui:detail.title}}, modelinizin etrafında ne kadar detay çizileceğini {{ui:detail.level5}} ile {{ui:detail.level1}} arasında ayarlayan bir kaydırıcı açar. {{ui:detail.level4}} notları ve plaka etiketlerini, {{ui:detail.level3}} ayrıca referans noktalarını ve taşırken görünen mesafeler ile orijine olan mesafeleri, {{ui:detail.level2}} ayrıca seçimdeki ölçüleri, yakalama kılavuz çizgilerini ve eksen oklarını, {{ui:detail.level1}} ise bunlara ek olarak ızgarayı da gizler.
+Görünüm çubuğundaki {{ui:detail.title}}, modelinizin etrafında ne kadar detay çizileceğini {{ui:detail.level5}} ile {{ui:detail.level1}} arasında ayarlayan bir kaydırıcı açar. {{ui:detail.level4}} notları ve plaka etiketlerini, {{ui:detail.level3}} ayrıca referans noktalarını, taşırken görünen mesafeleri, orijine olan mesafeleri ve plakanın üzerindeki yüksekliği, {{ui:detail.level2}} ayrıca seçimdeki ölçüleri, yakalama kılavuz çizgilerini ve eksen oklarını, {{ui:detail.level1}} ise bunlara ek olarak ızgarayı da gizler. {{ui:detail.distances}} taşırken görünen mesafeleri, orijine olan mesafeleri ve plakanın üzerindeki yüksekliği; {{ui:detail.dimensions}} ise seçimin ölçü kutularını (genişlik, derinlik, yükseklik) ve açıları kapsar.
 
 Kaydırıcının altında bunların her birinin kendi anahtarı vardır; birini değiştirdiğinizde düzey {{ui:detail.own}} adını alır. Seçimdeki kareler ve oklar olan {{ui:detail.handles}}, burada kapatmadığınız sürece her düzeyde kalır. Ayarlarda kapattığınız şeyler her düzeyde kapalı kalır. [[V]] tuşunu basılı tutmak, [[Q]] ve [[Shift+Q]] ile gizlenenler de dahil her şeyi bir anlığına gösterir. Bu sırada tıkladığınız bir alan, tuşu bıraktıktan sonra da açık kalır. Yalnızca görünüm değişir: yakalama ve ölçüm çalışmaya devam eder, şerit metrenin bir ölçümü her zaman kalır ve ne tasarım ne de bir dışa aktarma değişir. Çizimin notlar, diğer parçaların kenarları, ölçüler ve ızgara için kendi kaydırıcısı vardır ve bu tarayıcı her ikisini de hatırlar.
 
@@ -230,7 +230,7 @@ Altındaki {{ui:workspace.holeOpacity}}, deliklerin yüzde 10 ile 90 arasında n
 
 ### Görünüm: çalışma düzlemindeki ölçüler
 
-{{ui:workspace.showMoveDimensions}} sürüklerken veya ok tuşlarıyla hareket ettirirken ne kadar kaydırdığınızı, {{ui:workspace.showOriginDimensions}} ise seçimin tablanın orijinine olan uzaklığını (birden fazla gövde seçiliyken de) gösterir. {{ui:workspace.dimensionsAlwaysVisible}} ile bu ölçüler yalnızca sürüklerken değil, kalıcı olarak görünür kalır. Döndürülmüş bir gövde seçiliyken açıları altında, çalışma düzlemi üzerinde gösterilir; {{ui:workspace.showRotationAngles}} bunu kapatır. Ayrıntılar için [Ölçüm ve notlar](chapter:measuring-and-notes) bölümüne bakın.
+{{ui:workspace.showMoveDimensions}} sürüklerken veya ok tuşlarıyla hareket ettirirken ne kadar kaydırdığınızı, {{ui:workspace.showOriginDimensions}} ise seçimin tablanın orijinine olan uzaklığını (birden fazla gövde seçiliyken de) gösterir. {{ui:workspace.dimensionsAlwaysVisible}} ile bu ölçüler — ve tabla üzerinde durmayan bir gövdenin tabladan yüksekliği — yalnızca sürüklerken değil, kalıcı olarak görünür kalır. Döndürülmüş bir gövde seçiliyken açıları altında, çalışma düzlemi üzerinde gösterilir; {{ui:workspace.showRotationAngles}} bunu kapatır. Ayrıntılar için [Ölçüm ve notlar](chapter:measuring-and-notes) bölümüne bakın.
 
 ### Kontroller: seçme ve taşıma
 
