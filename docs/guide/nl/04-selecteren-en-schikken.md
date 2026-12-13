@@ -72,6 +72,12 @@ De toets is [[L]]. [[Esc]] annuleert.
 
 Houd [[Ctrl]] ingedrukt en klik op een zijpunt (links, rechts, voor, achter, boven of onder) om het midden van elke verplaatste vorm op die zijde van de referentie te zetten in plaats van dezelfde zijden gelijk te leggen — bijvoorbeeld een cilinder midden op de rechterrand van een blok zodat hij half uitsteekt. Zolang [[Ctrl]] is ingedrukt worden de zijpunten ringen met een punt erin en toont aanwijzen het voorbeeld; het middelpunt blijft zoals gewoonlijk. Op een tablet zet {{ui:align.middleSwitch}} naast de punten dezelfde modus aan tot je hem weer uitzet.
 
+### Maten gelijk maken
+
+Houd [[Alt]] ingedrukt tijdens het uitlijnen en de stippen worden vierkantjes: een klik verplaatst de vormen niet langer, maar verandert hun grootte. Een stip aan een zijkant rekt elke vorm op tot die zijde, terwijl de andere zijde blijft staan, alsof je het handvat daarheen had gesleept. De middelste stip laat elke vorm staan en geeft hem de breedte, lengte of hoogte in die richting. Zo vervang je bijvoorbeeld een blok door een cilinder van dezelfde maat, of een kapot stuk van een mesh door een schone vorm. Beweeg met [[Alt]] ingedrukt over een stip en je ziet vooraf hoe groot de vormen worden.
+
+De referentie is de vorm die je het eerst aanklikte; alleen de andere veranderen. Zonder referentie rekken de zijstippen alle vormen op tot de verste zijde, en de middelste stip geeft ze allemaal de maat van de grootste. Een cilinder blijft rond, dus die groeit ook in de andere richting mee. Een vorm die schuin gedraaid staat blijft zoals hij is; vormen die 90° zijn gedraaid werken wel.
+
 ### Gelijke tussenruimte
 
 Naast de middelste punt van elke lijn staat een bredere punt met een streepje aan elke kant. Die verdeelt drie of meer vormen in die richting zo dat de ruimte tussen naburige randen overal gelijk is, hoe groot elke vorm ook is. De eerste en de laatste vorm blijven staan, die ertussen schuiven. Een rij gaten van verschillende maten krijgt zo overal dezelfde wand ertussen. Beweeg over de punt en je ziet vooraf waar de vormen heen gaan; de statusbalk noemt daarna de tussenruimte. Is er tussen de buitenste vormen niet genoeg ruimte, dan wordt de tussenruimte negatief en overlappen de vormen gelijkmatig, zoals in elkaar gestoken bekers.

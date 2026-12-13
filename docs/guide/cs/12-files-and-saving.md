@@ -120,6 +120,14 @@ Nesloučený výřez se při exportu odečte od všech těles, která protíná,
 
 STEP přenáší pouze přesná CAD tělesa. Importovaná síť se pro soubor převede na přesné těleso, jako to dělá {{ui:editor.tool.makeExact}} (viz „Převod importované sítě na přesné těleso“ níže), takže export může trvat až minutu; síť převážně volného tvaru, třeba figurku, vynechá, stejně jako vše ostatní bez přesné geometrie. Závěrečné hlášení uvede jejich názvy a důvody. Pro tisk použijte STL nebo 3MF, které zahrnou všechny díly. Skupina jde do souboru jako jedno těleso tam, kde se její části dotýkají, tak jak ji vidíš; se zapnutým {{ui:inspector.multicolor}} zůstane každá část samostatným tělesem ve své barvě.
 
+### SVG pro laser nebo plotr
+
+S volbou {{ui:export.svg.viewEdges}} pod {{ui:export.svg.view}} ukáže SVG návrh tak, jak ho vidíte shora, jako půdorys na výkresu: každá viditelná hrana je čára a hrany zakryté jinými díly jsou vynechané. Každá čára má barvu svého tělesa, takže program pro laser nebo plotr, který třídí podle barvy, dá každou barvu do vlastní vrstvy. Jestli se vrstva řeže, rýhuje nebo gravíruje, zvolíte tam.
+
+Každá plocha, kterou barva ukazuje, má uzavřený obrys, a kde se dvě tělesa dotýkají, dostanou čáru obě. Plochy jsou vyplněné pravidlem even-odd, takže vyplnění barvy pro gravírování nechá její otvory i místa jiných těles volná. Díl procházející jiným dostane čáru tam, kde vystupuje. SVG je v měřítku 1:1 v milimetrech, přední stranou návrhu dole na stránce, na stejném místě jako silueta. Návrh s příliš mnoha hranami pro tento pohled, třeba deska se stovkami otvorů, dostane místo toho vyplněnou siluetu a hlášení po exportu to oznámí.
+
+Pod {{ui:export.svg.view}} jsou také čtyři pohledy na návrh přesně tak, jak se na něj právě díváte, pro ilustraci, návod nebo perový plotr: {{ui:export.svg.viewCurrent}} kreslí viditelné hrany, {{ui:export.svg.viewCurrentHidden}} přidá ty vzadu tenkou přerušovanou čarou a {{ui:export.svg.viewCurrentOutline}} jen obrys. {{ui:export.svg.viewCurrentMesh}} kreslí tenkými čarami všechny viditelné hrany trojúhelníků, tedy síť, ze které se tělesa tisknou; na oblých dílech bývá hustý. Před exportem pohled natočte, jak chcete. Obrázek hledí přímo z toho směru bez perspektivy, takže zůstává 1:1 v milimetrech a rovnoběžné hrany zůstávají rovnoběžné. Každá čára má barvu svého tělesa; plochy nejsou stínované. Návrh s příliš mnoha hranami se odmítne s hlášením; vyberte pak méně objektů.
+
 ### Výkres pro dílnu
 
 Vyberte **2D**, jehož popis po najetí označuje výkres, a pod názvem souboru zvolte PDF nebo SVG. Kreslí se výběr, případně celý viditelný projekt. Nesloučené výřezy se také odečítají.

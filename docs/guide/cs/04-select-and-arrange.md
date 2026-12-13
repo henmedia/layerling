@@ -72,6 +72,12 @@ Zkratka je [[L]], [[Esc]] nástroj ukončí.
 
 Podržte [[Ctrl]] a klikněte na boční bod (vlevo, vpravo, vpředu, vzadu, nahoře nebo dole): střed každého posouvaného tvaru se položí na tuto stranu referenčního objektu místo zarovnání stejných stran — například válec vycentrovaný na pravé hraně kvádru tak, že z poloviny přesahuje. Dokud držíte [[Ctrl]], boční body se změní na kroužky s tečkou uvnitř a najetí zobrazí náhled; středový bod funguje jako obvykle. Na tabletu zapněte přepínač {{ui:align.middleSwitch}} vedle bodů pro stejný režim, dokud ho nevypnete.
 
+### Přizpůsobení velikostí
+
+Podržte při zarovnávání [[Alt]] a body se změní na čtverečky: kliknutí už tvary neposouvá, ale mění jejich velikost. Bod na straně natáhne každý tvar až k této straně, zatímco jeho druhá strana zůstane na místě, jako byste tam přetáhli jeho úchyt. Bod uprostřed nechá každý tvar na místě a dá mu šířku, délku nebo výšku v daném směru. Tak snadno nahradíte kvádr stejně velkým válcem nebo rozbitý kus sítě čistým tvarem. Najeďte na bod se stisknutým [[Alt]] a předem uvidíte, jak velké tvary budou.
+
+Referencí je tvar, na který jste klikli jako první; mění se jen ostatní. Bez ní boční body natáhnou všechny tvary k nejvzdálenější straně a středový bod jim dá velikost největšího. Válec zůstane kulatý, takže roste i v druhém směru. Tvar otočený pod úhlem zůstane beze změny; tvary otočené o 90° fungují.
+
 ### Stejné mezery
 
 Vedle prostředního bodu každé čáry stojí širší bod s čárkou na každé straně. Rozmístí tři nebo více tvarů v tomto směru tak, aby mezera mezi sousedními hranami byla všude stejná, ať je každý tvar jakkoli velký. První a poslední tvar zůstanou na místě, ty mezi nimi se posunou. Řada různě velkých otvorů tak dostane mezi sebou všude stejnou stěnu. Najeďte na bod a předem uvidíte, kam se tvary posunou; stavový řádek pak uvede mezeru. Není-li mezi krajními tvary dost místa, je mezera záporná a tvary se rovnoměrně překrývají, jako kelímky zasunuté do sebe.
