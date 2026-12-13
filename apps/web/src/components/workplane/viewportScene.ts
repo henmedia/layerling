@@ -76,6 +76,7 @@ export function movePivotToDepthUnder(state: ThreeState, ndcX: number, ndcY: num
 export const RENDER_LAYER_WORKPLANE = 0;
 
 export type WorkspaceSettings = WorkplaneWorkspaceSettings;
+const lastWorkspaceByState = new WeakMap<ThreeState, WorkspaceSettings>();
 
 export function createThreeScene(host: HTMLDivElement): ThreeState {
   installSafariBufferUploads();
@@ -188,6 +189,9 @@ export function createThreeScene(host: HTMLDivElement): ThreeState {
   const resize = () => {
     const width = Math.max(1, host.clientWidth);
     const height = Math.max(1, host.clientHeight);
+    const lastWorkspace = lastWorkspaceByState.get(state);
+    const pixelRatio = lastWorkspace ? viewPixelRatio(lastWorkspace, window.devicePixelRatio) : Math.min(window.devicePixelRatio, 2);
+    if (renderer.getPixelRatio() !== pixelRatio) renderer.setPixelRatio(pixelRatio);
     renderer.setSize(width, height);
     updateCameraViewport(state.camera, width, height);
     [state.transformGuideLayer, state.moveDimensionLayer, state.originDimensionLayer, state.cornerRulerLayer, state.modifierLayer].forEach((layer) => {
@@ -428,6 +432,7 @@ export function rebuildWorkplane(
   state.scene.background = new THREE.Color(palette.sceneBackground);
   // Fast mode turns shadows, edge lines and camera inertia off together, and draws fewer pixels.
   const view = effectiveViewSettings(workspace);
+  lastWorkspaceByState.set(state, workspace);
   state.renderer.shadowMap.enabled = view.showShadows;
   state.controls.enableDamping = view.cameraInertia;
   const pixelRatio = viewPixelRatio(workspace, window.devicePixelRatio);
@@ -625,8 +630,10 @@ export function syncWorkplaneHoverPreview(
     state.scene.add(layer);
   }
   if (!workplane) {
-    layer.visible = false;
-    state.needsRender = true;
+    if (layer.visible) {
+      layer.visible = false;
+      state.needsRender = true;
+    }
     return;
   }
 

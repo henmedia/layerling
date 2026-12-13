@@ -235,6 +235,9 @@ function drawCutPreviews(state: FrameState) {
   const size = frameTarget
     ? new THREE.Vector2(frameTarget.width, frameTarget.height)
     : renderer.getDrawingBufferSize(new THREE.Vector2());
+  if (size.x <= 0 || size.y <= 0) {
+    return;
+  }
   // Without a body under any hole the cleared depth (1.0) discards every ink fragment: nothing to draw.
   const bodies = cutPreviewBodiesNearHoles(allBodies, holes, camera, size);
   if (bodies.length === 0) {
@@ -537,9 +540,13 @@ export function showFaceMarksThroughPlates(scene: THREE.Object3D, camera: THREE.
 export function renderFrame(state: FrameState) {
   const plate = orderPlatesForView(state.scene, state.camera);
   const undoSplit = plate ? splitSeeThroughAtPlate(state, plate) : null;
-  const undoMarks = showFaceMarksThroughPlates(state.scene, state.camera);
-  state.renderer.render(state.scene, state.camera);
-  undoMarks?.();
-  undoSplit?.();
+  let undoMarks: (() => void) | null = null;
+  try {
+    undoMarks = showFaceMarksThroughPlates(state.scene, state.camera);
+    state.renderer.render(state.scene, state.camera);
+  } finally {
+    undoMarks?.();
+    undoSplit?.();
+  }
   drawCutPreviews(state);
 }

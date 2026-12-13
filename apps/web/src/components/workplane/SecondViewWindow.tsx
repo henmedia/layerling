@@ -344,7 +344,9 @@ export function SecondViewWindow({ popup, showHoverHints = true, hoverHintsOffOn
       lastMainFrame = mainFrame;
       rig.needsRender = false;
       renderer.shadowMap.enabled = state.renderer.shadowMap.enabled;
-      if (renderer.getPixelRatio() !== state.renderer.getPixelRatio()) renderer.setPixelRatio(state.renderer.getPixelRatio());
+      const fastModeCapped = state.renderer.getPixelRatio() <= 1 && (window.devicePixelRatio || 1) > 1;
+      const popupPixelRatio = Math.min(popup.devicePixelRatio || 1, fastModeCapped ? 1 : 2);
+      if (renderer.getPixelRatio() !== popupPixelRatio) renderer.setPixelRatio(popupPixelRatio);
       // The layer view cuts the design off below the layer it shows, here as there (Antigravity round 25).
       renderer.clippingPlanes = state.renderer.clippingPlanes;
       // The handles and guides stand where the 3D view's camera needs them; this view shows the design.
