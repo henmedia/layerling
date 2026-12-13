@@ -1209,11 +1209,14 @@ export function cadProfileForShapeKind(shape: WorkplaneShape, designedRound = fa
         const inner = innerProfile !== "none" && radii.inner !== null ? loopFor(innerProfile, radii.inner) : null;
         return { loops: inner ? [outer, inner] : [outer] };
       }
-      const outerX = width / 2;
-      const outerZ = depth / 2;
-      const wall = Math.min(Math.max(shape.bevel ?? 4, 0.1), Math.max(0.1, Math.min(outerX, outerZ) - 0.1));
-      const innerX = Math.max(0.1, outerX - wall);
-      const innerZ = Math.max(0.1, outerZ - wall);
+      const outerX = Math.max(0.02, width / 2);
+      const outerZ = Math.max(0.02, depth / 2);
+      const minOuter = Math.min(outerX, outerZ);
+      const minWall = Math.min(0.1, minOuter * 0.5);
+      const minInner = Math.min(0.1, minOuter * 0.5);
+      const wall = Math.min(Math.max(shape.bevel ?? 4, minWall), Math.max(minWall, minOuter - minInner));
+      const innerX = Math.max(minInner, outerX - wall);
+      const innerZ = Math.max(minInner, outerZ - wall);
       if (drawnRound(shape.sides, ROUND_FROM_SIDES, count, width, depth)) return { loops: [ellipseLoop(outerX, outerZ), ellipseLoop(innerX, innerZ)] };
       const ring = (rx: number, rz: number) => polygonLoop(Array.from({ length: count }, (_, index) => {
         const angle = (index / count) * Math.PI * 2;
