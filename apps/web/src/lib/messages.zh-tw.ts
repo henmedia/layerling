@@ -3437,6 +3437,7 @@ export const MESSAGES_ZH_TW: Partial<Record<MessageKey, string>> = {
   "inspector.separatedPartName": "{name} 部件 {index}",
   "inspector.keepProportions": "保持比例",
   "inspector.properties": "屬性",
+  "inspector.growFromCenter": "從中心縮放",
   "inspector.resetProperty": "還原為預設值",
   "inspector.showExplanation": "顯示或隱藏說明",
   "gridfinity.sectionLip": "邊緣、磁鐵與圓角",

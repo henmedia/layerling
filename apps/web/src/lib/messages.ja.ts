@@ -3477,6 +3477,7 @@ export const MESSAGES_JA: Partial<Record<MessageKey, string>> = {
   "inspector.separatedPartName": "{name} パーツ {index}",
   "inspector.keepProportions": "比率を保つ",
   "inspector.properties": "プロパティ",
+  "inspector.growFromCenter": "中心から拡大",
   "inspector.resetProperty": "初期値にもどす",
   "inspector.showExplanation": "説明を表示／非表示",
   "gridfinity.sectionLip": "リップ、マグネット、角",

@@ -3469,6 +3469,7 @@ export const MESSAGES_TR: Partial<Record<MessageKey, string>> = {
   "inspector.separatedPartName": "{name} Parça {index}",
   "inspector.keepProportions": "Oranları koru",
   "inspector.properties": "Özellikler",
+  "inspector.growFromCenter": "Ortadan büyüt",
   "inspector.resetProperty": "Varsayılana dön",
   "inspector.showExplanation": "Açıklamayı göster veya gizle",
   "gridfinity.sectionLip": "Dudak, mıknatıslar ve köşeler",

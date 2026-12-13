@@ -3469,6 +3469,7 @@ export const MESSAGES_RO: Partial<Record<MessageKey, string>> = {
   "inspector.separatedPartName": "{name} Piesa {index}",
   "inspector.keepProportions": "Păstrează proporțiile",
   "inspector.properties": "Proprietăți",
+  "inspector.growFromCenter": "Crește din centru",
   "inspector.resetProperty": "Înapoi la valoarea implicită",
   "inspector.showExplanation": "Arată sau ascunde explicația",
   "gridfinity.sectionLip": "Buză, magneți și colțuri",

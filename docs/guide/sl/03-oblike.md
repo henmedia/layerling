@@ -135,6 +135,7 @@ Okrogle oblike, kot so valj, stožec, cev, elipsa ali izvrtine, imajo v lastnost
 Poleg nastavitev so na sami obliki ročice:
 
 - **Vogali in robovi** povlečejo obliko večjo ali manjšo. Če pri vlečenju vogala držiš [[Shift]], rasteta širina, globina in višina skupaj in razmerja se ohranijo; z [[Alt]] oblika raste od sredine namesto od nasprotnega vogala. Brez tipkovnice ali če nočeš držati tipke, zgoraj v lastnostih vklopiš {{ui:inspector.keepProportions}}: potem vogali vedno ohranijo razmerja, in če vpišeš širino, globino ali višino, se drugi dve spremenita za isti faktor. Nastavitev se zapomni.
+- Če imaš v lastnostih vklopljeno {{ui:inspector.growFromCenter}}, ostane sredina oblike pri vsaki spremembi velikosti na mestu, z drsniki, miškinim kolescem, vpisanimi števili in ročaji, ne da bi moral držati [[Alt]]. Nastavitev se zapomni.
 - Modra **puščica nad** obliko jo dvigne ali spusti; če od začetka držiš [[Alt]], nastane kopija tam, kjer spustiš, tako lahko zlagaš. Bela ročica **na zgornji ploskvi** spremeni višino.
 - Rdeča in zelena **puščica zgoraj** premikata obliko samo vzdolž X ali samo vzdolž Y. Oblika tedaj sledi miški po tej črti, tudi ko na ploščo gledaš nizko, pod majhnim kotom, kjer prosto vlečenje uide daleč. Pripenja se na druge oblike kot pri vlečenju, prevoženo razdaljo pa lahko potem klikneš in vpišeš natančno. Če sta v napoto, v nastavitvah izklopi {{ui:workspace.showSlideArrows}}.
 - **Zakrivljene puščice** jo vrtijo.

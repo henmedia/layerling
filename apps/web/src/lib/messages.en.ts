@@ -3486,6 +3486,7 @@ export const MESSAGES_EN = {
   "inspector.separatedPartName": "{name} Part {index}",
   "inspector.keepProportions": "Keep proportions",
   "inspector.properties": "Properties",
+  "inspector.growFromCenter": "Grow from the middle",
   "inspector.resetProperty": "Back to the default",
   "inspector.showExplanation": "Show or hide the explanation",
   "gridfinity.sectionLip": "Lip, magnets and corners",

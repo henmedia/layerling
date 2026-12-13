@@ -3485,6 +3485,7 @@ export const MESSAGES_DE: Record<MessageKey, string> = {
   "inspector.separatedPartName": "{name} Teil {index}",
   "inspector.keepProportions": "Proportionen beibehalten",
   "inspector.properties": "Eigenschaften",
+  "inspector.growFromCenter": "Von der Mitte aus wachsen",
   "inspector.resetProperty": "Auf die Vorgabe zurücksetzen",
   "inspector.showExplanation": "Erklärung zeigen oder verbergen",
   "gridfinity.sectionLip": "Lippe, Magnete und Ecken",

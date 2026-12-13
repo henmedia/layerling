@@ -3486,6 +3486,7 @@ export const MESSAGES_NL: Record<MessageKey, string> = {
   "inspector.separatedPartName": "{name} deel {index}",
   "inspector.keepProportions": "Verhoudingen behouden",
   "inspector.properties": "Eigenschappen",
+  "inspector.growFromCenter": "Vanuit het midden groeien",
   "inspector.resetProperty": "Terug naar standaard",
   "inspector.showExplanation": "Uitleg tonen of verbergen",
   "gridfinity.sectionLip": "Rand, magneten en hoeken",

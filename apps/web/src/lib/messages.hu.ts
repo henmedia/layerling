@@ -3475,6 +3475,7 @@ export const MESSAGES_HU: Partial<Record<MessageKey, string>> = {
   "inspector.separatedPartName": "{name} {index}. rész",
   "inspector.keepProportions": "Arányok megtartása",
   "inspector.properties": "Tulajdonságok",
+  "inspector.growFromCenter": "Növekedés középről",
   "inspector.resetProperty": "Vissza az alapértékre",
   "inspector.showExplanation": "A magyarázat megjelenítése vagy elrejtése",
   "gridfinity.sectionLip": "Perem, mágnesek és sarkok",

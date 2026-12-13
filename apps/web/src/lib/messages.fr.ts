@@ -3472,6 +3472,7 @@ export const MESSAGES_FR: Partial<Record<MessageKey, string>> = {
   "inspector.separatedPartName": "{name} Partie {index}",
   "inspector.keepProportions": "Gardez les proportions",
   "inspector.properties": "Propriétés",
+  "inspector.growFromCenter": "Agrandir depuis le centre",
   "inspector.resetProperty": "Retour à la valeur par défaut",
   "inspector.showExplanation": "Afficher ou masquer l'explication",
   "gridfinity.sectionLip": "Lèvre, aimants et coins",

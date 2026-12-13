@@ -3588,6 +3588,7 @@ export const MESSAGES_CS: Record<MessageKey, string> = {
   "inspector.separatedPartName": "{name} – část {index}",
   "inspector.keepProportions": "Zachovat poměry",
   "inspector.properties": "Vlastnosti",
+  "inspector.growFromCenter": "Růst od středu",
   "inspector.resetProperty": "Obnovit výchozí hodnotu",
   "inspector.showExplanation": "Zobrazit nebo skrýt vysvětlení",
   "gridfinity.sectionLip": "Okraj, magnety a rohy",

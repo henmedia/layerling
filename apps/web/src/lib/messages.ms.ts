@@ -3469,6 +3469,7 @@ export const MESSAGES_MS: Partial<Record<MessageKey, string>> = {
   "inspector.separatedPartName": "{name} Bahagian {index}",
   "inspector.keepProportions": "Kekalkan nisbah",
   "inspector.properties": "Sifat",
+  "inspector.growFromCenter": "Membesar dari tengah",
   "inspector.resetProperty": "Kembali kepada nilai lalai",
   "inspector.showExplanation": "Tunjuk atau sembunyikan penerangan",
   "gridfinity.sectionLip": "Bibir, magnet dan sudut",

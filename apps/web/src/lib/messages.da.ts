@@ -3985,6 +3985,7 @@ export const MESSAGES_DA: Partial<Record<MessageKey, string>> = {
   "inspector.separatedPartName": "{name} del {index}",
   "inspector.keepProportions": "Bevar proportioner",
   "inspector.properties": "Egenskaber",
+  "inspector.growFromCenter": "Vokse fra midten",
   "inspector.resetProperty": "Tilbage til standard",
   "inspector.showExplanation": "Vis eller skjul forklaringen",
   "gridfinity.sectionLip": "Kant, magneter og hjørner",

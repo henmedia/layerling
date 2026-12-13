@@ -3550,6 +3550,7 @@ export const MESSAGES_IT: Partial<Record<MessageKey, string>> = {
   "inspector.separatedPartName": "{name} Parte {index}",
   "inspector.keepProportions": "Mantieni le proporzioni",
   "inspector.properties": "Proprietà",
+  "inspector.growFromCenter": "Ingrandisci dal centro",
   "inspector.resetProperty": "Ripristina il valore predefinito",
   "inspector.showExplanation": "Mostra o nascondi la spiegazione",
   "gridfinity.sectionLip": "Bordo, magneti e angoli",

@@ -131,6 +131,7 @@ Válec, kužel, trubka, elipsa a otvory mají {{ui:prop.sidesFollowSize}} a {{ui
 Vedle číselných polí jsou úchyty přímo na tvaru:
 
 - **Rohy a hrany** mění velikost. [[Shift]] při tažení rohu zachovává poměr šířky, hloubky a výšky, [[Alt]] mění velikost vůči středu místo protějšího rohu. Bez držení klávesy zapněte {{ui:inspector.keepProportions}}. Rohy pak zachovávají poměry vždy a zadání jednoho rozměru přepočítá zbývající. Volba se pamatuje.
+- Když v Vlastnostech zapneš {{ui:inspector.growFromCenter}}, zůstane střed tělesa při každé změně velikosti na místě, u posuvníků, kolečka myši, zadaných čísel i úchytů, aniž bys držel [[Alt]]. Nastavení se pamatuje.
 - Modrá **šipka nad** tvarem ho zvedá nebo spouští; s [[Alt]] drženým od začátku vznikne tam, kde pustíte, kopie, takže můžete skládat nad sebe. Bílý úchyt **na horní stěně** mění výšku.
 - Červená a zelená **šipka nahoře** posouvají tvar jen ve směru X nebo jen ve směru Y. Tvar pak sleduje myš po této přímce, i když se na podložku díváte z nízkého úhlu, kde volné tažení uteče daleko. Přichytává se k jiným tvarům jako při tažení a ujetou vzdálenost pak můžete kliknout a zadat přesně. Pokud překážejí, vypněte v nastavení {{ui:workspace.showSlideArrows}}.
 - **Obloukové šipky** otáčejí.

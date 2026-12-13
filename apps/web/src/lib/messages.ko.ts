@@ -3469,6 +3469,7 @@ export const MESSAGES_KO: Partial<Record<MessageKey, string>> = {
   "inspector.separatedPartName": "{name} 파트 {index}",
   "inspector.keepProportions": "비율 유지",
   "inspector.properties": "속성",
+  "inspector.growFromCenter": "중심에서 확대",
   "inspector.resetProperty": "기본값으로 되돌리기",
   "inspector.showExplanation": "설명 표시 또는 숨기기",
   "gridfinity.sectionLip": "립, 자석, 모서리",

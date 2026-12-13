@@ -7839,6 +7839,8 @@ export function ShapeInspector({
   onSnapGridAwayChange,
   proportionLock = false,
   onProportionLockChange,
+  growFromCenter = false,
+  onGrowFromCenterChange,
   onBentTubeSegmentChange,
   onShapeDefaultsChange,
 }: {
@@ -7954,6 +7956,9 @@ export function ShapeInspector({
   /** With the lock on, changing one of width, depth and height scales the other two by the same factor. */
   proportionLock?: boolean;
   onProportionLockChange?: (locked: boolean) => void;
+  /** With the switch on, every size change keeps the body's middle in place (Discussion #2671). */
+  growFromCenter?: boolean;
+  onGrowFromCenterChange?: (on: boolean) => void;
   /** The segment the bent tube's settings are about, or null when none is shown; the workplane lights it up on the tube. */
   onBentTubeSegmentChange?: (shapeId: string, segment: number | null) => void;
   /** Saves the shape's values as the defaults of its kind, or removes them (null): the same "Shape defaults" the settings hold. */
@@ -9001,6 +9006,7 @@ export function ShapeInspector({
                 {showKeepProportions ? (
                   <>
                     <ToggleProperty label={t("inspector.keepProportions")} value={proportionLock} disabled={frozen} onChange={onProportionLockChange!} />
+                    {onGrowFromCenterChange ? <ToggleProperty label={t("inspector.growFromCenter")} value={growFromCenter} disabled={frozen} onChange={onGrowFromCenterChange} /> : null}
                     {keepProportionsAfter < primaryProperties.length ? (
                       <ShapePropertyRows formulas={shape.formulas} onFormula={noteFormula} properties={primaryProperties.slice(keepProportionsAfter)} defaults={propertyDefaults?.main} workspace={workspace} disabled={frozen} onInteractionActiveChange={onInteractionActiveChange} />
                     ) : null}
@@ -9009,7 +9015,10 @@ export function ShapeInspector({
               </>
             )}
             {textFillMore.length && showKeepProportions ? (
-              <ToggleProperty label={t("inspector.keepProportions")} value={proportionLock} disabled={frozen} onChange={onProportionLockChange!} />
+              <>
+                <ToggleProperty label={t("inspector.keepProportions")} value={proportionLock} disabled={frozen} onChange={onProportionLockChange!} />
+                {onGrowFromCenterChange ? <ToggleProperty label={t("inspector.growFromCenter")} value={growFromCenter} disabled={frozen} onChange={onGrowFromCenterChange} /> : null}
+              </>
             ) : null}
             {/* The fields take more than millimetres (Facebook group, Car'OS): said in small print where the sizes are. */}
             {primaryProperties.some((property) => isPlainMeasure(property, MEASURE_LABELS())) ? (

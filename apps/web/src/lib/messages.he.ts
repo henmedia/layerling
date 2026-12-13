@@ -3485,6 +3485,7 @@ export const MESSAGES_HE: Partial<Record<MessageKey, string>> = {
   "inspector.separatedPartName": "{name} חלק {index}",
   "inspector.keepProportions": "שמירת פרופורציות",
   "inspector.properties": "מאפיינים",
+  "inspector.growFromCenter": "גדילה מהמרכז",
   "inspector.resetProperty": "חזרה לברירת המחדל",
   "inspector.showExplanation": "הצגת ההסבר או הסתרתו",
   "gridfinity.sectionLip": "שפה, מגנטים ופינות",

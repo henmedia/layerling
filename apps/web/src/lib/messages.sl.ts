@@ -2481,6 +2481,7 @@ export const MESSAGES_SL: Partial<Record<MessageKey, string>> = {
   "inspector.separatedPartName": "{name}, del {index}",
   "inspector.keepProportions": "Ohrani razmerja",
   "inspector.properties": "Lastnosti",
+  "inspector.growFromCenter": "Rast od sredine",
   "inspector.resetProperty": "Nazaj na privzeto",
   "inspector.showExplanation": "Pokaži ali skrij razlago",
   "gridfinity.sectionLip": "Rob, magneti in vogali",

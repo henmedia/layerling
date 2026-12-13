@@ -3572,6 +3572,7 @@ export const MESSAGES_AR: Partial<Record<MessageKey, string>> = {
   "inspector.separatedPartName": "{name} - الجزء {index}",
   "inspector.keepProportions": "الحفاظ على النسب",
   "inspector.properties": "الخصائص",
+  "inspector.growFromCenter": "النمو من المنتصف",
   "inspector.resetProperty": "العودة إلى الافتراضي",
   "inspector.showExplanation": "إظهار الشرح أو إخفاؤه",
   "gridfinity.sectionLip": "الحافة والمغانط والزوايا",

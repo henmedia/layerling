@@ -3481,6 +3481,7 @@ export const MESSAGES_RU: Partial<Record<MessageKey, string>> = {
   "inspector.separatedPartName": "{name}, часть {index}",
   "inspector.keepProportions": "Сохранять пропорции",
   "inspector.properties": "Свойства",
+  "inspector.growFromCenter": "Растягивать от центра",
   "inspector.resetProperty": "Вернуть значение по умолчанию",
   "inspector.showExplanation": "Показать или скрыть пояснение",
   "gridfinity.sectionLip": "Бортик, магниты и углы",

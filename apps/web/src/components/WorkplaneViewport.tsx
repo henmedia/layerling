@@ -546,6 +546,7 @@ function readSavedWorkspaceDefault(key: string | null) {
 }
 
 const PROPORTION_LOCK_STORAGE_KEY = "layerling.editor.keepProportions";
+const GROW_FROM_CENTER_STORAGE_KEY = "layerling.editor.growFromCenter";
 const POINT_CARD_OFFSET_STORAGE_KEY = "layerling.editor.pointCardOffset";
 const SECTION_CUT_FACE_STORAGE_KEY = "layerling.editor.sectionCutFace";
 const POINT_CARD_OFFSETS_STORAGE_KEY = "layerling.editor.pointCardOffsets";
@@ -582,6 +583,15 @@ function readSectionCutFace(): SectionCutFace {
   }
 }
 
+/** The switch "Grow from the middle" (Discussion #2671): every size change keeps the middle in place, as Alt does for one. */
+function readGrowFromCenter() {
+  try {
+    return window.localStorage.getItem(GROW_FROM_CENTER_STORAGE_KEY) === "true";
+  } catch {
+    return false;
+  }
+}
+
 function readProportionLock() {
   try {
     return window.localStorage.getItem(PROPORTION_LOCK_STORAGE_KEY) === "true";
@@ -604,6 +614,7 @@ function patchFromInspector(
   proportionLock: boolean,
   anchor: Parameters<typeof patchWithResizeAnchor>[3],
   workplane?: PlacementWorkplane,
+  growFromCenter = false,
 ) {
   // Der Inspektor rechnet in der Urform; ein gedrehter Koerper wird
   // daraus neu gebaut, also muss auch der Anker daher kommen.
@@ -611,7 +622,7 @@ function patchFromInspector(
   // Shift+Enter in a size field keeps the proportions for that one change, as on the body (#1872).
   const resized = (proportionLock || proportionsKeptOnce()) && keepsProportionsForUpdate(inspected, options) ? patchWithKeptProportions(inspected, patch, options?.resizeAxis, anchor) : patch;
   // Alt+Enter in a size field: the body grows round its middle in all three directions (Discussion #2000).
-  if (centerKeptOnce() && options?.resizeAxis) return patchKeepingWorldCenter(inspected, resized);
+  if ((growFromCenter || centerKeptOnce()) && options?.resizeAxis) return patchKeepingWorldCenter(inspected, resized);
   // A round body turned on its side grows round its axis when its diameter changes: keeping its bottom made the axis
   // climb (Discussions #2616, #2000). Standing up, the diameter only goes sideways and the bottom stays as before.
   if (diameterKeepsAxis(inspected, resized, options?.resizeAxis, restHeightsOf(workplane))) return patchKeepingWorldCenter(inspected, resized);
@@ -2629,6 +2640,22 @@ export function WorkplaneViewport({
     const stored = readProportionLock();
     proportionLockRef.current = stored;
     setProportionLock(stored);
+  }, []);
+  const [growFromCenter, setGrowFromCenter] = useState(false);
+  const growFromCenterRef = useRef(false);
+  useEffect(() => {
+    const stored = readGrowFromCenter();
+    growFromCenterRef.current = stored;
+    setGrowFromCenter(stored);
+  }, []);
+  const changeGrowFromCenter = useCallback((on: boolean) => {
+    growFromCenterRef.current = on;
+    setGrowFromCenter(on);
+    try {
+      window.localStorage.setItem(GROW_FROM_CENTER_STORAGE_KEY, String(on));
+    } catch {
+      // The switch still applies to this editor session when storage is unavailable.
+    }
   }, []);
   const changeProportionLock = useCallback((locked: boolean) => {
     proportionLockRef.current = locked;
@@ -6094,7 +6121,9 @@ export function WorkplaneViewport({
   }, [onUpdateShape, onUpdateShapeBatch]);
 
   const updateTransform = useCallback(
-    (clientX: number, clientY: number, shiftKey = false, altKey = false) => {
+    (clientX: number, clientY: number, shiftKey = false, altKeyPressed = false) => {
+      // The switch "Grow from the middle" does what Alt does for a size handle, with or without the key (Discussion #2671).
+      const altKey = altKeyPressed || (growFromCenterRef.current && transformRef.current?.kind === "scale");
       const transform = transformRef.current;
       if (!transform) {
         return false;
@@ -6863,7 +6892,8 @@ export function WorkplaneViewport({
     onInteractionActiveChange?.(false);
   }, [onInteractionActiveChange, onUpdateShape]);
 
-  const commitDimensionEdit = useCallback((aroundCenter = false, proportional = false) => {
+  const commitDimensionEdit = useCallback((aroundCenterOnce = false, proportional = false) => {
+    const aroundCenter = aroundCenterOnce || growFromCenterRef.current;
     // Alt+Enter (#327): no edge is held, so the shape grows round its middle.
     if (aroundCenter) lastResizeAnchorRef.current = null;
     // With Keep proportions ticked, or with Shift+Enter, the other two measures follow, as in the properties
@@ -6975,7 +7005,8 @@ export function WorkplaneViewport({
     });
   }, [beginDimensionEdit, formulaForDimensionMark, rememberResizeAnchor]);
 
-  const commitCornerEdit = useCallback((aroundCenter = false) => {
+  const commitCornerEdit = useCallback((aroundCenterOnce = false) => {
+    const aroundCenter = aroundCenterOnce || growFromCenterRef.current;
     if (aroundCenter) lastResizeAnchorRef.current = null;
     const edit = editingCorner;
     const shape = shapesRef.current.find((entry) => entry.id === selectedIdsRef.current[0]);
@@ -11935,10 +11966,12 @@ export function WorkplaneViewport({
           workspace={workspace}
           onUpdate={(patch, options) => {
             clearMoveDimensions();
-            onUpdateShape(selectedShape.id, patchFromInspector(selectedShape, patch, options, proportionLockRef.current, lastResizeAnchorRef.current, placementWorkplaneRef.current));
+            onUpdateShape(selectedShape.id, patchFromInspector(selectedShape, patch, options, proportionLockRef.current, lastResizeAnchorRef.current, placementWorkplaneRef.current, growFromCenterRef.current));
           }}
           proportionLock={proportionLock}
           onProportionLockChange={changeProportionLock}
+          growFromCenter={growFromCenter}
+          onGrowFromCenterChange={changeGrowFromCenter}
           onBentTubeSegmentChange={changeBentTubeSegment}
           onShapeDefaultsChange={(kind, entry) => {
             changeWorkspace((current) => ({ ...current, shapeCustomizations: withShapeDefaults(current.shapeCustomizations, kind, entry) }));
@@ -12017,7 +12050,7 @@ export function WorkplaneViewport({
             // No handle was used for these: every part keeps its own bottom, or the base it stands on when turned.
             onSelectionUpdateShapes(parts.flatMap((part) => {
               const shape = shapes.find((entry) => entry.id === part.id);
-              return shape ? [{ id: part.id, patch: patchFromInspector(shape, part.patch, part.options, proportionLockRef.current, null, placementWorkplaneRef.current) }] : [];
+              return shape ? [{ id: part.id, patch: patchFromInspector(shape, part.patch, part.options, proportionLockRef.current, null, placementWorkplaneRef.current, growFromCenterRef.current) }] : [];
             }));
           } : undefined}
           onFitGridfinityOutline={onSelectionFitGridfinityOutline}

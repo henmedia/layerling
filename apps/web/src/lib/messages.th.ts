@@ -3469,6 +3469,7 @@ export const MESSAGES_TH: Partial<Record<MessageKey, string>> = {
   "inspector.separatedPartName": "{name} ชิ้นส่วน {index}",
   "inspector.keepProportions": "คงสัดส่วน",
   "inspector.properties": "คุณสมบัติ",
+  "inspector.growFromCenter": "ขยายจากตรงกลาง",
   "inspector.resetProperty": "กลับเป็นค่าเริ่มต้น",
   "inspector.showExplanation": "แสดงหรือซ่อนคำอธิบาย",
   "gridfinity.sectionLip": "ขอบ แม่เหล็ก และมุม",

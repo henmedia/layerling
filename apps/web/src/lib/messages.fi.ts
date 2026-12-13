@@ -3469,6 +3469,7 @@ export const MESSAGES_FI: Partial<Record<MessageKey, string>> = {
   "inspector.separatedPartName": "{name} osa {index}",
   "inspector.keepProportions": "Säilytä mittasuhteet",
   "inspector.properties": "Ominaisuudet",
+  "inspector.growFromCenter": "Kasvata keskeltä",
   "inspector.resetProperty": "Palauta oletusarvo",
   "inspector.showExplanation": "Näytä tai piilota selitys",
   "gridfinity.sectionLip": "Reuna, magneetit ja kulmat",

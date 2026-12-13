@@ -6,6 +6,10 @@ code still carries it - so a lower number further down is older, not newer.
 
 ## Unreleased
 
+### Interface
+
+- **Grow from the middle (Discussion #2671, reported by @willi1955):** A new switch **Grow from the middle** under **Keep proportions** in the properties: with it on, every size change keeps the middle of the shape in place, whether it comes from a slider, the mouse wheel, a typed number, the numbers beside the shape or a size handle, without holding Alt (Alt+Enter and Alt while dragging did that only for one change, and the wheel and the sliders had no way at all). The setting is remembered and described in the Shapes chapter of the guide in every language.
+
 ### Fixes
 
 - **Custom shapes in Recently used (Discussion #2664, reported by @PabloJonesUK):** Shapes inserted from **Custom shapes** (by click, drag-and-drop, touch or command search) now appear under **Recently used** in the shape library alongside built-in shapes, newest first, up to four entries. Each custom entry uses the same tile as in Custom shapes (name, preview, click and drag to insert), keeps its place when renamed and disappears quietly if the custom shape is deleted or unavailable in another browser.
