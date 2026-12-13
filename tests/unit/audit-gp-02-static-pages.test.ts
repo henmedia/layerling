@@ -1,7 +1,8 @@
-import { existsSync, readdirSync, readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { LANGUAGES, LANGUAGE_INFO } from "../../apps/web/src/lib/languages";
+import { englishHeadingPairs, headingIds, parseFrontMatter } from "../../scripts/build-guide.mjs";
 
 const root = path.resolve(__dirname, "../..");
 
@@ -33,6 +34,8 @@ describe("audit gp-02: static pages support.html and logos.html", () => {
     const guideDirs = JSON.parse(dirsMatch![1]) as Record<string, string>;
     const faqFiles = new Function(`return (${filesMatch![1]})`)() as Record<string, string>;
 
+    const enFaqBody = parseFrontMatter(readFileSync(path.join(root, "docs/guide/en/18-faq.md"), "utf8")).body;
+
     for (const lang of LANGUAGES) {
       const expectedDir = LANGUAGE_INFO[lang].guideDir;
       expect(guideDirs[lang], `GUIDE_DIRS.${lang}`).toBe(expectedDir);
@@ -43,10 +46,13 @@ describe("audit gp-02: static pages support.html and logos.html", () => {
       const actualFile = faqFiles[lang] ?? "faq";
       expect(actualFile, `FAQ file for ${lang}`).toBe(expectedFile);
 
-      const builtHtmlPath = path.join(root, "apps/web/public", expectedDir, `${actualFile}.html`);
-      expect(existsSync(builtHtmlPath), builtHtmlPath).toBe(true);
+      const faqBody = parseFrontMatter(readFileSync(path.join(docDir, faqMd!), "utf8")).body;
+      const allIds = new Set([
+        ...headingIds(faqBody),
+        ...(lang === "en" ? [] : englishHeadingPairs(faqBody, enFaqBody).flat()),
+      ]);
       const anchor = lang === "de" ? "wie-wird-layerling-gebaut-und-was-kostet-das" : "how-is-layerling-built-and-what-does-it-cost";
-      expect(readFileSync(builtHtmlPath, "utf8"), `${lang} anchor #${anchor}`).toContain(`id="${anchor}"`);
+      expect(allIds.has(anchor), `${lang} anchor #${anchor}`).toBe(true);
     }
   });
 
