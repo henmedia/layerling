@@ -1223,8 +1223,9 @@ export function languageFromTag(tag: string | undefined | null): Language | null
   const subtags = tag?.trim().toLowerCase().split("-") ?? [];
   const withRegion = subtags.slice(0, 2).join("-");
   if (isLanguage(withRegion)) return withRegion;
-  const alias = LANGUAGE_TAG_ALIASES[withRegion];
-  if (alias) return alias;
+  if (Object.prototype.hasOwnProperty.call(LANGUAGE_TAG_ALIASES, withRegion)) {
+    return LANGUAGE_TAG_ALIASES[withRegion];
+  }
   const primary = subtags[0];
   return isLanguage(primary) ? primary : null;
 }
