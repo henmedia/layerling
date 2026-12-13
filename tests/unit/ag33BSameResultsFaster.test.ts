@@ -62,11 +62,16 @@ describe("joinedLooseEnds (12.3)", () => {
   function oldJoined(segments: ReadonlyArray<readonly [DrawingPoint, DrawingPoint]>, reach: number) {
     const degree = new Map<DrawingPoint, number>();
     segments.forEach(([a, b]) => [a, b].forEach((point) => degree.set(point, (degree.get(point) ?? 0) + 1)));
+    // Whole-project check, part 15: two ends of one short stub are not bridged onto each other.
+    const near = new Map<DrawingPoint, Set<DrawingPoint>>();
+    segments.forEach(([a, b]) => { (near.get(a) ?? near.set(a, new Set()).get(a)!).add(b); (near.get(b) ?? near.set(b, new Set()).get(b)!).add(a); });
+    const linked = (a: DrawingPoint, b: DrawingPoint) => near.get(a)?.has(b) ?? false;
     const ends = [...degree].filter(([, count]) => count === 1).map(([point]) => point);
     const pairs: Array<{ a: DrawingPoint; b: DrawingPoint; gap: number }> = [];
     for (let first = 0; first < ends.length; first += 1) {
       for (let second = first + 1; second < ends.length; second += 1) {
         const [a, b] = [ends[first], ends[second]];
+        if (linked(a, b)) continue;
         if (Math.abs(b[0] - a[0]) > reach || Math.abs(b[1] - a[1]) > reach) continue;
         const gap = Math.hypot(b[0] - a[0], b[1] - a[1]);
         if (gap <= reach) pairs.push({ a, b, gap });

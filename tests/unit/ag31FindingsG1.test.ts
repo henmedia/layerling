@@ -47,7 +47,7 @@ describe("#40.3/#40.4 MCP answers no change the commit refused", () => {
 
 describe("#40.1 get_scene and list_objects read the History view's state", () => {
   it("the scene snapshot takes the viewed shapes, no live selection and the viewed plates", () => {
-    const snapshot = slice(editor, "const mcpSceneSnapshot = useCallback(", "}, [initialSnap]);");
+    const snapshot = slice(editor, "const mcpSceneSnapshot = useCallback(", "}, []);");
     expect(snapshot).toContain("const currentShapes = view ? view.shapes : shapesRef.current;");
     expect(snapshot).toContain("selectedIds: view ? [] : selectedIdsRef.current");
     expect(snapshot).toContain("workspaceAcrossHistory(");

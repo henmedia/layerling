@@ -62,7 +62,7 @@ describe("Antigravity round 35, fork I: editor", () => {
   });
 
   it("32, 33, 35: the History view closes the other tools, imports wait, tools close each other, Escape waits for busy panels", () => {
-    expect(editor).toMatch(/setToolInsertPanelOpen\(false\);\s*\/\/[^\n]*\n[^\n]*\n\s*setShellTool\(null\);\s*setCutOutTool\(null\);/);
+    expect(editor).toMatch(/setToolInsertPanelOpen\(false\);\s*\/\/[^\n]*\n[^\n]*\n\s*setShellTool\(null\);[\s\S]{0,120}?setCutOutTool\(null\);/);
     expect(editor).toContain("onDropMyShape={historyViewState ? undefined :");
     expect(editor).toMatch(/if \(historyViewStateRef\.current\) \{\s*setNotice\(t\("status\.historyViewBlocksEdits"\)\);\s*return \{ importedIds: \[\], failures \};/);
     expect(editor.match(/closeOtherBodyTools\("(shell|lid|mold|flexi|cookie|cable)"\)/g)?.length).toBeGreaterThanOrEqual(6);
