@@ -25,7 +25,7 @@ export function scaleSvgText(source: string, factor: number): string {
     const scaled = scaledSvgLength(root.getAttribute(name), factor);
     if (scaled) root.setAttribute(name, scaled);
   }
-  const group = document.createElementNS("http://www.w3.org/2000/svg", "g");
+  const group = document.createElementNS(root.namespaceURI, "g");
   group.setAttribute("transform", `scale(${factor})`);
   while (root.firstChild) group.appendChild(root.firstChild);
   root.appendChild(group);

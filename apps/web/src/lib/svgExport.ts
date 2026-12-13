@@ -41,7 +41,7 @@ function pointBounds(points: ReadonlyArray<readonly [number, number]>) {
 }
 
 function safeFillColor(value: string) {
-  return /^(?:#[0-9a-f]{3,8}|(?:rgb|hsl)a?\([^<>]+\))$/i.test(value.trim()) ? value.trim() : "#0098c7";
+  return /^(?:#(?:[0-9a-f]{3}|[0-9a-f]{4}|[0-9a-f]{6}|[0-9a-f]{8})|(?:rgb|hsl)a?\([\d.,%\s/+-]+\))$/i.test(value.trim()) ? value.trim() : "#0098c7";
 }
 
 export function toSvgProjection(layers: ReadonlyArray<SvgProjectionLayer>, title = "Layerling design") {
@@ -189,7 +189,18 @@ const LOOSE_END_REACH = 0.02;
  */
 export function joinedLooseEnds(segments: ReadonlyArray<readonly [DrawingPoint, DrawingPoint]>, reach = LOOSE_END_REACH) {
   const degree = new Map<DrawingPoint, number>();
-  segments.forEach(([a, b]) => [a, b].forEach((point) => degree.set(point, (degree.get(point) ?? 0) + 1)));
+  const neighbors = new Map<DrawingPoint, Set<DrawingPoint>>();
+  const connect = (from: DrawingPoint, to: DrawingPoint) => {
+    let list = neighbors.get(from);
+    if (!list) neighbors.set(from, (list = new Set()));
+    list.add(to);
+  };
+  segments.forEach(([a, b]) => {
+    degree.set(a, (degree.get(a) ?? 0) + 1);
+    degree.set(b, (degree.get(b) ?? 0) + 1);
+    connect(a, b);
+    connect(b, a);
+  });
   const ends = [...degree].filter(([, count]) => count === 1).map(([point]) => point);
   // Only the pairs within reach are kept: a drawing of many loose ends made a list of every pair of them first.
   // Walked along x, each end only against the ends within reach to its right (Antigravity round 33); a pair keeps the
@@ -203,6 +214,7 @@ export function joinedLooseEnds(segments: ReadonlyArray<readonly [DrawingPoint, 
       if (ends[q][0] - ends[p][0] > reach) break;
       const [first, second] = p < q ? [p, q] : [q, p];
       const [a, b] = [ends[first], ends[second]];
+      if (neighbors.get(a)?.has(b)) continue;
       if (Math.abs(b[0] - a[0]) > reach || Math.abs(b[1] - a[1]) > reach) continue;
       const gap = Math.hypot(b[0] - a[0], b[1] - a[1]);
       if (gap <= reach) pairs.push({ a, b, gap, first, second });

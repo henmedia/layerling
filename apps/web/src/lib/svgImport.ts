@@ -563,11 +563,13 @@ const SVG_PATH_PARAMETERS: Record<string, number> = { m: 2, l: 2, h: 1, v: 1, c:
 export function svgPathArcsAsCurves(d: string): string | null {
   let at = 0;
   const skip = () => { while (at < d.length && /[\s,]/.test(d[at])) at += 1; };
+  const numberPattern = /[+-]?(?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?/y;
   const numberAt = () => {
     skip();
-    const match = /^[+-]?(?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?/.exec(d.slice(at));
+    numberPattern.lastIndex = at;
+    const match = numberPattern.exec(d);
     if (!match) return null;
-    at += match[0].length;
+    at = numberPattern.lastIndex;
     return Number(match[0]);
   };
   const flagAt = () => {
