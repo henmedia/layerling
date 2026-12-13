@@ -7,9 +7,10 @@ import { editorAddress } from "@/lib/editorAddress";
 import { keepShownSelection, localDesignKey, selectionHasStale, serverDesignKey, toggleDesignSelection } from "@/lib/designSelection";
 import { Archive, ArchiveRestore, Check, History, CheckSquare, Clock3, Copy, CopyPlus, EllipsisVertical, FileText, Folder, FolderInput, FolderKanban, FolderPlus, FolderUp, GraduationCap, Grid3X3, List, LoaderCircle, MonitorDown, Pencil, Plus, RefreshCw, Search, Server, Shapes, Settings, SlidersHorizontal, Sparkles, Trash2, X } from "lucide-react";
 import { cardMenuShouldOpenUp } from "@/lib/cardMenuPlacement";
-import { Fragment, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type DragEvent, type ReactNode } from "react";
-import { escapeWasHandled, markEscapeHandled } from "@/lib/escapeHandled";
+import { Fragment, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type DragEvent, type FormEvent, type ReactNode, type RefObject } from "react";
+import { markEscapeHandled } from "@/lib/escapeHandled";
 import { useModalDialog } from "@/lib/useModalDialog";
+import { useMovablePanel } from "@/lib/useMovablePanel";
 import { AppFooter } from "@/components/AppFooter";
 import { LanguageSwitch } from "@/components/LanguageSwitch";
 import { ThemeSwitch } from "@/components/ThemeSwitch";
@@ -4828,6 +4829,52 @@ function SimpleModalDialog({ labelledBy, onEscape, children }: { labelledBy: str
   );
 }
 
+/** Shared movable modal frame for start-page confirmation and rename/move dialogs: keeps Tab inside, handles Escape, and drags by its header. */
+function DashboardConfirmDialog({
+  labelledBy,
+  className = "dashboard-confirm-dialog",
+  onEscape,
+  onSubmit,
+  children,
+}: {
+  labelledBy: string;
+  className?: string;
+  onEscape: () => void;
+  onSubmit?: (event: FormEvent<HTMLFormElement>) => void;
+  children: (handleProps: ReturnType<typeof useMovablePanel>["handleProps"]) => ReactNode;
+}) {
+  const dialogRef = useRef<HTMLElement>(null);
+  const movable = useMovablePanel<HTMLElement>(`layerling.dashboard.${labelledBy}Position`, {
+    floatingStyle: { position: "absolute", margin: 0 },
+  });
+  useModalDialog(dialogRef, { onEscape, focusOnOpen: movable.panelRef });
+  const cardClass = `${className} ${movable.moved ? "floating" : ""} ${movable.dragging ? "moving" : ""}`.trim();
+  return (
+    <section ref={dialogRef} className="dashboard-confirm-overlay" role="dialog" aria-modal="true" aria-labelledby={labelledBy}>
+      {onSubmit ? (
+        <form
+          ref={movable.panelRef as RefObject<HTMLFormElement | null>}
+          className={cardClass}
+          style={movable.style}
+          tabIndex={-1}
+          onSubmit={onSubmit}
+        >
+          {children(movable.handleProps)}
+        </form>
+      ) : (
+        <div
+          ref={movable.panelRef as RefObject<HTMLDivElement | null>}
+          className={cardClass}
+          style={movable.style}
+          tabIndex={-1}
+        >
+          {children(movable.handleProps)}
+        </div>
+      )}
+    </section>
+  );
+}
+
 function EditorLoadingSkeleton() {
   const leftToolbarSections = [
     { className: "home", controls: 1 },
@@ -5542,39 +5589,6 @@ function Dashboard({
     setProjectPendingRenameId(null);
     setProjectNameDraft("");
   };
-
-  // Escape closes the question that is open, as its Cancel does (they had no key of their own, and the focus
-  // stayed on the page behind them).
-  const closeOpenQuestion: (() => void) | null =
-    selectionDeletePending && selectedCount > 0 ? () => setSelectionDeletePending(false)
-      : projectPendingHistoryCut ? () => setProjectPendingHistoryCutId(null)
-      : projectPendingDelete ? () => setProjectPendingDeleteId(null)
-      : sharedProjectPendingTake ? () => setSharedProjectPendingTake(null)
-      : sharedProjectPendingDelete ? () => setSharedProjectPendingDeleteKey(null)
-      : projectPendingRename ? closeProjectRename
-      : projectForDescription || sharedDescriptionEdit ? closeProjectDescription
-      : projectPendingMove ? () => setProjectPendingMoveKey(null)
-      : folderPendingMovePath ? () => setFolderPendingMovePath(null)
-      : folderPendingDelete ? () => setFolderPendingDeleteName(null)
-      : localFolderDialog ? closeLocalFolderDialog
-      : localFolderPendingDelete ? () => setLocalFolderPendingDeleteId(null)
-      : designPendingMove ? closeDesignMove
-      : folderDialog ? closeFolderDialog
-      : null;
-  const closeOpenQuestionRef = useRef(closeOpenQuestion);
-  closeOpenQuestionRef.current = closeOpenQuestion;
-  const questionOpen = closeOpenQuestion !== null;
-  useEffect(() => {
-    if (!questionOpen) return;
-    const onKey = (event: KeyboardEvent) => {
-      if (event.key !== "Escape" || event.defaultPrevented || event.isComposing || escapeWasHandled(event)) return;
-      event.preventDefault();
-      markEscapeHandled(event);
-      closeOpenQuestionRef.current?.();
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [questionOpen]);
 
   const confirmProjectRename = () => {
     if (!projectPendingRename || !projectNameDraft.trim()) return;
@@ -6654,534 +6668,570 @@ function Dashboard({
       </div>
 
       {selectionDeletePending && selectedCount > 0 ? (
-        <section className="dashboard-confirm-overlay" role="dialog" aria-modal="true" aria-labelledby="delete-designs-title">
-          <div className="dashboard-confirm-dialog">
-            <header>
-              <strong id="delete-designs-title">{selectedCount === 1 ? t("confirm.deleteProjectTitle") : t("confirm.deleteDesignsTitle")}</strong>
-              <button type="button" aria-label={t("confirm.deleteProjectCancel")} onClick={() => setSelectionDeletePending(false)}>
-                <X size={18} />
-              </button>
-            </header>
-            <p>{selectedCount === 1
-              ? t("confirm.deleteProjectBody", { name: (activeSection === "shared" ? selectedShared[0] : selectedLocal[0]).name })
-              : t("confirm.deleteDesignsBody", { count: selectedCount })}</p>
-            <div className="dashboard-confirm-actions">
-              <button className="dashboard-confirm-cancel" type="button" onClick={() => setSelectionDeletePending(false)}>
-                {t("confirm.cancel")}
-              </button>
-              <button className="dashboard-confirm-delete" type="button" onClick={confirmSelectionDelete}>
-                {t("confirm.delete")}
-              </button>
-            </div>
-          </div>
-        </section>
+        <DashboardConfirmDialog labelledBy="delete-designs-title" onEscape={() => setSelectionDeletePending(false)}>
+          {(handleProps) => (
+            <>
+              <header className="movable" title={t("panel.moveHint")} {...handleProps}>
+                <strong id="delete-designs-title">{selectedCount === 1 ? t("confirm.deleteProjectTitle") : t("confirm.deleteDesignsTitle")}</strong>
+                <button type="button" aria-label={t("confirm.deleteProjectCancel")} onClick={() => setSelectionDeletePending(false)}>
+                  <X size={18} />
+                </button>
+              </header>
+              <p>{selectedCount === 1
+                ? t("confirm.deleteProjectBody", { name: (activeSection === "shared" ? selectedShared[0] : selectedLocal[0]).name })
+                : t("confirm.deleteDesignsBody", { count: selectedCount })}</p>
+              <div className="dashboard-confirm-actions">
+                <button className="dashboard-confirm-cancel" type="button" onClick={() => setSelectionDeletePending(false)}>
+                  {t("confirm.cancel")}
+                </button>
+                <button className="dashboard-confirm-delete" type="button" onClick={confirmSelectionDelete}>
+                  {t("confirm.delete")}
+                </button>
+              </div>
+            </>
+          )}
+        </DashboardConfirmDialog>
       ) : null}
 
       {projectPendingHistoryCut ? (
-        <section className="dashboard-confirm-overlay" role="dialog" aria-modal="true" aria-labelledby="history-cut-project-title">
-          <div className="dashboard-confirm-dialog">
-            <header>
-              <strong id="history-cut-project-title">{t("confirm.openWithoutHistoryTitle")}</strong>
-              <button type="button" aria-label={t("confirm.cancel")} onClick={() => setProjectPendingHistoryCutId(null)}>
-                <X size={18} />
-              </button>
-            </header>
-            <p>{t("confirm.openWithoutHistoryBody", { name: projectPendingHistoryCut.name })}</p>
-            <div className="dashboard-confirm-actions">
-              <button className="dashboard-confirm-cancel" type="button" onClick={() => setProjectPendingHistoryCutId(null)}>
-                {t("confirm.cancel")}
-              </button>
-              <button className="dashboard-confirm-delete" type="button" onClick={confirmOpenWithoutHistory}>
-                {t("confirm.openWithoutHistory")}
-              </button>
-            </div>
-          </div>
-        </section>
+        <DashboardConfirmDialog labelledBy="history-cut-project-title" onEscape={() => setProjectPendingHistoryCutId(null)}>
+          {(handleProps) => (
+            <>
+              <header className="movable" title={t("panel.moveHint")} {...handleProps}>
+                <strong id="history-cut-project-title">{t("confirm.openWithoutHistoryTitle")}</strong>
+                <button type="button" aria-label={t("confirm.cancel")} onClick={() => setProjectPendingHistoryCutId(null)}>
+                  <X size={18} />
+                </button>
+              </header>
+              <p>{t("confirm.openWithoutHistoryBody", { name: projectPendingHistoryCut.name })}</p>
+              <div className="dashboard-confirm-actions">
+                <button className="dashboard-confirm-cancel" type="button" onClick={() => setProjectPendingHistoryCutId(null)}>
+                  {t("confirm.cancel")}
+                </button>
+                <button className="dashboard-confirm-delete" type="button" onClick={confirmOpenWithoutHistory}>
+                  {t("confirm.openWithoutHistory")}
+                </button>
+              </div>
+            </>
+          )}
+        </DashboardConfirmDialog>
       ) : null}
 
       {projectPendingDelete ? (
-        <section className="dashboard-confirm-overlay" role="dialog" aria-modal="true" aria-labelledby="delete-project-title">
-          <div className="dashboard-confirm-dialog">
-            <header>
-              <strong id="delete-project-title">{t("confirm.deleteProjectTitle")}</strong>
-              <button type="button" aria-label={t("confirm.deleteProjectCancel")} onClick={() => setProjectPendingDeleteId(null)}>
-                <X size={18} />
-              </button>
-            </header>
-            <p>{t("confirm.deleteProjectBody", { name: projectPendingDelete.name })}</p>
-            <div className="dashboard-confirm-actions">
-              <button className="dashboard-confirm-cancel" type="button" onClick={() => setProjectPendingDeleteId(null)}>
-                {t("confirm.cancel")}
-              </button>
-              <button className="dashboard-confirm-delete" type="button" onClick={confirmProjectDelete}>
-                {t("confirm.delete")}
-              </button>
-            </div>
-          </div>
-        </section>
+        <DashboardConfirmDialog labelledBy="delete-project-title" onEscape={() => setProjectPendingDeleteId(null)}>
+          {(handleProps) => (
+            <>
+              <header className="movable" title={t("panel.moveHint")} {...handleProps}>
+                <strong id="delete-project-title">{t("confirm.deleteProjectTitle")}</strong>
+                <button type="button" aria-label={t("confirm.deleteProjectCancel")} onClick={() => setProjectPendingDeleteId(null)}>
+                  <X size={18} />
+                </button>
+              </header>
+              <p>{t("confirm.deleteProjectBody", { name: projectPendingDelete.name })}</p>
+              <div className="dashboard-confirm-actions">
+                <button className="dashboard-confirm-cancel" type="button" onClick={() => setProjectPendingDeleteId(null)}>
+                  {t("confirm.cancel")}
+                </button>
+                <button className="dashboard-confirm-delete" type="button" onClick={confirmProjectDelete}>
+                  {t("confirm.delete")}
+                </button>
+              </div>
+            </>
+          )}
+        </DashboardConfirmDialog>
       ) : null}
 
       {sharedProjectPendingTake ? (
-        <section className="dashboard-confirm-overlay" role="dialog" aria-modal="true" aria-labelledby="take-shared-project-title">
-          <div className="dashboard-confirm-dialog">
-            <header>
-              <strong id="take-shared-project-title">{t("confirm.takeIntoBrowserTitle")}</strong>
-              <button type="button" aria-label={t("confirm.takeIntoBrowserCancel")} onClick={() => setSharedProjectPendingTake(null)}>
-                <X size={18} />
-              </button>
-            </header>
-            <p>{t("confirm.takeIntoBrowserBody", { name: sharedProjectPendingTake.name })}</p>
-            <div className="dashboard-confirm-actions">
-              <button className="dashboard-confirm-cancel" type="button" onClick={() => setSharedProjectPendingTake(null)}>
-                {t("confirm.cancel")}
-              </button>
-              <button className="dashboard-confirm-save" type="button" autoFocus onClick={confirmSharedProjectTake}>
-                {t("dashboard.takeIntoBrowser")}
-              </button>
-            </div>
-          </div>
-        </section>
+        <DashboardConfirmDialog labelledBy="take-shared-project-title" onEscape={() => setSharedProjectPendingTake(null)}>
+          {(handleProps) => (
+            <>
+              <header className="movable" title={t("panel.moveHint")} {...handleProps}>
+                <strong id="take-shared-project-title">{t("confirm.takeIntoBrowserTitle")}</strong>
+                <button type="button" aria-label={t("confirm.takeIntoBrowserCancel")} onClick={() => setSharedProjectPendingTake(null)}>
+                  <X size={18} />
+                </button>
+              </header>
+              <p>{t("confirm.takeIntoBrowserBody", { name: sharedProjectPendingTake.name })}</p>
+              <div className="dashboard-confirm-actions">
+                <button className="dashboard-confirm-cancel" type="button" onClick={() => setSharedProjectPendingTake(null)}>
+                  {t("confirm.cancel")}
+                </button>
+                <button className="dashboard-confirm-save" type="button" autoFocus onClick={confirmSharedProjectTake}>
+                  {t("dashboard.takeIntoBrowser")}
+                </button>
+              </div>
+            </>
+          )}
+        </DashboardConfirmDialog>
       ) : null}
 
       {sharedProjectPendingDelete ? (
-        <section className="dashboard-confirm-overlay" role="dialog" aria-modal="true" aria-labelledby="delete-shared-project-title">
-          <div className="dashboard-confirm-dialog">
-            <header>
-              <strong id="delete-shared-project-title">{t("confirm.deleteSharedTitle")}</strong>
-              <button type="button" aria-label={t("confirm.deleteSharedCancel")} onClick={() => setSharedProjectPendingDeleteKey(null)}>
-                <X size={18} />
-              </button>
-            </header>
-            <p>{t("confirm.deleteSharedBody", { name: sharedProjectPendingDelete.name })}</p>
-            <div className="dashboard-confirm-actions">
-              <button className="dashboard-confirm-cancel" type="button" onClick={() => setSharedProjectPendingDeleteKey(null)}>
-                {t("confirm.cancel")}
-              </button>
-              <button className="dashboard-confirm-delete" type="button" onClick={confirmSharedProjectDelete}>
-                {t("confirm.delete")}
-              </button>
-            </div>
-          </div>
-        </section>
+        <DashboardConfirmDialog labelledBy="delete-shared-project-title" onEscape={() => setSharedProjectPendingDeleteKey(null)}>
+          {(handleProps) => (
+            <>
+              <header className="movable" title={t("panel.moveHint")} {...handleProps}>
+                <strong id="delete-shared-project-title">{t("confirm.deleteSharedTitle")}</strong>
+                <button type="button" aria-label={t("confirm.deleteSharedCancel")} onClick={() => setSharedProjectPendingDeleteKey(null)}>
+                  <X size={18} />
+                </button>
+              </header>
+              <p>{t("confirm.deleteSharedBody", { name: sharedProjectPendingDelete.name })}</p>
+              <div className="dashboard-confirm-actions">
+                <button className="dashboard-confirm-cancel" type="button" onClick={() => setSharedProjectPendingDeleteKey(null)}>
+                  {t("confirm.cancel")}
+                </button>
+                <button className="dashboard-confirm-delete" type="button" onClick={confirmSharedProjectDelete}>
+                  {t("confirm.delete")}
+                </button>
+              </div>
+            </>
+          )}
+        </DashboardConfirmDialog>
       ) : null}
 
       {projectPendingRename ? (
-        <section className="dashboard-confirm-overlay" role="dialog" aria-modal="true" aria-labelledby="rename-project-title">
-          <form
-            className="dashboard-confirm-dialog dashboard-rename-dialog"
-            onSubmit={(event) => {
-              event.preventDefault();
-              confirmProjectRename();
-            }}
-          >
-            <header>
-              <strong id="rename-project-title">{t("confirm.renameTitle")}</strong>
-              <button type="button" aria-label={t("confirm.renameCancel")} onClick={closeProjectRename}>
-                <X size={18} />
-              </button>
-            </header>
-            <label>
-              <span>{t("confirm.projectName")}</span>
-              <input
-                autoFocus
-                maxLength={80}
-                value={projectNameDraft}
-                onChange={(event) => setProjectNameDraft(event.currentTarget.value)}
-                aria-label={t("confirm.projectName")}
-              />
-            </label>
-            <div className="dashboard-confirm-actions">
-              <button className="dashboard-confirm-cancel" type="button" onClick={closeProjectRename}>
-                {t("confirm.cancel")}
-              </button>
-              <button className="dashboard-confirm-save" type="submit" disabled={!projectNameDraft.trim()}>
-                {t("common.save")}
-              </button>
-            </div>
-          </form>
-        </section>
+        <DashboardConfirmDialog
+          labelledBy="rename-project-title"
+          className="dashboard-confirm-dialog dashboard-rename-dialog"
+          onEscape={closeProjectRename}
+          onSubmit={(event) => {
+            event.preventDefault();
+            confirmProjectRename();
+          }}
+        >
+          {(handleProps) => (
+            <>
+              <header className="movable" title={t("panel.moveHint")} {...handleProps}>
+                <strong id="rename-project-title">{t("confirm.renameTitle")}</strong>
+                <button type="button" aria-label={t("confirm.renameCancel")} onClick={closeProjectRename}>
+                  <X size={18} />
+                </button>
+              </header>
+              <label>
+                <span>{t("confirm.projectName")}</span>
+                <input
+                  autoFocus
+                  maxLength={80}
+                  value={projectNameDraft}
+                  onChange={(event) => setProjectNameDraft(event.currentTarget.value)}
+                  aria-label={t("confirm.projectName")}
+                />
+              </label>
+              <div className="dashboard-confirm-actions">
+                <button className="dashboard-confirm-cancel" type="button" onClick={closeProjectRename}>
+                  {t("confirm.cancel")}
+                </button>
+                <button className="dashboard-confirm-save" type="submit" disabled={!projectNameDraft.trim()}>
+                  {t("common.save")}
+                </button>
+              </div>
+            </>
+          )}
+        </DashboardConfirmDialog>
       ) : null}
 
       {projectForDescription || sharedDescriptionEdit ? (
-        <section className="dashboard-confirm-overlay" role="dialog" aria-modal="true" aria-labelledby="describe-project-title">
-          <form
-            className="dashboard-confirm-dialog dashboard-rename-dialog dashboard-description-dialog"
-            onSubmit={(event) => {
-              event.preventDefault();
-              confirmProjectDescription();
-            }}
-          >
-            <header>
-              <strong id="describe-project-title">{t("dashboard.descriptionDialogTitle", { name: descriptionName ?? projectForDescription?.name ?? "" })}</strong>
-              <button type="button" aria-label={t("confirm.cancel")} onClick={closeProjectDescription}>
-                <X size={18} />
-              </button>
-            </header>
-            <label>
-              <span>{t("dashboard.descriptionLabel")}</span>
-              <textarea
-                autoFocus
-                rows={8}
-                maxLength={DESIGN_DESCRIPTION_MAX_LENGTH}
-                value={projectDescriptionDraft}
-                placeholder={t("dashboard.descriptionPlaceholder")}
-                onChange={(event) => setProjectDescriptionDraft(event.currentTarget.value)}
-                onKeyDown={(event) => {
-                  // Enter starts a new line; Ctrl+Enter saves.
-                  if (event.key === "Enter" && (event.ctrlKey || event.metaKey)) {
-                    event.preventDefault();
-                    confirmProjectDescription();
-                  }
-                }}
-              />
-            </label>
-            <p className="dashboard-description-hint">{t("dashboard.descriptionMarkdownHint")}</p>
-            <div className="dashboard-confirm-actions">
-              <button className="dashboard-confirm-cancel" type="button" onClick={closeProjectDescription}>
-                {t("confirm.cancel")}
-              </button>
-              <button className="dashboard-confirm-save" type="submit">
-                {t("common.save")}
-              </button>
-            </div>
-          </form>
-        </section>
+        <DashboardConfirmDialog
+          labelledBy="describe-project-title"
+          className="dashboard-confirm-dialog dashboard-rename-dialog dashboard-description-dialog"
+          onEscape={closeProjectDescription}
+          onSubmit={(event) => {
+            event.preventDefault();
+            confirmProjectDescription();
+          }}
+        >
+          {(handleProps) => (
+            <>
+              <header className="movable" title={t("panel.moveHint")} {...handleProps}>
+                <strong id="describe-project-title">{t("dashboard.descriptionDialogTitle", { name: descriptionName ?? projectForDescription?.name ?? "" })}</strong>
+                <button type="button" aria-label={t("confirm.cancel")} onClick={closeProjectDescription}>
+                  <X size={18} />
+                </button>
+              </header>
+              <label>
+                <span>{t("dashboard.descriptionLabel")}</span>
+                <textarea
+                  autoFocus
+                  rows={8}
+                  maxLength={DESIGN_DESCRIPTION_MAX_LENGTH}
+                  value={projectDescriptionDraft}
+                  placeholder={t("dashboard.descriptionPlaceholder")}
+                  onChange={(event) => setProjectDescriptionDraft(event.currentTarget.value)}
+                  onKeyDown={(event) => {
+                    // Enter starts a new line; Ctrl+Enter saves.
+                    if (event.key === "Enter" && (event.ctrlKey || event.metaKey)) {
+                      event.preventDefault();
+                      confirmProjectDescription();
+                    }
+                  }}
+                />
+              </label>
+              <p className="dashboard-description-hint">{t("dashboard.descriptionMarkdownHint")}</p>
+              <div className="dashboard-confirm-actions">
+                <button className="dashboard-confirm-cancel" type="button" onClick={closeProjectDescription}>
+                  {t("confirm.cancel")}
+                </button>
+                <button className="dashboard-confirm-save" type="submit">
+                  {t("common.save")}
+                </button>
+              </div>
+            </>
+          )}
+        </DashboardConfirmDialog>
       ) : null}
 
       {/* What can be reached by dragging, reachable without a mouse: the folder
           above and the folders in this one. Anything further away is two moves,
           exactly as it would be with the mouse. */}
       {projectPendingMove ? (
-        <section className="dashboard-confirm-overlay" role="dialog" aria-modal="true" aria-labelledby="move-project-title">
-          <div className="dashboard-confirm-dialog">
-            <header>
-              <strong id="move-project-title">{t("shared.moveToTitle", { name: projectPendingMove.name })}</strong>
-              <GuideHelpLink chapter="files" section="designFolders" iconSize={16} />
-              <button type="button" aria-label={t("shared.moveToCancel")} onClick={() => setProjectPendingMoveKey(null)}>
-                <X size={18} />
-              </button>
-            </header>
-            {sharedPath || moveTargetFolders.length > 0 ? (
-              <div className="store-move-targets">
-                {sharedPath ? (
-                  <button
-                    type="button"
-                    onClick={() => {
-                      onMoveSharedProject(projectPendingMove, parentStorePath(sharedPath));
-                      setProjectPendingMoveKey(null);
-                    }}
-                  >
-                    <FolderUp size={18} />
-                    <span>{parentStorePath(sharedPath)
-                      ? t("shared.parentFolderIn", { name: parentStorePath(sharedPath).split("/").slice(-1)[0] })
-                      : t("shared.parentFolderRoot")}</span>
-                  </button>
-                ) : null}
-                {moveTargetFolders.map((folder) => (
-                  <button
-                    key={`move-${folder.name}`}
-                    type="button"
-                    onClick={() => {
-                      onMoveSharedProject(projectPendingMove, joinStorePath(sharedPath, folder.name));
-                      setProjectPendingMoveKey(null);
-                    }}
-                  >
-                    <FolderKanban size={18} />
-                    <span translate="no">{folder.name}</span>
-                  </button>
-                ))}
-              </div>
-            ) : (
-              <p>{t("shared.moveNoTargets")}</p>
-            )}
-            <MoveDialogFoot
-              suggestName={() => suggestStoreFolderName(t("shared.newFolderSuggestion"), sharedFolders.map((folder) => folder.name))}
-              problemOf={(name) => storeFolderNameProblem(name, sharedFolders.map((folder) => folder.name))}
-              messageOf={folderProblemText}
-              onCreate={(name) => {
-                onMoveSharedProjectToNewFolder(projectPendingMove, name);
-                setProjectPendingMoveKey(null);
-              }}
-              onCancel={() => setProjectPendingMoveKey(null)}
-            />
-          </div>
-        </section>
+        <DashboardConfirmDialog labelledBy="move-project-title" onEscape={() => setProjectPendingMoveKey(null)}>
+          {(handleProps) => (
+            <>
+              <header className="movable" title={t("panel.moveHint")} {...handleProps}>
+                <strong id="move-project-title">{t("shared.moveToTitle", { name: projectPendingMove.name })}</strong>
+                <GuideHelpLink chapter="files" section="designFolders" iconSize={16} />
+                <button type="button" aria-label={t("shared.moveToCancel")} onClick={() => setProjectPendingMoveKey(null)}>
+                  <X size={18} />
+                </button>
+              </header>
+              {sharedPath || moveTargetFolders.length > 0 ? (
+                <div className="store-move-targets">
+                  {sharedPath ? (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        onMoveSharedProject(projectPendingMove, parentStorePath(sharedPath));
+                        setProjectPendingMoveKey(null);
+                      }}
+                    >
+                      <FolderUp size={18} />
+                      <span>{parentStorePath(sharedPath)
+                        ? t("shared.parentFolderIn", { name: parentStorePath(sharedPath).split("/").slice(-1)[0] })
+                        : t("shared.parentFolderRoot")}</span>
+                    </button>
+                  ) : null}
+                  {moveTargetFolders.map((folder) => (
+                    <button
+                      key={`move-${folder.name}`}
+                      type="button"
+                      onClick={() => {
+                        onMoveSharedProject(projectPendingMove, joinStorePath(sharedPath, folder.name));
+                        setProjectPendingMoveKey(null);
+                      }}
+                    >
+                      <FolderKanban size={18} />
+                      <span translate="no">{folder.name}</span>
+                    </button>
+                  ))}
+                </div>
+              ) : (
+                <p>{t("shared.moveNoTargets")}</p>
+              )}
+              <MoveDialogFoot
+                suggestName={() => suggestStoreFolderName(t("shared.newFolderSuggestion"), sharedFolders.map((folder) => folder.name))}
+                problemOf={(name) => storeFolderNameProblem(name, sharedFolders.map((folder) => folder.name))}
+                messageOf={folderProblemText}
+                onCreate={(name) => {
+                  onMoveSharedProjectToNewFolder(projectPendingMove, name);
+                  setProjectPendingMoveKey(null);
+                }}
+                onCancel={() => setProjectPendingMoveKey(null)}
+              />
+            </>
+          )}
+        </DashboardConfirmDialog>
       ) : null}
 
       {folderPendingMovePath ? (
-        <section className="dashboard-confirm-overlay" role="dialog" aria-modal="true" aria-labelledby="move-store-folder-title">
-          <div className="dashboard-confirm-dialog">
-            <header>
-              <strong id="move-store-folder-title">{t("shared.moveToTitle", { name: folderPendingMovePath.split("/").slice(-1)[0] })}</strong>
-              <GuideHelpLink chapter="files" section="designFolders" iconSize={16} />
-              <button type="button" aria-label={t("shared.moveToCancel")} onClick={() => setFolderPendingMovePath(null)}>
-                <X size={18} />
-              </button>
-            </header>
-            <div className="store-move-targets">
-              {storeFolderMoveTargets(folderPendingMovePath, sharedAllFolders).map((target) => (
-                <button
-                  key={`move-folder-${target.path || "root"}`}
-                  type="button"
-                  disabled={target.current}
-                  aria-current={target.current ? "location" : undefined}
-                  style={{ paddingInlineStart: `${12 + target.depth * 18}px` }}
-                  onClick={() => {
-                    onMoveStoreFolder(folderPendingMovePath, target.path);
-                    setFolderPendingMovePath(null);
-                  }}
-                >
-                  {target.path ? <FolderKanban size={18} /> : <FolderUp size={18} />}
-                  <span translate={target.path ? "no" : undefined}>{target.path ? target.name : t("shared.trailRoot")}</span>
+        <DashboardConfirmDialog labelledBy="move-store-folder-title" onEscape={() => setFolderPendingMovePath(null)}>
+          {(handleProps) => (
+            <>
+              <header className="movable" title={t("panel.moveHint")} {...handleProps}>
+                <strong id="move-store-folder-title">{t("shared.moveToTitle", { name: folderPendingMovePath.split("/").slice(-1)[0] })}</strong>
+                <GuideHelpLink chapter="files" section="designFolders" iconSize={16} />
+                <button type="button" aria-label={t("shared.moveToCancel")} onClick={() => setFolderPendingMovePath(null)}>
+                  <X size={18} />
                 </button>
-              ))}
-            </div>
-            <MoveDialogFoot
-              suggestName={() => suggestStoreFolderName(t("shared.newFolderSuggestion"), sharedFolders.map((folder) => folder.name))}
-              problemOf={(name) => storeFolderNameProblem(name, sharedFolders.map((folder) => folder.name))}
-              messageOf={folderProblemText}
-              onCreate={(name) => {
-                onMoveStoreFolderToNewFolder(folderPendingMovePath, name);
-                setFolderPendingMovePath(null);
-              }}
-              onCancel={() => setFolderPendingMovePath(null)}
-            />
-          </div>
-        </section>
+              </header>
+              <div className="store-move-targets">
+                {storeFolderMoveTargets(folderPendingMovePath, sharedAllFolders).map((target) => (
+                  <button
+                    key={`move-folder-${target.path || "root"}`}
+                    type="button"
+                    disabled={target.current}
+                    aria-current={target.current ? "location" : undefined}
+                    style={{ paddingInlineStart: `${12 + target.depth * 18}px` }}
+                    onClick={() => {
+                      onMoveStoreFolder(folderPendingMovePath, target.path);
+                      setFolderPendingMovePath(null);
+                    }}
+                  >
+                    {target.path ? <FolderKanban size={18} /> : <FolderUp size={18} />}
+                    <span translate={target.path ? "no" : undefined}>{target.path ? target.name : t("shared.trailRoot")}</span>
+                  </button>
+                ))}
+              </div>
+              <MoveDialogFoot
+                suggestName={() => suggestStoreFolderName(t("shared.newFolderSuggestion"), sharedFolders.map((folder) => folder.name))}
+                problemOf={(name) => storeFolderNameProblem(name, sharedFolders.map((folder) => folder.name))}
+                messageOf={folderProblemText}
+                onCreate={(name) => {
+                  onMoveStoreFolderToNewFolder(folderPendingMovePath, name);
+                  setFolderPendingMovePath(null);
+                }}
+                onCancel={() => setFolderPendingMovePath(null)}
+              />
+            </>
+          )}
+        </DashboardConfirmDialog>
       ) : null}
 
       {folderPendingDelete ? (
-        <section className="dashboard-confirm-overlay" role="dialog" aria-modal="true" aria-labelledby="delete-folder-title">
-          <div className="dashboard-confirm-dialog">
-            <header>
-              <strong id="delete-folder-title">{t("shared.deleteFolderTitle")}</strong>
-              <button type="button" aria-label={t("shared.deleteFolderCancel")} onClick={() => setFolderPendingDeleteName(null)}>
-                <X size={18} />
-              </button>
-            </header>
-            <p>
-              {t("confirm.deleteFolderBody", { name: folderPendingDelete.name })}
-              {/* What is inside is named before it goes, not afterwards. */}
-              {folderPendingDeleteProjects > 0 ? ` ${folderPendingDeleteProjects === 1
-                ? t("confirm.deleteFolderProjectOne")
-                : t("confirm.deleteFolderProjectMany", { count: folderPendingDeleteProjects })}` : ""}
-              {folderPendingDeleteFolders > 0 ? ` ${t("confirm.deleteFolderSubfolders")}` : ""}
-            </p>
-            <div className="dashboard-confirm-actions">
-              <button className="dashboard-confirm-cancel" type="button" onClick={() => setFolderPendingDeleteName(null)}>
-                {t("confirm.cancel")}
-              </button>
-              <button
-                className="dashboard-confirm-delete"
-                type="button"
-                onClick={() => {
-                  const recursive = folderPendingDeleteProjects > 0 || folderPendingDeleteFolders > 0;
-                  onDeleteStoreFolder(joinStorePath(sharedPath, folderPendingDelete.name), recursive);
-                  setFolderPendingDeleteName(null);
-                }}
-              >
-                {t("confirm.delete")}
-              </button>
-            </div>
-          </div>
-        </section>
+        <DashboardConfirmDialog labelledBy="delete-folder-title" onEscape={() => setFolderPendingDeleteName(null)}>
+          {(handleProps) => (
+            <>
+              <header className="movable" title={t("panel.moveHint")} {...handleProps}>
+                <strong id="delete-folder-title">{t("shared.deleteFolderTitle")}</strong>
+                <button type="button" aria-label={t("shared.deleteFolderCancel")} onClick={() => setFolderPendingDeleteName(null)}>
+                  <X size={18} />
+                </button>
+              </header>
+              <p>
+                {t("confirm.deleteFolderBody", { name: folderPendingDelete.name })}
+                {/* What is inside is named before it goes, not afterwards. */}
+                {folderPendingDeleteProjects > 0 ? ` ${folderPendingDeleteProjects === 1
+                  ? t("confirm.deleteFolderProjectOne")
+                  : t("confirm.deleteFolderProjectMany", { count: folderPendingDeleteProjects })}` : ""}
+                {folderPendingDeleteFolders > 0 ? ` ${t("confirm.deleteFolderSubfolders")}` : ""}
+              </p>
+              <div className="dashboard-confirm-actions">
+                <button className="dashboard-confirm-cancel" type="button" onClick={() => setFolderPendingDeleteName(null)}>
+                  {t("confirm.cancel")}
+                </button>
+                <button
+                  className="dashboard-confirm-delete"
+                  type="button"
+                  onClick={() => {
+                    const recursive = folderPendingDeleteProjects > 0 || folderPendingDeleteFolders > 0;
+                    onDeleteStoreFolder(joinStorePath(sharedPath, folderPendingDelete.name), recursive);
+                    setFolderPendingDeleteName(null);
+                  }}
+                >
+                  {t("confirm.delete")}
+                </button>
+              </div>
+            </>
+          )}
+        </DashboardConfirmDialog>
       ) : null}
 
       {/* The folders of this browser (#496): the same dialogs as the server folders. Deleting a
           folder deletes no design; the dialog says where its contents go. */}
       {localFolderDialog ? (
-        <section className="dashboard-confirm-overlay" role="dialog" aria-modal="true" aria-labelledby="local-folder-title">
-          <form
-            className="dashboard-confirm-dialog dashboard-rename-dialog"
-            onSubmit={(event) => {
-              event.preventDefault();
-              confirmLocalFolderDialog();
-            }}
-          >
-            <header>
-              <strong id="local-folder-title">{localFolderDialog.mode === "create" ? t("shared.newFolderTitle") : t("shared.renameFolderTitle")}</strong>
-              <GuideHelpLink chapter="files" section="designFolders" iconSize={16} />
-              <button type="button" aria-label={localFolderDialog.mode === "create" ? t("shared.newFolderCancel") : t("shared.renameFolderCancel")} onClick={closeLocalFolderDialog}>
-                <X size={18} />
-              </button>
-            </header>
-            <label>
-              <span>{t("shared.folderName")}</span>
-              <input
-                autoFocus
-                maxLength={80}
-                value={localFolderNameDraft}
-                onChange={(event) => setLocalFolderNameDraft(event.currentTarget.value)}
-                onFocus={(event) => event.currentTarget.select()}
-                onKeyDown={(event) => {
-                  if (event.key !== "Escape" || event.nativeEvent.isComposing) return;
-                  event.preventDefault();
-                  markEscapeHandled(event.nativeEvent);
-                  closeLocalFolderDialog();
-                }}
-                aria-label={t("shared.folderName")}
-                aria-invalid={localFolderProblem && localFolderProblem !== "empty" ? true : undefined}
-                aria-describedby={localFolderProblemMessage ? "local-folder-problem" : undefined}
-              />
-              {localFolderProblemMessage ? (
-                <span className="dashboard-dialog-problem" id="local-folder-problem" role="status">{localFolderProblemMessage}</span>
-              ) : null}
-            </label>
-            <div className="dashboard-confirm-actions">
-              <button className="dashboard-confirm-cancel" type="button" onClick={closeLocalFolderDialog}>
-                {t("confirm.cancel")}
-              </button>
-              <button className="dashboard-confirm-save" type="submit" disabled={Boolean(localFolderProblem)}>
-                {localFolderDialog.mode === "create" ? t("shared.createFolder") : t("common.save")}
-              </button>
-            </div>
-          </form>
-        </section>
+        <DashboardConfirmDialog
+          labelledBy="local-folder-title"
+          className="dashboard-confirm-dialog dashboard-rename-dialog"
+          onEscape={closeLocalFolderDialog}
+          onSubmit={(event) => {
+            event.preventDefault();
+            confirmLocalFolderDialog();
+          }}
+        >
+          {(handleProps) => (
+            <>
+              <header className="movable" title={t("panel.moveHint")} {...handleProps}>
+                <strong id="local-folder-title">{localFolderDialog.mode === "create" ? t("shared.newFolderTitle") : t("shared.renameFolderTitle")}</strong>
+                <GuideHelpLink chapter="files" section="designFolders" iconSize={16} />
+                <button type="button" aria-label={localFolderDialog.mode === "create" ? t("shared.newFolderCancel") : t("shared.renameFolderCancel")} onClick={closeLocalFolderDialog}>
+                  <X size={18} />
+                </button>
+              </header>
+              <label>
+                <span>{t("shared.folderName")}</span>
+                <input
+                  autoFocus
+                  maxLength={80}
+                  value={localFolderNameDraft}
+                  onChange={(event) => setLocalFolderNameDraft(event.currentTarget.value)}
+                  onFocus={(event) => event.currentTarget.select()}
+                  onKeyDown={(event) => {
+                    if (event.key !== "Escape" || event.nativeEvent.isComposing) return;
+                    event.preventDefault();
+                    markEscapeHandled(event.nativeEvent);
+                    closeLocalFolderDialog();
+                  }}
+                  aria-label={t("shared.folderName")}
+                  aria-invalid={localFolderProblem && localFolderProblem !== "empty" ? true : undefined}
+                  aria-describedby={localFolderProblemMessage ? "local-folder-problem" : undefined}
+                />
+                {localFolderProblemMessage ? (
+                  <span className="dashboard-dialog-problem" id="local-folder-problem" role="status">{localFolderProblemMessage}</span>
+                ) : null}
+              </label>
+              <div className="dashboard-confirm-actions">
+                <button className="dashboard-confirm-cancel" type="button" onClick={closeLocalFolderDialog}>
+                  {t("confirm.cancel")}
+                </button>
+                <button className="dashboard-confirm-save" type="submit" disabled={Boolean(localFolderProblem)}>
+                  {localFolderDialog.mode === "create" ? t("shared.createFolder") : t("common.save")}
+                </button>
+              </div>
+            </>
+          )}
+        </DashboardConfirmDialog>
       ) : null}
 
       {localFolderPendingDelete ? (
-        <section className="dashboard-confirm-overlay" role="dialog" aria-modal="true" aria-labelledby="delete-local-folder-title">
-          <div className="dashboard-confirm-dialog">
-            <header>
-              <strong id="delete-local-folder-title">{t("shared.deleteFolderTitle")}</strong>
-              <button type="button" aria-label={t("shared.deleteFolderCancel")} onClick={() => setLocalFolderPendingDeleteId(null)}>
-                <X size={18} />
-              </button>
-            </header>
-            <p>{localFolderPendingDelete.parentId
-              ? t("dashboard.deleteFolderBodyIn", { name: localFolderPendingDelete.name, parent: folderName(localFolderPendingDelete.parentId) })
-              : t("dashboard.deleteFolderBodyRoot", { name: localFolderPendingDelete.name })}</p>
-            <div className="dashboard-confirm-actions">
-              <button className="dashboard-confirm-cancel" type="button" onClick={() => setLocalFolderPendingDeleteId(null)}>
-                {t("confirm.cancel")}
-              </button>
-              <button
-                className="dashboard-confirm-delete"
-                type="button"
-                onClick={() => {
-                  onDeleteFolder(localFolderPendingDelete.id);
-                  setLocalFolderPendingDeleteId(null);
-                }}
-              >
-                {t("confirm.delete")}
-              </button>
-            </div>
-          </div>
-        </section>
+        <DashboardConfirmDialog labelledBy="delete-local-folder-title" onEscape={() => setLocalFolderPendingDeleteId(null)}>
+          {(handleProps) => (
+            <>
+              <header className="movable" title={t("panel.moveHint")} {...handleProps}>
+                <strong id="delete-local-folder-title">{t("shared.deleteFolderTitle")}</strong>
+                <button type="button" aria-label={t("shared.deleteFolderCancel")} onClick={() => setLocalFolderPendingDeleteId(null)}>
+                  <X size={18} />
+                </button>
+              </header>
+              <p>{localFolderPendingDelete.parentId
+                ? t("dashboard.deleteFolderBodyIn", { name: localFolderPendingDelete.name, parent: folderName(localFolderPendingDelete.parentId) })
+                : t("dashboard.deleteFolderBodyRoot", { name: localFolderPendingDelete.name })}</p>
+              <div className="dashboard-confirm-actions">
+                <button className="dashboard-confirm-cancel" type="button" onClick={() => setLocalFolderPendingDeleteId(null)}>
+                  {t("confirm.cancel")}
+                </button>
+                <button
+                  className="dashboard-confirm-delete"
+                  type="button"
+                  onClick={() => {
+                    onDeleteFolder(localFolderPendingDelete.id);
+                    setLocalFolderPendingDeleteId(null);
+                  }}
+                >
+                  {t("confirm.delete")}
+                </button>
+              </div>
+            </>
+          )}
+        </DashboardConfirmDialog>
       ) : null}
 
       {/* Every folder of this browser in one list, each under its own: one step, wherever it is. */}
       {designPendingMove ? (
-        <section className="dashboard-confirm-overlay" role="dialog" aria-modal="true" aria-labelledby="move-design-title">
-          <div className="dashboard-confirm-dialog">
-            <header>
-              <strong id="move-design-title">
-                {designPendingMove.length === 1
-                  ? t("shared.moveToTitle", { name: designPendingMove[0].name })
-                  : t("dashboard.moveSelectedTitle", { count: designPendingMove.length })}
-              </strong>
-              <GuideHelpLink chapter="files" section="designFolders" iconSize={16} />
-              <button type="button" aria-label={t("shared.moveToCancel")} onClick={closeDesignMove}>
-                <X size={18} />
-              </button>
-            </header>
-            {folderTree.length > 0 ? (
-              <div className="store-move-targets">
-                {[{ folder: null as DesignFolder | null, depth: 0 }, ...folderTree].map(({ folder, depth }) => {
-                  const targetId = folder?.id ?? null;
-                  const here = designPendingMove.every((design) => folderOfDesign(designFolders, design.folderId) === targetId);
-                  return (
-                    <button
-                      key={`move-local-${targetId ?? "top"}`}
-                      type="button"
-                      disabled={here}
-                      aria-current={here ? "location" : undefined}
-                      style={{ paddingInlineStart: `${12 + depth * 18}px` }}
-                      onClick={() => {
-                        const wasSelecting = !designSingleMove;
-                        onMoveDesigns(designPendingMove.map((design) => design.id), targetId);
-                        closeDesignMove();
-                        if (wasSelecting) endSelecting();
-                      }}
-                    >
-                      {folder ? <Folder size={18} /> : <FolderUp size={18} />}
-                      <span>{folder ? folder.name : t("dashboard.moveToRoot")}</span>
-                    </button>
-                  );
-                })}
-              </div>
-            ) : (
-              <p>{t("dashboard.moveNoFolders")}</p>
-            )}
-            <MoveDialogFoot
-              suggestName={() => suggestDesignFolderName(designFolders, t("shared.newFolderSuggestion"), moveFolderParentId)}
-              problemOf={(name) => designFolderNameProblem(designFolders, name, moveFolderParentId)}
-              messageOf={folderProblemText}
-              onCreate={(name) => {
-                const wasSelecting = !designSingleMove;
-                onMoveDesignsToNewFolder(designPendingMove.map((design) => design.id), name, moveFolderParentId);
-                closeDesignMove();
-                if (wasSelecting) endSelecting();
-              }}
-              onCancel={closeDesignMove}
-            />
-          </div>
-        </section>
+        <DashboardConfirmDialog labelledBy="move-design-title" onEscape={closeDesignMove}>
+          {(handleProps) => (
+            <>
+              <header className="movable" title={t("panel.moveHint")} {...handleProps}>
+                <strong id="move-design-title">
+                  {designPendingMove.length === 1
+                    ? t("shared.moveToTitle", { name: designPendingMove[0].name })
+                    : t("dashboard.moveSelectedTitle", { count: designPendingMove.length })}
+                </strong>
+                <GuideHelpLink chapter="files" section="designFolders" iconSize={16} />
+                <button type="button" aria-label={t("shared.moveToCancel")} onClick={closeDesignMove}>
+                  <X size={18} />
+                </button>
+              </header>
+              {folderTree.length > 0 ? (
+                <div className="store-move-targets">
+                  {[{ folder: null as DesignFolder | null, depth: 0 }, ...folderTree].map(({ folder, depth }) => {
+                    const targetId = folder?.id ?? null;
+                    const here = designPendingMove.every((design) => folderOfDesign(designFolders, design.folderId) === targetId);
+                    return (
+                      <button
+                        key={`move-local-${targetId ?? "top"}`}
+                        type="button"
+                        disabled={here}
+                        aria-current={here ? "location" : undefined}
+                        style={{ paddingInlineStart: `${12 + depth * 18}px` }}
+                        onClick={() => {
+                          const wasSelecting = !designSingleMove;
+                          onMoveDesigns(designPendingMove.map((design) => design.id), targetId);
+                          closeDesignMove();
+                          if (wasSelecting) endSelecting();
+                        }}
+                      >
+                        {folder ? <Folder size={18} /> : <FolderUp size={18} />}
+                        <span>{folder ? folder.name : t("dashboard.moveToRoot")}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+              ) : (
+                <p>{t("dashboard.moveNoFolders")}</p>
+              )}
+              <MoveDialogFoot
+                suggestName={() => suggestDesignFolderName(designFolders, t("shared.newFolderSuggestion"), moveFolderParentId)}
+                problemOf={(name) => designFolderNameProblem(designFolders, name, moveFolderParentId)}
+                messageOf={folderProblemText}
+                onCreate={(name) => {
+                  const wasSelecting = !designSingleMove;
+                  onMoveDesignsToNewFolder(designPendingMove.map((design) => design.id), name, moveFolderParentId);
+                  closeDesignMove();
+                  if (wasSelecting) endSelecting();
+                }}
+                onCancel={closeDesignMove}
+              />
+            </>
+          )}
+        </DashboardConfirmDialog>
       ) : null}
 
       {/* The folder dialog is the rename dialog's twin on purpose: same frame,
           same pair of buttons. It only adds the line that says why a name will
           not do, because the server refuses the same names a second later. */}
       {folderDialog ? (
-        <section className="dashboard-confirm-overlay" role="dialog" aria-modal="true" aria-labelledby="new-folder-title">
-          <form
-            className="dashboard-confirm-dialog dashboard-rename-dialog"
-            onSubmit={(event) => {
-              event.preventDefault();
-              confirmFolderDialog();
-            }}
-          >
-            <header>
-              <strong id="new-folder-title">{folderDialog.mode === "create" ? t("shared.newFolderTitle") : t("shared.renameFolderTitle")}</strong>
-              <GuideHelpLink chapter="files" section="designFolders" iconSize={16} />
-              <button type="button" aria-label={folderDialog.mode === "create" ? t("shared.newFolderCancel") : t("shared.renameFolderCancel")} onClick={closeFolderDialog}>
-                <X size={18} />
-              </button>
-            </header>
-            <label>
-              <span>{t("shared.folderName")}</span>
-              <input
-                autoFocus
-                maxLength={80}
-                value={folderNameDraft}
-                onChange={(event) => setFolderNameDraft(event.currentTarget.value)}
-                onFocus={(event) => event.currentTarget.select()}
-                onKeyDown={(event) => {
-                  if (event.key !== "Escape" || event.nativeEvent.isComposing) return;
-                  event.preventDefault();
-                  markEscapeHandled(event.nativeEvent);
-                  closeFolderDialog();
-                }}
-                aria-label={t("shared.folderName")}
-                aria-invalid={folderProblem && folderProblem !== "empty" ? true : undefined}
-                aria-describedby={folderProblemMessage ? "new-folder-problem" : undefined}
-              />
-              {/* Inside the label, so it stands right under the field it is
-                  about instead of a dialog's worth of padding below it. */}
-              {folderProblemMessage ? (
-                <span className="dashboard-dialog-problem" id="new-folder-problem" role="status">{folderProblemMessage}</span>
-              ) : null}
-            </label>
-            <div className="dashboard-confirm-actions">
-              <button className="dashboard-confirm-cancel" type="button" onClick={closeFolderDialog}>
-                {t("confirm.cancel")}
-              </button>
-              <button className="dashboard-confirm-save" type="submit" disabled={Boolean(folderProblem)}>
-                {folderDialog.mode === "create" ? t("shared.createFolder") : t("common.save")}
-              </button>
-            </div>
-          </form>
-        </section>
+        <DashboardConfirmDialog
+          labelledBy="new-folder-title"
+          className="dashboard-confirm-dialog dashboard-rename-dialog"
+          onEscape={closeFolderDialog}
+          onSubmit={(event) => {
+            event.preventDefault();
+            confirmFolderDialog();
+          }}
+        >
+          {(handleProps) => (
+            <>
+              <header className="movable" title={t("panel.moveHint")} {...handleProps}>
+                <strong id="new-folder-title">{folderDialog.mode === "create" ? t("shared.newFolderTitle") : t("shared.renameFolderTitle")}</strong>
+                <GuideHelpLink chapter="files" section="designFolders" iconSize={16} />
+                <button type="button" aria-label={folderDialog.mode === "create" ? t("shared.newFolderCancel") : t("shared.renameFolderCancel")} onClick={closeFolderDialog}>
+                  <X size={18} />
+                </button>
+              </header>
+              <label>
+                <span>{t("shared.folderName")}</span>
+                <input
+                  autoFocus
+                  maxLength={80}
+                  value={folderNameDraft}
+                  onChange={(event) => setFolderNameDraft(event.currentTarget.value)}
+                  onFocus={(event) => event.currentTarget.select()}
+                  onKeyDown={(event) => {
+                    if (event.key !== "Escape" || event.nativeEvent.isComposing) return;
+                    event.preventDefault();
+                    markEscapeHandled(event.nativeEvent);
+                    closeFolderDialog();
+                  }}
+                  aria-label={t("shared.folderName")}
+                  aria-invalid={folderProblem && folderProblem !== "empty" ? true : undefined}
+                  aria-describedby={folderProblemMessage ? "new-folder-problem" : undefined}
+                />
+                {/* Inside the label, so it stands right under the field it is
+                    about instead of a dialog's worth of padding below it. */}
+                {folderProblemMessage ? (
+                  <span className="dashboard-dialog-problem" id="new-folder-problem" role="status">{folderProblemMessage}</span>
+                ) : null}
+              </label>
+              <div className="dashboard-confirm-actions">
+                <button className="dashboard-confirm-cancel" type="button" onClick={closeFolderDialog}>
+                  {t("confirm.cancel")}
+                </button>
+                <button className="dashboard-confirm-save" type="submit" disabled={Boolean(folderProblem)}>
+                  {folderDialog.mode === "create" ? t("shared.createFolder") : t("common.save")}
+                </button>
+              </div>
+            </>
+          )}
+        </DashboardConfirmDialog>
       ) : null}
 
     </main>

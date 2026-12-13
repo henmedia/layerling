@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, type RefObject } from "react";
+import { escapeWasHandled, markEscapeHandled } from "@/lib/escapeHandled";
 
 /**
  * What a dialog marked aria-modal owes the keyboard: Tab and Shift+Tab go round inside it and never reach the page
@@ -96,10 +97,11 @@ export function useModalDialog(
     // stopped the key still reached here: with `ownEscapeInside` a key from inside is left to the dialog altogether
     // (Antigravity, round 20, review round 3). Stopped here, so a listener on the window does not answer it as well.
     const onEscapeKey = (event: KeyboardEvent) => {
-      if (event.key !== "Escape" || !onEscapeRef.current || event.defaultPrevented || event.isComposing || !onTop()) return;
+      if (event.key !== "Escape" || !onEscapeRef.current || event.defaultPrevented || event.isComposing || escapeWasHandled(event) || !onTop()) return;
       if (ownEscapeInside && event.target instanceof Node && dialog.contains(event.target)) return;
       event.preventDefault();
       event.stopPropagation();
+      markEscapeHandled(event);
       onEscapeRef.current();
     };
     document.addEventListener("keydown", onTab, true);
