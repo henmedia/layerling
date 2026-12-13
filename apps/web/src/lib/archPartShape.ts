@@ -595,7 +595,9 @@ function picked(positions: ArrayLike<number>, triangles: readonly number[]) {
   return out;
 }
 
-function joinedPositions(positions: Float32Array, pieces: Int32Array, joinOpen: boolean, trim: boolean) {
+const joinedCache = new WeakMap<ManifoldToplevel, Map<string, { positions: Float32Array; open: number[] } | null>>();
+
+function joinedPositions(positions: Float32Array, pieces: Int32Array, joinOpen: boolean, trim: boolean, cacheKey?: string) {
   const runtime = loadedManifoldRuntime();
   if (!runtime) {
     try {
@@ -605,7 +607,26 @@ function joinedPositions(positions: Float32Array, pieces: Int32Array, joinOpen: 
     }
     return positions;
   }
-  const joined = unionArchPartShells(runtime, positions, pieces, trim);
+  let joined: { positions: Float32Array; open: number[] } | null;
+  if (cacheKey !== undefined) {
+    let byKey = joinedCache.get(runtime);
+    if (!byKey) {
+      byKey = new Map();
+      joinedCache.set(runtime, byKey);
+    }
+    const cached = byKey.get(cacheKey);
+    if (cached !== undefined) {
+      byKey.delete(cacheKey);
+      byKey.set(cacheKey, cached);
+      joined = cached;
+    } else {
+      joined = unionArchPartShells(runtime, positions, pieces, trim);
+      byKey.set(cacheKey, joined);
+      while (byKey.size > BUILD_CACHE_SIZE) byKey.delete(byKey.keys().next().value!);
+    }
+  } else {
+    joined = unionArchPartShells(runtime, positions, pieces, trim);
+  }
   if (!joined) return positions;
   if (!joinOpen || !joined.open.length) return joined.positions;
   const open = picked(positions, joined.open);
@@ -623,11 +644,14 @@ function joinedPositions(positions: Float32Array, pieces: Int32Array, joinOpen: 
 export function archPartTriangles(shape: ArchPartFields & Sized, withOpen = true): Float32Array {
   if (shape.archPartCutout) {
     const cutout = archPartCutoutBuild(shape);
-    return stretched(joinedPositions(cutout.positions, cutout.pieces, withOpen, false), stretchOf(cutout.natural, shape));
+    const key = `cutout|${buildKey({ ...shape, archPartCutout: undefined, archPartPose: "mount" })}`;
+    return stretched(joinedPositions(cutout.positions, cutout.pieces, withOpen, false, key), stretchOf(cutout.natural, shape));
   }
   const build = archPartBuild(shape);
+  const trim = build.toLocal !== null;
+  const key = `part|${buildKey(shape)}|${trim ? 1 : 0}`;
   // In the mount pose the plane glued on is y = 0: what runs on below it goes.
-  const joined = joinedPositions(build.positions, build.pieces, withOpen, build.toLocal !== null);
+  const joined = joinedPositions(build.positions, build.pieces, withOpen, trim, key);
   return stretched(joined, stretchOf(build.natural, shape));
 }
 

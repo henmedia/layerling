@@ -2,7 +2,7 @@ import * as THREE from "three";
 import type { ManifoldToplevel } from "manifold-3d";
 import { toCreasedNormals } from "@/lib/creasedNormals";
 import { loadedManifoldRuntime, requestManifoldRuntime } from "@/lib/manifoldHandle";
-import { cagedLadderLayout, cagedLadderNaturalSize, type CagedLadderFields, type CagedLadderLayout } from "@/lib/cagedLadder";
+import { cagedLadderLayout, type CagedLadderFields, type CagedLadderLayout } from "@/lib/cagedLadder";
 
 /**
  * The caged ladder's body (Discussion #2571). Every rail, rung, bracket, hoop and bar is a closed prism; the pieces
@@ -182,6 +182,13 @@ function loose(pieces: Piece[]) {
   return Float32Array.from(out);
 }
 
+const LADDER_JOINED_CACHE_SIZE = 24;
+const ladderJoinedCache = new WeakMap<ManifoldToplevel, Map<string, Float32Array | null>>();
+
+function ladderCacheKey(layout: CagedLadderLayout) {
+  return JSON.stringify([layout.height, layout.settings]);
+}
+
 type Sized = CagedLadderFields & { width?: number; depth?: number; height: number; size?: number };
 
 /**
@@ -190,7 +197,6 @@ type Sized = CagedLadderFields & { width?: number; depth?: number; height: numbe
  */
 export function cagedLadderTriangles(shape: Sized): Float32Array {
   const layout = cagedLadderLayout(shape.height, shape);
-  const pieces = ladderPieces(layout);
   let runtime = loadedManifoldRuntime();
   if (!runtime) {
     try {
@@ -200,15 +206,36 @@ export function cagedLadderTriangles(shape: Sized): Float32Array {
     }
     runtime = null;
   }
-  const positions = (runtime && joined(runtime, pieces)) || loose(pieces);
-  const natural = cagedLadderNaturalSize(shape);
+  let base: Float32Array;
+  if (runtime) {
+    let byKey = ladderJoinedCache.get(runtime);
+    if (!byKey) {
+      byKey = new Map();
+      ladderJoinedCache.set(runtime, byKey);
+    }
+    const key = ladderCacheKey(layout);
+    let cached = byKey.get(key);
+    if (cached !== undefined) {
+      byKey.delete(key);
+      byKey.set(key, cached);
+    } else {
+      cached = joined(runtime, ladderPieces(layout));
+      byKey.set(key, cached);
+      while (byKey.size > LADDER_JOINED_CACHE_SIZE) byKey.delete(byKey.keys().next().value!);
+    }
+    base = cached ?? loose(ladderPieces(layout));
+  } else {
+    base = loose(ladderPieces(layout));
+  }
   const ratio = (box: number | undefined, own: number) => (finite(box) && box > 0 && own > 0 ? box / own : 1);
-  const sx = ratio(shape.width ?? shape.size, natural.width);
-  const sz = ratio(shape.depth ?? shape.size, natural.depth);
-  const shift = natural.depth / 2;
-  for (let i = 0; i < positions.length; i += 3) {
-    positions[i] *= sx;
-    positions[i + 2] = (positions[i + 2] - shift) * sz;
+  const sx = ratio(shape.width ?? shape.size, layout.width);
+  const sz = ratio(shape.depth ?? shape.size, layout.depth);
+  const shift = layout.depth / 2;
+  const positions = new Float32Array(base.length);
+  for (let i = 0; i < base.length; i += 3) {
+    positions[i] = base[i] * sx;
+    positions[i + 1] = base[i + 1];
+    positions[i + 2] = (base[i + 2] - shift) * sz;
   }
   return positions;
 }
