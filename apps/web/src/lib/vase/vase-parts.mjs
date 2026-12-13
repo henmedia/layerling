@@ -102,7 +102,7 @@ export function buildParts(input, { outward = 0 } = {}) {
     const socket = peg.r + c
     // Tapered peg: at the shoulder as wide as the socket (+0.05 mm, so it clamps), slimmer towards the tip.
     const profile = [[0, topZ - height], [rB - ch, topZ - height], [rB, topZ - height + ch], [rT, topZ]]
-    if (withPeg) profile.push([socket + 0.05, topZ], [peg.r - 0.2, topZ + peg.length - 0.8], [peg.r - 1, topZ + peg.length], [0, topZ + peg.length])
+    if (withPeg) profile.push([Math.min(rT, socket + 0.05), topZ], [Math.min(rT, peg.r - 0.2), topZ + peg.length - 0.8], [Math.max(0.2, Math.min(rT, peg.r - 1)), topZ + peg.length], [0, topZ + peg.length])
     else profile.push([0, topZ])
     const t = Math.tan((splayDeg * Math.PI) / 180)
     const ca = Math.cos(angle), sa = Math.sin(angle)
@@ -144,7 +144,7 @@ export function buildParts(input, { outward = 0 } = {}) {
     const rIn = (a) => rim(a) + c + 0.5
     const zBot = -12, zTop = 8
     const lipW = (a) => clamp(rim(a) * 0.12, 4, 10)
-    const rLip = (a) => rIn(a) - lipW(a)
+    const rLip = (a) => Math.max(0.5, rIn(a) - lipW(a))
     // Where the pot rests on the slope (45 degrees, hoop z = r - rIn): with its edge - or, if it
     // widens at the bottom flatter than 45 degrees, with its flank; it then sits that much higher.
     let seat = -Infinity
@@ -604,7 +604,7 @@ export function buildParts(input, { outward = 0 } = {}) {
     const rf = Math.max(rt + 3, rimMin - 0.3)
     let openMin = Infinity
     for (let k = 0; k < 720; k++) openMin = Math.min(openMin, cavity((2 * Math.PI * k) / 720, H))
-    if (rt < 4) notes.push('Die Vase ist zu eng für ein Wasserröhrchen.')
+    if (rt < 4 || H <= floorTop + 5) notes.push('Die Vase ist zu eng oder zu flach für ein Wasserröhrchen.')
     else {
       const b = new MeshBuilder()
       const w = 1.6, zb = floorTop + 3
@@ -639,7 +639,7 @@ export function buildParts(input, { outward = 0 } = {}) {
       return
     }
     const t = p.lidThickness
-    const L = p.lidDepth
+    const L = Math.min(p.lidDepth, Math.max(2, H - floorTop - 1))
     const grip = p.lidGrip === 'ja' && p.lidMode === 'schraube'
     // Grip edge: 36 shallow ridges (0.8 mm), so the hand gets a hold when screwing.
     const plateR = (a) => shape.outerAt(a, H) + outward + (grip ? 0.8 * (0.5 + 0.5 * Math.cos(36 * a)) : 0)

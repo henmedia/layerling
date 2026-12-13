@@ -1442,14 +1442,16 @@ export function threadProfile(u, p) {
 export function lidZone(p) {
   if (p.body !== 'hohl' || p.lamp !== 'keine' || p.insertMode === 'stecker' || p.insertMode === 'roehrchen') return null
   const H = p.height
+  const floorTop = Math.max(0, (p.footHeight ?? 0) + (p.bottom ?? 0))
+  const L = Math.min(p.lidDepth, Math.max(2, H - floorTop - 1))
   if (p.lidMode === 'schnapp') {
     // Groove 3 mm above the lower end of the lip, 0.5 mm deep, 2.8 mm high (flat flanks, prints without supports).
-    const zc = H - p.lidDepth + 3
+    const zc = H - L + Math.min(3, L * 0.5)
     return { kind: 'schnapp', z0: zc - 1.4, z1: zc + 1.4, zc, half: 1.4, depth: 0.5, snap: 0.3 }
   }
   if (p.lidMode === 'schraube') {
     const { pitch, depth } = threadSize(p)
-    return { kind: 'schraube', z0: H - p.lidDepth, z1: H, pitch, depth }
+    return { kind: 'schraube', z0: H - L, z1: H, pitch, depth }
   }
   return null
 }
