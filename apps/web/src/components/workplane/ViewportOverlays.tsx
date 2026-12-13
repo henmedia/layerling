@@ -2062,6 +2062,11 @@ const CORNER_RULER_LINE_LIFT = 0.05;
  * Whether a body stands between the camera and the point. What the section view cuts away, see-through bodies
  * and holes hide nothing; neither does `ignoredShapeId`, the body a measurement runs across.
  */
+function isTransparentMaterial(material: THREE.Material | THREE.Material[] | null | undefined) {
+  if (!material) return false;
+  return Array.isArray(material) ? material.length > 0 && material.every((entry) => entry.transparent) : Boolean(material.transparent);
+}
+
 /**
  * The bodies' surfaces that can hide a point: visible meshes of the shape layer that are not see-through. A caller
  * testing many points in one frame (the protractor, the corner snap) collects them once and hands them to
@@ -2070,7 +2075,7 @@ const CORNER_RULER_LINE_LIFT = 0.05;
 export function opaqueShapeSurfaces(state: ThreeState): THREE.Mesh[] {
   const surfaces: THREE.Mesh[] = [];
   state.shapeLayer.traverseVisible((object) => {
-    if (object instanceof THREE.Mesh && !(object.material as THREE.Material).transparent) surfaces.push(object);
+    if (object instanceof THREE.Mesh && !isTransparentMaterial(object.material)) surfaces.push(object);
   });
   return surfaces;
 }
@@ -2081,10 +2086,12 @@ export function worldPointHidden(point: THREE.Vector3, state: ThreeState, ignore
   state.camera.updateMatrixWorld();
   const ndc = point.clone().project(state.camera);
   if (!Number.isFinite(ndc.x) || !Number.isFinite(ndc.y) || Math.abs(ndc.x) > 1.2 || Math.abs(ndc.y) > 1.2) return false;
-  const raycaster = state.raycaster;
+  const raycaster = state.raycaster as THREE.Raycaster & { firstHitOnly?: boolean };
   const previousLayers = raycaster.layers.mask;
+  const previousFirstHitOnly = raycaster.firstHitOnly;
   setPickRayFromCamera(raycaster, new THREE.Vector2(ndc.x, ndc.y), state.camera);
   raycaster.layers.set(RENDER_LAYER_SHAPES);
+  if (state.sectionPlane && previousFirstHitOnly) raycaster.firstHitOnly = false;
   const along = point.clone().sub(raycaster.ray.origin).dot(raycaster.ray.direction);
   const savedFar = raycaster.far;
   raycaster.far = Math.max(0, along - 0.5);
@@ -2093,19 +2100,23 @@ export function worldPointHidden(point: THREE.Vector3, state: ThreeState, ignore
   // measurement runs across, are left out before the ray. One surface at a time, stopping at the first that hides
   // the point (Antigravity round 37): each surface gives the same hits as when all were cast at once.
   let hit = false;
-  for (const object of surfaces ?? opaqueShapeSurfaces(state)) {
-    if (!(object instanceof THREE.Mesh) || !object.visible || (object.material as THREE.Material).transparent) continue;
-    if (ignoredShapeId && object.userData.shapeId === ignoredShapeId) continue;
-    hiddenTestHits.length = 0;
-    raycaster.intersectObject(object, false, hiddenTestHits);
-    if (hiddenTestHits.some((entry) => !state.sectionPlane || state.sectionPlane.distanceToPoint(entry.point) >= -0.001)) {
-      hit = true;
-      break;
+  try {
+    for (const object of surfaces ?? opaqueShapeSurfaces(state)) {
+      if (!(object instanceof THREE.Mesh) || !object.visible || isTransparentMaterial(object.material)) continue;
+      if (ignoredShapeId && object.userData.shapeId === ignoredShapeId) continue;
+      hiddenTestHits.length = 0;
+      raycaster.intersectObject(object, false, hiddenTestHits);
+      if (hiddenTestHits.some((entry) => !state.sectionPlane || state.sectionPlane.distanceToPoint(entry.point) >= -0.001)) {
+        hit = true;
+        break;
+      }
     }
+  } finally {
+    hiddenTestHits.length = 0;
+    raycaster.far = savedFar;
+    raycaster.layers.mask = previousLayers;
+    raycaster.firstHitOnly = previousFirstHitOnly;
   }
-  hiddenTestHits.length = 0;
-  raycaster.far = savedFar;
-  raycaster.layers.mask = previousLayers;
   return hit;
 }
 

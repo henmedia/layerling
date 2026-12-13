@@ -71,11 +71,26 @@ function pickableShapeHit(state: ThreeState, shapes: readonly WorkplaneShape[]) 
   };
 }
 
+/**
+ * Intersects `state.shapeLayer.children` with `state.raycaster`. When a section plane is active,
+ * BVH `firstHitOnly` must be disabled so a cut-away front hit does not hide visible faces behind it.
+ */
+function intersectShapeLayer(state: ThreeState): THREE.Intersection[] {
+  const raycaster = state.raycaster as THREE.Raycaster & { firstHitOnly?: boolean };
+  const previousFirstHitOnly = raycaster.firstHitOnly;
+  if (state.sectionPlane && previousFirstHitOnly) raycaster.firstHitOnly = false;
+  try {
+    return raycaster.intersectObjects(state.shapeLayer.children, true);
+  } finally {
+    raycaster.firstHitOnly = previousFirstHitOnly;
+  }
+}
+
 /** Every body the ray under the pointer passes through, front to back, each once: what "Select other" lists (#804). */
 export function shapesUnderPointer(state: ThreeState, shapes: readonly WorkplaneShape[], clientX: number, clientY: number) {
   aimPickRay(state, clientX, clientY, RENDER_LAYER_SHAPES);
   const ids: string[] = [];
-  for (const entry of state.raycaster.intersectObjects(state.shapeLayer.children, true).filter(pickableShapeHit(state, shapes))) {
+  for (const entry of intersectShapeLayer(state).filter(pickableShapeHit(state, shapes))) {
     const id = entry.object.userData.shapeId as string;
     if (!ids.includes(id)) ids.push(id);
   }
@@ -95,7 +110,7 @@ export function pickShapeAt(
   const rect = aimPickRay(state, clientX, clientY, RENDER_LAYER_SHAPES);
 
   const pickable = pickableShapeHit(state, shapes);
-  const pickableHits = state.raycaster.intersectObjects(state.shapeLayer.children, true).filter(pickable);
+  const pickableHits = intersectShapeLayer(state).filter(pickable);
   const hit = pickableHits[0];
   if (hit) {
     // A copy lies exactly on its original, so the ray meets both at the same distance and the one
@@ -124,7 +139,7 @@ export function pickShapeAt(
     state.pointer.x = ((clientX + Math.cos(angle) * tolerance - rect.left) / rect.width) * 2 - 1;
     state.pointer.y = -((clientY + Math.sin(angle) * tolerance - rect.top) / rect.height) * 2 + 1;
     setPickRayFromCamera(state.raycaster, state.pointer, state.camera);
-    const near = state.raycaster.intersectObjects(state.shapeLayer.children, true).find(pickable);
+    const near = intersectShapeLayer(state).find(pickable);
     if (near && near.distance < nearestDistance) {
       nearestId = near.object.userData.shapeId as string;
       nearestDistance = near.distance;
@@ -142,7 +157,7 @@ export function pickShapeAt(
  * takes the first see-through one only when nothing solid is there.
  */
 export function firstShapeHit(state: ThreeState, options: { needsFace?: boolean; skip?: ReadonlySet<string>; throughSeeThrough?: boolean } = {}) {
-  const hits = state.raycaster.intersectObjects(state.shapeLayer.children, true).filter((entry) => {
+  const hits = intersectShapeLayer(state).filter((entry) => {
     if (cutAway(state, entry.point)) return false;
     if (!(entry.object instanceof THREE.Mesh)) return false;
     const shapeId = entry.object.userData.shapeId;
