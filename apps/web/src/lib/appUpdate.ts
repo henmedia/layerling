@@ -136,7 +136,7 @@ export function isNewerVersion(candidate: string, current: string): boolean {
 export function githubReleasesLatestApiUrl(sourceCodeUrl: string = SOURCE_CODE_URL): string | null {
   try {
     const parsed = new URL(sourceCodeUrl);
-    if (!parsed.hostname.includes("github.com")) return null;
+    if (parsed.hostname !== "github.com" && parsed.hostname !== "www.github.com") return null;
     const parts = parsed.pathname.replace(/^\/+/, "").replace(/\/+$/, "").split("/");
     if (parts.length < 2) return null;
     const [owner, repo] = parts;
@@ -186,15 +186,13 @@ export async function fetchLatestGitHubRelease(
   if (!apiUrl) return null;
 
   const fetcher = options?.fetchFn ?? fetch;
+  const controller = typeof AbortController !== "undefined" ? new AbortController() : null;
+  const timeoutId = controller ? setTimeout(() => controller.abort(), 6000) : null;
   try {
-    const controller = typeof AbortController !== "undefined" ? new AbortController() : null;
-    const timeoutId = controller ? setTimeout(() => controller.abort(), 6000) : null;
-
     const response = await fetcher(apiUrl, {
       headers: { Accept: "application/vnd.github.v3+json" },
       signal: controller?.signal,
     });
-    if (timeoutId) clearTimeout(timeoutId);
 
     if (!response.ok) {
       return null;
@@ -228,6 +226,8 @@ export async function fetchLatestGitHubRelease(
     return result;
   } catch {
     return null;
+  } finally {
+    if (timeoutId) clearTimeout(timeoutId);
   }
 }
 
