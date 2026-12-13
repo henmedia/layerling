@@ -96,6 +96,12 @@ export const GRATING_PLATFORM_LIMITS: Record<GratingPlatformNumberKey, { min: nu
  */
 export const GRATING_PLATFORM_MAX_BARS = 100;
 
+/**
+ * At most this many gaps between the posts of one railing run (round 40): a 500 mm run with 250 gaps (posts every 2 mm)
+ * is joined in about 4 s, with 500 gaps (every 1 mm) the kernel took 2.5 minutes. Below that the posts stand as set.
+ */
+export const GRATING_PLATFORM_MAX_POST_GAPS = 250;
+
 const finite = (value: unknown): value is number => typeof value === "number" && Number.isFinite(value);
 const EPS = 1e-9;
 
@@ -269,7 +275,7 @@ export function gratingPlatformLayout(fields: GratingPlatformFields): GratingPla
       // A stretch shorter than a post is left out: it would be a stub.
       if (b - a < rail - EPS) continue;
       const room = Math.max(0, b - a - rail);
-      const gaps = room > EPS ? Math.max(1, Math.ceil(room / s.platformPostSpacing - EPS)) : 0;
+      const gaps = room > EPS ? Math.min(GRATING_PLATFORM_MAX_POST_GAPS, Math.max(1, Math.ceil(room / s.platformPostSpacing - EPS))) : 0;
       const posts: GratingPlatformBox[] = [];
       for (let i = 0; i <= gaps; i += 1) {
         const t = a + (gaps ? (room * i) / gaps : 0);

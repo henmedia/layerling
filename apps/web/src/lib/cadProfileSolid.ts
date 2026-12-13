@@ -875,15 +875,20 @@ function loftSolidWithLips(cad: OcctKernel, profile: CadModifierProfilePart, tol
         made.push(rawLip);
         parts.push(cad.transform(rawLip, topMatrix));
       }
+      // Every piece is let go once fused, and all of them when the kernel refuses half-way (round 40).
+      made.push(...parts);
       let fused = parts[0];
       for (let k = 1; k < parts.length; k += 1) {
-        const next = cad.fuse(fused, parts[k]);
-        made.push(fused, parts[k]);
-        fused = next;
+        fused = cad.fuse(fused, parts[k]);
+        made.push(fused);
       }
+      made.splice(made.lastIndexOf(fused), 1);
       const solids = cad.isSolid(fused) ? [fused] : cad.getSubShapes(fused, "solid");
-      if (solids.length !== 1) throw new Error("A loft with straight lips did not become one solid");
-      if (solids[0] !== fused) made.push(fused);
+      if (solids[0] !== fused) made.push(fused, ...solids.slice(1));
+      if (solids.length !== 1) {
+        if (solids[0]) made.push(solids[0]);
+        throw new Error("A loft with straight lips did not become one solid");
+      }
       if (cad.getVolume(solids[0]) < 0) {
         made.push(solids[0]);
         return cad.reverseShape(solids[0]);
@@ -893,17 +898,32 @@ function loftSolidWithLips(cad: OcctKernel, profile: CadModifierProfilePart, tol
       made.forEach((handle) => cad.release(handle));
     }
   };
-  let solid = solidForLoop(0, false);
-  for (let index = 1; index < profile.loops.length; index += 1) {
-    const hole = solidForLoop(index, true);
-    const cut = cad.cut(solid, hole);
-    cad.release(solid);
-    cad.release(hole);
-    solid = cut;
+  // The body so far is let go when the kernel refuses half-way; only the finished solid goes to the caller.
+  let solid: ShapeHandle | null = solidForLoop(0, false);
+  try {
+    for (let index = 1; index < profile.loops.length; index += 1) {
+      const hole = solidForLoop(index, true);
+      try {
+        const cut: ShapeHandle = cad.cut(solid, hole);
+        cad.release(solid);
+        solid = cut;
+      } finally {
+        cad.release(hole);
+      }
+    }
+    const whole: ShapeHandle = solid;
+    const solids = cad.isSolid(whole) ? [whole] : cad.getSubShapes(whole, "solid");
+    if (solids.length !== 1) {
+      solids.forEach((handle) => cad.release(handle));
+      throw new Error("The loft with straight lips and opening did not become one solid");
+    }
+    // The compound round the one solid is let go, as the single loops above do.
+    if (solids[0] !== whole) cad.release(whole);
+    solid = null;
+    return solids[0];
+  } finally {
+    if (solid !== null) cad.release(solid);
   }
-  const solids = cad.isSolid(solid) ? [solid] : cad.getSubShapes(solid, "solid");
-  if (solids.length !== 1) throw new Error("The loft with straight lips and opening did not become one solid");
-  return solids[0];
 }
 
 function loftSolid(cad: OcctKernel, profile: CadModifierProfilePart, tolerance: number) {

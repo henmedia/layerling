@@ -221,7 +221,9 @@ function textOptions(shape: WorkplaneShape, size: number) {
     bevelEnabled: bevel > 0,
     bevelThickness: bevel * 0.22,
     bevelSize: bevel * 0.16,
-    bevelSegments: Math.max(1, shape.segments ?? 0),
+    // At most what the properties field offers (24): a saved design or an MCP call with more would make every letter's
+    // rounding millions of triangles (round 40).
+    bevelSegments: Math.min(24, Math.max(1, shape.segments ?? 0)),
   };
 }
 

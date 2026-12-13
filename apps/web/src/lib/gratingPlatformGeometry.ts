@@ -2,7 +2,7 @@ import * as THREE from "three";
 import type { ManifoldToplevel } from "manifold-3d";
 import { toCreasedNormals } from "@/lib/creasedNormals";
 import { loadedManifoldRuntime, requestManifoldRuntime } from "@/lib/manifoldHandle";
-import { gratingPlatformLayout, gratingPlatformNaturalSize, type GratingPlatformBox, type GratingPlatformFields, type GratingPlatformLayout } from "@/lib/gratingPlatform";
+import { gratingPlatformLayout, type GratingPlatformBox, type GratingPlatformFields, type GratingPlatformLayout } from "@/lib/gratingPlatform";
 
 /**
  * The grating platform's body (Discussion #2637). The frame, every bar, the backing of a relief and every post, rail and
@@ -123,7 +123,8 @@ export function gratingPlatformTriangles(shape: Sized): Float32Array {
     runtime = null;
   }
   const positions = (runtime && joined(runtime, pieces)) || loose(pieces);
-  const natural = gratingPlatformNaturalSize(shape);
+  // The size the settings give, from the layout already made (laying it out again would cost a second pass).
+  const natural = { width: layout.settings.platformLength, depth: layout.settings.platformWidth, height: layout.height };
   const ratio = (box: number | undefined, own: number) => (finite(box) && box > 0 && own > 0 ? box / own : 1);
   const sx = ratio(shape.width ?? shape.size, natural.width);
   const sy = ratio(shape.height, natural.height);
