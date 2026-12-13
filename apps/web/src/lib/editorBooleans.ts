@@ -3929,10 +3929,11 @@ export async function buildHullShapeFromSelection(groupable: WorkplaneShape[], t
       }
     }
     if (holes.length) {
-      const cutter = shapesToManifoldUnion(runtime, holes, created);
+      const cutter = shapesToManifoldUnion(runtime, holes.map(paddedCutterShape), created, true);
       if (!cutter) return { group: null, failureNotice: t("status.hullFailed") };
       result = result.subtract(cutter);
       created.push(result);
+      result = foldCutterPaddingSteps(result, created);
     }
     if (result.status() !== "NoError" || result.numTri() < 1) return { group: null, failureNotice: t("status.hullFailed") };
     const group = meshPositionsToGroupShape(shapes, solids, manifoldMeshToPositions(result.getMesh()), "grouped-hull");
