@@ -87,6 +87,7 @@ export const settingKinds = {
   ringRackHerringbone: ["gear"],
   helixQuality: ["gear"],
   threadRole: ["thread"],
+  threadSize: ["thread"],
   threadHead: ["thread"],
   threadHand: ["thread"],
   threadProfile: ["thread"],
