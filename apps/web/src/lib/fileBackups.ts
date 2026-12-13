@@ -127,13 +127,35 @@ export async function readFileBackupBytes(id: string): Promise<Uint8Array | null
   return value instanceof Uint8Array ? value : new Uint8Array(await value.arrayBuffer());
 }
 
+/** Deletes `file:*` handles no longer referenced by any backup record, keeping `FOLDER_KEY` intact. */
+function pruneOrphanedFileHandles(transaction: IDBTransaction) {
+  const metaRequest = transaction.objectStore(META).getAll() as IDBRequest<FileBackupMeta[]>;
+  metaRequest.onsuccess = () => {
+    const referenced = new Set(
+      (metaRequest.result ?? [])
+        .map((entry) => entry?.groupKey)
+        .filter((key): key is string => typeof key === "string" && key.startsWith("file:")),
+    );
+    const cursorRequest = transaction.objectStore(HANDLES).openCursor();
+    cursorRequest.onsuccess = () => {
+      const cursor = cursorRequest.result;
+      if (!cursor) return;
+      if (typeof cursor.key === "string" && cursor.key.startsWith("file:") && !referenced.has(cursor.key)) {
+        cursor.delete();
+      }
+      cursor.continue();
+    };
+  };
+}
+
 export async function deleteFileBackups(ids: readonly string[]) {
   if (ids.length === 0) return;
-  await transact([META, BYTES], "readwrite", (transaction) => {
+  await transact([META, BYTES, HANDLES], "readwrite", (transaction) => {
     ids.forEach((id) => {
       transaction.objectStore(META).delete(id);
       transaction.objectStore(BYTES).delete(id);
     });
+    pruneOrphanedFileHandles(transaction);
   });
   changed();
 }
@@ -333,13 +355,14 @@ export async function addFileBackup(input: FileBackupInput): Promise<FileBackupR
   }
   const drop = backupsToDrop([...all, meta], meta);
   try {
-    await transact([META, BYTES], "readwrite", (transaction) => {
+    await transact(drop.length > 0 ? [META, BYTES, HANDLES] : [META, BYTES], "readwrite", (transaction) => {
       transaction.objectStore(META).put(meta);
       transaction.objectStore(BYTES).put(new Blob([input.bytes as unknown as ArrayBuffer]), meta.id);
       drop.forEach((id) => {
         transaction.objectStore(META).delete(id);
         transaction.objectStore(BYTES).delete(id);
       });
+      if (drop.length > 0) pruneOrphanedFileHandles(transaction);
     });
   } catch (error) {
     // The browser would not keep it - its storage full, most often: the backup folder still gets its copy, so a full
