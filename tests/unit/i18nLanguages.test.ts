@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { analyseCatalogue } from "../../scripts/i18n-status.mjs";
 import { effectiveChapters } from "../../scripts/build-guide.mjs";
 import { LANGUAGE_BOOT_SCRIPT, createCatalogueStore } from "@/lib/i18n";
+import { GUIDE_LANGUAGE_TEXTS } from "@/lib/guideLanguageTexts";
 import { LANGUAGE_INFO, LANGUAGES, isLanguage, languageFromTag } from "@/lib/languages";
 import { MESSAGES_EN } from "@/lib/messages.en";
 
@@ -57,7 +58,7 @@ describe("the language registry", () => {
 
   it("says English where a language writes none of the words of its guide pages", () => {
     for (const language of LANGUAGES) {
-      for (const [key, value] of Object.entries(LANGUAGE_INFO[language].guide)) expect(value.trim(), `${language}.guide.${key}`).not.toBe("");
+      for (const [key, value] of Object.entries(GUIDE_LANGUAGE_TEXTS[language])) expect(value.trim(), `${language}.guide.${key}`).not.toBe("");
     }
   });
 

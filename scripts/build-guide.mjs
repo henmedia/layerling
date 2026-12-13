@@ -18,16 +18,19 @@ const publicDirectory = join(root, "apps", "web", "public");
 const SITE = "https://layerling.com";
 
 // The languages and what the guide needs to know about each one live in
-// apps/web/src/lib/languages.ts, which the interface reads too.
+// apps/web/src/lib/languages.ts (shared with the interface) and
+// apps/web/src/lib/guideLanguageTexts.ts (build-only guide chrome strings).
 const registry = await import(pathToFileURL(join(root, "apps", "web", "src", "lib", "languages.ts")).href);
+const guideTexts = await import(pathToFileURL(join(root, "apps", "web", "src", "lib", "guideLanguageTexts.ts")).href);
 export const LANGUAGE_CODES = registry.LANGUAGES;
 export const LANGUAGE_INFO = registry.LANGUAGE_INFO;
+export const GUIDE_LANGUAGE_TEXTS = guideTexts.GUIDE_LANGUAGE_TEXTS;
 
 /** What a guide page needs of a language: its folder, tag, quotes and community, and the words of the page, English where the language has not written them. */
 export const GUIDE_LANGUAGES = Object.fromEntries(
   LANGUAGE_CODES.map((code) => {
     const info = LANGUAGE_INFO[code];
-    return [code, { dir: info.guideDir, htmlLang: info.htmlLang, quotes: info.quotes, forumUrl: info.communityUrl, ...LANGUAGE_INFO.en.guide, ...info.guide }];
+    return [code, { dir: info.guideDir, htmlLang: info.htmlLang, quotes: info.quotes, forumUrl: info.communityUrl, ...GUIDE_LANGUAGE_TEXTS.en, ...GUIDE_LANGUAGE_TEXTS[code] }];
   }),
 );
 

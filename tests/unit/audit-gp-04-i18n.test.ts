@@ -1,7 +1,9 @@
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
+import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
-import { LANGUAGE_BOOT_SCRIPT, LANGUAGES, languageFromTag } from "@/lib/i18n";
+import { GUIDE_LANGUAGE_TEXTS } from "@/lib/guideLanguageTexts";
+import { LANGUAGE_BOOT_SCRIPT, LANGUAGE_INFO, LANGUAGES, languageFromTag } from "@/lib/i18n";
 
 const MESSAGE_FILES = import.meta.glob("../../apps/web/src/lib/messages.*.ts", { eager: true }) as Record<
   string,
@@ -92,5 +94,32 @@ describe("audit gp-04: English copy-paste slips fixed", () => {
     expect(catalogueOf("ms")?.["surfaceTexture.woodPine"]).toBe("Pain");
     expect(catalogueOf("nl")?.["shape.loft"]).toBe("Overgang");
     expect(catalogueOf("ro")?.["loft.name"]).toBe("Tranziție");
+  });
+});
+
+describe("audit gp-04: build-only guide language texts stay out of client code", () => {
+  it("keeps guide chrome strings in GUIDE_LANGUAGE_TEXTS and off LANGUAGE_INFO", () => {
+    for (const language of LANGUAGES) {
+      expect("guide" in LANGUAGE_INFO[language], language).toBe(false);
+      expect(GUIDE_LANGUAGE_TEXTS[language], language).toBeDefined();
+      expect(GUIDE_LANGUAGE_TEXTS[language].site.trim(), language).toBeTruthy();
+    }
+  });
+
+  it("is never imported by any file under apps/web/src", () => {
+    const srcRoot = fileURLToPath(new URL("../../apps/web/src", import.meta.url));
+    const importers: string[] = [];
+    const walk = (dir: string) => {
+      for (const entry of readdirSync(dir, { withFileTypes: true })) {
+        const full = join(dir, entry.name);
+        if (entry.isDirectory()) walk(full);
+        else if (/\.(ts|tsx|js|jsx|mjs)$/.test(entry.name) && entry.name !== "guideLanguageTexts.ts") {
+          const text = readFileSync(full, "utf8");
+          if (/(?:from|import|require)\s*\(?\s*["'][^"']*guideLanguageTexts[^"']*["']/.test(text)) importers.push(full);
+        }
+      }
+    };
+    walk(srcRoot);
+    expect(importers).toEqual([]);
   });
 });
