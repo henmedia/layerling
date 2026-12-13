@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { MarkdownView } from "@/components/workplane/MarkdownView";
 import { designDescriptionBlocks } from "@/lib/designDescriptionMarkdown";
+import { escapeWasHandled, markEscapeHandled } from "@/lib/escapeHandled";
 import { parseMarkdown } from "@/lib/markdownView";
 
 /** The pointer rests this long on a card before its description opens, and may be away this long before it closes. */
@@ -92,17 +93,20 @@ export function DesignDescriptionPopover({ text, disabled = false }: { text: str
   useEffect(() => {
     if (!shown) return;
     const key = (event: KeyboardEvent) => {
-      if (event.key === "Escape") close();
+      if (event.key !== "Escape" || event.defaultPrevented || event.isComposing || escapeWasHandled(event)) return;
+      event.preventDefault();
+      markEscapeHandled(event);
+      close();
     };
     // The box stays where it was put, so it closes when the page under it moves; its own text may scroll.
     const scroll = (event: Event) => {
       if (!(event.target instanceof Node && boxRef.current?.contains(event.target))) close();
     };
-    window.addEventListener("keydown", key);
+    document.addEventListener("keydown", key);
     window.addEventListener("scroll", scroll, true);
     window.addEventListener("resize", close);
     return () => {
-      window.removeEventListener("keydown", key);
+      document.removeEventListener("keydown", key);
       window.removeEventListener("scroll", scroll, true);
       window.removeEventListener("resize", close);
     };

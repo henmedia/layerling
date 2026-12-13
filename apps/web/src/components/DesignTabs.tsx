@@ -202,8 +202,12 @@ export function backupStatus({ folder, automaticWhen, folderStale, held = "", ur
 export function BackupStatusShield({ status, when, onProblem }: { status: BackupStatus; when: string; onProblem?: () => void }) {
   const [open, setOpen] = useState(false);
   const holder = useRef<HTMLDivElement>(null);
+  const popoverOpen = open && status === "active";
   useEffect(() => {
-    if (!open) return;
+    if (status !== "active") setOpen(false);
+  }, [status]);
+  useEffect(() => {
+    if (!popoverOpen) return;
     const away = (event: PointerEvent) => {
       if (!holder.current?.contains(event.target as Node)) setOpen(false);
     };
@@ -219,7 +223,7 @@ export function BackupStatusShield({ status, when, onProblem }: { status: Backup
       document.removeEventListener("pointerdown", away);
       document.removeEventListener("keydown", escape);
     };
-  }, [open]);
+  }, [popoverOpen]);
   if (status === null) return null;
   if (status === "problem") {
     const label = t("storageNotice.statusProblem");
