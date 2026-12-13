@@ -4197,7 +4197,7 @@ export const MESSAGES_AR: Partial<Record<MessageKey, string>> = {
   "prop.sketchFill.shrinkHint": "الشكل المعبأ، مع إزاحة حافته إلى الداخل بعرض الخط من كل الجهات - خلوص للتركيب، أو جدار داخلي يُقطع من الرسم التخطيطي نفسه.",
   "prop.sketchFill.growHint": "الشكل المعبأ، موسَّعًا بعرض الخط من كل الجهات - طبقة قاعدة تحت نص أو شعار للطباعة متعددة الألوان.",
   "nameTag.title": "بطاقة اسم",
-  "nameTag.defaultText": "Name",
+  "nameTag.defaultText": "اسم",
   "nameTag.makeLayers": "إنشاء طبقات",
   "nameTag.makeLayersHint": "يحوّل النص إلى بطاقة اسم: الحروف في الأعلى، وتحتها طبقات ملونة، كل منها أعرض قليلًا.",
   "nameTag.cardHint": "الحروف في الأعلى، كل صف أسفلها هو طبقة بلونها الخاص. كل تغيير يظهر على الفور.",

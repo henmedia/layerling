@@ -3870,7 +3870,7 @@ export const MESSAGES_NL: Record<MessageKey, string> = {
   "shape.torus": "Torus",
   "shape.tube": "Buis",
   "shape.bentTube": "Gebogen buis",
-  "shape.loft": "Loft",
+  "shape.loft": "Overgang",
   "shape.vase": "Vaas",
   "shape.star": "Ster",
   "shape.heart": "Hart",

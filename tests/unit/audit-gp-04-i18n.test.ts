@@ -56,3 +56,17 @@ describe("audit gp-04: translated 2D sketch plate aria-label", () => {
     }
   });
 });
+
+describe("audit gp-04: English copy-paste slips fixed", () => {
+  it("translates the previously untranslated keys to match their sibling translations", () => {
+    expect(catalogueOf("ar")?.["nameTag.defaultText"]).toBe("اسم");
+    expect(catalogueOf("cs")?.["vase.qualityStandard"]).toBe("Standardní");
+    expect(catalogueOf("da")?.["shape.loft"]).toBe("Overgang");
+    expect(catalogueOf("ms")?.["aria.workplane"]).toBe("Platform kerja");
+    expect(catalogueOf("ms")?.["guide.group.workplane"]).toBe("Platform kerja");
+    expect(catalogueOf("ms")?.["editor.tool.bundle"]).toBe("Himpunan");
+    expect(catalogueOf("ms")?.["surfaceTexture.woodPine"]).toBe("Pain");
+    expect(catalogueOf("nl")?.["shape.loft"]).toBe("Overgang");
+    expect(catalogueOf("ro")?.["loft.name"]).toBe("Tranziție");
+  });
+});

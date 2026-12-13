@@ -4369,7 +4369,7 @@ export const MESSAGES_DA: Partial<Record<MessageKey, string>> = {
   "shape.torus": "Torus",
   "shape.tube": "Rør",
   "shape.bentTube": "Bøjet rør",
-  "shape.loft": "Loft",
+  "shape.loft": "Overgang",
   "shape.star": "Stjerne",
   "shape.heart": "Hjerte",
   "shape.crescent": "Halvmåne",

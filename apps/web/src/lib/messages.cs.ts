@@ -5455,7 +5455,7 @@ export const MESSAGES_CS: Record<MessageKey, string> = {
   "vase.stripesOneWay": "Jedním směrem",
   "vase.stripesCrossed": "Křížem",
   "vase.qualityDraft": "Návrh",
-  "vase.qualityStandard": "Standard",
+  "vase.qualityStandard": "Standardní",
   "vase.qualityFine": "Jemná",
   "vase.qualityHint": "Jemnější znamená více trojúhelníků: hladší, ale pomalejší práce.",
   "vase.swayHint": "Průřez se po výšce kývá sem a tam.",

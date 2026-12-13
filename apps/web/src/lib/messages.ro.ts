@@ -763,7 +763,7 @@ export const MESSAGES_RO: Partial<Record<MessageKey, string>> = {
   "editor.tool.intersect": "Intersecție booleană",
   "editor.tool.hull": "Înveliș convex",
   "editor.tool.loftSketches": "Loft între schițe",
-  "loft.name": "Loft",
+  "loft.name": "Tranziție",
   "editor.tool.cookieCutter": "Tăietor de biscuiți",
   "cookieCutter.name": "Tăietor de biscuiți",
   "cookieCutter.part.wall": "Perete",
