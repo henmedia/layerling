@@ -62,7 +62,7 @@ const hundredth = (value: number) => Math.round(value * 100) / 100;
 
 /** The largest pin that leaves the eye its ring: the thickness less the play round the pin and a ring on each side. */
 export function foldingHandleMaxPin(thickness: number, play: number) {
-  return Math.max(FOLDING_HANDLE_LIMITS.pin.min, hundredth(thickness - 2 * play - 2 * FOLDING_HANDLE_MIN_RING));
+  return clamp(hundredth(thickness - 2 * play - 2 * FOLDING_HANDLE_MIN_RING), FOLDING_HANDLE_LIMITS.pin.min, FOLDING_HANDLE_LIMITS.pin.max);
 }
 
 /** The shortest reach: the eye, a little arm, and the bar. */

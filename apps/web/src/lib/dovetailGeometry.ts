@@ -31,8 +31,8 @@ function clamp(value: number, min: number, max: number) {
   return Math.min(max, Math.max(min, value));
 }
 
-function minDovetailNeckWidth(width: number) {
-  return Math.min(MIN_DOVETAIL_NECK, width * 0.5);
+export function minDovetailNeckWidth(width: number) {
+  return Math.min(MIN_DOVETAIL_NECK, Math.max(0.01, width) * 0.5);
 }
 
 /**

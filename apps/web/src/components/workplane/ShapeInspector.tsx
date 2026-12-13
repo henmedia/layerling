@@ -373,7 +373,7 @@ import {
   openGridIsLite,
   openGridScrewNodes,
 } from "@/lib/skadisGeometry";
-import { MAX_DOVETAIL_CLEARANCE, maxDovetailNeckWidth, normalizeDovetailClearance, normalizeDovetailNeckWidth } from "@/lib/dovetailGeometry";
+import { MAX_DOVETAIL_CLEARANCE, maxDovetailNeckWidth, minDovetailNeckWidth, normalizeDovetailClearance, normalizeDovetailNeckWidth } from "@/lib/dovetailGeometry";
 import { DEFAULT_SKETCH_STROKE, MAX_SKETCH_STROKE_WIDTH, MIN_SKETCH_STROKE_EDGE, MIN_SKETCH_STROKE_WIDTH, normalizeSketchStroke, SKETCH_STROKE_JOINS } from "@/lib/sketchStroke";
 import { isTextEdgeSide, MAX_EDGED_TEXT_LENGTH, MAX_TEXT_EDGE, maxTextEdgeSize, MIN_TEXT_EDGE, normalizeTextEdge, SLOW_BOTH_EDGES_LENGTH, TEXT_EDGE_SIDES, textAllowsEdge, textEdgeBuildsSlowly, textEdgeSide, textHasEdge } from "@/lib/textEdge";
 import { wheelBaseStep, wheelNextValue, wheelTurn } from "@/lib/wheelValueStep";
@@ -2513,16 +2513,17 @@ function getShapePropertiesWithAppLimits(shape: WorkplaneShape, onUpdate: ShapeI
   }
 
   if (shape.kind === "crescent") {
-    const crescentThickness = shape.crescentThickness ?? DEFAULT_CRESCENT_THICKNESS;
+    const crescentThickness = normalizeCrescentThickness(shape.crescentThickness, width);
     const crescentTipFillet = shape.crescentTipFillet ?? DEFAULT_CRESCENT_TIP_FILLET;
     const crescentQuality = shape.crescentQuality ?? DEFAULT_CRESCENT_QUALITY;
-    const maxThickness = Math.max(2, width * 0.85);
+    const maxThickness = Math.max(0.005, width * 0.85);
+    const minThickness = Math.min(1, maxThickness);
     return [
       {
         id: "crescentThickness",
         label: t("prop.crescentThickness"),
         value: crescentThickness,
-        min: 1,
+        min: minThickness,
         max: maxThickness,
         step: 0.1,
         onChange: (value) => onUpdate({ crescentThickness: normalizeCrescentThickness(value, width) }),
@@ -4805,7 +4806,7 @@ function getShapePropertiesWithAppLimits(shape: WorkplaneShape, onUpdate: ShapeI
         id: "dovetailNeckWidth",
         label: t("prop.dovetailNeckWidth"),
         value: neck,
-        min: 0.1,
+        min: minDovetailNeckWidth(width),
         max: maxDovetailNeckWidth(width),
         step: 0.1,
         onChange: (value) => onUpdate({ dovetailNeckWidth: normalizeDovetailNeckWidth(value, width) }),
@@ -12649,11 +12650,11 @@ function BentTubeSegmentsCard({
   const segments = fields.bentTubeSegments;
   const index = Math.min(selected, segments.length - 1);
   const segment = segments[index];
-  const minRadius = minBentTubeBendRadius(fields.bentTubeProfile, fields.bentTubeSize, fields.bentTubeQuality);
-  const selfIntersectionKey = JSON.stringify([fields.bentTubeProfile, fields.bentTubeSize, fields.bentTubeQuality, segments]);
+  const minRadius = minBentTubeBendRadius(fields.bentTubeProfile, fields.bentTubeSize, fields.bentTubeQuality, fields.bentTubeProfileWidth);
+  const selfIntersectionKey = JSON.stringify([fields.bentTubeProfile, fields.bentTubeSize, fields.bentTubeProfileWidth, fields.bentTubeQuality, segments]);
   const selfIntersects = useMemo(() => {
-    const [bentTubeProfile, bentTubeSize, bentTubeQuality, bentTubeSegments] = JSON.parse(selfIntersectionKey);
-    return bentTubeSelfIntersects({ bentTubeProfile, bentTubeSize, bentTubeQuality, bentTubeSegments });
+    const [bentTubeProfile, bentTubeSize, bentTubeProfileWidth, bentTubeQuality, bentTubeSegments] = JSON.parse(selfIntersectionKey);
+    return bentTubeSelfIntersects({ bentTubeProfile, bentTubeSize, bentTubeProfileWidth, bentTubeQuality, bentTubeSegments });
   }, [selfIntersectionKey]);
 
   useEffect(() => setSelected(0), [shape.id]);
