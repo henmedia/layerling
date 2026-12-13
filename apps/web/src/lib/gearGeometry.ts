@@ -1829,7 +1829,7 @@ export function gearCenterHoleLimits(width: number, depth: number, toothSize?: n
   // largest hole the field took came out through it, and the gear was no closed body. The limit lies just inside
   // that foot and not at three quarters of it, as on a straight gear, so that no hole that worked gets smaller.
   const share = normalizeGearType(profile?.gearType) === "bevel" ? Math.min(1.5, 2 * BEVEL_GEAR_TOP_SCALE * BEVEL_GEAR_HOLE_SHARE) : 1.5;
-  const max = Math.max(0.01, rootRadius * share);
+  const max = Math.max(0, rootRadius * share);
   return { min: 0, max };
 }
 

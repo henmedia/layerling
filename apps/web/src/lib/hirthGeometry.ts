@@ -131,21 +131,23 @@ export function hirthFlankAngle(width: number, depth: number, teeth: number, too
 }
 
 export function hirthMeasures(shape: HirthSource, width: number, depth: number): HirthMeasures {
+  const safeWidth = Math.max(0.01, Number.isFinite(width) ? width : 0.01);
+  const safeDepth = Math.max(0.01, Number.isFinite(depth) ? depth : 0.01);
   const teeth = normalizeHirthTeeth(shape.teeth);
-  const height = Math.max(MIN_HIRTH_BASE + MIN_HIRTH_TOOTH_HEIGHT, shape.height);
-  const toothHeight = normalizeHirthToothHeight(shape.toothSize, width, depth, height, teeth);
+  const height = Math.max(MIN_HIRTH_BASE + MIN_HIRTH_TOOTH_HEIGHT, Number.isFinite(shape.height) ? shape.height : MIN_HIRTH_BASE + MIN_HIRTH_TOOTH_HEIGHT);
+  const toothHeight = normalizeHirthToothHeight(shape.toothSize, safeWidth, safeDepth, height, teeth);
   // Round, or with the flats of a motor shaft (Discussion #2436), the clearance on top within the ring's limit.
-  const bore = shaftBore(normalizeHirthBore(shape.centerHoleSize, width, depth), shape, hirthBoreLimit(width, depth));
+  const bore = shaftBore(normalizeHirthBore(shape.centerHoleSize, safeWidth, safeDepth), shape, hirthBoreLimit(safeWidth, safeDepth));
   return {
-    rx: width / 2,
-    rz: depth / 2,
+    rx: safeWidth / 2,
+    rz: safeDepth / 2,
     height,
     teeth,
     toothHeight,
     boreRadius: bore?.radius ?? 0,
     bore,
     apexY: height - toothHeight / 2,
-    split: hirthSplit(width, depth, teeth, toothHeight, shape.hirthSteepFlank, shape.hirthReverse),
+    split: hirthSplit(safeWidth, safeDepth, teeth, toothHeight, shape.hirthSteepFlank, shape.hirthReverse),
   };
 }
 

@@ -69,8 +69,9 @@ function orientedRing(ring: Array<[number, number]>, clockwise: boolean) {
  */
 export function gridfinityLetterMeshes(shape: WorkplaneShape): MeshData[] {
   const sized = { ...shape, width: shapeWidth(shape), depth: shapeDepth(shape) };
-  return gridfinityLettersInBox(sized, gridfinityLabelLetters(sized)).flatMap(({ top, glyphs }) => glyphs.map((rings) => {
+  return gridfinityLettersInBox(sized, gridfinityLabelLetters(sized)).flatMap(({ top, glyphs }) => glyphs.flatMap((rings) => {
     const loops = rings.map((ring, index) => orientedRing(ring, index > 0));
+    if (!loops.length) return [];
     const caps = THREE.ShapeUtils.triangulateShape(loops[0], loops.slice(1));
     const points = loops.flat();
     const count = points.length;
@@ -88,15 +89,16 @@ export function gridfinityLetterMeshes(shape: WorkplaneShape): MeshData[] {
       });
       start += loop.length;
     });
-    return { name: "letter", vertices, faces };
+    return [{ name: "letter", vertices, faces }];
   }));
 }
 
 /** Each glyph's rings with the box round it, its shelf's height included, to find a point's glyph quickly. */
 function glyphBoxes(letters: GridfinityLabelLetters) {
-  return letters.flatMap(({ top, glyphs }) => glyphs.map((rings) => {
+  return letters.flatMap(({ top, glyphs }) => glyphs.flatMap((rings) => {
     const points = rings.flat();
-    return {
+    if (!points.length) return [];
+    return [{
       rings: rings.map((ring) => ring.map(([x, z]): PlanePoint => ({ x, z }))),
       low: top - GRIDFINITY_LABEL_TEXT_SINK,
       high: top + GRIDFINITY_LABEL_TEXT_HEIGHT,
@@ -104,7 +106,7 @@ function glyphBoxes(letters: GridfinityLabelLetters) {
       maxX: Math.max(...points.map(([x]) => x)),
       minZ: Math.min(...points.map(([, z]) => z)),
       maxZ: Math.max(...points.map(([, z]) => z)),
-    };
+    }];
   }));
 }
 
