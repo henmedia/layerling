@@ -137,25 +137,87 @@ export function importExtensionSupported(fileName: string) {
  */
 export type StlReadOptions = { yUp?: boolean; keepPosition?: boolean; color?: string };
 
-export function importedShapeFromStl(fileName: string, buffer: ArrayBuffer, options: StlReadOptions = {}): WorkplaneShape {
-  const rawGeometry = stlLoader.parse(buffer);
-  // Only read: the loader's own geometry, not a copy of it.
-  const geometry = rawGeometry.index ? rawGeometry.toNonIndexed() : rawGeometry;
-  const position = geometry.getAttribute("position");
-  // The file's numbers are Float32, and turning them Z-up only changes their places and a sign: a Float32 list holds
-  // them as they are, in half the room of a plain list and without that list's growing.
-  const rawPositions = new Float32Array(position.count * 3);
-  const usesLayerlingYUp = options.yUp === true || stlUsesLayerlingYUp(buffer);
+const STL_BINARY_HEADER_BYTES = 84;
+const STL_BINARY_TRIANGLE_BYTES = 50;
+const SOLID_BYTES = [115, 111, 108, 105, 100] as const;
 
-  for (let i = 0; i < position.count; i += 1) {
-    const x = position.getX(i), y = position.getY(i), z = position.getZ(i);
-    rawPositions[i * 3] = x;
-    // zUpToLayerling: x, z, -y.
-    rawPositions[i * 3 + 1] = usesLayerlingYUp ? y : z;
-    rawPositions[i * 3 + 2] = usesLayerlingYUp ? z : -y;
+function startsWithAsciiSolid(bytes: Uint8Array) {
+  for (let offset = 0; offset < 5; offset += 1) {
+    if (offset + SOLID_BYTES.length > bytes.byteLength) break;
+    let matched = true;
+    for (let i = 0; i < SOLID_BYTES.length; i += 1) {
+      if (bytes[offset + i] !== SOLID_BYTES[i]) {
+        matched = false;
+        break;
+      }
+    }
+    if (matched) return true;
   }
-  if (geometry !== rawGeometry) geometry.dispose();
-  rawGeometry.dispose();
+  return false;
+}
+
+/**
+ * Reads a binary STL directly into the single Float32 position list, avoiding STLLoader's throwaway
+ * normals/colors/geometry buffers and rejecting truncated or corrupt face counts before allocating.
+ * Returns null for ASCII STLs so STLLoader parses them.
+ */
+function readBinaryStlPositions(buffer: ArrayBuffer, usesLayerlingYUp: boolean): Float32Array | null {
+  if (buffer.byteLength < STL_BINARY_HEADER_BYTES) return null;
+  const view = new DataView(buffer);
+  const faces = view.getUint32(80, true);
+  const expected = STL_BINARY_HEADER_BYTES + faces * STL_BINARY_TRIANGLE_BYTES;
+  const isBinary = expected === buffer.byteLength || !startsWithAsciiSolid(new Uint8Array(buffer, 0, Math.min(10, buffer.byteLength)));
+  if (!isBinary) return null;
+  if (expected > buffer.byteLength) {
+    throw new Error("STL file is truncated or corrupt");
+  }
+  const rawPositions = new Float32Array(faces * 9);
+  for (let face = 0; face < faces; face += 1) {
+    const start = STL_BINARY_HEADER_BYTES + face * STL_BINARY_TRIANGLE_BYTES;
+    const base = face * 9;
+    for (let corner = 0; corner < 3; corner += 1) {
+      const vertexStart = start + 12 + corner * 12;
+      const x = view.getFloat32(vertexStart, true);
+      const y = view.getFloat32(vertexStart + 4, true);
+      const z = view.getFloat32(vertexStart + 8, true);
+      const out = base + corner * 3;
+      rawPositions[out] = x;
+      // zUpToLayerling: x, z, -y.
+      rawPositions[out + 1] = usesLayerlingYUp ? y : z;
+      rawPositions[out + 2] = usesLayerlingYUp ? z : -y;
+    }
+  }
+  return rawPositions;
+}
+
+export function importedShapeFromStl(fileName: string, buffer: ArrayBuffer, options: StlReadOptions = {}): WorkplaneShape {
+  if (buffer.byteLength === 0) {
+    throw new Error("STL file is empty (0 bytes)");
+  }
+  const usesLayerlingYUp = options.yUp === true || stlUsesLayerlingYUp(buffer);
+  let rawPositions = readBinaryStlPositions(buffer, usesLayerlingYUp);
+  if (rawPositions === null) {
+    if (buffer.byteLength < STL_BINARY_HEADER_BYTES) {
+      throw new Error("STL geometry is empty");
+    }
+    const rawGeometry = stlLoader.parse(buffer);
+    // Only read: the loader's own geometry, not a copy of it.
+    const geometry = rawGeometry.index ? rawGeometry.toNonIndexed() : rawGeometry;
+    const position = geometry.getAttribute("position");
+    // The file's numbers are Float32, and turning them Z-up only changes their places and a sign: a Float32 list holds
+    // them as they are, in half the room of a plain list and without that list's growing.
+    rawPositions = new Float32Array(position.count * 3);
+
+    for (let i = 0; i < position.count; i += 1) {
+      const x = position.getX(i), y = position.getY(i), z = position.getZ(i);
+      rawPositions[i * 3] = x;
+      // zUpToLayerling: x, z, -y.
+      rawPositions[i * 3 + 1] = usesLayerlingYUp ? y : z;
+      rawPositions[i * 3 + 2] = usesLayerlingYUp ? z : -y;
+    }
+    if (geometry !== rawGeometry) geometry.dispose();
+    rawGeometry.dispose();
+  }
 
   // The file's facet normals are left out: many programs write 0 0 0 or stale ones, and the
   // triangles' own order gives the same direction for a sound file (#988), as Tinkercad and Cura do.
