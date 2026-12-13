@@ -961,13 +961,19 @@ function folder_contents_count(string $folder): array
             continue;
         }
         $full = $folder . DIRECTORY_SEPARATOR . $entry;
-        if (is_dir($full) && !is_link($full)) {
+        if (is_link($full)) {
+            continue;
+        }
+        if (is_dir($full)) {
             $folders += 1;
+            continue;
+        }
+        if (!is_file($full)) {
             continue;
         }
         if (preg_match('/\.(lyl|skf)$/i', $entry)) {
             $projects += 1;
-        } elseif (is_file($full)) {
+        } else {
             $files += 1;
         }
     }
@@ -1110,14 +1116,17 @@ function store_designs(string $root): array
         $subfolders = [];
         foreach ($entries as $entry) {
             $full = $folder . DIRECTORY_SEPARATOR . $entry;
-            if (is_dir($full) && !is_link($full)) {
+            if (is_link($full)) {
+                continue;
+            }
+            if (is_dir($full)) {
                 if ($depth === 0 && $entry === 'Custom shapes') {
                     continue;
                 }
                 $subfolders[] = $entry;
                 continue;
             }
-            if (preg_match('/\.(lyl|skf)$/i', $entry)) {
+            if (is_file($full) && preg_match('/\.(lyl|skf)$/i', $entry)) {
                 $designs[] = ['folder' => $folder, 'entry' => $entry];
             }
         }
@@ -1575,13 +1584,13 @@ function handle_save(string $root, string $folder): void
     // Moving the file can change its modification time, so the thumbnail is
     // named after the revision the project ended up with.
     $finalRevision = revision_for($savedStat);
-    if ($thumbnailBytes !== null && $finalRevision !== $savedRevision) {
+    if ($thumbnailWritten && $finalRevision !== $savedRevision) {
         @rename(thumbnail_path($folder, $fileName, $savedRevision), thumbnail_path($folder, $fileName, $finalRevision));
     }
     // Every picture of the contents that were just replaced goes, also one that another computer wrote under
     // its own time (#1874). The name the new picture was first written under is kept as well: if the rename
     // above failed, that is where it still is, and it is found there by its size.
-    remove_thumbnails($folder, $fileName, [$finalRevision, $savedRevision]);
+    remove_thumbnails($folder, $fileName, $thumbnailWritten ? [$finalRevision, $savedRevision] : []);
 
     // Also one written under this very name before: the save says what the description is now.
     @unlink(description_path($folder, $fileName, $savedRevision));

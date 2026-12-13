@@ -1410,7 +1410,7 @@ export async function POST(request: Request) {
     // Every picture of the contents that were just replaced goes, also one that another computer wrote under
     // its own time (#1874). The name the new picture was first written under is kept as well: if the rename
     // above failed, that is where it still is, and it is found there by its size.
-    await removeSharedThumbnails(folder, fileName, [project.revision, savedRevision]);
+    await removeSharedThumbnails(folder, fileName, thumbnailWritten ? [project.revision, savedRevision] : []);
     // Also one written under this very name before: the save says what the description is now.
     await fs.unlink(sharedDescriptionPath(folder, fileName, project.revision)).catch(() => undefined);
     if (savedRevision !== project.revision) await fs.unlink(sharedDescriptionPath(folder, fileName, savedRevision)).catch(() => undefined);
