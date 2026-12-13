@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { BookmarkPlus, Pencil, Trash2 } from "lucide-react";
 import { t } from "@/lib/i18n";
 import { MAX_SELECTION_SET_NAME, MAX_SELECTION_SETS, selectionSetIds, type SelectionSet } from "@/lib/selectionSets";
@@ -30,7 +30,13 @@ export function SelectionSetsSection({
 }) {
   const [editing, setEditing] = useState<string | null>(null);
   const [draft, setDraft] = useState("");
+  const editingRef = useRef<string | null>(null);
+  const draftRef = useRef("");
+  const inputRef = useRef<HTMLInputElement>(null);
+
   const start = (name: string) => {
+    editingRef.current = name;
+    draftRef.current = name;
     setEditing(name);
     setDraft(name);
   };
@@ -39,10 +45,35 @@ export function SelectionSetsSection({
     start(renaming);
     onRenameStarted?.();
   }, [renaming, onRenameStarted]);
+
   const commit = () => {
-    if (editing !== null && draft.trim() !== editing) onRename(editing, draft);
+    const current = editingRef.current;
+    if (current === null) return;
+    editingRef.current = null;
+    if (draftRef.current.trim() !== current) onRename(current, draftRef.current);
     setEditing(null);
   };
+
+  const cancel = () => {
+    editingRef.current = null;
+    setEditing(null);
+  };
+
+  const commitRef = useRef(commit);
+  commitRef.current = commit;
+
+  // Clicking the 3D viewport or a movable panel header calls preventDefault() on pointerdown, so the input never
+  // blurs on its own (Discussion #2662). Commit on any pointerdown outside the input without double-committing on blur.
+  useEffect(() => {
+    if (editing === null) return;
+    const onOutsidePointerDown = (event: globalThis.PointerEvent) => {
+      const input = inputRef.current;
+      if (!input || (event.target instanceof Node && input.contains(event.target))) return;
+      commitRef.current();
+    };
+    document.addEventListener("pointerdown", onOutsidePointerDown, true);
+    return () => document.removeEventListener("pointerdown", onOutsidePointerDown, true);
+  }, [editing]);
   if (sets.length === 0 && selectedIds.length === 0) return null;
   const full = sets.length >= MAX_SELECTION_SETS;
   return (
@@ -53,18 +84,22 @@ export function SelectionSetsSection({
           <div key={set.name} className={`outliner-set ${count === 0 ? "empty" : ""}`}>
             {editing === set.name ? (
               <input
+                ref={inputRef}
                 className="outliner-set-input"
                 aria-label={t("common.rename")}
                 value={draft}
                 maxLength={MAX_SELECTION_SET_NAME}
                 autoFocus
                 onFocus={(event) => event.currentTarget.select()}
-                onChange={(event) => setDraft(event.target.value)}
+                onChange={(event) => {
+                  draftRef.current = event.target.value;
+                  setDraft(event.target.value);
+                }}
                 onBlur={commit}
                 onKeyDown={(event) => {
                   event.stopPropagation();
                   if (event.key === "Enter") commit();
-                  else if (event.key === "Escape") setEditing(null);
+                  else if (event.key === "Escape") cancel();
                 }}
               />
             ) : (

@@ -239,5 +239,22 @@
       "da": "Et navneskilt kan nu se ud som et klassisk skilt. \"Navn på to linjer\" deler navnet ved det første mellemrum og sætter ordene under hinanden, hver linje centreret; bogstaverne beholder deres størrelse.\n\n\"Rektangulær plade\" gør hvert lag under bogstaverne til et rektangel omkring hele teksten og logoet i stedet for at følge bogstavernes kontur. Et lags ekstra bredde bestemmer marginen og runder hjørnerne, så et logo til venstre og navnet på to linjer giver det skilt, du kender fra en konference.\n\nBegge kontakter er i kortet \"Navneskilt\", og i MCP tager `layerling_layer_text` `twoLines` og `plate`.",
       "de": "Ein Namensschild kann jetzt aussehen wie ein klassisches Anstecker-Schild. *Name in zwei Zeilen* bricht den Namen am ersten Leerzeichen um und setzt die Wörter untereinander, jede Zeile mittig; die Buchstaben behalten ihre Größe.\n\n*Rechteckige Platte* macht jede Ebene unter den Buchstaben zu einem Rechteck um den ganzen Text und das Logo, statt den Buchstaben zu folgen. Die zusätzliche Breite einer Ebene bestimmt den Rand und rundet die Ecken. Mit einem Logo links und dem Namen in zwei Zeilen entsteht das Schild, wie man es von Kongressen kennt.\n\nBeide Schalter stehen in der Karte Namensschild; in MCP nimmt `layerling_layer_text` `twoLines` und `plate`."
     }
+  },
+  {
+    "topic": {
+      "en": "Object list",
+      "de": "Objektliste"
+    },
+    "title": {
+      "en": "Object list follows the selection, rename ends on any click",
+      "de": "Objektliste folgt der Auswahl, Umbenennen endet mit jedem Klick"
+    },
+    "body": {
+      "en": "Selecting a shape in the 3D view now scrolls the object list to that row when it is out of sight, while leaving already-visible rows where they are so clicking in the list never jumps.\n\nRenaming an object or a folder in the object list now finishes and keeps the new name when you click anywhere outside the input, including the 3D view or the panel's title bar, not only after pressing Enter.",
+      "de": "Wählst du eine Form in der 3D-Ansicht aus, rollt die Objektliste jetzt zu ihrem Eintrag, wenn er außerhalb des sichtbaren Bereichs liegt. Bereits sichtbare Zeilen bleiben ruhig stehen, sodass Klicks in der Liste nicht springen.\n\nDas Umbenennen eines Objekts oder Ordners in der Objektliste übernimmt den neuen Namen jetzt auch bei einem Klick irgendwo außerhalb des Feldes – einschließlich der 3D-Ansicht oder der Titelleiste –, nicht mehr nur mit Enter."
+    },
+    "guide": {
+      "section": "objectList"
+    }
   }
 ]

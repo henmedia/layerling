@@ -23,6 +23,7 @@ import {
 } from "@/lib/objectListSearch";
 import { afterListFolder, listEntries, listFolderNames, MAX_LIST_FOLDER_NAME, normalizeListFolderName, type ListEntry } from "@/lib/listFolders";
 import { objectListAnchor, objectListClickSelection } from "@/lib/objectListSelection";
+import { isRowFullyVisible, nextScrollTopForRow, targetRowIdForSelection } from "@/lib/objectListScroll";
 import { shapesOnPlate, type PlateWorkspace } from "@/lib/buildPlates";
 import { firstInnerShapeLocked, groupHeld, holdsShapeLock } from "@/lib/shapeLock";
 import type { WorkplaneShape } from "@/types/layerling";
@@ -207,9 +208,13 @@ export function ObjectListPanel({
   const [searchExpandedGroups, setSearchExpandedGroups] = useState<Record<string, boolean>>({});
   const [editingId, setEditingId] = useState<string | null>(null);
   const [editingDraft, setEditingDraft] = useState("");
+  const editingIdRef = useRef<string | null>(null);
+  const editingDraftRef = useRef("");
   const editInputRef = useRef<HTMLInputElement>(null);
   const movable = useMovablePanel("layerling.editor.objectListPosition", OBJECT_LIST_PANEL);
   const [collapsed, setCollapsed] = useState(false);
+  const collapsedRef = useRef(collapsed);
+  collapsedRef.current = collapsed;
   const [order, setOrder] = useState<ObjectListOrder>("added");
   /** Only the objects on the active build plate; without several plates it has no effect. */
   const [plateOnly, setPlateOnly] = useState(false);
@@ -219,7 +224,10 @@ export function ObjectListPanel({
   widthRef.current = width;
   /** The folders folded up; a new one starts open. */
   const [closedFolders, setClosedFolders] = useState<string[]>([]);
+  const closedFoldersRef = useRef(closedFolders);
+  closedFoldersRef.current = closedFolders;
   const [editingFolder, setEditingFolder] = useState<string | null>(null);
+  const editingFolderRef = useRef<string | null>(null);
   const folderInputRef = useRef<HTMLInputElement>(null);
 
   // Remembered in this browser, like the panel's position; read after mounting so the first render matches the server's.
@@ -348,18 +356,82 @@ export function ObjectListPanel({
     e.stopPropagation();
     // Lock shape (#1836): the name is held with the shape, so no field opens that would refuse what is typed into it.
     if (shape.shapeLocked) return;
+    const initial = getShapeDisplayName(shape);
+    editingIdRef.current = shape.id;
+    editingDraftRef.current = initial;
     setEditingId(shape.id);
-    setEditingDraft(getShapeDisplayName(shape));
+    setEditingDraft(initial);
   };
 
   const commitRename = () => {
-    const shape = editingId ? shapes.find((candidate) => candidate.id === editingId) : undefined;
-    const trimmed = editingDraft.trim();
+    const id = editingIdRef.current;
+    if (!id) return;
+    editingIdRef.current = null;
+    const shape = shapes.find((candidate) => candidate.id === id);
+    const trimmed = editingDraftRef.current.trim();
     if (shape && onRenameShape && trimmed !== getShapeDisplayName(shape)) {
       onRenameShape(shape.id, trimmed);
     }
     setEditingId(null);
   };
+
+  const cancelRename = () => {
+    editingIdRef.current = null;
+    setEditingId(null);
+  };
+
+  const commitRenameRef = useRef(commitRename);
+  commitRenameRef.current = commitRename;
+
+  // Clicking the 3D viewport or a movable panel header calls preventDefault() on pointerdown, so the input never
+  // blurs on its own (Discussion #2662). Commit on any pointerdown outside the input without double-committing on blur.
+  useEffect(() => {
+    if (!editingId) return;
+    const onOutsidePointerDown = (event: globalThis.PointerEvent) => {
+      const input = editInputRef.current;
+      if (!input || (event.target instanceof Node && input.contains(event.target))) return;
+      commitRenameRef.current();
+    };
+    document.addEventListener("pointerdown", onOutsidePointerDown, true);
+    return () => document.removeEventListener("pointerdown", onOutsidePointerDown, true);
+  }, [editingId]);
+
+  const startFolderRename = (folder: string) => {
+    editingFolderRef.current = folder;
+    setEditingFolder(folder);
+  };
+
+  const commitFolderRename = (value?: string) => {
+    const folder = editingFolderRef.current;
+    if (folder === null) return;
+    editingFolderRef.current = null;
+    setEditingFolder(null);
+    const next = normalizeListFolderName(value ?? folderInputRef.current?.value ?? "");
+    if (!next || next === folder) return;
+    if (closedFoldersRef.current.includes(folder)) {
+      keepClosedFolders([...closedFoldersRef.current.filter((name) => name !== folder && name !== next), next]);
+    }
+    folders?.onRename(folder, next);
+  };
+
+  const cancelFolderRename = () => {
+    editingFolderRef.current = null;
+    setEditingFolder(null);
+  };
+
+  const commitFolderRenameRef = useRef(commitFolderRename);
+  commitFolderRenameRef.current = commitFolderRename;
+
+  useEffect(() => {
+    if (editingFolder === null) return;
+    const onOutsidePointerDown = (event: globalThis.PointerEvent) => {
+      const input = folderInputRef.current;
+      if (!input || (event.target instanceof Node && input.contains(event.target))) return;
+      commitFolderRenameRef.current();
+    };
+    document.addEventListener("pointerdown", onOutsidePointerDown, true);
+    return () => document.removeEventListener("pointerdown", onOutsidePointerDown, true);
+  }, [editingFolder]);
 
   const handleEditKeyDown = (e: KeyboardEvent<HTMLInputElement>) => {
     if (e.key === "Enter") {
@@ -367,7 +439,7 @@ export function ObjectListPanel({
       commitRename();
     } else if (e.key === "Escape") {
       e.preventDefault();
-      setEditingId(null);
+      cancelRename();
     }
   };
 
@@ -482,7 +554,67 @@ export function ObjectListPanel({
   const dropIntoId = dropTarget && "into" in dropTarget ? dropTarget.into : undefined;
   // The same as a ref, so a quick press and release still finds it before the next render; `fromGroup` for a group's part.
   const draggedRef = useRef<{ id: string; fromGroup?: string; folder?: string } | null>(null);
+  const listWrapRef = useRef<HTMLDivElement>(null);
   const listRef = useRef<HTMLUListElement>(null);
+  const shownIdsRef = useRef(shownIds);
+  shownIdsRef.current = shownIds;
+  const selectedIdsRef = useRef(selectedIds);
+  selectedIdsRef.current = selectedIds;
+  const selectionKey = selectedIds.join("\0");
+
+  const prevSelectedIdsRef = useRef<readonly string[]>([]);
+
+  // Follow the selection when it changes (Discussion #2662): scroll to the newly added visible row when offscreen,
+  // leaving already-visible rows untouched and avoiding jumps on range/multi-add selections or deselections.
+  useEffect(() => {
+    const previousIds = prevSelectedIdsRef.current;
+    const currentIds = selectedIdsRef.current;
+    prevSelectedIdsRef.current = currentIds;
+
+    const container = listWrapRef.current;
+    const list = listRef.current;
+    if (!container || !list) return;
+
+    let containerRect: DOMRect | null = null;
+    const getContainerRect = () => (containerRect ??= container.getBoundingClientRect());
+    let rowsById: Map<string, HTMLElement> | null = null;
+    const getRowLine = (id: string): HTMLElement | null => {
+      if (!rowsById) {
+        rowsById = new Map();
+        for (const candidate of list.querySelectorAll<HTMLElement>("li[data-shape-id]")) {
+          const shapeId = candidate.dataset.shapeId;
+          if (shapeId) rowsById.set(shapeId, candidate);
+        }
+      }
+      const row = rowsById.get(id);
+      if (!row) return null;
+      return row.querySelector<HTMLElement>(":scope > .outliner-row-main") ?? row;
+    };
+
+    const targetId = targetRowIdForSelection(previousIds, currentIds, shownIdsRef.current, {
+      dragging: Boolean(draggedRef.current),
+      collapsed: collapsedRef.current,
+      isRowVisible: (id) => {
+        const line = getRowLine(id);
+        if (!line) return false;
+        const rowRect = line.getBoundingClientRect();
+        return isRowFullyVisible(getContainerRect(), rowRect);
+      },
+    });
+    if (!targetId) return;
+
+    const line = getRowLine(targetId);
+    if (!line) return;
+    const rect = getContainerRect();
+    const rowRect = line.getBoundingClientRect();
+    const nextTop = nextScrollTopForRow(
+      { top: rect.top, bottom: rect.bottom, scrollTop: container.scrollTop },
+      { top: rowRect.top, bottom: rowRect.bottom },
+    );
+    if (nextTop !== null) {
+      container.scrollTop = nextTop;
+    }
+  }, [selectionKey]);
   /** The rows as last measured, in offsets from the top of the list; every render may change them, so it measures again. */
   const rowBoundsRef = useRef<RowBounds[] | null>(null);
   useLayoutEffect(() => {
@@ -728,13 +860,6 @@ export function ObjectListPanel({
     const allSelected = members.every((shape) => selectedSet.has(shape.id));
     const allHidden = all.every((shape) => shape.hidden);
     const allLocked = all.every((shape) => shape.locked);
-    const commitFolderName = (value: string) => {
-      setEditingFolder(null);
-      const next = normalizeListFolderName(value);
-      if (!next || next === folder) return;
-      if (closedFolders.includes(folder)) keepClosedFolders([...closedFolders.filter((name) => name !== folder && name !== next), next]);
-      folders?.onRename(folder, next);
-    };
     const before = draggedId && dropTarget && "before" in dropTarget && dropTarget.before === members[0].id && dropTarget.folder === undefined;
     const into = draggedId && dropTarget && "intoFolder" in dropTarget && dropTarget.intoFolder === folder;
     // Dropped at the end of the list under this folder, closed and last: its last row is not shown, so the folder shows the mark (round 23).
@@ -806,16 +931,16 @@ export function ObjectListPanel({
                 defaultValue={folder}
                 maxLength={MAX_LIST_FOLDER_NAME}
                 aria-label={t("folders.rename")}
-                onBlur={(e) => commitFolderName(e.currentTarget.value)}
+                onBlur={(e) => commitFolderRename(e.currentTarget.value)}
                 onKeyDown={(e) => {
                   e.stopPropagation();
-                  if (e.key === "Enter") commitFolderName(e.currentTarget.value);
-                  else if (e.key === "Escape") setEditingFolder(null);
+                  if (e.key === "Enter") commitFolderRename(e.currentTarget.value);
+                  else if (e.key === "Escape") cancelFolderRename();
                 }}
                 onClick={(e) => e.stopPropagation()}
               />
             ) : (
-              <div className="outliner-label-group" onDoubleClick={() => setEditingFolder(folder)}>
+              <div className="outliner-label-group" onDoubleClick={() => startFolderRename(folder)}>
                 <span className="outliner-shape-name" title={folder}>{folder}</span>
                 <span className="outliner-shape-kind">{`${t("folders.kind")} · ${all.length}`}</span>
               </div>
@@ -829,7 +954,7 @@ export function ObjectListPanel({
               aria-label={t("folders.rename")}
               onClick={(e) => {
                 e.stopPropagation();
-                setEditingFolder(folder);
+                startFolderRename(folder);
               }}
             >
               <Pencil size={13} />
@@ -972,7 +1097,10 @@ export function ObjectListPanel({
                 ref={editInputRef}
                 className="outliner-rename-input"
                 value={editingDraft}
-                onChange={(e) => setEditingDraft(e.target.value)}
+                onChange={(e) => {
+                  editingDraftRef.current = e.target.value;
+                  setEditingDraft(e.target.value);
+                }}
                 onBlur={commitRename}
                 onKeyDown={handleEditKeyDown}
                 onClick={(e) => e.stopPropagation()}
@@ -1204,7 +1332,7 @@ export function ObjectListPanel({
       ) : null}
 
       {collapsed ? null : (
-        <div className="outliner-list-wrap">
+        <div ref={listWrapRef} className="outliner-list-wrap">
           {listedShapes.length === 0 ? (
             <div className="outliner-empty-state">
               <span>{t(filterText ? "outliner.noMatches" : plateFilter && shapes.length > 0 ? "outliner.emptyPlate" : "outliner.empty")}</span>
