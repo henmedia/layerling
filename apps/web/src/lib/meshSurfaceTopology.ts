@@ -479,11 +479,19 @@ export function buildTopology(seg: MeshSegmentation, forced: ForcedCuts = new Ma
 
 /** The chain's points in the order that is the same from either side: starting at the lower end, or for a closed one at its lowest point going towards the lower neighbour. */
 function canonicalChain(vertices: number[], closed: boolean): number[] {
-  if (!closed) return vertices[0] <= vertices[vertices.length - 1] ? vertices : vertices.slice().reverse();
+  if (!closed) {
+    for (let i = 0, j = vertices.length - 1; i < j; i += 1, j -= 1) {
+      if (vertices[i] !== vertices[j]) return vertices[i] < vertices[j] ? vertices : vertices.slice().reverse();
+    }
+    return vertices;
+  }
   let low = 0;
   for (let i = 1; i < vertices.length; i += 1) if (vertices[i] < vertices[low]) low = i;
   const rotated = vertices.slice(low).concat(vertices.slice(0, low));
-  return rotated[1] <= rotated[rotated.length - 1] ? rotated : [rotated[0], ...rotated.slice(1).reverse()];
+  for (let i = 1, j = rotated.length - 1; i < j; i += 1, j -= 1) {
+    if (rotated[i] !== rotated[j]) return rotated[i] < rotated[j] ? rotated : [rotated[0], ...rotated.slice(1).reverse()];
+  }
+  return rotated;
 }
 
 /**
