@@ -283,6 +283,19 @@ export function patchKeepingWorldCenter(shape: WorkplaneShape, patch: Partial<Wo
   };
 }
 
+/**
+ * `patchKeepingWorldCenter` for a change of an unknown kind: only when it changes the body's extent, and not when it moves
+ * the body itself. Null when the patch is to go on as it is.
+ */
+export function patchKeepingWorldCenterWhenResized(shape: WorkplaneShape, patch: Partial<WorkplaneShape>): Partial<WorkplaneShape> | null {
+  if ("x" in patch || "z" in patch || "elevation" in patch) return null;
+  const startFrame = selectionFrameForShapes([shape], [shape.id]);
+  const draftFrame = selectionFrameForShapes([builtDraft(shape, patch)], [shape.id]);
+  if (!startFrame || !draftFrame) return null;
+  const grew = Math.abs(startFrame.width - draftFrame.width) > 1e-6 || Math.abs(startFrame.depth - draftFrame.depth) > 1e-6 || Math.abs(startFrame.height - draftFrame.height) > 1e-6;
+  return grew ? patchKeepingWorldCenter(shape, patch) : null;
+}
+
 /** Round bodies whose width and depth are a diameter round their own axis. */
 const AXIS_ROUND_KINDS = new Set<string>(["cylinder", "tube", "cone", "ellipse"]);
 

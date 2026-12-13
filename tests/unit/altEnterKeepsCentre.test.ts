@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { diameterKeepsAxis, patchKeepingWorldCenter, patchWithResizeAnchor, selectionWorldYBounds } from "@/components/workplane/viewportResize";
+import { diameterKeepsAxis, patchKeepingWorldCenter, patchKeepingWorldCenterWhenResized, patchWithResizeAnchor, selectionWorldYBounds } from "@/components/workplane/viewportResize";
 import { selectionFrameForShapes } from "@/components/workplane/viewportShapeObjects";
 import { shapeCenter } from "@/components/workplane/ViewportOverlays";
 import { centerKeptOnce, withCenterKeptOnce } from "@/lib/keepProportions";
@@ -100,5 +100,17 @@ describe("the diameter of a round body lying on its side grows round its axis (D
     const raised = { ...onPlate, elevation: onPlate.elevation! + 20 } as WorkplaneShape;
     expect(diameterKeepsAxis(raised, { width: 30, depth: 30 }, "width", [0, 20])).toBe(false);
     expect(diameterKeepsAxis(raised, { width: 30, depth: 30 }, "width", [0])).toBe(true);
+  });
+});
+
+describe("The switch Grow from the middle on a change without a named axis (Discussion #2671)", () => {
+  it("keeps the middle when the extent changes and leaves a colour change alone", () => {
+    const before = lyingHole();
+    const grown = patchKeepingWorldCenterWhenResized(before, { depth: 4.5, height: 4.5 });
+    expect(grown).not.toBeNull();
+    const after = { ...before, ...grown };
+    expect(frameCentre(after).y).toBeCloseTo(frameCentre(before).y, 6);
+    expect(patchKeepingWorldCenterWhenResized(before, { color: "#123456" })).toBeNull();
+    expect(patchKeepingWorldCenterWhenResized(before, { x: 3, depth: 4.5 })).toBeNull();
   });
 });
