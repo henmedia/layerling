@@ -111,7 +111,7 @@ export const LANGUAGE_INFO: Readonly<Record<Language, LanguageInfo>> = {
     legal: { imprint: "Notis undang-undang", privacy: "Dasar privasi" },
     keyNames: { RightClick: "Klik kanan", MiddleClick: "Klik tengah" },
     asciiUmlauts: false,
-    complete: false,
+    complete: true,
   },
   th: {
     name: "ไทย",
@@ -125,7 +125,7 @@ export const LANGUAGE_INFO: Readonly<Record<Language, LanguageInfo>> = {
     legal: { imprint: "ข้อมูลทางกฎหมาย", privacy: "นโยบายความเป็นส่วนตัว" },
     keyNames: { RightClick: "คลิกขวา", MiddleClick: "คลิกกลาง" },
     asciiUmlauts: false,
-    complete: false,
+    complete: true,
   },
   de: {
     name: "Deutsch",
@@ -172,7 +172,7 @@ export const LANGUAGE_INFO: Readonly<Record<Language, LanguageInfo>> = {
       Drag: "Arrastrar",
     },
     asciiUmlauts: false,
-    complete: false,
+    complete: true,
   },
   // Norwegian Bokmål: the whole interface and the 18 chapters of the guide. Informal "du" like the German "du". Not marked
   // complete on purpose, like Finnish: sentences added later show in English until the Norwegian ones follow, so a release never
@@ -190,7 +190,7 @@ export const LANGUAGE_INFO: Readonly<Record<Language, LanguageInfo>> = {
     // Norwegian keyboards label the keys in English; only the mouse actions get Norwegian names.
     keyNames: { Space: "Mellomrom", Click: "Klikk", RightClick: "Høyreklikk", MiddleClick: "Midtklikk", Drag: "Dra" },
     asciiUmlauts: false,
-    complete: false,
+    complete: true,
   },
   nl: {
     name: "Nederlands",
@@ -245,7 +245,7 @@ export const LANGUAGE_INFO: Readonly<Record<Language, LanguageInfo>> = {
     // Polish keyboards label most keys in English; only the mouse actions get Polish names.
     keyNames: { Space: "Spacja", Click: "Klik", RightClick: "Prawy klik", MiddleClick: "Środkowy klik", Drag: "Przeciągnij" },
     asciiUmlauts: false,
-    complete: false,
+    complete: true,
   },
   tr: {
     name: "Türkçe",
@@ -261,7 +261,7 @@ export const LANGUAGE_INFO: Readonly<Record<Language, LanguageInfo>> = {
     // Turkish keyboards label the keys in English; only the mouse actions get Turkish names.
     keyNames: { Space: "Boşluk", Click: "Tık", RightClick: "Sağ tık", MiddleClick: "Orta tık", Drag: "Sürükle" },
     asciiUmlauts: false,
-    complete: false,
+    complete: true,
   },
   ru: {
     name: "Русский",
@@ -293,7 +293,7 @@ export const LANGUAGE_INFO: Readonly<Record<Language, LanguageInfo>> = {
     legal: { imprint: "Informações legais", privacy: "Política de privacidade" },
     keyNames: { Space: "Espaço", Click: "Clique", RightClick: "Clique direito", MiddleClick: "Clique do meio", Drag: "Arraste" },
     asciiUmlauts: false,
-    complete: false,
+    complete: true,
   },
   // European Portuguese: partial interface; missing sentences fall back to English.
   "pt-pt": {
@@ -308,7 +308,7 @@ export const LANGUAGE_INFO: Readonly<Record<Language, LanguageInfo>> = {
     legal: { imprint: "Informações legais", privacy: "Política de privacidade" },
     keyNames: { Space: "Espaço", Click: "Clique", RightClick: "Clique com o botão direito", MiddleClick: "Clique com o botão do meio", Drag: "Arrastar" },
     asciiUmlauts: false,
-    complete: false,
+    complete: true,
   },
   // Finnish: the whole interface and the 18 chapters of the guide. Informal "sinä" form like the German "du". Not marked complete
   // on purpose, like Korean: sentences added later show in English until the Finnish ones follow, so a release never waits for
@@ -327,7 +327,7 @@ export const LANGUAGE_INFO: Readonly<Record<Language, LanguageInfo>> = {
     // Finnish keyboards label the keys in English; only the mouse actions get Finnish names.
     keyNames: { Space: "Välilyönti", Click: "Napsautus", RightClick: "Oikea napsautus", MiddleClick: "Keskinapsautus", Drag: "Vedä" },
     asciiUmlauts: false,
-    complete: false,
+    complete: true,
   },
   // Romanian: the whole interface and the 18 chapters of the guide. Informal "tu", like the German "du". Not marked complete
   // on purpose, like Finnish and Norwegian: sentences added later show in English until the Romanian ones follow, so a release
@@ -345,7 +345,7 @@ export const LANGUAGE_INFO: Readonly<Record<Language, LanguageInfo>> = {
     // Romanian keyboards label the keys in English; only the mouse actions get Romanian names.
     keyNames: { Space: "Spațiu", Click: "Clic", RightClick: "Clic dreapta", MiddleClick: "Clic mijloc", Drag: "Trage" },
     asciiUmlauts: false,
-    complete: false,
+    complete: true,
   },
   sl: {
     name: "Slovenščina",
@@ -407,7 +407,7 @@ export const LANGUAGE_INFO: Readonly<Record<Language, LanguageInfo>> = {
     // Hungarian keyboards label the keys in English; only the mouse actions get Hungarian names.
     keyNames: { Space: "Szóköz", Click: "Kattintás", RightClick: "Jobb kattintás", MiddleClick: "Középső kattintás", Drag: "Húzás" },
     asciiUmlauts: false,
-    complete: false,
+    complete: true,
   },
   // Danish: the whole interface and the 16 chapters of the guide (PR #411). Not marked complete on purpose, like Hungarian:
   // sentences added later show in English until the Danish ones follow in a small pull request. The README stays English.
@@ -423,7 +423,7 @@ export const LANGUAGE_INFO: Readonly<Record<Language, LanguageInfo>> = {
     legal: { imprint: "Impressum", privacy: "Privatlivspolitik" },
     keyNames: { Space: "Mellemrum", RightClick: "Højreklik", MiddleClick: "Midterklik" },
     asciiUmlauts: false,
-    complete: false,
+    complete: true,
   },
   // Italiano: interfaccia e guida utente in corso di traduzione. Non viene contrassegnata
   // come completa intenzionalmente. Le frasi aggiunte successivamente rimangono in inglese
@@ -452,7 +452,7 @@ export const LANGUAGE_INFO: Readonly<Record<Language, LanguageInfo>> = {
       Drag: "Trascina",
     },
     asciiUmlauts: false,
-    complete: false,
+    complete: true,
   }, 
   // Hebrew: modern Israeli Hebrew, with the 3D-printing and CAD words Israeli makers use. Buttons
   // are in the infinitive, the way Hebrew software speaks; the layout is not mirrored, as with Arabic.
@@ -471,7 +471,7 @@ export const LANGUAGE_INFO: Readonly<Record<Language, LanguageInfo>> = {
     legal: { imprint: "פרטי המפעיל", privacy: "מדיניות פרטיות" },
     keyNames: { Space: "רווח", Click: "לחיצה", RightClick: "לחיצה ימנית", MiddleClick: "לחיצה אמצעית", Drag: "גרירה" },
     asciiUmlauts: false,
-    complete: false,
+    complete: true,
   },
   // Arabic (Modern Standard Arabic): in progress, not complete. The interface is not mirrored for
   // right-to-left yet; the sentences come first, the layout is a separate change.
@@ -488,7 +488,7 @@ export const LANGUAGE_INFO: Readonly<Record<Language, LanguageInfo>> = {
     legal: { imprint: "بيانات الناشر", privacy: "سياسة الخصوصية" },
     keyNames: { Space: "مسافة", Click: "نقرة", RightClick: "نقرة بالزر الأيمن", MiddleClick: "نقرة بالزر الأوسط", Drag: "سحب" },
     asciiUmlauts: false,
-    complete: false,
+    complete: true,
   },
   // Korean: the whole interface, the 18 chapters of the guide and a README of its own. Polite formal register (합쇼체) for
   // sentences, short noun phrases on buttons, Tinkercad's and Fusion's Korean CAD terms. Not marked complete on purpose, like
@@ -506,7 +506,7 @@ export const LANGUAGE_INFO: Readonly<Record<Language, LanguageInfo>> = {
     // Korean keyboards label the keys in English; only the mouse actions get Korean names.
     keyNames: { Space: "스페이스바", Click: "클릭", RightClick: "오른쪽 클릭", MiddleClick: "가운데 클릭", Drag: "드래그" },
     asciiUmlauts: false,
-    complete: false,
+    complete: true,
   },
   // Japanese: written for upper primary school children and their teachers, with Tinkercad's
   // Japanese terms where Tinkercad has one. The whole interface, the 18 chapters of the guide and the README are there;
@@ -523,7 +523,7 @@ export const LANGUAGE_INFO: Readonly<Record<Language, LanguageInfo>> = {
     legal: { imprint: "運営者情報", privacy: "プライバシーポリシー" },
     keyNames: { Space: "スペース", Click: "クリック", RightClick: "右クリック", MiddleClick: "中クリック", Drag: "ドラッグ" },
     asciiUmlauts: false,
-    complete: false,
+    complete: true,
   },
   // Simplified Chinese: the whole interface, the 17 chapters of the guide and a README of its own.
   // The code carries the region, as Brazilian Portuguese does, so a browser that asks for zh-CN or
@@ -541,7 +541,7 @@ export const LANGUAGE_INFO: Readonly<Record<Language, LanguageInfo>> = {
     // Chinese keyboards label the keys in English; only the mouse actions get Chinese names.
     keyNames: { Space: "空格键", Ctrl: "Ctrl", Shift: "Shift", Delete: "Delete", Backspace: "Backspace", Home: "Home", End: "End", "Page Up": "Page Up", "Page Down": "Page Down", Enter: "Enter", Click: "单击", RightClick: "右键单击", MiddleClick: "中键单击", Drag: "拖动" },
     asciiUmlauts: false,
-    complete: false,
+    complete: true,
   },
   // Traditional Chinese as written in Taiwan: the whole interface, the 17 chapters of the guide
   // and a README of its own. zh-TW, zh-Hant and the Hong Kong and Macau tags are matched to it.
@@ -558,7 +558,7 @@ export const LANGUAGE_INFO: Readonly<Record<Language, LanguageInfo>> = {
     // Chinese keyboards label the keys in English; only the mouse actions get Chinese names.
     keyNames: { Space: "空白鍵", Ctrl: "Ctrl", Shift: "Shift", Delete: "Delete", Backspace: "Backspace", Home: "Home", End: "End", "Page Up": "Page Up", "Page Down": "Page Down", Enter: "Enter", Click: "點擊", RightClick: "右鍵點擊", MiddleClick: "中鍵點擊", Drag: "拖曳" },
     asciiUmlauts: false,
-    complete: false,
+    complete: true,
   },
 };
 
