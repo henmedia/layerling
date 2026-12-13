@@ -1,4 +1,4 @@
-import { copyFile, mkdir, readdir, readFile, rm, writeFile } from "node:fs/promises";
+import { mkdir, readdir, readFile, rm, writeFile } from "node:fs/promises";
 import { existsSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
@@ -1193,17 +1193,23 @@ export async function buildGuide({ log = console.log } = {}) {
   const toolIcons = await readToolIcons();
   const environment = await readEnvironment();
   const version = JSON.parse(await readFile(join(root, "package.json"), "utf8")).version;
-  const chaptersByLanguage = {};
-  for (const language of LANGUAGE_CODES) chaptersByLanguage[language] = await readChapters(language);
+  const chaptersByLanguage = Object.fromEntries(
+    await Promise.all(LANGUAGE_CODES.map(async (language) => [language, await readChapters(language)])),
+  );
   // Every language has every chapter: its own, or the English one where it has not translated it yet.
   const effective = Object.fromEntries(LANGUAGE_CODES.map((code) => [code, effectiveChapters(code, chaptersByLanguage)]));
   const english = GUIDE_LANGUAGES.en;
   const guideIcons = await readGuideIcons(Object.values(chaptersByLanguage).flat().map((chapter) => chapter.body));
+  const values = await loadValues();
+  const englishImageDir = join(guideSource, "images", "en");
+  const englishWebps = (await readdir(englishImageDir)).filter((file) => file.endsWith(".webp"));
+  const englishImageSizes = new Map(
+    await Promise.all(englishWebps.map(async (file) => [file.slice(0, -5), webpSize(await readFile(join(englishImageDir, file)))])),
+  );
 
   for (const [language, strings] of Object.entries(GUIDE_LANGUAGES)) {
     const chapters = effective[language];
     const messages = await loadMessages(language);
-    const values = await loadValues();
     const shortcutsHtml = renderShortcuts(shortcutGroups, messages, language);
     const footer = renderFooter({ language, messages, environment, version });
     const outputRoot = join(publicDirectory, strings.dir);
@@ -1215,21 +1221,17 @@ export async function buildGuide({ log = console.log } = {}) {
     // them into each language folder cost 3 MB per language in the export, which
     // the desktop package pays for in its budget.
     const ownPictures = new Set();
-    const imageSizes = new Map();
+    const imageSizes = new Map(englishImageSizes);
     const ownImageDirectory = join(guideSource, "images", language);
     if (existsSync(ownImageDirectory)) {
-      for (const file of await readdir(ownImageDirectory)) {
-        if (!file.endsWith(".webp")) continue;
-        ownPictures.add(file.slice(0, -5));
-        await copyFile(join(ownImageDirectory, file), join(outputRoot, "img", file));
-        imageSizes.set(file.slice(0, -5), webpSize(await readFile(join(ownImageDirectory, file))));
-      }
-    }
-    for (const file of await readdir(join(guideSource, "images", "en"))) {
-      if (!file.endsWith(".webp")) continue;
-      const name = file.slice(0, -5);
-      if (imageSizes.has(name)) continue;
-      imageSizes.set(name, webpSize(await readFile(join(guideSource, "images", "en", file))));
+      const ownFiles = (await readdir(ownImageDirectory)).filter((file) => file.endsWith(".webp"));
+      await Promise.all(ownFiles.map(async (file) => {
+        const name = file.slice(0, -5);
+        ownPictures.add(name);
+        const bytes = await readFile(join(ownImageDirectory, file));
+        await writeFile(join(outputRoot, "img", file), bytes);
+        imageSizes.set(name, webpSize(bytes));
+      }));
     }
 
     /** Where a chapter lives in each language (the same page in the others), or their overview when it does not exist there. */
@@ -1248,6 +1250,7 @@ export async function buildGuide({ log = console.log } = {}) {
 
     const searchIndex = [];
     const printable = [];
+    const writes = [];
     // Each page's rendered text by its slug, for checking the links into sections once all pages of the language are there.
     const renderedPages = new Map();
     for (const [position, chapter] of chapters.entries()) {
@@ -1303,7 +1306,7 @@ export async function buildGuide({ log = console.log } = {}) {
     <script>${PRINT_SHEET_SCRIPT}</script>` : footer,
         languageLinks: languageLinksFor(chapter.number), englishPath,
       });
-      await writeFile(join(outputRoot, `${chapter.slug}.html`), page);
+      writes.push(writeFile(join(outputRoot, `${chapter.slug}.html`), page));
       printable.push({ chapter, html: rendered.html });
       renderedPages.set(chapter.slug, { file: chapter.file, html: rendered.html });
       searchIndex.push(...searchEntries({ title: chapter.title, summary: chapter.summary, html: rendered.html, path }));
@@ -1312,7 +1315,7 @@ export async function buildGuide({ log = console.log } = {}) {
     }
 
     result.warnings.push(...brokenSectionLinks(language, renderedPages));
-    await writeFile(join(outputRoot, PRINT_ALL_PAGE), renderPrintAll({ language, chapters, printable, footer, languageLinks: LANGUAGE_CODES.map((code) => ({ code, name: LANGUAGE_INFO[code].name, htmlLang: GUIDE_LANGUAGES[code].htmlLang, href: `/${GUIDE_LANGUAGES[code].dir}/${PRINT_ALL_PAGE}` })) }));
+    writes.push(writeFile(join(outputRoot, PRINT_ALL_PAGE), renderPrintAll({ language, chapters, printable, footer, languageLinks: LANGUAGE_CODES.map((code) => ({ code, name: LANGUAGE_INFO[code].name, htmlLang: GUIDE_LANGUAGES[code].htmlLang, href: `/${GUIDE_LANGUAGES[code].dir}/${PRINT_ALL_PAGE}` })) })));
 
     const cards = chapters
       .map((chapter) => `<li><a href="/${strings.dir}/${chapter.slug}.html"><b>${escapeHtml(chapter.title)}</b><span>${escapeHtml(chapter.summary)}</span></a></li>`)
@@ -1328,8 +1331,9 @@ export async function buildGuide({ log = console.log } = {}) {
       body: `<h1>${escapeHtml(strings.site)}</h1>\n<p class="lead">${escapeHtml(strings.overviewLead)}</p>\n${faqLink}${printLink(strings, "in-page")}\n<ul class="cards">${cards}</ul>`,
       languageLinks: languageLinksFor(null),
     });
-    await writeFile(join(outputRoot, "index.html"), indexPage);
-    await writeFile(join(outputRoot, "search-index.json"), JSON.stringify(searchIndex));
+    writes.push(writeFile(join(outputRoot, "index.html"), indexPage));
+    writes.push(writeFile(join(outputRoot, "search-index.json"), JSON.stringify(searchIndex)));
+    await Promise.all(writes);
     result.pages.unshift({ path: indexPath, alternates: indexAlternates });
   }
 
