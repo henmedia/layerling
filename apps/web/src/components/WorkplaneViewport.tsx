@@ -7140,6 +7140,7 @@ export function WorkplaneViewport({
 
   const handleRulerDuplicatePointerDown = useCallback((event: ReactPointerEvent<HTMLButtonElement>, item: RulerDimensionOverlayItem) => {
     event.stopPropagation();
+    if (event.button !== 0) return;
     const shape = shapesRef.current.find((entry) => entry.id === item.shapeId);
     const ruler = shapesRef.current.find((entry) => entry.id === item.rulerId);
     if (!shape || !ruler) return;
@@ -7155,7 +7156,7 @@ export function WorkplaneViewport({
       depth: shapeDepth(shape),
     });
     if (!match) return;
-    capturePointer(event.target as HTMLButtonElement, event.pointerId);
+    capturePointer(event.currentTarget, event.pointerId);
     // Der Ziehpunkt haengt ueber der Arbeitsflaeche - die Ruecknahme muss auf
     // dieselbe Hoehe zielen, sonst verschiebt die Kamera-Schraege den
     // zurueckgerechneten Punkt naeher an sich heran (Parallaxenfehler).
@@ -7625,6 +7626,7 @@ export function WorkplaneViewport({
 
   const handleNotePinPointerDown = useCallback((event: ReactPointerEvent<HTMLButtonElement>, noteId: string) => {
     event.stopPropagation();
+    if (event.button !== 0) return;
     // The tape measure takes a reference point as a measuring point; the pin sits right on the point and would catch the click (#334).
     const pinned = notesRef.current.find((candidate) => candidate.id === noteId);
     if (tapeModeRef.current && !tapeMoveModeRef.current && !tapeDeleteModeRef.current && pinned?.kind === "point" && event.button === 0) {
@@ -8244,6 +8246,7 @@ export function WorkplaneViewport({
 
   /** Dragging an arm's end makes the arm as long as the pointer is far from the corner along it, in whole millimetres (Discussion #1469). */
   const handleCornerRulerArmPointerDown = useCallback((event: ReactPointerEvent<SVGCircleElement>, id: string, arm: CornerRulerAxis) => {
+    if (event.button !== 0) return;
     event.preventDefault();
     event.stopPropagation();
     cornerRulerArmDragRef.current = { id, arm, pointerId: event.pointerId };
@@ -8293,7 +8296,7 @@ export function WorkplaneViewport({
 
   const handleCornerRulerArmPointerUp = useCallback((event: ReactPointerEvent<SVGCircleElement>, id: string, arm: CornerRulerAxis) => {
     const drag = cornerRulerArmDragRef.current;
-    if (!drag || drag.id !== id || drag.arm !== arm) return;
+    if (!drag || drag.id !== id || drag.arm !== arm || drag.pointerId !== event.pointerId) return;
     cornerRulerArmDragRef.current = null;
     if (event.currentTarget.hasPointerCapture(event.pointerId)) {
       event.currentTarget.releasePointerCapture(event.pointerId);
@@ -8408,6 +8411,16 @@ export function WorkplaneViewport({
       cameraTouchRef.current = false;
       touchEmptyTapRef.current = null;
       slicerEmptyPressRef.current = null;
+      if (transformRef.current) {
+        cancelActiveDragRef.current();
+      }
+      if (rulerDuplicateDragRef.current) {
+        rulerDuplicateDragRef.current = null;
+        setRulerDuplicatePreview(null);
+      }
+      noteDragRef.current = null;
+      cornerRulerDragRef.current = null;
+      cornerRulerArmDragRef.current = null;
       if (moldDragRef.current || splitDragRef.current) {
         moldDragRef.current = null;
         if (splitDragRef.current) {
@@ -10065,6 +10078,7 @@ export function WorkplaneViewport({
       // would write its start places over whatever happened since, such as a body set down on a face (#619).
       if (drag.pointerId !== event.pointerId) {
         cancelGestureForCamera();
+        if (state) state.controls.enabled = true;
         return;
       }
 
