@@ -1,13 +1,14 @@
 "use client";
 
 import { AlertTriangle, CircleCheck, CircleSlash, Download, Eye, LoaderCircle, RefreshCw, X } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { GuideHelpLink } from "@/components/GuideHelpLink";
 import { MovableToolPanel } from "@/components/workplane/MovableToolPanel";
 import type { ClearanceBox } from "@/lib/clearanceCheck";
 import { COMMAND_SHORTCUTS } from "@/lib/commandKeywords";
 import { formatEstimateNumber } from "@/lib/editorBooleans";
 import { formatTriangleCount } from "@/lib/editorMeshCore";
+import { markEscapeHandled } from "@/lib/escapeHandled";
 import { t } from "@/lib/i18n";
 import { comboLabel } from "@/lib/keyNames";
 import { overhangFiguresText } from "@/lib/overhangFigures";
@@ -143,10 +144,15 @@ function NozzleChoice({ nozzle, disabled, workspace, onChange }: { nozzle: numbe
   const format = (value: number) => formatEstimateNumber(value, 2);
   const [draft, setDraft] = useState(format(nozzle));
   const [editing, setEditing] = useState(false);
+  const cancelledRef = useRef(false);
   useEffect(() => {
     if (!editing) setDraft(format(nozzle));
   }, [editing, nozzle]);
   const take = () => {
+    if (cancelledRef.current) {
+      cancelledRef.current = false;
+      return;
+    }
     setEditing(false);
     const typed = Number(draft.trim().replace(",", "."));
     if (!Number.isFinite(typed) || typed <= 0) {
@@ -173,13 +179,25 @@ function NozzleChoice({ nozzle, disabled, workspace, onChange }: { nozzle: numbe
             aria-label={t("printCheck.nozzleField")}
             value={draft}
             disabled={disabled}
-            onFocus={() => setEditing(true)}
+            onFocus={() => {
+              cancelledRef.current = false;
+              setEditing(true);
+            }}
             onChange={(event) => setDraft(event.currentTarget.value)}
             onBlur={take}
             onKeyDown={(event) => {
               if (event.key === "Enter") {
                 event.preventDefault();
                 take();
+              } else if (event.key === "Escape") {
+                event.preventDefault();
+                event.stopPropagation();
+                markEscapeHandled(event.nativeEvent);
+                cancelledRef.current = true;
+                setDraft(format(nozzle));
+                setEditing(false);
+                event.currentTarget.blur();
+                cancelledRef.current = false;
               }
             }}
           />
