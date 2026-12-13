@@ -755,7 +755,12 @@ function forgetTextPayload(text: string) {
 
 async function encodeTextPayload(text: string): Promise<EncodedAssetPayload> {
   const bytes = strToU8(text);
-  return { bytes, sha256: await sha256Hex(bytes) };
+  const sha256 = await sha256Hex(bytes);
+  // A large text (the B-rep of an exact body) is not held as bytes beside the text itself: each history step that
+  // has its own keeps its payload through the remembered state, and 20 steps of a 15 MB body held 300 MB of copies.
+  // As for meshes, only the hash and length stay and the bytes are made again from the text when a save needs them
+  // (Antigravity round 40).
+  return { bytes: bytes.byteLength >= LAZY_ASSET_BYTES ? lazyAssetFile(bytes, () => strToU8(text)) : bytes, sha256 };
 }
 
 function encodedTextPayload(text: string) {
@@ -1620,6 +1625,9 @@ function inspectZipBeforeExpansion(bytes: Uint8Array, options: { totalByCaller?:
   let hasProject = false;
   const names = new Set<string>();
   const sizes = new Map<string, number>();
+  // The files the package holds without deflate (attached photos and PDF files, see exportLylProject), by the name
+  // they are unpacked under: a package written again keeps them so instead of deflating them for nothing.
+  const stored = new Set<string>();
   for (let index = 0; index < entryCount; index += 1) {
     if (offset + 46 > bytes.byteLength || view.getUint32(offset, true) !== 0x02014b50) throw new Error(".lyl package directory is malformed");
     const flags = view.getUint16(offset + 8, true);
@@ -1639,6 +1647,7 @@ function inspectZipBeforeExpansion(bytes: Uint8Array, options: { totalByCaller?:
     // so the sizes are kept under that name, added up where two entries come to the same one (#2626, Antigravity).
     const unpackedAs = flags & 2048 ? name : strFromU8(bytes.subarray(offset + 46, offset + 46 + nameLength), true);
     sizes.set(unpackedAs, (sizes.get(unpackedAs) ?? 0) + expanded);
+    if (method === 0) stored.add(unpackedAs);
     if (expanded > LYL_LIMITS.assetBytes && name !== "project.json") throw new Error(`Asset '${name}' exceeds the expansion limit`);
     if (name === "project.json") {
       hasProject = true;
@@ -1649,7 +1658,7 @@ function inspectZipBeforeExpansion(bytes: Uint8Array, options: { totalByCaller?:
     offset = end;
   }
   if (!hasProject) throw new Error(".lyl package is missing project.json");
-  return { sizes, expandedBytes };
+  return { sizes, expandedBytes, stored };
 }
 
 const EXPANDED_LIMIT_MESSAGE = ".lyl package expands beyond the 1 GB safety limit";
@@ -3600,7 +3609,10 @@ export async function withLylProjectName(input: ArrayBuffer | Uint8Array, projec
     else delete raw.metadata.description;
   }
   files["project.json"] = strToU8(JSON.stringify(raw));
-  return zipAsync(Object.fromEntries(Object.entries(files).sort(([a], [b]) => a.localeCompare(b))), 1);
+  // What went in without deflate (attached photos and PDF files) goes in so again (Antigravity round 40).
+  const { stored } = inspectZipBeforeExpansion(bytes);
+  stored.delete("project.json");
+  return zipAsync(Object.fromEntries(Object.entries(files).sort(([a], [b]) => a.localeCompare(b))), 1, stored);
 }
 
 /**
@@ -3622,10 +3634,12 @@ export async function withLylThumbnail(input: ArrayBuffer | Uint8Array, png: Uin
   const bytes = projectInputBytes(input);
   const prefix = strFromU8(bytes.subarray(0, Math.min(bytes.length, 64))).trimStart();
   if (!png || png.byteLength === 0 || prefix.startsWith("{")) return bytes;
-  inspectZipBeforeExpansion(bytes);
+  const { stored } = inspectZipBeforeExpansion(bytes);
   const files = await unzipAsync(bytes);
   files[LYL_THUMBNAIL_FILE] = png;
-  return zipAsync(Object.fromEntries(Object.entries(files).sort(([a], [b]) => a.localeCompare(b))), 1);
+  stored.delete(LYL_THUMBNAIL_FILE);
+  // What went in without deflate (attached photos and PDF files) goes in so again (Antigravity round 40).
+  return zipAsync(Object.fromEntries(Object.entries(files).sort(([a], [b]) => a.localeCompare(b))), 1, stored);
 }
 
 export async function importLylProject(input: ArrayBuffer | Uint8Array, options: ImportLylOptions = {}): Promise<LylRestoredProject> {

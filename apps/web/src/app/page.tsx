@@ -1485,6 +1485,14 @@ export default function Home() {
    * to it. Only such an entry may leave memory (releaseIdleProjectShapes); one that is not yet stored stays.
    */
   const storedShapeEntriesRef = useRef(new WeakSet<ProjectShapeCacheEntry>());
+  /**
+   * A design made, opened from a file, imported, copied or cut from the start page is saved before it goes into
+   * memory: once that save holds the whole history, the entry may leave memory like one read from the storage. Without
+   * the mark it stayed until the tab was closed, unless it was edited (Antigravity round 40).
+   */
+  const markEntryStored = (entry: ProjectShapeCacheEntry, saved: ProjectShapesSaveResult | void) => {
+    if (saved && !saved.historyTrimmed && !saved.skipped) storedShapeEntriesRef.current.add(entry);
+  };
   // Designs whose card counts shapes but whose content the browser no longer holds, already said so this visit (#2411).
   const contentMissingShownRef = useRef(new Set<string>());
   const projectsJsonRef = useRef("");
@@ -1797,7 +1805,7 @@ export default function Home() {
         void Promise.all(Object.entries(entries).map(async ([projectId, entry]) => {
           const project = storedProjects.find((candidate) => candidate.id === projectId);
           // A card that is gone has nothing to store; one that could not be stored keeps its shapes in the list.
-          if (project) await saveProjectShapes(projectId, entry, projectShapeSaveContext(project));
+          if (project) markEntryStored(entry, await saveProjectShapes(projectId, entry, projectShapeSaveContext(project)));
           delete legacyShapesPendingRef.current[projectId];
         })).catch(() => {
           setDashboardNotice(t("notice.projectShapesMigrateFailed"));
@@ -2528,15 +2536,17 @@ export default function Home() {
   const createAndOpenProject = (name?: string, options: { keepQuery?: boolean } = {}) => {
     const project = newProject(name ?? t("dashboard.untitledDesign", { number: projects.length + 1 }), projects.length, 0, openFolderId);
     seedStartCornerRuler(project.id, project.workspace);
+    // One entry for memory and the save, so the stored mark below is on the entry memory holds (Antigravity round 40).
+    const entry = projectShapeCacheEntry(project.revision ?? project.updatedAt, []);
     setProjectShapesById((current) => ({
       ...current,
-      [project.id]: projectShapeCacheEntry(project.revision ?? project.updatedAt, []),
+      [project.id]: entry,
     }));
     void saveProjectShapes(
       project.id,
-      projectShapeCacheEntry(project.revision ?? project.updatedAt, []),
+      entry,
       projectShapeSaveContext(project),
-    ).catch(() => {
+    ).then((saved) => markEntryStored(entry, saved)).catch(() => {
       setDashboardNotice(t("notice.projectShapesPrepareFailed"));
     });
     setProjects((current) => [project, ...current]);
@@ -2611,7 +2621,7 @@ export default function Home() {
         // written from the card there): the copy's older values would go back into the file with the next save.
         writeReplacedSidecars(project.id, restored);
       }
-      await saveProjectShapes(project.id, entry, projectShapeSaveContext(project));
+      markEntryStored(entry, await saveProjectShapes(project.id, entry, projectShapeSaveContext(project)));
       step = 4;
       // A file opened as a new design goes where new designs go; a server design is there already.
       const { project: placed, problem } = sharedProject || existing ? { project } : await placeNewDesignRef.current(project);
@@ -2974,7 +2984,7 @@ export default function Home() {
         // older values would go into the design kept here. The view stays the copy's own.
         writeReplacedSidecars(project.id, restored);
       }
-      await saveProjectShapes(project.id, entry, projectShapeSaveContext(project));
+      markEntryStored(entry, await saveProjectShapes(project.id, entry, projectShapeSaveContext(project)));
       setProjectShapesById((current) => ({ ...current, [project.id]: entry }));
       updateProjectsNow((current) => existing
         ? current.map((candidate) => (candidate.id === project.id ? project : candidate))
@@ -3084,7 +3094,10 @@ export default function Home() {
     const { withLylThumbnail } = await loadLylProject();
     const bytes = await withLylThumbnail(packed.bytes, await projectThumbnailPngBytes(project.thumbnailUrl).catch(() => null));
     const { fileName } = sharedProjectSaveTarget({ projectName: project.name, exportName: project.name, binding: undefined });
-    const body = bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength) as ArrayBuffer;
+    // A package that fills its buffer goes as it is: copying it cost another whole package in memory (Antigravity round 40).
+    const body = (bytes.byteOffset === 0 && bytes.byteLength === bytes.buffer.byteLength
+      ? bytes.buffer
+      : bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength)) as ArrayBuffer;
     const projectBlob = new Blob([body], { type: LYL_MEDIA_TYPE });
     // The card keeps its picture when it has one. Without a picture the upload
     // is the bare package, which both endpoints accept.
@@ -3277,7 +3290,7 @@ export default function Home() {
     seedStartCornerRuler(project.id, project.workspace);
     const entry = projectShapeCacheEntry(project.revision ?? project.updatedAt, []);
     setProjectShapesById((current) => ({ ...current, [project.id]: entry }));
-    await saveProjectShapes(project.id, entry, projectShapeSaveContext(project)).catch(() => {
+    await saveProjectShapes(project.id, entry, projectShapeSaveContext(project)).then((saved) => markEntryStored(entry, saved)).catch(() => {
       setDashboardNotice(t("notice.projectShapesPrepareFailed"));
     });
 
@@ -4140,7 +4153,7 @@ export default function Home() {
         const revision = project.revision ?? project.updatedAt;
         await loadEditorHistory();
         const entry = projectShapeCacheEntry(revision, importedShapes, undefined, undefined, dedupeProjectAssets(importedAssets));
-        await saveProjectShapes(project.id, entry, projectShapeSaveContext(project));
+        markEntryStored(entry, await saveProjectShapes(project.id, entry, projectShapeSaveContext(project)));
         setProjectShapesById((current) => ({
           ...current,
           [project.id]: entry,
@@ -4314,7 +4327,7 @@ export default function Home() {
       const revision = await claimStoredWriteRevision(projectId, Math.max(Date.now(), (project.revision ?? 0) + 1));
       await loadEditorHistory();
       const entry = projectShapeCacheEntry(revision, current?.shapes ?? stored.shapes ?? [], current ? [current] : undefined, 0, stored.assets ?? [], stored.attachments);
-      await saveProjectShapes(projectId, entry, projectShapeSaveContext(project));
+      markEntryStored(entry, await saveProjectShapes(projectId, entry, projectShapeSaveContext(project)));
       // The cut entry is newer than any stored revision, so the editor takes it instead of reading the package again.
       setProjectShapesById((existing) => ({ ...existing, [projectId]: entry }));
       setDashboardNotice("");
@@ -4359,7 +4372,7 @@ export default function Home() {
       // The drawing number and revision go with it, to be changed for the copy's own drawings.
       writeDesignDrawingInfo(copy.id, readDesignDrawingInfo(source.id));
       writeDesignDescription(copy.id, readDesignDescription(source.id));
-      await saveProjectShapes(copy.id, entry, projectShapeSaveContext(copy));
+      markEntryStored(entry, await saveProjectShapes(copy.id, entry, projectShapeSaveContext(copy)));
       const picture = await projectThumbnailDataUrl(source.thumbnailUrl);
       // With new designs on the server, the copy goes there too, beside a server original or into the open folder. The
       // picture goes up with it, or the server's card stays without one (Antigravity round 34); the card here gets its
@@ -4418,7 +4431,7 @@ export default function Home() {
       sketchPlacementWorkplane: request.placementWorkplane,
     };
     const entry = projectShapeCacheEntryFromEditor(now, request.shapes, request.history, request.historyIndex, request.assets, request.attachments);
-    await saveProjectShapes(copy.id, entry, projectShapeSaveContext(copy));
+    markEntryStored(entry, await saveProjectShapes(copy.id, entry, projectShapeSaveContext(copy)));
     // With new designs on the server, the state goes there too, beside a server original or into the open folder, with
     // its picture (Antigravity round 34); the card here gets the picture below, as before.
     const placement = await placeNewDesign(request.thumbnailDataUrl ? { ...copy, thumbnailUrl: request.thumbnailDataUrl } : copy, source?.sharedProject?.path ?? sharedPathRef.current);
