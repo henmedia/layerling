@@ -7748,6 +7748,8 @@ function getShapeProperties(shape: WorkplaneShape, onUpdate: ShapeInspectorUpdat
  * height comes out in whole millimetres instead of 0.81 steps of one pixel; typing and the arrow keys stay exact.
  */
 const SliderSnapContext = createContext(0);
+/** The selected body's id (or ids), so an open field drops its draft if the selection changes before blur. */
+export const ShapeTargetContext = createContext<string | null>(null);
 
 /** The most parts a group's card lists with their own colours; a bigger group is coloured in its own editing. */
 const PART_COLOR_LIMIT = 12;
@@ -8499,6 +8501,7 @@ export function ShapeInspector({
   }, [editingName]);
 
   return (
+    <ShapeTargetContext.Provider value={shape.id}>
     <SliderSnapContext.Provider value={snapGridStep(snap)}>
     <aside
       ref={inspectorRef}
@@ -9597,6 +9600,7 @@ export function ShapeInspector({
       ) : null}
     </aside>
     </SliderSnapContext.Provider>
+    </ShapeTargetContext.Provider>
   );
 }
 
@@ -9656,14 +9660,26 @@ export function CompactMeasureField({ label, value, min, max, workspace, disable
   onChange: (value: number) => void;
   onInteractionActiveChange?: (active: boolean) => void;
 }) {
+  const targetId = useContext(ShapeTargetContext);
+  const inputRef = useRef<HTMLInputElement>(null);
+  const editingTargetRef = useRef<string | null>(null);
   const holdInteraction = useInteractionHold(onInteractionActiveChange);
   const step = displayStepFromMillimeters(0.1, workspace);
   const shown = formatPropertyNumber(millimetersToDisplay(value, workspace), workspace.accuracy, step);
   const [draft, setDraft] = useState<string | null>(null);
   // Escape leaves the field: its blur runs at once, with the text typed still in this render's draft, and must not hand it on.
   const cancelledRef = useRef(false);
+  useEffect(() => {
+    if (editingTargetRef.current === null || editingTargetRef.current === targetId) return;
+    editingTargetRef.current = null;
+    cancelledRef.current = true;
+    setDraft(null);
+    holdInteraction(false);
+    inputRef.current?.blur();
+  }, [targetId, holdInteraction]);
   const set = (display: number) => onChange(clamp(displayToMillimeters(display, workspace), min, max));
   const commit = () => {
+    editingTargetRef.current = null;
     holdInteraction(false);
     if (cancelledRef.current) {
       cancelledRef.current = false;
@@ -9677,6 +9693,7 @@ export function CompactMeasureField({ label, value, min, max, workspace, disable
   };
   return (
     <input
+      ref={inputRef}
       className="name-tag-measure"
       type="text"
       inputMode="decimal"
@@ -9686,6 +9703,7 @@ export function CompactMeasureField({ label, value, min, max, workspace, disable
       disabled={disabled}
       onFocus={(event) => {
         cancelledRef.current = false;
+        editingTargetRef.current = targetId;
         holdInteraction(true);
         setDraft(shown);
         selectWholeValue(event.currentTarget);
@@ -9697,6 +9715,7 @@ export function CompactMeasureField({ label, value, min, max, workspace, disable
           event.currentTarget.blur();
         } else if (event.key === "Escape") {
           event.preventDefault();
+          editingTargetRef.current = null;
           cancelledRef.current = true;
           setDraft(null);
           event.currentTarget.blur();
@@ -10001,7 +10020,7 @@ function TagBackFields({ back, layers, flush, font, followsTag, workspace, disab
           {kept.fill ? (
             <div className="tag-back-fill">
               <label className="name-tag-swatch" style={{ "--swatch": kept.fill } as CSSProperties} title={t("tagBack.fillColor")}>
-                <CustomColorInput color={kept.fill} disabled={disabled || empty} onCommit={(fill) => change({ fill })} onInteractionActiveChange={onInteractionActiveChange} />
+                <CustomColorInput color={kept.fill} ariaLabel={t("tagBack.fillColor")} disabled={disabled || empty} onCommit={(fill) => change({ fill })} onInteractionActiveChange={onInteractionActiveChange} />
               </label>
               <span>{t("tagBack.fillColor")}</span>
             </div>
@@ -13100,9 +13119,9 @@ function ShapePropertyRows({
     });
     return (
       <>
-        {groups.map(({ section, rows }) => {
+        {groups.map(({ section, rows }, index) => {
           const inner = <ShapePropertyRows properties={rows} defaults={defaults} workspace={workspace} disabled={disabled} formulas={formulas} onFormula={onFormula} onInteractionActiveChange={onInteractionActiveChange} />;
-          return section ? <PropertySection key={section} title={t(section)}>{inner}</PropertySection> : <Fragment key="rows">{inner}</Fragment>;
+          return section ? <PropertySection key={section} title={t(section)}>{inner}</PropertySection> : <Fragment key={rows[0]?.id ?? index}>{inner}</Fragment>;
         })}
       </>
     );
@@ -13311,8 +13330,9 @@ function useInteractionHold(onInteractionActiveChange?: (active: boolean) => voi
  * Farbe aendert - frueher wurde es dabei ausgetauscht, waehrend es noch den
  * Fokus hatte, und eine zweite eigene Farbe kam gar nicht mehr an.
  */
-function CustomColorInput({ color, disabled, onCommit, onInteractionActiveChange }: {
+function CustomColorInput({ color, ariaLabel, disabled, onCommit, onInteractionActiveChange }: {
   color: string;
+  ariaLabel?: string;
   disabled?: boolean;
   onCommit: (color: string) => void;
   onInteractionActiveChange?: (active: boolean) => void;
@@ -13339,6 +13359,7 @@ function CustomColorInput({ color, disabled, onCommit, onInteractionActiveChange
     <input
       ref={inputRef}
       type="color"
+      aria-label={ariaLabel}
       defaultValue={color}
       disabled={disabled}
       onFocus={() => holdInteraction(true)}
@@ -13360,6 +13381,9 @@ function HexColorField({ color, placeholder, disabled, onCommit, onInteractionAc
   onCommit: (color: string) => void;
   onInteractionActiveChange?: (active: boolean) => void;
 }) {
+  const targetId = useContext(ShapeTargetContext);
+  const inputRef = useRef<HTMLInputElement>(null);
+  const editingTargetRef = useRef<string | null>(null);
   const [draft, setDraft] = useState<string | null>(null);
   // The typed text, read at once: Esc blurs the field before React has the cleared draft.
   const draftRef = useRef<string | null>(null);
@@ -13369,6 +13393,13 @@ function HexColorField({ color, placeholder, disabled, onCommit, onInteractionAc
     draftRef.current = value;
     setDraft(value);
   };
+  useEffect(() => {
+    if (editingTargetRef.current === null || editingTargetRef.current === targetId) return;
+    editingTargetRef.current = null;
+    setTyped(null);
+    holdInteraction(false);
+    inputRef.current?.blur();
+  }, [targetId, holdInteraction]);
   const commit = () => {
     const typed = draftRef.current;
     if (typed === null) return;
@@ -13378,6 +13409,7 @@ function HexColorField({ color, placeholder, disabled, onCommit, onInteractionAc
   };
   return (
     <input
+      ref={inputRef}
       className="color-value color-hex-input"
       type="text"
       value={draft ?? color?.toUpperCase() ?? ""}
@@ -13390,10 +13422,12 @@ function HexColorField({ color, placeholder, disabled, onCommit, onInteractionAc
       aria-label={label}
       onChange={(event) => setTyped(event.target.value)}
       onFocus={(event) => {
+        editingTargetRef.current = targetId;
         holdInteraction(true);
         event.currentTarget.select();
       }}
       onBlur={() => {
+        editingTargetRef.current = null;
         holdInteraction(false);
         commit();
       }}
@@ -13404,6 +13438,7 @@ function HexColorField({ color, placeholder, disabled, onCommit, onInteractionAc
           commit();
         } else if (event.key === "Escape") {
           event.preventDefault();
+          editingTargetRef.current = null;
           setTyped(null);
           event.currentTarget.blur();
         }
@@ -13464,6 +13499,9 @@ function GroupHolesCard({
     setDraftOne(null);
     setDraftCircle(null);
   }, [shape]);
+  useEffect(() => {
+    pendingRef.current = null;
+  }, [shape.id]);
   if (!holes.length) return null;
   const allSame = holes.every((hole) => Math.abs(hole.diameter - holes[0].diameter) < 1e-3);
   const shownAll = draftAll ?? holes[0].diameter;
@@ -13569,6 +13607,8 @@ export function RangeProperty({
   onPercent?: (percent: number) => void;
 }) {
   const [infoOpen, setInfoOpen] = useState(false);
+  const targetId = useContext(ShapeTargetContext);
+  const editingTargetRef = useRef<string | null>(null);
   const holdInteraction = useInteractionHold(onInteractionActiveChange);
   const snapStepMm = useContext(SliderSnapContext);
   const draggingSliderRef = useRef(false);
@@ -13576,6 +13616,8 @@ export function RangeProperty({
   const sliderFromRef = useRef(0);
   // Firefox sends one last value after the pointer is up, so a drag ends a moment later than the pointer does.
   const sliderReleaseTimerRef = useRef<number | undefined>(undefined);
+  const sliderReleaseListenerRef = useRef<(() => void) | null>(null);
+  const wheelFollowCleanupRef = useRef<(() => void) | null>(null);
   const endSliderDrag = () => {
     window.clearTimeout(sliderReleaseTimerRef.current);
     sliderReleaseTimerRef.current = window.setTimeout(() => { draggingSliderRef.current = false; }, 120);
@@ -13722,6 +13764,7 @@ export function RangeProperty({
     if (Math.abs(moved) >= 1) scrollingAncestor(input)?.scrollBy({ top: moved, behavior: "instant" });
   };
   const holdFieldUnderPointer = () => {
+    wheelFollowCleanupRef.current?.();
     // Where the panel cannot scroll far enough the field still moves: until the wheel rests, its turns stay with the
     // field wherever the pointer ended up, rather than zooming the view or scrolling the panel.
     const forward = (event: WheelEvent) => {
@@ -13730,19 +13773,44 @@ export function RangeProperty({
       event.stopPropagation();
       wheelHandlerRef.current?.(event);
     };
-    window.addEventListener("wheel", forward, { capture: true, passive: false });
-    // The shape changes in the editor, which can paint the hint a frame or two later than this field's own render.
-    const follow = () => {
-      keepFieldInPlace();
-      if (wheelAnchorRef.current && performance.now() < wheelAnchorRef.current.until) {
-        requestAnimationFrame(follow);
-        return;
+    let frameId = 0;
+    const stop = () => {
+      if (frameId) {
+        cancelAnimationFrame(frameId);
+        frameId = 0;
       }
       wheelAnchorRef.current = null;
       window.removeEventListener("wheel", forward, true);
+      if (wheelFollowCleanupRef.current === stop) wheelFollowCleanupRef.current = null;
     };
-    requestAnimationFrame(follow);
+    wheelFollowCleanupRef.current = stop;
+    window.addEventListener("wheel", forward, { capture: true, passive: false });
+    // The shape changes in the editor, which can paint the hint a frame or two later than this field's own render.
+    const follow = () => {
+      frameId = 0;
+      keepFieldInPlace();
+      if (wheelAnchorRef.current && performance.now() < wheelAnchorRef.current.until) {
+        frameId = requestAnimationFrame(follow);
+        return;
+      }
+      stop();
+    };
+    frameId = requestAnimationFrame(follow);
   };
+  useEffect(() => () => {
+    window.clearTimeout(sliderReleaseTimerRef.current);
+    sliderReleaseListenerRef.current?.();
+    wheelFollowCleanupRef.current?.();
+  }, []);
+  useEffect(() => {
+    if (editingTargetRef.current === null || editingTargetRef.current === targetId) return;
+    editingTargetRef.current = null;
+    cancelledRef.current = true;
+    keepSelectedRef.current = false;
+    setEditing(false);
+    holdInteraction(false);
+    numberInputRef.current?.blur();
+  }, [targetId, holdInteraction]);
   useLayoutEffect(() => {
     const input = numberInputRef.current;
     if (keepSelectedRef.current && input && document.activeElement === input) selectWholeValue(input);
@@ -13813,6 +13881,7 @@ export function RangeProperty({
             data-formula={shownFormula ? "" : undefined}
             onFocus={(event) => {
               cancelledRef.current = false;
+              editingTargetRef.current = targetId;
               holdInteraction(true);
               const opening = openingDraft();
               openedWithRef.current = opening;
@@ -13825,6 +13894,7 @@ export function RangeProperty({
               setDraft(event.currentTarget.value);
             }}
             onBlur={() => {
+              editingTargetRef.current = null;
               keepSelectedRef.current = false;
               if (cancelledRef.current) {
                 cancelledRef.current = false;
@@ -13844,6 +13914,7 @@ export function RangeProperty({
                 // Escape leaves the field with its value as it was: it stayed in the field, still taking keys, which changed
                 // the hidden draft and were handed on when it was left later (Antigravity, round 21).
                 event.preventDefault();
+                editingTargetRef.current = null;
                 cancelledRef.current = true;
                 setDraft(openingDraft());
                 setEditing(false);
@@ -13861,6 +13932,7 @@ export function RangeProperty({
       <div className="range-control">
         <input
           type="range"
+          aria-label={label}
           // Out of the Tab order: the number field above is the keyboard's way in, and Tab goes on to the next value (#300).
           tabIndex={-1}
           min={controlMin}
@@ -13872,15 +13944,22 @@ export function RangeProperty({
           onBlur={() => holdInteraction(false, "slider")}
           onPointerDown={() => {
             window.clearTimeout(sliderReleaseTimerRef.current);
+            sliderReleaseListenerRef.current?.();
             draggingSliderRef.current = true;
             sliderFromRef.current = controlValue;
             holdInteraction(true, "slider");
             // A button let go outside the slider never reaches it: the window hears it, so the slider's hold cannot stay.
-            const letGo = () => {
+            const remove = () => {
               window.removeEventListener("pointerup", letGo, true);
               window.removeEventListener("pointercancel", letGo, true);
+              if (sliderReleaseListenerRef.current === remove) sliderReleaseListenerRef.current = null;
+            };
+            const letGo = () => {
+              remove();
+              endSliderDrag();
               holdInteraction(false, "slider");
             };
+            sliderReleaseListenerRef.current = remove;
             window.addEventListener("pointerup", letGo, true);
             window.addEventListener("pointercancel", letGo, true);
           }}
@@ -13918,13 +13997,22 @@ export function RangeProperty({
  */
 function TextProperty({ label, value, hint, showHint, disabled, maxLength = 24, onChange, onInteractionActiveChange }: Omit<TextPropertyConfig, "id"> & { id?: string } & { disabled?: boolean; maxLength?: number; onInteractionActiveChange?: (active: boolean) => void }) {
   const [infoOpen, setInfoOpen] = useState(false);
+  const targetId = useContext(ShapeTargetContext);
+  const editingTargetRef = useRef<string | null>(null);
   const holdInteraction = useInteractionHold(onInteractionActiveChange);
   const field = useRef<HTMLInputElement>(null);
   const editing = useRef(false);
   const composing = useRef(false);
   useEffect(() => {
+    if (editingTargetRef.current !== null && editingTargetRef.current !== targetId) {
+      editingTargetRef.current = null;
+      editing.current = false;
+      composing.current = false;
+      holdInteraction(false);
+      field.current?.blur();
+    }
     if (field.current && !editing.current && field.current.value !== value) field.current.value = value;
-  }, [value]);
+  }, [targetId, value, holdInteraction]);
   const row = (
     <label className="text-property">
       <span>{label}{hint && !showHint ? <PropertyInfoButton open={infoOpen} onToggle={() => setInfoOpen((current) => !current)} /> : null}</span>
@@ -13936,10 +14024,12 @@ function TextProperty({ label, value, hint, showHint, disabled, maxLength = 24, 
         maxLength={maxLength}
         spellCheck={false}
         onFocus={() => {
+          editingTargetRef.current = targetId;
           editing.current = true;
           holdInteraction(true);
         }}
         onBlur={(event) => {
+          editingTargetRef.current = null;
           editing.current = false;
           composing.current = false;
           holdInteraction(false);
@@ -14006,7 +14096,7 @@ function ColorProperty({ label, value, hint, showHint, disabled, onChange, onRes
     <div className="select-property">
       <span>{label}{onReset ? <PropertyResetButton onClick={onReset} /> : null}{hint && !showHint ? <PropertyInfoButton open={infoOpen} onToggle={() => setInfoOpen((current) => !current)} /> : null}</span>
       <label className="name-tag-swatch" style={{ "--swatch": value } as CSSProperties} title={label}>
-        <CustomColorInput color={value} disabled={disabled} onCommit={onChange} onInteractionActiveChange={onInteractionActiveChange} />
+        <CustomColorInput color={value} ariaLabel={label} disabled={disabled} onCommit={onChange} onInteractionActiveChange={onInteractionActiveChange} />
       </label>
       {hint ? <small className="select-property-hint" hidden={!infoOpen && !showHint}>{hint}</small> : null}
     </div>
@@ -14341,6 +14431,7 @@ export function SelectionInspector({
     setColorOpen(false);
   };
   return (
+    <ShapeTargetContext.Provider value={shapes.map((shape) => shape.id).join(",")}>
     <aside
       ref={movable.panelRef}
       className={`shape-inspector selection-inspector ${movable.moved ? "floating" : ""} ${movable.dragging ? "moving" : ""}`}
@@ -14494,5 +14585,6 @@ export function SelectionInspector({
         </div>
       ) : null}
     </aside>
+    </ShapeTargetContext.Provider>
   );
 }
