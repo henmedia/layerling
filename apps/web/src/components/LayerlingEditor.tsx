@@ -8530,12 +8530,12 @@ export function LayerlingEditor({
         return;
       }
 
-      const { changed, next } = applyPatch(shapes);
+      const { changed, next } = applyPatch(shapesRef.current);
       if (changed) {
-        commitShapes(next, selectedIds);
+        commitShapes(next, selectedIdsRef.current);
       }
     },
-    [commitShapes, scheduleRevolveShapeUpdate, scheduleSketchFillUpdate, selectedIds, setNotice, shapes],
+    [commitShapes, scheduleRevolveShapeUpdate, scheduleSketchFillUpdate, setNotice],
   );
   writeOwnPivotRef.current = (shapeId, value) => updateShape(shapeId, { rotationPivot: value });
 
@@ -8548,7 +8548,7 @@ export function LayerlingEditor({
    */
   const updateShapeBatch = useCallback(
     (changes: readonly { id: string; patch: ShapeUpdatePatch }[]) => {
-      if (!projectInteractionActiveRef.current || changes.some(({ patch }) => patch.sketchRevolve || patch.sketchProfile)) {
+      if (changes.some(({ patch }) => patch.sketchRevolve || patch.sketchProfile)) {
         changes.forEach(({ id, patch }) => updateShape(id, patch));
         return;
       }
@@ -8571,6 +8571,16 @@ export function LayerlingEditor({
         else patchesById.set(id, [entry]);
       });
       if (patchesById.size === 0) return;
+      if (!projectInteractionActiveRef.current) {
+        const { changed, next } = shapesWithPatchesInTurn(
+          shapesRef.current,
+          patchesById,
+          (shape, { patch, bakeTransform }) => shapeWithInspectorPatch(shape, patch, bakeTransform),
+          workplaneShapesEqual,
+        );
+        if (changed) commitShapes(next, selectedIdsRef.current);
+        return;
+      }
       setShapes((current) => {
         const { changed, next } = shapesWithPatchesInTurn(
           current,
@@ -8584,7 +8594,7 @@ export function LayerlingEditor({
         return next;
       });
     },
-    [setNotice, updateShape],
+    [commitShapes, setNotice, updateShape],
   );
 
   /** Changes to several shapes in one undo step, from the panel of a selection - "Fit module" for two gears (#645). */
@@ -8630,10 +8640,10 @@ export function LayerlingEditor({
         });
         return;
       }
-      const { changed, next } = applyPatches(shapes);
-      if (changed) commitShapes(next, selectedIds, message);
+      const { changed, next } = applyPatches(shapesRef.current);
+      if (changed) commitShapes(next, selectedIdsRef.current, message);
     },
-    [commitShapes, selectedIds, shapes],
+    [commitShapes],
   );
 
   // Pinned sizes (Discussions #2458, #2464) are display only: a locked body takes them too, and several bodies, or a

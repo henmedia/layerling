@@ -37,4 +37,19 @@ describe("audit gp-06: editor core history and guards", () => {
     expect(body).toContain("historyFreedBytes(before, going.removed)");
     expect(body).not.toContain("historyFreedBytes(before, indices)");
   });
+
+  it("reads live refs in updateShape/updateShapesTogether and commits updateShapeBatch in one step", () => {
+    const single = section("const updateShape = useCallback(", 2600);
+    expect(single).toContain("applyPatch(shapesRef.current)");
+    expect(single).toContain("commitShapes(next, selectedIdsRef.current)");
+
+    const batch = section("const updateShapeBatch = useCallback(", 2400);
+    expect(batch).toContain("if (!projectInteractionActiveRef.current) {");
+    expect(batch).toContain("shapesWithPatchesInTurn(\n          shapesRef.current,");
+    expect(batch).toContain("if (changed) commitShapes(next, selectedIdsRef.current);");
+
+    const together = section("const updateShapesTogether = useCallback(", 2200);
+    expect(together).toContain("applyPatches(shapesRef.current)");
+    expect(together).toContain("commitShapes(next, selectedIdsRef.current, message)");
+  });
 });
