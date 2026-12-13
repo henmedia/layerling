@@ -3769,7 +3769,10 @@ export function WorkplaneViewport({
   useEffect(() => {
     suspendTagTurn(threeRef.current, faceToolOpen);
   }, [faceToolOpen]);
-  useEffect(() => () => suspendTagTurn(null, false), []);
+  useEffect(() => () => {
+    suspendTagTurn(null, false);
+    turnTagsShown(null, []);
+  }, []);
 
   useEffect(() => {
     alignModeRef.current = alignMode;
@@ -4687,6 +4690,7 @@ export function WorkplaneViewport({
       syncCurvedTextCircleOverlay(state, null);
       syncLidPreviewOverlay(state, null);
       syncStretchPreviewOverlay(state, null);
+      syncLayerViewOverlay(state, null);
       disposeCutPreviewResources(state.renderer);
       disposeViewportScene(state.scene, state.renderer);
       host.replaceChildren();
@@ -10413,6 +10417,7 @@ export function WorkplaneViewport({
   }, []);
 
   useEffect(() => {
+    if (layerViewRef.current) return;
     syncSectionClippingState(sectionSettings);
   }, [sectionSettings, syncSectionClippingState]);
 
@@ -10563,7 +10568,7 @@ export function WorkplaneViewport({
 
   // On the view the plane turns with the camera, once per frame, unless it is held. It stays where it is in the
   // design: zooming to the pointer or panning moves the point the view turns about, not the cut.
-  const sectionFollowsView = sectionSettings.enabled && sectionSettings.orientation === "view" && sectionSettings.followView !== false;
+  const sectionFollowsView = !layerViewOpen && sectionSettings.enabled && sectionSettings.orientation === "view" && sectionSettings.followView !== false;
   useEffect(() => {
     const controls = threeRef.current?.controls;
     if (!sectionFollowsView || !controls) return;
