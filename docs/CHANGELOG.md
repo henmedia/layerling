@@ -34,6 +34,7 @@ code still carries it - so a lower number further down is older, not newer.
 ### Schools
 
 - **Teachers read their students' designs (Discussion #2536, asked by @ProggroP):** Behind a sign-in proxy with `LAYERLING_USER_HEADER`, the new setting `LAYERLING_TEACHERS` names the signed-in users who teach, separated by commas. Their server tab shows a **Students** folder first, with every user's `.users/<user>/` folder, read only: opening a student's design makes a copy in the teacher's own folder (or this browser, as new designs go), and the student's file is never written. The server refuses every write into that folder, a design or folder moved there included, with "Designs of students can only be read" (403), in store.php and the Node route alike; nothing there is dragged, renamed or moved on the start page. Students still reach only their own folder, and a teacher is recognised only by the folder name the header gave. Guide chapter 15, FAQ and the READMEs in all languages, Docker guide and `compose.yml`.
+- **A ready-made class tool in the guide (Discussion #2536, classling by @ProggroP):** The chapter on schools and classes now points to [classling](https://github.com/ProggroP/classling), an independent project (AGPL-3.0, not part of layerling, untested by us) that adds classes with a code, nickname sign-in and starter designs in front of the unmodified export, using `LAYERLING_USER_HEADER` and `LAYERLING_TEACHERS`. In all 27 languages.
 
 ### Fixes
 

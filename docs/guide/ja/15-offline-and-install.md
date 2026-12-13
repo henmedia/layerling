@@ -53,6 +53,7 @@ layerling はアカウントもユーザー登録も不要なため、ブラウ�
 - **校内ネットワークやサーバーへの一元保存：** ブラウザーの保存データがリセットされたり、生徒が席を移動したりするパソコン教室の共有 PC では、`LAYERLING_SHARED_PROJECTS_DIR` と `LAYERLING_NEW_DESIGNS_ON_SERVER=always` を指定して layerling を動かします（[`docs/docker`](https://github.com/henmedia/layerling/blob/main/docs/docker/README.md) を参照）。すると{{ui:dashboard.newOnServer}}がオンで固定され、すべてのデザインがサーバー上に `.lyl` ファイルとして保存されます。
 - **生徒ごとのフォルダー分けと先生による確認：** 信頼できる教室内の LAN であれば、サーバーの共有フォルダーの中にクラスごとや生徒ごとのサブフォルダーを作ることで、手助けが必要なときに先生がスタートページからどのデザインでもすぐに開けます。生徒にサインインさせて自分のファイルだけが見えるようにしたい場合は、認証つきのリバースプロキシ（HTTP Basic Auth や、Authelia、oauth2-proxy、Cloudflare Access などの校内 SSO）を layerling の手前に置き、`LAYERLING_USER_HEADER` を設定します。生徒ごとに独立した `.users/<user>/` フォルダーが割り当てられ、先生はサーバーのディレクトリからどの `.users/<user>/*.lyl` ファイルも確認・配布・開くことができます。
 - **先生のアクセス:** `LAYERLING_TEACHERS` に先生のサインイン名をカンマ区切りで指定します（例: `LAYERLING_TEACHERS=teacher@school.org`）。すると先生のサーバータブに {{ui:shared.studentsFolder}} フォルダーが表示され、全生徒のフォルダーを読み取り専用で見られます。生徒のデザインを開くと先生自身のフォルダーにコピーが作られ、生徒のファイルはそのまま残ります。
+- **すぐ使えるクラス用ツール:** [classling](https://github.com/ProggroP/classling) は独立したプロジェクト（AGPL-3.0）で、layerling の一部ではなく、こちらでは検証していません。教師はコードでクラスを作成し、生徒はクラスコードとニックネームでメールなしにサインインします。教師はスターターデザインを配布し、全員の作品を見られます。一般的な PHP ホスティング上で、変更していない layerling のエクスポートの前段で動作し、`LAYERLING_USER_HEADER` と `LAYERLING_TEACHERS` を使います。
 
 ## ヘルプとフィードバック
 

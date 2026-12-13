@@ -53,6 +53,7 @@ layerling 无需账户，也无需注册，班级可以直接在浏览器或已�
 - **校园网或服务器上的集中存储：** 在浏览器存储会重置或学生经常换座位的机房公用电脑上，使用 `LAYERLING_SHARED_PROJECTS_DIR` 和 `LAYERLING_NEW_DESIGNS_ON_SERVER=always` 运行 layerling（见 [`docs/docker`](https://github.com/henmedia/layerling/blob/main/docs/docker/README.md)），让 {{ui:dashboard.newOnServer}} 保持锁定开启，使每个设计都作为 `.lyl` 文件保存在服务器上。
 - **按学生分设文件夹与教师审阅：** 在受信任的教室局域网中，共享服务器文件夹下按班级或学生建立子文件夹后，有人需要帮助时，教师可以直接从起始页打开任意设计。如果希望学生登录并只看到自己的文件，可在 layerling 前面部署带身份验证的反向代理（HTTP Basic Auth 或学校单点登录，如 Authelia、oauth2-proxy 或 Cloudflare Access）并设置 `LAYERLING_USER_HEADER`：每位学生都会拥有隔离的 `.users/<user>/` 文件夹，而教师可以在服务器目录中查看、拷入或打开任意 `.users/<user>/*.lyl` 文件。
 - **教师访问：** 在 `LAYERLING_TEACHERS` 中填写教师的登录名，用逗号分隔（例如 `LAYERLING_TEACHERS=teacher@school.org`）。之后他们的服务器标签页会显示一个 {{ui:shared.studentsFolder}} 文件夹，里面是所有学生的文件夹，只读：打开学生的设计会在教师自己的文件夹中创建副本，学生的文件保持不变。
+- **现成的班级工具：** [classling](https://github.com/ProggroP/classling) 是一个独立项目（AGPL-3.0），不属于 layerling，我们也没有测试过。教师用代码创建班级，学生用班级代码和昵称登录，无需电子邮件，教师可以分发起始设计并查看所有人的作品。它运行在普通 PHP 主机上，位于未修改的 layerling 导出之前，并使用 `LAYERLING_USER_HEADER` 和 `LAYERLING_TEACHERS`。
 
 ## 帮助与反馈
 
