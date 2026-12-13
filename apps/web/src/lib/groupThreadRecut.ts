@@ -8,6 +8,7 @@ import { withListFolder } from "@/lib/listFolders";
 import { canPaintShape } from "@/lib/paint";
 import { rebasePaintStrokes } from "@/lib/paintMesh";
 import { carryShapePivot } from "@/lib/rotationPivot";
+import { carryPreservedShapeMetadata } from "@/lib/shapeMetadataCarry";
 import { mirrorSign, shapeHasShapeDeform } from "@/lib/workplaneShapes";
 import type { WorkplaneShape } from "@/types/layerling";
 
@@ -29,7 +30,7 @@ export function groupNeedsThreadRecut(shape: WorkplaneShape): boolean {
   const parts = shape.groupedShapes;
   // Only a plain group is cut as Group cuts it; an intersection, a hull or a loft is made another way.
   if (!parts?.length || (shape.groupOperation && shape.groupOperation !== "group") || shape.locked) return false;
-  if (shape.edgeTreatments?.length || shape.surfaceTexture || shapeHasShapeDeform(shape)) return false;
+  if (shape.edgeTreatments?.length || shape.surfaceTexture || shapeHasShapeDeform(shape) || shape.cylinderWrap) return false;
   // A group that keeps its holes and small parts is built again from its parts anyway, its threads as chosen (#526).
   if (groupKeepsPartsOnResize(shape)) return false;
   if (!holdsThread(parts)) return false;
@@ -138,6 +139,6 @@ export function placeRecutGroup(recut: WorkplaneShape, original: WorkplaneShape)
   };
   // Paint lay on the old body, where it stays in the world (as Done after opening a group carries it).
   if (original.paint?.length && canPaintShape(placed)) placed.paint = rebasePaintStrokes(original.paint, original, placed);
-  // It stays in its folder of the object list.
-  return carryShapePivot(original, withListFolder(placed, original.listFolder));
+  // It stays in its folder of the object list and keeps shapeLock / texture mask / keep-shape zone flags.
+  return carryShapePivot(original, withListFolder(carryPreservedShapeMetadata(original, placed), original.listFolder));
 }

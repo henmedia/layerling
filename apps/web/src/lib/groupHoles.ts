@@ -1,7 +1,7 @@
 import type { WorkplaneShape } from "@/types/layerling";
 import { shapeCylinderSlice } from "@/lib/cylinderAngle";
 import { restoreGroupedChildren } from "@/lib/editorBooleans";
-import { shapeDepth, shapeWidth } from "@/lib/workplaneShapes";
+import { shapeDepth, shapeHasShapeDeform, shapeWidth } from "@/lib/workplaneShapes";
 
 /**
  * The round holes of a group, for changing their diameter all at once or one by one from the group's panel: a round
@@ -18,19 +18,19 @@ function middleOf(part: WorkplaneShape): Point3 {
   return [part.x, (part.elevation ?? 0) + part.height / 2, part.z];
 }
 
-/** A cylinder hole that is round, not stretched into an ellipse. */
+/** A visible cylinder hole that is round, not stretched into an ellipse. */
 export function isRoundHole(part: WorkplaneShape) {
-  return part.kind === "cylinder" && Boolean(part.hole) && shapeCylinderSlice(part) === undefined && Math.abs(shapeWidth(part) - shapeDepth(part)) < 1e-3;
+  return !part.hidden && part.kind === "cylinder" && Boolean(part.hole) && shapeCylinderSlice(part) === undefined && Math.abs(shapeWidth(part) - shapeDepth(part)) < 1e-3;
 }
 
 /** Whether the holes inside this part may be changed through the group around it. */
 export function opensForHoles(part: WorkplaneShape) {
-  return Boolean(part.groupedShapes?.length) && part.groupOperation !== "bundle" && !part.sbcBoard && !part.fan && !part.foldingHandle && !part.qrCode && !part.layeredText && !part.layeredIcon;
+  return Boolean(part.groupedShapes?.length) && part.groupOperation !== "bundle" && !part.sbcBoard && !part.fan && !part.foldingHandle && !part.qrCode && !part.layeredText && !part.layeredIcon && !shapeHasShapeDeform(part) && !part.cylinderWrap;
 }
 
 export function groupRoundHoles(group: WorkplaneShape, prefix: number[] = []): GroupHole[] {
   if (!opensForHoles(group)) return [];
-  return restoreGroupedChildren(group).flatMap((part, index) => {
+  return restoreGroupedChildren(group.hidden ? { ...group, hidden: false } : group).flatMap((part, index) => {
     const path = [...prefix, index];
     if (isRoundHole(part)) return [{ path, diameter: Math.round(shapeWidth(part) * 1e4) / 1e4, middle: middleOf(part) }];
     return opensForHoles(part) ? groupRoundHoles(part, path) : [];
@@ -209,7 +209,7 @@ export async function withHoleDiameters(
   rebuild: (original: WorkplaneShape, parts: WorkplaneShape[]) => Promise<WorkplaneShape | null>,
   prefix: number[] = [],
 ): Promise<WorkplaneShape | null> {
-  const parts = restoreGroupedChildren(group);
+  const parts = restoreGroupedChildren(group.hidden ? { ...group, hidden: false } : group);
   let changed = false;
   const next: WorkplaneShape[] = [];
   for (const [index, part] of parts.entries()) {

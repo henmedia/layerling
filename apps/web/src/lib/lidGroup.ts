@@ -34,8 +34,19 @@ export function lidGroupBody(group: WorkplaneShape, isBox: (child: WorkplaneShap
   if (!group.groupedShapes?.length || group.hole) return null;
   const at = group.groupedShapes.findIndex(isBox);
   const inner = at < 0 ? undefined : restoreGroupedChildren(group)[at];
-  // The group's own pins are the box's now (Discussion #2464).
-  return inner ? { ...inner, id: group.id, name: group.name, pinnedSizes: group.pinnedSizes, pinnedSelections: group.pinnedSelections } : null;
+  // The group's own pins, folder, look, formulas and shape lock stay on the box (Discussion #2464).
+  return inner ? {
+    ...inner,
+    id: group.id,
+    name: group.name,
+    pinnedSizes: group.pinnedSizes,
+    pinnedSelections: group.pinnedSelections,
+    listFolder: group.listFolder,
+    ...(group.finish !== undefined ? { finish: group.finish } : {}),
+    ...(group.transparent !== undefined ? { transparent: group.transparent } : {}),
+    ...(group.formulas ? { formulas: group.formulas } : {}),
+    ...(group.shapeLocked ? { shapeLocked: group.shapeLocked } : {}),
+  } : null;
 }
 
 type Standing = Pick<WorkplaneShape, "rotation" | "rotationX" | "rotationZ" | "mirrorX" | "mirrorY" | "mirrorZ">;
@@ -132,7 +143,19 @@ export function lidGroupBodyResized(group: WorkplaneShape, isBox: (child: Workpl
   const at = children.findIndex(isBox);
   if (at < 0 || group.hole) return null;
   const child = children[at];
-  const named = (shape: WorkplaneShape): WorkplaneShape => ({ ...shape, id: group.id, name: group.name, size: resizedShapeSize(shapeWidth(shape), shapeDepth(shape)), pinnedSizes: group.pinnedSizes, pinnedSelections: group.pinnedSelections });
+  const named = (shape: WorkplaneShape): WorkplaneShape => ({
+    ...shape,
+    id: group.id,
+    name: group.name,
+    size: resizedShapeSize(shapeWidth(shape), shapeDepth(shape)),
+    pinnedSizes: group.pinnedSizes,
+    pinnedSelections: group.pinnedSelections,
+    listFolder: group.listFolder,
+    ...(group.finish !== undefined ? { finish: group.finish } : {}),
+    ...(group.transparent !== undefined ? { transparent: group.transparent } : {}),
+    ...(group.formulas ? { formulas: group.formulas } : {}),
+    ...(group.shapeLocked ? { shapeLocked: group.shapeLocked } : {}),
+  });
   const [sx, sy, sz] = groupedContentScale(group, localGroupBounds(children));
   const turned = Math.abs(child.rotation ?? 0) > 1e-6 || Math.abs(child.rotationX ?? 0) > 1e-6 || Math.abs(child.rotationZ ?? 0) > 1e-6;
   if (turned || group.mirrorX || group.mirrorY || group.mirrorZ) return named(restoreGroupedChildren(group)[at]);

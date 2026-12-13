@@ -351,7 +351,11 @@ function describeNotes(before: EditorHistoryEntry, after: EditorHistoryEntry): H
   if (removed.length > 0 && added.length === 0) {
     return { key: removed.every(isPoint) ? "historyStep.pointRemoved" : "historyStep.noteRemoved" };
   }
-  const changed = afterNotes.filter((note) => beforeIds.has(note.id));
+  const beforeById = new Map(beforeNotes.map((note) => [note.id, note]));
+  const changed = afterNotes.filter((note) => {
+    const previous = beforeById.get(note.id);
+    return previous !== undefined && !sameValue(previous, note);
+  });
   return { key: changed.length > 0 && changed.every(isPoint) && added.length === 0 ? "historyStep.pointChanged" : "historyStep.noteChanged" };
 }
 
