@@ -3,18 +3,28 @@ import { fastEdgesGeometry } from "@/lib/fastEdgesGeometry";
 import { pointerReach } from "@/lib/pointerReach";
 import { findShapeObject, opaqueShapeSurfaces, worldPointHidden, type ThreeState } from "./ViewportOverlays";
 
-/** The crease edges of a mesh, in its own space, worked out once per geometry. */
-function creaseEdges(mesh: THREE.Mesh<THREE.BufferGeometry>): Float32Array | null {
-  const geometry = mesh.geometry;
-  // A big imported mesh would stall the pointer while its edges are worked out.
+const creaseEdgesByGeometry = new WeakMap<THREE.BufferGeometry, Float32Array>();
+
+/**
+ * The 25° crease edges of a geometry, in its own space, as pairs of points: worked out once per geometry and shared
+ * by the point pick here and the face snap of placing on a face (placementFeatureSnap), which ask for the same lines.
+ * Null for a big imported mesh, which would stall the pointer while its edges are worked out.
+ */
+export function creaseEdgePositions(geometry: THREE.BufferGeometry): Float32Array | null {
   if ((geometry.index?.count ?? geometry.getAttribute("position")?.count ?? 0) > 600_000) return null;
-  const cached = mesh.userData.pointPickEdges as { geometry: THREE.BufferGeometry; positions: Float32Array } | undefined;
-  if (cached && cached.geometry === geometry) return cached.positions;
+  const cached = creaseEdgesByGeometry.get(geometry);
+  if (cached) return cached;
   const edgeGeometry = fastEdgesGeometry(geometry, 25);
-  const positions = Float32Array.from(edgeGeometry.getAttribute("position").array as ArrayLike<number>);
+  // Its own Float32Array, never handed to the graphics card: kept as it is, no copy needed.
+  const positions = edgeGeometry.getAttribute("position").array as Float32Array;
   edgeGeometry.dispose();
-  mesh.userData.pointPickEdges = { geometry, positions };
+  creaseEdgesByGeometry.set(geometry, positions);
   return positions;
+}
+
+/** The crease edges of a mesh, in its own space. */
+function creaseEdges(mesh: THREE.Mesh<THREE.BufferGeometry>): Float32Array | null {
+  return creaseEdgePositions(mesh.geometry);
 }
 
 export type MeshFeature = { kind: "vertex" | "edge"; shapeId: string; point: THREE.Vector3; distance: number };

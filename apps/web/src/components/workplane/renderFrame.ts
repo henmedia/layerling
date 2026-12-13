@@ -150,8 +150,68 @@ function cutPreviewResourcesFor(renderer: THREE.WebGLRenderer, width: number, he
   return resources;
 }
 
+type ScreenRect = { minX: number; minY: number; maxX: number; maxY: number };
+
+const rectBox = new THREE.Box3();
+const rectCorner = new THREE.Vector4();
+const rectMatrix = new THREE.Matrix4();
+
+/**
+ * Where an object can cover pixels, as a rectangle in normalised device coordinates widened by `margin`:
+ * the eight corners of its world box, projected. A box reaching to or behind the camera covers everything.
+ */
+function screenRectOf(object: THREE.Object3D, matrix: THREE.Matrix4, margin: number): ScreenRect | null {
+  rectBox.setFromObject(object);
+  if (rectBox.isEmpty()) return null;
+  const rect: ScreenRect = { minX: Infinity, minY: Infinity, maxX: -Infinity, maxY: -Infinity };
+  for (let corner = 0; corner < 8; corner += 1) {
+    rectCorner.set(
+      corner & 1 ? rectBox.max.x : rectBox.min.x,
+      corner & 2 ? rectBox.max.y : rectBox.min.y,
+      corner & 4 ? rectBox.max.z : rectBox.min.z,
+      1,
+    ).applyMatrix4(matrix);
+    if (!(rectCorner.w > 1e-6)) return { minX: -Infinity, minY: -Infinity, maxX: Infinity, maxY: Infinity };
+    const x = rectCorner.x / rectCorner.w;
+    const y = rectCorner.y / rectCorner.w;
+    if (x < rect.minX) rect.minX = x;
+    if (x > rect.maxX) rect.maxX = x;
+    if (y < rect.minY) rect.minY = y;
+    if (y > rect.maxY) rect.maxY = y;
+  }
+  rect.minX -= margin;
+  rect.minY -= margin;
+  rect.maxX += margin;
+  rect.maxY += margin;
+  return rect;
+}
+
+function rectsMeet(a: ScreenRect, b: ScreenRect) {
+  return a.minX <= b.maxX && b.minX <= a.maxX && a.minY <= b.maxY && b.minY <= a.maxY;
+}
+
+/**
+ * The bodies whose depth can matter for the ink: only those covering a pixel some hole covers. The ink is
+ * drawn on hole pixels alone and reads the bodies' nearest front and back depth there, so a body whose
+ * projected box meets no hole's leaves every ink pixel as it was, wherever it lies in depth. Culling by
+ * world boxes would not do: a body in front of a hole set in another body hides the ink there (it has no
+ * depth test of its own) without touching the hole.
+ */
+export function cutPreviewBodiesNearHoles(bodies: THREE.Object3D[], holes: THREE.Object3D[], camera: THREE.Camera, size: THREE.Vector2) {
+  camera.updateMatrixWorld();
+  rectMatrix.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse);
+  // Two pixels of slack for rasterisation at the edge of a box.
+  const margin = 4 / Math.max(1, Math.min(size.x, size.y));
+  const holeRects = holes.map((hole) => screenRectOf(hole, rectMatrix, margin)).filter((rect): rect is ScreenRect => rect !== null);
+  if (holeRects.length === 0) return [];
+  return bodies.filter((body) => {
+    const rect = screenRectOf(body, rectMatrix, margin);
+    return rect !== null && holeRects.some((holeRect) => rectsMeet(rect, holeRect));
+  });
+}
+
 function drawCutPreviews(state: FrameState) {
-  const bodies: THREE.Object3D[] = [];
+  const allBodies: THREE.Object3D[] = [];
   const holes: THREE.Object3D[] = [];
   state.shapeRecords.forEach((record) => {
     const object = record.object;
@@ -161,10 +221,10 @@ function drawCutPreviews(state: FrameState) {
     if (record.shape.hole) {
       holes.push(object);
     } else {
-      bodies.push(object);
+      allBodies.push(object);
     }
   });
-  if (bodies.length === 0 || holes.length === 0) {
+  if (allBodies.length === 0 || holes.length === 0) {
     return;
   }
 
@@ -175,9 +235,15 @@ function drawCutPreviews(state: FrameState) {
   const size = frameTarget
     ? new THREE.Vector2(frameTarget.width, frameTarget.height)
     : renderer.getDrawingBufferSize(new THREE.Vector2());
+  // Without a body under any hole the cleared depth (1.0) discards every ink fragment: nothing to draw.
+  const bodies = cutPreviewBodiesNearHoles(allBodies, holes, camera, size);
+  if (bodies.length === 0) {
+    return;
+  }
   const resources = cutPreviewResourcesFor(renderer, size.x, size.y);
 
-  const shapes = [...bodies, ...holes];
+  // Every body is hidden in the passes, also those left out of the depth: only the chosen ones draw there.
+  const shapes = [...allBodies, ...holes];
   const wasVisible = new Map(shapes.map((object) => [object, object.visible] as const));
   const previousAutoClear = renderer.autoClear;
   const previousOverride = scene.overrideMaterial;

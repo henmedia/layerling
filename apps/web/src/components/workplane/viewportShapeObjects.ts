@@ -15,6 +15,7 @@ import { createPulleyGeometry, pulleySizedPatch } from "@/lib/pulleyGeometry";
 import { createFinishingWasherGeometry } from "@/lib/finishingWasherGeometry";
 import { createStarGeometry } from "@/lib/starGeometry";
 import { scaledHorizontalShapePatch } from "@/lib/scaleByPercent";
+import { stringResourceSignature } from "@/lib/resourceSignature";
 import { createHeartGeometry } from "@/lib/heartGeometry";
 import { createCrescentGeometry } from "@/lib/crescentGeometry";
 import { createSectorGeometry } from "@/lib/sectorGeometry";
@@ -860,6 +861,8 @@ export function nestedSignatures(children: WorkplaneShape[] | undefined, own: (c
 
 /** Pins are display only (Discussions #2458, #2464): parts that differ in nothing else are the same parts here. */
 const PART_KEY_SKIPPED_FIELDS = new Set(["pinnedSizes", "pinnedSelections"]);
+/** Texts longer than this go into a parts key by their fingerprint, not in full. */
+const PART_KEY_LONG_TEXT = 4096;
 const partsResourceKeys = new WeakMap<object, number>();
 const partsResourceKeysByContent = new Map<number, number>();
 
@@ -889,6 +892,10 @@ export function partsResourceKey(parts: readonly WorkplaneShape[] | null | undef
   const content = JSON.stringify(parts, (key, value) => {
     if (PART_KEY_SKIPPED_FIELDS.has(key)) return undefined;
     if (key === "importedMesh" && value && typeof value === "object") return `#${shapeResourceId(value)}`;
+    // A long text (an exact body's cadBrep, a picture's data URL, megabytes each) stands in by its fingerprint, which is
+    // kept per text: a part left as it was is not written out and hashed again with every new list of parts. A changed
+    // text has another fingerprint, so the key still changes with it.
+    if (typeof value === "string" && value.length > PART_KEY_LONG_TEXT) return `$${stringResourceSignature(value).fingerprint}`;
     return value;
   });
   // Kept by a hash, so a long list of parts is not held on to after it has gone.
@@ -4015,6 +4022,9 @@ export function addShapeEdgeDecorations(group: THREE.Group, mesh: THREE.Mesh, pr
       edges.userData.complexEdge = complexEdges;
       edges.userData.shapeDecoration = true;
       edges.userData.shapeEdge = true;
+      // Only surfaces pick and measure (every raycast of the shapes layer keeps THREE.Mesh hits only, #193);
+      // without this each ray still walked every segment of the line, past its bounding sphere.
+      edges.raycast = () => undefined;
       edges.position.copy(mesh.position);
       edges.rotation.copy(mesh.rotation);
       edges.scale.copy(mesh.scale);
@@ -4037,6 +4047,8 @@ export function addCadDisplayEdges(group: THREE.Group, shape: WorkplaneShape, co
     line.userData.complexEdge = true;
     line.userData.shapeDecoration = true;
     line.userData.cadDisplayEdge = true;
+    // Drawn only: no raycast of the shapes layer reads a line hit (see addShapeEdgeDecorations).
+    line.raycast = () => undefined;
     group.add(line);
   });
 }

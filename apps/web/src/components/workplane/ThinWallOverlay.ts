@@ -64,7 +64,8 @@ export function syncThinWallOverlay(state: ThreeState, positions: readonly numbe
   }
   if (positions && positions.length >= 9) {
     const geometry = new THREE.BufferGeometry();
-    geometry.setAttribute("position", new THREE.Float32BufferAttribute(Array.from(positions), 3));
+    // The attribute makes its own Float32Array from the numbers: no copy of them first.
+    geometry.setAttribute("position", new THREE.Float32BufferAttribute(positions as number[], 3));
     geometry.computeVertexNormals();
     const mesh = new THREE.Mesh(geometry, thinWallMaterial());
     mesh.name = "PrintCheckThinWalls";

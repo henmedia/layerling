@@ -118,7 +118,7 @@ function outlinePositions(polygons: readonly number[][], z: number, into: number
 function fillMesh(positions: number[], color: string, opacity: number, order: number) {
   const geometry = new THREE.BufferGeometry();
   geometry.setAttribute("position", new THREE.Float32BufferAttribute(positions, 3));
-  geometry.computeVertexNormals();
+  // No normals: an unlit MeshBasicMaterial does not read them.
   const material = new THREE.MeshBasicMaterial({
     color, transparent: opacity < 1, opacity, side: THREE.DoubleSide, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -order,
   });

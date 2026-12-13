@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import { fastEdgesGeometry } from "@/lib/fastEdgesGeometry";
-import { RENDER_LAYER_HELPERS, disposeMaterialResource, disposeObject, releaseSharedShapeMaterials, setObjectRenderLayer, trimSharedShapeMaterialCache, type ThreeState } from "@/components/workplane/ViewportOverlays";
+import { RENDER_LAYER_HELPERS, disposeMaterialResource, disposeObject, releaseSharedShapeMaterials, setObjectRenderLayer, sharedEdgesGeometryCache, trimSharedShapeMaterialCache, type ThreeState } from "@/components/workplane/ViewportOverlays";
 import { createShapeObject } from "@/components/workplane/viewportShapeObjects";
 import type { LidPreviewPart } from "@/lib/lidTool";
 import type { WorkplaneShape } from "@/types/layerling";
@@ -23,6 +23,37 @@ export type { LidPreviewPart };
 const FILL = { lid: 0.55, loose: 0.55, body: 0.4, cut: 0.5 } as const;
 /** Faces meeting at more than this show an edge line. */
 const EDGE_ANGLE = 30;
+/**
+ * Above this many triangles a part of the preview is drawn without its edge lines: working them out took the main
+ * thread far longer than the preview itself, and on such a mesh the lines would cover it rather than outline it. The
+ * history view's pick outline stops at the same size (historyPickHighlight.ts); the view itself draws no edges on an
+ * imported mesh half that size (ALL_EDGE_LINES_IMPORTED_TRIANGLE_LIMIT).
+ */
+const PREVIEW_EDGE_TRIANGLE_LIMIT = 200_000;
+
+function triangleCount(geometry: THREE.BufferGeometry) {
+  return (geometry.index ? geometry.index.count : (geometry.getAttribute("position")?.count ?? 0)) / 3;
+}
+
+/**
+ * The preview's edge lines of a mesh. A geometry kept in the shared cache (an imported mesh, a library shape drawn
+ * before) keeps its lines with it, as the view's own edges do (getEdgesGeometry): opening the panel again or moving a
+ * slider that leaves the part as it is does not work them out anew. They go with the geometry (disposeSharedShapeGeometry).
+ */
+function previewEdges(geometry: THREE.BufferGeometry) {
+  if (!geometry.userData.cached) return fastEdgesGeometry(geometry, EDGE_ANGLE);
+  let cache = sharedEdgesGeometryCache.get(geometry);
+  if (!cache) {
+    cache = new Map<number, THREE.EdgesGeometry>();
+    sharedEdgesGeometryCache.set(geometry, cache);
+  }
+  const cached = cache.get(EDGE_ANGLE);
+  if (cached) return cached;
+  const edges = fastEdgesGeometry(geometry, EDGE_ANGLE);
+  edges.userData.cached = true;
+  cache.set(EDGE_ANGLE, edges);
+  return edges;
+}
 
 const groups = new WeakMap<ThreeState, THREE.Group>();
 
@@ -53,7 +84,8 @@ function flatten(object: THREE.Object3D, opacity: number, dark: boolean, cut = f
     // body is drawn, not the two flickering through each other.
     mesh.material = new THREE.MeshLambertMaterial({ color: fill, transparent: true, opacity, depthWrite: false, depthTest: !cut, side: THREE.DoubleSide, flatShading: true, polygonOffset: true, polygonOffsetFactor: 2, polygonOffsetUnits: 2 });
     mesh.renderOrder = cut ? 902 : 900;
-    const lines = new THREE.LineSegments(fastEdgesGeometry(mesh.geometry, EDGE_ANGLE), new THREE.LineBasicMaterial({ color: edge, transparent: true, opacity: cut ? 0.8 : 0.55, depthWrite: false, depthTest: !cut }));
+    if (triangleCount(mesh.geometry) > PREVIEW_EDGE_TRIANGLE_LIMIT) continue;
+    const lines = new THREE.LineSegments(previewEdges(mesh.geometry), new THREE.LineBasicMaterial({ color: edge, transparent: true, opacity: cut ? 0.8 : 0.55, depthWrite: false, depthTest: !cut }));
     lines.raycast = () => {};
     lines.renderOrder = cut ? 903 : 901;
     mesh.add(lines);
