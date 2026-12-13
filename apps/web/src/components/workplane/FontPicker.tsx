@@ -4,6 +4,7 @@ import { Fragment, useEffect, useId, useLayoutEffect, useMemo, useRef, useState 
 import { createPortal } from "react-dom";
 import { ChevronDown } from "lucide-react";
 import { FONT_MANAGER_OPTION } from "@/lib/fontManagerEvents";
+import { markEscapeHandled } from "@/lib/escapeHandled";
 import { fontPreview } from "@/lib/fontPreview";
 import { textFontsLoaded } from "@/lib/textFonts";
 
@@ -144,6 +145,7 @@ export function FontPicker({
     const last = options.length - 1;
     if (event.key === "Escape") {
       event.preventDefault();
+      markEscapeHandled(event.nativeEvent);
       close();
     } else if (event.key === "ArrowDown") {
       event.preventDefault();
@@ -162,7 +164,7 @@ export function FontPicker({
       choose(active);
     } else if (event.key === "Tab") {
       setOpen(false);
-    } else if ((event.key ?? "").length === 1 && !event.ctrlKey && !event.metaKey && !event.altKey) {
+    } else if ((event.key ?? "").length === 1 && !event.ctrlKey && !event.metaKey && !event.altKey && options.length > 0) {
       // Typing a letter jumps to the next font whose name starts with it.
       const letter = (event.key ?? "").toLowerCase();
       const next = [...options.keys()].map((offset) => (active + 1 + offset) % options.length).find((index) => options[index].label.toLowerCase().startsWith(letter));

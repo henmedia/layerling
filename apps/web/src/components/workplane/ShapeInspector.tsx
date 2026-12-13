@@ -9943,6 +9943,10 @@ function TagBackFields({ back, layers, flush, font, followsTag, workspace, disab
   const [kept, setKept] = useState({ size: back?.size ?? DEFAULT_BACK_SIZE, depth: back?.depth ?? DEFAULT_BACK_DEPTH, fill: back?.fill, ownFont: back?.ownFont });
   const timer = useRef<number | null>(null);
   useEffect(() => {
+    if (timer.current !== null) {
+      window.clearTimeout(timer.current);
+      timer.current = null;
+    }
     setDraft(back?.text ?? "");
     if (back) setKept({ size: back.size, depth: back.depth, fill: back.fill, ownFont: back.ownFont });
   }, [back?.text, back?.size, back?.depth, back?.fill, back?.ownFont]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -10957,7 +10961,7 @@ function ReferenceImageCard({ shapeId, controls, workspace, locked, onInteractio
   useEffect(() => {
     if (calibration?.step === "distance") setDistance(String(Math.round(calibration.measured * 100) / 100));
   }, [calibration]);
-  const parsed = Number(distance.replace(",", "."));
+  const parsed = parseMeasurementInput(distance);
   const ready = Number.isFinite(parsed) && parsed > 0;
   const apply = () => {
     if (ready) controls.onCalibrateDistance(parsed);

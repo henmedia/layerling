@@ -2,6 +2,7 @@
 
 import { useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
 import { Check, ChevronDown, Search } from "lucide-react";
+import { markEscapeHandled } from "@/lib/escapeHandled";
 import { t } from "@/lib/i18n";
 import { SURFACE_TEXTURE_LABELS } from "@/lib/surfaceTextureShape";
 import { SURFACE_TEXTURE_PATTERNS, type SurfaceTexturePattern } from "@/lib/surfaceTexture";
@@ -67,6 +68,7 @@ export function SurfacePatternPicker({ value, disabled = false, onChange }: {
       else all[Math.min(all.length - 1, Math.max(0, index + step))]?.focus();
     } else if (event.key === "Escape") {
       event.preventDefault();
+      markEscapeHandled(event.nativeEvent);
       close();
     }
   };
@@ -131,6 +133,7 @@ export function SurfacePatternPicker({ value, disabled = false, onChange }: {
                   choose(shown[0]);
                 } else if (event.key === "Escape") {
                   event.preventDefault();
+                  markEscapeHandled(event.nativeEvent);
                   close();
                 }
               }}
