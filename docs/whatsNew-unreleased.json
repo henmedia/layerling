@@ -340,5 +340,47 @@
     "guide": {
       "section": "objectList"
     }
+  },
+  {
+    "topic": {
+      "de": "Rundum geprüft",
+      "en": "Checked from end to end"
+    },
+    "title": {
+      "de": "layerling einmal ganz durchgesehen: viele kleine Fehler weniger",
+      "en": "All of layerling looked through: many small faults fewer"
+    },
+    "body": {
+      "de": "Ich habe layerling Bereich für Bereich durchgesehen, vom Speichern über die Ansicht bis zu den Formen, und dabei viele kleine Fehler behoben, die man oft erst im Einzelfall bemerkt. Einige davon:\n\n– Gelöschte alte Entwürfe kommen beim nächsten Besuch nicht wieder, und ein zweiter Tab der Startseite überschreibt keine Änderungen des ersten mehr.\n– Rückgängig direkt nach dem Loslassen eines Ziehens verliert nichts mehr, und mehrere Änderungen auf einmal im Eigenschaftenfenster sind ein Schritt.\n– Ziehen bleibt nicht mehr hängen, wenn das Fenster den Fokus verliert, und Escape schließt nur das oberste Fenster.\n– Die Fragen der Startseite (Löschen, Umbenennen, Verschieben, Ordner) lassen sich an ihrem Titel verschieben.\n– Ausblenden mit Strg+H wählt das Ausgeblendete ab, wie das Auge in der Objektliste.\n– Magnettasche und Gewindeeinsatz zeigen ihre Position im Zoll-Arbeitsbereich in Zoll.\n– Die Schichtprüfung misst Überhänge auch an breiten Teilen genau.\n– Eine Server-Sicherung, die der Server kürzen musste, sagt jetzt, dass sie unvollständig ist.\n– Meldungen mit Zahlen nehmen in jeder Sprache die richtige Mehrzahl, und letzte englische Meldungen sind übersetzt.",
+      "en": "I went through layerling area by area, from saving to the view to the shapes, and fixed many small faults that often only show in a particular case. Some of them:\n\n– Deleted old designs no longer come back on the next visit, and a second start-page tab no longer overwrites what the first one changed.\n– Undo right after letting go of a drag no longer loses anything, and several changes at once in the properties panel are one step.\n– A drag no longer gets stuck when the window loses focus, and Escape closes only the topmost window.\n– The start page's questions (delete, rename, move, folders) can be moved by their title.\n– Hiding with Ctrl+H deselects what it hides, as the eye in the object list does.\n– The magnet pocket and thread insert show their position in inches in an inch workspace.\n– The layer check measures overhangs exactly on wide parts too.\n– A server backup the server had to cut short now says it is incomplete.\n– Messages with counts use each language's own plural, and the last English messages are translated."
+    }
+  },
+  {
+    "topic": {
+      "de": "Rundum geprüft",
+      "en": "Checked from end to end"
+    },
+    "title": {
+      "de": "Einzelne Arbeitsschritte schneller, bis 5-mal",
+      "en": "Single steps faster, up to 5 times"
+    },
+    "body": {
+      "de": "Dabei sind einige Rechenschritte schneller geworden. Das gilt für die genannten Schritte, nicht für layerling insgesamt:\n\n– Eine große, feine Voronoi-Vase baut gut 2,5-mal so schnell (2,0 statt 5,3 Sekunden) mit etwa 1 GB weniger Speicher.\n– Gekippte oder gedrehte Lofts bauen etwa 5-mal so schnell.\n– Binäre STL-Dateien werden etwa 3-mal so schnell gelesen.\n– Hirth-Verzahnungen bauen fast 3-mal, runde Rändel etwa 2-mal so schnell.\n– Ein gerader gekrümmter Kegel braucht 128 statt 6.144 Dreiecke.\n\nAußerdem lädt die Startseite 14 kB weniger, und Bogenteile und Steigleitern lassen sich ohne Neuberechnung strecken.",
+      "en": "Along the way some calculation steps got faster. This applies to the steps named, not to layerling as a whole:\n\n– A large, fine Voronoi vase builds a good 2.5 times as fast (2.0 instead of 5.3 seconds) with about 1 GB less memory.\n– Tilted or turned lofts build about 5 times as fast.\n– Binary STL files are read about 3 times as fast.\n– Hirth couplings build almost 3 times, round knurls about 2 times as fast.\n– A straight curved cone needs 128 instead of 6,144 triangles.\n\nThe start page also loads 14 kB less, and arch parts and caged ladders stretch without being rebuilt."
+    }
+  },
+  {
+    "topic": {
+      "de": "Rundum geprüft",
+      "en": "Checked from end to end"
+    },
+    "title": {
+      "de": "Formen halten mehr aus",
+      "en": "Shapes cope with more"
+    },
+    "body": {
+      "de": "Viele Formen bauen auch bei extremen Werten geschlossene, druckbare Körper statt zu scheitern oder Löcher zu lassen: sehr kleine Zahnräder, Scharniere und Ringe, Gewinde mit großem Spiel, sehr enge Vasenhälse mit Schraubdeckel oder Schlitzen, Untersetzer und Wandplatten der Vase. Passt kein Gewinde in den Hals, baut die Vase ohne und sagt es.\n\nDas Eigenschaftenfenster nimmt jetzt dieselben Werte an wie die Formen selbst, etwa die Wabe ab 2 mm Zelle und 0,4 mm Wand, das Scharnier ab 1 mm Breite und Loft-Tiefen über 300 mm.\n\nSehr enger Buchstabenabstand dreht schmale Buchstaben nicht mehr um.",
+      "en": "Many shapes build closed, printable bodies at extreme values too instead of failing or leaving holes: very small gears, hinges and rings, threads with a lot of play, very narrow vase necks with a screw lid or slits, the vase's saucers and wall plates. If no thread fits in the neck, the vase builds without one and says so.\n\nThe properties panel now takes the same values as the shapes themselves, such as a honeycomb from a 2 mm cell and a 0.4 mm wall, a hinge from 1 mm wide and loft depths beyond 300 mm.\n\nVery tight letter spacing no longer turns narrow letters round."
+    }
   }
 ]
