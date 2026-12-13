@@ -572,7 +572,9 @@ function meshSolidChars() {
 /** What identifies a mesh part: its own triangles, however they got there. Null when the part carries no mesh. */
 function meshSolidKey(part: CadModifierMeshPart) {
   if (!part.positions || !part.indices) return null;
-  const bits = new Uint32Array(new Float32Array(part.positions).buffer);
+  const bits = part.positions instanceof Float32Array
+    ? new Uint32Array(part.positions.buffer, part.positions.byteOffset, part.positions.length)
+    : new Uint32Array(new Float32Array(part.positions).buffer);
   let first = 0x811c9dc5;
   let second = 0x9747b28c;
   for (let index = 0; index < bits.length; index += 1) {
