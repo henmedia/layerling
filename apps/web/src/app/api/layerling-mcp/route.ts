@@ -111,7 +111,13 @@ export async function POST(request: Request) {
   }
 
   if (body.type === "heartbeat") {
-    if (!isObject(body.editor)) {
+    if (
+      !isObject(body.editor) ||
+      typeof body.editor.editorId !== "string" ||
+      body.editor.editorId.length === 0 ||
+      typeof body.editor.editorNumber !== "number" ||
+      !Number.isFinite(body.editor.editorNumber)
+    ) {
       return NextResponse.json({ error: "Invalid editor heartbeat." }, { status: 400 });
     }
     registerLayerlingMcpEditor(body.editor);
