@@ -137,7 +137,7 @@ import { cornerSpotsApart, faceSpotsInCorners, faceWithSpotFromCorner, makeThrea
 import type { MagnetPartnerState } from "./workplane/MagnetPocketPanel";
 import { MAGNET_POCKET_DEFAULTS, magnetPocketMeasures, magnetSizeName, normalizeMagnetPocketSpec, type MagnetPocketSpec } from "@/lib/magnetPocket";
 import { boxNearPoint, findMagnetPartnerSpot, groupMagnetPartner, magnetInsertSpec, makeMagnetPocketHole } from "@/lib/magnetPocketGeometry";
-import { PAINT_VIEW_SIDES, paintBrushStroke, paintedBodyMesh, paintLassoStroke, paintSideLasso, paintStrokeAt, paintSurfaceNormalAt, rebasePaintStrokes, type PaintBrushSample, type PaintLassoView } from "@/lib/paintMesh";
+import { PAINT_VIEW_SIDES, clearPaintedMeshCache, paintBrushStroke, paintedBodyMesh, paintLassoStroke, paintSideLasso, paintStrokeAt, paintSurfaceNormalAt, rebasePaintStrokes, type PaintBrushSample, type PaintLassoView } from "@/lib/paintMesh";
 import { canPaintShape, DEFAULT_PAINT_TOOL, designPaintColors, normalizePaintStroke, normalizePaintTool, paintColors, paintStartColor, PAINT_MAX_STROKES, type PaintStroke, type PaintToolSettings } from "@/lib/paint";
 import { normalizeHexColor } from "@/lib/coloredImport";
 import { DEFAULT_FACE_TOOL, facesThickness, faceToolSettingsOn, normalizeFaceTool, sameFace, toggledFacePick, type FaceToolPick, type FaceToolSettings } from "@/lib/faceTool";
@@ -381,8 +381,9 @@ import { FACE_SKETCH_DEPTH, MAX_SECTION_SKETCH_SEGMENTS, outlineSketchProfile, s
 import { workplaneOutlineLoops } from "@/lib/outlineSketch";
 import { FOOTPRINT_CUT_HEIGHT, footprintCutOffset, projectSectionPoint, SECTION_VIEW_FACE, sectionSvgDocument, sliceMeshContours } from "@/lib/sectionSvg";
 import type { AlignAxis, AlignHandleStatus, AlignSpread, AlignTarget, EdgeTreatmentFeature, EdgeTreatmentHistoryEntry, GridSize, ParametricSource, ProjectAsset, ProjectAttachment, ShapeAsset, ShapeCustomization, ShapeKind, SketchImage, SketchOperation, SketchPoint, SketchProfile, SketchRevolveSettings, SketchSegment, ShellEdges, ShellOpenings, ShellSide, SweepAnchor, WorkplaneNote, WorkplaneShape, WorkplaneWorkspaceSettings } from "@/types/layerling";
-import { type MeshData, type Cuboid, type ShapeUpdatePatch, type ManifoldSolid, MIN_SHAPE_DIMENSION, resetManifoldRuntime, cleanModelDimension, getManifoldRuntime, meshForShape, clearUnplacedMeshCache, importedMeshDeformFrame, importedPieceMesh, forEachShapeWorldPoint, importedMeshWorldPositions, meshReachAlong, formatTriangleCount, boundsForShapes, boundsForCuboids, meshAabb, boundsForPositions, quantizedPointKey, sameShapeApartFromPlacement } from "@/lib/editorMeshCore";
-import { meshPartCount, meshPartCountOfPositions, withCavitiesJoined } from "@/lib/meshPartCount";
+import { type MeshData, type Cuboid, type ShapeUpdatePatch, type ManifoldSolid, MIN_SHAPE_DIMENSION, resetManifoldRuntime, cleanModelDimension, getManifoldRuntime, meshForShape, clearUnplacedMeshCache, importedMeshDeformFrame, importedPieceMesh, forEachShapeWorldPoint, importedMeshWorldPositions, meshReachAlong, formatTriangleCount, boundsForShapes, boundsForCuboids, meshAabb, boundsForPositions, sameShapeApartFromPlacement } from "@/lib/editorMeshCore";
+import { meshFaceComponents as meshFaceComponentsOnGrid, meshPartCount, meshPartCountOfPositions, withCavitiesJoined } from "@/lib/meshPartCount";
+import { weldOnGrid } from "@/lib/gridWeld";
 import { carryPreservedShapeMetadata } from "@/lib/shapeMetadataCarry";
 import { meshOffsetPositionsOffThread, openWallPositionsOffThread, overhangFiguresOffThread, splitBoltOffThread } from "@/lib/geometryWorker";
 import { DEFAULT_SHELL_OPEN_WALL, SHELL_OPEN_WALL_MAX_CELLS, normalizeShellOpenWall, type ShellOpenWall } from "@/lib/shellOpenWall";
@@ -856,8 +857,21 @@ function writeSharedClipboard(shapes: WorkplaneShape[], copiedAt: number) {
     return;
   }
   pageClipboard = { copiedAt, shapes };
-  const fonts = clipboardFonts(shapes);
-  const serialized = encodeClipboardPayload(serializeShapesForSync(shapes), copiedAt, fonts.length ? JSON.stringify(fonts) : undefined);
+  let serialized: string;
+  try {
+    const fonts = clipboardFonts(shapes);
+    serialized = encodeClipboardPayload(serializeShapesForSync(shapes), copiedAt, fonts.length ? JSON.stringify(fonts) : undefined);
+  } catch {
+    // A copy past what one text can hold (a mesh of millions of triangles: "Invalid string length") stays in the tab
+    // alone, as a copy too large for the other places does; it must not break Copy or Cut, and an older copy left in
+    // local storage must not be pasted in another tab instead.
+    try {
+      window.localStorage.removeItem(SHARED_CLIPBOARD_STORAGE_KEY);
+    } catch {
+      // storage unavailable
+    }
+    return;
+  }
   try {
     if (serialized.length > LOCAL_CLIPBOARD_LIMIT) {
       // Too large for the small local storage: an older copy must not stay
@@ -2573,45 +2587,13 @@ function mirrorAxisLabel(axis: AlignAxis) {
 }
 
 
-function meshFaceComponents(mesh: MeshData, tolerance = SEPARATE_PARTS_VERTEX_TOLERANCE) {
-  if (mesh.faces.length === 0) return [];
-  const keysByFace = mesh.faces.map((face) => face.map((vertexIndex) => quantizedPointKey(mesh.vertices[vertexIndex], tolerance)));
-  const facesByVertex = new Map<string, number[]>();
-  keysByFace.forEach((keys, faceIndex) => {
-    keys.forEach((key) => {
-      const current = facesByVertex.get(key);
-      if (current) {
-        current.push(faceIndex);
-      } else {
-        facesByVertex.set(key, [faceIndex]);
-      }
-    });
-  });
-
-  const visited = new Uint8Array(mesh.faces.length);
-  const components: number[][] = [];
-  for (let faceIndex = 0; faceIndex < mesh.faces.length; faceIndex += 1) {
-    if (visited[faceIndex]) continue;
-    const component: number[] = [];
-    const queue = [faceIndex];
-    visited[faceIndex] = 1;
-    while (queue.length > 0) {
-      const current = queue.pop() as number;
-      component.push(current);
-      keysByFace[current].forEach((key) => {
-        const neighbors = facesByVertex.get(key);
-        if (!neighbors) return;
-        facesByVertex.delete(key);
-        neighbors.forEach((neighbor) => {
-          if (visited[neighbor]) return;
-          visited[neighbor] = 1;
-          queue.push(neighbor);
-        });
-      });
-    }
-    components.push(component);
-  }
-  return components;
+/**
+ * The loose pieces of a mesh as face lists, in the order and with the faces the text key per corner gave before; the
+ * corners are numbered on the grid instead (meshPartCount.ts): a large import took hundreds of megabytes of texts at
+ * its first click (Antigravity round 40).
+ */
+function meshFaceComponents(mesh: MeshData, tolerance = SEPARATE_PARTS_VERTEX_TOLERANCE, weld?: ReturnType<typeof weldOnGrid>) {
+  return meshFaceComponentsOnGrid(mesh, tolerance, weld);
 }
 
 function meshComponentShape(source: WorkplaneShape, mesh: MeshData, faceIndices: number[], partIndex: number, totalParts: number): WorkplaneShape | null {
@@ -2897,9 +2879,12 @@ const NO_EDGE_IDS: number[] = [];
 
 /** The parts "Separate parts" makes of a mesh: its loose pieces, a closed cavity counted with the shell around it. */
 function partsApartFromCavities(mesh: MeshData) {
-  const count = meshPartCount(mesh, SEPARATE_PARTS_VERTEX_TOLERANCE);
-  if (count <= 1) return count;
-  return withCavitiesJoined(mesh, meshFaceComponents(mesh).filter((component) => component.length > 0), SEPARATE_PARTS_VERTEX_TOLERANCE).length;
+  // The corners numbered once for the pieces and the cavity check alike (Antigravity round 40); the pieces are
+  // meshPartCount's count, faces sharing a numbered corner either way.
+  const weld = weldOnGrid(mesh.vertices, SEPARATE_PARTS_VERTEX_TOLERANCE);
+  const components = meshFaceComponents(mesh, SEPARATE_PARTS_VERTEX_TOLERANCE, weld).filter((component) => component.length > 0);
+  if (components.length <= 1) return components.length;
+  return withCavitiesJoined(mesh, components, SEPARATE_PARTS_VERTEX_TOLERANCE, weld).length;
 }
 
 function separablePartCount(shape: WorkplaneShape) {
@@ -4815,6 +4800,8 @@ export function LayerlingEditor({
     // The meshes kept for this design go with it (Antigravity round 31): they held hundreds of MB on the start page.
     clearUnplacedMeshCache();
     clearMergedPlainGroupContentCache();
+    // The painted meshes too: up to 16 whole meshes of a large painted body (Antigravity round 40, point 9).
+    clearPaintedMeshCache();
     builtPartCounts.length = 0;
     // After the viewport below has let go of its shared geometries (React cleans this effect up first).
     window.setTimeout(() => pruneUnusedSharedViewportResources(), 0);
@@ -4959,10 +4946,17 @@ export function LayerlingEditor({
     [selectedShapes],
   );
   const splitTargetKey = splitSession?.targetIds.join("\0") ?? "";
-  const splitTargetShapes = useMemo(
-    () => splitSession ? shapes.filter((shape) => splitSession.targetIds.includes(shape.id)) : [],
-    [shapes, splitTargetKey],
-  );
+  // The same parts give the same array, so a change to some other part does not build the targets' meshes again for
+  // the points below and the plane cached on them (Antigravity round 40).
+  const splitTargetShapesRef = useRef<WorkplaneShape[]>([]);
+  const splitTargetShapes = useMemo(() => {
+    const next = splitSession ? shapes.filter((shape) => splitSession.targetIds.includes(shape.id)) : [];
+    const previous = splitTargetShapesRef.current;
+    if (next.length === previous.length && next.every((shape, index) => shape === previous[index])) return previous;
+    splitTargetShapesRef.current = next;
+    return next;
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- the session is read through its targets' key
+  }, [shapes, splitTargetKey]);
   const splitTargetPoints = useMemo(() => splitTargetShapes.flatMap((shape) => meshForShape(shape).vertices), [splitTargetShapes]);
   // Fitting to the printer plans for what is printed: loose holes among the targets are cut along but do not widen the
   // planned size, unless only holes are chosen (Antigravity round 32).
