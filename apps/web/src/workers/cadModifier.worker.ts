@@ -1087,7 +1087,8 @@ function releaseHandles(cad: OcctKernel, handles: ShapeHandle[]) {
 function releaseSince(cad: OcctKernel, mark: number) {
   try {
     cad.releaseSince(mark);
-  } catch {
+  } catch (error) {
+    if (isFatalKernelFault(error)) throw error;
     // A kernel that crashed in the middle answers nothing more; it is taken down by whoever hears of the crash.
   }
 }

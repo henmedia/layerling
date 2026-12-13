@@ -1012,11 +1012,7 @@ export async function exportShapesToStep(shapes: WorkplaneShape[]): Promise<Step
     throw error;
   } finally {
     if (occt && mark !== undefined && occtKernel() === occt) {
-      try {
-        occt.releaseSince(mark);
-      } catch {
-        // The error that stopped the export is the one to report; a kernel that broke was dropped above.
-      }
+      releaseKernelSince(occt, mark);
     }
   }
   if (!step) throw new Error("STEP export failed: Failed to write STEP file");
