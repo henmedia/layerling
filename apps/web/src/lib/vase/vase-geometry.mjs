@@ -2371,9 +2371,9 @@ export function buildVase(input, { part = 'body' } = {}) {
     if (p.effect === 'streifen' && p.stripeTurn !== 0) rows = Math.max(rows, Math.ceil((p.stripeCount * Math.abs(p.stripeTurn) * q.perRib) / 360))
     rows = Math.min(MAX_ROWS, Math.max(24, rows))
   }
-  // A relief's fine grid stays within a budget of points per quality, so a fine pattern on a large vase still builds
-  // in a second or two: columns and rows shrink together.
-  if (relief) {
+  // A relief's or Voronoi's fine grid stays within a budget of points per quality, so a fine pattern on a large vase
+  // still builds in a second or two: columns and rows shrink together.
+  if (relief || p.effect === 'voronoi') {
     const budget = { entwurf: 200000, standard: 420000, fein: 800000 }[p.quality]
     if (segments * rows > budget) {
       const f = Math.sqrt(budget / (segments * rows))
@@ -2381,7 +2381,7 @@ export function buildVase(input, { part = 'body' } = {}) {
       rows = Math.max(24, Math.floor(budget / segments))
     }
     // The pattern's edges softened to the spacing the grid really has.
-    relief.setGrid(Math.max(relief.maxCircumference / segments, Htop / rows), segments)
+    if (relief) relief.setGrid(Math.max(relief.maxCircumference / segments, Htop / rows), segments)
   }
 
   const zone = perHeight((z) => zoneMask(z, p))
