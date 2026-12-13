@@ -154,6 +154,7 @@ export function createCoveGeometry(width: number, height: number, depth: number,
   geometry.setAttribute("position", new THREE.BufferAttribute(vertices, 3));
   geometry.setIndex(indices);
   const flat = geometry.toNonIndexed();
+  geometry.dispose();
   flat.computeVertexNormals();
   return flat;
 }

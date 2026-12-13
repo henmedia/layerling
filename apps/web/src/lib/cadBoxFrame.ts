@@ -115,10 +115,14 @@ function roundedOutline(cad: OcctKernel, made: ShapeHandle[], width: number, dep
  * trimmed together to 0.02 mm short of the height, as cadProfileSolid.ts does.
  */
 function roundedEnds(cad: OcctKernel, made: ShapeHandle[], body: ShapeHandle, height: number, top: number, bottom: number, halfNarrow: number): ShapeHandle {
-  const endEdges = (shape: ShapeHandle, atTop: boolean) => cad.getSubShapes(shape, "edge").filter((edge) => {
-    const box = cad.getBoundingBox(edge);
-    return Math.abs(box.ymax - box.ymin) < 1e-6 && Math.abs(box.ymin - (atTop ? height : 0)) < 1e-6;
-  });
+  const endEdges = (shape: ShapeHandle, atTop: boolean) => {
+    const all = cad.getSubShapes(shape, "edge");
+    made.push(...all);
+    return all.filter((edge) => {
+      const box = cad.getBoundingBox(edge);
+      return Math.abs(box.ymax - box.ymin) < 1e-6 && Math.abs(box.ymin - (atTop ? height : 0)) < 1e-6;
+    });
+  };
   const valid = (shape: ShapeHandle) => {
     if (!cad.isSolid(shape) || !cad.isValid(shape) || !(cad.getVolume(shape) > 0)) throw new Error("The rounded ends of the box frame are not valid");
     return shape;
