@@ -8035,8 +8035,13 @@ export function LayerlingEditor({
     }
     if (!sketchActiveRef.current || projectInfoRef.current.projectId !== sourceProjectId) return;
     if (edited) {
+      // Gone or locked meanwhile (an AI did it): the sketch stays open, and a locked body says so.
       const currentEdited = shapesRef.current.find((shape) => shape.id === edited.id);
-      if (!currentEdited || bodyLocked(currentEdited)) return;
+      if (!currentEdited) return;
+      if (bodyLocked(currentEdited)) {
+        setNotice(t("status.objectLocked"));
+        return;
+      }
     }
     if (!resolved) {
       markOpenEnds(t("status.closeProfile"));
@@ -18255,7 +18260,7 @@ export function LayerlingEditor({
    * and the kinds asked for that this vase does not allow.
    */
   const [vaseAssemblyReport, setVaseAssemblyReport] = useState<{ vaseId: string; lines: string[] } | null>(null);
-  const layOutVaseAccessories = useCallback((vaseId: string, assembled = false) => {
+  const layOutVaseAccessories = useCallback((vaseId: string, assembled = false, amend = false) => {
     const before = shapesRef.current;
     const { shapes, parts, missing, collisions } = sceneWithVaseAccessories(before, vaseId, (vase, accessory) => `${displayShapeName(vase)} – ${vaseAccessoryName(accessory)}`, assembled);
     // Put together, the parts are checked against the vase and one another: what collides is said, in the notice
@@ -18267,13 +18272,13 @@ export function LayerlingEditor({
     const missingText = missing.length ? t("status.vaseAccessoriesMissing", { parts: missing.map(vaseAccessoryKindName).join(", ") }) : "";
     if (!parts.length) {
       // (A vase that stood on parts it no longer has is set down again.)
-      if (shapes !== before) commitShapes(shapes, vaseId, missingText || t("status.vaseNoAccessories"));
+      if (shapes !== before) commitShapes(shapes, vaseId, missingText || t("status.vaseNoAccessories"), undefined, amend);
       else setNotice(missingText || t("status.vaseNoAccessories"));
       return { parts, missing };
     }
     // Put together, the vase stays selected: its panel says so and offers to lay the parts out for printing again.
-    if (assembled) commitShapes(shapes, vaseId, [t("status.vaseAssembled", { count: parts.length }), collisionLines.length ? collisionLines.join(" ") : t("vase.assemblyFits"), missingText].filter(Boolean).join(" "));
-    else commitShapes(shapes, parts.map((part) => part.id), [t("status.vaseAccessoriesMade", { count: parts.length }), missingText].filter(Boolean).join(" "));
+    if (assembled) commitShapes(shapes, vaseId, [t("status.vaseAssembled", { count: parts.length }), collisionLines.length ? collisionLines.join(" ") : t("vase.assemblyFits"), missingText].filter(Boolean).join(" "), undefined, amend);
+    else commitShapes(shapes, parts.map((part) => part.id), [t("status.vaseAccessoriesMade", { count: parts.length }), missingText].filter(Boolean).join(" "), undefined, amend);
     return { parts, missing, ...(assembled ? { collisions: (collisions ?? []).map(({ a, b, mm }) => ({ a: a ? vaseAccessoryName(a) : vaseName, b: b ? vaseAccessoryName(b) : vaseName, overlapMm: mm })) } : {}) };
   }, [commitShapes]);
 
@@ -19829,7 +19834,8 @@ export function LayerlingEditor({
         }
         commitShapes([...currentShapes(), committedShape], committedShape.id, t("status.shapeAddedMcp", { name: displayShapeName(committedShape) }));
         if (committedShape.kind === "vase" && (params.vaseParts === true || params.vaseAssembled === true)) {
-          const { parts, missing, collisions } = layOutVaseAccessories(committedShape.id, params.vaseAssembled === true);
+          // Laid into the step that made the vase: one command, one undo step, as for Gridfinity's parts.
+          const { parts, missing, collisions } = layOutVaseAccessories(committedShape.id, params.vaseAssembled === true, true);
           return { object: mcpShapeSummary(committedShape), parts: parts.map(mcpShapeSummary), ...(missing.length ? { notPossible: missing } : {}), ...(collisions ? { collisions } : {}) };
         }
         if (params.gridfinityKeys === true || params.gridfinityClips === true || params.gridfinityLabels === true) {

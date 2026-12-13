@@ -39,7 +39,7 @@ describe("sketch async handlers guard stale state and project switches", () => {
     expect(block).toContain("sketchFinishBusyRef.current = true;");
     expect(block).toContain("sketchFinishBusyRef.current = false;");
     expect(block).toContain("if (!sketchActiveRef.current || projectInfoRef.current.projectId !== sourceProjectId) return;");
-    expect(block).toContain("if (!currentEdited || bodyLocked(currentEdited)) return;");
+    expect(block).toContain("if (bodyLocked(currentEdited)) {");
     expect(block).toContain("const liveShapes = shapesRef.current;");
     expect(block).not.toContain("shapes.map((shape) => (shape.id === edited.id ? resolved : shape))");
   });
