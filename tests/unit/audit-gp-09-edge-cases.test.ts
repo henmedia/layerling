@@ -3,6 +3,8 @@ import { createGearGeometry, gearCenterHoleLimits } from "@/lib/gearGeometry";
 import { cadModifierProfileForShape } from "@/lib/cadProfileExtrusion";
 import { createHirthGeometry, hirthMeasures } from "@/lib/hirthGeometry";
 import { gridfinityLetterMeshes } from "@/lib/gridfinityLetterColor";
+import { entryStairsTriangles } from "@/lib/entryStairsGeometry";
+import { createHingeGeometry, hingePlan } from "@/lib/hingeGeometry";
 import { analyzeTriangleSoup } from "@/lib/svgImport";
 import type { WorkplaneShape } from "@/types/layerling";
 
@@ -90,5 +92,37 @@ describe("audit gp-09 edge cases (gear, hirth, gridfinity)", () => {
       gridfinityLabelBackText: "   ",
     };
     expect(() => gridfinityLetterMeshes(bin)).not.toThrow();
+  });
+
+  it("drops zero-area handrail beam on shallow stairs with thick rail", () => {
+    const tris = entryStairsTriangles({
+      stairsRisers: 2,
+      stairsRise: 0.2,
+      stairsTread: 0.1,
+      stairsLanding: 0.1,
+      stairsRailing: "both",
+      stairsRailHeight: 0.5,
+      stairsRailThickness: 5,
+    });
+    expect(tris.length).toBeGreaterThan(0);
+    expect(Array.from(tris).every(Number.isFinite)).toBe(true);
+    const analysis = analyzeTriangleSoup(Array.from(tris));
+    expect(analysis.degenerateTriangles).toBe(0);
+    expect(analysis.volume).toBeGreaterThan(0);
+  });
+
+  it("keeps tiny snap-hinge bore inside the knuckle polygon so the mesh stays watertight", () => {
+    const fields = { width: 10, depth: 10, height: 1, hingeStyle: "snap" as const, hingeClearance: 0.4 };
+    const plan = hingePlan(fields);
+    const inradius = plan.radius * Math.cos(Math.PI / plan.sides);
+    expect(plan.boreRadius).toBeLessThan(inradius);
+    const geom = createHingeGeometry(fields);
+    const pos = geometryPositions(geom);
+    expect(Array.from(pos).every(Number.isFinite)).toBe(true);
+    const analysis = analyzeTriangleSoup(Array.from(pos));
+    expect(analysis.boundaryEdges).toBe(0);
+    expect(analysis.nonManifoldEdges).toBe(0);
+    expect(analysis.volume).toBeGreaterThan(0);
+    geom.dispose();
   });
 });

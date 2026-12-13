@@ -389,9 +389,11 @@ export function hingePlan(shape: HingeShapeFields) {
   // A cone hinge has no bore, but its recess is wider and deeper than the cone by (sqrt 2 - 1) times the clearance: that
   // has to leave a cone, however small, inside the knuckle's round end and short of its middle (see largestHingeCone).
   const recessGrowth = Math.SQRT2 - 1;
+  // A multiple of four puts a corner exactly at the bottom of every circle.
+  const sides = Math.max(16, Math.ceil(roundSideCount(shape.sides, height, height) / 4) * 4);
   const boreRoom = askedStyle === "cone"
     ? Math.min((radius - 2 * TINY_HINGE_KEEP) / recessGrowth, (width / (2 * fewestKnuckles) - 2 * TINY_HINGE_KEEP) / ((fewestKnuckles - 1) / (2 * fewestKnuckles) + recessGrowth))
-    : radius - 0.1 - TINY_HINGE_KEEP;
+    : (askedStyle === "snap" ? radius * Math.cos(Math.PI / sides) : radius) - 0.1 - TINY_HINGE_KEEP;
   const clearance = Math.max(MIN_HINGE_CLEARANCE, Math.min(normalizeHingeClearance(shape.hingeClearance), (width - fewestKnuckles * TINY_HINGE_KEEP) / (fewestKnuckles - 1), boreRoom));
   const pinDiameter = normalizeHingePinDiameter(shape.hingePinDiameter, height, clearance);
   const pinRadius = pinDiameter / 2;
@@ -450,8 +452,6 @@ export function hingePlan(shape: HingeShapeFields) {
     // rounding grain, and the seam came apart for a welder that compares coordinates exactly (Antigravity, 04.12.2026).
     return { x0, x1: index === knuckles - 1 ? width / 2 : x0 + knuckleLength, owner: index % 2 === 0 ? "a" as const : "b" as const };
   });
-  // A multiple of four puts a corner exactly at the bottom of every circle.
-  const sides = Math.max(16, Math.ceil(roundSideCount(shape.sides, height, height) / 4) * 4);
   const pinless = style === "pinless";
   const angle = normalizeHingeAngle(shape.hingeAngle);
   const fingers = leafStyle === "fingers";

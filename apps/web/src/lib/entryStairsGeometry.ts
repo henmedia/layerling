@@ -59,7 +59,7 @@ function box(x0: number, x1: number, y0: number, y1: number, z0: number, z1: num
 }
 
 /** A square bar from the middle of a to the middle of b in the side view, `side` thick, cut to z from 0 to `deep`. */
-function beam(a: { z: number; y: number }, b: { z: number; y: number }, side: number, deep: number, x0: number, x1: number): Piece {
+function beam(a: { z: number; y: number }, b: { z: number; y: number }, side: number, deep: number, x0: number, x1: number): Piece | null {
   const length = Math.hypot(b.z - a.z, b.y - a.y) || 1;
   const dz = (b.z - a.z) / length;
   const dy = (b.y - a.y) / length;
@@ -68,16 +68,20 @@ function beam(a: { z: number; y: number }, b: { z: number; y: number }, side: nu
   const inside = (z: number) => Math.min(deep, Math.max(0, z));
   // A bar thicker than the room under it would dip below the foot: its corners stay on or above the ground.
   const above = (y: number) => Math.max(0, y);
-  return extrude(
-    [
-      { z: inside(a.z + nz), y: above(a.y + ny) },
-      { z: inside(b.z + nz), y: above(b.y + ny) },
-      { z: inside(b.z - nz), y: above(b.y - ny) },
-      { z: inside(a.z - nz), y: above(a.y - ny) },
-    ],
-    x0,
-    x1,
-  );
+  const profile: Profile = [
+    { z: inside(a.z + nz), y: above(a.y + ny) },
+    { z: inside(b.z + nz), y: above(b.y + ny) },
+    { z: inside(b.z - nz), y: above(b.y - ny) },
+    { z: inside(a.z - nz), y: above(a.y - ny) },
+  ];
+  let area2 = 0;
+  for (let i = 0; i < profile.length; i += 1) {
+    const p = profile[i];
+    const q = profile[(i + 1) % profile.length];
+    area2 += p.z * q.y - q.z * p.y;
+  }
+  if (Math.abs(area2) <= 1e-9) return null;
+  return extrude(profile, x0, x1);
 }
 
 /** The stairs' pieces in their own frame: the wall at z = 0, the foot at y = 0, the clear width's middle at x = 0. */
@@ -124,7 +128,10 @@ function stairsPieces(layout: EntryStairsLayout): Piece[] {
       const lowest = layout.posts[0];
       // It ends in the middle of the lowest post and of the landing's: further on it would reach past the stairs' front
       // or rise above the level rail.
-      if (layout.treads.length) pieces.push(beam(top(lowest), top(landingPost), rail, deep, x0, x1));
+      if (layout.treads.length) {
+        const railBeam = beam(top(lowest), top(landingPost), rail, deep, x0, x1);
+        if (railBeam) pieces.push(railBeam);
+      }
       pieces.push(box(x0, x1, Math.max(0, rise + height - rail), rise + height, 0, Math.min(deep, landingPost.z + half)));
     }
   }
