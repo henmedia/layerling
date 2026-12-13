@@ -1,5 +1,4 @@
 import { unzipSync } from "fflate";
-import { zUpToLayerling } from "@/lib/meshCoordinates";
 import { importedMeshName, importedShapeFromTriangleSoup, type MeshPlacement } from "@/lib/stlImport";
 import type { WorkplaneShape } from "@/types/layerling";
 import { normalizeHexColor, placeColoredParts } from "@/lib/coloredImport";
@@ -11,7 +10,8 @@ import { normalizeHexColor, placeColoredParts } from "@/lib/coloredImport";
 //   3D/3dmodel.model  — UTF-8 XML with vertices and triangles
 //
 // Coordinate system: Z-up (same as slicers), in the unit the <model> element names (millimetres when it names none).
-// We apply the same zUpToLayerling transform used for STL/OBJ.
+// We apply the same zUpToLayerling transform used for STL/OBJ (meshCoordinates.ts; written out in extractObjectMesh).
+// A transform is applied as 3MF row-major 3×4: [m00..m02 | m10..m12 | m20..m22 | m30..m32].
 // ---------------------------------------------------------------------------
 
 /** A 4×4 column-major transform matrix from the 3MF "m" attribute (12 values, row-major in spec). */
@@ -50,15 +50,6 @@ function modelUnitScale(doc: Document) {
 function transformInMillimetres(m: Matrix4x3, unitScale: number): Matrix4x3 {
   if (unitScale === 1 || m === IDENTITY_M) return m;
   return [m[0], m[1], m[2], m[3], m[4], m[5], m[6], m[7], m[8], m[9] * unitScale, m[10] * unitScale, m[11] * unitScale];
-}
-
-function applyMatrix(m: Matrix4x3, x: number, y: number, z: number): [number, number, number] {
-  // 3MF row-major 3×4: [m00..m02 | m10..m12 | m20..m22 | m30..m32]
-  return [
-    m[0] * x + m[3] * y + m[6] * z + m[9],
-    m[1] * x + m[4] * y + m[7] * z + m[10],
-    m[2] * x + m[5] * y + m[8] * z + m[11],
-  ];
 }
 
 function isIdentity(m: Matrix4x3) {
@@ -408,7 +399,11 @@ function extractObjectMesh(
     if (!Number.isFinite(x) || !Number.isFinite(y) || !Number.isFinite(z)) {
       throw new Error("3MF contains a non-finite vertex");
     }
-    const [zx, zy, zz] = zUpToLayerling(plain ? [x, y, z] : applyMatrix(transform, x, y, z));
+    // zUpToLayerling (x, z, -y) and the transform written out, without two small lists per vertex (Antigravity, round 40).
+    const tx = plain ? x : transform[0] * x + transform[3] * y + transform[6] * z + transform[9];
+    const ty = plain ? y : transform[1] * x + transform[4] * y + transform[7] * z + transform[10];
+    const tz = plain ? z : transform[2] * x + transform[5] * y + transform[8] * z + transform[11];
+    const zx = tx, zy = tz, zz = -ty;
     // A transform of huge numbers can carry a finite corner past what a number holds (Antigravity, round 35).
     if (!Number.isFinite(zx) || !Number.isFinite(zy) || !Number.isFinite(zz)) {
       throw new Error("3MF contains a non-finite vertex");
@@ -445,6 +440,19 @@ function extractObjectMesh(
   };
 
   const triangleEls = meshEl.querySelectorAll("triangles > triangle");
+  // The slicer's volume of each triangle, looked up once: the first entry whose range holds it, as find() gave,
+  // without walking all volumes again for every triangle (Antigravity, round 40). Filled from the last entry to the
+  // first, so where ranges overlap the earlier entry wins.
+  let volumeOf: Int32Array | null = null;
+  if (volumes?.length) {
+    volumeOf = new Int32Array(triangleEls.length).fill(-1);
+    for (let index = volumes.length - 1; index >= 0; index--) {
+      const { first, last } = volumes[index];
+      const from = Math.max(0, Math.ceil(first));
+      const to = Math.min(triangleEls.length - 1, Math.floor(last));
+      for (let i = from; i <= to; i++) volumeOf[i] = index;
+    }
+  }
   for (let i = 0; i < triangleEls.length; i++) {
     const el = triangleEls[i];
     const v1 = Number(el.getAttribute("v1"));
@@ -458,7 +466,7 @@ function extractObjectMesh(
       throw new Error("3MF triangle references out-of-range vertex");
     }
     // Ein Modifier aus PrusaSlicer steckt im selben Netz; er druckt nicht.
-    const volume = volumes?.find((entry) => i >= entry.first && i <= entry.last);
+    const volume = volumeOf && volumeOf[i] >= 0 ? volumes![volumeOf[i]] : undefined;
     if (volume?.skip) continue;
     out.positions.push(
       vertices[v1 * 3], vertices[v1 * 3 + 1], vertices[v1 * 3 + 2],
@@ -771,14 +779,19 @@ export function importedShapesFrom3mf(fileName: string, buffer: ArrayBuffer, pla
   const order: Array<{ item: number; key: string }> = [];
   const byGroup = new Map<string, number[]>();
   const groupOf: number[][] = new Array(triangles.keys.length);
+  // The group of each triangle by item and key, without a new "item|key" string for every triangle (a million
+  // short strings for a large file; Antigravity, round 40). byGroup keeps the same names for the lookups below.
+  const groupsOfItem = new Map<number, Map<string, number[]>>();
   triangles.keys.forEach((ownKey, index) => {
     const item = triangles.items[index];
     const key = gradients.has(item) ? "" : ownKey;
-    const group = `${item}|${key}`;
-    let positions = byGroup.get(group);
+    let ofItem = groupsOfItem.get(item);
+    if (!ofItem) groupsOfItem.set(item, (ofItem = new Map()));
+    let positions = ofItem.get(key);
     if (!positions) {
       positions = [];
-      byGroup.set(group, positions);
+      ofItem.set(key, positions);
+      byGroup.set(`${item}|${key}`, positions);
       order.push({ item, key });
     }
     groupOf[index] = positions;

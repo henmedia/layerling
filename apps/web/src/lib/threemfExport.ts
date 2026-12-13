@@ -160,7 +160,10 @@ function threeMfPackageFiles(meshes: readonly ThreeMfExportBody[], metadata: Thr
     const base = displayColor(mesh.color);
     if (!faceColors?.length) return [base];
     // Each colour once before it is normalised: a body of a million faces has a handful of colours.
-    const used = [...new Set(Array.from(welded.kept, (face) => faceColors[face] || mesh.color))].map(displayColor);
+    // Filled in a loop, in the same order: no list of a million colour strings just to fill the set (Antigravity, round 40).
+    const raw = new Set<string | undefined>();
+    for (let at = 0; at < welded.kept.length; at += 1) raw.add(faceColors[welded.kept[at]] || mesh.color);
+    const used = [...raw].map(displayColor);
     return used.includes(base) ? [base, ...used] : used;
   }))];
   const ordered = [...new Set((metadata.colorOrder ?? []).map((color) => displayColor(color)))].filter((color) => found.includes(color));
@@ -199,10 +202,24 @@ ${colorGroups}`);
     const name = escapeXml(mesh.name || `Body ${index + 1}`);
     // A body without colours of its faces is all in its own: no list of a colour per triangle is made for it, which
     // was a list of half a million entries for a large imported mesh.
-    const triangleColors = faceColors?.length ? Array.from(welded.kept.subarray(0, welded.faceCount), (sourceFace) => {
-      const faceColor = faceColors[sourceFace];
-      return faceColor ? slots.indexOf(displayColor(faceColor)) : colorIndex;
-    }) : null;
+    // Each face colour is normalised and looked up in the slots once, not for every triangle, and the numbers are kept
+    // as a typed list (Antigravity, round 40).
+    let colorNumbers: Int32Array | null = null;
+    if (faceColors?.length) {
+      const slotOf = new Map<string, number>();
+      colorNumbers = new Int32Array(welded.faceCount);
+      for (let face = 0; face < welded.faceCount; face += 1) {
+        const faceColor = faceColors[welded.kept[face]];
+        if (!faceColor) {
+          colorNumbers[face] = colorIndex;
+          continue;
+        }
+        let slot = slotOf.get(faceColor);
+        if (slot === undefined) slotOf.set(faceColor, (slot = slots.indexOf(displayColor(faceColor))));
+        colorNumbers[face] = slot;
+      }
+    }
+    const triangleColors = colorNumbers;
     // Only a body of several colours is painted (#2332). One that is not prints in its object's filament: the colour its
     // faces show, even where its own colour is another one that some other body brought into the file.
     const painted = triangleColors ? triangleColors.some((triangleColor) => triangleColor !== triangleColors[0]) : false;
