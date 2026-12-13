@@ -7401,8 +7401,10 @@ export function LayerlingEditor({
       return;
     }
     const sourceProjectId = projectInfoRef.current.projectId;
+    const sourceProjectId = projectInfoRef.current.projectId;
     try {
       const prepared = await prepareImportedImage(file);
+      if (projectInfoRef.current.projectId !== sourceProjectId) return;
       if (!sketchActiveRef.current || projectInfoRef.current.projectId !== sourceProjectId) return;
       const dimensions = imagePlateDimensions(prepared.pixelWidth, prepared.pixelHeight);
       const image: SketchImage = {
@@ -14941,15 +14943,23 @@ export function LayerlingEditor({
     });
   }, []);
 
+  const paintToolRef = useRef(paintTool);
+  paintToolRef.current = paintTool;
+
   /** A stroke onto the painted body, as a step of the history; one that finds nothing on the body is not kept. */
   const addPaintStroke = useCallback(async (stroke: PaintStroke | null) => {
     const tool = paintTool;
     if (!tool || !stroke) return;
+    const before = shapesRef.current.find((shape) => shape.id === tool.sourceId);
+    if (!before || before.hidden) return;
+    const sourceProjectId = projectInfoRef.current.projectId;
+    const sourceFingerprint = projectShapesFingerprint([before]);
     // A circle or a lasso is cut in by the kernel; without it, it would colour whole faces, and a small one find none.
     if (stroke.mode !== "fill" && !loadedManifoldRuntime()) await getManifoldRuntime().catch(() => null);
+    if (projectInfoRef.current.projectId !== sourceProjectId || paintToolRef.current?.sourceId !== tool.sourceId) return;
     const source = shapesRef.current.find((shape) => shape.id === tool.sourceId);
-    // Hidden meanwhile (the lasso reaches a body it cannot see): nothing is painted.
-    if (!source || source.hidden) return;
+    // Hidden or changed meanwhile: nothing is painted.
+    if (!source || source.hidden || projectShapesFingerprint([source]) !== sourceFingerprint) return;
     if (source.locked) {
       refuseLockedSelection();
       return;
@@ -16665,10 +16675,14 @@ export function LayerlingEditor({
   }, [clearanceOpen, closeLayerCheck, printCheckTool]);
 
   const intersectSelected = useCallback(async () => {
-    if (refuseLockedSelection()) return;
     // While the preview shows, its shapes are the ones that are intersected, whatever is selected.
     const previewIds = intersectPreviewIdsRef.current;
-    const groupable = (previewIds ? shapesRef.current.filter((shape) => previewIds.includes(shape.id)) : selectedShapes).filter((shape) => !isNonSolidShape(shape));
+    const operands = previewIds ? shapesRef.current.filter((shape) => previewIds.includes(shape.id)) : selectedShapes;
+    if (operands.some((shape) => shape.locked)) {
+      setNotice(t("status.objectLocked"));
+      return;
+    }
+    const groupable = operands.filter((shape) => !isNonSolidShape(shape) && !shape.hidden);
     if (!canIntersectShapes(groupable)) {
       setNotice(t("status.selectSolidAndHole"));
       return;
@@ -16831,7 +16845,7 @@ export function LayerlingEditor({
    * from. One extruded sketch body gives its own outline; anything else - bodies built here, an imported mesh, several parts -
    * gives what it stands on, the outlines the workplane cuts through it. The same code the MCP action uses.
    */
-  const makeCookieCutter = useCallback(async (given?: Partial<Record<keyof CookieCutterOptions, unknown>>, only?: readonly WorkplaneShape[]) => {
+  const makeCookieCutter = useCallback(async (given?: Partial<Record<keyof CookieCutterOptions, unknown>>, only?: readonly WorkplaneShape[], stillWanted?: () => boolean) => {
     const fail = (message: string) => {
       setNotice(message);
       return { ok: false as const, message };
@@ -16901,6 +16915,7 @@ export function LayerlingEditor({
         const up = single ? new THREE.Vector3(0, 1, 0).applyQuaternion(quaternionForShape(single)) : new THREE.Vector3(0, 1, 0);
         parts.push(canonicalizeShape({ ...placed, x: placed.x + up.x * lift, z: placed.z + up.z * lift, elevation: (placed.elevation ?? 0) + up.y * lift }));
       }
+      if (stillWanted && !stillWanted()) return { ok: false as const, message: "" };
       if (projectInfoRef.current.projectId !== sourceProjectId || projectShapesFingerprint(shapesRef.current) !== sourceFingerprint) {
         return fail(t("status.cookieCutterChanged"));
       }
@@ -16911,6 +16926,7 @@ export function LayerlingEditor({
       commitShapes([...shapesRef.current.filter((shape) => !consumed.has(shape.id)), cutter], cutter.id, t(edgeLeftOut ? "status.cookieCutterMadeFlat" : "status.cookieCutterMade"));
       return { ok: true as const, id: cutter.id, ...(edgeLeftOut ? { edgeLeftOut } : {}) };
     } catch (error) {
+      if (stillWanted && !stillWanted()) return { ok: false as const, message: "" };
       const message = error instanceof Error && error.message === "cookie-cutter-outline-too-complex"
         ? t("status.cookieCutterTooComplex")
         : error instanceof Error ? localizedError(error.message) : t("status.sketchCannotExtrude");
@@ -16929,8 +16945,11 @@ export function LayerlingEditor({
     }
   }, []);
 
+  const cookieCutterRunRef = useRef(0);
+
   const startCookieCutterTool = useCallback(() => {
     if (cookieCutterTool) {
+      cookieCutterRunRef.current += 1;
       setCookieCutterTool(null);
       return;
     }
@@ -16960,8 +16979,10 @@ export function LayerlingEditor({
     } catch {
       // Not kept for next time, but built all the same.
     }
+    const run = ++cookieCutterRunRef.current;
     setCookieCutterTool((current) => current ? { ...current, busy: true, error: null } : current);
-    void makeCookieCutter({ plate: support === "plate" ? plate : 0, fillet, imprint, mirror }, targets).then((result) => {
+    void makeCookieCutter({ plate: support === "plate" ? plate : 0, fillet, imprint, mirror }, targets, () => cookieCutterRunRef.current === run).then((result) => {
+      if (cookieCutterRunRef.current !== run) return;
       if (result.ok) setCookieCutterTool(null);
       else setCookieCutterTool((current) => current ? { ...current, busy: false, error: result.message } : current);
     });
@@ -17999,11 +18020,15 @@ export function LayerlingEditor({
       return;
     }
     setNotice(t("status.gridfinityOutlineReading"), true);
+    const sourceProjectId = projectInfoRef.current.projectId;
+    const targetFingerprint = projectShapesFingerprint([target]);
     try {
       const { loops } = await silhouetteLoops([withHoleMode(part, false)]);
       const own = gridfinityOutlineToPlate(loops.map((loop) => loop.map(([x, z]) => ({ x, z }))), target).map((loop) => loop.map((point) => ({ x: point.x + width / 2, z: point.z + depth / 2 })));
       const corners = (shellToolRef.current?.dividers?.pockets ?? had).reduce((sum, pocket) => sum + pocket.points.length, 0);
       const allOutlines = shellPocketOutlines(await getManifoldRuntime(), own, 0.3, { width, depth }, corners);
+      const currentTarget = shellPreviewTargetRef.current;
+      if (projectInfoRef.current.projectId !== sourceProjectId || !currentTarget || currentTarget.id !== target.id || projectShapesFingerprint([currentTarget]) !== targetFingerprint) return;
       // Read the room again here: a second click while the outline was being read has added pockets since.
       const room = MAX_SHELL_POCKETS - (shellToolRef.current?.dividers?.pockets?.length ?? had.length);
       const outlines = allOutlines.slice(0, Math.max(0, room));
@@ -18275,6 +18300,8 @@ export function LayerlingEditor({
     // The panel keeps the letter size through new words and fonts, and sets it for all layers at once.
     const source = nameTagSource(stack.source, patch);
     const layers = patch.layers ?? (wasText ? [...NAME_TAG_LAYERS] : stack.layers);
+    const sourceProjectId = projectInfoRef.current.projectId;
+    const sourceFingerprint = projectShapesFingerprint([selectedShape]);
     // The key ring hole (#215) follows the letters: it is laid out from them on every build.
     // "Free" (#598) takes it off the tag and puts a key ring tab of its own beside it.
     const keyring = patch.keyringTab ? null : patch.keyring !== undefined ? patch.keyring : stack.keyring;
@@ -18285,6 +18312,8 @@ export function LayerlingEditor({
     const back = patch.back !== undefined ? patch.back : stack.back;
     // Text on the back and a logo (Discussion #2604) are built by the 2D kernel.
     if ((back || source.textLogo) && !loadedManifoldRuntime()) await getManifoldRuntime().catch(() => null);
+    const liveTarget = shapesRef.current.find((shape) => shape.id === selectedShape.id);
+    if (projectInfoRef.current.projectId !== sourceProjectId || !liveTarget || bodyLocked(liveTarget) || projectShapesFingerprint([liveTarget]) !== sourceFingerprint) return;
     const next = layeredTextShape(source, layers, wasText ? [] : stack.ids, selectedShape.id, selectedShape, stack.source.text, keyring, flush, back);
     if (patch.keyringTab) {
       const bottom = layers[layers.length - 1];
@@ -18309,8 +18338,12 @@ export function LayerlingEditor({
     if (selectedShapes.length !== 1 || !selectedShape || !offersTextLayers(selectedShape) || names.length === 0) return;
     const stack = textLayerStack(selectedShape);
     if (!stack) return;
+    const sourceProjectId = projectInfoRef.current.projectId;
+    const sourceFingerprint = projectShapesFingerprint([selectedShape]);
     await keyringRuntimeReady(stack.keyring);
-    const tags = nameTagsFor(stack, names, gap, { id: selectedShape.id, ids: selectedShape.kind !== "text" ? stack.ids : [] });
+    const liveTarget = shapesRef.current.find((shape) => shape.id === selectedShape.id);
+    if (projectInfoRef.current.projectId !== sourceProjectId || !liveTarget || bodyLocked(liveTarget) || projectShapesFingerprint([liveTarget]) !== sourceFingerprint) return;
+    const tags = nameTagsFor(stack, names, gap, { id: selectedShape.id, ids: selectedShape.kind !== "text" ? stack.ids : [] }, selectedShape);
     commitShapes(
       [...shapesRef.current.filter((shape) => shape.id !== selectedShape.id), ...tags],
       tags.map((tag) => tag.id),
@@ -18372,6 +18405,8 @@ export function LayerlingEditor({
         return;
       }
       setNotice(t("status.buildingSketch"), true);
+      const sourceProjectId = projectInfoRef.current.projectId;
+      const sourceFingerprint = projectShapesFingerprint([current]);
       void (async () => {
         // A tag keeps its finished width (Discussion #2059): the bottom layer stays as wide, and the icon
         // gives way when a layer reaches further or the card sets a new finished width. A plain sketch
@@ -18389,7 +18424,8 @@ export function LayerlingEditor({
         return { next, area };
       })()
         .then(({ next, area }) => {
-          if (iconLayerRequestRef.current !== request || !shapesRef.current.some((shape) => shape.id === next.id)) return;
+          const liveTarget = shapesRef.current.find((shape) => shape.id === next.id);
+          if (iconLayerRequestRef.current !== request || projectInfoRef.current.projectId !== sourceProjectId || !liveTarget || bodyLocked(liveTarget) || projectShapesFingerprint([liveTarget]) !== sourceFingerprint) return;
           if (wanted.patch.keyringTab) {
             // A key ring tab of its own beside the tag, in the bottom layer's colour and height (#598);
             // a hole fixed freely before comes out as a tab again, where it was.
@@ -18434,10 +18470,13 @@ export function LayerlingEditor({
     const current = selectedShapes.length === 1 && selectedShape?.layeredIcon ? selectedShape : null;
     const stack = current ? iconLayerStack(current) : null;
     if (!current || !stack) return;
+    const sourceProjectId = projectInfoRef.current.projectId;
+    const sourceFingerprint = projectShapesFingerprint([current]);
     const source = await iconSourceFromFile(file);
     const { area, name } = await svgIconArea(source.name, source.svg, stack.width, Boolean(source.picture));
     const next = await layeredIconShape(area, stack.layers, stack.place, stack.ids, current.id, { ...current, name }, stack.keyring, stack.flush, stack.back);
-    if (!shapesRef.current.some((shape) => shape.id === current.id)) return;
+    const liveTarget = shapesRef.current.find((shape) => shape.id === current.id);
+    if (projectInfoRef.current.projectId !== sourceProjectId || !liveTarget || bodyLocked(liveTarget) || projectShapesFingerprint([liveTarget]) !== sourceFingerprint) return;
     commitShapes(shapesRef.current.map((shape) => (shape.id === current.id ? next : shape)), [next.id], t("status.iconReplaced", { name }));
   }, [commitShapes, selectedShape, selectedShapes.length]);
 
@@ -18460,22 +18499,28 @@ export function LayerlingEditor({
 
   /** The icon tag window's OK: the SVG (or the traced picture) as a new icon tag on the plate, selected. */
   const createIconTag = useCallback(async (source: IconSource, width: number) => {
+    const sourceProjectId = projectInfoRef.current.projectId;
     // On the middle of the plate you are on, as a new shape lands (Antigravity round 27).
     const [tag] = ontoActivePlate([await iconTagFromSvg(source.name, source.svg, width, Boolean(source.picture))]);
+    if (projectInfoRef.current.projectId !== sourceProjectId) return;
     commitShapes([...shapesRef.current, tag], [tag.id], t("status.iconTagAdded", { name: tag.name }));
     setIconTagPanelOpen(false);
   }, [commitShapes, ontoActivePlate]);
 
   /** The QR code window's OK (#553): the code as a new body on the plate's middle, selected. */
   const createQrCode = useCallback(async (settings: QrCodeSettings, width: number) => {
+    const sourceProjectId = projectInfoRef.current.projectId;
     const [shape] = ontoActivePlate([await qrCodeShape(settings, width, workspaceSettingsRef.current.booleanTriangleLimit)]);
+    if (projectInfoRef.current.projectId !== sourceProjectId) return;
     commitShapes([...shapesRef.current, shape], [shape.id], t("status.qrCodeAdded"));
     setQrCodePanelOpen(false);
   }, [commitShapes, ontoActivePlate]);
 
   /** The tool insert window's button: the tray with its pockets and grip recesses as one group on the middle of the plate, selected. */
   const createToolInsert = useCallback(async (outline: PocketOutline, settings: ToolInsertSettings) => {
+    const sourceProjectId = projectInfoRef.current.projectId;
     const [shape] = ontoActivePlate([await toolInsertShape(outline, settings, workspaceSettingsRef.current.booleanTriangleLimit)]);
+    if (projectInfoRef.current.projectId !== sourceProjectId) return;
     commitShapes([...shapesRef.current, shape], [shape.id], t("status.toolInsertAdded"));
     setToolInsertPanelOpen(false);
   }, [commitShapes, ontoActivePlate]);
@@ -18503,9 +18548,11 @@ export function LayerlingEditor({
 
   /** The SBC board from the library (#1098): the default board, standing on the workplane at the point, selected. */
   const placeSbcBoard = useCallback(async (point?: PlacementPoint, onFace?: PlacementWorkplane) => {
+    const sourceProjectId = projectInfoRef.current.projectId;
     setNotice(t("sbcBoard.building"), true);
     try {
       const built = await sbcBoardShape({ board: DEFAULT_SBC_BOARD, clearance: 0, reach: 0 }, workspaceSettingsRef.current.booleanTriangleLimit);
+      if (projectInfoRef.current.projectId !== sourceProjectId) return;
       const workplane = onFace ?? placementWorkplaneRef.current;
       const shape = canonicalizeShape({ ...built, ...placementPatchForNewShape(built, workplane, point ?? newShapeOrigin(workplane)) });
       commitShapes([...shapesRef.current, shape], [shape.id], t("status.sbcBoardAdded", { name: shape.name }));
@@ -18517,9 +18564,11 @@ export function LayerlingEditor({
 
   /** The fan from the library (Discussion #1962): the default fan, standing on the workplane at the point, selected. */
   const placeFan = useCallback(async (point?: PlacementPoint, onFace?: PlacementWorkplane) => {
+    const sourceProjectId = projectInfoRef.current.projectId;
     setNotice(t("fan.building"), true);
     try {
       const built = await fanShape({ fan: DEFAULT_FAN, clearance: 0 });
+      if (projectInfoRef.current.projectId !== sourceProjectId) return;
       const workplane = onFace ?? placementWorkplaneRef.current;
       const shape = canonicalizeShape({ ...built, ...placementPatchForNewShape(built, workplane, point ?? newShapeOrigin(workplane)) });
       commitShapes([...shapesRef.current, shape], [shape.id], t("status.fanAdded", { name: shape.name }));
@@ -18552,9 +18601,11 @@ export function LayerlingEditor({
    * the new bundle, or why it could not be made, as the notice says it.
    */
   const placeFitTest = useCallback(async (pinBase?: boolean): Promise<{ shape: WorkplaneShape } | { error: string }> => {
+    const sourceProjectId = projectInfoRef.current.projectId;
     setNotice(t("fitTest.building"), true);
     try {
       const built = await fitTestShape(workspaceSettingsRef.current.booleanTriangleLimit, undefined, { base: pinBase ?? fitTestPinBaseChosen() });
+      if (projectInfoRef.current.projectId !== sourceProjectId) return { error: t("fitTest.failed") };
       // Always on the plate, never on a face the workplane was set on: it is printed as it lies.
       const base = horizontalPlacementWorkplane();
       const origin = buildPlates.newShapeOrigin(base);
@@ -18645,8 +18696,10 @@ export function LayerlingEditor({
       setNotice(t("status.chooseImageFile"));
       return;
     }
+    const sourceProjectId = projectInfoRef.current.projectId;
     try {
       const prepared = await prepareImportedImage(file);
+      if (projectInfoRef.current.projectId !== sourceProjectId) return;
       const name = file.name.replace(/\.[^.]+$/, "") || t("referenceImage.title");
       const image = placeSketchShape(referenceImageShape(prepared, name, createLocalId("reference-image")), placementWorkplaneRef.current, null);
       const bytes = dataUrlByteLength(prepared.dataUrl);
@@ -18688,10 +18741,9 @@ export function LayerlingEditor({
       seeThrough: Math.round((1 - referenceImageOpacity(image)) * 100),
       onSeeThrough: (percent) => {
         const opacity = Math.round((1 - percent / 100) * 100) / 100;
-        commitShapes(
-          shapesRef.current.map((shape) => (shape.id === image.id && shape.imagePlate ? canonicalizeShape({ ...shape, imagePlate: { ...shape.imagePlate, opacity } }) : shape)),
-          [image.id],
-        );
+        const current = shapesRef.current.find((shape) => shape.id === image.id);
+        if (!current?.imagePlate) return;
+        updateShape(image.id, { imagePlate: { ...current.imagePlate, opacity } });
       },
       calibration: !calibrating ? null : second ? { step: "distance", measured: Math.hypot(second.x - first.x, second.y - first.y, second.z - first.z) } : { step: first ? "second" : "first" },
       onCalibrate: () => {
@@ -18717,7 +18769,7 @@ export function LayerlingEditor({
         setNotice("");
       },
     };
-  }, [commitShapes, historyViewState, imageCalibration, selectedReferenceImage]);
+  }, [commitShapes, historyViewState, imageCalibration, selectedReferenceImage, updateShape]);
 
   // The surface texture card, opened and closed by the button under "Modify" as by its own header. Unlike the other
   // cards it is not kept: it starts closed and closes when another body or none is chosen (surfaceTextureCardStaysOpen).
@@ -28329,7 +28381,7 @@ export function LayerlingEditor({
           error={cookieCutterTool.error}
           onChange={(patch) => setCookieCutterTool((current) => current ? { ...current, ...patch, error: null } : current)}
           onApply={applyCookieCutterTool}
-          onCancel={() => setCookieCutterTool(null)}
+          onCancel={() => { cookieCutterRunRef.current += 1; setCookieCutterTool(null); }}
         />
       ) : null}
       {flexiTool ? (() => {
