@@ -207,12 +207,13 @@ export function normalizePaintStroke(value: unknown): PaintStroke | null {
   const raw = value as Record<string, unknown>;
   const mode = STROKE_MODES.find((entry) => entry === raw.mode) ?? null;
   const size = vec3(raw.size);
-  if (!mode || !size || size.some((entry) => entry <= 0)) return null;
-  const color = raw.color === undefined || raw.color === null ? undefined : normalizeHexColor(String(raw.color));
-  if (raw.color !== undefined && raw.color !== null && !color) return null;
   const round = (entry: number, digits = 4) => Number(entry.toFixed(digits));
   const roundVec = (entry: PaintVec3, digits = 4): PaintVec3 => [round(entry[0], digits), round(entry[1], digits), round(entry[2], digits)];
-  const stroke: PaintStroke = { mode, ...(color ? { color } : {}), size: roundVec(size) };
+  const roundedSize = size ? roundVec(size) : null;
+  if (!mode || !roundedSize || roundedSize.some((entry) => entry <= 0)) return null;
+  const color = raw.color === undefined || raw.color === null ? undefined : normalizeHexColor(String(raw.color));
+  if (raw.color !== undefined && raw.color !== null && !color) return null;
+  const stroke: PaintStroke = { mode, ...(color ? { color } : {}), size: roundedSize };
   if (mode === "gaps") {
     // It paints nothing itself, so it has no colour.
     delete stroke.color;
@@ -336,8 +337,14 @@ export function paintStartColor(bodyColor: string, designColors: readonly string
 /** The colours a body's paint shows, in the order they were first used; the eraser gives none. */
 export function paintColors(shape: Pick<WorkplaneShape, "paint">): string[] {
   const colors: string[] = [];
+  const seen = new Set<string>();
   shape.paint?.forEach((stroke) => {
-    if (stroke.color && !colors.includes(stroke.color)) colors.push(stroke.color);
+    if (!stroke.color) return;
+    const key = stroke.color.toLowerCase();
+    if (!seen.has(key)) {
+      seen.add(key);
+      colors.push(stroke.color);
+    }
   });
   return colors;
 }

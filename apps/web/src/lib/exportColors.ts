@@ -8,6 +8,7 @@ import type { WorkplaneShape } from "@/types/layerling";
 import { gridfinityBuiltLabelColor } from "@/lib/gridfinityLetterColor";
 import { groupShowsPartColors } from "@/lib/groupColors";
 import { filamentSlots, type FilamentNumbers } from "@/lib/filamentNumbers";
+import { isNonSolidShape } from "@/lib/workplaneShapes";
 
 /** "#RRGGBB" in capitals, as the 3MF file writes it; null for anything else. */
 export function exportColorKey(color: string | undefined | null) {
@@ -61,7 +62,7 @@ export function colorUses(shapes: readonly WorkplaneShape[]) {
   // As exportColorOrder goes: a group that shows its parts' colours brings those, one in a single colour only its own
   // (Antigravity round 3, 04.12.2026: a part colour the group hides counted, and so did a bundle's unused own colour).
   const walk = (shape: WorkplaneShape) => {
-    if (shape.hidden || shape.hole || shape.imagePlate) return;
+    if (shape.hidden || shape.hole || isNonSolidShape(shape)) return;
     if (groupShowsPartColors(shape)) {
       shape.groupedShapes!.forEach(walk);
       return;
@@ -86,7 +87,7 @@ export function shapesWithColorReplaced(shapes: readonly WorkplaneShape[], from:
   // Only what the file takes changes, as exportColorOrder goes: a colour a hidden part, a hole or a group's unshown own
   // colour carries is no filament, and changing it only changed the design behind the user's back (Antigravity round 3).
   const change = (shape: WorkplaneShape): WorkplaneShape => {
-    if (shape.hidden || shape.hole || shape.imagePlate) return shape;
+    if (shape.hidden || shape.hole || isNonSolidShape(shape)) return shape;
     if (groupShowsPartColors(shape)) {
       const parts = shape.groupedShapes!.map(change);
       if (parts.every((part, index) => part === shape.groupedShapes![index])) return shape;
@@ -106,7 +107,7 @@ export function shapesWithColorReplaced(shapes: readonly WorkplaneShape[], from:
 
 /** The bodies whose colours the export window may change: those of `targets` the file takes that are not locked. */
 export function exportColorScope(targets: readonly WorkplaneShape[]) {
-  const ids = new Set(targets.filter((shape) => !shape.locked && !shape.hidden && !shape.hole && !shape.imagePlate).map((shape) => shape.id));
+  const ids = new Set(targets.filter((shape) => !shape.locked && !shape.hidden && !shape.hole && !isNonSolidShape(shape)).map((shape) => shape.id));
   return (shape: WorkplaneShape) => ids.has(shape.id);
 }
 

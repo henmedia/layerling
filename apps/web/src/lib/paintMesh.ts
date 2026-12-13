@@ -379,6 +379,8 @@ export function meshIsClosed(faces: ReadonlyArray<ArrayLike<number>> | ArrayLike
   const edges = new DirectedEdgeTable(flat.length);
   const twice = new Uint8Array(edges.capacity);
   for (let index = 0; index + 2 < flat.length; index += 3) {
+    const a = flat[index], b = flat[index + 1], c = flat[index + 2];
+    if (a === b || b === c || c === a) return false;
     for (let corner = 0; corner < 3; corner += 1) {
       const slot = edges.slot(flat[index + corner], flat[index + ((corner + 1) % 3)]);
       if (!edges.added) twice[slot] = 1;
@@ -540,10 +542,11 @@ export function closeSeams(positions: ArrayLike<number>, faces: ArrayLike<number
       near.length = 0;
       for (let index = firstNotBelow(xs, lowX); index < byX.length && xs[index] <= highX; index += 1) near.push(rank[byX[index]]);
       near.sort((left, right) => left - right);
+      const other = open[at + 3];
       const between: Array<[number, number]> = [];
       for (const place of near) {
         const corner = loose[place];
-        if (corner === edgeFrom || corner === edgeTo) continue;
+        if (corner === edgeFrom || corner === edgeTo || corner === other) continue;
         const t = ((cx[corner] - fx) * ax + (cy[corner] - fy) * ay + (cz[corner] - fz) * az) / lengthSq;
         if (t <= 1e-9 || t >= 1 - 1e-9) continue;
         const off = Math.hypot(fx + ax * t - cx[corner], fy + ay * t - cy[corner], fz + az * t - cz[corner]);
@@ -551,7 +554,6 @@ export function closeSeams(positions: ArrayLike<number>, faces: ArrayLike<number
       }
       if (!between.length) continue;
       between.sort((left, right) => left[0] - right[0]);
-      const other = open[at + 3];
       const pieces: number[] = [];
       let before = edgeFrom;
       for (const [, corner] of between) {
@@ -819,8 +821,16 @@ function brushVolume(runtime: ManifoldToplevel, stroke: PaintStroke, made: Array
     const normal = a.clone().sub(b);
     const length = normal.length();
     if (length < 0.05) return null;
-    const offset = (a.dot(path[members[members.length - 1]]) - b.dot(path[own[index + 1][0]])) / length;
-    return { normal: normal.divideScalar(length), offset };
+    const endA = path[members[members.length - 1]];
+    const startB = path[own[index + 1][0]];
+    let offset = (a.dot(endA) - b.dot(startB)) / length;
+    normal.divideScalar(length);
+    // On a concave (inside) corner, (a - b) points from run k towards run k + 1, so flip it to keep each run's side.
+    if (normal.dot(endA) < offset) {
+      normal.negate();
+      offset = -offset;
+    }
+    return { normal, offset };
   });
   const solids: Manifold[] = [];
   for (const [runIndex, ownMembers] of own.entries()) {
@@ -942,10 +952,9 @@ function bandVolume(runtime: ManifoldToplevel, stroke: PaintStroke, frameBox: TH
  * Specks gone (a "gaps" stroke): every patch of faces in one colour (the body's own counts as one) smaller than `limit`
  * mm² takes the colour it shares the longest border with. The patches are found on the colours as they were before.
  */
-function fillGaps(mesh: WorkMesh, limit: number) {
+function fillGaps(mesh: WorkMesh, limit: number, neighbours = faceNeighbours(mesh)) {
   const count = mesh.faces.length / 3;
   const p = mesh.positions;
-  const neighbours = faceNeighbours(mesh);
   const area = new Float64Array(count);
   const a = new THREE.Vector3();
   const b = new THREE.Vector3();
@@ -1364,7 +1373,7 @@ const sharedMeshes = new WeakMap<object, object>();
  * A mesh with its strokes laid on, in the frame the mesh is in (the body's own, at its size now, `size`).
  * `runtime` is the geometry kernel; without it (null) the circles and lassos colour whole faces.
  */
-export function paintMeshWithStrokes(runtime: ManifoldToplevel | null, source: MeshData, strokes: readonly PaintStroke[], size: PaintVec3, startColors?: readonly (string | null)[]): PaintedMesh {
+export function paintMeshWithStrokes(runtime: ManifoldToplevel | null, source: MeshData, strokes: readonly PaintStroke[], size: PaintVec3, startColors?: readonly (string | null)[], options?: { cutsOnly?: boolean }): PaintedMesh {
   // The corners shared as far as they are the same: an import comes with three of its own to each face.
   const flat: number[] = [];
   source.vertices.forEach(([x, y, z]) => flat.push(x, y, z));
@@ -1417,12 +1426,13 @@ export function paintMeshWithStrokes(runtime: ManifoldToplevel | null, source: M
     const faceCount = mesh.faces.length / 3;
     if (faceCount === 0) break;
     const stretch = new THREE.Vector3(size[0] / stroke.size[0], size[1] / stroke.size[1], size[2] / stroke.size[2]);
-    const color = stroke.color ?? null;
+    const color = stroke.color ? stroke.color.toLowerCase() : null;
     let region: Uint8Array | null = null;
     if (stroke.mode === "gaps") {
-      fillGaps(mesh, stroke.area ?? 0);
+      if (!options?.cutsOnly) fillGaps(mesh, stroke.area ?? 0, neighboursOf());
       continue;
     }
+    if (options?.cutsOnly && stroke.mode === "fill") continue;
     // The box before this stroke's cut, as the seed's reach has always been measured.
     const box = boxOf();
     if (stroke.mode === "fill") {
@@ -1478,6 +1488,7 @@ export function paintMeshWithStrokes(runtime: ManifoldToplevel | null, source: M
         }
         if (!inside) cut = false;
       }
+      if (options?.cutsOnly) continue;
       if (!inside) {
         // Whole faces, by their middles, in the stroke's own frame.
         inside = new Uint8Array(mesh.faces.length / 3);
@@ -1667,7 +1678,7 @@ export function cutMeshAlongPaint(runtime: ManifoldToplevel, mesh: MeshData, sha
   };
   const strokes = shape.paint;
   const cut = (part: MeshData) => {
-    const painted = paintMeshWithStrokes(runtime, part, strokes, size3(shape));
+    const painted = paintMeshWithStrokes(runtime, part, strokes, size3(shape), undefined, { cutsOnly: true });
     // Only a stroke the kernel cut in counts: closeSeams alone (shrunk faces dropped) changes the count of faces too, and
     // a mesh it tidied without a cut is no reason to skip the part's own faces (Antigravity round 29).
     return painted.faces.length && (painted.cuts ?? 0) > 0 ? painted : null;
