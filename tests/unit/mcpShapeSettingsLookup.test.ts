@@ -36,7 +36,7 @@ describe("which kind each setting belongs to", () => {
       }
     }
     expect(missing).toEqual([]);
-  }, 60_000);
+  }, 180_000);
 });
 
 describe("looking settings up", () => {

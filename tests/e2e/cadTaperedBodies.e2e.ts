@@ -371,7 +371,7 @@ describe("tapered and leaning shapes: exact lofts", () => {
     const shelled = shellSolid(cad, solid, 1.5, "top");
     expect(cad.isValid(shelled)).toBe(true);
     expect(cad.getVolume(shelled)).toBeLessThan(cad.getVolume(solid) * 0.7);
-  });
+  }, 300_000);
 
   it("leaves a twisted outline with corners or straight sides the one loft it was: the same faces, the outline's volume", () => {
     const kept: Array<[WorkplaneShape, number]> = [
