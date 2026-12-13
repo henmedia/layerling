@@ -39,12 +39,18 @@ export function slitBody({ p, segments, rows, bottom, outer, inner, tris, addVer
   }
   const byCol = new Map(slits.map((s) => [s.col, s]))
   const at = (r, th, z) => addVertex(r * Math.cos(th), r * Math.sin(th), z)
+  const maxShift = Math.min(0.9, 0.45 * ((2 * Math.PI) / J))
   // Point on the line at distance `side` (mm, sideways) beside the ray phi, at distance rho from the axis.
-  const onLine = (rho, phi, side, z) => addVertex(rho * Math.cos(phi) - side * Math.sin(phi), rho * Math.sin(phi) + side * Math.cos(phi), z)
+  const onLine = (rho, phi, side, z) => {
+    const cap = Math.max(1e-4, rho * Math.sin(maxShift))
+    const s = Math.max(-cap, Math.min(cap, side))
+    return addVertex(rho * Math.cos(phi) - s * Math.sin(phi), rho * Math.sin(phi) + s * Math.cos(phi), z)
+  }
   // Point of a contour where it crosses the line at distance `side` beside the ray phi.
   const onContour = (radius, phi, side, z) => {
     const r0 = radius(phi, z)
-    const th = phi + Math.asin(Math.max(-0.9, Math.min(0.9, side / r0)))
+    const raw = Math.asin(Math.max(-0.9, Math.min(0.9, side / Math.max(r0, 1e-6))))
+    const th = phi + Math.max(-maxShift, Math.min(maxShift, raw))
     return at(radius(th, z), th, z)
   }
   /** A ring at height z: points counter-clockwise (material on the left) and their kinds. */
@@ -55,8 +61,11 @@ export function slitBody({ p, segments, rows, bottom, outer, inner, tris, addVer
     const start = through ? through.col + 1 : 0
     const tipDepth = (s) => {
       const ro = outer(s.phi, z)
-      if (mode === 'rippen') return Math.max(ro * 0.3, ro - Math.min(p.reinforceDepth, ro * 0.7))
-      return inner(s.phi, z) + bond
+      const cap = ro > 0.45 ? ro - 0.4 : ro * 0.5
+      if (mode === 'rippen') return Math.min(cap, Math.max(ro * 0.3, ro - Math.min(p.reinforceDepth, ro * 0.7)))
+      const ri = inner(s.phi, z)
+      const raw = ri + bond
+      return raw <= cap ? raw : Math.max(ri + (ro - ri) * 0.25, Math.min(cap, ro - 0.05))
     }
     // Outside, all the way round, starting at the through slit.
     if (through) push(onContour(outer, through.phi, w / 2, z), 'M')
@@ -76,7 +85,10 @@ export function slitBody({ p, segments, rows, bottom, outer, inner, tris, addVer
           const t = byCol.get((jj - 1 + J) % J)
           if (t && t.kind === 'innen') {
             // Slit from the inside: inner edge, outwards to just short of the outer wall, and back.
-            const rho = outer(t.phi, z) - bond
+            const ro = outer(t.phi, z)
+            const ri = inner(t.phi, z)
+            const cap = ro > 0.45 ? ro - 0.4 : ro * 0.5
+            const rho = Math.max(ri + (ro - ri) * 0.25, Math.min(cap, ro - bond))
             push(onContour(inner, t.phi, w / 2, z), 'I')
             push(onLine(rho, t.phi, w / 2, z), 'T')
             push(onLine(rho, t.phi, -w / 2, z), 'T')

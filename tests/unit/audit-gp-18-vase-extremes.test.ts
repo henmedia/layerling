@@ -110,4 +110,17 @@ describe("Audit gp-18: vase extremes", () => {
       }
     }
   });
+
+  it("keeps solid vase-mode slits inside narrow necks without folding back", () => {
+    const cases = [
+      { label: "schale-rippen", params: { body: "voll", reinforce: "rippen", reinforceCount: 6, reinforceDepth: 6, diameter: 10, height: 60, profile: "schale", quality: "entwurf" } },
+      { label: "schale-doppelwand", params: { body: "voll", reinforce: "doppelwand", reinforceCount: 6, reinforceDepth: 6, diameter: 10, height: 60, profile: "schale", quality: "entwurf" } },
+      { label: "gezeichnet-rippen", params: { body: "voll", reinforce: "rippen", reinforceCount: 6, reinforceDepth: 6, diameter: 10, height: 60, profile: "gezeichnet", profilePoints: [[0, 1], [0.5, 0.12], [1, 0.15]], quality: "entwurf" } },
+      { label: "gezeichnet-doppelwand", params: { body: "voll", reinforce: "doppelwand", reinforceCount: 6, reinforceDepth: 6, diameter: 10, height: 60, profile: "gezeichnet", profilePoints: [[0, 1], [0.5, 0.12], [1, 0.15]], quality: "entwurf" } },
+    ];
+    for (const c of cases) {
+      const mesh = buildVase(c.params);
+      expectValidMesh(mesh, c.label);
+    }
+  });
 });
