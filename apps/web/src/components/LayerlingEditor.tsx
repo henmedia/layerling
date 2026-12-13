@@ -20402,6 +20402,7 @@ export function LayerlingEditor({
         if (params.gridfinityKeys === true && gridfinitySwallowtailKeyCount({ ...updated, depth: shapeDepth(updated) }) === 0) throw new Error(MCP_GRIDFINITY_KEYS_NEEDS);
         if (params.gridfinityClips === true && !(updated.kind === "gridfinity" && gridfinityPlan({ ...updated, depth: shapeDepth(updated) }).clipNotches)) throw new Error(MCP_GRIDFINITY_CLIPS_NEEDS);
         if (params.gridfinityLabels === true && !(updated.kind === "gridfinity" && gridfinitySwapLabels({ ...updated, depth: shapeDepth(updated) }).length)) throw new Error(MCP_GRIDFINITY_LABELS_NEEDS);
+        const sourceProjectId = projectInfoRef.current.projectId;
         const labelled = gridfinityLabelsToFollow(new Map(currentShapes().map((shape) => [shape.id, shape])), nextShapes);
         commitShapes(nextShapes, target.id, t("status.shapeUpdatedMcp", { name: displayShapeName(updated) }));
         // A bin's swappable labels follow its change (Discussion #2509), before any are laid out anew; the answer waits for them.
@@ -20412,13 +20413,19 @@ export function LayerlingEditor({
           await rebuildKeepingParts(keepingParts);
           updated = findShape(target.id) ?? updated;
         }
+        const assertUpdateTargetAlive = () => {
+          if (projectInfoRef.current.projectId !== sourceProjectId) throw new Error("The project changed while updating the object");
+          const live = findShape(target.id);
+          if (!live || bodyLocked(live)) throw new Error("The object changed while updating");
+        };
         // The fill of an extruded sketch (#197): built again from its sketch, as the inspector does.
         const fillProfile = updated.sketchProfile && updated.sketchOperation !== "revolve" && updated.sketchOperation !== "sweep"
           ? mcpSketchFillProfile(updated.sketchProfile, params)
           : null;
         if (fillProfile) {
           updated = await rebuildSketchBodyFill(target.id, fillProfile);
-          commitShapes(currentShapes().map((shape) => shape.id === target.id ? updated : shape), target.id, t("status.sketchUpdated"));
+          assertUpdateTargetAlive();
+          commitShapes(currentShapes().map((shape) => shape.id === target.id ? updated : shape), target.id, t("status.sketchUpdated"), undefined, true);
         }
         // Another kind of body from the same sketch (#655), as the sketch's badge makes it.
         const operationRequest = params.sketchOperation;
@@ -20431,8 +20438,9 @@ export function LayerlingEditor({
             // A body baked by an edge treatment is built again where its sketch lay, as Finish sketch does (Antigravity round 28).
             const rebuilt = await sketchBodyAsOperation(sketchPoseOf(updated), profile, operationRequest);
             if (!rebuilt) throw new Error(t("status.closeProfile"));
+            assertUpdateTargetAlive();
             updated = rebuilt;
-            commitShapes(currentShapes().map((shape) => shape.id === target.id ? rebuilt : shape), target.id, t("status.sketchUpdated"));
+            commitShapes(currentShapes().map((shape) => shape.id === target.id ? rebuilt : shape), target.id, t("status.sketchUpdated"), undefined, true);
           }
         }
         // How finely an exact revolved body is cut into facets (Discussion #1426), as its Smoothness field sets it.
@@ -20444,8 +20452,9 @@ export function LayerlingEditor({
           if ((settings.smoothness ?? "standard") !== (updated.sketchRevolve?.smoothness ?? "standard")) {
             const rebuilt = await revolvedShapeWithSettings(target.id, settings);
             if (!rebuilt) throw new Error(t("status.revolveSettingsFailed"));
+            assertUpdateTargetAlive();
             updated = rebuilt;
-            commitShapes(currentShapes().map((shape) => shape.id === target.id ? rebuilt : shape), target.id, t("status.revolveUpdated"));
+            commitShapes(currentShapes().map((shape) => shape.id === target.id ? rebuilt : shape), target.id, t("status.revolveUpdated"), undefined, true);
           }
         }
         if (updated.kind === "vase" && (params.vaseParts === true || params.vaseAssembled === true)) {
@@ -21612,6 +21621,8 @@ export function LayerlingEditor({
         // The key ring hole (#215): left out it stays as the stack has it.
         const keyringArgument = layerTextKeyringArgument(params.keyring);
         if (keyringArgument && "error" in keyringArgument) throw new Error(keyringArgument.error);
+        const sourceProjectId = projectInfoRef.current.projectId;
+        const sourceFingerprint = projectShapesFingerprint([target]);
         // A free hole (#598) is placed from the middle of the letters.
         const keyring = keyringArgument ? placedKeyring(keyringArgument.keyring, { width: shapeWidth(source), depth: shapeDepth(source) }) : stack.keyring;
         await keyringRuntimeReady(keyring);
@@ -21627,12 +21638,16 @@ export function LayerlingEditor({
         // The 2D kernel says whether the back text fits.
         // Text on the back and a logo (Discussion #2604) are built by the 2D kernel, as in the card.
         if ((back || source.textLogo) && !loadedManifoldRuntime()) await getManifoldRuntime().catch(() => null);
+        const liveTarget = currentShapes().find((shape) => shape.id === target.id);
+        if (projectInfoRef.current.projectId !== sourceProjectId || !liveTarget || bodyLocked(liveTarget) || projectShapesFingerprint([liveTarget]) !== sourceFingerprint) {
+          throw new Error("The object changed while layering text; run the command again");
+        }
         const names = Array.isArray(params.names) ? mcpStringArray(params.names).map((name) => limitedText(name.trim())).filter((name) => name.trim()).slice(0, 100) : [];
         if (names.length) {
           const gap = typeof params.gap === "number" && Number.isFinite(params.gap) ? Math.max(0, params.gap) : 5;
           // As the card's name list: each tag as wide as its name at the letter size, the rows laid out by the widest
           // and deepest (Antigravity round 37; it measured the first name only).
-          const tags = nameTagsFor({ source, layers, keyring, flush, back }, names, gap, { id: target.id, ids: [] });
+          const tags = nameTagsFor({ source, layers, keyring, flush, back }, names, gap, { id: target.id, ids: [] }, target);
           commitShapes([...currentShapes().filter((shape) => shape.id !== target.id), ...tags], tags.map((tag) => tag.id), t("status.mcpTextTagsMade", { count: tags.length }));
           return { objects: tags.map(mcpShapeSummary) };
         }
@@ -21661,6 +21676,8 @@ export function LayerlingEditor({
       if (command.action === "reference_image") {
         // A reference image (#680): add one from a picture, or change one - move, turn, calibrate, fade, lock.
         const id = typeof params.id === "string" ? params.id : null;
+        const sourceProjectId = projectInfoRef.current.projectId;
+        let targetFingerprint: string | null = null;
         let image: WorkplaneShape;
         let status: string;
         const finite = (value: unknown): value is number => typeof value === "number" && Number.isFinite(value);
@@ -21673,6 +21690,7 @@ export function LayerlingEditor({
           if (params.width !== undefined && !(finite(params.width) && params.width >= 1 && params.width <= 2000)) throw new Error("width must be 1 to 2000 mm");
           const bytes = Uint8Array.from(atob(params.base64), (char) => char.charCodeAt(0));
           const prepared = await prepareImportedImage(new File([bytes], fileName, { type: mimeType }));
+          if (projectInfoRef.current.projectId !== sourceProjectId) throw new Error("The project changed while preparing the reference image");
           const name = typeof params.name === "string" && params.name.trim() ? params.name.trim().slice(0, 60) : fileName.replace(/\.[^.]+$/, "");
           image = placeSketchShape(referenceImageShape(prepared, name, createLocalId("reference-image"), finite(params.width) ? params.width : undefined), placementWorkplaneRef.current, null);
           const megabytes = dataUrlByteLength(prepared.dataUrl) / (1024 * 1024);
@@ -21691,6 +21709,7 @@ export function LayerlingEditor({
           if (holdsShapeLock(target) && (params.calibrate !== undefined || (typeof params.name === "string" && params.name.trim()))) {
             throw new Error(t("status.shapeLockHeld", { name: displayShapeName(target) }));
           }
+          targetFingerprint = projectShapesFingerprint([target]);
           image = target;
           status = t("status.mcpReferenceImageChanged");
         }
@@ -21719,8 +21738,17 @@ export function LayerlingEditor({
         if (typeof params.name === "string" && params.name.trim() && id) image = { ...image, name: params.name.trim().slice(0, 60) };
         if (typeof params.locked === "boolean") image = { ...image, locked: params.locked };
         image = canonicalizeShape(image);
-        const others = currentShapes().filter((shape) => shape.id !== image.id);
-        const withImage = id ? currentShapes().map((shape) => (shape.id === image.id ? image : shape)) : [...others, image];
+        const buildWithImage = () => {
+          const live = currentShapes();
+          if (id) {
+            const liveTarget = live.find((shape) => shape.id === id);
+            if (!liveTarget || (targetFingerprint !== null && projectShapesFingerprint([liveTarget]) !== targetFingerprint)) {
+              throw new Error("The reference image changed while processing; run the command again");
+            }
+            return live.map((shape) => (shape.id === image.id ? image : shape));
+          }
+          return [...live.filter((shape) => shape.id !== image.id), image];
+        };
         if (params.trace !== undefined) {
           // Tracing the picture (#1060), as the sketch's Trace does: its dark or light part becomes a sketch body standing on it.
           const trace = (params.trace === true ? {} : params.trace) as { part?: unknown; threshold?: unknown; height?: unknown } | null;
@@ -21738,6 +21766,7 @@ export function LayerlingEditor({
             createLocalId("trace"),
           );
           const built = await cadShapeFromSketchProfile({ points: traced.points, segments: traced.segments }, finite(trace.height) ? trace.height : 2);
+          if (projectInfoRef.current.projectId !== sourceProjectId) throw new Error("The project changed while tracing the reference image");
           const body = canonicalizeShape({
             ...built,
             name: `${image.name} (traced)`.slice(0, 60),
@@ -21746,10 +21775,10 @@ export function LayerlingEditor({
             elevation: (image.elevation ?? 0) + image.height,
             rotation: image.rotation ?? 0,
           });
-          commitShapes([...withImage, body], body.id, t("status.mcpReferenceImageTraced", { outlines: traced.outlines, lines: traced.segments.length }));
+          commitShapes([...buildWithImage(), body], body.id, t("status.mcpReferenceImageTraced", { outlines: traced.outlines, lines: traced.segments.length }));
           return { object: mcpShapeSummary(image), traced: mcpShapeSummary(body), outlines: traced.outlines, lines: traced.segments.length };
         }
-        commitShapes(withImage, image.id, status);
+        commitShapes(buildWithImage(), image.id, status);
         return { object: mcpShapeSummary(image) };
       }
 
@@ -22368,6 +22397,8 @@ export function LayerlingEditor({
           if (!point || numbers.some((entry) => !Number.isFinite(entry))) throw new Error(`Pass ${name} as { x, y, z }`);
           return numbers as CableVec3;
         };
+        const sourceProjectId = projectInfoRef.current.projectId;
+        const sourceFingerprint = projectShapesFingerprint([target]);
         const triangles = await faceReadPositionsOffThread(target, geometryAbortRef.current?.signal);
         const entry = cableEndNear(triangles, coordinates(params.entry, "entry"));
         const exit = cableEndNear(triangles, coordinates(params.exit, "exit"));
@@ -22401,6 +22432,10 @@ export function LayerlingEditor({
           ...(options.shape === "slot" ? { width: options.width, upright: options.upright } : {}),
         };
         if (params.apply === false) return { channel };
+        const liveTarget = currentShapes().find((shape) => shape.id === target.id);
+        if (projectInfoRef.current.projectId !== sourceProjectId || !liveTarget || bodyLocked(liveTarget) || projectShapesFingerprint([liveTarget]) !== sourceFingerprint) {
+          throw new Error("The object changed while routing the cable channel; run the command again");
+        }
         const { group } = await makeCableChannel(target, result, options);
         return { object: mcpShapeSummary(group), channel };
       }
@@ -22503,7 +22538,13 @@ export function LayerlingEditor({
           if (!point || !normal || normal.x * normal.x + normal.y * normal.y + normal.z * normal.z < 1e-12) {
             throw new Error("Both point and a non-zero normal [x, y, z] in world coordinates are required when aligning the frame to a face");
           }
+          const sourceProjectId = projectInfoRef.current.projectId;
+          const sourceFingerprint = projectShapesFingerprint([target]);
           const triangles = await faceReadPositionsOffThread(target, geometryAbortRef.current?.signal);
+          const liveTarget = currentShapes().find((shape) => shape.id === target.id);
+          if (projectInfoRef.current.projectId !== sourceProjectId || !liveTarget || bodyLocked(liveTarget) || projectShapesFingerprint([liveTarget]) !== sourceFingerprint) {
+            throw new Error("The object changed while reading its face; run the command again");
+          }
           const read = frameAlignedToFace(triangles, point, normal, placementWorkplaneRef.current);
           if (!read.ok) {
             throw new Error(read.reason === "curved"
@@ -23157,6 +23198,8 @@ export function LayerlingEditor({
         // As the Hollow tool does (hollowedWithTool, Antigravity round 27): the box inside the group a lid's parts were put
         // in with, and a body hollowed already hollowed again from its state before, so the new settings replace the old
         // instead of hollowing the walls once more.
+        const sourceProjectId = projectInfoRef.current.projectId;
+        const sourceFingerprint = projectShapesFingerprint([target]);
         const body = (target.groupedShapes?.length && lidsAllOnTop(shapesRef.current, target) ? lidGroupBody(target) : null) ?? target;
         const extras = { stack, stackFoot, grid, dividers, shelf, floor };
         const rebuildEntry = shellRebuildEntry(body);
@@ -23170,8 +23213,15 @@ export function LayerlingEditor({
           return rebuiltInPoseOf(restoreShapeBeforeEdgeTreatment(shapeInHollowingPose(body, reference.appliedFrame), reference), body, reference.appliedFrame);
         })();
         const modifiedShape = openWall ? await withOpenWall(outer, closedShape, openWall, thickness, openings) : closedShape;
+        const hollowTargetUnchanged = () => {
+          if (projectInfoRef.current.projectId !== sourceProjectId) return false;
+          const live = shapesRef.current.find((candidate) => candidate.id === target.id);
+          return Boolean(live) && !live!.hidden && !bodyLocked(live!) && projectShapesFingerprint([live!]) === sourceFingerprint;
+        };
+        if (!hollowTargetUnchanged()) throw new Error("The object changed while hollowing; run the command again");
         // A lid made for this body follows it, as with the Hollow tool.
         const lids = await withPartsRemade(shapesRef.current.map((candidate) => candidate.id === target.id ? modifiedShape : candidate), modifiedShape);
+        if (!hollowTargetUnchanged()) throw new Error("The object changed while hollowing; run the command again");
         // The turn baked in: notes pinned to the body stay where they were on it (Antigravity round 28).
         if (body === target && !historyViewStateRef.current) notesRef.current = notesOnNewFrame(notesRef.current, target, modifiedShape);
         commitShapes(
@@ -25345,6 +25395,7 @@ export function LayerlingEditor({
       const packageName = target === "shared" || partShapes ? exportName.trim().replace(/\.(lyl|skf)$/i, "") || projectName : projectName;
       const now = Date.now();
       const extraFiles = lylThumbnailFiles(await projectThumbnailPngBytes(thumbnailDataUrl));
+      if (projectInfoRef.current.projectId !== sourceProjectId) return;
       // The selected objects as "New design from selection" makes them (Antigravity round 34): links to bodies left
       // behind dropped, only the plates they stand on, the workplane flat on the plate. Written as it was, a mold's,
       // lid's or rib's link pointed at nothing and empty plates went along.
@@ -25522,6 +25573,7 @@ export function LayerlingEditor({
     const storedHistory = historyToStore();
     const exportedHistory = editorHistoryForExport(storedHistory.entries, storedHistory.index, workspaceSettingsRef.current.historyLimit);
     const extraFiles = lylThumbnailFiles(await projectThumbnailPngBytes(await capturedDesignPicture()));
+    if (projectInfoRef.current.projectId !== snapshotProjectId) return;
     // Too big with the whole history, or out of memory packing it: the snapshot keeps the newest steps that fit, as
     // the copy in the browser does. It used to fail without a word, and was packed whole again every half minute.
     const packed: { bytes?: Awaited<ReturnType<typeof exportLylProject>> } = {};
@@ -25775,6 +25827,7 @@ export function LayerlingEditor({
       scheduleServerSaveRetry(SERVER_SAVE_BUSY_MS);
       return;
     }
+    const sourceProjectId = projectInfoRef.current.projectId;
     serverSaveRunningRef.current = true;
     serverSavePendingRef.current = false;
     try {
@@ -25783,7 +25836,8 @@ export function LayerlingEditor({
       const captured = editorGone
         ? await (serverSaveLeavingPictureRef.current ?? Promise.resolve(""))
         : await (window.layerlingCaptureCanvasAsync?.() ?? Promise.resolve(""));
-      const ownProjectId = projectInfoRef.current.projectId;
+      if (projectInfoRef.current.projectId !== sourceProjectId) return;
+      const ownProjectId = sourceProjectId;
       if (isDesignPreview(captured)) ownPreviewRef.current = { projectId: ownProjectId, picture: captured };
       // A hidden view (behind the start page) gives no picture: the last one taken of this design goes instead of
       // waiting for a view that may never come back, with the change never reaching the server.
@@ -25797,6 +25851,7 @@ export function LayerlingEditor({
       }
       const exportedHistory = historyToStore();
       const extraFiles = lylThumbnailFiles(await projectThumbnailPngBytes(thumbnailDataUrl));
+      if (projectInfoRef.current.projectId !== sourceProjectId) return;
       // Too big with the whole history, or out of memory packing it: the newest steps that fit go to the server,
       // as into the browser's copy and a saved file. Without this such a design was packed whole every five
       // seconds, failed every time and never reached the server at all.
@@ -25920,6 +25975,7 @@ export function LayerlingEditor({
     const image = window.layerlingCaptureCanvasAsync
       ? await window.layerlingCaptureCanvasAsync()
       : window.layerlingCaptureCanvas?.() ?? "";
+    if (projectInfoRef.current.projectId !== projectId) return;
     if (!image || image.length <= 100) return;
     if (isDesignPreview(image)) ownPreviewRef.current = { projectId, picture: image };
     lastProjectSnapshotRef.current = sceneKey;
