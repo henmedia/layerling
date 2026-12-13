@@ -104,16 +104,29 @@ export function prismOutline(base: Mesh, ax: number, i1: number, i2: number, edg
     pieces.add(key);
     edges.push([p, q]);
   };
+  const seenSeg = new Set<string>();
+  const tol = SNAP * 4;
   for (const [p, q] of segments) {
-    const ax0 = pts[p * 2], ay0 = pts[p * 2 + 1], dx = pts[q * 2] - ax0, dy = pts[q * 2 + 1] - ay0;
+    const segKey = p < q ? `${p},${q}` : `${q},${p}`;
+    if (seenSeg.has(segKey)) continue;
+    seenSeg.add(segKey);
+    const ax0 = pts[p * 2], ay0 = pts[p * 2 + 1], bx0 = pts[q * 2], by0 = pts[q * 2 + 1];
+    const dx = bx0 - ax0, dy = by0 - ay0;
     const l2 = dx * dx + dy * dy;
+    const len = Math.sqrt(l2);
+    const minX = (ax0 < bx0 ? ax0 : bx0) - tol;
+    const maxX = (ax0 > bx0 ? ax0 : bx0) + tol;
+    const minY = (ay0 < by0 ? ay0 : by0) - tol;
+    const maxY = (ay0 > by0 ? ay0 : by0) + tol;
     const on: [number, number][] = [];
     for (let k = 0; k < P; k += 1) {
       if (k === p || k === q) continue;
-      const ox = pts[k * 2] - ax0, oy = pts[k * 2 + 1] - ay0;
+      const kx = pts[k * 2], ky = pts[k * 2 + 1];
+      if (kx < minX || kx > maxX || ky < minY || ky > maxY) continue;
+      const ox = kx - ax0, oy = ky - ay0;
       const t = (ox * dx + oy * dy) / l2;
       if (t <= 0 || t >= 1) continue;
-      if (Math.abs(ox * dy - oy * dx) / Math.sqrt(l2) > SNAP * 4) continue;
+      if (Math.abs(ox * dy - oy * dx) / len > tol) continue;
       on.push([t, k]);
     }
     on.sort((x, y) => x[0] - y[0]);
@@ -243,21 +256,33 @@ export function prismOutline(base: Mesh, ax: number, i1: number, i2: number, edg
   return { loops, main, ringable, corners, center, grid: { x0, y0, cell, cols, rows, cells }, segLoop: Int32Array.from(segLoop), segIndex: Int32Array.from(segIndex) };
 }
 
+const outlineStamps = new WeakMap<SurfaceOutline, { seen: Uint32Array; stamp: number }>();
+
 /** The outline's segment nearest to (a, b): its loop, its index, the place along it (0 to its length) and the distance. */
 export function nearestOnOutline(outline: SurfaceOutline, a: number, b: number) {
   const { x0, y0, cell, cols, rows, cells } = outline.grid;
   const cc = Math.min(cols - 1, Math.max(0, Math.floor((a - x0) / cell)));
   const cr = Math.min(rows - 1, Math.max(0, Math.floor((b - y0) / cell)));
   let best = Infinity, bestSeg = -1, bestAt = 0;
-  const seen = new Set<number>();
+  let state = outlineStamps.get(outline);
+  if (!state || state.seen.length < outline.segLoop.length) {
+    state = { seen: new Uint32Array(outline.segLoop.length), stamp: 0 };
+    outlineStamps.set(outline, state);
+  }
+  state.stamp += 1;
+  if (state.stamp === 0xffffffff) {
+    state.seen.fill(0);
+    state.stamp = 1;
+  }
+  const { seen, stamp } = state;
   for (let ring = 0; ring < Math.max(cols, rows); ring += 1) {
     for (let r = cr - ring; r <= cr + ring; r += 1) {
       if (r < 0 || r >= rows) continue;
       for (let c = cc - ring; c <= cc + ring; c += 1) {
         if (c < 0 || c >= cols || (Math.abs(r - cr) !== ring && Math.abs(c - cc) !== ring)) continue;
         for (const id of cells[r * cols + c]) {
-          if (seen.has(id)) continue;
-          seen.add(id);
+          if (seen[id] === stamp) continue;
+          seen[id] = stamp;
           const loop = outline.loops[outline.segLoop[id]];
           const k = outline.segIndex[id], n = loop.points.length / 2, j = (k + 1) % n;
           const px = loop.points[k * 2], py = loop.points[k * 2 + 1];

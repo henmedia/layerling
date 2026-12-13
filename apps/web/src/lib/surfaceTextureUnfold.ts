@@ -307,12 +307,13 @@ export function unfoldSurface(mesh: Mesh, anchor: Vec3, { up = null, axis = "z",
     const sg = slot[g];
     const ng0 = FN[sg * 3], ng1 = FN[sg * 3 + 1], ng2 = FN[sg * 3 + 2];
     const c0 = ng1 * nf2 - ng2 * nf1, c1 = ng2 * nf0 - ng0 * nf2, c2 = ng0 * nf1 - ng1 * nf0;
-    if (Math.hypot(c0, c1, c2) < 1e-10) return [tf0, tf1, ng0, ng1, ng2];
+    const dot = ng0 * nf0 + ng1 * nf1 + ng2 * nf2;
+    if (Math.hypot(c0, c1, c2) < 1e-10 && dot > 0) return [tf0, tf1, ng0, ng1, ng2];
     const ex = v[b * 3] - v[a * 3], ey = v[b * 3 + 1] - v[a * 3 + 1], ez = v[b * 3 + 2] - v[a * 3 + 2];
     const el = Math.hypot(ex, ey, ez);
     if (el < 1e-14) return [tf0, tf1, ng0, ng1, ng2];
     const e0 = ex / el, e1 = ey / el, e2 = ez / el;
-    const th = Math.atan2(c0 * e0 + c1 * e1 + c2 * e2, ng0 * nf0 + ng1 * nf1 + ng2 * nf2);
+    const th = Math.atan2(c0 * e0 + c1 * e1 + c2 * e2, dot);
     const c = Math.cos(th), sn = Math.sin(th), C = 1 - c;
     const R0 = c + e0 * e0 * C, R1 = e0 * e1 * C - e2 * sn, R2 = e0 * e2 * C + e1 * sn;
     const R3 = e1 * e0 * C + e2 * sn, R4 = c + e1 * e1 * C, R5 = e1 * e2 * C - e0 * sn;

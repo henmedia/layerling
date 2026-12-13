@@ -359,7 +359,7 @@ export function closeTJunctions(v: Float64Array, indices: Uint32Array, passes = 
     const splits = new Map<number, { k: number; pts: { t: number; p: number }[] }>();
     for (let e = 0; e < open.length; e += 2) {
       const f = open[e], k = open[e + 1];
-      const a = I[f * 3 + k], b = I[f * 3 + ((k + 1) % 3)];
+      const a = I[f * 3 + k], b = I[f * 3 + ((k + 1) % 3)], c = I[f * 3 + ((k + 2) % 3)];
       const ax = v[a * 3], ay = v[a * 3 + 1], az = v[a * 3 + 2];
       const dx = v[b * 3] - ax, dy = v[b * 3 + 1] - ay, dz = v[b * 3 + 2] - az;
       const L2 = dx * dx + dy * dy + dz * dz;
@@ -379,7 +379,7 @@ export function closeTJunctions(v: Float64Array, indices: Uint32Array, passes = 
       const pts: { t: number; p: number }[] = [];
       const L = Math.sqrt(L2);
       for (const p of candidates) {
-        if (p === a || p === b) continue;
+        if (p === a || p === b || p === c) continue;
         const px = v[p * 3] - ax, py = v[p * 3 + 1] - ay, pz = v[p * 3 + 2] - az;
         const t = (px * dx + py * dy + pz * dz) / L2;
         if (t * L <= tol || (1 - t) * L <= tol) continue;
@@ -811,7 +811,7 @@ export function flipPlanar(mesh: SurfaceMesh, free: Uint8Array, rounds = 12): Su
     for (let f = 0; f < T; f += 1) {
       if (!free[parents[f]]) continue;
       for (let k = 0; k < 3; k += 1) {
-        const a = I[f * 3 + k], b = I[f * 3 + ((k + 1) % 3)];
+        const a = I[f * 3 + k], b = I[f * 3 + ((k + 1) % 3)], c = I[f * 3 + ((k + 2) % 3)];
         const known = seen.get(a, b, -1);
         if (known === -1) seen.set(a, b, f * 3 + k);
         else if (known >= 0) {
@@ -914,31 +914,10 @@ export function refinePlanar(mesh: SurfaceMesh, free: Uint8Array, maxEdge: numbe
  */
 export function normalsAndCreases(v: Float64Array, I: Uint32Array, edgeAngle: number, base?: { vertices: Float64Array; indices: Uint32Array }, parents?: Uint32Array) {
   const n = v.length / 3;
-  const vn = new Float64Array(n * 3);
-  const fn = new Float64Array(I.length);
-  for (let t = 0; t < I.length; t += 3) {
-    const [x, y, z] = faceCross(v, I[t], I[t + 1], I[t + 2]);
-    fn[t] = x;
-    fn[t + 1] = y;
-    fn[t + 2] = z;
-    for (let k = 0; k < 3; k += 1) {
-      const id = I[t + k] * 3;
-      vn[id] += x;
-      vn[id + 1] += y;
-      vn[id + 2] += z;
-    }
-  }
-  for (let i = 0; i < n * 3; i += 3) {
-    const l = Math.hypot(vn[i], vn[i + 1], vn[i + 2]) || 1;
-    vn[i] /= l;
-    vn[i + 1] /= l;
-    vn[i + 2] /= l;
-  }
   // The faces the sharp edges are judged by, and the normal at each point they are measured against.
-  let cf = fn, cn = vn;
+  const cf = new Float64Array(I.length);
+  const cn = new Float64Array(n * 3);
   if (base && parents) {
-    cf = new Float64Array(I.length);
-    cn = new Float64Array(n * 3);
     const own = new Float64Array(base.indices.length);
     for (let f = 0; f < base.indices.length / 3; f += 1) {
       const [x, y, z] = faceCross(base.vertices, base.indices[f * 3], base.indices[f * 3 + 1], base.indices[f * 3 + 2]);
@@ -949,24 +928,38 @@ export function normalsAndCreases(v: Float64Array, I: Uint32Array, edgeAngle: nu
       own[f * 3 + 2] = z / l;
     }
     for (let t = 0; t < I.length; t += 3) {
+      const a = I[t] * 3, b = I[t + 1] * 3, c = I[t + 2] * 3;
+      const ux = v[b] - v[a], uy = v[b + 1] - v[a + 1], uz = v[b + 2] - v[a + 2];
+      const vx = v[c] - v[a], vy = v[c + 1] - v[a + 1], vz = v[c + 2] - v[a + 2];
+      const area = Math.hypot(uy * vz - uz * vy, uz * vx - ux * vz, ux * vy - uy * vx);
       const p = parents[t / 3] * 3;
-      const area = Math.hypot(fn[t], fn[t + 1], fn[t + 2]);
-      cf[t] = own[p] * area;
-      cf[t + 1] = own[p + 1] * area;
-      cf[t + 2] = own[p + 2] * area;
-      for (let k = 0; k < 3; k += 1) {
-        const id = I[t + k] * 3;
-        cn[id] += cf[t];
-        cn[id + 1] += cf[t + 1];
-        cn[id + 2] += cf[t + 2];
-      }
+      const cx = own[p] * area, cy = own[p + 1] * area, cz = own[p + 2] * area;
+      cf[t] = cx;
+      cf[t + 1] = cy;
+      cf[t + 2] = cz;
+      cn[a] += cx; cn[a + 1] += cy; cn[a + 2] += cz;
+      cn[b] += cx; cn[b + 1] += cy; cn[b + 2] += cz;
+      cn[c] += cx; cn[c + 1] += cy; cn[c + 2] += cz;
     }
-    for (let i = 0; i < n * 3; i += 3) {
-      const l = Math.hypot(cn[i], cn[i + 1], cn[i + 2]) || 1;
-      cn[i] /= l;
-      cn[i + 1] /= l;
-      cn[i + 2] /= l;
+  } else {
+    for (let t = 0; t < I.length; t += 3) {
+      const a = I[t] * 3, b = I[t + 1] * 3, c = I[t + 2] * 3;
+      const ux = v[b] - v[a], uy = v[b + 1] - v[a + 1], uz = v[b + 2] - v[a + 2];
+      const vx = v[c] - v[a], vy = v[c + 1] - v[a + 1], vz = v[c + 2] - v[a + 2];
+      const x = uy * vz - uz * vy, y = uz * vx - ux * vz, z = ux * vy - uy * vx;
+      cf[t] = x;
+      cf[t + 1] = y;
+      cf[t + 2] = z;
+      cn[a] += x; cn[a + 1] += y; cn[a + 2] += z;
+      cn[b] += x; cn[b + 1] += y; cn[b + 2] += z;
+      cn[c] += x; cn[c + 1] += y; cn[c + 2] += z;
     }
+  }
+  for (let i = 0; i < n * 3; i += 3) {
+    const l = Math.hypot(cn[i], cn[i + 1], cn[i + 2]) || 1;
+    cn[i] /= l;
+    cn[i + 1] /= l;
+    cn[i + 2] /= l;
   }
   const minDot = new Float64Array(n).fill(1);
   const down = new Float64Array(n).fill(-1);
