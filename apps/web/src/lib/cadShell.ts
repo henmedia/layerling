@@ -254,7 +254,7 @@ const MIN_PROBE_WALL = 0.01;
  * instead. The precise tolerance is tried first; the coarser one survives more
  * curved inputs.
  */
-function shellBody(cad: OcctKernel, solid: ShapeHandle, thickness: number, openings: ShellOpenings, edges: ShellEdges) {
+function shellBody(cad: OcctKernel, solid: ShapeHandle, thickness: number, openings: ShellOpenings, edges: ShellEdges, priorOutline?: { value: ShapeHandle | null | undefined }) {
   // Rounded inner corners are tried first. An outline made of many short straight pieces, such as
   // a traced drawing, can defeat the arc joins at every wall thickness while sharp joins build it
   // without trouble (forum 618422), so a rounded request falls back to sharp ones.
@@ -332,7 +332,7 @@ function shellBody(cad: OcctKernel, solid: ShapeHandle, thickness: number, openi
     };
     // An upright prism is hollowed through its outline first (shellByOutline): the same walls, and the
     // kernel's thick solid is never asked, which on some outlines does not come back at all.
-    const outlined = shellByOutline(cad, solid, thickness, openings, edges);
+    const outlined = priorOutline ? priorOutline.value : shellByOutline(cad, solid, thickness, openings, edges);
     if (outlined) return outlined;
     // A top cut off at an angle and left open: through the walls' outline as well (Discussion #1544).
     const slopedTop = open.length > 0 && shellOpenSides(openings).every((side) => side === "top")
@@ -911,7 +911,7 @@ export function shellSolid(cad: OcctKernel, solid: ShapeHandle, thickness: numbe
   if (outlined) return outlined;
   const cleaned = withoutSliverFaces(cad, solid);
   try {
-    return shellBody(cad, cleaned ?? solid, thickness, openings, edges);
+    return shellBody(cad, cleaned ?? solid, thickness, openings, edges, cleaned === null ? { value: outlined } : undefined);
   } finally {
     if (cleaned !== null) cad.release(cleaned);
   }
