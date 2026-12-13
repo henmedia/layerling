@@ -1446,7 +1446,7 @@ export function lidZone(p) {
   const L = Math.min(p.lidDepth, Math.max(2, H - floorTop - 1))
   if (p.lidMode === 'schnapp') {
     // Groove 3 mm above the lower end of the lip, 0.5 mm deep, 2.8 mm high (flat flanks, prints without supports).
-    const zc = H - L + Math.min(3, L * 0.5)
+    const zc = H - L + Math.min(3, Math.max(L * 0.5, L - 2))
     return { kind: 'schnapp', z0: zc - 1.4, z1: zc + 1.4, zc, half: 1.4, depth: 0.5, snap: 0.3 }
   }
   if (p.lidMode === 'schraube') {
