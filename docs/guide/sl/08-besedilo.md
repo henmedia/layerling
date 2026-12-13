@@ -8,7 +8,7 @@ summary: Napisi dvignjeni ali vdolbeni, s sedmimi pisavami ali z lastno – in p
 V knjižnici oblik izberi {{ui:shape.text}} in ga odloži. V polje {{ui:prop.text}} desno vpišeš, kaj naj tam piše. Nastavitve pod njim:
 
 - **{{ui:prop.font}}:** Na voljo je sedem pisav: Multilanguage, Sans, Serif, Script, Monospace, Rounded in Stencil (črke iz ravnih črt). Novo besedilo se začne v Sans. Šumniki in znaki € so v vsaki pisavi. Lastne pisave se dodajo, glej [Lastne pisave](#lastne-pisave) spodaj.
-- **{{ui:nameTag.letterSize}}:** Kako velike so črke, gledano od zgoraj; {{ui:prop.height}} določa, kako debele so.
+- **{{ui:nameTag.letterSize}}:** Kako velike so črke, gledano od zgoraj; {{ui:prop.height}} določa, kako debele so. Drsnik sega do 60 mm; večje črke do 400 mm lahko vpišete neposredno.
 - **{{ui:prop.height}}:** Kako visoko pisava štrli iz ploskve.
 - **{{ui:prop.bevel}}:** Zaobli robove črk, da delujejo mehkeje. Z {{ui:prop.segments}} določiš, v koliko stopnjah.
 - **{{ui:nameTag.letterEdge}}:** zaobli ali posname zgornji rob črk, kakor pri imenski tablici: {{ui:nameTag.edge.none}}, {{ui:nameTag.edge.round}} ali {{ui:nameTag.edge.chamfer}}, z velikostjo {{ui:nameTag.letterEdgeSize}} (na začetku 0,4 mm, največ tako visoka kot besedilo). Gre dlje kot {{ui:prop.bevel}}, a le toliko, kolikor so črte široke: kjer je črta tanjša od dvakratne velikosti, se rob konča z ožjo zgornjo ploskvijo. Spodnja stran ostane ravna, zato lahko posamezne črke pozneje prilepiš. Dokler je rob izbran, nadomesti {{ui:prop.bevel}}.
@@ -115,7 +115,7 @@ Napis z imenom za večbarvni tisk je besedilo v plasteh: zgoraj črke, pod njimi
 Vse nastavitve napisa so v kartici {{ui:nameTag.title}}, čisto na vrhu nastavitev:
 
 - **{{ui:prop.text}}** in **{{ui:prop.font}}**, tudi lastne pisave. Napis raste z besedami.
-- **{{ui:nameTag.letterSize}}:** kako visoke so velike črke, v mm. Vse plasti gredo zraven in ostanejo prekrite.
+- **{{ui:nameTag.letterSize}}:** kako visoke so velike črke, v mm. Vse plasti gredo zraven in ostanejo prekrite. Drsnik sega do 60 mm; večje črke do 400 mm lahko vpišete neposredno.
 - **{{ui:iconTag.iconWidth}}:** kako široka je končana ploščica na najširšem mestu, brez ušesca za obroček, v mm. Črke se temu primerno povečajo ali zmanjšajo; dodatna širina plasti črk ne spremeni. Ukrivljeno, raztegnjeno in navpično postavljeno besedilo tega polja nima. Vrstica nižje na kartici pokaže {{ui:iconTag.finishedSize}}, skupaj z ušescem.
 - **{{ui:nameTag.logo}}:** logotip podjetja ali društva ob črkah, na primer za priponko z imenom. Klikni {{ui:nameTag.logoAdd}} in izberi datoteko SVG, PNG ali JPG; slika se obriše kot pri tablici s simbolom. {{ui:nameTag.logoPlace}} ga postavi {{ui:nameTag.logoPlace.left}}, {{ui:nameTag.logoPlace.right}} ali {{ui:nameTag.logoPlace.top}} črk, {{ui:nameTag.logoSize}} določi njegovo daljšo stranico v mm. Logotip se natisne v eni barvi, ima pod črkami svojo vrstico v {{ui:nameTag.layers}} in je enako visok kot črke; plasti pod njimi obkrožajo črke in logotip skupaj, končna širina pa logotip všteje. Samo ravno besedilo, ne pokončno ali ukrivljeno.
 - **{{ui:prop.textVertical}}:** postavi ploščico pokonci s črkami druga pod drugo, z vsemi plastmi.

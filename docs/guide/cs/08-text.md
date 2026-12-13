@@ -8,7 +8,7 @@ summary: Vystouplé a zahloubené nápisy ve vestavěném či vlastním písmu, 
 V knihovně vyberte {{ui:shape.text}} a položte jej na plochu. Do pole {{ui:prop.text}} vpravo zadejte nápis. Níže jsou nastavení:
 
 - **{{ui:prop.font}}:** sedm vestavěných písem Multilanguage, Sans, Serif, Script, Monospace, Rounded a Stencil, které používá přímé tahy. Nový text začíná písmem Sans. Všechna obsahují akcentované znaky jako ä, ö, ü, é a znak €. Funguje i čínština: zjednodušené i tradiční znaky jako 说明书 a 說明書 pocházejí z písma Resource Han Rounded, z dalších souborů, které se načítají stejně, jen ty, které text potřebuje. Další můžete přidat, viz [Vlastní písma](#vlastni-pisma).
-- **{{ui:nameTag.letterSize}}:** velikost písmen při pohledu shora; jejich tloušťku určuje {{ui:prop.height}}.
+- **{{ui:nameTag.letterSize}}:** velikost písmen při pohledu shora; jejich tloušťku určuje {{ui:prop.height}}. Posuvník sahá do 60 mm; větší písmena až do 400 mm lze zadat přímo.
 - **{{ui:prop.height}}:** vzdálenost, o kterou nápis vystupuje z povrchu.
 - **{{ui:prop.bevel}}:** změkčí hrany písmen. Počet kroků určuje {{ui:prop.segments}}.
 - **{{ui:nameTag.letterEdge}}:** zaoblí nebo zkosí horní hranu písmen, jako u jmenovky: {{ui:nameTag.edge.none}}, {{ui:nameTag.edge.round}} nebo {{ui:nameTag.edge.chamfer}}, s hodnotou {{ui:nameTag.letterEdgeSize}} (nejdřív 0,4 mm, nejvýš tak vysoká jako text). Jde dál než {{ui:prop.bevel}}, ale jen tak daleko, jak jsou tahy široké: kde je tah tenčí než dvojnásobek velikosti, hrana skončí užší horní plochou. Spodek zůstává rovný, takže jednotlivá písmena lze pak nalepit. Dokud je hrana zvolená, nahrazuje {{ui:prop.bevel}}.
@@ -110,7 +110,7 @@ Vícebarevná jmenovka má nahoře písmena, pod nimi rozšířený text druhé 
 Karta {{ui:nameTag.title}} obsahuje:
 
 - **{{ui:prop.text}}** a **{{ui:prop.font}}**, včetně vlastních písem. Jmenovka mění velikost podle nápisu.
-- **{{ui:nameTag.letterSize}}:** výšku velkých písmen v mm. Všechny vrstvy se přizpůsobují a zůstávají zarovnané.
+- **{{ui:nameTag.letterSize}}:** výšku velkých písmen v mm. Všechny vrstvy se přizpůsobují a zůstávají zarovnané. Posuvník sahá do 60 mm; větší písmena až do 400 mm lze zadat přímo.
 - **{{ui:iconTag.iconWidth}}:** šířka hotového štítku v nejširším místě bez poutka na klíče, v mm. Písmena se podle toho zvětší nebo zmenší; přídavná šířka vrstvy písmena nemění. U zakřiveného, roztaženého a svisle sázeného textu toto pole není. Řádek níže na kartě ukazuje {{ui:iconTag.finishedSize}} i s poutkem.
 - **{{ui:nameTag.logo}}:** firemní nebo klubové logo vedle písmen, například pro jmenovku. Klikněte na {{ui:nameTag.logoAdd}} a vyberte soubor SVG, PNG nebo JPG; obrázek se obkreslí jako u cedulky se symbolem. {{ui:nameTag.logoPlace}} ho umístí {{ui:nameTag.logoPlace.left}}, {{ui:nameTag.logoPlace.right}} nebo {{ui:nameTag.logoPlace.top}} písmen, {{ui:nameTag.logoSize}} nastaví jeho delší stranu v mm. Logo se tiskne jednou barvou, má pod písmeny vlastní řádek v {{ui:nameTag.layers}} a je stejně vysoké jako písmena; vrstvy pod nimi obcházejí písmena i logo společně a hotová šířka logo započítává. Jen rovný text, ne stojatý ani zakřivený.
 - **{{ui:prop.textVertical}}:** postaví jmenovku na výšku, písmena pod sebou, i se všemi vrstvami.

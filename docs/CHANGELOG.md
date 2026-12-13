@@ -6,6 +6,8 @@ code still carries it - so a lower number further down is older, not newer.
 
 ## Unreleased
 
+- **Text and name tag: type letter sizes up to 400 mm:** The **Letter size** slider stays at 60 mm for fine control, while larger letters up to 400 mm can now be typed directly into the field (straight text, curved text, and name tags; **Finished width** on name tags follows up to 400 mm letters as well). Guide chapter 8 updated in all 27 languages.
+
 ## 1.201.0
 
 ### Shapes and tools

@@ -8,7 +8,7 @@ summary: 用八种字体或你自己的字体创建凸起或凹刻的文字，�
 在形状库中选择 {{ui:shape.text}} 并放置。在右侧的 {{ui:prop.text}} 字段中，输入要显示的内容。下方是各项设置：
 
 - **{{ui:prop.font}}：** 提供八种字体：Multilanguage、Sans、Serif、Script、Monospace、Rounded、Stencil（用直线构成的字母）和 Japanese（Zen Maru Gothic）。新文字默认使用 Sans。每种字体都包含 ä、ö、ü、é 等带重音的字母和 € 符号，也包含假名、常用汉字以及姓名中许多生僻字，例如 澤、槇 和 檜：日文姓名在每种字体和名牌上都能正常显示。首次用到日文字符时才会下载（生僻汉字位于第二个文件，只有文字中用到时才下载），因此这类文字会短暂显示为问号。之后它们会保存在电脑上，从那时起日文离线也能使用。中文也能使用：简体和繁体汉字（例如 说明书 和 說明書）来自 Resource Han Rounded 字体，存放在另外几个文件中，下载方式相同，只下载文字用到的那些。你自己的字体会显示在最上面，见下文[你自己的字体](#your-own-fonts)。
-- **{{ui:nameTag.letterSize}}：** 从上方看字母的大小；{{ui:prop.height}} 决定字母的厚度。
+- **{{ui:nameTag.letterSize}}：** 从上方看字母的大小；{{ui:prop.height}} 决定字母的厚度。滑块最高到 60 mm；更大的字母可以直接输入数值，最高可达 400 mm。
 - **{{ui:prop.height}}：** 文字高出表面的距离。
 - **{{ui:prop.bevel}}：** 将字母边缘做成圆角，看起来更柔和。用 {{ui:prop.segments}} 决定分成多少段。
 - **{{ui:nameTag.letterEdge}}：** 对字母的顶边做圆角或倒角，就像名牌上那样：{{ui:nameTag.edge.none}}、{{ui:nameTag.edge.round}} 或 {{ui:nameTag.edge.chamfer}}，并设置 {{ui:nameTag.letterEdgeSize}}（初始为 0.4 mm，最大不超过文字高度）。它比 {{ui:prop.bevel}} 影响更远，但只到笔画宽度允许的范围：当笔画比尺寸的两倍还窄时，边缘会终止于一个更窄的顶面。底面保持平整，因此单个字母可以之后再粘上去。选择边处理时，它会取代 {{ui:prop.bevel}}。
@@ -113,7 +113,7 @@ layerling 无法读取 WOFF2 文件（几乎总能找到 TTF 或 OTF 版本）�
 名牌的所有设置都在设置顶部的 {{ui:nameTag.title}} 卡片中：
 
 - **{{ui:prop.text}}** 和 **{{ui:prop.font}}**，也包括自己的字体。名牌会随文字增长。
-- **{{ui:nameTag.letterSize}}：** 大写字母的高度，单位为 mm。所有层都会跟随并保持对齐。
+- **{{ui:nameTag.letterSize}}：** 大写字母的高度，单位为 mm。所有层都会跟随并保持对齐。滑块最高到 60 mm；更大的字母可以直接输入数值，最高可达 400 mm。
 - **{{ui:iconTag.iconWidth}}：** 成品牌子最宽处的宽度（不含钥匙扣挂耳），单位为 mm。字母会随之变大或变小；某一层的额外宽度不会改变字母。弧形、拉伸和竖排文字没有此项。卡片下方的一行会显示{{ui:iconTag.finishedSize}}（含挂耳）。
 - **{{ui:nameTag.logo}}:** 放在字母旁的公司或俱乐部标志，例如用于胸牌。点击 {{ui:nameTag.logoAdd}} 并选择 SVG、PNG 或 JPG 文件；图片会像图标牌那样被描摹。{{ui:nameTag.logoPlace}} 把它放在字母的 {{ui:nameTag.logoPlace.left}}、{{ui:nameTag.logoPlace.right}} 或 {{ui:nameTag.logoPlace.top}}，{{ui:nameTag.logoSize}} 以毫米设定它较长的一边。标志用单一颜色打印，在 {{ui:nameTag.layers}} 中字母下方有自己的一行，高度与字母相同；下面的各层把字母和标志一起包住，成品宽度也算上标志。仅限直排文字，不适用于竖排或弯曲文字。
 - **{{ui:prop.textVertical}}：** 把名牌竖起来，字母上下排列，所有层一起跟随。

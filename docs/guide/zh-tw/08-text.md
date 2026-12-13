@@ -8,7 +8,7 @@ summary: 以八種字型或自訂字型製作凸起或凹刻的文字，還可�
 在形狀庫中選擇 {{ui:shape.text}} 並放置。在右側的 {{ui:prop.text}} 欄位輸入要顯示的文字。以下是各項設定：
 
 - **{{ui:prop.font}}：** 提供八種字型：Multilanguage、Sans、Serif、Script、Monospace、Rounded、Stencil（以直線構成的字母）與 Japanese（Zen Maru Gothic）。新文字預設為 Sans。ä、ö、ü、é 等帶重音的字母與 € 符號在每種字型中都有，假名、常用漢字，以及 澤、槇、檜 等姓名中許多罕用漢字也一樣：日文姓名在每種字型與名牌上都能正常顯示。日文字元會在文字第一次用到時才下載（罕用漢字放在第二個檔案，只有文字用到時才下載），因此這類文字會暫時顯示為問號。之後它們會留在電腦上，從此日文也能離線使用。中文也能使用：簡體和繁體漢字（例如 说明书 和 說明書）來自 Resource Han Rounded 字型，存放在另外幾個檔案中，下載方式相同，只下載文字用到的那些。自訂字型會排在最上方，見後面的[自訂字型](#your-own-fonts)。
-- **{{ui:nameTag.letterSize}}：** 從上方看字母的大小；{{ui:prop.height}} 決定字母的厚度。
+- **{{ui:nameTag.letterSize}}：** 從上方看字母的大小；{{ui:prop.height}} 決定字母的厚度。滑桿最高到 60 mm；更大的字母可以直接輸入數值，最高可達 400 mm。
 - **{{ui:prop.height}}：** 文字高出表面的距離。
 - **{{ui:prop.bevel}}：** 把字母邊緣做成圓角，看起來更柔和。以 {{ui:prop.segments}} 決定分成幾段。
 - **{{ui:nameTag.letterEdge}}：** 對字母頂邊做圓角或倒角，就像名牌那樣：{{ui:nameTag.edge.none}}、{{ui:nameTag.edge.round}} 或 {{ui:nameTag.edge.chamfer}}，並設定 {{ui:nameTag.letterEdgeSize}}（初始 0.4 mm，最大不超過文字高度）。它的作用範圍比 {{ui:prop.bevel}} 更廣，但只到筆畫寬度允許的地方：筆畫若比該尺寸的兩倍還窄，邊緣會收成較窄的頂面。底面保持平整，因此單一字母之後還能黏上去。選擇邊緣處理後，它會取代 {{ui:prop.bevel}}。
@@ -113,7 +113,7 @@ layerling 無法讀取 WOFF2 檔案（幾乎總是有 TTF 或 OTF 版本）、�
 名牌的所有設定都在設定最上方的 {{ui:nameTag.title}} 卡片中：
 
 - **{{ui:prop.text}}** 與 **{{ui:prop.font}}**，也包含自訂字型。名牌會隨文字增長。
-- **{{ui:nameTag.letterSize}}：** 大寫字母的高度，單位為 mm。所有分層都會跟著調整並保持對齊。
+- **{{ui:nameTag.letterSize}}：** 大寫字母的高度，單位為 mm。所有分層都會跟著調整並保持對齊。滑桿最高到 60 mm；更大的字母可以直接輸入數值，最高可達 400 mm。
 - **{{ui:iconTag.iconWidth}}：** 成品牌子最寬處的寬度（不含鑰匙圈掛耳），單位為 mm。字母會隨之變大或變小；某一層的額外寬度不會改變字母。弧形、拉伸和直排文字沒有此欄位。卡片下方的一行會顯示{{ui:iconTag.finishedSize}}（含掛耳）。
 - **{{ui:nameTag.logo}}:** 放在字母旁的公司或社團標誌，例如用於胸牌。點擊 {{ui:nameTag.logoAdd}} 並選擇 SVG、PNG 或 JPG 檔案；圖片會像圖示牌那樣被描摹。{{ui:nameTag.logoPlace}} 把它放在字母的 {{ui:nameTag.logoPlace.left}}、{{ui:nameTag.logoPlace.right}} 或 {{ui:nameTag.logoPlace.top}}，{{ui:nameTag.logoSize}} 以毫米設定它較長的一邊。標誌以單一顏色列印，在 {{ui:nameTag.layers}} 中字母下方有自己的一行，高度與字母相同；下面的各層把字母和標誌一起包住，成品寬度也算上標誌。僅限直排文字，不適用於直書或彎曲文字。
 - **{{ui:prop.textVertical}}：** 把名牌立起來，字母上下排列，所有層一起跟隨。
