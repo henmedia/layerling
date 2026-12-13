@@ -7,7 +7,9 @@ import { editorAddress } from "@/lib/editorAddress";
 import { keepShownSelection, localDesignKey, selectionHasStale, serverDesignKey, toggleDesignSelection } from "@/lib/designSelection";
 import { Archive, ArchiveRestore, Check, History, CheckSquare, Clock3, Copy, CopyPlus, EllipsisVertical, FileText, Folder, FolderInput, FolderKanban, FolderPlus, FolderUp, GraduationCap, Grid3X3, List, LoaderCircle, MonitorDown, Pencil, Plus, RefreshCw, Search, Server, Shapes, Settings, SlidersHorizontal, Sparkles, Trash2, X } from "lucide-react";
 import { cardMenuShouldOpenUp } from "@/lib/cardMenuPlacement";
-import { Fragment, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type DragEvent } from "react";
+import { Fragment, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type DragEvent, type ReactNode } from "react";
+import { escapeWasHandled, markEscapeHandled } from "@/lib/escapeHandled";
+import { useModalDialog } from "@/lib/useModalDialog";
 import { AppFooter } from "@/components/AppFooter";
 import { LanguageSwitch } from "@/components/LanguageSwitch";
 import { ThemeSwitch } from "@/components/ThemeSwitch";
@@ -4694,15 +4696,7 @@ export default function Home() {
         />
       ) : null}
       {emptyProjectPrompt ? (
-        <section
-          className="dashboard-confirm-overlay"
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="empty-project-title"
-          onKeyDown={(event) => {
-            if (event.key === "Escape") setEmptyProjectPromptId(null);
-          }}
-        >
+        <SimpleModalDialog labelledBy="empty-project-title" onEscape={() => setEmptyProjectPromptId(null)}>
           {/* Its own look (Discussion #1669): the question larger and centred, Keep in green beside the red Delete,
               so the two answers tell themselves apart at a glance. */}
           <div className="dashboard-confirm-dialog empty-project-dialog">
@@ -4722,7 +4716,7 @@ export default function Home() {
               </button>
             </div>
           </div>
-        </section>
+        </SimpleModalDialog>
       ) : null}
       {editorStarted && canRenderEditor ? (
         <SafeModeErrorBoundary
@@ -4788,7 +4782,7 @@ export default function Home() {
       {backupDiffersAsk ? <BackupDiffersDialog names={backupDiffersAsk.names} onAnswer={answerBackupDiffers} /> : null}
       {backupLostAsk ? <BackupLostDialog names={backupLostAsk.names} onAnswer={answerBackupLost} /> : null}
       {backupSettingsAsk ? (
-        <section className="dashboard-confirm-overlay" role="dialog" aria-modal="true" aria-labelledby="backup-settings-title">
+        <SimpleModalDialog labelledBy="backup-settings-title" onEscape={() => answerBackupSettings(null)}>
           <div className="dashboard-confirm-dialog backup-settings-dialog">
             <header>
               <strong id="backup-settings-title">{t("dashboard.restoreBackup")}</strong>
@@ -4817,10 +4811,20 @@ export default function Home() {
               </button>
             </div>
           </div>
-        </section>
+        </SimpleModalDialog>
       ) : null}
       <TabPresenceNotice version={LYL_CREATED_WITH_VERSION} projectId={view === "editor" ? activeProjectId : null} />
     </>
+  );
+}
+
+function SimpleModalDialog({ labelledBy, onEscape, children }: { labelledBy: string; onEscape: () => void; children: ReactNode }) {
+  const dialogRef = useRef<HTMLElement>(null);
+  useModalDialog(dialogRef, { onEscape });
+  return (
+    <section ref={dialogRef} className="dashboard-confirm-overlay" role="dialog" aria-modal="true" aria-labelledby={labelledBy}>
+      {children}
+    </section>
   );
 }
 
@@ -5319,21 +5323,31 @@ function Dashboard({
     setSharedProjectPendingDeleteKey(null);
   };
 
+  const descriptionSeqRef = useRef(0);
+  useEffect(() => () => {
+    descriptionSeqRef.current += 1;
+  }, []);
+
   const startProjectDescription = (project: DashboardProject) => {
+    descriptionSeqRef.current += 1;
     setOpenProjectMenuId(null);
+    setSharedDescriptionEdit(null);
     setProjectDescriptionId(project.id);
     setProjectDescriptionDraft(readDesignDescription(project.id));
   };
 
   const startSharedDescription = async (project: SharedProject) => {
+    const seq = ++descriptionSeqRef.current;
     setOpenSharedProjectMenuKey(null);
     const loaded = await onLoadSharedDescription(project);
-    if (!loaded) return;
+    if (!loaded || descriptionSeqRef.current !== seq) return;
+    setProjectDescriptionId(null);
     setProjectDescriptionDraft(loaded.description);
     setSharedDescriptionEdit({ project, loaded });
   };
 
   const closeProjectDescription = () => {
+    descriptionSeqRef.current += 1;
     setSharedDescriptionEdit(null);
     setProjectDescriptionId(null);
     setProjectDescriptionDraft("");
@@ -5342,9 +5356,10 @@ function Dashboard({
   const confirmProjectDescription = () => {
     if (sharedDescriptionEdit) {
       if (sharedDescriptionSaving) return;
+      const seq = descriptionSeqRef.current;
       setSharedDescriptionSaving(true);
       void onSaveSharedDescription(sharedDescriptionEdit.project, sharedDescriptionEdit.loaded, projectDescriptionDraft)
-        .then((saved) => { if (saved) closeProjectDescription(); })
+        .then((saved) => { if (saved && descriptionSeqRef.current === seq) closeProjectDescription(); })
         .finally(() => setSharedDescriptionSaving(false));
       return;
     }
@@ -5541,8 +5556,10 @@ function Dashboard({
       : projectPendingMove ? () => setProjectPendingMoveKey(null)
       : folderPendingMovePath ? () => setFolderPendingMovePath(null)
       : folderPendingDelete ? () => setFolderPendingDeleteName(null)
+      : localFolderDialog ? closeLocalFolderDialog
       : localFolderPendingDelete ? () => setLocalFolderPendingDeleteId(null)
       : designPendingMove ? closeDesignMove
+      : folderDialog ? closeFolderDialog
       : null;
   const closeOpenQuestionRef = useRef(closeOpenQuestion);
   closeOpenQuestionRef.current = closeOpenQuestion;
@@ -5550,8 +5567,9 @@ function Dashboard({
   useEffect(() => {
     if (!questionOpen) return;
     const onKey = (event: KeyboardEvent) => {
-      if (event.key !== "Escape" || event.defaultPrevented || event.isComposing) return;
+      if (event.key !== "Escape" || event.defaultPrevented || event.isComposing || escapeWasHandled(event)) return;
       event.preventDefault();
+      markEscapeHandled(event);
       closeOpenQuestionRef.current?.();
     };
     window.addEventListener("keydown", onKey);
@@ -6996,7 +7014,10 @@ function Dashboard({
                 onChange={(event) => setLocalFolderNameDraft(event.currentTarget.value)}
                 onFocus={(event) => event.currentTarget.select()}
                 onKeyDown={(event) => {
-                  if (event.key === "Escape") closeLocalFolderDialog();
+                  if (event.key !== "Escape" || event.nativeEvent.isComposing) return;
+                  event.preventDefault();
+                  markEscapeHandled(event.nativeEvent);
+                  closeLocalFolderDialog();
                 }}
                 aria-label={t("shared.folderName")}
                 aria-invalid={localFolderProblem && localFolderProblem !== "empty" ? true : undefined}
@@ -7136,7 +7157,10 @@ function Dashboard({
                 onChange={(event) => setFolderNameDraft(event.currentTarget.value)}
                 onFocus={(event) => event.currentTarget.select()}
                 onKeyDown={(event) => {
-                  if (event.key === "Escape") closeFolderDialog();
+                  if (event.key !== "Escape" || event.nativeEvent.isComposing) return;
+                  event.preventDefault();
+                  markEscapeHandled(event.nativeEvent);
+                  closeFolderDialog();
                 }}
                 aria-label={t("shared.folderName")}
                 aria-invalid={folderProblem && folderProblem !== "empty" ? true : undefined}
