@@ -59,6 +59,63 @@ function partsOfCorners(faceCount: number, cornerCount: number, cornerOf: (face:
 }
 
 /**
+ * The loose pieces of a mesh as lists of its faces: faces that share a corner - two corners count as one when they
+ * round to the same point on a `tolerance` grid - belong to one piece. The pieces come in the order of their first
+ * face, and each lists its faces in the order a walk from that face finds them, as the editor's text keys per corner
+ * found them; numbered corners (weldOnGrid) instead of a text per corner, which took hundreds of megabytes for a large
+ * import at its first click (Antigravity round 40). `weld` is the corners' numbering when the caller has it already.
+ */
+export function meshFaceComponents(mesh: MeshData, tolerance: number, weld?: { ids: Int32Array | ArrayLike<number>; count: number }): number[][] {
+  const { faces } = mesh;
+  const faceCount = faces.length;
+  if (faceCount === 0) return [];
+  const { ids, count } = weld ?? weldOnGrid(mesh.vertices, tolerance);
+  // The faces at each corner, in the order of the faces and of their corners (a face meeting one corner twice is listed twice).
+  const cornerOfFace = new Int32Array(faceCount * 3);
+  const start = new Int32Array(count + 1);
+  for (let face = 0; face < faceCount; face += 1) {
+    for (let corner = 0; corner < 3; corner += 1) {
+      const id = ids[faces[face][corner]];
+      cornerOfFace[face * 3 + corner] = id;
+      start[id + 1] += 1;
+    }
+  }
+  for (let id = 0; id < count; id += 1) start[id + 1] += start[id];
+  const next = start.slice(0, count);
+  const facesAt = new Int32Array(faceCount * 3);
+  for (let face = 0; face < faceCount; face += 1) {
+    for (let corner = 0; corner < 3; corner += 1) facesAt[next[cornerOfFace[face * 3 + corner]]++] = face;
+  }
+  // A corner once walked is not walked again, as its text key left the map.
+  const cornerDone = new Uint8Array(count);
+  const visited = new Uint8Array(faceCount);
+  const components: number[][] = [];
+  for (let faceIndex = 0; faceIndex < faceCount; faceIndex += 1) {
+    if (visited[faceIndex]) continue;
+    const component: number[] = [];
+    const queue = [faceIndex];
+    visited[faceIndex] = 1;
+    while (queue.length > 0) {
+      const current = queue.pop() as number;
+      component.push(current);
+      for (let corner = 0; corner < 3; corner += 1) {
+        const id = cornerOfFace[current * 3 + corner];
+        if (cornerDone[id]) continue;
+        cornerDone[id] = 1;
+        for (let at = start[id]; at < start[id + 1]; at += 1) {
+          const neighbor = facesAt[at];
+          if (visited[neighbor]) continue;
+          visited[neighbor] = 1;
+          queue.push(neighbor);
+        }
+      }
+    }
+    components.push(component);
+  }
+  return components;
+}
+
+/**
  * The parts "Separate parts" should make of a mesh's loose pieces (`components`, face lists as meshFaceComponents finds
  * them), with the walls of a closed cavity kept with the body around them: a body hollowed with no opening is an outer
  * shell and an inner one wound inward. Counted as two parts, separating tore the cavity off as a body of negative
@@ -67,15 +124,16 @@ function partsOfCorners(faceCount: number, cornerCount: number, cornerOf: (face:
  * body merely lying inside another (wound the same way) stays a part of its own. Pieces in the order of their first
  * face, as `components` has them.
  */
-export function withCavitiesJoined(mesh: MeshData, components: number[][], tolerance: number): number[][] {
+export function withCavitiesJoined(mesh: MeshData, components: number[][], tolerance: number, weld?: { ids: Int32Array | ArrayLike<number>; count: number }): number[][] {
   if (components.length < 2) return components;
   const { faces, vertices } = mesh;
-  const { ids } = weldOnGrid(vertices, tolerance);
+  const { ids, count: cornerCount } = weld ?? weldOnGrid(vertices, tolerance);
   const facts = components.map((component) => {
     let volume = 0;
     const min = [Infinity, Infinity, Infinity];
     const max = [-Infinity, -Infinity, -Infinity];
-    const edges = new Map<string, number>();
+    // Keyed by the two corner numbers as one number, not a text per edge (Antigravity round 40): below 2^53 for any mesh.
+    const edges = new Map<number, number>();
     for (const index of component) {
       const face = faces[index];
       const [a, b, c] = [vertices[face[0]], vertices[face[1]], vertices[face[2]]];
@@ -90,7 +148,7 @@ export function withCavitiesJoined(mesh: MeshData, components: number[][], toler
         const p = ids[face[corner]];
         const q = ids[face[(corner + 1) % 3]];
         if (p === q) continue;
-        const key = p < q ? `${p},${q}` : `${q},${p}`;
+        const key = p < q ? p * cornerCount + q : q * cornerCount + p;
         edges.set(key, (edges.get(key) ?? 0) + 1);
       }
     }

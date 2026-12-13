@@ -233,7 +233,9 @@ export function plateOverhangs(
   const byPlate = new Map<number, WorkplaneShape[]>();
   for (const shape of shapes) {
     const index = plateOfShape(workspace, shape);
-    byPlate.set(index, [...(byPlate.get(index) ?? []), shape]);
+    const onPlate = byPlate.get(index);
+    if (onPlate) onPlate.push(shape);
+    else byPlate.set(index, [shape]);
   }
   const result: BedOverhang[] = [];
   for (const [index, onPlate] of [...byPlate.entries()].sort((a, b) => a[0] - b[0])) {

@@ -1,8 +1,9 @@
 import * as THREE from "three";
-import { forEachImportedMeshWorldPoint, meshForShape } from "@/lib/editorMeshCore";
+import { forEachImportedMeshWorldPoint, meshAabb, meshForShape } from "@/lib/editorMeshCore";
 import { quaternionForShape } from "@/lib/geometryRotation";
 import { PRINTER_PRESETS, type PrinterPreset } from "@/lib/printerPresets.generated";
-import { extrudeTwistPivot, isNonSolidShape, mirrorSign, shapeDepth, shapeExtrudeDeformAt, shapeHasExtrudeDeform, shapeHasTaper, shapeTaperScaleAt, shapeWidth } from "@/lib/workplaneShapes";
+import { shapeHasAlongDeform } from "@/lib/slopeAlong";
+import { extrudeTwistPivot, isNonSolidShape, mirrorSign, preservesEdgeTreatmentSize, shapeDepth, shapeExtrudeDeformAt, shapeHasExtrudeDeform, shapeHasTaper, shapeTaperScaleAt, shapeWidth } from "@/lib/workplaneShapes";
 import type { WorkplaneShape } from "@/types/layerling";
 
 export function printerPresetById(id: string | undefined | null): PrinterPreset | null {
@@ -153,6 +154,41 @@ function measuredMeshExtent(shape: WorkplaneShape): MeshExtent | null {
 }
 
 /**
+ * The extents measured so far, kept per body: the warning is worked out again whenever any body changes, with every
+ * step of a drag, and a turned import that hangs over was measured corner by corner each time although it had not
+ * moved (Antigravity round 40). A changed body is a new object and is measured anew.
+ */
+const measuredExtents = new WeakMap<WorkplaneShape, MeshExtent | null>();
+
+/**
+ * The box of a turned import where it stands, from the box editorMeshCore keeps per import and turn (meshAabb): the
+ * same six numbers as measuredMeshExtent's to the last bit, a sum being no smaller for a larger number, so a body that
+ * is only moved or lifted is not measured again. Null for a body that box does not serve, which is then measured. It
+ * has no reach: only a square plate asks for it.
+ */
+function placedImportBox(shape: WorkplaneShape): MeshExtent | null {
+  const mesh = shape.importedMesh;
+  // The bodies meshAabb takes from that box (importedMeshTurnedBox), and no other: a wrapped import is boxed by its cylinder there.
+  if (shape.kind !== "mesh" || !mesh || mesh.positions.length < 9 || shape.cylinderWrap) return null;
+  if (shapeHasTaper(shape) || shapeHasExtrudeDeform(shape) || shapeHasAlongDeform(shape) || preservesEdgeTreatmentSize(shape)) return null;
+  const box = meshAabb(shape);
+  return { ...box, reach: Number.NaN };
+}
+
+/** measuredMeshExtent, kept per body; on a square plate an import's box comes from the kept box of its turn. */
+function meshExtentOf(shape: WorkplaneShape, round: boolean): MeshExtent | null {
+  if (measuredExtents.has(shape)) return measuredExtents.get(shape) ?? null;
+  if (!round) {
+    const box = placedImportBox(shape);
+    if (box) return box;
+  }
+  const extent = measuredMeshExtent(shape);
+  // Only an import is kept: a built body's mesh can still change without a new object (a text while its font loads).
+  if (shape.importedMesh) measuredExtents.set(shape, extent);
+  return extent;
+}
+
+/**
  * The bodies that do not fit a printer of `width` x `depth` x `height`: past
  * the plate, centred on the workplane origin as the grid is, or taller than
  * the build height. Height counts from the lowest printed body, because the
@@ -167,11 +203,7 @@ export function bedOverhangs(shapes: readonly WorkplaneShape[], width: number, d
   const halfDepth = depth / 2;
   const printed = shapes.filter((shape) => !shape.hole && !shape.hidden && !isNonSolidShape(shape));
   const vertical = new Map(printed.map((shape) => [shape, shapeVerticalExtent(shape)]));
-  const measured = new Map<WorkplaneShape, MeshExtent | null>();
-  const meshOf = (shape: WorkplaneShape) => {
-    if (!measured.has(shape)) measured.set(shape, measuredMeshExtent(shape));
-    return measured.get(shape) ?? null;
-  };
+  const meshOf = (shape: WorkplaneShape) => meshExtentOf(shape, round);
   const boxBase = Math.min(...[...vertical.values()].map((extent) => extent.minY));
   // The lowest point really printed, found only when some body's box is too tall: the boxes reach lower than the
   // bodies, so only bodies whose box starts below the lowest mesh found so far are measured.
