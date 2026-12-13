@@ -1,4 +1,4 @@
-import { t } from "@/lib/i18n";
+import { t, tPlural } from "@/lib/i18n";
 import type { EdgeTreatmentFeature } from "@/types/layerling";
 
 /** Kept apart from EdgeModifierPanel.tsx, which loads when the tool is opened: the inspector names features with it (Antigravity round 22). */
@@ -34,13 +34,15 @@ export function edgeHistoryLabel(option: Pick<EdgeHistoryOption, "kind" | "amoun
   if (option.kind === "offset") return t("edge.revertOffset", { size });
   if (option.kind === "surfaceTexture") return t("edge.revertSurfaceTexture", { size });
   if (option.kind === "deleteFace") {
-    return option.faceCount === 1 ? t("edge.revertDeleteFaceOne") : t("edge.revertDeleteFaceMany", { count: option.faceCount ?? 0 });
+    return tPlural(option.faceCount ?? 0, "edge.revertDeleteFaceOne", "edge.revertDeleteFaceMany");
   }
   if (option.kind === "fillet" && option.concave) {
-    return option.edgeCount === 1 ? t("edge.revertConcaveOne", { size }) : t("edge.revertConcaveMany", { size, count: option.edgeCount });
+    return tPlural(option.edgeCount, "edge.revertConcaveOne", "edge.revertConcaveMany", { size });
   }
-  if (option.edgeCount === 1) {
-    return t(option.kind === "fillet" ? "edge.revertFilletOne" : option.kind === "chamfillet" ? "edge.revertChamfilletOne" : "edge.revertChamferOne", { size });
-  }
-  return t(option.kind === "fillet" ? "edge.revertFilletMany" : option.kind === "chamfillet" ? "edge.revertChamfilletMany" : "edge.revertChamferMany", { size, count: option.edgeCount });
+  const [oneKey, manyKey] = option.kind === "fillet"
+    ? (["edge.revertFilletOne", "edge.revertFilletMany"] as const)
+    : option.kind === "chamfillet"
+      ? (["edge.revertChamfilletOne", "edge.revertChamfilletMany"] as const)
+      : (["edge.revertChamferOne", "edge.revertChamferMany"] as const);
+  return tPlural(option.edgeCount, oneKey, manyKey, { size });
 }

@@ -6,7 +6,7 @@ import { MovableToolPanel } from "@/components/workplane/MovableToolPanel";
 import { Check, LoaderCircle, X } from "lucide-react";
 import { EdgeFeatureHistory, type EdgeHistoryOption } from "@/components/workplane/EdgeModifierPanel";
 import { cadModifierUserErrorMessage } from "@/lib/cadModifierRuntime";
-import { t } from "@/lib/i18n";
+import { t, tPlural } from "@/lib/i18n";
 import { useLanguage } from "@/lib/useLanguage";
 
 /**
@@ -47,7 +47,7 @@ export function DeleteFacePanel({
 }) {
   useLanguage();
   const title = t("deleteFace.title");
-  const count = faceCount === 0 ? t("deleteFace.countNone") : faceCount === 1 ? t("deleteFace.countOne") : t("deleteFace.countMany", { count: faceCount });
+  const count = faceCount === 0 ? t("deleteFace.countNone") : tPlural(faceCount, "deleteFace.countOne", "deleteFace.countMany");
   return (
     <MovableToolPanel className="edge-modifier-panel delete-face-panel" ariaLabel={title}>
       {(handleProps) => (<>
@@ -68,7 +68,7 @@ export function DeleteFacePanel({
       </div>
 
       <div className="edge-modifier-selection-help">{preparing ? t("deleteFace.preparing") : count}</div>
-      {thinCount > 0 ? <div className="edge-modifier-selection-help">{thinCount === 1 ? t("deleteFace.thinOne") : t("deleteFace.thinMany", { count: thinCount })}</div> : null}
+      {thinCount > 0 ? <div className="edge-modifier-selection-help">{tPlural(thinCount, "deleteFace.thinOne", "deleteFace.thinMany")}</div> : null}
       <div className="edge-modifier-quick-actions">
         <button type="button" disabled={busy || faceCount === 0} onClick={onClear}>{t("edge.clear")}</button>
       </div>

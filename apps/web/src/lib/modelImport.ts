@@ -1,5 +1,5 @@
 import { unzipSync } from "fflate";
-import { t } from "@/lib/i18n";
+import { t, tPlural } from "@/lib/i18n";
 import { localizedError } from "@/lib/userErrors";
 import { importExtensionSupported } from "@/lib/importExtensions";
 import { attachProjectAsset, projectAssetFromBytes, sourceFormatForFileName } from "@/lib/projectAssets";
@@ -315,7 +315,7 @@ export async function importModelFiles(
         shape = { ...svg.shape, mirrorZ: true, color: importColor };
         if (svg.pageKept === false) result.notes.push(t("status.importSvgNoPage", { name: file.name }));
         // A shape that does not build into a solid is left out; say so instead of leaving a gap unexplained (#258).
-        if (svg.skippedShapes > 0) result.notes.push(t("status.importSvgSkipped", { name: file.name, count: svg.skippedShapes }));
+        if (svg.skippedShapes > 0) result.notes.push(tPlural(svg.skippedShapes, "status.importSvgSkippedOne", "status.importSvgSkipped", { name: file.name }));
         // A drawing of several colours comes in as one body per colour, each in its colour and in its place (#818). A body
         // carries its outline as a sketch, or else its mesh: the file holds every colour and would build them all again.
         const colours = traced ? null : importedColourShapesFromSvg(file.name, text, svg);

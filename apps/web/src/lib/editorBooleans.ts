@@ -10,7 +10,7 @@ import { loadedManifoldRuntime } from "@/lib/manifoldHandle";
 import { ADDITION, Brush, Evaluator, HOLLOW_INTERSECTION, HOLLOW_SUBTRACTION, INTERSECTION, SUBTRACTION, type CSGOperation } from "three-bvh-csg";
 import * as THREE from "three";
 import { ownerCoveringTriangle } from "@/lib/partColorCover";
-import { numberLocale, t } from "@/lib/i18n";
+import { numberLocale, t, tPlural } from "@/lib/i18n";
 import { currentLengthUnitLabel, formatLengthMm } from "@/lib/measurementUnits";
 import { sphereTessellation } from "@/lib/sphereTessellation";
 import { roundSideCount } from "@/lib/roundSideCount";
@@ -1129,11 +1129,10 @@ export function stretchLengthLabel(length: number) {
 /** The status line after a stretch: how many objects got how much longer or shorter. */
 export function stretchNotice(length: number, count: number, lengthLabel: string, fill: StretchFill = "cut", pattern?: StretchPattern) {
   // A stretch replaced keeps the length (Discussion #2494); a pattern says how often it was laid in (Discussion #2493).
-  if (fill === "replace") return t(count === 1 ? "status.stretchReplacedOne" : "status.stretchReplacedMany", { count, length: lengthLabel });
-  const key = length > 0
-    ? count === 1 ? "status.stretchLongerOne" : "status.stretchLongerMany"
-    : count === 1 ? "status.stretchShorterOne" : "status.stretchShorterMany";
-  const made = t(key, { count, length: lengthLabel });
+  if (fill === "replace") return tPlural(count, "status.stretchReplacedOne", "status.stretchReplacedMany", { length: lengthLabel });
+  const made = length > 0
+    ? tPlural(count, "status.stretchLongerOne", "status.stretchLongerMany", { length: lengthLabel })
+    : tPlural(count, "status.stretchShorterOne", "status.stretchShorterMany", { length: lengthLabel });
   return pattern ? `${made}: ${t("status.stretchPattern", { count: pattern.copies, period: stretchLengthLabel(pattern.period) })}` : made;
 }
 
@@ -1373,7 +1372,7 @@ export function mergeSplitConnectorPreviews(previews: readonly SplitConnectorPre
 /** A status message with the note that small holes of the mesh were closed first (#791). */
 export function withClosedHolesNote(message: string, closedHoles = 0) {
   if (closedHoles < 1) return message;
-  const note = closedHoles === 1 ? t("status.holeClosedOne") : t("status.holesClosedMany", { count: closedHoles });
+  const note = tPlural(closedHoles, "status.holeClosedOne", "status.holesClosedMany");
   return `${/[.!?。]$/.test(message) ? message : `${message}.`} ${note}`;
 }
 
@@ -1398,25 +1397,25 @@ export function withConnectorsNote(message: string, kind: SplitConnectorKind, ta
     : kind === "lip"
       ? (() => {
         const base = pieces
-          ? (count === 1 ? t("status.splitLipOnePieces") : t("status.splitLipManyPieces", { count }))
-          : (count === 1 ? t("status.splitLipOne") : t("status.splitLipMany", { count }));
+          ? tPlural(count, "status.splitLipOnePieces", "status.splitLipManyPieces")
+          : tPlural(count, "status.splitLipOne", "status.splitLipMany");
         return tally.lipDepth !== undefined ? `${base} ${t("split.lipMadeShallower", { depth: tally.lipDepth.toFixed(1) })}` : base;
       })()
     : kind === "dowels" && filament !== undefined
-      ? (count === 1 ? t("status.splitFilamentOne", { length: formatFilamentLength(filament) }) : t("status.splitFilamentMany", { count, length: formatFilamentLength(filament) }))
+      ? tPlural(count, "status.splitFilamentOne", "status.splitFilamentMany", { length: formatFilamentLength(filament) })
     : kind === "dowels"
       ? (pieces
-        ? (count === 1 ? t("status.splitDowelsOnePieces") : t("status.splitDowelsManyPieces", { count }))
-        : (count === 1 ? t("status.splitDowelsOne") : t("status.splitDowelsMany", { count })))
+        ? tPlural(count, "status.splitDowelsOnePieces", "status.splitDowelsManyPieces")
+        : tPlural(count, "status.splitDowelsOne", "status.splitDowelsMany"))
       : kind === "magnets"
-        ? (count === 1 ? t("status.splitMagnetsOne") : t("status.splitMagnetsMany", { count, magnets: 2 * count }))
+        ? tPlural(count, "status.splitMagnetsOne", "status.splitMagnetsMany", { magnets: 2 * count })
       : kind === "dovetail"
         ? (pieces
-          ? (count === 1 ? t("status.splitDovetailOnePieces") : t("status.splitDovetailManyPieces", { count }))
-          : (count === 1 ? t("status.splitDovetailOne") : t("status.splitDovetailMany", { count })))
+          ? tPlural(count, "status.splitDovetailOnePieces", "status.splitDovetailManyPieces")
+          : tPlural(count, "status.splitDovetailOne", "status.splitDovetailMany"))
         : pieces
-          ? (count === 1 ? t("status.splitPlugsOnePieces") : t("status.splitPlugsManyPieces", { count }))
-          : (count === 1 ? t("status.splitPlugsOne") : t("status.splitPlugsMany", { count }));
+          ? tPlural(count, "status.splitPlugsOnePieces", "status.splitPlugsManyPieces")
+          : tPlural(count, "status.splitPlugsOne", "status.splitPlugsMany");
   return `${/[.!?。]$/.test(message) ? message : `${message}.`} ${note}`;
 }
 
@@ -1467,7 +1466,7 @@ export function splitFitNotice(parts: readonly WorkplaneShape[], bed: SplitFitBe
     ? t("status.splitFitAllFit")
     : (() => {
       const names = over.slice(0, FIT_NOTICE_NAMES).map((part) => part.name).join(", ") + (over.length > FIT_NOTICE_NAMES ? ", …" : "");
-      return over.length === 1 ? t("status.splitFitOverOne", { names }) : t("status.splitFitOver", { count: over.length, names });
+      return tPlural(over.length, "status.splitFitOverOne", "status.splitFitOver", { names });
     })();
   return `${/[.!?。]$/.test(withConnectors) ? withConnectors : `${withConnectors}.`} ${sentence}`;
 }
@@ -2502,7 +2501,7 @@ export function visibleExportShapes(source: readonly WorkplaneShape[]) {
   const shown = bodies.filter((shape) => !shape.hidden);
   const hidden = bodies.length - shown.length;
   const visible = expandBundles(shown);
-  const hiddenNote = hidden === 0 ? "" : hidden === 1 ? t("status.exportHiddenSkippedOne") : t("status.exportHiddenSkippedMany", { count: hidden });
+  const hiddenNote = hidden === 0 ? "" : tPlural(hidden, "status.exportHiddenSkippedOne", "status.exportHiddenSkippedMany");
   return { visible, hiddenNote, hiddenCount: hidden };
 }
 

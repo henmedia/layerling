@@ -50,7 +50,7 @@ import { applyAppTheme, getAppThemePreference, hasStoredAppTheme, readStoredAppT
 import type { EditorHistoryEntry } from "@/lib/editorHistory";
 import { signatureFromSerialized } from "@/lib/resourceSignature";
 import { notesForHistoryIndex } from "@/lib/workplaneNotes";
-import { detectLanguage, setLanguage, t, translate, type Language } from "@/lib/i18n";
+import { detectLanguage, setLanguage, t, tPlural, translate, type Language } from "@/lib/i18n";
 import { localizedError } from "@/lib/userErrors";
 import { saveWithLessHistoryIfNeeded } from "@/lib/historyTrim";
 import { describeSaveError, probeBrowserStorage, saveFailureKind, storageLooksBroken, storageProbeText, type SaveFailureKind } from "@/lib/saveFailureDiagnosis";
@@ -3307,7 +3307,7 @@ export default function Home() {
     const rootFolder = rootFolderId ? folders.find((folder) => folder.id === rootFolderId) : undefined;
     if (failed > 0) setDashboardNotice(`${t("notice.sentAllPartial", { done, failed })} ${firstFailure}`);
     else if (targets.length === 0 && rootFolder) setDashboardNotice(t("notice.folderMadeOnServer", { name: rootFolder.name }));
-    else setDashboardNotice(done === 1 ? t("notice.sentAllOne") : t("notice.sentAllMany", { count: done }));
+    else setDashboardNotice(tPlural(done, "notice.sentAllOne", "notice.sentAllMany"));
   }, [designFolders, projects, putProjectOnServer, refreshSharedProjects, storeFolderPath]);
   const sendAllProjectsToServer = useCallback(() => sendDesignsToServer(null), [sendDesignsToServer]);
 
@@ -5918,9 +5918,7 @@ function Dashboard({
                     Ordner, in dem man steht. Ganz oben sagt das der Reiter. */}
                 {searchResults && searchHits > 0 ? (
                   <p className="dashboard-section-subtitle store-search-line" role="status">
-                    {searchHits === 1
-                      ? t("shared.searchCountOne", { query: searchResults.query })
-                      : t("shared.searchCountMany", { count: searchHits, query: searchResults.query })}
+                    {tPlural(searchHits, "shared.searchCountOne", "shared.searchCountMany", { query: searchResults.query })}
                     {searchResults.truncated ? ` ${t("shared.searchTruncated")}` : ""}
                   </p>
                 ) : searchResults || !sharedPath ? null : (
@@ -6392,9 +6390,7 @@ function Dashboard({
                             ? t("shared.searchFolderIn", { name: where.join(" / ") })
                             : contents.designs === 0 && contents.folders === 0
                               ? t("dashboard.folderEmpty")
-                              : contents.designs === 1
-                                ? t("dashboard.folderDesignsOne")
-                                : t("dashboard.folderDesignsMany", { count: contents.designs })}</span>
+                              : tPlural(contents.designs, "dashboard.folderDesignsOne", "dashboard.folderDesignsMany")}</span>
                         </button>
                         {localSearch ? null : (
                           <>
@@ -7002,9 +6998,7 @@ function Dashboard({
               <p>
                 {t("confirm.deleteFolderBody", { name: folderPendingDelete.name })}
                 {/* What is inside is named before it goes, not afterwards. */}
-                {folderPendingDeleteProjects > 0 ? ` ${folderPendingDeleteProjects === 1
-                  ? t("confirm.deleteFolderProjectOne")
-                  : t("confirm.deleteFolderProjectMany", { count: folderPendingDeleteProjects })}` : ""}
+                {folderPendingDeleteProjects > 0 ? ` ${tPlural(folderPendingDeleteProjects, "confirm.deleteFolderProjectOne", "confirm.deleteFolderProjectMany")}` : ""}
                 {folderPendingDeleteFolders > 0 ? ` ${t("confirm.deleteFolderSubfolders")}` : ""}
               </p>
               <div className="dashboard-confirm-actions">

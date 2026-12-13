@@ -48,8 +48,11 @@ function alleBauteile(wurzel: string) {
 describe("message catalogues", () => {
   it("covers every key in every language", () => {
     const keys = Object.keys(MESSAGES_EN).sort();
+    const pluralSuffix = /\.(zero|one|two|few|many)$/;
     for (const language of COMPLETE_LANGUAGES) {
-      expect(Object.keys(catalogueOf(language)).sort()).toEqual(keys);
+      const own = Object.keys(catalogueOf(language));
+      const baseKeys = own.filter((key) => key in MESSAGES_EN || !pluralSuffix.test(key) || !(key.replace(pluralSuffix, "") in MESSAGES_EN));
+      expect(baseKeys.sort()).toEqual(keys);
     }
   });
 

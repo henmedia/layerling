@@ -11,7 +11,7 @@ import { similarColorPairs } from "@/lib/exportColors";
 import { exportFilamentRows, MAX_FILAMENT_NUMBER, type FilamentNumbers } from "@/lib/filamentNumbers";
 import { DRAWING_INFO_MAX_LENGTH, drawingPrintPaper, readDesignDrawingInfo, readDrawingPrintPaper, readDrawnBy, writeDesignDrawingInfo, writeDrawingPrintPaper, writeDrawnBy, type DesignDrawingInfo, type DrawingInfo, type DrawingPrintPaper } from "@/lib/drawingInfo";
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
-import { t, type MessageKey } from "@/lib/i18n";
+import { t, tPlural, type MessageKey } from "@/lib/i18n";
 import { useLanguage } from "@/lib/useLanguage";
 import { ToolbarImportIcon } from "../icons";
 import { AttachmentsPanel } from "./AttachmentsPanel";
@@ -895,7 +895,7 @@ export function TopActionPanel({
           {exportsBodies && hiddenCount > 0 ? (
             <div className="export-holes-only-warning export-hidden-note" role="status">
               <EyeOff size={16} aria-hidden="true" />
-              <span>{hiddenCount === 1 ? t("export.hiddenOne") : t("export.hiddenMany", { count: hiddenCount })}</span>
+              <span>{tPlural(hiddenCount, "export.hiddenOne", "export.hiddenMany")}</span>
             </div>
           ) : null}
 

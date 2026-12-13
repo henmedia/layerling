@@ -223,7 +223,7 @@ import { alignBounds } from "@/lib/alignSize";
 import { fullCircleWrapDiameter } from "@/lib/cylinderWrap";
 import type { CylinderWrapPreview } from "@/components/workplane/CylinderWrapPreviewOverlay";
 import { currentLengthUnitLabel, displayStepFromMillimeters, formatFractionalInches, formatLengthMm, showsInchFractions, displayToMillimeters, formatMeasurementNumber, lengthDisplayUnit, measurementOptionLabel, millimetersToDisplay, parseMeasurementInput, resolveMeasurementInput } from "@/lib/measurementUnits";
-import { getLanguage, numberLocale, t, type MessageKey } from "@/lib/i18n";
+import { getLanguage, numberLocale, t, tPlural, type MessageKey } from "@/lib/i18n";
 import { comboLabel } from "@/lib/keyNames";
 import { localizedError } from "@/lib/userErrors";
 import { normalizeHexColor } from "@/lib/coloredImport";
@@ -9775,7 +9775,7 @@ function NameListFields({ disabled, onTextTags, onInteractionActiveChange }: {
       </label>
       <button className="inspector-action-button" type="button" disabled={disabled || nameList.length === 0} onClick={() => onTextTags(nameList, NAME_TAG_GAP)}>
         <Tags size={17} strokeWidth={2.5} />
-        <span>{nameList.length === 0 ? t("nameTag.makeTagsNone") : nameList.length === 1 ? t("nameTag.makeTagsOne") : t("nameTag.makeTags", { count: nameList.length })}</span>
+        <span>{nameList.length === 0 ? t("nameTag.makeTagsNone") : tPlural(nameList.length, "nameTag.makeTagsOne", "nameTag.makeTags")}</span>
       </button>
     </>
   );

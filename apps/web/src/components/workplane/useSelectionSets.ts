@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { t } from "@/lib/i18n";
+import { t, tPlural } from "@/lib/i18n";
 import {
   freeSelectionSetName,
   MAX_SELECTION_SETS,
@@ -62,7 +62,7 @@ export function useSelectionSets({
       onNotice(t("selectionSets.notKept"));
       return null;
     }
-    onNotice(t("selectionSets.saved", { name: wanted, count: members.length }));
+    onNotice(tPlural(members.length, "selectionSets.savedOne", "selectionSets.saved", { name: wanted }));
     return wanted;
   }, [projectId, currentSelection, onNotice]);
 
@@ -77,7 +77,7 @@ export function useSelectionSets({
     }
     const next = add ? [...currentSelection().filter((id) => !found.includes(id)), ...found] : found;
     select(next);
-    onNotice(t("selectionSets.selected", { name, count: found.length }));
+    onNotice(tPlural(found.length, "selectionSets.selectedOne", "selectionSets.selected", { name }));
     return next;
   }, [projectId, currentShapes, currentSelection, select, onNotice]);
 

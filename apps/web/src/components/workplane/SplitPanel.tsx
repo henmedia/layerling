@@ -9,7 +9,7 @@ import { MAX_SPLIT_PIECES, SPLIT_AXIS_DISPLAY_ORDER, clampSplitPieces, splitAxis
 import { GuideHelpLink } from "@/components/GuideHelpLink";
 import { EdgeModifierSlider } from "@/components/workplane/EdgeModifierPanel";
 import { MovableToolPanel } from "@/components/workplane/MovableToolPanel";
-import { t } from "@/lib/i18n";
+import { t, tPlural } from "@/lib/i18n";
 import { fromPrinterPlay } from "@/lib/printerPlay";
 import { CUSTOM_MAGNET_SIZE, MAGNET_POCKET_SIZES, magnetPocketSummary, magnetSizeFromId, magnetSizeId, magnetSizeName, MAX_MAGNET_POCKET_DIAMETER, MAX_MAGNET_POCKET_HEIGHT, MIN_MAGNET_POCKET_DIAMETER, MIN_MAGNET_POCKET_HEIGHT } from "@/lib/magnetPocket";
 import {
@@ -396,7 +396,7 @@ export function SplitPanel({
       </div>
 
       <div className="split-panel-target">
-        <strong>{targetCount === 1 ? t("split.targetOne") : t("split.targetMany", { count: targetCount })}</strong>
+        <strong>{tPlural(targetCount, "split.targetOne", "split.targetMany")}</strong>
         <span>{fit ? t("split.fitTargetHint") : evenly ? t("split.piecesTargetHint", { count: pieces }) : t(mode === "stretch" ? "split.stretchTargetHint" : "split.targetHint")}</span>
       </div>
 

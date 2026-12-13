@@ -18,11 +18,15 @@ export const LANGUAGE_NAMES: Record<Language, string> = Object.fromEntries(
   LANGUAGES.map((language) => [language, LANGUAGE_INFO[language].name]),
 ) as Record<Language, string>;
 
+export type PluralCategory = Intl.LDMLPluralRule;
+export type PluralMessageKey = `${MessageKey}.${Exclude<PluralCategory, "other">}`;
+
 /**
  * A language's sentences. A language that is not complete leaves out the ones it has not
- * translated yet, and the English sentence shows in their place.
+ * translated yet, and the English sentence shows in their place. Languages with extra plural
+ * categories (`zero`, `one`, `two`, `few`, `many`) may also define `${key}.${category}` variants.
  */
-export type Catalogue = Partial<Record<MessageKey, string>>;
+export type Catalogue = Partial<Record<MessageKey | PluralMessageKey, string>>;
 export type CatalogueLoader = () => Promise<Catalogue>;
 
 /**
@@ -87,6 +91,10 @@ export function createCatalogueStore(
     /** The sentence in a language; English where that language does not have it, the key as the last resort. */
     text(language: string, key: MessageKey): string {
       return loaded[language]?.[key] ?? MESSAGES_EN[key] ?? key;
+    },
+    /** The sentence in a language without English fallback, used for optional plural variants. */
+    ownText(language: string, key: string): string | undefined {
+      return (loaded[language] as Record<string, string> | undefined)?.[key];
     },
   };
 }
@@ -248,21 +256,68 @@ export const LANGUAGE_BOOT_SCRIPT = `try{var m=${JSON.stringify(
   Object.fromEntries(LANGUAGES.map((language) => [language, LANGUAGE_INFO[language].htmlLang])),
 )},a=${JSON.stringify(LANGUAGE_TAG_ALIASES)},h=Object.prototype.hasOwnProperty,l=null;try{var s=localStorage.getItem(${JSON.stringify(LANGUAGE_STORAGE_KEY)});if(h.call(m,s))l=s}catch(e){}if(!l){var t=navigator.languages||[navigator.language];for(var i=0;i<t.length&&!l;i++){var p=String(t[i]||"").trim().toLowerCase().split("-"),r=p.slice(0,2).join("-");l=h.call(m,r)?r:h.call(a,r)?a[r]:h.call(m,p[0])?p[0]:h.call(a,p[0])?a[p[0]]:null}}document.documentElement.lang=m[l||${JSON.stringify(DEFAULT_LANGUAGE)}]}catch(e){}`;
 
-export function translate(
-  language: Language,
-  key: MessageKey,
-  values?: Record<string, string | number>,
-): string {
-  const template = catalogues.text(language, key);
+const pluralRulesCache = new Map<Language, Intl.PluralRules>();
+
+/** The CLDR plural category for `count` in `language` (`zero`, `one`, `two`, `few`, `many`, `other`). */
+export function pluralCategory(language: Language, count: number): PluralCategory {
+  let rules = pluralRulesCache.get(language);
+  if (!rules) {
+    rules = new Intl.PluralRules(LANGUAGE_INFO[language].htmlLang);
+    pluralRulesCache.set(language, rules);
+  }
+  return rules.select(count);
+}
+
+function interpolate(template: string, values?: Record<string, string | number>): string {
   if (!values) return template;
   return template.replace(/\{(\w+)\}/g, (match, name: string) =>
     Object.prototype.hasOwnProperty.call(values, name) ? String(values[name]) : match,
   );
 }
 
+export function translate(
+  language: Language,
+  key: MessageKey,
+  values?: Record<string, string | number>,
+): string {
+  return interpolate(catalogues.text(language, key), values);
+}
+
+/**
+ * Picks the right plural form for `count` in `language`: exact 1 uses `oneKey`; every other
+ * count asks `Intl.PluralRules` for its category and uses `${otherKey}.${category}` when the
+ * active language defines it, otherwise `otherKey`.
+ */
+export function translatePlural(
+  language: Language,
+  count: number,
+  oneKey: MessageKey,
+  otherKey: MessageKey,
+  values?: Record<string, string | number>,
+): string {
+  const merged = values ? { count, ...values } : { count };
+  if (count === 1) return translate(language, oneKey, merged);
+  const category = pluralCategory(language, count);
+  if (category !== "other") {
+    const variant = catalogues.ownText(language, `${otherKey}.${category}`);
+    if (variant !== undefined) return interpolate(variant, merged);
+  }
+  return translate(language, otherKey, merged);
+}
+
 /** The everyday form: uses whatever language is current right now. */
 export function t(key: MessageKey, values?: Record<string, string | number>): string {
   return translate(current, key, values);
+}
+
+/** The everyday plural form: picks `oneKey`, a language-specific variant of `otherKey`, or `otherKey`. */
+export function tPlural(
+  count: number,
+  oneKey: MessageKey,
+  otherKey: MessageKey,
+  values?: Record<string, string | number>,
+): string {
+  return translatePlural(current, count, oneKey, otherKey, values);
 }
 
 /** Whether a text is one of the current language's own interface sentences, as it stands. */

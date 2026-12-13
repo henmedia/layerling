@@ -17,7 +17,7 @@ import {
 } from "@/lib/customShapesServer";
 import { customShapeFingerprint, packCustomShape, placeCustomShape, placeInsertedDesign, type PackedCustomShape } from "@/lib/customShapePackage";
 import { customRecentShapeKey, storeRecentShape } from "@/lib/shapeLibrarySections";
-import { t } from "@/lib/i18n";
+import { t, tPlural } from "@/lib/i18n";
 import { createLocalId } from "@/lib/localIds";
 import { importLylProject, type exportLylProject } from "@/lib/lylProject";
 import {
@@ -416,7 +416,7 @@ export function useCustomShapes(options: CustomShapesOptions) {
       await dropBackupTarget(target);
       throw error;
     }
-    setNotice(t(count === 1 ? "status.myShapesBackedUpOne" : "status.myShapesBackedUp", { count }));
+    setNotice(tPlural(count, "status.myShapesBackedUpOne", "status.myShapesBackedUp"));
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   /**

@@ -21,7 +21,7 @@ import { SAVED_VIEW_KEYS } from "@/lib/designView";
 import * as THREE from "three";
 import type { AppThemePreference, ResolvedAppTheme } from "@/lib/appTheme";
 import { detailFlags, detailItems, detailSnapshot, isDetailLevel, isOwnDetail, setDetail, setDetailLevel, type DetailItem } from "@/lib/detailLevel";
-import { getLanguage, numberLocale, t, type MessageKey } from "@/lib/i18n";
+import { getLanguage, numberLocale, t, tPlural, type MessageKey } from "@/lib/i18n";
 import { guideHref } from "@/lib/guideLinks";
 import { largeMeshWarningTriangles, largestMeshToSimplify } from "@/lib/largeMeshes";
 import { exactOfferFitsOffThread, exactResultIsLighter, inExactOfferRange } from "@/lib/makeExactOffer";
@@ -562,7 +562,7 @@ function partsRemadeNote(message: string, parts: { remade: number; failed: strin
   const more = [
     ...(parts.insert ? [t(parts.insert === "made" ? (parts.insertPlain ? "status.trayMade" : "status.insertMade") : parts.insert === "remade" ? "status.insertRemade" : parts.insertPlain ? "status.trayRemoved" : "status.insertRemoved")] : []),
     ...(parts.insertFailed ? [t("status.insertFailed", { reason: parts.insertFailed })] : []),
-    ...(parts.remade ? [t(parts.remade === 1 ? "status.lidRemadeOne" : "status.lidRemadeMany", { count: parts.remade })] : []),
+    ...(parts.remade ? [tPlural(parts.remade, "status.lidRemadeOne", "status.lidRemadeMany")] : []),
     ...(parts.failed !== null ? [t("status.lidNotRemade", { reason: parts.failed })] : []),
   ];
   // The line before may end without a full stop; what follows are sentences of their own.
@@ -2482,7 +2482,7 @@ function alignmentLabel(axis: AlignAxis, target: AlignTarget) {
 /** What Align by size says: how many parts took the size, and how many could not (#998). */
 function sizedAlignmentMessage(sized: { resized: number; skipped: number }, label: string) {
   if (sized.resized === 0 && sized.skipped === 0) return t("status.alreadySized");
-  const done = sized.resized === 0 ? null : sized.resized === 1 ? t("status.sizedOne", { alignment: label }) : t("status.sizedMany", { count: sized.resized, alignment: label });
+  const done = sized.resized === 0 ? null : tPlural(sized.resized, "status.sizedOne", "status.sizedMany", { alignment: label });
   const left = sized.skipped === 0 ? null : t("status.sizedSkipped", { count: sized.skipped });
   return [done, left].filter(Boolean).join(". ");
 }
@@ -4609,7 +4609,7 @@ export function LayerlingEditor({
         // The sharp inner corners the worker rounded or chamfered first so the picked edges went through.
         const innerCorners = preview ? message.innerCorners : undefined;
         if (preview && innerCorners) setNotice(innerCornersNotice(innerCorners, edgeModifierRef.current?.kind, workspaceSettingsRef.current), true);
-        else if (preview && cornerEdgeIds.length) setNotice(cornerEdgeIds.length === 1 ? t("status.edgeCornerEdgeAdded") : t("status.edgeCornerEdgesAdded", { count: cornerEdgeIds.length }), true);
+        else if (preview && cornerEdgeIds.length) setNotice(tPlural(cornerEdgeIds.length, "status.edgeCornerEdgeAdded", "status.edgeCornerEdgesAdded"), true);
         else if (preview && nachgeschoben.status !== "sent") setNotice(t("status.edgePreviewReady"));
         return;
       }
@@ -5231,7 +5231,7 @@ export function LayerlingEditor({
     const next = shapesRef.current.filter((shape) => !shape.hidden && !shape.imagePlate && !selected.has(shape.id)).map((shape) => shape.id);
     setSelectedIds(next);
     selectedIdsRef.current = next;
-    setNotice(next.length === 0 ? t("status.invertedNone") : next.length === 1 ? t("status.invertedOne") : t("status.invertedMany", { count: next.length }));
+    setNotice(next.length === 0 ? t("status.invertedNone") : tPlural(next.length, "status.invertedOne", "status.invertedMany"));
     return next;
   }, []);
   // Select same colour (Discussion #1839): every visible part in the colour of these (without ids: of the selection),
@@ -5248,7 +5248,7 @@ export function LayerlingEditor({
     const next = [...kept, ...matches];
     setSelectedIds(next);
     selectedIdsRef.current = next;
-    setNotice(matches.length === 1 ? t("status.sameColorOne") : t("status.sameColorMany", { count: matches.length }));
+    setNotice(tPlural(matches.length, "status.sameColorOne", "status.sameColorMany"));
     return matches;
   }, []);
   // Named selections (Discussion #1472).
@@ -7774,7 +7774,7 @@ export function LayerlingEditor({
         count += 1;
       }
     }
-    if (count > 0) commitSketchProfile(next, count === 1 ? t("status.sketchLineCurved") : t("status.sketchLinesCurved", { count }));
+    if (count > 0) commitSketchProfile(next, tPlural(count, "status.sketchLineCurved", "status.sketchLinesCurved"));
     else if (ids.some((id) => next.segments.some((entry) => entry.id === id && !isSegmentCurved(next, entry)))) setNotice(t("status.sketchLineCannotCurve"));
   }, [commitSketchProfile, sketchProfile]);
 
@@ -7789,7 +7789,7 @@ export function LayerlingEditor({
         count += 1;
       }
     }
-    if (count > 0) commitSketchProfile(next, count === 1 ? t("status.sketchLineStraightened") : t("status.sketchLinesStraightened", { count }));
+    if (count > 0) commitSketchProfile(next, tPlural(count, "status.sketchLineStraightened", "status.sketchLinesStraightened"));
   }, [commitSketchProfile, sketchProfile]);
 
   /** Lays a curved line's bow on the other side (Discussion #2566). */
@@ -8196,7 +8196,7 @@ export function LayerlingEditor({
       const hidden = shapesRef.current.filter((shape) => shape.hidden).length;
       if (hidden === 0) return;
       setNotice(
-        hidden === 1 ? t("status.hiddenOnOpenOne") : t("status.hiddenOnOpenMany", { count: hidden }),
+        tPlural(hidden, "status.hiddenOnOpenOne", "status.hiddenOnOpenMany"),
         true,
         { label: t("status.hiddenOnOpenShow"), run: () => showHiddenRef.current() },
       );
@@ -8365,7 +8365,7 @@ export function LayerlingEditor({
       const patch = patches.get(shape.id);
       return patch ? canonicalizeShape({ ...shape, ...patch }) : shape;
     });
-    commitShapes(next, ids, t("status.carryPlaced", { count: ids.length }));
+    commitShapes(next, ids, tPlural(ids.length, "status.carryPlacedOne", "status.carryPlaced"));
   }, [commitShapes]);
 
   /*
@@ -8708,7 +8708,7 @@ export function LayerlingEditor({
     commitShapes(
       shapes.filter((shape) => !selected.has(shape.id)),
       [],
-      selected.size === 1 ? t("status.deletedOne") : t("status.deletedMany", { count: selected.size }),
+      tPlural(selected.size, "status.deletedOne", "status.deletedMany"),
     );
   }, [refuseLockedSelection, commitShapes, hasSelection, selectedIds, shapes, refuseBodyLockedSelection]);
 
@@ -8762,7 +8762,7 @@ export function LayerlingEditor({
     commitShapes(
       [...shapes, ...duplicates],
       duplicates.map((shape) => shape.id),
-      duplicates.length === 1 ? t("status.duplicatedOne") : t("status.duplicatedMany", { count: duplicates.length }),
+      tPlural(duplicates.length, "status.duplicatedOne", "status.duplicatedMany"),
     );
     smartDuplicateRef.current = duplicates.map((duplicate, index) => ({ id: duplicate.id, baseline: shapeTransformSnapshot(duplicate), delta: deltas[index] }));
   }, [commitShapes, hasSelection, selectedShapes, shapes]);
@@ -8937,7 +8937,7 @@ export function LayerlingEditor({
     commitShapes(
       [...current, ...duplicates],
       duplicates.map((shape) => shape.id),
-      duplicates.length === 1 ? t("status.duplicatedOne") : t("status.duplicatedMany", { count: duplicates.length }),
+      tPlural(duplicates.length, "status.duplicatedOne", "status.duplicatedMany"),
     );
   }, [commitShapes]);
 
@@ -8962,7 +8962,7 @@ export function LayerlingEditor({
     commitShapes(
       [...current, ...duplicates],
       duplicates.map((shape) => shape.id),
-      duplicates.length === 1 ? t("status.duplicatedOne") : t("status.duplicatedMany", { count: duplicates.length }),
+      tPlural(duplicates.length, "status.duplicatedOne", "status.duplicatedMany"),
     );
   }, [commitShapes]);
 
@@ -8977,9 +8977,7 @@ export function LayerlingEditor({
     const copied = shapesOntoFirstPlate(workspaceSettingsRef.current, selectedShapes);
     setClipboard(copied);
     writeSharedClipboard(copied, copiedAt);
-    setNotice(selectedShapes.length === 1
-      ? t("status.copiedOne")
-      : t("status.copiedMany", { count: selectedShapes.length }));
+    setNotice(tPlural(selectedShapes.length, "status.copiedOne", "status.copiedMany"));
   }, [hasSelection, selectedShapes]);
 
   /**
@@ -9029,7 +9027,7 @@ export function LayerlingEditor({
     // The copy is kept as if on the first plate: it lands on the plate you are on (Discussion #2124). Centred on a
     // workplane of a face, it stays where that workplane is, and pasted at the pointer where the pointer was.
     const pasted = centering && (at || !placementWorkplaneIsBase(placementWorkplaneRef.current)) ? placed : ontoActivePlate(placed);
-    commitShapes([...shapesRef.current, ...pasted], pasted.map((shape) => shape.id), pasted.length === 1 ? t("status.pastedOne") : t("status.pastedMany", { count: pasted.length }));
+    commitShapes([...shapesRef.current, ...pasted], pasted.map((shape) => shape.id), tPlural(pasted.length, "status.pastedOne", "status.pastedMany"));
   }, [clipboard, commitShapes, ontoActivePlate, workspaceSettings.pasteCentered]);
   pasteShapeRef.current = pasteShape;
 
@@ -11564,15 +11562,15 @@ export function LayerlingEditor({
     const flipTop = result.flipTop;
     const extras = [
       ...(latch ? [latch.style === "bolt"
-        ? t("status.lidBolts", { count: latch.count, travel: (latch.travel ?? 0).toLocaleString(numberLocale()) })
+        ? tPlural(latch.count, "status.lidBoltsOne", "status.lidBolts", { travel: (latch.travel ?? 0).toLocaleString(numberLocale()) })
         : latch.style === "snap"
-        ? t("status.lidSnapHooks", { count: latch.count, arm: (latch.arm ?? 0).toLocaleString(numberLocale()) })
+        ? tPlural(latch.count, "status.lidSnapHooksOne", "status.lidSnapHooks", { arm: (latch.arm ?? 0).toLocaleString(numberLocale()) })
         : latch.style === "draw"
         ? t("status.lidDrawLatches", { count: latch.count, clamp: (latch.clamp ?? 0).toLocaleString(numberLocale()) })
         : latch.style === "turn"
-        ? t("status.lidTurnButtons", { count: latch.count })
+        ? tPlural(latch.count, "status.lidTurnButtonsOne", "status.lidTurnButtons")
         : latch.style === "hook"
-        ? t("status.lidHookClasps", { count: latch.count })
+        ? tPlural(latch.count, "status.lidHookClaspsOne", "status.lidHookClasps")
         : latch.style === "slider"
         ? t("status.lidSliders", { count: latch.count, travel: (latch.travel ?? 0).toLocaleString(numberLocale()) })
         : t("status.lidLatches", { count: latch.count, pin: (Math.round(latch.pin * 10) / 10).toLocaleString(numberLocale()) })] : []),
@@ -13689,9 +13687,7 @@ export function LayerlingEditor({
           : shape,
       ),
       selectedIds,
-      selectedShapes.length === 1
-        ? t("status.snappedOne", { grid })
-        : t("status.snappedMany", { count: selectedShapes.length, grid }),
+      tPlural(selectedShapes.length, "status.snappedOne", "status.snappedMany", { grid }),
     );
   }, [refuseLockedSelection, commitShapes, hasSelection, selectedIds, selectedShapes.length, shapes, workspaceSettings]);
 
@@ -13717,7 +13713,7 @@ export function LayerlingEditor({
     commitShapes(
       shapes.map((shape) => ({ ...shape, hidden: false })),
       selectedIds,
-      hiddenCount === 1 ? t("status.shownHiddenOne") : t("status.shownHiddenMany", { count: hiddenCount }),
+      tPlural(hiddenCount, "status.shownHiddenOne", "status.shownHiddenMany"),
     );
   }, [commitShapes, selectedIds, shapes]);
   showHiddenRef.current = showHidden;
@@ -13740,7 +13736,7 @@ export function LayerlingEditor({
     commitShapes(
       current.map((shape) => (hide.has(shape.id) ? { ...shape, hidden: true } : shape)),
       current.filter((shape) => keep.has(shape.id)).map((shape) => shape.id),
-      hiddenIds.length === 1 ? t("status.othersHiddenOne") : t("status.othersHiddenMany", { count: hiddenIds.length }),
+      tPlural(hiddenIds.length, "status.othersHiddenOne", "status.othersHiddenMany"),
     );
     return { hiddenIds, problem: null };
   }, [commitShapes]);
@@ -14003,7 +13999,7 @@ export function LayerlingEditor({
     commitShapes(
       shapes.filter((shape) => !selected.has(shape.id)),
       [],
-      selectedShapes.length === 1 ? t("status.cutOne") : t("status.cutMany", { count: selectedShapes.length }),
+      tPlural(selectedShapes.length, "status.cutOne", "status.cutMany"),
     );
   }, [refuseLockedSelection, commitShapes, hasSelection, selectedIds, selectedShapes, shapes, refuseBodyLockedSelection]);
 
@@ -15757,7 +15753,7 @@ export function LayerlingEditor({
         commitShapes(
           shapesRef.current.map((candidate) => candidate.id === target.id ? modifiedShape : candidate),
           modifiedShape.id,
-          deletedIds.length === 1 ? t("status.facesDeletedOne") : t("status.facesDeletedMany", { count: deletedIds.length }),
+          tPlural(deletedIds.length, "status.facesDeletedOne", "status.facesDeletedMany"),
         );
         setDeleteFaceTool(null);
       })
@@ -16021,7 +16017,7 @@ export function LayerlingEditor({
           ? { ...shape, x: cleanNearZero(shape.x + shift.x), z: cleanNearZero(shape.z + shift.z), elevation: cleanNearZero((shape.elevation ?? 0) + shift.y) }
           : shape)),
         selectedIds,
-        movable.length === 1 ? t("status.centeredOne") : t("status.centeredMany", { count: movable.length }),
+        tPlural(movable.length, "status.centeredOne", "status.centeredMany"),
       );
       return;
     }
@@ -17570,7 +17566,7 @@ export function LayerlingEditor({
     commitShapes(
       [...shapes.filter((shape) => !groupIds.has(shape.id)), ...restored],
       restored.map((shape) => shape.id),
-      tookEdgesBack ? t("status.ungroupedEdgesTakenBack") : allLevels ? t("status.ungroupedAll", { count: restored.length }) : groups.length === 1 ? t("status.ungroupedOne") : t("status.ungroupedMany", { count: groups.length }),
+      tookEdgesBack ? t("status.ungroupedEdgesTakenBack") : allLevels ? t("status.ungroupedAll", { count: restored.length }) : tPlural(groups.length, "status.ungroupedOne", "status.ungroupedMany"),
     );
   }, [refuseLockedSelection, commitShapes, selectedShapes, shapes, refuseHeldGroupSelection]);
   const ungroupSelected = useCallback(() => ungroupSelection(false), [ungroupSelection]);
@@ -17991,7 +17987,7 @@ export function LayerlingEditor({
       return;
     }
     const selection = selectedShapes.map((shape) => back.get(shape.id) ?? shape.id);
-    const removed = back.size === 1 ? t("status.surfaceRemoved", { pattern }) : t("status.surfaceRemovedMany", { count: back.size });
+    const removed = tPlural(back.size, "status.surfaceRemoved", "status.surfaceRemovedMany", { pattern });
     // Locked parts in the selection keep their texture; the message says so rather than passing them over (Antigravity round 33).
     commitShapes(scene, selection, locked.length ? `${removed} ${bodyLockRefusalMessage(locked)}` : removed);
   }, [commitShapes, selectedShapes]);
@@ -19489,7 +19485,7 @@ export function LayerlingEditor({
         selectedIdsRef.current = validIds;
         setNotice(validIds.length === 0
           ? t("status.mcpCleared")
-          : validIds.length === 1 ? t("status.mcpSelectedOne") : t("status.mcpSelectedMany", { count: validIds.length }));
+          : tPlural(validIds.length, "status.mcpSelectedOne", "status.mcpSelectedMany"));
         return { selectedIds: validIds, objects: currentShapes().filter((shape) => validIds.includes(shape.id)).map(mcpShapeSummary) };
       }
 
@@ -19564,7 +19560,7 @@ export function LayerlingEditor({
         if (deleted.length === 0) throw new Error("No matching objects to delete");
         // A locked object stays, as the editor's Delete leaves it.
         if (deleted.some((shape) => bodyLocked(shape))) throw new Error("Unlock the objects before deleting them");
-        commitShapes(currentShapes().filter((shape) => !ids.has(shape.id)), [], deleted.length === 1 ? t("status.mcpDeletedOne") : t("status.mcpDeletedMany", { count: deleted.length }));
+        commitShapes(currentShapes().filter((shape) => !ids.has(shape.id)), [], tPlural(deleted.length, "status.mcpDeletedOne", "status.mcpDeletedMany"));
         selectedIdsRef.current = [];
         return { deletedIds: deleted.map((shape) => shape.id), deletedCount: deleted.length };
       }
@@ -20752,7 +20748,7 @@ export function LayerlingEditor({
           const patch = patches.get(shape.id);
           return patch ? canonicalizeShape({ ...shape, ...patch }) : shape;
         });
-        commitShapes(nextShapes, movable.map((shape) => shape.id), t("status.carryPlaced", { count: movable.length }));
+        commitShapes(nextShapes, movable.map((shape) => shape.id), tPlural(movable.length, "status.carryPlacedOne", "status.carryPlaced"));
         return {
           point: [point.x, point.y, point.z].map((value) => Number(value.toFixed(4))),
           normal: [normal.x, normal.y, normal.z].map((value) => Number(value.toFixed(4))),
@@ -22474,7 +22470,7 @@ export function LayerlingEditor({
         const groupIds = new Set(groups.map((shape) => shape.id));
         // A group with a fillet or chamfer is one mesh; its edge features are taken back first (#514).
         const restored = groups.flatMap((group) => (params.allLevels === true ? ungroupAllLevels : ungroupedParts)(group).map((part) => (group.listFolder ? filedAs(part, group.listFolder) : filedAsItIs(part))));
-        commitShapes([...currentShapes().filter((shape) => !groupIds.has(shape.id)), ...restored], restored.map((shape) => shape.id), groups.length === 1 ? t("status.mcpUngroupedOne") : t("status.mcpUngroupedMany", { count: groups.length }));
+        commitShapes([...currentShapes().filter((shape) => !groupIds.has(shape.id)), ...restored], restored.map((shape) => shape.id), tPlural(groups.length, "status.mcpUngroupedOne", "status.mcpUngroupedMany"));
         return { objects: restored.map(mcpShapeSummary) };
       }
 
@@ -23169,7 +23165,7 @@ export function LayerlingEditor({
         commitShapes(
           shapesRef.current.map((candidate) => candidate.id === target.id ? modifiedShape : candidate),
           modifiedShape.id,
-          deletedIds.length === 1 ? t("status.facesDeletedMcpOne") : t("status.facesDeletedMcpMany", { count: deletedIds.length }),
+          tPlural(deletedIds.length, "status.facesDeletedMcpOne", "status.facesDeletedMcpMany"),
         );
         const takenAlong = deletedIds.slice(faceIds.length);
         return { object: mcpShapeSummary(modifiedShape), deletedFaceIds: deletedIds, ...(takenAlong.length ? { takenAlongFaceIds: takenAlong } : {}) };
@@ -25015,9 +25011,7 @@ export function LayerlingEditor({
       setNotice(t("status.svgInvalid", { reason: invalidSvg }), true);
       return;
     }
-    const selectedNotice = exportable.length === 1
-      ? t("status.exportedSelectedOne")
-      : t("status.exportedSelectedMany", { count: exportable.length });
+    const selectedNotice = tPlural(exportable.length, "status.exportedSelectedOne", "status.exportedSelectedMany");
     // `note` adds what the user should know about the file, and keeps the message up a little longer.
     let savedOn: string | null = null;
     const finishNotice = (label: string, note = "") => {
@@ -25274,7 +25268,7 @@ export function LayerlingEditor({
         : await deliverExportFile(filename, new Blob([drawingToPdf(drawing, getLanguage()) as BlobPart], { type: "application/pdf" }), "application/pdf", destination);
       setTopPanel(null);
       // Dimensions picked by hand whose corners the part no longer has are left out (forum, Lofo 628562): say so.
-      const dropped = drawing.droppedDimensions ? t("status.drawingDimensionsDropped", { count: drawing.droppedDimensions }) : "";
+      const dropped = drawing.droppedDimensions ? tPlural(drawing.droppedDimensions, "status.drawingDimensionsDroppedOne", "status.drawingDimensionsDropped") : "";
       setNotice((savedOn ?? t("status.exportedDrawing", { format: format.toUpperCase() })) + hiddenNote + dropped);
     } catch (error) {
       setNotice(error instanceof Error ? localizedError(error.message) : t("status.drawingFailed"), true);
@@ -25320,9 +25314,7 @@ export function LayerlingEditor({
       const named = skipped.slice(0, 3).map((entry) => t("status.exportStepSkippedItem", { name: entry.name, reason: t(`status.exportStepSkip.${entry.code}`) }));
       const more = skipped.length > 3 ? t("status.exportStepSkippedMore", { count: skipped.length - 3 }) : "";
       const skipNote = skipped.length === 0 ? "" : t("status.exportStepSkippedList", { list: named.join(", ") + more });
-      setNotice((savedOn ? `${savedOn} ` : "") + (exportedCount === 1
-        ? t("status.exportedStepOne", { skipNote })
-        : t("status.exportedStepMany", { count: exportedCount, skipNote })) + hiddenNote);
+      setNotice((savedOn ? `${savedOn} ` : "") + tPlural(exportedCount, "status.exportedStepOne", "status.exportedStepMany", { skipNote }) + hiddenNote);
     } catch (error: unknown) {
       // Dass nichts dabei ist, was STEP tragen kann, ist keine Stoerung -
       // dafuer gibt es einen Satz, der sagt, woran es liegt.
@@ -26372,7 +26364,7 @@ export function LayerlingEditor({
       commitShapes(
         next,
         selectedIds,
-        selectedShapes.length === 1 ? t("status.movedOneBy", { distance }) : t("status.movedManyBy", { count: selectedShapes.length, distance }),
+        tPlural(selectedShapes.length, "status.movedOneBy", "status.movedManyBy", { distance }),
         `move:${selectedIds.join(",")}`,
       );
     },
@@ -26606,7 +26598,7 @@ export function LayerlingEditor({
             const segmentIds = sketchProfile.segments.map((segment) => segment.id);
             const count = pointIds.length + segmentIds.length;
             setSketchSelection(count ? { kind: "multiple", pointIds, segmentIds, imageIds: [] } : null);
-            setNotice(count === 0 ? t("status.sketchSelectionCleared") : count === 1 ? t("status.sketchSelectedOne") : t("status.sketchSelectedMany", { count }));
+            setNotice(count === 0 ? t("status.sketchSelectionCleared") : tPlural(count, "status.sketchSelectedOne", "status.sketchSelectedMany"));
           },
           // What is selected: the template image, or an outline (#653).
           toggleLock: () => (sketchSelection && sketchSelection.kind !== "image" ? toggleSketchOutlineLock() : toggleSelectedSketchImageLock()),
@@ -27744,7 +27736,7 @@ export function LayerlingEditor({
               const count = sketchSelectionCount(next);
               setNotice(count === 0
                 ? t("status.sketchSelectionCleared")
-                : count === 1 ? t("status.sketchSelectedOne") : t("status.sketchSelectedMany", { count }));
+                : tPlural(count, "status.sketchSelectedOne", "status.sketchSelectedMany"));
             }}
             onSetSelection={(next) => {
               setSketchSelection(next);
@@ -27752,7 +27744,7 @@ export function LayerlingEditor({
               const count = sketchSelectionCount(next);
               setNotice(count === 0
                 ? t("status.sketchSelectionCleared")
-                : count === 1 ? t("status.sketchSelectedOne") : t("status.sketchSelectedMany", { count }));
+                : tPlural(count, "status.sketchSelectedOne", "status.sketchSelectedMany"));
             }}
             onSelectMany={(pointIds, segmentIds, imageIds) => {
               setSketchSelection(pointIds.length || segmentIds.length || imageIds.length ? { kind: "multiple", pointIds, segmentIds, imageIds } : null);
@@ -27760,7 +27752,7 @@ export function LayerlingEditor({
               const count = pointIds.length + segmentIds.length + imageIds.length;
               setNotice(count === 0
                 ? t("status.sketchSelectionCleared")
-                : count === 1 ? t("status.sketchSelectedOne") : t("status.sketchSelectedMany", { count }));
+                : tPlural(count, "status.sketchSelectedOne", "status.sketchSelectedMany"));
             }}
             onSelectImage={(id) => {
               setSketchSelection({ kind: "image", id });

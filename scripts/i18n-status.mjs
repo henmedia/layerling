@@ -18,15 +18,27 @@ const root = dirname(dirname(fileURLToPath(import.meta.url)));
 const library = join(root, "apps", "web", "src", "lib");
 
 const placeholders = (text) => [...String(text).matchAll(/\{(\w+)\}/g)].map((match) => match[1]).sort();
+const PLURAL_SUFFIX = /\.(zero|one|two|few|many)$/;
 
 /** What is wrong, missing and fine in `catalogue` measured against the English `english`. */
 export function analyseCatalogue(english, catalogue) {
   const englishKeys = Object.keys(english);
   const own = Object.keys(catalogue);
+  const baseOf = (key) => {
+    if (english[key] !== undefined) return key;
+    if (PLURAL_SUFFIX.test(key)) {
+      const base = key.replace(PLURAL_SUFFIX, "");
+      if (english[base] !== undefined) return base;
+    }
+    return null;
+  };
   const missing = englishKeys.filter((key) => catalogue[key] === undefined);
-  const unknown = own.filter((key) => english[key] === undefined);
-  const empty = own.filter((key) => english[key] !== undefined && String(catalogue[key]).trim() === "");
-  const mismatched = own.filter((key) => english[key] !== undefined && JSON.stringify(placeholders(english[key])) !== JSON.stringify(placeholders(catalogue[key])));
+  const unknown = own.filter((key) => baseOf(key) === null);
+  const empty = own.filter((key) => baseOf(key) !== null && String(catalogue[key]).trim() === "");
+  const mismatched = own.filter((key) => {
+    const base = baseOf(key);
+    return base !== null && JSON.stringify(placeholders(english[base])) !== JSON.stringify(placeholders(catalogue[key]));
+  });
   return {
     total: englishKeys.length,
     translated: englishKeys.length - missing.length,

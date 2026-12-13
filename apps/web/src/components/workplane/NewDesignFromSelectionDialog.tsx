@@ -4,7 +4,7 @@ import { X } from "lucide-react";
 import { useEffect, useId, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { GuideHelpLink } from "@/components/GuideHelpLink";
-import { t } from "@/lib/i18n";
+import { t, tPlural } from "@/lib/i18n";
 import { NEW_DESIGN_NAME_LIMIT } from "@/lib/newDesignFromSelection";
 import { useLanguage } from "@/lib/useLanguage";
 import { useModalDialog } from "@/lib/useModalDialog";
@@ -90,7 +90,7 @@ export function NewDesignFromSelectionDialog({
             <X size={18} />
           </button>
         </header>
-        <p>{t("newFromSelection.body", { count })}</p>
+        <p>{tPlural(count, "newFromSelection.bodyOne", "newFromSelection.body")}</p>
         <label>
           <span>{t("confirm.projectName")}</span>
           <input

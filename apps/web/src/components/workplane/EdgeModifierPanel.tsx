@@ -9,7 +9,7 @@ import { Check, LoaderCircle, Minus, Pencil, Plus, RotateCcw, X } from "lucide-r
 import { displayStepFromMillimeters, displayToMillimeters, formatMeasurementNumber, lengthDisplayUnit, millimetersToDisplay, parseMeasurementInput } from "@/lib/measurementUnits";
 import type { CadModifierKind, CadModifierQuality } from "@/lib/cadModifierTypes";
 import { CAD_MODIFIER_MAX_SHARP_ANGLE, cadModifierUserErrorMessage, edgeModifierSelectionStatus } from "@/lib/cadModifierRuntime";
-import { t } from "@/lib/i18n";
+import { t, tPlural } from "@/lib/i18n";
 import type { PlateEdgeOverhang } from "@/lib/overhangFigures";
 import { useLanguage } from "@/lib/useLanguage";
 import type { WorkplaneWorkspaceSettings } from "@/types/layerling";
@@ -458,9 +458,7 @@ export function EdgeModifierPanel({
           {groupedCount > 0 ? t("edge.groupedObjects", { count: groupedCount }) : t("edge.singleObject")}
           {appliedFeatureCount === 0
             ? ""
-            : appliedFeatureCount === 1
-              ? t("edge.existingFeatureOne")
-              : t("edge.existingFeatureMany", { count: appliedFeatureCount })}
+            : tPlural(appliedFeatureCount, "edge.existingFeatureOne", "edge.existingFeatureMany")}
         </span>
       </div>
 
@@ -601,7 +599,7 @@ export function EdgeModifierPanel({
         // The kernel always carries a chamfer or fillet on along edges that continue smoothly;
         // the switch above only decides what a click picks, so say what will happen (#161).
         <p className="edge-modifier-note" role="note">
-          {t(impliedEdgeCount === 1 ? "edge.tangentImpliedOne" : "edge.tangentImpliedMany", { count: impliedEdgeCount })}
+          {tPlural(impliedEdgeCount, "edge.tangentImpliedOne", "edge.tangentImpliedMany")}
         </p>
       ) : null}
 

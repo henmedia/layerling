@@ -10,7 +10,7 @@ import type { HistoryStepDescription } from "@/lib/historyStepDescription";
 import { formatHistoryBytes, historyFreedBytes, historyStepSizes, largestHistorySteps } from "@/lib/historyStepSizes";
 import { historyStepText } from "@/lib/historyStepText";
 import { HISTORY_PLAY_DELAYS, historyKeyTarget, historyPlayNext, historyPlayStart, historyWheelSteps, type HistoryPlayDirection, type HistoryPlaySpeed } from "@/lib/historyStepping";
-import { numberLocale, t } from "@/lib/i18n";
+import { numberLocale, t, tPlural } from "@/lib/i18n";
 import { useLanguage } from "@/lib/useLanguage";
 import { useMovablePanel, type MovablePanelOptions } from "@/lib/useMovablePanel";
 
@@ -249,8 +249,8 @@ export function HistoryViewOverlay({
   const relation = distance === 0
     ? t("historyView.atCurrent")
     : distance < 0
-      ? (distance === -1 ? t("historyView.stepsBackOne") : t("historyView.stepsBackMany", { count: -distance }))
-      : (distance === 1 ? t("historyView.stepsAheadOne") : t("historyView.stepsAheadMany", { count: distance }));
+      ? tPlural(-distance, "historyView.stepsBackOne", "historyView.stepsBackMany")
+      : tPlural(distance, "historyView.stepsAheadOne", "historyView.stepsAheadMany");
 
   return (
     <aside
@@ -434,7 +434,7 @@ export function HistoryViewOverlay({
         <strong>{t("historyView.position", { index: index + 1, count })}</strong>
         <span className="history-view-facts">
           {time ? <span>{time}</span> : null}
-          <span>{objectCount === 1 ? t("historyView.objectsOne") : t("historyView.objectsMany", { count: objectCount })}</span>
+          <span>{tPlural(objectCount, "historyView.objectsOne", "historyView.objectsMany")}</span>
           <span className={distance === 0 ? "current" : ""}>{relation}</span>
         </span>
       </div>
@@ -453,12 +453,10 @@ export function HistoryViewOverlay({
       {confirmingSteps ? (
         <div className="history-view-confirm" role="alertdialog" aria-labelledby="history-delete-steps-title" aria-describedby="history-delete-steps-body" data-testid="history-view-confirm-steps">
           <strong id="history-delete-steps-title">
-            {confirmingSteps.indices.length === 1
-              ? t("historyView.deleteStepTitle", { number: confirmingSteps.indices[0] + 1 })
-              : t("historyView.deleteStepsTitle", { count: confirmingSteps.indices.length })}
+            {tPlural(confirmingSteps.indices.length, "historyView.deleteStepTitle", "historyView.deleteStepsTitle", { number: confirmingSteps.indices[0] + 1 })}
           </strong>
           <p id="history-delete-steps-body">
-            {t(confirmingSteps.indices.length === 1 ? "historyView.deleteStepBody" : "historyView.deleteStepsBody", { size: sizeText(confirmingSteps.bytes) })}
+            {tPlural(confirmingSteps.indices.length, "historyView.deleteStepBody", "historyView.deleteStepsBody", { size: sizeText(confirmingSteps.bytes) })}
           </p>
           <div className="history-view-confirm-actions">
             {/* Focused, so a stray Enter keeps the steps. */}

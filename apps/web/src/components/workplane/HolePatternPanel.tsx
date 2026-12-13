@@ -5,7 +5,7 @@ import { MovableToolPanel } from "@/components/workplane/MovableToolPanel";
 import { Check, Dices, X } from "lucide-react";
 import { useRef } from "react";
 import { EdgeModifierSlider } from "@/components/workplane/EdgeModifierPanel";
-import { numberLocale, t } from "@/lib/i18n";
+import { numberLocale, t, tPlural } from "@/lib/i18n";
 import { useLanguage } from "@/lib/useLanguage";
 import {
   HOLE_PATTERN_MANY_HOLES,
@@ -166,8 +166,8 @@ export function HolePatternPanel({
         : random && holeCount < randomCount
         ? t("holePattern.randomFewer", { count: holeCount, asked: randomCount })
         : pieces
-          ? t(holeCount === 1 ? "holePattern.countPieces.one" : "holePattern.countPieces.many", { count: holeCount })
-          : t(holeCount === 1 ? "holePattern.count.one" : "holePattern.count.many", { count: holeCount });
+          ? tPlural(holeCount, "holePattern.countPieces.one", "holePattern.countPieces.many")
+          : tPlural(holeCount, "holePattern.count.one", "holePattern.count.many");
   const maxDepth = Math.max(1, Math.ceil(thickness * 2) / 2);
   // Round a wall the holes go in rows round it; a ring along the edge is a flat face's arrangement.
   // The wall between holes is measured square to them; round a wall they stand straight for now.
@@ -617,7 +617,7 @@ export function HolePatternPanel({
                 ? t("holePattern.edgeCutBorder", { border: millimetres(holePatternEdgeBorder(settings)) })
                 : t("holePattern.edgeCut"),
               ready && edgeCut && edgeCut.thin > 0
-                ? t(edgeCut.thin === 1 ? "holePattern.edgeCutThin.one" : "holePattern.edgeCutThin.many", { count: edgeCut.thin, wall: millimetres(edgeCut.wall) })
+                ? tPlural(edgeCut.thin, "holePattern.edgeCutThin.one", "holePattern.edgeCutThin.many", { wall: millimetres(edgeCut.wall) })
                 : "",
             ].filter(Boolean).join(" ")}
           </p>
