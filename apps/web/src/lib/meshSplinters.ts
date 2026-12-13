@@ -435,13 +435,17 @@ export function removeLooseSplinters(mesh: MeshData, drawn: readonly DrawnMesh[]
   const usedSlots: number[] = [];
   const openRoots = new Set<number>();
   for (const [a, b, c] of mesh.faces) {
-    const root = find(corner[a]);
+    const ca = corner[a], cb = corner[b], cc = corner[c];
+    // A triangle collapsed onto a line or point after welding has no edges of its own.
+    if (ca === cb || cb === cc || cc === ca) continue;
+    const root = find(ca);
     // Whether a piece is open is only asked of the small ones.
     if (!asked(root)) continue;
-    for (const [from, to] of [[a, b], [b, c], [c, a]]) {
-      const low = Math.min(corner[from], corner[to]);
-      const high = Math.max(corner[from], corner[to]);
-      if (low === high) continue;
+    for (let k = 0; k < 3; k += 1) {
+      const p = k === 0 ? ca : k === 1 ? cb : cc;
+      const q = k === 0 ? cb : k === 1 ? cc : ca;
+      const low = p < q ? p : q;
+      const high = p < q ? q : p;
       const slot = edges.slot(low, high);
       if (edges.added) {
         edgeCorner[slot] = low;

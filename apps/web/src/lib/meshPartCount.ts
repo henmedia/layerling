@@ -1,3 +1,4 @@
+import { EdgeTable } from "@/lib/edgeTable";
 import type { MeshData } from "@/lib/editorMeshCore";
 import { weldFlatOnGrid, weldOnGrid } from "@/lib/gridWeld";
 
@@ -127,16 +128,14 @@ export function meshFaceComponents(mesh: MeshData, tolerance: number, weld?: { i
 export function withCavitiesJoined(mesh: MeshData, components: number[][], tolerance: number, weld?: { ids: Int32Array | ArrayLike<number>; count: number }): number[][] {
   if (components.length < 2) return components;
   const { faces, vertices } = mesh;
-  const { ids, count: cornerCount } = weld ?? weldOnGrid(vertices, tolerance);
+  let hasCavity = false;
   const facts = components.map((component) => {
     let volume = 0;
     const min = [Infinity, Infinity, Infinity];
     const max = [-Infinity, -Infinity, -Infinity];
-    // Keyed by the two corner numbers as one number, not a text per edge (Antigravity round 40): below 2^53 for any mesh.
-    const edges = new Map<number, number>();
     for (const index of component) {
       const face = faces[index];
-      const [a, b, c] = [vertices[face[0]], vertices[face[1]], vertices[face[2]]];
+      const a = vertices[face[0]], b = vertices[face[1]], c = vertices[face[2]];
       volume += (a[0] * (b[1] * c[2] - b[2] * c[1]) - a[1] * (b[0] * c[2] - b[2] * c[0]) + a[2] * (b[0] * c[1] - b[1] * c[0])) / 6;
       for (const point of [a, b, c]) {
         for (let axis = 0; axis < 3; axis += 1) {
@@ -144,23 +143,42 @@ export function withCavitiesJoined(mesh: MeshData, components: number[][], toler
           if (point[axis] > max[axis]) max[axis] = point[axis];
         }
       }
+    }
+    if (volume < 0) hasCavity = true;
+    return { volume, min, max };
+  });
+  if (!hasCavity) return components;
+  const { ids } = weld ?? weldOnGrid(vertices, tolerance);
+  const closedCache = new Int8Array(components.length).fill(-1);
+  const isClosed = (piece: number) => {
+    if (closedCache[piece] !== -1) return closedCache[piece] === 1;
+    const component = components[piece];
+    const edges = new EdgeTable(component.length * 3);
+    const uses = new Uint32Array(edges.capacity);
+    const usedSlots: number[] = [];
+    for (const index of component) {
+      const face = faces[index];
+      const p0 = ids[face[0]], p1 = ids[face[1]], p2 = ids[face[2]];
+      // A triangle collapsed onto a line or point after welding has no edges of its own.
+      if (p0 === p1 || p1 === p2 || p2 === p0) continue;
       for (let corner = 0; corner < 3; corner += 1) {
-        const p = ids[face[corner]];
-        const q = ids[face[(corner + 1) % 3]];
-        if (p === q) continue;
-        const key = p < q ? p * cornerCount + q : q * cornerCount + p;
-        edges.set(key, (edges.get(key) ?? 0) + 1);
+        const p = corner === 0 ? p0 : corner === 1 ? p1 : p2;
+        const q = corner === 0 ? p1 : corner === 1 ? p2 : p0;
+        const slot = edges.slot(p, q);
+        if (edges.added) usedSlots.push(slot);
+        uses[slot] += 1;
       }
     }
-    let closed = edges.size > 0;
-    for (const uses of edges.values()) {
-      if (uses !== 2) {
+    let closed = usedSlots.length > 0;
+    for (const slot of usedSlots) {
+      if (uses[slot] !== 2) {
         closed = false;
         break;
       }
     }
-    return { volume, min, max, closed };
-  });
+    closedCache[piece] = closed ? 1 : 0;
+    return closed;
+  };
   /** Whether `point` lies inside the closed piece `piece` as stored (solid angles summed, outward winding positive). */
   const inside = (point: readonly number[], piece: number) => {
     let sum = 0;
@@ -179,15 +197,15 @@ export function withCavitiesJoined(mesh: MeshData, components: number[][], toler
   };
   const host = new Int32Array(components.length).fill(-1);
   facts.forEach((fact, piece) => {
-    if (!fact.closed || !(fact.volume < 0)) return;
+    if (!(fact.volume < 0) || !isClosed(piece)) return;
     const face = faces[components[piece][0]];
     const point = [0, 1, 2].map((axis) => (vertices[face[0]][axis] + vertices[face[1]][axis] + vertices[face[2]][axis]) / 3);
     let best = -1;
     facts.forEach((other, index) => {
-      if (index === piece || !other.closed || !(other.volume > -fact.volume)) return;
+      if (index === piece || !(other.volume > -fact.volume)) return;
       for (let axis = 0; axis < 3; axis += 1) if (fact.min[axis] < other.min[axis] || fact.max[axis] > other.max[axis]) return;
       if (best !== -1 && other.volume >= facts[best].volume) return;
-      if (inside(point, index)) best = index;
+      if (isClosed(index) && inside(point, index)) best = index;
     });
     host[piece] = best;
   });
