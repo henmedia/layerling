@@ -80,7 +80,7 @@ const VULGAR_BY_EIGHTHS: Record<number, string> = { 1: "⅛", 2: "¼", 3: "⅜",
  * "1-5/8", "1⅝". Returns null for anything else so decimals take their usual path.
  */
 function parseFractionInput(value: string) {
-  const text = value.trim().replace(/ /g, " ");
+  const text = value.trim().replace(/ /g, " ").replace(/^[\u2212\u2013]/, "-");
   // A whole number and its fraction are joined by spaces or by one hyphen standing alone ("1-5/8"), and the hyphen
   // only before a proper inch fraction: "2 - 5/8", "20-6/2" and "100 - 10/2" are differences (Antigravity round 33).
   const vulgar = /^(-?)(?:(\d+)(\s*|-))?([½¼¾⅛⅜⅝⅞])$/.exec(text);
@@ -187,9 +187,9 @@ function withInchFractionsBracketed(text: string) {
       `(${units ?? 0}+${VULGAR_FRACTIONS[vulgar]})`);
 }
 
-/** Whether a field's text is a calculation rather than one number (a leading minus does not count, nor the minus of an exponent like 1e-3). */
+/** Whether a field's text is a calculation rather than one number (a leading sign does not count, nor the sign of an exponent like 1e-3 or 1e+3). */
 function looksLikeArithmetic(compact: string) {
-  return /[*\u00d7\u00f7()+xX]/.test(compact) || /.[-\u2212\u2013/]/.test(compact.replace(/\d[eE][-+]\d/g, "0"));
+  return /[*\u00d7\u00f7()xX]/.test(compact) || /.[+\-\u2212\u2013/]/.test(compact.replace(/\d[eE][-+]\d/g, "0"));
 }
 
 /** Whether typed text is a calculation worth remembering (#180): arithmetic that works out, not a plain number, fraction or percentage. */
@@ -209,13 +209,13 @@ export function parseMeasurementInput(value: string | number) {
 
   const commaIndex = compact.lastIndexOf(",");
   const dotIndex = compact.lastIndexOf(".");
-  let normalized = compact;
+  let normalized = compact.replace(/^[\u2212\u2013]/, "-");
   if (commaIndex >= 0 && dotIndex >= 0) {
     normalized = commaIndex > dotIndex
-      ? compact.replace(/\./g, "").replace(",", ".")
-      : compact.replace(/,/g, "");
+      ? normalized.replace(/\./g, "").replace(",", ".")
+      : normalized.replace(/,/g, "");
   } else if (commaIndex >= 0) {
-    normalized = compact.replace(",", ".");
+    normalized = normalized.replace(",", ".");
   }
 
   const parsed = Number(normalized);
@@ -289,10 +289,10 @@ export function showsInchFractions(workspace: { inchFormat?: WorkplaneWorkspaceS
 
 /** Millimetres printed in the workspace unit; inches as fractions (1⅝) like similar tools, or as decimals. */
 export function formatLengthMm(value: number, accuracy: number) {
-  const zeroThreshold = 0.5 * 10 ** -accuracy;
   const shown = millimetersToDisplay(value, lengthUnit);
+  if (lengthDisplayUnit(lengthUnit).label === "in" && showsInchFractions(lengthUnit)) return formatFractionalInches(shown);
+  const zeroThreshold = 0.5 * 10 ** -accuracy;
   const normalized = Math.abs(shown) < zeroThreshold ? 0 : shown;
-  if (lengthDisplayUnit(lengthUnit).label === "in" && showsInchFractions(lengthUnit)) return formatFractionalInches(normalized);
   return normalized.toFixed(accuracy);
 }
 
