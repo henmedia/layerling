@@ -289,6 +289,8 @@ export function patchKeepingWorldCenter(shape: WorkplaneShape, patch: Partial<Wo
  */
 export function patchKeepingWorldCenterWhenResized(shape: WorkplaneShape, patch: Partial<WorkplaneShape>): Partial<WorkplaneShape> | null {
   if ("x" in patch || "z" in patch || "elevation" in patch) return null;
+  // Twist and lean swing the sketch body round its own axis and base: they are not a size (Antigravity, round 2).
+  if ("extrudeTwist" in patch || "extrudeTopOffsetX" in patch || "extrudeTopOffsetZ" in patch) return null;
   const startFrame = selectionFrameForShapes([shape], [shape.id]);
   const draftFrame = selectionFrameForShapes([builtDraft(shape, patch)], [shape.id]);
   if (!startFrame || !draftFrame) return null;
