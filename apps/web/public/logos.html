@@ -366,15 +366,16 @@
         set(wanted || "en");
 
         document.querySelectorAll(".swatch").forEach(function (btn) {
+          var timer = null;
           btn.addEventListener("click", function () {
             var hex = btn.getAttribute("data-hex");
             if (!hex || !navigator.clipboard) return;
             navigator.clipboard.writeText(hex).then(function () {
               var hexEl = btn.querySelector(".swatch-hex");
               if (!hexEl) return;
-              var orig = hexEl.textContent;
               hexEl.textContent = TEXTS[current].copied;
-              setTimeout(function () { hexEl.textContent = orig; }, 1100);
+              if (timer) clearTimeout(timer);
+              timer = setTimeout(function () { hexEl.textContent = hex; timer = null; }, 1100);
             }).catch(function () {});
           });
         });
