@@ -6127,6 +6127,18 @@ export function LayerlingEditor({
     }
   }, [finalizeInteractionHistory]);
 
+  /**
+   * A commit right after a drag (the rotation baked in when the wheel is let go) already holds what the drag did:
+   * the step the drag would write a moment later is dropped, so the two stay one step to undo, as before.
+   */
+  const dropPendingInteractionHistory = useCallback(() => {
+    if (interactionHistoryTimerRef.current === null) return;
+    window.clearTimeout(interactionHistoryTimerRef.current);
+    interactionHistoryTimerRef.current = null;
+    interactionHistoryStartRef.current = "";
+    interactionHistoryChangedRef.current = false;
+  }, []);
+
   const updateProjectInteractionActive = useCallback(
     (active: boolean) => {
       if (active) {
@@ -6228,7 +6240,7 @@ export function LayerlingEditor({
         setNotice(t("status.historyViewBlocksEdits"));
         return;
       }
-      flushPendingInteractionHistory();
+      dropPendingInteractionHistory();
       // A list of its own, as before, so the editor draws again even when the same list is committed twice.
       // A body that takes the place of others stays in their folder of the object list (lib/listFolders).
       // Opening and closing a group move parts that already carry their folder.
@@ -6284,7 +6296,7 @@ export function LayerlingEditor({
         syncProjectShapes(canonicalNext, true);
       }
     },
-    [appendHistoryEntry, flushPendingInteractionHistory, setOpenGroupLevels, syncProjectShapes],
+    [appendHistoryEntry, dropPendingInteractionHistory, setOpenGroupLevels, syncProjectShapes],
   );
   // The build plates' steps hand over what they did to the plates with the bodies.
   /**
@@ -8544,8 +8556,8 @@ export function LayerlingEditor({
    * Several shapes from one move of a handle of the 3D view (lift, slide, height, size, turn): during the drag the
    * same as updateShape for each of them in turn, but the list of shapes is gone through once, not once for every
    * shape that moves (Antigravity, round 22: 150 of 400 bodies made 150 passes and 150 copies of the list on every
-   * move of the pointer). Outside a drag, or with a change that does more than set the shape (a turned or filled
-   * sketch body), each goes through updateShape as before.
+   * move of the pointer). Outside a drag the same single pass is committed as one step; a change that does more than
+   * set the shape (a turned or filled sketch body) goes through updateShape for each.
    */
   const updateShapeBatch = useCallback(
     (changes: readonly { id: string; patch: ShapeUpdatePatch }[]) => {

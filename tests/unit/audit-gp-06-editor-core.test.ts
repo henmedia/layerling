@@ -13,7 +13,8 @@ function section(anchor: string, length = 2600) {
 describe("audit gp-06: editor core history and guards", () => {
   it("flushes pending interaction history before commits, undo/redo, jump, and history view", () => {
     expect(section("const flushPendingInteractionHistory", 400)).toContain("finalizeInteractionHistory();");
-    expect(section("const commitShapes = useCallback(", 700)).toContain("flushPendingInteractionHistory();");
+    expect(section("const commitShapes = useCallback(", 700)).toContain("dropPendingInteractionHistory();");
+    expect(section("const dropPendingInteractionHistory", 400)).not.toContain("finalizeInteractionHistory");
     expect(section("const undo = useCallback(", 700)).toContain("flushPendingInteractionHistory();");
     expect(section("const redo = useCallback(", 700)).toContain("flushPendingInteractionHistory();");
     expect(section("const goToHistoryState = useCallback(", 700)).toContain("flushPendingInteractionHistory();");
