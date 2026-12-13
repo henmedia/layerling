@@ -646,6 +646,7 @@ export function buildParts(input, { outward = 0 } = {}) {
     // Lip or plug: outside with clearance to the opening, inside a wall of 1.2 mm (snap-on lid) or 1.6 mm (with the thread, a core 2.4 mm inside).
     let plugO, plugI, zs, info
     if (p.lidMode === 'schraube') {
+      if (shape.threadFits === false) throw new Error('die Öffnung ist zu eng für ein Gewinde')
       const zb = lid.z0 + 0.5
       plugO = (a, z) => shape.neck - p.lidClearance + lid.depth * threadDepthAt(a, z, lid, p)
       const core = shape.neck - p.lidClearance - 2.4

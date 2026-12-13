@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { buildVase } from "@/lib/vase/vase-geometry.mjs";
+import { buildVase, vaseShape } from "@/lib/vase/vase-geometry.mjs";
+import { buildParts } from "@/lib/vase/vase-parts.mjs";
 
 /** Signed volume of a closed triangle mesh (positive = outward normals). */
 function meshVolume(vertices: ArrayLike<number>, indices: ArrayLike<number>): number {
@@ -66,5 +67,47 @@ describe("Audit gp-18: vase extremes", () => {
     expectValidMesh(mesh, "large-voronoi-entwurf");
     // Unbudgeted 2.88M quads produces ~10M triangles; budgeted entwurf stays well below 1.5M triangles.
     expect(mesh.triangleCount).toBeLessThan(1_500_000);
+  });
+
+  it("keeps inner wall inside outer wall and omits screw thread on narrow 10 mm necks", () => {
+    const cases = [
+      {
+        label: "10mm-schale-screw",
+        params: { body: "hohl", diameter: 10, height: 60, profile: "schale", lidMode: "schraube", threadPitch: 5, quality: "entwurf" },
+        expectThreadNote: true,
+      },
+      {
+        label: "10mm-gezeichnet-narrow",
+        params: { body: "hohl", diameter: 10, height: 60, profile: "gezeichnet", profilePoints: [[0, 1], [0.5, 0.05], [1, 0.1]], quality: "entwurf" },
+        expectThreadNote: false,
+      },
+      {
+        label: "10mm-gezeichnet-screw",
+        params: { body: "hohl", diameter: 10, height: 60, profile: "gezeichnet", profilePoints: [[0, 1], [0.5, 0.2], [1, 0.2]], lidMode: "schraube", threadPitch: 5, quality: "entwurf" },
+        expectThreadNote: true,
+      },
+    ];
+    for (const c of cases) {
+      const sh = vaseShape(c.params);
+      for (let i = 0; i <= 40; i += 1) {
+        const z = (sh.H * i) / 40;
+        for (let k = 0; k < 16; k += 1) {
+          const th = (2 * Math.PI * k) / 16;
+          const outer = sh.outerAt(th, z);
+          const inner = sh.innerAt(th, z);
+          expect(inner, `${c.label} z=${z}`).toBeGreaterThan(0);
+          const minGap = outer > 0.45 ? 0.4 - 1e-6 : outer * 0.5 - 1e-6;
+          expect(outer - inner, `${c.label} z=${z}`).toBeGreaterThanOrEqual(minGap);
+        }
+      }
+      const mesh = buildVase(c.params);
+      expectValidMesh(mesh, c.label);
+      if (c.expectThreadNote) {
+        expect(mesh.notes.some((n: string) => n.includes("Gewinde"))).toBe(true);
+        const { parts, notes } = buildParts(c.params);
+        expect(parts.find((p: { id: string }) => p.id === "deckel")).toBeUndefined();
+        expect(notes.some((n: string) => n.includes("Gewinde"))).toBe(true);
+      }
+    }
   });
 });

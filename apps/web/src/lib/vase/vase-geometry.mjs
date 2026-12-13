@@ -1623,6 +1623,11 @@ export function vaseShape(input) {
   // (A pot for the wall has a flat back: its inner wall follows the outline, a round one would come through it.)
   const roundInner = p.innerShape === 'rund' && !lowpoly && !wall
   const innerSection = Math.max(0.02, section.min * 0.999)
+  const capInner = (theta, z, r) => {
+    const outer = outerAt(theta, z)
+    const limit = outer > 0.45 ? outer - 0.4 : outer * 0.5
+    return Math.min(limit, Math.max(Math.min(0.5, limit), r))
+  }
   const baseInnerAt = (theta, z) => {
     const tiltZ = tiltZAt(z)
     const zoneDepth = maxDepth * (lowpoly ? 0 : zoneMask(z, p))
@@ -1631,29 +1636,41 @@ export function vaseShape(input) {
     const ds = roundInner ? 0 : (sectionAt(theta + dAngle, z) - sectionAt(theta - dAngle, z)) / (2 * dAngle)
     const tiltTheta = Math.sqrt(1 + (ds / Math.max(sec, 1e-6)) ** 2)
     const base = lowpoly ? lowpolyFloorAt(theta, z) : R(z) * sec
-    return Math.max(0.5, base - Math.min(zoneDepth, base / 3) - p.wall * Math.min(3, tiltZ * tiltTheta))
+    return capInner(theta, z, base - Math.min(zoneDepth, base / 3) - p.wall * Math.min(3, tiltZ * tiltTheta))
   }
   // Lid: groove for the snap lid, or internal thread for the screw lid, below the rim. The
   // thread needs a round neck: there the narrowest place of the inner wall, below it a transition
   // at 45 degrees (no overhang inside).
   const lid = lidZone(p)
   let neck = 0
+  let threadFits = true
+  let threadThin = Infinity
   if (lid?.kind === 'schraube') {
     neck = Infinity
-    for (let i = 0; i <= 16; i++) for (let k = 0; k < 720; k++) neck = Math.min(neck, baseInnerAt((2 * Math.PI * k) / 720, lid.z0 + ((H - lid.z0) * i) / 16))
+    let minOuterNeck = Infinity
+    for (let i = 0; i <= 16; i++) {
+      const z = lid.z0 + ((H - lid.z0) * i) / 16
+      for (let k = 0; k < 720; k++) {
+        const th = (2 * Math.PI * k) / 720
+        neck = Math.min(neck, baseInnerAt(th, z))
+        minOuterNeck = Math.min(minOuterNeck, outerAt(th, z))
+      }
+    }
+    threadThin = minOuterNeck - (neck + lid.depth)
+    if (threadThin < 0.4) threadFits = false
   }
-  const innerAt = !lid ? baseInnerAt : lid.kind === 'schnapp'
+  const innerAt = !lid || (lid.kind === 'schraube' && !threadFits) ? baseInnerAt : lid.kind === 'schnapp'
     ? (theta, z) => {
       const d = Math.abs(z - lid.zc) / lid.half
-      return baseInnerAt(theta, z) + (d >= 1 ? 0 : lid.depth * (1 - d))
+      return capInner(theta, z, baseInnerAt(theta, z) + (d >= 1 ? 0 : lid.depth * (1 - d)))
     }
     : (theta, z) => {
-      if (z < lid.z0) return Math.min(baseInnerAt(theta, z), neck + (lid.z0 - z))
-      return neck + lid.depth * threadDepthAt(theta, z, lid, p)
+      const r = z < lid.z0 ? Math.min(baseInnerAt(theta, z), neck + (lid.z0 - z)) : neck + lid.depth * threadDepthAt(theta, z, lid, p)
+      return capInner(theta, z, r)
     }
   /** Outer rim of the bottom (with facets, the polygon of the lowest corners). */
   const rimAt = (theta) => (lowpoly ? castMax(lowpolyRimFlat, lowpolyRimEdges, theta) || outerAt(theta, 0) * 0.5 : outerAt(theta, 0))
-  return { p, H, maxR, R, rotation, twistT, section, sectionAt, outerAt, minOuterAt, innerAt, baseInnerAt, rimAt, lowpolyVertex, lid, neck, wall }
+  return { p, H, maxR, R, rotation, twistT, section, sectionAt, outerAt, minOuterAt, innerAt, baseInnerAt, rimAt, lowpolyVertex, lid, neck, threadFits, threadThin, wall }
 }
 
 /** Does a circle (cx, cy, r) with a margin of `margin` lie entirely inside the rim `radiusAt(angle)`? */
@@ -2050,6 +2067,9 @@ export function floorLayout(input) {
         teapot = { cut, height, lip: Math.max(2, Math.min(p.lidDepth, cut - (foot + floor) - 2)) }
       }
     }
+  }
+  if (shape.lid?.kind === 'schraube' && !shape.threadFits) {
+    notes.push(`Neben dem Gewinde bleiben nur ${fmtMm(Math.max(0, shape.threadThin))} mm Wand – dickere Wand oder kleinere Steigung.`)
   }
   // Pierced wall: height range above the bottom and below the rim, each with a solid band.
   let cutoutZone = null
@@ -2646,7 +2666,7 @@ export function buildVase(input, { part = 'body' } = {}) {
     const innerWall = (a, b, step) => {
       let zs = adaptive ? adaptiveRows((z) => shape.innerAt(0, z), a, b, q.tol, q.maxStep, zones) : rowHeights(a, b, step, zones)
       // Lid: groove or thread (with the transition below it) in fine rows - 16 per pitch, or 0.2 mm.
-      if (shape.lid) {
+      if (shape.lid && (shape.lid.kind !== 'schraube' || shape.threadFits)) {
         const fine = shape.lid.kind === 'schraube' ? shape.lid.pitch / 16 : 0.2
         const z0 = Math.max(a, shape.lid.z0 - (shape.lid.kind === 'schraube' ? 12 : 0)), z1 = Math.min(b, shape.lid.z1)
         if (z1 > z0) {
