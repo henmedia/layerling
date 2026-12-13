@@ -59,6 +59,7 @@ export const MESSAGES_ES: Partial<Record<MessageKey, string>> = {
   "ruler.coordinate.z": "Posición en Y respecto a la regla",
   "ruler.coordinate.elevation": "Altura respecto a la regla",
   "aria.workplane": "Plano de trabajo",
+  "aria.sketchPlate": "Placa de boceto 2D",
   "aria.alignmentHandles": "Tiradores de alineación",
   "aria.mirrorHandles": "Tiradores de reflejo",
   "aria.colorPresets": "{name}: colores predefinidos",

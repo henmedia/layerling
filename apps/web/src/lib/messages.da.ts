@@ -1520,6 +1520,7 @@ export const MESSAGES_DA: Partial<Record<MessageKey, string>> = {
   "ruler.coordinate.z": "Y-position til lineal",
   "ruler.coordinate.elevation": "Højde til lineal",
   "aria.workplane": "Arbejdsplan",
+  "aria.sketchPlate": "2D-skitseplade",
   "aria.alignmentHandles": "Justeringshåndtag",
   "aria.mirrorHandles": "Spejlingshåndtag",
   "aria.colorPresets": "{name}: forudindstillinger",

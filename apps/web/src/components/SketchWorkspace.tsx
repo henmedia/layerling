@@ -3206,7 +3206,7 @@ export function SketchWorkspace({
         ) : null}
         </>)}
       </div>
-      <section ref={wrapRef} className="sketch-plate-wrap" aria-label="2D sketch plate">
+      <section ref={wrapRef} className="sketch-plate-wrap" aria-label={t("aria.sketchPlate")}>
         <svg
           ref={svgRef}
           className={`sketch-plate tool-${tool} ${pointerAction?.kind === "pan" ? "panning" : ""} ${noteMode ? "note-mode" : ""}`}

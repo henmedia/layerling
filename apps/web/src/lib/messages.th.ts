@@ -52,6 +52,7 @@ export const MESSAGES_TH: Partial<Record<MessageKey, string>> = {
   "ruler.coordinate.z": "ตำแหน่ง Y ถึงไม้บรรทัด",
   "ruler.coordinate.elevation": "ความสูงถึงไม้บรรทัด",
   "aria.workplane": "ระนาบทำงาน",
+  "aria.sketchPlate": "พื้นที่สเก็ตช์ 2 มิติ",
   "aria.alignmentHandles": "จุดจับจัดแนว",
   "aria.mirrorHandles": "จุดจับสะท้อน",
   "aria.colorPresets": "{name}: สีที่ตั้งไว้",

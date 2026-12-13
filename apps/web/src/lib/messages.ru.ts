@@ -65,6 +65,7 @@ export const MESSAGES_RU: Partial<Record<MessageKey, string>> = {
   "ruler.coordinate.z": "Позиция Y относительно линейки",
   "ruler.coordinate.elevation": "Высота относительно линейки",
   "aria.workplane": "Рабочая плоскость",
+  "aria.sketchPlate": "Плоскость 2D-эскиза",
   "aria.alignmentHandles": "Маркеры выравнивания",
   "aria.mirrorHandles": "Маркеры отражения",
   "aria.colorPresets": "{name}: пресеты",

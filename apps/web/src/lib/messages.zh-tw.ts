@@ -60,6 +60,7 @@ export const MESSAGES_ZH_TW: Partial<Record<MessageKey, string>> = {
   "ruler.coordinate.z": "到標尺的 Y 位置",
   "ruler.coordinate.elevation": "到標尺的高度",
   "aria.workplane": "工作平面",
+  "aria.sketchPlate": "2D 草圖平面",
   "aria.alignmentHandles": "對齊手柄",
   "aria.mirrorHandles": "鏡像手柄",
   "aria.colorPresets": "{name}：預設顏色",

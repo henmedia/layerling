@@ -52,6 +52,7 @@ export const MESSAGES_FI: Partial<Record<MessageKey, string>> = {
   "ruler.coordinate.z": "Y-sijainti viivaimeen nähden",
   "ruler.coordinate.elevation": "Korkeus viivaimesta",
   "aria.workplane": "Työtaso",
+  "aria.sketchPlate": "2D-luonnostaso",
   "aria.alignmentHandles": "Tasauskahvat",
   "aria.mirrorHandles": "Peilauskahvat",
   "aria.colorPresets": "{name}: esiasetukset",

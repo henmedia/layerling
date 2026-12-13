@@ -68,6 +68,7 @@ export const MESSAGES_HE: Partial<Record<MessageKey, string>> = {
   "ruler.coordinate.z": "מיקום Y מהסרגל",
   "ruler.coordinate.elevation": "גובה מהסרגל",
   "aria.workplane": "מישור עבודה",
+  "aria.sketchPlate": "משטח סקיצה דו-ממדי",
   "aria.alignmentHandles": "ידיות יישור",
   "aria.mirrorHandles": "ידיות שיקוף",
   "aria.colorPresets": "{name}: צבעים מוכנים",

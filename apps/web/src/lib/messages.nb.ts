@@ -52,6 +52,7 @@ export const MESSAGES_NB: Partial<Record<MessageKey, string>> = {
   "ruler.coordinate.z": "Y-posisjon i forhold til linjalen",
   "ruler.coordinate.elevation": "Høyde i forhold til linjalen",
   "aria.workplane": "Arbeidsplan",
+  "aria.sketchPlate": "2D-skisseflate",
   "aria.alignmentHandles": "Justeringshåndtak",
   "aria.mirrorHandles": "Speilingshåndtak",
   "aria.colorPresets": "{name}: forhåndsvalg",

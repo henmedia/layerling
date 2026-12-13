@@ -52,6 +52,7 @@ export const MESSAGES_RO: Partial<Record<MessageKey, string>> = {
   "ruler.coordinate.z": "Poziția Y față de riglă",
   "ruler.coordinate.elevation": "Înălțimea față de riglă",
   "aria.workplane": "Plan de lucru",
+  "aria.sketchPlate": "Plan de schiță 2D",
   "aria.alignmentHandles": "Mânere de aliniere",
   "aria.mirrorHandles": "Mânere de oglindire",
   "aria.colorPresets": "{name}: presetări",

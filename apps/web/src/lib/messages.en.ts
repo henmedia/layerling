@@ -57,6 +57,7 @@ export const MESSAGES_EN = {
   "ruler.coordinate.z": "Y position to ruler",
   "ruler.coordinate.elevation": "Elevation to ruler",
   "aria.workplane": "Workplane",
+  "aria.sketchPlate": "2D sketch plate",
   "aria.alignmentHandles": "Alignment handles",
   "aria.mirrorHandles": "Mirror handles",
   "aria.colorPresets": "{name}: presets",

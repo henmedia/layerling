@@ -52,6 +52,7 @@ export const MESSAGES_MS: Partial<Record<MessageKey, string>> = {
   "ruler.coordinate.z": "Kedudukan Y berbanding pembaris",
   "ruler.coordinate.elevation": "Ketinggian berbanding pembaris",
   "aria.workplane": "Workplane",
+  "aria.sketchPlate": "Papan lakaran 2D",
   "aria.alignmentHandles": "Pemegang penjajaran",
   "aria.mirrorHandles": "Pemegang pantulan",
   "aria.colorPresets": "Praset {name}",

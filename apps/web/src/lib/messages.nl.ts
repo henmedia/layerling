@@ -56,6 +56,7 @@ export const MESSAGES_NL: Record<MessageKey, string> = {
   "ruler.coordinate.z": "Y-positie tot liniaal",
   "ruler.coordinate.elevation": "Hoogte tot liniaal",
   "aria.workplane": "Werkvlak",
+  "aria.sketchPlate": "2D-schetsvlak",
   "aria.alignmentHandles": "Uitlijngrepen",
   "aria.mirrorHandles": "Spiegelgrepen",
   "aria.colorPresets": "{name}: voorinstellingen",

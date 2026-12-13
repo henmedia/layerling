@@ -52,6 +52,7 @@ export const MESSAGES_KO: Partial<Record<MessageKey, string>> = {
   "ruler.coordinate.z": "눈금자 기준 Y 위치",
   "ruler.coordinate.elevation": "눈금자 기준 높이",
   "aria.workplane": "작업 평면",
+  "aria.sketchPlate": "2D 스케치 판",
   "aria.alignmentHandles": "정렬 핸들",
   "aria.mirrorHandles": "대칭 핸들",
   "aria.colorPresets": "{name}: 프리셋",

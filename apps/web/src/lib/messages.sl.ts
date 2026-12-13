@@ -53,6 +53,7 @@ export const MESSAGES_SL: Partial<Record<MessageKey, string>> = {
   "ruler.coordinate.z": "Položaj Y do ravnila",
   "ruler.coordinate.elevation": "Višina do ravnila",
   "aria.workplane": "Delovna ravnina",
+  "aria.sketchPlate": "2D-plošča skice",
   "aria.alignmentHandles": "Ročice za poravnavo",
   "aria.mirrorHandles": "Ročice za zrcaljenje",
   "aria.colorPresets": "{name}: prednastavitve",

@@ -60,6 +60,7 @@ export const MESSAGES_JA: Partial<Record<MessageKey, string>> = {
   "ruler.coordinate.z": "定規に対するY位置",
   "ruler.coordinate.elevation": "定規からの高さ",
   "aria.workplane": "作業平面",
+  "aria.sketchPlate": "2Dスケッチ面",
   "aria.alignmentHandles": "整列ハンドル",
   "aria.mirrorHandles": "ミラーハンドル",
   "aria.colorPresets": "{name}: プリセット",

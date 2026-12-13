@@ -65,6 +65,7 @@ export const MESSAGES_AR: Partial<Record<MessageKey, string>> = {
   "ruler.coordinate.z": "الموضع Y للمسطرة",
   "ruler.coordinate.elevation": "الارتفاع للمسطرة",
   "aria.workplane": "سطح العمل",
+  "aria.sketchPlate": "لوحة الرسم التخطيطي ثنائي الأبعاد",
   "aria.alignmentHandles": "مقابض المحاذاة",
   "aria.mirrorHandles": "مقابض الانعكاس (المرآة)",
   "aria.colorPresets": "{name}: إعدادات مسبقة",

@@ -275,6 +275,7 @@ export const MESSAGES_CS: Record<MessageKey, string> = {
   "ruler.coordinate.z": "Poloha vůči pravítku v ose Y",
   "ruler.coordinate.elevation": "Výška vůči pravítku",
   "aria.workplane": "Pracovní rovina",
+  "aria.sketchPlate": "2D plocha náčrtu",
   "aria.alignmentHandles": "Ovládací body zarovnání",
   "aria.mirrorHandles": "Ovládací body zrcadlení",
   "aria.colorPresets": "{name}: předvolby",

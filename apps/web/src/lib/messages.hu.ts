@@ -58,6 +58,7 @@ export const MESSAGES_HU: Partial<Record<MessageKey, string>> = {
   "ruler.coordinate.z": "Y helyzet a vonalzótól",
   "ruler.coordinate.elevation": "Magasság a vonalzótól",
   "aria.workplane": "Munkasík",
+  "aria.sketchPlate": "2D vázlatfelület",
   "aria.alignmentHandles": "Igazító fogantyúk",
   "aria.mirrorHandles": "Tükröző fogantyúk",
   "aria.colorPresets": "{name}: előre beállított színek",

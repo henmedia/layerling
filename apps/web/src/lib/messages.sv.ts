@@ -52,6 +52,7 @@ export const MESSAGES_SV: Partial<Record<MessageKey, string>> = {
   "ruler.coordinate.z": "Y-position till linjalen",
   "ruler.coordinate.elevation": "Höjd till linjalen",
   "aria.workplane": "Arbetsyta",
+  "aria.sketchPlate": "2D-skissyta",
   "aria.alignmentHandles": "Inriktningshandtag",
   "aria.mirrorHandles": "Speglingshandtag",
   "aria.colorPresets": "{name}: förval",

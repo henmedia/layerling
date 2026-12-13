@@ -52,6 +52,7 @@ export const MESSAGES_TR: Partial<Record<MessageKey, string>> = {
   "ruler.coordinate.z": "Cetvele Y konumu",
   "ruler.coordinate.elevation": "Cetvele yükseklik",
   "aria.workplane": "Çalışma düzlemi",
+  "aria.sketchPlate": "2B eskiz alanı",
   "aria.alignmentHandles": "Hizalama tutamakları",
   "aria.mirrorHandles": "Aynalama tutamakları",
   "aria.colorPresets": "{name}: hazır renkler",

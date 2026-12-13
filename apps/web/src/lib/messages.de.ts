@@ -56,6 +56,7 @@ export const MESSAGES_DE: Record<MessageKey, string> = {
   "ruler.coordinate.z": "Y-Position zum Lineal",
   "ruler.coordinate.elevation": "Höhe zum Lineal",
   "aria.workplane": "Arbeitsfläche",
+  "aria.sketchPlate": "2D-Skizzenfläche",
   "aria.alignmentHandles": "Ausrichtungs-Griffe",
   "aria.mirrorHandles": "Spiegel-Griffe",
   "aria.colorPresets": "{name}: Vorgaben",

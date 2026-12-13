@@ -63,6 +63,7 @@ export const MESSAGES_PL: Partial<Record<MessageKey, string>> = {
   "ruler.coordinate.z": "Pozycja Y względem linijki",
   "ruler.coordinate.elevation": "Wysokość względem linijki",
   "aria.workplane": "Płaszczyzna robocza",
+  "aria.sketchPlate": "Płaszczyzna szkicu 2D",
   "aria.alignmentHandles": "Uchwyty wyrównania",
   "aria.mirrorHandles": "Uchwyty odbicia lustrzanego",
   "aria.colorPresets": "{name}: gotowe kolory",
