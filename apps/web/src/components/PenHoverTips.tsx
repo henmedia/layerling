@@ -26,6 +26,8 @@ function runsAsInstalledApp() {
 /** `skip`: controls that get no bubble, as the hover hints are off over them (the workplane, Discussion #2459). */
 export function PenHoverTips({ skip }: { skip?: (element: Element) => boolean } = {}) {
   const [tip, setTip] = useState<Tip | null>(null);
+  const skipRef = useRef(skip);
+  skipRef.current = skip;
 
   useEffect(() => {
     const place = {
@@ -49,7 +51,7 @@ export function PenHoverTips({ skip }: { skip?: (element: Element) => boolean } 
     const move = (event: PointerEvent) => {
       if (!hoverTipFor(event.pointerType, place) || event.buttons !== 0) return;
       const found = hoverTitled(event.target);
-      if (!found || skip?.(found.element)) {
+      if (!found || skipRef.current?.(found.element)) {
         if (current) hide();
         return;
       }
@@ -89,7 +91,7 @@ export function PenHoverTips({ skip }: { skip?: (element: Element) => boolean } 
       window.removeEventListener("blur", hide);
       document.removeEventListener("pointerleave", hide);
     };
-  }, [skip]);
+  }, []);
 
   // A long name runs over several lines: its place is worked out again with the height it really has,
   // before it is painted, so a tall bubble at the top of the window goes below its control (#1333).

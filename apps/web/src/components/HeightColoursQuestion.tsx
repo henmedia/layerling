@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { X } from "lucide-react";
 import { t } from "@/lib/i18n";
 import { GuideHelpLink } from "@/components/GuideHelpLink";
@@ -16,10 +16,25 @@ import type { HeightColourQuestion } from "@/lib/modelImport";
  */
 export function useHeightColoursQuestion() {
   const [pending, setPending] = useState<{ question: HeightColourQuestion; resolve: (cut: boolean) => void } | null>(null);
-  const ask = useCallback((question: HeightColourQuestion) => new Promise<boolean>((resolve) => setPending({ question, resolve })), []);
+  const pendingRef = useRef<{ question: HeightColourQuestion; resolve: (cut: boolean) => void } | null>(null);
+  pendingRef.current = pending;
+
+  useEffect(() => () => {
+    pendingRef.current?.resolve(false);
+    pendingRef.current = null;
+  }, []);
+
+  const ask = useCallback((question: HeightColourQuestion) => new Promise<boolean>((resolve) => {
+    pendingRef.current?.resolve(false);
+    const next = { question, resolve };
+    pendingRef.current = next;
+    setPending(next);
+  }), []);
   const answer = (cut: boolean) => {
-    pending?.resolve(cut);
+    const current = pendingRef.current;
+    pendingRef.current = null;
     setPending(null);
+    current?.resolve(cut);
   };
   const dialog = pending ? <HeightColoursDialog question={pending.question} onAnswer={answer} /> : null;
   return { ask, dialog };
