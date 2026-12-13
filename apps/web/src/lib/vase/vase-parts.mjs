@@ -330,6 +330,9 @@ export function buildParts(input, { outward = 0 } = {}) {
     b.cap(outer[0], 0, [], true)
     b.cap(inner[0], floor, [], false)
     const pocketZ = Math.min(dock.height - 0.4, Math.max(floor, dock.height - pin.depth))
+    if (dock.magnet && dock.height - pocketZ < pin.depth - 0.05) {
+      notes.push('Die Magnettasche ist auf die Höhe des Untersetzers begrenzt – für die volle Tiefe den Untersetzer höher machen.')
+    }
     for (const point of dock.points) {
       const profile = dock.magnet
         ? [[0, floor - 0.4], [bossR, floor - 0.4], [bossR, dock.height], [pin.r, dock.height], [pin.r, pocketZ], [0, pocketZ]]

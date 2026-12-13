@@ -2069,7 +2069,7 @@ export function floorLayout(input) {
     }
   }
   if (shape.lid?.kind === 'schraube' && !shape.threadFits) {
-    notes.push(`Neben dem Gewinde bleiben nur ${fmtMm(Math.max(0, shape.threadThin))} mm Wand – dickere Wand oder kleinere Steigung.`)
+    notes.push('Der Hals ist zu eng für ein Gewinde – die Vase ist ohne Gewinde gebaut.')
   }
   // Pierced wall: height range above the bottom and below the rim, each with a solid band.
   let cutoutZone = null

@@ -102,6 +102,7 @@ const CHECKS: Note[] = [
   { pattern: /^Der Teekannendeckel geht nicht zusammen mit Facetten\.$/, key: "vaseCheck.teapotLowpoly" },
   { pattern: /^Deckel und Steckeinsatz bzw\. Wasserröhrchen liegen beide auf dem Rand/, key: "vaseCheck.lidAndInsert" },
   { pattern: new RegExp(`^Neben dem Gewinde bleiben nur ${NUMBER} mm Wand`), key: "vaseCheck.threadWall", params: (m) => ({ mm: number(m[1]) }) },
+  { pattern: /^Der Hals ist zu eng für ein Gewinde/, key: "vaseCheck.threadOmitted" },
   { pattern: new RegExp(`^Neben der Nut bleiben nur ${NUMBER} mm Wand`), key: "vaseCheck.grooveWall", params: (m) => ({ mm: number(m[1]) }) },
   { pattern: /^Durchbrüche: Die Oberkante jedes Lochs/, key: "vaseCheck.cutoutBridges" },
   {
@@ -117,6 +118,7 @@ const CHECKS: Note[] = [
   { pattern: /^Die angedockte Schale sitzt direkt unter dem Boden/, key: "vaseCheck.dockNoFoot" },
   { pattern: /^Der Boden ist zu klein für eine angedockte Schale/, key: "vaseCheck.dockTooSmall" },
   { pattern: /^Mit angedockter Schale gibt es keine Mulden für Gummifüße\.$/, key: "vaseCheck.dockNoRubberFeet" },
+  { pattern: /^Die Magnettasche ist auf die Höhe des Untersetzers begrenzt/, key: "vaseCheck.dockMagnetShallow" },
   { pattern: /^Die Wandschiene gibt es für einen hohlen Topf/, key: "vaseCheck.wallRailHollow" },
   { pattern: /^Mit Low Poly gibt es keine Wandschiene/, key: "vaseCheck.wallRailLowPoly" },
   { pattern: /^Für die Wandschiene ist der Topf zu klein/, key: "vaseCheck.wallRailTooSmall" },
