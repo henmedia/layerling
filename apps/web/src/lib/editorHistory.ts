@@ -585,7 +585,12 @@ export function appendEditorHistorySnapshot(
     if (replacedPlates) {
       const { plateChange: _own, ...rest } = stamped;
       void _own;
-      replacing = withHistoryPlateChange(rest, { before: replacedPlates.before, after: ownPlates?.after ?? replacedPlates.after });
+      replacing = withHistoryPlateChange(rest, {
+        before: replacedPlates.before,
+        after: ownPlates?.after ?? replacedPlates.after,
+        layoutBefore: replacedPlates.layoutBefore ?? ownPlates?.layoutBefore,
+        layoutAfter: ownPlates?.layoutAfter ?? replacedPlates.layoutAfter,
+      });
     }
     // Back where the step before stood, and the plates too: no step is left.
     const nextEntries = before.fingerprint === entry.fingerprint && !replacing.plateChange
