@@ -76,7 +76,10 @@ export const MAX_HINGE_CLEARANCE = 1;
 /** Folded down past lying flat, as far as a full turn from closed. */
 export const MIN_HINGE_ANGLE = -180;
 export const MAX_HINGE_ANGLE = 180;
-const MIN_LEAF = 0.4;
+export const MIN_HINGE_WIDTH = 1;
+export const MIN_HINGE_PIN_DIAMETER = 0.2;
+export const MIN_HINGE_LEAF_THICKNESS = 0.4;
+const MIN_LEAF = MIN_HINGE_LEAF_THICKNESS;
 const MIN_KNUCKLE_LENGTH = 1;
 /**
  * What a tiny hinge keeps of a knuckle's length, between bore and outside, and a cone's recess of the knuckle, when the
@@ -233,11 +236,23 @@ export function hingeKnucklesForWidth(width: number, maxWidth: number, clearance
   return normalizeHingeKnuckles(count, width, clearance, MAX_HINGE_KNUCKLES_BY_WIDTH);
 }
 
+/** The largest pin diameter that leaves a wall of at least MIN_LEAF around its bore in B's knuckles. */
+export function hingeMaxPinDiameter(height: number, clearance = DEFAULT_HINGE_CLEARANCE) {
+  const radius = Math.max(0.5, height / 2);
+  return Math.max(MIN_HINGE_PIN_DIAMETER, 2 * (radius - clearance - MIN_LEAF));
+}
+
 /** The pin keeps a wall of at least 0.4 mm around its bore in B's knuckles. */
 export function normalizeHingePinDiameter(value: number | undefined, height: number, clearance = DEFAULT_HINGE_CLEARANCE) {
+  const max = hingeMaxPinDiameter(height, clearance);
+  return clamp(finite(value, Math.min(DEFAULT_HINGE_PIN_DIAMETER, height * 0.4)), Math.min(MIN_HINGE_PIN_DIAMETER, max), max);
+}
+
+/** The largest leaf thickness that stays below B's bore (or within the knuckle for cone / raised leaves). */
+export function hingeMaxLeafThickness(height: number, pinDiameter: number, clearance = DEFAULT_HINGE_CLEARANCE, style: HingeStyle = "pin", raised = false) {
   const radius = Math.max(0.5, height / 2);
-  const max = Math.max(0.2, 2 * (radius - clearance - MIN_LEAF));
-  return clamp(finite(value, Math.min(DEFAULT_HINGE_PIN_DIAMETER, height * 0.4)), Math.min(0.2, max), max);
+  const base = style === "cone" ? Math.max(0.1, height) : Math.max(0.1, radius - pinDiameter / 2 - clearance);
+  return raised ? Math.min(base, Math.max(0.1, (height - clearance) / 2)) : base;
 }
 
 /**
@@ -245,8 +260,7 @@ export function normalizeHingePinDiameter(value: number | undefined, height: num
  * leaf may be as thick as the whole knuckle: flush with it (#907).
  */
 export function normalizeHingeLeafThickness(value: number | undefined, height: number, pinDiameter: number, clearance = DEFAULT_HINGE_CLEARANCE, style: HingeStyle = "pin") {
-  const radius = Math.max(0.5, height / 2);
-  const max = style === "cone" ? Math.max(0.1, height) : Math.max(0.1, radius - pinDiameter / 2 - clearance);
+  const max = hingeMaxLeafThickness(height, pinDiameter, clearance, style);
   return clamp(finite(value, DEFAULT_HINGE_LEAF_THICKNESS), Math.min(MIN_LEAF, max), max);
 }
 
@@ -378,7 +392,7 @@ export type HingeShapeFields = Pick<WorkplaneShape, "width" | "height"> & {
 
 /** Everything the body is built from, in the shape's own frame (x along the axis, y up from 0, z across). */
 export function hingePlan(shape: HingeShapeFields) {
-  const width = Math.max(1, shape.width);
+  const width = Math.max(MIN_HINGE_WIDTH, shape.width);
   const height = Math.max(1, shape.height);
   const radius = height / 2;
   // A tiny hinge with a large clearance had knuckles of no length or less, and a bore wider than its knuckle, an open

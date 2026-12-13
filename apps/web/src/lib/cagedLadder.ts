@@ -66,6 +66,7 @@ export const CAGED_LADDER_LIMITS: Record<CagedLadderNumberKey, { min: number; ma
   ladderBarThickness: { min: 0.1, max: 20 },
 };
 
+export const CAGED_LADDER_MIN_HEIGHT = 0.5;
 export const CAGED_LADDER_MAX_HEIGHT = 1000;
 /** A part thinner than one line of a 0.4 mm nozzle does not print well: the panel warns. */
 export const CAGED_LADDER_THIN = 0.4;
@@ -100,7 +101,7 @@ export function cagedLadderSettings(fields: CagedLadderFields): CagedLadderSetti
 
 /** The ladder's height: the box's height, within 0.5 mm and 1 m. */
 export function normalizeCagedLadderHeight(value: unknown) {
-  return finite(value) ? Math.min(CAGED_LADDER_MAX_HEIGHT, Math.max(0.5, value)) : DEFAULT_CAGED_LADDER_HEIGHT;
+  return finite(value) ? Math.min(CAGED_LADDER_MAX_HEIGHT, Math.max(CAGED_LADDER_MIN_HEIGHT, value)) : DEFAULT_CAGED_LADDER_HEIGHT;
 }
 
 export type CagedLadderWarning = "noClearWidth" | "noRungs" | "rungsTouch" | "cageOutside" | "cageClipped" | "cageNarrow" | "bracketsNoRoom" | "thin";

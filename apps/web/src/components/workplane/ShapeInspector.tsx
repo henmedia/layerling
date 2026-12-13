@@ -175,11 +175,17 @@ import {
   DEFAULT_HONEYCOMB_CELL_SIZE,
   DEFAULT_HONEYCOMB_WALL_THICKNESS,
   DEFAULT_HONEYCOMB_FRAME_WIDTH,
+  MAX_HONEYCOMB_CELL_SIZE,
+  MAX_HONEYCOMB_FRAME_WIDTH,
+  MAX_HONEYCOMB_WALL_THICKNESS,
+  MIN_HONEYCOMB_CELL_SIZE,
+  MIN_HONEYCOMB_FRAME_WIDTH,
+  MIN_HONEYCOMB_WALL_THICKNESS,
   normalizeHoneycombCellSize,
   normalizeHoneycombWallThickness,
   normalizeHoneycombFrameWidth,
 } from "@/lib/honeycombGeometry";
-import { CAGED_LADDER_LIMITS, CAGED_LADDER_THIN, cagedLadderLayout, normalizeCagedLadderNumber, type CagedLadderFields, type CagedLadderNumberKey } from "@/lib/cagedLadder";
+import { CAGED_LADDER_LIMITS, CAGED_LADDER_MAX_HEIGHT, CAGED_LADDER_MIN_HEIGHT, CAGED_LADDER_THIN, cagedLadderLayout, normalizeCagedLadderNumber, type CagedLadderFields, type CagedLadderNumberKey } from "@/lib/cagedLadder";
 import { cagedLadderSettingsPatch } from "@/lib/cagedLadderEdit";
 import { ENTRY_STAIRS_LIMITS, ENTRY_STAIRS_RAILINGS, ENTRY_STAIRS_THIN, entryStairsLayout, normalizeEntryStairsNumber, normalizeEntryStairsRailing, normalizeEntryStairsStyle, type EntryStairsFields, type EntryStairsNumberKey } from "@/lib/entryStairs";
 import { entryStairsSettingsPatch } from "@/lib/entryStairsEdit";
@@ -559,7 +565,7 @@ import {
 import { gridfinityLabelFont, gridfinityLabelTextLeftOut } from "@/lib/gridfinityLabelText";
 import { gridfinityLabelColor } from "@/lib/gridfinityLetterColor";
 import { gridfinitySwapLabelLetterColor } from "@/lib/gridfinitySwapLabelShapes";
-import { hingeLargestConeSize, hingeLargestCornerRadius, MAX_HINGE_ANGLE, MIN_HINGE_ANGLE, MAX_HINGE_CLEARANCE, MAX_HINGE_KNUCKLES, MAX_HINGE_SCREW_DIAMETER, MAX_HINGE_SCREW_HOLES, MIN_HINGE_CLEARANCE, MIN_HINGE_KNUCKLES, MIN_HINGE_SCREW_DIAMETER, hingePlan, minimumHingeDepth, normalizeHingeAngle, normalizeHingeClearance, normalizeHingeKnuckles, normalizeHingeKnuckleWidth, normalizeHingeLeafThickness, normalizeHingePinDiameter, normalizeHingeScrewDiameter, normalizeHingeScrewHead, normalizeHingeScrewHoles, normalizeHingeSnapGrip, filamentPinGrip, MAX_HINGE_NUT_WIDTH, MAX_HINGE_SNAP_GRIP, MIN_HINGE_SNAP_GRIP } from "@/lib/hingeGeometry";
+import { hingeLargestConeSize, hingeLargestCornerRadius, hingeMaxLeafThickness, hingeMaxPinDiameter, MAX_HINGE_ANGLE, MIN_HINGE_ANGLE, MAX_HINGE_CLEARANCE, MAX_HINGE_KNUCKLES, MAX_HINGE_SCREW_DIAMETER, MAX_HINGE_SCREW_HOLES, MIN_HINGE_CLEARANCE, MIN_HINGE_KNUCKLES, MIN_HINGE_LEAF_THICKNESS, MIN_HINGE_PIN_DIAMETER, MIN_HINGE_SCREW_DIAMETER, MIN_HINGE_WIDTH, hingePlan, minimumHingeDepth, normalizeHingeAngle, normalizeHingeClearance, normalizeHingeKnuckles, normalizeHingeKnuckleWidth, normalizeHingeLeafThickness, normalizeHingePinDiameter, normalizeHingeScrewDiameter, normalizeHingeScrewHead, normalizeHingeScrewHoles, normalizeHingeSnapGrip, filamentPinGrip, MAX_HINGE_NUT_WIDTH, MAX_HINGE_SNAP_GRIP, MIN_HINGE_SNAP_GRIP } from "@/lib/hingeGeometry";
 import { useLanguage } from "@/lib/useLanguage";
 import { type GroupHoleChange, groupRoundHoles, holeCircles } from "@/lib/groupHoles";
 import { FOCUS_BAR_ROOM, focusBarOverPanels } from "@/lib/focusMode";
@@ -948,6 +954,8 @@ type RangePropertyConfig = {
   value: number;
   min: number;
   max: number;
+  /** Highest value accepted when typed, when wider than the slider's `max`. */
+  typedMax?: number;
   step?: number;
   /** Zusaetzlich zur Sperre des ganzen Objekts, etwa bei automatischen Werten. */
   disabled?: boolean;
@@ -2695,6 +2703,7 @@ function getShapePropertiesWithAppLimits(shape: WorkplaneShape, onUpdate: ShapeI
       value: settings[key],
       min: CAGED_LADDER_LIMITS[key].min,
       max,
+      typedMax: CAGED_LADDER_LIMITS[key].max,
       step,
       hint,
       onChange: (value) => set({ [key]: normalizeCagedLadderNumber(key, value) }),
@@ -2709,7 +2718,7 @@ function getShapePropertiesWithAppLimits(shape: WorkplaneShape, onUpdate: ShapeI
     const hoopsAt = layout.cage ? t("cagedLadder.hoopsAt", { heights: layout.cage.hoops.map((y) => plainNumber(y)).join(", ") }) : "";
     const warnings = layout.warnings.map((warning) => (warning === "thin" ? t("cagedLadder.thin", { width: plainNumber(CAGED_LADDER_THIN) }) : t(`cagedLadder.${warning}` as MessageKey)));
     return [
-      { id: "height", label: t("cagedLadder.height"), value: shape.height, min: 0.5, max: 400, step: 0.5, onChange: setHeight },
+      { id: "height", label: t("cagedLadder.height"), value: shape.height, min: CAGED_LADDER_MIN_HEIGHT, max: 400, typedMax: CAGED_LADDER_MAX_HEIGHT, step: 0.5, onChange: setHeight },
       range("ladderWidth", "cagedLadder.width", 0.1, 50),
       range("ladderRail", "cagedLadder.rail", 0.05, 5),
       range("ladderRung", "cagedLadder.rung", 0.05, 5),
@@ -2747,6 +2756,7 @@ function getShapePropertiesWithAppLimits(shape: WorkplaneShape, onUpdate: ShapeI
       value: settings[key],
       min: ENTRY_STAIRS_LIMITS[key].min,
       max,
+      typedMax: ENTRY_STAIRS_LIMITS[key].max,
       step,
       hint,
       showHint,
@@ -2803,6 +2813,7 @@ function getShapePropertiesWithAppLimits(shape: WorkplaneShape, onUpdate: ShapeI
       value: settings[key],
       min: GRATING_PLATFORM_LIMITS[key].min,
       max,
+      typedMax: GRATING_PLATFORM_LIMITS[key].max,
       step,
       hint,
       showHint,
@@ -2999,8 +3010,9 @@ function getShapePropertiesWithAppLimits(shape: WorkplaneShape, onUpdate: ShapeI
         id: "honeycombCellSize",
         label: t("prop.honeycombCellSize"),
         value: honeycombCellSize,
-        min: 3,
+        min: MIN_HONEYCOMB_CELL_SIZE,
         max: 25,
+        typedMax: MAX_HONEYCOMB_CELL_SIZE,
         step: 0.5,
         onChange: (value) => onUpdate({ honeycombCellSize: normalizeHoneycombCellSize(value) }),
       },
@@ -3008,8 +3020,9 @@ function getShapePropertiesWithAppLimits(shape: WorkplaneShape, onUpdate: ShapeI
         id: "honeycombWallThickness",
         label: t("prop.honeycombWallThickness"),
         value: honeycombWallThickness,
-        min: 0.8,
+        min: MIN_HONEYCOMB_WALL_THICKNESS,
         max: 5,
+        typedMax: MAX_HONEYCOMB_WALL_THICKNESS,
         step: 0.1,
         onChange: (value) => onUpdate({ honeycombWallThickness: normalizeHoneycombWallThickness(value) }),
       },
@@ -3017,8 +3030,9 @@ function getShapePropertiesWithAppLimits(shape: WorkplaneShape, onUpdate: ShapeI
         id: "honeycombFrameWidth",
         label: t("prop.honeycombFrameWidth"),
         value: honeycombFrameWidth,
-        min: 0,
+        min: MIN_HONEYCOMB_FRAME_WIDTH,
         max: 15,
+        typedMax: MAX_HONEYCOMB_FRAME_WIDTH,
         step: 0.5,
         onChange: (value) => onUpdate({ honeycombFrameWidth: normalizeHoneycombFrameWidth(value) }),
       },
@@ -4192,8 +4206,9 @@ function getShapePropertiesWithAppLimits(shape: WorkplaneShape, onUpdate: ShapeI
 
   if (shape.kind === "hinge") {
     const plan = hingePlan({ ...shape, depth });
+    const maxLeaf = hingeMaxLeafThickness(shape.height, plan.pinRadius * 2, plan.clearance, plan.style, plan.raised);
     return [
-      { id: "width", label: t("prop.hingeLength"), value: width, min: MIN_SHAPE_SIZE, max: 300, onChange: setWidth },
+      { id: "width", label: t("prop.hingeLength"), value: width, min: MIN_HINGE_WIDTH, max: 300, onChange: setWidth },
       { id: "length", label: t("prop.hingeOpenWidth"), value: depth, min: minimumHingeDepth(shape.height, plan.leaf, plan.clearance, plan.lift), max: 300, onChange: setDepth },
       { id: "height", label: t("prop.hingeKnuckleDiameter"), value: shape.height, min: 2, max: 60, onChange: setHeight },
       {
@@ -4269,8 +4284,8 @@ function getShapePropertiesWithAppLimits(shape: WorkplaneShape, onUpdate: ShapeI
         id: "hingePinDiameter",
         label: t("prop.hingePinDiameter"),
         value: plan.pinRadius * 2,
-        min: 0.2,
-        max: Math.max(0.4, shape.height - 2 * (plan.clearance + 0.4)),
+        min: MIN_HINGE_PIN_DIAMETER,
+        max: hingeMaxPinDiameter(shape.height, plan.clearance),
         step: 0.1,
         onChange: (value: number) => {
           const pin = normalizeHingePinDiameter(value, shape.height, plan.clearance);
@@ -4281,8 +4296,8 @@ function getShapePropertiesWithAppLimits(shape: WorkplaneShape, onUpdate: ShapeI
         id: "hingeLeafThickness",
         label: t("prop.hingeLeafThickness"),
         value: plan.leaf,
-        min: 0.4,
-        max: plan.style === "cone" ? (plan.raised ? (shape.height - plan.clearance) / 2 : shape.height) : Math.max(0.5, plan.radius - plan.boreRadius),
+        min: Math.min(MIN_HINGE_LEAF_THICKNESS, maxLeaf),
+        max: maxLeaf,
         step: 0.1,
         onChange: (value) => onUpdate({ hingeLeafThickness: normalizeHingeLeafThickness(value, shape.height, plan.pinRadius * 2, plan.clearance, plan.style) }),
       },
@@ -4419,7 +4434,7 @@ function getShapePropertiesWithAppLimits(shape: WorkplaneShape, onUpdate: ShapeI
           onChange: (value) => change(bottom ? { bottomOutline: normalizeLoftOutline(value) } : { topOutline: normalizeLoftOutline(value) }),
         },
         { id: `loft${name}Width`, label: t(bottom ? "prop.loftBottomWidth" : "prop.loftTopWidth"), value: endWidth, min: MIN_LOFT_SIZE, max: 300, onChange: (value) => change(bottom ? { bottomWidth: value } : { topWidth: value }) },
-        { id: `loft${name}Depth`, label: t(bottom ? "prop.loftBottomDepth" : "prop.loftTopDepth"), value: endDepth, min: MIN_LOFT_SIZE, max: 300, onChange: (value) => change(bottom ? { bottomDepth: value } : { topDepth: value }) },
+        { id: `loft${name}Depth`, label: t(bottom ? "prop.loftBottomDepth" : "prop.loftTopDepth"), value: endDepth, min: MIN_LOFT_SIZE, max: 300, typedMax: POSITION_TYPED_LIMIT, onChange: (value) => change(bottom ? { bottomDepth: value } : { topDepth: value }) },
       ];
       if (outline === "rectangle") {
         properties.push({
@@ -4498,7 +4513,7 @@ function getShapePropertiesWithAppLimits(shape: WorkplaneShape, onUpdate: ShapeI
           return [{ id: "loftSectionHeight", label: t("prop.loftSectionHeight"), value: Math.round((effB + middle.at * transH) * 100) / 100, min: Math.round((effB + 0.1) * 100) / 100, max: Math.max(effB + 0.2, Math.round((effB + transH - 0.1) * 100) / 100), step: 0.5, hint: t("loft.sectionHeightHint"), onChange: (value: number) => setMiddle({ at: (value - effB) / transH }) }];
         })(),
         { id: "loftSectionWidth", label: t("prop.loftSectionWidth"), value: middle.width, min: MIN_LOFT_SIZE, max: 300, onChange: (value) => setMiddle({ width: value }) },
-        { id: "loftSectionDepth", label: t("prop.loftSectionDepth"), value: middle.depth, min: MIN_LOFT_SIZE, max: 300, onChange: (value) => setMiddle({ depth: value }) },
+        { id: "loftSectionDepth", label: t("prop.loftSectionDepth"), value: middle.depth, min: MIN_LOFT_SIZE, max: 300, typedMax: POSITION_TYPED_LIMIT, onChange: (value) => setMiddle({ depth: value }) },
       );
       if (middle.outline === "rectangle") sectionRows.push({ id: "loftSectionCorner", label: t("prop.loftSectionCorner"), value: middle.corner, min: 0, max: Math.max(0.1, Math.min(middle.width, middle.depth) / 2), step: 0.1, onChange: (value) => setMiddle({ corner: value }) });
       if (middle.outline === "polygon") sectionRows.push({ id: "loftSectionSides", label: t("prop.loftSectionSides"), value: middle.sides, min: MIN_LOFT_SIDES, max: MAX_LOFT_SIDES, step: 1, onChange: (value) => setMiddle({ sides: value }) });
@@ -13590,6 +13605,7 @@ export function RangeProperty({
   value,
   min,
   max,
+  typedMax,
   step = 0.01,
   hint, showHint,
   note,
@@ -13630,6 +13646,7 @@ export function RangeProperty({
   };
   // A cylinder's diameter and a cone's radii too (drucktipps3d forum: a cylinder of 198 mm was cut to 160).
   const allowsAboveSliderMax = allowsTypedAboveSliderMax(id);
+  const maxTyped = typedMax !== undefined ? Math.max(max, typedMax) : allowsAboveSliderMax ? Math.max(max, POSITION_TYPED_LIMIT) : max;
   const isLength = propertyUsesLengthUnit(id);
   const accuracy = workspace.accuracy;
   // A position can be typed beyond the slider, on both sides (#425).
@@ -13695,7 +13712,7 @@ export function RangeProperty({
     // The formula rides along with the value it set, in the same change; a plain number clears it.
     onFormula?.(formulaToRemember(draft));
     // A size typed beyond the slider stops where a typed position does (100 m, #425): only a guard against a typo such as 1e9.
-    onChange(fullTurn ? signedDegrees(nextModelValue) : freePosition ? clamp(nextModelValue, -POSITION_TYPED_LIMIT, POSITION_TYPED_LIMIT) : allowsAboveSliderMax ? clamp(nextModelValue, min, Math.max(max, POSITION_TYPED_LIMIT)) : clamp(nextModelValue, min, max));
+    onChange(fullTurn ? signedDegrees(nextModelValue) : freePosition ? clamp(nextModelValue, -POSITION_TYPED_LIMIT, POSITION_TYPED_LIMIT) : clamp(nextModelValue, min, maxTyped));
     onFormula?.(undefined);
     setEditing(false);
     holdInteraction(false);
@@ -13713,8 +13730,9 @@ export function RangeProperty({
   const setSteppedValue = (turned: number, from: number) => {
     const next = fullTurn ? signedDegrees(turned) : freePosition ? turned : Math.max(acrossGap(turned, from), controlMin);
     const nextModelValue = toModelValue(next);
-    onChange(freePosition ? clamp(nextModelValue, -POSITION_TYPED_LIMIT, POSITION_TYPED_LIMIT) : allowsAboveSliderMax ? Math.max(min, nextModelValue) : clamp(nextModelValue, min, max));
-    return formatShown(freePosition || allowsAboveSliderMax ? next : clamp(next, controlMin, controlMax));
+    onChange(freePosition ? clamp(nextModelValue, -POSITION_TYPED_LIMIT, POSITION_TYPED_LIMIT) : clamp(nextModelValue, min, maxTyped));
+    const controlTypedMax = isLength ? millimetersToDisplay(maxTyped, workspace) : maxTyped;
+    return formatShown(freePosition ? next : clamp(next, controlMin, controlTypedMax));
   };
   // Dragging the field's name to the left or right changes the value, as in Blender or Figma: a wheel notch for every few pixels,
   // with the same keys as the wheel. A drag that moved does not then put the cursor into the field, as a click on the name does.

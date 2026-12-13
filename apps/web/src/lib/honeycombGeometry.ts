@@ -7,26 +7,32 @@ export const DEFAULT_HONEYCOMB_HEIGHT = 3;
 export const DEFAULT_HONEYCOMB_CELL_SIZE = 8;
 export const DEFAULT_HONEYCOMB_WALL_THICKNESS = 1.6;
 export const DEFAULT_HONEYCOMB_FRAME_WIDTH = 3;
+export const MIN_HONEYCOMB_CELL_SIZE = 2;
+export const MAX_HONEYCOMB_CELL_SIZE = 100;
+export const MIN_HONEYCOMB_WALL_THICKNESS = 0.4;
+export const MAX_HONEYCOMB_WALL_THICKNESS = 50;
+export const MIN_HONEYCOMB_FRAME_WIDTH = 0;
+export const MAX_HONEYCOMB_FRAME_WIDTH = 100;
 
 export function normalizeHoneycombCellSize(value: unknown): number {
   if (typeof value !== "number" || Number.isNaN(value) || !Number.isFinite(value)) {
     return DEFAULT_HONEYCOMB_CELL_SIZE;
   }
-  return Math.max(2, Math.min(100, Math.round(value * 10) / 10));
+  return Math.max(MIN_HONEYCOMB_CELL_SIZE, Math.min(MAX_HONEYCOMB_CELL_SIZE, Math.round(value * 10) / 10));
 }
 
 export function normalizeHoneycombWallThickness(value: unknown): number {
   if (typeof value !== "number" || Number.isNaN(value) || !Number.isFinite(value)) {
     return DEFAULT_HONEYCOMB_WALL_THICKNESS;
   }
-  return Math.max(0.4, Math.min(50, Math.round(value * 10) / 10));
+  return Math.max(MIN_HONEYCOMB_WALL_THICKNESS, Math.min(MAX_HONEYCOMB_WALL_THICKNESS, Math.round(value * 10) / 10));
 }
 
 export function normalizeHoneycombFrameWidth(value: unknown): number {
   if (typeof value !== "number" || Number.isNaN(value) || !Number.isFinite(value)) {
     return DEFAULT_HONEYCOMB_FRAME_WIDTH;
   }
-  return Math.max(0, Math.min(100, Math.round(value * 10) / 10));
+  return Math.max(MIN_HONEYCOMB_FRAME_WIDTH, Math.min(MAX_HONEYCOMB_FRAME_WIDTH, Math.round(value * 10) / 10));
 }
 
 export type HoneycombGeometryOptions = {
