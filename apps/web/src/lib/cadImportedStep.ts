@@ -7,7 +7,21 @@ import type { OcctKernel, ShapeHandle } from "occt-wasm";
  */
 export function importedStepBody(cad: OcctKernel, step: string): ShapeHandle {
   const imported = cad.importStep(step);
-  const solids = cad.getSubShapes(imported, "solid");
-  if (solids.length === 0) throw new Error("The stored STEP body holds no solid");
-  return solids.length === 1 ? solids[0] : imported;
+  let solids: ShapeHandle[];
+  try {
+    solids = cad.getSubShapes(imported, "solid");
+  } catch (error) {
+    cad.release(imported);
+    throw error;
+  }
+  if (solids.length === 0) {
+    cad.release(imported);
+    throw new Error("The stored STEP body holds no solid");
+  }
+  if (solids.length === 1) {
+    cad.release(imported);
+    return solids[0];
+  }
+  solids.forEach((solid) => cad.release(solid));
+  return imported;
 }

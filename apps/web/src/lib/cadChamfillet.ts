@@ -134,6 +134,7 @@ function findChamferTransitionEdges(
   const faces = cad.getSubShapes(chamfered, "face");
   const edges = cad.getSubShapes(chamfered, "edge");
   const keepUpperHashes = new Set<number>();
+  let edgesSettled = false;
   try {
     const faceByHash = new Map<number, ShapeHandle>();
     const bevelFaceHashes = new Set<number>();
@@ -147,6 +148,7 @@ function findChamferTransitionEdges(
 
     if (bevelFaceHashes.size === 0) {
       releaseAll(cad, edges);
+      edgesSettled = true;
       return [];
     }
 
@@ -250,8 +252,10 @@ function findChamferTransitionEdges(
       }
     });
     releaseAll(cad, unusedEdges);
+    edgesSettled = true;
     return upperEdges;
   } finally {
+    if (!edgesSettled) releaseAll(cad, edges);
     releaseAll(cad, faces);
   }
 }
