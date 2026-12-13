@@ -9199,6 +9199,8 @@ export function LayerlingEditor({
     // The other body tools, their previews and the windows that change the design went on standing over the state
     // shown too (Antigravity round 35).
     setShellTool(null);
+    cutOutRunRef.current += 1;
+    punchRunRef.current += 1;
     setCutOutTool(null);
     setPunchTool(null);
     setCookieCutterTool(null);
@@ -11029,8 +11031,11 @@ export function LayerlingEditor({
     };
   }, [offsetShape]);
 
+  const cutOutRunRef = useRef(0);
+
   const startCutOutTool = useCallback(() => {
     if (cutOutTool) {
+      cutOutRunRef.current += 1;
       setCutOutTool(null);
       return;
     }
@@ -11057,9 +11062,11 @@ export function LayerlingEditor({
       return;
     }
     const { clearance, keepBoth } = cutOutTool;
+    const run = ++cutOutRunRef.current;
     setCutOutTool((current) => current ? { ...current, busy: true, error: null } : current);
     void cutOutShape(part, host, clearance, keepBoth)
       .then(({ group, piece, closedHoles }) => {
+        if (cutOutRunRef.current !== run) return;
         // Keep both pieces: the cutting shape has done its work and goes.
         const remaining = shapesRef.current.filter((shape) => shape.id !== host.id && !(piece && shape.id === part.id));
         const size = Number(clearance.toFixed(2));
@@ -11070,6 +11077,7 @@ export function LayerlingEditor({
         setCutOutTool(null);
       })
       .catch((error: unknown) => {
+        if (cutOutRunRef.current !== run) return;
         // Growing the part in the kernel that does not finish said only that the worker was restarted.
         const message = error instanceof Error
           ? (error.message.includes("Timed out waiting for the CAD worker") ? t("cutOut.errorTooSlow") : localizedError(error.message))
@@ -11123,8 +11131,11 @@ export function LayerlingEditor({
   };
   const shapeColorById = (id: string) => shapesRef.current.find((candidate) => candidate.id === id)?.color;
 
+  const punchRunRef = useRef(0);
+
   const startPunchTool = useCallback(() => {
     if (punchTool) {
+      punchRunRef.current += 1;
       setPunchTool(null);
       return;
     }
@@ -11149,14 +11160,17 @@ export function LayerlingEditor({
       return;
     }
     const { axis, clearance } = punchTool;
+    const run = ++punchRunRef.current;
     setPunchTool((current) => current ? { ...current, busy: true, error: null } : current);
     void punchShape(punch, target, axis, clearance)
       .then(({ group, closedHoles }) => {
+        if (punchRunRef.current !== run) return;
         const remaining = shapesRef.current.filter((shape) => shape.id !== target.id);
         commitShapes(group ? [...remaining, group] : remaining, group ? group.id : punch.id, withClosedHolesNote(t("status.punchDone", { punch: displayShapeName(punch), target: displayShapeName(target) }), closedHoles));
         setPunchTool(null);
       })
       .catch((error: unknown) => {
+        if (punchRunRef.current !== run) return;
         const message = error instanceof Error ? localizedError(error.message) : String(error);
         setPunchTool((current) => current ? { ...current, busy: false, error: message } : current);
       });
@@ -11754,6 +11768,14 @@ export function LayerlingEditor({
     let last: { message: string; result: Awaited<ReturnType<typeof makeLid>>; ids: Map<string, string> } | null = null;
     for (const old of lids) {
       const link = old.lidFor!;
+      const lockedLoose = (link.parts ?? []).some((id) => {
+        const part = shapes.find((candidate) => candidate.id === id);
+        return Boolean(part && bodyLocked(part));
+      });
+      if (bodyLocked(old) || lockedLoose) {
+        failed = t("status.objectLocked");
+        continue;
+      }
       // Grouped with the lid's parts, the box inside the group has an id of its own.
       // Its pins stay on the group outside, not on the box in it (Discussion #2464).
       const inner: WorkplaneShape = { ...body, id: createLocalId(`${body.id}-body`), pinnedSizes: undefined, pinnedSelections: undefined };
@@ -12028,6 +12050,9 @@ export function LayerlingEditor({
     };
     const targets = (only ?? selectedShapes).filter((shape) => !isNonSolidShape(shape) && !shape.hidden);
     if (!targets.some((shape) => !shape.hole)) return fail(t("mold.error.needsBody"));
+    if (replaceGroup && shapesRef.current.some((shape) => shape.moldOf?.group === replaceGroup && bodyLocked(shape))) {
+      return fail(t("status.objectLocked"));
+    }
     const options = normalizeMoldOptions(given, MOLD_DEFAULTS);
     const sourceFingerprint = projectShapesFingerprint(shapesRef.current);
     const sourceProjectId = projectInfoRef.current.projectId;
@@ -12703,16 +12728,22 @@ export function LayerlingEditor({
    */
   const keepHollowing = useCallback(async (target: WorkplaneShape, tool: NonNullable<typeof shellTool>) => {
     const fingerprint = projectShapesFingerprint([target]);
+    const sourceProjectId = projectInfoRef.current.projectId;
     // In the design it may be the group a lid's parts were put in with the box (lidGroupBody): that is what must not change.
     const standing = shapesRef.current.find((candidate) => candidate.id === target.id);
-    const standingFingerprint = standing ? projectShapesFingerprint([standing]) : null;
+    if (!standing || standing.hidden || bodyLocked(standing) || historyViewStateRef.current) {
+      setShellTool(null);
+      return false;
+    }
+    const standingFingerprint = projectShapesFingerprint([standing]);
     const built = shellPreviewBuiltRef.current;
     setShellTool(null);
     try {
       const modifiedShape = built && built.key === shellPreviewKey(fingerprint, tool) ? built.shape : await hollowedWithTool(target, tool);
       const unchanged = () => {
+        if (projectInfoRef.current.projectId !== sourceProjectId || historyViewStateRef.current) return false;
         const now = shapesRef.current.find((candidate) => candidate.id === target.id);
-        return Boolean(now) && projectShapesFingerprint([now!]) === standingFingerprint;
+        return Boolean(now) && !now!.hidden && !bodyLocked(now!) && projectShapesFingerprint([now!]) === standingFingerprint;
       };
       // Changed or deleted in the meantime: nothing is laid over it.
       if (!modifiedShape || !unchanged()) return false;
@@ -12765,35 +12796,36 @@ export function LayerlingEditor({
     // The foot and the floor over it, then a rim as deep as the next box's foot and half a millimetre.
     const height = Number((shellStackFloor(stack, wall) + stack + 0.5).toFixed(2));
     const width = shapeWidth(source);
+    const cloned = cloneWorkplaneShapeTreeWithFreshIds(source, "stack-lid");
     const lid = canonicalizeShape({
-      ...source,
-      id: createLocalId(source.kind),
+      ...cloned,
       name: `${displayShapeName(target)} – ${t("shell.stackLid")}`,
       height,
       x: target.x + width + 10,
       elevation: 0,
       locked: false,
+      shapeLocked: undefined,
+      lidFor: undefined,
+      insertFor: undefined,
+      moldOf: undefined,
+      vasePartOf: undefined,
       edgeTreatments: undefined,
       edgeTreatmentHistory: undefined,
     });
-    const placed = [...shapesRef.current, lid];
     const sourceProjectId = projectInfoRef.current.projectId;
-    // Undone or another design opened while it was hollowed: there is no lid to put the result into.
-    const lidStillThere = () => projectInfoRef.current.projectId === sourceProjectId && shapesRef.current.some((candidate) => candidate.id === lid.id);
-    commitShapes(placed, lid.id);
     setShellTool((current) => current ? { ...current, busy: true, error: null } : current);
-    // The lid is in the design and gets its walls whatever the panel does; only a panel opened since is left alone.
     const run = shellRunRef.current;
     // A preview still at work comes back first: the CAD worker holds one body at a time.
     void shellPreviewRunnerRef.current.settled()
-      .then(() => shellShape(lid, wall, "top", shellTool.edges, lid, undefined, { stack }))
+      .then(() => shellShape(lid, wall, "top", shellTool.edges, null, undefined, { stack }))
       .then((made) => {
-        if (lidStillThere()) commitShapes(shapesRef.current.map((candidate) => candidate.id === lid.id ? made : candidate), made.id, t("status.shelled", { size: Number(wall.toFixed(2)) }));
+        if (projectInfoRef.current.projectId === sourceProjectId && !historyViewStateRef.current) {
+          commitShapes([...shapesRef.current, made], made.id, t("status.shelled", { size: Number(wall.toFixed(2)) }));
+        }
         if (shellRunRef.current === run) setShellTool(null);
       })
       .catch((error: unknown) => {
         const message = error instanceof Error ? localizedError(error.message) : String(error);
-        if (lidStillThere()) commitShapes(shapesRef.current.filter((candidate) => candidate.id !== lid.id), shapesRef.current.some((candidate) => candidate.id === target.id) ? target.id : null);
         if (shellRunRef.current === run) setShellTool((current) => current ? { ...current, busy: false, error: message } : current);
       });
   }, [commitShapes, selectedShape, selectedShapes.length, shellShape, shellTool]);
@@ -12822,6 +12854,7 @@ export function LayerlingEditor({
    * the body changed meanwhile, nothing happens: the next round picks it up.
    */
   const replaceRebuiltShape = useCallback((staleId: string, fingerprint: string, rebuilt: WorkplaneShape, lids?: { before: WorkplaneShape[]; after: WorkplaneShape[] }) => {
+    if (historyViewStateRef.current) return false;
     const current = shapesRef.current;
     if (!current.some((shape) => shape.id === staleId && projectShapesFingerprint([shape]) === fingerprint)) return false;
     let next = current.map((shape) => shape.id === staleId ? canonicalizeShape(rebuilt) : shape);
@@ -12908,8 +12941,8 @@ export function LayerlingEditor({
   const shellRebuildFailedRef = useRef(new Set<string>());
   const [shellRebuildRound, setShellRebuildRound] = useState(0);
   useEffect(() => {
-    if (projectInteractionActive || edgeModifier || shellTool || deleteFaceTool || shellRebuildBusyRef.current) return;
-    const stale = shapes.find((shape) => !shape.locked && shellNeedingRebuild(shape) && !shellRebuildFailedRef.current.has(projectShapesFingerprint([shape])));
+    if (historyViewState || projectInteractionActive || edgeModifier || shellTool || deleteFaceTool || shellRebuildBusyRef.current) return;
+    const stale = shapes.find((shape) => !bodyLocked(shape) && shellNeedingRebuild(shape) && !shellRebuildFailedRef.current.has(projectShapesFingerprint([shape])));
     if (!stale) return;
     const timer = window.setTimeout(() => {
       const entry = shellNeedingRebuild(stale);
@@ -12946,7 +12979,7 @@ export function LayerlingEditor({
         });
     }, 250);
     return () => window.clearTimeout(timer);
-  }, [deleteFaceTool, edgeModifier, projectInteractionActive, rehollowedShape, replaceRebuiltShape, shapes, shellRebuildRound, shellTool]);
+  }, [deleteFaceTool, edgeModifier, historyViewState, projectInteractionActive, rehollowedShape, replaceRebuiltShape, shapes, shellRebuildRound, shellTool]);
 
   /**
    * A textured hollow body that has been resized: its hollowing is made again at the new size (a Gridfinity floor takes
@@ -12957,9 +12990,9 @@ export function LayerlingEditor({
   const textureRebuildFailedRef = useRef(new Set<string>());
   const [textureRebuildRound, setTextureRebuildRound] = useState(0);
   useEffect(() => {
-    if (projectInteractionActive || edgeModifier || shellTool || deleteFaceTool || shellRebuildBusyRef.current || textureRebuildBusyRef.current) return;
+    if (historyViewState || projectInteractionActive || edgeModifier || shellTool || deleteFaceTool || shellRebuildBusyRef.current || textureRebuildBusyRef.current) return;
     const stale = shapes.find((shape) => {
-      if (shape.locked || !shape.surfaceTexture || !canChangeSurfaceTexture(shape)) return false;
+      if (bodyLocked(shape) || !shape.surfaceTexture || !canChangeSurfaceTexture(shape)) return false;
       const under = shapeUnderSurfaceTexture(shape);
       return Boolean(under && shellNeedingRebuild(under)) && !textureRebuildFailedRef.current.has(projectShapesFingerprint([shape]));
     });
@@ -13034,8 +13067,8 @@ export function LayerlingEditor({
    */
   const lidGroupFailedRef = useRef(new Set<string>());
   useEffect(() => {
-    if (projectInteractionActive || edgeModifier || shellTool || deleteFaceTool || lidTool || openGroups.length || shellRebuildBusyRef.current) return;
-    const stale = shapes.find((shape) => !shape.locked && Boolean(shape.groupedShapes?.length) && lidGroupStretched(shape)
+    if (historyViewState || projectInteractionActive || edgeModifier || shellTool || deleteFaceTool || lidTool || openGroups.length || shellRebuildBusyRef.current) return;
+    const stale = shapes.find((shape) => !bodyLocked(shape) && Boolean(shape.groupedShapes?.length) && lidGroupStretched(shape)
       && lidsAllOnTop(shapes, shape)
       && lidGroupBody(shape) !== null && !lidGroupFailedRef.current.has(projectShapesFingerprint([shape])));
     if (!stale) return;
@@ -13164,13 +13197,13 @@ export function LayerlingEditor({
    * editor closed meanwhile), and the command is then not run (Antigravity, #2591 round 1).
    */
   const waitForSketchRebuilds = useCallback((stopped: () => boolean) => waitWhile(
-    () => sketchRebuildBusyRef.current || (!sketchRebuildHeldRef.current && shapesRef.current.some((shape) => (sketchBodyStretch(shape) || revolveBodyStretch(shape)?.kind === "round")
+    () => sketchRebuildBusyRef.current || (!sketchRebuildHeldRef.current && shapesRef.current.some((shape) => !bodyLocked(shape) && (sketchBodyStretch(shape) || revolveBodyStretch(shape)?.kind === "round")
       && !sketchRebuildFailedRef.current.has(projectShapesFingerprint([shape])))),
     { maxMs: SKETCH_REBUILD_WAIT_MS, stopped },
   ), []);
   useEffect(() => {
-    if (projectInteractionActive || edgeModifier || shellTool || deleteFaceTool || sketchActive || sketchRebuildBusyRef.current) return;
-    const stale = shapes.find((shape) => (sketchBodyStretch(shape) || revolveBodyStretch(shape)?.kind === "round") && !sketchRebuildFailedRef.current.has(projectShapesFingerprint([shape])));
+    if (historyViewState || projectInteractionActive || edgeModifier || shellTool || deleteFaceTool || sketchActive || sketchRebuildBusyRef.current) return;
+    const stale = shapes.find((shape) => !bodyLocked(shape) && (sketchBodyStretch(shape) || revolveBodyStretch(shape)?.kind === "round") && !sketchRebuildFailedRef.current.has(projectShapesFingerprint([shape])));
     if (!stale?.sketchProfile) return;
     const timer = window.setTimeout(() => {
       const stretch = sketchBodyStretch(stale);
@@ -13324,6 +13357,7 @@ export function LayerlingEditor({
   const relayNewerEdgeTreatments = useCallback(async (shapeId: string, entries: EdgeTreatmentHistoryEntry[], preset: { kind: CadModifierKind; amount: number; chamferAngle: number; endAmount?: number | null; concave?: boolean; edgeIds: number[] }) => {
     const applied = shapesRef.current.find((shape) => shape.id === shapeId);
     if (!applied) return;
+    const sourceProjectId = projectInfoRef.current.projectId;
     const fingerprint = projectShapesFingerprint([applied]);
     setNotice(t("status.edgeNewerRelaying", { count: entries.length }), true);
     let rebuilt = applied;
@@ -13335,9 +13369,14 @@ export function LayerlingEditor({
         skipped += 1;
       }
     }
-    if (rebuilt !== applied && !replaceRebuiltShape(shapeId, fingerprint, rebuilt)) {
-      // The body was changed while they were laid: it stays as it is now, without them.
-      setNotice(t("status.edgeNewerChanged"));
+    if (projectInfoRef.current.projectId !== sourceProjectId || historyViewStateRef.current) return;
+    if (rebuilt !== applied) {
+      if (!replaceRebuiltShape(shapeId, fingerprint, rebuilt)) {
+        // The body was changed while they were laid: it stays as it is now, without them.
+        setNotice(t("status.edgeNewerChanged"));
+        return;
+      }
+    } else if (!shapesRef.current.some((shape) => shape.id === shapeId && projectShapesFingerprint([shape]) === fingerprint)) {
       return;
     }
     setNotice(skipped > 0
@@ -28411,7 +28450,7 @@ export function LayerlingEditor({
           onKeepBothChange={(keepBoth) => setCutOutTool((current) => current ? { ...current, keepBoth, error: null } : current)}
           onSwap={() => setCutOutTool((current) => current ? { ...current, partId: current.hostId, hostId: current.partId, error: null } : current)}
           onApply={applyCutOutTool}
-          onCancel={() => setCutOutTool(null)}
+          onCancel={() => { cutOutRunRef.current += 1; setCutOutTool(null); }}
         />
       ) : null}
       {punchTool ? (
@@ -28429,7 +28468,7 @@ export function LayerlingEditor({
           onClearanceChange={(value) => setPunchTool((current) => current ? { ...current, clearance: value, error: null } : current)}
           onSwap={() => setPunchTool((current) => current ? { ...current, punchId: current.targetId, targetId: current.punchId, error: null } : current)}
           onApply={applyPunchTool}
-          onCancel={() => setPunchTool(null)}
+          onCancel={() => { punchRunRef.current += 1; setPunchTool(null); }}
         />
       ) : null}
       {shellTool?.mode === "offset" && selectedShape ? (
