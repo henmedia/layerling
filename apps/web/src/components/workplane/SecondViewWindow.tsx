@@ -25,7 +25,7 @@ import { viewPixelRatioFor } from "@/components/workplane/viewportScene";
 import { SecondViewCameraBar } from "@/components/workplane/SecondViewCameraBar";
 import { ViewCube } from "@/components/workplane/ViewCube";
 import { RENDER_LAYER_HELPERS, type ThreeState } from "@/components/workplane/ViewportOverlays";
-import { leftButtonCameraAction } from "@/lib/cameraMouseButtons";
+import { cameraButtonsFor, leftButtonCameraAction, slicerLeftTurn } from "@/lib/cameraMouseButtons";
 import { t } from "@/lib/i18n";
 import { placementOf, writeSecondViewPlacement } from "@/lib/secondViewPlacement";
 import { localStorageOrNull, viewPageReady } from "@/components/workplane/secondViewWindowSupport";
@@ -43,21 +43,39 @@ import { onTheWorkplane, suppressHoverHints } from "@/lib/hoverHints";
  * the view keys turn its camera only; the design is edited in the main window.
  */
 
-/** The OrbitControls settings the second view takes over from the 3D view's camera. */
-const SHARED_CONTROL_SETTINGS = [
+/** The OrbitControls settings the second view keeps in sync with the 3D view while open. */
+const LIVE_CONTROL_SETTINGS = [
   "enableDamping",
   "rotateSpeed",
   "zoomSpeed",
   "panSpeed",
   "screenSpacePanning",
   "zoomToCursor",
-  "minDistance",
-  "maxDistance",
-  "minPolarAngle",
-  "maxPolarAngle",
-  "minZoom",
-  "maxZoom",
 ] as const;
+
+/** Copies live camera-control settings and mouse-scheme buttons from the main 3D view to the second view. */
+export function syncSecondViewControlSettings(
+  controls: Pick<OrbitControls, (typeof LIVE_CONTROL_SETTINGS)[number] | "mouseButtons">,
+  main: Pick<ThreeState, "controls" | "mouseScheme">,
+) {
+  const target = controls as unknown as Record<string, unknown>;
+  const source = main.controls as unknown as Record<string, unknown>;
+  for (const name of LIVE_CONTROL_SETTINGS) {
+    if (target[name] !== source[name]) target[name] = source[name];
+  }
+  const buttons = cameraButtonsFor(main.mouseScheme);
+  if (controls.mouseButtons.MIDDLE !== buttons.MIDDLE) controls.mouseButtons.MIDDLE = buttons.MIDDLE;
+  if (controls.mouseButtons.RIGHT !== buttons.RIGHT) controls.mouseButtons.RIGHT = buttons.RIGHT;
+}
+
+/** What the left button does on pointerdown in the second view, following the active mouse scheme. */
+export function secondViewLeftButtonAction(
+  scheme: ThreeState["mouseScheme"],
+  event: Pick<PointerEvent, "button" | "pointerType" | "shiftKey" | "altKey" | "ctrlKey" | "metaKey">,
+  mac?: boolean,
+): THREE.MOUSE | null {
+  return leftButtonCameraAction(event, mac) ?? (slicerLeftTurn(scheme, event) ? THREE.MOUSE.ROTATE : null);
+}
 
 type SecondViewWindowProps = {
   popup: Window;
@@ -236,11 +254,14 @@ export function SecondViewWindow({ popup, showHoverHints = true, hoverHintsOffOn
     // It opens looking where the 3D view looks.
     const camera = main.camera.clone();
     const controls = new OrbitControls(camera, canvas);
-    const settings = controls as unknown as Record<string, unknown>;
-    SHARED_CONTROL_SETTINGS.forEach((name) => {
-      settings[name] = main.controls[name];
-    });
-    controls.mouseButtons = { LEFT: null, MIDDLE: THREE.MOUSE.PAN, RIGHT: THREE.MOUSE.ROTATE };
+    controls.minDistance = main.controls.minDistance;
+    controls.maxDistance = main.controls.maxDistance;
+    controls.minPolarAngle = main.controls.minPolarAngle;
+    controls.maxPolarAngle = main.controls.maxPolarAngle;
+    controls.minZoom = main.controls.minZoom;
+    controls.maxZoom = main.controls.maxZoom;
+    controls.mouseButtons = { LEFT: null, ...cameraButtonsFor(main.mouseScheme) };
+    syncSecondViewControlSettings(controls, main);
     controls.target.copy(main.controls.target);
     controls.update();
     const rig: CameraRig = { renderer, camera, controls, needsRender: true, focusReach: null };
@@ -250,12 +271,15 @@ export function SecondViewWindow({ popup, showHoverHints = true, hoverHintsOffOn
     const requestRender = () => {
       rig.needsRender = true;
     };
-    // The same buttons as in the 3D view: right turns, middle pans, Ctrl or Cmd with the left button moves (#654).
+    // Follow the main view's mouse scheme (layerling or slicer) and Ctrl/Cmd left-drag (#654, #1013).
     const configureMouseButtons = (event: PointerEvent) => {
-      controls.mouseButtons.LEFT = leftButtonCameraAction(event);
+      const scheme = threeRef.current?.mouseScheme;
+      controls.mouseButtons.LEFT = secondViewLeftButtonAction(scheme, event);
+      Object.assign(controls.mouseButtons, cameraButtonsFor(scheme));
     };
     const resetMouseButtons = () => {
       controls.mouseButtons.LEFT = null;
+      Object.assign(controls.mouseButtons, cameraButtonsFor(threeRef.current?.mouseScheme));
     };
     const preventContextMenu = (event: MouseEvent) => event.preventDefault();
     const resize = () => {
@@ -335,6 +359,7 @@ export function SecondViewWindow({ popup, showHoverHints = true, hoverHintsOffOn
       frameId = popup.requestAnimationFrame(animate);
       const state = threeRef.current;
       if (!state) return;
+      syncSecondViewControlSettings(controls, state);
       const now = performance.now();
       const turning = stepCameraTurn(rig, now);
       controls.dampingFactor = timedCameraDamping(now - lastFrameAt);
