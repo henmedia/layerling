@@ -1744,6 +1744,7 @@ export function SecondaryToolbar({
     if (longPressRef.current) window.clearTimeout(longPressRef.current.timer);
     longPressRef.current = null;
   };
+  useEffect(() => endLongPress, []);
   const longPressHandlers = {
     onPointerDownCapture: (event: ReactPointerEvent) => {
       endLongPress();

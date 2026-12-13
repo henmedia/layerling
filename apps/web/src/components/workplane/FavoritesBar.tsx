@@ -45,6 +45,11 @@ function FavoriteSlots({ items, vertical }: { items: FavoriteItem[]; vertical: b
    */
   const touchRef = useRef<{ pointerId: number; id: string; x: number; y: number; timer: number; lifted: boolean; moved: boolean } | null>(null);
   const swallowClickRef = useRef(false);
+  const swallowTimerRef = useRef<number | null>(null);
+  useEffect(() => () => {
+    if (touchRef.current) window.clearTimeout(touchRef.current.timer);
+    if (swallowTimerRef.current !== null) window.clearTimeout(swallowTimerRef.current);
+  }, []);
   // On an iPad a long press on a draggable element starts the system's own drag and cancels the pointer, which ended
   // both the move and the long-press menu: a touch screen moves favourites by holding them instead.
   const [touchScreen] = useState(() => typeof window !== "undefined" && typeof window.matchMedia === "function" && window.matchMedia("(pointer: coarse)").matches);
@@ -114,7 +119,11 @@ function FavoriteSlots({ items, vertical }: { items: FavoriteItem[]; vertical: b
     if (!moved) return;
     swallowClickRef.current = true;
     // The click of this tap comes at once or not at all; a mouse click later must not be swallowed.
-    window.setTimeout(() => { swallowClickRef.current = false; }, 400);
+    if (swallowTimerRef.current !== null) window.clearTimeout(swallowTimerRef.current);
+    swallowTimerRef.current = window.setTimeout(() => {
+      swallowTimerRef.current = null;
+      swallowClickRef.current = false;
+    }, 400);
     const slot = slotAt(event.clientX, event.clientY);
     const target = slot?.dataset.favoriteSlot;
     if (slot && target) moveTo(touch.id, target, event.clientX, event.clientY, slot);
