@@ -6,12 +6,15 @@ import { designSaveState, designsSettled, releaseLeaveGuard } from "@/lib/leaveG
 import {
   fetchVersionInfo,
   isNewBuild,
+  isNewerThanRunning,
   looksLikeMissingProgramFile,
   PROGRAM_FILE_MISSING_EVENT,
   VERSION_CHECK_INTERVAL_MS,
   VERSION_LATER_MS,
   type VersionInfo,
 } from "@/lib/newVersionWatch";
+
+const RUNNING_VERSION = process.env.NEXT_PUBLIC_APP_VERSION ?? "";
 
 /** The editor listens for this and writes the design to the browser at once. */
 export const SAVE_NOW_EVENT = "layerling:save-now";
@@ -38,6 +41,10 @@ export function useNewVersionNotice() {
     if (!info) return;
     if (!started.current) {
       started.current = info;
+      if (isNewerThanRunning(RUNNING_VERSION, info)) {
+        announced.current = true;
+        setOffer({ latest: info, reason: "update" });
+      }
       return;
     }
     if (isNewBuild(started.current, info)) {
