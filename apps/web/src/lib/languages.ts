@@ -21,14 +21,17 @@ export type Language = (typeof LANGUAGES)[number];
 export const DEFAULT_LANGUAGE: Language = "en";
 
 /**
- * Tags that name a script or a region before a language entry of their own: browsers write
- * zh-Hans, zh-Hant, zh-HK and zh-MO instead of zh-CN and zh-TW.
+ * Tags that name a script, region, or macrolanguage before a language entry of their own:
+ * browsers write zh-Hans, zh-Hant, zh-HK, zh-MO and zh-SG instead of zh-CN and zh-TW, and
+ * generic no / no-NO for Norwegian Bokmål (nb).
  */
 export const LANGUAGE_TAG_ALIASES: Readonly<Record<string, Language>> = {
+  no: "nb",
   "zh-hans": "zh-cn",
   "zh-hant": "zh-tw",
   "zh-hk": "zh-tw",
   "zh-mo": "zh-tw",
+  "zh-sg": "zh-cn",
 };
 
 /** The words of a guide page that are not chapter text, in the language of the page. */
@@ -1227,5 +1230,9 @@ export function languageFromTag(tag: string | undefined | null): Language | null
     return LANGUAGE_TAG_ALIASES[withRegion];
   }
   const primary = subtags[0];
-  return isLanguage(primary) ? primary : null;
+  if (isLanguage(primary)) return primary;
+  if (primary && Object.prototype.hasOwnProperty.call(LANGUAGE_TAG_ALIASES, primary)) {
+    return LANGUAGE_TAG_ALIASES[primary];
+  }
+  return null;
 }

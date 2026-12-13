@@ -37,6 +37,30 @@ describe("audit gp-04: language tag and boot script prototype safety", () => {
     expect(painted(["zh-Hant-TW"])).toBe("zh-TW");
     expect(painted(["pt-BR"])).toBe("pt-BR");
   });
+
+  it("maps no/no-NO to nb and zh-SG to zh-cn while leaving generic pt unmapped", () => {
+    expect(languageFromTag("no")).toBe("nb");
+    expect(languageFromTag("no-NO")).toBe("nb");
+    expect(languageFromTag("NO-no")).toBe("nb");
+    expect(languageFromTag("zh-SG")).toBe("zh-cn");
+    expect(languageFromTag("zh-sg")).toBe("zh-cn");
+    expect(languageFromTag("pt")).toBeNull();
+    expect(languageFromTag("pt-BR")).toBe("pt-br");
+    expect(languageFromTag("pt-PT")).toBe("pt-pt");
+
+    const painted = (languages: string[], stored: string | null = null) => {
+      const documentElement = { lang: "" };
+      const run = new Function("document", "navigator", "localStorage", LANGUAGE_BOOT_SCRIPT);
+      run({ documentElement }, { languages, language: languages[0] }, { getItem: () => stored });
+      return documentElement.lang;
+    };
+
+    expect(painted(["no"])).toBe("nb");
+    expect(painted(["no-NO"])).toBe("nb");
+    expect(painted(["zh-SG"])).toBe("zh-CN");
+    expect(painted(["pt"])).toBe("en");
+    expect(painted(["toString-XX"])).toBe("en");
+  });
 });
 
 describe("audit gp-04: translated 2D sketch plate aria-label", () => {
