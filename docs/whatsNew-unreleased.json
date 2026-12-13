@@ -1,37 +1,6 @@
 [
   {
     "topic": {
-      "en": "Colour scheme",
-      "de": "Farbschema"
-    },
-    "title": {
-      "en": "Silver: a neutral light colour scheme",
-      "de": "Silber: ein neutrales helles Farbschema"
-    },
-    "body": {
-      "en": "Next to Light, Dark and Graphite there is now Silver: the light colour scheme with neutral grey surfaces instead of the warm beige ones, the orange accents stay. Pick it at the top right or in the workspace settings.\n\nA click into a number field now selects the whole value, so you can type over it straight away.",
-      "de": "Neben Hell, Dunkel und Graphit gibt es jetzt Silber: das helle Farbschema mit neutral grauen Flächen statt der warmen beigen, die orangen Akzente bleiben. Du wählst es oben rechts oder in den Arbeitsbereich-Einstellungen.\n\nEin Klick in ein Zahlenfeld markiert jetzt den ganzen Wert, du kannst ihn also gleich überschreiben."
-    }
-  },
-  {
-    "topic": {
-      "en": "Sketches",
-      "de": "Skizzen"
-    },
-    "title": {
-      "en": "Import SVG directly into the sketch editor",
-      "de": "SVG direkt in den Skizzeneditor importieren"
-    },
-    "body": {
-      "en": "The Draw group in sketch mode now has Import SVG, with a second entry to import directly as construction lines. Both closed outlines and open lines come in as editable sketch lines and Bézier curves at the size from the file, ready to move, scale or use straight away as a sweep path in one step.\n\nMake construction and Make solid now also work when several lines or a whole shape are selected at once, and if Finish sweep finds more than one path it now tells you how many separate chains there are.",
-      "de": "In der Gruppe Zeichnen des Skizzenmodus gibt es jetzt SVG importieren sowie einen zweiten Eintrag zum direkten Import als Hilfslinien. Sowohl geschlossene Umrisse als auch offene Linien kommen als bearbeitbare Skizzenlinien und Bézierkurven in der Größe aus der Datei herein – sofort beweglich, skalierbar oder direkt als Pfad zum Entlangziehen nutzbar.\n\nHilfslinie und Normale Linie funktionieren jetzt auch bei einer Mehrfachauswahl oder einer ganzen markierten Form, und wenn der Sweep mehr als einen Pfad findet, nennt die Meldung nun die genaue Anzahl getrennter Ketten."
-    },
-    "guide": {
-      "chapter": "sketches"
-    }
-  },
-  {
-    "topic": {
       "en": "Shapes and tools",
       "de": "Formen und Werkzeuge"
     },
@@ -150,21 +119,137 @@
   },
   {
     "topic": {
-      "en": "Schools",
-      "de": "Schulen"
+      "en": "Hole pattern",
+      "de": "Lochmuster",
+      "ar": "نمط الثقوب"
     },
     "title": {
-      "en": "Teachers read their students' designs",
-      "da": "Lærere læser deres elevers designs",
-      "de": "Lehrkräfte sehen die Entwürfe ihrer Schüler"
+      "en": "The bolt circle on a round face",
+      "da": "Hulkredsen på en rund flade",
+      "de": "Der Lochkreis auf einer runden Fläche",
+      "ar": "دائرة البراغي على وجه مستدير"
     },
     "body": {
-      "en": "For layerling on your own school server behind a sign-in: the new setting LAYERLING_TEACHERS names the teachers. Their server tab then shows a Students folder with every student's folder.\n\nThe students' designs are read only there. Opening one makes a copy in the teacher's own folder, so the student's file stays exactly as the student left it. Students still see only their own folder.",
-      "da": "For layerling på din egen skoleserver med en godkendende proxy foran: den nye indstilling LAYERLING_TEACHERS tager lærernes loginnavne. Deres serverfane viser så en mappe \"Elever\" med alle elevers mapper.\n\nElevers designs kan kun læses der. Når du åbner et, laves en kopi i lærerens egen mappe, så elevens fil forbliver præcis som eleven efterlod den. Elever ser stadig kun deres egen mappe.",
-      "de": "Für layerling auf dem eigenen Schulserver hinter einer Anmeldung: Die neue Einstellung LAYERLING_TEACHERS nennt die Lehrkräfte. Ihr Server-Reiter zeigt dann einen Ordner Schüler mit den Ordnern aller Schülerinnen und Schüler.\n\nDie Entwürfe dort lassen sich nur lesen. Öffnen legt eine Kopie im eigenen Ordner der Lehrkraft an, die Datei des Schülers bleibt also genau so, wie er sie hinterlassen hat. Schülerinnen und Schüler sehen weiter nur ihren eigenen Ordner."
+      "en": "Mounting holes on a round face, such as the lid of a round box, now show the diameter of the bolt circle their middles lie on, so you can set it as you would on a drawing. The box under the distance then reads \"Measured to the hole's middle (bolt circle)\".",
+      "da": "Monteringshuller på en rund flade, for eksempel låget på en rund kasse, viser nu diameteren af den hulkreds, deres midter ligger på, så du kan sætte den, som du ville på en tegning. Boksen under afstanden hedder så \"Målt til hullets midte (hulkreds)\".",
+      "de": "Montagelöcher auf einer runden Fläche, etwa dem Deckel einer runden Dose, zeigen jetzt den Durchmesser des Lochkreises, auf dem ihre Mitten liegen. So stellst du ihn ein wie auf einer Zeichnung. Das Kästchen unter dem Abstand heißt dann „Bis zur Lochmitte gemessen (Lochkreis)“.",
+      "ar": "ثقوب التثبيت على وجه مستدير، كغطاء علبة دائرية، تعرض الآن قطر دائرة الثقوب التي تقع مراكزها عليها، فتضبطه كما في الرسم الهندسي. ويُقرأ المربع تحت المسافة حينئذ «مقاسة إلى منتصف الثقب (دائرة الثقوب)»."
+    }
+  },
+  {
+    "topic": {
+      "en": "Name tag",
+      "de": "Namensschild"
+    },
+    "title": {
+      "en": "Name on two lines, on a rectangular plate",
+      "da": "Navn på to linjer, på en rektangulær plade",
+      "de": "Name in zwei Zeilen, auf rechteckiger Platte"
+    },
+    "body": {
+      "en": "A name tag can now look like a classic badge. \"Name on two lines\" breaks the name at the first space and sets the words one under the other, each line centred; the letters keep their size.\n\n\"Rectangular plate\" turns every layer under the letters into a rectangle round the whole text and the logo, instead of following the letters. A layer's extra width sets the margin and rounds the corners, so a logo on the left and the name on two lines give the badge you know from a convention.\n\nBoth switches are in the Name tag card, and in MCP `layerling_layer_text` takes `twoLines` and `plate`.",
+      "da": "Et navneskilt kan nu se ud som et klassisk skilt. \"Navn på to linjer\" deler navnet ved det første mellemrum og sætter ordene under hinanden, hver linje centreret; bogstaverne beholder deres størrelse.\n\n\"Rektangulær plade\" gør hvert lag under bogstaverne til et rektangel omkring hele teksten og logoet i stedet for at følge bogstavernes kontur. Et lags ekstra bredde bestemmer marginen og runder hjørnerne, så et logo til venstre og navnet på to linjer giver det skilt, du kender fra en konference.\n\nBegge kontakter er i kortet \"Navneskilt\", og i MCP tager `layerling_layer_text` `twoLines` og `plate`.",
+      "de": "Ein Namensschild kann jetzt aussehen wie ein klassisches Anstecker-Schild. „Name in zwei Zeilen“ bricht den Namen am ersten Leerzeichen um und setzt die Wörter untereinander, jede Zeile mittig; die Buchstaben behalten ihre Größe.\n\n„Rechteckige Platte“ macht jede Ebene unter den Buchstaben zu einem Rechteck um den ganzen Text und das Logo, statt den Buchstaben zu folgen. Die zusätzliche Breite einer Ebene bestimmt den Rand und rundet die Ecken. Mit einem Logo links und dem Namen in zwei Zeilen entsteht das Schild, wie man es von Kongressen kennt.\n\nBeide Schalter stehen in der Karte Namensschild; in MCP nimmt `layerling_layer_text` `twoLines` und `plate`."
+    }
+  },
+  {
+    "topic": {
+      "en": "Sketches",
+      "de": "Skizzen"
+    },
+    "title": {
+      "en": "Import SVG directly into the sketch editor",
+      "de": "SVG direkt in den Skizzeneditor importieren"
+    },
+    "body": {
+      "en": "The Draw group in sketch mode now has Import SVG, with a second entry to import directly as construction lines. Both closed outlines and open lines come in as editable sketch lines and Bézier curves at the size from the file, ready to move, scale or use straight away as a sweep path in one step.\n\nMake construction and Make solid now also work when several lines or a whole shape are selected at once, and if Finish sweep finds more than one path it now tells you how many separate chains there are.",
+      "de": "In der Gruppe Zeichnen des Skizzenmodus gibt es jetzt SVG importieren sowie einen zweiten Eintrag zum direkten Import als Hilfslinien. Sowohl geschlossene Umrisse als auch offene Linien kommen als bearbeitbare Skizzenlinien und Bézierkurven in der Größe aus der Datei herein – sofort beweglich, skalierbar oder direkt als Pfad zum Entlangziehen nutzbar.\n\nHilfslinie und Normale Linie funktionieren jetzt auch bei einer Mehrfachauswahl oder einer ganzen markierten Form, und wenn der Sweep mehr als einen Pfad findet, nennt die Meldung nun die genaue Anzahl getrennter Ketten."
     },
     "guide": {
-      "chapter": "offline"
+      "chapter": "sketches"
+    }
+  },
+  {
+    "topic": {
+      "en": "Workplane",
+      "de": "Arbeitsebene"
+    },
+    "title": {
+      "en": "A click on the plate gives the normal workplane",
+      "da": "Et klik på pladen giver det normale arbejdsplan",
+      "de": "Ein Klick auf die Platte gibt die normale Arbeitsebene"
+    },
+    "body": {
+      "en": "Press W and click the empty plate: the workplane is the normal one again, covering the whole plate with its grid and the origin in the middle. That is the quickest way back from a face, without looking for the reset button.\n\nTo put the workplane flat at a spot on the plate instead, hold Alt (Option on a Mac) while you click.",
+      "da": "Tryk W og klik på den tomme plade: arbejdsplanet er det normale igen, hele pladen med sit gitter og nulpunktet i midten. Det er den hurtigste vej tilbage fra en flade, uden at lede efter nulstillingsknappen.\n\nFor i stedet at lægge arbejdsplanet fladt et sted på pladen holder du Alt (Option på en Mac) nede, mens du klikker.",
+      "de": "Drücke W und klicke auf die leere Platte: Die Arbeitsebene ist wieder die normale, über die ganze Platte mit ihrem Raster und dem Ursprung in der Mitte. So kommst du von einer Fläche am schnellsten zurück, ohne den Zurücksetzen-Knopf zu suchen.\n\nWillst du die Arbeitsebene stattdessen an einer Stelle der Platte flach setzen, halte beim Klick Alt (am Mac Option) gedrückt."
+    }
+  },
+  {
+    "topic": {
+      "en": "Workplane",
+      "de": "Arbeitsebene"
+    },
+    "title": {
+      "de": "Bauraum-Warnung abschaltbar",
+      "en": "The build volume warning can be switched off"
+    },
+    "body": {
+      "de": "Unter Einstellungen > Arbeitsebene schaltet „Warnen, wenn Körper nicht in den Drucker passen“ die orange Meldung im Editor aus. So legst du Teile ungestört neben der Platte ab. Der Export warnt trotzdem.",
+      "en": "Under Settings > Workplane, \"Warn when bodies do not fit the printer\" turns off the orange message in the editor, so you can park parts beside the plate undisturbed. The export still warns."
+    },
+    "guide": {
+      "section": "settingsWorkplane"
+    }
+  },
+  {
+    "topic": {
+      "en": "View bar",
+      "de": "Ansichtsleiste",
+      "ar": "شريط العرض"
+    },
+    "title": {
+      "en": "Take buttons out of the view bar",
+      "da": "Tag knapper ud af visningsbjælken",
+      "de": "Knöpfe aus der Ansichtsleiste nehmen",
+      "ar": "أزِل أزرارًا من شريط العرض"
+    },
+    "body": {
+      "en": "Like the ribbon, the view bar can now be thinned out: under Settings > Ribbon, \"Buttons in the view bar\" lists every button with a tick. Take out what you never use; a group with no button left disappears, and Show all brings everything back. The keys and the command search still run what you took out.\n\nThe short messages after a step also stay at the top left of the view, wherever you put the view cube; the settings and the guide now say so.",
+      "da": "Ligesom båndet kan visningsbjælken nu tyndes ud: under Indstillinger > Bånd lister \"Knapper i visningsbjælken\" alle knapper med et flueben. Tag ud, hvad du aldrig bruger; en gruppe uden knapper forsvinder, og \"Vis alle\" bringer alt tilbage. Tasterne og kommandosøgningen kører stadig, hvad du har taget ud.\n\nDe korte meldinger efter et skridt bliver også øverst til venstre i visningen, hvor du end placerer visningskuben; indstillingerne og guiden siger det nu.",
+      "de": "Wie das Menüband lässt sich jetzt auch die Ansichtsleiste ausdünnen: In den Einstellungen unter Menüband listet \"Knöpfe in der Ansichtsleiste\" jeden Knopf mit einem Haken. Nimm heraus, was du nie brauchst; eine Gruppe ohne Knopf verschwindet, und Alle zeigen holt alles zurück. Die Tasten und die Befehlssuche führen weiter aus, was du herausgenommen hast.\n\nDie kurzen Meldungen nach einem Schritt bleiben außerdem oben links in der Ansicht, wo auch immer der Ansichtswürfel liegt; Einstellungen und Anleitung sagen das jetzt.",
+      "ar": "يمكن الآن تخفيف شريط العرض مثل الشريط: تحت «الإعدادات > الشريط»، يسرد «الأزرار في شريط العرض» كل زر مع علامة. أزِل ما لا تستخدمه أبدًا؛ والمجموعة التي لا يبقى فيها زر تختفي، ويعيد «إظهار الكل» كل شيء. وتظل المفاتيح وبحث الأوامر تشغّل ما أزلته.\n\nكما تبقى الرسائل القصيرة بعد كل خطوة في أعلى يسار العرض أينما وضعت مكعب العرض؛ وتذكر الإعدادات والدليل ذلك الآن."
+    }
+  },
+  {
+    "topic": {
+      "en": "Object list",
+      "de": "Objektliste"
+    },
+    "title": {
+      "en": "Object list follows the selection, rename ends on any click",
+      "de": "Objektliste folgt der Auswahl, Umbenennen endet mit jedem Klick"
+    },
+    "body": {
+      "en": "Selecting a shape in the 3D view now scrolls the object list to that row when it is out of sight, while leaving already-visible rows where they are so clicking in the list never jumps.\n\nRenaming an object or a folder in the object list now finishes and keeps the new name when you click anywhere outside the input, including the 3D view or the panel's title bar, not only after pressing Enter.",
+      "de": "Wählst du eine Form in der 3D-Ansicht aus, rollt die Objektliste jetzt zu ihrem Eintrag, wenn er außerhalb des sichtbaren Bereichs liegt. Bereits sichtbare Zeilen bleiben ruhig stehen, sodass Klicks in der Liste nicht springen.\n\nDas Umbenennen eines Objekts oder Ordners in der Objektliste übernimmt den neuen Namen jetzt auch bei einem Klick irgendwo außerhalb des Feldes – einschließlich der 3D-Ansicht oder der Titelleiste –, nicht mehr nur mit Enter."
+    },
+    "guide": {
+      "section": "objectList"
+    }
+  },
+  {
+    "topic": {
+      "en": "Colour scheme",
+      "de": "Farbschema"
+    },
+    "title": {
+      "en": "Silver: a neutral light colour scheme",
+      "de": "Silber: ein neutrales helles Farbschema"
+    },
+    "body": {
+      "en": "Next to Light, Dark and Graphite there is now Silver: the light colour scheme with neutral grey surfaces instead of the warm beige ones, the orange accents stay. Pick it at the top right or in the workspace settings.\n\nA click into a number field now selects the whole value, so you can type over it straight away.",
+      "de": "Neben Hell, Dunkel und Graphit gibt es jetzt Silber: das helle Farbschema mit neutral grauen Flächen statt der warmen beigen, die orangen Akzente bleiben. Du wählst es oben rechts oder in den Arbeitsbereich-Einstellungen.\n\nEin Klick in ein Zahlenfeld markiert jetzt den ganzen Wert, du kannst ihn also gleich überschreiben."
     }
   },
   {
@@ -181,6 +266,25 @@
       "en": "On the Server tab of the start page, folders can now be dragged onto another folder, onto .. or onto the breadcrumb line under the tabs. Each folder's menu also has Move to …, which lists every folder on the server and the top level so you can move a folder anywhere in one step, together with its designs, pictures and descriptions.",
       "da": "På fanen Server på startsiden kan mapper nu trækkes hen på en anden mappe, på .. eller på linjen under fanerne. Hver mappes menu har også \"Flyt til …\", som lister alle mapper på serveren og det øverste niveau, så du kan flytte en mappe hvor som helst i ét skridt, sammen med dens designs, billeder og beskrivelser.",
       "de": "Im Reiter „Server“ der Startseite lassen sich Ordner jetzt auf einen anderen Ordner, auf .. oder auf die Pfadzeile unter den Reitern ziehen. Im Menü jedes Ordners gibt es außerdem „Verschieben nach …“ mit allen Ordnern auf dem Server und der obersten Ebene, sodass ein Ordner samt Entwürfen, Vorschaubildern und Beschreibungen in einem Schritt umziehen kann."
+    }
+  },
+  {
+    "topic": {
+      "en": "Schools",
+      "de": "Schulen"
+    },
+    "title": {
+      "en": "Teachers read their students' designs",
+      "da": "Lærere læser deres elevers designs",
+      "de": "Lehrkräfte sehen die Entwürfe ihrer Schüler"
+    },
+    "body": {
+      "en": "For layerling on your own school server behind a sign-in: the new setting LAYERLING_TEACHERS names the teachers. Their server tab then shows a Students folder with every student's folder.\n\nThe students' designs are read only there. Opening one makes a copy in the teacher's own folder, so the student's file stays exactly as the student left it. Students still see only their own folder.",
+      "da": "For layerling på din egen skoleserver med en godkendende proxy foran: den nye indstilling LAYERLING_TEACHERS tager lærernes loginnavne. Deres serverfane viser så en mappe \"Elever\" med alle elevers mapper.\n\nElevers designs kan kun læses der. Når du åbner et, laves en kopi i lærerens egen mappe, så elevens fil forbliver præcis som eleven efterlod den. Elever ser stadig kun deres egen mappe.",
+      "de": "Für layerling auf dem eigenen Schulserver hinter einer Anmeldung: Die neue Einstellung LAYERLING_TEACHERS nennt die Lehrkräfte. Ihr Server-Reiter zeigt dann einen Ordner Schüler mit den Ordnern aller Schülerinnen und Schüler.\n\nDie Entwürfe dort lassen sich nur lesen. Öffnen legt eine Kopie im eigenen Ordner der Lehrkraft an, die Datei des Schülers bleibt also genau so, wie er sie hinterlassen hat. Schülerinnen und Schüler sehen weiter nur ihren eigenen Ordner."
+    },
+    "guide": {
+      "chapter": "offline"
     }
   },
   {
@@ -256,89 +360,17 @@
   },
   {
     "topic": {
-      "en": "Hole pattern",
-      "de": "Lochmuster",
-      "ar": "نمط الثقوب"
+      "en": "Fixes",
+      "de": "Fehlerbehebungen",
+      "ar": "إصلاحات"
     },
     "title": {
-      "en": "The bolt circle on a round face",
-      "da": "Hulkredsen på en rund flade",
-      "de": "Der Lochkreis auf einer runden Fläche",
-      "ar": "دائرة البراغي على وجه مستدير"
+      "de": "Verrunden einer Gruppe mit Senkungen, Messen ab der richtigen Ecke",
+      "en": "Rounding a group with countersinks, measuring from the right corner"
     },
     "body": {
-      "en": "Mounting holes on a round face, such as the lid of a round box, now show the diameter of the bolt circle their middles lie on, so you can set it as you would on a drawing. The box under the distance then reads \"Measured to the hole's middle (bolt circle)\".",
-      "da": "Monteringshuller på en rund flade, for eksempel låget på en rund kasse, viser nu diameteren af den hulkreds, deres midter ligger på, så du kan sætte den, som du ville på en tegning. Boksen under afstanden hedder så \"Målt til hullets midte (hulkreds)\".",
-      "de": "Montagelöcher auf einer runden Fläche, etwa dem Deckel einer runden Dose, zeigen jetzt den Durchmesser des Lochkreises, auf dem ihre Mitten liegen. So stellst du ihn ein wie auf einer Zeichnung. Das Kästchen unter dem Abstand heißt dann „Bis zur Lochmitte gemessen (Lochkreis)“.",
-      "ar": "ثقوب التثبيت على وجه مستدير، كغطاء علبة دائرية، تعرض الآن قطر دائرة الثقوب التي تقع مراكزها عليها، فتضبطه كما في الرسم الهندسي. ويُقرأ المربع تحت المسافة حينئذ «مقاسة إلى منتصف الثقب (دائرة الثقوب)»."
-    }
-  },
-  {
-    "topic": {
-      "en": "View bar",
-      "de": "Ansichtsleiste",
-      "ar": "شريط العرض"
-    },
-    "title": {
-      "en": "Take buttons out of the view bar",
-      "da": "Tag knapper ud af visningsbjælken",
-      "de": "Knöpfe aus der Ansichtsleiste nehmen",
-      "ar": "أزِل أزرارًا من شريط العرض"
-    },
-    "body": {
-      "en": "Like the ribbon, the view bar can now be thinned out: under Settings > Ribbon, \"Buttons in the view bar\" lists every button with a tick. Take out what you never use; a group with no button left disappears, and Show all brings everything back. The keys and the command search still run what you took out.\n\nThe short messages after a step also stay at the top left of the view, wherever you put the view cube; the settings and the guide now say so.",
-      "da": "Ligesom båndet kan visningsbjælken nu tyndes ud: under Indstillinger > Bånd lister \"Knapper i visningsbjælken\" alle knapper med et flueben. Tag ud, hvad du aldrig bruger; en gruppe uden knapper forsvinder, og \"Vis alle\" bringer alt tilbage. Tasterne og kommandosøgningen kører stadig, hvad du har taget ud.\n\nDe korte meldinger efter et skridt bliver også øverst til venstre i visningen, hvor du end placerer visningskuben; indstillingerne og guiden siger det nu.",
-      "de": "Wie das Menüband lässt sich jetzt auch die Ansichtsleiste ausdünnen: In den Einstellungen unter Menüband listet \"Knöpfe in der Ansichtsleiste\" jeden Knopf mit einem Haken. Nimm heraus, was du nie brauchst; eine Gruppe ohne Knopf verschwindet, und Alle zeigen holt alles zurück. Die Tasten und die Befehlssuche führen weiter aus, was du herausgenommen hast.\n\nDie kurzen Meldungen nach einem Schritt bleiben außerdem oben links in der Ansicht, wo auch immer der Ansichtswürfel liegt; Einstellungen und Anleitung sagen das jetzt.",
-      "ar": "يمكن الآن تخفيف شريط العرض مثل الشريط: تحت «الإعدادات > الشريط»، يسرد «الأزرار في شريط العرض» كل زر مع علامة. أزِل ما لا تستخدمه أبدًا؛ والمجموعة التي لا يبقى فيها زر تختفي، ويعيد «إظهار الكل» كل شيء. وتظل المفاتيح وبحث الأوامر تشغّل ما أزلته.\n\nكما تبقى الرسائل القصيرة بعد كل خطوة في أعلى يسار العرض أينما وضعت مكعب العرض؛ وتذكر الإعدادات والدليل ذلك الآن."
-    }
-  },
-  {
-    "topic": {
-      "en": "Workplane",
-      "de": "Arbeitsebene"
-    },
-    "title": {
-      "en": "A click on the plate gives the normal workplane",
-      "da": "Et klik på pladen giver det normale arbejdsplan",
-      "de": "Ein Klick auf die Platte gibt die normale Arbeitsebene"
-    },
-    "body": {
-      "en": "Press W and click the empty plate: the workplane is the normal one again, covering the whole plate with its grid and the origin in the middle. That is the quickest way back from a face, without looking for the reset button.\n\nTo put the workplane flat at a spot on the plate instead, hold Alt (Option on a Mac) while you click.",
-      "da": "Tryk W og klik på den tomme plade: arbejdsplanet er det normale igen, hele pladen med sit gitter og nulpunktet i midten. Det er den hurtigste vej tilbage fra en flade, uden at lede efter nulstillingsknappen.\n\nFor i stedet at lægge arbejdsplanet fladt et sted på pladen holder du Alt (Option på en Mac) nede, mens du klikker.",
-      "de": "Drücke W und klicke auf die leere Platte: Die Arbeitsebene ist wieder die normale, über die ganze Platte mit ihrem Raster und dem Ursprung in der Mitte. So kommst du von einer Fläche am schnellsten zurück, ohne den Zurücksetzen-Knopf zu suchen.\n\nWillst du die Arbeitsebene stattdessen an einer Stelle der Platte flach setzen, halte beim Klick Alt (am Mac Option) gedrückt."
-    }
-  },
-  {
-    "topic": {
-      "en": "Name tag",
-      "de": "Namensschild"
-    },
-    "title": {
-      "en": "Name on two lines, on a rectangular plate",
-      "da": "Navn på to linjer, på en rektangulær plade",
-      "de": "Name in zwei Zeilen, auf rechteckiger Platte"
-    },
-    "body": {
-      "en": "A name tag can now look like a classic badge. \"Name on two lines\" breaks the name at the first space and sets the words one under the other, each line centred; the letters keep their size.\n\n\"Rectangular plate\" turns every layer under the letters into a rectangle round the whole text and the logo, instead of following the letters. A layer's extra width sets the margin and rounds the corners, so a logo on the left and the name on two lines give the badge you know from a convention.\n\nBoth switches are in the Name tag card, and in MCP `layerling_layer_text` takes `twoLines` and `plate`.",
-      "da": "Et navneskilt kan nu se ud som et klassisk skilt. \"Navn på to linjer\" deler navnet ved det første mellemrum og sætter ordene under hinanden, hver linje centreret; bogstaverne beholder deres størrelse.\n\n\"Rektangulær plade\" gør hvert lag under bogstaverne til et rektangel omkring hele teksten og logoet i stedet for at følge bogstavernes kontur. Et lags ekstra bredde bestemmer marginen og runder hjørnerne, så et logo til venstre og navnet på to linjer giver det skilt, du kender fra en konference.\n\nBegge kontakter er i kortet \"Navneskilt\", og i MCP tager `layerling_layer_text` `twoLines` og `plate`.",
-      "de": "Ein Namensschild kann jetzt aussehen wie ein klassisches Anstecker-Schild. „Name in zwei Zeilen“ bricht den Namen am ersten Leerzeichen um und setzt die Wörter untereinander, jede Zeile mittig; die Buchstaben behalten ihre Größe.\n\n„Rechteckige Platte“ macht jede Ebene unter den Buchstaben zu einem Rechteck um den ganzen Text und das Logo, statt den Buchstaben zu folgen. Die zusätzliche Breite einer Ebene bestimmt den Rand und rundet die Ecken. Mit einem Logo links und dem Namen in zwei Zeilen entsteht das Schild, wie man es von Kongressen kennt.\n\nBeide Schalter stehen in der Karte Namensschild; in MCP nimmt `layerling_layer_text` `twoLines` und `plate`."
-    }
-  },
-  {
-    "topic": {
-      "en": "Object list",
-      "de": "Objektliste"
-    },
-    "title": {
-      "en": "Object list follows the selection, rename ends on any click",
-      "de": "Objektliste folgt der Auswahl, Umbenennen endet mit jedem Klick"
-    },
-    "body": {
-      "en": "Selecting a shape in the 3D view now scrolls the object list to that row when it is out of sight, while leaving already-visible rows where they are so clicking in the list never jumps.\n\nRenaming an object or a folder in the object list now finishes and keeps the new name when you click anywhere outside the input, including the 3D view or the panel's title bar, not only after pressing Enter.",
-      "de": "Wählst du eine Form in der 3D-Ansicht aus, rollt die Objektliste jetzt zu ihrem Eintrag, wenn er außerhalb des sichtbaren Bereichs liegt. Bereits sichtbare Zeilen bleiben ruhig stehen, sodass Klicks in der Liste nicht springen.\n\nDas Umbenennen eines Objekts oder Ordners in der Objektliste übernimmt den neuen Namen jetzt auch bei einem Klick irgendwo außerhalb des Feldes – einschließlich der 3D-Ansicht oder der Titelleiste –, nicht mehr nur mit Enter."
-    },
-    "guide": {
-      "section": "objectList"
+      "de": "Eine Verrundung oder Fase an einer Gruppe mit Senkbohrungen klappt wieder, auch wenn die Senkungen schräg angeschnitten sind.\n\nBei Magnettasche und Gewindeeinsatz waren unter „Messen ab“ die unteren und oberen Ecken vertauscht. Jetzt stimmen sie mit dem überein, was du siehst.",
+      "en": "A fillet or chamfer on a group with countersunk holes works again, also when the countersinks are cut at an angle.\n\nFor the magnet pocket and the thread insert, the lower and upper corners under \"Measure from\" were swapped. They now match what you see."
     }
   },
   {
