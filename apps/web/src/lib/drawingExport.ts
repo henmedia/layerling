@@ -404,7 +404,8 @@ function drawSheet(
         else primitives.push({ ...primitive, at: translate(primitive.at) });
       }
     }
-    const captionTitle = title.length > 36 ? `${title.slice(0, 33)}...` : title;
+    const captionChars = Array.from(title);
+    const captionTitle = captionChars.length > 36 ? `${captionChars.slice(0, 33).join("")}...` : title;
     const caption = `${captionTitle} — ${view.name} · 1:1`;
     const cellWidth = view.id === "R" ? leftWidth : rightWidth;
     text([ox, y1 + Math.max(20, (view.room?.bottom ?? 0) + 7)], caption, Math.min(3, (cellWidth - 8) / textWidth(caption)), "middle");
@@ -442,7 +443,8 @@ function drawSheet(
   line([blockX + blockWidth / 2, titleTop + 14], [blockX + blockWidth / 2, titleTop + 25]);
   for (let column = 1; column < 3; column++) line([blockX + blockWidth * column / 3, titleTop + 25], [blockX + blockWidth * column / 3, height - MARGIN]);
   text([blockX + 3, titleTop + 4], `LAYERLING · ${paper ?? labels.customSheet} · ${labels.firstAngle}`, 2);
-  const displayTitle = title.length > 64 ? `${title.slice(0, 61)}...` : title;
+  const displayChars = Array.from(title);
+  const displayTitle = displayChars.length > 64 ? `${displayChars.slice(0, 61).join("")}...` : title;
   text([blockX + 3, titleTop + 10], displayTitle, Math.min(4, (blockWidth - 6) / Math.max(1, textWidth(displayTitle))));
   // Number / revision and name / date as typed in the export window (forum, Lofo): a long entry shrinks to fit
   // its half of the block, as the title does, and an empty one keeps the dash the sheet always had.

@@ -57,7 +57,7 @@ function cleanExportName(name: string) {
 }
 
 export function projectExportFileName(projectName: string, format: ProjectExportFormat) {
-  const safeProjectName = cleanExportName(projectName).slice(0, MAX_EXPORT_BASE_LENGTH);
+  const safeProjectName = sliceStartSafe(cleanExportName(projectName), MAX_EXPORT_BASE_LENGTH).replace(/[. ]+$/g, "");
   return `${safeProjectName || "layerling design"}.${format}`;
 }
 
