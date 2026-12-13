@@ -4789,6 +4789,8 @@ export const MESSAGES_ES: Partial<Record<MessageKey, string>> = {
   "skadis.splitHint": "Corta el tablero en piezas que caben cada una en la cama de tu impresora, unidas con colas de milano en el plano del tablero. Cada corte pasa entre las ranuras. Separar piezas las coloca por separado para imprimir.",
   "prop.skadisSplitBed": "Cama de impresión",
   "skadis.splitBedHint": "Piezas: {pieces} · la mayor {width} × {height} mm con sus lengüetas · uniones: {joints}",
+  "prop.skadisScrewSpacing": "Separación de tornillos",
+  "skadis.screwSpacingHint": "Más agujeros para tornillos en un tablero grande, separados aproximadamente esta distancia a lo ancho y a lo alto, cada uno donde su columna no tiene ranura, así ninguno tapa una ranura. 0: solo las cuatro esquinas. Agujeros: {screws}",
   "prop.skadisOpenLeft": "Borde izquierdo abierto",
   "prop.skadisOpenRight": "Borde derecho abierto",
   "prop.skadisOpenTop": "Borde superior abierto",

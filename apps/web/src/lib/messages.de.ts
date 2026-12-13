@@ -4709,6 +4709,8 @@ export const MESSAGES_DE: Record<MessageKey, string> = {
   "skadis.splitHint": "Teilt die Platte in Stücke, die jeweils auf das Druckbett passen, verbunden mit Schwalbenschwänzen in der Ebene der Platte. Jeder Schnitt läuft zwischen den Schlitzen. Teile trennen legt die Stücke zum Drucken einzeln hin.",
   "prop.skadisSplitBed": "Druckbett",
   "skadis.splitBedHint": "Stücke: {pieces} · das größte {width} × {height} mm mit Zungen · Verbindungen: {joints}",
+  "prop.skadisScrewSpacing": "Schraubenabstand",
+  "skadis.screwSpacingHint": "Mehr Schraublöcher auf einer großen Platte, etwa so weit auseinander, quer und nach oben, jedes dort, wo seine Spalte keinen Schlitz hat, sodass keines einen Schlitz verdeckt. 0: nur die vier Ecken. Schraublöcher: {screws}",
   "prop.skadisOpenLeft": "Linke Kante offen",
   "prop.skadisOpenRight": "Rechte Kante offen",
   "prop.skadisOpenTop": "Obere Kante offen",

@@ -4663,6 +4663,8 @@ export const MESSAGES_TH: Partial<Record<MessageKey, string>> = {
   "skadis.splitHint": "ตัดบอร์ดเป็นชิ้นที่แต่ละชิ้นวางบนฐานพิมพ์ของเครื่องได้ ต่อกันด้วยข้อต่อหางเหยี่ยวในระนาบของบอร์ด ทุกรอยตัดผ่านระหว่างช่อง «แยกชิ้นส่วน» จะวางชิ้นแยกกันเพื่อพิมพ์",
   "prop.skadisSplitBed": "ฐานพิมพ์",
   "skadis.splitBedHint": "ชิ้น: {pieces} · ใหญ่สุด {width} × {height} มม. รวมลิ้น · ข้อต่อ: {joints}",
+  "prop.skadisScrewSpacing": "ระยะห่างสกรู",
+  "skadis.screwSpacingHint": "เพิ่มรูสกรูบนแผงขนาดใหญ่ ห่างกันประมาณเท่านี้ทั้งแนวนอนและแนวตั้ง แต่ละรูอยู่ตรงที่คอลัมน์ของมันไม่มีช่อง จึงไม่บังช่องใดเลย 0: เฉพาะสี่มุม รูสกรู: {screws}",
   "prop.skadisOpenLeft": "เปิดขอบซ้าย",
   "prop.skadisOpenRight": "เปิดขอบขวา",
   "prop.skadisOpenTop": "เปิดขอบบน",

@@ -680,6 +680,11 @@ export type ShapeCustomization = {
   /** Skådis board: screw holes with bosses behind them in its four corners; on unless false. */
   skadisScrewHoles?: boolean;
   /**
+   * Skådis board: more screw holes than the four corners, about this many mm apart across and up the board, each where
+   * its column has no slot (Discussion #2533); 0 or unset the corners only.
+   */
+  skadisScrewSpacing?: number;
+  /**
    * A lid made by the Lid tool: the body it closes (its id; the group, where the lid's parts were grouped with the body),
    * the settings it was made with (lidTool.ts LidOptions), the loose parts lying beside it (a pin, clips, end plugs) and,
    * with labels, the middles of the box's compartments then (from the box's middle), so each label finds its compartment again.
@@ -2053,6 +2058,11 @@ export type WorkplaneShape = {
   skadisBoard?: number;
   /** Skådis board: screw holes with bosses behind them in its four corners; on unless false. */
   skadisScrewHoles?: boolean;
+  /**
+   * Skådis board: more screw holes than the four corners, about this many mm apart across and up the board, each where
+   * its column has no slot (Discussion #2533); 0 or unset the corners only.
+   */
+  skadisScrewSpacing?: number;
   /**
    * A lid made by the Lid tool: the body it closes (its id; the group, where the lid's parts were grouped with the body),
    * the settings it was made with (lidTool.ts LidOptions), the loose parts lying beside it (a pin, clips, end plugs) and,

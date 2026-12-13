@@ -5118,6 +5118,8 @@ export const MESSAGES_DA: Partial<Record<MessageKey, string>> = {
   "skadis.splitHint": "Deler pladen i stykker, der hver passer på din printers plade, samlet med svalehaler i pladens plan. Hvert snit går mellem slidserne. Adskil dele lægger stykkerne ud til print.",
   "prop.skadisSplitBed": "Printplade",
   "skadis.splitBedHint": "Stykker: {pieces} · største {width} × {height} mm med tunger · samlinger: {joints}",
+  "prop.skadisScrewSpacing": "Skrueafstand",
+  "skadis.screwSpacingHint": "Flere skruehuller på en stor tavle, cirka så langt fra hinanden på tværs og opad, hvert der, hvor dets søjle ikke har en slids, så intet dækker en slids. 0: kun de fire hjørner. Skruehuller: {screws}",
   "prop.skadisOpenLeft": "Åben venstre kant",
   "prop.skadisOpenRight": "Åben højre kant",
   "prop.skadisOpenTop": "Åben øverste kant",

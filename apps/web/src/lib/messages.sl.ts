@@ -3282,6 +3282,8 @@ export const MESSAGES_SL: Partial<Record<MessageKey, string>> = {
   "skadis.splitHint": "Razreže ploščo na kose, ki vsak posebej gredo na tiskalno ploščo tiskalnika, povezane z lastovičjimi repi v ravnini plošče. Vsak rez poteka med režami. Loči dele razporedi kose posebej za tisk.",
   "prop.skadisSplitBed": "Tiskalna plošča",
   "skadis.splitBedHint": "Kosi: {pieces} · največji {width} × {height} mm z jezički · spoji: {joints}",
+  "prop.skadisScrewSpacing": "Razmik vijakov",
+  "skadis.screwSpacingHint": "Več lukenj za vijake na veliki plošči, približno tako narazen po širini in višini, vsaka tam, kjer njen stolpec nima reže, zato nobena ne prekrije reže. 0: samo štirje koti. Luknje: {screws}",
   "prop.skadisOpenLeft": "Odprt levi rob",
   "prop.skadisOpenRight": "Odprt desni rob",
   "prop.skadisOpenTop": "Odprt zgornji rob",

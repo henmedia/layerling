@@ -4698,6 +4698,8 @@ export const MESSAGES_HE: Partial<Record<MessageKey, string>> = {
   "skadis.splitHint": "מחלק את הלוח לחלקים שכל אחד מהם נכנס על משטח המדפסת, מחוברים בזנבי יונה במישור הלוח. כל חיתוך עובר בין החריצים. «הפרדת חלקים» מניח את החלקים בנפרד להדפסה.",
   "prop.skadisSplitBed": "משטח הדפסה",
   "skadis.splitBedHint": "חלקים: {pieces} · הגדול {width} × {height} מ״מ עם הלשוניות · חיבורים: {joints}",
+  "prop.skadisScrewSpacing": "מרווח ברגים",
+  "skadis.screwSpacingHint": "עוד חורי ברגים בלוח גדול, במרחק של בערך כך זה מזה לרוחב ולגובה, כל אחד במקום שבו בעמודה שלו אין חריץ, כך שאף אחד לא מסתיר חריץ. 0: רק ארבע הפינות. חורי ברגים: {screws}",
   "prop.skadisOpenLeft": "קצה שמאלי פתוח",
   "prop.skadisOpenRight": "קצה ימני פתוח",
   "prop.skadisOpenTop": "קצה עליון פתוח",

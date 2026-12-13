@@ -4690,6 +4690,8 @@ export const MESSAGES_JA: Partial<Record<MessageKey, string>> = {
   "skadis.splitHint": "ボードを、それぞれがプリンターのベッドに収まるピースに分け、ボードの面内のアリ継ぎでつなぎます。切れ目はすべてスロットの間を通ります。「パーツを分離」で印刷用にピースを並べます。",
   "prop.skadisSplitBed": "プリントベッド",
   "skadis.splitBedHint": "ピース: {pieces} · 最大 {width} × {height} mm（舌部を含む）· 継ぎ手: {joints}",
+  "prop.skadisScrewSpacing": "ねじの間隔",
+  "skadis.screwSpacingHint": "大きなボードにねじ穴を増やします。横方向と縦方向にほぼこの間隔で、それぞれ列にスロットがない位置に置くので、スロットをふさぎません。0：四隅だけ。ねじ穴：{screws}",
   "prop.skadisOpenLeft": "左端を開く",
   "prop.skadisOpenRight": "右端を開く",
   "prop.skadisOpenTop": "上端を開く",

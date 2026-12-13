@@ -4661,6 +4661,8 @@ export const MESSAGES_ZH_CN: Partial<Record<MessageKey, string>> = {
   "skadis.splitHint": "把洞洞板切成每块都能放上打印机热床的小块，在板面内用燕尾榫连接。每条切口都从槽口之间穿过。用“分离部件”把各块分开摆放以便打印。",
   "prop.skadisSplitBed": "打印床",
   "skadis.splitBedHint": "块数：{pieces} · 最大一块 {width} × {height} mm（含榫舌）· 连接：{joints}",
+  "prop.skadisScrewSpacing": "螺丝间距",
+  "skadis.screwSpacingHint": "在大板上增加螺丝孔，横向和纵向大约相隔这个距离，每个都位于所在列没有槽的位置，因此不会挡住任何槽。0：只有四个角。螺丝孔：{screws}",
   "prop.skadisOpenLeft": "左边开放",
   "prop.skadisOpenRight": "右边开放",
   "prop.skadisOpenTop": "上边开放",
