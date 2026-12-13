@@ -210,6 +210,7 @@ export function toggleCameraProjection(state: CameraRig) {
   state.camera = next;
   state.controls.object = next;
   state.controls.update();
+  state.controls.dispatchEvent({ type: "change" });
   state.needsRender = true;
 }
 
