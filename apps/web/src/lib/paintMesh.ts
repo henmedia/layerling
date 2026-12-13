@@ -952,7 +952,7 @@ function bandVolume(runtime: ManifoldToplevel, stroke: PaintStroke, frameBox: TH
  * Specks gone (a "gaps" stroke): every patch of faces in one colour (the body's own counts as one) smaller than `limit`
  * mm² takes the colour it shares the longest border with. The patches are found on the colours as they were before.
  */
-function fillGaps(mesh: WorkMesh, limit: number, neighbours = faceNeighbours(mesh)) {
+function fillGaps(mesh: WorkMesh, limit: number, neighbours: Int32Array = faceNeighbours(mesh)) {
   const count = mesh.faces.length / 3;
   const p = mesh.positions;
   const area = new Float64Array(count);
