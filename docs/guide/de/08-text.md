@@ -185,7 +185,7 @@ Soll die Beschriftung nicht gerade laufen, sondern dem Rand einer Münze, eines 
 
 ![Ein Text folgt einem Kreis. Die Buchstaben stehen alle auf einer gemeinsamen Linie.](shot:curved-text)
 
-Sobald du sie einschaltest, läuft der Text am Kreis entlang. Alle Buchstaben stehen auf derselben Grundlinie, so gleichmäßig wie bei normalem Text. Dazu gibt es fünf Einstellungen:
+Sobald du sie einschaltest, läuft der Text am Kreis entlang. Alle Buchstaben stehen auf derselben Grundlinie, so gleichmäßig wie bei normalem Text. Dazu gibt es sechs Einstellungen:
 
 - **{{ui:prop.textRadius}}** (5 bis 500 mm): Der Radius des Kreises, auf dem die Grundlinie der Buchstaben läuft. Die Buchstaben bleiben dabei an ihrer Stelle, nur ihre Biegung ändert sich.
 - **{{ui:prop.textLetterWidth}}** (25 bis 400 %): Wie breit jeder Buchstabe gezeichnet wird, in Prozent seiner eigenen Breite. Unter 100 werden die Buchstaben schmaler, darüber breiter; ihre Höhe bleibt, und der Bogen, den sie einnehmen, wächst oder schrumpft mit. Etwa für eine hohe, schmale Schrift auf einer Münze. Bei gerader Schrift macht das {{ui:prop.textStretch}} mit dem Rahmen.
