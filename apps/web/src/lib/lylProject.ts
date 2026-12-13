@@ -579,11 +579,15 @@ function decodeMeshCache(bytes: Uint8Array) {
   const normals = normalLength ? new Array<number>(normalLength) : undefined;
   let offset = 16;
   for (let index = 0; index < positionLength; index += 1) {
-    positions[index] = view.getFloat64(offset, true);
+    const value = view.getFloat64(offset, true);
+    if (!Number.isFinite(value)) throw new Error("A derived mesh asset contains an invalid coordinate");
+    positions[index] = value;
     offset += 8;
   }
   for (let index = 0; index < normalLength; index += 1) {
-    (normals as number[])[index] = view.getFloat64(offset, true);
+    const value = view.getFloat64(offset, true);
+    if (!Number.isFinite(value)) throw new Error("A derived mesh asset contains an invalid normal");
+    (normals as number[])[index] = value;
     offset += 8;
   }
   return { positions, normals };
@@ -631,7 +635,9 @@ function decodeDisplayEdges(bytes: Uint8Array): CadDisplayEdge[] {
     if (counted > numbers) throw new Error("A display edge asset is truncated or malformed");
     const points = new Array<number>(length);
     for (let point = 0; point < length; point += 1) {
-      points[point] = view.getFloat64(offset, true);
+      const value = view.getFloat64(offset, true);
+      if (!Number.isFinite(value)) throw new Error("A display edge asset contains an invalid coordinate");
+      points[point] = value;
       offset += 8;
     }
     edges[index] = { points };
@@ -865,7 +871,7 @@ class LylArchiveBuilder {
   /** Registers assets that a remembered state used; the first registration of an asset wins, as when it is made fresh. */
   adopt(used: Array<{ record: LylAssetRecordV1; bytes: Uint8Array | LazyZipFile }>) {
     for (const { record, bytes } of used) {
-      const key = `${record.kind}:${record.sha256}`;
+      const key = record.kind === "attachment" ? `${record.kind}:${record.mediaType}:${record.sha256}` : `${record.kind}:${record.sha256}`;
       if (this.recordByKindAndHash.has(key)) continue;
       this.files[record.path] = bytes;
       this.assets.push(record);
@@ -881,14 +887,15 @@ class LylArchiveBuilder {
   ) {
     const { bytes, sha256 } = payload;
     if (bytes.byteLength > LYL_LIMITS.assetBytes) throw new Error(`${options.fileName ?? kind} exceeds the per-asset size limit`);
-    const key = `${kind}:${sha256}`;
+    const key = kind === "attachment" ? `${kind}:${mediaType}:${sha256}` : `${kind}:${sha256}`;
     const existing = this.recordByKindAndHash.get(key);
     if (existing) {
       this.recorded?.push({ record: existing, bytes: this.files[existing.path] ?? bytes });
       return existing;
     }
     const extension = extensionForAsset(kind, mediaType, options.sourceFormat);
-    const id = `${kind}-${sha256.slice(0, 32)}`;
+    const baseId = `${kind}-${sha256.slice(0, 32)}`;
+    const id = this.assets.some((asset) => asset.id === baseId) ? `${kind}-${extension}-${sha256.slice(0, 32)}` : baseId;
     const path = `assets/${kind}/${sha256}.${extension}`;
     const record: LylAssetRecordV1 = {
       id,
@@ -1317,7 +1324,7 @@ const UNZIP_WORKERS = 4;
  */
 function unzipArchive(bytes: Uint8Array, wanted?: (name: string) => boolean) {
   return new Promise<ArchiveFiles>((resolve, reject) => {
-    const files: ArchiveFiles = {};
+    const files: ArchiveFiles = Object.create(null);
     const large: Array<{ name: string; packed: Uint8Array; expanded: number }> = [];
     const running = new Set<() => void>();
     let failed = false;
@@ -1688,7 +1695,7 @@ function unzipBounded(bytes: Uint8Array): ArchiveFiles {
   if (eocd < 0) throw new Error(".lyl package is missing its ZIP directory");
   const entryCount = view.getUint16(eocd + 10, true);
   let offset = view.getUint32(eocd + 16, true);
-  const files: ArchiveFiles = {};
+  const files: ArchiveFiles = Object.create(null);
   for (let index = 0; index < entryCount; index += 1) {
     const method = view.getUint16(offset + 10, true);
     const packed = view.getUint32(offset + 20, true);
@@ -1708,18 +1715,30 @@ function unzipBounded(bytes: Uint8Array): ArchiveFiles {
       files[name] = data.slice();
       continue;
     }
-    const out = new Uint8Array(expanded);
+    const chunks: Uint8Array[] = [];
     let filled = 0;
     const inflater = new Inflate((chunk) => {
       if (filled + chunk.byteLength > expanded) throw new Error(`'${name}' holds more than its directory says`);
-      out.set(chunk, filled);
-      filled += chunk.byteLength;
+      if (chunk.byteLength > 0) {
+        chunks.push(chunk);
+        filled += chunk.byteLength;
+      }
     });
     // 16 KB of a stream inflate to at most about 17 MB: no piece runs long before it is checked.
     const piece = 16 * 1024;
     for (let at = 0; at < data.byteLength; at += piece) inflater.push(data.subarray(at, Math.min(data.byteLength, at + piece)), at + piece >= data.byteLength);
     if (data.byteLength === 0) inflater.push(new Uint8Array(0), true);
-    files[name] = filled === expanded ? out : out.subarray(0, filled);
+    if (chunks.length === 1) {
+      files[name] = chunks[0];
+    } else {
+      const out = new Uint8Array(filled);
+      let cursor = 0;
+      for (const chunk of chunks) {
+        out.set(chunk, cursor);
+        cursor += chunk.byteLength;
+      }
+      files[name] = out;
+    }
   }
   return files;
 }
@@ -2931,8 +2950,8 @@ async function validateDocumentAndAssets(raw: unknown, files: ArchiveFiles) {
     if (!safeArchivePath(asset.path) || assetPaths.has(asset.path)) throw new Error(`Asset '${id}' has an unsafe or duplicate path`);
     assetPaths.add(asset.path);
     const bytes = files[asset.path];
-    if (!bytes) throw new Error(`Missing asset '${asset.path}'`);
-    if (bytes.byteLength !== asset.byteLength) throw new Error(`Asset '${asset.path}' has an invalid size`);
+    if (!(bytes instanceof Uint8Array)) throw new Error(`Missing asset '${asset.path}'`);
+    if (typeof asset.byteLength !== "number" || bytes.byteLength !== asset.byteLength) throw new Error(`Asset '${asset.path}' has an invalid size`);
     const hash = await sha256Hex(bytes);
     if (hash !== asset.sha256) throw new Error(`Asset '${asset.path}' failed its integrity check`);
     if (asset.kind === "source" && !["stl", "obj", "svg", "step", "3mf"].includes(asset.sourceFormat ?? "")) {
