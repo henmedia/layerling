@@ -41,6 +41,20 @@ type Layout = {
   segments: number;
 };
 
+const capitalHeightCache = new WeakMap<object, number>();
+
+function capitalHeightOf(font: string): number {
+  const loaded = textFont(font);
+  const cached = capitalHeightCache.get(loaded);
+  if (cached !== undefined) return cached;
+  let capital = 0;
+  loaded.generateShapes("H", LAYOUT_SIZE).forEach((glyph) => {
+    for (const point of glyph.extractPoints(1).shape) capital = Math.max(capital, point.y);
+  });
+  capitalHeightCache.set(loaded, capital);
+  return capital;
+}
+
 function layoutOf(text: string, font: string): Layout {
   const segments = font === "Stencil" ? 1 : 6;
   const glyphs = straightTextShapes({ text, font, textKerning: true }, LAYOUT_SIZE);
@@ -55,11 +69,7 @@ function layoutOf(text: string, font: string): Layout {
       return [point.x, point.y];
     }));
   });
-  let capital = 0;
-  textFont(font).generateShapes("H", LAYOUT_SIZE).forEach((glyph) => {
-    for (const point of glyph.extractPoints(1).shape) capital = Math.max(capital, point.y);
-  });
-  return { glyphs, rings, box, capital, segments };
+  return { glyphs, rings, box, capital: capitalHeightOf(font), segments };
 }
 
 /**
