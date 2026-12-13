@@ -52,3 +52,21 @@ export function objectListClickSelection(
   if (click.toggle) return { ids: clickedId, mode: "toggle" };
   return { ids: clickedId, mode: "replace" };
 }
+
+/**
+ * Hides or shows the selected shapes (Ctrl+H, context menu, toolbar). Hiding deselects the hidden objects, matching
+ * the object list eye button; if every selected object is already hidden (e.g. selected in the object list), it shows
+ * them again and keeps the selection.
+ */
+export function toggleSelectionHidden<T extends { id: string; hidden?: boolean }>(
+  shapes: readonly T[],
+  selectedIds: readonly string[],
+): { shapes: T[]; selectedIds: string[]; hidden: boolean } {
+  const selected = new Set(selectedIds);
+  const shouldHide = shapes.some((shape) => selected.has(shape.id) && !shape.hidden);
+  return {
+    shapes: shapes.map((shape) => (selected.has(shape.id) ? { ...shape, hidden: shouldHide } : shape)),
+    selectedIds: shouldHide ? selectedIds.filter((id) => !selected.has(id)) : [...selectedIds],
+    hidden: shouldHide,
+  };
+}

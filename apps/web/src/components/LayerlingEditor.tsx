@@ -26,6 +26,7 @@ import { guideHref } from "@/lib/guideLinks";
 import { largeMeshWarningTriangles, largestMeshToSimplify } from "@/lib/largeMeshes";
 import { exactOfferFitsOffThread, exactResultIsLighter, inExactOfferRange } from "@/lib/makeExactOffer";
 import { isObjectListOrder, moveShapeBefore, sortObjectList } from "@/lib/objectListSearch";
+import { toggleSelectionHidden } from "@/lib/objectListSelection";
 import { arrangeInList, filedAs, filedAsItIs, freeListFolderName, keepListFolders, normalizeListFolderName, renamedListFolder, replaceInFolders, withListFolder } from "@/lib/listFolders";
 import { shapesOfSameColor } from "@/lib/selectSameColor";
 import { useLanguage } from "@/lib/useLanguage";
@@ -13699,14 +13700,13 @@ export function LayerlingEditor({
       setNotice(t("status.selectShapeFirst"));
       return;
     }
-    const selected = new Set(selectedIds);
-    const shouldHide = selectedShapes.some((shape) => !shape.hidden);
+    const next = toggleSelectionHidden(shapes, selectedIds);
     commitShapes(
-      shapes.map((shape) => (selected.has(shape.id) ? { ...shape, hidden: shouldHide } : shape)),
-      selectedIds,
-      shouldHide ? t("status.selectionHidden") : t("status.selectionShown"),
+      next.shapes,
+      next.selectedIds,
+      next.hidden ? t("status.selectionHidden") : t("status.selectionShown"),
     );
-  }, [commitShapes, hasSelection, selectedIds, selectedShapes, shapes]);
+  }, [commitShapes, hasSelection, selectedIds, shapes]);
 
   const showHidden = useCallback(() => {
     const hiddenCount = shapes.filter((shape) => shape.hidden).length;
