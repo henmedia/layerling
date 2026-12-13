@@ -1,6 +1,23 @@
 [
   {
     "topic": {
+      "en": "Sketches",
+      "de": "Skizzen"
+    },
+    "title": {
+      "en": "Import SVG directly into the sketch editor",
+      "de": "SVG direkt in den Skizzeneditor importieren"
+    },
+    "body": {
+      "en": "The Draw group in sketch mode now has Import SVG, with a second entry to import directly as construction lines. Both closed outlines and open lines come in as editable sketch lines and Bézier curves at the size from the file, ready to move, scale or use straight away as a sweep path in one step.\n\nMake construction and Make solid now also work when several lines or a whole shape are selected at once, and if Finish sweep finds more than one path it now tells you how many separate chains there are.",
+      "de": "In der Gruppe Zeichnen des Skizzenmodus gibt es jetzt SVG importieren sowie einen zweiten Eintrag zum direkten Import als Hilfslinien. Sowohl geschlossene Umrisse als auch offene Linien kommen als bearbeitbare Skizzenlinien und Bézierkurven in der Größe aus der Datei herein – sofort beweglich, skalierbar oder direkt als Pfad zum Entlangziehen nutzbar.\n\nHilfslinie und Normale Linie funktionieren jetzt auch bei einer Mehrfachauswahl oder einer ganzen markierten Form, und wenn der Sweep mehr als einen Pfad findet, nennt die Meldung nun die genaue Anzahl getrennter Ketten."
+    },
+    "guide": {
+      "chapter": "sketches"
+    }
+  },
+  {
+    "topic": {
       "en": "Shapes and tools",
       "de": "Formen und Werkzeuge"
     },

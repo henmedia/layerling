@@ -87,6 +87,12 @@ Längst ned i menyn ställer {{ui:sketch.polygonSides}} in antalet sidor på pol
 > Rektangeln startar med den bredd och det djup som ställts in för lådan under {{ui:workspace.shapeDefaults}} i inställningarna, cirkeln och ellipsen med cylinderns bredd där; utan egna standardvärden, och för övriga former, är de 20 mm breda.
 :::
 
+::: {{ui:sketch.importSvg}}
+Ta in en SVG-fil direkt i skissen som linjer och Bézierkurvor från gruppen {{ui:sketch.group.draw}} – både slutna konturer och öppna linjer fungerar, i storleken från filen.
+Välj {{ui:sketch.importSvgConstruction}} för att importera alla linjer som konstruktionslinjer i ett steg, klara att använda som bana för svepning.
+=> De importerade linjerna förblir markerade så att du kan flytta, skala eller placera dem direkt, och [[Ctrl]]+[[Z]] ångrar hela importen i ett steg.
+:::
+
 ::: Överlappande konturer
 Skjut två slutna konturer över varandra.
 => De förblir två kroppar, som smälts samman i 3D-redigeraren; överlappningen blir inget hål.
@@ -252,7 +258,7 @@ Markera punkter och linjer (klicka, [[Shift]] och klicka, eller dra en ram runt 
 En konstruktionslinje hjälper dig att placera punkter utan att bli en del av kroppen. Den ritas streckad och räknas aldrig som kontur: du kan dra ut den så långt utanför formen du vill utan att kroppen växer.
 
 - Slå på {{ui:sketch.construction}} i gruppen {{ui:sketch.group.draw}}. Nya linjer, även de som skrivs in med mått, blir då konstruktionslinjer. Knappen växlar tillbaka till vanliga linjer.
-- En linje du redan ritat blir en konstruktionslinje när du klickar på den och väljer {{ui:sketch.makeConstruction}}. {{ui:sketch.makeSolid}} gör den till en vanlig linje igen.
+- En linje du redan ritat blir en konstruktionslinje när du klickar på den och väljer {{ui:sketch.makeConstruction}}. {{ui:sketch.makeSolid}} gör den till en vanlig linje igen. Det fungerar även för flera markerade linjer eller en hel markerad form (dra en ram eller tryck [[Ctrl]]+[[A]]): ett klick ändrar alla markerade linjer i ett enda ångrasteg.
 - Nya punkter fäster där en konstruktionslinje korsar en annan linje – en blå ring visar det – och mot konstruktionslinjens ändpunkter. Så sätter du ett hörn på en mittpunkt, på ett bestämt avstånd från en kant eller i en korsning, utan att räkna.
 - Nya punkter fäster även mot mitten av varje rak linje i skissen, mot centrum av varje cirkel och avrundat hörn samt mot sidornas mittpunkter på en kropp som skymtar under. En punkt som dras bortser från mitten av sina egna linjer.
 - En markering som du drar fäster med både sin mitt och sina egna punkter: de hamnar på ändpunkter, hörn och mittpunkter hos övriga linjer, på centrum hos cirklar och andra slutna konturer, där konstruktionslinjer korsas och på hörnen hos en kropp undertill; en blå ring visar var. En form som placeras eller dras in från {{ui:sketch.addShape}} hamnar också med sin mitt på dessa punkter. Håll ned [[Alt]] för att bara följa rutnätet.
@@ -297,7 +303,7 @@ Du ritar två saker på samma ark:
 
 - **Banan** som en {{ui:sketch.construction}}: slå på den och rita linjer eller kurvor i en enda kedja, öppen eller sluten (en sluten kedja ger en ring). Banan ligger plant i skissplanet.
 
-Rita tvärsnittet nära den ände av banan där det ska börja; banan startar i den ände som ligger närmast det. Klicka sedan på {{ui:sketch.finishSweep}}. Ett hörn av raka stycken blir geringsskarvat, en kurva förblir jämn och tvärsnittet håller sig upprätt hela vägen. Kroppen är exakt, precis som en extruderad: avrundning, fasning och STEP-export fungerar på den. Saknas en sluten kontur eller en bana, eller finns det flera åtskilda banor, säger layerling ifrån. Med {{ui:inspector.editSketch}} kan du gå tillbaka till skissen och ändra tvärsnittet eller banan.
+Rita tvärsnittet nära den ände av banan där det ska börja; banan startar i den ände som ligger närmast det. Klicka sedan på {{ui:sketch.finishSweep}}. Ett hörn av raka stycken blir geringsskarvat, en kurva förblir jämn och tvärsnittet håller sig upprätt hela vägen. Kroppen är exakt, precis som en extruderad: avrundning, fasning och STEP-export fungerar på den. Saknas en sluten kontur eller en bana, eller finns det flera åtskilda banor, säger layerling ifrån. Med {{ui:inspector.editSketch}} kan du gå tillbaka till skissen och ändra tvärsnittet eller banan. Du kan också importera banan direkt från en SVG med {{ui:sketch.importSvgConstruction}} (öppna linjer är tillåtna) och tvärsnittet med {{ui:sketch.importSvg}}, båda i filens storlek.
 
 **Ett tvärsnitt som ändrar storlek: {{ui:sketch.sweepEndSize}}.** Fältet längst upp, bredvid menyn för kanten på banan, anger hur stort tvärsnittet är vid banans slut, i procent av starten. 30 smalnar av mot slutet, för ett horn, en krok eller en gren; 150 vidgar sig, för en tratt eller ett munstycke; 100 behåller storleken. Tvärsnittet ändras jämnt längs banan och kring sin mitt, så att ett runt rör förblir centrerat på sin bana; ligger dess vänstra eller högra kant på banan, stannar den kanten där. Väggen i ett ihåligt tvärsnitt ändras i samma proportion. Banan måste vara öppen och består antingen enbart av raka linjer, vars hörn blir geringsskarvade, eller av linjer och kurvor som möts utan skarpt hörn. Längs en cirkelbåge följer storleken exakt längden; längs andra kurvor kan den ligga något före eller efter på vägen, och vid slutet stämmer den igen.
 

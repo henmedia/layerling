@@ -87,6 +87,12 @@ Na dole menu {{ui:sketch.polygonSides}} ustawia liczbę boków wielokąta i rami
 > Prostokąt zaczyna od szerokości i głębokości ustawionych dla prostopadłościanu w {{ui:workspace.shapeDefaults}} w ustawieniach, a koło i elipsa od szerokości walca. Bez własnej wartości, i przy pozostałych kształtach, mają 20 mm.
 :::
 
+::: {{ui:sketch.importSvg}}
+Wczytaj plik SVG bezpośrednio do szkicu jako linie i krzywe Béziera z grupy {{ui:sketch.group.draw}} — działają zarówno zamknięte kontury, jak i otwarte linie, w rozmiarze zapisanym w pliku.
+Wybierz {{ui:sketch.importSvgConstruction}}, aby zaimportować wszystkie linie od razu jako linie konstrukcyjne w jednym kroku, gotowe jako ścieżka przeciągnięcia.
+=> Zaimportowane linie pozostają zaznaczone, więc możesz je od razu przesunąć, przeskalować lub ustawić, a [[Ctrl]]+[[Z]] cofa cały import w jednym kroku.
+:::
+
 ::: Nakładające się kontury
 Przesuń dwa zamknięte kontury na siebie.
 => Zostają dwiema bryłami, które w edytorze 3D się łączą. Część wspólna nie jest otworem.
@@ -252,7 +258,7 @@ Zaznacz punkty i linie (kliknięciem, [[Shift]] i kliknięciem albo ramką wokó
 Linia konstrukcyjna pomaga stawiać punkty, nie stając się częścią bryły. Jest rysowana przerywaną kreską i nigdy nie liczy się jako kontur: możesz ją wyciągnąć dowolnie daleko poza kształt, a bryła nie urośnie.
 
 - Włącz {{ui:sketch.construction}} w grupie {{ui:sketch.group.draw}}. Nowe linie, także wpisywane liczbami, są wtedy liniami konstrukcyjnymi. Przycisk przełącza z powrotem na zwykłe linie.
-- Już narysowana linia staje się konstrukcyjna, gdy ją klikniesz i wybierzesz {{ui:sketch.makeConstruction}}. {{ui:sketch.makeSolid}} zmienia ją z powrotem w zwykłą linię.
+- Już narysowana linia staje się konstrukcyjna, gdy ją klikniesz i wybierzesz {{ui:sketch.makeConstruction}}. {{ui:sketch.makeSolid}} zmienia ją z powrotem w zwykłą linię. Działa to także dla wielu zaznaczonych linii lub całego zaznaczonego kształtu (przeciągnij ramkę albo naciśnij [[Ctrl]]+[[A]]): jedno kliknięcie zamienia wszystkie zaznaczone linie w jednym kroku cofania.
 - Nowe punkty przyciągają się do miejsc, w których linia konstrukcyjna przecina inną linię (pokazuje to niebieskie kółko), oraz do końców linii konstrukcyjnej. Tak postawisz narożnik na środku, w stałej odległości od krawędzi albo na przecięciu, bez liczenia.
 - Nowe punkty przyciągają się też do środka każdej prostej linii szkicu, do środka każdego okręgu i zaokrąglonego narożnika oraz do środków boków bryły pokazanej pod spodem. Przeciągany punkt pomija środek własnych linii.
 - Przeciągane zaznaczenie przyciąga się swoim środkiem oraz własnymi punktami: trafiają na końce, narożniki i środki innych linii, na środki okręgów i innych zamkniętych konturów, na przecięcia linii konstrukcyjnych i na narożniki bryły pod spodem, a niebieski pierścień pokazuje gdzie. Kształt postawiony lub przeciągnięty z {{ui:sketch.addShape}} też ląduje środkiem na tych punktach. Przytrzymaj [[Alt]], aby trzymać się tylko siatki.
@@ -297,7 +303,7 @@ Na tym samym arkuszu rysujesz dwie rzeczy:
 
 - **Ścieżkę** jako {{ui:sketch.construction}}: włącz ją i narysuj linie albo krzywe, jeden łańcuch, otwarty lub zamknięty (zamknięty łańcuch daje pierścień). Ścieżka leży płasko w płaszczyźnie szkicu.
 
-Narysuj przekrój blisko tego końca ścieżki, od którego ma się zaczynać. Ścieżka zaczyna się od końca, który leży najbliżej przekroju. Potem kliknij {{ui:sketch.finishSweep}}. Narożnik z prostych odcinków staje się ścięciem na ukos, krzywa zostaje gładka, a przekrój przez całą drogę stoi pionowo. Bryła jest dokładna, tak jak wyciągnięta: działają na niej zaokrąglenie, fazowanie i eksport STEP. Jeśli brakuje zamkniętego konturu albo ścieżki albo jest kilka oddzielnych ścieżek, layerling o tym informuje. Przez {{ui:inspector.editSketch}} możesz wrócić do szkicu i zmienić przekrój albo ścieżkę.
+Narysuj przekrój blisko tego końca ścieżki, od którego ma się zaczynać. Ścieżka zaczyna się od końca, który leży najbliżej przekroju. Potem kliknij {{ui:sketch.finishSweep}}. Narożnik z prostych odcinków staje się ścięciem na ukos, krzywa zostaje gładka, a przekrój przez całą drogę stoi pionowo. Bryła jest dokładna, tak jak wyciągnięta: działają na niej zaokrąglenie, fazowanie i eksport STEP. Jeśli brakuje zamkniętego konturu albo ścieżki albo jest kilka oddzielnych ścieżek, layerling o tym informuje. Przez {{ui:inspector.editSketch}} możesz wrócić do szkicu i zmienić przekrój albo ścieżkę. Ścieżkę możesz też zaimportować wprost z pliku SVG przez {{ui:sketch.importSvgConstruction}} (otwarte linie są dozwolone), a przekrój przez {{ui:sketch.importSvg}}, oba w rozmiarze z pliku.
 
 **Przekrój, który zmienia rozmiar: {{ui:sketch.sweepEndSize}}.** Pole na górze, obok menu krawędzi leżącej na ścieżce, określa, jak duży jest przekrój na końcu ścieżki, w procentach rozmiaru na początku. 30 sprawia, że przekrój zwęża się ku końcowi, na róg, hak albo gałąź; 150 rozszerza go, na lejek albo dyszę; 100 zachowuje jego rozmiar. Przekrój zmienia się równomiernie wzdłuż ścieżki i wokół swojego środka, więc okrągła rura pozostaje wyśrodkowana na swojej ścieżce; jeśli na ścieżce leży jego lewa albo prawa krawędź, ta krawędź tam zostaje. Ścianka pustego w środku przekroju zmienia się w tej samej proporcji. Ścieżka musi być otwarta i składać się albo z samych prostych odcinków, których narożniki stają się ścięciami na ukos, albo z linii i krzywych, które łączą się bez ostrego narożnika. Wzdłuż łuku rozmiar zmienia się dokładnie zgodnie z długością; wzdłuż każdej innej krzywej może po drodze nieco wyprzedzać lub się spóźniać, a na końcu znów się zgadza.
 

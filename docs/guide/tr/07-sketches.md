@@ -89,6 +89,12 @@ Menünün alt kısmındaki {{ui:sketch.polygonSides}} çokgenin kenar sayısın�
 > Dikdörtgen, ayarlarda {{ui:workspace.shapeDefaults}} altında kutu için belirlenen genişlik ve derinlikle başlar; daire ve elips ise oradaki silindir genişliğiyle başlar. Kendi varsayılanınız yoksa ve diğer şekiller için 20 mm genişlikle başlarlar.
 :::
 
+::: {{ui:sketch.importSvg}}
+{{ui:sketch.group.draw}} grubundan bir SVG dosyasını doğrudan çizgiler ve Bézier eğrileri olarak çizime aktar; hem kapalı konturlar hem de açık çizgiler dosyadaki boyutuyla gelir.
+Tüm aktarılan çizgileri tek adımda yardımcı çizgi olarak almak ve süpürme yolu olarak kullanmak için {{ui:sketch.importSvgConstruction}} seçeneğini kullan.
+=> Aktarılan çizgiler seçili kalır, böylece hemen taşıyabilir, ölçekleyebilir veya yerleştirebilirsin; [[Ctrl]]+[[Z]] tüm aktarımı tek adımda geri alır.
+:::
+
 ::: Üst üste binen dış hatlar
 İki kapalı dış hattı birbiri üzerine itin.
 => Bunlar 3B düzenleyicide birleşen iki gövde olarak kalır; çakışan kısım bir delik değildir.
@@ -254,7 +260,7 @@ Noktaları ve çizgileri seçin (tıklayın, [[Shift]] ile tıklayın veya etraf
 Yardımcı çizgi, gövdenin bir parçası olmadan noktaları yerleştirmenize yardımcı olur. Kesikli olarak çizilir ve hiçbir zaman dış hat olarak sayılmaz: Şeklin ötesine istediğiniz kadar uzatabilirsiniz, gövde büyümez.
 
 - {{ui:sketch.group.draw}} grubunda {{ui:sketch.construction}} düğmesini açın. Ölçü girerek oluşturduklarınız da dahil olmak üzere yeni çizgiler artık yardımcı çizgi olur. Düğmeye tekrar basıldığında normal çizgilere dönülür.
-- Önceden çizdiğiniz bir çizgiye tıklayıp {{ui:sketch.makeConstruction}} seçeneğini seçtiğinizde o çizgi yardımcı çizgiye dönüşür. {{ui:sketch.makeSolid}} ise onu yeniden normal çizgi yapar.
+- Önceden çizdiğiniz bir çizgiye tıklayıp {{ui:sketch.makeConstruction}} seçeneğini seçtiğinizde o çizgi yardımcı çizgiye dönüşür. {{ui:sketch.makeSolid}} ise onu yeniden normal çizgi yapar. Bu özellik birden fazla seçili çizgi veya tüm bir seçili şekil için de çalışır (çerçeve çek veya [[Ctrl]]+[[A]] tuşlarına bas): tek tıklama tüm seçili çizgileri tek bir geri alma adımında dönüştürür.
 - Yeni noktalar, bir yardımcı çizginin başka bir çizgiyle kesiştiği yere (bunu mavi bir halka gösterir) ve yardımcı çizginin uçlarına yakalanır. Böylece bir köşeyi hesaplama yapmadan bir orta noktaya, bir kenardan sabit bir uzaklığa veya bir kesişime yerleştirebilirsiniz.
 - Yeni noktalar ayrıca eskizdeki her düz çizginin orta noktasına, her dairenin ve yuvarlatılmış köşenin merkezine ve altta gösterilen gövdenin kenarlarının orta noktalarına da yakalanır. Sürüklenen bir nokta, kendi çizgilerinin orta noktasını yok sayar.
 - Sürüklediğiniz bir seçim, hem orta noktasından hem de kendi noktalarından yakalanır: diğer çizgilerin uçlarına, köşelerine ve orta noktalarına, dairelerin ve diğer kapalı dış hatların merkezlerine, yardımcı çizgilerin kesiştiği yerlere ve alttaki gövdenin köşelerine oturur; mavi bir halka tam konumu gösterir. {{ui:sketch.addShape}} içinden yerleştirilen veya sürüklenen bir şekil de bu noktalara orta noktasından oturur. Yalnızca ızgaraya bağlı kalmak için [[Alt]] tuşunu basılı tutun.
@@ -299,7 +305,7 @@ Aynı çalışma sayfasında iki şey çizersiniz:
 
 - Bir {{ui:sketch.construction}} olarak **yol**: Bunu açın ve açık veya kapalı tek bir zincir halinde çizgiler veya eğriler çizin (kapalı bir zincir halka oluşturur). Yol, eskiz düzleminde düz olarak uzanır.
 
-Kesiti, yolun başlamasını istediğiniz ucunun yakınına çizin; yol kendisine en yakın uçtan başlar. Ardından {{ui:sketch.finishSweep}} düğmesine tıklayın. Düz parçalardan oluşan bir köşe gönye birleşime dönüşür, bir eğri pürüzsüz kalır ve kesit yol boyunca dik durur. Gövde, tıpkı ekstrüde edilmiş bir gövde gibi kesindir: Yuvarlatma, pah ve STEP dışa aktarımı üzerinde çalışır. Kapalı bir dış hat veya yol eksikse ya da birden fazla ayrı yol varsa layerling bunu bildirir. {{ui:inspector.editSketch}} ile eskize geri dönüp kesiti veya yolu değiştirebilirsiniz.
+Kesiti, yolun başlamasını istediğiniz ucunun yakınına çizin; yol kendisine en yakın uçtan başlar. Ardından {{ui:sketch.finishSweep}} düğmesine tıklayın. Düz parçalardan oluşan bir köşe gönye birleşime dönüşür, bir eğri pürüzsüz kalır ve kesit yol boyunca dik durur. Gövde, tıpkı ekstrüde edilmiş bir gövde gibi kesindir: Yuvarlatma, pah ve STEP dışa aktarımı üzerinde çalışır. Kapalı bir dış hat veya yol eksikse ya da birden fazla ayrı yol varsa layerling bunu bildirir. {{ui:inspector.editSketch}} ile eskize geri dönüp kesiti veya yolu değiştirebilirsiniz. Yolu doğrudan bir SVG dosyasından {{ui:sketch.importSvgConstruction}} ile (açık çizgilere izin verilir), kesiti de {{ui:sketch.importSvg}} ile dosyadaki boyutlarıyla içe aktarabilirsin.
 
 **Boyutu değişen kesit: {{ui:sketch.sweepEndSize}}.** Üst kısımda, yol üzerindeki kenar menüsünün yanında bulunan alan, kesitin yolun sonunda başlangıç boyutunun yüzde kaçı olacağını belirtir. 30 değeri bir boynuz, kanca veya dal için incelerek daralır; 150 bir huni veya nozül için genişler; 100 ise boyutunu korur. Kesit, yol boyunca ve merkezine göre eşit biçimde değişir; böylece yuvarlak bir boru yolu üzerinde ortalanmış kalır; sol veya sağ kenarı yol üzerindeyse o kenar yerinde kalır. İçi boş bir kesitin duvar kalınlığı da aynı oranda değişir. Yol açık olmalıdır ve ya yalnızca köşeleri gönye birleşim olan düz çizgilerden ya da keskin köşe olmadan birleşen çizgi ve eğrilerden oluşmalıdır. Bir yay boyunca boyut tam olarak uzunluğa göre değişir; başka herhangi bir eğri boyunca arada biraz önde veya geride kalabilir, ancak sonda tekrar doğru değere ulaşır.
 

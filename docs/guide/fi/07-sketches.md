@@ -89,6 +89,12 @@ Valikon alaosassa asetus {{ui:sketch.polygonSides}} määrittää monikulmion si
 > Suorakulmio aloittaa sillä leveydellä ja syvyydellä, jotka laatikolle on määritetty asetusten kohdassa {{ui:workspace.shapeDefaults}}, ja ympyrä sekä ellipsi vastaavasti sylinterin leveydellä; ilman omaa oletusarvoa – sekä muilla muodoilla – niiden koko on aluksi 20 mm.
 :::
 
+::: {{ui:sketch.importSvg}}
+Tuo SVG-tiedosto suoraan luonnokseen viivoina ja Bézier-käyrinä {{ui:sketch.group.draw}}-ryhmästä – sekä suljetut ääriviivat että avoimet viivat toimivat tiedoston antamassa koossa.
+Valitse {{ui:sketch.importSvgConstruction}} tuodaksesi kaikki viivat apuviivoina yhdellä kertaa, valmiina pyyhkäisypoluksi.
+=> Tuodut viivat jäävät valituiksi, jotta voit siirtää, skaalata tai sijoittaa ne heti, ja [[Ctrl]]+[[Z]] kumoaa koko tuonnin yhdellä askeleella.
+:::
+
 ::: Päällekkäiset ääriviivat
 Työnnä kaksi suljettua ääriviivaa päällekkäin.
 => Ne pysyvät kahtena kappaleena, jotka yhdistyvät 3D-muokkaimessa; päällekkäinen osa ei muodosta reikää.
@@ -254,7 +260,7 @@ Valitse pisteet ja viivat (napsauta, pidä [[Shift]] painettuna ja napsauta, tai
 Apuviiva auttaa asettamaan pisteitä muuttumatta osaksi kappaletta. Se piirretään katkoviivana eikä se koskaan kuulu ääriviivaan: voit vetää sen niin kauas muodon ulkopuolelle kuin haluat ilman, että kappale kasvaa.
 
 - Ota ryhmässä {{ui:sketch.group.draw}} käyttöön {{ui:sketch.construction}}. Uudet viivat – myös mitoilla syötetyt – ovat silloin apuviivoja. Sama painike vaihtaa takaisin tavallisiin viivoihin.
-- Jo piirtämäsi viiva muuttuu apuviivaksi, kun napsautat sitä ja valitset {{ui:sketch.makeConstruction}}. Painike {{ui:sketch.makeSolid}} muuttaa sen taas tavalliseksi viivaksi.
+- Jo piirtämäsi viiva muuttuu apuviivaksi, kun napsautat sitä ja valitset {{ui:sketch.makeConstruction}}. Painike {{ui:sketch.makeSolid}} muuttaa sen taas tavalliseksi viivaksi. Tämä toimii myös usealle valitulle viivalle tai koko valitulle muodolle (vedä kehys tai paina [[Ctrl]]+[[A]]): yksi napsautus muuntaa kaikki valitut viivat yhdellä kumoamisaskeleella.
 - Uudet pisteet tarttuvat apuviivan ja toisen viivan leikkauskohtaan – sininen rengas näyttää sen – sekä apuviivan päihin. Näin asetat kulman keskikohtaan, tietylle etäisyydelle reunasta tai leikkauspisteeseen laskematta.
 - Uudet pisteet tarttuvat myös luonnoksen jokaisen suoran viivan keskikohtaan, jokaisen ympyrän ja pyöristetyn kulman keskipisteeseen sekä alla näkyvän kappaleen sivujen keskikohtiin. Vedettävä piste jättää huomiotta omien viivojensa keskikohdan.
 - Vetämäsi valinta tarttuu keskikohdastaan ja omista pisteistään: ne osuvat muiden viivojen päihin, kulmiin ja keskikohtiin, ympyröiden ja muiden suljettujen ääriviivojen keskipisteisiin, apuviivojen leikkauskohtiin sekä alla olevan kappaleen kulmiin; sininen rengas näyttää kohdan. Myös valikosta {{ui:sketch.addShape}} asetettu tai vedetty muoto asettuu keskikohdaltaan näihin pisteisiin. Pidä [[Alt]] painettuna noudattaaksesi vain ruudukkoa.
@@ -299,7 +305,7 @@ Piirrät samalle arkille kaksi asiaa:
 
 - **Polku** toiminnolla {{ui:sketch.construction}}: kytke se päälle ja piirrä viivoja tai kaaria yhdeksi avoimeksi tai suljetuksi ketjuksi (suljetusta ketjusta tulee rengas). Polku kulkee tasaisena luonnostasossa.
 
-Piirrä poikkileikkaus lähelle sitä polun päätä, josta sen tulee alkaa; polku alkaa sitä lähinnä olevasta päästä. Napsauta sitten {{ui:sketch.finishSweep}}. Suorien osuuksien kulmasta tulee jiiri, kaari pysyy tasaisena ja poikkileikkaus pysyy pystyssä koko matkan. Kappale on tarkka kuten pursotettukin: pyöristys, viiste ja STEP-vienti toimivat siinä. Jos suljettu ääriviiva tai polku puuttuu tai erillisiä polkuja on useita, layerling kertoo siitä. Toiminnolla {{ui:inspector.editSketch}} voit palata luonnokseen muuttamaan poikkileikkausta tai polkua.
+Piirrä poikkileikkaus lähelle sitä polun päätä, josta sen tulee alkaa; polku alkaa sitä lähinnä olevasta päästä. Napsauta sitten {{ui:sketch.finishSweep}}. Suorien osuuksien kulmasta tulee jiiri, kaari pysyy tasaisena ja poikkileikkaus pysyy pystyssä koko matkan. Kappale on tarkka kuten pursotettukin: pyöristys, viiste ja STEP-vienti toimivat siinä. Jos suljettu ääriviiva tai polku puuttuu tai erillisiä polkuja on useita, layerling kertoo siitä. Toiminnolla {{ui:inspector.editSketch}} voit palata luonnokseen muuttamaan poikkileikkausta tai polkua. Voit myös tuoda polun suoraan SVG-tiedostosta valinnalla {{ui:sketch.importSvgConstruction}} (avoimet viivat sallitaan) ja poikkileikkauksen valinnalla {{ui:sketch.importSvg}}, molemmat tiedoston koossa.
 
 **Kokoaan muuttava poikkileikkaus: {{ui:sketch.sweepEndSize}}.** Yläreunassa polulla kulkevan reunan valikon vieressä oleva kenttä määrittää, kuinka suuri poikkileikkaus on polun päässä prosentteina aloituskokoon nähden. 30 kapenee kärkeä kohti torveksi, koukuksi tai oksaksi; 150 levenee suppiloksi tai suuttimeksi; 100 säilyttää kokonsa. Poikkileikkaus muuttuu tasaisesti polkua pitkin ja keskikohtansa suhteen, joten pyöreä putki pysyy keskitettynä polkuunsa; jos sen vasen tai oikea reuna on polulla, kyseinen reuna pysyy siinä. Onton poikkileikkauksen seinämä muuttuu samassa suhteessa. Polun on oltava avoin ja koostuttava joko pelkistä suorista viivoista, joiden kulmista tulee jiirejä, tai ilman teräviä kulmia toisiinsa liittyvistä viivoista ja kaarista. Ympyränkaarta pitkin koko etenee tarkasti pituuden mukaan; muunlaisella kaarella se voi kulkea välillä hieman edellä tai jäljessä, mutta on lopussa taas täsmälleen oikea.
 

@@ -89,6 +89,12 @@ Fă clic pe el ca să-l porți cu indicatorul și fă clic unde vrei să-l așez
 > Dreptunghiul pornește cu lățimea și adâncimea setate pentru cutie la {{ui:workspace.shapeDefaults}} în setări, cercul și elipsa cu lățimea cilindrului de acolo; fără o valoare implicită proprie, și pentru celelalte forme, pornesc cu 20 mm în diametru.
 :::
 
+::: {{ui:sketch.importSvg}}
+Adu un fișier SVG direct în schiță ca linii și curbe Bézier din grupul {{ui:sketch.group.draw}} — funcționează atât contururile închise, cât și traseele deschise, la dimensiunea din fișier.
+Alege {{ui:sketch.importSvgConstruction}} pentru a importa toate liniile ca linii de construcție într-un singur pas, gata de folosit ca traiectorie de extrudare pe traseu.
+=> Liniile importate rămân selectate ca să le poți muta, redimensiona sau așeza imediat, iar [[Ctrl]]+[[Z]] anulează tot importul într-un singur pas.
+:::
+
 ::: Contururi suprapuse
 Împinge două contururi închise unul peste altul.
 => Rămân două corpuri, care se îmbină în editorul 3D; suprapunerea nu este o gaură.
@@ -254,7 +260,7 @@ Selectează puncte și linii (clic, [[Shift]] și clic sau un chenar în jurul l
 O linie de construcție te ajută să plasezi puncte fără a deveni parte din corp. Este desenată punctat și nu contează niciodată ca contur: o poți trage oricât de departe dincolo de formă și corpul nu crește.
 
 - Activează {{ui:sketch.construction}} în grupul {{ui:sketch.group.draw}}. Liniile noi, și cele tastate prin măsurare, sunt atunci linii de construcție. Butonul revine la liniile normale.
-- O linie pe care ai desenat-o deja devine linie de construcție când faci clic pe ea și alegi {{ui:sketch.makeConstruction}}. {{ui:sketch.makeSolid}} o face din nou linie normală.
+- O linie pe care ai desenat-o deja devine linie de construcție când faci clic pe ea și alegi {{ui:sketch.makeConstruction}}. {{ui:sketch.makeSolid}} o face din nou linie normală. Funcționează și pentru mai multe linii selectate sau o formă întreagă selectată (trage un chenar sau apasă [[Ctrl]]+[[A]]): un singur clic convertește toate liniile selectate într-un singur pas.
 - Punctele noi se fixează acolo unde o linie de construcție se încrucișează cu altă linie, un inel albastru arată asta, și la capetele liniei de construcție. Așa pui un colț la mijloc, la o distanță fixă de o muchie sau la o intersecție, fără calcule.
 - Punctele noi se fixează și la mijlocul fiecărei linii drepte a schiței, la centrul fiecărui cerc și colț rotunjit și la mijloacele laturilor unui corp afișat dedesubt. Un punct care este tras ignoră mijlocul propriilor linii.
 - O selecție pe care o tragi se fixează cu mijlocul ei și cu propriile puncte: ajung pe capetele, colțurile și mijloacele celorlalte linii, pe centrele cercurilor și ale altor contururi închise, unde se încrucișează liniile de construcție și pe colțurile unui corp aflat dedesubt; un inel albastru arată unde. O formă așezată sau trasă din {{ui:sketch.addShape}} ajunge cu mijlocul ei și pe aceste puncte. Ține apăsat [[Alt]] ca să rămâi doar pe grilă.
@@ -299,7 +305,7 @@ Desenezi două lucruri pe aceeași foaie:
 
 - **Traseul** ca {{ui:sketch.construction}}: pornește-l și desenează linii sau curbe, un singur lanț, deschis sau închis (un lanț închis dă un inel). Traseul se află plat în planul schiței.
 
-Desenează secțiunea lângă capătul traseului de unde trebuie să înceapă; traseul începe de la capătul cel mai apropiat de ea. Apoi fă clic pe {{ui:sketch.finishSweep}}. Un colț format din bucăți drepte devine o îmbinare în unghi, o curbă rămâne netedă, iar secțiunea rămâne dreaptă pe tot parcursul. Corpul este exact, ca unul extrudat: rotunjirea, teșitura și exportul STEP funcționează pe el. Dacă lipsește un contur închis sau un traseu, sau dacă există mai multe trasee separate, layerling spune acest lucru. Cu {{ui:inspector.editSketch}} poți reveni la schiță și poți schimba secțiunea sau traseul.
+Desenează secțiunea lângă capătul traseului de unde trebuie să înceapă; traseul începe de la capătul cel mai apropiat de ea. Apoi fă clic pe {{ui:sketch.finishSweep}}. Un colț format din bucăți drepte devine o îmbinare în unghi, o curbă rămâne netedă, iar secțiunea rămâne dreaptă pe tot parcursul. Corpul este exact, ca unul extrudat: rotunjirea, teșitura și exportul STEP funcționează pe el. Dacă lipsește un contur închis sau un traseu, sau dacă există mai multe trasee separate, layerling spune acest lucru. Cu {{ui:inspector.editSketch}} poți reveni la schiță și poți schimba secțiunea sau traseul. Poți importa și traiectoria direct dintr-un SVG cu {{ui:sketch.importSvgConstruction}} (liniile deschise sunt permise), iar secțiunea cu {{ui:sketch.importSvg}}, ambele la dimensiunea din fișier.
 
 **O secțiune care își schimbă dimensiunea: {{ui:sketch.sweepEndSize}}.** Câmpul de sus, lângă meniul pentru muchia de pe traseu, spune cât de mare este secțiunea la capătul traseului, în procente din cea de la început. 30 se subțiază spre capăt, pentru un corn, un cârlig sau o ramură; 150 se lărgește, pentru o pâlnie sau o duză; 100 își păstrează dimensiunea. Secțiunea se schimbă uniform de-a lungul traseului și în jurul mijlocului ei, astfel încât un tub rotund rămâne centrat pe traseul lui; dacă muchia ei stângă sau dreaptă este pe traseu, acea muchie rămâne acolo. Peretele unei secțiuni goale se schimbă în aceeași proporție. Traseul trebuie să fie deschis și fie format numai din linii drepte, ale căror colțuri devin îmbinări în unghi, fie din linii și curbe care se unesc fără colț ascuțit. Pe un arc, dimensiunea merge exact după lungime; pe orice altă curbă poate fi puțin înainte sau în urmă pe parcurs, iar la capăt este din nou corectă.
 

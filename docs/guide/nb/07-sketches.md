@@ -89,6 +89,12 @@ Nederst i menyen angir {{ui:sketch.polygonSides}} antall sider på polygonet og 
 > Rektangelet starter med bredden og dybden som er angitt for boksen under {{ui:workspace.shapeDefaults}} i innstillingene, og sirkelen og ellipsen starter med bredden til sylinderen der; uten en egen standardverdi, og for de andre formene, starter de med en bredde på 20 mm.
 :::
 
+::: {{ui:sketch.importSvg}}
+Hent en SVG-fil rett inn i skissen som linjer og Bézier-kurver fra gruppen {{ui:sketch.group.draw}} – både lukkede omriss og åpne linjer fungerer, i størrelsen fra filen.
+Velg {{ui:sketch.importSvgConstruction}} for å hente alle importerte linjer inn som hjelpelinjer i ett steg, klar som bane for sveip.
+=> De importerte linjene forblir valgt slik at du kan flytte, skalere eller plassere dem med en gang, og [[Ctrl]]+[[Z]] angrer hele importen i ett steg.
+:::
+
 ::: Overlappende omriss
 Skyv to lukkede omriss over hverandre.
 => De forblir to legemer som slås sammen i 3D-editoren; overlappingen blir ikke et hull.
@@ -254,7 +260,7 @@ Velg punkter og linjer (klikk, [[Shift]] og klikk, eller dra en ramme rundt dem)
 En konstruksjonslinje hjelper deg med å plassere punkter uten å bli en del av legemet. Den tegnes stiplet og teller aldri som omriss: du kan dra den så langt utenfor formen du vil, uten at legemet vokser.
 
 - Slå på {{ui:sketch.construction}} i gruppen {{ui:sketch.group.draw}}. Nye linjer, også de du taster inn med mål, blir da konstruksjonslinjer. Knappen bytter tilbake til vanlige linjer.
-- En linje du allerede har tegnet, blir en konstruksjonslinje når du klikker på den og velger {{ui:sketch.makeConstruction}}. {{ui:sketch.makeSolid}} gjør den til en vanlig linje igjen.
+- En linje du allerede har tegnet, blir en konstruksjonslinje når du klikker på den og velger {{ui:sketch.makeConstruction}}. {{ui:sketch.makeSolid}} gjør den til en vanlig linje igjen. Dette fungerer også for flere valgte linjer eller en hel valgt form (dra en ramme eller trykk [[Ctrl]]+[[A]]): ett klikk gjør om alle valgte linjer i ett angresteg.
 - Nye punkter fester seg der en konstruksjonslinje krysser en annen linje – en blå ring viser det – og til endene på konstruksjonslinjen. Slik plasserer du et hjørne på en midte, i en fast avstand fra en kant eller i et kryss, uten å regne.
 - Nye punkter fester seg også til midten av hver rette linje i skissen, til sentrum av hver sirkel og hvert avrundede hjørne, og til midten av sidene på et legeme som vises under. Et punkt som dras, ignorerer midten av sine egne linjer.
 - Et utvalg du drar, fester seg med både midten og sine egne punkter: de lander på endene, hjørnene og midtpunktene til de andre linjene, på sentrum av sirkler og andre lukkede omriss, der konstruksjonslinjer krysser, og på hjørnene til et legeme under; en blå ring viser hvor. En form som plasseres eller dras inn fra {{ui:sketch.addShape}}, lander også med midten sin på disse punktene. Hold inne [[Alt]] for bare å følge rutenettet.
@@ -299,7 +305,7 @@ Du tegner to ting på samme ark:
 
 - **Banen** som en {{ui:sketch.construction}}: slå den på og tegn linjer eller kurver, én kjede, åpen eller lukket (en lukket kjede gir en ring). Banen ligger flatt i skisseplanet.
 
-Tegn tverrsnittet nær den enden av banen der det skal starte; banen starter i enden som ligger nærmest. Klikk deretter på {{ui:sketch.finishSweep}}. Et hjørne av rette stykker blir en gjæring, en kurve forblir jevn, og tverrsnittet holder seg oppreist hele veien. Legemet er eksakt, som et ekstrudert legeme: avrunding, fas og STEP-eksport fungerer på det. Hvis et lukket omriss eller en bane mangler, eller hvis det er flere adskilte baner, gir layerling beskjed om det. Med {{ui:inspector.editSketch}} kan du gå tilbake til skissen og endre tverrsnittet eller banen.
+Tegn tverrsnittet nær den enden av banen der det skal starte; banen starter i enden som ligger nærmest. Klikk deretter på {{ui:sketch.finishSweep}}. Et hjørne av rette stykker blir en gjæring, en kurve forblir jevn, og tverrsnittet holder seg oppreist hele veien. Legemet er eksakt, som et ekstrudert legeme: avrunding, fas og STEP-eksport fungerer på det. Hvis et lukket omriss eller en bane mangler, eller hvis det er flere adskilte baner, gir layerling beskjed om det. Med {{ui:inspector.editSketch}} kan du gå tilbake til skissen og endre tverrsnittet eller banen. Du kan også importere banen direkte fra en SVG med {{ui:sketch.importSvgConstruction}} (åpne linjer er tillatt) og tverrsnittet med {{ui:sketch.importSvg}}, begge i størrelsen fra filen.
 
 **Et tverrsnitt som endrer størrelse: {{ui:sketch.sweepEndSize}}.** Feltet øverst, ved siden av menyen for kanten på banen, angir hvor stort tverrsnittet er ved slutten av banen, i prosent av starten. 30 smalner inn, til et horn, en krok eller en gren; 150 vider seg ut, til en trakt eller en dyse; 100 beholder størrelsen. Tverrsnittet endrer seg jevnt langs banen og ut fra midten, slik at et rundt rør forblir sentrert på banen sin; med venstre eller høyre kant på banen blir den kanten liggende der. Veggen i et hult tverrsnitt endrer seg i samme forhold. Banen må være åpen og enten bestå av bare rette linjer, der hjørnene blir gjæringer, eller av linjer og kurver som møtes uten et skarpt hjørne. Langs en bue følger størrelsen lengden nøyaktig; langs enhver annen kurve kan den ligge litt foran eller bak underveis, og stemme igjen ved slutten.
 

@@ -331,7 +331,11 @@ const SWEEP_PROBLEM_MESSAGES: Record<SweepProblem, MessageKey> = {
 export async function cadShapeFromSketchSweep(profile: SketchProfile, existing?: WorkplaneShape | null) {
   const planned = sweepPlan(profile);
   if ("problem" in planned) {
-    throw new Error(t(SWEEP_PROBLEM_MESSAGES[planned.problem]));
+    throw new Error(
+      planned.problem === "many-paths"
+        ? t("sketch.sweepManyPaths", { count: planned.pathCount ?? 2 })
+        : t(SWEEP_PROBLEM_MESSAGES[planned.problem]),
+    );
   }
   const response = await requestSketchCad({ type: "build", profile: cloneSketchProfile(profile), height: MIN_SHAPE_DIMENSION, sweep: true }, SKETCH_SWEEP_TIMEOUT_MS);
   if (response.type === "error") throw new Error(t("sketch.sweepFailed"));

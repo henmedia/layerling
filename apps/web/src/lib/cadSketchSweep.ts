@@ -138,7 +138,7 @@ export function sweepAnchorX(bounds: { minX: number; maxX: number }, anchor: Swe
  * What is drawn, ready to sweep: the cross-section regions and the path started at the end the
  * cross-section stands nearest to. Null for what is missing, so the caller can say it in words.
  */
-export function sweepPlan(profile: SketchProfile): { plan: SweepPlan } | { problem: SweepProblem } {
+export function sweepPlan(profile: SketchProfile): { plan: SweepPlan } | { problem: SweepProblem; pathCount?: number } {
   let regions: CadSketchRegion[] = [];
   try {
     regions = cadSketchRegions(profile);
@@ -148,7 +148,7 @@ export function sweepPlan(profile: SketchProfile): { plan: SweepPlan } | { probl
   if (regions.length === 0) return { problem: "no-profile" };
   const paths = orderedCadSketchPaths(constructionOnlyProfile(profile)).filter((path) => path.steps.length > 0);
   if (paths.length === 0) return { problem: "no-path" };
-  if (paths.length > 1) return { problem: "many-paths" };
+  if (paths.length > 1) return { problem: "many-paths", pathCount: paths.length };
   const bounds = profileBounds(regions);
   const centre = { x: (bounds.minX + bounds.maxX) / 2, z: (bounds.minZ + bounds.maxZ) / 2 };
   const distance = (point: Plane) => Math.hypot(point.x - centre.x, point.z - centre.z);

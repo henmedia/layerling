@@ -89,6 +89,12 @@ Na parte inferior do menu, {{ui:sketch.polygonSides}} define o número de lados 
 > O retângulo começa com a largura e a profundidade definidas para a caixa em {{ui:workspace.shapeDefaults}} nas configurações; o círculo e a elipse, com a largura do cilindro lá; sem um padrão seu, e nas demais formas, eles começam com 20 mm de largura.
 :::
 
+::: {{ui:sketch.importSvg}}
+Traga um arquivo SVG direto para o esboço como linhas e curvas de Bézier pelo grupo {{ui:sketch.group.draw}} — funcionam tanto contornos fechados quanto traços abertos, no tamanho definido no arquivo.
+Escolha {{ui:sketch.importSvgConstruction}} para importar todas as linhas como linhas de construção em uma única etapa, prontas para usar como caminho de varredura.
+=> As linhas importadas continuam selecionadas para você mover, redimensionar ou posicionar na hora, e [[Ctrl]]+[[Z]] desfaz toda a importação em um só passo.
+:::
+
 ::: Contornos sobrepostos
 Empurre dois contornos fechados um sobre o outro.
 => Eles continuam sendo dois corpos, que se fundem no Editor 3D; a sobreposição não vira um furo.
@@ -254,7 +260,7 @@ Selecione pontos e linhas (clique, [[Shift]] e clique, ou puxe uma moldura em vo
 Uma linha de construção ajuda a posicionar pontos sem fazer parte do corpo. Ela é desenhada tracejada e nunca conta como contorno: você pode puxá-la para além da forma o quanto quiser que o corpo não cresce.
 
 - Ative {{ui:sketch.construction}} no grupo {{ui:sketch.group.draw}}. Novas linhas — inclusive as digitadas por medida — passam a ser linhas de construção. O botão volta para as linhas normais.
-- Uma linha que você já desenhou vira linha de construção quando você clica nela e escolhe {{ui:sketch.makeConstruction}}. {{ui:sketch.makeSolid}} a transforma em linha normal de novo.
+- Uma linha que você já desenhou vira linha de construção quando você clica nela e escolhe {{ui:sketch.makeConstruction}}. {{ui:sketch.makeSolid}} a transforma em linha normal de novo. Isso também funciona com várias linhas selecionadas ou uma forma inteira selecionada (arraste um quadro ou aperte [[Ctrl]]+[[A]]): um clique converte todas as linhas selecionadas em uma única etapa.
 - Novos pontos se encaixam onde uma linha de construção cruza outra linha — um anel azul mostra o ponto — e nas pontas da linha de construção. É assim que você coloca um canto num ponto médio, a uma distância fixa de uma borda ou em um cruzamento, sem fazer contas.
 - Novos pontos também se encaixam no meio de cada linha reta do esboço, no centro de cada círculo e canto arredondado e nos meios dos lados de um corpo mostrado por baixo. Um ponto enquanto está sendo arrastado ignora o meio das próprias linhas.
 - Uma seleção que você arrasta se encaixa pelo centro e pelos seus próprios pontos: eles caem sobre as pontas, os cantos e os meios das outras linhas, sobre os centros de círculos e outros contornos fechados, onde linhas de construção se cruzam e sobre os cantos de um corpo por baixo; um anel azul mostra onde. Uma forma colocada ou arrastada a partir de {{ui:sketch.addShape}} também cai com o centro nesses pontos. Segure [[Alt]] para seguir apenas a grade.
@@ -299,7 +305,7 @@ Você desenha duas coisas na mesma folha:
 
 - **O caminho** como {{ui:sketch.construction}}: ative-a e desenhe linhas ou curvas, uma única sequência, aberta ou fechada (uma sequência fechada gera um anel). O caminho fica plano no plano do esboço.
 
-Desenhe a seção perto da ponta do caminho onde ele deve começar; o caminho começa na ponta mais próxima dela. Depois clique em {{ui:sketch.finishSweep}}. Um canto de trechos retos vira uma meia-esquadria, uma curva continua suave e a seção permanece em pé por todo o trajeto. O corpo é exato, como um extrudado: arredondamento, chanfro e a exportação STEP funcionam nele. Se faltar um contorno fechado ou um caminho, ou houver vários caminhos separados, o layerling avisa. Com {{ui:inspector.editSketch}} você pode voltar ao esboço e alterar a seção ou o caminho.
+Desenhe a seção perto da ponta do caminho onde ele deve começar; o caminho começa na ponta mais próxima dela. Depois clique em {{ui:sketch.finishSweep}}. Um canto de trechos retos vira uma meia-esquadria, uma curva continua suave e a seção permanece em pé por todo o trajeto. O corpo é exato, como um extrudado: arredondamento, chanfro e a exportação STEP funcionam nele. Se faltar um contorno fechado ou um caminho, ou houver vários caminhos separados, o layerling avisa. Com {{ui:inspector.editSketch}} você pode voltar ao esboço e alterar a seção ou o caminho. Você também pode importar o caminho diretamente de um SVG com {{ui:sketch.importSvgConstruction}} (linhas abertas são permitidas) e a seção transversal com {{ui:sketch.importSvg}}, ambos no tamanho do arquivo.
 
 **Uma seção que muda de tamanho: {{ui:sketch.sweepEndSize}}.** O campo no topo, ao lado do menu da borda no caminho, diz qual o tamanho da seção no fim do caminho, em porcentagem do início. 30 afina até a ponta, para um chifre, um gancho ou um galho; 150 alarga, para um funil ou um bico; 100 mantém o tamanho. A seção muda uniformemente ao longo do caminho e em torno do centro dela, então um tubo redondo continua centralizado no caminho; com a borda esquerda ou direita no caminho, essa borda fica lá. A parede de uma seção oca muda na mesma proporção. O caminho precisa ser aberto e é feito apenas de linhas retas, cujos cantos viram meias-esquadrias, ou de linhas e curvas que se juntam sem canto vivo. Ao longo de um arco o tamanho acompanha exatamente o comprimento; ao longo de qualquer outra curva ele pode andar um pouco adiantado ou atrasado no meio do trajeto, e volta a ficar exato no fim.
 

@@ -296,7 +296,7 @@ import { NUT_POCKET_SIZE_ORDER, isNutPocketSize, nutPocketFields } from "@/lib/n
 import { THREE_MF_MEDIA_TYPE } from "@/lib/threemfMediaType";
 import { exportColorScope, exportColorsAnswer, mergedColorTarget, shapesWithColorReplaced } from "@/lib/exportColors";
 import { MAX_FILAMENT_NUMBER, normalizeFilamentNumbers, withFilamentNumberInWindow } from "@/lib/filamentNumbers";
-import { invalidSvgMeshReason } from "@/lib/svgImport";
+import { decodeSvgBytes, invalidSvgMeshReason } from "@/lib/svgImport";
 import type { SvgProjectionLayer } from "@/lib/svgExport";
 import { leaveGuardReleased } from "@/lib/leaveGuard";
 import type { DxfResult } from "@/lib/dxfExport";
@@ -321,7 +321,7 @@ import { cylinderToEllipsePatch } from "@/lib/cylinderToEllipse";
 import { revolveBodyStretch, scaledRevolveSketchProfile, scaledRevolveSettings, sketchBodyStretch, stretchedSketchProfile } from "@/lib/sketchResize";
 import { waitWhile, type WaitWhileOutcome } from "@/lib/waitWhile";
 import { silhouetteSketchProfile } from "@/lib/sketchCadProfile";
-import { svgSketchIsClosed, svgSketchMatchesMesh, untangledSketchProfile, withoutSliverRings } from "@/lib/svgSketch";
+import { MAX_SVG_SKETCH_SEGMENTS, sketchImportFromSvg, SvgSketchImportError, svgSketchIsClosed, svgSketchMatchesMesh, untangledSketchProfile, withoutSliverRings } from "@/lib/svgSketch";
 import { imageTraceProfile, sketchGeometryFromTrace, type TracedSize } from "@/lib/sketchImageTrace";
 import type { PictureTrace } from "@/lib/pictureTrace";
 import type { RasterPart } from "@/lib/rasterTrace";
@@ -4130,6 +4130,8 @@ export function LayerlingEditor({
   const projectFileInputRef = useRef<HTMLInputElement | null>(null);
   const insertProjectFileInputRef = useRef<HTMLInputElement | null>(null);
   const sketchImageInputRef = useRef<HTMLInputElement | null>(null);
+  const sketchSvgInputRef = useRef<HTMLInputElement | null>(null);
+  const sketchSvgConstructionRef = useRef(false);
   const referenceImageInputRef = useRef<HTMLInputElement | null>(null);
   // The tape measure and the corner ruler of the 3D view, kept while the sketch has taken its place.
   const viewportToolMemoryRef = useRef<ViewportToolMemory>({});
@@ -7505,6 +7507,60 @@ export function LayerlingEditor({
     sketchImageInputRef.current?.click();
   }, [chooseSketchTool, sketchTool]);
 
+  const openSketchSvgPicker = useCallback((construction: boolean) => {
+    sketchSvgConstructionRef.current = construction;
+    if (sketchTool !== "select") chooseSketchTool("select");
+    sketchSvgInputRef.current?.click();
+  }, [chooseSketchTool, sketchTool]);
+
+  const importSketchSvgFile = useCallback(async (file: File, construction: boolean) => {
+    try {
+      const bytes = new Uint8Array(await file.arrayBuffer());
+      const source = decodeSvgBytes(bytes);
+      const { points, segments } = sketchImportFromSvg(source, {
+        construction,
+        makeId: createLocalId,
+        center: { x: 0, z: 0 },
+      });
+      const next: SketchProfile = {
+        ...sketchProfile,
+        points: [...sketchProfile.points, ...points],
+        segments: [...sketchProfile.segments, ...segments],
+      };
+      const message = t(
+        construction ? "status.sketchSvgImportedConstruction" : "status.sketchSvgImported",
+        { count: segments.length },
+      );
+      if (!commitSketchProfile(next, message)) return;
+      setSketchActivePointId(null);
+      const committed = sketchHistoryRef.current[sketchHistoryIndexRef.current] ?? next;
+      const added = addedPrimitiveSelection(committed, sketchProfile, {
+        pointIds: points.map((point) => point.id),
+        segmentIds: segments.map((segment) => segment.id),
+      });
+      setSketchSelection({
+        kind: "multiple",
+        pointIds: added.pointIds,
+        segmentIds: added.segmentIds,
+        imageIds: [],
+      });
+      setSketchCruisePrimitive(null);
+      setSketchTool("select");
+    } catch (error) {
+      if (error instanceof SvgSketchImportError) {
+        if (error.code === "too-complex") {
+          setNotice(t("status.sketchSvgTooComplex", { limit: error.limit ?? MAX_SVG_SKETCH_SEGMENTS }));
+        } else if (error.code === "empty") {
+          setNotice(t("status.sketchSvgEmpty"));
+        } else {
+          setNotice(t("status.sketchSvgInvalid"));
+        }
+      } else {
+        setNotice(t("status.sketchSvgInvalid"));
+      }
+    }
+  }, [commitSketchProfile, setNotice, sketchProfile]);
+
   const copySketchSelectionToClipboard = useCallback(() => {
     const copied = copySketchSelection(sketchProfile, sketchSelection);
     if (!copied) {
@@ -7723,8 +7779,15 @@ export function LayerlingEditor({
     if (next) commitSketchProfile(next, t("status.sketchLineStraightened"));
   }, [commitSketchProfile, sketchProfile]);
 
-  const setSketchSegmentConstruction = useCallback((id: string, construction: boolean) => {
-    commitSketchProfile(withSegmentsConstruction(sketchProfile, new Set([id]), construction), t(construction ? "status.sketchMadeConstruction" : "status.sketchMadeSolid"));
+  const setSketchSegmentConstruction = useCallback((ids: string | string[], construction: boolean) => {
+    const list = Array.isArray(ids) ? ids : [ids];
+    if (!list.length) return;
+    commitSketchProfile(
+      withSegmentsConstruction(sketchProfile, new Set(list), construction),
+      list.length === 1
+        ? t(construction ? "status.sketchMadeConstruction" : "status.sketchMadeSolid")
+        : t(construction ? "status.sketchManyMadeConstruction" : "status.sketchManyMadeSolid", { count: list.length }),
+    );
   }, [commitSketchProfile, sketchProfile]);
 
   const toggleSketchFromMiddle = useCallback(() => {
@@ -27113,6 +27176,7 @@ export function LayerlingEditor({
         sketchShapeOptions={sketchShapeOptions}
         onSketchShapeOptions={setSketchShapeOptions}
         onSketchImage={openSketchImagePicker}
+        onSketchImportSvg={openSketchSvgPicker}
         onSketchCopy={copySketchSelectionToClipboard}
         onSketchPaste={pasteSketchSelection}
         onSketchDuplicate={duplicateSketchSelection}
@@ -28648,6 +28712,17 @@ export function LayerlingEditor({
         onChange={(event) => {
           const file = event.currentTarget.files?.[0];
           if (file) void addSketchImageFile(file);
+          event.currentTarget.value = "";
+        }}
+      />
+      <input
+        ref={sketchSvgInputRef}
+        className="hidden-file-input"
+        type="file"
+        accept=".svg,image/svg+xml"
+        onChange={(event) => {
+          const file = event.currentTarget.files?.[0];
+          if (file) void importSketchSvgFile(file, sketchSvgConstructionRef.current);
           event.currentTarget.value = "";
         }}
       />

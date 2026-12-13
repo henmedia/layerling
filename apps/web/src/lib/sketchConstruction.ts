@@ -37,6 +37,19 @@ export function withSegmentsConstruction(profile: SketchProfile, ids: ReadonlySe
   };
 }
 
+/**
+ * What the construction-line toggle button does for one or more selected segments (Discussion #2650):
+ * when any selected segment is solid, clicking makes all of them construction lines; when all are
+ * already construction lines, clicking makes all of them solid.
+ */
+export function sketchConstructionToggle(segments: readonly Pick<SketchSegment, "construction">[]): {
+  allConstruction: boolean;
+  nextConstruction: boolean;
+} {
+  const allConstruction = segments.length > 0 && segments.every(isConstructionSegment);
+  return { allConstruction, nextConstruction: !allConstruction };
+}
+
 type Plane = { x: number; z: number };
 
 /** How near, in mm, a crossing lies to a point or another crossing to count as that one. */

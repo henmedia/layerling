@@ -3,6 +3,7 @@ import {
   analyzeTriangleSoup,
   parseSvgForImport,
   svgProfilePaths,
+  svgSketchPaths,
 } from "@/lib/svgImport";
 import type { ManifoldToplevel } from "manifold-3d";
 import type { SketchPoint, SketchProfile, SketchSegment, WorkplaneShape } from "@/types/layerling";
@@ -248,6 +249,223 @@ export function sketchFromPieceRings(
     });
     points.push(...ringPoints);
   });
+  return { points, segments };
+}
+
+/** Pieces shorter than this (in mm) are dropped when importing an SVG into the sketch editor (Discussion #2650). */
+const MIN_SKETCH_SVG_PIECE_MM = 0.01;
+
+export type SvgSketchImportErrorCode = "invalid" | "empty" | "too-complex";
+
+export class SvgSketchImportError extends Error {
+  readonly code: SvgSketchImportErrorCode;
+  readonly limit?: number;
+
+  constructor(code: SvgSketchImportErrorCode, message: string, limit?: number) {
+    super(message);
+    this.name = "SvgSketchImportError";
+    this.code = code;
+    this.limit = limit;
+  }
+}
+
+function pieceSpan(piece: SvgPiece): number {
+  const chord = distance(piece.start, piece.end);
+  if (!piece.c1 || !piece.c2) return chord;
+  const poly = distance(piece.start, piece.c1) + distance(piece.c1, piece.c2) + distance(piece.c2, piece.end);
+  return Math.max(chord, poly);
+}
+
+/** Smooths near-smooth joins along a closed ring or an open chain (never wrapping an open chain's ends). */
+function smoothedChain(chain: SvgPiece[], closed: boolean): SvgPiece[] {
+  if (closed) return smoothedRing(chain);
+  if (chain.length < 2) return chain;
+  const limit = Math.cos((SMOOTH_JOIN_DEGREES * Math.PI) / 180);
+  const unit = (from: SvgPoint, to: SvgPoint) => {
+    const length = distance(from, to);
+    return length > 0 ? { x: (to.x - from.x) / length, y: (to.y - from.y) / length, length } : null;
+  };
+  for (let index = 0; index < chain.length - 1; index += 1) {
+    const piece = chain[index];
+    const next = chain[index + 1];
+    const join = piece.end;
+    const arriving = piece.c2 ? unit(piece.c2, join) : unit(piece.start, join);
+    const leaving = next.c1 ? unit(join, next.c1) : unit(join, next.end);
+    if (!arriving || !leaving || (!piece.c2 && !next.c1)) continue;
+    const cos = arriving.x * leaving.x + arriving.y * leaving.y;
+    if (cos < limit || cos > 1 - 1e-15) continue;
+    const along = !piece.c2 ? arriving : !next.c1 ? leaving : unit({ x: 0, y: 0 }, { x: arriving.x + leaving.x, y: arriving.y + leaving.y });
+    if (!along) continue;
+    if (piece.c2) piece.c2 = { x: join.x - along.x * arriving.length, y: join.y - along.y * arriving.length };
+    if (next.c1) next.c1 = { x: join.x + along.x * leaving.length, y: join.y + along.y * leaving.length };
+  }
+  return chain;
+}
+
+/** One closed ring or open chain from a sub-path, dropping sub-0.01 mm pieces and merging near-coincident ends. */
+function subPathChain(path: THREE.Path, closed: boolean, tolerance: number): SvgPiece[] | null {
+  const mergeTolerance = Math.max(MIN_SKETCH_SVG_PIECE_MM, tolerance * 1000);
+  const pieces: SvgPiece[] = [];
+  for (const curve of path.curves) {
+    const converted = curvePieces(curve as THREE.Curve<THREE.Vector2>);
+    if (!converted) return null;
+    for (const raw of converted) {
+      if (pieceSpan(raw) < MIN_SKETCH_SVG_PIECE_MM) continue;
+      const piece: SvgPiece = {
+        start: { ...raw.start },
+        end: { ...raw.end },
+        ...(raw.c1 && raw.c2 ? { c1: { ...raw.c1 }, c2: { ...raw.c2 } } : {}),
+      };
+      const previous = pieces[pieces.length - 1];
+      if (previous) {
+        const gap = distance(piece.start, previous.end);
+        if (gap <= mergeTolerance) {
+          const dx = previous.end.x - piece.start.x;
+          const dy = previous.end.y - piece.start.y;
+          piece.start = { ...previous.end };
+          if (piece.c1) piece.c1 = { x: piece.c1.x + dx, y: piece.c1.y + dy };
+        } else {
+          pieces.push({ start: { ...previous.end }, end: { ...piece.start } });
+        }
+      }
+      if (pieceSpan(piece) < MIN_SKETCH_SVG_PIECE_MM) continue;
+      pieces.push(piece);
+    }
+  }
+  if (!pieces.length) return [];
+  if (closed) {
+    const first = pieces[0];
+    const last = pieces[pieces.length - 1];
+    const closeGap = distance(last.end, first.start);
+    if (closeGap <= mergeTolerance) {
+      const dx = first.start.x - last.end.x;
+      const dy = first.start.y - last.end.y;
+      last.end = { ...first.start };
+      if (last.c2) last.c2 = { x: last.c2.x + dx, y: last.c2.y + dy };
+    } else {
+      pieces.push({ start: { ...last.end }, end: { ...first.start } });
+    }
+    while (pieces.length < 3) {
+      let longest = 0;
+      pieces.forEach((piece, index) => {
+        if (distance(piece.start, piece.end) > distance(pieces[longest].start, pieces[longest].end)) longest = index;
+      });
+      pieces.splice(longest, 1, ...splitPiece(pieces[longest]));
+    }
+  }
+  return smoothedChain(pieces, closed);
+}
+
+/**
+ * Imports an SVG into the sketch editor (Discussion #2650): supports both closed outlines and open
+ * strokes (e.g. a sweep path), keeps the same mm sizing convention as the 3D SVG import, drops
+ * zero-length / sub-0.01 mm pieces, merges near-coincident consecutive endpoints into one connected
+ * chain, and optionally marks every imported segment as a construction line.
+ */
+export function sketchImportFromSvg(
+  source: string,
+  options: {
+    construction?: boolean;
+    makeId?: (prefix: string) => string;
+    center?: { x: number; z: number };
+  } = {},
+): { points: SketchPoint[]; segments: SketchSegment[] } {
+  let parsed: ReturnType<typeof parseSvgForImport>;
+  try {
+    parsed = parseSvgForImport(source);
+  } catch (error) {
+    const message = error instanceof Error ? error.message : "SVG is not valid XML";
+    if (/too (?:many|complex|large)/i.test(message)) {
+      throw new SvgSketchImportError("too-complex", message, MAX_SVG_SKETCH_SEGMENTS);
+    }
+    throw new SvgSketchImportError("invalid", message);
+  }
+
+  const subPaths = svgSketchPaths(parsed.paths);
+  if (!subPaths.length) {
+    throw new SvgSketchImportError("empty", "SVG has no drawable paths");
+  }
+
+  let extent = 1;
+  subPaths.forEach(({ subPath }) => subPath.curves.forEach((curve) => {
+    const point = (curve as THREE.Curve<THREE.Vector2>).getPoint(0);
+    extent = Math.max(extent, Math.abs(point.x), Math.abs(point.y));
+  }));
+  const tolerance = extent * 1e-9;
+
+  const chains: Array<{ pieces: SvgPiece[]; closed: boolean }> = [];
+  let totalSegments = 0;
+  for (const { subPath, closed } of subPaths) {
+    const chain = subPathChain(subPath, closed, tolerance);
+    if (!chain || !chain.length) continue;
+    totalSegments += chain.length;
+    if (totalSegments > MAX_SVG_SKETCH_SEGMENTS) {
+      throw new SvgSketchImportError(
+        "too-complex",
+        `SVG has too many segments (maximum ${MAX_SVG_SKETCH_SEGMENTS})`,
+        MAX_SVG_SKETCH_SEGMENTS,
+      );
+    }
+    chains.push({ pieces: chain, closed });
+  }
+  if (!chains.length) {
+    throw new SvgSketchImportError("empty", "SVG has no drawable paths");
+  }
+
+  let minX = Number.POSITIVE_INFINITY;
+  let maxX = Number.NEGATIVE_INFINITY;
+  let minY = Number.POSITIVE_INFINITY;
+  let maxY = Number.NEGATIVE_INFINITY;
+  chains.forEach(({ pieces }) => pieces.forEach((piece) => [piece.start, piece.end].forEach(({ x, y }) => {
+    minX = Math.min(minX, x);
+    maxX = Math.max(maxX, x);
+    minY = Math.min(minY, y);
+    maxY = Math.max(maxY, y);
+  })));
+  const centreX = (minX + maxX) / 2;
+  const centreY = (minY + maxY) / 2;
+  const target = options.center ?? { x: 0, z: 0 };
+  const place = ({ x, y }: SvgPoint) => ({ x: x - centreX + target.x, z: y - centreY + target.z });
+  const construction = Boolean(options.construction);
+  const points: SketchPoint[] = [];
+  const segments: SketchSegment[] = [];
+
+  chains.forEach(({ pieces, closed }, chainIndex) => {
+    const makePointId = (index: number) => options.makeId ? options.makeId("sketch-point") : `svg-${chainIndex}-${index}`;
+    const makeSegmentId = (index: number) => options.makeId ? options.makeId("sketch-segment") : `svg-${chainIndex}-s${index}`;
+    const chainPoints: SketchPoint[] = pieces.map((piece, index) => ({
+      id: makePointId(index),
+      ...place(piece.start),
+      mode: "corner",
+    }));
+    if (!closed) {
+      chainPoints.push({
+        id: makePointId(pieces.length),
+        ...place(pieces[pieces.length - 1].end),
+        mode: "corner",
+      });
+    }
+    pieces.forEach((piece, index) => {
+      const nextIndex = closed ? (index + 1) % pieces.length : index + 1;
+      const curved = Boolean(piece.c1 && piece.c2);
+      if (curved) {
+        chainPoints[index].handleOut = place(piece.c1!);
+        chainPoints[nextIndex].handleIn = place(piece.c2!);
+      }
+      segments.push({
+        id: makeSegmentId(index),
+        startId: chainPoints[index].id,
+        endId: chainPoints[nextIndex].id,
+        kind: curved ? "bezier" : "line",
+        ...(construction ? { construction: true } : {}),
+      });
+    });
+    chainPoints.forEach((point) => {
+      if (point.handleIn || point.handleOut) point.mode = "split";
+    });
+    points.push(...chainPoints);
+  });
+
   return { points, segments };
 }
 

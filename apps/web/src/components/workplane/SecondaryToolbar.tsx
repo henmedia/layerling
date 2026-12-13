@@ -332,6 +332,7 @@ export function SecondaryToolbar({
   sketchShapeOptions,
   onSketchShapeOptions,
   onSketchImage,
+  onSketchImportSvg,
   onSketchCopy,
   onSketchPaste,
   onSketchDuplicate,
@@ -548,6 +549,7 @@ export function SecondaryToolbar({
   sketchShapeOptions: SketchShapeOptions;
   onSketchShapeOptions: (options: SketchShapeOptions) => void;
   onSketchImage: () => void;
+  onSketchImportSvg?: (construction: boolean) => void;
   onSketchCopy: () => void;
   onSketchPaste: () => void;
   onSketchDuplicate: () => void;
@@ -825,6 +827,9 @@ export function SecondaryToolbar({
   }, []);
   const [visibilityOpen, setVisibilityOpen] = useState(false);
   const [visibilityMenuPosition, setVisibilityMenuPosition] = useState({ top: 0, left: 0 });
+  const [sketchSvgMenuOpen, setSketchSvgMenuOpen] = useState(false);
+  const [sketchSvgMenuPosition, setSketchSvgMenuPosition] = useState({ top: 0, left: 0 });
+  const sketchSvgMenuRef = useRef<HTMLSpanElement>(null);
   const shapesMenuRef = useRef<HTMLDivElement>(null);
   // A pinned Shapes panel stays open beside the work, so it lies under the inspector, not over it (#1283). The
   // toolbar's layer is above the inspector's; the pinned panel moves out of it into the workplane, where the
@@ -875,6 +880,7 @@ export function SecondaryToolbar({
   const selectToolbarMode = (mode: "geometry" | "sketch") => {
     setShapesOpen(false);
     setVisibilityOpen(false);
+    setSketchSvgMenuOpen(false);
     onTopPanel(null);
     onToolbarModeChange(mode);
   };
@@ -984,6 +990,7 @@ export function SecondaryToolbar({
     if (simpleMode) return;
     setShapesOpen(false);
     setVisibilityOpen(false);
+    setSketchSvgMenuOpen(false);
     setPaletteOpen(true);
   };
   const openPaletteRef = useRef(openPalette);
@@ -1067,6 +1074,52 @@ export function SecondaryToolbar({
       document.removeEventListener("keydown", closeOnEscape);
     };
   }, [shapesOpen]);
+  useEffect(() => {
+    if (!sketchSvgMenuOpen) return;
+    const closeOnPointerDown = (event: PointerEvent) => {
+      if (!sketchSvgMenuRef.current?.contains(event.target as Node)) setSketchSvgMenuOpen(false);
+    };
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key !== "Escape" || event.isComposing) return;
+      markEscapeHandled(event);
+      setSketchSvgMenuOpen(false);
+    };
+    const closeOnViewportChange = () => setSketchSvgMenuOpen(false);
+    document.addEventListener("pointerdown", closeOnPointerDown);
+    document.addEventListener("keydown", closeOnEscape, true);
+    window.addEventListener("resize", closeOnViewportChange);
+    window.addEventListener("scroll", closeOnViewportChange, true);
+    return () => {
+      document.removeEventListener("pointerdown", closeOnPointerDown);
+      document.removeEventListener("keydown", closeOnEscape, true);
+      window.removeEventListener("resize", closeOnViewportChange);
+      window.removeEventListener("scroll", closeOnViewportChange, true);
+    };
+  }, [sketchSvgMenuOpen]);
+  const toggleSketchSvgMenu = () => {
+    if (sketchSvgMenuOpen) {
+      setSketchSvgMenuOpen(false);
+      return;
+    }
+    const triggerBounds = sketchSvgMenuRef.current?.getBoundingClientRect();
+    if (triggerBounds) {
+      const viewportGutter = 12;
+      const menuWidth = Math.min(276, Math.max(0, window.innerWidth - viewportGutter * 2));
+      setSketchSvgMenuPosition({
+        top: triggerBounds.bottom + 8,
+        left: Math.max(
+          viewportGutter,
+          Math.min(
+            triggerBounds.left + triggerBounds.width / 2 - menuWidth / 2,
+            window.innerWidth - menuWidth - viewportGutter,
+          ),
+        ),
+      });
+    }
+    setShapesOpen(false);
+    setVisibilityOpen(false);
+    setSketchSvgMenuOpen(true);
+  };
   useEffect(() => {
     if (!visibilityOpen) return;
     const closeOnPointerDown = (event: PointerEvent) => {
@@ -1419,6 +1472,8 @@ export function SecondaryToolbar({
         plain("sketch-construction", t("sketch.construction"), drawGroup, true, () => onSketchConstruction?.(), { icon: ToolbarConstructionLineIcon, active: Boolean(sketchConstruction), keywords: ["construction", "guide", "helper", "hilfslinie", "hilfs", "konstruktion"] }),
         plain("sketch-from-middle", t("sketch.fromMiddle"), drawGroup, true, () => onSketchFromMiddle?.(), { icon: ToolbarMiddleLineIcon, active: Boolean(sketchFromMiddle), keywords: ["middle", "center", "centre", "mitte", "mittellinie", "symmetric", "symmetrisch"] }),
         plain("sketch-bezier-split", t("sketch.bezierSplit"), drawGroup, true, () => onSketchBezierSplit?.(), { icon: Split, active: Boolean(sketchBezierSplit), keywords: ["bezier", "split", "handles", "cusp", "independent", "griffe", "trennen", "anfasser", "embroidery"] }),
+        plain("sketch-import-svg", t("sketch.importSvg"), drawGroup, Boolean(onSketchImportSvg), () => onSketchImportSvg?.(false), { icon: ToolbarImportIcon }),
+        plain("sketch-import-svg-construction", t("sketch.importSvgConstruction"), drawGroup, Boolean(onSketchImportSvg), () => onSketchImportSvg?.(true), { icon: ToolbarConstructionLineIcon }),
         ...sketchShapeMenuItems.map(({ primitive, label, icon }) => plain(
           `sketch-shape-${primitive}`,
           t("palette.addShape", { shape: t(label) }),
@@ -1996,6 +2051,55 @@ export function SecondaryToolbar({
                     <button className={`toolbar-icon sketch-tool-icon sketch-bezier-split-toggle ${sketchBezierSplit ? "active" : ""}`} type="button" aria-pressed={Boolean(sketchBezierSplit)} aria-label={t("sketch.bezierSplit")} title={t("sketch.bezierSplitHint")} onClick={onSketchBezierSplit}>
                       <Split />
                     </button>
+                    {onSketchImportSvg ? (
+                      <span className="visibility-trigger-wrap" ref={sketchSvgMenuRef}>
+                        <button
+                          className={`toolbar-icon sketch-tool-icon sketch-import-svg-toggle ${sketchSvgMenuOpen ? "active" : ""}`}
+                          type="button"
+                          data-layerling-tool="sketch-import-svg"
+                          aria-label={t("sketch.importSvg")}
+                          title={t("sketch.importSvgHint")}
+                          aria-haspopup="menu"
+                          aria-expanded={sketchSvgMenuOpen}
+                          onClick={toggleSketchSvgMenu}
+                        >
+                          <ToolbarImportIcon />
+                        </button>
+                        {sketchSvgMenuOpen ? (
+                          <div
+                            className="visibility-dropdown"
+                            role="menu"
+                            aria-label={t("sketch.importSvg")}
+                            style={sketchSvgMenuPosition}
+                          >
+                            <button
+                              className="visibility-dropdown-action"
+                              type="button"
+                              role="menuitem"
+                              onClick={() => {
+                                setSketchSvgMenuOpen(false);
+                                onSketchImportSvg(false);
+                              }}
+                            >
+                              <ToolbarImportIcon />
+                              <strong>{t("sketch.importSvg")}</strong>
+                            </button>
+                            <button
+                              className="visibility-dropdown-action"
+                              type="button"
+                              role="menuitem"
+                              onClick={() => {
+                                setSketchSvgMenuOpen(false);
+                                onSketchImportSvg(true);
+                              }}
+                            >
+                              <ToolbarConstructionLineIcon />
+                              <strong>{t("sketch.importSvgConstruction")}</strong>
+                            </button>
+                          </div>
+                        ) : null}
+                      </span>
+                    ) : null}
                   </div>
                 </div>
                 <div className="toolbar-section toolbar-shapes-section sketch-shapes-section" data-group="shapes" ref={shapesMenuRef} {...shapesHoverProps}>

@@ -89,6 +89,12 @@ Di bahagian bawah menu, {{ui:sketch.polygonSides}} menetapkan bilangan sisi poli
 > Segi empat tepat bermula dengan lebar dan kedalaman yang ditetapkan untuk kotak di bawah {{ui:workspace.shapeDefaults}} dalam tetapan, bulatan dan elips pula dengan lebar silinder di situ; tanpa tetapan lalai anda sendiri, dan bagi bentuk lain, ia bermula dengan saiz 20 mm.
 :::
 
+::: {{ui:sketch.importSvg}}
+Bawa fail SVG terus ke dalam lakaran sebagai garis dan lengkung Bézier daripada kumpulan {{ui:sketch.group.draw}} — garis luar tertutup dan garisan terbuka kedua-duanya disokong, mengikut saiz dalam fail.
+Pilih {{ui:sketch.importSvgConstruction}} untuk mengimport semua garis sebagai garis binaan dalam satu langkah, sedia digunakan sebagai laluan sapuan.
+=> Garis yang diimport kekal dipilih supaya anda boleh mengalih, menskala atau meletakkannya serta-merta, dan [[Ctrl]]+[[Z]] membatalkan keseluruhan import dalam satu langkah.
+:::
+
 ::: Garis luar yang bertindih
 Tolak dua garis luar tertutup bertindih antara satu sama lain.
 => Kedua-duanya kekal sebagai dua jasad, yang bercantum dalam editor 3D; pertindihan itu bukan lubang.
@@ -254,7 +260,7 @@ Pilih titik dan garis (klik, [[Shift]] dan klik, atau tarik bingkai di sekelilin
 Garisan binaan membantu anda meletakkan titik tanpa menjadi sebahagian daripada jasad. Ia dilukis dengan garisan putus-putus dan tidak pernah dikira sebagai garisan luar: anda boleh menariknya sejauh mana pun melepasi bentuk yang anda suka dan jasad tidak akan membesar.
 
 - Hidupkan {{ui:sketch.construction}} dalam kumpulan {{ui:sketch.group.draw}}. Garisan baharu, termasuk yang ditaip mengikut ukuran, kemudiannya menjadi garisan binaan. Butang tersebut bertukar kembali kepada garisan biasa.
-- Garisan yang telah anda lukis menjadi garisan binaan apabila anda mengkliknya dan memilih {{ui:sketch.makeConstruction}}. {{ui:sketch.makeSolid}} menjadikannya garisan biasa semula.
+- Garisan yang telah anda lukis menjadi garisan binaan apabila anda mengkliknya dan memilih {{ui:sketch.makeConstruction}}. {{ui:sketch.makeSolid}} menjadikannya garisan biasa semula. Ini juga berfungsi untuk beberapa garis yang dipilih atau keseluruhan bentuk yang dipilih (seret bingkai atau tekan [[Ctrl]]+[[A]]): satu klik menukar semua garis yang dipilih dalam satu langkah buat asal.
 - Titik baharu melekap pada tempat garisan binaan bersilang dengan garisan lain, gegelang biru menunjukkannya, dan pada hujung garisan binaan. Begitulah cara anda meletakkan bucu pada bahagian tengah, pada jarak tetap dari tepi atau pada persilangan, tanpa perlu mengira.
 - Titik baharu juga melekap pada bahagian tengah setiap garisan lurus dalam lakaran, pada pusat setiap bulatan dan bucu bulat, serta pada bahagian tengah sisi jasad yang ditunjukkan di bawahnya. Titik yang sedang diseret mengabaikan bahagian tengah garisannya sendiri.
 - Pilihan yang anda seret melekap dengan bahagian tengahnya serta titik-titiknya sendiri: ia mendarat pada hujung, bucu dan bahagian tengah garisan lain, pada pusat bulatan dan garis luar tertutup lain, tempat garisan binaan bersilang dan pada bucu jasad di bawahnya; gegelang biru menunjukkan lokasinya. Bentuk yang diletakkan atau diseret masuk daripada {{ui:sketch.addShape}} juga mendarat dengan bahagian tengahnya pada titik-titik ini. Tahan [[Alt]] untuk kekal pada grid sahaja.
@@ -299,7 +305,7 @@ Anda melukis dua perkara pada helaian yang sama:
 
 - **Laluan** sebagai {{ui:sketch.construction}}: hidupkannya dan lukis garisan atau lengkung, satu rantaian, terbuka atau tertutup (rantaian tertutup menghasilkan gegelang). Laluan terletak rata dalam satah lakaran.
 
-Lukis keratan berhampiran hujung laluan tempat ia patut bermula; laluan bermula pada hujung yang paling hampir dengannya. Kemudian klik {{ui:sketch.finishSweep}}. Bucu daripada bahagian lurus menjadi sambungan temu serong (mitre), lengkung kekal licin, dan keratan kekal tegak sepanjang jalan. Jasadnya tepat, seperti yang tersemperit: fillet, serong dan eksport STEP berfungsi padanya. Jika garisan luar tertutup atau laluan tiada, atau terdapat beberapa laluan yang berasingan, layerling akan menyatakannya. Dengan {{ui:inspector.editSketch}} anda boleh kembali ke lakaran dan mengubah keratan atau laluan.
+Lukis keratan berhampiran hujung laluan tempat ia patut bermula; laluan bermula pada hujung yang paling hampir dengannya. Kemudian klik {{ui:sketch.finishSweep}}. Bucu daripada bahagian lurus menjadi sambungan temu serong (mitre), lengkung kekal licin, dan keratan kekal tegak sepanjang jalan. Jasadnya tepat, seperti yang tersemperit: fillet, serong dan eksport STEP berfungsi padanya. Jika garisan luar tertutup atau laluan tiada, atau terdapat beberapa laluan yang berasingan, layerling akan menyatakannya. Dengan {{ui:inspector.editSketch}} anda boleh kembali ke lakaran dan mengubah keratan atau laluan. Anda juga boleh mengimport laluan terus daripada SVG dengan {{ui:sketch.importSvgConstruction}} (garis terbuka dibenarkan) dan keratan rentas dengan {{ui:sketch.importSvg}}, kedua-duanya pada saiz daripada fail.
 
 **Keratan yang berubah saiz: {{ui:sketch.sweepEndSize}}.** Medan di bahagian atas, di sebelah menu untuk tepi pada laluan, menyatakan betapa besarnya keratan di hujung laluan, dalam peratus daripada permulaannya. 30 mengecil ke hujung, untuk tanduk, cangkuk atau dahan; 150 melebar, untuk corong atau muncung; 100 mengekalkan saiznya. Keratan berubah secara sekata di sepanjang laluan dan mengelilingi bahagian tengahnya, jadi tiub bulat kekal berpusat pada laluannya; apabila tepi kiri atau kanannya berada pada laluan, tepi itu kekal di situ. Dinding keratan berongga berubah dalam nisbah yang sama. Laluan mestilah terbuka dan sama ada diperbuat daripada garisan lurus sahaja, yang bucunya menjadi temu serong, atau daripada garisan dan lengkung yang bersambung tanpa bucu tajam. Di sepanjang lengkok, saiz berubah tepat mengikut panjang; di sepanjang lengkung lain, ia boleh mendahului atau ketinggalan sedikit di pertengahan, dan kembali tepat di penghujungnya.
 

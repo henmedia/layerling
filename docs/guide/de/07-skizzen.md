@@ -89,6 +89,12 @@ Unten im Menü legt {{ui:sketch.polygonSides}} die Zahl der Seiten des Vielecks 
 > Das Rechteck beginnt mit der Breite und Tiefe, die in den Einstellungen unter {{ui:workspace.shapeDefaults}} für den Quader stehen, Kreis und Ellipse mit der Breite des Zylinders dort; ohne eigene Vorgabe und bei den übrigen Formen sind sie 20 mm groß.
 :::
 
+::: {{ui:sketch.importSvg}}
+Hole eine SVG-Datei über die Gruppe {{ui:sketch.group.draw}} direkt als Linien und Bézierkurven in die Skizze – geschlossene Umrisse ebenso wie offene Linien, in der Größe aus der Datei.
+Wähle {{ui:sketch.importSvgConstruction}}, um alle importierten Linien in einem Schritt als Hilfslinien einzufügen, etwa direkt als Pfad zum Entlangziehen.
+=> Die importierten Linien bleiben ausgewählt, sodass du sie gleich verschieben, skalieren oder platzieren kannst, und [[Strg]]+[[Z]] nimmt den gesamten Import in einem Schritt zurück.
+:::
+
 ::: Umrisse überlappen
 Zwei geschlossene Umrisse über einander schieben.
 => Es bleiben zwei Körper, die sich im 3D-Editor vereinigen; die Überlappung ist kein Loch.
@@ -254,7 +260,7 @@ Wähle Punkte und Linien aus (anklicken, [[Umschalt]] und Klick, oder einen Rahm
 Eine Hilfslinie hilft dir beim Setzen von Punkten, ohne zum Körper zu gehören. Sie wird gestrichelt gezeichnet und zählt nie zum Umriss: Du kannst sie beliebig weit über die Form hinausziehen, ohne dass der Körper größer wird.
 
 - Schalte {{ui:sketch.construction}} in der Gruppe {{ui:sketch.group.draw}} ein. Neue Linien, auch die nach Maß, sind dann Hilfslinien. Mit dem Knopf schaltest du wieder auf normale Linien zurück.
-- Eine schon gezeichnete Linie machst du zur Hilfslinie, indem du sie anklickst und {{ui:sketch.makeConstruction}} wählst. {{ui:sketch.makeSolid}} macht sie wieder zu einer normalen Linie.
+- Eine schon gezeichnete Linie machst du zur Hilfslinie, indem du sie anklickst und {{ui:sketch.makeConstruction}} wählst. {{ui:sketch.makeSolid}} macht sie wieder zu einer normalen Linie. Das funktioniert auch für mehrere ausgewählte Linien oder eine ganze markierte Form (Rahmen ziehen oder [[Strg]]+[[A]]): Ein Klick wandelt alle ausgewählten Linien in einem einzigen Schritt um.
 - Neue Punkte rasten dort ein, wo eine Hilfslinie eine andere Linie kreuzt, ein blauer Ring zeigt es, und an den Enden der Hilfslinie. So legst du eine Ecke auf eine Mitte, in einen festen Abstand von der Kante oder auf einen Schnittpunkt, ohne zu rechnen.
 - Neue Punkte rasten auch in der Mitte jeder geraden Linie der Skizze ein, im Mittelpunkt jedes Kreises und jeder abgerundeten Ecke und in den Mitten der Seiten eines Körpers, der darunter gezeigt wird. Ein Punkt, den du gerade ziehst, ignoriert die Mitte seiner eigenen Linien.
 - Eine Auswahl, die du ziehst, rastet mit ihrer Mitte und ihren eigenen Punkten ein: Sie landen auf den Enden, Ecken und Mitten der übrigen Linien, auf Mittelpunkten von Kreisen und anderen geschlossenen Umrissen, auf Kreuzungen von Hilfslinien und auf den Ecken eines Körpers darunter; ein blauer Ring zeigt die Stelle. Eine Form, die du aus {{ui:sketch.addShape}} absetzt oder hereinziehst, landet mit ihrer Mitte ebenfalls auf diesen Punkten. Mit gedrückter [[Alt]]-Taste bleibt es beim Raster.
@@ -299,7 +305,7 @@ Du zeichnest zwei Dinge auf dasselbe Blatt:
 
 - **Der Pfad** als {{ui:sketch.construction}}: Schalte sie ein und zeichne Linien oder Kurven, eine einzige Kette, offen oder geschlossen (eine geschlossene Kette ergibt einen Ring). Der Pfad liegt flach in der Skizzenebene.
 
-Zeichne den Querschnitt an das Ende des Pfades, wo er beginnen soll; der Pfad beginnt an dem Ende, das ihm am nächsten liegt. Klicke dann auf {{ui:sketch.finishSweep}}. Eine Ecke aus geraden Stücken wird eine Gehrung, eine Kurve bleibt glatt, und der Querschnitt bleibt auf der ganzen Strecke aufrecht. Der Körper ist exakt wie ein hochgezogener: Verrundung, Fase und STEP-Export gehen. Fehlt ein geschlossener Umriss oder ein Pfad, oder gibt es mehrere getrennte Pfade, sagt layerling es. Mit {{ui:inspector.editSketch}} gehst du zurück in die Skizze und änderst Querschnitt oder Pfad.
+Zeichne den Querschnitt an das Ende des Pfades, wo er beginnen soll; der Pfad beginnt an dem Ende, das ihm am nächsten liegt. Klicke dann auf {{ui:sketch.finishSweep}}. Eine Ecke aus geraden Stücken wird eine Gehrung, eine Kurve bleibt glatt, und der Querschnitt bleibt auf der ganzen Strecke aufrecht. Der Körper ist exakt wie ein hochgezogener: Verrundung, Fase und STEP-Export gehen. Fehlt ein geschlossener Umriss oder ein Pfad, oder gibt es mehrere getrennte Pfade, sagt layerling es. Mit {{ui:inspector.editSketch}} gehst du zurück in die Skizze und änderst Querschnitt oder Pfad. Du kannst den Pfad auch direkt aus einer SVG-Datei mit {{ui:sketch.importSvgConstruction}} importieren (offene Linien sind erlaubt) und den Querschnitt mit {{ui:sketch.importSvg}}, jeweils in der Größe aus der Datei.
 
 **Ein Querschnitt, der seine Größe ändert: {{ui:sketch.sweepEndSize}}.** Das Feld oben neben dem Menü für die Kante auf dem Pfad sagt, wie groß der Querschnitt am Ende des Pfades ist, in Prozent vom Anfang. 30 läuft dünner aus, für ein Horn, einen Haken oder einen Ast; 150 wird weiter, für einen Trichter oder eine Düse; 100 behält die Größe. Der Querschnitt ändert sich gleichmäßig entlang des Pfades und um seine Mitte, ein rundes Rohr bleibt also mittig auf dem Pfad; liegt seine linke oder rechte Kante auf dem Pfad, bleibt diese Kante dort. Die Wand eines hohlen Querschnitts ändert sich im gleichen Verhältnis. Der Pfad muss offen sein und besteht entweder nur aus geraden Linien, deren Ecken zu Gehrungen werden, oder aus Linien und Kurven, die ohne scharfe Ecke ineinander übergehen. Auf einem Kreisbogen folgt die Größe genau der Länge; auf jeder anderen Kurve kann sie unterwegs etwas voraus- oder nachlaufen, am Ende stimmt sie wieder.
 

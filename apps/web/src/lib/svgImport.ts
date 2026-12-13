@@ -1327,6 +1327,138 @@ export function svgProfilePaths(paths: readonly THREE.ShapePath[]) {
   return paths.map(extrusionProfileFromPath).filter((path): path is THREE.ShapePath => Boolean(path));
 }
 
+export type SvgSketchSubPath = { subPath: THREE.Path; closed: boolean };
+
+/**
+ * Joins open strokes whose ends meet uniquely within tolerance into connected chains (open or closed).
+ * Used by sketch SVG import so a path split into several open pieces (e.g. from Affinity or multiple
+ * touching `<line>`/`<path>` elements) comes in as one connected chain.
+ */
+function joinedOpenSubPaths(open: readonly THREE.Path[]): SvgSketchSubPath[] {
+  const strokes = open.filter((path) => path.curves.length > 0).map((path) => ({
+    path,
+    ends: [path.curves[0].getPoint(0), path.curves[path.curves.length - 1].getPoint(1)] as const,
+  }));
+  if (strokes.length === 0) return [];
+  if (strokes.length === 1) return [{ subPath: strokes[0].path, closed: false }];
+
+  let extent = 1;
+  strokes.forEach(({ ends }) => ends.forEach((end) => { extent = Math.max(extent, Math.abs(end.x), Math.abs(end.y)); }));
+  const tolerance = Math.max(0.01, extent * 1e-6);
+  const near = tolerance * tolerance;
+  const square = tolerance * 4;
+  const squareKey = (column: number, row: number) => (column + 1048576) * 2097152 + (row + 1048576);
+  const squares = Number.isFinite(extent) ? new Map<number, number[]>() : null;
+  if (squares) {
+    strokes.forEach(({ ends }, index) => ends.forEach((end, which) => {
+      const key = squareKey(Math.floor(end.x / square), Math.floor(end.y / square));
+      const list = squares.get(key);
+      if (list) list.push(index * 2 + which);
+      else squares.set(key, [index * 2 + which]);
+    }));
+  }
+  const partner = (stroke: number, end: 0 | 1) => {
+    const own = strokes[stroke].ends[end];
+    let found: { stroke: number; end: 0 | 1 } | null = null;
+    let count = 0;
+    const meet = (index: number, otherEnd: 0 | 1) => {
+      if (index === stroke && otherEnd === end) return;
+      if (!(strokes[index].ends[otherEnd].distanceToSquared(own) <= near)) return;
+      count += 1;
+      found = { stroke: index, end: otherEnd };
+    };
+    if (squares) {
+      const column = Math.floor(own.x / square);
+      const row = Math.floor(own.y / square);
+      for (let dx = -1; dx <= 1; dx += 1) {
+        for (let dy = -1; dy <= 1; dy += 1) {
+          for (const entry of squares.get(squareKey(column + dx, row + dy)) ?? []) meet(entry >> 1, (entry & 1) as 0 | 1);
+        }
+      }
+    } else {
+      for (let index = 0; index < strokes.length; index += 1) {
+        meet(index, 0);
+        meet(index, 1);
+      }
+    }
+    return count === 1 ? (found as { stroke: number; end: 0 | 1 } | null) : null;
+  };
+
+  const used = new Set<number>();
+  const result: SvgSketchSubPath[] = [];
+  const buildChain = (run: Array<{ stroke: number; reversed: boolean }>, closed: boolean): SvgSketchSubPath[] => {
+    const curves = run.flatMap(({ stroke, reversed }) => {
+      const own = strokes[stroke].path.curves as THREE.Curve<THREE.Vector2>[];
+      return reversed ? [...own].reverse().map(reversedCurve) : own;
+    });
+    if (curves.some((curve) => !curve)) {
+      return run.map(({ stroke }) => ({ subPath: strokes[stroke].path, closed: false }));
+    }
+    const joined = new THREE.Path();
+    joined.curves.push(...(curves as THREE.Curve<THREE.Vector2>[]));
+    joined.autoClose = closed;
+    return [{ subPath: joined, closed }];
+  };
+
+  // First follow open chains starting from any free end (no unique partner on that end).
+  for (let first = 0; first < strokes.length; first += 1) {
+    if (used.has(first)) continue;
+    const p0 = partner(first, 0);
+    const p1 = partner(first, 1);
+    if (p0 && p1) continue;
+    const startReversed = Boolean(p0 && !p1);
+    const run: Array<{ stroke: number; reversed: boolean }> = [];
+    let current: { stroke: number; reversed: boolean } | null = { stroke: first, reversed: startReversed };
+    while (current) {
+      run.push(current);
+      used.add(current.stroke);
+      const next = partner(current.stroke, current.reversed ? 0 : 1);
+      current = next && !used.has(next.stroke) ? { stroke: next.stroke, reversed: next.end === 1 } : null;
+    }
+    result.push(...buildChain(run, false));
+  }
+
+  // Remaining unused strokes form closed loops (or cycles).
+  for (let first = 0; first < strokes.length; first += 1) {
+    if (used.has(first)) continue;
+    const run: Array<{ stroke: number; reversed: boolean }> = [];
+    let current: { stroke: number; reversed: boolean } | null = { stroke: first, reversed: false };
+    let closed = false;
+    while (current) {
+      run.push(current);
+      used.add(current.stroke);
+      const next = partner(current.stroke, current.reversed ? 0 : 1);
+      if (next && next.stroke === first && next.end === 0) {
+        closed = run.length > 1;
+        break;
+      }
+      current = next && !used.has(next.stroke) ? { stroke: next.stroke, reversed: next.end === 1 } : null;
+    }
+    result.push(...buildChain(run, closed));
+  }
+
+  return result;
+}
+
+/**
+ * The visible sub-paths of a drawing for importing into the sketch editor (Discussion #2650):
+ * includes both closed outlines and open strokes (with or without fill), unlike {@link svgProfilePaths}
+ * which keeps only closed profiles for 3D extrusion.
+ */
+export function svgSketchPaths(paths: readonly THREE.ShapePath[]): SvgSketchSubPath[] {
+  const closed: SvgSketchSubPath[] = [];
+  const open: THREE.Path[] = [];
+  for (const path of paths) {
+    if (!pathHasVisibleFill(path) && !pathHasVisibleStroke(path)) continue;
+    for (const subPath of path.subPaths) {
+      if (!subPath.curves.length) continue;
+      if (subPathIsClosed(subPath)) closed.push({ subPath, closed: true });
+      else open.push(subPath);
+    }
+  }
+  return [...closed, ...joinedOpenSubPaths(open)];
+}
+
 /** The checked and parsed drawing, as both the mesh and the sketch import read it. */
 export function parseSvgForImport(raw: string) {
   const source = resolveSvgTextEntities(raw);

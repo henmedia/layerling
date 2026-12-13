@@ -92,6 +92,8 @@ export const COMMAND_KEYWORDS: Readonly<Record<string, readonly string[]>> = {
   "sketch-freehand": ["freehand", "free hand", "freihand", "scribble", "draw", "pen", "stylus", "stift", "kritzeln", "zeichnen", "uit de vrije hand"],
   "sketch-select": ["select", "move", "auswaehlen", "auswählen", "bewegen"],
   "sketch-image": ["image", "picture", "template", "trace", "bild", "vorlage", "foto"],
+  "sketch-import-svg": ["import svg", "svg", "import", "path", "outline", "vector", "svg importieren", "importieren", "pfad", "umriss", "vektor"],
+  "sketch-import-svg-construction": ["import svg", "svg", "construction", "path", "sweep", "guide", "svg als hilfslinien", "hilfslinie", "hilfslinien", "pfad", "entlangziehen"],
   "sketch-refine": ["refine", "points", "punkte", "verfeinern", "nachbearbeiten"],
   "sketch-fillet": ["fillet", "round corner", "ecke", "verrunden", "abrunden", "afronden", "hoek"],
   "sketch-chamfer": ["chamfer", "bevel corner", "ecke", "fase", "afschuinen", "hoek"],

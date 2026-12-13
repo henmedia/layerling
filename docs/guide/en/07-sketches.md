@@ -89,6 +89,12 @@ At the bottom of the menu, {{ui:sketch.polygonSides}} sets the number of sides o
 > The rectangle starts with the width and depth set for the box under {{ui:workspace.shapeDefaults}} in the settings, the circle and the ellipse with the width of the cylinder there; without a default of your own, and for the other shapes, they start 20 mm across.
 :::
 
+::: {{ui:sketch.importSvg}}
+Bring an SVG file straight into the sketch as lines and Bézier curves from the {{ui:sketch.group.draw}} group — both closed outlines and open strokes work, at the size given in the file.
+Choose {{ui:sketch.importSvgConstruction}} to bring every imported line in as a construction line in one step, ready to use as a sweep path.
+=> The imported lines stay selected so you can move, scale or place them straight away, and [[Ctrl]]+[[Z]] takes the whole import back in one step.
+:::
+
 ::: Overlapping outlines
 Push two closed outlines over each other.
 => They stay two bodies, which merge in the 3D editor; the overlap is not a hole.
@@ -254,7 +260,7 @@ Select points and lines (click, [[Shift]] and click, or pull a frame round them)
 A construction line helps you place points without becoming part of the body. It is drawn dashed and never counts as outline: you can pull it as far beyond the shape as you like and the body does not grow.
 
 - Switch on {{ui:sketch.construction}} in the {{ui:sketch.group.draw}} group. New lines, those typed by measure too, are then construction lines. The button switches back to normal lines.
-- A line you have drawn already becomes a construction line when you click it and choose {{ui:sketch.makeConstruction}}. {{ui:sketch.makeSolid}} makes it a normal line again.
+- A line you have drawn already becomes a construction line when you click it and choose {{ui:sketch.makeConstruction}}. {{ui:sketch.makeSolid}} makes it a normal line again. This works for several selected lines or a whole selected shape too (drag a frame or press [[Ctrl]]+[[A]]): one click converts all selected lines in a single undo step.
 - New points snap to where a construction line crosses another line, a blue ring shows it, and to the ends of the construction line. That is how you put a corner on a middle, at a fixed distance from an edge or on a crossing, without calculating.
 - New points also snap to the middle of every straight line of the sketch, to the centre of every circle and rounded corner, and to the middles of the sides of a body shown underneath. A point that is being dragged ignores the middle of its own lines.
 - A selection you drag snaps with its middle and its own points: they land on the ends, corners and middles of the other lines, on the centres of circles and other closed outlines, where construction lines cross and on the corners of a body underneath; a blue ring shows where. A shape carried or dragged in from {{ui:sketch.addShape}} lands with its middle on these points too. Hold [[Alt]] to keep to the grid only.
@@ -299,7 +305,7 @@ You draw two things on the same sheet:
 
 - **The path** as a {{ui:sketch.construction}}: switch it on and draw lines or curves, one chain, open or closed (a closed chain gives a ring). The path lies flat in the sketch plane.
 
-Draw the section near the end of the path where it should start; the path starts at the end nearest to it. Then click {{ui:sketch.finishSweep}}. A corner of straight pieces becomes a mitre, a curve stays smooth, and the section stays upright all the way. The body is exact, like an extruded one: fillet, chamfer and the STEP export work on it. If a closed outline or a path is missing, or there are several separate paths, layerling says so. With {{ui:inspector.editSketch}} you can return to the sketch and change the section or the path.
+Draw the section near the end of the path where it should start; the path starts at the end nearest to it. Then click {{ui:sketch.finishSweep}}. A corner of straight pieces becomes a mitre, a curve stays smooth, and the section stays upright all the way. The body is exact, like an extruded one: fillet, chamfer and the STEP export work on it. If a closed outline or a path is missing, or there are several separate paths, layerling says so. With {{ui:inspector.editSketch}} you can return to the sketch and change the section or the path. You can also import the path directly from an SVG with {{ui:sketch.importSvgConstruction}} (open lines are allowed) and the cross-section with {{ui:sketch.importSvg}}, both at the size given in the files.
 
 **A section that changes size: {{ui:sketch.sweepEndSize}}.** The field at the top, beside the menu for the edge on the path, says how large the section is at the end of the path, in percent of its start. 30 runs out thinner, for a horn, a hook or a branch; 150 widens, for a funnel or a nozzle; 100 keeps its size. The section changes evenly along the path and about its middle, so a round tube stays centred on its path; with its left or right edge on the path, that edge stays there. The wall of a hollow section changes in the same proportion. The path has to be open and is either made of straight lines only, whose corners become mitres, or of lines and curves that join without a sharp corner. Along an arc the size goes exactly by the length; along any other curve it can run slightly ahead or behind in between, and it is right again at the end.
 

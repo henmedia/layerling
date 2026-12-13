@@ -30,7 +30,7 @@ import { SketchScrollbars } from "@/components/SketchScrollbars";
 import { ViewScrollbarsIcon } from "@/components/ViewScrollbarsIcon";
 import { readViewScrollbars, storeViewScrollbars } from "@/lib/viewScroll";
 import { CAMERA_BAR_PANEL, CameraBarHandle, useCameraBarPeek } from "@/components/workplane/CameraBarHandle";
-import { constructionCrossings } from "@/lib/sketchConstruction";
+import { constructionCrossings, sketchConstructionToggle } from "@/lib/sketchConstruction";
 import { movingSelectionSnapOrigins, outlineSideMiddles, selectionSnapTargets, sketchSnapPoints, snappedSelectionMove, snappedSelectionTarget } from "@/lib/sketchSnapPoints";
 import { movingPointSnap, movingPointSnapTargets } from "@/lib/sketchMovingPointSnap";
 import { canApplySketchCornerTreatment } from "@/lib/sketchFilletChamfer";
@@ -172,7 +172,7 @@ type SketchWorkspaceProps = {
   /** Lays a curved side's bow on the other side of the line between its ends (Discussion #2566). */
   onFlipSegment?: (id: string) => void;
   /** Makes a line a construction line (#229), or a normal line again. */
-  onSetSegmentConstruction?: (id: string, construction: boolean) => void;
+  onSetSegmentConstruction?: (ids: string | string[], construction: boolean) => void;
   onApplyFillet?: (ids: string[], radius: number) => void;
   onApplyChamfer?: (ids: string[], distance: number) => void;
   onClearMeasurement: () => void;
@@ -1442,6 +1442,8 @@ export function SketchWorkspace({
     [displayProfile, selected, hasCurveThroughPoints, hasSetPointsMode],
   );
   const manyLines = selected?.kind === "multiple" && selectedLines.length > 0 && Boolean(onCurveSegments && onStraightenSegments);
+  const manyConstruction = selected?.kind === "multiple" && selectedLines.length > 0 && Boolean(onSetSegmentConstruction);
+  const constructionToggle = sketchConstructionToggle(selectedLines);
   const handleApplyCorner = () => {
     if (selectedCornerIds.length === 0 || !activeCornerDialog) return;
     const val = cornerDraft === null ? readSketchCornerSize(activeCornerDialog) : parseLengthMm(cornerDraft);
@@ -4324,7 +4326,7 @@ export function SketchWorkspace({
           )}
         </div>
       ) : null}
-      {(manyCorners || manyLines || canCurveThroughPoints || canSplitPoints || (selected?.kind === "multiple" && onMirror)) && tool === "select" && !mirrorOpen ? (
+      {(manyCorners || manyLines || manyConstruction || canCurveThroughPoints || canSplitPoints || (selected?.kind === "multiple" && onMirror)) && tool === "select" && !mirrorOpen ? (
         <div className="sketch-point-actions" aria-label={t("sketch.pointActions")}>
           {activeCornerDialog && manyCorners ? (
             cornerDialogContent
@@ -4356,6 +4358,18 @@ export function SketchWorkspace({
                   <button type="button" title={`${t("sketch.curveLineHint")} (2)`} aria-keyshortcuts="2" disabled={!canCurveLines} onClick={() => onCurveSegments?.(selectedLines.map((segment) => segment.id))}><Spline /><span>{t("sketch.curveLine")}</span></button>
                   <button type="button" title={`${t("sketch.straightenLineHint")} (1)`} aria-keyshortcuts="1" disabled={!canStraightenLines} onClick={() => onStraightenSegments?.(selectedLines.map((segment) => segment.id))}><Minus /><span>{t("sketch.straightenLine")}</span></button>
                 </>
+              ) : null}
+              {manyConstruction ? (
+                <button
+                  type="button"
+                  className={constructionToggle.allConstruction ? "active" : ""}
+                  aria-pressed={constructionToggle.allConstruction}
+                  title={t(constructionToggle.allConstruction ? "sketch.makeSolidHint" : "sketch.makeConstructionHint")}
+                  onClick={() => onSetSegmentConstruction?.(selectedLines.map((segment) => segment.id), constructionToggle.nextConstruction)}
+                >
+                  <ToolbarConstructionLineIcon />
+                  <span>{t(constructionToggle.allConstruction ? "sketch.makeSolid" : "sketch.makeConstruction")}</span>
+                </button>
               ) : null}
               {canCurveThroughPoints ? (
                 <>
