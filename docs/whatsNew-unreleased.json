@@ -228,6 +228,20 @@
   },
   {
     "topic": {
+      "en": "Fixes",
+      "de": "Fehlerbehebungen"
+    },
+    "title": {
+      "en": "Faster with large meshes",
+      "de": "Schneller bei großen Netzen"
+    },
+    "body": {
+      "en": "Selecting a large import counts its loose pieces for Separate Parts about eight times faster (four bodies of 200,000 triangles: 0.6 s to 0.07 s), and Fill gaps in painting runs more than twice as fast on a body of 260,000 triangles (2.0 s to 0.84 s). A texture with a tube or frame as its mask checks its points up to five times faster.\n\nDragging another body no longer measures a turned import again for the plate warning, resizing an import no longer reads all its corners, and painting and Align faces aim once instead of twice.\n\nAlso fixed:\n– Copying or cutting a body too large to write out as text keeps working: the copy stays in this tab.\n– A grating platform with posts closer than 2 mm on a long railing no longer hangs for minutes.\n– A text with a very high bevel rounding count from a saved design no longer makes millions of triangles.",
+      "de": "Beim Auswählen eines großen Imports zählt „Teile trennen“ seine losen Stücke etwa achtmal so schnell (vier Körper mit 200.000 Dreiecken: 0,07 s statt 0,6 s), und Lücken füllen beim Bemalen läuft auf einem Körper mit 260.000 Dreiecken mehr als doppelt so schnell (0,84 s statt 2,0 s). Eine Textur mit einem Rohr oder Rahmen als Maske prüft ihre Punkte bis zu fünfmal so schnell.\n\nZiehen an einem anderen Körper vermisst einen gedrehten Import für die Plattenwarnung nicht mehr neu, eine Größenänderung an einem Import liest nicht mehr alle seine Ecken, und Bemalen und „Flächen ausrichten“ zielen einmal statt zweimal.\n\nAußerdem behoben:\n– Kopieren oder Ausschneiden eines Körpers, der zu groß für einen Text ist, klappt weiter: Die Kopie bleibt in diesem Tab.\n– Ein Gitterrost mit Pfosten enger als 2 mm an einem langen Geländer hängt nicht mehr minutenlang.\n– Ein Text mit sehr hoher Rundungszahl aus einem gespeicherten Entwurf macht keine Millionen Dreiecke mehr."
+    }
+  },
+  {
+    "topic": {
       "en": "Hole pattern",
       "de": "Lochmuster",
       "ar": "نمط الثقوب"
