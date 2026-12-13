@@ -1874,6 +1874,9 @@ function validateShapeDefinition(definition: Record<string, unknown>, label: str
   if (!SHAPE_KINDS.has(kind)) throw new Error(`${label} has unknown shape type '${kind}'`);
   stringValue(definition.color, `${label}.color`);
   ["x", "z", "size", "width", "depth", "height", "rotation"].forEach((field) => finiteNumber(definition[field], `${label}.${field}`));
+  for (const field of ["y", "rotationX", "rotationZ"] as const) {
+    if (definition[field] !== undefined) finiteNumber(definition[field], `${label}.${field}`);
+  }
   if ((definition.width as number) <= 0 || (definition.depth as number) <= 0 || (definition.height as number) <= 0) {
     throw new Error(`${label} has non-positive dimensions`);
   }
@@ -1992,8 +1995,11 @@ function validateShapeDefinition(definition: Record<string, unknown>, label: str
     throw new Error(`${label}.keyringTab must be true or false`);
   }
   // A reference image's see-through (#680): 0.1 to 1, or none on an old picture plate.
-  if (definition.imagePlate !== undefined && !isReferenceImageOpacity((definition.imagePlate as { opacity?: unknown } | null)?.opacity)) {
-    throw new Error(`${label}.imagePlate.opacity must be a number from 0.1 to 1`);
+  if (definition.imagePlate !== undefined) {
+    const plate = objectRecord(definition.imagePlate, `${label}.imagePlate`);
+    if (!isReferenceImageOpacity(plate.opacity)) {
+      throw new Error(`${label}.imagePlate.opacity must be a number from 0.1 to 1`);
+    }
   }
   // A pattern plate's settings: an object of known choices and numbers. Each is clamped where it is read, so only
   // what could not be read at all is refused.
@@ -2695,7 +2701,7 @@ function validateShapeDefinition(definition: Record<string, unknown>, label: str
     if (definition.pipeClampPlay !== undefined && finiteNumber(definition.pipeClampPlay, `${label}.pipeClampPlay`) < 0) {
       throw new Error(`${label}.pipeClampPlay must not be below 0`);
     }
-    if (definition.pipeClampScrewSize !== undefined && !["M3", "M4", "M5", "M6", "M8"].includes(String(definition.pipeClampScrewSize))) {
+    if (definition.pipeClampScrewSize !== undefined && (typeof definition.pipeClampScrewSize !== "string" || !["M3", "M4", "M5", "M6", "M8"].includes(definition.pipeClampScrewSize))) {
       throw new Error(`${label}.pipeClampScrewSize must be M3, M4, M5, M6 or M8`);
     }
     if (definition.pipeClampParts !== undefined && definition.pipeClampParts !== "onePiece" && definition.pipeClampParts !== "twoHalves" && definition.pipeClampParts !== "strap") {
