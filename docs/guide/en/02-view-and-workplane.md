@@ -69,7 +69,7 @@ At the left edge is a narrow bar. Every button, from the top, at a glance; the b
 | {{icon:ToolbarNoteIcon}} | {{ui:editor.tool.note}} | Places a note on the design | [[N]] |
 | {{icon:eye}} | {{ui:visibility.notes}} | Shows or hides the notes and reference points | [[Shift]]+[[N]] |
 
-Some buttons show only where they can be used: the two for fingers on a touch screen, the second view on a computer, and the eye and the arrow of the workplane while it lies on a face. With {{ui:workspace.measureBar}} on, the tape measure, the framing square, the protractor and the section view stand in a bar of their own instead.
+Some buttons show only where they can be used: the two for fingers on a touch screen, the second view on a computer, and the eye and the arrow of the workplane while it lies on a face. With {{ui:workspace.measureBar}} on, the tape measure, the framing square and the protractor stand in a bar of their own instead (the section view moves there too only when the view bar is hidden).
 
 In more detail:
 

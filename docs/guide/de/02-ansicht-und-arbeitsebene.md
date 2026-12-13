@@ -69,7 +69,7 @@ Am linken Rand liegt eine schmale Leiste. Alle ihre Knöpfe von oben nach unten 
 | {{icon:ToolbarNoteIcon}} | {{ui:editor.tool.note}} | Setzt eine Notiz an den Entwurf | [[N]] |
 | {{icon:eye}} | {{ui:visibility.notes}} | Zeigt oder verbirgt die Notizen und Bezugspunkte | [[Umschalt]]+[[N]] |
 
-Manche Knöpfe stehen nur da, wo sie gehen: die beiden für Finger auf einem Touchscreen, die zweite Ansicht am Computer, und das Auge und der Pfeil der Arbeitsebene, solange sie auf einer Fläche liegt. Ist {{ui:workspace.measureBar}} an, stehen Maßband, Anschlagwinkel, Winkelmesser und Schnittansicht stattdessen in einer eigenen Leiste.
+Manche Knöpfe stehen nur da, wo sie gehen: die beiden für Finger auf einem Touchscreen, die zweite Ansicht am Computer, und das Auge und der Pfeil der Arbeitsebene, solange sie auf einer Fläche liegt. Ist {{ui:workspace.measureBar}} an, stehen Maßband, Anschlagwinkel und Winkelmesser stattdessen in einer eigenen Leiste (die Schnittansicht wechselt erst dorthin, wenn die Ansichtsleiste ausgeblendet ist).
 
 Genauer:
 
