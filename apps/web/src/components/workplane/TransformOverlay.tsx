@@ -197,11 +197,16 @@ export function TransformOverlay({
     const ended = (event: PointerEvent) => {
       if (event.pointerId === dragPointerRef.current) dragPointerRef.current = null;
     };
+    const clear = () => {
+      dragPointerRef.current = null;
+    };
     window.addEventListener("pointerup", ended, true);
     window.addEventListener("pointercancel", ended, true);
+    window.addEventListener("blur", clear);
     return () => {
       window.removeEventListener("pointerup", ended, true);
       window.removeEventListener("pointercancel", ended, true);
+      window.removeEventListener("blur", clear);
     };
   }, []);
   const foreignPointer = (event: { pointerId: number }) => !pointerOwnsDrag(dragPointerRef.current === null ? null : { pointerId: dragPointerRef.current }, event.pointerId);

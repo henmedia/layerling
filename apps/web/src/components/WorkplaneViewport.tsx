@@ -5914,6 +5914,11 @@ export function WorkplaneViewport({
     return point ? new THREE.Vector3(point.x, point.y, point.z) : null;
   }, []);
 
+  const pivotDragCleanupRef = useRef<(() => void) | null>(null);
+  useEffect(() => () => {
+    pivotDragCleanupRef.current?.();
+  }, []);
+
   // The pivot marker can be dragged to a new place (#140); it is set where it is let go.
   const beginPivotDrag = useCallback((event: ReactPointerEvent<HTMLElement>) => {
     if (event.button !== 0) return;
@@ -5922,11 +5927,13 @@ export function WorkplaneViewport({
     if (!state || !start) return;
     event.preventDefault();
     event.stopPropagation();
+    pivotDragCleanupRef.current?.();
     const marker = event.currentTarget;
     const view = marker.ownerDocument.defaultView ?? window;
     capturePointer(marker, event.pointerId);
     marker.classList.add("dragging");
     let latest: THREE.Vector3 | null = null;
+    let finished = false;
     const show = (point: THREE.Vector3) => {
       state.rotationPivot = point;
       syncTransformOverlay(
@@ -5945,6 +5952,26 @@ export function WorkplaneViewport({
       );
       state.needsRender = true;
     };
+    const cleanup = (revert: boolean) => {
+      if (finished) return;
+      finished = true;
+      if (pivotDragCleanupRef.current === cancel) pivotDragCleanupRef.current = null;
+      view.removeEventListener("pointermove", move);
+      view.removeEventListener("pointerup", finish);
+      view.removeEventListener("pointercancel", finish);
+      view.removeEventListener("blur", cancel);
+      marker.removeEventListener("lostpointercapture", onLostCapture);
+      if (marker.hasPointerCapture?.(event.pointerId)) {
+        marker.releasePointerCapture(event.pointerId);
+      }
+      marker.classList.remove("dragging");
+      if (revert) show(start);
+    };
+    const cancel = () => cleanup(true);
+    const onLostCapture = (lostEvent: PointerEvent) => {
+      if (lostEvent.pointerId !== event.pointerId) return;
+      cleanup(true);
+    };
     const move = (moveEvent: PointerEvent) => {
       if (moveEvent.pointerId !== event.pointerId) return;
       const point = pivotReferenceAt(moveEvent.clientX, moveEvent.clientY, moveEvent.shiftKey)
@@ -5955,20 +5982,20 @@ export function WorkplaneViewport({
     };
     const finish = (upEvent: PointerEvent) => {
       if (upEvent.pointerId !== event.pointerId) return;
-      view.removeEventListener("pointermove", move);
-      view.removeEventListener("pointerup", finish);
-      view.removeEventListener("pointercancel", finish);
-      marker.classList.remove("dragging");
       const moved = latest as THREE.Vector3 | null;
       if (upEvent.type === "pointerup" && moved && moved.distanceTo(start) > 1e-6) {
+        cleanup(false);
         onPivotPick?.({ x: moved.x, y: moved.y, z: moved.z });
       } else {
-        show(start);
+        cleanup(true);
       }
     };
+    pivotDragCleanupRef.current = cancel;
     view.addEventListener("pointermove", move);
     view.addEventListener("pointerup", finish);
     view.addEventListener("pointercancel", finish);
+    view.addEventListener("blur", cancel);
+    marker.addEventListener("lostpointercapture", onLostCapture);
   }, [onPivotPick, pivotReferenceAt, renderSelectionIds]);
 
   const beginCameraDragFromOverlay = useCallback((event: ReactPointerEvent<Element>) => {
@@ -7077,6 +7104,10 @@ export function WorkplaneViewport({
     if (!drag || drag.pointerId !== event.pointerId) return;
     rulerDuplicateDragRef.current = null;
     setRulerDuplicatePreview(null);
+    if (event.currentTarget.hasPointerCapture(event.pointerId)) {
+      event.currentTarget.releasePointerCapture(event.pointerId);
+    }
+    if (event.type === "pointercancel") return;
     const ruler = shapesRef.current.find((entry) => entry.id === drag.rulerId);
     const point = ruler ? toPlanePointAtY(event.clientX, event.clientY, drag.planeY) : null;
     if (!ruler || !point) return;
@@ -7605,12 +7636,12 @@ export function WorkplaneViewport({
 
   const handleNotePinPointerUp = useCallback((event: ReactPointerEvent<HTMLButtonElement>, noteId: string) => {
     const drag = noteDragRef.current;
-    if (!drag || drag.noteId !== noteId) return;
+    if (!drag || drag.noteId !== noteId || drag.pointerId !== event.pointerId) return;
     noteDragRef.current = null;
     if (event.currentTarget.hasPointerCapture(event.pointerId)) {
       event.currentTarget.releasePointerCapture(event.pointerId);
     }
-    if (!drag.moved) return;
+    if (event.type === "pointercancel" || !drag.moved) return;
     // Nach einem Zug darf der Klick die Notiz nicht auch noch auf- oder
     // zuklappen - er kommt trotzdem, also wird er hier entwertet.
     noteClickSuppressedRef.current = noteId;
@@ -8090,12 +8121,12 @@ export function WorkplaneViewport({
 
   const handleCornerRulerHandlePointerUp = useCallback((event: ReactPointerEvent<SVGCircleElement>, id: string) => {
     const drag = cornerRulerDragRef.current;
-    if (!drag || drag.id !== id) return;
+    if (!drag || drag.id !== id || drag.pointerId !== event.pointerId) return;
     cornerRulerDragRef.current = null;
     if (event.currentTarget.hasPointerCapture(event.pointerId)) {
       event.currentTarget.releasePointerCapture(event.pointerId);
     }
-    if (drag.moved) return;
+    if (event.type === "pointercancel" || drag.moved) return;
     storeCornerRulerModel(cornerRulerModelRef.current.map((ruler) => ruler.id === id ? { ...ruler, frame: rotateCornerRulerFrame(ruler.frame) } : ruler));
   }, [storeCornerRulerModel]);
 
@@ -8263,6 +8294,19 @@ export function WorkplaneViewport({
     const clearTouches = () => {
       touchPointersRef.current.clear();
       cameraTouchRef.current = false;
+      touchEmptyTapRef.current = null;
+      slicerEmptyPressRef.current = null;
+      if (moldDragRef.current || splitDragRef.current) {
+        moldDragRef.current = null;
+        if (splitDragRef.current) {
+          splitDragRef.current = null;
+          setSplitDragReadout(null);
+          setSplitHandleState(null);
+        }
+        const state = threeRef.current;
+        if (state) state.controls.enabled = true;
+        onInteractionActiveChange?.(false);
+      }
     };
     const onVisibility = () => {
       if (document.visibilityState !== "visible") clearTouches();
@@ -9644,6 +9688,20 @@ export function WorkplaneViewport({
       onInteractionActiveChange?.(false);
       return true;
     }
+    if (moldDragRef.current) {
+      moldDragRef.current = null;
+      if (state) state.controls.enabled = true;
+      onInteractionActiveChange?.(false);
+      return true;
+    }
+    if (splitDragRef.current) {
+      splitDragRef.current = null;
+      setSplitDragReadout(null);
+      setSplitHandleState(null);
+      if (state) state.controls.enabled = true;
+      onInteractionActiveChange?.(false);
+      return true;
+    }
     if (endGridfinityDividerDrag(gridfinityDividerDragRef, onInteractionActiveChange, onCancelInteraction)) return true;
     if (dragRef.current || marqueeRef.current) {
       if (dragRef.current) onCancelInteraction?.();
@@ -9736,7 +9794,7 @@ export function WorkplaneViewport({
         const emptyTap = touchEmptyTapRef.current;
         if (emptyTap && emptyTap.pointerId === event.pointerId) {
           touchEmptyTapRef.current = null;
-          if (touchPointersRef.current.size === 1 && Math.hypot(event.clientX - emptyTap.x, event.clientY - emptyTap.y) < 8) {
+          if (event.type !== "pointercancel" && touchPointersRef.current.size === 1 && Math.hypot(event.clientX - emptyTap.x, event.clientY - emptyTap.y) < 8) {
             // Locked Select multiple keeps the selection and its button; the other Select
             // multiple ends here on empty space, and a plain tap clears the selection.
             if (!touchMultiSelectActiveRef.current) {
@@ -9753,7 +9811,7 @@ export function WorkplaneViewport({
         slicerEmptyPressRef.current = null;
         // A click on empty space that did not turn the view clears the selection, as a click there always did;
         // in Align that ends it too (#1340). The plate becomes Align's reference with Shift, which draws the box here.
-        if (Math.hypot(event.clientX - slicerEmptyPress.x, event.clientY - slicerEmptyPress.y) < 5) {
+        if (event.type !== "pointercancel" && Math.hypot(event.clientX - slicerEmptyPress.x, event.clientY - slicerEmptyPress.y) < 5) {
           if (slicerEmptyPress.onClick) slicerEmptyPress.onClick();
           else if (multiSelectRef.current) onMultiSelectEndRef.current?.();
           else onSelectShape(null);
@@ -9763,7 +9821,7 @@ export function WorkplaneViewport({
       const state = threeRef.current;
       const moldDrag = moldDragRef.current;
       if (moldDrag) {
-        if (moldDrag.pointerId !== event.pointerId) return;
+        if (!pointerOwnsDrag(moldDrag, event.pointerId, (id) => pointersHeldRef.current.has(id))) return;
         if (event.currentTarget.hasPointerCapture(moldDrag.pointerId)) event.currentTarget.releasePointerCapture(moldDrag.pointerId);
         moldDragRef.current = null;
         if (state) state.controls.enabled = true;
@@ -9772,7 +9830,7 @@ export function WorkplaneViewport({
       }
       const splitDrag = splitDragRef.current;
       if (splitDrag) {
-        if (splitDrag.pointerId !== event.pointerId) return;
+        if (!pointerOwnsDrag(splitDrag, event.pointerId, (id) => pointersHeldRef.current.has(id))) return;
         if (event.currentTarget.hasPointerCapture(splitDrag.pointerId)) {
           event.currentTarget.releasePointerCapture(splitDrag.pointerId);
         }
