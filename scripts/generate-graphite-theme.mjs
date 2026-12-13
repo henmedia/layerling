@@ -68,22 +68,36 @@ export function graphiteGrey(r, g, b) {
   return [value, value, value];
 }
 
+/**
+ * Silver's version: the same, except that a dark, only moderately saturated brown (the ink of the light theme's
+ * icons and text, rgb(90, 57, 23) and its kin) turns grey too; on a light ground it read as brown, not as an
+ * accent. Dark oranges with strong saturation (the accent text, rgb(138, 74, 0)) stay.
+ */
+export function silverGrey(r, g, b) {
+  const { h, s, l } = toHsl(r, g, b);
+  if (s >= 0.02 && h >= 10 && h <= 60 && l < 0.3 && s < 0.75) {
+    const value = Math.round(l * 255);
+    return [value, value, value];
+  }
+  return graphiteGrey(r, g, b);
+}
+
 function hex(value) {
   return value.toString(16).padStart(2, "0");
 }
 
-export function graphiteColors(value) {
+export function graphiteColors(value, toGrey = graphiteGrey) {
   return value.replace(COLOR_PATTERN, (match) => {
     if (match.startsWith("#")) {
       let digits = match.slice(1);
       if (digits.length <= 4) digits = [...digits].map((digit) => digit + digit).join("");
       const [r, g, b] = [0, 2, 4].map((index) => parseInt(digits.slice(index, index + 2), 16));
-      const grey = graphiteGrey(r, g, b);
+      const grey = toGrey(r, g, b);
       return grey ? `#${grey.map(hex).join("")}${digits.slice(6, 8)}` : match;
     }
     const parts = match.slice(match.indexOf("(") + 1, -1).split(",").map((part) => part.trim());
     if (parts.length < 3 || parts.slice(0, 3).some((part) => !/^[0-9.]+$/.test(part))) return match;
-    const grey = graphiteGrey(Number(parts[0]), Number(parts[1]), Number(parts[2]));
+    const grey = toGrey(Number(parts[0]), Number(parts[1]), Number(parts[2]));
     if (!grey) return match;
     return parts.length === 4 ? `rgba(${grey.join(", ")}, ${parts[3]})` : `rgb(${grey.join(", ")})`;
   });
@@ -188,11 +202,11 @@ function oneLine(text) {
  * The repeated rules, written without the indents and line breaks of a hand-kept sheet: only the browser reads the
  * file, and every rule repeats a long selector (Antigravity).
  */
-function transform(css, excludedPrefix = LIGHT_PREFIX, rewriteSelector = graphiteSelector) {
+function transform(css, excludedPrefix = LIGHT_PREFIX, rewriteSelector = graphiteSelector, toGrey = graphiteGrey) {
   const out = [];
   for (const [prelude, body] of blocks(css)) {
     if (prelude.startsWith("@media") || prelude.startsWith("@supports")) {
-      const inner = transform(body, excludedPrefix, rewriteSelector);
+      const inner = transform(body, excludedPrefix, rewriteSelector, toGrey);
       if (inner.length) out.push(`${oneLine(prelude)}{${inner.join("")}}`);
       continue;
     }
@@ -206,7 +220,7 @@ function transform(css, excludedPrefix = LIGHT_PREFIX, rewriteSelector = graphit
     if (!kept.length) continue;
     out.push(
       `${selectors.map((selector) => rewriteSelector(oneLine(selector))).join(",")}{`
-      + kept.map(([property, value]) => `${property}:${oneLine(graphiteColors(value))}`).join(";")
+      + kept.map(([property, value]) => `${property}:${oneLine(graphiteColors(value, toGrey))}`).join(";")
       + "}",
     );
   }
@@ -241,7 +255,7 @@ export function silverThemeCss(sourceCss) {
     " * sheets split off from it on every dev start, build and export - do not",
     " * edit by hand; it is not kept in Git.",
     " */",
-    transform(sourceCss, DARK_PREFIX, silverSelector).join("\n"),
+    transform(sourceCss, DARK_PREFIX, silverSelector, silverGrey).join("\n"),
     SILVER_EXTRAS,
     "",
   ].join("\n");

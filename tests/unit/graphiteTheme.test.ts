@@ -6,6 +6,7 @@ import {
   graphiteSelector,
   graphiteThemeCss,
   readGraphiteSources,
+  silverGrey,
   silverSelector,
   silverThemeCss,
 } from "../../scripts/generate-graphite-theme.mjs";
@@ -75,5 +76,15 @@ describe("silver theme (neutral light)", () => {
     expect(warmNeutralsIn(generated)).toEqual([]);
     expect(generated).not.toContain('html[data-theme="dark"]');
     expect(generated).toContain(':where([data-theme="light"][data-palette="silver"])');
+  });
+
+  it("turns the light theme's dark brown ink grey, but keeps the strong dark orange accent", () => {
+    // The icons of the view controls (rgb(90, 57, 23)) stayed brown: Graphite counts it as an accent.
+    expect(graphiteGrey(90, 57, 23)).toBeNull();
+    expect(silverGrey(90, 57, 23)).toEqual([57, 57, 57]);
+    expect(silverGrey(122, 77, 19)).not.toBeNull();
+    expect(silverGrey(138, 74, 0)).toBeNull();
+    expect(silverGrey(173, 89, 0)).toBeNull();
+    expect(silverThemeCss(source)).not.toMatch(/rgb\(90, 57, 23\)|#5a3917/i);
   });
 });
