@@ -232,7 +232,7 @@ import { rebuiltInPoseOf, shapeInHollowingPose } from "@/lib/shellRebuildPose";
 import { hasGroupsInside, ungroupAllLevels, ungroupedParts } from "@/lib/ungroupAllLevels";
 import { describeHistoryStep, historyStepsAround } from "@/lib/historyStepDescription";
 import { historyStepText } from "@/lib/historyStepText";
-import { HISTORY_PAGE_STEPS } from "@/lib/historyStepping";
+import { historyKeyTarget } from "@/lib/historyStepping";
 import { historyViewMcpCommand } from "./workplane/historyViewMcp";
 import { attachmentsFingerprint } from "@/lib/projectAttachments";
 import { ATTACHMENT_MCP_READ_ACTIONS, attachmentMcpCommand, attachmentMcpList } from "@/lib/projectAttachmentsMcp";
@@ -6020,19 +6020,20 @@ export function LayerlingEditor({
 
   useEffect(() => {
     if (!projectId || !onProjectShapesChange) return;
-    const saveNow = () => {
+    const saveOnHidden = () => {
       if (document.visibilityState !== "hidden") return;
       saveProjectShapesNow();
     };
-    // The offer to reload after an update asks for the open design to be written first.
-    const saveOnRequest = () => saveProjectShapesNow();
-    window.addEventListener("layerling:save-now", saveOnRequest);
-    document.addEventListener("visibilitychange", saveNow);
+    // The offer to reload after an update asks for the open design to be written first;
+    // pagehide can fire while visibilityState is still "visible" (reload/navigation), so flush unconditionally.
+    const saveNow = () => saveProjectShapesNow();
+    window.addEventListener("layerling:save-now", saveNow);
+    document.addEventListener("visibilitychange", saveOnHidden);
     window.addEventListener("pagehide", saveNow);
     return () => {
-      document.removeEventListener("visibilitychange", saveNow);
+      document.removeEventListener("visibilitychange", saveOnHidden);
       window.removeEventListener("pagehide", saveNow);
-      window.removeEventListener("layerling:save-now", saveOnRequest);
+      window.removeEventListener("layerling:save-now", saveNow);
     };
   }, [onProjectShapesChange, projectId, saveProjectShapesNow]);
 
@@ -26321,18 +26322,15 @@ export function LayerlingEditor({
         } else if (event.key === "ArrowRight" || event.key === "ArrowUp") {
           event.preventDefault();
           stepHistoryView(1);
-        } else if (event.key === "PageUp" || event.key === "PageDown") {
-          // Ten states at once, also when the bar's slider does not have the focus (after a click in the view).
-          event.preventDefault();
-          stepHistoryView(event.key === "PageUp" ? -HISTORY_PAGE_STEPS : HISTORY_PAGE_STEPS);
-        } else if (event.key === "Home") {
-          event.preventDefault();
-          stepHistoryView(-Number.MAX_SAFE_INTEGER);
-        } else if (event.key === "End") {
-          event.preventDefault();
-          stepHistoryView(Number.MAX_SAFE_INTEGER);
-        } else if (key === "e" && !shortcut && !event.altKey && historyView.openPickedGroup()) {
-          event.preventDefault();
+        } else if (!shortcut && !event.altKey) {
+          const target = historyKeyTarget(event.key, historyViewIndex, Math.max(0, historyRef.current.length - 1), historyIndexRef.current);
+          if (target !== null) {
+            // Ten states at once, Home to oldest, End to the live state (#688), matching HistoryViewOverlay.
+            event.preventDefault();
+            setHistoryViewIndex(target);
+          } else if (key === "e" && historyView.openPickedGroup()) {
+            event.preventDefault();
+          }
         }
         return;
       }

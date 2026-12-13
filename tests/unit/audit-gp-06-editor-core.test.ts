@@ -52,4 +52,17 @@ describe("audit gp-06: editor core history and guards", () => {
     expect(together).toContain("applyPatches(shapesRef.current)");
     expect(together).toContain("commitShapes(next, selectedIdsRef.current, message)");
   });
+
+  it("flushes autosave unconditionally on pagehide (not gated on visibilityState)", () => {
+    const body = section("const saveOnHidden = () => {", 700);
+    expect(body).toContain('document.addEventListener("visibilitychange", saveOnHidden);');
+    expect(body).toContain('window.addEventListener("pagehide", saveNow);');
+    expect(body).toContain('window.removeEventListener("pagehide", saveNow);');
+  });
+
+  it("uses historyKeyTarget in History View keyboard handling so End jumps to liveIndex", () => {
+    const body = section("if (historyViewIndex !== null) {", 1200);
+    expect(body).toContain("historyKeyTarget(event.key, historyViewIndex, Math.max(0, historyRef.current.length - 1), historyIndexRef.current)");
+    expect(body).toContain("setHistoryViewIndex(target);");
+  });
 });
