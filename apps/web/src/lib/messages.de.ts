@@ -7059,6 +7059,7 @@ export const MESSAGES_DE: Record<MessageKey, string> = {
   "error.sharedFailDelete": "Das Serverprojekt ließ sich nicht löschen.",
   "error.sharedFailSave": "Das Serverprojekt ließ sich nicht speichern.",
   "error.sharedFailDownload": "Das Serverprojekt ließ sich nicht laden.",
+  "error.openProject": "Der Entwurf ließ sich nicht öffnen.",
   "error.thumbnailInvalid": "Das Vorschaubild oder die Anfrage dazu ist ungültig.",
   "error.thumbnailTooLarge": "Das Vorschaubild ist zu groß.",
   "error.thumbnailSameOrigin": "Vorschaubilder nimmt der Server nur von dieser Seite an.",

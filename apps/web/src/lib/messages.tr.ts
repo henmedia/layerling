@@ -7036,6 +7036,7 @@ export const MESSAGES_TR: Partial<Record<MessageKey, string>> = {
   "error.sharedFailDelete": "Ortak proje silinemedi.",
   "error.sharedFailSave": "Ortak proje kaydedilemedi.",
   "error.sharedFailDownload": "Ortak proje indirilemedi.",
+  "error.openProject": "Tasarım açılamadı.",
   "error.thumbnailInvalid": "Önizleme resmi veya isteği geçerli değil.",
   "error.thumbnailTooLarge": "Önizleme resmi çok büyük.",
   "error.thumbnailSameOrigin": "Önizleme resimleri sadece bu siteden kabul edilir.",

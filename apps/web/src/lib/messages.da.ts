@@ -6737,6 +6737,7 @@ export const MESSAGES_DA: Partial<Record<MessageKey, string>> = {
   "error.sharedFailDelete": "Det delte projekt kunne ikke slettes.",
   "error.sharedFailSave": "Det delte projekt kunne ikke gemmes.",
   "error.sharedFailDownload": "Det delte projekt kunne ikke downloades.",
+  "error.openProject": "Designet kunne ikke åbnes.",
   "error.thumbnailInvalid": "Miniaturen eller dens anmodning er ikke gyldig.",
   "error.thumbnailTooLarge": "Miniaturebilledet er for stort.",
   "error.thumbnailSameOrigin": "Miniaturer accepteres kun fra denne side.",

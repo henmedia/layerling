@@ -7036,6 +7036,7 @@ export const MESSAGES_KO: Partial<Record<MessageKey, string>> = {
   "error.sharedFailDelete": "공유 프로젝트를 삭제할 수 없습니다.",
   "error.sharedFailSave": "공유 프로젝트를 저장할 수 없습니다.",
   "error.sharedFailDownload": "공유 프로젝트를 다운로드할 수 없습니다.",
+  "error.openProject": "디자인을 열 수 없습니다.",
   "error.thumbnailInvalid": "썸네일 또는 해당 요청이 유효하지 않습니다.",
   "error.thumbnailTooLarge": "썸네일 이미지가 너무 큽니다.",
   "error.thumbnailSameOrigin": "썸네일은 이 사이트에서만 허용됩니다.",

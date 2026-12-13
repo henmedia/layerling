@@ -7131,6 +7131,7 @@ export const MESSAGES_SV: Partial<Record<MessageKey, string>> = {
   "error.sharedFailDelete": "Det delade projektet kunde inte tas bort.",
   "error.sharedFailSave": "Det delade projektet kunde inte sparas.",
   "error.sharedFailDownload": "Det delade projektet kunde inte laddas ned.",
+  "error.openProject": "Designen kunde inte öppnas.",
   "error.thumbnailInvalid": "Förhandsgranskningsbilden eller dess begäran är ogiltig.",
   "error.thumbnailTooLarge": "Förhandsgranskningsbilden är för stor.",
   "error.thumbnailSameOrigin": "Förhandsgranskningsbilder tas bara emot från den här webbplatsen.",

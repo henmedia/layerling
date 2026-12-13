@@ -7044,6 +7044,7 @@ export const MESSAGES_JA: Partial<Record<MessageKey, string>> = {
   "error.sharedFailDelete": "共有プロジェクトを削除できませんでした。",
   "error.sharedFailSave": "共有プロジェクトを保存できませんでした。",
   "error.sharedFailDownload": "共有プロジェクトをダウンロードできませんでした。",
+  "error.openProject": "デザインを開けませんでした。",
   "error.thumbnailInvalid": "サムネイルまたはそのリクエストが正しくありません。",
   "error.thumbnailTooLarge": "サムネイル画像が大きすぎます。",
   "error.thumbnailSameOrigin": "サムネイルは、このサイトからだけ受け付けます。",

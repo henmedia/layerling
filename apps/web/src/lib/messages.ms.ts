@@ -7036,6 +7036,7 @@ export const MESSAGES_MS: Partial<Record<MessageKey, string>> = {
   "error.sharedFailDelete": "Projek kongsi tidak dapat dipadamkan.",
   "error.sharedFailSave": "Projek kongsi tidak dapat disimpan.",
   "error.sharedFailDownload": "Projek kongsi tidak dapat dimuat turun.",
+  "error.openProject": "Reka bentuk tidak dapat dibuka.",
   "error.thumbnailInvalid": "Lakaran kecil atau permintaannya tidak sah.",
   "error.thumbnailTooLarge": "Saiz imej lakaran kecil terlalu besar.",
   "error.thumbnailSameOrigin": "Lakaran kecil hanya diterima daripada laman ini.",

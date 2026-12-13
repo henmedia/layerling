@@ -7036,6 +7036,7 @@ export const MESSAGES_RO: Partial<Record<MessageKey, string>> = {
   "error.sharedFailDelete": "Proiectul partajat nu a putut fi șters.",
   "error.sharedFailSave": "Proiectul partajat nu a putut fi salvat.",
   "error.sharedFailDownload": "Proiectul partajat nu a putut fi descărcat.",
+  "error.openProject": "Proiectul nu a putut fi deschis.",
   "error.thumbnailInvalid": "Miniatura sau cererea ei nu este validă.",
   "error.thumbnailTooLarge": "Imaginea miniaturii este prea mare.",
   "error.thumbnailSameOrigin": "Miniaturile sunt acceptate doar de la acest site.",

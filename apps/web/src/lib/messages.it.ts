@@ -7117,6 +7117,7 @@ export const MESSAGES_IT: Partial<Record<MessageKey, string>> = {
   "error.sharedFailDelete": "Impossibile eliminare il progetto condiviso.",
   "error.sharedFailSave": "Impossibile salvare il progetto condiviso.",
   "error.sharedFailDownload": "Impossibile scaricare il progetto condiviso.",
+  "error.openProject": "Impossibile aprire il progetto.",
   "error.thumbnailInvalid": "La miniatura o la relativa richiesta non è valida.",
   "error.thumbnailTooLarge": "L'immagine della miniatura è troppo grande.",
   "error.thumbnailSameOrigin": "Le miniature vengono accettate solo da questo sito.",

@@ -7042,6 +7042,7 @@ export const MESSAGES_PT_BR: Partial<Record<MessageKey, string>> = {
   "error.sharedFailDelete": "Não foi possível excluir o projeto do servidor.",
   "error.sharedFailSave": "Não foi possível salvar o projeto do servidor.",
   "error.sharedFailDownload": "Não foi possível baixar o projeto do servidor.",
+  "error.openProject": "Não foi possível abrir o projeto.",
   "error.thumbnailInvalid": "A miniatura ou o pedido dela não é válido.",
   "error.thumbnailTooLarge": "A imagem da miniatura é grande demais.",
   "error.thumbnailSameOrigin": "Miniaturas só são aceitas deste site.",

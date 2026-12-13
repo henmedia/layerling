@@ -7146,6 +7146,7 @@ export const MESSAGES_AR: Partial<Record<MessageKey, string>> = {
   "error.sharedFailDelete": "تعذر حذف المشروع المشترك.",
   "error.sharedFailSave": "تعذر حفظ المشروع المشترك.",
   "error.sharedFailDownload": "تعذر تنزيل المشروع المشترك.",
+  "error.openProject": "تعذّر فتح التصميم.",
   "error.thumbnailInvalid": "الصورة المصغرة أو طلبها ليس صالحًا.",
   "error.thumbnailTooLarge": "الصورة المصغرة كبيرة جدًا.",
   "error.thumbnailSameOrigin": "الصور المصغرة تُقبل فقط من هذا الموقع.",

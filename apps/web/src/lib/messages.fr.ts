@@ -7039,6 +7039,7 @@ export const MESSAGES_FR: Partial<Record<MessageKey, string>> = {
   "error.sharedFailDelete": "Le projet partagé n'a pas pu être supprimé.",
   "error.sharedFailSave": "Le projet partagé n'a pas pu être enregistré.",
   "error.sharedFailDownload": "Le projet partagé n'a pas pu être téléchargé.",
+  "error.openProject": "Impossible d'ouvrir le projet.",
   "error.thumbnailInvalid": "La vignette ou sa demande n'est pas valide.",
   "error.thumbnailTooLarge": "L'image miniature est trop grande.",
   "error.thumbnailSameOrigin": "Les vignettes ne sont acceptées que depuis ce site.",

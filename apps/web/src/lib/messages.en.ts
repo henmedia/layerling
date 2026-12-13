@@ -7060,6 +7060,7 @@ export const MESSAGES_EN = {
   "error.sharedFailDelete": "The shared project could not be deleted.",
   "error.sharedFailSave": "The shared project could not be saved.",
   "error.sharedFailDownload": "The shared project could not be downloaded.",
+  "error.openProject": "The design could not be opened.",
   "error.thumbnailInvalid": "The thumbnail or its request is not valid.",
   "error.thumbnailTooLarge": "The thumbnail image is too large.",
   "error.thumbnailSameOrigin": "Thumbnails are only accepted from this site.",

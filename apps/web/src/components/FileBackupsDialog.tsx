@@ -114,7 +114,7 @@ export function FileBackupsDialog({ scope, onOpen, onClose }: {
     if (!mountedRef.current) return;
     if (result && typeof result === "object" && (result as { ok?: unknown }).ok === false) {
       const message = (result as { message?: unknown }).message;
-      throw new Error(typeof message === "string" && message ? message : "Could not open layerling project");
+      throw new Error(typeof message === "string" && message ? message : t("error.openProject"));
     }
     onClose();
   });

@@ -7226,6 +7226,7 @@ export const MESSAGES_RU: Partial<Record<MessageKey, string>> = {
   "error.sharedFailDelete": "Общий проект не удалось удалить.",
   "error.sharedFailSave": "Общий проект не удалось сохранить.",
   "error.sharedFailDownload": "Общий проект не удалось скачать.",
+  "error.openProject": "Не удалось открыть проект.",
   "error.thumbnailInvalid": "Миниатюра или её запрос недопустимы.",
   "error.thumbnailTooLarge": "Изображение миниатюры слишком большое.",
   "error.thumbnailSameOrigin": "Миниатюры принимаются только с этого сайта.",

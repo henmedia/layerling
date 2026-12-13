@@ -190,6 +190,7 @@ export const ERROR_RULES: ErrorRule[] = [
   { pattern: /Could not delete shared project/i, key: "error.sharedFailDelete" },
   { pattern: /Could not save shared project/i, key: "error.sharedFailSave" },
   { pattern: /Could not download shared project/i, key: "error.sharedFailDownload" },
+  { pattern: /Could not open layerling project/i, key: "error.openProject" },
   { pattern: /Invalid (thumbnail|project id)/i, key: "error.thumbnailInvalid" },
   { pattern: /Thumbnail image is too large/i, key: "error.thumbnailTooLarge" },
   { pattern: /Project thumbnails require a same-origin/i, key: "error.thumbnailSameOrigin" },

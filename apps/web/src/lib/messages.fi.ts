@@ -7036,6 +7036,7 @@ export const MESSAGES_FI: Partial<Record<MessageKey, string>> = {
   "error.sharedFailDelete": "Jaettua projektia ei voitu poistaa.",
   "error.sharedFailSave": "Jaettua projektia ei voitu tallentaa.",
   "error.sharedFailDownload": "Jaettua projektia ei voitu ladata.",
+  "error.openProject": "Suunnitelmaa ei voitu avata.",
   "error.thumbnailInvalid": "Esikatselukuva tai sen pyyntö ei ole kelvollinen.",
   "error.thumbnailTooLarge": "Esikatselukuva on liian suuri.",
   "error.thumbnailSameOrigin": "Esikatselukuvia hyväksytään vain tältä sivustolta.",

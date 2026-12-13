@@ -7139,6 +7139,7 @@ export const MESSAGES_ES: Partial<Record<MessageKey, string>> = {
   "error.sharedFailDelete": "No se ha podido eliminar el diseño del servidor.",
   "error.sharedFailSave": "No se ha podido guardar el diseño del servidor.",
   "error.sharedFailDownload": "No se ha podido descargar el diseño del servidor.",
+  "error.openProject": "No se pudo abrir el diseño.",
   "error.thumbnailInvalid": "La miniatura o su petición no son válidas.",
   "error.thumbnailTooLarge": "La imagen de la miniatura es demasiado grande.",
   "error.thumbnailSameOrigin": "Solo se aceptan miniaturas de este sitio.",

@@ -5433,6 +5433,7 @@ export const MESSAGES_SL: Partial<Record<MessageKey, string>> = {
   "error.sharedFailDelete": "Skupnega projekta ni bilo mogoče izbrisati.",
   "error.sharedFailSave": "Skupnega projekta ni bilo mogoče shraniti.",
   "error.sharedFailDownload": "Skupnega projekta ni bilo mogoče prenesti.",
+  "error.openProject": "Načrta ni bilo mogoče odpreti.",
   "error.thumbnailInvalid": "Sličica ali njena zahteva ni veljavna.",
   "error.thumbnailTooLarge": "Slika sličice je prevelika.",
   "error.thumbnailSameOrigin": "Sličice se sprejemajo samo s tega mesta.",

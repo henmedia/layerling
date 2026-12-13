@@ -7044,6 +7044,7 @@ export const MESSAGES_ZH_CN: Partial<Record<MessageKey, string>> = {
   "error.sharedFailDelete": "无法删除共享项目。",
   "error.sharedFailSave": "无法保存共享项目。",
   "error.sharedFailDownload": "无法下载共享项目。",
+  "error.openProject": "无法打开该设计。",
   "error.thumbnailInvalid": "缩略图或其请求无效。",
   "error.thumbnailTooLarge": "缩略图图像过大。",
   "error.thumbnailSameOrigin": "仅接受来自本站点的缩略图。",

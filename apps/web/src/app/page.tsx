@@ -2319,7 +2319,7 @@ export default function Home() {
       });
       if (!response.ok) {
         const payload = await response.json().catch(() => null) as { error?: string } | null;
-        throw new Error(payload?.error ?? "Could not save project thumbnail");
+        throw new Error(payload?.error ?? t("error.thumbnailSave"));
       }
       const payload = await response.json() as { version?: number };
       if (signal?.aborted) throw new DOMException("Thumbnail upload aborted", "AbortError");
@@ -2688,7 +2688,7 @@ export default function Home() {
       openEditor(project.id, { allowMissingFromStorage: true });
       return { ok: true, message };
     } catch (error) {
-      const message = error instanceof Error ? localizedError(error.message) : "Could not open layerling project";
+      const message = error instanceof Error ? localizedError(error.message) : t("error.openProject");
       setDashboardNotice(message);
       return { ok: false, message };
     } finally {
@@ -2720,7 +2720,7 @@ export default function Home() {
       const response = await fetch(`${SHARED_PROJECTS_ENDPOINT}?${storeQuery(live.path ?? "", live.fileName)}`, { cache: "no-store" });
       if (!response.ok) {
         const payload = await response.json().catch(() => ({})) as { error?: string };
-        throw new Error(payload.error ?? "Could not download shared project");
+        throw new Error(payload.error ?? t("error.sharedFailDownload"));
       }
       const revision = response.headers.get("etag")?.replace(/^W\//, "").replace(/^"|"$/g, "") || live.revision;
       const file = new File([await response.blob()], live.fileName, { type: LYL_MEDIA_TYPE });

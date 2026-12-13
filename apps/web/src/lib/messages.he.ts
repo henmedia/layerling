@@ -7052,6 +7052,7 @@ export const MESSAGES_HE: Partial<Record<MessageKey, string>> = {
   "error.sharedFailDelete": "לא ניתן היה למחוק את הפרויקט המשותף.",
   "error.sharedFailSave": "לא ניתן היה לשמור את הפרויקט המשותף.",
   "error.sharedFailDownload": "לא ניתן היה להוריד את הפרויקט המשותף.",
+  "error.openProject": "לא ניתן היה לפתוח את העיצוב.",
   "error.thumbnailInvalid": "התמונה הממוזערת או הבקשה שלה אינן תקינות.",
   "error.thumbnailTooLarge": "התמונה הממוזערת גדולה מדי.",
   "error.thumbnailSameOrigin": "תמונות ממוזערות מתקבלות רק מהאתר הזה.",

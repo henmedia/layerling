@@ -7042,6 +7042,7 @@ export const MESSAGES_HU: Partial<Record<MessageKey, string>> = {
   "error.sharedFailDelete": "A közös projektet nem sikerült törölni.",
   "error.sharedFailSave": "A közös projektet nem sikerült menteni.",
   "error.sharedFailDownload": "A közös projektet nem sikerült letölteni.",
+  "error.openProject": "A tervet nem sikerült megnyitni.",
   "error.thumbnailInvalid": "Az előnézeti kép vagy a kérése nem érvényes.",
   "error.thumbnailTooLarge": "Az előnézeti kép túl nagy.",
   "error.thumbnailSameOrigin": "Előnézeti képet csak erről a webhelyről fogad.",

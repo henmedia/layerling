@@ -7036,6 +7036,7 @@ export const MESSAGES_TH: Partial<Record<MessageKey, string>> = {
   "error.sharedFailDelete": "ลบโปรเจกต์ที่ใช้ร่วมกันไม่ได้",
   "error.sharedFailSave": "บันทึกโปรเจกต์ที่ใช้ร่วมกันไม่ได้",
   "error.sharedFailDownload": "ดาวน์โหลดโปรเจกต์ที่ใช้ร่วมกันไม่ได้",
+  "error.openProject": "ไม่สามารถเปิดแบบได้",
   "error.thumbnailInvalid": "ภาพขนาดย่อหรือคำขอไม่ถูกต้อง",
   "error.thumbnailTooLarge": "ภาพขนาดย่อใหญ่เกินไป",
   "error.thumbnailSameOrigin": "รับภาพขนาดย่อจากเว็บไซต์นี้เท่านั้น",

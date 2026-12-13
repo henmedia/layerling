@@ -7036,6 +7036,7 @@ export const MESSAGES_NB: Partial<Record<MessageKey, string>> = {
   "error.sharedFailDelete": "Det delte prosjektet kunne ikke slettes.",
   "error.sharedFailSave": "Det delte prosjektet kunne ikke lagres.",
   "error.sharedFailDownload": "Det delte prosjektet kunne ikke lastes ned.",
+  "error.openProject": "Designet kunne ikke åpnes.",
   "error.thumbnailInvalid": "Miniatyrbildet eller forespørselen er ikke gyldig.",
   "error.thumbnailTooLarge": "Miniatyrbildet er for stort.",
   "error.thumbnailSameOrigin": "Miniatyrbilder godtas bare fra dette nettstedet.",

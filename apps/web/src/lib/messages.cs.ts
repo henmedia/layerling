@@ -7031,6 +7031,7 @@ export const MESSAGES_CS: Record<MessageKey, string> = {
   "error.sharedFailDelete": "Sdílený projekt se nepodařilo smazat.",
   "error.sharedFailSave": "Sdílený projekt se nepodařilo uložit.",
   "error.sharedFailDownload": "Sdílený projekt se nepodařilo stáhnout.",
+  "error.openProject": "Návrh se nepodařilo otevřít.",
   "error.thumbnailInvalid": "Náhled nebo požadavek na něj není platný.",
   "error.thumbnailTooLarge": "Obrázek náhledu je příliš velký.",
   "error.thumbnailSameOrigin": "Náhledy se přijímají pouze z tohoto webu.",

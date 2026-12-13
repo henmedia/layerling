@@ -7060,6 +7060,7 @@ export const MESSAGES_NL: Record<MessageKey, string> = {
   "error.sharedFailDelete": "Het gedeelde project kon niet worden verwijderd.",
   "error.sharedFailSave": "Het gedeelde project kon niet worden opgeslagen.",
   "error.sharedFailDownload": "Het gedeelde project kon niet worden gedownload.",
+  "error.openProject": "Het ontwerp kon niet worden geopend.",
   "error.thumbnailInvalid": "De miniatuur of het verzoek ervoor is niet geldig.",
   "error.thumbnailTooLarge": "De miniatuurafbeelding is te groot.",
   "error.thumbnailSameOrigin": "Miniaturen worden alleen van deze site geaccepteerd.",
