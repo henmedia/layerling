@@ -53,12 +53,17 @@ function settlePollWaiter(
   editorId: string,
   waiter: PollWaiter,
   command: LayerlingMcpCommand | null,
+  refreshLastSeen = false,
 ) {
   if (state.pollWaiters.get(editorId) !== waiter) return false;
   state.pollWaiters.delete(editorId);
   clearTimeout(waiter.timer);
   if (waiter.signal && waiter.onAbort) {
     waiter.signal.removeEventListener("abort", waiter.onAbort);
+  }
+  if (refreshLastSeen) {
+    const editor = state.editors.get(editorId);
+    if (editor) state.editors.set(editorId, { ...editor, lastSeen: Date.now() });
   }
   waiter.resolve(command);
   return true;
@@ -125,8 +130,9 @@ export function waitForLayerlingMcpCommand(
 
   return new Promise<LayerlingMcpCommand | null>((resolve) => {
     let waiter: PollWaiter;
-    const timer = setTimeout(() => settlePollWaiter(state, editorId, waiter, null), Math.max(1_000, Math.min(timeoutMs, 30_000)));
-    const onAbort = () => settlePollWaiter(state, editorId, waiter, null);
+    const pollTimeoutMs = Number.isFinite(timeoutMs) ? Math.max(1_000, Math.min(timeoutMs, 30_000)) : 25_000;
+    const timer = setTimeout(() => settlePollWaiter(state, editorId, waiter, null, true), pollTimeoutMs);
+    const onAbort = () => settlePollWaiter(state, editorId, waiter, null, false);
     waiter = { resolve, timer, signal, onAbort };
     state.pollWaiters.set(editorId, waiter);
     signal?.addEventListener("abort", onAbort, { once: true });
@@ -135,6 +141,8 @@ export function waitForLayerlingMcpCommand(
 
 export function completeLayerlingMcpCommand(editorId: string, result: LayerlingMcpCommandResult) {
   const state = store();
+  const editor = state.editors.get(editorId);
+  if (editor) state.editors.set(editorId, { ...editor, lastSeen: Date.now() });
   const pending = state.pending.get(result.commandId);
   if (!pending || pending.editorId !== editorId) {
     return false;
@@ -186,13 +194,14 @@ export function dispatchLayerlingMcpCommand({
     createdAt: Date.now(),
   };
   const waiter = state.pollWaiters.get(editor.editorId);
-  if (!waiter || !settlePollWaiter(state, editor.editorId, waiter, command)) {
+  if (!waiter || !settlePollWaiter(state, editor.editorId, waiter, command, true)) {
     const queue = state.queues.get(editor.editorId) ?? [];
     queue.push(command);
     state.queues.set(editor.editorId, queue);
   }
 
   return new Promise<LayerlingMcpCommandResult>((resolve) => {
+    const effectiveTimeoutMs = Number.isFinite(timeoutMs) ? Math.max(1000, Math.min(timeoutMs, LAYERLING_MCP_COMMAND_TIMEOUT_LIMIT_MS)) : 15000;
     const timer = setTimeout(() => {
       state.pending.delete(command.id);
       // Not yet picked up by the editor (a tab in the background polls rarely): it must not run later, when the caller has
@@ -209,7 +218,7 @@ export function dispatchLayerlingMcpCommand({
         error: `Timed out waiting for Layerling editor ${editor.editorNumber}`,
         completedAt: Date.now(),
       });
-    }, Math.max(1000, Math.min(timeoutMs, LAYERLING_MCP_COMMAND_TIMEOUT_LIMIT_MS)));
+    }, effectiveTimeoutMs);
     state.pending.set(command.id, { editorId: editor.editorId, resolve, timer });
   });
 }
