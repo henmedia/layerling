@@ -36,7 +36,7 @@ Behöver du bara några få, behåller {{ui:common.languageChoose}} längst ner 
 
 ## Köra själv
 
-layerling är fri programvara (AGPL-3.0) och kan köras på din egen dator eller server, exempelvis i en verkstad, en förening eller en skola. Det finns flera sätt, beskrivna i [README på GitHub](https://github.com/henmedia/layerling/blob/main/README.sv.md#komma-igang):
+layerling är fri programvara (AGPL-3.0) och kan köras på din egen dator eller server, exempelvis i en verkstad, en förening eller en skola. Det finns flera sätt, beskrivna i [README på GitHub](https://github.com/henmedia/layerling/blob/main/README.sv.md#komma-igång):
 
 - **Snabbstart i Windows:** En enda rad i PowerShell installerar allting och lägger en genväg på skrivbordet. Om layerling redan körs startar ett nytt dubbelklick ingen extra server utan öppnar bara sidan.
 - **Docker:** För NAS-enheter och hemmaservrar, utan att Node.js behöver installeras. Varje version släpps som en färdig avbildning `henmedia/layerling` på Docker Hub (och `ghcr.io/henmedia/layerling`) för amd64 och arm64; `docker run -d -p 3000:3000 -v layerling-thumbnails:/app/.codex/project-thumbnails henmedia/layerling:latest` startar den, och på en NAS söker du efter den i containerhanterarens register. Volymen `layerling-thumbnails` bevarar startsidans förhandsgranskningsbilder över uppdateringar; utan den försvinner de varje gång containern skapas om, tills du öppnar designen igen.
