@@ -254,7 +254,7 @@ function parseObjParts(source: string, materialColors: ReadonlyMap<string, strin
   // allein drehte die eigene Datei beim Wiedereinlesen auf die Seite.
   // `legacyAxes` haelt diese alte Lesart fuer Projekte, die ihr Netz aus der
   // mitgespeicherten Datei neu bauen - sonst kippte dort ein Koerper um.
-  const layerlingZUpExport = isLayerlingObj(source) && (legacyAxes || /^#.*\bZ-up\b/m.test(source));
+  const layerlingZUpExport = isLayerlingObj(source) && (legacyAxes || /^\uFEFF?#.*\bZ-up\b/m.test(source));
   // Tinkercad writes its OBJ with Z up and says so in the first line (#599). A project that stored
   // such a file never rebuilds it from the file (see `importedShapesFromObj`), so `legacyAxes`
   // leaves it alone.
@@ -413,11 +413,11 @@ function partNormals(part: ObjPart) {
  * einteiligen OBJ-Import aus der mitgespeicherten Datei wieder auf.
  */
 function isLayerlingObj(source: string) {
-  return /^# Layerling OBJ export\b/m.test(source);
+  return /^\uFEFF?# Layerling OBJ export\b/m.test(source);
 }
 
 function isTinkercadObj(source: string) {
-  return /^# Object Export From Tinkercad\b/m.test(source);
+  return /^\uFEFF?# Object Export From Tinkercad\b/m.test(source);
 }
 
 export function importedShapeFromObj(fileName: string, source: string, legacyAxes = false): WorkplaneShape {
