@@ -144,38 +144,48 @@ export function knurlSettings(shape: KnurlShapeFields) {
   };
 }
 
-/** Radius of the straight outline in direction `phi`: where that ray meets the flank between a ridge and a groove. */
-function outlineRadiusAt(phi: number, radius: number, depth: number, count: number) {
+/** Builds a fast ray-radius evaluator for the straight/diamond outline (hoists loop-invariant flank geometry). */
+function makeStraightOutline(radius: number, depth: number, count: number) {
   const step = (Math.PI * 2) / count;
-  const local = ((phi % step) + step) % step;
-  // Ridge at 0, groove at step/2, ridge again at step: mirror the second half.
-  const toward = local <= step / 2 ? local : step - local;
-  const ridge = { x: radius, z: 0 };
-  const groove = { x: Math.cos(step / 2) * (radius - depth), z: Math.sin(step / 2) * (radius - depth) };
-  const direction = { x: Math.cos(toward), z: Math.sin(toward) };
-  const edge = { x: groove.x - ridge.x, z: groove.z - ridge.z };
-  const cross = (a: { x: number; z: number }, b: { x: number; z: number }) => a.x * b.z - a.z * b.x;
-  return cross(ridge, edge) / cross(direction, edge);
+  const halfStep = step / 2;
+  const grooveX = Math.cos(halfStep) * (radius - depth);
+  const grooveZ = Math.sin(halfStep) * (radius - depth);
+  const edgeX = grooveX - radius;
+  const edgeZ = grooveZ;
+  const ridgeCrossEdge = radius * edgeZ;
+  return (phi: number) => {
+    const local = ((phi % step) + step) % step;
+    // Ridge at 0, groove at step/2, ridge again at step: mirror the second half.
+    const toward = local <= halfStep ? local : step - local;
+    return ridgeCrossEdge / (Math.cos(toward) * edgeZ - Math.sin(toward) * edgeX);
+  };
 }
 
 /**
- * Radius of the round outline in direction `phi`: on the ridge's arc (the far side of its circle)
- * up to where it touches the groove's, then on the groove's arc (the near side of its circle).
+ * Builds a fast ray-radius evaluator for the round outline (hoists arc centres and touch angle):
+ * on the ridge's arc (the far side of its circle) up to where it touches the groove's,
+ * then on the groove's arc (the near side of its circle).
  */
-function roundOutlineRadiusAt(phi: number, wave: RoundWave) {
+function makeRoundOutline(wave: RoundWave) {
   const step = (Math.PI * 2) / wave.teeth;
-  const local = ((phi % step) + step) % step;
-  const toward = local <= step / 2 ? local : step - local;
+  const halfStep = step / 2;
   const arcs = roundToothArcs(wave, 0);
-  const touch = { x: arcs.tooth.x + arcs.tooth.radius * Math.cos(arcs.tooth.end), z: arcs.tooth.z + arcs.tooth.radius * Math.sin(arcs.tooth.end) };
-  // Where the ray at angle `toward` meets a circle round (cx, cz): the far or the near crossing.
-  const meet = (cx: number, cz: number, r: number, far: boolean) => {
-    const along = cx * Math.cos(toward) + cz * Math.sin(toward);
-    const across = Math.max(0, r * r - (cx * cx + cz * cz - along * along));
-    return along + (far ? 1 : -1) * Math.sqrt(across);
+  const tx = arcs.tooth.x, tz = arcs.tooth.z, tr2 = arcs.tooth.radius * arcs.tooth.radius, tc2 = tx * tx + tz * tz;
+  const gx = arcs.gap.x, gz = arcs.gap.z, gr2 = arcs.gap.radius * arcs.gap.radius, gc2 = gx * gx + gz * gz;
+  const touchX = tx + arcs.tooth.radius * Math.cos(arcs.tooth.end);
+  const touchZ = tz + arcs.tooth.radius * Math.sin(arcs.tooth.end);
+  const touchAngle = Math.atan2(touchZ, touchX);
+  return (phi: number) => {
+    const local = ((phi % step) + step) % step;
+    const toward = local <= halfStep ? local : step - local;
+    const cos = Math.cos(toward), sin = Math.sin(toward);
+    if (toward <= touchAngle) {
+      const along = tx * cos + tz * sin;
+      return along + Math.sqrt(Math.max(0, tr2 - (tc2 - along * along)));
+    }
+    const along = gx * cos + gz * sin;
+    return along - Math.sqrt(Math.max(0, gr2 - (gc2 - along * along)));
   };
-  if (toward <= Math.atan2(touch.z, touch.x)) return meet(arcs.tooth.x, arcs.tooth.z, arcs.tooth.radius, true);
-  return meet(arcs.gap.x, arcs.gap.z, arcs.gap.radius, false);
 }
 
 export function createKnurlGeometry(shape: KnurlShapeFields): THREE.BufferGeometry {
@@ -230,26 +240,55 @@ export function createKnurlGeometry(shape: KnurlShapeFields): THREE.BufferGeomet
       for (let step = 0; step <= steps; step += 1) levels.push({ y: height - chamfer + (step / steps) * chamfer, turn: 0 });
     }
     const wave = pattern === "round" ? roundKnurlWave(diameter, count, depth) : null;
-    const outline = (phi: number) => (wave ? roundOutlineRadiusAt(phi, wave) : outlineRadiusAt(phi, radius, depth, count));
+    const outline = wave ? makeRoundOutline(wave) : makeStraightOutline(radius, depth, count);
     // The chamfer is a cone at 45 degrees: no point further out than the full
     // radius less the chamfer, plus how far it is from the nearer end.
     const cone = (y: number) => (chamfer > 0 ? radius - chamfer + Math.min(y, height - y) : Infinity);
-    levels.forEach(({ y, turn }) => {
-      for (let column = 0; column < columns; column += 1) {
-        const phi = column * columnStep;
-        const r = Math.min(outline(phi - turn), outline(phi + turn), cone(y));
-        positions.push(Math.cos(phi) * r, y, Math.sin(phi) * r);
+    const cosCol = new Float64Array(columns);
+    const sinCol = new Float64Array(columns);
+    for (let column = 0; column < columns; column += 1) {
+      const phi = column * columnStep;
+      cosCol[column] = Math.cos(phi);
+      sinCol[column] = Math.sin(phi);
+    }
+    if (diamond) {
+      levels.forEach(({ y, turn }) => {
+        const cap = cone(y);
+        for (let column = 0; column < columns; column += 1) {
+          const phi = column * columnStep;
+          const r = Math.min(outline(phi - turn), outline(phi + turn), cap);
+          positions.push(cosCol[column] * r, y, sinCol[column] * r);
+        }
+      });
+      for (let level = 0; level + 1 < levels.length; level += 1) {
+        const turn = (levels[level].turn + levels[level + 1].turn) / 2;
+        const base = level * columns;
+        for (let column = 0; column < columns; column += 1) {
+          const a = base + column;
+          const b = base + ((column + 1) % columns);
+          const phi = (column + 0.5) * columnStep;
+          // The row turning with the height forms the surface here: its grooves run up and to the right.
+          if (outline(phi - turn) <= outline(phi + turn)) indices.push(a, a + columns, b + columns, a, b + columns, b);
+          else indices.push(a, a + columns, b, b, a + columns, b + columns);
+        }
       }
-    });
-    for (let level = 0; level + 1 < levels.length; level += 1) {
-      const turn = (levels[level].turn + levels[level + 1].turn) / 2;
-      for (let column = 0; column < columns; column += 1) {
-        const a = level * columns + column;
-        const b = level * columns + ((column + 1) % columns);
-        const phi = (column + 0.5) * columnStep;
-        // The row turning with the height forms the surface here: its grooves run up and to the right.
-        if (outline(phi - turn) <= outline(phi + turn)) indices.push(a, a + columns, b + columns, a, b + columns, b);
-        else indices.push(a, a + columns, b, b, a + columns, b + columns);
+    } else {
+      const ring = new Float64Array(columns);
+      for (let column = 0; column < columns; column += 1) ring[column] = outline(column * columnStep);
+      levels.forEach(({ y }) => {
+        const cap = cone(y);
+        for (let column = 0; column < columns; column += 1) {
+          const r = Math.min(ring[column], cap);
+          positions.push(cosCol[column] * r, y, sinCol[column] * r);
+        }
+      });
+      for (let level = 0; level + 1 < levels.length; level += 1) {
+        const base = level * columns;
+        for (let column = 0; column < columns; column += 1) {
+          const a = base + column;
+          const b = base + ((column + 1) % columns);
+          indices.push(a, a + columns, b + columns, a, b + columns, b);
+        }
       }
     }
     addCaps(positions, indices, 0, columns, (levels.length - 1) * columns, height);
