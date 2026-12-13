@@ -279,8 +279,10 @@ export function buildParts(input, { outward = 0 } = {}) {
         const a = (2 * Math.PI * k) / n + Math.PI / n
         const r1 = rim(a) * 0.3, r2 = rim(a) - 1
         const L = r2 - r1, mid = (r1 + r2) / 2
-        b.box(mid * Math.cos(a), mid * Math.sin(a), floor - 0.4, floor + ribH, L, 2.4, a)
-        ribVolume += L * 2.4 * ribH
+        if (L >= 0.4) {
+          b.box(mid * Math.cos(a), mid * Math.sin(a), floor - 0.4, floor + ribH, L, 2.4, a)
+          ribVolume += L * 2.4 * ribH
+        }
         // Tab just outside the pot's widest point within the tab's height (5 mm); only if it still
         // fits in front of the inner wall.
         const rt = tabEnv(a) + c + 0.3 + 1
@@ -327,9 +329,10 @@ export function buildParts(input, { outward = 0 } = {}) {
     b.band(outer[rows], inner[rows], true)
     b.cap(outer[0], 0, [], true)
     b.cap(inner[0], floor, [], false)
+    const pocketZ = Math.min(dock.height - 0.4, Math.max(floor, dock.height - pin.depth))
     for (const point of dock.points) {
       const profile = dock.magnet
-        ? [[0, floor - 0.4], [bossR, floor - 0.4], [bossR, dock.height], [pin.r, dock.height], [pin.r, dock.height - pin.depth], [0, dock.height - pin.depth]]
+        ? [[0, floor - 0.4], [bossR, floor - 0.4], [bossR, dock.height], [pin.r, dock.height], [pin.r, pocketZ], [0, pocketZ]]
         : [[0, floor - 0.4], [bossR, floor - 0.4], [bossR, dock.height], [2.5, dock.height], [2, dock.height + 2.6], [0, dock.height + 2.6]]
       b.lathe(profile, 32, { transform: (x, y, z) => [x + point.cx, y + point.cy, z] })
     }
@@ -856,10 +859,12 @@ export function buildParts(input, { outward = 0 } = {}) {
     const stripAlong = (inner, sign) => {
       const lowZ = thick - 0.3, highZ = thick + stripHeight
       const first = Math.max(1, Math.round((4 / H) * steps)), last = steps - first
+      if (last <= first) return
+      for (let k = first; k <= last; k++) if (inner[k] < 0.6) return
       const rows = []
       for (let k = first; k <= last; k++) {
         const v = (H * k) / steps - H / 2
-        const outerX = sign * inner[k], innerX = sign * (inner[k] - strip)
+        const outerX = sign * inner[k], innerX = sign * Math.max(0.2, inner[k] - strip)
         rows.push([b.addVertex(outerX, v, lowZ), b.addVertex(outerX, v, highZ), b.addVertex(innerX, v, highZ), b.addVertex(innerX, v, lowZ)])
       }
       // Four long faces between neighbouring sections, and the two ends; turned so the normals look outwards.

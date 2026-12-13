@@ -123,4 +123,60 @@ describe("Audit gp-18: vase extremes", () => {
       expectValidMesh(mesh, c.label);
     }
   });
+
+  it("keeps docked saucer magnet boss above z = 0, omits inverted saucer ribs, and keeps wall-plate strips on their side of x = 0", () => {
+    // 4a: docked saucer magnet boss when saucerHeight < magnetHeight + 1.8
+    const docked = buildParts({ body: "hohl", diameter: 90, height: 100, saucerMode: "andock", saucerHold: "magnet", saucerHeight: 6, magnetHeight: 6, quality: "entwurf" });
+    const dish = docked.parts.find((p: { id: string }) => p.id === "andockschale");
+    expect(dish).toBeDefined();
+    expectValidMesh(dish.mesh, "docked-saucer-magnet-extreme");
+    for (let i = 2; i < dish.mesh.vertices.length; i += 3) {
+      expect(dish.mesh.vertices[i]).toBeGreaterThanOrEqual(-1e-6);
+    }
+
+    // 4b: saucer ribs when rim < 1.43 mm — every connected component (shell) must have positive volume (no inverted boxes)
+    const narrowSaucer = buildParts({ body: "hohl", diameter: 10, height: 60, profile: "gezeichnet", profilePoints: [[0, 0.2], [0.5, 1], [1, 0.8]], saucerMode: "schale", saucerRibs: "ja", quality: "entwurf" });
+    const saucer = narrowSaucer.parts.find((p: { id: string }) => p.id === "untersetzer");
+    expect(saucer).toBeDefined();
+    expectValidMesh(saucer.mesh, "narrow-saucer-ribs");
+    // Check per-shell signed volumes so no inverted rib box can hide inside the positive saucer body volume.
+    const vCount = saucer.mesh.vertices.length / 3;
+    const parent = Int32Array.from({ length: vCount }, (_, i) => i);
+    const find = (x: number): number => (parent[x] === x ? x : (parent[x] = find(parent[x])));
+    for (let i = 0; i < saucer.mesh.indices.length; i += 3) {
+      const a = find(saucer.mesh.indices[i]);
+      parent[find(saucer.mesh.indices[i + 1])] = a;
+      parent[find(saucer.mesh.indices[i + 2])] = a;
+    }
+    const shellVols = new Map<number, number>();
+    const v = saucer.mesh.vertices, idx = saucer.mesh.indices;
+    for (let i = 0; i < idx.length; i += 3) {
+      const root = find(idx[i]);
+      const i0 = idx[i] * 3, i1 = idx[i + 1] * 3, i2 = idx[i + 2] * 3;
+      const dv = (v[i0] * (v[i1 + 1] * v[i2 + 2] - v[i1 + 2] * v[i2 + 1])
+        + v[i0 + 1] * (v[i1 + 2] * v[i2] - v[i1] * v[i2 + 2])
+        + v[i0 + 2] * (v[i1] * v[i2 + 1] - v[i1 + 1] * v[i2])) / 6;
+      shellVols.set(root, (shellVols.get(root) ?? 0) + dv);
+    }
+    for (const vol of shellVols.values()) {
+      expect(vol).toBeGreaterThan(0);
+    }
+
+    // 4c: wall-plate strips when innerAt - fitClearance < 1.6 (both clamped and omitted regimes)
+    for (const [label, params] of [
+      ["wall-plate-omit-strips", { body: "hohl", diameter: 10, height: 60, profile: "schale", lamp: "wand", quality: "entwurf" }],
+      ["wall-plate-clamp-strips", { body: "hohl", diameter: 10, height: 60, profile: "zylinder", wall: 3.5, lamp: "wand", quality: "entwurf" }],
+    ] as const) {
+      const wpRes = buildParts(params);
+      const wp = wpRes.parts.find((p: { id: string }) => p.id === "wandplatte");
+      expect(wp, label).toBeDefined();
+      expectValidMesh(wp.mesh, label);
+      // Every vertex above the plate (z > 2.4) belongs to an alignment strip and must stay strictly away from x = 0.
+      for (let i = 0; i < wp.mesh.vertices.length; i += 3) {
+        if (wp.mesh.vertices[i + 2] > 2.4 + 1e-6) {
+          expect(Math.abs(wp.mesh.vertices[i]), `${label}: strip crosses x=0`).toBeGreaterThanOrEqual(0.2 - 1e-6);
+        }
+      }
+    }
+  });
 });
