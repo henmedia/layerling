@@ -137,6 +137,7 @@ export function defaultTolerance(diagonal: number) {
 
 /** The diagonal of a welded mesh's bounding box. */
 export function meshDiagonal(mesh: WeldedMesh) {
+  if (mesh.points.length === 0) return 0;
   let lo: V3 = [Infinity, Infinity, Infinity], hi: V3 = [-Infinity, -Infinity, -Infinity];
   for (const p of mesh.points) {
     lo = [Math.min(lo[0], p[0]), Math.min(lo[1], p[1]), Math.min(lo[2], p[2])];

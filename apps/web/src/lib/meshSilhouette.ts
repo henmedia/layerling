@@ -83,6 +83,7 @@ export function meshTopSilhouette(runtime: ManifoldToplevel, positions: ArrayLik
 /** The loops as one SVG path, each closed. */
 export function silhouettePath(loops: readonly SilhouetteLoop[]): string {
   return loops
+    .filter((loop) => loop.length > 0)
     .map((loop) => `M ${loop[0].x} ${loop[0].z} ${loop.slice(1).map((point) => `L ${point.x} ${point.z}`).join(" ")} Z`)
     .join(" ");
 }
