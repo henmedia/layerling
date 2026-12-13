@@ -16,6 +16,8 @@ Tepi yang tajam jarang kelihatan kemas pada bahagian yang dicetak, dan tidaklah 
 
 Tetingkap alat terletak di penjuru kanan atas. Jika ia menutup tepi yang mahu anda klik, seretnya menggunakan bar tajuknya; ia akan dibuka di situ juga pada masa akan datang, dan begitu juga {{ui:editor.tool.hollow}} serta {{ui:editor.tool.array}}. Klik dua kali bar tajuk untuk mengembalikannya ke tempat asal.
 
+![Tetingkap alat "Bucu bundar" di bahagian atas kanan dengan tepi tajam kotak yang diserlahkan dan butang pilihan.](shot:fillet-tool)
+
 Memilih bentuk daripada senarai bentuk semasa tetingkap alat terbuka akan menutup tetingkap tersebut tanpa menggunakan apa-apa perubahan, dan tepi yang telah anda klik akan dilupakan. Klik itu kemudiannya meletakkan bentuk baharu dan bukannya memilih tepi.
 
 Di dalam tetingkap alat anda akan menemui:

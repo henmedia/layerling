@@ -16,6 +16,8 @@ Muchiile ascuțite arată rar bine pe o piesă printată și nici nu sunt deoseb
 
 Fereastra instrumentului se află în dreapta sus. Dacă acoperă muchii pe care vrei să le alegi, trage-o într-o parte de bara de titlu; data viitoare se deschide tot acolo, la fel ca {{ui:editor.tool.hollow}} și {{ui:editor.tool.array}}. Fă dublu clic pe bara de titlu ca s-o pui la loc.
 
+![Fereastra instrumentului „Rotunjire muchii” în dreapta sus, cu muchiile ascuțite ale cutiei evidențiate și butoanele de selecție.](shot:fillet-tool)
+
 Dacă alegi o formă din lista de forme cât timp fereastra instrumentului este deschisă, aceasta se închide fără să aplice nimic, iar muchiile pe care ai făcut clic se uită. Clicul plasează atunci noua formă, în loc să aleagă muchii.
 
 În fereastra instrumentului găsești:

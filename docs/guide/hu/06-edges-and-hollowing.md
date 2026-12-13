@@ -16,6 +16,8 @@ Az éles élek ritkán mutatnak jól egy nyomtatott alkatrészen, és különös
 
 Az eszközablak a jobb felső sarokban van. Ha eltakarja azokat az éleket, amelyekre kattintanál, húzd el a címsoránál fogva; legközelebb is ott nyílik meg, ahogy a {{ui:editor.tool.hollow}} és az {{ui:editor.tool.array}} is. Kattints duplán a címsorra, hogy visszakerüljön.
 
+![Az „Élek lekerekítése” eszközablak a jobb felső sarokban a téglatest kiemelt éles éleivel és a kijelölőgombokkal.](shot:fillet-tool)
+
 Ha nyitott ablak mellett alakzatot választasz az alakzatlistából, az ablak semmit sem alkalmazva bezárul, és a kiválasztott élek elvesznek. A kattintás ekkor az új alakzatot helyezi el, nem éleket választ.
 
 Az ablakban ezeket találod:

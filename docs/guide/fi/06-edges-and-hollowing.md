@@ -16,6 +16,8 @@ Terävät särmät näyttävät harvoin hyviltä tulostetussa osassa, eivätkä 
 
 Työkaluikkuna sijaitsee oikeassa yläkulmassa. Jos se peittää särmiä, joita haluat napsauttaa, vedä se sivuun otsikkopalkistaan; se avautuu samaan paikkaan seuraavallakin kerralla, samoin kuin työkalut {{ui:editor.tool.hollow}} ja {{ui:editor.tool.array}}. Kaksoisnapsautus otsikkopalkista palauttaa sen paikalleen.
 
+![Työkaluikkuna ”Pyöristä särmät” oikeassa yläkulmassa, jossa näkyvät suorakulmion korostetut terävät särmät ja valintapainikkeet.](shot:fillet-tool)
+
 Jos valitset muodon muotoluettelosta työkaluikkunan ollessa auki, ikkuna sulkeutuu käyttämättä muutoksia ja napsauttamasi särmät unohtuvat. Napsautus asettaa tällöin uuden muodon särmien valitsemisen sijaan.
 
 Työkaluikkunasta löydät seuraavat asetukset:

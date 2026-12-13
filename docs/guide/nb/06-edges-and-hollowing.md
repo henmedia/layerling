@@ -16,6 +16,8 @@ Skarpe kanter ser sjelden bra ut på en utskrevet del, og de er heller ikke spes
 
 Verktøyvinduet ligger øverst til høyre. Hvis det dekker kanter du vil klikke på, kan du dra det bort etter tittellinjen; det åpner seg der neste gang også, og det samme gjelder {{ui:editor.tool.hollow}} og {{ui:editor.tool.array}}. Dobbeltklikk på tittellinjen for å sette det tilbake.
 
+![Verktøyvinduet «Avrund kanter» øverst til høyre med boksens uthevede skarpe kanter og valgknappene.](shot:fillet-tool)
+
 Hvis du velger en form fra formlisten mens verktøyvinduet er åpent, lukkes vinduet uten å bruke noe, og kantene du klikket på blir glemt. Klikket plasserer da den nye formen i stedet for å velge kanter.
 
 I verktøyvinduet finner du:

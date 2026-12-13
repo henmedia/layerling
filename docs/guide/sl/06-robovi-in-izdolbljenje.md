@@ -16,6 +16,8 @@ Ostri robovi na natisnjenem delu redko dobro izgledajo in tudi niso posebno stab
 
 Okno je zgoraj desno. Če zakriva robove, ki jih želiš klikniti, ga povlečeš stran za naslovno vrstico; tam se odpre tudi naslednjič, in enako velja za {{ui:editor.tool.hollow}} in {{ui:editor.tool.array}}. Dvoklik na naslovno vrstico ga vrne nazaj.
 
+![Okno orodja »Zaokroži robove« zgoraj desno s poudarjenimi ostrimi robovi kvadra in gumbi za izbiro.](shot:fillet-tool)
+
 Če pri odprtem oknu izbereš obliko iz seznama oblik, se okno zapre, ne da bi karkoli uporabilo, kliknjeni robovi pa so pozabljeni. Klik potem odloži novo obliko namesto izbire robov.
 
 V oknu najdeš:

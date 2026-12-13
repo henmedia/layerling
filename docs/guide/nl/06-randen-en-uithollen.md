@@ -16,6 +16,8 @@ Scherpe randen zien er op een geprint onderdeel zelden goed uit, en sterk zijn z
 
 Het gereedschapsvenster staat rechtsboven. Bedekt het randen waarop je wilt klikken, sleep het dan aan de titelbalk weg; de volgende keer opent het daar ook, net als {{ui:editor.tool.hollow}} en {{ui:editor.tool.array}}. Dubbelklik op de titelbalk om het terug te zetten.
 
+![Het gereedschapsvenster "Randen afronden" rechtsboven met de gemarkeerde scherpe randen van het blok en de selectieknoppen.](shot:fillet-tool)
+
 Kies je een vorm uit de vormenlijst terwijl het venster open is, dan sluit het zonder iets toe te passen, en de randen waarop je had geklikt worden vergeten. De klik plaatst dan de nieuwe vorm in plaats van randen te kiezen.
 
 In het venster vind je:

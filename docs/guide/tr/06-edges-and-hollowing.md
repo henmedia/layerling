@@ -16,6 +16,8 @@ Keskin kenarlar basılmış bir parçada nadiren iyi görünür ve pek dayanıkl
 
 Araç penceresi sağ üstte yer alır. Tıklamak istediğiniz kenarları kapatıyorsa başlık çubuğundan tutup sürükleyebilirsiniz; bir sonraki açılışta da orada açılır; {{ui:editor.tool.hollow}} ve {{ui:editor.tool.array}} pencereleri için de aynı durum geçerlidir. Eski yerine döndürmek için başlık çubuğuna çift tıklayın.
 
+![Sağ üstteki "Kenarları yuvarlat" araç penceresi, kutunun vurgulanan keskin kenarları ve seçim düğmeleri.](shot:fillet-tool)
+
 Araç penceresi açıkken şekil listesinden bir şekil seçmek, hiçbir şey uygulamadan pencereyi kapatır ve tıkladığınız kenarlar silinir. Bu tıklama artık kenar seçmek yerine yeni şekli yerleştirir.
 
 Araç penceresinde şunlar bulunur:

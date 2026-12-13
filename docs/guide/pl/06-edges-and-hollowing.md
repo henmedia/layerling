@@ -16,6 +16,8 @@ Ostre krawędzie rzadko dobrze wyglądają na wydrukowanej części i nie są sz
 
 Okno narzędzia jest w prawym górnym rogu. Jeśli zasłania krawędzie, które chcesz kliknąć, odsuń je za pasek tytułu. Następnym razem otworzy się tam, podobnie jak {{ui:editor.tool.hollow}} i {{ui:editor.tool.array}}. Dwukrotne kliknięcie paska tytułu odkłada go na miejsce.
 
+![Okno narzędzia „Zaokrąglij krawędzie” w prawym górnym rogu z podświetlonymi ostrymi krawędziami prostopadłościanu i przyciskami wyboru.](shot:fillet-tool)
+
 Wybranie kształtu z biblioteki kształtów, gdy okno jest otwarte, zamyka je bez stosowania czegokolwiek, a kliknięte krawędzie przepadają. Kliknięcie umieszcza wtedy nowy kształt zamiast wybierać krawędzie.
 
 W oknie znajdziesz:

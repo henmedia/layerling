@@ -16,6 +16,8 @@ Skarpe kanter ser sjældent godt ud på en printet del, og de er heller ikke spe
 
 Værktøjsvinduet sidder øverst til højre. Hvis det dækker kanter du vil klikke, træk det væk i dets titellinje; det åbner dér næste gang også, og det samme gør {{ui:editor.tool.hollow}} og {{ui:editor.tool.array}}. Dobbeltklik titellinjen for at sætte det tilbage.
 
+![Værktøjsvinduet "Rund kanter" øverst til højre med kassens fremhævede skarpe kanter og valgknapperne.](shot:fillet-tool)
+
 At vælge en form fra formlisten mens vinduet er åbent lukker det uden at anvende noget, og de kanter du klikkede glemmes. Klikket placerer så den nye form i stedet for at vælge kanter.
 
 I vinduet finder du:

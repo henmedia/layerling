@@ -16,6 +16,8 @@ Ostré hrany na výtisku často nevypadají dobře a nejsou ani příliš odoln�
 
 Okno nástroje se otevře vpravo nahoře. Překáží-li při výběru hran, přetáhněte jej za záhlaví. Příště se otevře na stejném místě; platí to i pro {{ui:editor.tool.hollow}} a {{ui:editor.tool.array}}. Dvojklik na záhlaví vrátí původní polohu.
 
+![Okno nástroje pro zaoblení hran vpravo nahoře se zvýrazněnými ostrými hranami kvádru a tlačítky výběru.](shot:fillet-tool)
+
 Vyberete-li při otevřeném okně jiný tvar z knihovny, nástroj se zavře bez použití úpravy a zapomene vybrané hrany. Následující kliknutí pak umístí nový tvar.
 
 Okno nabízí:

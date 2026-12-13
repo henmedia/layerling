@@ -16,6 +16,8 @@ Gli spigoli vivi raramente stanno bene su un pezzo stampato e non sono particola
 
 La finestra dello strumento si trova in alto a destra. Se copre gli spigoli che vuoi selezionare, spostala trascinando la barra del titolo; la prossima volta si aprirà nello stesso punto. Lo stesso vale per {{ui:editor.tool.hollow}} e {{ui:editor.tool.array}}. Fai doppio clic sulla barra del titolo per riportarlo nella posizione iniziale.
 
+![La finestra dello strumento “Raccorda spigoli” in alto a destra con gli spigoli vivi del parallelepipedo evidenziati e i pulsanti di selezione.](shot:fillet-tool)
+
 Se, mentre la finestra è aperta, scegli una forma dalla libreria, la finestra si chiude senza applicare la modifica e gli spigoli selezionati vengono dimenticati. Il clic inserisce la nuova forma invece di selezionare uno spigolo.
 
 Nella finestra trovi:

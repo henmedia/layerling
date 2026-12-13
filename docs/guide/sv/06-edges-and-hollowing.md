@@ -16,6 +16,8 @@ Skarpa kanter ser sällan bra ut på en utskriven del och är dessutom skörare.
 
 Verktygsfönstret sitter uppe till höger. Om det täcker kanter du vill klicka på kan du dra undan det i rubrikraden; det öppnas där nästa gång också, precis som {{ui:editor.tool.hollow}} och {{ui:editor.tool.array}}. Dubbelklicka på rubrikraden för att sätta tillbaka det.
 
+![Verktygsfönstret ”Avrunda kanter” uppe till höger med lådans markerade skarpa kanter och valknapparna.](shot:fillet-tool)
+
 Om du väljer en form ur formbiblioteket medan verktygsfönstret är öppet stängs fönstret utan att utföra något och dina valda kanter glöms bort. Nästa klick placerar då formen i stället för att välja kanter.
 
 I verktygsfönstret hittar du:
