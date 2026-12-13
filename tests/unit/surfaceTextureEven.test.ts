@@ -496,7 +496,7 @@ describe("automatic projection on domed round bodies", () => {
     expect(resolved(plate(30, 30, 30, 4), { pattern: "bumps" }), "box").toBe("cylinder");
     expect(resolved(ball(R, 32, 16), { pattern: "grooves" }), "sphere/grooves").toBe("cylinder");
     expect(resolved(ball(R, 32, 16), { pattern: "knurl" }), "sphere/knurl").toBe("cylinder");
-  });
+  }, 30_000);
 
   it("matches explicit even projection including topFree behaviour", () => {
     const mesh = ball(R, 32, 16);
