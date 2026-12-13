@@ -662,8 +662,9 @@ export function profileSpline(points) {
   const h = []
   const delta = []
   for (let i = 0; i < n - 1; i++) {
-    h.push(xs[i + 1] - xs[i])
-    delta.push((ys[i + 1] - ys[i]) / h[i])
+    const dh = xs[i + 1] - xs[i]
+    h.push(dh)
+    delta.push(dh > 0 ? (ys[i + 1] - ys[i]) / dh : 0)
   }
   // Slope per point, separately for the piece before it (mL) and after it (mR): round automatically
   // (Fritsch-Carlson), corner (on each side the straight line to the neighbour) or handle (fixed angle).
@@ -796,6 +797,7 @@ export function normalizeProfilePoints(list) {
   out[0][0] = 0
   out[out.length - 1][0] = 1
   for (let i = 1; i < out.length; i++) if (out[i][0] - out[i - 1][0] < 1e-3) out[i][0] = Math.min(1, out[i - 1][0] + 1e-3)
+  for (let i = out.length - 2; i >= 1; i--) if (out[i + 1][0] - out[i][0] < 1e-3) out[i][0] = Math.max(0, out[i + 1][0] - 1e-3)
   return out
 }
 
@@ -821,6 +823,7 @@ export function normalizeTwistPoints(list) {
   out[0][0] = 0
   out[out.length - 1][0] = 1
   for (let i = 1; i < out.length; i++) if (out[i][0] - out[i - 1][0] < 1e-3) out[i][0] = Math.min(1, out[i - 1][0] + 1e-3)
+  for (let i = out.length - 2; i >= 1; i--) if (out[i + 1][0] - out[i][0] < 1e-3) out[i][0] = Math.max(0, out[i + 1][0] - 1e-3)
   return out
 }
 
@@ -2026,6 +2029,7 @@ export function floorLayout(input) {
   if (hollow && (lamp === 'stehend' || lamp === 'puck') && p.lampNotch > 0) {
     const top = p.lampNotchHeight + 2
     if (lamp === 'stehend' && foot < top + 1) notes.push(`Für den Kabelschlitz (${fmtMm(p.lampNotchHeight)} mm hoch) braucht es einen hohlen Fuß von mindestens ${fmtMm(top + 1)} mm.`)
+    else if (lamp === 'puck' && p.height < top + 1) notes.push(`Für den Kabelschlitz (${fmtMm(p.lampNotchHeight)} mm hoch) braucht es eine Höhe von mindestens ${fmtMm(top + 1)} mm.`)
     else notchZone = { z0: 0, z1: top, open: true, kind: 'notch' }
   }
   // Teapot lid: the top `lidHeight` of the vase is the lid, with the vase's own wall and pattern; the body ends
@@ -2034,9 +2038,13 @@ export function floorLayout(input) {
   if (p.lidMode === 'kanne' && hollow && lamp === 'keine' && p.insertMode !== 'stecker' && p.insertMode !== 'roehrchen') {
     if (p.effect === 'lowpoly') notes.push('Der Teekannendeckel geht nicht zusammen mit Facetten.')
     else {
-      const height = Math.min(Math.max(p.lidHeight, p.lidThickness + 2), p.height * 0.7)
-      const cut = p.height - height
-      teapot = { cut, height, lip: Math.max(2, Math.min(p.lidDepth, cut - (foot + floor) - 2)) }
+      const maxLidHeight = Math.min(p.height * 0.7, p.height - (foot + floor) - 2)
+      if (maxLidHeight < p.lidThickness + 2) notes.push('Für den Teekannendeckel bleibt über dem Boden nicht genug Höhe.')
+      else {
+        const height = Math.min(Math.max(p.lidHeight, p.lidThickness + 2), maxLidHeight)
+        const cut = p.height - height
+        teapot = { cut, height, lip: Math.max(2, Math.min(p.lidDepth, cut - (foot + floor) - 2)) }
+      }
     }
   }
   // Pierced wall: height range above the bottom and below the rim, each with a solid band.
@@ -2047,7 +2055,8 @@ export function floorLayout(input) {
     else {
       const band = Math.max(1.5, p.cutoutWeb)
       const z0 = Math.max((p.cutoutFrom / 100) * p.height, foot + floor + band, notchZone ? notchZone.z1 + band : 0)
-      const z1 = Math.min((p.cutoutTo / 100) * p.height, p.height - band, teapot ? teapot.cut - teapot.lip - band : Infinity)
+      const lidFloor = shape.lid ? shape.lid.z0 - (shape.lid.kind === 'schraube' ? 12 : 0) - band : Infinity
+      const z1 = Math.min((p.cutoutTo / 100) * p.height, p.height - band, teapot ? teapot.cut - teapot.lip - band : Infinity, lidFloor)
       if (z1 - z0 < 2 * p.cutoutWeb + 2) notes.push('Der Bereich für die Durchbrüche ist zu klein – „ab“ und „bis Höhe“ weiter auseinanderstellen.')
       else {
         cutoutZone = { z0, z1 }
@@ -2262,10 +2271,16 @@ function vaseEdgeSizes(layout, outerAt, Htop, segments) {
     }
     // Holes in the underside (drain holes, sockets, recesses) keep 0.6 mm of bottom around them.
     for (const h of foot > 0 ? [] : [...drains, ...blind]) {
-      for (let k = 0; k < 48; k++) {
-        const a = (2 * Math.PI * k) / 48
-        const x = h.cx + (h.r + 0.6) * Math.cos(a), y = h.cy + (h.r + 0.6) * Math.sin(a)
-        room = Math.min(room, outerAt(Math.atan2(y, x), 0) - Math.hypot(x, y))
+      if (Array.isArray(h.points) && h.points.length) {
+        for (const [px, py] of h.points) {
+          room = Math.min(room, outerAt(Math.atan2(py, px), 0) - Math.hypot(px, py) - 0.6)
+        }
+      } else {
+        for (let k = 0; k < 48; k++) {
+          const a = (2 * Math.PI * k) / 48
+          const x = h.cx + (h.r + 0.6) * Math.cos(a), y = h.cy + (h.r + 0.6) * Math.sin(a)
+          room = Math.min(room, outerAt(Math.atan2(y, x), 0) - Math.hypot(x, y))
+        }
       }
     }
     base = usable(Math.min(p.baseEdgeSize, room))
@@ -3051,7 +3066,7 @@ export function describeVase(input) {
     streifen: [`${p.stripeCount} Streifen`, `${p.stripeCount}-streifen`],
     voronoi: ['Voronoi', 'voronoi'],
     lowpoly: ['Facetten', 'facetten'],
-  }[p.effect]
+  }[p.effect] ?? [PATTERNS[p.effect] ?? p.effect, p.effect]
   const curve = p.twistMode === 'kurve'
   const twist = curve ? ['mit Drehkurve', 'drehkurve'] : p.twist ? [`${p.twist}° verdreht`, `${p.twist < 0 ? 'links' : ''}${Math.abs(p.twist)}grad`] : ['', '']
   const sway = !curve && p.swayAngle > 0 && p.swayCount > 0 ? ['pendelnd', 'pendel'] : ['', '']
