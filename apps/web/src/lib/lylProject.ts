@@ -1874,8 +1874,9 @@ function validateShapeDefinition(definition: Record<string, unknown>, label: str
   if (!SHAPE_KINDS.has(kind)) throw new Error(`${label} has unknown shape type '${kind}'`);
   stringValue(definition.color, `${label}.color`);
   ["x", "z", "size", "width", "depth", "height", "rotation"].forEach((field) => finiteNumber(definition[field], `${label}.${field}`));
+  // (null as well as left out: a number that was not finite came out of JSON as null, and such a file opened before.)
   for (const field of ["y", "rotationX", "rotationZ"] as const) {
-    if (definition[field] !== undefined) finiteNumber(definition[field], `${label}.${field}`);
+    if (definition[field] !== undefined && definition[field] !== null) finiteNumber(definition[field], `${label}.${field}`);
   }
   if ((definition.width as number) <= 0 || (definition.depth as number) <= 0 || (definition.height as number) <= 0) {
     throw new Error(`${label} has non-positive dimensions`);
