@@ -110,7 +110,12 @@ const PIN_SPACING = 20;
 const LAYOUT_GAP = 5;
 
 export function normalizeBoltSplitOptions(value?: Partial<Record<keyof BoltSplitOptions, unknown>> | null): BoltSplitOptions {
-  const play = Number(value?.pinPlay);
+  const rawPlay = value?.pinPlay;
+  const play = typeof rawPlay === "number"
+    ? rawPlay
+    : typeof rawPlay === "string" && rawPlay.trim() !== ""
+      ? Number(rawPlay.trim().replace(",", "."))
+      : Number.NaN;
   return {
     pins: typeof value?.pins === "boolean" ? value.pins : BOLT_SPLIT_DEFAULTS.pins,
     pinPlay: Number.isFinite(play) ? Math.min(BOLT_PIN_PLAY_LIMITS[1], Math.max(BOLT_PIN_PLAY_LIMITS[0], play)) : BOLT_SPLIT_DEFAULTS.pinPlay,
@@ -453,6 +458,12 @@ export async function splitBoltForShape(shape: WorkplaneShape, given?: Partial<B
   } catch (error) {
     return { parts: null, error: t("boltSplit.error.kernel", { message: error instanceof Error ? error.message : String(error ?? "") }) };
   } finally {
-    Array.from(new Set(created)).forEach((value) => value.delete?.());
+    Array.from(new Set(created)).forEach((value) => {
+      try {
+        value.delete?.();
+      } catch {
+        // Already freed.
+      }
+    });
   }
 }

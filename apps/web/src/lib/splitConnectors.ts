@@ -187,8 +187,10 @@ type Vec3 = [number, number, number];
 export type SectionRing = ReadonlyArray<readonly [number, number]>;
 
 function finiteNumber(value: unknown) {
-  if (value === undefined || value === null || value === "") return null;
-  const number = Number(typeof value === "string" ? value.replace(",", ".") : value);
+  if (typeof value !== "number" && typeof value !== "string") return null;
+  const raw = typeof value === "string" ? value.trim().replace(",", ".") : value;
+  if (raw === "") return null;
+  const number = Number(raw);
   return Number.isFinite(number) ? number : null;
 }
 
