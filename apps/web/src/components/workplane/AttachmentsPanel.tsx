@@ -1,7 +1,7 @@
 "use client";
 
 import { Check, Download, Eye, FileImage, FileText, Trash2, Upload, X } from "lucide-react";
-import { useRef, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { formatFileSize } from "@/lib/formatFileSize";
 import { t, type MessageKey } from "@/lib/i18n";
 import {
@@ -113,6 +113,10 @@ export function AttachmentsPanel({
   /** True while a settled file is being made into an attachment: the prompt waits, so the next file sees its change. */
   const [settling, setSettling] = useState(false);
   const settlingRef = useRef(false);
+  const mountedRef = useRef(true);
+  const attachmentsRef = useRef(attachments);
+  attachmentsRef.current = attachments;
+  useEffect(() => () => { mountedRef.current = false; }, []);
 
   /**
    * What happens when files are chosen. Each is read and checked in turn:
@@ -126,7 +130,7 @@ export function AttachmentsPanel({
     if (!files || files.length === 0) return;
     // The list as it grows while the chosen files are read one after the other: a second file with the
     // same name as the first one chosen has to see the first.
-    let list: readonly ProjectAttachment[] = attachments;
+    let list: readonly ProjectAttachment[] = attachmentsRef.current;
     const clashes: WaitingFile[] = [];
     let added = 0;
     let lastName = "";
@@ -134,6 +138,7 @@ export function AttachmentsPanel({
       try {
         const bytes = new Uint8Array(await file.arrayBuffer());
         const attachment = await projectAttachmentFromBytes(file.name, bytes);
+        if (!mountedRef.current) return;
         const attached = findAttachmentByName(list, attachment.name);
         if (attached) {
           // The same file again is nothing to decide.
@@ -145,9 +150,11 @@ export function AttachmentsPanel({
         added += 1;
         lastName = attachment.name;
       } catch (error) {
+        if (!mountedRef.current) return;
         onNotice(error instanceof AttachmentError ? problemText(error.problem, error.fileName ?? file.name) : t("attachments.readFailed", { name: file.name }));
       }
     }
+    if (!mountedRef.current) return;
     if (added > 0) {
       onChange([...list]);
       onNotice(added === 1 ? t("attachments.added", { name: lastName }) : t("attachments.addedMany", { count: added }));
@@ -179,19 +186,24 @@ export function AttachmentsPanel({
     try {
       const wanted = action === "rename" ? name : file.name;
       // A replaced file keeps the name it has in the design, whatever case the new one was written in.
-      const attached = findAttachmentByName(attachments, wanted);
+      const attached = findAttachmentByName(attachmentsRef.current, wanted);
       const attachment = await projectAttachmentFromBytes(attached?.name ?? wanted, file.bytes);
-      onChange(attached ? withAttachmentReplaced(attachments, attached.id, attachment) : withAttachmentAdded(attachments, attachment));
-      onNotice(t(attached ? "attachments.replaced" : "attachments.added", { name: attachment.name }));
+      if (!mountedRef.current) return;
+      const latest = attachmentsRef.current;
+      const latestAttached = findAttachmentByName(latest, wanted);
+      onChange(latestAttached ? withAttachmentReplaced(latest, latestAttached.id, attachment) : withAttachmentAdded(latest, attachment));
+      onNotice(t(latestAttached ? "attachments.replaced" : "attachments.added", { name: attachment.name }));
       // Off the queue only now, so the next prompt is answered with the list this change made.
       done();
     } catch (error) {
       // Refused (too large for what is left, too many files, a name of a type not taken): the file stays at the
       // front, so it can be given another name or left.
-      onNotice(error instanceof AttachmentError ? problemText(error.problem, error.fileName) : t("attachments.readFailed", { name: file.name }));
+      if (mountedRef.current) {
+        onNotice(error instanceof AttachmentError ? problemText(error.problem, error.fileName) : t("attachments.readFailed", { name: file.name }));
+      }
     } finally {
       settlingRef.current = false;
-      setSettling(false);
+      if (mountedRef.current) setSettling(false);
     }
   };
 

@@ -210,7 +210,12 @@ export function ToolInsertPanel({ workspace, onClose, onCreate }: {
     return () => window.removeEventListener("keydown", close, true);
   }, [enlarged]);
 
+  const mountedRef = useRef(true);
+  const chooseRunRef = useRef(0);
+  useEffect(() => () => { mountedRef.current = false; }, []);
+
   const choose = async (file: File) => {
+    const run = ++chooseRunRef.current;
     setFileName(file.name);
     setSource(null);
     setCorners(null);
@@ -221,6 +226,7 @@ export function ToolInsertPanel({ workspace, onClose, onCreate }: {
     try {
       if (isPictureFile(file)) {
         const photo = await picturePixels(file, TOOL_PHOTO_SIDE);
+        if (!mountedRef.current || chooseRunRef.current !== run) return;
         const sheet = toolPhotoSheet(photo, { format, width: customWidth, height: customHeight });
         chosenSheetRef.current = { photo, corners: sheet.corners, format, width: customWidth, height: customHeight, picture: sheet.picture };
         setSource({ kind: "photo", photo, url: pixelsUrl(photo) });
@@ -230,16 +236,19 @@ export function ToolInsertPanel({ workspace, onClose, onCreate }: {
         setView(sheet.found ? "pockets" : "sheet");
         setSettings((current) => ({ ...current, grips: [], sensitivity: sheet.picture ? defaultToolSensitivity(sheet.picture) : TOOL_INSERT_DEFAULTS.sensitivity }));
       } else {
-        const drawing = toolDrawingFromSvg(await file.text());
+        const svgText = await file.text();
+        if (!mountedRef.current || chooseRunRef.current !== run) return;
+        const drawing = toolDrawingFromSvg(svgText);
         setSource({ kind: "drawing", drawing });
         setDrawingWidth(String(drawing.width));
         setView("pockets");
         setSettings((current) => ({ ...current, grips: [], sensitivity: TOOL_INSERT_DEFAULTS.sensitivity }));
       }
     } catch (reason) {
+      if (!mountedRef.current || chooseRunRef.current !== run) return;
       setError(errorText(reason));
     } finally {
-      setBusy(false);
+      if (mountedRef.current && chooseRunRef.current === run) setBusy(false);
     }
   };
 
@@ -255,9 +264,9 @@ export function ToolInsertPanel({ workspace, onClose, onCreate }: {
     try {
       await onCreate(kept, settings);
     } catch (reason) {
-      setError(errorText(reason));
+      if (mountedRef.current) setError(errorText(reason));
     } finally {
-      setBusy(false);
+      if (mountedRef.current) setBusy(false);
     }
   };
 

@@ -29,6 +29,9 @@ export function IconTagPanel({ onClose, onCreate }: {
 }) {
   useLanguage();
   const inputRef = useRef<HTMLInputElement>(null);
+  const mountedRef = useRef(true);
+  const chooseRunRef = useRef(0);
+  useEffect(() => () => { mountedRef.current = false; }, []);
   const [fileName, setFileName] = useState("");
   const [source, setSource] = useState<IconSource | null>(null);
   const [preview, setPreview] = useState<string | null>(null);
@@ -45,17 +48,21 @@ export function IconTagPanel({ onClose, onCreate }: {
   const parsed = parseMeasurementInput(width);
   const widthOk = Number.isFinite(parsed) && parsed >= MIN_ICON_TAG_FINISHED_WIDTH && parsed <= MAX_ICON_TAG_FINISHED_WIDTH;
   const choose = async (file: File) => {
+    const run = ++chooseRunRef.current;
     setFileName(file.name);
     setSource(null);
     setPreview(null);
     setError("");
     setBusy(true);
     try {
-      setSource(await iconSourceFromFile(file));
+      const next = await iconSourceFromFile(file);
+      if (!mountedRef.current || chooseRunRef.current !== run) return;
+      setSource(next);
     } catch (reason) {
+      if (!mountedRef.current || chooseRunRef.current !== run) return;
       setError(errorText(reason));
     } finally {
-      setBusy(false);
+      if (mountedRef.current && chooseRunRef.current === run) setBusy(false);
     }
   };
   const tracePart = (part: RasterPart) => {
@@ -78,9 +85,9 @@ export function IconTagPanel({ onClose, onCreate }: {
     try {
       await onCreate(source, iconWidthForFinishedWidth(parsed));
     } catch (reason) {
-      setError(errorText(reason));
+      if (mountedRef.current) setError(errorText(reason));
     } finally {
-      setBusy(false);
+      if (mountedRef.current) setBusy(false);
     }
   };
   return (

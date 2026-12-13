@@ -55,6 +55,10 @@ export function FontManagerPanel({
   const systemSupported = systemFontsSupported();
   const systemNeedsHttps = systemFontsNeedHttps();
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const mountedRef = useRef(true);
+  const canApplyRef = useRef(canApply);
+  canApplyRef.current = canApply;
+  useEffect(() => () => { mountedRef.current = false; }, []);
   const [dropping, setDropping] = useState(false);
   // A font file dragged in - from the Fonts folder in Explorer, which file dialogs hide.
   const dropProps = {
@@ -73,14 +77,20 @@ export function FontManagerPanel({
   };
 
   useEffect(() => {
+    let active = true;
+    let run = 0;
     const refresh = () => {
+      const current = ++run;
       setFonts(customFontList());
-      void storedCustomFonts().then((stored) => setStoredIds(new Set(stored.map((font) => font.id)))).catch(() => setStoredIds(new Set()));
+      void storedCustomFonts()
+        .then((stored) => { if (active && run === current) setStoredIds(new Set(stored.map((font) => font.id))); })
+        .catch(() => { if (active && run === current) setStoredIds(new Set()); });
     };
     refresh();
     const stopRegistry = onCustomFontsChanged(refresh);
     const stopStore = onStoredCustomFontsChanged(refresh);
     return () => {
+      active = false;
       stopRegistry();
       stopStore();
     };
@@ -93,16 +103,17 @@ export function FontManagerPanel({
     try {
       const { bytes, name } = await read();
       const typeface = await addCustomFontFile(bytes, name, loadRuntime);
+      if (!mountedRef.current) return null;
       setFonts(customFontList());
       setStoredIds((current) => new Set([...current, typeface.id]));
       onNotice(t("font.added", { name: typeface.name }));
-      if (canApply && !several) onUse(typeface.id);
+      if (canApplyRef.current && !several) onUse(typeface.id);
       return typeface.id;
     } catch (caught) {
-      setError(customFontErrorMessage(caught));
+      if (mountedRef.current) setError(customFontErrorMessage(caught));
       return null;
     } finally {
-      setBusy(false);
+      if (mountedRef.current) setBusy(false);
     }
   };
 
@@ -115,16 +126,20 @@ export function FontManagerPanel({
     }
     setError(null);
     let last: string | null = null;
-    for (const file of files) last = (await add(async () => ({ bytes: await file.arrayBuffer(), name: file.name }), true)) ?? last;
-    if (canApply && last) onUse(last);
+    for (const file of files) {
+      if (!mountedRef.current) return;
+      last = (await add(async () => ({ bytes: await file.arrayBuffer(), name: file.name }), true)) ?? last;
+    }
+    if (mountedRef.current && canApplyRef.current && last) onUse(last);
   };
 
   const openSystemFonts = async () => {
     setError(null);
     try {
-      setSystemFonts(await listSystemFonts());
+      const loaded = await listSystemFonts();
+      if (mountedRef.current) setSystemFonts(loaded);
     } catch (caught) {
-      setError(caught instanceof SystemFontsDeniedError ? t("font.systemDenied") : customFontErrorMessage(caught));
+      if (mountedRef.current) setError(caught instanceof SystemFontsDeniedError ? t("font.systemDenied") : customFontErrorMessage(caught));
     }
   };
 
@@ -238,9 +253,12 @@ export function FontManagerPanel({
                   title={t("font.remove")}
                   onClick={() => {
                     void deleteStoredCustomFont(font.id).then(() => {
+                      if (!mountedRef.current) return;
                       setStoredIds((current) => new Set([...current].filter((id) => id !== font.id)));
                       if (fontsInUse && !fontsInUse().has(font.id)) unregisterCustomFont(font.id);
                       onNotice(t("font.removed", { name: font.name }));
+                    }).catch((caught) => {
+                      if (mountedRef.current) setError(customFontErrorMessage(caught));
                     });
                   }}
                 >
