@@ -99,7 +99,8 @@ export function spacedFont(font: Font, percent: number): Font {
   const extra = ((data.resolution || 1000) * percent) / 100;
   const glyphs: Record<string, unknown> = {};
   Object.entries(data.glyphs ?? {}).forEach(([char, glyph]) => {
-    glyphs[char] = { ...glyph, ha: (glyph.ha ?? 0) + extra };
+    const next = (glyph.ha ?? 0) + extra;
+    glyphs[char] = { ...glyph, ha: next < 0 ? 1 : next };
   });
   const made = new Font({ ...(font.data as object), glyphs } as ConstructorParameters<typeof Font>[0]);
   byPercent.set(percent, made);
