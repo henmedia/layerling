@@ -1,10 +1,12 @@
 "use client";
 
 import { X } from "lucide-react";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { GuideHelpLink } from "@/components/GuideHelpLink";
 import { WhatsNewList, WhatsNewNote } from "@/components/WhatsNewCard";
+import { markEscapeHandled } from "@/lib/escapeHandled";
 import { t } from "@/lib/i18n";
+import { isSaveShortcut } from "@/lib/keyPressed";
 import { LYL_CREATED_WITH_VERSION } from "@/lib/lylConstants";
 import { useLanguage } from "@/lib/useLanguage";
 import { useMovablePanel } from "@/lib/useMovablePanel";
@@ -33,22 +35,40 @@ export function WhatsNewWindow({ onClose }: { onClose: () => void }) {
   const cardRef = movable.panelRef;
   const title = t("whatsNew.footerLink");
 
+  const onCloseRef = useRef(onClose);
+  onCloseRef.current = onClose;
+
   useEffect(() => {
-    cardRef.current?.focus();
-  }, []);
+    const card = cardRef.current;
+    if (!card) return;
+    const previousFocus = document.activeElement instanceof HTMLElement && document.activeElement !== document.body ? document.activeElement : null;
+    card.focus({ preventScroll: true });
+    // Native listener so stopPropagation keeps keys from reaching the editor/viewport on window,
+    // and Escape is marked handled so nothing behind the window also closes or clears selection.
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (isSaveShortcut(event)) return;
+      event.stopPropagation();
+      if (event.key === "Escape" && !event.isComposing) {
+        event.preventDefault();
+        markEscapeHandled(event);
+        onCloseRef.current();
+      }
+    };
+    card.addEventListener("keydown", onKeyDown);
+    return () => {
+      card.removeEventListener("keydown", onKeyDown);
+      const now = document.activeElement;
+      if (previousFocus?.isConnected && (!now || now === document.body || card.contains(now))) {
+        previousFocus.focus({ preventScroll: true });
+      }
+    };
+  }, [cardRef]);
 
   return (
     <div
       className="workspace-modal shortcuts-modal whats-new-window"
       role="dialog"
       aria-label={title}
-      onKeyDown={(event) => {
-        event.stopPropagation();
-        if (event.key === "Escape") {
-          event.preventDefault();
-          onClose();
-        }
-      }}
     >
       <div
         className={`workspace-modal-card shortcuts-modal-card ${movable.moved ? "floating" : ""} ${movable.dragging ? "moving" : ""}`}
