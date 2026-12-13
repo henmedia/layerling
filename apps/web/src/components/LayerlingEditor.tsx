@@ -17078,15 +17078,26 @@ export function LayerlingEditor({
         outer[outer.length - 1] = { ...parent, childIds: [...parent.childIds.slice(0, at), parts[0].id, ...parent.childIds.slice(at)] };
       }
       const linked = parts.length ? withGroupLinksOnPart(byId.get(parts[0].id) ?? parts[0], original) : null;
-      if (linked && linked !== byId.get(parts[0].id)) {
+      const linkedChanged = Boolean(linked && linked !== byId.get(parts[0].id));
+      const nextShapes = linkedChanged
+        ? shapesRef.current.map((shape) => (shape.id === linked!.id ? linked! : shape))
+        : shapesRef.current;
+      // The group is not coming back: its notes go to the part left, or stay where they stand.
+      // Compute before commitOpenGroupTransition so held group notes are re-anchored rather than detached, and written in the same Undo step.
+      const notesLeft = notesAfterShapeChange(
+        notesRef.current,
+        shapesRef.current.filter((shape) => shape.id !== parts[0]?.id),
+        nextShapes,
+        new Set(outer.map((level) => level.original.id)),
+      );
+      if (linkedChanged) {
         // The part takes over the group's links: a step of its own, so Undo gives the group back as it was.
-        commitOpenGroupTransition(outer, shapesRef.current.map((shape) => (shape.id === linked.id ? linked : shape)), linked.id, t("status.groupOnePartLeft"));
+        notesRef.current = notesLeft;
+        commitOpenGroupTransition(outer, nextShapes, linked!.id, t("status.groupOnePartLeft"));
       } else {
         endOpenGroupLevelsWithoutStep(outer);
+        if (notesLeft !== notesRef.current) commitNotes(notesLeft);
       }
-      // The group is not coming back: its notes go to the part left, or stay where they stand.
-      const notesLeft = notesAfterShapeChange(notesRef.current, shapesRef.current.filter((shape) => shape.id !== parts[0]?.id), shapesRef.current, new Set(outer.map((level) => level.original.id)));
-      if (notesLeft !== notesRef.current) commitNotes(notesLeft);
       const message = parts.length ? t("status.groupOnePartLeft") : t("status.groupNoPartsLeft");
       setNotice(message);
       return { ok: true, message, partIds: parts.map((shape) => shape.id) };
