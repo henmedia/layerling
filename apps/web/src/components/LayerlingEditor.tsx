@@ -24317,7 +24317,7 @@ export function LayerlingEditor({
     if (typeof window === "undefined") {
       return;
     }
-    const localDevelopment = process.env.NODE_ENV !== "production" && ["localhost", "127.0.0.1", "::1"].includes(window.location.hostname);
+    const localDevelopment = process.env.NODE_ENV !== "production" && ["localhost", "127.0.0.1", "::1", "[::1]"].includes(window.location.hostname);
     // The static export has no bridge. A copy somebody hosts themselves (a NAS, the Docker image) has one only
     // when its server switched remote use on (LAYERLING_MCP_REMOTE and LAYERLING_MCP_TOKEN); it says so itself.
     if (!localDevelopment && process.env.NEXT_PUBLIC_STATIC_EXPORT === "true") {
