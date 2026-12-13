@@ -22,18 +22,13 @@
 // 1 and 2), each without the characters the Japanese files or an earlier one have
 // (chineseText.ts). They only fill gaps, so a Japanese text keeps its look.
 import { createHash } from "node:crypto";
+import { existsSync } from "node:fs";
 import { mkdir, readFile, readdir, rm, writeFile } from "node:fs/promises";
 import { register } from "node:module";
-import { dirname, join } from "node:path";
+import { dirname, join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
-// The character set and the outline conversion live with the interface, which keeps fonts of one's own by the same rules.
-register("./web-src-alias-hooks.mjs", import.meta.url);
-const { commonJapaneseCharacters, level2JapaneseCharacters } = await import(pathToFileURL(join(root, "apps", "web", "src", "lib", "japaneseText.ts")).href);
-const { contoursFromCommands, normalizeGlyphContours, outlineString } = await import(pathToFileURL(join(root, "apps", "web", "src", "lib", "customFonts.ts")).href);
-const { CHINESE_FILES, chineseFileCharacters } = await import(pathToFileURL(join(root, "apps", "web", "src", "lib", "chineseText.ts")).href);
-const { parse } = await import("opentype.js");
 const chineseSource = join(root, "fonts", "resource-han-rounded", "ResourceHanRoundedCN-Regular.ttf");
 const source = join(root, "fonts", "zen-maru-gothic", "ZenMaruGothic-Regular.ttf");
 const outRoot = join(root, "apps", "web", "public", "fonts", "japanese");
@@ -63,24 +58,67 @@ function glyphsByCharacter(font) {
 }
 
 /** A glyph in the typeface format: advance, horizontal bounds and the outline string FontLoader reads. */
-function typefaceGlyph(glyph, resolution) {
-  const contours = normalizeGlyphContours(contoursFromCommands(glyph.path.commands));
+function typefaceGlyph(glyph, resolution, outlineHelpers) {
+  const contours = outlineHelpers.normalizeGlyphContours(outlineHelpers.contoursFromCommands(glyph.path.commands));
   const xs = contours.flatMap((contour) => [contour.start.x, ...contour.segments.map((segment) => segment.x)]);
   return {
     ha: Math.round(glyph.advanceWidth ?? resolution),
     x_min: Math.round(glyph.xMin ?? (xs.length ? Math.min(...xs) : 0)),
     x_max: Math.round(glyph.xMax ?? (xs.length ? Math.max(...xs) : 0)),
-    o: outlineString(contours),
+    o: outlineHelpers.outlineString(contours),
   };
 }
 
-async function readFont(path) {
+async function readFont(path, parse) {
   const bytes = await readFile(path);
   return parse(bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength));
 }
 
+const INPUT_HASH_FILE = ".input-hash";
+
+async function computeInputHash() {
+  const inputs = [
+    source,
+    chineseSource,
+    join(root, "apps", "web", "src", "lib", "japaneseText.ts"),
+    join(root, "apps", "web", "src", "lib", "chineseText.ts"),
+    join(root, "apps", "web", "src", "lib", "customFonts.ts"),
+    fileURLToPath(import.meta.url),
+    join(root, "node_modules", "opentype.js", "package.json"),
+  ];
+  const hashing = createHash("sha256");
+  const buffers = await Promise.all(inputs.map((file) => readFile(file)));
+  for (const bytes of buffers) hashing.update(bytes);
+  return hashing.digest("hex");
+}
+
+async function isUpToDate(expectedInputHash) {
+  try {
+    const stamp = JSON.parse(await readFile(join(outRoot, INPUT_HASH_FILE), "utf8"));
+    if (stamp?.inputHash !== expectedInputHash || typeof stamp.version !== "string" || !Array.isArray(stamp.files) || stamp.files.length === 0) return null;
+    const version = (await readFile(join(outRoot, "version.txt"), "utf8")).trim();
+    if (version !== stamp.version) return null;
+    if (stamp.files.every((file) => typeof file === "string" && existsSync(join(outRoot, version, file)))) return version;
+  } catch {
+    // Missing or unreadable stamp -> rebuild.
+  }
+  return null;
+}
+
 async function main() {
-  const font = await readFont(source);
+  const inputHash = await computeInputHash();
+  const cachedVersion = await isUpToDate(inputHash);
+  if (cachedVersion) {
+    console.log(`[japanese-typeface] up to date -> apps/web/public/fonts/japanese/${cachedVersion}/`);
+    return;
+  }
+  // The character set and the outline conversion live with the interface, which keeps fonts of one's own by the same rules.
+  register("./web-src-alias-hooks.mjs", import.meta.url);
+  const { commonJapaneseCharacters, level2JapaneseCharacters } = await import(pathToFileURL(join(root, "apps", "web", "src", "lib", "japaneseText.ts")).href);
+  const outlineHelpers = await import(pathToFileURL(join(root, "apps", "web", "src", "lib", "customFonts.ts")).href);
+  const { CHINESE_FILES, chineseFileCharacters } = await import(pathToFileURL(join(root, "apps", "web", "src", "lib", "chineseText.ts")).href);
+  const { parse } = await import("opentype.js");
+  const font = await readFont(source, parse);
   const resolution = font.unitsPerEm || 1000;
   const byCharacter = glyphsByCharacter(font);
   const english = (record) => record?.en ?? (record ? Object.values(record)[0] : undefined);
@@ -99,7 +137,7 @@ async function main() {
     const glyphs = {};
     for (const char of characters) {
       const glyph = from.byCharacter.get(char);
-      if (glyph) glyphs[char] = typefaceGlyph(glyph, resolution);
+      if (glyph) glyphs[char] = typefaceGlyph(glyph, resolution, outlineHelpers);
     }
     const information = { format: 0, fullName: from.fullName, license: from.license, note: `Subset by scripts/build-japanese-typeface.mjs: ${note}` };
     return { glyphs, json: JSON.stringify({ glyphs, ...header, original_font_information: information }) };
@@ -108,7 +146,7 @@ async function main() {
   const level2Characters = level2JapaneseCharacters();
   const level2 = cut(level2Characters, "JIS X 0208 rows 48-84");
   // The Chinese files are lent glyph by glyph, unscaled: the source must share the em of the Japanese face.
-  const chineseFont = await readFont(chineseSource);
+  const chineseFont = await readFont(chineseSource, parse);
   if ((chineseFont.unitsPerEm || 1000) !== resolution) throw new Error(`[japanese-typeface] ${chineseSource} has ${chineseFont.unitsPerEm} units per em, the Japanese face ${resolution}`);
   const chinese = { byCharacter: glyphsByCharacter(chineseFont), fullName: english(chineseFont.names.fullName) ?? "Resource Han Rounded CN Regular", license: english(chineseFont.names.license) };
   const chineseCuts = CHINESE_FILES.map((file) => {
@@ -128,7 +166,9 @@ async function main() {
   await writeFile(join(dest, "base.typeface.json"), base.json);
   await writeFile(join(dest, "level2.typeface.json"), level2.json);
   for (const { file, cut: chineseCut } of chineseCuts) await writeFile(join(dest, `${file}.typeface.json`), chineseCut.json);
+  const writtenFiles = ["base.typeface.json", "level2.typeface.json", ...chineseCuts.map(({ file }) => `${file}.typeface.json`)];
   await writeFile(join(outRoot, "version.txt"), hash);
+  await writeFile(join(outRoot, INPUT_HASH_FILE), JSON.stringify({ inputHash, version: hash, files: writtenFiles }));
   const size = (json) => `${(json.length / 1024 / 1024).toFixed(2)} MB`;
   const count = (cutFont) => Object.keys(cutFont.glyphs).length;
   console.log(`[japanese-typeface] ${fullName}: base ${count(base)} glyphs, ${size(base.json)}; level2 ${count(level2)} glyphs, ${size(level2.json)} -> apps/web/public/fonts/japanese/${hash}/`);
@@ -140,4 +180,4 @@ async function main() {
   }
 }
 
-if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) await main();
+if (process.argv[1] && fileURLToPath(import.meta.url) === resolve(process.argv[1])) await main();
