@@ -18826,7 +18826,7 @@ export function LayerlingEditor({
       selectedIds: view ? [] : selectedIdsRef.current,
       shapeCount: currentShapes.length,
       workspace,
-      snap: initialSnap ?? null,
+      snap: snapGridRef.current ?? null,
       // With several build plates (#456) each object says which one it stands on, counted from 1.
       shapes: buildPlateCount(workspace) > 1
         ? currentShapes.map((shape) => ({ ...mcpShapeSummary(shape), plate: plateOfShape(workspace, shape) + 1 }))
@@ -18845,7 +18845,7 @@ export function LayerlingEditor({
       selectionSets: readSelectionSets(projectInfo.projectId).map((set) => ({ name: set.name, ids: set.ids })),
       ...(includeRawShapes ? { rawShapes: currentShapes.map((shape) => canonicalizeShape(shape)) } : {}),
     };
-  }, [initialSnap]);
+  }, []);
 
   /**
    * Der Schnitt als SVG, aus denselben Koerpern wie STL und 3MF: nur
@@ -22524,7 +22524,11 @@ export function LayerlingEditor({
         if (Math.round(requested) >= source.triangleCount) throw new Error(`The mesh has ${source.triangleCount} triangles; the target must be below that`);
         // Sharp edges and the rims of holes stay where they are unless keepEdges is false, as in the panel.
         const keepEdges = params.keepEdges !== false;
+        const sourceProjectId = projectInfoRef.current.projectId;
         const result = await simplifyTrianglePositionsOffThread(meshSimplifySourcePositions(target) ?? source.positions, requested, undefined, { keepEdges });
+        if (projectInfoRef.current.projectId !== sourceProjectId || findShape(target.id) !== target) {
+          throw new Error("The object changed while simplifying; run the command again");
+        }
         const simplified = simplifiedMeshShape(target, result.positions);
         if (!simplified) throw new Error("The mesh cannot be simplified any further without changing its form");
         commitShapes(
