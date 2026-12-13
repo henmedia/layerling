@@ -398,6 +398,16 @@ Eksempel: 45 mm høy, 4,8 mm bred, vanger og trinn 0,65 mm, et trinn hver 3. mm 
 
 Eksempel (skala N): 3,6 mm til terskelen i 3 opptrinn, 6,5 mm fri bredde, inntrinn på 1,3 mm og et repos på 4 mm gir tre opptrinn på 1,2 mm og 6,6 mm fra veggen; med 4 opptrinn blir reposet på 3,6 mm.
 
+### En plattform med gitterrist
+
+{{ui:shape.gratingPlatform}} er et repos eller en gangbane for industribygninger i modell, med en gitterrist av stål som dekke og rekkverk rundt. Den passer godt sammen med leideren med ryggbøyler og inngangstrappen. Du finner den under {{ui:library.section.architecture}}. Den ligger flatt slik den printes og blir ett sammenhengende legeme. {{ui:gratingPlatform.length}}, {{ui:gratingPlatform.width}}, {{ui:gratingPlatform.thickness}} og {{ui:gratingPlatform.frame}} bestemmer dekket; risten fyller feltet innenfor rammen av seg selv.
+
+{{ui:gratingPlatform.grating}} er et relieff på en plate (stavene står på et massivt underlag, {{ui:gratingPlatform.reliefDepth}} dypt, for svært små skalaer) eller åpen (ekte åpninger mellom stavene, alle festet til rammen). Når du bytter mellom dem, blir grunnflaten, oversiden og rekkverket de samme. Bærestavene fordeles jevnt, så hver åpning er minst {{ui:gratingPlatform.gap}}; {{ui:gratingPlatform.barsAlong}} dreier mønsteret 90°. Linjen under {{ui:gratingPlatform.minimum}} gir antall staver, den virkelige åpningen og avstanden mellom tverrstavene, og varsler når stavene eller åpningene i en åpen rist, eller rekkverket, er tynnere enn utskriftsminimumet.
+
+Hver kant har sin egen bryter for rekkverk. {{ui:gratingPlatform.postSpacing}} er den største avstanden mellom stolpene; {{ui:gratingPlatform.midrail}} og {{ui:gratingPlatform.toePlate}} legger til en list midt på og en plate nederst. {{ui:gratingPlatform.opening}} lar det være en åpning i rekkverket på én kant for en leider eller trapp, med en stolpe på hver side; {{ui:gratingPlatform.openingOffset}} måles fra venstre ende av kanten foran og bak og fra bakre ende av venstre og høyre kant.
+
+Eksempel (skala N): 12 × 8 mm med en ramme på 0,8 mm, rekkverk på alle fire kanter og en åpning på 4 mm, 2 mm fra hjørnet på venstre kant, midt på den korte kanten. Bærestaver på 0,3 mm med åpninger på minst 0,5 mm gir 7 staver med 0,54 mm åpning, og tverrstaver med høyst 1,5 mm avstand gir 6 av dem, 1,49 mm fra hverandre.
+
 ## Rørklemme
 
 {{ui:shape.pipeClamp}} omslutter et rør eller en stang og strammes med skrue og mutter. Du finner den under {{ui:library.section.connections}}. Den ligger flatt slik den printes, med røret loddrett og skruen vannrett.

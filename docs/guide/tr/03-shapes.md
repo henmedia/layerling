@@ -398,6 +398,16 @@ Açıklıklar kalanı paylaşır ve hepsi aynı boydadır. {{ui:windowFrame.divi
 
 Örnek (N ölçeği): eşiğe 3 rıhtta 3,6 mm, 6,5 mm net genişlik, 1,3 mm basamaklar ve 4 mm sahanlık 1,2 mm'lik üç rıht ve duvardan 6,6 mm verir; 4 rıhtta sahanlık 3,6 mm'de kalır.
 
+### Izgaralı bir platform
+
+{{ui:shape.gratingPlatform}}, maket sanayi yapıları için bir sahanlık ya da yürüme yoludur; döşemesi çelik çubuk ızgaradır ve çevresinde korkuluklar vardır. Kafesli merdiven ve giriş merdiveniyle iyi uyum sağlar. {{ui:library.section.architecture}} altında bulursun. Basıldığı gibi yatay durur ve tek parça bir gövde olarak çıkar. {{ui:gratingPlatform.length}}, {{ui:gratingPlatform.width}}, {{ui:gratingPlatform.thickness}} ve {{ui:gratingPlatform.frame}} döşemeyi belirler; ızgara çerçevenin içindeki alanı kendiliğinden doldurur.
+
+{{ui:gratingPlatform.grating}} ya plaka üzerinde kabartmadır (çubuklar {{ui:gratingPlatform.reliefDepth}} derinliğinde dolu bir tabanın üstünde durur; çok küçük ölçekler için) ya da açıktır (çubuklar arasında gerçek boşluklar vardır, hepsi çerçeveye bağlıdır). Birinden diğerine geçince taban alanı, üst yüz ve korkuluklar aynı kalır. Ana çubuklar eşit dağıtılır, böylece her boşluk en az {{ui:gratingPlatform.gap}} olur; {{ui:gratingPlatform.barsAlong}} deseni 90° döndürür. {{ui:gratingPlatform.minimum}} altındaki satır çubuk sayısını, gerçek boşluklarını ve enine çubukların aralığını verir; açık bir ızgaranın çubukları ya da boşlukları veya korkuluk baskı alt sınırından inceyse uyarır.
+
+Her kenarın kendi korkuluk anahtarı vardır. {{ui:gratingPlatform.postSpacing}} dikmeler arasındaki en büyük mesafedir; {{ui:gratingPlatform.midrail}} ve {{ui:gratingPlatform.toePlate}} yarı yüksekliğe bir çubuk ve dibe bir levha ekler. {{ui:gratingPlatform.opening}} bir kenarın korkuluğunda merdiven için bir boşluk bırakır, iki yanında birer dikme olur; {{ui:gratingPlatform.openingOffset}} ön ve arka kenarlarda sol uçtan, sol ve sağ kenarlarda arka uçtan ölçülür.
+
+Örnek (N ölçeği): 0,8 mm çerçeveli 12 × 8 mm, dört kenarda da korkuluk ve sol kenarda köşeden 2 mm uzakta 4 mm'lik bir açıklık, yani kısa kenarın ortası. En az 0,5 mm boşluklu 0,3 mm'lik ana çubuklar 0,54 mm boşluklu 7 çubuk verir; aralarında en fazla 1,5 mm olan enine çubuklar ise 1,49 mm arayla 6 tane olur.
+
 ## Boru kelepçesi
 
 {{ui:shape.pipeClamp}} bir boru veya çubuğu sarar ve vida ile somunla sıkılır. {{ui:library.section.connections}} bölümündedir. Yazdırıldığı gibi düz durur: boru ekseni dikey, vida yataydır.

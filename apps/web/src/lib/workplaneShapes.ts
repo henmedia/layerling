@@ -260,7 +260,7 @@ export function shapeTaperDimensions(shape: WorkplaneShape) {
  * in festen Massen. Die Liste steht hier, damit das Merkmalsfeld, die
  * Vorschau und die MCP-Bruecke nicht je ihre eigene fuehren.
  */
-const SHAPES_WITHOUT_TAPER = new Set<WorkplaneShape["kind"]>(["gear", "hirth", "pulley", "thread", "spring", "pyramid", "ruler", "hinge", "counterbore", "countersink", "doubleCountersink", "finishingWasher", "teardrop", "port", "bentTube", "loft", "vase", "gridfinity", "screwBoss", "snapFit", "latch", "rib", "pipeClamp", "patties", "skadis", "vesaPlate", "cagedLadder", "entryStairs"]);
+const SHAPES_WITHOUT_TAPER = new Set<WorkplaneShape["kind"]>(["gear", "hirth", "pulley", "thread", "spring", "pyramid", "ruler", "hinge", "counterbore", "countersink", "doubleCountersink", "finishingWasher", "teardrop", "port", "bentTube", "loft", "vase", "gridfinity", "screwBoss", "snapFit", "latch", "rib", "pipeClamp", "patties", "skadis", "vesaPlate", "cagedLadder", "entryStairs", "gratingPlatform"]);
 
 export function shapeSupportsTaper(kind: WorkplaneShape["kind"]) {
   return !SHAPES_WITHOUT_TAPER.has(kind);
@@ -1315,6 +1315,31 @@ export function workplaneShapesEqual(a: WorkplaneShape, b: WorkplaneShape) {
     a.stairsRailing === b.stairsRailing &&
     a.stairsRailHeight === b.stairsRailHeight &&
     a.stairsRailThickness === b.stairsRailThickness &&
+    a.platformLength === b.platformLength &&
+    a.platformWidth === b.platformWidth &&
+    a.platformThickness === b.platformThickness &&
+    a.platformFrame === b.platformFrame &&
+    a.platformGrating === b.platformGrating &&
+    a.platformBarsAlong === b.platformBarsAlong &&
+    a.platformBar === b.platformBar &&
+    a.platformGap === b.platformGap &&
+    a.platformCrossBar === b.platformCrossBar &&
+    a.platformCrossSpacing === b.platformCrossSpacing &&
+    a.platformReliefDepth === b.platformReliefDepth &&
+    a.platformMinimum === b.platformMinimum &&
+    a.platformRailFront === b.platformRailFront &&
+    a.platformRailBack === b.platformRailBack &&
+    a.platformRailLeft === b.platformRailLeft &&
+    a.platformRailRight === b.platformRailRight &&
+    a.platformRailHeight === b.platformRailHeight &&
+    a.platformRailThickness === b.platformRailThickness &&
+    a.platformPostSpacing === b.platformPostSpacing &&
+    a.platformMidrail === b.platformMidrail &&
+    a.platformToePlate === b.platformToePlate &&
+    a.platformToeHeight === b.platformToeHeight &&
+    a.platformOpening === b.platformOpening &&
+    a.platformOpeningWidth === b.platformOpeningWidth &&
+    a.platformOpeningOffset === b.platformOpeningOffset &&
     a.torusTubeRatio === b.torusTubeRatio &&
     a.torusAngle === b.torusAngle &&
     a.torusRingAngle === b.torusRingAngle &&

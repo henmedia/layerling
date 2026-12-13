@@ -398,6 +398,16 @@ Przykład: 45 mm wysokości, 4,8 mm szerokości, podłużnice i szczeble 0,65 mm
 
 Przykład (skala N): 3,6 mm do progu w 3 stopniach, 6,5 mm w świetle, stopnie 1,3 mm i spocznik 4 mm dają trzy stopnie po 1,2 mm i 6,6 mm od ściany; przy 4 stopniach spocznik zostaje na 3,6 mm.
 
+### Podest z kratą
+
+{{ui:shape.gratingPlatform}} to podest lub kładka do budynków przemysłowych w skali, z podłogą ze stalowej kraty pomostowej i balustradą dookoła. Dobrze pasuje do drabiny z koszem i schodów wejściowych. Znajdziesz go w {{ui:library.section.architecture}}. Leży płasko, tak jak się drukuje, i tworzy jedną bryłę. {{ui:gratingPlatform.length}}, {{ui:gratingPlatform.width}}, {{ui:gratingPlatform.thickness}} i {{ui:gratingPlatform.frame}} ustalają podłogę; krata sama wypełnia pole wewnątrz ramy.
+
+{{ui:gratingPlatform.grating}} to relief na płycie (pręty stoją na pełnym podkładzie o głębokości {{ui:gratingPlatform.reliefDepth}}, do bardzo małych skal) albo krata otwarta (prawdziwe szczeliny między prętami, wszystkie połączone z ramą). Przełączenie jednej na drugą zachowuje obrys, górną powierzchnię i balustradę. Płaskowniki nośne są rozłożone równo, więc każda szczelina ma co najmniej {{ui:gratingPlatform.gap}}; {{ui:gratingPlatform.barsAlong}} obraca wzór o 90°. Wiersz pod {{ui:gratingPlatform.minimum}} podaje liczbę prętów, ich rzeczywistą szczelinę i rozstaw prętów poprzecznych, i ostrzega, gdy pręty lub szczeliny otwartej kraty albo balustrada są cieńsze niż minimum druku.
+
+Każda krawędź ma własny przełącznik balustrady. {{ui:gratingPlatform.postSpacing}} to największa odległość między słupkami; {{ui:gratingPlatform.midrail}} i {{ui:gratingPlatform.toePlate}} dodają poprzeczkę w połowie wysokości i deskę przy podłodze. {{ui:gratingPlatform.opening}} zostawia przerwę w balustradzie jednej krawędzi na drabinę lub schody, ze słupkiem po każdej stronie; {{ui:gratingPlatform.openingOffset}} liczy się od lewego końca krawędzi przedniej i tylnej oraz od tylnego końca krawędzi lewej i prawej.
+
+Przykład (skala N): 12 × 8 mm z ramą 0,8 mm, balustradą na wszystkich czterech krawędziach i otworem 4 mm w odległości 2 mm od narożnika lewej krawędzi, pośrodku krótszego boku. Płaskowniki nośne 0,3 mm ze szczelinami co najmniej 0,5 mm dają 7 prętów ze szczelinami 0,54 mm, a pręty poprzeczne co najwyżej co 1,5 mm dają 6 prętów w odstępach 1,49 mm.
+
 ## Obejma rurowa
 
 {{ui:shape.pipeClamp}} obejmuje rurę lub pręt i zaciska się śrubą z nakrętką. Znajdziesz ją w {{ui:library.section.connections}}. Leży płasko tak jak do druku: oś rury jest pionowa, a śruba pozioma.

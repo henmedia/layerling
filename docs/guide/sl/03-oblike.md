@@ -398,6 +398,16 @@ Primer: 45 mm visoko, 4,8 mm široko, stranici in klini 0,65 mm, klin vsake 3 mm
 
 Primer (merilo N): 3,6 mm do praga v 3 stopnicah, 6,5 mm svetle širine, nastopne ploskve 1,3 mm in podest 4 mm dajo tri stopnice po 1,2 mm in 6,6 mm od stene; s 4 stopnicami ostane podest na 3,6 mm.
 
+### Ploščad z rešetko
+
+{{ui:shape.gratingPlatform}} je podest ali prehodni most za modele industrijskih stavb, s pohodno rešetko iz jeklenih palic kot podom in z ograjo naokrog. Lepo se ujema z lestvijo z varovalnim košem in z vhodnimi stopnicami. Najdeš jo pod {{ui:library.section.architecture}}. Leži ravno, tako kot se tiska, in je eno povezano telo. {{ui:gratingPlatform.length}}, {{ui:gratingPlatform.width}}, {{ui:gratingPlatform.thickness}} in {{ui:gratingPlatform.frame}} določajo pod; rešetka sama zapolni polje znotraj okvirja.
+
+{{ui:gratingPlatform.grating}} je relief na plošči (palice stojijo na polni podlagi, globoki {{ui:gratingPlatform.reliefDepth}}, za zelo majhna merila) ali odprta (prave odprtine med palicami, vse povezano z okvirjem). Pri preklopu ostanejo tloris, zgornja ploskev in ograja enaki. Nosilne palice so razporejene enakomerno, zato je vsak razmik vsaj {{ui:gratingPlatform.gap}}; {{ui:gratingPlatform.barsAlong}} zasuka vzorec za 90°. Vrstica pod {{ui:gratingPlatform.minimum}} pove število palic, njihov dejanski razmik in razdaljo med prečkami ter opozori, ko so palice ali razmiki odprte rešetke ali ograja tanjši od minimuma za tisk.
+
+Vsak rob ima svoje stikalo za ograjo. {{ui:gratingPlatform.postSpacing}} je največja razdalja med stebrički; {{ui:gratingPlatform.midrail}} in {{ui:gratingPlatform.toePlate}} dodata prečko na polovici višine in letev ob dnu. {{ui:gratingPlatform.opening}} pusti vrzel v ograji enega roba za lestev ali stopnice, s stebričkom na vsaki strani; {{ui:gratingPlatform.openingOffset}} se šteje od levega konca sprednjega in zadnjega roba ter od zadnjega konca levega in desnega roba.
+
+Primer (merilo N): 12 × 8 mm z okvirjem 0,8 mm, ograja na vseh štirih robovih in odprtina 4 mm, 2 mm od vogala levega roba, torej na sredini kratkega roba. Nosilne palice 0,3 mm z razmiki vsaj 0,5 mm dajo 7 palic z razmiki 0,54 mm, prečke z razdaljo največ 1,5 mm pa 6 prečk na razdalji 1,49 mm.
+
 ## Objemka za cev
 
 {{ui:shape.pipeClamp}} objame cev ali palico in se zategne z vijakom in matico. Najdeš jo v {{ui:library.section.connections}}. Leži plosko, kot se tiska: os cevi je navpična, vijak pa vodoraven.

@@ -398,6 +398,16 @@ Exemplo: 45 mm de altura, 4,8 mm de largura, banzos e degraus de 0,65 mm, um deg
 
 Exemplo (escala N): 3,6 mm até à soleira em 3 espelhos, 6,5 mm livres, cobertores de 1,3 mm e um patamar de 4 mm dão três espelhos de 1,2 mm e 6,6 mm a partir da parede; com 4 espelhos o patamar continua a 3,6 mm.
 
+### Uma plataforma com grelha
+
+{{ui:shape.gratingPlatform}} é um patamar ou passadiço para edifícios industriais em miniatura, com uma grelha de aço como piso e guarda-corpos à volta. Combina bem com a escada de marinheiro com guarda-costas e com a escada de entrada. Encontra-a em {{ui:library.section.architecture}}. Fica deitada tal como é impressa e sai como um só corpo. {{ui:gratingPlatform.length}}, {{ui:gratingPlatform.width}}, {{ui:gratingPlatform.thickness}} e {{ui:gratingPlatform.frame}} definem o piso; a grelha preenche sozinha o campo dentro do caixilho.
+
+{{ui:gratingPlatform.grating}} é um relevo sobre uma placa (as barras assentam numa base maciça, com {{ui:gratingPlatform.reliefDepth}} de profundidade, para escalas muito pequenas) ou vazada (vãos verdadeiros entre as barras, todas ligadas ao caixilho). Trocar uma pela outra mantém a área ocupada, o topo e os guarda-corpos. As barras portantes são distribuídas por igual, por isso cada vão tem pelo menos {{ui:gratingPlatform.gap}}; {{ui:gratingPlatform.barsAlong}} roda o padrão 90°. A linha por baixo de {{ui:gratingPlatform.minimum}} indica o número de barras, o vão real e a distância entre as barras transversais, e avisa quando as barras ou os vãos de uma grelha vazada, ou os guarda-corpos, são mais finos do que o mínimo de impressão.
+
+Cada aresta tem o seu próprio interruptor de guarda-corpos. {{ui:gratingPlatform.postSpacing}} é a maior distância entre os prumos; {{ui:gratingPlatform.midrail}} e {{ui:gratingPlatform.toePlate}} acrescentam uma travessa a meio e uma placa junto ao piso. {{ui:gratingPlatform.opening}} deixa um vão no guarda-corpos de uma aresta para uma escada, com um prumo de cada lado; {{ui:gratingPlatform.openingOffset}} conta a partir da ponta esquerda das arestas da frente e de trás e da ponta de trás das arestas esquerda e direita.
+
+Exemplo (escala N): 12 × 8 mm com caixilho de 0,8 mm, guarda-corpos nas quatro arestas e uma abertura de 4 mm a 2 mm do canto da aresta esquerda, a meio do lado curto. Barras portantes de 0,3 mm com vãos de pelo menos 0,5 mm dão 7 barras com vãos de 0,54 mm, e barras transversais a no máximo 1,5 mm dão 6, a 1,49 mm umas das outras.
+
 ## Abraçadeira de tubo
 
 {{ui:shape.pipeClamp}} envolve um tubo ou vareta e aperta com parafuso e porca. Encontra-se em {{ui:library.section.connections}}. Fica deitada tal como imprime, com o eixo do tubo vertical e o parafuso horizontal.

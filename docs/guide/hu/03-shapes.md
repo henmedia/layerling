@@ -398,6 +398,16 @@ Példa: 45 mm magas, 4,8 mm széles, 0,65 mm-es szárak és fokok, 3 mm-enként 
 
 Példa (N méretarány): 3,6 mm a küszöbig 3 fokban, 6,5 mm szabad szélesség, 1,3 mm-es fellépők és 4 mm-es pihenő három 1,2 mm-es fokot és 6,6 mm kinyúlást ad; 4 fokkal a pihenő 3,6 mm-en marad.
 
+### Járórácsos platform
+
+{{ui:shape.gratingPlatform}} egy pihenő vagy járda ipari makettépületekhez, acél járóráccsal padlóként és körben korláttal. Jól illik a hátvédős létrához és a bejárati lépcsőhöz. A(z) {{ui:library.section.architecture}} alatt találod. Laposan fekszik, ahogy nyomtatódik, és egyetlen összefüggő test lesz belőle. A(z) {{ui:gratingPlatform.length}}, {{ui:gratingPlatform.width}}, {{ui:gratingPlatform.thickness}} és {{ui:gratingPlatform.frame}} adja meg a padlót; a rács magától kitölti a kereten belüli mezőt.
+
+{{ui:gratingPlatform.grating}} lehet dombormű lapon (a rudak tömör hátlapon állnak, {{ui:gratingPlatform.reliefDepth}} mélyen, nagyon kis méretarányokhoz) vagy nyitott (valódi nyílások a rudak között, mind a kerethez kapcsolódik). Ha egyikről a másikra váltasz, az alapterület, a felső lap és a korlátok megmaradnak. A teherhordó rudak egyenletesen oszlanak el, így minden rés legalább {{ui:gratingPlatform.gap}}; {{ui:gratingPlatform.barsAlong}} 90°-kal elforgatja a mintát. A(z) {{ui:gratingPlatform.minimum}} alatti sor megadja a rudak számát, a valódi rést és a keresztrudak távolságát, és figyelmeztet, ha a nyitott rács rúdjai vagy rései, vagy a korlát vékonyabbak a nyomtatási minimumnál.
+
+Minden élnek saját korlátkapcsolója van. {{ui:gratingPlatform.postSpacing}} az oszlopok legnagyobb távolsága; {{ui:gratingPlatform.midrail}} és {{ui:gratingPlatform.toePlate}} egy középső rudat és egy lemezt ad a korlát aljához. {{ui:gratingPlatform.opening}} rést hagy egy él korlátjában létrának vagy lépcsőnek, mindkét oldalán egy oszloppal; {{ui:gratingPlatform.openingOffset}} az első és a hátsó élen a bal végétől, a bal és a jobb élen a hátsó végétől számít.
+
+Példa (N méretarány): 12 × 8 mm, 0,8 mm-es keret, korlát mind a négy élen és egy 4 mm-es nyílás a bal él sarkától 2 mm-re, a rövid él közepén. A 0,3 mm-es teherhordó rudak legalább 0,5 mm-es résekkel 7 rudat adnak 0,54 mm-es résekkel, a legfeljebb 1,5 mm-enkénti keresztrudakból pedig 6 lesz, 1,49 mm-enként.
+
 ## Csőbilincs
 
 A {{ui:shape.pipeClamp}} csövet vagy rudat fog közre csavarral és anyával. A {{ui:library.section.connections}} csoportban találod. Fekve áll, ahogy nyomtatódik: a cső függőleges, a csavar vízszintes.

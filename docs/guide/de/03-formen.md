@@ -399,6 +399,16 @@ Beispiel: 45 mm hoch, 4,8 mm breit, Holme und Sprossen 0,65 mm, Sprossen alle 3 
 
 Beispiel (Spur N): 3,6 mm bis zur Schwelle in 3 Steigungen, 6,5 mm lichte Breite, 1,3 mm Auftritt und 4 mm Podest ergeben drei Stufen zu 1,2 mm und 6,6 mm Tiefe ab der Wand; mit 4 Steigungen bleibt das Podest auf 3,6 mm.
 
+### Eine Plattform mit Gitterrost
+
+{{ui:shape.gratingPlatform}} ist eine Bühne oder ein Laufsteg für Industriegebäude im Modellbau, mit einem Gitterrost als Boden und einem Geländer rundherum. Sie passt gut zur Steigleiter und zur Eingangstreppe. Du findest sie unter {{ui:library.section.architecture}}. Sie liegt flach, wie sie gedruckt wird, und ist ein zusammenhängender Körper. {{ui:gratingPlatform.length}}, {{ui:gratingPlatform.width}}, {{ui:gratingPlatform.thickness}} und {{ui:gratingPlatform.frame}} bestimmen den Boden; der Rost füllt das Feld im Rahmen von selbst.
+
+{{ui:gratingPlatform.grating}} ist ein Relief auf einer Platte (die Stäbe stehen auf einer festen Platte, {{ui:gratingPlatform.reliefDepth}} tief, für sehr kleine Maßstäbe) oder offen (echte Öffnungen zwischen den Stäben, alles mit dem Rahmen verbunden). Beim Wechsel bleiben Grundfläche, Oberkante und Geländer gleich. Die Tragstäbe werden gleichmäßig verteilt, so dass jede Lücke mindestens {{ui:gratingPlatform.gap}} breit ist; {{ui:gratingPlatform.barsAlong}} dreht das Muster um 90°. Die Zeile unter {{ui:gratingPlatform.minimum}} nennt die Zahl der Stäbe, ihre echte Lücke und den Abstand der Querstäbe und warnt, wenn Stäbe oder Lücken eines offenen Rosts oder das Geländer dünner als das Druck-Minimum sind.
+
+Jede Kante hat ihren eigenen Schalter für das Geländer. {{ui:gratingPlatform.postSpacing}} ist der größte Abstand der Pfosten; {{ui:gratingPlatform.midrail}} und {{ui:gratingPlatform.toePlate}} fügen einen Holm in halber Höhe und eine Leiste am Fuß hinzu. {{ui:gratingPlatform.opening}} lässt an einer Kante eine Lücke im Geländer für eine Leiter oder Treppe, mit einem Pfosten auf jeder Seite; {{ui:gratingPlatform.openingOffset}} zählt bei vorne und hinten ab dem linken Ende, bei links und rechts ab dem hinteren Ende.
+
+Beispiel (Spur N): 12 × 8 mm mit 0,8 mm Rahmen, Geländer an allen vier Kanten und eine 4 mm breite Öffnung 2 mm von der Ecke der linken Kante, also mittig an der kurzen Seite. Tragstäbe von 0,3 mm mit mindestens 0,5 mm Lücke ergeben 7 Stäbe mit 0,54 mm Lücke, und Querstäbe mit höchstens 1,5 mm Abstand ergeben 6 Stück im Abstand von 1,49 mm.
+
 ## Rohrschelle
 
 {{ui:shape.pipeClamp}} umschließt ein Rohr oder eine Stange und wird mit Schraube und Mutter festgezogen. Du findest sie unter {{ui:library.section.connections}}. Sie liegt flach auf dem Druckbett, so wie sie gedruckt wird: das Rohr steht senkrecht, die Schraube liegt waagerecht.

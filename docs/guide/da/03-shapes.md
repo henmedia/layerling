@@ -403,6 +403,16 @@ Eksempel: 45 mm høj, 4,8 mm bred, vanger og trin 0,65 mm, et trin hver 3. mm fr
 
 Eksempel (spor N): 3,6 mm til dørtrinnet i 3 trin, 6,5 mm fri bredde, trin på 1,3 mm og en repos på 4 mm giver tre trin på 1,2 mm og 6,6 mm fra væggen; med 4 trin bliver reposen på 3,6 mm.
 
+### En platform med gitterrist
+
+{{ui:shape.gratingPlatform}} er en repos eller gangbro til modeller af industribygninger, med en gitterrist af stål som gulv og gelænder rundt om. Den passer godt til stigen med rygbøjler og indgangstrappen. Du finder den under {{ui:library.section.architecture}}. Den ligger fladt, som den printes, og bliver ét sammenhængende legeme. {{ui:gratingPlatform.length}}, {{ui:gratingPlatform.width}}, {{ui:gratingPlatform.thickness}} og {{ui:gratingPlatform.frame}} bestemmer gulvet; risten fylder selv feltet inden for rammen.
+
+{{ui:gratingPlatform.grating}} er et relief på en plade (stængerne står på en massiv bagside, {{ui:gratingPlatform.reliefDepth}} dybt, til meget små skalaer) eller åben (rigtige åbninger mellem stængerne, alle forbundet med rammen). Når du skifter fra det ene til det andet, bliver grundfladen, oversiden og gelænderne de samme. Bærestængerne fordeles jævnt, så hvert mellemrum er mindst {{ui:gratingPlatform.gap}}; {{ui:gratingPlatform.barsAlong}} drejer mønstret 90°. Linjen under {{ui:gratingPlatform.minimum}} giver antallet af stænger, deres faktiske mellemrum og afstanden mellem tværstængerne, og advarer, når en åben rists stænger eller mellemrum eller gelænderet er tyndere end mindstemålet for print.
+
+Hver kant har sin egen kontakt til gelænderet. {{ui:gratingPlatform.postSpacing}} er den største afstand mellem stolperne; {{ui:gratingPlatform.midrail}} og {{ui:gratingPlatform.toePlate}} tilføjer en mellemliste og en liste ved foden. {{ui:gratingPlatform.opening}} efterlader et hul i én kants gelænder til en stige eller trappe, med en stolpe på hver side; {{ui:gratingPlatform.openingOffset}} måles fra venstre ende af for- og bagkanten og fra bageste ende af venstre og højre kant.
+
+Eksempel (spor N): 12 × 8 mm med en ramme på 0,8 mm, gelænder på alle fire kanter og en åbning på 4 mm, 2 mm fra hjørnet af venstre kant, midt på den korte kant. Bærestænger på 0,3 mm med mellemrum på mindst 0,5 mm giver 7 stænger med 0,54 mm mellemrum, og tværstænger højst 1,5 mm fra hinanden giver 6 af dem med 1,49 mm afstand.
+
 ## Rørbøjle
 
 {{ui:shape.pipeClamp}} slutter om et rør eller en stang og spændes med skrue og møtrik. Du finder den under {{ui:library.section.connections}}. Den ligger fladt, som den printes, med røret lodret og skruen vandret.

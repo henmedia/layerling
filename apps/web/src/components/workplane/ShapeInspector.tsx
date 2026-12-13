@@ -183,6 +183,8 @@ import { CAGED_LADDER_LIMITS, CAGED_LADDER_THIN, cagedLadderLayout, normalizeCag
 import { cagedLadderSettingsPatch } from "@/lib/cagedLadderEdit";
 import { ENTRY_STAIRS_LIMITS, ENTRY_STAIRS_RAILINGS, ENTRY_STAIRS_THIN, entryStairsLayout, normalizeEntryStairsNumber, normalizeEntryStairsRailing, normalizeEntryStairsStyle, type EntryStairsFields, type EntryStairsNumberKey } from "@/lib/entryStairs";
 import { entryStairsSettingsPatch } from "@/lib/entryStairsEdit";
+import { GRATING_PLATFORM_EDGES, GRATING_PLATFORM_LIMITS, GRATING_PLATFORM_OPENINGS, GRATING_PLATFORM_RAIL_KEY, gratingPlatformLayout, normalizeGratingPlatformBarsAlong, normalizeGratingPlatformGrating, normalizeGratingPlatformNumber, normalizeGratingPlatformOpening, type GratingPlatformFields, type GratingPlatformNumberKey, type GratingPlatformSwitchKey } from "@/lib/gratingPlatform";
+import { gratingPlatformSettingsPatch } from "@/lib/gratingPlatformEdit";
 import { MAX_VESA_HOLE, MAX_VESA_THICKNESS, MIN_VESA_HOLE, MIN_VESA_THICKNESS, VESA_SPACINGS, maxVesaCorner, normalizeVesaCorner, normalizeVesaHole, normalizeVesaSpacing, vesaLayout, vesaMinSize } from "@/lib/vesaPlate";
 import { DEFAULT_WINDOW_FRAME_COLUMNS, DEFAULT_WINDOW_FRAME_DIVIDER, DEFAULT_WINDOW_FRAME_ROWS, DEFAULT_WINDOW_FRAME_BORDER, normalizeWindowFrameBar, normalizeWindowFrameCount, WINDOW_FRAME_MIN_BAR, WINDOW_FRAME_THIN_BAR, windowFrameLayout } from "@/lib/windowFrameLayout";
 import { MAX_PIPE_CLAMP_DIAMETER, MAX_PIPE_CLAMP_GAP, MAX_PIPE_CLAMP_PLAY, MAX_PIPE_CLAMP_SCREW_ROWS, MAX_PIPE_CLAMP_WALL, MIN_PIPE_CLAMP_DIAMETER, MIN_PIPE_CLAMP_GAP, MIN_PIPE_CLAMP_PLAY, MIN_PIPE_CLAMP_SCREW_ROWS, MIN_PIPE_CLAMP_WALL, normalizePipeClampDiameter, normalizePipeClampDiameter2, normalizePipeClampScrewRows, normalizePipeClampGap, normalizePipeClampNutPocket, normalizePipeClampParts, normalizePipeClampPlay, normalizePipeClampScrewSize, normalizePipeClampSinkHead, normalizePipeClampWall, PIPE_CLAMP_SCREW_SIZES, pipeClampPlan } from "@/lib/pipeClamp";
@@ -2766,6 +2768,100 @@ function getShapePropertiesWithAppLimits(shape: WorkplaneShape, onUpdate: ShapeI
         onChange: (value) => set({ stairsRailing: normalizeEntryStairsRailing(value) }),
       },
       ...(railing ? [range("stairsRailHeight", "entryStairs.railHeight", 0.1, 50), range("stairsRailThickness", "entryStairs.railThickness", 0.05, 5)] : []),
+    ];
+  }
+
+  if (shape.kind === "gratingPlatform") {
+    // Discussion #2637: every measure builds the platform anew and its box follows, the deck's middle staying in place.
+    const layout = gratingPlatformLayout(shape);
+    const settings = layout.settings;
+    const set = (change: GratingPlatformFields) => onUpdate(gratingPlatformSettingsPatch(shape, change));
+    const round = (value: number) => plainNumber(Math.round(value * 1000) / 1000);
+    const range = (key: GratingPlatformNumberKey, label: MessageKey, step: number, max: number, hint?: string, showHint?: boolean): ShapePropertyConfig => ({
+      id: key,
+      label: t(label),
+      value: settings[key],
+      min: GRATING_PLATFORM_LIMITS[key].min,
+      max,
+      step,
+      hint,
+      showHint,
+      onChange: (value) => set({ [key]: normalizeGratingPlatformNumber(key, value) }),
+    });
+    const toggle = (key: GratingPlatformSwitchKey, label: MessageKey): ShapePropertyConfig => ({
+      type: "toggle",
+      id: key,
+      label: t(label),
+      value: settings[key],
+      onChange: (value: boolean) => set({ [key]: value }),
+    });
+    // What the numbers give, under the grating's last row: the bars, their real gap and the cross bars' distance.
+    const summary = layout.inner
+      ? t("gratingPlatform.summary", { bars: layout.bars.length, gap: round(layout.gap), cross: layout.crossBars.length, pitch: round(layout.crossPitch) })
+      : "";
+    const warnings = layout.warnings.map((warning) => t(`gratingPlatform.${warning}` as MessageKey, { width: plainNumber(settings.platformMinimum) }));
+    const relief = settings.platformGrating === "relief";
+    const railing = GRATING_PLATFORM_EDGES.some((edge) => settings[GRATING_PLATFORM_RAIL_KEY[edge]]);
+    return [
+      range("platformLength", "gratingPlatform.length", 0.5, 200),
+      range("platformWidth", "gratingPlatform.width", 0.5, 200),
+      range("platformThickness", "gratingPlatform.thickness", 0.05, 10),
+      range("platformFrame", "gratingPlatform.frame", 0.05, 10),
+      {
+        type: "select",
+        id: "platformGrating",
+        label: t("gratingPlatform.grating"),
+        value: settings.platformGrating,
+        options: [
+          { value: "relief", label: t("gratingPlatform.relief") },
+          { value: "open", label: t("gratingPlatform.open") },
+        ],
+        onChange: (value) => set({ platformGrating: normalizeGratingPlatformGrating(value) }),
+      },
+      {
+        type: "select",
+        id: "platformBarsAlong",
+        label: t("gratingPlatform.barsAlong"),
+        value: settings.platformBarsAlong,
+        options: [
+          { value: "length", label: t("gratingPlatform.barsAlong.length") },
+          { value: "width", label: t("gratingPlatform.barsAlong.width") },
+        ],
+        onChange: (value) => set({ platformBarsAlong: normalizeGratingPlatformBarsAlong(value) }),
+      },
+      range("platformBar", "gratingPlatform.bar", 0.05, 5),
+      range("platformGap", "gratingPlatform.gap", 0.05, 10),
+      range("platformCrossBar", "gratingPlatform.crossBar", 0.05, 5),
+      range("platformCrossSpacing", "gratingPlatform.crossSpacing", 0.1, 50),
+      ...(relief ? [range("platformReliefDepth", "gratingPlatform.reliefDepth", 0.05, 10)] : []),
+      range("platformMinimum", "gratingPlatform.minimum", 0.05, 2, [summary, ...warnings].filter(Boolean).join(" "), warnings.length > 0),
+      // A railing switch for each edge, drawn as a cross seen from above like a bin's open sides: the back on top, the front below.
+      ...(["back", "left", "right", "front"] as const).map((edge): ShapePropertyConfig => ({
+        ...(toggle(GRATING_PLATFORM_RAIL_KEY[edge], `gratingPlatform.rail${edge[0].toUpperCase()}${edge.slice(1)}` as MessageKey) as Extract<ShapePropertyConfig, { type: "toggle" }>),
+        layout: "sides" as const,
+        area: edge,
+      })),
+      ...(railing
+        ? [
+            range("platformRailHeight", "gratingPlatform.railHeight", 0.1, 50),
+            range("platformRailThickness", "gratingPlatform.railThickness", 0.05, 5),
+            range("platformPostSpacing", "gratingPlatform.postSpacing", 0.5, 100),
+            toggle("platformMidrail", "gratingPlatform.midrail"),
+            toggle("platformToePlate", "gratingPlatform.toePlate"),
+            ...(settings.platformToePlate ? [range("platformToeHeight", "gratingPlatform.toeHeight", 0.05, 10)] : []),
+            {
+              type: "select",
+              id: "platformOpening",
+              label: t("gratingPlatform.opening"),
+              value: settings.platformOpening,
+              options: GRATING_PLATFORM_OPENINGS.map((value) => ({ value, label: t(`gratingPlatform.opening.${value}` as MessageKey) })),
+              onChange: (value: string) => set({ platformOpening: normalizeGratingPlatformOpening(value) }),
+            } as ShapePropertyConfig,
+            ...(settings.platformOpening !== "none"
+              ? [range("platformOpeningWidth", "gratingPlatform.openingWidth", 0.1, 100), range("platformOpeningOffset", "gratingPlatform.openingOffset", 0.1, 200)]
+              : []),
+          ]
+        : []),
     ];
   }
 

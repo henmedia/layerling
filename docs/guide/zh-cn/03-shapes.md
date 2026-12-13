@@ -394,6 +394,16 @@ layerling 里的每个零件都从一个形状开始。用这些形状，你可�
 
 示例(N 比例):到门槛 3.6 mm 分 3 级、净宽 6.5 mm、踏面 1.3 mm、平台 4 mm,得到三级 1.2 mm、离墙 6.6 mm;改成 4 级时平台仍在 3.6 mm。
 
+### 格栅平台
+
+{{ui:shape.gratingPlatform}} 是用于模型工业建筑的平台或走道，台面是钢制格栅，四周有扶手。它和带护笼爬梯、入口台阶很搭配。它在 {{ui:library.section.architecture}} 下。它像打印时那样平躺，生成一个连成一体的实体。{{ui:gratingPlatform.length}}、{{ui:gratingPlatform.width}}、{{ui:gratingPlatform.thickness}} 和 {{ui:gratingPlatform.frame}} 决定台面；格栅会自动填满边框内的区域。
+
+{{ui:gratingPlatform.grating}} 可选板上浮雕（主条立在 {{ui:gratingPlatform.reliefDepth}} 深的实心底板上，适合很小的比例）或镂空（条与条之间是真正的开口，全部与边框相连）。在两者之间切换时，外轮廓、顶面和扶手保持不变。主条均匀分布，所以每个间隙至少为 {{ui:gratingPlatform.gap}}；{{ui:gratingPlatform.barsAlong}} 将图案旋转 90°。{{ui:gratingPlatform.minimum}} 下面的一行显示主条数量、实际间隙和横条间距，并在镂空格栅的条或间隙、或者扶手比打印下限还细时发出提醒。
+
+每条边都有自己的扶手开关。{{ui:gratingPlatform.postSpacing}} 是立柱之间的最大距离；{{ui:gratingPlatform.midrail}} 和 {{ui:gratingPlatform.toePlate}} 加上一根半高处的横杆和一块底部的挡板。{{ui:gratingPlatform.opening}} 在一条边的扶手上留出缺口，供爬梯或台阶使用，缺口两侧各有一根立柱；{{ui:gratingPlatform.openingOffset}} 在前侧和后侧边上从左端算起，在左侧和右侧边上从后端算起。
+
+示例（N 比例）：12 × 8 mm，边框 0.8 mm，四条边都有扶手，左侧边上离角 2 mm 处有一个 4 mm 的开口，正好在短边中间。0.3 mm 的主条、间隙至少 0.5 mm，得到 7 根主条、间隙 0.54 mm；横条间距最多 1.5 mm，得到 6 根、间距 1.49 mm。
+
 ## 管夹
 
 {{ui:shape.pipeClamp}}包住管子或圆杆，用螺丝和螺母拧紧，位于{{ui:library.section.connections}}中。它按打印方向平放，管轴竖直，螺丝水平。

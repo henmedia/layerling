@@ -398,6 +398,16 @@ Contoh: tinggi 45 mm, lebar 4.8 mm, rel dan anak tangga 0.65 mm, anak tangga set
 
 Contoh (skala N): 3.6 mm ke ambang dalam 3 anak tangga, lebar bersih 6.5 mm, anak tangga 1.3 mm dan pelantar 4 mm memberi tiga anak tangga 1.2 mm dan 6.6 mm dari dinding; dengan 4 anak tangga pelantar kekal pada 3.6 mm.
 
+### Pelantar jeriji
+
+{{ui:shape.gratingPlatform}} ialah pelantar atau laluan untuk bangunan industri model, dengan jeriji bar keluli sebagai lantainya dan pagar di sekelilingnya. Ia sepadan dengan tangga bersangkar dan tangga masuk. Anda menemuinya di bawah {{ui:library.section.architecture}}. Ia terletak rata seperti semasa dicetak dan menjadi satu jasad bercantum. {{ui:gratingPlatform.length}}, {{ui:gratingPlatform.width}}, {{ui:gratingPlatform.thickness}} dan {{ui:gratingPlatform.frame}} menetapkan lantai; jeriji mengisi ruang di dalam bingkai dengan sendirinya.
+
+{{ui:gratingPlatform.grating}} ialah relief pada plat (bar berdiri di atas lapik padu sedalam {{ui:gratingPlatform.reliefDepth}}, untuk skala yang sangat kecil) atau terbuka (bukaan sebenar di antara bar, semuanya bercantum dengan bingkai). Menukar satu kepada yang lain mengekalkan tapak, permukaan atas dan pagar. Bar utama disusun sama rata, jadi setiap celah sekurang-kurangnya {{ui:gratingPlatform.gap}}; {{ui:gratingPlatform.barsAlong}} memusingkan corak sebanyak 90°. Baris di bawah {{ui:gratingPlatform.minimum}} memberi bilangan bar, celah sebenar dan jarak bar silang, dan memberi amaran apabila bar atau celah jeriji terbuka, atau pagar, lebih nipis daripada minimum cetakan.
+
+Setiap tepi ada suis pagarnya sendiri. {{ui:gratingPlatform.postSpacing}} ialah jarak paling jauh antara tiang; {{ui:gratingPlatform.midrail}} dan {{ui:gratingPlatform.toePlate}} menambah rel di tengah dan plat di kaki. {{ui:gratingPlatform.opening}} meninggalkan celah dalam pagar satu tepi untuk tangga, dengan tiang di setiap sisi; {{ui:gratingPlatform.openingOffset}} dikira dari hujung kiri tepi hadapan dan belakang, dan dari hujung belakang tepi kiri dan kanan.
+
+Contoh (skala N): 12 × 8 mm dengan bingkai 0.8 mm, pagar pada keempat-empat tepi dan bukaan 4 mm sejauh 2 mm dari sudut tepi kiri, di tengah tepi pendek. Bar utama 0.3 mm dengan celah sekurang-kurangnya 0.5 mm memberi 7 bar dengan celah 0.54 mm, dan bar silang yang berjarak paling banyak 1.5 mm memberi 6 bar, 1.49 mm antara satu sama lain.
+
 ## Pengapit paip
 
 {{ui:shape.pipeClamp}} membalut paip atau rod dan diketatkan dengan skru serta nat. Anda menemuinya di bawah {{ui:library.section.connections}}. Ia terletak rata seperti dicetak, dengan paksi paip menegak dan skru mendatar.

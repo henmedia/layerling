@@ -398,6 +398,16 @@ Ejemplo: 45 mm de alto, 4,8 mm de ancho, largueros y peldaños de 0,65 mm, un pe
 
 Ejemplo (escala N): 3,6 mm hasta el umbral en 3 contrahuellas, 6,5 mm libres, huellas de 1,3 mm y un rellano de 4 mm dan tres contrahuellas de 1,2 mm y 6,6 mm desde la pared; con 4 contrahuellas el rellano sigue a 3,6 mm.
 
+### Una plataforma de rejilla
+
+{{ui:shape.gratingPlatform}} es un descansillo o pasarela para naves industriales en miniatura, con una rejilla de acero como suelo y barandillas alrededor. Combina bien con la escalera de gato con jaula y la escalera de entrada. La encuentras en {{ui:library.section.architecture}}. Está tumbada tal como se imprime y sale como un solo cuerpo. {{ui:gratingPlatform.length}}, {{ui:gratingPlatform.width}}, {{ui:gratingPlatform.thickness}} y {{ui:gratingPlatform.frame}} definen el suelo; la rejilla llena sola el campo dentro del marco.
+
+{{ui:gratingPlatform.grating}} es un relieve sobre una placa (las barras se apoyan en una base maciza de {{ui:gratingPlatform.reliefDepth}}, para escalas muy pequeñas) o abierta (huecos de verdad entre las barras, todas unidas al marco). Al cambiar de una a otra se mantienen la planta, la cara superior y las barandillas. Las barras principales se reparten por igual, así que cada hueco mide al menos {{ui:gratingPlatform.gap}}; {{ui:gratingPlatform.barsAlong}} gira el dibujo 90°. La línea bajo {{ui:gratingPlatform.minimum}} da el número de barras, su hueco real y la separación de las barras transversales, y avisa cuando las barras o los huecos de una rejilla abierta, o la barandilla, son más finos que el mínimo de impresión.
+
+Cada borde tiene su propio interruptor de barandilla. {{ui:gratingPlatform.postSpacing}} es la distancia máxima entre postes; {{ui:gratingPlatform.midrail}} y {{ui:gratingPlatform.toePlate}} añaden una barra a media altura y una tabla al pie. {{ui:gratingPlatform.opening}} deja un hueco en la barandilla de un borde para una escalera, con un poste a cada lado; {{ui:gratingPlatform.openingOffset}} se cuenta desde el extremo izquierdo de los bordes delantero y trasero y desde el extremo trasero de los bordes izquierdo y derecho.
+
+Ejemplo (escala N): 12 × 8 mm con un marco de 0,8 mm, barandillas en los cuatro bordes y una abertura de 4 mm a 2 mm de la esquina del borde izquierdo, en el centro del borde corto. Barras principales de 0,3 mm con huecos de al menos 0,5 mm dan 7 barras con huecos de 0,54 mm, y barras transversales como mucho a 1,5 mm dan 6, a 1,49 mm una de otra.
+
 ## Abrazadera de tubo
 
 {{ui:shape.pipeClamp}} rodea un tubo o barra y se aprieta con tornillo y tuerca. La encuentras en {{ui:library.section.connections}}. Reposa plana tal como se imprime, con el eje del tubo vertical y el tornillo horizontal.

@@ -398,6 +398,16 @@ Esimerkki: 45 mm korkea, 4,8 mm leveä, sivupuut ja puolat 0,65 mm, puola 3 mm:n
 
 Esimerkki (N-mittakaava): 3,6 mm kynnykseen 3 nousussa, 6,5 mm vapaata leveyttä, 1,3 mm:n askelmat ja 4 mm:n tasanne antavat kolme 1,2 mm:n nousua ja 6,6 mm seinästä; 4 nousulla tasanne pysyy 3,6 mm:ssä.
 
+### Ritilätaso
+
+{{ui:shape.gratingPlatform}} on tasanne tai kulkusilta pienoismallien teollisuusrakennuksiin, lattiana teräsritilä ja ympärillä kaiteet. Se sopii hyvin selkäsuojallisen tikkaan ja sisäänkäyntiportaiden pariksi. Löydät sen kohdasta {{ui:library.section.architecture}}. Se makaa tasaisena niin kuin se tulostetaan ja on yksi yhtenäinen kappale. {{ui:gratingPlatform.length}}, {{ui:gratingPlatform.width}}, {{ui:gratingPlatform.thickness}} ja {{ui:gratingPlatform.frame}} määräävät lattian; ritilä täyttää itse kehyksen sisäpuolen.
+
+{{ui:gratingPlatform.grating}} on kohokuvio levyllä (sauvat seisovat umpinaisen pohjan päällä, {{ui:gratingPlatform.reliefDepth}} syvänä, hyvin pieniin mittakaavoihin) tai avoin (oikeat aukot sauvojen välissä, kaikki kiinni kehyksessä). Kun vaihdat toisesta toiseen, pohjan muoto, yläpinta ja kaiteet pysyvät samoina. Kantavat sauvat jaetaan tasaisesti, joten jokainen väli on vähintään {{ui:gratingPlatform.gap}}; {{ui:gratingPlatform.barsAlong}} kääntää kuviota 90°. Rivi kohdan {{ui:gratingPlatform.minimum}} alla kertoo sauvojen määrän, niiden todellisen välin ja poikkisauvojen etäisyyden, ja varoittaa, kun avoimen ritilän sauvat tai välit tai kaide ovat ohuempia kuin tulostuksen minimi.
+
+Jokaisella reunalla on oma kaidekytkimensä. {{ui:gratingPlatform.postSpacing}} on pylväiden suurin etäisyys toisistaan; {{ui:gratingPlatform.midrail}} ja {{ui:gratingPlatform.toePlate}} lisäävät välijohteen ja listan alas. {{ui:gratingPlatform.opening}} jättää yhden reunan kaiteeseen aukon tikkaille tai portaille, pylväs kummallakin puolella; {{ui:gratingPlatform.openingOffset}} lasketaan etu- ja takareunan vasemmasta päästä sekä vasemman ja oikean reunan takapäästä.
+
+Esimerkki (N-mittakaava): 12 × 8 mm, 0,8 mm:n kehys, kaiteet kaikilla neljällä reunalla ja 4 mm:n aukko 2 mm:n päässä vasemman reunan kulmasta, lyhyen reunan keskellä. 0,3 mm:n kantavat sauvat vähintään 0,5 mm:n välein antavat 7 sauvaa 0,54 mm:n välein, ja enintään 1,5 mm:n välein olevat poikkisauvat antavat niitä 6, 1,49 mm:n välein.
+
 ## Putkikiinnike
 
 {{ui:shape.pipeClamp}} kiertyy putken tai tangon ympärille ja kiristetään ruuvilla ja mutterilla. Löydät sen kohdasta {{ui:library.section.connections}}. Se makaa tasaisesti tulostusasennossa putki pystysuorassa ja ruuvi vaakasuorassa.

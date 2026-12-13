@@ -398,6 +398,16 @@ Exemplu: 45 mm înălțime, 4,8 mm lățime, montanți și trepte de 0,65 mm, o 
 
 Exemplu (scara N): 3,6 mm până la prag în 3 contratrepte, 6,5 mm liber, trepte de 1,3 mm și un podest de 4 mm dau trei contratrepte de 1,2 mm și 6,6 mm de la perete; cu 4 contratrepte podestul rămâne la 3,6 mm.
 
+### O platformă cu grătar
+
+{{ui:shape.gratingPlatform}} este un podest sau o pasarelă pentru machete de clădiri industriale, cu un grătar din bare de oțel ca podea și balustrade de jur împrejur. Se potrivește bine cu scara cu colivie și cu scara de intrare. O găsești la {{ui:library.section.architecture}}. Stă culcată, așa cum se printează, și iese ca un singur corp. {{ui:gratingPlatform.length}}, {{ui:gratingPlatform.width}}, {{ui:gratingPlatform.thickness}} și {{ui:gratingPlatform.frame}} stabilesc podeaua; grătarul umple singur câmpul din interiorul ramei.
+
+{{ui:gratingPlatform.grating}} este un relief pe o placă (barele stau pe un fund plin, adânc de {{ui:gratingPlatform.reliefDepth}}, pentru scări foarte mici) sau deschis (goluri adevărate între bare, toate legate de ramă). Trecerea de la unul la altul păstrează amprenta, fața de sus și balustradele. Barele principale sunt împărțite uniform, așa că fiecare gol are cel puțin {{ui:gratingPlatform.gap}}; {{ui:gratingPlatform.barsAlong}} rotește modelul cu 90°. Rândul de sub {{ui:gratingPlatform.minimum}} arată numărul de bare, golul lor real și distanța dintre barele transversale și avertizează când barele sau golurile unui grătar deschis, sau balustrada, sunt mai subțiri decât minimul de printare.
+
+Fiecare latură are propriul comutator de balustradă. {{ui:gratingPlatform.postSpacing}} este distanța cea mai mare dintre stâlpi; {{ui:gratingPlatform.midrail}} și {{ui:gratingPlatform.toePlate}} adaugă o bară la mijlocul înălțimii și o plintă jos. {{ui:gratingPlatform.opening}} lasă un gol în balustrada unei laturi pentru o scară, cu câte un stâlp pe fiecare parte; {{ui:gratingPlatform.openingOffset}} se măsoară de la capătul din stânga al laturilor din față și din spate și de la capătul din spate al laturilor din stânga și din dreapta.
+
+Exemplu (scara N): 12 × 8 mm cu o ramă de 0,8 mm, balustrade pe toate cele patru laturi și o deschidere de 4 mm la 2 mm de colț pe latura din stânga, adică la mijlocul laturii scurte. Bare principale de 0,3 mm cu goluri de cel puțin 0,5 mm dau 7 bare cu goluri de 0,54 mm, iar bare transversale la cel mult 1,5 mm una de alta dau 6 bare, la 1,49 mm una de alta.
+
 ## Colier de țeavă
 
 {{ui:shape.pipeClamp}} cuprinde o țeavă sau o tijă și se strânge cu șurub și piuliță. Îl găsești la {{ui:library.section.connections}}. Stă culcat așa cum se imprimă, cu axa țevii verticală și șurubul orizontal.

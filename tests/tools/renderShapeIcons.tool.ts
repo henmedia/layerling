@@ -41,6 +41,7 @@ import { createVesaPlateGeometry } from "@/lib/vesaPlate";
 import { createPipeClampGeometry } from "@/lib/pipeClamp";
 import { createCagedLadderGeometry } from "@/lib/cagedLadderGeometry";
 import { createEntryStairsGeometry } from "@/lib/entryStairsGeometry";
+import { createGratingPlatformGeometry } from "@/lib/gratingPlatformGeometry";
 import manifoldModule from "manifold-3d";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { rememberManifoldRuntime } from "@/lib/manifoldHandle";
@@ -1337,6 +1338,31 @@ describe("palette icon of the entry stairs", () => {
       lay: false,
       azimuth: 35,
       elevation: 20,
+      build: () => flat,
+    });
+  });
+});
+
+describe("palette icon of the grating platform", () => {
+  it("renders an open grating deck with railings on three sides, the open front towards the viewer", async () => {
+    // Joined by the kernel into one body, as the editor shows it; coarse bars and thick rails so they read at icon size.
+    const runtime = await manifoldModule();
+    runtime.setup();
+    rememberManifoldRuntime(runtime);
+    const geometry = createGratingPlatformGeometry({
+      platformLength: 16, platformWidth: 12, platformThickness: 1, platformFrame: 1, platformGrating: "open", platformBar: 0.7, platformGap: 1.1,
+      platformCrossBar: 0.6, platformCrossSpacing: 3, platformRailHeight: 4, platformRailThickness: 0.8, platformPostSpacing: 8, platformMidrail: false, platformToePlate: false,
+      platformRailBack: true, platformRailLeft: true, platformRailRight: true, platformRailFront: false, platformOpening: "none",
+    });
+    geometry.computeBoundingBox();
+    const box = geometry.boundingBox!;
+    const flat = geometry.index ? geometry.toNonIndexed() : geometry;
+    render({
+      name: "apps/web/public/assets/editor/shape-icons-gray/gratingPlatform.png",
+      height: box.max.y - box.min.y,
+      lay: false,
+      azimuth: 35,
+      elevation: 45,
       build: () => flat,
     });
   });

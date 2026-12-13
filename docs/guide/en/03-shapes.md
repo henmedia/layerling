@@ -398,6 +398,16 @@ Example: 45 mm high, 4.8 mm wide, rails and rungs 0.65 mm, rungs every 3 mm from
 
 Example (N scale): 3.6 mm to the threshold in 3 risers, 6.5 mm clear, treads 1.3 mm and a 4 mm landing give three risers of 1.2 mm and stairs reaching 6.6 mm from the wall; with 4 risers the landing stays at 3.6 mm.
 
+### A grating platform
+
+{{ui:shape.gratingPlatform}} is a landing or walkway for model industrial buildings, with a steel bar grating as its deck and railings round it. It goes well with the caged ladder and the entry stairs. You find it under {{ui:library.section.architecture}}. It lies flat as it prints and comes out as one joined body. {{ui:gratingPlatform.length}}, {{ui:gratingPlatform.width}}, {{ui:gratingPlatform.thickness}} and {{ui:gratingPlatform.frame}} set the deck; the grating fills the field inside the frame by itself.
+
+{{ui:gratingPlatform.grating}} is a relief on a plate (the bars stand on a solid backing, {{ui:gratingPlatform.reliefDepth}} deep, for very small scales) or open (real openings between the bars, all joined to the frame). Changing one for the other keeps the footprint, the top and the railings. The main bars are spread evenly, so each gap is at least {{ui:gratingPlatform.gap}}; {{ui:gratingPlatform.barsAlong}} turns the pattern by 90°. The line under {{ui:gratingPlatform.minimum}} gives the number of bars, their real gap and the cross bars' distance, and warns when an open grating's bars or gaps, or the railing, are thinner than the print minimum.
+
+Each edge gets its own railing switch. {{ui:gratingPlatform.postSpacing}} is the most the posts stand apart; {{ui:gratingPlatform.midrail}} and {{ui:gratingPlatform.toePlate}} add a middle rail and a plate at the foot. {{ui:gratingPlatform.opening}} leaves a gap in one edge's railing for a ladder or stairs, with a post on each side; {{ui:gratingPlatform.openingOffset}} counts from the left end of the front and back edges and from the back end of the left and right edges.
+
+Example (N scale): 12 × 8 mm with a 0.8 mm frame, railings on all four edges and a 4 mm opening 2 mm from the corner of the left edge, the middle of the short edge. Main bars of 0.3 mm with gaps of at least 0.5 mm give 7 bars with 0.54 mm gaps, and cross bars at most 1.5 mm apart give 6 of them, 1.49 mm apart.
+
 ## Pipe clamp
 
 {{ui:shape.pipeClamp}} wraps round a pipe or rod and clamps tight with a screw and nut. You find it under {{ui:library.section.connections}}. It lies flat as it prints, with the pipe running straight up and the screw horizontal.
