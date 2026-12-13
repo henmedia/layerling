@@ -1062,6 +1062,19 @@ export function normalizeSurfaceTextureFaces(input: unknown): SurfaceTextureFace
   return out;
 }
 
+/** Whether two lists of masks are the same, number by number (as their JSON would be: 0 and -0 alike). */
+export function sameSurfaceTextureMasks(a: readonly SurfaceTextureMask[], b: readonly SurfaceTextureMask[]) {
+  if (a === b) return true;
+  if (a.length !== b.length) return false;
+  const same = (p: readonly number[] | undefined, q: readonly number[] | undefined) => {
+    if (p === q) return true;
+    if (!p || !q || p.length !== q.length) return false;
+    for (let i = 0; i < p.length; i += 1) if (p[i] !== q[i]) return false;
+    return true;
+  };
+  return a.every((mask, i) => mask.mode === b[i].mode && same(mask.planes, b[i].planes) && same(mask.triangles, b[i].triangles) && same(mask.box, b[i].box));
+}
+
 /** Masks kept to what can be used: a known mode, whole planes of finite numbers with a normal, within the limits. */
 export function normalizeSurfaceTextureMasks(input: unknown): SurfaceTextureMask[] {
   if (!Array.isArray(input)) return [];
@@ -6284,6 +6297,14 @@ function smoothedValues(state: RefinedState, s: SurfaceTextureSettings, layout: 
 /** Neighbours smoothed over face about the same way: the cosine between their directions (about 35 degrees). */
 const SMOOTH_ALONG = 0.82;
 
+/** How far the origin lies from the segment from (px, py) to (qx, qy). */
+function segmentReach(px: number, py: number, qx: number, qy: number) {
+  const dx = qx - px, dy = qy - py;
+  const length = dx * dx + dy * dy;
+  const along = length > 0 ? Math.min(1, Math.max(0, -(px * dx + py * dy) / length)) : 0;
+  return Math.hypot(px + along * dx, py + along * dy);
+}
+
 /**
  * Whether a point (screen frame) lies in a closed body given as triangles in the inside frame, for a
  * mask of any shape. A ray from the point straight up (screen z) is counted against the triangles
@@ -6295,7 +6316,7 @@ const SMOOTH_ALONG = 0.82;
  * hair to each side, since the faces of a textured body and of a mask made to fit it often lie on
  * each other.
  */
-function solidInsideTest(triangles: number[]) {
+export function solidInsideTest(triangles: number[]) {
   const count = Math.floor(triangles.length / 9);
   // Into the screen frame: (x, y, z) -> (x, -z, y).
   const t = new Float64Array(count * 9);
@@ -6309,8 +6330,20 @@ function solidInsideTest(triangles: number[]) {
   const cellX = Math.max((maxX - minX) / side, 1e-9), cellY = Math.max((maxY - minY) / side, 1e-9);
   const cellOf = (value: number, min: number, size: number) => Math.min(side - 1, Math.max(0, Math.floor((value - min) / size)));
   const cells: number[][] = Array.from({ length: side * side }, () => []);
+  // The highest point of each triangle: one wholly below a point is never crossed by the ray going up from it.
+  const topZ = new Float64Array(count);
+  // How steeply each triangle climbs, seen from above (its rise per mm sideways); Infinity for one standing upright.
+  const climb = new Float64Array(count);
   for (let k = 0; k < count; k += 1) {
     const o = k * 9;
+    // A triangle with two corners on one spot seen from above (the walls of a body drawn straight up, a tube's or a frame's)
+    // is never counted by `winding`: no ray goes through it at all (see sideOf; round 40). Left out of the grid.
+    if ((t[o] === t[o + 3] && t[o + 1] === t[o + 4]) || (t[o + 3] === t[o + 6] && t[o + 4] === t[o + 7]) || (t[o + 6] === t[o] && t[o + 7] === t[o + 1])) continue;
+    topZ[k] = Math.max(t[o + 2], t[o + 5], t[o + 8]);
+    const ux = t[o + 3] - t[o], uy = t[o + 4] - t[o + 1], uz = t[o + 5] - t[o + 2];
+    const vx = t[o + 6] - t[o], vy = t[o + 7] - t[o + 1], vz = t[o + 8] - t[o + 2];
+    const nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx;
+    climb[k] = nz === 0 ? Infinity : Math.hypot(nx, ny) / Math.abs(nz);
     const x0 = cellOf(Math.min(t[o], t[o + 3], t[o + 6]), minX, cellX), x1 = cellOf(Math.max(t[o], t[o + 3], t[o + 6]), minX, cellX);
     const y0 = cellOf(Math.min(t[o + 1], t[o + 4], t[o + 7]), minY, cellY), y1 = cellOf(Math.max(t[o + 1], t[o + 4], t[o + 7]), minY, cellY);
     for (let gx = x0; gx <= x1; gx += 1) for (let gy = y0; gy <= y1; gy += 1) cells[gy * side + gx].push(k);
@@ -6325,7 +6358,11 @@ function solidInsideTest(triangles: number[]) {
   const winding = (x: number, y: number, pz: number) => {
     if (x < minX || x > maxX || y < minY || y > maxY) return 0;
     let wound = 0;
+    // A triangle wholly below the point is not crossed: the height it is crossed at lies between its corners' (the
+    // weights are all of one sign there), give or take a few units in the last place - far less than this margin.
+    const below = pz - 1e-9 * (1 + Math.abs(pz));
     for (const k of cells[cellOf(y, minY, cellY) * side + cellOf(x, minX, cellX)]) {
+      if (topZ[k] < below) continue;
       const o = k * 9;
       const ax = t[o] - x, ay = t[o + 1] - y, bx = t[o + 3] - x, by = t[o + 4] - y, cx = t[o + 6] - x, cy = t[o + 7] - y;
       // The ray goes through the triangle when it lies on the same side of all three edges; which side says which
@@ -6345,8 +6382,42 @@ function solidInsideTest(triangles: number[]) {
   const hair = 1e-4;
   const steps: number[][] = [[0, 0, hair], [0, 0, -hair], [hair, 0, 0], [-hair, 0, 0], [0, hair, 0], [0, -hair, 0]];
   for (const sx of [-hair, hair]) for (const sy of [-hair, hair]) for (const sz of [-hair, hair]) steps.push([sx, sy, sz]);
+  // Whether a step of a hair can change the count at all (round 40): a point inside the mask's box but well clear of its
+  // surface - in a tube's bore, inside a frame - got the same 0 fourteen times more. Only where a step could carry the
+  // ray across the edge of a triangle seen from above, or the point through a triangle, are the steps tried. Each step
+  // moves the point by at most `reach` sideways and `hair` up or down; the margins are wide against rounding.
+  const reach = hair * Math.SQRT2 * 1.01;
+  const near = (x: number, y: number, pz: number) => {
+    // Off the box seen from above by more than a step: every step is off it too, and counts nothing.
+    if (x < minX - reach || x > maxX + reach || y < minY - reach || y > maxY + reach) return false;
+    // Steps that land in another column or past the box's edge look at other triangles: tried.
+    if (x - reach < minX || x + reach > maxX || y - reach < minY || y + reach > maxY) return true;
+    const column = cellOf(y, minY, cellY) * side + cellOf(x, minX, cellX);
+    if (cellOf(x - reach, minX, cellX) !== cellOf(x + reach, minX, cellX) || cellOf(y - reach, minY, cellY) !== cellOf(y + reach, minY, cellY)) return true;
+    const low = pz - hair * 1.01 - 1e-9 * (1 + Math.abs(pz));
+    for (const k of cells[column]) {
+      // Wholly below every step: crossed by none.
+      if (topZ[k] < low) continue;
+      const o = k * 9;
+      const ax = t[o] - x, ay = t[o + 1] - y, bx = t[o + 3] - x, by = t[o + 4] - y, cx = t[o + 6] - x, cy = t[o + 7] - y;
+      // An edge within a step of the point: a step may cross it.
+      if (segmentReach(ax, ay, bx, by) <= reach || segmentReach(bx, by, cx, cy) <= reach || segmentReach(cx, cy, ax, ay) <= reach) return true;
+      const eu = bx * cy - by * cx, ev = cx * ay - cy * ax, ew = ax * by - ay * bx;
+      const sum = eu + ev + ew;
+      // A sliver seen from above (its area lost in rounding): tried rather than trusted.
+      const span = Math.max(Math.abs(ax), Math.abs(ay), Math.abs(bx), Math.abs(by), Math.abs(cx), Math.abs(cy));
+      if (Math.abs(sum) <= 1e-6 * span * span) return true;
+      // Clear of every edge, the point lies inside the triangle seen from above for every step or for none.
+      if (!((eu > 0 && ev > 0 && ew > 0) || (eu < 0 && ev < 0 && ew < 0))) continue;
+      // Inside: the crossing's height moves with the step by at most the climb over `reach`, the point's by `hair`.
+      const z = (eu * t[o + 2] + ev * t[o + 5] + ew * t[o + 8]) / sum;
+      if (!(Math.abs(z - pz) > (climb[k] * reach + hair) * 1.01 + 1e-9 * (1 + Math.abs(pz)))) return true;
+    }
+    return false;
+  };
   return (x: number, y: number, z: number) => {
     if (winding(x, y, z) !== 0) return true;
+    if (!near(x, y, z)) return false;
     for (const [dx, dy, dz] of steps) if (winding(x + dx, y + dy, z + dz) !== 0) return true;
     return false;
   };
@@ -7458,6 +7529,17 @@ export function createSurfaceTextureSession(positions: ArrayLike<number>) {
     return except;
   }
   let fadeCache: { key: string; state: RefinedState } | null = null;
+  // The masks in the keys of the caches below (round 40): a number that changes whenever they do, compared number by
+  // number with a copy of the last ones, instead of up to 20 masks of 20,000 triangles written out into each key.
+  let maskCopy: SurfaceTextureMask[] | null = null;
+  let maskStamp = 0;
+  function masksKey(masks: SurfaceTextureMask[]) {
+    if (!maskCopy || !sameSurfaceTextureMasks(maskCopy, masks)) {
+      maskCopy = masks.map((mask) => ({ mode: mask.mode, planes: [...mask.planes], ...(mask.triangles ? { triangles: [...mask.triangles] } : {}), ...(mask.box ? { box: [...mask.box] } : {}) }));
+      maskStamp += 1;
+    }
+    return maskStamp;
+  }
   // Per input triangle what kind of face it is round the axis (see pointKindsFor), by axis.
   const faceKinds = new Map<number, Uint8Array>();
   /**
@@ -7797,7 +7879,7 @@ export function createSurfaceTextureSession(positions: ArrayLike<number>) {
     const ax = AXIS_INDEX[s.axis];
     const [i1, i2] = acrossAxes(s.axis);
     const key = JSON.stringify([s.crackStyle, s.crackStart, s.crackCount, s.crackLength, s.crackWidth, s.crackBranch, s.crackJag, s.crackRough, s.crackSeed, s.axis,
-      s.bottomFree, s.topFree, s.inside, s.outside, s.zoneFrom, s.zoneTo, s.masks, s.faces, s.region, s.exceptFaces, s.exceptRegions, layout.center]);
+      s.bottomFree, s.topFree, s.inside, s.outside, s.zoneFrom, s.zoneTo, masksKey(s.masks), s.faces, s.region, s.exceptFaces, s.exceptRegions, layout.center]);
     if (crackCache?.key === key) return crackCache.net;
     crackIndex ??= surfaceIndex(base);
     const N = crackIndex.normals;
@@ -9065,7 +9147,7 @@ export function createSurfaceTextureSession(positions: ArrayLike<number>) {
     // Hammered dents fade out along the edges they stop at as well (a box's top and bottom, its corners): over the
     // grid's triangles the fade ran out in a row of teeth there, so it is refined as finely as a run-out.
     if (r.crossMax > 0 || r.straightAxis || standsOut(s) || endsInWall(s) || (s.pattern === "bark" && s.projection === "allRound") || s.pattern === "hammered") {
-      const weightKey = JSON.stringify([r.key, s.bottomFree, s.topFree, s.zoneFrom, s.zoneTo, s.keepEdges, s.edgeAngle, s.fade, s.direction, s.margin, s.outside, s.inside, layout.center, s.masks, s.faces, s.region, s.exceptFaces, s.exceptRegions]);
+      const weightKey = JSON.stringify([r.key, s.bottomFree, s.topFree, s.zoneFrom, s.zoneTo, s.keepEdges, s.edgeAngle, s.fade, s.direction, s.margin, s.outside, s.inside, layout.center, masksKey(s.masks), s.faces, s.region, s.exceptFaces, s.exceptRegions]);
       const runOut = standsOut(s) || s.pattern === "hammered" ? Math.min(0.5, Math.max(s.fade, 0.25) / RUN_OUT_STEPS) : Math.min(0.5, Math.max(s.fade, 0.25) / 2);
       if (fadeCache?.key === weightKey) state = fadeCache.state;
       else {
