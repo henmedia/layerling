@@ -303,8 +303,8 @@ export function syncProtractorOverlay(
       const start = screens[index];
       const unit = toScreen(points[index].clone().add(normal));
       const reach = Math.hypot(unit.x - start.x, unit.y - start.y);
-      // A normal pointing straight at the camera has no stroke to draw.
-      if (reach < 1e-3) return;
+      // A normal pointing straight at the camera or projecting off-plane has no stroke to draw.
+      if (!Number.isFinite(reach) || reach < 1e-3) return;
       const scale = PROTRACTOR_NORMAL_PIXELS / reach;
       next.normals.push({ x1: start.x, y1: start.y, x2: start.x + (unit.x - start.x) * scale, y2: start.y + (unit.y - start.y) * scale, hidden: worldPointHidden(points[index], state, undefined, opaque()) });
     });

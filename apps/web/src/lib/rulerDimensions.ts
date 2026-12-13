@@ -383,8 +383,11 @@ export function cornerRulerElevationArmLength(
   ruler: { corner: CornerRulerVector; frame: CornerRulerFrame },
   ray: { origin: CornerRulerVector; direction: CornerRulerVector },
 ): number | null {
-  const arm = toVector(ruler.frame.normal).normalize();
-  const along = toVector(ray.direction).normalize();
+  const arm = toVector(ruler.frame.normal);
+  const along = toVector(ray.direction);
+  if (arm.lengthSq() < 1e-12 || along.lengthSq() < 1e-12) return null;
+  arm.normalize();
+  along.normalize();
   const offset = toVector(ruler.corner).sub(toVector(ray.origin));
   const b = arm.dot(along);
   const denominator = 1 - b * b;

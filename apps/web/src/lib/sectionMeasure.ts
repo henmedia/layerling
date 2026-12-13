@@ -243,7 +243,7 @@ function fitArcs(loop: SectionLoop): SectionCircle[] {
 }
 
 function circleTolerance(circle: SectionCircle) {
-  return Math.max(0.004 * circle.radius, 1e-3);
+  return Math.min(Math.max(0.004 * circle.radius, 1e-3), circle.radius * 0.25);
 }
 
 /**
@@ -361,10 +361,13 @@ export function snapSectionPoint(target: SectionPoint, loops: readonly SectionLo
         }
       });
       if (from) {
-        // Only a foot that lands on the segment itself: then the line from
+        // Only a foot that lands on a non-degenerate segment itself: then the line from
         // `from` meets this wall square. On a curved wall that is the one
         // segment across from it; segments beside `from` on its own wall never
         // qualify, and its own segment gives back `from`, which measures nothing.
+        const du = b.u - a.u;
+        const dv = b.v - a.v;
+        if (du * du + dv * dv < 1e-18) return;
         const footShare = along(from, a, b);
         if (footShare < 0 || footShare > 1) return;
         const foot = lerp(a, b, footShare);
