@@ -100,6 +100,7 @@ function shares(positions: ArrayLike<number>, chain: number[], along?: readonly 
 function offLine(point: Point, from: Point, to: Point) {
   const d = [to[0] - from[0], to[1] - from[1], to[2] - from[2]];
   const length = Math.hypot(d[0], d[1], d[2]);
+  if (!(length > 0)) return Infinity;
   const p = [point[0] - from[0], point[1] - from[1], point[2] - from[2]];
   const cross = [p[1] * d[2] - p[2] * d[1], p[2] * d[0] - p[0] * d[2], p[0] * d[1] - p[1] * d[0]];
   return Math.hypot(cross[0], cross[1], cross[2]) / length;

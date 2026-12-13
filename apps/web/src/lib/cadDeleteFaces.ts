@@ -131,7 +131,8 @@ export function cadFaceList(cad: OcctKernel, solid: ShapeHandle): CadFaceInfo[] 
       const center = cad.getSurfaceCenterOfMass(face);
       const area = cad.getSurfaceArea(face);
       // getLength of a face is the length of its edges.
-      const width = (2 * area) / cad.getLength(face);
+      const perimeter = cad.getLength(face);
+      const width = perimeter > 0 ? (2 * area) / perimeter : 0;
       const info: CadFaceInfo = { id, kind, area, center: { x: center.x, y: center.y, z: center.z }, width, neighbours: [...neighbours[id]], bends: [] };
       if (kind === "plane") {
         const normal = orientedFaceNormal(cad, face, center);

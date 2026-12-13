@@ -243,6 +243,7 @@ function mitredSections(path: OrderedCadSketchPath, endFactor: number, left: num
   const total = lengths.reduce((sum, length) => sum + length, 0);
   // Half the turn at each point: the mitre leans by that much; the two ends stand square to the path.
   const leans = [0, ...cornerTurns(path).map((turn) => Math.tan(turn / 2)), 0];
+  if (!(total > 1e-9) || leans.some((lean) => !Number.isFinite(lean))) throw new Error("sweep:invalid");
   let along = 0;
   const scales = points.map((_, index) => {
     const scale = 1 + ((endFactor - 1) * along) / total;
@@ -252,7 +253,7 @@ function mitredSections(path: OrderedCadSketchPath, endFactor: number, left: num
   // On its inner side a piece is shorter; where the mitres of its two ends would cross there is no body.
   lengths.forEach((length, index) => {
     const taken = scales[index] * leans[index] + scales[index + 1] * leans[index + 1];
-    if (Math.min(length - left * taken, length - right * taken) <= 1e-6) throw new Error("sweep:invalid");
+    if (!(Math.min(length - left * taken, length - right * taken) > 1e-6)) throw new Error("sweep:invalid");
   });
   return points.map((point, index) => {
     const direction = stepDirection(path.steps[Math.max(0, index - 1)]);
