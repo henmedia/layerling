@@ -18,11 +18,14 @@ import {
 } from "@/lib/magnetPocket";
 import type { ThreadInsertResult } from "@/lib/threadInsert";
 import type { ThreadInsertFace } from "@/lib/threadInsertGeometry";
+import { displayToMillimeters, lengthDisplayUnit, millimetersToDisplay, parseMeasurementInput } from "@/lib/measurementUnits";
 import { useLanguage } from "@/lib/useLanguage";
 import { SpotCornerFields } from "@/components/workplane/SpotCornerFields";
 import type { SpotCorner } from "@/lib/threadInsertGeometry";
+import type { WorkplaneWorkspaceSettings } from "@/types/layerling";
 
 type Coordinates = { x: number; y: number };
+const DEFAULT_COORDINATE_UNITS: Pick<WorkplaneWorkspaceSettings, "units" | "scale"> = { units: "Metric (Default)", scale: "1:1 (millimeters)" };
 
 /** The part that meets the picked spot, for the same pocket facing it (magnetPocketGeometry.ts). */
 export type MagnetPartnerState =
@@ -48,6 +51,7 @@ export function MagnetPocketPanel({
   busy,
   made,
   coordinates,
+  workspace = DEFAULT_COORDINATE_UNITS,
   corner,
   allCorners,
   cornersProblem,
@@ -76,6 +80,8 @@ export function MagnetPocketPanel({
   /** How many pockets were made since the tool opened: it stays open for the next spot. */
   made: number;
   coordinates: Coordinates | null;
+  /** Workspace unit and scale used to format and parse the X/Y position fields. */
+  workspace?: Pick<WorkplaneWorkspaceSettings, "units" | "scale">;
   /** The corner of the face the spot is measured from, and one spot in each of the four corners. */
   corner: SpotCorner;
   allCorners: boolean;
@@ -94,21 +100,28 @@ export function MagnetPocketPanel({
   useLanguage();
   const title = t("magnetPocket.title");
   const millimetres = (value: number) => (Math.round(value * 100) / 100).toLocaleString(numberLocale());
+  const unit = lengthDisplayUnit(workspace);
+  const formatCoordinate = (mm: number) => {
+    const display = millimetersToDisplay(mm, workspace);
+    const decimals = unit.millimetersPerUnit > 1 ? 3 : 2;
+    const factor = 10 ** decimals;
+    return (Math.round(display * factor) / factor).toLocaleString(numberLocale(), { maximumFractionDigits: decimals });
+  };
   const focusedRef = useRef<"x" | "y" | "diameter" | "height" | "gap" | null>(null);
   const [xText, setXText] = useState("");
   const [yText, setYText] = useState("");
   const [diameterText, setDiameterText] = useState(millimetres(spec.diameter));
   const [heightText, setHeightText] = useState(millimetres(spec.height));
   const [gapText, setGapText] = useState(millimetres(spec.gap));
-  useEffect(() => { if (focusedRef.current !== "x") setXText(coordinates ? millimetres(coordinates.x) : ""); }, [coordinates?.x]);
-  useEffect(() => { if (focusedRef.current !== "y") setYText(coordinates ? millimetres(coordinates.y) : ""); }, [coordinates?.y]);
+  useEffect(() => { if (focusedRef.current !== "x") setXText(coordinates ? formatCoordinate(coordinates.x) : ""); }, [coordinates?.x, unit.label, unit.millimetersPerUnit]);
+  useEffect(() => { if (focusedRef.current !== "y") setYText(coordinates ? formatCoordinate(coordinates.y) : ""); }, [coordinates?.y, unit.label, unit.millimetersPerUnit]);
   useEffect(() => { if (focusedRef.current !== "diameter") setDiameterText(millimetres(spec.diameter)); }, [spec.diameter]);
   useEffect(() => { if (focusedRef.current !== "height") setHeightText(millimetres(spec.height)); }, [spec.height]);
   useEffect(() => { if (focusedRef.current !== "gap") setGapText(millimetres(spec.gap)); }, [spec.gap]);
   const blurField = (field: "x" | "y" | "diameter" | "height" | "gap") => {
     if (focusedRef.current === field) focusedRef.current = null;
-    if (field === "x") setXText(coordinates ? millimetres(coordinates.x) : "");
-    else if (field === "y") setYText(coordinates ? millimetres(coordinates.y) : "");
+    if (field === "x") setXText(coordinates ? formatCoordinate(coordinates.x) : "");
+    else if (field === "y") setYText(coordinates ? formatCoordinate(coordinates.y) : "");
     else if (field === "diameter") setDiameterText(millimetres(spec.diameter));
     else if (field === "height") setHeightText(millimetres(spec.height));
     else setGapText(millimetres(spec.gap));
@@ -117,8 +130,11 @@ export function MagnetPocketPanel({
     if (axis === "x") setXText(text);
     else setYText(text);
     if (!coordinates || busy || text.trim() === "") return;
-    const value = Number(text.replace(",", "."));
-    if (Number.isFinite(value)) onCoordinates(axis === "x" ? value : coordinates.x, axis === "y" ? value : coordinates.y);
+    const parsed = parseMeasurementInput(text);
+    if (Number.isFinite(parsed)) {
+      const mm = displayToMillimeters(parsed, workspace);
+      onCoordinates(axis === "x" ? mm : coordinates.x, axis === "y" ? mm : coordinates.y);
+    }
   };
   /** A typed measure is taken when it is a number, held within its limits. */
   const changeMeasure = (field: "diameter" | "height" | "gap", text: string, setText: (text: string) => void) => {
@@ -232,11 +248,11 @@ export function MagnetPocketPanel({
               <span>{t("threadInsert.position")}</span>
               <div className="shell-opening-options">
                 <label>
-                  <span>X (mm)</span>
+                  <span>X ({unit.label})</span>
                   <input type="text" inputMode="decimal" aria-label={t("threadInsert.positionX")} value={xText} disabled={busy} onFocus={() => { focusedRef.current = "x"; }} onBlur={() => blurField("x")} onChange={(event) => changeCoordinate("x", event.target.value)} />
                 </label>
                 <label>
-                  <span>Y (mm)</span>
+                  <span>Y ({unit.label})</span>
                   <input type="text" inputMode="decimal" aria-label={t("threadInsert.positionY")} value={yText} disabled={busy} onFocus={() => { focusedRef.current = "y"; }} onBlur={() => blurField("y")} onChange={(event) => changeCoordinate("y", event.target.value)} />
                 </label>
               </div>

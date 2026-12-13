@@ -28292,6 +28292,7 @@ export function LayerlingEditor({
           busy={threadInsertTool.busy}
           made={threadInsertTool.made ?? 0}
           coordinates={threadInsertCoordinates}
+          workspace={workspaceSettings}
           corner={threadInsertCorner}
           onCorner={setThreadInsertCorner}
           allCorners={threadInsertAllCorners}
@@ -28321,6 +28322,7 @@ export function LayerlingEditor({
           busy={threadInsertTool.busy}
           made={threadInsertTool.made ?? 0}
           coordinates={threadInsertCoordinates}
+          workspace={workspaceSettings}
           corner={threadInsertCorner}
           onCorner={setThreadInsertCorner}
           allCorners={threadInsertAllCorners}

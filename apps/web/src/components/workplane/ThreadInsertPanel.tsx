@@ -6,11 +6,14 @@ import { Check, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { numberLocale, t } from "@/lib/i18n";
 import { CUSTOM_THREAD_INSERT, THREAD_INSERT_SIZES, type ThreadInsertResult, type ThreadInsertSpec } from "@/lib/threadInsert";
+import { displayToMillimeters, lengthDisplayUnit, millimetersToDisplay, parseMeasurementInput } from "@/lib/measurementUnits";
 import { useLanguage } from "@/lib/useLanguage";
 import { SpotCornerFields } from "@/components/workplane/SpotCornerFields";
 import type { SpotCorner } from "@/lib/threadInsertGeometry";
+import type { WorkplaneWorkspaceSettings } from "@/types/layerling";
 
 type Coordinates = { x: number; y: number };
+const DEFAULT_COORDINATE_UNITS: Pick<WorkplaneWorkspaceSettings, "units" | "scale"> = { units: "Metric (Default)", scale: "1:1 (millimeters)" };
 
 /**
  * "Thread insert" (PR #1828 by @markopo1982): the size of a heat-set insert, the spot picked on the part, and whether
@@ -27,6 +30,7 @@ export function ThreadInsertPanel({
   busy,
   made,
   coordinates,
+  workspace = DEFAULT_COORDINATE_UNITS,
   corner,
   allCorners,
   cornersProblem,
@@ -56,6 +60,8 @@ export function ThreadInsertPanel({
   made: number;
   /** Where the spot is, in mm from the lower left corner of a flat face's extent; null on a round wall. */
   coordinates: Coordinates | null;
+  /** Workspace unit and scale used to format and parse the X/Y position fields. */
+  workspace?: Pick<WorkplaneWorkspaceSettings, "units" | "scale">;
   /** The corner of the face the spot is measured from, and one spot in each of the four corners. */
   corner: SpotCorner;
   allCorners: boolean;
@@ -75,22 +81,32 @@ export function ThreadInsertPanel({
   useLanguage();
   const title = t("threadInsert.title");
   const millimetres = (value: number) => (Math.round(value * 100) / 100).toLocaleString(numberLocale());
+  const unit = lengthDisplayUnit(workspace);
+  const formatCoordinate = (mm: number) => {
+    const display = millimetersToDisplay(mm, workspace);
+    const decimals = unit.millimetersPerUnit > 1 ? 3 : 2;
+    const factor = 10 ** decimals;
+    return (Math.round(display * factor) / factor).toLocaleString(numberLocale(), { maximumFractionDigits: decimals });
+  };
   const focusedRef = useRef<"x" | "y" | null>(null);
   const [xText, setXText] = useState("");
   const [yText, setYText] = useState("");
-  useEffect(() => { if (focusedRef.current !== "x") setXText(coordinates ? millimetres(coordinates.x) : ""); }, [coordinates?.x]);
-  useEffect(() => { if (focusedRef.current !== "y") setYText(coordinates ? millimetres(coordinates.y) : ""); }, [coordinates?.y]);
+  useEffect(() => { if (focusedRef.current !== "x") setXText(coordinates ? formatCoordinate(coordinates.x) : ""); }, [coordinates?.x, unit.label, unit.millimetersPerUnit]);
+  useEffect(() => { if (focusedRef.current !== "y") setYText(coordinates ? formatCoordinate(coordinates.y) : ""); }, [coordinates?.y, unit.label, unit.millimetersPerUnit]);
   const blurCoordinate = (axis: "x" | "y") => {
     if (focusedRef.current === axis) focusedRef.current = null;
-    if (axis === "x") setXText(coordinates ? millimetres(coordinates.x) : "");
-    else setYText(coordinates ? millimetres(coordinates.y) : "");
+    if (axis === "x") setXText(coordinates ? formatCoordinate(coordinates.x) : "");
+    else setYText(coordinates ? formatCoordinate(coordinates.y) : "");
   };
   const changeCoordinate = (axis: "x" | "y", text: string) => {
     if (axis === "x") setXText(text);
     else setYText(text);
     if (!coordinates || busy || text.trim() === "") return;
-    const value = Number(text.replace(",", "."));
-    if (Number.isFinite(value)) onCoordinates(axis === "x" ? value : coordinates.x, axis === "y" ? value : coordinates.y);
+    const parsed = parseMeasurementInput(text);
+    if (Number.isFinite(parsed)) {
+      const mm = displayToMillimeters(parsed, workspace);
+      onCoordinates(axis === "x" ? mm : coordinates.x, axis === "y" ? mm : coordinates.y);
+    }
   };
 
   const status = !spec
@@ -168,11 +184,11 @@ export function ThreadInsertPanel({
               <span>{t("threadInsert.position")}</span>
               <div className="shell-opening-options">
                 <label>
-                  <span>X (mm)</span>
+                  <span>X ({unit.label})</span>
                   <input type="text" inputMode="decimal" aria-label={t("threadInsert.positionX")} value={xText} disabled={busy} onFocus={() => { focusedRef.current = "x"; }} onBlur={() => blurCoordinate("x")} onChange={(event) => changeCoordinate("x", event.target.value)} />
                 </label>
                 <label>
-                  <span>Y (mm)</span>
+                  <span>Y ({unit.label})</span>
                   <input type="text" inputMode="decimal" aria-label={t("threadInsert.positionY")} value={yText} disabled={busy} onFocus={() => { focusedRef.current = "y"; }} onBlur={() => blurCoordinate("y")} onChange={(event) => changeCoordinate("y", event.target.value)} />
                 </label>
               </div>
