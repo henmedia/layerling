@@ -19,7 +19,7 @@ import { ShapeLibraryList } from "@/components/workplane/ShapeLibraryList";
 import { storeRecentShape } from "@/lib/shapeLibrarySections";
 import { AlertTriangle, ClipboardPaste, Copy, Eraser, PanelLeft, ArchiveRestore, ArrowDownToLine, ArrowLeftRight, BookmarkPlus, ArrowUpFromLine, BookOpen, Check, CircleHelp, Percent, Circle as CircleIcon, Eye, EyeOff, FilePlus2, Hexagon as HexagonIcon, FolderPlus, ListTree, Maximize2, Minimize2, Palette, Pentagon as PentagonIcon, Pin, PinOff, Rotate3d, Route as RouteIcon, ScanEye, Search, Sparkles, Split, Square as SquareIcon, Star as StarIcon, Triangle as TriangleIcon, X } from "lucide-react";
 import { OPEN_FILE_BACKUPS_EVENT } from "@/lib/fileBackups";
-import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type MouseEvent as ReactMouseEvent, type PointerEvent as ReactPointerEvent } from "react";
+import { Fragment, useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type MouseEvent as ReactMouseEvent, type PointerEvent as ReactPointerEvent } from "react";
 import { createPortal } from "react-dom";
 import { useWheelField } from "@/lib/useWheelField";
 import { wheelNextValue } from "@/lib/wheelValueStep";
@@ -1972,7 +1972,12 @@ export function SecondaryToolbar({
               <div className="visibility-dropdown-help">
                 <span>{t("visibility.eyeAgain")}</span>
                 <span aria-hidden="true">·</span>
-                <span><kbd>Ctrl/Cmd</kbd> + <kbd>Shift</kbd> + <kbd>H</kbd>{t("visibility.allShortcut")}</span>
+                <span>
+                  {comboLabel(COMMAND_SHORTCUTS["show-hidden"]).split("+").map((key, index) => (
+                    <Fragment key={`${key}-${index}`}>{index > 0 ? " + " : null}<kbd>{key}</kbd></Fragment>
+                  ))}
+                  {t("visibility.allShortcut")}
+                </span>
                 <GuideHelpLink section="selecting" iconSize={14} />
               </div>
             </div>
