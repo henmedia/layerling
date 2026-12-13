@@ -16,6 +16,8 @@ Les arêtes vives sont rarement belles sur une pièce imprimée, et elles ne son
 
 La fenêtre d'outil se trouve en haut à droite. S'il recouvre les bords sur lesquels vous souhaitez cliquer, faites-le glisser par sa barre de titre ; il s'y ouvrira également la prochaine fois, tout comme {{ui:editor.tool.hollow}} et {{ui:editor.tool.array}}. Double-cliquez sur la barre de titre pour la remettre.
 
+![La fenêtre de l'outil « Congé arêtes » en haut à droite, avec les arêtes vives de la boîte mises en évidence et les boutons de sélection.](shot:fillet-tool)
+
 Choisir une forme dans la liste des formes alors que la fenêtre d'outil est ouverte la ferme sans rien appliquer et les bords sur lesquels vous avez cliqué sont oubliés. Le clic place ensuite la nouvelle forme au lieu de sélectionner les bords.
 
 Dans la fenêtre d'outil vous trouvez :

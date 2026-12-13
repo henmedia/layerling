@@ -16,6 +16,8 @@ Las aristas vivas rara vez quedan bien en una pieza impresa, y tampoco son espec
 
 La ventana de herramienta está arriba a la derecha. Si tapa aristas en las que quieres hacer clic, arrástrala por su barra de título; la próxima vez se abrirá también ahí, y lo mismo pasa con {{ui:editor.tool.hollow}} y {{ui:editor.tool.array}}. Un doble clic en la barra de título la devuelve a su sitio.
 
+![La ventana de la herramienta «Redondear aristas» arriba a la derecha, con las aristas vivas del cubo resaltadas y los botones de selección.](shot:fillet-tool)
+
 Si eliges una forma de la lista de formas con la ventana abierta, esta se cierra sin aplicar nada y se olvidan las aristas en las que habías hecho clic. Entonces el clic coloca la forma nueva en lugar de elegir aristas.
 
 En la ventana encontrarás:

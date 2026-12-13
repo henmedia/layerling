@@ -16,6 +16,8 @@ Arestas vivas raramente ficam bonitas em uma peça impressa, e também não são
 
 A janela da ferramenta fica no canto superior direito. Se ela cobrir arestas em que você quer clicar, arraste-a pela barra de título; ela também abre ali da próxima vez, e o mesmo vale para {{ui:editor.tool.hollow}} e {{ui:editor.tool.array}}. Dê um clique duplo na barra de título para colocá-la de volta.
 
+![A janela da ferramenta "Arredondar arestas" no canto superior direito, com as arestas vivas da caixa destacadas e os botões de seleção.](shot:fillet-tool)
+
 Escolher uma forma na lista de formas enquanto a janela da ferramenta está aberta a fecha sem aplicar nada, e as arestas em que você clicou são esquecidas. O clique então posiciona a nova forma em vez de escolher arestas.
 
 Na janela da ferramenta você encontra:
