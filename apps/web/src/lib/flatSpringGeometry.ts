@@ -212,15 +212,26 @@ export function normalizeFlatSpringWire(value: number | undefined, width: number
   return Math.min(limits.max, Math.max(limits.min, finite(value, DEFAULT_FLAT_SPRING_WIRE)));
 }
 
+function flatSpringMaxTurnsForBand(width: number, depth: number, band: number, shape: FlatSpringPattern, end: FlatSpringEnds) {
+  if (!fits(width, depth, band, 1, shape, end)) return 1;
+  if (fits(width, depth, band, MAX_FLAT_SPRING_TURNS, shape, end)) return MAX_FLAT_SPRING_TURNS;
+  let low = 1;
+  let high = MAX_FLAT_SPRING_TURNS;
+  while (low + 1 < high) {
+    const mid = (low + high) >> 1;
+    if (fits(width, depth, band, mid, shape, end)) low = mid;
+    else high = mid;
+  }
+  return low;
+}
+
 /** As many turns as the length holds at this band width. */
 export function flatSpringTurnLimits(width: number, depth: number, wire?: number, pattern?: FlatSpringPattern, ends?: FlatSpringEnds) {
   const shape = normalizeFlatSpringPattern(pattern);
   const end = normalizeFlatSpringEnds(ends);
   const band = normalizeFlatSpringWire(wire, width, depth, shape, end);
   if (shape === "spiral") return spiralSpringTurnLimits(width, band, end);
-  let max = MAX_FLAT_SPRING_TURNS;
-  while (max > 1 && !fits(width, depth, band, max, shape, end)) max -= 1;
-  return { min: 1, max };
+  return { min: 1, max: flatSpringMaxTurnsForBand(width, depth, band, shape, end) };
 }
 
 export function normalizeFlatSpringTurns(value: number | undefined, width: number, depth: number, wire?: number, pattern?: FlatSpringPattern, ends?: FlatSpringEnds) {
@@ -233,7 +244,9 @@ export function flatSpringSettings(shape: FlatSpringShapeFields, width: number, 
   const ends = normalizeFlatSpringEnds(shape.springEnds);
   if (pattern === "spiral") return { pattern, ...spiralSpringSettings(shape, width) };
   const wire = normalizeFlatSpringWire(shape.springWire, width, depth, pattern, ends);
-  return { pattern, ends, wire, turns: normalizeFlatSpringTurns(shape.springTurns, width, depth, wire, pattern, ends) };
+  const maxTurns = flatSpringMaxTurnsForBand(width, depth, wire, pattern, ends);
+  const turns = Math.min(maxTurns, Math.max(1, Math.round(finite(shape.springTurns, DEFAULT_FLAT_SPRING_TURNS))));
+  return { pattern, ends, wire, turns };
 }
 
 type Arc = { cx: number; cz: number; r: number; start: number; end: number };

@@ -76,8 +76,8 @@ export function buildHoneycombHoles(
   // Radius der Sechseck-Eckpunkte für lichte Weite (Schlüsselweite) S
   const R = S / Math.sqrt(3);
 
-  const maxI = Math.ceil(width / (S + T)) + 2;
-  const maxJ = Math.ceil(depth / v2z) + 2;
+  const maxI = Math.ceil((width / 2) / (S + T)) + 2;
+  const maxJ = Math.ceil((depth / 2) / v2z) + 2;
 
   const roundCoord = (val: number): number => Math.round(val * 1e5) / 1e5;
 

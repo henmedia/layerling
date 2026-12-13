@@ -5210,7 +5210,7 @@ function gridfinityInnerLabelledTriangles(runtime: ManifoldToplevel, shape: Grid
     const rimBlock = rimWall && opened ? keep(Manifold.union([lofted(0, 0, plan.size.width / 2, plan.size.depth / 2, GRIDFINITY_FOOT), lofted(0, 0, plan.size.width / 2, plan.size.depth / 2, rimWall.slice(0, lipTop + 1), plan.open)])) : null;
     const bin = rimBlock && rimWall ? keep(rimBlock.subtract(rimInside(rimWall, 0, 0))) : keep(manifoldOfTriangles(runtime, base));
     // The shelves, the scoops and the dividers are cut to the same inside, from the floor up past the highest of them.
-    const { floor, inside: { hx, hz, radius } } = pieces ?? scoopPieces ?? { floor: compartments?.floor ?? gridfinityPlan(shape).floor, inside: { ...labelInside(gridfinityPlan(shape)), radius: gridfinityPlan(shape).innerRadius } };
+    const { floor, inside: { hx, hz, radius } } = pieces ?? scoopPieces ?? { floor: compartments?.floor ?? plan.floor, inside: { ...labelInside(plan), radius: plan.innerRadius } };
     const y0 = floor - LABEL_INSIDE_OVERLAP;
     // With dividers set lower (#1560) a compartment's label on the wall still stands at the full height.
     const height = Math.max(pieces?.top ?? 0, scoopPieces?.centre[1] ?? 0, compartments ? plan.dividerTop : 0) - y0 + LABEL_INSIDE_OVERLAP;
@@ -5222,7 +5222,7 @@ function gridfinityInnerLabelledTriangles(runtime: ManifoldToplevel, shape: Grid
     };
     const r = radius + LABEL_INSIDE_OVERLAP;
     // Through an open side the inside runs out as the exact body's cutter does, and every piece is cut off at the outline (#682).
-    const { open, size, reach } = gridfinityPlan(shape);
+    const { open, size, reach } = plan;
     const grown = gridfinityOpenGrown(hx, hz, open, reach);
     // A rim's foot narrows it down to a floor in the foot: the pieces are cut to the rim's inside then, 0.05 mm into the
     // wall as the inside here, and into the floor unless a side is open, where the floor's edge stands back on the foot.

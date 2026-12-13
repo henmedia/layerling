@@ -2,7 +2,7 @@ import * as THREE from "three";
 import type { ManifoldToplevel } from "manifold-3d";
 import { toCreasedNormals } from "@/lib/creasedNormals";
 import { loadedManifoldRuntime, requestManifoldRuntime } from "@/lib/manifoldHandle";
-import { entryStairsLayout, entryStairsNaturalSize, type EntryStairsFields, type EntryStairsLayout } from "@/lib/entryStairs";
+import { entryStairsLayout, type EntryStairsFields, type EntryStairsLayout } from "@/lib/entryStairs";
 
 /**
  * The entry stairs' body (Discussion #2602). Every step, plank, stringer, post and handrail is a closed prism; the
@@ -199,7 +199,7 @@ export function entryStairsTriangles(shape: Sized): Float32Array {
     runtime = null;
   }
   const positions = (runtime && joined(runtime, pieces)) || loose(pieces);
-  const natural = entryStairsNaturalSize(shape);
+  const natural = { width: layout.totalWidth, depth: layout.projection, height: layout.height };
   const ratio = (box: number | undefined, own: number) => (finite(box) && box > 0 && own > 0 ? box / own : 1);
   const sx = ratio(shape.width ?? shape.size, natural.width);
   const sy = ratio(shape.height, natural.height);
