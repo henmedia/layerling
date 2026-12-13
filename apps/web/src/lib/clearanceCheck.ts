@@ -323,7 +323,8 @@ function pointInsideSolid(solid: ManifoldSolid, point: readonly [number, number,
  */
 export function separateParts(runtime: ManifoldToplevel, solid: ManifoldSolid, created: ManifoldSolid[]): ManifoldSolid[] {
   const components = solid.decompose();
-  created.push(...components);
+  // One by one: a scan in hundreds of thousands of pieces is past what a spread call takes as arguments.
+  for (const component of components) created.push(component);
   // Skins thinner than a micrometre in an imported mesh are no parts (#2510): checked against the body they hung the page.
   const pieces = components.filter(hasThickness);
   const bodies = pieces.filter((component) => component.volume() > 0);

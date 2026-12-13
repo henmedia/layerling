@@ -797,10 +797,19 @@ export function segmentMesh(mesh: WeldedMesh, options: SegmentationOptions = {})
     // Given back strip by strip from the rounding's side: a strip's second triangle touches the rounding only once
     // its first was given back.
     const moves = new Map<number, number>();
+    // A triangle is asked again only after a neighbour of it was given back: what it would be given to depends on
+    // nothing else, so asking it again on every round over the strip, as before, came out the same and took the time
+    // (a wide rounding given back strip by strip went round its whole face once per strip).
+    const askAgain = new Set(small.triangles);
+    let late = false;
     for (let changed = true; changed;) {
       changed = false;
+      if (overdue()) {
+        late = true;
+        break;
+      }
       for (const t of small.triangles) {
-        if (moves.has(t)) continue;
+        if (moves.has(t) || !askAgain.delete(t)) continue;
         for (let k = 0; k < 3; k += 1) {
           const o = neighbors[t * 3 + k];
           const other = merged[moves.get(o) ?? regionOfTriangle[o]];
@@ -809,11 +818,14 @@ export function segmentMesh(mesh: WeldedMesh, options: SegmentationOptions = {})
           if (worstOff(other.surface, t) <= tolerance && facesTheSurface(other.surface, t, faceSign(other)) && chordOff(other.surface, t) <= chordLimit) {
             moves.set(t, other.id);
             changed = true;
+            for (let j = 0; j < 3; j += 1) askAgain.add(neighbors[t * 3 + j]);
             break;
           }
         }
       }
     }
+    // Out of time halfway: this face stays as it was, as the faces after it do.
+    if (late) continue;
     const rest = small.triangles.filter((t) => !moves.has(t));
     if (moves.size === 0 || rest.length === 0) continue;
     const plane = fitPlane(cornersOf(rest));

@@ -1,3 +1,4 @@
+import { EdgeTable } from "@/lib/edgeTable";
 import type { MeshData } from "@/lib/editorMeshCore";
 import { weldScaled } from "@/lib/gridWeld";
 
@@ -423,23 +424,35 @@ export function removeLooseSplinters(mesh: MeshData, drawn: readonly DrawnMesh[]
   if (candidates.size === 0) return { mesh, removed: 0 };
 
   // A piece is closed when every edge of it belongs to two triangles.
-  const edgeUses = new Map<string, number>();
+  // Counted in flat lists (EdgeTable), not a Map with a text per edge: a scan in tens of thousands of small pieces made
+  // as many strings as it has edges.
+  const asked = (root: number) => candidates.has(root) && (triangles.get(root) ?? 0) <= SPLINTER_MAX_TRIANGLES_TINY;
+  let askedFaces = 0;
+  for (const [a] of mesh.faces) if (asked(find(corner[a]))) askedFaces += 1;
+  const edges = new EdgeTable(askedFaces * 3);
+  const edgeUses = new Int32Array(edges.capacity);
+  const edgeCorner = new Int32Array(edges.capacity);
+  const usedSlots: number[] = [];
   const openRoots = new Set<number>();
   for (const [a, b, c] of mesh.faces) {
     const root = find(corner[a]);
     // Whether a piece is open is only asked of the small ones.
-    if (!candidates.has(root) || (triangles.get(root) ?? 0) > SPLINTER_MAX_TRIANGLES_TINY) continue;
+    if (!asked(root)) continue;
     for (const [from, to] of [[a, b], [b, c], [c, a]]) {
       const low = Math.min(corner[from], corner[to]);
       const high = Math.max(corner[from], corner[to]);
       if (low === high) continue;
-      const key = `${low}:${high}`;
-      edgeUses.set(key, (edgeUses.get(key) ?? 0) + 1);
+      const slot = edges.slot(low, high);
+      if (edges.added) {
+        edgeCorner[slot] = low;
+        usedSlots.push(slot);
+      }
+      edgeUses[slot] += 1;
     }
   }
-  edgeUses.forEach((uses, key) => {
-    if (uses !== 2) openRoots.add(find(Number(key.split(":")[0])));
-  });
+  for (const slot of usedSlots) {
+    if (edgeUses[slot] !== 2) openRoots.add(find(edgeCorner[slot]));
+  }
 
   const { volume, box } = measuredPieces(mesh, pieces);
 

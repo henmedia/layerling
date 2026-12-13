@@ -621,7 +621,7 @@ function withLeftOutPoints(corners: number[], count: number): number[] | null {
   for (const corner of corners) used[corner] = 1;
   if (used.every(Boolean)) return corners;
   if (!used.some(Boolean)) return null;
-  const result = [...corners];
+  let result = corners.slice();
   for (let start = 0; start < count; start += 1) {
     // A run begins after a used point.
     if (used[start] || !used[(start - 1 + count) % count]) continue;
@@ -644,7 +644,9 @@ function withLeftOutPoints(corners: number[], count: number): number[] | null {
         const chain = [a, ...(a === from ? run : [...run].reverse()), b];
         const fan: number[] = [];
         for (let i = 0; i + 1 < chain.length; i += 1) fan.push(chain[i], chain[i + 1], opposite);
-        result.splice(corner, 3, ...fan);
+        // Not splice(corner, 3, ...fan): a straight rim of tens of thousands of points is past what a spread call
+        // takes as arguments.
+        result = result.slice(0, corner).concat(fan, result.slice(corner + 3));
         replaced = true;
         break;
       }

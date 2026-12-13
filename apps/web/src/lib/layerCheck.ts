@@ -652,7 +652,9 @@ export function checkLayersOfSolid(
       // Free what this layer made, and the layer below, except this cut: the next layer compares with it.
       for (const value of new Set(created)) if (value !== section && value !== up && !lasting.has(value)) value.delete?.();
       created.length = 0;
-      created.push(up, section, ...lasting);
+      created.push(up, section);
+      // One by one: a body of hundreds of thousands of parts is past what a spread call takes as arguments.
+      for (const value of lasting) created.push(value);
     }
     closed.push(...open);
     hooks.progress?.(1);

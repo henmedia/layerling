@@ -9,6 +9,7 @@ import { t } from "@/lib/i18n";
 import type { ManifoldSolid } from "@/lib/manifoldSplit";
 import { overhangFigures, type OverhangFigures } from "@/lib/overhangFigures";
 import { DEFAULT_OVERHANG_ANGLE, normalizeOverhangAngle, OVERHANG_PLATE_TOLERANCE } from "@/lib/overhangLimits";
+import { EdgeTable } from "@/lib/edgeTable";
 import { displayShapeName } from "@/lib/shapeCatalog";
 import { surfaceMeshReport } from "@/lib/surfaceTextureMesh";
 import { isSupportRib } from "@/lib/supportRibMark";
@@ -145,7 +146,6 @@ export function measureThinWalls(
   const minArea = options.minArea ?? PRINT_CHECK_MIN_THIN_AREA_MM2;
   const budget = options.rayBudget ?? PRINT_CHECK_RAY_BUDGET;
   const triangles = Math.floor(indices.length / 3);
-  const vertexCount = Math.floor(positions.length / 3);
   const empty: ThinWallMeasurement = { places: [], positions: [], rays: 0 };
   if (!triangles || !(minimumWall > 0)) return empty;
 
@@ -252,16 +252,19 @@ export function measureThinWalls(
     }
     return root;
   };
-  const byEdge = new Map<number, number>();
+  // The first thin triangle at each edge, in flat lists (EdgeTable): a Map keyed by both corners took a hundred
+  // megabytes and more where most of a large mesh is thin.
+  let thinTriangles = 0;
+  for (let tri = 0; tri < triangles; tri += 1) if (thinCount[tri]) thinTriangles += 1;
+  const edges = new EdgeTable(thinTriangles * 3);
+  const firstAt = new Int32Array(edges.capacity);
   for (let tri = 0; tri < triangles; tri += 1) {
     if (!thinCount[tri]) continue;
     parent[tri] = tri;
     for (let k = 0; k < 3; k += 1) {
-      const a = indices[tri * 3 + k], b = indices[tri * 3 + ((k + 1) % 3)];
-      const key = a < b ? a * vertexCount + b : b * vertexCount + a;
-      const other = byEdge.get(key);
-      if (other === undefined) byEdge.set(key, tri);
-      else parent[find(other)] = find(tri);
+      const slot = edges.slot(indices[tri * 3 + k], indices[tri * 3 + ((k + 1) % 3)]);
+      if (edges.added) firstAt[slot] = tri;
+      else parent[find(firstAt[slot])] = find(tri);
     }
   }
 
