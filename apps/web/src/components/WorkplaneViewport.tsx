@@ -12294,14 +12294,7 @@ function constrainCamera(state: ThreeState, workspace: WorkspaceSettings) {
     { minY: CAMERA_MIN_TARGET_Y, maxY: CAMERA_MAX_TARGET_Y },
     reach ? { minY: reach.min.y, maxY: reach.max.y } : null,
   );
-  const prevLimits = state.pivotLimits;
   state.pivotLimits = { halfWidth, halfDepth, minY, maxY };
-  const limitsChanged =
-    !prevLimits ||
-    prevLimits.halfWidth !== halfWidth ||
-    prevLimits.halfDepth !== halfDepth ||
-    prevLimits.minY !== minY ||
-    prevLimits.maxY !== maxY;
   const target = state.controls.target;
   const previousTarget = target.clone();
   target.x = clamp(target.x, -halfWidth, halfWidth);
@@ -12312,9 +12305,6 @@ function constrainCamera(state: ThreeState, workspace: WorkspaceSettings) {
   if (targetShift.lengthSq() > 0) {
     state.camera.position.add(targetShift);
     state.camera.updateProjectionMatrix();
-  }
-  if (limitsChanged || targetShift.lengthSq() > 0) {
-    state.onScrollbarsSync?.();
   }
 }
 

@@ -39,13 +39,11 @@ export function ViewScrollbars({ threeRef }: { threeRef: MutableRefObject<ThreeS
   const repeat = useRef<{ timer: number | null; interval: number | null }>({ timer: null, interval: null });
 
   /** The view as it is now: its screen axes, what it shows, and each bar's reading. */
-  const read = (canvasSize?: { width: number; height: number }) => {
+  const read = () => {
     const state = threeRef.current;
     if (!state?.pivotLimits) return null;
     const canvas = state.renderer.domElement;
-    const width = canvasSize ? canvasSize.width : canvas.clientWidth;
-    const height = canvasSize ? canvasSize.height : canvas.clientHeight;
-    const aspect = width > 0 && height > 0 ? width / height : 1;
+    const aspect = canvas.clientWidth > 0 && canvas.clientHeight > 0 ? canvas.clientWidth / canvas.clientHeight : 1;
     const frame = viewScrollFrame(state, aspect);
     const corners = pivotBoxCorners(state.pivotLimits);
     const pivot = state.controls.target;
@@ -118,16 +116,51 @@ export function ViewScrollbars({ threeRef }: { threeRef: MutableRefObject<ThreeS
     };
   }, []);
 
-  // The thumbs follow the view on camera changes, canvas resizes and pivot-limit updates, written straight to their
-  // style (no render per frame and no idle rAF polling loop asking for the canvas size 60 times a second).
+  // The thumbs follow the view every frame it changes, written straight to their style (no render per frame). A frame in
+  // which camera, pivot, zoom, limits and canvas are as they were is skipped before anything is worked out or allocated.
   useEffect(() => {
+    let frameId = 0;
     let last = "";
-    let waitFrame = 0;
-    let detach: (() => void) | null = null;
-    let canvasSize: { width: number; height: number } | undefined;
-
-    const sync = () => {
-      const now = read(canvasSize);
+    const seen = new Float64Array(22).fill(Number.NaN);
+    let seenLimits: ThreeState["pivotLimits"] | null = null;
+    let changed = false;
+    const put = (index: number, value: number) => {
+      if (seen[index] === value) return;
+      seen[index] = value;
+      changed = true;
+    };
+    const viewChanged = (state: ThreeState) => {
+      changed = state.pivotLimits !== seenLimits;
+      seenLimits = state.pivotLimits;
+      const { camera, controls } = state;
+      const canvas = state.renderer.domElement;
+      put(0, camera.position.x);
+      put(1, camera.position.y);
+      put(2, camera.position.z);
+      put(3, camera.quaternion.x);
+      put(4, camera.quaternion.y);
+      put(5, camera.quaternion.z);
+      put(6, camera.quaternion.w);
+      put(7, camera.zoom);
+      put(8, "fov" in camera ? camera.fov : 0);
+      put(9, "top" in camera ? camera.top : 0);
+      put(10, "bottom" in camera ? camera.bottom : 0);
+      put(11, controls.target.x);
+      put(12, controls.target.y);
+      put(13, controls.target.z);
+      put(14, canvas.clientWidth);
+      put(15, canvas.clientHeight);
+      put(16, state.pivotLimits?.halfWidth ?? 0);
+      put(17, state.pivotLimits?.halfDepth ?? 0);
+      put(18, state.pivotLimits?.minY ?? 0);
+      put(19, state.pivotLimits?.maxY ?? 0);
+      return changed;
+    };
+    const tick = () => {
+      frameId = requestAnimationFrame(tick);
+      const state = threeRef.current;
+      if (!state?.pivotLimits || !viewChanged(state)) return;
+      const now = read();
       if (!now) return;
       const key = `${now.x.start.toFixed(4)},${now.x.size.toFixed(4)},${now.y.start.toFixed(4)},${now.y.size.toFixed(4)}`;
       if (key === last) return;
@@ -138,42 +171,9 @@ export function ViewScrollbars({ threeRef }: { threeRef: MutableRefObject<ThreeS
         thumb.style.setProperty("--scroll-size", String(metrics.size));
       }
     };
-
-    const attach = () => {
-      const state = threeRef.current;
-      if (!state) {
-        waitFrame = requestAnimationFrame(attach);
-        return;
-      }
-      const canvas = state.renderer.domElement;
-      canvasSize = { width: canvas.clientWidth, height: canvas.clientHeight };
-      state.controls.addEventListener("change", sync);
-      state.onScrollbarsSync = sync;
-      let resizeObserver: ResizeObserver | null = null;
-      if (typeof ResizeObserver !== "undefined") {
-        resizeObserver = new ResizeObserver((entries) => {
-          const entry = entries[entries.length - 1];
-          const w = entry?.contentRect.width ?? 0;
-          const h = entry?.contentRect.height ?? 0;
-          canvasSize = w > 0 && h > 0 ? { width: w, height: h } : { width: canvas.clientWidth, height: canvas.clientHeight };
-          sync();
-        });
-        resizeObserver.observe(canvas);
-      }
-      sync();
-      detach = () => {
-        state.controls.removeEventListener("change", sync);
-        if (state.onScrollbarsSync === sync) state.onScrollbarsSync = undefined;
-        resizeObserver?.disconnect();
-      };
-    };
-
-    attach();
-    return () => {
-      cancelAnimationFrame(waitFrame);
-      detach?.();
-    };
-  }, [threeRef]);
+    frameId = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(frameId);
+  }, []);
 
   const stopRepeat = () => {
     if (repeat.current.timer !== null) window.clearTimeout(repeat.current.timer);
