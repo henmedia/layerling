@@ -231,7 +231,8 @@ function flushScrewHoleProfile({ kind, width, height, screwHoleShaft, screwHoleH
  * point's tip is the middle of the bottom cap, so the cap is its cone.
  */
 export function createScrewHoleGeometry(options: ScrewHoleGeometryOptions): THREE.BufferGeometry {
-  const slot = options.slot ? screwHoleSlotMeasures(options.width, options.depth) : null;
+  const rawSlot = options.slot ? screwHoleSlotMeasures(options.width, options.depth) : null;
+  const slot = rawSlot && rawSlot.length > 1e-6 ? rawSlot : null;
   // A slotted hole (Discussion #1531) has the profile of a round one as wide as its head, and no drill point.
   const outline = slot ? screwHoleProfile({ ...options, width: slot.head, drillPointAngle: undefined }) : screwHoleProfile(options);
   const tip = outline[0].r <= 0 ? outline[0] : null;

@@ -421,7 +421,7 @@ export function createRoundedBoxGeometry({
 
   const maxCorner = Math.min(safeW / 2, safeD / 2);
 
-  const rc = Math.max(0, Math.min(maxCorner, cornerFillet));
+  const rc = Math.max(0, Math.min(maxCorner, Number.isFinite(cornerFillet) ? cornerFillet : DEFAULT_ROUNDED_BOX_CORNER_FILLET));
   const [rtop, rbottom] = normalizeEndFillets(topBottomFillet, bottomFillet, safeH);
   const q = normalizeRoundedBoxQuality(roundedBoxQuality);
 

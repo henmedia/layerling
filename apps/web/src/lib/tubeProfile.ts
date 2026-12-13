@@ -248,5 +248,7 @@ export function createProfiledTubeGeometry(
   const geometry = new THREE.BufferGeometry();
   geometry.setAttribute("position", new THREE.Float32BufferAttribute(positions, 3));
   geometry.setIndex(indices);
-  return toCreasedNormals(geometry, Math.PI / 6);
+  const creased = toCreasedNormals(geometry, Math.PI / 6);
+  geometry.dispose();
+  return creased;
 }

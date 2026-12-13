@@ -144,8 +144,9 @@ export function screwBossPlan(shape: ScrewBossFields): ScrewBossPlan {
   const fastener = normalizeScrewBossFastener(shape.screwBossFastener);
   const size = screwBossSize(fastener === "custom" ? "insert" : fastener, shape.screwBossSize);
   const height = Math.max(0.5, shape.height);
-  const footprint = Math.max(1, Math.min(shape.width, shape.depth ?? shape.width));
-  const outer = clamp(finite(shape.screwBossDiameter) ? shape.screwBossDiameter : Math.min(size.outer, footprint), 2 * (MIN_HOLE / 2 + MIN_WALL), footprint);
+  const minOuter = 2 * (MIN_HOLE / 2 + MIN_WALL);
+  const footprint = Math.max(minOuter, Math.min(shape.width, shape.depth ?? shape.width));
+  const outer = clamp(finite(shape.screwBossDiameter) ? shape.screwBossDiameter : Math.min(size.outer, footprint), minOuter, footprint);
   const radius = outer / 2;
   const holeRadius = clamp((finite(shape.screwBossHole) ? shape.screwBossHole : size.hole) / 2, MIN_HOLE / 2, radius - MIN_WALL);
   const wanted = finite(shape.screwBossHoleDepth) ? shape.screwBossHoleDepth : size.fastener === "insert" ? size.length + 1 : size.length + 1;

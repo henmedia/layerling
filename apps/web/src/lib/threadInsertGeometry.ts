@@ -177,7 +177,7 @@ function measureRoundWall(face: Extract<HolePatternFace, { round: unknown }>, sp
   }
   return checkThreadInsert(spec, {
     edgeDistance: Number.isFinite(edgeDistance) ? edgeDistance : 0,
-    materialDepth: Number.isFinite(available) ? available : 0,
+    materialDepth: Number.isFinite(available) ? Math.max(0, available) : 0,
   });
 }
 

@@ -39,6 +39,7 @@ export function taperedSlotOutline(width: number, depth: number, ratio: number |
   const alongX = width >= depth;
   const length = Math.max(0.01, alongX ? width : depth);
   const R = Math.max(0.005, (alongX ? depth : width) / 2);
+  if (length - 2 * R <= 1e-6) return null;
   let r = R * share;
   // The circles must not overlap so far that the small one sits inside: keep the centres apart.
   const centreDistance = () => length - R - r;
