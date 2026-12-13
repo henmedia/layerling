@@ -6841,7 +6841,11 @@ export function LayerlingEditor({
       );
       // A line drawn with a stroke turns as the band it makes: the height of the sketch needs the runtime, also in a
       // project that was just opened.
+      const sourceProjectId = projectInfoRef.current.projectId;
       if (selectedShape.sketchProfile.stroke && !loadedManifoldRuntime()) await getManifoldRuntime().catch(() => null);
+      if (projectInfoRef.current.projectId !== sourceProjectId || sketchActiveRef.current) return;
+      const currentTarget = shapesRef.current.find((shape) => shape.id === selectedShape.id);
+      if (!currentTarget || bodyLocked(currentTarget)) return;
       const runtime = selectedShape.sketchProfile.stroke ? loadedManifoldRuntime() : null;
       let built = selectedShape.sketchProfile;
       try {
@@ -7396,8 +7400,10 @@ export function LayerlingEditor({
       setNotice(t("status.chooseImageFile"));
       return;
     }
+    const sourceProjectId = projectInfoRef.current.projectId;
     try {
       const prepared = await prepareImportedImage(file);
+      if (!sketchActiveRef.current || projectInfoRef.current.projectId !== sourceProjectId) return;
       const dimensions = imagePlateDimensions(prepared.pixelWidth, prepared.pixelHeight);
       const image: SketchImage = {
         id: createLocalId("sketch-image"),
@@ -7528,18 +7534,21 @@ export function LayerlingEditor({
   }, [chooseSketchTool, sketchTool]);
 
   const importSketchSvgFile = useCallback(async (file: File, construction: boolean) => {
+    const sourceProjectId = projectInfoRef.current.projectId;
     try {
       const bytes = new Uint8Array(await file.arrayBuffer());
+      if (!sketchActiveRef.current || projectInfoRef.current.projectId !== sourceProjectId) return;
       const source = decodeSvgBytes(bytes);
       const { points, segments } = sketchImportFromSvg(source, {
         construction,
         makeId: createLocalId,
         center: { x: 0, z: 0 },
       });
+      const latest = sketchHistoryRef.current[Math.min(sketchHistoryIndexRef.current, sketchHistoryRef.current.length - 1)] ?? sketchProfile;
       const next: SketchProfile = {
-        ...sketchProfile,
-        points: [...sketchProfile.points, ...points],
-        segments: [...sketchProfile.segments, ...segments],
+        ...latest,
+        points: [...latest.points, ...points],
+        segments: [...latest.segments, ...segments],
       };
       const message = t(
         construction ? "status.sketchSvgImportedConstruction" : "status.sketchSvgImported",
@@ -7548,7 +7557,7 @@ export function LayerlingEditor({
       if (!commitSketchProfile(next, message)) return;
       setSketchActivePointId(null);
       const committed = sketchHistoryRef.current[sketchHistoryIndexRef.current] ?? next;
-      const added = addedPrimitiveSelection(committed, sketchProfile, {
+      const added = addedPrimitiveSelection(committed, latest, {
         pointIds: points.map((point) => point.id),
         segmentIds: segments.map((segment) => segment.id),
       });
@@ -7891,7 +7900,11 @@ export function LayerlingEditor({
     };
   }, [sketchActive, sketchOperation, sketchProfile]);
 
+  const sketchFinishBusyRef = useRef(false);
+
   const finishSketch = useCallback(async () => {
+    if (sketchFinishBusyRef.current) return;
+    const sourceProjectId = projectInfoRef.current.projectId;
     // Drawn on the plate for a turned body: back into the body's frame, which it keeps.
     // A flat body switched to a revolve is not turned back: its turn lies in the plate, the revolve's profile stands up
     // (radius and height), and turning that by the plate's angle tilts the body instead (Antigravity, 04.12.2026). The
@@ -7900,7 +7913,7 @@ export function LayerlingEditor({
     const turn = intoRevolve ? null : sketchEditTurnRef.current;
     // The notes are not part of the body's sketch: they become the body's own.
     const { notes: sketchNotes, ...drawnProfile } = turn ? turnedSketchProfile(sketchProfile, turn, "toBody") : sketchProfile;
-    const editedBody = editingSketchShapeId ? shapes.find((shape) => shape.id === editingSketchShapeId) ?? null : null;
+    const editedBody = editingSketchShapeId ? shapesRef.current.find((shape) => shape.id === editingSketchShapeId) ?? null : null;
     // A body baked by an edge treatment is built again where its sketch lay, turned as it was (#1006).
     const edited = editedBody ? sketchPoseOf(editedBody) : null;
     // Switched to another kind of body (#655): a new body of that kind takes the edited one's place.
@@ -7914,7 +7927,7 @@ export function LayerlingEditor({
       if (editedBody) {
         const earlierRefusal = commitRefusalRef.current;
         commitRefusalRef.current = null;
-        commitShapes(shapes.filter((shape) => shape.id !== editedBody.id), [], t("status.sketchEmptiedBodyRemoved"));
+        commitShapes(shapesRef.current.filter((shape) => shape.id !== editedBody.id), [], t("status.sketchEmptiedBodyRemoved"));
         // Refused (History view, locked shape): the sketch stays open, as for a drawn one (Antigravity round 34).
         if (commitRefusalRef.current !== null) return;
         commitRefusalRef.current = earlierRefusal;
@@ -7947,6 +7960,7 @@ export function LayerlingEditor({
       setNotice(ends.length ? `${message} ${t("status.sketchOpenEndsMarked", { count: ends.length })}` : message, ends.length > 0);
     };
     let resolved: WorkplaneShape | null;
+    sketchFinishBusyRef.current = true;
     try {
       if (switchedBody) {
         setNotice(t("status.buildingSketch"), true);
@@ -8016,6 +8030,13 @@ export function LayerlingEditor({
     } catch (error) {
       markOpenEnds(error instanceof Error ? localizedError(error.message) : t(sketchOperation === "revolve" ? "status.sketchCannotRevolve" : sketchOperation === "sweep" ? "status.sketchCannotSweep" : "status.sketchCannotExtrude"));
       return;
+    } finally {
+      sketchFinishBusyRef.current = false;
+    }
+    if (!sketchActiveRef.current || projectInfoRef.current.projectId !== sourceProjectId) return;
+    if (edited) {
+      const currentEdited = shapesRef.current.find((shape) => shape.id === edited.id);
+      if (!currentEdited || bodyLocked(currentEdited)) return;
     }
     if (!resolved) {
       markOpenEnds(t("status.closeProfile"));
@@ -8025,7 +8046,8 @@ export function LayerlingEditor({
     // The notes go into the step with the body; a refused step leaves them as they were (Antigravity round 34).
     const notesBefore = notesRef.current;
     if (sketchNotes) notesRef.current = notesWithSketchNotes(notesRef.current, edited?.id ?? null, resolved, sketchNotes, sketchNoteFrame(resolved, sketchOperation, drawnProfile, sketchRevolveSettings));
-    const nextShapes = edited ? shapes.map((shape) => (shape.id === edited.id ? resolved : shape)) : [...shapes, resolved];
+    const liveShapes = shapesRef.current;
+    const nextShapes = edited ? liveShapes.map((shape) => (shape.id === edited.id ? resolved : shape)) : [...liveShapes, resolved];
     const built = edited
       ? t(sketchOperation === "revolve" ? "status.revolveUpdated" : sketchOperation === "sweep" ? "status.sweepUpdated" : "status.sketchUpdated")
       : sketchOperation === "revolve"
